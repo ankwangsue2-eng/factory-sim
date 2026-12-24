@@ -39,7 +39,7 @@ function level(k){
  const put=(o,id)=>{const p=shape(o);if(!p)return;const h=o.h??1,lift=o['높이']??o.z??0;if(h<.05||lift>1.9||SKIP.test(o.kind||''))return;objs.push({id,p,kind:o.kind||'',name:o.label||o.what||o.kind||'',room:o.room||''})}
  if(f<2){
   let D
-  if(f===1){const t=read('packs/floor-1F.js');D=deck(t);const i=t.indexOf(" if(D.key==='1F'&&!D.eye1224"),j=t.indexOf(' const scene=new T.Group()',i);if(i>0)new Function('D','underground',t.slice(i,j))(D,false)}
+  if(f===1){const t=read('packs/floor-1F.js');D=deck(t);const i=t.indexOf(" if(D.key==='1F'&&!D.eye1224"),j=t.indexOf(' const scene=new T.Group()',i);if(i>0)new Function('D','underground','with(Math){'+t.slice(i,j)+'\n}')(D,false)}
   else D=deck(read('packs/market.js'))
   D.objs.forEach((o,i)=>put(o,o.id??i))
   for(const w of [...D.walls,...D.glass]){const P=Array.isArray(w)?(Array.isArray(w[0]?.[0])?w[0]:w):w.poly||(w.a?[w.a,w.b]:0);if(P&&P.length>1&&Array.isArray(P[0]))P.forEach((a,i)=>walls.push([a,P[(i+1)%P.length]]))}

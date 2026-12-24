@@ -1110,6 +1110,7 @@ function project11(C,camera,center,t,stopped,active){
 function buildEntry(C,street=false){
  const {box,wall,cyl,bar,glow,door,light,ao,art,sphere}=C
  C.layer('entry')
+ const clear=C.ground199||street /* 밖에서 볼 때도 맑은 유리 + 안은 지금 1층 모형(packs/inside-1F, 12/25) */
  const bronze='#8c6a43',buff='#cbab74',dark='#6e5233',ash='#392d28',lit=glow('#ffd8a5',1.25)
  const warm=[],night=[],shade=[],pads=[]
  const m=new T.MeshStandardMaterial({color:linear11('#e8c58f'),emissive:linear11('#f2c27e'),emissiveIntensity:.15,roughness:.32})
@@ -1120,7 +1121,7 @@ function buildEntry(C,street=false){
  for(let i=-9;i<10;i++)box(40+i,-15.25,.001,.012,6.45,.003,'#242426')
  for(let i=0;i<8;i++)box(40,-12.25-i*.8,.001,19.96,.012,.002,'#252627')
  const L=35,R=45
- if(!C.ground199){
+ if(!clear){
  function slab(x,y,u,v){
   box((x+u)/2,(y+v)/2,-.25,u-x,v-y,.25,'#d8c7a8')
   for(let i=36;i<45;i++)if(i>x&&i<u)box(i,(y+v)/2,.001,.009,v-y,.003,'#af9779')
@@ -1181,7 +1182,7 @@ function buildEntry(C,street=false){
   door('D4'+j,x,-8,0,2,'S','auto',C.ground199)
   for(let d of [-1.14,1.14])box(x+d,-8,0,.21,.09,2.6,'#63513d')
  }
- for(let x of [35.62,44.38])box(x,-8,0,1.18,.09,2.6,(C.ground199?C.glass('#F4F3EE',.085):C.glass('#bed1d7',.35)))
+ for(let x of [35.62,44.38])box(x,-8,0,1.18,.09,2.6,(clear?C.glass('#F4F3EE',.085):C.glass('#bed1d7',.35)))
  box(40,-8,2.6,9.6,.23,.8,'#4a3322')
  art('로고_01_dark.png',40,-8.128,3,1.6,.64,'S')
  for(let [x,y] of [[36.6,-11.73],[43.4,-11.73],[37.5,-7.79],[40,-7.79],[42.5,-7.79]]){
@@ -1198,13 +1199,13 @@ function buildEntry(C,street=false){
  const push=(o)=>{o.userData.articulated=true;rotating.push({o,x:o.position.x-40,z:o.position.z-12,a:o.rotation.y})}
  for(let j=0;j<4;j++){
   let a=j*Math.PI/2
-  push(box(40+1.03*Math.cos(a),-12+1.03*Math.sin(a),0,2.06,.04,3,(C.ground199?C.glass('#F4F3EE',.085):C.glass('#c7dce8',.32)),a))
+  push(box(40+1.03*Math.cos(a),-12+1.03*Math.sin(a),0,2.06,.04,3,(clear?C.glass('#F4F3EE',.085):C.glass('#c7dce8',.32)),a))
   for(let h of [.048,1.25,2.92])push(box(40+1.03*Math.cos(a),-12+1.03*Math.sin(a),h,2.06,.055,.053,bronze,a))
   push(cyl(40+2.05*Math.cos(a),-12+2.05*Math.sin(a),0,.036,3,dark))
  }
  for(let s of [-1,1])for(let i=-5;i<=5;i++){
   let a=i*.13+(s<0?Math.PI:0)
-  box(40+2.1*Math.cos(a),-12+2.1*Math.sin(a),0,.274,.02,3,(C.ground199?C.glass('#F4F3EE',.085):C.glass('#c9dfdf',.26)),a+Math.PI/2)
+  box(40+2.1*Math.cos(a),-12+2.1*Math.sin(a),0,.274,.02,3,(clear?C.glass('#F4F3EE',.085):C.glass('#c9dfdf',.26)),a+Math.PI/2)
  }
  C.hooks.push(dt=>{if(C.nav?.actors.some(p=>Math.hypot(p.x-40,p.y+12)<3.8)){let a=revolving.rotation.y+=dt*Math.PI/3;for(let {o,x,z,a:b} of rotating){o.position.x=40+x*Math.cos(a)+z*Math.sin(a);o.position.z=12-x*Math.sin(a)+z*Math.cos(a);o.rotation.y=a+b;o.updateMatrix();o.userData.rewrite?.()}}})
  // The logo follows the revolving cap. Its alpha is sampled from the supplied artwork.
@@ -1234,8 +1235,8 @@ function buildEntry(C,street=false){
  C.entryNight(0)
  C.heating={vestibule:true,plaza:true}
  C.layer('entryLid')
- box(40,-10,3.4,9.62,4,.12,'#e6ded2');if(!C.ground199)box(40,-2,5,10,12,.18,'#ded5c6')
- for(let i=-3;i<=3;i+=2)for(let y of (C.ground199?[-10]:[-10,-6,-3,0,3]))if(y!==3||Math.abs(i)===1)cyl(40+i,y,y===-10?3.37:4.97,.083,.05,lit)
+ box(40,-10,3.4,9.62,4,.12,'#e6ded2');if(!clear)box(40,-2,5,10,12,.18,'#ded5c6')
+ for(let i=-3;i<=3;i+=2)for(let y of (clear?[-10]:[-10,-6,-3,0,3]))if(y!==3||Math.abs(i)===1)cyl(40+i,y,y===-10?3.37:4.97,.083,.05,lit)
 }
 
 ;
@@ -3198,23 +3199,16 @@ function wc13(C,key,hOverride){
    }
    return g
   }
-  // 벽걸이 소변기 몸통. 가로 x(±0.18), 앞으로 z(0~0.32), 높이 0 = 앞턱.
+  // 벽걸이 소변기 몸통 = 공용 모양 urinal26
   function urinalForm(){
    let g=bowlCache.get('urinal')
    if(g)return g
-   const P=[],K=[],I=[],n=8,put=(x,y,z,k)=>{P.push(x,y,z);K.push(k,k,k);return P.length/3-1}
-   const ring=(w,d,y,k,z0=0)=>{const r=[];for(let i=0;i<=n;i++){const t=Math.PI*i/n;r.push(put(w*Math.cos(t),y,z0+d*Math.sin(t),k))}return r}
-   const skin=(a,b)=>{for(let i=0;i<n;i++)I.push(a[i],b[i],b[i+1],a[i],b[i+1],a[i+1])}
-   const L=[ring(.07,.10,-.23,.62),ring(.145,.235,-.15,.80),ring(.176,.31,-.05,.95),ring(.18,.32,0,1),ring(.148,.262,.004,1,.03),ring(.125,.20,-.05,.70,.035)]
-   for(let i=1;i<L.length;i++)skin(L[i-1],L[i])
-   for(let i=1;i<n;i++)I.push(L[5][0],L[5][i],L[5][i+1]) // 안쪽 바닥
-   const block=(x,X,z,Z,y,Y,Zt,k)=>{ // 앞면이 위로 갈수록 벽 쪽으로 눕는 덩이
-    const v=[[x,y,z],[X,y,z],[X,y,Z],[x,y,Z],[x,Y,z],[X,Y,z],[X,Y,Zt],[x,Y,Zt]]
-    for(const [q,m]of [[[4,7,6,5],1.04],[[3,2,6,7],k],[[0,3,7,4],k*.92],[[2,1,5,6],k*.92]]){const e=q.map(i=>put(...v[i],m));I.push(e[0],e[1],e[2],e[0],e[2],e[3])}
+   const P=[],K=[],I=[]
+   for(const {rows,k}of window.urinal26()){
+    const n=rows[0].length,o=P.length/3
+    rows.forEach((r,i)=>r.forEach(q=>{P.push(...q);K.push(k[i],k[i],k[i])}))
+    for(let i=1;i<rows.length;i++)for(let j=1;j<n;j++){const a=o+(i-1)*n+j-1,b=a+n;I.push(a,a+1,b,b,a+1,b+1)}
    }
-   block(-.17,.17,0,.066,-.02,.70,.066,.95)
-   for(const e of [-1,1])block(e<0?-.18:.142,e<0?-.142:.18,0,.24,-.01,.70,.10,.97)
-   block(-.18,.18,0,.10,.70,.735,.09,1)
    g=new T.BufferGeometry()
    g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3))
    g.setIndex(I);g.computeVertexNormals();bowlCache.set('urinal',g)
@@ -3894,10 +3888,6 @@ function wc13(C,key,hOverride){
    A(0,w0+.22,.002,.60,.52,.42)
    const body=new T.Mesh(urinalForm(),C.mtl(porcelain)),[wx,wy,wz]=p(0,w0,lip)
    body.scale.setScalar(sz);body.position.set(wx,wz,-wy);body.rotation.y=frame.theta;C.add(body)
-   V(0,w0+.069,lip+.05*sz,.244*sz,.50*sz,'#DADFE0')
-   B(0,w0+.17*sz,lip-.012,.20*sz,.15*sz,.004,'#AEB9BE')
-   B(0,w0+.17*sz,lip-.007,.05*sz,.05*sz,.004,chrome)
-   B(0,w0+.018,lip+.76*sz,.10,.036,.085,'#3A3F46')
    for(const k of [-1,1]){
     const [a0,b0]=p(k*half,-back+.225)
     if(key==='11F'&&b0<30.28)continue
@@ -6284,7 +6274,7 @@ function terrace195A(C){
 // C #20 · windward deck and roof share the 8F threshold, with a real shaft.
  const arc=(a,r,H=0)=>[40+r*cos(a),69.65+r*sin(a),H],segments=96
  const n=segments, A=2*PI/n
-  const rimGlass=new T.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:0,side:T.DoubleSide})
+  const rimGlass=new T.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:0,side:T.DoubleSide,transparent:true,opacity:.2,depthWrite:false}) /* 난간·통로 유리: 불투명 민트색 판 → 맑은 유리(12/25) */
  const duskMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
  const nightMat=duskMat.clone()
  const capH=34.81-datum-finish
@@ -16172,6 +16162,36 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
  // 튀어나온 모서리마다 두 판이 벽 두께 반씩 모자랐다(벽이 낮아지는 보기에서 그 틈으로 뒷방이 보임).
  // 방을 오른쪽에 두고 걸을 때 앞 판의 끝과 다음 판의 시작을 찾아, 두 판의 앞면이 만나는 점까지 똑같이 자르거나 늘인다.
  // list=[{x,y,a,l,r}] → l·r 고침, kl·kr = 판보다 δ 앞에 뜨는 띠·걸레받이의 끝 보정(끝 + δ×k)
+ // 12/25 벽걸이 소변기 한 모양(전 층 공용: 매장층 wc13·지하1 market·지하2~5 parking). 달걀을 세로로 자른 통: 앞턱이 낮고 옆이 벽까지 감싸며, 속은 흰 홈 + 작은 배수구.
+ // 조각 = {rows:[[x,위,앞]…], k:줄마다 밝기}. 앞턱 높이 0, 벽 앞 0. 앉는 변기처럼 보이던 물통·물 고인 그릇을 없앰.
+ g.urinal26=()=>{
+  if(g.urinal26.memo)return g.urinal26.memo
+  const {cos,sin,sqrt,PI}=Math,out=[],D=.29,N=10
+  const add=(rows,k)=>out.push({rows,k})
+  const arc=(w,d,y,z=0)=>Array.from({length:N+1},(_,i)=>{const t=PI-PI*i/N;return[w*cos(t),y,z+d*sin(t)]})
+  add([arc(.045,.06,-.30),arc(.105,.165,-.24),arc(.150,.245,-.13),arc(.170,.283,-.04),arc(.172,D,0),arc(.158,D-.012,.012),arc(.140,D-.032,.004)],[.70,.80,.90,.97,1,1.03,.98])
+  add([arc(.140,D-.062,.004,.03),arc(.122,.185,-.07,.03),arc(.075,.115,-.13,.03),arc(.0,.0,-.14,.075)],[.90,.80,.72,.68])
+  // 벽까지 감싸는 옆 날개: 높이마다 앞을 자른 자리(cut)
+  const lev=[[0,.288],[.035,.262],[.10,.222],[.20,.185],[.34,.158],[.50,.142],[.60,.138],[.70,.136]]
+  const X=(w,d,z)=>w*sqrt(Math.max(0,1-(z/d)**2))
+  for(const e of [-1,1]){
+   const A=[],R=[],B=[]
+   for(const [y,c]of lev){
+    const xo=X(.172,D,c),xm=X(.172,D,c*.55),xi=Math.max(0,xo-(y?.026:0)),cc=c-.004
+    A.push([[e*.172,y,0],[e*xm,y,c*.55],[e*xo,y,c]]);R.push([[e*xo,y,c],[e*xi,y,cc]])
+    B.push([[e*xi,y,cc],[e*Math.min(.144,xm-.02),y,c*.5],[e*.120,y,.045],[e*.06,y,.032],[0,y,.030]])
+   }
+   if(e>0){for(const G of[A,B])G.forEach(r=>r.reverse());R.forEach(r=>r.reverse())}
+   add(A,A.map(()=>.95));add(R,R.map(()=>1.03));add(B,lev.map(([y])=>.86+.08*y))
+  }
+  // 위 덮개와 이마(감지기 자리)
+  const c=.137,x=X(.172,D,c),x0=.172
+  add([[[-x,.58,c],[x,.58,c]],[[-x,.70,c],[x,.70,c]]],[.98,1])
+  add([[[-x0,.70,0],[-x,.70,c],[x,.70,c],[x0,.70,0]],[[-x0*.94,.735,0],[-x*.9,.735,c-.02],[x*.9,.735,c-.02],[x0*.94,.735,0]],[[0,.738,0],[0,.738,.03],[0,.738,.03],[0,.738,0]]],[1,1.04,1.05])
+  add([[[-.028,.625,c+.002],[.028,.625,c+.002]],[[-.028,.665,c+.002],[.028,.665,c+.002]]],[.16,.16])
+  add([[[-.026,-.118,.135],[.026,-.118,.135]],[[-.026,-.118,.085],[.026,-.118,.085]]],[.42,.42])
+  return g.urinal26.memo=out
+ }
  g.skinJoin26=list=>{
   const {cos,sin,hypot,abs,atan2,tan}=Math,P=[]
   for(const s of list){s.u=cos(s.a);s.v=sin(s.a);s.kl=s.kr=0;s.jl=s.jr=0}

@@ -5121,13 +5121,10 @@ function kitchen26(T,parent,entries,F){
   if(k==='urinal'){
    // 벽에 붙은 소변기(앉는 변기 모양이던 것을 고침): 등판, 앞이 트인 오목한 몸통, 감지기, 사이 칸막이
    const kid=/유아|어린/.test(v.label),lip=kid?.35:.55,s=kid?.82:1,q=-d/2
-   box(0,q+.036,lip-.12*s,.345*s,.072,.74*s,white)
-   for(const e of [-1,1])box(e*.155*s,q+.118,lip-.03,.036*s,.1,.5*s,white)
-   box(0,q+.077,lip+.02,.268*s,.012,.46*s,'#e3e7e7')
-   oval(0,q+.185,lip-.2*s,.31*s,.27,.2*s,white,0,1.5)
-   oval(0,q+.185,lip-.002,.345*s,.31,.032,'#fcfbf7')
-   oval(0,q+.19,lip+.031,.255*s,.215,.003,'#aebcc1')
-   if(L>1)box(0,q+.08,lip+.66*s,.07,.03,.05,iron,9)
+   for(const {rows,k:K}of window.urinal26())for(let i=1;i<rows.length;i++)for(let j=1;j<rows[0].length;j++){ // 공용 모양(commons)
+    const f=([x,y,z])=>[x*s,q+z*s,lip+y*s],a=rows[i-1],b=rows[i]
+    face([f(a[j-1]),f(a[j]),f(b[j]),f(b[j-1])],white,0,(K[i-1]+K[i])/2*(.93+.07*Math.abs(a[j][0]-a[j-1][0])/(1e-6+hypot(a[j][0]-a[j-1][0],a[j][2]-a[j-1][2]))))
+   }
    box(w>.5?w/2+.024:.42,q+.2,.42,.026,.4,.98,'#cfbda6',5)
    return
   }

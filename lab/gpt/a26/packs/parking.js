@@ -9055,14 +9055,10 @@ function buildFixtures(){
  }
  function urinal({x,z,d}){
   // Wall basin, scooped throat and a drain below the existing sensor pipe.
-  turn(x,z,[[.45,0,shade],[.458,.095,shade,.11],[.49,.146,glaze,.153],
-    [.55,.194,ivory,.17,.026*d],[.601,.194,edge,.17,.026*d],
-    [.614,.184,edge,.157,.026*d],[.612,.165,glaze,.135,.029*d],
-    [.59,.151,shade,.124,.03*d],[.535,.07,0xabbfc3,.057,.043*d],
-    [.526,.028,deep,.028,.043*d],[.53,.022,champagne,.022,.043*d],
-    [.53,0,deep,0,.043*d]],16)
-  turn(x-.102*d,z,[[.54,.068,shade,.15],[.61,.068,ivory,.17],
-    [.89,.056,glaze,.155],[1.01,.061,ivory,.16],[1.044,.056,edge,.15],[1.05,0,ivory]],16,.38)
+  for(const {rows,k}of window.urinal26()){ // 공용 모양(commons)
+   const n=rows[0].length,r=rows.map((q,i)=>q.map(([u,y,w])=>vertex(vec(x+(w-.093)*d,.56+y,z+u*-d),ivory,k[i])))
+   for(let i=1;i<r.length;i++)for(let j=1;j<n;j++){const A=r[i-1][j-1],B=r[i-1][j],E=r[i][j-1],F=r[i][j];I.push(A,B,E,E,B,F);if(spare)spare.push(A,B,E,E,B,F)}
+  }
   out.urinals++
  }
  // Parking cabins, basins and urinals use the coordinates measured by wcFix.
@@ -9776,7 +9772,7 @@ function vertical1910(){
  }
  const lower=[],high=[]
  for(const path of paths){
-  const metrics=api.draw(path,{...args,rod(){}});api.rails(path,args.rod,args.overhead)
+  const metrics=api.draw(path,{...args,rod(){}});api.rails(path,...api.lowWall(args.rod,args.overhead,1.2))
   lower.push({id:path.id,box:path.box,up:path.up,down:path.down,holes:path.holes,pass:path.pass,metrics})
  }
  for(const [k,parts] of batches.entries())parts.forEach((rows,g)=>{

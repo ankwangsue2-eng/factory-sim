@@ -24,13 +24,13 @@ HOOK=r'''()=>{window.__EDGE={};window.__dump26=C=>{try{
    const ax=a.x-X0,ay=-a.z-Y0,bx=b.x-X0,by=-b.z-Y0,cx=c.x-X0,cy=-c.z-Y0,lo=Math.min(a.y,b.y,c.y),hi=Math.max(a.y,b.y,c.y)
    if(hi<Z0||lo>Z0+96*BIN)continue
    tris++
-   const area=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay),flat=hi-lo<.03&&Math.abs(area)>1e-5
+   const area=(bx-ax)*(cy-ay)-(cx-ax)*(by-ay),wide=Math.max(Math.hypot(bx-ax,by-ay),Math.hypot(cx-ax,cy-ay),Math.hypot(cx-bx,cy-by)),flat=Math.abs(area)>1e-5&&(hi-lo<.03||hi-lo<.13*wide&&Math.abs(area)>.05*wide)/* 1/8보다 눕은 경사로도 바닥 */
    const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx)/cs)),x1=Math.min(N-1,Math.floor(Math.max(ax,bx,cx)/cs)),y0=Math.max(0,Math.floor(Math.min(ay,by,cy)/cs)),y1=Math.min(N-1,Math.floor(Math.max(ay,by,cy)/cs))
    if(flat){ // 윗면: 칸 가운데가 세모 안인 칸
     for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const px=(x+.5)*cs,py=(y+.5)*cs
      const u=((bx-ax)*(py-ay)-(px-ax)*(by-ay))/area,v=((px-ax)*(cy-ay)-(cx-ax)*(py-ay))/area
      if(u<-.001||v<-.001||u+v>1.001)continue
-     const k=y*N+x;let L=tops.get(k);if(!L)tops.set(k,L=[]);if(!L.some(q=>Math.abs(q-hi)<.02))L.push(hi)}
+     const k=y*N+x;let L=tops.get(k);if(!L)tops.set(k,L=[]);const z=hi-lo<.03?hi:a.y+v*(b.y-a.y)+u*(c.y-a.y);if(!L.some(q=>Math.abs(q-z)<.02))L.push(z)}
     if((x1-x0)*(y1-y0)>16)continue
    }
    const e1=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z),e2=Math.hypot(c.x-a.x,c.y-a.y,c.z-a.z),n1=Math.max(1,Math.ceil(e1/.07)),n2=Math.max(1,Math.ceil(e2/.07))
@@ -57,8 +57,9 @@ HOOK=r'''()=>{window.__EDGE={};window.__dump26=C=>{try{
  // 같은 높이로 이어진 넓이 4 m²가 안 되는 것(진열 단·계단 한 단)은 뺌. 옆 층계참은 계단 난간 검사가 따로 봄
  const same=new Map(),CS=new Map(cells.map(([i,z])=>[key(i,z),[i,z]]))
  for(const [k0,c] of CS){if(same.has(k0))continue;const q=[c],L=[k0];same.set(k0,0);while(q.length){const [i,z]=q.pop();for(const d of [1,-1,N,-N])for(const dz of [0,.01,-.01,.02,-.02]){const k=key(i+d,z+dz);if(CS.has(k)&&!same.has(k)){same.set(k,0);L.push(k);q.push(CS.get(k))}}}for(const k of L)same.set(k,L.length*cs*cs)}
+ const skip4=[[26,4.4,54,10.6]] // 4층 마당 무대(0.6 m)와 스크린 받침·화단: 앞이 트여야 하는 무대라 난간 없음
  const bad=new Map()
- for(const [i,z] of cells){if(same.get(key(i,z))<4)continue;const x=i%N,y=(i/N)|0
+ for(const [i,z] of cells){if(same.get(key(i,z))<4)continue;const x=i%N,y=(i/N)|0;if(fl===4&&skip4.some(r=>X0+x*cs>r[0]&&X0+x*cs<r[2]&&Y0+y*cs>r[1]&&Y0+y*cs<r[3]))continue
   for(const [u,v] of [[1,0],[-1,0],[0,1],[0,-1]]){let open=true,low=null
    for(let d=1;d<=4&&open;d++){const X=x+u*d,Y=y+v*d;if(X<0||Y<0||X>=N||Y>=N)break;const L=tops.get(Y*N+X);if(L)for(const q of L){if(Math.abs(q-z)<=.6||q>z&&q<z+2){open=false;break}if(q<z&&(low===null||q>low))low=q}}
    if(!open)continue
@@ -75,11 +76,18 @@ if __name__=='__main__':
     a=argparse.ArgumentParser();a.add_argument('floors',nargs='*');a.add_argument('--root',default=os.path.join(HERE,'..','lab/gpt/a26'))
     a.add_argument('--job',action='store_true');a.add_argument('--read');a.add_argument('--json');a.add_argument('--min',type=float,default=.4);a=a.parse_args()
     F=a.floors or [f'{i}F' for i in range(2,18)]
-    # 묶기 전 자료에 없는 유리(따로 불러오는 층 유리벽 등)는 다 그린 화면에서 바깥쪽으로 빛을 쏘아 1.2 m 안에 무엇이든 있으면 뺌
-    get='''()=>{const r=window.__EDGE[parseInt(B5.level)];if(!r||!r.bad)return r||null;const T=window.THREE,R=new T.Raycaster(),V=T.Vector3;B5.world.updateMatrixWorld(true)
-     const M=[];B5.world.traverse(o=>{if(!o.isMesh||!o.geometry?.attributes?.position)return;for(let p=o;p;p=p.parent)if(!p.visible)return;M.push(o)})
-     r.behind=0;r.bad=r.bad.filter(b=>{let n=0;const by={};for(const [x,y,z,u,v]of b.at){let hit=null;for(const dz of [.55,.95]){R.set(new V(260+x-u*.05,z+dz,18-y+v*.05),new V(u,0,-v).normalize());R.far=1.2;hit=R.intersectObjects(M,false)[0];if(hit)break}if(hit){n++;const k=hit.object.name||hit.object.material?.name||hit.object.type;by[k]=(by[k]||0)+1}}
-      b.hit=n+'/'+b.at.length;b.by=by;delete b.at;if(n===+b.hit.split('/')[1]){r.behind++;return false}return true});return r}'''.replace('\n',' ')
+    # 묶기 전 자료에 없는 유리(따로 불러오는 층 유리벽 등): 다 그린 화면에서 바닥 끝 바깥 1.2 m 안, 높이 0.45~1.05 m에 걸치는 세모가 있으면 뺌
+    get='''()=>{const r=window.__EDGE[parseInt(B5.level)];if(!r||!r.bad)return r||null
+     const Q=[];for(const b of r.bad){b.by={};b.n0=b.at.length;for(const [x,y,z,u,v]of b.at){const X=260+x,Z=18-y;Q.push({b,hit:0,z,px:X+u*.6,pz:Z-v*.6,z0:z+.45,z1:z+1.05,x0:Math.min(X,X+u*1.2)-.2,x1:Math.max(X,X+u*1.2)+.2,y0:Math.min(Z,Z-v*1.2)-.2,y1:Math.max(Z,Z-v*1.2)+.2})}delete b.at}
+     if(Q.length){B5.world.updateMatrixWorld(true);B5.world.traverse(o=>{if(!o.isMesh||o.isInstancedMesh)return;const P=o.geometry?.attributes?.position;if(!P||!P.array)return;for(let p=o;p;p=p.parent)if(!p.visible)return
+      const e=o.matrixWorld.elements,ix=o.geometry.index?.array,n=ix?ix.length:P.count,a=[0,0,0,0,0,0,0,0,0]
+      for(let i=0;i+2<n;i+=3){let lx=1e9,hx=-1e9,ly=1e9,hy=-1e9,lz=1e9,hz=-1e9
+       for(let k=0;k<3;k++){const j=ix?ix[i+k]:i+k,x=P.getX(j),y=P.getY(j),z=P.getZ(j),X=e[0]*x+e[4]*y+e[8]*z+e[12],Y=e[1]*x+e[5]*y+e[9]*z+e[13],Z=e[2]*x+e[6]*y+e[10]*z+e[14];if(X<lx)lx=X;if(X>hx)hx=X;if(Y<ly)ly=Y;if(Y>hy)hy=Y;if(Z<lz)lz=Z;if(Z>hz)hz=Z}
+       if(hy-ly<.05){for(const q of Q)if(!q.hit&&Math.abs(hy-q.z)<.3&&lx<=q.px&&hx>=q.px&&lz<=q.pz&&hz>=q.pz){ // 바깥으로 이어진 바닥(다리·옥상 데크)
+         const t=[0,1,2].map(k=>{const j=ix?ix[i+k]:i+k,x=P.getX(j),y=P.getY(j),z=P.getZ(j);return [e[0]*x+e[4]*y+e[8]*z+e[12],e[2]*x+e[6]*y+e[10]*z+e[14]]}),c=(m,n)=>(t[n][0]-t[m][0])*(q.pz-t[m][1])-(t[n][1]-t[m][1])*(q.px-t[m][0]),w=[c(0,1),c(1,2),c(2,0)]
+         if(w.every(v=>v>=-1e-6)||w.every(v=>v<=1e-6)){q.hit=1;q.b.by['이어진 바닥']=(q.b.by['이어진 바닥']||0)+1}}continue}
+       for(const q of Q)if(!q.hit&&lx<=q.x1&&hx>=q.x0&&lz<=q.y1&&hz>=q.y0&&ly<=q.z1&&hy>=q.z0){q.hit=1;const k=o.name||o.material?.name||o.parent?.name||o.type;q.b.by[k]=(q.b.by[k]||0)+1}}})}
+     r.behind=0;r.bad=r.bad.filter(b=>{const n=Object.values(b.by).reduce((p,c)=>p+c,0);b.hit=n+'/'+b.n0;if(n===b.n0){r.behind++;(r.seen||=[]).push(b.by);return false}return true});return r}'''
     if a.job:
         print(json.dumps([{'name':'hook','noshot':True,'wait':100,'js':HOOK}]+[{'name':'edge_'+f,'floor':f,'noshot':True,'wait':100,'js':get} for f in F]));sys.exit()
     res={}
@@ -101,7 +109,7 @@ if __name__=='__main__':
     for f,r in res.items():
         if not r or 'error' in r:print(f,'못 읽음',(r or {}).get('error','')[:400]);total+=1;continue
         q=[o for o in r['bad'] if o['len']>=a.min];total+=len(q)
-        print(f"{f:>4} 걸을 수 있는 바닥 {r['walk']} m²  난간 없는 끝 {len(q)}곳")
+        print(f"{f:>4} 걸을 수 있는 바닥 {r['walk']} m²  난간 없는 끝 {len(q)}곳"+(f" (따로 불러온 벽·유리로 확인 {r['behind']}곳)" if r.get('behind') else ''))
         for o in q:print(f"      x {o['x']} y {o['y']} 높이 {o['z']} 길이 {o['len']} m, 아래로 {o['drop'] if o['drop'] is not None else '바닥 없음'}  (막는 것 찾음 {o.get('hit','-')} {o.get('by','')})")
     if a.json:json.dump(res,open(a.json,'w'),ensure_ascii=False)
     sys.exit(1 if total else 0)
