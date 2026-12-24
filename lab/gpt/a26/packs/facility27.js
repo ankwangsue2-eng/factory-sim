@@ -906,11 +906,12 @@ function kit(o){
 g.FacilityMore={rows,kit,build(o){
  const list=rows[o.F];if(!list)return
  const K=kit(o)
- // 1~17층 같은 자리의 설비 샤프트(core shaft DS·PS-W/E), 1~4층 환기 샤프트(C-PS): 문(점검) 쪽은 비움
- if(/^\d+F$/.test(o.F)){
-  const L=o.F==='1F'?.036:0,V=(n,k,x,y,f,...a)=>{o.site('샤프트',n,x,y,L,f,k);K[k](...a)}
+ // 지하 1~17층 같은 자리의 설비 샤프트(core shaft DS·PS-W/E), 1~4층 환기 샤프트(C-PS): 문(점검) 쪽은 비움
+ if(/^(\d+F|B1)$/.test(o.F)){
+  const b1=o.F==='B1',L=b1?.022:o.F==='1F'?.036:0,V=(n,k,x,y,f,...a)=>{o.site('샤프트',n,x,b1?-y:y,L,f,k);K[k](...a)}
   V('배관 묶음','riser',23.68,74.35,'E',2.9,.7,1.9);V('배관 묶음','riser',56.32,74.35,'W',2.9,.7,1.9)
   if(/^[1-4]F$/.test(o.F))V('환기 덕트','duct',59.49,60.4,'W',1.3,.55,1.9)/* 2~4층은 둥근 중정 벽이 비스듬히 지나 북동쪽 구석만 빔 */
+  if(b1){V('급기 덕트','duct',3.05,-36.45,'S',5.6,.85,1.9);V('급기 덕트','duct',86.6,-28.9,'S',5.6,.85,1.9)}/* 바깥 계단 옆 급기 샤프트 */
  }
  for(const [k,x,y,f,room,name,...a] of list){
   const lift=o.F==='B1'?.022:o.F==='1F'?.036:0
