@@ -2022,8 +2022,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
     if(r.band>1||r.top&&!top)return false;
     if(r.pocket&&(r.pocket.u*eye.x+r.pocket.v*eye.z<=.000001)&&ortho)return false;
    }else{
-    if(r.band&&r.band!==(wide?3:span>12.5?2:1))return false;
-    if(planView&&r.upright||r.scaleMode&&r.scaleMode!==(wide?1:-1)||r.limit&&span>r.limit||r.top&&!top)return false;
+    if(r.band>1||r.top&&!top)return false; // 광수 12/25 "의자가 멀리서와 가까이서 다르다": 멀리용 대역(다른 색·다리 없는 상자·그림판)을 없애고 어느 배율에서나 같은 물건 하나만 씀
    }
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)

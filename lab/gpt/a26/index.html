@@ -2785,6 +2785,12 @@ for(const k of ['commons','floor-1F','market','fable26'])PACK26[k]=packV26(k)+'c
 for(const k of ['commons', 'fable26', 'floor-1F', 'market'])if(PACK26[k])PACK26[k]+='r37'/* r37 합침 */
 for(const k of ['commons'])PACK26[k]=packV26(k)+'st4'/* 12/25 영화관·중정·서쪽 계단도 백화점 계단과 같은 계단참·난간 */
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r38'/* r38 합침 */
+for(const k of ['market'])PACK26[k]=packV26(k)+'kt3';PACK26.tools26='t1'/* 12/25 오븐 앞 비움, 손 씻는 대 나란히, 빵 진열 정면, 용품 수납장 */
+PACK26.facility27='26fc1';PACK26.facility_up=packV26('facility_up')+'fc1'/* 12/25 모든 시설: 그 방 일이 실제로 되게 */
+for(const k of ['commons','floor-2F','floor-3F','floor-7F','floor-8F','floor-9F','floor-12F','floor-13F'])PACK26[k]=packV26(k)+'lod1'/* 12/25 멀리·가까이 같은 물건, 유리 승강기 */
+for(const k of ['commons', 'facility27', 'facility_up', 'floor-12F', 'floor-13F', 'floor-2F', 'floor-3F', 'floor-7F', 'floor-8F', 'floor-9F', 'market', 'tools26'])if(PACK26[k])PACK26[k]+='r39'/* r39 합침 */
+for(const k of ['floor-2F','floor-3F','floor-4F','floor-5F','floor-6F'])PACK26[k]=packV26(k)+'sl2'/* 12/25 벽 진열장 한 줄, 신발 정돈 */
+for(const k of ['commons','floor-1F','theatres'])PACK26[k]=packV26(k)+'cn1'/* 12/25 영화관: 난간·화장실·스크린 비율·3관 나가는 문 */
 PACK26.commons=packV26('commons')+'gl1'/* 12/25 유리: 정문 뒤 로비·중정 카페·난간 맑은 유리 */;
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
@@ -4118,7 +4124,8 @@ window.enterFloor=async function enterFloor(key){
    if(key==='9F')floorPack.push('hummio9')/* HUMMIO 진열 A/B: ?goods=A · ?goods=B(기본) */
    const broad=cinema&&parseInt(key)>2/* 3층 위로는 모두: 멀리 볼 때 바깥·층을 가볍게 */
    if(broad)floorPack.push('wide28')
-   const equip26=/^(10F|11F|12F|13F|14F|15F|16F|17F|B2|B3|B4|B5)$/.test(key);if(equip26)floorPack.push('facility_up');if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
+   if(/^(?:B1|7F|1[0-7]F)$/.test(key))floorPack.push('tools26')/* 조리도구·위생도구·개수대 */
+   const equip26=/^(B[1-5]|\d+F)$/.test(key);if(equip26)floorPack.push('facility_up','facility27')/* 방마다 일이 되게 채운 물건 */;if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
    await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor()
    R6Health.watch('진열과 그림 준비')
    if(!cinema||parseInt(key)<=4)await R19Art.open(key)
@@ -4129,8 +4136,9 @@ window.enterFloor=async function enterFloor(key){
    await B5.init()
    if(floorPack.includes('facility26'))window.Facility26.install(B5,THREE)
    window.ANSEsc26.install(B5,THREE,window.sectionFloors12)
-   if(equip26&&cinema)FacilityUp.inside(B5,key,window.sectionFloors12[parseInt(key)-1].h)
+   if(equip26&&(cinema||key==='B1'))FacilityUp.inside(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    if(floorPack.includes('boards26'))await window.Boards26.install(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
+   if(floorPack.includes('tools26'))window.Tools26.install(B5,THREE,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    if(cinema||key==='B1')Fable24.install(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    await window.TONE26?.ready?.()
    window.b5Quality=B5.quality
