@@ -2224,8 +2224,8 @@ function bay9(entry,q,room,level,uvs,audit) {
    const l=pt(X,Y,L),r=pt(A,Y,L),u=pt(X,B,L),v=pt(A,B,L),
     ll=pt(X,Y,J),rr=pt(A,Y,J),uu=pt(X,B,J),vv=pt(A,B,J);
    if(!cuts[i]){
-    cuts[i]=Math.round(128*(55+min(13,3.4*max(w,d,H))+(i*53%139)*.115))/128;
-    if(trial&&(i===65||testSlot(i)))cuts[i]=65;
+    cuts[i]=240;
+    
     facets.push({i,c:pt(0,0,max(700,J*.51)),radius:.54*hypot(w,d,max(J*.001,H,2.38))})
    }
    const faces=[[u,v,vv,uu],[l,r,rr,ll],[r,v,vv,rr],[l,u,uu,ll],[uu,vv,rr,ll]];
@@ -2269,8 +2269,7 @@ function bay9(entry,q,room,level,uvs,audit) {
    objSphere.center.copy(node.c);objSphere.radius=node.radius;
    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
    if(trialView&&(i===65||testSlot(i))){viewMode[i]=4;continue}
-   if(!Detail26.tiny(v26,2*node.radius)){viewMode[i]=1;full++}
-   else{viewMode[i]=3;tiny++}
+   viewMode[i]=1;full++ // 멀리서 그림판으로 안 바꿈(12/25)
   }
   log.inView=[full,tiny];
  }
