@@ -2286,8 +2286,8 @@ function section12(C,level){
    const x=X-260,y=18-Z
    pick(z)
    if(msg==='@run'){
-    box(x,y,z-.085,.407,.094,.17,white,a)
-    hangExit18(x,y,a,z+.085)
+    if(!window.Sign26?.here(C,h+z,x,y)){box(x,y,z-.085,.407,.094,.17,white,a)
+    hangExit18(x,y,a,z+.085)}
     C.exit(...at(x,y,a,0,-.05),h+z,a);info.exits++
     continue
    }
@@ -2303,8 +2303,8 @@ function section12(C,level){
   }
   C.layer('sliceLid')
   function exit(x,y,a,z){
-   box(x,y,z,.406,.086,.17,white,a)
-   hangExit18(x,y,a,z+.17)
+   if(!window.Sign26?.here(C,h+z,x,y)){box(x,y,z,.406,.086,.17,white,a)
+   hangExit18(x,y,a,z+.17)}
    C.exit(...at(x,y,a,0,-.048),h+z+.085,a)
    info.exits++
   }
@@ -2660,7 +2660,7 @@ function section12(C,level){
   end()
  }
  if(f===2){
-  for(const [x,y]of [[20,48.3],[22.5,48.3]])frame198(x,y,2.2,3.4)
+  // 12/25: 3관 → 백화점 문틀 두 개(x 20, 22.5) 없앰
  }
  if(f===7||f>=9&&f<=11)for(let x of [32.5,47.5])frame198(x,63.7,3.4,2.65)
  if(f===9)for(let x of [20,60])frame198(x,26,5,2.85)
@@ -2679,7 +2679,7 @@ function section12(C,level){
  finishCut25()
  // Each height has its own list of apertures. The 3관 exit moved from y=50 to y=44.
  const courtHoles=k=>k===1?[[40,4,10.13,1],[60,58.45,1.10,1]]:
-  k===2?[[20,48.3,2.2,1]]:k===4?[...PLAN.ports.map(p=>[...p,1]),[40,62,3.6,1]]:
+  k===4?[...PLAN.ports.map(p=>[...p,1]),[40,62,3.6,1]]:
   k>=5?[[20,54,3,1],[60,54,3,1],[40,62,3.6,1]]:[]
  // The two cinema lifts open south on 1F. Keep the wall continuous,
  // easing it around the shared landing and back into the surveyed arc.
@@ -3129,7 +3129,7 @@ function section12(C,level){
     if(stair22){
      const close=markDoor195(x,y,a)
      // B24 · 피난구 유도등은 전 층 한 모양(사람 그림 초록 판, 광수 지적 4 — 글자 EXIT 판과 섞이지 않게)
-     box(x,y,2.32,.406,.17,.17,'#F4F1EA',a)
+     window.Sign26?.here(C,h+2.4,x,y)||box(x,y,2.32,.406,.17,.17,'#F4F1EA',a)
      for(const j of [-1,1])C.exit(...at(x,y,a,0,j*.087),h+2.405,a+(j>0?PI:0))
      close()
      counters.exit++
@@ -3171,12 +3171,14 @@ function section12(C,level){
    if(!dir)continue
    const hydr=f===13||L>1.55,done=markWall18(x,y,a),W=hydr?.74:.4
    const face=(z,width,depth,H,c,u=0,v=.004)=>box(...at(x,y,a,u,dir*(d*.5+v)),z,width,depth,H,c,a)
+   if(window.Sign26)window.Sign26.fire(f+'F',x,y,a+dir*PI/2,hydr?'box':'ext',W,d*.5);else{
    face(.125,W,.015,1.28,'#6F6659')
    face(.145,W-.038,.014,1.24,'#D7CCB9',0,.019)
    face(.26,.24,.015,.68,'#753A36',.13-W/2,.03)
    face(.28,.184,.01,.57,'#B84738',.13-W/2,.042)
    face(1.048,.13,.02,.13,'#B22716',.13-W/2,.039)
-   if(hydr){face(.23,.36,.011,.85,'#B6A48C',.145,.034);face(.58,.04,.03,.15,chrome,.275,.041);counters.hydrant++}
+   if(hydr){face(.23,.36,.011,.85,'#B6A48C',.145,.034);face(.58,.04,.03,.15,chrome,.275,.041)}}
+   if(hydr)counters.hydrant++
    done();safety.push([x,y,a,dir,id]);counters.alarm++;counters.extinguisher++
   }
   // Roof underside is a clipped copy of the exterior triangles, in local metres.
@@ -4715,8 +4717,8 @@ function route195(C,F,h,colour,info,posts){
   for(const [X,Z,degrees] of p199.exitSpots){
    const a=degrees*PI/180,[x,y]=at(X-260,18-Z,a,0,-.185)
    const z=abs(Z-16.7)<.01?2.955:2.483
-   box(x,y,z,.406,.086,.17,white,a)
-   hangExit18(x,y,a,z+.17)
+   if(!window.Sign26?.here(C,h+z,x,y)){box(x,y,z,.406,.086,.17,white,a)
+   hangExit18(x,y,a,z+.17)}
    C.exit(...at(x,y,a,0,-.048),h+z+.085,a)
    audit199.signs++
   }

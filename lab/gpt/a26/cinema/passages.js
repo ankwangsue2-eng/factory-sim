@@ -170,7 +170,7 @@ function passages(C,upperOnly=false){
  for(let h of (upperOnly?[7]:[0,7])){
   const key=h?'high':'low';layer(key)
   if(h){
-   carpet(40,46,42,47,h);carpet(40,44.87,47,53,h);carpet(40,46,53,58,h)
+   carpet(40,46,42,47,h);carpet(40,44.87,47,53,h);box(45.435,50,h-.25,1.13,6,.25,navy)/* 12/25: 3관 영사실 철계단 밑이 뚫려 1층까지 떨어지던 바닥 메움 */;carpet(40,46,53,58,h)
   }else carpet(40,46,42,58)
   for(const [y,t] of [[42,47],[53,58]])passageLid(key,40,46,y,t,h?9.6:2.9)
   wall(40,58,46,58,h,h?2.6:2.99,fabric)
@@ -266,7 +266,7 @@ function cinema199(C){
     }
    }
    // A fixed luminous header and legend stay visible with either leaf open.
-   box(x+.091,y,2.406,.408,.062,.168,black,a)
+   window.Sign26?.here(C,2.5,x,y)||box(x+.091,y,2.406,.408,.062,.168,black,a)
    C.exit(...polar(x,y,a,0,-.127),2.49,f)
    for(const s of [-1,1])box(x+.11,y+s*.23,2.28,.014,.015,.121,fin)
    box(x+.11,y,2.11,.623,.032,.18,black,a)

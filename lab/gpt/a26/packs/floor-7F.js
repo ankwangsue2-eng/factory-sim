@@ -2767,18 +2767,17 @@ function kitchen26(T,parent,entries,F){
      const [u,v]=ring[j],[X,Y]=ring[i];if((v>b)!=(Y>b)&&a<(X-u)*(b-v)/(Y-v)+u)r=!r
     }return r
    }
-   for(const [X,Z,a,L,q] of data.edges){
-    if(q<.04||L<.1)continue;
+   const ends26=win.skinEnds26(data.edges,inside); // 판끼리 모서리에서 딱 만나게(commons)
+   for(const [j26,[X,Z,a,L,q]] of data.edges.entries()){
+    if(q<.04||L<.02)continue;
     let xx=X-260,yy=18-Z;
     for(let s of [-1,1]){
      let A=s===1?a:a+PI,u=sin(A),v=-cos(A);
      let m=xx+u*(q*.5+.002),n=yy+v*(q*.5+.002);
-     if(!inside(xx+u*.158,yy+v*.158)||inside(xx-u*.13,yy-v*.13))continue;
-     let l=-L*.5,r=L*.5;
-     // A survey edge may serve two adjacent rooms.
-     while(l<r-.015&&!inside(m+cos(A)*(l+.01),n+sin(A)*(l+.01)))l+=.02;
-     while(r>l+.015&&!inside(m+cos(A)*(r-.01),n+sin(A)*(r-.01)))r-=.02;
-     if(r-l<.015)continue;
+     const end=ends26.get(j26*2+(s>0?1:0));if(!end)continue;
+     const [l,r,kl,kr]=end;if(r-l<.002)continue;
+     // 벽에서 d만큼 뜬 띠의 양 끝(모서리에서는 옆 벽 띠와 만나는 데까지)
+     const span=(u,W,d)=>[u-W/2-(u-W/2<l+.001?d*kl:0),u+W/2+(u+W/2>r-.001?d*kr:0)];
      place(m,n,A);
      const finish=(u,width,z,H)=>{
        if(width<.002||H<.002)return;
@@ -2788,11 +2787,12 @@ function kitchen26(T,parent,entries,F){
         for(let l=-width/2+.45;l<width/2;l+=.45)panel(u+l,.001,z+H*.5,.006,H,null,'#c4beb1',0,null,0,'finish',15)
        }
        if(shop&&width>1.33&&z<1.14){
-        panel(u,.006,.68+z*.5,width,1.25-z,oak,pal[4]?.[1]||'#eccda7',4,null,0,'finish',25);
-        panel(u,.009,1.307,width,.015,null,brass,0,null,0,'finish',25)
+        const [a,b]=span(u,width,.006),[c,e]=span(u,width,.009);
+        panel((a+b)/2,.006,.68+z*.5,b-a,1.25-z,oak,pal[4]?.[1]||'#eccda7',4,null,0,'finish',25);
+        panel((c+e)/2,.009,1.307,e-c,.015,null,brass,0,null,0,'finish',25)
        }
-       if(z===0)panel(u,.003,.046,width,.083,null,'#a79783',0,null,0,'finish',27);
-       if(shop&&width>1.12)for(let s of [-1,1])panel(u+s*(width*.5-.078),.004,z+H/2,.107,H,oak,'#dab896',0,null,0,'finish',33);
+       if(z===0){const [a,b]=span(u,width,.003);panel((a+b)/2,.003,.046,b-a,.083,null,'#a79783',0,null,0,'finish',27)}
+       if(shop&&width>1.12){const [a,b]=span(u,width,.004);for(const t of [a+.0535,b-.0535])panel(t,.004,z+H/2,.107,H,oak,'#dab896',0,null,0,'finish',33)}
      };
      let cuts=[[l,r,0]];
      for(let [j,o]of p.items){
@@ -2872,6 +2872,7 @@ function kitchen26(T,parent,entries,F){
   hidden=false;
   for(const [j,q] of p.wallFire){
    index=j;const k=q.kind;counts[k]=(counts[k]||0)+1;orient(q);
+   if((k==='fire'||k==='ext')&&window.Sign26?.fire('7F',q.x??x,q.y??y,angle-PI/2,k==='fire'?'box':q.tag==='K'?'K':'ext',w,-d/2))continue;
    if(k==='fire'||k==='ext'){
     let large=k==='fire',Z=.80,V=d*.5+.003;
     if(q.room==='7F-18'){b(0,0,.02,w*.75,.217,1.295,'#acbac1',steel);b(0,0,.016,w,d,.03,steelC,steel);for(let s of [-1,1])for(let i of [-1,1])disc(s*.17,i*.119,.044,.014,.012,brass,6)}
@@ -2885,7 +2886,7 @@ function kitchen26(T,parent,entries,F){
     face([point(-w*.5,V,1.35),point(w*.5,V,1.35),point(w*.5,-d*.5,1.35),point(-w*.5,-d*.5,1.35)],'#bba58b',0,false);
     if(large){F(.144,V+.006,Z-.041,.437,.813,'#b3aa98');F(.144,V+.009,Z-.041,.422,.789,'#e4e2da');F(.289,V+.011,Z,.032,.105,ink);F(.193,V+.012,1.07,.112,.097,red)}
    }else{
-    if(window.shopExit26(7,q,{place,F,face,point}))continue;
+    if(window.Sign26||window.shopExit26(7,q,{place,F,face,point}))continue;
     let exit=k==='exitsign',z=exit?2.54:2.595;
 
 

@@ -886,6 +886,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   const [x,y]=o.center,[w,d]=o.size,i=o.index,k=o.kind
   const face=({328:PI/2,329:-PI/2,330:PI/2,331:-PI/2,332:PI,333:0,334:0,335:0,360:PI/2,361:-PI/2,319:-PI/2,320:0,321:PI/2,322:0,323:PI})[i]??(o.heading+PI/2)
   safetyLog.push({id:o.id,kind:k,x,y,w,d,label:o.label,type:k==='exitsign'?'overhead':k==='guide'?'flush':'wall',projection:k==='fire'&&!o.flush11?.147:0})
+  if(window.Sign26&&k!=='fire')return
   if(k==='exitsign'){
    frame(x,y,face);const z=i===320||i===322?2.46:2.59
    const D=.129
