@@ -1806,7 +1806,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    two=[-1,1],frame='#756655';
   if(k==='cbench'){
    const ring=q.poly.map(([x,y])=>new T.Vector2(x,y));
-   for(const tri of T.ShapeUtils.triangulateShape(ring,[]))addFace('finish',tri.map(i=>V(...q.poly[i],H)),ivory,oak);
+   for(const tri of globalThis.benchTop26?.(q.poly)||T.ShapeUtils.triangulateShape(ring,[]))addFace('finish',tri.map(i=>V(...q.poly[i],H)),ivory,oak);
    const n=ring.length;
    if(!m)return;
    const sign=T.ShapeUtils.isClockWise(ring)?-1:1;

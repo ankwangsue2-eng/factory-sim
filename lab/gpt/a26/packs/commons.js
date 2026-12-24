@@ -8894,7 +8894,7 @@ function section12(C,level){
    else if(w<0)pane(x,y,a,L)
    else wall(x,y,a,L,w,code==='wc'?'#E4DCCD':code==='shaft'?'#CBC7BC':'#E2DACB')
    // 환기 샤프트(C-PS) 서쪽 0.37 m 토막: 이어진 북쪽 벽과 같이 낮아지게(혼자 기둥처럼 솟던 것, 12/25 눈검사)
-   if(code==='shaft'&&L<.4&&abs(x-57.5)<.01){const g=C.groups.slice.children.at(-1)?.userData.wall18;if(g)g.a=0}
+   if(code==='shaft'&&L<.7&&abs(x-57.5)<.01){const g=C.groups.slice.children.at(-1)?.userData.wall18;if(g)g.a=0}
    if(L>.5)stamp(x,y,L,abs(w)+.26,a,'rgba(55,36,22,.105)')
    continue
   }
@@ -15734,6 +15734,23 @@ function environmentCache12(W,C,rig){
 // camera before submission, then restore shared exterior buffers in finally.
 // 중정 아래(정원·테라스 카페·계단·야외 자리)를 빼도 되는 때 = 방 안 눈높이에서 볼 때만.
 // 위에서 보는 층 보기에서는 어느 층이든 그대로 보임. 16층(packs/floor-16F.js)도 이 함수를 씀.
+// 휜 긴 의자 윗면: 귀 자르기로 나누면 2.5 m 길이에 1 mm짜리 바늘 세모가 생겨 윗면에 회색 점선이 보였음(12/25 눈검사) → 앞줄·뒷줄을 번갈아 잇는 고른 세모. 끝 두 변(양쪽이 직각에 가까운 변)을 못 찾으면 null.
+globalThis.benchTop26=poly=>{
+ const N=poly.length;if(N<5)return null
+ const D=k=>{const a=poly[k%N],b=poly[(k+1)%N],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return [(b[0]-a[0])/l,(b[1]-a[1])/l]}
+ const sharp=k=>{const a=D((k+N-1)%N),b=D(k);return a[0]*b[0]+a[1]*b[1]<.5},ends=[]
+ for(let k=0;k<N;k++)if(sharp(k)&&sharp((k+1)%N))ends.push(k)
+ if(ends.length!==2)return null
+ const [a,b]=ends,P=[],Q=[];for(let k=a+1;k<=b;k++)P.push(k);for(let k=b+1;k<=a+N;k++)Q.unshift(k%N)
+ if(P.length<2||Q.length<2)return null
+ const run=q=>{const d=[0];for(let i=1;i<q.length;i++)d.push(d[i-1]+Math.hypot(poly[q[i]][0]-poly[q[i-1]][0],poly[q[i]][1]-poly[q[i-1]][1]));return d.map(v=>v/d.at(-1))}
+ const p=run(P),q=run(Q),out=[];let i=0,j=0
+ const put=(x,y,z)=>{const [A,B,C]=[x,y,z].map(k=>poly[k]),s=(B[0]-A[0])*(C[1]-A[1])-(C[0]-A[0])*(B[1]-A[1]);out.push(s>0?[x,y,z]:[x,z,y])}
+ while(i<P.length-1||j<Q.length-1){
+  if(j===Q.length-1||i<P.length-1&&p[i+1]<=q[j+1]){put(P[i],P[i+1],Q[j]);i++}else{put(P[i],Q[j+1],Q[j]);j++}
+ }
+ return out
+}
 globalThis.courtBelow26=(name,cam)=>cam.isPerspectiveCamera&&/^(테라스 카페 4–7F|4F · 노을 언덕|티크 스툴|파라솔과 비스트로|테라조 선반 · 발걸이|자두색 라운지 18석|전망 라운지 · 3섬|계단 · 7층 → 8층)/.test(name)
 function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site26=false){
  const precise15=site26===3||site26===14,lens26=site26===2||precise15,upper21=clip21!==null
