@@ -1608,6 +1608,7 @@
     face([point(-w*.5,V,1.35),point(w*.5,V,1.35),point(w*.5,-d*.5,1.35),point(-w*.5,-d*.5,1.35)],'#bba58b',0,false);
     if(large){F(.144,V+.006,Z-.041,.437,.813,'#b3aa98');F(.144,V+.009,Z-.041,.422,.789,'#e4e2da');F(.289,V+.011,Z,.032,.105,ink);F(.193,V+.012,1.07,.112,.097,red)}
    }else{
+    if(window.shopExit26(7,q,{place,F,face,point}))continue;
     let exit=k==='exitsign',z=exit?2.54:2.595;
 
 

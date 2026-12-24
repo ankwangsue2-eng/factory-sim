@@ -7138,6 +7138,32 @@ function kiosks195(C,f,h,info){
 }
 
 
+// 매장 입구 유도등(2~10층 한 모양). 전에는 문틀을 앞뒤로 뚫고 위로 솟아, 복도에서 보면 간판 글씨 뒤로 초록 판이 겹쳤음.
+// 문틀 안쪽 면에 얇게 붙이고 초록 그림은 매장 안(나가는 쪽)에만. 뒤·옆·위·아래는 문틀 색. 문 자료에 매장 문이 없으면 false(다른 문은 전과 같음).
+window.shopExit26=(floor,q,{place,F,face,point})=>{
+ const data=sectionFloors12[floor-1],doors=Array.isArray(data.doors)?data.doors:sectionFloors12[data.doors].doors
+ const at=q.box?[[q.box[0],q.box[1]],[q.box[2],q.box[3]]]:q.poly,X=at.reduce((s,p)=>s+p[0],0)/at.length,Y=at.reduce((s,p)=>s+p[1],0)/at.length
+ const door=doors.find(d=>(d[4]==='open'||d[4]==='slide')&&/^\d+F-\d+$/.test(d[5])&&Math.hypot(d[0]-260-X,18-d[1]-Y)<.12)
+ if(!door)return false
+ // 미닫이는 문틀이 낮고(2.31 m) 안쪽에 레일이 있어 그만큼 내리고 앞으로
+ const slide=door[4]==='slide',z=slide?2.19:2.355,v0=slide?.097:.089,v=v0+.036,u=.3,h=.085
+ const green='#087547',ivory='#F4F1EA',rim='#8C6A43'
+ place(door[0]-260,18-door[1],door[2])   // +v = 매장 안쪽
+ F(0,v,z,2*u,2*h,green)
+ F(0,v+.001,z,.143,.165,ivory,0,42)
+ F(.002,v+.002,z+.046,.035,.031,green,0,42)
+ F(-.008,v+.002,z+.006,.042,.045,green,0,42)
+ for(const l of [-1,1]){
+  face([point(.007*l,v+.003,z),point(.062*l,v+.003,z-.056),point(.03*l,v+.003,z-.062)],green,24)
+  F(l*.157,v+.002,z,.085,.022,ivory,0,48)
+  face([point(l*.187,v+.003,z-.052),point(l*.246,v+.003,z),point(l*.187,v+.003,z+.052)],ivory,44)
+  face([point(l*u,v0,z-h),point(l*u,v,z-h),point(l*u,v,z+h),point(l*u,v0,z+h)],rim,22)
+  face([point(-u,v0,z+l*h),point(u,v0,z+l*h),point(u,v,z+l*h),point(-u,v,z+l*h)],rim,22)
+ }
+ F(0,v0,z,2*u,2*h,rim,Math.PI)
+ return true
+}
+
 // B24 · 계단 손잡이(광수 12/19 18:36 "법대로 다", 장애인등편의법 시행규칙 별표1 "계단의 양측면"):
 // 트인 쪽(가운데 틈) = 난간(살·중간대) + 나무 손잡이, 벽 쪽 = 벽에 붙인 가는 손잡이(난간 없음).
 // 양쪽 모두 시작~층계참~끝 끊김 없는 한 줄, 끝은 수평 0.3 m 뻗고 마감(위로 솟음·갈고리 0).
