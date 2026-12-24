@@ -275,7 +275,7 @@ window.createFashion19=function(C,env){
    s.fragmentShader='uniform float r197alpha;\n'+s.fragmentShader.replace('#include <clipping_planes_fragment>',[
     '#include <clipping_planes_fragment>',
     'if(abs(r197alpha)<0.99999){',
-    ' float rank197=fract(52.9829189*fract(dot(floor(gl_FragCoord.xy),vec2(.06711056,.00583715))));',
+    ' float rank197=.4999;/* 점무늬로 섞지 않음(12/25 눈검사) */',
     ' if(r197alpha>=0.? rank197>=r197alpha : (1.-rank197)>=-r197alpha)discard;',
     '}'].join('\n'))
   }

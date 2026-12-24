@@ -266,7 +266,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
    vec3 N=normalize(surface);float k=tint.a;
    // Each screen sample belongs to just one representation during the handoff.
    if(abs(boundary)>1.){
-    float blend=smoothstep(-4.,4.,viewDistance-abs(boundary));
+    float blend=step(0.,viewDistance-abs(boundary));/* 점무늬로 섞지 않고 한 번에 바꿈(12/25 눈검사) */
     float tile=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715))));
     if((boundary>0.)!=(tile<blend))discard;
    }
