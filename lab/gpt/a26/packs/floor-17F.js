@@ -1045,7 +1045,7 @@ window.Vip17=function(C,d,info){
     line([178,48,190,60,204,58],0,10,.003,g);q(177,19,195,38,.003,g)
    })
   }
-  for(let i=115;i<=139;i++){
+  for(let i=window.Sign26?134:115;i<=139;i++){
    const {x,y,w,d}=sizes[i],o=obs[i];
    if(i<126)frame(x,y,w<d?R:0,()=>{
     // Two readable faces per exit with a single inset housing.
@@ -1057,6 +1057,7 @@ window.Vip17=function(C,d,info){
     tile(-.025,0,.023,.198,.014,porcelain);
     for(let a of [-1,1])tile(.044,a*.014,.024,.083,.012,porcelain,-a*.42)
    });
+   else if(window.Sign26?.fire('17F',x,y,{S:-R,N:R,E:0,W:PI}[o.face],i<138?'flush':'box',max(w,d),i<138?-.02:-.06));
    else frame(x,y,heading[o.face],()=>{
     let L=max(w,d),dep=i<=137?.013:.04;
     const z=i<138?.308:.133,h=i<138?.813:1.266;

@@ -245,6 +245,8 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
   solid.push({...clip(ctr,hypot(W,D,Z)*.503,limit),m,uv:uvFor(id),rgba:[...rgb(c),fx||(id===steel?3:0)]});
  }
  const b=putBox;
+ // 벽 마감판을 거의 옆에서(6도 안) 볼 때는 안 그림: 속벽이 낮아진 보기에서 얇은 판만 흰 세모로 솟던 것(12/25)
+ var skin26=false,eye26=null;
  function addFace(key,pts,color,img=null,fx=0,crop=null,limit=detail,rev=false){
   let g=sets[selling?'goods':key==='fire'?'finish':key],k=g.pos.length/3;
   const uv=fx>=5&&fx<=8||fx===10||fx===15?[0,0,1,1]:uvFor(img,crop||undefined);
@@ -258,7 +260,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    g.map.push(uv[0]+(j===1||j===2?uv[2]:0),uv[1]+(j>1?uv[3]:0));
   }
   for(let j=1;j<pts.length-1;j++){g.idx.push(k,k+j,k+j+1);if(rev)g.idx.push(k,k+j+1,k+j)}
-  g.parts.push({...clip(ctr,max(...pts.map(v=>v.distanceTo(ctr)))+.01,limit),upright:abs(n.y)<1e-5,start,len:g.idx.length-start});
+  g.parts.push({...clip(ctr,max(...pts.map(v=>v.distanceTo(ctr)))+.01,limit),upright:abs(n.y)<1e-5,skin26:skin26&&abs(n.y)<1e-5?[n.x,n.z]:null,start,len:g.idx.length-start});
  }
  function panel(u,v,z,W,Z,img,c=white,fx=2,crop=null,r=0,key='finish',limit=detail,rev=false){
   let ll=cos(r)*W*.5,dd=sin(r)*W*.5;
@@ -377,12 +379,13 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
   }
   // Whole-screen level by zoom only; it lets go a little lower than it takes hold.
   const pick=span=>{let i=steps26.length-1;while(i&&span<steps26[i]*(level>=i?1:1.1))i--;return i};
-  const show=r=>{
+  const show=r=>{if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)
   };
   const sync=(pose,cam)=>{
+   eye26=cam.isOrthographicCamera?[sin(pose[3]),cos(pose[3])]:null;
    const lid=!!C.groups.sliceLid?.visible,flat=cam.isOrthographicCamera,low=flat&&pose[4]>.00001;
    const next=flat?pick(pose[5]):0;
    if(lid===top&&low===down&&next===level&&covered(cam,pose[5]))return;
@@ -1391,7 +1394,9 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
      const [u,v]=ring[j],[X,Y]=ring[i];if((v>b)!=(Y>b)&&a<(X-u)*(b-v)/(Y-v)+u)r=!r
     }return r
    }
+   skin26=true;
    const ends26=win.skinEnds26(data.edges,inside); // 판끼리 모서리에서 딱 만나게(commons)
+   for(const [x,y,A,w]of ends26.extra){place(x,y,A);panel(0,0,1.6,w,3.2,wall,colour,4)}
    for(const [j26,[X,Z,a,L,q]] of data.edges.entries()){
     if(q<.04||L<.02)continue;
     let xx=X-260,yy=18-Z;
@@ -1584,6 +1589,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
   hidden=false;
   for(const [j,q] of p.wallFire){
    index=j;const k=q.kind;counts[k]=(counts[k]||0)+1;orient(q);
+   if((k==='fire'||k==='ext')&&window.Sign26?.fire('4F',q.x??x,q.y??y,angle-PI/2,k==='fire'?'box':q.tag==='K'?'K':'ext',w,-d/2))continue;
    if(k==='fire'||k==='ext'){
     let large=k==='fire',Z=.80,V=d*.5+.001;
     F(0,V,Z,w,1.1,'#714d45');F(0,V+.002,Z,w-.014,1.078,'#eee7d9');
@@ -1595,7 +1601,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
     face([point(-w*.5,V,1.35),point(w*.5,V,1.35),point(w*.5,-d*.5,1.35),point(-w*.5,-d*.5,1.35)],'#bba58b',0,false);
     if(large){F(.144,V+.006,Z-.041,.437,.813,'#b3aa98');F(.144,V+.009,Z-.041,.422,.789,'#e4e2da');F(.289,V+.011,Z,.032,.105,ink);F(.193,V+.012,1.07,.112,.097,red)}
    }else{
-    if(window.shopExit26(4,q,{place,F,face,point}))continue;
+    if(window.Sign26||window.shopExit26(4,q,{place,F,face,point}))continue;
     let exit=k==='exitsign',z=exit?2.387:2.524;
     const W=w,px=exit?.129:d/2;
     if(!exit){
@@ -3639,7 +3645,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
 
 
  C.peopleLimit=0;U.goods=new T.Group();U.goods.name='4F · product index';U.goods.visible=false;root.add(U.goods);
- familyBays();shell();recess8();finishRooms();lifeSafety();
+ familyBays();shell();recess8();finishRooms();skin26=false;lifeSafety();
  merchandisingRow=true;
  for(const [i,q] of p.items){
   group=q.kind;index=i;orient(q);

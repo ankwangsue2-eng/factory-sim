@@ -214,6 +214,8 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   solid.push({...clip(ctr,hypot(W,D,Z)*.503,limit),faceArea:W*D+W*Z+D*Z,m,uv:uvFor(id),rgba:[...rgb(c),fx||(id===steel?3:0)]});
  }
  const b=putBox;
+ // 벽 마감판을 거의 옆에서(6도 안) 볼 때는 안 그림: 속벽이 낮아진 보기에서 얇은 판만 흰 세모로 솟던 것(12/25)
+ var skin26=false,eye26=null;
  function addFace(key,pts,color,img=null,fx=0,crop=null,limit=detail,rev=false){
   if(band>1)return;
   let g=sets[key],k=g.pos.length/3;
@@ -229,7 +231,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    g.map.push(uv[0]+(j===1||j===2?uv[2]:0),uv[1]+(j>1?uv[3]:0));
   }
   for(let j=1;j<pts.length-1;j++){g.idx.push(k,k+j,k+j+1);if(rev)g.idx.push(k,k+j+1,k+j)}
-  g.parts.push({...clip(ctr,max(...pts.map(v=>v.distanceTo(ctr)))+.01,limit),upright:abs(n.y)<1e-5,start,len:g.idx.length-start});
+  g.parts.push({...clip(ctr,max(...pts.map(v=>v.distanceTo(ctr)))+.01,limit),upright:abs(n.y)<1e-5,skin26:skin26&&abs(n.y)<1e-5?[n.x,n.z]:null,start,len:g.idx.length-start});
  }
  function panel(u,v,z,W,Z,img,c=white,fx=2,crop=null,r=0,key='finish',limit=detail,rev=false){
   let ll=cos(r)*W*.5,dd=sin(r)*W*.5;
@@ -651,12 +653,13 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   }
   // Whole-screen level by zoom only; it lets go a little lower than it takes hold.
   const pick=span=>{let i=steps26.length-1;while(i&&span<steps26[i]*(level>=i?1:1.1))i--;return i};
-  const show=r=>{
+  const show=r=>{if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)
   };
   const sync=(pose,cam)=>{
+   eye26=cam.isOrthographicCamera?[sin(pose[3]),cos(pose[3])]:null;
    vista.reset();
    const flat=cam.isOrthographicCamera,lid=!flat||!!C.groups.sliceLid?.visible,low=flat&&pose[4]>.00001;
    if(low)cam.getWorldDirection(U.facing).negate();else U.facing.set(0,0,0);
@@ -1677,7 +1680,9 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
      const [u,v]=ring[j],[X,Y]=ring[i];if((v>b)!=(Y>b)&&a<(X-u)*(b-v)/(Y-v)+u)r=!r
     }return r
    }
+   skin26=true;
    const ends26=win.skinEnds26(data.edges,inside); // 판끼리 모서리에서 딱 만나게(commons)
+   for(const [x,y,A,w]of ends26.extra){place(x,y,A);panel(0,0,1.6,w,3.2,pal[2][0],pal[2][1],4)}
    for(const [j26,[X,Z,a,L,q]] of data.edges.entries()){
     if(q<.04||L<.02)continue;
     let xx=X-260,yy=18-Z;
@@ -1704,17 +1709,8 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
        if(z===0){const [a,b]=span(u,width,.003);panel((a+b)/2,.003,.046,b-a,.083,null,'#a79783',0,null,0,'finish',27)}
        if(shop&&width>1.12){const [a,b]=span(u,width,.004);for(const t of [a+.0535,b-.0535])panel(t,.004,z+H/2,.107,H,oak,'#dab896',0,null,0,'finish',33)}
      };
-     let cuts=[[l,r,0]];
-     for(let [j,o]of p.items){
-      if(o.room!==id||o.ceil)continue;
-      let px=o.x,py=o.y,bx=abs(cos(o.a))*o.w+abs(sin(o.a))*o.d,by=abs(sin(o.a))*o.w+abs(cos(o.a))*o.d;
-      let dist=(px-m)*uy-(py-n)*ux,stretch=(abs(uy)*bx+abs(ux)*by)/2;
-      if(dist<0||dist>stretch+.003)continue;
-      let xx=(px-m)*ux+(py-n)*uy,rad=(abs(ux)*bx+abs(uy)*by)*.5;
-      if(xx-rad>=r||xx+rad<=l)continue;
-      cuts=cuts.flatMap(([a,b,c])=>{let s=max(a,xx-rad),t=min(b,xx+rad);return t<=s?[[a,b,c]]:[[a,s,c],[s,t,max(c,o.h)],[t,b,c]]});
-     }
-     for(const [a,b,z] of cuts)finish((a+b)*.5,b-a,z,3.2-z);
+     // 가구 뒤를 도려내지 않음(12/25): 비스듬한 벽·뒤가 트인 선반에서 도려낸 자리가 벽 구멍으로 보였음
+     finish((l+r)/2,r-l,0,3.2);
      if(shop&&r-l>.45&&inside(m+.105*u+(l+r)*ux/2,n+.105*v+(l+r)*uy/2)){
       // Slim recessed ceiling reveal; a warm gradient is baked on the lit side.
       hidden=true;
@@ -1782,6 +1778,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   hidden=false;
   for(const [j,q] of p.wallFire){
    index=j;const k=q.kind;counts[k]=(counts[k]||0)+1;orient(q);
+   if((k==='fire'||k==='ext')&&window.Sign26?.fire('6F',q.x??x,q.y??y,angle-PI/2,k==='fire'?'box':q.tag==='K'?'K':'ext',w,-d/2))continue;
    if(k==='fire'||k==='ext'){
     let large=k==='fire',Z=.80,V=d*.5+.003;
     if(q.room==='7F-18'){b(0,0,.02,w*.75,.217,1.295,'#acbac1',steel);b(0,0,.016,w,d,.03,steelC,steel);for(let s of [-1,1])for(let i of [-1,1])disc(s*.17,i*.119,.044,.014,.012,brass,6)}
@@ -1795,7 +1792,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
     face([point(-w*.5,V,1.35),point(w*.5,V,1.35),point(w*.5,-d*.5,1.35),point(-w*.5,-d*.5,1.35)],'#bba58b',0,false);
     if(large){F(.144,V+.006,Z-.041,.437,.813,'#b3aa98');F(.144,V+.009,Z-.041,.422,.789,'#e4e2da');F(.289,V+.011,Z,.032,.105,ink);F(.193,V+.012,1.07,.112,.097,red)}
    }else{
-    if(window.shopExit26(6,q,{place,F,face,point}))continue;
+    if(window.Sign26||window.shopExit26(6,q,{place,F,face,point}))continue;
     let exit=k==='exitsign',z=exit?2.54:2.595;
 
 
@@ -4749,7 +4746,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
  })()
 
  log.hn=0;Object.defineProperty(C,'peopleLimit',{configurable:true,get:()=>0,set:()=>{}});
- shell();recess8();finishRooms();hardware();lifeSafety();
+ shell();recess8();finishRooms();skin26=false;hardware();lifeSafety();
  const whole=new Set(['hang','wcsign','shopsign','sign','shutter','wicket','screen','sgate','cbench','grab']);
  for(let [j,q]of p.items){
   index=j;group=q.kind;hidden=false;detail=0;band=0;orient(q);
