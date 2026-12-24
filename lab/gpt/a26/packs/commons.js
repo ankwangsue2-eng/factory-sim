@@ -14419,7 +14419,8 @@ function sectionWorld12(C,floor){
    if(!outdoor&&floor>=7&&o===building.wallMeshes[3]){
     // Arch soffit and reveals, including the selected storey's wall height.
     o.visible=mask.get(o)&&lo<height
-    if(o.visible&&hi>height)switchMat(o.material,terrain195)
+    // 11·12층은 아치가 휘어 벽에서 떨어지는 높이라, 벽을 낮춘 보기에서 벽 위로 회색 조각이 솟음 → 다른 껍데기처럼 바닥 높이에서 자름(12/24)
+    if(o.visible&&hi>height)switchMat(o.material,cutAway&&(floor===11||floor===12)?cap195:terrain195)
     continue
    }
    if(!outdoor&&floor===7&&atrium){

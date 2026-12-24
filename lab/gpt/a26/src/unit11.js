@@ -1315,7 +1315,7 @@
     for(let t of [-1,1])face([point(w*.5*t,-d*.5,.25),point(w*.5*t,V,.25),point(w*.5*t,V,1.35),point(w*.5*t,-d*.5,1.35)],'#9a8c7f',30);
     if(large){F(.159,V+.006,Z-.041,.291,.813,'#b3aa98');F(.162,V+.009,Z-.041,.265,.789,'#e4e2da');F(.27,V+.011,Z,.032,.105,ink)}
    }else{
-    let exit=k==='exitsign',z=exit?2.376:.47,W=w,px=exit?.149:.148;
+    let exit=k==='exitsign',z=exit?/^(들어가는|나가는) 문/.test(q.door||'')?2.318:2.376:.47/* 전시실·카페·숍 문은 상인방(2.43 m) 위에 이름판이 있어 그 바로 아래 칸에 둠(12/24) */,W=w,px=exit?.149:.148;
     for(let s of [-1,1]){
      const r=s===1?0:PI,v=s*px;
      F(0,v,z,W,.17,green,r);
@@ -1371,7 +1371,7 @@
    // Ceiling above the tall media well, never a cap across the floor opening.
    place(12.5,54.75);hidden=true;addFace('finish',[point(-4.5,-5.75,3.20),point(4.5,-5.75,3.2),point(4.5,5.75,3.20),point(-4.5,5.75,3.2)],'#26282c',null,2,null,0,true);hidden=false
   }
-  const spots=C.groups.slice.children.filter(o=>abs(o.scale.x-.066)<1e-5&&abs(o.scale.y-.191)<1e-5&&o.position.y>h+2.5);
+  const spots=C.groups.slice.children.filter(o=>(o.userData.spot24!=null||abs(o.scale.x-.066)<1e-5&&abs(o.scale.y-.191)<1e-5)&&o.position.y>h+2.5);
   for(const [name,kind,ring,holes,paint,parquet]of p.finishes){
    const store=kind==='store',bath=kind==='bath',media=kind==='media',gallery=kind==='gal',wood=kind==='oak',base=kind==='base';
    let ceil=base?3.55:media?7.4:3.20;
@@ -1449,7 +1449,7 @@
   for(const lamp of spots){
     const X=lamp.position.x,Y=-lamp.position.z;
     const near=data.pictures20.filter(r=>r[4]!==null).sort((a,b)=>hypot(a[1]-X,a[2]-Y)-hypot(b[1]-X,b[2]-Y))[0];
-    const along=abs(cos(near[4]))>.71,k=(along?'H':'V')+Math.round(10*(along?Y:X));
+    const along=abs(cos(lamp.userData.spot24??near[4]))>.71,k=(along?'H':'V')+Math.round(10*(along?Y:X));
     if(!tracks.has(k))tracks.set(k,[]);tracks.get(k).push([X,Y,along])
   }
   for(const g of tracks.values()){
