@@ -5498,114 +5498,20 @@ function service12(C,terrace){
     // 광수 12/24 14:27 "1층에서 2층 올라가는 영화관 에스컬레이터는 다른 곳에": 1층 ↔ 3·4관 한 쌍은 1관 옆 동쪽 로비(남북 방향)로.
     // 끝에 'N'이 붙은 줄은 남북 줄: 둘째 값이 가운데선 x, 나머지가 y. 북쪽(y 25.2)에서 타고 남쪽(y 8.4)에서 내림.
     if(!down)spec.push(['B',48.70,25.21,22.77,10.65,8.55,0,7,'N'],['C',50.23,8.55,10.65,22.77,25.21,7,0,'N'])
-    const list=[],mat=C.glass('#BFD8DE',.118)
-    // Only the immobile 2F cinema stringers and glass panels share geometry.
-    // Moving treads, buttons, signs and handrails keep their own transforms.
-    const strips21=new Map()
-    let north=false
-    const box0=box,bar0=bar
-    const plane=(q,col)=>{
-      if(north)q=q.map(([s,t,h])=>[t,s,h]).reverse()
-      if(C.floor12===2&&!down){
-       const material=col.isMaterial?col:C.mtl(col)
-       if(!strips21.has(material))strips21.set(material,[])
-       const XYZ=strips21.get(material)
-       for(const i of [0,1,2,0,2,3])XYZ.push(q[i][0],q[i][2],-q[i][1])
-       return
-      }
-      const g=new T.BufferGeometry()
-      g.setAttribute('position',new T.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>[q[i][0],q[i][2],-q[i][1]]),3))
-      g.computeVertexNormals()
-      const face=col.isMaterial?col:C.mtl(col),m=new T.Mesh(g,face)
-      m.userData.stair18=true;C.add(m,true);return m
-    }
+    // 광수 12/24 16:00 "기존 에스컬레이터 모양으로 통일": 백화점 동·서와 같은 줄 만들기(lifts18.lane)를 씀. 자리·높이·길이·방향은 그대로.
+    // 폭 1.50 m(백화점 1.70 m의 0.8824), 전체를 16 mm 올려 1층 마감 바닥(.030) 위로 쇠 발판이 보이게.
+    const rows=[]
     for(const [id,y,x0,x1,x2,x3,h0,h1,axis]of spec){
-      north=axis==='N'
-      const box=north?(s,t,h,w,d,H,c,a)=>box0(t,s,h,d,w,H,c,a===undefined?a:-a):box0
-      const bar=north?(s,t,h,u,v,k,...r)=>bar0(t,s,h,v,u,k,...r):bar0
-      const sign=Math.sign(x2-x1),L=Math.abs(x2-x1),slope=(h1-h0)/L,n=Math.round(L/.376),step=L/n
-      const z=u=>h0+slope*Math.min(L,Math.max(0,u))
-      const pts=[[x0,h0],[x1,h0],[x2,h1],[x3,h1]]
-      const row={id:'ESC-20-'+id,y,heading:h1>h0?'up':'down',levels:[Math.min(h0,h1),Math.max(h0,h1)],rise:Math.abs(h1-h0),angle:Math.atan(Math.abs(slope))*180/Math.PI,direction:sign,span:1.53,treadWidth:1,from:[x0,y,h0],to:[x3,y,h1],speed:.5,travel:0,flatTreads:3,top:h1>h0?[x2,x3]:[x0,x1],bottom:h0<h1?[x0,x1]:[x2,x3]}
+      const L=Math.abs(x2-x1),north=axis==='N',up=h1>h0,low=up?[x0,x1]:[x3,x2],high=up?[x3,x2]:[x0,x1],way=Math.sign(low[1]-low[0]),rise=Math.abs(h1-h0)
+      const row={id:'ESC-20-'+id,y,heading:up?'up':'down',levels:[Math.min(h0,h1),Math.max(h0,h1)],rise,angle:Math.atan(rise/L)*180/Math.PI,direction:Math.sign(x2-x1),span:1.53,treadWidth:1,from:[x0,y,h0],to:[x3,y,h1],speed:.5,travel:0,top:up?[x2,x3]:[x0,x1],bottom:up?[x0,x1]:[x2,x3]}
       if(north)Object.assign(row,{axis:'N',y:undefined,x:y,from:[y,x0,h0],to:[y,x3,h1]})
       audit.escalators.push(row);tally('escalators')
-      const lo=h=>Math.min(h0,h1)<0?h-.78:Math.max(-.02,h-.84)
-      for(let j=0;j<3;j++){
-       let [x,a]=pts[j],[u,b]=pts[j+1]
-       if(down){
-        if(Math.min(a,b)>-1.42)continue
-        if(a>-1.42){x=x+(u-x)*(-1.42-a)/(b-a);a=-1.42}
-        if(b>-1.42){u=x+(u-x)*(-1.42-a)/(b-a);b=-1.42}
-       }
-       for(const dir of [-1,1]){
-        const d=y+dir*.752,e=y+dir*.677
-        plane([[x,d,a],[u,d,b],[u,d,lo(b)],[x,d,lo(a)]],steel)
-        plane([[x,e,a+.045],[u,e,b+.045],[u,e,b+.924],[x,e,a+.924]],mat)
-        bar(x,e,a+.947,u,e,b+.947,.046,rail,8);bar(x,d,a+.026,u,d,b+.026,.037,gold,7)
-        bar(x,e,a+.109,u,e,b+.109,.036,steel,6)
-        if(j===1)bar(x,e,a+.136,u,e,b+.136,.012,C.glow('#FFF2D8',.86),5)
-        if(j!==1){const l=(j===0?x:u),h=j===0?a:b;bar(l,e,h,l,e,h+.94,.042,rail,7)}
-       }
-       plane([[x,y-.752,lo(a)],[u,y-.752,lo(b)],[u,y+.752,lo(b)],[x,y+.752,lo(a)]],steel)
-       if(j!==1){
-        const len=Math.abs(u-x),h=a
-        box((x+u)/2,y,h-.021,len,1.285,.055,'#777B7E')
-        // 광수 12/24 15:01: 홈 있는 쇠 발판은 평평한 디딤판 3칸이 끝나는 곳부터 난간 끝까지, 디딤판 끝은 노란 빗살판 밑으로.
-        // 높이: 1층 마감 바닥 .030 < 밑판 .034 < 디딤판 .040 < 쇠 발판 .044 < 홈 .046 < 빗살판 .051
-        const E=j===0?u-sign*3*step:x+sign*3*step,O=j===0?x:u,W=Math.abs(O-E),X=(O+E)/2,G=E+(j===0?-1:1)*sign*.02
-        box(X,y,h+.030,W,1.285,.014,'#777B7E')
-        for(let k=-6;k<=6;k++)box(X,y+.082*k,h+.042,W,.012,.004,'#555859')
-        box(G,y,h+.036,.103,1.07,.015,gold)
-        for(const d of [-1,1])box(X,y+d*.11,h+.046,.36,.042,.007,'#EBF7D4',-d*sign*.59)
-        if(j===0)for(const d of [-1,1])box(x+sign*.04,y+d*.682,h+.4,.081,.082,.13,C.glow('#76DCB1',.93))
-       }
-      }
-      list.push({row,y,n,sign,x1,L,z,step,north})
+      rows.push({id:row.id,x:north?y:low[0],z:north?-low[0]:-y,dx:north?0:way,dz:north?-way:0,h:Math.min(h0,h1)+.016,flat:Math.abs(low[1]-low[0]),far:down?0:Math.abs(high[1]-high[0]),rise,show:down?3.57:rise,limit:down?3.60:undefined,up})
     }
-    const count=list.reduce((q,r)=>q+18*(r.n+8),0)
-    const geo=new T.BufferGeometry(),pos=new T.BufferAttribute(new Float32Array(count*3),3),color=new T.BufferAttribute(new Float32Array(count*3),3)
-    const palette=['#888F90','#44484C','#EBBD43'].map(c=>linear11(c))
-    for(let i=0;i<count;i++){const c=palette[Math.floor(i/6)%3];color.setXYZ(i,c.r,c.g,c.b)}
-    geo.setAttribute('position',pos);geo.setAttribute('color',color)
-    pos.setUsage(T.DynamicDrawUsage)
-    function move(dt){
-     let i=0
-     for(const {row,y,n,sign,x1,L,z,step,north} of list){
-      // 올라가는 줄은 위 끝에서 한 칸이 바닥 밑에 묻혀 비어 보였음: 마지막 칸이 닿기 전에 바닥 높이가 되게 조금씩 당겨 올림
-      const zs=row.heading==='up'?t=>z(t+step*Math.min(1,Math.max(0,t/L))):z
-      row.travel=(row.travel+dt*row.speed*Math.cos(Math.PI/6))%step
-      const strip=(x,h,u,v)=>{
-       if(north){
-        const a=y-.528,b=y+.528
-        pos.setXYZ(i++,a,h,-x);pos.setXYZ(i++,a,v,-u);pos.setXYZ(i++,b,v,-u)
-        pos.setXYZ(i++,a,h,-x);pos.setXYZ(i++,b,v,-u);pos.setXYZ(i++,b,h,-x)
-        return
-       }
-       const a=-y-.528,b=-y+.528
-       pos.setXYZ(i++,x,h,b);pos.setXYZ(i++,u,v,b);pos.setXYZ(i++,u,v,a)
-       pos.setXYZ(i++,x,h,b);pos.setXYZ(i++,u,v,a);pos.setXYZ(i++,x,h,a)
-      }
-      for(let j=-4;j<n+4;j++){
-       let t=j*step+row.travel,l=Math.max(-3*step,t),r=Math.min(L+3*step,t+step)
-       const a=zs(t)+.040,b=zs(t+step)+.040
-       if(down&&Math.max(a,b)>-1.42||r<=l){for(let k=0;k<18;k++)pos.setXYZ(i++,x1,-5,-y);continue}
-       const x=x1+sign*l,u=x1+sign*r
-       strip(x,a,u,a);strip(u,a,u,b);strip(u-sign*.027,a+.005,u,a+.005)
-      }
-     }
-     pos.needsUpdate=true
-    }
-    move(0);geo.computeBoundingSphere()
-    const band=new T.Mesh(geo,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}))
-    for(const [m,v]of strips21){
-     const g=new T.BufferGeometry()
-     g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals()
-     const panel=new T.Mesh(g,m);panel.name='R21 · 에스컬레이터 고정판'
-     panel.userData.stair18=true;C.add(panel,true)
-    }
-    band.name='Coupled escalators · '+zone;band.userData.stair18=true
-    C.add(band,true);let prior=0
-    C.hooks.push((dt,clock)=>{if(!dt&&Number.isFinite(clock))dt=Math.max(0,Math.min(.13,clock-prior));prior=clock;if(dt>0)move(dt)})
+    const pair=lifts18.runs(T,down?'B1':'1F',rows,{k:.8824,low:!(C.floor12>1)})
+    pair.mesh.name='Coupled escalators · '+zone
+    C.add(pair.mesh,true);let prior=0,clock26=0
+    C.hooks.push((dt,clock)=>{if(!dt&&Number.isFinite(clock))dt=Math.max(0,Math.min(.13,clock-prior));prior=clock;if(dt>0)pair.tick(clock26+=dt)})
     if(!down){
      obstacle(35.58,9.58,8.34,3.06);obstacle(49.465,21.27,3.06,7.88)
      // 남쪽·동쪽 끝(A줄 위 1.5 m, 전에 비어 있었음)·북쪽
@@ -5614,8 +5520,8 @@ function service12(C,terrace){
      text('3·4관  ↑',48.70,25.95,.026,1.035,.313,'U','#FFF1DC','#29282B').rotation.z=Math.PI
      text('B1  ↓',43.03,10.35,.024,1.01,.307,'U','#FFE1C4','#25232A').rotation.z=-Math.PI/2
     }
-    // 남북 줄은 따로 넘김: 폰에 남은 옛 escalator26.js가 남북 줄을 동서로 읽어 1층 복도에 회색 판을 그렸음(광수 12/24 15:25)
-    C.esc20=spec.filter(v=>v[8]!=='N');C.esc20N=spec.filter(v=>v[8]==='N')
+    // 겉판까지 여기서 다 만듦. 폰에 남은 옛 escalator26.js가 겉판을 또 그리지 않게 줄 자료(esc20)는 넘기지 않고 구멍 표시만 넘김.
+    C.escWell26=true
   }
   function landing20(){
    layer('high')
@@ -6054,7 +5960,7 @@ function service12(C,terrace){
     // Use the inclined south bronze truss panel itself as the lettering wall.
     // Copy the CINEMA portion of the supplied revolving-door wordmark. No font,
     // extra sign wall, hanging sign, queue stanchions, wall washer or floor tint.
-    const x=36.58,y=8.056,letterZ=-(x-31.44)/Math.sqrt(3)-.35,
+    const x=36.58,y=8.084,letterZ=-(x-31.44)/Math.sqrt(3)-.35,
       sheet=document.createElement('canvas'),im=new Image();
     sheet.width=768;sheet.height=140;
     const texture=new T.CanvasTexture(sheet);texture.anisotropy=4;texture.encoding=T.sRGBEncoding;
@@ -6069,7 +5975,7 @@ function service12(C,terrace){
       const pixels=g.getImageData(0,0,w,h);
       for(let i=0;i<pixels.data.length;i+=4){
         const a=(224-pixels.data[i+2])*1.36;
-        pixels.data[i]=255;pixels.data[i+1]=239;pixels.data[i+2]=207;pixels.data[i+3]=a
+        pixels.data[i]=72;pixels.data[i+1]=52;pixels.data[i+2]=36;/* 옆판이 백화점과 같은 밝은 색이라 글씨는 짙은 갈색 */pixels.data[i+3]=a
       }
       g.putImageData(pixels,0,0);texture.needsUpdate=true
     }));
