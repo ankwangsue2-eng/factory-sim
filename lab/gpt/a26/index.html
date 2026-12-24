@@ -2818,6 +2818,7 @@ for(const k of ['building', 'commons', 'facility26', 'facility27', 'floor-10F', 
 PACK26['floor-7F']=packV26('floor-7F')+'sg2'/* 12/25 7층 데크 앞 소화기 기둥형 */
 for(const k of ['floor-7F', 'sign26'])if(PACK26[k])PACK26[k]+='r47'/* r47 합침 */
 for(const k of ['plaza','floor-1F'])PACK26[k]=packV26(k)+'lf2'/* 12/25 승강기 모서리 겹침, 로비 소화전함 자리 */
+for(const k of ['floor-1F', 'floor-7F', 'plaza', 'sign26'])if(PACK26[k])PACK26[k]+='r48'/* r48 합침 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
