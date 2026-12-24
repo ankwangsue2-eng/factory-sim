@@ -678,6 +678,9 @@ vec3 wall24(float room,vec2 uv){
  for(let [i,P]of D.walls.entries()){
   area('top'+i,envelope(P[0]),()=>{direct=true;poly(P,hWall,'#ccbb9f',8,.98)},'cap',0)
   for(let [j,ring]of P.entries()){
+   // 띠는 방 쪽 한 면에만(반대쪽은 벽 속이라 안 보임)
+   let sum26=0;for(let k=0;k<ring.length;k++){const p=ring[k],q=ring[(k+1)%ring.length];sum26+=p[0]*q[1]-q[0]*p[1]}
+   const room26=sum26>0===(j===0)?1:-1
    for(let f=0;f<ring.length;f+=5){
     let points=ring.slice(f,f+6);if(points.length<6)points.push(ring[0])
     area('wall'+i+'-'+j+'-'+f,envelope(points),()=>{
@@ -696,8 +699,8 @@ vec3 wall24(float room,vec2 uv){
        r=room===12?'#312b2a':room===9?'#8e8074':'#97724e'
       }else face([[-w/2,0,0],[w/2,0,0],[w/2,0,hWall],[-w/2,0,hWall]],c,m,lum,w/2.3,hWall/2.3)
       if(L&&w>.012){   // 휜 벽의 짧은 조각에도 걸레받이·금색 줄이 끊기지 않게
-       panel(0,.003,baseH,w,.091,r,9);panel(0,-.003,baseH,w,.091,r,9)
-       if(L>1){for(let s of [-1,1])panel(0,s*.004,hWall-.12,w,.015,gold,9)}
+       panel(0,room26*.003,baseH,w,.091,r,9)
+       // 12/24: 벽 윗단 아래 금색 줄(높이 1.5 cm)은 조금만 멀어져도 화면 점보다 가늘어 점선으로 끊겨 보여 뺌(광수 사진)
       }
      }
     },'wall',2)
@@ -738,7 +741,6 @@ vec3 wall24(float room,vec2 uv){
     deck(s,t,.08,.26,top-.004,'#fff7d9',-6)
     wall(s,t,-.262,.47,.53,gold,9);wall(s,t,-.262,top-.05,top+.01,gold,9)
     wall(s,t,back+.004,baseH,baseH+.091,line,9)
-    if(L>1)wall(s,t,back+.004,H-.12,H-.105,gold,9)
    }
    for(const [s,o]of [[b.s0,-1],[b.s1,1]]){
     side(s,-.1,1.30,.5,H,'#f3e9d6',0,.93)
@@ -943,7 +945,6 @@ vec3 wall24(float room,vec2 uv){
   box(0,3.23,-.15,20,.18,.153,'#827b72')
   for(let i=-9;i<10;i++)flat(i,0,.004,.012,6.45,'#242426')
   for(let i=0;i<8;i++)flat(0,-3+i*.8,.003,19.96,.012,'#252627')
-  flat(0,0,.01,.05,6.5,'#b89b6a')
  },'ground',0,-.26,.013)
  area('1910-entrance',[34.95,-14.14,45.05,-11.77],()=>{
   frame(40,-12)

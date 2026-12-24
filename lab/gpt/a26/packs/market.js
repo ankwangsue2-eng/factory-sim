@@ -4724,6 +4724,9 @@ function kitchen26(T,parent,entries,F){
  for(let [i,P]of D.walls.entries()){
   area('top'+i,envelope(P[0]),()=>{direct=true;poly(P,hWall,'#ccbb9f',8,.98)},'cap',0)
   for(let [j,ring]of P.entries()){
+   // 띠는 방 쪽 한 면에만(반대쪽은 벽 속이라 안 보임)
+   let sum26=0;for(let k=0;k<ring.length;k++){const p=ring[k],q=ring[(k+1)%ring.length];sum26+=p[0]*q[1]-q[0]*p[1]}
+   const room26=sum26>0===(j===0)?1:-1
    for(let f=0;f<ring.length;f+=5){
     let points=ring.slice(f,f+6);if(points.length<6)points.push(ring[0])
     area('wall'+i+'-'+j+'-'+f,envelope(points),()=>{
@@ -4732,8 +4735,8 @@ function kitchen26(T,parent,entries,F){
       if(w<.0001)continue
       face([[-w/2,0,0],[w/2,0,0],[w/2,0,hWall],[-w/2,0,hWall]],c,m,lum,w/2.3,hWall/2.3)
       if(L&&w>.012){   // 휜 벽의 짧은 조각에도 걸레받이·금색 줄이 끊기지 않게
-       panel(0,.003,baseH,w,.091,r,9);panel(0,-.003,baseH,w,.091,r,9)
-       if(L>1){for(let s of [-1,1])panel(0,s*.004,hWall-.12,w,.015,gold,9)}
+       panel(0,room26*.003,baseH,w,.091,r,9)
+       // 12/24: 벽 윗단 아래 금색 줄(높이 1.5 cm)은 조금만 멀어져도 화면 점보다 가늘어 점선으로 끊겨 보여 뺌(광수 사진)
       }
      }
     },'wall',2)

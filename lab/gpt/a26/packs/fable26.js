@@ -936,28 +936,7 @@ if(key==='out'){
   box(0,.222,.362,.25,.022,.134,ink,.011)
   print(0,.235,.43,.232,.084,'일반 쓰레기',ink,edge)
  }
- // Straight down the door axis, square to the paving joints. The last two sloping
- // runs follow the existing curb ramp to the middle of the brass studs, no roadway overlay.
- at('정문 · 점자 유도 블록',300,28,S,.29)
- const L=45,d=L/150
- for(let j=0;j<150;j++){
-  const v=(j+.5)*d
-  box(0,v,.003,.30,d-.004,.011,'c69844')
-  for(let t=-1;t<=1;t++){
-   if(j<2)for(let y of [-.089,0,.089])cyl(t*.09,v+y,.014,.022,.005,'f3c266',7)
-   else box(t*.088,v,.014,.035,d-.048,.005,'ecc36a')
-  }
- }
- at('횡단보도 · 유도 연결',300,73,S)
- for(const [start,end,h0,h1] of [[0,1.15,.29,.15],[1.15,1.873,.15,.15*.627/1.35]]){
-  let n=Math.round((end-start)/.3)
-  for(let j=0;j<n;j++)for(let k=-2;k<2;k++){
-   const v=start+j*(end-start)/n+.002,t=start+(j+1)*(end-start)/n-.002
-   let l=k===-2?0:k*.088,r=k===-2?.149:.017,dz=k===-2?0:.021,H=k===-2?.014:.019
-   const y=u=>h0+(h1-h0)*(u-start)/(end-start)+H
-   face([[l-r,v+dz,y(v+dz)],[l+r,v+dz,y(v+dz)],[l+r,t-dz,y(t-dz)],[l-r,t-dz,y(t-dz)]],k===-2?'c69844':'ecc36a')
-  }
- }
+ // 12/24 정문~건널목 점자 유도 블록: 광수가 '갑자기 생긴 선'이라 해서 뺌(되살리려면 a33caa01)
 }
 
  return close()
