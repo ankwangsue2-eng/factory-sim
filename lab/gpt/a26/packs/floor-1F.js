@@ -422,27 +422,37 @@ vec3 wall24(float room,vec2 uv){
  }`})
  const blend=solid.clone();blend.uniforms=data;blend.transparent=true;blend.depthWrite=false;blend.side=T.FrontSide
  const owned=[solid,blend,surfaces,artwork,prints,...swatches],batches=[]
- function makeMesh(i,n){
-  const g=new T.BufferGeometry(),buf=new Float32Array(n*9),index=i===3?new Uint32Array(n*3):new Uint16Array(n*(i===2?6:3))
-  const b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
-  g.setAttribute('position',new T.InterleavedBufferAttribute(b,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(b,2,3));g.setAttribute('finish',new T.InterleavedBufferAttribute(b,4,5))
-  g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage));g.setDrawRange(0,0)
+ function makeMesh(i){
+  const g=new T.BufferGeometry(),list=[]
+  let b,buf,index,capV=0,capI=0,nv=0,ni=0
+  function room(v,k){
+   if(v<=capV&&k<=capI)return
+   if(capV)g.dispose()
+   capV=Math.ceil(max(v*1.25,4000));capI=Math.ceil(max(k*1.25,9000))
+   buf=new Float32Array(capV*9);index=new Uint32Array(capI)
+   b=new T.InterleavedBuffer(buf,9).setUsage(T.DynamicDrawUsage)
+   g.setAttribute('position',new T.InterleavedBufferAttribute(b,3,0));g.setAttribute('uv',new T.InterleavedBufferAttribute(b,2,3));g.setAttribute('finish',new T.InterleavedBufferAttribute(b,4,5))
+   g.setIndex(new T.BufferAttribute(index,1).setUsage(T.DynamicDrawUsage))
+  }
+  room(1,3);g.setDrawRange(0,0)
   let m=new T.Mesh(g,i===2?blend:solid)
   m.name=['v2.1 · shell','v2.1 · fittings','v2.1 · glazing & contact','v2.1 · merchandise','v2.1 · hinges'][i]
   m.renderOrder=i===2?22:0;m.frustumCulled=false;m.visible=false;scene.add(m);owned.push(g)
   if(i===0)m.position.y=.004   // 정문 앞 검은 돌이 광장 바닥과 똑같은 높이라 흰 가로줄로 깨지던 것
-  let nv=0,ni=0
-  return {m,reset(){nv=ni=0},fits(p){return nv+p.V.length/9<=n&&ni+p.I.length<=index.length},add(p){
+  return {m,reset(){list.length=0;nv=ni=0},mark(){return list.length},back(k){list.length=k;nv=ni=0;for(const p of list){nv+=p.V.length/9;ni+=p.I.length}},add(p){
    if(!p||!p.I.length)return
-   if(nv+p.V.length/9>n||ni+p.I.length>index.length)throw Error('geometry budget '+m.name)
-   buf.set(p.V,nv*9)
-   for(let i=0;i<p.I.length;i++)index[ni++]=p.I[i]+nv
-   nv+=p.V.length/9
+   list.push(p);nv+=p.V.length/9;ni+=p.I.length
   },end(){
+   room(nv,ni*(i===2?2:1))
+   let v=0,k=0
+   for(const p of list){
+    buf.set(p.V,v*9)
+    for(let j=0;j<p.I.length;j++)index[k++]=p.I[j]+v
+    v+=p.V.length/9
+   }
    // r147 issues two draws for every transparent double-sided mesh. Submit
    // reversed faces first, then the original ones, in one front-facing stream.
    if(i===2&&ni){
-    if(ni>index.length/2)throw Error('1F glass budget')
     index.copyWithin(ni,0,ni)
     for(let j=0;j<ni;j+=3){const a=index[j+1];index[j+1]=index[j+2];index[j+2]=a}
     ni*=2
@@ -452,9 +462,13 @@ vec3 wall24(float room,vec2 uv){
    return ni/(i===2?6:3)
   }}
  }
- for(let [i,n] of [63700,65000,38400,127000,45000].entries())batches.push(makeMesh(i,n))
+ for(let i=0;i<5;i++)batches.push(makeMesh(i))
  const white='#f7f3e8',gold='#b78d51',oak='#ad7952',walnut='#604131',dark='#302e32',iron='#a9b4ba',jet='#22272a',red='#b0292d',navy='#1e344b',glass='#cee8f1',sage='#537668',cream='#e8d9c1'
  const color=c=>{if(codes.has(c))return codes.get(c);const x=parseInt((c||'#ece6dd').slice(1,7),16),v=[(x>>16)/255,((x>>8)&255)/255,(x&255)/255];codes.set(c,v);return v}
+ // Every article is always built at its full level (L = 3). Far away only the number of
+ // sides on a curve falls, and only while its outline moves less than one phone dot (Q, metres).
+ let Q=0
+ const sides=(n,size)=>{if(!Q||n<4||size<=0)return n;const k=size*.5<=Q?3:Math.ceil(PI/Math.acos(1-Q/(size*.5)));return min(n,max(3,k))}
  let direct=false,L=0,ox=0,oy=0,fx=0,fy=-1,out,channel=1,h0=0
  function frame(x=0,y=0,a=0,b=-1,h=0){direct=false;ox=x;oy=y;fx=a;fy=b;h0=h}
  function start(c,l){out=[];channel=c;L=l;frame()}
@@ -464,13 +478,7 @@ vec3 wall24(float room,vec2 uv){
   return {parts:out,n}
  }
  function push(q){
-  for(let i=0;i<q.parts.length;i++){
-   const p=q.parts[i]
-   if(!p)continue
-   // The wall stream is populated first. Door vertices use the identical
-   // shader and world coordinates, and are rebuilt on each hinge movement.
-   batches[i===4&&batches[0].fits(p)?0:i].add(p)
-  }
+  for(let i=0;i<q.parts.length;i++)if(q.parts[i])batches[i].add(q.parts[i])
  }
  function face(points,c,m=0,s=1,tw=1,th=1,idx=null){
   let ch=(m===-1||m===-2||m===-7||m===-8||m===-9)?2:channel,p=out[ch]??={V:[],I:[]},n=p.V.length/9,col=color(c)
@@ -497,11 +505,12 @@ vec3 wall24(float room,vec2 uv){
   if(w<=0||d<=0||h<=0)return
   let a=x-w/2,b=x+w/2,l=y-d/2,r=y+d/2,t=z+h
   if(!noTop)flat(x,y,t,w,d,c,m,1.035)
+  if(!noTop&&h<Q)return
   panel(x,r,z,w,h,c,m,.92)
   face([[b,r,z],[b,l,z],[b,l,t],[b,r,t]],c,m,.79)
   panel(x,l,z,w,h,c,m,.84)
   face([[a,l,z],[a,r,z],[a,r,t],[a,l,t]],c,m,.9)
-  if(L>1&&z>.15)flat(x,y,z,w,d,c,m,.67)
+  if(L>1&&z>.15&&!Q)flat(x,y,z,w,d,c,m,.67)
  }
  function poly(points,z,c,m=0,s=1,sz=1){
   const q=points.map(r=>r.map(([x,y])=>new T.Vector2(x,y)))
@@ -515,7 +524,7 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  function outline(x,y,w,d,r,n=2){
-  let p=[];r=min(w*.49,d*.49,r)
+  let p=[];r=min(w*.49,d*.49,r);if(Q)n=Q>r*.29?1:min(n,2)
   for(let i=0;i<4;i++)for(let j=0;j<=n;j++){let a=PI/2*(i+j/n);p.push([x+(i===0||i===3?1:-1)*(w/2-r)+cos(a)*r,y+(i<2?1:-1)*(d/2-r)+sin(a)*r])}return p
  }
  function soft(x,y,z,w,d,h,c,m=0,r=.025){
@@ -523,6 +532,7 @@ vec3 wall24(float room,vec2 uv){
   let p=outline(x,y,w,d,r,L>2?3:1);poly([p],z+h,c,m,1.02);rim(p,z,h,c,m)
  }
  function oval(x,y,z,w,d,h,c,m=0,q=1,n=L>=3?14:L>=2?9:6){
+  n=sides(n,max(w,d)*max(1,q))
   let p=[],a=[]
   for(let i=0;i<n;i++){let v=TAU*i/n,X=.5*w*cos(v),Y=.5*d*sin(v);p.push([x+X,y+Y]);a.push([x+X*q,y+Y*q])}
   for(let i=0;i<n;i++){
@@ -536,7 +546,7 @@ vec3 wall24(float room,vec2 uv){
  }
  function pipe(x,y,z,u,v,h,r,c,m=0){
   let dx=u-x,dy=v-y,dz=h-z,len=hypot(dx,dy,dz)||1,I=hypot(dx,dy),a=I?dy/I:1,b=I?-dx/I:0
-  let A=[],B=[],n=L>=3?6:4
+  let A=[],B=[],n=sides(L>=3?6:4,r*2)
   for(let i=0;i<n;i++){let t=TAU*i/n,X=r*(a*cos(t)-b*dz/len*sin(t)),Y=r*(b*cos(t)+a*dz/len*sin(t)),Z=r*I/len*sin(t);A.push([x+X,y+Y,z+Z]);B.push([u+X,v+Y,h+Z])}
   for(let i=0;i<n;i++){let j=(i+1)%n;face([A[i],A[j],B[j],B[i]],c,m,.835+.18*cos(TAU*i/n))}
  }
@@ -930,7 +940,6 @@ vec3 wall24(float room,vec2 uv){
  },'cap',1)
  // Use only the delivery bay and the northern curtain wall of the original showroom.
  // Position attributes are shared: the original four sliders keep their tracks and offsets.
- let setBay=()=>{}
  const showroom=existing.showroom199
  if(showroom){
   const raw=showroom.solid.geometry,p=raw.attributes.position,ix=raw.index.array,keep=[]
@@ -941,15 +950,7 @@ vec3 wall24(float room,vec2 uv){
   }
   const g=new T.BufferGeometry()
   for(const [key,val] of Object.entries(raw.attributes))g.setAttribute(key,val)
-  const fine=[],coarse=[],normal=raw.attributes.normal,vtx=i=>new T.Vector3().fromBufferAttribute(p,i)
-  for(let k=0;k<keep.length;k+=3){
-   const i=keep[k],j=keep[k+1],l=keep[k+2],a=vtx(i)
-   const area=vtx(j).sub(a).cross(vtx(l).sub(a)).length()*.5
-   ;(area<.024||normal.getY(i)<-.8?fine:coarse).push(i,j,l)
-  }
-  g.setIndex(coarse.concat(fine))
-  const cheap=coarse.length
-  setBay=width=>g.setDrawRange(0,width>73?cheap:keep.length)
+  g.setIndex(keep)
   g.boundingSphere=new T.Sphere(new T.Vector3(300,1.8,-62.8),11.94)
   const bay=new T.Mesh(g,showroom.solid.material)
   bay.name='B13 · 1910 northern transfer bay';bay.position.copy(showroom.root.position)
@@ -1457,17 +1458,21 @@ vec3 wall24(float room,vec2 uv){
   function cube(x,y,z,l,d,h,c,m=0,noCap=false){
    let a=x-l/2,e=x+l/2,hz=z+h,i=y-d/2,j=y+d/2
    if(!noCap)plate(x,y,hz,l,d,c,m,1.08)
+   if(!noCap&&h*H<Q&&!lean)return
    front(x,j,z,l,h,c,m,.985);front(x,i,z,l,h,c,m,.87)
    f([[a,i,z],[a,j,z],[a,j,hz],[a,i,hz]],c,m,.77)
    f([[e,j,z],[e,i,z],[e,i,hz],[e,j,hz]],c,m,.87)
   }
   function solid(levels,c,m=0,n=N,angle=0,cover=true){
+   const square=n===4
+   if(Q&&!square){let s=0;for(const [,l,d=l] of levels)s=max(s,l*W,d*B);n=sides(n,s)}
+   if(Q&&levels.length>2)levels=fewer(levels)
    // Section [height, width, depth, shiftX, shiftY, skew, finish, shade]
    let old
    for(let [z,l,d=l,x=0,y=0,sk=0,mat=m,col=c]of levels){
     const next=[]
     for(let j=0;j<n;j++){
-     const t=angle+(j+.5)*TAU/n,a=sin(t),e=cos(t),k=n===4?.707107:.5
+     const t=angle+(j+.5)*TAU/n,a=sin(t),e=cos(t),k=square?.707107:.5
      next.push([x+l*k*a,y+d*k*e,z+sk*a])
     }
     if(old){
@@ -1487,6 +1492,17 @@ vec3 wall24(float room,vec2 uv){
     f(old.map(([x,y,z])=>[x,y,z,.5+(x-tx)/(a[1]||1),.5+(y-ty)/(a[2]||a[1]||1)]),a[7]||c,a[6]??m,1.12,ix)
    }
   }
+  // Leave out a section when the neighbours pass within Q of it and share its colour.
+  function fewer(a){
+   const out=[a[0]]
+   for(let i=1;i<a.length-1;i++){
+    const o=out.at(-1),e=a[i],n=a[i+1],k=(e[0]-o[0])/((n[0]-o[0])||1),at=(v,j)=>j===2?v[2]??v[1]:v[j]||0
+    const far=j=>abs(at(o,j)*(1-k)+at(n,j)*k-at(e,j))
+    const skew=abs((o[5]||0)-(e[5]||0))+abs((n[5]||0)-(e[5]||0))
+    if(skew||e[6]!==n[6]||e[7]!==n[7]||max(far(1)*W*.5+far(3)*W,far(2)*B*.5+far(4)*B)>Q*.5||n[0]<=o[0])out.push(e)
+   }
+   out.push(a.at(-1));return out
+  }
   function oval23(x,y,z,l,d,h,c,m=0,n=N,k=1){
    solid([[z,l,d,x,y],[z+h,l*k,d*k,x,y]],c,m,n)
   }
@@ -1499,6 +1515,7 @@ vec3 wall24(float room,vec2 uv){
    const U=[W,B,H],ax=b.map((s,i)=>(s-a[i])*U[i]),len=hypot(...ax)
    if(len<.000001)return
    const [x,y,z]=ax.map(l=>l/len),b0=hypot(x,y),E=b0>.00001?[y/b0,-x/b0,0]:[1,0,0],F=[z*E[1],-z*E[0],y*E[0]-x*E[1]]
+   count=sides(count,2*r*min(W,B,H))
    const axis=[]
    for(let j=0;j<count;j++){
     const t=j*TAU/count
@@ -1511,6 +1528,7 @@ vec3 wall24(float room,vec2 uv){
    }
   }
   function bow(x,y,z,l,h,th,c,m=123,n=hi?10:5,from=0,to=pi,tilt=0){
+   if(Q)n=max(2,min(n,Math.ceil(sides(24,2*max(l*W,h*H))*abs(to-from)/TAU)))
    let prev
    for(let i=0;i<=n;i++){
     let a=from+(to-from)*i/n,s=sin(a),k=cos(a),p=[x+k*l,y+tilt*s,z+h*s]
@@ -1519,6 +1537,7 @@ vec3 wall24(float room,vec2 uv){
    }
   }
   function disk(x,y,z,l,d,c,m=0,n=N){
+   n=sides(n,max(l*W,d*B))
    const ix=[],pts=[]
    for(let j=0;j<n;j++){
     const a=TAU*j/n,r=sin(a)*.5,t=cos(a)*.5
@@ -1528,6 +1547,7 @@ vec3 wall24(float room,vec2 uv){
    f(pts,c,m,1.05,ix)
   }
   function shield(x,y,z,l,h,c,m=0,n=hi?14:8,tilt=0){
+   n=sides(n,max(l*W,h*H))
    const ix=[],pts=[]
    for(let j=0;j<n;j++){
     const a=TAU*j/n,r=sin(a)*.5,t=cos(a)*.5
@@ -2779,19 +2799,18 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  function build23(v,b,r,level){
-  let id=r.hash+level,part=shopCache23.get(id)
+  let id=r.hash+level+'/'+zoom,part=shopCache23.get(id)
   if(!part){
    start(3,level);address(v);drawLot23(b,r,level);part=done()
-   if(tris23+part.n<152000){shopCache23.set(id,part);tris23+=part.n}
+   shopCache23.set(id,part);tris23+=part.n
   }
   return part
  }
- // Camera-space selection uses the bounds of the entire lot. A partially
- // obscured lipstick, atomizer or handle is never rejected on its centre alone.
- function feed23(src,sz,limit){
-  if(tris23>119000){shopCache23.clear();tris23=0}
-  const jobs=[],lod=[0,0,0,0],e=vp.elements
-  let cost=0,n=0,bays=0
+ // Everything inside the held field, each lot whole and in its one authored form. A lot is
+ // tested by the bounds of all its articles, never by its centre, rank or a triangle allowance.
+ function feed23(src){
+  const e=vp.elements
+  let cost=0,n=0,bays=0,lots=0
   for(const o of src){
    const v=o.v,b=shops23.get(v.id);if(!b)continue
    const [x,y,nx,ny]=v.basis
@@ -2801,36 +2820,15 @@ vec3 wall24(float room,vec2 uv){
     const X=x-ny*r.x+nx*r.y+260,Z=18-y-nx*r.x-ny*r.y
     const H=(max(r.t,r.stand==='천장에 매닮'?2.934:0)-r.bottom)*.5,Y=r.bottom+baseH+H
     const a=e[0]*X+e[4]*Y+e[8]*Z+e[12],h=e[1]*X+e[5]*Y+e[9]*Z+e[13]
-    const w=e[3]*X+e[7]*Y+e[11]*Z+e[15]
     const rad=hypot(r.W*.59,r.B*.65,H)+.042
     if(camNow.isOrthographicCamera&&(abs(a)>1.008+rad*hypot(e[0],e[4],e[8])||abs(h)>1.008+rad*hypot(e[1],e[5],e[9])))continue
-    // This is the only occlusion rejection. It needs a closed, solid back
-    // and every possible eye ray below the top of the cabinet.
-    const facing=frontX*nx+frontY*ny
-    if(camNow.isOrthographicCamera&&r.cell&&facing<-.08&&r.t<b.h-.04&&r.cell[0]<b.h-.04){
-     const delta=v.basis[5]/2+r.y+r.B*.64
-     if(r.t+max(0,delta)*abs(camNow.matrixWorld.elements[9])/(-facing*max(.02,hypot(camNow.matrixWorld.elements[8],camNow.matrixWorld.elements[10])))<b.h-.04)continue
-    }
     r.hash=b.id+':'+index+':'
-    const rank=hypot(a,h)/max(.01,w)+o.dist/(sz*3.25)+(r.g==='연'?.084:0)
-    let desired=sz>84?0:sz>46?1:sz>18?2:3
-    if(r.g==='장식'&&sz>15)desired=min(desired,2)
-    if(r.g==='한'||r.g==='장면')desired=sz>80?0:sz>18?2:3
-    let item=build23(v,b,r,0)
-    cost+=item.n;added=true;n+=r.parts.length
-    jobs.push({rank,v,b,r,desired,item,l:0})
+    const item=build23(v,b,r,3)
+    cost+=item.n;added=true;n+=r.parts.length;lots++;push(item)
    }
    if(added)bays++
   }
-  jobs.sort((a,b)=>a.rank-b.rank)
-  for(let l=1;l<=3;l++)for(const job of jobs){
-   if(l>job.desired||job.l!==l-1||cost>=limit-4)continue
-   let q=build23(job.v,job.b,job.r,l)
-   if(q.n+cost-job.item.n>limit)continue
-   cost+=q.n-job.item.n;job.item=q;job.l=l
-  }
-  for(const j of jobs){push(j.item);lod[j.l]++}
-  return {cost,bays,lod,n,lots:jobs.length}
+  return {cost,bays,n,lots}
  }
 
  function cases(v,w,d,h){
@@ -3005,78 +3003,6 @@ vec3 wall24(float room,vec2 uv){
   for(const v of D.objs)if(v.kind==='count'&&v.h>1.1&&/^계산대/.test(v.label))v.h=.95
   for(const [id,kind,a,b] of [[9601,'stub26',24.19,24.4],[9602,'gate26',23.19,24.19]])D.objs.push({room:'매점 안쪽',label:kind==='gate26'?'직원 여닫이 막이(낮음)':'낮은 막음벽',kind,box:[55.02,a,55.7,b],poly:[[55.02,a],[55.7,a],[55.7,b],[55.02,b]],fv:[-1,0],h:1,col:'#6d4632',id,basis:[55.36,(a+b)/2,-1,0,b-a,.68]})
  }
- // 멀리서 쓰는 간단한 상자의 색을 가까운 모양에서 재서 맞춤(광수: 확대·축소해도 물건이 안 변하게).
- // 상자 크기는 그대로 두고, 가까운 모양을 한 번 만들어 위·앞·뒤·옆에서 보이는 면의 평균색만 남긴다.
- const farLook26=new Map(),grain26=[]
- // 재질 무늬가 색을 얼마나 어둡게 하는지(위 셰이더와 같은 식)를 재질 그림에서 직접 잰다.
- function grain(m){
-  if(!(m>0&&m<=16))return [1,1,1]
-  if(!grain26.length){
-   const N=32,cv=document.createElement('canvas');cv.width=cv.height=N*4
-   const g=cv.getContext('2d',{willReadFrequently:true});g.drawImage(materials,0,0,N*4,N*4)
-   const px=g.getImageData(0,0,N*4,N*4).data,mean=[.853,.79,.93,.96,.58,.39,.88,.73,.62,.52]
-   for(let t=0;t<16;t++){
-    const s=[0,0,0],k=t+1
-    for(let y=1;y<N-1;y++)for(let x=1;x<N-1;x++){
-     const i=((Math.floor(t/4)*N+y)*N*4+(t%4)*N+x)*4,a=[px[i]/255,px[i+1]/255,px[i+2]/255]
-     const q=min(1.31,max(.57,(a[0]*.299+a[1]*.587+a[2]*.114-mean[t])*(k===5||k===6?1.08:.84)+1))
-     for(let c=0;c<3;c++)s[c]+=k>=11?a[c]:q
-    }
-    grain26.push(s.map(q=>q/(N-2)**2))
-   }
-  }
-  return grain26[m-1]
- }
- function farLook(v,w,d,H){
-  const id=[v.kind,w,d,H,v.label,v.col,v.room,v.lv,v.seat,JSON.stringify(v['상품']?.map(p=>p['이름'])||'')].join('|')
-  if(farLook26.has(id))return farLook26.get(id)
-  const keep=[out,L,h0,channel,direct,ox,oy,fx,fy]
-  let res=null
-  try{
-   out=[];L=1;detail(v)
-   const S=[0,1,2,3,4].map(()=>[0,0,0,0]),X=keep[5],Y=keep[6],F=keep[7],E=keep[8],Z=h0
-   for(const [ch,p] of out.entries())if(p&&ch!==2){
-    const V=p.V,I=p.I
-    const at=i=>{const a=V[i*9]-X,b=-V[i*9+2]-Y;return [-E*a+F*b,F*a+E*b,V[i*9+1]-Z]}
-    for(let j=0;j<I.length;j+=3){
-     const m=V[I[j]*9+8]
-     if(m===17||m===18||m<0)continue // 그림을 붙인 면은 꼭짓점 색이 진짜 색이 아님
-     const A=at(I[j]),B=at(I[j+1]),C=at(I[j+2]),cx=(A[0]+B[0]+C[0])/3,cy=(A[1]+B[1]+C[1])/3,cz=(A[2]+B[2]+C[2])/3
-     if(cz>H*1.12)continue // 가는 기둥·화면처럼 상자 위로 솟은 것은 상자 색에 넣지 않음
-     const ux=B[0]-A[0],uy=B[1]-A[1],uz=B[2]-A[2],vx=C[0]-A[0],vy=C[1]-A[1],vz=C[2]-A[2]
-     const nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx,o=I[j]*9,t=grain(m)
-     const add=(k,g)=>{const s=S[k];for(let c=0;c<3;c++)s[c]+=V[o+5+c]*t[c]*g;s[3]+=g}
-     // 닫힌 상자도, 양면 판도 있으므로 면의 방향은 자리로 가린다.
-     add(0,abs(nz)*(max(0,cz/H)**8+.0005))
-     add(cy>=0?1:2,abs(ny)*(min(1,abs(cy)/(d*.5))**2+.02))
-     add(cx>=0?3:4,abs(nx)*(min(1,abs(cx)/(w*.5))**2+.02))
-    }
-   }
-   const all=S.reduce((a,s)=>a.map((q,i)=>q+s[i]),[0,0,0,0])
-   if(all[3]>1e-6)res=S.map(s=>{const q=s[3]>1e-6?s:all,c=[0,1,2].map(k=>q[k]/q[3]),key='먼색'+c.map(k=>Math.round(k*255));codes.has(key)||codes.set(key,c);return key})
-  }finally{[out,L,h0,channel,direct,ox,oy,fx,fy]=keep}
-  farLook26.set(id,res);return res
- }
- // 멀리서 본 의자·탁자: 카메라 쪽 면만 그린다. 모양·재질·색은 가까운 모양(L===1)과 같다.
- function near3(x,y,z,w,d,h,c,m,top=true){
-  const t=frontX*fx+frontY*fy>=0?1:-1,s=-frontX*fy+frontY*fx>=0?1:-1,a=x+s*w*.5
-  if(top)flat(x,y,z+h,w,d,c,m,1.035)
-  panel(x,y+t*d*.5,z,w,h,c,m,t>0?.92:.84)
-  face([[a,y-d*.5,z],[a,y+d*.5,z],[a,y+d*.5,z+h],[a,y-d*.5,z+h]],c,m,s>0?.79:.9)
- }
- function farSeat(v,w,d,h){
-  const cin=v.kind==='seatc',seat=cin?.49:.445,p=cin?.135:.085,H=cin?1.086:max(.71,min(h,.87))
-  const soft26=!cin&&!underground&&/쇼룸|화장품|명품|컨시어지|고객센터|팝업/.test(v.room)&&v.h>.68,q=soft26&&farLook(v,w,d,h)
-  const c=q?q[0]:cin?'#772938':v.col||sage,m=q?0:cin?6:10
-  near3(0,0,0,w*.87,d*.76,seat-.086,q?q[1]:cin?jet:dark,q?0:5,false)
-  near3(0,0,seat-p,w,d,p,c,m);near3(0,-d*.404,seat,w*.96,.076,H-seat,c,m)
- }
- function farTable(v,w,d,H){
-  const h=max(.56,min(H,.81))
-  if(w>1.21)for(let i of [-1,1])for(let j of [-1,1])near3(i*(w*.5-.079),j*(d*.5-.079),0,.044,.044,h-.06,iron,9,false)
-  else{flat(0,0,.04,w*.48,d*.42,jet);near3(0,0,.04,.076,.076,h-.09,gold,9,false)}
-  near3(0,0,h-.061,w,d,.061,cream,5)
- }
  function detail(v){
   let k=v.kind,[w,d]=address(v),H=max(.038,v.h),c=v.col||cream,name=v.label
   if(skipKinds.has(k))return
@@ -3170,24 +3096,6 @@ vec3 wall24(float room,vec2 uv){
   }
   const b23=shops23.get(v.id)
   if(b23)return boutique23(v,b23,w,d,H)
-  if(!L){
-   if(['wcsign','panic','grab'].includes(k))return
-   if(k==='stage'&&v['상품'])H=2.45
-   else if(k==='seatc')H=v.seat?.81:.342
-   else if(k==='chair')H=.572
-   if(v['상품']&&k!=='stage')H=min(H,setFor(v).at(-1))
-   if(k==='seatc')h0+=tier(v)
-   let U=w*.5,V=d*.5,g=k==='seatc'?'#7c3245':k==='chair'?c:k==='wallc'?brandTone(v.room):c
-   if(fine26){
-    if(k==='chair'||k==='seatc'&&v.seat)return farSeat(v,w,d,max(.038,v.h))
-   }
-   const tone=farLook(v,w,d,H)
-   flat(0,0,H,w,d,tone?tone[0]:g,0,tone?1:1.04)
-   let t=frontX*fx+frontY*fy>=0?1:-1,s=-frontX*fy+frontY*fx>=0?1:-1
-   panel(0,t*V,0,w,H,tone?tone[t>0?1:2]:g,0,tone?1:.84)
-   face([[s*U,-V,0],[s*U,V,0],[s*U,V,H],[s*U,-V,H]],tone?tone[s>0?3:4]:g,0,tone?1:.77)
-   return
-  }
   if(k==='seatc')h0+=tier(v)
   if(k==='seatc'&&!v.seat){
    for(let i of [-1,1]){box(i*w*.39,0,0,.044,.36,.038,dark);box(i*w*.39,0,.039,.037,.037,.73,iron,9)}
@@ -3369,7 +3277,7 @@ vec3 wall24(float room,vec2 uv){
    const knob=roundType&&P[l]>=14
    for(let i of [-1,1]){
     let a=bottom.p(i,0),b=bottom.p(i,1),c=top.p(i,1),e=top.p(i,0)
-    if(fine&&roundType){
+    if(fine&&roundType&&d*.51>Q*2){
      const m=([U,V,Z],[J,K])=>[U+(U-J)*.19,.51*(K-V)+V,Z]
      const m0=m(a,b),m1=m(e,c)
      face([a,m0,m1,e],tint,knob?9:-3,i===1?.88:1.03)
@@ -3667,7 +3575,7 @@ vec3 wall24(float room,vec2 uv){
   boards.name='1F · 광고판과 안내판';boards.visible=false;boards.frustumCulled=false;scene.add(boards);owned.push(g,mat,map)
  }
  // Cache a few model levels per visible area. Compact into five material streams.
- let live=false,cars=false,frontX=0,frontY=-1,hWall=3.6,stamp='',doorStamp=0,camNow,results={},cacheSize=0,lastMove=0,stopped=false
+ let live=true,cars=!underground,zoom=0,frontX=0,frontY=-1,hWall=3.6,stamp='',doorStamp=0,camNow,results={},cacheSize=0,lastMove=0,stopped=false
  const vec=new T.Vector3(),vp=new T.Matrix4(),track=[]
  function alarm(d){
   alerts.push(d.id)
@@ -3707,73 +3615,54 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  const dynamicKeys=new Set(['cap','wall','glass','hinge'])
- // 의자·탁자가 6점쯤으로 작아지는 아주 먼 화면(폭 112 넘게)에서만 색 맞춘 상자를 쓴다.
- let fine26=false
- const fineKinds26=new Set(['chair','seatc'])
+ // 멀리서도 늘 같은 물건: 배율로만, 화면 전체가 한꺼번에, 둥근 면의 각 수만 폰 점(화면 세로 3120점) 1점보다 훨씬 작게 줄임.
+ const steps26=[0,28,50,80]
+ const stepAt=h=>{let i=steps26.length-1;while(i&&h<steps26[i]*(zoom>=i?1:1.1))i--;return i}
+ // 화면보다 조금 넓게 담아 두고, 그 안에서 밀고 돌리는 동안에는 아무것도 다시 고르지 않음.
+ const held=new T.Matrix4(),wider=new T.Matrix4(),eye26=new T.Vector3()
+ let heldSpan=0,heldKey='',doorSeen=-1,doorItems=[]
+ function covered(cam,h){
+  if(!cam.isOrthographicCamera||h>heldSpan||h<heldSpan*.6)return false
+  cam.getWorldDirection(eye26);if(eye26.y>-.05)return false
+  for(const u of [-1,1])for(const v of [-1,1])for(const level of [-.5,5.2]){
+   vec.set(u,v,0).unproject(cam);vec.addScaledVector(eye26,(level-vec.y)/eye26.y).applyMatrix4(held)
+   if(abs(vec.x)>1||abs(vec.y)>1)return false
+  }
+  return true
+ }
  function emit(o,l){
   if(!o)return
   let dyn=o.tag==='hinge'||o.v?.kind==='drum'
-  let id=o.key+'/'+l+(dynamicKeys.has(o.tag)?'/'+hWall:'')+((o.tag==='ev'||o.tag==='esc'||o.v?.kind==='escv')?'/'+live:'')
-  if(o.v?.kind==='car')id+='/'+cars
-  if(o.tag==='esctrim')id+='/'+live
-  if(!l&&fineKinds26.has(o.v?.kind))id+=fine26?'/의자':''
-  if(!l&&o.tag==='object')id+='/'+(frontX*o.v.fv[0]+frontY*o.v.fv[1]>=0?1:0)+(frontY*o.v.fv[0]-frontX*o.v.fv[1]>=0?1:0)
+  let id=o.key+'/'+l+'/'+zoom+(dynamicKeys.has(o.tag)?'/'+hWall:'')
   if(!dyn&&cache.has(id))return cache.get(id)
   start(o.tag==='goods'?3:dyn?4:o.tag==='object'?1:0,l)
   o.draw();const z=done()
   if(!dyn){cacheSize+=z.n;cache.set(id,z)}
   return z
  }
- function choose(src,cam,x,y,h,pitch){
+ function choose(src,cam){
   const e=vp.elements,pers=cam.isPerspectiveCamera,active=[]
   for(let o of src){
    // 바깥 쇼윈도(광수 12/23): 겉에서 보이는 진짜 진열 칸(Show18 · building.js 와 같은 물건)이 이 층에도 그려지므로 앞뒤가 뒤집힌 옛 상자는 안 그림
    if(o.v?.campaign)continue
-   if(cars&&showroom&&o.v?.room?.startsWith('쇼룸 상담'))continue // 예전 상담 자리(찻잔·계약서·색 견본)가 대신 그려짐
+   if(showroom&&o.v?.room?.startsWith('쇼룸 상담'))continue // 예전 상담 자리(찻잔·계약서·색 견본)가 대신 그려짐
+   if(!underground&&o.v?.kind==='stage'&&!o.v['상품']&&o.v.label.includes('스크린'))continue // 상영관에는 늘 진짜 스크린이 걸림
+   if(!ceiling&&(o.tag==='ceiling'||o.tag==='alarm')||o.tag==='esc')continue // 에스컬레이터는 늘 진짜 것
    let Y=(o.lo+o.he)*.5,H=(o.he-o.lo)*.5,X=o.x+260,Z=18-o.y
    let w=pers?e[3]*X+e[7]*Y+e[11]*Z+e[15]+abs(e[3])*o.w+abs(e[7])*H+abs(e[11])*o.d:1
    if(w<=0)continue
    let a=e[0]*X+e[4]*Y+e[8]*Z+e[12],b=e[1]*X+e[5]*Y+e[9]*Z+e[13]
    if(abs(a)>w*1.014+abs(e[0])*o.w+abs(e[4])*H+abs(e[8])*o.d||abs(b)>w*1.014+abs(e[1])*o.w+abs(e[5])*H+abs(e[9])*o.d)continue
-   let d=hypot(max(0,abs(o.x-x)-o.w),max(0,abs(o.y-y)-o.d))
-   if(pers&&d>46&&o.tag!=='ground'&&o.tag!=='wall'&&o.tag!=='cap')continue
-   let k=o.v?.kind,small=k==='grab'||k==='panic'||k==='guide'||k==='exitsign'||k==='ext'||k==='wcsign'
-   if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&!ceiling||o.tag==='hanger'&&h>64||small&&h>65)continue
-   if(o.tag==='goods'&&h>93&&!shops23.has(k===undefined?-1:o.v.id))continue
-   if(k==='stage'&&!o.v['상품']&&!underground&&x>25&&x<56&&y>13&&y<56&&o.v.label.includes('스크린')&&pitch<.69&&h<35)continue
-   
-   if(!pers&&o.v&&o.v.kind==='hang'&&pitch>1.41&&h<8)continue
-   o.dist=d;o.score=d*.31+hypot(a/w,b/w)*max(2,h*.34)
    active.push(o)
   }
-  return active.sort((a,b)=>a.score-b.score)
+  return active
  }
- function stream(list,limit,mode,h){
-  fine26=mode===1&&h<=112
-  let n=0,omitted=0,t=[],upgrades=[]
-  for(let a of list){
-   let far=a.dist>13&&h>22,l=a.tag==='goods'?1:0
-   if(mode===0&&['hanger','alarm','ceiling','stair'].includes(a.tag))l=1
-   if(mode===1&&['sign','hang','recy','shopsign','guide','ext','fire','exitsign','wcsign','panic','grab','drum','escv','plant','car','cbench'].includes(a.v.kind))l=1
-   let U=min(a.maxL,h>65?0:h>37?1:h>19?far?1:2:h>10?2:3)
-   if(a.tag==='goods')U=min(3,h<10?3:h<23?2:1)
-   if(a.tag==='hinge')U=h<65?1:0
-   if(a.tag==='wall')U=h<14?2:h<29?1:0
-   if(mode===0&&a.tag==='esc'&&live)continue
-   let item=emit(a,l)
-   if(fine26&&!l&&fineKinds26.has(a.v.kind))limit+=max(0,item.n-6) // 다른 물건 몫은 그대로
-   if(mode===3&&n+item.n>limit){omitted++;continue}
-   n+=item.n
-   const ref={a,item,l,U};t.push(ref)
-   if(l<U)upgrades.push(ref)
+ function stream(list){
+  let n=0
+  for(const a of list){
+   const item=emit(a,min(3,a.maxL));if(!item)continue
+   n+=item.n;push(item)
   }
-  for(let l=1;l<=3;l++)for(let t of upgrades){
-   if(t.l>=l||l>t.U||n>=limit)continue
-   let q=emit(t.a,l)
-   if(n+q.n-t.item.n>limit)continue
-   n+=q.n-t.item.n;t.item=q;t.l=l
-  }
-  for(let v of t)push(v.item)
   return n
  }
  let ceiling=false
@@ -3785,38 +3674,51 @@ vec3 wall24(float room,vec2 uv){
   }
   const [X,,Z,a,e,h]=p,x=X-260,y=18-Z
   shade.value=[1,.965,.898][typeof day==='undefined'?0:day]||1
-  const key=p.join('/')+'-'+doorStamp+'-'+!!state.lid+'-'+!!state.inside+'-'+!!cam.isPerspectiveCamera+'-'+reserve
+  const key=p.join('/')+'-'+doorStamp+'-'+!!state.lid+'-'+!!state.inside+'-'+!!cam.isPerspectiveCamera
   if(stamp===key)return
   stamp=key
-  vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
-  setBay(h);frontX=sin(a);frontY=-cos(a)
-  cars=!underground&&h<140&&hypot(x-40,y-71)<11+h*.314;live=h<36&&!cars
+  const flat=cam.isOrthographicCamera,next=flat?stepAt(h):0
   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
   hWall=state.inside||ceiling?wc:e>.96?1.82:2.66
   // 겉과 같이 쓰는 진열 칸의 화보·점검문도 지금 벽 높이에 맞춤
   if(!underground&&window.Show18&&window.Show18.state.top!==hWall){window.Show18.state.top=hWall;window.Show18.state.rear.value=Math.min(2.4,max(0,hWall-1.27));if(typeof dirty!=='undefined')dirty=true}
+  const whole=[next,ceiling,hWall].join('/')
+  if(whole===heldKey&&covered(cam,h)){
+   if(doorSeen!==doorStamp)turnDoors()
+   return
+  }
+  heldKey=whole;zoom=next;Q=zoom?steps26[zoom]/3120*.55:0   // 점 하나의 반쯤: 둥근 면의 밝기 띠도 안 바뀌어 보이게
+  const wide=zoom>1?1.16:zoom?1.25:1.35
+  heldSpan=flat?h*wide:0
+  vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
+  if(flat)vp.premultiply(wider.makeScale(1/wide,1/wide,.2))
+  held.copy(vp)
   for(let b of batches)b.reset()
-  let sz=cam.isPerspectiveCamera?min(13,h):h
-  let wallAreas=choose(site,cam,x,y,sz,e),obj=choose(objects,cam,x,y,sz,e),prod=choose(goodsList,cam,x,y,sz,e),ms=choose(motors,cam,x,y,sz,e)
-  let maxN=underground?33700:reserve>0?max(15500,47600-reserve):cars&&h<56?15400:h>46?20400:26100
-  let wall=stream(wallAreas,min(11600,maxN*.43),0,sz)
-  let doors=stream(ms,min(5300,max(2400,maxN-wall-11500)),0,sz)
-  let total=min(11750,round((maxN-doors-wall)*.34))
-  let goods=stream(prod.filter(o=>!shops23.has(o.v.id)),max(0,total),3,sz)
-  let body=stream(obj,maxN-doors-wall-goods,1,sz)
-  const free23=sz>=84?7400:sz>46?12400:cars&&h<56?13400:sz>36?29400:sz>30?38600:sz>20?35400:sz>13?38900:44900
-  const s23=feed23(prod,sz,max(0,free23-goods))
-  goods+=s23.cost
+  const obj=choose(objects,cam),prod=choose(goodsList,cam)
+  doorItems=choose(motors,cam).concat(obj.filter(o=>o.v?.kind==='drum'))
+  const wall=stream(choose(site,cam)),body=stream(obj.filter(o=>o.v?.kind!=='drum'))
+  let goods=stream(prod.filter(o=>!shops23.has(o.v.id)))
+  const s23=feed23(prod);goods+=s23.cost
+  still2=batches[2].mark()
+  const doors=stream(doorItems);doorSeen=doorStamp
   const tris=batches.map(b=>b.end())
-  results={s23,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
-  if(cacheSize>118000){cache.clear();cacheSize=0}
+  results={zoom,s23,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
+  if(cacheSize>700000){cache.clear();cacheSize=0}
+ }
+ // Doors and the revolving drum move on their own: only their two streams are written again.
+ let still2=0
+ function turnDoors(){
+  doorSeen=doorStamp
+  batches[4].reset();batches[2].back(still2)
+  for(const a of doorItems){const item=emit(a,min(3,a.maxL));for(const i of [2,4])if(item?.parts[i])batches[i].add(item.parts[i])}
+  batches[2].end();batches[4].end()
  }
  function free(){
   for(let k of ['pointerdown','pointerup'])R.domElement.removeEventListener(k,tap)
   scene.removeFromParent();for(let r of owned)r.dispose();cache.clear();shopCache23.clear();shops23.clear()
   if(window.Unit21===api)delete window.Unit21
  }
- const api={shelves23:shops23,data:D,objects:furnById,scene,allGoods,doors:leaves,alerts,review:()=>({mapped:[...samples.keys()],used:[...seen],spatial:typeof spatialItems==='undefined'?[]:[...spatialItems],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
+ const api={shelves23:shops23,data:D,objects:furnById,scene,allGoods,doors:leaves,alerts,review:()=>({mapped:[...samples.keys()],used:[...seen],spatial:typeof spatialItems==='undefined'?[]:[...spatialItems],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get wallHeight(){return hWall},get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
  window.Unit21=api
  return api
 }
@@ -3880,10 +3782,11 @@ window.createCinema=function(level){
    if(typeof readPose==='function'&&Math.abs(v[5]-h)>.0001)v=readPose()
    if(!upper)unit.view(camera,v,b)
    unit.scene.visible=!upper
-   let cars=unit.cars,live=unit.live
+   let cars=unit.cars
+   const tall=unit.wallHeight>2   // 벽보다 높이 걸린 스크린은 벽이 낮아질 때 벽과 함께 내려감
    for(let [m,k]of legacy){
-    let on=upper||k==='window'||k==='lift'&&live||k==='film'&&h<35&&(m.name==='S-LOBBY1'?v[2]<10&&v[2]>0&&v[4]<.48:v[0]>285&&v[0]<316&&v[2]<1&&v[2]>-34&&v[4]<.69)
-    if(!upper&&m.parent?.name==='entry'&&m.geometry.attributes.position.count<210&&Math.abs(m.position.y-3.228)<.002)on=h<51&&v[2]>11&&v[4]<.97;
+    // 진짜 승강기·에스컬레이터·스크린·입구 불빛은 어느 자리, 어느 배율에서나 늘 같은 것이 보임
+    let on=upper||k==='window'||k==='lift'||k==='film'&&tall||m.parent?.name==='entry'&&m.geometry.attributes.position.count<210&&Math.abs(m.position.y-3.228)<.002
     // 광수 12/23: 새 1층에서 숨겼던 예전 쇼룸(받침 불빛·제원대·바닥 불빛·타이어 그늘·모형차·색 견본)을 되살림
     if(k==='car')on=upper||cars&&!/ceiling/.test(m.name)
     // Keep the two existing pairs on their original supports. The deck turns
