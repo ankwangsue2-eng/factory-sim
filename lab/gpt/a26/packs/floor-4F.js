@@ -34,6 +34,12 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    q.x+=X;q.y+=Y;q.poly=q.poly.map(([u,v])=>[u+X,v+Y]);if(q['게임'])q['게임']=[260+q.x,18-q.y]
   }
  }
+ // 12/24 눈검사 4층 8번: 무신사 스탠다드 뒷벽 탈의실(F09) 커튼 바로 앞(1.25 m)에 서 있던 일자행거 2개(F43·F44)를 서쪽으로 1.4 m. 커튼 앞이 계산대 쪽 통로까지 트임, 서쪽 벽선반 앞 1.3 m 남음
+ if(!p.fit1224){p.fit1224=true
+  for(const [,q]of p.items)if(q.room==='4F-19'&&(q.id==='F43'||q.id==='F44')&&q.kind==='isle'){
+   q.x-=1.4;q.poly=q.poly.map(([u,v])=>[u-1.4,v]);if(q['게임'])q['게임']=[260+q.x,18-q.y]
+  }
+ }
  const root=new T.Group();root.name='4F · 캐주얼 · 영패션 · 란제리 v2.1';root.position.y=h;C.scene.add(root);
  const U=C.unit4={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{},slots:[],replacedArt:[],artErrors:[]},bounds:{},draw:[]},log=U.report;
  const tiles={"M05":[2,2,508,508],"M07":[514,2,508,508],"M08":[1026,2,508,508],"M10":[1538,2,508,508],"M11":[2,514,508,508],"M12":[514,514,508,508],"M15":[1026,514,508,508],"M23":[1538,514,508,508],"M24":[2,1026,508,508],"S20":[514,1026,508,508],"S21":[1026,1026,508,508],"S26":[1538,1026,508,508],"M21":[2,1538,508,508],"L11":[514,1538,508,508]};
@@ -1833,7 +1839,15 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
     for(let i=0;i<8;i++)b((i-3.5)*(w-.15)/8,front-.044,H-.102,.015,.046,.077,champ)
    }return
   }
-  if(k==='part'){b(0,0,.011,w,d,H-.011,f===4?'#cfb9b2':'#c6b9a5','M08');if(m){b(0,0,H-.024,w,d+.001,.024,champ);face(.083,w,.131,gun)}return}
+  if(k==='part'){b(0,0,.011,w,d,H-.011,f===4?'#cfb9b2':'#c6b9a5','M08');if(m){b(0,0,H-.024,w,d+.001,.024,champ);face(.083,w,.131,gun)}
+   // 12/24 눈검사 4층 9·10번: 매장 쪽에서 보면 민벽 상자로만 보이던 탈의실 가림판에 '탈의실' 글씨(탈의실 반대쪽 = 매장 쪽 면, 가림판마다 1장)
+   if(l&&f===4&&w>=1.5&&!q.sign1224){q.sign1224=1
+    let near=null,best=1e9;for(const [,o]of p.items)if(o.kind==='fit'&&o.room===q.room){const t=hypot(o.x-q.x,o.y-q.y);if(t<best){best=t;near=o}}
+    const s=near&&((near.x-q.x)*sin(q.a)-(near.y-q.y)*cos(q.a))>0?-1:1
+    const mir=p.items.some(([,o])=>o.kind==='mirror'&&o.room===q.room&&hypot(o.x-q.x,o.y-q.y)<.5) // 가림판 가운데 거울이 있으면 옆으로
+    board('탈의실',mir?min(1,w*.5-.5):0,s*(d*.5+.012),1.72,.62,.2,'#F4F2EE','#3A3F45',s>0?0:PI)
+   }
+   return}
   if(k==='counter'){if(l)till(index);else{fl(0,0,.012,w,d,H-.012);if(m){b(0,0,H-.04,w+.002,d+.002,.04,ivory);b(0,0,H,.316,.06,.302,dusk)}}return}
   if(['work','table','work2','pack','self'].includes(k)){
    if(!m||k==='self')fl(0,0,.02,w-.02,d-.02,H-.02);

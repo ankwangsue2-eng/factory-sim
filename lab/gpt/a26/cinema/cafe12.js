@@ -985,6 +985,48 @@ function cafe12(C,opts={}){
     panel(X,y-.225,z+.413,.118,0,.037,honey,0,1)
    }
   }
+  // 12/24 눈검사 4층 6번: 7층 식당가 에스프레소 기계(espresso(0), 추출구 둘)와 그라인더, 4층 매장 계산대의 계산 화면·카드기를 같은 치수로 옮김(새 모양 아님)
+  function espresso26(x,y,z){
+   const w=.73,H=.47,col='#225A4D',tin='#C6D4D5',ink='#252528',iv='#FFF6DF',steel='#8E9DA1'
+   box(x,y,z,w,.484,.052,ink);box(x,y+.113,z+.052,w*.93,.209,.017,tin)
+   box(x,y-.118,z+.049,w,.238,H-.06,col)
+   box(x,y+.001,z+H-.163,w,.467,.166,col)
+   box(x,y+.233,z+H-.15,w*.934,.025,.112,tin)
+   for(const n of [-1,1]){
+    const u=x+n*.1325
+    turned(u,y+.112,z+H-.212,.059,.055,tin,10)
+    turned(u,y+.113,z+.074,.042,.085,iv,10,.045)
+    detail(2,()=>{
+     line(u,y+.14,z+H-.19,u+.067,y+.284,z+H-.199,.012,ink)
+     face(ring(u,y+.113,z+.16,.038,10),'#613826')
+     for(let j=-2;j<3;j++)line(u+j*.027,y+.245,z+H-.092,u+j*.027,y+.258,z+H-.092,.009,j?iv:'#C33F25')
+    })
+   }
+   detail(2,()=>{
+    for(let k=0;k<9;k++)box(x+w*(k-4)/10,y+.113,z+.07,w/21,.17,.005,steel)
+    line(x-w*.386,y+.159,z+H-.168,x-w*.42,y+.249,z+.13,.009,'#F1F9F7')
+    for(const a of [-1,1]){box(x,y+a*.1855,z+H,w,.009,.026,tin);box(x+a*(w-.009)*.5,y,z+H,.009,.362,.026,tin)}
+    for(let j=0;j<3;j++)turned(x+(j-1)*.101,y,z+H,.039,.08,iv,9,.026)
+   })
+  }
+  function grinder26(x,y,z){
+   const col='#225A4D',ink='#252528',steel='#8E9DA1'
+   box(x,y,z,.194,.302,.044,ink)
+   turned(x,y-.041,z+.044,.094,.287,col,12,.086)
+   turned(x,y-.041,z+.331,.052,.133,'#553729',12,.108)
+   turned(x,y-.041,z+.464,.113,.022,ink,11)
+   box(x,y+.079,z+.197,.106,.114,.072,steel)
+   detail(2,()=>{turned(x,y+.109,z+.136,.026,.065,'#C6D4D5',8,.037);box(x,y+.089,z+.086,.094,.028,.015,steel)})
+  }
+  function till26(x,y,z){
+   const ink='#2B2D30'
+   box(x,y,z,.328,.23,.022,ink);box(x,y+.016,z+.022,.052,.06,.105,ink)
+   box(x,y+.011,z+.123,.342,.037,.215,ink)
+   panel(x,y-.009,z+.144,-.31,0,.178,'#588881',0,1)
+   panel(x,y+.031,z+.2185,.209,0,.027,brass)
+   box(x+.262,y+.137,z,.132,.165,.063,'#333A3B')
+   flat(x+.262,y+.108,z+.0634,.108,.071,'#83B5AC',0,1)
+  }
   function signFace(id,x,y,z,w,H,face,bg,ink,title,lines=[],size=.4,halo=false){
    const key='terrace198-'+f+'-'+id
    const o=C.label(key,x,y,h+z,w,H,face,(g,W,V)=>{
@@ -1066,9 +1108,10 @@ function cafe12(C,opts={}){
    for(const y of [43.97,45.92,48.61,50.56,53.22,55.17])four(38.04,y)
    for(const y of [51.91,53.86,55.81])four(35.88,y)
    four(43.01,56.72)
+   // 12/24 눈검사 4층 7번: 창가 바 의자 뒤 틈 0.78 → 1.06 m. 바 의자를 상판 쪽으로 0.13, 긴 의자 0.15·낮은 탁자 0.13 북쪽으로(식탁 줄은 동쪽 문 앞 띠에 걸려 못 옮김, 탁자 뒤 길 1.03 m)
    for(const x of [51.96,55.03])for(const y of [45.91,47.78,49.65,51.52])four(x,y)
-   couch(54.27,42.84,0,6,4.02)
-   for(const x of [52.94,54.27,55.60])table(x,43.56,.34,.475,true,false,true)
+   couch(54.27,42.99,0,6,4.02)
+   for(const x of [52.94,54.27,55.60])table(x,43.69,.34,.475,true,false,true)
    for(const [x,y] of [[36.5,41],[43.5,41],[56.8,50.25],[56.8,46]])plant(x,y,0,.235,2.24,olive,true)
    for(const y of [43,46,49]){
     niche(57.386,y,-half)
@@ -1078,8 +1121,8 @@ function cafe12(C,opts={}){
    counter(35.15,42,.85,8.16,olive,oak,'#6F7C3B',9)
    counter(50.6,40.3,6.7,.7,olive,oak,'#6F7C3B',9)
    for(let j=0;j<7;j++){
-    stool(51.05+j*.965,41.51,PI)
-    pendant(36.4,42.6+j*1.2,2.12)
+    stool(51.05+j*.965,41.38,PI)
+    pendant(35.6,42.6+j*1.2,2.12) // 12/24 5번: 줄 서는 자리 위(36.4)에 매달려 위에서 보면 바 의자처럼 보이던 등을 바 상판 위로
    }
    for(const x of [52.6,55.4])pendant(x,40.91,2.16)
    for(let j=-1;j<=1;j++)at(35.6,45.5+j,half,()=>{
@@ -1106,7 +1149,9 @@ function cafe12(C,opts={}){
      }
     })
    })
-   for(const y of [43.2,48.8])at(35.58,y,half,()=>coffee(0,0,1.022))
+   // 12/24 눈검사 4층 6번: 작은 상자 기계 대신 에스프레소 기계+그라인더 2벌(직원 쪽을 봄), 바 남쪽 끝(데크 문·테이크아웃 표지 옆)에 계산 화면·카드기(카드기는 손님 쪽)
+   for(const y of [43.15,48.8])at(35.58,y,half,()=>{espresso26(0,0,1.022);grinder26(.56,.03,1.022)})
+   at(35.6,42.4,-half,()=>till26(-.1,0,1.022))
    // Recess the shelving behind the service finish. The clear staff route extends to the counter.
    for(const y of [47.5,49.5])at(34.028,y,half,()=>{
     for(const z of [1.01,1.406,2.628,3.014]){
@@ -1120,10 +1165,16 @@ function cafe12(C,opts={}){
     for(const j of [-1,1])box(j*.976,0,1.026,.038,.045,1.731,oak)
    })
    menu('4F_마당라운지_메뉴판',34.098,47.2,2.2,2.4,.6,'#2B2E2A',cream,['아메리카노 4,500  ·  라떼 5,000  ·  플랫화이트 5,500','유자차 5,000  ·  보리차 4,000  ·  크루아상 3,800  ·  과일 타르트 6,500'])
-   menu('4F_마당라운지_테이크아웃',54.64,39.862,1.86,1.2,.5,clay,cream,['아메리카노 4,500  ·  라떼 5,000','유자차 5,000  ·  보리차 4,000'],'S')
-   signFace('takeout',52.5,39.835,2.46,1.2,.4,'S',clay,cream,'테이크아웃')
+   // 12/24 눈검사 4층 4번: 직원 자리가 없는 남동 창가에 붙어 있던 '테이크아웃' 표지·메뉴판을 바 남쪽 끝 앞 유리(데크 문 바로 서쪽)로 옮김
+   menu('4F_마당라운지_테이크아웃',34.75,39.862,1.86,1.2,.5,clay,cream,['아메리카노 4,500  ·  라떼 5,000','유자차 5,000  ·  보리차 4,000'],'S')
+   signFace('takeout',36.25,39.835,2.46,1.2,.4,'S',clay,cream,'테이크아웃')
    signFace('main',40,39.834,2.69,2.4,.48,'S',cream,clay,name)
    poster(50.557,52,'E')
+   // 12/24 눈검사 4층 3번: 북쪽 입구 안 빈 띠(지나는 길이라 자리는 못 둠) — 입구 양옆 큰 화분, 북쪽 벽에 벽감·낮은 화분(길 2.8 m 넘게 남김)
+   for(const x of [37.7,42.3])plant(x,61.42,0,.235,2.24,olive,true)
+   for(const x of [31.5,34.5,45.5,48.5])niche(x,61.925,0)
+   for(const x of [30,33,36,44,47,50])plant(x,61.5,0,.2,.62,olive)
+   plant(28.2,61.42,0,.235,2.24,olive,true)
    views[f]=[...PLAN.world(38,46,h+1.4),-.41,.314,8.8]
   }
   function library(){
