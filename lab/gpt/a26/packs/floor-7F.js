@@ -1869,6 +1869,8 @@ function kitchen26(T,parent,entries,F){
    }
    if(k===0)off(o);else if(k!==n){update(out,k);inPlace(o,out)}
   }
+  // 층 바닥보다 1 m 넘게 올라오는 것(바깥 큰 광고판 등)은 제 재질이 층 높이에서 자르므로 합치지 않음. 합치면 잘리지 않고 매장을 가림(12/25)
+  const cutBox=new T.Box3(),underCut=o=>{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();return cutBox.copy(g.boundingBox).applyMatrix4(o.matrixWorld).max.y<=window.sectionFloors12[C.floor12-1].h+1};
   function outer(W,list){
    const opaque=[],trees=[];
    for(let o of list){
@@ -1887,7 +1889,7 @@ function kitchen26(T,parent,entries,F){
     else if(k==='yard.paving')trim(o,1500,.035);
     else if(k.startsWith('road/')||k.startsWith('yard.'))trim(o,640,.26);
     else trim(o,600,.06);
-    if(o.material.isMeshLambertMaterial&&/^(wood$|grass$|door$|poster$|yard\.(asphalt|paving|paint|structure|lamps)$|B13 · sealed|road\/(asphalt|paving|paint)$|Ground • west road|yard\.labels)/.test(k))opaque.push(o)
+    if(o.material.isMeshLambertMaterial&&/^(wood$|grass$|door$|poster$|yard\.(asphalt|paving|paint|structure|lamps)$|B13 · sealed|road\/(asphalt|paving|paint)$|Ground • west road|yard\.labels)/.test(k)&&underCut(o))opaque.push(o)
    }
    surfaces(W,opaque);
    if(trees.length){

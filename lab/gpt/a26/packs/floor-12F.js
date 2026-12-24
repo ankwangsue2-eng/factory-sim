@@ -582,6 +582,8 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
     }
     update(a,at);inPlace(o,a);m.side=T.FrontSide;undo.push(()=>m.side=T.DoubleSide)
   }
+  // 층 바닥보다 1 m 넘게 올라오는 것(바깥 큰 광고판 등)은 제 재질이 층 높이에서 자르므로 합치지 않음. 합치면 잘리지 않고 매장을 가림(12/25)
+  const cutBox=new T.Box3(),underCut=o=>{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();return cutBox.copy(g.boundingBox).applyMatrix4(o.matrixWorld).max.y<=window.sectionFloors12[C.floor12-1].h+1};
   function yardPass(W,list){
     // 개수로 자르면 바 의자·꽃·난간이 빠진다. 화면에서 안 보일 만큼 작은 조각만 뺀다.
    const lm=[],flat=[],facade=[],mounts=[],plaques=[];
@@ -608,11 +610,11 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
     else trim(o,Infinity,.16);
     sheets(o);
     if(!m.transparent&&!m.lightMap&&/^(vc$|box$|R19.8|Ground • west road|out$|rim$)/.test(k)&&!m.clippingPlanes?.length)facade.push(o);
-    if(m.isMeshBasicMaterial&&!m.transparent&&!m.clippingPlanes?.length&&m.customProgramCacheKey().indexOf('section18-')<0&&/^(S-OUT|S-CAFE|4F_|8F_|R11 (lamp|tex)|lamp$|roof$)/.test(k||o.parent?.name))flat.push(o);
+    if(m.isMeshBasicMaterial&&!m.transparent&&!m.clippingPlanes?.length&&m.customProgramCacheKey().indexOf('section18-')<0&&/^(S-OUT|S-CAFE|4F_|8F_|R11 (lamp|tex)|lamp$|roof$)/.test(k||o.parent?.name)&&underCut(o))flat.push(o);
     if(o.parent?.name?.startsWith('테라스 · ')&&!m.transparent){
      if(m.isMeshLambertMaterial)mounts.push(o);else if(m.isMeshBasicMaterial)plaques.push(o)
     }
-    if(m.isMeshLambertMaterial&&!m.transparent&&/^(wood$|grass$|door$|poster$|yard\.(asphalt|paving|paint|structure|lamps)|B13 · sealed|road\/)/.test(k))lm.push(o)
+    if(m.isMeshLambertMaterial&&!m.transparent&&/^(wood$|grass$|door$|poster$|yard\.(asphalt|paving|paint|structure|lamps)|B13 · sealed|road\/)/.test(k)&&underCut(o))lm.push(o)
    }
    surfaces(W,mounts,false,'mounts');surfaces(W,plaques,true,'blades');
    surfaces(W,facade,false,'facade');surfaces(W,lm,false,'curb');surfaces(W,flat,true,'storefront')

@@ -754,12 +754,14 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    }
    if(k===0)off(o);else if(k!==n){update(out,k);inPlace(o,out)}
   }
+  // 층 바닥보다 1 m 넘게 올라오는 것(바깥 큰 광고판 등)은 제 재질이 층 높이에서 자르므로 합치지 않음. 합치면 잘리지 않고 매장을 가림(12/25)
+  const cutBox=new T.Box3(),underCut=o=>{const g=o.geometry;if(!g.boundingBox)g.computeBoundingBox();return cutBox.copy(g.boundingBox).applyMatrix4(o.matrixWorld).max.y<=window.sectionFloors12[C.floor12-1].h+1};
   function outer(W,list){
    const opaque=[];
    for(let o of list){
     const k=o.name;
     if(k==='box')trim(o,3100,.30);
-    if(o.material.isMeshLambertMaterial&&/^(door|poster|grass)$/.test(k))opaque.push(o);
+    if(o.material.isMeshLambertMaterial&&/^(door|poster|grass)$/.test(k)&&underCut(o))opaque.push(o);
    }
    surfaces(W,opaque)
   }
