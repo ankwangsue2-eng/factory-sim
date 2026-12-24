@@ -12414,7 +12414,7 @@ function cafe12(C,opts={}){
     '  vec2 g=vec2(.36,.207846),a=mod(p12,g)-g*.5,b=mod(p12+g*.5,g)-g*.5;',
     '  vec2 d=dot(a,a)<dot(b,b)?a:b;float seed=noise12(floor((p12-d)*50.+.5));d=abs(d);',
     '  float dist=.103923-max(dot(d,vec2(.8660254,.5)),d.y);',
-    '  paint12=mix(vec3(0.391572,0.090842,0.028426) /*#A8552F*/,vec3(0.564712,0.155926,0.064803) /*#C66E48*/,seed);paint12=mix(paint12,vec3(0.814847,0.715694,0.577580) /*#E9DCC8*/,edge12(dist,.003,max(.0001,pix*.23))*.72);',
+    '  paint12=mix(vec3(0.485150,0.262251,0.147027) /*#B98C6B*/,vec3(0.630757,0.401978,0.258183) /*#D0AA8B*/,seed);paint12=mix(paint12,vec3(0.814847,0.715694,0.577580) /*#E9DCC8*/,edge12(dist,.003,max(.0001,pix*.23))*.72);',
     ' }else if(cell<2.5 || abs(cell-8.)<.3 || abs(cell-11.)<.3){',
     '  float pitch=cell>7.5?.14:.22;vec2 uv=vec2(p12.x,(cell>10.5?plan12.z:p12.y));',
     '  float plank=floor(uv.y/pitch);vec2 coord=vec2((uv.x+plank*.81)/2.1,uv.y/pitch);',
@@ -12451,7 +12451,7 @@ function cafe12(C,opts={}){
     ' float grit=noise12(floor(uv12*169.+p12*73.));diffuseColor.rgb=mix(diffuseColor.rgb,paint12*(1.+.08*(grit-.5)*(1.-smoothstep(.001,.005,pix))),fine);',
     '}'].join('\n'))
    .replace('#include <output_fragment>',[
-    'float lv12=floor12<.5?1.:floor12<1.5?.95:floor12<2.5?.90:.45-.15*filmCafe;',
+    'float lv12=floor12<.5?1.:floor12<1.5?.95:floor12<2.5?.90:.75-.2*filmCafe;',
     'vec3 tint12=floor12>2.5?vec3(1.,.51,.29):vec3(1.,.83,.63);',
     'float base12=out12?.68:lv12;',
     'vec3 lay12=mix(vec3(1.),tint12*base12,nightCafe);',
@@ -12578,8 +12578,8 @@ function cafe12(C,opts={}){
  C.layer('roof')
  for(let f=4;f<=top;f++){
   const i=f-4,front=40+i*4,start=f===4?37.4:40,inside=f===top||exterior
-  const accent=accents[i],name=names[i],floorColor=[clay,'#B99368','#EBD3CF',coal][i]
-  const wall=[cream,ivory,pink,cedar][i],shade=[milk,honey,milk,amber][i]
+  const accent=accents[i],name=names[i],floorColor=['#C39A7A','#B99368','#EBD3CF','#A9805A'][i]
+  const wall=[cream,ivory,pink,'#E2CBB2'][i],shade=[milk,honey,milk,amber][i]
   const report=data[f]={level:17+i*4.5,front,indoor:0,outdoor:0,tables:0,seats:[],name}
   active=!exterior&&f===top
   randState=2404+f;h=report.level
@@ -12686,7 +12686,7 @@ function cafe12(C,opts={}){
   function stool(...args){return routeFurniture('stool',draw_stool,args)}
   function draw_stool(x,y,a,out=false){
    addSeat(x,y,a,.76,'bar',out)
-   const seat=[olive,'#4F7A5C',rose,'#4A2E1E'][i],legs=f===6?gold:f===7?black:f===5?OAK26:nut
+   const seat=[olive,'#4F7A5C',rose,'#9A5F3C'][i],legs=f===6?gold:f===7?black:f===5?OAK26:nut
    stain(x,y,.49)
    at(x,y,a,()=>{
     detail(0,()=>{face(ring(0,0,.76,.226,6),seat);panel(0,0,0,.1,0,.72,legs);panel(0,-.18,.72,.39,0,.21,seat)})
@@ -12784,7 +12784,7 @@ function cafe12(C,opts={}){
   }
   function table(...args){return routeFurniture('table',draw_table,args)}
   function draw_table(x,y,r,z=.745,square=false,out=false,side=false){
-   const c=[out?teak:oak,out?brass:OAK26,out?'#ECE6DD':white,coal][i]
+   const c=[out?teak:oak,out?brass:OAK26,out?'#ECE6DD':white,out?'#6E5A48':'#9A6E48'][i]
    const leg=[out?teak:oak,out?brass:trim,gold,black][i]
    dp.tables.push([x,y,2*r,2*r]);report.tables++;stain(x,y,r*1.84)
    detail(0,()=>{
@@ -12851,7 +12851,7 @@ function cafe12(C,opts={}){
   }
   function couch(...args){return routeFurniture('couch',draw_couch,args)}
   function draw_couch(x,y,a,N,w,out=false){
-   const color=out?'#3A3735':clay
+   const color=out?'#9C8A76':clay
    at(x,y,a,()=>{
     box(0,0,.043,w,.565,.305,out?teak:clay)
     box(0,-.246,.295,w,.154,.465,color)
@@ -12982,7 +12982,7 @@ function cafe12(C,opts={}){
   }
   function wallFinish(x,y,a,w){
    at(x,y,a,()=>{
-    panel(0,0,.025,w,0,3.57,wall,f===6?7:f===7?6:f===4?17:0)
+    panel(0,0,.025,w,0,3.57,wall,f===6?7:f===4?17:0)
     if(f===5){
      panel(0,-.014,.022,w,0,1.093,'#7C9A7E')
      for(let z of [.057,.21,.991,1.11])box(0,-.025,z,w,.059,.035,z<1?'#6B8A6E':'#8FAB8F')
@@ -13006,7 +13006,7 @@ function cafe12(C,opts={}){
     function sheet26(a,b,z,H){
      if(b-a<.05)return
      if(!active){panel((a+b)/2,y,z,b-a,0,H,glass,13);return}
-     C.box((a+b)/2,y,h+z,b-a,.02,H,C.glass('#F4FBF9',.11)).name='카페 유리벽 · 맑은 유리'
+     const g26=C.box((a+b)/2,y,h+z,b-a,.02,H,C.glass('#F4FBF9',.11));g26.name='카페 유리벽 · 맑은 유리';g26.userData.wall18='S' // 벽 낮춰 보기에서 틀과 같이 낮아짐
      box((a+b)/2,y,z,b-a,.16,z<.5?.10:.06,sage,14)
      if(z<.5&&H>1.3){box((a+b)/2,y,1.0,b-a,.12,.055,sage,14);box((a+b)/2,y-.115,.0,b-a,.09,.13,stone);box((a+b)/2,y+.115,.0,b-a,.09,.13,stone)}
     }
@@ -13058,9 +13058,9 @@ function cafe12(C,opts={}){
    const corner=[[55,edge],[57.5,edge],[55,62]],wedge=(z,c,k=0)=>face(corner.map(([x,y])=>[x,y,z]),c,k)
    plates((x,X,y,Y)=>{
     if(f>4)box((x+X)/2,(y+Y)/2,-.884,X-x,Y-y,.883,stone)
-    flat((x+X)/2,(y+Y)/2,.02,X-x,Y-y,floorColor,i+1)
+    flat((x+X)/2,(y+Y)/2,.02,X-x,Y-y,floorColor,f===7?2:i+1)
    })
-   wedge(.02,floorColor,i+1)
+   wedge(.02,floorColor,f===7?2:i+1)
    if(f>4){wedge(-.884,stone);panel(56.25,(62+edge)/2,-.884,-2.5,62-edge,.904,stone)}
    for(const side of [-1,1]){
     const X=40+18.75*side,x=40+20*side,a=-side*half
@@ -13884,7 +13884,7 @@ function cafe12(C,opts={}){
    views[f]=[...PLAN.world(40,52.577,h+1.367),.429,.237,7.81]
   }
   function lounge(){
-   counter(35.40,52.2,.5,3.5,'#3A3633','#3A3633',copper)
+   counter(35.40,52.2,.5,3.5,'#7A563C','#A97C52',copper)
    works26(52.88,.48,[['waste',.25],['hand',.34],['sink2',.45],['ice',.42],['fridge',.6,'bar'],['wash',.36]])
    at(35.65,52.5,-half,()=>till26(0,0,1.022))
    rail26(54.74,55.3)
@@ -13893,7 +13893,7 @@ function cafe12(C,opts={}){
     box(.5,0,1.02,.5,.2,.01,INK26);turned(.38,0,1.03,.042,.15,'#C9D2D3',10,.05);turned(.38,0,1.18,.05,.05,'#B4C0C2',10,.025);turned(.52,0,1.03,.026,.05,copper,8,.018);turned(.66,0,1.03,.035,.12,'#DCE9E8',10,.04)})
    at(35.65,55.05,half,()=>{turned(0,0,1.02,.14,.02,oak,16);box(-.04,.02,1.04,.09,.06,.045,'#F0CF6E');turned(.05,-.03,1.04,.04,.03,'#F6EED6',10);for(let j=0;j<4;j++)orb(-.05+j*.03,-.075,1.055,.014,'#6B3A5A',0,5)
     clear26(0,0,1.04,.24,.24,.13,.13);turned(0,0,1.17,.02,.03,copper,8)})
-   counter(53.75,57.95,3.5,.55,'#3A3633','#3A3633',copper)
+   counter(53.75,57.95,3.5,.55,'#7A563C','#A97C52',copper)
    box(36.04,53.95,.23,.046,3.36,.042,copper)
    box(55.5,57.84,.23,3.36,.046,.042,copper)
    flat(35.97,53.95,.028,.034,3.5,amber,0,1)
@@ -13906,7 +13906,7 @@ function cafe12(C,opts={}){
      for(let j=0;j<4;j++){
       const z=z0+.36*j
       if(z0===2.015&&z<2.6)continue
-      box(0,-.094,z,w,.185,.04,'#2A1E16')
+      box(0,-.094,z,w,.185,.04,'#7A563C')
       panel(0,-.008,z+.042,w,0,.318,'#E39B4F',0,1)
       const n=Math.floor(w/.226)
       for(let k=0;k<n;k++){
