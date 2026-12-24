@@ -3410,7 +3410,7 @@ function bay9(entry,q,room,level,uvs,audit) {
    axis.copy(sight).transformDirection(tmpM.copy(o.matrixWorld).invert());
    const U=axis.x,V=axis.y,L=axis.z;
    const ceiling=o.material.clippingPlanes?.[0],top=ceiling?.normal.y<-.999?ceiling.constant-o.matrixWorld.elements[13]+.06:Infinity;
-   const limit=tiny*(span/844)**2,end=r+n;
+   const limit=0,end=r+n; // 작다고 빼지 않음(12/25 '멀리서도 자세히')
    let k=0;
    if(grades.length<n/3)grades=new Uint8Array(n/3);
    bins.fill(0);
