@@ -198,7 +198,7 @@ const GATES=[
 ];
 const GATE=GATES[2];
 const ENTR=[{x:257.5,z:73},{x:339.5,z:73}];
-const KIOSK=[[263.25,3.15,-1,0],[311.45,44,-1,0]];/* 사전 무인 정산기 [x,z, 보는 쪽] — 서쪽 인도 건물 벽 옆·정문 가는 보도 */
+const KIOSK=[[272.27,18.49,-0.757,0.652],[311.45,44,-1,0]];/* 사전 무인 정산기 [x,z, 보는 쪽] — 서쪽 인도 건물 벽 옆·정문 가는 보도 */
 // 바닥 칠(겹침 검사 L.paintCheck와 3D가 같은 자료): 화살표 [cx,cz,ux,uz,길이], 글씨 [cx,cz,ux,uz(글씨 위쪽),w,h,글씨], 가운데 점선 [cx,z0,z1]
 const flow19=[
       // lane, direction, coordinate along lane, length, optional boundary
@@ -817,7 +817,7 @@ API.audit=function(full=false){
     check(source.ARROWS.length===28&&kept.every((k,i)=>eq(source.ARROWS[k].slice(2),L.ARROWS[i].slice(2))),'야외 차로 방향·길이 원본')
     continue;
   }
-  const expect=key==='KIOSK'?[[263.25,3.15,-1,0],...source.KIOSK.slice(1)]:source[key];
+  const expect=key==='KIOSK'?[[272.27,18.49,-0.757,0.652],...source.KIOSK.slice(1)]:source[key];
   check(eq(expect,L[key]),'야외 좌표 '+key);
  }
  check(eq(source.KIOSK[0],[263.25,-2.5,-1,0])&&Math.hypot(L.KIOSK[0][0]-264.21,L.KIOSK[0][1]+2.18)>4.85,'서측 유리 앞 정산기 여유');
