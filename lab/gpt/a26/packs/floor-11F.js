@@ -980,7 +980,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    const [fn,take=true,compact=false]=recipe;
    const q=plans[plans.length]={id,box:r.box,debit:[0,0,0],ball:new T.Sphere(),priority:0};
    kinds[id]=r.kind;if(take)replace.add(id);
-   for(edition of (compact?[1,2]:[1])){
+   for(edition of [1]){
     index=id;group=r.kind;H=r.h;hidden=false;detail=0;
     local(r.box,isTen?(r.face||'S'):look(id,r));
     fn(id,r,edition===2);
@@ -1010,65 +1010,17 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    }
   }
   assets.parts=chunks;
-  const fr=new T.Frustum(),m=new T.Matrix4(),dir=new T.Vector3(),target=new T.Vector3();
-  function choose(cam,span,origin){
-   mode.fill(0);current.length=0;
-   let cost=0,full=0,small=0;
-   if(cam.isPerspectiveCamera)span=6.6;
-   if(span<30){
-    fr.setFromProjectionMatrix(m.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(origin));
-    cam.getWorldPosition(target);cam.getWorldDirection(dir);
-    let len=cam.isPerspectiveCamera?2.8:Math.max(0,(h+.79-target.y)/Math.min(-.055,dir.y));
-    target.addScaledVector(dir,len);target.x-=260;target.y-=h;target.z-=18;
-    for(const r of plans){
-     if(!fr.intersectsSphere(r.ball))continue;
-     const [x0,y0,x1,y1]=r.box;
-     const dist=hypot(max(0,x0-target.x,target.x-x1),max(0,y0+target.z,-target.z-y1));
-     r.priority=dist+.14*hypot((x0+x1)/2-target.x,(y0+y1)/2+target.z);
-     current.push(r)
-    }
-    current.sort((a,b)=>a.priority-b.priority||a.id-b.id);
-    const cap=span<=4.4?22000:span<=7.7?18400:span<=12.5?14600:span<17?10300:span<23?7100:4300;
-    function spend(r,k){
-     if(!r.debit[k])return;
-     const n=cost+r.debit[k]-r.debit[mode[r.id]||0];
-     if(n>cap)return;
-     mode[r.id]=k;cost=n;
-    }
-    if(span<=15.4)for(const r of current)if(r.priority<min(3.9,max(1.2,span*.40)))spend(r,1);
-    for(const r of current)if(!mode[r.id])spend(r,2);
-    if(span<=11.6)for(const r of current)if(mode[r.id]!==1&&r.priority<7)spend(r,1);
-    for(const r of current){full+=+(mode[r.id]===1);small+=+(mode[r.id]===2)}
-   }
-   log.workshop=[full,small,cost];
+  let ready26=false;
+  // 12/24 광수: 확대·밀기·돌리기 모두 같은 모양. 모든 집기를 늘 정밀 모양으로 두고 화면 밖만 뺀다.
+  function choose(){
+   if(ready26)return;ready26=true;mode.fill(0);
+   for(const r of plans)if(r.debit[1])mode[r.id]=1;
+   log.workshop=[plans.length,0,plans.reduce((n,r)=>n+r.debit[1],0)]
   }
   U.detailModes=mode;
   return {choose,mode,replace,kinds}
  }
 
- function relief(){
-  // Distant plan views use the same footprints. Keep the geometry in
-  // one instanced batch so crossing this distance adds no draw call.
-  const start=solid.length,jobs=new Set();
-  hidden=false;detail=0;
-  for(const [j,v]of p.items){
-   let k=v.kind;
-   if(k==='stairbox'||k==='hang'||k==='sign'||k==='fframe'||k==='screen')continue;
-   index=j;group=k;local(v.box,look(j,v));jobs.add(j);
-   let color=({bench:'#ac8560',plant:'#7c9263',casein:'#956c48',chair:'#a28057',stall:'#ccbaa4',locker:'#d5d2c8',grab:brass,sink:ivory,toilet:ivory,urinal:ivory,steel:'#d1cabe',shelf:'#a88153',table:'#d6c4a7'})[k]||v.col||walnut;
-   const Z=k==='stall'?2.08:k==='chair'?.47:k==='plant'?.81:k==='casein'?.82:v.h||.7;
-   b(0,0,k==='grab'?.71:0,w,d,k==='grab'?.045:Z,color);
-   if(k==='chair')b(0,-d*.435,.46,w,.051,.388,walnut)
-  }
-  const detailRow=r=>{
-   if(jobs.has(r.row)&&r.kind===rows.get(r.row)?.kind)r.scaleMode=-1;
-   if(r.kind==='entry'&&r.r<.68||r.kind==='fire'&&r.r<.32||r.kind==='direction'||r.kind==='hang'&&r.r<.45)r.limit=r.limit||61;
-   if(!r.limit&&r.r<.11)r.limit=49
-  };
-  solid.forEach((r,i)=>{if(i>=start)r.scaleMode=1;else detailRow(r)});
-  for(const [k,geo] of Object.entries(sets))for(const r of geo.parts)detailRow(r);
-  index=-1;group='shell'
- }
  let omitBottom=false;
  function batchBoxes(){
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('11F · laminated finishes'),solid.length);
@@ -1078,15 +1030,13 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   m.frustumCulled=false;m.name='11F · cabinetry · instances';root.add(m);
   // Keep +Y face offsets for overhead mode. Put the underside last.
   const org=g.index.array.slice();[0,4,2,1,5,3].forEach((j,k)=>g.index.array.set(org.subarray(j*6,j*6+6),k*6));
-  U.draw.push((span,show,planView)=>{
-   // In an orthographic plan a full 3.2 m side projects to < 0.6 CSS px at 844 px.
-   // Use the +Y pair from THREE r147 BoxGeometry. Restore all faces on tilt or zoom.
+  U.draw.push((span,show)=>{
    // Orthographic views above the object cannot see the outward facing underside.
-   g.setDrawRange(planView?12:0,planView?6:omitBottom?18:36);
+   g.setDrawRange(0,omitBottom?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
    if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);cut26.setX(j,o.fvw||0);old[j]=o;o.last=j;changed=true}j++}
    if(changed){cut26.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
-   m.count=j;m.visible=j>0;return j*(planView?2:omitBottom?6:12)
+   m.count=j;m.visible=j>0;return j*(omitBottom?6:12)
   });
   const old=[];return solid.length*12
  }
@@ -1114,24 +1064,22 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   log.lod=bill;
   log.furnitureTriangles=Object.keys(log.byType).reduce((v,k)=>v+(bill[k]||0),0);
   log.assembledTriangles=Object.values(bill).reduce((a,b)=>a+b,0);
-  relief();
   const custom=makeContents();
   log.boxCount=solid.length;log.bufferTriangles=batchBoxes();
   for(let [k,o] of Object.entries(sets))if(o.parts.length)log.bufferTriangles+=batchParts(k,o);
   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
-  let span=0,top=false,wide=false,planView=false;
+  let span=0,top=false;
   const show=r=>{
    if(r.edition){if(custom.mode[r.row]!==r.edition)return false}
    else if(custom.mode[r.row]&&custom.replace.has(r.row)&&custom.kinds[r.row]===r.kind)return false;
-   if(planView&&r.upright||(r.scaleMode&&r.scaleMode!==(wide?1:-1))||r.limit&&span>r.limit||r.top&&!top)return false;
+   if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)};
   const sync=(pose,cam)=>{
-   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;wide=span>62;
-   planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+   omitBottom=!!cam.isOrthographicCamera&&cam.matrixWorld.elements[9]>.0001;span=pose[5];top=pose[4]<.087||!!C.groups.sliceLid?.visible;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    custom.choose(cam,span,mat);
-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView),0);
+   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show),0);
   };
   const old=C.upper19View,release=C.upper19Free;
   C.upper19View=function(cam,span){
