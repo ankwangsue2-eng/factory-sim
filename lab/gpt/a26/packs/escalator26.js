@@ -12,7 +12,7 @@ function install(b,T,sections) {
  if(ix<0||!l?.flights?.length||b.fixEsc26)return
  const u=f<2?C?.unit21:C?.['unit'+f], plan=f<2?u?.data:sections?.[f-1]?.['unit'+f]
  const items=f<2?plan?.objs?.map(v=>[v.id,v]):plan?.items
- const stats={level:b.level,wells:[],signs:[],doors:[],casings:[]}
+ const stats={level:b.level,wells:[],signs:[],doors:[]}
  const pos=[],uv=[],idx=[],colors=[],motions=[],high=[]
  const W=f<0?256:1024,H=1024,L=W-204
  const page=document.createElement('canvas')
@@ -76,35 +76,12 @@ function install(b,T,sections) {
   if(!/^ESC-[EW]$/.test(q.id))continue
   well(q.id,q.x-1.842,q.x+1.842,q.z-q.L+.012,q.z-.012,0,-depth-.022,.264)
  }
- const cine=C?.esc20?.concat(C.esc20N||[])
- if(cine?.length){
-  // C.esc20 uses absolute elevations relative to 1F, even in the B1 gate.
-  const h=datum[ix]
-  if(f>=1)well('CINE',288.38,302.7,6.87,9.97,-h,-5.025-h,.14)
+ if(C?.escWell26&&f>=1){
+  // 영화관 줄의 겉판은 commons.js(lifts18.runs)가 백화점과 같은 모양으로 함께 만듦. 여기선 지하로 가는 구멍 안쪽 벽만.
   // 1층 화면은 floor-1F.js 가 지하 1층 바닥을 직접 깔아 줌(막힌 통 벽 없이 트인 지하 그대로). 이 통은 3·4관 보기에서만.
+  const h=datum[ix]
+  well('CINE',288.38,302.7,6.87,9.97,-h,-5.025-h,.14)
   if(f===1)high.push(...idx.splice(stats.wells[stats.wells.length-1].start))
-  for(const [id,Y,x0,x1,x2,x3,h0,h1,axis] of cine){
-   // 1층: 3·4관으로 가는 두 줄의 겉판은 벽 높이에서 잘라야 해서 floor-1F.js 가 그림. 3·4관 보기에서만 여기 것을 씀.
-   const lift=f===1&&Math.max(h0,h1)>0,mark=idx.length
-   const z=18-Y,points=[[x0,h0],[x1,h0],[x2,h1],[x3,h1]]
-   for(let j=1;j<4;j++){
-    let [x,a]=points[j-1],[X,A]=points[j]
-    if(f===1&&Math.min(a,A)>4)continue
-    if(f===0){
-     if(Math.min(a,A)>-1.42)continue
-     if(a>-1.42){x+=(X-x)*(-1.42-a)/(A-a);a=-1.42}
-     if(A>-1.42){X+=(x-X)*(-1.42-A)/(a-A);A=-1.42}
-    }
-    const band=axis==='N'?(u,v)=>[[259.252+Y,v-h-.021,18-u],[260.748+Y,v-h-.021,18-u],[260.748+Y,v-h-.532,18-u],[259.252+Y,v-h-.532,18-u]]:
-     (u,v)=>[[260+u,v-h-.021,z-.748],[260+u,v-h-.021,z+.748],[260+u,v-h-.532,z+.748],[260+u,v-h-.532,z-.748]]
-    const M=band(x,a),N=band(X,A)
-    for(let k=0;k<4;k++)face(M[k],N[k],N[(k+1)%4],M[(k+1)%4],['#676d70','#50565a','#434951','#50565a'][k])
-    if(j===1)face(...M,'#5b6066')
-    if(j===3)face(...N,'#5b6066')
-   }
-   if(lift)high.push(...idx.splice(mark))
-   stats.casings.push(id)
-  }
  }
  const safetyEnd=idx.length
  // Read per-landing destinations. Opposite faces use opposite local right
@@ -319,7 +296,7 @@ function install(b,T,sections) {
  if(high.length){
   const q=new T.BufferGeometry()
   for(const k of ['position','uv','color'])q.setAttribute(k,g.attributes[k])
-  q.setIndex(high);upper=new T.Mesh(q,mat);upper.name='ESC · 3·4관 줄 겉판';upper.userData.live11=true;upper.visible=false
+  q.setIndex(high);upper=new T.Mesh(q,mat);upper.name='ESC · 3·4관 보기 구멍 벽';upper.userData.live11=true;upper.visible=false
   l.root.add(upper)
  }
  // Unit21 switches to an independent static renderer at the 36 m cut.
