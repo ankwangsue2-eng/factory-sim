@@ -15871,11 +15871,12 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    }
   }
   // 문 위 덮개(폭 0.137)가 옆 벽 덮개(0.162)보다 좁아 띠가 1.2 cm씩 들어가던 것: 이어진 벽과 같은 폭으로
+  // 14층은 거꾸로 벽(0.09)이 문 위(0.135)보다 얇음 → 문 위를 벽 두께로
   for(const w of W)if(w.w>.13&&w.w<.15){
    for(const s of [-1,1])for(const o of near(w.x+s*w.L/2*w.u,w.y+s*w.L/2*w.v)){
-    if(o===w||o.w<.15||o.w>.17||abs(w.u*o.v-w.v*o.u)>.02)continue
+    if(o===w||!(o.w>.15&&o.w<.17||o.w>.085&&o.w<.1)||abs(w.u*o.v-w.v*o.u)>.02)continue
     const x=o.x-w.x,y=o.y-w.y
-    if(abs(y*w.u-x*w.v)<.012&&abs(x*w.u+y*w.v)<(w.L+o.L)/2+.2)w.wide=o.w
+    if(abs(y*w.u-x*w.v)<.012&&abs(x*w.u+y*w.v)<(w.L+o.L)/2+.2)w.wide=max(w.wide||0,o.w)
    }
   }
   return W
@@ -15917,7 +15918,10 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     stat.walls+=set.length
     for(const w of set){
      const m=w.m
-     if(set===caps&&w.wide&&w.wide!==w.w){m.scale[w.z?'x':'z']=w.wide;stat.wide++}
+     if(set===caps&&w.wide&&w.wide!==w.w){
+      m.scale[w.z?'x':'z']=w.wide;stat.wide++
+      if(w.wide<w.w)for(const [h,,top]of all)if(h!==m&&abs(h.position.x-w.x)+abs(h.position.z+w.y)<.004&&abs(top-m.position.y+m.scale.y/2)<.01)h.scale[w.z?'x':'z']=w.wide-.002
+     }
      const [[a,b],[c,d]]=w.e
      if(abs(a+w.L/2)+abs(b+w.L/2)+abs(c-w.L/2)+abs(d-w.L/2)<.001)continue
      stat.ends++
