@@ -244,7 +244,6 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
    if(hidden25){geom.index.array.set(raw);geom.setDrawRange(0,raw.length);geom.index.needsUpdate=true;return}
    if(eye)root.worldToLocal(s.copy(camera.position))
    else camera.getWorldDirection(s).negate()
-   const sample=!eye&&span>28?(span/1050)**2*.51:0
    let n=0,ix=geom.index
    for(let [box,ids,off]of blocks)if(fr.intersectsBox(box)){
     if(eye){
@@ -256,7 +255,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
     if(eye&&!moves&&box.max.y<h+2.54&&blocked04((box.min.x+box.max.x)*.5,-(box.min.z+box.max.z)*.5,.5*(box.max.x-box.min.x+box.max.z-box.min.z)))continue
     for(let j=0;j<ids.length;j+=3,off+=4){
      const a=plane[off],b=plane[off+1],c=plane[off+2]
-     if((a||b||c)&&a*s.x+b*s.y+c*s.z-(eye?plane[off+3]:0)<sample-1e-9)continue
+     if((a||b||c)&&a*s.x+b*s.y+c*s.z-(eye?plane[off+3]:0)< -1e-9)continue
      ix.array[n++]=ids[j];ix.array[n++]=ids[j+1];ix.array[n++]=ids[j+2]
     }
    }
@@ -3364,10 +3363,6 @@ let root=makePerson(level)
   m.name='A25 · '+key;m.frustumCulled=false
   o.poses.forEach((q,i)=>m.setMatrixAt(i,q))
   root.add(m);stats.instances+=o.poses.length;lod.push([m,o])
-  if(/^(chair|table|skySeat|place|center|sofa)/.test(key)){
-   let f=new T.InstancedMesh(o.meshes[1],solid,o.poses.length)
-   f.name=m.name+' · 원경';f.frustumCulled=false;f.count=0;root.add(f);o.remote=f
-  }
  }
  const dynamic=new Set()
  for(const bank of drive25.values())for(const leaf of bank)for(const part of leaf.parts){
@@ -3400,10 +3395,6 @@ let root=makePerson(level)
   if(wheelCode25===code)return
   const refreshPack=held05.length>0;if(refreshPack)restore05()
   wheelCode25=code;wheelSeats25=wheel
-  for(let [m,o]of lod)if(o.remote&&o.distant?.some(q=>q.seat25)){
-    let k=0;for(let q of o.distant){let a=putSeat25(q,t,wheel);if(a)o.remote.setMatrixAt(k++,a)}
-    o.remote.count=k;o.remote.visible=k>0;o.remote.instanceMatrix.needsUpdate=true
-  }
   for(let [m,o]of lod)if(o.onScreen?.some(q=>q.seat25)){
    let count=0
    for(let q of o.onScreen){const a=putSeat25(q,t,wheel);if(a)m.setMatrixAt(count++,a)}
@@ -3414,7 +3405,7 @@ let root=makePerson(level)
  let wheelSeats25=new Set(),wheelCode25=''
  const chunks=new Map(batches.filter(([m])=>m.geometry.index.count>480).map(([m])=>[m,buildChunks(m,dynamic.has(m))]))
  for(const [m]of batches)if(m.material===solid&&!dynamic.has(m))m.userData.bake05=true
- for(const [m,l]of lod){m.userData.bake05=true;if(l.remote)l.remote.userData.bake05=true}
+ for(const [m]of lod)m.userData.bake05=true
  surf.userData.bake05=true
  // Conservative occlusion test on the actual triangulation, after shafts,
  // stairwells and escalator openings have been subtracted. Only a fully
@@ -3652,7 +3643,7 @@ let root=makePerson(level)
    m.visible=false;held05.push(m)
   }
   for(const [m]of batches)place(m)
-  for(const [m,o]of lod){place(m);if(o.remote)place(o.remote)}
+  for(const [m]of lod)place(m)
   if(k){
    for(let a of Object.values(att)){a.updateRange.count=n*a.itemSize;a.needsUpdate=true}
    b.index.updateRange.count=k;b.index.needsUpdate=true;b.setDrawRange(0,k)
@@ -3662,7 +3653,7 @@ let root=makePerson(level)
 
  function view(camera,span,day=0,p=[],lid=false){
   restore05()
-  let eye=camera.isPerspectiveCamera,close=eye||span<15.99,inside=eye||lid||(p[4]<.115&&span<9)
+  let eye=camera.isPerspectiveCamera,inside=eye||lid||(p[4]<.115&&span<9)
   if(C.edge25)C.edge25.visible=!inside&&!hidden25
   let q=M.lightByPeriod;U.period.value.set(q.C[day],q.R[day],service.phase===0?.73:service.phase===1?1:.16);U.sun.value=day*.5
   root.updateWorldMatrix(true,false)
@@ -3686,38 +3677,25 @@ let root=makePerson(level)
   }
   for(let o of C.low25)o.visible=!courtBelow26(o.name,camera) // 층 보기에서는 정원·테라스가 보임
   for(let [m,k]of batches){
-   m.visible=k==='stone-cut'?!inside:k.endsWith('hood')?inside:k==='ceiling'||k==='panes'||k==='jambs'?inside:k==='pendant'?inside||(span<24&&p[4]<.98):k.endsWith('-detail')?close:true
-   if(k.endsWith('-detail')){
-    if(k==='CK-detail'&&(cy<59.4||cx>25.75||cy>64.26)&&(eye||span<6))m.visible=false
-    if(k==='K1-detail'&&(cx<34||cx>54||cy<63))m.visible=false
-    if((k==='BK-detail'||k==='BS-detail')&&(cx<60||cy>66.5))m.visible=false
-    if(k==='R-detail'&&(cx<21||cx>59))m.visible=false
-    if(k==='B-detail'&&cx<48||k==='C-detail'&&cx>32||k==='SW-detail'&&cx>17||k==='SE-detail'&&cx<62)m.visible=false
-   }
+   m.visible=k==='stone-cut'?!inside:k.endsWith('hood')?inside:k==='ceiling'||k==='panes'||k==='jambs'?inside:true // 12/24 밀기·확대·돌리기에도 살림살이와 매단 등은 늘 그대로. 화면 밖은 chunks가 뺌
    if(m.visible)chunks.get(m)?.(eye,cx,cy,camera,span)
   }
   for(let [m,o]of lod){
-   let near=close&&span<10.5&&o.poses.some(q=>hypot(q.elements[12]-cx,-q.elements[14]-cy)<(eye?11.1:span<7?9:5.6))
-   m.geometry=o.meshes[near?0:1];let count=0,rest=0;o.onScreen=[];o.distant=[]
+   // 12/24 광수: 확대·밀기·돌리기 모두 같은 모양. 거리·배율로 고르지 않고 늘 정밀 모양
+   let count=0;o.onScreen=[]
    for(let q of o.poses){
     sp.copy(m.geometry.boundingSphere).applyMatrix4(q)
-    if(m.name.includes('bottle/')&&(!close||(!eye&&span>9)||hypot(sp.center.x-cx,-sp.center.z-cy)>6.8||eye&&sp.center.y<h+.85&&cy<60.47))continue
-    if(m.name.includes('glassware/')&&(!close||!eye&&span>7||hypot(sp.center.x-cx,-sp.center.z-cy)>6.5||(sp.center.z< -62&&eye&&cy<61.5)||(sp.center.z> -62&&eye&&cy<60.51)))continue
     if(eye&&cx<24&&cy<63.82&&sp.center.x>29.5)continue
     if(eye&&cx>56&&cy<63.82&&sp.center.x<50.5)continue
     if(eye&&cx<9&&cy>65.6&&sp.center.x>12)continue
     if(fr.intersectsSphere(sp)&&!(eye&&sp.center.y<h+2.46&&blocked04(sp.center.x,-sp.center.z,sp.radius))){
-     if(o.remote&&near&&hypot(sp.center.x-cx,-sp.center.z-cy)>(eye?5.9:span<5.5?4.8:3.95)){
-      o.distant.push(q);const a=putSeat25(q,service.minute*60,wheelSeats25);if(a)o.remote.setMatrixAt(rest++,a);continue
-     }
      o.onScreen.push(q);const a=putSeat25(q,service.minute*60,wheelSeats25);if(a)m.setMatrixAt(count++,a)}
    }
    m.count=count;m.visible=count>0;m.instanceMatrix.needsUpdate=true
-   if(o.remote){o.remote.count=rest;o.remote.visible=rest>0;o.remote.instanceMatrix.needsUpdate=true}
   }
   camera25=camera;span25=span;drawPeople(service.minute*60,true);batch05()
  }
- function dispose(){restore05();sheet05?.geometry.dispose();sheet05?.removeFromParent();sheet05=null;portraitsClosed04=true;if(C.low25)for(let o of C.low25)o.visible=true;C.low25=null;for(let o of pool25.values())free25(o);pool25.clear();(soft25.geometry===nearSoft25?farSoft25:nearSoft25).dispose();for(let [m,o]of lod)for(let g of o.meshes)if(m.geometry!==g&&o.remote?.geometry!==g)g.dispose()}
+ function dispose(){restore05();sheet05?.geometry.dispose();sheet05?.removeFromParent();sheet05=null;portraitsClosed04=true;if(C.low25)for(let o of C.low25)o.visible=true;C.low25=null;for(let o of pool25.values())free25(o);pool25.clear();(soft25.geometry===nearSoft25?farSoft25:nearSoft25).dispose();for(let [m,o]of lod)for(let g of o.meshes)if(m.geometry!==g)g.dispose()}
  info.exits=5;info.extinguishers=5;info.hydrants=3;info.shops=3;info.fixtures=stats.placed
  C.deck25={stats,stock,cafe,glasses25,setPortrait,hidePeople,view,dispose,setDoor,clock25,setAlarm,service,safetyLog,doors:doors25,reservePeople:true,crew04:Object.keys(staff04),portraitsReady:art04,slots:D.people,barOpenMinute:D.barOpenMinute}
 }
