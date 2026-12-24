@@ -13949,11 +13949,14 @@ function sectionWorld12(C,floor){
    surface=n;localPos=P.xyz;`)
   sh.fragmentShader='varying float s18Hide;\n'+sh.fragmentShader.replace('void main(){','void main(){\n   if(s18Hide>1.)discard;')
  }
+ // 내려가는 계단은 바닥 밑 한 층 깊이의 통 속에 있다. 층 보기에서는 그 통을 계단 구멍으로 들여다보이는 만큼만 그린다.
+ // (구멍을 지나지 않는 눈길은 실제로는 바닥판에 막힌다. 그대로 두면 유리벽 너머로 바닥 밑에 매달린 상자가 보인다.)
+ const wells26=floor>2?(C.section12.stair1910||[]).flatMap(s=>s.down?s.opening:[]).map(([x,z,u,v])=>new T.Vector4(x-260,z-18,u-260,v-18)):[]
  function code(o,layer,b,d,c){
   const data=o.userData,tag=data.wall18
   if(data.cinemaStair1910)return 31
   if(data.wallSign197)return 20+(globalThis.ANSsign197.sideOf(data.signYaw197)||5)
-  if(data.stair26)return 0/* 계단·난간은 앞벽 낮춰 보기에서 자르지 않음(잘리면 난간 토막이 떠 보임) */
+  if(data.stair26)return wells26.length&&b.min.y<base-.03?40:0/* 계단·난간은 앞벽 낮춰 보기에서 자르지 않음(잘리면 난간 토막이 떠 보임) */
   if(data.door195||data.keep26)return 0/* keep26: 판이 남는 간판은 글자도 남김 */
   if(data.low26)return 26   // 15층: 벽·문이 늘 1.2 m라 그 위 표지는 단면에서 늘 숨김
   if(data.cabin18||data.stair18||data.column18||data.row||data.articulated||data.cinemaSeat||layer.endsWith('Lid')){
@@ -14066,10 +14069,18 @@ function sectionWorld12(C,floor){
  `
  function packShader(sh,trees=false){
   uniforms(sh)
-  sh.vertexShader=header+behind26+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
+  const well26=!trees&&wells26.length
+  if(well26)sh.uniforms.s18Wells={value:wells26}
+  sh.vertexShader=header+behind26+(trees?'attribute float treeY18;\n':'')+'attribute float fvw; varying vec2 s18Mask;\n'+(well26?'varying vec3 s18Well;\n':'')+sh.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    s18Mask=vec2(0.);
-   if(fvw>32.5){
+   ${well26?`s18Well=vec3(0.,0.,-1.);
+   if(fvw>39.5){
+    // 이 점에서 눈 쪽으로 간 선이 바닥 높이를 지나는 자리
+    float below=s18Base-transformed.y;
+    vec3 eye=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);
+    if(s18On>.5)s18Well=vec3(transformed.xz+eye.xz*below/max(eye.y,.02),below);
+   }else `:''}if(fvw>32.5){
     if(s18On>.5&&s18Behind(fvw-32.))s18Mask.x=2.;
    }else if(fvw>30.5){
     // Cut the first-floor stair at the same projected height as the
@@ -14094,9 +14105,14 @@ function sectionWorld12(C,floor){
     }else if(scale<.5)s18Mask.x=2.;
    }
   `)
-  sh.fragmentShader='varying vec2 s18Mask;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader='varying vec2 s18Mask;\n'+(well26?'varying vec3 s18Well;uniform vec4 s18Wells['+wells26.length+'];\n':'')+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(s18Mask.x>1.||s18Mask.y>3.4001)discard;
+   ${well26?`if(s18Well.z>.004){
+    bool open=false;
+    for(int i=0;i<${wells26.length};i++){vec4 r=s18Wells[i];if(s18Well.x>r.x-.012&&s18Well.x<r.z+.012&&s18Well.y>r.y-.012&&s18Well.y<r.w+.012)open=true;}
+    if(!open)discard;
+   }`:''}
   `)
  }
  // The exterior batch spans all storeys. Cutting its upper triangles by
@@ -14373,7 +14389,7 @@ function sectionWorld12(C,floor){
     if(marked){
      const trees=!!o.geometry.attributes.treeY18
      const front=floor===2&&o.name==='R11 solid'
-     patch(m,front?'solid22':trees?'yard':'packed',sh=>{packShader(sh,trees);if(front)skipHidden22(sh,true)})
+     patch(m,front?'solid22':trees?'yard':'packed'+(wells26.length?'/w'+wells26.length:''),sh=>{packShader(sh,trees);if(front)skipHidden22(sh,true)})
     }
    }
   })
