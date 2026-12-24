@@ -8649,7 +8649,7 @@ function section12(C,level){
     else if(!facade&&f!==11&&f!==12){
      if(!glazing18.length)glazing18.push(at(x,y,a,-l/2))
      glazing18.push(at(x,y,a,l/2))
-    }else{flushRails();wall(cx,cy,a,l+.012,.24,limestone,0,true)}
+    }else{flushRails();facade?wall(cx,cy,a,l+.012,.24,limestone,0,true):wall(...at(x,y,a,0,sign*.118),a,l+.012,.264,limestone,0,true)}
    }
    flushRails()
    if(high)parapet14(sloped,sign)
@@ -8727,11 +8727,12 @@ function section12(C,level){
  const inside=(k,z0,z1)=>{
   let current=k===f
   for(let [x,y,a,l,gap] of projected(k===1?landingArc18:court,courtHoles(k))){
-   const [u,v]=at(x,y,a,0,-.134)
+   // 중정 쪽 면을 14 mm 내밀어 바닥 판 끝을 덮음: 7 mm 삐져나온 바닥이 가는 흰 점선으로 보였음(12/24). 안쪽 면은 그대로.
+   const [u,v]=at(x,y,a,0,-.127)
    let z=gap?z0+(k===2?3.4:2.6):z0 // R19 #6. The 2F cinema deck is 1 m above the retail datum.
    if(z>z1)continue
-   if(current)wall(u,v,a,l+.014,.253,limestone,z,true)
-   else box(u,v,z,l+.019,.253,z1-z,limestone,a)
+   if(current)wall(u,v,a,l+.014,.267,limestone,z,true)
+   else box(u,v,z,l+.019,.267,z1-z,limestone,a)
    if(current&&!gap&&l>1.5){
     box(u,v,.002,l,.277,.095,bronze,a)
     // 12/24: 돌 이음 줄(높이 1.1 cm, 3 mm 튀어나옴)은 화면 점보다 가늘어 가로 흰 점선으로만 보였음 — 뺌
