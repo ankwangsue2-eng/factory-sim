@@ -115,6 +115,7 @@ window.JYP_DATA={"v":"shape.json v3 / model.js 2026-12-10","levels":[0,6,12,17,2
 </script>
 <script src="packs/escalator26.js?v=esc1r1"></script>
 <script src="tone/list.js?v=8"></script><script src="tone/tone26.js?v=color2"></script>
+<script src="packs/fable26.js?v=02b4fa17b2"></script>
 <script src="packs/rest26.js?v=r4"></script>
 <script>// AN'S shared startup. Runs before the heavy scene builders. r147 only.
 window.boot=(()=>{
@@ -2742,6 +2743,7 @@ for(const k of ['B3', 'B4', 'B5', 'commons', 'facility_up', 'floor-2F', 'floor-8
 for(const k of ['floor-1F', 'floor-6F'])if(PACK26[k])PACK26[k]+='r13'/* r13 합침 */
 PACK26.commons=packV26('commons')+'p4'/* 12/24 화면 가장자리에서 낮춘 벽 윗면·나무가 빠지던 것 */
 for(const k of ['commons', 'floor-1F', 'floor-6F'])if(PACK26[k])PACK26[k]+='r14'/* r14 합침 */
+for(const k of ['fable26', 'market', 'retail-market'])if(PACK26[k])PACK26[k]+='r15'/* r15 합침 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -4030,6 +4032,7 @@ window.enterFloor=async function enterFloor(key){
    window.ANSEsc26.install(B5,THREE,window.sectionFloors12)
    if(equip26&&cinema)FacilityUp.inside(B5,key,window.sectionFloors12[parseInt(key)-1].h)
    if(floorPack.includes('boards26'))await window.Boards26.install(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
+   if(cinema||key==='B1')Fable24.install(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    await window.TONE26?.ready?.()
    window.b5Quality=B5.quality
    seenFloors[key]=B5.quality
