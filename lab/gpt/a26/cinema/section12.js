@@ -1911,10 +1911,12 @@ function section12(C,level){
     strip(z0,z1,.016,.086,'#E7E0D5',!A.private(u-.001,v))
     closed+=length
    }else{
-    const pane=C.plane(xc,yc,h+(z0+z1)/2,length,z1-z0,a,mat)
-    pane.geometry=pane.geometry.clone()
-    const uv=pane.geometry.attributes.uv
-    for(let i=0;i<4;i++)uv.setX(i,(total+length*uv.getX(i))/(A.privateX-A.west))
+    for(const e of open25({x:xc,y:yc,a,L:length})){   // 메운 벽과 같은 면에는 유리판을 겹쳐 놓지 않는다
+     const pane=C.plane(e.x,e.y,h+(z0+z1)/2,e.L,z1-z0,a,mat)
+     pane.geometry=pane.geometry.clone()
+     const uv=pane.geometry.attributes.uv,from=(e.x-xc)*cos(a)+(e.y-yc)*sin(a)+(length-e.L)/2
+     for(let i=0;i<4;i++)uv.setX(i,(total+from+e.L*uv.getX(i))/(A.privateX-A.west))
+    }
    }
    if(x===D[0][0]&&y===D[0][1])phase=-total
    const run=phase+total
@@ -2421,7 +2423,31 @@ function section12(C,level){
   }
   cutSegments25.push({x,y,a,L})
  }
+ // 유리띠 한 토막에서, 안팎 2 cm 안에 메운 벽이 있는 구간을 뺀 나머지
+ function open25({x,y,a,L}){
+  const c=cos(a),s=sin(a),near=(data.a20&&data.solids||[]).filter(p=>{const [l,b,r,t]=bounds(p[0]);return x>l-L&&x<r+L&&y>b-L&&y<t+L})
+  if(!near.length)return [{x,y,a,L}]
+  const marks=[-L/2,L/2]
+  for(const v of [-.02,.02])for(const p of near)for(const ring of p)for(let i=0;i<ring.length;i++){
+   const [X,Y]=ring[i],[U,V]=ring[(i+1)%ring.length]
+   const d=(Y-y)*c-(X-x)*s-v,e=(V-y)*c-(U-x)*s-v
+   if(d>0===e>0)continue
+   const k=d/(d-e),u=(X+(U-X)*k-x)*c+(Y+(V-Y)*k-y)*s
+   if(abs(u)<L/2)marks.push(u)
+  }
+  marks.sort((p,q)=>p-q)
+  const spans=[]
+  for(let i=1;i<marks.length;i++){
+   const l=marks[i-1],r=marks[i],m=(l+r)/2
+   if(r-l<1e-6||near.some(p=>fits(...at(x,y,a,m,.02),p)||fits(...at(x,y,a,m,-.02),p)))continue
+   const last=spans[spans.length-1]
+   if(last&&l-last[1]<1e-5)last[1]=r;else spans.push([l,r])
+  }
+  return spans.filter(([l,r])=>r-l>min(.041,L*.99)).map(([l,r])=>{const [X,Y]=at(x,y,a,(l+r)/2);return {x:X,y:Y,a,L:r-l}})
+ }
  function finishCut25(){
+  // 메운 벽(solids)의 바깥면은 이 유리띠와 똑같은 외곽선이라, 겹치는 구간에서는 벽 위에 유리가 얼룩져 깜빡였다. 메운 구간은 유리띠를 잇지 않는다.
+  cutSegments25.splice(0,cutSegments25.length,...cutSegments25.flatMap(e=>open25(e)))
   if(!cutSegments25.length)return
   const T=C.THREE,group=new T.Group();group.name='A25 · 단면 유리 '+level
   const geo=[[],[]]
@@ -2517,11 +2543,14 @@ function section12(C,level){
       opaque++;continue
      }
      const done=markWall18(x,y,a,true)
-     const p=C.plane(x,y,h+1.65,L,3.1,a,glass26)
-     p.geometry=p.geometry.clone()
-     const c26=[],uv=p.geometry.attributes.uv
-     for(let j=0;j<uv.count;j++)c26.push(...(uv.getY(j)>.5?[.61721,.71569,.77582]:[.28744,.39157,.46778]))
-     p.geometry.setAttribute('color',new T.Float32BufferAttribute(c26,3))
+     for(const e of open25({x,y,a,L})){   // 메운 벽과 같은 면에는 유리판·윗보를 겹쳐 놓지 않는다
+      const p=C.plane(e.x,e.y,h+1.65,e.L,3.1,a,glass26)
+      p.geometry=p.geometry.clone()
+      const c26=[],uv=p.geometry.attributes.uv
+      for(let j=0;j<uv.count;j++)c26.push(...(uv.getY(j)>.5?[.61721,.71569,.77582]:[.28744,.39157,.46778]))
+      p.geometry.setAttribute('color',new T.Float32BufferAttribute(c26,3))
+      box(...at(e.x,e.y,a,0,.043),3.13,e.L+.006,.085,.07,'#75808A',a)
+     }
      // Match the mullion width, reveal and spacing of the top floors.
      const centre=at(x,y,a,0,.043)
      const divisions=Math.max(1,Math.round(L/1.50))
@@ -2529,7 +2558,6 @@ function section12(C,level){
       const u=L*(j/divisions-.5)
       box(...at(x,y,a,u,type==='glass_court'?-.006:.040),.10,.07,.085,3.10,'#74828E',a)
      }
-     box(...centre,3.13,L+.006,.085,.07,'#75808A',a)
      if(type==='glass_court')box(...at(x,y,a,0,-.006),.085,L+.006,.083,.026,'#788693',a)
      else box(...centre,.085,L+.006,.105,.026,'#788693',a)
      box(...centre,0,L+.008,.09,.1,'#BDC3C5',a)
@@ -2753,6 +2781,8 @@ function section12(C,level){
     if(L<.15)continue
    }
    if(jamb14)wall(...jamb14,'#E2DACB')
+   // 14층 동·서 끝 벽: 바깥면이 메운 벽·유리와 거의 같은 면(0~5 mm)이라 얼룩졌다. 방 쪽 면은 그대로 두고 바깥면만 1 cm 들인다.
+   else if(f===14&&code==='partition14'&&abs(abs(x-40)-35.95)<.001)wall(x+Math.sign(40-x)*.005,y,a,L,w-.01,'#E2DACB')
    else if(w<0)pane(x,y,a,L)
    else wall(x,y,a,L,w,code==='wc'?'#E4DCCD':code==='shaft'?'#CBC7BC':'#E2DACB')
    if(L>.5)stamp(x,y,L,abs(w)+.26,a,'rgba(55,36,22,.105)')
