@@ -3233,7 +3233,7 @@ let root=makePerson(level)
    b(u,-D/2+.079,.447,step-.009,.086,.493,cloth,3,0,-.068)
    b(u,-D/2+.045,.938,step-.005,.101,.012,cloth,3)
   }
-  b(0,-D/2+.047,.945,L,.086,.005,trim,2)
+  b(0,-D/2+.047,.945,L,.086,.008,trim,2) /* 등받이 윗면(.95)과 같은 높이라 깜빡이던 것을 3 mm 위로 */
   // Render the rail and wall art only with the full-height lining.
   part='jambs';frame(a,57.8)
   const base=B?'#285052':'#B18D64',lw=B?'#FFB062':'#FFE1AD'

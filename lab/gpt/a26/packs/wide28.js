@@ -297,7 +297,6 @@ function start(C){
    else if(k==='14F · 실내')trim(o)
    else if(o.material.transparent&&o.material.side===T.DoubleSide&&o.material.isMeshBasicMaterial)trim(o,0,false,true)
    else if(k==='17F · VIP pane'||level===16&&k==='A25 · glass')trim(o,0,false,true)
-   else if(k==='17F · VIP shade'&&span>72)off(o)
    else if(k==='R11 lamp'||o.userData.wall18)trim(o,.004)
    else if(o.material.isMeshBasicMaterial&&!o.material.transparent)trim(o)
   }

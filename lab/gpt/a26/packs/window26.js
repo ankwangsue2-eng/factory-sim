@@ -1713,7 +1713,7 @@ function fit(T,show,rack,ringAt){
    for(const o of native)if(o.rank!==o.last){fresh=true;o.last=o.rank}
    if(fresh){
     native.sort((a,b)=>b.rank-a.rank)
-    for(let i=0;i<native.length;i++)if(i>=2||native[i].rank<=0){native[i].rank=0;release(native[i])}
+    for(let i=0;i<native.length;i++)if(native[i].rank<=0){native[i].rank=0;release(native[i])}
     queuePrints();count()
    }
    // Free decoded prints after leaving the street and 1F entirely.

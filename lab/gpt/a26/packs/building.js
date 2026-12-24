@@ -6722,6 +6722,7 @@ let fitted26=null,ready26=null
 // exterior index stream, never the original indoor geometry or its materials.
 let model14=null,pending14=null,epoch14=0;
 const box14=new T.Box3(new T.Vector3(264,59.9,-60),new T.Vector3(336,63.1,-29.55));
+const box15=new T.Box3(new T.Vector3(258,63.2,-66),new T.Vector3(342,68.1,-17));
 const frustum14=new T.Frustum(),projection14=new T.Matrix4();
 function drop14(data){
  const m=data.mesh;m.removeFromParent();m.geometry.dispose();m.material.map.dispose();m.material.dispose()
@@ -6733,8 +6734,9 @@ function detach14(){
 }
 function detail14(camera,p,span){
  frustum14.setFromProjectionMatrix(projection14.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse));
- const close=span<31&&p[0]>251&&p[0]<349&&p[2]>-77&&p[2]<-14&&
-  Math.abs(p[1]-61.5)<3.1+.65*span&&frustum14.intersectsBox(box14);
+ // Zoom and what the screen can hold decide, not where the middle of the screen stands.
+ // Once the real rooms are here they stay at every zoom.
+ const close=(model14||span<110)&&frustum14.intersectsBox(box14);
  const trace=wall195.glass26[14];
  if(close&&!pending14&&!loadingFloor){
   const token=epoch14;
@@ -6771,7 +6773,7 @@ S.onBeforeRender=function(renderer,scene,camera){
  prior26?.apply(this,arguments)
  if(camera!==cam||!staff26.visible||lower)return
  const p=readPose(),span=p[5]
- const close=span<35&&p[0]>254&&p[0]<346&&p[2]>-72&&p[2]<-17&&Math.abs(p[1]-65.65)<5+span*.45
+ const close=(fitted26||span<110)&&frustum14.setFromProjectionMatrix(projection14.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)).intersectsBox(box15)
  if(close&&!ready26&&!loadingFloor){
   ready26=Loader18.load('floor-15F').then(()=>window.staffOfficeView26(T,{"65":[[4.05,56.63],[4.05,52.73]],"66":[[8.0,57.0],[4.42951,57.0]],"67":[[4.079,62.6],[4.079,62.6]],"69":[[6.5,59.6],[4.43,59.6]],"70":[[4.4,62.73828],[4.4,62.9747]],"71":[[4.42947,62.6],[8.0,62.6]],"72":[[8.0,65.6],[4.7802,65.6]],"91":[[9.0,72.23843],[9.0,65.6]],"98":[[12.4,65.6],[12.4,74.23226]],"105":[[15.2,74.96852],[15.2,69.6]],"106":[[17.32197,75.2],[19.2,75.2]],"107":[[15.2,75.321],[15.2,75.321]],"112":[[15.349,75.342],[15.349,75.342]],"113":[[15.262,75.272],[15.262,75.272]],"114":[[15.251,75.21],[15.251,75.21]],"115":[[15.219,75.21],[15.219,75.21]],"120":[[19.2,75.2],[19.2,75.57019]],"121":[[20.3819,75.8],[23.2,75.8]],"130":[[23.2,75.8],[23.2,76.27802]],"134":[[25.84397,76.666],[26.3,76.666]],"139":[[26.3,76.666],[26.3,76.73292]],"152":[[53.7,76.671],[54.03534,76.671]],"153":[[53.7,76.71854],[53.7,76.671]],"161":[[56.8,75.8],[59.58641,75.8]],"162":[[60.8,75.57144],[60.8,75.2]],"163":[[56.8,76.27904],[56.8,75.8]],"171":[[60.8,75.2],[62.6368,75.2]],"180":[[64.8,75.2],[64.8,75.2]],"181":[[64.738,75.236],[64.738,75.236]],"182":[[64.728,75.279],[64.728,75.279]],"184":[[64.8,69.6],[64.8,74.9679]],"192":[[67.6,74.24379],[67.6,65.6]],"207":[[71.0,65.6],[71.0,72.24326]],"214":[[75.57029,57.0],[72.0,57.0]],"215":[[75.57005,59.6],[73.5,59.6]],"217":[[72.0,62.6],[75.57053,62.6]],"218":[[75.22192,65.6],[72.0,65.6]],"219":[[75.6,62.6],[75.6,62.6]],"220":[[75.6,62.7871],[75.6,62.73828]],"221":[[75.95,52.73],[75.95,56.626]]},eave26)).then(model=>{
     fitted26=model;staff26.add(model.group)
@@ -7957,7 +7959,7 @@ window.Showroom199=(function(T){
       mini=new T.Mesh(geom,new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.35,envMapIntensity:.56,side:T.DoubleSide}))
       mini.name='B13 · three Revuelto 1/18 miniatures';detail.add(mini)
     }
-    let view=100,focusX=300,focusZ=-53.6
+    let view=100
     const parking=[]
     function mount(list){
       for(const [j,spec] of list.entries()){
@@ -7974,28 +7976,20 @@ window.Showroom199=(function(T){
         parking.push({id,key:spec.key,x,z,g,stats:spec.stats,paint:spec.paint,levels:spec.sets.map(replicate),lod:-1})
       }
     }
-    const candidates=[],pro=new T.Vector3()
+    // All five cars wear the same finish. Zoom alone picks it, never which car is nearest,
+    // and each step is taken only where the two finishes look alike on screen.
     function choose(){
       if(!parking.length)return
-      let best=Infinity,next=Infinity,first=-1,second=-1
-      for(let i=0;i<5;i++){
-        const q=parking[i]
-        let d=(q.x-focusX)**2+(q.z-focusZ)**2
-        if(outside&&typeof cam!=='undefined'&&cam?.isOrthographicCamera){
-          pro.set(q.x,1.02,q.z).project(cam);d=(pro.x*pro.x+pro.y*pro.y)*view*view*.25
-        }
-        candidates[i]=d
-        if(d<best){second=first;next=best;first=i;best=d}
-        else if(d<next){second=i;next=d}
+      const level=view<=70?0:view<=145?1:2
+      chosen=level
+      // From behind, the whole building stands in front of the glass.
+      if(outside&&typeof cam!=='undefined'&&cam){
+        const e=cam.matrixWorld.elements,back=e[10]>.5*Math.hypot(e[8],e[10])
+        for(const q of parking)q.g.visible=!back
       }
-      for(let i=0;i<5;i++){
-        const q=parking[i],d=candidates[i]
-        let level=view<=(outside?13:27)&&i===first&&d<75||view<=13&&i===second&&d<52&&view>=5.0?0:view<(outside?28:140)&&(!outside||d<430)?1:2
-        if(i===0)chosen=level
-        if(level!==q.lod){
-          if(q.lod!==-1)q.g.remove(q.levels[q.lod])
-          q.g.add(q.levels[level]);q.lod=level
-        }
+      for(const q of parking)if(level!==q.lod){
+        if(q.lod!==-1)q.g.remove(q.levels[q.lod])
+        q.g.add(q.levels[level]);q.lod=level
       }
     }
     function report(){
@@ -8008,30 +8002,29 @@ window.Showroom199=(function(T){
         mount(fleet)
         asset={meshes:()=>replicate(fleet[0].sets[2])}
         choose()
-        if(view<18)miniature()
+        if(view<70)miniature()
       })
     }
     if(!outside)C.pending.push(load(),...badges)
     function frame(t,span,day,inside,pitch,ceiling,pose){
-      if(pose){focusX=pose[0];focusZ=pose[2]}
       view=span
       turn.rotation.y=PI/2-seconds(t)*TAU/60
       dark.value=[0,.53,1][day]||0
-      detail.visible=span<32
+      detail.visible=span<70
       fascia.visible=outside||!!inside&&pitch<1.12
-      lid.visible=outside?span<65:!!ceiling||!!inside&&pitch<.43
+      lid.visible=outside||!!ceiling||!!inside&&pitch<.43
       if(outside){
         // Load asynchronously on approach, never in the mobile startup critical path.
         root.visible=true
-        turn.visible=span<145
+        turn.visible=true
         if(!mounted&&span<145)load()?.catch(e=>console.error(e))
         glassMat.opacity=day===2?.105:.15
       }
       if(asset){
         choose()
-        if(span<18)miniature()
+        if(span<70)miniature()
         if(mini){
-          mini.visible=span<16
+          mini.visible=span<70
           if(mini.visible&&typeof cam!=='undefined'&&cam?.isOrthographicCamera){
             v.set(310.411,1,-56.45).project(cam)
             const margin=3/span

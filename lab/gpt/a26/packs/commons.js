@@ -1024,8 +1024,8 @@ function project11(C,camera,center,t,stopped,active){
  const minutes=time12(t),eye=camera.getWorldDirection(new V()),waiting=[]
  C.scene.updateMatrixWorld(true)
  for(let s of C.screens){
-  let {o}=s,d=center.distanceTo(new V(...PLAN.world(s.x,s.y,s.h)))
-  s.visible=active&&o.parent.visible&&o.visible&&f.intersectsObject(o)&&d<=(s.yard?250:120)&&(s.h-Half(s)<(C.cutHeight??Infinity))
+  let {o}=s
+  s.visible=active&&o.parent.visible&&o.visible&&f.intersectsObject(o)&&(s.h-Half(s)<(C.cutHeight??Infinity))
   s.q=s.evac199?{file:'off'}:slot12(s,t,minutes)
   if(s.visible&&s.q.play&&!stopped&&cinemaAssets[s.q.file+'.mp4']&&!s.failed.has(s.q.file)){
    s.area=s.w*s.H*Math.abs(eye.dot(new V(0,0,1).applyQuaternion(o.quaternion)))
@@ -1034,9 +1034,8 @@ function project11(C,camera,center,t,stopped,active){
   }
  }
  function Half(s){return s.H/2}
- const chosen=waiting.sort((a,b)=>b.area-a.area||b.rank-a.rank).slice(0,C.lite?1:2)
+ const chosen=waiting.sort((a,b)=>b.rank-a.rank||b.w*b.H-a.w*a.H||(a.name<b.name?-1:1)).slice(0,C.lite?1:2)
  for(const s of C.screens)if(!chosen.includes(s)&&s.video&&!s.video.paused)s.video.pause()
- let activeGlow=0
  for(let s of C.screens){
   if(s.evac199){
    if(s.video&&!s.video.paused)s.video.pause()
@@ -1062,7 +1061,7 @@ function project11(C,camera,center,t,stopped,active){
   s.m.color.setScalar(s.emission===0?0:s.yard?.63+s.emission:s.nit199?s.nit199/600:.99)
   overlay12(s,q)
   if(!s.glow)continue
-  const shining=!!s.emission&&(s.hall?activeGlow++<2:minutes>=1020)
+  const shining=!!s.emission&&(s.hall||minutes>=1020)
   if(s.cone)s.cone.visible=shining&&Math.abs(eye.dot(new V(0,0,1).applyQuaternion(oTilt12(s))))<.89&&C.mode==='1F'&&C.floor12===1
   if(s.hall){
    let step=Math.max(0,Math.min(.2,t-(s.tick||0)))*.35/4
@@ -16073,9 +16072,8 @@ function createCinema(level){
    C.block199=cellOcclusion199
    const showroom=C.showroom199
    if(showroom){
-    const dist=Math.hypot(p[0]-300,p[2]+53.6)
     showroom.root.visible=!inCore
-    if(!inCore)showroom.frame(t,dist>14?Math.max(span,dist*1.45):span,day,result.inside||result.lid,p[4],result.lid,p)
+    if(!inCore)showroom.frame(t,span,day,result.inside||result.lid,p[4],result.lid,p)
    }
   }
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)

@@ -4,7 +4,7 @@
 쓰는 법:  python3 tools/pan_check.py B1                      한 층
           python3 tools/pan_check.py B1,1F,2F --root lab/gpt/a26  여러 층 · 다른 판
           python3 tools/pan_check.py all                      22층 + 바깥(street)
-          --spots 313.5,-33,.75;328,0,.75   자리(x,z,돌린 각) 직접 주기   --spans 8,14,25   배율 직접 주기
+          --spots 313.5,-33,.75;328,0,.75   자리(x,z,돌린 각[,높이]) 직접 주기   --spans 8,14,25   배율 직접 주기
           --quick  배율 셋·자리 둘만     --out 폴더  가장 많이 바뀐 장면을 그림으로 남김
 
 재는 법: 카메라가 평행 투영이라 바닥을 화면 점 정수만큼 밀면 그림도 똑같이 그만큼만 움직여야 한다.
@@ -18,7 +18,7 @@
 import sys,json,argparse,functools,http.server,threading,os,time,fcntl,base64
 from playwright.sync_api import sync_playwright
 ALL='B5 B4 B3 B2 B1 1F 2F 3F 4F 5F 6F 7F 8F 9F 10F 11F 12F 13F 14F 15F 16F 17F street'.split()
-SPOTS={'B1':[(313.5,-33,.75),(328,0,.75),(289,-33,.75),(300,-4,.75)],'street':[(300,20,.6),(300,-100,3.4),(250,-10,-1.2)]}
+SPOTS={'B1':[(313.5,-33,.75),(328,0,.75),(289,-33,.75),(300,-4,.75)],'street':[(300,-60,3.3,2),(300,-50,3.3,62),(300,-50,3.3,75),(300,20,.1,30)]}
 BASE=[(280,-10,.75),(312,-25,.75),(335,-55,.75),(290,-65,.75)]
 SPANS=[6,9,14,19,25,32,40,50,64,85,120]
 JS=r'''
@@ -47,7 +47,7 @@ window.PAN26={
    for(let v=0;v<N;v++)for(let u=0;u<N;u++){const x=i*N+u,y=j*N+v,X=Math.round((x-w/2)/k+w/2),Y=Math.round((y-h/2)/k+h/2),p=(y*w+x)*4,q=(Y*w+X)*4;for(let c=0;c<3;c++)s[c]+=A.a[p+c]-B.a[q+c]}
    out.push(Math.max(...s.map(Math.abs))/N/N)}
   return out},
- chain(x,y,z,a,lo,hi,k,keep){let A=null,H=0;const o=[];for(let h=lo;h<=hi;h*=k){const B=this.shot([x,y,z,a,.62,h]);if(A){const r=this.sum(this.zoom(A,B,k));o.push([+H.toFixed(1),+h.toFixed(1),+(100*r[0]/r[1]).toFixed(2)]);if(keep&&r[0]/r[1]>.01)(this.jump??=[]).push([H,h])}A=B;H=h}return o},
+ chain(x,y,z,a,lo,hi,k,keep,e=.62){let A=null,H=0;const o=[];for(let h=lo;h<=hi;h*=k){const B=this.shot([x,y,z,a,e,h]);if(A){const r=this.sum(this.zoom(A,B,k));o.push([+H.toFixed(1),+h.toFixed(1),+(100*r[0]/r[1]).toFixed(2)]);if(keep&&r[0]/r[1]>.01)(this.jump??=[]).push([H,h])}A=B;H=h}return o},
  png(A){const c=document.createElement('canvas');c.width=A.w;c.height=A.h;const d=new ImageData(A.w,A.h);for(let y=0;y<A.h;y++)d.data.set(A.a.subarray((A.h-1-y)*A.w*4,(A.h-y)*A.w*4),y*A.w*4);c.getContext('2d').putImageData(d,0,0);return c.toDataURL('image/jpeg',.9)},
  pan(p,keep){
   this.shot(p);const A=this.shot(p),A2=this.shot(p),still=this.cells(A,A2,0,0),mask=still.map(v=>v>3?1:0);
@@ -82,31 +82,34 @@ def main():
    hs=[float(q) for q in o.spans.split(',')] if o.spans else SPANS
    if k=='street' and not o.spans:hs=[20,40,64,85,120]
    if o.quick:sp=sp[:2];hs=hs if o.spans else [9,14,32]
-   y=p.evaluate('k=>PAN26.at(k)',k);rows=[];worst=None
+   y=p.evaluate('k=>PAN26.at(k)',k);e=.4 if k=='street' else .62;rows=[];worst=None
+   sp=[q if len(q)>3 else (*q,y) for q in sp]
+   for x,z,a,yy in sp: # 늦게 오는 그림·모형을 먼저 불러 둠
+    p.evaluate('q=>{PAN26.shot(q)}',[x,yy,z,a,.62 if k!='street' else .4,min(hs[0],20)]);p.wait_for_timeout(6000 if k=='street' else 800)
    def go(kind,js,pose,*a):
     r=p.evaluate(js,[pose,*a]);return r
    print(f'== {k}',flush=True)
    for h in hs:
     tot=dict(bad=0,n=0,back=0,rest=0,tri=0);wh=''
-    for i,(x,z,a) in enumerate(sp):
-     r=go('pan','([p,k])=>PAN26.pan(p,k)',[x,y,z,a,.62,h],bool(o.out));pc=100*r['bad']/max(1,r['n'])
+    for i,(x,z,a,yy) in enumerate(sp):
+     r=go('pan','([p,k])=>PAN26.pan(p,k)',[x,yy,z,a,e,h],bool(o.out));pc=100*r['bad']/max(1,r['n'])
      for q in ('bad','n','back','rest'):tot[q]+=r[q]
      tot['tri']=max(tot['tri'],r['tri'])
      if r['bad'] and pc>o.limit:wh+=f" ({x:g},{z:g}) {pc:.1f}%"
      if o.out and r['bad'] and (not worst or r['bad']>worst):
       worst=r['bad'];os.makedirs(o.out,exist_ok=True)
       for t,d in enumerate(p.evaluate('()=>PAN26.kept.map(a=>PAN26.png(a))')):open(f'{o.out}/{k}_{"가운데" if t==0 else "민것"}.jpg','wb').write(base64.b64decode(d.split(',')[1]))
-    pc=100*tot['bad']/max(1,tot['n']);zz=[go('z','([p])=>PAN26.zooms(p)',[x,y,z,a,.62,h]) for x,z,a in sp];zp=100*sum(q[0] for q in zz)/max(1,sum(q[1] for q in zz))
+    pc=100*tot['bad']/max(1,tot['n']);zz=[go('z','([p])=>PAN26.zooms(p)',[x,yy,z,a,e,h]) for x,z,a,yy in sp];zp=100*sum(q[0] for q in zz)/max(1,sum(q[1] for q in zz))
     ok=pc<=o.limit and tot['back']<=2+tot['n']*o.limit/100 and tot['rest']<=2+tot['n']*o.limit/100
     rows.append(dict(kind='밀기',span=h,bad=tot['bad'],pct=round(pc,2),back=tot['back'],rest=tot['rest'],zoom=round(zp,2),tri=tot['tri'],ok=ok))
     print(f"  배율 {h:>4g}  밀기 바뀐 칸 {tot['bad']:>5} ({pc:5.2f}%)  되돌아옴 {tot['back']:>4}  멈춤 {tot['rest']:>4}  배율 3% {zp:5.2f}%  삼각형 {tot['tri']:>7}  {'합격' if ok else '불합격'+wh}",flush=True)
-   x,z,a=sp[0];res=[]
+   x,z,a,yy=sp[0];res=[]
    for d in range(8):
-    q=[x,y,z,a+d*.7854,.62,14 if k!='street' else 60];r=go('pan','([p,k])=>PAN26.pan(p,k)',q,False);res.append(100*r['bad']/max(1,r['n']))
+    q=[x,yy,z,a+d*.7854,e,14 if k!='street' else 60];r=go('pan','([p,k])=>PAN26.pan(p,k)',q,False);res.append(100*r['bad']/max(1,r['n']))
    ok=max(res)<=o.limit;rows.append(dict(kind='돌리기',pct=[round(r,2) for r in res],ok=ok))
    print('  돌리기 8방향 밀 때 바뀐 % ',' '.join(f'{r:.2f}' for r in res),'합격' if ok else '불합격',flush=True)
    if not o.nochain:
-    ch=p.evaluate('([x,y,z,a,lo,hi])=>PAN26.chain(x,y,z,a,lo,hi,1.05)',[x,y,z,a,hs[0],hs[-1]]);j=[c for c in ch if c[2]>o.limit*2.5];rows.append(dict(kind='배율 사슬',jumps=j,ok=not j))
+    ch=sum((p.evaluate('([x,y,z,a,lo,hi,e])=>PAN26.chain(x,y,z,a,lo,hi,1.05,0,e)',[x,yy,z,a,hs[0],hs[-1],e]) for x,z,a,yy in (sp if k=='street' else sp[:1])),[]);j=[c for c in ch if c[2]>o.limit*2.5];rows.append(dict(kind='배율 사슬',jumps=j,ok=not j))
     print('  배율 사슬(5 % 씩) 튀는 곳',' '.join(f'{c[0]:g}→{c[1]:g}:{c[2]:.1f}%' for c in j) or '없음','합격' if not j else '불합격',flush=True)
    good=all(r['ok'] for r in rows);fails+=not good;rep[k]=rows;print(f"  {k} {'합격' if good else '불합격'}",flush=True);b.close()
  if o.json:json.dump(rep,open(o.json,'w'),ensure_ascii=False,indent=1)
