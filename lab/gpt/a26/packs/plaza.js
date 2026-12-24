@@ -2661,8 +2661,8 @@ lifts18.way1910=function(T,parent,level,levels,compact=false){
     }
    })
   }
-  const X=market?compact?27.1:x<300?277:323:x+nx*.26
-  const Z=market?compact?-8.9:nz<0?-30:-11.5:z+nz*.26
+  const X=market?compact?27.1:x<300?277:323:x-nx*.34
+  const Z=market?compact?-8.9:nz<0?-30:-11.5:z-nz*.34 // 0.6 m 안쪽: 앞에 매단 층 안내판과 붙어 보이지 않게(12/24)
   face(token,X,y+2.588,Z,nx,nz,1.66,.266,false,true)
   face(token,X-nx*.05,y+2.588,Z-nz*.05,-nx,-nz,1.66,.266,false,true)
   for(const k of [-1,1]){
