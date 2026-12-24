@@ -5392,7 +5392,9 @@ function returnStone(a,b,q){
   const f=-Math.sign(s)
   reveal(wall(p,low),wall(p,high),inset(s,high),inset(s,low),[f*c.nz,0,-f*c.nx])
  }
- if(!c.door)cellReturns26.push([first26,reveals.p.length/3-first26])
+ // 문(테라스 x 20·60, y 17)은 둥근 벽이 문보다 2 m 나와 있어 옆면이 깊음. 층 보기에서 둥근 벽만 빠지면 그 옆면이 문 옆에 종이처럼 혼자 서 있었음 → 벽과 같이 뺌(12/25 눈검사)
+ const deep26=p=>Math.abs((p[0]-c.x)*c.nx-(p[1]+c.z)*c.nz)>.6
+ if(!c.door||deep26(a)||deep26(b))cellReturns26.push([first26,reveals.p.length/3-first26])
  c.cut+=Math.abs(ax-bx)
 }
 // Six metres per texture repeat. Half-bond 1.5 x .75 m boards and 10 mm joints.

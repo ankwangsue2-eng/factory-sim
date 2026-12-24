@@ -11617,7 +11617,7 @@ function yard12(C,opts={}){
    uvs.push(A,0,B,0,B,1,A,1);let j=i*4;ids.push(j,j+1,j+2,j,j+2,j+3)
    beam(x,a+.08,X,b+.08,0,1,.57,base)
    beam(x,a-.12,X,b-.12,1,13.5,.205,base)
-   for(const z of [.6,13.5])beam(x,a-.02,X,b-.02,z,z+.4,.34,dark,true)
+   for(const z of [.6,13.5])beam(x,a-.02,X,b-.02,z,z+(z<1?.42:.4),.34,dark,true)/* 아래 테 윗면이 받침 윗면(1.0)과 같은 높이라 톱니로 깨져 보여 2 cm 올림(12/25 눈검사) */
    if(i)slab(x-.025,x+.025,a-.045,a+.037,1,13.5,seam)
    metrics.screenPanels++
   }
