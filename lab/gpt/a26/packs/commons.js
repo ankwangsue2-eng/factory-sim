@@ -15899,6 +15899,61 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   return W
  }
  g.wallEnds26=wallEnds26
+ // 12/25 벽 모서리(광수 "벽마다 다 벌어져 있고"): 매장 안쪽 마감판은 벽 앞면에 붙는데 길이는 벽 가운데 선에서 끊겨,
+ // 튀어나온 모서리마다 두 판이 벽 두께 반씩 모자랐다(벽이 낮아지는 보기에서 그 틈으로 뒷방이 보임).
+ // 방을 오른쪽에 두고 걸을 때 앞 판의 끝과 다음 판의 시작을 찾아, 두 판의 앞면이 만나는 점까지 똑같이 자르거나 늘인다.
+ // list=[{x,y,a,l,r}] → l·r 고침, kl·kr = 판보다 δ 앞에 뜨는 띠·걸레받이의 끝 보정(끝 + δ×k)
+ g.skinJoin26=list=>{
+  const {cos,sin,hypot,abs,atan2,tan}=Math,P=[]
+  for(const s of list){s.u=cos(s.a);s.v=sin(s.a);s.kl=s.kr=0;s.jl=s.jr=0}
+  const cell=new Map(),key=(x,y)=>Math.floor(x)+','+Math.floor(y)
+  for(const o of list){const k=key(o.x+o.l*o.u,o.y+o.l*o.v);if(!cell.has(k))cell.set(k,[]);cell.get(k).push(o)}
+  for(const s of list){
+   const ex=s.x+s.r*s.u,ey=s.y+s.r*s.v,i=Math.floor(ex),j=Math.floor(ey)
+   for(let p=-1;p<2;p++)for(let q=-1;q<2;q++)for(const o of cell.get((i+p)+','+(j+q))||[]){
+    if(o===s)continue
+    const ox=o.x+o.l*o.u,oy=o.y+o.l*o.v,D=hypot(ox-ex,oy-ey);if(D>.55)continue
+    const c=s.u*o.v-s.v*o.u,dot=s.u*o.u+s.v*o.v
+    if(abs(c)<.02){
+     if(dot<0)continue
+     const e=(ox-ex)*s.u+(oy-ey)*s.v,n=abs((oy-ey)*s.u-(ox-ex)*s.v)
+     if(n<.012&&abs(e)<.42)P.push({D,s,o,r:s.r+e/2,l:o.l-e/2,k:0})
+     continue
+    }
+    const t=((o.x-s.x)*o.v-(o.y-s.y)*o.u)/c,w=((o.x-s.x)*s.v-(o.y-s.y)*s.u)/c
+    if(abs(t-s.r)>.42||abs(w-o.l)>.42||t<=s.l+.002||w>=o.r-.002)continue
+    P.push({D:D+abs(t-s.r)+abs(w-o.l),s,o,r:t,l:w,k:tan(atan2(c,dot)/2)})
+   }
+  }
+  P.sort((a,b)=>a.D-b.D)
+  for(const p of P){
+   if(p.s.jr||p.o.jl)continue
+   p.s.jr=p.o.jl=1;p.s.r=p.r;p.o.l=p.l;p.s.kr=p.o.kl=Math.max(-3,Math.min(3,p.k))
+  }
+  // 짝이 없는 끝(문 옆)은 문틀 밑으로 9 mm 들어가게 — 문틀과 판 사이 실금 없앰
+  for(const s of list){if(!s.jl)s.l-=.009;if(!s.jr)s.r+=.009}
+  return list
+ }
+ // 층 자료의 벽(edges)에서 한 방(inside)을 보는 마감판을 모아 끝을 맞춘다. Map(벽 번호+쪽 → [왼끝, 오른끝, 왼 보정, 오른 보정])
+ g.skinEnds26=(edges,inside)=>{
+  const {cos,sin,PI}=Math,list=[]
+  edges.forEach(([X,Z,a,L,q],i)=>{
+   if(q<.04||L<.02)return
+   const xx=X-260,yy=18-Z
+   for(const s of [-1,1]){
+    const A=s===1?a:a+PI,u=sin(A),v=-cos(A),x=xx+u*(q*.5+.002),y=yy+v*(q*.5+.002)
+    if(!inside(xx+u*.158,yy+v*.158)||inside(xx-u*.13,yy-v*.13))continue
+    let l=-L*.5,r=L*.5
+    // 한 벽을 두 방이 나눠 쓰면 이 방 몫만
+    while(l<r-.015&&!inside(x+cos(A)*(l+.01),y+sin(A)*(l+.01)))l+=.02
+    while(r>l+.015&&!inside(x+cos(A)*(r-.01),y+sin(A)*(r-.01)))r-=.02
+    if(r-l>=.015)list.push({x,y,a:A,l,r,L,id:i*2+(s>0?1:0)})
+   }
+  })
+  g.skinJoin26(list)
+  // 10 cm도 안 되는 토막은 양쪽이 다 이어질 때만 붙임(문 옆 3 cm 토막·잘게 꺾인 벽에 조각 판이 따로 서지 않게)
+  return new Map(list.filter(o=>o.L>=.1||o.jl&&o.jr).map(o=>[o.id,[o.l,o.r,o.kl,o.kr]]))
+ }
  g.wallJoin26=(C,layers)=>{
   const {abs,min,max,PI}=Math,stat={walls:0,ends:0,mitre:0,wide:0}
   for(const layer of layers){

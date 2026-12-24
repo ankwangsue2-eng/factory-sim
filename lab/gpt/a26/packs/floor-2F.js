@@ -2425,24 +2425,23 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
      const [u,v]=ring[j],[X,Y]=ring[i];if((v>b)!=(Y>b)&&a<(X-u)*(b-v)/(Y-v)+u)r=!r
     }return r
    }
-   for(const [X,Z,a,L,q] of data.edges){
-    if(q<.04||L<.1)continue;
+   const ends26=win.skinEnds26(data.edges,inside); // 판끼리 모서리에서 딱 만나게(commons)
+   for(const [j26,[X,Z,a,L,q]] of data.edges.entries()){
+    if(q<.04||L<.02)continue;
     let xx=X-260,yy=18-Z;
     for(let s of [-1,1]){
      let A=s===1?a:a+PI,u=sin(A),v=-cos(A);
      let m=xx+u*(q*.5+.002),n=yy+v*(q*.5+.002);
-     if(!inside(xx+u*.158,yy+v*.158)||inside(xx-u*.13,yy-v*.13))continue;
-     let l=-L*.5,r=L*.5;
-     // A survey edge may serve two adjacent rooms.
-     while(l<r-.015&&!inside(m+cos(A)*(l+.01),n+sin(A)*(l+.01)))l+=.02;
-     while(r>l+.015&&!inside(m+cos(A)*(r-.01),n+sin(A)*(r-.01)))r-=.02;
-     if(r-l<.015)continue;
+     const end=ends26.get(j26*2+(s>0?1:0));if(!end)continue;
+     const [l,r,kl,kr]=end;if(r-l<.002)continue;
+     // 벽에서 d만큼 뜬 띠의 양 끝(모서리에서는 옆 벽 띠와 만나는 데까지)
+     const span=(u,W,d)=>[u-W/2-(u-W/2<l+.001?d*kl:0),u+W/2+(u+W/2>r-.001?d*kr:0)];
      place(m,n,A);
      const finish=(u,width,z,H)=>{
        if(width<.002||H<.002)return;
        panel(u,0,z+H/2,width,H,wall,colour,4);
-       if(z===0)panel(u,.003,.046,width,.083,null,'#a79783',0,null,0,'finish',27);
-       if(shop&&width>1.12)for(let s of [-1,1])panel(u+s*(width*.5-.078),.004,z+H/2,.107,H,trim[0],trim[1],0,null,0,'finish',33);
+       if(z===0){const [a,b]=span(u,width,.003);panel((a+b)/2,.003,.046,b-a,.083,null,'#a79783',0,null,0,'finish',27)}
+       if(shop&&width>1.12){const [a,b]=span(u,width,.004);for(const t of [a+.0535,b-.0535])panel(t,.004,z+H/2,.107,H,trim[0],trim[1],0,null,0,'finish',33)}
      };
      finish((l+r)/2,r-l,0,3.2);
      if(shop&&r-l>.45&&inside(m+.105*u+(l+r)*ux/2,n+.105*v+(l+r)*uy/2)){
