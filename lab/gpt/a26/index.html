@@ -2712,6 +2712,7 @@ for(const k of ['floor-11F'])PACK26[k]=packV26(k)+'h11'/* 12/24 페이블 눈검
 for(const k of ['floor-12F'])PACK26[k]=packV26(k)+'h12'/* 12/24 페이블 눈검사 12F */
 for(const k of ['floor-10F'])PACK26[k]+='p1';PACK26['floor-16F']=packV26('floor-16F')+'p17'/* 12/24 밀기·확대·돌리기에도 같은 물건은 같은 모양 */
 PACK26.market=packV26('market')+'p2'/* 12/24 밀기·확대·돌리기에도 같은 물건은 같은 모양 */
+PACK26['floor-16F']=packV26('floor-16F')+'p16'/* 12/24 밀기·확대·돌리기에도 같은 물건은 같은 모양 */
 for(const k of ['boards26', 'floor-15F'])PACK26[k]=packV26(k)+'h15'/* 12/24 페이블 눈검사 15F */
 for(const k of ['floor-13F'])PACK26[k]=packV26(k)+'h13'/* 12/24 페이블 눈검사 13F */
 for(const k of ['commons', 'floor-9F', 'retail-fashion'])PACK26[k]=packV26(k)+'h09'/* 12/24 페이블 눈검사 9F */
@@ -2719,6 +2720,16 @@ for(const k of ['commons', 'floor-14F'])PACK26[k]=packV26(k)+'h14'/* 12/24 페�
 for(const k of ['floor-17F'])PACK26[k]=packV26(k)+'h17'/* 12/24 페이블 눈검사 17F */
 for(const k of ['floor-4F','floor-11F','floor-15F','parking'])PACK26[k]=PACK26[k]+'p1'/* 12/24 물건 모양 통일 */
 for(const k of ['building','commons','window26'])PACK26[k]=packV26(k)+'p1'/* 12/24 전시차·창 안·쇼윈도 그림·영화 화면도 밀 때 그대로 */
+for(const k of ['commons'])PACK26[k]=packV26(k)+'r9'/* 12/24 9층 앞 지붕 구멍 */
+for(const k of ['floor-16F'])PACK26[k]=packV26(k)+'h16'/* 12/24 페이블 눈검사 16F */
+for(const k of ['wide28'])PACK26[k]=packV26(k)+'h18'/* 12/24 페이블 눈검사 바깥 */
+for(const k of ['commons', 'floor-4F'])PACK26[k]=packV26(k)+'h04'/* 12/24 페이블 눈검사 4F */
+for(const k of ['floor-2F'])PACK26[k]=packV26(k)+'h02'/* 12/24 페이블 눈검사 2F */
+for(const k of ['floor-3F'])PACK26[k]=packV26(k)+'h03'/* 12/24 페이블 눈검사 3F */
+for(const k of ['market'])PACK26[k]=packV26(k)+'h1'/* 12/24 페이블 눈검사 B1 */
+for(const k of ['building', 'commons', 'floor-1F'])PACK26[k]=packV26(k)+'h01'/* 12/24 페이블 눈검사 1F */
+for(const k of ['commons', 'facility26'])PACK26[k]=packV26(k)+'h05'/* 12/24 페이블 눈검사 5F */
+for(const k of ['commons', 'floor-6F'])PACK26[k]=packV26(k)+'h06'/* 12/24 페이블 눈검사 6F */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')

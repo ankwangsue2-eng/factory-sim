@@ -6,6 +6,27 @@ const SURF="UklGRnhtAQBXRUJQVlA4IGxtAQAwPwWdASoABAAEPi0UiUOhoSKiIpCpWFAFiWdtxKvZ
 // All logical identifiers refer to the source plan. Amalgamation only affects submissions.
 async function fitOut(T,D,parent,existing,signs,marketArt){
  const underground=D.key==='B1', PI=Math.PI, TAU=PI*2,{sin,cos,max,min,abs,hypot,round,sqrt}=Math
+ // 12/24 1층 눈검사(페이블 목록 1·4·9·10번). 새 모양은 만들지 않고 자리만 옮기거나, 이미 있는 부품(등 맞댄 의자·화분·영화관 포스터 틀·화장실 표지)을 다시 씀.
+ if(D.key==='1F'&&!D.eye1224&&D.objs.some(v=>v.id===629&&v.kind==='bank')){
+  D.eye1224=true
+  const put=(id,x,y,nx,ny,w,d)=>{
+   const v=D.objs.find(t=>t.id===id);if(!v)return
+   const a=nx?d/2:w/2,b=nx?w/2:d/2,r=n=>Math.round(n*1e3)/1e3
+   v.basis=[x,y,nx,ny,w,d];v.fv=[nx,ny];v.box=[r(x-a),r(y-b),r(x+a),r(y+b)];v.poly=[[r(x-a),r(y-b)],[r(x+a),r(y-b)],[r(x+a),r(y+b)],[r(x-a),r(y+b)]]
+  }
+  const add=(id,room,label,kind,x,y,nx,ny,w,d,h,col,more)=>{D.objs.push({room,label,kind,h,col,id,...more});put(id,x,y,nx,ny,w,d)}
+  // 1번: 먹는 자리(붙박이 의자 8석 + 탁자 4)가 남쪽 화장실 가림벽에 등을 대고 있었음 → 가운데 초록 의자 뒤로 옮겨 등을 맞댐(북쪽 6석과 같은 줄). 가림벽까지 길 1.62 m.
+  put(629,50.65,18.2,1,0,8.49,.44)
+  ;[14.6,17,19.4,21.8].forEach((y,i)=>put(631+i,51.16,y,1,0,.5,.5))
+  // 10번: 승강기(EV C2) 문 정면 2.26 m에 있던 등 맞댄 의자를 서쪽으로 0.9 m 더 → 문 앞 3.16 m 비움.
+  put(621,50.475,10.65,0,-1,1.53,1.2)
+  // 4번: 2관 앞 홀(13×10 m 빈 바닥)에 상영 포스터 세움판 3, 등 맞댄 의자 2, 화분 3. 동쪽 비상문 쪽 2 m·남북 길 2 m 넘게 비움.
+  for(const [i,x] of [52.9,55.7].entries())add(9611+i,'2관 앞 홀','등 맞댄 기다리는 의자 6석','bank',x,42,0,-1,1.53,1.2,.8,'#8FA58C',{seat:6})
+  for(const [i,x] of [51.6,54.3,57].entries())add(9613+i,'2관 앞 홀','화분 0.5','plant',x,42,0,1,.55,.55,1.4,'#7E9270')
+  for(const [i,x] of [52.2,54.3,56.4].entries())add(9616+i,'2관 앞 홀','상영 포스터 세움판 1.45×0.42','part',x,44.6,0,-1,1.445,.42,2.25,'#28262a',{poster26:i})
+  // 9번: 장애인·가족 화장실 문이 '1관 뒤 길' 안쪽에 있어 2관 앞 홀에서는 표지가 안 보임 → 홀 쪽 모퉁이 벽에 같은 표지 하나 더.
+  add(9619,'2관 앞 홀','화장실 표지 "장애인·가족" 0.6×0.3(모퉁이 벽)','wcsign',46.13,39.05,1,0,.6,.06,.3,'#46423E',{door:'가족 화장실(영화관)','높이':2.2})
+ }
  const scene=new T.Group();scene.name='AN’S '+D.key+' · v2.1';parent.add(scene)
  if(underground)scene.position.set(260,0,18)
  const materials=new Image();materials.src='data:image/webp;base64,'+SURF;await materials.decode()
@@ -1000,6 +1021,14 @@ vec3 wall24(float room,vec2 uv){
    box(0,.025,2.401,1.397,.039,.013,'#ffe7bf',-6)
   },'cap',1)
  }
+ // 12/24 1번: 옮긴 먹는 자리가 화장실 가림벽을 마주 보게 되어, 빈 검은 벽에 개봉 예정 포스터 3장(위와 같은 틀).
+ for(const [j,y] of [15.6,18,20.4].entries())area('poster1224-'+j,[52.93,y-.74,53.05,y+.74],()=>{
+  frame(52.995,y,-1,0)
+  if(hWall<1.56)return
+  box(0,0,.33,1.445,.069,2.087,'#28262a',9)
+  panel(0,.038,.3785,1.365,1.997,'#ffffff','cin'+(4+j))
+  box(0,.025,2.401,1.397,.039,.013,'#ffe7bf',-6)
+ },'cap',1)
  // The treads belong to service.js. Only static rails, edge strips and landing plates were in the old wall batch.
  area('lobby-rail',[28.5,7.96,46.15,12.68],()=>{
   frame();direct=true
@@ -2975,6 +3004,15 @@ vec3 wall24(float room,vec2 uv){
  function detail(v){
   let k=v.kind,[w,d]=address(v),H=max(.038,v.h),c=v.col||cream,name=v.label
   if(skipKinds.has(k))return
+  if(v.poster26!=null){ // 12/24 상영 포스터 세움판: 로비 벽 포스터와 같은 틀·그림을 앞뒤로
+   box(0,0,0,1,d,.05,jet,9);box(0,0,.05,1.445,.069,2.187,'#28262a',9)
+   for(const s of [1,-1]){
+    if(s<0)frame(ox,oy,-fx,-fy,h0)
+    panel(0,.038,.0985,1.365,1.997,'#ffffff','cin'+v.poster26)
+    box(0,.025,2.121,1.397,.039,.013,'#ffe7bf',-6)
+   }
+   return
+  }
   if(k==='park'){
    const seat=/휠체어/.test(name)
    for(let i of [-1,1]){

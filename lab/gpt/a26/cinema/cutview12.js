@@ -300,7 +300,7 @@ function sectionWorld12(C,floor){
  function patch(m,name,fn){
   if(original.has(m))return
   const before=m.onBeforeCompile,cache=m.customProgramCacheKey,key=cache.call(m)
-  original.set(m,{before,cache})
+  original.set(m,{before,cache,side:m.side})
   m.onBeforeCompile=function(sh,r){before.call(this,sh,r);fn(sh)}
   m.customProgramCacheKey=()=>key+'|section18-'+name
   m.needsUpdate=true
@@ -554,6 +554,7 @@ function sectionWorld12(C,floor){
   // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
   sh.uniforms.ceil24={value:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
   sh.uniforms.front24={value:front24}
+  sh.uniforms.lip26={value:floor===9?5.9:-1e4}   // 9층: 8층 지붕판 남쪽 끝(y 5.8)보다 앞은 밑에 바닥이 없어, 자르면 땅까지 뚫려 보임 → 앞 지붕을 그대로 둠
   sh.vertexShader='varying vec3 p24;\n'+sh.vertexShader.replace('#include <project_vertex>',`
    #include <project_vertex>
    vec4 q24=vec4(transformed,1.);
@@ -562,7 +563,7 @@ function sectionWorld12(C,floor){
    #endif
    p24=(modelMatrix*q24).xyz;
   `)
-  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24,south26; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+  sh.fragmentShader=header+'uniform highp sampler2D span24; uniform float plateOn24,ceil24,front24,low24,south26,lip26; uniform vec3 root24; varying vec3 p24;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
    #include <clipping_planes_fragment>
    if(plateOn24>.5&&p24.y-root24.y>s18Base-low24){
     vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);
@@ -571,7 +572,7 @@ function sectionWorld12(C,floor){
      vec4 a=texelFetch(span24,ivec2(j,0),0),b=texelFetch(span24,ivec2(j,1),0);
      if(q.x>=a.x&&q.x<=a.y||q.x>=a.z&&q.x<=a.w||q.x>=b.x&&q.x<=b.y||q.x>=b.z&&q.x<=b.w)discard;
     }
-    if(p24.y-root24.y>ceil24&&q.y<front24)discard;
+    if(p24.y-root24.y>ceil24&&q.y<front24&&q.y>lip26)discard;
     if(p24.y-root24.y>s18Base+.02&&q.y<south26)discard;
    }
   `)
@@ -620,7 +621,7 @@ function sectionWorld12(C,floor){
    for(const m of [].concat(o.material))if(!m.isShaderMaterial){
     // 층 높이에 걸친 금색 턱(rim, 위아래 14 cm)은 턱째 자른다. 반만 자르면 앞면 한 줄만 남아 허공에 뜬다.
     // 8·9층 묶음이 이 이름(plate24)으로 재질을 찾으므로 이름은 그대로 두고 자르는 높이만 값으로 넘긴다.
-    if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019,floor===9&&o.name==='vc'?Math.min(...sectionFloors12[8].plate.flat().map(q=>q[1]))-.3:-1e4))
+    if(shell24.has(o)){patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019,floor===9&&o.name==='vc'?Math.min(...sectionFloors12[8].plate.flat().map(q=>q[1]))-.3:-1e4));if(floor===9)m.side=T.DoubleSide}   // 9층: 앞 지붕 밑으로 땅이 비쳐 보이지 않게 안쪽 면도 그림(나갈 때 되돌림)
     else patch(m,'outer',facadeShader)
    }
   }
@@ -697,8 +698,8 @@ function sectionWorld12(C,floor){
   // revisited. 1F -> 2F -> 1F otherwise reuses 32 well rectangles with a
   // 34-slot program. Release only the patched program bindings. Textures,
   // geometry and the source material stay alive for the next scene.
-  for(let [m,{before,cache}] of original){
-   m.onBeforeCompile=before;m.customProgramCacheKey=cache
+  for(let [m,{before,cache,side}] of original){
+   m.onBeforeCompile=before;m.customProgramCacheKey=cache;m.side=side
    m.dispose();m.needsUpdate=true
   }
   original.clear()
