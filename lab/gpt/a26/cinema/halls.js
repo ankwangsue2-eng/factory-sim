@@ -956,6 +956,8 @@ function buildHalls(C) {
     if(id===2)fireKit12(C).cab(39.925,52.2,base,'W');
     if(id===3)fireKit12(C).cab(25.78,57.925,base,'S');
     if(id===4)fireKit12(C).cab(59.925,17.63,10.75,'W');
+    // 12/24: 1관 방수총·감지기와 그 기둥은 잘린 벽(4.6 m) 위로만 솟는 것이라 벽 위쪽·천장과 함께 보이고 숨음
+    if(id===1)layer(group+'Lid');
     if(id===1){
       for(const s of [-1,1]){
         const y=s<0?13.235:36.165;

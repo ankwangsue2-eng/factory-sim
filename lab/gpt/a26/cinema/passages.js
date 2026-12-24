@@ -469,6 +469,7 @@ function cinema199(C){
   for(const d of C.doors)if(d.canExit1910||d.emergencyOnly||d.kind==='fire')d.setOpen(C._alarm199?1:0)
   C.setSnackHatch1910?.(C._alarm199?1:0)
  }
+ layer('low')   // 전광판 매단 틀: 3·4관 보기에서는 허공의 격자처럼 보여 숨김(12/24)
  for(let x of [34.11,37.05,40,42.95,45.89])box(x,12.771,3.07,.058,.069,13.33,fin)
  for(let h of [3.06,7.2,11.34,16.21])box(40,12.796,h,11.91,.063,.077,fin)
  layer('main')
