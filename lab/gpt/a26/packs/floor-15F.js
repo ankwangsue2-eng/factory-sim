@@ -257,13 +257,11 @@ function studio26(C,H,atlas) {
   persp26=!!photo;eye26.copy(cam.position);cam.getWorldDirection(ray26).negate();
   const cut=!photo&&!res.inside&&!res.lid,ceiling=photo||res.lid;
   cam.updateMatrixWorld(true);fr.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse));
-  const dist=objs.map(o=>{const [x,y,u,v]=o.box;
-    return Math.hypot(260+(x+u)*.5-(photo?cam.position.x:p[0]),18-(y+v)*.5-(photo?cam.position.z:p[2]))});
-  const levels=dist.map(r=>photo?r<7.2?2:r<16?1:0:span<8&&r<8?2:span<34&&r<19?1:0);
+  // 12/24 광수: 확대·밀기·돌리기 모두 같은 모양. 거리·배율로 고르던 세 단을 없애고 늘 한 가지(정밀) 모양
   const out={};
   for(const b of batches){
    if(b.name==='천장'&&!ceiling){b.obj.visible=false;continue}
-   const n=b.draw((i,f)=>(i<0||levels[i]===b.lod)&&(!f||f===1&&!cut||f===2&&cut||f===3&&photo));
+   const n=b.draw((i,f)=>(!f||f===1&&!cut||f===2&&cut||f===3&&photo));
    if(n)out[b.name]=(out[b.name]||0)+n
   }
   return out
@@ -1317,7 +1315,7 @@ window.Office26=function(C,d,{lifts18,rails24,wc13}){
  const ready=img.decode().then(()=>{atlas.needsUpdate=true});
  const studio=studio26(C,h,atlas);
  const arch=architecture26(studio,C,d,plate);plate.dispose();
- for(let j=0;j<3;j++){const b=studio.batch(['원경','중경','근경'][j],j);furnish26(b,objs);b.close()}
+ {const b=studio.batch('근경',2);furnish26(b,objs);b.close()}
  const focus=Object.entries(P.views).map(([id,[name,at]])=>[name,260+at[0],at[2],18-at[1],0,.57,6,1,id]);
  // The staff-level hardware keeps the common lift motors and all stops.
  // Change only the local decorative metal finish on these lift instances.
@@ -1368,8 +1366,8 @@ window.staffOfficeView26=async function(T,caps={},eave){
  const walls=d.office26.walls.map((w,i)=>caps[i]?{...w,a:caps[i][0],b:caps[i][1]}:w)
  architecture26(studio,local,{...d,office26:{...d.office26,walls}},floor)
  floor.dispose()
- for(const lod of [0,1]){
-  const B=studio.batch('창가',lod)
+ {
+  const B=studio.batch('창가',1)
   furnish26(B,objs)
   B.close()
  }
