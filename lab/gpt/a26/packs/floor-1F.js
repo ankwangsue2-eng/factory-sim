@@ -50,6 +50,14 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   add(9619,'2관 앞 홀','화장실 표지 "장애인·가족" 0.6×0.3(모퉁이 벽)','wcsign',46.13,39.05,1,0,.6,.06,.3,'#46423E',{door:'가족 화장실(영화관)','높이':2.2})
  }
  // 광수 12/25 "유리 사이에 기둥이 저렇게 마감이 맞나"·"벽이 어긋남". 검사 = tools/wall_joint_check.py(이 묶음을 읽어 잼)
+ //@눈검사1225 — 1층 영화관 로비(12/25 눈검사)
+ if(D.key==='1F'&&!D.eye1225){
+  D.eye1225=true
+  // 1) 옛 화장실 앞벽에서 혼자 남은 토막(50.29~50.41, 12.94~13.96): 로비 가운데 서서 3·4관 에스컬레이터를 뚫고 올라왔음 → 없앰(번호는 빈 칸으로 둠).
+  if(D.walls[23]?.[0]?.[0]?.[0]===50.408)D.walls[23]=[]
+  // 2) 여자 화장실(영화관 남) 남동쪽 구석: 승강기 통과 둥근 벽 사이 2.4 m가 로비로 뚫려 있었음 → 벽으로 막음. 승강기 뒤 틈(0.35 m)도 막음.
+  D.walls.push([[[59.42,11.646],[56.98,11.646],[56.98,11.754],[59.47,11.754]]],[[[57.34,9.1],[56.98,9.1],[56.98,9.2],[57.45,9.2]]])
+ }
  //@이음1225
  if(D.key==='1F'&&!D.joint1225){
   D.joint1225=true
@@ -3854,6 +3862,8 @@ vec3 wall24(float room,vec2 uv){
    return out
   }
   const SKIN=[[2,-12.93,.006],[2,-13.07,-.006],[2,-36.33,.006],[2,-36.47,-.006],[0,46.07,.006],[0,45.93,-.006],[0,22.57,.006],[0,22.43,-.006]]
+  // 가운데 네모의 북쪽 두 구석(x 22.5 서쪽·57.5 동쪽, y 59 북쪽)은 둥근 벽 밖 = 2층 복도 밑. 여기 1층 벽이 6.72까지 서면 2층 바닥을 뚫고 세모로 솟았음 → 2층 바닥 밑까지만(12/25 눈검사)
+  const tall26=low26.flatMap(r=>r[1]===13?[[20,13,60,59],[22.5,59,57.5,62],[20,59,22.5,62,1],[57.5,59,60,62,1]]:[[...r,r[1]<13]])
   const trim=p=>{
    if(!p)return p
    const V=[],I=[],map=new Map(),row=k=>{   // 남겨 둔 1관 높은 벽과 딱 겹쳐 줄로 깨지던 면(안쪽·바깥쪽 모두)은 6 mm 앞으로
@@ -3863,11 +3873,11 @@ vec3 wall24(float room,vec2 uv){
    for(let k=0;k<p.I.length;k+=3){
     const id=[p.I[k],p.I[k+1],p.I[k+2]],t=id.map(row)
     const tall=t.some(v=>v[1]>5.97)
-    if(low26.some(([x,y,X,Y])=>(y>=13||!tall)&&t.every(v=>v[0]>=x&&v[0]<=X&&-v[2]>=y&&-v[2]<=Y))){I.push(...id.map(keep));continue}
-    for(const [x,y,X,Y]of low26){
+    if((tall?tall26:low26).some(([x,y,X,Y,cap])=>!(tall&&cap)&&t.every(v=>v[0]>=x&&v[0]<=X&&-v[2]>=y&&-v[2]<=Y))){I.push(...id.map(keep));continue}
+    for(const [x,y,X,Y,cap]of tall?tall26:low26){
      let q=t;for(const [i,at,sign]of [[0,x,1],[0,X,-1],[2,-Y,1],[2,-y,-1]])if(q.length)q=cut(q,i,at,sign)
      if(q.length<3)continue
-     if(y<13&&tall)q=q.map(v=>{v=v.slice();v[1]=Math.min(v[1],5.97);return v})
+     if(cap&&tall)q=q.map(v=>{v=v.slice();v[1]=Math.min(v[1],5.97);return v})
      const n=q.map(put);for(let j=2;j<n.length;j++)I.push(n[0],n[j-1],n[j])
     }
    }
