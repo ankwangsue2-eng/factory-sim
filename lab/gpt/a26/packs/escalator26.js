@@ -12,7 +12,7 @@ function install(b,T,sections) {
  if(ix<0||!l?.flights?.length||b.fixEsc26)return
  const u=f<2?C?.unit21:C?.['unit'+f], plan=f<2?u?.data:sections?.[f-1]?.['unit'+f]
  const items=f<2?plan?.objs?.map(v=>[v.id,v]):plan?.items
- const stats={level:b.level,wells:[],signs:[],doors:[],casings:[]}
+ const stats={level:b.level,wells:[],signs:[],doors:[]}
  const pos=[],uv=[],idx=[],colors=[],motions=[],high=[]
  const W=f<0?256:1024,H=1024,L=W-204
  const page=document.createElement('canvas')
@@ -76,35 +76,12 @@ function install(b,T,sections) {
   if(!/^ESC-[EW]$/.test(q.id))continue
   well(q.id,q.x-1.842,q.x+1.842,q.z-q.L+.012,q.z-.012,0,-depth-.022,.264)
  }
- const cine=C?.esc20
- if(cine?.length){
-  // C.esc20 uses absolute elevations relative to 1F, even in the B1 gate.
-  const h=datum[ix]
-  if(f>=1)well('CINE',288.38,302.7,6.87,9.97,-h,-5.025-h,.14)
+ if(C?.escWell26&&f>=1){
+  // 영화관 줄의 겉판은 commons.js(lifts18.runs)가 백화점과 같은 모양으로 함께 만듦. 여기선 지하로 가는 구멍 안쪽 벽만.
   // 1층 화면은 floor-1F.js 가 지하 1층 바닥을 직접 깔아 줌(막힌 통 벽 없이 트인 지하 그대로). 이 통은 3·4관 보기에서만.
+  const h=datum[ix]
+  well('CINE',288.38,302.7,6.87,9.97,-h,-5.025-h,.14)
   if(f===1)high.push(...idx.splice(stats.wells[stats.wells.length-1].start))
-  for(const [id,Y,x0,x1,x2,x3,h0,h1,axis] of cine){
-   // 1층: 3·4관으로 가는 두 줄의 겉판은 벽 높이에서 잘라야 해서 floor-1F.js 가 그림. 3·4관 보기에서만 여기 것을 씀.
-   const lift=f===1&&Math.max(h0,h1)>0,mark=idx.length
-   const z=18-Y,points=[[x0,h0],[x1,h0],[x2,h1],[x3,h1]]
-   for(let j=1;j<4;j++){
-    let [x,a]=points[j-1],[X,A]=points[j]
-    if(f===1&&Math.min(a,A)>4)continue
-    if(f===0){
-     if(Math.min(a,A)>-1.42)continue
-     if(a>-1.42){x+=(X-x)*(-1.42-a)/(A-a);a=-1.42}
-     if(A>-1.42){X+=(x-X)*(-1.42-A)/(a-A);A=-1.42}
-    }
-    const band=axis==='N'?(u,v)=>[[259.252+Y,v-h-.021,18-u],[260.748+Y,v-h-.021,18-u],[260.748+Y,v-h-.532,18-u],[259.252+Y,v-h-.532,18-u]]:
-     (u,v)=>[[260+u,v-h-.021,z-.748],[260+u,v-h-.021,z+.748],[260+u,v-h-.532,z+.748],[260+u,v-h-.532,z-.748]]
-    const M=band(x,a),N=band(X,A)
-    for(let k=0;k<4;k++)face(M[k],N[k],N[(k+1)%4],M[(k+1)%4],['#676d70','#50565a','#434951','#50565a'][k])
-    if(j===1)face(...M,'#5b6066')
-    if(j===3)face(...N,'#5b6066')
-   }
-   if(lift)high.push(...idx.splice(mark))
-   stats.casings.push(id)
-  }
  }
  const safetyEnd=idx.length
  // Read per-landing destinations. Opposite faces use opposite local right
@@ -147,6 +124,10 @@ function install(b,T,sections) {
    ;[north,south]=main.replace(/^.*?↑\s*/,'').split(/\s*\/\s*↓\s*/)
    other=aux||''
   }
+  const amenity=f===2||f===3
+  if(f===3&&X<40&&!q.up?.includes('CALIENNE')){
+   const names=q.up.slice();names.splice(1,0,'CALIENNE');north=names.join(' · ')
+  }
   const dark=f>=8,field=dark?ink:'#f9f7ef',type=dark?ivory:'#202c36'
   for(const s of signs){
    const ahead=s>0?north:south,behind=s>0?south:north
@@ -159,6 +140,31 @@ function install(b,T,sections) {
     text(floorText,bar*.5,H*.498,49,bar-20,ivory,'center')
     if(f===11){
      text('하늘 미술관   ·   표는 방마다',(W+bar)*.5,H*.5,47,W-bar-44,ivory,'center')
+     return
+    }
+    if(amenity){
+     // Keep the original reversible guide face. Each symbol and arrow is a vector in the existing sheet.
+     for(let i=0;i<2;i++){
+      const m=23+37*i
+      arrow(bar+28,m,i?-1:1,15,ink)
+      text(i?behind:ahead,bar+60,m,32,W-bar-73,type)
+     }
+     rect('#bdae96',bar+11,78,W-bar-25,2)
+     const dot=(x,y,r)=>{pen.beginPath();pen.arc(x,y,r,0,Math.PI*2);pen.fillStyle=ink;pen.fill()}
+     for(let i=0;i<2;i++){
+      const x=bar+18+i*15
+      dot(x,89,4);rect(ink,x-5,95,10,11);if(i)rect(ink,x-7,101,14,5)
+      for(let j of [-1,1])rect(ink,x-2+3*j,105,4,10)
+     }
+     text('화장실',bar+49,99,25,103,ink);arrow(bar+152,99,s,12,ink)
+     const x=bar+208
+     rect(ink,x,86,34,28);rect(field,x+3,89,12,22);rect(field,x+19,89,12,22)
+     arrow(x+9,100,1,6,ink);arrow(x+25,100,-1,6,ink)
+     text('승강기',x+43,99,25,105,ink);arrow(x+151,99,s,12,ink)
+     const a=bar+420
+     dot(a,87,3);rect(ink,a-2,92,4,12);rect(ink,a,100,12,4);rect(ink,a+10,100,4,11)
+     pen.strokeStyle=ink;pen.lineWidth=3;pen.beginPath();pen.arc(a-2,106,8,.1,4.4);pen.stroke()
+     text('장애인·가족',a+24,99,25,169,ink);arrow(W-37,99,-s,12,ink)
      return
     }
     const row=other?38:57,bh=other?6:5
@@ -290,7 +296,7 @@ function install(b,T,sections) {
  if(high.length){
   const q=new T.BufferGeometry()
   for(const k of ['position','uv','color'])q.setAttribute(k,g.attributes[k])
-  q.setIndex(high);upper=new T.Mesh(q,mat);upper.name='ESC · 3·4관 줄 겉판';upper.userData.live11=true;upper.visible=false
+  q.setIndex(high);upper=new T.Mesh(q,mat);upper.name='ESC · 3·4관 보기 구멍 벽';upper.userData.live11=true;upper.visible=false
   l.root.add(upper)
  }
  // Unit21 switches to an independent static renderer at the 36 m cut.

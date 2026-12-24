@@ -54,6 +54,8 @@ function sectionWorld12(C,floor){
  for(const o of [cin11.street.scene,cin11.deck.scene,ambient,sun]){remember(o);o.visible=false}
  // a24 H: 층 보기 넓게 볼 때(폭 30 m 넘음) 바깥 길 시설물(가로등·표지 기둥 등 한 덩어리 3.2만 △)은 몇 화소라 숨김 — 화면 차이 0.02 %, 가까이 보면 그대로.
  const furniture24=S.getObjectByName('road/street furniture');remember(furniture24)
+ // 옥상 점검 사다리: 지붕을 걷어 낸 층 보기에서 허공에 남지 않게 함께 숨김
+ const ladders26=window.FableRoof24?.root;if(ladders26){remember(ladders26);ladders26.visible=false}
 
  // Groups 1..4 are fixed outward normals (+X,+Z,-X,-Z). For interior
  // partitions use their own room centre, never the changing orbit target.

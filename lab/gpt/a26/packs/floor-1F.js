@@ -29,13 +29,17 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   for(const [i,x] of [52.2,54.3,56.4].entries())add(9616+i,'2관 앞 홀','상영 포스터 세움판 1.45×0.42','part',x,44.6,0,-1,1.445,.42,2.25,'#28262a',{poster26:i})
   // 9번: 장애인·가족 화장실 문이 '1관 뒤 길' 안쪽에 있어 2관 앞 홀에서는 표지가 안 보임 → 홀 쪽 모퉁이 벽에 같은 표지 하나 더.
   // 광수 12/24 14:27: 3·4관 에스컬 한 쌍이 동쪽 로비(x 47.9~51.0, y 8.5~25.2)로 옴 → 의자·탁자·화분은 개수 그대로, 줄이 머리 위 2.3 m보다 높은 y 17.3 남쪽이나 옆 빈 곳으로.
-  put(629,50.66,13.02,1,0,8.49,.44)
-  ;[9.2,11.9,14.3,16.7].forEach((y,i)=>put(631+i,51.19,y,1,0,.5,.5))
-  ;[12.2,14.9,16.45].forEach((y,i)=>{put(622+i,49.69,y,-1,0,1.2,.6);put(625+i,48.88,y,1,0,.44,.44)})
-  put(628,49.69,13.6,0,1,.55,.55)
-  put(621,41.95,12.2,0,-1,1.53,1.2)
-  put(630,51.56,27.395,1,0,5.21,.47)
-  ;[29.4,27.4,25.4].forEach((y,i)=>put(635+i,52.06,y,1,0,.5,.5))
+  // 광수 12/24 16:00 "가로막아, 안 가로막게": 에스컬 타는 앞 3 m·양옆 2 m, 창고 문 앞을 비움. 검사 = tools/clear_front_check.py
+  // 지하로 내려가는 줄 옆 6석(621)은 없앰, 14석(620)은 12석으로 줄여 타는 곳에서 3.6 m 밖. 3·4관 줄 옆 카페 의자는 길 건너 1관 벽에 등을 대고, 탁자 3개는 없앰.
+  // 3·4관 줄 남쪽은 잘린 끝(y 18.1)에서 3 m 안의 의자 2석·탁자 2개를 없애고 벽 의자를 8석→6석.
+  const drop=new Set([621,624,627,634,635,636,637]);D.objs=D.objs.filter(v=>!drop.has(v.id))
+  const seats=(id,n)=>{const v=D.objs.find(t=>t.id===id);if(v){v.seat=n;v.label=v.label.replace(/\d+석/,n+'석')}}
+  put(629,50.66,11.87,1,0,6.18,.44);seats(629,6)
+  ;[9.7,11.87,14.04].forEach((y,i)=>put(631+i,51.19,y,1,0,.5,.5))
+  ;[11.3,14.1].forEach((y,i)=>{put(622+i,49.69,y,-1,0,1.2,.6);put(625+i,48.88,y,1,0,.44,.44)})
+  put(628,49.69,12.7,0,1,.55,.55)
+  put(620,47.55,9.72,0,-1,3.5,1.2);seats(620,12)
+  put(630,46.36,32.2,1,0,5.21,.47)
   add(9619,'2관 앞 홀','화장실 표지 "장애인·가족" 0.6×0.3(모퉁이 벽)','wcsign',46.13,39.05,1,0,.6,.06,.3,'#46423E',{door:'가족 화장실(영화관)','높이':2.2})
  }
  const scene=new T.Group();scene.name='AN’S '+D.key+' · v2.1';parent.add(scene)
@@ -1110,53 +1114,14 @@ vec3 wall24(float room,vec2 uv){
   box(0,.025,2.401,1.397,.039,.013,'#ffe7bf',-6)
  },'cap',1)
  // The treads belong to service.js. Only static rails, edge strips and landing plates were in the old wall batch.
- const lanes26=(rows,north)=>{
+ // 줄 몸통은 commons.js(lifts18.runs)가 백화점 에스컬과 같은 모양으로 만들고, 여기서는 벽 높이에서 자른 면만 벽 윗면 색으로 막음.
+ const caps26=(rows,north)=>{
   const top=escTop(),P=north?(x,y)=>[y,x]:(x,y)=>[x,y]
-  const keep=(q,c,m)=>{
-   const r=[]
-   q.forEach((A,i)=>{const B=q[(i+1)%q.length],p=A[2]<=top,n=B[2]<=top
-    if(p)r.push(A)
-    if(p!==n){const t=(top-A[2])/(B[2]-A[2]);r.push([A[0]+(B[0]-A[0])*t,A[1]+(B[1]-A[1])*t,top])}
-   })
-   if(r.length>2)face(r.map(v=>[...P(v[0],v[1]),v[2],0,0]),c,m,1,1,1,Array.from({length:r.length-2},(_,i)=>[0,i+1,i+2]).flat())
-  }
-  const rod=(x,y,z,u,v,h,r,c,m)=>{
-   if(z>h)[x,y,z,u,v,h]=[u,v,h,x,y,z]
-   if(z>=top)return
-   if(h>top){const t=(top-z)/(h-z);u=x+(u-x)*t;v=y+(v-y)*t;h=top}
-   pipe(...P(x,y),z,...P(u,v),h,r,c,m)
-  }
-  for(const [y,x0,x1,x2,x3,h0,h1]of rows){
-   for(const [l,u,h,k]of [[x0,x1,h0,h0],[x1,x2,h0,h1],[x2,x3,h1,h1]]){
-    if(min(h,k)>=top)continue
-    const at=z=>l+(u-l)*(z-h)/(k-h),rising=max(h,k)>top
-    for(let side of [-1,1]){
-     const e=y+side*.677,J=(v,a,b)=>[[l,v,h+a],[u,v,k+a],[u,v,k+b],[l,v,h+b]]
-     keep(J(e,.045,.924),glass,-2)
-     keep(J(y+side*.752,-.541,.008),'#495057',9)
-     if(L){
-      rod(l,e,h+.947,u,e,k+.947,.046,'#2a2528',9)
-      rod(l,e,h+.109,u,e,k+.109,.036,'#818688',9)
-      rod(l,e,h+.152,u,e,k+.152,.012,'#ffefcd',-6)
-      if(h===k){const x=l===x0?l:u;rod(x,e,h,x,e,h+.925,.034,dark,9)}
-     }else keep(J(e,.882,.962),jet)
-     if(rising)pipe(...P(at(top-.924),e),top,...P(at(top-.045),e),top,.02,'#2a2528',9)
-    }
-    if(max(h,k)>0)keep([[l,y-.752,h-.541],[u,y-.752,k-.541],[u,y+.752,k-.541],[l,y+.752,h-.541]],'#3f454c',9)
-    if(rising){const v=at(top-.008),w=at(top+.541);flat(...P((v+w)/2,y),top,...P(abs(w-v),1.504),'#ccbb9f',8,.98)}
-    if(h===k){
-     // 쇠 발판(광수 12/24 15:01 "3칸이 튀어나오는데 맞나"): 전에는 바닥 마감(.030)보다 낮은 .020이라 묻혀 있었음. commons.js escalator20과 같은 모양·높이.
-     const sign=Math.sign(x2-x1),L0=abs(x2-x1),step=L0/round(L0/.376),first=l===x0,E=first?u-sign*3*step:l+sign*3*step,O=first?l:u,X=(E+O)/2,W=abs(O-E),G=E+(first?-1:1)*sign*.02
-     flat(...P((l+u)/2,y),h+.034,...P(abs(u-l),1.285),'#777b7e',9)
-     flat(...P(X,y),h+.044,...P(W,1.285),'#777b7e',9)
-     for(let i=-6;i<=6;i++)flat(...P(X,y+.082*i),h+.046,...P(W,.012),'#555859',9)
-     flat(...P(G,y),h+.051,...P(.103,1.07),'#c29a5b',9)
-     for(const d of [-1,1]){
-      const a=-d*sign*.59,c=cos(a),s=sin(a),q=(m,n)=>[...P(X+m*c-n*s,y+d*.11+m*s+n*c),h+.053]
-      face([q(-.18,-.021),q(.18,-.021),q(.18,.021),q(-.18,.021)],'#ebf7d4')
-     }
-    }
-   }
+  for(const [y,l,u,h,k]of rows){
+   if(max(h,k)<=top)continue
+   const at=z=>l+(u-l)*(z-h-.016)/(k-h),lid=(e,w,a,b,c)=>{const v=at(top-a),q=at(top-b);flat(...P((v+q)/2,y+e),top-.002,...P(abs(q-v),w),c,8,.98)}
+   lid(0,1.457,.1,-.572,'#ccbb9f')
+   for(const s of [-1,1]){lid(s*.565,.142,.196,-.12,'#ccbb9f');lid(s*.565,.074,1.017,.962,'#64553f');lid(s*.565,.03,.918,.21,'#dfe6e6')}
   }
  }
  area('lobby-rail',[28.5,7.96,42.6,11.2],()=>{
@@ -1165,18 +1130,16 @@ vec3 wall24(float room,vec2 uv){
   // 승강기 칸 두 곳(C1·C2)만 비움.
   poly([[[10,-1],[62,-1],[62,29],[10,29]],[[23,9.1],[23,11.7],[25.6,11.7],[25.6,9.1]],[[54.4,9.1],[54.4,11.7],[57,11.7],[57,9.1]]],-5.02,'#CFC9BC')
   flat(35.57,9.58,-5.012,14.2,3.5,'#291b15',-1)
-  // 3·4관으로 가는 두 줄은 낮춘 벽과 같은 높이(escTop)에서 수평으로 자르고, 자른 면을 벽 윗면 색으로 막음.
-  lanes26([[8.82,42.54,40.10,31.44,29,-5,0],[10.35,42.20,39.70,31.04,28.6,0,-5]],false)
   // 구멍 둘레 유리 난간(도면 "난간 1.2"). 동쪽 끝 A줄 위 1.5 m는 전에 비어 있었음.
   for(const q of [[[31.5,8.03],[39.77,8.03],[39.77,9.56]],[[31.39,9.62],[31.39,11.13],[39.77,11.13]]])for(let j=1;j<q.length;j++){
    const [l,m]=q[j-1],[u,v]=q[j],n=Math.max(1,Math.round(hypot(u-l,v-m)/2.1))
    face([[l,m,.03],[u,v,.03],[u,v,1.18],[l,m,1.18]],glass,-2)
-   pipe(l,m,1.2,u,v,1.2,.026,'#2a2528',9);pipe(l,m,.03,u,v,.03,.02,'#818688',9)
-   for(let i=j>1?1:0;i<=n;i++)pipe(l+(u-l)*i/n,m+(v-m)*i/n,0,l+(u-l)*i/n,m+(v-m)*i/n,1.19,.022,'#818688',9)
+   pipe(l,m,1.2,u,v,1.2,.026,'#64553f',9);pipe(l,m,.03,u,v,.03,.02,'#b3afa5',9)
+   for(let i=j>1?1:0;i<=n;i++)pipe(l+(u-l)*i/n,m+(v-m)*i/n,0,l+(u-l)*i/n,m+(v-m)*i/n,1.19,.022,'#959da2',9)
   }
  },'esctrim',1,-5.9,3.6)
  // 1층 ↔ 3·4관 한 쌍(광수 12/24 14:27 "다른 곳에 두라"): 1관 옆 동쪽 로비, 북쪽에서 타고 남쪽으로 오름.
- area('hall34-rail',[47.9,8.5,51.05,25.3],()=>{frame();direct=true;lanes26([[48.70,25.21,22.77,10.65,8.55,0,7],[50.23,8.55,10.65,22.77,25.21,7,0]],true)},'esctrim',1,0,3.6)
+ area('hall34-rail',[47.9,8.5,51.05,25.3],()=>{frame();direct=true;caps26([[48.70,22.77,10.65,0,7],[50.23,22.77,10.65,0,7]],true)},'esctrim',1,0,3.6)
  // The old three dotted strips floated above the new finish. Escape guides
  // and the fire shutter are separate drawing objects and remain in place.
  const stationSets=new Map(),furnById=new Map(),merchById=new Map(),safety=[]
@@ -3080,7 +3043,7 @@ vec3 wall24(float room,vec2 uv){
    for(const s of [-1,1])box(-w*.34,s*.05,H-.2,.083,.05,.03,gold);return
   }
   if(v.poster26!=null){ // 12/24 상영 포스터 세움판: 로비 벽 포스터와 같은 틀·그림을 앞뒤로
-   box(0,0,0,1,d,.05,jet,9);box(0,0,.05,1.445,.069,2.187,'#28262a',9)
+   box(0,0,.05,1.445,.069,2.187,'#28262a',9)
    for(const s of [1,-1]){
     if(s<0)frame(ox,oy,-fx,-fy,h0)
     panel(0,.038,.0985,1.365,1.997,'#ffffff','cin'+v.poster26)
@@ -3769,9 +3732,27 @@ vec3 wall24(float room,vec2 uv){
   still2=batches[2].mark()
   const doors=stream(doorItems);doorSeen=doorStamp
   const tris=batches.map(b=>b.end())
-  results={zoom,s23,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
-  if(cacheSize>350000){cache.clear();cacheSize=0}
+  results={zoom,s23,warm:[cache.size,shopCache23.size,tris23],calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
+  if(cacheSize>LIMIT26){cache.clear();cacheSize=0}
  }
+ // 손이 쉴 때 다른 배율에서 쓸 모양을 미리 담아 둠(확대·축소하다 멈칫하지 않게). 모양·개수는 그때 만들 것과 똑같음.
+ const LIMIT26=window.Warm26?.roomy?900000:350000
+ window.Warm26?.add(function*(){
+  if(!window.Warm26.roomy||underground)return
+  const at=(z,fn)=>{const a=zoom,b=Q;zoom=z;Q=z?steps26[z]/3120*.55:0;try{fn()}finally{zoom=a;Q=b}}
+  for(const z of [2,1]){
+   for(const list of [objects,goodsList,site])for(const o of list){
+    if(o.v?.campaign||o.tag==='hinge'||o.v?.kind==='drum'||o.tag==='esc'||o.tag==='ceiling'||o.tag==='alarm'||list===goodsList&&shops23.has(o.v.id)||showroom&&o.v?.room?.startsWith('쇼룸 상담'))continue
+    if(cacheSize>LIMIT26*.85||stopped)return
+    at(z,()=>emit(o,min(3,o.maxL)));yield
+   }
+   for(const o of goodsList)for(const [i,r] of (shops23.get(o.v.id)?.lots||[]).entries()){
+    const b=shops23.get(o.v.id)
+    if(r.g==='한'&&scene.userData.forms26?.has(b.id))continue
+    r.hash=b.id+':'+i+':';at(z,()=>build23(o.v,b,r,3));yield
+   }
+  }
+ })
  // Doors and the revolving drum move on their own: only their two streams are written again.
  let still2=0
  function turnDoors(){
@@ -3816,13 +3797,33 @@ window.createCinema=function(level){
   unit=await fitOut(C.THREE||THREE,deck,S,C,tags)
   C.unit21=unit
   try{await window.Loader18.load('mannequin26');window.Mannequin26.install1(C.THREE||THREE,unit)}catch(e){console.warn('[mannequin26] 1F original',e)}
+  // 광수 12/24 15:25 "스크린이 왜 어떤 각도에 따라서 안 보이지?": 1·2관과 로비 스크린은 어느 각도·기울기에서나 통째로 서 있음(벽과 함께 자르거나 숨기지 않음).
+  // 앞 = 영상, 뒤 = 얇은 틀 + 비치는 뒷면(뒤에서 볼 때 좌석을 가리지 않게).
+  const TT=C.THREE||THREE,film26=new Set()
+  {
+   const rim=new TT.MeshBasicMaterial({color:new TT.Color('#a08a6a').convertSRGBToLinear()})
+   const veil=new TT.MeshBasicMaterial({color:new TT.Color('#59606e').convertSRGBToLinear(),transparent:true,opacity:.3,depthWrite:false,side:TT.BackSide})
+   for(const s of C.screens.filter(s=>/^S-(HALL[12]|LOBBY1)$/.test(s.name))){
+    const o=s.o
+    if(s.name==='S-LOBBY1'){C.groups.main.add(o);s.m.side=TT.FrontSide;s.m.needsUpdate=true}
+    const foot=.03-(s.h-s.H/2),t=.09
+    for(const [w,h,x,y]of [[s.w+2*t,t,0,(s.H+t)/2],[s.w+2*t,t,0,-(s.H+t)/2],...[-1,1].map(i=>[t,s.H-foot,i*(s.w+t)/2,foot/2])]){
+     const m=new TT.Mesh(new TT.BoxGeometry(w,h,.07),rim)
+     m.position.set(x,y,-.036).applyQuaternion(o.quaternion).add(o.position);m.quaternion.copy(o.quaternion)
+     m.name=s.name+' · 틀';film26.add(m);o.parent.add(m)
+    }
+    const back=new TT.Mesh(o.geometry,veil)
+    back.position.copy(o.position);back.quaternion.copy(o.quaternion);back.scale.copy(o.scale)
+    back.name=s.name+' · 뒷면';film26.add(back);o.parent.add(back)
+   }
+  }
   const oldStaff=C.staffView,oldGate=C.sealed29,original=new Map(),legacy=[]
   function index(o,root=''){
    if(o===unit.scene)return
    const chain=root+'/'+o.name
    if(o.isMesh&&!original.has(o)){
     const group=chain.includes('EV · ESC 1F')||chain.includes('Coupled escalators')?'lift':
-     chain.includes('1F · B13 B14')?'car':/S-HALL[12]$|S-LOBBY1$/.test(o.name)?'film':/^(쇼윈도 · 진열품|R19 · 쇼윈도 캠페인)/.test(o.name)?'window':'legacy'
+     chain.includes('1F · B13 B14')?'car':/S-HALL[12]$|S-LOBBY1$/.test(o.name)||film26.has(o)?'film':/^(쇼윈도 · 진열품|R19 · 쇼윈도 캠페인)/.test(o.name)?'window':'legacy'
     original.set(o,o.layers.mask);legacy.push([o,group])
    }
    for(let child of o.children)index(child,chain)
@@ -3850,21 +3851,25 @@ window.createCinema=function(level){
    if(!upper)unit.view(camera,v,b)
    unit.scene.visible=!upper
    let cars=unit.cars
-   const tall=unit.wallHeight>2   // 벽보다 높이 걸린 스크린은 벽이 낮아질 때 벽과 함께 내려감
    for(let [m,k]of legacy){
     // 진짜 승강기·에스컬레이터·스크린·입구 불빛은 어느 자리, 어느 배율에서나 늘 같은 것이 보임
-    let on=upper||k==='window'||k==='lift'||k==='film'&&tall||m.parent?.name==='entry'&&m.geometry.attributes.position.count<210&&Math.abs(m.position.y-3.228)<.002
+    let on=upper||k==='window'||k==='lift'||k==='film'||m.parent?.name==='entry'&&m.geometry.attributes.position.count<210&&Math.abs(m.position.y-3.228)<.002
     // 광수 12/23: 새 1층에서 숨겼던 예전 쇼룸(받침 불빛·제원대·바닥 불빛·타이어 그늘·모형차·색 견본)을 되살림
     if(k==='car')on=upper||cars&&!/ceiling/.test(m.name)
     // Keep the two existing pairs on their original supports. The deck turns
     // with the car. The separate reception graphic uses its own upright UVs.
     if(!upper&&cars&&k==='car'&&(m.name==='Sant’Agata · inbound reveal'||m.name==='Sant’Agata · turntable inlay'))on=true
+    if(k==='film'){
+     if(upper&&film26.has(m)&&!m.name.startsWith('S-LOBBY1'))on=false // 3·4관 보기에는 원래 벽과 막이 있음
+     if(!upper&&m.material.clippingPlanes?.length){m.material.clippingPlanes=null;m.material.needsUpdate=true}
+    }
     m.layers.mask=on?original.get(m):0
     // 움직이는 발판도 난간과 같은 높이(벽 높이)에서 자름
     if(!upper&&m.name==='Coupled escalators · main'){
      const plane=m.userData.cut26??=new THREE.Plane(new THREE.Vector3(0,-1,0),0)
      plane.constant=unit.escTop()
-     if(m.material.clippingPlanes?.[0]!==plane)m.material.clippingPlanes=[plane]
+     // 고정판·유리·바닥 화살표(아이들)도 같이
+     m.traverse(o=>{if(o.material&&o.material.clippingPlanes?.[0]!==plane)o.material.clippingPlanes=[plane]})
     }
    }
    if(C.showroom199&&!upper){

@@ -3158,7 +3158,9 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    b(0,0,Z-.014,w-.014,d-.014,.014,velvet,'M21',0,0,2.75);
    if(l)for(let s of twoSigns){
     panel(0,s*(d*.5-.005),Z*.537,.009,Z-.137,null,walnut,0,null,s<0?PI:0);
-    b(s*.082,d*.5-.002,Z-.131,.114,.017,.012,champ,steel);
+    // Room-facing halves of watch and jewellery islands have clean customer aprons.
+    const staff=q.room==='2F-04'||q.room==='2F-36'?-1:1
+    b(s*.082,staff*(d*.5-.002),Z-.131,.114,.017,.012,champ,steel);
     b(0,s*(d*.5-.016),H-.019,w,.018,.019,champ,steel);
     b(s*(w*.5-.017),0,H-.019,.018,d-.023,.019,champ,steel);
     for(let t of twoSigns)b(s*(w*.5-.012),t*(d*.5-.011),Z,.015,.015,H-Z,champ,steel)
