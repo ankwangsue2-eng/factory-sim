@@ -250,9 +250,9 @@ function open(p){
  const drop=q=>lamp(q)||(q.kind==='post'||q.kind==='fframe'||q.post)&&jamb(q)
  for(const k of ['items','wallFire','signals'])if(p[k])p[k]=p[k].filter(([,q])=>!drop(q))
  if(p.objs)p.objs=p.objs.filter(q=>!drop(q))
- // 지하1·1층 벽은 고리(점 줄) 자료: 순서 번호를 다른 곳에서 쓰므로 빼지 않고 크기 0으로 접음
+ // 지하1·1층 벽은 고리(점 줄) 자료: 순서 번호를 다른 곳에서 쓰므로 빼지 않고 크기 0으로 접음. 이 두 층은 모서리에 셔터 쇠기둥이 따로 있어 문 양옆 벽 조각을 둘 다 접음
  const stub=r=>{const X=r.map(v=>v[0]),Y=r.map(v=>v[1]),x=Math.min(...X),y=Math.min(...Y),w=Math.max(...X)-x,h=Math.max(...Y)-y;return w<.4&&h<.4&&{x:x+w/2,y:y+h/2}}
- if(Array.isArray(p.walls))p.walls=p.walls.map(q=>{const c=Array.isArray(q)&&stub(q[0]);return c&&jamb(c)?[q[0].map(()=>[c.x,c.y])]:q}).filter(q=>!drop(q))
+ if(Array.isArray(p.walls))p.walls=p.walls.map(q=>{const c=Array.isArray(q)&&stub(q[0]);return c&&gone.some(d=>Math.abs(c.x-d.x)<.2&&Math.abs(c.y-d.y)<.75)?[q[0].map(()=>[c.x,c.y])]:q}).filter(q=>!drop(q))
  for(const q of p.shutters||[])delete q['고정벽']
  // 11층 북쪽 기둥은 셔터 모서리(46.05)에서 0.35 m 떨어져 있었음 → 모서리로
  for(const [,q] of p.items||[])if(q.kind==='fframe'&&gone.some(d=>Math.abs(at(q)[0]-d.x)<.2)&&Math.abs(at(q)[1]-45.6)<.02){q.box[1]+=.35;q.box[3]+=.35}
