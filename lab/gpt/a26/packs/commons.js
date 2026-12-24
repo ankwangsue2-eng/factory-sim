@@ -3,6 +3,19 @@
 const offline18=location.protocol==='file:',videoCache18=window.videoCache18={},asked18=new Set()
 const sectionFloors12=window.sectionFloors12=[{"h":0,"rise":6},{"h":6,"rise":6},{"h":12,"rise":5},{"h":17,"rise":4.5},{"h":21.5,"rise":4.5},{"h":26,"rise":4.5},{"h":30.5,"rise":4.2},{"h":34.7,"rise":4.2},{"h":38.9,"rise":4.2},{"h":43.1,"rise":4.2},{"h":47.3,"rise":4.2},{"h":51.5,"rise":4.2},{"h":55.7,"rise":4.2},{"h":59.9,"rise":4.2},{"h":64.1,"rise":4.2},{"h":68.3,"rise":4.2},{"h":72.5,"rise":4.2}]
 const cinemaAssets=window.cinemaAssets18={"logo_1.jpg":"packs/asset-8ff1eb7d2d99b3.webp","관사인_01.png":"packs/asset-8fb1539381f073.webp","관사인_02.png":"packs/asset-4162cf2402e2a8.webp","관사인_03.png":"packs/asset-a11a1c925785c6.webp","관사인_04.png":"packs/asset-c6bedabef216d4.webp","로고_01.png":"packs/asset-2f1ee0b239d4b3.webp","로고_01_dark.png":"packs/asset-a585b3cf9d38b4.webp","메뉴판_01.png":"packs/asset-89dad22a14d72f.webp","메뉴판_02.png":"packs/asset-01b3779f839b9d.webp","시간표_01.png":"packs/asset-3cc41f2361193c.webp","시간표_02.png":"packs/asset-291336706797b1.webp","ad_winter_1.mp4":"cinema/video/ad_winter_1.mp4","hall1.mp4":"cinema/video/hall1.mp4","hall2.mp4":"cinema/video/hall2.mp4","hall3.mp4":"cinema/video/hall3.mp4","hall4.mp4":"cinema/video/hall4.mp4","ident_cinema.mp4":"cinema/video/ident_cinema.mp4","trailer_up02.mp4":"cinema/video/trailer_up02.mp4","trailer_up07.mp4":"cinema/video/trailer_up07.mp4","hall1_poster.jpg":"packs/asset-e7fed74533a190.webp","hall2_poster.jpg":"packs/asset-3487246eb7ab98.webp","hall3_poster.jpg":"packs/asset-f9bcf21c81b3d5.webp","hall4_poster.jpg":"packs/asset-9f7f3b32cae0cd.webp","upcoming_01.jpg":"packs/asset-5d70bdda472738.webp","upcoming_02.jpg":"packs/asset-62aa149cf0fb55.webp","upcoming_03.jpg":"packs/asset-59f923830f16fa.webp","upcoming_04.jpg":"packs/asset-df9dd509d6b3c0.webp","upcoming_06.jpg":"packs/asset-2bd2f450eb6831.webp","upcoming_07.jpg":"packs/asset-7507cb132ea187.webp","upcoming_08.jpg":"packs/asset-64e3b483a69f44.webp"}
+// 자동 유리문 공용 (광수 12/25): 평소 닫힘, 사람이 1.8 m 안에 오면 열리고 지나가면 0.8초 뒤 닫힘.
+// 사람 시스템은 AutoDoor26.people(()=>[{x,y,h}]) 한 줄로 이어 붙임(평면 좌표 m, h = 발 높이). 사람이 없으면 아무 일도 안 함.
+const AutoDoor26=window.AutoDoor26={range:1.8,hold:.8,sources:[],
+ people(fn){this.sources.push(fn);return()=>{const i=this.sources.indexOf(fn);if(i>=0)this.sources.splice(i,1)}},
+ list(){return this.sources.flatMap(f=>f()||[])},
+ near(d,list=this.list()){return list.some(a=>Math.abs((a.h||0)-(d.h||0))<1&&Math.hypot(a.x-d.x,a.y-d.y)<this.range+Math.max(0,(d.w||0)/2-.9))},
+ step(doors,dt,list){list=list?list.concat(this.list()):this.list();let moved=false
+  for(const d of doors){
+   if(!d.portal195)continue
+   d.wait26=this.near(d,list)?this.hold:Math.max(0,(d.wait26||0)-dt)
+   const v=d.wait26>0?Math.min(1,d.open+dt/.5):Math.max(0,d.open-dt/.7)
+   if(v!==d.open){d.setOpen(v);moved=true}
+  }return moved}}
 window.loadArt18=group=>offline18?Loader18.run('사진',['art-'+group]):Promise.resolve()
 ;
 const reel12={
@@ -272,7 +285,7 @@ function kit11(mode){
  function door(id,x,y,h,w,face,kind='hall',neutral1911=false){
   let a=face11[face]||0,u=Math.cos(a),v=Math.sin(a),r=kind==='auto'||kind==='glass',s=kind==='staff',H=r?2.6:2.3
   const exit1912=kind==='escape1910'&&id==='EX1912'
-  let frame=exit1912?'#3B4045':'#9b7950',pan=exit1912?'#23252A':r?(neutral1911?glass('#F4F3EE',.085):glass('#b2d4df',.41)):kind==='fire'?'#554f4b':'#473025'
+  let frame=exit1912?'#3B4045':'#9b7950',pan=exit1912?'#23252A':r?(neutral1911?glass('#F4F3EE',.085):glass('#F4FBF9',.10)):kind==='fire'?'#554f4b':'#473025'
   function block(l,b,q,width,d,z,c){const m=box(x+u*l+v*q,y+v*l-u*q,h+b,width,d,z,c,a);m.userData.door195=true;return m}
   for(let k of [-1,1])block(k*(w/2+.034),0,0,.068,exit1912?.09:.22,H+.06,frame)
   block(0,H,0,w+.15,.23,.075,frame)
@@ -305,7 +318,7 @@ function kit11(mode){
  }
  // The terrace is a different batch from the ground-floor pedestrian simulation.
  // Put its two real, full-width leaves in pack11's moving streams, outside the wall.
- function portal195(id,x,y,h,w,a,H,offset){
+ function portal195(id,x,y,h,w,a,H,offset,solid26){
   let u=Math.cos(a),v=Math.sin(a),leaves=[],W=w/2
   for(const k of [-1,1]){
    const parts=[]
@@ -314,7 +327,8 @@ function kit11(mode){
     m.userData.door195=true
     parts.push({m,l,q:q+offset})
    }
-   part(W/2,.081,W-.072,H-.138,glass('#B8CFD8',.29),.018)
+   part(W/2,.081,W-.072,H-.138,solid26||glass('#F4FBF9',.10),solid26?.03:.018)
+   for(const s of [-1,1])part(.105,.82,.024,.62,'#D9BE8C',.022,s*.045) // 세로 손잡이(두 문짝이 만나는 가운데 쪽)
    for(const l of [.021,W-.021])part(l,.035,.042,H-.04,'#6E4D32',.05)
    part(W/2,.032,W,.064,'#7C573A',.052)
    part(W/2,H-.064,W,.059,'#7C573A',.052)
@@ -329,7 +343,9 @@ function kit11(mode){
     m.updateMatrix();m.userData.rewrite?.()
    }
   }}
-  handle.setOpen(1);doors.push(handle);return handle
+  // 위 레일: 닫힌 문짝과 옆으로 열린 문짝이 같이 걸리는 길이
+  box(x+v*offset,y-u*offset,h+H-.004,w*1.98,.075,.07,'#6E4D32',a).userData.door195=true
+  handle.setOpen(0);doors.push(handle);return handle
  }
  const C={portal195,THREE:T,scene,groups,stats,obstacles,pending,hooks,doors,screens,lights,seats,flecks,mode,layer,add,dynamic,tally,mtl,glow,glass,box,cyl,sphere,bar,obstacle,wall,plane,art,text,label,light,ao,door,exit,
   screen:(...args)=>screen11(C,...args),flicker:(id,m)=>{m.userData.hall=id;flecks.push([id,m]);return m}}
@@ -5771,6 +5787,8 @@ function service12(C,terrace){
     boundary('y',a,s,n,h,3,shaftStone,west,.10);
     boundary('y',b,s,n,h,3,shaftStone,east,.10);
     for(const v of [s+.05,n-.05])wall(a+.05,v,b-.05,v,h,3,shaftStone,.10);
+    // 4·6층 화장실 남쪽(테라스 쪽) 뒤벽: 옆 창고 벽과 한 줄·같은 돌·같은 줄눈(광수 12/25)
+    if(level===4||level===6)wall(22.5,40.05,a,40.05,h,3.6,shaftStone,.10);
     // Full-height central stock rack separates the west store from the two
     // staff entrances. Their real opening leaves swing into independent aisles.
     box(mid,y,h-.177,w+.10,d,.18,coreFloor);
@@ -5791,7 +5809,7 @@ function service12(C,terrace){
     hatch.q(-.18,.017,2.81,.043,.142,'#4A4D50');
     // Limestone courses on the three exposed walls. The east side is finished
     // by the room-specific cafe12 lining. Joints stop at each reveal.
-    for(const [x,v,f,L] of [[a-.051,y,'W',d],[mid,s-.001,'S',w+.1],[mid,n+.001,'N',w+.1]]){
+    for(const [x,v,f,L] of [[a-.051,y,'W',d],[mid,s-.001,'S',w+.1],[mid,n+.001,'N',w+.1],...(level===4||level===6?[[(22.5+a-.05)/2,s-.001,'S',a-.05-22.5]]:[])]){
       const {q}=onWall(x,v,h,f);
       for(let i=0;i<4;i++){
         const z=i*.75,cut=f==='W',centre=y-54.2;
@@ -5842,7 +5860,9 @@ function service12(C,terrace){
     core('roof',h,level,exterior);westCore(h,level,exterior);
     westStore198(h,level,exterior);
     if(exterior)return;
-    if(level===4||level===6){layer('roof');audit.wc.push(...wc13(C,'terrace'+level,h));layer('roof')}
+    if(level===4||level===6){layer('roof');audit.wc.push(...wc13(C,'terrace'+level,h));layer('roof');
+      // 문짝 없이 네모로 뚫려 안의 바닥이 보이던 남·여 입구: 안이 안 보이는 자동 미닫이문(평소 닫힘). 두 문이 같이 열려도 안 부딪히게 앞뒤로 비킴
+      (level===4?[[26.5,52],[24.8,52]]:[[24.9,52.4],[27.1,52.4]]).forEach(([x,y],i)=>C.portal195('wc26-'+level+'-'+i,x,y,h,1.4,Math.PI,2.3,.11+.065*i,'#D9D0BF'))}
     layer('roof');
     // Numeric plates fixed to the west stair shaft.
     text(level+'F',25.526,60.345,h+1.77,.925,.6,'E',ivory,navy);
@@ -8046,7 +8066,7 @@ function section12(C,level){
   function leaf(z,t){
    if(k==='auto'){
     for(let i of [-1,1]){
-     box(...at(x,y,a,i*(w-.084)/4),z,(w-.084)/2,.032,t,C.glass('#9FB4BF',.23),a)
+     box(...at(x,y,a,i*(w-.084)/4),z,(w-.084)/2,.032,t,C.glass('#F4FBF9',.12),a)
      box(...at(x,y,a,i*.018),z,.033,.051,t,bronze13,a)
      if(!z){
       box(...at(x,y,a,i*(w-.084)/4),.008,(w-.084)/2,.05,.085,bronze13,a)
@@ -12845,7 +12865,7 @@ function cafe12(C,opts={}){
    if(f===4){
     flat(40,38.7,.024,35,2.6,teak,8)
     for(const dx of [4.35,6.65,10.14,13.18,16.16])for(const s of [-1,1])set(40+s*dx,38.54,2,true,half)
-    for(const x of [22.6,27.8,52.2,57.4])box(x,40,0,.3,.3,3.6,sage,14)
+    for(const x of [52.2,57.4])box(x,40,0,.3,.3,3.6,sage,14)
     box(54,46,-.58,7.1,.46,.57,'#CFC2AA')
     const keep=buf
     if(active)buf=getBuffer('roofLid')
@@ -12940,33 +12960,46 @@ function cafe12(C,opts={}){
    for(const [lo,hi,y] of bays){
     const w=hi-lo,x=(lo+hi)/2
     const cuts=portals.filter(([p])=>p>lo&&p<hi)
+    // 4·6층 서쪽 = 화장실 뒤벽: 유리·초록 기둥을 걷고 옆 창고 벽과 같은 돌벽(cinema/service.js westStore198)
+    const wall26=lo===22.5&&(f===4||f===6)
+    // 카페 유리벽 (광수 12/25 "그린 게 아니고 입체적으로"): 이 층은 틀이 앞뒤로 8 cm 나오고, 맑은 유리가 그 사이로 들어감.
+    // 유리는 칸마다 따로(안이 보임). 아래층·바깥 모습의 창은 옛 판 그대로(안을 안 그리니까).
+    function sheet26(a,b,z,H){
+     if(b-a<.05)return
+     if(!active){panel((a+b)/2,y,z,b-a,0,H,glass,13);return}
+     C.box((a+b)/2,y,h+z,b-a,.02,H,C.glass('#F4FBF9',.11)).name='카페 유리벽 · 맑은 유리'
+     box((a+b)/2,y,z,b-a,.16,z<.5?.10:.06,sage,14)
+     if(z<.5&&H>1.3){box((a+b)/2,y,1.0,b-a,.12,.055,sage,14);box((a+b)/2,y-.115,.0,b-a,.09,.13,stone);box((a+b)/2,y+.115,.0,b-a,.09,.13,stone)}
+    }
     function pane(a,b){
      if(a>=b)return
      entryBand([a,b],[y-.046,y+.046])
+     if(wall26)return
      dp.panes.push([a,b,y])
      // Split out the actual service opening. Glazing and frame do not run through it.
      if(f===4&&a>50){
-      panel((a+51)/2,y,.02,51-a,0,3.58,glass,13)
-      panel(52.5,y,.02,3,0,1.04,glass,13)
-      panel(52.5,y,2.17,3,0,1.43,glass,13)
-      panel((54+b)/2,y,.02,b-54,0,3.58,glass,13)
+      sheet26(a,51,.02,3.58)
+      sheet26(51,54,.02,1.04)
+      sheet26(51,54,2.17,1.43)
+      sheet26(54,b,.02,3.58)
       for(const X of [51,54])box(X,y,1.06,.069,.18,1.13,sage,14)
       box(52.5,y,2.14,3.05,.16,.065,sage,14)
       box(52.5,y,1.02,3.12,.54,.061,oak,8)
      }else{
-      panel((a+b)/2,y,.02,b-a,0,3.58,glass,13)
-      if(a===22.5&&(f===4||f===6))panel((a+b)/2,y+.027,.02,a-b,0,3.06,'#E9E4DA')
+      sheet26(a,b,.02,3.58)
      }
     }
     let prev=lo
     for(const [cx,w] of cuts){pane(prev,cx-w/2);door(cx,y,w,0);prev=cx+w/2}
     pane(prev,hi)
-    for(const X of mullions)if(X>=lo&&X<=hi){
+    if(!wall26)for(const X of mullions)if(X>=lo&&X<=hi){
      const bottom=cuts.some(([p,d])=>abs(X-p)<d/2+.12)?2.69:f===4&&X>51&&X<54?2.17:.016
-     box(X,y,bottom,.065,.142,3.6-bottom,sage,14)
+     box(X,y,bottom,active?.075:.065,active?.19:.142,3.6-bottom,sage,14)
     }
-    box(x,y,2.603,w,.124,.078,sage,14)
-    box(x,y,3.514,w,.153,.086,sage,14)
+    if(!wall26){
+     box(x,y,2.603,w,active?.18:.124,.078,sage,14)
+     box(x,y,3.514,w,active?.19:.153,.086,sage,14)
+    }
     const keep=buf
     if(active)buf=getBuffer('roofLid')
     box(x,y-.19,3.594,w,.415,.253,stone)
@@ -16252,6 +16285,7 @@ function createCinema(level){
    let val=hit?Math.min(1,d.open+dt/.38):Math.max(0,d.open-dt/.46)
    if(val!==d.open)d.setOpen(val)
   }
+  AutoDoor26.step(C.doors,dt,C.nav?.actors)
   for(let f of C.hooks)f(dt,clock)
  }
  function render(t,settle=false){

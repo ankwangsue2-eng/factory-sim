@@ -868,6 +868,8 @@ function service12(C,terrace){
     boundary('y',a,s,n,h,3,shaftStone,west,.10);
     boundary('y',b,s,n,h,3,shaftStone,east,.10);
     for(const v of [s+.05,n-.05])wall(a+.05,v,b-.05,v,h,3,shaftStone,.10);
+    // 4·6층 화장실 남쪽(테라스 쪽) 뒤벽: 옆 창고 벽과 한 줄·같은 돌·같은 줄눈(광수 12/25)
+    if(level===4||level===6)wall(22.5,40.05,a,40.05,h,3.6,shaftStone,.10);
     // Full-height central stock rack separates the west store from the two
     // staff entrances. Their real opening leaves swing into independent aisles.
     box(mid,y,h-.177,w+.10,d,.18,coreFloor);
@@ -888,7 +890,7 @@ function service12(C,terrace){
     hatch.q(-.18,.017,2.81,.043,.142,'#4A4D50');
     // Limestone courses on the three exposed walls. The east side is finished
     // by the room-specific cafe12 lining. Joints stop at each reveal.
-    for(const [x,v,f,L] of [[a-.051,y,'W',d],[mid,s-.001,'S',w+.1],[mid,n+.001,'N',w+.1]]){
+    for(const [x,v,f,L] of [[a-.051,y,'W',d],[mid,s-.001,'S',w+.1],[mid,n+.001,'N',w+.1],...(level===4||level===6?[[(22.5+a-.05)/2,s-.001,'S',a-.05-22.5]]:[])]){
       const {q}=onWall(x,v,h,f);
       for(let i=0;i<4;i++){
         const z=i*.75,cut=f==='W',centre=y-54.2;
@@ -939,7 +941,9 @@ function service12(C,terrace){
     core('roof',h,level,exterior);westCore(h,level,exterior);
     westStore198(h,level,exterior);
     if(exterior)return;
-    if(level===4||level===6){layer('roof');audit.wc.push(...wc13(C,'terrace'+level,h));layer('roof')}
+    if(level===4||level===6){layer('roof');audit.wc.push(...wc13(C,'terrace'+level,h));layer('roof');
+      // 문짝 없이 네모로 뚫려 안의 바닥이 보이던 남·여 입구: 안이 안 보이는 자동 미닫이문(평소 닫힘). 두 문이 같이 열려도 안 부딪히게 앞뒤로 비킴
+      (level===4?[[26.5,52],[24.8,52]]:[[24.9,52.4],[27.1,52.4]]).forEach(([x,y],i)=>C.portal195('wc26-'+level+'-'+i,x,y,h,1.4,Math.PI,2.3,.11+.065*i,'#D9D0BF'))}
     layer('roof');
     // Numeric plates fixed to the west stair shaft.
     text(level+'F',25.526,60.345,h+1.77,.925,.6,'E',ivory,navy);

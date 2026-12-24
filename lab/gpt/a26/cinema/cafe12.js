@@ -699,7 +699,7 @@ function cafe12(C,opts={}){
    if(f===4){
     flat(40,38.7,.024,35,2.6,teak,8)
     for(const dx of [4.35,6.65,10.14,13.18,16.16])for(const s of [-1,1])set(40+s*dx,38.54,2,true,half)
-    for(const x of [22.6,27.8,52.2,57.4])box(x,40,0,.3,.3,3.6,sage,14)
+    for(const x of [52.2,57.4])box(x,40,0,.3,.3,3.6,sage,14)
     box(54,46,-.58,7.1,.46,.57,'#CFC2AA')
     const keep=buf
     if(active)buf=getBuffer('roofLid')
@@ -794,33 +794,46 @@ function cafe12(C,opts={}){
    for(const [lo,hi,y] of bays){
     const w=hi-lo,x=(lo+hi)/2
     const cuts=portals.filter(([p])=>p>lo&&p<hi)
+    // 4·6층 서쪽 = 화장실 뒤벽: 유리·초록 기둥을 걷고 옆 창고 벽과 같은 돌벽(cinema/service.js westStore198)
+    const wall26=lo===22.5&&(f===4||f===6)
+    // 카페 유리벽 (광수 12/25 "그린 게 아니고 입체적으로"): 이 층은 틀이 앞뒤로 8 cm 나오고, 맑은 유리가 그 사이로 들어감.
+    // 유리는 칸마다 따로(안이 보임). 아래층·바깥 모습의 창은 옛 판 그대로(안을 안 그리니까).
+    function sheet26(a,b,z,H){
+     if(b-a<.05)return
+     if(!active){panel((a+b)/2,y,z,b-a,0,H,glass,13);return}
+     C.box((a+b)/2,y,h+z,b-a,.02,H,C.glass('#F4FBF9',.11)).name='카페 유리벽 · 맑은 유리'
+     box((a+b)/2,y,z,b-a,.16,z<.5?.10:.06,sage,14)
+     if(z<.5&&H>1.3){box((a+b)/2,y,1.0,b-a,.12,.055,sage,14);box((a+b)/2,y-.115,.0,b-a,.09,.13,stone);box((a+b)/2,y+.115,.0,b-a,.09,.13,stone)}
+    }
     function pane(a,b){
      if(a>=b)return
      entryBand([a,b],[y-.046,y+.046])
+     if(wall26)return
      dp.panes.push([a,b,y])
      // Split out the actual service opening. Glazing and frame do not run through it.
      if(f===4&&a>50){
-      panel((a+51)/2,y,.02,51-a,0,3.58,glass,13)
-      panel(52.5,y,.02,3,0,1.04,glass,13)
-      panel(52.5,y,2.17,3,0,1.43,glass,13)
-      panel((54+b)/2,y,.02,b-54,0,3.58,glass,13)
+      sheet26(a,51,.02,3.58)
+      sheet26(51,54,.02,1.04)
+      sheet26(51,54,2.17,1.43)
+      sheet26(54,b,.02,3.58)
       for(const X of [51,54])box(X,y,1.06,.069,.18,1.13,sage,14)
       box(52.5,y,2.14,3.05,.16,.065,sage,14)
       box(52.5,y,1.02,3.12,.54,.061,oak,8)
      }else{
-      panel((a+b)/2,y,.02,b-a,0,3.58,glass,13)
-      if(a===22.5&&(f===4||f===6))panel((a+b)/2,y+.027,.02,a-b,0,3.06,'#E9E4DA')
+      sheet26(a,b,.02,3.58)
      }
     }
     let prev=lo
     for(const [cx,w] of cuts){pane(prev,cx-w/2);door(cx,y,w,0);prev=cx+w/2}
     pane(prev,hi)
-    for(const X of mullions)if(X>=lo&&X<=hi){
+    if(!wall26)for(const X of mullions)if(X>=lo&&X<=hi){
      const bottom=cuts.some(([p,d])=>abs(X-p)<d/2+.12)?2.69:f===4&&X>51&&X<54?2.17:.016
-     box(X,y,bottom,.065,.142,3.6-bottom,sage,14)
+     box(X,y,bottom,active?.075:.065,active?.19:.142,3.6-bottom,sage,14)
     }
-    box(x,y,2.603,w,.124,.078,sage,14)
-    box(x,y,3.514,w,.153,.086,sage,14)
+    if(!wall26){
+     box(x,y,2.603,w,active?.18:.124,.078,sage,14)
+     box(x,y,3.514,w,active?.19:.153,.086,sage,14)
+    }
     const keep=buf
     if(active)buf=getBuffer('roofLid')
     box(x,y-.19,3.594,w,.415,.253,stone)
