@@ -2865,8 +2865,8 @@ for(const k of ['floor-1F', 'floor-7F', 'plaza', 'sign26'])if(PACK26[k])PACK26[k
 for(const k of ['commons','floor-1F','facility27'])PACK26[k]=packV26(k)+'i1a'/* 12/25 눈검사 I1: 샤프트 배관, 화장실 구석 벽, 2층으로 솟던 1층 벽 */
 for(const k of ['facility27','floor-15F','parking'])PACK26[k]=packV26(k)+'i2a'/* 12/25 눈검사 I2: 겹친 화장실 물건·뜬 벽 손잡이·길 막은 손수레 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r49'/* r49 합침 */
-PACK26.commons=packV26('commons')+'gl1'/* 12/25 유리: 정문 뒤 로비·중정 카페·난간 맑은 유리 */;
-Object.assign(PACK26,{'inside-1F': '260a2e1926', 'inside-16F': '2692d95918', 'inside-7F': '26b6bd878b', 'inside-11F': '2680ca9c7b', 'inside-17F': '261195f9b3'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
+PACK26.commons=packV26('commons')+'gl2'/* 12/25 유리: 정문 뒤 로비·난간 맑은 유리 */;
+Object.assign(PACK26,{'inside-1F': '269b3de014', 'inside-16F': '2692d95918', 'inside-7F': '26b6bd878b', 'inside-11F': '2680ca9c7b', 'inside-17F': '261195f9b3'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r50'/* r50 합침 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'market', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r51'/* r51 합침 */
 for(const k of ['commons','floor-1F','floor-2F','floor-3F','floor-4F','floor-5F','facility27','market','escalator26'])PACK26[k]=packV26(k)+'i1b'/* 12/25 눈검사 I1 */
@@ -3913,9 +3913,9 @@ window.ANS_CLOSE195=(()=>{
   return m
  }
  for(const item of Object.entries(plans))build(...item)
- // 1층 정문 유리 뒤 로비(12/25): 같은 틀. 회전문·자동문 안쪽 줄(y −7.9)부터 매표 로비까지, 정문 폭으로 보이는 만큼
+ // 1층 정문 유리 뒤 로비(12/25): 같은 틀. 회전문·자동문 안쪽 방풍실부터 매표 로비까지, 정문 폭으로 보이는 만큼
  {
-  const grp=new T.Group(),h=JYP_DATA.levels[0],g=new T.ShapeGeometry(new T.Shape([[19,-7.95],[61,-7.95],[61,15.9],[19,15.9]].map(q=>new T.Vector2(...q))));g.rotateX(-Math.PI/2)
+  const grp=new T.Group(),h=.3/* 정문 바닥 높이(겉 모형 entry 와 같음) */,g=new T.ShapeGeometry(new T.Shape([[35.1,-11.9],[44.9,-11.9],[44.9,-7.95],[61,-7.95],[61,15.9],[19,15.9],[19,-7.95],[35.1,-7.95]].map(q=>new T.Vector2(...q))));g.rotateX(-Math.PI/2)
   const ground=new T.Mesh(g,new T.MeshBasicMaterial({color:0xd2bda5}));grp.add(ground);grp.position.set(260,h,18);world.add(grp)
   levels.set('1F',{id:'1F',grp,live:new T.Group(),h,ground,lobby:true,real:null,near:null})
  }
