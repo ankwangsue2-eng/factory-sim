@@ -1132,7 +1132,18 @@ vec3 wall24(float room,vec2 uv){
     }
     if(max(h,k)>0)keep([[l,y-.752,h-.541],[u,y-.752,k-.541],[u,y+.752,k-.541],[l,y+.752,h-.541]],'#3f454c',9)
     if(rising){const v=at(top-.008),w=at(top+.541);flat(...P((v+w)/2,y),top,...P(abs(w-v),1.504),'#ccbb9f',8,.98)}
-    if(h===k)flat(...P((l+u)/2,y),h+.02,...P(abs(u-l),1.285),'#777b7e',9)
+    if(h===k){
+     // 쇠 발판(광수 12/24 15:01 "3칸이 튀어나오는데 맞나"): 전에는 바닥 마감(.030)보다 낮은 .020이라 묻혀 있었음. commons.js escalator20과 같은 모양·높이.
+     const sign=Math.sign(x2-x1),L0=abs(x2-x1),step=L0/round(L0/.376),first=l===x0,E=first?u-sign*3*step:l+sign*3*step,O=first?l:u,X=(E+O)/2,W=abs(O-E),G=E+(first?-1:1)*sign*.02
+     flat(...P((l+u)/2,y),h+.034,...P(abs(u-l),1.285),'#777b7e',9)
+     flat(...P(X,y),h+.044,...P(W,1.285),'#777b7e',9)
+     for(let i=-6;i<=6;i++)flat(...P(X,y+.082*i),h+.046,...P(W,.012),'#555859',9)
+     flat(...P(G,y),h+.051,...P(.103,1.07),'#c29a5b',9)
+     for(const d of [-1,1]){
+      const a=-d*sign*.59,c=cos(a),s=sin(a),q=(m,n)=>[...P(X+m*c-n*s,y+d*.11+m*s+n*c),h+.053]
+      face([q(-.18,-.021),q(.18,-.021),q(.18,.021),q(-.18,.021)],'#ebf7d4')
+     }
+    }
    }
   }
  }

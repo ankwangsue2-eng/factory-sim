@@ -5549,11 +5549,14 @@ function service12(C,terrace){
        plane([[x,y-.752,lo(a)],[u,y-.752,lo(b)],[u,y+.752,lo(b)],[x,y+.752,lo(a)]],steel)
        if(j!==1){
         const len=Math.abs(u-x),h=a
-        box((x+u)/2,y,h-.043,len,1.285,.055,'#777B7E')
-        for(let k=-6;k<=6;k++)box((x+u)/2,y+.082*k,h+.013,len,.012,.004,'#555859')
-        const X=j===0?x+sign*.61:u-sign*.61
-        box(X,y,h+.021,.103,1.07,.015,gold)
-        for(const d of [-1,1])box(X,y+d*.11,h+.041,.36,.042,.025,'#EBF7D4',-d*sign*.59)
+        box((x+u)/2,y,h-.021,len,1.285,.055,'#777B7E')
+        // 광수 12/24 15:01: 홈 있는 쇠 발판은 평평한 디딤판 3칸이 끝나는 곳부터 난간 끝까지, 디딤판 끝은 노란 빗살판 밑으로.
+        // 높이: 1층 마감 바닥 .030 < 밑판 .034 < 디딤판 .040 < 쇠 발판 .044 < 홈 .046 < 빗살판 .051
+        const E=j===0?u-sign*3*step:x+sign*3*step,O=j===0?x:u,W=Math.abs(O-E),X=(O+E)/2,G=E+(j===0?-1:1)*sign*.02
+        box(X,y,h+.030,W,1.285,.014,'#777B7E')
+        for(let k=-6;k<=6;k++)box(X,y+.082*k,h+.042,W,.012,.004,'#555859')
+        box(G,y,h+.036,.103,1.07,.015,gold)
+        for(const d of [-1,1])box(X,y+d*.11,h+.046,.36,.042,.007,'#EBF7D4',-d*sign*.59)
         if(j===0)for(const d of [-1,1])box(x+sign*.04,y+d*.682,h+.4,.081,.082,.13,C.glow('#76DCB1',.93))
        }
       }
@@ -5568,6 +5571,8 @@ function service12(C,terrace){
     function move(dt){
      let i=0
      for(const {row,y,n,sign,x1,L,z,step,north} of list){
+      // 올라가는 줄은 위 끝에서 한 칸이 바닥 밑에 묻혀 비어 보였음: 마지막 칸이 닿기 전에 바닥 높이가 되게 조금씩 당겨 올림
+      const zs=row.heading==='up'?t=>z(t+step*Math.min(1,Math.max(0,t/L))):z
       row.travel=(row.travel+dt*row.speed*Math.cos(Math.PI/6))%step
       const strip=(x,h,u,v)=>{
        if(north){
@@ -5582,7 +5587,7 @@ function service12(C,terrace){
       }
       for(let j=-4;j<n+4;j++){
        let t=j*step+row.travel,l=Math.max(-3*step,t),r=Math.min(L+3*step,t+step)
-       const a=z(t)+.046,b=z(t+step)+.046
+       const a=zs(t)+.040,b=zs(t+step)+.040
        if(down&&Math.max(a,b)>-1.42||r<=l){for(let k=0;k<18;k++)pos.setXYZ(i++,x1,-5,-y);continue}
        const x=x1+sign*l,u=x1+sign*r
        strip(x,a,u,a);strip(u,a,u,b);strip(u-sign*.027,a+.005,u,a+.005)
