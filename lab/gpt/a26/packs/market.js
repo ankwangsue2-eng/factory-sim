@@ -6437,7 +6437,9 @@ function kitchen26(T,parent,entries,F){
  for(let k of ['pointerdown','pointerup'])R.domElement.addEventListener(k,tap)
  function animate(){
   let t=performance.now(),delta=min(.08,(t-lastMove)/1000);lastMove=t
+  const near26=window.AutoDoor26?.list()
   for(let d of leaves){
+   if(near26?.length&&d.auto&&d.push&&window.AutoDoor26.near(d,near26)){d.goal=1;d.until=t+800;dirty=true}
    if(d.goal&&d.until&&t>d.until){d.goal=0;d.until=null}
    if(d.open!==d.goal){d.open+=Math.sign(d.goal-d.open)*min(abs(d.goal-d.open),delta*2.2);doorStamp++;dirty=true}
   }
