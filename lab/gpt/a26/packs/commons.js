@@ -1523,7 +1523,7 @@ function cinema199(C){
  slab.userData.cinema199={roughness:.55,metalness:0}
  data.zones.holes=holes
  // The ellipse stays in the lobby. The other joints stop at service boundaries.
- function joint(x,y,u,v,h=-.0035){box((x+u)/2,(y+v)/2,h,hypot(x-u,y-v),.01,.001,steel,atan2(v-y,u-x))}
+ function joint(x,y,u,v,h=-.0035){box((x+u)/2,(y+v)/2,h,hypot(x-u,y-v),.01,.001,'#47494e',atan2(v-y,u-x))}/* 바닥 줄눈: 밝은 쇠색이면 폭 1 cm라 멀리서 흰 점선으로 끊겨 보임(12/24) → 바닥과 비슷한 색 */
  for(let k=1;k<=7;k++){
   let last
   for(let i=0;i<=96;i++){
@@ -1582,8 +1582,8 @@ function cinema199(C){
   for(let j=0;j<count;j++){
    let A=a+(b-a)*j/count,B=a+(b-a)*(j+1)/count,x=40-20*cos(A),y=14-10*sin(A),u=40-20*cos(B),v=14-10*sin(B),tilt=atan2(v-y,u-x),L=hypot(x-u,y-v)
    const at=z=>polar((x+u)/2,(v+y)/2,tilt,0,z)
-   cut(...at(.03),0,L+.001,.060,3,black,tilt)
-   cut(...at(.03),3,L+.001,.060,2,coal,tilt)
+   cut(...at(.03),0,L+.001,.060,3,'#6b564a',tilt)/* 로비 휜 벽: 새까만 덩어리로 보이던 것 → 1층 벽과 같은 갈색 */
+   cut(...at(.03),3,L+.001,.060,2,'#5c493f',tilt)
    box(...at(.063),.074,L+.002,.008,.028,glow('#FFF1D4',.78),tilt)
    // The upper edge band belongs to the soffit, not to the low cut.
    layer('mainLid')
