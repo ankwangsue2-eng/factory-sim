@@ -5374,15 +5374,18 @@ function courtSpans(a,b,cutT){
  return result.sort((a,b)=>a.c.lo-b.c.lo)
 }
 function returnStone(a,b,q){
- const {c,r,u}=q,ax=u(a),bx=u(b)
+ const {c,r,u}=q,c0=c,ax=u(a),bx=u(b)
  const back=c.door?-.15:-.129
  const wall=(p,y)=>[p[0],y,-p[1]]
  const inset=(s,y)=>[c.x+c.nz*s+c.nx*back,y,c.z-c.nx*s+c.nz*back]
  const low=c.lo-(c.door?0:.048),high=c.hi+(c.door?0:.048),first26=reveals.p.length/3
  function reveal(a,b,c,d,n){
   if(new T.Vector3().fromArray(b).sub(new T.Vector3().fromArray(a)).cross(new T.Vector3().fromArray(c).sub(new T.Vector3().fromArray(a))).dot(new T.Vector3().fromArray(n))<0)[b,d]=[d,b]
-  const clr=new T.Color(q.c.door?'#A89984':'#E0D2B8'/* 장식칸 파낸 돌 단면 = 벽과 같은 크림 돌(광수 12/25) */).convertSRGBToLinear()
-  for(const p of [a,b,c,a,c,d]){reveals.p.push(...p);reveals.c.push(clr.r,clr.g,clr.b);reveals.n.push(...n)}
+  const clr=new T.Color('#A89984').convertSRGBToLinear()
+  // 장식칸의 파낸 단면은 빛판 묶음에서 같이 빛남(여기 두면 낮엔 회색, 밤엔 검은 줄이 됨). 합친 색 묶음의
+  // 꼭짓점 수·순서는 층 보기 표(wide28)가 외우고 있어 넓이 0으로 자리만 지킨다.
+  if(!c0.door){const k=[a,b,c,d].map(p=>p.map(v=>v.toFixed(3))).join();(c0.stone??=new Map()).set(k,{q:[a,b,c,a,c,d],n,level:n[1]>0?.86:n[1]<0?.46:.7})}
+  for(const p of [a,b,c,a,c,d]){reveals.p.push(...(c0.door?p:a));reveals.c.push(clr.r,clr.g,clr.b);reveals.n.push(...n)}
  }
  for(const y of c.door?[high]:[low,high])reveal(wall(a,y),wall(b,y),inset(bx,y),inset(ax,y),[0,y===high?-1:1,0])
  for(const [p,s] of [[a,ax],[b,bx]])if(Math.abs(Math.abs(s)-r)<1e-5){
@@ -5542,25 +5545,27 @@ function buildNotes(root){
    let u=(i===0||i===3?-1:1)*(w*.5+s),v=(i<2?-1:1)*(h*.5+s)
    return [x+u*nz+k*nx,(lo+hi)*.5+v,z-u*nx+k*nz]
   }
-  function strip(a0,d0,a1,d1,c){
+  function strip(a0,d0,a1,d1,c,blank){
    const tint=new T.Color(c).convertSRGBToLinear()
    for(let i=0;i<4;i++){
     const j=(i+1)%4,A=corner(i,a0,d0),B=corner(j,a0,d0),C=corner(j,a1,d1),D=corner(i,a1,d1)
     const normal=new T.Vector3().fromArray(B).sub(new T.Vector3().fromArray(A)).cross(new T.Vector3().fromArray(C).sub(new T.Vector3().fromArray(A))).normalize()
-    for(const p of [A,B,C,A,C,D]){trim.p.push(...p);trim.n.push(...normal.toArray());trim.c.push(tint.r,tint.g,tint.b)}
+    for(const p of [A,B,C,A,C,D]){trim.p.push(...(blank?A:p));trim.n.push(...normal.toArray());trim.c.push(tint.r,tint.g,tint.b)}
    }
   }
-  if(!(row.cut>0))strip(.048,pocket?-.129:-.025,.046,rim,'#E0D2B8')
-  strip(row.cut>0?.052:.046,rim,.029,rim+.004,'#CDB88F')
+  strip(.048,pocket?-.129:-.025,.046,rim,'#E0D2B8',row.cut>0)
+  // 아래 셋은 빛판 묶음으로 옮김(자리만 지킴)
+  for(let i=0;i<3;i++)strip(.046,rim,.029,rim+.004,'#CDB88F',true)
   neck.push(()=>{
    // 0 아래 · 1 오른쪽 · 2 위 · 3 왼쪽. 윗턱에 숨긴 빛이 내려와 아래 턱이 가장 밝다.
+   const put=(q,t,k)=>q.forEach((p,i)=>{light.p.push(...p);light.n.push(nx,0,nz);light.u.push(t[i],.5);values.push(b);aspect.push(k)})
    for(let i=0;i<4;i++){
-    const j=(i+1)%4,k0=rim+.004,A=corner(i,.029,k0),B=corner(j,.029,k0),C=corner(j,-.002,d+.0103),D=corner(i,-.002,d+.0103)
-    for(const [p,t] of [[A,0],[B,0],[C,1],[A,0],[C,1],[D,1]]){
-     light.p.push(...p);light.n.push(nx,0,nz);light.u.push(t,.5)
-     values.push(b);aspect.push(-[.92,.76,.5,.76][i])
-    }
+    const j=(i+1)%4,k0=rim+.004,o=row.cut>0?.052:.046
+    const O=corner(i,o,rim),P=corner(j,o,rim),A=corner(i,.029,k0),B=corner(j,.029,k0),C=corner(j,-.002,d+.0103),D=corner(i,-.002,d+.0103)
+    put([A,B,C,A,C,D],[0,0,1,0,1,1],-[.92,.76,.5,.76][i])
+    put([O,P,B,O,B,A],[1,1,1,1,1,1],-3)   // 샴페인 테 한 줄
    }
+   for(const {q,level} of row.stone?.values()||[])put(q,[1,1,1,1,1,1],-level)
   })
  }
  const panels=light.p.length/3
@@ -5584,8 +5589,8 @@ function buildNotes(root){
   sh.vertexShader='attribute float notePower,noteAspect;varying vec4 vOpal;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvOpal=vec4(uv*2.-1.,notePower,noteAspect);')
   sh.fragmentShader='varying vec4 vOpal;uniform float uEvening;uniform vec3 uHi9[3],uMid9[3],uLo9[3];\n'+sh.fragmentShader.replace('#include <output_fragment>',[
    // 납작한 판 안에 칸 높이의 1/4 깊이 상자를 셈으로 그림(진짜 조명·물체 추가 0)
-   'float A9=max(vOpal.w,.01),L9,h9y=0.;',
-   'if(vOpal.w<0.){L9=-vOpal.w*mix(.74,1.,vOpal.x*.5+.5);h9y=0.;}else{',
+   'float A9=max(vOpal.w,.01),L9,px9=fwidth(vOpal.y),m9=length(fwidth(vViewPosition.xy));',
+   'if(vOpal.w<0.){L9=vOpal.w<-2.?.8:-vOpal.w*mix(.74,1.,vOpal.x*.5+.5);}else{',
    ' vec3 N9=normalize(vNormal),U9=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),R9=cross(U9,N9);',
    ' vec3 E9=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);',
    ' vec3 r9=-vec3(dot(E9,R9),dot(E9,U9),max(dot(E9,N9),.05));r9.xy+=vec2(1e-4);',
@@ -5599,11 +5604,13 @@ function buildNotes(root){
    ' float c9=k9==t9.z?min(A9-abs(h9.x),1.-abs(h9.y)):1.-z9;',
    ' L9*=.90+.10*smoothstep(0.,.16,c9);',
    // 멀어서 칸이 몇 점이면 고른 색 하나(반짝거림 막음)
-   ' L9=mix(L9,.76,smoothstep(.12,.34,fwidth(vOpal.y)));',
+   ' L9=mix(L9,.76,smoothstep(.12,.34,px9));',
    '}',
    'float e9=smoothstep(0.,.35,uEvening),n9=smoothstep(.35,1.,uEvening);',
    'vec3 hi9=mix(mix(uHi9[0],uHi9[1],e9),uHi9[2],n9),mid9=mix(mix(uMid9[0],uMid9[1],e9),uMid9[2],n9),lo9=mix(mix(uLo9[0],uLo9[1],e9),uLo9[2],n9);',
    'outgoingLight=(L9<.5?lo9*(L9*2.):L9<.75?mix(lo9,mid9,(L9-.5)*4.):mix(mid9,hi9,(L9-.75)*4.))*(.92+.08*vOpal.z);',
+   // 테는 가까이서만 샴페인색. 한 점보다 가늘어지면 칸 빛과 같은 색이 되어 점선으로 끊겨 보이지 않는다
+   'if(vOpal.w<-2.)outgoingLight*=mix(vec3(.66,.58,.42),vec3(1.),smoothstep(.007,.018,m9));',
    '#include <output_fragment>'
   ].join('\n'))
  }
@@ -5613,7 +5620,7 @@ function buildNotes(root){
  const front=mesh(faces,glass,root);front.name='Courtyard.lights'
  // A diffuser uses the shadow of its own lip, not the supersampled roof map.
  function night(n){front.receiveShadow=false;}/* 밝기는 셰이더가 uEvening으로 */
- if(typeof window!=='undefined')window.NOTE195={fixtures:cellRows.length,recessed,rim:cellRows.filter(r=>r.slot).length,backMm:129,frontMm:98,trimTriangles:trim.p.length/9}
+ if(typeof window!=='undefined')window.NOTE195={cells:cellRows,fixtures:cellRows.length,recessed,rim:cellRows.filter(r=>r.slot).length,backMm:129,frontMm:98,trimTriangles:trim.p.length/9}
  function audit(errors,wall,rim){
   const distribution={},ray=new T.Raycaster(),doorTests=[],blocked=[],rimMounts=[]
   let maxError=0,wrong=0
