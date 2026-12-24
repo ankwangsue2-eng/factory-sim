@@ -8675,7 +8675,7 @@ function section12(C,level){
    else box(u,v,z,l+.019,.253,z1-z,limestone,a)
    if(current&&!gap&&l>1.5){
     box(u,v,.002,l,.277,.095,bronze,a)
-    for(let t of [.75,1.50])box(u,v,t,l,.259,.011,'#C8BBA3',a).userData.wall18={x:u,y:v,a,outer:true}
+    // 12/24: 돌 이음 줄(높이 1.1 cm, 3 mm 튀어나옴)은 화면 점보다 가늘어 가로 흰 점선으로만 보였음 — 뺌
    }
   }
  }
