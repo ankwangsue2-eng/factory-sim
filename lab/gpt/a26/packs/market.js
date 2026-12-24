@@ -3480,25 +3480,26 @@ function kitchen26(T,parent,entries,F){
   function lathe26(rings,ns,steps,square=false){
     const P=[],N=[],L=[],ix=[],levels=[],tau4=tau/4;
     const ceil=Math.ceil,lerp=(a,b,h)=>{const t=(h-a[0])/(b[0]-a[0]);return [a[1]+(b[1]-a[1])*t,(a[2]??a[1])+((b[2]??b[1])-(a[2]??a[1]))*t]};
-    for(const [keep,sides] of [[rings.map((_,i)=>i),ns],...steps]){
+    for(const [keep,sides,thin,corner] of [[rings.map((_,i)=>i),ns],...steps]){
      const n=square?4:sides,from=ix.length,exact=!levels.length,set=keep.map(i=>rings[i]);
-     const whole=n%4!==0,half=square?2:ceil(n/2),first=square?0:exact&&whole?-1:-n/4;
-     const snap=exact&&!square?tau/n:0,shift=whole?0:.5;
+     const whole=n%4!==0||corner,half=square?2:ceil(n/2),first=square?0:corner?-.5:exact&&whole?-1:-n/4;
+     const snap=(exact||corner)&&!square?tau/n:0,shift=whole?0:.5;
      const turn=i=>square?tau/8-tau4+i*tau4:(first+i)*tau/n;
      let err=exact||square?0:1-cos(Math.PI/n),miss=0;
      for(let i=0;i<rings.length;i++)if(!keep.includes(i)){
       let a=keep.filter(k=>k<i).pop(),b=keep.find(k=>k>i);const q=lerp(rings[a],rings[b],rings[i][0]);
       miss=max(miss,abs(q[0]-rings[i][1]),abs(q[1]-(rings[i][2]??rings[i][1])))
      }
-     err+=miss;
+     // thin: the back of the shoulder and the lid go too; they rise at most this far above the front.
+     err+=miss;if(thin)err=max(err,thin);
      const point=(i,[h,rx,rz],ny,alt)=>{
       const t=turn(i),x=sin(t),z=cos(t),a=square?Math.sign(x):x,b=square?Math.sign(z):z;
       P.push(a*rx*.5,h-.5,b*(rz??rx)*.5);
-      if(alt===undefined){N.push(x,ny,z);L.push(snap,-1,shift)}else{N.push(0,1,0);L.push(snap,alt,shift)}
+      if(alt===undefined){if(n===2)N.push(x*.72,ny,.69);else N.push(x,ny,z);L.push(snap,-1,shift)}else{N.push(0,1,0);L.push(snap,alt,shift)}
      };
      for(let j=1;j<set.length;j++){
       const lo=set[j-1],hi=set[j],tall=max(1e-4,hi[0]-lo[0]);
-      const lean=max(abs(lo[1]-hi[1]),abs((lo[2]??lo[1])-(hi[2]??hi[1])))/tall,sidesNow=lean>.2?n:half;
+      const lean=max(abs(lo[1]-hi[1]),abs((lo[2]??lo[1])-(hi[2]??hi[1])))/tall,sidesNow=lean>.2&&!thin?n:half;
       const k=P.length/3,slope=m=>{const o=keep[m],v=rings[max(0,o-1)],w=rings[min(o+1,rings.length-1)];return cl((v[1]-w[1])/(2*(w[0]-v[0])),-1.6,1.6)};
       for(let i=0;i<=sidesNow;i++)point(i,lo,slope(j-1));
       for(let i=0;i<=sidesNow;i++)point(i,hi,slope(j));
@@ -3506,8 +3507,7 @@ function kitchen26(T,parent,entries,F){
       for(let i=0;i<sidesNow;i++)ix.push(k+i,k+i+1,k+m+i,k+m+i,k+i+1,k+m+i+1)
      }
      const top=set.at(-1),low=set[0],k=P.length/3;
-     for(let i=0;i<n;i++)point(i,top,1,low[1]/top[1]);
-     for(let i=2;i<n;i++)ix.push(k,k+i-1,k+i);
+     if(!thin||top[1]>.3){for(let i=0;i<n;i++)point(i,top,1,low[1]/top[1]);for(let i=2;i<n;i++)ix.push(k,k+i-1,k+i)}
      levels.push({start:from,count:ix.length-from,err})
     }
     const a=new T.BufferGeometry();
@@ -3537,23 +3537,23 @@ function kitchen26(T,parent,entries,F){
     geo.setAttribute('normal',new T.Float32BufferAttribute(norm,3));geo.setIndex(ix);return geo
   }
   const flask26=[[0,.916],[.049,1],[.493,.995],[.554,.889],[.661,.257],[.91,.233],[.928,.294],[1,.279]];
-  geos.push(prism(),lathe26([[0,.44],[.23,.89],[.56,1],[.84,.84],[1,.45]],8,[[[0,1,2,3,4],6],[[0,2,3,4],6]]),
-   lathe26(flask26,8,[[[0,2,3,4,7],8],[[0,2,4,7],6],[[0,2,4,7],4]]),
+  geos.push(prism(),lathe26([[0,.44],[.23,.89],[.56,1],[.84,.84],[1,.45]],8,[[[0,1,2,3,4],6],[[0,2,3,4],6],[[0,2,4],4,.6]]),
+   lathe26(flask26,8,[[[0,2,3,4,7],8],[[0,2,4,7],6],[[0,2,4,7],4],[[0,2,4,7],4,.8],[[0,2,4,7],2,.8]]),
    lathe26([[0,.864],[.09,.95],[.88,.977],[.921,1],[1,.95]],8,[[[0,4],8],[[0,4],6],[[0,4],4]]),
-   lathe26([[0,.925,.153],[.083,.95,.67],[.417,1,1],[.838,.971,.84],[.936,1,.16],[1,1,.10]],4,[[[0,1,2,3,5],4],[[0,1,3,5],4]],true),
+   lathe26([[0,.925,.153],[.083,.95,.67],[.417,1,1],[.838,.971,.84],[.936,1,.16],[1,1,.10]],4,[[[0,1,2,3,5],4],[[0,1,3,5],4],[[0,2,3,5],4,.36]],true),
    lathe26([[0,1,1],[.72,1,1],[.947,1,.086],[1,1,.08]],4,[[[0,1,3],4]],true),
-   lathe26([[0,.47],[.42,.694],[.83,1],[1,.747]],6,[[[0,2,3],6],[[0,2,3],4]]),
+   lathe26([[0,.47],[.42,.694],[.83,1],[1,.747]],6,[[[0,2,3],6],[[0,2,3],4],[[0,2,3],4,.5]]),
    lathe26([[0,.63],[.55,1],[1,.69]],5,[[[0,1,2],4]]),
    lathe26([[0,.933],[.51,.987],[.665,.277],[1,.26]],5,[]),
    lathe26([[0,.98],[1,1]],5,[[[0,1],4]]),
    new T.PlaneGeometry(1,1).rotateX(-PI/2),prism(),
-   shell(4,[[0,.167],[.39,.72],[.76,1],[1,.025]],true),
-   lathe26([[0,.938],[.568,1],[.697,.31],[.918,.281],[.926,.348],[1,.343]],4,[[[0,1,2,5],4]],true),new T.PlaneGeometry().rotateX(-PI*.5),new T.PlaneGeometry(),mealTray(),
-   lathe26(flask26,8,[[[0,2,3,4,7],8]]));
+   lathe26([[0,.167],[.39,.72],[.76,1],[1,.025]],4,[[[0,2,3],4],[[0,2,3],4,.5]],true),
+   lathe26([[0,.938],[.568,1],[.697,.31],[.918,.281],[.926,.348],[1,.343]],4,[[[0,1,2,5],4],[[0,1,2,5],4,.6]],true),new T.PlaneGeometry().rotateX(-PI*.5),new T.PlaneGeometry(),mealTray(),
+   lathe26(flask26,8,[[[0,2,3,4,7],8],[[0,2,4,7],4,0,true],[[0,2,4,7],4,.8,true]]));
   // Small articles reach the sub-pixel steps sooner than wide ones, so the two sizes are drawn apart.
-  const small26={2:[.0925,18],3:[.112,19],4:[.2,20],9:[.12,21]};
+  const small26={2:[.0925,18],3:[.112,19],4:[.2,20],9:[.12,21],1:[.115,22],6:[.13,23],12:[.05,24]};
   for(const [g,[,k]] of Object.entries(small26))geos[k]=geos[g];
-  const names=['board','orchard','neck','tin','pouch','gable','leaves','seed','flask','jar','shadow','glass','tips','jug','shelf','back','deli','caddy','neck small','tin small','pouch small','jar small'];
+  const names=['board','orchard','neck','tin','pouch','gable','leaves','seed','flask','jar','shadow','glass','tips','jug','shelf','back','deli','caddy','neck small','tin small','pouch small','jar small','orchard small','leaves small','tips small'];
   for(const [g,shape]of geos.entries()){
    const transparent=(g===10||g===11),def={};
    if(g===0||g===11)def.PRISM=1;if(g===2||g===17||g===18)def.BOTTLE=1;if(shape.levels26){def.SPIN=1;if(shape.square26)def.SQUARE=1}if(g===4||g===20)def.SOFT=1;if(g===16)def.PLATE=1;
@@ -3602,7 +3602,7 @@ function kitchen26(T,parent,entries,F){
   const batch=()=>({parts:[],tri:0});
   // Pieces are kept largest first. fit(dot) then leaves out only those whose second side is under
   // one screen dot, so the choice follows the zoom and never the place on screen.
-  const grain26=[.032,.022,.015,.0105,.0075,.0052,.0036];
+  const grain26=[.06,.046,.032,.022,.015,.0105,.0075,.0052,.0036];
   function pack(a){
    a.cut=[];
    for(let j=0;j<a.parts.length;j++){
@@ -3788,7 +3788,7 @@ function kitchen26(T,parent,entries,F){
      for(let x of [-1,1])box(rich,x*(W/2-.063),-.003,.09,.038,.022,.772,oak,14)
     }
    }
-   pack(distant);pack(core);pack(mid);pack(rich)
+   r.distant=null;pack(core);pack(mid);pack(rich)
   }
   function addZone(r,j,z){
    const [ix,how,l,h,a,b,lo,hi,n,m,layers,gap]=z;
@@ -3901,7 +3901,7 @@ function kitchen26(T,parent,entries,F){
     }
     // Preserve the assigned slots and lean in the six-triangle distant cell.
     put(far,0,x0,V,lo+row.layout[2]*.5,row.layout[0],span-.006,row.layout[2],c,pair?35:diamond?34:33,sc,0,0,o,[n,max(1,rows),pair?2:1,pair?3:diamond?2:1]);
-    for(const a of [far,fine,extras,deco,deck,skin])pack(a);
+    for(const a of [fine,extras,deco,deck])pack(a);row.far=row.skin=null;
     row.near=heightCost(row);return
    }
    // Fit each article under the measured shelf. At an angle the projected
@@ -4098,7 +4098,7 @@ function kitchen26(T,parent,entries,F){
      row.exposed++
     }
    }
-   for(const a of [far,fine,extras,deco,deck,skin])pack(a);
+   for(const a of [fine,extras,deco,deck])pack(a);row.far=row.skin=null;
    row.near=heightCost(row)
   }
   function heightCost(z){return z.fine.tri+z.extras.tri+z.deco.tri}
@@ -4142,7 +4142,7 @@ function kitchen26(T,parent,entries,F){
   // zoom alone decides which pieces are smaller than a screen dot. Buffers cover a margin
   // around the screen and are filled again only when the view leaves that margin.
   const held=new T.Matrix4(),wide26=new T.Matrix4(),back26=new T.Matrix4(),corner=new T.Vector3();
-  let heldKey='',grain=0,farNow=false;
+  let heldKey='',grain=0;
   function covered(vp){
    back26.copy(vp).multiply(origin26).invert();
    for(let i=0;i<8;i++){
@@ -4159,8 +4159,7 @@ function kitchen26(T,parent,entries,F){
     const pers=cam.isPerspectiveCamera,span=forced??(pers?6:p[5]);
     const dot=span/(R.domElement.height||1688);
     let g=0;while(g<grain26.length&&grain26[grain26.length-1-g]<dot*(g<grain?1:.94))g++;
-    farNow=!one&&span>=(farNow?64:66);
-    const keep=grain26.length-g,key=[g,farNow,one,only,pers,Object.keys(cookMap26).length].join();
+    const keep=grain26.length-g,key=[g,one,only,pers,Object.keys(cookMap26).length].join();
     grain=g;
     for(const b of bins)b.step(dot);
     let tri=0,calls=0;
@@ -4187,11 +4186,10 @@ function kitchen26(T,parent,entries,F){
      if(cookMap26[r.num]&&r.mode==='팝업 판매대')continue;
      if(one?r.id!==one:!fr26.intersectsSphere(r.ball))continue;
      bays++;
-     if(!only){if(farNow)whole(r.distant||r.base);else{whole(r.base);send(r.trim);send(r.trim2)}}
+     if(!only){whole(r.base);send(r.trim);send(r.trim2)}
      for(let z of r.zones){
-      if(!one&&!farNow&&!fr26.intersectsSphere(z.ball))continue;
-      items+=z.items;tiers[farNow?0:2]++;
-      if(farNow){if(!only)whole(z.skin);whole(z.far);continue}
+      if(!one&&!fr26.intersectsSphere(z.ball))continue;
+      items+=z.items;tiers[2]++;
       if(!only){send(z.deck);send(z.deco)}
       whole(z.fine);send(z.extras)
      }
@@ -4527,20 +4525,26 @@ function kitchen26(T,parent,entries,F){
   }
   if(idx){for(let k of idx)p.I.push(n+k)}else p.I.push(n,n+1,n+2,n,n+2,n+3)
  }
+ // Zoomed out, a piece whose second side is under half a screen dot is left out, for every object at once.
+ let speck=0
  function panel(x,y,z,w,h,c,m=0,s=1){
+  if(speck&&min(w,h)<speck)return
   face([[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y,z+h],[x-w/2,y,z+h]],c,m,s)
  }
  function flat(x,y,z,w,d,c,m=0,s=1){
+  if(speck&&min(w,d)<speck)return
   face([[x-w/2,y+d/2,z],[x+w/2,y+d/2,z],[x+w/2,y-d/2,z],[x-w/2,y-d/2,z]],c,m,s)
  }
  function shadow(x,y,z,w,d){flat(x,y,z,w,d,'#291b15',-1)}
  function box(x,y,z,w,d,h,c,m=0,noTop=false){
   if(w<=0||d<=0||h<=0)return
+  if(speck&&w+d+h-max(w,d,h)-min(w,d,h)<speck)return
   let a=x-w/2,b=x+w/2,l=y-d/2,r=y+d/2,t=z+h
   if(!noTop)flat(x,y,t,w,d,c,m,1.035)
   panel(x,r,z,w,h,c,m,.92)
-  face([[b,r,z],[b,l,z],[b,l,t],[b,r,t]],c,m,.79)
   panel(x,l,z,w,h,c,m,.84)
+  if(speck&&min(d,h)<speck)return
+  face([[b,r,z],[b,l,z],[b,l,t],[b,r,t]],c,m,.79)
   face([[a,l,z],[a,r,z],[a,r,t],[a,l,t]],c,m,.9)
   if(L>1&&z>.15)flat(x,y,z,w,d,c,m,.67)
  }
@@ -4573,6 +4577,7 @@ function kitchen26(T,parent,entries,F){
   poly([a],z+h,c,m,1.045)
  }
  function pipe(x,y,z,u,v,h,r,c,m=0){
+  if(speck&&r*2<speck)return
   let dx=u-x,dy=v-y,dz=h-z,len=hypot(dx,dy,dz)||1,I=hypot(dx,dy),a=I?dy/I:1,b=I?-dx/I:0
   let A=[],B=[],n=L>=3?6:4
   for(let i=0;i<n;i++){let t=TAU*i/n,X=r*(a*cos(t)-b*dz/len*sin(t)),Y=r*(b*cos(t)+a*dz/len*sin(t)),Z=r*I/len*sin(t);A.push([x+X,y+Y,z+Z]);B.push([u+X,v+Y,h+Z])}
@@ -4628,16 +4633,20 @@ function kitchen26(T,parent,entries,F){
   cube.setAttribute('color',shade(72));tube.setAttribute('color',shade(tube.attributes.position.count*3))
   for(let q=0;q<24;q++)cube.attributes.color.setXYZ(q,tone[q>>2],tone[q>>2],tone[q>>2])
   for(let q=0;q<tube.attributes.position.count;q++){const v=.86+.16*tube.attributes.normal.getX(q);tube.attributes.color.setXYZ(q,v,v,v)}
-  const add=(g,p,r,s,c)=>rows[g].push([new T.Matrix4().compose(p,r,s),new T.Color(c).convertSRGBToLinear()])
+  let flight=0
+  const add=(g,p,r,s,c)=>rows[g].push([flight,new T.Matrix4().compose(p,r,s),new T.Color(c).convertSRGBToLinear()])
   const rod26=(X,Z,z,U,V,H,r,c)=>{const d=new T.Vector3(U-X,H-z,V-Z),l=d.length();if(l>.0001)add(1,new T.Vector3((X+U)/2-260,(z+H)/2+baseH,(Z+V)/2-18),new T.Quaternion().setFromUnitVectors(up,d.normalize()),new T.Vector3(r,l,r),c)}
   for(const {P} of stairs26){window.Stair1910.draw(P,{
    box:(X,Z,z,w,b,H,c)=>add(0,new T.Vector3(X-260,z+baseH+H/2,Z-18),unit,new T.Vector3(w,H,b),c==='#DCD3C4'?'#eadfcb':c),
    rod(){},
    overhead(){}/* 꺾여 올라가는 위쪽은 문 앞 참을 덮어 보여서 안 그림 */
   })
-  window.Stair1910.rails(P,rod26)}
+  window.Stair1910.rails(P,rod26);flight++}
   const mat=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false});owned.push(mat,cube,tube)
-  rows.forEach((list,g)=>{const m=new T.InstancedMesh(g?tube:cube,mat,list.length);list.forEach(([a,c],n)=>{m.setMatrixAt(n,a);m.setColorAt(n,c)});m.name=D.key+' 계단 26';m.frustumCulled=false;scene.add(m)})
+  for(let k=0;k<flight;k++)rows.forEach((all,g)=>{
+   const list=all.filter(r=>r[0]===k),geo=(g?tube:cube).clone(),m=new T.InstancedMesh(geo,mat,list.length),b=new T.Box3(),one=new T.Box3();geo.computeBoundingBox()
+   list.forEach(([,a,c],n)=>{m.setMatrixAt(n,a);m.setColorAt(n,c);b.union(one.copy(geo.boundingBox).applyMatrix4(a))})
+   geo.boundingSphere=b.getBoundingSphere(new T.Sphere());owned.push(geo);m.name=D.key+' 계단 26';scene.add(m)})
  }
  const open26=q=>{const more=stairs26.filter(s=>inside26(q[0],s.at)&&!q.slice(1).some(h=>inside26(h,s.at)));return more.length?[...q,...more.flatMap(s=>s.cut)]:q}
  for(let [i,p]of D.ground.entries()){surf('slab'+i,open26(p),baseH-.014,'#e1d9cc',1);area('edge'+i,envelope(p[0]),()=>{direct=true;for(const ring of p)rim(ring,-.23,baseH+.21,'#b0a18a',2)},'ground',0)}
@@ -6351,7 +6360,7 @@ function kitchen26(T,parent,entries,F){
  function emit(o,l){
   if(!o)return
   let dyn=o.tag==='hinge'||o.v?.kind==='drum'
-  let id=o.key+'/'+l+(dynamicKeys.has(o.tag)?'/'+hWall:'')+((o.tag==='ev'||o.tag==='esc'||o.v?.kind==='escv')?'/'+live:'')
+  let id=o.key+'/'+l+(speck?'-'+speck:'')+(dynamicKeys.has(o.tag)?'/'+hWall:'')+((o.tag==='ev'||o.tag==='esc'||o.v?.kind==='escv')?'/'+live:'')
   if(o.v?.kind==='car')id+='/'+cars
   if(!l&&o.v?.상품&&o.tag==='object')id+=overview?'/plan':'/shelf'
   if(!l&&fineKinds26.has(o.v?.kind))id+=fine26?'/의자':''
@@ -6375,7 +6384,7 @@ function kitchen26(T,parent,entries,F){
    let d=hypot(max(0,abs(o.x-x)-o.w),max(0,abs(o.y-y)-o.d))
    if(pers&&d>46&&o.tag!=='ground'&&o.tag!=='wall'&&o.tag!=='cap')continue
    let k=o.v?.kind,small=k==='grab'||k==='panic'||k==='guide'||k==='exitsign'||k==='ext'||k==='wcsign'
-   if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&!ceiling||o.tag==='hanger'&&h>64||small&&h>65)continue
+   if(o.tag==='ceiling'&&(!ceiling||d>12)||o.tag==='alarm'&&!ceiling)continue
    if(o.tag==='goods'&&overview)continue
    if(k==='stage'&&!o.v['상품']&&!underground&&x>25&&x<56&&y>13&&y<56&&o.v.label.includes('스크린')&&pitch<.69&&h<35)continue
    
@@ -6385,23 +6394,24 @@ function kitchen26(T,parent,entries,F){
   }
   return active.sort((a,b)=>a.score-b.score)
  }
+ const TU=h=>h>10?2:3
  function stream(list,mode,h){
-  fine26=mode===1&&h<=112
+  fine26=true;speck=h<45?0:h<64?.013:h<90?.019:.027
   // Zoom alone picks the finish, for every object alike: no nearest-first order, no shared allowance.
   let n=0,t=[]
   for(let a of list){
    let l=a.tag==='goods'?1:0
    if(mode===0&&['hanger','alarm','ceiling','stair'].includes(a.tag))l=1
    if(mode===1&&['sign','hang','recy','shopsign','guide','ext','fire','exitsign','wcsign','panic','grab','drum','escv','plant','car','cbench'].includes(a.v.kind))l=1
-   let U=min(a.maxL,h>65?0:h>37?1:h>10?2:3)
-   if(a.tag==='goods')U=h<10?3:h<32?2:1
-   if(mode===1&&overview&&a.v.상품)U=0
-   if(a.tag==='hinge')U=h<65?1:0
-   if(a.tag==='wall')U=h<14?2:h<29?1:0
+   let U=min(a.maxL,TU(h))
+   if(a.tag==='goods')U=h<10?3:2
+   if(a.tag==='hinge')U=1
+   if(a.tag==='wall')U=h<14?2:1
    if(mode===0&&a.tag==='esc'&&live)continue
    let item=emit(a,max(l,U))
    n+=item.n;t.push({a,item})
   }
+  speck=0
   for(let v of t)push(v.item)
   return n
  }
@@ -6420,7 +6430,7 @@ function kitchen26(T,parent,entries,F){
   stamp=key
   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
   frontX=sin(a);frontY=-cos(a)
-  cars=!underground&&h<34&&hypot(x-40,y-71)<12+h*.401;live=h<36&&!cars
+  cars=!underground&&h<34&&hypot(x-40,y-71)<12+h*.401;live=underground||h<36&&!cars
   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
   hWall=state.inside||ceiling?wc:e>.96?1.82:2.66
   // Filled a little wider than the screen: a pan inside that margin moves the camera only.
@@ -6432,7 +6442,7 @@ function kitchen26(T,parent,entries,F){
   heldKey26=still;held26=new T.Vector3(p[0],p[1],p[2]);room26=underground?1.014+min(.4,1.5/h+.03):1.014
   for(let b of batches)b.reset()
   let sz=cam.isPerspectiveCamera?min(13,h):h
-  overview=sz>43
+  overview=false
   let wallAreas=choose(site,cam,x,y,sz,e),obj=choose(objects,cam,x,y,sz,e),prod=choose(goodsList,cam,x,y,sz,e),ms=choose(motors,cam,x,y,sz,e)
   let wall=stream(wallAreas,0,sz)
   let doors=stream(ms,0,sz)
@@ -6442,7 +6452,7 @@ function kitchen26(T,parent,entries,F){
   market26.render(cam,p,vp);food26?.render(cam,p[5]);
   results={stocked:overview?obj.filter(t=>t.v.상품).length:prod.length,displays:obj.filter(t=>t.v.상품).length,overview,calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
   own26={...results};count26()
-  if(cacheSize>118000){cache.clear();cacheSize=0}
+  if(cacheSize>900000){cache.clear();cacheSize=0}
  }
  let own26=null
  function count26(){
