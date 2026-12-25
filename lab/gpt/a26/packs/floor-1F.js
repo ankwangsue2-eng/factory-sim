@@ -497,6 +497,16 @@ vec3 wall24(float room,vec2 uv){
  }`})
  const blend=solid.clone();blend.uniforms=data;blend.transparent=true;blend.depthWrite=false;blend.side=T.FrontSide
  const owned=[solid,blend,surfaces,artwork,prints,...swatches],batches=[]
+ // 2층에서 내려다볼 때: 옛 벽선에 맞춘 1층 가운데 벽의 윗부분(+5.6 m 위)이 새 벽선 밖 2층 복도로 나온 것을 자름(commons COURT26, 12/25)
+ const courtMemo26=new WeakMap(),courtFit26=!D.below26||existing?.floor12!==2?p=>p:p=>{
+  let q=courtMemo26.get(p);if(q)return q
+  const V=p.V,n=V.length/9,P=[],U=[],F=[];let hi=-1e9
+  for(let i=0;i<n;i++){const o=i*9;P.push(V[o],V[o+1],V[o+2]);U.push(V[o+3],V[o+4]);F.push(V[o+5],V[o+6],V[o+7],V[o+8]);hi=max(hi,V[o+1])}
+  const base=[...p.I],I=hi<5.6?base:window.COURT26.trimIds([[P,3],[U,2],[F,4]],base,2,5.6)
+  if(P.length===n*3&&I.length===base.length)q=p
+  else{const W=new Float32Array(P.length*3);for(let i=0;i<P.length/3;i++)W.set([P[i*3],P[i*3+1],P[i*3+2],U[i*2],U[i*2+1],F[i*4],F[i*4+1],F[i*4+2],F[i*4+3]],i*9);q={...p,V:W,I:Uint32Array.from(I)}}
+  courtMemo26.set(p,q);return q
+ }
  function makeMesh(i){
   const g=new T.BufferGeometry(),list=[]
   let b,buf,index,capV=0,capI=0,nv=0,ni=0
@@ -516,6 +526,8 @@ vec3 wall24(float room,vec2 uv){
   if(i===0)m.position.y=.004   // 정문 앞 검은 돌이 광장 바닥과 똑같은 높이라 흰 가로줄로 깨지던 것
   return {m,reset(){list.length=0;nv=ni=0},mark(){return list.length},back(k){list.length=k;nv=ni=0;for(const p of list){nv+=p.V.length/9;ni+=p.I.length}},add(p){
    if(!p||!p.I.length)return
+   p=courtFit26(p)
+   if(!p.I.length)return
    list.push(p);nv+=p.V.length/9;ni+=p.I.length
   },end(){
    room(nv,ni*(i===2?2:1))
