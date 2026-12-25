@@ -2496,6 +2496,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   const groups=[];
   let base=0;
   for(const r of ranges10){
+    {const b=p.items.find(([k])=>k===r[0])?.[1]?.box;if(b){r[3]=(b[0]+b[2])/2;r[4]=(b[1]+b[3])/2}}   // 상품 자리는 늘 가구 자리에서(12/25: 표에 따로 적혀 있어 매대만 옮겨졌음)
     const [id,key,f,x,y,a,w,d,H,,,cells]=r,ca=cos(a),sa=sin(a);
     const set={key,sa,ca,sphere:new T.Sphere(new T.Vector3(x,H*.5,-y),hypot(w,d,H+1)*.55),parts:[]};
     groups.push(set);
