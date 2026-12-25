@@ -31,8 +31,8 @@ async ([floors,PORT,outside])=>{
        if(z.length===4&&(near(z[0],z[1])||near(z[2],z[3])||near((z[0]+z[2])/2,(z[1]+z[3])/2))&&Math.hypot(z[2]-z[0],z[3]-z[1])>.004)O_.cut[h].push([...z.map(r2),q])}}}}})
   return out}
  const L=JYP_DATA.levels
- if(outside){const u=slice(building.root,L.slice(0,17).map((h,i)=>[(i+1)+'F',h]),false);for(const k in u)await post('out_'+k,u[k])
-  await post('curve',{outer:JYP_DATA.outer,inner:JYP_DATA.inner,levels:L,bay17:ANS17.bay,passage:JYP_DATA.passage,arch:JYP_DATA.arch,bays:window.ANS_BAYS14?.rows||null,storefront:Object.keys(window).filter(k=>/ANS|BAY|FACADE|WINDOW/.test(k))})}
+ if(outside){const u=slice(building.root.parent,L.slice(0,17).map((h,i)=>[(i+1)+'F',h]),false);for(const k in u)await post('out_'+k,u[k])
+  await post('curve',{cells:(window.NOTE195?.cells||[]).map(c=>[c.x,-c.z,c.lo,c.hi,c.w]),outer:JYP_DATA.outer,inner:JYP_DATA.inner,levels:L,bay17:ANS17.bay,passage:JYP_DATA.passage,arch:JYP_DATA.arch,bays:window.ANS_BAYS14?.rows||null,storefront:Object.keys(window).filter(k=>/ANS|BAY|FACADE|WINDOW/.test(k))})}
  const got=[]
  for(const k of floors){
   const q=await enterFloor(k);if(!q){await post('in_'+k,{err:'못 들어감'});continue}

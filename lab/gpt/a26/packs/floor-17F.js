@@ -317,6 +317,8 @@ window.Vip17=function(C,d,info){
   for(const i of [10,11])slab(room[i],.013,wc);
   tile(6.8,67.855,.018,2.6,.95,'#2b2522');
   function partition(x,y,u,v,mat,top,th=.08){
+   // 휜 유리에 닿는 끝은 곡선 안으로(1~3 cm 나와 있었음, 12/25). 곡면을 따라가는 얇은 벽(3.8 cm)은 그대로
+   if(th>.04&&window.fitLine26?.trim){const n=hypot(u-x,v-y),a=atan2(v-y,u-x),[X,Y,L]=window.fitLine26.trim((x+u)/2,(y+v)/2,a,n,th,true);if(abs(L-n)>.002){x=X-cos(a)*L/2;y=Y-sin(a)*L/2;u=X+cos(a)*L/2;v=Y+sin(a)*L/2}}
    let l=hypot(u-x,v-y);
    frame((x+u)/2,(y+v)/2,atan2(v-y,u-x),()=>{
     const wood=mat==='M05'?'M06':mat==='M21'?nut:null;
