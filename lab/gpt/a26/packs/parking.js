@@ -5564,7 +5564,10 @@ MK('기둥');
      face(A.paint,[NP(i,-LW+.43,.024),NP(i+1,-LW+.43,.024),NP(i+1,-LW+.56,.024),NP(i,-LW+.56,.024)],nU,'#E8B838')
      face(A.solid,[NP(i,-LW),NP(i+1,-LW),NP(i+1,LW),NP(i,LW)],nU,fin(COL.ramp,'바닥'),5,[[-LW/2.4,S[i]/2.4],[-LW/2.4,S[i+1]/2.4],[LW/2.4,S[i+1]/2.4],[LW/2.4,S[i]/2.4]]);
      for(const sd of [-1,1]){const vi=sd*(LW-CB),vo=sd*LW,vw=sd*HW;const nx=-uz*sd,nz=ux*sd;const lim=WLIM[sd];
-      const ta=Math.max(0,(lim[0]-S[i])/Math.max(ds,1e-6)),tb=Math.min(1,(lim[1]-S[i])/Math.max(ds,1e-6));
+      let ta=Math.max(0,(lim[0]-S[i])/Math.max(ds,1e-6)),tb=Math.min(1,(lim[1]-S[i])/Math.max(ds,1e-6));
+      /* 지하3층 동남 환기 샤프트 방: 굽은 난간벽이 방 모서리를 뚫고 들어왔음 → 방 벽에서 끊음(12/25 눈검사 I2) */
+      if(F.n==='B3'&&Math.abs(Y[i])<2.8){const inV=t=>{const q=IP(i,t,sd*(LW+HW)/2,0);return q[0]>344.9&&q[0]<350.2&&q[2]>53.7&&q[2]<59};
+       let a_=null,b_=null;for(let k=0;k<=40;k++){const t=ta+(tb-ta)*k/40;if(!inV(t)){a_??=t;b_=t}}if(a_===null)continue;ta=a_;tb=b_}
       for(const [c0,c1] of [[0,Math.min(1,ta)],[Math.max(0,tb),1]])if(c1-c0>1e-4){const sA_=S[i]+ds*c0,sB_=S[i]+ds*c1;face(A.solid,[IP(i,c0,vo,0),IP(i,c1,vo,0),IP(i,c1,vw,0),IP(i,c0,vw,0)],nU,fin(COL.ramp,'바닥'),5,[[vo/2.4,sA_/2.4],[vo/2.4,sB_/2.4],[vw/2.4,sB_/2.4],[vw/2.4,sA_/2.4]])}/* 벽을 뺀 끝 자리 = 판 그대로(t09 홈 직각 유지) */
       if(tb-ta<1e-4)continue;const NA=(v,dy)=>IP(i,ta,v,dy),NB=(v,dy)=>IP(i,tb,v,dy);
       face(A.solid,[NA(vi,CH),NB(vi,CH),NB(vo,CH),NA(vo,CH)],nU,Math.floor((S[i]+S[i+1])/4)%2?COL.curb:PAL.yellow)/* 연석 윗면 노랑 띠 2 m씩(눈검사 10차 D45 78 — 낮게 봐도 경사 따라 오르는 줄이 보이게, 삼각형 추가 0) */;face(A.solid,[NA(vi,0),NB(vi,0),NB(vi,CH),NA(vi,CH)],[-nx,0,-nz],COL.curb);
