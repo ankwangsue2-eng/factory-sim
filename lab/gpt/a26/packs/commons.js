@@ -8015,10 +8015,13 @@ function section12(C,level){
     }
    }
    if(x===D[0][0]&&y===D[0][1])phase=-total
-   const run=phase+total
+   const run=phase+total,posts26=priv?[]:[...open25({x:xc,y:yc,a,L:length})]
    for(let q=ceil((run-.000001)/A.step)*A.step;q<run+length-.000001;q+=A.step){
     const t=(q-run)/length
     if(total+q-run<.21||u===A.west&&v===A.south&&length-q+run<.21)continue
+    // 막힌 벽(메운 벽·개인실 벽) 앞에는 유리가 없으니 창틀 막대도 세우지 않음(12/25 눈검사 I2)
+    const postY=y+(v-y)*t
+    if(priv||postY>69&&postY<72.72/* 17층 팬트리 곡면 벽 */||!posts26.some(e=>hypot(x+(u-x)*t-e.x,postY-e.y)<=e.L/2+.05))continue
     box(x+(u-x)*t,y+(v-y)*t,z0,.07,.09,z1-z0,'#6B5A48',a)
     bars++
    }
@@ -9225,6 +9228,14 @@ function section12(C,level){
   const fill26=C.mtl(f===13||f===14?WALLS:limestone).clone()
   fill26.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=.68;')}
   fill26.customProgramCacheKey=()=>'fill26'
+  // 2~7층: 건물 겉면 쪽은 바깥 돌벽과 같은 밝기라야 한 벽으로 보임(안쪽 면만 낮춤) — 겉면인지는 uv.x로 적어 둠(12/25 눈검사 I1)
+  if(f>=2&&f<=7){
+   fill26.onBeforeCompile=sh=>{
+    sh.vertexShader='varying float skin26;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nskin26=uv.x;')
+    sh.fragmentShader='varying float skin26;\n'+sh.fragmentShader.replace('#include <aomap_fragment>','#include <aomap_fragment>\nif(skin26<.5)reflectedLight.indirectDiffuse*=.68;')
+   }
+   fill26.customProgramCacheKey=()=>'fill26skin'
+  }
   for(let p of data.solids){
    // 14층 계단 옆 50 mm 메움은 돌벽이 끝나는 유리 경계부터만 남긴다.
    // 원 도면은 수정하지 않는다. 잘린 교점은 양쪽 모두 외곽선의 원래 선분 위에 둔다.
@@ -9265,8 +9276,28 @@ function section12(C,level){
      box((l+r)/2,(b+t)/2,1.34/* 라운지 쪽 붉은 허리벽이 안으로 비치지 않게 */,r-l-2*g+.02,t-b-2*g+.02,.02,'#3A3D40')
     }
    }
+   // 2~7층: 메움의 바깥면이 건물 겉면과 0.4 mm 차이로 겹쳐, 자른 자리 아래 1 m가 세로 줄·점무늬로 깨졌음 → 겉면 쪽 꼭짓점만 4 mm 밖으로(12/25 눈검사)
+   if(f>=2&&f<=7)p=p.map(ring=>ring.map(([x,y])=>{
+    for(let i=0;i<outside.length;i++){
+     const [u,v]=outside[i],[U,V]=outside[(i+1)%outside.length],X=U-u,Y=V-v,L=hypot(X,Y);if(L<1e-6)continue
+     const t=((x-u)*X+(y-v)*Y)/L,d=((x-u)*Y-(y-v)*X)/L
+     if(t<-.002||t>L+.002||abs(d)>.006)continue
+     const k=pip((u+U)/2+Y/L*.03,(v+V)/2-X/L*.03,outside)?-1:1
+     return [x+Y/L*k*(.004-d*k),y-X/L*k*(.004-d*k)]
+    }
+    return [x,y]
+   }))
    const volume=new T.ExtrudeGeometry(shape20(p),{depth:wallTop18-.015,bevelEnabled:false,steps:1})
    volume.rotateX(-a90);volume.translate(0,h+.015,0)
+   if(f>=2&&f<=7){
+    const P=volume.attributes.position,uv=volume.attributes.uv
+    const skin=i=>{const x=P.getX(i),y=-P.getZ(i);return outside.some(([u,v],k)=>{const [U,V]=outside[(k+1)%outside.length],X=U-u,Y=V-v,L=hypot(X,Y);if(L<1e-6)return false
+     const t=((x-u)*X+(y-v)*Y)/L;return t>-.01&&t<L+.01&&abs((x-u)*Y-(y-v)*X)/L<.012})}
+    for(let i=0;i<P.count;i+=3){
+     const flat=abs(P.getY(i)-P.getY(i+1))+abs(P.getY(i)-P.getY(i+2))<.001,on=!flat&&skin(i)&&skin(i+1)&&skin(i+2)?1:0
+     for(let j=0;j<3;j++)uv.setXY(i+j,on,0)
+    }
+   }
    if(piles26){
     const lid26=new T.ShapeGeometry(shape20(p))
     lid26.rotateX(-a90);lid26.translate(0,h+wallTop18+.001,0)

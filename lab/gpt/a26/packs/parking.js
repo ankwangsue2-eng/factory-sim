@@ -5572,7 +5572,10 @@ MK('기둥');
      face(A.paint,[NP(i,-LW+.43,.024),NP(i+1,-LW+.43,.024),NP(i+1,-LW+.56,.024),NP(i,-LW+.56,.024)],nU,'#E8B838')
      face(A.solid,[NP(i,-LW),NP(i+1,-LW),NP(i+1,LW),NP(i,LW)],nU,fin(COL.ramp,'바닥'),5,[[-LW/2.4,S[i]/2.4],[-LW/2.4,S[i+1]/2.4],[LW/2.4,S[i+1]/2.4],[LW/2.4,S[i]/2.4]]);
      for(const sd of [-1,1]){const vi=sd*(LW-CB),vo=sd*LW,vw=sd*HW;const nx=-uz*sd,nz=ux*sd;const lim=WLIM[sd];
-      const ta=Math.max(0,(lim[0]-S[i])/Math.max(ds,1e-6)),tb=Math.min(1,(lim[1]-S[i])/Math.max(ds,1e-6));
+      let ta=Math.max(0,(lim[0]-S[i])/Math.max(ds,1e-6)),tb=Math.min(1,(lim[1]-S[i])/Math.max(ds,1e-6));
+      /* 지하3층 동남 환기 샤프트 방: 굽은 난간벽이 방 모서리를 뚫고 들어왔음 → 방 벽에서 끊음(12/25 눈검사 I2) */
+      if(F.n==='B3'&&Math.abs(Y[i])<2.8){const inV=t=>{const q=IP(i,t,sd*(LW+HW)/2,0);return q[0]>344.9&&q[0]<350.2&&q[2]>53.7&&q[2]<59};
+       let a_=null,b_=null;for(let k=0;k<=40;k++){const t=ta+(tb-ta)*k/40;if(!inV(t)){a_??=t;b_=t}}if(a_===null)continue;ta=a_;tb=b_}
       for(const [c0,c1] of [[0,Math.min(1,ta)],[Math.max(0,tb),1]])if(c1-c0>1e-4){const sA_=S[i]+ds*c0,sB_=S[i]+ds*c1;face(A.solid,[IP(i,c0,vo,0),IP(i,c1,vo,0),IP(i,c1,vw,0),IP(i,c0,vw,0)],nU,fin(COL.ramp,'바닥'),5,[[vo/2.4,sA_/2.4],[vo/2.4,sB_/2.4],[vw/2.4,sB_/2.4],[vw/2.4,sA_/2.4]])}/* 벽을 뺀 끝 자리 = 판 그대로(t09 홈 직각 유지) */
       if(tb-ta<1e-4)continue;const NA=(v,dy)=>IP(i,ta,v,dy),NB=(v,dy)=>IP(i,tb,v,dy);
       face(A.solid,[NA(vi,CH),NB(vi,CH),NB(vo,CH),NA(vo,CH)],nU,Math.floor((S[i]+S[i+1])/4)%2?COL.curb:PAL.yellow)/* 연석 윗면 노랑 띠 2 m씩(눈검사 10차 D45 78 — 낮게 봐도 경사 따라 오르는 줄이 보이게, 삼각형 추가 0) */;face(A.solid,[NA(vi,0),NB(vi,0),NB(vi,CH),NA(vi,CH)],[-nx,0,-nz],COL.curb);
@@ -9769,6 +9772,29 @@ function vertical1910(){
  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.78,metalness:.02})
  const geo=[new T.BoxGeometry(1,1,1),new T.CylinderGeometry(1,1,1,8)]
  const up=new T.Vector3(0,1,0)
+ // 아래층으로 내려가는 계단 통은 바닥의 계단 구멍으로 들여다보이는 만큼만 그림. 그대로 두면 바깥벽 너머 땅속에 베이지색 상자가 매달려 보였음(12/25 눈검사 I2, 지상층 wells26 과 같은 방법)
+ const under=mat.clone(),wells=holes.map(([x,z,u,v])=>new T.Vector4(x,z,u,v))
+ if(wells.length)under.onBeforeCompile=sh=>{
+  sh.uniforms.wells={value:wells}
+  sh.vertexShader='varying vec3 wellAt;\n'+sh.vertexShader.replace('#include <project_vertex>',`
+   #include <project_vertex>
+   vec4 wellP=vec4(transformed,1.);
+   #ifdef USE_INSTANCING
+    wellP=instanceMatrix*wellP;
+   #endif
+   wellP=modelMatrix*wellP;
+   vec3 wellEye=isOrthographic?vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]):cameraPosition-wellP.xyz;
+   wellAt=vec3(0.,0.,-1.);
+   if(wellP.y<0.&&wellEye.y>0.&&(isOrthographic||cameraPosition.y>0.))wellAt=vec3(wellP.xz+wellEye.xz*(-wellP.y)/max(wellEye.y,.02),-wellP.y);
+  `)
+  sh.fragmentShader='varying vec3 wellAt;uniform vec4 wells['+wells.length+'];\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+   #include <clipping_planes_fragment>
+   if(wellAt.z>.03){
+    bool open=false;
+    for(int i=0;i<${wells.length};i++){vec4 r=wells[i];if(wellAt.x>r.x-.03&&wellAt.x<r.z+.03&&wellAt.y>r.y-.03&&wellAt.y<r.w+.03)open=true;}
+    if(!open)discard;
+   }`)
+ }
  const append=(g,x,z,y,sx,sy,sz,col,rot=new T.Quaternion())=>{
   const a=batches[layer];(a[g]??=[]).push([new T.Matrix4().compose(new T.Vector3(x,y,z),rot,new T.Vector3(sx,sy,sz)),new T.Color(col).convertSRGBToLinear()])
  }
@@ -9787,7 +9813,7 @@ function vertical1910(){
   lower.push({id:path.id,box:path.box,up:path.up,down:path.down,holes:path.holes,pass:path.pass,metrics})
  }
  for(const [k,parts] of batches.entries())parts.forEach((rows,g)=>{
-   const b=new T.InstancedMesh(geo[g],mat,rows.length)
+   const b=new T.InstancedMesh(geo[g],k?mat:under,rows.length)
    b.name=LEVEL+' 계단 '+(k?'상부':'수직 연결')
    rows.forEach(([matrix,color],n)=>{b.setMatrixAt(n,matrix);b.setColorAt(n,color)})
    b.frustumCulled=false;b.matrixAutoUpdate=false;b.receiveShadow=true
