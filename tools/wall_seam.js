@@ -6,13 +6,16 @@
 //  ③ 턱   : 벽·마감판 끝이 옆 벽 앞면 밖으로 12 mm~12 cm 삐져나온 것
 //  ④ 높이 : 맞닿은 두 마감판(또는 두 벽)의 윗선이 8 mm~25 cm 다른 것
 const fs=require('fs'),path=require('path'),{abs,hypot,sin,cos,atan2,PI,min,max,floor,round,ceil}=Math
+const SIDE=process.argv.includes('--side') // 곁틈: 문틀·칸막이 문·유리벽·진열장과 벽 사이 5 mm~10 cm
+const DEEP=SIDE?.05:.2 // 이만큼 더 깊어야 틈으로 침(가구 뒤 얕은 틈까지)
 const V=process.argv.includes('-v'),files=process.argv.slice(2).filter(a=>a!=='-v'&&!a.startsWith('--'))
 const allow=(()=>{try{return JSON.parse(fs.readFileSync(path.join(__dirname,'wall_seam_ok.json'),'utf8'))}catch(e){return{}}})()
 function load(f){
- const WH=/_B1/.test(f)?2.6:2.9 // 지하 1층 벽 윗선 2.66 m
+ const WH=/_B1/.test(f)?2.6:/_B/.test(f)?2.35:2.9 // 벽 윗선: 지하 1층 2.66, 지하 2~5층 2.4 m
  const low15=/_15F/.test(f) // 15층은 벽이 늘 1.2 m
  const d=JSON.parse(fs.readFileSync(f,'utf8')),S=[[],[],[]]
- for(const [x,z,X,Z,h,fv,id,nx,nz,y0,y1,al]of d.out){
+ for(let [x,z,X,Z,h,fv,id,nx,nz,y0,y1,al]of d.out){
+  if(/_B1/.test(f)&&/shell|prop/.test(d.names[id][0])){nx=-nx;nz=-nz} // 지하 1층 벽은 면이 뒤집혀 있음(양면으로 그림)
   const n=d.names[id],L=hypot(X-x,Z-z);if(L<.002)continue
   const glass=n[4]||al<0,wall=low15?/마감/.test(n[0])&&y0<.1&&y1>1.15:y0<.6&&y1>1.9&&(y1-y0>1.4)
   // 앞벽 낮추기: 1~4 = 그 방향 벽(1.2 m로), 5~8 = 문 위 벽, 13~16 = 걸린 것
@@ -57,27 +60,27 @@ function fan(S,idx,ox,oz,a0,a1,step,R,off){
 function slits(S,F,ox,oz,a0,step,cb,at,fine){
  const {D,W,n}=F
  for(let i=1;i<n;i++){
-  if(!(D[i]>D[i-1]+.2)||W[i-1]<0||!S[W[i-1]].wall)continue
+  if(!(D[i]>D[i-1]+DEEP)||W[i-1]<0||!S[W[i-1]].wall)continue
   const A=i-1,ax=ox+D[A]*cos(a0+A*step),az=oz+D[A]*sin(a0+A*step)
   for(let j=i+1;j<n;j++){
    const bx=ox+D[j]*cos(a0+j*step),bz=oz+D[j]*sin(a0+j*step),g=hypot(bx-ax,bz-az)
    if((j-A)*step*D[A]>.6)break
    const face=(k)=>{const s=S[W[k]];return cos(a0+k*step)*s.nx+sin(a0+k*step)*s.nz<.02}/* 벽 속에서 본 것은 뺌 */
-   if(W[j]>=0&&g<.4&&D[j]<D[j-1]-.1&&S[W[j]].wall&&face(A)&&face(j)){
+   if(W[j]>=0&&g<.4&&D[j]<D[j-1]-DEEP/2&&S[W[j]].wall&&face(A)&&face(j)){
     // 사이 선들이 정말 두 끝을 잇는 줄보다 0.2 m 넘게 뒤로 가나
-    let deep=true;for(let k=i;k<j;k++){const t=(k-A)/(j-A);if(D[k]<D[A]*(1-t)+D[j]*t+.2){deep=false;break}}
+    let deep=true;for(let k=i;k<j;k++){const t=(k-A)/(j-A);if(D[k]<D[A]*(1-t)+D[j]*t+DEEP){deep=false;break}}
     // 거의 나란히 스친 선: 뒤에 맞은 면이 양 끝 가운데 하나와 같은 면이면 틈이 아님
     if(deep)for(let k=i;k<j&&deep;k++){const m=S[W[k]];if(m)for(const [X,Z]of [[ax,az],[bx,bz]]){const t=max(0,min(m.L,(X-m.x)*m.u+(Z-m.z)*m.v));if(hypot(m.x+t*m.u-X,m.z+t*m.v-Z)<.012)deep=false}}
     if(deep&&g>.003){const p=at(ax,az,ox,oz),q=p&&at(bx,bz,ox,oz);if(q&&p){const G=fine?fine(a0+A*step,a0+j*step):g;if(G>.003)cb((ax+bx)/2,(az+bz)/2,min(g,G),p,q)}}
     break
    }
-   if(W[j]>=0&&D[j]<D[A]+.2)break
+   if(W[j]>=0&&D[j]<D[A]+DEEP)break
   }
  }
 }
 // 찾은 틈을 120배 촘촘히 다시 재서 진짜 벌어진 폭(비스듬히 스친 선이 부풀린 값이 아닌)을 낸다
 const finer=(S,I,ox,oz,R,off)=>(a,b)=>{const n=160,st=(b-a)/n,F=fan(S,I,ox,oz,a,b,st,R,off),D=F.D,m=F.n;let best=0
- for(let i=1;i<m;i++)if(D[i]>D[i-1]+.15){for(let j=i;j<m;j++)if(D[j]<D[i-1]+.15||j===m-1){const p=a+(i-1)*st,q=a+j*st;best=max(best,hypot(D[i-1]*cos(p)-D[j]*cos(q),D[i-1]*sin(p)-D[j]*sin(q)));i=j;break}}
+ for(let i=1;i<m;i++)if(D[i]>D[i-1]+DEEP*.75){for(let j=i;j<m;j++)if(D[j]<D[i-1]+DEEP*.75||j===m-1){const p=a+(i-1)*st,q=a+j*st;best=max(best,hypot(D[i-1]*cos(p)-D[j]*cos(q),D[i-1]*sin(p)-D[j]*sin(q)));i=j;break}}
  return best}
 function pip(x,z,P){let r=false;for(let i=0,j=P.length-1;i<P.length;j=i++){const [a,b]=P[i],[c,d]=P[j];if((b>z)!=(d>z)&&x<(c-a)*(z-b)/(d-b)+a)r=!r}return r}
 // 카메라 방위 0~7(45°씩): 낮아지는 벽 방향
@@ -88,7 +91,12 @@ function check(f){
  // 벽으로 칠 것: 바닥부터 2.9 m 넘게 서고 0.35 m 넘게 이어진 면(진열장·유리 살·에스컬레이터 뺌). 띠는 뒤 마감판이 이어지면 벽
  const solidAt=(S,near,x,z,off,ox,oz)=>{let r=null;for(const i of near(x,z,.05)){const s=S[i];if(!vis(s,x-ox,z-oz)||s.esc||s.glass||off&&s.low&&off[s.low]||s.y0>.6||!s.tall||s.L<.35)continue
    const t=max(0,min(s.L,(x-s.x)*s.u+(z-s.z)*s.v));if(hypot(s.x+t*s.u-x,s.z+t*s.v-z)<.009){if(s.skin)return s;r=r||s}}return r}/* 마감판이 있으면 마감판으로 */
+ const sideAt=(S,near,x,z,off,ox,oz)=>{let r=null;for(const i of near(x,z,.05)){const s=S[i];if(!vis(s,x-ox,z-oz)||s.esc||s.y0>.35||s.y1-s.y0<1.4||s.y1<1.75)continue
+   const t=max(0,min(s.L,(x-s.x)*s.u+(z-s.z)*s.v));if(hypot(s.x+t*s.u-x,s.z+t*s.v-z)<.004&&(!r||s.tall&&!r.tall))r=s}return r}
+ // 두 면이 실제로 떨어진 거리(비스듬히 본 폭이 아니라)
+ const apart=(a,b)=>{const d=(p,q,s)=>{const t=max(0,min(s.L,(p-s.x)*s.u+(q-s.z)*s.v));return hypot(s.x+t*s.u-p,s.z+t*s.v-q)};return min(d(a.x,a.z,b),d(a.X,a.Z,b),d(b.x,b.z,a),d(b.X,b.Z,a))}
  const add=(kind,x,z,g,a,b,h,st)=>{
+  if(SIDE){g=min(g,apart(a,b));if(kind!=='틈'||g<.005||g>.1||!(a.tall&&!a.glass)&&!(b.tall&&!b.glass)||(a.tall&&!a.glass)&&(b.tall&&!b.glass))return}
   if(kind==='틈'&&st==='낮춤'&&!(a.skin&&b.skin)&&(g>.06||!a.skin&&!b.skin))return // 낮아진 벽 위로 보이는 것(벽 두께만큼)은 틈이 아님
   if(ok.some(o=>hypot(o[0]-x,o[1]-z)<(o[2]||.4))){out.예외++;return}
   const k=round(x/.35)+','+round(z/.35);let c=null
@@ -111,10 +119,10 @@ function check(f){
    for(let q=0;q<8;q++){
     const a=q*PI/4+.13,ox=x-cos(a)*.62,oz=z-sin(a)*.62,I=from(ox,oz,1.9);if(!I)continue
     const st=.0022,w=.42
-    for(const off of h===2?states:[null]){
+    for(const off of h===2&&!SIDE?states:[null]){
      if(off){// 이 선 방향(a)을 보는 카메라는 반대쪽(a+π)에 있다. 그 카메라에서 낮아지는 벽만 뺀다
       if(cos(a+PI-off.q*PI/4)<.6)continue}
-     const F=fan(S,I,ox,oz,a-w,a+w,st,1.9,off);slits(S,F,ox,oz,a-w,st,(X,Z,g,A,B)=>{if(hypot(X-x,Z-z)<.45&&A.inC)add('틈',X,Z,g,A,B,h,off?'낮춤':'섬')},(p,q,X0,Z0)=>solidAt(S,near,p,q,off,X0,Z0),finer(S,I,ox,oz,1.9,off))
+     const F=fan(S,I,ox,oz,a-w,a+w,st,1.9,off);slits(S,F,ox,oz,a-w,st,(X,Z,g,A,B)=>{if(hypot(X-x,Z-z)<.45&&A.inC)add('틈',X,Z,g,A,B,h,off?'낮춤':'섬')},(p,q,X0,Z0)=>(SIDE?sideAt:solidAt)(S,near,p,q,off,X0,Z0),finer(S,I,ox,oz,1.9,off))
     }
    }
   }
@@ -122,9 +130,9 @@ function check(f){
   const xs=S.map(s=>s.x),zs=S.map(s=>s.z);let x0=1e9,x1=-1e9,z0=1e9,z1=-1e9;for(const s of S)if(s.inC){x0=min(x0,s.x);x1=max(x1,s.x);z0=min(z0,s.z);z1=max(z1,s.z)}
   for(let x=x0+.71;x<x1;x+=1.5)for(let z=z0+.67;z<z1;z+=1.5){
    const I=from(x,z,6);if(!I)continue
-   for(const off of h===2?[null,states[2],states[4],states[6],states[8]]:[null]){
+   for(const off of h===2&&!SIDE?[null,states[2],states[4],states[6],states[8]]:[null]){
     const c=off?off.q*PI/4+PI:0,a0=off?c-PI/4:-PI,a1=off?c+PI/4:PI,F=fan(S,I,x,z,a0,a1,.0035,R,off)
-    slits(S,F,x,z,a0,.0035,(X,Z,g,A,B)=>{if(g>.02&&A.inC)add('틈',X,Z,g,A,B,h,off?'낮춤':'섬')},(p,q,X0,Z0)=>solidAt(S,near,p,q,off,X0,Z0),finer(S,I,x,z,6,off))
+    slits(S,F,x,z,a0,.0035,(X,Z,g,A,B)=>{if(g>.02&&A.inC)add('틈',X,Z,g,A,B,h,off?'낮춤':'섬')},(p,q,X0,Z0)=>(SIDE?sideAt:solidAt)(S,near,p,q,off,X0,Z0),finer(S,I,x,z,6,off))
    }
   }
   // ③ 삐져나온 끝 · ④ 윗선 (서 있는 벽·마감판만, 1.1 m에서)
@@ -138,7 +146,9 @@ function check(f){
       if(E<.012&&s.id===o.id&&abs(s.y1-o.y1)>.008&&!(abs(min(s.y1,o.y1)-3.5)<.002&&abs(max(s.y1,o.y1)-3.554)<.003)/* 13층 글판 뒤를 파낸 벽: 위 5.4 cm 조각을 따로 그림 */&&abs(s.y1-o.y1)<.25)add('높이',x,z,abs(s.y1-o.y1),s,o,h,'섬')
       if(abs(c)<.3||!o.one||!s.one)continue
       const k=((o.x-x)*o.v-(o.z-z)*o.u)/c*D,w=((o.x-x)*s.v-(o.z-z)*s.u)/c // 끝에서 상대 면까지(음수 = 이미 지나침)
-      if(k<-.012&&k>-.12&&w>.02&&w<o.L-.02&&(s.u*o.nx+s.v*o.nz)*D>0)add('턱',x,z,-k,s,o,h,'섬')
+      if(k<-.012&&k>-.12&&w>.02&&w<o.L-.02&&(s.u*o.nx+s.v*o.nz)*D>0
+       // 끝이 다른 벽 면에 닿아 있거나(맞댄 줄) 벽 속이면 안 보임
+       &&![...near(x,z,.05)].some(q=>{const m=S[q];if(m===s||!plain(m)||hypot(m.x-x,m.z-z)<.01||hypot(m.X-x,m.Z-z)<.01)return false;const t=(x-m.x)*m.u+(z-m.z)*m.v;return t>0&&t<m.L&&abs((x-m.x)*m.v-(z-m.z)*m.u)<.002}))add('턱',x,z,-k,s,o,h,'섬')
      }}})
   }
  }
