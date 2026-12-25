@@ -205,6 +205,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   ;[x,y]=q.지킴이
   cyl(x,y,.027,.19,.045,metal);cyl(x,y,.072,.033,.429,dark);cyl(x,y,.501,.212,.066,teal)
  }
+ const back26=[] // 창가에 등을 댄 벽 유리 진열장(뒤판이 바깥 유리에서 보임)
  for(const [key,x,y,z,A,w0,t0,uv,title,author,year,owner,tag,line,lights,how]of d.pictures20){
   // Keep the proportions of the picture itself when the plan size would squeeze it by more than a tenth.
   const own=uv[2]/uv[3],off20=abs(w0/t0/own-1)>.1,w=off20?Math.sqrt(w0*t0*own):w0,t=off20?w/own:t0
@@ -225,6 +226,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   b(0,off,z-t/2-frame*.49,w+frame,.022,t+frame,brass)
   if(glass){
    let panel=max(w+.171,key.includes('-K')?.537:.565)
+   if(f===11&&abs(x-40)>35.5&&sin(a)*(x-40)<-.9)back26.push([x,y,a,panel])
    b(0,-.083,.03,panel,.364,.63,walnut);b(0,-.11,.66,panel,.052,1.637,bg)
    b(0,.124,.66,panel,.011,1.638,C.glass('#D7E9E9',.097))
    b(0,.001,2.298,panel,.289,.052,walnut);b(0,.089,2.272,panel-.068,.038,.026,light)
@@ -255,6 +257,30 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
    for(let i of [-1,1]){c(i*L*.5,.706,.024,.069,.02,brass);c(i*L*.5,.706,.044,.014,.374,brass)}
    b(0,.706,.394,L,.017,.017,'#91554A')
   }
+ }
+ // 12/25 F4: 11층 창가 벽 유리 진열장 뒤판 — 밖 모형(tools/inside26.py posters)에만 있던 전시 안내 그림을 층 안에도 같은 자리·같은 크기·같은 모양으로.
+ // 붙은 장(사이 0.2 m 안)을 한 장으로 묶고, 밖에서 볼 때 왼쪽부터 차례로. 전시 이름은 gallery20 그대로.
+ if(back26.length){
+  const name26=id=>(d.gallery20.find(q=>q.id===id)||{}).주제||''
+  const T26=[[name26('11F-32'),'작은 전시실 3','#264A5C','#7EA4A0','#DEC496'],[name26('11F-31'),'작은 전시실 1','#5C3026','#C4784E','#EED6AA'],
+   [name26('11F-36'),'큰 전시실','#284638','#708E68','#E2D6B2'],['빛과 움직임','미디어아트관','#2C284E','#7662A0','#ECBC8C']]
+  const along=r=>abs(sin(r[2]))>.5?r[1]*sin(r[2]):r[0]*-cos(r[2]),runs=[] // 벽 따라 자리(밖에서 볼 때 오른쪽이 +… 왼쪽부터 = 큰 값부터)
+  for(const r of back26.sort((p,q)=>Math.round((p[2]-q[2])*8)||along(q)-along(p))){
+   const v=along(r),last=runs[runs.length-1]
+   if(last&&abs(last.a-r[2])<.01&&last.lo-(v+r[3]/2)<.2){last.lo=v-r[3]/2;last.n++}
+   else runs.push({a:r[2],x:r[0],y:r[1],v,hi:v+r[3]/2,lo:v-r[3]/2,n:1})
+  }
+  runs.filter(r=>r.hi-r.lo>1.2).forEach((r,i)=>{
+   const [title,roomName,c0,c1,c2]=T26[i%4],W_=r.hi-r.lo,mid=(r.hi+r.lo)/2-r.v,{pt}=local(r.x,r.y,r.a),cut=title.lastIndexOf(' ')
+   const A_=cut>0?title.slice(0,cut):title,B_=cut>0?title.slice(cut+1):''
+   C.label('back26|'+i,...pt(abs(sin(r.a))>.5?mid/sin(r.a):-mid,-.142),h+.66+1.637/2,W_,1.637,r.a+PI,(g,W,H)=>{
+    const u=min(W/10,H/9.1);g.fillStyle=c0;g.fillRect(0,0,W,H);g.fillStyle=c2;g.fillRect(0,H*.8,W,H*.2)
+    g.beginPath();g.arc(W-u*2.7,H*.42+u*1.5,u*1.5,0,PI*2);g.fill();g.fillStyle=c1;g.fillRect(0,H*.6,W,H*.2)
+    g.textBaseline='top';g.textAlign='left'
+    const tx=(x,y,v,n,c)=>{g.font='bold '+n+'px sans-serif';while(n>4&&g.measureText(v).width>W-x-u*.7){n*=.94;g.font='bold '+n+'px sans-serif'}g.fillStyle=c;g.fillText(v,x,y+n*.12)}
+    tx(u*.8,H*.04,'11층 하늘 미술관',u*.95,c2);tx(u*.8,H*.155,A_,u*1.35,'#FAF6EE');tx(u*.8,H*.155+u*1.75,B_,u*1.9,'#FAF6EE');tx(u*.8,H*.82,roomName,u*1.05,c0)
+   })
+  })
  }
  // K24 · 11·12층 하늘 미술관 큰 전시실(11F-36, 11·12층 통)·회랑(12F-36) 채우기(부장 12/19 22:45).
  // 벽 그림은 실제 작품을 베끼지 않음 — 이 코드가 씨앗 숫자로 그린 독창 추상·풍경 느낌 그림(캔버스 한 장에 구움).
