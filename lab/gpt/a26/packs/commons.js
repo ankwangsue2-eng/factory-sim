@@ -9632,8 +9632,19 @@ function section12(C,level){
    if(f===13&&p.length===1){
     const [l,b,r,t]=bounds(p[0])
     if(abs(b-41.59)<.03&&abs(r-l-2.5)<.03||p.length===1&&abs(r-l-4)<.12&&abs(t-b-4)<.6){ // 승강로 옆 지붕 밑 4×4 m 덩이도 같게
-     const g=.12;p=[p[0],[[l+g,b+g],[r-g,b+g],[r-g,t-g],[l+g,t-g]]]
-     box((l+r)/2,(b+t)/2,1.34/* 라운지 쪽 붉은 허리벽이 안으로 비치지 않게 */,r-l-2*g+.02,t-b-2*g+.02,.02,'#3A3D40')
+     const g=.12
+     // 12/25 F4: 안쪽 구멍을 네모로 뚫으면 둥글린 바깥 모서리(서북·동북)에서 구멍 꼭짓점이 바깥선 밖으로 8 cm 나가 윗면이 갈색 세모로 깨졌음 → 바깥선을 0.12 m 안으로 들인 모양으로 뚫음
+     const R0=p[0],tw=Math.sign(R0.reduce((s,q,i)=>{const w=R0[(i+1)%R0.length];return s+q[0]*w[1]-w[0]*q[1]},0))||1
+     const half26=(poly,nx,ny,d)=>{const out=[];for(let i=0;i<poly.length;i++){const A=poly[i],B=poly[(i+1)%poly.length],da=A[0]*nx+A[1]*ny-d,db=B[0]*nx+B[1]*ny-d
+       if(da>=0)out.push(A);if(da*db<0){const k=da/(da-db);out.push([A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k])}}return out}
+     let hole=[[l+g,b+g],[r-g,b+g],[r-g,t-g],[l+g,t-g]]
+     for(let i=0;i<R0.length;i++){const A=R0[i],B=R0[(i+1)%R0.length],L=hypot(B[0]-A[0],B[1]-A[1]);if(L<.02)continue
+      const nx=-(B[1]-A[1])/L*tw,ny=(B[0]-A[0])/L*tw;hole=half26(hole,nx,ny,A[0]*nx+A[1]*ny+g);if(hole.length<3)break}
+     if(hole.length>=3){
+      p=[p[0],hole]
+      const dark26=new T.ShapeGeometry(new T.Shape(pts(hole)));dark26.rotateX(-a90);dark26.translate(0,h+1.35/* 라운지 쪽 붉은 허리벽이 안으로 비치지 않게 */,0)
+      C.add(new T.Mesh(dark26,C.mtl('#3A3D40')))
+     }
     }
    }
    // 2~7층: 메움의 바깥면이 건물 겉면과 0.4 mm 차이로 겹쳐, 자른 자리 아래 1 m가 세로 줄·점무늬로 깨졌음 → 겉면 쪽 꼭짓점만 4 mm 밖으로(12/25 눈검사)
