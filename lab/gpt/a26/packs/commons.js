@@ -349,6 +349,8 @@ function kit11(mode){
     m.updateMatrix();m.userData.rewrite?.()
    }
   }}
+  // 문 옆 막이(12/25 광수 "벽마다 벌어져"): 문짝이 벽 앞 2~10 cm에 떠 있어 옆에서 그 사이로 안이 보였음 → 벽과 문짝 뒤 사이를 막는 세로대. 문짝 뒤 3 mm라 열려도 안 닿음
+  {const d=Math.abs(offset)-.028,q=Math.sign(offset)*d/2;if(d>.03)for(const k of [-1,1]){const l=k*(w/2+.02);box(x+u*l+v*q,y+v*l-u*q,h+.002,.04,d,H-.008,'#6E4D32',a).userData.door195=true}}
   // 위 레일: 문 폭만큼만
   box(x+v*offset,y-u*offset,h+H-.004,w,solid26?.075:.13,.07,'#6E4D32',a).userData.door195=true
   handle.setOpen(0);doors.push(handle);return handle
@@ -9048,11 +9050,16 @@ function section12(C,level){
   const group=C.groups.slice,start=group.children.length
   return ()=>{for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
  }
+ // 키 큰 장과 벽 사이 6~7 cm: 장 양 끝에 마감 띠(12/25 "벽마다 벌어져") [가운데X, 가운데Z, 폭, 깊이, 높이]
+ for(const [X,Z,W,D,H] of ({3:[[291.635,21.312,.045,.062,2.39],[292.185,21.312,.045,.062,2.39]],5:[[291.635,21.312,.04,.06,2.37],[292.06,21.312,.04,.06,2.37]],8:[[325.605,-44.484,.045,.072,2.19],[326.052,-44.484,.045,.072,2.19]],9:[[325.605,-44.485,.045,.07,2.19],[326.05,-44.485,.045,.07,2.19]]})[f]||[])box(X-260,18-Z,0,W,D,H,'#6E5A45')
  for(const [X,Z,a,w,k,issuer197] of doors){
   if(f===7&&k==='open'&&X===300&&Z===-47)continue // 12/25: 아치 데크 유리문(북 3 m 앞)과 겹치던 혼자 선 문틀 뺌. 간판·유도등은 유리문 위로
   if(f===16&&data.deck25&&String(issuer197).startsWith('a25/'))continue
   if(issuer197==="wc197"||issuer197==="front197")continue
-  if(first&&issuer197==='hall199')continue
+  if(first&&issuer197==='hall199'){// 승강기 홀 자동문도 같은 막이(벽 앞면 11 cm ~ 유리 문짝 뒤 16 cm)
+   if(k==='auto'){const [x,y]=PLAN.local(X,h,Z),q=abs(at(x,y,a,0,.1)[0]-40)<abs(x-40)?.1325:-.1325,done=markDoor195(x,y,a);for(const s of [-1,1])box(...at(x,y,a,s*(w/2+.02),q),.002,.04,.055,2.31,bronze,a);done()}
+   continue
+  }
   const H=2.23
   const [x,y]=PLAN.local(X,h,Z)
   if(data.a20){
