@@ -53,6 +53,11 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    const v=D.objs.find(t=>t.id===id);if(!v||v.kind!=='wcsign')continue
    put(id,x,y,v.basis[2],v.basis[3],.6,.06);v['높이']=1.36;v.label=v.label.replace('(문 위)','(문 옆 벽)')
   }
+  // 12/25 ChatGPT 검토: ESKAVÉ 계산대가 입구 바로 안쪽 가운데라 똑바로 들어가는 길이 0.87 m → 계산대와 직원 의자를 입구 옆으로 0.65 m
+  for(const id of [282,283]){
+   const v=D.objs.find(t=>t.id===id),X=.513,Y=.4;if(!v||v.moved1225)continue
+   v.moved1225=1;v.poly=v.poly.map(([x,y])=>[x+X,y+Y]);v.box=v.box.map((q,i)=>q+(i%2?Y:X));v.basis=v.basis.map((q,i)=>i===0?q+X:i===1?q+Y:q)
+  }
  }
  // 광수 12/25 "유리 사이에 기둥이 저렇게 마감이 맞나"·"벽이 어긋남". 검사 = tools/wall_joint_check.py(이 묶음을 읽어 잼)
  //@눈검사1225 — 1층 영화관 로비(12/25 눈검사)
@@ -3066,7 +3071,7 @@ vec3 wall24(float room,vec2 uv){
   oval(0,0,H*.32,a*.88,a*.88,.019,walnut,5)
   for(let i=0;i<(L===1?6:15);i++){
    let t=2.39*i,s=i%4,r=a*(.19+.075*s),x=cos(t),y=sin(t),h=H*(.95-s*.083)
-   if(L>=2)pipe(0,0,H*.32,x*r*.6,y*r*.6,h*.9,.009,'#4f5d34')
+   pipe(0,0,H*.32,x*r*.6,y*r*.6,h*.9,.009,'#4f5d34')
    let tip=[x*r,y*r,h],base=[0,0,H*.414],mid=H*.52+h*.29
    for(let j of [-1,1])face([base,[x*r*.55+j*y*.079,y*r*.55-j*x*.079,mid],tip,[x*r*.58,y*r*.58,mid+.04]],['#477545','#568247','#355536','#65844d'][i%4],-4,j===-1?.9:1)
   }

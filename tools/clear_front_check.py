@@ -4,6 +4,7 @@
   기준: 에스컬레이터 타고 내리는 앞 3 m(영화관 지하 줄은 양옆 1 m, 3·4관 줄 1층 끝은 양옆 2 m도), 승강기 문 앞 2.2 m, 계단·화장실·매장 문 앞 1.5 m(3 m 넘게 활짝 트인 가게 앞은 문으로 안 봄).
   O/X는 옮길 수 있는 작은 물건(의자·화분·탁자·쓰레기통·안내판)만. 매장 진열장·계산대 같은 붙박이는 --all 일 때 목록만 보여 줌.
   벽에 가려 다른 방에 있는 물건, 바닥 표시(높이 0), 매단 표지, 벽에 붙은 소화기·손잡이는 세지 않음.
+  매장 입구(지하 1층~10층, 폭 1.2~3 m): 문 안쪽 2 m 안에 마네킹 받침·매대가 있어도 똑바로 들어가는 빈 길이 1.5 m 이상이어야 함(12/25). 넘으면 X, 끝 코드 1.
 자료: packs/floor-NF.js 첫 줄(층 자료), floor-1F.js·market.js 의 deck, 승강기·에스컬 자리는 src/lift18.js 의 survey.
 좌표는 도면 x,y (화면 x=260+x, z=18-y). 끝 코드 = 걸린 작은 물건이 있으면 1."""
 import subprocess, sys, os, json
@@ -18,6 +19,8 @@ const NAMES=['B1',...Array.from({length:17},(_,i)=>i+1+'F')]
 function deck(s){const i=s.indexOf('const deck={')+11;let n=0,q=false,j=i;for(;;j++){const c=s[j];if(q){if(c==='\\')j++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{')n++;else if(c==='}'&&!--n)break}return JSON.parse(s.slice(i,j+1))}
 // 광수가 정한 도면이라 그대로 두는 것(까닭)
 const OK={'17F#108':'프라이빗 룸 B 안 소파 — 미닫이문, 방이 3.2 m라 물릴 곳 없음'}
+// 매장 입구 안쪽 검사에서 그대로 두는 것
+const OKIN={'2F#114':'VIP 상담실 입구 가림벽 — 안이 바로 안 보이게 일부러 세운 벽','8F#152':'침대 — 문 앞 1.55 m에 침대 머리 칸막이(높이 1.2, 도면)가 먼저 있어 양옆으로 돌아 들어가는 자리','8F#147':'그 칸막이','7F#368':'벽 붙박이 의자 앞 2인 탁자 — 모서리만 문에서 1.89 m, 옆 휠체어 탁자와의 틈 때문에 더 못 물림','7F#369':'위 탁자의 의자'}
 const EPS=.06
 const boxPoly=b=>[[b[0],b[1]],[b[2],b[1]],[b[2],b[3]],[b[0],b[3]]]
 function shape(o){
@@ -35,8 +38,8 @@ const cross=(a,b,c,d)=>{const o=(p,q,r)=>(q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[
 const SMALL=/의자|소파|벤치|화분|탁자|테이블|쓰레기|수거|안내판|세움|스탠드|포스터 세움|유모차|키오스크|무인/,SK=/^(chair|bench\d?|cbench|bank|sofa\d?|plant|table(_r)?|ltable|recy|bin|kiosk|lounge|pram|stroller\d?|seat)$/
 const SKIP=/^(sign|hang|hangsign|wcsign|shopsign|ext|fire|grab|panic|exitsign|guide|turn|park|queue|shutter|wicket|gate|sgate|swing|fframe|gpart|part|screen|hood|escv|stair|stairbox|curtain|rail|post|win|window|mat|mesh|meshdoor|toilet|stall|urinal|sink|basin|ramp|steps|seatc|cctv|R|X)$/
 function level(k){
- const s=lifts18.survey(k),f=k==='B1'?0:parseInt(k),objs=[],doors=[],walls=[]
- const put=(o,id)=>{const p=shape(o);if(!p)return;const h=o.h??1,lift=o['높이']??o.z??0;if(h<.05||lift>1.9||SKIP.test(o.kind||''))return;objs.push({id,p,kind:o.kind||'',name:o.label||o.what||o.kind||'',room:o.room||''})}
+ const s=lifts18.survey(k),f=k==='B1'?0:parseInt(k),objs=[],doors=[],walls=[],parts=[]
+ const put=(o,id)=>{const p=shape(o);if(!p)return;const h=o.h??1,lift=o['높이']??o.z??0;if(/^(part|gpart)$/.test(o.kind||'')&&h>=.5)parts.push({id,p,kind:o.kind,name:o.label||'칸막이'});if(h<.05||lift>1.9||SKIP.test(o.kind||''))return;objs.push({id,p,kind:o.kind||'',name:o.label||o.what||o.kind||'',room:o.room||''})}
  if(f<2){
   let D
   if(f===1){const t=read('packs/floor-1F.js');D=deck(t);const i=t.indexOf(" if(D.key==='1F'&&!D.eye1224"),j=t.indexOf(' const scene=new T.Group()',i);if(i>0)new Function('D','underground','with(Math){'+t.slice(i,j)+'\n}')(D,false)}
@@ -76,7 +79,26 @@ function level(k){
    hits.push({level:k,gate:g.kind,name:g.name,at:[+g.x.toFixed(2),+g.y.toFixed(2)],dir:n.map(v=>+v.toFixed(2)),need:g.depth,left:+far.toFixed(2),small,id:o.id,kind:o.kind,obj:o.name,room:o.room,c:[+(o.p.reduce((s,p)=>s+p[0],0)/o.p.length).toFixed(2),+(o.p.reduce((s,p)=>s+p[1],0)/o.p.length).toFixed(2)]})
   }
  }
- return {level:k,gates:gates.length,objs:objs.length,hits}
+ // 매장 입구(12/25 ChatGPT 검토): 문 바로 안쪽 2 m를 마네킹 받침·매대가 막지 않는지. 문 폭 안에서 똑바로 들어가는 빈 길의 폭을 잼
+ const shops=[]
+ if(k==='B1'||f>=1&&f<=10){
+  const D=f<2?null:window.sectionFloors12[f-1],zone=f<2?null:(own=>{const i=(D.zoneIDs||[]).indexOf(own);return i<0?null:D.zones[i][2]})
+  const pip=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c}
+  const list=f<2?doors.filter(q=>/shop|open|wide|store|매장|입구/.test((q.typ||'')+q.name)&&!/화장실|비상|계단|창고|직원|방화/.test(q.name)&&q.w<=3):D.doors.filter(q=>/^(open|slide)$/.test(q[4])&&q[5]!=='core'&&q[3]>=1.2).map(([x,z,a,w,typ,own])=>({x:x-260,y:18-z,w,n:[Math.sin(a),-Math.cos(a)],name:own,own,typ}))
+  for(const g of list)for(const sgn of [1,-1]){
+   const n=[g.n[0]*sgn,g.n[1]*sgn],t=[-n[1],n[0]],h=g.w/2,at=(u,v)=>[g.x+t[0]*u+n[0]*v,g.y+t[1]*u+n[1]*v],P=zone&&zone(g.own),c=at(0,.7)
+   if(P&&!(pip(...c,P[0])&&!P.slice(1).some(q=>pip(...c,q))))continue
+   const R=[at(-h,.1),at(h,.1),at(h,2),at(-h,2)],cuts=[],what=[]
+   for(const o of [...objs,...parts]){const C=clip(o.p,R);if(C.length<3||/주문·배식|감지 기둥/.test(o.name)||OKIN[k+'#'+o.id])continue   // 손님이 밖에서 주문하는 먹거리 칸은 입구가 아님
+    const m=C.reduce((a,p)=>[a[0]+p[0]/C.length,a[1]+p[1]/C.length],[0,0]),um=Math.max(-h+.1,Math.min(h-.1,(m[0]-g.x)*t[0]+(m[1]-g.y)*t[1]))
+    if(walls.some(([a,b])=>cross(at(um,.16),m,a,b)))continue
+    const us=C.map(p=>(p[0]-g.x)*t[0]+(p[1]-g.y)*t[1]),lo=Math.min(...us),hi=Math.max(...us);if(hi-lo<.02)continue
+    cuts.push([lo,hi]);what.push(`#${o.id} ${o.kind} ${o.name}`)}
+   cuts.sort((a,b)=>a[0]-b[0]);let free=0,e=-h;for(const [a,b]of cuts){free=Math.max(free,a-e);e=Math.max(e,b)}free=Math.max(free,h-e)
+   shops.push({name:g.name,at:[+g.x.toFixed(2),+g.y.toFixed(2)],n:n.map(v=>+v.toFixed(2)),w:+g.w.toFixed(2),free:+free.toFixed(2),need:Math.min(1.5,g.w-.05),what,side:!P})
+  }
+ }
+ return {level:k,gates:gates.length,objs:objs.length,hits,shops}
 }
 console.log(JSON.stringify(NAMES.filter(k=>!only.length||only.includes(k)).map(level)))
 '''
@@ -92,4 +114,12 @@ for r in json.loads(p.stdout):
     print(f"{'X' if small else 'O'} {r['level']}: 본 자리 {r['gates']}곳, 물건 {r['objs']}개 — 작은 물건 {len(small)}, 붙박이·진열장 {len(big)}")
     for h in small + (big if show_all else []):
         print(f"   {'X' if h['small'] else '·'} [{h['gate']}] {h['name']} {h['at']} → {h['dir']} 앞 {h['left']} m(기준 {h['need']}) : #{h['id']} {h['kind']} {h['obj']} / {h['room']} {h['c']}")
-sys.exit(1 if bad else 0)
+narrow = 0
+for r in json.loads(p.stdout):
+    if not r['shops']: continue
+    x = [q for q in r['shops'] if q['free'] < q['need'] - .005]
+    narrow += len(x)
+    print(f"{'X' if x else 'O'} {r['level']} 매장 입구 {len(r['shops'])}곳(안쪽 2 m, 똑바로 들어가는 길 1.5 m): 막힘 {len(x)}")
+    for q in x: print(f"   X {q['name']} {q['at']} → {q['n']} 문 폭 {q['w']} 빈 길 {q['free']} m : {', '.join(q['what'])}")
+print(f'입구 막힘 {narrow}곳')
+sys.exit(1 if bad or narrow else 0)

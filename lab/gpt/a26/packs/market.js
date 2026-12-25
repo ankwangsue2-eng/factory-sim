@@ -5164,7 +5164,7 @@ function kitchen26(T,parent,entries,F){
   oval(0,0,H*.32,a*.88,a*.88,.019,walnut,5)
   for(let i=0;i<(L===1?6:15);i++){
    let t=2.39*i,s=i%4,r=a*(.19+.075*s),x=cos(t),y=sin(t),h=H*(.95-s*.083)
-   if(L>=2)pipe(0,0,H*.32,x*r*.6,y*r*.6,h*.9,.009,'#4f5d34')
+   pipe(0,0,H*.32,x*r*.6,y*r*.6,h*.9,.009,'#4f5d34')
    let tip=[x*r,y*r,h],base=[0,0,H*.414],mid=H*.52+h*.29
    for(let j of [-1,1])face([base,[x*r*.55+j*y*.079,y*r*.55-j*x*.079,mid],tip,[x*r*.58,y*r*.58,mid+.04]],['#477545','#568247','#355536','#65844d'][i%4],-4,j===-1?.9:1)
   }
