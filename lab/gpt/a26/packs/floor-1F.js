@@ -497,6 +497,16 @@ vec3 wall24(float room,vec2 uv){
  }`})
  const blend=solid.clone();blend.uniforms=data;blend.transparent=true;blend.depthWrite=false;blend.side=T.FrontSide
  const owned=[solid,blend,surfaces,artwork,prints,...swatches],batches=[]
+ // 2층에서 내려다볼 때: 옛 벽선에 맞춘 1층 가운데 벽의 윗부분(+5.6 m 위)이 새 벽선 밖 2층 복도로 나온 것을 자름(commons COURT26, 12/25)
+ const courtMemo26=new WeakMap(),courtFit26=!D.below26||existing?.floor12!==2?p=>p:p=>{
+  let q=courtMemo26.get(p);if(q)return q
+  const V=p.V,n=V.length/9,P=[],U=[],F=[];let hi=-1e9
+  for(let i=0;i<n;i++){const o=i*9;P.push(V[o],V[o+1],V[o+2]);U.push(V[o+3],V[o+4]);F.push(V[o+5],V[o+6],V[o+7],V[o+8]);hi=max(hi,V[o+1])}
+  const base=[...p.I],I=hi<5.6?base:window.COURT26.trimIds([[P,3],[U,2],[F,4]],base,2,5.6)
+  if(P.length===n*3&&I.length===base.length)q=p
+  else{const W=new Float32Array(P.length*3);for(let i=0;i<P.length/3;i++)W.set([P[i*3],P[i*3+1],P[i*3+2],U[i*2],U[i*2+1],F[i*4],F[i*4+1],F[i*4+2],F[i*4+3]],i*9);q={...p,V:W,I:Uint32Array.from(I)}}
+  courtMemo26.set(p,q);return q
+ }
  function makeMesh(i){
   const g=new T.BufferGeometry(),list=[]
   let b,buf,index,capV=0,capI=0,nv=0,ni=0
@@ -516,6 +526,8 @@ vec3 wall24(float room,vec2 uv){
   if(i===0)m.position.y=.004   // 정문 앞 검은 돌이 광장 바닥과 똑같은 높이라 흰 가로줄로 깨지던 것
   return {m,reset(){list.length=0;nv=ni=0},mark(){return list.length},back(k){list.length=k;nv=ni=0;for(const p of list){nv+=p.V.length/9;ni+=p.I.length}},add(p){
    if(!p||!p.I.length)return
+   p=courtFit26(p)
+   if(!p.I.length)return
    list.push(p);nv+=p.V.length/9;ni+=p.I.length
   },end(){
    room(nv,ni*(i===2?2:1))
@@ -732,6 +744,13 @@ vec3 wall24(float room,vec2 uv){
   D.skin26=true
   // 점 수·순서는 방 마감 표(faced24)가 외우고 있어 그대로
   D.walls=D.walls.map(P=>P.map(ring=>ring.map(p=>{const [q,d]=arc26(...p);return d<0&&d>-.45?at26(q,.012):p})))
+  // 바깥문 문짝과 옆 고정 유리도 겉과 같은 깊이로: 유리문 0.20, 철문 0.14 (building.js doorGlass·doorSteel)
+  const into=(p,t)=>{const [q,d]=arc26(p[0],p[1]);return abs(d)<.3?[p[0]+at26(q,t-d)[0]-at26(q,0)[0],p[1]+at26(q,t-d)[1]-at26(q,0)[1]]:p}
+  for(const v of D.doors)if(v.typ==='out'&&!/정문/.test(v.label)&&abs(arc26(v.x,v.y)[1])<.3){
+   const t=/손님/.test(v.label)?.2:.14,[x,y]=into([v.x,v.y],t),m=[x-v.x,y-v.y];v.x=x;v.y=y
+   for(const k of ['a','b'])v[k]=[v[k][0]+m[0],v[k][1]+m[1]]
+  }
+  for(const g of D.glass)if(g[1]==='문 옆 고정 유리')g[0]=g[0].map(p=>into(p,.2))
  }
  // 벽 한 변을 쇼윈도 구간에서 나눔: [시작, 끝, 창인지]
  function cut26(p,q){

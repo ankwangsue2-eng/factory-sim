@@ -1129,7 +1129,7 @@ const pick=(arr,k)=>arr.filter((_,i)=>i%k===0);
 function nrm2(pts){const n=pts.length,r=[];for(let i=0;i<n;i++){const a=pts[(i-1+n)%n],c=pts[(i+1)%n];let nx=c[1]-a[1],ny=-(c[0]-a[0]);const l=Math.hypot(nx,ny)||1;r.push([nx/l,ny/l])}return r}
 // 광수 12/25 16:01 "뚫어": 8·9·10·16층 중정 쪽은 돌벽을 열고 안과 같은 난간. 여는 자리·높이·난간 선은 여기 한 곳에서만 정하고,
 // 밖(이 파일)과 층 모형(commons.js)이 같은 값을 씀. H = 층 바닥에서 열린 높이(그 위 0.6 m는 위층 바닥 옆면), LOW = 비스듬한 처마 밑이 이보다 낮으면 벽.
-const COURT26=window.COURT26_OPEN=(()=>{
+const OPEN26=window.COURT26_OPEN=(()=>{
  const H=3.6,LOW=1.3,ring=D.inner,rows=[8,9,10,16].map(f=>({f,lo:LV[f-1],hi:LV[f-1]+H}))
  const lerp=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t)
  // 중정 곡선 가운데 keep(점)이 참인 구간만. at = 구간이 바뀔 수 있는 자리(0이 되는 함수들)
@@ -1173,7 +1173,17 @@ const COURT26=window.COURT26_OPEN=(()=>{
   if(!p)return null
   const v=eave(f)(p);return v>0&&!arch(f,p)?Math.min(H,v+LOW):0
  }
- return {H,LOW,rows,spans,rails,bars,band,open}
+ // 다리 난간(살대+금색 손스침) 상자 목록 [x,y,바닥에서 높이,길이,두께,키,색,각]. 밖의 다리와 층 모형이 같이 씀
+ function metal(path){
+  const metal='#514238',gold='#BA985D',edge='#8D7B66',cream='#D6CAB5',out=[]
+  for(let i=1;i<path.length;i++){
+   const [x,y]=path[i-1],[u,v]=path[i],L=Math.hypot(x-u,y-v),a=Math.atan2(v-y,u-x),n=Math.ceil(L/1.87)
+   for(const [z,d,t,c]of [[-.26,.15,.28,edge],[-.08,.16,.044,gold],[0,.123,.124,cream],[.58,.035,.037,metal],[1.08,.072,.061,metal],[1.14,.075,.012,gold]])out.push([(x+u)/2,(y+v)/2,z,L+.003,d,t,c,a])
+   for(let j=0;j<n+(i===path.length-1);j++)out.push([x+(u-x)*j/n,y+(v-y)*j/n,.1,.044,.05,1,metal,a])
+  }
+  return out
+ }
+ return {H,LOW,rows,spans,rails,bars,band,open,metal}
 })(),openCourt26=[];
 // 벽 하나(바깥 또는 안쪽): 유리(층 줄 텍스처) + 꼭대기 테두리 띠. 가까이 단계면 1층 들인 로비·나무 처마·기둥
 function wall(pts,glass,rim,topOff,det,gl,staffCourt){const n=pts.length,nr=nrm2(pts);let s=0,prevL=null,colAcc=0;const W0=glass;
@@ -1195,7 +1205,7 @@ function wall(pts,glass,rim,topOff,det,gl,staffCourt){const n=pts.length,nr=nrm2
     }
   }
   const court26=!gl&&!det;
-  if(court26){cutX(25.7);cutX(54.3);if(b[2]!==a[2])for(const r of COURT26.rows)for(const z of [r.lo+COURT26.LOW,r.hi])cutT((z+RIM-a[2])/(b[2]-a[2]))}
+  if(court26){cutX(25.7);cutX(54.3);if(b[2]!==a[2])for(const r of OPEN26.rows)for(const z of [r.lo+OPEN26.LOW,r.hi])cutT((z+RIM-a[2])/(b[2]-a[2]))}
   if(faceSouth){cutX(PS.x0);cutX(PS.x1)}
   if(det)for(const q of holes()){cutT((q[0]-s)/Ls);cutT((q[1]-s)/Ls)}
   if(gl && b[2]!==a[2])for(const h of GLZ)cutT((h+RIM-a[2])/(b[2]-a[2]));
@@ -1223,9 +1233,9 @@ function wall(pts,glass,rim,topOff,det,gl,staffCourt){const n=pts.length,nr=nrm2
     const hole=det&&holes().find(q=>sm>q[0]&&sm<q[1]);
     const emit=(y0,y1,y2,y3,mat)=>{
       if(y1+y2<=y0+y3+1e-7)return;
-      if(court26)for(const r of COURT26.rows){
+      if(court26)for(const r of OPEN26.rows){
         // 열린 층: 아래 토막과 위 토막만 그리고, 처마 밑이 천장보다 낮은 데는 처마까지 연다
-        const top=Math.min(r.hi,(A[2]+B[2])/2-RIM);if(top-r.lo<COURT26.LOW||(y0+y3)/2>=top-1e-6||(y1+y2)/2<=r.lo+1e-6)continue;
+        const top=Math.min(r.hi,(A[2]+B[2])/2-RIM);if(top-r.lo<OPEN26.LOW||(y0+y3)/2>=top-1e-6||(y1+y2)/2<=r.lo+1e-6)continue;
         if((y0+y3)/2<r.lo-1e-6)emit(y0,r.lo,r.lo,y3,mat);
         if(top>r.hi-1e-6&&(y1+y2)/2>r.hi+1e-6)emit(r.hi,y1,y2,r.hi,mat);
         if(staffCourt&&!windowless26)openCourt26.push({f:r.f,lo:r.lo,A:[A[0],A[1],Math.min(r.hi,A[2]-RIM)],B:[B[0],B[1],Math.min(r.hi,B[2]-RIM)],na:na0,nb:nb0});
@@ -1963,16 +1973,8 @@ function gallery198(acc){
   const g=cube.clone().scale(w,t,d).rotateY(a).translate(x,h+t*.5,-y)
   addGeo(acc,g,colors.get(c));g.dispose()
  }
- function rail(path,h){
-  for(let i=1;i<path.length;i++){
-   const [x,y]=path[i-1],[u,v]=path[i],L=Math.hypot(x-u,y-v),a=Math.atan2(v-y,u-x)
-   const n=Math.ceil(L/1.87)
-   for(const [z,d,t,c]of [[-.26,.15,.28,edge],[-.08,.16,.044,gold],[0,.123,.124,cream],[.58,.035,.037,metal],[1.08,.072,.061,metal],[1.14,.075,.012,gold]]){
-    block((x+u)/2,(y+v)/2,h+z,L+.003,d,t,c,a)
-   }
-   for(let j=0;j<n+(i===path.length-1);j++)block(x+(u-x)*j/n,y+(v-y)*j/n,h+.1,.044,.05,1,metal,a)
-  }
- }
+ const rail=(path,h)=>{for(const p of OPEN26.metal(path))block(p[0],p[1],h+p[2],p[3],p[4],p[5],p[6],p[7])}
+
  for(const f of [9,10,11]){
   const z=D.levels[f-1]
   block(40,63.7,z-.32,15,3.4,.32,oak)
@@ -5424,7 +5426,7 @@ for(const p of cells26)if(p.kind==='dust'){
  if(p.lo===31.8&&Math.abs(p.z+52.2)<.01)p.z=-51.94
 }
 // 열린 네 층에 걸치는 빛 장식칸은 통째로 뺌(반쯤 잘린 칸이 남지 않게). 밤 불빛 번짐 그림도 이 목록으로 그리므로 같이 빠짐
-const cellRows=cells26.filter(p=>!COURT26.rows.some(r=>p.lo-.1<r.hi&&p.hi+.1>r.lo&&[-.5,0,.5].some(k=>COURT26.open(r.f,p.x+k*p.w*p.nz,-(p.z-k*p.w*p.nx))>0)))
+const cellRows=cells26.filter(p=>!OPEN26.rows.some(r=>p.lo-.1<r.hi&&p.hi+.1>r.lo&&[-.5,0,.5].some(k=>OPEN26.open(r.f,p.x+k*p.w*p.nz,-(p.z-k*p.w*p.nx))>0)))
 const rimCells26=cells26.length-cellRows.length
 // Remove a small rectangular patch under each opaque insert. This prevents
 // sharp corners of the curved masonry from piercing the flat glass. Every
@@ -5616,9 +5618,9 @@ function courtEdge26(acc,root){
   face([W(0,lo),W(-deep,lo),W(-deep,p[2]),W(0,p[2])],N,stone);jambs++
  }
  const pane=[]
- for(const r of COURT26.rows)for(const path of COURT26.rails(r.f)){
+ for(const r of OPEN26.rows)for(const path of OPEN26.rails(r.f)){
   const h=r.lo+.008
-  for(const [y,t,c,w] of COURT26.bars(h)){const col=new T.Color(c).convertSRGBToLinear(),b=COURT26.band(path,y,t,w)
+  for(const [y,t,c,w] of OPEN26.bars(h)){const col=new T.Color(c).convertSRGBToLinear(),b=OPEN26.band(path,y,t,w)
    for(let i=0;i<b.length;i+=9){const u=new T.Vector3(b[i+3]-b[i],b[i+4]-b[i+1],b[i+5]-b[i+2]).cross(new T.Vector3(b[i+6]-b[i],b[i+7]-b[i+1],b[i+8]-b[i+2])).normalize()
     for(const flip of [1,-1])for(const j of flip>0?[0,3,6]:[0,6,3]){acc.p.push(b[i+j],b[i+j+1],b[i+j+2]);acc.n.push(u.x*flip,u.y*flip,u.z*flip);acc.c.push(col.r,col.g,col.b)}}}
   for(let i=1;i<path.length;i++){const [a,b]=[path[i-1],path[i]],y=h+1.1;pane.push(a[0],h+.03,-a[1],b[0],h+.03,-b[1],b[0],y,-b[1],a[0],h+.03,-a[1],b[0],y,-b[1],a[0],y,-a[1])}
@@ -6022,8 +6024,11 @@ function drain24(vc){
     for(const [w,col,dz] of [[.115,'#A9ADAF',0],[.075,'#2F3336',.002]]){const P=(s,t)=>W(x0+ux*s+vx*t,y0+uy*s+vy*t,F+dz);quad(P(0,-w),P(L,-w),P(L,w),P(0,w),col)}
     for(let s=.05;s<L;s+=.05){const P=(t)=>W(x0+ux*s+vx*t,y0+uy*s+vy*t,F+.004);const a=P(-.075),b=P(.075);quad([a[0]-ux*.008,a[1],a[2]+uy*.008],[a[0]+ux*.008,a[1],a[2]-uy*.008],[b[0]+ux*.008,b[1],b[2]-uy*.008],[b[0]-ux*.008,b[1],b[2]+uy*.008],'#8E9498')}
     st.trench_m+=L};
-  trench(20.6,12,20.6,37.1);trench(20.6,37.6,20.6,59);trench(59.4,14,59.4,37.1);trench(59.4,37.6,59.4,59);trench(22.5,37.1,57.5,37.1);trench(24.5,13.0,55.5,13.0);
-  for(const [x,y] of [[24.0,9.0],[55.5,8.8]]){rbox(vc,x,y,F-.002,.36,.36,.004,'#A9ADAF');rbox(vc,x,y,F,.3,.3,.004,'#2F3336');for(let k=-2;k<=2;k++)rbox(vc,x+k*.055,y,F+.002,.012,.28,.003,'#8E9498');st.drains++}
+  // 홈·바닥 배수구 끝은 중정 벽선(D.inner)에서 멈춤: 곧게 늘어져 남쪽 휜 벽 밑으로 복도까지 나와 있었음(12/25)
+  const endY=(x,north)=>{const r=[];for(let i=0;i<D.inner.length;i++){const a=D.inner[i],b=D.inner[(i+1)%D.inner.length];if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0])r.push(a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]))}return north?Math.max(...r)-.06:Math.min(...r)+.06};
+  for(const x of [20.6,59.4]){const e=x+(x<40?-.12:.12);trench(x,endY(e,false),x,37.1);trench(x,37.6,x,endY(e,true))}
+  trench(22.5,37.1,57.5,37.1);trench(24.5,13.0,55.5,13.0);
+  for(const [x,y] of [[24.9,12.0],[53.6,14.0]]){rbox(vc,x,y,F-.002,.36,.36,.004,'#A9ADAF');rbox(vc,x,y,F,.3,.3,.004,'#2F3336');for(let k=-2;k<=2;k++)rbox(vc,x+k*.055,y,F+.002,.012,.28,.003,'#8E9498');st.drains++}
   for(const [x,y] of [[21.6,25],[21.6,50],[58.4,25],[58.4,50]]){rcyl(vc,x,y,F-.002,.2,.052,18,'#A9ADAF','#B7BCBF');rring(vc,x,y,F+.051,0,.15,18,'#2F3336');rring(vc,x,y,F+.052,.07,.085,18,'#8E9498');st.overflow++}
   const wq2=(A,B,h0,h1,nx,nz,col)=>{wallq(A,B,h0,h1,nx,nz,col);wallq(B,A,h0,h1,nx,nz,col)};/* 감기 방향 상관없이 바깥에서 보이게 */
   // 5) J24 · 빗물 수직관 겉모습: 수직관 12 중 중정 벽 속 8개(RL-W1~4·E1~4)는 벽 밑에 스테인리스 점검구(0.25×0.35 m)만 보임 — 관은 벽 속 PS
@@ -6503,7 +6508,7 @@ function checkShell(errors){
   const insideRimPocket195=([x,y,h])=>cellRows.some(r=>r.slot>0&&h-RIM>r.lo-.048&&h-RIM<r.hi+.048&&
    Math.abs((x-r.x)*r.nz+(y+r.z)*r.nx)<r.w/2+.048&&Math.abs((x-r.x)*r.nx-(y+r.z)*r.nz)<.7);
   // 처마 밑까지 열린 자리(8~10·16층 남쪽 끝)에는 돌벽 윗점이 없음
-  const open26=([x,y,h])=>COURT26.rows.some(r=>h-RIM>r.lo+COURT26.LOW-1e-6&&h-RIM<=r.hi+1e-6);
+  const open26=([x,y,h])=>OPEN26.rows.some(r=>h-RIM>r.lo+OPEN26.LOW-1e-6&&h-RIM<=r.hi+1e-6);
   const seam195=D.inner.filter(insideRimPocket195),untouched195=D.inner.filter(p=>!insideRimPocket195(p)&&!open26(p)),opened26=D.inner.filter(p=>!insideRimPocket195(p)&&open26(p));
   if(measure(seam195,lookupInner)||cellRows.filter(r=>r.slot>0).length!==cellRows.filter(r=>r.kind==='dust'&&!r.cut).length)errors.push('rim socket');
   const outerMatches=measure(D.outer,lookupOuter),innerMatches=measure(untouched195,lookupInner)+seam195.length+opened26.length;

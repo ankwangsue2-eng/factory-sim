@@ -9,7 +9,7 @@ const html=fs.readFileSync(P+'index.html','utf8'),line=html.split('\n').find(l=>
 vm.runInContext(line.replace(/<\/script>.*/,''),w)
 const B=fs.readFileSync(P+'packs/building.js','utf8'),C=fs.readFileSync(P+'packs/commons.js','utf8'),bad=[]
 const cut=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error('못 찾음: '+a);return s.slice(i,j)}
-vm.runInContext('(()=>{const D=JYP_DATA,LV=D.levels,RIM=D.rim,AR=D.arch;'+cut(B,'const COURT26=window',',openCourt26=[];')+'})()',w)
+vm.runInContext('(()=>{const D=JYP_DATA,LV=D.levels,RIM=D.rim,AR=D.arch;'+cut(B,'const OPEN26=window',',openCourt26=[];')+'})()',w)
 vm.runInContext(cut(C,'const fitLine26=','window.fitLine26=fitLine26')+';window.fitLine26=fitLine26',w)
 if(!/fitLine26\.floor\(data\)/.test(C))bad.push('commons.js 가 fitLine26.floor 를 안 부름')
 if((C.match(/COURT26_OPEN\.rails\(f\)/g)||[]).length!==1)bad.push('층 모형 난간이 COURT26_OPEN.rails 를 안 씀')

@@ -15,7 +15,7 @@ for(let f=1;f<=17;f++){(0,eval)(pack(`floor-${f}F`).split('\n')[0]);const c=sect
 for(const b of ['B2','B3','B4','B5'])for(const m of pack(b).matchAll(/\["([^"]+)",(?:"[^"]*"|[^,]*),"stair",(?:"[^"]*"|[^,]*),(\[[^\]]*\])/g)){
  const id=m[1].split('.')[0];all.push(S.plan({level:b,id,box:JSON.parse(m[2]),north:id==='S'||id==='S동',below:b!=='B5'}))}
 for(const id of ['A','B'])all.push(S.roofPlan(id))
-if(S.shaft)for(const [k,name,legs] of [['cinema','영화관·중정',[['3·4관','4F',10,8],['4F','5F',4.5,4],['5F','6F',4.5,4],['6F','7F',4.5,4]]],['west','서쪽 카페',[['4F','5F',4.5,2],['5F','6F',4.5,2],['6F','7F',4.5,2]]]])
+if(S.shaft)for(const [k,name,legs] of [['cinema','영화관·중정',[['3·4관','4F',10,8],['4F','5F',4.5,4],['5F','6F',4.5,4],['6F','7F',4.5,4]]],['west','서쪽 카페',[['4F','5F',4.5,4],['5F','6F',4.5,4],['6F','7F',4.5,4]]]])
  for(const [from,to,rise,flights] of legs)all.push(Object.assign(S.shaft({...S.wells[k],down:{rise,flights,from,to}}),{title:name}))
 const near=(a,b,e=.004)=>Math.abs(a-b)<e,rows=[],stairs=new Set()
 let landings=0,floors=0
