@@ -9860,8 +9860,8 @@ function section12(C,level){
     for(let i=0;i<p.length;i+=3)xyz.push(p[i],h+p[i+2],-p[i+1])
     // F5 12/25: 14~17층 덮개 자료에 4 m 넘게 곧게 선 세모(중정 쪽·북쪽 끝, 위층 지붕까지 올라감)가 섞여 천장 보기에서 뾰족하게 솟음 → 덮개에서 뺌
     let idx=roof.index
-    if(f>=14){idx=[];for(let i=0;i<roof.index.length;i+=3){const [A,B,D]=[0,1,2].map(k=>3*roof.index[i+k]),ux=p[B]-p[A],uy=p[B+1]-p[A+1],uz=p[B+2]-p[A+2],vx=p[D]-p[A],vy=p[D+1]-p[A+1],vz=p[D+2]-p[A+2],nz=ux*vy-uy*vx,L=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,nz)||1,z0=Math.min(p[A+2],p[B+2],p[D+2]),z1=Math.max(p[A+2],p[B+2],p[D+2])
-     if(!(Math.abs(nz)/L<.05&&z1-z0>4))idx.push(roof.index[i],roof.index[i+1],roof.index[i+2])}}
+    if(f>=10){const tall=f>=14?4:7/* 10~13층: 한 층 높이(5 m)의 테라스 끝 벽은 남기고, 위 지붕까지 12~30 m 솟는 것만 뺌 */;idx=[];for(let i=0;i<roof.index.length;i+=3){const [A,B,D]=[0,1,2].map(k=>3*roof.index[i+k]),ux=p[B]-p[A],uy=p[B+1]-p[A+1],uz=p[B+2]-p[A+2],vx=p[D]-p[A],vy=p[D+1]-p[A+1],vz=p[D+2]-p[A+2],nz=ux*vy-uy*vx,L=Math.hypot(uy*vz-uz*vy,uz*vx-ux*vz,nz)||1,z0=Math.min(p[A+2],p[B+2],p[D+2]),z1=Math.max(p[A+2],p[B+2],p[D+2])
+     if(!(Math.abs(nz)/L<.05&&z1-z0>tall))idx.push(roof.index[i],roof.index[i+1],roof.index[i+2])}}
     lidG.setAttribute('position',new T.Float32BufferAttribute(xyz,3));lidG.setIndex(idx);lidG.computeVertexNormals()
    }else{lidG=geometry.clone();lidG.translate(0,ceiling,0)}
    C.add(new T.Mesh(lidG,new T.MeshLambertMaterial({color:0xefe9de,side:T.DoubleSide})),true)

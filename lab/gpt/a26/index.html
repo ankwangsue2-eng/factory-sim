@@ -1679,7 +1679,7 @@ const sunMap=Math.min(R6Health.safe?1024:phone?2048:4096,R.capabilities.maxTextu
 sun.shadow.mapSize.set(sunMap,sunMap)
 Object.assign(sun.shadow.camera,{near:1,far:525,left:-148,right:148,top:148,bottom:-148})
 sun.shadow.camera.updateProjectionMatrix()
-sun.shadow.normalBias=.045;sun.shadow.bias=-.000105;sun.shadow.radius=2.25
+sun.shadow.normalBias=.12/* F5 12/25: .045 → 앞 처마 밑 돌벽에 그림자 끝이 얼룩처럼 번지던 것 줄임(지도 크기·속도 그대로) */;sun.shadow.bias=-.000105;sun.shadow.radius=2.25
 S.add(ambient,sun,sun.target)
 const fillD=ambient.clone(),keyD=new T.DirectionalLight()
 D.add(fillD,keyD)
@@ -2947,6 +2947,7 @@ for(const k of ['building'])PACK26[k]=packV26(k)+'f5a'/* 12/25 F5: 1층 바깥 �
 for(const k of ['commons','building','floor-1F','floor-9F','floor-15F','floor-16F','floor-17F','sign26','plaza'])PACK26[k]=packV26(k)+'sm12'/* 12/25 안팎 맞춤 I2 단계 3~5 */
 for(const k of ['commons','building','floor-1F','floor-9F','floor-15F','floor-16F','floor-17F','sign26','plaza'])PACK26[k]=packV26(k)+'sm6'/* 12/25 안팎 맞춤 I2 단계 3~5 */
 for(const k of ['commons'])PACK26[k]=packV26(k)+'f5b'/* 12/25 F5: 14~17층 천장 보기에서 솟던 덮개 조각 */
+for(const k of ['commons'])PACK26[k]=packV26(k)+'f5c'/* 12/25 F5: 10~13층 천장 보기에서 솟던 덮개 조각 */
 for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-8F', 'floor-9F', 'market', 'plaza', 'retail-upper', 'sign26'])if(PACK26[k])PACK26[k]+='r80'/* r80 합침 */
 for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-15F', 'floor-1F', 'market', 'parking', 'plaza', 'retail-upper', 'sign26'])if(PACK26[k])PACK26[k]+='r81'/* r81 합침 */
 for(const k of ['commons','floor-5F','floor-6F','floor-7F'])if(PACK26[k])PACK26[k]+='f3b'/* 12/25 F3 5~7층 눈검사 */
