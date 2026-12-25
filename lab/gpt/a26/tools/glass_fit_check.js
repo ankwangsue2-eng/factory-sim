@@ -37,7 +37,7 @@ async ([floors,PORT,outside])=>{
  for(const k of floors){
   const q=await enterFloor(k);if(!q){await post('in_'+k,{err:'못 들어감'});continue}
   q.setInside?.(false);const n=parseInt(k),lv=L[n-1];q.pose([300,lv+1,-15,0,1.2,100]);q.render(9.9,true);await boot.frame();await new Promise(r=>setTimeout(r,1500));q.render(9.9,true)
-  await post('in_'+k,slice(q.C.scene,[[k,lv]],true,q.C)[k]);got.push(k)}
+  await post('in_'+k,Object.assign(slice(q.C.scene,[[k,lv]],true,q.C)[k],{holes:window.ANS_HOLES26?.level===n?window.ANS_HOLES26:null}));got.push(k)}
  if(typeof lower!=='undefined'&&lower)leaveB5()
  return got
 }

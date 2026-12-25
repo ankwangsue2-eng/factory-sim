@@ -9138,7 +9138,13 @@ function section12(C,level){
  if(f===2){
   // 12/25: 3관 → 백화점 문틀 두 개(x 20, 22.5) 없앰
  }
- if(f===7||f>=9&&f<=11)for(let x of [32.5,47.5])frame198(x,63.7,3.4,2.65)
+ window.ANS_HOLES26={level:f,court:[],arch:[]} // 안팎 구멍 대조용(tools/glass_fit_check.py)
+ if(f===7||f>=9&&f<=11)for(let x of [32.5,47.5]){
+  frame198(x,63.7,3.4,2.65)
+  window.ANS_HOLES26.arch.push([x,63.7,3.4,2.65])
+  // 문 위 벽: 밖에는 아치 벽이 있는데 안에는 천장까지 비어 있었음(12/25 안팎 맞춤)
+  wall(x+(x<40?-.12:.12),63.7,a90,3.4,.226,limestone,2.80,true)
+ }
  // 9층 중정 다리 입구: 옆이 모두 난간이라 벽 없이 혼자 선 문틀이 되므로 두지 않음(밖도 같음, 12/25)
  if(first)window.Show18?.wall(box,markWall18,wallTop18)
  if(!upper)for(let [x,y,a,l,type] of projected(outside,seal)){
@@ -9162,6 +9168,7 @@ function section12(C,level){
  const courtHoles=k=>k===1?[[40,4,10.13,1],[60,58.45,1.10,1]]:
   k===4?[...PLAN.ports.map(([x,y,w])=>{const o=COURT26.port(x,y,w);return [o.x,o.y,o.w,1]}),[40,62,3.6,1],[55.7,12.88,1.9,1]/* 4층 마당 쪽 승강기 문 앞: 옛 두 칸 중 동쪽 칸(x 57.3) → 한 칸으로 맞춘 EV-C2 북쪽 문(x 55.7) */]:
   k>=5?[[20,54,3,1],[60,54,3,1],[40,62,3.6,1]]:[]
+ window.ANS_HOLES26.court=upper?[]:courtHoles(f)
  // The two cinema lifts open south on 1F. Keep the wall continuous,
  // easing it around the shared landing and back into the surveyed arc.
  // The floor join and the mezzanine landing retain their own datums.

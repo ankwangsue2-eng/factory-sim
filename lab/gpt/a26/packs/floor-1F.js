@@ -747,6 +747,11 @@ vec3 wall24(float room,vec2 uv){
   // 바깥문 문짝과 옆 고정 유리도 겉과 같은 깊이로: 유리문 0.20, 철문 0.14 (building.js doorGlass·doorSteel)
   const into=(p,t)=>{const [q,d]=arc26(p[0],p[1]);return abs(d)<.3?[p[0]+at26(q,t-d)[0]-at26(q,0)[0],p[1]+at26(q,t-d)[1]-at26(q,0)[1]]:p}
   for(const v of D.doors)if(v.typ==='out'&&!/정문/.test(v.label)&&abs(arc26(v.x,v.y)[1])<.3){
+   if(!v.slide3&&!v.wide26){ // 철문 구멍 폭: 밖은 문 폭 + 0.1 m(문틀 양쪽 5 cm). 벽 끝을 5 cm씩 넓히고 문틀·문짝도 그만큼
+    v.wide26=true;const [q]=arc26(v.x,v.y),h=v.w/2
+    D.walls=D.walls.map(P=>P.map(r=>r.map(p=>{const [k,d]=arc26(...p),e=k-q;return abs(d)<.62&&abs(abs(e)-h)<.06?at26(q+Math.sign(e)*(h+.05),d):p})))
+    v.w+=.1;for(const k of ['a','b']){const e=hypot(v[k][0]-v.x,v[k][1]-v.y)||1;v[k]=[v.x+(v[k][0]-v.x)*(e+.05)/e,v.y+(v[k][1]-v.y)*(e+.05)/e]}
+   }
    const t=/손님/.test(v.label)?.2:.14,[x,y]=into([v.x,v.y],t),m=[x-v.x,y-v.y];v.x=x;v.y=y
    for(const k of ['a','b'])v[k]=[v[k][0]+m[0],v[k][1]+m[1]]
   }

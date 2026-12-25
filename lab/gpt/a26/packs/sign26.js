@@ -169,7 +169,11 @@ g.Sign26={SIGNS,log:[],
  // 모형 코드가 달던 옛 자리(그리지 않고 적어만 둠 — 표를 다시 만들 때 읽음)
  note(C,x,y,z,a,k='e'){if(this.log.length<4000)this.log.push([C.floor12??null,x,y,z,a,k]);return new C.THREE.Object3D()},
  // 소화기·소화전함: 층 모형이 제 자리를 넘김(도면 x, y, 앞쪽 각, 'ext'|'K'|'flush'|'box', 폭, 벽 면까지 거리)
- fire(key,...q){const l=FIRE[key]??=[];if(!l.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<.05))l.push(q);return true},FIRE,
+ fire(key,...q){
+  // 휜 바깥벽 옆: 받침대 뒤 모서리가 겉면 밖으로 1~3 cm 나가면 그만큼 앞으로(12/25 안팎 맞춤)
+  const F=g.fitLine26;if(F?.out&&+key.slice(0,-1)>1){const c=Math.cos(q[2]),s=Math.sin(q[2]),b=q[5]||0,o=()=>Math.max(...[-.14,.14].map(u=>F.out(q[0]-s*u+c*b,q[1]+c*u+s*b)));let n=0
+   if(o()<.06)while(o()>-.01&&n++<8){q[0]+=c*.01;q[1]+=s*.01}}
+  const l=FIRE[key]??=[];if(!l.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<.05))l.push(q);return true},FIRE,
  install(B,key,T){
   if(B.sign26)return
   const n=key==='B1'?0:parseInt(key),s=build(T,key,key==='B1'?g.Unit21.scene:B.C.groups.slice,key==='B1'?.022:H[n-1],undefined,()=>B.C?.section18?.uniforms?.s18On);if(!s)return
