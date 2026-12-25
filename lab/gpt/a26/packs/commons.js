@@ -14365,7 +14365,7 @@ function sectionWorld12(C,floor){
    const x=(b.min.x+b.max.x)*.5,y=-(b.min.z+b.max.z)*.5,nx=N.getX(i),nz=N.getZ(i),off=b.max.y>base?0:base
    if(o.name==='8F · fire'){   // 그 벽에 걸린 비상벨·표지: 벽이 낮아지면 숨김
     if(x<10.9||x>14.7||y<5.9||y>8.5||b.min.y+off-base<1)return
-    const W=Math.abs(x-11.4),E=Math.abs(x-14.16),S=Math.abs(y-7.98),k=Math.min(W,E,S)
+    const W=Math.abs(x-11.4),E=Math.abs(x-14.16),S=Math.abs(y-7.98),k=Math.min(W,E)<.2?Math.min(W,E):S   // 상자 여섯 면이 한 벽으로 같이 숨게
     if(k<.5){ids.fill(4+(k===W?globalThis.FLOORVIEW.wallGroup(-1,0):k===E?globalThis.FLOORVIEW.wallGroup(1,0):globalThis.FLOORVIEW.wallGroup(0,-1)),i,z+1);n++}
     return
    }
