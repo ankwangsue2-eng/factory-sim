@@ -7492,23 +7492,58 @@ function glassGuard24(){
   if(m&&m.material&&!(C.ground199||C.mode==='gate')){
    m.material=C.glass('#E4EBE6',.12)
    // 테두리: 위 0.04 m 손스침, 아래 0.03 m 바닥 테(같은 선)
-   const T=C.THREE,pts=path.filter((q,i)=>!i||Math.hypot(q[0]-path[i-1][0],q[1]-path[i-1][1])>.003),// 테 = 속이 찬 띠(폭 w): 두께 없는 세로 띠는 위에서 보면 1점도 안 돼 바닥에 검은 점선으로 보였음(광수 12/25 '점선')
-    edge=(y,t,c,w)=>{if(pts.length<2)return;const p=[],n=pts.length
-     const off=pts.map((q,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],u=(r,s)=>{const x=s[0]-r[0],v=s[1]-r[1],l=Math.hypot(x,v)||1;return [-v/l,x/l]}
-      const A=i?u(a,q):u(q,b),B=i<n-1?u(q,b):A,m=Math.max(.35,1+A[0]*B[0]+A[1]*B[1]);return [(A[0]+B[0])/m*w,(A[1]+B[1])/m*w]})
-     const at=(i,s,z)=>[pts[i][0]+s*off[i][0],z,-pts[i][1]-s*off[i][1]],quad=(a,b,d,e)=>p.push(...a,...b,...d,...a,...d,...e)
-     for(let i=1;i<n;i++){const k=i-1;quad(at(k,-1,y+t),at(i,-1,y+t),at(i,1,y+t),at(k,1,y+t));quad(at(i,1,y),at(k,1,y),at(k,1,y+t),at(i,1,y+t));quad(at(k,-1,y),at(i,-1,y),at(i,-1,y+t),at(k,-1,y+t))}
+   // 띠 모양·높이·색은 밖의 중정 난간과 한 함수(building.js COURT26_OPEN). 속이 찬 띠: 두께 없는 세로 띠는 위에서 보면 1점도 안 돼 바닥에 검은 점선으로 보였음(광수 12/25 '점선')
+   const T=C.THREE,O=window.COURT26_OPEN
+   for(const [y,t,c,w] of O.bars(h,H)){
+    const p=O.band(path,y,t,w);if(!p.length)continue
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.computeVertexNormals()
     const e=new T.Mesh(g,C.mtl?C.mtl(c):new T.MeshLambertMaterial({color:c,side:T.DoubleSide}));e.userData.stair18=true;e.name='유리 난간 테';C.add(e)}
-   edge(h+H-.04,.04,'#8C6A43',.03);edge(h,.03,'#6E6A63',.025)
   }
   return m
  }
  L.guard.__b24=true
 }
+// 12/25 광수 "안이랑 바깥이랑 오차 없이": 층 자료는 바깥·중정 곡선을 성긴 점으로 적어, 두 점 사이가 밖의 벽보다 최대 3 cm 안(중정은 밖)으로 들어갔음.
+// 곡선에 닿은 두 점(4 cm 안) 사이에 밖 모형과 똑같은 곡선 점(JYP_DATA)을 끼워 안팎을 한 선으로 만듦. 자료 파일은 그대로, 층을 만들 때 한 번만.
+const fitLine26=(()=>{
+ const {hypot,abs,min,max}=Math
+ let rings,stops=[] // stops = 중정 쪽이 열리고 닫히는 점(8·9·10층): 안팎 난간·벽이 같은 점에서 바뀌게
+ const make=P=>{let s=0;const G=P.map(([x,y],i)=>{const [u,v]=P[(i+1)%P.length],l=hypot(u-x,v-y),g={x,y,u,v,l,s};s+=l;return g}).filter(g=>g.l>1e-6)
+  return {G,len:s,find(x,y){let e=1e9,k=0,q=null;for(const g of G){const t=max(0,min(1,((x-g.x)*(g.u-g.x)+(y-g.y)*(g.v-g.y))/g.l/g.l)),X=g.x+t*(g.u-g.x),Y=g.y+t*(g.v-g.y),d=hypot(x-X,y-Y);if(d<e){e=d;k=g.s+t*g.l;q=[X,Y]}}return {d:e,s:k,q}}}}
+ const get=()=>rings??=[make(window.JYP_DATA.outer),make(window.JYP_DATA.inner)]
+ function fit(line,closed=true){
+  const out=[],n=line.length
+  for(let i=0;i<n;i++){
+   const a=line[i],b=line[(i+1)%n];if(!closed&&i===n-1){out.push(out.at(-1)?.fit??a);break}
+   let done=false
+   for(const R of get()){
+    const p=R.find(a[0],a[1]),q=R.find(b[0],b[1]),l=hypot(b[0]-a[0],b[1]-a[1]);if(p.d>.04||q.d>.04||l<.02)continue
+    let w=q.s-p.s;if(w>R.len/2)w-=R.len;if(w<-R.len/2)w+=R.len
+    if(abs(w)>l*1.2+.02||abs(w)<.02)continue
+    out.push([...p.q,...a.slice(2)])
+    const mid=[...R.G,...stops.map(z=>{const e=R.find(z[0],z[1]);return e.d<.001?{x:z[0],y:z[1],s:e.s}:null}).filter(Boolean)].map(g=>{let t=(g.s-p.s)*Math.sign(w);t=(t%R.len+R.len)%R.len;return [t,g]}).filter(([t])=>t>.01&&t<abs(w)-.01).sort((u,v)=>u[0]-v[0])
+    for(const [,g] of mid)out.push([g.x,g.y])
+    if(!closed&&i===n-2)Object.defineProperty(out[out.length-1],'fit',{value:[...q.q,...b.slice(2)]})
+    done=true;break
+   }
+   if(!done)out.push(a)
+  }
+  return out
+ }
+ // 바깥 곡선까지 거리와 그 자리 지붕 높이
+ fit.outer=(x,y)=>{const P=window.JYP_DATA.outer,R=get()[0],p=R.find(x,y);let e=1e9,h=0;for(const q of P){const d=hypot(q[0]-x,q[1]-y);if(d<e){e=d;h=q[2]}}return {d:p.d,top:h}}
+ fit.floor=data=>{if(data.fit26)return;data.fit26=true
+  const O=window.COURT26_OPEN,r=O?.rows.find(r=>abs(r.lo-data.h)<.01&&r.f<16);stops=r?O.spans(r.f).flatMap(q=>[q[0],q.at(-1)]):[]
+  if(data.plate)data.plate=data.plate.map(p=>fit(p))
+  if(data.solids)data.solids=data.solids.map(rs=>rs.map(p=>fit(p)))
+  stops=[]}
+ return fit
+})()
+window.fitLine26=fitLine26
 function section12(C,level){
  glassGuard24()
  const f=parseInt(level,10),data=sectionFloors12[f-1]
+ if(data&&level===f+'F')fitLine26.floor(data)
  if(!data || level!==f+'F')return
  COURT26.fit(f,data)
  if(f===15&&data.office26)return window.Office26(C,data,{lifts18,rails24,wc13})
@@ -8166,7 +8201,10 @@ function section12(C,level){
    done()
    return
   }
-  if(f===13||!north){wall13(x,y,a,L,.193,false,true);return}
+  if(f===13){ // 겉면을 밖의 벽선까지(전에는 3.4 cm 안). 안쪽 면은 그대로
+   const k=pip(...at(x,y,a,0,.16),outside)?-1:1
+   wall13(...at(x,y,a,0,k*.01475),a,L,.2225,false,true);return}
+  if(!north){wall13(x,y,a,L,.193,false,true);return}
   box(x,y,0,L+.034,.174,.88,paper13,a)
   box(x,y,.88,L+.026,.22,.057,steel13,a)
   skyPane13(x,y,a,L,.937,2.22)
@@ -8765,6 +8803,9 @@ function section12(C,level){
  const cutSegments25=[]
  function cut25(x,y,a,L){
   if(L<.041)return
+  // 밖이 돌벽인 층(2~6·8~10·12·13)에는 낮은 유리 띠를 두르지 않음: 밖에 없는 유리가 층 보기에서만 벽 앞에 보였음(12/25 안팎 맞춤)
+  if(![1,7,11,14,15,16,17].includes(f))return
+  if(f===16&&window.COURT26_OPEN.open(16,x,y)>0)return // 중정 쪽은 유리벽이 아니라 난간(12/25)
   if(f===16&&data.bays29)return // shared with the 16F room-side windows
   if(f!==16&&!hasGlass195(x,y))return
   // 단면 유리용 안전난간이 14층 돌벽과 같은 면을 차지하지 않도록 측량한 개구부에서 자른다.
@@ -8894,7 +8935,8 @@ function section12(C,level){
     m.userData.wall18={x:(front.p[0]+front.q[0])*.5,y:front.p[1],a:front.a,outer:true}
     info.wallCaps+=N
    }
-   for(const [type,points] of outline26){
+   for(let [type,points] of outline26){
+    points=fitLine26(points,false)
     const blocked=type==='wall_ext'||type==='wall_court'
     if(!blocked)closeStone()
     if(type==='skin_ext')privateRuns++
@@ -8983,7 +9025,8 @@ function section12(C,level){
    for(let [x,y,a,l,opening] of projected(p,cuts)){
     if(opening||l<.03){flushRails();continue}
     const [cx,cy]=at(x,y,a,0,sign*.13)
-    const facade=y>67||x<5||x>75
+    // 8~10층 남쪽 휜 끝(x 5~7, 73~75)은 밖이 돌벽인데 난간만 있었음 → 바깥 곡선에 닿고 지붕이 천장보다 높은 곳은 모두 벽(12/25 안팎 맞춤)
+    const skin26=fitLine26.outer(x,y),facade=y>67||x<5||x>75||f<11&&skin26.d<.05&&skin26.top>h+3.65
     if(f===8&&(abs(x-32.5)<.001||abs(x-47.5)<.001)&&y>65.4){flushRails();continue}
     cut25(x,y,a,l)
     if(f===11&&hasGlass195(x,y)){
@@ -8993,19 +9036,24 @@ function section12(C,level){
      continue
     }
     if(f===14)continue // a26 · measured glass above
+    const court26=[8,9,10].includes(f)?window.COURT26_OPEN.open(f,x,y):null
+    if(court26>0){flushRails();continue} // 중정 쪽 난간은 아래에서 밖과 같은 선으로
     if(f===16&&data.deck25)continue // v5g supplies its own measured perimeter glazing
     if(high&&pitched14(cx,cy,a))sloped.push([x,y,a,l])
     else if(f===17&&!info.south196&&abs(cy-62.73)<.004&&abs(sin(a))<.001){
      linedRim196(southView196(a))
     }else if(f===17)continue // curved wall lined as a single mitered return
     else if(high)outer13(cx,cy,a,l)
-    else if(!facade&&f!==11&&f!==12){
+    else if(!facade&&court26!==0&&f!==11&&f!==12){
      if(!glazing18.length)glazing18.push(at(x,y,a,-l/2))
      glazing18.push(at(x,y,a,l/2))
-    }else{flushRails();facade?wall(cx,cy,a,l+.012,.24,limestone,0,true):wall(...at(x,y,a,0,sign*.118),a,l+.012,.264,limestone,0,true)}
+    }else{flushRails();wall(...at(x,y,a,0,sign*.127),a,l+.004,.246,limestone,0,true)} // 겉면 = 밖의 벽선에서 4 mm 안(낮은 유리·메움과 같은 면에서 깜빡이지 않게). 전에는 바깥 1 cm 안, 중정 1.4 cm 밖
    }
    flushRails()
+   if([8,9,10,16].includes(f)&&p===data.plate[0])for(const r of window.COURT26_OPEN.rails(f))lifts18.guard(C,r,h+.008)
    if(high)parapet14(sloped,sign)
+   // 13층 중정: 기운 벽만 있어 밖의 벽선과 13~29 cm 떨어져 있었음 → 그 사이를 곧은 벽으로 채움
+   if(f===13)for(const [x,y,a,l] of sloped)wall(...at(x,y,a,0,sign*.067),a,l+.004,.126,limestone,0,true)
   }
   for(let loop of data.bridges){
    if(northBridge195(f,loop)){
@@ -9060,7 +9108,7 @@ function section12(C,level){
    const done=markWall18(u,v,a,true)
    panel(u,v,wallTop18,l,.07,bronze,a)
    done()
-  }else if(!type)wall(u,v,a,l+.014,.235,limestone,0,true)
+  }else if(!type)wall(...at(x,y,a,0,.1255),a,l+.004,.243,limestone,0,true) // 겉면 = 밖의 벽선에서 4 mm 안
  }
  finishCut25()
  // Each height has its own list of apertures. The 3관 exit moved from y=50 to y=44.
@@ -9139,10 +9187,11 @@ function section12(C,level){
   // 2층 위 설비 샤프트(y 76.67)·비상용 승강기 통(y 75.2)의 바깥쪽 칸막이: 바로 뒤가 바깥벽 채움(solids)으로 꽉 차 있으면 겹친 벽이다. 앞벽을 낮춰 보면 이것만 낮은 쐐기 토막으로 남아 보여 그리지 않는다(12/25 눈검사)
   if(!first&&w>0&&L>1&&abs(sin(a))<.02&&(abs(y-76.67)<.02&&(code==='shaft'||f===14)||abs(y-75.2)<.01&&(code==='ev'||f===14)))continue
   // 계단실처럼 바깥벽에 붙은 칸막이가 건물 겉면보다 3 cm 나와 있어 외벽에 얇은 판과 검은 줄로 보였음 → 안쪽 면은 그대로, 겉면만 건물 안 1.2 cm로(12/25 눈검사)
-  if(f>=2&&f<=7&&w>.05&&L>1&&!high)for(const k of [-1,1]){
+  if(f>=2&&w>.05&&L>1)for(const k of [-1,1]){
    let d=0
    while(d<.12&&[-.42,0,.42].some(t=>!pip(...at(x,y,a,L*t,k*(w/2-d)),outside)))d+=.004
    if(d>0&&d<w-.03){d+=.012;[x,y]=at(x,y,a,0,-k*d/2);w-=d;info.skinTrim26=(info.skinTrim26||0)+1}
+   if(f>7)continue
    // 중정 쪽: 환기 샤프트 벽이 중정 벽면보다 7 cm 나와 영화관 안에서 매달린 판으로 보였음 → 중정 벽 속으로
    let c26=0
    while(c26<.12&&[-.42,-.2,0,.2,.42].some(t=>pip(...at(x,y,a,L*t,k*(w/2-c26)),court)))c26+=.004
