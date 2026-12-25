@@ -30,4 +30,7 @@ for f in sorted(glob.glob(A+'/packs/inside-*.bin')):
     if not 0<=g0-o<4:msg.append(f'칸 자리 어긋남 {g0-o} 바이트')
     if msg:bad+=1
     print(('X ' if msg else 'O ')+name,' · '.join(msg))
+H=open(A+'/index.html',encoding='utf-8').read()
+for need in ['o=buf.byteLength-n-(v*6+3&~3)-(f*6+3&~3)','o+=v*6+3&~3']:
+    if need not in H:bad+=1;print('X index.html readInside 가 유리 칸을 끝에서 세지 않음:',need)
 print(f'어긋남 {bad}건');sys.exit(1 if bad else 0)

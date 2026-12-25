@@ -3992,7 +3992,7 @@ window.ANS_CLOSE195=(()=>{
    const clear=()=>{ // 안쪽 유리 난간·칸막이
     if(!glass)return
     const [v,f]=glass;o=buf.byteLength-n-(v*6+3&~3)-(f*6+3&~3) // 유리는 늘 맨 끝 칸: 끝에서 거꾸로 셈(그림 칸 끝 채움이 굽는 쪽과 2바이트 어긋나 7·15층 유리가 깨져 마당에 반투명 조각으로 뜨던 것, F5 12/25)
-    const q=new Int16Array(buf,o,v*3),p=Float32Array.from(q,x=>x*k);o=o+v*6+3&~3
+    const q=new Int16Array(buf,o,v*3),p=Float32Array.from(q,x=>x*k);o+=v*6+3&~3 // 칸 길이만 4의 배수로(자리 전체를 올리면 또 2바이트 어긋남)
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setIndex(new T.BufferAttribute(new Uint16Array(buf,o,f*3),1));g.computeBoundingSphere()
     const m=behindCourt(insideMat({transparent:true,opacity:.13,depthWrite:false}));m.color.setHex(0xe6eef0);insideMats.pop()
     const a=new T.Mesh(g,m);a.name='실내 '+id+' · 안쪽 유리';mesh.add(a)
