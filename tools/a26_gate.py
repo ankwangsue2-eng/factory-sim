@@ -17,7 +17,7 @@ CHECKS=[
  ('계단참',['node','tools/landing_check.js'],'첫 단 어긋남',r'어긋남 (\d+)',2), # 지하2 S·S동 0.48 m — 도면을 바꿔야 해서 광수 결정 전까지
  ('멀리·가까이',['python3','tools/lod_match_check.py'],'배율 따라 물건이 바뀌는 것',r'물건: (\d+) 건',0),
  ('벽 진열장',['python3','tools/shelf_fit_check.py'],'장 사이 틈·높이·폭',None,0),
- ('문·승강기 앞',['python3','tools/clear_front_check.py'],'앞을 막은 작은 물건',None,0),
+ ('문·승강기 앞',['python3','tools/clear_front_check.py'],'앞을 막은 작은 물건, 매장 입구 안쪽 2 m 길 1.5 m(지하1~10층)',None,0),
  ('승강기 겹침',['node','tools/lift_face_check.cjs'],'깜빡이는 겹친 면',r'모두 (\d+) 건',0),
 ]
 def one(c):
