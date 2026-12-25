@@ -8579,6 +8579,11 @@ function section12(C,level){
   }
   // 메운 벽(solids)의 바깥면은 이 유리띠와 똑같은 외곽선이라, 겹치는 구간에서는 벽 위에 유리가 얼룩져 깜빡였다. 메운 구간은 유리띠를 잇지 않는다.
   cutSegments25.splice(0,cutSegments25.length,...cutSegments25.flatMap(e=>open25(e)))
+  // 메운 벽 사이에 홀로 남은 18 cm 미만 유리 토막은 외벽에 세로 점선으로 보였음 → 옆에 이어지는 유리가 없으면 뺌(12/25 눈검사)
+  if(f>=2&&f<=7){
+   const ends=e=>[-1,1].map(k=>at(e.x,e.y,e.a,k*e.L/2)),all=cutSegments25.slice()
+   cutSegments25.splice(0,all.length,...all.filter(e=>e.L>=.18||all.some(o=>o!==e&&o.L>=.18&&ends(o).some(p=>ends(e).some(q=>hypot(p[0]-q[0],p[1]-q[1])<.03)))))
+  }
   if(!cutSegments25.length)return
   const T=C.THREE,group=new T.Group();group.name='A25 · 단면 유리 '+level
   const geo=[[],[]]
@@ -8895,6 +8900,10 @@ function section12(C,level){
    let d=0
    while(d<.12&&[-.42,0,.42].some(t=>!pip(...at(x,y,a,L*t,k*(w/2-d)),outside)))d+=.004
    if(d>0&&d<w-.03){d+=.012;[x,y]=at(x,y,a,0,-k*d/2);w-=d;info.skinTrim26=(info.skinTrim26||0)+1}
+   // 중정 쪽: 환기 샤프트 벽이 중정 벽면보다 7 cm 나와 영화관 안에서 매달린 판으로 보였음 → 중정 벽 속으로
+   let c26=0
+   while(c26<.12&&[-.42,-.2,0,.2,.42].some(t=>pip(...at(x,y,a,L*t,k*(w/2-c26)),court)))c26+=.004
+   if(c26>0&&c26<.116&&c26<w-.03){c26+=.012;[x,y]=at(x,y,a,0,-k*c26/2);w-=c26;info.courtTrim26=(info.courtTrim26||0)+1}
   }
   // 9층 서쪽 비상계단 앞벽(두께 160 mm, y 24) 속에 온전히 묻힌 10 cm 미만 톱니 조각은 그리지 않는다.
   if(f===9&&code==='shop'&&L<.1&&x>4&&x<8&&abs(y-23.974)<.007)continue

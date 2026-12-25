@@ -2958,6 +2958,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   if(k==='cbench'){
    const ring=q.poly.map(([x,y])=>new T.Vector2(x,y));
    for(const tri of globalThis.benchTop26?.(q.poly)||T.ShapeUtils.triangulateShape(ring,[]))addFace('finish',tri.map(i=>V(...q.poly[i],H)),ivory,oak);
+   if(m)for(const tri of T.ShapeUtils.triangulateShape(ring,[]))addFace('finish',tri.map(i=>V(...q.poly[i],H-.004)),ivory,oak);   // 윗면 세모 이음에서 바닥빛 점이 비치지 않게 다르게 나눈 한 장을 밑에 덧댐(12/25)
    const n=ring.length;
    if(!m)return;
    const sign=T.ShapeUtils.isClockWise(ring)?-1:1;
