@@ -355,7 +355,12 @@ window.Vip17=function(C,d,info){
     for(let j=1;j<6;j++)box(x+j*(u-x)/6,y,.02,.01,.105,2.63,bronze);continue
    }
    if(i===30||i===31){partition(x,69.015,u,69.015,east?'M21':cream,2.8,.067);continue}
-   if(i>=18&&i<=25){partition(x,y,u,v,baffle,2.8,.038);continue}
+   if(i>=18&&i<=25){ // 휜 바깥벽: 밖의 벽선을 그대로 따라가고 두께(3.8 cm)는 안쪽으로만(전에는 겉면 밖으로 2.7 cm 나왔음)
+    const P=(window.fitLine26?window.fitLine26([[x,y],[u,v]],false):[[x,y],[u,v]])
+    for(let k=1;k<P.length;k++){const [a,b]=P[k-1],[c,d]=P[k],L=hypot(c-a,d-b);if(L<.004)continue
+     let nx=-(d-b)/L*.025,ny=(c-a)/L*.025;if((a-40)*nx+(b-60)*ny>0){nx=-nx;ny=-ny}
+     partition(a+nx,b+ny,c+nx,d+ny,baffle,2.8,.038)}
+    continue}
    const a=east?'M21':i===49||i===51?wc:'M05';
    partition(x,y,u,v,a,east?2.7:2.9);
    if([39,40,41,42].includes(i)){
@@ -377,7 +382,7 @@ window.Vip17=function(C,d,info){
   for(let [x,me]of [[9,cream],[71,'M21']])partition(x,65.6,x,72.72,me,2.8,.062);
   for(let [x,v]of [[29.3,29.45],[50.55,50.7]])partition(x,65.6,v,65.6,wc,2.9);
   // 팬트리 곡면 벽 끝과 화장실 경계벽 사이 0.5 m 세로 틈을 바깥 유리 선을 따라 막음(12/25 눈검사 I2)
-  for(const i of [24,25]){const [x,y]=W[i].b;partition(x,y,x>40?71.03:8.97,72.70,baffle,2.8,.038)}
+  for(const i of [24,25]){const [x,y]=W[i].b,k=x>40?-1:1;partition(x+k*.012,y-.014,x>40?71.03:8.97,72.68,baffle,2.8,.038)}
   // The lobby lid is higher than the lounge. Close the vertical step above the glazing.
   seal('roof',()=>{
    // Close the lintel behind each 17F indicator without covering the
