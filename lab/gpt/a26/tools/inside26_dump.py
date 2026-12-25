@@ -14,11 +14,17 @@ def plans():
  s=(A/'index.html').read_text(encoding='utf8');i=s.index('const plans={"7F"')+12;return json.JSONDecoder().raw_decode(s[i:])[0]
 def rings(k):
  if k=='1F':return []
+ if k in COURT:return court(k)
  if k in('14F','15F'):import inside26;return [inside26.survey(k)[1]]
  return [r for poly in plans()[k][2] for r in poly]
+COURT=('8F','9F','10F') # 바깥은 돌벽, 중정 쪽만 뚫린 층
+def court(k):
+ """바닥판 둘(동·서) + 북쪽 복도 다리. 중정을 가로지르는 다리는 겉 모형이 가짐"""
+ import re
+ s=(A/f'packs/floor-{k}.js').read_text(encoding='utf8');d=json.JSONDecoder().raw_decode(s[re.search(r'sectionFloors12\[\d+\]=',s).end():])[0];return d['plate']+d['bridges'][:1]
 def curve():
  s=(A/'index.html').read_text(encoding='utf8');i=s.index('window.JYP_DATA=')+16;return json.JSONDecoder().raw_decode(s[i:])[0]
-TILES={'7F':[3,33,63],'11F':[45,68],'14F':[64],'15F':[66],'16F':[66],'17F':[66],'1F':[2]} # 자세 가운데 y(도면) — 한 번에 앞뒤 35 m 담김
+TILES={'7F':[3,33,63],'8F':[23,56],'9F':[30,58],'10F':[36,60],'11F':[45,68],'14F':[64],'15F':[66],'16F':[66],'17F':[66],'1F':[2]} # 자세 가운데 y(도면) — 한 번에 앞뒤 35 m 담김
 def run(js,calls):
  """화면 안 명령 js(파일)를 calls=[(이름,인자)…] 순서로 실행(브라우저 한 번). 인자 안의 None = 결과 받는 주소"""
  class H1(H):
