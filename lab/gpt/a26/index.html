@@ -2940,6 +2940,7 @@ for(const k of ['commons','building'])PACK26[k]=packV26(k)+'op1';for(const k of 
 for(const k of ['commons','floor-5F','floor-6F','floor-7F'])if(PACK26[k])PACK26[k]+='f3a'/* 12/25 F3 5~7층 눈검사 */
 for(const k of ['retail-upper','floor-8F'])PACK26[k]=packV26(k)+'f4a'/* 12/25 F4: 8층 OAKSTEDT 둘째 입구 앞 틔움, 11층 창가 진열장 뒤판 안내 그림 */
 for(const k of ['commons'])PACK26[k]=packV26(k)+'f4b'/* 12/25 F4: 13층 승강로 옆 메움 칸 윗면 갈색 세모 */
+for(const k of ['commons'])PACK26[k]=packV26(k)+'f4c'/* 12/25 F4: 층 보기에서 아래 뚫린 층 안 모형 */
 for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-8F', 'floor-9F', 'market', 'plaza', 'retail-upper', 'sign26'])if(PACK26[k])PACK26[k]+='r79'/* r79 합침 */
 for(const k of ['commons','building','floor-1F','floor-9F','floor-15F','floor-16F','floor-17F','sign26'])PACK26[k]=packV26(k)+'sm5'/* 12/25 안팎 맞춤 I2 단계 3~5 */
 for(const k of ['building'])PACK26[k]=packV26(k)+'f5a'/* 12/25 F5: 1층 바깥 철문 8곳 밤 벽등 */
@@ -2948,6 +2949,9 @@ for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-15F', 'flo
 for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-15F', 'floor-1F', 'market', 'parking', 'plaza', 'retail-upper', 'sign26'])if(PACK26[k])PACK26[k]+='r81'/* r81 합침 */
 for(const k of ['commons','floor-5F','floor-6F','floor-7F'])if(PACK26[k])PACK26[k]+='f3b'/* 12/25 F3 5~7층 눈검사 */
 for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-1F', 'parking', 'sign26'])if(PACK26[k])PACK26[k]+='r82'/* r82 합침 */
+for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r83'/* r83 합침 */
+for(const k of ['commons','floor-2F','floor-3F','floor-4F','floor-5F','floor-6F','floor-7F','floor-10F'])if(PACK26[k])PACK26[k]+='f3c'/* 12/25 F3 5~7층 눈검사 */
+for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r84'/* r84 합침 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -4082,7 +4086,7 @@ window.ANS_CLOSE195=(()=>{
    L.grp.add(mesh,L.floor);L.real=mesh;if(L.ground)L.ground.visible=false;if(L.staff)window.ANS_STAFF26[L.staff]=true
    const bay=L.grp.userData.bay17;if(bay)insideMats.push(bay.material)
    sync()
-   if(typeof dirty!=='undefined')dirty=true
+   wake26()
   }).catch(e=>{console.warn('진짜 실내 없음',L.id,e);L.real='none';if(L.staff)window.ANS_STAFF26[L.staff]=false})
  }
  // 중정 쪽이 뚫린 층의 천장(바닥 +3.6 m, 중정 곡선까지)과 천장등
@@ -4152,7 +4156,7 @@ window.ANS_CLOSE195=(()=>{
   if(L.near||!L.real||L.real==='loading')return
   L.near='loading'
   readInside(L,false).then(({mesh})=>{
-   L.near=mesh;L.grp.add(mesh);sync();if(typeof dirty!=='undefined')dirty=true
+   L.near=mesh;L.grp.add(mesh);sync();wake26()
   }).catch(e=>{console.warn('가까운 진짜 실내 없음',L.id,e);L.near='none'})
  }
  // 정문은 앞(남)에서만 보임. 뒤·위에서 볼 때는 안 그림
@@ -4163,22 +4167,35 @@ window.ANS_CLOSE195=(()=>{
   if(near)L.near.visible=true
   if(real)L.real.visible=!near
  }
+ // 층 보기(12/25 F4): 고른 층보다 아래의 중정 쪽이 뚫린 층(8·9·10층, 17층에서는 16층 유리 층)은 밖 보기와 같은 안 모형을 그대로 씀.
+ // 안 그리면 뚫린 자리로 건물 밖 땅(길·주차 칸)이 비쳤음. 모형은 밖 보기와 한 벌(따로 또 받지 않음). 고른 층과 그 위층 것은 안 그림.
+ function below26(){
+  if(!lower||!/^\d+F$/.test(activeKey||''))return null
+  const n=parseInt(activeKey),own=new Set();if(n<9)return null
+  for(const k of [8,9,10])if(k<n)own.add(k+'F')
+  if(n===17)own.add('16F')
+  return own
+ }
+ const wake26=()=>{if(typeof dirty!=='undefined')dirty=true;if(lower)window.B5?.pose?.(readPose())} // 층 보기는 그려 둔 그림을 다시 쓰므로, 모형이 늦게 오면 한 번 깨움
  function sync(){
-  world.visible=actors.visible=!lower
+  const below=below26()
+  world.visible=!lower||!!below;actors.visible=!lower
   // 네 층 모두 진짜 모형(가운데 층 하나만 고르지 않음, 광수 12/24 밀고 확대해도 안 바뀌게).
   // 세로 110 m 안으로 다가오면 미리 받아 두고(처음 켤 때는 안 받음), 받은 뒤에는 어느 배율에서도 그대로. 화면 밖 층은 안 그림.
-  if(world.visible&&size<110)for(const L of levels.values())if(!L.court||L.grp.visible)nearModel(L)
+  if(world.visible&&size<(below?45/* 폰 메모리: 층 보기에서는 가까이 당겼을 때만 자세한 모형 */:110))for(const L of levels.values())if(below?below.has(L.id)&&inView(L.h):!L.court||L.grp.visible)nearModel(L)
   for(const m of insideMats)m.color.setRGB(...TINT26[day]);
   if(world.visible)for(const L of levels.values()){L.real?.userData?.side?.();L.near?.userData?.side?.()}
   for(const L of levels.values()){
    const {detail,stone,cover,coarse,light,h}=L
-   const visible=Math.abs(target.y-h-1.85)<size*.8+15+80*Math.sin(pitch)
+   const visible=below?below.has(L.id):Math.abs(target.y-h-1.85)<size*.8+15+80*Math.sin(pitch)
    if(!world.visible)continue
+   if(below&&!visible){L.grp.visible=false;continue}
+   if(!(L.lobby||L.court||L.staff))L.grp.visible=true
    if(visible&&!L.real)realStrip(L)
    if(L.lobby){lobbySync(L);continue}
    if(L.court){ // 중정 안쪽이 보이는 각도에서만(북쪽에서 볼 때는 높은 지붕이 가림)
     const near=L.near&&typeof L.near==='object',c=Math.cos(angle)
-    L.grp.visible=inView(h)&&pitch>(c>.5?-1:c>-.5?.15:.4)
+    L.grp.visible=!!below||inView(h)&&pitch>(c>.5?-1:c>-.5?.15:.4)
     if(near)L.near.visible=true;if(L.real&&typeof L.real==='object')L.real.visible=!near;continue
    }
    if(L.staff){ // 두 층이 다 와야 함께 바꿈
@@ -4198,6 +4215,7 @@ window.ANS_CLOSE195=(()=>{
  function hide(){
   if(!world.visible)return
   world.visible=actors.visible=false
+  if(lower)return // 층에서 층으로 옮길 때는 그림을 안 버림(다음 층이 9층 이상이면 아래층 안 모형을 이어 씀)
   // The four exterior interior strips are never drawn in floor mode.
   for(const L of levels.values())L.floor?.children[0].material.map.dispose()
  }
