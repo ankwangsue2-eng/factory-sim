@@ -16727,7 +16727,12 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     if(abs(c)<.02){
      if(dot<0)continue
      const e=(ox-ex)*s.u+(oy-ey)*s.v,n=abs((oy-ey)*s.u-(ox-ex)*s.v)
-     if(n<(list.extra&&s.L>.3&&o.L>.3?.06:.012)&&abs(e)<.42)P.push({D,s,o,r:s.r+e/2,l:o.l-e/2,k:0,step:n>=.012})
+     if(n<(list.extra&&s.L>.3&&o.L>.3?.06:.012)&&abs(e)<.42){
+      // 12/25 F3: 턱 자리에 옆에서 와 닿는 벽 끝(T자)이 있으면, 더 나온 판이 그 벽 끝을 다 덮는 데서 턱을 둠
+      // (가운데서 끊으면 벽 끝이 얇은 쪽 판보다 9 mm 나와 폭 7 cm 회색 세로 줄로 보였음: 6층 (24.43, -0.19))
+      let j=e/2;const T=n>=.012&&list.tee&&list.tee(ex,ey,s.u,s.v)
+      if(T){const proud=(ox-ex)*s.v-(oy-ey)*s.u>0;j=proud?Math.min(j,T[0]-.004):Math.max(j,T[1]+.004);if(abs(j-e/2)>.2)j=e/2}
+      P.push({D,s,o,r:s.r+j,l:o.l-(e-j),k:0,step:n>=.012})}
      continue
     }
     const t=((o.x-s.x)*o.v-(o.y-s.y)*o.u)/c,w=((o.x-s.x)*s.v-(o.y-s.y)*s.u)/c
@@ -16772,6 +16777,15 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     const k=S*(dx*c+dy*n)-q/2;if(k>-.005&&k<.03)o[e?'xr':'xl']=k+q/2
    }
   }
+  // 판 끝점 (px, py)에서 판 방향 (u, v)로 잰, 옆에서 와 닿는 벽 끝의 폭 [앞, 뒤] (없으면 null)
+  list.tee=(px,py,u,v)=>{let r=null
+   for(const [X,Z,a,L,q]of edges){
+    if(q<.04||L<.3)continue
+    const c=cos(a),n=sin(a);if(Math.abs(c*u+n*v)>.2)continue
+    for(const k of [-1,1]){const ex=X-260+k*c*L/2-px,ey=18-Z+k*n*L/2-py,t=ex*u+ey*v,d=Math.abs(ex*v-ey*u)
+     if(Math.abs(t)<.15&&d<.2)r=r?[Math.min(r[0],t-q/2),Math.max(r[1],t+q/2)]:[t-q/2,t+q/2]}
+   }
+   return r}
   list.extra=[];g.skinJoin26(list)
   // 10 cm도 안 되는 토막은 양쪽이 다 이어질 때만 붙임(문 옆 3 cm 토막·잘게 꺾인 벽에 조각 판이 따로 서지 않게)
   const ends=new Map(list.filter(o=>o.L>=.1||o.jl&&o.jr).map(o=>[o.id,[o.l,o.r,o.kl,o.kr]]))
