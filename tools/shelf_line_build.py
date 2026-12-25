@@ -66,6 +66,7 @@ print('겹침',bad)
 # 거울: 새 줄에 걸리면 줄 끝 옆으로
 MV=[]
 for i,q in IT.items():
+    if i in {3:{129,133,137},5:{92}}.get(N,()):continue   # 낮은 신발 거울: 줄 끝 벽으로 밀지 않고 층 자료에 적은 의자 옆 자리 그대로(12/25 ChatGPT 검토)
     if q['kind']!='mirror' or not Polygon(q['poly']).is_valid:continue
     pm=Polygon(q['poly'])
     for j,p in list(P.items()):
