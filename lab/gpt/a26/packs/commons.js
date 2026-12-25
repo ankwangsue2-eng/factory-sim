@@ -73,6 +73,8 @@ const PLAN = window.CINEMA_PLAN = Object.freeze({
 })
 // 12/25 광수 "안이랑 바깥이랑 오차 없이": 2~7층 중정 벽은 밖에서 보는 벽선(JYP_DATA.inner)을 그대로 씀.
 // 전에는 PLAN.boundary(타원+깎은 모서리)로 따로 서 있어 남쪽 모서리 3.1 m, 북쪽 모서리 1.2 m 어긋났음. 옛 선은 1층 로비 안쪽 마감과 자료 옮기기에만 씀.
+// 4층 마당 소화기(ABC)·소화전함(cab) 자리 [이름, 종류, x, y, 보는 쪽]. x<20 인 것은 백화점 복도 쪽 면에 붙음 → 복도 물건 놓기(COURT26.fit)가 피함
+const MOUNTS26=[["02w1","ABC",19.728,50.1,"W"],["02w2","ABC",19.728,29.45,"W"],["02w3","ABC",19.728,21.1,"W"],["02e1","ABC",59.985,48.5,"W"],["02e2","ABC",59.985,21.65,"W"],["03w","cab",19.728,23.85,"W"],["03x","ABC",30.05,39.894,"S"],["03e1","cab",59.985,37,"W"],["03e2","cab",59.985,23.85,"W"],["05a","ABC",49.95,39.894,"S"],["05l","ABC",25.81,7.364,"N"],["05r","ABC",54.19,7.364,"N"]]
 const COURT26=(()=>{
  const {hypot,sin,cos,atan2,min,max}=Math,old=PLAN.boundary,poly=[]
  const src=window.JYP_DATA.inner.map(([x,y])=>[x,y]).reverse()
@@ -100,6 +102,8 @@ const COURT26=(()=>{
   const B=path(line(f,true)),arcs=anchors(B)
   const gaps=f<4?[]:[[20,54,3],[60,54,3],[40,62,3.6],...(f===4?[[20,17,3],[60,17,3]]:[])]
   if(f<5)gaps.push([58.75,61.9,1.1])/* 샤프트 점검문 */
+  // 4층: 마당 소화전함·소화기가 서쪽 벽의 복도 쪽 면에 붙어 있음(MOUNTS26) → 그 앞에 의자·분리수거함을 두지 않음
+  const posts=f===4?MOUNTS26.filter(m=>m[2]<20).map(m=>[wallX(m[2],m[3])-.2,m[3],m[1]==='cab'?.41:.21]):[]
   for(const [a0,a1,b0,b1] of arcs){
    const rows=[]
    for(const list of [u.items,u.wallFire])for(const row of list||[]){
@@ -112,6 +116,7 @@ const COURT26=(()=>{
    rows.sort((p,q)=>p.s0-q.s0)
    const on=(x,y)=>{let s=B.find(x,y)[0];if(s<b0-3)s+=B.len;return s}
    for(const [x,y,w] of gaps){const k=y>60||x===58.75?{x,y,w}:port(x,y,w),s=on(k.x,k.y);if(s<b1+3)rows.push({s,hw:k.w/2+.3,fix:true})}
+   for(const [x,y,w] of posts){const s=on(x,y);if(s>b0-1&&s<b1+1)rows.push({s,hw:w/2+.3,fix:true})}
    // 꺾인 모서리에는 물건을 두지 않음
    line(f,true).forEach((p,i,P)=>{const a=P.at(i-1),b=P[(i+1)%P.length],t=Math.abs(sin(atan2(b[1]-p[1],b[0]-p[0])-atan2(p[1]-a[1],p[0]-a[0])));if(t<.3)return;const s=on(...p);if(s>b0&&s<b1)rows.push({s,hw:.3,fix:true})})
    rows.sort((p,q)=>p.s-q.s)
@@ -222,7 +227,7 @@ const COURT26=(()=>{
    if(o.isInstancedMesh){let hit=false;const m=new T.Matrix4(),w=new T.Matrix4()
     for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);w.multiplyMatrices(M,m);v.setFromMatrixPosition(w);const x=v.x,y=-v.z;if(v.y<h||insideIN(x,y)||OUT.find(x,y)[1]>.3||keep(f).some(K=>pin(x,y,K)))continue;m.makeScale(0,0,0);o.setMatrixAt(i,m);hit=true;info.inst++}
     if(hit)o.instanceMatrix.needsUpdate=true;continue}
-   if(g.userData.court26||o.isSkinnedMesh||/^S-OUT/.test(o.name))continue // 야외 화면은 벽감 안 제자리
+   if(g.userData.court26||o.userData.roof13||o.userData.spans195||o.isSkinnedMesh||/^S-OUT/.test(o.name))continue // 야외 화면은 벽감 안 제자리. 꼭짓점 번호표를 가진 모형(마당·카페)은 만들 때 trimIds로 자름
    B.copy(g.boundingBox).applyMatrix4(M);if(B.max.y<h)continue
    const q=[[B.min.x,-B.max.z],[B.max.x,-B.max.z],[B.max.x,-B.min.z],[B.min.x,-B.min.z]]
    if(q.every(p=>insideIN(...p)))continue
@@ -12456,7 +12461,7 @@ function yard12(C,opts={}){
   // A 02·03·05. The west return is now covered.
   // Use the indoor face of the department wall, clear of BOTH moving leaves.
   for(const [x,y,w] of p.ports)F.exit(COURT26.wallX(x,y)+(x<40?.149:-.149),y,h0+2.76,x<40?'E':'W')
-  const mounts195=[["02w1","ABC",19.728,50.1,"W"],["02w2","ABC",19.728,29.45,"W"],["02w3","ABC",19.728,21.1,"W"],["02e1","ABC",59.985,48.5,"W"],["02e2","ABC",59.985,21.65,"W"],["03w","cab",19.728,23.85,"W"],["03x","ABC",30.05,39.894,"S"],["03e1","cab",59.985,37,"W"],["03e2","cab",59.985,23.85,"W"],["05a","ABC",49.95,39.894,"S"],["05l","ABC",25.81,7.364,"N"],["05r","ABC",54.19,7.364,"N"]]
+  const mounts195=MOUNTS26.map(m=>[...m])
   for(const m of mounts195)if(m[4]==='W'||m[4]==='E')m[2]=COURT26.wallX(m[2],m[3]) // 휜 벽을 따라 붙임
   ROOF4.mounts=mounts195
   for(const [id,k,x,y,f] of mounts195){
@@ -12561,6 +12566,7 @@ function yard12(C,opts={}){
    geo.setAttribute(name,new T.Float32BufferAttribute(a,n))
   }
   geo.setIndex(far.concat(shared,near));geo.computeVertexNormals();geo.computeBoundingSphere()
+  geo.userData.court26=true // 위에서 이미 벽선에 맞춰 잘랐음. COURT26.trim이 다시 자르면 꼭짓점 차례가 바뀌어 treeRanges(나무·화단·의자 번호)가 어긋남 → 층 보기에서 느티나무 잎이 잘려 앙상했음(12/25)
   const atlas=roofAtlas256(),material=new T.MeshStandardMaterial({
    vertexColors:true,side:T.DoubleSide,roughness:.82,metalness:0,envMapIntensity:.3,map:atlas
   })
@@ -14437,6 +14443,7 @@ function cafe12(C,opts={}){
   geo.setAttribute('color',new T.Float32BufferAttribute(b.k,3))
   geo.setAttribute('finish12',new T.Float32BufferAttribute(b.s,4))
   geo.setIndex(b.i[0].concat(b.i[1],b.i[2]));geo.computeVertexNormals();geo.computeBoundingSphere()
+  geo.userData.court26=true // 위에서 이미 잘랐음. 다시 자르면 번호표(spans195·cells)가 어긋남
   const o=new T.Mesh(geo,material)
   o.userData.door195=!!b.door195;o.userData.spans195=b.door195
   // Retain the old art and all portal indices. Only submit occupied bins the eye can see.
