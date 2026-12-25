@@ -17276,6 +17276,7 @@ function createCinema(level){
    }
    if(floor===17&&C.vip17)C.vip17.view(camera,span,day,p,result)
    trees.view(target.x,target.z,span);section?.sync(result)
+   if(floor>7)window.ANS_CLOSE195?.sync() // 고른 층 아래 뚫린 층의 안 모형(index.html below26)
    if(floor>7){
     const B=cin11.deck
     B.cafeLight?.([0,.6,1][day],day>0?1:0,span);B.yardLight?.([0,.6,1][day],day>0?1:0,span)
