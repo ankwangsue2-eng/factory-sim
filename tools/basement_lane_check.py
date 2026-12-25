@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""지하 2~5층 기둥·파란 걷는 길·건널목 검사 (광수 12/25 18:15 "왜 차들 다니는 길에 기둥이 있어? 싹 다 정리해",
+"""지하 2~5층(+ 지하 1층 직원 주차장 기둥, 맨 아래 b1_check) 기둥·파란 걷는 길·건널목 검사 (광수 12/25 18:15 "왜 차들 다니는 길에 기둥이 있어? 싹 다 정리해",
 "파란색 길 너비가 왜 달라? 다 똑같이 해야지"). 브라우저 없음 — tools/parking_headless.cjs 로 층을 지어 그 자료를 잰다(약 40초).
   python3 tools/basement_lane_check.py [-v] [--자료 <nav 폴더>]
  ① 기둥이 찻길·경사로·건널목·파란 길 위에 0개, 찻길 칸에서 0.5 m 이상, 차가 달리는 줄(차로 가운데 줄 ±1.0 m)에서 0.5 m 이상
@@ -164,6 +164,46 @@ def crosswalks(j,Rs):
     lat=(b[1],b[3]) if ux else (b[0],b[2])
     if abs(lat[1]-lat[0]-BW)<.02 and abs((lat[0]+lat[1])/2-(ez if ux else ex))>TOL:bad.append((ex,ez,f'건널목이 이어지는 파란 길 가운데 줄과 {abs((lat[0]+lat[1])/2-(ez if ux else ex)):.2f} m 어긋남'))
  return bad
+def b1_check():
+ """지하 1층 직원 주차장(12/25 F1): 구운 자료(tools/b1_parking_dump.cjs)로 기둥이 파란 길·건널목·주차 칸·경사로 위에 0개,
+ 찻길(건널목이 가로지르는 띠 + 화살표 줄)에서 0.5 m 이상인지. 찻길 네모는 건널목·화살표·경사로에서 뽑음(따로 적힌 찻길 자료가 없음)"""
+ p=subprocess.run(['node','tools/b1_parking_dump.cjs'],cwd=R,capture_output=True,text=True,timeout=120)
+ try:D=json.loads(p.stdout)
+ except Exception:return ['B1 주차장 자료를 못 읽음: '+(p.stderr or p.stdout)[-200:]],''
+ bb=lambda q:(min(a for a,_ in q),min(b for _,b in q),max(a for a,_ in q),max(b for _,b in q))
+ def pip(q,x,z):
+  c=False;n=len(q)
+  for i in range(n):
+   (a,b),(e,f)=q[i],q[i-1]
+   if (b>z)!=(f>z) and x<(e-a)*(z-b)/(f-b)+a:c=not c
+  return c
+ pts=[(i*HALF/3,k*HALF/3) for i in range(-3,4) for k in range(-3,4)]
+ on=lambda q,x,z:any(pip(q,x+a,z+b) for a,b in pts)
+ # 찻길: 세로로 긴 건널목들이 가로지르는 동서 띠 · 가로로 긴 건널목이 가로지르는 남북 띠(경사로까지) · 경사로
+ X=[bb(o['p']) for o in D['xwalk']];S=[bb(o['p']) for o in D['stall']];Rm=[bb(o['p']) for o in D['ramp']]
+ tall=[b for b in X if b[3]-b[1]>b[2]-b[0]];wide=[b for b in X if b[3]-b[1]<=b[2]-b[0]]
+ lanes=[]
+ if tall:lanes.append((min(b[0] for b in S+X),min(b[1] for b in tall),max(b[2] for b in S+X),max(b[3] for b in tall)))
+ for b in wide:lanes.append((b[0],b[1],b[2],max([r[3] for r in Rm]+[b[3]])))
+ lanes+=Rm
+ # 차가 달리는 줄: 화살표 가운데를 그 찻길 길이만큼 늘인 줄
+ lines=[]
+ for o in D['arrow']:
+  x0,z0,x1,z1=bb(o['p']);cx,cz=(x0+x1)/2,(z0+z1)/2;ew=x1-x0>z1-z0
+  L=next((l for l in lanes if l[0]<=cx<=l[2] and l[1]<=cz<=l[3] and ((l[2]-l[0]>l[3]-l[1])==ew)),None)
+  if L:lines.append(((L[0],cz),(L[2],cz)) if ew else ((cx,L[1]),(cx,L[3])))
+ bad=[];gap=9
+ for x,z in D['cols']:
+  for k,nm in (('walk','파란 길'),('xwalk','건널목'),('stall','주차 칸'),('ramp','경사로')):
+   for o in D[k]:
+    if on(o['p'],x,z):bad.append(f"B1 기둥 ({x}, {z}): {nm} 위({o['n'][:20]})")
+  for l in lanes:
+   d=max(l[0]-(x+HALF),(x-HALF)-l[2],l[1]-(z+HALF),(z-HALF)-l[3]);gap=min(gap,d)
+   if d<.5:bad.append(f"B1 기둥 ({x}, {z}): 찻길(X {l[0]:.1f}~{l[2]:.1f}, Z {l[1]:.1f}~{l[3]:.1f})에서 {d:.2f} m(0.5 m 미만)")
+  for a,b in lines:
+   d=seg_dist(x,z,a,b)-HALF-1.0
+   if d<.5:bad.append(f"B1 기둥 ({x}, {z}): 차가 달리는 줄에서 여유 {d:.2f} m(0.5 m 미만)")
+ return bad,f"지하 1층 직원 주차장: 기둥 {len(D['cols'])}개 · 파란 길 {len(D['walk'])}조각 · 건널목 {len(D['xwalk'])}개 · 칸 {len(D['stall'])}개 · 찻길 {len(lanes)}띠(화살표 {len(D['arrow'])}개에서) · 찻길에서 기둥까지 가장 가까운 거리 {gap:.2f} m"
 def main():
  a=sys.argv[1:];tmp=None
  if '--자료' in a:D=a[a.index('--자료')+1]
@@ -233,6 +273,7 @@ def main():
   for m in T['master']:print(f"  기둥 ({m['x']}, {m['z']}) {m['kind']}: 그리는 층 {[l for l in LV if l not in m['omit']]}, 차 줄 여유 최소 {min(m['gap'].values()):.2f} m" if m.get('gap') else f"  기둥 ({m['x']}, {m['z']}): 그리는 층 없음")
  gaps=[g for m in T['master'] for g in m.get('gap',{}).values()]
  print(f'기둥 {n_col}개(자리 {len(T["master"])}곳 × 층) · 파란 길 {n_band}조각 · 건널목 {n_xw}개 · 차가 달리는 줄에서 기둥까지 여유 가장 작은 값 {min(gaps):.2f} m')
+ b1bad,b1info=b1_check();bad+=b1bad;print(b1info)
  if exc:
   print(f'예외 {len(exc)}건(까닭이 적힌 것):')
   for s in exc:print('  -',s)
