@@ -30,7 +30,11 @@ CHECKS=[
  ('중정 계단실',['node','tools/court_stair_check.js'],'카페 계단실·바닥 조각이 휜 중정 벽선 밖으로 나간 곳',r'벽선 밖(?:으로 나간 것)? (\d+)건',0),
 >>>>>>> 1dcead9b
  ('승강기 겹침',['node','tools/lift_face_check.cjs'],'깜빡이는 겹친 면',r'모두 (\d+) 건',0),
+<<<<<<< HEAD
  ('위아래 이음',['node','tools/vertical_check.js'],'계단·승강기·에스컬·샤프트·기둥·옥상이 층마다 같은 자리(1 cm). 예외는 그 파일 EXC 에 까닭과 함께',r'1 cm 넘는 어긋남 (\d+)건',0),
+=======
+ ('유리 안 자료',['python3','tools/inside_bin_check.py'],'유리 안 실내 자료 칸 자리·깨진 유리 세모',r'어긋남 (\d+)건',0),
+>>>>>>> fc66d8d6
 ]
 def one(c):
  n,cmd,what,rx,ok=c;t=time.time()
