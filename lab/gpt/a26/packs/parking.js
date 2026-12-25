@@ -6303,23 +6303,26 @@ function cabinets18(){
 
  cabinets18();
  {
-  const n=38-(placements.CCTV||0)
+  /* 12/25: 기둥이 벽·칸 뒤 줄로 옮겨짐(levels/1910/cols26.json) — CCTV·반사경은 트인 면(park.sides20)이 있는 기둥의 그 면에만 붙임(벽 속으로 뻗지 않게) */
+  const open26=F.park.cols.map(pg=>{const xs=pg.map(v=>v[0]),zs=pg.map(v=>v[1]),cx=(Math.min(...xs)+Math.max(...xs))*.5,cz=(Math.min(...zs)+Math.max(...zs))*.5;return {cx,cz,faces:(F.park.sides20||{})[Math.round(cx*10)+'/'+Math.round(cz*10)]||[]}}).filter(o=>o.faces.length)
+  const n=open26.length?38-(placements.CCTV||0):0
   for(let i=0;i<n;i++){
-   const pg=F.park.cols[Math.floor(i*F.park.cols.length/n)],xs=pg.map(v=>v[0]),zs=pg.map(v=>v[1]),cx=(Math.min(...xs)+Math.max(...xs))*.5,cz=(Math.min(...zs)+Math.max(...zs))*.5
-   const ax20=i%4,rx20=[1,0,-1,0][ax20],rz20=[0,1,0,-1][ax20],x=cx+rx20*.47,y=3.04,tz=cz+rz20*.47
+   const o26=open26[Math.floor(i*open26.length/n)],cx=o26.cx,cz=o26.cz
+   const [rx20,rz20]=o26.faces[i%o26.faces.length],x=cx+rx20*.47,y=3.04,tz=cz+rz20*.47
    cylA(A.solid,[cx,y,cz],[x,y,tz],.03,6,'#D9DBD7',true)
    cylA(A.solid,[x,y-.09,tz],[x,y,tz],.082,8,'#E9E9E6',true)
    cone(A.solid,[x,y-.09,tz],[x,y-.17,tz],.081,.036,8,'#2A2D31',true)
    mark('CCTV',x,y,tz,rx20,rz20)
   }
-  const count=Math.min(16,F.park.cols.length)
+  const count=Math.min(16,open26.length)
   for(let j=0;j<count;j++){
-   const pg=F.park.cols[Math.floor(j*F.park.cols.length/count)],xs=pg.map(v=>v[0]),zs=pg.map(v=>v[1]),cx=(Math.min(...xs)+Math.max(...xs))*.5,cz=(Math.min(...zs)+Math.max(...zs))*.5
-   const sg=cx<300?1:-1,x=cx+sg*.54,y=Math.min(2.42,F.h-1.07)
-   cylA(A.solid,[cx,y,cz],[x,y,cz+.60],.047,7,'#6A7080',true)
-   cylA(A.solid,[x,y,cz+.60],[x+sg*.05,y,cz+.60],.327,16,'#CB672C',true)
-   cylA(A.metal,[x+sg*.05,y,cz+.60],[x+sg*.071,y,cz+.60],.301,16,'#BAC9D3',true)
-   mark('반사경',x,y,cz+.60,sg,0)
+   const o26=open26[Math.floor(j*open26.length/count)],cx=o26.cx,cz=o26.cz,[fx,fz]=o26.faces[0]
+   /* 거울은 트인 면 앞 0.6 m에, 차가 오는 쪽(가까운 찻길 쪽)을 보게 */
+   const y=Math.min(2.42,F.h-1.07),sg=fx?fx:(cx<300?1:-1),mx=cx+(fx?fx*.60:sg*.54),mz=cz+(fx?(cz<0?.54:-.54):fz*.60),dx=fx?0:sg,dz=fx?(cz<0?1:-1):0
+   cylA(A.solid,[cx,y,cz],[mx,y,mz],.047,7,'#6A7080',true)
+   cylA(A.solid,[mx,y,mz],[mx+dx*.05,y,mz+dz*.05],.327,16,'#CB672C',true)
+   cylA(A.metal,[mx+dx*.05,y,mz+dz*.05],[mx+dx*.071,y,mz+dz*.071],.301,16,'#BAC9D3',true)
+   mark('반사경',mx,y,mz,dx,dz)
   }
  }
 // #60 · service equipment on the three measured parking aprons.
