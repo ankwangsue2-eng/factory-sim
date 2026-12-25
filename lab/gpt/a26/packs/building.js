@@ -1647,7 +1647,7 @@ const SHOP_WIN=window.R199Facade.cases.map(([id,b,x,z])=>[x,z]);
 const WIN_Y0=.5,WIN_Y1=5.2,WIN_W=6,WIN_D=1.2;let WS=null;const winS=()=>WS||(WS=ANS_BAYS14.map(({s0,s1})=>[s0,s1]));/* 쇼윈도 둘레 구간(바깥 벽 구멍·진열 칸 같은 값) */
 const SHOP_DOOR=window.R199Facade.doors;
 const DOOR_FY=.29,DOOR_GW=1.2,DOOR_GH=3.2,DOOR_XH=2.4,DOOR_D=2.0,DOOR_DH=2.5;/* 바닥 = 야외 돌판 높이(0.29) · 유리문 = 문 폭 + 양옆 고정 유리 0.6씩, 구멍 높이 3.2(문 2.5 + 위 가로대) · 바람막이 깊이 2.0(벽 안쪽) · 철문 구멍 = 폭+0.1, 높이 2.4 */
-let DS=null;const doorS=()=>DS||(DS=SHOP_DOOR.filter(d=>d[3]!=='m').map(([X,Z,w,k])=>{const m=ringS(...SIM2D(X,Z)),W=k==='g'?w+DOOR_GW:w+.1;return{s0:m-W/2,s1:m+W/2,m,w,k,top:k==='g'?DOOR_GH:DOOR_XH}}));
+let DS=null;const doorS=()=>DS||(DS=SHOP_DOOR.filter(d=>d[3]!=='m').map(([X,Z,w,k])=>{const m=ringS(...SIM2D(X,Z)),W=k==='g'?w+DOOR_GW:w+.1;return{s0:m-W/2,s1:m+W/2,m,w,k,top:k==='g'?DOOR_GH:DOOR_XH}}));window.ANS_DOORS26=doorS;/* 층 모형도 같은 문 구멍 높이·자리 */
 let HS=null;const holes=()=>HS||(HS=[...winS().map(([a,b])=>[a,b,WIN_Y0,WIN_Y1]),...doorS().map(d=>[d.s0,d.s1,0,d.top])]);/* [s0,s1,y0,y1] 바깥 벽 구멍 */
 const doorTex=cvT(160,128,(g,W,h)=>{g.fillStyle='#B89B6A';g.fillRect(128,0,32,h);const w=128;g.fillStyle='#2B2A28';g.fillRect(0,0,w,h);const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#5d6c76');gr.addColorStop(1,'#2f3a42');g.fillStyle=gr;g.fillRect(6,8,w-12,h-8);g.fillStyle='rgba(255,226,180,.28)';g.fillRect(10,14,w-20,h-20);g.fillStyle='#B89B6A';g.fillRect(w/2-1,8,2,h);g.fillRect(4,5,w-8,4);g.fillRect(w/2-9,h*.45,3,22);g.fillRect(w/2+6,h*.45,3,22)});
 /* 외벽 대형 광고(광수 14:15 '포스터 사실적으로' — 그림 = 광수가 받은 사진풍 향수병 assets/img/onyvere_billboard.jpg, 1층 화장품 2 가상 브랜드 ONYVÈRE): 그림 위에 캔버스로 글씨만(위계: 시즌 → 큰 캠페인 → 한 줄 → 브랜드·제품명 → 매장 안내).

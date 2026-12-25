@@ -282,6 +282,8 @@ function architecture26(studio,C,d,slab){
  Object.values(plan['칸']).forEach(({poly},i)=>{if(tiles[i]&&tiles[i]!=='M05')B.floor(poly,tiles[i],.009)});
  for(const x of [4.35,75.65])B.floor([[x-.3,52.7],[x+.3,52.7],[x+.3,57],[x-.3,57]],'M06',.009);
  quad([32.63,71.84,.012],[35.97,71.84,.012],[35.97,74.02,.012],[32.63,74.02,.012],'M04');
+ // 바깥·중정 유리 점을 밖의 곡선에(옆 유리 57.0~62.6은 5 cm 안에 서 있었음, 12/25 안팎 맞춤)
+ if(window.fitLine26?.snap)for(const w of walls.slice(0,40))if(!w.kind.startsWith('wall')&&!w.fit26){w.fit26=true;w.pts=w.pts.map(p=>window.fitLine26.snap(p[0],p[1],w.kind.includes('court')))}
  // The outer strip follows the surveyed points, including the asymmetric
  // transition from courtyard glass to the opaque sloping roof returns.
  function segment(a,b){
@@ -312,11 +314,12 @@ function architecture26(studio,C,d,slab){
   const normal=finish.map((_,i)=>{
    const {s,c}=segment(path[i],path[i+1]);return [s,-c]
   })
-  const outer=path.map(([x,y],i)=>{
+  // 자료 선 = 밖의 벽선. 겉면은 4 mm 안, 안쪽 면은 11 cm 안(전에는 겉면이 10.5 cm 밖으로 나와 있었음, 12/25)
+  const shift=k=>path.map(([x,y],i)=>{
    const a=normal[i-1]||normal[0],b=normal[i]||normal.at(-1)
-   const d=.1055/(1+a[0]*b[0]+a[1]*b[1])
+   const d=k/(1+a[0]*b[0]+a[1]*b[1])
    return [x+d*(a[0]+b[0]),y+d*(a[1]+b[1])]
-  })
+  }),outer=shift(-.004);path.splice(0,path.length,...shift(-.1095))
   for(const [flag,z]of [[1,3.2],[2,1.2]]){
    B.flag(flag)
    const side=(a,b,k)=>quad([...a,0],[...b,0],[...b,z],[...a,z],null,k)
@@ -349,16 +352,20 @@ function architecture26(studio,C,d,slab){
    }
    if(!C.exterior26){
    const stop=nook?'M21':null;
-   bar(sill*.5,.08,sill,stop,stop?null:'#B3BBC0',-.041,.002);
-   bar(sill-.01,.10,.026,null,'#788693',-.052,.003);
-   B.flag(1);flat(sill,3.20,'glass');bar(3.163,.085,.074,null,'#75808A',-.017,.004);
-   B.flag(2);flat(sill,1.20,'glass');bar(1.185,.047,.031,null,'#647582',0,.003);
+   // 판은 밖과 같은 곡선 점마다 꺾고, 창살 간격은 그대로
+   const run=window.fitLine26?window.fitLine26([w.pts[j-1],w.pts[j]],false):[w.pts[j-1],w.pts[j]]
+   for(let i=1;i<run.length;i++){const {bar,flat,L}=segment(run[i-1],run[i]);if(L<.0001)continue;
+   bar(sill*.5,.08,sill,stop,stop?null:'#B3BBC0',.044,.002);
+   bar(sill-.01,.10,.026,null,'#788693',.054,.003);
+   B.flag(1);flat(sill,3.20,'glass');bar(3.163,.085,.074,null,'#75808A',.046,.004);
+   B.flag(2);flat(sill,1.20,'glass');bar(1.185,.047,.031,null,'#647582',.027,.003);
    B.flag(0);
+   }
    }
    if(!skin&&L>.08){
     const n=Math.max(1,Math.round(L/1.5));
     for(let j=0;!C.exterior26&&j<n;j++){
-     const q=xy(-L/2+j*L/n,-.044);
+     const q=xy(-L/2+j*L/n,.046); // 창살·창턱은 유리 안쪽(전에는 밖으로 8 cm)
      B.flag(1);box(...q,(3.2+sill)/2,.07,.085,3.2-sill,null,'#74828E',A);
      B.flag(2);box(...q,(1.2+sill)/2,.07,.065,1.2-sill,null,'#74828E',A);B.flag(0)
     }

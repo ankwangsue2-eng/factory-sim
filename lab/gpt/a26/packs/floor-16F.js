@@ -4,19 +4,22 @@ window.sectionFloors12[15]={"h":68.3,"rise":4.2,"name":"전망 레스토랑","pl
 // Surveyed in plan metres. Preserve the original slab and every window
 // beyond the stone returns. Clockwise perimeter, room to the right.
 const deck29=window.sectionFloors12[15],bays29=deck29.bays29=[]
+window.fitLine26?.floor(deck29) // 바깥·중정 곡선 점을 밖과 같게(12/25 안팎 맞춤)
+const open29=window.COURT26_OPEN?.spans(16)[0],end29=open29?[open29[0],open29.at(-1)].sort((a,b)=>a[0]-b[0]):[[20.82,58.90],[59.35,58.65]]
 deck29.plate[0].map(([x,y])=>[x===4&&y===57.75?4.01:x,y]).forEach(([x,y],j,P)=>{
  const [u,v]=P[(j+1)%P.length],pts=[[x,y]]
  const stop=(a,b)=>{if((y-b)*(v-b)<0)pts.push([a,b])}
  if(Math.min(y,v)<58.98){
   if(x<5&&u<5||x>75&&u>75)stop(x<5?4.01:75.99,58.98)
-  else if(x>19&&x<22&&u<22){stop(20.82,58.90);stop(20.23,57.83)}
-  else if(x>58&&x<60&&u>58){stop(59.72,57.93);stop(59.35,58.65)}
+  else if(x>19&&x<22&&u<22){stop(end29[0][0],end29[0][1]);stop(20.23,57.83)}
+  else if(x>58&&x<60&&u>58){stop(59.72,57.93);stop(end29[1][0],end29[1][1])}
  }
  pts.push([u,v])
  for(let i=1;i<pts.length;i++){
   const [a,b]=pts[i-1],[c,d]=pts[i],X=(a+c)/2,Y=(b+d)/2
-  const solid=Y<=(X<5||X>75?58.98:X<40?58.90:58.65)
-  bays29.push([a,b,c,d,solid])
+  const solid=Y<=(X<5||X>75?58.98:end29[X<40?0:1][1])
+  // 중정 쪽은 유리벽이 아니라 난간(광수 12/25 "뚫어") — 난간은 commons.js 가 밖과 같은 선으로 그림
+  bays29.push([a,b,c,d,solid,!solid&&window.COURT26_OPEN?.open(16,X,Y)>0])
  }
 })
 window.Deck25=function(C,{data,h,T,headroom,info,surf}){
@@ -589,27 +592,29 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  function masonry29(L,high){
   const save=part,cm=zone==='B'?'#D0BDA3':'#E4D6C0'
   part='jambs'
-  b(L/2,.025,.003,L+.004,.126,high-.003,cm,4)
-  b(L/2,-.041,.02,L+.003,.009,.089,'#93816C',2)
-  b(L/2,-.04,1.126,L,.007,.012,'#B9A587',2)
+  // 겉면 = 바깥선 4 mm 안(전에는 8.8 cm 밖으로 나와 있었음, 12/25)
+  b(L/2,-.067,.003,L+.004,.126,high-.003,cm,4)
+  b(L/2,-.133,.02,L+.003,.009,.089,'#93816C',2)
+  b(L/2,-.132,1.126,L,.007,.012,'#B9A587',2)
   const n=Math.ceil(L/1.85)
-  for(let j=1;j<n;j++)b(j*L/n,-.039,.108,.008,.003,high-.14,'#AE9981',4)
+  for(let j=1;j<n;j++)b(j*L/n,-.131,.108,.008,.003,high-.14,'#AE9981',4)
   part='stone-cut'
-  b(L/2,.025,.003,L+.004,.126,1.121,cm,4)
-  b(L/2,.025,1.124,L+.004,.138,.037,'#A79479',2)
-  b(L/2,.025,1.161,L+.003,.131,.026,'#E6D8C4',4)
+  b(L/2,-.067,.003,L+.004,.126,1.121,cm,4)
+  b(L/2,-.073,1.124,L+.004,.138,.037,'#A79479',2)
+  b(L/2,-.0695,1.161,L+.003,.131,.026,'#E6D8C4',4)
   part=save
  }
  function perimeter(){
   part='window'
-  for(const [x,y,u,v,stone] of data.bays29){
+  for(const [x,y,u,v,stone,open] of data.bays29){
+   if(open)continue
    const L=hypot(x-u,y-v);if(L<.04)continue
    zone=sector((x+u)/2,(y+v)/2);frame(x,y,atan2(v-y,u-x))
    const height=k=>min(3.48,(headroom(x+(u-x)*k,y+(v-y)*k)||H)-.033),n=Math.ceil(L/1.5)
    if(stone){
     const end=t=>abs(t-4.01)<.02||abs(t-75.99)<.02
     const flat=abs(y-v)<.001&&abs(y-57.75)<.002
-    const m=flat&&end(x)?.093:0,r=flat&&end(u)?.093:0
+    const m=0,r=0
     if(m)frame(x-m*(u-x)/L,y,atan2(v-y,u-x))
     masonry29(L+m+r,max(height(0),height(1))+.035);continue
    }
@@ -623,7 +628,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
    b(L/2,-.021,.01,L,.048,.049,brass,2)
   }
   part='';frame()
-  for(const [x,y,u,v,stone] of data.bays29)if(!stone){frame((x+u)/2,(y+v)/2,atan2(v-y,u-x));zone=sector(X,Y);b(0,-.015,.014,hypot(x-u,y-v),.037,.052,brass,2)}
+  for(const [x,y,u,v,stone,open] of data.bays29)if(!stone&&!open){frame((x+u)/2,(y+v)/2,atan2(v-y,u-x));zone=sector(X,Y);b(0,-.015,.014,hypot(x-u,y-v),.037,.052,brass,2)}
   frame()
  }
  function pendant(x,y,k){

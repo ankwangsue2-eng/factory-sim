@@ -7305,13 +7305,13 @@ const fitLine26=(()=>{
  const make=P=>{let s=0;const G=P.map(([x,y],i)=>{const [u,v]=P[(i+1)%P.length],l=hypot(u-x,v-y),g={x,y,u,v,l,s};s+=l;return g}).filter(g=>g.l>1e-6)
   return {G,len:s,find(x,y){let e=1e9,k=0,q=null;for(const g of G){const t=max(0,min(1,((x-g.x)*(g.u-g.x)+(y-g.y)*(g.v-g.y))/g.l/g.l)),X=g.x+t*(g.u-g.x),Y=g.y+t*(g.v-g.y),d=hypot(x-X,y-Y);if(d<e){e=d;k=g.s+t*g.l;q=[X,Y]}}return {d:e,s:k,q}}}}
  const get=()=>rings??=[make(window.JYP_DATA.outer),make(window.JYP_DATA.inner)]
- function fit(line,closed=true){
+ function fit(line,closed=true,tol=.04){
   const out=[],n=line.length
   for(let i=0;i<n;i++){
    const a=line[i],b=line[(i+1)%n];if(!closed&&i===n-1){out.push(out.at(-1)?.fit??a);break}
    let done=false
    for(const R of get()){
-    const p=R.find(a[0],a[1]),q=R.find(b[0],b[1]),l=hypot(b[0]-a[0],b[1]-a[1]);if(p.d>.04||q.d>.04||l<.02)continue
+    const p=R.find(a[0],a[1]),q=R.find(b[0],b[1]),l=hypot(b[0]-a[0],b[1]-a[1]);if(p.d>tol||q.d>tol||l<.02)continue
     let w=q.s-p.s;if(w>R.len/2)w-=R.len;if(w<-R.len/2)w+=R.len
     if(abs(w)>l*1.2+.02||abs(w)<.02)continue
     out.push([...p.q,...a.slice(2)])
@@ -7320,15 +7320,32 @@ const fitLine26=(()=>{
     if(!closed&&i===n-2)Object.defineProperty(out[out.length-1],'fit',{value:[...q.q,...b.slice(2)]})
     done=true;break
    }
-   if(!done)out.push(a)
+   if(!done){const p=tol>.04&&hypot(b[0]-a[0],b[1]-a[1])<.02&&get().map(R=>R.find(a[0],a[1])).find(p=>p.d<=tol);out.push(p?[...p.q,...a.slice(2)]:a)}
   }
   return out
  }
  // 바깥 곡선까지 거리와 그 자리 지붕 높이
  fit.outer=(x,y)=>{const P=window.JYP_DATA.outer,R=get()[0],p=R.find(x,y);let e=1e9,h=0;for(const q of P){const d=hypot(q[0]-x,q[1]-y);if(d<e){e=d;h=q[2]}}return {d:p.d,top:h}}
+ // 곡선 위 가장 가까운 점(tol 안일 때만). court=true면 중정 곡선
+ fit.snap=(x,y,court,tol=.055)=>{const p=get()[court?1:0].find(x,y);return p.d<=tol?p.q:[x,y]}
+ // 겉벽·유리에 직각으로 닿는 칸막이벽: 휜 곡선이라 모서리가 겉면 밖으로 3~9 cm 나왔음 → 두 모서리가 모두 2 cm 안에 들도록 그 끝만 줄임
+ const outBy=(R,x,y,inner)=>{let c=false;const G=R.G;for(const g of G)if((g.y>y)!==(g.v>y)&&x<(g.u-g.x)*(y-g.y)/(g.v-g.y)+g.x)c=!c;const d=R.find(x,y).d;return c===inner?d:-d}
+ fit.trim=(x,y,a,len,depth,court)=>{
+  const c=Math.cos(a),s=Math.sin(a),e=[len/2,len/2],w=depth/2+.002,R=get()
+  for(const [k,sign] of [[0,-1],[1,1]])for(const [r,inner] of court?[[R[0],false],[R[1],true]]:[[R[0],false]]){
+   const out=u=>max(...[-w,w].map(v=>outBy(r,x+c*u*sign-s*v,y+s*u*sign+c*v,inner)))
+   for(let n=0;n<4;n++){
+    const o=out(e[k]);if(o<=-.0195||o>.35)break
+    const slope=(o-out(e[k]-.05))/.05;if(slope<.4)break
+    e[k]-=min(.4,(o+.02)/slope)
+   }
+  }
+  const L=e[0]+e[1],m=(e[1]-e[0])/2
+  return L>.02?[x+c*m,y+s*m,L]:[x,y,len]
+ }
  fit.floor=data=>{if(data.fit26)return;data.fit26=true
   const O=window.COURT26_OPEN,r=O?.rows.find(r=>abs(r.lo-data.h)<.01&&r.f<16);stops=r?O.spans(r.f).flatMap(q=>[q[0],q.at(-1)]):[]
-  if(data.plate)data.plate=data.plate.map(p=>fit(p))
+  if(data.plate)data.plate=data.plate.map(p=>fit(p,true,.055)) // 15층은 옆 유리 앞에서 바닥만 5 cm 물러나 있었음
   if(data.solids)data.solids=data.solids.map(rs=>rs.map(p=>fit(p)))
   stops=[]}
  return fit
@@ -7705,6 +7722,7 @@ function section12(C,level){
  // the selected floor is supplied by the clipped exterior, so its display bays survive.
  function wall(x,y,a,len,depth,color=limestone,z0=0,outer=false){
   if(len<.004)return
+  if(!outer&&len>.3)[x,y,len]=fitLine26.trim(x,y,a,len,depth,f>7)
   const done=markWall18(x,y,a,outer,len),H=wallTop18
   const from195=C.groups.slice.children.length
   box(x,y,z0,len+.005,depth,H-z0-.046,color,a)
@@ -8639,8 +8657,8 @@ function section12(C,level){
   return spans.filter(([l,r])=>r-l>min(.041,L*.99)).map(([l,r])=>{const [X,Y]=at(x,y,a,(l+r)/2);return {x:X,y:Y,a,L:r-l}})
  }
  function finishCut25(){
-  if(f===16&&data.bays29)for(const [x,y,u,v,stone] of data.bays29){
-   if(!stone)cutSegments25.push({x:(x+u)*.5,y:(y+v)*.5,a:atan2(v-y,u-x),L:hypot(u-x,v-y)})
+  if(f===16&&data.bays29)for(const [x,y,u,v,stone,open] of data.bays29){
+   if(!stone&&!open)cutSegments25.push({x:(x+u)*.5,y:(y+v)*.5,a:atan2(v-y,u-x),L:hypot(u-x,v-y)})
   }
   // 메운 벽(solids)의 바깥면은 이 유리띠와 똑같은 외곽선이라, 겹치는 구간에서는 벽 위에 유리가 얼룩져 깜빡였다. 메운 구간은 유리띠를 잇지 않는다.
   cutSegments25.splice(0,cutSegments25.length,...cutSegments25.flatMap(e=>open25(e)))
@@ -8890,7 +8908,7 @@ function section12(C,level){
   // 12/25: 3관 → 백화점 문틀 두 개(x 20, 22.5) 없앰
  }
  if(f===7||f>=9&&f<=11)for(let x of [32.5,47.5])frame198(x,63.7,3.4,2.65)
- if(f===9)for(let x of [20,60])frame198(x,26,5,2.85)
+ // 9층 중정 다리 입구: 옆이 모두 난간이라 벽 없이 혼자 선 문틀이 되므로 두지 않음(밖도 같음, 12/25)
  if(first)window.Show18?.wall(box,markWall18,wallTop18)
  if(!upper)for(let [x,y,a,l,type] of projected(outside,seal)){
   const [u,v]=at(x,y,a,0,.13)
@@ -8902,6 +8920,11 @@ function section12(C,level){
    panel(u,v,wallTop18,l,.07,bronze,a)
    done()
   }else if(!type)wall(...at(x,y,a,0,.1255),a,l+.004,.243,limestone,0,true) // 겉면 = 밖의 벽선에서 4 mm 안
+  else if(first&&window.ANS_DOORS26){
+   // 문 위 벽: 밖에는 있는데 안에는 천장까지 뚫려 있었음(12/25 안팎 맞춤). 문 높이는 밖과 같은 표
+   const e=entries.reduce((b,q)=>hypot(q[0]-x,q[1]-y)<hypot(b[0]-x,b[1]-y)?q:b),d=window.ANS_DOORS26().find(d=>abs(d.w-(e[2]-(e[3]==='g'?1.2:.1)))<.02&&d.k===e[3])
+   if(d&&hypot(e[0]-x,e[1]-y)<e[2]&&d.top<wallTop18-.05)wall(...at(x,y,a,0,.1255),a,l+.004,.243,limestone,d.top,true)
+  }
  }
  finishCut25()
  // Each height has its own list of apertures. The 3관 exit moved from y=50 to y=44.
