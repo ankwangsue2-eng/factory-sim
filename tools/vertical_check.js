@@ -82,6 +82,10 @@ for(const id of Object.keys(LIFT).sort()){
  if(!/^EV-/.test(id))for(let f=1;f<=17;f++)if(!LIFT[id][f+'F']&&!LIFT[id][(f-1)+'F']&&coreOf(id,f+'F')&&!/화물/.test(n))add('승강기 도면',id,f+'F','도면에 칸은 있는데 승강기가 이 층까지 안 옴(위 끝)',1)
 }
 
+// ── 2-1. 지하 층 자료의 '다니는 층'(vl.fl, 지하 5층~1층 범위)이 실제로 그리는 승강기 칸이 있는 층과 같은가(12/25 F1: 화물 2·3호가 자료엔 1층까지, 그림은 지하 2층까지였음) ──
+for(const b of ['B2','B3','B4','B5'])for(const v of base[b].vl||[]){if(v.k!=='ev'||!LIFT[v.id])continue;seen('다니는 층')
+ const want=['B5','B4','B3','B2','B1','1F'].filter(l=>LIFT[v.id][l]).join(' '),got=(v.fl||[]).join(' ')
+ if(want!==got)add('다니는 층',v.id,b,`층 자료 ${got} · 그리는 칸 ${want}`,1)}
 // ── 3. 계단: 층마다 그리는 계획(Stair1910.plan)을 만들어 위층·아래층이 같은 계단을 같은 자리에 그리는지, 단 높이 합, 머리 위 ──
 const ST={}   // 이름 → {층: 계획}
 const keep=(id,level,P,title)=>{(ST[title||norm(id)]??={})[level]=P}

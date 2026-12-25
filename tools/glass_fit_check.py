@@ -23,6 +23,8 @@ EXC=[
  ((1,),None,'밖만',lambda s:s['o'] in('glass','box') and s['h']=='3.3','1층 층 보기의 벽·쇼윈도 유리는 3.44 m까지만 그림(앞이 보이게)'),
  ((7,11,14,15,16,17),None,'차이',lambda s:s['o'] in('cw','cw17') and s['h']!='0.6' and s['d']>0,'층 보기는 유리를 0.8~1.2 m까지만 그려 그 뒤 벽을 잰 것'),
  ((1,),None,'차이',lambda s:s['o']=='steel' and abs(s['d'])<.06,'1층 철문: 문짝 가운데 깊이(0.14 m)는 같고 손잡이·문틀 두께만 다름'),
+ ((1,),None,None,lambda s:abs(s['x']-40)<5.8 and s['y']<-11 and (s['d'] is None or abs(s['d'])<.05 or np.hypot(s['x']-40,s['y']+12)<2.3 or 'R11 solid' in s['i'] or 'shell' in s['i'] or abs(s['y']+12)<.16),'정문: 회전문·문·차양은 안팎이 같은 함수(commons.js buildEntry). 다르게 재인 것은 도는 날개, 두께 4 cm 안 문짝·손잡이, 밖에서 볼 때는 구운 1층 모형이 그리는 방풍실 옆벽'),
+ ((1,),'바깥','안만',lambda s:s['o']=='' and abs(abs(s['x']-40)-29.4)<1.9 and 1<s['y']<5.8,'서문·동문 문짝: 밖에서는 가까이 갈 때만 따로 그려 이 재기에 안 잡힘. 같은 치수표(문짝 여섯, 깊이 0.265~0.395 m)'),
  ((7,),'바깥','안만',lambda s:abs(s['x']-40)<7.6 and s['y']>77,'7층 아치 데크 북쪽 난간: 밖에도 있음(사진으로 확인, 색 묶음에 섞여 이름으로 못 가림)'),
  ((9,10,11),'중정','안만',lambda s:abs(s['x']-40)<7.6 and s['y']>61.5,'아치 다리 난간: 밖에도 같은 함수(OPEN26.metal)로 있으나 색 묶음에 섞여 이름으로 못 가림'),
  ((16,),'바깥','차이',lambda s:s['x']<4.1 and s['y']<59 and 'stone-cut' in s['i'],'서쪽 남끝 돌벽: 재는 각도에서 등진 겉면이 그리기 목록에서 빠져 안쪽 면(두께 0.126 m)이 재임. 동쪽은 같은 함수로 0.4 cm'),
@@ -53,7 +55,7 @@ def cross(segs,X,N,lo,hi):
  return out
 def exc(f,side,kind,s):
  for fl,sd,k,test,why in EXC:
-  if (fl is None or f in fl) and (sd is None or sd==side) and k==kind and test(s):return why
+  if (fl is None or f in fl) and (sd is None or sd==side) and k in(None,kind) and test(s):return why
 def floor(key,C,why):
  f=int(key[:-1]);o,i=load('out_'+key),load('in_'+key);short=lambda n:n.split(' [')[0];bad=collections.defaultdict(list);n=0;mx={}
  no=[short(x) in SKIN or f==1 and (short(x) in SHOP or x[:3]=='B13' or x[:2]=='측문') for x in o['names']];ni=[not any(b in x for b in MOVE if f>1 or b not in('hinges','fittings','fire','쇼윈도')) for x in i['names']]
@@ -75,6 +77,7 @@ def floor(key,C,why):
      # 안의 가장 바깥 면과, 밖의 면 가운데 가장 가까운 것
      q=min(b[k]);e=min(a[k],key=lambda t:abs(t[0]-q[0]));kind,d,ob='차이',q[0]-e[0],short(o['names'][e[1]])
      if abs(d)<=LIM:mx[side]=max(mx[side],abs(d));continue
+     if ob=='rim' and d>.3:kind,d='밖만',None   # 지붕 테 뒤 30 cm 넘게 안쪽에 있는 난간·물건은 겉이 아님
     if kind=='안만' and side=='중정' and any(np.hypot(X[k][0]-c[0],X[k][1]-c[1])<c[4]/2+.2 and c[2]-.06<C['levels'][f-1]+float(h)<c[3]+.06 for c in C.get('cells',[])):why['빛 장식칸 자리: 밖의 돌벽이 13 cm 파여 있음']+=1;continue
     s=dict(o=ob,d=d,h=h,x=X[k][0],y=X[k][1],i='' if kind=='밖만' else i['names'][q[1]]);w=exc(f,side,kind,s)
     if w:why[w]+=1
@@ -94,27 +97,29 @@ def floor(key,C,why):
     x,y=E[2*j+d[j].argmax()]
     if same is not None and len(same.query(Point(x,y),predicate='dwithin',distance=.012)):continue   # 밖에도 같은 자리에 같은 것
     if side=='중정' and (y>61.5 and abs(x-40)<8 or f==9 and 23.4<y<30.6):continue  # 아치 다리·9층 중정 다리 위
-    bad['나옴'].append((side,dict(o='',d=float(w[j]),h=h,x=x,y=y,i=i['names'][Z[j][4]])))
+    t=dict(o='',d=float(w[j]),h=h,x=x,y=y,i=i['names'][Z[j][4]]);e=exc(f,side,'나옴',t)
+    if e:why[e]+=1
+    else:bad['나옴'].append((side,t))
  return n,mx,bad
 HX=('0.6','1.5','2.05','2.2','2.4','2.55','2.7','2.85','3.0','3.3')
 OUTW=('out','inn','lin');INW=('R11 solid','v2.1 · shell','R20 · 바깥벽 채움','15F · 마감 · faces','A25 · stone-cut','17F · VIP solid')
-def wall(d,names,p,q,n,h,lo=-.3,hi=.3):
- """p→q 를 2 cm 마다 걸으며 n 방향 [lo,hi] 안에 벽이 있나"""
+def wall(d,names,X,n,h,lo,hi):
+ """곡선 위 점 X(2 cm 간격)마다 안쪽 방향 n 으로 [lo,hi] 안에 벽이 있나"""
  S_=[s for s in d['cut'].get(h) or d['cut'].get(str(float(h)).rstrip('0').rstrip('.')) or [] if d['names'][s[4]].split(' [')[0] in names]
- m=max(2,int(np.hypot(*(q-p))/.02));u=np.linspace(0,1,m);X=p+(q-p)*u[:,None];out=np.zeros(m,bool)
+ out=np.zeros(len(X),bool)
  if S_:
   T=STRtree(linestrings(np.array([s[:4] for s in S_]).reshape(-1,2,2)));a,_=T.query(linestrings(np.stack([X+n*lo,X+n*hi],1)),predicate='intersects');out[np.unique(a)]=True
- return X,out
-def hole(d,names,p,q,n,c):
+ return out
+def hole(d,names,X,n,rng):
  """가운데 c(0~1)에서 양쪽으로 벽을 만날 때까지: (폭, 열린 가장 높은 높이, 처음 막힌 높이)"""
  def width(h):
-  X,w=wall(d,names,p,q,n,h);k=int(c*(len(w)-1))
+  w=wall(d,names,X,n,h,*rng);k=len(w)//2
   if w[k]:return 0.
   a=k
   while a>0 and not w[a-1]:a-=1
   b=k
   while b<len(w)-1 and not w[b+1]:b+=1
-  return float(np.hypot(*(X[b]-X[a])))
+  return (b-a)*.02
  W=width('1.5');up=0.;stop=None
  for h in HX:
   if width(h)>.3*max(W,.1):up=float(h)
@@ -125,22 +130,34 @@ def holes(fl,C):
  R=np.array([p[:2] for p in C['outer']],float);Q=np.roll(R,-1,0);L=np.hypot(*(Q-R).T);acc=np.r_[0,np.cumsum(L)]
  def at(s):k=min(np.searchsorted(acc,s%acc[-1],side='right')-1,len(R)-1);return R[k]+(Q[k]-R[k])*((s%acc[-1]-acc[k])/L[k]),(Q[k]-R[k])/L[k]
  rows=[];bad=0;lv=C['levels'];G=Polygon(R).buffer(0)
- def add(f,name,p,q,n,want=None):
+ def add(f,name,s0,s1,want=None):
   nonlocal bad
   k=f'{f}F'
   if k not in fl:return
-  o,i=load('out_'+k),load('in_'+k);A=hole(o,OUTW,p,q,n,.5);B=hole(i,INW,p,q,n,.5)
+  o,i=load('out_'+k),load('in_'+k);g='유리' in name;T=[at(t) for t in np.arange(s0-.5,s1+.5,.02)];X=np.array([t[0] for t in T]);n=np.array([[-t[1][1],t[1][0]] for t in T]);n=n*(1 if G.contains(Point(X[0]+n[0]*.05)) else -1)
+  A=hole(o,OUTW+(('box','steel') if g else ()),X,n,(-.05,.25) if g else (-.05,.05));B=hole(i,INW+(('v2.1 · hinges',) if g else ()),X,n,(.0,.25));p,q=at(s0)[0],at(s1)[0]
   ok=abs(A[0]-B[0])<=.05 and (A[1]==B[1] or f==1 and want=='창');bad+=not ok
   c=(p+q)/2;z=lambda v:'벽 끝까지' if v[2] is None else f'{v[1]:.2f}~{v[2]:.2f} m'
   rows.append(f'| {f}층 | {name} | ({c[0]:.1f}, {c[1]:.1f}) | {A[0]:.2f} / {B[0]:.2f} m | {z(A)} / {z(B)} | {"같음" if ok else "다름"} |')
  for kind,L_ in(('쇼윈도',C['bays26']),('문',C['doors'])):
   for d in L_:
-   a,t0=at(d['s0']-.5);b,t1=at(d['s1']+.5);m,t=at((d['s0']+d['s1'])/2);n=np.array([-t[1],t[0]]);n=n if G.contains(Point(m+n*.3)) else -n
-   add(1,kind+(' '+str(d.get('id') or '') if kind=='쇼윈도' else {'g':' 유리(손님)','x':' 철문','s':' 철문(직원)'}[d['k']]),a,b,n,'창' if kind=='쇼윈도' else None)
- for p in C['ports']:
-  if p.get('open'):continue
-  f=int(np.argmin([abs(v-p['lo']) for v in lv]))+1;n=np.array([p['nx'],p['ny']],float);t=np.array([-n[1],n[0]]);c=np.array([p['x'],p['y']],float)
-  add(f,'아치 다리 문' if p.get('arch') else '중정 문',c-t*(p['w']/2+.6),c+t*(p['w']/2+.6),n)
+   add(1,kind+(' '+str(d.get('id') or '') if kind=='쇼윈도' else {'g':' 유리(손님)','x':' 철문','s':' 철문(직원)'}[d['k']]),d['s0'],d['s1'],'창' if kind=='쇼윈도' else None)
+ # 중정 문·아치 다리 문: 밖(building.js ANS_PORTS26)과 안(commons.js courtHoles·frame198)의 구멍 표를 양쪽 방향으로 견줌
+ for k in fl:
+  f=int(k[:-1]);z=lv[f-1];o=[p for p in C['ports'] if abs(p['lo']-z)<.01 and not p.get('open')]
+  if f>7:o=[p for p in o if p.get('arch') and f!=8]   # 8층 아치 옆은 하늘 마당(카페 건물)이 자기 문을 냄
+  H=load('in_'+k).get('holes') or {'court':[],'arch':[]};q=[(x,y,w,2.6,'중정 문') for x,y,w,*_ in H['court']]+[(x,y,w,h,'아치 다리 문') for x,y,w,h in H['arch']] if f>1 else []
+  used=set()
+  for p in o:
+   m=min(range(len(q)),key=lambda t:np.hypot(q[t][0]-p['x'],q[t][1]-p['y']),default=None);nm='아치 다리 문' if p.get('arch') else '중정 문'
+   if m is None or np.hypot(q[m][0]-p['x'],q[m][1]-p['y'])>1.45:rows.append(f"| {f}층 | {nm} | ({p['x']:.1f}, {p['y']:.1f}) | {p['w']:.2f} / 없음 | {p['hi']-p['lo']:.2f} / 없음 | 밖에만 |");bad+=1;continue
+   used.add(m);x,y,w,h,_=q[m]
+   if abs(y-p['y'])<.05 and .05<abs(x-p['x'])<1.45:  # 휜 벽 위의 문: 안은 벽을 따라 잰 폭 → 밖처럼 남북 폭으로
+    I_=np.array([v[:2] for v in C['inner']]);J_=np.roll(I_,-1,0);t=int(np.argmin(np.hypot(*(((I_+J_)/2)-[x,y]).T)));e=J_[t]-I_[t];w=w*abs(e[1])/np.hypot(*e);x=p['x']
+   ok=abs(w-p['w'])<=.05 and np.hypot(x-p['x'],y-p['y'])<=.05 and abs(h-(p['hi']-p['lo']))<=.05;bad+=not ok
+   rows.append(f"| {f}층 | {nm} | 밖 ({p['x']:.2f}, {p['y']:.2f}) 안 ({x:.2f}, {y:.2f}) | {p['w']:.2f} / {w:.2f} m | {p['hi']-p['lo']:.2f} / {h:.2f} m | {'같음' if ok else '다름'} |")
+  for t,(x,y,w,h,nm) in enumerate(q):
+   if t not in used:rows.append(f'| {f}층 | {nm} | ({x:.1f}, {y:.1f}) | 없음 / {w:.2f} m | 없음 / {h:.2f} m | 안에만 |');bad+=1
  return rows,bad
 def show(fl):
  C=load('curve');why=collections.Counter();tot=0

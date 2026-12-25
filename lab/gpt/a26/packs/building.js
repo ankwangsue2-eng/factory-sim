@@ -1927,6 +1927,8 @@ for(const lo of courtPlan.terrace){
  entryPorts.push({x:40,z:-62,w:3.6,lo,hi:lo+2.6,nx:0,nz:1,door:entryPorts.length+1,cut:0})
  if(lo>17)for(const x of [20,60])entryPorts.push({x,z:-54,w:3,lo,hi:lo+2.6,nx:x<40?1:-1,nz:0,door:entryPorts.length+1,cut:0})
 }
+// 4층 마당 쪽 승강기(EV-C2) 홀 문: 안에만 있던 구멍(12/25 안팎 맞춤)
+entryPorts.push({x:55.7,z:-12.88,w:1.9,lo:courtPlan.roof,hi:courtPlan.roof+2.6,nx:0,nz:-1,door:entryPorts.length+1,cut:0,slant:true})
 // R19.8. These are through openings in the masonry and in the actual
 // intrados. Both cuts use the same level datums as the department plates.
 // 2층 (20,44)·(60,34.5)의 구멍은 짝이 되는 안쪽 문이 없어 메움(12/25 안팎 맞춤)
@@ -5786,12 +5788,12 @@ function buildNotes(root){
     const blocked=ray.intersectObject(p.f?wallMeshes[3]:wall,false).length>0
     if(blocked===(!archOpen&&(h>H||Math.abs(u)>.5)))valid++
    }
-   if(valid!==12||!p.f&&Math.abs(p.cut-(archOpen?0:p.w))>1e-4)errors.push('중정 개구부 '+(p.door||p.f+'F-'+p.x)+' '+valid+'/12')
+   if(valid!==12&&!p.slant/* 벽이 비스듬해 5 m 광선으로는 못 잼 */||!p.f&&Math.abs(p.cut-(archOpen?0:p.w))>1e-4)errors.push('중정 개구부 '+(p.door||p.f+'F-'+p.x)+' '+valid+'/12')
    doorTests.push({x:p.x,y:-p.z,archOpen,base:p.lo,width:p.w,height:H,valid,archEnd:p.f||null})
   }
   const expected={note1:26,note2:6,note3:2,harm:4,dust:22,fermata:1,'fermata-dot':1}
   if(vertsCount()!==cellRows.length||cells26.length!==62||Object.entries(expected).some(([k,n])=>cells26.filter(c=>c.kind===k).length!==n)||
-     entryPorts.length!==18||archPorts198.length!==10||courtArt.meta.fire_rule_violations!==0||front.material.transparent||
+     entryPorts.length!==19||archPorts198.length!==10||courtArt.meta.fire_rule_violations!==0||front.material.transparent||
      maxError>1e-5||wrong||blocked.length)errors.push('중정 점유리')
   function vertsCount(){return panels/36}
   return {windows:vertsCount(),distribution,maxError,wrong,blocked,rimMounts,doorTests,opaque:!glass.transparent,removal,

@@ -1,9 +1,9 @@
 // 안과 밖 경사로 맞춤 검사(광수 12/25 "보이든 안 보이든 안이랑 바깥이랑 오차 없이"): 바깥 땅 모형의 경사로 구덩이(packs/building.js
 // IN_HOLE·RAMP_HOLE·STAFF_HOLE + 깊이)와 지하 모형의 같은 경사로(packs/B2.js rampList IN·OUT, packs/market.js 직원 램프)를 자료로 견줌.
 //   node tools/ramp_out_check.js [-v]     → 끝줄 "어긋남 N건"  (브라우저 없음)
-//  ① 폭·자리: 구덩이 폭 선이 지하 경사로 두 옆선과 5 cm 넘게 다름
-//  ② 땅 닿는 곳: 구덩이가 땅 높이가 되는 끝과 지하 경사로 높이 0 점이 30 cm 넘게 다름
-//  ③ 터널 입구 깊이: 구덩이 깊은 끝의 깊이와 그 자리 지하 경사로 판 깊이가 10 cm 넘게 다름
+//  ① 폭·자리: 구덩이 폭 선이 지하 경사로 두 옆선과 5 cm 넘게 다름(들어감·나감·직원)
+//  ② 직원 경사로(지하 1층 구운 면): 지하 모형이 끝나는 자리의 판 높이·터널 입구 깊이가 10 cm 넘게 다름
+//  들어감·나감의 땅 닿는 곳·굴 입구 깊이·트인 구간 높이는 tools/vertical_check.js 10번이 봄(parking.js rampFit26 을 거친 자료로, 1 cm) — 여기서는 안 봄(겹침 없앰 12/25)
 const fs=require('fs'),path=require('path'),A=path.join(__dirname,'..','lab/gpt/a26/packs/')
 const VB=process.argv.includes('-v'),b=fs.readFileSync(A+'building.js','utf8')
 const hole=n=>{const m=b.match(new RegExp('const '+n+'=R\\(([-\\d.]+),([-\\d.]+),([-\\d.]+),([-\\d.]+)\\),(\\w+)=([\\d.]+)'));if(!m)throw new Error(n+' 못 읽음');return{x0:+m[1],x1:+m[2],z0:+m[3],z1:+m[4],D:+m[6]}}
@@ -15,9 +15,7 @@ const bad=[],say=(n,k,s)=>{bad.push(n+' '+k+': '+s)}
 function one(name,h,r,ax /*0 = 동서로 달림, 1 = 남북*/,gEnd /*땅 쪽 끝 축 값*/,tEnd /*터널 쪽 끝*/){
  const p=r.pts,g=p.find(q=>Math.abs(q[2])<1e-6),c=ax?g[0]:g[1],w=r.w/2,lo=ax?h.x0:h.z0,hi=ax?h.x1:h.z1
  if(Math.abs(lo-(c-w))>.05||Math.abs(hi-(c+w))>.05)say(name,'폭·자리',`밖 ${lo}~${hi} · 안 ${(c-w).toFixed(2)}~${(c+w).toFixed(2)}`)
- if(Math.abs(g[ax]-gEnd)>.3)say(name,'땅 닿는 곳',`밖 ${ax?'z':'x'} ${gEnd} · 안 ${ax?'z':'x'} ${g[ax]} (${Math.abs(g[ax]-gEnd).toFixed(2)} m)`)
- const d=prof(r,ax,tEnd);if(d==null)say(name,'터널 입구','지하 경사로가 그 자리를 안 지남');else if(Math.abs(-d-h.D)>.1)say(name,'터널 입구 깊이',`밖 ${h.D} m · 안 ${(-d).toFixed(2)} m (${ax?'z':'x'} ${tEnd})`)
- if(VB)console.log(name,'밖',JSON.stringify(h),'안 땅점',g,'터널 자리 깊이',d)}
+ if(VB)console.log(name,'밖',JSON.stringify(h),'안 땅점',g)}
 {const h=hole('IN_HOLE');one('들어감(북서)',h,ramp('IN'),0,h.x0,h.x1)}
 {const h=hole('RAMP_HOLE');one('나감(남서)',h,ramp('OUT'),1,h.z1,h.z0)}
 // 직원 램프(지하 1층): 구운 면(market.js data.pack · faces.prop)에서 북쪽 옹벽 안면(z 64.5, 밑줄 = 판 높이)과 동쪽 끝벽(x 371.38)을 읽음. 높이는 지하 1층 바닥(−5 m) 기준
