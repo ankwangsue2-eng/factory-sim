@@ -18,6 +18,8 @@ BAD=[(r'r\.band!==\(wide\?','가구를 배율에 따라 세 모형 가운데 하
  (r'const a=62\+12\*rnd','가구를 62~74 m 에서 그림 상자로 바꿈'),
  (r'fixtureRange=(?!0[;,])[^;]*footprint','의자·화분을 넓게 볼 때 다른 색 상자로 바꿈'),
  (r'const mode=(?!2\b)[^;\n]*(?:fine|focused|precise|span|size)[^;\n]*\?','카페 가구·화분을 배율에 따라 다른 모형으로 바꿈'),
+ (r'\bfar=cut&&span\s*>','멀리서 화분·의자를 단순한 모형(원경)으로 바꿈'),
+ (r'Math\.abs\(area\)<pixel\*pixel','작은 면을 크기로 뺌(병·나무살이 이 빠짐)'),
  (r'\bcut=span>','멀리서 조각(잎·꽃)을 뺌'),
  (r'if\((?:distant199&&)?a\.small&&(?!!a\.flora)[^\n]*a\.(?:len|thin)<','작은 조각을 뺄 때 잎까지 뺌(!a.flora 없음)'),
  (r'(?:\.geometry|\b(?:mode|lod|detail|leaf|plant|tree|fine|near)\w*)\s*=\s*(?:span|size|zoom)\w*\s*[<>]=?\s*[\d.]+\s*\?(?!\(reductions)','배율로 모형을 골라 씀(사람·차의 reductions 밖)')]

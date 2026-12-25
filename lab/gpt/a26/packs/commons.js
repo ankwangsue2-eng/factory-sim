@@ -16154,7 +16154,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     const x=vertices[b]-vertices[a],y=vertices[b+1]-vertices[a+1],z=vertices[b+2]-vertices[a+2]
     const X=vertices[c]-vertices[a],Y=vertices[c+1]-vertices[a+1],Z=vertices[c+2]-vertices[a+2]
     const area=(y*Z-z*Y)*sight.x+(z*X-x*Z)*sight.y+(x*Y-y*X)*sight.z
-    if(one&&area<=0||Math.abs(area)<pixel*pixel*(deck25?1.18:.275))continue
+    if(one&&area<=0||Math.abs(area)<1e-10)continue // 크기로는 안 뺌(12/25): 33 m 를 넘으면 16층 술병·나무살·책상 물건이 이가 빠졌음. 뒷면·옆으로 선 면만 뺌
     h.temp.array[k++]=ai;h.temp.array[k++]=bi;h.temp.array[k++]=ci
    }
   }

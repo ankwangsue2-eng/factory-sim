@@ -1346,7 +1346,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   audit.view=(cam,span)=>{
    unbatch();
    const cutU=C.section18?.uniforms;if(cutU&&mat.uniforms.cutS14!==cutU.s18Scale){mat.uniforms.cutS14=cutU.s18Scale;mat.uniforms.cutOn14=cutU.s18On}
-   const persp=cam.isPerspectiveCamera,cut=!persp&&!window.B5?.lid,blending=false,far=cut&&span>45;/* 12/25 눈검사: 배율 27~37 m 에서 두 모양을 섞느라 의자·소파·상자가 점무늬로 비쳐 보였음 → 섞지 않고 45 m 까지 가까운 모양 그대로 */
+   const persp=cam.isPerspectiveCamera,cut=!persp&&!window.B5?.lid,blending=false,far=false;/* 45 m 넘으면 화분이 초록 동그라미로, 복사기·의자가 상자로 바뀌던 것을 없앰: 늘 가까운 모양 하나(12/25 ChatGPT 검토) */ /* 12/25 눈검사: 배율 27~37 m 에서 두 모양을 섞느라 의자·소파·상자가 점무늬로 비쳐 보였음 → 섞지 않고 45 m 까지 가까운 모양 그대로 */
    if(blending){
     fade28.add(packed,side=>{
      for(const {start,end,kind,key}of runs){
@@ -1397,7 +1397,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    for(const {bounds,start,end,room,kind,door} of runs){
     if(door?.mesh.visible||zone&&!frameBox.intersectsBox(bounds)||!frustum.intersectsBox(bounds))continue;
     if(kind==='회랑'&&(!persp||here!=='복도'))continue;
-    if(kind==='천장'&&cut||kind==='원경'&&!far&&!blending||kind==='근경'&&(persp?hypot(x-43,y-72)>=7:span>=11))continue;
+    if(kind==='천장'&&cut||kind==='원경'&&!far&&!blending||kind==='근경'&&persp&&hypot(x-43,y-72)>=7)continue;
     if(persp&&kind==='물품'&&!fits(room))continue;
     if(far&&(kind==='물품'||kind==='표지'||kind==='소방'||kind==='벽'||kind==='문'||kind==='근경'))continue;
     if(closed&&!nearHatch&&['천장','바닥'].includes(kind)&&room!==here&&room!=='복도')continue;
