@@ -7545,7 +7545,9 @@ const fitLine26=(()=>{
  // 바깥 곡선까지 거리와 그 자리 지붕 높이
  // 바깥 곡선 (x,y)에서 둥근 처마(반지름 2.5 m)가 안으로 넘어가기 시작하는 높이. d = 안으로 들어온 거리
  fit.eave=(x,y)=>{const P=window.JYP_DATA.outer;let e=1e9,h=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],u=b[0]-a[0],v=b[1]-a[1],l=u*u+v*v;if(l<1e-12)continue;const t=max(0,min(1,((x-a[0])*u+(y-a[1])*v)/l)),d=hypot(x-a[0]-t*u,y-a[1]-t*v);if(d<e){e=d;h=a[2]+t*(b[2]-a[2])}}
-  const q=max(0,2.5-e);return {d:e,z:window.ANS17.up(h)-2.5+Math.sqrt(max(0,6.25-q*q))}}
+  // 밖의 처마는 4분원을 4칸(폰)·6칸으로 꺾어 그림 → 같은 꺾은선(4칸)을 써야 겉으로 안 나옴
+  let z=2.5;for(let k=1;k<=4;k++){const A=(k-1)*Math.PI/8,B=k*Math.PI/8,a=2.5*(1-Math.cos(A)),b=2.5*(1-Math.cos(B));if(e<=b){z=2.5*(Math.sin(A)+(Math.sin(B)-Math.sin(A))*(e-a)/(b-a));break}}
+  return {d:e,z:window.ANS17.up(h)-2.5+z}}
  fit.outer=(x,y)=>{const P=window.JYP_DATA.outer,R=get()[0],p=R.find(x,y);let e=1e9,h=0;for(const q of P){const d=hypot(q[0]-x,q[1]-y);if(d<e){e=d;h=q[2]}}return {d:p.d,top:h}}
  // 곡선 위 가장 가까운 점(tol 안일 때만). court=true면 중정 곡선
  fit.snap=(x,y,court,tol=.055)=>{const p=get()[court?1:0].find(x,y);return p.d<=tol?p.q:[x,y]}

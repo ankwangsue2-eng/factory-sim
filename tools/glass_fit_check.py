@@ -77,6 +77,7 @@ def floor(key,C,why):
      # 안의 가장 바깥 면과, 밖의 면 가운데 가장 가까운 것
      q=min(b[k]);e=min(a[k],key=lambda t:abs(t[0]-q[0]));kind,d,ob='차이',q[0]-e[0],short(o['names'][e[1]])
      if abs(d)<=LIM:mx[side]=max(mx[side],abs(d));continue
+     if ob=='rim' and d>.3:kind,d='밖만',None   # 지붕 테 뒤 30 cm 넘게 안쪽에 있는 난간·물건은 겉이 아님
     if kind=='안만' and side=='중정' and any(np.hypot(X[k][0]-c[0],X[k][1]-c[1])<c[4]/2+.2 and c[2]-.06<C['levels'][f-1]+float(h)<c[3]+.06 for c in C.get('cells',[])):why['빛 장식칸 자리: 밖의 돌벽이 13 cm 파여 있음']+=1;continue
     s=dict(o=ob,d=d,h=h,x=X[k][0],y=X[k][1],i='' if kind=='밖만' else i['names'][q[1]]);w=exc(f,side,kind,s)
     if w:why[w]+=1
