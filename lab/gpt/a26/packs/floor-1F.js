@@ -3907,10 +3907,10 @@ function rims26(C,which){
  for(const s of C.screens.filter(s=>which.test(s.name))){
   const o=s.o
   if(s.name==='S-LOBBY1')C.groups.main.add(o)
-  const foot=.03-(s.h-s.H/2),t=.09
+  const foot=.03-(s.h-s.H/2),t=.09,back=s.name==='S-LOBBY1'?.165:0 // 로비 전광판은 벽에서 16 cm 앞 → 틀을 벽까지 깊게(12/25)
   for(const [w,h,x,y]of [[s.w+2*t,t,0,(s.H+t)/2],[s.w+2*t,t,0,-(s.H+t)/2],...[-1,1].map(i=>[t,s.H-foot,i*(s.w+t)/2,foot/2])]){
-   const m=new TT.Mesh(new TT.BoxGeometry(w,h,.07),rim)
-   m.position.set(x,y,-.036).applyQuaternion(o.quaternion).add(o.position);m.quaternion.copy(o.quaternion)
+   const m=new TT.Mesh(new TT.BoxGeometry(w,h,.07+back),rim)
+   m.position.set(x,y,-.036-back/2).applyQuaternion(o.quaternion).add(o.position);m.quaternion.copy(o.quaternion)
    m.name=s.name+' · 틀';made.add(m);o.parent.add(m)
   }
  }

@@ -2899,7 +2899,7 @@ for(const k of ['commons', 'theatres'])if(PACK26[k])PACK26[k]+='r64'/* r64 합�
 for(const k of ['commons','retail-fashion','wide28','sign26'])PACK26[k]=packV26(k)+'i2g'/* 12/25 눈검사 I2: 전시실 그림 벽·채운 바깥벽 톤·북쪽 매장 벽 비침 */
 for(const k of ['commons', 'retail-fashion', 'sign26', 'wide28'])if(PACK26[k])PACK26[k]+='r65'/* r65 합침 */
 PACK26.parking=packV26('parking')+'wb9'/* 12/25 벽 끝면 */
-PACK26.commons=packV26('commons')+'wb9'/* 12/25 문 옆 막이 */
+for(const k of ['commons','floor-1F'])PACK26[k]=packV26(k)+'wc1'/* 12/25 문 옆 막이 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')

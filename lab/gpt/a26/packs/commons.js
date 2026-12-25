@@ -9053,8 +9053,8 @@ function section12(C,level){
   if(f===7&&k==='open'&&X===300&&Z===-47)continue // 12/25: 아치 데크 유리문(북 3 m 앞)과 겹치던 혼자 선 문틀 뺌. 간판·유도등은 유리문 위로
   if(f===16&&data.deck25&&String(issuer197).startsWith('a25/'))continue
   if(issuer197==="wc197"||issuer197==="front197")continue
-  if(first&&issuer197==='hall199'){// 승강기 홀 자동문도 같은 막이(벽 앞면 11 cm ~ 유리 문짝 뒤 16 cm)
-   if(k==='auto'){const [x,y]=PLAN.local(X,h,Z),q=abs(at(x,y,a,0,.1)[0]-40)<abs(x-40)?.1325:-.1325,done=markDoor195(x,y,a);for(const s of [-1,1])box(...at(x,y,a,s*(w/2+.02),q),.002,.04,.055,2.31,bronze,a);done()}
+  if(first&&issuer197==='hall199'){// 승강기 홀 자동문도 같은 막이(벽 속 1 cm ~ 유리 문짝 뒤 16 cm)
+   if(k==='auto'){const [x,y]=PLAN.local(X,h,Z),q=abs(at(x,y,a,0,.1)[0]-40)<abs(x-40)?.125:-.125,done=markDoor195(x,y,a);for(const s of [-1,1])box(...at(x,y,a,s*(w/2+.02),q),.002,.04,.07,2.31,bronze,a);done()}
    continue
   }
   const H=2.23
