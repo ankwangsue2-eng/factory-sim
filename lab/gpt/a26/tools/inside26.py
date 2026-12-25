@@ -518,6 +518,7 @@ def write(name,parts):
             if len(q['i']):
                 ap=np.stack([q['p'][:,0],q['p'][:,2],-q['p'][:,1]],1).astype('<i2').tobytes();ap+=b'\0'*(-len(ap)%4);small=len(q['p'])<65536
                 ex=ap+q['uv'].astype('<u2').tobytes()+(lambda x:x+b'\0'*(-len(x)%4))(np.round(np.sqrt(q['f'])*255).astype('u1').tobytes())+q['i'].astype('<u2' if small else '<u4').tobytes();J_['art']=[len(q['p']),len(q['i'])]
+            ex+=b'\0'*(-len(ex)%4) # 유리 칸도 4의 배수에서 시작(그림 번호 칸 끝을 안 채워 2바이트 밀렸음, 12/25)
             q=np.load(W/parts[0]/'glass.npz')
             if len(q['i']) and len(q['p'])<65536:
                 gp=np.stack([q['p'][:,0],q['p'][:,2],-q['p'][:,1]],1).astype('<i2').tobytes();ex+=gp+b'\0'*(-len(gp)%4);ix_=q['i'].astype('<u2').tobytes();ex+=ix_+b'\0'*(-len(ix_)%4);J_['glass']=[len(q['p']),len(q['i'])]

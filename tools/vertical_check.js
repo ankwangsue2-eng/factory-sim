@@ -16,6 +16,8 @@ for(const b of ['B2','B3','B4','B5'])vm.runInContext(fs.readFileSync(R+'packs/'+
 const deck=JSON.parse(fs.readFileSync(R+'packs/market.js','utf8').split('\n').find(l=>l.startsWith('const deck={"key"')).slice(11).replace(/;.*$/,''))
 const commons=fs.readFileSync(R+'packs/commons.js','utf8'),building=fs.readFileSync(R+'packs/building.js','utf8')
 const S=c.Stair1910,lifts18=c.lifts18,floors=c.sectionFloors12,base=c.DEPT_FLOORS
+// 지하 경사로는 화면과 똑같이 parking.js rampFit26(땅 쪽을 마당 높이에 맞춤)을 거친 자료로 잰다
+{const src=fs.readFileSync(R+'packs/parking.js','utf8'),i=src.indexOf('window.rampFit26=function'),j=src.indexOf('\nwindow.rampFit26(window.DEPT_FLOORS)');if(i>0&&j>i){vm.runInContext(src.slice(i,j),c);c.rampFit26(base)}}
 const LV=S.levels,H=S.heights,TOL=.01,cm=v=>(v*100).toFixed(1)+' cm'
 const bbL=pts=>{const x=pts.map(p=>260+p[0]),z=pts.map(p=>18-p[1]);return [Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)]}   // 층 자료(x 동, y 북) → 세계(X, Z)
 const bbW=p=>{const q=p.flat(3),x=[],z=[];for(let i=0;i<q.length;i+=2){x.push(q[i]);z.push(q[i+1])}return [Math.min(...x),Math.min(...z),Math.max(...x),Math.max(...z)]}
@@ -23,12 +25,10 @@ const dif=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(v-b[i]))),f2=a=>a.map(v=>+v.t
 // 예외: [종류, 이름 정규식, 층 정규식, 까닭]. 여기 적힌 것만 '예외'로 세고 나머지는 불합격.
 const EXC=[
  ['승강기','^[WE]1\\.고객 EV [12]$','B1→1F','지하(B5~B1) 칸이 위층보다 남북으로 1.7~2.6 m 어긋남 — 지하 로비 벽·문을 옮겨야 해서 광수 결정 전'],
- ['승강기 문','^W2\\.화물 EV$','^B[2-5]$','지하 2~5층 서쪽 화물 승강기: 칸은 전 층 같은 자리(깊이 3.0 m)로 맞췄고, 문은 방 벽(Z -44)에 그대로라 칸 앞 0.6 m가 깊은 문턱 — 벽을 옮기면 화물 전실 크기가 바뀜'],
  ['머리 위','^(S|SE)$','.*','남쪽 두 계단실은 길이 5.8 m라 4.5 m 층을 4번 꺾어 오름 → 같은 줄 위 계단 밑까지 2.01 m(첫 단 줄이 0.48 m 어긋난 지하 2층은 1.69 m). 2.1 m로 하려면 계단실을 1 m 늘리거나 첫 단 줄을 층마다 달리해야 함(광수 결정)'],
  ['머리 위','영화관|카페','.*','7단 4줄 계단(광수 12/25 00:51 모양 통일) — 같은 줄 위 계단 밑까지 2.01 m'],
- ['승강기 도면','^[WE]2\\.화물 EV$','^B[2-5]$','지하 2~5층 화물 승강기 방(깊이 3.6 m)은 그대로 두고 칸만 위층과 같은 3.0 m로 — 남는 0.6 m는 문턱(서)·칸 뒤(동)'],
  ['계단 끊김','^외곽S[EW]$','B1','지하 주차장 바깥 계단 2곳이 땅 위로 오르는데 마당에 나오는 출구가 없음(남동 = 주차 칸 줄, 남서 = 들어가는 차로 옆). 출구를 만들려면 마당 주차 칸을 바꿔야 해서 광수 결정'],
- ['경사로','.*','.*','마당의 트인 경사로(11~12 %)가 지하 주차장 경사로 자료(7.2 %)보다 짧고 가팔라 굴 입구에서 1.5~2.5 m 어긋남 — 맞추려면 마당 덮개 판·차로를 20~34 m 더 터야 해서 광수 결정'],
+ ['기둥','^\\(328\\.50, (16|25)\\.70\\)$','^B[2-5]$','지하 주차장 칸 뒤 줄(X 328.5)에 선 기둥 2개는 위 건물 9 m 줄(X 327.9)에서 0.6 m — 위층 줄에 그대로 세우면 주차 칸 안으로 0.9 m 들어가 칸을 못 씀(광수 12/25 18:15 찻길 기둥 정리). 맞추려면 칸 줄을 0.6 m 옮겨야 해서 광수 결정'],
  ['첫 단 줄','^(S|SE)$','B2','지하 2층에서 위(2.37)·아래(1.895) 첫 단 줄 0.48 m — landing_check 예외와 같은 것'],
 ]
 const rows=[],sum={}
@@ -68,11 +68,12 @@ for(const id of Object.keys(LIFT).sort()){
   const s=LIFT[id][l];seen('승강기');let worst=0
   if(prev){const g=dif(LIFT[id][prev].bay,s.bay);worst=g;if(g>TOL)add('승강기',id,prev+'→'+l,`칸이 ${f2(LIFT[id][prev].bay)} → ${f2(s.bay)}`,g)}
   const core=coreOf(id,l)
-  if(core){const g=dif(core,s.bay);worst=Math.max(worst,g);if(g>TOL)add('승강기 도면',id,l,`그린 칸 ${f2(s.bay)} ≠ 도면 칸 ${f2(core)}`,g)}
+  const room=s.pad?[Math.min(s.bay[0],s.pad[0]),Math.min(s.bay[1],s.pad[1]),Math.max(s.bay[2],s.pad[2]),Math.max(s.bay[3],s.pad[3])]:s.bay   // 칸 + 메운 곳 = 도면의 방
+  if(core){const g=dif(core,room);worst=Math.max(worst,g);if(g>TOL)add('승강기 도면',id,l,`그린 칸 ${f2(s.bay)} ≠ 도면 칸 ${f2(core)}`,g)}
   else if(core===undefined){}
   else if(l==='B1'){const all=deck.core.filter(q=>q[0]==='ev').map(q=>bbL(q[1])),[a,b,d,e]=s.bay;if(!all.some(q=>a>=q[0]-TOL&&b>=q[1]-TOL&&d<=q[2]+TOL&&e<=q[3]+TOL))add('승강기 도면',id,l,`그린 칸 ${f2(s.bay)} 이 지하 1층 도면 승강기 칸 안에 없음`,1)}
   else if(s.faces.length)add('승강기 도면',id,l,'서는 층인데 도면에 칸이 없음',1)
-  for(const d of s.faces){const [a,b,e,f]=s.bay,g=d.nx?Math.min(Math.abs(d.x-a),Math.abs(d.x-e)):Math.min(Math.abs(d.z-b),Math.abs(d.z-f)),out=d.nx?(d.z-d.w/2<b-TOL||d.z+d.w/2>f+TOL):(d.x-d.w/2<a-TOL||d.x+d.w/2>e+TOL)
+  for(const d of s.faces){const [a,b,e,f]=s.bay,g=Math.abs((d.nx?Math.min(Math.abs(d.x-a),Math.abs(d.x-e)):Math.min(Math.abs(d.z-b),Math.abs(d.z-f)))-(d.r||0)),out=d.nx?(d.z-d.w/2<b-TOL||d.z+d.w/2>f+TOL):(d.x-d.w/2<a-TOL||d.x+d.w/2>e+TOL)
    if(g>.13||out){add('승강기 문',id,l,`문 (${d.x}, ${d.z}) 폭 ${d.w} 가 칸 벽에서 ${cm(g)}${out?' · 칸 폭 밖으로 나감':''}`,Math.max(g,out?1:0));worst=Math.max(worst,g>.13?g:0)}}
   cell(l,'승강기',worst);prev=l
  }
@@ -183,7 +184,12 @@ for(const [key,by] of Object.entries(CORE)){
 // ── 6. 기둥: 위층 독립 기둥(commons.js posts)과 지하 주차장 기둥이 같은 9 m 줄 위인가, 위층 기둥 밑에 받치는 것이 있는가 ──
 {const posts=JSON.parse(commons.match(/const posts=(\{.*?\})\n/)[1]),off=(v,o)=>{const r=((v-o)%9+9)%9;return Math.min(r,9-r)}
  for(const [l,list] of Object.entries(posts))for(const [x,z] of list){seen('기둥');const g=Math.max(off(x,273.9),off(z,-10.3));cell(l,'기둥',g);if(g>TOL)add('기둥',`(${x}, ${z})`,l,`9 m 기둥 줄에서 ${cm(g)} 벗어남`,g)}
- for(const b of ['B2','B3','B4','B5'])for(const p of base[b].park.cols){const [a,e,d,f]=bbW([p]),x=(a+d)/2,z=(e+f)/2,g=Math.max(off(x,273.9),off(z,-10.3));seen('기둥');cell(b,'기둥',g);if(g>TOL)add('기둥',`(${x.toFixed(2)}, ${z.toFixed(2)})`,b,`9 m 기둥 줄에서 ${cm(g)} 벗어남`,g)}
+ /* 지하 주차장 기둥(광수 12/25 18:15 "찻길에 기둥 싹 다 정리"): 9 m 줄 그대로가 아니라 벽·칸 뒤 줄로 옮긴 원본 표(levels/1910/cols26.json) 자리 — 층마다 그 표와 같은 자리인가.
+    위 건물 밑(X 264~336, Z -60~30)에 선 지하 기둥은 위층 9 m 줄(273.9, -10.3)과도 맞아야 함. 찻길·파란 길 위인지는 tools/basement_lane_check.py 가 봄 */
+ const cols26=JSON.parse(fs.readFileSync(R+'levels/1910/cols26.json','utf8')).master
+ for(const b of ['B2','B3','B4','B5'])for(const p of base[b].park.cols){const [a,e,d,f]=bbW([p]),x=(a+d)/2,z=(e+f)/2;seen('기둥')
+  const m=cols26.filter(q=>!(b in q.omit)).reduce((g,q)=>Math.min(g,Math.max(Math.abs(q.x-x),Math.abs(q.z-z))),9);cell(b,'기둥',m);if(m>TOL)add('기둥',`(${x.toFixed(2)}, ${z.toFixed(2)})`,b,`기둥 원본 표(cols26.json) 자리에서 ${cm(m)} 벗어남`,m)
+  const under=x>264&&x<336&&z>-60&&z<30,g=Math.max(off(x,273.9),off(z,-10.3));if(under&&g>TOL)add('기둥',`(${x.toFixed(2)}, ${z.toFixed(2)})`,b,`위 건물 밑인데 위층 9 m 기둥 줄에서 ${cm(g)} 벗어남`,g)}
  // 층 사이: 어떤 층에 선 기둥 자리가 다른 층에서는 계단·승강기·에스컬 칸 한가운데면 그 기둥은 이어질 수 없음
  const all=new Map();for(const [l,list] of Object.entries(posts))for(const [x,z] of list)all.set(x+','+z,[x,z])
  for(const [x,z] of all.values())for(const [key,by] of Object.entries(CORE))for(const [l,{box}] of Object.entries(by)){
@@ -220,16 +226,32 @@ for(const [key,by] of Object.entries(CORE)){
   const on=lanes.find(q=>v.b[0]<q[1]&&v.b[2]>q[0]&&v.b[1]<q[3]&&v.b[3]>q[2]);if(on)add('환기',r.n,'땅',`환기 탑 ${f2(v.b)} 이 차로·주차 칸 ${f2(on)} 위`,1)
   if(V)console.log('환기 탑',r.n,'샤프트에서',d.toFixed(1),'m')}
 }
-// ── 10. 지하 주차장 경사로와 마당의 트인 경사로: 땅과 만나는 곳, 굴 입구 깊이가 같은가 ──
+// ── 9-2. 1~4층 환기 샤프트(C-PS)는 4층 마당 쪽에 환기 출구가 있는가(commons.js VENT_CPS26, 샤프트에서 2 m 안) ──
+{const m=commons.match(/VENT_CPS26=\{x:([\d.]+),y:([\d.]+)/),c=CORE['shaft|C-PS.환기 샤프트']?.['4F']?.box;seen('환기')
+ if(!m||!c)add('환기','C-PS','4F','환기 샤프트 C-PS 의 4층 마당 환기 출구(VENT_CPS26)가 없음',1)
+ else{const X=260+ +m[1],Z=18- +m[2],d=Math.hypot(Math.max(0,c[0]-X,X-c[2]),Math.max(0,c[1]-Z,Z-c[3]));if(d>2)add('환기','C-PS','4F',`환기 출구가 샤프트에서 ${d.toFixed(1)} m`,d)}
+}
+// ── 10. 지하 주차장 경사로(땅 ↔ 지하 2층)와 마당의 트인 경사로: 땅과 만나는 곳·굴 입구 깊이·트인 구간 전체 높이가 같은가,
+//        기울기 17 % 안, 꺾이는 곳 완화(2 m에 3 %p 안), 덮인 곳 천장 2.3 m(위 판 0.3 m), 지하 1층 바닥 밑 2.3 m ──
 {const num=k=>{const m=building.match(new RegExp('const '+k+'=R\\(([-\\d.]+),([-\\d.]+),([-\\d.]+),([-\\d.]+)\\),'+k.replace('HOLE','D')+'=([\\d.]+)'));return m&&m.slice(1).map(Number)}
- const at=(pts,ax,v)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if((a[ax]-v)*(b[ax]-v)<=0&&a[ax]!==b[ax])return a[2]+(b[2]-a[2])*(v-a[ax])/(b[ax]-a[ax])}return null}
+ const inB1=(X,Z)=>{const x=X-260,y=18-Z;return deck.ground.some(pg=>{const r=pg[0];let cc=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const [a,b]=r[i],[e,g]=r[j];if((b>y)!==(g>y)&&x<(e-a)*(y-b)/(g-b)+a)cc=!cc}return cc})}
  for(const [id,key,ax,mouth,top] of [['IN','IN_HOLE',0,1,0],['OUT','RAMP_HOLE',1,2,3]]){   // mouth·top = 네모 [x0,x1,z0,z1] 중 굴 입구 쪽·땅 쪽 값의 자리
   const h=num(key),r=base.B2.park.rampList.find(q=>q.id===id);seen('경사로')
   if(!h||!r){add('경사로',id,'땅','마당 경사로 네모나 지하 경사로 자료를 못 읽음',1);continue}
-  const d=at(r.pts,ax,h[mouth]),g=r.pts.find(q=>Math.abs(q[2])<.001)
-  const dg=Math.abs(g[ax]-h[top]),dd=Math.abs(-d-h[4])
-  if(dg>TOL)add('경사로',id,'땅',`땅과 만나는 곳: 지하 자료 ${ax?'Z':'X'} ${g[ax]} · 마당 ${h[top]} (${dg.toFixed(1)} m 차이)`,dg)
-  if(dd>TOL)add('경사로',id,'굴 입구',`굴 입구(${ax?'Z':'X'} ${h[mouth]}) 깊이: 지하 자료 ${(-d).toFixed(2)} m · 마당 ${h[4]} m (${dd.toFixed(2)} m 차이, 지하 기울기 ${(r.g*100).toFixed(1)} %)`,dd)
+  const g=r.way==='down'?r.pts:[...r.pts].reverse(),L=Math.abs(h[mouth]-h[top]);let s=0,worst=0,steep=0,bend=0,low=9,b1=9,prev=null
+  const dg=Math.abs(g[0][ax]-h[top])+Math.abs(g[0][2]);if(dg>TOL)add('경사로',id,'땅',`땅과 만나는 곳: 지하 자료 ${ax?'Z':'X'} ${g[0][ax]} 높이 ${g[0][2]} · 마당 ${h[top]} 높이 0`,dg)
+  for(let i=1;i<g.length;i++){const d=Math.hypot(g[i][0]-g[i-1][0],g[i][1]-g[i-1][1]);s+=d;const sl=(g[i-1][2]-g[i][2])/d;steep=Math.max(steep,sl)
+   if(prev!==null&&d>.5)bend=Math.max(bend,Math.abs(sl-prev)*2/Math.max(2,d));prev=sl
+   const along=Math.abs(g[i][ax]-h[top])
+   if(s<=L+.01&&Math.abs(along-s)<.02)worst=Math.max(worst,Math.abs(-g[i][2]-h[4]*s/L))   // 트인 구간: 마당의 곧은 경사와 같은 높이
+   else if(s>L)low=Math.min(low,-g[i][2]-.3)                                              // 덮인 곳: 땅(위 판 0.3 m) 밑 높이
+   if(inB1(g[i][0],g[i][1]))b1=Math.min(b1,-5.3-g[i][2])}
+  if(worst>TOL)add('경사로',id,'트인 구간',`마당의 트인 경사로와 높이가 ${cm(worst)} 다름`,worst)
+  if(steep>.17)add('경사로',id,'기울기',`가장 가파른 곳 ${(steep*100).toFixed(1)} %(17 % 넘음)`,1)
+  if(bend>.03)add('경사로',id,'완화',`꺾이는 곳에서 2 m에 기울기가 ${(bend*100).toFixed(1)} %p 바뀜(3 %p 넘음)`,1)
+  if(low<2.3)add('경사로',id,'천장',`덮인 곳 천장 높이 ${low.toFixed(2)} m(2.3 m 미만)`,1)
+  if(b1<2.3)add('경사로',id,'지하 1층 밑',`지하 1층 바닥판 밑 높이 ${b1.toFixed(2)} m(2.3 m 미만)`,1)
+  if(V)console.log('경사로',id,'트인 구간 어긋남',cm(worst),'가장 가파름',(steep*100).toFixed(1)+'%','꺾임',(bend*100).toFixed(1)+'%p/2m','덮인 곳 천장',low.toFixed(2),'지하1 밑',b1>8?'-':b1.toFixed(2))
  }
 }
 

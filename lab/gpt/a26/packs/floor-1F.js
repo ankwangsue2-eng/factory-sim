@@ -3946,7 +3946,7 @@ vec3 wall24(float room,vec2 uv){
   }
   const SKIN=[[2,-12.93,.006],[2,-13.07,-.006],[2,-36.33,.006],[2,-36.47,-.006],[0,46.07,.006],[0,45.93,-.006],[0,22.57,.006],[0,22.43,-.006]]
   // 가운데 네모의 북쪽 두 구석(x 22.3 서쪽·57.7 동쪽, y 59 북쪽)은 둥근 벽 밖 = 2층 복도 밑. 여기 1층 벽이 6.72까지 서면 2층 바닥을 뚫고 세모로 솟았음 → 2층 바닥 밑까지만(12/25 눈검사)
-  const tall26=low26.flatMap(r=>r[1]===13?[[20,13,60,59],[22.3,59,57.7,61.8],[22.3,61.8,57.7,62,1],[20,59,22.3,62,1],[57.7,59,60,62,1]]:[[...r,r[1]<13]])
+  const tall26=low26.flatMap(r=>r[1]===13?[[20,13,60,58.2],[22.3,58.2,57.7,61.8,1],[22.3,61.8,57.7,62,1],[20,59,22.3,62,1],[57.7,59,60,62,1]]:[[...r,r[1]<13]])
   const trim=p=>{
    if(!p)return p
    const V=[],I=[],map=new Map(),row=k=>{   // 남겨 둔 1관 높은 벽과 딱 겹쳐 줄로 깨지던 면(안쪽·바깥쪽 모두)은 6 mm 앞으로
@@ -3975,9 +3975,15 @@ vec3 wall24(float room,vec2 uv){
   }
   const count=batches.map(b=>b.end());cache.clear()
   for(const {m}of batches){m.geometry.computeBoundingSphere();m.frustumCulled=true}
+  // 남쪽 띠의 1층 방(팝업존 서·쇼룸 상담 라운지·팝업존 동, y 58~62)은 2·3층에 바닥이 없어 위에서 방 안이 천장 없이 내려다보였음 → 2층 바닥 밑 높이(5.97)에 천장판 윗면을 덮음. 1층 보기에는 없음(12/25)
+  const lidTone=new T.Color('#b9b0a2').convertSRGBToLinear(),lidMat=new T.MeshBasicMaterial({color:lidTone.clone(),side:T.DoubleSide})
+  {const box=[[22.5,58.14],[57.5,58.14],[57.5,62],[22.5,62]],loop=window.COURT26?.clip?window.COURT26.clip(box,.1):box
+   if(loop.length>2){const g=new T.BufferGeometry(),v=[];for(let i=2;i<loop.length;i++)for(const q of [loop[0],loop[i],loop[i-1]])v.push(q[0],5.97,-q[1])
+    g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeBoundingSphere();owned.push(g,lidMat)
+    const lid=new T.Mesh(g,lidMat);lid.name='1F · 남쪽 방 천장판(위층에서 볼 때)';scene.add(lid)}}
   results={tri:count.reduce((a,b)=>a+b,0),calls:count.filter(n=>n>0).length}
   return {scene,report:()=>results,
-   light(){shade.value=[1,.965,.898][typeof day==='undefined'?0:day]||1},
+   light(){shade.value=[1,.965,.898][typeof day==='undefined'?0:day]||1;lidMat.color.copy(lidTone).multiplyScalar(shade.value)},
    free(){scene.removeFromParent();for(const r of owned)r.dispose()}}
  }
  const api={shelves23:shops23,data:D,objects:furnById,scene,allGoods,doors:leaves,alerts,escTop,review:()=>({mapped:[...samples.keys()],used:[...seen],spatial:typeof spatialItems==='undefined'?[]:[...spatialItems],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get wallHeight(){return hWall},get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
