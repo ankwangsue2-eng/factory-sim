@@ -142,29 +142,27 @@ const COURT26=(()=>{
   if(p>q)[p,q]=[q,p];if(q-p>B.len/2){[p,q]=[q,p+B.len]}
   const s=(p+q)/2,c=B.at(s,0);return {s:s%B.len,w:q-p,x:c[0],y:c[1]}
  }
- // 층별 벽선. 곡선에서 벗어나는 '주머니'는 넷뿐:
+ // 층별 벽선. 곡선에서 벗어나는 '주머니'는 셋뿐:
  // ① 4~6층 야외 화면 벽감(밖의 석벽이 +17.81~+30.81 m로 뚫려 화면이 그 뒤에 들어앉음)
- // ② 4~7층 테라스 카페 비상계단(카페 건물이 붙어 밖에선 벽이 안 보임)
- // ③ 2~4층 영화관 승강기 통(x 54~58.4, y 9.8~12.8) ④ 2·3층 4관 남동쪽 모서리(x 60, y 13). ③④는 방·승강기를 옮겨야만 맞는 곳이라 감싸기만 함
- const NICHE=[[25.58,7.05],[31.6,4.9],[37.2,4.01],[42.8,4.01],[48.4,4.9],[54.42,7.05]],STAIR=[[25.58,61.97],[22.42,61.97]]
+ // ② 2~4층 영화관 승강기 통(x 54~58.4, y 9.8~12.8) ③ 2·3층 4관 남동쪽 모서리(x 60, y 13). ②③은 방·승강기를 옮겨야만 맞는 곳이라 감싸기만 함
+ const NICHE=[[25.69,6.99],[31.6,4.9],[37.2,4.01],[42.8,4.01],[48.4,4.9],[54.31,6.99]]
  // 승강기 통 둘레. 남동 귀퉁이는 옛 벽선(타원)으로 깎아 복도 폭을 그대로 둠
  const ell=(x,y)=>x!=null?PLAN.arc(x):40+20*Math.sqrt(1-((14-y)/10)**2)
  const tower=y=>[[ell(null,y),y],[58.43,ell(58.43)]]
  function line(f,desk){
   if(desk&&f>=2&&f<=4){const k='s'+f;if(lines[k])return lines[k];const P=line(f),i=P.findIndex((q,i)=>q[1]>50&&q[0]<57.6&&P.at(i-1)[0]>=57.6),Q=[...P.slice(i),...P.slice(0,i)].filter(([x,y])=>!(x>57.6&&y>57.9));return lines[k]=[...Q,[59.9,58],[59.9,61.9],[57.6,61.9],[57.6,cross(0,57.6,true)]]}
-  const key=f===4?'e':f===5||f===6||desk&&f===7?'a':f===7?'b':f===2||f===3?'d':'c';if(key==='c')return poly
+  const key=f===4?'e':f===5||f===6?'a':f===2||f===3?'d':'c';if(key==='c')return poly
   if(lines[key])return lines[key]
   let P=poly.slice(),i
   // 벽선 [a → b] 사이(반시계)를 다른 길로 바꿈
   const swap=(out,test,mid)=>{const n=P.length,k=P.findIndex((q,i)=>test(q)&&!test(P[(i+n-1)%n]));P=[...P.slice(k),...P.slice(0,k)];while(P.length&&test(P[0]))P.shift();P.push(...mid)}
-  if(key!=='d')swap(0,([x,y])=>y>50&&x>22.42&&x<25.58,[[25.58,cross(0,25.58,true)],...STAIR,[22.42,cross(0,22.42,true)]])
-  if(key==='a')swap(0,([x,y])=>y<20&&x>25.58&&x<54.42,[[25.58,cross(0,25.58,false)],...NICHE,[54.42,cross(0,54.42,false)]])
-  if(key==='e')swap(0,([x,y])=>x>25.58&&y<20&&(x<54.42||y<12.88),[[25.58,cross(0,25.58,false)],...NICHE,[54.42,9.72],...tower(9.72),[58.43,12.88],[cross(1,12.88,true),12.88]])
+  if(key==='a')swap(0,([x,y])=>y<20&&x>25.69&&x<54.31,[[25.69,cross(0,25.69,false)],...NICHE,[54.31,cross(0,54.31,false)]])
+  if(key==='e')swap(0,([x,y])=>x>25.69&&y<20&&(x<54.31||y<12.88),[[25.69,cross(0,25.69,false)],...NICHE,[54.31,9.72],...tower(9.72),[58.43,12.88],[cross(1,12.88,true),12.88]])
   if(key==='d')swap(0,([x,y])=>x>53.9&&y<24.9,[[53.9,cross(0,53.9,false)],[53.9,9.78],...tower(9.78),[58.43,12.7],[ell(null,12.7),12.7],[ell(null,13.3),13.3],[60.004,14],[60.004,24.9]])
   return lines[key]=P
  }
  // 층마다 벽선 밖에 남겨 둘 볼록한 자리(주머니 안쪽)
- const keep=f=>[...(f>=4&&f<=7?[[...NICHE.map(([x,y])=>[x+(x<40?-.35:.35),y-.4]),[54.77,10.4],[25.23,10.4]],[[22.32,54],[25.68,54],[25.68,62.07],[22.32,62.07]]]:[]),
+ const keep=f=>[...(f>=4&&f<=7?[[...NICHE.map(([x,y])=>[x+(x<40?-.35:.35),y-.4]),[54.77,10.4],[25.23,10.4]]]:[]),
   ...(f<=4?[[[53.8,9.6],[58.18,9.6],[58.55,10.04],[58.55,12.98],[53.8,12.98]]]:[]),...(f<4?[[[50,12.6],[60.1,12.6],[60.1,26],[50,26]]]:[])]
  // 마당 바닥: 벽선에서 승강기 통(x 54~58.4, y 9.8~12.8)이 걸친 귀퉁이만 뺌
  function yard(){const x=54,y=12.8,P=poly.filter(q=>!(q[0]>=x&&q[1]<=y)),i=P.findIndex((q,k)=>q[0]<x&&q[1]<20&&P[(k+1)%P.length][0]>x);P.splice(i+1,0,[x,cross(0,x,false)],[x,y],[cross(1,y,true),y]);return P}
@@ -204,8 +202,9 @@ const COURT26=(()=>{
   for(const o of cut){
    const x=o.reduce((s,p)=>s+p[0],0)/o.length,y=o.reduce((s,p)=>s+p[1],0)/o.length
    if(OUT.find(x,y)[1]>.3){out.push(o);continue}
+   if(f!==7&&keep(f).some(K=>o.every(p=>pin(p[0],p[1],K)))){out.push(o);continue} // 통째로 주머니 안이면 자를 것 없음
    gone=true
-   for(const K of keep(f)){const q=split(o,K,[]);if(q.length>2)out.push(q)}
+   keep(f).forEach((K,i)=>{const q=split(o,K,[]);if(q.length>2){q.under=f===7&&i===0;out.push(q)}})
   }
   return gone?out:null
  }
@@ -223,7 +222,7 @@ const COURT26=(()=>{
    if(o.isInstancedMesh){let hit=false;const m=new T.Matrix4(),w=new T.Matrix4()
     for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);w.multiplyMatrices(M,m);v.setFromMatrixPosition(w);const x=v.x,y=-v.z;if(v.y<h||insideIN(x,y)||OUT.find(x,y)[1]>.3||keep(f).some(K=>pin(x,y,K)))continue;m.makeScale(0,0,0);o.setMatrixAt(i,m);hit=true;info.inst++}
     if(hit)o.instanceMatrix.needsUpdate=true;continue}
-   if(g.userData.court26||o.isSkinnedMesh)continue
+   if(g.userData.court26||o.isSkinnedMesh||/^S-OUT/.test(o.name))continue // 야외 화면은 벽감 안 제자리
    B.copy(g.boundingBox).applyMatrix4(M);if(B.max.y<h)continue
    const q=[[B.min.x,-B.max.z],[B.max.x,-B.max.z],[B.max.x,-B.min.z],[B.min.x,-B.min.z]]
    if(q.every(p=>insideIN(...p)))continue
@@ -262,7 +261,7 @@ const COURT26=(()=>{
    const R=max(p[i*3+1],p[j*3+1],p[k*3+1])<low?null:tri(at(i),at(j),at(k),f)
    if(!R){out.push(i,j,k);continue}
    const a=at(i),b=at(j),c=at(k),ar=(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
-   for(const L of R){const base=p.length/3;for(const q of L)for(const [arr,n] of A)for(let c=0;c<n;c++)arr.push(q[2]*arr[i*n+c]+q[3]*arr[j*n+c]+q[4]*arr[k*n+c])
+   for(const L of R){const base=p.length/3;for(const q of L)for(const [arr,n] of A)for(let c=0;c<n;c++){const v=q[2]*arr[i*n+c]+q[3]*arr[j*n+c]+q[4]*arr[k*n+c];arr.push(L.under&&arr===p&&c===1?min(v,low+.34):v)}
     for(let m=1;m+1<L.length;m++)ar<=-1e-6?out.push(base,base+m+1,base+m):out.push(base,base+m,base+m+1)}
   }
   return out
@@ -5636,7 +5635,7 @@ function service12(C,terrace){
     }
     layer(zone);
     const name=k=>k===7?'3·4관':(4+Math.round((k-17)/4.5))+'F'
-    const flights=west?2:4,leg=q=>q&&{rise:q,flights:q>6?8:flights}
+    const flights=4,leg=q=>q&&{rise:q,flights:q>6?8:flights}
     const {shaft,wells}=window.Stair1910,Q=shaft({...(west?wells.west:wells.cinema),up:leg(up),down:leg(down)})
     const put=(X,Z,z,w,d,H,c)=>box(X-260,18-Z,h+z,w,d,H,c)
     const seg=(X,Z,z,U,V,H,r,c)=>bar(X-260,18-Z,h+z,U-260,18-V,h+H,r,c,7)
@@ -5719,19 +5718,20 @@ function service12(C,terrace){
     layer('roof');
     const gap=[[24,1.32,'West-'+level,'S']];
     boundary('x',55.36,22.5,25.5,h,3,shaftStone,gap,.12);
-    for(const x of [22.56,25.44])wall(x,55.30,x,61.9,h,3,shaftStone,.12);
-    wall(22.5,61.57,25.5,61.95,h,3,shaftStone,.11);
+    for(const [x,n] of [[22.56,60.28],[25.44,59.95]])wall(x,55.30,x,n,h,3,shaftStone,.12);
+    wall(22.5,59.895,25.5,59.895,h,3,shaftStone,.11);
+    box(24,60.42,h-.18,3,.95,.18,coreFloor);
     box(24,56.135,h-.18,3,1.55,.18,coreFloor);
     if(!exterior){
-      if(level===4)box(24,59.265,h-.19,2.96,4.71,.19,coreFloor);
+      if(level===4)box(24,58.425,h-.19,2.96,3.03,.19,coreFloor);
       stair('roof',h,level<7?4.5:0,level>4?4.5:0,true);
       F.em(24.28,56.41,h+3.56)
     }
     layer('roofLid');
     const head195=level===7?(exterior?.615:.915):1.5
-    for(const x of [22.56,25.44])box(x,58.6,h+3,.12,6.6,head195,shaftStone)
+    for(const [x,n] of [[22.56,60.28],[25.44,59.95]])box(x,(55.3+n)/2,h+3,.12,n-55.3,head195,shaftStone)
     box(24,55.36,h+3,3,.12,head195,shaftStone)
-    wall(22.5,61.57,25.5,61.95,h+3,head195,shaftStone,.11)
+    wall(22.5,59.895,25.5,59.895,h+3,head195,shaftStone,.11)
     layer('roof')
   }
   // The sign of the incline and the sign of travel are independent. Every
@@ -6103,7 +6103,7 @@ function service12(C,terrace){
     if(level>4&&!exterior&&C.mode!=='all'){
       layer('roof');
       const H=h-17;
-      for(const [a,b,c,d] of [[46,40,50.5,58.5],[22.5,55.5,25.5,61.89]]){
+      for(const [a,b,c,d] of [[46,40,50.5,58.5],[22.5,55.5,25.5,59.95]]){
         for(const x of [a+.06,c-.06])box(x,(b+d)/2,17,.12,d-b,H,shaftStone);
         for(const y of [b+.06,d-.06])box((a+c)/2,y,17,c-a-.24,.12,H,shaftStone);
         if(a===46)shape11(C,[[a+.12,b+.12],[c-.12,b+.12],[c-.12,d-.12],[a+.12,d-.12]],
@@ -6127,7 +6127,7 @@ function service12(C,terrace){
       (level===4?[[26.5,52],[24.8,52]]:[[24.9,52.4],[27.1,52.4]]).forEach(([x,y],i)=>C.portal195('wc26-'+level+'-'+i,x,y,h,1.4,Math.PI,2.3,.11+.065*i,'#D9D0BF'))}
     layer('roof');
     // Numeric plates fixed to the west stair shaft.
-    text(level+'F',25.526,60.345,h+1.77,.925,.6,'E',ivory,navy);
+    text(level+'F',25.526,59.36,h+1.77,.925,.6,'E',ivory,navy);
     const low=40+4*(level-4),wing=level===6?40:low;
     const zones=[],wc=audit.wc.find(w=>w.key==='terrace'+level)?.footprints||[];
     // The lower WC ceilings already have heads. Partition the high ceiling
@@ -9098,14 +9098,9 @@ function section12(C,level){
   }
  }
  if(!upper&&!first)inside(f,0,wallTop18)
- // 야외 화면 벽감: 밖의 석벽은 +17.81 m부터 +30.81 m까지 뚫림 → 4층은 벽감 턱(0.8 m), 7층은 벽감 지붕(바닥 위 0.36 m)이 단으로 보임
+ // 야외 화면 벽감: 밖의 석벽은 +17.81 m부터 +30.81 m까지 뚫림 → 4층은 벽감 턱(0.8 m), 7층은 벽감 지붕(+30.83)이 바닥(+30.5)보다 0.33 m 높아, 층 보기에서는 바닥판 밑으로 눌러 그림(COURT26.trimIds)
  if(f===4)for(const [x,y,a,l] of projected(COURT26.poly,[]))if(y<20&&x>25.4&&x<54.6)box(...at(x,y,a,0,-.127),0,l+.019,.267,.8,limestone,a)
- if(f===7){
-  const N=COURT26.NICHE,back=x=>{const i=max(0,min(N.length-2,N.findIndex(q=>q[0]>=x)-1)),[a,b]=[N[i],N[i+1]];return b[1]===a[1]?a[1]:a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}
-  const arc=COURT26.poly.filter(([x,y])=>y<20&&x>25.58&&x<54.42).reverse()
-  shape11(C,[...N,...[[54.42,COURT26.cross(0,54.42,false)],...arc,[25.58,COURT26.cross(0,25.58,false)]].map(([x,y])=>[x,y-.05])],[],h+.36,.352,limestone)
-  for(let x=26.3;x<54;x+=1.44){const b=back(x),t=COURT26.cross(0,x,false);if(t-b>.1)C.obstacle(x,(b+t)/2,1.44,t-b)}
- }
+
  // Through the atrium there is no pavement at 4F. Expose only the floors beneath
  // this cut, respecting lower-level bridge and door voids.
  if(!first&&!upper){
