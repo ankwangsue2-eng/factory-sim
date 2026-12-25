@@ -12086,11 +12086,14 @@ function yard12(C,opts={}){
   const lid26=mat('#3A2F25',.85,0,.2),cuts26=C.floor12>=4&&C.floor12<=6?[C.floor12*4.5-13.7508]:[]   // 그 층에서만 만듦: 13~17층 멀리 보기 표(wide28)가 이 모형의 점 수를 확인함
   for(const [x,X] of [[25.7,26.03],[54.3,53.97]]){
    const a=y[0]-.31,b=revealY(x)+.12
-   wall(x,a,x,b,.787,13.83,course,.77)
-   wall(x,b,X,b,.787,13.83,cutStone,.87)
-   wall(x,a,X,a,.787,13.83,course,.7)
-   for(const z of [.81,13.81])top(Math.min(x,X),Math.max(x,X),a,b,z,course,.72)
-   for(const z of cuts26)top(Math.min(x,X)-.004,Math.max(x,X)+.004,Math.min(a,b)-.004,Math.max(a,b),z,lid26,1)
+   // 12/25 F3(부장 결정): 5·6층 보기에서는 벽감 옆 돌기둥을 안쪽 중정 벽과 같은 높이(층 +3.55 m)에서 끝냄.
+   // 전에는 화면과 함께 +4.25 m에서 잘려 벽보다 0.7 m 높은 토막이 서서, 위에서 보면 모서리 윗면이 계단처럼 어긋나고 옆에서는 가는 검은 줄로 보였음. 밖 보기·4층·7층은 그대로
+   const jamb26=C.floor12===5||C.floor12===6?cuts26[0]-.7:13.83
+   wall(x,a,x,b,.787,jamb26,course,.77)
+   wall(x,b,X,b,.787,jamb26,cutStone,.87)
+   wall(x,a,X,a,.787,jamb26,course,.7)
+   for(const z of [.81,13.81])if(z<jamb26)top(Math.min(x,X),Math.max(x,X),a,b,z,course,.72)
+   for(const z of jamb26<13?[jamb26-.001]:cuts26)top(Math.min(x,X)-.004,Math.max(x,X)+.004,Math.min(a,b)-.004,Math.max(a,b),z,lid26,1)
   }
   const xyz=[],uvs=[],ids=[]
   for(let i=0;i<5;i++){
@@ -16751,11 +16754,21 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    const xx=X-260,yy=18-Z
    for(const s of [-1,1]){
     const A=s===1?a:a+PI,u=sin(A),v=-cos(A),x=xx+u*(q*.5+.002),y=yy+v*(q*.5+.002)
-    if(!inside(xx+u*.158,yy+v*.158)||inside(xx-u*.13,yy-v*.13))continue
+    // 12/25 F3: 전에는 벽 가운데 한 점만 보고 이 방 벽인지 정해, 긴 벽의 한쪽 끝만 이 방에 닿으면(계단실 벽 옆 매장·주방, 문 옆 토막)
+    // 판이 통째로 빠져 맨벽이 세로 띠로 보였음(5~7층 22곳). 벽을 따라 2 cm마다 보고 이 방에 닿는 가장 긴 구간에 붙임
+    const ca=cos(A),sa=sin(A),face=t=>inside(xx+ca*t+u*.158,yy+sa*t+v*.158)&&!inside(xx+ca*t-u*.13,yy+sa*t-v*.13)
+    const f0=face(0),f1=L>.3&&face(-.45*L),f2=L>.3&&face(.45*L);if(!f0&&!f1&&!f2)continue
     let l=-L*.5,r=L*.5
+    if(L>.3&&!(f0&&f1&&f2)){
+     let best=null,from=null;const n=Math.max(1,Math.round(L/.02))
+     for(let k=0;k<=n;k++){const t=-L*.5+.01+k*.02,ok=k<n&&face(t)&&inside(x+ca*t,y+sa*t)
+      if(ok){if(from===null)from=t}else if(from!==null){if(!best||t-from>best[1]-best[0])best=[from,t-.02];from=null}}
+     if(!best||best[1]-best[0]<.04)continue
+     l=Math.max(l,best[0]-.01);r=Math.min(r,best[1]+.03)
+    }
     // 한 벽을 두 방이 나눠 쓰면 이 방 몫만
-    while(l<r-.015&&!inside(x+cos(A)*(l+.01),y+sin(A)*(l+.01)))l+=.02
-    while(r>l+.015&&!inside(x+cos(A)*(r-.01),y+sin(A)*(r-.01)))r-=.02
+    while(l<r-.015&&!inside(x+ca*(l+.01),y+sa*(l+.01)))l+=.02
+    while(r>l+.015&&!inside(x+ca*(r-.01),y+sa*(r-.01)))r-=.02
     if(r-l>=.015)list.push({x,y,a:A,l,r,L,id:i*2+(s>0?1:0)})
    }
   })
