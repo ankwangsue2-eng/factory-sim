@@ -738,6 +738,20 @@ vec3 wall24(float room,vec2 uv){
   const [x,y,a,b,l,q]=ring26.find(v=>s<=v[5]+v[4])||ring26[ring26.length-1]
   return [x+(s-q)*a-b*d,y+(s-q)*b+a*d]
  }
+ // 바깥벽(두께 0.5 m)이 바깥선 가운데에 서 있어 겉에서 재면 0.25 m 튀어나와 있었음 → 바깥선 밖의 점을 바깥선 1.2 cm 안으로(12/25 안팎 맞춤)
+ // 바로 뒤의 겉벽(commons.js, 바깥선 0.4 cm 안)이 바깥을 덮음. 처음 한 번만.
+ if(!underground&&ring26.length&&!D.skin26){
+  D.skin26=true
+  // 점 수·순서는 방 마감 표(faced24)가 외우고 있어 그대로
+  D.walls=D.walls.map(P=>P.map(ring=>ring.map(p=>{const [q,d]=arc26(...p);return d<0&&d>-.45?at26(q,.012):p})))
+  // 바깥문 문짝과 옆 고정 유리도 겉과 같은 깊이로: 유리문 0.20, 철문 0.14 (building.js doorGlass·doorSteel)
+  const into=(p,t)=>{const [q,d]=arc26(p[0],p[1]);return abs(d)<.3?[p[0]+at26(q,t-d)[0]-at26(q,0)[0],p[1]+at26(q,t-d)[1]-at26(q,0)[1]]:p}
+  for(const v of D.doors)if(v.typ==='out'&&!/정문/.test(v.label)&&abs(arc26(v.x,v.y)[1])<.3){
+   const t=/손님/.test(v.label)?.2:.14,[x,y]=into([v.x,v.y],t),m=[x-v.x,y-v.y];v.x=x;v.y=y
+   for(const k of ['a','b'])v[k]=[v[k][0]+m[0],v[k][1]+m[1]]
+  }
+  for(const g of D.glass)if(g[1]==='문 옆 고정 유리')g[0]=g[0].map(p=>into(p,.2))
+ }
  // 벽 한 변을 쇼윈도 구간에서 나눔: [시작, 끝, 창인지]
  function cut26(p,q){
   if(!bays26.length)return [[p,q,false]]
@@ -810,24 +824,25 @@ vec3 wall24(float room,vec2 uv){
    const line=room===12?'#312b2a':room===9?'#8e8074':'#97724e'
    for(let k=0;k<n;k+=step){
     const s=R[k],t=R[min(n,k+step)]
-    deck(s,t,-.12,1.30,.5,'#efe9de')
-    deck(s,t,-.26,-.1,.5,'#cfc4b2',3,1.02)
+    // 깊이는 겉과 같은 자(building.js facadeShop): 턱은 바깥선 0, 유리는 0.20 안(12/25 안팎 맞춤, 전에는 유리가 바깥선 0.17 밖)
+    deck(s,t,.18,1.30,.5,'#efe9de')
+    deck(s,t,.0,.18,.5,'#cfc4b2',3,1.02)
     wall(s,t,1.30,.5,H,'#e8d9bf',0,.97);store(s,t,.93)
     deck(s,t,1.30,back,H,'#ccbb9f',8,.98)
-    wall(s,t,-.17,.5,top,'#8ea4aa',-8)
+    wall(s,t,.20,.5,top,'#8ea4aa',-8)
     if(!L)continue
-    deck(s,t,-.26,-.09,top,'#b9ab95',0,.8)
-    deck(s,t,.08,.26,top-.004,'#fff7d9',-6)
-    wall(s,t,-.262,.47,.53,gold,9);wall(s,t,-.262,top-.05,top+.01,gold,9)
+    deck(s,t,.0,.19,top,'#b9ab95',0,.8)
+    deck(s,t,.22,.38,top-.004,'#fff7d9',-6)
+    wall(s,t,-.004,.47,.53,gold,9);wall(s,t,-.004,top-.05,top+.01,gold,9)
     wall(s,t,back+.004,baseH,baseH+.091,line,9)
    }
    for(const [s,o]of [[b.s0,-1],[b.s1,1]]){
-    side(s,-.1,1.30,.5,H,'#f3e9d6',0,.93)
-    side(s+o*.05,-.1,back,0,H,'#eee7db',3,.9)
-    face([P(s,-.1,H),P(s+o*.05,-.1,H),P(s+o*.05,back,H),P(s,back,H)],'#ccbb9f',8,.98)
+    side(s,.18,1.30,.5,H,'#f3e9d6',0,.93)
+    side(s+o*.05,.012,back,0,H,'#eee7db',3,.9)
+    face([P(s,.012,H),P(s+o*.05,.012,H),P(s+o*.05,back,H),P(s,back,H)],'#ccbb9f',8,.98)
     wall(s,s+o*.05,back,0,H,'#eee7db',3,.92)
-    side(s,-.26,-.09,.5,top,'#cfc4b2',3,.88)
-    if(L)wall(s,s-o*.045,-.262,.5,top,gold,9)
+    side(s,.0,.18,.5,top,'#cfc4b2',3,.88)
+    if(L)wall(s,s-o*.045,-.004,.5,top,gold,9)
    }
    if(L){
     // 뒤 점검문: 겉에서 쓰는 문과 같은 자리(폭 0.8 m)
