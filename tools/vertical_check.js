@@ -234,10 +234,29 @@ for(const [key,by] of Object.entries(CORE)){
  }
 }
 
+// ── 11. 다리(8~11층 아치 다리, 9층 중정 다리): 두 날개 바닥판과 틈 없이 닿는가, 다리 끝을 벽이 막지 않는가 ──
+{const seg=(a,b,c,d)=>{const o=(p,q,r)=>Math.sign((q[0]-p[0])*(r[1]-p[1])-(q[1]-p[1])*(r[0]-p[0]));return o(a,b,c)!==o(a,b,d)&&o(c,d,a)!==o(c,d,b)}
+ const dist=(p,a,b)=>{const u=b[0]-a[0],v=b[1]-a[1],t=Math.max(0,Math.min(1,((p[0]-a[0])*u+(p[1]-a[1])*v)/(u*u+v*v||1)));return Math.hypot(p[0]-a[0]-t*u,p[1]-a[1]-t*v)}
+ const rings=x=>Array.isArray(x[0])&&typeof x[0][0]==='number'?[x]:x.flatMap(rings)
+ for(let f=1;f<=17;f++){const d=floors[f-1];if(!d.bridges?.length||!d.plate)continue
+  d.bridges.forEach((br,i)=>{seen('다리');const plates=d.plate.map(rings)
+   // 다리 꼭짓점이 각 날개 바닥판 테두리에 닿거나 판 안에 있는가
+   const pip=(r,[x,y])=>{let c=false;for(let k=0,j=r.length-1;k<r.length;j=k++){const [a,b]=r[k],[e,g]=r[j];if((b>y)!==(g>y)&&x<(e-a)*(y-b)/(g-b)+a)c=!c}return c}
+   let worst=0
+   plates.forEach((rs,pi)=>{const g=Math.min(...br.map(p=>rs.some(r=>pip(r,p))?0:Math.min(...rs.flatMap(r=>r.map((q,k)=>dist(p,q,r[(k+1)%r.length]))))));worst=Math.max(worst,g)
+    if(g>TOL)add('다리',`${i?'중정 다리':'아치 다리'}`,f+'F',`다리와 ${pi?'서':'동'}쪽 바닥판 사이 ${cm(g)} 틈`,g)})
+   // 다리 끝(날개와 만나는 선)을 가로지르는 벽
+   const xs=br.map(p=>p[0]),ys=br.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys)
+   for(const X of i?[32.5,47.5]:[x0,x1]){const A=[X,y0+.3],B=[X,Math.min(y1,i?28.5:y1)-.3]
+    for(const e of d.edges){const cx=e[0]-260,cy=18-e[1],ux=Math.cos(e[2])*e[3]/2,uy=-Math.sin(e[2])*e[3]/2
+     if(seg(A,B,[cx-ux,cy-uy],[cx+ux,cy+uy])){add('다리',`${i?'중정 다리':'아치 다리'}`,f+'F',`다리 끝(x ${X})을 벽(${e[5]} ${e[6]??''}, 길이 ${e[3].toFixed(2)})이 가로막음`,1);worst=1}}}
+   cell(f+'F','다리',worst)})}
+}
+
 // ── 결과 ──
 const bad=rows.filter(r=>!r.ex),ex=rows.filter(r=>r.ex)
 if(TABLE){
- const kinds=['계단','승강기','에스컬레이터','샤프트','기둥']
+ const kinds=['계단','승강기','에스컬레이터','샤프트','기둥','다리']
  console.log('층    '+kinds.map(k=>k.padEnd(12)).join(''))
  for(const l of [...LV].reverse()){const t=table[l];if(!t)continue
   console.log(l.padEnd(6)+kinds.map(k=>{const q=t[k];return (q?(q[1]?`${q[0]}개 중 ${q[1]} ✗ ${(q[2]*100).toFixed(0)}cm`:`${q[0]}개 0`):'-').padEnd(12)}).join(''))}
