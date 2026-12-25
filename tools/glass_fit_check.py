@@ -29,6 +29,8 @@ EXC=[
  ((9,10,11),'중정','안만',lambda s:abs(s['x']-40)<7.6 and s['y']>61.5,'아치 다리 난간: 밖에도 같은 함수(OPEN26.metal)로 있으나 색 묶음에 섞여 이름으로 못 가림'),
  ((16,),'바깥','차이',lambda s:s['x']<4.1 and s['y']<59 and 'stone-cut' in s['i'],'서쪽 남끝 돌벽: 재는 각도에서 등진 겉면이 그리기 목록에서 빠져 안쪽 면(두께 0.126 m)이 재임. 동쪽은 같은 함수로 0.4 cm'),
  ((15,),'중정','밖만',lambda s:s['o']=='inn' and s['h']!='0.6' and 53.6<s['y']<54.8,'15층 층 보기는 중정 쪽 돌벽도 1.2 m까지만 그림. 밑동은 0.6 m에서 맞음'),
+ ((7,),'바깥','밖만',lambda s:s['o']=='rim(바닥 있음)' and s['h'] in('2.4','3.3') and s['y']<0,'7층 앞쪽 유리벽 위 지붕 테: 층 보기는 유리를 0.8~1.2 m까지만 그림(앞이 보이게). 밑동은 0.6 m 높이에서 잼'),
+ ((15,16),'중정','밖만',lambda s:s['o']=='rim(바닥 있음)' and s['h']!='0.6','15·16층 층 보기는 중정 쪽 벽을 1.2 m까지만 그림(앞이 보이게): 그 위 지붕 테. 밑동은 0.6 m에서 맞음'),
  ((11,12),None,'밖만',lambda s:abs(s['x']-40)<7.6,'아치가 위로 좁아지는 자리: 아치 위 속 찬 돌'),
 ]
 def measure(fl):
@@ -58,6 +60,7 @@ def exc(f,side,kind,s):
   if (fl is None or f in fl) and (sd is None or sd==side) and k in(None,kind) and test(s):return why
 def floor(key,C,why):
  f=int(key[:-1]);o,i=load('out_'+key),load('in_'+key);short=lambda n:n.split(' [')[0];bad=collections.defaultdict(list);n=0;mx={}
+ fl_=STRtree([Polygon([t[0:2],t[2:4],t[4:6]]) for t in i['floor'] if '비탈 지붕' not in i['names'][t[6]]] or [Point(1e6,1e6)])
  no=[short(x) in SKIN or f==1 and (short(x) in SHOP or x[:3]=='B13' or x[:2]=='측문') for x in o['names']];ni=[not any(b in x for b in MOVE if f>1 or b not in('hinges','fittings','fire','쇼윈도')) for x in i['names']]
  for side,ring,inw in(('바깥',C['outer'],True),('중정',C['inner'],False)):
   if side=='중정' and f<8:continue   # 1~7층 중정 쪽은 정원 밑 영화관·마당이 맞닿아 겉이 아님 → tools/court_line_check 가 벽선을 봄
@@ -68,7 +71,10 @@ def floor(key,C,why):
    for k in range(len(X)):
     if not a[k] and not b[k]:continue
     n+=1
-    if not b[k]:kind,d,ob='밖만',None,short(o['names'][min(a[k],key=lambda q:abs(q[0]))[1]])
+    if not b[k]:
+     kind,e='밖만',min(a[k],key=lambda q:abs(q[0]));d,ob=None,short(o['names'][e[1]])
+     # 지붕 테라도 곧은 면(겉에서 5 cm 안)이고 바로 옆에 이 층 바닥이 있으면 벽이 빠진 것(12/25 8층 앞쪽 끝이 예외에 묻혔던 일)
+     if ob=='rim' and abs(e[0])<.05 and len(fl_.query(Point(X[k]),predicate='dwithin',distance=.06)):ob='rim(바닥 있음)'
     elif not a[k]:
      q=min(b[k],key=lambda q:abs(q[0]))
      if abs(q[0])>.3:continue                                      # 겉에서 떨어진 안쪽 벽
