@@ -1938,7 +1938,12 @@ for(const [x,y,w,lo,H] of [[20,26,5,38.9,2.85],[60,26,5,38.9,2.85]]){
 // 9층 중정 다리 입구는 난간 자리째 열려 있으므로 따로 뚫지 않음(12/25 "뚫어")
 const cutPorts26=entryPorts.filter(p=>p.lo!==38.9)
 // 지붕 윗면 높이(층 모형의 벽을 지붕 밑에서 자를 때 씀): 밖에 그린 세모 그대로. 둥근 가장자리 띠 위면 null
-window.ANS_ROOF26=(x,y)=>{const z=-y;let best=null;for(const [a,b,c] of ROOF.top||[]){
+const roofCell26={}
+window.ANS_ROOF26=(x,y)=>{const z=-y;let best=null;const top=ROOF.top||[]
+ if(roofCell26.top!==top){roofCell26.top=top;roofCell26.map=new Map()} // 2 m 칸마다 겹치는 세모만
+ const X=Math.floor(x/2),Y=Math.floor(z/2),k=(X+500)*1e4+Y+500;let near=roofCell26.map.get(k)
+ if(!near)roofCell26.map.set(k,near=top.filter(t=>Math.min(t[0][0],t[1][0],t[2][0])<=X*2+2&&Math.max(t[0][0],t[1][0],t[2][0])>=X*2&&Math.min(t[0][2],t[1][2],t[2][2])<=Y*2+2&&Math.max(t[0][2],t[1][2],t[2][2])>=Y*2))
+ for(const [a,b,c] of near){
  if(x<Math.min(a[0],b[0],c[0])||x>Math.max(a[0],b[0],c[0])||z<Math.min(a[2],b[2],c[2])||z>Math.max(a[2],b[2],c[2]))continue
  const d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-9)continue
  const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,w=1-u-v
