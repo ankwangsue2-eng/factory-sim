@@ -3049,6 +3049,8 @@ window.Show18=(()=>{
   if(!geom)return
   const parent=scene||home
   if(live.parent!==parent)parent.add(live)
+  for(const m of live.children)if(m.name.startsWith('측문'))m.visible=!scene // 1층 보기에서는 손님 따라 여닫히는 같은 문짝을 floor-1F.js(sideGate26)가 그림
+  live.position.y=scene?-(window.ANS_LIFT26||.29):0 // 1층 보기: 밖 모형처럼 0.29 내려 바닥에서 같은 높이(전에는 진열·문짝이 안에서만 29 cm 높았음, 12/25)
   if(state.street)state.street.visible=!scene
   if(!dark&&night!==null){
    if(active)reset(active,t-night>=53)
