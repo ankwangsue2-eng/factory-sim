@@ -7547,12 +7547,16 @@ const fitLine26=(()=>{
  // 지붕 높이: 가운데는 밖의 윗면 세모 그대로, 가장자리는 둥근 띠(바깥 반지름 2.5 m, 중정 1 m).
  // 전에는 바깥선 높이만 봐서, 중정 쪽 앞 끝의 벽이 실제 지붕(4 m 위)보다 훨씬 낮게 계단처럼 깎였음(12/25)
  // 밖의 처마는 4분원을 4칸(폰)·6칸으로 꺾어 그림 → 같은 꺾은선(4칸)을 써야 겉으로 안 나옴
- const band=(P,x,y,R)=>{let e=1e9,h=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],u=b[0]-a[0],v=b[1]-a[1],l=u*u+v*v;if(l<1e-12)continue;const t=max(0,min(1,((x-a[0])*u+(y-a[1])*v)/l)),d=hypot(x-a[0]-t*u,y-a[1]-t*v);if(d<e){e=d;h=a[2]+t*(b[2]-a[2])}}
+ // 2 m 칸마다 가까운 선분만 추려 둠(층 열 때 1초 넘게 걸리던 셈을 줄임)
+ const cells=new Map(),around=(P,x,y,R)=>{const X=Math.floor(x/2),Y=Math.floor(y/2),k=R*1e8+(X+500)*1e4+Y+500;let c=cells.get(k);if(c)return c
+  const cx=X*2+1,cy=Y*2+1,all=P.map((a,i)=>{const b=P[(i+1)%P.length],u=b[0]-a[0],v=b[1]-a[1],l=u*u+v*v,t=l<1e-12?0:max(0,min(1,((cx-a[0])*u+(cy-a[1])*v)/l));return [a,b,hypot(cx-a[0]-t*u,cy-a[1]-t*v)]}),m=min(...all.map(q=>q[2]))+2.9
+  cells.set(k,c=all.filter(q=>q[2]<=m));return c}
+ const band=(P,x,y,R)=>{let e=1e9,h=0;for(const [a,b] of around(P,x,y,R)){const u=b[0]-a[0],v=b[1]-a[1],l=u*u+v*v;if(l<1e-12)continue;const t=max(0,min(1,((x-a[0])*u+(y-a[1])*v)/l)),d=hypot(x-a[0]-t*u,y-a[1]-t*v);if(d<e){e=d;h=a[2]+t*(b[2]-a[2])}}
   let z=R;for(let k=1;k<=4;k++){const A=(k-1)*Math.PI/8,B=k*Math.PI/8,a=R*(1-Math.cos(A)),b=R*(1-Math.cos(B));if(e<=b){z=R*(Math.sin(A)+(Math.sin(B)-Math.sin(A))*(e-a)/(b-a));break}}
   return {d:e,z:window.ANS17.up(h)-R+z}}
- fit.eave=(x,y)=>{const o=band(window.JYP_DATA.outer,x,y,2.5),n=band(window.JYP_DATA.inner,x,y,1),top=window.ANS_ROOF26(x,y)
+ fit.eave=(x,y)=>{const o=band(window.JYP_DATA.outer,x,y,2.5),n=band(window.JYP_DATA.inner,x,y,1)
   if(o.d<2.5&&n.d<1)return o.z<n.z?o:n
-  return o.d<2.5?o:n.d<1?n:top===null?(o.z>n.z?o:n):{d:min(o.d,n.d),z:top}}
+  if(o.d<2.5)return o;if(n.d<1)return n;const top=window.ANS_ROOF26(x,y);return top===null?(o.z>n.z?o:n):{d:min(o.d,n.d),z:top}}
  fit.outer=(x,y)=>{const P=window.JYP_DATA.outer,R=get()[0],p=R.find(x,y);let e=1e9,h=0;for(const q of P){const d=hypot(q[0]-x,q[1]-y);if(d<e){e=d;h=q[2]}}return {d:p.d,top:h}}
  // 곡선 위 가장 가까운 점(tol 안일 때만). court=true면 중정 곡선
  fit.snap=(x,y,court,tol=.055)=>{const p=get()[court?1:0].find(x,y);return p.d<=tol?p.q:[x,y]}
@@ -9103,6 +9107,33 @@ function section12(C,level){
    }
    flushRails()
    if([8,9,10,16].includes(f)&&p===data.plate[0])for(const r of window.COURT26_OPEN.rails(f))lifts18.guard(C,r,h+.008)
+   // 열린 중정 쪽 앞 끝: 밖은 비스듬한 지붕 테가 내려와 개구부 위를 막음(이마). 안에도 같은 밑선으로 세움. 16층은 벽을 1.2 m까지만 그려 해당 없음(12/25)
+   if([8,9,10].includes(f)&&p===data.plate[0])for(const span of window.COURT26_OPEN.spans(f)){
+    const low=q=>q[2]-window.JYP_DATA.rim-h,T26=window.COURT26_OPEN.H,path=[]
+    const flush26=()=>{
+     const P=path.splice(0).filter((q,i,A)=>!i||hypot(q[0]-A[i-1][0],q[1]-A[i-1][1])>.003);if(P.length<2)return
+     const J=window.JYP_DATA.inner,court=(x,y)=>{let c=false;for(let i=0,j=J.length-1;i<J.length;j=i++)if((J[i][1]>y)!==(J[j][1]>y)&&x<(J[j][0]-J[i][0])*(y-J[i][1])/(J[j][1]-J[i][1])+J[i][0])c=!c;return c}
+     const nrm=(a,b)=>{const x=b[0]-a[0],y=b[1]-a[1],l=hypot(x,y);return [-y/l,x/l]},m=[(P[0][0]+P[1][0])/2,(P[0][1]+P[1][1])/2],n0=nrm(P[0],P[1]),side=court(m[0]+n0[0]*.02,m[1]+n0[1]*.02)?-1:1
+     const off=P.map((q,i)=>{const A=nrm(P[max(0,i-1)],P[max(1,i)]),B=i<P.length-1?nrm(q,P[i+1]):A,k=side/max(.35,1+A[0]*B[0]+A[1]*B[1]);return [(A[0]+B[0])*k,(A[1]+B[1])*k]})
+     const prism=(d0,d1,lo,hi,color)=>{
+      const v=[],at3=(i,d,z)=>[P[i][0]+off[i][0]*d,h+z,-P[i][1]-off[i][1]*d]
+      const quad=(a,b,c,d,o)=>{const u=b.map((t,i)=>t-a[i]),w=c.map((t,i)=>t-a[i]),n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];v.push(...n[0]*o[0]+n[1]*o[1]+n[2]*o[2]>0?[a,b,c,a,c,d].flat():[a,c,b,a,d,c].flat())}
+      for(let i=1;i<P.length;i++){const k=i-1,o=[off[i][0],0,-off[i][1]],L=j=>lo(P[j])
+       quad(at3(k,d0,L(k)),at3(i,d0,L(i)),at3(i,d0,hi),at3(k,d0,hi),o.map(t=>-t));quad(at3(k,d1,L(k)),at3(i,d1,L(i)),at3(i,d1,hi),at3(k,d1,hi),o)
+       quad(at3(k,d0,hi),at3(i,d0,hi),at3(i,d1,hi),at3(k,d1,hi),[0,1,0]);quad(at3(k,d0,L(k)),at3(i,d0,L(i)),at3(i,d1,L(i)),at3(k,d1,L(k)),[0,-1,0])}
+      const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals()
+      const e=new T.Mesh(g,C.mtl(color));C.add(e);e.userData.header195=e.userData.eave26=true;return e
+     }
+     const done=markWall18(m[0],m[1],atan2(P[1][1]-P[0][1],P[1][0]-P[0][0]),true)
+     prism(.004,.25,low,wallTop18-.046,limestone);prism(.003,.251,q=>max(low(q),wallTop18-.046),wallTop18,cap);done()
+    }
+    for(let i=1;i<span.length;i++){
+     const A=span[i-1],B=span[i],a=low(A)-T26,b=low(B)-T26,cut=a*b<0?A.map((t,k)=>t+(B[k]-t)*a/(a-b)):null
+     if(a<-.001){if(!path.length)path.push(A);path.push(cut??B)}
+     if(cut){if(a<0)flush26();else path.push(cut,B)}else if(a>=-.001){flush26();if(b<-.001)path.push(A,B)}
+    }
+    flush26()
+   }
    if(high)parapet14(sloped,sign)
    // 13층 중정: 기운 벽만 있어 밖의 벽선과 13~29 cm 떨어져 있었음 → 그 사이를 곧은 벽으로 채움
    if(f===13)for(const [x,y,a,l] of sloped)wall(...at(x,y,a,0,sign*.067),a,l+.004,.126,limestone,0,true)
@@ -16810,7 +16841,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
  // 앞쪽 끝(비스듬한 지붕 밑): 바깥벽 윗부분이 둥근 처마보다 높이 솟지 않게 꼭짓점을 처마 밑면 모양대로 내림(8~17층, 12/25 안팎 맞춤)
  g.eaveClip26=C=>{
   const T=C.THREE,v=new T.Vector3(),inv=new T.Matrix4(),floorY=(C.section12?.height??0)+.02;let n=0
-  let lift=0;const lim=(x,z)=>Math.max(fitLine26.eave(x,-z).z-.03+lift,floorY)
+  let lift=0;const seen=new Map(),t0=performance.now(),roof=(x,z)=>{const k=Math.round(x*500)*1e6+Math.round(z*500);let r=seen.get(k);if(r===undefined)seen.set(k,r=fitLine26.eave(x,-z).z);return r},lim=(x,z)=>Math.max(roof(x,z)-.03+lift,floorY)
   for(const m of C.groups.slice?.children||[]){
    if(!m.isMesh||m.isInstancedMesh||!m.userData.wall18&&!m.userData.eave26||Array.isArray(m.material))continue
    m.updateMatrix()
@@ -16820,13 +16851,13 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    lift=B.max.y-B.min.y<.1?.018:0 // 벽 윗면 덮개는 몸통보다 1.8 cm 위에 남겨 겹쳐 깨지지 않게
    const src=m.geometry.index?m.geometry.toNonIndexed():m.geometry,P=src.attributes.position,keys=Object.keys(src.attributes),W=[]
    let bad=false
-   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m.matrix);W.push([v.x,v.y,v.z]);if(!bad&&v.y>lim(v.x,v.z)+.002)bad=true}
+   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m.matrix);W.push([v.x,v.y,v.z]);if(!bad&&v.y>floorY&&v.y>lim(v.x,v.z)+.002)bad=true}
    if(!bad)continue
    // 처마에 걸리는 세모만 12 cm까지 잘게 나눈 뒤 꼭짓점을 처마 밑으로(직각으로 닿는 벽은 겉에서 2.5 m 안쪽부터 둥글게 낮아짐)
    const out=Object.fromEntries(keys.map(k=>[k,[]])),at=(k,i)=>{const a=src.attributes[k];return Array.from(a.array.subarray(i*a.itemSize,(i+1)*a.itemSize))}
    const mid=(a,b)=>({w:a.w.map((t,i)=>(t+b.w[i])/2),d:Object.fromEntries(keys.map(k=>[k,a.d[k].map((t,i)=>(t+b.d[k][i])/2)]))})
    inv.copy(m.matrix).invert()
-   const over=p=>p.w[1]>lim(p.w[0],p.w[2])+.002
+   const over=p=>p.w[1]>floorY&&p.w[1]>lim(p.w[0],p.w[2])+.002
    const emit=(a,b,c,k)=>{
     const o=[a,b,c],e=[[0,1],[1,2],[2,0]].map(([i,j])=>Math.hypot(...o[i].w.map((t,q)=>t-o[j].w[q]))),l=e.indexOf(Math.max(...e))
     if(k<18&&e[l]>.12&&(o.some(over)||over(mid(o[l],o[(l+1)%3])))){const p=o[l],q=o[(l+1)%3],r=o[(l+2)%3],h=mid(p,q);emit(p,h,r,k+1);emit(h,q,r,k+1);return}
@@ -16840,7 +16871,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    const geo=new T.BufferGeometry();for(const k of keys)geo.setAttribute(k,new T.Float32BufferAttribute(out[k],src.attributes[k].itemSize))
    geo.computeBoundingSphere();m.geometry=geo;n++
   }
-  return n
+  g.eaveClip26.ms=performance.now()-t0;return n
  }
  g.wallJoin26=(C,layers)=>{
   const {abs,min,max,PI}=Math,stat={walls:0,ends:0,mitre:0,wide:0}
