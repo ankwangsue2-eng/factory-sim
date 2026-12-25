@@ -8109,7 +8109,7 @@ window.Showroom199=(function(T){
     if(C.scene.parent){
       // Higher plans keep the R19.8 stone backing at the old ground-floor opening.
       const {rim}=boundary(),fill=batch()
-      for(let k=1;k<rim.length;k++)fill.wall(rim[k-1],rim[k],2.47,4.94,.065,'#E4DACB')
+      for(let k=1;k<rim.length;k++)fill.wall(rim[k-1],rim[k],2.47,4.94,.012,'#E4DACB')/* 두께 6.5 cm면 윗면이 외벽에 흰 줄로 보였음(2층 위 보기 전부, 12/25 눈검사) */
       upperPatch=fill.flush(C.scene.parent,'B13 · sealed high-section sill',new T.MeshLambertMaterial({vertexColors:true}))
       upperPatch.visible=false
     }
