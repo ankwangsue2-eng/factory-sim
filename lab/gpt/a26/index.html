@@ -2918,6 +2918,7 @@ for(const k of ['mannequin26','facility26','floor-8F','floor-10F'])PACK26[k]=pac
 for(const k of ['parking'])PACK26[k]=packV26(k)+'i2k'/* 12/25 눈검사 I2: 소방 관 줄을 표지에서 비킴 */
 for(const k of ['commons', 'facility26', 'floor-10F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'mannequin26', 'market', 'parking'])if(PACK26[k])PACK26[k]+='r72'/* r72 합침 */
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r73'/* r73 합침 */
+for(const k of ['building'])if(PACK26[k])PACK26[k]+='r74'/* r74 합침 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
