@@ -29,7 +29,7 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
  let cap=1<<16,pos=new Float32Array(cap*9),uv=new Float32Array(cap*6),col=new Uint8Array(cap*9),mi=new Uint16Array(cap),ci=new Uint32Array(cap),n=0;const jobs=[];
  const grow=()=>{cap*=2;const g=(A,c)=>{const x=new A.constructor(cap*c);x.set(A);return x};pos=g(pos,9);uv=g(uv,6);col=g(col,9);mi=g(mi,1);ci=g(ci,1)};
  const vis=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
- const bad=[],hi=[],k0F=k==='1F',CAP=k0F?3e6:4e6; // 1층은 물건이 많아 메모리를 아낌(문으로 보이는 곳만)
+ const bad=[],hi=[],k0F=k==='1F',CAP=k0F?3e6:k==='11F'?9e6:4e6; // 1층은 물건이 많아 메모리를 아낌(문으로 보이는 곳만)
  const save=async()=>{await post('pos.bin',pos.slice(0,n*9));await post('uv.bin',uv.slice(0,n*6));await post('col.bin',col.slice(0,n*9));await post('mi.bin',mi.slice(0,n)); await post('ci.bin',ci.slice(0,n)); await post('info.json',JSON.stringify({raw,n,lv,info,bad,hi,bay:ANS17.bay}));};
  for(const [ti,ty] of TILES.entries()){if(ti)await go(ty);jobs.length=0;
  q.C.scene.traverse(o=>{if(!o.isMesh||!vis(o))return;
