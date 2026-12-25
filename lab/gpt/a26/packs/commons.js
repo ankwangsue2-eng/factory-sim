@@ -2134,6 +2134,23 @@ function auditCine199(C){
 
 // Three landing flights share one metric definition across level views.
 // East rises from lobby, west returns, east finishes on the +7 public deck.
+// 13~16층 앞 비탈 지붕: 바닥판 앞끝과 지붕 사이 5 m가 비어, 등진 지붕 윗부분이 안 그려지고 아랫부분만 야외 화면 앞에 칼날처럼 떠 보였다.
+// 지붕을 층 바닥 높이에서 반듯이 자른 윗면을 덮는다. 자른 선 = 겉 지붕(rim)과 바닥 높이 -6 cm의 교선(동쪽, 서쪽은 좌우 대칭)(12/25 눈검사 I2)
+// 13·14·16층은 이 파일, 15층은 floor-15F.js 가 부름
+const roofLine26={13:[[60,42.45],[60,39.13],[60,38.8],[60,38.44],[60,37.84],[60,37.31],[60.05,36.96],[60.14,36.64],[60.27,36.36],[60.52,36.1],[60.83,35.94],[61,35.9],[73.5,35.89],[74.21,36.09],[74.46,36.16],[74.75,36.45],[75.1,36.78],[75.27,36.94],[75.47,37.36],[75.63,37.71],[75.81,38.07],[75.86,38.4],[75.94,38.94],[75.95,42.45]],14:[[60,47.95],[60,44.68],[60,43.96],[60,43.01],[60.06,42.62],[60.17,42.32],[60.29,42.09],[60.51,41.9],[60.93,41.72],[61,41.7],[73.5,41.69],[74.02,41.83],[74.46,41.94],[74.65,42.11],[74.89,42.33],[75.1,42.52],[75.27,42.66],[75.43,42.98],[75.57,43.25],[75.68,43.47],[75.81,43.73],[75.88,44.18],[75.93,44.51],[76,44.96],[75.95,47.95]],15:[[60,53.1],[60,50.22],[60,49.58],[60,48.38],[60.05,48.06],[60.15,47.76],[60.29,47.49],[60.56,47.28],[60.88,47.16],[61,47.13],[73.5,47.14],[74.11,47.29],[74.46,47.38],[74.71,47.59],[75.05,47.88],[75.27,48.06],[75.48,48.45],[75.67,48.8],[75.81,49.06],[75.87,49.43],[75.92,49.72],[76,50.24],[75.95,53.1]],16:[[59.8,58.0],[59.99,55.38],[59.99,54.85],[60,54.1],[60,53.42],[60.08,53.03],[60.23,52.75],[60.45,52.52],[60.62,52.38],[61,52.29],[73.5,52.29],[74.35,52.5],[74.92,52.89],[75.27,53.16],[75.41,53.42],[75.64,53.71],[75.8,53.93],[75.89,54.34],[75.99,54.67],[75.95,58.0]]}
+function roofCut26(C,T,f,h){
+ const line=roofLine26[f],skin=line&&building.wallMeshes.find(q=>q.name==='rim')?.material
+ if(!skin)return
+ const mat=skin.clone();mat.side=T.DoubleSide;mat.color.setRGB(0.988,1.037,1.171);/* 비탈 지붕과 같은 톤 */mat.clippingPlanes=null
+ mat.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nreflectedLight.directDiffuse*=.74;')}
+ mat.customProgramCacheKey=()=>'roofcut26'
+ for(const west of [0,1]){
+  const g=new T.ShapeGeometry(new T.Shape((west?line.map(([x,y])=>[80-x,y]).reverse():line).map(q=>new T.Vector2(...q))));g.rotateX(-Math.PI/2);g.translate(0,h-.06,0)
+  const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setY(i,.756)   // 겉 지붕 납작한 면과 같은 색 자리
+  C.add(new T.Mesh(g,mat),true).name='비탈 지붕 자른 면 26'
+ }
+}
+window.roofCut26=roofCut26
 function cinemaStair1910(C,zone,arrival=false){
  C.layer(zone)
  const children=C.groups[zone].children,begin=children.length
@@ -9328,6 +9345,7 @@ function section12(C,level){
    C.add(new T.Mesh(upper,C.mtl(cap)),true).userData.wall18=m.userData.wall18
    info.wallCaps++
   }
+  roofCut26(C,T,f,h)
   if(piles26)for(const [k,{parts,tag,ranges}] of piles26){
    const g=new T.BufferGeometry()
    for(const field of ['position','normal','uv']){
@@ -14805,7 +14823,7 @@ function sectionWorld12(C,floor){
   sh.uniforms.south26={value:south}   // 9층: 바닥판 남쪽 끝보다 남쪽에서 바닥 위로 남는 지붕 턱 줄(vc)은 뺌 — 지붕은 잘렸는데 10 cm 턱만 남아 중정 잔디 위에 흰 줄로 떴음
   sh.uniforms.root24={value:new T.Vector3().copy(shell.position)}
   // L2 라운지(12/20): 선택 층 앞 띠를 가리는 껍데기만 자름 — 선택 층 바닥+1.2 m(벽 낮추기 높이)보다 높고, 평면 위치가 다음 층 바닥판 앞끝보다 앞(남)인 곳. 자른 끝 = 천장 높이 수평 한 줄. 그 밖 지붕은 진짜 높이 그대로.
-  sh.uniforms.ceil24={value:floor===17?base-.019:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
+  sh.uniforms.ceil24={value:floor===17?base+.012/* 17층 앞 납작한 지붕(바닥과 같은 높이)은 남김: 잘라 내면 비탈 지붕 끝이 칼날처럼 떠 보였음 */:base+1.2}   // 앞 띠 앞 껍데기는 벽 낮추기와 같은 1.2 m 높이에서 수평으로(유리 띠·창틀 아랫부분이 낮게 보임)
   sh.uniforms.front24=frontClip29
   sh.uniforms.tail24={value:tail24??=roofTail24()}
   sh.uniforms.lip26={value:floor===9?5.9:-1e4}   // 9층: 8층 지붕판 남쪽 끝(y 5.8)보다 앞은 밑에 바닥이 없어, 자르면 땅까지 뚫려 보임 → 앞 지붕을 그대로 둠
@@ -14882,7 +14900,7 @@ function sectionWorld12(C,floor){
     // 층 높이에 걸친 금색 턱(rim, 위아래 14 cm)은 턱째 자른다. 반만 자르면 앞면 한 줄만 남아 허공에 뜬다.
     // 8·9층 묶음이 이 이름(plate24)으로 재질을 찾으므로 이름은 그대로 두고 자르는 높이만 값으로 넘긴다.
     if(shell24.has(o)&&floor===9){patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019,o.name==='vc'?Math.min(...sectionFloors12[8].plate.flat().map(q=>q[1]))-.3:-1e4));m.side=T.DoubleSide}   // 9층: 앞 지붕 밑으로 땅이 비쳐 보이지 않게 안쪽 면도 그림(나갈 때 되돌림)
-    else if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019,floor===9&&o.name==='vc'?Math.min(...sectionFloors12[8].plate.flat().map(q=>q[1]))-.3:-1e4))
+    else if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019))
     else patch(m,o.name==='Courtyard.lights'?'outerLight':'outer',sh=>facadeShader(sh,o.name==='Courtyard.lights'))
    }
   }

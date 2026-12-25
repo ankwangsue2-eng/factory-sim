@@ -1333,6 +1333,7 @@ window.Office26=function(C,d,{lifts18,rails24,wc13}){
  const cyl=(x,y,z,r,H,c,n,rt)=>C.cyl(x,y,h+z,r,H,c,n,rt);
  // 승강기 구멍 바닥 판을 바닥과 같은 높이로(12/24): 2.5 cm 꺼진 검은 옆면이 멀리서 점선으로 보이던 것
  for(const [x,z,u,v]of holes)C.box((x+u)/2,-(z+v)/2,h-.017,u-x+.02,v-z+.02,.02,'#A19484');
+ window.roofCut26?.(C,T,15,h);   // 앞 비탈 지붕을 바닥 높이에서 반듯이 자른 면(12/25 눈검사 I2)
  for(const flight of stairs){
   const kids26=[C.groups.slice,C.groups.sliceLid].map(g=>[g,g?g.children.length:0])
   for(const [X,Z,U,V]of flight.holes)holes.push([X-260,Z-18,U-260,V-18]);
