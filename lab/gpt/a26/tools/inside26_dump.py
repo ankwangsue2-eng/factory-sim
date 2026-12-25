@@ -18,6 +18,7 @@ def rings(k):
  if k in('14F','15F'):import inside26;return [inside26.survey(k)[1]]
  return [r for poly in plans()[k][2] for r in poly]
 COURT=('8F','9F','10F') # 바깥은 돌벽, 중정 쪽만 뚫린 층
+WELLS=[[61.1,32.7,64.9,45.9],[15.1,32.7,18.9,45.9]] # 에스컬레이터 구멍(동·서) — 위아래 층이 이어져 보임
 def court(k):
  """바닥판 둘(동·서) + 북쪽 복도 다리. 중정을 가로지르는 다리는 겉 모형이 가짐"""
  import re

@@ -155,6 +155,10 @@ def flat(X,Y,w,g,n):
         for j in range(Y.shape[1]):R_[:,i,j]=np.bincount(g,w*x[:,i]*Y[:,j],n)/W_
     A_[:,[1,2,3],[1,2,3]]+=.05;return c,np.linalg.solve(A_,R_) # .05 = 좁은 판이 가파르게 기울지 않게
 at_=lambda F_,g,X:(F_[1][g]*np.concatenate([np.ones((len(X),1)),X-F_[0][g]],1)[:,:,None]).sum(1)
+def holed(k,polys):
+    """바닥·천장 판: 에스컬레이터 구멍을 뚫음"""
+    if k not in D.COURT:return polys
+    return [p+[[[x0,y0],[x1,y0],[x1,y1],[x0,y1]] for x0,y0,x1,y1 in D.WELLS if pip(np.array([(x0+x1)/2]),np.array([(y0+y1)/2]),p[0])[0]] for p in polys]
 def closed(k):
     """중정으로 안 뚫린 가장자리(바깥 돌벽·지붕·아치 쪽)의 선분들"""
     I=np.array([q[:2] for q in D.curve()['inner']],'f8');out=[];rs=[np.array(q,'f8') for q in D.court(k)]
@@ -349,7 +353,7 @@ def bake(k):
     gn&=(rd>(.35 if k!='1F' else 0))&(rd<10)
     if k=='1F':gn&=(ctr[:,1]>-11.5)&(np.abs(ctr[:,0]-40)<9)&(ctr[:,1]<6)&(np.hypot(ctr[:,0]-40,ctr[:,1]+12)>2.25)
     gp=np.clip(np.round(P[gn].reshape(-1,3)*300),-32767,32767).astype('i2');gu,gx=np.unique(gp,axis=0,return_inverse=True) if len(gp) else (gp,np.zeros(0,int));np.savez(d/'glass.npz',p=gu,i=gx.reshape(-1,3));say('안쪽 유리 세모',int(gn.sum()))
-    ok=keep&~(P[...,2].max(1)<.045)&(N[:,2]>-.35)&(ar>1e-6)&(P[...,2].min(1)<Z-.06)&(P[...,2].min(1)>-.6)&infl(ctr[:,0],ctr[:,1],polys)
+    ok=keep&~(P[...,2].max(1)<.045)&(N[:,2]>-.35)&(ar>1e-6)&(P[...,2].min(1)<Z-.06)&(P[...,2].min(1)>(-.6 if k not in D.COURT else np.where(np.any([(ctr[:,0]>w_[0]-.5)&(ctr[:,0]<w_[2]+.5)&(ctr[:,1]>w_[1]-1.5)&(ctr[:,1]<w_[3]+1.5) for w_ in D.WELLS],0),-4.25,-.6)))&infl(ctr[:,0],ctr[:,1],polys)
     if k=='1F':ok&=(ctr[:,1]>-11.5)&(np.hypot(ctr[:,0]-40,ctr[:,1]+12)>2.25) # 회전문·바깥 자동문은 겉 모형이 가짐
     if k in('14F','15F'):
         dd=np.full(len(P),9.)
@@ -383,7 +387,7 @@ def bake(k):
     for it in range(6):P=part(P.astype('f8'),N,ar,M,inf,lambda Q,n_:shoot(Q,n_,g,o,S_,ins,Z-.06,R[::3]),say).astype('f4') # 한 번 빼면 원래 9 mm 떨어져 있던 면과 새로 겹칠 수 있어 여러 번
     P=tuck(P)
     # 가리개 = 천장·바닥, 정문은 문 옆 벽도
-    occ=[sheet(Z,polys),sheet(0.,polys)]
+    pl_=holed(k,polys);occ=[sheet(Z,polys if k=='10F' else pl_),sheet(0.,pl_)]
     if k=='1F':occ.append(np.array(quadv(10,35.2,-12,0,6)+quadv(44.8,70,-12,0,6)+quadv(35,45,-12,3.45,6),'f4'))
     if k in D.COURT:occ.append(np.array([t for p_,q_ in closed(k) for t in([[*p_,-.1],[*q_,-.1],[*q_,Z]],[[*p_,-.1],[*q_,Z],[*p_,Z]])],'f4'))
     if k in('14F','15F'): # 직원 방 앞 가림벽(유리 0.3 m 안) 뒤는 안 보임
@@ -493,7 +497,7 @@ def bake(k):
     a=np.asarray(Image.fromarray(a.astype('f4')).resize((w,h),Image.BILINEAR));F=F.copy();F[mg]=[64,60,55] if k not in D.COURT else np.median(F[~mg],0);I=(np.clip(enc(lin(F)*a[...,None]),0,1)*255).astype('u1')
     m=np.asarray(Image.fromarray(infl(*np.meshgrid(-1+(np.arange(w)+.5)/X,79-(np.arange(h)+.5)/X),polys).astype('u1')*255).filter(ImageFilter.MaxFilter(15)))>0;I[~m]=I[m].mean(0).astype('u1')
     ys,xs=np.nonzero(m);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1;Image.fromarray(I[y0:y1,x0:x1]).save(d/'baked.png')
-    (d/'floor.json').write_text(json.dumps(dict(poly=polys,rect=[round(float(v),4) for v in(-1+x0/X,79-y1/X,-1+x1/X,79-y0/X)],lv=info['lv'])));say('바닥')
+    (d/'floor.json').write_text(json.dumps(dict(poly=pl_,rect=[round(float(v),4) for v in(-1+x0/X,79-y1/X,-1+x1/X,79-y0/X)],lv=info['lv'])));say('바닥')
 def write(name,parts):
     """parts = [층…] 을 한 묶음으로. 카페는 네 층을 한 파일에"""
     fs=[json.loads((W/k/'floor.json').read_text()) for k in parts];base=fs[0]['lv'];ims=[Image.open(W/k/'baked.png') for k in parts];w=max(i.width for i in ims);h=sum(i.height for i in ims);S=min(1,20/24 if len(parts)==1 else 1)
