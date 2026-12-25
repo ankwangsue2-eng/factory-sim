@@ -18,8 +18,8 @@ CELL=8;COLS=128;G=4;BARY=[(a,b) for a in range(G+1) for b in range(G+1-a)];BI={b
 SOUTH=np.linspace(-1.35,1.35,15);ROUND=np.arange(24)*2*math.pi/24
 # 이름: 층, 뽑기 상자, 볼 방향, 천장 높이, 멀리용 세모 수, 큰 면 나누는 길이(m), 그림 있는 면 나누는 길이
 CFG={'7F':dict(z=3.62,far=8000,edge=2.8,fine=1.3,least=9),'11F':dict(z=3.62,far=4000,edge=2.6,fine=1.2,least=8),'16F':dict(z=3.62,far=4500,edge=2.6,fine=1.2,least=9),'17F':dict(z=3.6,far=4500,edge=2.6,fine=1.2,least=7),
- '14F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=8),'15F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=2),'1F':dict(z=3.4,far=2500,edge=2.2,fine=.7,az=SOUTH)}
-for f in D.COURT:CFG[f]=dict(z=3.6,far=3000,edge=2.6,fine=1.2,least=6) # 중정 쪽만 뚫린 층(12/25)
+ '14F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=8),'15F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=4),'1F':dict(z=3.4,far=2500,edge=2.2,fine=.7,az=SOUTH)}
+for f in D.COURT:CFG[f]=dict(z=3.6,far=3000,edge=2.6,fine=1.2,least=11) # 중정 쪽만 뚫린 층(12/25)
 for f in(4,5,6,7):CFG[f'cafe{f}']=dict(z=3.58,far=1100,edge=1.8,fine=.5,az=SOUTH)
 lin=lambda a:np.where(a/255.<=.04045,a/255./12.92,((a/255.+.055)/1.055)**2.4).astype('f4')
 enc=lambda x:np.where(x<=.0031308,x*12.92,1.055*np.clip(x,1e-9,1)**(1/2.4)-.055)
