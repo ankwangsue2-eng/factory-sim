@@ -22,6 +22,12 @@ EXC=[
  ((7,11,14,15,16,17),None,'밖만',lambda s:s['o'] in('cw','cw17') and s['h']!='0.6','층 보기는 유리를 0.8~1.2 m까지만 그림(앞이 보이게). 밑동은 0.6 m 높이에서 잼'),
  ((1,),None,'밖만',lambda s:s['o'] in('glass','box') and s['h']=='3.3','1층 층 보기의 벽·쇼윈도 유리는 3.44 m까지만 그림(앞이 보이게)'),
  ((7,11,14,15,16,17),None,'차이',lambda s:s['o'] in('cw','cw17') and s['h']!='0.6' and s['d']>0,'층 보기는 유리를 0.8~1.2 m까지만 그려 그 뒤 벽을 잰 것'),
+ ((1,),None,'차이',lambda s:s['o']=='steel' and abs(s['d'])<.06,'1층 철문: 문짝 가운데 깊이(0.14 m)는 같고 손잡이·문틀 두께만 다름'),
+ ((1,),None,'안만',lambda s:9<abs(s['x']-40)<31.5 and abs(abs(s['x']-40)-29.4)<1.6 and 1.4<s['y']<5.4,'서문·동문: 밖은 겹겹이 미닫이(폭 3.0 m), 안은 여닫이 두 짝(2.4 m) — 어느 쪽이 맞는지 광수 결정 기다림'),
+ ((7,),'바깥','안만',lambda s:abs(s['x']-40)<7.6 and s['y']>77,'7층 아치 데크 북쪽 난간: 밖에도 있음(사진으로 확인, 색 묶음에 섞여 이름으로 못 가림)'),
+ ((9,10,11),'중정','안만',lambda s:abs(s['x']-40)<7.6 and s['y']>61.5,'아치 다리 난간: 밖에도 같은 함수(OPEN26.metal)로 있으나 색 묶음에 섞여 이름으로 못 가림'),
+ ((10,11,12,13,14),'바깥','차이',lambda s:s['o']=='rim' and s['h'] in('2.4','3.3') and s['d']<0,'앞쪽 끝 1.5 m, 2.4 m 위 천장 속: 메운 벽이 둥근 처마보다 높음(보이지 않는 자리)'),
+ ((16,),'바깥','차이',lambda s:s['x']<4.1 and s['y']<59 and 'stone-cut' in s['i'],'서쪽 남끝 돌벽은 겉쪽 면을 안 그려 안쪽 면이 재임(두께 0.126 m)'),
  ((12,),None,'밖만',lambda s:abs(s['x']-40)<7.5,'아치가 위로 좁아지는 자리: 아치 위 속 찬 돌'),
 ]
 def measure(fl):
@@ -51,12 +57,13 @@ def exc(f,side,kind,s):
   if (fl is None or f in fl) and (sd is None or sd==side) and k==kind and test(s):return why
 def floor(key,C,why):
  f=int(key[:-1]);o,i=load('out_'+key),load('in_'+key);short=lambda n:n.split(' [')[0];bad=collections.defaultdict(list);n=0;mx={}
- no=[short(x) in SKIN or f==1 and (short(x) in SHOP or x[:3]=='B13') for x in o['names']];ni=[not any(b in x for b in MOVE if f>1 or b not in('hinges','fittings','fire','쇼윈도')) for x in i['names']]
+ no=[short(x) in SKIN or f==1 and (short(x) in SHOP or x[:3]=='B13' or x[:2]=='측문') for x in o['names']];ni=[not any(b in x for b in MOVE if f>1 or b not in('hinges','fittings','fire','쇼윈도')) for x in i['names']]
  for side,ring,inw in(('바깥',C['outer'],True),('중정',C['inner'],False)):
-  if side=='중정' and f==1:continue
+  if side=='중정' and f<8:continue   # 1~7층 중정 쪽은 정원 밑 영화관·마당이 맞닿아 겉이 아님 → tools/court_line_check 가 벽선을 봄
   X,N=stations(ring,inw);mx[side]=0.
   for h in HS:
    a=cross([s for s in o['cut'][h] if no[s[4]]],X,N,-.6,.6);b=cross([s for s in i['cut'][h] if ni[s[4]]],X,N,-1,.75)
+   row=[]
    for k in range(len(X)):
     if not a[k] and not b[k] or f==1 and X[k][1]<-11 and abs(X[k][0]-40)<5.6:continue   # 1층 정문 통로: 바깥·안쪽 문 두 겹이 곡선에서 떨어져 있음(따로 눈으로 봄)
     n+=1
@@ -69,12 +76,16 @@ def floor(key,C,why):
      # 안의 가장 바깥 면과, 밖의 면 가운데 가장 가까운 것
      q=min(b[k]);e=min(a[k],key=lambda t:abs(t[0]-q[0]));kind,d,ob='차이',q[0]-e[0],short(o['names'][e[1]])
      if abs(d)<=LIM:mx[side]=max(mx[side],abs(d));continue
+    if kind=='안만' and side=='중정' and any(np.hypot(X[k][0]-c[0],X[k][1]-c[1])<c[4]/2+.2 and c[2]-.06<C['levels'][f-1]+float(h)<c[3]+.06 for c in C.get('cells',[])):why['빛 장식칸 자리: 밖의 돌벽이 13 cm 파여 있음']+=1;continue
     s=dict(o=ob,d=d,h=h,x=X[k][0],y=X[k][1],i='' if kind=='밖만' else i['names'][q[1]]);w=exc(f,side,kind,s)
     if w:why[w]+=1
-    else:bad[kind].append((side,s))
+    else:row.append((k,kind,s))
+   at={(k,kind) for k,kind,_ in row}
+   for k,kind,s in row:  # 0.25 m 한 자리만 어긋난 것은 벽 끝·모서리(각이 꺾이는 점) — 두 자리 이상 이어질 때만 셈
+    if (k-1,kind) in at or (k+1,kind) in at:bad[kind].append((side,s))
  g=[(('바깥'),Polygon([p[:2] for p in C['outer']]).buffer(0),False)]+([] if f<8 else [('중정',Polygon([p[:2] for p in C['inner']]).buffer(0),True)])
  for h in HS:
-  Z=[s for s in i['cut'][h] if not any(b in i['names'][s[4]] for b in('ESC','테라스 카페','노을 언덕','하늘 마당','Courtyard','나무','Planting'))]
+  Z=[s for s in i['cut'][h] if not any(b in i['names'][s[4]] for b in('ESC','테라스 카페','노을 언덕','하늘 마당','Courtyard','나무','Planting') if True) and not(f==1 and i['names'][s[4]][:3]=='B13')]   # B13 = 1층 전시장: 안팎이 한 모형
   if not Z:continue
   E=np.array([s[:4] for s in Z]).reshape(-1,2);P=shapely.points(E)
   for side,pg,wrong in g:

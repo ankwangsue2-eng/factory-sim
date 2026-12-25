@@ -50,6 +50,11 @@ def raw(g):
             n=a-pi/2  # 게임 회전 a의 앞쪽(+Z) = 도면 (sin a,-cos a)
             if any(math.hypot(x-o['x'],y-o['y'])<.75 and abs(o['z']-z)<1 for o in out if o['k']=='D') and z>1.5:continue
             out.append(dict(k='W' if z<1.5 else 'D' if k in'eh' else 'H',x=x,y=y,a=n+pi/2,n=n,z=z,src='모형',old=[n+pi/2],room='',note=k))
+    if key=='1F':  # 바깥 철문을 겉과 같은 깊이(0.14 m 안)로 옮김 → 문 위 유도등도 같이(12/25 안팎 맞춤)
+        for o in out:
+            if o['k']=='D':
+                if abs(o['x']-40)>35.9:o['x']+=.14 if o['x']<40 else -.14
+                elif o['y']<-10.4 and abs(o['x']-40)>8:o['y']+=.14
     # 8·9·10층 중정 쪽은 벽 없이 난간(12/25 "뚫어") → 난간 선에 붙던 벽·문 유도등은 뺌
     if key in('8F','9F','10F'):out=[o for o in out if not(o['k'] in 'DW' and abs(abs(o['x']-40)-20)<.2 and o['y']<54)]
     return out

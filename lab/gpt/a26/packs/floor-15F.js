@@ -390,6 +390,12 @@ function architecture26(studio,C,d,slab){
    line.push({i,v,at,lo:Math.min(a[v],b[v]),hi:Math.max(a[v],b[v])})
   }
   if(!C.exterior26)line.push({v:1,at:64.8,lo:75.2,hi:75.321})
+  // 휜 유리에 닿는 칸막이 끝이 유리 밖으로 2~5 cm 나온 것: 직각이면 끝을, 나란하면 자리를 안으로(12/25)
+  if(window.fitLine26?.trim)for(const o of line){
+   const n=o.hi-o.lo,m=(o.lo+o.hi)/2;if(n<.2)continue
+   const [x,y,w,t]=window.fitLine26.trim(o.v?o.at:m,o.v?m:o.at,o.v?pi/2:0,n,.1,true),s=o.v?x-o.at:y-o.at,c=o.v?y:x
+   o.lo=c-w/2;o.hi=c+w/2;if(t<.0999)o.at+=2*s
+  }
   const ends=(q,L)=>[L.lo,L.hi].map((z,k)=>{
    for(const o of q)if(o.v!==L.v&&abs(o.at-z)<.06&&L.at>o.lo-.06&&L.at<o.hi+.06)return o.at+(k?.05:-.05)
    return z

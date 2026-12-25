@@ -7543,6 +7543,7 @@ const fitLine26=(()=>{
     if(slope<.4){
      const side=outBy(r,x+c*e[k]*sign-s*w,y+s*e[k]*sign+c*w,inner)>=o-1e-6?1:0
      if(o>.004)thin[side]=max(thin[side],min(depth-.05,o+.008))
+     const rest=o+.008-(depth-.05);if(rest>0)e[k]-=min(.4,rest/max(slope,.1)) // 다 깎아도 남으면 그만큼 끝을 줄임
      break
     }
     e[k]-=min(.4,(o+.02)/slope)
@@ -7933,7 +7934,7 @@ function section12(C,level){
  // the selected floor is supplied by the clipped exterior, so its display bays survive.
  function wall(x,y,a,len,depth,color=limestone,z0=0,outer=false){
   if(len<.004)return
-  if(!outer&&len>.3)[x,y,len,depth]=fitLine26.trim(x,y,a,len,depth,f>7)
+  if(!outer&&len>.03)[x,y,len,depth]=fitLine26.trim(x,y,a,len,depth,f>7)
   const done=markWall18(x,y,a,outer,len),H=wallTop18
   const from195=C.groups.slice.children.length
   box(x,y,z0,len+.005,depth,H-z0-.046,color,a)
@@ -8034,6 +8035,7 @@ function section12(C,level){
   // Terminate under the 30 mm jamb rather than clipping either passage.
   if(f===17&&wet&&((abs(x-73.2)<.001&&y>62.6&&y<67.8)||
      (abs(y-65.6)<.001&&x>71&&x<73.2)))L-=.01
+  if(!facade&&L>.03&&W>0)[x,y,L,W]=fitLine26.trim(x,y,a,L,W,true)
   const done=markWall18(x,y,a,facade),H=wallTop18
   let c=wet?'#E4DCCD':WALLS
   const shadow=abs(W)+.29
@@ -8308,7 +8310,7 @@ function section12(C,level){
     // 막힌 벽(메운 벽·개인실 벽) 앞에는 유리가 없으니 창틀 막대도 세우지 않음(12/25 눈검사 I2)
     const postY=y+(v-y)*t
     if(priv||postY>69&&postY<72.72/* 17층 팬트리 곡면 벽 */||!posts26.some(e=>hypot(x+(u-x)*t-e.x,postY-e.y)<=e.L/2+.05))continue
-    box(x+(u-x)*t,y+(v-y)*t,z0,.07,.09,z1-z0,'#6B5A48',a)
+    box(x+(u-x)*t-sin(a)*.05,y+(v-y)*t+cos(a)*.05,z0,.07,.09,z1-z0,'#6B5A48',a) // 창살은 유리 안쪽(전에는 반이 유리 밖)
     bars++
    }
    total+=length
@@ -8990,9 +8992,9 @@ function section12(C,level){
       const u=L*(j/divisions-.5)
       const post=at(x,y,a,u)
       if(!open26.some(e=>hypot(post[0]-e.x,post[1]-e.y)<=e.L/2+.05))continue   // 메운 벽 앞에 창틀 막대만 남지 않게(12/25 눈검사 I2)
-      box(...at(x,y,a,u,type==='glass_court'?-.006:.040),.10,.07,.085,3.10,'#74828E',a)
+      box(...at(x,y,a,u,.046),.10,.07,.085,3.10,'#74828E',a) // 창살은 유리 안쪽(중정 쪽은 유리 밖으로 5 cm 나와 있었음)
      }
-     if(type==='glass_court')box(...at(x,y,a,0,-.006),.085,L+.006,.083,.026,'#788693',a)
+     if(type==='glass_court')box(...at(x,y,a,0,.046),.085,L+.006,.083,.026,'#788693',a)
      else box(...centre,.085,L+.006,.105,.026,'#788693',a)
      box(...centre,0,L+.008,.09,.1,'#BDC3C5',a)
      // 이 구간은 유리 바로 뒤에 불투명한 칸막이·메움이 이미 있다(양쪽 끝 y 49.5~65.4).
@@ -9069,10 +9071,12 @@ function section12(C,level){
     else if(!facade&&court26!==0&&f!==11&&f!==12){
      if(!glazing18.length)glazing18.push(at(x,y,a,-l/2))
      glazing18.push(at(x,y,a,l/2))
-    }else if(facade&&f<11&&skin26.d<.05&&skin26.top-2.6-h<wallTop18){
+    }else if((facade||f>10)&&f<13&&skin26.d<.05&&skin26.top-2.6-h<wallTop18){
      // 앞쪽 끝: 밖은 벽 위로 둥근 처마(반지름 2.5 m)가 안으로 넘어가므로 벽 높이를 그 밑까지만(12/25)
      flushRails();const top=max(.9,skin26.top-2.6-h),[u,v]=at(x,y,a,0,sign*.127)
      box(u,v,0,l+.009,.246,top-.046,limestone,a);box(u,v,top-.046,l+.011,.248,.046,cap,a)
+    }else if(abs(abs(x-40)-7.5)<.02&&y>70){ // 아치 옆 벽의 북쪽 끝: 모서리가 휜 바깥선 밖으로 2 cm 나와 있었음
+     flushRails();const [u,v]=at(x,y,a,0,sign*.127),[X,Y,W]=fitLine26.trim(u,v,a,l+.004,.246,false);wall(X,Y,a,W,.246,limestone,0,true)
     }else{flushRails();wall(...at(x,y,a,0,sign*.127),a,l+.004,.246,limestone,0,true)} // 겉면 = 밖의 벽선에서 4 mm 안(낮은 유리·메움과 같은 면에서 깜빡이지 않게). 전에는 바깥 1 cm 안, 중정 1.4 cm 밖
    }
    flushRails()

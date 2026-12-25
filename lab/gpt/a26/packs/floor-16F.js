@@ -1959,6 +1959,15 @@ function CafeDay25(D,options={}){
   
   blockers.push(it.box||[x-w*.5,y-d*.5,x+w*.5,y+d*.5])
  }
+ // 휜 유리·난간에 닿는 칸막이 끝이 1~2 cm 밖으로 나온 것(x 24·56, 75): 두 끝을 곡선 안으로(12/25)
+ if(window.fitLine26?.trim&&!D.trim26){
+  D.trim26=true
+  for(const w of [...D.walls,...D.joins]){
+   const [x,y]=w.a,[u,v]=w.b,n=hypot(x-u,y-v);if(n<.3||w.kind==='wall_ext'||w.kind==='door')continue
+   const a=atan2(v-y,u-x),[X,Y,L]=window.fitLine26.trim((x+u)/2,(y+v)/2,a,n,.1,true);if(abs(L-n)<.002)continue
+   w.a=[X-cos(a)*L/2,Y-sin(a)*L/2];w.b=[X+cos(a)*L/2,Y+sin(a)*L/2]
+  }
+ }
  for(let wall of D.walls||[]){
   if(wall.kind==='door')continue
   let [x,y]=wall.a,[u,v]=wall.b
