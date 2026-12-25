@@ -2222,7 +2222,8 @@ function plan({level,id,box,north=false,below=true,above=true,entry=0,reverse=fa
   const rise=r4(heights[n+1]-heights[n]),roof=n===LEVELS.length-2,first=entry||FRONT(n)
   const near=.105+(n!==3&&n!==4?0:ab?1.8:small?.8:0)
   // 지하 1층 남쪽 계단실은 1 m 더 깊다: 위쪽 계단참을 벽까지 채운다. 옥상으로 나가는 위쪽 참은 둥근 지붕 테 안에서 끝난다.
-  const end=r4(L-.105+(level==='B1'&&sk&&n===4?1:0)),endTop=roof?r4(L-.94):end
+  // 12/25 vertical_check: 지하 1층↔1층 남쪽 계단은 어느 층에서 그리든 같은 모양 — 아래 계단참(1.25 m)만 지하 1층 방 벽까지 1 m 더, 위 계단참(3.75 m)은 1층 바닥 밑이라 계단실 안에서 끝남
+  const end=r4(L-.105+(sk&&n===4?1:0)),endTop=roof?r4(L-.94):r4(L-.105)
   const avail=r4(L-first-1.305)
   const flights=rise<=6.00001&&avail+.00001>=.26*(ceil((rise-.00001)/.36)-1)?2:4
   const steps=ceil((rise-.00001)/(.18*flights)),going=roof?.265:min(.30,avail/(steps-1))
@@ -2373,9 +2374,10 @@ function draw(P,S){
   // Enclose the lower well so it cannot show through to a courtyard or road.
   const start=down.from
   const lowerOffset=down.fromLevel==="B1"?(["A","B"].includes(id)?1.8:L<6.2?.8:0):0
-  tile(.105+lowerOffset,-half,L-.105,half,start-.155,.155,stone)
-  for(const d of [-1,1])tile(.10+lowerOffset,d*(half+.004),L-.10,d*(half+.034),start,-start-.002,side)
-  for(const d of [.105+lowerOffset,L-.105])tile(d-.02,-half,d+.02,half,start,-start-.005,side)
+  const far=max(L-.105,down.end)   // 아래 통의 끝 벽 = 아래층 계단참 끝
+  tile(.105+lowerOffset,-half,far,half,start-.155,.155,stone)
+  for(const d of [-1,1])tile(.10+lowerOffset,d*(half+.004),far+.005,d*(half+.034),start,-start-.002,side)
+  for(const d of [.105+lowerOffset,far])tile(d-.02,-half,d+.02,half,start,-start-.005,side)
   for(let j=0;j<down.flights;j++)flight(down,j)
   // Vertical reveal of the floor slab. The flight above the opening is open
   // underneath, so it cannot seal the downward stairs with a proxy block.
