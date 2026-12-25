@@ -13140,6 +13140,7 @@ function cafe12(C,opts={}){
   grad.addColorStop(1,'rgba(0,0,0,0)')
   ctx.globalCompositeOperation=lamp?'lighter':'source-over';ctx.fillStyle=grad;ctx.fillRect(a-r,b-r,r*2,r*2)
  }
+ const yardGlass27=[]
  C.layer('roof')
  for(let f=4;f<=top;f++){
   const i=f-4,front=40+i*4,start=f===4?37.4:40,inside=f===top||exterior
@@ -13563,6 +13564,7 @@ function cafe12(C,opts={}){
     // 유리는 칸마다 따로(안이 보임). 아래층·바깥 모습의 창은 옛 판 그대로(안을 안 그리니까).
     function sheet26(a,b,z,H){
      if(b-a<.05)return
+     if(exterior){yardGlass27.push([a,b,y,h+z,H]);return} // 바깥 모습: 안(바닥·벽·가구)을 이미 그리므로 맑은 유리 한 장으로(민트색 판이라 안이 안 보였음, 12/25)
      if(!active){panel((a+b)/2,y,z,b-a,0,H,glass,13);return}
      const g26=C.box((a+b)/2,y,h+z,b-a,.02,H,C.glass('#F4FBF9',.11));g26.name='카페 유리벽 · 맑은 유리';g26.userData.wall18='S' // 벽 낮춰 보기에서 틀과 같이 낮아짐
      box((a+b)/2,y,z,b-a,.16,z<.5?.10:.06,sage,14)
@@ -14555,6 +14557,11 @@ function cafe12(C,opts={}){
   C.layer(layer);C.add(o,true)
  }
  C.layer('roof')
+ if(yardGlass27.length){ // 바깥 모습의 카페 유리벽: 한 장으로 묶은 맑은 유리
+  const p=[];for(const [a,b,y,z,H] of yardGlass27)for(const [x,q] of [[a,z],[b,z],[b,z+H],[a,z],[b,z+H],[a,z+H]])p.push(x,q,-y)
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3))
+  const o=new T.Mesh(g,new T.MeshBasicMaterial({color:0xeef6f4,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}));o.name='카페 유리벽 · 바깥 맑은 유리';C.add(o,true)
+ }
  C.cafeLight(0,0,30)
  C.tally('cafeInside',seats.filter(q=>!q.outdoor).length)
  C.tally('cafeOutside',seats.filter(q=>q.outdoor).length)

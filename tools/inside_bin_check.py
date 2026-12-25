@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 """유리 안 실내 자료(packs/inside-<층>.bin) 칸 자리 검사 — 브라우저 없이.
-index.html readInside 와 같은 순서로 읽어: 큰 모형 → 그림 칸 → 안쪽 유리(맨 끝, 끝에서 거꾸로 셈) → 글(JSON).
+index.html readInside 와 같은 순서로 읽어: 큰 모형 → 방향 표 → 그림 칸 → 안쪽 유리(맨 끝, 끝에서 거꾸로 셈) → 글(JSON).
 칸이 어긋나면 유리 난간이 깨져 마당에 반투명 조각으로 뜸(12/25 7·15층). 어긋남·범위 밖 번호·터무니없이 큰 세모를 셈."""
-import struct,json,glob,sys,os
+import gzip,struct,json,glob,sys,os
 import numpy as np
 A=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','lab/gpt/a26')
 bad=0
 for f in sorted(glob.glob(A+'/packs/inside-*.bin')):
-    b=open(f,'rb').read();name=os.path.basename(f);msg=[]
+    b=gzip.decompress(open(f,'rb').read());name=os.path.basename(f);msg=[]
     magic,V,F,k,n=struct.unpack_from('<IIIfI',b,0)
     if magic!=0x36324e49:print('X',name,'형식');bad+=1;continue
     J=json.loads(b[-n:].decode());art=J.get('art');gl=J.get('glass')
     o=32+((V*6+3)&~3);o+=(V*3+3)&~3;ix=np.frombuffer(b,'<u2' if V<65536 else '<u4',F*3,o)
     if len(ix) and ix.max()>=V:msg.append('큰 모형 번호가 범위 밖')
     o+=F*3*(2 if V<65536 else 4);end=len(b)-n
+    if J.get('side'):o=(((o+3)&~3)+F+3)&~3 # 방향 표(세모마다 1바이트)
     if art or gl:o=(o+3)&~3
     if art:
         v,ff=art;o=(o+v*6+3)&~3;o+=v*4;o=(o+v+3)&~3;ai=np.frombuffer(b,'<u2' if v<65536 else '<u4',ff*3,o)

@@ -2878,7 +2878,7 @@ for(const k of ['commons','floor-8F','facility27','floor-11F','floor-12F'])PACK2
 for(const k of ['commons','floor-2F','floor-3F','floor-7F','floor-8F','floor-9F','floor-14F','retail-fashion','retail-lower','retail-market','market'])PACK26[k]=packV26(k)+'i2c'/* 12/25 눈검사 I2: 두 모양 섞는 점무늬 없앰, 13층 갈색 큰 네모·벽 두 색 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r49'/* r49 합침 */
 PACK26.building=packV26('building')+'gl4';PACK26.commons=packV26('commons')+'gl3'/* 12/25 유리: 정문 뒤 로비·난간 맑은 유리 */;
-Object.assign(PACK26,{'inside-1F': '269e8dd4f0', 'inside-16F': '260797b2a6', 'inside-7F': '26d6cc2ebe', 'inside-11F': '26cac98e8d', 'inside-17F': '264da3f595', 'inside-14F': '26319bbde7', 'inside-15F': '26042b9250', 'inside-8F': '26c42da37b', 'inside-9F': '2681ae4ba1', 'inside-10F': '2613bc378e'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
+Object.assign(PACK26,{'inside-1F': '26e595d2b6', 'inside-16F': '26b2ed5b28', 'inside-7F': '26579be489', 'inside-11F': '262cbaa4d9', 'inside-17F': '2619fd4f66', 'inside-14F': '26d9bd822e', 'inside-15F': '26fbf60962', 'inside-8F': '263f130336', 'inside-9F': '26bf0f62f5', 'inside-10F': '264aabb3e5', 'inside-4F': '26ceb3f797'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
 PACK26.building=packV26('building')+'g6'/* 유리 턱을 처마에 닿는 자리까지 비스듬히 자름 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r50'/* r50 합침 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'market', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r51'/* r51 합침 */
@@ -4007,16 +4007,27 @@ window.ANS_CLOSE195=(()=>{
   insideMats.push(m);return m
  }
  function readInside({id,h},far){
-  return fetch('packs/inside-'+id+(far?'-far':'')+'.bin?v='+packV26('inside-'+id)).then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer()}).then(buf=>{
+  return fetch('packs/inside-'+id+(far?'-far':'')+'.bin?v='+packV26('inside-'+id)).then(r=>{if(!r.ok)throw Error(id);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()/* 묶어 담음(gzip) */}).then(buf=>{
    const d=new DataView(buf),V=d.getUint32(4,true),F=d.getUint32(8,true),k=d.getFloat32(12,true),n=d.getUint32(16,true)
    if(d.getUint32(0,true)!==0x36324e49)throw Error('형식 '+id)
    const c=32+(V*6+3&~3),i=c+(V*3+3&~3),q=new Int16Array(buf,32,V*3),w=new Uint8Array(buf,c,V*3),pos=new Float32Array(V*3),col=new Uint8Array(V*3)
    for(let j=0;j<V;j++)for(let e=0;e<3;e++){pos[j*3+e]=q[j*3+e]*k;col[j*3+e]=w[j*3+e]}
-   const cut=openNiches(pos,col,V<65536?new Uint16Array(buf,i,F*3):new Uint32Array(buf,i,F*3),h),g=new T.BufferGeometry()
+   const from=[],cut=openNiches(pos,col,V<65536?new Uint16Array(buf,i,F*3):new Uint32Array(buf,i,F*3),h,from),g=new T.BufferGeometry()
    g.setAttribute('position',new T.BufferAttribute(cut.pos,3));g.setAttribute('color',new T.BufferAttribute(cut.col,3,true));g.setIndex(new T.BufferAttribute(cut.idx,1));g.computeBoundingSphere()
    const mesh=new T.Mesh(g,behindCourt(insideMat({vertexColors:true})));mesh.name='실내 '+id+(far?' · 멀리':' · 가까이');mesh.userData.tris24=F
-   const {floors,art,glass}=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,buf.byteLength-n,n)))
+   const {floors,art,glass,side}=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,buf.byteLength-n,n)))
    let o=i+F*3*(V<65536?2:4)+3&~3
+   if(side){ // 방향 표(45도 8칸): 지금 보는 쪽에서 한 번도 안 보인 세모는 안 그림. 칸이 바뀔 때만 번호를 다시 담음
+    const see=new Uint8Array(buf,o,F),all=cut.idx,part=new Uint32Array(all.length);let now=-1;o=o+F+3&~3
+    g.setIndex(new T.BufferAttribute(part,1))
+    mesh.userData.side=()=>{
+     const q=(Math.round(angle/(Math.PI/4))%8+8)%8;if(q===now)return
+     now=q;let n=0
+     for(let j=0;j<from.length;j++)if(see[from[j]]>>q&1){part[n++]=all[j*3];part[n++]=all[j*3+1];part[n++]=all[j*3+2]}
+     g.setDrawRange(0,n);g.index.needsUpdate=true
+    }
+    mesh.userData.side()
+   }
    const clear=()=>{ // 안쪽 유리 난간·칸막이
     if(!glass)return
     const [v,f]=glass;o=buf.byteLength-n-(v*6+3&~3)-(f*6+3&~3) // 유리는 늘 맨 끝 칸: 끝에서 거꾸로 셈(그림 칸 끝 채움이 굽는 쪽과 2바이트 어긋나 7·15층 유리가 깨져 마당에 반투명 조각으로 뜨던 것, F5 12/25)
@@ -4103,8 +4114,8 @@ window.ANS_CLOSE195=(()=>{
  }
  // 실내 모형의 바깥벽은 중정 벽과 거의 같은 자리라, 벽에 13 cm 파 넣은 빛 장식칸 앞을 회색 판처럼 막았음(광수 12/25).
  // 칸 앞뒤(뒤 0.6 m · 앞 1.2 m)에 걸린 만큼만 모형에서 오려 냄. 검사 tools/niche_check.js
- function openNiches(pos,col,idx,h){
-  const cells=window.NOTE195?.cells||[],keep=[],P=[],C=[],base=pos.length/3
+ function openNiches(pos,col,idx,h,from){ // from = 남은 세모마다 원래 번호를 담아 줌
+  const cells=window.NOTE195?.cells||[],keep=[],src=[],P=[],C=[],base=pos.length/3
   for(let i=0;i<idx.length;i+=3){
    const t=[idx[i],idx[i+1],idx[i+2]].map(k=>k*3)
    const y0=Math.min(pos[t[0]+1],pos[t[1]+1],pos[t[2]+1])+h,y1=Math.max(pos[t[0]+1],pos[t[1]+1],pos[t[2]+1])+h
@@ -4130,11 +4141,12 @@ window.ANS_CLOSE195=(()=>{
     }
     polys=next
    }
-   if(!polys){keep.push(idx[i],idx[i+1],idx[i+2]);continue}
-   for(const p of polys)for(let k=1;k+1<p.length;k++)for(const v of [p[0],p[k],p[k+1]]){
+   if(!polys){keep.push(idx[i],idx[i+1],idx[i+2]);src.push(i/3);continue}
+   for(const p of polys)for(let k=1;k+1<p.length;k++)for(const v of (src.push(i/3),[p[0],p[k],p[k+1]])){
     keep.push(base+P.length/3);P.push(v[0],v[1],v[2]);C.push(v[3],v[4],v[5])
    }
   }
+  if(from)for(let i=0;i<keep.length;i+=3)from.push(src[i/3])
   const p2=new Float32Array(pos.length+P.length),c2=new col.constructor(p2.length)
   p2.set(pos);p2.set(P,pos.length);c2.set(col);c2.set(C,col.length)
   return {pos:p2,col:c2,idx:new Uint32Array(keep)}
@@ -4172,6 +4184,7 @@ window.ANS_CLOSE195=(()=>{
   // 세로 110 m 안으로 다가오면 미리 받아 두고(처음 켤 때는 안 받음), 받은 뒤에는 어느 배율에서도 그대로. 화면 밖 층은 안 그림.
   if(world.visible&&size<(below?45/* 폰 메모리: 층 보기에서는 가까이 당겼을 때만 자세한 모형 */:110))for(const L of levels.values())if(below?below.has(L.id)&&inView(L.h):!L.court||L.grp.visible)nearModel(L)
   for(const m of insideMats)m.color.setRGB(...TINT26[day]);
+  if(world.visible)for(const L of levels.values()){L.real?.userData?.side?.();L.near?.userData?.side?.()}
   for(const L of levels.values()){
    const {detail,stone,cover,coarse,light,h}=L
    const visible=below?below.has(L.id):Math.abs(target.y-h-1.85)<size*.8+15+80*Math.sin(pitch)
@@ -4214,7 +4227,8 @@ window.ANS_CLOSE195=(()=>{
   levels.set(n+'F',{id:n+'F',grp,live:new T.Group(),h,staff:n,real:null,near:null})
  }
  // 8·9·10층: 중정 쪽 돌벽을 뚫어 매장·복도가 바로 보임(광수 12/25 "뚫어"). 유리 없음. 구멍·바닥판 옆면·난간은 building.js
- for(const n of [8,9,10]){
+ // 4층은 마당 문 두 곳 안쪽 복도만
+ for(const n of [4,8,9,10]){
   const grp=new T.Group(),h=JYP_DATA.levels[n-1];grp.position.set(260,h,18);world.add(grp)
   levels.set(n+'F',{id:n+'F',grp,live:new T.Group(),h,court:true,real:null,near:null})
  }

@@ -9,7 +9,7 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
  const lv=JYP_DATA.levels[parseInt(k)-1],ox=260,oz=18;
  const E=[];for(const r of RINGS)for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];E.push([a[0],a[1],b[0],b[1]])}
  const dc=new Map();
- function far(x,y){if(BOX.length)return x<BOX[0]||x>BOX[2]||y<BOX[1]||y>BOX[3];const key=Math.round(x*2)+','+Math.round(y*2);let v=dc.get(key);if(v===undefined){v=1e9;for(const [x0,y0,x1,y1] of E){const dx=x1-x0,dy=y1-y0,L=dx*dx+dy*dy||1e-9;let t=((x-x0)*dx+(y-y0)*dy)/L;t=t<0?0:t>1?1:t;const ex=x0+t*dx-x,ey=y0+t*dy-y;v=Math.min(v,ex*ex+ey*ey)}v=Math.sqrt(v);dc.set(key,v)}return v>DEPTH}
+ function far(x,y){if(BOX.length){for(let i=0;i<BOX.length;i+=4)if(x>=BOX[i]&&x<=BOX[i+2]&&y>=BOX[i+1]&&y<=BOX[i+3])return false;return true}const key=Math.round(x*2)+','+Math.round(y*2);let v=dc.get(key);if(v===undefined){v=1e9;for(const [x0,y0,x1,y1] of E){const dx=x1-x0,dy=y1-y0,L=dx*dx+dy*dy||1e-9;let t=((x-x0)*dx+(y-y0)*dy)/L;t=t<0?0:t>1?1:t;const ex=x0+t*dx-x,ey=y0+t*dy-y;v=Math.min(v,ex*ex+ey*ey)}v=Math.sqrt(v);dc.set(key,v)}return v>DEPTH}
  q.C.scene.updateMatrixWorld(true);
  if(FLOOR){ // 바닥만: 바닥 위 4 cm 에서 아래로
  const was=[];for(const o of S.children){let lit=false;o.traverse(c=>{if(c.isLight)lit=true});if(o!==q.C.scene&&!lit){was.push([o,o.visible]);o.visible=false}}
