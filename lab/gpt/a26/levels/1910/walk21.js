@@ -90,21 +90,25 @@ function walk21(o){
    const march=(px,pz,vx,vz,mx)=>{for(let d=.1;d<=mx;d+=.1){const x=px+vx*d,z=pz+vz*d;if([0,-.5,.5].some(w=>near(x-vz*w,z+vx*w,0)))return d;let ok=true;for(const w of [-.5,0,.5]){if(!lane(x-vz*w,z+vx*w)){ok=false;break}}if(!ok)return null}return null};
    let hitD=march(fx,fz,ux,uz,8);
    const door={x:+cx.toFixed(2),z:+cz.toFixed(2),ux,uz,res:''};out.spurs.push(door);
-   if(hitD==null){/* 곧게 못 닿으면: 문 앞 1.2 m 나가서 옆으로(ㄱ자) */const bx=fx+ux*1.2,bz=fz+uz*1.2;let best=null;
-    if(march(fx,fz,ux,uz,1.2)==null&&[0,.6,1.2].every(t=>lane(fx+ux*t,fz+uz*t)))for(const sg of [-1,1]){const vx=-uz*sg,vz=ux*sg;const d=march(bx,bz,vx,vz,6);if(d!=null&&(!best||d<best.d))best={d,vx,vz}}
+   if(hitD==null){/* 곧게 못 닿으면: 문 앞 1.2 m 나가서 옆으로(ㄱ자) */const bx=fx+ux*BW/2,bz=fz+uz*BW/2;/* 12/25: 옆으로 가는 띠(1.8 m)가 문 앞 벽에 붙게 — 문 쪽으로 0.3 m 튀어나온 꼬리 0 */let best=null;
+    if(march(fx,fz,ux,uz,1.2)==null&&[0,.6,1.2,1.7].every(t=>lane(fx+ux*t,fz+uz*t)))for(const sg of [-1,1]){const vx=-uz*sg,vz=ux*sg;const d=march(bx,bz,vx,vz,6);if(d!=null&&(!best||d<best.d))best={d,vx,vz}}
     if(!best){/* 옆으로 가다 띠 끝 줄(3 m 안)에 닿으면 그 띠를 늘려 이음 */
      for(const sg of [-1,1]){if(best)break;const vx=-uz*sg,vz=ux*sg;for(let d=.1;d<=6&&!best;d+=.1){const x=bx+vx*d,z=bz+vz*d;if(![-.5,0,.5].every(w=>lane(x-vz*w,z+vx*w)))break;
        for(const B of BANDS){const r=B.r;const vert=r[3]-r[1]>r[2]-r[0];if(vert&&x>=r[0]&&x<=r[2]&&(z>r[3]&&z-r[3]<=3||z<r[1]&&r[1]-z<=3)){const z0=Math.min(z-.6,r[1]),z1=Math.max(z+.6,r[3]);let ok=true;for(let zz=z0;zz<=z1&&ok;zz+=.25)for(const xx of [r[0]+.15,r[2]-.15])if(!lane(xx,zz)&&!(zz>=r[1]&&zz<=r[3])){ok=false;break}if(ok){r[1]=z0;r[3]=z1;best={d,vx,vz,ext:1}}break}
         if(!vert&&z>=r[1]&&z<=r[3]&&(x>r[2]&&x-r[2]<=3||x<r[0]&&r[0]-x<=3)){const x0=Math.min(x-.6,r[0]),x1=Math.max(x+.6,r[2]);let ok=true;for(let xx=x0;xx<=x1&&ok;xx+=.25)for(const zz of [r[1]+.15,r[3]-.15])if(!lane(xx,zz)&&!(xx>=r[0]&&xx<=r[2])){ok=false;break}if(ok){r[0]=x0;r[2]=x1;best={d,vx,vz,ext:1}}break}}}}}
     if(!best){door.res='띠 못 닿음';continue}
-    const w=.6;BANDS.push({r:ux?[Math.min(fx,bx),cz-w,Math.max(fx,bx)+(ux>0?w:0)-(ux<0?0:0),cz+w]:[cx-w,Math.min(fz,bz),cx+w,Math.max(fz,bz)],spur:1,a:0,b:1.2,s:{hz:!!ux,c:ux?cz:cx}});
-    const ex=bx+best.vx*best.d,ez=bz+best.vz*best.d;BANDS.push({r:[Math.min(bx,ex)-w,Math.min(bz,ez)-w,Math.max(bx,ex)+w,Math.max(bz,ez)+w],spur:1,a:0,b:best.d,s:{hz:!!best.vx,c:best.vx?bz:bx}});
+    const w=BW/2;/* 12/25: ㄱ자 짧은 띠도 1.8 m(전에는 1.2 m) */BANDS.push({r:ux?[Math.min(fx,bx),cz-w,Math.max(fx,bx)+(ux>0?w:0)-(ux<0?0:0),cz+w]:[cx-w,Math.min(fz,bz),cx+w,Math.max(fz,bz)],spur:1,a:0,b:1.2,s:{hz:!!ux,c:ux?cz:cx}});
+    const ex=bx+best.vx*best.d,ez=bz+best.vz*best.d;let lx=bx,lz=bz;/* 12/25: 옆으로 가는 띠가 같은 방향 띠 끝에 닿으면 그 띠와 한 줄로(어긋난 턱 0) */
+    for(const B of BANDS){const r=B.r,hzB=(r[2]-r[0])>(r[3]-r[1]);if(B.spur||hzB!==!!best.vx)continue;
+     if(best.vx){const c=(r[1]+r[3])/2;if(Math.abs((r[3]-r[1])-BW)<.01&&Math.abs(c-bz)<=BW&&ex>=r[0]-.3&&ex<=r[2]+.3){lz=c;break}}
+     else{const c=(r[0]+r[2])/2;if(Math.abs((r[2]-r[0])-BW)<.01&&Math.abs(c-bx)<=BW&&ez>=r[1]-.3&&ez<=r[3]+.3){lx=c;break}}}
+    BANDS.push({r:best.vx?[Math.min(bx,ex)-w,lz-w,Math.max(bx,ex)+w,lz+w]:[lx-w,Math.min(bz,ez)-w,lx+w,Math.max(bz,ez)+w],spur:1,a:0,b:best.d,s:{hz:!!best.vx,c:best.vx?lz:lx}});
     door.res='ㄱ자 짧은 띠 '+(1.2+best.d).toFixed(1)+' m';continue}
    const crossC=segs.some(S=>{if(ux&&!S.hz){return S.c>Math.min(fx,fx+ux*hitD)&&S.c<Math.max(fx,fx+ux*hitD)&&fz>=S.u0-1&&fz<=S.u1+1}if(uz&&S.hz){return S.c>Math.min(fz,fz+uz*hitD)&&S.c<Math.max(fz,fz+uz*hitD)&&fx>=S.u0-1&&fx<=S.u1+1}return false});
    if(crossC){door.res='차로 가운데를 건넘 — 안 둠';continue}
-   let w2=Math.max(BW,dw)/2;for(const ww of [w2,.9,.6]){w2=ww;let ok=true;for(let d=.1;d<hitD&&ok;d+=.2)for(const l of [-ww+.1,ww-.1])if(!lane(fx+ux*d-uz*l,fz+uz*d+ux*l)){ok=false;break}if(ok)break}const a=Math.min(0,ux*hitD+uz*hitD),b=Math.max(0,ux*hitD+uz*hitD);
+   let w2=BW/2;for(const ww of [BW/2,.6]){/* 12/25 광수 '길 너비 다 똑같이': 문이 넓어도 띠는 1.8 m 한 값(벽에 걸릴 때만 1.2 m — basement_lane_check 가 셈) */w2=ww;let ok=true;for(let d=.1;d<hitD&&ok;d+=.2)for(const l of [-ww+.1,ww-.1])if(!lane(fx+ux*d-uz*l,fz+uz*d+ux*l)){ok=false;break}if(ok)break}const a=Math.min(0,ux*hitD+uz*hitD),b=Math.max(0,ux*hitD+uz*hitD);
    const r=ux?[Math.min(fx,fx+ux*hitD),cz-w2,Math.max(fx,fx+ux*hitD),cz+w2]:[cx-w2,Math.min(fz,fz+uz*hitD),cx+w2,Math.max(fz,fz+uz*hitD)];
-   door.res='짧은 띠 '+hitD.toFixed(1)+' m';BANDS.push({r,spur:1,a:0,b:hitD,s:{hz:!!ux,c:ux?cz:cx}})}}
+   door.res='짧은 띠 '+hitD.toFixed(1)+' m';if(hitD>=.25)BANDS.push({r,spur:1,a:0,b:hitD,s:{hz:!!ux,c:ux?cz:cx}})/* 12/25: 0.25 m도 안 되는 실 같은 조각은 안 칠함(문이 띠에 바로 닿은 것) */}}
  // 5c. 띠 끝 모서리가 램프 마당·바깥 판 밖에 걸치면(칸 반쪽 차이) 끝을 0.05 m씩 줄임
  for(const B of BANDS){const r=B.r;const along=(r[2]-r[0])>=(r[3]-r[1])?0:1;for(const end of [0,1]){for(let k=0;k<40;k++){const u=along?(end?r[3]-.02:r[1]+.02):(end?r[2]-.02:r[0]+.02);const c=along?[[r[0]+.02,u],[r[2]-.02,u]]:[[u,r[1]+.02],[u,r[3]-.02]];if(!c.some(p=>o.bad(p[0],p[1])))break;if(along){if(end)r[3]-=.05;else r[1]+=.05}else{if(end)r[2]-=.05;else r[0]+=.05}}}}
  const inBand=(x,z,ex)=>BANDS.some(B=>B!==ex&&x>=B.r[0]-1e-6&&x<=B.r[2]+1e-6&&z>=B.r[1]-1e-6&&z<=B.r[3]+1e-6);
@@ -152,6 +156,19 @@ function walk21(o){
   for(const A of BANDS)for(const B of BANDS){if(A===B||inZ(A.r)||inZ(B.r)||A.fix||B.fix)continue;const a=A.r,b=B.r,ha=a[2]-a[0]>a[3]-a[1],hb=b[2]-b[0]>b[3]-b[1];if(ha!==hb||len(a)>len(b))continue;const i=ha?1:0,j=ha?0:1,g=b[i]-a[i];if(Math.abs(g)<.01||Math.abs(g)>.3||Math.abs(a[i+2]+g-b[i+2])>.01)continue;if(Math.min(a[j+2],b[j+2])-Math.max(a[j],b[j])<-.06)continue;const r=a.slice();r[i]+=g;r[i+2]+=g;if(open(r)){A.r=r;out.joins.push({x:+((r[0]+r[2])/2).toFixed(2),z:+((r[1]+r[3])/2).toFixed(2),how:'줄 맞춤',m:+Math.abs(g).toFixed(3)})}}
   for(const B of BANDS)for(const h of [0,1]){const e=E(B,h);if(e.hi-e.lo<1.5||inZ(B.r)||B.fix)continue;let best=null;for(const P of BANDS){if(P===B||P.fix)continue;const q=P.r,hz=q[2]-q[0]>q[3]-q[1];if(len(q)<2.5?Math.abs((e.hz?q[2]-q[0]:q[3]-q[1])-BW)>.06||Math.min(q[2]-q[0],q[3]-q[1])<1:hz===e.hz)continue;const w=e.hz?[q[1],q[3],q[0],q[2]]:[q[0],q[2],q[1],q[3]];if(w[0]>e.hi+.3||w[1]<e.lo-.3)continue;const u=e.d>0?w[3]:w[2];const g=u-e.u;if(Math.abs(g)>.5||Math.abs(g)<.004)continue;if(best==null||Math.abs(g)<Math.abs(best-e.u))best=u}
    if(best==null)continue;if((best-e.u)*e.d>0&&!open(box(e,e.u,best,e.lo,e.hi)))continue;note(e,'모서리 맞춤',Math.abs(best-e.u));grow(e,best)}
+  /* ⓕ·ⓖ 12/25 광수 '파란 길 너비 다 똑같이·반듯하게'(검사 tools/basement_lane_check.py — 좁음·넓음·턱 0):
+     ⓕ 직각으로 만나는 모서리에서 끝이 상대 띠 바깥 변에 0.3 m 안으로 모자라거나 넘치면 그 변에 딱 맞춤(격자 반 칸 때문에 ⓔ가 못 맞춘 것).
+     ⓖ 나란히 붙어 옆으로 갈아타는 두 띠가 겹치는 길이가 1.8 m에 모자라면 겹침을 1.8 m로(갈아타는 곳도 폭 1.8 m). */
+  for(const B of BANDS)for(const h of [0,1]){if(inZ(B.r)||B.fix)continue;const e=E(B,h);if(e.hi-e.lo<1.5)continue;
+   for(const P of BANDS){if(P===B||P.patch)continue;const q=P.r,hzP=q[2]-q[0]>q[3]-q[1];if(hzP===e.hz)continue;const p0=e.hz?q[0]:q[1],p1=e.hz?q[2]:q[3],l0=e.hz?q[1]:q[0],l1=e.hz?q[3]:q[2];
+    if(Math.abs(p1-p0-BW)>.06||e.hi<l0-.02||e.lo>l1+.02)continue;/* 겹치거나 맞닿은 직각 띠 */const far=e.d>0?p1:p0,near=e.d>0?p0:p1;if((e.u-near)*e.d<=BW/2)continue;const g=Math.abs(far-e.u);if(g<.005||g>.3)continue;note(e,'모서리 딱 맞춤',g);grow(e,far);break}}
+  for(const A of BANDS)for(const B of BANDS){if(A===B||A.patch||B.patch||A.spur||B.spur||inZ(A.r)||inZ(B.r))continue;const a=A.r,b=B.r,ha=a[2]-a[0]>a[3]-a[1],hb=b[2]-b[0]>b[3]-b[1];if(ha!==hb)continue;const i=ha?1:0,j=ha?0:1;
+   if(Math.abs(a[i+2]-a[i]-BW)>.06||Math.abs(b[i+2]-b[i]-BW)>.06)continue;const g=b[i]-a[i+2];if(g<-.01||g>.35)continue;/* B가 A 바로 옆 줄(틈 0.35 m 안) */
+   const lo=Math.max(a[j],b[j]),hi=Math.min(a[j+2],b[j+2]),ov=hi-lo;if(ov<.3||ov>BW-.01)continue;
+   /* 겹친 구간 안에서 끝나는 끝 두 개(A 것 하나, B 것 하나) 가운데, 다른 띠 변과 줄이 안 맞는 쪽을 늘림 */
+   const ends=[[A,a],[B,b]].map(([Q,r])=>Math.abs(r[j]-lo)<1e-6&&r[j+2]>hi+1e-6?{Q,r,k:j,to:hi-BW}:Math.abs(r[j+2]-hi)<1e-6&&r[j]<lo-1e-6?{Q,r,k:j+2,to:lo+BW}:null);if(!ends[0]||!ends[1])continue;
+   const tied=t=>BANDS.some(P=>P!==A&&P!==B&&!P.patch&&(Math.abs(P.r[j]-t.r[t.k])<.011||Math.abs(P.r[j+2]-t.r[t.k])<.011)&&Math.min(P.r[i+2],Math.max(a[i+2],b[i+2])+BW)-Math.max(P.r[i],Math.min(a[i],b[i])-BW)>0);
+   const t=!tied(ends[0])?ends[0]:!tied(ends[1])?ends[1]:ends[0];out.joins.push({x:+((t.r[0]+t.r[2])/2).toFixed(2),z:+((t.r[1]+t.r[3])/2).toFixed(2),how:'갈아타는 곳 1.8 m',m:+(BW-ov).toFixed(2)});t.r[t.k]=t.to}
   /* 나란한 두 띠 사이 가는 틈(0.35 m 이하)은 메움 */
   const add=[];for(const A of BANDS)for(const B of BANDS){if(A===B)continue;const a=A.r,b=B.r;for(const [i,j] of [[0,1],[1,0]]){const g=b[i]-a[i+2],lo=Math.max(a[j],b[j]),hi=Math.min(a[j+2],b[j+2]);if(g<.06||g>.35||hi-lo<.6)continue;const r=i?[lo,a[3],hi,b[1]]:[a[2],lo,b[0],hi];if(!inZ(r)&&open(r)&&!inR((r[0]+r[2])/2,(r[1]+r[3])/2))add.push(r)}}
   for(const r of add)BANDS.push({r,patch:1,a:0,b:1,s:{hz:r[2]-r[0]>r[3]-r[1],c:0}});
