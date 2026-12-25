@@ -403,6 +403,12 @@ def bake(k):
     strong=seen>=c.get('least',3);kv=np.zeros(key.max()+1,bool);kv[key[strong].ravel()]=True;line=np.array([bool(re.search('계단|난간',a_['name'])) for a_ in inf])[M] # 가는 난간·손잡이는 조금만 보여도 통째로(끊겨 떠 보이지 않게)
     vis=strong|line&(seen>0)|line&(ar<.02)&kv[key].any(1)|(seen>0)&(((kv[key].sum(1)==3)&(seen>1))|(ar>.02))
     mt=mates(P,N,M);vis|=vis[mt]&(ar>.03) # 네모의 반쪽만 남지 않게
+    ctr_=P.mean(1)
+    if k=='15F': # 회의실 의자는 등받이 살이 겹쳐 조각조각 빠짐 → 한 의자는 한 번이라도 보인 면 + 그 이웃 면까지
+        ch=np.array([bool(re.search('근경 · faces|Workstation',a_['name'])) for a_ in inf])[M]&(ar<.03)&(P[...,2].max(1)<1.4);c_=np.nonzero(ch)[0];vk=np.unique(np.round(P[c_].reshape(-1,3)*500).astype('i8')@np.array([1,100003,10000600009]),return_inverse=True)[1].reshape(-1,3);on_=seen[c_]>0
+        for it in range(2):
+            t_=np.zeros(vk.max()+1,bool);t_[vk[on_].ravel()]=True;on_=t_[vk].any(1)
+        vis[c_[on_]]=True;msk[c_[on_&(msk[c_]==0)]]=255
     say('보이는 세모',int(vis.sum()),'/',len(P));msk|=msk[mt];msk[msk==0]=255;P,col,al,N,ar,M,seen,on,msk=[x[vis] for x in(P,col,al,N,ar,M,seen,on,msk)]
     def cg(t,b,col):
         u=np.clip(b[:,0]*G,0,G);v=np.clip(b[:,1]*G,0,G);iu=np.minimum(np.floor(u+1e-6),G-1).astype(int);iv=np.clip(np.minimum(np.floor(v+1e-6),G-1-iu),0,None).astype(int);fu=u-iu;fv=v-iv;T=np.zeros((G+2,G+2),int)
