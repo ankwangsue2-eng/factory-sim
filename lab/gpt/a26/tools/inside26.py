@@ -18,7 +18,7 @@ CELL=8;COLS=128;G=4;BARY=[(a,b) for a in range(G+1) for b in range(G+1-a)];BI={b
 SOUTH=np.linspace(-1.35,1.35,15);ROUND=np.arange(24)*2*math.pi/24
 # 이름: 층, 뽑기 상자, 볼 방향, 천장 높이, 멀리용 세모 수, 큰 면 나누는 길이(m), 그림 있는 면 나누는 길이
 CFG={'7F':dict(z=3.62,far=8000,edge=2.8,fine=1.3,least=9),'11F':dict(z=3.62,far=4000,edge=2.6,fine=1.2,least=8),'16F':dict(z=3.62,far=4500,edge=2.6,fine=1.2,least=9),'17F':dict(z=3.6,far=4500,edge=2.6,fine=1.2,least=7),
- '14F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=8),'15F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=9),'1F':dict(z=3.4,far=2500,edge=2.2,fine=.7,az=SOUTH)}
+ '14F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=8),'15F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=2),'1F':dict(z=3.4,far=2500,edge=2.2,fine=.7,az=SOUTH)}
 for f in D.COURT:CFG[f]=dict(z=3.6,far=3000,edge=2.6,fine=1.2,least=6) # 중정 쪽만 뚫린 층(12/25)
 for f in(4,5,6,7):CFG[f'cafe{f}']=dict(z=3.58,far=1100,edge=1.8,fine=.5,az=SOUTH)
 lin=lambda a:np.where(a/255.<=.04045,a/255./12.92,((a/255.+.055)/1.055)**2.4).astype('f4')
@@ -136,7 +136,7 @@ def pairs(P,N,M,dot=.9995):
     a,b,l=map(np.concatenate,(A,B,L));m=(a!=b)&(M[a]==M[b])&(np.abs((N[a]*N[b]).sum(1))>dot);return a[m],b[m],l[m]
 def mates(P,N,M):
     """네모를 이루는 짝 세모(가장 긴 변을 같이 쓰는 것), 없으면 자기"""
-    a,b,l=pairs(P,N,M);mx=np.linalg.norm(np.roll(P,-1,1)-P,axis=2).max(1);ce=P.mean(1);m=(l>mx[a]*.98)&(l>mx[b]*.98)&(np.linalg.norm(ce[a]-ce[b],axis=1)>.005) # 똑같이 겹친 세모는 짝이 아님
+    a,b,l=pairs(P,N,M);mx=np.linalg.norm(np.roll(P,-1,1)-P,axis=2).max(1);ce=P.mean(1);m=(l>mx[a]*.98)&(l>mx[b]*.98)&(np.linalg.norm(ce[a]-ce[b],axis=1)>.005)&((N[a]*N[b]).sum(1)>0) # 똑같이 겹친 세모·등을 맞댄 뒷면은 짝이 아님
     w=np.arange(len(P));a,b=np.concatenate([a[m],b[m]]),np.concatenate([b[m],a[m]]);o=np.argsort(-b,kind='stable');w[a[o]]=b[o];return w
 def planes(P,N,ar,M):
     """한 벽·한 판을 이루는 세모 묶음(물건이 달라도 같은 면에 맞닿으면 하나, 굽은 벽은 이어서 하나)"""
@@ -321,7 +321,7 @@ def bake(k):
     if k in D.COURT: # 3.2 m 에서 끝난 벽 → 천장(3.6 m)까지
         w_=np.array([bool(re.search('^R11 solid|· finish',a['name'])) for a in inf])[M]&(np.ptp(P[...,2],1)>.3)&(P[...,2].max(1)>3.1);z_=P[...,2];z_[w_[:,None]&(z_>3.1)&(z_<3.6)]=3.6
     n=len(P);on=np.arange(n);keep=np.ones(n,bool);col=np.zeros((n,len(BARY),3),'f4');al=np.ones((n,len(BARY)),'f4')
-    sk=SKIP if k.startswith('cafe') or k=='1F' else re.compile(SKIP.pattern+'|테라스 카페'+('|A25 · 단면' if k in D.COURT else '')) # 중정 난간·바닥판 옆면은 겉 모형 것
+    sk=SKIP if k.startswith('cafe') or k=='1F' else re.compile(SKIP.pattern+'|테라스 카페'+('|A25 · 단면' if k in D.COURT or k=='16F' else '')) # 중정 난간·바닥판 옆면은 겉 모형 것
     for id,a in enumerate(inf):
         m=np.nonzero(M==id)[0]
         if not len(m):continue
@@ -353,7 +353,8 @@ def bake(k):
     gn&=(rd>(.35 if k!='1F' else 0))&(rd<10)
     if k=='1F':gn&=(ctr[:,1]>-11.5)&(np.abs(ctr[:,0]-40)<9)&(ctr[:,1]<6)&(np.hypot(ctr[:,0]-40,ctr[:,1]+12)>2.25)
     gp=np.clip(np.round(P[gn].reshape(-1,3)*300),-32767,32767).astype('i2');gu,gx=np.unique(gp,axis=0,return_inverse=True) if len(gp) else (gp,np.zeros(0,int));np.savez(d/'glass.npz',p=gu,i=gx.reshape(-1,3));say('안쪽 유리 세모',int(gn.sum()))
-    ok=keep&~(P[...,2].max(1)<.045)&(N[:,2]>-.35)&(ar>1e-6)&(P[...,2].min(1)<Z-.06)&(P[...,2].min(1)>(-.6 if k not in D.COURT else np.where(np.any([(ctr[:,0]>w_[0]-.5)&(ctr[:,0]<w_[2]+.5)&(ctr[:,1]>w_[1]-1.5)&(ctr[:,1]<w_[3]+1.5) for w_ in D.WELLS],0),-4.25,-.6)))&infl(ctr[:,0],ctr[:,1],polys)
+    ok=keep&~(P[...,2].max(1)<.045)&(N[:,2]>-.35)&(ar>1e-6)&(P[...,2].min(1)<Z-.06)&(P[...,2].min(1)>(-.6 if k not in D.COURT else np.where(np.any([(ctr[:,0]>w_[0]-.5)&(ctr[:,0]<w_[2]+.5)&(ctr[:,1]>w_[1]-1.5)&(ctr[:,1]<w_[3]+1.5) for w_ in D.WELLS],0),-4.25,-.6)))
+    in_=infl(ctr[:,0],ctr[:,1],polys);w_=np.nonzero(ok&(ar>.02))[0];m_=w_[mates(P[w_],N[w_],M[w_])];in_[w_]|=in_[m_];ok&=in_ # 곡선에 걸친 네모의 반쪽만 남지 않게(17층 서쪽 벽의 비스듬한 그늘)
     if k=='1F':ok&=(ctr[:,1]>-11.5)&(np.hypot(ctr[:,0]-40,ctr[:,1]+12)>2.25) # 회전문·바깥 자동문은 겉 모형이 가짐
     if k in('14F','15F'):
         dd=np.full(len(P),9.)
