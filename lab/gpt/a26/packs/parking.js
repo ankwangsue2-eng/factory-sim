@@ -2314,6 +2314,12 @@ function ceilNet(H,SEG){const {at,code,reg,C,overRamp}=H;const free=(x,z)=>{if(o
  const so=.85;const P=R.map(r=>({ax:r.ax,c:r.c+so,lo:r.lo+(r.tlo?so:0),hi:r.hi+(r.thi?so:0)}));
  for(const p of P)for(const e of ['lo','hi']){const v=p[e],dir=e==='hi'?1:-1;let best=null;for(const q of P){if(q.ax===p.ax)continue;if(p.c<q.lo-1.2||p.c>q.hi+1.2)continue;const d=(q.c-v)*dir;if(d<-2||d>2)continue;if(best==null||Math.abs(q.c-v)<Math.abs(best-v))best=q.c}if(best!=null){p[e]=best;p['j'+e]=1}}
  for(const p of P)for(const q of P){if(q.ax===p.ax)continue;for(const e of ['lo','hi']){if(!q['j'+e])continue;if(Math.abs(q[e]-p.c)<.01&&q.c>=p.lo-1.2&&q.c<=p.hi+1.2){if(q.c<p.lo)p.lo=q.c;if(q.c>p.hi)p.hi=q.c}}}/* 이어 붙은 관이 이 관 끝 너머에 닿으면 이 관을 그 자리까지 */
+ /* 관 줄 비킴(12/25): 관은 끊지 않고 줄째 0.35~0.6 m 옮겨 매단 표지 글자를 덜 가림. 네 방향(±20°)·기울기 0.6~1.2에서 표지 앞면 점과 관이 겹치는 비율이 가장 작은 자리를 계산해 고름.
+    [방향, 옮기기 전 줄 자리, 옮김]. 겹침 평균 B2 2.0→1.4 · B3 4.9→1.6 · B4 5.1→1.1 · B5 5.0→1.8 %. 기둥·벽에 새로 닿는 자리는 뺌 */
+ {const MV={B2:[[1,302.1,-0.45],[0,-68.65,0.6],[1,341.25,-0.45],[0,50.05,-0.45],[0,-39.9,0.5],[0,2.1,0.6],[0,30.25,0.6],[1,319.55,0.35],[0,-81.15,-0.45],[1,305.96,0.35]],B3:[[1,253.45,0.6],[1,283.15,0.6],[1,299.95,0.6],[1,318.45,0.5],[1,341.25,0.6],[0,50.05,0.6],[0,6.35,0.6],[0,-40.75,0.6],[0,-68.65,0.6]],B4:[[1,258.6,0.6],[1,283.15,0.6],[1,299.95,0.6],[1,318.45,-0.45],[1,343.4,0.6],[0,50.05,0.6],[0,6.35,0.6],[0,-40.75,0.6],[0,-68.65,0.6]],B5:[[1,258.6,0.6],[1,283.15,0.6],[1,299.95,0.6],[1,318.45,0.5],[1,341.25,0.6],[0,52.2,-0.35],[0,6.35,0.6],[0,-40.75,0.6],[0,-68.65,0.6]]}[H.F.n]||[];
+  const D25=P.map(p=>(MV.find(m=>m[0]===p.ax&&Math.abs(m[1]-p.c)<.03)||[0,0,0])[2]),E25=[];
+  P.forEach((p,i)=>{for(const e of ['lo','hi']){const j=P.findIndex(q=>q.ax!==p.ax&&Math.abs(q.c-p[e])<.011&&p.c>=q.lo-1.3&&p.c<=q.hi+1.3);if(j>=0)E25.push([i,e,j])}});
+  P.forEach((p,i)=>{p.c+=D25[i]});for(const [i,e,j] of E25)P[i][e]=P[j].c}
  const J=[],CAP=[];const xz=(p,t)=>p.ax?[p.c,t]:[t,p.c];
  for(const p of P)for(const q of P){if(p.ax!==0||q.ax!==1)continue;const x=q.c,z=p.c;if(x<p.lo-.01||x>p.hi+.01||z<q.lo-.01||z>q.hi+.01)continue;const ends=(Math.abs(x-p.lo)<.01||Math.abs(x-p.hi)<.01?1:0)+(Math.abs(z-q.lo)<.01||Math.abs(z-q.hi)<.01?1:0);J.push([+x.toFixed(2),+z.toFixed(2),ends===2?'ㄱ':ends===1?'T':'十'])}
  for(const p of P)for(const t of [p.lo,p.hi]){const [x,z]=xz(p,t);if(!J.some(j=>Math.abs(j[0]-x)<.02&&Math.abs(j[1]-z)<.02))CAP.push([+x.toFixed(2),+z.toFixed(2)])}
