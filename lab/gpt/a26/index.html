@@ -4179,7 +4179,7 @@ window.ANS_CLOSE195=(()=>{
  function below26(){
   if(!lower||!/^\d+F$/.test(activeKey||''))return null
   const n=parseInt(activeKey),own=new Set()
-  for(const k of levels.keys())if(parseInt(k)<n)own.add(k)
+  for(const k of levels.keys())if(parseInt(k)<n&&!(n===8&&k==='7F')/* 8층 앞쪽 끝은 7층 지붕을 자른 자리라 7층 속이 토막으로 드러남 */)own.add(k)
   return own.size?own:null
  }
  const wake26=()=>{if(typeof dirty!=='undefined')dirty=true;if(lower)window.B5?.pose?.(readPose())} // 층 보기는 그려 둔 그림을 다시 쓰므로, 모형이 늦게 오면 한 번 깨움
