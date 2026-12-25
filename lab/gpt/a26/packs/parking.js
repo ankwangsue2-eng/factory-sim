@@ -31,7 +31,7 @@ window.rampFit26=function(floors){
 }
 window.rampFit26(window.DEPT_FLOORS)
 function createParking(LEVEL){
- window.rampFit26(window.DEPT_FLOORS)   // packs/B2.js 가 이 파일보다 늦게 실려도 같은 자료가 되게(한 번만 고침)
+ globalThis.rampFit26?.(globalThis.DEPT_FLOORS)   // (이 함수 안에는 window 라는 이름이 따로 있어 globalThis 로 부름) packs/B2.js 가 이 파일보다 늦게 실려도 같은 자료가 되게(한 번만 고침)
  function bytes26(payload){
   if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(payload)
   const str=atob(payload),bytes=new Uint8Array(str.length)
