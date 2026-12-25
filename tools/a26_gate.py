@@ -20,6 +20,7 @@ CHECKS=[
  ('문·승강기 앞',['python3','tools/clear_front_check.py'],'앞을 막은 작은 물건, 매장 입구 안쪽 2 m 길 1.5 m(지하1~10층)',None,0),
  ('받침과 상품',['node','tools/goods_anchor_check.js'],'마네킹·상품이 받침 밖, 빈 받침',r'어긋남 (\d+)건',0),
  ('매대 앞',['node','tools/goods_front_check.js'],'마네킹 받침이 매대 손님 쪽 앞 0.9 m를 막은 곳(2~10층)',r'막힘 (\d+)곳',0),
+ ('중정 계단실',['node','tools/court_stair_check.js'],'카페 계단실·바닥 조각이 휜 중정 벽선 밖으로 나간 곳',r'벽선 밖(?:으로 나간 것)? (\d+)건',0),
  ('승강기 겹침',['node','tools/lift_face_check.cjs'],'깜빡이는 겹친 면',r'모두 (\d+) 건',0),
 ]
 def one(c):

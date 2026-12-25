@@ -5723,18 +5723,21 @@ function service12(C,terrace){
     boundary('x',55.36,22.5,25.5,h,3,shaftStone,gap,.12);
     for(const [x,n] of [[22.56,60.28],[25.44,59.95]])wall(x,55.30,x,n,h,3,shaftStone,.12);
     wall(22.5,59.895,25.5,59.895,h,3,shaftStone,.11);
-    box(24,60.42,h-.18,3,.95,.18,coreFloor);
+    // 12/25 F3: 계단 북쪽 벽과 휜 중정 벽 사이 쐐기(폭 0.3~0.9 m, 쓸 수 없는 막다른 틈)에 밝은 바닥만 깔려 벽선 밖 복도로 0.7 m 삐져나왔음 → 벽선까지 속을 채운 벽체
+    const wedge195=[[22.5,59.95],[25.5,59.95],[25.5,COURT26.cross(0,25.5,true)-.01],...COURT26.poly.filter(q=>q[1]>55&&q[0]>22.5&&q[0]<25.5).sort((p,q)=>q[0]-p[0]).map(q=>[q[0],q[1]-.01]),[22.5,COURT26.cross(0,22.5,true)-.01]]
+    shape11(C,wedge195,[],h+3,3.18,shaftStone);
     box(24,56.135,h-.18,3,1.55,.18,coreFloor);
     if(!exterior){
       if(level===4)box(24,58.425,h-.19,2.96,3.03,.19,coreFloor);
       stair('roof',h,level<7?4.5:0,level>4?4.5:0,true);
-      F.em(24.28,56.41,h+3.56)
+      F.em(24.28,56.41,h+(level<7?2.105:3)) // 12/25 F3: 7단 4줄이 되며 문 위 2.25 m에 참이 생김 → 비상등을 그 밑면에(전엔 3.56 m 허공)
     }
     layer('roofLid');
     const head195=level===7?(exterior?.615:.915):1.5
     for(const [x,n] of [[22.56,60.28],[25.44,59.95]])box(x,(55.3+n)/2,h+3,.12,n-55.3,head195,shaftStone)
     box(24,55.36,h+3,3,.12,head195,shaftStone)
     wall(22.5,59.895,25.5,59.895,h+3,head195,shaftStone,.11)
+    shape11(C,wedge195,[],h+3+head195,head195,shaftStone)
     layer('roof')
   }
   // The sign of the incline and the sign of travel are independent. Every
