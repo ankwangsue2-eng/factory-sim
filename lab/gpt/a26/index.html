@@ -2876,7 +2876,7 @@ for(const k of ['commons','floor-8F','facility27','floor-11F','floor-12F'])PACK2
 for(const k of ['commons','floor-2F','floor-3F','floor-7F','floor-8F','floor-9F','floor-14F','retail-fashion','retail-lower','retail-market','market'])PACK26[k]=packV26(k)+'i2c'/* 12/25 눈검사 I2: 두 모양 섞는 점무늬 없앰, 13층 갈색 큰 네모·벽 두 색 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r49'/* r49 합침 */
 PACK26.building=packV26('building')+'gl4';PACK26.commons=packV26('commons')+'gl3'/* 12/25 유리: 정문 뒤 로비·난간 맑은 유리 */;
-Object.assign(PACK26,{'inside-1F': '269e8dd4f0', 'inside-16F': '26e6224ce7', 'inside-7F': '26d6cc2ebe', 'inside-11F': '26cac98e8d', 'inside-17F': '261c5c283a', 'inside-14F': '26319bbde7', 'inside-15F': '26c0818d88'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
+Object.assign(PACK26,{'inside-1F': '269e8dd4f0', 'inside-16F': '260797b2a6', 'inside-7F': '26d6cc2ebe', 'inside-11F': '26cac98e8d', 'inside-17F': '264da3f595', 'inside-14F': '26319bbde7', 'inside-15F': '26042b9250', 'inside-8F': '26c42da37b', 'inside-9F': '2681ae4ba1', 'inside-10F': '2613bc378e'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
 PACK26.building=packV26('building')+'g6'/* 유리 턱을 처마에 닿는 자리까지 비스듬히 자름 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r50'/* r50 합침 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'market', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r51'/* r51 합침 */
@@ -2928,8 +2928,11 @@ for(const k of ['commons', 'facility26', 'floor-10F', 'floor-1F', 'floor-2F', 'f
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r73'/* r73 합침 */
 for(const k of ['building'])if(PACK26[k])PACK26[k]+='r74'/* r74 합침 */
 for(const k of ['commons', 'floor-14F', 'floor-2F', 'floor-3F', 'floor-5F', 'floor-7F', 'market'])if(PACK26[k])PACK26[k]+='r76'/* r76 합침 */
+for(const k of ['commons','building','floor-17F'])PACK26[k]=packV26(k)+'sm1'/* 12/25 안팎 맞춤 I2 */
+for(const k of ['commons','building'])PACK26[k]=packV26(k)+'op1'/* 12/25 16:01 뚫어: 8·9·10·16층 중정 쪽 I2 */
 for(const k of ['commons','building','floor-1F'])PACK26[k]=packV26(k)+'ct4'/* 12/25 중정 벽선 */
 for(const k of ['building', 'commons', 'floor-1F'])if(PACK26[k])PACK26[k]+='r77'/* r77 합침 */
+for(const k of ['building', 'commons', 'floor-17F'])if(PACK26[k])PACK26[k]+='r78'/* r78 합침 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -4048,11 +4051,25 @@ window.ANS_CLOSE195=(()=>{
     const n=new T.BufferGeometry();n.setAttribute('position',new T.BufferAttribute(cut.pos,3));n.setIndex(new T.BufferAttribute(cut.idx,1))
     n.computeBoundingSphere();o.geometry=n;g.dispose()
    }
+   if(L.court)L.floor.add(...openCeil(floors,L.h,L.id==='10F'))
    L.grp.add(mesh,L.floor);L.real=mesh;if(L.ground)L.ground.visible=false;if(L.staff)window.ANS_STAFF26[L.staff]=true
    const bay=L.grp.userData.bay17;if(bay)insideMats.push(bay.material)
    sync()
    if(typeof dirty!=='undefined')dirty=true
   }).catch(e=>{console.warn('진짜 실내 없음',L.id,e);L.real='none';if(L.staff)window.ANS_STAFF26[L.staff]=false})
+ }
+ // 중정 쪽이 뚫린 층의 천장(바닥 +3.6 m, 중정 곡선까지)과 천장등
+ function openCeil(floors,H,shut){ // shut = 에스컬레이터 구멍 없이
+  const m=behindCourt(insideMat({color:0xffffff})),own=[],at=[]
+  insideMats.pop();insideMats.push({color:{setRGB:(r,g,b)=>m.color.setRGB(r*.80,g*.75,b*.665)}}) // 천장 칠 × 시간대 불빛
+  for(const f of floors){
+   const o=layFloor({...f,poly:shut?f.poly.slice(0,1):f.poly,h:f.h+3.584},m,H);own.push(o)
+   const inn=(x,y,p)=>{let k=0;for(let i=0,j=p.length-1;i<p.length;j=i++)if((p[i][1]>y)!==(p[j][1]>y)&&x<(p[j][0]-p[i][0])*(y-p[i][1])/(p[j][1]-p[i][1])+p[i][0])k^=1;return k}
+   for(let x=6;x<76;x+=3.3)for(let y=7;y<78;y+=3.3)if([[-.8,0],[.8,0],[0,.4],[0,-.4]].every(([u,v])=>inn(x+u,y+v,f.poly[0])&&!f.poly.slice(1).some(q=>inn(x+u,y+v,q))))at.push([x,y])
+  }
+  const lamp=new T.InstancedMesh(new T.BoxGeometry(1.18,.05,.13),behindCourt(new T.MeshBasicMaterial({color:0xfff0cc,fog:false})),at.length),M=new T.Matrix4()
+  at.forEach(([x,y],i)=>lamp.setMatrixAt(i,M.makeTranslation(x,3.575,-y)));lamp.frustumCulled=false;lamp.name='실내 천장등';own.push(lamp)
+  return own
  }
  // 그 층 유리 띠가 화면에 걸리는지(평행 투영)
  function inView(h){
@@ -4122,7 +4139,7 @@ window.ANS_CLOSE195=(()=>{
   world.visible=actors.visible=!lower
   // 네 층 모두 진짜 모형(가운데 층 하나만 고르지 않음, 광수 12/24 밀고 확대해도 안 바뀌게).
   // 세로 110 m 안으로 다가오면 미리 받아 두고(처음 켤 때는 안 받음), 받은 뒤에는 어느 배율에서도 그대로. 화면 밖 층은 안 그림.
-  if(world.visible&&size<110)for(const L of levels.values())nearModel(L)
+  if(world.visible&&size<110)for(const L of levels.values())if(!L.court||L.grp.visible)nearModel(L)
   for(const m of insideMats)m.color.setRGB(...TINT26[day]);
   for(const L of levels.values()){
    const {detail,stone,cover,coarse,light,h}=L
@@ -4130,6 +4147,11 @@ window.ANS_CLOSE195=(()=>{
    if(!world.visible)continue
    if(visible&&!L.real)realStrip(L)
    if(L.lobby){lobbySync(L);continue}
+   if(L.court){ // 중정 안쪽이 보이는 각도에서만(북쪽에서 볼 때는 높은 지붕이 가림)
+    const near=L.near&&typeof L.near==='object',c=Math.cos(angle)
+    L.grp.visible=inView(h)&&pitch>(c>.5?-1:c>-.5?.15:.4)
+    if(near)L.near.visible=true;if(L.real&&typeof L.real==='object')L.real.visible=!near;continue
+   }
    if(L.staff){ // 두 층이 다 와야 함께 바꿈
     const all=window.ANS_STAFF26[14]&&window.ANS_STAFF26[15],near=L.near&&typeof L.near==='object',seen=!!all&&inView(h)
     L.grp.visible=seen;if(near)L.near.visible=true;if(L.real&&typeof L.real==='object')L.real.visible=!near;continue
@@ -4156,6 +4178,11 @@ window.ANS_CLOSE195=(()=>{
  for(const n of [14,15]){
   const grp=new T.Group(),h=JYP_DATA.levels[n-1];grp.position.set(260,h,18);world.add(grp)
   levels.set(n+'F',{id:n+'F',grp,live:new T.Group(),h,staff:n,real:null,near:null})
+ }
+ // 8·9·10층: 중정 쪽 돌벽을 뚫어 매장·복도가 바로 보임(광수 12/25 "뚫어"). 유리 없음. 구멍·바닥판 옆면·난간은 building.js
+ for(const n of [8,9,10]){
+  const grp=new T.Group(),h=JYP_DATA.levels[n-1];grp.position.set(260,h,18);world.add(grp)
+  levels.set(n+'F',{id:n+'F',grp,live:new T.Group(),h,court:true,real:null,near:null})
  }
  return {sync,hide,tick,ready:()=>Promise.resolve(true),room:key=>levels.get(key),info:()=>({active:[...levels.keys()],mode:'real',error:'',motion:actors.visible})}
 })()
