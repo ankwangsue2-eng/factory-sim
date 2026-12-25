@@ -21,6 +21,7 @@ CHECKS=[
  ('받침과 상품',['node','tools/goods_anchor_check.js'],'마네킹·상품이 받침 밖, 빈 받침',r'어긋남 (\d+)건',0),
  ('매대 앞',['node','tools/goods_front_check.js'],'마네킹 받침이 매대 손님 쪽 앞 0.9 m를 막은 곳(2~10층)',r'막힘 (\d+)곳',0),
  ('승강기 겹침',['node','tools/lift_face_check.cjs'],'깜빡이는 겹친 면',r'모두 (\d+) 건',0),
+ ('유리 안 자료',['python3','tools/inside_bin_check.py'],'유리 안 실내 자료 칸 자리·깨진 유리 세모',r'어긋남 (\d+)건',0),
 ]
 def one(c):
  n,cmd,what,rx,ok=c;t=time.time()
