@@ -38,14 +38,17 @@ def raster(u,v,z,ids,buf,idb):
                 d=z[t,0]*(1-w1-w2)+z[t,1]*w1+z[t,2]*w2
                 if d<buf[j,i]:buf[j,i]=d;idb[j,i]=ids[t]
 def visible(P,occ,az,px=.05,pitches=(.085,.17,.275,.45,.75)):
-    n=len(P);seen=np.zeros(n,'i8');Q=np.concatenate([P,occ]);ids=np.arange(len(Q)).astype('i4');ids[n:]=-2
+    """→ 보인 화소 수, 방향 표(45도씩 8칸, 칸마다 ±30도에서 한 번이라도 보이면 1비트)"""
+    n=len(P);seen=np.zeros(n,'i8');msk=np.zeros(n,'u1');Q=np.concatenate([P,occ]);ids=np.arange(len(Q)).astype('i4');ids[n:]=-2
     x,y,h=Q[...,0]-40,Q[...,1]-33,Q[...,2]
     for p in pitches:
         for a in az:
             u=x*math.cos(a)+y*math.sin(a);f=-x*math.sin(a)+y*math.cos(a);v=h*math.cos(p)+f*math.sin(p);z=f*math.cos(p)-h*math.sin(p)
             u=(u/px).astype('f4');v=(v/px).astype('f4');u-=u.min();v-=v.min();b=np.full((int(v.max())+2,int(u.max())+2),1e9,'f4');idb=np.full(b.shape,-1,'i4')
-            raster(u,v,z.astype('f4'),ids,b,idb);seen+=np.bincount(idb[idb>=0],minlength=n)[:n]
-    return seen
+            raster(u,v,z.astype('f4'),ids,b,idb);k_=np.bincount(idb[idb>=0],minlength=n)[:n];seen+=k_
+            for q in range(8):
+                if abs((a-q*math.pi/4+math.pi)%(2*math.pi)-math.pi)<math.pi/6+.01:msk[k_>0]|=1<<q
+    return seen,msk
 @nb.njit(cache=True)
 def voxel(P,g,o,s):
     nx,ny,nz=g.shape
@@ -297,7 +300,7 @@ def posters(P,N,bn,m,say):
             if not cl or v.min()>cl[-1][1]+.2:cl.append([v.min(),v.max(),P[i][:,2].min(),P[i][:,2].max(),float(P[i,0,:2]@n),i])
             else:c=cl[-1];c[1]=max(c[1],v.max());c[2]=min(c[2],P[i][:,2].min());c[3]=max(c[3],P[i][:,2].max())
         q+=[(c[0],c,n,r) for c in cl if c[1]-c[0]>1.2 and c[3]-c[2]>1.2]
-    q.sort(key=lambda x:x[0]);T_=[('모네와 인상파의','물·풍경','큰 전시실',(38,74,92),(126,164,160),(222,196,150)),('조선 사람들의','하루','작은 전시실 1',(92,48,38),(196,120,78),(238,214,170)),('우리','강산','작은 전시실 3',(40,70,58),(112,142,104),(226,214,178)),('빛과','움직임','미디어아트관',(44,40,78),(118,98,160),(236,188,140))]
+    q.sort(key=lambda x:x[0]);T_=[('모네와 인상파의','물·풍경','작은 전시실 3',(38,74,92),(126,164,160),(222,196,150)),('조선 사람들의','하루','작은 전시실 1',(92,48,38),(196,120,78),(238,214,170)),('우리','강산','큰 전시실',(40,70,58),(112,142,104),(226,214,178)),('빛과','움직임','미디어아트관',(44,40,78),(118,98,160),(236,188,140))]
     for i,(_,w,n,rt) in enumerate(q):
         A_,B_,room,c0,c1,c2=T_[i%4];sc=512;W_=int((w[1]-w[0])*sc);H_=int((w[3]-w[2])*sc);I=Image.new('RGB',(W_,H_),c0);D_=ImageDraw.Draw(I);u=min(W_/10,H_/9.1)
         D_.rectangle([0,H_*.60,W_,H_*.80],fill=c1);D_.rectangle([0,H_*.80,W_,H_],fill=c2);D_.ellipse([W_-u*4.2,H_*.42,W_-u*1.2,H_*.42+u*3],fill=c2);D_.rectangle([0,H_*.60,W_,H_*.80],fill=c1)
@@ -393,12 +396,12 @@ def bake(k):
     if k in D.COURT:occ.append(np.array([t for p_,q_ in closed(k) for t in([[*p_,-.1],[*q_,-.1],[*q_,Z]],[[*p_,-.1],[*q_,Z],[*p_,Z]])],'f4'))
     if k in('14F','15F'): # 직원 방 앞 가림벽(유리 0.3 m 안) 뒤는 안 보임
         occ.append(np.array([t for sk_ in survey(k)[3] for p_,q_ in zip(sk_,sk_[1:]) for t in([[*p_,0],[*q_,0],[*q_,3.2]],[[*p_,0],[*q_,3.2],[*p_,3.2]])],'f4'))
-    seen=visible(P,np.concatenate(occ),c.get('az',ROUND))
+    seen,msk=visible(P,np.concatenate(occ),c.get('az',ROUND))
     key=np.unique(np.round(P.reshape(-1,3)*200).astype('i8')@np.array([1,40000,1600000000]),return_inverse=True)[1].reshape(-1,3)
     strong=seen>=c.get('least',3);kv=np.zeros(key.max()+1,bool);kv[key[strong].ravel()]=True;line=np.array([bool(re.search('계단|난간',a_['name'])) for a_ in inf])[M] # 가는 난간·손잡이는 조금만 보여도 통째로(끊겨 떠 보이지 않게)
     vis=strong|line&(seen>0)|line&(ar<.02)&kv[key].any(1)|(seen>0)&(((kv[key].sum(1)==3)&(seen>1))|(ar>.02))
     mt=mates(P,N,M);vis|=vis[mt]&(ar>.03) # 네모의 반쪽만 남지 않게
-    say('보이는 세모',int(vis.sum()),'/',len(P));P,col,al,N,ar,M,seen,on=[x[vis] for x in(P,col,al,N,ar,M,seen,on)]
+    say('보이는 세모',int(vis.sum()),'/',len(P));msk|=msk[mt];msk[msk==0]=255;P,col,al,N,ar,M,seen,on,msk=[x[vis] for x in(P,col,al,N,ar,M,seen,on,msk)]
     def cg(t,b,col):
         u=np.clip(b[:,0]*G,0,G);v=np.clip(b[:,1]*G,0,G);iu=np.minimum(np.floor(u+1e-6),G-1).astype(int);iv=np.clip(np.minimum(np.floor(v+1e-6),G-1-iu),0,None).astype(int);fu=u-iu;fv=v-iv;T=np.zeros((G+2,G+2),int)
         for (x,y),z in BI.items():T[x,y]=z
@@ -436,12 +439,13 @@ def bake(k):
                     c0=S1[q].min()+S1[q].max()
                     for j in q:
                         i,bd,_=g_[j];T_=P[i].copy();T_[:,:2]+=(c0-2*S1[j])[:,None]*tn+bn*(bd-.045);ad.append(T_);src.append(i)
-            P=np.concatenate([P,np.array(ad,'f4')]);col,al,N,ar,M,on=[np.concatenate([x_,x_[src]]) for x_ in(col,al,N,ar,M,on)];seen=np.concatenate([seen,np.full(len(src),4000)]);P=tuck(P);say('밖에도 보이는 그림',len(src))
+            P=np.concatenate([P,np.array(ad,'f4')]);col,al,N,ar,M,on=[np.concatenate([x_,x_[src]]) for x_ in(col,al,N,ar,M,on)];seen=np.concatenate([seen,np.full(len(src),4000)]);msk=np.concatenate([msk,np.full(len(src),255,'u1')]);P=tuck(P);say('밖에도 보이는 그림',len(src))
     def cell32(i): # 잔무늬 없는 세모를 그림 칸으로(짝이 그림일 때)
         yy,xx=np.mgrid[0:32,0:32];b=np.stack([xx.ravel()/30.,yy.ravel()/30.],1);e_=b.sum(1);b=np.where((e_>1)[:,None],b/np.maximum(e_,1e-6)[:,None],b)
         return np.concatenate([np.clip(enc(cg(np.full(1024,i),b,col))*255,0,255).reshape(32,32,3),np.full((32,32,1),255)],2).astype('u1')
     if po_:
         q_=len(P);sr=[a_[2] for a_ in po_];T_=np.array([a_[0] for a_ in po_]);P=np.concatenate([P,T_.astype('f4')]);N=np.concatenate([N,[[*a_[1],0] for a_ in po_]]);ar=np.concatenate([ar,np.linalg.norm(np.cross(T_[:,1]-T_[:,0],T_[:,2]-T_[:,0]),axis=1)/2]);col=np.concatenate([col,np.array([a_[4] for a_ in po_])[:,None].repeat(len(BARY),1)]).astype('f4');al,M=[np.concatenate([x_,x_[sr]]) for x_ in(al,M)];on=np.concatenate([on,np.full(len(sr),-1)]);seen=np.concatenate([seen,np.full(len(sr),9000)]);paint={q_+i:a_[3] for i,a_ in enumerate(po_)}
+    if len(msk)<len(P):msk=np.concatenate([msk,np.full(len(P)-len(msk),255,'u1')])
     mate=mates(P,N,M);art,auv,aim=atlas(k,d,info,on,seen,say,mate,paint,lambda i:cell32(i),np.stack([np.linalg.norm(P[:,(i+2)%3]-P[:,(i+1)%3],axis=1) for i in range(3)],1).argmax(1),ar)
     # 벽·문·상판처럼 넓고 평평한 면: 빛과 칠을 면 하나에 곧은 기울기 하나로
     gp_=planes(P,N,ar,M);ng=gp_.max()+1;big=np.bincount(gp_,ar)[gp_]>.05
@@ -487,8 +491,8 @@ def bake(k):
             bb=B.reshape(-1,2);t3=np.repeat(tid,3);uv=auv[t3,0]*(1-bb.sum(1))[:,None]+auv[t3,1]*bb[:,:1]+auv[t3,2]*bb[:,1:];pi=np.round(Q*300).astype('i4');kk=np.concatenate([pi,np.round(uv*65535).astype('i4'),np.round(np.sqrt(np.clip(fl_,0,1))*255/6).astype('i4')[:,None]],1)
             _,first,inv=np.unique(kk,axis=0,return_index=True,return_inverse=True);np.savez(d/fname,p=pi[first],uv=np.round(uv[first]*65535).astype('u2'),f=np.clip(fl_[first],0,1),i=inv.reshape(-1,3));say(fname,'꼭짓점',len(first),'세모',len(tid));return
         pi=np.round(Q*300).astype('i4');kk=np.concatenate([pi,np.round(np.sqrt(rgb)*255/11).astype('i4')],1);_,first,inv=np.unique(kk,axis=0,return_index=True,return_inverse=True);ix=inv.reshape(-1,3)
-        ix=ix[(ix[:,0]!=ix[:,1])&(ix[:,1]!=ix[:,2])&(ix[:,0]!=ix[:,2])];uq,fi=np.unique(ix.ravel(),return_index=True);uq=uq[np.argsort(fi)];od=np.full(len(first),-1);od[uq]=np.arange(len(uq));ix=od[ix];vs=first[uq]
-        np.savez(d/fname,p=pi[vs],c=rgb[vs],i=ix);say(fname,'꼭짓점',len(vs),'세모',len(ix))
+        ok_=(ix[:,0]!=ix[:,1])&(ix[:,1]!=ix[:,2])&(ix[:,0]!=ix[:,2]);ix=ix[ok_];mk=msk[tid[ok_]];uq,fi=np.unique(ix.ravel(),return_index=True);uq=uq[np.argsort(fi)];od=np.full(len(first),-1);od[uq]=np.arange(len(uq));ix=od[ix];vs=first[uq]
+        np.savez(d/fname,p=pi[vs],c=rgb[vs],i=ix,m=mk);say(fname,'꼭짓점',len(vs),'세모',len(ix))
     build(~art,c['edge'],c['fine'],'near.npz');build(art,c['edge'],c['edge'],'art.npz',True)
     q=np.zeros(len(P),bool);q[np.argsort(-seen)[:c['far']]]=True;build(q,1e9,1e9,'far.npz')
     # 바닥 그림 = 층 보기 바닥 × 빛
@@ -512,12 +516,13 @@ def write(name,parts):
         p=[];c=[];i=[];n=0
         for k,f in zip(parts,fs):q=np.load(W/k/f'{kind}.npz');z=q['p'].copy();z[:,2]+=round((f['lv']-base)*300);p.append(z);c.append(q['c']);i.append(q['i']+n);n+=len(z)
         p,c,i=map(np.concatenate,(p,c,i));ex=b'';J_={'floors':floors}
+        if parts[0]!='1F' and not parts[0].startswith('cafe'):mk=np.load(W/parts[0]/f'{kind}.npz')['m'].tobytes();ex=mk+b'\0'*(-len(mk)%4);J_['side']=1 # 방향 표: 지금 보는 쪽에서 안 보이는 세모는 안 그림
         if parts[0] in D.COURT:J_['ceil']=3.6
         if kind=='near':
             q=np.load(W/parts[0]/'art.npz')
             if len(q['i']):
                 ap=np.stack([q['p'][:,0],q['p'][:,2],-q['p'][:,1]],1).astype('<i2').tobytes();ap+=b'\0'*(-len(ap)%4);small=len(q['p'])<65536
-                ex=ap+q['uv'].astype('<u2').tobytes()+(lambda x:x+b'\0'*(-len(x)%4))(np.round(np.sqrt(q['f'])*255).astype('u1').tobytes())+q['i'].astype('<u2' if small else '<u4').tobytes();J_['art']=[len(q['p']),len(q['i'])]
+                ex+=ap+q['uv'].astype('<u2').tobytes()+(lambda x:x+b'\0'*(-len(x)%4))(np.round(np.sqrt(q['f'])*255).astype('u1').tobytes())+q['i'].astype('<u2' if small else '<u4').tobytes();J_['art']=[len(q['p']),len(q['i'])]
             ex+=b'\0'*(-len(ex)%4) # 유리 칸도 4의 배수에서 시작(그림 번호 칸 끝을 안 채워 2바이트 밀렸음, 12/25)
             q=np.load(W/parts[0]/'glass.npz')
             if len(q['i']) and len(q['p'])<65536:
