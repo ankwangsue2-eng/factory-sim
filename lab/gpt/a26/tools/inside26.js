@@ -29,7 +29,7 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
  let cap=1<<16,pos=new Float32Array(cap*9),uv=new Float32Array(cap*6),col=new Uint8Array(cap*9),mi=new Uint16Array(cap),ci=new Uint32Array(cap),n=0;const jobs=[];
  const grow=()=>{cap*=2;const g=(A,c)=>{const x=new A.constructor(cap*c);x.set(A);return x};pos=g(pos,9);uv=g(uv,6);col=g(col,9);mi=g(mi,1);ci=g(ci,1)};
  const vis=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
- const bad=[],hi=[];
+ const bad=[],hi=[],k0F=k==='1F',CAP=k0F?3e6:8e6; // 1층은 물건이 많아 메모리를 아낌(문으로 보이는 곳만)
  const save=async()=>{await post('pos.bin',pos.slice(0,n*9));await post('uv.bin',uv.slice(0,n*6));await post('col.bin',col.slice(0,n*9));await post('mi.bin',mi.slice(0,n)); await post('ci.bin',ci.slice(0,n)); await post('info.json',JSON.stringify({raw,n,lv,info,bad,hi,bay:ANS17.bay}));};
  for(const [ti,ty] of TILES.entries()){if(ti)await go(ty);jobs.length=0;
  q.C.scene.traverse(o=>{if(!o.isMesh||!vis(o))return;
@@ -100,7 +100,7 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
    const c=ci[n],x0=c%COLS*8,y0=(c/COLS|0)*8;let lo=[255,255,255],top=[0,0,0],op=0,tot=0
    for(let y=0;y<7;y++)for(let x=0;x+y<7;x++){const q=((y0+y)*W8+x0+x)*4;tot++;if(buf[q+3]<128)continue;op++;for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],buf[q+k]);top[k]=Math.max(top[k],buf[q+k])}}
    if(op<3||Math.max(top[0]-lo[0],top[1]-lo[1],top[2]-lo[2])<26&&op===tot)continue
-   const a=n*9;if(Math.max(pos[a+2],pos[a+5],pos[a+8])<.05)continue // 바닥은 따로 그림이 있음
+   const a=n*9;if(k0F&&(pos[a+1]>12||Math.abs(pos[a]-40)>14))continue;if(Math.max(pos[a+2],pos[a+5],pos[a+8])<.05)continue // 바닥은 따로 그림이 있음
    const d=(i,j)=>Math.hypot(pos[a+i]-pos[a+j],pos[a+i+1]-pos[a+j+1],pos[a+i+2]-pos[a+j+2]),L=Math.max(d(0,3),d(3,6),d(6,0)),l=[d(0,3),d(3,6),d(6,0)],h=(l[0]+l[1]+l[2])/2,area=Math.sqrt(Math.max(0,h*(h-l[0])*(h-l[1])*(h-l[2])))
    if(area<.006)continue
    const C=L>1.6?256:L>.8?128:L>.4?64:32;if(!cls.has(C))cls.set(C,[]);cls.get(C).push([n,c,area])
@@ -108,9 +108,9 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
   for(const [C,list] of cls){
    list.sort((a,b)=>b[2]-a[2]);let P2,K2=ki,at
    if(o.isInstancedMesh){ // 벌×세모를 통째로(너무 많으면 큰 것부터)
-    const I2=new Set(),T2=new Set(),keep=[];for(const q of list){const i=q[1]/nt|0,t=q[1]%nt;const ni=I2.size+(I2.has(i)?0:1),nn=T2.size+(T2.has(t)?0:1);if(ni*nn*C*C>8e6)continue;I2.add(i);T2.add(t);keep.push([q[0],i,t])}
+    const I2=new Set(),T2=new Set(),keep=[];for(const q of list){const i=q[1]/nt|0,t=q[1]%nt;const ni=I2.size+(I2.has(i)?0:1),nn=T2.size+(T2.has(t)?0:1);if(ni*nn*C*C>CAP)continue;I2.add(i);T2.add(t);keep.push([q[0],i,t])}
     const ia=[...I2],ta=[...T2];K2=ia.map(i=>ki[i]);P2=ta.flatMap(t=>[s+t*3,s+t*3+1,s+t*3+2]);const im=new Map(ia.map((v,i)=>[v,i])),tm=new Map(ta.map((v,i)=>[v,i]));at=keep.map(([n,i,t])=>[n,im.get(i)*ta.length+tm.get(t)])
-   }else{const L2=list.slice(0,8e6/C/C|0);P2=L2.flatMap(q=>[kt[q[1]],kt[q[1]]+1,kt[q[1]]+2]);at=L2.map((q,i)=>[q[0],i])}
+   }else{const L2=list.slice(0,CAP/C/C|0);P2=L2.flatMap(q=>[kt[q[1]],kt[q[1]]+1,kt[q[1]]+2]);at=L2.map((q,i)=>[q[0],i])}
    const N2=4096/C,b2=bake(id,o,m,P2,K2,C,N2);if(!b2)continue
    await post('hi_'+id+'_'+C+'.bin',b2);hi.push({id,C,cols:N2,at})
   }

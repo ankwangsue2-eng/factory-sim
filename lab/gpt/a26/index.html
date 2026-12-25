@@ -2870,7 +2870,8 @@ for(const k of ['commons','floor-8F','facility27','floor-11F','floor-12F'])PACK2
 for(const k of ['commons','floor-2F','floor-3F','floor-7F','floor-8F','floor-9F','floor-14F','retail-fashion','retail-lower','retail-market','market'])PACK26[k]=packV26(k)+'i2c'/* 12/25 눈검사 I2: 두 모양 섞는 점무늬 없앰, 13층 갈색 큰 네모·벽 두 색 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r49'/* r49 합침 */
 PACK26.building=packV26('building')+'gl4';PACK26.commons=packV26('commons')+'gl3'/* 12/25 유리: 정문 뒤 로비·난간 맑은 유리 */;
-Object.assign(PACK26,{'inside-1F': '263f9130b0', 'inside-16F': '26e08aa314', 'inside-7F': '2633645ccb', 'inside-11F': '26bebd461a', 'inside-17F': '26e06e23db', 'inside-14F': '26beb5b5d2', 'inside-15F': '2648d98b49'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
+Object.assign(PACK26,{'inside-1F': '269e8dd4f0', 'inside-16F': '26e6224ce7', 'inside-7F': '26d6cc2ebe', 'inside-11F': '26cac98e8d', 'inside-17F': '261c5c283a', 'inside-14F': '26319bbde7', 'inside-15F': '26c0818d88'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
+PACK26.building=packV26('building')+'g6'/* 유리 턱을 처마에 닿는 자리까지 비스듬히 자름 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r50'/* r50 합침 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'market', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r51'/* r51 합침 */
 for(const k of ['commons','floor-1F','floor-2F','floor-3F','floor-4F','floor-5F','facility27','market','escalator26'])PACK26[k]=packV26(k)+'i1b'/* 12/25 눈검사 I1 */
@@ -2916,9 +2917,12 @@ for(const k of ['commons','parking','retail-upper','floor-14F','floor-15F','floo
 for(const k of ['commons', 'floor-14F', 'floor-15F', 'floor-16F', 'floor-17F', 'parking', 'retail-upper'])if(PACK26[k])PACK26[k]+='r71'/* r71 합침 */
 for(const k of ['mannequin26','facility26','floor-8F','floor-10F'])PACK26[k]=packV26(k)+'i1m'/* 12/25 I1: 마네킹·상품·기계 자리를 받침에서 읽음 */
 for(const k of ['parking'])PACK26[k]=packV26(k)+'i2k'/* 12/25 눈검사 I2: 소방 관 줄을 표지에서 비킴 */
+for(const k of ['commons','market','floor-2F','floor-3F','floor-5F','floor-7F','floor-14F'])PACK26[k]=packV26(k)+'i1n'/* 12/25 I1: 식물은 배율·층에 상관없이 한 모양, 매대 앞 0.9 m, 낮은 신발 거울 의자 끝 */
 for(const k of ['commons', 'facility26', 'floor-10F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'floor-6F', 'floor-7F', 'floor-8F', 'floor-9F', 'mannequin26', 'market', 'parking'])if(PACK26[k])PACK26[k]+='r72'/* r72 합침 */
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r73'/* r73 합침 */
-for(const k of ['commons','building','floor-1F'])PACK26[k]=packV26(k)+'ct3'/* 12/25 중정 벽선 */
+for(const k of ['building'])if(PACK26[k])PACK26[k]+='r74'/* r74 합침 */
+for(const k of ['commons', 'floor-14F', 'floor-2F', 'floor-3F', 'floor-5F', 'floor-7F', 'market'])if(PACK26[k])PACK26[k]+='r76'/* r76 합침 */
+for(const k of ['commons','building','floor-1F'])PACK26[k]=packV26(k)+'ct4'/* 12/25 중정 벽선 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
