@@ -6129,6 +6129,15 @@ function service12(C,terrace){
       F.exit(50.572,44,19.46,'E')
     }
     core('roof',h,level,exterior);westCore(h,level,exterior);
+    // 환기 샤프트 C-PS(1~4층, 도면 x 57.5~60 · y 58~62, 중정 북동 모서리 벽 뒤)의 끝: 4층 마당 쪽 벽 앞 낮은 환기 출구(12/25 vertical_check — 전에는 나오는 곳이 없었음).
+    // 벽선(59.1,59)~(57.89,60)에 나란히 붙인 1.2×0.45 m · 높이 0.88 m 쇠살 통. 동쪽 문(y 54)에서 4 m 넘게 떨어짐. 정원 쪽 벽선(COURT26)은 건드리지 않음.
+    if(level===4){
+      layer('roof');
+      const VENT_CPS26={x:58.339,y:59.311,a:Math.atan2(.637,-.771),w:1.2,d:.45};const {x:vx,y:vy,a:va}=VENT_CPS26;
+      box(vx,vy,h,1.2,.45,.82,'#6f7a86',va);box(vx,vy,h,1.26,.51,.1,'#b9b4aa',va);
+      for(const z of [.22,.37,.52,.67])box(vx,vy,h+z,1.14,.47,.045,'#3a4148',va);
+      box(vx,vy,h+.82,1.28,.53,.06,'#8b8f93',va);
+    }
     westStore198(h,level,exterior);
     if(exterior)return;
     if(level===4||level===6){layer('roof');audit.wc.push(...wc13(C,'terrace'+level,h));layer('roof');

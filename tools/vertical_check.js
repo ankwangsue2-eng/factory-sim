@@ -219,6 +219,11 @@ for(const [key,by] of Object.entries(CORE)){
   const on=lanes.find(q=>v.b[0]<q[1]&&v.b[2]>q[0]&&v.b[1]<q[3]&&v.b[3]>q[2]);if(on)add('환기',r.n,'땅',`환기 탑 ${f2(v.b)} 이 차로·주차 칸 ${f2(on)} 위`,1)
   if(V)console.log('환기 탑',r.n,'샤프트에서',d.toFixed(1),'m')}
 }
+// ── 9-2. 1~4층 환기 샤프트(C-PS)는 4층 마당 쪽에 환기 출구가 있는가(commons.js VENT_CPS26, 샤프트에서 2 m 안) ──
+{const m=commons.match(/VENT_CPS26=\{x:([\d.]+),y:([\d.]+)/),c=CORE['shaft|C-PS.환기 샤프트']?.['4F']?.box;seen('환기')
+ if(!m||!c)add('환기','C-PS','4F','환기 샤프트 C-PS 의 4층 마당 환기 출구(VENT_CPS26)가 없음',1)
+ else{const X=260+ +m[1],Z=18- +m[2],d=Math.hypot(Math.max(0,c[0]-X,X-c[2]),Math.max(0,c[1]-Z,Z-c[3]));if(d>2)add('환기','C-PS','4F',`환기 출구가 샤프트에서 ${d.toFixed(1)} m`,d)}
+}
 // ── 10. 지하 주차장 경사로와 마당의 트인 경사로: 땅과 만나는 곳, 굴 입구 깊이가 같은가 ──
 {const num=k=>{const m=building.match(new RegExp('const '+k+'=R\\(([-\\d.]+),([-\\d.]+),([-\\d.]+),([-\\d.]+)\\),'+k.replace('HOLE','D')+'=([\\d.]+)'));return m&&m.slice(1).map(Number)}
  const at=(pts,ax,v)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if((a[ax]-v)*(b[ax]-v)<=0&&a[ax]!==b[ax])return a[2]+(b[2]-a[2])*(v-a[ax])/(b[ax]-a[ax])}return null}
