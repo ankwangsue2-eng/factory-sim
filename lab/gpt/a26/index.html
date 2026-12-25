@@ -2251,9 +2251,10 @@ function shaft({id,level,box,north,launch,first,steps,going,up,down,open=0,openE
  return {level,id,box,north,horizontal:false,fromFloor:false,point,rect,L,B,Y:0,up:u||null,down:d,width,clear:r4(width),center,hand:1.065,launch,open,openEnd,
   holes:d?[rect(first,-half,end,half)]:[],yaw:north?PI:0,own:true}
 }
-// 안쪽 치수(도면 y): 서쪽 카페 계단 55.42~61.46, 영화관·중정 계단 51.95~47.85(승강기 옆 바닥에서 남쪽으로 오름)
+// 12/25: 서쪽 카페 계단은 13단 2줄(북쪽 끝 61.46, 휜 외벽을 뚫고 복도로 1.8 m 나옴) → 영화관 계단과 같은 7단 4줄. 폭·층계참 1.31 m·문·오르내림 층은 그대로
+// 안쪽 치수(도면 y): 서쪽 카페 계단 55.42~59.84, 영화관·중정 계단 51.95~47.85(승강기 옆 바닥에서 남쪽으로 오름)
 const wells={
- west:{id:'W',level:'4F',box:[282.565,-43.565,285.435,-37.315],north:false,launch:-1,first:1.595,steps:13,going:.27},
+ west:{id:'W',level:'4F',box:[282.565,-41.94,285.435,-37.315],north:false,launch:-1,first:1.595,steps:7,going:.27},
  cinema:{id:'C',level:'4F',box:[307.54,-34.055,310.41,-29.745],north:true,launch:1,first:1.355,steps:7,going:.27,open:-1,openEnd:true}
 }
 // 위쪽 참에서 위층으로 이어지는 계단을 몇 단 보일지: 벽을 잘라 보이는 높이(3.6 m)까지
@@ -2923,6 +2924,8 @@ for(const k of ['building'])if(PACK26[k])PACK26[k]+='r74'/* r74 합침 */
 for(const k of ['commons', 'floor-14F', 'floor-2F', 'floor-3F', 'floor-5F', 'floor-7F', 'market'])if(PACK26[k])PACK26[k]+='r76'/* r76 합침 */
 for(const k of ['commons','building','floor-17F'])PACK26[k]=packV26(k)+'sm1'/* 12/25 안팎 맞춤 I2 */
 for(const k of ['commons','building'])PACK26[k]=packV26(k)+'op1'/* 12/25 16:01 뚫어: 8·9·10·16층 중정 쪽 I2 */
+for(const k of ['commons','building','floor-1F'])PACK26[k]=packV26(k)+'ct4'/* 12/25 중정 벽선 */
+for(const k of ['building', 'commons', 'floor-1F'])if(PACK26[k])PACK26[k]+='r77'/* r77 합침 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')

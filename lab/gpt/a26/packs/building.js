@@ -6022,8 +6022,11 @@ function drain24(vc){
     for(const [w,col,dz] of [[.115,'#A9ADAF',0],[.075,'#2F3336',.002]]){const P=(s,t)=>W(x0+ux*s+vx*t,y0+uy*s+vy*t,F+dz);quad(P(0,-w),P(L,-w),P(L,w),P(0,w),col)}
     for(let s=.05;s<L;s+=.05){const P=(t)=>W(x0+ux*s+vx*t,y0+uy*s+vy*t,F+.004);const a=P(-.075),b=P(.075);quad([a[0]-ux*.008,a[1],a[2]+uy*.008],[a[0]+ux*.008,a[1],a[2]-uy*.008],[b[0]+ux*.008,b[1],b[2]-uy*.008],[b[0]-ux*.008,b[1],b[2]+uy*.008],'#8E9498')}
     st.trench_m+=L};
-  trench(20.6,12,20.6,37.1);trench(20.6,37.6,20.6,59);trench(59.4,14,59.4,37.1);trench(59.4,37.6,59.4,59);trench(22.5,37.1,57.5,37.1);trench(24.5,13.0,55.5,13.0);
-  for(const [x,y] of [[24.0,9.0],[55.5,8.8]]){rbox(vc,x,y,F-.002,.36,.36,.004,'#A9ADAF');rbox(vc,x,y,F,.3,.3,.004,'#2F3336');for(let k=-2;k<=2;k++)rbox(vc,x+k*.055,y,F+.002,.012,.28,.003,'#8E9498');st.drains++}
+  // 홈·바닥 배수구 끝은 중정 벽선(D.inner)에서 멈춤: 곧게 늘어져 남쪽 휜 벽 밑으로 복도까지 나와 있었음(12/25)
+  const endY=(x,north)=>{const r=[];for(let i=0;i<D.inner.length;i++){const a=D.inner[i],b=D.inner[(i+1)%D.inner.length];if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0])r.push(a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]))}return north?Math.max(...r)-.06:Math.min(...r)+.06};
+  for(const x of [20.6,59.4]){const e=x+(x<40?-.12:.12);trench(x,endY(e,false),x,37.1);trench(x,37.6,x,endY(e,true))}
+  trench(22.5,37.1,57.5,37.1);trench(24.5,13.0,55.5,13.0);
+  for(const [x,y] of [[24.9,12.0],[53.6,14.0]]){rbox(vc,x,y,F-.002,.36,.36,.004,'#A9ADAF');rbox(vc,x,y,F,.3,.3,.004,'#2F3336');for(let k=-2;k<=2;k++)rbox(vc,x+k*.055,y,F+.002,.012,.28,.003,'#8E9498');st.drains++}
   for(const [x,y] of [[21.6,25],[21.6,50],[58.4,25],[58.4,50]]){rcyl(vc,x,y,F-.002,.2,.052,18,'#A9ADAF','#B7BCBF');rring(vc,x,y,F+.051,0,.15,18,'#2F3336');rring(vc,x,y,F+.052,.07,.085,18,'#8E9498');st.overflow++}
   const wq2=(A,B,h0,h1,nx,nz,col)=>{wallq(A,B,h0,h1,nx,nz,col);wallq(B,A,h0,h1,nx,nz,col)};/* 감기 방향 상관없이 바깥에서 보이게 */
   // 5) J24 · 빗물 수직관 겉모습: 수직관 12 중 중정 벽 속 8개(RL-W1~4·E1~4)는 벽 밑에 스테인리스 점검구(0.25×0.35 m)만 보임 — 관은 벽 속 PS
