@@ -4236,8 +4236,11 @@ function bay9(entry,q,room,level,uvs,audit) {
   }
   const base='#878983',frame='#54473b';
   group='passages';index=-1;
+  // 중정 다리 입구(x 20·60, y 23.5~28.5): 옆이 모두 난간이라 벽 없이 혼자 선 문틀·방화문이 됨 → 두지 않음(광수 12/25 "뚫어", 밖도 같음)
+  const bridge26=(x,y)=>abs(abs(x-40)-20)<.06&&y>23.4&&y<28.6;
   for(const q of p.walls){
    const [x0,y0]=q.a,[x1,y1]=q.b,L=hypot(x1-x0,y1-y0);
+   if(bridge26((x0+x1)/2,(y0+y1)/2))continue;
    place((x0+x1)/2,(y0+y1)/2,Math.atan2(y1-y0,x1-x0));
    if(q.kind==='glass_fire'){
     glazed(0,0,1.6,.8,3.2,.23);b(0,0,3.14,.8,.075,.06,base,steel);b(0,0,0,.8,.067,.057,base,steel)
@@ -4246,6 +4249,7 @@ function bay9(entry,q,room,level,uvs,audit) {
    }else b(0,0,0,L,.079,3.2,'#ded8cf','M08')
   }
   for(let q of p.doors){
+   if(bridge26(q.x??((q.a?.[0]??0)+(q.b?.[0]??0))/2,q.y??((q.a?.[1]??0)+(q.b?.[1]??0))/2))continue;
    if(q.typ==='pipe'){
     place(q.x,q.y);b(0,0,0,.7,.079,3.2,'#ded8cf','M08');b(0,.043,.402,.7,.016,1.03,base);b(0,.056,.413,.679,.011,1.008,'#e6e3df',steel);
     b(.27,.063,.87,.024,.019,.149,ink,null,0,18)

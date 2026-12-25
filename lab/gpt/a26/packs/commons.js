@@ -73,6 +73,8 @@ const PLAN = window.CINEMA_PLAN = Object.freeze({
 })
 // 12/25 광수 "안이랑 바깥이랑 오차 없이": 2~7층 중정 벽은 밖에서 보는 벽선(JYP_DATA.inner)을 그대로 씀.
 // 전에는 PLAN.boundary(타원+깎은 모서리)로 따로 서 있어 남쪽 모서리 3.1 m, 북쪽 모서리 1.2 m 어긋났음. 옛 선은 1층 로비 안쪽 마감과 자료 옮기기에만 씀.
+// 4층 마당 소화기(ABC)·소화전함(cab) 자리 [이름, 종류, x, y, 보는 쪽]. x<20 인 것은 백화점 복도 쪽 면에 붙음 → 복도 물건 놓기(COURT26.fit)가 피함
+const MOUNTS26=[["02w1","ABC",19.728,50.1,"W"],["02w2","ABC",19.728,29.45,"W"],["02w3","ABC",19.728,21.1,"W"],["02e1","ABC",59.985,48.5,"W"],["02e2","ABC",59.985,21.65,"W"],["03w","cab",19.728,23.85,"W"],["03x","ABC",30.05,39.894,"S"],["03e1","cab",59.985,37,"W"],["03e2","cab",59.985,23.85,"W"],["05a","ABC",49.95,39.894,"S"],["05l","ABC",25.81,7.364,"N"],["05r","ABC",54.19,7.364,"N"]]
 const COURT26=(()=>{
  const {hypot,sin,cos,atan2,min,max}=Math,old=PLAN.boundary,poly=[]
  const src=window.JYP_DATA.inner.map(([x,y])=>[x,y]).reverse()
@@ -100,6 +102,8 @@ const COURT26=(()=>{
   const B=path(line(f,true)),arcs=anchors(B)
   const gaps=f<4?[]:[[20,54,3],[60,54,3],[40,62,3.6],...(f===4?[[20,17,3],[60,17,3]]:[])]
   if(f<5)gaps.push([58.75,61.9,1.1])/* 샤프트 점검문 */
+  // 4층: 마당 소화전함·소화기가 서쪽 벽의 복도 쪽 면에 붙어 있음(MOUNTS26) → 그 앞에 의자·분리수거함을 두지 않음
+  const posts=f===4?MOUNTS26.filter(m=>m[2]<20).map(m=>[wallX(m[2],m[3])-.2,m[3],m[1]==='cab'?.41:.21]):[]
   for(const [a0,a1,b0,b1] of arcs){
    const rows=[]
    for(const list of [u.items,u.wallFire])for(const row of list||[]){
@@ -112,6 +116,7 @@ const COURT26=(()=>{
    rows.sort((p,q)=>p.s0-q.s0)
    const on=(x,y)=>{let s=B.find(x,y)[0];if(s<b0-3)s+=B.len;return s}
    for(const [x,y,w] of gaps){const k=y>60||x===58.75?{x,y,w}:port(x,y,w),s=on(k.x,k.y);if(s<b1+3)rows.push({s,hw:k.w/2+.3,fix:true})}
+   for(const [x,y,w] of posts){const s=on(x,y);if(s>b0-1&&s<b1+1)rows.push({s,hw:w/2+.3,fix:true})}
    // 꺾인 모서리에는 물건을 두지 않음
    line(f,true).forEach((p,i,P)=>{const a=P.at(i-1),b=P[(i+1)%P.length],t=Math.abs(sin(atan2(b[1]-p[1],b[0]-p[0])-atan2(p[1]-a[1],p[0]-a[0])));if(t<.3)return;const s=on(...p);if(s>b0&&s<b1)rows.push({s,hw:.3,fix:true})})
    rows.sort((p,q)=>p.s-q.s)
@@ -222,7 +227,7 @@ const COURT26=(()=>{
    if(o.isInstancedMesh){let hit=false;const m=new T.Matrix4(),w=new T.Matrix4()
     for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);w.multiplyMatrices(M,m);v.setFromMatrixPosition(w);const x=v.x,y=-v.z;if(v.y<h||insideIN(x,y)||OUT.find(x,y)[1]>.3||keep(f).some(K=>pin(x,y,K)))continue;m.makeScale(0,0,0);o.setMatrixAt(i,m);hit=true;info.inst++}
     if(hit)o.instanceMatrix.needsUpdate=true;continue}
-   if(g.userData.court26||o.isSkinnedMesh||/^S-OUT/.test(o.name))continue // 야외 화면은 벽감 안 제자리
+   if(g.userData.court26||o.userData.roof13||o.userData.spans195||o.isSkinnedMesh||/^S-OUT/.test(o.name))continue // 야외 화면은 벽감 안 제자리. 꼭짓점 번호표를 가진 모형(마당·카페)은 만들 때 trimIds로 자름
    B.copy(g.boundingBox).applyMatrix4(M);if(B.max.y<h)continue
    const q=[[B.min.x,-B.max.z],[B.max.x,-B.max.z],[B.max.x,-B.min.z],[B.min.x,-B.min.z]]
    if(q.every(p=>insideIN(...p)))continue
@@ -1473,13 +1478,11 @@ function passages(C,upperOnly=false){
  // Preserve lift shafts and the rounded escalator opening.
  const liner193=shape11(C,PLAN.boundary,[[27.5,36,7.6,10.2]],-.077,0,'#363133')
  const bores193=lifts18.survey('1F').shafts.map(({bay:[x,z,u,v]})=>[x-260,z-18,u-260,v-18])
- bores193.push([54.13,-12.67,58.27,-9.93])
  lifts18.cut(T,liner193.geometry,bores193)
  const arc=PLAN.boundary.slice(0,81),west=40-20*Math.sqrt(.99)
  const body=[[west,13],...arc.filter(([x,y])=>y<13),[80-west,13],[50,13],[50,11],[36.8,11],[36.8,12],[22.5,12],[22.5,13]]
  shape11(C,[[35,4],[45,4],[45,PLAN.arc(45)],...arc.filter(([x])=>x>35&&x<45).reverse(),[35,PLAN.arc(35)]],[],0,.25,'#d9c7a7')
  const ground18=shape11(C,body,[[27.5,36,7.6,10.2]],0,.36,'#d9c7a7')
- lifts18.cut(T,ground18.geometry,[[54.13,-12.67,58.27,-9.93]])
  for(let i=1;i<arc.length;i++){
   let [x,y]=arc[i-1],[u,v]=arc[i],a=Math.atan2(v-y,u-x),l=Math.hypot(u-x,v-y)
   if(x>53.9&&x<58.5)continue
@@ -6126,6 +6129,15 @@ function service12(C,terrace){
       F.exit(50.572,44,19.46,'E')
     }
     core('roof',h,level,exterior);westCore(h,level,exterior);
+    // 환기 샤프트 C-PS(1~4층, 도면 x 57.5~60 · y 58~62, 중정 북동 모서리 벽 뒤)의 끝: 4층 마당 쪽 벽 앞 낮은 환기 출구(12/25 vertical_check — 전에는 나오는 곳이 없었음).
+    // 벽선(59.1,59)~(57.89,60)에 나란히 붙인 1.2×0.45 m · 높이 0.88 m 쇠살 통. 동쪽 문(y 54)에서 4 m 넘게 떨어짐. 정원 쪽 벽선(COURT26)은 건드리지 않음.
+    if(level===4){
+      layer('roof');
+      const VENT_CPS26={x:58.339,y:59.311,a:Math.atan2(.637,-.771),w:1.2,d:.45};const {x:vx,y:vy,a:va}=VENT_CPS26;
+      box(vx,vy,h,1.2,.45,.82,'#6f7a86',va);box(vx,vy,h,1.26,.51,.1,'#b9b4aa',va);
+      for(const z of [.22,.37,.52,.67])box(vx,vy,h+z,1.14,.47,.045,'#3a4148',va);
+      box(vx,vy,h+.82,1.28,.53,.06,'#8b8f93',va);
+    }
     westStore198(h,level,exterior);
     if(exterior)return;
     if(level===4||level===6){layer('roof');audit.wc.push(...wc13(C,'terrace'+level,h));layer('roof');
@@ -7511,13 +7523,13 @@ const fitLine26=(()=>{
  const make=P=>{let s=0;const G=P.map(([x,y],i)=>{const [u,v]=P[(i+1)%P.length],l=hypot(u-x,v-y),g={x,y,u,v,l,s};s+=l;return g}).filter(g=>g.l>1e-6)
   return {G,len:s,find(x,y){let e=1e9,k=0,q=null;for(const g of G){const t=max(0,min(1,((x-g.x)*(g.u-g.x)+(y-g.y)*(g.v-g.y))/g.l/g.l)),X=g.x+t*(g.u-g.x),Y=g.y+t*(g.v-g.y),d=hypot(x-X,y-Y);if(d<e){e=d;k=g.s+t*g.l;q=[X,Y]}}return {d:e,s:k,q}}}}
  const get=()=>rings??=[make(window.JYP_DATA.outer),make(window.JYP_DATA.inner)]
- function fit(line,closed=true){
+ function fit(line,closed=true,tol=.04){
   const out=[],n=line.length
   for(let i=0;i<n;i++){
    const a=line[i],b=line[(i+1)%n];if(!closed&&i===n-1){out.push(out.at(-1)?.fit??a);break}
    let done=false
    for(const R of get()){
-    const p=R.find(a[0],a[1]),q=R.find(b[0],b[1]),l=hypot(b[0]-a[0],b[1]-a[1]);if(p.d>.04||q.d>.04||l<.02)continue
+    const p=R.find(a[0],a[1]),q=R.find(b[0],b[1]),l=hypot(b[0]-a[0],b[1]-a[1]);if(p.d>tol||q.d>tol||l<.02)continue
     let w=q.s-p.s;if(w>R.len/2)w-=R.len;if(w<-R.len/2)w+=R.len
     if(abs(w)>l*1.2+.02||abs(w)<.02)continue
     out.push([...p.q,...a.slice(2)])
@@ -7526,15 +7538,44 @@ const fitLine26=(()=>{
     if(!closed&&i===n-2)Object.defineProperty(out[out.length-1],'fit',{value:[...q.q,...b.slice(2)]})
     done=true;break
    }
-   if(!done)out.push(a)
+   if(!done){const p=tol>.04&&hypot(b[0]-a[0],b[1]-a[1])<.02&&get().map(R=>R.find(a[0],a[1])).find(p=>p.d<=tol);out.push(p?[...p.q,...a.slice(2)]:a)}
   }
   return out
  }
  // 바깥 곡선까지 거리와 그 자리 지붕 높이
+ // 바깥 곡선 (x,y)에서 둥근 처마(반지름 2.5 m)가 안으로 넘어가기 시작하는 높이. d = 안으로 들어온 거리
+ fit.eave=(x,y)=>{const P=window.JYP_DATA.outer;let e=1e9,h=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],u=b[0]-a[0],v=b[1]-a[1],l=u*u+v*v;if(l<1e-12)continue;const t=max(0,min(1,((x-a[0])*u+(y-a[1])*v)/l)),d=hypot(x-a[0]-t*u,y-a[1]-t*v);if(d<e){e=d;h=a[2]+t*(b[2]-a[2])}}
+  return {d:e,z:window.ANS17.up(h)-2.5}}
  fit.outer=(x,y)=>{const P=window.JYP_DATA.outer,R=get()[0],p=R.find(x,y);let e=1e9,h=0;for(const q of P){const d=hypot(q[0]-x,q[1]-y);if(d<e){e=d;h=q[2]}}return {d:p.d,top:h}}
+ // 곡선 위 가장 가까운 점(tol 안일 때만). court=true면 중정 곡선
+ fit.snap=(x,y,court,tol=.055)=>{const p=get()[court?1:0].find(x,y);return p.d<=tol?p.q:[x,y]}
+ // 겉벽·유리에 직각으로 닿는 칸막이벽: 휜 곡선이라 모서리가 겉면 밖으로 3~9 cm 나왔음 → 두 모서리가 모두 2 cm 안에 들도록 그 끝만 줄임
+ const outBy=(R,x,y,inner)=>{let c=false;const G=R.G;for(const g of G)if((g.y>y)!==(g.v>y)&&x<(g.u-g.x)*(y-g.y)/(g.v-g.y)+g.x)c=!c;const d=R.find(x,y).d;return c===inner?d:-d}
+ fit.out=(x,y)=>outBy(get()[0],x,y,false) // 바깥 곡선 밖으로 나온 거리(안이면 음수)
+ fit.trim=(x,y,a,len,depth,court)=>{
+  const c=Math.cos(a),s=Math.sin(a),e=[len/2,len/2],w=depth/2+.002,R=get(),thin=[0,0] // thin = 곡선과 거의 나란한 벽: 길이 대신 겉쪽 두께를 깎음
+  for(const [k,sign] of [[0,-1],[1,1]])for(const [r,inner] of court?[[R[0],false],[R[1],true]]:[[R[0],false]]){
+   const out=u=>max(...[-w,w].map(v=>outBy(r,x+c*u*sign-s*v,y+s*u*sign+c*v,inner)))
+   for(let n=0;n<4;n++){
+    const o=out(e[k]);if(o<=-.0195||o>.35)break
+    const slope=(o-out(e[k]-.05))/.05
+    if(slope<.4){
+     const side=outBy(r,x+c*e[k]*sign-s*w,y+s*e[k]*sign+c*w,inner)>=o-1e-6?1:0
+     if(o>.004)thin[side]=max(thin[side],min(depth-.05,o+.008))
+     const rest=o+.008-(depth-.05);if(rest>0)e[k]-=min(.4,rest/max(slope,.1)) // 다 깎아도 남으면 그만큼 끝을 줄임
+     break
+    }
+    e[k]-=min(.4,(o+.02)/slope)
+   }
+  }
+  const L=e[0]+e[1],m=(e[1]-e[0])/2
+  if(L<=.02)return [x,y,len,depth]
+  const v=(thin[0]-thin[1])/2 // 1 = +v 쪽을 깎음
+  return [x+c*m-s*v,y+s*m+c*v,L,max(.05,depth-thin[0]-thin[1])]
+ }
  fit.floor=data=>{if(data.fit26)return;data.fit26=true
   const O=window.COURT26_OPEN,r=O?.rows.find(r=>abs(r.lo-data.h)<.01&&r.f<16);stops=r?O.spans(r.f).flatMap(q=>[q[0],q.at(-1)]):[]
-  if(data.plate)data.plate=data.plate.map(p=>fit(p))
+  if(data.plate)data.plate=data.plate.map(p=>fit(p,true,.055)) // 15층은 옆 유리 앞에서 바닥만 5 cm 물러나 있었음
   if(data.solids)data.solids=data.solids.map(rs=>rs.map(p=>fit(p)))
   stops=[]}
  return fit
@@ -7912,6 +7953,7 @@ function section12(C,level){
  // the selected floor is supplied by the clipped exterior, so its display bays survive.
  function wall(x,y,a,len,depth,color=limestone,z0=0,outer=false){
   if(len<.004)return
+  if(!outer&&len>.03)[x,y,len,depth]=fitLine26.trim(x,y,a,len,depth,f>7)
   const done=markWall18(x,y,a,outer,len),H=wallTop18
   const from195=C.groups.slice.children.length
   box(x,y,z0,len+.005,depth,H-z0-.046,color,a)
@@ -8012,6 +8054,7 @@ function section12(C,level){
   // Terminate under the 30 mm jamb rather than clipping either passage.
   if(f===17&&wet&&((abs(x-73.2)<.001&&y>62.6&&y<67.8)||
      (abs(y-65.6)<.001&&x>71&&x<73.2)))L-=.01
+  if(!facade&&L>.03&&W>0)[x,y,L,W]=fitLine26.trim(x,y,a,L,W,true)
   const done=markWall18(x,y,a,facade),H=wallTop18
   let c=wet?'#E4DCCD':WALLS
   const shadow=abs(W)+.29
@@ -8286,7 +8329,7 @@ function section12(C,level){
     // 막힌 벽(메운 벽·개인실 벽) 앞에는 유리가 없으니 창틀 막대도 세우지 않음(12/25 눈검사 I2)
     const postY=y+(v-y)*t
     if(priv||postY>69&&postY<72.72/* 17층 팬트리 곡면 벽 */||!posts26.some(e=>hypot(x+(u-x)*t-e.x,postY-e.y)<=e.L/2+.05))continue
-    box(x+(u-x)*t,y+(v-y)*t,z0,.07,.09,z1-z0,'#6B5A48',a)
+    box(x+(u-x)*t-sin(a)*.05,y+(v-y)*t+cos(a)*.05,z0,.07,.09,z1-z0,'#6B5A48',a) // 창살은 유리 안쪽(전에는 반이 유리 밖)
     bars++
    }
    total+=length
@@ -8354,8 +8397,8 @@ function section12(C,level){
   const lens=front.slice(1).map((p,j)=>hypot(p[0]-front[j][0],p[1]-front[j][1])),total=lens.reduce((s,v)=>s+v,0),n=Math.round(total/step),bay17=total/n
   const lane=(p,q,d)=>{const l=hypot(q[0]-p[0],q[1]-p[1]);return [(p[0]+q[0])/2-(q[1]-p[1])/l*d,(p[1]+q[1])/2+(q[0]-p[0])/l*d,l,atan2(q[1]-p[1],q[0]-p[0])]}
   for(const [p,q,s] of [[bay[0],bay[1],-1],[bay[bay.length-1],bay[bay.length-2],1]]){
-   const [cx,cy,l,b]=lane(p,q,s*.07)
-   box(cx,cy,0,l+.05,.14,z1+.025,stone,b)
+   const [cx,cy,l,b]=lane(p,q,s*.07),[X,Y,W]=fitLine26.trim(cx,cy,b,l+.05,.14,true) // 끝이 곡선 밖으로 1~2 cm 나왔음(12/25)
+   box(X,Y,0,W,.14,z1+.025,stone,b)
   }
   // 유리는 조각끼리 끝점을 나눠 써서(모서리 반각) 이음 틈·겹침 줄이 안 보이게
   const pane17=front.map((p,j)=>{
@@ -8804,7 +8847,7 @@ function section12(C,level){
  function cut25(x,y,a,L){
   if(L<.041)return
   // 밖이 돌벽인 층(2~6·8~10·12·13)에는 낮은 유리 띠를 두르지 않음: 밖에 없는 유리가 층 보기에서만 벽 앞에 보였음(12/25 안팎 맞춤)
-  if(![1,7,11,14,15,16,17].includes(f))return
+  if(![7,11,14,15,16,17].includes(f))return // 1층은 돌벽·쇼윈도·문이라 유리 띠 없음(쇼윈도 유리는 floor-1F.js)
   if(f===16&&window.COURT26_OPEN.open(16,x,y)>0)return // 중정 쪽은 유리벽이 아니라 난간(12/25)
   if(f===16&&data.bays29)return // shared with the 16F room-side windows
   if(f!==16&&!hasGlass195(x,y))return
@@ -8846,8 +8889,8 @@ function section12(C,level){
   return spans.filter(([l,r])=>r-l>min(.041,L*.99)).map(([l,r])=>{const [X,Y]=at(x,y,a,(l+r)/2);return {x:X,y:Y,a,L:r-l}})
  }
  function finishCut25(){
-  if(f===16&&data.bays29)for(const [x,y,u,v,stone] of data.bays29){
-   if(!stone)cutSegments25.push({x:(x+u)*.5,y:(y+v)*.5,a:atan2(v-y,u-x),L:hypot(u-x,v-y)})
+  if(f===16&&data.bays29)for(const [x,y,u,v,stone,open] of data.bays29){
+   if(!stone&&!open)cutSegments25.push({x:(x+u)*.5,y:(y+v)*.5,a:atan2(v-y,u-x),L:hypot(u-x,v-y)})
   }
   // 메운 벽(solids)의 바깥면은 이 유리띠와 똑같은 외곽선이라, 겹치는 구간에서는 벽 위에 유리가 얼룩져 깜빡였다. 메운 구간은 유리띠를 잇지 않는다.
   cutSegments25.splice(0,cutSegments25.length,...cutSegments25.flatMap(e=>open25(e)))
@@ -8968,9 +9011,9 @@ function section12(C,level){
       const u=L*(j/divisions-.5)
       const post=at(x,y,a,u)
       if(!open26.some(e=>hypot(post[0]-e.x,post[1]-e.y)<=e.L/2+.05))continue   // 메운 벽 앞에 창틀 막대만 남지 않게(12/25 눈검사 I2)
-      box(...at(x,y,a,u,type==='glass_court'?-.006:.040),.10,.07,.085,3.10,'#74828E',a)
+      box(...at(x,y,a,u,.046),.10,.07,.085,3.10,'#74828E',a) // 창살은 유리 안쪽(중정 쪽은 유리 밖으로 5 cm 나와 있었음)
      }
-     if(type==='glass_court')box(...at(x,y,a,0,-.006),.085,L+.006,.083,.026,'#788693',a)
+     if(type==='glass_court')box(...at(x,y,a,0,.046),.085,L+.006,.083,.026,'#788693',a)
      else box(...centre,.085,L+.006,.105,.026,'#788693',a)
      box(...centre,0,L+.008,.09,.1,'#BDC3C5',a)
      // 이 구간은 유리 바로 뒤에 불투명한 칸막이·메움이 이미 있다(양쪽 끝 y 49.5~65.4).
@@ -9032,7 +9075,7 @@ function section12(C,level){
     if(f===11&&hasGlass195(x,y)){
      flushRails();box(cx,cy,0,l+.01,.15,.49,limestone,a)
      const ya=max(30,cy-l/2),yb=min(cx<40?38.6:34,cy+l/2)
-     if((cx<4.6||cx>75.4)&&yb>ya&&abs(sin(a))>.999)box(cx,(ya+yb)/2,.489,yb-ya,.19,wallTop18-.489,limestone,a)
+     if((cx<4.6||cx>75.4)&&yb>ya&&abs(sin(a))>.999)box(cx,(ya+yb)/2,.489,yb-ya,.19,wallTop18-.489,limestone,a).userData.eave26=true
      continue
     }
     if(f===14)continue // a26 · measured glass above
@@ -9047,6 +9090,8 @@ function section12(C,level){
     else if(!facade&&court26!==0&&f!==11&&f!==12){
      if(!glazing18.length)glazing18.push(at(x,y,a,-l/2))
      glazing18.push(at(x,y,a,l/2))
+    }else if(abs(abs(x-40)-7.5)<.02&&y>70){ // 아치 옆 벽의 북쪽 끝: 모서리가 휜 바깥선 밖으로 2 cm 나와 있었음
+     flushRails();const [u,v]=at(x,y,a,0,sign*.127),[X,Y,W]=fitLine26.trim(u,v,a,l+.004,.246,false);wall(X,Y,a,W,.246,limestone,0,true)
     }else{flushRails();wall(...at(x,y,a,0,sign*.127),a,l+.004,.246,limestone,0,true)} // 겉면 = 밖의 벽선에서 4 mm 안(낮은 유리·메움과 같은 면에서 깜빡이지 않게). 전에는 바깥 1 cm 안, 중정 1.4 cm 밖
    }
    flushRails()
@@ -9070,7 +9115,11 @@ function section12(C,level){
    for(let n=1;n<=loop.length;n++){
     const i=(start+n)%loop.length
     if(joint(i)){
-     if(points.length>1)lifts18.guard(C,points,h+.008)
+     // 9~11층 아치 다리·9층 중정 다리: 밖과 같은 살대 난간(전에는 안에서만 유리 난간). 선은 밖과 같이 다리 끝에서 8 cm 안
+     if(points.length>1&&f>=9&&f<=11){
+      const up=y=>y===62?62.078:y===65.4?65.322:y<24?23.58:y-.08
+      for(const q of window.COURT26_OPEN.metal(points.map(([x,y])=>[x,up(y)])))if(q[2]>=0)box(q[0],q[1],q[2],q[3],q[4],q[5],q[6],q[7])
+     }else if(points.length>1)lifts18.guard(C,points,h+.008)
      points=[]
     }else{
      if(!points.length)points.push(loop[i])
@@ -9097,7 +9146,7 @@ function section12(C,level){
   // 12/25: 3관 → 백화점 문틀 두 개(x 20, 22.5) 없앰
  }
  if(f===7||f>=9&&f<=11)for(let x of [32.5,47.5])frame198(x,63.7,3.4,2.65)
- if(f===9)for(let x of [20,60])frame198(x,26,5,2.85)
+ // 9층 중정 다리 입구: 옆이 모두 난간이라 벽 없이 혼자 선 문틀이 되므로 두지 않음(밖도 같음, 12/25)
  if(first)window.Show18?.wall(box,markWall18,wallTop18)
  if(!upper)for(let [x,y,a,l,type] of projected(outside,seal)){
   const [u,v]=at(x,y,a,0,.13)
@@ -9109,11 +9158,16 @@ function section12(C,level){
    panel(u,v,wallTop18,l,.07,bronze,a)
    done()
   }else if(!type)wall(...at(x,y,a,0,.1255),a,l+.004,.243,limestone,0,true) // 겉면 = 밖의 벽선에서 4 mm 안
+  else if(first&&window.ANS_DOORS26){
+   // 문 위 벽: 밖에는 있는데 안에는 천장까지 뚫려 있었음(12/25 안팎 맞춤). 문 높이는 밖과 같은 표
+   const e=entries.reduce((b,q)=>hypot(q[0]-x,q[1]-y)<hypot(b[0]-x,b[1]-y)?q:b),d=window.ANS_DOORS26().find(d=>abs(d.w-(e[2]-(e[3]==='g'?1.2:.1)))<.02&&d.k===e[3])
+   if(d&&hypot(e[0]-x,e[1]-y)<e[2]&&d.top<wallTop18-.05)wall(...at(x,y,a,0,.1255),a,l+.004,.243,limestone,d.top-window.ANS_LIFT26,true)
+  }
  }
  finishCut25()
  // Each height has its own list of apertures. The 3관 exit moved from y=50 to y=44.
  const courtHoles=k=>k===1?[[40,4,10.13,1],[60,58.45,1.10,1]]:
-  k===4?[...PLAN.ports.map(([x,y,w])=>{const o=COURT26.port(x,y,w);return [o.x,o.y,o.w,1]}),[40,62,3.6,1],[57.3,12.88,1.9,1]]:
+  k===4?[...PLAN.ports.map(([x,y,w])=>{const o=COURT26.port(x,y,w);return [o.x,o.y,o.w,1]}),[40,62,3.6,1],[55.7,12.88,1.9,1]/* 4층 마당 쪽 승강기 문 앞: 옛 두 칸 중 동쪽 칸(x 57.3) → 한 칸으로 맞춘 EV-C2 북쪽 문(x 55.7) */]:
   k>=5?[[20,54,3,1],[60,54,3,1],[40,62,3.6,1]]:[]
  // The two cinema lifts open south on 1F. Keep the wall continuous,
  // easing it around the shared landing and back into the surveyed arc.
@@ -12417,7 +12471,7 @@ function yard12(C,opts={}){
   // A 02·03·05. The west return is now covered.
   // Use the indoor face of the department wall, clear of BOTH moving leaves.
   for(const [x,y,w] of p.ports)F.exit(COURT26.wallX(x,y)+(x<40?.149:-.149),y,h0+2.76,x<40?'E':'W')
-  const mounts195=[["02w1","ABC",19.728,50.1,"W"],["02w2","ABC",19.728,29.45,"W"],["02w3","ABC",19.728,21.1,"W"],["02e1","ABC",59.985,48.5,"W"],["02e2","ABC",59.985,21.65,"W"],["03w","cab",19.728,23.85,"W"],["03x","ABC",30.05,39.894,"S"],["03e1","cab",59.985,37,"W"],["03e2","cab",59.985,23.85,"W"],["05a","ABC",49.95,39.894,"S"],["05l","ABC",25.81,7.364,"N"],["05r","ABC",54.19,7.364,"N"]]
+  const mounts195=MOUNTS26.map(m=>[...m])
   for(const m of mounts195)if(m[4]==='W'||m[4]==='E')m[2]=COURT26.wallX(m[2],m[3]) // 휜 벽을 따라 붙임
   ROOF4.mounts=mounts195
   for(const [id,k,x,y,f] of mounts195){
@@ -12522,6 +12576,7 @@ function yard12(C,opts={}){
    geo.setAttribute(name,new T.Float32BufferAttribute(a,n))
   }
   geo.setIndex(far.concat(shared,near));geo.computeVertexNormals();geo.computeBoundingSphere()
+  geo.userData.court26=true // 위에서 이미 벽선에 맞춰 잘랐음. COURT26.trim이 다시 자르면 꼭짓점 차례가 바뀌어 treeRanges(나무·화단·의자 번호)가 어긋남 → 층 보기에서 느티나무 잎이 잘려 앙상했음(12/25)
   const atlas=roofAtlas256(),material=new T.MeshStandardMaterial({
    vertexColors:true,side:T.DoubleSide,roughness:.82,metalness:0,envMapIntensity:.3,map:atlas
   })
@@ -14398,6 +14453,7 @@ function cafe12(C,opts={}){
   geo.setAttribute('color',new T.Float32BufferAttribute(b.k,3))
   geo.setAttribute('finish12',new T.Float32BufferAttribute(b.s,4))
   geo.setIndex(b.i[0].concat(b.i[1],b.i[2]));geo.computeVertexNormals();geo.computeBoundingSphere()
+  geo.userData.court26=true // 위에서 이미 잘랐음. 다시 자르면 번호표(spans195·cells)가 어긋남
   const o=new T.Mesh(geo,material)
   o.userData.door195=!!b.door195;o.userData.spans195=b.door195
   // Retain the old art and all portal indices. Only submit occupied bins the eye can see.
@@ -16726,6 +16782,27 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   const ends=new Map(list.filter(o=>o.L>=.1||o.jl&&o.jr).map(o=>[o.id,[o.l,o.r,o.kl,o.kr]]))
   ends.extra=list.extra;return ends
  }
+ // 앞쪽 끝(비스듬한 지붕 밑): 바깥벽 윗부분이 둥근 처마보다 높이 솟지 않게 꼭짓점을 처마 바로 밑으로 내림(8~17층, 12/25 안팎 맞춤)
+ g.eaveClip26=C=>{
+  const T=C.THREE,v=new T.Vector3(),inv=new T.Matrix4();let n=0
+  for(const m of C.groups.slice?.children||[]){
+   if(!m.isMesh||m.isInstancedMesh||!m.userData.wall18&&!m.userData.eave26)continue
+   m.updateMatrix();const P=m.geometry.attributes.position,hit=[]
+   if(!m.geometry.boundingBox)m.geometry.computeBoundingBox()
+   v.copy(m.geometry.boundingBox.min).applyMatrix4(m.matrix);const far=v.z;v.copy(m.geometry.boundingBox.max).applyMatrix4(m.matrix)
+   if(Math.max(far,v.z)<-63)continue   // 북쪽(y 63 위)은 지붕이 높음
+   for(let i=0;i<P.count;i++){
+    v.fromBufferAttribute(P,i).applyMatrix4(m.matrix)
+    const e=fitLine26.eave(v.x,-v.z);if(e.d>.4)continue
+    if(v.y>e.z-.015)hit.push([i,v.x,Math.max(e.z-.015,(C.section12?.height??0)+.02),v.z])
+   }
+   if(!hit.length)continue
+   m.geometry=m.geometry.clone();inv.copy(m.matrix).invert()
+   for(const [i,x,y,z]of hit){v.set(x,y,z).applyMatrix4(inv);m.geometry.attributes.position.setXYZ(i,v.x,v.y,v.z)}
+   m.geometry.boundingBox=m.geometry.boundingSphere=null;m.geometry.computeBoundingSphere();n++
+  }
+  return n
+ }
  g.wallJoin26=(C,layers)=>{
   const {abs,min,max,PI}=Math,stat={walls:0,ends:0,mitre:0,wide:0}
   for(const layer of layers){
@@ -16765,6 +16842,13 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
      if(set===caps&&w.wide&&w.wide!==w.w){
       m.scale[w.z?'x':'z']=w.wide;stat.wide++
       if(w.wide<w.w)for(const [h,,top]of all)if(h!==m&&abs(h.position.x-w.x)+abs(h.position.z+w.y)<.004&&abs(top-m.position.y+m.scale.y/2)<.01)h.scale[w.z?'x':'z']=w.wide-.002
+     }
+     // 이은 끝이 휜 바깥선 밖으로 나가지 않게: 앞뒤 면마다 1 cm 안에 들 때까지 당김(12/25 안팎 맞춤)
+     if(window.fitLine26&&fitLine26.out(w.x,w.y)<-.02)for(const k of [0,1])for(const f of [0,1]){
+      const S=k?1:-1,z=f?1:-1,X=e=>w.x-w.v*z*w.w/2+e*w.u,Y=e=>w.y+w.u*z*w.w/2+e*w.v;let e=w.e[k][f],n=0
+      if(fitLine26.out(X(e),Y(e))<=.004)continue // 겉벽 자신(겉면 0~4 mm 안)은 그대로
+      while(n++<80&&e*S>.02&&fitLine26.out(X(e),Y(e))>-.0095)e-=S*.005
+      w.e[k]=[...w.e[k]];w.e[k][f]=e;stat.skin=(stat.skin||0)+1
      }
      const [[a,b],[c,d]]=w.e
      if(abs(a+w.L/2)+abs(b+w.L/2)+abs(c-w.L/2)+abs(d-w.L/2)<.001)continue
@@ -17051,6 +17135,7 @@ function createCinema(level){
   section=sectionWorld12(C,floor)
   globalThis.surveyInside195(C,level,['slice','main','entry','low','high','roof'])
   if(floor>1)globalThis.wallJoin26(C,['slice'])
+  if(floor>=8&&floor<=17)quality.eave26=globalThis.eaveClip26(C)
   quality.court26=COURT26.trim(C,floor,['main','mainLid','entry','low','lowLid','high','highLid','roof','roofLid','gate','sign199'])
   if(window.__dump26)window.__dump26(C)   // tools/wall_joint_check.py가 벽 조각을 읽어 가는 자리(평소에는 비어 있음)
   await pack11(C,['sign199','slice','sliceLid','court13','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])

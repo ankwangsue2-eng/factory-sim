@@ -1,7 +1,7 @@
 async ([floors,PORT,outside])=>{
  // 안쪽(층 모형)과 바깥(건물 겉)을 같은 높이로 얇게 잘라 선으로 뽑음. 견주기는 tools/glass_fit_check.py 가 함.
  for(const [k,v] of [['innerWidth',1500],['innerHeight',600],['devicePixelRatio',1]])Object.defineProperty(window,k,{get:()=>v,configurable:true});resize()
- const O=JYP_DATA.outer.map(p=>[p[0],p[1]]),I=JYP_DATA.inner.map(p=>[p[0],p[1]]),HS=[.6,1.5,2.4,3.3]
+ const O=JYP_DATA.outer.map(p=>[p[0],p[1]]),I=JYP_DATA.inner.map(p=>[p[0],p[1]]),HS=[.6,1.5,2.4,3.3,2.05,2.2,2.55,2.7,2.85,3]
  const near=(()=>{ // 곡선 둘레 2.5 m 칸
   const s=new Set();for(const R of [O,I])for(let i=0;i<R.length;i++){const [a,b]=R[i],[c,d]=R[(i+1)%R.length],n=Math.max(1,Math.ceil(Math.hypot(c-a,d-b)/.5));for(let k=0;k<=n;k++){const x=a+(c-a)*k/n,y=b+(d-b)*k/n;for(let u=-3;u<=3;u++)for(let v=-3;v<=3;v++)s.add(Math.round(x+u)+','+Math.round(y+v))}}
   return (x,y)=>s.has(Math.round(x)+','+Math.round(y))})()
@@ -31,8 +31,8 @@ async ([floors,PORT,outside])=>{
        if(z.length===4&&(near(z[0],z[1])||near(z[2],z[3])||near((z[0]+z[2])/2,(z[1]+z[3])/2))&&Math.hypot(z[2]-z[0],z[3]-z[1])>.004)O_.cut[h].push([...z.map(r2),q])}}}}})
   return out}
  const L=JYP_DATA.levels
- if(outside){const u=slice(building.root,L.slice(0,17).map((h,i)=>[(i+1)+'F',h]),false);for(const k in u)await post('out_'+k,u[k])
-  await post('curve',{outer:JYP_DATA.outer,inner:JYP_DATA.inner,levels:L,bay17:ANS17.bay,passage:JYP_DATA.passage,arch:JYP_DATA.arch,bays:window.ANS_BAYS14?.rows||null,storefront:Object.keys(window).filter(k=>/ANS|BAY|FACADE|WINDOW/.test(k))})}
+ if(outside){const u=slice(building.root.parent,L.slice(0,17).map((h,i)=>[(i+1)+'F',i?h:.29/* 밖 모형의 1층 바닥 높이 */]),false);for(const k in u)await post('out_'+k,u[k])
+  await post('curve',{ports:ANS_PORTS26(),doors:ANS_DOORS26().map(d=>({s0:d.s0,s1:d.s1,top:d.top-ANS_LIFT26,w:d.w,k:d.k})),bays26:ANS_BAYS14.map(b=>({s0:b.s0,s1:b.s1,id:b.id})),cells:(window.NOTE195?.cells||[]).map(c=>[c.x,-c.z,c.lo,c.hi,c.w]),outer:JYP_DATA.outer,inner:JYP_DATA.inner,levels:L,bay17:ANS17.bay,passage:JYP_DATA.passage,arch:JYP_DATA.arch,bays:window.ANS_BAYS14?.rows||null,storefront:Object.keys(window).filter(k=>/ANS|BAY|FACADE|WINDOW/.test(k))})}
  const got=[]
  for(const k of floors){
   const q=await enterFloor(k);if(!q){await post('in_'+k,{err:'못 들어감'});continue}

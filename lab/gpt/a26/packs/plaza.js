@@ -1779,6 +1779,19 @@ function lifts18(T,level,scene,opt={}){
    if(!section193)box(X+k*cw*.31,prev,Z,.196,.31,.206,0x6d6557)
    if(!section193)box(X+k*cw*.31,prev+.31,Z,.131,.12,.141,0xd99a43)
   }
+  // 칸과 방 벽 사이(지하 화물 승강기 0.6 m): 빈 곳 없이 메우고, 문 앞은 스테인리스 문틀 안 깊이로 마감(12/25 vertical_check)
+  if(s.pad){
+   const [pa,pt,pc,pb]=s.pad,pz=(pt+pb)/2,pd=pb-pt-.006/* 칸 면과 3 mm 띄움(겹친 면 막기) */,PH=2.76,d=faces.find(f=>f.r)
+   if(d){
+    const u0=d.x-d.w/2-.045,u1=d.x+d.w/2+.045
+    box((pa+u0)/2,-.01,pz,u0-pa,PH+.01,pd,shaft);box((u1+pc)/2,-.01,pz,pc-u1,PH+.01,pd,shaft)
+    box(d.x,2.3,pz,u1-u0,PH-2.3,pd,shaft)
+    // 칸 쪽 12 cm는 승강장 문틀·문턱(금색)이 차지하므로 그 앞부터
+    const qz=pz+d.nz*.06,qd=pd-.118
+    for(const k of [-1,1])box(d.x+k*(d.w/2+.0225),0,qz,.045,2.3,qd,steel)
+    box(d.x,2.255,qz,d.w,.045,qd,steel);box(d.x,.001,qz,d.w,.012,qd,0x6b6d6b)
+   }else box((pa+pc)/2,-.01,pz,pc-pa,PH+.01,pd,shaft)
+  }
   const car=cars[id]={id,bay,stops:st,faces,h:st[0],open:0,display:'',bays:{},speed:cargo?1.5:cn?1.75:2.35}
   if(freight25)car.landing16={headroom:3.6,cabin:2.30,clearance:3.9,north:true}
   car.capacity=id.includes('화물')?24:cn?(id.startsWith('EV-C')?17:15):staff?20:18
@@ -1862,7 +1875,7 @@ function lifts18(T,level,scene,opt={}){
    }
    // 2·3층에서 뚫린 로비로 내려다보이는 영화관 승강기 통로: 콘크리트 겉이 그대로 보여 진회색 덩어리였고, 승강장 돌벽과 1 mm 차이로 겹쳐 점무늬로 깨졌음(12/25).
    // 1층 승강기와 같은 돌판·금색 줄눈으로 로비 바닥(0 m)부터 4관 승강장 바닥(10.75 m)까지 한 겹 감쌈. 두 대가 맞붙은 면은 안 보여서 뺌.
-   if(cn&&(index===6||index===7)&&id.startsWith('EV-C')&&!(nx&&(nx>0)===(id==='EV-C1'))){
+   if(cn&&(index===6||index===7)&&id.startsWith('EV-C')){   // 한 칸이라 네 면 모두 감쌈
     const span=(nx?depth:width)+(nx?.04:0),v=(nx?width:depth)*.5+.01,w=(span-.05)/3,skin26=(u,y,W,H,D,c)=>frame(u,v+D*.5-.01,y-floor,W,D,H,c)
     skin26(0,0,span,10.748,.02,bronze)
     for(const j of [-1,0,1])for(const [y,H] of [[.11,2.48],[2.61,2.6],[5.23,2.6],[7.85,2.88]])skin26(j*w,y,w-.012,H,.026,y<2?0x675849:0x736252)
@@ -1876,7 +1889,7 @@ function lifts18(T,level,scene,opt={}){
     frame(u,v0-.071,.952,.157,.023,.58,graphite,true)
     for(let k=0;k<6;k++)frame(u,v0-.086,1.022+.076*k,.057,.016,.028,k===3?light:metal,true)
    }
-   const distance=(door.x-X)*nx+(door.z-Z)*nz
+   const distance=(door.x-X)*nx+(door.z-Z)*nz-(door.r||0)   // 승강장 문짝은 늘 칸 면에
    const center=(door.x-X)*nz-(door.z-Z)*nx
    const layers=cn?[v0-.018,distance-.076]:[v0-.018,distance-.032]
    for(let j=0;j<2;j++){
@@ -2230,10 +2243,10 @@ lifts18.survey=function(level){
  const heights=[-23.9,-19.4,-15.5,-11,-5,0,6,12,17,21.5,26,30.5,34.7,38.9,43.1,47.3,51.5,55.7,59.9,64.1,68.3,72.5]
  const index=levels.indexOf(level),k=index
  const shafts=[],flights=[]
- function shaft(id,bay,start,end,faces,seed=0,omit=[],cn=null){
+ function shaft(id,bay,start,end,faces,seed=0,omit=[],cn=null,pad=null){
   if(k<start||k>end)return
   const stops=levels.map((_,i)=>i).filter(i=>i>=start&&i<=end&&!omit.includes(i))
-  shafts.push({id,bay,stops,seed,cn,faces:stops.includes(k)?faces.map(([x,z,nx,nz,w=1.1])=>({x,z,nx,nz,w})):[]})
+  shafts.push({id,bay,stops,seed,cn,pad,faces:stops.includes(k)?faces.map(([x,z,nx,nz,w=1.1,r=0])=>({x,z,nx,nz,w,r})):[]})   // r = 문이 칸 면보다 방 벽 쪽으로 나와 있는 깊이(문틀 안 깊이), pad = 칸과 방 벽 사이 메울 네모
  }
  // R19.10 · final lower survey, B1 market and the entry-level plate.
  if(k>=0&&k<=21){
@@ -2242,7 +2255,7 @@ lifts18.survey=function(level){
   for(const east of [false,true]){
    const m=x=>east?600-x:x,p=east?'B':'A',q=east?'E':'W',s=east?-1:1
    const bay=(x,z,u,v)=>east?[m(u),z,m(x),v]:[x,z,u,v]
-   const emZ=k<=4?-53.2:-51.6
+   const emZ=-51.6   // 지하(B5~B1)만 -53.2라 칸 깊이가 4.0 m(위층 5.6 m)였음 → 전 층 같은 칸. 지하 도면의 칸·승강장·문도 같이 옮김(12/25 vertical_check)
    shaft(p+'.비상용 EV',bay(275.2,-57.2,279.2,emZ),0,21,[[m(277.2),emZ,0,1,1.8]],east?5:0)
    for(const i of [0,1]){
     const z=i?-54.7:-51.15
@@ -2254,29 +2267,28 @@ lifts18.survey=function(level){
    shaft(q+'1.고객 EV 2',bay(268,basement?-17:-14.3,270.5,basement?-13:-10.6),0,14,[[m(270.5),basement?-15:-12.45,s,0]],east?5:2)
    shaft(q+'2.고객 EV',bay(268,-28,270.5,-23.6),0,16,[[m(270.5),-25.8,s,0]],east?3:1)
    const cargo=k>=5?[m(268),-46.1,s,0,1.8]:food?[m(264.45),-45.98,-s,0,1.8]:
-    [m(266.2),east?-47.6:-44,0,s,1.8]
-   shaft(q+'2.화물 EV',bay(264.4,-47.6,268,basement?-44:-44.6),east?3:0,k===20?20:19,k===20?[[m(265.25),-47.6,0,-1,1.1]]:[cargo],east?4:2)
+     [m(266.2),east?-47.6:-44,0,s,1.8,east?0:.6]
+   shaft(q+'2.화물 EV',bay(264.4,-47.6,268,-44.6)/* 지하만 -44(칸 깊이 3.6 m)였음 → 전 층 3.0 m 같은 칸. 지하 2~5층 서쪽 문은 방 벽(-44)에 그대로 있어 문턱이 0.6 m 깊음(12/25 vertical_check) */,east?3:0,k===20?20:19,k===20?[[m(265.25),-47.6,0,-1,1.1]]:[cargo],east?4:2,[],null,basement?bay(264.4,-44.6,268,-44):null)
    // S24 직원 EV(광수 12/20 18:38): a19 화물 EV 자리 x4.05~8·y57~59.6(거울), 지하1층~15층(16층은 지붕에 걸려 안 감 — 머리 공간은 15층 천장 안).
    // 문 = 지하1층은 바깥 둘레복도 쪽(서·동 바깥), 1~15층은 북쪽(뒷방·직원 EV 홀 쪽). 직원만 타는 칸(카드).
    shaft(q+'3.직원 EV',bay(264.05,-41.6,268,-39),4,19,[k===4?[m(264.05),-40.3,-s,0,1.1]:[m(267.05),-41.6,0,-1,1.1]],east?1:3)
-   shaft('S.고객 EV '+(east?2:1),bay(291.55,18.2,295.05,food?21.6:21.2),0,11,[[m(293.3),18.2,0,-1]],east?0:5)
+   shaft('S.고객 EV '+(east?2:1),bay(291.55,18.2,295.05,21.2)/* 지하 1층만 21.6이라 그 층에서만 칸이 0.4 m 깊었음 → 전 층 같은 칸(12/25 vertical_check) */,0,11,[[m(293.3),18.2,0,-1]],east?0:5)
    if(k<=15)flights.push({id:'ESC-'+q,x:m(277),z:-13,a:Math.PI/2,L:15,end:15})
-   if(k<=5)shaft('EV-C'+(east?2:1),bay(283,6.3,285.6,8.9),4,8,[[m(285.6),7.6,s,0,k===5&&east?1.25:1.1]],east?2:0,[],
-    {floor:heights[k],st:[-5,0,10.75,17],names:['B1','1','M','4']})
+   // 영화관 승강기(12/25 vertical_check): 동쪽 EV-C2는 지하 1층~4층 마당까지 한 칸(2.6×2.6, 세계 X 314.4~317 · Z 6.3~8.9) —
+   // 전에는 2~4층 보기에서만 옆자리(X 314~318.4 · Z 5.2~8.2)에 2.2×3.0 두 칸을 따로 그려 1층 칸·4관 승강장(commons cinemaLanding1912)과 어긋났다.
+   // 문: 지하 1층·1층·4관 승강장(10.75 m) = 서쪽 면, 4층 마당(17 m) = 북쪽 면. 서쪽 EV-C1은 위에 승강장이 없어 지하 1층~1층만 다님.
+   if(k<=5||east&&k<=8)shaft('EV-C'+(east?2:1),bay(283,6.3,285.6,8.9),4,east?8:5,k===8?[[315.7,6.3,0,-1,1.1]]:[[m(285.6),7.6,s,0,k>=5&&east?1.25:1.1]],east?2:0,[],
+    east?{floor:k<=5?heights[k]:k===8?17:10.75,st:[-5,0,10.75,17],names:['B1','1','M','4']}:{floor:heights[k],st:[-5,0],names:['B1','1']})
   }
   for(let i=0;i<2;i++){
    const z=i?-40:-37.35,z1=i?-37.35:-34
    const f=-50.05-4.9*i
-   shaft('FRT.화물 EV '+(i+2),[264.1,f-2.45,269,f+2.45],0,3,[[264.1,f,-1,0,1.8]],3*i)
+   shaft('FRT.화물 EV '+(i+2),[264.05,f-2.45,269,f+2.45],0,3,[[264.05,f,-1,0,1.8]],3*i)   // 서쪽 면 264.1 → 264.05: 지하 2~5층 도면 칸과 5 cm 달랐음(12/25 vertical_check)
    shaft('EV-R'+(i+1),[307.6,z,310.35,z1],5,11,[[307.6,(z+z1)/2,-1,0,.9]],i?3:0,[],
     {floor:k===5?0:k<8?7:heights[k],st:[0,7,17,21.5,26,30.5],names:['1','M','4','5','6','7']})
   }
  }
 
- if(k>=6&&k<=8)for(let i=0;i<2;i++){
-  const x=315.1+2.2*i
-  shaft('EV-C'+(i+1),[x-1.1,5.2,x+1.1,8.2],5,8,[[x,5.2,0,-1]],2*i,[],{floor:k===8?17:10.75,st:[0,10.75,17],names:['1','M','4']})
- }
  return {index,levels,heights,shafts,flights}
 }
 lifts18.footprints=function(level){
@@ -3050,6 +3062,8 @@ window.Show18=(()=>{
   if(!geom)return
   const parent=scene||home
   if(live.parent!==parent)parent.add(live)
+  for(const m of live.children)if(m.name.startsWith('측문'))m.visible=!scene // 1층 보기에서는 손님 따라 여닫히는 같은 문짝을 floor-1F.js(sideGate26)가 그림
+  live.position.y=scene?-(window.ANS_LIFT26||.29):0 // 1층 보기: 밖 모형처럼 0.29 내려 바닥에서 같은 높이(전에는 진열·문짝이 안에서만 29 cm 높았음, 12/25)
   if(state.street)state.street.visible=!scene
   if(!dark&&night!==null){
    if(active)reset(active,t-night>=53)

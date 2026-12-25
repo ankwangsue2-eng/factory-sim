@@ -2222,7 +2222,8 @@ function plan({level,id,box,north=false,below=true,above=true,entry=0,reverse=fa
   const rise=r4(heights[n+1]-heights[n]),roof=n===LEVELS.length-2,first=entry||FRONT(n)
   const near=.105+(n!==3&&n!==4?0:ab?1.8:small?.8:0)
   // 지하 1층 남쪽 계단실은 1 m 더 깊다: 위쪽 계단참을 벽까지 채운다. 옥상으로 나가는 위쪽 참은 둥근 지붕 테 안에서 끝난다.
-  const end=r4(L-.105+(level==='B1'&&sk&&n===4?1:0)),endTop=roof?r4(L-.94):end
+  // 12/25 vertical_check: 지하 1층↔1층 남쪽 계단은 어느 층에서 그리든 같은 모양 — 아래 계단참(1.25 m)만 지하 1층 방 벽까지 1 m 더, 위 계단참(3.75 m)은 1층 바닥 밑이라 계단실 안에서 끝남
+  const end=r4(L-.105+(sk&&n===4?1:0)),endTop=roof?r4(L-.94):r4(L-.105)
   const avail=r4(L-first-1.305)
   const flights=rise<=6.00001&&avail+.00001>=.26*(ceil((rise-.00001)/.36)-1)?2:4
   const steps=ceil((rise-.00001)/(.18*flights)),going=roof?.265:min(.30,avail/(steps-1))
@@ -2259,6 +2260,8 @@ const wells={
 }
 // 위쪽 참에서 위층으로 이어지는 계단을 몇 단 보일지: 벽을 잘라 보이는 높이(3.6 m)까지
 const STUB=(q,level)=>max(3,min(q.steps-1,Math.floor(((level==='B1'||level==='1F'?3.60:LEVELS.indexOf(level)<=5?3.36:q.toLevel==='RF'?3.0/* 17층은 3.95 m에서 잘려 손잡이가 끊겨 보임 */:min(3.62,q.rise-1.2))-q.from-q.mid+.001)/q.dy)))
+// 맨 위층 바닥이 계단 구멍의 반쪽을 어디까지 덮어도 되는가: 그 밑(같은 줄)의 가장 높은 계단에서 바닥판 밑(-0.14)까지 2.1 m가 남는 디딤 수만큼
+const topCover=q=>q.first+q.going*max(0,min(q.steps-1,Math.floor((2*q.mid-.14-2.1)/q.dy+1e-6)))
 function draw(P,S){
  const {label,overhead}=S
  const lower=LEVELS.indexOf(P.level)<=5
@@ -2371,9 +2374,10 @@ function draw(P,S){
   // Enclose the lower well so it cannot show through to a courtyard or road.
   const start=down.from
   const lowerOffset=down.fromLevel==="B1"?(["A","B"].includes(id)?1.8:L<6.2?.8:0):0
-  tile(.105+lowerOffset,-half,L-.105,half,start-.155,.155,stone)
-  for(const d of [-1,1])tile(.10+lowerOffset,d*(half+.004),L-.10,d*(half+.034),start,-start-.002,side)
-  for(const d of [.105+lowerOffset,L-.105])tile(d-.02,-half,d+.02,half,start,-start-.005,side)
+  const far=max(L-.105,down.end)   // 아래 통의 끝 벽 = 아래층 계단참 끝
+  tile(.105+lowerOffset,-half,far,half,start-.155,.155,stone)
+  for(const d of [-1,1])tile(.10+lowerOffset,d*(half+.004),far+.005,d*(half+.034),start,-start-.002,side)
+  for(const d of [.105+lowerOffset,far])tile(d-.02,-half,d+.02,half,start,-start-.005,side)
   for(let j=0;j<down.flights;j++)flight(down,j)
   // Vertical reveal of the floor slab. The flight above the opening is open
   // underneath, so it cannot seal the downward stairs with a proxy block.
@@ -2381,9 +2385,12 @@ function draw(P,S){
   tile(openingStart-.135,-half,openingStart,half,-.14,level==="RF"?.14:.135,stone)
   if(up&&up.first>down.first)tile(down.first,launch*.045,up.first,launch*half,-.14,.135,stone)
   if(!up&&!P.fromFloor){
-   tile(openingStart,launch*.045,openingEnd,launch*half,-.14,.14,stone)
-   guard(openingStart,launch*.063,0,openingEnd,launch*.063,0,true)
-   guard(openingEnd,-launch*(half-.04),0,openingEnd,launch*.063,0,true)
+   // 맨 위층: 오르는 계단이 없는 쪽 반은 바닥으로 덮되, 그 밑으로 올라오는 계단·계단참 머리 위가 2.1 m 남는 데까지만(12/25 vertical_check).
+   // 전에는 벽 끝까지 덮어, 2줄 계단(4.2 m 층)은 마지막 계단참 머리 위가 1.96 m, 4줄 계단(남쪽 7층·옥상)은 셋째 줄이 바닥판을 뚫고 올라왔다.
+   const cover=topCover(down)
+   if(cover>openingStart+.05)tile(openingStart,launch*.045,cover,launch*half,-.14,.14,stone)
+   guard(openingStart,launch*.063,0,cover,launch*.063,0,true)
+   guard(cover,launch*.063,0,cover,launch*(half-.04),0,true)
   }
  }
  if(up){
@@ -2567,7 +2574,8 @@ function rails(P,seg,overhead){
   }else{
    const p=down.first-.06,e=down.endTop-.04,q=launch*.075,w=-launch*(half-.02)
    I.push([p,t.inn,H],[p,q,H]);open(I);post(p,t.inn,0);post(p,q,0)
-   if(!P.fromFloor){open([[p,q,H],[e,q,H],[e,w,H]]);const m=Math.ceil((e-p)/1.1);for(let j=1;j<=m;j++)post(p+(e-p)*j/m,q,0);post(e,(q+w)/2,0);post(e,w,0);st.guards++}
+   // 덮은 바닥(topCover)의 두 가장자리만 막는다: 가운데 줄을 따라 바닥 끝까지, 거기서 벽까지
+   if(!P.fromFloor){const c=max(p,topCover(down)-.04),v=launch*(half-.02);open([[p,q,H],[c,q,H],[c,v,H]]);const m=Math.ceil((c-p)/1.1);for(let j=1;j<=m;j++)post(p+(c-p)*j/m,q,0);post(c,(q+v)/2,0);post(c,v,0);st.guards++}
   }
  }
  if(up){
@@ -2927,6 +2935,16 @@ for(const k of ['commons','building'])PACK26[k]=packV26(k)+'op1'/* 12/25 16:01 �
 for(const k of ['commons','building','floor-1F'])PACK26[k]=packV26(k)+'ct4'/* 12/25 중정 벽선 */
 for(const k of ['building', 'commons', 'floor-1F'])if(PACK26[k])PACK26[k]+='r77'/* r77 합침 */
 for(const k of ['building', 'commons', 'floor-17F'])if(PACK26[k])PACK26[k]+='r78'/* r78 합침 */
+for(const k of ['commons','building','floor-17F'])PACK26[k]=packV26(k)+'sm1'/* 12/25 안팎 맞춤 I2 */
+for(const k of ['commons','building'])PACK26[k]=packV26(k)+'op1';for(const k of ['commons','building','floor-1F','floor-9F','floor-15F','floor-16F','floor-17F','sign26'])PACK26[k]=packV26(k)+'op5'/* 12/25 16:01 뚫어: 8·9·10·16층 중정 쪽 I2 */
+for(const k of ['commons','floor-5F','floor-6F','floor-7F'])if(PACK26[k])PACK26[k]+='f3a'/* 12/25 F3 5~7층 눈검사 */
+for(const k of ['retail-upper','floor-8F'])PACK26[k]=packV26(k)+'f4a'/* 12/25 F4: 8층 OAKSTEDT 둘째 입구 앞 틔움, 11층 창가 진열장 뒤판 안내 그림 */
+for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-8F', 'floor-9F', 'market', 'plaza', 'retail-upper', 'sign26'])if(PACK26[k])PACK26[k]+='r79'/* r79 합침 */
+for(const k of ['commons','building','floor-1F','floor-9F','floor-15F','floor-16F','floor-17F','sign26'])PACK26[k]=packV26(k)+'sm5'/* 12/25 안팎 맞춤 I2 단계 3~5 */
+for(const k of ['building'])PACK26[k]=packV26(k)+'f5a'/* 12/25 F5: 1층 바깥 철문 8곳 밤 벽등 */
+for(const k of ['commons','building','floor-1F','floor-9F','floor-15F','floor-16F','floor-17F','sign26','plaza'])PACK26[k]=packV26(k)+'sm6'/* 12/25 안팎 맞춤 I2 단계 3~5 */
+for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-8F', 'floor-9F', 'market', 'plaza', 'retail-upper', 'sign26'])if(PACK26[k])PACK26[k]+='r80'/* r80 합침 */
+for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-15F', 'floor-1F', 'market', 'parking', 'plaza', 'retail-upper', 'sign26'])if(PACK26[k])PACK26[k]+='r81'/* r81 합침 */
 for(const k of ['commons','floor-5F','floor-6F','floor-7F'])if(PACK26[k])PACK26[k]+='f3b'/* 12/25 F3 5~7층 눈검사 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
@@ -3995,7 +4013,8 @@ window.ANS_CLOSE195=(()=>{
    let o=i+F*3*(V<65536?2:4)+3&~3
    const clear=()=>{ // 안쪽 유리 난간·칸막이
     if(!glass)return
-    const [v,f]=glass,q=new Int16Array(buf,o,v*3),p=Float32Array.from(q,x=>x*k);o=o+v*6+3&~3
+    const [v,f]=glass;o=buf.byteLength-n-(v*6+3&~3)-(f*6+3&~3) // 유리는 늘 맨 끝 칸: 끝에서 거꾸로 셈(그림 칸 끝 채움이 굽는 쪽과 2바이트 어긋나 7·15층 유리가 깨져 마당에 반투명 조각으로 뜨던 것, F5 12/25)
+    const q=new Int16Array(buf,o,v*3),p=Float32Array.from(q,x=>x*k);o+=v*6+3&~3 // 칸 길이만큼만(자리 전체를 4로 올림하면 번호가 2바이트 밀림, 12/25)
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setIndex(new T.BufferAttribute(new Uint16Array(buf,o,f*3),1));g.computeBoundingSphere()
     const m=behindCourt(insideMat({transparent:true,opacity:.13,depthWrite:false}));m.color.setHex(0xe6eef0);insideMats.pop()
     const a=new T.Mesh(g,m);a.name='실내 '+id+' · 안쪽 유리';mesh.add(a)
