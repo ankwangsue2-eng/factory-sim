@@ -273,7 +273,9 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   runs.filter(r=>r.hi-r.lo>1.2).forEach((r,i)=>{
    const [title,roomName,c0,c1,c2]=T26[i%4],W_=r.hi-r.lo,mid=(r.hi+r.lo)/2-r.v,{pt}=local(r.x,r.y,r.a),cut=title.lastIndexOf(' ')
    const A_=cut>0?title.slice(0,cut):title,B_=cut>0?title.slice(cut+1):''
-   C.label('back26|'+i,...pt(abs(sin(r.a))>.5?mid/sin(r.a):-mid,-.142),h+.66+1.637/2,W_,1.637,r.a+PI,(g,W,H)=>{
+   // 판은 받침 속(0.28 m)까지 내려 둠: 벽에 '걸린 것'으로 잡히면 앞벽 낮출 때 통째로 숨어 버림(첫 묶음이 그랬음). 받침 속 부분은 안 보임.
+   C.label('back26|'+i,...pt(abs(sin(r.a))>.5?mid/sin(r.a):-mid,-.142),h+.28+2.017/2,W_,2.017,r.a+PI,(g,W,H0)=>{
+    const H=H0*1.637/2.017;g.fillStyle=walnut;g.fillRect(0,0,W,H0)
     const u=min(W/10,H/9.1);g.fillStyle=c0;g.fillRect(0,0,W,H);g.fillStyle=c2;g.fillRect(0,H*.8,W,H*.2)
     g.beginPath();g.arc(W-u*2.7,H*.42+u*1.5,u*1.5,0,PI*2);g.fill();g.fillStyle=c1;g.fillRect(0,H*.6,W,H*.2)
     g.textBaseline='top';g.textAlign='left'
