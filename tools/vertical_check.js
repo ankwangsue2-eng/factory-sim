@@ -29,7 +29,6 @@ const EXC=[
  ['승강기 도면','^[WE]2\\.화물 EV$','^B[2-5]$','지하 2~5층 화물 승강기 방(깊이 3.6 m)은 그대로 두고 칸만 위층과 같은 3.0 m로 — 남는 0.6 m는 문턱(서)·칸 뒤(동)'],
  ['계단 끊김','^외곽S[EW]$','B1','지하 주차장 바깥 계단 2곳이 땅 위로 오르는데 마당에 나오는 출구가 없음(남동 = 주차 칸 줄, 남서 = 들어가는 차로 옆). 출구를 만들려면 마당 주차 칸을 바꿔야 해서 광수 결정'],
  ['승강기','^EV-C[12]$','.*','영화관 승강기: 1층 칸(2.6×2.6)과 2~4층 보기에 그리는 칸(2.2×3.0) 자리가 다름 — 상영관 4 뒤 승강장 벽을 옮겨야 해서 보고'],
- ['환기','.*','.*','지하 환기·급기 샤프트 4곳(동북·동남·외곽 동남·외곽 남서)이 땅 위로 나오는 환기구가 마당에 없음 — 마당 조경·주차 칸 자리를 정해야 해서 광수 결정'],
  ['경사로','.*','.*','마당의 트인 경사로(11~12 %)가 지하 주차장 경사로 자료(7.2 %)보다 짧고 가팔라 굴 입구에서 1.5~2.5 m 어긋남 — 맞추려면 마당 덮개 판·차로를 20~34 m 더 터야 해서 광수 결정'],
  ['첫 단 줄','^(S|SE)$','B2','지하 2층에서 위(2.37)·아래(1.895) 첫 단 줄 0.48 m — landing_check 예외와 같은 것'],
 ]
@@ -212,13 +211,16 @@ for(const [key,by] of Object.entries(CORE)){
   else{const by=hit[1],miss=LV.slice(5,22).filter(l=>!by[l]);if(miss.length)add('옥상','배기통','RF',`배기통 밑 샤프트 ${hit[0].split('|')[1]} 가 ${miss.join('·')}에서 끊김`,1)}
   cell('RF','샤프트',hit?0:1)}
 }
-// ── 9. 지하 환기·급기 샤프트는 땅 위에 나오는 곳(환기 쇠살·환기탑)이 있는가 ──
-{const g=building.match(/const GRATES=\[([-\d.,]+)\]\.map\(z=>R\(([\d.]+),([\d.]+),z-([\d.]+),z\+([\d.]+)\)\)/),grates=g?g[1].split(',').map(z=>[+g[2],+z-g[4],+g[3],+z+ +g[5]]):[]
- const extra=[...building.matchAll(/VENT26\.push\(\[([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\]/g)].map(m=>m.slice(1,5).map(Number))
- for(const r of base.B2.rooms)if(/환기 샤프트|급기 샤프트/.test(r.n)){seen('환기');const b=bbW(r.p),hit=[...grates,...extra].some(q=>q[0]<b[2]+.5&&q[2]>b[0]-.5&&q[1]<b[3]+.5&&q[3]>b[1]-.5)
-  if(!hit)add('환기',r.n,'B2→땅',`지하 샤프트 ${f2(b)} 위 땅에 환기구(쇠살·탑)가 없음`,1)}
+// ── 9. 지하 환기·급기 샤프트는 땅 위에 나오는 곳(환기 탑)이 있는가: building.js VENT26 에 방 이름으로 적힌 탑, 샤프트에서 25 m 안(땅속 덕트) ──
+{const vents=[...building.matchAll(/VENT26\.push\(\[([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+),'([^']+)'\]/g)].map(m=>({b:m.slice(1,5).map(Number),n:m[5]}))
+ const lanes=[...building.slice(building.indexOf('const LANES=['),building.indexOf('const STALLS=[]')).matchAll(/R\((WX0|EX1|[-\d.]+),(WX0|EX1|[-\d.]+),([-\d.]+),([-\d.]+)\)|\[(WX0|EX1|[-\d.]+),(WX0|EX1|[-\d.]+),([-\d.]+),([-\d.]+),'[xz]'/g)].map(m=>(m[1]?m.slice(1,5):m.slice(5,9)).map(v=>v==='WX0'?237.4:v==='EX1'?379.2:+v))
+ for(const r of base.B2.rooms)if(/환기 샤프트|급기 샤프트/.test(r.n)){seen('환기');const b=bbW(r.p),v=vents.find(q=>q.n===r.n)
+  if(!v){add('환기',r.n,'B2→땅',`지하 샤프트 ${f2(b)} 가 땅 위로 나오는 환기 탑이 없음`,1);continue}
+  const d=Math.hypot(Math.max(0,v.b[0]-b[2],b[0]-v.b[2]),Math.max(0,v.b[1]-b[3],b[1]-v.b[3]))
+  if(d>25)add('환기',r.n,'B2→땅',`환기 탑이 샤프트에서 ${d.toFixed(1)} m(25 m 넘음)`,d)
+  const on=lanes.find(q=>v.b[0]<q[1]&&v.b[2]>q[0]&&v.b[1]<q[3]&&v.b[3]>q[2]);if(on)add('환기',r.n,'땅',`환기 탑 ${f2(v.b)} 이 차로·주차 칸 ${f2(on)} 위`,1)
+  if(V)console.log('환기 탑',r.n,'샤프트에서',d.toFixed(1),'m')}
 }
-
 // ── 10. 지하 주차장 경사로와 마당의 트인 경사로: 땅과 만나는 곳, 굴 입구 깊이가 같은가 ──
 {const num=k=>{const m=building.match(new RegExp('const '+k+'=R\\(([-\\d.]+),([-\\d.]+),([-\\d.]+),([-\\d.]+)\\),'+k.replace('HOLE','D')+'=([\\d.]+)'));return m&&m.slice(1).map(Number)}
  const at=(pts,ax,v)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if((a[ax]-v)*(b[ax]-v)<=0&&a[ax]!==b[ax])return a[2]+(b[2]-a[2])*(v-a[ax])/(b[ax]-a[ax])}return null}
