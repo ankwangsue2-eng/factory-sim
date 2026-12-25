@@ -29,6 +29,7 @@ const EXC=[
  ['승강기 도면','^[WE]2\\.화물 EV$','^B[2-5]$','지하 2~5층 화물 승강기 방(깊이 3.6 m)은 그대로 두고 칸만 위층과 같은 3.0 m로 — 남는 0.6 m는 문턱(서)·칸 뒤(동)'],
  ['계단 끊김','^외곽S[EW]$','B1','지하 주차장 바깥 계단 2곳이 땅 위로 오르는데 마당에 나오는 출구가 없음(남동 = 주차 칸 줄, 남서 = 들어가는 차로 옆). 출구를 만들려면 마당 주차 칸을 바꿔야 해서 광수 결정'],
  ['경사로','.*','.*','마당의 트인 경사로(11~12 %)가 지하 주차장 경사로 자료(7.2 %)보다 짧고 가팔라 굴 입구에서 1.5~2.5 m 어긋남 — 맞추려면 마당 덮개 판·차로를 20~34 m 더 터야 해서 광수 결정'],
+ ['기둥','^\\(328\\.50, (16|25)\\.70\\)$','^B[2-5]$','지하 주차장 칸 뒤 줄(X 328.5)에 선 기둥 2개는 위 건물 9 m 줄(X 327.9)에서 0.6 m — 위층 줄에 그대로 세우면 주차 칸 안으로 0.9 m 들어가 칸을 못 씀(광수 12/25 18:15 찻길 기둥 정리). 맞추려면 칸 줄을 0.6 m 옮겨야 해서 광수 결정'],
  ['첫 단 줄','^(S|SE)$','B2','지하 2층에서 위(2.37)·아래(1.895) 첫 단 줄 0.48 m — landing_check 예외와 같은 것'],
 ]
 const rows=[],sum={}
@@ -183,7 +184,12 @@ for(const [key,by] of Object.entries(CORE)){
 // ── 6. 기둥: 위층 독립 기둥(commons.js posts)과 지하 주차장 기둥이 같은 9 m 줄 위인가, 위층 기둥 밑에 받치는 것이 있는가 ──
 {const posts=JSON.parse(commons.match(/const posts=(\{.*?\})\n/)[1]),off=(v,o)=>{const r=((v-o)%9+9)%9;return Math.min(r,9-r)}
  for(const [l,list] of Object.entries(posts))for(const [x,z] of list){seen('기둥');const g=Math.max(off(x,273.9),off(z,-10.3));cell(l,'기둥',g);if(g>TOL)add('기둥',`(${x}, ${z})`,l,`9 m 기둥 줄에서 ${cm(g)} 벗어남`,g)}
- for(const b of ['B2','B3','B4','B5'])for(const p of base[b].park.cols){const [a,e,d,f]=bbW([p]),x=(a+d)/2,z=(e+f)/2,g=Math.max(off(x,273.9),off(z,-10.3));seen('기둥');cell(b,'기둥',g);if(g>TOL)add('기둥',`(${x.toFixed(2)}, ${z.toFixed(2)})`,b,`9 m 기둥 줄에서 ${cm(g)} 벗어남`,g)}
+ /* 지하 주차장 기둥(광수 12/25 18:15 "찻길에 기둥 싹 다 정리"): 9 m 줄 그대로가 아니라 벽·칸 뒤 줄로 옮긴 원본 표(levels/1910/cols26.json) 자리 — 층마다 그 표와 같은 자리인가.
+    위 건물 밑(X 264~336, Z -60~30)에 선 지하 기둥은 위층 9 m 줄(273.9, -10.3)과도 맞아야 함. 찻길·파란 길 위인지는 tools/basement_lane_check.py 가 봄 */
+ const cols26=JSON.parse(fs.readFileSync(R+'levels/1910/cols26.json','utf8')).master
+ for(const b of ['B2','B3','B4','B5'])for(const p of base[b].park.cols){const [a,e,d,f]=bbW([p]),x=(a+d)/2,z=(e+f)/2;seen('기둥')
+  const m=cols26.filter(q=>!(b in q.omit)).reduce((g,q)=>Math.min(g,Math.max(Math.abs(q.x-x),Math.abs(q.z-z))),9);cell(b,'기둥',m);if(m>TOL)add('기둥',`(${x.toFixed(2)}, ${z.toFixed(2)})`,b,`기둥 원본 표(cols26.json) 자리에서 ${cm(m)} 벗어남`,m)
+  const under=x>264&&x<336&&z>-60&&z<30,g=Math.max(off(x,273.9),off(z,-10.3));if(under&&g>TOL)add('기둥',`(${x.toFixed(2)}, ${z.toFixed(2)})`,b,`위 건물 밑인데 위층 9 m 기둥 줄에서 ${cm(g)} 벗어남`,g)}
  // 층 사이: 어떤 층에 선 기둥 자리가 다른 층에서는 계단·승강기·에스컬 칸 한가운데면 그 기둥은 이어질 수 없음
  const all=new Map();for(const [l,list] of Object.entries(posts))for(const [x,z] of list)all.set(x+','+z,[x,z])
  for(const [x,z] of all.values())for(const [key,by] of Object.entries(CORE))for(const [l,{box}] of Object.entries(by)){
