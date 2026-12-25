@@ -1779,6 +1779,19 @@ function lifts18(T,level,scene,opt={}){
    if(!section193)box(X+k*cw*.31,prev,Z,.196,.31,.206,0x6d6557)
    if(!section193)box(X+k*cw*.31,prev+.31,Z,.131,.12,.141,0xd99a43)
   }
+  // 칸과 방 벽 사이(지하 화물 승강기 0.6 m): 빈 곳 없이 메우고, 문 앞은 스테인리스 문틀 안 깊이로 마감(12/25 vertical_check)
+  if(s.pad){
+   const [pa,pt,pc,pb]=s.pad,pz=(pt+pb)/2,pd=pb-pt-.006/* 칸 면과 3 mm 띄움(겹친 면 막기) */,PH=2.76,d=faces.find(f=>f.r)
+   if(d){
+    const u0=d.x-d.w/2-.045,u1=d.x+d.w/2+.045
+    box((pa+u0)/2,-.01,pz,u0-pa,PH+.01,pd,shaft);box((u1+pc)/2,-.01,pz,pc-u1,PH+.01,pd,shaft)
+    box(d.x,2.3,pz,u1-u0,PH-2.3,pd,shaft)
+    // 칸 쪽 12 cm는 승강장 문틀·문턱(금색)이 차지하므로 그 앞부터
+    const qz=pz+d.nz*.06,qd=pd-.118
+    for(const k of [-1,1])box(d.x+k*(d.w/2+.0225),0,qz,.045,2.3,qd,steel)
+    box(d.x,2.255,qz,d.w,.045,qd,steel);box(d.x,.001,qz,d.w,.012,qd,0x6b6d6b)
+   }else box((pa+pc)/2,-.01,pz,pc-pa,PH+.01,pd,shaft)
+  }
   const car=cars[id]={id,bay,stops:st,faces,h:st[0],open:0,display:'',bays:{},speed:cargo?1.5:cn?1.75:2.35}
   if(freight25)car.landing16={headroom:3.6,cabin:2.30,clearance:3.9,north:true}
   car.capacity=id.includes('화물')?24:cn?(id.startsWith('EV-C')?17:15):staff?20:18
@@ -1876,7 +1889,7 @@ function lifts18(T,level,scene,opt={}){
     frame(u,v0-.071,.952,.157,.023,.58,graphite,true)
     for(let k=0;k<6;k++)frame(u,v0-.086,1.022+.076*k,.057,.016,.028,k===3?light:metal,true)
    }
-   const distance=(door.x-X)*nx+(door.z-Z)*nz
+   const distance=(door.x-X)*nx+(door.z-Z)*nz-(door.r||0)   // 승강장 문짝은 늘 칸 면에
    const center=(door.x-X)*nz-(door.z-Z)*nx
    const layers=cn?[v0-.018,distance-.076]:[v0-.018,distance-.032]
    for(let j=0;j<2;j++){
@@ -2230,10 +2243,10 @@ lifts18.survey=function(level){
  const heights=[-23.9,-19.4,-15.5,-11,-5,0,6,12,17,21.5,26,30.5,34.7,38.9,43.1,47.3,51.5,55.7,59.9,64.1,68.3,72.5]
  const index=levels.indexOf(level),k=index
  const shafts=[],flights=[]
- function shaft(id,bay,start,end,faces,seed=0,omit=[],cn=null){
+ function shaft(id,bay,start,end,faces,seed=0,omit=[],cn=null,pad=null){
   if(k<start||k>end)return
   const stops=levels.map((_,i)=>i).filter(i=>i>=start&&i<=end&&!omit.includes(i))
-  shafts.push({id,bay,stops,seed,cn,faces:stops.includes(k)?faces.map(([x,z,nx,nz,w=1.1])=>({x,z,nx,nz,w})):[]})
+  shafts.push({id,bay,stops,seed,cn,pad,faces:stops.includes(k)?faces.map(([x,z,nx,nz,w=1.1,r=0])=>({x,z,nx,nz,w,r})):[]})   // r = 문이 칸 면보다 방 벽 쪽으로 나와 있는 깊이(문틀 안 깊이), pad = 칸과 방 벽 사이 메울 네모
  }
  // R19.10 · final lower survey, B1 market and the entry-level plate.
  if(k>=0&&k<=21){
@@ -2254,8 +2267,8 @@ lifts18.survey=function(level){
    shaft(q+'1.고객 EV 2',bay(268,basement?-17:-14.3,270.5,basement?-13:-10.6),0,14,[[m(270.5),basement?-15:-12.45,s,0]],east?5:2)
    shaft(q+'2.고객 EV',bay(268,-28,270.5,-23.6),0,16,[[m(270.5),-25.8,s,0]],east?3:1)
    const cargo=k>=5?[m(268),-46.1,s,0,1.8]:food?[m(264.45),-45.98,-s,0,1.8]:
-    [m(266.2),east?-47.6:-44,0,s,1.8]
-   shaft(q+'2.화물 EV',bay(264.4,-47.6,268,-44.6)/* 지하만 -44(칸 깊이 3.6 m)였음 → 전 층 3.0 m 같은 칸. 지하 2~5층 서쪽 문은 방 벽(-44)에 그대로 있어 문턱이 0.6 m 깊음(12/25 vertical_check) */,east?3:0,k===20?20:19,k===20?[[m(265.25),-47.6,0,-1,1.1]]:[cargo],east?4:2)
+     [m(266.2),east?-47.6:-44,0,s,1.8,east?0:.6]
+   shaft(q+'2.화물 EV',bay(264.4,-47.6,268,-44.6)/* 지하만 -44(칸 깊이 3.6 m)였음 → 전 층 3.0 m 같은 칸. 지하 2~5층 서쪽 문은 방 벽(-44)에 그대로 있어 문턱이 0.6 m 깊음(12/25 vertical_check) */,east?3:0,k===20?20:19,k===20?[[m(265.25),-47.6,0,-1,1.1]]:[cargo],east?4:2,[],null,basement?bay(264.4,-44.6,268,-44):null)
    // S24 직원 EV(광수 12/20 18:38): a19 화물 EV 자리 x4.05~8·y57~59.6(거울), 지하1층~15층(16층은 지붕에 걸려 안 감 — 머리 공간은 15층 천장 안).
    // 문 = 지하1층은 바깥 둘레복도 쪽(서·동 바깥), 1~15층은 북쪽(뒷방·직원 EV 홀 쪽). 직원만 타는 칸(카드).
    shaft(q+'3.직원 EV',bay(264.05,-41.6,268,-39),4,19,[k===4?[m(264.05),-40.3,-s,0,1.1]:[m(267.05),-41.6,0,-1,1.1]],east?1:3)
