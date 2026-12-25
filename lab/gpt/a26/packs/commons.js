@@ -8013,10 +8013,13 @@ function section12(C,level){
     }
    }
    if(x===D[0][0]&&y===D[0][1])phase=-total
-   const run=phase+total
+   const run=phase+total,posts26=priv?[]:[...open25({x:xc,y:yc,a,L:length})]
    for(let q=ceil((run-.000001)/A.step)*A.step;q<run+length-.000001;q+=A.step){
     const t=(q-run)/length
     if(total+q-run<.21||u===A.west&&v===A.south&&length-q+run<.21)continue
+    // 막힌 벽(메운 벽·개인실 벽) 앞에는 유리가 없으니 창틀 막대도 세우지 않음(12/25 눈검사 I2)
+    const postY=y+(v-y)*t
+    if(priv||postY>69&&postY<72.72/* 17층 팬트리 곡면 벽 */||!posts26.some(e=>hypot(x+(u-x)*t-e.x,postY-e.y)<=e.L/2+.05))continue
     box(x+(u-x)*t,y+(v-y)*t,z0,.07,.09,z1-z0,'#6B5A48',a)
     bars++
    }
