@@ -401,6 +401,13 @@ function architecture26(studio,C,d,slab){
    return z
   })
   const rect=line.map(L=>{const [lo,hi]=ends(line,L);return L.v?[L.at-.05,lo,L.at+.05,hi]:[lo,L.at-.05,hi,L.at+.05]})
+  // 두 벽이 만나 늘어난 모서리도 유리 1 cm 안으로
+  if(window.fitLine26?.out)for(const [i,r] of rect.entries()){
+   const o=Math.max(...[[0,1],[0,3],[2,1],[2,3]].map(([a,b])=>window.fitLine26.out(r[a],r[b])))
+   if(o<-.0095||o>.1)continue
+   const t=(o+.012)*1.1
+   if(line[i].v){if(r[0]>40)r[0]-=t,r[2]-=t;else r[0]+=t,r[2]+=t}else if(r[2]>40)r[2]-=t;else r[0]+=t
+  }
   // 네모들의 합집합 바깥선 [[x,y]…] (바깥 고리는 반시계, 구멍은 시계 방향)
   const outline=R=>{
    const axis=k=>[...new Set(R.flatMap(r=>[r[k],r[k+2]].map(v=>Math.round(v*1e4))))].sort((a,b)=>a-b).reduce((o,v)=>(o.length&&v-o.at(-1)<25||o.push(v),o),[])

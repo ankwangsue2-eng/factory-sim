@@ -55,6 +55,8 @@ def raw(g):
             if o['k']=='D':
                 if abs(o['x']-40)>35.9:o['x']+=.14 if o['x']<40 else -.14
                 elif o['y']<-10.4 and abs(o['x']-40)>8:o['y']+=.14
+                elif abs(o['y']-3.4)<.1 and abs(abs(o['x']-40)-29.43)<.1:  # 서문·동문: 겹겹이 미닫이 문틀(2.79~3.2 m) 안쪽 면에
+                    o['x'],o['y']=[10.8991,3.6127] if o['x']<40 else [69.1046,3.6227];o['z']=2.7
     # 8·9·10층 중정 쪽은 벽 없이 난간(12/25 "뚫어") → 난간 선에 붙던 벽·문 유도등은 뺌
     if key in('8F','9F','10F'):out=[o for o in out if not(o['k'] in 'DW' and abs(abs(o['x']-40)-20)<.2 and o['y']<54)]
     return out

@@ -7543,11 +7543,15 @@ const fitLine26=(()=>{
   return out
  }
  // 바깥 곡선까지 거리와 그 자리 지붕 높이
+ // 바깥 곡선 (x,y)에서 둥근 처마(반지름 2.5 m)가 안으로 넘어가기 시작하는 높이. d = 안으로 들어온 거리
+ fit.eave=(x,y)=>{const P=window.JYP_DATA.outer;let e=1e9,h=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],u=b[0]-a[0],v=b[1]-a[1],l=u*u+v*v;if(l<1e-12)continue;const t=max(0,min(1,((x-a[0])*u+(y-a[1])*v)/l)),d=hypot(x-a[0]-t*u,y-a[1]-t*v);if(d<e){e=d;h=a[2]+t*(b[2]-a[2])}}
+  return {d:e,z:window.ANS17.up(h)-2.5}}
  fit.outer=(x,y)=>{const P=window.JYP_DATA.outer,R=get()[0],p=R.find(x,y);let e=1e9,h=0;for(const q of P){const d=hypot(q[0]-x,q[1]-y);if(d<e){e=d;h=q[2]}}return {d:p.d,top:h}}
  // 곡선 위 가장 가까운 점(tol 안일 때만). court=true면 중정 곡선
  fit.snap=(x,y,court,tol=.055)=>{const p=get()[court?1:0].find(x,y);return p.d<=tol?p.q:[x,y]}
  // 겉벽·유리에 직각으로 닿는 칸막이벽: 휜 곡선이라 모서리가 겉면 밖으로 3~9 cm 나왔음 → 두 모서리가 모두 2 cm 안에 들도록 그 끝만 줄임
  const outBy=(R,x,y,inner)=>{let c=false;const G=R.G;for(const g of G)if((g.y>y)!==(g.v>y)&&x<(g.u-g.x)*(y-g.y)/(g.v-g.y)+g.x)c=!c;const d=R.find(x,y).d;return c===inner?d:-d}
+ fit.out=(x,y)=>outBy(get()[0],x,y,false) // 바깥 곡선 밖으로 나온 거리(안이면 음수)
  fit.trim=(x,y,a,len,depth,court)=>{
   const c=Math.cos(a),s=Math.sin(a),e=[len/2,len/2],w=depth/2+.002,R=get(),thin=[0,0] // thin = 곡선과 거의 나란한 벽: 길이 대신 겉쪽 두께를 깎음
   for(const [k,sign] of [[0,-1],[1,1]])for(const [r,inner] of court?[[R[0],false],[R[1],true]]:[[R[0],false]]){
@@ -8393,8 +8397,8 @@ function section12(C,level){
   const lens=front.slice(1).map((p,j)=>hypot(p[0]-front[j][0],p[1]-front[j][1])),total=lens.reduce((s,v)=>s+v,0),n=Math.round(total/step),bay17=total/n
   const lane=(p,q,d)=>{const l=hypot(q[0]-p[0],q[1]-p[1]);return [(p[0]+q[0])/2-(q[1]-p[1])/l*d,(p[1]+q[1])/2+(q[0]-p[0])/l*d,l,atan2(q[1]-p[1],q[0]-p[0])]}
   for(const [p,q,s] of [[bay[0],bay[1],-1],[bay[bay.length-1],bay[bay.length-2],1]]){
-   const [cx,cy,l,b]=lane(p,q,s*.07)
-   box(cx,cy,0,l+.05,.14,z1+.025,stone,b)
+   const [cx,cy,l,b]=lane(p,q,s*.07),[X,Y,W]=fitLine26.trim(cx,cy,b,l+.05,.14,true) // 끝이 곡선 밖으로 1~2 cm 나왔음(12/25)
+   box(X,Y,0,W,.14,z1+.025,stone,b)
   }
   // 유리는 조각끼리 끝점을 나눠 써서(모서리 반각) 이음 틈·겹침 줄이 안 보이게
   const pane17=front.map((p,j)=>{
@@ -9071,7 +9075,7 @@ function section12(C,level){
     if(f===11&&hasGlass195(x,y)){
      flushRails();box(cx,cy,0,l+.01,.15,.49,limestone,a)
      const ya=max(30,cy-l/2),yb=min(cx<40?38.6:34,cy+l/2)
-     if((cx<4.6||cx>75.4)&&yb>ya&&abs(sin(a))>.999)box(cx,(ya+yb)/2,.489,yb-ya,.19,wallTop18-.489,limestone,a)
+     if((cx<4.6||cx>75.4)&&yb>ya&&abs(sin(a))>.999)box(cx,(ya+yb)/2,.489,yb-ya,.19,wallTop18-.489,limestone,a).userData.eave26=true
      continue
     }
     if(f===14)continue // a26 · measured glass above
@@ -9086,10 +9090,6 @@ function section12(C,level){
     else if(!facade&&court26!==0&&f!==11&&f!==12){
      if(!glazing18.length)glazing18.push(at(x,y,a,-l/2))
      glazing18.push(at(x,y,a,l/2))
-    }else if((facade||f>10)&&f<13&&skin26.d<.05&&skin26.top-2.6-h<wallTop18){
-     // 앞쪽 끝: 밖은 벽 위로 둥근 처마(반지름 2.5 m)가 안으로 넘어가므로 벽 높이를 그 밑까지만(12/25)
-     flushRails();const top=max(.9,skin26.top-2.6-h),[u,v]=at(x,y,a,0,sign*.127)
-     box(u,v,0,l+.009,.246,top-.046,limestone,a);box(u,v,top-.046,l+.011,.248,.046,cap,a)
     }else if(abs(abs(x-40)-7.5)<.02&&y>70){ // 아치 옆 벽의 북쪽 끝: 모서리가 휜 바깥선 밖으로 2 cm 나와 있었음
      flushRails();const [u,v]=at(x,y,a,0,sign*.127),[X,Y,W]=fitLine26.trim(u,v,a,l+.004,.246,false);wall(X,Y,a,W,.246,limestone,0,true)
     }else{flushRails();wall(...at(x,y,a,0,sign*.127),a,l+.004,.246,limestone,0,true)} // 겉면 = 밖의 벽선에서 4 mm 안(낮은 유리·메움과 같은 면에서 깜빡이지 않게). 전에는 바깥 1 cm 안, 중정 1.4 cm 밖
@@ -9161,7 +9161,7 @@ function section12(C,level){
   else if(first&&window.ANS_DOORS26){
    // 문 위 벽: 밖에는 있는데 안에는 천장까지 뚫려 있었음(12/25 안팎 맞춤). 문 높이는 밖과 같은 표
    const e=entries.reduce((b,q)=>hypot(q[0]-x,q[1]-y)<hypot(b[0]-x,b[1]-y)?q:b),d=window.ANS_DOORS26().find(d=>abs(d.w-(e[2]-(e[3]==='g'?1.2:.1)))<.02&&d.k===e[3])
-   if(d&&hypot(e[0]-x,e[1]-y)<e[2]&&d.top<wallTop18-.05)wall(...at(x,y,a,0,.1255),a,l+.004,.243,limestone,d.top,true)
+   if(d&&hypot(e[0]-x,e[1]-y)<e[2]&&d.top<wallTop18-.05)wall(...at(x,y,a,0,.1255),a,l+.004,.243,limestone,d.top-window.ANS_LIFT26,true)
   }
  }
  finishCut25()
@@ -16768,6 +16768,27 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   const ends=new Map(list.filter(o=>o.L>=.1||o.jl&&o.jr).map(o=>[o.id,[o.l,o.r,o.kl,o.kr]]))
   ends.extra=list.extra;return ends
  }
+ // 앞쪽 끝(비스듬한 지붕 밑): 바깥벽 윗부분이 둥근 처마보다 높이 솟지 않게 꼭짓점을 처마 바로 밑으로 내림(8~17층, 12/25 안팎 맞춤)
+ g.eaveClip26=C=>{
+  const T=C.THREE,v=new T.Vector3(),inv=new T.Matrix4();let n=0
+  for(const m of C.groups.slice?.children||[]){
+   if(!m.isMesh||m.isInstancedMesh||!m.userData.wall18&&!m.userData.eave26)continue
+   m.updateMatrix();const P=m.geometry.attributes.position,hit=[]
+   if(!m.geometry.boundingBox)m.geometry.computeBoundingBox()
+   v.copy(m.geometry.boundingBox.min).applyMatrix4(m.matrix);const far=v.z;v.copy(m.geometry.boundingBox.max).applyMatrix4(m.matrix)
+   if(Math.max(far,v.z)<-63)continue   // 북쪽(y 63 위)은 지붕이 높음
+   for(let i=0;i<P.count;i++){
+    v.fromBufferAttribute(P,i).applyMatrix4(m.matrix)
+    const e=fitLine26.eave(v.x,-v.z);if(e.d>.4)continue
+    if(v.y>e.z-.015)hit.push([i,v.x,Math.max(e.z-.015,(C.section12?.height??0)+.02),v.z])
+   }
+   if(!hit.length)continue
+   m.geometry=m.geometry.clone();inv.copy(m.matrix).invert()
+   for(const [i,x,y,z]of hit){v.set(x,y,z).applyMatrix4(inv);m.geometry.attributes.position.setXYZ(i,v.x,v.y,v.z)}
+   m.geometry.boundingBox=m.geometry.boundingSphere=null;m.geometry.computeBoundingSphere();n++
+  }
+  return n
+ }
  g.wallJoin26=(C,layers)=>{
   const {abs,min,max,PI}=Math,stat={walls:0,ends:0,mitre:0,wide:0}
   for(const layer of layers){
@@ -16807,6 +16828,13 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
      if(set===caps&&w.wide&&w.wide!==w.w){
       m.scale[w.z?'x':'z']=w.wide;stat.wide++
       if(w.wide<w.w)for(const [h,,top]of all)if(h!==m&&abs(h.position.x-w.x)+abs(h.position.z+w.y)<.004&&abs(top-m.position.y+m.scale.y/2)<.01)h.scale[w.z?'x':'z']=w.wide-.002
+     }
+     // 이은 끝이 휜 바깥선 밖으로 나가지 않게: 앞뒤 면마다 1 cm 안에 들 때까지 당김(12/25 안팎 맞춤)
+     if(window.fitLine26&&fitLine26.out(w.x,w.y)<-.02)for(const k of [0,1])for(const f of [0,1]){
+      const S=k?1:-1,z=f?1:-1,X=e=>w.x-w.v*z*w.w/2+e*w.u,Y=e=>w.y+w.u*z*w.w/2+e*w.v;let e=w.e[k][f],n=0
+      if(fitLine26.out(X(e),Y(e))<=.004)continue // 겉벽 자신(겉면 0~4 mm 안)은 그대로
+      while(n++<80&&e*S>.02&&fitLine26.out(X(e),Y(e))>-.0095)e-=S*.005
+      w.e[k]=[...w.e[k]];w.e[k][f]=e;stat.skin=(stat.skin||0)+1
      }
      const [[a,b],[c,d]]=w.e
      if(abs(a+w.L/2)+abs(b+w.L/2)+abs(c-w.L/2)+abs(d-w.L/2)<.001)continue
@@ -17093,6 +17121,7 @@ function createCinema(level){
   section=sectionWorld12(C,floor)
   globalThis.surveyInside195(C,level,['slice','main','entry','low','high','roof'])
   if(floor>1)globalThis.wallJoin26(C,['slice'])
+  if(floor>=8&&floor<=17)quality.eave26=globalThis.eaveClip26(C)
   quality.court26=COURT26.trim(C,floor,['main','mainLid','entry','low','lowLid','high','highLid','roof','roofLid','gate','sign199'])
   if(window.__dump26)window.__dump26(C)   // tools/wall_joint_check.py가 벽 조각을 읽어 가는 자리(평소에는 비어 있음)
   await pack11(C,['sign199','slice','sliceLid','court13','main','mainLid','entry','entryLid','low','lowLid','high','highLid','roof','roofLid'])
