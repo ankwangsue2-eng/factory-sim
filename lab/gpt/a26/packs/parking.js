@@ -6362,9 +6362,12 @@ function cabinets18(){
    cone(A.solid,[x,y-.09,tz],[x,y-.17,tz],.081,.036,8,'#2A2D31',true)
    mark('CCTV',x,y,tz,rx20,rz20)
   }
-  const count=Math.min(16,open26.length)
+  /* 12/25 부장: 반사경은 모퉁이(찻길 줄이 만나거나 끝나는 점 8 m 안)·경사로 어귀 기둥에만 — 칸 뒤 줄·벽 한가운데 기둥에는 쓸모없어 안 붙임 */
+  const knots26=(F.park.oneway||[]).flat(),ramps26=Object.values(F.park.ramps||{}).map(rp=>{const q=rp.flat(3),xs=[],zs=[];for(let i=0;i<q.length;i+=2){xs.push(q[i]);zs.push(q[i+1])}return [Math.min(...xs),Math.min(...zs),Math.max(...xs),Math.max(...zs)]})
+  const mirror26=open26.filter(o=>knots26.some(p=>Math.hypot(p[0]-o.cx,p[1]-o.cz)<8)||ramps26.some(q=>o.cx>q[0]-6&&o.cx<q[2]+6&&o.cz>q[1]-6&&o.cz<q[3]+6))
+  const count=Math.min(16,mirror26.length)
   for(let j=0;j<count;j++){
-   const o26=open26[Math.floor(j*open26.length/count)],cx=o26.cx,cz=o26.cz,[fx,fz]=o26.faces[0]
+   const o26=mirror26[Math.floor(j*mirror26.length/count)],cx=o26.cx,cz=o26.cz,[fx,fz]=o26.faces[0]
    /* 거울은 트인 면 앞 0.6 m에, 차가 오는 쪽(가까운 찻길 쪽)을 보게 */
    const y=Math.min(2.42,F.h-1.07),sg=fx?fx:(cx<300?1:-1),mx=cx+(fx?fx*.60:sg*.54),mz=cz+(fx?(cz<0?.54:-.54):fz*.60),dx=fx?0:sg,dz=fx?(cz<0?1:-1):0
    cylA(A.solid,[cx,y,cz],[mx,y,mz],.047,7,'#6A7080',true)
