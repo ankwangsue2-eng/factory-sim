@@ -6323,6 +6323,18 @@ function facadeShop(par){const rack=window.Show18.build(Acc(),toGeo,f4,vcGeo,VC,
   for(let k=0;k<15;k++)sbox(M,m-w+.04,m+w-.04,-1.183+k*.064,-1.166+k*.064,f+.024,f+.028,'#595653')
   mats1911.push([D.k,m,2*w,depth])
  })
+ /* F5 12/25: 철문 8곳(비상문 6·직원문 2) 문 위 작은 벽등 — 밤에만 켜짐(FMAT.dlamp), 문과 바닥에 내리는 옅은 빛(FMAT.dwash, 더하기 섞기). 등 몸통은 문과 같은 어두운 묶음 */
+ const dLamp=Acc(),dWash=Acc(),dv=(a,p,k)=>{a.p.push(...p);a.n.push(0,1,0);a.c.push(.62*k,.50*k,.32*k)},dt=(a,...v)=>{for(const [p,k] of v)dv(a,p,k)}
+ doorS().forEach(D=>{if(D.k==='g')return;const {s0,s1,m,top}=D,f=DOOR_FY,y=top+.44,h=(s1-s0)/2+.75
+  sbox(dimDoors,m-.2,m+.2,-.11,0,y,y+.07,'#3B3833');sbox(dLamp,m-.17,m+.17,-.10,-.012,y-.014,y,'#fff2d0')
+  const A=[dP(m,-.006,y-.02),1],L0=[dP(m-h,-.006,f+.03),0],R0=[dP(m+h,-.006,f+.03),0],C0=[dP(m,-.006,f+.03),.38],L1=[dP(m-h*.7,-.006,(y+f)/2),0],R1=[dP(m+h*.7,-.006,(y+f)/2),0]
+  dt(dWash,A,L1,C0, A,C0,R1, L1,L0,C0, R1,C0,R0)
+  const F=d=>f+.034,c=[dP(m,-.35,F()),.42],ring=[[-h,0],[-h*.8,-1.5],[0,-1.9],[h*.8,-1.5],[h,0]].map(([u,d])=>[dP(m+u,d,F()),0]),n0=[dP(m,0,F()),.3]
+  for(let i=0;i<4;i++)dt(dWash,c,ring[i],ring[i+1]);dt(dWash,c,ring[4],n0, c,n0,ring[0])
+ })
+ FMAT.dlamp=new T.MeshLambertMaterial({color:0x8d8a84,emissive:0xffe2b0,emissiveIntensity:0,vertexColors:false,fog:false,side:T.DoubleSide})
+ FMAT.dwash=new T.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:0,blending:T.AdditiveBlending,depthWrite:false,fog:false,side:T.DoubleSide,visible:false})
+ {const o=mesh(toGeo(dLamp),FMAT.dlamp,par);if(o)o.name='철문 벽등';const w=mesh(toGeo(dWash),FMAT.dwash,par);if(w){w.name='철문 벽등 빛';w.renderOrder=3}}
 
  /* 입구 둘레 새로(2026-12-13 Duet2 외피 2단계 '1층 입구 둘레 단순'): 명품관 입구처럼 — 손님 유리문 = 밝은 돌 문틀(양옆·위 0.45 m, 벽에서 0.3 m 내밂) + 짙은 청동 차양(깊이 1.6 m, 두께 0.2) + 금색 앞선 + 차양 밑 등 2줄.
     쇼윈도 = 같은 돌로 테(양옆·위·아래 0.25 m, 0.1 m 내밂). 곡면 따라 1 m씩 끊어 붙임(벽에 안 묻힘) · 진열 칸 메시에 합쳐 그리기 0 */
@@ -7044,6 +7056,7 @@ function night(n){
   MAT.lampH.emissiveIntensity=1.4*n;MAT.avl.emissiveIntensity=1.6*n;
   FMAT.poster.emissiveIntensity=.3+.55*n;
   FMAT.door.emissiveIntensity=.24+.67*n
+  if(FMAT.dlamp){FMAT.dlamp.emissiveIntensity=1.5*n;FMAT.dwash.opacity=Math.min(1,n*1.1);FMAT.dwash.visible=n>.02}
 }
 night(0);
 function audit(){
