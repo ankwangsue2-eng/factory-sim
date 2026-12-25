@@ -10079,6 +10079,7 @@ function route195(C,F,h,colour,info,posts){
   const pot='#CFC2AA'
   cyl(x,y,0,.291*t,.475*t,pot,9,.386*t)
   cyl(x,y,.475*t,.345*t,.035*t,'#4A3A2C',9)
+  if(!upper)cyl(x,y,.5*t,.035*t,.62*t,'#6b5241',6,.022*t)   // 줄기(12/25): 위 잎 송이가 흙과 떨어져 보였음
   for(let i=0;i<4;i++){
    let a=i*2.4,x1=x+.205*cos(a)*t,y1=y+.19*sin(a)*t,z=.51+i*.086
    const o=cyl(x1,y1,z*t,.178*t,.508*t,i%2?'#4F7A3A':sage,6,.033*t)
