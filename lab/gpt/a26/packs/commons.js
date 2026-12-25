@@ -227,7 +227,7 @@ const COURT26=(()=>{
    if(o.isInstancedMesh){let hit=false;const m=new T.Matrix4(),w=new T.Matrix4()
     for(let i=0;i<o.count;i++){o.getMatrixAt(i,m);w.multiplyMatrices(M,m);v.setFromMatrixPosition(w);const x=v.x,y=-v.z;if(v.y<h||insideIN(x,y)||OUT.find(x,y)[1]>.3||keep(f).some(K=>pin(x,y,K)))continue;m.makeScale(0,0,0);o.setMatrixAt(i,m);hit=true;info.inst++}
     if(hit)o.instanceMatrix.needsUpdate=true;continue}
-   if(g.userData.court26||o.isSkinnedMesh||/^S-OUT/.test(o.name))continue // 야외 화면은 벽감 안 제자리
+   if(g.userData.court26||o.userData.roof13||o.userData.spans195||o.isSkinnedMesh||/^S-OUT/.test(o.name))continue // 야외 화면은 벽감 안 제자리. 꼭짓점 번호표를 가진 모형(마당·카페)은 만들 때 trimIds로 자름
    B.copy(g.boundingBox).applyMatrix4(M);if(B.max.y<h)continue
    const q=[[B.min.x,-B.max.z],[B.max.x,-B.max.z],[B.max.x,-B.min.z],[B.min.x,-B.min.z]]
    if(q.every(p=>insideIN(...p)))continue
@@ -12475,6 +12475,7 @@ function yard12(C,opts={}){
    geo.setAttribute(name,new T.Float32BufferAttribute(a,n))
   }
   geo.setIndex(far.concat(shared,near));geo.computeVertexNormals();geo.computeBoundingSphere()
+  geo.userData.court26=true // 위에서 이미 벽선에 맞춰 잘랐음. COURT26.trim이 다시 자르면 꼭짓점 차례가 바뀌어 treeRanges(나무·화단·의자 번호)가 어긋남 → 층 보기에서 느티나무 잎이 잘려 앙상했음(12/25)
   const atlas=roofAtlas256(),material=new T.MeshStandardMaterial({
    vertexColors:true,side:T.DoubleSide,roughness:.82,metalness:0,envMapIntensity:.3,map:atlas
   })
@@ -14351,6 +14352,7 @@ function cafe12(C,opts={}){
   geo.setAttribute('color',new T.Float32BufferAttribute(b.k,3))
   geo.setAttribute('finish12',new T.Float32BufferAttribute(b.s,4))
   geo.setIndex(b.i[0].concat(b.i[1],b.i[2]));geo.computeVertexNormals();geo.computeBoundingSphere()
+  geo.userData.court26=true // 위에서 이미 잘랐음. 다시 자르면 번호표(spans195·cells)가 어긋남
   const o=new T.Mesh(geo,material)
   o.userData.door195=!!b.door195;o.userData.spans195=b.door195
   // Retain the old art and all portal indices. Only submit occupied bins the eye can see.
