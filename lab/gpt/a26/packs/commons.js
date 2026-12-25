@@ -9255,6 +9255,17 @@ function section12(C,level){
      box((l+r)/2,(b+t)/2,.012,r-l-2*g+.02,t-b-2*g+.02,.02,'#3A3D40')
     }
    }
+   // 4~7층: 메움의 바깥면이 건물 겉면과 0.4 mm 차이로 겹쳐, 자른 자리 아래 1 m가 세로 줄·점무늬로 깨졌음 → 겉면 쪽 꼭짓점만 4 mm 밖으로(12/25 눈검사)
+   if(f>=4&&f<=7)p=p.map(ring=>ring.map(([x,y])=>{
+    for(let i=0;i<outside.length;i++){
+     const [u,v]=outside[i],[U,V]=outside[(i+1)%outside.length],X=U-u,Y=V-v,L=hypot(X,Y);if(L<1e-6)continue
+     const t=((x-u)*X+(y-v)*Y)/L,d=((x-u)*Y-(y-v)*X)/L
+     if(t<-.002||t>L+.002||abs(d)>.006)continue
+     const k=pip((u+U)/2+Y/L*.03,(v+V)/2-X/L*.03,outside)?-1:1
+     return [x+Y/L*k*(.004-d*k),y-X/L*k*(.004-d*k)]
+    }
+    return [x,y]
+   }))
    const volume=new T.ExtrudeGeometry(shape20(p),{depth:wallTop18-.015,bevelEnabled:false,steps:1})
    volume.rotateX(-a90);volume.translate(0,h+.015,0)
    if(piles26){

@@ -893,8 +893,8 @@ function kit(o){
    const e=w/2-.3;rect(e,-d/2+.1,.75,.5,.2,.8,grey);panel(e,-d/2+.205,.8,.44,.7,white);panel(e-.08,-d/2+.21,1.25,.16,.1,ink);for(const i of [0,1,2])face(e+.1,-d/2+.21,1.35-i*.09,.018,.02,[teal,gold,red][i],8)
   },
   // 환기 샤프트: 위아래로 지나는 네모 덕트 둘(이음 테·점검 뚜껑·속은 어두움)
-  duct(w,d,top){
-   for(const i of [-1,1]){const u=i*w*.255,W=w*.45;rect(u,0,0,W,d,top,steel);for(const z of [.35,1.15,top-.06])rect(u,0,z,W+.06,d+.06,.045,chrome);rect(u,0,top,W-.06,d-.06,.005,ink);panel(u,d/2+.034,.55,W*.5,.42,iron);for(const s of [-1,1])rect(u+s*W*.2,d/2+.04,.74,.03,.03,.06,gold)}
+  duct(w,d,top,down=0){
+   for(const i of [-1,1]){const u=i*w*.255,W=w*.45;rect(u,0,-down,W,d,top+down,steel);for(let z=1.5;z<down;z+=1.5)rect(u,0,-z,W+.06,d+.06,.045,chrome);for(const z of [.35,1.15,top-.06])rect(u,0,z,W+.06,d+.06,.045,chrome);rect(u,0,top,W-.06,d-.06,.005,ink);panel(u,d/2+.034,.55,W*.5,.42,iron);for(const s of [-1,1])rect(u+s*W*.2,d/2+.04,.74,.03,.03,.06,gold)}
   },
   // 음식물·일반 쓰레기통 2칸(발 페달)
   waste2(w,d){for(const s of [-1,1]){bin(s*w/4,0,w/2-.02,d,.62,s<0?gold:steel);rect(s*w/4,d/2+.03,.03,.09,.07,.02,ink)}},
@@ -910,7 +910,7 @@ g.FacilityMore={rows,kit,build(o){
  if(/^(\d+F|B1)$/.test(o.F)){
   const b1=o.F==='B1',L=b1?.022:o.F==='1F'?.036:0,V=(n,k,x,y,f,...a)=>{o.site('샤프트',n,x,b1?-y:y,L,f,k);K[k](...a)}
   V('배관 묶음','riser',23.68,74.35,'E',2.9,.7,1.9);V('배관 묶음','riser',56.32,74.35,'W',2.9,.7,1.9)
-  if(/^[1-4]F$/.test(o.F))V('환기 덕트','duct',59.49,60.4,'W',1.3,.55,1.9)/* 2~4층은 둥근 중정 벽이 비스듬히 지나 북동쪽 구석만 빔 */
+  if(/^[1-4]F$/.test(o.F))V('환기 덕트','duct',59.49,60.4,'W',1.3,.55,1.9,{'2F':6,'3F':12,'4F':17}[o.F]||0)/* 위층에서는 샤프트 바닥이 없어 아래까지 내려다보임 → 덕트가 허공에 토막으로 뜨지 않게 1층까지 이음(12/25). */ /* 2~4층은 둥근 중정 벽이 비스듬히 지나 북동쪽 구석만 빔 */
   if(b1){V('급기 덕트','duct',3.05,-36.45,'S',5.6,.85,1.9);V('급기 덕트','duct',86.6,-28.9,'S',5.6,.85,1.9)}/* 바깥 계단 옆 급기 샤프트 */
  }
  for(const [k,x,y,f,room,name,...a] of list){
