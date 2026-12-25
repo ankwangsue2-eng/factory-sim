@@ -466,7 +466,8 @@ function coating12(C,exterior){
     'n12=mix(n12,.5,smoothstep(.002,.008,mm12)); float t12=finish12.w, p12=q12.y*2.+q12.z+q12.x*.12,tex12=(n12-.5)*.051; float wood193=1.-smoothstep(.009,.034,fwidth(p12)); float metal193=1.-smoothstep(.0003,.001,fwidth(q12.y));',
     'if(t12==1.)tex12+=.044*wood193*sin(p12*86.+sin(q12.x*1.81)*2.+sin(p12*43.)*.3);',
     'if(t12==2.)tex12+=.039*metal193*sin(q12.y*3100.);',
-    'if(t12==3.)tex12+=.038*cos(p12*4.3+sin(q12.x+.3)*1.5);',
+    // 돌 물결은 눕힌 면에만: 선 벽에서는 0.7 m 간격 가로 줄무늬로 보여 옆 민벽과 두 가지 마감처럼 갈렸음(12/25 눈검사 I2)
+    'if(t12==3.){vec3 up12=cross(dFdx(q12),dFdy(q12));tex12+=.038*step(.5,abs(up12.y)/max(length(up12),1e-9))*cos(p12*4.3+sin(q12.x+.3)*1.5);}',
     'if(t12==4.)tex12+=(n12-.5)*.094;',
     'diffuseColor.rgb*=1.+tex12*detail12;'].join('\n'))
    // a24 금속 반사(광수 12/20 "돌려도 균일하게 하는 3D 프로그램 자체를 만져"): 원인 = 해(평행광)의 넓은 반사 무늬.
@@ -3271,7 +3272,7 @@ function wc13(C,key,hOverride){
    wcWall(box((X+x)/2,(Y+y)/2,h+.006,len,t+.013,.082,seam,a))
    wcWall(box((X+x)/2,(Y+y)/2,h+H0-.021,len,t+.002,.021,stone,a))
    if(roof)for(let z=.3;z<H0-.01;z+=.3)wcWall(box((x+X)/2,(y+Y)/2,h+z,len,t+.001,.003,seam,a))
-   for(let s=.6;s<len-.01;s+=.6)wcWall(box(x+dx*s/len,y+dy*s/len,h+.09,.003,t+.0015,H0-.1,seam,a))
+   for(let s=.6;s<len-.01;s+=.6)box(x+dx*s/len,y+dy*s/len,h+.09,.003,t+.0015,H0-.1,seam,a).userData.wall18={x:(x+X)/2,y:(y+Y)/2,a}/* 줄눈은 폭보다 두께가 커서 직각 벽으로 잡혔고, 벽이 낮아져도 줄눈만 세로 막대로 남았음(12/25 눈검사) → 벽과 같은 값 */
   }
   function run(vertical,k,a,b,holes=[]){
    const segment=(x,X)=>{if(X-x>.005)vertical?edgeWall(k,x,k,X):edgeWall(x,k,X,k)}
@@ -3950,8 +3951,8 @@ function wc13(C,key,hOverride){
    for(let rect of r.islands){
     slab(rect,0,1.475,'#CFC6B8').userData.wall18=true;slab(rect,1.475,.025,bronze).userData.wall18=true;block(rect)
     const [u,v,U,V]=rect
-    if(U-u>V-v)for(let i=u+.6;i<U;i+=.6)box(i,(V+v)/2,h,.004,.163,1.47,seam)
-    else for(let i=v+.6;i<V;i+=.6)box((U+u)/2,i,h,.163,.004,1.47,seam)
+    if(U-u>V-v)for(let i=u+.6;i<U;i+=.6)box(i,(V+v)/2,h,.004,.163,1.47,seam).userData.wall18={x:(u+U)/2,y:(v+V)/2,a:0}
+    else for(let i=v+.6;i<V;i+=.6)box((U+u)/2,i,h,.163,.004,1.47,seam).userData.wall18={x:(u+U)/2,y:(v+V)/2,a:Math.PI/2}   // 줄눈도 벽과 같이 낮아지게
     tally('urinalIslands')
    }
    for(let unit of r.urinals)urinal(r,unit)
@@ -7315,7 +7316,19 @@ function section12(C,level){
  C.layer('slice')
  // Give cladding, cap and glass uprights the same normal as the parent wall.
  // Tag before pack11 merges these parts into independent material batches.
- function markWall18(x,y,a,outer=false){
+ // 2~7층 방 안쪽 벽에는 방마다 마감면(흰 벽·색 벽)이 따로 서 있고 늘 제 높이다. 벽만 1.2 m로 낮아지면 윗단 없는 종이벽처럼 보였음(12/25 눈검사)
+ // → 마감면이 보이는 쪽에서는 벽도 제 높이: 한쪽만 마감이면 그 방을 기준으로 낮추고(방 밖에서 볼 때만 낮아짐), 양쪽 다 마감이면 낮추지 않음.
+ const coated26=f>=2&&f<=7?(q=>Array.isArray(q)?q.filter(r=>r[1]!=='outdoor').map(r=>[r[2]]):Object.values(q||{}).flatMap(r=>r.rings))(data['unit'+f]?.rooms)
+  .map(p=>({p,l:min(...p[0].map(q=>q[0])),r:max(...p[0].map(q=>q[0])),b:min(...p[0].map(q=>q[1])),t:max(...p[0].map(q=>q[1]))})):[]
+ function sides26(x,y,a,len){
+  const out=[]
+  for(const v of [.21,-.21])for(const u of [0,-.3*len,.3*len]){
+   const [X,Y]=at(x,y,a,u,v)
+   if(coated26.some(q=>X>q.l&&X<q.r&&Y>q.b&&Y<q.t&&fits(X,Y,q.p))){out.push([X,Y]);break}
+  }
+  return out
+ }
+ function markWall18(x,y,a,outer=false,len=0){
   const group=C.groups.slice,start=group.children.length,tag={x,y,a,outer}
   if(!outer){
    // Two sides may have rooms. Pick the smaller as in the parking model.
@@ -7325,6 +7338,8 @@ function section12(C,level){
     if(!samples.some(([u,v])=>fits(u,v,p)))continue
     tag.cx=(l+r)/2;tag.cy=(b+t)/2;break
    }
+   const coat=len>.3&&coated26.length?sides26(x,y,a,len):[]
+   if(coat.length===1){[tag.cx,tag.cy]=coat[0]}else if(coat.length===2)tag.still26=true
   }
   return ()=>{for(let i=start;i<group.children.length;i++)group.children[i].userData.wall18=tag}
  }
@@ -7636,7 +7651,7 @@ function section12(C,level){
  // the selected floor is supplied by the clipped exterior, so its display bays survive.
  function wall(x,y,a,len,depth,color=limestone,z0=0,outer=false){
   if(len<.004)return
-  const done=markWall18(x,y,a,outer),H=wallTop18
+  const done=markWall18(x,y,a,outer,len),H=wallTop18
   const from195=C.groups.slice.children.length
   box(x,y,z0,len+.005,depth,H-z0-.046,color,a)
   // 매장 마감판은 벽에서 2 mm 앞. 윗면 덮개는 1 mm만 내밀어 낮췄을 때 마감판을 뚫지 않게 한다.
@@ -8661,7 +8676,8 @@ function section12(C,level){
       opaque++;continue
      }
      const done=markWall18(x,y,a,true)
-     for(const e of open25({x,y,a,L})){   // 메운 벽과 같은 면에는 유리판·윗보를 겹쳐 놓지 않는다
+     const open26=[...open25({x,y,a,L})]
+     for(const e of open26){   // 메운 벽과 같은 면에는 유리판·윗보를 겹쳐 놓지 않는다
       const p=C.plane(e.x,e.y,h+1.65,e.L,3.1,a,glass26)
       p.geometry=p.geometry.clone()
       const c26=[],uv=p.geometry.attributes.uv
@@ -8674,6 +8690,8 @@ function section12(C,level){
      const divisions=Math.max(1,Math.round(L/1.50))
      for(let j=0;j<divisions;j++){
       const u=L*(j/divisions-.5)
+      const post=at(x,y,a,u)
+      if(!open26.some(e=>hypot(post[0]-e.x,post[1]-e.y)<=e.L/2+.05))continue   // 메운 벽 앞에 창틀 막대만 남지 않게(12/25 눈검사 I2)
       box(...at(x,y,a,u,type==='glass_court'?-.006:.040),.10,.07,.085,3.10,'#74828E',a)
      }
      if(type==='glass_court')box(...at(x,y,a,0,-.006),.085,L+.006,.083,.026,'#788693',a)
@@ -8874,6 +8892,12 @@ function section12(C,level){
   let [x,y]=PLAN.local(X,h,Z)
   // 2층 위 설비 샤프트(y 76.67)·비상용 승강기 통(y 75.2)의 바깥쪽 칸막이: 바로 뒤가 바깥벽 채움(solids)으로 꽉 차 있으면 겹친 벽이다. 앞벽을 낮춰 보면 이것만 낮은 쐐기 토막으로 남아 보여 그리지 않는다(12/25 눈검사)
   if(!first&&w>0&&L>1&&abs(sin(a))<.02&&(abs(y-76.67)<.02&&(code==='shaft'||f===14)||abs(y-75.2)<.01&&(code==='ev'||f===14)))continue
+  // 계단실처럼 바깥벽에 붙은 칸막이가 건물 겉면보다 3 cm 나와 있어 외벽에 얇은 판과 검은 줄로 보였음 → 안쪽 면은 그대로, 겉면만 건물 안 1.2 cm로(12/25 눈검사)
+  if(f>=2&&f<=7&&w>.05&&L>1&&!high)for(const k of [-1,1]){
+   let d=0
+   while(d<.12&&[-.42,0,.42].some(t=>!pip(...at(x,y,a,L*t,k*(w/2-d)),outside)))d+=.004
+   if(d>0&&d<w-.03){d+=.012;[x,y]=at(x,y,a,0,-k*d/2);w-=d;info.skinTrim26=(info.skinTrim26||0)+1}
+  }
   // 9층 서쪽 비상계단 앞벽(두께 160 mm, y 24) 속에 온전히 묻힌 10 cm 미만 톱니 조각은 그리지 않는다.
   if(f===9&&code==='shop'&&L<.1&&x>4&&x<8&&abs(y-23.974)<.007)continue
   if(data.a20){
@@ -8902,6 +8926,13 @@ function section12(C,level){
     }
     if(t1>.015&&t1<.9)e1=t1+.06
     if(t0>.015&&t0<.9)e0=t0+.06
+    // 곡면 바깥벽에 비스듬히 닿는 칸막이는 늘린 끝의 모서리가 건물 겉면 밖으로 나와 외벽에 세로 띠로 보였음 → 두 모서리가 겉면 안에 들 때까지만 늘림(12/25 눈검사)
+    if(f>=2&&f<=7)for(const k of [-1,1]){
+     let e=k>0?e1:e0;if(!e)continue
+     while(e>0&&[-1,1].some(s=>!pip(...at(x,y,a,k*(L/2+e+.012),s*(w/2+.012)),outside)))e-=.02
+     e=max(0,e);if(e!==(k>0?e1:e0))info.endTrim26=(info.endTrim26||0)+1
+     if(k>0)e1=e;else e0=e
+    }
     if(e0||e1){x+=ux*(e1-e0)/2;y+=uy*(e1-e0)/2;L+=e0+e1;info.wallEnds24=(info.wallEnds24||0)+1}
    }
    if(w>=0&&void24(x,y,a,L)){C.obstacle(x,y,abs(L*cos(a))+.12,abs(L*sin(a))+.12);info.voidWalls24=(info.voidWalls24||0)+1;continue}
@@ -9190,6 +9221,10 @@ function section12(C,level){
    if(g!==v)g.dispose()
    v.dispose()
   }
+  // 채운 벽(따로 노는 재질)과 상자 벽(coating12)은 색은 같은데 둘레 빛 몫이 달라, 한 벽에서 밝은 칸·어두운 칸으로 갈렸음 → 같은 몫으로(12/25 눈검사 I2)
+  const fill26=C.mtl(f===13||f===14?WALLS:limestone).clone()
+  fill26.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=.68;')}
+  fill26.customProgramCacheKey=()=>'fill26'
   for(let p of data.solids){
    // 14층 계단 옆 50 mm 메움은 돌벽이 끝나는 유리 경계부터만 남긴다.
    // 원 도면은 수정하지 않는다. 잘린 교점은 양쪽 모두 외곽선의 원래 선분 위에 둔다.
@@ -9222,6 +9257,14 @@ function section12(C,level){
    }
    // 10층 이상 서쪽 승강기 홀 북쪽 창 앞: 바깥벽 안쪽에 한 겹 더 선 메움(동쪽에는 없음)이라 그리지 않는다. 벽이 낮춰져도 혼자 높게 남아 창과 바닥을 가렸다.
    if(piles26&&p.length===1){const q=bounds(p[0]);if(q[0]>26.29&&q[2]<28.01&&q[1]>77&&q[3]<77.4)continue}
+   // 13층 W2·E2 승강기(12층이 끝): 통로 꼭대기 칸. 막힌 덩이로 덮지 않고 다른 층처럼 벽 테두리 + 어두운 통로로(12/25)
+   if(f===13&&p.length===1){
+    const [l,b,r,t]=bounds(p[0])
+    if(abs(b-41.59)<.03&&abs(r-l-2.5)<.03||p.length===1&&abs(r-l-4)<.12&&abs(t-b-4)<.6){ // 승강로 옆 지붕 밑 4×4 m 덩이도 같게
+     const g=.12;p=[p[0],[[l+g,b+g],[r-g,b+g],[r-g,t-g],[l+g,t-g]]]
+     box((l+r)/2,(b+t)/2,1.34/* 라운지 쪽 붉은 허리벽이 안으로 비치지 않게 */,r-l-2*g+.02,t-b-2*g+.02,.02,'#3A3D40')
+    }
+   }
    const volume=new T.ExtrudeGeometry(shape20(p),{depth:wallTop18-.015,bevelEnabled:false,steps:1})
    volume.rotateX(-a90);volume.translate(0,h+.015,0)
    if(piles26){
@@ -9238,7 +9281,7 @@ function section12(C,level){
     }
     info.wallCaps++;continue
    }
-   const m=C.add(new T.Mesh(volume,C.mtl(limestone)),true)
+   const m=C.add(new T.Mesh(volume,fill26),true)
    m.name='R20 · 바깥벽 채움'
    m.userData.wall18={outer:true,x:p[0][0][0],y:p[0][0][1],a:0}
    const upper=new T.ShapeGeometry(shape20(p));upper.rotateX(-a90);upper.translate(0,h+wallTop18+.001,0)
@@ -9252,7 +9295,7 @@ function section12(C,level){
     let i=0;for(const q of a){data26.set(q.array,i);i+=q.array.length}
     g.setAttribute(field,new T.BufferAttribute(data26,a[0].itemSize))
    }
-   const mesh=C.add(new T.Mesh(g,C.mtl(k<2?(f===13?WALLS:limestone):k<4?cap:'#CBBDA4')),true)
+   const mesh=C.add(new T.Mesh(g,k<2?fill26:C.mtl(k<4?cap:'#CBBDA4')),true)
    if(k<2)mesh.name='R20 · 바깥벽 채움'
    mesh.userData.wall18=tag
    if(ranges)(C.wallParts26??=[]).push({mesh,ranges})
@@ -9398,6 +9441,12 @@ function section12(C,level){
   // Data-driven placement from the latest schedule, with the A19 stock kit.
   if(data.retail20){
    const kit20=C.fashion19=window.createFashion19(C,{f,h,zones,cores,edges,doors,field,stamp,ring,pip,at,bounds,fits,info,retail20:true})
+   // 매장 안벽 로고(높이 1.9 m)가 그 앞에 붙은 진열장·탈의실(2~2.4 m) 뒤에 가려져 글자 부스러기만 보였음 → 앞이 막힌 곳은 양옆 사진과 같은 높이(2.7 m)로 올림(12/25 눈검사)
+   const tall26=(data['unit'+f]?.items||[]).map(q=>q[1]).filter(q=>q?.h>1.7&&q.poly&&/^(fit|shelf|rack|wallc|hang|case|closet)$/.test(q.kind))
+   for(const s of data.retail20)if(s.wall&&s.posters&&s.wall[2]<2.3){
+    const [X,Y,,A,,R]=s.wall,c=cos(R),n=sin(R)
+    if(tall26.some(q=>{const u=q.poly.map(([x,y])=>(x-X)*c+(y-Y)*n),v=q.poly.map(([x,y])=>(x-X)*n-(y-Y)*c);return min(...u)<A*.5-.1&&max(...u)>.1-A*.5&&min(...v)<.6&&max(...v)>0}))s.logoZ=2.704
+   }
    kit20.install20(data.retail20)
   }
   for(const [key,x,y,a,w,d] of data.support20||[]){
@@ -11638,12 +11687,15 @@ function yard12(C,opts={}){
    const [u,v]=edge[j-1],[U,V]=edge[j]
    return v+(V-v)*(x-u)/(U-u)
   }
+  // 4·5·6층 보기에서는 화면 벽이 자르는 높이(층 +4.25 m)에서 잘려 속이 빈 통처럼 보였음(갈색 세모·점선) → 자르는 높이 바로 밑에 뚜껑(12/25 눈검사). 다른 때는 벽 속이라 안 보임
+  const lid26=mat('#3A2F25',.85,0,.2),cuts26=C.floor12>=4&&C.floor12<=6?[C.floor12*4.5-13.7508]:[]   // 그 층에서만 만듦: 13~17층 멀리 보기 표(wide28)가 이 모형의 점 수를 확인함
   for(const [x,X] of [[25.7,26.03],[54.3,53.97]]){
    const a=y[0]-.31,b=revealY(x)+.12
    wall(x,a,x,b,.787,13.83,course,.77)
    wall(x,b,X,b,.787,13.83,cutStone,.87)
    wall(x,a,X,a,.787,13.83,course,.7)
    for(const z of [.81,13.81])top(Math.min(x,X),Math.max(x,X),a,b,z,course,.72)
+   for(const z of cuts26)top(Math.min(x,X)-.004,Math.max(x,X)+.004,Math.min(a,b)-.004,Math.max(a,b),z,lid26,1)
   }
   const xyz=[],uvs=[],ids=[]
   for(let i=0;i<5;i++){
@@ -11657,6 +11709,7 @@ function yard12(C,opts={}){
     const f=Math.max(p+.054,revealY(u)+.19),g=Math.max(q+.054,revealY(v)+.19)
     for(const z of [.81,13.81])polygon([[u,p,z],[u,f,z],[v,g,z],[v,q,z]],course,.72)
    }
+   for(const z of cuts26)polygon([[x,a-.324,z],[x,a-.014,z],[X,b-.014,z],[X,b-.324,z]],lid26,1)
    xyz.push(x,18,-a,X,18,-b,X,30.5,-b,x,30.5,-a)
    uvs.push(A,0,B,0,B,1,A,1);let j=i*4;ids.push(j,j+1,j+2,j,j+2,j+3)
    beam(x,a+.08,X,b+.08,0,1,.57,base)
@@ -11665,7 +11718,10 @@ function yard12(C,opts={}){
    if(i)slab(x-.025,x+.025,a-.045,a+.037,1,13.5,seam)
    metrics.screenPanels++
   }
-  for(const [x,Y] of [[54.19,y[0]],[25.81,y[5]]])slab(x-.21,x+.21,Y-.19,Y+.15,.6,13.9,dark)
+  for(const [x,Y] of [[54.19,y[0]],[25.81,y[5]]]){
+   slab(x-.21,x+.21,Y-.19,Y+.15,.6,13.9,dark)
+   for(const z of cuts26)top(x-.21,x+.21,Y-.19,Y+.15,z,lid26)
+  }
   const g=new T.BufferGeometry()
   g.setAttribute('position',new T.Float32BufferAttribute(xyz,3));g.setAttribute('uv',new T.Float32BufferAttribute(uvs,2))
   g.setIndex(ids);g.computeVertexNormals();g.computeBoundingSphere()
@@ -14146,6 +14202,22 @@ function sectionWorld12(C,floor){
  // 전시실처럼 벽 안쪽에 마감면이 따로 서 있으면(그 면은 뒤에서만 안 보임) 마감면이 등지는 방향을, 아니면 벽의 방향을 씀.
  // 계단 손잡이(#8C6A43)는 계단과 함께 남김.
  const hosts26=[],skins26=[],pics26=[],rail26=linear11('#8C6A43')
+ // 그림이 걸린 안벽은 그림의 뒤쪽에서 볼 때만 낮춘다. 방 가운데 기준으로 나누면 계단실·승강기 쪽 벽이 전시실에서 볼 때 낮아져 그림만 허공에 남았음(12/25)
+ const picWall26=new Map()
+ const tagSide26=t=>{
+  if(!pics26.length)return group(t.x,t.y,t.a,t.cx,t.cy)
+  const key=[t.x,t.y,t.a].join();if(picWall26.has(key))return picWall26.get(key)
+  let side=0,both=false
+  for(const p of pics26){
+   const dx=t.x-p.x,dy=t.y-p.y
+   if(Math.abs(Math.sin(t.a)*p.c-Math.cos(t.a)*p.s)>.05||Math.abs(dx*p.s-dy*p.c)>.45||Math.abs(dx*p.c+dy*p.s)>p.W+1.6)continue
+   if(side&&side!==p.side)both=true
+   side=p.side
+  }
+  if(side)(window.PIC26??=[]).push([+t.x.toFixed(1),+t.y.toFixed(1),+t.a.toFixed(2),group(t.x,t.y,t.a,t.cx,t.cy),side,both])
+  const v=side&&!both?side:group(t.x,t.y,t.a,t.cx,t.cy);picWall26.set(key,v)
+  return v
+ }
  const parts26=(g,fn)=>{   // 면 묶음에서 꼭짓점을 같이 쓰는 조각마다 상자를 구함
   const p=g.attributes.position,ix=g.index.array,b=new T.Box3(),v=new V()
   let a=0,z=-1
@@ -14158,11 +14230,15 @@ function sectionWorld12(C,floor){
  }
  const fits26=o=>floor>7&&!!o.geometry?.attributes.tone10&&!!o.material.vertexShader?.includes('surface=n;localPos=P.xyz;')&&!!(o.userData.solid26||o.userData.parts26)
  if(floor>7){
+  for(const q of sectionFloors12[floor-1].pictures20||[])if(q[4]!==null){
+   const c=Math.cos(q[4]),s=Math.sin(q[4])
+   pics26.push({x:q[1],y:q[2],c,s,W:q[5]*.5+.42,side:globalThis.FLOORVIEW.wallGroup(-s,-c)})
+  }
   for(const g of Object.values(C.groups))for(const o of g.children){
    const t=o.userData.wall18
    if(!t||!o.userData.block||o.userData.header195||o.scale.y<1.8||o.position.y-o.scale.y*.5>base+1)continue
    const a=o.rotation.y+(o.scale.x<o.scale.z?Math.PI/2:0),x=o.position.x,y=-o.position.z,D=Math.min(o.scale.x,o.scale.z)*.5
-   if(D<.2)hosts26.push({x,y,c:Math.cos(a),s:Math.sin(a),L:Math.max(o.scale.x,o.scale.z)*.5,D,side:normal[t]||(t.a!=null?group(t.x,t.y,t.a,t.cx,t.cy):group(x,y,a))})
+   if(D<.2)hosts26.push({x,y,c:Math.cos(a),s:Math.sin(a),L:Math.max(o.scale.x,o.scale.z)*.5,D,side:normal[t]||(t.a!=null?tagSide26(t):group(x,y,a))})
   }
   C.scene.traverse(o=>{
    if(!fits26(o)||o.isInstancedMesh)return
@@ -14173,10 +14249,6 @@ function sectionWorld12(C,floor){
      skins26.push({x:(b.min.x+b.max.x)*.5,y:-(b.min.z+b.max.z)*.5,nx,ny:-nz,L,side:globalThis.FLOORVIEW.wallGroup(-nx,-nz)})
    })
   })
-  for(const q of sectionFloors12[floor-1].pictures20||[])if(q[4]!==null){
-   const c=Math.cos(q[4]),s=Math.sin(q[4])
-   pics26.push({x:q[1],y:q[2],c,s,W:q[5]*.5+.42,side:globalThis.FLOORVIEW.wallGroup(-s,-c)})
-  }
  }
  // 바닥에 선 상자들. 그 위에 이어진 조각(찬장 문·선반 물건)은 벽에 걸린 것이 아님.
  const feet26=[]
@@ -14284,6 +14356,8 @@ function sectionWorld12(C,floor){
   if(data.stair26)return wells26.length&&b.min.y<base-.03?40:0/* 계단·난간은 앞벽 낮춰 보기에서 자르지 않음(잘리면 난간 토막이 떠 보임) */
   if(data.door195||data.keep26)return 0/* keep26: 판이 남는 간판은 글자도 남김 */
   if(data.low26)return 26   // 15층: 벽·문이 늘 1.2 m라 그 위 표지는 단면에서 늘 숨김
+  // 15층은 벽이 늘 1.2 m: 벽 윗부분에 걸린 작은 안내판·글자·손잡이등은 벽 없이 떠 보이므로 단면에서 숨김(12/25 눈검사 I2)
+  if(floor===15&&layer==='slice'&&!data.cabin18&&!data.stair18&&b.min.y>=base+1.24&&d.y<1&&Math.max(d.x,d.z)<1.4&&!rests26(b,c))return 26
   if(data.cabin18||data.stair18||data.column18||data.row||data.articulated||data.cinemaSeat||layer.endsWith('Lid')){
    if(data.column18)stats.columns++
    return 0
@@ -14293,11 +14367,12 @@ function sectionWorld12(C,floor){
   // 4관 뒷문 벽(y 15)과 문 안쪽 가림벽: 바닥이 +10.75 m라 2층 기준(+7 m)으로 낮추면 벽은 통째로 사라지고 문만 남았음(12/25)
   if(high&&tag&&x>49.8&&x<60.2&&y>14.9&&y<17&&(tag==='S'||b.min.y>10.6))return 0
   const facing=o.rotation.y+(data.block&&o.scale.x<o.scale.z?Math.PI/2:0)
+  if(tag?.still26)return 0
   let side
   const corner26=tag?.outer&&floor<8?cornerSide26(tag.x,tag.y):0
   if(normal[tag])side=normal[tag]
   else if(corner26)side=corner26
-  else if(tag?.a!=null)side=group(tag.x,tag.y,tag.a,tag.cx,tag.cy)
+  else if(tag?.a!=null)side=tagSide26(tag)
   else if(tag)side=group(x,y,facing)
   // Glazing returns and the narrow bronze pilasters of the main lobby.
   else if(layer==='entry'&&data.block&&d.y>1.7&&Math.abs(Math.abs(x-40)-5)<.41)
@@ -14341,16 +14416,18 @@ function sectionWorld12(C,floor){
   if(!g.attributes.finish12&&!g.attributes.finishYard)return false
   const ids=new Uint8Array(p.count)
   if(g.attributes.finish12){
-   const front=40+4*(floor-4)
-   for(let i=0;i<p.count;i++){
-    const y=-p.getZ(i),x=p.getX(i),z=p.getY(i)-base
-    if(z<.001)continue
-    // Shared shell of the active terrace. Fixed floors underneath stay intact.
-    if(Math.abs(y-(floor===6&&Math.abs(x-40)>10.44?40:front))<.13&&x>22.39&&x<57.6)ids[i]=2
-    else if(Math.abs(y-62)<.16)ids[i]=4
-    else if(Math.abs(x-22.5)<.15||floor===4&&Math.abs(x-29.6)<.09&&y>42&&y<52)ids[i]=3
-    else if(Math.abs(x-57.5)<.15)ids[i]=1
+   const front=40+4*(floor-4),south=x=>floor===6&&Math.abs(x-40)>10.44?40:front
+   // 꼭짓점마다 따로 값을 주면 모서리 꼭짓점만 다른 벽 값이 되어, 한쪽 끝만 낮아진 비스듬한 벽이 됐음(12/25 눈검사) → 면(네모)마다 통째로 한 값
+   const tag12=(b,u,v)=>{
+    if(b.max.y-base<.001)return
+    const x=(b.min.x+b.max.x)*.5,l=b.min.x,r=b.max.x,s=-b.max.z,n=-b.min.z,near=(a,c,q,t)=>Math.abs(a-q)<t&&Math.abs(c-q)<t
+    // 두 띠에 다 드는 작은 면(벽 끝)은 긴 쪽 방향으로
+    const S=near(s,n,south(x),.13)&&r>22.39&&l<57.6,N=near(s,n,62,.16),W=near(l,r,22.5,.15)||floor===4&&near(l,r,29.6,.09)&&s>42&&n<52,E=near(l,r,57.5,.15)
+    const k=(S||N)&&(W||E)&&n-s>r-l?W?3:1:S?2:N?4:W?3:E?1:0
+    if(k)for(let q=u;q<=v;q++)if(p.getY(q)-base>=.001)ids[q]=k
    }
+   if(g.index)parts26(g,tag12)
+   else{const b=new T.Box3(),v=new V();for(let i=0;i+2<p.count;i+=3){b.makeEmpty();for(let q=0;q<3;q++)b.expandByPoint(v.fromBufferAttribute(p,i+q));tag12(b,i,i+2)}}
   }else{
    // The tree canopy starts above 3.4 m. Fit the entire tree to that
    // envelope in section view while keeping its planter and roots fixed.

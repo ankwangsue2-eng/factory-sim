@@ -18,6 +18,8 @@ if git diff --name-only origin/main...HEAD | grep -Eq '^lab/gpt/a[0-9]+/src/layo
   python3 tools/plate_검사.py --판들 --기준 origin/main >/tmp/plate_check.txt 2>&1 || { tail -15 /tmp/plate_check.txt; exit 1; }
   tail -1 /tmp/plate_check.txt
 fi
+# 백화점 a26 이 바뀌었으면 자료 검사 9가지(tools/a26_gate.py) — 하나라도 넘으면 push 막힘(광수 12/25 "앞으로 내가 이런 거 찾지 못하게")
+if git diff --name-only origin/main...HEAD | grep -Eq '^lab/gpt/a26/'; then python3 tools/a26_gate.py || exit 1; fi
 # 주차층 바닥 표시(lab/gpt/<판>/packs/parking.js·levels/1910/walk21.js)가 바뀌었으면 규칙 검사(tools/주차표시_검사.py) — 위반 있으면 push 막힘(부계정 12/20, 광수 11:46). 급할 때 PARK_MARK_FAST=1(화면 검사 뺌)
 if git diff --name-only origin/main...HEAD | grep -Eq '^lab/gpt/a[0-9]+/(packs/parking\.js|levels/1910/walk21\.js)'; then
   python3 tools/주차표시_검사.py || exit 1
