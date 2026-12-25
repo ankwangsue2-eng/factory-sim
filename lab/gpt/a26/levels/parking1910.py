@@ -667,6 +667,13 @@ def post21(text):
 if __name__=='__main__':
  files={f'B{i}':source(i) for i in range(2,6)}
  files['parking']=runtime()
+ # 12/25 막이: 지금 packs 는 이 원본을 돌린 뒤 손으로 많이 고친 것(r34~r81: 기둥 cols26·파란 길·경사로·승강기 칸 등)이라
+ # 그대로 돌리면 그 고침이 지워짐. 만든 결과가 지금 packs 와 다르면 쓰지 않고 멈춘다.
+ # 정말 덮어쓸 때만: PARKING1910_OVERWRITE=1 python3 levels/parking1910.py  (확인 = python3 tools/주차원본_고침모음.py a26)
+ import os
+ differ=[stem for stem,text in files.items() if (P/(stem+'.js')).exists() and read(P/(stem+'.js'))!=text]
+ if differ and os.environ.get('PARKING1910_OVERWRITE')!='1':
+  raise SystemExit('멈춤: 다시 만든 결과가 지금 packs 와 다름('+', '.join(differ)+') — 돌리면 손으로 고친 것이 지워짐. 아무것도 안 씀. 정말 덮어쓰려면 PARKING1910_OVERWRITE=1')
  for stem,text in files.items():write(P/(stem+'.js'),text)
  print('R19.11 parking built',' '.join(stem+':'+str(len(t)) for stem,t in files.items()))
 
