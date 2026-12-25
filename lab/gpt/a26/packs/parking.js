@@ -8620,7 +8620,9 @@ function showStructure(){
  // The parking rail, lamp and display stay live at every scale. In close
  // views also show the original LED strips and sprinkler network, without
  // raising the sectioned walls and blocking the directions below them.
- for(let o of structure.services)o.visible=ceiling||size<=32
+ // 12/25 F1(광수·부장 "차 위에 회색 긴 막대, 건널목 위 흰 막대, 빨간 관이 떠 보이고 멀리서는 없다가 생김"): 천장에 매단 줄 조명·소방 관은 위에서 내려다보는 보통 보기에서는 안 그림.
+ // 천장을 켰을 때, 또는 눈이 천장 밑에 있을 때(지하 1층·위층 commons 와 같은 값: 기울기 0.188 미만 + 크기 15 m 미만)만. 전에는 크기 32 m 이하로 가까이 가면 생겼음. 바닥 빛(lightField)·매단 안내판·높이 제한 봉은 그대로.
+ for(let o of structure.services)o.visible=ceiling||(pitch<.188&&size<15)
  // 방·계단·로비·화장실 천장등은 천장을 볼 때만: 천장을 걷고 가까이 보면 검은 판이 계단·바닥 위에 떠 보였음(12/25 눈검사 I2)
  for(let o of structure.lids)o.visible=ceiling
  if(ceiling===structure.shown)return
