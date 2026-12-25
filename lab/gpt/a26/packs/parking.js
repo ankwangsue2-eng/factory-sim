@@ -2353,7 +2353,7 @@ function ceilDraw(H,net){const {A,PAL,F,obox,box,face,cylA,cone,mark,OBJS}=H;con
   if(!OBJS['줄조명'])mark('줄조명',m[0],HC-.4,m[1],-uz,ux)}
  for(const p of net.P){const L=p.hi-p.lo;if(L<.3)continue;const ux=p.ax?0:1,uz=p.ax?1:0;
   /* 스프링클러 관도 글씨·로고 판 앞 구간은 천장 속으로(그리지 않음 — 망 자료는 그대로 이어짐, 눈검사 12/12 'B3 글자 아래를 흰 막대가 가로지름') */
-  const pg=lightGaps((H.PROTECT||[]).concat(H.PIPE20||[]),p,HC,[HC-.31,HC-.135],.15);if(pg.length)(net.PGAP||(net.PGAP=[])).push(...pg.map(g=>({ax:p.ax,c:p.c,lo:+g[0].toFixed(2),hi:+g[1].toFixed(2),n:g[2]})));
+  const pg=[];/* 12/25: 표지 앞에서 관을 지웠더니 층 보기에서 빨간 관이 허공에서 뚝 끊겨 보였음 → 끊지 않고 이음까지 다 그림(광수 12/12 '싹 다 연결해') */if(pg.length)(net.PGAP||(net.PGAP=[])).push(...pg.map(g=>({ax:p.ax,c:p.c,lo:+g[0].toFixed(2),hi:+g[1].toFixed(2),n:g[2]})));
   const inG=u=>pg.some(g=>u>g[0]-.1&&u<g[1]+.1);const pcs=[];{let a=p.lo;for(const g of pg){if(g[0]>a+.2)pcs.push([a,g[0]]);a=Math.max(a,g[1])}if(p.hi>a+.2)pcs.push([a,p.hi])}
   const yc=HC-.2+.0325;
   for(const [p0,p1] of pcs){const a=p.ax?[p.c,yc,p0]:[p0,yc,p.c],b=p.ax?[p.c,yc,p1]:[p1,yc,p.c];cylA(A.mep,a,b,.044,8,RED)}/* 소방 주배관(8각 에나멜 강관 DN100, 빨강) */
