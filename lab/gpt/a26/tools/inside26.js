@@ -100,7 +100,8 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
    const c=ci[n],x0=c%COLS*8,y0=(c/COLS|0)*8;let lo=[255,255,255],top=[0,0,0],op=0,tot=0
    for(let y=0;y<7;y++)for(let x=0;x+y<7;x++){const q=((y0+y)*W8+x0+x)*4;tot++;if(buf[q+3]<128)continue;op++;for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],buf[q+k]);top[k]=Math.max(top[k],buf[q+k])}}
    if(op<3||Math.max(top[0]-lo[0],top[1]-lo[1],top[2]-lo[2])<26&&op===tot)continue
-   const a=n*9,d=(i,j)=>Math.hypot(pos[a+i]-pos[a+j],pos[a+i+1]-pos[a+j+1],pos[a+i+2]-pos[a+j+2]),L=Math.max(d(0,3),d(3,6),d(6,0)),l=[d(0,3),d(3,6),d(6,0)],h=(l[0]+l[1]+l[2])/2,area=Math.sqrt(Math.max(0,h*(h-l[0])*(h-l[1])*(h-l[2])))
+   const a=n*9;if(Math.max(pos[a+2],pos[a+5],pos[a+8])<.05)continue // 바닥은 따로 그림이 있음
+   const d=(i,j)=>Math.hypot(pos[a+i]-pos[a+j],pos[a+i+1]-pos[a+j+1],pos[a+i+2]-pos[a+j+2]),L=Math.max(d(0,3),d(3,6),d(6,0)),l=[d(0,3),d(3,6),d(6,0)],h=(l[0]+l[1]+l[2])/2,area=Math.sqrt(Math.max(0,h*(h-l[0])*(h-l[1])*(h-l[2])))
    if(area<.006)continue
    const C=L>1.6?256:L>.8?128:L>.4?64:32;if(!cls.has(C))cls.set(C,[]);cls.get(C).push([n,c,area])
   }

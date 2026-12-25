@@ -6417,6 +6417,8 @@ function terrace195A(C){
    rod(...arc(a,r,z+1.17),...arc(b,r,h+1.17),.025,'trim')
    rod(...arc(a,r,z+.046),...arc(b,r,h+.046),.026,'frame')
   }
+  // 맨 아래 단에서 손잡이가 공중에서 끝나지 않게 끝 기둥(12/25)
+  {const [a,,h]=stairs.reduce((m,s)=>s[2]<m[2]?s:m);for(const r of [2.89,4.21]){rod(...arc(a,r,h-.2),...arc(a,r,h+1.045),.028,'trim');pot(...arc(a,r,h+1.03),.036,.03,'trim')}}
   for(let i=0;i<6;i++){
    const a=-PI/2-i*A,b=a-A
    rod(...arc(a,2.89,1.17),...arc(b,2.89,1.17),.025,'trim')
