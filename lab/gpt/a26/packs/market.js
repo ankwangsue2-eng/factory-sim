@@ -4747,7 +4747,7 @@ function kitchen26(T,parent,entries,F){
   return [underground?'#e3d9c8':'#eee7db',3,underground?'#785742':'#84644a']
  }
  // 벽과 벽 사이에 남은 손바닥만 한 빈칸이 벽 윗면에 회색 세모로 보였음 → 윗면만 덮음(12/25 눈검사, 자리는 벽 자료에서 잰 것)
- if(underground)for(const [i,[x,y,X,Y]] of [[67.86,-5.92,68.1,-5.74],[75.66,4.32,75.92,4.78],[7.74,77.8,8.1,77.94]].entries())area('pock'+i,[x,y,X,Y],()=>{direct=true;poly([[[x,y],[X,y],[X,Y],[x,Y]]],hWall-.004,'#ccbb9f',8,.98)},'cap',0)
+ if(underground)for(const [i,[x,y,X,Y]] of [[67.86,-5.92,68.1,-5.74],[75.67,4.34,75.92,4.76],[7.74,77.8,8.1,77.94]].entries())area('pock'+i,[x,y,X,Y],()=>{direct=true;poly([[[x,y],[X,y],[X,Y],[x,Y]]],hWall-.004,'#ccbb9f',8,.98)},'cap',0)
  for(let [i,P]of D.walls.entries()){
   area('top'+i,envelope(P[0]),()=>{direct=true;poly(P,hWall,'#ccbb9f',8,.98)},'cap',0)
   for(let [j,ring]of P.entries()){
