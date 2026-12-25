@@ -7545,7 +7545,7 @@ const fitLine26=(()=>{
  // 바깥 곡선까지 거리와 그 자리 지붕 높이
  // 바깥 곡선 (x,y)에서 둥근 처마(반지름 2.5 m)가 안으로 넘어가기 시작하는 높이. d = 안으로 들어온 거리
  fit.eave=(x,y)=>{const P=window.JYP_DATA.outer;let e=1e9,h=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],u=b[0]-a[0],v=b[1]-a[1],l=u*u+v*v;if(l<1e-12)continue;const t=max(0,min(1,((x-a[0])*u+(y-a[1])*v)/l)),d=hypot(x-a[0]-t*u,y-a[1]-t*v);if(d<e){e=d;h=a[2]+t*(b[2]-a[2])}}
-  return {d:e,z:window.ANS17.up(h)-2.5}}
+  const q=max(0,2.5-e);return {d:e,z:window.ANS17.up(h)-2.5+Math.sqrt(max(0,6.25-q*q))}}
  fit.outer=(x,y)=>{const P=window.JYP_DATA.outer,R=get()[0],p=R.find(x,y);let e=1e9,h=0;for(const q of P){const d=hypot(q[0]-x,q[1]-y);if(d<e){e=d;h=q[2]}}return {d:p.d,top:h}}
  // 곡선 위 가장 가까운 점(tol 안일 때만). court=true면 중정 곡선
  fit.snap=(x,y,court,tol=.055)=>{const p=get()[court?1:0].find(x,y);return p.d<=tol?p.q:[x,y]}
@@ -16775,24 +16775,38 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   const ends=new Map(list.filter(o=>o.L>=.1||o.jl&&o.jr).map(o=>[o.id,[o.l,o.r,o.kl,o.kr]]))
   ends.extra=list.extra;return ends
  }
- // 앞쪽 끝(비스듬한 지붕 밑): 바깥벽 윗부분이 둥근 처마보다 높이 솟지 않게 꼭짓점을 처마 바로 밑으로 내림(8~17층, 12/25 안팎 맞춤)
+ // 앞쪽 끝(비스듬한 지붕 밑): 바깥벽 윗부분이 둥근 처마보다 높이 솟지 않게 꼭짓점을 처마 밑면 모양대로 내림(8~17층, 12/25 안팎 맞춤)
  g.eaveClip26=C=>{
-  const T=C.THREE,v=new T.Vector3(),inv=new T.Matrix4();let n=0
+  const T=C.THREE,v=new T.Vector3(),inv=new T.Matrix4(),floorY=(C.section12?.height??0)+.02;let n=0
+  let lift=0;const lim=(x,z)=>Math.max(fitLine26.eave(x,-z).z-.03+lift,floorY)
   for(const m of C.groups.slice?.children||[]){
-   if(!m.isMesh||m.isInstancedMesh||!m.userData.wall18&&!m.userData.eave26)continue
-   m.updateMatrix();const P=m.geometry.attributes.position,hit=[]
+   if(!m.isMesh||m.isInstancedMesh||!m.userData.wall18&&!m.userData.eave26||Array.isArray(m.material))continue
+   m.updateMatrix()
    if(!m.geometry.boundingBox)m.geometry.computeBoundingBox()
-   v.copy(m.geometry.boundingBox.min).applyMatrix4(m.matrix);const far=v.z;v.copy(m.geometry.boundingBox.max).applyMatrix4(m.matrix)
-   if(Math.max(far,v.z)<-63)continue   // 북쪽(y 63 위)은 지붕이 높음
-   for(let i=0;i<P.count;i++){
-    v.fromBufferAttribute(P,i).applyMatrix4(m.matrix)
-    const e=fitLine26.eave(v.x,-v.z);if(e.d>.4)continue
-    if(v.y>e.z-.015)hit.push([i,v.x,Math.max(e.z-.015,(C.section12?.height??0)+.02),v.z])
+   const B=m.geometry.boundingBox.clone().applyMatrix4(m.matrix)
+   if(B.max.z<-63)continue   // 북쪽(y 63 위)은 지붕이 높음
+   lift=B.max.y-B.min.y<.1?.018:0 // 벽 윗면 덮개는 몸통보다 1.8 cm 위에 남겨 겹쳐 깨지지 않게
+   const src=m.geometry.index?m.geometry.toNonIndexed():m.geometry,P=src.attributes.position,keys=Object.keys(src.attributes),W=[]
+   let bad=false
+   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(m.matrix);W.push([v.x,v.y,v.z]);if(!bad&&v.y>lim(v.x,v.z)+.002)bad=true}
+   if(!bad)continue
+   // 처마에 걸리는 세모만 12 cm까지 잘게 나눈 뒤 꼭짓점을 처마 밑으로(직각으로 닿는 벽은 겉에서 2.5 m 안쪽부터 둥글게 낮아짐)
+   const out=Object.fromEntries(keys.map(k=>[k,[]])),at=(k,i)=>{const a=src.attributes[k];return Array.from(a.array.subarray(i*a.itemSize,(i+1)*a.itemSize))}
+   const mid=(a,b)=>({w:a.w.map((t,i)=>(t+b.w[i])/2),d:Object.fromEntries(keys.map(k=>[k,a.d[k].map((t,i)=>(t+b.d[k][i])/2)]))})
+   inv.copy(m.matrix).invert()
+   const over=p=>p.w[1]>lim(p.w[0],p.w[2])+.002
+   const emit=(a,b,c,k)=>{
+    const o=[a,b,c],e=[[0,1],[1,2],[2,0]].map(([i,j])=>Math.hypot(...o[i].w.map((t,q)=>t-o[j].w[q]))),l=e.indexOf(Math.max(...e))
+    if(k<18&&e[l]>.12&&(o.some(over)||over(mid(o[l],o[(l+1)%3])))){const p=o[l],q=o[(l+1)%3],r=o[(l+2)%3],h=mid(p,q);emit(p,h,r,k+1);emit(h,q,r,k+1);return}
+    for(const p of o)for(const key of keys){
+     if(key!=='position'||!over(p)){out[key].push(...p.d[key]);continue}
+     v.set(p.w[0],lim(p.w[0],p.w[2]),p.w[2]).applyMatrix4(inv);out[key].push(v.x,v.y,v.z)
+    }
    }
-   if(!hit.length)continue
-   m.geometry=m.geometry.clone();inv.copy(m.matrix).invert()
-   for(const [i,x,y,z]of hit){v.set(x,y,z).applyMatrix4(inv);m.geometry.attributes.position.setXYZ(i,v.x,v.y,v.z)}
-   m.geometry.boundingBox=m.geometry.boundingSphere=null;m.geometry.computeBoundingSphere();n++
+   const vert=i=>({w:W[i],d:Object.fromEntries(keys.map(k=>[k,at(k,i)]))})
+   for(let i=0;i<P.count;i+=3)emit(vert(i),vert(i+1),vert(i+2),0)
+   const geo=new T.BufferGeometry();for(const k of keys)geo.setAttribute(k,new T.Float32BufferAttribute(out[k],src.attributes[k].itemSize))
+   geo.computeBoundingSphere();m.geometry=geo;n++
   }
   return n
  }
