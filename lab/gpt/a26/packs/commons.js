@@ -656,7 +656,10 @@ async function pack11(C,keep,exterior=false){
      b.copy(source.boundingBox).applyMatrix4(o.matrix);b.getSize(dims);b.getCenter(center)
      const [z,y,x]=[dims.x,dims.y,dims.z].sort((a,b)=>a-b)
      item.x=center.x;item.y=center.y;item.z=center.z;item.key24=lodKey24(center.x,center.z,ranges.length);item.r=dims.length()*.5+(o.userData.articulated?4:moving.has(o)?1.4:0);item.thin=y;item.len=x
-     item.small=!m.map&&!moving.has(o);item.start=start;item.L=it-start;item.block=o.userData.block
+     item.small=!m.map&&!moving.has(o);
+     // 잎·꽃: 한 장 한 장은 작아도 모이면 화분이라, 멀리서도 크기로 빼지 않음(12/25)
+     {const r=c.r*(K?K.getX(0):1),g=c.g*(K?K.getY(0):1),b=c.b*(K?K.getZ(0):1);item.flora=!!o.userData.flora||g>r*1.04&&g>b*1.12}
+     item.start=start;item.L=it-start;item.block=o.userData.block
      // A solid unit box has three pairs of opposite faces. Select only the
      // outward half for this orthographic eye. Leave dynamic parts intact.
      item.closed=!exterior&&!alpha&&(item.block||C.ground199||C.floor12===2||C.floor12===14||!!C.deck25)&&item.small&&!o.userData.articulated&&
@@ -712,11 +715,11 @@ async function pack11(C,keep,exterior=false){
      const cx=camera.position.x-260,cy=18-camera.position.z
      // Interior eye. The rows of enclosed lift cores form an opaque occluder behind these rooms.
      if(a.r<8&&((cx<9&&cy>65.6&&a.x>13)||(cx>18.45&&cx<23.9&&cy>62.66&&cy<63.79&&a.x>26)||(cx<24&&cy<63.8&&a.x-a.r>32)||(cx>56&&cy<63.8&&a.x+a.r<48)))continue
-     if(a.small&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
+     if(a.small&&!a.flora&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
     }
     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
     // mm = one CSS pixel, two dots of the phone screen. Only pieces under a dot are left out.
-    if(a.small&&(a.len<mm*.55||a.thin<mm*.25&&a.len<mm*4))continue
+    if(a.small&&!a.flora&&(a.len<mm*.55||a.thin<mm*.25&&a.len<mm*4))continue
     s.center.set(a.x,a.y,a.z);s.radius=a.r
     if(!inv.intersectsSphere(s)){
      // The shader presses the walls in front down by up to 2.4 m. Look for the wall top there too,
@@ -746,7 +749,7 @@ async function pack11(C,keep,exterior=false){
      }
      continue
     }
-    if(distant199&&a.small&&!a.closed&&l>12&&a.len<mm*48){
+    if(distant199&&a.small&&!a.flora&&!a.closed&&l>12&&a.len<mm*48){
      const p=g.attributes.position.array
      for(let k=i;k<i+l;k+=3){
       const u=indices[k]*3,v=indices[k+1]*3,h=indices[k+2]*3
@@ -12781,15 +12784,8 @@ function cafe12(C,opts={}){
    const pot=f===4?clay:f===5?trim:f===6?white:copper
    turned(x,y,z,r*.69,H*.28,pot,8,r)
    if(tree)line(x,y,z+H*.24,x+.04,y,z+H*.79,.034,'#5B4A3C')
-   detail(0,()=>{
-    for(let j=0;j<3;j++){
-     let a=j*2.1
-     const X=x+r*.74*cos(a),Y=y+r*.74*sin(a),Z=z+H*(tree?.75:.6)+.06*j
-     const crown=tree?.211:.26
-     face([[X,Y,Z-H*crown],[X-r*sin(a),Y+r*cos(a),Z],[X-.32*r*sin(a),Y+.32*r*cos(a),Z+H*crown],[X+r*.57*sin(a),Y-r*.57*cos(a),Z+H*crown*.68],[X+r*sin(a),Y-r*cos(a),Z]],c,0,0,.82+.085*j)
-    }
-   })
-   detail(2,()=>{
+   // 배율·층에 상관없이 늘 이 한 모양(12/25: 세로 11 m를 넘으면 마름모 잎 세 장짜리로 바뀌어 줄기가 끊겨 보였음)
+   {
     turned(x,y,z+H*.25,r*1.04,H*.042,pot,12)
     face(ring(x,y,z+H*.293,r*.91,12),'#4A3A2C')
     for(let j=0;j<(tree?18:9);j++){
@@ -12802,7 +12798,7 @@ function cafe12(C,opts={}){
       face([[u,v,t],[X-q*sin(b),Y+q*cos(b),Z],[X+w*cos(b),Y+w*sin(b),Z+q],[X+q*sin(b),Y-q*cos(b),Z]],j%3===0?(f===5?'#5E8A3E':'#9EA77A'):c,0,0,.66+.46*rnd())
      }
     }
-   })
+   }
   }
   function pendant(x,y,z=2.26){
    dp.lights.push([x,y,z]);const r=[.175,.125,.15,.15][i],rim=[rattan,brass,gold,copper][i]
@@ -14144,7 +14140,7 @@ function cafe12(C,opts={}){
    M.multiplyMatrices(eye.projectionMatrix,eye.matrixWorldInverse)
    C.scene.updateMatrixWorld();M.multiply(C.scene.matrixWorld);fr.setFromProjectionMatrix(M)
    let n=0
-   const mode=eye.isPerspectiveCamera||fine?2:0
+   const mode=2   // 확대·축소 어느 때나 같은 가구·화분(12/25)
    function append(list){
     for(const {box,list:ids} of list)if(fr.intersectsBox(box)){
      I.array.set(ids,n);n+=ids.length
