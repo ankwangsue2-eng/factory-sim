@@ -2937,6 +2937,7 @@ for(const k of ['building', 'commons', 'floor-1F'])if(PACK26[k])PACK26[k]+='r77'
 for(const k of ['building', 'commons', 'floor-17F'])if(PACK26[k])PACK26[k]+='r78'/* r78 합침 */
 for(const k of ['commons','building','floor-17F'])PACK26[k]=packV26(k)+'sm1'/* 12/25 안팎 맞춤 I2 */
 for(const k of ['commons','building'])PACK26[k]=packV26(k)+'op1';for(const k of ['commons','building','floor-1F','floor-9F','floor-15F','floor-16F','floor-17F','sign26'])PACK26[k]=packV26(k)+'op5'/* 12/25 16:01 뚫어: 8·9·10·16층 중정 쪽 I2 */
+for(const k of ['commons','floor-5F','floor-6F','floor-7F'])if(PACK26[k])PACK26[k]+='f3a'/* 12/25 F3 5~7층 눈검사 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
