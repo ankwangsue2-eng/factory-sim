@@ -418,6 +418,8 @@ const sectionCull195=(()=>{
   for(const [x,z,w,d,c,p,e]of model.spots)tintFoot(x,z,w,d,c,p,e)
   for(const [x,z,w,d,p,e]of model.shadows)tintFoot(x,z,w,d,'#343341',p,e)
   const fieldTexture=materialMap(field,true)
+  /* 직원 경사로 북쪽 옹벽(x 333~371.38 · z 64.3~64.5) 동쪽 끝 마구리가 없어 끝벽(z 64.5~)과 사이가 20 cm 열려 있었음 → 끝면 두 세모(12/25 F1, 벽 틈 검사) */
+  {const pr=model.faces.prop,X=371.38099;if(pr&&!pr.cap26&&pr.some(([p,q,r])=>[p,q,r].every(v=>v[0]===X&&v[2]>=64.5))){pr.cap26=1;pr.push([[X,0,64.3],[X,0,64.5],[X,5.8,64.5],[1,0,0],14276045,0],[[X,0,64.3],[X,5.8,64.5],[X,5.8,64.3],[1,0,0],14276045,0])}}
   for(const [key,tri]of Object.entries(model.faces)){
    const g=new T.BufferGeometry(),P=[],N=[],C=[],UV=[],UV2=[],M=marble[key]
    const append=(p,n,c)=>{
