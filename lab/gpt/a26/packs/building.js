@@ -500,6 +500,17 @@ fence(236.35,-79.8,236.35,72.6,1.2,FC,GY);fence(236.35,-80.3,240.5,-80.3,1.2,FC)
 fence(346.2,-65.7,EX1+1.1,-65.7,1.2,FC,GY);fence(EX1+1.1,-65.7,EX1+1.1,37.8,1.2,FC,GY);/* 직원 북·동 */
 fence(346,38,EX1,38,1.2,FC);/* 직원 남 이음 ↔ 손님 보도(건널목 343~346은 비움) */
 fence(377.9,38.2,377.9,64.2,1.2,FC,GY);fence(343,64,377.9,64,1.2,FC,GY);fence(343.3,64.3,343.3,72.6,1.2,FC);fence(312.2,72.6,336,72.6,1.2,FC,GY);/* 남동 손님 둘레 */
+// 지하 환기·급기 샤프트가 땅 위로 나오는 낮은 환기 탑(12/25 vertical_check — 지하 2~5층 샤프트 4곳이 마당에 나오는 곳이 없었음).
+// [x0,z0,x1,z1,'지하 방 이름']: 샤프트 바로 위가 주차 칸·차로·사람 길이면 가장 가까운 조경 띠로 옮기고 땅속 덕트로 잇는 것으로 봄. 돌 받침 + 쇠살 몸통 + 덮개, 높이 1.03 m.
+const VENT26=[];
+VENT26.push([346.0,-78.6,349.2,-75.0,'환기 샤프트(동북)']);   // 샤프트 바로 위(울타리 밖 북동 풀밭)
+VENT26.push([344.2,62.3,346.6,63.7,'환기 샤프트(동남)']);   // 바로 위는 주차 칸·차로 → 3 m 남쪽 조경 띠
+VENT26.push([347.6,62.3,350.0,63.7,'외곽 동남 급기 샤프트']);   // 바로 위는 사람 길·주차 칸 → 20 m 남쪽 같은 조경 띠
+VENT26.push([264.4,53.85,266.6,55.05,'외곽 남서 급기 샤프트']);   // 샤프트 동쪽 끝 바로 위(정문 마당 서쪽 가장자리 돌바닥)
+for(const [x0,z0,x1,z1] of VENT26){
+ box(A.solid,x0,x1,Y0,Y0+.25,z0,z1,'#b9b4aa','#c9c4ba');box(A.solid,x0+.08,x1-.08,Y0+.25,Y0+.95,z0+.08,z1-.08,'#5d6369','#3a4148');
+ for(const y of [.36,.52,.68,.84])box(A.solid,x0+.04,x1-.04,Y0+y,Y0+y+.05,z0+.04,z1-.04,'#7d848c','#8b9299');
+ box(A.solid,x0-.03,x1+.03,Y0+.95,Y0+1.03,z0-.03,z1+.03,'#8b8f93','#9aa0a6')}
 await checkpoint('yard-paving');
 // 램프 입구 둘레: 콘크리트 턱 + 난간
 box(SOL,242.5,253.4,Y0,Y0+.55,40,40.35,'#bdb9b1','#cfcac1');fence(242.5,40.2,253.4,40.2,1.1,'#7c8288',Y0+.55);
@@ -5817,6 +5828,8 @@ function rflat(a,x,y,z,sx,sy,col){const g=new T.PlaneGeometry(sx,sy);g.rotateX(-
 function rbeam(a,ax,az,bx,bz,y0,y1,w,col){const l=Math.hypot(bx-ax,bz-az);if(l<.01)return;const g=new T.BoxGeometry(l,y1-y0,w);g.rotateY(-Math.atan2(bz-az,bx-ax));g.translate((ax+bx)/2,(y0+y1)/2,(az+bz)/2);const c=LC(col);roofPush(a,g,()=>c);g.dispose()}
 const RC={deckD:'#5d6369',white:'#f4f4f0',ph:'#5f6a77',phTop:'#4a535d',scr:'#6f7a86',scrTop:'#3a4148',band:'#4b545e',fan:'#2b3035',fanR:'#9aa2aa',ahu:'#c7cbcf',ahuTop:'#aeb3b8',door:'#2a3038',rail:'#c9ced3',stack:'#8b8f93'};
 const HELI={x:40,y:69.2},PH=[{x:22.2,y:68.4,door:1},{x:57.8,y:68.4,door:-1}],CT={x:30.05,y:68.6,sx:6.30,sy:8.4,h:2.6},AH={x:49.95,y:68.6,sx:6.30,sy:8.4,h:2.2};
+// 배기통은 서쪽 설비·배관 샤프트(DS·PS-W, 전 층 x 23.2~26.3 · y 72.7~76.67) 바로 위. 전에는 (34.0, 73.5) = 17층 라운지·16층 식당 한가운데 위라 밑에 올라올 통로가 없었음(12/25 vertical_check)
+const STACK={x:24.75,y:73.6};
 function roofParts(a,lvl,av){const near=lvl==='near',seg=near?40:lvl==='mid'?20:12;
  // 헬기 인명구조공간(피난·방화규칙 13조 2항: 지름 10 m 이상, 표시는 헬리포트 기준 준용 — 둘레선 흰색 38 cm, 가운데 지름 8 m 원(선 60 cm) 안 H(선 38 cm))
  rring(a,HELI.x,HELI.y,RZ+.02,0,5,seg,RC.deckD);
@@ -5887,7 +5900,11 @@ function roofParts(a,lvl,av){const near=lvl==='near',seg=near?40:lvl==='mid'?20:
  if(lvl!=='far')for(const dy of [-2,2])rcyl(a,CT.x,CT.y+dy,RZ+CT.h,1.55,.3,near?16:8,RC.fanR,RC.fan);
  if(near){for(const z of [.55,1.15,1.75,2.35])rbox(a,CT.x,CT.y,RZ+z,CT.sx+.08,CT.sy+.08,.12,RC.band);/* 루버 줄 */
   for(const dy of [-2,2])rcyl(a,CT.x,CT.y+dy,RZ+CT.h+.3,.35,.25,8,RC.fanR,'#1d2125');/* 팬 축 */
-  rcyl(a,CT.x+3.95,CT.y+4.9,RZ,.38,3.6,10,RC.stack,'#2a2a2a')}/* 비상발전기 배기통(지하 발전기실에서 샤프트로 올라옴) */
+  {// 배기통이 나오는 자리는 둥근 지붕 테 위: 그 자리 지붕 면 높이를 재서 네모 받침(물막이 턱)을 두르고, 통은 그 위로 2.8 m(전에는 테에 밑동이 묻혀 보였음 12/25)
+    let d=1e9;for(let i=0;i<D.outer.length;i++){const q=D.outer[i],r=D.outer[(i+1)%D.outer.length],u=r[0]-q[0],v=r[1]-q[1],t=Math.max(0,Math.min(1,((STACK.x-q[0])*u+(STACK.y-q[1])*v)/(u*u+v*v||1)));d=Math.min(d,Math.hypot(STACK.x-q[0]-t*u,STACK.y-q[1]-t*v))}
+    const k=Math.max(0,RR-d),top=Math.max(RZ,ROOF_TOP-RR+Math.sqrt(Math.max(0,RR*RR-k*k)))
+    rbox(a,STACK.x,STACK.y,top-.35,1.15,1.15,.6,'#7b8188','#9aa0a6');rbox(a,STACK.x,STACK.y,top+.25,1.27,1.27,.05,'#9aa0a6','#b3b8bd')
+    rcyl(a,STACK.x,STACK.y,RZ,.38,top-RZ+2.8,10,RC.stack,'#2a2a2a');rcyl(a,STACK.x,STACK.y,top+2.8,.46,.09,10,'#6f757b','#2a2a2a')}}/* 비상발전기 배기통(지하 발전기실에서 샤프트로 올라옴) */
  // 공조기·실외기 칸: 밝은 회색 공조기 2대 + 실외기 줄(작은 팬 6개)
  rbox(a,AH.x,AH.y,RZ,AH.sx,AH.sy,AH.h,RC.ahu,RC.ahuTop);
  if(near){for(const dx of [-2,0,2])for(const dy of [-2.2,2.2])rcyl(a,AH.x+dx,AH.y+dy,RZ+AH.h,.62,.12,10,RC.fanR,RC.fan);

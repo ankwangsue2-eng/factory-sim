@@ -22,6 +22,7 @@ CHECKS=[
  ('매대 앞',['node','tools/goods_front_check.js'],'마네킹 받침이 매대 손님 쪽 앞 0.9 m를 막은 곳(2~10층)',r'막힘 (\d+)곳',0),
  ('안팎 한 선',['node','tools/shell_fit_check.js'],'바닥 끝·층 높이·중정 난간이 밖의 곡선과 1 cm 안',r'안팎 어긋남 (\d+)건',0),
  ('승강기 겹침',['node','tools/lift_face_check.cjs'],'깜빡이는 겹친 면',r'모두 (\d+) 건',0),
+ ('위아래 이음',['node','tools/vertical_check.js'],'계단·승강기·에스컬·샤프트·기둥·옥상이 층마다 같은 자리(1 cm). 예외는 그 파일 EXC 에 까닭과 함께',r'1 cm 넘는 어긋남 (\d+)건',0),
 ]
 def one(c):
  n,cmd,what,rx,ok=c;t=time.time()
