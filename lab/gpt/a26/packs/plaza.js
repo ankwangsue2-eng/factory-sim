@@ -1862,7 +1862,7 @@ function lifts18(T,level,scene,opt={}){
    }
    // 2·3층에서 뚫린 로비로 내려다보이는 영화관 승강기 통로: 콘크리트 겉이 그대로 보여 진회색 덩어리였고, 승강장 돌벽과 1 mm 차이로 겹쳐 점무늬로 깨졌음(12/25).
    // 1층 승강기와 같은 돌판·금색 줄눈으로 로비 바닥(0 m)부터 4관 승강장 바닥(10.75 m)까지 한 겹 감쌈. 두 대가 맞붙은 면은 안 보여서 뺌.
-   if(cn&&(index===6||index===7)&&id.startsWith('EV-C')&&!(nx&&(nx>0)===(id==='EV-C1'))){
+   if(cn&&(index===6||index===7)&&id.startsWith('EV-C')){   // 한 칸이라 네 면 모두 감쌈
     const span=(nx?depth:width)+(nx?.04:0),v=(nx?width:depth)*.5+.01,w=(span-.05)/3,skin26=(u,y,W,H,D,c)=>frame(u,v+D*.5-.01,y-floor,W,D,H,c)
     skin26(0,0,span,10.748,.02,bronze)
     for(const j of [-1,0,1])for(const [y,H] of [[.11,2.48],[2.61,2.6],[5.23,2.6],[7.85,2.88]])skin26(j*w,y,w-.012,H,.026,y<2?0x675849:0x736252)
@@ -2261,8 +2261,11 @@ lifts18.survey=function(level){
    shaft(q+'3.직원 EV',bay(264.05,-41.6,268,-39),4,19,[k===4?[m(264.05),-40.3,-s,0,1.1]:[m(267.05),-41.6,0,-1,1.1]],east?1:3)
    shaft('S.고객 EV '+(east?2:1),bay(291.55,18.2,295.05,21.2)/* 지하 1층만 21.6이라 그 층에서만 칸이 0.4 m 깊었음 → 전 층 같은 칸(12/25 vertical_check) */,0,11,[[m(293.3),18.2,0,-1]],east?0:5)
    if(k<=15)flights.push({id:'ESC-'+q,x:m(277),z:-13,a:Math.PI/2,L:15,end:15})
-   if(k<=5)shaft('EV-C'+(east?2:1),bay(283,6.3,285.6,8.9),4,8,[[m(285.6),7.6,s,0,k===5&&east?1.25:1.1]],east?2:0,[],
-    {floor:heights[k],st:[-5,0,10.75,17],names:['B1','1','M','4']})
+   // 영화관 승강기(12/25 vertical_check): 동쪽 EV-C2는 지하 1층~4층 마당까지 한 칸(2.6×2.6, 세계 X 314.4~317 · Z 6.3~8.9) —
+   // 전에는 2~4층 보기에서만 옆자리(X 314~318.4 · Z 5.2~8.2)에 2.2×3.0 두 칸을 따로 그려 1층 칸·4관 승강장(commons cinemaLanding1912)과 어긋났다.
+   // 문: 지하 1층·1층·4관 승강장(10.75 m) = 서쪽 면, 4층 마당(17 m) = 북쪽 면. 서쪽 EV-C1은 위에 승강장이 없어 지하 1층~1층만 다님.
+   if(k<=5||east&&k<=8)shaft('EV-C'+(east?2:1),bay(283,6.3,285.6,8.9),4,east?8:5,k===8?[[315.7,6.3,0,-1,1.1]]:[[m(285.6),7.6,s,0,k>=5&&east?1.25:1.1]],east?2:0,[],
+    east?{floor:k<=5?heights[k]:k===8?17:10.75,st:[-5,0,10.75,17],names:['B1','1','M','4']}:{floor:heights[k],st:[-5,0],names:['B1','1']})
   }
   for(let i=0;i<2;i++){
    const z=i?-40:-37.35,z1=i?-37.35:-34
@@ -2273,10 +2276,6 @@ lifts18.survey=function(level){
   }
  }
 
- if(k>=6&&k<=8)for(let i=0;i<2;i++){
-  const x=315.1+2.2*i
-  shaft('EV-C'+(i+1),[x-1.1,5.2,x+1.1,8.2],5,8,[[x,5.2,0,-1]],2*i,[],{floor:k===8?17:10.75,st:[0,10.75,17],names:['1','M','4']})
- }
  return {index,levels,heights,shafts,flights}
 }
 lifts18.footprints=function(level){

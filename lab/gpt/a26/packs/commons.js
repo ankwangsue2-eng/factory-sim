@@ -9110,7 +9110,7 @@ function section12(C,level){
  finishCut25()
  // Each height has its own list of apertures. The 3관 exit moved from y=50 to y=44.
  const courtHoles=k=>k===1?[[40,4,10.13,1],[60,58.45,1.10,1]]:
-  k===4?[...PLAN.ports.map(([x,y,w])=>{const o=COURT26.port(x,y,w);return [o.x,o.y,o.w,1]}),[40,62,3.6,1],[57.3,12.88,1.9,1]]:
+  k===4?[...PLAN.ports.map(([x,y,w])=>{const o=COURT26.port(x,y,w);return [o.x,o.y,o.w,1]}),[40,62,3.6,1],[55.7,12.88,1.9,1]/* 4층 마당 쪽 승강기 문 앞: 옛 두 칸 중 동쪽 칸(x 57.3) → 한 칸으로 맞춘 EV-C2 북쪽 문(x 55.7) */]:
   k>=5?[[20,54,3,1],[60,54,3,1],[40,62,3.6,1]]:[]
  // The two cinema lifts open south on 1F. Keep the wall continuous,
  // easing it around the shared landing and back into the surveyed arc.
