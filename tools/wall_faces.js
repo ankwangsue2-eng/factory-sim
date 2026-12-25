@@ -15,7 +15,7 @@
   let inC=false;for(let q=o;q;q=q.parent)if(q===C.scene)inC=true
   const tone=g.attributes.tone8||g.attributes.tone10||g.attributes.tone||null
   if(inB)inC=true;names.push([o.name||'',m0.name||'',m0.type||'',m0.side??0,!!m0.transparent,+(m0.opacity??1),inC?1:0,m0.color?m0.color.getHexString():'',f?1:0,Object.keys(o.userData).slice(0,8).join(',')])
-  const n=o.isInstancedMesh?o.count:1,ix=g.index?.array,N=ix?ix.length:p.count
+  const n=o.isInstancedMesh?o.count:1,ix=/^dept_B/.test(o.parent?.name)&&p.count%3===0?null/* 지하 2~5층은 목록이 화면에 든 것만이라 꼭짓점을 그대로 읽음 */:g.index?.array,N=ix?ix.length:p.count
   for(let k=0;k<n;k++){
    M.copy(o.matrixWorld);if(o.isInstancedMesh){o.getMatrixAt(k,I);M.multiply(I)}
    for(let i=0;i+2<N;i+=3){

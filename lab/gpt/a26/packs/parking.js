@@ -3806,16 +3806,24 @@ function* buildSteps(T,F,opt){opt=opt||{};for(const k in WCSTAT)delete WCSTAT[k]
     if(best!==null&&Math.abs(best-u0)<.3)g.m[e*2+(v>0?1:0)]=best-u0}g['n'+e]=1}
   /* 짝을 못 찾은 끝(다른 벽 몸통에 꽂힌 끝, 두께가 다른 모서리)도 2~17층과 같은 공용 계산(wallEnds26)으로 — 문으로 자른 끝과 이미 맞물린 끝은 그대로 */
   if(park&&globalThis.wallEnds26){const W26=PCS.filter(p=>p.g[1]-p.g[0]>=.03).map(p=>({x:p.c[0],y:-p.c[1],a:Math.atan2(-p.d[1],p.d[0]),L:p.g[1]-p.g[0],w:p.t,p}));globalThis.wallEnds26(W26,false);
-   for(const w of W26)for(const e of [0,1]){const g=w.p.g;if(g[2+e]||g['n'+e]||!w.kind[e])continue;const s=e?w.L/2:-w.L/2,[b,f]=w.e[e];/* 도면 y 위쪽 = 게임 -z 쪽이라 앞뒤가 바뀜 */g.m[e*2]=f-s;g.m[e*2+1]=b-s}}}
+   for(const w of W26)for(const e of [0,1]){const g=w.p.g;if(g[2+e]||g['n'+e]||!w.kind[e])continue;const s=e?w.L/2:-w.L/2,[b,f]=w.e[e];/* 도면 y 위쪽 = 게임 -z 쪽이라 앞뒤가 바뀜 */g.m[e*2]=f-s;g.m[e*2+1]=b-s}}
+  /* 12/25 그래도 옆 벽에 못 닿은 끝(모서리 두 벽이 먼저 맞물려 남은 셋째 벽 — 5~12 cm 틈): 16 cm 안에 벽이 있으면 그 속 1.5 cm까지 늘림 */
+  if(park)for(const p of PCS){const g=p.g;for(const e of [0,1]){if(g[2+e]||g['n'+e])continue;const S=e?1:-1,u=(e?p.h:-p.h)+(g.m[e*2]+g.m[e*2+1])/2,dx=p.d[0]*S,dz=p.d[1]*S;let far=null,inn=false;
+   for(const v of [-1,0,1]){const o=v*(p.t/2-.01),x=p.c[0]+p.d[0]*u-p.d[1]*o,z=p.c[1]+p.d[1]*u+p.d[0]*o;let hit=null;
+    for(const q of PCS){if(q===p||q.g[1]-q.g[0]<.03)continue;const X=x-q.c[0],Z=z-q.c[1],a=X*q.d[0]+Z*q.d[1],b=-X*q.d[1]+Z*q.d[0],da=dx*q.d[0]+dz*q.d[1],db=-dx*q.d[1]+dz*q.d[0];let t0=-1e9,t1=1e9;
+     for(const [P,D,H] of [[a,da,q.h],[b,db,q.t/2]]){if(Math.abs(D)<1e-6){if(Math.abs(P)>H)t0=1e9;continue}const r=[(-H-P)/D,(H-P)/D].sort((i,j)=>i-j);t0=Math.max(t0,r[0]);t1=Math.min(t1,r[1])}
+     if(t0>t1||t1<.004)continue;if(t0<.003)inn=true;else if(t0<.16&&(hit===null||t0<hit))hit=t0}
+    if(hit!==null&&(far===null||hit<far))far=hit}
+   if(!inn&&far!==null){const k=(far+.015)*S;g.m[e*2]+=k;g.m[e*2+1]+=k}}}}
  const wFaceTid=ri=>{if(!park||ri<0)return park?2:0;const o=REG[ri];if(!o)return 2;if((o.t==='core'&&o.k==='wc')||(o.t==='room'&&o.c==='wc'))return 4;if((o.t==='room'&&o.c==='lobby')||(o.t==='core'&&o.k==='hall'))return 3;return 2};
  for(const E of EDG){const {a,dx,dz,nx,nz}=E;for(const w of E.runs){const cuts=w.cuts,segs=w.segs;const wSideTid=park?[wFaceTid(w.rB),2,wFaceTid(w.rA),2]:null;
    for(const g of segs){const u0=g[0],u1=g[1];if(u1-u0<.03)continue;const um=(u0+u1)/2;let mx=a[0]+dx*um+nx*w.side*w.t/2,mz=a[1]+dz*um+nz*w.side*w.t/2;if(w.sh){mx+=w.sh[0];mz+=w.sh[1]}if(Math.abs(mz+20.5)<.001&&Math.abs(u1-u0-15)<.001&&Math.abs(Math.abs(mx-300)-25.6)<.001)mx=mx<300?274.5:325.5;
-    const gm=g.m||[0,0,0,0];WSEG.push([mx,mz,dx,dz,u1-u0,w.t,+gm[0].toFixed(3),+gm[1].toFixed(3),+gm[2].toFixed(3),+gm[3].toFixed(3),privW(w)?2.7:WALLH]);{const hl=(u1-u0)/2,hw2=w.t/2,nx2=-dz,nz2=dx;shQ([[mx-dx*hl-nx2*hw2,mz-dz*hl-nz2*hw2],[mx+dx*hl-nx2*hw2,mz+dz*hl-nz2*hw2],[mx+dx*hl+nx2*hw2,mz+dz*hl+nz2*hw2],[mx-dx*hl+nx2*hw2,mz-dz*hl+nz2*hw2]],park?Math.min(privW(w)?PRIVH:2.2,2.2):WALLH,park?.2:.22,1)}for(const sg_ of [1,-1]){const nx_=-dz*sg_,nz_=dx*sg_;aoQ(mx+nx_*w.t/2,mz+nz_*w.t/2,dx*sg_,dz*sg_,u1-u0,park?.42:.4,park?.22:.34)}const sel=[REG[w.rA],REG[w.rB]],wc=fin(sel.some(t=>t?.k==='wc')?'#EAE4DA':sel.some(t=>t?.k==='stair'||t?.k==='vest')?'#E6E3DC':sel.some(t=>t?.k==='ev')?'#B8B2A6':sel.some(t=>t?.k==='hall'||t?.c==='lobby')?'#D8CBB4':w.t>TW?COL.wallO:COL.wall,'벽');const fvg=fvW?fvWall(mx,mz,dx,dz,w):null,WHL=fvg?fvg.h:privW(w)?PRIVH:WALLH,fv0=A.solid.p.length/3;if(wall19(mx,mz,dx,dz,u1-u0,w.t,WHL,gm,(g[2]||g[3])?0:CS/2,w,fvg)){}else if(park){/* 주차층(직접·발렛): 벽 한 상자(면별 실사진 tid: 주차 t08·로비 t10·화장실 t11) + 양면 띠(차콜 걸레받이 0.15·층 색 0.3) */obox(mx,mz,dx,dz,u1-u0,w.t,0,WHL,wc,{top:fin(COL.wallTop,'윗면'),topTid:9,sideTid:wSideTid,ext:(g[2]||g[3])?0:CS/2,m:gm,noE0:g.n0,noE1:g.n1});for(const sg_ of [1,-1]){if((sg_>0?w.rA:w.rB)===-2)continue;/* 땅 쪽 면엔 띠 안 칠함(안 보임) */const ox=-dz*sg_,oz=dx*sg_,cx_=mx+ox*(w.t/2+.004),cz_=mz+oz*(w.t/2+.004),hl=(u1-u0)/2,b0=sg_>0?gm[1]:gm[0],b1=sg_>0?gm[3]:gm[2];const Q=(u,y)=>V3(cx_+dx*u,y,cz_+dz*u);face(A.solid,[Q(-hl+b0,0),Q(hl+b1,0),Q(hl+b1,.15),Q(-hl+b0,.15)],[ox,0,oz],fin(PAL.charcoal,'벽'));face(A.solid,[Q(-hl+b0,.15),Q(hl+b1,.15),Q(hl+b1,.45),Q(-hl+b0,.45)],[ox,0,oz],fin(FLOORC[F.n]||PAL.greige,'벽'))}}else if(park){obox(mx,mz,dx,dz,u1-u0,w.t,0,.15,fin(PAL.charcoal,'벽'),{ext:(g[2]||g[3])?0:CS/2,noTop:1});obox(mx,mz,dx,dz,u1-u0,w.t,.15,.3,fin(FLOORC[F.n]||PAL.greige,'벽'),{blk:false,noTop:1});obox(mx,mz,dx,dz,u1-u0,w.t,.45,WHL-.45,wc,{top:fin(COL.wallTop,'윗면'),blk:false})}/* 차콜 걸레받이 0.15 + 층 색 띠 0.3 + 아이보리(기준서 2판 3-2) */else if(IS1F&&!fvg&&L1.wall(HX(),{mx,mz,dx,dz,L:u1-u0,t:w.t,rA:w.rA,rB:w.rB,h:WHL,ext:(g[2]||g[3])?0:CS/2})){/* 1층 바깥 쪽 손님 벽 = 진열 유리(dept_1f.js) */}else if(!fvg)WALLQ.push([mx,mz,dx,dz,u1-u0,w.t,WHL,wc,(g[2]||g[3])?0:CS/2,gm,g.n0,g.n1]);/* 벽 보기 안 켠 층: 다 모은 뒤 그림(다른 벽 몸통에 묻힌 끝면은 뺌 — 아래 MK('벽') 앞) */else obox(mx,mz,dx,dz,u1-u0,w.t,0,WHL,wc,{top:fin(COL.wallTop,'윗면'),ext:(g[2]||g[3])?0:CS/2,m:gm,noE0:g.n0,noE1:g.n1});if(fvg)fvEnd(fvg,fv0,mx,mz,dx,dz,u1-u0,w.t)}
+    const gm=g.m||[0,0,0,0];WSEG.push([mx,mz,dx,dz,u1-u0,w.t,+gm[0].toFixed(3),+gm[1].toFixed(3),+gm[2].toFixed(3),+gm[3].toFixed(3),privW(w)?2.7:WALLH]);{const hl=(u1-u0)/2,hw2=w.t/2,nx2=-dz,nz2=dx;shQ([[mx-dx*hl-nx2*hw2,mz-dz*hl-nz2*hw2],[mx+dx*hl-nx2*hw2,mz+dz*hl-nz2*hw2],[mx+dx*hl+nx2*hw2,mz+dz*hl+nz2*hw2],[mx-dx*hl+nx2*hw2,mz-dz*hl+nz2*hw2]],park?Math.min(privW(w)?PRIVH:2.2,2.2):WALLH,park?.2:.22,1)}for(const sg_ of [1,-1]){const nx_=-dz*sg_,nz_=dx*sg_;aoQ(mx+nx_*w.t/2,mz+nz_*w.t/2,dx*sg_,dz*sg_,u1-u0,park?.42:.4,park?.22:.34)}const sel=[REG[w.rA],REG[w.rB]],wc=fin(sel.some(t=>t?.k==='wc')?'#EAE4DA':sel.some(t=>t?.k==='stair'||t?.k==='vest')?'#E6E3DC':sel.some(t=>t?.k==='ev')?'#B8B2A6':sel.some(t=>t?.k==='hall'||t?.c==='lobby')?'#D8CBB4':w.t>TW?COL.wallO:COL.wall,'벽');const fvg=fvW?fvWall(mx,mz,dx,dz,w):null,WHL=fvg?fvg.h:privW(w)?PRIVH:WALLH,fv0=A.solid.p.length/3;if(wall19(mx,mz,dx,dz,u1-u0,w.t,WHL,gm,(g[2]||g[3])?0:CS/2,w,fvg)){}else if(park){/* 주차층(직접·발렛): 벽 한 상자(면별 실사진 tid: 주차 t08·로비 t10·화장실 t11) + 양면 띠(차콜 걸레받이 0.15·층 색 0.3) */obox(mx,mz,dx,dz,u1-u0,w.t,0,WHL,wc,{top:fin(COL.wallTop,'윗면'),topTid:9,sideTid:wSideTid,ext:(g[2]||g[3])?0:CS/2,m:gm})/* 12/25 끝면은 늘 그림(두께 다른 벽 이음에서 5~15 cm 구멍) */;for(const sg_ of [1,-1]){if((sg_>0?w.rA:w.rB)===-2)continue;/* 땅 쪽 면엔 띠 안 칠함(안 보임) */const ox=-dz*sg_,oz=dx*sg_,cx_=mx+ox*(w.t/2+.004),cz_=mz+oz*(w.t/2+.004),hl=(u1-u0)/2,b0=sg_>0?gm[1]:gm[0],b1=sg_>0?gm[3]:gm[2];const Q=(u,y)=>V3(cx_+dx*u,y,cz_+dz*u);face(A.solid,[Q(-hl+b0,0),Q(hl+b1,0),Q(hl+b1,.15),Q(-hl+b0,.15)],[ox,0,oz],fin(PAL.charcoal,'벽'));face(A.solid,[Q(-hl+b0,.15),Q(hl+b1,.15),Q(hl+b1,.45),Q(-hl+b0,.45)],[ox,0,oz],fin(FLOORC[F.n]||PAL.greige,'벽'))}}else if(park){obox(mx,mz,dx,dz,u1-u0,w.t,0,.15,fin(PAL.charcoal,'벽'),{ext:(g[2]||g[3])?0:CS/2,noTop:1});obox(mx,mz,dx,dz,u1-u0,w.t,.15,.3,fin(FLOORC[F.n]||PAL.greige,'벽'),{blk:false,noTop:1});obox(mx,mz,dx,dz,u1-u0,w.t,.45,WHL-.45,wc,{top:fin(COL.wallTop,'윗면'),blk:false})}/* 차콜 걸레받이 0.15 + 층 색 띠 0.3 + 아이보리(기준서 2판 3-2) */else if(IS1F&&!fvg&&L1.wall(HX(),{mx,mz,dx,dz,L:u1-u0,t:w.t,rA:w.rA,rB:w.rB,h:WHL,ext:(g[2]||g[3])?0:CS/2})){/* 1층 바깥 쪽 손님 벽 = 진열 유리(dept_1f.js) */}else if(!fvg)WALLQ.push([mx,mz,dx,dz,u1-u0,w.t,WHL,wc,(g[2]||g[3])?0:CS/2,gm,g.n0,g.n1]);/* 벽 보기 안 켠 층: 다 모은 뒤 그림(다른 벽 몸통에 묻힌 끝면은 뺌 — 아래 MK('벽') 앞) */else obox(mx,mz,dx,dz,u1-u0,w.t,0,WHL,wc,{top:fin(COL.wallTop,'윗면'),ext:(g[2]||g[3])?0:CS/2,m:gm})/* 12/25 끝면은 늘 그림(두께 다른 벽 이음에서 5~15 cm 구멍) */;if(fvg)fvEnd(fvg,fv0,mx,mz,dx,dz,u1-u0,w.t)}
    /* 가림 벽(화장실·수유실·손질실·매장↔직원 구역, 낮은 벽 층에서도 2.7 m) 문 위 인방 — 문 위가 빈 홈으로 보이지 않게 */if(!fvW&&!park&&privW(w))for(const [c0,c1] of cuts){if(c1-c0<.05)continue;const um=(c0+c1)/2,mx=a[0]+dx*um+nx*w.side*w.t/2,mz=a[1]+dz*um+nz*w.side*w.t/2;obox(mx,mz,dx,dz,c1-c0,w.t,2.35,PRIVH-2.35,fin(w.t>TW?COL.wallO:COL.wall,'벽'),{top:fin(COL.wallTop,'윗면'),blk:false})}
     /* 문 위 인방(벽 제 높이일 때 문 2.35 m 위를 막음, 같은 묶음) */if(fvW)for(const [c0,c1] of cuts){if(c1-c0<.05)continue;const um=(c0+c1)/2,mx=a[0]+dx*um+nx*w.side*w.t/2,mz=a[1]+dz*um+nz*w.side*w.t/2;const fvg=fvWall(mx,mz,dx,dz,w);FVS.push({x:mx,z:mz,dx,dz,L:c1-c0,t:w.t,v:fvg.v,h:Math.max(fvg.h,2.4),ya:2.3})/* 문 위 표지(유도등·층 표시)도 그 벽과 같이 — 문틀은 그대로 */;if(fvg.h-2.35<.1)continue;const fv0=A.solid.p.length/3;obox(mx,mz,dx,dz,c1-c0,w.t,2.35,fvg.h-2.35,fin(w.t>TW?COL.wallO:COL.wall,'벽'),{top:fin(COL.wallTop,'윗면'),sideTid:wSideTid,blk:false});FVR.push(['solid',fv0,A.solid.p.length/3,fvg.v+(fvg.v<16?4:32)])}}}
  {/* 12/12 공용 물건 직원 B(B1 삼각형 예산): 벽 끝면이 다른 벽 몸통 안에 묻혀 있으면(모서리·T자 이음) 그 끝면 2삼각형을 안 그림 — 화면 변화 0(묻힌 면). 벽 보기 켠 층은 벽 높이가 묶음마다 달라 그대로 */
   const inW=(p,w)=>{const vx=p[0]-w[0],vz=p[1]-w[1];return Math.abs(vx*w[2]+vz*w[3])<=w[4]/2+.02&&Math.abs(-vx*w[3]+vz*w[2])<=w[5]/2+.02};
-  for(const w of WALLQ){const [mx,mz,dx,dz,L,t,WHL,wc,ext,gm,n0,n1]=w;const cov=s_=>{const p=[mx+dx*(L/2+.01)*s_,mz+dz*(L/2+.01)*s_];return WALLQ.some(o=>o!==w&&o[6]>=WHL-.01&&inW(p,o))};
+  for(const w of WALLQ){const [mx,mz,dx,dz,L,t,WHL,wc,ext,gm,n0,n1]=w;const cov=s_=>[-1,0,1].every(v=>{/* 12/25 끝면 가운데만 보고 빼서, 두께·줄이 다른 벽이 만나는 자리에 5~15 cm 구멍이 났음 → 양 모서리까지 묻혔을 때만 뺌 */const q=v*Math.max(0,t/2-.012),p=[mx+dx*(L/2+.01)*s_-dz*q,mz+dz*(L/2+.01)*s_+dx*q];return WALLQ.some(o=>o!==w&&o[6]>=WHL-.01&&inW(p,o))});
    obox(mx,mz,dx,dz,L,t,0,WHL,wc,{top:fin(COL.wallTop,'윗면'),ext,m:gm,noE0:n0||cov(-1),noE1:n1||cov(1)})}}
  /* 이음 메움 조각 그리기(볼록 껍질 기둥) */for(const f of JFILL){const P=f.pts;let cx=0,cz=0;for(const q of P){cx+=q[0];cz+=q[1]}cx/=P.length;cz/=P.length;const H_=P.slice().sort((a,b)=>Math.atan2(a[1]-cz,a[0]-cx)-Math.atan2(b[1]-cz,b[0]-cx));
   if(fvW)continue;/* 벽 보기 켠 층(B3~B5)은 메움 조각을 안 그림 — 벽 높이 묶음이 늘어 그리기가 16→33으로 늘었음(폰 속도) */const fvg=null,h=f.w&&privW(f.w)?PRIVH:WALLH,fv0=0;const wc=fin(f.t>TW?COL.wallO:COL.wall,'벽');
@@ -5564,7 +5572,10 @@ MK('기둥');
      face(A.paint,[NP(i,-LW+.43,.024),NP(i+1,-LW+.43,.024),NP(i+1,-LW+.56,.024),NP(i,-LW+.56,.024)],nU,'#E8B838')
      face(A.solid,[NP(i,-LW),NP(i+1,-LW),NP(i+1,LW),NP(i,LW)],nU,fin(COL.ramp,'바닥'),5,[[-LW/2.4,S[i]/2.4],[-LW/2.4,S[i+1]/2.4],[LW/2.4,S[i+1]/2.4],[LW/2.4,S[i]/2.4]]);
      for(const sd of [-1,1]){const vi=sd*(LW-CB),vo=sd*LW,vw=sd*HW;const nx=-uz*sd,nz=ux*sd;const lim=WLIM[sd];
-      const ta=Math.max(0,(lim[0]-S[i])/Math.max(ds,1e-6)),tb=Math.min(1,(lim[1]-S[i])/Math.max(ds,1e-6));
+      let ta=Math.max(0,(lim[0]-S[i])/Math.max(ds,1e-6)),tb=Math.min(1,(lim[1]-S[i])/Math.max(ds,1e-6));
+      /* 지하3층 동남 환기 샤프트 방: 굽은 난간벽이 방 모서리를 뚫고 들어왔음 → 방 벽에서 끊음(12/25 눈검사 I2) */
+      if(F.n==='B3'&&Math.abs(Y[i])<2.8){const inV=t=>{const q=IP(i,t,sd*(LW+HW)/2,0);return q[0]>344.9&&q[0]<350.2&&q[2]>53.7&&q[2]<59};
+       let a_=null,b_=null;for(let k=0;k<=40;k++){const t=ta+(tb-ta)*k/40;if(!inV(t)){a_??=t;b_=t}}if(a_===null)continue;ta=a_;tb=b_}
       for(const [c0,c1] of [[0,Math.min(1,ta)],[Math.max(0,tb),1]])if(c1-c0>1e-4){const sA_=S[i]+ds*c0,sB_=S[i]+ds*c1;face(A.solid,[IP(i,c0,vo,0),IP(i,c1,vo,0),IP(i,c1,vw,0),IP(i,c0,vw,0)],nU,fin(COL.ramp,'바닥'),5,[[vo/2.4,sA_/2.4],[vo/2.4,sB_/2.4],[vw/2.4,sB_/2.4],[vw/2.4,sA_/2.4]])}/* 벽을 뺀 끝 자리 = 판 그대로(t09 홈 직각 유지) */
       if(tb-ta<1e-4)continue;const NA=(v,dy)=>IP(i,ta,v,dy),NB=(v,dy)=>IP(i,tb,v,dy);
       face(A.solid,[NA(vi,CH),NB(vi,CH),NB(vo,CH),NA(vo,CH)],nU,Math.floor((S[i]+S[i+1])/4)%2?COL.curb:PAL.yellow)/* 연석 윗면 노랑 띠 2 m씩(눈검사 10차 D45 78 — 낮게 봐도 경사 따라 오르는 줄이 보이게, 삼각형 추가 0) */;face(A.solid,[NA(vi,0),NB(vi,0),NB(vi,CH),NA(vi,CH)],[-nx,0,-nz],COL.curb);
@@ -9761,6 +9772,29 @@ function vertical1910(){
  const mat=new T.MeshStandardMaterial({color:0xffffff,roughness:.78,metalness:.02})
  const geo=[new T.BoxGeometry(1,1,1),new T.CylinderGeometry(1,1,1,8)]
  const up=new T.Vector3(0,1,0)
+ // 아래층으로 내려가는 계단 통은 바닥의 계단 구멍으로 들여다보이는 만큼만 그림. 그대로 두면 바깥벽 너머 땅속에 베이지색 상자가 매달려 보였음(12/25 눈검사 I2, 지상층 wells26 과 같은 방법)
+ const under=mat.clone(),wells=holes.map(([x,z,u,v])=>new T.Vector4(x,z,u,v))
+ if(wells.length)under.onBeforeCompile=sh=>{
+  sh.uniforms.wells={value:wells}
+  sh.vertexShader='varying vec3 wellAt;\n'+sh.vertexShader.replace('#include <project_vertex>',`
+   #include <project_vertex>
+   vec4 wellP=vec4(transformed,1.);
+   #ifdef USE_INSTANCING
+    wellP=instanceMatrix*wellP;
+   #endif
+   wellP=modelMatrix*wellP;
+   vec3 wellEye=isOrthographic?vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]):cameraPosition-wellP.xyz;
+   wellAt=vec3(0.,0.,-1.);
+   if(wellP.y<0.&&wellEye.y>0.&&(isOrthographic||cameraPosition.y>0.))wellAt=vec3(wellP.xz+wellEye.xz*(-wellP.y)/max(wellEye.y,.02),-wellP.y);
+  `)
+  sh.fragmentShader='varying vec3 wellAt;uniform vec4 wells['+wells.length+'];\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>',`
+   #include <clipping_planes_fragment>
+   if(wellAt.z>.03){
+    bool open=false;
+    for(int i=0;i<${wells.length};i++){vec4 r=wells[i];if(wellAt.x>r.x-.03&&wellAt.x<r.z+.03&&wellAt.y>r.y-.03&&wellAt.y<r.w+.03)open=true;}
+    if(!open)discard;
+   }`)
+ }
  const append=(g,x,z,y,sx,sy,sz,col,rot=new T.Quaternion())=>{
   const a=batches[layer];(a[g]??=[]).push([new T.Matrix4().compose(new T.Vector3(x,y,z),rot,new T.Vector3(sx,sy,sz)),new T.Color(col).convertSRGBToLinear()])
  }
@@ -9779,7 +9813,7 @@ function vertical1910(){
   lower.push({id:path.id,box:path.box,up:path.up,down:path.down,holes:path.holes,pass:path.pass,metrics})
  }
  for(const [k,parts] of batches.entries())parts.forEach((rows,g)=>{
-   const b=new T.InstancedMesh(geo[g],mat,rows.length)
+   const b=new T.InstancedMesh(geo[g],k?mat:under,rows.length)
    b.name=LEVEL+' 계단 '+(k?'상부':'수직 연결')
    rows.forEach(([matrix,color],n)=>{b.setMatrixAt(n,matrix);b.setColorAt(n,color)})
    b.frustumCulled=false;b.matrixAutoUpdate=false;b.receiveShadow=true
