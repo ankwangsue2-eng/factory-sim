@@ -2719,16 +2719,10 @@ window.createFashion19=function(C,env){
    if(s.wallLoc){
     const [X,Y,Z,A,B,R]=s.wallLoc
     frame(X,Y,R,A,.06,s,'brand')
-<<<<<<< HEAD
-    if(s.face>.19)b(0,Z-.66,-s.face/2-.012,A+1.85,1.32,s.face+.008,linen)
-    if(s.id==='4F-35'&&!s.logoZ)b(0,Z-.68,-.191,3.21,1.36,.36,'#DFD4BB')
-    b(0,(s.logoZ||Z)-B*.67,-.048,A+.1,B*1.34,.107,cream)
-=======
     // 뒤판은 벽 속 가운데까지만: 벽 두께만큼 깊어서 8~10층 북쪽 매장 바깥벽에 옅은 네모 판이 비쳐 나왔음(12/25 눈검사 I2)
     if(s.face>.19){const t=s.back26?s.face+.008:.15;b(0,Z-.66,-t/2-.008,A+1.85,1.32,t,linen)}
-    if(s.id==='4F-35')b(0,Z-.68,-.191,3.21,1.36,.36,'#DFD4BB')
-    b(0,Z-B*.67,-.048,A+.1,B*1.34,.107,cream)
->>>>>>> 9d646e791569fcdad86b5dbfe084b4f4131dad55
+    if(s.id==='4F-35'&&!s.logoZ)b(0,Z-.68,-.191,3.21,1.36,.36,'#DFD4BB')
+    b(0,(s.logoZ||Z)-B*.67,-.048,A+.1,B*1.34,.107,cream)
     for(let i=0;i<s.posters.length;i++){
      const U=(s.side|| (s.posters.length===1?(X>40?-1:1):i?-1:1))*(A*.5+(s.id==='4F-30'||s.posters.length===1?.32:.474))
      const pw=s.id==='4F-30'||s.posters.length===1?.584:.811,ph=s.id==='4F-30'||s.posters.length===1?.882:1.166

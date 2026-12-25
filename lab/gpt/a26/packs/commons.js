@@ -8674,7 +8674,8 @@ function section12(C,level){
       opaque++;continue
      }
      const done=markWall18(x,y,a,true)
-     for(const e of open25({x,y,a,L})){   // 메운 벽과 같은 면에는 유리판·윗보를 겹쳐 놓지 않는다
+     const open26=[...open25({x,y,a,L})]
+     for(const e of open26){   // 메운 벽과 같은 면에는 유리판·윗보를 겹쳐 놓지 않는다
       const p=C.plane(e.x,e.y,h+1.65,e.L,3.1,a,glass26)
       p.geometry=p.geometry.clone()
       const c26=[],uv=p.geometry.attributes.uv
@@ -8687,6 +8688,8 @@ function section12(C,level){
      const divisions=Math.max(1,Math.round(L/1.50))
      for(let j=0;j<divisions;j++){
       const u=L*(j/divisions-.5)
+      const post=at(x,y,a,u)
+      if(!open26.some(e=>hypot(post[0]-e.x,post[1]-e.y)<=e.L/2+.05))continue   // 메운 벽 앞에 창틀 막대만 남지 않게(12/25 눈검사 I2)
       box(...at(x,y,a,u,type==='glass_court'?-.006:.040),.10,.07,.085,3.10,'#74828E',a)
      }
      if(type==='glass_court')box(...at(x,y,a,0,-.006),.085,L+.006,.083,.026,'#788693',a)
@@ -9215,6 +9218,14 @@ function section12(C,level){
   const fill26=C.mtl(f===13||f===14?WALLS:limestone).clone()
   fill26.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=.68;')}
   fill26.customProgramCacheKey=()=>'fill26'
+  // 2~7층: 건물 겉면 쪽은 바깥 돌벽과 같은 밝기라야 한 벽으로 보임(안쪽 면만 낮춤) — 겉면인지는 uv.x로 적어 둠(12/25 눈검사 I1)
+  if(f>=2&&f<=7){
+   fill26.onBeforeCompile=sh=>{
+    sh.vertexShader='varying float skin26;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nskin26=uv.x;')
+    sh.fragmentShader='varying float skin26;\n'+sh.fragmentShader.replace('#include <aomap_fragment>','#include <aomap_fragment>\nif(skin26<.5)reflectedLight.indirectDiffuse*=.68;')
+   }
+   fill26.customProgramCacheKey=()=>'fill26skin'
+  }
   for(let p of data.solids){
    // 14층 계단 옆 50 mm 메움은 돌벽이 끝나는 유리 경계부터만 남긴다.
    // 원 도면은 수정하지 않는다. 잘린 교점은 양쪽 모두 외곽선의 원래 선분 위에 둔다.
@@ -9250,13 +9261,13 @@ function section12(C,level){
    // 13층 W2·E2 승강기(12층이 끝): 통로 꼭대기 칸. 막힌 덩이로 덮지 않고 다른 층처럼 벽 테두리 + 어두운 통로로(12/25)
    if(f===13&&p.length===1){
     const [l,b,r,t]=bounds(p[0])
-    if(abs(b-41.59)<.03&&abs(r-l-2.5)<.03){
+    if(abs(b-41.59)<.03&&abs(r-l-2.5)<.03||p.length===1&&abs(r-l-4)<.12&&abs(t-b-4)<.6){ // 승강로 옆 지붕 밑 4×4 m 덩이도 같게
      const g=.12;p=[p[0],[[l+g,b+g],[r-g,b+g],[r-g,t-g],[l+g,t-g]]]
-     box((l+r)/2,(b+t)/2,.012,r-l-2*g+.02,t-b-2*g+.02,.02,'#3A3D40')
+     box((l+r)/2,(b+t)/2,1.34/* 라운지 쪽 붉은 허리벽이 안으로 비치지 않게 */,r-l-2*g+.02,t-b-2*g+.02,.02,'#3A3D40')
     }
    }
-   // 4~7층: 메움의 바깥면이 건물 겉면과 0.4 mm 차이로 겹쳐, 자른 자리 아래 1 m가 세로 줄·점무늬로 깨졌음 → 겉면 쪽 꼭짓점만 4 mm 밖으로(12/25 눈검사)
-   if(f>=4&&f<=7)p=p.map(ring=>ring.map(([x,y])=>{
+   // 2~7층: 메움의 바깥면이 건물 겉면과 0.4 mm 차이로 겹쳐, 자른 자리 아래 1 m가 세로 줄·점무늬로 깨졌음 → 겉면 쪽 꼭짓점만 4 mm 밖으로(12/25 눈검사)
+   if(f>=2&&f<=7)p=p.map(ring=>ring.map(([x,y])=>{
     for(let i=0;i<outside.length;i++){
      const [u,v]=outside[i],[U,V]=outside[(i+1)%outside.length],X=U-u,Y=V-v,L=hypot(X,Y);if(L<1e-6)continue
      const t=((x-u)*X+(y-v)*Y)/L,d=((x-u)*Y-(y-v)*X)/L
@@ -9268,6 +9279,15 @@ function section12(C,level){
    }))
    const volume=new T.ExtrudeGeometry(shape20(p),{depth:wallTop18-.015,bevelEnabled:false,steps:1})
    volume.rotateX(-a90);volume.translate(0,h+.015,0)
+   if(f>=2&&f<=7){
+    const P=volume.attributes.position,uv=volume.attributes.uv
+    const skin=i=>{const x=P.getX(i),y=-P.getZ(i);return outside.some(([u,v],k)=>{const [U,V]=outside[(k+1)%outside.length],X=U-u,Y=V-v,L=hypot(X,Y);if(L<1e-6)return false
+     const t=((x-u)*X+(y-v)*Y)/L;return t>-.01&&t<L+.01&&abs((x-u)*Y-(y-v)*X)/L<.012})}
+    for(let i=0;i<P.count;i+=3){
+     const flat=abs(P.getY(i)-P.getY(i+1))+abs(P.getY(i)-P.getY(i+2))<.001,on=!flat&&skin(i)&&skin(i+1)&&skin(i+2)?1:0
+     for(let j=0;j<3;j++)uv.setXY(i+j,on,0)
+    }
+   }
    if(piles26){
     const lid26=new T.ShapeGeometry(shape20(p))
     lid26.rotateX(-a90);lid26.translate(0,h+wallTop18+.001,0)
@@ -14357,6 +14377,8 @@ function sectionWorld12(C,floor){
   if(data.stair26)return wells26.length&&b.min.y<base-.03?40:0/* 계단·난간은 앞벽 낮춰 보기에서 자르지 않음(잘리면 난간 토막이 떠 보임) */
   if(data.door195||data.keep26)return 0/* keep26: 판이 남는 간판은 글자도 남김 */
   if(data.low26)return 26   // 15층: 벽·문이 늘 1.2 m라 그 위 표지는 단면에서 늘 숨김
+  // 15층은 벽이 늘 1.2 m: 벽 윗부분에 걸린 작은 안내판·글자·손잡이등은 벽 없이 떠 보이므로 단면에서 숨김(12/25 눈검사 I2)
+  if(floor===15&&layer==='slice'&&!data.cabin18&&!data.stair18&&b.min.y>=base+1.24&&d.y<1&&Math.max(d.x,d.z)<1.4&&!rests26(b,c))return 26
   if(data.cabin18||data.stair18||data.column18||data.row||data.articulated||data.cinemaSeat||layer.endsWith('Lid')){
    if(data.column18)stats.columns++
    return 0

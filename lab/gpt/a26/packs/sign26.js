@@ -83,7 +83,7 @@ function fire(k,cell){
  })
 }
 const FIRE={}
-function build(T,key,scene,y0,fires=FIRE[key]||[]){
+function build(T,key,scene,y0,fires=FIRE[key]||[],cut=null){
  const list=SIGNS[key]||[];if(!list.length&&!fires.length)return null
  const pos=[],uv=[],idx=[]
  const uvOf=id=>{const [x,y,w,h]=CELL[id];return [(x+.5)/W,1-(y+h-.5)/HH,(x+w-.5)/W,1-(y+.5)/HH]}
@@ -149,6 +149,12 @@ function build(T,key,scene,y0,fires=FIRE[key]||[]){
  const can=page(),tex=new T.CanvasTexture(can);tex.encoding=T.sRGBEncoding;tex.anisotropy=8
  const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeBoundingSphere()
  const mat=new T.MeshBasicMaterial({map:tex,toneMapped:false}),mesh=new T.Mesh(geo,mat)
+ // 15층은 층 보기에서 벽이 늘 1.2 m라 문 위·천장 유도등이 허공에 떴음 → 천장 보기에서만 그 위를 그림(12/25 눈검사 I2)
+ if(key==='15F'&&cut)mat.onBeforeCompile=sh=>{
+  sh.uniforms.s18On=cut()||{value:0}
+  sh.vertexShader='varying float signY;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nsignY=position.y;')
+  sh.fragmentShader='uniform float s18On;varying float signY;\n'+sh.fragmentShader.replace('#include <map_fragment>','if(s18On>.5&&signY>'+(y0+1.3).toFixed(3)+')discard;\n#include <map_fragment>')
+ }
  mesh.name='유도등 26 · '+key;mesh.userData.sign26=[list.length,fires.length];if(/^B[2-5]$/.test(key))mesh.position.set(260,0,18)/* 층 모형은 도면 좌표, 주차장만 게임 좌표 */;scene.add(mesh)
  return {mesh,drop(){mesh.removeFromParent();geo.dispose();tex.dispose();mat.dispose();can.width=can.height=1}}
 }
@@ -166,7 +172,7 @@ g.Sign26={SIGNS,log:[],
  fire(key,...q){const l=FIRE[key]??=[];if(!l.some(o=>Math.hypot(o[0]-q[0],o[1]-q[1])<.05))l.push(q);return true},FIRE,
  install(B,key,T){
   if(B.sign26)return
-  const n=key==='B1'?0:parseInt(key),s=build(T,key,key==='B1'?g.Unit21.scene:B.C.groups.slice,key==='B1'?.022:H[n-1]);if(!s)return
+  const n=key==='B1'?0:parseInt(key),s=build(T,key,key==='B1'?g.Unit21.scene:B.C.groups.slice,key==='B1'?.022:H[n-1],undefined,()=>B.C?.section18?.uniforms?.s18On);if(!s)return
   B.sign26=s;const drop=B.dispose;B.dispose=function(...a){s.drop();delete this.sign26;return drop.apply(this,a)}
  },
  mount(T,key,scene){own.forEach(s=>s.drop());own.length=0;const s=build(T,key,scene,0);if(s)own.push(s);return s}}
