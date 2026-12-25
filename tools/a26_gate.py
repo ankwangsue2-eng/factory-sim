@@ -25,6 +25,7 @@ CHECKS=[
  ('중정 계단실',['node','tools/court_stair_check.js'],'카페 계단실·바닥 조각이 휜 중정 벽선 밖으로 나간 곳',r'벽선 밖(?:으로 나간 것)? (\d+)건',0),
  ('승강기 겹침',['node','tools/lift_face_check.cjs'],'깜빡이는 겹친 면',r'모두 (\d+) 건',0),
  ('위아래 이음',['node','tools/vertical_check.js'],'계단·승강기·에스컬·샤프트·기둥·옥상이 층마다 같은 자리(1 cm). 예외는 그 파일 EXC 에 까닭과 함께',r'1 cm 넘는 어긋남 (\d+)건',0),
+ ('지하 기둥·걷는 길',['python3','tools/basement_lane_check.py'],'지하 2~5층: 찻길·건널목·파란 길 위 기둥 0, 기둥이 층마다 같은 자리·줄 간격, 파란 길·건널목 너비 1.8 m 한 값(1 cm), 턱 0. 못 넓히는 곳은 그 파일 BAND_EXC 에 까닭',r'어긋남 (\d+)건',0),
  ('유리 안 자료',['python3','tools/inside_bin_check.py'],'유리 안 실내 자료 칸 자리·깨진 유리 세모',r'어긋남 (\d+)건',0),
 ]
 def one(c):
