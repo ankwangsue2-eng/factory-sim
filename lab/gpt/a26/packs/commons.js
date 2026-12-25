@@ -14356,6 +14356,32 @@ function sectionWorld12(C,floor){
  // 11·12층 장애인 화장실의 세면대·거울·기저귀 갈이대는 벽 너머 전시실 그림에 딸린 것으로 잡혀 같이 사라졌음. 방 안 기구는 그대로 둠
  const wet26=new Set((sectionFloors12[floor-1]['unit'+floor]?.items||[]).filter(([,q])=>/화장실/.test(q.room)&&/^(sink|steel|toilet|grab)$/.test(q.kind)).map(([j])=>j))
  const exits26=new Set((sectionFloors12[floor-1]['unit'+floor]?.signals||[]).filter(([,q])=>q.kind==='exitsign').map(([j])=>j))
+ // 8층 창고(x 11.4~14.2, y 6~8) 바깥 흰 마감판: 벽만 1.2 m로 낮아지고 판은 그대로라, 문 위만 뚫려 잔디가 보였음 → 판도 벽과 같이 낮춤(12/25 눈검사 I2)
+ function panel26(o){
+  const g=o.geometry,N=g.attributes.normal,m=o.material
+  if(o.isInstancedMesh||!g.index||!N||!m.vertexShader?.includes('surface=n;localPos=P.xyz;'))return false
+  const lift=o.getWorldPosition(new V()).y,ids=new Uint8Array(N.count);let n=0
+  parts26(g,(b,i,z)=>{
+   const x=(b.min.x+b.max.x)*.5,y=-(b.min.z+b.max.z)*.5,nx=N.getX(i),nz=N.getZ(i),off=b.max.y>base?0:base
+   if(o.name==='8F · fire'){   // 그 벽에 걸린 비상벨·표지: 벽이 낮아지면 숨김
+    if(x<10.9||x>14.7||y<5.9||y>8.5||b.min.y+off-base<1)return
+    const W=Math.abs(x-11.4),E=Math.abs(x-14.16),S=Math.abs(y-7.98),k=Math.min(W,E)<.2?Math.min(W,E):S   // 상자 여섯 면이 한 벽으로 같이 숨게
+    if(k<.5){ids.fill(4+(k===W?globalThis.FLOORVIEW.wallGroup(-1,0):k===E?globalThis.FLOORVIEW.wallGroup(1,0):globalThis.FLOORVIEW.wallGroup(0,-1)),i,z+1);n++}
+    return
+   }
+   if(x<11.3||x>14.3||y<6||y>8.1||b.max.y+off-base<2.5||Math.min(b.max.x-b.min.x,b.max.z-b.min.z)>.06||Math.abs(Math.hypot(nx,nz)-1)>.02)return
+   if((x-12.78)*nx-(y-7)*nz<0)return   // 방 안쪽을 보는 면은 그대로(벽이 낮아질 때는 등지고 있음)
+   ids.fill(globalThis.FLOORVIEW.wallGroup(nx,nz),i,z+1);n++
+  })
+  if(!n)return false
+  g.setAttribute('pan26',new T.BufferAttribute(ids,1));stats.panels26=n
+  patch(m,'panel26',sh=>{uniforms(sh)
+   sh.vertexShader=header+'attribute float pan26;\n'+sh.vertexShader.replace('surface=n;localPos=P.xyz;',`
+    if(s18On>.5&&pan26>4.5){if(s18Side(pan26-4.)<.5)P.xyz=vec3(0.,-900.,0.);}
+    else if(s18On>.5&&pan26>.5){float y0=s18Base-${lift.toFixed(3)},h=P.y-y0;if(h>1.2)P.y=y0+1.19+mix(.03,2.4,s18Side(pan26))*(min(h,3.6)-1.2)/2.4;}
+    surface=n;localPos=P.xyz;`)})
+  return true
+ }
  function fit26(o){
   const g=o.geometry,lift=o.parent.position.y,b=new T.Box3(),v=new V(),p=g.attributes.position
   const ids=o.isInstancedMesh?null:new Uint8Array(p.count),ix=g.index?.array
@@ -14883,6 +14909,7 @@ function sectionWorld12(C,floor){
    if(!o.material||!o.geometry||o.isSkinnedMesh||chairs.has(o)||o.geometry.attributes.guestHead)return
    for(let p=o;p&&p!==C.scene;p=p.parent)if(p.userData.cabin18)return
    if(fits26(o)){fit26(o);patch(o.material,'fit26',fitShader26);return}
+   if(floor===8&&/^8F · (finish|fire)$/.test(o.name)&&panel26(o))return
    const marked=liveTags(o)
    for(let m of [].concat(o.material)){
     const zoned=marked&&raised26.length&&!o.geometry.attributes.treeY18   // 자르는 높이를 셰이더가 자리마다 정함(raised26)
