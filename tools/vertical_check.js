@@ -31,6 +31,7 @@ const EXC=[
  ['계단 끊김','^외곽S[EW]$','B1','지하 주차장 바깥 계단 2곳이 땅 위로 오르는데 마당에 나오는 출구가 없음(남동 = 주차 칸 줄, 남서 = 들어가는 차로 옆). 출구를 만들려면 마당 주차 칸을 바꿔야 해서 광수 결정'],
  ['승강기','^EV-C[12]$','.*','영화관 승강기: 1층 칸(2.6×2.6)과 2~4층 보기에 그리는 칸(2.2×3.0) 자리가 다름 — 상영관 4 뒤 승강장 벽을 옮겨야 해서 보고'],
  ['환기','.*','.*','지하 환기·급기 샤프트 4곳(동북·동남·외곽 동남·외곽 남서)이 땅 위로 나오는 환기구가 마당에 없음 — 마당 조경·주차 칸 자리를 정해야 해서 광수 결정'],
+ ['경사로','.*','.*','마당의 트인 경사로(11~12 %)가 지하 주차장 경사로 자료(7.2 %)보다 짧고 가팔라 굴 입구에서 1.5~2.5 m 어긋남 — 맞추려면 마당 덮개 판·차로를 20~34 m 더 터야 해서 광수 결정'],
  ['첫 단 줄','^(S|SE)$','B2','지하 2층에서 위(2.37)·아래(1.895) 첫 단 줄 0.48 m — landing_check 예외와 같은 것'],
 ]
 const rows=[],sum={}
@@ -217,6 +218,19 @@ for(const [key,by] of Object.entries(CORE)){
  const extra=[...building.matchAll(/VENT26\.push\(\[([-\d.]+),([-\d.]+),([-\d.]+),([-\d.]+)\]/g)].map(m=>m.slice(1,5).map(Number))
  for(const r of base.B2.rooms)if(/환기 샤프트|급기 샤프트/.test(r.n)){seen('환기');const b=bbW(r.p),hit=[...grates,...extra].some(q=>q[0]<b[2]+.5&&q[2]>b[0]-.5&&q[1]<b[3]+.5&&q[3]>b[1]-.5)
   if(!hit)add('환기',r.n,'B2→땅',`지하 샤프트 ${f2(b)} 위 땅에 환기구(쇠살·탑)가 없음`,1)}
+}
+
+// ── 10. 지하 주차장 경사로와 마당의 트인 경사로: 땅과 만나는 곳, 굴 입구 깊이가 같은가 ──
+{const num=k=>{const m=building.match(new RegExp('const '+k+'=R\\(([-\\d.]+),([-\\d.]+),([-\\d.]+),([-\\d.]+)\\),'+k.replace('HOLE','D')+'=([\\d.]+)'));return m&&m.slice(1).map(Number)}
+ const at=(pts,ax,v)=>{for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i];if((a[ax]-v)*(b[ax]-v)<=0&&a[ax]!==b[ax])return a[2]+(b[2]-a[2])*(v-a[ax])/(b[ax]-a[ax])}return null}
+ for(const [id,key,ax,mouth,top] of [['IN','IN_HOLE',0,1,0],['OUT','RAMP_HOLE',1,2,3]]){   // mouth·top = 네모 [x0,x1,z0,z1] 중 굴 입구 쪽·땅 쪽 값의 자리
+  const h=num(key),r=base.B2.park.rampList.find(q=>q.id===id);seen('경사로')
+  if(!h||!r){add('경사로',id,'땅','마당 경사로 네모나 지하 경사로 자료를 못 읽음',1);continue}
+  const d=at(r.pts,ax,h[mouth]),g=r.pts.find(q=>Math.abs(q[2])<.001)
+  const dg=Math.abs(g[ax]-h[top]),dd=Math.abs(-d-h[4])
+  if(dg>TOL)add('경사로',id,'땅',`땅과 만나는 곳: 지하 자료 ${ax?'Z':'X'} ${g[ax]} · 마당 ${h[top]} (${dg.toFixed(1)} m 차이)`,dg)
+  if(dd>TOL)add('경사로',id,'굴 입구',`굴 입구(${ax?'Z':'X'} ${h[mouth]}) 깊이: 지하 자료 ${(-d).toFixed(2)} m · 마당 ${h[4]} m (${dd.toFixed(2)} m 차이, 지하 기울기 ${(r.g*100).toFixed(1)} %)`,dd)
+ }
 }
 
 // ── 결과 ──
