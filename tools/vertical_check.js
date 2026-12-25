@@ -23,10 +23,8 @@ const dif=(a,b)=>Math.max(...a.map((v,i)=>Math.abs(v-b[i]))),f2=a=>a.map(v=>+v.t
 // 예외: [종류, 이름 정규식, 층 정규식, 까닭]. 여기 적힌 것만 '예외'로 세고 나머지는 불합격.
 const EXC=[
  ['승강기','^[WE]1\\.고객 EV [12]$','B1→1F','지하(B5~B1) 칸이 위층보다 남북으로 1.7~2.6 m 어긋남 — 지하 로비 벽·문을 옮겨야 해서 광수 결정 전'],
- ['승강기 문','^W2\\.화물 EV$','^B[2-5]$','지하 2~5층 서쪽 화물 승강기: 칸은 전 층 같은 자리(깊이 3.0 m)로 맞췄고, 문은 방 벽(Z -44)에 그대로라 칸 앞 0.6 m가 깊은 문턱 — 벽을 옮기면 화물 전실 크기가 바뀜'],
  ['머리 위','^(S|SE)$','.*','남쪽 두 계단실은 길이 5.8 m라 4.5 m 층을 4번 꺾어 오름 → 같은 줄 위 계단 밑까지 2.01 m(첫 단 줄이 0.48 m 어긋난 지하 2층은 1.69 m). 2.1 m로 하려면 계단실을 1 m 늘리거나 첫 단 줄을 층마다 달리해야 함(광수 결정)'],
  ['머리 위','영화관|카페','.*','7단 4줄 계단(광수 12/25 00:51 모양 통일) — 같은 줄 위 계단 밑까지 2.01 m'],
- ['승강기 도면','^[WE]2\\.화물 EV$','^B[2-5]$','지하 2~5층 화물 승강기 방(깊이 3.6 m)은 그대로 두고 칸만 위층과 같은 3.0 m로 — 남는 0.6 m는 문턱(서)·칸 뒤(동)'],
  ['계단 끊김','^외곽S[EW]$','B1','지하 주차장 바깥 계단 2곳이 땅 위로 오르는데 마당에 나오는 출구가 없음(남동 = 주차 칸 줄, 남서 = 들어가는 차로 옆). 출구를 만들려면 마당 주차 칸을 바꿔야 해서 광수 결정'],
  ['경사로','.*','.*','마당의 트인 경사로(11~12 %)가 지하 주차장 경사로 자료(7.2 %)보다 짧고 가팔라 굴 입구에서 1.5~2.5 m 어긋남 — 맞추려면 마당 덮개 판·차로를 20~34 m 더 터야 해서 광수 결정'],
  ['첫 단 줄','^(S|SE)$','B2','지하 2층에서 위(2.37)·아래(1.895) 첫 단 줄 0.48 m — landing_check 예외와 같은 것'],
@@ -68,11 +66,12 @@ for(const id of Object.keys(LIFT).sort()){
   const s=LIFT[id][l];seen('승강기');let worst=0
   if(prev){const g=dif(LIFT[id][prev].bay,s.bay);worst=g;if(g>TOL)add('승강기',id,prev+'→'+l,`칸이 ${f2(LIFT[id][prev].bay)} → ${f2(s.bay)}`,g)}
   const core=coreOf(id,l)
-  if(core){const g=dif(core,s.bay);worst=Math.max(worst,g);if(g>TOL)add('승강기 도면',id,l,`그린 칸 ${f2(s.bay)} ≠ 도면 칸 ${f2(core)}`,g)}
+  const room=s.pad?[Math.min(s.bay[0],s.pad[0]),Math.min(s.bay[1],s.pad[1]),Math.max(s.bay[2],s.pad[2]),Math.max(s.bay[3],s.pad[3])]:s.bay   // 칸 + 메운 곳 = 도면의 방
+  if(core){const g=dif(core,room);worst=Math.max(worst,g);if(g>TOL)add('승강기 도면',id,l,`그린 칸 ${f2(s.bay)} ≠ 도면 칸 ${f2(core)}`,g)}
   else if(core===undefined){}
   else if(l==='B1'){const all=deck.core.filter(q=>q[0]==='ev').map(q=>bbL(q[1])),[a,b,d,e]=s.bay;if(!all.some(q=>a>=q[0]-TOL&&b>=q[1]-TOL&&d<=q[2]+TOL&&e<=q[3]+TOL))add('승강기 도면',id,l,`그린 칸 ${f2(s.bay)} 이 지하 1층 도면 승강기 칸 안에 없음`,1)}
   else if(s.faces.length)add('승강기 도면',id,l,'서는 층인데 도면에 칸이 없음',1)
-  for(const d of s.faces){const [a,b,e,f]=s.bay,g=d.nx?Math.min(Math.abs(d.x-a),Math.abs(d.x-e)):Math.min(Math.abs(d.z-b),Math.abs(d.z-f)),out=d.nx?(d.z-d.w/2<b-TOL||d.z+d.w/2>f+TOL):(d.x-d.w/2<a-TOL||d.x+d.w/2>e+TOL)
+  for(const d of s.faces){const [a,b,e,f]=s.bay,g=Math.abs((d.nx?Math.min(Math.abs(d.x-a),Math.abs(d.x-e)):Math.min(Math.abs(d.z-b),Math.abs(d.z-f)))-(d.r||0)),out=d.nx?(d.z-d.w/2<b-TOL||d.z+d.w/2>f+TOL):(d.x-d.w/2<a-TOL||d.x+d.w/2>e+TOL)
    if(g>.13||out){add('승강기 문',id,l,`문 (${d.x}, ${d.z}) 폭 ${d.w} 가 칸 벽에서 ${cm(g)}${out?' · 칸 폭 밖으로 나감':''}`,Math.max(g,out?1:0));worst=Math.max(worst,g>.13?g:0)}}
   cell(l,'승강기',worst);prev=l
  }

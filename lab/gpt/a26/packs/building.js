@@ -227,6 +227,13 @@ const DASHES=[[245.7,-74,34],[257.5,40,52.5],[257.5,59.5,73],[339.5,38,68],[354.
 const TEXTS=[[259.5,65.6,0,-1,2.6,.8,'천천히'],[341.25,65.4,0,-1,2.6,.8,'천천히'],[340.6,36.6,1,0,2.4,.75,'직원전용']];
 const GRATES=[-60,-33,-6,21].map(z=>R(244.5,246.9,z-2.5,z+2.5));/* 서쪽 덮개 환기 쇠살(칸 사이 차로 가운데) */
 // 정문 앞 남쪽 광장(광수 06:30 '배치 정렬 다시 해 봐'): 나무는 같은 세로줄(서 268·274.5·281·287.5 / 동 = 정문 가운데 x 300 대칭), 좁은 띠는 나무·가로등 번갈아
+// 지하 환기·급기 샤프트가 땅 위로 나오는 낮은 환기 탑(12/25 vertical_check — 지하 2~5층 샤프트 4곳이 마당에 나오는 곳이 없었음).
+// [x0,z0,x1,z1,'지하 방 이름']: 샤프트 바로 위가 주차 칸·차로·사람 길이면 가장 가까운 조경 띠로 옮기고 땅속 덕트로 잇는 것으로 봄. 돌 받침 + 쇠살 몸통 + 덮개, 높이 1.03 m.
+const VENT26=[];
+VENT26.push([346.6,-65.3,349.0,-63.9,'환기 샤프트(동북)']);   // 바로 위는 돌 깔린 사람 길 → 9 m 남쪽 직원 주차장 북쪽 조경 띠
+VENT26.push([344.2,62.3,346.6,63.7,'환기 샤프트(동남)']);   // 바로 위는 주차 칸·차로 → 3 m 남쪽 조경 띠
+VENT26.push([347.6,62.3,350.0,63.7,'외곽 동남 급기 샤프트']);   // 바로 위는 사람 길·주차 칸 → 20 m 남쪽 같은 조경 띠
+VENT26.push([264.4,53.85,266.6,55.05,'외곽 남서 급기 샤프트']);   // 샤프트 동쪽 끝 바로 위(정문 마당 서쪽 가장자리 돌바닥)
 const PLAZA=R(262,338,28,73);
 const COLS_W=[268,274.5,281,287.5],COLS_E=COLS_W.map(x=>600-x).reverse();
 const PLAZA_TREES=[],PLAZA_LAMPS=[];
@@ -385,7 +392,7 @@ function fixJyp(){const D=W.JYP_DATA;if(!D||D.__yard)return;D.__yard=1;
  const isPlaza=r=>r.x0>=PLAZA.x0&&r.x1<=PLAZA.x1&&r.z0>=PLAZA.z0&&r.z1<=PLAZA.z1&&Math.min(r.x1-r.x0,r.z1-r.z0)<=10;
  for(const r of GREEN){if(isPlaza(r))continue;const w=r.x1-r.x0,d=r.z1-r.z0,long=Math.max(w,d),big=Math.min(w,d)>=3;const n=Math.floor(long/(big?6.5:4.5));
   for(let k=0;k<n;k++){const f=(k+.5)/n,X=w>d?r.x0+w*f:(r.x0+r.x1)/2,Z=w>d?(r.z0+r.z1)/2:r.z0+d*f;const [x,y]=loc(X,Z);
-   if(Math.hypot(X-BOARD_IN[0],Z-BOARD_IN[1])<3)continue;/* 손님 주차 안내판 앞·뒤 비움 */D.trees.push(big?[x,y,.4,.85+RG()*.12,0]:[x,y,.4,.78+RG()*.12,1]);add++}}
+   if(Math.hypot(X-BOARD_IN[0],Z-BOARD_IN[1])<3)continue;/* 손님 주차 안내판 앞·뒤 비움 */if(VENT26.some(v=>X>v[0]-1.5&&X<v[2]+1.5&&Z>v[1]-1.5&&Z<v[3]+1.5))continue;/* 환기 탑 둘레 1.5 m 비움 */D.trees.push(big?[x,y,.4,.85+RG()*.12,0]:[x,y,.4,.78+RG()*.12,1]);add++}}
  for(const [X,Z,big] of PLAZA_TREES){const [x,y]=loc(X,Z);D.trees.push(big?[x,y,.4,.95,0]:[x,y,.4,.85,1]);add++}
  {let n=0;for(const t of D.trees){const [X,Z]=wld(t[0],t[1]);for(const [x,z,w] of DOORS){const hw=Math.max(1.5,(w||3)/2);const cz=Math.max(-30,Math.min(0,z));let nx=x-300,nz=z-cz;const l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;const d=(X-x)*nx+(Z-z)*nz,tt=Math.abs((X-x)*-nz+(Z-z)*nx);if(d>-.2&&d<5.5&&tt<hw+1.5)n++}}API.stat.doorTrees=n}/* 문 앞 4 m(+수관 1.5 m) 안 jyp 나무 수 — 0이어야 함 */
  API.stat.jyp={trees:[n0,D.trees.length,add],lamps:[l0,D.lamps.length],people:[p0,D.people.length],ring,band:band.length}}
@@ -500,13 +507,6 @@ fence(236.35,-79.8,236.35,72.6,1.2,FC,GY);fence(236.35,-80.3,240.5,-80.3,1.2,FC)
 fence(346.2,-65.7,EX1+1.1,-65.7,1.2,FC,GY);fence(EX1+1.1,-65.7,EX1+1.1,37.8,1.2,FC,GY);/* 직원 북·동 */
 fence(346,38,EX1,38,1.2,FC);/* 직원 남 이음 ↔ 손님 보도(건널목 343~346은 비움) */
 fence(377.9,38.2,377.9,64.2,1.2,FC,GY);fence(343,64,377.9,64,1.2,FC,GY);fence(343.3,64.3,343.3,72.6,1.2,FC);fence(312.2,72.6,336,72.6,1.2,FC,GY);/* 남동 손님 둘레 */
-// 지하 환기·급기 샤프트가 땅 위로 나오는 낮은 환기 탑(12/25 vertical_check — 지하 2~5층 샤프트 4곳이 마당에 나오는 곳이 없었음).
-// [x0,z0,x1,z1,'지하 방 이름']: 샤프트 바로 위가 주차 칸·차로·사람 길이면 가장 가까운 조경 띠로 옮기고 땅속 덕트로 잇는 것으로 봄. 돌 받침 + 쇠살 몸통 + 덮개, 높이 1.03 m.
-const VENT26=[];
-VENT26.push([346.6,-65.3,349.0,-63.9,'환기 샤프트(동북)']);   // 바로 위는 돌 깔린 사람 길 → 9 m 남쪽 직원 주차장 북쪽 조경 띠
-VENT26.push([344.2,62.3,346.6,63.7,'환기 샤프트(동남)']);   // 바로 위는 주차 칸·차로 → 3 m 남쪽 조경 띠
-VENT26.push([347.6,62.3,350.0,63.7,'외곽 동남 급기 샤프트']);   // 바로 위는 사람 길·주차 칸 → 20 m 남쪽 같은 조경 띠
-VENT26.push([264.4,53.85,266.6,55.05,'외곽 남서 급기 샤프트']);   // 샤프트 동쪽 끝 바로 위(정문 마당 서쪽 가장자리 돌바닥)
 for(const [x0,z0,x1,z1] of VENT26){
  box(A.solid,x0,x1,Y0,Y0+.25,z0,z1,'#b9b4aa','#c9c4ba');box(A.solid,x0+.08,x1-.08,Y0+.25,Y0+.95,z0+.08,z1-.08,'#5d6369','#3a4148');
  for(const y of [.36,.52,.68,.84])box(A.solid,x0+.04,x1-.04,Y0+y,Y0+y+.05,z0+.04,z1-.04,'#7d848c','#8b9299');

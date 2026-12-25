@@ -1478,13 +1478,11 @@ function passages(C,upperOnly=false){
  // Preserve lift shafts and the rounded escalator opening.
  const liner193=shape11(C,PLAN.boundary,[[27.5,36,7.6,10.2]],-.077,0,'#363133')
  const bores193=lifts18.survey('1F').shafts.map(({bay:[x,z,u,v]})=>[x-260,z-18,u-260,v-18])
- bores193.push([54.13,-12.67,58.27,-9.93])
  lifts18.cut(T,liner193.geometry,bores193)
  const arc=PLAN.boundary.slice(0,81),west=40-20*Math.sqrt(.99)
  const body=[[west,13],...arc.filter(([x,y])=>y<13),[80-west,13],[50,13],[50,11],[36.8,11],[36.8,12],[22.5,12],[22.5,13]]
  shape11(C,[[35,4],[45,4],[45,PLAN.arc(45)],...arc.filter(([x])=>x>35&&x<45).reverse(),[35,PLAN.arc(35)]],[],0,.25,'#d9c7a7')
  const ground18=shape11(C,body,[[27.5,36,7.6,10.2]],0,.36,'#d9c7a7')
- lifts18.cut(T,ground18.geometry,[[54.13,-12.67,58.27,-9.93]])
  for(let i=1;i<arc.length;i++){
   let [x,y]=arc[i-1],[u,v]=arc[i],a=Math.atan2(v-y,u-x),l=Math.hypot(u-x,v-y)
   if(x>53.9&&x<58.5)continue
