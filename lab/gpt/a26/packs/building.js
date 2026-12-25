@@ -5898,7 +5898,11 @@ function roofParts(a,lvl,av){const near=lvl==='near',seg=near?40:lvl==='mid'?20:
  if(lvl!=='far')for(const dy of [-2,2])rcyl(a,CT.x,CT.y+dy,RZ+CT.h,1.55,.3,near?16:8,RC.fanR,RC.fan);
  if(near){for(const z of [.55,1.15,1.75,2.35])rbox(a,CT.x,CT.y,RZ+z,CT.sx+.08,CT.sy+.08,.12,RC.band);/* 루버 줄 */
   for(const dy of [-2,2])rcyl(a,CT.x,CT.y+dy,RZ+CT.h+.3,.35,.25,8,RC.fanR,'#1d2125');/* 팬 축 */
-  rcyl(a,STACK.x,STACK.y,RZ,.38,3.6,10,RC.stack,'#2a2a2a')}/* 비상발전기 배기통(지하 발전기실에서 샤프트로 올라옴) */
+  {// 배기통이 나오는 자리는 둥근 지붕 테 위: 그 자리 지붕 면 높이를 재서 네모 받침(물막이 턱)을 두르고, 통은 그 위로 2.8 m(전에는 테에 밑동이 묻혀 보였음 12/25)
+    let d=1e9;for(let i=0;i<D.outer.length;i++){const q=D.outer[i],r=D.outer[(i+1)%D.outer.length],u=r[0]-q[0],v=r[1]-q[1],t=Math.max(0,Math.min(1,((STACK.x-q[0])*u+(STACK.y-q[1])*v)/(u*u+v*v||1)));d=Math.min(d,Math.hypot(STACK.x-q[0]-t*u,STACK.y-q[1]-t*v))}
+    const k=Math.max(0,RR-d),top=Math.max(RZ,ROOF_TOP-RR+Math.sqrt(Math.max(0,RR*RR-k*k)))
+    rbox(a,STACK.x,STACK.y,top-.35,1.15,1.15,.6,'#7b8188','#9aa0a6');rbox(a,STACK.x,STACK.y,top+.25,1.27,1.27,.05,'#9aa0a6','#b3b8bd')
+    rcyl(a,STACK.x,STACK.y,RZ,.38,top-RZ+2.8,10,RC.stack,'#2a2a2a');rcyl(a,STACK.x,STACK.y,top+2.8,.46,.09,10,'#6f757b','#2a2a2a')}}/* 비상발전기 배기통(지하 발전기실에서 샤프트로 올라옴) */
  // 공조기·실외기 칸: 밝은 회색 공조기 2대 + 실외기 줄(작은 팬 6개)
  rbox(a,AH.x,AH.y,RZ,AH.sx,AH.sy,AH.h,RC.ahu,RC.ahuTop);
  if(near){for(const dx of [-2,0,2])for(const dy of [-2.2,2.2])rcyl(a,AH.x+dx,AH.y+dy,RZ+AH.h,.62,.12,10,RC.fanR,RC.fan);
