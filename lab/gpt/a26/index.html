@@ -2869,7 +2869,7 @@ for(const k of ['commons','floor-8F','facility27','floor-11F','floor-12F'])PACK2
 for(const k of ['commons','floor-2F','floor-3F','floor-7F','floor-8F','floor-9F','floor-14F','retail-fashion','retail-lower','retail-market','market'])PACK26[k]=packV26(k)+'i2c'/* 12/25 눈검사 I2: 두 모양 섞는 점무늬 없앰, 13층 갈색 큰 네모·벽 두 색 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r49'/* r49 합침 */
 PACK26.building=packV26('building')+'gl4';PACK26.commons=packV26('commons')+'gl2'/* 12/25 유리: 정문 뒤 로비·난간 맑은 유리 */;
-Object.assign(PACK26,{'inside-1F': '268933238c', 'inside-16F': '26c551f455', 'inside-7F': '26ebbca661', 'inside-11F': '261dd5625f', 'inside-17F': '2603e4f443', 'inside-14F': '26ad7b7682', 'inside-15F': '263ed842a5'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
+Object.assign(PACK26,{'inside-1F': '26bd91efab', 'inside-16F': '262900d903', 'inside-7F': '262c0da6b4', 'inside-11F': '26eb6797f5', 'inside-17F': '26193bf7a3', 'inside-14F': '26222b60b4', 'inside-15F': '26c510d659'})/* 밖에서 보이는 실내 — tools/inside26.py 가 내용대로 적음 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r50'/* r50 합침 */
 for(const k of ['commons', 'facility27', 'floor-15F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'market', 'parking', 'theatres'])if(PACK26[k])PACK26[k]+='r51'/* r51 합침 */
 for(const k of ['commons','floor-1F','floor-2F','floor-3F','floor-4F','floor-5F','facility27','market','escalator26'])PACK26[k]=packV26(k)+'i1b'/* 12/25 눈검사 I1 */
@@ -3961,23 +3961,39 @@ window.ANS_CLOSE195=(()=>{
  function insideMat(o){
   const m=new T.MeshBasicMaterial({side:T.DoubleSide,fog:false,...o})
   if(o.vertexColors)m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','diffuseColor.rgb*=vColor.rgb*vColor.rgb;')} // 색은 제곱근으로 담음(어두운 쪽 계단 없앰)
-  m.customProgramCacheKey=()=>'inside26'+(o.vertexColors?'c':'m')
+  m.customProgramCacheKey=()=>'inside26'+(o.vertexColors?'c':'m')+(o.map?'p':'')
   insideMats.push(m);return m
  }
  function readInside({id,h},far){
   return fetch('packs/inside-'+id+(far?'-far':'')+'.bin?v='+packV26('inside-'+id)).then(r=>{if(!r.ok)throw Error(id);return r.arrayBuffer()}).then(buf=>{
    const d=new DataView(buf),V=d.getUint32(4,true),F=d.getUint32(8,true),k=d.getFloat32(12,true),n=d.getUint32(16,true)
    if(d.getUint32(0,true)!==0x36324e49)throw Error('형식 '+id)
-   const c=32+(V*6+3&~3),i=c+V*4,q=new Int16Array(buf,32,V*3),w=new Uint8Array(buf,c,V*4),pos=new Float32Array(V*3),col=new Uint8Array(V*3)
-   for(let j=0;j<V;j++)for(let e=0;e<3;e++){pos[j*3+e]=q[j*3+e]*k;col[j*3+e]=w[j*4+e]}
+   const c=32+(V*6+3&~3),i=c+(V*3+3&~3),q=new Int16Array(buf,32,V*3),w=new Uint8Array(buf,c,V*3),pos=new Float32Array(V*3),col=new Uint8Array(V*3)
+   for(let j=0;j<V;j++)for(let e=0;e<3;e++){pos[j*3+e]=q[j*3+e]*k;col[j*3+e]=w[j*3+e]}
    const cut=openNiches(pos,col,V<65536?new Uint16Array(buf,i,F*3):new Uint32Array(buf,i,F*3),h),g=new T.BufferGeometry()
    g.setAttribute('position',new T.BufferAttribute(cut.pos,3));g.setAttribute('color',new T.BufferAttribute(cut.col,3,true));g.setIndex(new T.BufferAttribute(cut.idx,1));g.computeBoundingSphere()
    const mesh=new T.Mesh(g,behindCourt(insideMat({vertexColors:true})));mesh.name='실내 '+id+(far?' · 멀리':' · 가까이');mesh.userData.tris24=F
-   return {mesh,floors:JSON.parse(new TextDecoder().decode(new Uint8Array(buf,buf.byteLength-n,n))).floors}
+   const {floors,art}=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,buf.byteLength-n,n)))
+   if(!art)return {mesh,floors}
+   // 글자·화면·액자·메뉴는 그림 한 장(inside-<층>-art.webp)에서
+   return insideFloor(id+'-art',id).then(tex=>{
+    const [v,f]=art;let o=i+F*3*(V<65536?2:4)+3&~3
+    const q=new Int16Array(buf,o,v*3);o=o+v*6+3&~3
+    const uv=new Uint16Array(buf,o,v*2);o+=v*4
+    const lit=new Uint8Array(buf,o,v);o=o+v+3&~3
+    const ix=v<65536?new Uint16Array(buf,o,f*3):new Uint32Array(buf,o,f*3),p=new Float32Array(v*3),st=new Float32Array(v*3)
+    for(let j=0;j<v;j++){p.set([q[j*3]*k,q[j*3+1]*k,q[j*3+2]*k],j*3);st.set([uv[j*2]/65535,1-uv[j*2+1]/65535,lit[j]/255],j*3)}
+    const cut=openNiches(p,st,ix,h),m=cut.pos.length/3,g=new T.BufferGeometry()
+    g.setAttribute('position',new T.BufferAttribute(cut.pos,3));g.setIndex(new T.BufferAttribute(cut.idx,1))
+    g.setAttribute('uv',new T.BufferAttribute(Float32Array.from({length:m*2},(_,j)=>cut.col[(j>>1)*3+j%2]),2))
+    g.setAttribute('color',new T.BufferAttribute(Float32Array.from({length:m*3},(_,j)=>cut.col[(j/3|0)*3+2]),3));g.computeBoundingSphere()
+    const a=new T.Mesh(g,behindCourt(insideMat({vertexColors:true,map:tex,alphaTest:.5})));a.name='실내 '+id+' · 그림';mesh.add(a)
+    return {mesh,floors}
+   })
   })
  }
- function insideFloor(id){
-  return new Promise((ok,no)=>new T.TextureLoader().load('packs/inside-'+id+'.webp?v='+packV26('inside-'+id),t=>{t.encoding=T.sRGBEncoding;t.anisotropy=4;ok(t)},undefined,no))
+ function insideFloor(id,key=id){
+  return new Promise((ok,no)=>new T.TextureLoader().load('packs/inside-'+id+'.webp?v='+packV26('inside-'+key),t=>{t.encoding=T.sRGBEncoding;t.anisotropy=4;ok(t)},undefined,no))
  }
  // 바닥판 = 그 층 평면 모양 그대로(유리 끝까지), 그림 자리는 도면 좌표
  function layFloor({h,poly:[out,...holes],rect:[x0,y0,x1,y1],uv:[a,b,c,d]},m,H){

@@ -29,8 +29,8 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
  let cap=1<<16,pos=new Float32Array(cap*9),uv=new Float32Array(cap*6),col=new Uint8Array(cap*9),mi=new Uint16Array(cap),ci=new Uint32Array(cap),n=0;const jobs=[];
  const grow=()=>{cap*=2;const g=(A,c)=>{const x=new A.constructor(cap*c);x.set(A);return x};pos=g(pos,9);uv=g(uv,6);col=g(col,9);mi=g(mi,1);ci=g(ci,1)};
  const vis=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true};
- const CELL=8,bad=[];
- const save=async()=>{await post('pos.bin',pos.slice(0,n*9));await post('uv.bin',uv.slice(0,n*6));await post('col.bin',col.slice(0,n*9));await post('mi.bin',mi.slice(0,n)); await post('ci.bin',ci.slice(0,n)); await post('info.json',JSON.stringify({raw,n,lv,info,bad,bay:ANS17.bay,cafe:null}));};
+ const bad=[],hi=[];
+ const save=async()=>{await post('pos.bin',pos.slice(0,n*9));await post('uv.bin',uv.slice(0,n*6));await post('col.bin',col.slice(0,n*9));await post('mi.bin',mi.slice(0,n)); await post('ci.bin',ci.slice(0,n)); await post('info.json',JSON.stringify({raw,n,lv,info,bad,hi,bay:ANS17.bay}));};
  for(const [ti,ty] of TILES.entries()){if(ti)await go(ty);jobs.length=0;
  q.C.scene.traverse(o=>{if(!o.isMesh||!vis(o))return;
   const g=o.geometry,P=g.attributes.position;if(!P)return;const groups=Array.isArray(o.material)?g.groups:[{start:0,count:Infinity,materialIndex:0}];
@@ -58,34 +58,61 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
  await save(); // 굽다 멈춰도 자리·칠은 남게
  {const hid=[];S.traverse(o=>{if(o.isMesh||o.isPoints||o.isLine||o.isSprite){hid.push([o,o.visible]);o.visible=false}});const bg0=S.background;S.background=null;
  const cam0=new T.OrthographicCamera(-1,1,1,-1,.1,500);cam0.position.set(300,lv+60,60);cam0.lookAt(300,lv,-15);cam0.updateMatrixWorld();
- for(const [id,o,m,s,e,kt,ki] of jobs){const pick=o.isInstancedMesh?Array.from({length:e-s},(_,i)=>s+i):kt.flatMap(t=>[t,t+1,t+2]),nv=pick.length,nt=nv/3,inst=o.isInstancedMesh?ki.length:1,sub=a=>{const z=a.itemSize,A=new a.array.constructor(ki.length*z);ki.forEach((q,i)=>{for(let j=0;j<z;j++)A[i*z+j]=a.array[q*z+j]});return new T.InstancedBufferAttribute(A,z,a.normalized)},cells=nt*inst,COLS=cells>100000?512:128,H0=Math.ceil(cells/COLS)*CELL;
-  await post('now.txt',JSON.stringify([id,info[id].name,info[id].type,nv,inst,Object.keys(o.geometry.attributes),performance.memory?.usedJSHeapSize]));if(H0>8192){bad.push([id,'too many']);continue}
-  const g=o.geometry,I=g.index,ng=new T.BufferGeometry();
+ // 물건 하나(재질 m)의 고른 세모(pick = 꼭짓점 번호)·고른 벌(ki)을 칸마다 하나씩 그려 색을 읽음
+ const bake=(id,o,m,pick,ki,CELL,COLS)=>{
+  const nv=pick.length,nt=nv/3,inst=o.isInstancedMesh?ki.length:1,H0=Math.ceil(nt*inst/COLS)*CELL
+  if(!nt||!inst)return null
+  if(H0>8192||COLS*CELL>8192){bad.push([id,'too many',CELL]);return null}
+  const sub=a=>{const z=a.itemSize,A=new a.array.constructor(ki.length*z);ki.forEach((q,i)=>{for(let j=0;j<z;j++)A[i*z+j]=a.array[q*z+j]});return new T.InstancedBufferAttribute(A,z,a.normalized)}
+  const g=o.geometry,I=g.index,ng=new T.BufferGeometry()
   for(const [nm,a] of Object.entries(g.attributes)){if(a.isInstancedBufferAttribute){ng.setAttribute(nm,sub(a));continue}
-   const sz=a.itemSize,src=a.isInterleavedBufferAttribute?null:a.array,A=src?new src.constructor(nv*sz):new Float32Array(nv*sz);
+   const sz=a.itemSize,src=a.isInterleavedBufferAttribute?null:a.array,A=src?new src.constructor(nv*sz):new Float32Array(nv*sz)
    for(let i=0;i<nv;i++){const v=I?I.getX(pick[i]):pick[i];if(src)for(let j=0;j<sz;j++)A[i*sz+j]=src[v*sz+j];else for(let j=0;j<sz;j++)A[i*sz+j]=a.data.array[v*a.data.stride+a.offset+j]/(a.normalized?255:1)}
    ng.setAttribute(nm,new T.BufferAttribute(A,sz,src?a.normalized:false))}
   const c=new Float32Array(nv*2);for(let i=0;i<nv;i++){c[i*2]=(i/3|0);c[i*2+1]=i%3}
-  ng.setAttribute('g5',new T.BufferAttribute(c,2));
+  ng.setAttribute('g5',new T.BufferAttribute(c,2))
   // 같은 재질을 여러 벌 물건과 홑 물건이 같이 쓰므로 번호는 늘 넣음
-  if(o.isInstancedMesh){const z=new Float32Array(inst);for(let i=0;i<inst;i++)z[i]=i;ng.setAttribute('g5i',new T.InstancedBufferAttribute(z,1))}else ng.setAttribute('g5i',new T.BufferAttribute(new Float32Array(nv),1))
-  const decl='attribute vec2 g5;attribute float g5i;uniform vec4 g5u;\n',N0='g5u.x';
-  const tail='\nvoid main(){g5old();float c0=g5.x+g5i*g5u.x;float cx=mod(c0,'+COLS+'.),cy=floor((c0+.5)/'+COLS+'.);vec2 px=vec2(cx,cy)*'+CELL+'.+(g5.y<.5?vec2(0.):(g5.y<1.5?vec2('+CELL+'.,0.):vec2(0.,'+CELL+'.)));gl_Position=vec4(px/vec2('+(COLS*CELL)+'.,g5u.y)*2.-1.,0.,1.);}';
-  const patch=v=>decl+v.replace(/void\s+main\s*\(\s*(void)?\s*\)/,'void g5old()')+tail,U=m.__u||{value:new T.Vector4()}; // 재질마다 하나만(다시 쓸 때 옛 값이 남지 않게)
-  const was={t:m.transparent,b:m.blending,d:m.depthTest,w:m.depthWrite,s:m.side,cp:m.clippingPlanes};
-  if(!m.__g5){m.__g5=1;
-   if(m.isShaderMaterial||m.isRawShaderMaterial){m.vertexShader=(m.isRawShaderMaterial?m.vertexShader:m.vertexShader);const v=m.vertexShader;const ver=/^\s*#version[^\n]*\n/.exec(v);m.vertexShader=ver?ver[0]+patch(v.slice(ver[0].length)):(m.isRawShaderMaterial&&/^\s*precision/.test(v)?v.replace(/^\s*precision[^;]*;/,x=>x+decl).replace(decl,'')&&patch(v).replace(decl,'')&&('precision highp float;'+patch(v)):patch(v));m.uniforms.g5u=U}
-   else{const f=m.onBeforeCompile,ck=m.customProgramCacheKey;m.onBeforeCompile=function(sh,r){f?.call(this,sh,r);sh.uniforms.g5u=m.__u;sh.vertexShader=patch(sh.vertexShader)};const kk='g5'+id;m.customProgramCacheKey=()=>kk}}
-  m.__u=U;if(m.uniforms)m.uniforms.g5u=U;
-  m.transparent=false;m.blending=T.NoBlending;m.depthTest=false;m.depthWrite=false;m.side=T.DoubleSide;m.needsUpdate=true;
-  let p;if(o.isInstancedMesh){p=new T.InstancedMesh(ng,m,inst);p.instanceMatrix=sub(o.instanceMatrix);p.instanceColor=o.instanceColor?sub(o.instanceColor):null}else p=new T.Mesh(ng,m);
-  p.matrixAutoUpdate=false;p.frustumCulled=false;p.matrix.copy(o.matrixWorld);p.matrixWorld.copy(o.matrixWorld);p.receiveShadow=o.receiveShadow;S.add(p);
-  // 같은 재질을 여러 물건이 쓰면 칸 크기가 다르므로 직접 값을 밀어 넣음
-  U.value.set(nt,H0,0,0);const rt=new T.WebGLRenderTarget(COLS*CELL,H0,{depthBuffer:false});rt.texture.encoding=T.sRGBEncoding;
-  try{R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(S,cam0);
-   const buf=new Uint8Array(COLS*CELL*H0*4);R.readRenderTargetPixels(rt,0,0,COLS*CELL,H0,buf);await post('cell_'+id+'.bin',buf);info[id].cell=H0;info[id].cols=COLS}catch(er){bad.push([id,String(er)])}
-  R.setRenderTarget(null);rt.dispose();S.remove(p);ng.dispose();
-  Object.assign(m,{transparent:was.t,blending:was.b,depthTest:was.d,depthWrite:was.w,side:was.s})
+  if(o.isInstancedMesh)ng.setAttribute('g5i',new T.InstancedBufferAttribute(Float32Array.from({length:inst},(_,i)=>i),1));else ng.setAttribute('g5i',new T.BufferAttribute(new Float32Array(nv),1))
+  const decl='attribute vec2 g5;attribute float g5i;uniform vec4 g5u;\n'
+  const tail='\nvoid main(){g5old();float c0=g5.x+g5i*g5u.x;float cx=mod(c0,g5u.w),cy=floor((c0+.5)/g5u.w);vec2 px=(vec2(cx,cy)+(g5.y<.5?vec2(0.):(g5.y<1.5?vec2(1.,0.):vec2(0.,1.))))*g5u.z;gl_Position=vec4(px/vec2(g5u.w*g5u.z,g5u.y)*2.-1.,0.,1.);}'
+  const patch=v=>decl+v.replace(/void\s+main\s*\(\s*(void)?\s*\)/,'void g5old()')+tail,U=m.__u||{value:new T.Vector4()} // 재질마다 하나만(다시 쓸 때 옛 값이 남지 않게)
+  const was={transparent:m.transparent,blending:m.blending,depthTest:m.depthTest,depthWrite:m.depthWrite,side:m.side}
+  if(!m.__g5){m.__g5=1
+   if(m.isShaderMaterial||m.isRawShaderMaterial){const v=m.vertexShader,ver=/^\s*#version[^\n]*\n/.exec(v);m.vertexShader=ver?ver[0]+patch(v.slice(ver[0].length)):(m.isRawShaderMaterial?'precision highp float;':'')+patch(v);m.uniforms.g5u=U}
+   else{const f=m.onBeforeCompile;m.onBeforeCompile=function(sh,r){f?.call(this,sh,r);sh.uniforms.g5u=m.__u;sh.vertexShader=patch(sh.vertexShader)};const kk='g5'+id;m.customProgramCacheKey=()=>kk}}
+  m.__u=U;if(m.uniforms)m.uniforms.g5u=U
+  Object.assign(m,{transparent:false,blending:T.NoBlending,depthTest:false,depthWrite:false,side:T.DoubleSide});m.needsUpdate=true
+  let p;if(o.isInstancedMesh){p=new T.InstancedMesh(ng,m,inst);p.instanceMatrix=sub(o.instanceMatrix);p.instanceColor=o.instanceColor?sub(o.instanceColor):null}else p=new T.Mesh(ng,m)
+  p.matrixAutoUpdate=false;p.frustumCulled=false;p.matrix.copy(o.matrixWorld);p.matrixWorld.copy(o.matrixWorld);p.receiveShadow=o.receiveShadow;S.add(p)
+  U.value.set(nt,H0,CELL,COLS);const rt=new T.WebGLRenderTarget(COLS*CELL,H0,{depthBuffer:false});rt.texture.encoding=T.sRGBEncoding
+  let buf=null
+  try{R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(S,cam0);buf=new Uint8Array(COLS*CELL*H0*4);R.readRenderTargetPixels(rt,0,0,COLS*CELL,H0,buf)}catch(er){bad.push([id,String(er),CELL])}
+  R.setRenderTarget(null);rt.dispose();S.remove(p);ng.dispose();Object.assign(m,was);return buf
+ }
+ for(const [id,o,m,s,e,kt,ki] of jobs){
+  const pick=o.isInstancedMesh?Array.from({length:e-s},(_,i)=>s+i):kt.flatMap(t=>[t,t+1,t+2]),nt=pick.length/3
+  await post('now.txt',JSON.stringify([id,info[id].name,info[id].type,nt,ki.length,performance.memory?.usedJSHeapSize]))
+  const COLS=nt*(ki.length||1)>100000?512:128,buf=bake(id,o,m,pick,ki,8,COLS);if(!buf)continue
+  await post('cell_'+id+'.bin',buf);info[id].cell=buf.length/COLS/32;info[id].cols=COLS
+  // 그림 있는 면(글자·화면·액자·메뉴·나뭇결): 칸 안 밝기가 고르지 않은 세모만 크게 한 번 더
+  const cls=new Map(),W8=COLS*8
+  for(let n=info[id].n0;n<info[id].n1;n++){
+   const c=ci[n],x0=c%COLS*8,y0=(c/COLS|0)*8;let lo=[255,255,255],top=[0,0,0],op=0,tot=0
+   for(let y=0;y<7;y++)for(let x=0;x+y<7;x++){const q=((y0+y)*W8+x0+x)*4;tot++;if(buf[q+3]<128)continue;op++;for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],buf[q+k]);top[k]=Math.max(top[k],buf[q+k])}}
+   if(op<3||Math.max(top[0]-lo[0],top[1]-lo[1],top[2]-lo[2])<26&&op===tot)continue
+   const a=n*9,d=(i,j)=>Math.hypot(pos[a+i]-pos[a+j],pos[a+i+1]-pos[a+j+1],pos[a+i+2]-pos[a+j+2]),L=Math.max(d(0,3),d(3,6),d(6,0)),l=[d(0,3),d(3,6),d(6,0)],h=(l[0]+l[1]+l[2])/2,area=Math.sqrt(Math.max(0,h*(h-l[0])*(h-l[1])*(h-l[2])))
+   if(area<.006)continue
+   const C=L>1.6?256:L>.8?128:L>.4?64:32;if(!cls.has(C))cls.set(C,[]);cls.get(C).push([n,c,area])
+  }
+  for(const [C,list] of cls){
+   list.sort((a,b)=>b[2]-a[2]);let P2,K2=ki,at
+   if(o.isInstancedMesh){ // 벌×세모를 통째로(너무 많으면 큰 것부터)
+    const I2=new Set(),T2=new Set(),keep=[];for(const q of list){const i=q[1]/nt|0,t=q[1]%nt;const ni=I2.size+(I2.has(i)?0:1),nn=T2.size+(T2.has(t)?0:1);if(ni*nn*C*C>8e6)continue;I2.add(i);T2.add(t);keep.push([q[0],i,t])}
+    const ia=[...I2],ta=[...T2];K2=ia.map(i=>ki[i]);P2=ta.flatMap(t=>[s+t*3,s+t*3+1,s+t*3+2]);const im=new Map(ia.map((v,i)=>[v,i])),tm=new Map(ta.map((v,i)=>[v,i]));at=keep.map(([n,i,t])=>[n,im.get(i)*ta.length+tm.get(t)])
+   }else{const L2=list.slice(0,8e6/C/C|0);P2=L2.flatMap(q=>[kt[q[1]],kt[q[1]]+1,kt[q[1]]+2]);at=L2.map((q,i)=>[q[0],i])}
+   const N2=4096/C,b2=bake(id,o,m,P2,K2,C,N2);if(!b2)continue
+   await post('hi_'+id+'_'+C+'.bin',b2);hi.push({id,C,cols:N2,at})
+  }
  }
  for(const [o,v] of hid)o.visible=v;S.background=bg0}
  }
