@@ -1937,6 +1937,12 @@ for(const [x,y,w,lo,H] of [[20,26,5,38.9,2.85],[60,26,5,38.9,2.85]]){
 }
 // 9층 중정 다리 입구는 난간 자리째 열려 있으므로 따로 뚫지 않음(12/25 "뚫어")
 const cutPorts26=entryPorts.filter(p=>p.lo!==38.9)
+// 지붕 윗면 높이(층 모형의 벽을 지붕 밑에서 자를 때 씀): 밖에 그린 세모 그대로. 둥근 가장자리 띠 위면 null
+window.ANS_ROOF26=(x,y)=>{const z=-y;let best=null;for(const [a,b,c] of ROOF.top||[]){
+ if(x<Math.min(a[0],b[0],c[0])||x>Math.max(a[0],b[0],c[0])||z<Math.min(a[2],b[2],c[2])||z>Math.max(a[2],b[2],c[2]))continue
+ const d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-9)continue
+ const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,w=1-u-v
+ if(u<-1e-6||v<-1e-6||w<-1e-6)continue;const h=u*a[1]+v*b[1]+w*c[1];if(best===null||h>best)best=h}return best}
 window.ANS_PORTS26=()=>[...entryPorts.map(p=>({x:p.x,y:-p.z,w:p.w,lo:p.lo,hi:p.hi,nx:p.nx,ny:-p.nz,court:true,open:p.lo===38.9})),...archPorts198.map(p=>({x:p.x,y:-p.z,w:p.w,lo:p.lo,hi:p.hi,nx:p.nx,ny:0,arch:true}))] // 안팎 구멍 대조(tools/glass_fit_check.py)
 const archPorts198=[]
 for(let f=7;f<=11;f++)for(const x of [32.5,47.5]){
