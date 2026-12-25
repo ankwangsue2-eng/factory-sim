@@ -20,8 +20,12 @@ CHECKS=[
  ('문·승강기 앞',['python3','tools/clear_front_check.py'],'앞을 막은 작은 물건, 매장 입구 안쪽 2 m 길 1.5 m(지하1~10층)',None,0),
  ('받침과 상품',['node','tools/goods_anchor_check.js'],'마네킹·상품이 받침 밖, 빈 받침',r'어긋남 (\d+)건',0),
  ('매대 앞',['node','tools/goods_front_check.js'],'마네킹 받침이 매대 손님 쪽 앞 0.9 m를 막은 곳(2~10층)',r'막힘 (\d+)곳',0),
+ ('안팎 한 선',['node','tools/shell_fit_check.js'],'바닥 끝·층 높이·중정 난간이 밖의 곡선과 1 cm 안',r'안팎 어긋남 (\d+)건',0),
+ ('중정 벽 옆 물건',['node','tools/court_fit_check.js'],'2~7층 벽 옆 의자·화분 겹침·뜸, 4층 마당 소화전함 앞 막힘',r'어긋남 (\d+)건',0),
+ ('중정 계단실',['node','tools/court_stair_check.js'],'카페 계단실·바닥 조각이 휜 중정 벽선 밖으로 나간 곳',r'벽선 밖(?:으로 나간 것)? (\d+)건',0),
  ('승강기 겹침',['node','tools/lift_face_check.cjs'],'깜빡이는 겹친 면',r'모두 (\d+) 건',0),
  ('위아래 이음',['node','tools/vertical_check.js'],'계단·승강기·에스컬·샤프트·기둥·옥상이 층마다 같은 자리(1 cm). 예외는 그 파일 EXC 에 까닭과 함께',r'1 cm 넘는 어긋남 (\d+)건',0),
+ ('유리 안 자료',['python3','tools/inside_bin_check.py'],'유리 안 실내 자료 칸 자리·깨진 유리 세모',r'어긋남 (\d+)건',0),
 ]
 def one(c):
  n,cmd,what,rx,ok=c;t=time.time()

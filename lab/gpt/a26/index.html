@@ -2935,6 +2935,13 @@ for(const k of ['commons','building'])PACK26[k]=packV26(k)+'op1'/* 12/25 16:01 �
 for(const k of ['commons','building','floor-1F'])PACK26[k]=packV26(k)+'ct4'/* 12/25 중정 벽선 */
 for(const k of ['building', 'commons', 'floor-1F'])if(PACK26[k])PACK26[k]+='r77'/* r77 합침 */
 for(const k of ['building', 'commons', 'floor-17F'])if(PACK26[k])PACK26[k]+='r78'/* r78 합침 */
+for(const k of ['commons','building','floor-17F'])PACK26[k]=packV26(k)+'sm1'/* 12/25 안팎 맞춤 I2 */
+for(const k of ['commons','building'])PACK26[k]=packV26(k)+'op1';for(const k of ['commons','building','floor-1F','floor-9F','floor-15F','floor-16F','floor-17F','sign26'])PACK26[k]=packV26(k)+'op5'/* 12/25 16:01 뚫어: 8·9·10·16층 중정 쪽 I2 */
+for(const k of ['commons','floor-5F','floor-6F','floor-7F'])if(PACK26[k])PACK26[k]+='f3a'/* 12/25 F3 5~7층 눈검사 */
+for(const k of ['retail-upper','floor-8F'])PACK26[k]=packV26(k)+'f4a'/* 12/25 F4: 8층 OAKSTEDT 둘째 입구 앞 틔움, 11층 창가 진열장 뒤판 안내 그림 */
+for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-8F', 'floor-9F', 'market', 'plaza', 'retail-upper', 'sign26'])if(PACK26[k])PACK26[k]+='r79'/* r79 합침 */
+for(const k of ['commons','building','floor-1F','floor-9F','floor-15F','floor-16F','floor-17F','sign26'])PACK26[k]=packV26(k)+'sm5'/* 12/25 안팎 맞춤 I2 단계 3~5 */
+for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-15F', 'floor-16F', 'floor-17F', 'floor-1F', 'floor-8F', 'floor-9F', 'market', 'plaza', 'retail-upper', 'sign26'])if(PACK26[k])PACK26[k]+='r80'/* r80 합침 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -4002,7 +4009,8 @@ window.ANS_CLOSE195=(()=>{
    let o=i+F*3*(V<65536?2:4)+3&~3
    const clear=()=>{ // 안쪽 유리 난간·칸막이
     if(!glass)return
-    const [v,f]=glass,q=new Int16Array(buf,o,v*3),p=Float32Array.from(q,x=>x*k);o=o+v*6+3&~3
+    const [v,f]=glass;o=buf.byteLength-n-(v*6+3&~3)-(f*6+3&~3) // 유리는 늘 맨 끝 칸: 끝에서 거꾸로 셈(그림 칸 끝 채움이 굽는 쪽과 2바이트 어긋나 7·15층 유리가 깨져 마당에 반투명 조각으로 뜨던 것, F5 12/25)
+    const q=new Int16Array(buf,o,v*3),p=Float32Array.from(q,x=>x*k);o+=v*6+3&~3 // 칸 길이만큼만(자리 전체를 4로 올림하면 번호가 2바이트 밀림, 12/25)
     const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));g.setIndex(new T.BufferAttribute(new Uint16Array(buf,o,f*3),1));g.computeBoundingSphere()
     const m=behindCourt(insideMat({transparent:true,opacity:.13,depthWrite:false}));m.color.setHex(0xe6eef0);insideMats.pop()
     const a=new T.Mesh(g,m);a.name='실내 '+id+' · 안쪽 유리';mesh.add(a)
