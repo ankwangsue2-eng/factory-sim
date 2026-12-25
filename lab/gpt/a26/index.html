@@ -2900,12 +2900,13 @@ for(const k of ['commons','retail-fashion','wide28','sign26'])PACK26[k]=packV26(
 for(const k of ['commons', 'retail-fashion', 'sign26', 'wide28'])if(PACK26[k])PACK26[k]+='r65'/* r65 합침 */
 for(const k of ['commons','parking'])PACK26[k]=packV26(k)+'i2h'/* 12/25 눈검사 I2: 17층 막힌 벽 앞 창틀 막대, 지하 계단 통·지하3층 난간벽 */
 for(const k of ['commons','retail-fashion','wide28'])PACK26[k]=packV26(k)+'i2f'/* 12/25 눈검사 I2: 13층 승강로 꼭대기 */
-PACK26.parking=packV26('parking')+'wb9'/* 12/25 벽 끝면 */
+PACK26.parking=packV26('parking')+'wc1'/* 12/25 벽 끝면 */
 PACK26.commons=packV26('commons')+'wb9'/* 12/25 문 옆 막이 */
 for(const k of ['commons', 'facility27', 'parking'])if(PACK26[k])PACK26[k]+='r66'/* r66 합침 */
 for(const k of ['commons','building','market','facility27','floor-1F','floor-2F','floor-3F','floor-4F','floor-5F'])PACK26[k]=packV26(k)+'i1j'/* 12/25 눈검사 I1: 외벽 메움 겹침·흰 줄·유리 토막, 1층 화장실 표지, 벽 윗면 빈칸, 샤프트 덕트 */
 for(const k of ['commons','floor-1F'])PACK26[k]=packV26(k)+'wc1'/* 12/25 문 옆 막이 */
 for(const k of ['building', 'commons', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-5F', 'market'])if(PACK26[k])PACK26[k]+='r67'/* r67 합침 */
+for(const k of ['parking'])if(PACK26[k])PACK26[k]+='r68'/* r68 합침 */
 for(const k of ['commons','floor-15F'])PACK26[k]=packV26(k)+'i2i'/* 12/25 눈검사 I2: 13~17층 야외 화면 앞 칼날처럼 끝난 비탈 지붕 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
