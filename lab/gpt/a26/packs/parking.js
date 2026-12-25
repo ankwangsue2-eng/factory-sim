@@ -2577,7 +2577,7 @@ function door(H,d,dx,dz,ox,oz,A_,B_){const {A,PAL,obox,box,face,plate,stamp,mark
  doorSet(0,false);
  if(two){doorSet(DV,true);
   for(const s of [-1,1]){const sx=d.p[0]+dx*(hw+.2)*s,sz=d.p[1]+dz*(hw+.2)*s;const P=(t,y)=>[sx+ix*t,y,sz+iz*t];
-   sheet2(H,A.glassA,[P(.1,.05),P(DV-.1,.05),P(DV-.1,HD+.3),P(.1,HD+.3)],[dx*s,0,dz*s],'#C9D3D1');/* 옆 유리벽 */
+   sheet2(H,A.glassA,[P(.04,.05),P(DV-.1,.05),P(DV-.1,HD+.3),P(.04,HD+.3)],[dx*s,0,dz*s],'#C9D3D1');/* 옆 유리벽 */
    const m=[sx+ix*DV/2,sz+iz*DV/2];obox(m[0],m[1],ix,iz,DV,.06,0,.08,fin(PAL.champ,'문'),{blk:false});obox(m[0],m[1],ix,iz,DV,.06,HD+.3,.06,PAL.champ,{blk:false});stamp(m[0],m[1],ix,iz,DV/2,.03,0)}
   const mc=[d.p[0]+ix*DV/2,d.p[1]+iz*DV/2];paintQ(mc[0],mc[1],dx,dz,d.w+.3,DV-.3,.011,fin('#CFC8BC','바닥'));paintQ(mc[0],mc[1],dx,dz,d.w-.1,DV-.7,.012,'#BDB5A9')/* 전실 바닥 돌 + 매트 */;
 }

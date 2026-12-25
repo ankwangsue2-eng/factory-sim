@@ -96,7 +96,9 @@ function check(f){
  // 두 면이 실제로 떨어진 거리(비스듬히 본 폭이 아니라)
  const apart=(a,b)=>{const d=(p,q,s)=>{const t=max(0,min(s.L,(p-s.x)*s.u+(q-s.z)*s.v));return hypot(s.x+t*s.u-p,s.z+t*s.v-q)};return min(d(a.x,a.z,b),d(a.X,a.Z,b),d(b.x,b.z,a),d(b.X,b.Z,a))}
  const add=(kind,x,z,g,a,b,h,st)=>{
-  if(SIDE){g=min(g,apart(a,b));if(kind!=='틈'||g<.005||g>.1||!(a.tall&&!a.glass)&&!(b.tall&&!b.glass)||(a.tall&&!a.glass)&&(b.tall&&!b.glass))return}
+  if(SIDE){g=min(g,apart(a,b));if(kind!=='틈'||g<.005||g>.1||!(a.tall&&!a.glass)&&!(b.tall&&!b.glass)||(a.tall&&!a.glass)&&(b.tall&&!b.glass))return
+   // 일부러 있는 여유: 지하 문짝 둘레(문틀 판 두께 포함 8 cm까지)·벽에 붙인 문틀 판의 안 그려진 뒷면(판 두께 2~4 cm), 지하 창고 선반 기둥(3 cm 굵기·높이 1.91 m)이 벽 앞에 선 것
+   if(/^B[2-5]$/.test(level)&&(g<=.04||g<=.08&&[a,b].some(s=>/\.leaf\.solid/.test(G.names[s.id][0]))||[a,b].some(s=>abs(s.y0-.025)<.004&&abs(s.y1-1.91)<.006)))return}
   if(kind==='틈'&&st==='낮춤'&&!(a.skin&&b.skin)&&(g>.06||!a.skin&&!b.skin))return // 낮아진 벽 위로 보이는 것(벽 두께만큼)은 틈이 아님
   if(ok.some(o=>hypot(o[0]-x,o[1]-z)<(o[2]||.4))){out.예외++;return}
   const k=round(x/.35)+','+round(z/.35);let c=null
