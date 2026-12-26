@@ -1,6 +1,5 @@
-python3 tools/home_check.py 9F 8F
-python3 tools/home_check.py 2F 3F
-python3 tools/home_check.py 5F 1F
-python3 tools/home_check.py 10F 11F 14F
-python3 tools/home_check.py 4F 6F
-TIMES=1000,1212 python3 tools/time_look.py out 9F 8F 10F
+TIMES=900,1210,1380 Q=\&cars38=0 python3 tools/time_look.py out/pre B2 B3
+TIMES=900,1210,1380 Q=\&cars38=0 python3 tools/time_look.py out/pre 바깥
+TIMES=900,1210,1380 python3 tools/time_look.py out B2 B3
+TIMES=900,1210,1380 python3 tools/time_look.py out 바깥
+TIMES=900 python3 tools/time_look.py out B4 B5

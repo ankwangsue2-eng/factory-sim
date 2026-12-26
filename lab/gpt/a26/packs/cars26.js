@@ -4,6 +4,8 @@
 window.Cars26=(()=>{
 const V='5',TW=2048,TRI=32,CORN=TRI*3,MAXCAR=512,NF=20
 const on=/[?&](people|cars)=1(&|$)/.test(location.search),move=/[?&](people|carmove)=1(&|$)/.test(location.search)&&!/[?&]carmove=0(&|$)/.test(location.search)
+// 시간표(Day33)가 있어도 살아 있는 주차장·옥외·큰길 차를 그대로 켬(광수 12/27). 끄기 &cars38=0
+const day38=/[?&]people=1(&|$)/.test(location.search)&&!/[?&]cars38=0(&|$)/.test(location.search)
 const {sin,cos,abs,min,max,floor,ceil,PI,hypot}=Math
 // 차종 → 크기 갈래(듀투 네 가지 + 큰 SUV 4 · 대형 5, tools/cars26/drive.mjs)
 const KIND={morning:0,spark:0,ray:0,tivoli:1,seltos:1,bmw3:1,avante:2,w205:2,a4:2,k5:2,sonata:2,sm6:2,malibu:2,w213:2,bmw5:2,a6:2,tucson:3,qm6:3,ev6:3,sorento:4,santafe:4,rexton:4,palisade:5,carnival:5,grandeur:5}
@@ -693,5 +695,5 @@ async function work27(){
  for(const t of Object.values(h.models))t.levels=t.levels.map(i=>u.list[i])
  return {models:h.models,sheet:sheet(u),colour:data(pal,256,1),data}
 }
-return {on,load,mount,outdoor,stage,work27,trips,near33:i=>lay[0][i]?Promise.resolve():new Promise(ok=>wantNear(i,ok)),get head(){return head},get worker(){return worker}}
+return {on,day38,load,mount,outdoor,stage,work27,trips,near33:i=>lay[0][i]?Promise.resolve():new Promise(ok=>wantNear(i,ok)),get head(){return head},get worker(){return worker}}
 })()

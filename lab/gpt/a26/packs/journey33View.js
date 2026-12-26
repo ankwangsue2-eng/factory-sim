@@ -48,6 +48,7 @@ G.Journey33View=async function(A,T){
   l.idx.setX(l.k++,slot);boneTex.needsUpdate=true
  }
  function vehicles(k,R,camera,t){
+  if(C.day38)return // 차는 모두 Cars26·Street26 이 그림. 여정 손님은 걸어서 드나듦
   if(k!=='OUT'&&!/^B[2345]$/.test(k))return
   fr.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   const coaches=[],seen=new Set()
@@ -114,7 +115,8 @@ G.Journey33View=async function(A,T){
    }
   }
   if(k==='1F'||k==='OUT'){
-   const doors=k==='1F'?C?.doors:G.CINEMA?.street?.doors
+   // 거리에서는 StreetFoot 이 거리 손님과 여정 손님을 함께 보고 정문을 엶
+   const doors=k==='1F'?C?.doors:G.Cars26?.day38?G.CINEMA?.street?.doors?.filter(d=>d.id!=='D2'&&d.id!=='D3'):G.CINEMA?.street?.doors
    // D3 and D42 are the street and vestibule leaves of the N1 night
    // passage. Continue sensing across OUT ↔ 1F on the same journey.
    const points=J.sensors('1F',t)

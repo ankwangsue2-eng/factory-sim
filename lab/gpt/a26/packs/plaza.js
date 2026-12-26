@@ -1606,10 +1606,10 @@ function checkFleet(){
 
 // 12/26 ?people=1·?cars=1 : 큰길과 옥외 주차장 차를 챗GPT 25종으로(packs/cars26.js). 첫 화면을 늦추지 않게 뒤에서 받음
 const ROAD26=/[?&](people|cars)=1(&|$)/.test(location.search);let road26=null
-async function startRoad26(){try{await Loader18.load('cars26');road26=await Cars26.outdoor({S,D,yard:window.Day33?.journey?null:window.DEPT_YARD,dirty:()=>{dirty=true},cars:streetOn26?[]:traffic.cars});road26.day=day;road26.light(state.light,sun,ambient);dirty=true}catch(e){console.warn('[cars26]',e)}}
+async function startRoad26(){try{await Loader18.load('cars26');road26=await Cars26.outdoor({S,D,yard:window.Day33?.journey&&!Cars26.day38?null:window.DEPT_YARD,dirty:()=>{dirty=true},cars:streetOn26?[]:traffic.cars});road26.day=day;road26.light(state.light,sun,ambient);dirty=true}catch(e){console.warn('[cars26]',e)}}
 function drawActors(){
  if(streetOn26&&window.Street26?.sim===traffic){
-  if(!window.Day33?.journey)Street26.draw(size,frustum,target,day,cam)
+  if(!window.Day33?.journey||Cars26.day38)Street26.draw(size,frustum,target,day,cam)
   return
  }
  // Under 9 pixels per metre, the sub-pixel trim and redundant body loops
