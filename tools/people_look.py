@@ -23,7 +23,7 @@ if 1:
    if '자리' in q:pos=q['자리'];p.evaluate('q=>{const s=People6.live.sim;(new Function("s",q||""))(s)}',q.get('준비'))
    else:
     who=p.evaluate('''([f,d])=>{const s=People6.live.sim,g=new Function('a','s','return '+f),h=d&&new Function('a','s',d);for(let i=0;i<2400;i++){const l=s.active.filter(a=>a.f&&a.rx!=null&&g(a,s));if(l.length){const a=l[0];h&&h(a,s);return a.id}G6.fast(.1)}return null}''',[q['고름'],q.get('준비')])
-    if who is None:err.append(q['이름']+' 못 찾음');continue
+    if who is None:err.append(q['이름']+' 못 찾음 '+p.evaluate('()=>{const n={};for(const a of People6.live.sim.active){const k=a.role+" "+a.state;n[k]=(n[k]||0)+1}return JSON.stringify(n)}')[:700]);continue
    ims=[];pose=None
    for i in range(6):
     if who and (pose is None or q.get('따라',1)):pos=p.evaluate('k=>{const a=People6.live.sim.roster[k-1];return [a.rx,a.ry]}',who)

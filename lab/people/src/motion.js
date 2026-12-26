@@ -81,14 +81,18 @@ function routing(n){
  // 영화관·마당 사람(packs/cinema6.js)은 정해진 때에 정해진 길로 옴: 그 앞길(1.6초 앞까지, path6)에 걸리면 먼저 옆으로 비켜 줌
  function giveWay(a){
    let L=null;const h=n.bin(a.x,a.y)
-   for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q)if(o.path6&&dsq(o.x-a.x,o.y-a.y)<.36)(L||=[]).push(o)}
+   for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q)if(o.way6&&dsq(o.x-a.x,o.y-a.y)<.36)(L||=[]).push(o)}
    if(!L)return false
+   // 오는 길에서 옆으로 0.5 m 넘게 비켜 있으면 지나갈 때까지 그대로 섬. 아니면 길과 직각인 쪽으로 비킴(앞서 달아나면 계속 밀려감)
+   let near6=L[0],lat=9;for(const o of L){lat=Math.min(lat,Math.abs((a.x-o.x)*Math.cos(o.a)-(a.y-o.y)*Math.sin(o.a)));if(dsq(o.x-a.x,o.y-a.y)<dsq(near6.x-a.x,near6.y-a.y))near6=o}
+   if(lat>=.5)return true
    let best=0,w=0
    for(let i=0;i<16;i++){
      const u=i*TAU/16,s=Math.sin(u),c=Math.cos(u);let room=0
      for(let j=1;j<=5;j++){const x=a.x+s*.13*j,y=a.y+c*.13*j;if(!free(x,y,.265,-1))break
        let m=.5;for(const o of L)m=Math.min(m,dsq(o.x-x,o.y-y));room+=m
        if(j===1&&(crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,u))){room=0;break}}
+     if(room>0)room+=1.2*Math.abs(Math.sin(u-near6.a))
      if(room>0&&a.gave6!=null&&Math.cos(u-a.gave6)>.9)room+=.3
      if(room>best){best=room;w=u}
    }
@@ -212,7 +216,7 @@ function routing(n){
      a.a+=clamp(arc(Math.atan2(nextX-a.x,nextY-a.y)-a.a),-.74,.74)
      a.x=nextX;a.y=nextY;n.insert(a)
      a.frozen=0
-     if(a.exitChair>=0&&free(a.x,a.y,.273,-1)){a.exitChair=-1;a.chair=a.goal?.[3]??-1/* 다음 갈 곳도 의자면 그 의자로 */}
+     if(a.exitChair>=0&&free(a.x,a.y,.273,-1)&&(ids[grid(a.x,a.y)]>=0||nearest(a.x,a.y,1.25,-1,.25)>=0)/* 의자 등 뒤 틈처럼 몸은 들어가도 길이 끊긴 데서는 아직 '의자에서 나오는 중' */){a.exitChair=-1;a.chair=a.goal?.[3]??-1/* 다음 갈 곳도 의자면 그 의자로 */}
    }else a.frozen+=STEP
    return dsq(a.x-g[0],a.y-g[1])<1e-9
  }

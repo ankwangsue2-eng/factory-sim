@@ -1,6 +1,7 @@
-# 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 6줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-python3 tools/people_look.py out tools/people_look_food.json 7F 14_7F-0
-python3 tools/people_look.py out tools/people_look_food.json 7F 14_7F-2; python3 tools/people_look.py out tools/people_look_food.json 7F 14_7F-3
-python3 tools/people_look.py out tools/people_look_food.json 7F 14놓; python3 tools/people_look.py out tools/people_look_food.json 7F 14치
-python3 tools/people_look.py out tools/people_look_food.json 14F; python3 tools/people_look.py out tools/people_look_food.json 16F
-python3 tools/people_look.py out tools/people_look_food.json 11F; python3 tools/people_look.py out tools/people_look_food.json B1
+# 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
+sh tools/people_center_many.sh out 600 1F:77 1F:2024 6F:77 1F:121921
+sh tools/people_center_many.sh out 600 1F:5 1F:31 7F:121921 7F:77
+sh tools/people_center_many.sh out 600 7F:5 7F:2024 6F:5 6F:121921
+sh tools/people_center_many.sh out 600 4F:121921 4F:77 4F:5 4F:2024
+sh tools/people_center_many.sh out 600 5F:121921 5F:77 5F:5 5F:2024
+sh tools/people_center_many.sh out 600 8F:121921 8F:77 8F:5 8F:2024

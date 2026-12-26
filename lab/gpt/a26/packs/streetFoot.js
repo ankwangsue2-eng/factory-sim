@@ -43,7 +43,7 @@ window.StreetFoot=(()=>{
  function mount(D,sim,{people,skins}){
   const batch=people.batch
   D.add(batch.mesh)
-  const living=new Set(),crossing=new Map(),line={bus:[],taxi:[]},waiting=new Map()
+  const living=new Set(),missed=new Set(),crossing=new Map(),line={bus:[],taxi:[]},waiting=new Map()
   const totals={busOn:0,busOff:0,taxiOn:0,taxiOff:0,cross:0,in:0,out:0}
   const sphere=new T.Sphere(new T.Vector3(),1.12),cross=ANSStreet.map.cross
   let next=710000,frame=-1
@@ -94,10 +94,11 @@ window.StreetFoot=(()=>{
   function passenger(e){
    const on=e.type==='board',bus=e.station==='bus',kind=e.station,[x,,z]=e.curb
    const sill=bus?75.91:76.23,inside=bus?76.46:76.55,deck=bus?.28:.23
+   if(on&&!line[kind].length)return
    totals[kind+(on?'On':'Off')]++
    if(on){
     const row=line[kind]
-    const p=row.shift()||person(x,z,0,'waiting')
+    const p=row.shift()
     p.delay=0;p.v=bus?1.56:1.64
     // Enter on the rear side of the open taxi leaf. Disappear inside the cabin.
     path(p,[[x,75.25,.15],[x,sill,deck],[x,inside,deck]],'boarding',()=>living.delete(p))
@@ -113,21 +114,33 @@ window.StreetFoot=(()=>{
    if(!waiting.has(id))waiting.set(id,[])
    return waiting.get(id)
   }
-  function kerb(k,dir,i){return [cross[k]+(i?1.17:-.55),dir>0?74.19:104.8]}
+  // 인도 끝(맵 끝). 길을 건널 사람은 여기서 걸어 들어오고, 건넌 사람은 여기까지 걸어 나감 — 화면 한가운데서 생기거나 사라지지 않게
+  const [west,east]=ANSStreet.map.ends // 차가 들고 나는 길 끝과 같은 곳
+  const edge=(k,id)=>k===2?east:k===0?west:id%2?east:west
+  // 이 횡단보도 쪽에 둘 사람 수: 가운데 건너편은 끝까지 멀어서 오는 중인 사람을 더 둠
+  const want=(k,dir)=>k===1&&dir<0?5:3
+  function settle(p,row,k,dir){// 다 와서 줄 자리에 섬
+   const taken=new Set(row.filter(q=>q.kind==='signal').map(q=>q.spot));let i=0;while(taken.has(i))i++
+   p.spot=i;p.kind='signal';p.end=null;const [x,z]=kerb(k,dir,i);if(hypot(p.x-x,p.z-z)>.05)p.route=[[x,z]]
+  }
+  function kerb(k,dir,i){return [cross[k]+[-.55,1.17,.31,-1.4,1.95][i%5],dir>0?74.19-(i>1?.62:0):104.8+(i>1?.62:0)]}
   function restock(k,dir,initial){
    const row=queue(k,dir)
-   while(row.length<2){
-    const [x,z]=kerb(k,dir,row.length)
-    const side=dir===1,door=k===1&&side
+   const n=want(k,dir)
+   while(row.length<n){
+    const i=row.length,side=dir===1,z=side?73.22:105.42
+    if(initial&&i<2){const [x,z]=kerb(k,dir,i),p=person(x,z,side?0:PI,'signal');p.spot=i;row.push(p);continue}
     let p
-    if(initial)p=person(x,z,side?0:PI,'signal')
-    else if(door){
-     p=leave();p.delay=row.length*1.37
-     path(p,[[296.6,35],[297.7+row.length,56],[x,72],[x,z]],'toCross',()=>{p.kind='signal'})
+    const done=()=>settle(p,row,k,dir)
+    if(k===1&&side){
+     p=leave();p.delay=i*1.37
+     path(p,[[296.6,35],[297.7+(i%2),56],[cross[k],72]],'toCross',done)
     }else{
-     const s=k===2?1:-1
-     p=person(x+s*(5+row.length*2.4),side?73.52:105.77,-s*PI/2,'toCross')
-     path(p,[[x,p.z],[x,z]],'toCross',()=>{p.kind='signal'})
+     const far=edge(k,next),d=Math.sign(far-cross[k])
+     // 처음 화면에서는 걸어오는 길 위에 이미 흩어져 있음
+     p=person(initial?cross[k]+d*abs(far-cross[k])*(i-1)/n:far,z,-d*PI/2,'toCross')
+     if(!initial)p.delay=(i%3)*2.6+(p.id%7)*.5
+     path(p,[[cross[k]+d*2.2,z]],'toCross',done)
     }
     row.push(p)
    }
@@ -144,24 +157,28 @@ window.StreetFoot=(()=>{
   }
   function onRoad(){
    for(const u of sim.walkers){
+    if(missed.has(u.id))continue
     let p=crossing.get(u.id)
     if(!p){
      const row=queue(u.k,u.dir)
-     row.sort((a,b)=>abs(a.x-u.x)-abs(b.x-u.x))
-     p=row.shift()||person(u.x,u.z,u.yaw,'crossing')
-     p.origin=p.x;p.u=u;p.route=[];p.delay=0;p.kind='crossing'
+     // 와서 기다리던 사람만 건넘. 아직 아무도 안 왔으면 이번 초록불에는 그 자리가 빔
+     p=row.filter(q=>q.kind==='signal'&&!q.route.length).sort((a,b)=>abs(a.x-u.x)-abs(b.x-u.x))[0]
+     if(!p){missed.add(u.id);continue}
+     row.splice(row.indexOf(p),1)
+     p.origin=p.x;p.u=u;p.from=p.z;p.route=[];p.delay=0;p.kind='crossing'
      crossing.set(u.id,p);totals.cross++
     }
     const w=min(1,(u.dist+u.speed*.5)*.55)
-    p.x=p.origin+(u.x-p.origin)*w;p.z=u.z;p.y=u.y;p.angle=u.yaw;p.moving=u.speed>.06
+    p.x=p.origin+(u.x-p.origin)*w;p.z=p.from+(u.z-p.from)*w;p.y=floor(p.z)===.15&&u.dist<.4?.15:u.y;p.angle=u.yaw;p.moving=u.speed>.06
    }
-   if(!sim.walkers.length&&crossing.size){
+   if(!sim.walkers.length&&(crossing.size||missed.size)){
+    missed.clear()
     for(const p of crossing.values()){
      const {dir,k}=p.u
      if(k===1&&dir<0)arrive(p)
      else{
-      const side=k===2?1:-1,z=dir>0?106.3:73.5
-      path(p,[[p.x,z],[p.x+side*12,z]],'pavement',()=>living.delete(p))
+      const z=dir>0?106.3:73.86,far=edge(k,p.id>>1)
+      path(p,[[p.x+Math.sign(far-p.x)*.8,z],[far,z]],'pavement',()=>living.delete(p))
      }
     }
     crossing.clear()

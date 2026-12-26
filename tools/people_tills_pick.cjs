@@ -13,3 +13,5 @@ module.exports=(r,u,food,okC,okS)=>{
 }
 module.exports.at=at
 module.exports.top=(r,k)=>{const m=(k[0]+k[1])/2;let b=r.cost[0];for(const c of r.cost)if(Math.abs(c[0]-m)<Math.abs(b[0]-m))b=c;return b[2]}
+// 산 물건을 담을 봉투를 펴 놓을 옆자리: 두 사람 사이에서 26~34 cm 옆 가운데 가장 빈 곳
+module.exports.bag=(r,k)=>{const m=(k[0]+k[1])/2,e=r.cost.at(-1)[0];let b=null;for(const d of [-.30,.30,-.26,.26,-.34,.34]){if(Math.abs(m+d)>e+.02)continue;const c=at(r,m+d);if(!b||c<b[1]-5)b=[d,c]}return b?b[0]:-.30}

@@ -3095,7 +3095,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
     globalThis.Cart34?.slide(C,f,q,solid)
     board(q.to.replace(' 창고','')+' · 창고',0,.106,2.326,.463,.096,ivory,frame)
    }else if(q.typ==='bridge'){
-    place(q.x,q.y,PI/2);b(0,0,2.962,q.w,.165,.238,base,steel);b(0,0,2.943,q.w,.073,.019,ink)
+    place(q.x,q.y,PI/2);b(0,0,2.962,q.w,.13,.238,base,steel) /* 아치 벽 면(x 32.5·47.5)에서 1.5 cm 안: 같은 면이라 톱니로 비쳤음(12/26) */;b(0,0,2.943,q.w,.073,.019,ink)
    }else if(q.typ==='wicket'){
     const s=q.x<40?-1:1;
     place(q.x,q.y,s*PI*.5);b(0,0,2.296,.9,.13,.904,'#b7b2a9',steel);

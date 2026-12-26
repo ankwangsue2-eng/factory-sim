@@ -491,8 +491,8 @@ function sync(C,list,w,t){
 }
 // Take only the existing concession and duplicate doors out of the temporary shop plan.
 // Never mutate the exported floor plan, or the guest's central inventory.
-// 일행(party.js)이 안 들어가는 네모 [x0,z0,x1,z1]: 로비 동쪽 길 · 매표기 앞 · 정문 안 통로 · 1관 나가는 좁은 길 · 여자 화장실(영화관 남) · 매점 앞 줄 · 검표기 옆 좁은 틈
-const quiet6=[[310.2,-12.6,313.4,13],[305,10,312.4,13.5],[294.5,18,305.5,31],[280,-9.5,282.9,5.8],[315,.0,320,6.4],[312.4,-12.6,315.1,-5.6],[305.9,-2.2,307.9,3.2]]
+// 일행(party.js)이 안 들어가는 네모 [x0,z0,x1,z1]: 영화관 로비(표 사고 기다리는 데) · 정문 안 통로 · 1관 나가는 좁은 길 · 매점 앞 · 여자 화장실(영화관 남)
+const quiet6=[[304.3,-13,313.4,13.5],[294.5,18,305.5,31],[280,-9.5,282.9,5.8],[313.4,-13,315.1,6.4],[315,-.5,320,6.4]]
 function reserved(plan,f,scene,now=125){
  const F=plan.F,cin=f===1
  const port=q=>cin?/^(?:문들 43\.4,-12|문 36\.6,-12|ESC-20-[BC]\.아래)$/.test(q.id):Object.values(G.Garden6.D[f]?.esc||{}).some(p=>q.id===p[0])
@@ -621,14 +621,23 @@ function install(){
      }
     }
    }
-   let t=min(1,dt*.393/(hypot(u-a,v-b)||1))
+   // 늦어진 사람은 시간표에서 어긋나 같은 편과 마주칠 수 있음: 서로 오른쪽으로 비켜 지나감
+   let pace=.393
+   if(near)for(const w of items){
+    if(w===o||w.k!=='walk'||!(o.r.lag||w.r.lag)||abs(w.h-o.h)>1.2)continue
+    const p=w.x-o.x,q=w.y-o.y,ahead=p*sin(o.yaw)-q*cos(o.yaw),side=-p*cos(o.yaw)-q*sin(o.yaw)
+    if(ahead<-.2||ahead>1.3||abs(side)>.6)continue
+    const go=min(.34,.58-abs(side))*(side>.05?-1:1);pace=.9
+    u=-cos(o.yaw)*go;v=sin(o.yaw)*go
+   }
+   let t=min(1,dt*pace/(hypot(u-a,v-b)||1))
    if(!u&&!v&&hypot(a,b)<dt*.393){offsets.delete(o.id);continue}
    let x=lerp(a,u,t),z=lerp(b,v,t)
-   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!items.some(b=>b!==o&&abs(o.h-b.h)<1.79&&(o.x+x-b.x)**2+(o.y-z-b.y)**2<.531**2)
+   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!items.some(b=>b!==o&&!(o.r.lag||b.r.lag)&&abs(o.h-b.h)<1.79&&(o.x+x-b.x)**2+(o.y-z-b.y)**2<.531**2)
    if(!clear(x,z)){
     const k=max(0,1-dt*.393/(hypot(a,b)||1))
     x=a*k;z=b*k
-    if(!clear(x,z)){x=z=0}
+    if(!clear(x,z)&&hypot(a,b)<.12){x=z=0}
    }
    o.x+=x;o.y-=z;offsets.set(o.id,[x,z])
   }
@@ -653,12 +662,12 @@ function install(){
    const stop=lag=>{
     const q=locate(r,elapsed-lag,600);if(!q)return false
     const X=260+q.x,Z=18-q.y,x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
-    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,.54)||shut(v.rx,v.ry,.52)))return 2
-    return items.some(v=>v!==o&&(v.k!=='walk'||v.r.halt||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
+    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,.5)||shut(v.rx,v.ry,.48)))return 2
+    return items.some(v=>v!==o&&(v.k!=='walk'||v.r.halt||Math.cos(v.yaw-o.yaw)>.3/* 같은 쪽으로 가면 뒤가 기다림 */||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
    }
    const lag=r.lag||0
    const why=stop(lag);r.halt=why===2// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
-   if(why){if(lag<2.5)r.lag=lag+dt}
+   if(why){if(lag<8)r.lag=lag+dt}
    else if(lag>0){const less=max(0,lag-dt*.35);if(!stop(less))r.lag=less}
   }
  }
@@ -686,15 +695,15 @@ function install(){
    const now=new Set(),h=G.PEOPLE_FLOOR?.[key]?.ground||0
    // The shop walker steers at 8 Hz. Reserve its approach for the next few steps
    // as well as the current footprint, without removing any shop walkers.
-   function reserveAt(i,x,y,yaw){
+   function reserveAt(i,x,y,yaw,moving=true){
     const a=ghosts.get(i)||{id:80000+i,ghost:1,path6:1,role:'ghost',tray:false,bin:-1,park:null,born:-1,stamp:0,master:{stamp:0}}
-    a.px=a.x??260+x;a.py=a.y??18-y;a.x=260+x;a.y=18-y;a.a=yaw;nav.insert(a)
+    a.px=a.x??260+x;a.py=a.y??18-y;a.x=260+x;a.y=18-y;a.a=yaw;a.way6=moving/* 서 있는 사람 둘레에서는 안 멈춤 */;nav.insert(a)
     now.add(i);ghosts.set(i,a)
    }
    for(const o of items){
     if(abs(o.h-h)>1.45||o.k==='wc')continue
-    reserveAt(o.id,o.x,o.y,o.yaw)
-    if(o.speed<.01&&o.q.b-o.t>1.6)continue
+    reserveAt(o.id,o.x,o.y,o.yaw,o.k==='walk'&&!o.r.halt)
+    if(o.speed<.01&&o.q.b-o.t>1.6||o.r.halt)continue// 멈춰 기다리는 동안은 앞길을 비워 줌: 앞사람이 빠져나갈 수 있게
     let x=o.x,y=o.y
     for(let j=1;j<=5;j++){
      const p=locate(o.r,elapsed-(o.r.lag||0)+j*.32,600)
@@ -727,6 +736,14 @@ function install(){
   if(w?.held6){const f=G.People6?.live?.sim?.frames?.[s];if(f)for(const i of w.held6)f.rests[i].owner={id:80000,role:'ghost',state:'center6',f}}
   if(!on)return
   key=s;f=i
+  // 층을 여는 순간(아직 안 그림) 걷고 있는 사람 자리에 혼자 온 손님이 놓였으면, 첫 그림 전에 가까운 빈 칸에서 시작하게 함
+  {const F=G.People6?.live?.sim?.frames?.[s],n=F?.nav,keep=F?.p.keep6
+   if(n&&keep?.length)for(const a of G.People6.live.sim.active){
+    const hit=(x,z)=>keep.some(q=>(q[0]-x)**2+(q[1]-z)**2<.72)
+    if(a.f!==F||a.role!=='guest'||a.party29||a.chair>=0||a.cart7||a.x!==a.px||!hit(a.x,a.y))continue
+    let best=9,b=-1;for(let j=0;j<n.N;j++){const d=(n.X[j]-a.x)**2+(n.Y[j]-a.y)**2;if(d<best&&!hit(n.X[j],n.Y[j])&&n.free(n.X[j],n.Y[j],.3)&&!n.near(n.X[j],n.Y[j],a,.6)){best=d;b=j}}
+    if(b>=0){a.x=a.px=a.rx=n.X[b];a.y=a.py=a.ry=n.Y[b];a.field=null;n.insert(a)}
+   }}
   const live=G.People6?.live,batch=live?.batch?.models?live.batch:null
   view=makeView(T,K,w,i,batch,batch?G.PEOPLE_FLOOR[key].ground:0)
   unDoor=G.AutoDoor26?.people?.(()=>items);tick(0)
