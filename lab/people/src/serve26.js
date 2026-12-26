@@ -1,8 +1,9 @@
 // 정육·수산에서 직원이 담아 건네주기: 손님이 앞에 서서 가리킴 → 직원이 진열대에서 하나 꺼냄 → 저울 → 종이에 쌈 → 건네줌 → 바구니·카트·손.
 // 물건은 things.js 장부로만 옮김('case' 진열대 → 직원 손 → 대 위 → 손님 손 → 바구니). 비면 직원이 밑 냉장고에서 꺼내 채움.
 // store6.js 를 고치지 않고 그 앞에서 먼저 답함: serve26(store) 를 ext 로 넘기면 plan·arrive·frame… 이 여기를 거쳐 감.
-const SERVE26={ask:.38,fish:.8,butcher:{deck:1.114,lay:-.27,scale:[.46,-.27,1.25],gate:.93,size:[.215,.058,.16],wrap:'p_wrapM_0'},seaIce:{gate:1.07,size:[.112,.062,.27],wrap:'p_wrapF_0'}}
-function serve26(store,{ground=0}={}){
+const SERVE26={on:false,/* 화면에서 확인한 뒤 켬 */ask:.38,fish:.8,butcher:{deck:1.114,lay:-.27,scale:[.46,-.27,1.25],gate:.93,size:[.215,.058,.16],wrap:'p_wrapM_0'},seaIce:{gate:1.07,size:[.112,.062,.27],wrap:'p_wrapF_0'}}
+function serve26(store,{ground=0,on=SERVE26.on}={}){
+ if(!on)return store.ext
  const {X,things:T,hands:H}=store,{sin,cos,atan2,hypot,PI,min,max}=Math,G=ground,cfg=SERVE26,scripts=new Map(),hosts=[],stat={served:0,filled:0,late:0};let S=null,f=null,now=0
  const run=(a,g)=>scripts.set(a,{g,at:now}),view=()=>store.view?.give?store.view:null
  const say=(a,k)=>{S.stop(a,k,10);a.hands7=true},done=a=>{a.hands7=false}

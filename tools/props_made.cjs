@@ -3,7 +3,7 @@
    propsA·BCD 와 같은 꼴(manifest.json + models/*.glb, 같은 그림 한 장의 흰 자리)로 써서 props_pack.cjs 가 그대로 묶음. */
 const fs=require('fs'),path=require('path'),out=process.argv[2];if(!out){console.log('쓰기: node tools/props_made.cjs <폴더>');process.exit(2)}
 const {sin,cos,PI,hypot}=Math,lin=h=>[1,3,5].map(i=>Math.pow(parseInt(h.slice(i,i+2),16)/255,2.2)),UV=[784/1024,1001/1024]
-const MAT={flat:{},shiny:{r:.4},metal:{r:.35,m:1},glow:{g:1},clear:{a:.28,r:.2}}
+const MAT={flat:{},shiny:{r:.4},metal:{r:.35,m:1},glow:{g:1},clear:{a:.28,r:.2},thin:{a:.11,r:.2}}
 function kit(){const P={};let part='body',mat='flat'
  const tri=(a,b,c,col,n)=>{const q=P[mat]||(P[mat]={p:[],n:[],c:[]});if(!n){const u=b.map((v,i)=>v-a[i]),w=c.map((v,i)=>v-a[i]);n=[u[1]*w[2]-u[2]*w[1],u[2]*w[0]-u[0]*w[2],u[0]*w[1]-u[1]*w[0]];const l=hypot(...n)||1;n=n.map(v=>v/l)}for(const v of [a,b,c]){q.p.push(...v);q.n.push(...n);q.c.push(...col)}}
  const quad=(a,b,c,d,h)=>{const col=lin(h);tri(a,b,c,col);tri(a,c,d,col)}
@@ -31,7 +31,7 @@ const DEF={
  M06_done:['끝난 화면',(k,l)=>{k.use('glow');k.quad([-.5,-.5,0],[.5,-.5,0],[.5,.5,0],[-.5,.5,0],'#d9f3e4');const n=l?8:18;for(let i=0;i<n;i++){const a=2*PI*i/n,b=2*PI*(i+1)/n;k.tri([0,.05,.004],[.3*cos(a),.05+.3*sin(a),.004],[.3*cos(b),.05+.3*sin(b),.004],lin('#1b9a66'),[0,0,1])}const c='#ffffff';k.quad([-.17,.05,.008],[-.05,-.09,.008],[-.02,-.03,.008],[-.13,.09,.008],c);k.quad([-.05,-.09,.008],[.18,.17,.008],[.13,.21,.008],[-.07,-.02,.008],c)}],
  // 1×1×1 판(색은 덧칠): 원점 = 왼쪽 아래 경첩, +x 로 폭, +y 로 높이, z 두께 가운데
  M07_slab:['문판',(k)=>k.box(.5,.5,0,1,1,1,'#ffffff')],
- M08_pane:['유리판',(k)=>{k.use('clear');k.quad([0,0,0],[1,0,0],[1,1,0],[0,1,0],'#bfe0e6')}],
+ M08_pane:['유리판',(k)=>{k.use('thin');k.quad([0,0,0],[1,0,0],[1,1,0],[0,1,0],'#bfe0e6')}],
  // 물줄기 1 m, 원점 = 위
  M09_water:['물줄기',(k,l)=>{k.use('clear');k.ring(-1,.006,0,.0045,l?4:7,'#bfe6f5')}]
 }
