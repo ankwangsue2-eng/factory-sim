@@ -477,7 +477,7 @@ function brain(){
    const busy=go||start||c.state==='settle'||c.state==='unload'||c.state==='return'||c.state==='bay'||c.state==='ready'||c.state==='rest'||c.trunk>0||c.doors.some(v=>v>0)
    // 뒷바퀴 축을 맞춰 세움: 모형 가운데 = 축 + 앞으로 |rz|
    // 차 안에 있는 사람(자리마다 1·2·4·8), 16 = 발렛 기사가 몲
-   let inn=0;if(busy)for(const p of c.people||[])if(p.pose==='away'&&!p.f&&p.role==='손님')inn|=1<<min(3,p.seat);if((go||start)&&!(inn&1))inn=c.valet?16:inn|1
+   let inn=0;if(busy)for(const p of c.people||[])if(p.pose==='away'&&!p.f&&p.role==='손님')inn|=1<<Math.min(3,p.seat);if((go||start)&&!(inn&1))inn=c.valet?16:inn|1
    L.push(c.id,c.look.type,c.look.paint,c.x+Math.sin(c.yaw)*(nudge(q,kd)-q.rz),rel,c.z+Math.cos(c.yaw)*(nudge(q,kd)-q.rz),c.yaw,c.pitch||0,go?Math.atan((c.k||0)*kd.wb):0,(c.roll||0)*kd.wr/q.radius,...c.doors,c.trunk,lamp,busy?1:0,c.stall.i,c.v||0,inn)}
   f.stalls.forEach((s,i)=>{if(s.car&&!['in','out','move'].includes(s.car.state))occ[i]=1})
   const ps=[];for(const p of S._.peds)if(p.f===f){const c=p.car,k=p.todo[0],q=c.look&&types[c.look.type],u=k&&(k.k0==='out'||k.k0==='in')?k.u||0:0;ps.push(p.id,p.x,p.z,p.yaw,p.v,['walk','out','in','pay','load'].indexOf(p.pose),p.bag?1:0,u,p.role==='발렛 직원'?p.id:c.id,p.seat,p.role==='발렛 직원'?1:p.role==='유도 직원'?2:0,
@@ -614,7 +614,7 @@ function folks(D,cars){
     ;[[-.055,.13,.032],[.075,.42,.042]].forEach(([o,l,w],i)=>{const m=a.wand[s*2+i];m.tint=WAND[1-i];for(let r=0;r<3;r++){m.M[r*4]=n[r]*w;m.M[r*4+1]=up[r]*l;m.M[r*4+2]=side[r]*w;m.M[r*4+3]=C[r]+up[r]*o-n[r]*w/2}free.push(m)})}})}
  function take(P){const seen=new Set();for(let i=0;i<P.length;i+=NP){const id=P[i];seen.add(id);let a=list.get(id);const x=P[i+1],y=P[i+2],yaw=P[i+3]
    if(!a){a=make(id,P[i+8],P[i+9],P[i+10]);list.set(id,a);Object.assign(a,{x,y,px:x,py:y,rx:x,ry:y,a:yaw,pa:yaw,ra:yaw,u0:P[i+7],u1:P[i+7]})}
-   a.px=a.x;a.py=a.y;a.pa=a.a;a.x=x;a.y=y;a.a=yaw;a.v26=P[i+4];a.mode26=P[i+5];a.u0=a.u1;a.u1=P[i+7];if(a.mode26!==a.was26){a.u0=a.u1;a.was26=a.mode26}a.car26=P[i+8];if(P[i+11]!==a.act26){if(P[i+11])a.did26=P[i+11];a.act26=P[i+11]}if(P[i+11])a.aim26=P[i+12]
+   a.px=a.x;a.py=a.y;a.pa=a.a;a.x=x;a.y=y;a.a=yaw;{const u=x-a.px,v=y-a.py;if(P[i+5]===0&&P[i+4]>.05&&u*u+v*v>.0025)a.a=a.pa=Math.atan2(u,v)}/* 걸을 때는 실제로 가는 쪽을 봄 */a.v26=P[i+4];a.mode26=P[i+5];a.u0=a.u1;a.u1=P[i+7];if(a.mode26!==a.was26){a.u0=a.u1;a.was26=a.mode26}a.car26=P[i+8];if(P[i+11]!==a.act26){if(P[i+11])a.did26=P[i+11];a.act26=P[i+11]}if(P[i+11])a.aim26=P[i+12]
    const bag=!!P[i+6];if(bag!==a.bag26){a.bag26=bag;if(bag)a.carry6=props?K.carry6(a,{floor:'shop',bag:true,female:a.stature<.95,ground:0}):null;else if(!a.put26)a.carry6=null}}
   for(const id of list.keys())if(!seen.has(id))list.delete(id)}
  // 달리는 차 안의 사람

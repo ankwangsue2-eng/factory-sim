@@ -330,7 +330,7 @@ seats0.forEach((c,i)=>{
  const settle=p=>{for(let o=0;o<=.18;o+=.02){const q=[p[0]+sin(c.a)*o,p[1]+cos(c.a)*o,...p.slice(2)];if(nav.free(q[0],q[1],.18,i))return q}cut++;return null}
  const eat=()=>tables.some(q=>gap(q,c.x+sin(c.a)*.45,c.z+cos(c.a)*.45)<.14)
  if(c.bench&&!eat()){const o=max(-.02,c.d/2-.245),q=settle([c.x+sin(c.a)*o,c.z+cos(c.a)*o,c.a,i])/* 깊은 의자는 앞 모서리에 걸터앉음(가운데 앉으면 다리가 의자 속에 묻힘) */;if(q)rests.push(P(q));return}
- const t=!retail&&tables.some(q=>gap(q,c.x+sin(c.a)*.45,c.z+cos(c.a)*.45)<.12)
+ const t=!retail&&!sexAt([c.x,c.z])&&tables.some(q=>gap(q,c.x+sin(c.a)*.45,c.z+cos(c.a)*.45)<.12)
  const q=settle([...p,c.a,i]);if(q){(t?seats:rests).push(P(q));if(t)seatRoom.push(c.room)}
 })
 if(N===14||N===16)UPPER.dining({N,nav,items,seats0,rests,seats,counters,P,cells,clearOf,take,line})
@@ -492,7 +492,7 @@ const gear=N?[]:[...items,...S.objs.filter(v=>v[1].kind==='recy').map(([id,o])=>
 const data={v:1,floor:FL,guests:GUESTS,hash:signature,ground:N===0?.022:N===1?.036:S.plan.h,
  D:{limits,...(dn.halves?{halves:1}:{}),boundary:dn.boundary,items:outItems,cores:dn.cores.map(p=>p.map(v=>v.map(r3))),chairs:chairRows.map(c=>[c[0],c[1],round(c[2]*1e4)/1e4,-1,c[4],c[5]]),privy:dn.privy.filter(r=>r.p.some(near6)),anchors:dn.anchors.map(p=>p.map(r3))},
  rooms:roomNo,
- F:{auto:1,only:Object.fromEntries(Object.entries({look,rests}).map(([k,l])=>[k,Object.fromEntries(l.map((q,i)=>[i,sexAt(q)]).filter(v=>v[1]))])),...(scenes?{upper:scenes}:{}),...(retail?{retail:true}:{}),...(strict?{entrance:roomNo.map(id=>widths[id]||1)}:{}),roomNames:roomNo,counters:counters.map(c=>({...c,room:rn(c.room)})),seats,rests,desks:desks.map(d=>({...d,room:rn(d.room)})),look:look.map(l=>[...l.slice(0,4),rn(l[4])]),pairs,walk,portals,returns,...(gates.length?{gates}:{}),...(gear.length||retail?{gear}:{}),...(hosts.length?{hosts:hosts.map(h=>({...h,room:rn(h.room)}))}:{}),patrol,...(ways.length?{doors:ways}:{})}}
+ F:{auto:1,only:Object.fromEntries(Object.entries({look,rests}).map(([k,l])=>[k,Object.fromEntries(l.map((q,i)=>[i,sexAt(q)]).filter(v=>v[1]).map(v=>[v[0],v[1]==='A'?'X':v[1]]))])),...(scenes?{upper:scenes}:{}),...(retail?{retail:true}:{}),...(strict?{entrance:roomNo.map(id=>widths[id]||1)}:{}),roomNames:roomNo,counters:counters.map(c=>({...c,room:rn(c.room)})),seats,rests,desks:desks.map(d=>({...d,room:rn(d.room)})),look:look.map(l=>[...l.slice(0,4),rn(l[4])]),pairs,walk,portals,returns,...(gates.length?{gates}:{}),...(gear.length||retail?{gear}:{}),...(hosts.length?{hosts:hosts.map(h=>({...h,room:rn(h.room)}))}:{}),patrol,...(ways.length?{doors:ways}:{})}}
 data.P={minutesPerSecond:.8,open:630,last:1170,close:1200,schedule:'continuous',returnCapacity:6,
  times:{...JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/data/places.json'))).times,eat:[120,200,300],sit:[8,16,32],chat:[6,12,22],ride:[4,5,6]}}
 console.log(`[${FL}] 걷는 칸 ${nav.N} (${Date.now()-t0} ms) · 계산대 ${counters.length}곳(밥집 ${counters.filter(c=>c.food).length}) · 먹는 의자 ${seats.length} · 쉬는 자리 ${rests.length} · 구경 자리 ${look.length}/${shows.length}가구 · 드나드는 곳 ${portals.length} · 퇴식 ${returns.length} · 거닐기 ${walk.length} · 이야기 ${pairs.length}`)

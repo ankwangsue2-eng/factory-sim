@@ -30,12 +30,12 @@ with sync_playwright() as w:
       p.evaluate('()=>G7.go(.5)')
   if '인도' in want:
     pose([252,.2,104,3.55,.72,22],3000);p.evaluate('()=>G7.go(3)');shot().save(f'{out}/인도_넓게.jpg',quality=92);six('인도',[250,.8,106,3.55,.72,9])
-    for _ in range(80):
-      if p.evaluate('()=>[...Street26.people.living].some(p=>p.moving&&/pavement|toCross/.test(p.kind)&&p.z>100&&p.x>200&&p.x<410)'):break
+    for _ in range(140):
+      if p.evaluate('()=>[...Street26.people.living].some(p=>p.moving&&/pavement/.test(p.kind)&&p.z>100&&p.x>200&&p.x<410)'):break
       p.evaluate('()=>G7.go(1)')
-    i=p.evaluate('()=>{const L=[...Street26.people.living].filter(p=>p.moving&&/pavement|toCross/.test(p.kind)&&p.z>100&&p.x>200&&p.x<410);return L[0]?.id}')
+    i=p.evaluate('()=>{const L=[...Street26.people.living].filter(p=>p.moving&&/pavement/.test(p.kind)&&p.z>100&&p.x>200&&p.x<410);return L[0]?.id}')
     q=lambda:(lambda z:[z[0],.9,z[1],3.55 if z[1]>90 else .4,.72,5])(p.evaluate('i=>{const o=[...Street26.people.living].find(p=>p.id===i);return [o.x,o.z]}',i))
-    if i:six('인도_따라가기',None,q)
+    if i:six('인도_따라가기',None,q);six('인도_위에서',None,lambda:q()[:4]+[1.25,5])
   if '건널목' in want:
     for _ in range(140):
       if p.evaluate('()=>Street26.sim.walkers.length>3'):break

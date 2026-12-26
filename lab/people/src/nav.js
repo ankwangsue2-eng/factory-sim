@@ -93,7 +93,7 @@ function buildNav(d,key){
    }
  }
  // 화장실·탈의실·수유실 칸: 거닐거나 비켜 서거나 처음 자리를 정할 때 안 들어감. 값 = 누가 쓰는 곳인가(F 여자 · M 남자 · A 가족)
- const privyAt=(x,y)=>{let r='';for(const q of d.privy||[])if(inside(q.p,x,y)&&(!r||q.sex!=='A'))r=q.sex;return r},privy=new Uint8Array(N);if(d.privy?.length)for(let i=0;i<N;i++)if(privyAt(X[i],Y[i]))privy[i]=1
+ const privyAt=(x,y)=>{let r='';for(const q of d.privy||[])if(inside(q.p,x,y)&&(!r||q.sex!=='A'))r=q.sex;return r},privy=new Uint8Array(N);if(d.privy?.length)for(let i=0;i<N;i++){const w=privyAt(X[i],Y[i]);if(w)privy[i]=' FMAN'.indexOf(w)}
  // body: 의자에 드나들 때는 몸을 옆으로 틀어 .18 m 로 봄(식탁 밑에 밀어 넣은 의자)
  function nearest(x,y,r=.9,chair=-1,body=0){
    const strict=true
@@ -116,7 +116,7 @@ function buildNav(d,key){
  function flow(node){
     let field=cache.get(node);if(field)return field
     if(node<0)throw Error('destination missing')
-    field=distanceMap(N,links,deg,cost,X,Y,buckets,node)
+    field=distanceMap(N,links,deg,cost,X,Y,buckets,node,privy)
     if(cache.size>=420)cache.delete(cache.keys().next().value)
     cache.set(node,field);return field
  }
@@ -159,7 +159,9 @@ function buildNav(d,key){
  return {key,N,part,same,privy,privyAt,tight,regions,objects,bins,busy31,offs31,bin,insert,remove,near,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost}
 }
 
-function distanceMap(N,links,deg,cost,X,Y,buckets,node){
+// privy: 화장실·탈의실을 지름길로 쓰지 않음. 그 안에서 나오는 길과 그 안이 갈 곳인 길만 이어 줌
+function distanceMap(N,links,deg,cost,X,Y,buckets,node,privy=null){
+  const own6=privy?privy[node]:0
   // 한 칸의 가중치는 최대 31. 더 짧은 길을 찾으면 이전 통에서 즉시 꺼낸다.
   // 같은 그래프의 다음 목적지는 작업 배열을 공유한다. 결과 표는 목적지별로 소유한다.
   let w=buckets.work31
@@ -180,7 +182,7 @@ function distanceMap(N,links,deg,cost,X,Y,buckets,node){
     const base=v+cost[k]
     for(let j=k*8,end=j+deg[k];j<end;j++){
       const a=links[j],val=base+delta[j],old=field[a]
-      if(old<=val)continue
+      if(old<=val||privy&&privy[k]&&privy[k]!==own6&&privy[a]!==privy[k])continue
       if(old!==65535){
         const p=prev[a],q=next[a]
         if(p<0)head[old&31]=q;else next[p]=q

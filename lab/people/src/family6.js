@@ -36,7 +36,7 @@ function createFamily6(f,S){
  // ───── 유모차. 길은 넓은 데를 고름(좁은 데는 비싸게)
  let wideRoute=null
  function routeWide(){if(wideRoute)return wideRoute;const cost=new Uint8Array(nav.N),cache=new Map(),buckets=Array.from({length:32},()=>[]);for(let i=0;i<nav.N;i++){const x=nav.X[i],z=nav.Y[i];cost[i]=nav.free(x,z,.95)?0:nav.free(x,z,.75)?3:nav.free(x,z,.6)?9:nav.free(x,z,.45)?18:28}
-  return wideRoute=routing({...nav,cost,cache,free:(x,y,r,c)=>nav.free(x,y,max(r,.29),c),line:(x,z,y,w,r,id)=>nav.line(x,z,y,w,max(r||0,.29),id),flow(node){let q=cache.get(node);if(q)return q;q=distanceMap(nav.N,nav.links,nav.deg,cost,nav.X,nav.Y,buckets,node);if(cache.size>=24)cache.delete(cache.keys().next().value);cache.set(node,q);return q}})}
+  return wideRoute=routing({...nav,cost,cache,free:(x,y,r,c)=>nav.free(x,y,max(r,.29),c),line:(x,z,y,w,r,id)=>nav.line(x,z,y,w,max(r||0,.29),id),flow(node){let q=cache.get(node);if(q)return q;q=distanceMap(nav.N,nav.links,nav.deg,cost,nav.X,nav.Y,buckets,node,nav.privy);if(cache.size>=24)cache.delete(cache.keys().next().value);cache.set(node,q);return q}})}
  function harness(a,yaw){const L=.39*a.stature+.421,k=a.pram6={L,yaw,bad:0},h=k.head={ghost:1,role:'ghost',master:a,tray:false,seed:a.seed,side:1,stride:1,id:a.id,state:'pram',bin:-1,park:null,born:-1,chair:-1,exitChair:-1,speed:a.speed,x:a.x+sin(yaw)*L,y:a.y+cos(yaw)*L,a:yaw,frozen:0,blocked:0,tryAt:0,best:Infinity,via:null,field:null,lane6:0};h.px=h.x;h.py=h.y;a.master=h;nav.insert(h)
   const rect=(x,z,w)=>{const s=sin(w),c=cos(w);for(const u of [-.2,0,.2])if(!nav.free(x+s*u,z+c*u,.272))return false;for(const u of [-.475,.475])for(const v of [-.26,.26])if(!nav.free(x+s*u+c*v,z+c*u-s*v,.02))return false;return true}
   // 남과 0.52 m 안으로 더 가까워지는 자리는 안 됨
