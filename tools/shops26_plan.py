@@ -137,8 +137,12 @@ def A_(F,zone,name,Rm=0,mv={},skip=(),merge={},disc=(),stand=(),**k):
 A_('2F','해외 명품 A(앵커)','MAUVERIN',degs=[90.])
 A_('2F','해외 명품 E','BRENZAIRE',merge={'큰평대':'평대'})
 A_('2F','해외 명품 E·서쪽 칸','BRENZAIRE서',Rm=15)
-# 의자를 같이 옮겨야 자리가 남: 아직 옛 배치
-#A_('2F','해외 명품 F','OSTRÉVAL',merge={'큰평대':'평대'},lo=1.8,skip=(480,),disc=(480,),dk=('disc2',.6))
+def SHOES(s,c=(57.2,-4.75),a=.55):
+    """시착 의자 셋·거울 셋·발 재는 기계를 신발벽 앞 한 줄로(통째로 자리·방향만)"""
+    e=(math.cos(a),math.sin(a));n=(-e[1],e[0])
+    for i,u,v,b in((131,-.85,-.26,a),(132,-.85,.26,a+math.pi),(135,.85,-.26,a),(137,.42,.3,a),(136,1.3,.3,a),(134,-1.95,0,a+math.pi/2),(133,1.95,-.26,a-math.pi/2)):
+        s.move([i],c[0]+e[0]*u+n[0]*v,c[1]+e[1]*u+n[1]*v,b-(s.items[str(i)].get('a') or 0))
+A_('2F','해외 명품 F','OSTRÉVAL',merge={'큰평대':'평대'},pre=SHOES,stand=(339,340),lo=1.6)
 A_('2F','해외 명품 G','AUVRENN')
 A_('2F','해외 명품 D','VELRIQUE')
 A_('3F','여성 컨템포러리(앵커)','CALIENNE')
