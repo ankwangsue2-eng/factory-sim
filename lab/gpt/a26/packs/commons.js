@@ -8890,7 +8890,7 @@ function section12(C,level){
   }
   for(let i=0;i<2;i++){
    const mesh=new T.BufferGeometry();mesh.setAttribute('position',new T.Float32BufferAttribute(geo[i],3))
-   const mat=new T.MeshBasicMaterial({color:i?0x78adbf:0x907557,side:T.DoubleSide,transparent:!!i,opacity:i?.33:1,depthWrite:!i})
+   const mat=i?GLASS26.mat(T):new T.MeshBasicMaterial({color:0x907557,side:T.DoubleSide})
    const m=new T.Mesh(mesh,mat);m.name=group.name+(i?' · 유리':' · 단부');group.add(m)
   }
   group.userData.segments=cutSegments25.length;group.userData.live11=true
@@ -9156,7 +9156,7 @@ function section12(C,level){
   // 문 위 벽: 밖에는 아치 벽이 있는데 안에는 천장까지 비어 있었음(12/25 안팎 맞춤)
   wall(x+(x<40?-.12:.12),63.7,a90,3.4,.226,limestone,2.80,true)
  }
- // 9층 중정 다리 입구: 옆이 모두 난간이라 벽 없이 혼자 선 문틀이 되므로 두지 않음(밖도 같음, 12/25)
+ if(f>=7&&f<=11)window.Gate26.build(C,h,f) // 다리·하늘 마당으로 나가는 유리 자동문(12/26)
  if(first)window.Show18?.wall(box,markWall18,wallTop18)
  if(!upper)for(let [x,y,a,l,type] of projected(outside,seal)){
   const [u,v]=at(x,y,a,0,.13)
