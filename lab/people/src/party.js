@@ -298,7 +298,7 @@ function createParty29(f,count,make,seed,kids=false){
          }
          g.rest=g.until=g.waiting=0;g.heading=heading
          for(const b of g.list)if(sq(a.x-b.x,a.y-b.y)<2.89){
-           b.escape29=heading;b.evade29=frame+10
+           b.escape29=heading;b.evade29=frame+18
          }
        }
        if(a.jam29<=120&&g.rest<=frame&&((a.jam29>27&&a.jam29%12===4)||a.jam29>79&&a.jam29%7===1)){
