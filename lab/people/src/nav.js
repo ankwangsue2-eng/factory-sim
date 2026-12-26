@@ -208,7 +208,7 @@ function routeWarmup(sim){
       ...p.desks.map(o=>o.seat),...p.walk,...p.pairs.flat(),...p.look,...p.seats]
     let pending=new Set()
     for(let q of points){
-      if(!q)continue
+      if(!q||q.off6)continue
       let node=f.route.anchor(q)
       if(!f.nav.cache.has(node))pending.add(node)
     }

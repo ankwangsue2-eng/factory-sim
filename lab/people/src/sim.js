@@ -143,6 +143,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    a.sat6=null;if(a.chair>=0){a.exitChair=a.chair}
  }
  function walk(a){
+   who6=a
    let v=freeSlot(a.f.p.walk,a.f.nav,a.x,a.y,115, q=>dsq(q[0]-a.x,q[1]-a.y)>10)
    if(!v){stop(a,'rest',10,.75+random());return}
    book(a,v);go(a,'stroll',v,a.hasBag?21:10)
@@ -536,7 +537,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
  }
  function eventTrip(a,worker=false){
-   const m=eventSpot(a.f,worker,a.x,a.y)
+   who6=a;const m=eventSpot(a.f,worker,a.x,a.y)
    if(!m)return false
    const {c,v}=m;a.scenePlan=c;book(a,v);go(a,v.q[3]>=0?'toBench':'browse',v.q)
    return true
@@ -558,7 +559,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
  }
  function plan(a,why){
-   let f=a.f
+   let f=a.f;who6=a// 남의 차례에 불려도 자리는 이 사람 성별로 고름
    if(why==='arrive'){a.todo=1+~~(random()*(f.b?2:3));a.trip=null;a.ate=false}
    if(X?.plan(a,why))return
    if(A36?.leave(f)&&!a.hand7&&!a.cart7&&transfer(a,null))return
