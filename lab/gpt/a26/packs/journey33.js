@@ -281,10 +281,10 @@ function create(A,D){
    else r.go([P[0]===218?397:218,74.33,.29],5.6,'walkHome')
   }
   if(local.some(v=>v.start<480||cars.some(w=>conflict(v,w))))return
-  if(r.list.some(v=>v.k==='1F'&&v.area==='inside'&&v.b>1200))return
+  if(r.list.some(v=>v.k==='1F'&&v.area==='inside'&&v.b>(opts.close?1212:1200)))return
   // Alighting and queuing also have to fit the public floor window.
   for(const v of r.list)if(v.k!=='1F'&&v.k!=='OUT'&&v.k!=='LIFT'&&!/^B[2345]$/.test(v.k)){
-   if(!gov[v.k].shops.some(id=>A.shops[id].windows.some(w=>w[0]<=v.a&&v.b<=w[2])))return
+   if(!gov[v.k].shops.some(id=>A.shops[id].windows.some(w=>w[0]<=v.a&&v.b<=w[2]+(opts.close?10:0))))return
   }
   const enter=vehicle?.start??drop?.start??r.start,leave=vehicle?.t??pickup?.t??r.t
   if(leave>1580)return
@@ -334,6 +334,12 @@ function create(A,D){
    if(plan(t+2.8,'walk',f,null,{duration:56}))continue
    if(m<1152)plan(t,'walk',pick(retail),null,{duration:52})
   }
+ }
+ // 문 닫는 때 돌아가는 손님(광수 12/27 "일정 시간이 되면 사람들이 나가는 거, 귀가하는 것까지 다"): 19:48~20:12 에 문을 나서 걸어서·버스로·차로 집에 감
+ let homeward=0
+ for(let i=0;i<150&&homeward<64;i++){
+  const t=1112+34*rnd(),mode=['walk','walk','bus','walk','B3','B4','OUT','B2'][i%8]
+  if(plan(t,mode,pick(retail),null,{close:true,qty:rnd()<.45?2:rnd()<.3?3:1,duration:max(18,1172+24*rnd()-t-16)}))homeward++
  }
  function follow(id,x=A.minute){
   const pair=people.get(Number(id));if(!pair)return null

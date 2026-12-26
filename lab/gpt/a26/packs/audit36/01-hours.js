@@ -40,8 +40,12 @@ const A=G.Audit36={on,flags,convert,events:[],jobs:[],plans:[],views:[],tests:[]
  entry(key,q){
   const f=q.F,h=A.hours(key),late=key==='16F'&&minute>=1320&&minute<1380
   if(on){
-   const closed=!(minute>=h[0]&&minute<h[2]||late)
+   // 문 닫은 뒤 30분은 나가는 손님이 남아 있음(시각만큼 줄어든 수)
+   const out=minute>=h[2]&&minute<h[2]+24&&!late,closed=!(minute>=h[0]&&minute<h[2]||late||out)
    if(closed)q.guests=0
+   else if(out)q.guests=Math.round(q.guests*(h[2]+24-minute)/52)
+   else if(minute>=h[2]-50)q.guests=Math.round(q.guests*(.5+.5*(h[2]-minute)/50))
+   else if(minute<h[0]+45)q.guests=Math.max(4,Math.round(q.guests*(minute-h[0]+4)/49))
    else if(late)q.guests=Math.min(q.guests,14)
    else if(key==='7F'&&minute>=1230)q.guests=Math.max(6,Math.round(q.guests*Math.min(.65,(1320-minute)/150)))
    else if(key==='B1'&&minute>=1170)q.guests=Math.max(6,Math.round(q.guests*(1200-minute)/45))
@@ -60,7 +64,9 @@ const A=G.Audit36={on,flags,convert,events:[],jobs:[],plans:[],views:[],tests:[]
   if(f.p.upper?.staffOnly||f.p.closed36||n<6)return 0
   return old||Math.max(2,Math.round(n*(f.p.retail?.18:.13)))
  },
- leave(f){return on&&minute>=A.hours(f.key)[2]&&!(f.key==='16F'&&minute<1380)},
+ // 닫기 50분 전부터 새 손님이 안 들어와 저절로 줄어듦
+ late(f){const h=A.hours(f.key);return on&&minute>=h[2]-50&&minute<h[2]},
+ leave(f){return on&&(minute>=A.hours(f.key)[2]-8||minute<A.hours(f.key)[0])&&!(f.key==='16F'&&minute<1380)},
  visible(a,k){
   if(!on)return true
   if(a.f?.p.closed36&&a.role!=='guest'&&!['patrol','employee'].includes(a.role)&&!a.night36)return false

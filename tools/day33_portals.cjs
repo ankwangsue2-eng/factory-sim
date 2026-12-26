@@ -34,7 +34,7 @@ for(const seed of [1286,2251,3907]){
  }
  assert(cases&&sensors&&after&&pre&&lifts)
  for(let t=1200;t<1470;t++){
-  assert(!a.state(t).escalator)
+  assert.equal(a.state(t).escalator,t<1235) // 20:35 까지는 나가는 손님을 태움
   for(const s of data.roster)if(s.kind==='retail'||s.floor==='B1'||s.floor==='13F')assert(!a.admit(s.id,t).ok)
  }
  const g=j.groups[0]

@@ -16,7 +16,7 @@ for(const shop of d.roster){
  }
 }
 assert.equal(A.staff.length,241)
-for(const t of [1200,1210,1320,1440,1469]){
+for(const t of [1235,1260,1320,1440,1469]){
  assert(!A.floor('2F',t).allowed&&A.floor('2F',t).rope&&!A.state(t).escalator)
  assert(!A.admit('2F',t).ok)
  assert(A.state(t).nightDoor&&A.state(t).parking&&A.state(t).valet)

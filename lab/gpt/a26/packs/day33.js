@@ -34,15 +34,17 @@ function create(data,{start=data.start,seed=1286}={}){
   const sign=({open:'영업 중',last:'주문 마감',before:'준비 중',break:'준비 중',closed:'영업 종료'})[phase]
   const action=w?m>=w[2]-7?'farewell':order?'serve':'turn':after>=0&&after<6?'chairs':after>=6&&after<24?'mop':phase==='break'?'prep':'off'
   return {id,phase,sign,open:!!w,order,lights:w?1:next&&next[0]-m<=10?.62:phase==='break'?.39:after>=0&&after<5?.25:.1,
-    cover:w?0:next?clamp((next[0]-m)/6):clamp(after/4),action,chair:next?clamp((next[0]-m)/12):clamp(after/5),window:w||null,next:next?.[0]??null}
+    cover:w?0:next?clamp((next[0]-m)/6):clamp((after-14)/8),action,chair:next?clamp((next[0]-m)/12):clamp(after/5),window:w||null,next:next?.[0]??null}
  }
  function floor(k,x=A.minute){
   const m=civil(x),retail=m>=630&&m<1200,park=/^B[2345]$/.test(k),crew=k==='14F'||k==='15F'
   const d=data.floors[k],open=d.shops.filter(id=>shopState(id,m).open)
+  // 20:00 뒤 손님이 다 나갈 때까지(20:35) 불·에스컬레이터·승강기를 켜 둠. 직원이 정리하는 21:00까지는 반만 켬
+  const run=m>=620&&m<1235,dim=x=>Math.max(x,m>=1200&&m<1235?1:m>=1235&&m<1260||m>=540&&m<630?.6:0)
   const allowed=park?m>=485&&m<last:!crew&&open.length>0
   const zone=k==='1F'||k==='B1'?shops[k]:null
-  return {allowed,open,retail,lights:park||crew?1:zone?shopState(k,m).lights:Math.max(.1,...d.shops.map(id=>shopState(id,m).lights)),rope:!retail&&(!!zone||k==='17F'||k==='13F'?!open.includes(k)&&!open.includes('course'):!crew&&!park&&!allowed),
-   escalator:retail,night:!retail,lift:retail?'all':allowed?'A.고객 EV 1':'staff',nightDoor:!retail&&m>=485&&m<last}
+  return {allowed,open,retail,lights:park||crew?1:dim(zone?shopState(k,m).lights:Math.max(.1,...d.shops.map(id=>shopState(id,m).lights))),rope:!run&&(!!zone||k==='17F'||k==='13F'?!open.includes(k)&&!open.includes('course'):!crew&&!park&&!allowed),
+   escalator:run,night:!retail,lift:run?'all':allowed?'A.고객 EV 1':'staff',nightDoor:!retail&&m>=485&&m<last}
  }
  function admit(id,x=A.minute,out=false){
   const m=civil(x),s=shops[id],q=shopState(id,m)
@@ -62,16 +64,16 @@ function create(data,{start=data.start,seed=1286}={}){
  }
  function state(x=A.minute){
   const m=civil(x),retail=m>=630&&m<1200,park=m>=485&&m<last
-  return {text:hh(m),minute:m,retail,escalator:retail,nightDoor:park&&!retail,parking:park,valet:park,cleanup:m>=last||m<365,security:m>=last||m<420,sky:m<390||m>=1170?2:m<440||m>=1050?1:0,
+  return {text:hh(m),minute:m,retail,escalator:m>=620&&m<1235,nightDoor:park&&!retail,parking:park,valet:park,cleanup:m>=last||m<365,security:m>=last||m<420,sky:m<390||m>=1170?2:m<440||m>=1050?1:0,
   phase:m>=last?'야간 순찰':m>=1470?'마지막 출차':m>=1440?'심야 영화':m>=1320?'바 · 영화관':m>=1200?'야간 출입구':m>=1190?'폐점 안내':retail?'영업 중':m>=540?'영화관 개장':'영업 준비'}
  }
- const A={data,seed,shops,staff,shop:shopState,floor,admit,state,duty,hh,
+ const A={data,seed,easy:false,shops,staff,shop:shopState,floor,admit,state,duty,hh,
   get minute(){return civil(elapsed)},get now(){return elapsed},get journey(){return journey},get lastExit(){return last},
   set speed(n){if(n>=0&&n<=64)rate=n},get speed(){return rate},get paused(){return hold},set paused(x){hold=!!x},
   connect(v){journey=v;last=Math.max(1470,v.lastExit);return A},
   count(k,m=A.minute){return {guests:journey?.ledger(m).floors[k]||0,staff:staff.reduce((n,a)=>n+(duty(a,m)===k),0)}},
   seek(x){elapsed=civil(x);A.sync?.(true);return A},
-  advance(dt){if(!hold&&Number.isFinite(dt)&&dt>0){elapsed+=dt*1440*rate/data.seconds;if(Math.abs(elapsed-Math.round(elapsed))<1e-8)elapsed=Math.round(elapsed);A.sync?.(false)}return A.minute}}
+  advance(dt){if(!hold&&Number.isFinite(dt)&&dt>0){const m=civil(elapsed),r=A.easy&&(m>=1188&&m<1235||m>=626&&m<640)?Math.min(rate,.125):rate;elapsed+=dt*1440*r/data.seconds;if(Math.abs(elapsed-Math.round(elapsed))<1e-8)elapsed=Math.round(elapsed);A.sync?.(false)}return A.minute}}
  return A
 }
 const core={create,civil,hh}

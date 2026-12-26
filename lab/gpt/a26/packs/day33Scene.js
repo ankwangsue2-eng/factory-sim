@@ -114,8 +114,12 @@ G.Day33Scene=async function(A,hooks){
   if(g.doors.length&&k!=='7F')for(const p of g.doors)rope(p,min(2.1,p[3]||1.8))
   if(!g.esc.length&&!g.doors.length)for(const p of g.ev)rope([p[0],p[1],PI/2])
   const tint=mat(0x051226,{transparent:true,opacity:0,depthWrite:false,depthTest:false})
-  veil=mesh(scene,keep(new T.PlaneGeometry(2,2)),tint,0,0,0,1,1,1);veil.frustumCulled=false;veil.renderOrder=100
-  tint.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','gl_Position=vec4(position.xy,0.,1.);')}
+  // 불 끈 어둠은 건물 안에만. 화면 전체를 덮으면 낮인데 길과 하늘까지 어두워짐(12/27). 볼록한 기둥의 뒷면만 그려 한 번씩만 덮음
+  const B=(G.PEOPLE_FLOOR?.[k]?.D.boundary||[]).map(p=>[p[0],p[1]]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]),half=L=>{const H=[];for(const p of L){while(H.length>1&&(H.at(-1)[0]-H.at(-2)[0])*(p[1]-H.at(-2)[1])-(H.at(-1)[1]-H.at(-2)[1])*(p[0]-H.at(-2)[0])<=0)H.pop();H.push(p)}H.pop();return H}
+  if(B.length>2){
+   const H=[...half(B),...half(B.slice().reverse())],shape=new T.Shape(H.map(p=>new T.Vector2(p[0],-p[1]))),geo=keep(new T.ExtrudeGeometry(shape,{depth:3.2,bevelEnabled:false}))
+   tint.side=T.BackSide;veil=new T.Mesh(geo,tint);veil.rotation.x=-PI/2;veil.position.y=h;scene.add(veil);veil.frustumCulled=false;veil.renderOrder=100
+  }
  }
  const frVisible=(x,z,y=h)=>{test.center.set(x,y+.8,z);return fr.intersectsSphere(test)}
  function actor(q,t,px){
@@ -183,16 +187,20 @@ G.Day33Scene=async function(A,hooks){
    }
   }
  }
+ // 매장 손님은 닫는 시각에 한꺼번에 사라지지 않고, 하던 일을 마치고 에스컬레이터·승강기로 나감. 다 나갈 때까지(늦어도 35분) 그대로 그림
+ A.crowd=(k,m=A.minute)=>{if(k==='OUT'||!A.data.floors[k])return false;const F=A.floor(k,m);if(F.retail)return true;const H=G.Audit36?.hours(k)[2]||1200;return m>=1200&&m<H+35&&!(m>=H+6&&!G.People6?.live?.sim?.active?.some(a=>a.role==='guest'))}
  function paint(k,R,camera,C){
   if(k!==key)init(k)
   const m=A.minute,F=k==='OUT'?null:A.floor(k,m),list=[]
   camera.updateMatrixWorld();fr.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   for(let fn of items)fn(m)
   for(let r of ropes)r.visible=F.rope||!F.escalator&&g.esc.length>0&&k==='7F'
-  if(veil){veil.material.opacity=(1-F.lights)*.76;veil.visible=veil.material.opacity>.002}
+  if(veil){veil.material.opacity=(1-F.lights)*(A.state(m).sky?.6:.5);veil.visible=veil.material.opacity>.002}
   // 매장 영업 중에는 ci/17의 현장 인원과 층별 행동을 유지한다.
   // 추적 방문객은 계속 같은 여정에서 그리며 마감 이후에는 시간표가 인원을 맡는다.
-  const local=F?.retail&&G.People6?.live?.key===k&&G.People6.live.on
+  // 닫혀 있을 때 들어온 층이 문을 열면(또는 그 반대) 그 층 사람을 다시 부름
+  const L=G.People6?.live;if(L?.key===k&&L.on&&!L.again&&A.crowd(k,m)&&L.sim?.frames?.[k]?.p.closed36&&!G.People6.off){L.again=true;setTimeout(()=>G.Life20.onFloor(k))}
+  const local=A.crowd(k,m)&&G.People6?.live?.key===k&&G.People6.live.on
   if(local)G.Life20.paint(k,R,camera,C)
   if(k!=='OUT')locals(k,m,list,local)
   if(journey)journey.collect(k,m,list,camera,C)
@@ -231,7 +239,7 @@ G.Day33Scene=async function(A,hooks){
   }finally{R.autoClear=clear;R.info.autoReset=reset}
  }
  A.redraw=hooks.redraw
- A.owns=k=>k==='OUT'||!A.floor(k).retail||G.People6?.live?.key!==k
+ A.owns=k=>k==='OUT'||!A.crowd(k)||G.People6?.live?.key!==k
  let stair=0
  A.stairsTime=t=>{if(A.state().escalator)stair=t;return stair}
  A.elevator=(car,id,k,base,floor)=>{

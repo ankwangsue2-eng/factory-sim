@@ -514,7 +514,7 @@ function create(spec,opt={}){
   }
  }
  function auto(){
-  if(!opt.auto||!f||clock<next)return
+  if(!opt.auto||!f||clock<next||f.home36)return
   next=clock+4+rand()*5
   let pool=[],total=0
   for(let a of all){
