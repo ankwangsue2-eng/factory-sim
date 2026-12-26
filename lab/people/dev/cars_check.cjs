@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // 주차장 하루(D46) 합격 검사. 부품 안의 '자리 잡기'는 믿지 않고, 차·사람의 자리만 받아 처음부터 다시 잰다.
-//  node lab/people/dev/cars_check.cjs one                지하 3층 차 한 대(앞으로·뒤로)
+//  node lab/people/dev/cars_check.cjs one                지하 3층 차 한 대(앞으로·뒤로), 지하 2층 발렛 한 대
 //  node lab/people/dev/cars_check.cjs day [시작값 …]      지하 2~5층 하루(기본 시작값 3개, 나란히 돌림)
 //  node lab/people/dev/cars_check.cjs run <시작값> [시간]  한 번만(중간 확인용)
+//  node lab/people/dev/cars_check.cjs shot <시작값> <초> <낼 곳.json>  그 순간의 자리와 지난 40초 지나온 줄(tools/cars_draw.py 가 그림으로)
 const fs=require('fs'),path=require('path'),{fork}=require('child_process')
 const ROOT=path.join(__dirname,'..'),PK=new Function(fs.readFileSync(path.join(ROOT,'src/cars.js'),'utf8')+'\nreturn PARKING')()
 const D=JSON.parse(fs.readFileSync(path.join(ROOT,'data/cars_floor.json'),'utf8'))
@@ -18,7 +19,7 @@ FLOORS.forEach((k,i)=>{const f=D.floors[k],o=rects[i]={y:f.y,f,solid:f.solid.map
   cross:f.cross.map(c=>{const a=c.ux?c.L/2:c.W/2,b=c.ux?c.W/2:c.L/2;return [c.x-a,c.z-b,c.x+a,c.z+b]})}
  // 차로 = 일방통행 가운데 줄에서 양쪽 2.7 m, 거기서 보행로와 횡단보도를 뺀 곳
  o.lane=(x,z)=>f.lines.some(l=>{const a=(x-l.x)*l.ux+(z-l.z)*l.uz,b=Math.abs((x-l.x)*l.uz-(z-l.z)*l.ux);return b<2.7&&a>-2.7&&a<l.L+2.7})&&!f.bands.some(b=>x>=b[0]-.01&&x<=b[2]+.01&&z>=b[1]-.01&&z<=b[3]+.01)&&!o.cross.some(b=>x>=b[0]-.01&&x<=b[2]+.01&&z>=b[1]-.01&&z<=b[3]+.01)&&!f.stalls.some(s=>Math.abs((x-s.x)*s.fx+(z-s.z)*s.fz)<s.d/2&&Math.abs((x-s.x)*s.sx+(z-s.z)*s.sz)<s.w/2)
- o.flow=(x,z,yaw)=>{let ok=false,any=false,worst=0;for(const l of f.lines){const a=(x-l.x)*l.ux+(z-l.z)*l.uz,b=Math.abs((x-l.x)*l.uz-(z-l.z)*l.ux);if(b>2.7||a<-1||a>l.L+1)continue;any=true;const d=Math.sin(yaw)*l.ux+Math.cos(yaw)*l.uz;if(d>-.2)ok=true}return any&&!ok}})
+ o.flow=(x,z,yaw)=>{let ok=false,any=false,worst=0;for(const l of f.lines){const a=(x-l.x)*l.ux+(z-l.z)*l.uz,b=Math.abs((x-l.x)*l.uz-(z-l.z)*l.ux);if(b>2.7||a<-7||a>l.L+1)continue;any=true;const d=Math.sin(yaw)*l.ux+Math.cos(yaw)*l.uz;if(d>-.2)ok=true}return any&&!ok}})
 function check(S,seconds,opt={}){
  const DT=.25,R={겹침_차끼리:0,겹침_기둥벽:0,겹침_차사람:0,겹침_사람끼리:0,역주행:0,엉킴60초:0,순간이동:0,횡단보도밖차로m:0,횡단보도안멈춤:0,미끄러짐:0,과속:0,앞차2m안:0}
  const M={가장긴멈춤:0,가장가까운앞차:99,가장작은회전반지름:99,뒤로간거리최대:0,사람가장가까이:99,차가장가까이:99,걸은거리m:0,달린거리m:0},note={}
@@ -46,11 +47,11 @@ function check(S,seconds,opt={}){
      const fwd=Math.abs(PK.wrap(dir-h))<1.5
      if(Math.abs(c.k)>.05){const rad=Math.hypot(1/Math.abs(c.k)+k.tw/2,k.wb);if(rad<M.가장작은회전반지름)M.가장작은회전반지름=rad}
      const fl=rects.findIndex(r=>Math.abs(r.y-c.y)<.03)
-     if(fwd){back.set(c.id,0);if(fl>=0&&rects[fl].flow(c.x,c.z,c.yaw)&&!(c.state==='in'&&c.path.len-c.s<9)&&!(c.state==='out'&&c.s<9))say('역주행',`차 ${c.id} (${c.x.toFixed(1)},${c.z.toFixed(1)}) ${c.stall.f.key}${c.stall.id}`)}
+     if(fwd){back.set(c.id,0);if(fl>=0&&rects[fl].flow(c.x,c.z,c.yaw)&&!(c.state!=='out'&&c.path.len-c.s<9)&&!(c.state!=='in'&&c.s<9))say('역주행',`차 ${c.id} (${c.x.toFixed(1)},${c.z.toFixed(1)}) ${c.stall.f.key}${c.stall.id}`)}
      else{const v=(back.get(c.id)||0)+d;back.set(c.id,v);if(v>M.뒤로간거리최대)M.뒤로간거리최대=v}
     }
    }
-   const s=c.state==='in'||c.state==='out'
+   const s=c.state==='in'||c.state==='out'||c.state==='move'
    if(s&&q&&Math.hypot(c.x-q.x,c.z-q.z)<.012){const w=(still.get(c.id)||0)+DT;still.set(c.id,w);if(w>M.가장긴멈춤)M.가장긴멈춤=w;if(w>60&&w-DT<=60)say('엉킴60초',`차 ${c.id} ${Math.round(at)}초 (${c.x.toFixed(0)},${c.z.toFixed(0)}) ${c.stall.f.key} ${c.state} ${c.why||''}`)}else still.set(c.id,0)
    prev.set(c.id,{x:c.x,z:c.z,yaw:c.yaw,gear:c.gear})
   }
@@ -62,7 +63,7 @@ function check(S,seconds,opt={}){
     const m=sat(a,b);if(m>.004){const key=a.car.id<b.car.id?a.car.id+'-'+b.car.id:b.car.id+'-'+a.car.id;if(!pairs.has(key)){pairs.add(key);say('겹침_차끼리',`${key} ${Math.round(at)}초 ${m.toFixed(2)} m (${a.x.toFixed(1)},${a.z.toFixed(1)}) ${a.car.state}/${b.car.state}`)}}
     if(-m<M.차가장가까이)M.차가장가까이=Math.max(0,-m)
     // 같은 줄 앞차와 틈(둘 다 앞으로 가는 중)
-    const ca=a.car,cb=b.car;if((cb.state==='in'||cb.state==='out')&&ca.gear>0&&cb.gear>0&&a.s*b.s+a.c*b.c>.94){const dx=b.x-a.x,dz=b.z-a.z,u=dx*a.s+dz*a.c,v=Math.abs(dx*a.c-dz*a.s);if(u>0&&v<a.w+b.w-.2){const g=u-a.l-b.l;if(g<M.가장가까운앞차)M.가장가까운앞차=g;if(g<1.95)say('앞차2m안',`${ca.id}→${cb.id} ${g.toFixed(2)} m (${a.x.toFixed(0)},${a.z.toFixed(0)}) ${ca.state}/${cb.state}`)}}}
+    const ca=a.car,cb=b.car;if((cb.state==='in'||cb.state==='out'||cb.state==='move')&&ca.gear>0&&cb.gear>0&&a.s*b.s+a.c*b.c>.94){const dx=b.x-a.x,dz=b.z-a.z,u=dx*a.s+dz*a.c,v=Math.abs(dx*a.c-dz*a.s);if(u>0&&v<a.w+b.w-.2){const g=u-a.l-b.l;if(g<M.가장가까운앞차)M.가장가까운앞차=g;if(g<1.95)say('앞차2m안',`${ca.id}→${cb.id} ${g.toFixed(2)} m (${a.x.toFixed(0)},${a.z.toFixed(0)}) ${ca.state}/${cb.state}`)}}}
    const fl=rects.findIndex(r=>Math.abs(r.y-a.y)<.03);if(fl<0)continue
    const r=rects[fl],pts=[];for(const u of [-1,-.5,0,.5,1])for(const v of [-1,0,1])if(u===1||u===-1||v)pts.push([a.x+a.s*a.l*u+a.c*a.w*v,a.z+a.c*a.l*u-a.s*a.w*v])
    for(const o of r.solid){if(a.x+3.6<o.x0||a.x-3.6>o.x1||a.z+3.6<o.z0||a.z-3.6>o.z1)continue
@@ -107,7 +108,15 @@ if(require.main===module){
   for(const mode of [0,1])for(const kind of [0,1,2,3]){
    const S=PK.create(D,{seed:7+kind,plan:[{t:1,floor:'B3',kind,mode,n:1+kind,stay:120}]});let seen=0
    const r=check(S,2400,{done:s=>{if(s._.cars.length)seen=1;return seen&&!s._.cars.length}});print(r,`지하 3층 한 대 · ${KINDS[kind].n} · ${mode?'뒤로 주차':'앞으로 주차'} · ${Math.round(S.time)}초`);ok&&=pass(r)&&r.나간차===1}
+  for(const kind of [0,1,2,3]){
+   const S=PK.create(D,{seed:17+kind,plan:[{t:40,floor:'B2',kind,n:1+kind,stay:300}]});let seen=0
+   const r=check(S,3600,{done:s=>{if(s._.cars.length)seen=1;return seen&&!s._.cars.length}});print(r,`지하 2층 발렛 한 대 · ${KINDS[kind].n} · ${Math.round(S.time)}초 · 열쇠 받음 ${S.log['열쇠 받음']||0} 돌려줌 ${S.log['열쇠 돌려줌']||0}`);ok&&=pass(r)&&r.나간차===1&&S.log['열쇠 돌려줌']===1}
   console.log(ok?'\n합격':'\n불합격');process.exitCode=ok?0:1
+ }else if(cmd==='shot'){
+  const S=PK.create(D,{seed:+rest[0]||1226}),T=+rest[1]||14400,trail={},walk={};S.step(T-40)
+  for(let t=0;t<40;t+=.5){S.step(.5);for(const c of S._.cars)if(['in','out','move'].includes(c.state)){const b=box(c);(trail[c.id]??=[]).push([+b.x.toFixed(2),+b.z.toFixed(2),+c.y.toFixed(2)])}
+   for(const f of S._.F)for(const p of f.peds)(walk[p.id]??=[]).push([+p.x.toFixed(2),+p.z.toFixed(2),f.key])}
+  fs.writeFileSync(rest[2],JSON.stringify({time:S.time,cars:S.cars(),people:S.people(),trail,walk}));console.log('차',S.cars().length,'사람',S.people().length)
  }else if(cmd==='run'||cmd==='child'){
   const seed=+rest[0]||1,h=+rest[1]||13.2,stay=+rest[2]||1,S=PK.create(D,{seed,stay})
   const r=check(S,h*3600,{done:s=>s.time>8.7*3600&&!s._.cars.length&&!s.street})
