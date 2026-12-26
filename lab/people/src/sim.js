@@ -419,17 +419,28 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const q of f.rooms)if((sum-=weight(q))<0)return q
    return f.rooms.at(-1)
  }
- // 매장 입구 앞뒤 2 m 안에는 지나는 사람을 서넛까지만: 넘으면 2.3~3.8 m 밖에서 잠깐 섬(나오는 사람이 먼저 빠짐). 길어도 9초
+ // 매장 입구 앞뒤 2 m 안에는 지나는 사람을 서넛까지만: 3.8 m 밖에서 들어갈 차례를 받고(받은 사람도 셈), 차면 그 자리에서 잠깐 섬(나오는 사람이 먼저 빠짐). 길어도 14초.
+ // 이미 셋이 기다리면 구경·거닐기 손님은 다른 데로 감
  const GATE9=3,passing6=a=>a.role==='guest'&&(a.goal&&!a.wait9||a.state==='view'||a.state==='rest'||a.state==='chat')
- function countGates(f){for(const g of f.gates)g.n=0;if(f.gates.length)for(const a of active)if(a.f===f&&passing6(a))for(const g of f.gates)if(dsq(a.x-g.x,a.y-g.z)<4)g.n++}
+ function countGates(f){
+   if(!f.gates.length)return
+   for(const g of f.gates)g.n=g.wait=0
+   for(const a of active)if(a.f===f){
+     if(a.wait9)a.wait9.wait++
+     if(!passing6(a))continue
+     for(const g of f.gates){const d=dsq(a.x-g.x,a.y-g.z);if(d<4){g.n++;if(a.pass9===g)a.pass9t=0}else if(a.pass9===g&&time<a.pass9t&&d<16)g.n++}
+   }
+ }
  function holdAtGate(a){
    const f=a.f;a.door9=false;if(!f.gates.length||a.role!=='guest')return false
    for(const g of f.gates){const dx=g.x-a.x,dz=g.z-a.y,d=dx*dx+dz*dz;if(d<12)a.door9=true;if(d<5.3||d>14.4)continue
-     if(a.wait9===g){if(g.n>=GATE9&&time<a.wait9t)return true;a.wait9=null;a.pass9=g;a.pass9t=time+6;g.n++;return false}
-     if(g.n<GATE9||a.pass9===g&&time<a.pass9t)continue
-     const vx=a.x-a.lx9,vz=a.y-a.ly9,v=Math.hypot(vx,vz);if(!(v>.02&&vx*dx+vz*dz>.55*v*Math.sqrt(d)))continue
-     const gx=a.goal[0]-a.x,gz=a.goal[1]-a.y;if(gx*dx+gz*dz<.5*d)continue // 갈 곳이 문 너머일 때만
-     a.wait9=g;a.wait9t=time+3+6*random();inc(stats.events,'입구에서 비켜 기다림');return true}
+     if(a.wait9===g){if(g.n>=GATE9&&time<a.wait9t||g.n>GATE9&&time<a.wait9t+5)return true;a.wait9=null;a.pass9=g;a.pass9t=time+5;g.n++;return false}
+     if(a.pass9===g&&time<a.pass9t)continue
+     const vx=a.x-a.lx9,vz=a.y-a.ly9,v=Math.hypot(vx,vz);if(!(v>.02&&vx*dx+vz*dz>.8*v*Math.sqrt(d)))continue
+     const gx=a.goal[0]-a.x,gz=a.goal[1]-a.y;if(gx*dx+gz*dz<.25*d)continue
+     if(g.n<GATE9){a.pass9=g;a.pass9t=time+5;g.n++;continue}
+     if(g.wait>=3&&(a.state==='browse'||a.state==='stroll')&&!(time<a.turn9)){a.turn9=time+12;release(a);a.trip=null;inc(stats.events,'붐벼서 다른 데로');walk(a);return false}
+     a.wait9=g;g.wait++;a.wait9t=time+3+6*random();inc(stats.events,'입구에서 비켜 기다림');return true}
    a.wait9=null;return false
  }
  function plan(a,why){
