@@ -95,6 +95,11 @@ if(hall){const w={};w.window=w;new Function('window','THREE',fs.readFileSync(hal
  const take=(k,o={},m=1,pick=null)=>H.build(k,o).parts.filter(p=>!pick||pick(p)).map(p=>{const V3=(a,i)=>[a[i*3],a[i*3+1],a[i*3+2]],n=p.position.length/3,g={P:[],N:[],C:[],I:Array.from(p.index),m,clear:null};for(let i=0;i<n;i++){g.P.push(V3(p.position,i));g.N.push(V3(p.normal,i));g.C.push(V3(p.color,i))}return g})
  const far=(L,cell)=>L.map(g=>{const id=new Map(),o={...g,P:[],N:[],C:[],I:[]},at=i=>{const k=g.P[i].map(v=>round(v/cell)).join()+'|'+g.N[i].map(v=>round(v*.8)).join();if(!id.has(k)){id.set(k,o.P.length);o.P.push(g.P[i].map(v=>round(v/cell)*cell));o.N.push(g.N[i]);o.C.push(g.C[i])}return id.get(k)},see=new Set();for(let i=0;i<g.I.length;i+=3){const [a,b,c]=[at(g.I[i]),at(g.I[i+1]),at(g.I[i+2])],P=o.P,e=x=>P[x].join();if(e(a)===e(b)||e(b)===e(c)||e(a)===e(c))continue;const q=[e(a),e(b),e(c)].sort().join(';');if(see.has(q))continue;see.add(q);o.I.push(a,b,c)}return o})
  const three=(id,L,a,b)=>item(id,[L,far(L,a),far(L,b)])
+ const chairOf={seat:.445,back:.849,width:.42,backZ:-.165,thickness:.104,color:'#ffffff'}
+ three('coat',take('coat',chairOf,5),.035,.085);three('puffer',take('shortPuffer',chairOf,5),.035,.085)
+ for(const k of [1,2,3])three('tissue'+k,take('tissue'+k),.012,.03);three('ring',take('waterRing').map(g=>({...g,clear:.30})),.01,.03);three('sign',take('cleanSign'),.02,.05);three('cloth',take('cloth'),.02,.05);three('call',take('callBoard',{number:88,lit:false}),.02,.05)
+ // 번호판 숫자: 십의 자리·일의 자리를 따로 떼어 번호마다 둘을 붙임
+ {const dg=n=>take('callBoard',{number:n,lit:true},7,p=>/digits/.test(p.group)),box=dg(88)[0].P.map(p=>p[0]),mid=(Math.min(...box)+Math.max(...box))/2;for(let d=0;d<10;d++)for(const [u,n] of [['t',d*10],['o',d]]){const L=dg(n).map(g=>({...g,I:g.I.filter((_,i)=>{const k=i-i%3,x=(g.P[g.I[k]][0]+g.P[g.I[k+1]][0]+g.P[g.I[k+2]][0])/3;return (x<mid)===(u==='t')})}));item('n'+u+d,[L,L,L])}}
  three('bag',take('handbag',{seat:.445,back:.849,color:'#ffffff'},5),.03,.075);three('pack',take('backpack',{seat:.445,back:.849,color:'#ffffff'},5),.035,.08)
  three('bell',[...take('pager',{lit:false},2,p=>p.group!=='signal'),...take('pager',{lit:false},5,p=>p.group==='signal').map(g=>({...g,m:5,C:g.C.map(()=>[1,1,1])}))],.012,.03)
 }
