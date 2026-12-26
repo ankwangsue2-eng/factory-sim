@@ -2004,6 +2004,9 @@ function drawStage(){
  updateCamera()
  window.CINEMA?.outside();window.ANS_CLOSE195?.sync();trees.view(target.x,target.z,size)
  R.info.reset();let refresh=R.shadowMap.needsUpdate
+ if(streetOn26&&typeof road26!=='undefined'&&road26&&road26.day!==day){
+  road26.day=day;road26.light(state.light,sun,ambient)
+ }
  if(typeof road26!=='undefined'&&road26?.select)road26.select(size,frustum,target)
  R.setRenderTarget(rt);R.clear();vista26.paint(S,cam,R)
  shared.mpp.value=size/rt.height;shared.light.value=state.light
@@ -2965,6 +2968,9 @@ for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합�
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r86'/* r86 합침 */
 for(const k of ['commons', 'parking'])if(PACK26[k])PACK26[k]+='r87'/* r87 합침 */
 PACK26.cars26='c8';for(const k of ['parking','plaza','building'])PACK26[k]=packV26(k)+'c8'/* 12/26 차 25종(기본 꺼짐) */
+// 거리만 따로 켬. 주소에 cars=1 만 있으면 종전 지하 주차장만 사용한다.
+const streetOn26=/[?&]people=1(&|$)/.test(location.search)
+if(streetOn26)for(const k of ['plaza','cars26','street','streetView','streetFoot'])PACK26[k]=packV26(k)+'st27c'
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
@@ -3507,6 +3513,10 @@ async function loadExterior(){
  })()
  await Loader18.load('mannequin26').catch(e=>console.warn('[mannequin26] original displays',e))
  await Promise.all([plate11.ready,Loader18.run(direct?'발렛':'외부',['grounds','building','plaza','commons','people'])])
+ if(streetOn26&&!direct){
+  await Loader18.run('거리',['cars26','street','streetView','people6','streetFoot'])
+  await Street26.init(D)
+ }
  // Initialise even the empty walker buffer before the first exterior frame.
  if(!rigI){pushRig();cast.visible=false}
  if(direct)await vista26.load();else{await Promise.all([vista26.load(),(async()=>{await loadArt18('street');await R19Art.open('street')})()])}
