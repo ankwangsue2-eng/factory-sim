@@ -1,7 +1,7 @@
 # 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-printf '%s\n' 17 1 2 16 22 0 3 4 | xargs -P4 -I{} sh -c 'node tools/people_floor.cjs 7F --minutes 10 --from {} --seeds $(({}+1)) --log > out/s{}.txt 2>&1; grep -aE "시작값|^lock" out/s{}.txt | cut -c1-600; sed -i "/^쟁반/d" out/s{}.txt'
-printf '%s\n' 6 7 8 9 10 11 12 13 | xargs -P4 -I{} sh -c 'node tools/people_floor.cjs 7F --minutes 10 --from {} --seeds $(({}+1)) --log > out/s{}.txt 2>&1; grep -aE "시작값|^lock" out/s{}.txt | cut -c1-600; sed -i "/^쟁반/d" out/s{}.txt'
-printf '%s\n' 5 14 15 18 19 20 21 23 | xargs -P4 -I{} sh -c 'node tools/people_floor.cjs 7F --minutes 10 --from {} --seeds $(({}+1)) --log > out/s{}.txt 2>&1; grep -aE "시작값|^lock" out/s{}.txt | cut -c1-600; sed -i "/^쟁반/d" out/s{}.txt'
-sh tools/people_center_many.sh out 600 1F:121921 1F:77 1F:5 1F:2024 7F:121921 7F:77 1F:31 6F:77
-sh tools/people_center_many.sh out 600 4F:121921 4F:77 4F:5 5F:77 5F:5 5F:2024 6F:5 8F:77
-printf '%s\n' 1F 2F 3F 4F 5F 6F B1 8F 11F 16F | xargs -P4 -I{} node tools/people_floor.cjs {} --minutes 10 --seeds 2 --ci
+sh tools/people_center_many.sh out 600 1F:77 1F:2024 6F:77 1F:121921
+sh tools/people_center_many.sh out 600 1F:5 1F:31 7F:121921 7F:77
+sh tools/people_center_many.sh out 600 7F:5 7F:2024 6F:5 6F:121921
+sh tools/people_center_many.sh out 600 4F:121921 4F:77 4F:5 4F:2024
+sh tools/people_center_many.sh out 600 5F:121921 5F:77 5F:5 5F:2024
+sh tools/people_center_many.sh out 600 8F:121921 8F:77 8F:5 8F:2024
