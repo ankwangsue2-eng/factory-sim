@@ -3,7 +3,7 @@
    쟁반·그릇·컵·숟가락은 GLB(C01·C02·C04)에서, 의자는 packs/market.js 를 화면 없이 돌려 게임이 그리는 꼭짓점 그대로 뽑음.
    점 하나 16바이트(props6 와 같은 틀). 재질 칸에 '먹으면 줄어드는 차례'를 같이 적어, 그리는 쪽이 남은 양(0~1) 하나로 국물 높이·건더기 수를 정함. */
 const fs=require('fs'),path=require('path'),zlib=require('zlib'),vm=require('vm')
-const [out,dir,hall]=process.argv.slice(2);if(!dir){console.log('쓰기: node tools/food_pack.cjs <결과.js> <propsBCD 폴더> [hall26.js]');process.exit(2)}
+const [out,dir,hall,food4]=process.argv.slice(2);if(!dir){console.log('쓰기: node tools/food_pack.cjs <결과.js> <propsBCD 폴더> [hall26.js] [foods26.js]');process.exit(2)}
 const RANGE=1.2,V=[],I=[],items={},{sin,cos,PI,min,max,abs,round,hypot}=Math
 const oct=n=>{const l=abs(n[0])+abs(n[1])+abs(n[2])||1;let x=n[0]/l,y=n[1]/l;if(n[2]<0)[x,y]=[(1-abs(y))*(x<0?-1:1),(1-abs(x))*(y<0?-1:1)];return [x,y].map(v=>round((v*.5+.5)*255))}
 /* 덩이 = {P,N,C(밝기 그대로인 색),U,I,m(재질 0~7),clear(비치면 짙기 0~1),code}
@@ -20,7 +20,7 @@ function glb(f){const b=fs.readFileSync(f),n=b.readUInt32LE(12),j=JSON.parse(b.s
   if(nd.mesh!=null)for(const p of j.meshes[nd.mesh].primitives){const M=j.materials[p.material]||{},F=M.pbrMetallicRoughness||{},bf=F.baseColorFactor||[1,1,1,1],P=acc(p.attributes.POSITION).map(rot),N=acc(p.attributes.NORMAL).map(rot),C=acc(p.attributes.COLOR_0),U=acc(p.attributes.TEXCOORD_0),ix=acc(p.indices).map(v=>v[0]),rough=F.roughnessFactor??.8
    const m=(F.metallicFactor??0)>.5?4:rough<.3?3:rough<.5?2:rough<.7?1:0,clear=M.alphaMode==='BLEND'?bf[3]:null,id=new Map(),up=[],w=P.map(v=>{const k=v.map(x=>x.toFixed(5)).join();if(!id.has(k)){id.set(k,up.length);up.push(up.length)}return id.get(k)}),f=v=>{while(up[v]!==v)v=up[v]=up[up[v]];return v}
    for(let i=0;i<ix.length;i+=3){up[f(w[ix[i+1]])]=f(w[ix[i]]);up[f(w[ix[i+2]])]=f(w[ix[i]])}
-   const G=new Map();for(let i=0;i<ix.length;i+=3){const r=f(w[ix[i]]);if(!G.has(r))G.set(r,{P:[],N:[],C:[],U:[],I:[],m,clear,see:new Map()});const g=G.get(r);for(let e=0;e<3;e++){const v=ix[i+e];if(!g.see.has(v)){g.see.set(v,g.P.length);g.P.push([-P[v][0],P[v][1],P[v][2]]);g.N.push([-N[v][0],N[v][1],N[v][2]]);g.C.push(C[v].slice(0,3).map((c,k)=>c*bf[k]));g.U.push(U[v])}g.I.push(g.see.get(v))}}
+   const G=new Map();for(let i=0;i<ix.length;i+=3){const r=f(w[ix[i]]);if(!G.has(r))G.set(r,{P:[],N:[],C:[],U:[],I:[],m,clear,see:new Map()});const g=G.get(r);for(let e=0;e<3;e++){const v=ix[i+e];if(!g.see.has(v)){g.see.set(v,g.P.length);g.P.push([-P[v][0],P[v][1],P[v][2]]);g.N.push([-N[v][0],N[v][1],N[v][2]]);g.C.push(C[v].slice(0,3).map((c,k)=>c*bf[k]));g.U.push([.99,.99])}g.I.push(g.see.get(v))}}
    const L=S[nd.name]||(S[nd.name]=[]);L.at=[-t[0],t[1],t[2]];for(const g of G.values())L.push(info(g))}
   for(const c of nd.children||[])walk(c)};for(const k of sc.nodes)walk(k)}
  return R}
@@ -98,6 +98,16 @@ if(hall){const w={};w.window=w;new Function('window','THREE',fs.readFileSync(hal
  three('bag',take('handbag',{seat:.445,back:.849,color:'#ffffff'},5),.03,.075);three('pack',take('backpack',{seat:.445,back:.849,color:'#ffffff'},5),.035,.08)
  three('bell',[...take('pager',{lit:false},2,p=>p.group!=='signal'),...take('pager',{lit:false},5,p=>p.group==='signal').map(g=>({...g,m:5,C:g.C.map(()=>[1,1,1])}))],.012,.03)
 }
+// ───── 음식 더(foods26.js): 그릇과 내용물이 나뉜 것에서 음식 자리만 떼어 우리 쟁반에 올림. 남은 양 4단계 = 물건 넷
+let art=null
+if(food4){const w={};w.window=w;new Function('window','THREE',fs.readFileSync(food4,'utf8'))(w,undefined);const F=w.Foods26,{execFileSync}=require('child_process'),t=out+'.webp'
+ fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(t,Buffer.from(F.atlases[0].split(',')[1],'base64'));execFileSync('python3',['-c','import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").resize((512,512),Image.LANCZOS).save(sys.argv[1],"WEBP",quality=82,method=6)',t]);art='data:image/webp;base64,'+fs.readFileSync(t).toString('base64');fs.unlinkSync(t)
+ const split=p=>{const n=p.position.length/3,V3=(a,i)=>[a[i*3],a[i*3+1],a[i*3+2]],id=new Map(),up=[],f=v=>{while(up[v]!==v)v=up[v]=up[up[v]];return v},w=[];for(let i=0;i<n;i++){const k=V3(p.position,i).map(v=>v.toFixed(5)).join();if(!id.has(k)){id.set(k,up.length);up.push(up.length)}w.push(id.get(k))}
+  for(let i=0;i<p.index.length;i+=3){up[f(w[p.index[i+1]])]=f(w[p.index[i]]);up[f(w[p.index[i+2]])]=f(w[p.index[i]])}
+  const G=new Map();for(let i=0;i<p.index.length;i++){const v=p.index[i],r=f(w[v]);if(!G.has(r))G.set(r,{P:[],N:[],C:[],U:[],I:[],m:1,clear:null,see:new Map()});const g=G.get(r);if(!g.see.has(v)){g.see.set(v,g.P.length);g.P.push(V3(p.position,v));g.N.push(V3(p.normal,v));g.C.push(V3(p.color,v));g.U.push([Math.min(.98,p.uv[v*2]),p.uv[v*2+1]])}g.I.push(g.see.get(v))}return [...G.values()].map(info)}
+ for(const [id,key,k] of [['skewers','skewers',.80],['bibimbap','bibimbap',.92]]){const lods=['near','near','far'].map(lod=>{const fix=split(F.buildFixed(key,{lod}).parts[0]).filter(g=>g.wide<.3),ar=g=>(g.hi[0]-g.lo[0])*(g.hi[2]-g.lo[2]),dish=fix.reduce((a,b)=>ar(b)>ar(a)?b:a),inD=g=>g.mid[0]>dish.lo[0]&&g.mid[0]<dish.hi[0]&&g.mid[2]>dish.lo[2]&&g.mid[2]<dish.hi[2],put4=L=>L.map(g=>info({...g,P:g.P.map(p=>[BOWL[0]-(p[0]-dish.mid[0])*k,.0205+(p[1]-dish.lo[1])*k,BOWL[2]-(p[2]-dish.mid[2])*k])}));return {fix:put4(fix.filter(inD)),stage:[0,1,2,3].map(s=>put4(split(F.buildContents(key,s,{lod}).parts[0]).filter(inD)))}})
+  for(let s=0;s<4;s++)item('dish_'+id+(s?'_'+s:''),lods.map(o=>[...o.fix,...o.stage[s]]),{deep:0,narrow:1,stages:4})}
+}
 // ───── 의자: 게임이 그리는 그대로
 const {sandbox,patch,read}=require('./people_touch.cjs')
 ;(async()=>{
@@ -109,7 +119,7 @@ const {sandbox,patch,read}=require('./people_touch.cjs')
  // 줄별로 모아 차이만
  const nv=V.length,cols=[];for(let c=0;c<11;c++){const wide=c<5,a=new Uint8Array(nv),b=new Uint8Array(wide?nv:0);let p=0;for(let i=0;i<nv;i++){const d=(V[i][c]-p)&(wide?65535:255);p=V[i][c];a[i]=d&255;if(wide)b[i]=d>>8&255}cols.push(a,b)}
  const ni=I.length,z=[0,1,2].map(()=>new Uint8Array(ni));let p=0;for(let i=0;i<ni;i++){const d=I[i]-p;p=I[i];const u=(d<<1)^(d>>31);z[0][i]=u&255;z[1][i]=u>>8&255;z[2][i]=u>>16&255}
- const raw=Buffer.concat([...cols,...z].map(u=>Buffer.from(u))),bin=zlib.deflateSync(raw,{level:9}),js='/* 푸드홀 물건 자료 — tools/food_pack.cjs 가 만듦(손으로 고치지 않음) */\nglobalThis.FOODS6_DATA='+JSON.stringify({v:1,range:RANGE,nv,ni,bowl:BOWL,items,bin:bin.toString('base64')})+';\n'
+ const raw=Buffer.concat([...cols,...z].map(u=>Buffer.from(u))),bin=zlib.deflateSync(raw,{level:9}),js='/* 푸드홀 물건 자료 — tools/food_pack.cjs 가 만듦(손으로 고치지 않음) */\nglobalThis.FOODS6_DATA='+JSON.stringify({v:1,range:RANGE,nv,ni,bowl:BOWL,items,atlas:art,bin:bin.toString('base64')})+';\n'
  fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,js)
  for(const k in items)console.log(k.padEnd(18),items[k].l.map(r=>r.map(q=>q[1]+(q[2]?'비침':'')).join('+')).join(' / '))
  console.log(`점 ${nv} · 세모 ${ni/3} · 파일 ${(js.length/1024).toFixed(0)} KB (압축 ${(zlib.gzipSync(js).length/1024).toFixed(0)} KB) · 의자 ${ch.length}개`,lo.map(v=>+v.toFixed(3)),hi.map(v=>+v.toFixed(3)))
