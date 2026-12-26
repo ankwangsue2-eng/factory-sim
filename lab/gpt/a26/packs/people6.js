@@ -3627,7 +3627,8 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
  // 무엇을 하러 집나: 담기 / 손에 들고 감 / 보고 놓기
  X.want=(a,s)=>{if(a.role!=='guest')return 'feel';const b=box(a);if(b)return b.items.length<b.cap&&S.random()<cfg.buy?'bag':'back'
   if(a.trip?.buy&&!a.hand7&&itemized(a.trip.room)&&(a.trip.left<=0||S.random()<(F.retail?.85:.6))&&oneHand(s,a))return 'carry';return a.carry6?.some(q=>q.how==='hand'&&q.side<0)?'back':null}
- const oneHand=(s,a)=>s.lift&&s.size[0]<=.12&&s.size[1]<=.34&&!gripOf(s.size.map(v=>v/a.stature),1).two&&freeSide(a)
+ const tiny=s=>F.retail&&Math.max(...s.size)<.07 // 손에 들어도 안 보이는 단추·꼬리표 조각은 안 삼
+ const oneHand=(s,a)=>s.lift&&!tiny(s)&&s.size[0]<=.12&&s.size[1]<=.34&&!gripOf(s.size.map(v=>v/a.stature),1).two&&freeSide(a)
  const sideTaken=(a,s)=>!!a.carry6?.some(q=>q.side===s&&(q.how==='hand'||q.how==='cup'||q.how==='forearm'||q.how==='umbrella')||q.strap&&s===q.side)||!!a.hand7&&a.hand7.side===s
  const freeSide=a=>!sideTaken(a,-1)?-1:!sideTaken(a,1)?1:0,cartable=a=>!a.hand7&&!a.carry6?.some(q=>q.how==='cup'||q.how==='forearm'||q.how==='umbrella')&&!((a.carry6||[]).filter(q=>q.how==='hand').length>1),empty=a=>!sideTaken(a,-1)&&!sideTaken(a,1)
  X.pick=(a,s)=>{const b=box(a);if(b&&b.kind==='cart'){const c=b,p=cart.slot(c,c.items.length);return {bag:false,one:false,into:spotOf(c.obj,p[0]*.6,.93,p[2]+.02)}}return b?{bag:true}:null}
@@ -3839,7 +3840,7 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   door=X.door=typeof createDoors6==='function'?createDoors6({S,f,moving,ground:G,run,hand,sideTaken,lanes,say,tidy,gone,slide:cart?.slide,get now(){return now}}):null}
  // 2~6층 매장: 집은 물건 가운데 한 손에 드는 것은 들고 계산대로 감(카트·바구니·기계·유리문 없음)
  let must=false // 살 사람이 마지막까지 못 골랐으면 한 손에 드는 것 가운데서 고르게 함
- function retail(){const t=S.touch,b=t?.begin,p=t?.pick;if(!b)return;t.pick=(x,z,o)=>p(x,z,must?{...o,ok:s=>s.lift&&s.size[0]<=.12&&s.size[1]<=.34&&(!o.ok||o.ok(s))}:o);t.begin=(s,id,at,o={})=>{const a=S.roster[id-1];return b(s,id,at,o.end==='back'&&!sideTaken(a,1)&&X.want(a,s)==='carry'?{...o,end:'carry',bag:sideTaken(a,-1),one:true}:o)}}
+ function retail(){const t=S.touch,b=t?.begin,p=t?.pick;if(!b)return;t.pick=(x,z,o)=>p(x,z,must?{...o,ok:s=>s.lift&&!tiny(s)&&s.size[0]<=.12&&s.size[1]<=.34&&(!o.ok||o.ok(s))}:o);t.begin=(s,id,at,o={})=>{const a=S.roster[id-1];return b(s,id,at,o.end==='back'&&!sideTaken(a,1)&&X.want(a,s)==='carry'?{...o,end:'carry',bag:sideTaken(a,-1),one:true}:o)}}
  X.bagLow=k=>({...cfg.low,A01_paper_large:.406,A04_fold_tote:.462,A05_cake:.277}[k]||.40)
  X.init=()=>{
   lanes.forEach((s,i)=>{if(i%2===0&&i<9)return;s.shut=true;const c=s.cash;c.away7=true
