@@ -124,7 +124,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
    let ux=x,uz=z;if(!open(x,z)){m.wait+=.125;let ok=false
     if(m.wait>1.5&&m.face==null){const w=atan2(x,z),k=m.side||=random()<.5?1:-1;for(const u of [.5,-.5,.95,-.95,1.4,-1.4]){const p=sin(w+u*k),q=cos(w+u*k);if(V.free(a.x+p*s,a.y+q*s,.265)&&open(p,q)){ux=p;uz=q;ok=true;if(u<0)m.side=-k;break}}}
     if(!ok)continue}
-   if(m.face==null)a.a=atan2(ux,uz);a.x+=ux*s;a.y+=uz*s;V.insert(a)}}
+   let k6=1;if(m.face==null){const o=arc(atan2(ux,uz)-a.a);k6=headStep6(o);a.a+=clamp(o,-TURN6,TURN6)}a.x+=ux*s*k6;a.y+=uz*s*k6;V.insert(a)}}
  // ───── 직원 카드문: 카드 → 삑 → 손잡이를 당기거나 밀고 지나감 → 저절로 닫힘
  const hinge=q=>q.hu??q.leaf*(q.w/2-.042)
  const leafAt=(q,th,r,off,y)=>{const c=cos(th),s=sin(th),h=hinge(q),t=h-q.leaf*r*c+q.leaf*off*s,n=r*s+off*c,p=at(q,t,n);return [p[0],G+y,p[1]]}

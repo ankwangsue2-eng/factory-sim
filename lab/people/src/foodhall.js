@@ -166,11 +166,12 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
    log('의자',[c.i,u<p?(c.next).toFixed(2):'그대로',a.id])}}
  // 참이면 그 사람은 이번 걸음에 서 있음(의자 넣는 중, 쟁반 더미 드는 중)
  api.hold=(a,time)=>{const t=a.tuck6
-  if(t){const c=t.c;a.a+=max(-.6,min(.6,arc(Math.atan2(c.x-a.x,c.z-a.y)-a.a)));const n=F.nav
-   if(!t.go){const v=max(.52,t.from+c.d/2+.33),x=c.x+c.back[0]*v,z=c.z+c.back[1]*v,d=hypot(x-a.x,z-a.y),h=min(d,.10)
+  if(t){const c=t.c,n=F.nav,face=w=>{const o=arc(w-a.a);a.a+=max(-TURN6,min(TURN6,o));return headStep6(o)}
+   if(t.go)face(Math.atan2(c.x-a.x,c.z-a.y))
+   if(!t.go){const v=max(.52,t.from+c.d/2+.33),x=c.x+c.back[0]*v,z=c.z+c.back[1]*v,d=hypot(x-a.x,z-a.y),far=d>.17,k6=face(far?Math.atan2(x-a.x,z-a.y):Math.atan2(c.x-a.x,c.z-a.y)),h=min(d,far?.12*k6:.03) // 멀면 몸을 돌려 걸어가고, 다 와서는 의자를 보며 반걸음씩
     if(d<.02){t.go=time;return true}
-    let X=a.x+(x-a.x)/d*h,Z=a.y+(z-a.y)/d*h;if(!n.free(X,Z,.256)){X=a.x+c.back[0]*.09;Z=a.y+c.back[1]*.09} // 모서리에 걸리면 먼저 뒤로 한 발
-    if(time-t.t0>2||n.near(X,Z,a,.545)||!n.free(X,Z,.256)||!n.free((X+a.x)/2,(Z+a.y)/2,.254)){a.tuck6=null;L[t.k]--;if(t.done)a.due=time+30;else L.leave=(L.leave||0)+1;c.rest=t.from;c.ty=.1;place(c);return false}
+    let X=a.x+(x-a.x)/d*h,Z=a.y+(z-a.y)/d*h;if(!n.free(X,Z,.256)){X=a.x+c.back[0]*.03;Z=a.y+c.back[1]*.03} // 모서리에 걸리면 먼저 뒤로 한 발
+    if(time-t.t0>3.4||n.near(X,Z,a,.545)||!n.free(X,Z,.256)||!n.free((X+a.x)/2,(Z+a.y)/2,.254)){a.tuck6=null;L[t.k]--;if(t.done)a.due=time+30;else L.leave=(L.leave||0)+1;c.rest=t.from;c.ty=.1;place(c);return false}
     a.x=X;a.y=Z;n.insert(a);return true}
    const u=A6((time-t.go-.4)/.85),want=ln(t.from,c.next,u),e=max(c.d/2+.27,want+c.d/2+.36),x=c.x+c.back[0]*e,z=c.z+c.back[1]*e,d=hypot(x-a.x,z-a.y),h=min(d,.09);c.rest=want;place(c)
    if(d>.01){const X=a.x+(x-a.x)/d*h,Z=a.y+(z-a.y)/d*h;if(!n.near(X,Z,a,.545)&&n.free(X,Z,.256)){a.x=X;a.y=Z;n.insert(a)}}

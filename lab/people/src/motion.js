@@ -97,7 +97,7 @@ function routing(n){
      if(room>best){best=room;w=u}
    }
    if(!best)return false
-   a.gave6=w;a.a+=clamp(arc(w-a.a),-.74,.74);a.x+=.13*Math.sin(w);a.y+=.13*Math.cos(w);n.insert(a);a.frozen=0;a.via=null
+   a.gave6=w;{const o=arc(w-a.a),k=.13*headStep6(o);a.a+=clamp(o,-TURN6,TURN6);a.x+=k*Math.sin(w);a.y+=k*Math.cos(w)};n.insert(a);a.frozen=0;a.via=null
    return true
  }
  function move(a){
@@ -173,7 +173,7 @@ function routing(n){
    // 넓은 길에서는 사람마다 다르게 조금씩 오른쪽으로 비켜 걸음(한 줄로 행진하지 않고, 마주 오는 사람과 갈라짐)
    if(!doDirect&&!a.via&&dist>2.2&&a.lane6){const lane=a.door9?Math.max(.3,a.lane6):a.lane6/* 입구에서는 모두 오른쪽으로 비켜 걸음 */;const w=b,ox=a.x-Math.cos(w)*lane+Math.sin(w)*1.1,oy=a.y+Math.sin(w)*lane+Math.cos(w)*1.1;if(free(ox,oy,.42)&&line(a.x,a.y,ox,oy,.3,chair))b=Math.atan2(ox-a.x,oy-a.y)}
    let nextX=a.x,nextY=a.y,scale=high
-   let side=a.side
+   let side=a.side;{const o=arc(a.a-b);if(Math.abs(o)>.3&&Math.abs(o)<2.6)side=o<0?-1:1}// 이미 튼 쪽으로 마저 비켜 감(좌우로 까딱거리지 않게)
    if(a.yielding>0){a.yielding--;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}
    const offsets=doDirect&&dist<.45?small31:wide31
    for(let i=0;i<offsets.length;i++){
@@ -213,7 +213,13 @@ function routing(n){
    }
    let delta=dsq(nextX-a.x,nextY-a.y)
    if(delta>1e-10){
-     a.a+=clamp(arc(Math.atan2(nextX-a.x,nextY-a.y)-a.a),-.74,.74)
+     const off=arc(Math.atan2(nextX-a.x,nextY-a.y)-a.a),k6=headStep6(off)
+     if(k6<1){// 돌면서 짧게 디딤. 짧은 걸음도 남과 부딪히지 않을 때만
+       const x=a.x+(nextX-a.x)*k6,y=a.y+(nextY-a.y)*k6
+       if(free(x,y,standingRadius(x,y),chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,a.a+off)&&!blind31(a,x,y)){nextX=x;nextY=y}
+       else{a.a+=clamp(off,-TURN6,TURN6);return false}// 짧게도 못 디디면 제자리에서 몸만 돌림
+     }
+     a.a+=clamp(off,-TURN6,TURN6)
      a.x=nextX;a.y=nextY;n.insert(a)
      a.frozen=0
      if(a.exitChair>=0&&free(a.x,a.y,.273,-1)&&(ids[grid(a.x,a.y)]>=0||nearest(a.x,a.y,1.25,-1,.25)>=0)/* 의자 등 뒤 틈처럼 몸은 들어가도 길이 끊긴 데서는 아직 '의자에서 나오는 중' */){a.exitChair=-1;a.chair=a.goal?.[3]??-1/* 다음 갈 곳도 의자면 그 의자로 */}

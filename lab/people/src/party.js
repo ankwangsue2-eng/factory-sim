@@ -94,7 +94,7 @@ function createParty29(f,count,make,seed,kids=false){
    }
    return true
  }
- function turn(a,yaw,rate=.52){a.a=arc(a.a+limit(arc(yaw-a.a),rate))}
+ function turn(a,yaw,rate=TURN6){a.a=arc(a.a+limit(arc(yaw-a.a),rate))}
  function watch(a,b,k){
    a.goal=null;a.look29=b;a.intent29=k
    if(b)turn(a,atan2(b.x-a.x,b.y-a.y),.34)
@@ -108,7 +108,7 @@ function createParty29(f,count,make,seed,kids=false){
    if(frame<a.evade29){desired=a.escape29;stride=.118}
    const L=a.party29.list
    for(let j=0;j<angles.length;j++){
-     const yaw=desired+a.avoid29*angles[j],r=stride*(j<3?1:j<7?.88:.63)
+     const yaw=desired+a.avoid29*angles[j],r=stride*(j<3?1:j<7?.88:.63)*headStep6(arc(yaw-a.a))
      const dx=r*sin(yaw),dy=r*cos(yaw),X=a.x+dx,Y=a.y+dy
      let close=true
      for(let q=0;q<L.length;q++)if(L[q]!==a&&sq(X-L[q].x,Y-L[q].y)>5.46**2){close=false;break}

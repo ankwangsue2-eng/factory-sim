@@ -168,8 +168,9 @@ window.StreetFoot=(()=>{
      p.origin=p.x;p.u=u;p.from=p.z;p.route=[];p.delay=0;p.kind='crossing'
      crossing.set(u.id,p);totals.cross++
     }
-    const w=min(1,(u.dist+u.speed*.5)*.55)
-    p.x=p.origin+(u.x-p.origin)*w;p.z=p.from+(u.z-p.from)*w;p.y=floor(p.z)===.15&&u.dist<.4?.15:u.y;p.angle=u.yaw;p.moving=u.speed>.06
+    // 줄 섰던 자리에서 건널 줄로 천천히(걸은 4.5 m에 걸쳐) 옮겨 감. 몸은 실제로 가는 쪽을 봄
+    const t=min(1,u.dist/4.5),w=t*t*(3-2*t),f=min(1,(u.dist+u.speed*.5)*.55),ox=p.x,oz=p.z
+    p.x=p.origin+(u.x-p.origin)*w;p.z=p.from+(u.z-p.from)*f;p.y=floor(p.z)===.15&&u.dist<.4?.15:u.y;p.moving=u.speed>.06;p.angle=p.moving&&hypot(p.x-ox,p.z-oz)>.008?atan2(p.x-ox,p.z-oz):p.moving?p.angle:u.yaw
    }
    if(!sim.walkers.length&&(crossing.size||missed.size)){
     missed.clear()
@@ -200,8 +201,10 @@ window.StreetFoot=(()=>{
     if(p.kind==='signal')p.angle=p.z<90?0:PI
     return
    }
-   const [x,z,y]=goal,l=hypot(x-p.x,z-p.z),s=min(1,dt*p.v/max(.001,l)),old=p.z
+   const [x,z,y]=goal,l=hypot(x-p.x,z-p.z),old=p.z
    if(l>.02)p.angle=atan2(x-p.x,z-p.z)
+   // 꺾는 곳에서는 몸을 먼저 돌리고 그만큼 걸음을 줄임(옆걸음 막기)
+   const off=abs(atan2(sin(p.angle-(p.actor.ra??p.angle)),cos(p.angle-(p.actor.ra??p.angle)))),s=min(1,dt*p.v*(off<.3?1:off<.8?1-(off-.3)*1.7:.15)/max(.001,l))
    p.x+=(x-p.x)*s;p.z+=(z-p.z)*s
    p.y=y==null?floor(p.z):p.y+(y-p.y)*s
    if(old>=30&&p.z<30&&abs(p.x-303.4)<.65)totals.in++

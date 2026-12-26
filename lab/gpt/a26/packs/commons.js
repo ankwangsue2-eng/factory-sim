@@ -855,6 +855,7 @@ async function pack11(C,keep,exterior=false){
      }
     }
     locate()
+    if(o.userData.lamp26&&pass===0)o.userData.tint26=q=>{const A=g.attributes.color,Z=alpha?4:3;for(let j=0;j<L;j++){const i=(first+j)*Z;colors[i]=q.r;colors[i+1]=q.g;colors[i+2]=q.b}A.needsUpdate=true}
     if(moving.has(o))o.userData.rewrite=()=>{locate();pAtt.needsUpdate=true;nAtt.needsUpdate=true}
     if(!source.boundingBox)source.computeBoundingBox()
     if(pass===0){
@@ -3332,6 +3333,31 @@ function alignPrivacy1910(banks,key){
   return r
  })
 }
+// '사용 중' 표시(변기 칸·가족 화장실·수유실·피팅룸)는 어디서나 이 하나로 정함: 그 칸을 쓰는 사람이 있으면 그 사람, 없으면 null.
+//  ① 칸 문을 맡은 쪽이 Occupied26.enter(칸 이름, 사람) / leave(칸 이름) 로 알림  ② 알림이 없어도 사람 몸이 그 칸 네모 안에 있으면 쓰는 중
+//  칸 = {id, rect:[x0,y0,x1,y1](도면), h(바닥 높이), front:[x,y](문 앞), lamps:[표시등]}. 목록은 층마다 C.stalls26
+window.Occupied26=window.Occupied26||(()=>{
+ const claims=new Map(),G=window,mean=['#2FBF5A','#D93A3A'].map(c=>new THREE.Color(c).convertSRGBToLinear())
+ const inside=(r,x,y,m=.06)=>x>r[0]+m&&x<r[2]-m&&y>r[1]+m&&y<r[3]-m
+ function who(s){
+  if(claims.has(s.id))return claims.get(s.id)
+  const live=G.People6?.live,f=live?.sim?.frames?.[live.key],mid=G.Life20?.center6
+  if(f&&Math.abs((G.PEOPLE_FLOOR?.[live.key]?.ground||0)-s.h)<1.6)for(const a of live.sim.active)if(a.f===f&&inside(s.rect,a.rx-260,18-a.ry))return a
+  // 영화관 손님: 칸 안에 있는 동안(k='wc')은 안 그리고, 서 있던 문 앞에서 가장 가까운 칸을 씀
+  for(const o of mid?.poses||[])if(o.k==='wc'&&Math.abs(o.h-s.h)<1.6&&nearest(o)===s)return o
+  return null
+ }
+ let list=[]
+ const nearest=o=>{let b=null,e=1.2;for(const s of list){const d=Math.hypot(s.front[0]-o.x,s.front[1]-o.y);if(d<e){e=d;b=s}}return b}
+ function tick(C){
+  list=C?.stalls26||[];let n=0
+  for(const s of list){const on=!!who(s);if(on===s.on)continue;s.on=on;n++
+   for(const m of s.lamps||[]){const c=mean[+on].clone();if(m.userData.tint26)m.userData.tint26(c);else{m.material=m.material.clone();m.material.color.copy(c)}}}
+  if(n){C.wakeWC193?.();G.dirty=true;G.B5?.resize?.()}
+  return n
+ }
+ return {who,tick,claims,enter(id,person=true){claims.set(id,person)},leave(id){claims.delete(id)},list:()=>list}
+})()
 function wc13(C,key,hOverride){
  const movieBanks=key==='cinema'&&C.ground199
  const current=window.sectionFloors12?.[parseInt(key)-1]
@@ -4020,6 +4046,7 @@ function wc13(C,key,hOverride){
   }
 
 
+  let r26='' // 지금 만드는 화장실이 남자(M)·여자(F) 어느 쪽인가
   function cubicle(rect,clean=false,polygon=null){
    const [x,y,X,Y,face]=rect,[a,b]=axis[face],wide=a?Y-y:X-x,depth=a?X-x:Y-y
    const [cx,cy]=centre(rect),frame=along(cx,cy,face),{p,B,V}=frame
@@ -4069,7 +4096,6 @@ function wc13(C,key,hOverride){
     B(side*(half-jamb*.5),front,.004,jamb,.037,1.996,doorColor)
     B(side*d/2,front,.006,.009,.04,1.984,bronze)
    }
-   const vacant=!clean&&((data.doors.length+Math.floor(cx*1.1))%5!==2)
    const swing=0 // same closed pose for occupied and vacant stalls
    function position(t,z=0){return p(-d/2+t*Math.cos(swing),front-t*Math.sin(swing),z)}
    const [A,B0]=position(0),[A1,B1]=position(d),theta=Math.atan2(B1-B0,A1-A)
@@ -4091,11 +4117,14 @@ function wc13(C,key,hOverride){
     }
     B(0,rack+.12,1.49,size,.031,.067,bronze)
    }else{
-    const lampColor=glow(vacant?'#2FBF5A':'#D93A3A',.8)
+    // 표시등은 늘 초록으로 그려 두고, 그 칸을 쓰는 사람이 있을 때만 빨강으로 칠함(Occupied26). 전에는 다섯 칸에 하나를 사람 없이 빨강으로 그렸음(광수 12/27)
+    const lampColor=glow('#2FBF5A',.8),lampId='WC-'+key+'-'+num+'-'+r26+'-'+(data.doors.length+1)
     B(0,front,2.05,.163,.067,.068,navy)
-    B(0,front+.036,2.063,.12,.009,.04,lampColor)
-    B(0,front,2.118,.12,.04,.004,lampColor)
-    data.doors.push({x:round(A),y:round(B0),width:round(d),span:round(span),post:.054,inward:true,vacant,angle:swing,face,centre:[round(cx),round(cy)]})
+    const lamps=[B(0,front+.036,2.063,.12,.009,.04,lampColor),B(0,front,2.118,.12,.04,.004,lampColor)]
+    for(const m of lamps)m.userData.lamp26=lampId
+    const stall26={id:lampId,kind:'변기 칸',sex:r26,rect:[rect[0],rect[1],rect[2],rect[3]],h:levelHeight,front:p(0,front+.35).slice(0,2),lamps,on:false}
+    ;(C.stalls26||=[]).push(stall26)
+    data.doors.push({x:round(A),y:round(B0),width:round(d),span:round(span),post:.054,inward:true,get vacant(){return !stall26.on},stall26,angle:swing,face,centre:[round(cx),round(cy)]})
     toilet(frame,back+seat)
     B(half-.055,back+.79,.627,.064,.158,.126,chrome)
     B(half-.071,back+.789,.601,.076,.154,.079,porcelain)
@@ -4179,6 +4208,7 @@ function wc13(C,key,hOverride){
     tally('urinalIslands')
    }
    for(let unit of r.urinals)urinal(r,unit)
+   r26=r.sex
    for(let panel of r.stalls){count(r.sex==='M'?'male':'female');cubicle(panel)}
    if(r.clean){
     const [x,y,X,Y]=r.clean
