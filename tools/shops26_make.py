@@ -323,6 +323,7 @@ class Shop:
             g=[c for c in cl if c['b'][2]<c['H']-.06];n=len(g);wd=max([max(W_(c),D_(c)) for c in g] or [9]);return max(.3,n*(max([min(W_(c),D_(c)) for c in g] or [9])+.015)/(2*math.pi)+wd/2 if n>2 else .3)+wd/2
         def packs(f,ids):return pack_disc(f['k'],f['w'],f['h'],[c for i in ids for c in s.cl(i)])[0]<=.012 if f['k']!='discRail' else True
         for name,ids in pools.items():
+            if once:ids=sorted(ids,key=lambda i:-width(i,'행거' in lab(i)['label']))   # 큰 것부터
             Q=deque(ids);mine=[p for p in plan if p[4]==name];left=set(ids)
             for f in s.fx:   # 원형: 작은 것 하나~둘
                 if f.get('few')==name:
@@ -596,7 +597,7 @@ def search(name,build,RM,grid,P):
         GC[key]=best[1];keep(key)
     return build(RM=RM,**GC[key])
 KIND={'유리장':('case2',.95,1.1),'행거':('rail',1.45,.6),'큰평대':('fan',.75,1.2),'평대':('fan',.75,.9),'낮은평대':('fan',.45,.8)}
-def auto(F,zone,name,P,far=(),take=(),Rm=0,degs=None,pre=None,fixed=(),lo=1.4,discs=2,few=None,hang=(),key=''):
+def auto(F,zone,name,P,far=(),take=(),Rm=0,degs=None,pre=None,fixed=(),lo=1.4,discs=2,few=None,hang=(),dk=('discRail',1.45),want=1.12,key=''):
     """작은 방·네모 방: 줄 방향·깊이·칸 길이·밀기를 섞어 보며 가장 빽빽하게(줄 간격 같음, 칸 끝선 같음, 통로 1.5 되고 좁은 곳 0.95 이상).
     Rm=0 줄은 곧고 매대만 같은 각도로 휨, Rm>0 줄도 그 반지름의 호(중심 하나). far = 원형 마네킹 단으로 옮길 받침"""
     ids=[i for v in P.values() for i in v]
@@ -658,14 +659,21 @@ def auto(F,zone,name,P,far=(),take=(),Rm=0,degs=None,pre=None,fixed=(),lo=1.4,di
             z=Point(q)
             if E.contains(z):o_.append(q);E=E.difference(z.buffer(1.2+gap,12))
         return o_,n
+    H0=s0.room.buffer(-.67).difference(unary_union([p for i,q,p in s0.kept() if q['kind'] not in SOFT]).buffer(.745)) if Cq else None
+    dp=Point(D['x']+D['n'][0],D['y']+D['n'][1]);cz=(Polygon(Cq['poly']) if 'poly' in Cq else Cq['p']).buffer(1.2) if Cq else None
+    def path(ps):
+        z=H0.difference(unary_union([q.buffer(.757,8) for q in ps]));gs=list(getattr(z,'geoms',[z]))
+        return not z.is_empty and min(gs,key=lambda q:q.distance(dp)).intersects(cz)
     def good(o,g):
-        if not(need or len(far)) or g.get('free'):return True
-        q,n=spare(o,g);return len(q)>=n
+        """마네킹 단·원형 행거 자리가 있고, 입구에서 계산대까지 1.5 m 길이 나는가"""
+        q,n=spare(o,g)
+        if len(q)<n and not g.get('free'):return False
+        return H0 is None or path([z[7] for z in o]+[Point(z).buffer(.603,16) for z in q]+([Point(*axis(g['q'])).buffer(.6,8)] if far and g['fx'] else []))
     def score(o):
         cap=collections.Counter();A=0;hole=0;J={}
         for j,b,k,rr,t0,t1,d,p in o:cap[k]+=((t1-t0)*D2*(rr-d/2)-.05)*(2 if k=='유리장' else 1);A+=p.area;J.setdefault(j,[]).append(b)
         for B in J.values():hole+=max(B)-min(B)+1-len(B)
-        return A-8*sum(max(0,wd[k]*1.12-cap[k]) for k in kinds)-1.*hole-.15*len(o)
+        return A-8*sum(max(0,wd[k]*want-cap[k]) for k in kinds)-1.*hole-.15*len(o)
     def make(g,idn,do=True):
         o=lay(g);s=base()
         if o is None:return None
@@ -674,7 +682,7 @@ def auto(F,zone,name,P,far=(),take=(),Rm=0,degs=None,pre=None,fixed=(),lo=1.4,di
         R=Rm or 2000.;a=g['deg']*D2;s.O=(M0.x+g['mx']+R*math.cos(a),M0.y+g['my']+R*math.sin(a));s.line=0 if Rm else 11.7;s.A=g['A']
         J=sorted({q[0] for q in o});s.r=[next(q[3] for q in o if q[0]==j) for j in J]
         for j,b,k,rr,t0,t1,d,p in o:K=KIND[k];s.seg(rr,t0,t1,d,K[0],K[1],pool=k,rb=(J.index(j),b))
-        Q,_=spare(o,g);rest=[('podium',.3,[i]) for i in far[g['fx']:]]+([('discRail',1.45,list(hang))] if hang else [])
+        Q,_=spare(o,g);rest=[('podium',.3,[i]) for i in far[g['fx']:]]+([(*dk,list(hang))] if hang else [])
         pool=few or max((k for k in kinds if k!='행거'),key=lambda k:wd[k],default=None)
         for k,h,src in rest:
             if not Q or not s.disc(*Q.pop(0),1.2,h,k,src=src,face=DOORFACE(s) if k=='podium' else None):s.note.append('원형 자리 모자람 '+k)
@@ -716,6 +724,7 @@ def auto(F,zone,name,P,far=(),take=(),Rm=0,degs=None,pre=None,fixed=(),lo=1.4,di
         memo.sort(key=lambda c:-c[0])
         for v,g in memo[:80]:
             if v<best[0]:break
+            if os.environ.get('DBG'):print(round(v,1),g,make(g,[9000]).main_ok(),make(g,[9000]).note)
             s=make(g,[9000]);ok=s.main_ok();v-=25*(not ok[0])+9*(3-ok[1])+12*len(s.note)
             if v<best[0]:continue
             s.fill({k:list(x) for k,x in P.items()},[9000])

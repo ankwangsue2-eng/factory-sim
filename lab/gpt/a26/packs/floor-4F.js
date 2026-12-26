@@ -2468,7 +2468,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    return list.sort((a,b)=>a[0]-b[0])[0]
   }
   function slim(batch,level){
-   const px=steps26[level]/3120,out={parts:batch.parts.slice(),tri:0};
+   const px=steps26[level]/3120*(level>1?1.6:1) /* 세로 50 m 넘게 멀리 볼 때는 화면(1688칸) 점 하나 안에서 더 가볍게 */,out={parts:batch.parts.slice(),tri:0};
    for(let g=0;g<geos.length;g++){
     const src=batch.parts[g];if(!src)continue;
     const sets=new Map();
