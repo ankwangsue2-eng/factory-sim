@@ -653,7 +653,7 @@ function pose33(a,batch,t,ground,counts,opt){
 function visuals(T,scene,spec,rooms,doors,opt){
  const root=new T.Group(),G0=spec.ground,materials=new Map(),geo=new T.BoxGeometry(1,1,1),cylinder=new T.CylinderGeometry(.5,.5,1,18),resources=[geo,cylinder]
  root.name='Restroom33 '+spec.floor;root.position.y=G0;scene.add(root)
- const active=new Map(),gold=0xbf9367,ink=0x263139,cream=0xebe2d2,mint=0x3ba887,red=0xd24442
+ const active=new Map(),gold=0xbf9367,ink=0x263139,cream=0xebe2d2,mint=0x0b7a35,red=0xc01818
  function mat(c){
   if(typeof c==='object')return c
   if(!materials.has(c)){
@@ -689,7 +689,7 @@ function visuals(T,scene,spec,rooms,doors,opt){
   d.native=opt.parking?parkGate33(d):d.main&&(opt.bindDoor?.(d.r)||gate33(d.r))
   const swinging=['swing','push','card'].includes(d.mode),offset=swinging?-w/2:0
   const pivot=d.leaf=grp(base,offset,0,0)
-  const pale=d.r.source.includes('terrace')?0x535866:d.r.source.includes('parking')?0x87684f:d.main?0x80604e:0xe6ddce
+  const pale=d.r.source.includes('terrace')?0x535866:d.r.source.includes('parking')?0x87684f:d.main?0x80604e:spec.floor==='17F'?0x8f8578:0xe6ddce
   const x0=-offset
   part(pivot,x0,low+h/2,0,w-.012,h,.037,pale)
   for(let s of [-1,1]){
