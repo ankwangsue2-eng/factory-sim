@@ -100,7 +100,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
   for(const r of racks){const f=r.o.fifo;let any=false;for(let i=1;i<f.length;i++){const a=f[i-1],b=f[i],d=v=>hypot(v.x-r.o.q[0],v.y-r.o.q[1]);if(a.state==='return'&&b.state!=='giveBack'&&d(a)>d(b)+1.2){f[i-1]=b;f[i]=a;any=true}}if(any)S.rackLine(r.o)}
   for(const h of crew)hall(h)
   for(const c of late)place(c)
-  bagTick()
+  bagTick();grill()
   tidy()
   for(const j of F.jobs)if(j.kind==='clean'&&!j.pile&&!j.six){j.six=1;aim(j)}
  }
@@ -263,6 +263,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
   for(const q of shops.values()){const b=q.board,m=q.pass;if(!R.sees(b.x,1.1,b.z))continue;const l=R.lod(b,.33),B=at(b.x,b.y,b.z,b.a);R.put(['call'],l,B);if(m){const n=m.id%100;R.put(['nt'+floor(n/10),'no'+n%10],l,B)}}
   for(const o of mess.values())if(o.by&&o.wipe>0&&o.wipe<1&&R.sees(o.x,.8,o.z)){const s=o.v.q,f=o.wipe<.5?A6(o.wipe/.15):A6((1-o.wipe)/.12),j=idx.get(o.by),T=at(s[0]+cos(s[2])*.20+sin(s[2])*.36,.7425+G+.002,s[1]-sin(s[2])*.20+cos(s[2])*.36,s[2]+PI);let B=T;if(j!=null){const h=j*ROW6+14*12;B=blend(at(M[h+3]+M[h+1]*.9,M[h+7]+M[h+5]*.9-.08,M[h+11]+M[h+9]*.9,s[2]+PI),T,f,.06)}R.put(['sign'],R.lod(o,.16,'lodS'),B)}
   for(const a of people)if(a.role==='server'&&!a.hall&&(a.state==='clean'||a.state==='serverWalk'&&a.job?.kind==='clean')){const h=idx.get(a)*ROW6+11*12,f=a.state==='clean'?(a.wipe8||0):0;if(!R.sees(M[h+3],M[h+7],M[h+11]))continue;R.put(['cloth'],R.lod(a,.19,'lodW'),blend(at(M[h+3]+M[h+1]*.72,M[h+7]+M[h+5]*.72-.03,M[h+11]+M[h+9]*.72,a.ra),at(M[h+3]+M[h+1]*.9,max(.7425+G,M[h+7]+M[h+5]*.95-.028),M[h+11]+M[h+9]*.9,a.ra),f))}
+  tools(R,people,M,ROW6)
   // 의자 312개: 앉고 서는 만큼 앞뒤로
   for(const c of chairs.values()){const a=c.user;let v=c.rest,y=c.ty
    if(a){const s=a.sit4||0,d=hypot((a.rx??a.x)-c.x,(a.ry??a.y)-c.z);if(c.mode==='in')v=ln(max(c.was,ln(c.was,c.pull,A6((1.05-d)/.4))),.02,A6(s/.8));else if(c.mode==='seat')v=.02+(c.pull??.28)*(1-A6((s-.1)/.75));else v=c.rest;y=0;a.seatPull6=v}
@@ -275,7 +276,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
  let K=null
  api.hands=(clock)=>{if(!F)return;K??=reachKit();for(const a of S.active){if(a.f!==F)continue;let c=null,k=0
    if(a.tuck6){c=a.tuck6.c;const g=a.tuck6.go;k=g?A6((clock-g+.05)/.38)*A6((g+1.55-clock)/.25):0}
-   const Q=a.party;if(Q&&Q.b===a&&a.state==='sit'&&a.sit4>.95&&Q.a.state==='toSeat'){const d=hypot(Q.a.rx-a.rx,Q.a.ry-a.ry);if(d<11&&d>1.4){const w=a.wave6||(a.wave6={t:clock}),u=A6((clock-w.t)/.45)*A6((d-1.4)/.8),H=1,b={drop:.44,pitch:.02,yaw:0},s=-1,r=K.pose(b,s,[s*(.30+.09*sin((clock-w.t)*7.5)),1.38,.10],[s*.12+.22*sin((clock-w.t)*7.5+.5),1,.05],a.build||1),z=-K.hipAt(b)[2],m=v=>[v[0],v[1],v[2]+z]
+   const Q=a.party;if(Q&&Q.b===a&&a.state==='sit'&&a.sit4>.95&&Q.a.state==='toSeat'){const d=hypot(Q.a.rx-a.rx,Q.a.ry-a.ry);if(d<6&&d>1.4&&!(a.wave6&&clock-a.wave6.t>2.6)){const w=a.wave6||(a.wave6={t:clock}),u=A6((clock-w.t)/.45)*A6((d-1.4)/.8)*A6((w.t+2.6-clock)/.5)/* 가까이 왔을 때 잠깐만. 전에는 먼 데서부터 내내 손을 들고 있었음 */,H=1,b={drop:.44,pitch:.02,yaw:0},s=-1,r=K.pose(b,s,[s*(.30+.09*sin((clock-w.t)*7.5)),1.38,.10],[s*.12+.22*sin((clock-w.t)*7.5+.5),1,.05],a.build||1),z=-K.hipAt(b)[2],m=v=>[v[0],v[1],v[2]+z]
     a.reach6=Object.assign(a.reach6||{},{k:u,grip:.05,side:s,...b,yaw:0,back:0,tip:m(r.tip),dir:r.dir,wrist:m(r.wrist),elbow:m(r.elbow),cut:0,bend:r.bend,other:{k:0},look:[Q.a.rx,1.5,Q.a.ry]});a.push6={wave:1};continue}}else if(a.wave6)a.wave6=null
    const wj=a.role==='server'&&!a.tuck6&&a.state==='clean'&&a.job?.wipe?a.job:null
    if(wj){const u=clock-wj.wipe,f=A6((u-.05)/.55)*A6((4.25-u)/.55),s=wj.seat,fx=sin(s[2]),fz=cos(s[2]),z=sin((u-.6)*5.2)*A6((u-.6)/.3)*A6((3.7-u)/.3),P=a.push6||(a.push6={}),e=.36+.035*sin(u*2.1),tip=K.toLocal([s[0]+fx*e+fz*z*.15,.762,s[1]+fz*e-fx*z*.15],a.rx,a.ry,a.ra,a.stature)
@@ -288,6 +289,12 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
    if(!P.b||clock-P.t>.04){const r=K.solve({tip,hand:w,W:a.build||1,want:[0,-.35,.94],two:two?T(-w):null});P.b={drop:min(.05,r.drop),pitch:min(two?.44:.40,r.pitch),yaw:two?0:max(-.3,min(.3,r.yaw))};P.s=r.side;P.d=r.dir;P.t=clock}
    const r=K.pose(P.b,P.s,tip,P.d,a.build||1),o=two?K.pose(P.b,-P.s,T(-w),[-P.d[0],P.d[1],P.d[2]],a.build||1):K.pose(P.b,-P.s,[-P.s*.30,1.0,.37],[P.s*.12,.12,.98],a.build||1);if(!two){const t=K.toWorld([-P.s*.30,1.0,.33],a.rx,a.ry,a.ra,H);a.tray8={k,M:off(at(t[0],t[1]+ground+.022,t[2],a.ra),[0,0,-.086])}} // 쟁반은 다른 손으로 받쳐 옆으로 비켜 듦(미는 팔이 쟁반을 안 뚫게)
    a.reach6=Object.assign(a.reach6||{},{k,grip:.45,side:P.s,...P.b,back:K.hipAt(P.b)[2],tip:r.tip,dir:r.dir,wrist:r.wrist,elbow:r.elbow,cut:r.cut,bend:r.bend,other:o?{k,side:-P.s,grip:.45,tip:o.tip,dir:o.dir,wrist:o.wrist,elbow:o.elbow}:{k:0},look:k>.5?[bx,.85,bz]:null})}}
+ // 포장마차에서 굽는 직원: 손님이 없을 때 철판 위로 몸을 숙이고 도구로 뒤집음(전에는 빈손으로 서 있음)
+ const GRILL6=/노을 마당|해돋이 마당/,toolOf=s=>({2573:'pick',2567:'ladle',2585:'ladle',2609:'ladle',2612:'ladle'})[s.id]||'tongs'/* 타코야끼 송곳 · 떡볶이·아이스크림·음료 국자 · 나머지 집게 */
+ function grill(){for(const s of F.shops){const c=s.cash;if(!c||s.food||!GRILL6.test(s.title))continue;const on=c.state==='ready'&&!c.goal&&!c.hands7&&!s.fifo.length;c.tool6=on?toolOf(s):null;if(c.state==='ready'&&!c.goal){const p=on?17:10;if(c.pose!==p)c.pose=p}}}
+ function tools(R,people,M,ROW6){for(let j=0;j<people.length;j++){const a=people[j];if(!a.tool6){a.toolK=0;continue}const k=j*ROW6+11*12;if(!R.sees(M[k+3],M[k+7],M[k+11]))continue
+   const D=[M[k+1],M[k+5],M[k+9]],e=hypot(...D)||1,y=[D[0]/e,D[1]/e-.75,D[2]/e],l=hypot(...y);for(let i=0;i<3;i++){y[i]/=l;D[i]/=e}let x=[cos(a.ra),0,-sin(a.ra)],d=x[0]*y[0]+x[2]*y[2];x=x.map((v,i)=>v-d*y[i]);const n=hypot(...x)||1;x=x.map(v=>v/n);const z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],o=new Float32Array(12);for(let r=0;r<3;r++){o[r*4]=x[r];o[r*4+1]=y[r];o[r*4+2]=z[r];o[r*4+3]=M[k+r*4+3]+D[r]*.095*(a.stature||1)+y[r]*.03-(r===1?.018:0)}
+   R.put([a.tool6],R.lod(a,.25,'lodT'),o)}}
  // ───── 셈 맞추기: 주문 = 주방 + 나간 것, 나간 것 = 먹는 중 + 반납
  api.check=()=>{const n={kitchen:0,plate:0,pass:0,hand:0,table:0,rack:0,pile:0,cart:0,tub:0};for(const m of meals)n[m.loc]++;const out=n.hand+n.table,back=n.rack+n.pile+n.cart+n.tub+L.washed
   let clash=0,held=0;for(const a of S.active)if(a.meal6){held++;if(a.meal6.a!==a)clash++}

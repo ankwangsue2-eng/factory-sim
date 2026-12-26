@@ -102,6 +102,10 @@ for(const k in own)item('dish_'+k,LV.map(l=>[...own[k](l).map(g=>g.lo?g:{...g,P:
 // 컵·숟가락은 손에 따라 움직이므로 제 원점 그대로. 물은 비치는 덩이 가운데 컵 벽보다 좁은 것
 item('cup',LV.map(l=>{const L=put(scene('gukbap',l).cup,[0,0,0]),w=max(...L.map(g=>g.wide));for(const g of L)if(g.wide<w*.97&&g.lo[1]<.02&&g.hi[1]<.07)g.water=1;return L}),{at:scene('gukbap',0).cup.at})
 item('spoon',LV.map(l=>put(scene('gukbap',l).spoon,[0,0,0])),{at:scene('gukbap',0).spoon.at})
+// 굽는 직원의 손: 집게 · 뒤집는 꼬챙이(송곳) · 국자. 손끝에서 앞(+y)으로 뻗음
+item('tongs',LV.map(l=>{const g=mesh([.62,.64,.66],4),h=mesh([.05,.05,.055],1),L=[g,h];for(const s of [-1,1]){const a=[s*.004,-.05,0],b=[s*.017,.10,0],c=[s*.006,.205,0];for(const [p,q,m,w] of [[a,b,h,.011],[b,c,g,.010]])for(const z of [-1,1])quad(m,[p[0]-.0022,p[1],z*w/2],[p[0]+.0022,p[1],z*w/2],[q[0]+.0022,q[1],z*w/2],[q[0]-.0022,q[1],z*w/2]);for(const [p,q,m,w] of [[a,b,h,.011],[b,c,g,.010]])for(const x of [-1,1])quad(m,[p[0]+x*.0022,p[1],-w/2],[p[0]+x*.0022,p[1],w/2],[q[0]+x*.0022,q[1],w/2],[q[0]+x*.0022,q[1],-w/2])}return L}))
+item('pick',LV.map(l=>{const h=mesh([.40,.19,.07],1),g=mesh([.66,.68,.70],4),n=[7,5,4][l];lathe(h,0,0,[[0,-.055],[.0085,-.05],[.0095,.0],[.007,.055],[0,.056]],n);lathe(g,0,0,[[.0026,.05],[.0022,.16],[0,.19]],n);return [h,g]}))
+item('ladle',LV.map(l=>{const h=mesh([.05,.05,.055],1),g=mesh([.62,.64,.66],4),n=[12,8,5][l];lathe(h,0,0,[[0,-.05],[.008,-.045],[.0075,.05],[0,.051]],5);lathe(g,0,0,[[.0042,.05],[.0040,.18]],4);lathe(g,0,.026,[[.030,.205],[.028,.188],[.016,.178],[0,.176]],n);return [h,g]}))
 // 설거지 통: 회색 네모 통 + 받침
 item('tub',LV.map(l=>{const g=mesh([.20,.23,.25],1),w=.56,d=.40,h=.26,y=.46,t=.012;box(g,0,0,0,w-.06,y,d-.06,0,[.10,.11,.12]);quad(g,[-w/2,y,d/2],[w/2,y,d/2],[w/2,y,-d/2],[-w/2,y,-d/2],[.12,.14,.15]);for(const [x,z,a,b] of [[0,d/2,w,t],[0,-d/2,w,t],[w/2,0,t,d],[-w/2,0,t,d]])box(g,x,y,z,a,h,b);return [g]}))
 // 깨끗한 쟁반 받침대, 식탁에 남는 것(구긴 휴지·물 얼룩), 김

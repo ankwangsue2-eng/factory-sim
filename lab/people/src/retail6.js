@@ -12,23 +12,31 @@ function retailView6(T,root,scene,data,redraw,unit){
    if(!piece)return
    piece.mesh.frustumCulled=false
    held.set(s,piece);hidden.set(s,piece);group.add(piece.mesh);dirty=true
-  }else if(where!=='hand'&&held.has(s)){
-   const p=held.get(s);p.restore();group.remove(p.mesh);p.mesh.geometry?.dispose()
-   held.delete(s);hidden.delete(s);dirty=true
+  }else if(where!=='hand'){
+   // 'bag' = 들고 가 버림: 선반 자리는 직원이 채울 때('shelf')까지 빈 채로 둠
+   const p=held.get(s);if(p){group.remove(p.mesh);held.delete(s);dirty=true}
+   if(where==='shelf'&&hidden.has(s)){hidden.get(s).restore();hidden.delete(s);dirty=true}
   }
  }
+ // 손에 든 것을 계산할 물건으로 넘김(열쇠가 바뀜). 계산대·봉투까지 같은 모양을 그림
+ function loose(s,key){const p=held.get(s);if(!p)return false;held.delete(s);held.set(key,p);return true}
+ function drop(key){const p=held.get(key);if(p){group.remove(p.mesh);held.delete(key)}}
  function update(list){
+  for(const q of held.values())q.mesh.visible=false
   for(const [s,p,yaw] of list){
    const q=held.get(s);if(!q)continue
+   q.mesh.visible=true
    q.mesh.position.set(...p);q.mesh.rotation.y=yaw-s.yaw
   }
   if(dirty){dirty=false;redraw()}
  }
  function dispose(){
-  for(const s of held.keys())move(s,'shelf')
+  for(const p of held.values())group.remove(p.mesh)
+  held.clear();for(const p of hidden.values())p.restore()
+  hidden.clear()
   scene.remove(group);stock.dispose()
  }
- return {held,hidden,group,move,dispose,update,again:()=>stock.sync?.(),can:s=>!s.lift||stock.can(s)}
+ return {held,hidden,group,move,loose,drop,unlist:drop,dispose,update,again:()=>stock.sync?.(),can:s=>!s.lift||stock.can(s)}
 }
 function retailStock6(T,root,data){
  let mesh
