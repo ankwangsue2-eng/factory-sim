@@ -1,5 +1,6 @@
-TIMES=900 python3 tools/time_look.py out 3F 6F 7F
-TIMES=900 python3 tools/time_look.py out 12F 13F B1
-TIMES=900,1212 python3 tools/time_look.py out 바깥 8F
-python3 tools/leak_check.py 5F 6F 9F 10F 12F 13F 16F 1F
-python3 tools/home_check.py 3F 6F
+python3 tools/load_time.py out B1 B2
+python3 tools/load_time.py out B3 B4 B5
+python3 tools/load_time.py out 1F 2F 3F 4F
+python3 tools/load_time.py out 5F 6F 7F 8F
+python3 tools/load_time.py out 9F 10F 11F 12F
+python3 tools/load_time.py out 13F 14F 15F 16F 17F
