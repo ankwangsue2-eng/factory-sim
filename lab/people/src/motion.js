@@ -47,19 +47,14 @@ function routing(n){
   for(let bits=busy31[h];bits;bits&=bits-1){
    const q=n.bins[h+offs31[31-Math.clz32(bits&-bits)]]
    for(let ix=0;ix<q.length;ix++){const o=q[ix]
-   if(o===a||o.master===a||dsq(o.x-x,o.y-y)>1||o.ahead6&&a.stamp<a.out6)continue
+   if(o===a||o.master===a||dsq(o.x-x,o.y-y)>1)continue
    const now=o.stamp===a.stamp,u=a.x-(now?o.px:o.x),v=a.y-(now?o.py:o.y),dx=x-o.x-u,dy=y-o.y-v,t=clamp(-(u*dx+v*dy)/Math.max(1e-9,dx*dx+dy*dy))
    if(dsq(u+t*dx,v+t*dy)<.2626&&!((o.ghost||o.cart7||a.cart7)&&dsq(o.x-x,o.y-y)>dsq(u,v)))return o
   }}
   return null
  }
  // 이미 너무 가까우면(카트가 옆에 서거나 돌 때) 멀어지는 걸음은 디딜 수 있음
- // 정해진 길로 오는 사람 둘(영화관·마당) 사이에 끼어 0.75초 굳었으면, 2초 동안은 아직 안 온 앞길 표시(ahead6)는 빼고 지금 몸만 피해서 빠져나옴.
- // 전에는 그 사람도 이 손님을 기다리느라 서서 서로 8초까지 묶였다가 겹쳤음(7층 승강기 홀)
- const out6=a=>n.path6&&(a.frozen>.75?(a.out6=a.stamp+16,true):a.stamp<a.out6)
- function crowd(a,x,y){
-  if(out6(a)){const h=n.bin(x,y);for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const v of q)if(v!==a&&v.master!==a&&!v.ahead6){const d=dsq(v.x-x,v.y-y);if(d<bufferRadius*bufferRadius&&!((v.ghost||v.party29||v.cart7)&&d>dsq(v.x-a.x,v.y-a.y)+1e-5))return v}}return null}
-const o=near(x,y,a,bufferRadius),soft=o=>o.ghost||o.cart7||a.cart7||o.party29||a.party29/* 일행은 0.52 m 까지 붙어 걸으므로, 그 옆에 선 사람이 멀어지는 걸음은 디딜 수 있어야 함 */;if(!o||!soft(o))return o;const away=o=>soft(o)&&dsq(o.x-x,o.y-y)>dsq(o.x-a.x,o.y-a.y)+1e-5
+ function crowd(a,x,y){const o=near(x,y,a,bufferRadius),soft=o=>o.ghost||o.cart7||a.cart7||o.party29||a.party29/* 일행은 0.52 m 까지 붙어 걸으므로, 그 옆에 선 사람이 멀어지는 걸음은 디딜 수 있어야 함 */;if(!o||!soft(o))return o;const away=o=>soft(o)&&dsq(o.x-x,o.y-y)>dsq(o.x-a.x,o.y-a.y)+1e-5
   if(!away(o))return o;const h=n.bin(x,y) // 카트는 앞뒤 두 점이라, 한 점에서 멀어지며 다른 점에 다가가는 걸음도 막음
   for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const v of q)if(v!==o&&v!==a&&v.master!==a&&dsq(v.x-x,v.y-y)<bufferRadius*bufferRadius&&!away(v))return v}
   return null}

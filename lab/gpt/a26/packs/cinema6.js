@@ -633,7 +633,9 @@ function install(){
    let t=min(1,dt*pace/(hypot(u-a,v-b)||1))
    if(!u&&!v&&hypot(a,b)<dt*.393){offsets.delete(o.id);continue}
    let x=lerp(a,u,t),z=lerp(b,v,t)
-   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!items.some(b=>b!==o&&!(o.r.lag||b.r.lag)&&abs(o.h-b.h)<1.79&&(o.x+x-b.x)**2+(o.y-z-b.y)**2<.531**2)
+   // 비켜 서다가 매장 손님 쪽으로 파고들지 않게(전에는 같은 편만 봐서, 선 채로 옆 손님 몸속에 들어갔음)
+   const touch=(x,z)=>{const k=nav.bin(X+x,Z+z);for(let j=k-90;j<=k+90;j+=90)for(let l=j-1;l<=j+1;l++)for(const q of nav.bins[l]||[])if(!q.ghost&&q.f){const d=(X+x-q.x)**2+(Z+z-q.y)**2;if(d<.25&&d<(X+a-q.x)**2+(Z+b-q.y)**2-1e-6)return true}return false}
+   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!touch(x,z)&&!items.some(b=>b!==o&&!(o.r.lag||b.r.lag)&&abs(o.h-b.h)<1.79&&(o.x+x-b.x)**2+(o.y-z-b.y)**2<.531**2)
    if(!clear(x,z)){
     const k=max(0,1-dt*.393/(hypot(a,b)||1))
     x=a*k;z=b*k
@@ -658,16 +660,16 @@ function install(){
   if(!nav?.bins||!(dt>0)||dt>1)return
   const h=G.PEOPLE_FLOOR[key].ground
   for(const o of items){
-   const r=o.r;if(o.k!=='walk'||abs(o.h-h)>.6){r.halt=false;if(r.lag)r.lag=max(0,r.lag-dt*.5);continue}
+   const r=o.r;if(o.k!=='walk'||abs(o.h-h)>.6){r.halt=r.still=false;if(r.lag)r.lag=max(0,r.lag-dt*.5);continue}
    const stop=lag=>{
     const q=locate(r,elapsed-lag,600);if(!q)return false
-    const X=260+q.x,Z=18-q.y,x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
+    const w=offsets.get(o.id),X=260+q.x+(w?w[0]:0),Z=18-q.y+(w?w[1]:0),x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
     for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,.5)||shut(v.rx,v.ry,.48)))return 2
     return items.some(v=>v!==o&&(v.k!=='walk'||v.r.halt||Math.cos(v.yaw-o.yaw)>.3/* 같은 쪽으로 가면 뒤가 기다림 */||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
    }
    const lag=r.lag||0
-   const why=stop(lag);r.halt=why===2// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
-   if(why){if(lag<8)r.lag=lag+dt}
+   const why=stop(lag);r.still=!!why;r.halt=why===2// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
+   if(why){if(lag<20)r.lag=lag+dt}
    else if(lag>0){const less=max(0,lag-dt*.35);if(!stop(less))r.lag=less}
   }
  }
@@ -697,13 +699,13 @@ function install(){
    // as well as the current footprint, without removing any shop walkers.
    function reserveAt(i,x,y,yaw,moving=true){
     const a=ghosts.get(i)||{id:80000+i,ghost:1,path6:1,role:'ghost',tray:false,bin:-1,park:null,born:-1,stamp:0,master:{stamp:0}}
-    a.px=a.x??260+x;a.py=a.y??18-y;a.x=260+x;a.y=18-y;a.a=yaw;a.way6=moving/* 서 있는 사람 둘레에서는 안 멈춤 */;a.ahead6=i>=1000/* 아직 안 온 앞길 */;nav.insert(a)
+    a.px=a.x??260+x;a.py=a.y??18-y;a.x=260+x;a.y=18-y;a.a=yaw;a.way6=moving/* 서 있는 사람 둘레에서는 안 멈춤 */;nav.insert(a)
     now.add(i);ghosts.set(i,a)
    }
    for(const o of items){
     if(abs(o.h-h)>1.45||o.k==='wc')continue
     reserveAt(o.id,o.x,o.y,o.yaw,o.k==='walk'&&!o.r.halt)
-    if(o.speed<.01&&o.q.b-o.t>1.6||o.r.halt)continue// 멈춰 기다리는 동안은 앞길을 비워 줌: 앞사람이 빠져나갈 수 있게
+    if(o.speed<.01&&o.q.b-o.t>1.6||o.r.halt||o.r.still)continue// 멈춰 기다리는 동안은 앞길을 비워 줌: 앞사람이 빠져나갈 수 있게
     let x=o.x,y=o.y
     for(let j=1;j<=5;j++){
      const p=locate(o.r,elapsed-(o.r.lag||0)+j*.32,600)
