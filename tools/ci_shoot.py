@@ -28,6 +28,11 @@ with sync_playwright() as w:
       t=time.time();p.evaluate('async k=>{await enterFloor(k)}',fl)
       p.evaluate('async()=>{for(let i=0;i<1800&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');R['층 여는 초']=round(time.time()-t)
       p.wait_for_timeout(2500);y=p.evaluate('()=>readPose()[1]')
+      if fl=='B2':
+        snap('발렛첫화면')
+        for i in range(8):go(306.9,1,-45.9,-.42,.84,45,14000);snap(f'발렛{i+1}')
+        for n,q in {'맡김':(305,1,-56,-.5,.7,18),'돌려줌':(306.5,1,-49,-.5,.7,18),'정산대':(309,1,-35.5,-.42,.8,18)}.items():
+          for i in range(3):go(*q,9000);snap(f'발렛_{n}{i+1}')
       p.evaluate('()=>{try{for(let i=0;i<300;i++)Life20.advance(.1)}catch(e){}dirty=true}');p.wait_for_timeout(600)
       go(307,y,0,0,1.2,175);snap('전체')
       n=0
