@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path'),os=require('os'),vm=require('vm'),cr
 const ROOT=path.join(__dirname,'..'),A26=path.join(ROOT,'lab/gpt/a26'),SRC=path.join(ROOT,'lab/people/src')
 const {hypot,sin,cos,atan2,abs,min,max,PI,round,ceil,floor}=Math
 const args=process.argv.slice(2),opt=k=>{const i=args.indexOf('--'+k);return i<0?null:args[i+1]},has=k=>args.includes('--'+k)
-const FL=args[0],GUESTS=+(args[1]&&!args[1].startsWith('--')?args[1]:({'2F':171,'3F':176,'4F':175,'5F':175,'6F':175}[FL]||320)),MIN=+(opt('minutes')||10),SEEDS=+(opt('seeds')||3)
+const FL=args[0],GUESTS=+(args[1]&&!args[1].startsWith('--')?args[1]:(()=>{try{return JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/floors',FL+'.json'))).guests}catch(e){return 320}})())/* 안 적으면 지금 게임에 든 수 그대로 */,MIN=+(opt('minutes')||10),SEEDS=+(opt('seeds')||3)
 if(!/^(B1|\d+F)$/.test(FL||'')){console.log('쓰기: node tools/people_floor.cjs <B1|1F…17F> [손님 수] [--make]');process.exit(2)}
 const N=FL==='B1'?0:parseInt(FL),pack=N?'floor-'+FL:'market'
 const read=f=>fs.readFileSync(path.join(A26,'packs',f+'.js'),'utf8')
@@ -156,6 +156,8 @@ if(retail){
  const p=outer
  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];solid.push(seg(...a,...b,.12,'wall'))}
 }
+// 4층 마당: 나무 화분·긴 의자·무대·카페 탁자와, 바닥보다 높은 잔디 언덕·비탈은 게임이 그린 모양 그대로 막음
+const yard=N===4?require('./people_yard.cjs')(A26).map(([x,z,w,d,h])=>['solid',r3(x),r3(z),r3(w),r3(d),0,r3(h),'','yard']):[];solid.push(...yard)
 const dn={limits,boundary:outer||[[262,-62],[338,-62],[338,32.5],[262,32.5]],items:[...solid,...rows],cores:cores.map(c=>c.p),chairs:chairRows,anchors:[...tills.map(q=>front(q,q.d/2+.4)),...evs.flatMap(d=>[1,-1].map(s=>[d.x+d.tz*s*.9,d.z-d.tx*s*.9]))]}
 // ───────────────────────── 3. 엔진의 걷는 격자로 자리 고르기
 const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
@@ -357,7 +359,7 @@ const near=q=>q[1]>limits[0]-2&&q[1]<limits[2]+2&&q[2]>limits[1]-2&&q[2]<limits[
 // 손님 덩어리에서 1.6 m 안쪽 물건만 실어 보냄(뒷방 물건은 뺌)
 const inReach=q=>{const r=hypot(q[3],q[4])/2+1.6,c=cos(q[5]),s=sin(q[5]);for(let x=q[1]-r;x<=q[1]+r;x+=.28)for(let z=q[2]-r;z<=q[2]+r;z+=.28){const i=nav.ids[nav.grid(x,z)];if(!(i>=0))continue;const a=nav.X[i]-q[1],b=nav.Y[i]-q[2];if(hypot(max(0,abs(c*a-s*b)-q[3]/2),max(0,abs(s*a+c*b)-q[4]/2))<1.3)return true}return false}
 const staffAt=counters.flatMap(c=>[c.staff,c.chef].filter(Boolean)),keep=q=>near(q)&&(inReach(q)||staffAt.some(p=>hypot(p[0]-q[1],p[1]-q[2])<1.6+hypot(q[3],q[4])/2))
-const outItems=dn.items.filter(q=>retail?near(q):keep(q)).map(q=>[q[0],q[1],q[2],r3(q[3]),r3(q[4]),round(q[5]*1e4)/1e4,r3(q[6]),q[7]&&used.has(q[7])?rn(q[7]):-1])
+const outItems=dn.items.filter(q=>retail&&q[8]!=='yard'?near(q):keep(q)).map(q=>[q[0],q[1],q[2],r3(q[3]),r3(q[4]),round(q[5]*1e4)/1e4,r3(q[6]),q[7]&&used.has(q[7])?rn(q[7]):-1])
 // 3-8 사람이 다루는 것(카트·바구니·기계·보관함…): 자리만 넘기고 쓰는 법은 store6.js
 const GEAR=[['cart',/카트 보관|카트 돌려/],['basket',/장바구니 탑/],['pram',/유모차 보관/],['kiosk',/^주문 기계/],['water',/정수/],['locker',/^물품 보관함/],['bin',/분리수거함/],['lockpay',/보관함 여는/]]
 const gear=N?[]:[...items,...S.objs.filter(v=>v[1].kind==='recy').map(([id,o])=>({id,x:260+o.basis[0],z:18-o.basis[1],w:o.basis[4],d:o.basis[5],a:atan2(o.basis[2],-o.basis[3]),h:o.h,label:'분리수거함',room:o.room}))].flatMap(q=>{const k=GEAR.find(([,r])=>r.test(q.label));if(!k||k[0]==='bin'&&q.kind)return [];if(q.x>400)q={...q,x:q.x-260,z:q.z-18};/* 덧댄 시설 파일은 게임 좌표를 그대로 씀 */return [{kind:k[0],id:q.id,label:q.label,x:r3(q.x),z:r3(q.z),w:r3(q.w),d:r3(q.d),a:round(q.a*1e4)/1e4,h:r3(q.h)}]})
