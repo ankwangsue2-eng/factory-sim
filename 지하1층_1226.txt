@@ -1,0 +1,15 @@
+검사 1226 장면 391 프레임 20 Hz · 보행 8 Hz 화면 보간
+경과 2 분 0 회 재탐색
+경과 4 분 0 회 재탐색
+경과 6 분 0 회 재탐색
+경과 8 분 0 회 재탐색
+35초 걸림 · 벽 0 겹침 0 순간이동 0 30초 갇힘 0 · 다시 정함 {"return":18,"xCart":3,"findBell":1,"browse":13,"xWay":1,"xPark":22,"stroll":29,"serverWalk":8,"gate":5,"toSeat":19,"toBench":9,"approach":15,"collect":1,"queue":11,"meet":1,"xCartBack":2,"xTidy":2,"xBasketBack":1,"xMach":2}
+장부 {"ok":true,"total":57083,"now":57083,"bad":0,"by":{"shelf":1989,"store":19943,"paper":4951,"out":81,"slips":9993,"cups":9992,"컵":9999,"case":31,"종이":0,"싼 종이":14,"tower":36,"stand":15,"use":5,"pocket":6,"hand":6,"bag#240":2,"bin":2,"bag#244":1,"bag#243":3,"bag#246":3,"cart":7,"arm":4}} []
+판매(물건 있는 계산) CAVELIAN(와인) 5건 물건 1.0개 10.1초(10~11) · 푸른장 마켓(신선·식료품) 25건 물건 2.0개 14.0초(11~19) · 한결(발효식품) 2건 물건 1.0개 10.3초(10~11) · 물비늘(수산) 3건 물건 1.0개 10.5초(10~11)
+연 계산대 평균 4.6 최대 7 · 줄 평균 0.3 최대 3 · 결제 {"order":[155,4.4],"pay":[217,4.4],"bag":[29,3.4]}
+손 시킴 1396 못 닿음 56 {"봉투":[23,0.089],"집음":[6,0.074],"담음":[4,0.089],"카트":[10,0.196],"받음":[3,0.084],"봉투 꺼냄":[8,0.158],"벨트":[1,0.037],"바구니":[1,0.036]} · 가장 오래 묶임 483 [ 133, 'return', 'B1' ]
+안전장치로 풀어 준 사람 0
+카트 {"taken":12,"back":8,"hit":597,"pivot":3855,"stuck":0,"retry":{"return":18,"xCart":3,"findBell":1,"browse":13,"xPark":22,"stroll":29,"serverWalk":8,"gate":5,"toSeat":19,"toBench":9,"approach":15,"collect":1,"queue":11,"meet":1,"xCartBack":2},"기계":{"주문 기계":6,"보관함에 맡김":7,"물":7,"보관함에서 찾음":1,"분리수거":2},"문":{"유리문":6,"뚜껑":7,"못 엶":0,"막이":23},"누름":49}
+건네기 {"served":14,"filled":9,"late":0}
+새 설비에서 집음 {"아이스크림 콘":2,"아이스크림 막대":3,"오징어 봉지":1,"아이스크림 통":2}
+음식 장부 {"kitchen":1,"plate":2,"pass":2,"hand":16,"table":86,"rack":11,"pile":0,"cart":8,"tub":0,"ordered":315,"served":154,"returned":208,"washed":189,"seeded":156,"parties":69,"leave":201,"part":55,"full":27,"tidy":94,"wiped":130,"together":30,"taps":19,"tapsBack":18,"out":102,"back":208,"ok":true,"chairOver":0}
