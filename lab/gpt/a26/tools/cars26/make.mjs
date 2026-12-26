@@ -30,7 +30,8 @@ function read(file,fit,level){
   for(const p of g.meshes[n.mesh].primitives){
    const name=g.materials[p.material].name,P=acc(p.attributes.POSITION),N=acc(p.attributes.NORMAL),K=acc(p.attributes.COLOR_0),I=acc(p.indices),s=K.length/(P.length/3),base=q.P.length/3
    for(let i=0;i<P.length/3;i++){
-    const x=P[i*3]+tx,y=P[i*3+1]+ty,z=P[i*3+2]+tz,[r,h,b]=K.subarray(i*s)
+    const x=P[i*3]+tx,y=P[i*3+1]+ty,z=P[i*3+2]+tz;let [r,h,b]=K.subarray(i*s)
+    if(level===2&&pi>0&&pi<5&&r>90)r=r*.5|0,h=h*.5|0,b=b*.5|0   // 멀리 모형의 바퀴살은 한 덩어리라 너무 희게 보임 → 가까이와 같은 밝기로
     let c=CLS[name];if(c===undefined)throw Error('재질 '+name)
     if(level&&pi===0&&(name==='trim'||name==='metal')){                  // 중간·멀리 모형의 등은 색과 자리로 가림(runtime.js wire 와 같은 잣대)
      const X=Math.abs(x),R=r/255,G=h/255,B=b/255
@@ -39,7 +40,7 @@ function read(file,fit,level){
       if(z<-fit.length*.337&&R>.13&&R>G*2.4&&R>B*1.68)c=6}}
     if(level&&name==='trim'&&GLASS.has(r+','+h+','+b))c=1
     if(level&&name==='trim'&&c===2&&pi>0&&pi<5&&r<6)c=4
-    if(level&&name==='trim'&&c===2&&r>100&&Math.max(r,h,b)-Math.min(r,h,b)<40)c=3
+    if(level&&name==='trim'&&c===2&&(r>100||r>44&&level===2&&pi>0&&pi<5)&&Math.max(r,h,b)-Math.min(r,h,b)<40)c=3
     q.P.push(x,y,z);const l=Math.hypot(N[i*3],N[i*3+1],N[i*3+2])||1;q.N.push(N[i*3]/l,N[i*3+1]/l,N[i*3+2]/l);q.K.push(color(c,r,h,b))
    }
    for(const i of I)q.I.push(base+i)

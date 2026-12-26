@@ -7,7 +7,8 @@ const code=fs.readFileSync('packs/cars26.js','utf8'),brain=code.slice(code.index
 const [,,MIN='30',SEED='1226',FL='B3']=process.argv,fi=['B2','B3','B4','B5'].indexOf(FL),out=[]
 let h;{const g=globalThis;g.postMessage=m=>out.push(m);new Function(brain+';brain()')();h=g.onmessage}
 const cat=c=>[c.paints.map((_,i)=>i),[],[],[]]
-h({data:{init:{src:drive.src,data:drive.data,seed:+SEED,fi,fill:.77,rate:290,warm:120,warmMs:1e9,types:head.cars.map(c=>({key:c.key,size:c.size,rz:c.rz,radius:c.radius,cat:cat(c)}))}}})
+const tb=new Function(code.slice(code.indexOf('const KIND='),code.indexOf('let head=null'))+';return {KIND,SHARE}')()
+h({data:{init:{...tb,src:drive.src,data:drive.data,seed:+SEED,fi,fill:.77,rate:290,warm:120,warmMs:1e9,types:head.cars.map(c=>({key:c.key,size:c.size,rz:c.rz,radius:c.radius,cat:cat(c)}))}}})
 const F=drive.data.floors[FL],NF=20
 const box=(x,z,a,l,w)=>({x,z,s:Math.sin(a),c:Math.cos(a),l,w})
 function sat(a,b){let m=1e9;for(const [p,q]of [[a,b],[b,a]]){const dx=q.x-p.x,dz=q.z-p.z,cs=Math.abs(p.s*q.s+p.c*q.c),sn=Math.abs(p.s*q.c-p.c*q.s);m=Math.min(m,p.l+q.l*cs+q.w*sn-Math.abs(dx*p.s+dz*p.c),p.w+q.l*sn+q.w*cs-Math.abs(dx*p.c-dz*p.s));if(m<=0)return m}return m}

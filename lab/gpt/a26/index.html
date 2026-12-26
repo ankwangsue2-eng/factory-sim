@@ -2003,6 +2003,7 @@ function drawStage(){
  updateCamera()
  window.CINEMA?.outside();window.ANS_CLOSE195?.sync();trees.view(target.x,target.z,size)
  R.info.reset();let refresh=R.shadowMap.needsUpdate
+ if(typeof road26!=='undefined'&&road26?.select)road26.select(size,frustum,target)
  R.setRenderTarget(rt);R.clear();vista26.paint(S,cam,R)
  shared.mpp.value=size/rt.height;shared.light.value=state.light
  if(output){R.setRenderTarget(output);R.clear();R.render(post,screen)}
@@ -2962,7 +2963,7 @@ for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합�
 for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합침 */
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r86'/* r86 합침 */
 for(const k of ['commons', 'parking'])if(PACK26[k])PACK26[k]+='r87'/* r87 합침 */
-PACK26.cars26='c1';PACK26.parking=packV26('parking')+'c1'/* 12/26 차 25종(기본 꺼짐) */
+PACK26.cars26='c2';for(const k of ['parking','plaza','building'])PACK26[k]=packV26(k)+'c1'/* 12/26 차 25종(기본 꺼짐) */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
