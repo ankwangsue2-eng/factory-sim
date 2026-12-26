@@ -39,7 +39,10 @@ with sync_playwright() as w:
         for all_ in (False,True,False):
           p.evaluate('v=>{globalThis.CARS26_ALL=v}',all_);p.evaluate(LOOK,[x+9,z,a+.4,e,h*1.3]);p.wait_for_timeout(700);p.evaluate(LOOK,[x,z,a,e,h]);p.wait_for_timeout(1300);r.append((Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB'),p.evaluate('()=>[B5.traffic.stats.cars,B5.traffic.stats.tri]')))
         # 승강기·문처럼 저절로 움직이는 것은 뺌: 뺀 그림 두 장(앞·뒤)이 같은데 다 그린 그림만 다른 화소를 셈
-        D=lambda u,v:ImageChops.difference(u,v).convert('L').point(lambda t:255 if t>8 else 0);d=ImageChops.subtract(ImageChops.darker(D(r[0][0],r[1][0]),D(r[2][0],r[1][0])),D(r[0][0],r[2][0]));n9=d.histogram()[255];bad+=n9;print(fl,h,'m 방향',a,e,'차',r[0][1][0],'세모',r[1][1][1],'→',r[0][1][1],'다른 화소(8 넘게)',n9,'/ 131만',flush=True)
+        D=lambda u,v:ImageChops.difference(u,v).convert('L').point(lambda t:255 if t>8 else 0);d=ImageChops.subtract(ImageChops.darker(D(r[0][0],r[1][0]),D(r[2][0],r[1][0])),D(r[0][0],r[2][0]));n9=d.histogram()[255];bad+=n9;
+        if n9>60:
+          bx=d.getbbox();c=(max(0,bx[0]-20),max(0,bx[1]-20),min(780,bx[2]+20),min(1688,bx[3]+20));q=Image.new('RGB',((c[2]-c[0])*3,c[3]-c[1]));q.paste(r[0][0].crop(c),(0,0));q.paste(r[1][0].crop(c),(c[2]-c[0],0));q.paste(d.convert('RGB').crop(c),((c[2]-c[0])*2,0));q.save(f'{out}/{fl}_다름_{x}_{h}_{a}.png')
+        print(fl,h,'m 방향',a,e,'차',r[0][1][0],'세모',r[1][1][1],'→',r[0][1][1],'다른 화소(8 넘게)',n9,'/ 131만',flush=True)
         if a==-.42 and h in (24,45):r[0][0].save(f'{out}/{fl}_{h}m_{x}.png')
     want={};print('모두 다른 화소',bad)
   if what=='여정':
