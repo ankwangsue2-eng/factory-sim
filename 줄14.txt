@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/people_tills.py", line 25, in <module>
+    q=p.evaluate(READ,[c['counter'],G+ y if y>1.5 else G]);res[c['id']]={'title':c['title'],'counter':c['counter'],'top':c['top'],'y':y,**(q or {'g':None})}
+                                                                                                                         ~^^^^^^^
+KeyError: 'top'
