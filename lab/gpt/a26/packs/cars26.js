@@ -488,12 +488,16 @@ async function mind(fi,rush=false){
  if(rush)worker?.postMessage({hurry:1});await wReady}
 
 // ── 차에서 내리고 타는 사람: 자리·동작은 일꾼이, 몸 그림은 사람 엔진(packs/people6.js 의 People6Kit)이 ──
+// 큰 몸(가까이용)은 층을 옮겨도 다시 쓰게 여기 남겨 둠. 몸 부품이 쓰고 나서 window 자료를 지우므로, 다른 층 것과 섞이지 않게 따로 읽음
+const bigs=new Map()
+async function bigBody(id){let q=bigs.get(id);if(!q){const n='people-near-'+id+'.js';bigs.set(id,q=fetch('packs/'+n+'?v='+(globalThis.packV26?.(n)||V)).then(r=>{if(!r.ok)throw Error('큰 몸 '+id);return r.text()}).then(t=>{const w={};new Function('window','globalThis','self',t)(w,w,w);if(!w.STAFF6_NEAR?.[id])throw Error('빈 자료 '+id);return w.STAFF6_NEAR[id]}));q.catch(()=>bigs.delete(id))}
+ const v=await q;(window.STAFF6_NEAR||(window.STAFF6_NEAR={}))[id]=v}
 function folks(D,cars){
  const K=globalThis.People6Kit;if(!K)return null
  K.setup(false,0);const M=globalThis.STAFF6_DATA?.models||{},sex=Object.keys(M).filter(k=>M[k].sex)
- const batch=sex.length?K.staffBatch(THREE,{max:80,budget:1e9,up:[0,0,0,0],down:[0,0,0,0],keep:40,tex:512,pick:a=>a.body26}):K.personBatch(THREE,64),props=globalThis.PROPS6_DATA?K.createProps6(THREE,PROPS6_DATA):null
+ const batch=sex.length?K.staffBatch(THREE,{max:80,budget:1e9,up:[0,0,0,0],down:[0,0,0,0],keep:40,tex:512,near:bigBody,pick:a=>a.body26}):K.personBatch(THREE,64),props=globalThis.PROPS6_DATA?K.createProps6(THREE,PROPS6_DATA):null
  D.add(batch.mesh);if(props)D.add(props.mesh);const list=new Map();let level=2,ready=false
- Promise.all([batch.loaded,props?.loaded]).then(()=>{ready=true},e=>console.warn('[cars26] 사람',e)).then(()=>came())
+ Promise.all([batch.loaded.then(()=>batch.prefetch?.([...sex,'valet','parking'].filter(k=>M[k]))),props?.loaded]).then(()=>{ready=true},e=>console.warn('[cars26] 사람',e)).then(()=>came())
  let came;const loaded=new Promise(r=>came=r)
  const NP=13,POSE=[10,11,11,13,10]
  // 일행: 운전석·조수석은 어른 남녀, 뒷자리는 아이와 다른 가족. 같은 차는 늘 같은 얼굴

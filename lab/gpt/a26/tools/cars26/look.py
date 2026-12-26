@@ -22,7 +22,7 @@ with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(400000);p.on('pageerror',lambda e:err.append(str(e)[:300]))
   p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
-  p.evaluate('async f=>{await enterFloor(f)}',fl);p.wait_for_timeout(2500)
+  import time;t0=time.time();p.evaluate('async f=>{await enterFloor(f)}',fl);print('층 여는 시간',round(time.time()-t0,1),'초',flush=True);p.wait_for_timeout(2500)
   if what=='모양': # 같은 자리를 다섯 높이에서: 차·사람 모양이 거리마다 같은가, 세모·그리기 수·한 장 그리는 시간
     x,z={'B2':(306,-47),'B3':(299,-58),'B4':(299,-58),'B5':(299,-58)}[fl];p.evaluate('async()=>{await B5.traffic.skip(3)}');S=Image.new('RGB',(390*5,844*2))
     for i,h in enumerate([11,24,45,90,175]):
