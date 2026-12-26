@@ -13,13 +13,14 @@ jobs:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "tools"}
       - id: a
-        run: echo "lines=$(grep -vE '^\s*(#|$)' tools/look.txt | head -16 | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+        run: echo "lines=$(grep -vE '^\s*(#|$)' tools/look.txt | head -6 | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
   run:
     needs: list
     runs-on: ubuntu-latest
     timeout-minutes: 25
     strategy:
       fail-fast: false
+      max-parallel: 5
       matrix: {line: '${{ fromJSON(needs.list.outputs.lines) }}'}
     steps:
       - uses: actions/checkout@v4

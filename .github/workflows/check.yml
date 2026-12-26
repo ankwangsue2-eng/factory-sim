@@ -45,19 +45,20 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: {floor: [B2, 1F, 2F, 3F, 4F, 5F, 6F, 7F, 8F, 9F, 10F, 11F, 12F, 13F, 14F, 15F, 16F, 17F]}
+      matrix: {floor: ['B2 1F 13F 17F', '2F 12F 15F 16F', '3F 11F', '4F 8F', '5F 14F 9F', '6F 10F', '7F']}   # 한 번에 도는 컴퓨터가 20대뿐이라 묶음(회의 3)
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
       - shell: bash
-        run: mkdir out && node tools/people_floor.cjs ${{ matrix.floor }} --minutes 10 --seeds 3 --ci | tee out/걷기_${{ matrix.floor }}.txt
+        run: |
+          mkdir out; bad=0; for f in ${{ matrix.floor }}; do node tools/people_floor.cjs $f --minutes 10 --seeds 3 --ci | tee out/걷기_$f.txt || bad=1; done; exit $bad
       - if: always() && contains(fromJSON('["1F","4F","5F","6F","7F","8F"]'), matrix.floor)
         # 영화관·가운데 마당 사람이 매장 사람과 부딪히지 않나(상영표 한 바퀴 10분)
         shell: bash
         run: node tools/people_center_check.cjs ${{ matrix.floor }} 600 | tee out/마당_${{ matrix.floor }}.txt
       - uses: actions/upload-artifact@v4
         if: always()
-        with: {name: 'f-${{ matrix.floor }}', path: out, retention-days: 3}
+        with: {name: 'f-${{ strategy.job-index }}', path: out, retention-days: 3}
   gather:
     needs: [photo, walk, floors]
     if: always()
