@@ -363,12 +363,19 @@ function brain(){
    if(c){const P=c.path;let j=c.i;while(j<P.n-1&&P.S[j]<c.s+b+9)j++;want=Math.atan2(c.x-p.x,c.z-p.z);p.act=3;p.aim=Math.atan2(P.X[j]-p.x,P.Z[j]-p.z);p.busy=S.time+1.2}
    else if(S.time>(p.busy||0))p.act=0
    p.yaw+=Math.max(-2.6*dt,Math.min(2.6*dt,near(p.yaw,want)))}}
- // 내 차 찾기: 정산하고 걸어오던 운전자가 차에서 14 m 안에 오면 열쇠를 누름 → 그 차 깜빡이가 세 번. 셋에 하나는 멈춰 서서 두리번거리며 누름
+ // 내 차 찾기: 셋에 하나는 정산기 화면에서 차 자리를 짚어 보고 → 걸어가다 기둥 번호를 한 번 올려다보고 → 차가 보이는 14 m 안에서 멈춰 열쇠를 누름(깜빡이 세 번). 나머지는 걸으면서 열쇠를 누름
  const inP=(p,x,z)=>{let r=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const u=p[i],v=p[j];if((u[1]>z)!==(v[1]>z)&&x<(v[0]-u[0])*(z-u[1])/(v[1]-u[1])+u[0])r=!r}return r}
  const seen=(f,p,c)=>{for(let u=.02;u<.98;u+=.04){const x=p.x+(c.x-p.x)*u,z=p.z+(c.z-p.z)*u;for(const q of f.d.solid)if(inP(q,x,z))return false}return true}
- function find(){for(const c of S._.cars){if(c.state!=='return'||!c.paid||c.beep||c.valet)continue;const p=c.people[0],t=p?.todo[0];if(!p?.f||!t||t.k0!=='walk')continue
-   const d=Math.hypot(p.x-c.x,p.z-c.z);if(d>14||d<3||!seen(p.f,p,c)||p.f.walk[Math.floor((p.x-PK.GX)/PK.CG)+PK.NX*Math.floor((p.z-PK.GZ)/PK.CG)]===2)continue
-   c.beep=S.time;if(d>8&&c.id%3===0){c.lost=true;p.v=0;p.todo.unshift({k0:'wait',t:3.4})}}}
+ function find(){for(const c of S._.cars){if(c.state!=='return'||c.valet)continue;const p=c.people[0],t=p?.todo[0];if(!p?.f||!t)continue;c.lost??=c.id%3===0
+   if(c.lost&&p.pose==='pay'&&t.left<5.5&&!c.ask){c.ask=1;p.act=8;p.aim=p.yaw}
+   if(p.act===8&&t.k0!=='pay')p.act=0
+   if(!c.paid||t.k0!=='walk')continue
+   const d=Math.hypot(p.x-c.x,p.z-c.z),on=p.f.walk[Math.floor((p.x-PK.GX)/PK.CG)+PK.NX*Math.floor((p.z-PK.GZ)/PK.CG)]
+   // 기둥 번호: 차가 아직 멀 때 14 m 안에 보이는 기둥을 보고 1.8초 멈춤
+   if(c.lost&&!c.pillar&&d>16&&(on===1||on===3)&&S.time>(c.look2??=S.time+3)){const q=p.f.d.cols.map(o=>[(o[0]+o[2])/2,(o[1]+o[3])/2]).find(([x,z])=>{const h=Math.hypot(x-p.x,z-p.z);return h<14&&h>.7&&Math.abs(near(p.yaw,Math.atan2(x-p.x,z-p.z)))<1.3&&seen(p.f,p,{x,z})})
+    if(q&&!p.f.peds.some(o=>o!==p&&!o.inside&&Math.hypot(o.x-p.x,o.z-p.z)<1.1)){c.pillar=S.time;const h=Math.atan2(q[0]-p.x,q[1]-p.z);p.v=0;p.todo.unshift({k0:'face',h},{k0:'call',f:p=>{p.act=9;p.aim=h}},{k0:'wait',t:1.8},{k0:'call',f:p=>{p.act=0}});continue}}
+   if(c.beep||d>14||d<3||on===2||!seen(p.f,p,c))continue
+   c.beep=S.time;if(d>8&&c.lost){p.v=0;p.todo.unshift({k0:'wait',t:3.4})}}}
  const go=dt=>{ready();guest(dt);ride();direct(dt);find();split();valet();assign();greet();queue();S.step(dt)}
  // 정산대 둘(4.7 m)은 못 지나가게 걷는 표에서 지우고, 정산은 그 앞에서
  function counters(d){const {CG,GX,GZ,NX}=PK,w=[];for(let t=d.walk.split(' '),i=0;i<t.length;i+=2){const v=parseInt(t[i],36);for(let n=parseInt(t[i+1],36);n--;)w.push(v)}
@@ -465,6 +472,8 @@ function folks(D,cars){
   else if(d===4){tip=[S*.12,1.10,.46];dir=[-S*.1,.1,1];b.pitch=.10}          // 연 문을 잡고 서 있음
   else if(d===7){tip=[S*.12,1.20,.36];dir=[-S*.45,.55,.6];two={tip:[-S*.12,1.20,.36],dir:[S*.45,.55,.6]};b.pitch=.08}   // 태블릿으로 찍기
   else if(d===5){const u=mj(min(1,k*1.2));b.pitch=.62;tip=[S*.13,.62,.24];dir=[-S*.05,-.95,.25];two={tip:[-S*.13,.62,.24],dir:[S*.05,-.95,.25]}} // 깊은 인사
+  else if(d===8){tip=[S*.10,1.27+.025*sin(clock*5),.50];dir=[-S*.05,.2,1];b.pitch=.05;look=[a.rx+sin(a.ra)*.6,1.25,a.ry+cos(a.ra)*.6]} // 화면에서 내 차 자리 짚기
+  else if(d===9){tip=[S*(.205*W+.05),.652,.035];dir=[-S*.03,-.995,.1];look=[a.rx+sin(a.ra)*2,2.1,a.ry+cos(a.ra)*2]}          // 기둥 번호 올려다보기
   else if(d===2){tip=[S*.12,1.16+.02*sin(clock*9),.5];dir=[0,.1,1]}
   else{ // 4.4초 되풀이: 머리 위로 크게 두 번 흔들고 → 갈 쪽으로 쭉 뻗어 가리킴
    a.q26??=clock;const t=(clock-a.q26)%4.4,rel=Math.atan2(sin(a.aim26-a.ra),cos(a.aim26-a.ra)),R=max(-1.9,min(1.9,rel));S=R>=0?1:-1
@@ -472,7 +481,7 @@ function folks(D,cars){
    b.yaw=S*.25*u*min(1,abs(R));tip=RK.add(RK.mix(up,to,u),[0,.06*sin(PI*u),.12*sin(PI*u)]);dir=RK.unit(RK.mix([S*.35*w,1,.12],[sin(R),.06,cos(R)],u))
    two={tip:[-S*(.205*W+.10),.70,.10],dir:[-S*.1,-.95,.3]}}
   const rest=[S*(.205*W+.05),.652,.035],P=RK.pose(b,S,RK.add(RK.mix(rest,tip,kk),[0,0,.10*sin(PI*kk)]),RK.unit(RK.mix([-S*.03,-.995,.1],dir,kk)),W),o=two&&RK.pose(b,-S,two.tip,two.dir,W)
-  if(d===2||d===4||d===5||d===7)a.q26=undefined
+  if(d!==1&&d!==3&&d!==6)a.q26=undefined
   a.sig26=true;a.reach6={k:min(1,k*2),grip:.85,side:S,...b,pitch:b.pitch*kk,yaw:b.yaw*kk,back:0,tip:P.tip,dir:P.dir,wrist:P.wrist,elbow:P.elbow,other:o?{k:min(1,k*2),side:-S,grip:.85,tip:o.tip,dir:o.dir,wrist:o.wrist,elbow:o.elbow}:null,look}}
  // 유도봉: 주먹에서 손가락 쪽으로 50 cm. 손 관절 행렬에 붙임
  const WAND=[[2.6,.32,.06,.3],[.02,.02,.022,.03]]

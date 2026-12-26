@@ -23,6 +23,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
  link.builds.set(10,build);
  function build(C,{data,h,f}){
  win.ANSEsc26?.open(data.unit10);const T=win.THREE,p=data.unit10,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ if(!p.shop26){p.shop26=true;win.Shops26?.apply('10F',p.items,p.queues)}   // 곡선 매장 배치(12/26, packs/shops26.js)
  const root=new T.Group();root.name='10F · v3 · 페이지뜰 / 반려동물';root.position.y=h;C.scene.add(root);
  C.peopleLimit=0;
  const U=C.unit10={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{}},bounds:{},draw:[]},log=U.report;
@@ -587,7 +588,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   }
 
   // Blank cards, fittings and the rebates are separate from the contents.
-  function shell(id,dual,isFlat){
+  function shell(id,dual,isFlat,moved){
    const back=blend('#d9cbb4',shade,.395),edge=blend('#eee4d3',shade,.684);
    const low=id[0]==='B'||id[0]==='C'?.12:.1;
    if(id==='W01'){
@@ -605,6 +606,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     R(.12,-.233,.951,.126,.156,.059,iron,metal,43);
     return
    }
+   if(moved){if(dual)for(let s of [-1,1])R(s*(W*.5-.013),0,low,.026,D-.03,Z-low-.033,blend(chalk,shade,.076),14,1e6);return}   // 몸통은 곡선 가구(shops26), 칸막이만
    R(0,0,.04,W-.048,D-.061,low-.062,wal,wood,1e6);
    R(0,0,low-.031,W,D,.031,timber,wood,1e6);
    if(id==='K01'){
@@ -1035,13 +1037,14 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   }
   let idSeq=0;
   for(let [id,i,col,labels,plan] of bays){
-   const obj=furn.get(i),[l,t,r,b]=obj.box,angle=side[obj.face],dual=id[0]==='B',flat=id[0]==='C';
-   W=Math.abs(Math.sin(angle))>.5?b-t:r-l;D=Math.abs(Math.sin(angle))>.5?r-l:b-t;Z=obj.h;
+   // 옮긴 매대: 제 크기 그대로 새 곡선 가구 자리에(at26)
+   const obj=furn.get(i),m26=obj.at26,[ow,od]=obj.o26||[],[l,t,r,b]=m26?[m26[0]-ow/2,m26[1]-od/2,m26[0]+ow/2,m26[1]+od/2]:obj.box,angle=m26?m26[2]:side[obj.face],dual=id[0]==='B',flat=id[0]==='C';
+   W=m26?ow:Math.abs(Math.sin(angle))>.5?b-t:r-l;D=m26?od:Math.abs(Math.sin(angle))>.5?r-l:b-t;Z=m26?obj.o26[2]:obj.h;
    key=id;code=idSeq++;shade=col;zoneId=-1;faceId='frame';
    current={id,i,labels,width:W,depth:D,height:Z,dual,flat,plan,nx:Math.sin(angle),nz:Math.cos(angle),cx:(l+r)/2,cz:-(t+b)/2,count:0,parts:[],ball:new T.Sphere(new T.Vector3((l+r)/2,Z*.52,-(t+b)/2),Math.hypot(W/2,D/2,Z*.5)+.63)};
    records.push(current);
    turn((l+r)/2,-(t+b)/2,0,angle,()=>{
-    shell(id,dual,flat);
+    shell(id,dual,flat,!!m26);
     plan.forEach((entry,j)=>{
      let [s,lo,hi,how,pct,items]=entry;
      const opposite=s==='서'||s==='남'&&obj.face==='N';
@@ -1493,9 +1496,11 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
  }
  function cabinet(){
    if(family==='몸통')return;
+   const inner=!!p.items.find(([k])=>k===fid)?.[1]?.at26;if(inner&&!cells.length)return;   // 옮긴 것은 몸통이 곡선 가구(shops26): 칸막이와 칸 선반만
    const rr=(v=0)=>min(H,v),C=code[0],h=cells.length?min(...cells.map(a=>a[0])):wall?.024:code==='Y11'?.15:tier?.95:H;
    const top=cells.length?max(...cells.map(a=>a[1])):wall?2.08:h;
    const mat=C==='Y'?1:C==='P'?1:4;
+   if(!inner){
    box(0,0,0,W-.036,h*.56,D-.038,brown,1);
    box(0,h*.5,0,W,h*.5-(cells.length||wall||tier?0:.002),D,finish,mat);
    if(h>.23){
@@ -1512,8 +1517,9 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    if(!cells.length&&!wall){box(0,h-.022,0,W,.022,D,mix(edge,tint,.2),mat);return}
    if(split)box(0,h,0,W-.02,top-h,.016,back,1);
    else box(0,h,-Zf+.008,W-.02,top-h,.016,mix(finish,tint,book?.17:.075),wall?12:1);
-   for(let i of [-1,1])box(i*(S-.005),h,0,.01,top-h,D,finish,1);
-   box(0,top,0,W,H-top,D,finish,1);
+   }
+   for(let i of [-1,1])box(i*(S-.005),h,0,.01,top-h,inner?D-.03:D,finish,1);
+   if(!inner)box(0,top,0,W,H-top,D,finish,1);
    if(wall){
     if(family==='작은악기벽'){
      box(0,.035,0,W-.02,.515,D-.012,brown,1);
@@ -2496,11 +2502,13 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   const groups=[];
   let base=0;
   for(const r of ranges10){
+    const o26=p.items.find(([k])=>k===r[0])?.[1]?.at26;if(o26)[r[3],r[4],r[5]]=o26;else   // 곡선 가구로 옮긴 것
     {const b=p.items.find(([k])=>k===r[0])?.[1]?.box;if(b){r[3]=(b[0]+b[2])/2;r[4]=(b[1]+b[3])/2}}   // 상품 자리는 늘 가구 자리에서(12/25: 표에 따로 적혀 있어 매대만 옮겨졌음)
     const [id,key,f,x,y,a,w,d,H,,,cells]=r,ca=cos(a),sa=sin(a);
     const set={key,sa,ca,sphere:new T.Sphere(new T.Vector3(x,H*.5,-y),hypot(w,d,H+1)*.55),parts:[]};
     groups.push(set);
     cut10(r,(v,sku,cell)=>{
+     if(!v.length)return;
      let xMin=Infinity,xMax=-Infinity,zMin=Infinity,zMax=-Infinity,low=Infinity,hi=-Infinity,minZ=Infinity,maxZ=-Infinity;
      for(let j=0;j<v.length;j+=9){
        let ox=v[j],oz=v[j+2],p=v[j+4],X=(p>>16)-128,Z=(p&255)-128;
@@ -4736,7 +4744,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   local(r.box,r.face||'S');
   log.byType[group]=(log.byType[group]||0)+1;
   U.bounds[j]={kind:group,box:r.box,face:r.face,z:r.z0||0,h:H};
-  if(!['gpart','sign','hangsign','hood','meshdoor','fframe'].includes(group))shadow(0,0,.036,w+.26,d+.24);
+  if(!r.shop26&&!['gpart','sign','hangsign','hood','meshdoor','fframe'].includes(group))shadow(0,0,.036,w+.26,d+.24);
   if(stationery.has(j)||four10.has(j))continue;
   switch(group){
    case 'shelf':case 'bookw':case 'slim':case 'case':case 'rack':case 'capsule':case 'cage':case 'gui':
@@ -4748,6 +4756,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    default:special(j,r)
   }
  }
- index=-1;group='shell';finishRooms();skin26=false;openings();lifeSafety();finalize();
+ index=-1;group='shell';finishRooms();skin26=false;openings();lifeSafety();finalize();log.shop26=win.Shops26?.body(T,root,'10F');
  }
 })(window);

@@ -149,7 +149,14 @@ for _M in MAP.values():   # 크기가 안 적힌 수선·가봉 접수대도 자
 for _F in('8F','9F','10F'):   # 이 층들 자료의 가로·깊이는 바닥 네모 그대로라 누운 매대가 뒤바뀜 → 첫 변이 가로
     for _q in MAP[_F]['items'].values():
         if len(_q.get('poly') or ())==4 and _q['kind'] in('isle','dgon','flat','flat2','demo'):_p=_q['poly'];_q.update(w=round(math.dist(_p[0],_p[1]),3),d=round(math.dist(_p[1],_p[2]),3))
-NOCLONE={'8F':{51,111,112,116},'9F':set(range(400))}   # 상품이 따로 구워져 있어 본뜰 수 없는 것
+for _F in('10F',):   # 계산대 등은 같은 번호의 소품이 덮어써서 층 자료에서 다시 읽음
+    _s=open(A+'floor-%s.js'%_F).readline();_d=json.JSONDecoder().raw_decode(_s[_s.index('={')+1:])[0]
+    for _i,_q in _d['unit'+_F[:-1]]['items']:
+        _m=MAP[_F]['items'].get(str(_i))
+        if _m and not isinstance(_m['kind'],str) and _q.get('box'):_b=_q['box'];_m.update(kind=_q['kind'],label=_q['label'],x=(_b[0]+_b[2])/2,y=(_b[1]+_b[3])/2,w=round(_b[2]-_b[0],3),d=round(_b[3]-_b[1],3),h=_q['h'],poly=[[_b[0],_b[1]],[_b[2],_b[1]],[_b[2],_b[3]],[_b[0],_b[3]]])
+    for _q in MAP[_F]['items'].values():
+        if _q['kind'] in('isle','flat'):_q['w'],_q['d']=max(_q['w'],_q['d']),min(_q['w'],_q['d'])
+NOCLONE={'10F':set(range(400)),'8F':{51,111,112,116},'9F':set(range(400))}   # 상품이 따로 구워져 있어 본뜰 수 없는 것
 SOFT=('gate','swing','sgate','chair','stool','mirror','ext','fire','part','locker','exitsign','shopsign','queue','guide')
 DOOR_IN={'6F':[dict(x=65.2,y=19.68,tx=-.1103,ty=.9939,w=2.27,name='open 뉴발란스키즈')]}   # 유리벽에 난 둘째 입구(매장 안 매장)
 class Shop:
@@ -158,7 +165,7 @@ class Shop:
         s.items=M['items'];s.all={i:q for i,q in s.items.items() if q.get('zone')==zone and 'w' in q};s.gone=set(map(str,take))|{i for i,q in s.all.items() if q['kind'] in kinds and int(re.sub(r'\D','',i) or 0) not in skip}
         s.fx=[];s.it={};s.gr={};s.nw=[];s.note=[];s.doors=[];s.side=[];s.near=next(i for i,q in s.all.items() if i not in s.gone and q.get('room'))
         for d in M['doors']+DOOR_IN.get(F,[]):
-            if ('open' in d['name'] or '들어가는' in d['name']) and s.room.exterior.distance(Point(d['x'],d['y']))<.6:
+            if (F=='10F' and '유리 자동문' in d['name'] or 'open' in d['name'] or '들어가는' in d['name']) and s.room.exterior.distance(Point(d['x'],d['y']))<.6:
                 n=(-d['ty'],d['tx'])
                 if not s.room.contains(Point(d['x']+n[0]*.5,d['y']+n[1]*.5)):n=(d['ty'],-d['tx'])
                 d=dict(d,n=n);d['zone']=rectp(d['x']+n[0],d['y']+n[1],d['w'],2,math.atan2(d['ty'],d['tx'])).intersection(s.room);s.doors.append(d)
@@ -519,8 +526,9 @@ class Shop:
         if k in('keep','talk','desk'):return
         x,y,a,w,d,h=(f[t] for t in('x','y','a','w','d','h'));rows=[];z=round(h-.299,3) if k=='case2' else h;hang=k in('rail','discRail')
         if k=='case2':f['L']=[[0,w,z]]
-        if k=='step':f['L']=[[0,w,.95],[0,w,1.2,.3,-.15]]
-        if k=='gond2':f['L']=[[0,w,q] for q in(.112,.454,.796)]
+        if k=='step':f['L']=[[0,w,.95],[0,w,1.2,d/2,-d/4]]
+        if k=='gond2' and s.F=='10F':f['L']=[[0,w,.12 if s.name=='문구' else .1]]   # 칸 선반은 상품과 함께 옮김
+        elif k=='gond2':f['L']=[[0,w,q] for q in(.112,.454,.796)]
         if k=='cosm':f['L']=[[0,w,.806],[0,w,1.049]]   # 앞턱·윗단(옛 섬과 같은 높이)
         if 'ids' in f and f['R']==0:   # 원형
             cl=[c for i in f['ids'] for c in s.cl(i)]
@@ -653,7 +661,7 @@ def search(name,build,RM,grid,P):
             if c>best[0]:best=(c,g)
         GC[key]=best[1];keep(key)
     return build(RM=RM,**GC[key])
-KIND={'단섬':('step',1.2,.6),'높은섬':('fan',1.2,.6),'양면장':('gond2',1.2,.75),'양면섬':('gond2',1.2,.6),'리빙평대':('fan',.8,.9),'체험대':('fan',.9,.8),'화장품':('cosm',1.05,1.3),'유리장':('case2',.95,1.1),'행거':('rail',1.45,.6),'큰평대':('fan',.75,1.2),'평대':('fan',.75,.9),'낮은평대':('fan',.45,.8)}
+KIND={'열린섬':('gond2',1.2,.7),'단섬7':('step',1.2,.7),'책평대':('fan',.85,.8),'단섬':('step',1.2,.6),'높은섬':('fan',1.2,.6),'양면장':('gond2',1.2,.75),'양면섬':('gond2',1.2,.6),'리빙평대':('fan',.8,.9),'체험대':('fan',.9,.8),'화장품':('cosm',1.05,1.3),'유리장':('case2',.95,1.1),'행거':('rail',1.45,.6),'큰평대':('fan',.75,1.2),'평대':('fan',.75,.9),'낮은평대':('fan',.45,.8)}
 def auto(F,zone,name,P,far=(),take=(),Rm=0,degs=None,pre=None,fixed=(),lo=1.4,discs=2,few=None,hang=(),dk=('discRail',1.45),want=1.12,hi=3.6,key='',gs=(1.1,1.2,1.55),seed=None):
     """작은 방·네모 방: 줄 방향·깊이·칸 길이·밀기를 섞어 보며 가장 빽빽하게(줄 간격 같음, 칸 끝선 같음, 통로 1.5 되고 좁은 곳 0.95 이상).
     Rm=0 줄은 곧고 매대만 같은 각도로 휨, Rm>0 줄도 그 반지름의 호(중심 하나). far = 원형 마네킹 단으로 옮길 받침"""
