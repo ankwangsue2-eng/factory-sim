@@ -1,0 +1,39 @@
+{
+ "층": "B1",
+ "오류": [],
+ "경고": [
+  "Canvas2D: Multiple readback operations using getImageData are faster with the willReadFrequently attribute set to true. See: https://html.spec.whatwg.org/multipage/canvas.html#concept-canvas-will-read-frequently"
+ ],
+ "사진": [
+  "전체",
+  "칸01",
+  "칸02",
+  "칸03",
+  "칸04",
+  "칸05",
+  "칸06",
+  "칸07",
+  "칸08",
+  "칸09",
+  "칸10",
+  "칸11",
+  "칸12",
+  "칸13",
+  "칸14",
+  "칸15"
+ ],
+ "처음 여는 초": 22,
+ "층 여는 초": 15,
+ "수": {
+  "보임": 382,
+  "세모": 0,
+  "그리기": 0
+ },
+ "메모리": {
+  "MB": 446,
+  "geo": 319,
+  "tex": 113,
+  "세모": 1137,
+  "속": 0
+ }
+}
