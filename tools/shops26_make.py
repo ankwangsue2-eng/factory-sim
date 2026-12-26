@@ -43,10 +43,10 @@ def columns(L):
         else:o.append(dict(c,n=list(c['n'])))
     return o
 KIND=[('계산대 뒷장|자리만 옮김|상담 자리|피팅룸|거울\\(','keep'),('원호 계산대','desk'),('계산대','keep'),('메이크업 바','ring'),('양면 화장품','case2'),('양면 유리 진열장|양면 시계','case2'),
- ('원형 유리','discGlass'),('원형 단|원형 전시 단','podium'),('원형 행거','discRail'),('원형','disc2'),('이단평대|겹평대','fan2'),('행거','rail'),('쇼윈도 낮은 단','win'),
+ ('원형 유리','discGlass'),('원형 단|원형 전시 단','podium'),('원형 행거','discRail'),('원형','disc2'),('이단평대|겹평대','step'),('행거','rail'),('쇼윈도 낮은 단','win'),
  ('가림벽','part'),('곡면 벽장','rail1'),('벤치','bench'),('반달','half'),('와인 섬|낮은 진열장|낮은 책장','shelf2'),('평대|꾸미기대|체험대','fan')]
 def kindof(q):
-    if q['새로늘림']:return 'new'
+    if q['새로늘림'] and not q['옛집기']:return 'new'
     for p,k in KIND:
         if re.search(p,q['가구']):return k
     return 'keep'
@@ -113,7 +113,9 @@ def solve(F,s,q,k,items):
     for i in ids:
         for c in clusters(F,i):c['i']=i;c['H']=items[str(i)]['h'];cl.append(c)
     note=[];lev=[]
-    if not disc:cl=columns(cl)
+    tab=k in('fan','step','win','bench')
+    if tab and (any(c['b'][4]-c['b'][1]>d*.55 for c in cl) or not any(abs(c['b'][1]+c['b'][4])>.12 for c in cl)):tab=False
+    if not disc and not tab and k!='shelf2':cl=columns(cl)
     if disc:
         fx['a']=round(a if k=='ring' else 0,4);r=w/2-.022
         if k=='ring':fx['a']=round(a,4)
@@ -125,6 +127,14 @@ def solve(F,s,q,k,items):
         if k=='podium' and len(cl)>2 and any(items[str(i)]['kind']=='isle' for i in ids):k=fx['k']='disc2'
         mm=k=='discGlass'
         hit=CA.get(key)
+        if k=='discRail':
+            # 옷 묶음은 고리 봉에 고르게, 옷 폭은 가운데를 향함. 위에 얹힌 소품은 가운데 판
+            top=[c for c in cl if c['b'][2]>=c['H']-.06];g=[c for c in cl if c not in top];n=len(g);th=max(min(c['b'][3]-c['b'][0],c['b'][4]-c['b'][1]) for c in g);wd=max(max(c['b'][3]-c['b'][0],c['b'][4]-c['b'][1]) for c in g)
+            rc=max(.30,(n*(th+.015)/(2*math.pi))+wd/2) if n>2 else .3;S=[]
+            for j,c in enumerate(g):
+                t=2*math.pi*j/n;S.append((rc*math.sin(t),rc*math.cos(t),-t+(math.pi/2 if c['b'][3]-c['b'][0]>c['b'][4]-c['b'][1] else 0)))
+            for j,c in enumerate(top):S.append(((j-(len(top)-1)/2)*.2,0,0))
+            rl=rc;hit=(max(0,rc+wd/2-w/2),[(list(range(len(g)))+[len(g)+j for j in range(len(top))],S)],[w/2]);cl=g+top
         if hit:opts=[(hit[0],[([cl[a] for a in A],S) for A,S in hit[1]],hit[2])]
         elif k=='podium' or len(cl)<=1 or mm:
             e,S=relax(C(cl),disc_in(r),rot=outward if len(cl)>1 else None);opts.append((e,[(cl,S)],[w/2]))
@@ -156,16 +166,18 @@ def solve(F,s,q,k,items):
             if b[1]:opts.append(b)
             if not b[1] or b[0]>.01:e,S=relax(C(cl),disc_in(r),rot=outward,tries=20);opts.append((e+.002,[(cl,S)],[w/2]))
         e,T,r1=min(opts,key=lambda o:o[0]);CA[key]=[e,[[[cl.index(c) for c in A],S] for A,S in T],r1];json.dump(CA,open(CF,'w'));note.append(('넘침',round(e,3)) if e>.004 else ('들어감',0))
-        if k=='podium':ys=[h]
+        if k=='discRail':ys=[h];fx['L']=[[0,round(rl,3),h-.03]]
+        elif k=='podium':ys=[h]
         elif k=='discGlass':
             z=round(min(.701,h-.299) if len(T)==1 else .6,3);ys=[z]
             for L,_ in T[:-1]:ys.append(round(ys[-1]+max(c['b'][5]-c['b'][2] for c in L)+.07,3))
             fx['h']=h=round(max(h if len(T)>1 else z+.299,ys[-1]+max(c['b'][5]-c['b'][2] for c in T[-1][0])+.06),3)
         else:
             H=min(h,1.0);ys=[min(h,.85)] if len(T)==1 else [round(max(.3,H-.34),3),H] if len(T)==2 else [round(H*.42,3),round(H*.7,3),H];fx['h']=h=ys[-1]
-        lev=[[0,round(r1[t],3),y0] for t,y0 in enumerate(ys)]
+        lev=fx.get('L') or [[0,round(r1[t],3),y0] for t,y0 in enumerate(ys)]
         tiers=[(L,S,ys[t]) for t,(L,S) in enumerate(T)]
         fx['a']=0;a=0
+        if k=='podium':fx['a']=a=q.get('문쪽',0)   # 마네킹은 문(손님이 오는 쪽)을 봄
         rows=[(c,sx,sy,sa,z) for L,S,z in tiers for c,(sx,sy,sa) in zip(L,S)]
     else:
         con=toC>0
@@ -179,8 +191,8 @@ def solve(F,s,q,k,items):
         if k in('rail','rail1'):face=1 if con else -1
         z=h
         if k=='case2':z=round(h-.299,3);lev=[[0,w,z]]
-        L=w-.085;sc=1;W=lambda c:(c['b'][3]-c['b'][0])/sc;D=lambda c:c['b'][4]-c['b'][1];rows=[];over=0
-        def lay(row,v,sgn,turn):
+        L=w-.11;sc=1;W=lambda c:(c['b'][3]-c['b'][0])/sc;D=lambda c:c['b'][4]-c['b'][1];rows=[];over=0
+        def lay(row,v,sgn,turn,z=z):
             nonlocal over,sc
             Rr=fx.get('R',0);v0=v-(max([D(c) for c in row] or [0])/2)*(1 if Rr<0 else -1);sc=1 if not Rr else (abs(Rr)+v0+d/2)/abs(Rr) if Rr<0 else (Rr-v0-d/2)/(Rr-d);sc=max(1,sc)   # 바깥 호는 그만큼 김
             tot=sum(W(c) for c in row);g=(L+.012/sc-tot)/len(row) if row else 0
@@ -192,6 +204,14 @@ def solve(F,s,q,k,items):
             for c in cl:
                 (ff if u+W(c)/2<tt/2 else bb).append(c);u+=W(c)
             lay(ff,d/4+.004,1,0);lay(bb,-d/4-.004,-1,math.pi)
+        elif k=='shelf2':
+            pass
+        elif tab:
+            f=[c for c in cl if c['b'][1]+c['b'][4]>=0];b=[c for c in cl if c not in f]
+            if k=='step':
+                lo=round(h-.2,3);df=max([D(c) for c in f] or [.3]);db=max([D(c) for c in b] or [.3]);cut=min(d/2-df-.03,d/2-.3)   # 앞 낮은 단 | 뒤 높은 단
+                Db=round(cut+d/2,3);lev=[[0,w,lo],[0,w,h,Db,round(cut-Db/2,3)]];lay(f,(d/2+cut)/2,1,0,lo);lay(b,cut-Db/2,1,0,h)
+            else:lay(f,d/4+.003,1,0);lay(b,-d/4-.003,1,0)
         else:
             tot=sum(W(c) for c in cl);deep=max([D(c) for c in cl] or [0])
             if tot>L-.004*len(cl) and 2*deep<d-.04:
@@ -217,7 +237,8 @@ def solve(F,s,q,k,items):
         # 안쪽 좌표에서 돌림 t(u→v 쪽으로 +) = 도면 각 a - t ... 오목은 -φ, 볼록은 +φ 로 이미 f 에 들어감
         A=(a+f if fx.get('R',0)>0 else a+f) if not disc else a
         A=a+(f if not disc else 0)-t if not disc else a-t
-        for n in c['n']:gr.setdefault(str(c['i']),{})[n]=[round(X,3),round(Y,3),round(A%(2*math.pi),4),round(z-b[2],4),round(cu,4),round(cv,4)]
+        dz=h-c['H'] if k in('rail','discRail','rail1') else z-b[2]
+        for n in c['n']:gr.setdefault(str(c['i']),{})[n]=[round(X,3),round(Y,3),round(A%(2*math.pi),4),round(dz,4),round(cu,4),round(cv,4)]
         c['zz']=z
     # 옛 집기(상품을 담는 칸)의 새 자리: 묶음이 차지한 구간
     sl={}
@@ -274,5 +295,5 @@ def run():
     if '--표' in sys.argv:return
     f=A+'shops26.js';t=open(f).read();line='const DATA='+json.dumps(DATA,ensure_ascii=False,separators=(',',':'))+' //@자료 tools/shops26_make.py 가 만듦'
     t=re.sub(r'(?m)^const DATA=.*//@자료.*$',lambda m:line,t);open(f,'w').write(t);print('shops26.js 자료',len(line)//1024,'KB')
-ON={'2F':['LIORAND','VEXHOLM','AUVRENN']}
+ON={'2F':['LIORAND','VEXHOLM','AUVRENN'],'3F':['LISSANDE','NÉOLISSE']}
 if __name__=='__main__':run()

@@ -159,7 +159,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
     }
     const [x0,y0,z0,x1,y1,z1]=Array.from(new Int16Array(data,rec+16,6),t=>t*.0001),mu=.5*(x0+x1)-cu,mw=.5*(y0+y1)-cv,radius=.5*hypot(x1-x0,y1-y0,z1-z0)+.004,
      p0=new T.Vector3(X+C*mu+S*mw,(z0+z1)*.5+dz,-Y-S*mu+C*mw);
-    groups.push({row,num,v,off,len,fineLast:false,rail:false,A:(x1-x0)*.5,D:(y1-y0)*.5,Z:(z1-z0)*.5,nv:last-v,depth:max(y1-y0,z1-z0),cache:[],prev:-1,active:-1,c:C,s:S,radius,p0,sphere:new T.Sphere(p0,radius),score:0,full:false});
+    if(!forms26||!stock2[row].sku.every(k=>k[2]==='한벌'))groups.push({row,num,v,off,len,fineLast:false,rail:false,A:(x1-x0)*.5,D:(y1-y0)*.5,Z:(z1-z0)*.5,nv:last-v,depth:max(y1-y0,z1-z0),cache:[],prev:-1,active:-1,c:C,s:S,radius,p0,sphere:new T.Sphere(p0,radius),score:0,full:false});
     W+=len/3;continue
    }
    for(let j=v;j<last;j++){

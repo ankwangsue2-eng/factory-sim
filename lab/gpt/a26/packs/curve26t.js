@@ -120,6 +120,13 @@ const K={
   const lo=levels?.[0]?.[2]??h-.2,D=levels?.[1]?.[3]??d*.42,v=levels?.[1]?.[4]??0
   K.fan(M,{w,d,h:lo});slab(M,'paint',w-.06,D-.04,lo,h-.045,v,{skip:[0,2]});M.box('wood',0,v,h-.045,w-.02,D,.045);for(const s of [-1,1])M.box('metal',0,v+s*(D/2-.004),h-.052,w-.03,.006,.007);return [{y:lo,top:9,v0:-d/2,v1:d/2},{y:h,top:9,v0:v-D/2,v1:v+D/2}]
  },
+ // 앞 낮은 단 + 뒤 높은 단(통판 몸, 나무 상판)
+ step(M,{w,d,h,levels}){
+  const lo=levels[0][2],D=levels[1][3],v=levels[1][4]
+  K.fan(M,{w,d,h:lo});M.box('paint',0,v-.004,lo,w-.05,D-.03,h-.045-lo,{skip:[0,2]})
+  M.box('metal',0,v+D/2-.012,h-.054,w-.03,.012,.009);const e=.008,b=v-D/2,f=v+D/2
+  M.sweep('wood',[[b+e,h-.045],[f-e,h-.045],[f,h-.045+e],[f,h-e],[f-e,h],[b+e,h],[b,h-e],[b,h-.045+e]],-w/2,w/2);return [{y:lo,top:9,v0:v+D/2,v1:d/2},{y:h,top:9,v0:b,v1:f}]
+ },
  // 호 행거
  rail(M,{w,d,h,levels}){
   const z=levels?.[0]?.[2]??h-.06,n=max(2,Math.round(w/1.5)+1),e=w/2-.05
