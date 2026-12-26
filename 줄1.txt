@@ -1,0 +1,8 @@
+1F 열림 True 32
+1F 층 들어감 47
+1F ["09:00","영화관 개장","",203] 78
+1F ["15:01","영업 중","",203] 96
+1F ["19:58","폐점 안내","",203] 118
+1F ["20:20","야간 출입구","",203] 137
+1F ["23:00","바 · 영화관","",203] 156
+오류 1 ['1F 시계 단추 Page.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator("#clock38 .now")\n    - locator resolved to <button class="now" aria-label="시각 고르기" aria-expanded="false">…</button>\n  - attempti']

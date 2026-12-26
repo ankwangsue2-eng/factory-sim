@@ -1,0 +1,8 @@
+7F 열림 True 35
+7F 층 들어감 50
+7F ["09:01","영화관 개장","",377] 79
+7F ["15:00","영업 중","",377] 95
+7F ["19:58","폐점 안내","",377] 113
+7F ["20:20","야간 출입구","",377] 131
+7F ["23:01","바 · 영화관","",377] 147
+오류 1 ['7F 시계 단추 Page.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator("#clock38 .now")\n    - locator resolved to <button class="now" aria-label="시각 고르기" aria-expanded="false">…</button>\n  - attempti']

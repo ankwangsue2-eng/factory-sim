@@ -1,0 +1,8 @@
+B1 열림 True 25
+B1 층 들어감 41
+B1 ["09:08","영화관 개장","",397] 70
+B1 ["15:06","영업 중","",397] 80
+B1 ["20:05","야간 출입구","",397] 92
+B1 ["20:28","야간 출입구","",397] 102
+B1 ["23:09","바 · 영화관","",397] 112
+오류 1 ['B1 시계 단추 Page.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator("#clock38 .now")\n    - locator resolved to <button class="now" aria-label="시각 고르기" aria-expanded="false">…</button>\n  - attempti']

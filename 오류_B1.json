@@ -1,0 +1,3 @@
+[
+ "B1 시계 단추 Page.click: Timeout 20000ms exceeded.\nCall log:\n  - waiting for locator(\"#clock38 .now\")\n    - locator resolved to <button class=\"now\" aria-label=\"시각 고르기\" aria-expanded=\"false\">…</button>\n  - attempti"
+]
