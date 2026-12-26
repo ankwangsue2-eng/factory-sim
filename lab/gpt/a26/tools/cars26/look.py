@@ -32,12 +32,12 @@ with sync_playwright() as w:
     S.save(f'{out}/{fl}_모양.jpg',quality=90);want={}
   if what=='견줌': # 멈춘 채 같은 자리를 두 번: 안 보이는 세모를 뺀 것 / 다 그린 것. 한 화소라도 다르면 실패
     from PIL import ImageChops;sys.path.insert(0,'.');spots={'B2':[(306,-47),(340,20)],'B3':[(286,30),(330,-60)],'B4':[(286,30),(330,-60)],'B5':[(286,30),(330,-60)]}[fl]
-    p.evaluate('async()=>{await B5.traffic.skip(4);B5.traffic.step=()=>{}}');p.wait_for_timeout(9000);bad=0
+    p.evaluate('async()=>{await B5.traffic.skip(4);B5.traffic.step=()=>{};try{Life20.advance=()=>{}}catch(e){}}');p.wait_for_timeout(9000);bad=0
     for (x,z) in spots:
       for h,a,e in [(6,-.42,.84),(6,2.2,.5),(24,.9,.84),(24,3.6,.35),(45,-.42,.84),(45,1.9,1.2),(90,2.6,.7),(175,-.42,.84),(175,1.0,.84)]:
         r=[]
         for all_ in (False,True):
-          p.evaluate('v=>{globalThis.CARS26_ALL=v}',all_);p.evaluate(LOOK,[x,z,a,e,h]);p.wait_for_timeout(1200);r.append((Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB'),p.evaluate('()=>[B5.traffic.stats.cars,B5.traffic.stats.tri]')))
+          p.evaluate('v=>{globalThis.CARS26_ALL=v}',all_);p.evaluate(LOOK,[x+9,z,a+.4,e,h*1.3]);p.wait_for_timeout(700);p.evaluate(LOOK,[x,z,a,e,h]);p.wait_for_timeout(1300);r.append((Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB'),p.evaluate('()=>[B5.traffic.stats.cars,B5.traffic.stats.tri]')))
         d=ImageChops.difference(r[0][0],r[1][0]).convert('L');n=sum(d.histogram()[1:]);n9=sum(d.histogram()[9:]);bad+=n9;print(fl,h,'m 방향',a,e,'차',r[0][1][0],'세모',r[1][1][1],'→',r[0][1][1],'다른 화소',n,'눈에 띄는 것(8 넘게)',n9,flush=True)
         if a==-.42 and h in (24,45):r[0][0].save(f'{out}/{fl}_{h}m_{x}.png')
     want={};print('모두 다른 화소',bad)

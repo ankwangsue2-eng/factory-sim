@@ -109,11 +109,12 @@ void main(){
  #endif
  lv==0?texelFetch(m0,at,0).rg:lv==1?texelFetch(m1,at,0).rg:lv==2?texelFetch(m2,at,0).rg:texelFetch(m3,at,0).rg;
  vec4 A=texelFetch(cars,ivec2(0,ci),0),B=texelFetch(cars,ivec2(1,ci),0),C=texelFetch(cars,ivec2(2,ci),0),D=texelFetch(cars,ivec2(3,ci),0),E=texelFetch(cars,ivec2(4,ci),0);
- thin26=lv==0&&D.x+D.y+D.z+D.w+E.x==0.?float(w.y>>29):0.;
  vec3 p=vec3(float(w.x&4095u)/4095.*2.5-1.25,float(w.x>>12&4095u)/4095.*2.05-.05,float(w.y&8191u)/8191.*5.5-2.75);
  vec2 o=vec2(float(w.y>>13&255u),float(w.y>>21&255u))/127.5-1.;
  vec3 n=vec3(o.x,1.-abs(o.x)-abs(o.y),o.y);if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x<0.?-1.:1.,n.z<0.?-1.:1.);n=normalize(n);
  int ty=int(B.w);oP=p;
+ // 열린 문·트렁크 둘레는 고무선이 넓게 드러나므로 거기만 뺌
+ thin26=lv==0&&!(E.x>0.&&p.z<-1.)&&!(D.x+D.y+D.z+D.w>0.&&p.z>-1.5&&p.z<1.2)?float(w.y>>29):0.;
  #ifdef STREET26
  if(lv==0&&part>1&&part<5){
   vec3 src=texelFetch(types,ivec2(0,ty),0).xyz,dst=texelFetch(types,ivec2(part-1,ty),0).xyz;
