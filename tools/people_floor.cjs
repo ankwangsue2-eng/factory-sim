@@ -201,6 +201,8 @@ const JYP=(()=>{const s=fs.readFileSync(path.join(A26,'index.html'),'utf8'),i=s.
 // 가운데 뚫린 중정: 1층(영화관)과 4층(마당)만 바닥이 있음
 if(upper)UPPER.bounds(S,N,JYP,cores,ringOf)
 else if(N>1&&N!==4)cores.push({t:'court',n:'중정',p:ringOf(JYP.inner)})
+// 9~12층은 계단처럼 남쪽이 짧아짐: 바닥판(plate)이 끝난 남쪽은 아래층 지붕이라 못 걸음(지붕 위에 사람이 서 있던 것, 12/26)
+if(upper&&N>=8&&N<=12){const y0=min(...S.plan.plate.flat().map(q=>q[1]));cores.push({t:'cut',n:'지붕',p:ringOf([[-20,-60],[100,-60],[100,y0+.05],[-20,y0+.05]])})}
 if(strict){
  const p=outer
  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];solid.push(seg(...a,...b,.12,'wall'))}
