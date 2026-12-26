@@ -3286,10 +3286,11 @@ async function loadExterior(){
  await Promise.all([logoImage.decode(),onyvereImage.decode()])
  $('brand').style.backgroundImage='url('+logoImage.src+')'
  if(streetOn26){
-  await Loader18.run('영업시각',['people-body','people6','day33','day33Scene','cars26','journey33','journey33View'])
+  await Loader18.run('영업시각',['people-body','people6','day33','day33Scene','cars26','journey33','journey33View','clock38'])
   await Loader18.run('직원 동작과 물류',['people-props','people-upper','motions30','moments17','supply33','kitchen35'])
   await Props30.ready()
   await Day33Boot({sky:i=>{if(building){setDay(i);dirty=true;if(lower)window.B5?.resize?.()}},redraw:()=>{dirty=true;if(lower)window.B5?.resize?.()}})
+  window.Clock38?.(Day33)
  }
  if(direct){
   finishPreview();day=0;boot.stats.directStart=performance.now()
