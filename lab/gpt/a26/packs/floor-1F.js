@@ -975,7 +975,7 @@ vec3 wall24(float room,vec2 uv){
  }
  // 서문·동문 = 밖(building.js doorGlass·doorSetIn·slider199)과 같은 자리·폭·높이의 겹겹이 미닫이(12/25 광수 "안이랑 바깥이랑 똑같이").
  // 구멍 4.2 m, 열리는 폭 3.0 m, 문짝 여섯(한쪽 셋, 세 줄 레일), 바닥에서 문 위 2.5 m, 문틀 위 2.91 m
- function sideGate26(v,open){
+ function sideGate26(v,open,part=0){ // part 1 = 문틀만, 2 = 문짝만
   const [m]=arc26(v.x,v.y),S=(v.w+.08)/6,F=baseH,H=2.5,T=2.91,A=m-2.1,Z=m+2.1,ink='#3b3833',edge='#403C36',ivory='#e8e2d6'
   frame();direct=true
   const q=(s,d,z)=>[...at26(s,d),z]
@@ -986,7 +986,7 @@ vec3 wall24(float room,vec2 uv){
    face([q(a,d,hi),q(b,d,hi),q(b,e,hi),q(a,e,hi)],c,k,1.03);if(lo>.2)face([q(a,e,lo),q(b,e,lo),q(b,d,lo),q(a,d,lo)],c,k,.67)
   }
   const G=(a,b,d,lo,hi)=>{hi=min(hi,hWall);if(hi>lo){face([q(a,d,lo),q(b,d,lo),q(b,d,hi),q(a,d,hi)],'#b9cbd0',-2);face([q(b,d,lo),q(a,d,lo),q(a,d,hi),q(b,d,hi)],'#b9cbd0',-2)}}
-  for(const [end,k]of [[A,1],[Z,-1]]){
+  if(part<2){for(const [end,k]of [[A,1],[Z,-1]]){
    const P=(a,b,...r)=>B(min(end+k*a,end+k*b),max(end+k*a,end+k*b),...r)
    P(0,.10,-.015,.12,F,T,ink);P(0,.02,.12,.325,F,T,'#E9E1D2');P(.04,.053,-.026,-.016,F+.04,T-.1,gold,9)
    P(.02,.08,.15,.25,F,H,ink)
@@ -1001,7 +1001,8 @@ vec3 wall24(float room,vec2 uv){
   B(A,Z,.43,1.07,T-.09,T-.04,'#554632');B(A+.24,Z-.24,.84,.91,T-.11,T-.09,'#FFDF9A',-6)
   B(A+.03,Z-.03,.25,.5,T,hWall,'#eee7db',3)
   // 감지기: 밖은 문틀 앞, 안은 문틀 뒤(가게 쪽)
-  for(const [d,e]of [[.10,.14],[.43,.47]]){B(m-.22,m+.22,d,e,H-.1,H,'#2b2a28');B(m-.08,m+.08,d>.2?e:d-.005,d>.2?e+.005:d,H-.07,H-.03,'#c94a3a')}
+  for(const [d,e]of [[.10,.14],[.43,.47]]){B(m-.22,m+.22,d,e,H-.1,H,'#2b2a28');B(m-.08,m+.08,d>.2?e:d-.005,d>.2?e+.005:d,H-.07,H-.03,'#c94a3a')}}
+  if(part===1)return
   for(const k of [-1,1])for(let i=0;i<3;i++){
    const s=m+k*((i+.5)*S+(3-i)*S*open),l=s-S/2,r=s+S/2,d=.265+(2-i)*.065
    G(l+.019,r-.019,d,F+.06,H-.02)
@@ -1009,6 +1010,8 @@ vec3 wall24(float room,vec2 uv){
    B(l,r,d-.014,d+.014,F,F+.10,edge);B(l,r,d-.014,d+.014,H-.044,H,edge);B(l+.028,r-.028,d-.009,d-.004,1.36,1.42,ivory)
   }
  }
+ // 사람이 드나드는 문(12/26): lift26 = 움직이는 동안 배경에서 문짝을 뺌, leaf26 = 문짝 모양만 떼어 줌(사람 장면이 그림). 사람이 없으면 아무 일도 안 함
+ let part26=0
  const leaves=D.doors.map((v,i)=>{
   let [x,y]=v.a,[X,Y]=v.b,wide=hypot(X-x,Y-y)||.01,nx=(Y-y)/wide,ny=(x-X)/wide
   if(v.sv&&nx*v.sv[0]+ny*v.sv[1]<0){nx=-nx;ny=-ny}
@@ -1026,18 +1029,18 @@ vec3 wall24(float room,vec2 uv){
   let bound=v.slide3?[v.x-2.3,v.y-2.3,v.x+2.3,v.y+2.3]:[v.x-wide,v.y-wide,v.x+wide,v.y+wide]
   area('door'+i,bound,()=>{
    if(t==='ev'&&live&&!low26)return
-   if(v.slide3)return sideGate26(v,d.open)
+   if(v.slide3)return sideGate26(v,d.pose26?d.pose26[0]:d.open,part26===2?2:d.lift26?1:0)
    let w=v.w||wide,top=min(hWall,t==='out'&&!shop?2.11:2.26) // 바깥 철문은 밖과 같은 높이 2.11 m
    const cine26=t==='ev'&&/영화관 EV C/.test(v.frm+v.to)
    frame(v.x,v.y,nx,ny,baseH)
-   if(t!=='wicket'&&hWall>2.38&&!(low26&&cine26)){   // 문 위 벽: 옆 벽과 같은 두께·높이, 윗면 띠도 같은 색으로 이어짐
+   if(part26<2){if(t!=='wicket'&&hWall>2.38&&!(low26&&cine26)){   // 문 위 벽: 옆 벽과 같은 두께·높이, 윗면 띠도 같은 색으로 이어짐
     const [c26,m26]=wallStyle(v.x,v.y),u=w/2+.012,[lo,hi]=v.wall26||[-.084,.084],e=hWall-baseH
     box(0,(lo+hi)/2,top,w+.008,hi-lo,e+.008-top,c26,m26,true)   // 윗면 덮개를 8 mm 위로: 벽 끝 흰 옆면이 이음매에서 점선으로 비치던 것 가림
     face([[-u,hi,e+.008,0,0],[u,hi,e+.008,w,0],[u,lo,e+.008,w,hi-lo],[-u,lo,e+.008,0,hi-lo]],'#ccbb9f',8,.98)
    }
    {const skin=t==='out'&&!shop?'#C4B79F':0 // 바깥 철문은 밖과 같은 벽색
    for(let s of [-1,1])box((w/2-.021)*s,0,0,.043,.18,top,skin||(shop?gold:iron),skin?0:9)
-   box(0,0,top-.056,w,.18,.056,skin||dark)}
+   box(0,0,top-.056,w,.18,.056,skin||dark)}}
    if(t==='ev'){
     box(0,0,0,w-.07,.11,top-.048,'#ac9c84',9);box(0,0,0,.023,.136,top-.058,jet)
     if(low26&&cine26){   // 문 위 층 표시, 문 옆 부름 단추(1층 승강기와 같은 자리)
@@ -1050,8 +1053,9 @@ vec3 wall24(float room,vec2 uv){
     }
     return
    }
+   if(d.lift26&&part26<2)return
    for(let j=0;j<pair;j++){
-    let sign=j===0?-1:1,b=(w-.084)/pair,o=d.open,th=slide?0:-sign*o*1.534
+    let sign=j===0?-1:1,b=(w-.084)/pair,o=d.pose26?d.pose26[j]:d.open,th=slide?0:-sign*o*1.534
     let u=sign*(w/2-.042)-sign*cos(th)*b/2,f=-sign*sin(th)*b/2
     if(slide){let side=v.pocket&&v.pocket.length?Math.sign((v.pocket[0][1][0]-v.x)*-ny+(v.pocket[0][1][1]-v.y)*nx):sign;u+=b*.987*o*(pair===1?side:sign);f=.016}
     let N=nx*cos(th)+ny*sin(th),M=ny*cos(th)-nx*sin(th)
@@ -1063,8 +1067,8 @@ vec3 wall24(float room,vec2 uv){
      if(L)for(let s of [-1,1]){
       const a=-sign*(b*.5-.12),z=s*.032
       box(0,z,.012,b-.012,.006,.2,iron,9)
-      for(let h of [.86,1.3])box(a,z+s*.017,h,.022,.036,.022,iron,9)
-      box(a,z+s*.04,.8,.03,.02,.6,gold,9)
+      if(abs(u+a)<w*.5-.03)for(let h of [.86,1.3])box(a,z+s*.017,h,.022,.036,.022,iron,9)
+      if(abs(u+a)<w*.5-.03)box(a,z+s*.04,.8,.03,.02,.6,gold,9) // 벽 속으로 들어간 손잡이가 벽 밖으로 비치던 것
       box(a,z+s*.004,1.5,.17,.012,.075,jet)
       frame(v.x-ny*u+nx*f,v.y+nx*u+ny*f,N*s,M*s,baseH)
       panel(a*s,.0425,1.507,.156,.061,slots.free26?'#ffffff':'#1f7a53',slots.free26?'free26':0)
@@ -3986,7 +3990,7 @@ vec3 wall24(float room,vec2 uv){
    light(){shade.value=[1,.965,.898][typeof day==='undefined'?0:day]||1;lidMat.color.copy(lidTone).multiplyScalar(shade.value)},
    free(){scene.removeFromParent();for(const r of owned)r.dispose()}}
  }
- const api={shelves23:shops23,data:D,objects:furnById,scene,allGoods,doors:leaves,alerts,escTop,review:()=>({mapped:[...samples.keys()],used:[...seen],spatial:typeof spatialItems==='undefined'?[]:[...spatialItems],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get wallHeight(){return hWall},get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
+ const api={shelves23:shops23,data:D,objects:furnById,scene,allGoods,doors:leaves,lift26(i,on){const d=leaves[i];if(!!d.lift26===on)return false;d.lift26=on;doorStamp++;return true},leaf26(i,pose){const d=leaves[i],o=objects.concat(site,motors).find(o=>o.key==='door'+i);if(!o)return null;part26=2;d.pose26=pose;try{start(4,3);o.draw();return done().parts}finally{part26=0;d.pose26=null}},ink26:{solid,blend},alerts,escTop,review:()=>({mapped:[...samples.keys()],used:[...seen],spatial:typeof spatialItems==='undefined'?[]:[...spatialItems],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get wallHeight(){return hWall},get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
  window.Unit21=api
  return api
 }

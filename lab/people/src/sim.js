@@ -513,7 +513,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    const r=a.ride6,n=r.pts.length;let i=0;while(i<n-2&&r.q>=r.l[i+1])i++
    const last=r.l[n-1]
    const walking=r.out?i<r.still:i>=(r.port.stillIn??0)
-   const v=walking?Math.min(1.12,a.speed):.427,q0=r.q
+   const v=W6?.hold(a)?0:walking?Math.min(1.12,a.speed):.427,q0=r.q
    if(!r.done&&!(!r.out&&r.q===0&&r.port.type==='elevator'&&lift.open(r.port.id)<.9))r.q=Math.min(last,r.q+v*dt)
    i=0;while(i<n-2&&r.q>r.l[i+1])i++
    const u=(r.q-r.l[i])/Math.max(1e-6,r.l[i+1]-r.l[i]),A=r.pts[i],B=r.pts[i+1],x=lerp(A[0],B[0],u),z=lerp(A[1],B[1],u),face=Math.atan2(B[0]-A[0],B[1]-A[1])+(r.done&&r.out&&r.port.type==='elevator'?PI:0)
@@ -561,7 +561,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    let last=a.state
    a.a=a.goal[2];a.goal=null;a.field=null;a.via=null;a.blocked=a.frozen=0;a.pivotX=null;a.yielding=0
    let s=a.s
-   if(X?.arrive(a,last))return
+   if(W6?.arrive(a,last)||X?.arrive(a,last))return
    switch(last){
     case 'approach':
       s.approach--;s.fifo.push(a);go(a,'queue',X?.place(s,s.fifo.length-1,a)||s.queue[s.fifo.length-1]);break
@@ -612,7 +612,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    let s=a.s,k=a.state
    if(a.record===k){record(k,time-a.since);a.record=null}
    inc(stats.events,k)
-   if(X?.finished(a,k))return
+   if(W6?.finished(a)||X?.finished(a,k))return
    if(k==='outside'&&frames[a.transit.to].moves.some(q=>q.path))return comeIn(a)
    if(k==='ride'||k==='outside')return enter(a)
    if(k==='liftWait'){inc(stats.replans,'승강기 안 옴');release(a);return walk(a)}
@@ -644,7 +644,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    let k=a.state,s=a.s
    inc(stats.replans,k);if(audit===2)console.log('다시 정함',k,a.goal.slice(0,2),a.x.toFixed(2),a.y.toFixed(2),a.chair,a.slot?.id||'',a.blocked,a.frozen)
    if(a.touch7)untouch(a)
-   if(X?.retry(a,k))return
+   if(W6?.retry(a,k)||X?.retry(a,k))return
    if(k==='approach'){s.approach--;a.s=null;a.chain=0}
    if(k==='queue'){s.fifo=s.fifo.filter(b=>b!==a);nextInLine(s);a.s=null;a.chain=0}
    if(k==='meet')split(a)
@@ -673,7 +673,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step
     if(food?.hold(a,time))continue
     if(a.state==='gate'&&!a.f.p.retail&&a.slot.type==='escalator'&&a.slot.path&&!a.slot.rider&&dsq(a.x-a.goal[0],a.y-a.goal[1])<1.7&&a.f.nav.line(a.x,a.y,a.goal[0],a.goal[1],.2)){board(a,a.slot,true);continue}
-    if(a.goal&&holdAtGate(a)){a.blocked=a.frozen=0;continue}
+    if(a.goal&&(holdAtGate(a)||W6?.hold(a))){a.blocked=a.frozen=0;continue}
     a.lx9=a.x;a.ly9=a.y
     if(a.goal){
       if(a.state==='findBell'&&a.blocked>.375&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.1225||a.state==='approach'&&dsq(a.x-a.goal[0],a.y-a.goal[1])<7.84||(a.route7||a.f.route).move(a))arrive(a)
@@ -693,6 +693,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     stats.peakBodies=Math.max(stats.peakBodies,f.total)
    }
    X?.tick(time)
+   W6?.tick(time)
    food?.tick(time)
    if(audit)check()
  }
@@ -922,12 +923,14 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const a of riders)rideStep(a,dt)
    if(draw&&frames[key])interpolate(frames[key],dt,acc/STEP)
    X?.frame(clock)
+   W6?.frame(clock)
  }
  function report(){
    return {...stats,customers:stats.customers.size,clock:time,roles,count,ledger,all:roster.length,distinct:new Set(roster.map(a=>a.id)).size}
  }
  X=ext?ext({D,P,frames,active,roster,stats,random,seed,go,stop,timed,decide,release,book,queue,nextInLine,checkOut,transfer,walk,look,untouch,idleStaff,freeSlot,inc,touch,can,gTime,get time(){return time},get clock(){return clock}}):null
+ const W6=typeof createDoorways6==='function'&&Object.values(frames).some(f=>f.p.doors?.length)?createDoorways6({frames,active,riders,random,ground:GROUND6,stop,go,walk,release,free:(a,q)=>a.f.nav.nearest(a.x,a.y,1.25)>=0&&!a.f.nav.near(a.x,a.y,a,.5)}):null // 문(doors.js)
  X?.setup();init();X?.init()
  food?.start({frames,active,roster,go,stop,make,rackLine,queue,release,leaveChair})
- return {ext:X,frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
+ return {ext:X,ways:W6,frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
 }
