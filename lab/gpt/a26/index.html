@@ -2725,7 +2725,7 @@ PACK26.boards26='bd1';PACK26.facility26=packV26('facility26')+'bd1';PACK26.commo
 window.TABLE_FOOD=false||/[?&]food=1/.test(location.search)
 for(const k of ['market','commons','floor-1F','floor-2F','floor-3F','floor-4F','floor-5F','floor-6F','floor-7F','floor-8F','floor-9F','floor-10F','floor-11F','floor-12F','floor-13F','floor-14F','floor-15F','floor-16F','floor-17F','facility26','facility_up'])PACK26[k]=packV26(k)+'e9'/* 광수 12/23 지적 6가지 */
 /* 움직이는 사람: 자리 자료(packs/people-층.js)가 있는 층. ?people=1 이 없으면 빈 목록이라 아무것도 안 받음 */
-const PEOPLE26=new Set(/[?&]people=1(&|$)/.test(location.search)?['B1','1F','7F']:[]);PACK26.people6='p5c';for(const k of ['B1','1F','7F'])PACK26['people-'+k]='p5';PACK26['people-body']='p5';PACK26['people-props']=PACK26['people-touch-B1']=PACK26['people-touch-1F']='p5'
+const PEOPLE26=new Set(/[?&]people=1(&|$)/.test(location.search)?['B1','1F','7F']:[]);PACK26.people6='p5d';for(const k of ['B1','1F','7F'])PACK26['people-'+k]='p5';PACK26['people-body']='p5';PACK26['people-props']=PACK26['people-touch-B1']=PACK26['people-touch-1F']='p5'
 PACK26.mannequin26='26m3';PACK26['floor-4F']+='m3'/* 4층 마네킹 */
 PACK26['floor-6F']+='m3'/* 6층 마네킹 */
 PACK26['floor-2F']+='m3'/* 2층 마네킹 */
@@ -2964,7 +2964,7 @@ for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합�
 for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합침 */
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r86'/* r86 합침 */
 for(const k of ['commons', 'parking'])if(PACK26[k])PACK26[k]+='r87'/* r87 합침 */
-PACK26.cars26='c5';for(const k of ['parking','plaza','building'])PACK26[k]=packV26(k)+'c5'/* 12/26 차 25종(기본 꺼짐) */
+PACK26.cars26='c6';for(const k of ['parking','plaza','building'])PACK26[k]=packV26(k)+'c5'/* 12/26 차 25종(기본 꺼짐) */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')

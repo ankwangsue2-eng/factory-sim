@@ -108,7 +108,7 @@ for(const c of cat){
   d=[5,6,7,8].map(i=>{const b=fs.readFileSync(`${SRC}/${c.key}/models/${c.key}_near.glb`),jl=b.readUInt32LE(12);return JSON.parse(b.subarray(20,20+jl)).nodes.find(n=>n.name===PARTS[i])?.translation||[0,0,0]})
  const lv=[near,mid,far,[tn]].map((ps,l)=>ps.map((q,i)=>q.I.length?{part:i,...pack(q)}:null).filter(Boolean))
  lv.forEach((ps,l)=>all[l].push(ps))
- cars.push({key:c.key,name:c.name,kind:c.kind,size:[fit.width,fit.height,fit.length],wheel:w,door:d,fd:fit.frontDoor,rd:fit.rearDoor,rz:fit.rearZ,fz:fit.frontZ,radius:fit.radius,paints:c.paints,tris:lv.map(ps=>ps.reduce((s,q)=>s+q.I.length/3,0)),trunk:hinge||0,doors:mid.slice(5,9).some(q=>q.I.length)?1:0,slide:fit.key==='carnival'?3:fit.key==='ray'?1:0})
+ cars.push({key:c.key,name:c.name,kind:c.kind,size:[fit.width,fit.height,fit.length],wheel:w,door:d,fd:fit.frontDoor,rd:fit.rearDoor,rz:fit.rearZ,fz:fit.frontZ,radius:fit.radius,paints:c.paints,tris:lv.map(ps=>ps.reduce((s,q)=>s+q.I.length/3,0)),trunk:hinge||0,load:fit.anchors?.trunk_load||0,step:fit.anchors?.trunk_step||0,doors:mid.slice(5,9).some(q=>q.I.length)?1:0,slide:fit.key==='carnival'?3:fit.key==='ray'?1:0})
  console.log(c.key,'near/mid/far/tiny',cars.at(-1).tris.join('/'),'보이는 far',tn.vis,'색',pal.length)
 }
 const lay=l=>all[l].map(ps=>ps.map(q=>q.part)),flat=l=>all[l].flat()

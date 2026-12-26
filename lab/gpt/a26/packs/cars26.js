@@ -2,7 +2,7 @@
    묶음 만들기 tools/cars26/make.mjs(모형) · drive.mjs(듀투 움직임 계산). 그리기는 화면마다 차 1번 + 바닥 그림자 1번.
    꼭짓점을 그림(텍스처)에 담아 두고 세모 32개 조각을 여러 번 찍어, 차종이 달라도 한 번에 그림. */
 window.Cars26=(()=>{
-const V='4',TW=2048,TRI=32,CORN=TRI*3,MAXCAR=512,NF=20
+const V='5',TW=2048,TRI=32,CORN=TRI*3,MAXCAR=512,NF=20
 const on=/[?&](people|cars)=1(&|$)/.test(location.search),move=/[?&](people|carmove)=1(&|$)/.test(location.search)&&!/[?&]carmove=0(&|$)/.test(location.search)
 const {sin,cos,abs,min,max,floor,ceil,PI,hypot}=Math
 // 차종 → 크기 갈래(듀투 네 가지 + 큰 SUV 4 · 대형 5, tools/cars26/drive.mjs)
@@ -257,30 +257,50 @@ async function mind(fi){
  await wReady}
 
 // ── 차에서 내리고 타는 사람: 자리·동작은 일꾼이, 몸 그림은 사람 엔진(packs/people6.js 의 People6Kit)이 ──
-function folks(D){
+function folks(D,cars){
  const K=globalThis.People6Kit;if(!K)return null
  K.setup(false,0);const M=globalThis.STAFF6_DATA?.models||{},sex=Object.keys(M).filter(k=>M[k].sex)
  const batch=sex.length?K.staffBatch(THREE,{max:64,budget:9e4,tex:512,pick:a=>a.body26}):K.personBatch(THREE,64),props=globalThis.PROPS6_DATA?K.createProps6(THREE,PROPS6_DATA):null
  D.add(batch.mesh);if(props)D.add(props.mesh);const list=new Map(),cost=batch.costs?.()||[batch.full,batch.mid,batch.far];let level=1,ready=false
  Promise.all([batch.loaded,props?.loaded]).then(()=>{ready=true},e=>console.warn('[cars26] 사람',e)).then(()=>came())
  let came;const loaded=new Promise(r=>came=r)
- const NP=10,POSE=[10,11,11,13,22]
+ const NP=10,POSE=[10,11,11,13,10]
  // 일행: 운전석·조수석은 어른 남녀, 뒷자리는 아이와 다른 가족. 같은 차는 늘 같은 얼굴
  const tall=x=>sex.filter(k=>M[k].sex===x&&M[k].h>=156),kids=sex.filter(k=>M[k].h<150),kin=sex.filter(k=>M[k].h>=150&&M[k].h<163)
  function who(car,seat){const r=K.rng32(car*31+7),boy=r()<.58,A=tall('M'),B=tall('F'),m=A[floor(r()*A.length)],f=B[floor(r()*B.length)],k=floor(r()*97);if(seat<2)return (seat===0)===boy?m:f;return seat===2&&kids.length?kids[k%kids.length]:kin.length?kin[(k+seat)%kin.length]:f}
  function make(id,car,seat){const r=K.rng32(id*7919),a={id:id%60000,role:'guest',state:'approach',pose:10,blend:1,handover:0,walk:0,chair:-1,exitChair:-1};K.dress(a,'guest','A',r)
   if(sex.length){a.body26=who(car,seat);a.face6=sex.indexOf(a.body26);a.stature=M[a.body26].sex==='M'?.965+.105*r():.895+.095*r()}
   a.speed=1.3;a.carry6=null;a.r0=r;return a}
+ // 짐 넣기: 트렁크가 다 열리면 한 걸음 다가서고, 손에 든 봉투를 하나씩 짐칸 바닥에 내려놓음. 봉투는 트렁크가 닫힐 때까지 거기 남음
+ const RK=K.reachKit?.(),mj=u=>u<=0?0:u>=1?1:u*u*u*(10-15*u+6*u*u),ONE=3.3
+ function shelve(a,car,clock){ // 이 사람이 설 자리를 몇 m 옮길지 돌려줌
+  const c=head.cars[car.type],open=car.trunk>.97,seat=!car.trunk&&car.doors.some(d=>d>.3);let s=a.put26
+  if(!s){if(!open&&!seat)return 0;const bags=(a.carry6||[]).filter(q=>q.how==='hand');s=a.put26={t0:clock,bags,car,seat,near:0}
+   // 차 기준 앞뒤 자리에서 설 자리까지 남은 거리
+   const dz=(a.x-car.x)*sin(car.yaw)+(a.y-car.z)*cos(car.yaw);s.near=seat||!c.step?0:max(0,min(.6,c.step[2]-dz));s.z=seat?0:min(c.load[2],c.step[2]+.80);s.y=seat?.66:c.load[1]}
+  const t=clock-s.t0,H=a.stature,W=a.build,fx=sin(a.ra),fz=cos(a.ra);let r=null
+  s.bags.forEach((q,i)=>{const v=t-.9-i*ONE;if(v<0||v>2.7||r)return;const S=q.side||-1,h=-(props.items[q.kind]?.min[1]??-.36)*H
+   if(!q.go){ // 손끝이 갈 곳(세계) → 사람 기준
+    const off=(i?.17:-.13),wx=s.seat?a.rx+fx*.72:car.x+sin(car.yaw)*s.z+cos(car.yaw)*off,wz=s.seat?a.ry+fz*.72:car.z+cos(car.yaw)*s.z-sin(car.yaw)*off
+    q.at=[wx,s.y+h+.01,wz];const tip=RK.toLocal([wx,q.at[1]+.05*H,wz],a.rx,a.ry,a.ra,H);q.go=RK.solve({tip,hand:S,want:[S*.05,-.75,.66],front:s.seat?null:.40/H,top:(s.y+.12)/H,W});q.rest=[S*(.205*W+.05),.652,.035]}
+   const g=q.go,u=v<1.15?mj(v/1.15):v<1.5?1:1-mj((v-1.5)/1.15),b={drop:g.drop*u,pitch:g.pitch*u,yaw:g.yaw*u},p=RK.add(RK.mix(q.rest,g.tip,u),[0,.13*sin(PI*u),0]),d=RK.unit(RK.mix([-S*.03,-.995,.1],g.dir,u)),R=RK.pose(b,S,p,d,W)
+   r={k:min(1,v*5,(2.7-v)*5),grip:v<1.42?.9:.15,side:S,...b,back:RK.hipAt(b)[2],tip:R.tip,dir:R.dir,wrist:R.wrist,elbow:R.elbow,other:null,look:v<1.6?q.at:null}
+   if(v>1.42&&q.how==='hand'){const w=RK.toWorld(R.tip,a.rx,a.ry,a.ra,H);q.how='set';q.H=H;q.X=[cos(car.yaw),0,-sin(car.yaw)];q.Z=[sin(car.yaw),0,cos(car.yaw)];q.P=[mixn(q.at[0],w[0],.0),s.y+h,mixn(q.at[2],w[2],.0)]}})
+  a.reach6=r;return s.near*mj(t/.8)}
+ const mixn=(a,b,t)=>a+(b-a)*t
  function take(P){const seen=new Set();for(let i=0;i<P.length;i+=NP){const id=P[i];seen.add(id);let a=list.get(id);const x=P[i+1],y=P[i+2],yaw=P[i+3]
    if(!a){a=make(id,P[i+8],P[i+9]);list.set(id,a);Object.assign(a,{x,y,px:x,py:y,rx:x,ry:y,a:yaw,pa:yaw,ra:yaw,u0:P[i+7],u1:P[i+7]})}
    a.px=a.x;a.py=a.y;a.pa=a.a;a.x=x;a.y=y;a.a=yaw;a.v26=P[i+4];a.mode26=P[i+5];a.u0=a.u1;a.u1=P[i+7];if(a.mode26!==a.was26){a.u0=a.u1;a.was26=a.mode26}a.car26=P[i+8]
-   const bag=!!P[i+6];if(bag!==a.bag26){a.bag26=bag;a.carry6=bag&&props?K.carry6(a,{floor:'shop',bag:true,female:a.stature<.95,ground:0}):null}}
+   const bag=!!P[i+6];if(bag!==a.bag26){a.bag26=bag;if(bag)a.carry6=props?K.carry6(a,{floor:'shop',bag:true,female:a.stature<.95,ground:0}):null;else if(!a.put26)a.carry6=null}}
   for(const id of list.keys())if(!seen.has(id))list.delete(id)}
  function draw(u,dt,clock,fr,size,H){if(!ready)return
   const px=1.72*H/size;level=px>=240?2:px>=(level?37:44)?1:0
   const s=new THREE.Sphere(new THREE.Vector3(),1.3),L=[]
   for(const a of list.values()){
-   const x=a.px+(a.x-a.px)*u,z=a.py+(a.y-a.py)*u,on=a.v26>.05&&a.mode26===0;a.goal=on?[x+1,z]:null;a.state=on?'approach':a.mode26===3?'order':'browse'
+   let x=a.px+(a.x-a.px)*u,z=a.py+(a.y-a.py)*u;const on=a.v26>.05&&a.mode26===0;a.goal=on?[x+1,z]:null;a.state=on?'approach':a.mode26===3?'order':'browse'
+   // 짐칸 앞: 다가섬 · 넣기 · 끝나면 제자리
+   const car=cars.get(a.car26);let near=0;if(RK&&car&&a.mode26===4)near=shelve(a,car,clock);else if(a.put26){a.reach6=null;a.off26??=clock;near=a.put26.near*(1-mj((clock-a.off26)/.7));if(!(car?.trunk>.02)&&!car?.doors.some(d=>d>.05)){a.put26=null;a.off26=undefined;a.carry6=null;near=0}}
+   if(near){x+=sin(a.a)*near;z+=cos(a.a)*near}
    K.updateMotion(a,x,z,dt,u,clock)
    const io=a.mode26===1||a.mode26===2,k=a.u0+(a.u1-a.u0)*u,seat=io?(a.mode26===1?1-k:k):0
    a.sit4=io?min(1,max(0,(seat-.18)/.62)):0;a.pose=POSE[max(0,a.mode26)]??10;if(io){a.rx=x;a.ry=z;a.walk=0}
@@ -292,7 +312,7 @@ function folks(D){
 
 // ── 지하 주차층에 붙이기(packs/parking.js 의 fleet20 자리) ──
 async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
- await load();const fi=['B2','B3','B4','B5'].indexOf(LEVEL),st=stage({S,D,overhead,room:[242.5,-91.9,132.3,162.9]});st.dirty=dirty;const crowd=move?folks(D):null
+ await load();const fi=['B2','B3','B4','B5'].indexOf(LEVEL),st=stage({S,D,overhead,room:[242.5,-91.9,132.3,162.9]});st.dirty=dirty;const crowd=move?folks(D,st.cars):null
  const recs=st.cars;let calls=[],clock=0,asked=0,waiting=true,fresh=false,occ=null,people=[],lag=0,released=false
  sink=m=>{if(released||m.fi!==fi)return;waiting=false;take(m)}
  function take(m){const A=m.cars,seen=new Set();let bake=false
