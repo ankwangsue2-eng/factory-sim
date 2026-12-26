@@ -41,11 +41,11 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      }
      return {q,fifo:[],line}
    })
-   f.visits=p.look.map(q=>({q,room:q[4]}));// 직원이 홀 대기 위치에 복귀했을 때 벤치에서 빠져나올 1보가 막히는 자리 제외.
+   f.visits=p.look.map((q,i)=>({q,room:q[4],only:p.only?.look?.[i]}));// 직원이 홀 대기 위치에 복귀했을 때 벤치에서 빠져나올 1보가 막히는 자리 제외.
    const homes=f.shops.flatMap(s=>[s.home,s.home2]).filter(Boolean)
-   f.rests=(p.rests||[]).map(q=>{
+   f.rests=(p.rests||[]).map((q,i)=>{
      const [x,y,yaw]=q
-     return {q,blockedExit29:homes.some(h=>dsq(x+.58*Math.sin(yaw)-h[0],y+.58*Math.cos(yaw)-h[1])<.51**2)}
+     return {q,only:p.only?.rests?.[i],blockedExit29:homes.some(h=>dsq(x+.58*Math.sin(yaw)-h[0],y+.58*Math.cos(yaw)-h[1])<.51**2)}
    })
    f.outing=p.outing?.length?p.outing.map(i=>f.rests[i]):null;for(const v of f.outing||[])v.out8=true // 매장 밖 쉼터(8층 하늘 마당): 멀어도 일부러 걸어가 앉음
    f.rooms=[...new Set(f.visits.map(v=>v.room))].filter(r=>r!=null).map(room=>({room,n:f.visits.filter(v=>v.room===room).length,tills:f.shops.filter(o=>o.retail&&o.room===room)}))
@@ -115,12 +115,15 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function idleStaff(a){
   stop(a,a.role==='chef'?'cook':'ready',a.role==='chef'?17:10)
  }
+ // 남·여가 정해진 자리(탈의실·화장실·수유실)는 그 사람만 고름. who6 = 지금 자리를 고르는 사람
+ let who6=null
+ const STAFF_SEX={office:'F',desk:'F',brand:'F',tech:'M'},sexOf=a=>a.kid6?null:a.role==='guest'?looks[a.face6]:a.role==='employee'?STAFF_SEX[['office','desk','brand','tech'][a.id%4]]:null
  function freeSlot(arr,nav,x,y,range=0,filter=null){
    if(!arr.length)return null
    let start=Math.floor(random()*arr.length),best=null,score=1e9
    for(let i=0;i<arr.length;i++){
      let v=arr[(start+i)%arr.length],p=v.q||v.seat||v
-     if(v.owner||filter&&!filter(v)||nav.near(p[0],p[1],null,.56))continue
+     if(v.owner||v.only&&(!who6||v.only!==sexOf(who6))||filter&&!filter(v)||nav.part&&!nav.same(x,y,p)||nav.near(p[0],p[1],null,.56))continue
      if(!range){if(!v.blockedExit29)return v;continue}
      // 대기 위치와 겹치는 벤치만 건너뛴다. 다른 자리의 추첨 순서는 유지한다.
      let s=dsq(p[0]-x,p[1]-y)+random()*range
@@ -143,7 +146,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function reachFor(a,room){
    const nav=a.f.nav,name=room==null?null:a.f.p.roomNames?.[room]??null,busy=a.carry6?.some(q=>q.how==='hand') // 짐이 있으면 한 손에 쥘 만한 것만
    if(room!=null&&name==null)return false
-   const s=touch.pick(a.x,a.y,{range:14,room:name,rnd:random,doors:!!X?.door,ok:s=>(s.door<0||X.door.fits(a,s))&&(!can||!s.lift||can(s))&&(!X||X.fits(a,s))&&!(busy&&s.lift&&gripOf(s.size,1,s.up).two)&&dsq(s.x-a.x,s.z-a.y)>.8&&nav.free(s.x,s.z,.27)&&!nav.near(s.x,s.z,a,.62)&&nav.nearest(s.x,s.z,1.25)>=0&&!a.f.visits.some(v=>v.owner&&dsq(v.q[0]-s.x,v.q[1]-s.z)<.4)&&!same6(a,s.x,s.z,2.6,a.f)})
+   const s=touch.pick(a.x,a.y,{range:14,room:name,rnd:random,doors:!!X?.door,ok:s=>!nav.privyAt(s.x,s.z)&&(s.door<0||X.door.fits(a,s))&&(!can||!s.lift||can(s))&&(!X||X.fits(a,s))&&!(busy&&s.lift&&gripOf(s.size,1,s.up).two)&&dsq(s.x-a.x,s.z-a.y)>.8&&nav.free(s.x,s.z,.27)&&!nav.near(s.x,s.z,a,.62)&&nav.nearest(s.x,s.z,1.25)>=0&&!a.f.visits.some(v=>v.owner&&dsq(v.q[0]-s.x,v.q[1]-s.z)<.4)&&!same6(a,s.x,s.z,2.6,a.f)})
    if(!s||!touch.reserve(s,a.id))return false
    a.touch7=s;a.act7=null;go(a,'browse',s.door<0?[s.x,s.z,s.a,-1]:X.door.go(a,s));return true
  }
@@ -174,12 +177,12 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  }
  function chat(a){
    let f=a.f
-   let s=f.pairs.find(t=>t.list.length===1&&t.list[0]!==a&&t.list[0].face6!==a.face6&&dsq(t.pair[1][0]-a.x,t.pair[1][1]-a.y)<310)
-   if(!s)s=f.pairs.find(t=>!t.list.length&&dsq(t.pair[0][0]-a.x,t.pair[0][1]-a.y)<260)
+   let s=f.pairs.find(t=>t.list.length===1&&t.list[0]!==a&&(!f.nav.part||f.nav.same(a.x,a.y,t.pair[1]))&&t.list[0].face6!==a.face6&&dsq(t.pair[1][0]-a.x,t.pair[1][1]-a.y)<310)
+   if(!s)s=f.pairs.find(t=>!t.list.length&&(!f.nav.part||f.nav.same(a.x,a.y,t.pair[0]))&&dsq(t.pair[0][0]-a.x,t.pair[0][1]-a.y)<260)
    if(!s)return false
    a.pair=s;go(a,'meet',s.pair[s.list.length]);s.list.push(a)
    if(f.p.auto&&s.list.length===1){// 가까이서 거니는 사람을 불러 둘이 이야기
-     const b=active.find(b=>b.f===f&&b!==a&&b.role==='guest'&&(b.state==='stroll'||b.state==='view')&&!(b.cart7||b.park7||b.basket7||b.hand7)&&b.face6!==a.face6&&!b.pair&&dsq(b.x-s.pair[1][0],b.y-s.pair[1][1])<200)
+     const b=active.find(b=>b.f===f&&b!==a&&b.role==='guest'&&(b.state==='stroll'||b.state==='view')&&(!f.nav.part||f.nav.same(b.x,b.y,s.pair[1]))&&!(b.cart7||b.park7||b.basket7||b.hand7)&&b.face6!==a.face6&&!b.pair&&dsq(b.x-s.pair[1][0],b.y-s.pair[1][1])<200)
      if(b){release(b);b.record=null;b.pair=s;go(b,'meet',s.pair[1]);s.list.push(b)}
    }
    return true
@@ -427,7 +430,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  }
  const LOAD36=f=>A36?.leave(f)?70:5
  function transfer(a,main,port){
-  let f=a.f,out36=A36?.leave(f),up36=/^B/.test(f.key),opts=f.moves.filter(q=>q.out&&(main==null||(q.type==='main')===main)&& !q.owner&&!(q.load>=(q.type==='elevator'?5:LOAD36(f)))&&!(a.noCar36&&q.type==='elevator'&&f.moves.some(o=>o.out&&o.type==='escalator'))&&!(out36&&q.type==='escalator'&&/\.[UD]$/.test(q.id)&&/\.U$/.test(q.id)!==up36))
+  let f=a.f,out36=A36?.leave(f),up36=/^B/.test(f.key),opts=f.moves.filter(q=>q.out&&(main==null||(q.type==='main')===main)&&(!f.nav.part||f.nav.same(a.x,a.y,q.out))&& !q.owner&&!(q.load>=(q.type==='elevator'?5:LOAD36(f)))&&!(a.noCar36&&q.type==='elevator'&&f.moves.some(o=>o.out&&o.type==='escalator'))&&!(out36&&q.type==='escalator'&&/\.[UD]$/.test(q.id)&&/\.U$/.test(q.id)!==up36))
   let best=Infinity,v=port
   if(!v)for(let q of opts){
     let k=dsq(a.x-q.out[0],a.y-q.out[1])+240*random()+(q.load||0)*(out36?24:90)
@@ -543,7 +546,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    inc(stats.events,'scene'+c.rank)
    if(c.flags.includes('group')&&!follow){
      // 가까운 두 번째 판매대나 같은 소파의 옆칸만 사용한다.
-     const alt=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(b=>b!==a.slot&&sq(b.q,a.slot.q)<(sit?1:2.9))
+     const alt=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(b=>b!==a.slot&&!b.only&&sq(b.q,a.slot.q)<(sit?1:2.9))
      const v=freeSlot(alt,f.nav,a.x,a.y,.08)
      const b=v&&active.find(b=>b!==a&&b.f===f&&(b.role==='guest'||b.role==='employee')&&b.state==='stroll'&&!b.s&&!b.pair&&dsq(b.x-v.q[0],b.y-v.q[1])<12)
      if(b){release(b);b.scenePlan=c;b.follows=true;book(b,v);go(b,sit?'toBench':'browse',v.q);inc(stats.events,'group'+c.rank)}
@@ -677,7 +680,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function arrive(a){
    let last=a.state
    if(a.state==='toSeat')a.seatLast31=null
-   a.a=a.goal[2];a.goal=null;a.field=null;a.via=null;a.blocked=a.frozen=0;a.pivotX=null;a.yielding=0
+   a.land6=a.stamp;a.a=a.goal[2];a.goal=null;a.field=null;a.via=null;a.blocked=a.frozen=0;a.pivotX=null;a.yielding=0
    if(a.fam6){a.f.family6.arrive(a);return}
    let s=a.s
    if(W6?.arrive(a,last)||X?.arrive(a,last))return
@@ -822,7 +825,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const f of Object.values(frames))f.party29?.step(step)
    for(let a of active){
     if(a.wc33||a.ride6||a.kid6||a.party29)continue
-    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step
+    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step;who6=a;a.seen6=!!a.motion4&&clock-a.motion4.t<.3// 화면에 그려지고 있는 사람
     if(food?.hold(a,time))continue
     // 개별 좌석을 찾는 손님. 식당에서 두 좌석을 예약한 팀은 푸드홀이 관리한다.
     if(a.state==='toSeat'&&a.goal&&!food){
@@ -972,7 +975,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     while(left>0){
       let i=~~(random()*f.nav.N),x=f.nav.X[i],y=f.nav.Y[i]
-      if(!f.nav.free(x,y,.39)||f.nav.near(x,y,null,.84))continue
+      if(f.nav.privy[i]||!f.nav.free(x,y,.39)||f.nav.near(x,y,null,.84))continue
       let a=guest([x,y,random()*TAU]);decide(a,'arrive')
     }
    }
@@ -1014,6 +1017,11 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
    // 보간 중 운반자의 몸만 늦게 돌면 쟁반이 옆 사람을 스친다.
    // 모두의 표시 위치가 나온 뒤, 몸을 틀 수 있는 가장 가까운 각도를 택한다.
+   // 의자를 돌아 나오며 옆으로 비켜 그린 두 사람이 서로 파고들면, 둘 다 계산한 자리(서로 0.5 m 밖)로 되돌림
+   if(f.p.retail||f.p.upper)for(const a of active){
+     if(a.f!==f||a.sit4>.3||!(a.chair>=0||a.pull4))continue
+     for(const b of active)if(b!==a&&b.f===f&&dsq(b.rx-a.rx,b.ry-a.ry)<.1764)for(const q of [a,b]){const x=lerp(q.px,q.x,alpha),y=lerp(q.py,q.y,alpha);if(f.nav.free(x,y,f.nav.tight(x,y,q.chair)?.165:.19,q.chair)){q.rx=x;q.ry=y}}
+   }
    if(f.p.upper)for(const a of active){
      if(a.f!==f||!a.tray||a.sit4>=.3)continue
      const near=[]
@@ -1024,12 +1032,13 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        for(const b of near)if(dsq(x-b.rx,z-b.ry)<.31*.31)return false
        return true
      }
-     const base=a.ra
+     const base=a.ra,mv=!!a.goal
      if(free(base))continue
-     for(let i=1;i<=72;i++){
+     for(let i=1;i<=(mv?9:72);i++){// 걷는 중에는 22도까지만 틂(더 틀면 옆걸음이 됨)
        const r=i*PI/72
-       if(free(base+r)){a.ra=base+r;break}
-       if(free(base-r)){a.ra=base-r;break}
+       if(mv&&Math.abs(arc(base+r-a.a))>.4&&Math.abs(arc(base-r-a.a))>.4)break
+       if(free(base+r)&&(!mv||Math.abs(arc(base+r-a.a))<=.4)){a.ra=base+r;break}
+       if(free(base-r)&&(!mv||Math.abs(arc(base-r-a.a))<=.4)){a.ra=base-r;break}
      }
    }
  }
@@ -1178,5 +1187,5 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  // 출입구 손님과 미화 직원·반납대 카트가 차지한 자리를 먼저 비운다.
  for(const f of Object.values(frames))if(f.partyCount29)f.party29=createParty29(f,f.partyCount29,make,seed,kids)
  if(family)for(const f of Object.values(frames))f.family6=createFamily6(f,{make,go,stop,book,release,random,get time(){return time}})
- return {focus29,ext:X,ways:W6,frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
+ return {sexOf,focus29,ext:X,ways:W6,frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
 }

@@ -180,6 +180,9 @@ function standTurn(a){
 }
 // Rendering-only integrator. Store/queue coordinates, costs and the 125 ms routing
 // ticks stay unchanged. Suppress the 4.1 cm probe as a steering instruction.
+// 몸을 돌리는 만큼만 나아감: 가려는 쪽이 몸과 어긋나면 걸음을 줄여 먼저 돎(옆걸음 막기). 1 = 그대로
+const TURN6=.52 // 한 걸음(0.125초)에 돌 수 있는 각: 240도/초
+function headStep6(off){off=Math.max(0,Math.abs(off)-TURN6);return off<.02?1:off<.42?1-(off-.02)*2.25:.1}
 function updateMotion(a,x,y,dt,alpha,clock){
  const seg=Math.hypot(a.x-a.px,a.y-a.py),small=seg>1e-6&&seg<.049
  const fresh=!a.motion4||Math.hypot(x-a.rx,y-a.ry)>.55||clock-a.motion4.t>.32
@@ -189,9 +192,11 @@ function updateMotion(a,x,y,dt,alpha,clock){
  }
  const c=a.motion4,step=Math.min(.25,dt),n=Math.max(1,Math.ceil(step*30-.00001)),h=step/n
  c.t=clock
- let face=a.pa+arc(a.a-a.pa)*alpha+standTurn(a)
- if(!small||!a.goal)c.face=face
- if(a.goal&&seg>.049)c.face=Math.atan2(a.x-a.px,a.y-a.py)
+ // 도착하는 마지막 걸음은 걷던 쪽을 보고 디딘 뒤, 다 서고 나서 볼 쪽(줄 앞·의자)으로 돎
+ let face=a.pa+(a.land6!=null&&a.land6===a.stamp&&seg>.02?0:arc(a.a-a.pa)*alpha)+standTurn(a)
+ // 계산하는 쪽이 이미 '가는 쪽으로 몸을 돌린 만큼만 나아가므로' 그 방향을 그대로 따름.
+ // 전에는 한 번에 4.9 cm 못 미치게 움직이면 방향을 안 바꿔서, 한 화면씩 잘게 옮기는 바깥 인도에서는 몸이 끝까지 안 돌았음(광수 12/27 옆걸음)
+ c.face=face
  for(let k=0;k<n;k++){
    const v=1/(n-k)
    const mu=1-Math.exp(-h*(small&&a.goal?5.5:23))
@@ -210,7 +215,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
      // Plant and pivot for a sharp about-face. Bound visual delay so that
      // the agent cannot move a full body width away from the simulated centre.
      const back=(Math.sin(a.ra)*dx+Math.cos(a.ra)*dz)/d
-     if(back<-.17&&seg>.049){
+     if(back<.905&&seg>.02){// 몸이 25도 넘게 덜 돌았으면 먼저 돎(늦어지는 것은 18 cm까지)
        const spare=Math.max(0,(Math.hypot(x-a.rx,y-a.ry)-.18)/d)
        gain=Math.min(gain,Math.max(spare,h*.11/d))
      }
@@ -228,8 +233,8 @@ function updateMotion(a,x,y,dt,alpha,clock){
    const strength=c.strength6||0
    c.strength6=strength+clamp(desired-strength,-h/.52,h/.85)
    a.walk=ease4(c.strength6)
-   const want=arc(c.face-a.ra),rate=(150+29*ease4(c.run))*PI/180
-   const yaw=clamp(want*(1-Math.exp(-h*11)),-h*rate,h*rate)
+   const want=arc(c.face-a.ra),rate=(330+50*ease4(c.run))*PI/180
+   const yaw=clamp(want*(1-Math.exp(-h*20)),-h*rate,h*rate)
    a.ra+=yaw
    const lead=clamp(want*.83,-.31,.31)
    c.lead+=(lead-c.lead)*(1-Math.exp(-h*(Math.abs(lead)>.089?21:7)))

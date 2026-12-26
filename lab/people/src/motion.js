@@ -9,18 +9,20 @@ function routing(n){
  function anchor(p){
   if(p.node===undefined){
    p.node=nearest(p[0],p[1],1.25,p[3],p[3]>=0?.18:0)
+   // 딱 맞게 닿는 길이 없으면 가장 가까운 길까지만 감. 전에는 여기서 멈춰 그 층 사람이 모두 꺼졌음(지하 1층)
+   if(p.node<0){n.lost=(n.lost||0)+1;let e=9;for(let i=0;i<n.N;i++){const d=dsq(X[i]-p[0],Y[i]-p[1]);if(d<e){e=d;p.node=i}}}
    if(p.node<0)throw Error('No approach '+p)
   }
   return p.node
  }
  function detour(a,start,f){
-  const goal=a.goal,base=f[start],radius= a.blocked>1.35?25:11
+  const goal=a.goal,own6=n.privy[anchor(goal)],base=f[start],radius= a.blocked>1.35?25:11
   let end=start,head=0,tail=1,best=Infinity,escape=start,open=-10000
   stack[0]=start;mark[start]=++stamp;parent[start]=-1
   while(head<tail&&tail<1960){
    let u=stack[head++]
    for(let i=u*8,e=i+deg[u];i<e;i++){
-    let v=links[i];if(mark[v]===stamp||n.shut&&n.shut[v])continue
+    let v=links[i];if(mark[v]===stamp||n.shut&&n.shut[v]||n.privy[v]&&!n.privy[start]&&n.privy[v]!==own6)continue
     mark[v]=stamp
     let x=X[v],y=Y[v],dd=dsq(x-a.x,y-a.y)
     if(dd>radius*radius*.08||dd<24&&near(x,y,a,.555))continue
@@ -97,7 +99,7 @@ function routing(n){
      if(room>best){best=room;w=u}
    }
    if(!best)return false
-   a.gave6=w;a.a+=clamp(arc(w-a.a),-.74,.74);a.x+=.13*Math.sin(w);a.y+=.13*Math.cos(w);n.insert(a);a.frozen=0;a.via=null
+   a.gave6=w;{const o=arc(w-a.a),k=.13*headStep6(o);a.a+=clamp(o,-TURN6,TURN6);a.x+=k*Math.sin(w);a.y+=k*Math.cos(w)};n.insert(a);a.frozen=0;a.via=null
    return true
  }
  function move(a){
@@ -172,13 +174,16 @@ function routing(n){
    b=Math.atan2(dx,dy)
    // 넓은 길에서는 사람마다 다르게 조금씩 오른쪽으로 비켜 걸음(한 줄로 행진하지 않고, 마주 오는 사람과 갈라짐)
    if(!doDirect&&!a.via&&dist>2.2&&a.lane6){const lane=a.door9?Math.max(.3,a.lane6):a.lane6/* 입구에서는 모두 오른쪽으로 비켜 걸음 */;const w=b,ox=a.x-Math.cos(w)*lane+Math.sin(w)*1.1,oy=a.y+Math.sin(w)*lane+Math.cos(w)*1.1;if(free(ox,oy,.42)&&line(a.x,a.y,ox,oy,.3,chair))b=Math.atan2(ox-a.x,oy-a.y)}
+   // 비켜 서다가 남의 화장실 입구로 들어서지 않음
+   const own6=n.privy[goal],shy6=(x,y)=>{const k=ids[grid(x,y)];if(n.privy[c]&&n.privyAt(a.x,a.y))return false;if(k>=0&&n.privy[k]>0&&n.privy[k]!==own6)return true;const w=n.privyAt(x,y);return !!w&&' FMAN'.indexOf(w)!==own6}
    let nextX=a.x,nextY=a.y,scale=high
-   let side=a.side
+   let side=a.side;{const o=arc(a.a-b);if(Math.abs(o)>.3&&Math.abs(o)<2.6)side=o<0?-1:1}// 이미 튼 쪽으로 마저 비켜 감(좌우로 까딱거리지 않게)
    if(a.yielding>0){a.yielding--;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}
    const offsets=doDirect&&dist<.45?small31:wide31
    for(let i=0;i<offsets.length;i++){
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
      if(!free(x,y,standingRadius(x,y),chair)||!free((a.x+x)*.5,(a.y+y)*.5,R2,chair))continue
+     if(shy6(x,y))continue
      let other=crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,ang)
      if(other){
        if(i===0&&!a.via){
@@ -194,7 +199,7 @@ function routing(n){
    if(nextX===a.x&&nextY===a.y&&a.frozen>.25){
      for(let i=0;i<18;i++){
        let w=b+TAU*i/18,x=a.x+.041*Math.sin(w),y=a.y+.041*Math.cos(w)
-       if(free(x,y,standingRadius(x,y),chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,w)&&!blind31(a,x,y)){nextX=x;nextY=y;break}
+       if(free(x,y,standingRadius(x,y),chair)&&!shy6(x,y)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,w)&&!blind31(a,x,y)){nextX=x;nextY=y;break}
      }
    }
    // 의자에서 나오는 도중 반경 50 cm 경계에 걸리면, 원래 허용된
@@ -213,7 +218,15 @@ function routing(n){
    }
    let delta=dsq(nextX-a.x,nextY-a.y)
    if(delta>1e-10){
-     a.a+=clamp(arc(Math.atan2(nextX-a.x,nextY-a.y)-a.a),-.74,.74)
+     const to6=Math.atan2(nextX-a.x,nextY-a.y),off=arc(to6-a.a)
+     // 그려진 몸이 아직 덜 돌았으면(서 있다 돌아서는 때) 그만큼 더 기다렸다 디딤
+     const k6=Math.min(headStep6(off),a.seen6&&!a.cart7?headStep6(Math.max(0,Math.abs(arc(to6-a.ra))-.75)+TURN6):1)
+     if(k6<1){// 돌면서 짧게 디딤. 짧은 걸음도 남과 부딪히지 않을 때만
+       const x=a.x+(nextX-a.x)*k6,y=a.y+(nextY-a.y)*k6
+       if(free(x,y,standingRadius(x,y),chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,a.a+off)&&!blind31(a,x,y)){nextX=x;nextY=y}
+       else{a.a+=clamp(off,-TURN6,TURN6);return false}// 짧게도 못 디디면 제자리에서 몸만 돌림
+     }
+     a.a+=clamp(off,-TURN6,TURN6)
      a.x=nextX;a.y=nextY;n.insert(a)
      a.frozen=0
      if(a.exitChair>=0&&free(a.x,a.y,.273,-1)&&(ids[grid(a.x,a.y)]>=0||nearest(a.x,a.y,1.25,-1,.25)>=0)/* 의자 등 뒤 틈처럼 몸은 들어가도 길이 끊긴 데서는 아직 '의자에서 나오는 중' */){a.exitChair=-1;a.chair=a.goal?.[3]??-1/* 다음 갈 곳도 의자면 그 의자로 */}

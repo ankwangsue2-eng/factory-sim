@@ -2735,6 +2735,12 @@ function kitchen26(T,parent,entries,F){
    c.fillStyle=b;c.fillRect(5+i*W/2,6,W/2-8,H-12);c.fillStyle=k;c.font='700 33px Pretendard, sans-serif';c.fillText(s,W*(.25+i*.5),H/2+1,W/2-14)
   }
  })
+ slot('busy26',236,92,(c,W,H)=>{
+  c.fillStyle='#23292c';c.fillRect(0,0,W,H);c.textAlign='center';c.textBaseline='middle'
+  for(const [i,s,b,k] of [[0,'비었음','#34463c','#8ba598'],[1,'사용 중','#d23b34','#ffffff']]){
+   c.fillStyle=b;c.fillRect(5+i*W/2,6,W/2-8,H-12);c.fillStyle=k;c.font='700 33px Pretendard, sans-serif';c.fillText(s,W*(.25+i*.5),H/2+1,W/2-14)
+  }
+ })
  const swatches=images.slice(badges.length).map(image=>{
   const t=new T.Texture(image);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=4;t.needsUpdate=true;return t
  })
@@ -4912,7 +4918,7 @@ function kitchen26(T,parent,entries,F){
       if(abs(u+a)<w*.5-.03)box(a,z+s*.04,.8,.03,.02,.6,gold,9) // 벽 속으로 들어간 손잡이가 벽 밖으로 비치던 것
       box(a,z+s*.004,1.5,.17,.012,.075,jet)
       frame(v.x-ny*u+nx*f,v.y+nx*u+ny*f,N*s,M*s,baseH)
-      panel(a*s,.0425,1.507,.156,.061,slots.free26?'#ffffff':'#1f7a53',slots.free26?'free26':0)
+      panel(a*s,.0425,1.507,.156,.061,slots.free26&&(!d.occupied||slots.busy26)?'#ffffff':d.occupied?'#d23b34':'#1f7a53',slots.free26&&(!d.occupied||slots.busy26)?(d.occupied?'busy26':'free26'):0)/* 안에 사람이 있어 잠기면 빨강 '사용 중'(광수 12/27) */
       if(!/수유/.test(v.label))plaque(12,-.06*a*s,.032,1.46,.34,.17,white);else plaque('S03',0,.032,1.42,.4,.2,white)
       frame(v.x-ny*u+nx*f,v.y+nx*u+ny*f,N,M,baseH)
      }

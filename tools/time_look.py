@@ -9,7 +9,7 @@ with sync_playwright() as w:
   for f in sys.argv[2:]:
     p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=1.5,user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(500000)
     p.on('pageerror',lambda e:err.append(f+' '+str(e)[:300]));p.on('console',lambda m:err.append(f+' '+m.text[:300]) if m.type=='error' else None)
-    p.goto('http://127.0.0.1:'+os.environ.get("PORT","8977")+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);print(f,'열림',p.evaluate('async()=>!!(await window.ready)'),round(time.time()-T0),flush=True)
+    p.goto('http://127.0.0.1:'+os.environ.get("PORT","8977")+'/a26/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);print(f,'열림',p.evaluate('async()=>!!(await window.ready)'),round(time.time()-T0),flush=True)
     if f!='바깥':p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(4000);print(f,'층 들어감',round(time.time()-T0),flush=True)
     try:p.click('#clock38 .now',timeout=20000)
     except Exception as e:err.append(f+' 시계 단추 '+str(e)[:200])

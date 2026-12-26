@@ -176,7 +176,7 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   for(const s of on)if(s.fifo.length||s.approach)s.last7=t}
  function tidy(c){// 매대 앞줄 맞추기
   const s=c.station;if(s.coming7)return door?door.enter(c):S.go(c,'xTill',s.staff)
-  c.touch7&&S.untouch(c);const q=S.touch?.pick(c.x,c.y,{range:16,room:names[s.room],rnd:S.random,ok:q=>q.lift&&q.level>0&&!(c.flee7&&hypot(q.x-c.flee7[0],q.z-c.flee7[1])<3)&&f.nav.free(q.x,q.z,.27)&&!f.nav.near(q.x,q.z,c,.7)&&f.nav.nearest(q.x,q.z,1.25)>=0})
+  c.touch7&&S.untouch(c);const q=S.touch?.pick(c.x,c.y,{range:16,room:names[s.room],rnd:S.random,ok:q=>!c.f.nav.privyAt(q.x,q.z)&&q.lift&&q.level>0&&!(c.flee7&&hypot(q.x-c.flee7[0],q.z-c.flee7[1])<3)&&f.nav.free(q.x,q.z,.27)&&!f.nav.near(q.x,q.z,c,.7)&&f.nav.nearest(q.x,q.z,1.25)>=0})
   if(q&&S.touch.reserve(q,c.id)){c.touch7=q;c.flee7=null;S.go(c,'xTidy',[q.x,q.z,q.a,-1]);return}
   S.stop(c,'xRest',10,2)}
  // ───── sim 이 물어보는 곳

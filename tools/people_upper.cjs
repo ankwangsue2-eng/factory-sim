@@ -254,7 +254,7 @@ function dining({N,nav,items,seats0,rests,seats,counters,P,cells,clearOf,take,li
    if(!anchor)continue
    const fetch=items.find(q=>g==='R'?/서비스 스테이션/.test(q.label):g==='C'?/^픽업$/.test(q.label):g==='B'?/픽업대/.test(q.label):false)||anchor
    const dist=(q,p)=>hypot(q.x-p[0],q.z-p[1])
-   const pool=q=>cells.filter(i=>abs(nav.X[i]-q.x)<8&&abs(nav.Y[i]-q.z)<8&&nav.free(nav.X[i],nav.Y[i],.32)).map(i=>[nav.X[i],nav.Y[i]]).sort((a,b)=>dist(q,a)-dist(q,b))
+   const pool=q=>cells.filter(i=>!nav.privy[i]&&abs(nav.X[i]-q.x)<8&&abs(nav.Y[i]-q.z)<8&&nav.free(nav.X[i],nav.Y[i],.32)).map(i=>[nav.X[i],nav.Y[i]]).sort((a,b)=>dist(q,a)-dist(q,b))
    const hold=[],reserve=(p,q)=>{hold.push(p);return P([...p,atan2(q.x-p[0],q.z-p[1])])}
    function find(q,r=.78,ref=null){
      const pts=pool(q).filter(p=>clearOf(p,r)&&hold.every(v=>hypot(p[0]-v[0],p[1]-v[1])>r))

@@ -5,7 +5,7 @@
    쓰기: require('./people_yard.cjs')(a26 폴더) → [[x,z,w,d,h]…] (게임 좌표) · 그림: node tools/people_yard.cjs */
 const fs=require('fs'),path=require('path'),vm=require('vm')
 const {sandbox}=require('./people_touch.cjs')
-module.exports=function(A26){
+module.exports=function(A26,skip=null){// skip(x,z) = 자동문이 열리는 자리(닫힌 유리 문짝을 막힘으로 안 셈)
  const e=sandbox(),h=fs.readFileSync(path.join(A26,'index.html'),'utf8'),k=h.indexOf('{',h.indexOf('window.JYP_DATA='));let d=0,q=false,m=k
  for(;;m++){const c=h[m];if(q){if(c==='\\')m++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{')d++;else if(c==='}'&&!--d)break}
  e.JYP_DATA=JSON.parse(h.slice(k,m+1));e.urinal26=()=>[]
@@ -25,6 +25,7 @@ module.exports=function(A26){
    for(let i=0;i<=m;i++)for(let j=0;j<=m-i;j++){const a=i/m,b=j/m,c=1-a-b,y=a*p[0][2]+b*p[1][2]+c*p[2][2];if(y<.05||y>1.8)continue
     const x=Math.floor((a*p[0][0]+b*p[1][0]+c*p[2][0]-X0)/S),z=Math.floor((a*p[0][1]+b*p[1][1]+c*p[2][1]-Z0)/S);if(x>=0&&z>=0&&x<W&&z<H)g[z*W+x]=Math.max(g[z*W+x],y)}}})
  if(n<1e4)throw Error('4층 마당 모양이 비었음 '+n)
+ if(skip)for(let z=0;z<H;z++)for(let x=0;x<W;x++)if(g[z*W+x]&&skip(X0+(x+.5)*S,Z0+(z+.5)*S))g[z*W+x]=0
  // 칸을 큰 네모부터 묶음
  const out=[],used=new Uint8Array(W*H);for(let z=0;z<H;z++)for(let x=0;x<W;x++){if(!g[z*W+x]||used[z*W+x])continue
   let w=1;while(x+w<W&&g[z*W+x+w]&&!used[z*W+x+w])w++

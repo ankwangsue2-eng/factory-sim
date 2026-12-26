@@ -810,7 +810,7 @@ function visuals(T,scene,spec,rooms,doors,opt){
    leaf.visible=!d.native
    if(['swing','push','card'].includes(d.mode))leaf.rotation.y=v*1.546
    else leaf.position.x=v*(p[4]+.053)
-   d.lamp.material=mat(d.locked?red:mint)
+   d.lamp.material=mat(d.locked||d.on26?red:mint)
    if(d.roof){
     const use=d.locked||d.main&&d.refs.size>0&&v>0&&[...d.refs].some(j=>j.phase==='familyClose'||j.phase==='familyOpen')||
      !d.main&&[...jobs].some(j=>j.d===d&&(j.phase==='shutStall'||j.phase==='unlock'))

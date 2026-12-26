@@ -23,7 +23,9 @@ function createParty29(f,count,make,seed,kids=false){
    for(let h=0;h<part.length;h++)for(let e=part[h]*8;e<part[h]*8+n.deg[part[h]];e++){const v=n.links[e];if(near6[v])mouth.push(v);else if(!seen[v]){seen[v]=1;part.push(v)}}
    if(mouth.every(v=>sq(X[v]-X[mouth[0]],Y[v]-Y[mouth[0]])<1.7))for(const v of part)dead[v]=1}
  }
- const quiet=f.p.quiet6,hush=(x,y)=>dead[n.ids[n.grid(x,y)]]===1||!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
+ // 화장실 안과 문턱 0.3 m: 일행이 서성이지 않음
+ const lobby6=new Uint8Array(N);for(let i=0;i<N;i++)if(n.privy[i]||[[.3,0],[-.3,0],[0,.3],[0,-.3]].some(q=>n.privyAt(X[i]+q[0],Y[i]+q[1])))lobby6[i]=1
+ const quiet=f.p.quiet6,hush=(x,y)=>dead[n.ids[n.grid(x,y)]]===1||lobby6[n.ids[n.grid(x,y)]]===1||!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
  // 전원이 한쪽 벽에 몰리지 않게 최대 4자리의 가로와 세로를 모두 시도한다.
  function spawn(size,kind){
    const id=groups.length+1
@@ -86,7 +88,7 @@ function createParty29(f,count,make,seed,kids=false){
          if(o.path6&&d>sq(u-rx,v-ry)+1e-5)continue // 정해진 길로 오는 사람(영화관·마당)에게서 멀어지는 걸음
          // 카트가 옆에 세워져 완충 간격 안에서 시작한 경우. 오래 막혔을 때만
          // 실제 접촉은 없고 선분 전체에서 거리가 계속 증가하는 한 걸음을 허용.
-         if(a.jam29<=210||!(o.ghost||o.cart7)||s<=rx*rx+ry*ry||
+         if(a.jam29<=120||!(o.ghost||o.cart7)||s<=rx*rx+ry*ry||
             sq(u-rx,v-ry)<(o.ghost?(o.still7?.16:.185):.25))return false
        }
        if(o.tray&&sq(u-.34*sin(o.a),v-.34*cos(o.a))<.44*.44)return false
@@ -94,7 +96,7 @@ function createParty29(f,count,make,seed,kids=false){
    }
    return true
  }
- function turn(a,yaw,rate=.52){a.a=arc(a.a+limit(arc(yaw-a.a),rate))}
+ function turn(a,yaw,rate=TURN6){a.a=arc(a.a+limit(arc(yaw-a.a),rate))}
  function watch(a,b,k){
    a.goal=null;a.look29=b;a.intent29=k
    if(b)turn(a,atan2(b.x-a.x,b.y-a.y),.34)
@@ -108,12 +110,12 @@ function createParty29(f,count,make,seed,kids=false){
    if(frame<a.evade29){desired=a.escape29;stride=.118}
    const L=a.party29.list
    for(let j=0;j<angles.length;j++){
-     const yaw=desired+a.avoid29*angles[j],r=stride*(j<3?1:j<7?.88:.63)
+     const yaw=desired+a.avoid29*angles[j],full=stride*(j<3?1:j<7?.88:.63),r=full*headStep6(arc(yaw-a.a))
      const dx=r*sin(yaw),dy=r*cos(yaw),X=a.x+dx,Y=a.y+dy
      let close=true
-     for(let q=0;q<L.length;q++)if(L[q]!==a&&sq(X-L[q].x,Y-L[q].y)>5.46**2){close=false;break}
-     if(!close||!safe(a,X,Y,dx,dy))continue
-     if(j&&j<8&&!(j%2))a.avoid29=-a.avoid29
+     for(let q=0;q<L.length;q++)if(L[q]!==a&&sq(X-L[q].x,Y-L[q].y)>max(5.46**2,sq(a.x-L[q].x,a.y-L[q].y))){close=false;break}
+     if(!close||!safe(a,X,Y,dx,dy)||r<full*.5&&!safe(a,a.x+full*sin(yaw),a.y+full*cos(yaw),full*sin(yaw),full*cos(yaw)))continue// 몸을 돌리는 동안에도 다 돌고 나서 디딜 자리가 있는 쪽만
+     if(j&&j<8&&!(j%2)&&r>.03)a.avoid29=-a.avoid29
      turn(a,yaw);a.x=X;a.y=Y;insert(a);a.travel29+=r;a.speed=v
      const goal=a.goal=a.path29;goal[0]=X+dx*3;goal[1]=Y+dy*3;goal[2]=a.a
      return true
@@ -283,7 +285,7 @@ function createParty29(f,count,make,seed,kids=false){
        else a.jam29++
        // 일행 전체가 좁은 모서리에서 서로의 출구를 막으면 같은 쪽으로
        // 한 줄씩 빼 낸다. 마지막에도 drift의 벽·사람·간격 검사를 거친다.
-       if(a.jam29>210&&a.jam29%12===7){
+       if(a.jam29>120&&a.jam29%12===7){
          let best=0,heading=0
          for(let j=0;j<32;j++){
            const w=j*PI/16,dx=.1*sin(w),dy=.1*cos(w)
@@ -299,7 +301,7 @@ function createParty29(f,count,make,seed,kids=false){
            b.escape29=heading;b.evade29=frame+10
          }
        }
-       if(a.jam29<=210&&g.rest<=frame&&((a.jam29>27&&a.jam29%12===4)||a.jam29>79&&a.jam29%7===1)){
+       if(a.jam29<=120&&g.rest<=frame&&((a.jam29>27&&a.jam29%12===4)||a.jam29>79&&a.jam29%7===1)){
          escape(a);g.until=0;g.rest=0
          if(a.jam29>47){
            const h=bin(a.x,a.y)

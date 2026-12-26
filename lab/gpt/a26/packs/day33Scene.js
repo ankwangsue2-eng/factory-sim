@@ -1,6 +1,8 @@
 /* Day33 shares the people engine’s screen height and full35 setting. */
 ;(function(G){
 'use strict'
+// 지하 2~5층은 살아 있는 주차장(Cars26)이 차·손님·직원을 다 맡음 → 시간표 쪽은 겹쳐 그리지 않음
+const garage=k=>!!G.Cars26?.day38&&/^B[2345]$/.test(k)
 const {min,max,abs,PI,sin,cos,hypot}=Math,unit=x=>min(1,max(0,x)),smooth=u=>(u=unit(u),u*u*(3-2*u))
 G.Day33Scene=async function(A,hooks){
  const T=THREE,K=G.People6Kit,ids=['guest_01','guest_02','guest_03','guest_04','guest_05','guest_07','guest_09','guest_10','brand','clean','cook','tech','cinema','office','parking','valet','security'].filter(id=>G.STAFF6_DATA.models[id])
@@ -23,7 +25,7 @@ G.Day33Scene=async function(A,hooks){
  bodies.add(batch.mesh)
  const pool=new Set(),keep=x=>(pool.add(x),x)
  let key='',h=0,items=[],crew=[],clean=[],lamps=[],ropes=[],veil=null,cover=[],door=[],g=null
- if(journey&&G.AutoDoor26)A.releaseDoorSensors=G.AutoDoor26.people(()=>A.journey.sensors(key))
+ if(journey&&G.AutoDoor26)A.releaseDoorSensors=G.AutoDoor26.people(()=>garage(key)?[]:A.journey.sensors(key))
  const mat=(color,opt={})=>keep(new T.MeshBasicMaterial({color,...opt}))
  const grp=(parent,x,y,z,a=0)=>{const q=new T.Group();q.position.set(x,y,z);q.rotation.y=a;parent.add(q);return q}
  let cube,cyl
@@ -191,6 +193,7 @@ G.Day33Scene=async function(A,hooks){
  A.crowd=(k,m=A.minute)=>{if(k==='OUT'||!A.data.floors[k])return false;const F=A.floor(k,m);if(F.retail)return true;const H=G.Audit36?.hours(k)[2]||1200;return m>=1200&&m<H+35&&!(m>=H+6&&!G.People6?.live?.sim?.active?.some(a=>a.role==='guest'))}
  function paint(k,R,camera,C){
   if(k!==key)init(k)
+  if(garage(k)){A.picking=[];A.lastFrame={floor:k,m:A.minute,draw:0,people:0,cars26:true};return}
   const m=A.minute,F=k==='OUT'?null:A.floor(k,m),list=[]
   camera.updateMatrixWorld();fr.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   for(let fn of items)fn(m)
@@ -243,7 +246,7 @@ G.Day33Scene=async function(A,hooks){
  let stair=0
  A.stairsTime=t=>{if(A.state().escalator)stair=t;return stair}
  A.elevator=(car,id,k,base,floor)=>{
-  if(!A.data.floors[k]||!/고객 EV/.test(id))return
+  if(!A.data.floors[k]||!/고객 EV/.test(id)||garage(k))return
   const stop=A.journey?.liftAt?.(k,id,A.minute)
   if(stop){car.h=floor;car.open=stop.open;return}
   if(A.state().escalator)return
