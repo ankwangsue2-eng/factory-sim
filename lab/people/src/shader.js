@@ -3,7 +3,9 @@
 const vertexPerson=`
 precision highp float;
 uniform sampler2D bones;
-uniform vec4 wardrobe[200];
+uniform sampler2D wear;
+uniform float ground;
+#define wardrobe(n) texture2D(wear,vec2((n+.5)/5.,(row+.5)/ROWS))
 uniform float block;
 attribute float rid;
 attribute vec4 part;
@@ -14,7 +16,7 @@ varying vec3 ink;
 varying vec3 maskId;
 #endif
 void transform(float j,float row,vec3 p,vec3 n,out vec3 P,out vec3 N){
- vec2 addr=vec2((3.*j+.5)/72.,(row+.5)/40.);
+ vec2 addr=vec2((3.*j+.5)/72.,(row+.5)/ROWS);
  vec4 x=texture2D(bones,addr);
  vec4 y=texture2D(bones,addr+vec2(1./72.,0.));
  vec4 z=texture2D(bones,addr+vec2(2./72.,0.));
@@ -25,8 +27,7 @@ void transform(float j,float row,vec3 p,vec3 n,out vec3 P,out vec3 N){
 }
 void main(){
  float row=rid+block;
- int i=int(row+.5)*5;
- vec4 top=wardrobe[i],pants=wardrobe[i+1],skin=wardrobe[i+2],hair=wardrobe[i+3],garment=wardrobe[i+4];
+ vec4 top=wardrobe(0.),pants=wardrobe(1.),skin=wardrobe(2.),hair=wardrobe(3.),garment=wardrobe(4.);
  float id=part.x,s=part.y,k=step(.5,s),W=skin.w,style=top.w;
  float seated=fract(garment.z)*4.;
  float shoe=mod(floor(garment.z),2.),prop=mod(floor(garment.z*.5),8.),uni=mod(floor(garment.z/16.),4.);
@@ -199,6 +200,7 @@ void main(){
     vec3 other,M;transform(j2,row,p2,n,other,M);
     world=mix(world,other,w);N=normalize(mix(N,M,w));
  }
+ world.y+=ground;
  gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
  ink=vec3((vec2(mod(cell,4.),floor(cell*.25))+clamp(uv,.023,.977))*.25,mask);
  base=c;aux=second;

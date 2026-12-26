@@ -47,8 +47,7 @@ function createRig(){
  }
  const temps=[{},{}]
  const XX=[1,0,0],YY=[0,1,0],ZZ=[0,0,1]
- function chroma(a,i,id,w){let c=clothes[id];a[i]=(c>>16&255)/255;a[i+1]=(c>>8&255)/255;a[i+2]=(c&255)/255;a[i+3]=w}
- function solve(a,time,out,i,styles){
+ function solve(a,time,out,i){
    ptr=0
    const H=a.stature,W=a.build,root=a.ra,co=cos(root),si=sin(root),data=a.look
    const t=time+a.seed,walk=a.walk,q=a.phase,mode=a.pose,blend=a.blend,phase=a.handover||0
@@ -141,7 +140,7 @@ function createRig(){
    const bow=4*sit*(1-sit)
    const nextPay=a.state==='order'||a.state==='at_order'
    const beforePay=nextPay?smooth(.82,.3,a.due-time):
-      a.state==='queue'&&!a.f?.b&&a.s?.fifo[0]===a&&a.goal?smooth(.73,.18,Math.hypot(a.goal[0]-a.rx,a.goal[1]-a.ry)):0
+      a.state==='queue'&&!a.s?.food&&a.s?.fifo[0]===a&&a.goal?smooth(.73,.18,Math.hypot(a.goal[0]-a.rx,a.goal[1]-a.ry)):0
    const staff6=exch&&a.role!=='guest'
    if(exch){pitch=.026+(staff6?.214+.041*variant:.123)*presenting;yaw=(received?.112:-.125)*presenting}
    if(beforePay)pitch=lerp(pitch,.075,beforePay)
@@ -480,7 +479,8 @@ function createRig(){
        const prior=rot(v(old.dx,old.dy,old.dz),0,turnBack)
        dir=unit(mix(prior,dir,min(1,dt*10)))
      }
-     const pole=v(s*.74,-.65,-.69)
+     // 먹을 때는 팔꿈치를 아래로 내림(옆으로 벌리면 어깨보다 높아졌음)
+     const pole=eat?v(s*(.74-.40*sit),-.65-.55*sit,-.69+.42*sit):v(s*.74,-.65,-.69)
      elbow=ik(socket,wrist,.293,.256,pole,true)
      if(continuing&&dt>1e-6){
         const last=rot(v(old.x,old.y,old.z),0,turnBack)
@@ -522,14 +522,8 @@ function createRig(){
    else if(prop===7)frame(17,add(palm,v(-.03,-.05,.013)))
    else frame(17,prop===1?cup:anchor,0,orientation,1)
    const blink=smooth(.002,.024,abs((time*(.208+.135*variant)+.4*a.seed+.194)%1-.44))
-   const offset=20*i
-   chroma(styles,offset,data[0],haircut(a))
-   chroma(styles,offset+4,data[1],data[4])
-   chroma(styles,offset+8,data[8],W)
-   chroma(styles,offset+12,data[9],blink)
-   styles[offset+16]=data[2];styles[offset+17]=data[3]
-   styles[offset+18]=(tote?256:0)+(phone?512:0)+sit*.25+data[10]+2*prop+16*data[6]+64*(data[6]===0&&variant>.66?(variant>.84?2:1):0)
-   styles[offset+19]=.0036*glance
+   // 그리는 쪽(batch)이 옷·손에 든 것을 고를 때 쓰는 값. 관절 행렬(out)과 이것만 넘어간다.
+   const w=a.draw||(a.draw={});w.sit=sit;w.blink=blink;w.tote=tote;w.phone=phone;w.prop=prop;w.variant=variant;w.glance=.0036*glance
  }
  return solve
 }

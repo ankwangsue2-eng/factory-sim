@@ -1,0 +1,2746 @@
+/* 사람 엔진 — lab/people/src 를 tools/people_build.cjs 로 묶음(여기서 고치지 않음) */
+;(function(){
+"use strict";
+// AN'S · 사람 6차 / coordinates in metres. Local +Z points forward.
+// Ankle trajectory, shoulder and elbow angles, spine. One row per pose.
+const PI=Math.PI,TAU=PI*2,clamp=(x,l=0,h=1)=>x<l?l:x>h?h:x,lerp=(a,b,t)=>a+(b-a)*t
+const arc=x=>Math.atan2(Math.sin(x),Math.cos(x))
+const POSE={IDLE:10,SIT:11,GIVE:12,CARD:13,TRAY:14,TALK:15,SIP:16,PREP:17,EAT:18,BROWSE:19,TAKE:20,BAG:21,INSPECT:22}
+const STEPS=[ // forward / stride, lift in m, shoe pitch, hip height change, shoulder angle
+ [.25,0,.155,-.019,-.40],[.15,0,0,-.004,-.313],[.05,0,0,.011,-.114],
+ [-.05,0,0,.011,.112],[-.15,0,-.035,-.004,.31],[-.25,0,-.27,-.019,.40],
+ [-.272,.048,-.43,-.004,.332],[-.134,.068,-.26,.011,.138],
+ [.082,.057,-.04,.011,-.124],[.218,.034,.126,-.004,-.315]
+]
+const poses=STEPS.map(([z,h,r,y,a])=>[[z,h,r,y],[-a*.68,.187+Math.max(-a,0)*.345,.090,0],[a*.68,.187+Math.max(a,0)*.345,.090,0],[.033,a*.147,0,0]])
+// Pre-sample periodic cubic tangents for the swing, spine and arms.
+// Grounded coordinates are solved separately. Height is bounded at adjacent keys.
+const STEPTABLE=(()=>{
+ const v=new Float32Array(121*16)
+ for(let k=0;k<=120;k++){
+   const f=k/12,b=Math.floor(f),t=f-b
+   for(let j=0;j<4;j++)for(let n=0;n<4;n++){
+    const p=poses[(b+9)%10][j][n],q=poses[b%10][j][n],r=poses[(b+1)%10][j][n],s=poses[(b+2)%10][j][n]
+    let x=q+.5*t*((r-p)+t*((2*p-5*q+4*r-s)+t*(3*(q-r)+s-p)))
+    if(!j&&n===1)x=clamp(x,Math.min(q,r),Math.max(q,r))
+    v[16*k+j*4+n]=x
+   }
+ }
+ return v
+})()
+function sampleStep(f,ch,k){
+ const x=(f-Math.floor(f))*120,i=Math.floor(x),b=i*16+ch*4+k
+ return lerp(STEPTABLE[b],STEPTABLE[b+16],x-i)
+}
+function ease4(u){u=clamp(u);return u*u*(3-2*u)}
+function ramp4(p){p=clamp(p);return p<.16?p*p/.2688:p>.84?1-(1-p)*(1-p)/.2688:(p-.08)/.84}
+function stance(L,R,pitch=0,yaw=0,seat=0,nod=0){
+ poses.push([[0,0,0,0],L,R,[pitch,yaw,seat,nod]])
+}
+const relaxed=[-.065,.16,.133,0],tray=[.21,1.26,.073,0],give=[.81,.71,.018,0]
+stance(relaxed,relaxed)
+stance([.22,1.1,.11,0],[.26,1.07,.11,0],.069,0,1,.1)
+stance(tray,give,.122,-.04,0,.09)
+stance(relaxed,[.635,1.04,.04,0],.087,-.045,0,.105)
+stance(tray,tray,.025,0,0,.058)
+stance([-.055,.23,.103,0],[.29,1.35,.21,.6],.01,-.086,0,.022)
+stance([.22,1.22,.08,0],[.605,1.94,.01,0],.022,0,1,-.047)
+stance([.28,1.25,.063,0],[.44,1.14,.105,.28],.143,.07,0,.27)
+stance([.13,1.27,.084,0],[.5,1.85,.102,.23],.15,-.064,1,.22)
+stance([.107,.4,.11,0],relaxed,.015,.22,0,-.075)
+stance(give,tray,.124,.036,0,.106)
+stance(relaxed,[.12,.17,.205,0],.015)
+stance(relaxed,[.56,1.59,.22,.12],.11,0,0,.145)
+const poseFloats=new Float32Array(poses.flat(2))
+// Numeric wardrobe. Albedo values are stored as display RGB.
+const clothes=[
+ 0x427264,0xb3684c,0x283d54,0xd4a265,0x62819a,0x8d4742,0xf4e9d2,0x79788d,
+ 0xd1bdb1,0x465e54,0x333944,0x9c785b,0x816174,0xa2b49a,0x355169,0x663d32,
+ 0x33404c,0x4c5664,0x294258,0x303233,0xb8a58e,0x657082,0x5e544c,0x443a41,
+ 0x97ad92,0xe2c8a2,0x263a47,0x7c4743,0xecd8b8,0x264943,0xf4eada,0x563f34,
+ 0xf0bea0,0xe1ab88,0xc78a66,0xf4c5a6,0xd09270,0x9e684b,0xf1b48e,0xb77b5a,
+ 0x2c201e,0x45302a,0x211e22,0x332323,0x694437,0x362d2a,0x463531,0x292529]
+function dress(a,role,shop,rng){
+ const uni=role!=='guest',sid=shop==='C'?0:shop==='B'?1:2
+ a.look=[uni?[24,30,28][sid]:~~(rng()*16),uni?[23,19,16][sid]:16+~~(rng()*8),
+   uni?.665:.335+~~(rng()*3)*.32,uni?.97:(rng()<.17?.48:.95),
+   +(!uni&&rng()<.31),uni?[25,26,29][sid]:0,uni?sid+1:0,uni?(rng()<.52?2:0):~~(rng()*5),
+   32+~~(rng()*8),40+~~(rng()*8),uni?0:+(rng()<.56)]
+ a.stature=.89+rng()*.22;a.build=.875+rng()*.25
+ a.stride=.906*(.89+.22*rng());a.swing=.87+.26*rng();a.speed=1.124*(.88+.24*rng())
+ a.phase=rng();a.seed=TAU*rng()
+ // Same random stream and travel speed as edition 03. Couple cadence to stature and pace.
+ const variation=(a.stride/.906-1)/.11
+ a.stride=1.248*Math.pow(a.speed/1.124,.46)*Math.pow(a.stature,-.42)*(1+.033*variation)
+ a.lift=.94+.12*Math.cos(a.seed*4.1)
+ a.sway=1+.19*Math.sin(a.seed*2.3)
+ a.bob=1+.145*Math.sin(a.seed*3.7)
+ a.lean=.009+.016*Math.sin(a.seed*6.3)
+ a.elbow=.045*Math.sin(a.seed*1.79)
+ a.span=.084*a.build*(1+.095*Math.cos(a.seed*3.8))
+ a.asym=.063*Math.cos(a.seed*4.6)
+}
+function rawBody(T){
+ const xyz=[],nor=[],part=[],idx=[],groups=[]
+ const point=(x,y,z,nx,ny,nz,id,s,t,d=0)=>{xyz.push(x,y,z);nor.push(nx,ny,nz);part.push(id,s,t,d);return xyz.length/3-1}
+ let fine=false
+ // Cross sections have height, transverse radius, depth, forward offset and side offset.
+ function tube(id,s,n,rows){
+  const length=[1,1,1,1,.432,.413,.293,.256,1,.137,1,1,1,1,1,1,1,.137][id]||1
+  const base=xyz.length/3
+  for(let j=0;j<rows.length;j++){
+   const [y,rx,rz,z=0,x=0]=rows[j],before=rows[Math.max(j-1,0)],after=rows[Math.min(rows.length-1,j+1)]
+   const dy=after[0]-before[0],ny=clamp((before[1]-after[1])/(dy||.001),-2.5,2.5)
+   for(let k=0;k<n;k++){
+    let a=TAU*(k+(n===4?.5:0))/n,l=Math.sin(a),f=Math.cos(a)
+    let u=l,h=ny,w=f
+    if(fine){
+      if(id===8){
+        l*=1.+.124*f-.138*Math.cos(4*a+.75)*Math.max(0.,1.-Math.abs(f)*2.)
+        f=Math.sign(f)*Math.pow(Math.abs(f),.78)
+      }
+      const sc=Math.max(.0002,Math.sqrt(rx*rz)),d=length*dy
+      u=l*sc/rx;w=f*sc/rz
+      h=-(u*((after[1]-before[1])*l+((after[4]||0)-(before[4]||0)))+w*((after[2]-before[2])*f+((after[3]||0)-(before[3]||0))))/(d||.001)
+      h=clamp(h,-5,5)
+      if(id===1&&f>.75){
+        if(j===5)h+=.07
+        if(j===6)h-=.08
+      }
+      
+      const len=Math.hypot(h,u,w)||1;h/=len;u/=len;w/=len
+    }
+    if((id===4||id===6||id===7)&&j===rows.length-1||(id===5||id===7||id===9)&&j===0)h=0
+    if(id===13){
+      if(n===8){
+        l=[.89,1,1,.89,-.89,-1,-1,-.89][k]
+        f=[1,.858,-.858,-1,-1,-.858,.858,1][k]
+      }
+      u=l*.64;h=j===0?-.8:j===1?.29:1;w=f*.64
+    }
+    // Taper the outer shoulder at the clavicle. Centre the pelvis behind the belt.
+    let yy=y,zz=z+rz*f
+    if(id===0&&y>.395){yy-=.032*Math.pow(Math.abs(l),1.6)*clamp((.485-y)/.055);zz-=.005*Math.max(f,0)*Math.abs(l)}
+    if(id===0&&y<.08)zz-=.008*Math.max(0,-f)
+    point(x+rx*l,yy,zz,u,h,w,id,s,j/(rows.length-1))
+    if(j>0){
+     let b=base+(j-1)*n+k,c=base+(j-1)*n+(k+1)%n
+     // The limb frame has a downward Y axis. Orient those triangles outward.
+     if((id>=4&&id<=7)||id===9||id===17)idx.push(c,b,b+n,c+n,c,b+n)
+     else idx.push(b,c,b+n,c,c+n,b+n)
+    }
+   }
+  }
+  // Close surfaces visible from above and below. Openings at wrists and collar are internal.
+  const capTop=id===2||(rows.length===2&&(id===13||id===14||id===22))
+  const capBottom=id===0&&n>=10||id===8&&fine
+  for(let k=1;k<n-1;k++){
+   const end=base+(rows.length-1)*n
+   if(capTop)idx.push(end,end+k,end+k+1)
+   if((id===9||id===17)&&rows.length>=3)idx.push(end,end+k+1,end+k)
+   if(capBottom)idx.push(base,base+k+1,base+k)
+  }
+ }
+ function sheet(id,y,x,z){
+   const v=xyz.length/3
+   for(const [s,t] of [[-1,-1],[-1,1],[1,1],[1,-1]])point(s*x,y,t*z,0,1,0,id,0,0)
+   idx.push(v,v+1,v+2,v,v+2,v+3)
+   if(id===15)idx.push(v,v+2,v+1,v,v+3,v+2)
+ }
+ // 0 torso, 1 face, 2 hair, 3 neck, 4/5 shin+thigh, 6/7 sleeve+forearm, 8 shoe,
+ // 9 mitten, 10 nose, 11 bun, 12 skirt, 13 tray, 14 cup, 15 card, 16 shadow, 17 thumb.
+ let first=0
+ function body(detailed){
+ fine=detailed
+ if(fine){
+   tube(0,0,12,[[-.074,.191,.143,-.009],[-.021,.19,.142,-.01],[.038,.164,.108,-.008],[.092,.147,.102],[.187,.14,.097],[.282,.156,.111,.002],[.353,.171,.115,.006],[.404,.191,.108,-.006],[.451,.154,.092,-.006],[.483,.069,.063]])
+   tube(3,0,8,[[.447,.078,.068],[.503,.058,.055],[.577,.055,.054,.004]])
+ }else{
+ tube(0,0,10,[[-.071,.192,.144],[.028,.166,.109],[.18,.138,.095],[.339,.174,.115,.006],[.416,.193,.102],[.466,.117,.072],[.48,.055,.056]])
+ tube(3,0,5,[[.45,.066,.058],[.58,.054,.057]])
+ }
+ // Head and garment template. Ears, temple locks and collar share the same batch.
+ if(fine){
+   tube(1,0,16,[[.011,.012,.016,.057],[.018,.038,.045,.039],[.039,.064,.066,.023],[.076,.083,.088,.01],[.101,.089,.094,.005],[.123,.09,.094],[.151,.091,.097],[.187,.082,.089],[.217,.056,.061],[.229,.008,.01]])
+   tube(2,0,16,[[.052,.086,.094,-.007],[.079,.093,.101,-.005],[.129,.1,.104,-.005],[.171,.102,.111,-.006],[.201,.094,.101,-.008],[.226,.076,.086,-.009],[.245,.045,.049,-.009],[.25,.003,.003,-.009]])
+   tube(10,0,8,[[.082,.006,.006,.098],[.09,.014,.012,.102],[.098,.011,.014,.104],[.139,.005,.005,.096]])
+   tube(11,0,6,[[.17,.012,.012,-.077],[.207,.048,.052,-.094],[.236,.056,.056,-.099],[.263,.04,.044,-.094],[.271,.003,.003,-.086]])
+   for(let s of [-1,1]){
+     tube(18,s,6,[[.07,.004,.005,.001,s*.086],[.091,.015,.015,.002,s*.087],[.114,.015,.019,0,s*.088],[.129,.005,.007,-.004,s*.089]])
+     tube(19,s,4,[[.094,.003,.004,.031,s*.08],[.129,.011,.018,.034,s*.083],[.165,.016,.025,.032,s*.078],[.205,.002,.003,.02,s*.076]])
+   }
+   tube(12,0,10,[[-.31,.203,.147,.016],[-.301,.208,.151,.016],[-.152,.193,.14],[-.048,.175,.125,-.005],[.044,.154,.113,-.003]])
+   tube(20,0,8,[[.456,.092,.079],[.461,.093,.078],[.474,.076,.068],[.477,.069,.062]])
+ }else{
+ tube(1,0,10,[[.006,.009,.023,.058],[.031,.067,.072,.023],[.105,.096,.1,.004],[.178,.093,.094],[.222,.01,.01]])
+ tube(2,0,10,[[.082,.097,.104,-.005],[.164,.108,.117,-.006],[.223,.085,.088,-.012],[.252,.004,.004,-.012]])
+ tube(10,0,6,[[.085,.003,.005,.1],[.093,.016,.017,.108],[.127,.005,.005,.095]])
+ tube(11,0,3,[[.18,.004,.004,-.062],[.233,.065,.061,-.078],[.267,.05,.047,-.075],[.278,.002,.003,-.075]])
+ tube(12,0,8,[[-.31,.215,.153,.019],[-.18,.195,.13],[.044,.16,.123]])
+ }
+ for(const s of [-1,1]){
+  if(fine){
+   // Share the tangent and ring at each knee and elbow. Axis interpolation lives in the vertex shader.
+   tube(4,s,8,[[0,.079,.093,-.003],[.23,.084,.093,-.005],[.54,.077,.082],[.84,.063,.068],[1,.061,.063]])
+   tube(5,s,8,[[0,.061,.063],[.18,.063,.067,-.006,s*.001],[.41,.062,.07,-.012,-s*.002],[.81,.044,.052,-.006],[1,.043,.046,0]])
+   tube(6,s,8,[[-.179,.025,.028,0,-s*.048],[-.123,.047,.053,0,-s*.026],[-.057,.061,.065,0,-s*.012],[.106,.069,.071],[.42,.061,.062],[.81,.05,.049],[1,.046,.045]])
+   tube(7,s,8,[[0,.046,.045],[.205,.047,.046],[.333,.044,.043],[.68,.035,.036],[1,.028,.029]])
+   tube(8,s,10,[[0,.051,.11035,.05865],[.019,.053,.111,.058],[.026,.052,.111,.058],[.051,.051,.106,.057],[.068,.048,.095,.047],[.102,.045,.055,.004],[.115,.032,.039,-.003]])
+   tube(9,s,8,[[0,.028,.029],[.22,.033,.025],[.43,.032,.039,.004],[.7,.028,.038,.009],[.93,.018,.029,.014],[1,.004,.005,.017]])
+   tube(17,s,6,[[.121,.012,.015,.001,-s*.018],[.29,.019,.018,.008,-s*.03],[.555,.013,.014,.027,-s*.043],[.633,.003,.004,.034,-s*.044]])
+   continue
+  }
+  tube(4,s,5,[[0,.089,.091],[.48,.081,.078],[1,.064,.063]])
+  tube(5,s,5,[[0,.064,.063],[.25,.063,.065,-.008],[.56,.055,.061,-.011],[1,.042,.046]])
+  tube(6,s,5,[[-.137,.027,.024,0,-s*.03],[.02,.061,.071],[.29,.068,.07],[1,.046,.047]])
+  tube(7,s,5,[[0,.046,.047],[.33,.047,.048],[1,.032,.034]])
+  tube(8,s,5,[[0,.059,.122,.047],[.045,.067,.132,.043],[.1,.043,.062,-.002]])
+  tube(9,s,5,[[0,.032,.034],[.44,.044,.033],[.88,.038,.028],[1,.003,.005]])
+  tube(17,s,3,[[.162,.013,.019,0,-s*.022],[.63,.016,.016,.021,-s*.044]])
+ }
+ const lower=xyz.length/3
+ tube(13,0,8,[[-.011,.199,.129],[.006,.215,.144],[.009,.001,.001]])
+ const baseplate=point(0,-.011,0,0,-1,0,13,0,0)
+ for(let i=0;i<8;i++)idx.push(baseplate,lower+(i+1)%8,lower+i)
+ if(fine){
+   tube(14,0,10,[[0,.03,.03],[.089,.038,.038],[.093,.04,.04],[.094,.001,.001]])
+   tube(22,0,6,[[0,.058,.058],[.039,.086,.086],[.042,.08,.08],[.044,.001,.001]])
+ }else{
+   tube(14,0,5,[[0,.03,.03],[.092,.039,.039],[.093,.002,.002]])
+   tube(22,0,4,[[0,.061,.061],[.043,.088,.088]])
+ }
+ // Spoon bowl at the end of the existing card quad. The handle becomes a
+ // fine strip, with the same joint palette as a card in the hand.
+ const tip=xyz.length/3
+ for(const t of [[-.014,-.011],[.014,-.011],[-.012,.019],[.012,.019]])
+    point(t[0],0,t[1],0,1,0,23,0,0)
+ idx.push(tip,tip+2,tip+1,tip+1,tip+2,tip+3,tip+1,tip+2,tip,tip+3,tip+2,tip+1)
+ // Shopping tote, two cloth loop handles. Bend into the palm in the exchange pose.
+ for(const s of [-1,1]){
+   let previous=-1
+   for(const [x,y]of [[-.075,-.095],[-.065,-.021],[-.049,0],[.049,0],[.065,-.021],[.075,-.095]]){
+     const i=xyz.length/3
+     for(const edge of [-1,1])point(x+Math.sign(x)*.004*edge,y+.004*edge,s*(.034-.19*y+.0025*edge),0,.32,s,21,s,0)
+     if(previous>=0)idx.push(previous,i,previous+1,i,i+1,previous+1,previous,previous+1,i,i,previous+1,i+1)
+     previous=i
+   }
+ }
+ sheet(15,0,.027,.043);sheet(16,.009,.37,.242)
+ groups.push([first,idx.length-first]);first=idx.length
+ }
+ body(true);body(false)
+ // Far tier: opaque tapered volumes, including side-on and seated legs.
+ fine=false
+ tube(0,0,6,[[-.068,.176,.131],[.198,.15,.103],[.411,.201,.12],[.475,.068,.057]])
+ tube(3,0,4,[[.44,.071,.065],[.574,.068,.065]])
+ tube(1,0,5,[[.004,.057,.076,.021],[.121,.107,.113],[.216,.067,.077]])
+ tube(2,0,5,[[.078,.11,.122],[.205,.097,.104],[.246,.01,.01]])
+ tube(12,0,4,[[-.301,.232,.158],[.042,.184,.127]])
+ for(const s of [-1,1]){
+   tube(4,s,4,[[0,.103,.106],[1,.076,.076]])
+   tube(5,s,4,[[0,.076,.076],[1,.056,.057]])
+   tube(6,s,3,[[-.085,.091,.096],[1,.064,.065]])
+   tube(7,s,3,[[0,.064,.065],[1,.043,.043]])
+   tube(9,s,3,[[0,.045,.045],[1,.024,.029]])
+   tube(8,s,4,[[.0,.074,.143,.053],[.097,.065,.109,.039]])
+ }
+ tube(13,0,4,[[-.01,.22,.155],[.014,.22,.155]])
+ tube(14,0,3,[[0,.041,.041],[.095,.035,.035]])
+ sheet(16,.008,.326,.205);groups.push([first,idx.length-first])
+ const g=new T.BufferGeometry()
+ g.setAttribute('position',new T.Float32BufferAttribute(xyz,3))
+ g.setAttribute('normal',new T.Float32BufferAttribute(nor,3))
+ g.setAttribute('part',new T.Float32BufferAttribute(part,4));g.setIndex(idx)
+ groups.forEach(([a,b],i)=>g.addGroup(a,b,i));return g
+}
+// Procedural decoration for all outfits, built once. Every colour comes from the numeric wardrobe.
+// 16 small cells, one sampler. No readback, external assets or per-character canvases.
+function surfaceMarks(T){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=1024
+ const g=canvas.getContext('2d'),cell=(i,paint)=>{
+   g.save();g.translate(i%4*256,(i>>2)*256);g.beginPath();g.rect(3,3,250,250);g.clip()
+   g.lineJoin=g.lineCap='round';paint();g.restore()
+ }
+ const path=(c,d,w)=>{
+   let p=new Path2D(d)
+   if(w){g.strokeStyle=c;g.lineWidth=w;g.stroke(p)}
+   else{g.fillStyle=c;g.fill(p)}
+ }
+ const oval=(c,x,y,w,h)=>{g.fillStyle=c;g.beginPath();g.ellipse(x,y,w,h,0,0,TAU);g.fill()}
+ const pool=(x,y,r,rgb,t)=>{
+   let p=g.createRadialGradient(x,y,0,x,y,r)
+   p.addColorStop(0,'rgba('+rgb+','+t+')');p.addColorStop(1,'rgba('+rgb+',0)')
+   oval(p,x,y,r,r)
+ }
+ // Face shading on the actual curved cheeks. The eyelid has three states and no separate eyeball.
+ for(let i=1;i<=3;i++)cell(i,()=>{
+    for(let sign of [-1,1]){
+      g.save();g.translate(128,0);g.scale(sign,1)
+      pool(60,153,36,'205,76,48',.225)
+      pool(41,122,24,'96,48,35',.23)
+      g.restore()
+    }
+    pool(128,164,11,'132,60,44',.21)
+ })
+ const dye=n=>'#'+clothes[n].toString(16).padStart(6,'0')
+ function shirt(i){
+   let uniform=i>=5&&i<=7,colour=uniform?dye([25,26,29][i-5]):null
+   path('#2c201d27','M26 36 Q68 65 48 147 M232 48 Q184 63 205 141',4)
+   if(i===14){
+    for(let j=6;j<256;j+=27){
+     path('#f6eddc35','M'+j+' 4 v244 M3 '+j+' h250',5)
+     path('#40271d33','M'+(j+7)+' 4 v244 M3 '+(j+7)+' h250',2)
+    }
+   }
+   if(i===15)for(let j=59;j<201;j+=14)path('#faf5dd52','M8 '+j+' h240',4)
+   path('#0000002c','M128 55 V192',2.6)
+   path('#fcf7ea48','M130 55 V192',1.4)
+   for(let j=56;j<190;j+=32)oval('#f8eddabc',132,j,2.45,2.45)
+
+
+   if(uniform){
+     path('#fff5dc59','M64 84H191 M97 142H157V165H97Z',1.3)
+     oval('#b98748',81,82,2.3,2.3);oval('#b98748',175,82,2.3,2.3)
+   }else{
+     path('#14091230','M20 192Q139 198 240 192',6)
+     path('#fff5db4a','M148 82H183V112L164 119L148 112Z',1.8)
+   }
+ }
+ for(let k of [4,5,6,7,14,15])cell(k,()=>shirt(k))
+ cell(8,()=>{
+   path('#100f1563','M50 138H206L189 78H67Z')
+   for(let i=0;i<4;i++){
+     let t=85+i*15;path('#dbccb88c','M80 '+t+' l96 6 M80 '+(t+7)+' l96 -8',4)
+   }
+   path('#180f1640','M20 56Q100 80 230 56',2)
+ })
+ cell(9,()=>{
+   for(let j=0;j<124;j++){
+     let x=j*2.24
+     path(j%3?'#0b06122a':'#ffa6791e','M'+x+' 2 q-24 54 -13 92 t10 161',j%5?1.1:3)
+   }
+ })
+ cell(10,()=>{
+   path('#64422a7e','M16 28H240 M15 222H240 M31 23V223 M223 23V223',2)
+   path('#57352cbe','M107 145 L128 89 L149 145 M112 128 H144 M96 153H160',5)
+ })
+ cell(11,()=>{
+   oval('#d29b62',128,128,100,100);oval('#a95729',128,128,96,96)
+   oval('#fcde96',151,121,50,45);oval('#f1a639',161,113,29,28)
+   for(let k=0;k<13;k++){
+     let a=k*1.65;oval(k%2?'#779144':'#436239',90+36*Math.sin(a),122+61*Math.cos(a),8,7)
+   }
+ })
+ cell(12,()=>{
+   oval('#f7f4d9',128,128,122,122);oval('#6c321c',128,128,101,101)
+   path('#ecd9af','M55 96 Q103 44 155 66',5)
+ })
+ cell(13,()=>{
+   path('#1c3531','M36 5V250',38);path('#e1c67b','M116 48H173V84H116Z')
+ })
+ const tx=new T.CanvasTexture(canvas)
+ tx.flipY=false;tx.magFilter=T.LinearFilter;tx.minFilter=T.LinearMipmapLinearFilter
+ return tx
+}
+
+// World-space points of interest. The tables and people are never navigation nodes.
+// The renderer owns every field in this module. It does not draw from the simulation RNG.
+function sense6(a,n,salt=0){
+ let h=Math.imul(a.id+197*salt,0x51e39)+Math.imul(n|0,0x45d9f3b)
+ h=Math.imul(h^(h>>>16),0x45d9f3b);h=Math.imul(h^(h>>>16),0x45d9f3b)
+ return ((h^(h>>>16))>>>0)/4294967296
+}
+function register6(f){
+ const targets=[],grid=new Map(),shops=new Map()
+ const kinds=new Set(['stock','counter','pop','cabinet','display','island','show','bag','art','info','pos','kiosk','service'])
+ for(const [type,x,z,w,d,angle,h,shop] of f.src.items){
+   if(!kinds.has(type))continue
+   const y=clamp(h*.83,.81,1.49)
+   const q={type,x,z,w,d,angle,y,shop,index:targets.length}
+   targets.push(q)
+   const k=f.nav.bin(x,z)
+   if(!grid.has(k))grid.set(k,[])
+   grid.get(k).push(q)
+   if(shop){if(!shops.has(shop))shops.set(shop,[]);shops.get(shop).push(q)}
+ }
+ for(const slot of f.visits){
+   const [x,z,az]=slot.q
+   let best=Infinity
+   for(const p of targets){
+     const dx=p.x-x,dz=p.z-z,front=dx*Math.sin(az)+dz*Math.cos(az)
+     if(front<=0)continue
+     const cross=dx*Math.cos(az)-dz*Math.sin(az),score=front*front+cross*cross*4
+     if(score<best){best=score;slot.show6=p}
+   }
+ }
+ f.sights6={targets,shops,grid}
+}
+// Look ahead along the already computed flow field. No path is popped, reserved or recomputed.
+function bend6(a){
+ const goal=a.goal,n=a.f?.nav,f=a.field
+ if(!n||!goal||!f)return 0
+ let face=a.ra,x=a.x,z=a.y
+ const dest=Math.hypot(goal[0]-x,goal[1]-z)
+ if(dest<.93){
+   const target=goal[2]
+   return Number.isFinite(target)?arc(target-face)*ease4((1.02-dest)/.42):0
+ }
+ if(a.via?.length>1){
+   const k=a.via[Math.max(0,a.via.length-4)]
+   return arc(Math.atan2(n.X[k]-x,n.Y[k]-z)-face)
+ }
+ let u=n.ids[n.grid(x,z)],sx=x,sz=z,ax=x,az=z
+ if(!(u>=0))return 0
+ const {deg,X,Y,links,cost}=n
+ for(let step=0;step<5&&f[u]>0;step++){
+   let best=1e10,v=-1
+   for(let j=8*u;j<8*u+deg[u];j++){
+     const k=links[j]
+     if(f[k]>=f[u])continue
+     const s=f[k]+cost[k]+.035*Math.hypot(X[k]-goal[0],Y[k]-goal[1])+.2*dsq(sx-X[k],sz-Y[k])
+     if(s<best){best=s;v=k}
+   }
+   if(v<0)break
+   u=v;x=X[v];z=Y[v]
+   if(step===1){ax=x;az=z}
+ }
+ const full=arc(Math.atan2(x-sx,z-sz)-face)
+ if(Math.hypot(x-ax,z-az)<.32)return full
+ const tan=arc(Math.atan2(x-ax,z-az)-face)
+ return Math.abs(tan)<2.6?full*.42+tan*.58:full
+}
+// Visit the nearest relevant bins only. Never seek a face behind the observer or across a wall.
+function encounter6(a,t,g){
+ const n=a.f.nav,sx=a.x,sz=a.y,s=Math.sin(a.ra),c=Math.cos(a.ra),k=n.bin(sx,sz)
+ let best=1e5,target=null
+ for(let j=k-270;j<=k+270;j+=90)for(let i=j-3;i<=j+3;i++){
+   const list=n.bins[i];if(!list)continue
+   for(let b of list){
+    if(b===a||!b.goal)continue
+    let x=b.x-sx,z=b.y-sz,d=x*x+z*z
+    if(d>10.24||d<.28)continue
+    const along=x*s+z*c,lat=x*c-z*s
+    if(along<.32||Math.abs(lat)>1.28||Math.abs(lat)>along*1.47)continue
+    const dx=(b.x-b.px)*8,dz=(b.y-b.py)*8
+    if(dx*s+dz*c>-.44)continue
+    const ahead=along/(a.speed-dx*s-dz*c)
+    if(Math.abs(lat+(dx*c-dz*s)*ahead)>1.4)continue
+    if(g.peer!==b&&sense6(a,b.id,421)>.38)continue
+    const v=d+(g.peer===b?-.9:0)
+    if(v<best&&n.line(sx,sz,b.x,b.y,.025)){best=v;target=b}
+   }
+ }
+ return target
+}
+function display6(a){
+ const f=a.f,s=f.sights6,k=f.nav.bin(a.x,a.y),si=Math.sin(a.ra),co=Math.cos(a.ra)
+ let best=8,obj=null
+ for(let j=k-270;j<=k+270;j+=90)for(let i=j-3;i<=j+3;i++){
+   const arr=s.grid.get(i);if(!arr)continue
+   for(const p of arr){
+     const x=p.x-a.x,z=p.z-a.y,l=x*si+z*co,r=x*co-z*si
+     if(l<.18||Math.abs(r)>1.65*l)continue
+     const q=l*l+r*r*1.48
+     if(q<best&&f.nav.line(a.x,a.y,a.x+x*.55,a.y+z*.55,.015)){best=q;obj=p}
+   }
+ }
+ return obj
+}
+function glance6(a,t,dt){
+ const f=a.f,c=a.motion4||a
+ const g=c.attention||(c.attention={next:-1,until:-1,peer:null,desired:0,aim:0,pitch:0,shoulder:0,look:0,kind:'path',target:0})
+ if(!f?.sights6)return g
+ const k=a.state,walking=!!a.goal&&a.walk>.21,fade=clamp(t-a.since)
+ if(g.next<=t||g.act!==k||g.next>t+.25){
+   g.act=k;g.next=t+.12
+   if(g.side==null||t>g.until){
+     const num=(g.index||0)+1;g.index=num
+     g.until=t+.56+1.68*sense6(a,num,13)
+     g.side=2*sense6(a,num,14)-1;g.choice=sense6(a,num,15);g.shelf=null
+   }
+   g.turn=walking?bend6(a):0
+   g.peer=walking&&Math.abs(g.turn)<.85?encounter6(a,t,g):null
+   if(!g.shelf&&g.choice<.35&&(!walking||Math.abs(g.turn)<.25)&&!g.peer)g.shelf=display6(a)
+ }
+ let kind='path',d=(g.side||0)*.073,e=.035,bias=0,mark=0
+ const aim=(x,z,h,label,id)=>{
+   const l=x-a.rx,m=z-a.ry
+   if(l*l+m*m<.002)return
+   d=clamp(arc(Math.atan2(l,m)-a.ra),-.69,.69)
+   e=clamp(Math.atan2((a.sit4>.65?.52+.66*a.stature:1.56*a.stature)-h,Math.hypot(l,m))*.62,-.15,.43)
+   kind=label;mark=id||0
+ }
+ const person=(b,label)=>{if(b)aim(b.x,b.y,(b.state==='eat'||b.state==='consult'?.52:.922*b.stature)+.635*b.stature,label,b.id)}
+ const wares=o=>{if(o)aim(o.x,o.z,o.y,'display',o.index+1)}
+ if(a.target){
+   kind='exchange';let other=a.s?.cash||a.station?.order
+   if(k.includes('pickup'))other=a.s?.cook||a.station?.pass
+   if(a.handover<.22||a.handover>.83)person(other,'customer')
+   else aim(a.target[0],a.target[1],a.target[2],'object')
+   d+=a.pose===20?-.074:.074
+ }else if(k==='chat'){
+   let other=a.pair?.list.find(b=>b!==a)
+   if(a.speech6?.away){kind='aside';d=(g.side<0?-1:1)*(.31+.13*g.choice);e=.13}
+   else{person(other,'partner');d+=g.side*.052}
+ }else if(k==='look'||k==='browse'&&a.goal&&dsq(a.goal[0]-a.rx,a.goal[1]-a.ry)<.39){
+   wares(a.slot?.show6);d+=g.side*.20
+   if(a.pose===22){d=.12;e=.42;kind='product'}
+ }else if(k==='eat'){
+   if(a.service6&&t<a.service6.end){person(a.service6.who,'server');bias=.13*Math.sign(d)}
+   else if(a.mouth6?.rest&&g.choice<.54){kind='room';d=g.side*.51;e=.028}
+   else{kind='dish';e=.34-.21*(a.mouth6?.lift||0);d=.105+g.side*.09}
+ }else if(k==='consult'||k==='at_consult'){
+   person(k==='consult'?a.slot?.agent:a.station?.owner,'consult');d+=g.side*.095
+ }else if(k==='order'||k.startsWith('at_')||k==='help'){
+   person(a.s?.cash||a.station?.order,'customer')
+   d+=g.side*.115;e+=g.choice<.25?.19:0
+ }else if(k==='line'||k==='ready'){
+   const list=a.s?.fifo||a.station?.fifo,pos=list?.indexOf(a)
+   if(g.choice<.24&&g.shelf)wares(g.shelf)
+   else{person(pos>0?list[pos-1]:a.s?.cash||list?.[0],'queue');d+=g.side*.143}
+ }else if(walking){
+   if(g.peer&&g.peer.f===f){
+     person(g.peer,'passer')
+     d=clamp(d*1.12,-.41,.41);e+=.015
+   }else if(Math.abs(g.turn)>.225){
+     d=clamp(g.turn*.97,-.435,.435);kind='bend';e=.022
+   }else if(g.shelf&&g.choice<.18){wares(g.shelf);d*=.56}
+   else d+=clamp(g.turn,-.09,.09)
+ }else if(g.shelf)wares(g.shelf)
+ else{kind='idle';d=g.side*.255;e=.046+.12*g.choice}
+ // Approaching the final point, first check the clear path to the feet,
+ // then look up at the counter, merchandise or chair as the last step begins.
+ // This uses travel time, so a slow guest does not stare sideways for two steps.
+ if(a.goal&&Number.isFinite(a.goal[2])){
+   const x=a.goal[0]-a.rx,z=a.goal[1]-a.ry,l=Math.sqrt(x*x+z*z),eta=l/a.speed
+   const facing=arc(a.goal[2]-a.ra)
+   if(eta<1.74&&Math.abs(facing)>.42&&(l<.34||Math.abs(arc(Math.atan2(x,z)-a.ra))<.47)){
+     const near=ease4((.87-eta)/.26),clear=ease4((1.74-eta)/.46)
+     let turn=clamp(facing,-.43,.43)
+     if(near>.2&&k==='browse'&&a.slot?.show6){
+       const o=a.slot.show6
+       const shelf=arc(Math.atan2(o.x-a.rx,o.z-a.ry)-a.ra)
+       if(shelf*facing>0)turn=clamp(.72*facing+.28*shelf,-.43,.43)
+       mark=o.index+1;kind='display'
+     }else kind=near>.1?'bend':'path'
+     d=lerp(d,turn*near,clear)
+     e=lerp(e,.108-.07*near,clear*.75)
+   }
+ }
+ const filter=(q,r,w,v)=>q+clamp((r-q)*(1-Math.exp(-dt*w)),-v*dt,v*dt)
+ g.kind=kind;g.target=mark;g.desired=d
+ g.aim=filter(g.aim,clamp(d,-.56,.56),12.4,2.55)
+ g.pitch=filter(g.pitch,e,8.25,1.2)
+ g.shoulder=filter(g.shoulder,bias+clamp(d,-.47,.47)*(walking?(kind==='bend'?.045:.19):.29),5.4,.75)
+ return g
+}
+
+// A common clock is essential. Scene cuts, repeated frames and delayed cameras
+// must find the same answer as a camera that watched the entire transaction.
+function beat6(a,t){
+ const k=a.state,life=a.due-t,age=Math.max(0,t-a.since),key=Math.round(a.since*8)
+ let mode=a.pose
+ if(k!=='chat')a.speech6=null
+ if(k!=='eat')a.mouth6=null
+ if(k!=='look')a.look6=null
+ if(k==='eat'){
+    let e=a.mouth6
+    if(!e||e.key!==key){
+      const ahead=a.since<0?1.5*sense6(a,key,71):0
+      a.mouth6=e={key,index:0,start:1.65+1.9*sense6(a,key,63)-ahead,factor:.9+.22*sense6(a,0,69)}
+    }
+    if(e.next==null||age>e.next){
+      do{
+        if(e.next!=null){e.start=e.next;e.index++}
+        const j=e.index+key
+        const rest=(e.index%3===Math.floor(3*sense6(a,key,72)))
+        const interval=rest?8.7+3.25*sense6(a,j,65):3.57+1.96*sense6(a,j,66)
+        e.next=e.start+interval*e.factor
+        e.duration=2.26+.60*sense6(a,j,68)
+        e.sip=(e.index+Math.floor(sense6(a,key,70)*4))%4===3
+      }while(age>e.next)
+    }
+    const u=clamp((age-e.start)/e.duration)
+    e.lift=ease4((u-.129)/.291)*ease4((.925-u)/.323)*ease4((life-2.13)/.61)
+    e.scoop=ease4(u/.094)*ease4((.273-u)/.137)
+    e.rest=u>=.988||u<.045
+    a.gesture=u
+    return e.sip?16:18
+ }
+ if(k==='chat'){
+    let list=a.pair?.list||[a],primary=list[0]||a,side=list[1]===a?1:0
+    let e=a.speech6
+    if(!e||e.key!==key)a.speech6=e={key,start:.09,index:0,talker:+(sense6(primary,key,88)<.5)}
+    if(e.next==null||age>e.next){
+      do{
+        if(e.next!=null){e.start=e.next;e.index++;e.talker^=1}
+        const j=key+e.index
+        const long=sense6(primary,j,91)
+        e.length=1.26+2.53*long*long
+        e.gap=.205+.461*sense6(primary,j,87)
+        e.next=e.start+e.length+e.gap
+        e.offset=.06+.24*sense6(a,j,93)
+        e.gain=.077+.091*sense6(a,j,95)
+      }while(age>e.next)
+    }
+    const u=clamp((age-e.start)/e.length),answer=e.talker===side
+    const bye=life<.73,turn=answer&&age>=e.start&&u<1&&!bye
+    e.away=!bye&&((answer&&u>.25+e.offset&&u<.61+e.offset)||(!answer&&u>.44-e.offset&&u<.71-e.offset))
+    e.nod=bye?.139*Math.sin(PI*ease4(life/.73)):!answer?e.gain*ease4((u-.7)/.22)*ease4((e.next-age)/.34):.03*Math.sin(TAU*u)
+    e.bye=bye?ease4(life/.19)*ease4((.73-life)/.19):0
+    e.lift=turn?ease4(u/.22)*ease4((1-u)/.32):0
+    e.intensity=.5+.5*Math.sin((1.35+.35*e.gain)*TAU*u+.3)
+    a.gesture=u
+    return turn||e.bye>.2&&side===0?15:10
+ }
+ if(k==='look'){
+   let o=a.look6
+   if(!o||o.key!==key){
+      const span=a.due-a.since
+      let start=Math.min(span*.4,.68+.84*sense6(a,key,111))
+      a.look6=o={key,start,end:Math.min(span-.32,start+1.5+1.47*sense6(a,key,113)),take:sense6(a,key,115)>.15}
+   }
+   a.gesture=clamp((age-o.start)/(o.end-o.start))
+   return o.take&&age>o.start&&age<o.end?22:19
+ }
+ if(k==='consult')return 11
+ return mode
+}
+
+function floatMap(T,a,w,h){
+ const tx=new T.DataTexture(a,w,h,T.RGBAFormat,T.FloatType)
+ tx.magFilter=tx.minFilter=T.NearestFilter;tx.generateMipmaps=false;tx.needsUpdate=true
+ return tx
+}
+function haircut(a){
+ const style=a.look[7]
+ if(a.look[6]>0)return style===2?(a.seed>4.56?5:2):a.seed<1.62?6:a.seed>4.16?1:0
+ if(style===0&&a.seed>2.95)return 6
+ if(style===4&&a.seed<2.9)return 5
+ if(style===1&&a.seed<3.)return 7
+ return style
+}
+// One solve per drawn guest. Local metres: +Y up, +Z forward. 24 row-major affine frames.
+// 0 pelvis, 1 chest, 2 head, 3..8 legs, 9..14 arms, 15 skirt, 16 tray/tote,
+// 17 drink, 18 card, 19 bowl, 20 contact, 21 neck, 22/23 shoulder sockets.
+const LEGMAX=.844705
+const JOINTS=24, ROW=JOINTS*12
+function createRig(){
+ const {sin,cos,abs,sqrt,max,min,floor}=Math
+ // Reuse temporaries across people. Only the affine palette is persistent.
+ let ptr=0
+ const pool=Array.from({length:640},()=>[0,0,0])
+ function v(x=0,y=0,z=0){let a=pool[ptr++];a[0]=x;a[1]=y;a[2]=z;return a}
+ const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
+ const add=(a,b,t=1)=>v(a[0]+b[0]*t,a[1]+b[1]*t,a[2]+b[2]*t)
+ const diff=(a,b)=>add(a,b,-1),mul=(a,t)=>v(a[0]*t,a[1]*t,a[2]*t)
+ const mix=(a,b,t)=>v(lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t))
+ const cross=(a,b)=>v(a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0])
+ const unit=a=>mul(a,1/sqrt(max(.000000001,dot(a,a))))
+ function smooth(l,h,x){let t=clamp((x-l)/(h-l));return t*t*(3-2*t)}
+ function rot(a,pitch,yaw){
+   let s=sin(pitch),c=cos(pitch),z=s*a[1]+c*a[2],u=sin(yaw),w=cos(yaw)
+   return v(w*a[0]+u*z,c*a[1]-s*a[2],w*z-u*a[0])
+ }
+ function ik(a,b,l,r,pole,arm){
+   let dir=diff(b,a),d=sqrt(max(1e-9,dot(dir,dir))),axis=mul(dir,1/d)
+   // Solve only on the reachable annulus. Alter the endpoint, never a bone.
+   const reach=clamp(d,Math.abs(l-r)+.002,arm?l+r-.0009:LEGMAX)
+   if(d!==reach){
+     for(let n=0;n<3;n++)b[n]=a[n]+axis[n]*reach
+     d=reach
+   }
+   let mid=(l*l-r*r+d*d)/(2*d),e=add(pole,axis,-dot(axis,pole))
+   if(dot(e,e)<1e-7)e=add([0,-1,0],axis,axis[1])
+   return add(add(a,axis,mid),unit(e),sqrt(max(0,l*l-mid*mid)))
+ }
+ const temps=[{},{}]
+ const XX=[1,0,0],YY=[0,1,0],ZZ=[0,0,1]
+ function solve(a,time,out,i){
+   ptr=0
+   const H=a.stature,W=a.build,root=a.ra,co=cos(root),si=sin(root),data=a.look
+   const t=time+a.seed,walk=a.walk,q=a.phase,mode=a.pose,blend=a.blend,phase=a.handover||0
+   const variant=(a.seed*4.734)%1,mc=a.motion4
+   // The previous solved pose belongs to this person, never to an instance slot.
+   const prev=a.actor4,delta=prev?time-prev.t:1
+   const continuing=delta>=0&&delta<=.22
+   const carry=continuing?prev:{arms:[{},{}]}
+   const dt=continuing?delta:1
+   const gaze=glance6(a,time,dt)
+   const poseNow=mc?.channels
+   const blendIn=mc?.lastMix??1
+   const turnBack=continuing?arc(carry.yaw-root):0
+   const track=(v0,v1,rate)=>continuing?v0+clamp(v1-v0,-rate*dt,rate*dt):v1
+   const range=(v0,v1,rate)=>continuing?v0+clamp(arc(v1-v0),-rate*dt,rate*dt):v1
+   function write(j,o,x,y,z,scale=H){
+     let k=i*ROW+j*12
+     for(let m=0;m<3;m++){
+       let b=m===0?x:m===1?y:z
+       out[k+m]=(b[0]*co+b[2]*si)*scale
+       out[k+4+m]=b[1]*scale
+       out[k+8+m]=(b[2]*co-b[0]*si)*scale
+     }
+     out[k+3]=a.rx+(o[0]*co+o[2]*si)*H;out[k+7]=o[1]*H;out[k+11]=a.ry+(o[2]*co-o[0]*si)*H
+   }
+   function frame(j,o,p=0,y=0,scale=H){write(j,o,rot(XX,p,y),rot(YY,p,y),rot(ZZ,p,y),scale)}
+   function segment(j,start,end,width){
+     let line=diff(end,start),ax=unit(line)
+     let u=abs(ax[0])>.999?ZZ:XX
+     // Use a stable frame near a horizontal forearm.
+     let x=unit(add(u,ax,-dot(u,ax))),z=cross(ax,x)
+     write(j,start,mul(x,width),line,mul(z,width))
+   }
+   function follow(key,goal,rate){
+     const last=carry[key]
+     if(!continuing)return carry[key]=goal
+     return carry[key]=last+clamp((goal-last)*(1-Math.exp(-dt*11)),-rate*dt,rate*dt)
+   }
+   // The carrying hand remains under the tray. Release both arms by the
+   // final step, once the tray has been placed on the reserved tabletop.
+   const approach=mode===14&&a.state==='toSeat'&&a.goal
+   const setDown=approach?smooth(.66,.22,Math.hypot(a.goal[0]-a.rx,a.goal[1]-a.ry)):0
+   const gait=sampleStep
+   function cmd(ch,k){
+     let rest=poseNow?poseNow[4*ch+k]:lerp(poses[10][ch][k],poses[mode][ch][k],blend)
+     return lerp(rest,gait(mc?.armPhase??q,ch,k)*(k===0&&ch!==3?a.swing*(1+(ch===1?1:-1)*(a.asym||0))*clamp(a.speed/1.124,.84,1.13):1),mode===14&&ch!==3?approach?(ch===1?setDown:1)*walk:0:mode===21&&ch===2?.19*walk:walk)
+   }
+   const breath=sin(time*(1.29+.48*variant)+a.seed),spring=sin(q*TAU)*walk
+   const sit=a.sit4??cmd(3,2),lean=sin(t*(.841+.293*variant)+.17*sin(time*1.2))
+   const line=['line','waitPair','rest','ready','bell','idle','view'].includes(a.state)
+   const waiting=line&&a.role==='guest'&&!a.goal
+   const tote=!!a.hasBag&&!a.target
+   const slot=Math.floor(sense6(a,0,160)*5)
+   const pose6=waiting?(tote?0:slot):-1
+   const phone=pose6===1,armsFold=pose6===2
+   const restSpan=17+17*sense6(a,0,161)
+   const pattern=(time/restSpan+2*sense6(a,0,162))%2
+   const restDir=sense6(a,0,163)>.5?1:-1
+   const waitShift=smooth(0,.05,pattern)-smooth(1,1.05,pattern)-.5
+   const counter=(line?waitShift*restDir:.34*lean)*(1-walk)*(1-sit)*(a.lift5?0:1)
+   const watchLine=line?clamp(gaze.aim,-.37,.37):0
+   a.waitPose6=pose6
+   if(phone){gaze.pitch=max(gaze.pitch,.47);gaze.aim*=.35}
+   const exch=!!(a.target&&[12,13,20].includes(mode))
+   const tray=exch&&a.state.includes('pickup'),card=exch&&a.state.includes('pay'),bag=exch&&a.state.includes('bag')
+   const serving=exch&&!tray&&!card&&!bag,received=mode===20,two=tray||mode===14
+   const eat=mode===16||mode===18
+   const dining=eat&&a.state==='eat'&&a.slot?.q
+   const remain=dining?max(0,a.due-time):99
+   const collect=dining?smooth(2.48,1.7,remain):0
+   const clearing=dining?smooth(1.38,.27,remain):0
+   const engaged=exch?(a.offer5??blend):0,free=a.free5||0
+   const fold=a.fold5||0
+   const presenting=exch?(a.turn5??blend):0
+   const sip=a.mouth6?.lift||0
+   const drink=mode===16?sip*sit:0,bite=mode===18?sip*sit:0
+   const drive=clamp(gait(q,0,0)*4,-1,1)*walk,pelvis=-.105*drive+.057*counter
+   let pitch=cmd(3,0)+(a.lean||0)*walk+.0075*breath+.016*abs(counter)
+   if(eat)pitch=lerp(pitch,.121+.078*bite-.15*drink+.044*(a.mouth6?.scoop||0),sit)
+   const chestDrive=sin(TAU*(q+.221))*.092
+   let yaw=lerp(cmd(3,1),chestDrive,walk)-.063*counter+gaze.shoulder
+   // Keep the support feet fixed. Offset the ribcage towards the partner,
+   // away from the counter, or a little to one side of the plate.
+   const bias6=sense6(a,0,164),sign6=bias6<.5?-1:1
+   const relaxed6=sense6(a,0,1631)<.18
+   if(line)yaw=(relaxed6?.016:sign6*(.128+.16*variant))+.53*gaze.shoulder-.071*counter
+   if(a.state==='chat')yaw=sign6*(.155+.145*variant)+.51*gaze.shoulder+.049*(a.speech6?.lift||0)
+   if(dining)yaw=((relaxed6?.012:sign6*(.102+.124*variant))+.34*gaze.shoulder)*(1-collect)
+   if(a.speech6)pitch+=a.speech6.nod*.21+.048*a.speech6.lift
+   const bow=4*sit*(1-sit)
+   const nextPay=a.state==='order'||a.state==='at_order'
+   const beforePay=nextPay?smooth(.82,.3,a.due-time):
+      a.state==='queue'&&!a.s?.food&&a.s?.fifo[0]===a&&a.goal?smooth(.73,.18,Math.hypot(a.goal[0]-a.rx,a.goal[1]-a.ry)):0
+   const staff6=exch&&a.role!=='guest'
+   if(exch){pitch=.026+(staff6?.214+.041*variant:.123)*presenting;yaw=(received?.112:-.125)*presenting}
+   if(beforePay)pitch=lerp(pitch,.075,beforePay)
+   const still=follow("pitch",pitch,exch?1.71:.69)
+   pitch=lerp(still,.698,fold)
+   yaw=follow("chest",yaw,1.07)*(1-.78*fold)
+   // Stance, load transfer and swing are solved in that order. Leg lengths
+   // are fixed. Breathing belongs above the hips, never in the support chain.
+   const seq=a.four,u=seq?.tempo||0, power=seq?.power||0
+   const hip=v(carry.shift=track(carry.shift,(counter*.055+.024*(a.sway||1)*spring)*(exch?1-blend:1),.195),0,-.091*(a.back5||0)+.053*(a.exit5||0)-.012*bow)
+   const approach6=follow("forward6",staff6?.038*presenting:0,.23)
+   hip[2]+=approach6
+   const bank=.0052*spring*power
+   const feet=temps
+   function ankleAt(f,r){
+     const piv=r>0?-.0517:.169
+     const o=add(v(f.x,f.h,f.z),rot(v(0,-piv*sin(r),piv*(1-cos(r))),0,f.tw))
+     const ankle=add(o,rot(v(0,.081,0),-r,f.tw))
+     f.r=r;f.o=o;f.ankle=ankle
+     f.h2=(hip[0]+f.base[0]-ankle[0])**2+(hip[2]+f.base[2]-ankle[2])**2
+   }
+   function leg2(deg){return .432*.432+.413*.413+2*.432*.413*cos(deg*PI/180)}
+   // A C1 soft endpoint on pelvis reach requests, never on a planted shoe.
+   function soften(d){
+      const start=.8438,tail=LEGMAX-start
+      return d<=start?d:start+tail*(1-Math.exp((start-d)/tail))
+   }
+   for(let m=0;m<2;m++){
+     const s=m?1:-1,ph=q+(m?0:.5),f=a.foot?.[m],foot=feet[m]
+     foot.base=rot(v(.086*s*W,bank*s,0),0,pelvis)
+     if(f){
+       const dx=f.x-a.rx,dz=f.y-a.ry
+       foot.x=(dx*co-dz*si)/H;foot.z=(dx*si+dz*co)/H;foot.h=f.h;foot.tw=f.yaw
+     }else{
+       foot.x=.089*s*W;foot.z=lerp(lerp(-.024*s,gait(ph,0,0)*a.stride,walk),.337,sit)
+       foot.h=gait(ph,0,1)*walk;foot.tw=0
+     }
+     ankleAt(foot,f?f.roll:gait(ph,0,2)*walk)
+   }
+   const loaded=seq?.leader||0
+   const stanceLeg=feet[loaded],personal=.72*cos(3*a.seed+.8)
+   let hipY=.925
+   if(power>.00001){
+     // 0 = new heel, .23 = end of double support, .70 = mid to terminal extension.
+     const kneeDeg=5.35+personal+11.6*smooth(0,.27,u)-11.85*smooth(.27,.727,u)+12.05*smooth(.733,1,u)
+     const length=soften(sqrt(leg2(kneeDeg)))
+     const g=stanceLeg
+     const height=g.ankle[1]+sqrt(max(.035,length*length-g.h2))-g.base[1]
+     const endStep=Math.min(seq.length*.499/H,.32)
+     // Above a normal shopping pace the front step reaches the 32 cm
+     // projection cap. Let the rear heel lift a little earlier as the new
+     // heel arrives. Fade in over speed, with no change to the route.
+     const earlyLift=.012*smooth(1.26,1.54,a.speed)
+     const touchdown=.0929+earlyLift+sqrt(max(.05,.8441*.8441-(endStep-.0355)**2))
+     const landing=smooth(.753,1,u)
+     hipY=lerp(hipY,lerp(Math.min(.922,height),touchdown,landing*.80),power)
+   }
+   hipY=lerp(hipY,(a.seatH||.451)/H+.069,sit)
+   // During transfer the old foot rolls about its fixed ball. Solve the
+   // ankle arc for the unloading knee, rather than dropping both hips.
+   if(power>.01&&seq.ds>0&&(u<=seq.ds||u>.60)){
+     const trail=feet[u>.60?loaded:1-loaded],ax=sin(trail.tw),az=cos(trail.tw)
+     const dx=hip[0]+trail.base[0]-trail.x-.169*ax,dz=hip[2]+trail.base[2]-trail.z-.169*az
+     const dy=hipY+trail.base[1],proj=dx*ax+dz*az
+     if(proj>-.15){
+      const A=.169*proj-.081*dy,B=.081*proj+.169*dy
+      const k=u>.60?5.3+personal+13.15*smooth(.724,1,u):17.4+22.6*smooth(-.15,1,u/seq.ds)
+      const D=leg2(k)-dx*dx-dy*dy-dz*dz-.169*.169-.081*.081
+      const arcRoll=Math.acos(clamp(D/(2*sqrt(A*A+B*B)),-1,1))-Math.atan2(B,A)
+      ankleAt(trail,lerp(trail.r,-clamp(arcRoll,0,1.08),power))
+     }
+   }
+   let limit=hipY
+   for(let m=0;m<2;m++){
+     const foot=feet[m]
+     if(a.foot&&!a.foot[m].on)continue
+     const ceiling=foot.ankle[1]+sqrt(max(.01,LEGMAX*LEGMAX-foot.h2))-foot.base[1]
+     if(ceiling<limit)limit=ceiling
+   }
+   hipY=hip[1]=carry.hip=track(carry.hip,max(hipY-.048,limit),.85/H)
+   // Keep weight on the loaded leg during an abrupt reversal. If a toe
+   // roll alone cannot reach, move the pelvis toward the pivot first.
+   let offsetX=0,offsetZ=0
+   if(a.foot && sit<.17){
+     for(let m=0;m<2;m++)if(a.foot[m].on){
+       const f=feet[m],p=f.base
+       const u=hip[0]+p[0]-f.x,w=hip[2]+p[2]-f.z
+       if(u*u+w*w<.086)continue
+       // A pivot may point away from the intended travel vector. At that
+       // angle the optimum ball roll can be much smaller than 54 degrees.
+       const along=u*sin(f.tw)+w*cos(f.tw)-.169,height=hipY+p[1]
+       const best=clamp(Math.atan2(.081*along+.169*height,.081*height-.169*along),.06,1.051)
+       const sh=.169*(1-cos(best))+.081*sin(best)
+       const dx=u-sin(f.tw)*sh,dz=w-cos(f.tw)*sh
+       const dy=height-.169*sin(best)-.081*cos(best)
+       const lateral=sqrt(dx*dx+dz*dz)
+       const reach=sqrt(max(.01,(LEGMAX-.0001)*(LEGMAX-.0001)-dy*dy))-(along<-.255?.034:0)
+       if(lateral>reach){
+         const q=min(.165,lateral-reach)/lateral
+         offsetX=-q*dx;offsetZ=-q*dz
+       }
+     }
+   }
+   hip[0]+=(carry.ox=track(carry.ox,offsetX,.88))
+   hip[2]+=(carry.oz=track(carry.oz,offsetZ,.88))
+   // The neck follows the support change with a damped chest rotation.
+   if(continuing&&carry.prevPitch!=null&&dt>0){
+      const v=(pitch-carry.prevPitch)/dt,z=carry.vPitch||0
+      const next=z+clamp(v-z,-dt*17.8,dt*17.8)
+      pitch=carry.prevPitch+dt*next
+      carry.vPitch=next
+   }else if(!continuing)carry.vPitch=0
+   carry.prevPitch=pitch
+   const roll=follow("roll",((a.motion4?.tilt||0)-.016*spring-.030*counter)*(1-sit),.32)
+   function spine(u){
+     let d=rot(u,pitch,0)
+     return rot(v(d[0]*cos(roll)+d[1]*sin(roll),d[1]*cos(roll)-d[0]*sin(roll),d[2]),0,yaw)
+   }
+   write(0,hip,rot(v(1,bank/.086,0),0,pelvis),rot(v(-bank/.086,1,0),0,pelvis),rot(ZZ,0,pelvis));write(1,hip,spine(XX),spine(YY),spine(ZZ))
+   const body=(x,y,z)=>add(hip,spine(v(x,y,z)))
+   const focus=exch?presenting:mode===15?.81:mode===14?.55:sit>.5?.69:walk*.52
+   const glance=clamp((gaze.desired-gaze.aim)*3,-1,1)
+   const nod=(a.speech6?.nod||0)+.009*breath-.009*spring
+   let headPitch=lerp(gaze.pitch-.62*pitch+nod,-.32,fold)
+   let headYaw=clamp(gaze.aim-yaw+(gaze.kind==='path'?.24*(mc?.lead||0):0),-.68,.68)
+   headPitch=carry.hp=track(carry.hp,headPitch,1.13)
+   headYaw=carry.hy=range(carry.hy,headYaw,2.13)
+   const headAxis=u=>spine(rot(u,headPitch,headYaw))
+   write(2,body(0,.517,.007),headAxis(XX),headAxis(YY),headAxis(ZZ))
+   frame(21,hip,pitch,yaw+.32*headYaw)
+   // Flare the hem towards the leading thigh without displacing its waistband.
+   let kneeAngle=0;frame(20,v())
+   const plane=exch?arc(a.a-root):0,forward=rot(ZZ,0,plane)
+   let anchor=v(.004*spring,hipY+.114+.003*breath,.371)
+   if(approach){
+     anchor=v(-.119*W,hipY+.128+.002*breath,.349)
+     const angle=approach[2]||0
+     const x=approach[0]+.501*sin(angle)-a.rx,z=approach[1]+.501*cos(angle)-a.ry
+     anchor=mix(anchor,v((co*x-si*z)/H,.759/H,(si*x+co*z)/H),setDown)
+   }
+   if(bag||card)anchor=v(card?.136:-.136,hipY+(bag?.225:.166),.359)
+   if(serving)anchor=v(.094,hipY+.116,.33)
+   if(exch){
+     let u=a.target[0]-a.rx,w=a.target[1]-a.ry
+     let target=v((co*u-si*w)/H,(a.target[2]+(tray?.039:bag?.202:card?.038:0))/H,(si*u+co*w)/H)
+     anchor=mix(anchor,target,smooth(0,1,blend))
+   }
+   const owner=serving?phase<.81:received===(phase>=.5)
+   let prop=two&&(!exch||owner)?1:mode===21||bag&&owner?2:card&&owner?3:serving&&owner?4:eat?(mode===16?5:6):mode===22?7:0
+   let orientation=approach?setDown*arc((approach[2]||0)-root):plane-(received?PI*smooth(0,1,blend):0)
+   // Seat-local anchor: the bowl, cup and tray never appear at separate times.
+   // Move the hands in first, then lift the tray off the table after the lean.
+   if(dining){
+     const u=dining[0]+.501*sin(dining[2])-a.rx,w=dining[1]+.501*cos(dining[2])-a.ry
+     const seat=v((co*u-si*w)/H,.759/H,(si*u+co*w)/H)
+     anchor=mix(seat,v(.004*spring,hipY+.114+.003*breath,.371),clearing)
+     anchor[1]=max(.759/H,anchor[1]+.052*sin(PI*clearing))
+     // Draw the loaded tray towards the waist before lifting it.
+     anchor[2]-=(.135/H)*smooth(1.86,1.43,remain)*(1-.64*clearing)
+     orientation=arc(dining[2]-root)*(1-clearing)
+     if(collect>.6||a.sit4<.92)prop=1
+   }
+   const onTray=(x,y,z)=>add(anchor,rot(v(x,y,z),0,orientation),1/H)
+   if(phone)prop=3
+   if(tote&&prop===2)prop=0
+   const plate=onTray(.043,.011,-.012),cup=onTray(-.119,.011,.016)
+   const lip=add(body(0,.517,.007),headAxis(v(0,.056,.102)))
+   // Utensil hand is the one nearest the bowl. Use a small arc over the rim.
+   const serveSpoon=unit(mix(v(-.72,-.43,.54),v(-.84,.09,-.535),bite))
+   const dip=a.mouth6?.scoop||0
+   const spoonTip=mix(add(plate,v(.006,.030+.081*(1-dip),-.010)),lip,bite)
+   spoonTip[1]+=.054*sin(PI*bite)
+   const spoonGrip=add(spoonTip,serveSpoon,-.128)
+   const sipBase=mix(cup,add(lip,v(-.036,-.066,.076)),drink)
+   sipBase[1]+=.048*sin(PI*drink)
+   let offPalm
+   let palm,grip
+   for(let m=0;m<2;m++){
+     let s=m?1:-1,k=3+m*3,ph=q+(m?0:.5),f=a.foot?.[m]
+     let {ankle,o,tw}=feet[m];const base=add(hip,feet[m].base)
+     let r=feet[m].r
+     // Use one continuous flexion peak instead of three independent height
+     // keys. The free ankle follows the arc, without changing support height.
+     if(f && f.swing>=0 && power>0){
+       const fLocal=feet[m],t=f.swing
+       const theta=t<.395 ? 40+(21+personal)*smooth(0,.395,t) : 61+personal-55.65*smooth(.395,.993,t)
+       const clearance=.0023+.007*smooth(0,.19,t)*(1-smooth(.79,1,t))
+       // Recover the foot first, keeping the toe clear without folding the
+       // knee twice. If the ankle arc is low, reduce the shoe pitch.
+       if(r<0){
+         const dx=base[0]-fLocal.x-.169*sin(tw),dz=base[2]-fLocal.z-.169*cos(tw)
+         const dy=base[1]-clearance,along=dx*sin(tw)+dz*cos(tw)
+         const A=.169*along-.081*dy,B=.081*along+.169*dy
+         const val=leg2(theta)-dx*dx-dy*dy-dz*dz-.169*.169-.081*.081
+         const bound=Math.acos(clamp(val/(2*sqrt(A*A+B*B)),-1,1))-Math.atan2(B,A)
+         if((r < -bound || t<.19) && along>-.11) {
+            r=lerp(r,-clamp(bound,0,1.08),power*(r < -bound?1:1-smooth(.006,.19,t)))
+            ankleAt(fLocal,r);o=fLocal.o;ankle=fLocal.ankle
+         }
+       }
+       const horizontal=(base[0]-ankle[0])**2+(base[2]-ankle[2])**2
+       const aim=base[1]-sqrt(max(.01,leg2(theta)-horizontal))
+       const delta=max(-o[1],aim-ankle[1])
+       const diff=max(delta,clearance-f.h)*power
+       ankle[1]+=diff;o[1]+=diff
+     }
+     // At a loaded contact lift the heel around a fixed toe. The pivot is
+     // still the same point on the ground even when the body turns away.
+     if(f?.on&&(r<.10||!power)&&(base[0]-ankle[0])**2+(base[1]-ankle[1])**2+(base[2]-ankle[2])**2>LEGMAX*LEGMAX){
+       const src=feet[m],ax=sin(tw),az=cos(tw)
+       const u=(base[0]-src.x)*ax+(base[2]-src.z)*az-.169
+       let lo=0,hi=clamp(Math.atan2(.081*u+.169*base[1],.081*base[1]-.169*u),.06,1.051)
+       for(let pass=0;pass<8;pass++){
+         const u=(lo+hi)*.5,sh=.169*(1-cos(u))+.081*sin(u)
+         const square=(base[0]-src.x-ax*sh)**2+(base[1]-.169*sin(u)-.081*cos(u))**2+(base[2]-src.z-az*sh)**2
+         if(square>(LEGMAX-.00005)*(LEGMAX-.00005))lo=u;else hi=u
+       }
+       r=-hi
+       o[0]=src.x+ax*.169*(1-cos(hi));o[1]=.169*sin(hi);o[2]=src.z+az*.169*(1-cos(hi))
+       ankle[0]=o[0]+ax*.081*sin(hi);ankle[1]=o[1]+.081*cos(hi);ankle[2]=o[2]+az*.081*sin(hi)
+     }
+     // If an avoidance turn strands the old foot, unweight it early. Release
+     // it vertically and take a recovery step instead of stretching the shin.
+     const horizontal=(base[0]-ankle[0])**2+(base[2]-ankle[2])**2
+     const release=max(0,base[1]-ankle[1]-sqrt(max(.01,LEGMAX*LEGMAX-horizontal)))
+     ankle[1]+=release;o[1]+=release
+     const heel=diff(o,ankle),knee=ik(base,ankle,.432,.413,ZZ)
+     o[0]=ankle[0]+heel[0];o[2]=ankle[2]+heel[2]
+     kneeAngle+=.5*Math.atan2(knee[2]-base[2],base[1]-knee[1]);segment(k,base,knee,W);segment(k+1,knee,ankle,W);frame(k+2,o,-r,tw)
+     let j=m+1,theta=cmd(j,0)+.012*sin(t*1.43+s),phi=theta+cmd(j,1)+(a.elbow||0)*walk+cmd(j,3)*sin(t*4.71)
+     if(free>0||exch){
+       const soft=exch?1:free
+       theta=lerp(theta,-.088-.068*fold,soft)
+       phi=lerp(phi,.148+.196*fold,soft)
+     }
+     if(line){theta+=.058*counter*s;phi+=.051*watchLine*s}
+     if(mode===22)theta+=blendIn*sin(t*2.6)*.19
+     if(mode===17)theta+=blendIn*.113*sin(t*3.6+s)
+     if(a.speech6){
+       const e=a.speech6
+       if(m){phi+=.215*e.lift*e.intensity+.335*e.bye;theta+=.09*e.lift+.19*e.bye}
+       else theta-=.113*e.lift*e.intensity
+     }else if(mode===15&&m)phi+=blendIn*.12*sin(t*3.3)
+     const socket=body(s*.169*W,.404+.0025*breath+.009*s*spring+.007*s*counter,-.004)
+     write(22+m,socket,spine(XX),spine(YY),spine(ZZ))
+     let elbow=add(socket,unit(v(s*cmd(j,2),-cos(theta),sin(theta))),.293)
+     let dir=unit(v(-s*(mode===10&&walk<.01?.05:.23),-cos(phi),sin(phi)))
+     let wrist=add(elbow,dir,.256),goal,aimed=forward,reach=1
+     if(beforePay&&(a.role==='guest'?m:!m)){
+        goal=v(.101*s,1.116/H,.352)
+        aimed=unit(v(-s*.232,.1,.94))
+        reach=beforePay
+     }else if(approach){
+        if(!m){
+          goal=add(anchor,v(-.004,-.044,-.049))
+          reach=1-smooth(.46,.97,setDown)
+          if(reach<.05)goal=null
+        }
+     }else if(two){
+        goal=add(anchor,rot(v(s*.141,-.011-.029*H,-.092),0,plane),1/H)
+        if(exch)reach=owner&&(received||tray)?1:engaged
+     }
+     else if(exch&&(received===!m)){
+       let rel=bag?v(.032,-.010,-.039):card?v(.005,-.012,-.040):v(.047,.041,-.016)
+       goal=add(anchor,rot(rel,0,plane),1/H)
+       reach=card||bag||owner&&(received||tray)?1:engaged
+     }else if(eat){
+       if(dining){
+         // The tray changes hands with a continuous blend before rising.
+         const take=max(collect,smooth(.96,.61,sit)),hold=onTray(s*.169,-.008,-.086)
+         goal=m?spoonGrip:onTray(-.173,.039,-.084)
+         aimed=unit(m?v(-.49,-.036,.90):v(.281,-.068,.945))
+         if(mode===16){
+            if(!m){goal=add(sipBase,v(-.036,.039,.005));aimed=unit(v(.7,.066,.68))}
+            else goal=onTray(.158,.037,-.068)
+         }
+         goal=mix(goal,hold,take)
+         aimed=unit(mix(aimed,v(-s*.36,.036,.94),take))
+       }else{reach=blend;goal=v(.159*s,hipY+.289,.316);aimed=unit(v(-s*.32,-.044,1))}
+     }else if(tote&&!m){
+       goal=v(-.301*W,hipY-.158,.041-.08*drive+.014*lean)
+       aimed=unit(v(.026,-.87,.43))
+     }else if(phone&&m){
+       goal=body(.116,.237,.312);aimed=unit(v(-.36,.32,.681))
+     }else if(armsFold){
+       goal=body(-s*.137,m?.232:.171,.163);aimed=unit(v(-s,.21,-.265))
+     }else if(pose6===3){
+       goal=body(.049*s,.071,.169+(.034*s));aimed=unit(v(-.46*s,-.58,.13))
+     }else if(pose6===4&&!m){
+       goal=body(-.199*W,.077,.041);aimed=unit(v(.26,-.44,.65))
+     }
+     if(goal){
+       dir=unit(mix(dir,aimed,reach))
+       wrist=mix(wrist,add(goal,dir,-.077),reach)
+       
+     }
+     if((!goal||reach<.53)&&wrist[1]<hipY+.12&&Math.abs(wrist[2])<.25){
+       let clear=.246*W*smooth(hipY+.12,hipY-.08,wrist[1])
+       wrist[0]=s*max(clear,s*wrist[0]);elbow[0]=s*max(clear*.94,s*elbow[0])
+       dir[0]=s*.012
+     }
+     // Blend in a translating pelvis frame. Reconstruct elbow from the
+     // smoothed wrist so no interpolated matrix can scale a forearm.
+     const old=carry.arms[m]
+     // Release over a known time window even when the till switches to its
+     // next transaction mid-gesture. A new order never pulls the empty hand up.
+     const age=time-(a.release5??-20)
+     const lower=(m||a.both5)&&age>=-.005&&age<.388
+     if(lower){
+       const r=1-smooth(.268,.388,age)
+       wrist=mix(wrist,add(hip,v(s*.233*W,-.157,.109)),r)
+       dir=unit(mix(dir,v(s*.013,-.968,.248),r))
+     }
+     if(continuing){
+       // Brake in the reachable volume, before projecting to a locked elbow.
+       const wdir=diff(wrist,socket),wlen=sqrt(dot(wdir,wdir))
+       if(wlen>.533)wrist=add(socket,wdir,.533/wlen)
+       const from=rot(v(old.x,old.y,old.z),0,turnBack)
+       const wish=diff(wrist,hip),travel=diff(wish,from)
+       // A short controlled reach has a different speed limit to a resting arm.
+       if(exch)old.settle=time+.29
+       const quick=lower||exch||time<(old.settle||-1)
+       const speed=lower?3.48:quick?3.12:eat?1.46:free>.005?1.76:.895+1.38*walk
+       const dv=rot(v(old.vx,old.vy,old.vz),0,turnBack)
+       const mag=sqrt(dot(travel,travel))
+       // Brake before reaching the target. Limit change of velocity as well
+       // as speed, so reversing a waving hand cannot cause a one-frame snap.
+       const accel=lower?(a.parcel5?30.4:26.6):quick?21.4:14.3+4.2*walk
+       const stopAt=accel*dt*.65
+       const vNext=sqrt(1.25*accel*mag*H+stopAt*stopAt)-stopAt
+       let wt=dt>0?min((1-Math.exp(-dt*(quick?50:19)))/dt,min(speed,vNext)/(mag*H+1e-7)):0
+       const difference=diff(mul(travel,wt),dv)
+       const gain=min(1,dt*accel/(sqrt(dot(difference,difference))*H+1e-7))
+       const vel=add(dv,difference,gain)
+       wrist=add(hip,add(from,vel,dt))
+       const prior=rot(v(old.dx,old.dy,old.dz),0,turnBack)
+       dir=unit(mix(prior,dir,min(1,dt*10)))
+     }
+     // 먹을 때는 팔꿈치를 아래로 내림(옆으로 벌리면 어깨보다 높아졌음)
+     const pole=eat?v(s*(.74-.40*sit),-.65-.55*sit,-.69+.42*sit):v(s*.74,-.65,-.69)
+     elbow=ik(socket,wrist,.293,.256,pole,true)
+     if(continuing&&dt>1e-6){
+        const last=rot(v(old.x,old.y,old.z),0,turnBack)
+        old.vx=(wrist[0]-hip[0]-last[0])/dt;old.vy=(wrist[1]-hip[1]-last[1])/dt;old.vz=(wrist[2]-hip[2]-last[2])/dt
+     }else if(!continuing){old.vx=old.vy=old.vz=0}
+     old.x=wrist[0]-hip[0];old.y=wrist[1]-hip[1];old.z=wrist[2]-hip[2]
+     old.dx=dir[0];old.dy=dir[1];old.dz=dir[2]
+     let n=9+m*3
+     segment(n,socket,elbow,lerp(1,W,.6));segment(n+1,elbow,wrist,lerp(1,W,.6))
+     segment(n+2,wrist,add(wrist,dir,.137),1)
+     if(m)palm=add(wrist,dir,.077);else offPalm=add(wrist,dir,.077)
+     if(card&&owner&&(received===!m)){
+       grip=add(wrist,dir,.115)
+       grip=add(grip,v(0,.012,.011))
+     }
+   }
+   carry.t=time;carry.yaw=root;a.actor4=carry
+   frame(15,hip,-sit*kneeAngle-(1-sit)*(.033+.118*walk),pelvis*(1-sit)*.84)
+   if(tote){
+      anchor=add(offPalm,v(-.015,-.006,.013))
+      orientation=-.19+.123*drive
+   }
+   frame(16,anchor,0,orientation,1)
+   let ticket=anchor
+   if(grip){
+      const offset=diff(anchor,grip),dist=sqrt(dot(offset,offset))
+      ticket=add(grip,offset,min(1,.027/(dist*H+1e-9)))
+   }
+   frame(18,ticket,card?-.245:0,orientation,1)
+   if(phone)frame(18,add(palm,v(-.008,.035,.015)),-.846,.235,1)
+   frame(19,plate,0,orientation,1)
+   if(prop===5)frame(17,add(offPalm,v(.036,-.039,-.005)),-.74*drink,0,1)
+   else if(prop===6){
+     frame(17,cup,0,orientation,1)
+     const endpoint=add(palm,serveSpoon,.128)
+     const x=unit(cross(YY,serveSpoon))
+     write(18,endpoint,x,cross(serveSpoon,x),serveSpoon)
+   }
+   else if(prop===7)frame(17,add(palm,v(-.03,-.05,.013)))
+   else frame(17,prop===1?cup:anchor,0,orientation,1)
+   const blink=smooth(.002,.024,abs((time*(.208+.135*variant)+.4*a.seed+.194)%1-.44))
+   // 그리는 쪽(batch)이 옷·손에 든 것을 고를 때 쓰는 값. 관절 행렬(out)과 이것만 넘어간다.
+   const w=a.draw||(a.draw={});w.sit=sit;w.blink=blink;w.tote=tote;w.phone=phone;w.prop=prop;w.variant=variant;w.glance=.0036*glance
+ }
+ return solve
+}
+
+// 3 nearest-filtered reads per rigid vertex. One optional second frame at a seam.
+// Garment and skin attributes are uniforms. The ID mask is compiled only when testing.
+const vertexPerson=`
+precision highp float;
+uniform sampler2D bones;
+uniform sampler2D wear;
+uniform float ground;
+#define wardrobe(n) texture2D(wear,vec2((n+.5)/5.,(row+.5)/ROWS))
+uniform float block;
+attribute float rid;
+attribute vec4 part;
+varying vec3 base,aux,light,bounce;
+varying vec4 feature,meta;
+varying vec3 ink;
+#ifdef IDPASS
+varying vec3 maskId;
+#endif
+void transform(float j,float row,vec3 p,vec3 n,out vec3 P,out vec3 N){
+ vec2 addr=vec2((3.*j+.5)/72.,(row+.5)/ROWS);
+ vec4 x=texture2D(bones,addr);
+ vec4 y=texture2D(bones,addr+vec2(1./72.,0.));
+ vec4 z=texture2D(bones,addr+vec2(2./72.,0.));
+ vec4 h=vec4(p,1.);
+ P=vec3(dot(x,h),dot(y,h),dot(z,h));
+ vec3 a=vec3(x.y,y.y,z.y);
+ N=normalize(vec3(dot(x.xyz,n),dot(y.xyz,n),dot(z.xyz,n))+a*n.y*(inversesqrt(max(.0001,dot(a,a)))-1.));
+}
+void main(){
+ float row=rid+block;
+ vec4 top=wardrobe(0.),pants=wardrobe(1.),skin=wardrobe(2.),hair=wardrobe(3.),garment=wardrobe(4.);
+ float id=part.x,s=part.y,k=step(.5,s),W=skin.w,style=top.w;
+ float seated=fract(garment.z)*4.;
+ float shoe=mod(floor(garment.z),2.),prop=mod(floor(garment.z*.5),8.),uni=mod(floor(garment.z/16.),4.);
+ float printID=mod(floor(garment.z/64.),4.);
+ bool meal=prop==5.||prop==6.;
+ bool tote=prop==2.||mod(floor(garment.z/256.),2.)==1.;
+ bool hidden=(id==11.&&style!=2.&&style!=5.)||(id==12.&&pants.w==0.&&uni==0.&&seated<=.0001)||(id==19.&&style==7.)||
+  (id==13.&&prop!=1.&&!tote&&!meal)||(id==14.&&prop!=1.&&prop<4.)||(id==15.&&prop!=3.&&prop!=6.)||
+  (id==21.&&!tote)||(id==22.&&prop!=1.&&!meal)||(id==23.&&prop!=6.);
+ if(hidden){gl_Position=vec4(2.,2.,2.,1.);return;}
+ vec3 p=position,n=normal,c=top.xyz,second=skin.xyz,p2=p;
+ float j=1.,j2=0.,w=0.,ao=1.,mask=0.,boundary=1.,surface=0.;
+ vec2 uv=vec2(.5);
+ float cell=0.;
+ vec3 apron=uni==1.?vec3(.83,.706,.54):uni==2.?vec3(.142,.213,.263):vec3(.115,.253,.218);
+ meta=vec4(id,uni,hair.w,garment.w);
+ feature=vec4(position,1.);
+ if(id==0.||id==3.||id==12.||id==20.){
+   p.x*=W;p.z*=.5+.5*W;
+   if(id==0.){
+     j=1.;j2=0.;w=1.-smoothstep(.03,.27,p.y);
+     if(uni==0.&&pants.w==0.){float edge=1.-smoothstep(-.034,.049,p.y);p.xz*=1.+.066*edge;p.z+=.013*edge;}
+     // Tuck the hem at the waist before the legs swing under it.
+     float tuck=(1.-smoothstep(-.03,.103,p.y))*(pants.w>.5||uni>.5?.754:seated);
+     p.xz*=1.-(pants.w>.5||uni>.5?.226:.102)*tuck;
+     p.y+=.081*tuck;
+     p2=p;second=apron;
+     cell=uni>0.?4.+uni:printID>0.?13.+printID:4.;
+     uv=vec2(.5+position.x/.414,(.5-position.y)/.6);
+     mask=smoothstep(-.01,.031,position.z);
+     ao-=.173*smoothstep(.12,.175,abs(position.x))*(1.-smoothstep(.032,.116,abs(p.y-.316)));
+     ao-=.09*(1.-smoothstep(.022,.115,abs(p.y-.027)))+.14*smoothstep(.39,.475,p.y);
+   }else if(id==3.){j=21.;surface=1.;c=skin.xyz;ao=.79-.16*smoothstep(.48,.573,p.y);}
+   else if(id==12.){
+     j=15.;c=pants.xyz;
+     float flare=1.-smoothstep(-.26,.04,p.y);
+     p.z*=1.04+.16*flare;p.x*=1.+.042*flare;
+     if(uni>0.){c=apron;p.xz*=vec2(1.105,1.21);p.y*=.57;}
+     // Lay the skirt over the two thighs and tuck its underside above the seat.
+     float lap=clamp((.044-position.y)/.354,0.,1.);
+     vec3 folded=vec3(position.x*W*1.075,.046-lap*(uni>.5?.292:.398),
+          max(-.048,position.z*.91+.018-.019*smoothstep(.84,1.,lap)));
+     // The last ring is the curved front edge over the lap.
+     float hem=smoothstep(.972,1.,lap);
+     folded.z=mix(folded.z,max(-.041,position.z*.30+.003),hem);
+     folded.y-=.024*hem;
+     p=mix(p,folded,seated);
+     if(pants.w==0.&&uni==0.){
+       // Reuse the unused skirt rings as a curved trouser seat. The thighs
+       // rotate independently and would otherwise expose their open top.
+       float t=clamp((position.y+.31)/.354,0.,1.);
+       float width=.744+.256*smoothstep(.0,.38,t);
+       j=0.;
+       p=vec3(position.x*W*width*.93,-.069+.13*t,
+          position.z*width*.85-.012-.009*(1.-t))*smoothstep(.015,.58,seated);
+     }
+     ao-=.13*smoothstep(-.12,.037,p.y);
+   }else{
+     p.y-=.021*smoothstep(.017,.075,p.z)*(1.-part.z);p.z+=.005*step(.01,p.z);
+     c=mix(c,vec3(.994,.943,.86),uni>.5?.33:.16);
+   }
+ }else if(id==1.||id==2.||id==10.||id==11.||id==18.||id==19.){
+    j=2.;
+    if(id==1.||id==10.||id==18.){
+      c=skin.xyz;second=hair.xyz;surface=1.;
+      if(id==1.){
+        p.x*=mix(.963+.09*fract(7.3*W),1.,smoothstep(.021,.11,p.y));
+        p.z+=.0045*smoothstep(.078,.094,p.z)*(1.-smoothstep(.005,.022,abs(p.x)));
+        p.z-=.002*smoothstep(.107,.118,p.y)*(1.-smoothstep(.126,.135,p.y))*step(.05,p.z);
+        cell=1.;uv=vec2(.5+position.x/.224,1.-position.y/.233);mask=smoothstep(.02,.06,p.z);
+        ao-=.149*(1.-smoothstep(.014,.054,p.y))+.077*smoothstep(.13,.173,p.y);
+        feature.w=style;
+      }else if(id==18.)c*=vec3(.966,.866,.824);
+      else ao=.95;
+    }else{
+      c=hair.xyz;surface=2.;
+      float drape=1.-part.z,front=smoothstep(-.018,.08,p.z),u=p.x/.10;
+      float bob=style==3.?1.:0.,longH=style==4.?1.:0.,wave=style==6.?1.:0.;
+      if(id==11.&&style==5.){p.y=(p.y-.262)*1.93+.16;p.z-=.033+(.14-p.y)*.24;p.x*=.83;}
+      if(id==19.){
+        p.y+=drape*((style==0.?.042:style==1.?.034*(s+1.):.012)-.05*bob-.094*longH+.017*wave);
+        p.x+=s*drape*(-.003+.012*(bob+longH));
+      }
+      if(id==2.){
+        float t=clamp((.197-p.y)/.118,0.,1.);
+        float edge=style==0.?.173:style==1.?.154+.032*u:style==7.?.198:style==3.?.15:.172;
+        float drop=(1.-front)*(.093*bob+.215*longH+(style==5.?.012:0.));
+        float hairline=edge+.009*sin(3.1*u+style)+.0045*wave*sin(u*17.);
+        p.y+=t*front*(hairline-.076)-drape*drape*drop;
+        p.y+=step(part.z,.02)*(.016+.021*abs(u))*(1.-front);
+        p.z-=drape*drape*drop*.24;
+        p.xz*=1.-.108*t*(1.-front)*(1.-longH-bob)+.016*front;
+        p.x*=1.+.107*drape*(longH+bob);
+        p.x+=.012*sin(part.z*3.14)*float(style==1.);
+        if(wave>.5){p.xz*=1.+.055*sin(u*13.+p.z*84.);p.y+=.018*part.z;}
+        if(style==7.)p.y-=.018*part.z;
+      }
+      cell=9.;uv=vec2(.5+p.x*3.74+p.z*.42,.91-p.y*3.19);mask=.74;
+      c*=.926+.193*max(0.,1.-abs(p.y-.183)*18.);
+    }
+ }else if(id>=4.&&id<=7.){
+   bool arm=id>=6.,upper=id==4.||id==6.;
+   float t=p.y,prox=arm?9.+3.*k:3.+3.*k;
+   j=upper?prox:prox+1.;j2=upper?prox+1.:prox;
+   float cut=arm?garment.x:(pants.w>.5?.305:garment.y);
+   boundary=(upper?0.:.5)+.5*t-(cut>.91?1.5:cut);
+   c=arm?top.xyz:pants.xyz;
+   if(arm&&upper&&p.y<.06){
+     w=.56*(1.-smoothstep(-.15,.06,t));j2=22.+k;
+     p2=vec3(p.x,-.293*t,p.z);
+   }else{
+     w=.5*(upper?smoothstep(.66,1.,t):1.-smoothstep(.0,.34,t));
+     if(arm&&!upper&&t>.76){
+        w=smoothstep(.76,1.,t);j2=prox+2.;
+        p2=vec3(p.x,(t-1.)*1.87,p.z);
+     }else{
+        p2=vec3(p.x,t+(upper?-1.:1.),p.z);
+     }
+   }
+   if(arm)ao-=.11*(1.-smoothstep(0.,.48,t))*float(upper);
+   else if(upper)ao-=.174*(1.-smoothstep(0.,.52,t));
+   else ao-=.123*smoothstep(.78,1.,t);
+   float sc=1.+.104*(1.-smoothstep(.0,.051,abs(boundary)))-.056*smoothstep(.011,.071,boundary);
+   if(id==7.)sc=mix(sc,1.,smoothstep(.78,1.,t));
+   if(id==4.)sc*=.918+.082*smoothstep(0.,.24,t);
+   p.xz*=sc;p2.xz*=sc;
+   if(boundary>0.)surface=1.;
+   feature.w=boundary;
+ }else if(id==8.){
+   j=5.+k*3.;
+   c=mix(vec3(.166,.155,.154),vec3(.94,.913,.852),shoe);
+   ao-=.2*(1.-smoothstep(.018,.068,p.y));
+   cell=8.;uv=vec2(.5+p.x/.146,(.166-p.z)*4.46);
+   mask=smoothstep(.04,.068,p.y);
+   if(p.z<-.022)c*=.88;
+ }else if(id==9.||id==17.){
+   j=11.+k*3.;c=skin.rgb;surface=1.;
+   if(id==17.){p.x+=s*.005*part.z;p.z+=.009*part.z;}
+   if(prop==1.&&p.y>0.)p.z=min(p.z,.029);
+   if(tote&&id==9.&&k<.5)p.z-=.015*smoothstep(.47,1.,p.y);
+   ao-=.119*(1.-smoothstep(.04,.35,p.y));
+ }else if(id==16.){
+   j=20.;c=vec3(.33,.274,.242);
+ }else{
+   if(id==13.||id==21.){
+     j=16.;c=part.z<.25?vec3(.264,.148,.096):vec3(.546,.352,.219);
+     if(part.z>.9)c=vec3(.653,.444,.275);
+     if(tote){
+       if(id==13.){
+         p.y=(p.y+.011)*8.9-.246;p.xz*=vec2(.626,.393);
+         c=part.z<.25?vec3(.706,.392,.193):vec3(.946,.762,.525);
+         cell=10.;uv=vec2(.5+p.x/.29,(-.048-p.y)/.214);mask=1.;
+       }else c=vec3(.22,.146,.114);
+     }
+   }else if(id==14.){
+     j=17.;c=vec3(.422,.696,.619);
+     if(prop==6.){c=vec3(.36,.58,.61);}
+     else if(prop==7.){p*=vec3(.78,1.29,.78);c=p.y>.09?vec3(.88,.7,.33):vec3(.462,.232,.206);}
+     else {cell=12.;uv=.5+p.xz*11.63;mask=step(.091,p.y);if(prop!=1.)c=vec3(.872,.923,.869);}
+   }else if(id==23.||(id==15.&&prop==6.)){
+     j=18.;c=vec3(.79,.805,.78);if(id==15.){p.x*=.20;p.z=p.z*1.95-.082;}
+   }else if(id==15.&&garment.z>=512.){
+     j=18.;p.xz*=vec2(1.38,1.72);c=(abs(p.x)<.032&&abs(p.z)<.065)?vec3(.29,.47,.57):vec3(.089,.105,.131);
+   }else if(id==15.){j=18.;c=vec3(.101,.395,.381);cell=13.;uv=vec2(.5)+p.xz*vec2(16.,10.);mask=1.;}
+   else{j=19.;c=vec3(.942,.89,.774);cell=11.;uv=.5+p.xz*5.62;mask=step(.041,p.y);}
+ }
+ vec3 world,N;
+ transform(j,row,p,n,world,N);
+ if(w>.0001){
+    vec3 other,M;transform(j2,row,p2,n,other,M);
+    world=mix(world,other,w);N=normalize(mix(N,M,w));
+ }
+ world.y+=ground;
+ gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+ ink=vec3((vec2(mod(cell,4.),floor(cell*.25))+clamp(uv,.023,.977))*.25,mask);
+ base=c;aux=second;
+ #ifdef IDPASS
+ maskId=vec3((row+1.)/255.,(id+1.)/255.,(j+1.)/255.);
+ #endif
+ float sun=dot(N,vec3(-.423,.793,.441));
+ float hemi=.5+.5*N.y;
+ vec3 illum=mix(vec3(.661,.636,.625),vec3(.886,.901,.948),hemi);
+ illum+=vec3(1.,.904,.827)*(.219*max(0.,sun+.21)+.061*sun);
+ if(surface==1.)illum+=vec3(.04,.018,.011);
+ light=ao*illum;bounce=vec3(.022,.018,.016);
+ #ifdef HIGH
+ vec3 V=normalize(cameraPosition-world);
+ float rim=1.-clamp(abs(dot(N,V)),0.,1.);
+ float gleam=max(0.,dot(N,normalize(V+vec3(-.33,.72,.59))));
+ gleam*=gleam;gleam*=gleam;gleam*=gleam;
+ float soft=surface==1.?.044:surface==2.?.03:.007;
+ bounce+=vec3(1.,.88,.76)*(.079*rim*rim*hemi+gleam*soft*ao);
+ #endif
+}
+`
+const fragmentPerson=`
+precision highp float;
+varying vec3 base,aux,light,bounce;
+varying vec4 feature,meta;
+varying vec3 ink;
+uniform sampler2D marks;
+#ifdef IDPASS
+varying vec3 maskId;
+#endif
+float edge(float d){float w=max(.00008,.63*fwidth(d));return smoothstep(-w,w,d);}
+float stroke(float d,float r){float aa=max(.00008,fwidth(d));return 1.-smoothstep(max(r,.64*aa)-.54*aa,max(r,.64*aa)+.54*aa,abs(d));}
+void main(){
+ #ifdef IDPASS
+ gl_FragColor=vec4(maskId,1.);return;
+ #endif
+ float id=meta.x;
+ vec3 p=feature.xyz;
+ if(abs(id-16.)<.4){
+   vec2 q=p.xz/vec2(.36,.24);
+   gl_FragColor=vec4(base,.312*(1.-smoothstep(.035,1.,dot(q,q))));return;
+ }
+ vec3 c=base;
+ #if !defined(FAR) && !defined(PLAIN)
+ // The decision is uniform per surface. No atlas samples on arms, hands or plain trousers.
+ if(id<2.5||abs(id-8.)<.4||abs(id-11.)<.4||abs(id-13.)<.4||abs(id-14.)<.4||abs(id-15.)<.4||abs(id-19.)<.4||abs(id-22.)<.4){
+   vec4 mark=texture2D(marks,ink.xy);
+   c=mix(c,mark.rgb,mark.a*ink.z);
+ }
+ #endif
+ float x=abs(p.x);
+ if(id<.5){
+    float apron=meta.y;
+    float bib=min(.118-x,.338-p.y);
+    float straps=min(.008-abs(x-.087),.467-p.y);
+    float cloth=max(.057-p.y,min(p.z-.003,max(bib,straps)));
+    float aw=max(.00005,.36*fwidth(cloth));float blendIn=step(.5,apron)*smoothstep(-aw,aw,cloth);
+    float seam=stroke(p.y-.043,.002)*.06;
+    c=mix(c,aux*(.99+seam),blendIn);
+    #ifdef HIGH
+    float front=step(.026,p.z);
+    float v=stroke(p.y-.389-x*.68,.0025)*front*step(x,.07);
+    c=mix(c,mix(vec3(.96,.904,.825),vec3(.34,.291,.212),step(1.81,c.r+c.g+c.b)),v*.42);
+    // Stitched waist pocket and enamel name badge. Do not fade through the apron.
+    float badge=max(abs(p.x-.048)-.037,abs(p.y-.296)-.016);
+    float admin=front*step(.5,apron);
+    vec3 badgeInk=mix(vec3(.96,.852,.675),vec3(.196,.248,.193),.7*stroke(p.y-.296,.002)*step(abs(p.x-.046),.022));
+    c=mix(c,badgeInk,admin*(1.-edge(badge)));
+    float pocket=max(abs(p.x)-.086,abs(p.y-.114)-.043);
+    c+=admin*vec3(.101,.094,.062)*stroke(pocket,.00113);
+    float trim=front*step(.5,apron)*stroke(cloth-.004,.00125);
+    c*=1.+.097*trim;
+    c+=vec3(.46,.324,.154)*step(.5,apron)*front*(1.-edge(length(vec2(x-.087,p.y-.319))-.0049));
+    #endif
+ }else if(id<1.5){
+   float style=feature.w;
+   float hairLine=.063+.066*smoothstep(-.049,.041,p.z)+.056*smoothstep(.034,.084,p.z);
+   hairLine+=.023*step(6.5,style);
+   float h=min(p.y-hairLine,.053-p.z);
+   c=mix(c,aux,edge(h));
+   #ifndef FAR
+   float visible=smoothstep(.035,.058,p.z);
+   float dx=abs(p.x-meta.w)-.037;
+   float ey=.117+.002*clamp(p.z*10.,0.,1.);
+   float brow=p.y-.141+10.2*(x-.037)*(x-.037)+.068*(x-.038);
+   float b=stroke(brow,.00284)*(1.-smoothstep(.014,.024,abs(x-.038)));
+   float opening=meta.z;
+   #ifdef HIGH
+   float tilt=.0016*clamp(dx/.011,-1.,1.);
+   float e=p.y-ey-tilt;
+   float lid=stroke(e-.003+dx*dx*20.,.00125)*(1.-smoothstep(.009,.013,abs(dx)));
+   float eye=1.-edge(length(vec2(dx*.943,e))-.00642);
+   float lash=mix(stroke(e-.001,.00185)*(1.-smoothstep(.008,.013,abs(dx))),max(eye,lid),opening);
+   float mouth=stroke(p.y-.056-9.7*x*x,.00264)*(1.-smoothstep(.017,.023,x));
+   c=mix(c,vec3(.198,.115,.085),b*.84*visible);
+   c=mix(c,vec3(.103,.061,.052),lash*visible);
+   c+=vec3(.23,.177,.141)*(1.-smoothstep(.0003,.00193,length(vec2(dx+.0017,e-.0021))))*visible*opening;
+   c=mix(c,vec3(.425,.159,.121),mouth*visible);
+   c+=vec3(.033,.012,.008)*(1.-smoothstep(.002,.018,length(p.xy-vec2(0.,.044))))*visible;
+   #else
+   float eye=1.-edge(length(vec2(dx,p.y-ey))-.0062);
+   float mouth=stroke(p.y-.056-9.7*x*x,.00264)*(1.-smoothstep(.017,.023,x));
+   c=mix(c,vec3(.146,.075,.056),max(eye*opening,b*.82)*visible);
+   c=mix(c,vec3(.425,.159,.121),mouth*visible);
+   #endif
+   #endif
+ }else if(id>3.5&&id<7.5){
+   float d=feature.w;
+   c=mix(c,aux,edge(d));
+   c*=1.-.133*stroke(d+.012,.004);
+ }else if(abs(id-8.)<.4){
+   c=mix(c,vec3(.322,.286,.239),1.-edge(p.y-.022));
+   c*=1.-.18*stroke(p.y-.024,.0017);
+ }
+ gl_FragColor=vec4(c*light+bounce,1.);
+}
+`
+
+// ── 사람 그림 부품(batch) 규격 ── 다른 모형으로 바꿔 끼울 때 이 세 가지만 맞추면 됨. 자세한 말은 lab/people/사람그림_규격.md
+//  mesh  : 장면에 넣을 것(자리·크기는 1, 회전 없음)
+//  cap   : 한 번에 그릴 수 있는 사람 수
+//  update({people,tiers:[가까이,중간,멀리],palette,time,ground}) → {triangles,calls}
+//    people  : 가까운 모양부터 차례. 사람마다 id · role · rx,ry(자리 m) · ra(방향, 0=+z) · walk(0~1) · phase(걸음 0~1) · act(동작 이름) · look(옷 번호) · draw(손에 든 것 등)
+//    palette : Float32Array, 사람 i · 관절 j 의 3×4 행렬이 (i*ROW + j*12) 자리(세계 좌표 m, 바닥 0)
+//    ground  : 바닥 높이(m) — 그릴 때 더함
+function personBatch(T,W=96){
+ const raw=rawBody(T),styles=new Float32Array(20*W)
+ raw.setAttribute('rid',new T.InstancedBufferAttribute(Float32Array.from({length:W},(_,i)=>i),1))
+ const u={marks:{value:surfaceMarks(T)},bones:{value:null},wear:{value:floatMap(T,styles,5,W)},ground:{value:0}}
+ const variants={}
+ function mats(type){
+   return variants[type]||(variants[type]=[0,1,2].map(i=>new T.ShaderMaterial({
+    uniforms:{...u,block:{value:0}},
+    defines:{ROWS:W.toFixed(1),...(i===0?{HIGH:1}:i===2?{FAR:1}:{}),...(type==='plain'?{PLAIN:1}:type==='ids'?{IDPASS:1}:{})},
+    vertexShader:vertexPerson,fragmentShader:fragmentPerson,side:T.FrontSide,
+    depthTest:true,depthWrite:true,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
+    toneMapped:false
+   })))
+ }
+ const mesh=new T.InstancedMesh(raw,mats('normal'),W)
+ mesh.name='AN’S • People 06';mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false
+ const costs=raw.groups.map(g=>g.count/3),[full,mid,far]=costs,counts=[0,0,0]
+ if(full>2400||mid>800||far>200)throw Error('LOD geometry overflow '+costs)
+ mesh.onBeforeRender=(renderer,scene,camera,g,m,group)=>{mesh.count=counts[group.materialIndex]}
+ const batch={mesh,cap:W,full,mid,far,styles,update,mode:'normal'}
+ function chroma(i,id,w){let c=clothes[id];styles[i]=(c>>16&255)/255;styles[i+1]=(c>>8&255)/255;styles[i+2]=(c&255)/255;styles[i+3]=w}
+ function wear(a,i){
+   const o=20*i,data=a.look,w=a.draw
+   chroma(o,data[0],haircut(a));chroma(o+4,data[1],data[4]);chroma(o+8,data[8],a.build);chroma(o+12,data[9],w.blink)
+   styles[o+16]=data[2];styles[o+17]=data[3]
+   styles[o+18]=(w.tote?256:0)+(w.phone?512:0)+w.sit*.25+data[10]+2*w.prop+16*data[6]+64*(data[6]===0&&w.variant>.66?(w.variant>.84?2:1):0)
+   styles[o+19]=w.glance
+ }
+ function update({people,tiers,palette,ground=0}){
+    const n=people.length,[high,medium,f]=tiers
+    let triangles=high*full+medium*mid+f*far,calls=+(high>0)+(medium>0)+(f>0)
+    if(n>W||high+medium+f!==n)throw Error('People budget exceeded')
+    if(!u.bones.value||u.bones.value.image.data!==palette){u.bones.value?.dispose();u.bones.value=floatMap(T,palette,JOINTS*3,W)}
+    const matsNow=mats(batch.mode);mesh.material=matsNow;u.ground.value=ground
+    for(const m of matsNow){m.uniforms.bones.value=u.bones.value;m.uniforms.ground.value=ground}
+    counts[0]=high;counts[1]=medium;counts[2]=f
+    for(let j=0,end=0;j<3;j++){
+       matsNow[j].visible=counts[j]>0;matsNow[j].uniforms.block.value=end;end+=counts[j]
+    }
+    mesh.visible=n>0;mesh.count=n
+    for(let j=0;j<n;j++)wear(people[j],j)
+    if(n)u.bones.value.needsUpdate=u.wear.value.needsUpdate=true
+    return {near:high,mid:medium,far:f,triangles,calls}
+ }
+ batch.dispose=()=>{raw.dispose();u.bones.value?.dispose();u.wear.value.dispose();u.marks.value.dispose();for(const k in variants)variants[k].forEach(m=>m.dispose())}
+ return batch
+}
+// Contact state lives on the actor, not the visible instanced mesh. Losing a draw slot
+// must never restart a stride. Coordinates are world metres until the IK pass.
+// The heel is at -.0517m, the ball at +.169. The clock starts at a
+// contralateral heel strike, not at toe-off. s is the leg about to leave.
+function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra),turn=0){
+ const H=a.stature, seat=a.sit4||0,si=Math.sin(a.ra),co=Math.cos(a.ra)
+ const forward=(a.lift5?ease4((a.left6-.94)/.67):seat)*.337*H,spd=dist/Math.max(1e-6,dt),move=spd>.19&&seat<.22
+ const speed=clamp(spd/a.speed,.02,1.05),siV=dx/Math.max(dist,1e-7),coV=dz/Math.max(dist,1e-7)
+ const front=clamp(siV*si+coV*co),straight=ease4((front-.44)/.52)
+ const side=H*a.span*(1-.24*a.walk)
+ const tx=i=>a.rx+(i?1:-1)*side*co+si*forward,tz=i=>a.ry-(i?1:-1)*side*si+co*forward
+ if(!a.foot||!a.four){
+   a.foot=[0,1].map(i=>({x:tx(i),y:tz(i),angle:a.ra,on:true,yaw:0,roll:0,h:0}))
+   a.four={s:-1,u:0,next:a.phase>.5?1:0,rolling:false,carry:0}
+   a.phase=a.four.next*.5
+ }
+ const q=a.four,F=a.foot, off=i=>Math.hypot(F[i].x-tx(i),F[i].y-tz(i))
+ const l=Math.min(.712*H,H*a.stride*.5)*Math.sqrt(speed)
+ const strideGain=move?straight*ease4((speed-.15)/.73):0
+ if(q.s<0){
+    const d0=off(0),d1=off(1),r0=Math.abs(arc(a.ra-F[0].angle)),r1=Math.abs(arc(a.ra-F[1].angle))
+    if(!move&&Math.max(d0,d1)<.037*H&&Math.max(r0,r1)<.32){
+      for(const f of F){f.roll*=Math.max(0,1-dt*17);f.yaw=arc(f.angle-a.ra);f.on=true;f.swing=-1;f.h=0}
+      q.rolling=false;q.power=0;q.carry=0
+      return
+    }
+    if(!move||!q.rolling||Math.max(d0,d1)>.41*H&&Math.abs(d0-d1)>.12*H){
+      const w=d0-d1+.09*(r0-r1)
+      if(Math.abs(w)>.018)q.next=w>0?0:1
+    }
+    const i=q.s=q.next,b=F[i],g=F[1-i]
+    q.sx=b.x;q.sz=b.y;q.tx=b.x;q.tz=b.y;q.ta=q.sa=b.angle
+    q.sp=b.roll;q.px=g.roll
+    q.cruise=q.rolling&&move&&g.roll>.035&&straight>.62
+    q.length=move?(q.cruise?l:Math.min(l,Math.max(.23*H,l*.56+dist))):.19*H
+    q.ds=q.cruise?clamp(.232+.11*(1-speed)-.83*Math.max(0,l/H-.635),.16,.32):0
+    q.u=q.carry||0;q.rolling=move;q.carry=0
+    q.fw=forward;q.left=false
+ }
+ const i=q.s,s=i?1:-1,b=F[i],g=F[1-i]
+ const inc=move?Math.max(dt*1.36,dist/q.length):dt*(seat>.01?4.25:4.5)
+ let rate=Math.max(inc,Math.abs(turn)/.92)
+ if(off(1-i)>.39*H&&(!q.cruise||straight<.7))rate=Math.max(rate,Math.min(dt*5.2,dist/Math.max(.03*H,.48*H-off(1-i))*(1-q.u)))
+ q.u+=rate
+ const u=Math.min(1,q.u)
+ if(!move||straight<.3){q.ds=Math.min(q.ds,Math.max(0,u-.06));q.cruise=false}
+ const v=clamp((u-q.ds)/(1-q.ds)),sw=ease4(v)
+ const power=q.power=q.cruise?a.walk*strideGain:0
+ q.tempo=u>=1?0:u;q.leader=u>=1?i:1-i
+ // Forecast a footfall relative to the hip at that instant. The first
+ // few centimetres of travel belong to a toe roll at a stationary pivot.
+ const step=q.length,proj=move?Math.min(l*.499,.32*H):0
+ let lead=proj+Math.min(.45,1-q.u)*step
+ if(!move)lead=0
+ if(a.goal)lead=Math.min(lead,Math.hypot(a.goal[0]-a.rx,a.goal[1]-a.ry))
+ const along=clamp((si*siV+co*coV)*lead,-.177*H,.59*H)
+ const cross=s*Math.max(-.035*H,s*clamp((co*siV-si*coV)*lead,-.132*H,.132*H))
+ const nx=tx(i)+along*si+cross*co,nz=tz(i)+along*co-cross*si
+ let ux=nx-q.tx,uz=nz-q.tz
+ const w=v<.35?1:Math.min(1,dt*(v>.84?1.3:3.3)/Math.max(1e-6,Math.hypot(ux,uz)))
+ q.tx+=w*ux;q.tz+=w*uz
+ q.ta+=arc(a.ra+clamp(turn*3,-.20,.20)-q.ta)*Math.min(1,dt*20)
+ let ax=q.tx-tx(i),az=q.tz-tz(i),radius=Math.hypot(ax,az),edge=H*(.323+Math.max(0,1-q.u)*.68+.05*seat)
+ if(radius>edge){q.tx-=ax*(1-edge/radius);q.tz-=az*(1-edge/radius)}
+ const bend=s*.014*H*Math.sin(PI*sw)
+ // A late turn can shrink the remaining swing by several simulation ticks.
+ // Pay off only the available swing arc this frame. On landing, plant at
+ // the reachable point and let the following step absorb the difference.
+ const stepX=lerp(q.sx,q.tx,sw)+co*bend-b.x,stepZ=lerp(q.sz,q.tz,sw)-si*bend-b.y
+ const factor=Math.min(1,4.88*dt/(Math.hypot(stepX,stepZ)+1e-9))
+ b.x+=factor*stepX;b.y+=factor*stepZ
+ b.angle=q.sa+arc(q.ta-q.sa)*sw;b.yaw=arc(b.angle-a.ra);g.yaw=arc(g.angle-a.ra)
+ let heel=clamp(.314+.22*(spd-1.124),.16,.39)*strideGain
+ const dsEnd=-.85*power
+ let release=lerp(q.sp,dsEnd,ease4(u/Math.max(.001,q.ds)))
+ if(!power)release=q.sp
+ b.roll=v<=0?release:lerp(power?dsEnd:q.sp,heel,ease4((v-.055)/.77))
+ const rollBack=.184*ease4((u-.601)/.399)*power
+ g.roll=q.px*(1-ease4(u/.26))-rollBack
+ b.on=v<=0||u>=1;g.on=true;g.h=0
+ b.swing=b.on?-1:v;g.swing=-1
+ b.h=b.on?0:.0023+ease4(v/.125)*ease4((1-v)/.16)*(.0197+.017*(a.lift||1)*Math.sin(PI*v))
+ a.phase=(i*.5+.5*u)%1
+ if(u>=1){
+   b.h=0;q.s=-1;q.next=1-i;q.carry=move?Math.min(.18,q.u-1):0
+ }
+}
+// 서 있는 사람이 자로 잰 듯 동서남북을 보지 않게 조금씩 튼다. 걷기·앉기·물건 주고받기는 그대로.
+// 대화는 둘이 비스듬히(한 사람 15~38도), 줄·기다림은 10~30도, 계산대 앞은 4~9도, 물건 볼 때 8~22도.
+function standTurn(a){
+ if(a.goal||a.sit4>.02||a.stool)return 0
+ const k=a.state,key=Math.round((a.since||0)*8),s=sense6(a,key,167),sign=s<.5?-1:1,u=sense6(a,key,168),deg=PI/180
+ if(k==='eat'||k==='sit'||k==='consult'||k==='returnWait'||k==='giveBack')return 0
+ if(k==='chat'){// 짝끼리 같은 쪽으로 틀면 서로 비켜 봄
+   const list=a.pair?.list,lead=list?.[0]||a,q=Math.round((lead.since||0)*8),side=sense6(lead,q,167)<.5?-1:1
+   return side*(15+11*sense6(a,key,168))*deg
+ }
+ if(a.target||k==='order'||k==='pay'||k==='bag'||k==='pickup'||k.startsWith('at_'))return sign*(4+5*u)*deg
+ if(k==='look')return sign*(8+14*u)*deg
+ return sign*(10+20*u)*deg
+}
+// Rendering-only integrator. Store/queue coordinates, costs and the 125 ms routing
+// ticks stay unchanged. Suppress the 4.1 cm probe as a steering instruction.
+function updateMotion(a,x,y,dt,alpha,clock){
+ const seg=Math.hypot(a.x-a.px,a.y-a.py),small=seg>1e-6&&seg<.049
+ const fresh=!a.motion4||Math.hypot(x-a.rx,y-a.ry)>.55||clock-a.motion4.t>.32
+ if(fresh){
+  a.motion4={t:clock,face:a.a,run:0,tilt:0,lead:0}
+  a.foot=a.four=a.actor4=null;a.walk=0;a.rx=x;a.ry=y;a.ra=a.a
+ }
+ const c=a.motion4,step=Math.min(.25,dt),n=Math.max(1,Math.ceil(step*30-.00001)),h=step/n
+ c.t=clock
+ let face=a.pa+arc(a.a-a.pa)*alpha+standTurn(a)
+ if(!small||!a.goal)c.face=face
+ if(a.goal&&seg>.049)c.face=Math.atan2(a.x-a.px,a.y-a.py)
+ for(let k=0;k<n;k++){
+   const v=1/(n-k)
+   const mu=1-Math.exp(-h*(small&&a.goal?5.5:23))
+   let dx=(x-a.rx)*mu*v,dz=(y-a.ry)*mu*v
+   // Damp the translation when sharply reversing. The simulation body still
+   // owns the lane. Limit lag and pay it back over the next recovery step.
+   let d=Math.hypot(dx,dz)
+   if(d>0){
+     const cap=(a.speed+.255)*h
+     let gain=Math.min(1,cap/d)
+     if(c.dx!=null&&seg>.049){
+       let dot=(c.dx*dx+c.dz*dz)/d
+       if(dot<-.12)c.brake=.102
+     }
+     if(c.brake>0){gain*=1-.68*c.brake/.102;c.brake-=h}
+     // Plant and pivot for a sharp about-face. Bound visual delay so that
+     // the agent cannot move a full body width away from the simulated centre.
+     const back=(Math.sin(a.ra)*dx+Math.cos(a.ra)*dz)/d
+     if(back<-.17&&seg>.049){
+       const spare=Math.max(0,(Math.hypot(x-a.rx,y-a.ry)-.18)/d)
+       gain=Math.min(gain,Math.max(spare,h*.11/d))
+     }
+     if(d>.001){c.dx=dx/d;c.dz=dz/d}
+     d*=gain;dx*=gain;dz*=gain
+   }
+   a.rx+=dx;a.ry+=dz
+   const speed=d/Math.max(h,.00001)
+   c.run=clamp(c.run+h*(speed>.26?1/.34:-1/.30))
+   // Match the v5 world position and steering exactly. The gait envelope
+   // anticipates the final planted step and eases the arms and spine first.
+   const stopping=a.goal&&a.state!=='approach'&&a.state!=='gate'
+   const remain=stopping?Math.hypot(a.goal[0]-a.rx,a.goal[1]-a.ry):4
+   const desired=speed>.26?(stopping?.26+.74*ease4(remain/(.73*a.speed)):1):0
+   const strength=c.strength6||0
+   c.strength6=strength+clamp(desired-strength,-h/.52,h/.85)
+   a.walk=ease4(c.strength6)
+   const want=arc(c.face-a.ra),rate=(150+29*ease4(c.run))*PI/180
+   const yaw=clamp(want*(1-Math.exp(-h*11)),-h*rate,h*rate)
+   a.ra+=yaw
+   const lead=clamp(want*.83,-.31,.31)
+   c.lead+=(lead-c.lead)*(1-Math.exp(-h*(Math.abs(lead)>.089?21:7)))
+   c.tilt+= (clamp(yaw/Math.max(.0001,h)*.014,-.044,.044)*a.walk-c.tilt)*Math.min(1,h*6.7)
+   strideFoot(a,d,h,dx,dz,yaw)
+   if(c.armPhase==null||!a.walk)c.armPhase=a.phase
+   else{
+     const gap=arc(TAU*(a.phase-c.armPhase))/TAU
+     c.armPhase=(c.armPhase+clamp(gap,-.28*h,1.13*h)+1)%1
+   }
+ }
+}
+function rng32(seed){
+ let s=seed|0
+ return ()=>{s=(s+0x6d2b79f5)|0;let n=Math.imul(s^s>>>15,1|s);n^=n+Math.imul(n^n>>>7,61|n);return ((n^n>>>14)>>>0)/4294967296}
+}
+
+// Plan units are metres. The geometry index tests rounded corners of oriented rectangles.
+const U=.28, SX=261,SY=-63, nx=282,ny=344,steps=[1,nx,-1,-nx,nx+1,nx-1,-nx-1,1-nx]
+const rad=.25,dsq=(x,y)=>x*x+y*y,sq=(a,b)=>dsq(a[0]-b[0],a[1]-b[1])
+const V=(x,y)=>({x,y})
+function inside(p,x,y){
+ let b=false
+ for(let i=0,j=p.length-1;i<p.length;j=i++){
+  const u=p[i],v=p[j]
+  if((u[1]>y)!==(v[1]>y)&&x<((v[0]-u[0])*(y-u[1])/(v[1]-u[1])+u[0]))b=!b
+ }
+ return b
+}
+function buildNav(d,key){
+ const objects=[],boxes=Array.from({length:90*103},()=>[]),bins=Array.from({length:90*103},()=>[])
+ const bin=(x,y)=>Math.floor(x-256)+Math.floor(y+66)*90
+ const [x0,y0,x1,y1]=d.limits
+ function add(x,y,w,h,a,type,id){
+   const c=Math.cos(a),s=Math.sin(a),k={x,y,u:w/2,v:h/2,c,s,type,id}
+   objects.push(k)
+   const dx=(Math.abs(w*c)+Math.abs(h*s))*.5+.76,dy=(Math.abs(w*s)+Math.abs(h*c))*.5+.76
+   for(let j=Math.floor(y-dy);j<=y+dy;j++)for(let i=Math.floor(x-dx);i<=x+dx;i++)boxes[bin(i,j)]?.push(k)
+ }
+ for(let [k,x,y,w,h,a,,id]of d.items)add(x,y,w,h,a,k,id)
+ for(const p of d.cores)for(let j=0;j<p.length;j++){
+   let [x,y]=p[j],[a,b]=p[(j+1)%p.length]
+   add((x+a)/2,(y+b)/2,Math.hypot(x-a,y-b),.025,Math.atan2(y-b,a-x),'core',null)
+ }
+ for(let i=0;i<d.chairs.length;i++){
+   let [x,y,a,,w=.43,h=.44]=d.chairs[i];add(x,y,w,h,a,'chair',i)
+ }
+ const chairs=d.chairs.length
+ function free(x,y,r=.258,owner=-1){
+   if(x<x0+r||y<y0+r||x>x1-r||y>y1-r)return false
+   let row=boxes[bin(x,y)]
+   for(let i=0;i<row.length;i++){
+    const k=row[i];if(k.type==='chair'&&k.id===owner)continue
+    const a=x-k.x,b=y-k.y,l=Math.abs(k.c*a-k.s*b)-k.u,t=Math.abs(k.s*a+k.c*b)-k.v
+    if(l>=r||t>=r)continue
+    if(l<=0||t<=0||l*l+t*t<r*r)return false
+   }
+   return true
+ }
+ function line(x,z,y,w,r=.26,id=-1){
+   let n=Math.max(1,Math.ceil(Math.hypot(y-x,w-z)/.099))
+   for(let i=1;i<=n;i++)if(!free(x+(y-x)*i/n,z+(w-z)*i/n,r,id))return false
+   return true
+ }
+ const grid=(x,y)=>Math.round((x-SX)/U)+nx*Math.round((y-SY)/U),gx=i=>SX+(i%nx)*U,gy=i=>SY+Math.floor(i/nx)*U
+ const total=nx*ny,mask=new Uint8Array(total),ids=new Int32Array(total),queue=new Int32Array(total)
+ for(let i=0;i<total;i++){
+   let x=gx(i),y=gy(i)
+   if(!free(x,y,.279)||!inside(d.boundary,x,y))continue
+   let busy=false;for(let j=0;j<d.cores.length;j++)if(inside(d.cores[j],x,y)){busy=true;break}
+   if(!busy)mask[i]=1
+ }
+ // 손님이 다니는 덩어리 = 계산대 앞·문 앞 자리(anchors)가 가장 많이 든 덩어리. 없으면 가장 넓은 것.
+ const wish=new Map();for(const [x,y] of d.anchors||[]){const m=grid(x,y);for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const k=m+i+j*nx;wish.set(k,(wish.get(k)||0)+1)}}
+ let largest=[],regions=[],top=-1
+ for(let k=0;k<total;k++){
+   if(mask[k]!==1)continue
+   let n=1;queue[0]=k;mask[k]=2
+   for(let i=0;i<n;i++){
+    let a=queue[i]
+    for(let j=0;j<4;j++){
+     let b=a+steps[j]
+     if(mask[b]===1){mask[b]=2;queue[n++]=b}
+    }
+   }
+   let score=n/total;if(wish.size)for(let i=0;i<n;i++)score+=wish.get(queue[i])||0
+   if(score>top){top=score;largest=queue.slice(0,n)}
+   if(n>230)regions.push([n,gx(k).toFixed(1),gy(k).toFixed(1)])
+ }
+ mask.fill(0);ids.fill(-1)
+ for(let i=0;i<largest.length;i++){ids[largest[i]]=i;mask[largest[i]]=1}
+ const N=largest.length,X=Float32Array.from(largest,gx),Y=Float32Array.from(largest,gy)
+ const links=new Int32Array(N*8),deg=new Uint8Array(N)
+ for(let a=0;a<N;a++){
+   let i=largest[a]
+   for(let j=0;j<8;j++){
+    let b=i+steps[j]
+    if(!mask[b])continue
+    if(j>3&&(!mask[i+steps[j-4]]||!mask[i+steps[(j-3)%4]]))continue
+    if(!free((X[a]+gx(b))*.5,(Y[a]+gy(b))*.5,.266))continue
+    links[8*a+deg[a]++]=ids[b]
+   }
+ }
+ function nearest(x,y,r=.9,chair=-1,strict=true){
+   if(x<x0||y<y0||x>x1||y>y1)return -1
+   let best=-1,err=r*r,k=grid(x,y),m=Math.ceil(r/U)
+   if(ids[k]>=0&&(!strict||line(x,y,X[ids[k]],Y[ids[k]],.255,chair)))return ids[k]
+   for(let j=-m;j<=m;j++)for(let i=-m;i<=m;i++){
+     let a=ids[k+j*nx+i];if(a<0)continue
+     let e=dsq(X[a]-x,Y[a]-y);if(e>err)continue
+     if(strict&&!line(x,y,X[a],Y[a],.257,chair))continue
+     err=e;best=a
+   }
+   return best
+ }
+ // Dial buckets keep per-destination flow fields cheap. Leave the half-metre
+ // behind the chairs to their occupants. Prefer a through aisle passable both ways.
+ const cache=new Map(),cost=new Uint8Array(N),buckets=Array.from({length:32},()=>[])
+ for(let i=0;i<N;i++)cost[i]=free(X[i],Y[i],.665)?0:free(X[i],Y[i],.52)?1:free(X[i],Y[i],.411)?3:8
+ function flow(node){
+    let field=cache.get(node);if(field)return field
+    if(node<0)throw Error('destination missing')
+    field=distanceMap(N,links,deg,cost,X,Y,buckets,node)
+    if(cache.size>=610)cache.delete(cache.keys().next().value)
+    cache.set(node,field);return field
+ }
+ function insert(a){
+   const k=bin(a.x,a.y)
+   if(a.bin===k&&a.park===bins)return
+   remove(a);bins[k].push(a);a.bin=k;a.park=bins
+ }
+ function remove(a){
+   if(!a.park)return
+   const list=a.park[a.bin],i=list.indexOf(a)
+   if(i>=0){list[i]=list[list.length-1];list.pop()}
+   a.park=null
+ }
+ function near(x,y,self,range=.54){
+   const k=bin(x,y);let best=range*range,out=null
+   for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++){
+    let q=bins[j]
+    for(let k=0;k<q.length;k++){
+      let a=q[k];if(a===self)continue
+      const t=dsq(a.x-x,a.y-y)
+      if(t<best){best=t;out=a}
+    }
+   }
+   return out
+ }
+ return {key,N,regions,objects,bins,bin,insert,remove,near,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost}
+}
+
+function distanceMap(N,links,deg,cost,X,Y,buckets,node){
+    const field=new Uint16Array(N);field.fill(65535)
+    buckets[0].push(node);field[node]=0
+    let pending=1,v=0
+    while(pending){
+      let bucket=buckets[v&31];if(!bucket.length){v++;continue}
+      let k=bucket.pop();pending--
+      if(field[k]!==v)continue
+      let w=v+cost[k]+2
+      for(let j=k*8,stop=j+deg[k];j<stop;j++){
+       let a=links[j],val=w+((X[a]!==X[k]&&Y[a]!==Y[k])?1:0)
+       if(field[a]>val){field[a]=val;buckets[val&31].push(a);pending++}
+      }
+    }
+  return field
+}
+// Optional, local route preparation. Never blocks offline file: use. No external
+// worker or assets required. An immediate cache miss uses the very same solver.
+function routeWarmup(sim){
+  if(typeof Worker==='undefined')return
+  const requests=[]
+  for(let f of Object.values(sim.frames)){
+    let {N,links,deg,cost,X,Y}=f.nav,p=f.p
+    let points=[...sim.active.filter(a=>a.f===f&&a.goal).map(a=>a.goal),
+      ...f.shops.flatMap(s=>[...s.queue,...s.wait,s.pickup,s.server&&s.home]),
+      ...p.portals.flatMap(s=>[s.out]),...f.returns.flatMap(v=>v.line),
+      ...p.desks.map(o=>o.seat),...p.walk,...p.pairs.flat(),...p.look,...p.seats]
+    let pending=new Set()
+    for(let q of points){
+      if(!q)continue
+      let node=f.route.anchor(q)
+      if(!f.nav.cache.has(node))pending.add(node)
+    }
+    requests.push({key:f.key,N,links,deg,cost,X,Y,nodes:[...pending]})
+  }
+  function workerTask(e){
+    let maps=e.data,buckets=Array.from({length:32},()=>[])
+    let index=0
+    function pump(){
+      for(let p of maps){
+        let {key,N,links,deg,cost,X,Y,nodes}=p
+        for(let n of nodes.slice(index,index+4)){
+          let field=distanceMap(N,links,deg,cost,X,Y,buckets,n)
+          postMessage({key,n,field},[field.buffer])
+        }
+      }
+      index+=4
+      if(maps.some(p=>index<p.nodes.length))setTimeout(pump,3)
+      else{postMessage(null);close()}
+    }
+    pump()
+  }
+  let url
+  try{
+    url=URL.createObjectURL(new Blob([distanceMap.toString(),'\nonmessage=',workerTask.toString()],{type:'text/javascript'}))
+    let worker=new Worker(url)
+    function end(){worker.terminate();URL.revokeObjectURL(url)}
+    worker.onerror=e=>{e.preventDefault();end()}
+    worker.onmessage=e=>{
+      if(!e.data){end();return}
+      const {key,n,field}=e.data,m=sim.frames[key].nav.cache
+      if(!m.has(n)&&m.size<610)m.set(n,field)
+    }
+    worker.postMessage(requests)
+  }catch(e){if(url)URL.revokeObjectURL(url)}
+}
+
+// The integration step is 125 ms. Reuse a bounded local search when a pedestrian
+// blocks the descending direction. Navigation and drawing never use screen pixels.
+const STEP=.125,bufferRadius=.537
+function routing(n){
+ const {ids,X,Y,grid,deg,links,near,free,line,nearest}=n
+ const mark=new Uint32Array(n.N),parent=new Int32Array(n.N),stack=new Int32Array(1984)
+ let stamp=0
+ function anchor(p){
+  if(p.node===undefined){
+   p.node=nearest(p[0],p[1],1.25,p[3])
+   if(p.node<0)throw Error('No approach '+p)
+  }
+  return p.node
+ }
+ function detour(a,start,f){
+  const goal=a.goal,base=f[start],radius= a.blocked>1.35?25:11
+  let end=start,head=0,tail=1,best=Infinity,escape=start,open=-10000
+  stack[0]=start;mark[start]=++stamp;parent[start]=-1
+  while(head<tail&&tail<1960){
+   let u=stack[head++]
+   for(let i=u*8,e=i+deg[u];i<e;i++){
+    let v=links[i];if(mark[v]===stamp)continue
+    mark[v]=stamp
+    let x=X[v],y=Y[v],dd=dsq(x-a.x,y-a.y)
+    if(dd>radius*radius*.08||dd<24&&near(x,y,a,.555))continue
+    if(u===start&&!line(a.x,a.y,x,y,.264,a.chair))continue
+    parent[v]=u;stack[tail++]=v
+    let score=f[v]+Math.sqrt(dsq(x-goal[0],y-goal[1]))*.25
+    let exitScore=Math.min(dd,7)-n.cost[v]*.9-(near(x,y,a,.81)?2:0)+.3*Math.sin((x+y)*5+a.seed)
+    if(exitScore>open){escape=v;open=exitScore}
+    if(score<best){best=score;end=v}
+   }
+   if((best<base-8&&head>65)||f[end]===0)break
+  }
+  if(a.blocked>=1.5&&best>base-1&&f[end]>0)end=escape
+  if(end===start)return null
+  let nodes=[]
+  for(let j=end;j!==start;j=parent[j])nodes.push(j)
+  return nodes
+ }
+ // Doorway priority. If the straight path is blocked for a full second,
+ // search behind as well as ahead and commit to a short sidestep.
+ function move(a){
+   if(a.pivotX==null||dsq(a.x-a.pivotX,a.y-a.pivotY)>.49){
+     a.pivotX=a.x;a.pivotY=a.y;a.jam=0;a.yielding=0
+   }else a.jam=(a.jam||0)+STEP
+   if(a.jam>1.25&&a.yielding<=0&&((a.id*13+Math.floor(8*a.jam))%11===0)){
+      let best=-1e4,bearing=0
+      for(let i=0;i<28;i++){
+        let w=TAU*(i/28)+.07*a.seed,x=a.x,y=a.y,score=0
+        for(let j=0;j<14;j++){
+          x+=.09*Math.sin(w);y+=.09*Math.cos(w)
+          if(!free(x,y,.265,a.chair)||near(x,y,a,bufferRadius))break
+          score+=1
+          if(free(x,y,.45))score+=.58
+          if(!near(x,y,a,.67))score+=.58
+        }
+        score+=Math.sin(i*123.3+a.seed*2.12)*.18
+        if(score>best){best=score;bearing=w}
+      }
+      if(best>.50){a.yielding=5+(a.id%4);a.bearing=bearing}
+   }
+
+   let g=a.goal,dx=g[0]-a.x,dy=g[1]-a.y,dist=Math.hypot(dx,dy),goal=anchor(g)
+   let chair=a.chair,field=a.field||(a.field=n.flow(goal))
+   let c=ids[grid(a.x,a.y)]
+   if(!(c>=0))c=nearest(a.x,a.y,1.25,chair)
+   if(c<0)throw Error('Stranded on grid '+[a.x,a.y,a.chair,a.id,a.state])
+   let d=field[c]+Math.min(1,dist)
+   if(d<a.best-.30){a.best=d;a.blocked=0}
+   else a.blocked+=STEP
+   let b=0,high=Math.min(dist,a.speed*STEP),doDirect=dist<1.35&&line(a.x,a.y,g[0],g[1],.258,chair)
+   if(dist<.00001)return true
+   if(a.blocked>=.5&&!a.via&&a.tryAt<=0&&dist>.215){
+     a.via=detour(a,c,field);a.tryAt=a.via?Math.min(6,.38*a.via.length+.25):.3
+   }
+   a.tryAt-=STEP
+   if(a.via){
+    while(a.via.length&&dsq(a.x-X[a.via.at(-1)],a.y-Y[a.via.at(-1)])<.026)a.via.pop()
+    if(!a.via.length||a.tryAt<0||a.frozen>1.125){a.via=null;a.tryAt=0}
+   }
+   if(!doDirect||a.via&&dist>.28){
+    let u=c
+    if(a.via){u=a.via.at(-1);if(u>=0)high=Math.min(high,Math.max(.055,Math.hypot(X[u]-a.x,Y[u]-a.y)))}
+    else if(field[c]>0){
+     for(let step=0;step<4;step++){
+      let dest=-1,score=Infinity
+      for(let i=u*8,e=i+deg[u];i<e;i++){
+        let v=links[i]
+        if(field[v]>=field[u])continue
+        let l=field[v]+n.cost[v]+.035*Math.hypot(X[v]-g[0],Y[v]-g[1])+.2*dsq(a.x-X[v],a.y-Y[v])
+        if(l<score){score=l;dest=v}
+      }
+      if(dest<0||step>0&&!line(a.x,a.y,X[dest],Y[dest],.272,chair))break
+      u=dest
+     }
+    }
+    dx=X[u]-a.x;dy=Y[u]-a.y;doDirect=false
+   }
+   b=Math.atan2(dx,dy)
+   let nextX=a.x,nextY=a.y,scale=high
+   let side=a.side
+   if(a.yielding>0){a.yielding--;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}
+   let offsets=doDirect&&dist<.45?[0,.50,-.50]:[0,.46,-.52,.92,-.99,1.43,-1.43,1.86,-1.92,2.33,-2.35,2.83,-2.86,3.14]
+   for(let i=0;i<offsets.length;i++){
+     let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
+     if(!free(x,y,.265,chair)||!free((a.x+x)*.5,(a.y+y)*.5,.261,chair))continue
+     let other=near(x,y,a,bufferRadius)
+     if(other){
+       if(i===0&&!a.via){
+        // Yield on the right for oncoming traffic. Never push a seated customer.
+        let cross=(other.x-a.x)*Math.cos(ang)-(other.y-a.y)*Math.sin(ang)
+        if(Math.abs(cross)>.09)side=cross<0?1:-1
+       }
+       continue
+     }
+     nextX=x;nextY=y;break
+   }
+   if(nextX===a.x&&nextY===a.y&&a.frozen>.25){
+     for(let i=0;i<18;i++){
+       let w=b+TAU*i/18,x=a.x+.041*Math.sin(w),y=a.y+.041*Math.cos(w)
+       if(free(x,y,.264,chair)&&!near(x,y,a,bufferRadius)){nextX=x;nextY=y;break}
+     }
+   }
+   let delta=dsq(nextX-a.x,nextY-a.y)
+   if(delta>1e-10){
+     a.a+=clamp(arc(Math.atan2(nextX-a.x,nextY-a.y)-a.a),-.74,.74)
+     a.x=nextX;a.y=nextY;n.insert(a)
+     a.frozen=0
+     if(a.exitChair>=0&&free(a.x,a.y,.273,-1)){a.exitChair=-1;a.chair=-1}
+   }else a.frozen+=STEP
+   return dsq(a.x-g[0],a.y-g[1])<1e-9
+ }
+ return {move,anchor}
+}
+
+// 층 자료(P.floors[층], D[층])만 보고 돈다. 층 이름으로 갈라지는 줄은 없음.
+// The service station owns its FIFO, pager slots, staff and pass.
+// A transfer removes an ID from the source grid before it can enter the other.
+function simulation(D,P,count=420,seed=121921,audit=false){
+ const random=rng32(seed),any=v=>v[Math.floor(random()*v.length)]
+ const frames={},active=[],roster=[],stats={done:0,customers:new Set(),sales:0,face:0,offers:0,times:{},events:{},recent:[],transfer:{},swept:0,maxPhase:{},offices:{},passports:0,sample:[],replans:{},freeze:0,jump:0,wall:0,touch:0,over1:0,stall:0,peakWait:0,invalid:0,peakBodies:0,peakStep:0,held:0,pending:0,badId:0,visits:0}
+ let time=0,acc=0,step=0,roles=0,clock=0
+ const minute=P.minutesPerSecond,inc=(dict,key)=>dict[key]=(dict[key]||0)+1
+ const gTime=k=>{
+  let [l,m,h]=P.times[k],r=random()
+  return (r<(m-l)/(h-l)?l+Math.sqrt(r*(h-l)*(m-l)):h-Math.sqrt((1-r)*(h-l)*(h-m)))/minute
+ }
+ function record(k,dt){
+  let slot=stats.times[k]||(stats.times[k]={n:0,total:0,lo:Infinity,hi:0})
+  slot.n++;slot.total+=dt*minute;slot.lo=Math.min(slot.lo,dt*minute);slot.hi=Math.max(slot.hi,dt*minute)
+ }
+ for(let key of Object.keys(P.floors).filter(k=>D[k])){
+   let p=P.floors[key],d=D[key],src={...d,items:d.items.concat(p.extras||[]),chairs:d.chairs.concat(p.chairs||[])}
+   let nav=buildNav(src,key)
+   let f=frames[key]={key,nav,src,p,b:!!p.counters.some(c=>c.food??c.sequence.includes('bell')),route:routing(nav),total:0,dirty:[],moves:[],jobs:[],pairs:[],line:[],shops:[],desks:[],open:[],returns:[],visits:[]}
+   for(let q of p.counters.flatMap(v=>[...v.queue,...v.wait,v.pickup,v.staff,v.home]).filter(Boolean).concat(p.desks.map(v=>v.staff))){
+     if(!q)continue
+     const j=nav.grid(q[0],q[1])
+     for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){
+       let i=nav.ids[j+y*nx+x];if(i<0)continue
+       const dd=dsq(nav.X[i]-q[0],nav.Y[i]-q[1])
+       if(dd<.3721)nav.cost[i]=Math.max(nav.cost[i],dd<.21?10:5)
+     }
+   }
+   f.shops=p.counters.map(o=>({...o,f,food:o.food??o.sequence.includes('bell'),retail:!(o.food??o.sequence.includes('bell')),fifo:[],approach:0,waiting:[],ready:[],order:null,pass:null}))
+   f.desks=p.desks.map(o=>({...o,f}))
+   f.pairs=p.pairs.map(pair=>({pair,list:[]}))
+   f.open=p.seats.map(q=>({q}));f.returns=p.returns.map(q=>{
+     let line=[q]
+     for(let j=1;j<P.returnCapacity;j++){
+        let z=q[1]-.76*j*Math.cos(q[2])
+        if(!nav.free(q[0],z,.285)||!nav.line(q[0],q[1],q[0],z,.269))break
+        line.push([q[0],z,q[2],-1])
+     }
+     return {q,fifo:[],line}
+   })
+   f.visits=p.look.map(q=>({q,room:q[4]}));f.rests=(p.rests||[]).map(q=>({q}));
+   f.rooms=[...new Set(f.visits.map(v=>v.room))].filter(r=>r!=null).map(room=>({room,n:f.visits.filter(v=>v.room===room).length,tills:f.shops.filter(o=>o.retail&&o.room===room)}))
+   f.stalls=f.shops.filter(o=>o.retail&&!f.rooms.some(r=>r.room===o.room))
+   f.moves=p.portals.map(o=>({...o,f}))
+   register6(f)
+ }
+ function spawn(a,f,p){
+   a.floor=f.key;a.f=f;f.total++;a.a=a.pa=a.ra=p[2];a.x=a.px=a.rx=p[0];a.y=a.py=a.ry=p[1]
+   a.chair=p[3]??-1;a.exitChair=-1;a.foot=null;a.four=null;a.pull4=null;a.motion4=null;a.actor4=null;a.goal=null;a.frozen=a.blocked=0;a.walk=0
+   f.nav.insert(a)
+ }
+ function make(f,role,q,s){
+   let a={id:roster.length+1,todo:1,role,shop:s?.id,station:s,pose:10,blend:1,state:'idle',due:Infinity,side:1,target:null,goal:null,task:null,seatH:.451}
+   dress(a,role,role==='chef'?'C':role==='server'?'B':'A',random)
+   spawn(a,f,q)
+   active.push(a);roster.push(a)
+   return a
+ }
+ function go(a,to,p,pose=10){
+   if(!p)throw Error(to+' missing')
+   a.state=to;a.goal=p;a.due=Infinity;a.pose=pose;a.target=null;a.best=Infinity;a.via=null;a.field=null
+   a.frozen=a.blocked=a.tryAt=0;a.depart=time;a.blend=1
+   if(a.chair<0&&p[3]>=0)a.chair=p[3]
+ }
+ function stop(a,k,pose=10,dt=null){
+   a.state=k;a.pose=pose;a.target=null;a.blend=1;a.goal=null;a.field=null;a.since=time
+   a.due=dt===null?Infinity:time+dt
+ }
+ function timed(a,k,pose,staff){
+   let s=gTime(k)
+   stop(a,k,pose,s);a.record=k
+   if(staff){
+     inc(stats.offices,staff.shop+'/'+k)
+     a.a=Math.atan2(staff.x-a.x,staff.y-a.y);staff.a=a.a+PI
+     let mid=[(a.x+staff.x)*.5,(a.y+staff.y)*.5,1.105]
+     let hand=['pay','bag','pickup'].includes(k)
+     stop(staff,'at_'+k,hand?(k==='pay'?20:12):15,s)
+     if(hand){
+      staff.target=a.target=mid
+      let x=staff.x-a.x,y=staff.y-a.y
+      stats.offers++
+      if(Math.cos(a.a-staff.a)<-.98&&(Math.sin(a.a)*x+Math.cos(a.a)*y)>.48&&Math.hypot(x,y)<1.76)stats.face++
+     }
+   }
+ }
+ function idleStaff(a){
+  stop(a,a.role==='chef'?'cook':'ready',a.role==='chef'?17:10)
+ }
+ function freeSlot(arr,nav,x,y,range=0,filter=null){
+   if(!arr.length)return null
+   let start=Math.floor(random()*arr.length),best=null,score=1e9
+   for(let i=0;i<arr.length;i++){
+     let v=arr[(start+i)%arr.length],p=v.q||v.seat||v
+     if(v.owner||filter&&!filter(v)||nav.near(p[0],p[1],null,.56))continue
+     if(!range)return v
+     let s=dsq(p[0]-x,p[1]-y)+random()*range
+     if(s<score){best=v;score=s}
+   }
+   return best
+ }
+ function book(a,v){a.slot=v;v.owner=a}
+ function release(a){if(a.slot){a.slot.owner=null;a.slot=null}}
+ function leaveChair(a){
+   if(a.chair>=0){a.exitChair=a.chair}
+ }
+ function walk(a){
+   let v=freeSlot(a.f.p.walk,a.f.nav,a.x,a.y,115, q=>dsq(q[0]-a.x,q[1]-a.y)>10)
+   if(!v){stop(a,'rest',10,.75+random());return}
+   book(a,v);go(a,'stroll',v,a.hasBag?21:10)
+ }
+ function look(a,room=null){
+  let v=freeSlot(a.f.visits,a.f.nav,a.x,a.y,room==null?100:26,q=>(room==null||q.room===room)&&dsq(q.q[0]-a.x,q.q[1]-a.y)>1.7)
+  if(!v)return false
+  book(a,v);go(a,'browse',v.q);return true
+ }
+ function consult(a){
+   let v=freeSlot(a.f.desks,a.f.nav,a.x,a.y,260)
+   if(!v)return false
+   book(a,v);go(a,'fitting',v.seat);return true
+ }
+ function chat(a){
+   let f=a.f
+   let s=f.pairs.find(t=>t.list.length===1&&t.list[0]!==a&&dsq(t.pair[1][0]-a.x,t.pair[1][1]-a.y)<310)
+   if(!s)s=f.pairs.find(t=>!t.list.length&&dsq(t.pair[0][0]-a.x,t.pair[0][1]-a.y)<260)
+   if(!s)return false
+   a.pair=s;go(a,'meet',s.pair[s.list.length]);s.list.push(a);return true
+ }
+ function queue(a,force,list=a.f.shops){
+   if(P.schedule==='day'&&((P.open+time*minute)%1440<P.open||(P.open+time*minute)%1440>=P.last))return false
+   let s=force,best=1e6
+   if(!s)for(let o of list){
+     if(o.fifo.length+o.approach>=o.queue.length)continue
+     let p=o.queue[o.fifo.length],q=Math.hypot(p[0]-a.x,p[1]-a.y)+(o.fifo.length+o.approach)*3.2+random()*14
+     if(q<best){s=o;best=q}
+   }
+   if(!s)return false
+   a.s=s;a.phaseJob=0;if(s.food)a.hasBag=false;a.chain=1
+   s.approach++;go(a,'approach',s.queue.at(-1))
+   return true
+ }
+ function nextInLine(s){
+   for(let i=0;i<s.fifo.length;i++){
+    let a=s.fifo[i];if(a===s.order)continue
+    let v=s.queue[i]
+    if(a.goal===v||dsq(v[0]-a.x,v[1]-a.y)<1e-9&&a.state==='line')continue
+    go(a,'queue',v)
+   }
+ }
+ function lineTick(s){
+   let a=s.fifo[0]
+   if(!s.order&&a?.state==='line'&&(!s.food||s.wait.some(p=>!p.owner))){
+     s.order=a
+     let k=s.sequence[0]
+     timed(a,k,k==='pay'?13:15,s.cash)
+   }
+   if(!s.pass&&s.ready.length){
+     let a=s.pass=s.ready.shift()
+     release(a);go(a,'collect',s.pickup)
+   }
+ }
+ function checkOut(a){
+   let s=a.s
+   s.order=null;s.fifo.shift();nextInLine(s)
+   if(!s.food){
+    a.hasBag=a.state==='bag';if(a.hasBag)stats.sales++
+    a.s=null;a.chain=0;return decide(a,'sold')
+   }
+   a.chain|=4
+   let q=s.wait.find(p=>!p.owner)
+   if(!q)throw Error('reserved pager lost')
+   book(a,q);go(a,'findBell',q)
+ }
+ function findSeat(a){
+  let v=freeSlot(a.f.open,a.f.nav,a.x,a.y,380)
+  if(!v){stop(a,'seatWait',14,1);return}
+  book(a,v);go(a,'toSeat',v.q,14)
+ }
+ function rackLine(o){
+  o.fifo.forEach((a,i)=>{
+    if(a.state==='giveBack')return
+    let q=o.line[i]
+    if(a.goal===q||a.state==='rackWait'&&dsq(a.x-q[0],a.y-q[1])<1e-8)return
+    go(a,'return',q,14)
+  })
+ }
+ function returnTray(a){
+   let inSeat=a.chair>=0&&a.exitChair<0
+   stop(a,'returnWait',inSeat?11:14)
+   a.f.dirty.push(a)
+ }
+ function dispatch(f){
+  // Wait at the reserved seat until an actual tray-return position is free.
+  // FIFO prevents one customer losing out on repeated random retries.
+  while(f.dirty.length){
+   let a=f.dirty[0],best=1e6,rack=null
+   for(let o of f.returns){
+    if(o.fifo.length>=o.line.length)continue
+    let q=o.line[o.fifo.length]
+    let score=Math.hypot(q[0]-a.x,q[1]-a.y)+2.8*o.fifo.length
+    if(score<best){best=score;rack=o}
+   }
+   if(!rack)return
+   f.dirty.shift()
+   if(a.slot){
+    if(random()<.8)requestService(a,'clean')
+    leaveChair(a);release(a)
+   }
+   a.rack=rack;rack.fifo.push(a);rackLine(rack)
+  }
+ }
+ function requestService(a,kind){
+   let f=a.f,seat=a.slot.q
+   let node=f.route.anchor(seat),q=[f.nav.X[node],f.nav.Y[node],0,-1]
+   if(sq(q,seat)<.55**2)return
+   q[2]=Math.atan2(seat[0]-q[0],seat[1]-q[1])
+   if(f.jobs.length<24)f.jobs.push({q,seat,kind,for:a.id,deadline:time+(kind==='clean'?66:32)})
+ }
+ function serverTick(a){
+   let f=a.f,s=a.station
+   while(f.jobs.length){
+     let j=f.jobs.shift()
+     if(time>j.deadline||j.kind==='serve'&&roster[j.for-1].state!=='eat')continue
+     if(f.nav.near(j.q[0],j.q[1],a,.55))continue
+     a.job=j;go(a,'serverWalk',j.q,j.kind==='serve'?14:10);return
+   }
+   if(dsq(a.x-s.home[0],a.y-s.home[1])>.1)go(a,'home',s.home)
+   else stop(a,'idle',17,1+random()*2)
+ }
+ function transfer(a,main,port){
+  let f=a.f,opts=f.moves.filter(q=>q.out&&(main==null||(q.type==='main')===main)&& !q.owner)
+  let best=Infinity,v=port
+  if(!v)for(let q of opts){
+    let k=dsq(a.x-q.out[0],a.y-q.out[1])+240*random()
+    if(k<best){best=k;v=q}
+  }
+  if(!v||v.owner)return false
+  book(a,v);go(a,'gate',v.out,a.hasBag?21:10);return true
+ }
+ function ride(a){
+   let f=a.f,q=a.slot,to=q.type!=='main'&&Object.keys(frames).find(k=>k!==f.key),main=!to
+   a.transit={from:f.key,port:q.id,type:q.type,to:to||f.key,id:a.id}
+   a.ride6=q.ride?{key:f.key,path:q.ride,at:time}:null
+   release(a);f.nav.remove(a);f.total--;a.floor=main?'OUT':'MOVE';a.f=null
+   stop(a,main?'outside':'ride',10,gTime(main?'outside':'ride'))
+   inc(stats.events,'depart_'+q.type)
+ }
+ function enter(a){
+   let t=a.transit,f=frames[t.to],q=f.moves.find(q=>q.id===t.port)
+   // 나간 사람은 다른 입구로 새 손님이 되어 들어온다.
+   if(t.to===t.from||!q?.into){let k=f.moves.filter(q=>q.into);q=k[~~(random()*k.length)]}
+   let p=q.into
+   if(f.nav.near(p[0],p[1],null,.705)){a.due=time+STEP;return}
+   if(t.to===t.from)dress(a,'guest','A',random)
+   if(t.id!==a.id||a.park)stats.badId++
+   spawn(a,f,p)
+   inc(stats.transfer,t.from+'>'+t.to+' '+t.type)
+   stats.recent.unshift([a.id,t.port,t.from,t.to,time]);stats.recent.length=Math.min(stats.recent.length,12)
+   if(stats.sample.length<30)stats.sample.push([a.id,t.port,t.from,t.to,time])
+   a.transit=null;a.chain=0;a.hasBag=false
+   if(f.p.auto)return decide(a,'arrive')
+   if(f.b&&queue(a))return
+   walk(a)
+ }
+ // 자동으로 뽑은 층: 들어옴 → 할 일 1~3가지(밥 · 한 매장 둘러보고 계산 · 간식 가판 · 긴 의자 · 이야기 · 거닐기) → 나감
+ function plan(a,why){
+   let f=a.f
+   if(why==='arrive'){a.todo=1+~~(random()*3);a.trip=null;a.ate=false}
+   if(a.trip){
+     let t=a.trip
+     if(t.left-->0&&look(a,t.room))return
+     a.trip=null
+     if(t.buy&&t.tills.length&&queue(a,null,t.tills))return
+   }
+   if(a.todo--<=0&&transfer(a,null))return
+   let food=f.shops.filter(o=>o.food),kinds=[['food',food.length&&!a.ate&&!a.hasBag?.46:0],['shop',f.rooms.length?.46:0],['stall',f.stalls.length?.10:0],['rest',f.rests.length?.07:0],['chat',f.pairs.length?.08:0],['walk',.05]]
+   for(let tries=0;tries<4;tries++){
+     let r=random()*kinds.reduce((n,k)=>n+k[1],0),k='walk'
+     for(const [n,w] of kinds){if((r-=w)<0){k=n;break}}
+     if(k==='food'&&queue(a,null,food)){a.ate=true;return}
+     if(k==='stall'&&queue(a,null,f.stalls))return
+     if(k==='chat'&&chat(a))return
+     if(k==='rest'){let v=freeSlot(f.rests,f.nav,a.x,a.y,200);if(v){book(a,v);go(a,'toBench',v.q,a.hasBag?21:10);return}}
+     if(k==='shop'){
+       let sum=f.rooms.reduce((n,q)=>n+Math.sqrt(q.n),0)*random(),room=f.rooms.at(-1)
+       for(const q of f.rooms)if((sum-=Math.sqrt(q.n))<0){room=q;break}
+       a.trip={room:room.room,tills:room.tills,left:1+~~(random()*4),buy:random()<.72}
+       if(look(a,room.room))return
+       a.trip=null
+     }
+     if(k==='walk')break
+   }
+   walk(a)
+ }
+ function decide(a,why){
+   release(a)
+   if(a.f.p.auto)return plan(a,why)
+   let f=a.f,r=random(),quota=(f.total-f.staff)/count,rate=clamp(.17+(quota-.5)*1.2,.02,.55)
+   if(why!=='arrive'&&r<rate&&transfer(a,false))return
+   if(!f.b&&random()<(why==='sold'?.25:.08)&&transfer(a,true))return
+   if(random()<.15&&chat(a))return
+   if(f.b){
+     if(why!=='meal'&&random()<.64&&queue(a))return
+   }else{
+     if(random()<.19&&consult(a))return
+     if(why!=='sold'&&random()<(why==='look'?.63:.30)&&queue(a))return
+     if(random()<.74&&look(a))return
+   }
+   walk(a)
+ }
+ function arrive(a){
+   let last=a.state
+   a.a=a.goal[2];a.goal=null;a.field=null;a.via=null;a.blocked=a.frozen=0;a.pivotX=null;a.yielding=0
+   let s=a.s
+   switch(last){
+    case 'approach':
+      s.approach--;go(a,'queue',s.queue[s.fifo.length]);s.fifo.push(a);break
+    case 'queue':stop(a,'line');break
+    case 'findBell':timed(a,'bell',19);break
+    case 'collect':timed(a,'pickup',20,s.cook);break
+    case 'toSeat':
+     timed(a,'eat',18);a.chain|=32
+     if(random()<.34)requestService(a,'serve');break
+    case 'return':if(a.rack.fifo[0]===a)timed(a,'giveBack',14);else stop(a,'rackWait',14);break
+    case 'meet':
+     stop(a,'waitPair',10,11)
+     if(a.pair.list.length===2&&a.pair.list.every(v=>v.state==='waitPair')){
+       let [u,v]=a.pair.list,dt=gTime('chat')
+       for(let m of [u,v]){stop(m,'chat',15,dt);m.record='chat'}
+     }
+     break
+    case 'browse':timed(a,'look',19);break
+    case 'toBench':timed(a,'sit',11);break
+    case 'fitting':timed(a,'consult',11,a.slot.agent);break
+    case 'stroll':timed(a,'view',10);break
+    case 'gate':ride(a);break
+    case 'serverWalk':{
+     let k=a.job.kind
+     if(k==='serve'&&roster[a.job.for-1].state!=='eat')return serverTick(a)
+     if(k==='clean'&&a.f.nav.near(a.job.seat[0],a.job.seat[1],a,.44))return serverTick(a)
+     timed(a,k,k==='serve'?12:17)
+     if(k==='serve')a.target=[a.job.seat[0],a.job.seat[1],.94]
+     break
+    }
+    case 'home':stop(a,'idle',17,.4+random());break
+    default:throw Error('unknown destination '+last)
+   }
+ }
+ function split(a){
+  if(!a.pair)return
+  let pair=a.pair;pair.list=pair.list.filter(b=>b!==a);a.pair=null
+  let b=pair.list[0]
+  if(b&&b.state!=='chat'){b.pair=null;pair.list=[];walk(b)}
+ }
+ function finished(a){
+   let s=a.s,k=a.state
+   if(a.record===k){record(k,time-a.since);a.record=null}
+   inc(stats.events,k)
+   if(k==='ride'||k==='outside')return enter(a)
+   if(a.role==='server')return serverTick(a)
+   if(a.role!=='guest')return idleStaff(a)
+   switch(k){
+    case 'order':a.chain|=2;return timed(a,s.sequence[1],13,s.cash)
+    case 'pay':if(!s.food)return timed(a,s.sequence[1],20,s.cash)
+    case 'bag':case 'help':return checkOut(a)
+    case 'bell':a.chain|=8;s.ready.push(a);return stop(a,'passWait',19)
+    case 'pickup':a.chain|=16;s.pass=null;a.s=null;return findSeat(a)
+    case 'seatWait':return findSeat(a)
+    case 'eat':if(!a.f.returns.length){leaveChair(a);if(a.chain&32){stats.done++;stats.customers.add(a.id)}a.chain=0;return decide(a,'meal')}return returnTray(a)
+    case 'giveBack':a.rack.fifo.shift();rackLine(a.rack);a.rack=null;if(a.chain===63){stats.done++;stats.customers.add(a.id)}
+       a.chain=0;return decide(a,'meal')
+    case 'consult':case 'sit':leaveChair(a);break
+    case 'waitPair':case 'chat':split(a);break
+   }
+   decide(a,k)
+ }
+ // A changed intention releases its resources. Log these separately from stalls.
+ function retry(a){
+   let k=a.state,s=a.s
+   inc(stats.replans,k)
+   if(k==='approach'){s.approach--;a.s=null;a.chain=0}
+   if(k==='queue'){s.fifo=s.fifo.filter(b=>b!==a);nextInLine(s);a.s=null;a.chain=0}
+   if(k==='meet')split(a)
+   if(k==='fitting'||k==='toSeat'||k==='toBench')leaveChair(a)
+   if(k==='collect'){return go(a,'collect',s.pickup)}
+   if(k==='findBell'){return timed(a,'bell',19)}
+   release(a)
+   if(k==='return'){let o=a.rack,place=o.fifo.indexOf(a);o.fifo.splice(place,1);rackLine(o);a.rack=null}
+   if(k==='return')return returnTray(a)
+   if(k==='toSeat'){
+     if(a.chair>=0&&a.f.nav.free(a.x,a.y,.26)){a.chair=a.exitChair=-1}
+     if(a.chair<0)return findSeat(a)
+   }
+   if(a.role==='server')return serverTick(a)
+   walk(a)
+ }
+ function tick(){
+   time=(++step)*STEP
+   for(let a of active){
+    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair
+    if(a.goal){
+      if(a.state==='findBell'&&a.blocked>.375&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.1225||a.state==='approach'&&dsq(a.x-a.goal[0],a.y-a.goal[1])<7.84||a.f.route.move(a))arrive(a)
+      else{
+        if(a.frozen>stats.freeze)stats.freeze=a.frozen
+        if(a.frozen===10)stats.stall++
+        if(a.blocked>6.75||a.frozen>3.25)retry(a)
+      }
+    }else if(a.due<=time)finished(a)
+   }
+   for(let f of Object.values(frames)){
+    for(let o of f.shops)lineTick(o)
+    if(f.returns.length)dispatch(f)
+    stats.peakBodies=Math.max(stats.peakBodies,f.total)
+   }
+   if(audit)check()
+ }
+ function check(){
+   let seen={};for(const k in frames)seen[k]=0
+   for(let a of active){
+     if(!a.f){if(a.park)stats.badId++;continue}
+     stats.visits++
+     seen[a.f.key]++
+     let n=a.f.nav
+     let delta=Math.hypot(a.px-a.x,a.py-a.y)
+     stats.peakStep=Math.max(delta,stats.peakStep)
+     if(!Number.isFinite(delta)||delta>.168)stats.jump++
+     if(!n.free(a.x,a.y,.25,a.chair)||!n.free((a.px+a.x)/2,(a.py+a.y)/2,.25,a.prevChair>=0?a.prevChair:a.chair)){if(stats.wall<3)console.log("wall",a.id,a.state,a.chair,a.prevChair,a.x,a.y,a.px,a.py);stats.wall++}
+     if(delta>0){
+       let h=n.bin(a.x,a.y)
+       for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){
+         let bin=n.bins[j]
+         for(let o of bin){
+          if(a===o||dsq(a.x-o.x,a.y-o.y)>.67)continue
+          const x=a.px-o.px,y=a.py-o.py,dx=a.x-o.x-x,dy=a.y-o.y-y
+          let t=clamp(-(x*dx+y*dy)/Math.max(1e-9,dx*dx+dy*dy))
+          if(dsq(x+t*dx,y+t*dy)<.25){if(stats.swept<2)console.log('sweep',a.id,o.id,a.state,o.state,Math.hypot(x,y),Math.hypot(a.x-o.x,a.y-o.y));stats.swept++}
+         }
+       }
+     }
+     if(n.near(a.x,a.y,a,.5)){stats.touch++;a.hit=(a.hit||0)+1;if(a.hit===9)stats.over1++}else a.hit=0
+     if(a.role==='guest'){
+       if(a.waitMode!==a.state){a.waitMode=a.state;a.waitClock=time}
+       stats.maxPhase[a.state]=Math.max(stats.maxPhase[a.state]||0,time-a.waitClock)
+       if(!a.origin||a.origin[2]!==a.floor||dsq(a.x-a.origin[0],a.y-a.origin[1])>.07)a.origin=[a.x,a.y,a.floor,time]
+       if(time-a.origin[3]>stats.held){stats.held=time-a.origin[3];stats.heldReason=[a.id,a.state,a.floor]}
+       if(['returnWait','passWait','rackWait','line'].includes(a.state)){
+         if(!a.waiting)a.waiting=time
+         if(time-a.waiting>stats.pending){stats.pending=time-a.waiting;stats.pendingReason=[a.id,a.state,a.floor]}
+       }else a.waiting=0
+     }
+     if(a.goal){
+       if(!a.lock||dsq(a.x-a.lock[0],a.y-a.lock[1])>.15)a.lock=[a.x,a.y,time]
+       if(time-a.lock[2]===30){stats.invalid++;if(audit===2&&stats.invalid<8)console.log('lock',a.id,a.state,a.x,a.y,a.goal.slice(0,2))}
+       stats.peakWait=Math.max(stats.peakWait,time-a.lock[2])
+     }else a.lock=null
+   }
+   for(const k in frames)if(seen[k]!==frames[k].total)stats.badId++
+ }
+ const ledger={get total(){return roster.length}}
+ function init(){
+   for(let f of Object.values(frames)){
+    for(let s of f.shops){
+      s.cash=make(f,s.id==='INFO'?'guide':'cash',s.staff,s);idleStaff(s.cash)
+      if(s.chef){s.cook=make(f,'chef',s.chef,s);idleStaff(s.cook)}
+      if(s.server!==false&&s.home){s.server=make(f,'server',s.home,s);s.server.due=2+random()*5}
+    }
+    for(let s of f.desks){s.agent=make(f,'beauty',s.staff,s);idleStaff(s.agent)}
+    f.staff=f.total
+   }
+   roles=active.length
+   for(let f of Object.values(frames)){
+    const many=Object.keys(frames).length>1,target=!many?count:f.b?Math.round(count*.53):count-Math.round(count*.53)
+    let left=target,guest=(q)=>{left--;return make(f,'guest',q)}
+    if(f.p.auto){// 문 연 뒤 한창때 모습에서 시작: 앉아 먹는 사람 · 둘러보는 사람 · 걷는 사람
+     for(let j=Math.floor(target*(f.b?.34:0));j>0&&left>0;j--){let v=freeSlot(f.open,f.nav,0,0);if(!v)break;let a=guest(v.q);book(a,v);a.ate=true;a.chain=63;stop(a,'eat',18,3+random()*gTime('eat'));a.since=-1}
+     for(let j=Math.floor(target*.3);j>0&&left>0;j--){let v=freeSlot(f.visits,f.nav,0,0);if(!v)break;let a=guest(v.q),q=f.rooms.find(r=>r.room===v.room);book(a,v);a.trip={room:v.room,tills:q.tills,left:~~(random()*3),buy:random()<.72};stop(a,'look',19,.25+random()*gTime('look'))}
+    }else
+    for(let s of f.shops){
+     let k=(count<100?+(s===f.shops[0])*2+1:f.b?3+~~(random()*3):s.id==='B5'?5:1+~~(random()*4))
+     for(let i=0;i<Math.min(s.queue.length,k)&&left>0;i++){
+      let a=guest(s.queue[i]);a.s=s;s.fifo.push(a);a.chain=1;stop(a,'line')
+     }
+     lineTick(s)
+    }
+    if(count>=100&&!f.p.auto){
+     for(let s of f.desks){
+      let a=guest(s.seat);book(a,s);timed(a,'consult',11,s.agent);a.preseated=true
+     }
+     for(let o of f.pairs.slice(0,f.b?7:12)){
+      let dt=.1+gTime('chat')
+      for(let p of o.pair){let a=guest(p);o.list.push(a);a.pair=o;stop(a,'chat',15,dt)}
+     }
+     let full=f.b?f.open:f.visits,slots=Math.floor(target*(f.b?.42:.35))
+     for(let j=0;j<slots&&left>0;j++){
+       let v=freeSlot(full,f.nav,0,0);if(!v)break
+       let a=guest(v.q);book(a,v)
+       if(f.b){stop(a,'eat',18,3+random()*gTime('eat'));a.since=-1}
+       else stop(a,'look',19,.25+random()*gTime('look'))
+     }
+    }
+    for(let portal of f.moves){
+      if(left<=0)break
+      if(!portal.into)continue
+      let a=guest(portal.into);walk(a)
+    }
+    while(left>0){
+      let i=~~(random()*f.nav.N),x=f.nav.X[i],y=f.nav.Y[i]
+      if(!f.nav.free(x,y,.39)||f.nav.near(x,y,null,.84))continue
+      let a=guest([x,y,random()*TAU]);decide(a,'arrive')
+    }
+   }
+ }
+ function interpolate(f,dt,alpha){
+   for(let a of active){
+    if(a.f!==f)continue
+    let x=lerp(a.px,a.x,alpha),y=lerp(a.py,a.y,alpha)
+    // The logical timetable is untouched. Begin rising before the reservation
+    // expires. No incoming queue state can zero a partly seated pose.
+    const seated=a.state==='eat'||a.state==='consult'||a.state==='sit'
+    // Two independent timelines: flex the spine before loading/unloading the seat.
+    // One timer drives both feet, hip, arms, head and the visual chair offset.
+    const arrival=seated?(a.since<0||a.preseated&&a.since===0||a.stool?99:Math.max(0,clock-a.since)):99
+    const leftSeat=a.stool?99:seated?Math.max(0,a.due-clock):99
+    const down=ramp4((arrival-.043)/1.12),up=ramp4((leftSeat-.126)/1.37)
+    const sit=a.stool?1:seated?Math.min(down,up):0
+    const foldDown=ease4(arrival/.55)*ease4((1.18-arrival)/.55)
+    const foldUp=ease4((1.64-leftSeat)/.535)*ease4((leftSeat-.06)/1.022)
+    a.fold5=seated?Math.max(foldDown,foldUp):0
+    a.free5=seated?Math.max(ease4((1.31-arrival)/.42),ease4((1.88-leftSeat)/.38)):0
+    a.left6=leftSeat;a.lift5=seated&&leftSeat<1.65
+    a.exit5=seated?foldUp:0
+    a.back5=seated?foldDown:0
+    if(!a.motion4||dt>.32||clock-a.motion4.t>.32)a.sit4=sit
+    else a.sit4+=clamp(sit-a.sit4,-1.14*dt,1.10*dt)
+    if(a.state==='returnWait'&&a.sit4<.01)a.pose=14
+    // A physical chair cannot share the standing footprint. Only the visual
+    // path ducks around its edge. The booked anchor and business clock stay put.
+    let j=a.chair>=0?a.chair:a.pull4?.index
+    if(j>=0){
+       let q=f.src.chairs[j],si=Math.sin(q[2]),co=Math.cos(q[2])
+       let dx=x-q[0],dz=y-q[1],edge=dx*co-dz*si,back=-dx*si-dz*co
+       let distance=Math.hypot(dx,dz)
+       if(distance<1.01){
+         if(!a.pull4||a.pull4.index!==j)a.pull4={index:j,side:edge<0?-1:1}
+         const o=a.pull4,s=a.sit4
+         if(seated&&s>.95)o.side=0
+         if(!o.side&&!seated&&a.goal)o.side=(a.goal[0]-x)*co-(a.goal[1]-y)*si<0?-1:1
+         const away=ease4((1.01-distance)/.33)
+         const side=o.side*away*ease4((.74-s)/.68)
+         const lateral=-side*.115
+         const depth=away*(.032+.36*ease4((.91-s)/.68))
+         o.dx=co*lateral-si*depth;o.dz=-si*lateral-co*depth
+         const around=f.b?side*ease4((back-.067)/.25)*Math.max(0,.19-Math.abs(edge))*ease4((edge*o.side+.12)/.12):0
+         x+=co*around;y-=si*around
+       }else a.pull4=null
+    }
+    updateMotion(a,x,y,dt,alpha,clock)
+    const c=a.motion4
+    const mode=beat6(a,clock)
+    if(a.state==='serve'&&a.job){
+       const guest=roster[a.job.for-1]
+       if(!guest.service6||guest.service6.start!==a.since)
+         guest.service6={start:a.since,end:a.due+.35,who:a}
+    }
+    if(c.mode!==mode){
+      c.poseStart=clock
+      c.duration=mode===22||mode===19?.25:mode===18||mode===16?.4:.30
+      if(!c.channels){
+        c.channels=Float64Array.from(poses[mode].flat())
+        c.from=c.channels.slice()
+      }else c.from.set(c.channels)
+      c.mode=mode
+    }
+    a.pose=mode
+    const t=ease4((clock-c.poseStart)/c.duration)
+    if(c.lastMix!==1||t!==1){
+      const p=poses[mode]
+      for(let j=4;j<16;j++)c.channels[j]=lerp(c.from[j],p[j>>2][j&3],t)
+    }
+    c.lastMix=t
+    if(a.target){
+       const dur=Math.max(.01,a.due-a.since),t=clamp(clock-a.since,0,dur),u=t/dur
+       const get=mode===20, transfer=a.state==='serve'?.81:.50
+       const meet=dur*transfer
+       const cue=clock-a.since+.104
+       const ready=Math.min(.18,(meet+.104)*.29)
+       if(!get){
+         a.release5=a.since+meet
+         a.both5=a.state.includes('pickup')
+         a.parcel5=a.state.includes('bag')
+       }
+       const hold=mode===20||a.state==='serve'?.035:.006
+       const exit=get?Math.min(.40,.44*dur):.225
+       // The trunk starts first. The object stays put through the shared frame.
+       a.turn5=ease4(cue/Math.min(.30,meet*.64))*ease4((meet+Math.min(.55,dur-meet)-t)/Math.min(.46,dur-meet))
+       const enter=ease4((cue-ready)/Math.max(.085,Math.min(.69,meet+.104-.107)-ready))
+       const retract=ease4((t-meet-hold)/exit)
+       a.offer5=enter*(1-retract)
+       a.blend=enter*(1-ease4((t-meet-.026)/exit))
+       a.handover=u
+    }else{
+       a.turn5=a.offer5=0
+       a.handover=0;a.blend=seated?a.sit4*(1-a.free5):1
+    }
+   }
+ }
+ function advance(dt,key='B1',draw=true){
+   if(!(dt>=0)||!isFinite(dt))return
+   acc+=dt
+   while(acc>=STEP){tick();acc-=STEP}
+   clock=Math.max(0,time+acc-STEP)
+   if(draw&&frames[key])interpolate(frames[key],dt,acc/STEP)
+ }
+ function report(){
+   return {...stats,customers:stats.customers.size,clock:time,roles,count,ledger,all:roster.length,distinct:new Set(roster.map(a=>a.id)).size}
+ }
+ init()
+ return {frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
+}
+
+// 움직임 계산(simulation) → 자세 계산(createRig) → 그림 부품(batch) 셋을 잇는 곳.
+// batch 는 makeBatch(T,cap) 로 바꿔 끼운다. 규격은 render.js 의 personBatch 위 글.
+const ACTS={10:'idle',11:'sit',12:'give',13:'card',14:'tray',15:'talk',16:'drink',17:'work',18:'eat',19:'browse',20:'take',21:'carry',22:'inspect'}
+function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=96,seed=121921,ground=0}={}){
+ let floor=Object.keys(P.floors)[0],sim,publicList=[],more={visible:0}
+ const batch=makeBatch(T,cap),palette=new Float32Array(ROW*batch.cap),solve=createRig()
+ const leases=new Map(),lod=new Map()
+ let lastFloor=''
+ const control={cap:4,mid:28,locked:null,latest:[],hide:false,focus:null}
+ const viewPos=new T.Vector3(),scene=new T.Scene(),projection=new T.Matrix4(),frustum=new T.Frustum(),test=new T.Sphere(new T.Vector3(),1.25)
+ scene.add(batch.mesh)
+ const ready=Promise.resolve().then(()=>{
+    sim=simulation(D,P,count,seed)
+    publicList=sim.roster.map(a=>({id:a.id,role:a.role,shop:a.shop||null,get floor(){return a.floor},get state(){return a.state},get x(){return a.f===sim.frames[floor]?a.rx:null},get z(){return a.f===sim.frames[floor]?a.ry:null}}))
+    sim.advance(0)
+    routeWarmup(sim)
+ })
+ function onFloor(id=floor){floor=id==='F1'?'1F':id;if(sim)sim.advance(0,floor);return floor}
+ function advance(dt){if(sim)sim.advance(dt,floor)}
+ function paint(renderer,camera,filter=null){
+   if(!sim)return
+   const begin=performance.now(),here=sim.frames[floor],ordered=[]
+   camera.updateMatrixWorld()
+   frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+   if(lastFloor!==floor){leases.clear();lod.clear();lastFloor=floor}
+   const logicalH=renderer.domElement.clientHeight||renderer.domElement.height/renderer.getPixelRatio()
+   // 원근 없는 카메라(게임)는 거리로 나누지 않는다. 화면 높이 1 m 가 몇 픽셀인지가 그대로 크기.
+   const e=camera.projectionMatrix.elements,ortho=e[15]===1,focal=.5*logicalH*e[5],now=sim.clock
+   if(here)for(const a of sim.active){
+      if(a.f!==here&&a.ride6?.key!==floor||filter&&!filter(a))continue
+      test.center.set(a.rx,.88+(a.lift6||0),a.ry)
+      if(!frustum.intersectsSphere(test))continue
+      const h=leases.get(a.id),prev=lod.get(a.id)??0
+      a.hold=h&&now<h.until&&prev===h.tier?h.tier:-1
+      const z=ortho?1:-viewPos.copy(test.center).applyMatrix4(camera.matrixWorldInverse).z
+      const px=1.72*focal*a.stature/Math.max(.1,z)
+      a.screenHeight=px
+      a.rank=(a.id===control.focus?1e6:px)*(prev===2?1.2:1)
+      if(ortho){// 다 같은 크기라 화면 가운데 사람부터 가까운 모양
+        viewPos.copy(test.center).applyMatrix4(projection);a.rank*=1.5-Math.min(1,Math.hypot(viewPos.x,viewPos.y)*.5)
+      }
+      a.tier=px>=(prev===2?240:280)?2:px>=(prev>0?80:96)?1:0
+      if(a.hold===2){a.tier=2;a.rank+=1e7}
+      if(a.hold===1&&a.tier===2)a.tier=1
+      ordered.push(a)
+   }
+   if(control.locked)ordered.splice(0,Infinity,...control.locked)
+   if(control.hide)ordered.length=0
+   ordered.sort((a,b)=>b.rank-a.rank||a.id-b.id)
+   if(ordered.length>batch.cap)ordered.length=batch.cap
+   const tiers=[0,0,0]
+   for(const a of ordered){
+     if(a.tier===2&&tiers[0]>=control.cap)a.tier=1
+     if(a.tier===1&&tiers[1]>=control.mid)a.tier=0
+     tiers[2-a.tier]++
+   }
+   ordered.sort((a,b)=>b.tier-a.tier||b.rank-a.rank||a.id-b.id)
+   for(const a of ordered){const prev=lod.get(a.id);if(prev!==a.tier&&(prev===2||a.tier===2))leases.set(a.id,{tier:a.tier,until:now+1.5-1e-8})}
+   lod.clear();for(const a of ordered)lod.set(a.id,a.tier)
+   control.latest=ordered
+   for(let i=0;i<ordered.length;i++){const a=ordered[i];solve(a,sim.clock,palette,i);if(a.lift6)for(let j=0;j<JOINTS;j++)palette[i*ROW+j*12+7]+=a.lift6;a.act=a.walk>.3?'walk':ACTS[a.pose]||'idle'}
+   const info=batch.update({people:ordered,tiers,palette,time:sim.clock,ground})
+   const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset,target=renderer.getRenderTarget()
+   renderer.autoClear=false;renderer.info.autoReset=false
+   renderer.render(scene,camera)
+   renderer.autoClear=auto;renderer.info.autoReset=reset
+   more={...info,prep,drawn:ordered.length,visible:here?.total||0}
+ }
+ function stats(){return {...more,floor,time:sim?.clock||0,guests:count,staff:sim?.roles,meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
+ const api={ready,onFloor,advance,get roster(){return publicList},stats}
+ return {api,paint,control,scene,palette,dispose(){batch.dispose?.()},resetLOD(){lod.clear();leases.clear()},get sim(){return sim},batch}
+}
+
+// 게임(a26)에 끼우는 곳. ?people=1 일 때만 이 묶음을 받는다(&n=손님 수, 기본 32).
+// packs/people.js 의 빈 Life20 자리에 들어가고, 주차장 차가 쓰는 adapter·garage 는 그대로 둔다.
+;(function(G,T){
+ const life=G.Life20,flags=new URLSearchParams(location.search)
+ if(!life||life.engine6||flags.get('people')!=='1')return
+ const rooms=new Map(),CAP=96
+ let live=null,off=false
+ function fail(e){off=true;live=null;console.warn('[사람] 껐습니다:',e&&e.stack||e)}// 사람만 꺼지고 백화점은 그대로
+ function open(key){
+  const q=G.PEOPLE_FLOOR?.[key];if(!q)return null
+  let e=rooms.get(key);if(e)return e
+  const staff=q.F.counters.reduce((n,c)=>n+1+ +!!c.chef+ +!!c.server,0)+q.F.desks.length
+  const want=Math.round(Number(flags.get('n'))||32),guests=Math.max(1,Math.min(CAP-staff,want))
+  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{cap:CAP,ground:q.ground,makeBatch:G.PEOPLE_BATCH||personBatch})
+  e.key=key;e.api.ready.then(()=>{e.on=true},fail)
+  for(const [k,old] of rooms){old.dispose();rooms.delete(k)}// 층 하나만 들고 있음
+  rooms.set(key,e);return e
+ }
+ life.engine6=true
+ life.onFloor=key=>{live=null;if(off||!key)return;try{live=open(key)}catch(e){fail(e)}}
+ life.advance=dt=>{if(!live?.on||!(dt>0))return;try{live.api.advance(dt)}catch(e){fail(e)}}
+ life.paint=(key,renderer,camera)=>{if(!live?.on||live.key!==key)return;try{live.paint(renderer,camera)}catch(e){fail(e)}}
+ life.outside=()=>{live=null}// 거리에서는 안 그리고 안 셈
+ const rest=life.stats
+ life.stats=()=>live?.on?{...rest(),...live.api.stats()}:rest()
+ Object.defineProperty(life,'roster',{get:()=>live?.on?live.api.roster:[]})
+ G.People6={get live(){return live},get off(){return off}}
+})(globalThis,THREE)
+
+})();

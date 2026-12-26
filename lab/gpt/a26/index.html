@@ -2722,6 +2722,8 @@ PACK26.boards26='bd1';PACK26.facility26=packV26('facility26')+'bd1';PACK26.commo
 /* 식탁 위 음식·깔개·잔: 손님을 넣기 전까지 전 층에서 비움. 다시 켜려면 false를 true로(시험은 주소 끝 ?food=1) */
 window.TABLE_FOOD=false||/[?&]food=1/.test(location.search)
 for(const k of ['market','commons','floor-1F','floor-2F','floor-3F','floor-4F','floor-5F','floor-6F','floor-7F','floor-8F','floor-9F','floor-10F','floor-11F','floor-12F','floor-13F','floor-14F','floor-15F','floor-16F','floor-17F','facility26','facility_up'])PACK26[k]=packV26(k)+'e9'/* 광수 12/23 지적 6가지 */
+/* 움직이는 사람: 자리 자료(packs/people-층.js)가 있는 층. ?people=1 이 없으면 빈 목록이라 아무것도 안 받음 */
+const PEOPLE26=new Set(/[?&]people=1(&|$)/.test(location.search)?['B1']:[]);PACK26.people6='p1';PACK26['people-B1']='p1'
 PACK26.mannequin26='26m3';PACK26['floor-4F']+='m3'/* 4층 마네킹 */
 PACK26['floor-6F']+='m3'/* 6층 마네킹 */
 PACK26['floor-2F']+='m3'/* 2층 마네킹 */
@@ -4430,7 +4432,8 @@ window.enterFloor=async function enterFloor(key){
    if(broad)floorPack.push('wide28')
    if(/^(?:B1|7F|1[0-7]F)$/.test(key))floorPack.push('tools26')/* 조리도구·위생도구·개수대 */
    const equip26=/^(B[1-5]|\d+F)$/.test(key);if(equip26)floorPack.push('facility_up','facility27')/* 방마다 일이 되게 채운 물건 */;if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
-   await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor()
+   if(PEOPLE26.has(key))floorPack.push('people6','people-'+key)/* 움직이는 사람: 주소에 ?people=1 일 때만 */
+   await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor(key)
    R6Health.watch('진열과 그림 준비')
    if(!cinema||parseInt(key)<=4)await R19Art.open(key)
    else if(window.R19Art?.loaded.some(n=>/^r19-(VM|B)/.test(n)))await R19Art.open('street')
