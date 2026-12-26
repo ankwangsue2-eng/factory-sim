@@ -7,7 +7,9 @@ out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE')
 JS='''async([key,ground])=>{const T=THREE,X0=255,Z0=-68,U=.05,W=1800,H=2120,lo=new Uint8Array(W*H).fill(255),hi=new Uint8Array(W*H),q=window.B5,A=.1,B=1.6
  const root=q.C?.scene||q.scene||S;let n=0,meshes=0,skip={};const M=new T.Matrix4(),I=new T.Matrix4(),v=new T.Vector3(),names={}
  const vis=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true}
- const roots=[root];if(root!==S)roots.push(S);const seen=new Set()
+ // 지하 층은 화면에 그릴 때 쓰는 장면이 따로 있어, 한 번 다시 그리게 하고 그때 그려진 장면을 모두 봄
+ const roots=[root];if(/^B/.test(key)){roots.length=0;const own=R.render,got=new Set();R.render=function(s,c){got.add(s);return own.call(this,s,c)};for(let i=0;i<4;i++){window.B5?.resize?.();dirty=true;await new Promise(r=>setTimeout(r,900))}delete R.render;if(R.render!==own)R.render=own;for(const s of got)if(s!==S)roots.push(s)}else if(root!==S)roots.push(S)
+ const seen=new Set(),kinds=roots.map(r=>[r.name||r.type,r.children.length])
  // 층 도면 틀(root)이 260,18 만큼 옮겨져 있을 수 있어 세상 좌표로 봄
  const put=(x,y,z)=>{const i=Math.floor((x-X0)/U),j=Math.floor((z-Z0)/U);if(i<0||j<0||i>=W||j>=H)return;const k=j*W+i,c=Math.max(0,Math.min(250,Math.round(y*100)));if(c<lo[k])lo[k]=c;if(c>hi[k])hi[k]=c}
  const cut=(P,h,s)=>{const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],u=(a[1]-h)*s,w=(b[1]-h)*s;if(u>=0)o.push(a);if(u>=0!==w>=0){const t=u/(u-w);o.push([a[0]+(b[0]-a[0])*t,h,a[2]+(b[2]-a[2])*t])}}return o}
@@ -26,7 +28,7 @@ JS='''async([key,ground])=>{const T=THREE,X0=255,Z0=-68,U=.05,W=1800,H=2120,lo=n
    }}})
  const cat=new Uint8Array(W*H*2);cat.set(lo);cat.set(hi,W*H);const gz=new Uint8Array(await new Response(new Blob([cat]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let s='';for(let i=0;i<gz.length;i+=8192)s+=String.fromCharCode(...gz.subarray(i,i+8192))
  const stalls=(q.C?.stalls26||[]).map(s=>({id:s.id,sex:s.sex,rect:s.rect,h:s.h}))
- return {b:btoa(s),n,meshes,names:Object.entries(names).sort((a,b)=>b[1]-a[1]).slice(0,40),stalls,rootAt:root.position?.toArray?.()}}'''
+ return {b:btoa(s),n,meshes,names:Object.entries(names).sort((a,b)=>b[1]-a[1]).slice(0,40),stalls,rootAt:kinds}}'''
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for fl in sys.argv[2:]:
