@@ -1,0 +1,2 @@
+4F ground 17 문 42 그림 13 4F ['portal195', 'doors', 'door', 'unit4'] ['root', 'report', 'bounds', 'draw', 'setDoor', 'goods', 'cleanup', 'steps26', 'sync', 'stock4', 'mannequin26']
+5F ground 21.5 문 37 그림 11 5F ['portal195', 'doors', 'door', 'unit5'] ['root', 'report', 'bounds', 'draw', 'setDoor', 'goods', 'cleanup', 'steps26', 'sync', 'store5', 'mannequin26']
