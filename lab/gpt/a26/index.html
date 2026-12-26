@@ -4203,7 +4203,8 @@ window.enterFloor=async function enterFloor(key){
    const equip26=/^(B[1-5]|\d+F)$/.test(key);if(equip26)floorPack.push('facility_up','facility27')/* 방마다 일이 되게 채운 물건 */;if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
    if(PEOPLE26.has(key))floorPack.push('people-body','people-props',...(UPPER26.has(key)?['people-upper']:[]),'people6',...(key==='B1'?['people-food']:[]),'people-'+key,...(/[?&]family=1(&|$)/.test(location.search)?['people-family','people-herd']:[]),...(/^(B1|[1-6]F)$/.test(key)?['people-touch-'+key]:[]))/* 움직이는 사람: 주소에 ?people=1 일 때만 */
    if(/^B[2345]$/.test(key)&&/[?&](people|cars)=1(&|$)/.test(location.search))floorPack.push('cars26',...(/[?&]people=1(&|$)/.test(location.search)&&!/[?&]carmove=0(&|$)/.test(location.search)?['people-body','people-props','people6']:[]))/* 차 25종: 주소에 ?people=1·?cars=1 일 때만 */
-   await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor(key);await globalThis.Life20.settle?.()
+   if(streetOn26&&/^[1-8]F$/.test(key))for(const p of ['people-body','people6','cinema6',...(parseInt(key)>=4?['garden6']:[])])if(!floorPack.includes(p))floorPack.push(p)/* 영화관·가운데 마당 사람: ?people=1 일 때만 */
+   await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;if(streetOn26&&/^[1-8]F$/.test(key))globalThis.Cinema6.install();globalThis.Life20.onFloor(key);await globalThis.Life20.settle?.()
    R6Health.watch('진열과 그림 준비')
    if(!cinema||parseInt(key)<=4)await R19Art.open(key)
    else if(window.R19Art?.loaded.some(n=>/^r19-(VM|B)/.test(n)))await R19Art.open('street')

@@ -51,6 +51,10 @@ jobs:
         with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
       - shell: bash
         run: mkdir out && node tools/people_floor.cjs ${{ matrix.floor }} --minutes 10 --seeds 3 --ci | tee out/걷기_${{ matrix.floor }}.txt
+      - if: always() && contains(fromJSON('["1F","4F","5F","6F","7F","8F"]'), matrix.floor)
+        # 영화관·가운데 마당 사람이 매장 사람과 부딪히지 않나(상영표 한 바퀴 10분)
+        shell: bash
+        run: node tools/people_center_check.cjs ${{ matrix.floor }} 600 | tee out/마당_${{ matrix.floor }}.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'f-${{ matrix.floor }}', path: out, retention-days: 3}

@@ -5514,7 +5514,7 @@ function createParty29(f,count,make,seed,kids=false){
      for(let k=0;k<size;k++){
        const d=(kind==='couple'?.61:.685)*positions[k],z=file?-.69*k:0
        const u=x+s*z+(file?0:c*d),v=y+c*z-(file?0:s*d)
-       if(!free(u,v,.323)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
+       if(!free(u,v,.323)||f.p.keep6?.some(q=>sq(q[0]-u,q[1]-v)<.85)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
        points.push([u,v,yaw,-1])
      }
      if(!ok)continue
@@ -5562,6 +5562,7 @@ function createParty29(f,count,make,seed,kids=false){
        const s=u*rx+v*ry,t=s>0?min(1,s/(rx*rx+ry*ry)):0
        const r=(o.ghost||o.cart7) ? .556 : o.basket7 ? .548 : .520
        if(sq(u-t*rx,v-t*ry)<r*r){
+         if(o.path6&&d>sq(u-rx,v-ry)+1e-5)continue // 정해진 길로 오는 사람(영화관·마당)에게서 멀어지는 걸음
          // 카트가 옆에 세워져 완충 간격 안에서 시작한 경우. 오래 막혔을 때만
          // 실제 접촉은 없고 선분 전체에서 거리가 계속 증가하는 한 걸음을 허용.
          if(a.jam29<=210||!(o.ghost||o.cart7)||s<=rx*rx+ry*ry||
@@ -5578,6 +5579,7 @@ function createParty29(f,count,make,seed,kids=false){
    if(b)turn(a,atan2(b.x-a.x,b.y-a.y),.34)
  }
  function drift(a,x,y,v,tol){
+   if(a.gave29===frame)return true// 이번 걸음은 이미 비켜 줌
    let u=x-a.x,w=y-a.y,d=sqrt(u*u+w*w)
    if(d<=tol&&frame>=a.evade29)return false
    if(f.wayHold?.(a)){a.jam29=0;return false}// 자동문이 덜 열렸으면 문 앞에서 기다림(문 담당의 doors.js)
@@ -5725,12 +5727,27 @@ function createParty29(f,count,make,seed,kids=false){
    trail(g)
    for(let i=1;i<L.length;i++)follow(g,i)
  }
+ // 영화관·마당 사람(packs/cinema6.js)은 정해진 때에 정해진 길로 옴. 그 앞길(1.6초 앞까지, path6)에 서 있으면 옆으로 비켜 줌
+ function giveWay(a){
+   let L=null;const h=bin(a.x,a.y)
+   for(let b=h-90;b<=h+90;b+=90)for(let k=b-1;k<=b+1;k++){const row=bins[k];if(row)for(const o of row)if(o.path6&&sq(o.x-a.x,o.y-a.y)<.42)(L||=[]).push(o)}
+   if(!L)return
+   let best=-1,w=0
+   for(let k=0;k<16;k++){
+     const q=k*PI/8,s=sin(q),c=cos(q);let room=0
+     for(let j=1;j<=5;j++){const x=a.x+s*.15*j,y=a.y+c*.15*j;if(!surface(x,y,.265))break;let m=.5;for(const o of L)m=min(m,sq(o.x-x,o.y-y));room+=m;if(j===1&&!safe(a,x,y,s*.15,c*.15)){room=-1;break}}
+     if(room>0&&a.gave29>frame-6&&cos(q-a.escape29)>.9)room+=.3// 비키던 쪽으로 마저
+     if(room>best){best=room;w=q}
+   }
+   if(best>0){a.escape29=w;a.evade29=frame+1;stats.giveWay=(stats.giveWay||0)+1;if(drift(a,a.x+sin(w),a.y+cos(w),1.25,0))a.gave29=frame}
+ }
  function step(stamp){
    frame=stamp
    for(let i=0;i<members.length;i++){
      const a=members[i]
      a.px=a.x;a.py=a.y;a.pa=a.a;a.stamp=frame;a.prevChair=-1;a.goal=null;a.look29=null;a.intent29='walk'
    }
+   for(let i=0;i<members.length;i++)giveWay(members[i])
    for(let j=0;j<groups.length;j++){
      const g=groups[(frame+j)%groups.length]
      run(g)
