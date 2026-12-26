@@ -3,7 +3,7 @@
    물건 합(장부) 그대로인가 · 계산 시간 · 줄 길이 · 연 계산대 수 · 손이 물건에 못 닿은 횟수 · 가장 오래 묶인 사람 */
 const fs=require('fs'),path=require('path'),SRC=path.join(__dirname,'../lab/people/src'),A26=path.join(__dirname,'../lab/gpt/a26/packs/')
 const [MIN=10,N=320,SEED=121921]=process.argv.slice(2).map(Number)
-const js=['body','attention','rig','shader','render','reach','touch','things','moving','hands','store6','push','foodhall','props6','nav','motion','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
+const js=['body','attention','rig','shader','render','reach','touch','things','moving','hands','store6','push','machine','foodhall','props6','nav','motion','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
 const E=new Function(js+'\nreturn {simulation,createTouch,carry6,createStore6,createFoodhall}')()
 const d=JSON.parse(fs.readFileSync(path.join(__dirname,'../lab/people/floors/B1.json'))),w={};new Function('window',fs.readFileSync(A26+'people-touch-B1.js','utf8'))(w)
 const store=E.createStore6(d.F,{ground:d.ground}),X=store.X;let tc;X.log=[]
