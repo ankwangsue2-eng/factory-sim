@@ -211,6 +211,14 @@ window.StreetFoot=(()=>{
    if(old<30&&p.z>=30&&abs(p.x-296.6)<.65)totals.out++
    if(s===1){p.route.shift();if(!p.route.length)p.end?.()}
   }
+  // 시간표 여정 사람(Day33)이 앞에 있으면 옆으로 천천히 비켜 지나감. ox,oz = 길에서 비킨 거리
+  let out26=null
+  function dodge(p,dt){
+   const L=out26;p.ox??=0;p.oz??=0;let wx=0,wz=0
+   if(L?.length&&p.kind!=='boarding'&&p.kind!=='alighting'){const s=sin(p.angle),c=Math.cos(p.angle);let near=3
+    for(const q of L){const dx=q.x-p.x,dz=q.z-p.z,go=dx*s+dz*c,lat=dx*c-dz*s;if(go<-.7||go>2.6||abs(lat)>.66||go>=near)continue;near=go;const m=lat>0?lat-.68:lat+.68;wx=c*m;wz=-s*m}}
+   const u=wx-p.ox,v=wz-p.oz,l=hypot(u,v),k=l?min(1,.42*dt/l):0;p.ox+=u*k;p.oz+=v*k;p.sx=u*k/max(dt,.001);p.sz=v*k/max(dt,.001)
+  }
   function doors(size,fr){
    const gates=window.CINEMA?.street?.doors
    if(!gates)return
@@ -245,7 +253,8 @@ window.StreetFoot=(()=>{
     frame=sim.frame
     for(const e of sim.events)if(e.type==='board'||e.type==='alight')passenger(e)
     onRoad()
-    for(const p of living)advance(p,dt)
+    {const D=globalThis.Day33;if(D?.journey&&size<=120&&frame%3===0)out26=D.journey.visible('OUT',D.minute)}
+    for(const p of living){advance(p,dt);dodge(p,dt)}
    }
    doors(size,fr)
    const list=[]
@@ -264,7 +273,9 @@ window.StreetFoot=(()=>{
    for(const p of list){
     const a=p.actor;a.tier6=tier;a.screenHeight=px*a.stature
     if(p.moved!==sim.frame){
-     people.move(a,p.x,p.y,p.z,p.angle,dt||1/30,sim.time,p.moving);p.moved=sim.frame
+     // 비키는 만큼 몸도 그쪽으로 조금 돎(옆으로 미끄러지지 않게)
+     const face=p.moving&&p.sx!=null?atan2(p.v*sin(p.angle)+p.sx,p.v*Math.cos(p.angle)+p.sz):p.angle
+     people.move(a,p.x+(p.ox||0),p.y,p.z+(p.oz||0),face,dt||1/30,sim.time,p.moving);p.moved=sim.frame
     }
     actors.push(a)
    }
