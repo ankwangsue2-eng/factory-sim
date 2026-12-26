@@ -11,7 +11,7 @@ function createCarts6(o){
  // 카트 네모(0.56×0.97)와 사람이 그 자리에 들어가나
  function rect(x,z,yaw,m=0){const s=sin(yaw),c=cos(yaw);for(const u of [-.2,0,.2])if(!nav.free(x+s*u,z+c*u,.272+m))return false;for(const u of [-.475,.475])for(const v of [-.26,.26])if(!nav.free(x+s*u+c*v,z+c*u-s*v,.02+m))return false;return true}
  const bodyOk=(x,z)=>nav.free(x,z,.252)
- const mates=(a,x,z,yaw,bx,bz)=>{const tight=S.time<a.cart7.pass7,lim=tight?.42:.51;const s=sin(yaw),c=cos(yaw),t=(p,q,r,px,pz)=>{const n=nav.near(p,q,a,.57);return n&&(!tight&&(n.ghost||n.cart7)||hypot(n.x-p,n.y-q)<(n.ghost||n.cart7?r:max(r,.506)))&&hypot(n.x-p,n.y-q)<hypot(n.x-px,n.y-pz)+1e-6};const k=a.cart7;return t(x,z,lim,k.x,k.z)||t(x+s*.27,z+c*.27,lim,k.x+sin(k.yaw)*.27,k.z+cos(k.yaw)*.27)||t(x-s*.2,z-c*.2,lim,k.x-sin(k.yaw)*.2,k.z-cos(k.yaw)*.2)||t(bx,bz,.54,k.bx,k.bz)}
+ const mates=(a,x,z,yaw,bx,bz)=>{const tight=S.time<a.cart7.pass7,lim=tight?.435:.51;const s=sin(yaw),c=cos(yaw),t=(p,q,r,px,pz)=>{const n=nav.near(p,q,a,.57);return n&&(!tight&&(n.ghost||n.cart7)||hypot(n.x-p,n.y-q)<(n.ghost||n.cart7?r:max(r,.506)))&&hypot(n.x-p,n.y-q)<hypot(n.x-px,n.y-pz)+1e-6};const k=a.cart7;return t(x,z,lim,k.x,k.z)||t(x+s*.27,z+c*.27,lim,k.x+sin(k.yaw)*.27,k.z+cos(k.yaw)*.27)||t(x-s*.2,z-c*.2,lim,k.x-sin(k.yaw)*.2,k.z-cos(k.yaw)*.2)||t(bx,bz,.54,k.bx,k.bz)}
  // 남이 피해 갈 자리표: 카트 코·꼬리(와 사람). 임자(master)는 자기 것을 안 봄
  function ghosts(k,a){for(const g of k.g){g.master=a||k.own||k;g.stamp=a?a.stamp:0}
   const s=sin(k.yaw),c=cos(k.yaw),P=a?[[k.x+s*.27,k.z+c*.27],[k.bx,k.bz]]:[[k.x+s*.24,k.z+c*.24],[k.x-s*.24,k.z-c*.24]]
@@ -219,14 +219,16 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
   if(r.in){const e=gate(r);yield* slide(a,e,-.8)}else if(!nav.free(a.x,a.y,.25)||nav.nearest(a.x,a.y,1.25)<0)yield* slide(a,back(r.edge,r.yaw,.8),-.7)
   r.busy=null;a.row7=null;a.slide7=false;a.tries7=0;a.trip=null;S.decide(a,'sold')}
  // ───── sim 이 물어보는 곳
+ // 카트를 세우는 순간부터는 카트 가운데가 아니라 손잡이 뒤의 몸으로 셈 → 그 자리에 남이 반 미터 안에 있으면 지나갈 때까지 카트를 잡고 기다림
+ const leavePark=a=>{const c=a.cart7,o=c&&nav.near(c.bx,c.bz,a,.68);if(o&&!o.ghost&&Math.min(hypot(o.x-c.bx,o.y-c.bz),hypot(o.px-c.bx,o.py-c.bz))<.51&&(a.parkWait=(a.parkWait||0)+1)<24){S.stop(a,'xParkWait',10,.25);return true}a.parkWait=0;const s=a.touch7;api.leave(a);if(!s)S.decide(a,'look');else S.go(a,'browse',[s.x,s.z,s.a,-1]);return true}
  api.arrive=(a,k)=>{
   if(k==='xCart'){run(a,take(a));return true}
-  if(k==='xPark'){const s=a.touch7;api.leave(a);if(!s){S.decide(a,'look');return true}S.go(a,'browse',[s.x,s.z,s.a,-1]);return true}
+  if(k==='xPark')return leavePark(a)
   if(k==='xGrab'){hold(a,a.park7);S.decide(a,'look');return true}
   if(k==='xCartBack'){run(a,put(a));return true}
   if(a.cart7)a.a=a.cart7.yaw
   return false}
- api.finished=()=>false
+ api.finished=(a,k)=>k==='xParkWait'&&leavePark(a)
  api.retry=(a,k)=>{stat.retry[k]=(stat.retry[k]||0)+1
   if(k==='xCart'){a.row7=null;a.trip=null;X.roam(a);return true}
   if(k==='xCartBack'){a.tries7=(a.tries7||0)+1;S.stop(a,'xWait',10,.8+1.6*S.random());return true} // 계산 뒤에는 마켓 안으로 되돌아가지 않음(계산대 길에서 마주 막힘)

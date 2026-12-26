@@ -764,7 +764,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
    release(a)
    if(k==='return'){let o=a.rack,place=o.fifo.indexOf(a);o.fifo.splice(place,1);rackLine(o);a.rack=null}
-   if(k==='return')return returnTray(a)
+   if(k==='return'){stop(a,'returnWait',14);a.f.dirty.unshift(a);return} // 비킨 자리를 바로 다시 받음. 줄 끝으로 보내면 쟁반을 든 채 반납대 앞을 막고 서서 모두가 못 지나감
    if(k==='toSeat'){
      if(a.chair>=0&&a.f.nav.free(a.x,a.y,.26)){a.chair=a.exitChair=-1}
      if(a.chair<0)return findSeat(a)
@@ -1123,7 +1123,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    return {...stats,customers:stats.customers.size,clock:time,roles,count,ledger,all:roster.length,distinct:new Set(roster.map(a=>a.id)).size}
  }
  X=ext?ext({D,P,frames,active,roster,stats,random,seed,go,stop,timed,decide,release,book,queue,nextInLine,checkOut,transfer,walk,look,untouch,idleStaff,freeSlot,inc,touch,can,gTime,get time(){return time},get clock(){return clock}}):null
- const W6=typeof createDoorways6==='function'&&Object.values(frames).some(f=>f.p.doors?.length)?createDoorways6({frames,active,riders,random,ground:GROUND6,stop,go,walk,release,free:(a,q)=>a.f.nav.nearest(a.x,a.y,1.25)>=0&&!a.f.nav.near(a.x,a.y,a,.5)}):null // 문(doors.js)
+ const W6=typeof createDoorways6==='function'&&Object.values(frames).some(f=>f.p.doors?.length)?createDoorways6({frames,active,riders,random,lift,ground:GROUND6,stop,go,walk,release,free:(a,q)=>a.f.nav.nearest(a.x,a.y,1.25)>=0&&!a.f.nav.near(a.x,a.y,a,.5)}):null // 문(doors.js)
  if(W6)for(const f of Object.values(frames))f.wayHold=W6.hold
  X?.setup();init();X?.init()
  food?.start({frames,active,roster,go,stop,make,rackLine,queue,release,leaveChair})
