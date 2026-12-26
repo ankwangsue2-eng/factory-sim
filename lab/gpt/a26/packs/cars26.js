@@ -343,6 +343,11 @@ function brain(){
    let i=q.findIndex(t=>t.k0==='vanish');if(i>=0&&p.car.ev){const e=p.car.ev,o=inside(e);q.splice(i,0,hold(e,L=>L.splice(1,1)),{k0:'line',x:o.x,z:o.z,v:.95})}
    i=q.findIndex(t=>t.k0==='emerge');if(i>=0){const e=q[i].e;q[i].e=inside(e);q.splice(i+1,0,{k0:'line',x:e.x,z:e.z,v:.95});q.splice(i,0,hold(e,L=>{L[1].e=e;L.splice(2,1)}))}}}
  // 유도 직원: 손님이 직접 세우는 층마다 셋. 들어오는 길에서 가까운 갈림길 모퉁이 보행로에 서서, 오는 차에게 갈 쪽을 가리킴
+ // 직원이 서도 둘레 보행로가 끊기지 않나(0.55 m 를 빼고도 3 m 안 걷는 자리가 한 덩어리)
+ function passable(f,k){const {CG,NX}=PK,r=Math.ceil(3/CG),id=(i,j)=>k+i+NX*j,free=(i,j)=>Math.hypot(i,j)<=r&&f.E[id(i,j)]&&Math.hypot(i,j)*CG>.55
+  let n=0,s=null;for(let i=-r;i<=r;i++)for(let j=-r;j<=r;j++)if(free(i,j)){n++;s??=[i,j]}if(!s)return false
+  const q=[s],seen=new Set([s.join()]);for(let h=0;h<q.length;h++)for(const [a,b]of [[1,0],[-1,0],[0,1],[0,-1]]){const i=q[h][0]+a,j=q[h][1]+b,t=i+','+j;if(!seen.has(t)&&free(i,j)){seen.add(t);q.push([i,j])}}
+  return q.length>n*.97}
  const guides=[],near=(a,b)=>Math.atan2(Math.sin(b-a),Math.cos(b-a))
  function post(){let id=9900000;const {CG,GX,GZ,NX,NN}=PK
   for(const f of S.floors){if(!f.fi)continue;const L=f.d.in,l=f.lines[L.line],ex=l.x+l.ux*L.a,ez=l.z+l.uz*L.a,got=[]
@@ -351,8 +356,11 @@ function brain(){
     let b=null,bs=1e9;for(let a=0;a<f.n;a++){const k=f.at[a];if(f.walk[k]!==1)continue;const x=GX+(k%NX+.5)*CG,z=GZ+(Math.floor(k/NX)+.5)*CG,d=Math.hypot(x-mx,z-mz);if(d<3||d>9.5||d>bs)continue
      // 둘레 0.4 m 가 모두 보행로이고, 횡단보도·출입문·승강기에서 1.2 m 넘게 떨어진 곳
      let ok=true;const m=Math.ceil(1.2/CG);for(let i=-m;i<=m&&ok;i++)for(let j=-m;j<=m;j++){const h=Math.hypot(i,j)*CG,w=f.walk[k+i+NX*j];if(h<1.2&&w===2||h<.4&&w!==1){ok=false;break}}
-     if(ok&&f.d.doors.every(o=>Math.hypot(o.x-x,o.z-z)>2.4)){b={x,z};bs=d}}
-    if(!b)continue;got.push(b);const none={id:0,slot:0,stall:{f,id:'-'},people:[],state:'-',kind:0}
+     if(ok&&f.d.doors.every(o=>Math.hypot(o.x-x,o.z-z)>2.4)&&passable(f,k)){b={x,z};bs=d}}
+    if(!b)continue;got.push(b)
+    // 걷는 사람이 직원 자리를 돌아가게 그 둘레를 비싼 길로 침
+    for(let a=0;a<f.n;a++){const k=f.at[a],h=Math.hypot(GX+(k%NX+.5)*CG-b.x,GZ+(Math.floor(k/NX)+.5)*CG-b.z);if(h<.9)f.cost[a]+=h<.55?120:40}
+    f.fields.clear();const none={id:0,slot:0,stall:{f,id:'-'},people:[],state:'-',kind:0}
     const p={id:++id,car:none,seat:0,f:null,home:f,x:b.x,z:b.z,yaw:0,v:0,pace:1.2,stuck:0,walked:0,mk:-1,cw:null,pose:'away',bag:false,inside:false,role:'유도 직원',hx:b.x,hz:b.z,face:Math.atan2(mx-b.x,mz-b.z),act:0,aim:0}
     p.todo=[{k0:'emerge',e:{x:b.x,z:b.z,yaw:p.face+Math.PI}},{k0:'until',f:stand}];p.todo.r26=true;S._.peds.push(p);guides.push(p)}}}
  const stand=p=>{p.v=0;return false}
@@ -386,14 +394,16 @@ function brain(){
     else if(k.up[i]&&p.f&&p.pose!=='away'){k.up[i]=0;tell({type:'down',car:c.id,seat:i,floor:c.stall.f.key,bag:!!p.bag})}}
    if(k.was!==c.state){if(c.state==='out')tell({type:'leaving',car:c.id,floor:c.stall.f.key});k.was=c.state}}
   for(const id of known.keys())if(!now.has(id)){known.delete(id);tell({type:'left',car:id})}}
+ // 미리 세워 둔 차는 나갈 길이 있는지 먼저 봄. 없으면 목록에서도 빠짐
+ const road=c=>{if(c.valet)return can(c);if(c.id<500000||c.ok)return true;const w=c.stall.way.find(w=>w[0]===c.kind&&w[1]===c.mode&&S._.pathOut(c.kind,c.stall,w,1));if(w){c.way=w;return c.ok=true}c.fixed=true;return false}
  function trip(q){const c=S._.cars.find(c=>c.id===q.car)||S._.street.find(c=>c.id===q.car),re=o=>postMessage({trip:{re:q.re,...o}})
   if(q.cmd==='list')return re({cars:S._.cars.filter(c=>c.n&&!c.ghost&&!c.fixed&&(c.state==='away'||c.valet&&c.state==='stored'&&c.gone)&&!(c.back<S.time+60)).map(c=>{if(!c.look)dress(c);return card(c)})})
   if(q.cmd==='book'){const k=KIND[q.key]===undefined?of(names.filter(n=>KIND[n]>=0&&n!=='ev6')):q.key,o={stay:1e12,kind:KIND[k],need:q.need||'x',floor:q.floor||floorFor(),n:Math.max(1,Math.min(5,q.n||2))},a=o.floor==='B2'?take2(o):q.trunk?S.arrive({...o,mode:0})||S.arrive(o):S.arrive(o);if(!a)return re({ok:false,why:'지금 받을 자리 없음'});a.look=look(k);if(q.paint!==undefined)a.look.paint=q.paint;a.trip=1;return re({ok:true,...card(a)})}
   if(!c)return re({ok:false,why:'그 차가 없음'})
   const off=c.state==='away'||c.valet&&c.state==='stored'&&c.gone,coming=c.state==='in'||c.state==='settle'||c.state==='unload'||c.state==='bay'||c.valet&&(c.state==='move'||c.state==='rest')&&!c.called
-  if(q.cmd==='hold'){if(!off&&!coming)return re({ok:false,why:'이미 돌아오는 중'});c.trip=1;c.stay=1e12;if(off)c.back=1e12;return re({ok:true,...card(c)})}
+  if(q.cmd==='hold'){if(!off&&!coming)return re({ok:false,why:'이미 돌아오는 중'});if(!road(c))return re({ok:false,why:'나갈 길 없음'});c.trip=1;c.stay=1e12;if(off)c.back=1e12;return re({ok:true,...card(c)})}
   if(q.cmd==='back'){if(!off)return re({ok:false,why:coming?'아직 다 올라가지 않음':'이미 돌아오는 중'})
-   if(c.valet?!can(c):!c.ok&&c.id>500000&&!(c.ok=c.stall.way.some(w=>w[0]===c.kind&&w[1]===c.mode&&S._.pathOut(c.kind,c.stall,w,1)&&(c.way=w))))return re({ok:false,why:'나갈 길 없음'})
+   if(!road(c))return re({ok:false,why:'나갈 길 없음'})
    c.trip=2;c.give=Array.from({length:c.n},(_,i)=>+(q.bags?.[i]||0));c.evBack=q.lift||null;c.back=S.time+(q.after||0);return re({ok:true,...card(c)})}
   re({ok:false,why:'모르는 말'})}
  const go=dt=>{trips();ready();guest(dt);ride();direct(dt);find();split();valet();assign();greet();queue();S.step(dt)}

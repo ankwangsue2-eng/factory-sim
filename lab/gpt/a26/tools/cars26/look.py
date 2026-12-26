@@ -10,9 +10,9 @@ UA='Mozilla/5.0 (Linux; Android 16; SM-S938N) AppleWebKit/537.36 (KHTML, like Ge
 # 이름: [찾는 조건(a 사람, c 그 사람 차), 폭 m, 장 사이 ms]
 BAG="a.carry6&&a.carry6.some(q=>q.how==='hand')"
 W={'찾기':{'화면짚기':['a.act26===8',7,240],'기둥보기':['a.act26===9',11,240],'열쇠깜빡이':['a.act26===2&&a.v26<.05&&c',0,240],'유도손짓':['a.act26===3',7,240]},
- '짐':{'트렁크에싣기':['a.mode26===4&&c&&c.trunk>.95&&'+BAG,9,1500],'타기':['a.mode26===2&&c',9,450],'칸에서나감':['OUT',16,1300]},
- '여정':{'걸어옴':['MINE&&a.v26>.5&&a.mode26===0',9,500],'싣기':['MINE&&a.mode26===4&&c&&(c.trunk>.95||c.doors.some(d=>d>.5))',9,1500]}}
-if fl!='B2':W['짐']['뒷자리에싣기']=['a.mode26===4&&c&&c.trunk<.02&&c.doors.some(d=>d>.5)&&'+BAG,9,1500]
+ '짐':{'트렁크에싣기':['a.mode26===4&&c&&c.trunkTo>.95&&'+BAG,9,1500],'타기':['a.mode26===2&&c',9,450],'칸에서나감':['OUT',16,1300]},
+ '여정':{'걸어옴':['MINE&&a.v26>.5&&a.mode26===0',9,500],'싣기':['MINE&&a.mode26===4&&c&&(c.trunkTo>.95||c.doors.some(d=>d>.5))',9,1500]}}
+if fl!='B2':W['짐']['뒷자리에싣기']=['a.mode26===4&&c&&!c.trunkTo&&c.doors.some(d=>d>.5)&&'+BAG,9,1500]
 want=dict(W[what]);err=[];exe=os.environ.get('CHROME_EXE')
 FIND="""w=>{const T=B5.traffic,mine=window.MINE26;for(const [n,test]of w){
   if(test==='OUT'){for(const c of T.stage.cars.values())if(c.live&&(c.lampRaw&8||c.lampRaw&3)&&Math.abs(c.v)>.2&&Math.abs(c.v)<.9&&Math.abs(c.y)<.05&&[...T.people].length)return [n,c.x,c.z,c.yaw,c.x,c.z];continue}
@@ -37,6 +37,7 @@ with sync_playwright() as w:
     for i in range(6):p.wait_for_timeout(ms);S.paste(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=88))).convert('RGB').resize((390,844)),(i%3*390,i//3*844))
     S.save(f'{out}/{fl}_차_{n}.jpg',quality=85);print(n,'미리 돌린 뒤',k*.5,'초',[round(v,1) for v in g[1:]],flush=True)
     if not want:break
-  if what=='여정':print(p.evaluate("()=>JSON.stringify(LOG26.filter(m=>m.car===MINE26))"))
+  if what=='여정':
+    p.evaluate('async()=>{for(let i=0;i<600&&!LOG26.some(m=>m.type==="left"&&m.car===MINE26);i++)await B5.traffic.skip(2)}');print(p.evaluate("()=>JSON.stringify(LOG26.filter(m=>m.car===MINE26))"))
   print('못 찾음',list(want),'오류',err);b.close()
 sys.exit(1 if want or err else 0)

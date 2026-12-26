@@ -40,10 +40,10 @@ const list=call({cmd:'list'}).cars;console.log('쉬는 차 목록',list.length,J
 const FLS=['B3','B4','B5','B2'],LIFT={};for(const f of S.floors)LIFT[f.key]=f.ev.map(e=>e.n)
 const add=(r,fl,n,how)=>{if(!r.ok){console.log('못 받음',fl,how,r.why);return}G.push({car:r.car,fl,n,how,step:0,t:S.time})}
 for(let i=0;i<3;i++)for(const f of FLS.slice(0,3)){const n=1+(i+f.charCodeAt(1))%4;add(call({cmd:'book',floor:f,n}),f,n,'새로 옴')}
-for(const f of FLS){const c=list.find(c=>c.floor===f&&c.n>1);const r=call({cmd:'hold',car:c.car});add(r,f,c.n,'서 있던 차')}
+for(const f of FLS){for(const c of list.filter(c=>c.floor===f&&c.n>1)){const r=call({cmd:'hold',car:c.car});if(r.ok){add(r,f,c.n,'서 있던 차');break}}}
 let vt=0;const miss=[];for(let i=0;i<+MIN*240;i++){h({data:i%2?{tick:.25}:{step:.25}});take()
  if(vt<3&&i%480===0){const r=call({cmd:'book',floor:'B2',n:2});if(r.ok){vt++;add(r,'B2',2,'발렛')}}
- for(const g of G){const L=LOG[g.car]||[];if(g.step===0&&(g.how==='서 있던 차'||L.filter(e=>e.type==='up').length===g.n)&&S.time>g.t+60){const lift=LIFT[g.fl][1],r=call({cmd:'back',car:g.car,bags:[2,1],lift});if(r.ok){g.step=1;g.back=S.time;g.lift=lift}else if(r.why!=='아직 다 올라가지 않음')miss.push(g.car+' '+r.why)}
+ for(const g of G){const L=LOG[g.car]||[];if(g.step===0&&(g.how==='서 있던 차'||L.filter(e=>e.type==='up').length===g.n)&&S.time>g.t+60){const lift=LIFT[g.fl][1],r=call({cmd:'back',car:g.car,bags:[2,1],lift});if(r.ok){g.step=1;g.back=S.time;g.lift=lift}else if(r.why!=='아직 다 올라가지 않음'){miss.push(g.car+' '+r.why);g.step=9}}
   if(g.step===1){const c=S._.cars.find(c=>c.id===g.car);if(c){for(const p of c.people){if(p.pose==='load')g.load=c.trunk>.9?'트렁크':g.load||'뒷자리'}}if(L.some(e=>e.type==='left')){g.step=2;g.end=S.time}}}}
 for(const g of G){const L=LOG[g.car]||[],n=t=>L.filter(e=>e.type===t).length,ok=g.step===2&&n('down')===g.n&&n('leaving')===1&&n('left')===1&&g.load&&(g.how==='서 있던 차'||n('parked')===1&&n('up')===g.n);if(!ok)miss.push(g.car);console.log(ok?'됨':'안 됨',g.fl,g.how,'일행',g.n,'돌아오기 시작~나감',g.end?(g.end-g.back).toFixed(0)+'초':'-','짐',g.load||'-',ok?'':JSON.stringify(L.map(e=>e.type))+' '+S._.cars.find(c=>c.id===g.car)?.state)}
 console.log('손님',G.length,'안 됨',miss.length,miss.join(' '),'· 다른 차 들어옴',S.stats.in,'나감',S.stats.out);process.exit(miss.length?1:0)
