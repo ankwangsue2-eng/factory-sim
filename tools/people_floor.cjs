@@ -110,6 +110,9 @@ if(N===16)for(const s of S.unit.deck.seats){
  chairs.push({id:s.id,x:260+x,z:18-y,a:atan2(s.facing[0],-s.facing[1]),w:min(.49,o.size[0]),d:min(.56,o.size[1]),h,
  room:o.area,area:o.area,kind:o.kind,label:o.label,staff:s.staff,surface:s.surface,actual:h,src:'plan'})
 }
+// 8층 하늘 마당과 쉼터 두 곳(중정 카페 코어 지붕): 게임이 그린 모양에서 바닥·난간·턱·의자를 읽음
+const sky=N===8?require('./people_sky.cjs')(A26):null
+if(sky){if(sky.check.far>40)throw Error('쉼터 바닥 높이가 그린 모양과 다름 '+sky.check.far+'칸, '+sky.check.worst);sky.chairs.forEach((c,i)=>chairs.push({...c,id:'하늘'+i,room:'하늘 마당',kind:'chair',actual:c.h,src:'plan'}))}
 // 침대 발치 쿠션과 나머지 본체를 분리한다. 발치 한 자리만 의자 점유 예외를 받는다.
 if(upper)for(const q of items)if(/^bed1?$/.test(q.kind)){
  const d=.48,off=(q.d-d)/2
@@ -210,6 +213,13 @@ const PLAY={start:(w,n)=>({camera:6,wave:4,showClothes:9,tryShoes:13.2,taste:7,b
 const JYP=(()=>{const s=fs.readFileSync(path.join(A26,'index.html'),'utf8'),i=s.indexOf('window.JYP_DATA=');return json(s,s.indexOf('{',i))})(),ringOf=r=>r.map(p=>[260+p[0],18-p[1]]),outer=upper&&N>=13?ringOf(S.plan.plate[0]):N?ringOf(JYP.outer):null
 // 가운데 뚫린 중정: 1층(영화관)과 4층(마당)만 바닥이 있음
 if(upper)UPPER.bounds(S,N,JYP,cores,ringOf)
+if(sky){ // 중정 뚫린 곳에서 데크(x 22.5~57.5, y 52~62)와 쉼터(y 40~52)를 뺌. 중정 유리벽은 아치 다리 폭(x 32.5~47.5)만 트임
+ for(let i=cores.length;i--;)if(cores[i].t==='court')cores.splice(i,1)
+ const cut=(p,k,at,side)=>p.flatMap((a,i)=>{const b=p[(i+1)%p.length],u=(a[k]-at)*side>=0,v=(b[k]-at)*side>=0,t=(at-a[k])/(b[k]-a[k]);return [...(u?[a]:[]),...(u!==v?[[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]]:[])]}),C=JYP.inner,R=sky.data.roofs,box=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]],n=cut(C,1,39.9,1)
+ for(const p of [cut(C,1,39.9,-1),cut(n,0,22.45,-1),cut(n,0,57.55,1),box(22.45,R[0][0]-.05,39.9,51.95),box(R[0][1]+.05,R[1][0]-.05,39.9,51.95),box(R[1][1]+.05,57.55,39.9,51.95)])cores.push({t:'court',p:ringOf(p)})
+ C.forEach((a,i)=>{const b=C[(i+1)%C.length];if(max(a[1],b[1])<51)return;const cutX=[0,1,...[32.5,47.5].map(x=>(x-a[0])/(b[0]-a[0])).filter(t=>t>0&&t<1)].sort((p,q)=>p-q),on=t=>[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])]
+  for(let k=1;k<cutX.length;k++){const p=on(cutX[k-1]),q=on(cutX[k]),x=(p[0]+q[0])/2;if(x>32.5&&x<47.5&&p[1]>60)continue;solid.push(seg(260+p[0],18-p[1],260+q[0],18-q[1],.06,'wall'))}})
+}
 else if(N>1&&N!==4)cores.push({t:'court',n:'중정',p:ringOf(JYP.inner)})
 // 9~12층은 계단처럼 남쪽이 짧아짐: 바닥판(plate)이 끝난 남쪽은 아래층 지붕이라 못 걸음(지붕 위에 사람이 서 있던 것, 12/26)
 if(upper&&N>=8&&N<=12){const y0=min(...S.plan.plate.flat().map(q=>q[1]));cores.push({t:'cut',n:'지붕',p:ringOf([[-20,-60],[100,-60],[100,y0+.05],[-20,y0+.05]])})}
@@ -219,6 +229,7 @@ if(strict){
 }
 // 4층 마당: 나무 화분·긴 의자·무대·카페 탁자와, 바닥보다 높은 잔디 언덕·비탈은 게임이 그린 모양 그대로 막음
 const yard=N===4?require('./people_yard.cjs')(A26).map(([x,z,w,d,h])=>['solid',r3(x),r3(z),r3(w),r3(d),0,r3(h),'','yard']):[];solid.push(...yard)
+if(sky)solid.push(...sky.solid.map(([x,z,w,d,h])=>['solid',r3(x),r3(z),r3(w),r3(d),0,r3(h),'','sky']))
 const dn={limits,boundary:outer||[[262,-62],[338,-62],[338,32.5],[262,32.5]],items:[...solid,...rows],cores:cores.map(c=>c.p),chairs:chairRows,anchors:[...tills.map(q=>front(q,q.d/2+.4)),...evs.flatMap(d=>[1,-1].map(s=>[d.x+d.tz*s*.9,d.z-d.tx*s*.9]))]}
 // ───────────────────────── 3. 엔진의 걷는 격자로 자리 고르기
 const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','family6','party','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
@@ -476,7 +487,7 @@ const gear=N?[]:[...items,...S.objs.filter(v=>v[1].kind==='recy').map(([id,o])=>
 const data={v:1,floor:FL,guests:GUESTS,hash:signature,ground:N===0?.022:N===1?.036:S.plan.h,
  D:{limits,boundary:dn.boundary,items:outItems,cores:dn.cores.map(p=>p.map(v=>v.map(r3))),chairs:chairRows.map(c=>[c[0],c[1],round(c[2]*1e4)/1e4,-1,c[4],c[5]]),anchors:dn.anchors.map(p=>p.map(r3))},
  rooms:roomNo,
- F:{auto:1,...(scenes?{upper:scenes}:{}),...(retail?{retail:true}:{}),...(strict?{entrance:roomNo.map(id=>widths[id]||1)}:{}),roomNames:roomNo,counters:counters.map(c=>({...c,room:rn(c.room)})),seats,rests,desks:desks.map(d=>({...d,room:rn(d.room)})),look:look.map(l=>[...l.slice(0,4),rn(l[4])]),pairs,walk,portals,returns,...(gates.length?{gates}:{}),...(gear.length||retail?{gear}:{}),...(hosts.length?{hosts:hosts.map(h=>({...h,room:rn(h.room)}))}:{}),patrol,...(ways.length?{doors:ways}:{})}}
+ F:{auto:1,...(sky?{rise:sky.rise}:{}),...(scenes?{upper:scenes}:{}),...(retail?{retail:true}:{}),...(strict?{entrance:roomNo.map(id=>widths[id]||1)}:{}),roomNames:roomNo,counters:counters.map(c=>({...c,room:rn(c.room)})),seats,rests,desks:desks.map(d=>({...d,room:rn(d.room)})),look:look.map(l=>[...l.slice(0,4),rn(l[4])]),pairs,walk,portals,returns,...(gates.length?{gates}:{}),...(gear.length||retail?{gear}:{}),...(hosts.length?{hosts:hosts.map(h=>({...h,room:rn(h.room)}))}:{}),patrol,...(ways.length?{doors:ways}:{})}}
 data.P={minutesPerSecond:.8,open:630,last:1170,close:1200,schedule:'continuous',returnCapacity:6,
  times:{...JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/data/places.json'))).times,eat:[120,200,300],sit:[8,16,32],chat:[6,12,22],ride:[4,5,6]}}
 console.log(`[${FL}] 걷는 칸 ${nav.N} (${Date.now()-t0} ms) · 계산대 ${counters.length}곳(밥집 ${counters.filter(c=>c.food).length}) · 먹는 의자 ${seats.length} · 쉬는 자리 ${rests.length} · 구경 자리 ${look.length}/${shows.length}가구 · 드나드는 곳 ${portals.length} · 퇴식 ${returns.length} · 거닐기 ${walk.length} · 이야기 ${pairs.length}`)
