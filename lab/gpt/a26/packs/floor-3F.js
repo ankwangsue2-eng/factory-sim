@@ -520,7 +520,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    if(abs(k-2.34)<.01)fill=.87+.14*N.y+.118*dot(N,vec3(.31,.12,.61));
    if(k==0.&&localPos.y>.009)fill*=.84+.16*smoothstep(.0,.22,localPos.y);
    if(abs(k-10.)<.01){a=.335*pow(st.y,3.4);fill=1.;}
-   if(k<0.)a=-k;
+   if(k<0.){a=-k;if(${GLASS26.test('tint')}){paint=${GLASS26.rgb};fill=1.;a=a>.34&&a<.5?a:${GLASS26.a};}} // 유리 한 가지(glass26.js). .34~.5 = 유리 테
    if(abs(k-2.27)<.012){
     vec3 V=normalize(cameraPosition-vec3(260.,12.0,18.)-localPos);
     vec3 Rg=reflect(-V,N);

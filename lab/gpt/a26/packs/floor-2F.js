@@ -525,7 +525,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    if(abs(k-2.34)<.01)fill=.87+.14*N.y+.118*dot(N,vec3(.31,.12,.61));
    if(k==0.&&localPos.y>.009)fill*=.84+.16*smoothstep(.0,.22,localPos.y);
    if(abs(k-10.)<.01){a=.335*pow(st.y,3.4);fill=1.;}
-   if(k<0.)a=-k;
+   if(k<0.){a=-k;if(${GLASS26.test('tint')}){paint=${GLASS26.rgb};fill=1.;a=a>.34&&a<.5?a:${GLASS26.a};}} // 유리 한 가지(glass26.js). .34~.5 = 유리 테
    if(abs(k-2.28)<.005){
     vec3 V=normalize(cameraPosition-vec3(260.,6.,18.)-localPos);
     float l=pow(max(0.,dot(N,normalize(V+vec3(-.25,.6,.77)))),9.);
@@ -541,19 +541,6 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
     float facet=.73+.25*N.y+.28*abs(Rg.x)+.115*cos(dot(N,vec3(41.,24.,17.)));
     paint=paint*facet+(.06+.29*rim)*vec3(.70,.92,1.)+hit*vec3(1.,.91,.73);
     fill=1.;
-   }
-   if(k<-.699&&k>-.74){
-    vec3 V=normalize(cameraPosition-vec3(260.,6.0,18.)-localPos);
-    float edge=1.-smoothstep(0.,.033,min(min(st.x,1.-st.x),min(st.y,1.-st.y)));
-    float cosine=abs(dot(N,V));
-    float f=pow(1.-cosine,3.);
-    float u=st.x*.94+st.y*.19+.115*V.x-.085*V.z;
-    float light=1.-smoothstep(.016,.086,abs(u-.795));
-    light+=.85*(1.-smoothstep(.002,.017,abs(u-.28)));
-    float lower=1.-smoothstep(.021,.146,st.y);
-    paint=mix(vec3(.643,.795,.819),vec3(.984,.987,.967),min(1.,.4*edge+light+.35*N.y));
-    fill=.98;
-    a=(k>-.712?.058:.039)+.156*f+.291*edge+.095*light+.06*lower;
    }
 
    if(k>4.5&&k<5.5){vec2 t=abs(st-.5)*2.; float d=length(max(t-.59,vec2(0.)));a=(k>5.1?.29:.42)*(1.-smoothstep(.035,.409,d));paint=vec3(.145,.082,.051);}

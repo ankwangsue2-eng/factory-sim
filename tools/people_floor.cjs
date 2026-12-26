@@ -376,7 +376,7 @@ function pip([x,z],r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){con
 const CINEMA=N>1?'[]':(()=>{const s=read('commons'),i=s.indexOf('function escalator20(zone){'),src=s.slice(i,s.indexOf('const pair=lifts18.runs(',i)),zone=N?'main':'gate'
  return `(()=>{const audit={escalators:[]},layer=()=>{},tally=()=>{};let R;${src.replace('function escalator20(zone){','{const zone='+JSON.stringify(zone)+';')};R=rows}const f=lifts18.runs(THREE,'${FL}',R,{k:.8824}).stats.floor;return f.map(m=>({...m,x:m.x+260,z:m.z+18,run:R.find(r=>m.id.startsWith(r.id+'.')),low:m.id.endsWith('아래')}))})()`})()
 const LIFT=(()=>{/* 승강기·에스컬 */const three=fs.readFileSync(path.join(A26,'B5/src/three.js'),'utf8'),plaza=read('plaza'),env={console,Math,Map,Set,performance};env.window=env.globalThis=env.self=env;vm.createContext(env)
- vm.runInContext('var module,exports,define;'+three,env);vm.runInContext(plaza.slice(plaza.indexOf('function lifts18('),plaza.indexOf('window.Show18=(()=>{')),env)
+ vm.runInContext('var module,exports,define;'+three,env);vm.runInContext(read('glass26'),env);vm.runInContext(plaza.slice(plaza.indexOf('function lifts18('),plaza.indexOf('window.Show18=(()=>{')),env)
  return JSON.parse(vm.runInContext(`(()=>{const L=lifts18(THREE,'${FL}',new THREE.Group());return JSON.stringify({marks:[...L.way1910.floor,...(${CINEMA})],shafts:L.shafts,lanes:L.lanes.map(({treads,...o})=>o)})})()`,env))})()
 const rp=p=>p.map(r3)
 for(const h of LIFT.shafts)for(const f of h.faces){

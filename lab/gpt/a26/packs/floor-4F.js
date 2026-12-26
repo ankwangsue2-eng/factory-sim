@@ -222,7 +222,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    if(abs(k-2.34)<.01)fill=.87+.14*N.y+.118*dot(N,vec3(.31,.12,.61));
    if(k==0.&&localPos.y>.009)fill*=.84+.16*smoothstep(.0,.22,localPos.y);
    if(abs(k-10.)<.01){a=.335*pow(st.y,3.4);fill=1.;}
-   if(k<0.)a=-k;
+   if(k<0.){a=-k;if(${GLASS26.test('tint')}){paint=${GLASS26.rgb};fill=1.;a=a>.34&&a<.5?a:${GLASS26.a};}} // 유리 한 가지(glass26.js). .34~.5 = 유리 테
    if(k>4.5&&k<5.5){vec2 t=abs(st-.5)*2.; float d=length(max(t-.59,vec2(0.)));a=.42*(1.-smoothstep(.035,.409,d));paint=vec3(.145,.082,.051);}
    if(k>5.5&&k<6.5){vec2 cell=abs(fract(st*vec2(19.,47.))-.5);a=.105+.49*smoothstep(.42,.49,max(cell.x,cell.y));paint=tint.rgb;}
    if(k>6.5&&k<7.5){a=.33*pow(max(.0001,1.-length(st-.5)*2.),1.6);paint=tint.rgb;}

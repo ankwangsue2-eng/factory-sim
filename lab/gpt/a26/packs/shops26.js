@@ -105,8 +105,7 @@ void main(){
  f*=mix(.86,1.,smoothstep(0.,.28,P.y));
  #ifdef CLEAR
   if(k>8.5){a=dye.r;c=vec3(.145,.082,.051);f=1.;}
-  else{float e=pow(1.-abs(dot(n,V)),3.),s=1.-smoothstep(.02,.09,abs(fract((P.x+P.z)*.55+P.y*.3+V.x*.4)-.5));
-   c=mix(vec3(.66,.80,.82),vec3(.98),.5*s+.3*n.y);f=1.;a=.055+.17*e+.07*s;}
+  else{c=${window.GLASS26?.rgb};f=1.;a=${window.GLASS26?.a};}
  #else
   if(k>4.5){f=1.05;}
   else if(k>3.5){f*=.97+.03*pow(1.-abs(dot(n,V)),2.);}

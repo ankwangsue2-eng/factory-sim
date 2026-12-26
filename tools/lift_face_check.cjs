@@ -7,7 +7,7 @@
 const fs=require('fs'),vm=require('vm'),R=(process.env.R||require('path').join(__dirname,'..'))+'/lab/gpt/a26/'
 const c={console,Math,performance};c.window=c.self=c.globalThis=c;vm.createContext(c)
 vm.runInContext('var module,exports,define;'+fs.readFileSync(R+'B5/src/three.js','utf8'),c)
-let s=fs.readFileSync(R+'packs/plaza.js','utf8');s=s.slice(s.indexOf('\nfunction lifts18('));s=s.slice(0,s.indexOf('\nwindow.Show18='))
+vm.runInContext(fs.readFileSync(R+'packs/glass26.js','utf8'),c);let s=fs.readFileSync(R+'packs/plaza.js','utf8');s=s.slice(s.indexOf('\nfunction lifts18('));s=s.slice(0,s.indexOf('\nwindow.Show18='))
 vm.runInContext(s+'\n;window.lifts18=lifts18',c)
 const T=c.THREE,LV=process.argv.slice(2),all=LV.length?LV:['B5','B4','B3','B2','B1',...Array.from({length:17},(_,i)=>i+1+'F')]
 const DARK=new Set(['3e4248','474b50','39393a','3f4042'])

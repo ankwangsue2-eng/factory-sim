@@ -380,7 +380,8 @@ function kit11(mode){
   return memo('M'+(c?.isColor?c.getHexString():c)+'/'+o,()=>new T.MeshLambertMaterial({color:linear11(c),opacity:o,transparent:o<1,depthWrite:o>=1,side:T.DoubleSide}))
  }
  function glow(c,p=.8){return memo('G'+c+'/'+p,()=>new T.MeshBasicMaterial({color:linear11(c).multiplyScalar(p+.2),side:T.DoubleSide}))}
- function glass(c='#cfe3e8',o=.25){return mtl(c,o)}
+ // 유리는 한 가지(glass26.js). 색을 받아도 안 씀: 불투명 가림(투명도 .5 위)만 받은 색 그대로
+ function glass(c,o=0){return o>=.5?mtl(c,o):memo('GLASS26',()=>GLASS26.mat(T))}
  function box(x,y,h,w,d,H,c,a=0,o=1){
   let m=new T.Mesh(geo('cube',()=>new T.BoxGeometry()),mtl(c,o));m.scale.set(w,H,d);m.position.set(x,h+H/2,-y);m.rotation.y=a;m.userData.block=true;return add(m)
  }
@@ -774,7 +775,7 @@ async function pack11(C,keep,exterior=false){
    if(m.map&&m.transparent&&!m.blending)continue
    if(m.isMeshStandardMaterial&&exterior)continue
    if(o.userData.articulated)moving.add(o)
-   let q=m.map?'tex'+m.map.uuid+(m.blending||0):m.transparent?'glass':(m.isMeshBasicMaterial||m.isMeshStandardMaterial)?'lamp':'solid'
+   let q=m.map?'tex'+m.map.uuid+(m.blending||0):m.userData.glass26?'glass26':m.transparent?'glass':(m.isMeshBasicMaterial||m.isMeshStandardMaterial)?'lamp':'solid'
    if(o.userData.wc193)q='wc193.'+q
    if(o.userData.cinemaSeat){
     let k=o.userData.cinemaSeat
@@ -1404,7 +1405,7 @@ function buildEntry(C,street=false){
  for(let [x,y] of [[36.6,-11.73],[43.4,-11.73],...(street?[]:[[37.5,-7.79],[40,-7.79],[42.5,-7.79]])]){
   box(x,y,2.67,1.9,.25,.3,dark);box(x,y,2.659,1.79,.13,.012,'#241f1e')
   for(let j=-1;j<=1;j++)box(x,y+j*.043,2.65,1.72,.014,.015,buff)
-  box(x,y,0,1.79,.012,2.64,C.glass('#ffb070',.04))
+  box(x,y,0,1.79,.012,2.64,C.mtl('#ffb070',.04))
  }
  C.obstacle(40,-12,4.2,4.2)
  cyl(40,-12,3,2.1,.5,ash,48)
@@ -6518,7 +6519,7 @@ function terrace195A(C){
 // C #20 · windward deck and roof share the 8F threshold, with a real shaft.
  const arc=(a,r,H=0)=>[40+r*cos(a),69.65+r*sin(a),H],segments=96
  const n=segments, A=2*PI/n
-  const rimGlass=new T.MeshStandardMaterial({vertexColors:true,roughness:.05,metalness:0,side:T.DoubleSide,transparent:true,opacity:.2,depthWrite:false}) /* 난간·통로 유리: 불투명 민트색 판 → 맑은 유리(12/25) */
+  const rimGlass=GLASS26.mat(T) /* 난간·통로 유리: 불투명 민트색 판 → 맑은 유리(12/25) */
  const duskMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
  const nightMat=duskMat.clone()
  const capH=34.81-datum-finish
@@ -9106,7 +9107,11 @@ function section12(C,level){
     }else{flushRails();wall(...at(x,y,a,0,sign*.127),a,l+.004,.246,limestone,0,true)} // 겉면 = 밖의 벽선에서 4 mm 안(낮은 유리·메움과 같은 면에서 깜빡이지 않게). 전에는 바깥 1 cm 안, 중정 1.4 cm 밖
    }
    flushRails()
-   if([8,9,10,16].includes(f)&&p===data.plate[0])for(const r of window.COURT26_OPEN.rails(f))lifts18.guard(C,r,h+.008)
+   // 중정 쪽 = 바닥부터 처마 밑까지 통유리(12/26). 밖과 같은 목록이라 자리·칸·문이 같음. 벽 낮춰 보기에서는 벽처럼 낮아짐
+   if([8,9,10,16].includes(f)&&p===data.plate[0])for(const q of window.COURT26_OPEN.glaze(f))for(const [v,m,name] of [[q.frame,C.mtl(GLASS26.frame),'중정 통유리 · 틀'],[q.glass,C.glass(),'중정 통유리']]){
+    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals()
+    const e=new T.Mesh(g,m);e.name=name;C.add(e);e.userData.wall18={x:q.x,y:q.y,a:q.a,outer:true}
+   }
    // 열린 중정 쪽 앞 끝: 밖은 비스듬한 지붕 테가 내려와 개구부 위를 막음(이마). 안에도 같은 밑선으로 세움. 16층은 벽을 1.2 m까지만 그려 해당 없음(12/25)
    if([8,9,10].includes(f)&&p===data.plate[0])for(const span of window.COURT26_OPEN.spans(f)){
     const low=q=>q[2]-window.JYP_DATA.rim-h,T26=window.COURT26_OPEN.H,path=[]
@@ -14564,7 +14569,7 @@ function cafe12(C,opts={}){
  if(yardGlass27.length){ // 바깥 모습의 카페 유리벽: 한 장으로 묶은 맑은 유리
   const p=[];for(const [a,b,y,z,H] of yardGlass27)for(const [x,q] of [[a,z],[b,z],[b,z+H],[a,z],[b,z+H],[a,z+H]])p.push(x,q,-y)
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3))
-  const o=new T.Mesh(g,new T.MeshBasicMaterial({color:0xeef6f4,transparent:true,opacity:.12,depthWrite:false,side:T.DoubleSide}));o.name='카페 유리벽 · 바깥 맑은 유리';C.add(o,true)
+  const o=new T.Mesh(g,GLASS26.mat(T));o.name='카페 유리벽 · 바깥 맑은 유리';C.add(o,true)
  }
  C.cafeLight(0,0,30)
  C.tally('cafeInside',seats.filter(q=>!q.outdoor).length)

@@ -12,7 +12,7 @@ const cut=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Erro
 vm.runInContext('(()=>{const D=JYP_DATA,LV=D.levels,RIM=D.rim,AR=D.arch;'+cut(B,'const OPEN26=window',',openCourt26=[];')+'})()',w)
 vm.runInContext(cut(C,'const fitLine26=','window.fitLine26=fitLine26')+';window.fitLine26=fitLine26',w)
 if(!/fitLine26\.floor\(data\)/.test(C))bad.push('commons.js 가 fitLine26.floor 를 안 부름')
-if((C.match(/COURT26_OPEN\.rails\(f\)/g)||[]).length!==1)bad.push('층 모형 난간이 COURT26_OPEN.rails 를 안 씀')
+if((C.match(/COURT26_OPEN\.glaze\(f\)/g)||[]).length!==1)bad.push('층 모형 중정 유리가 COURT26_OPEN.glaze 를 안 씀')
 w.sectionFloors12=[]
 const near=(R,x,y)=>{let e=9,q;for(let i=0;i<R.length;i++){const a=R[i],b=R[(i+1)%R.length],dx=b[0]-a[0],dy=b[1]-a[1],l=dx*dx+dy*dy;if(l<1e-12)continue
  const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/l)),d=Math.hypot(x-a[0]-dx*t,y-a[1]-dy*t);if(d<e){e=d;q=[dx,dy]}}return [e,q]}

@@ -1173,9 +1173,43 @@ const OPEN26=window.COURT26_OPEN=(()=>{
   const pts=path.filter((q,i)=>!i||Math.hypot(q[0]-path[i-1][0],q[1]-path[i-1][1])>.003),p=[],n=pts.length;if(n<2)return p
   const off=pts.map((q,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(n-1,i+1)],u=(r,s)=>{const x=s[0]-r[0],v=s[1]-r[1],l=Math.hypot(x,v)||1;return [-v/l,x/l]}
    const A=i?u(a,q):u(q,b),B=i<n-1?u(q,b):A,m=Math.max(.35,1+A[0]*B[0]+A[1]*B[1]);return [(A[0]+B[0])/m*w,(A[1]+B[1])/m*w]})
-  const at=(i,s,z)=>[pts[i][0]+s*off[i][0],z,-pts[i][1]-s*off[i][1]],quad=(a,b,d,e)=>p.push(...a,...b,...d,...a,...d,...e)
-  for(let i=1;i<n;i++){const k=i-1;quad(at(k,-1,y+t),at(i,-1,y+t),at(i,1,y+t),at(k,1,y+t));quad(at(i,1,y),at(k,1,y),at(k,1,y+t),at(i,1,y+t));quad(at(k,-1,y),at(i,-1,y),at(i,-1,y+t),at(k,-1,y+t))}
+  const Y=typeof y==='function'?y:()=>y,at=(i,s,z)=>[pts[i][0]+s*off[i][0],Y(pts[i])+z,-pts[i][1]-s*off[i][1]],quad=(a,b,d,e)=>p.push(...a,...b,...d,...a,...d,...e)
+  for(let i=1;i<n;i++){const k=i-1;quad(at(k,-1,t),at(i,-1,t),at(i,1,t),at(k,1,t));quad(at(k,1,0),at(i,1,0),at(i,-1,0),at(k,-1,0));quad(at(i,1,0),at(k,1,0),at(k,1,t),at(i,1,t));quad(at(k,-1,0),at(i,-1,0),at(i,-1,t),at(k,-1,t))}
   return p
+ }
+ // 중정 통유리(광수 12/26 21:03 "다 유리로 막혀 있어야 되는데"): 바닥부터 처마 밑까지. 밖(courtEdge26)과 층 모형(commons.js)이 같은 이 목록을 그림.
+ // 드나드는 곳 = 유리문: gates 의 [아래 y, 위 y, 문짝 수]. 자동 미닫이(양쪽으로 열림)이고 지금은 열린 채로 그림.
+ const GATE=2.36,gates={9:[[24.5,28.3,2]]}
+ function glaze(f){
+  const {lo}=row(f),h=lo+.008,out=[],top=q=>Math.min(lo+H,q[2]-RIM)-.004
+  for(const span of spans(f)){
+   const S=span.filter((q,i)=>!i||Math.hypot(q[0]-span[i-1][0],q[1]-span[i-1][1])>.003),s=[0]
+   for(let i=1;i<S.length;i++)s.push(s[i-1]+Math.hypot(S[i][0]-S[i-1][0],S[i][1]-S[i-1][1]))
+   const L=s.at(-1),P=t=>{let i=1;while(i<S.length-1&&s[i]<t)i++;return lerp(S[i-1],S[i],Math.max(0,Math.min(1,(t-s[i-1])/(s[i]-s[i-1]))))}
+   // 문 자리(y)를 선 위의 길이로
+   const cut=y=>{for(let i=1;i<S.length;i++){const a=S[i-1][1]-y,b=S[i][1]-y;if(a*b<=0&&a!==b&&S[i][1]<40)return s[i-1]+(s[i]-s[i-1])*a/(a-b)}return null}
+   const doors=(gates[f]||[]).map(([a,b,n])=>[cut(a),cut(b),n]).filter(d=>d[0]!=null&&d[1]!=null).map(([a,b,n])=>[Math.min(a,b),Math.max(a,b),n]).sort((a,b)=>a[0]-b[0])
+   const marks=[];let z=0;for(const d of [...doors,[L,L,0]]){if(d[0]-z>.02){const n=Math.max(1,Math.round((d[0]-z)/2.2));for(let k=0;k<n;k++)marks.push([z+(d[0]-z)*k/n,z+(d[0]-z)*(k+1)/n,0])}if(d[2])marks.push(d);z=d[1]}
+   marks.forEach(([a,b,n],k)=>{
+    const p=[P(a),...S.filter((q,i)=>s[i]>a+.01&&s[i]<b-.01),P(b)],m=P((a+b)/2),A=p[0],B=p.at(-1),ang=Math.atan2(B[1]-A[1],B[0]-A[0]),glass=[],frame=[]
+    const pane=(p,l,t)=>{for(let i=1;i<p.length;i++){const [a,b]=[p[i-1],p[i]];glass.push(a[0],l,-a[1],b[0],l,-b[1],b[0],t(b),-b[1],a[0],l,-a[1],b[0],t(b),-b[1],a[0],t(a),-a[1])}}
+    const post=(q,l,t,w=.025,r=ang)=>{const c=Math.cos(r),d=Math.sin(r);frame.push(...band([[q[0]-c*w,q[1]-d*w],[q[0]+c*w,q[1]+d*w]],l,t-l,.04)
+     ,...[-1,1].flatMap(e=>{const u=[q[0]+e*c*w,q[1]+e*d*w],v=g=>[u[0]-d*.04*g,u[1]+c*.04*g],[i,j]=[v(-1),v(1)],k=(p,y)=>[p[0],y,-p[1]],Q=[k(i,l),k(j,l),k(j,t),k(i,t)];return [...Q[0],...Q[1],...Q[2],...Q[0],...Q[2],...Q[3]]}))}
+    if(n){
+     frame.push(...band(p,h+GATE,.055,.035));pane(p,h+GATE+.055,top)
+     // 열린 미닫이 문짝: 옆 유리 안쪽 면(중정 반대쪽 10 cm)에 겹쳐 서 있음. 사람 길로 튀어나오지 않음
+     const w=(b-a)/n+.03,side=q=>{const d=Math.hypot(q[0]-40,q[1]-29);return [q[0]+(q[0]-40)/d*.1,q[1]+(q[1]-29)/d*.1]}
+     for(const [u,v] of n>1?[[a-w+.05,a+.05],[b-.05,b-.05+w]]:[[a-w+.05,a+.05]]){
+      const o=side(P(u)),e=side(P(v)),r=Math.atan2(e[1]-o[1],e[0]-o[0])
+      pane([o,e],h+.09,()=>h+GATE-.09);frame.push(...band([o,e],h+.012,.08,.022),...band([o,e],h+GATE-.09,.07,.022),...band([o,e],h+1.02,.045,.022))
+      for(const q of [o,e])post(q,h+.012,h+GATE-.02,.022,r)
+     }
+    }else{frame.push(...band(p,h,.06,.035));pane(p,h+.06,top)}
+    frame.push(...band(p,q=>top(q)-.05,.05,.035));post(A,h,top(A));if(k===marks.length-1)post(B,h,top(B))
+    out.push({x:m[0],y:m[1],a:ang,door:n,glass,frame})
+   })
+  }
+  return out
  }
  // 곡선 위 (x,y)의 열린 높이(0 = 벽). 곡선에서 멀면 null
  function open(f,x,y){
@@ -1194,7 +1228,7 @@ const OPEN26=window.COURT26_OPEN=(()=>{
   }
   return out
  }
- return {H,LOW,rows,spans,rails,bars,band,open,metal}
+ return {H,LOW,GATE,rows,spans,rails,bars,band,open,metal,glaze,gates}
 })(),openCourt26=[];
 // 벽 하나(바깥 또는 안쪽): 유리(층 줄 텍스처) + 꼭대기 테두리 띠. 가까이 단계면 1층 들인 로비·나무 처마·기둥
 function wall(pts,glass,rim,topOff,det,gl,staffCourt){const n=pts.length,nr=nrm2(pts);let s=0,prevL=null,colAcc=0;const W0=glass;
@@ -1765,7 +1799,7 @@ const MAT={
   vc:L({vertexColors:true}),grass:L({map:TX.grass}),
   pole:L({color:0x161616}),avl:L({color:0x560303,emissive:0xff2113}),
   lampH:L({color:0x232323,emissive:0xffd9a0}),
-  railG:L({color:0xe6eff1,transparent:true,opacity:.17,side:T.DoubleSide,depthWrite:false}),/* B24 투명(광수 12/19 19:20) */
+  railG:GLASS26.mat(T),/* B24 투명(광수 12/19 19:20) */
   railH:P({color:0xb4b5ae,side:T.DoubleSide,shininess:62}),
 };
 MAT.lin.map=MAT.inn.map;   // 아치 안쪽 벽도 중정 벽과 같은 돌 무늬(전에는 옛 민무늬라 7층 데크 옆벽이 회색 판으로 보였음). 무늬 자리 값은 원래 같음
@@ -1812,9 +1846,8 @@ const wall195=window.ANS_WINDOWS195=(()=>{
     // opaque frame there. Its clear openings must not occlude actual geometry.
     'if(uSec195==17.&&fl195==17.)discard;',
     'if(uSec195==fl195&&opening195>.4)discard;',
-    'float sheen20=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);',
-    'outgoingLight=mix(outgoingLight,vec3(.54,.69,.78)*(1.-uDusk*.55),opening195);',
-    'diffuseColor.a=mix(1.,.115+.15*sheen20,opening195);',
+    'outgoingLight=mix(outgoingLight,'+GLASS26.lin+',opening195);',
+    'diffuseColor.a=mix(1.,'+GLASS26.a+',opening195);',
     '#include <output_fragment>'
   ].join('\n')
   MAT.cw.depthWrite=false;MAT.cw.transparent=true;MAT.cw.side=T.FrontSide
@@ -1830,10 +1863,10 @@ const wall195=window.ANS_WINDOWS195=(()=>{
    if(section.value===7&&typeof solidCourt26==='function')solidCourt26=solidCourt26()
    wallMeshes[1].geometry=section.value===7?solidCourt26:section.value&&section.value<14?lowerCourt26:fullCourt26},status(){return{meter,error:'',ready:true,live:live.value,section:section.value,mode:'geometry'}}}
 })()
-MAT.cw17=new T.MeshBasicMaterial({side:T.FrontSide,transparent:true,depthWrite:false,color:0xb8d1df,opacity:.14})
+MAT.cw17=new T.MeshBasicMaterial({side:T.FrontSide,transparent:true,depthWrite:false,color:new T.Color(GLASS26.color).convertSRGBToLinear(),opacity:GLASS26.opacity})
 MAT.cw17.onBeforeCompile=sh=>{
  sh.vertexShader='varying float bay20;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbay20=uv.x;')
- sh.fragmentShader='varying float bay20;\n'+sh.fragmentShader.replace('#include <output_fragment>', 'float post20=step(.476667,abs(fract(bay20)-.5));diffuseColor.a=mix(.13,1.,post20);outgoingLight=mix(outgoingLight,vec3(.17,.103,.062),post20);\n#include <output_fragment>')
+ sh.fragmentShader='varying float bay20;\n'+sh.fragmentShader.replace('#include <output_fragment>', 'float post20=step(.476667,abs(fract(bay20)-.5));diffuseColor.a=mix('+GLASS26.a+',1.,post20);outgoingLight=mix(outgoingLight,vec3(.17,.103,.062),post20);\n#include <output_fragment>')
 }
 function finishPrism(g,p){
   if(p.m==='tbwall'){
@@ -1889,7 +1922,7 @@ const FMAT={
   box:P({vertexColors:true,side:T.DoubleSide,specular:0x0d0b09,shininess:36}),
   steel:P({vertexColors:true,side:T.DoubleSide,specular:0x0d0b09,shininess:36}),
   lamp:new T.MeshBasicMaterial({color:0xfff1d6,fog:false,side:T.DoubleSide}),
-  glass:new T.MeshBasicMaterial({color:0xe4eef2,transparent:true,opacity:.16,depthWrite:false,fog:false}),
+  glass:GLASS26.mat(T),
   door:L({map:doorTex,emissiveMap:doorTex,emissive:0xffdcac}),
   logo:new T.MeshBasicMaterial({map:logoTex,transparent:true,depthWrite:false,fog:false}),
   poster:L({map:posterTex,emissive:0xffffff,emissiveMap:posterTex,emissiveIntensity:.3})
@@ -5643,16 +5676,14 @@ function courtEdge26(acc,root){
   const {lo,p,n,q}=e,l=Math.hypot(q[0]-p[0],q[1]-p[1]),N=[(q[0]-p[0])/l,0,-(q[1]-p[1])/l],W=(d,y)=>[p[0]+n[0]*d,y,-p[1]+n[2]*d]
   face([W(0,lo),W(-deep,lo),W(-deep,p[2]),W(0,p[2])],N,stone);jambs++
  }
- const pane=[]
- for(const r of OPEN26.rows)for(const path of OPEN26.rails(r.f)){
-  const h=r.lo+.008
-  for(const [y,t,c,w] of OPEN26.bars(h)){const col=new T.Color(c).convertSRGBToLinear(),b=OPEN26.band(path,y,t,w)
-   for(let i=0;i<b.length;i+=9){const u=new T.Vector3(b[i+3]-b[i],b[i+4]-b[i+1],b[i+5]-b[i+2]).cross(new T.Vector3(b[i+6]-b[i],b[i+7]-b[i+1],b[i+8]-b[i+2])).normalize()
-    for(const flip of [1,-1])for(const j of flip>0?[0,3,6]:[0,6,3]){acc.p.push(b[i+j],b[i+j+1],b[i+j+2]);acc.n.push(u.x*flip,u.y*flip,u.z*flip);acc.c.push(col.r,col.g,col.b)}}}
-  for(let i=1;i<path.length;i++){const [a,b]=[path[i-1],path[i]],y=h+1.1;pane.push(a[0],h+.03,-a[1],b[0],h+.03,-b[1],b[0],y,-b[1],a[0],h+.03,-a[1],b[0],y,-b[1],a[0],y,-a[1])}
+ const pane=[],col=new T.Color(GLASS26.frame).convertSRGBToLinear(),e1=new T.Vector3(),e2=new T.Vector3()
+ for(const r of OPEN26.rows)for(const {glass,frame:b} of OPEN26.glaze(r.f)){
+  for(const v of glass)pane.push(v)
+  for(let i=0;i<b.length;i+=9){const u=e1.set(b[i+3]-b[i],b[i+4]-b[i+1],b[i+5]-b[i+2]).cross(e2.set(b[i+6]-b[i],b[i+7]-b[i+1],b[i+8]-b[i+2])).normalize()
+   for(const flip of [1,-1])for(const j of flip>0?[0,3,6]:[0,6,3]){acc.p.push(b[i+j],b[i+j+1],b[i+j+2]);acc.n.push(u.x*flip,u.y*flip,u.z*flip);acc.c.push(col.r,col.g,col.b)}}
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pane,3));g.computeVertexNormals();g.computeBoundingSphere()
- mesh(g,new T.MeshLambertMaterial({color:'#E4EBE6',transparent:true,opacity:.12,side:T.DoubleSide,depthWrite:false,fog:false}),root).name='court rail 26'
+ mesh(g,GLASS26.mat(T),root).name='court rail 26'
  window.COURT26_QA={pieces:openCourt26.length,jambs,glass:pane.length/9,removedCells:rimCells26}
 }
 function buildNotes(root){
@@ -8099,7 +8130,7 @@ window.Showroom199=(function(T){
     placards1991()
     const solid=wall.flush(root,'B13 · 5 exhibition plinths and finishes',machine)
     const trim=merch.flush(detail,'B13 · miniature merchandise',machine)
-    const glassMat=new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.1,metalness:.08,transparent:true,depthWrite:false,opacity:.135,envMapIntensity:.36})
+    const glassMat=GLASS26.mat(T)
     const glass=glaze.flush(root,'B13 · G1 and 5 m sliding entry',glassMat)
     roof.flush(lid,'B13 · ceiling 4 lines 20 spots',machine)
     sign.flush(fascia,'B13 + B14 · rail and suspension',machine)
@@ -8238,7 +8269,6 @@ window.Showroom199=(function(T){
         root.visible=true
         turn.visible=true
         if(!mounted&&span<145)load()?.catch(e=>console.error(e))
-        glassMat.opacity=day===2?.105:.15
       }
       if(asset){
         choose()

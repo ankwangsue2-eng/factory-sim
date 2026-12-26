@@ -64,6 +64,7 @@ for(const [n,o,u] of floors){
 const three=fs.readFileSync(path.join(root,'B5/src/three.js'),'utf8'),plaza=read('plaza.js')
 const env={console,Math,Map,Set,performance};env.window=env.globalThis=env.self=env;vm.createContext(env)
 vm.runInContext('var module,exports,define;'+three,env)
+vm.runInContext(read('glass26.js'),env)
 const cut=(a,b)=>plaza.slice(plaza.indexOf(a),plaza.indexOf(b)),pads=[]
 env.__pad=(q0,s,len,rows)=>pads.push(rows)
 vm.runInContext(cut('function lifts18(','window.Show18=(()=>{'),env)
