@@ -9,7 +9,7 @@ const {sin,cos,abs,min,max,floor,ceil,PI,hypot}=Math
 const KIND={morning:0,spark:0,ray:0,tivoli:1,seltos:1,bmw3:1,avante:2,w205:2,a4:2,k5:2,sonata:2,sm6:2,malibu:2,w213:2,bmw5:2,a6:2,tucson:3,qm6:3,ev6:3,sorento:4,santafe:4,rexton:4,palisade:5,carnival:5,grandeur:5}
 const SHARE={avante:9,grandeur:9,palisade:5,sorento:9,santafe:7,tucson:6,carnival:8,k5:6,sonata:7,seltos:5,sm6:2,qm6:3,tivoli:3,rexton:2,malibu:2,w205:2.5,w213:4,bmw3:2.5,bmw5:4,a4:1.5,a6:2.5,morning:2,spark:1.5,ray:2.5}
 let head=null,tex={},lay=[],loading=null,carsOf={}
-const gz=async n=>{const r=await fetch('packs/cars26/'+n+'.bin?v='+V);if(!r.ok)throw Error('차 자료 '+n);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+const gz=async n=>{const r=await fetch('packs/cars26/'+n+'.bin?v='+(globalThis.packV26?.('cars26/'+n+'.bin')||V));if(!r.ok)throw Error('차 자료 '+n);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 // 묶음 풀기: 자리별 차이값 → 꼭짓점 낱말 두 개 → 세모 조각(빈 자리는 0 = 넓이 없는 세모)
 function decode(buf,at,parts,counts,start){
  let total=0;for(const [,i]of counts)total+=ceil(i/CORN)
@@ -59,6 +59,10 @@ function wantNear(i,done){const key=head.cars[i].key;if(nearBin.has(i)||nearWait
 
 const VS=`
 precision highp int;
+#ifdef STREET26
+uniform highp usampler2D workSheet;
+uniform highp sampler2D workColour,workBones;
+#endif
 uniform highp usampler2D m0,m1,m2,m3;uniform highp sampler2D pal,types,cars;
 attribute vec4 bit;                       // 조각 번호, 차 번호, 부위, 단계
 varying vec3 wP,wN,oP;varying vec4 tint;flat varying vec4 kind;flat varying vec4 lamp;
@@ -66,18 +70,41 @@ vec3 turnY(vec3 p,float a){float s=sin(a),c=cos(a);return vec3(p.x*c+p.z*s,p.y,p
 vec3 turnX(vec3 p,float a){float s=sin(a),c=cos(a);return vec3(p.x,p.y*c-p.z*s,p.y*s+p.z*c);}
 void main(){
  int k=int(bit.x)*${CORN}+gl_VertexID;ivec2 at=ivec2(k%${TW},k/${TW});int lv=int(bit.w),ci=int(bit.y),part=int(bit.z);
- uvec2 w=lv==0?texelFetch(m0,at,0).rg:lv==1?texelFetch(m1,at,0).rg:lv==2?texelFetch(m2,at,0).rg:texelFetch(m3,at,0).rg;
+ uvec2 w=
+ #ifdef STREET26
+ lv==4?texelFetch(workSheet,at,0).rg:
+ #endif
+ lv==0?texelFetch(m0,at,0).rg:lv==1?texelFetch(m1,at,0).rg:lv==2?texelFetch(m2,at,0).rg:texelFetch(m3,at,0).rg;
  vec4 A=texelFetch(cars,ivec2(0,ci),0),B=texelFetch(cars,ivec2(1,ci),0),C=texelFetch(cars,ivec2(2,ci),0),D=texelFetch(cars,ivec2(3,ci),0),E=texelFetch(cars,ivec2(4,ci),0);
  vec3 p=vec3(float(w.x&4095u)/4095.*2.5-1.25,float(w.x>>12&4095u)/4095.*2.05-.05,float(w.y&8191u)/8191.*5.5-2.75);
  vec2 o=vec2(float(w.y>>13&255u),float(w.y>>21&255u))/127.5-1.;
  vec3 n=vec3(o.x,1.-abs(o.x)-abs(o.y),o.y);if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x<0.?-1.:1.,n.z<0.?-1.:1.);n=normalize(n);
  int ty=int(B.w);oP=p;
+ #ifdef STREET26
+ if(lv==0&&part>1&&part<5){
+  vec3 src=texelFetch(types,ivec2(0,ty),0).xyz,dst=texelFetch(types,ivec2(part-1,ty),0).xyz;
+  float mirror=dst.x*src.x<0.?-1.:1.;
+  p=(p-src)*vec3(mirror,1.,1.)+dst;n.x*=mirror;oP=p;
+ }
+ if(lv==4){
+  p=(p+vec3(1.25,.05,2.75))*vec3(4./2.5,5./2.05,12./5.5)-vec3(2.,.5,6.);
+  oP=p;
+  int j=(ci-452)*12+part;
+  mat4 a=mat4(texelFetch(workBones,ivec2(0,j),0),texelFetch(workBones,ivec2(1,j),0),
+              texelFetch(workBones,ivec2(2,j),0),texelFetch(workBones,ivec2(3,j),0));
+  p=(a*vec4(p,1.)).xyz;n=mat3(a)*n;
+ }else
+ #endif
  if(part>0&&part<5){vec3 h=texelFetch(types,ivec2(part-1,ty),0).xyz;p-=h;p=turnX(p,B.z);n=turnX(n,B.z);if(part<3){p=turnY(p,B.y);n=turnY(n,B.y);}p+=h;}
  else if(part==9){vec4 h=texelFetch(types,ivec2(8,ty),0);float q=E.x*h.w;p=turnX(p-h.xyz,q)+h.xyz;n=turnX(n,q);}
  else if(part>4){vec4 h=texelFetch(types,ivec2(part-1,ty),0);float q=D[part-5];if(q>.001){float s=h.x>0.?1.:-1.;
   if(h.w<0.){p.x+=s*.09*min(1.,q*6.);p.z-=.72*q;}else{p-=h.xyz;p=turnY(p,-s*q);n=turnY(n,-s*q);p+=h.xyz;}}}
  p=turnY(turnX(p,B.x),A.w);n=turnY(turnX(n,B.x),A.w);
- wP=p+A.xyz;wN=n;tint=texelFetch(pal,ivec2(int(w.x>>24),0),0);kind=vec4(tint.a,E.y,E.z,sign(oP.x));
+ wP=p+A.xyz;wN=n;tint=
+ #ifdef STREET26
+ lv==4?texelFetch(workColour,ivec2(int(w.x>>24),0),0):
+ #endif
+ texelFetch(pal,ivec2(int(w.x>>24),0),0);kind=vec4(tint.a,E.y,E.z,sign(oP.x));
  if(tint.a<.5)tint.rgb=C.rgb;lamp=vec4(C.w,E.x,ci,0.);
  if(k<0||w==uvec2(0u))gl_Position=vec4(0.,0.,2.,1.);else gl_Position=projectionMatrix*viewMatrix*vec4(wP,1.);
 }`
@@ -110,6 +137,13 @@ void main(){
  else o=c*light*.75+env*.2;
  // 등: lamp.x 비트 1 앞등 2 뒷등(켜짐) 4 브레이크 8 후진 16 왼쪽 32 오른쪽
  float f=lamp.x;
+ #ifdef STREET26
+ if(cls>8.5){int b=int(f+.5);
+  if(cls<9.5&&(b&64)!=0)o=vec3(1.8,1.45,.42);
+  if(cls>9.5&&cls<10.5&&(b&128)!=0)o=vec3(2.,.015,.01);
+  if(cls>10.5&&(b&256)!=0)o=vec3(.015,.16,2.);
+ }else
+ #endif
  if(f>.5&&cls>4.5){int b=int(f+.5);bool blinkL=(b&16)!=0,blinkR=(b&32)!=0;float side=oP.x,edge=step(.52,abs(oP.x));
   if(cls<5.5&&(b&1)!=0)o=max(o,vec3(.96,.97,1.));
   if(cls>5.5&&cls<6.5){if((b&4)!=0)o=vec3(1.,.05,.03);else if((b&2)!=0)o=max(o,vec3(.55,.012,.01));if((b&8)!=0&&abs(oP.x)<.62)o=mix(o,vec3(.95,.96,1.),.55);}
@@ -142,7 +176,7 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000}){
  const still=layer(S,'cars26.still',9000),live=D===S?still:layer(D,'cars26.live',5000)
  const box=new THREE.Sphere(new THREE.Vector3(),2.9),stats={cars:0,tri:0,draws:0,level:3};let lvl=3,view={size:0,fr:null}
  function write(c){const o=c.slot*20,t=head.cars[c.type],rgb=t.rgb[c.paint];rec.set([c.x,c.y,c.z,c.yaw,c.pitch,c.steer,c.roll,c.type,rgb[0],rgb[1],rgb[2],c.lamp,...c.doors,c.trunk,t.size[0],t.size[2],0],o);carT.needsUpdate=true}
- const put=(q,c,l)=>{const a=lay[l][c.type]||lay[l=1][c.type],b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=l}q.tri+=head.cars[c.type].tris[l];c.lod=l;q.idx.array[q.k++]=c.slot}
+ const put=(q,c,l)=>{const a=(l===0&&api.high?api.high[c.type]:lay[l][c.type])||lay[l=1][c.type],b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=api.high&&l===0&&a[i+1]===0?1:l}q.tri+=head.cars[c.type].tris[l];c.lod=l;q.idx.array[q.k++]=c.slot}
  function flush(q){q.m.geometry.instanceCount=q.n;q.s.geometry.instanceCount=q.k;q.m.visible=q.s.visible=q.n>0;if(q.n){q.bit.updateRange.count=q.n*4;q.bit.needsUpdate=true;q.idx.updateRange.count=q.k;q.idx.needsUpdate=true}}
  const seen=c=>c.show&&(!view.fr||view.fr.intersectsSphere((box.center.set(c.x,c.y+.8,c.z),box)))
  // 화면에 든 차 수와 보는 폭으로 단계 하나를 고름. 바꾸는 선에 15% 여유를 두어 왔다 갔다 하지 않음
@@ -159,15 +193,31 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000}){
   const front=lvl===1&&size<19&&spare>0?all.slice().sort((a,b)=>d0(a)-d0(b)).slice(0,min(2,spare)):[]
   // 문이나 트렁크가 열린(곧 열릴) 차는 정밀 모형으로: 트렁크와 문 안쪽은 거기에만 있음
   const wide=size<30?all.filter(c=>c.live&&(c.trunk>0||c.doors.some(d=>d>.01))).slice(0,2):[];if(size<30)for(const c of all)if(c.live&&!c.v&&nearWait.size<2)wantNear(c.type,()=>api.dirty())
-  for(const c of front)wantNear(c.type,()=>api.dirty())
-  const L=c=>(front.includes(c)||wide.includes(c))&&lay[0][c.type]?0:lvl===1&&!midSet.has(c.id)?2:lvl
+  if(api.loadStreet){if(front.length)api.loadStreet()}else for(const c of front)wantNear(c.type,()=>api.dirty())
+  const L=c=>(front.includes(c)||wide.includes(c))&&(api.loadStreet?(api.high||[]):lay[0])[c.type]?0:lvl===1&&!midSet.has(c.id)?2:lvl
   if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c,L(c));if(live!==still)flush(still)}
   if(live!==still){live.n=live.k=live.tri=0}for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c,L(c));flush(live)
   stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);stats.level=lvl;return stats}
  const api={cars,stats,own,mat,dirty(){},select,write,still,live,
   add(c){const slot=free.pop();if(slot===undefined)return null;Object.assign(c,{slot,show:true,pitch:c.pitch||0,steer:c.steer||0,roll:c.roll||0,lamp:c.lamp||0,doors:c.doors||[0,0,0,0],trunk:0,y:c.y||0});cars.set(c.id,c);write(c);return c},
   remove(id){const c=cars.get(id);if(c){free.push(c.slot);cars.delete(id)}},
-  dispose(){for(const q of new Set([still,live]))for(const m of [q.m,q.s]){m.removeFromParent();m.geometry.dispose()}mat.dispose();matS.dispose();carT.dispose();cars.clear()}}
+  dispose(){for(const q of new Set([still,live]))for(const m of [q.m,q.s]){m.removeFromParent();m.geometry.dispose()}if(outside&&mat.uniforms.m0!==uni.m0)mat.uniforms.m0.value.dispose();mat.dispose();matS.dispose();carT.dispose();cars.clear()}}
+ // 지상은 같은 묶음·그림자·셰이더로 32종을 한꺼번에 그린다. 지하의 select와 별개.
+ if(outside)api.stream={rec,lay,async high(){
+  // 거리 전용 근접 단계. 각 차의 mid 고정 차체에 near 문 넷과 정밀 휠을 합친다.
+  // 동일 휠은 좌우 반사 후 앞뒤 축에 복제. 지하의 m0와 세 차종 캐시는 그대로 둔다.
+  const q=open(await gz('streetNear')),u=decode(q.b,0,q.h.parts,q.h.counts)
+  const hi=u.list.map((a,i)=>{
+   const m=lay[1][i],parts=[]
+   for(let k=0;k<m.length;k+=2)if(!m[k+1])parts.push(m[k],0)
+   for(let k=0;k<a.length;k+=2)if(a[k+1]===1){
+    for(let j=1;j<=4;j++)parts.push(a[k],j)
+   }else parts.push(a[k],a[k+1])
+   return parts
+  })
+  mat.uniforms.m0={value:sheet(u)}
+  return hi
+ },flush(){carT.needsUpdate=true;flush(live)}}
  return api}
 
 // ── 움직임 계산은 따로 도는 일꾼(Worker)에서. 듀투 부품을 고치지 않고 불러 씀 ──
@@ -447,5 +497,11 @@ async function outdoor({S,D,yard,dirty,cars}){
   draw(f,target){for(const c of road){const v=c.v0;c.x=v.x;c.z=v.z;c.yaw=v.dir>0?PI/2:-PI/2;c.roll=v.dist/head.cars[c.type].radius;c.show=v.x>=190&&v.x<=425
     const slow=v.speed<(c.last??0)-.004||v.speed<.05;c.last=v.speed;c.lamp=(slow?4:0)|(st.night?3:0);st.write(c)}
    f.center26=target;st.select(size,f,'live')}}}
-return {on,load,mount,outdoor,stage,get head(){return head},get worker(){return worker}}
+async function work27(){
+ const q=open(await gz('work27')),h=q.h,u=decode(q.b,0,h.parts,h.counts),pal=new Float32Array(256*4)
+ h.pal.forEach(([c,r,g,b],i)=>pal.set([r/255,g/255,b/255,c],i*4))
+ for(const t of Object.values(h.models))t.levels=t.levels.map(i=>u.list[i])
+ return {models:h.models,sheet:sheet(u),colour:data(pal,256,1),data}
+}
+return {on,load,mount,outdoor,stage,work27,get head(){return head},get worker(){return worker}}
 })()

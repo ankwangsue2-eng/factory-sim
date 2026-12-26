@@ -297,10 +297,11 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
     for(let j=g.off,end=g.off+g.len;j<end;j+=3){
      let i=source[j],l=source[j+1],h=source[j+2];
      if(parent[i]===parent[l]||parent[l]===parent[h]||parent[i]===parent[h])continue;
-     // 줄인 뒤 똑같은 자리에 겹친 세모(얇은 물건의 윗면·아랫면)는 나중 것 하나만: 보이는 것은 그대로
+     // 줄인 뒤 똑같은 자리에 겹친 세모(얇은 물건의 윗면·아랫면)는 원래 더 위에 있던 면 하나만(쟁반 윗면 색이 남게)
      const A=parent[i]/4,B=parent[l]/4,D=parent[h]/4,lo=min(A,B,D),hi=max(A,B,D),K=(lo*65536+(A+B+D-lo-hi))*65536+hi,o=same.get(K);
-     if(o!==undefined){q[o]=i;q[o+1]=l;q[o+2]=h;continue}
-     same.set(K,m);
+     const up=pos[(g.v+i)*3+1]+pos[(g.v+l)*3+1]+pos[(g.v+h)*3+1];
+     if(o!==undefined){if(up>=o[1]){o[1]=up;q[o[0]]=i;q[o[0]+1]=l;q[o[0]+2]=h}continue}
+     same.set(K,[m,up]);
      q[m++]=i;q[m++]=l;q[m++]=h
     }
     };
