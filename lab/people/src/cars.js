@@ -1,6 +1,12 @@
 // AN'S 백화점 · 주차장 하루(D46): 차와 사람의 움직임만 계산한다. 화면 그리기는 없다.
 // 단위 m, 초, 라디안. yaw 0 = +z, 앞 방향 = (sin yaw, cos yaw), 차의 왼쪽 = (cos yaw, -sin yaw).
 // 자료 = data/cars_floor.json (tools/cars_floor.cjs 가 뽑음). 바깥 파일은 쓰지 않는다.
+// 쓰는 법: const S=PARKING.create(층자료,{seed:1226}); 매 화면마다 S.step(dt); S.cars(); S.people()
+//  cars(): 자리 x·y·z(뒤축 가운데), yaw, pitch, 빠르기 v, 앞바퀴 각 steer, 바퀴 구른 각 roll, 문 doors[운전석,조수석,뒤 왼쪽,뒤 오른쪽](rad), trunk 0~1,
+//          state(in 들어옴, away 서 있음, return 손님 돌아옴, start 시동, out 나감 / 발렛 bay 승하차 칸, move 직원이 몲, stored 맡아 둠, ready 가져다 놓음), lamp
+//  people(): 자리, yaw, v, pose, doing(하는 일), role(손님·발렛 직원), bag, inside(차에 타고 내리는 중)
+//  시작 옵션: seed, stay(머무는 시간 배수), scale(손님 수 배수), valet(발렛 비율, 0 = 안 씀), staff(발렛 직원 수), plan([{t,floor,kind,n,mode,stay}] 정해 준 차만)
+//  time 0 = 10:20
 const PARKING=(()=>{
 'use strict'
 const {sin,cos,abs,min,max,hypot,atan,atan2,sqrt,ceil,floor,round,PI}=Math
@@ -371,7 +377,7 @@ function create(D,opt={}){
  function dropAll(car){const P=car.path;for(let e=P.L0[car.rel];e<P.L0[P.n];e++)if(own[P.Q[e]]===car.slot)own[P.Q[e]]=0;for(const z of P.zones)if(z.on)markResv(car,z,false)}
  function setPath(car,P,force){
   if(car.path)dropAll(car)
-  car.path=P;car.s=0;car.i=0;car.c=0;car.rel=0;car.ti=0;car.v=0;car.wait=0;car.hold=0;P.zi=0
+  car.path=P;car.s=0;car.i=0;car.c=0;car.rel=0;car.ti=0;car.v=0;car.wait=0;car.hold=0;car.gear=P.G[1];P.zi=0
   if(force)for(let e=0;e<P.E0[1];e++)own[P.E[e]]=car.slot
  }
  function pose(car){
@@ -380,12 +386,23 @@ function create(D,opt={}){
   car.pitch=P.S[j]>P.S[i]?-atan2((P.Y[j]-P.Y[i])*car.gear,P.S[j]-P.S[i]):0
   const A=P.A[i];car.layer=A
  }
+ // 같은 쪽으로 가는 앞차가 살짝 비껴 있어도(꺾기 시작한 차) 2 m 는 띄운다
+ let act=[]
+ function front(car){
+  if(car.gear<0||car.v<.05&&car.wait<.1&&car.s<.5)return 1e9
+  const k=KINDS[car.kind],s=sin(car.yaw),c=cos(car.yaw),x=car.x+s*(k.l/2-k.ro),z=car.z+c*(k.l/2-k.ro);let e=1e9
+  for(const o of act){if(o===car||o.layer!==car.layer||o.gear<0||!(o.state==='in'||o.state==='out'||o.state==='move')||abs(o.x-car.x)>16||abs(o.z-car.z)>16)continue
+   const q=KINDS[o.kind],s2=sin(o.yaw),c2=cos(o.yaw);if(s*s2+c*c2<.93)continue
+   const dx=o.x+s2*(q.l/2-q.ro)-x,dz=o.z+c2*(q.l/2-q.ro)-z,u=dx*s+dz*c;if(u<=0||abs(dx*c-dz*s)>(k.w+q.w)/2-.15||o.v<.05&&abs(dx*c-dz*s)>.3)continue
+   e=min(e,car.s+max(0,u-k.l/2-q.l/2-GAP))}
+  return e
+ }
  // 차 한 대 한 걸음
  function drive(car,dt){
   const P=car.path,k=KINDS[car.kind]
   if(car.hold>0){car.hold-=dt;car.v=0;return}
   claim(car,car.s+car.v*car.v/(2*BRAKE)+car.v*dt*2+GAP+.8)
-  const end=car.c===P.n-1?P.S[P.n-1]:max(car.s,P.S[car.c]-GAP),gs=car.ti<P.turn.length?P.S[P.turn[car.ti]]:1e9
+  const end=min(front(car),car.c===P.n-1?P.S[P.n-1]:max(car.s,P.S[car.c]-GAP)),gs=car.ti<P.turn.length?P.S[P.turn[car.ti]]:1e9
   const stop=min(end,gs),d=stop-car.s
   const lim=P.V[car.i]+(P.V[min(P.n-1,car.i+1)]-P.V[car.i])*(P.S[car.i+1]>P.S[car.i]?(car.s-P.S[car.i])/(P.S[car.i+1]-P.S[car.i]):0)
   let v=min(car.v+ACC*dt,max(lim,.1),end<P.S[P.n-1]-.01?sqrt(2*BRAKE*max(0,d)):9)
@@ -461,7 +478,7 @@ function create(D,opt={}){
  // 움직이는 차가 잡은 자리인가
  function carHere(f,x,z,p){
   const k=cell(x,z)+f.fi*NN;for(const o of BODY){const s=own[k+o];if(s&&!parked[s])return true}
-  const r=resv[k];if(r){return !(p.cw||p.mk>=0&&resv[p.mk]===r)}   // 이미 걸쳐 있는 사람은 비켜 나가게 둔다
+  const r=resv[k];if(r){return !(p.cw||p.away_||p.mk>=0&&resv[p.mk]===r)}   // 이미 걸쳐 있는 사람은 비켜 나가게 둔다
   return false
  }
  // 서 있는 차에도 바짝 붙지 않는다(이미 붙어 있으면 떨어질 때까지 봐준다)
@@ -523,7 +540,7 @@ function create(D,opt={}){
  function line(p,x,z,dt,v){
   const dx=x-p.x,dz=z-p.z,D=hypot(dx,dz);if(D<.02){p.x=x;p.z=z;p.v=0;mark(p);return true}
   const l=min(D,v*dt),nx=p.x+dx/D*l,nz=p.z+dz/D*l
-  const o=crowdAt(p.f,nx,nz,p,.47);if(o&&hypot(o.x-nx,o.z-nz)<hypot(o.x-p.x,o.z-p.z)-1e-6&&!(o.car===p.car&&p.stuck>6&&hypot(o.x-nx,o.z-nz)>.405)){p.v=0;p.stuck+=dt;return false}
+  for(const o of p.f.peds){if(o===p||abs(o.x-nx)>.47||abs(o.z-nz)>.47)continue;const d=hypot(o.x-nx,o.z-nz);if(d<.47&&d<hypot(o.x-p.x,o.z-p.z)-1e-6&&!(o.car===p.car&&p.stuck>6&&d>.405)){p.v=0;p.stuck+=dt;return false}}
   const k=cell(nx,nz)+p.f.fi*NN;for(const q of BODY){const s=own[k+q];if(s&&!parked[s]){p.v=0;p.stuck+=dt;return false}}
   p.stuck=0;p.x=nx;p.z=nz;p.v=l/dt;p.walked+=l;turnTo(p,atan2(dx,dz),dt);mark(p);if(p.cw&&p.f.walk[cell(nx,nz)]!==2){p.cw.on--;p.cw=null}return D-l<.02
  }
@@ -601,14 +618,14 @@ function create(D,opt={}){
  // 비켜 주기: 서서 기다리거나 짐 싣는 사람이 차 돌릴 자리를 막고 있으면 가까운 빈 보행로로 잠깐 옮긴다
  const standing=t=>t.k0==='load'||t.k0==='walk'||t.k0==='face'||t.k0==='until'||t.k0==='wait'||t.k0==='trunk'&&t.to===1
  function blocking(p){if(p.mk<0)return 0;for(const o of NEAR){const r=resv[p.mk+o];if(r&&r!==p.car.slot)return r}return 0}
- function dodge(p,r,deep=0){
+ function dodge(p,r,deep=0,loose=false){
   const f=p.f,o0=f.fi*NN,s=nearCell(f,p.x,p.z),g=p.todo[0];if(s<0)return null
   const from=new Map([[s,-1]]),q=[s],still=f.peds.filter(o=>o!==p&&o.v<.05&&hypot(o.x-p.x,o.z-p.z)<8)
   const taken=k=>{const x=cx(k),z=cz(k);for(const o of still){const d=hypot(o.x-x,o.z-z);if(d<.43&&d<hypot(o.x-p.x,o.z-p.z))return true}return false}   // 서 있는 사람을 뚫고 가지 않는다
   for(let h=0;h<q.length&&h<2600;h++){const a=q[h],k=f.at[a];let ok=f.walk[k]!==2
    if(ok)for(const o of NEAR){const e=k+o+o0,w=own[e];if(resv[e]||w&&!parked[w]){ok=false;break}}
    if(ok&&hypot(cx(k)-p.x,cz(k)-p.z)>=deep&&!crowdAt(f,cx(k),cz(k),p,.7)&&!(g.x!==undefined&&hypot(g.x-cx(k),g.z-cz(k))<1.1)){const list=[];for(let c=a;c!==-1;c=from.get(c))list.push(c);list.reverse();return {list,i:0,r,back:0}}
-   for(let e=0;e<4;e++){const n=f.id[k+DIRS[e]];if(n<0||from.has(n)||f.walk[f.at[n]]===2)continue;const w=own[f.at[n]+o0];if(w&&!parked[w]||resv[f.at[n]+o0]&&!resv[k+o0]||taken(f.at[n]))continue;from.set(n,a);q.push(n)}}
+   for(let e=0;e<4;e++){const n=f.id[k+DIRS[e]];if(n<0||from.has(n)||f.walk[f.at[n]]===2)continue;const w=own[f.at[n]+o0];if(w&&!parked[w]||!loose&&resv[f.at[n]+o0]&&!resv[k+o0]||taken(f.at[n]))continue;from.set(n,a);q.push(n)}}
   return null
  }
  // 뒷사람이 못 빠져나오면 먼저 비켜 선 사람이 더 안쪽으로 들어가 준다
@@ -619,12 +636,13 @@ function create(D,opt={}){
    if(!(standing(t)||t.k0==='pay'&&t.left===undefined)||t.k0==='walk'&&p.v>.05&&p.stuck<1.5&&!(p.blk>2)||t.k0==='pay'&&!(p.blk>2)||steps%4!==p.id%4)return false
    if(!p.f.walk[cell(p.x,p.z)])return false                          // 칸 사이 틈에 있으면 하던 일을 마치고 나온다
    const r=blocking(p);if(!r)return false
-   const n=dodge(p,r);if(!n){deeper(p,r);return false}
+   const n=dodge(p,r)||dodge(p,r,0,true);if(!n){deeper(p,r);return false}   // 막다른 데면 차가 돌릴 자리를 가로질러 나간다(차는 서서 기다림)
    if(t.k&&locks.get(t.k)===p)locks.delete(t.k)
    p.away_=n;count('비켜 줌');if(t.k0==='load')p.pose='walk'
   }
   const e=p.away_,L=e.list
-  if(e.i<L.length-1){while(e.i<L.length-1&&hypot(cx(p.f.at[L[e.i]])-p.x,cz(p.f.at[L[e.i]])-p.z)<.8)e.i++}
+  if(!e.done&&p.stuck>2&&(steps+p.id)%8===0){let b=1e9;for(let i=0;i<L.length;i++){const d=hypot(cx(p.f.at[L[i]])-p.x,cz(p.f.at[L[i]])-p.z);if(d<=b){b=d;e.i=min(L.length-1,i+1)}}}   // 모퉁이에 걸리면 한 칸씩 따라간다
+  else if(e.i<L.length-1&&p.stuck<=2){while(e.i<L.length-1&&hypot(cx(p.f.at[L[e.i]])-p.x,cz(p.f.at[L[e.i]])-p.z)<.8)e.i++}
   const k=p.f.at[L[e.i]];if(!e.done){if(p.stuck>2.5)deeper(p,e.r);if(step(p,null,cx(k),cz(k),dt)&&e.i===L.length-1)e.done=true;else if(p.stuck>9){p.away_=null;p.stuck=0;return true}return true}
   p.v=0
   if(resv.length&&slots[e.r]&&slots[e.r].wait>0&&slots[e.r].path.zones[slots[e.r].path.zi]?.on)return true
@@ -842,6 +860,7 @@ function create(D,opt={}){
   while(plan.length&&plan[0].t<=time)arrive(plan.shift())
   if(!opt.plan&&random()<lam(time)*dt/3600*(opt.scale??1))arrive()
   spawnStreet();valetTick()
+  act=cars.filter(c=>c.state==='in'||c.state==='out'||c.state==='move')
   for(let i=cars.length-1;i>=0;i--)carTick(cars[i],dt)
   for(let i=0;i<peds.length;i++)if(peds[i].todo.length)run(peds[i],dt)
   if(steps%80===0)for(const f of F){const n=f.room-f.free;if(n>stats.floors[f.key].peak)stats.floors[f.key].peak=n}
