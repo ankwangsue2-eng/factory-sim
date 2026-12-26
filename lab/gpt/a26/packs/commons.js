@@ -6064,7 +6064,7 @@ function service12(C,terrace){
   function greenCap198(x,w,shared){
     if(shared){
       box(x,46,34.40,w,12,.10,shaftStone) // 윗면은 8층 하늘 마당의 쉼터 바닥(terrace195A roofs)
-    }else box(x,49.25,34.81,w,18.5,.19,'#7E8A5A')
+    }else box(x,49.25,34.81,w,18.5,.19,shaftStone)
   }
   function storeRacks26(h,mid){
     const steel='#7C868B',tray='#A9B2B5',kraft=['#C99F6A','#B98A54','#D6B383'],bins=['#4C7FA8','#5E8F5A','#D9A441'];
@@ -6631,20 +6631,18 @@ function terrace195A(C){
   for(const x of [28.75,51.25])box(x,61.99,-.24,7.5,.02,.236,'stone')
   for(const x of [32.65,47.35])box(x,71.2,.001,.30,12.46,.002,'rim')
   // The bronze threshold and aisle inlay use the slab's own pixels.
-  for(const [a,b,y,v] of caps)box((a+b)/2,(y+v)/2,capH-.19,b-a,v-y,.19,'#7E8A5A')
+  for(const [a,b,y,v] of caps)box((a+b)/2,(y+v)/2,capH-.19,b-a,v-y,.19,'stone')
   for(const [a,b] of [[27.55,29.55],[33.95,46.05],[50.45,52.45]]){
-   box((a+b)/2,52.95,0,b-a,1.90,capH,'teak')
-   if(near)for(let k=1;k<=13;k++)box((a+b)/2,52+.14*k,capH,b-a,stripe,.002,'#6E5238')
+   box((a+b)/2,52.95,0,b-a,1.90,capH,'stone')
   }
-   // 쉼터 바닥: 폭 방향 나무 널, 가장자리 청동 띠. 하늘 마당 쪽(y 52)은 턱 없이 같은 높이
+   // 쉼터 바닥: 하늘 마당과 같은 돌바닥(광수 12/27: 초록 없애고 통일), 가장자리 청동 띠. 하늘 마당 쪽(y 52)은 턱 없이 같은 높이
   for(const [a,b,y,v] of roofs){
-   quad([[a,y,capH],[b,y,capH],[b,v,capH],[a,v,capH]],'teak')
-   for(let k=1;k<(v-y)/.14;k++)quad([[a,y+.14*k-stripe/2,capH+.002],[b,y+.14*k-stripe/2,capH+.002],[b,y+.14*k+stripe/2,capH+.002],[a,y+.14*k+stripe/2,capH+.002]],'#6E5238')
+   quad([[a,y,capH],[b,y,capH],[b,v,capH],[a,v,capH]],'stone')
    for(const x of [a,b])box(x,(y+v)/2,capH-.20,.05,v-y,.196,'trim')
    box((a+b)/2,y,capH-.20,b-a+.05,.05,.196,'trim')
   }
   for(const [a,b,y,v] of ramps){
-   quad([[a,y,.001],[b,y,capH],[b,v,capH],[a,v,.001]],'teak')
+   quad([[a,y,.001],[b,y,capH],[b,v,capH],[a,v,.001]],'stone')
    for(const Y of [y,v])quad([[a,Y,0],[b,Y,0],[b,Y,capH]],'trim')
   }
   box(40,54.7,.002,20.5,1.6,.448,'#3A3633')
