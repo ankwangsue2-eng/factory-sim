@@ -133,7 +133,7 @@ function buildNav(d,key){
    return out
  }
  // 자기 의자 바로 곁(0.6 m)에서만 몸을 옆으로 틀어 .178 m 로 지나감. 그 밖의 의자 사이는 .212 m
- const tight=(x,y,c)=>{const q=d.chairs[c];return !!q&&dsq(x-q[0],y-q[1])<.36}
+ const tight=(x,y,c,r=.6)=>{const q=d.chairs[c];return !!q&&dsq(x-q[0],y-q[1])<r*r}
  return {key,N,tight,regions,objects,bins,bin,insert,remove,near,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost}
 }
 

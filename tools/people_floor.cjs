@@ -176,7 +176,9 @@ for(const [room,list] of Object.entries(lanes)){
   L.forEach(take);if(st<0)take(staff)
   c.queue=L.map(P);c.staff=P(staff)
   if(c.queue.length<2)miss.push(['줄 설 자리가 1칸뿐',q])
-  if(food){c.serverWanted=foodN++%3===0;c.q0=q}
+  // 앉아서 주문하는 식당 = 위층 구역 이름이 '식당 n' 인 방. 카페·푸드홀은 받아 와서 먹음
+  if(food&&N>1){const z=S.rooms.find(z=>/식당 ?\d/.test(z.n)&&!/주방/.test(z.n)&&S.rings(z.p).some(R=>pip([q.x-260,18-q.z],R)));if(z){c.table=1;c.sequence=['pay']}}
+  if(food){c.serverWanted=c.table||foodN++%3===0;c.q0=q}
   counters.push(c)
  }
 }
@@ -188,14 +190,15 @@ for(const c of counters)if(c.food){
  const q=c.q0,near=cells.filter(i=>nav.free(nav.X[i],nav.Y[i],.36)&&hypot(nav.X[i]-c.pickup[0],nav.Y[i]-c.pickup[1])<6.5&&(nav.X[i]-q.x)*sin(q.a)+(nav.Y[i]-q.z)*cos(q.a)>1.9).sort((a,b)=>hypot(nav.X[a]-c.pickup[0],nav.Y[a]-c.pickup[1])-hypot(nav.X[b]-c.pickup[0],nav.Y[b]-c.pickup[1]))
  for(const i of near){const p=[nav.X[i],nav.Y[i]];if(c.wait.length>=4)break;if(clearOf(p,.83)){take(p);c.wait.push(P([...p,atan2(q.x-p[0],q.z-p[1])]))}}
  if(!c.wait.length)miss.push(['음식 기다릴 자리가 없음',q])
- if(c.serverWanted){const h=near.find(i=>clearOf([nav.X[i],nav.Y[i]],.9));if(h!==undefined){const p=take([nav.X[h],nav.Y[h]]);c.home=P([...p,q.a])}}
+ if(c.serverWanted){const h=near.find(i=>clearOf([nav.X[i],nav.Y[i]],.9));if(h!==undefined){const p=take([nav.X[h],nav.Y[h]]);c.home=P([...p,q.a])}
+  if(c.table&&c.home){const g=near.find(i=>clearOf([nav.X[i],nav.Y[i]],.9));if(g!==undefined)c.home2=P([...take([nav.X[g],nav.Y[g]]),q.a])}}
  c.server=!!c.home;delete c.serverWanted;delete c.q0
 }
 for(let i=counters.length;i--;)if(counters[i].food&&!counters[i].wait.length)counters.splice(i,1)
 // 3-3 의자: 식탁(상판)이 앞 70 cm 안에 있으면 먹는 자리, 긴 의자는 쉬는 자리
 const seats=[],rests=[],tables=items.filter(q=>/table|bar|desk/.test(q.kind)||/식탁|탁자|테이블/.test(q.label))
 const gap=(q,x,z)=>{const a=x-q.x,b=z-q.z;return hypot(max(0,abs(cos(q.a)*a-sin(q.a)*b)-q.w/2),max(0,abs(sin(q.a)*a+cos(q.a)*b)-q.d/2))}
-let staffSeat=0,cut=0
+let staffSeat=0,cut=0;const seatRoom=[]
 seats0.forEach((c,i)=>{
  // 상판이 바짝 붙은 의자는 몇 cm 뒤로 앉음(실제로도 의자를 살짝 뺌)
  let p;for(const k of [.058,.068,.078,.09,.1]){p=[c.x-sin(c.a)*k,c.z-cos(c.a)*k];if(c.bench||nav.nearest(p[0],p[1],1.25,i,.18)>=0)break}
@@ -206,8 +209,9 @@ seats0.forEach((c,i)=>{
  const eat=()=>tables.some(q=>gap(q,c.x+sin(c.a)*.45,c.z+cos(c.a)*.45)<.14)
  if(c.bench&&!eat()){const q=settle([c.x-sin(c.a)*(c.d>.6?-.02:.02),c.z-cos(c.a)*(c.d>.6?-.02:.02),c.a,i]);if(q)rests.push(P(q));return}
  const t=tables.some(q=>gap(q,c.x+sin(c.a)*.45,c.z+cos(c.a)*.45)<.12)
- const q=settle([...p,c.a,i]);if(q)(t?seats:rests).push(P(q))
+ const q=settle([...p,c.a,i]);if(q){(t?seats:rests).push(P(q));if(t)seatRoom.push(c.room)}
 })
+if(N)for(const c of counters)if(c.food){const l=[];seatRoom.forEach((r,i)=>{if(r===c.room)l.push(i)});if(l.length)c.tables=l;else if(c.table){delete c.table;c.sequence=['order','pay','bell','pickup','eat','giveBack']}}
 // 3-4 구경 자리: 물건 놓인 가구의 앞(섬은 네 면)에 1 m 간격, 몸은 가구를 봄
 const look=[],shows=items.filter(q=>q.goods&&q.src==='plan'&&!tills.includes(q))
 let noFace=0
