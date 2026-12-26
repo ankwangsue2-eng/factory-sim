@@ -142,7 +142,7 @@ def rectp(x,y,w,d,a):return Polygon(corners((x,y,a,w,d)))
 SOFT=('gate','swing','sgate','chair','stool','mirror','ext','fire','part','locker','exitsign','shopsign','queue','guide')
 class Shop:
     def __init__(s,F,zone,name,take=(),kinds=(),O=(40.,24.),east=False,skip=()):
-        M=MAP[F];s.F,s.name,s.O,s.e=F,name,O,east;r=max((r for r in M['rooms'] if r['n']==zone),key=lambda r:r['a'] or 0);p=Polygon(r['r'][0],r['r'][1:]);s.room=p if p.is_valid else p.buffer(0)
+        M=MAP[F];s.F,s.name,s.O,s.O0,s.e=F,name,O,O,east;r=max((r for r in M['rooms'] if r['n']==zone),key=lambda r:r['a'] or 0);p=Polygon(r['r'][0],r['r'][1:]);s.room=p if p.is_valid else p.buffer(0)
         s.items=M['items'];s.all={i:q for i,q in s.items.items() if q.get('zone')==zone and 'w' in q};s.gone=set(map(str,take))|{i for i,q in s.all.items() if q['kind'] in kinds and int(re.sub(r'\D','',i) or 0) not in skip}
         s.fx=[];s.it={};s.gr={};s.nw=[];s.note=[];s.doors=[];s.side=[];s.near=next(i for i,q in s.all.items() if i not in s.gone and q.get('room'))
         for d in M['doors']:
@@ -155,14 +155,22 @@ class Shop:
     T=lambda s,t:180-t if s.e else t
     def P(s,r,t):t=s.T(t)*D2;return s.O[0]+r*math.cos(t),s.O[1]+r*math.sin(t)
     # ── 줄 깔기 ──
-    def grid(s,ds,t0,t1,nb,g=1.2,inner=26.72,front=None,aisle=None):
+    def grid(s,ds,t0,t1,nb,g=1.2,inner=26.72,front=None,aisle=None,edge=None):
         """ds = 줄마다 깊이(바깥→안). 통로를 똑같이 나눔. 칸 끝은 모두 중심에서 뻗은 선"""
         if front is None:
             q=[(x,y) for i,k,p in s.kept() if k['kind'] in('shelf','wallc','gond','shelfb') and not k.get('staff') for x,y in p.exterior.coords[:-1]]
             pol=[(math.hypot(x-s.O[0],y-s.O[1]),(180-math.degrees(math.atan2(y-s.O[1],x-s.O[0])) if s.e else math.degrees(math.atan2(y-s.O[1],x-s.O[0])))%360) for x,y in q];front=min(r for r,t in pol if r>inner+4 and t0<t<t1)
-        n=len(ds);s.A=round((front-inner-sum(ds))/(n+1),3) if aisle is None else aisle;s.ds=ds;s.r=[];r=front
+        n=len(ds)
+        if edge:s.A=round((edge-inner-sum(ds))/n,3);front=edge+s.A   # 바깥줄 바깥 끝을 정해 줌
+        else:s.A=round((front-inner-sum(ds))/(n+1),3) if aisle is None else aisle
+        s.ds=ds;s.r=[];r=front
         for d in ds:r-=s.A+d/2;s.r.append(r);r-=d/2
         rm=sum(s.r)/n;s.g=g/rm/D2;s.b=(t1-t0-(nb-1)*s.g)/nb;s.t0=t0;s.nb=nb;s.front=front;return s
+    def round_(s,ds,Rm,mid_r,t_mid,half,nb,aisle,g=1.2,shift=0):
+        """더 둥근 줄: 가운데 줄 반지름 Rm. 모든 줄이 새 중심 하나를 같이 씀(간격 같음, 끝선은 새 중심에서 뻗은 선). half = 줄 절반 길이(m)"""
+        x,y=s.P(mid_r+shift,t_mid);u=((s.O[0]-x),(s.O[1]-y));L=math.hypot(*u);s.O=(x+u[0]/L*Rm,y+u[1]/L*Rm);n=len(ds);s.A=aisle;s.ds=ds;r=Rm+sum(ds)/2+(n-1)*aisle/2;s.r=[]
+        for d in ds:s.r.append(round(r-d/2,3));r-=d+aisle
+        w=half/Rm/D2;s.g=g/Rm/D2;s.t0=t_mid-w;s.nb=nb;s.b=(2*w-(nb-1)*s.g)/nb;return s
     def bay(s,k):a=s.t0+k*(s.b+s.g);return a,a+s.b
     def arc(s,r,d,t0,t1):
         n=20;T=[t0+(t1-t0)*k/n for k in range(n+1)];return Polygon([s.P(r+d/2,t) for t in T]+[s.P(r-d/2,t) for t in T[::-1]])
@@ -213,13 +221,15 @@ class Shop:
         t0,t1=s.bay(b);q=w/2/s.r[j]/D2;x,y=s.P(s.r[j],t0+q if where=='start' else t1-q if where=='end' else (t0+t1)/2);return s.disc(x,y,w,h,k,**o)
     def axis_disc(s,q,w,h,k,**o):
         d=s.doors[0];c=next((v for i,v,p in s.kept() if v['kind'] in('counter','count')),None) or next(f for f in s.fx if f['k']=='desk');L=math.hypot(c['x']-d['x'],c['y']-d['y']);return s.disc(d['x']+(c['x']-d['x'])*q/L,d['y']+(c['y']-d['y'])*q/L,w,h,k,**o)
-    def win(s,c,Rg,bays,L,d,h,srcs,off=.2):
+    def win(s,c,Rg,bays,L,d,h,srcs,off=.3,at=None,bend=None):
         """쇼윈도 단: 유리(중심 c, 반지름 Rg)와 나란히, 각 칸 가운데 선 위"""
-        for b,src in zip(bays,srcs):
-            t=s.T(sum(s.bay(b))/2)*D2;ux,uy=math.cos(t),math.sin(t);wx,wy=s.O[0]-c[0],s.O[1]-c[1];B=ux*wx+uy*wy;r=Rg+off+d/2;rr=-B+math.sqrt(B*B-(wx*wx+wy*wy-r*r));x,y=s.O[0]+rr*ux,s.O[1]+rr*uy
-            a=math.atan2(c[0]-x,-(c[1]-y));q=L/2/r;th=math.atan2(y-c[1],x-c[0]);T=[th-q+2*q*i/10 for i in range(11)]
-            p=Polygon([(c[0]+(r+d/2)*math.cos(z),c[1]+(r+d/2)*math.sin(z)) for z in T]+[(c[0]+(r-d/2)*math.cos(z),c[1]+(r-d/2)*math.sin(z)) for z in T[::-1]]);e=s.ok(p,.9,wall=0)
-            if e:s.note.append('쇼윈도 단 %d 걸림 %s'%(b,e));continue
+        for b,src in zip(at or bays,srcs):
+            O=s.O0 if at else s.O;t=s.T(b if at else sum(s.bay(b))/2)*D2;ux,uy=math.cos(t),math.sin(t);wx,wy=O[0]-c[0],O[1]-c[1];B=ux*wx+uy*wy;r=Rg+off+d/2;rr=-B+math.sqrt(B*B-(wx*wx+wy*wy-r*r));x,y=O[0]+rr*ux,O[1]+rr*uy
+            a=math.atan2(c[0]-x,-(c[1]-y));c0=c
+            if bend:r=L/(bend*D2);v=math.hypot(c[0]-x,c[1]-y);c0=(x+(c[0]-x)/v*r,y+(c[1]-y)/v*r)   # 다른 매대와 같은 각도로 휨
+            q=L/2/r;th=math.atan2(y-c0[1],x-c0[0]);T=[th-q+2*q*i/10 for i in range(11)]
+            p=Polygon([(c0[0]+(r+d/2)*math.cos(z),c0[1]+(r+d/2)*math.sin(z)) for z in T]+[(c0[0]+(r-d/2)*math.cos(z),c0[1]+(r-d/2)*math.sin(z)) for z in T[::-1]]);e=s.ok(p,.9,wall=.12)
+            if e:s.note.append('쇼윈도 단 %s 걸림 %s'%(b,e));continue
             s.add('win',round(x,3),round(y,3),round(a%(2*math.pi),4),round(L*(r-d/2)/r,3),d,h,round(r+d/2,3),p,src=src)
     def move(s,ids,x,y,da=0,base=None):
         """통째로 자리만(몸통 그대로)"""
@@ -227,7 +237,7 @@ class Shop:
         for i,t in zip(ids,o):
             X,Y=t['x']-cx,t['y']-cy;s.it[i]=[round(x+X*math.cos(da)-Y*math.sin(da),3),round(y+X*math.sin(da)+Y*math.cos(da),3),round((t.get('a') or 0)+da,4)];s.gone.add(str(i))
             s.add('keep',s.it[i][0],s.it[i][1],s.it[i][2],t['w'],t['d'],t.get('h',1),p=rectp(*s.it[i][:2],t['w'],t['d'],s.it[i][2]),soft=t['kind'] in SOFT)
-    def talk(s,sets,j,b,tuck=.12):
+    def talk(s,sets,j,b,tuck=.2):
         """상담 자리: 줄의 호 위, 의자는 줄과 직각"""
         t0,t1=s.bay(b);n=len(sets)
         for q,ids in enumerate(sets):
@@ -237,7 +247,7 @@ class Shop:
                 # 의자 앞이 탁자를 보게: 옛 자리에서 탁자를 보던 방향과의 차이를 그대로
                 was=math.atan2(T['y']-c['y'],T['x']-c['x']);now=math.atan2(y-Y,x-X);s.it[i]=[round(X,3),round(Y,3),round((c.get('a') or 0)+now-was,4)]
             for i in ids:s.gone.add(str(i))
-            s.add('talk',x,y,face,1.6,.8,.85,p=rectp(x,y,1.6,.8,face))
+            s.add('talk',x,y,face,1.45,.8,.85,p=rectp(x,y,1.45,.8,face))
     def desk(s,ids,x,y,a,w=2.0,back=(),R=-2.65,d=.7,h=.95):
         c=s.items[str(ids[0])];ca=c.get('a') or 0;s.it[ids[0]]=[x,y,round(a,4),w,d,h,None]
         for i in ids[1:]:
@@ -250,14 +260,23 @@ class Shop:
         o=clusters(s.F,s.src.get(i,i))
         for c in o:c['i']=i;c['H']=s.items[str(s.src.get(i,i))]['h']
         return o
+    def blocks(s,i,rail):
+        """(묶음들,왼,오른,돌림). 사방 행거를 곧은 봉에 걸 때는 팔마다 떼어 옷 폭이 봉과 직각이 되게"""
+        c=s.cl(i)
+        if rail and '사방' in s.items[str(s.src.get(i,i))]['label']:
+            o=[]
+            for q in c:
+                t=W_(q)>D_(q)+.04 and q['b'][2]<q['H']-.06;m=(q['b'][0]+q['b'][3])/2;w=(D_(q) if t else W_(q))/2;q['top']=q['b'][2]>=q['H']-.06;o.append(([q],m-w,m+w,math.pi/2 if t else 0))
+            return o
+        return [(c,min(q['b'][0] for q in c),max(q['b'][3] for q in c),0)] if c else []
     def clone(s,i):
         s.idn[0]+=1;n=s.idn[0];s.src[n]=s.src.get(i,i);s.nw.append([n,s.src[n],int(s.near) if s.near.isdigit() else s.near]);return n
     def fill(s,pools,idn):
         s.idn=idn;s.src={};s.rep=[]
         for f in s.fx:
-            if f.get('src'):f['ids']=list(f['src']);s.gone|=set(map(str,f['src']))
+            if f.get('src'):f['ids']=[s.clone(-i) if isinstance(i,int) and i<0 else i for i in f['src']];s.gone|=set(str(i) for i in f['src'] if not (isinstance(i,int) and i<0))
         for name,ids in pools.items():
-            Q=deque(ids);used=set();sides=[]
+            Q=deque(ids);sides=[];rl=any(f.get('pool')==name and f['k']=='rail' for f in s.fx)
             for f in s.fx:
                 if f.get('pool')==name:
                     if f['k'] in('case2','shelf2') and f['d']>=1:sides+=[(f,1),(f,-1)]
@@ -265,7 +284,7 @@ class Shop:
             wd={}
             def width(i):
                 if i not in wd:
-                    c=clusters(s.F,s.src.get(i,i));wd[i]=max(x['b'][3] for x in c)-min(x['b'][0] for x in c) if c else 9
+                    c=s.blocks(i,rl);wd[i]=sum(b[2]-b[1]+.015 for b in c) if c else 9
                 return wd[i]
             plan=[]
             for f,sd in sides:
@@ -322,26 +341,27 @@ class Shop:
             for j,i in enumerate(f['ids']):X,Y,_=frame(x,y,a,d,0,-S/2+S/n*(j+.5),0);s.it[i]=[round(X,3),round(Y,3),round(a,4),round(S/n,3),round(S,3),f['h'],f['no']]
             s.rep.append((f,over,sum(W_(c)*D_(c) for c in cl)/(math.pi*w*w/4)))
         else:
-            S=f.get('sides') or {0:(f.get('ids',[]),None)};over=0;fillw=0
+            S=f.get('sides') or {0:(f.get('ids',[]),None)};over=0;fillw=0;span={}
             for sd,(ids,rem) in S.items():
                 B=[]
                 for i in ids:
-                    c=s.cl(i);B.append((i,c,min(q['b'][0] for q in c),max(q['b'][3] for q in c)))
+                    B+=[(i,*b) for b in s.blocks(i,k=='rail')]
                 tot=sum(b[3]-b[2] for b in B);gap=(w-.05-tot)/(len(B)+1) if B else 0;over=max(over,-gap*(len(B)+1)-.05) if B else over;u=-w/2+.025+gap;fillw+=tot
                 turn=math.pi if sd<0 else 0;v0=sd*(d/4+.002)
-                for n,(i,c,l,r) in enumerate(B if sd>=0 else B[::-1]):
+                for n,(i,c,l,r,tr) in enumerate(B if sd>=0 else B[::-1]):
                     m=(l+r)/2;uc=u+(r-l)/2
                     vs=(min(q['b'][1] for q in c)+max(q['b'][4] for q in c))/2 if sd else 0
                     for q in c:
                         cu,cv=(q['b'][0]+q['b'][3])/2-m,(q['b'][1]+q['b'][4])/2-vs
                         if sd<0:cu,cv=-cu,-cv
                         lim=(d/2 if sd else d)/2-D_(q)/2-.012;cv=max(-lim,min(lim,cv)) if lim>0 else 0
-                        rows.append((q,uc+cu,v0+cv,turn,z))
+                        rows.append((q,uc+cu,v0+cv,turn+tr,z))
                     e0,e1=(-w/2 if n==0 else u-gap/2),(w/2 if n==len(B)-1 else u+r-l+gap/2);X,Y,fi=frame(x,y,a,d,f['R'],(e0+e1)/2,sd*d/4)
+                    span.setdefault(i,[e0,e1]);span[i]=[min(e0,span[i][0]),max(e1,span[i][1])];e0,e1=span[i];X,Y,fi=frame(x,y,a,d,f['R'],(e0+e1)/2,sd*d/4)
                     s.it[i]=[round(X,3),round(Y,3),round((a+fi-turn)%(2*math.pi),4),round(e1-e0,3),round(d/2 if sd else d,3),h,f['no']];u+=r-l+gap
             s.rep.append((f,max(0,over),fillw/max(1,len(S))/w))
         for c,u,v,t,q in rows:
-            X,Y,fi=frame(x,y,a,d,f['R'],u,v);b=c['b'];dz=h-c['H'] if hang else q-b[2]
+            X,Y,fi=frame(x,y,a,d,f['R'],u,v);b=c['b'];dz=(.125-b[2] if c.get('top') else h-c['H']) if hang else q-b[2]
             for n in c['n']:s.gr.setdefault(str(c['i']),{})[n]=[round(X,3),round(Y,3),round((a+fi-t)%(2*math.pi),4),round(dz,4),round((b[0]+b[3])/2,4),round((b[1]+b[4])/2,4)]
     # ── 재기 ──
     def check(s):
@@ -408,6 +428,6 @@ if __name__=='__main__':
         if want and name not in want and F not in want:continue
         s=fn(idn.setdefault(F,[2600]));s.check();s.data(DATA.setdefault(F,dict(fx=[],it={},gr={},nw=[])))
         if pic:draw(s,pic)
-    if want or '--표' in sys.argv:sys.exit()   # 일부만 볼 때는 자료를 안 씀
+    if (want and '--쓰기' not in sys.argv) or '--표' in sys.argv:sys.exit()   # 일부만 볼 때는 자료를 안 씀
     f=A+'shops26.js';t=open(f).read();line='const DATA='+json.dumps(DATA,ensure_ascii=False,separators=(',',':'))+' //@자료 tools/shops26_make.py 가 만듦'
     t=re.sub(r'(?m)^const DATA=.*//@자료.*$',lambda m:line,t);open(f,'w').write(t);print('shops26.js 자료',len(line)//1024,'KB')
