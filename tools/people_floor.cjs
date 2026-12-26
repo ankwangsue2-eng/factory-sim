@@ -318,9 +318,13 @@ for(const q of shows){
 }
 // 3-4b 매장에 나와 선 직원(지하 1층 시식 · 1층 판매)과 그 앞 손님 자리(0.805 m 마주 봄), 순찰·청소
 const hosts=[],patrol=[]
+// 서 있는 직원이 막다른 곳의 유일한 나들목을 막지 않나: 직원 둘레 0.54 m 칸을 빼고도 1.6 m 안의 칸이 3 m 안에서 서로 이어져야 함(멀리 돌아야 하면 손님이 앞에서 맴돎)
+const leaves=(x,z)=>{const near=[],cut=new Set(),D=i=>hypot(nav.X[i]-x,nav.Y[i]-z);for(let i=0;i<nav.N;i++){const d=D(i);if(d<.54)cut.add(i);else if(d<1.6)near.push(i)}
+ if(!near.length)return false;const far=near.reduce((a,b)=>D(b)>D(a)?b:a),seen=new Set([far]),q=[far];while(q.length){const u=q.pop();for(let e=u*8;e<u*8+nav.deg[u];e++){const v=nav.links[e];if(!cut.has(v)&&!seen.has(v)&&D(v)<3){seen.add(v);q.push(v)}}}
+ return near.filter(i=>!seen.has(i)).length<=2}
 if(N<2&&look.length){const kind=N?'sell':'taste',by={};for(const l of look)(by[l[4]]||=[]).push(l)
  for(const r of Object.keys(by).filter(r=>counters.some(c=>!c.food&&c.room===r)).sort((a,b)=>by[b].length-by[a].length).slice(0,6))for(const i of wide){const x=nav.X[i],z=nav.Y[i];if(!clearOf([x,z],1.05)||hosts.some(h=>hypot(h.q[0]-x,h.q[1]-z)<7))continue
-  const l=by[r].find(l=>{const d=hypot(l[0]-x,l[1]-z);return d>1.1&&d<2.6});if(!l)continue
+  const l=by[r].find(l=>{const d=hypot(l[0]-x,l[1]-z);return d>1.1&&d<2.6});if(!l)continue;if(!leaves(x,z))continue
   let ok2=null;for(let k=0;k<8&&!ok2;k++){const a=k*PI/4,g=[x+sin(a)*.805,z+cos(a)*.805];if(clearOf(g,.95)&&nav.free(...g,.42)&&nav.nearest(...g,1.25)>=0&&nav.line(x,z,...g,.262))ok2=[a,g]}
   if(!ok2)continue;take([x,z]);take(ok2[1]);hosts.push({kind,q:P([x,z,ok2[0]]),to:P([...ok2[1],ok2[0]+PI]),room:r});break}}
 let mf26=null;const food26=()=>{if(!mf26){const c={};vm.createContext(c);vm.runInContext(read('market-food'),c);mf26=c.MarketFood26.data}return mf26}
