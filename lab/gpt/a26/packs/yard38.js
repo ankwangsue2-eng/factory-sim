@@ -136,7 +136,7 @@ G.Yard38={core,
   const T=THREE,size=head.cars.map(c=>({l:c.size[2],w:c.size[0],a:-c.rz})),street=G.Street26.sim
   const code=c=>Object.assign(c,{key:head.cars[c.type].key,code:head.cars[c.type].paints[c.paint][1]});home.forEach(code)
   const folk=[];let fN=0
-  const walkers=()=>{if(fN===street.frame)return folk;fN=street.frame;folk.length=0;for(const p of G.Street26.people?.living||[])if(p.x<376)folk.push({x:p.x,z:p.z,vx:p.moving?sin(p.angle)*(p.v||1.2):0,vz:p.moving?cos(p.angle)*(p.v||1.2):0});return folk}
+  const walkers=()=>{if(fN===street.frame)return folk;fN=street.frame;folk.length=0;for(const p of G.Street26.people?.living||[])if(p.x<376)folk.push({x:p.x,z:p.z,vx:p.moving?sin(p.angle)*(p.v||1.2):0,vz:p.moving?cos(p.angle)*(p.v||1.2):0});for(const p of G.Day33?.picking||[])if(p.floor==='OUT')folk.push({x:p.x,z:p.z,vx:0,vz:0});return folk}
   const Y1=create({L,home,size,street,walkers});let id=0
   // 들어오는 차: 칸에 맞는 차종, 뒤로 댐(앞이 통로 쪽)
   Y1.dress=s=>{for(let n=0;n<8;n++){const type=pick(),q=head.cars[type],l=q.size[2],gap=max(.86-(l/2-abs(q.rz)-q.radius),.36);if(gap+l>5.2)continue;const o=2.65-gap-l/2;return code({id:'n'+(++id),type,paint:paint(type),x:s.cx+s.hx*o,y:Y,z:s.cz+s.hz*o,yaw:atan2(-s.hx,-s.hz),live:false,stall:s,nose:true})}return null}
