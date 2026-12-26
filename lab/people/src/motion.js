@@ -103,6 +103,8 @@ function routing(n){
    let d=field[c]+Math.min(1,dist)
    if(d<a.best-.30){a.best=d;a.blocked=0}
    else a.blocked+=STEP
+   // 좁은 좌석에서 나가는 한 걸음도 도착점에서 다시 설 수 있어야 한다.
+   const standingRadius=(x,y)=>tight9&&a.f.p.upper&&!n.tight(x,y,chair)?.212:R1
    let b=0,high=Math.min(dist,a.speed*STEP),doDirect=dist<1.35&&line(a.x,a.y,g[0],g[1],tight9?.177:slim?.211:.258,chair)
    if(dist<.00001)return true
    if(a.blocked>=.5&&!a.via&&a.tryAt<=0&&dist>.215){
@@ -141,7 +143,7 @@ function routing(n){
    let offsets=doDirect&&dist<.45?[0,.50,-.50]:[0,.46,-.52,.92,-.99,1.43,-1.43,1.86,-1.92,2.33,-2.35,2.83,-2.86,3.14]
    for(let i=0;i<offsets.length;i++){
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
-     if(!free(x,y,R1,chair)||!free((a.x+x)*.5,(a.y+y)*.5,R2,chair))continue
+     if(!free(x,y,standingRadius(x,y),chair)||!free((a.x+x)*.5,(a.y+y)*.5,R2,chair))continue
      let other=crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,ang)
      if(other){
        if(i===0&&!a.via){
@@ -156,7 +158,7 @@ function routing(n){
    if(nextX===a.x&&nextY===a.y&&a.frozen>.25){
      for(let i=0;i<18;i++){
        let w=b+TAU*i/18,x=a.x+.041*Math.sin(w),y=a.y+.041*Math.cos(w)
-       if(free(x,y,R1,chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,w)){nextX=x;nextY=y;break}
+       if(free(x,y,standingRadius(x,y),chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,w)){nextX=x;nextY=y;break}
      }
    }
    let delta=dsq(nextX-a.x,nextY-a.y)

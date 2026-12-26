@@ -53,9 +53,35 @@ fit("max:W,mode:'normal'","max:W,cap:W,mode:'normal'")
 // 층을 떠날 때 몸 그림·모양을 모두 버림(원본에는 버리는 함수가 없음)
 fit("per[o+11]=a.role==='guest'&&cfg.guestTint?1:0","per[o+11]=a.role==='guest'&&!a.fam6&&cfg.guestTint?1:0") // 가족은 광수님이 통과시킨 옷 색 그대로
 fit("e.ra+=arc(a.ra-e.ra)*(1-Math.exp(-dt*7))","e.ra=a.pram6?a.pram6.ry:e.ra+arc(a.ra-e.ra)*(1-Math.exp(-dt*7))") // 유모차 방향은 움직임 계산(family6.js)이 정한 그대로
-fit("const batch={herd,","function kill6(){if(window.PETS6&&window.PETS6.list===herd.list)window.PETS6=null;if(window.PLAY6===PLAY6){PLAY6.live.clear();window.PLAY6=null}if(window.STAFF6_CFG===cfg)window.STAFF6_CFG=null/* 옵션 속 함수가 엔진 전체를 붙잡고 있었음 */;old.dispose?.();const X=new Set();group.traverse(m=>{if(m.geometry)X.add(m.geometry);for(const t of [].concat(m.material||[])){X.add(t);for(const k in t.uniforms||{}){const v=t.uniforms[k].value;if(v&&v.isTexture)X.add(v)}}});for(const id in M){const m=M[id];if(m.u?.map?.value)X.add(m.u.map.value);if(m.small)X.add(m.small);delete M[id]}for(const x of X)x.dispose();group.clear()}\n const batch={dispose:kill6,herd,")
+fit("const batch={herd,","function kill6(){if(window.PETS6&&window.PETS6.list===herd.list)window.PETS6=null;PLAY6.live.clear();if(window.PLAY6===PLAY6)window.PLAY6=null;if(window.STAFF6_CFG===cfg)window.STAFF6_CFG=null/* 옵션 속 함수가 엔진 전체를 붙잡고 있었음 */;old.dispose?.();const X=new Set();group.traverse(m=>{if(m.geometry)X.add(m.geometry);for(const t of [].concat(m.material||[])){X.add(t);for(const k in t.uniforms||{}){const v=t.uniforms[k].value;if(v&&v.isTexture)X.add(v)}}});for(const id in M){const m=M[id];if(m.u?.map?.value)X.add(m.u.map.value);if(m.small)X.add(m.small);delete M[id]}for(const x of X)x.dispose();group.clear()}\n const batch={dispose:kill6,herd,")
 fit("const multi6=(()=>{try{return","const multi6=window.MULTI6??=(()=>{try{return")
 fit("for(let m=0;m<2;m++){const s=m?1:-1,q=11+m*3,kh=k0+q*12;get(j,q,Wr);const d=","const all8=two;for(let m=0;m<2;m++){const s=m?1:-1,q=11+m*3,kh=k0+q*12;two=a.reach6?.k&&(a.reach6.side===s||a.reach6.other?.k)?all8*(1-a.reach6.k):all8;get(j,q,Wr);const d=") // 쟁반을 한 손으로 받치고 다른 손으로 의자를 밀 때
+// 8층 이후 장면. 원래 props6와 같은 인스턴스·재질·폐기 경로를 쓴다.
+fit("upper=UP6.has(q.name)","upper=UP6.has(q.name)||P.upperScene")
+fit("if(!this.names[name])throw","if(!this.names[name]&&!window.Upper26?.has(name))throw")
+fit("['phone','garment','bag','taste'].map(k=>","['phone','garment','bag','taste',...(window.Upper26?.items()||[])].map(k=>")
+fit("if(k==='phone'){box(","window.Upper26?.fill(k,p,n,c);if(k==='phone'){box(")
+fit("const p=o.prop,Z=p&&pin6[p.type]","const p=P.upperScene?window.Upper26.prop(P,o,t,q.T):o.prop,Z=p&&pin6[p.type]")
+fit("if(o.pair||own){const r=o.root","if((o.pair||own)&&!P.item){const r=o.root")
+fit("p.rotation[1]-(o.pair?","p.rotation[1]-(o.pair&&!P.item?")
+const extra=['body/motions27','body/motions28','props/upper26_data','src/upper26'].map(f=>fs.readFileSync(path.join(root,'lab/people/'+f+'.js'),'utf8')).join('\n;\n')
+// 재생기와 실제 동작 목록의 이름이 다르면 사람이 통째로 꺼진다.
+// 빌드 때 각 층의 연기와 물건이 정말 있는지, 주요 관절은 수치인지 확인한다.
+{
+ const w={}
+ new Function('window',fs.readFileSync(body,'utf8'))(w)
+ new Function('window',extra)(w)
+ w.Upper26.select({choices:[]})
+ for(const [floor,[,,events]] of Object.entries(require('./people_upper.cjs').plans)){
+  for(const [,name,item] of events){
+   if(!w.Upper26.has(name)||item&&item!=='phone'&&!w.UPPER26_DATA[item])throw Error(floor+' 장면에 없는 동작 또는 물건 '+name+' '+item)
+   const p={stature:1,sex:'F',age:32,seed:.17,item}
+   const q=w.Motions26.sample(name,.85,p,{}),prop=w.Upper26.prop(p,q,.85,q.duration)
+   if(!(q.duration>0)||![0,1,2,9,10,11,12,13,14,21,22,23].every(j=>q.joints[j].position.every(Number.isFinite))||prop&&!prop.position.every(Number.isFinite))throw Error(floor+' 장면의 좌표 '+name)
+  }
+ }
+}
+fs.writeFileSync(pk('people-upper.js'),extra)
 // 물건 만지기·드는 물건(다른 담당이 만든 부품, 원본 그대로 + 색 줄만)
 const plain=n=>src(n).replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,''),reach=plain('reach'),touch=['touch','foodview','serve26','retail6','things','moving','hands','store6','push','machine','doors','foods6','foodhall'].filter(n=>fs.existsSync(path.join(root,'lab/people/src',n+'.js'))).map(plain).join('\n')
 let props=plain('props6');{const n=props.length;props=props.replace(/gl_FragColor=vec4\(mix\(c\*12\.92,(.*?)step\(\.0031308,c\)\),/,(m,x)=>'gl_FragColor=vec4(${LINEAR6?"c":`mix(c*12.92,'+x+'step(.0031308,c))`},');if(props.length===n)throw Error('물건 색 줄을 못 찾음')}
