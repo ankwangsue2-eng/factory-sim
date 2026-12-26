@@ -42,11 +42,12 @@ def columns(L):
             if p['i']==c['i'] and u>.3*min(p['b'][3]-p['b'][0],c['b'][3]-c['b'][0]):p['n']+=c['n'];p['b']=[min(p['b'][k],c['b'][k]) for k in(0,1,2)]+[max(p['b'][k],c['b'][k]) for k in(3,4,5)];break
         else:o.append(dict(c,n=list(c['n'])))
     return o
-KIND=[('계산대 뒷장|자리만 옮김|상담 자리|피팅룸|거울\\(','keep'),('원호 계산대','desk'),('계산대','keep'),('메이크업 바','ring'),('양면 화장품','case2'),('양면 유리 진열장|양면 시계','case2'),
+KIND=[('이은 벽장','row'),('계산대 뒷장|자리만 옮김|상담 자리|피팅룸|거울\\(','keep'),('원호 계산대','desk'),('계산대','keep'),('메이크업 바','ring'),('양면 화장품','case2'),('양면 유리 진열장|양면 시계','case2'),
  ('원형 유리','discGlass'),('원형 단|원형 전시 단','podium'),('원형 행거','discRail'),('원형','disc2'),('이단평대|겹평대','step'),('행거','rail'),('쇼윈도 낮은 단','win'),
  ('가림벽','part'),('곡면 벽장','rail1'),('벤치','bench'),('반달','half'),('와인 섬|낮은 진열장|낮은 책장','shelf2'),('평대|꾸미기대|체험대','fan')]
 def kindof(q):
-    if q['새로늘림'] and not q['옛집기']:return 'new'
+    if not q['옛집기']:return 'new'
+    if q['새로늘림'] and not q['휨반지름'] and not q.get('휨중심선') and not re.search('평대',q['가구']):return 'keep'
     for p,k in KIND:
         if re.search(p,q['가구']):return k
     return 'keep'
@@ -102,7 +103,7 @@ def disc_in(r,r0=0):
     return f
 def outward(x,y,k,n,t):  # 앞(+v)이 바깥. 안쪽 좌표(u,v)에서 돌림각 = v축이 (x,y) 를 봄
     return math.atan2(-x,y) if math.hypot(x,y)>.05 else 0
-rep=[];DATA={}
+rep=[];DATA={};NEW=[2600]
 def solve(F,s,q,k,items):
     R0=q['휨반지름'];a=math.radians(q['각도']);w,d,h=q['폭'],q['깊이'],q['높이'];x,y=q['x'],q['y'];ids=[i for i in q['옛집기']]
     disc=k in('disc2','discGlass','podium','discRail','ring');fx=dict(k=k,x=x,y=y,w=w,d=d,h=h)
@@ -266,8 +267,17 @@ def run():
         if F not in ON or not any(b in s['브랜드'] for b in ON[F]):continue
         items=ITEMS[F];D=DATA.setdefault(F,dict(fx=[],it={},gr={}))
         for q in s['집기']:
+            for j,i in enumerate(q['옛집기']):
+                if str(i).startswith('n'):   # 본떠 늘림
+                    src=int(re.sub(r'\D','',str(i)));NEW[0]+=1;D.setdefault('nw',[]).append([NEW[0],src,s['가까운집기']]);q['옛집기'][j]=NEW[0];items[str(NEW[0])]=dict(items[str(src)]);LOTS[F][str(NEW[0])]=LOTS[F].get(str(src),[])
             k=kindof(q)
             if k=='new':continue
+            if k=='row':
+                # 옛 장 그대로 호를 따라 이어 세움
+                Rm=q['휨중심선'];n=len(q['옛집기']);a=math.radians(q['각도'])
+                for j,i in enumerate(q['옛집기']):
+                    f=(j-(n-1)/2)*q['폭']/n/abs(Rm);r=abs(Rm);X,Z=r*math.sin(f),(r-r*math.cos(f))*(1 if Rm>0 else -1);D['it'][i]=[round(q['x']+X*math.cos(a)+Z*math.sin(a),3),round(q['y']+X*math.sin(a)-Z*math.cos(a),3),round(a+(f if Rm>0 else -f),4)]
+                continue
             if k=='keep':
                 # 몸통 그대로, 묶음째 자리만: 첫째 것 기준
                 o=[items[str(i)] for i in q['옛집기'] if str(i) in items]
@@ -295,5 +305,5 @@ def run():
     if '--표' in sys.argv:return
     f=A+'shops26.js';t=open(f).read();line='const DATA='+json.dumps(DATA,ensure_ascii=False,separators=(',',':'))+' //@자료 tools/shops26_make.py 가 만듦'
     t=re.sub(r'(?m)^const DATA=.*//@자료.*$',lambda m:line,t);open(f,'w').write(t);print('shops26.js 자료',len(line)//1024,'KB')
-ON={'2F':['LIORAND','VEXHOLM','AUVRENN'],'3F':['LISSANDE','NÉOLISSE']}
+ON={}   # 3D에 넣을 매장(광수 OK 난 것만). 물결 배치는 12/26 12:11 불합격 → 지움
 if __name__=='__main__':run()
