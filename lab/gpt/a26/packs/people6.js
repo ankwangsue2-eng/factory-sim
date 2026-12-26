@@ -6022,11 +6022,16 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      }
      return {q,fifo:[],line}
    })
-   f.visits=p.look.map((q,i)=>({q,room:q[4],only:p.only?.look?.[i]}));// 직원이 홀 대기 위치에 복귀했을 때 벤치에서 빠져나올 1보가 막히는 자리 제외.
+   // 놀이 자리(moments17)는 그려진 물건을 모르고 찍은 점이라 물건 속일 수 있음: 가장 가까운 빈 곳으로 0.7 m 까지 옮기고, 없으면 그 놀이를 뺌
+   if(p.upper)for(const q of p.rests||[])if(q[3]>=0&&nav.nearest(q[0],q[1],1.25,q[3],.18)<0)q.off6=1
+   if(p.upper?.choices){const ok=(x,y)=>nav.free(x,y,.285)&&nav.nearest(x,y,1.2)>=0;p.upper.choices=p.upper.choices.filter(c=>c.points.every(k=>{const q=k>=0&&p.look[k];if(!q)return !p.rests[-1-k]?.off6;if(nav.free(q[0],q[1],.262)&&nav.nearest(q[0],q[1],1.25)>=0)return true
+     for(let r=.08;r<=.72;r+=.08)for(let j=0;j<24;j++){const x=q[0]+r*Math.sin(j*TAU/24),y=q[1]+r*Math.cos(j*TAU/24);if(ok(x,y)){q[0]=x;q[1]=y;return true}}
+     q.off6=1;return false}))}
+   f.visits=p.look.map((q,i)=>({q,room:q[4],only:q.off6?'X':p.only?.look?.[i]}));// 직원이 홀 대기 위치에 복귀했을 때 벤치에서 빠져나올 1보가 막히는 자리 제외.
    const homes=f.shops.flatMap(s=>[s.home,s.home2]).filter(Boolean)
    f.rests=(p.rests||[]).map((q,i)=>{
      const [x,y,yaw]=q
-     return {q,only:p.only?.rests?.[i],blockedExit29:homes.some(h=>dsq(x+.58*Math.sin(yaw)-h[0],y+.58*Math.cos(yaw)-h[1])<.51**2)}
+     return {q,only:q.off6?'X':p.only?.rests?.[i],blockedExit29:homes.some(h=>dsq(x+.58*Math.sin(yaw)-h[0],y+.58*Math.cos(yaw)-h[1])<.51**2)}
    })
    f.outing=p.outing?.length?p.outing.map(i=>f.rests[i]):null;for(const v of f.outing||[])v.out8=true // 매장 밖 쉼터(8층 하늘 마당): 멀어도 일부러 걸어가 앉음
    f.rooms=[...new Set(f.visits.map(v=>v.room))].filter(r=>r!=null).map(room=>({room,n:f.visits.filter(v=>v.room===room).length,tills:f.shops.filter(o=>o.retail&&o.room===room)}))
