@@ -19,7 +19,7 @@ function routing(n){
   while(head<tail&&tail<1960){
    let u=stack[head++]
    for(let i=u*8,e=i+deg[u];i<e;i++){
-    let v=links[i];if(mark[v]===stamp)continue
+    let v=links[i];if(mark[v]===stamp||n.shut&&n.shut[v])continue
     mark[v]=stamp
     let x=X[v],y=Y[v],dd=dsq(x-a.x,y-a.y)
     if(dd>radius*radius*.08||dd<24&&near(x,y,a,.555))continue
@@ -111,7 +111,7 @@ function routing(n){
       let dest=-1,score=Infinity
       for(let i=u*8,e=i+deg[u];i<e;i++){
         let v=links[i]
-        if(field[v]>=field[u])continue
+        if(field[v]>=field[u]||n.shut&&n.shut[v])continue
         let l=field[v]+n.cost[v]+.035*Math.hypot(X[v]-g[0],Y[v]-g[1])+.2*dsq(a.x-X[v],a.y-Y[v])
         if(l<score){score=l;dest=v}
       }
