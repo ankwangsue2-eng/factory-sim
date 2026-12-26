@@ -49,6 +49,9 @@ def norm(fl,o,i=None):
         n['b']=[(x+X)/2,(y+Y)/2,f[0],f[1],w,d]
     elif o.get('c'):n['b']=[*o['c'],0,1,o['r']*2,o['r']*2]
     else:return None
+    if o.get('open') and o.get('food26'): # 옆에 서서 위에서 꺼내는 설비(평대 냉동고): 앞 = 손님이 서는 긴 쪽
+        x,y,a,b,w,d=n['b'];f=o['open'];n['b']=[x,y,*f,d,w] if abs(f[0]*a+f[1]*b)<.5 else [x,y,*f,w,d]
+    if o.get('serve26'):n['serve']=1 # 직원이 뒤에 서서 건네주는 대면 진열대
     return n
 def edge(e):
     x,y,a,l,t=e[0]-260,18-e[1],e[2],e[3],e[4];c,s=math.cos(a),math.sin(a)
@@ -97,6 +100,7 @@ def best(o,polys):
 # 문 종류: (이름, 문 열림 깊이 함수, 서는 자리)
 def door(o):
     l,w=o['label'],o['b'][4]
+    if re.search('평대 냉동고',l):return('위에서 미는 뚜껑',0,.6) # 뚜껑은 제 위에서만 움직임 → 손님이 서는 0.6 m 만
     if re.search(r'오븐',l) and not re.search('장갑|체험|팬',l):return('앞으로 내리는 문',.3,.75)
     if re.search(r'식기세척|식세기',l):return('앞으로 내리는 문',.55,.35) if '서랍' not in l and '컨베이어' not in l else None
     if re.search(r'냉장고|냉동고|냉장·냉동|직립 냉장|^냉장$|숙성고|발효기|살균장|냉장고·전자레인지장',l) and not re.search('방 냉장고',l):
@@ -119,7 +123,7 @@ def main():
             if not r or o.get('noface'):continue
             n+=1;near=[(q['p'],f"{q['id']} {q['label'][:18]}") for q in objs if q is not o and q['kind'] not in('chair','stool','hood','exitsign','sign') and not q['label'].startswith('후드') and math.dist(q['b'][:2],o['b'][:2])<5+max(q['b'][4:])/2 and q['h']>.12]
             free,who=best(o,near+polys);need=r[1]+r[2]
-            rows.append(dict(floor=fl,id=o['id'],room=o['room'],label=o['label'][:26],door=r[0],need=round(need,2),free=round(free,2),by=who if free>=need or free<r[1]+.03 or r[2]>.7 else '문은 다 열림, 서는 자리는 옆',ok=free>=need-.02 or r[2]<.7 and free>=r[1]+.03))
+            rows.append(dict(floor=fl,id=o['id'],room=o['room'],label=o['label'][:26],door=r[0],need=round(need,2),free=round(free,2),by=who if free>=need or free<r[1]+.03 or r[2]>.7 or not r[1] else '문은 다 열림, 서는 자리는 옆',ok=free>=need-.02 or r[1]>0 and r[2]<.7 and free>=r[1]+.03))
         if fl=='B1':
             for o in objs:
                 if o['kind']!='case':continue
@@ -131,6 +135,12 @@ def main():
                 t=max(0,min(1,((x-A_[0])*(B_[0]-A_[0])+(y-A_[1])*(B_[1]-A_[1]))/L/L));gx,gy=A_[0]+t*(B_[0]-A_[0])-x,A_[1]+t*(B_[1]-A_[1])-y;g=math.hypot(gx,gy) or 1
                 back=ray(o,near+polys,back=True)[0];cosv=(a*gx+b*gy)/g
                 staff=any(z['kind']=='count' and z['room']==o['room'] and abs(z['b'][2]-a)<.1 and abs(z['b'][3]-b)<.1 and abs((z['b'][0]-x)*a+(z['b'][1]-y)*b)<.6 for z in objs)
+                # 매장 안쪽 벽에 붙은 대면 진열대: 문 쪽이 아니라 통로를 봄. 앞 통로 1.5 m, 뒤 직원 자리 0.6~1.3 m 끝이 벽, 드나드는 막이 문까지 재서 다 맞아야 함
+                if o.get('serve') and cosv<=.5 and back>=.5:
+                    every=[(q['p'],q['label'][:16]) for q in objs if q is not o and q['h']>.12]
+                    front=ray(o,every+polys)[0];rear,wall=ray(o,every+polys,back=True)
+                    gate=any(q['kind']=='gate' and q['room']==o['room'] and abs((q['b'][0]-x)*a+(q['b'][1]-y)*b)<d/2+.3 and math.dist(q['b'][:2],(x,y))<6.5 for q in objs)
+                    if front>=1.5 and .6<=rear<=1.3 and wall=='벽' and gate:rows.append(dict(floor=fl,id=o['id'],room=o['room'],label=o['label'][:26],door='진열 정면',need=1.5,free=round(front,2),by=f'앞은 매장 통로, 뒤 {rear:.2f} m 는 막이 문 안 직원 자리',ok=True));continue
                 why='복도 봄' if cosv>.5 else '등이 막힘(벽·등 맞댄 섬)' if back<.5 else '계산대와 한 줄(뒤 = 직원 자리)' if staff else '등 맞댄 섬' if back<.5 else EXCUSE.get(o['id'],'돌릴 수 있음')
                 rows.append(dict(floor=fl,id=o['id'],room=o['room'],label=o['label'][:26],door='진열 정면',need=.5,free=round(cosv,2),by=why,ok=why!='돌릴 수 있음'))
     bad=[r for r in rows if not r['ok']]
