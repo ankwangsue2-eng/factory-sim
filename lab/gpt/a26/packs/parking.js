@@ -10301,6 +10301,7 @@ function prepareStatic(){
  updateSigns();showStructure()
  frustum.setFromProjectionMatrix(projection.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
  if(valetFleet14)fleetStats.valet=valetFleet14.select(size,hideCars,frustum)
+ fleet20?.select?.(size,frustum)
  for(const q of staticBatches.values())submit(q,q.total)
  fleetStats.saved=fleetStats.source-fleetStats.submitted
 
@@ -13204,7 +13205,7 @@ async function init(){
   }catch(e){lod?.dispose();throw e}
  }
  await startB5()
- if(demonstration1911)fleet20=await launch20()
+ if(demonstration1911)fleet20=globalThis.Cars26?.on&&LEVEL!=='B2'?await Cars26.mount({LEVEL,S,D,cam,overhead:overheadRows(),dirty:()=>{dirty=true},target:()=>target,guide:(ids,occ)=>{const at=new Map(MARKS.stalls.map(q=>[q.num,q.c]));ids.forEach((id,i)=>{const c=at.get(id);if(c)DEPT_PGUIDE.park(c,!!occ[i])})}})/* ?people=1·?cars=1 : 차 25종 */:await launch20()
  await ANS_ART.fit()
  await DirectionBoards.fit()
  const q11=window.b5Quality
