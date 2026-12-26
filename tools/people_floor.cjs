@@ -101,7 +101,9 @@ const isTill=q=>/count|till|cash|serve/.test(q.kind)&&!/counterw/.test(q.kind)&&
 const tills=items.filter(q=>q.src==='plan'&&isTill(q)&&!/진열/.test(q.label))
 const evs=doors.filter(d=>d.ev)
 const limits=[262,-62,338,32.5]
-const dn={limits,boundary:[[262,-62],[338,-62],[338,32.5],[262,32.5]],items:[...solid,...rows],cores:cores.map(c=>c.p),chairs:chairRows,anchors:[...tills.map(q=>front(q,q.d/2+.4)),...evs.flatMap(d=>[1,-1].map(s=>[d.x+d.tz*s*.9,d.z-d.tx*s*.9]))]}
+// 땅 위 층은 건물 둘레선 안만 걸음. 둘레선에 난 열린 문(정문 등)은 걸어서 드나드는 곳이 됨
+const outer=N?(()=>{const s=fs.readFileSync(path.join(A26,'index.html'),'utf8'),i=s.indexOf('window.JYP_DATA=');return json(s,s.indexOf('{',i)).outer.map(p=>[260+p[0],18-p[1]])})():null
+const dn={limits,boundary:outer||[[262,-62],[338,-62],[338,32.5],[262,32.5]],items:[...solid,...rows],cores:cores.map(c=>c.p),chairs:chairRows,anchors:[...tills.map(q=>front(q,q.d/2+.4)),...evs.flatMap(d=>[1,-1].map(s=>[d.x+d.tz*s*.9,d.z-d.tx*s*.9]))]}
 // ───────────────────────── 3. 엔진의 걷는 격자로 자리 고르기
 const js=['body','attention','rig','shader','render','nav','motion','sim','people'].map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8')).join('\n')
 const E=new Function(js+'\nreturn {buildNav,simulation,rng32,dsq,strideFoot}')()
@@ -227,13 +229,13 @@ for(const h of LIFT.shafts)for(const f of h.faces){
  let mid=null;for(const o of [1.3,1.5,1.7])if(!mid&&reach(at(o,0)))mid=at(o,0)
  if(!side||!mid){if(reach(at(1,0))||reach(at(1.6,0)))miss.push(['승강기 앞이 좁음',{id:h.id,x:f.x,z:f.z,label:h.id,room:''}]);continue}
  take(side);take(mid)
- portals.push({id:h.id,type:'elevator',out:P([...side,atan2(f.x-side[0],f.z-side[1])]),path:[[...rp(side),0],[...rp(at(.35,0)),0],[...rp(at(-1.05,(portals.length%3-1)*.25)),0]]})
- portals.push({id:h.id,type:'elevator',pair:1,into:P([...mid,a]),path:[[...rp(at(-1.05,(portals.length%3-1)*-.25)),0],[...rp(at(.1,0)),0],[...rp(mid),0]]})
+ portals.push({id:h.id,type:'elevator',out:P([...side,atan2(f.x-side[0],f.z-side[1])]),path:[[...rp(side),0],[...rp(at(.35,0)),0],[...rp(at(-1.05,-.3)),0]]})
+ portals.push({id:h.id,type:'elevator',pair:1,into:P([...mid,a]),path:[[...rp(at(-1.05,.3)),0],[...rp(at(.1,0)),0],[...rp(mid),0]]})
 }
 for(const m of LIFT.marks){
- const esc=cores.filter(c=>c.t==='esc').find(c=>pip([m.x,m.z],c.p)),info={id:m.id,x:m.x,z:m.z,label:m.id,room:''};if(!esc){miss.push(['에스컬레이터 표시가 구역 밖',info]);continue}
+ const esc=cores.filter(c=>c.t==='esc').find(c=>pip([m.x,m.z],c.p)),info={id:m.id,x:m.x,z:m.z,label:m.id,room:''};if(m.y>.6)continue;/* 다른 높이 끝은 이 층 사람이 안 씀 */if(!esc&&!m.run){miss.push(['에스컬레이터 표시가 구역 밖',info]);continue}
  const q=m.id.split('.'),lane=m.run?{flat:m.low?m.run.flat:m.run.far,show:m.run.show??m.run.rise}:LIFT.lanes.find(l=>l.id===q[0]&&l.lane===+q[1]&&l.ascending===(q[2]==='U'))
- let k=0;while(k<4&&(pip([m.x+m.nx*k,m.z+m.nz*k],esc.p)||!reach([m.x+m.nx*k,m.z+m.nz*k])))k+=.05
+ let k=0;while(k<4&&(esc&&pip([m.x+m.nx*k,m.z+m.nz*k],esc.p)||!reach([m.x+m.nx*k,m.z+m.nz*k])))k+=.05
  if(k>=4||!lane){miss.push(['에스컬레이터 앞이 막힘',info]);continue}
  const p=[m.x+m.nx*k,m.z+m.nz*k],a=atan2(m.nx,m.nz),s=(m.run?m.low:q[2]==='U')?1:-1,h=s>0?min(lane.show,3.3):min(lane.show,2.6),on=(d,y)=>[r3(m.x-m.nx*(d-lane.flat/2)),r3(m.z-m.nz*(d-lane.flat/2)),r3(y)]
  const pts=[[...rp(p),0],on(.05,.03),on(lane.flat-.35,.03),on(lane.flat,.03),on(lane.flat+h*Math.sqrt(3),.03+s*h)]
@@ -241,6 +243,10 @@ for(const m of LIFT.marks){
  if(m.enter)portals.push({id:m.id,type:'escalator',out:P([...p,a+PI]),path:pts,still:2})
  else portals.push({id:m.id,type:'escalator',into:P([...p,a]),path:pts.slice().reverse(),stillIn:2})
 }
+// 바깥 문: 문 안쪽 1.4 m 에서 문을 지나 바깥 3 m 까지 걸어 나감·들어옴
+if(outer)for(const d of doors)if(d.pass&&d.w>=1.2)for(const s of [1,-1]){const n=[d.tz*s,-d.tx*s],on=o=>[d.x+n[0]*o,d.z+n[1]*o];if(!pip(on(.9),outer)||pip(on(-1.6),outer))continue
+ const q=.25*min(d.w,2.4),at=(o,u)=>[d.x+n[0]*o+d.tx*u,d.z+n[1]*o+d.tz*u],a=atan2(n[0],n[1]);let k=1;while(k<3&&!(reach(at(k,q))&&reach(at(k,-q))))k+=.1;if(k>=3)continue
+ portals.push({id:'문 '+r3(d.x-260)+','+r3(18-d.z),type:'escalator',door:1,out:P([...at(k,q),a+PI]),path:[[...rp(at(k,q)),0],[...rp(at(0,q)),0],[...rp(at(-3,q)),0]]},{id:'문들 '+r3(d.x-260)+','+r3(18-d.z),type:'escalator',door:1,into:P([...at(k,-q),a]),path:[[...rp(at(-3,-q)),0],[...rp(at(0,-q)),0],[...rp(at(k,-q)),0]]})}
 if(!portals.some(p=>p.out)||!portals.some(p=>p.into))miss.push(['드나드는 곳이 없음',{id:'',x:0,z:0,label:'',room:''}])
 // ───────────────────────── 4. 검사
 const used=new Set([...look.map(l=>l[4]),...counters.map(c=>c.room)]),roomNo=[...used],rn=r=>roomNo.indexOf(r)

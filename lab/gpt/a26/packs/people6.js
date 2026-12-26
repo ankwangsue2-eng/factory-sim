@@ -2297,7 +2297,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null)
  // 새 손님: 옷·키·몸을 다시 고름(그림 쪽이 기억해 둔 것도 지움)
  // 몸(얼굴·머리)은 bodies(=['F','M',…])에서 고르고 키를 거기에 맞춤. 가까이 앉거나 이야기하는 둘은 되도록 다른 몸(same6)
  const looks=bodies||['F','F','M']
- function person(a){const k=~~(random()*looks.length);a.face6=k;const old=a.stature;a.stature=looks[k]==='M'?.965+.105*random():.895+.095*random();a.stride*=Math.pow(a.stature/old,-.42);a.speed*=.94+.12*random();a.lane6=.04+.34*random()}
+ function person(a){const k=~~(random()*looks.length);a.face6=k;const old=a.stature;a.stature=looks[k]==='M'?.965+.105*random():.895+.095*random();a.stride*=Math.pow(a.stature/old,-.42);a.speed=Math.min(1.32,a.speed*(.95+.1*random()));a.lane6=.04+.34*random()}
  const same6=(a,x,y,r,f)=>{let n=0;for(const b of active)if(b!==a&&b.f===f&&b.face6===a.face6&&b.face6!=null&&dsq(b.x-x,b.y-y)<r*r)n++;return n}
  function renew(a){dress(a,'guest','A',random);person(a);a.body6=a.wear6=a.stride6=a.hand6=null;a.k6=0}
  function spawn(a,f,p){
@@ -2558,13 +2558,15 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null)
  // ── 승강기·에스컬레이터 타고 내리기. 자리표의 path = 걷는 점들 [x,z,높이], still = 그 점부터 서서 실려 감.
  // 승강기는 게임의 진짜 칸(lift.open/call)이 문을 열었을 때만 탄다. 화면 없는 검사에서는 4초 뒤 열리는 칸으로 대신함.
  const demo={},riders=new Set()
- lift=lift||{open:id=>time>=demo[id]&&time<demo[id]+4.6?1:0,call:id=>{if(!(demo[id]>time-6))demo[id]=time+4}}
+ lift=lift||{open:id=>time>=demo[id]&&time<demo[id]+4.6?Math.min(1,(time-demo[id])/.8+.05):0,call:id=>{if(!(demo[id]>time-6))demo[id]=time+4}}
  function doorway(q){// 방금 열린 문인가
    const o=lift.open(q.id)
    if(o>.95){if(q.openAt==null)q.openAt=time}else q.openAt=null
    if(!(o>0)&&!(q.callAt>time-9)){q.callAt=time;lift.call(q.id)}
    return q.openAt!=null&&time-q.openAt<1.2&&!q.rider
  }
+ // 들어오는 손님은 문이 열리기 시작할 때 이미 칸 안에 서 있음
+ function arriving(q){const o=lift.open(q.id),was=q.was??1;q.was=o;if(!(o>0)&&!(q.callAt>time-9)){q.callAt=time;lift.call(q.id)}return o>was&&o<.95&&!q.rider}
  function waitRide(a){stop(a,'liftWait',a.hasBag?21:10);a.due=time+60}
  function path6(pts){let l=[0];for(let i=1;i<pts.length;i++)l.push(l[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]));return l}
  function board(a,q,out){
@@ -2584,16 +2586,16 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null)
  }
  function rideTick(a){
    if(a.state==='liftWait'){const q=a.slot;if(q.type==='elevator'?doorway(q):!q.rider)board(a,q,true)}
-   else if(a.state==='liftIn'){const q=a.port6;if(q.type==='elevator'?doorway(q):!q.rider){q.booked=null;board(a,q,false)}}
+   else if(a.state==='liftIn'){const q=a.port6;if(q.type==='elevator'?arriving(q):!q.rider){q.booked=null;board(a,q,false)}}
  }
  function rideStep(a,dt){
    const r=a.ride6,n=r.pts.length;let i=0;while(i<n-2&&r.q>=r.l[i+1])i++
    const last=r.l[n-1]
    const walking=r.out?i<r.still:i>=(r.port.stillIn??0)
    const v=walking?Math.min(1.12,a.speed):.427,q0=r.q
-   if(!r.done)r.q=Math.min(last,r.q+v*dt)
+   if(!r.done&&!(!r.out&&r.q===0&&r.port.type==='elevator'&&lift.open(r.port.id)<.9))r.q=Math.min(last,r.q+v*dt)
    i=0;while(i<n-2&&r.q>r.l[i+1])i++
-   const u=(r.q-r.l[i])/Math.max(1e-6,r.l[i+1]-r.l[i]),A=r.pts[i],B=r.pts[i+1],x=lerp(A[0],B[0],u),z=lerp(A[1],B[1],u),face=Math.atan2(B[0]-A[0],B[1]-A[1])
+   const u=(r.q-r.l[i])/Math.max(1e-6,r.l[i+1]-r.l[i]),A=r.pts[i],B=r.pts[i+1],x=lerp(A[0],B[0],u),z=lerp(A[1],B[1],u),face=Math.atan2(B[0]-A[0],B[1]-A[1])+(r.done&&r.out&&r.port.type==='elevator'?PI:0)
    a.lift6=lerp(A[2],B[2],u)
    a.pa=a.a=face
    if(walking&&r.q>q0){const s=v*STEP;a.px=x-Math.sin(face)*s;a.py=z-Math.cos(face)*s;a.x=x;a.y=z;a.goal=[B[0],B[1],face,-1]
@@ -2609,6 +2611,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null)
  }
  function rideDone(a){
    const r=a.ride6,q=r.port
+   if(r.out&&q.type==='elevator'){r.end??=time;if(lift.open(q.id)>.02&&time-r.end<9)return}// 문이 닫힐 때까지 칸 안에 서 있음
    if(r.out){riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null;stop(a,'outside',10,gTime('outside'));return}
    const f=q.f,p=q.into
    if(f.nav.near(p[0],p[1],null,.62))return
