@@ -112,7 +112,7 @@ def SQ(M,deg,**k):
     t=(deg+180)%360;return dict(at=(*M,deg),line=True,grid=dict(dict(SH=(-.6,-.3,0,.3,.6),TM=(t-2,t-1,t,t+1,t+2),HALF=(1.5,2.,2.5,3.,3.6,4.2,5.),NB=(1,2,3),AIS=(.97,1.05,1.15)),**k))
 def ARC(M,deg,**k):
     t=(deg+180)%360;return dict(at=(*M,deg),grid=dict(dict(SH=(-.6,-.3,0,.3,.6),TM=(t-2,t-1,t,t+1,t+2),HALF=(2.5,3.,3.6,4.2,5.,5.8),NB=(1,2,3),AIS=(.97,1.05,1.15)),**k))
-READY=('2F','3F')   # 화면까지 이은 층. 나머지 층은 이름을 주어 숫자만 볼 때 돎
+READY=('2F','3F','4F')   # 화면까지 이은 층. 나머지 층은 이름을 주어 숫자만 볼 때 돎
 def A_(F,zone,name,Rm=0,mv={},skip=(),merge={},disc=(),**k):
     """작은 방·네모 방: 벽·유리 앞 단과 상담·벤치는 그대로, 섬은 모두 휜 매대 줄로, 가운데 떠 있던 마네킹 단은 원형 단으로"""
     if F not in READY and name not in sys.argv and F not in sys.argv:return
@@ -125,12 +125,13 @@ def A_(F,zone,name,Rm=0,mv={},skip=(),merge={},disc=(),**k):
         for a in [a for a in('큰평대','낮은평대','평대','유리장') if a in G]:   # 몇 개 안 되는 종류는 이웃 평대에 섞음
             o=[b for b in('평대','큰평대','낮은평대') if b in G and b!=a]
             if o and tw(a)<1.6:G[max(o,key=tw)]+=G.pop(a)
-        h=G.pop('행거') if len(G.get('행거',()))==1 and len(G)>1 else list(disc)   # 행거 하나는 원형 행거로
+        h=G.pop('행거') if not disc and len(G.get('행거',()))==1 and len(G)>1 else list(disc)   # 행거 하나는 원형 행거로
         n0=n[0];C=[]
         for once in(False,True):   # 다 못 올리면 두 번째 벌 없이 한 번 더
             n[0]=n0;s=auto(F,zone,name,G,far=far,Rm=Rm,hang=h,**k).fill({a:list(v) for a,v in G.items()},n,once);C.append(s)
             if not s.left:break
         if C[-1].left and len(C[0].left)<=len(C[-1].left):n[0]=n0;s=auto(F,zone,name,G,far=far,Rm=Rm,hang=h,**k).fill(G,n)
+        if disc:s.dense(list(disc),.5,.04,9)   # 원형에 올린 작은 소품은 같은 것을 더
         return s
     reg(F,name,f)
 A_('2F','해외 명품 A(앵커)','MAUVERIN')
@@ -150,10 +151,10 @@ A_('3F','여성 컨템포러리 7','SACQUELLE')
 A_('3F','여성 컨템포러리 2','OHRIN')
 A_('4F','영패션 편집숍(앵커)','무신사')
 A_('4F','란제리 1','MOLLÉA',Rm=15)
-A_('4F','영패션 2','RIPPLO',Rm=15)
+A_('4F','영패션 2','RIPPLO')
 A_('4F','영패션 2·서쪽 칸','RIPPLO서',Rm=15)
-A_('4F','영패션 3','올리브영',Rm=15)
-A_('4F','캐주얼 3','WENFOLD')
+A_('4F','영패션 3','올리브영',want=1.3,lo=1.95,skip=(403,),disc=(403,),dk=('disc2',.9))
+A_('4F','캐주얼 3','WENFOLD',discs=0,lo=1.2,hi=1.5,skip=(414,),disc=(414,),dk=('disc2',.9))
 A_('4F','데님','SELVORN')
 A_('4F','캐주얼 4','PLAINWAVE')
 A_('4F','캐주얼 2','리바이스')
