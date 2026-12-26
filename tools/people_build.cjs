@@ -50,6 +50,11 @@ fit("m.defines.ROWS=W.toFixed(1);","m.defines.ROWS=W.toFixed(1);if(typeof PROPS6
 staff=staff.replace(/gl_FragColor=vec4\(mix\(c\*12\.92,.*?,1\.\);/,m=>'${LINEAR6?"gl_FragColor=vec4(c,1.);":`'+m+'`}')
 if(!/LINEAR6\?/.test(staff))throw Error('몸 색 줄을 못 찾음')
 fit("max:W,mode:'normal'","max:W,cap:W,mode:'normal'")
+// 발밑 그림자는 깊이를 안 남기고 따로 그림. 전에는 그림자 판이 깊이를 남겨, 구석을 어둡게 하는 효과가 판의 네모 테두리를 그렸음(광수 12/26)
+fit("keep=new Set([13,14,16,22])","keep=new Set([13,14,22]),si=[]")
+fit("const xt={position:[],normal:[],part:[]}","{const g=raw.groups[0];for(let i=g.start;i<g.start+g.count;i+=3)if(part.getX(ix[i])===16)si.push(ix[i],ix[i+1],ix[i+2])}\n const xt={position:[],normal:[],part:[]}")
+fit("props.count=pc[q.materialIndex]};group.add(props)","props.count=pc[q.materialIndex]};group.add(props)\n const sg6=new T.BufferGeometry();for(const k in raw.attributes)sg6.setAttribute(k,raw.attributes[k]);sg6.setIndex(si);const sm6=pm[2].clone();sm6.uniforms={...pm[0].uniforms,block:{value:0}};sm6.depthWrite=false;const shade6=new T.InstancedMesh(sg6,sm6,W);shade6.frustumCulled=false;shade6.renderOrder=-1;shade6.name='발밑 그림자';group.add(shade6)")
+fit("props.visible=n>0;props.count=n;","props.visible=shade6.visible=n>0;props.count=shade6.count=n;if(n){calls++;tris+=n*si.length/3}")
 // 층을 떠날 때 몸 그림·모양을 모두 버림(원본에는 버리는 함수가 없음)
 fit("per[o+11]=a.role==='guest'&&cfg.guestTint?1:0","per[o+11]=a.role==='guest'&&!a.fam6&&cfg.guestTint?1:0") // 가족은 광수님이 통과시킨 옷 색 그대로
 fit("e.ra+=arc(a.ra-e.ra)*(1-Math.exp(-dt*7))","e.ra=a.pram6?a.pram6.ry:e.ra+arc(a.ra-e.ra)*(1-Math.exp(-dt*7))") // 유모차 방향은 움직임 계산(family6.js)이 정한 그대로

@@ -2515,9 +2515,10 @@ void main(){
  ${LINEAR6?"gl_FragColor=vec4(c,1.);":`gl_FragColor=vec4(mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)),1.);`}
 }`
  // 물건(쟁반·컵·카드·그릇·쇼핑백·바닥 그림자)은 엔진 모양을 그대로 빌림
- const raw=rawBody(T),part=raw.attributes.part,ix=raw.index.array,keep=new Set([13,14,16,22]),pi=[],pg=[]
+ const raw=rawBody(T),part=raw.attributes.part,ix=raw.index.array,keep=new Set([13,14,22]),si=[],pi=[],pg=[]
  for(const gi of [0,1,2]){const g=raw.groups[gi],a=pi.length;for(let i=g.start;i<g.start+g.count;i+=3)if(keep.has(part.getX(ix[i])))pi.push(ix[i],ix[i+1],ix[i+2]);pg.push([a,pi.length-a])}
  // 숟가락·쇼핑백 끈·휴대폰(카드)은 새로 만든 모양. 자리는 엔진 관절 18·16에 그대로 탐
+ {const g=raw.groups[0];for(let i=g.start;i<g.start+g.count;i+=3)if(part.getX(ix[i])===16)si.push(ix[i],ix[i+1],ix[i+2])}
  const xt={position:[],normal:[],part:[]},pt=(p,n,id,s=0,t=0)=>{xt.position.push(...p);const l=Math.hypot(...n)||1;xt.normal.push(n[0]/l,n[1]/l,n[2]/l);xt.part.push(id,s,t,0);return raw.attributes.position.count+xt.position.length/3-1}
  const net=(R,flip,closed,out)=>{for(let i=1;i<R.length;i++)for(let k=0;k<R[0].length-(closed?0:1);k++){const n=R[0].length,a=R[i-1][k],b=R[i-1][(k+1)%n],c=R[i][k],d=R[i][(k+1)%n];out.push(...(flip?[a,b,c,b,d,c]:[a,c,b,b,c,d]))}}
  function spoon(out,n,m){const P=(u,v,o)=>{const q=u*u,w=.0195*(1+.10*Math.cos(v)),z=.0285;return [w*u*sin(v),-.0068*(1-q)-(o?.0014*(1-.6*q):0)+.0010*u*u*max(0,Math.cos(v)),z*u*Math.cos(v)]}
@@ -2537,6 +2538,7 @@ void main(){
  const own6=code=>[['(id==15.&&prop!=3.&&prop!=6.)','(id==15.&&prop!=3.)'],['id==23.||(id==15.&&prop==6.)','id==23.'],['p.xz*=vec2(1.38,1.72);','p*=vec3(1.38,7.,1.72);'],['(abs(p.x)<.032&&abs(p.z)<.065)?vec3(.29,.47,.57)','part.z>.5?vec3(.66,.78,.88)']].reduce((s,[a,b])=>sw(s,a,b),code)
  const pm=[0,1,2].map(i=>{const m=old.mesh.material[i].clone();m.vertexShader=pv;m.defines.ROWS=W.toFixed(1);if(typeof PROPS6_DATA!=='undefined')m.defines.NOTOTE=1;if(NOTRAY6)m.defines.NOTRAY=1;m.uniforms={marks:old.mesh.material[0].uniforms.marks,bones,wear:{value:ward},block:{value:0}};m.vertexShader=own6(m.vertexShader);return m})
  const props=new T.InstancedMesh(raw,pm,W),pc=[0,0,0];props.frustumCulled=false;props.name='props';props.onBeforeRender=(r,s,c,g,m,q)=>{props.count=pc[q.materialIndex]};group.add(props)
+ const sg6=new T.BufferGeometry();for(const k in raw.attributes)sg6.setAttribute(k,raw.attributes[k]);sg6.setIndex(si);const sm6=pm[2].clone();sm6.uniforms={...pm[0].uniforms,block:{value:0}};sm6.depthWrite=false;const shade6=new T.InstancedMesh(sg6,sm6,W);shade6.frustumCulled=false;shade6.renderOrder=-1;shade6.name='발밑 그림자';group.add(shade6)
  const M={},far6=[null,null,null,{n:0,parts:[]},{n:0,parts:[]}],IDS=Object.keys(D.models).filter(i=>!cfg.only||cfg.only.includes(i));let ready=false,ease=1
  const inflate=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())
  const un16=(u,C)=>{const N=u.length/2,n=N/C,r=new Int16Array(N);for(let c=0;c<C;c++)for(let i=0;i<n;i++){const s=c*n+i;r[i*C+c]=u[s]|u[s+N]<<8}return r}
@@ -2789,7 +2791,7 @@ void main(){
   {const Z=herd.update(time,a=>a.t6===time&&ordered[a.row6]===a?a.row6:-1,matrices,ROW,hand7,batch.freeze);tris+=Z.triangles;calls+=Z.calls}
   if(n&&!batch.freeze){batch.solveCount+=n;data.needsUpdate=true}
   perT.needsUpdate=ward.needsUpdate=true
-  pc[0]=high;pc[1]=medium;pc[2]=n-high-medium;props.visible=n>0;props.count=n;pm[1].uniforms.block.value=high;pm[2].uniforms.block.value=high+medium
+  pc[0]=high;pc[1]=medium;pc[2]=n-high-medium;props.visible=shade6.visible=n>0;props.count=shade6.count=n;if(n){calls++;tris+=n*si.length/3}pm[1].uniforms.block.value=high;pm[2].uniforms.block.value=high+medium
   for(let i=0;i<3;i++){pm[i].visible=pc[i]>0;if(pc[i]){calls++;tris+=pc[i]*pg[i][1]/3}}
   return {near:seen[0]+seen[1],mid:seen[2],far:seen[3]+seen[4],tiers:seen,triangles:tris,calls,fullCost:M[IDS[0]].tiers[1].tri,midCost:M[IDS[0]].tiers[2].tri,farCost:M[IDS[0]].tiers[3].tri}}
  function kill6(){if(window.PETS6&&window.PETS6.list===herd.list)window.PETS6=null;PLAY6.live.clear();if(window.PLAY6===PLAY6)window.PLAY6=null;if(window.STAFF6_CFG===cfg)window.STAFF6_CFG=null/* 옵션 속 함수가 엔진 전체를 붙잡고 있었음 */;old.dispose?.();const X=new Set();group.traverse(m=>{if(m.geometry)X.add(m.geometry);for(const t of [].concat(m.material||[])){X.add(t);for(const k in t.uniforms||{}){const v=t.uniforms[k].value;if(v&&v.isTexture)X.add(v)}}});for(const id in M){const m=M[id];if(m.u?.map?.value)X.add(m.u.map.value);if(m.small)X.add(m.small);delete M[id]}for(const x of X)x.dispose();group.clear()}

@@ -309,7 +309,7 @@ globalThis.PACKV={
 "people-touch-B1.js":"a89a2a76",
 "people-upper.js":"8a308c59",
 "people.js":"851806c2",
-"people6.js":"ded9a197",
+"people6.js":"c3c38ba5",
 "plates11.webp":"780f7cfa",
 "plaza.js":"45cadc5a",
 "r19-1F-0.js":"9e50f431",
