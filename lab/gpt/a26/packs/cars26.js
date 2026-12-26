@@ -172,7 +172,7 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000}){
 
 // ── 움직임 계산은 따로 도는 일꾼(Worker)에서. 듀투 부품을 고치지 않고 불러 씀 ──
 function brain(){
- let S,PK,D,fi=1,types,R,rate=280,KIND,SHARE,names
+ let S,PK,D,fi=1,types,R,rate=620,end=0,KIND,SHARE,names
  const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
  const of=(list)=>{let s=0;for(const k of list)s+=SHARE[k]??1;let r=R()*s;for(const k of list){r-=SHARE[k]??1;if(r<0)return k}return list[0]}
  // 흰 35 · 회색은색 30 · 검정 25 · 색깔 10 이 되게: 지금 가장 모자란 갈래에서 고름(조금 섞어서)
@@ -183,9 +183,11 @@ function brain(){
  // 손님 차 한 대: 차종을 먼저 고르고 거기에 맞는 칸을 찾게 함(전기차 칸은 EV6만)
  // 지금 가장 덜 찬 층부터. 모두 찬 만큼 덜 들어오고 빈 만큼 더 들어와 55~60%를 지킴
  const floorFor=()=>S.floors.slice(1).map(f=>[f.free/f.stalls.length+R()*.05,f.key]).sort((a,b)=>b[0]-a[0])[0][1]
+ // 연말 낮 붐비는 때: 한 층에 늘 여러 대가 들어오고 나가게 머무는 시간을 한 시간 안팎으로 줄여 돌림(실제 2~3시간)
+ const TURN=3500
  let due=0
  function guest(dt){const full=S.floors.slice(1).reduce((n,f)=>n+1-f.free/f.stalls.length,0)/3;due+=(full>.64?.3:full<.5?1.4:1)*dt*rate/3600;while(due>0){due-=-Math.log(1-R());const r=R(),need=r<.035?'장애인':r<.06?'임산부':r<.12?'전기차':r<.13?'VIP':'x'
-  const k=need==='전기차'?'ev6':of(names.filter(n=>KIND[n]>=0&&n!=='ev6')),c=S.arrive({kind:KIND[k],need,floor:floorFor(),n:R()<.2?1:R()<.5?2:R()<.7?3:4});if(c)c.look=look(k)}}
+  const k=need==='전기차'?'ev6':of(names.filter(n=>KIND[n]>=0&&n!=='ev6')),c=S.arrive({stay:TURN*(.7+.6*R()),kind:KIND[k],need,floor:floorFor(),n:R()<.2?1:R()<.5?2:R()<.7?3:4});if(c)c.look=look(k)}}
  // 실제 크기 네모가 기둥이나 충전기 기둥에 닿는가
  function clash(f,st,x,z,yaw,size){const s=Math.sin(yaw),c=Math.cos(yaw),l=size[2]/2+.03,w=size[0]/2+.03,hit=(px,pz,r)=>{const dx=px-x,dz=pz-z;return Math.hypot(Math.max(0,Math.abs(dx*s+dz*c)-l),Math.max(0,Math.abs(dx*c-dz*s)-w))<r}
   for(const o of f.d.cols){const cx=(o[0]+o[2])/2,cz=(o[1]+o[3])/2;if(Math.abs(cx-x)>4||Math.abs(cz-z)>4)continue;for(let u=0;u<=4;u++)for(let v=0;v<=4;v++)if(hit(o[0]+(o[2]-o[0])*u/4,o[1]+(o[3]-o[1])*v/4,.001))return true}
@@ -207,7 +209,7 @@ function brain(){
     got={key,kind:park?3:kind,m,way,park,x,z,yaw}}
    if(!got)continue
    const {key,kind,m,way:w,park,x,z,yaw}=got
-   const c={id:++id,slot:0,kind,stall:st,mode:m,way:w,n:R()<.2?1:R()<.56?2:R()<.84?3:4,state:'away',path:null,s:0,i:0,v:0,roll:0,dist:0,wait:0,hold:0,doors:[0,0,0,0],trunk:0,people:[],away:0,stay:7200+R()*3600,paint:0,lamp:{},back:park?1e12:R()*9000,look:look(key),fixed:park,pitch:0,k:0,gear:1,x,z,yaw}
+   const c={id:++id,slot:0,kind,stall:st,mode:m,way:w,n:R()<.2?1:R()<.56?2:R()<.84?3:4,state:'away',path:null,s:0,i:0,v:0,roll:0,dist:0,wait:0,hold:0,doors:[0,0,0,0],trunk:0,people:[],away:0,stay:7200+R()*3600,paint:0,lamp:{},back:R()*TURN,look:look(key),fixed:park,pitch:0,k:0,gear:1,x,z,yaw}
    c.y=f.y;c.layer=f.fi;const I=S._;c.slot=I.slots.length;I.slots.push(c);I.parked[c.slot]=1;I.cars.push(c);st.car=c;f.free--
    if(!park)for(let i=0;i<c.n;i++){const p={id:++pid,car:c,seat:i,f:null,home:f,x:c.x,z:c.z,yaw:c.yaw,v:0,pace:1.12+R()*.28,stuck:0,walked:0,todo:[],mk:-1,cw:null,pose:'away',bag:false,inside:false,role:'손님'};c.people.push(p);I.peds.push(p)}
   }}
@@ -237,7 +239,10 @@ function brain(){
   const ps=[];for(const p of S._.peds)if(p.f===f){const c=p.car,k=p.todo[0],q=c.look&&types[c.look.type],u=k&&(k.k0==='out'||k.k0==='in')?k.u||0:0;ps.push(p.id,p.x,p.z,p.yaw,p.v,['walk','out','in','pay','load'].indexOf(p.pose),p.bag?1:0,u,c.id,p.seat)}
   const a=new Float64Array(L),b=new Float64Array(ps);postMessage({time:S.time,fi,cars:a,people:b,occ,lifts:[...want]},[a.buffer,b.buffer,occ.buffer])}
  onmessage=({data:m})=>{
-  if(m.init){const q=m.init;types=q.types;KIND=q.KIND;SHARE=q.SHARE;names=Object.keys(KIND);PK=new Function(q.src+'\nreturn PARKING')();D=q.data;R=rng(q.seed);fi=q.fi;rate=q.rate;S=PK.create(D,{seed:q.seed,plan:[],valet:0});if(q.fill)seed(q.fill);const t=performance.now();while(S.time<q.warm&&performance.now()-t<q.warmMs)go(.5);postMessage({ready:1,time:S.time,stalls:S.floors.map(f=>f.stalls.map(s=>s.id))});snap()}
+  if(m.init){const q=m.init;types=q.types;KIND=q.KIND;SHARE=q.SHARE;names=Object.keys(KIND);PK=new Function(q.src+'\nreturn PARKING')();D=q.data;R=rng(q.seed);fi=q.fi;rate=q.rate;S=PK.create(D,{seed:q.seed,plan:[],valet:0});if(q.fill)seed(q.fill);// 미리 돌리기: 조금씩 나눠 돌리다가, 층에 들어가서 기다리는 사람이 생기면(hurry) 4초 안에 마침
+   end=performance.now()+q.warmMs;const done=()=>{postMessage({ready:1,time:S.time,stalls:S.floors.map(f=>f.stalls.map(s=>s.id))});snap()}
+   const part=()=>{const t=performance.now();while(S.time<q.warm&&performance.now()<end&&(q.sync||performance.now()-t<120))go(.5);if(S.time<q.warm&&performance.now()<end)setTimeout(part,0);else done()};part()}
+  if(m.hurry){end=Math.min(end,performance.now()+4000);return}
   if(m.fi!==undefined){fi=m.fi;snap()}
   if(m.guest){const g=m.guest,c=S.arrive({floor:'B3',kind:KIND[g.key],pickNoise:2,...g});if(c){c.look=look(g.key);if(g.paint!==undefined)c.look.paint=g.paint}postMessage({guest:c?{id:c.id,stall:c.stall.id,x:c.stall.x,z:c.stall.z,mode:c.mode}:null})}
   if(m.until){const q=m.until,f=new Function('q','return '+q.test);let k=0;for(;k<q.max/q.dt;k++){go(q.dt);const c=S._.cars.find(c=>c.id===q.id);if(c&&f({c,state:c.state,s:c.s,x:c.x,z:c.z,trunk:c.trunk,len:c.path?.len||0,people:c.people}))break;if(!c&&!S._.street.some(c=>c.id===q.id))break}m={ask:q.id};snap()}
@@ -248,13 +253,13 @@ function brain(){
  }}
 let worker=null,sink=null,meta=null,wReady=null,reply=null
 const ask=m=>new Promise(ok=>{reply=ok;worker.postMessage(m)})
-async function mind(fi){
+async function mind(fi,rush=false){
  if(!wReady)wReady=(async()=>{const q=JSON.parse(new TextDecoder().decode(await gz('drive')));
   worker=new Worker(URL.createObjectURL(new Blob(['('+brain+')()'],{type:'text/javascript'})))
   const go=new Promise((ok,no)=>{worker.onerror=e=>{console.error('[cars26] '+e.message);no(Error(e.message))};worker.onmessage=({data:m})=>{if(m.ready){meta=m;ok()}else if(m.ask||m.guest!==undefined){reply?.(m.say??m.guest);reply=null}else sink?.(m)}})
   const P=new URLSearchParams(location.search)
-  worker.postMessage({init:{KIND,SHARE,src:q.src,data:q.data,seed:+(P.get('carseed')||1226),fi,fill:+(P.get('carfill')||.58),rate:+(P.get('carrate')||280),warm:move?+(P.get('carwarm')||120):0,warmMs:6000,types:head.cars.map(c=>({key:c.key,size:c.size,rz:c.rz,radius:c.radius,cat:c.cat}))}});return go})()
- await wReady}
+  worker.postMessage({init:{KIND,SHARE,src:q.src,data:q.data,seed:+(P.get('carseed')||1226),fi,fill:+(P.get('carfill')||.58),rate:+(P.get('carrate')||490),warm:move?+(P.get('carwarm')||240):0,warmMs:25000,types:head.cars.map(c=>({key:c.key,size:c.size,rz:c.rz,radius:c.radius,cat:c.cat}))}});return go})()
+ if(rush)worker?.postMessage({hurry:1});await wReady}
 
 // ── 차에서 내리고 타는 사람: 자리·동작은 일꾼이, 몸 그림은 사람 엔진(packs/people6.js 의 People6Kit)이 ──
 function folks(D,cars){
@@ -323,7 +328,7 @@ async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
    if(!!A[i+16]!==c.live){c.live=!!A[i+16];if(!c.live){Object.assign(c,now);c.from=c.to=now;c.lamp=0;st.write(c)}bake=true}}
   for(const id of [...recs.keys()])if(!seen.has(id)){if(!recs.get(id).live)bake=true;st.remove(id)}
   people=m.people;crowd?.take(people);if(bake)dirty();occ=m.occ;calls=m.lifts;fresh=true;lag=0}
- await mind(fi);worker.postMessage({fi})
+ {let ok=false;const p=mind(fi,true).then(()=>{ok=true});while(!ok){worker?.postMessage({hurry:1});await Promise.race([p,new Promise(r=>setTimeout(r,300))])}await p}worker.postMessage({fi})
  await new Promise(ok=>{let n=0;const w=()=>{fresh||++n>300?ok():setTimeout(w,20)};w()})
  // 몸 그림은 화면을 그리기 전에 받는 편이 훨씬 빠름. 너무 오래 걸리면 먼저 보여 주고 뒤에 나타남
  if(crowd)await Promise.race([crowd.loaded,new Promise(r=>setTimeout(r,9000))])
@@ -367,6 +372,8 @@ async function outdoor({S,D,yard,dirty,cars}){
  yard?.vac26?.([free.deck,free.east])
  // 큰길: 줄지은 차마다 차종 하나
  const road=cars.map((v,i)=>{const type=carsOf[of(names)];return st.add({id:'r'+i,type,paint:paint(type),x:v.x,y:0,z:v.z,yaw:0,live:true,v0:v})})
+ // 지하로 내려가기 전에 일꾼을 미리 돌려 둠: 들어가면 이미 여러 대가 여러 단계를 지나는 중
+ if(move)setTimeout(()=>mind(1).catch(e=>console.warn('[cars26]',e.message)),1500)
  let size=60,fr=null
  return {stage:st,stats:st.stats,free,
   light(n,sun,amb){const o=st.own,g=(c,k)=>new THREE.Vector3(c.r*k,c.g*k,c.b*k);o.sunD.value.copy(sun.position).sub(sun.target.position).normalize();o.sunC.value.copy(g(sun.color,sun.intensity));o.skyC.value.copy(g(amb.color,amb.intensity));o.gndC.value.copy(g(amb.groundColor,amb.intensity));o.day.value=1-.82*n;st.night=n>.6},
