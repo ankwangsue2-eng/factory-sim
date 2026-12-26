@@ -21,7 +21,7 @@ function sandbox(){
  e.Image=class{constructor(){this.width=this.naturalWidth=640;this.height=this.naturalHeight=180}set src(v){this.s=v;setTimeout(()=>this.onload?.(),0)}get src(){return this.s}async decode(){}}
  e.R={domElement:{addEventListener(){},removeEventListener(){},height:1688,width:780},capabilities:{getMaxAnisotropy:()=>4}}
  vm.createContext(e);vm.runInContext('var module,exports,define;'+fs.readFileSync(path.join(A26,'B5/src/three.js'),'utf8'),e)
- const pz=read('plaza');vm.runInContext(pz.slice(pz.indexOf('function lifts18('),pz.indexOf('window.Show18=(()=>{')),e)
+ const pz=read('plaza');vm.runInContext(read('glass26'),e);vm.runInContext(pz.slice(pz.indexOf('function lifts18('),pz.indexOf('window.Show18=(()=>{')),e)
  vm.runInContext(fs.readFileSync(path.join(A26,'src/stair1910.js'),'utf8'),e);(e.Stair1910||={}).rails=()=>{}
  return e
 }

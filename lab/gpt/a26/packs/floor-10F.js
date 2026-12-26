@@ -2667,7 +2667,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     fill+=metalness*(.09*fresnel+.167*(1.-roughness)*band);
    }
    if(abs(k-10.)<.01){a=.335*pow(st.y,3.4);fill=1.;}
-   if(k<0.)a=-k;
+   if(k<0.){a=-k;if(${GLASS26.test('tint')}){paint=${GLASS26.rgb};fill=1.;a=a>.34&&a<.5?a:${GLASS26.a};}} // 유리 한 가지(glass26.js). .34~.5 = 유리 테
    if(k>4.5&&k<5.5){a=.44*pow(max(0.,1.-max(abs(st.x-.5),abs(st.y-.5))*2.),.265);paint=vec3(.17,.102,.05);}
    if(k>5.5&&k<6.5){vec2 cell=abs(fract(st*vec2(19.,47.))-.5);a=.105+.49*smoothstep(.42,.49,max(cell.x,cell.y));paint=tint.rgb;}
    if(k>6.5&&k<7.5){a=.33*pow(max(.0001,1.-length(st-.5)*2.),1.6);paint=tint.rgb;}
