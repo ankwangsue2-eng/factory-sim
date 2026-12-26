@@ -1,5 +1,6 @@
 // 듀투의 차 움직임 계산(lab/people/src/cars.js + tools/cars_floor.cjs)을 한 덩어리로 묶음 → packs/cars26/drive.bin
 //  node tools/cars26/drive.mjs [가지이름]     가지이름이 없으면 작업 폴더의 파일을 씀. 듀투 파일은 고치지 않고 사본에 큰 차 두 크기만 더함
+// 뽑은 뒤 꼭 node tools/cars26/way_gap.cjs (가까이 붙는 길 지움·합류 줄임)
 import fs from 'fs';import os from 'os';import path from 'path';import zlib from 'zlib';import {execFileSync} from 'child_process'
 const ref=process.argv[2],root=path.resolve('../../..'),get=p=>ref?execFileSync('git',['show',ref+':'+p],{maxBuffer:1e8,cwd:root}).toString():fs.readFileSync(path.join(root,p),'utf8')
 const rep=(s,a,b)=>{if(s.split(a).length!==2)throw Error('듀투 파일이 바뀌어 맞출 수 없음: '+a);return s.replace(a,()=>b)}

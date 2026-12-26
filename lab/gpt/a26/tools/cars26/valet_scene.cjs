@@ -1,6 +1,5 @@
 #!/usr/bin/env node
-// 차 겹침 검사: 화면에 나가는 자리 그대로(packs/cars26.js 의 일꾼) 실제 차 크기로 다시 잼
-//  node tools/cars26/check.cjs [분=30] [시작값=1226] [층=B3]
+// 지하 2층을 열 때 첫 화면(폰 세로)에 보이는 차·기사·손님, 시간 중 몇 %나 보이나, 역주행: node tools/cars26/valet_scene.cjs [분=20] [시작값=11] B2
 const fs=require('fs'),zlib=require('zlib'),{performance}=require('perf_hooks')
 const un=f=>zlib.gunzipSync(fs.readFileSync('packs/cars26/'+f)),b=un('base.bin'),head=JSON.parse(b.subarray(4,4+b.readUInt32LE(0))),drive=JSON.parse(un('drive.bin'))
 const code=fs.readFileSync('packs/cars26.js','utf8'),brain=code.slice(code.indexOf('function brain(){'),code.indexOf('let worker=null'))
@@ -8,7 +7,7 @@ const [,,MIN='30',SEED='11',FL='B3']=process.argv,fi=['B2','B3','B4','B5'].index
 let h;{const g=globalThis;g.postMessage=m=>out.push(m);new Function(brain.replace("onmessage=({data:m})=>{","globalThis.SS=()=>S;onmessage=({data:m})=>{")+';brain()')();h=g.onmessage}
 const cat=c=>{const t=[[],[],[],[]];c.paints.forEach((p,k)=>{const h=parseInt(p[2].slice(1),16),q=[h>>16,h>>8&255,h&255],v=Math.max(...q),d=v-Math.min(...q);t[d>24&&!(v>225&&d<34)?3:v>218?0:v<92?2:1].push(k)});return t}   // cars26.js 의 색 갈래와 같게(같은 시작값이면 화면과 같은 하루)
 const tb=new Function(code.slice(code.indexOf('const KIND='),code.indexOf('let head=null'))+';return {KIND,SHARE}')()
-h({data:{init:{...tb,src:drive.src,data:drive.data,seed:+SEED,fi,fill:.6,rate:+(process.env.RATE||400),warm:330,sync:1,warmMs:1e9,types:head.cars.map(c=>({key:c.key,size:c.size,rz:c.rz,radius:c.radius,cat:cat(c)}))}}})
+h({data:{init:{...tb,src:drive.src,data:drive.data,seed:+SEED,fi,fill:.6,rate:+(process.env.RATE||330),warm:330,sync:1,warmMs:1e9,types:head.cars.map(c=>({key:c.key,size:c.size,rz:c.rz,radius:c.radius,cat:cat(c)}))}}})
 const F=drive.data.floors[FL],NF=20
 const box=(x,z,a,l,w)=>({x,z,s:Math.sin(a),c:Math.cos(a),l,w})
 function sat(a,b){let m=1e9;for(const [p,q]of [[a,b],[b,a]]){const dx=q.x-p.x,dz=q.z-p.z,cs=Math.abs(p.s*q.s+p.c*q.c),sn=Math.abs(p.s*q.c-p.c*q.s);m=Math.min(m,p.l+q.l*cs+q.w*sn-Math.abs(dx*p.s+dz*p.c),p.w+q.l*sn+q.w*cs-Math.abs(dx*p.c-dz*p.s));if(m<=0)return m}return m}
