@@ -6,11 +6,11 @@ import fs from 'fs';import path from 'path';import zlib from 'zlib';import {path
 const mo=await import(pathToFileURL(path.resolve(process.argv[2],'index.js')).href),{MeshoptSimplifier:SI,MeshoptEncoder:EN}=mo
 await SI.ready;await EN.ready
 SI.useExperimentalFeatures=true
-const SRC=path.resolve('../cars25'),OUT=path.resolve('packs/cars26');fs.mkdirSync(OUT,{recursive:true})
+const SRC=path.resolve('../cars25'),OUT=path.resolve(process.env.OUT||'packs/cars26');fs.mkdirSync(OUT,{recursive:true})
 const cat=JSON.parse(fs.readFileSync(SRC+'/catalog.json','utf8'))
 const PARTS=['Body','Wheel_FL','Wheel_FR','Wheel_RL','Wheel_RR','Door_FL','Door_FR','Door_RL','Door_RR','Trunk']   // Trunk = 열리는 트렁크(노드 이름 Trunk·Tailgate·Hatch, 원점이 경첩). 없으면 몸통에 붙은 채
 // 재질 갈래: 0 칠 1 유리 2 까만 플라스틱·실내 3 쇠·은색 4 고무 5 앞등 6 뒷등 7 깜박이 8 후진등
-const CLS={shell:0,glass:1,trim:2,seal:2,graphite:2,piano:2,lampBlack:2,rubber:4,sidewall:4,metal:3,chrome:3,aluminum:3,mirror:3,lensReflector:3,headLamp:5,drl:5,headLens:5,tailLamp:6,tailLens:6,signalF:7,signalR:7,reverseLamp:8}
+const CLS={shell:0,glass:1,trim:2,seal:2,graphite:2,piano:2,lampBlack:2,liner:2,rubber:4,sidewall:4,metal:3,chrome:3,aluminum:3,mirror:3,lensReflector:3,headLamp:5,drl:5,headLens:5,tailLamp:6,tailLens:6,signalF:7,signalR:7,reverseLamp:8}
 const GLASS=new Set(['15,23,34','13,21,29','9,17,25','15,24,37','18,27,39'])
 const C={5126:Float32Array,5121:Uint8Array,5123:Uint16Array,5125:Uint32Array}
 const pal=[],palAt=new Map()
@@ -30,7 +30,8 @@ function read(file,fit,level){
   for(const p of g.meshes[n.mesh].primitives){
    const name=g.materials[p.material].name,P=acc(p.attributes.POSITION),N=acc(p.attributes.NORMAL),K=acc(p.attributes.COLOR_0),I=acc(p.indices),s=K.length/(P.length/3),base=q.P.length/3
    for(let i=0;i<P.length/3;i++){
-    const x=P[i*3]+tx,y=P[i*3+1]+ty,z=P[i*3+2]+tz,[r,h,b]=K.subarray(i*s)
+    const x=P[i*3]+tx,y=P[i*3+1]+ty,z=P[i*3+2]+tz;let [r,h,b]=K.subarray(i*s)
+    if(level===2&&pi>0&&pi<5&&r>90)r=r*.5|0,h=h*.5|0,b=b*.5|0   // 멀리 모형의 바퀴살은 한 덩어리라 너무 희게 보임 → 가까이와 같은 밝기로
     let c=CLS[name];if(c===undefined)throw Error('재질 '+name)
     if(level&&pi===0&&(name==='trim'||name==='metal')){                  // 중간·멀리 모형의 등은 색과 자리로 가림(runtime.js wire 와 같은 잣대)
      const X=Math.abs(x),R=r/255,G=h/255,B=b/255
@@ -39,7 +40,7 @@ function read(file,fit,level){
       if(z<-fit.length*.337&&R>.13&&R>G*2.4&&R>B*1.68)c=6}}
     if(level&&name==='trim'&&GLASS.has(r+','+h+','+b))c=1
     if(level&&name==='trim'&&c===2&&pi>0&&pi<5&&r<6)c=4
-    if(level&&name==='trim'&&c===2&&r>100&&Math.max(r,h,b)-Math.min(r,h,b)<40)c=3
+    if(level&&name==='trim'&&c===2&&(r>100||r>44&&level===2&&pi>0&&pi<5)&&Math.max(r,h,b)-Math.min(r,h,b)<40)c=3
     q.P.push(x,y,z);const l=Math.hypot(N[i*3],N[i*3+1],N[i*3+2])||1;q.N.push(N[i*3]/l,N[i*3+1]/l,N[i*3+2]/l);q.K.push(color(c,r,h,b))
    }
    for(const i of I)q.I.push(base+i)
@@ -102,12 +103,12 @@ for(const c of cat){
  const far=rd('far',2),mid=rd('mid',1),near=rd('near',0)
  // 아주 먼 단계: models/<차>_tiny.glb 가 있으면 그것을, 없으면 far 를 줄여 만듦
  const tn=fs.existsSync(`${SRC}/${c.key}/models/${c.key}_tiny.glb`)?merge(rd('tiny',2)):tiny(far,GOAL)
- const hinge=(()=>{const b=fs.readFileSync(`${SRC}/${c.key}/models/${c.key}_near.glb`),jl=b.readUInt32LE(12),n=JSON.parse(b.subarray(20,20+jl)).nodes.find(n=>/^(Trunk|Tailgate|Hatch)/.test(n.name));return n&&[...n.translation,(fit.trunk??fit.tailgate??75)*Math.PI/180]})()
+ const hinge=(()=>{const b=fs.readFileSync(`${SRC}/${c.key}/models/${c.key}_near.glb`),jl=b.readUInt32LE(12),n=JSON.parse(b.subarray(20,20+jl)).nodes.find(n=>/^(Trunk|Tailgate|Hatch)/.test(n.name));return n&&[...n.translation,(fit.trunk?.degrees??75)*Math.PI/180]})()
  const w=[1,2,3,4].map(i=>{const g=JSON.parse((()=>{const b=fs.readFileSync(`${SRC}/${c.key}/models/${c.key}_near.glb`),jl=b.readUInt32LE(12);return b.subarray(20,20+jl)})()).nodes.find(n=>n.name===PARTS[i]).translation;return g}),
   d=[5,6,7,8].map(i=>{const b=fs.readFileSync(`${SRC}/${c.key}/models/${c.key}_near.glb`),jl=b.readUInt32LE(12);return JSON.parse(b.subarray(20,20+jl)).nodes.find(n=>n.name===PARTS[i])?.translation||[0,0,0]})
  const lv=[near,mid,far,[tn]].map((ps,l)=>ps.map((q,i)=>q.I.length?{part:i,...pack(q)}:null).filter(Boolean))
  lv.forEach((ps,l)=>all[l].push(ps))
- cars.push({key:c.key,name:c.name,kind:c.kind,size:[fit.width,fit.height,fit.length],wheel:w,door:d,fd:fit.frontDoor,rd:fit.rearDoor,rz:fit.rearZ,fz:fit.frontZ,radius:fit.radius,paints:c.paints,tris:lv.map(ps=>ps.reduce((s,q)=>s+q.I.length/3,0)),trunk:hinge||0,doors:mid.slice(5,9).some(q=>q.I.length)?1:0,slide:fit.key==='carnival'?3:fit.key==='ray'?1:0})
+ cars.push({key:c.key,name:c.name,kind:c.kind,size:[fit.width,fit.height,fit.length],wheel:w,door:d,fd:fit.frontDoor,rd:fit.rearDoor,rz:fit.rearZ,fz:fit.frontZ,radius:fit.radius,paints:c.paints,tris:lv.map(ps=>ps.reduce((s,q)=>s+q.I.length/3,0)),trunk:hinge||0,load:fit.anchors?.trunk_load||0,step:fit.anchors?.trunk_step||0,doors:mid.slice(5,9).some(q=>q.I.length)?1:0,slide:fit.key==='carnival'?3:fit.key==='ray'?1:0})
  console.log(c.key,'near/mid/far/tiny',cars.at(-1).tris.join('/'),'보이는 far',tn.vis,'색',pal.length)
 }
 const lay=l=>all[l].map(ps=>ps.map(q=>q.part)),flat=l=>all[l].flat()

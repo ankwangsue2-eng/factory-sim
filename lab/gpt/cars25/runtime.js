@@ -1,6 +1,6 @@
 (function(g){'use strict';
 // AN'S Cars 25, based on the Cars 2 EV6 controller. The GLBs are tightly packed.
-function makeEV6(T,dataNear,dataFar,fit,dataMid,tlmaps) {
+function makeEV6(T,dataNear,dataFar,fit,dataMid) {
  const root=new T.Group(),axis=new T.Vector3(...fit.wheelAxis).normalize()
  const pieces=['FL','FR','RL','RR']
  const colors=fit.colors,paints=new Map()
@@ -28,256 +28,150 @@ function makeEV6(T,dataNear,dataFar,fit,dataMid,tlmaps) {
   const color=paints.get(code)
   if(!color)throw RangeError('Invalid paint for '+fit.key+': '+code)
   for(const level of [near,mid,far])for(const material of level.shell)material.color.copy(color)
-  if(fit.key==='tucson'){
-   if(tucsonSwatches[code])for(const level of [near,mid,far])for(const m of level.shell)m.color.setRGB(...tucsonSwatches[code])
-  }else{
-   if(code==='YP5'){for(const level of [near,mid,far])for(const m of level.shell)m.color.setRGB(.017,.051,.129)}
-  const chosen=({avante:{PM2:'596b92'},grandeur:{NGM:'887e78'},palisade:{R8N:'063a31'},santafe:{ZGE:'875849'},seltos:{PLU:'508796'},tivoli:{ADE:'8e8d98'},morning:{KCS:'c6c3c1'},ev6:{CR5:'920918'},bmw3:{A89:'09375d'},a4:{LY8S:'664e43'},a6:{LY1P:'857873'},w205:{197:'08090b'},w213:{775:'929aa8'}}[fit.key]||{})[code]
+  if(code==='YP5'){for(const level of [near,mid,far])for(const m of level.shell)m.color.setRGB(.017,.051,.129)}
+  const chosen=({avante:{PM2:'57699c'},grandeur:{NGM:'887e78'},palisade:{R8N:'063a31'},santafe:{ZGE:'875849'},seltos:{PLU:'508796'},tivoli:{ADE:'8e8d98'},morning:{KCS:'c6c3c1'},ev6:{CR5:'920918'},bmw3:{A89:'09375d'},a4:{LY8S:'664e43'},a6:{LY1P:'857873'},w205:{197:'08090b'},w213:{775:'929aa8'}}[fit.key]||{})[code]
   if(chosen){const n=parseInt(chosen,16);for(const level of [near,mid,far])for(const m of level.shell)m.color.setRGB(linear(n>>16),linear(n>>8),linear(n))}
   const title=colors.find(c=>c[1]===code)[0]
   accent.value.y=fit.key==='seltos'&&code==='PLU'?1.43:fit.key==='tivoli'&&code==='ADE'?1.44:0
   accent.value.z=/펄|메탈|pearl|metal|PM2|YP5|NGM/i.test(title+code)?.84:.43
   accent.value.w=/매트|무광|matte/i.test(title)?1:0
-  }
-   if(fit.studioResponse) pigmentTuning.value.fromArray(fit.studioMatch===code?fit.studioResponse:[1,1,1,1])
-   state.paint=code
+  state.paint=code
   root.dispatchEvent({type:'paintchange',code})
   return code
  }
- // Studio developed for this TL. The environment is radiance encoded with sqrt(x / 7.8).
- const accent={value:new T.Vector4()}
- const tucsonSwatches={U5S:[.333,.348,.363],PKW:[.746,.744,.722],S5W:[.162,.017,.033],TCM:[.009,.010,.012],Z5G:[.069,.076,.078],R5U:[.016,.077,.148]}
- const shapeData={
-  avante:[.888,.084,.396,.95],grandeur:[.937,.045,.412,.89],palisade:[1.052,.012,.467,.80],sorento:[1.008,.043,.461,.76],
-  morning:[.931,.089,.400,.83],santafe:[1.054,.009,.48,.87],tucson:[.965,.079,.531,1.],
-  carnival:[1.012,.038,.454,.91],ev6:[.939,.081,.398,.84],k5:[.879,.072,.39,.97],sonata:[.903,.069,.405,.86],
-  ray:[.908,.006,.359,.76],seltos:[.976,.055,.46,.95],sm6:[.904,.044,.435,.88],qm6:[.982,.065,.471,.89],
-  tivoli:[.94,.059,.437,.9],rexton:[1.05,.027,.505,.88],spark:[.893,.094,.383,.92],malibu:[.9,.075,.412,.94],
-  w205:[.904,.067,.402,.91],w213:[.923,.047,.419,.85],bmw3:[.872,.059,.38,.90],bmw5:[.90,.045,.406,.86],
-  a4:[.9,.045,.388,.80],a6:[.918,.06,.395,.83]
- }[fit.key]
- const sweep={value:new T.Vector4(...shapeData)}
- const modelAdjust={value:new T.Vector4(fit.key==='ev6'?1:0,fit.key==='k5'?1:0,({w205:1.0,w213:.8,bmw3:.92,bmw5:.84,a4:.83,a6:.86}[fit.key]||0),fit.key==='grandeur'?1:0)}; const adjust={value:new T.Vector4(...(fit.studioResponse||[1,1,1,1]))}
- const pigmentTuning={value:new T.Vector4(1,1,1,1)};const dims={value:new T.Vector4(fit.width/1.85,fit.height/1.645,fit.length/4.475,fit.radius)}
- const axle={value:new T.Vector4(fit.frontZ,fit.rearZ,fit.key==='avante'?1:0,fit.key==='tucson'?1:0)}
- const lightState={value:new T.Vector4()},indicator={value:new T.Vector2()}
- function coatLayer(name){
-  const glass=name==='glass', shell=name==='shell', rubber=['rubber','sidewall','seal','graphite'].includes(name)
-  const lens=name==='headLens'||name==='tailLens'
-  const metal=['mirror','chrome','metal','aluminum','disc','pad'].includes(name)
-  const lamp=['tailLamp','headLamp','signalF','signalR','reverseLamp','drl'].includes(name)
-  const high=name==='piano'||name==='lampBlack'
-  const opts={name,side:glass&&["tucson","santafe","k5"].includes(fit.key)||lens?T.FrontSide:T.DoubleSide,vertexColors:true,metalness:metal?.55:shell?.34:high?.25:glass?.07:.08,roughness:metal?.24:high?.165:shell?.335:glass?.21:rubber?.89:.47,transparent:glass||lens,depthWrite:!(glass||lens),opacity:glass?.84:name==='headLens'?.105:name==='tailLens'?.225:1}
-  const m=shell&&!fit.lite?new T.MeshPhysicalMaterial({...opts,clearcoat:.95,clearcoatRoughness:.165}):new T.MeshStandardMaterial(opts)
-  if(glass||lens)m.forceSinglePass=true
-  m.customProgramCacheKey=()=>'TLE.studio.'+name
-  m.onBeforeCompile=function(s){
-   s.uniforms.family=modelAdjust;s.uniforms.tuning=shell?pigmentTuning:adjust;s.uniforms.dims=dims;s.uniforms.sweep=sweep;s.uniforms.axle=axle;s.uniforms.finishControls=accent
-   s.uniforms.north={value:tlmaps.NorthLight_2k}
-   s.uniforms.grit={value:tlmaps.Mould_1k}
-   s.uniforms.pearl={value:tlmaps.Pearl_1k}
-   s.uniforms.lamps=lightState;s.uniforms.turners=indicator
-   s.vertexShader='attribute vec3 profile; varying vec3 carPt;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n carPt=profile;')
-   s.fragmentShader='varying vec3 carPt;uniform vec4 dims;uniform vec4 tuning;uniform vec4 family;uniform vec4 sweep;uniform vec4 axle;uniform vec4 finishControls;uniform sampler2D north;uniform sampler2D grit;uniform sampler2D pearl;uniform vec4 lamps;uniform vec2 turners;\n'+s.fragmentShader
-   let code=`
-    vec3 vdir=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);
-    vec3 dir=inverseTransformDirection(reflect(-vdir,normal),viewMatrix);
-    vec3 norm=inverseTransformDirection(normal,viewMatrix);
-    float fres=1.-clamp(abs(dot(normal,vdir)),0.,1.);
-    float fr=fres*fres*fres;
-    vec3 p=carPt;float h=p.y, z=p.z, ax=abs(p.x);
-    vec2 tc=vec2(.5+atan(dir.z,dir.x)*.159154943,.5+asin(clamp(dir.y,-.999,.999))*.318309886);
-    vec3 l0=texture2D(north,tc).rgb;
-    vec3 envi=l0*l0*7.8;
-    float baseY=dot(diffuseColor.rgb,vec3(.233,.625,.142));
-    float sky=smoothstep(-.45,.89,norm.y);
-    float viewSide=1.-smoothstep(.20,.74,abs(norm.y));
-   `
-   if(shell)code+=`
-    vec3 speck=texture2D(pearl,(p.zy+vec2(.23,.71)*p.x)*1.43,-1.0).rgb-vec3(.5,.5,.394);
-    // Use panel-space curves to keep long highlights flowing across both hinges.
-    float yy=h;
-    float bodyz=z;
-    z/=dims.z;
-    float flank=smoothstep(.704,.871,ax/dims.x)*(1.-smoothstep(1.52,1.99,abs(z)))*(1.-smoothstep(sweep.x+.133,sweep.x+.25,h));
-    float panel=1.-smoothstep(.8,1.246,abs(z));
-    float approach=smoothstep(.14,.984,abs(norm.x));
-    float key=sweep.x-sweep.y*z+.016*sin(2.3*z-1.);
-    float press=abs(h-(.643+.204*z));
-    float crease=exp(-pow(press*37.,2.))*axle.z*(1.-smoothstep(.54,1.14,abs(z)));
-    float line=h-key;
-    float bevel=smoothstep(.0,.027,line+.034);
-    float hollow=exp(-pow(abs(line+.141)*8.1,2.));
-    float channel=h-sweep.z+.034*z;
-    float inset=exp(-pow(abs(channel-.066)*22.,2.))*panel;
-    float strip=exp(-pow(abs(line-.044)*22.,2.0));
-    float lift=.037*(1.-pow(min(1.,abs(z+.04)*1.09),3.));
-    float edge=channel-.011-.032*z;
-    float lower=smoothstep(-.02,.019,edge)*(1.-smoothstep(lift,.05+lift,edge))*(1.-smoothstep(.63,.84,abs(z+.026)));
-    float slope=-.016+1.83*line+.168*bevel+.021*cos(2.8*z);
-    float fender=exp(-pow(abs(length(vec2(bodyz-(bodyz>0.?axle.x:axle.y),h-dims.w))-dims.w*1.232)*32.,2.));
-    vec2 uv=tc;
-    uv.y=mix(tc.y,.50+clamp(slope,-.98,.98)*.32,.94*flank);
-    uv+=speck.xy*.0013;
-    vec3 L=texture2D(north,uv,1.21).rgb;
-    L=7.8*L*L;
-    float ambient=clamp(dot(outgoingLight,vec3(.24,.64,.12))/max(.002,baseY),.0,1.4);
-    float diag=.455+.28*sky+.13*ambient+.046*dir.x;
-    float shape=mix(diag,.59+.53*bevel-.23*hollow-.136*inset+.14*fender+.645*lower+.32*strip,.957*flank);
-    float floorFalloff=smoothstep(.31,.69,h);
-    vec3 pigment=mix(diffuseColor.rgb,vec3(baseY),.065);
-    shape=mix(shape,.72,(1.-sweep.w)*.64)+.222*crease; vec3 value=pigment*shape*(.45+.55*floorFalloff);
-    value+=pigment*(.109*L+.062*sky+.14*fr);
-    float f0=.034+.056*fr;
-    vec3 coat=L*f0*(.58+.42*sky)+vec3(.012,.016,.024)*sky;
-    coat+=mix(vec3(.038),vec3(.092),vec3(fr))*(.086+.95*fr)+flank*(.025*strip+.073*lower+.084*fender);
-    value+=coat*(.34+.66*floorFalloff);
-    value+=(.033+L*.012)*speck.z*(.23+.77*sky);
-    value*=mix(.77,1.,smoothstep(.006,.064,abs(line+.022))+.0)*(flank)+(1.-flank);
-    if(axle.w<.5){
-     value=mix(value,value*.77+pigment*.112,finishControls.w);
-     value+=.013*crease*flank+speck.z*finishControls.z*.018;
-     if(finishControls.y>.1 && yy>finishControls.y && abs(bodyz)<1.766)value=.008+.027*L+vec3(.018)*sky;
-    }
-    // CN7 pressed facets from the shoulder junction to the rising rear door seam
-    if(axle.z>.5){
-      float local=bodyz;
-      float area=smoothstep(.74,.858,ax)*(1.-smoothstep(.845,1.2,abs(local+.073)));
-      float shoulder=h-.73+.12*local;
-      float diagH=h-.588-.217*local;
-      float rocker=h-.343+.045*local;
-      float bright=smoothstep(-.008,.012,shoulder)*(1.-smoothstep(.035,.212,shoulder));
-      float lowerCut=(1.-smoothstep(-.005,.008,diagH))*smoothstep(-.011,.011,rocker);
-      float scut=smoothstep(.298,.365,h)*(1.-smoothstep(.902,1.002,h));
-      vec3 prim=pigment*(.472+.429*smoothstep(.431,.96,h));
-      prim+=vec3(.01,.018,.031)*(.39+.61*sky)+.019*L;
-      prim+=vec3(.193,.212,.246)*bright*(.55+.45*sky);
-      prim*=.84+.16*smoothstep(-.054,.006,shoulder)+.172*lowerCut;
-      prim+=vec3(.067,.071,.084)*smoothstep(.002,.1,-shoulder)*(1.-smoothstep(.12,.355,-shoulder))*(1.-lowerCut);
-      prim*=.73+.27*smoothstep(-.012,.05,rocker);
-      prim+=vec3(.071,.076,.093)*exp(-pow(abs(rocker+.029)*84.,2.));
-      prim+=speck.z*.036+vec3(.025)*fr;
-      value=mix(value,prim,area*scut*.959);
-    }
-    if(axle.w<.5 && tuning.w!=1.){
-      float dark=1.-smoothstep(.023,.126,baseY);
-      float gloss=mix(.965,.413,dark);
-      value-=dark*(coat*.515+vec3(.008,.010,.013)*sky);
-      value=mix(value,value*vec3(.83,.91,.96),dark*.43);
-      value+=dark*.012*flank*strip;
-      value*=tuning.xyz;
-      value=mix(value,(value-vec3(baseY*.66))*tuning.w+vec3(baseY*.66),.8);
-    }
-    if(dims.z>1.068&&dims.z<1.09&&dims.y>1.046&&bodyz< -1.98){ float endpanel=smoothstep(2.06,2.265,-bodyz)*(1.-smoothstep(.752,.904,ax));value=mix(value,pigment*(.53+.48*sky)+.041*sky+.003*envi,endpanel*.68); }
-    if(family.z>.1){
-      float lane=flank*family.z;
-      float gleam=exp(-pow(abs(line+.007)*102.,2.));
-      float gloss=smoothstep(.11,.95,sky);
-      float pickup=pow(abs(dot(dir,normalize(vec3(.24,.883,.417)))),36.);
-      float blob=exp(-pow(abs(channel-.032)*34.,2.))*panel;
-      float pale=1.-.66*smoothstep(.15,.58,baseY);
-      value+=pale*lane*(.085*strip+.123*gleam+.055*blob+.054*fender)*(.77+.23*sky);
-      value+=pale*family.z*vec3(.089,.092,.101)*pickup*(1.-.8*flank);
-      value*=1.-.20*lane*hollow;
-    }
-    if(family.x+family.y>0.){
-      float endside=smoothstep(1.43,1.995,abs(bodyz));
-      float centrePanel=1.-smoothstep(.68,.932,ax);
-      float deck=smoothstep(.64,.953,h);
-      float shine=.075*exp(-pow(abs(ax-.543+.118*(abs(bodyz)-1.6))*10.,2.));
-      float guide=.54+.435*deck+.017*sin(8.*h);
-      float frame=smoothstep(.291,.721,h);
-      vec3 silk=pigment*(guide+.057*sky+shine)+vec3(.016,.018,.024)*frame+.074*shine+.01*sky;
-      silk+=.016*L/(1.+L);
-      value=mix(value,silk,endside*(.49+.37*centrePanel)*frame);
-    }
-    if(axle.w<.5){float white=smoothstep(.56,.855,baseY);vec3 shoulder=max(vec3(0.),value-.49);value=mix(value,min(value,vec3(.49))+.437*(1.-exp(-shoulder*1.79)),white);}
-    outgoingLight=max(vec3(.0005),value);
-   `
-   else if(glass)code+=`
-    float soft=clamp(.48*dir.y+.42,0.,1.);
-    float face=smoothstep(1.057,1.621,h/dims.y+.082*z);
-    vec3 g=texture2D(north,tc,2.4).rgb;
-    float skyLight=face*.028+.001+.017*soft;
-    vec3 tinted=vec3(.60,.79,.884)*(skyLight+.059*fr);
-    float band=exp(-pow(abs(h-1.326+.05*abs(z)-.11*dir.x)*20.,2.));
-    float rake=1.-smoothstep(.94,1.25,z);
-    outgoingLight=tinted*.54+.120*g*g+.005*envi+vec3(.015,.022,.027)*rake*band;
-    if(axle.z>.5){float shine=smoothstep(.93,1.362,h);outgoingLight+=vec3(.092,.090,.096)*shine*(1.-smoothstep(.22,.80,abs(norm.z)));}
-    if(tuning.w!=1.)outgoingLight*=.84;
-    diffuseColor.a=clamp(.865+.07*fr+.036*face,.855,.98);
-   `
-   else if(lens)code+=`
-    vec3 resin=${name==='tailLens'?'vec3(.205,.003,.006)':'vec3(.067,.076,.085)'};
-    outgoingLight=mix(resin,resin+.12*envi+.165*fr,.74)+.026*diffuseColor.rgb;
-    diffuseColor.a+=.078*fr;
-   `
-   else if(metal)code+=`
-    float polished=${name==='chrome'||name==='mirror'?'1.0':'.46'};
-    vec3 q=texture2D(north,tc,1.75).xyz;
-    float scale=smoothstep(.021,.62,baseY);
-    vec3 anodized=diffuseColor.rgb*(.16+.23*sky+.33*max(norm.y,.0))+.17*outgoingLight;
-    outgoingLight=anodized+q*q*(1.51+.75*polished)*(.21+.79*scale)+(.018+.066*fr)*scale;
-    if(z>2.062*dims.z&&h>.46&&h<.984){
-      float fillet=.36+.64*pow(abs(cos(h*113.+.4*p.x)),4.);
-      outgoingLight+=vec3(.50,.55,.59)*fillet*scale;
-    }
-    if(tuning.w!=1.&&h<.299&&abs(p.z)<.30&&ax<.16)outgoingLight*=1.32;
-    if(h<.286&&abs(p.z)<.28&&ax<.16){
-      float radial=cos(2.*atan(p.y,p.z)+.6);
-      outgoingLight*=.78+.576*smoothstep(.22,.48,baseY)+.28*radial;
-      outgoingLight+=vec3(.24,.24,.255)*smoothstep(.31,.57,baseY)*(.73+.5*radial);
-    }
-    ${name==='disc'?'float radius=length(carPt.xy);outgoingLight=diffuseColor.rgb*(.50+.172*cos(radius*2200.))+.032*envi;':''}
-    ${name==='pad'?'outgoingLight=diffuseColor.rgb*.93+.027*envi;':''}
-   `
-   else if(rubber)code+=`
-    vec3 dots=texture2D(grit,4.21*(p.yz+p.x*vec2(.32,.68))).xyz-vec3(.53,.51,.47);
-    float outer=${name==='graphite'?'.68':name==='seal'?'.29':'.36'};
-    outgoingLight=min(outgoingLight,vec3(.052))*.53+vec3(.009,.011,.014)*(.44+.59*sky)*outer+.002*envi+.0028*dots.r;
-    ${name==='sidewall'||name==='rubber'?`
-    float r=length(p.yz)/dims.w;
-    float band=.5+.5*sin(542.*r);
-    vec3 rubberCol=vec3(.0081,.009,.0108)*(.74+.32*sky+.142*band+.20*dots.g);
-    float wall=smoothstep(.635,.75,r)*(1.-smoothstep(.945,1.,r));
-    outgoingLight=.25*outgoingLight+rubberCol*.58+(.001+.003*fr+.0037*max(norm.y,0.))*wall;
-    float ph=atan(p.y,p.z);
-    float rimside=smoothstep(.859,.887,r)*(1.-smoothstep(.951,.99,r));
-    float emboss=smoothstep(.1,.93,cos(88.*ph+7.*r))*rimside;
-    float hand=clamp(.6+.35*norm.y,0.,1.);
-    outgoingLight+=(.005+.014*emboss+.002*band)*rimside*hand;
-    outgoingLight*=1.-.41*smoothstep(.956,1.,r)*smoothstep(.62,.88,cos(85.*ph+22.*abs(p.x)));
-    
-    `:''}
-   `
-   else if(high)code+=`
-    outgoingLight=.40*outgoingLight+.013*envi+.004*sky+.017*fr;
-    if(z<-1.64&&h>.98)outgoingLight*=vec3(.8,.4,.4);
-    ${name==='lampBlack'?`
-    float softPixel=smoothstep(.0065,.0145,fwidth(h));
-    if(family.w>.5&&z< -1.96&&h>.807&&h<.856&&ax<.854){
-      float lamp=max(lamps.y*.395,lamps.z);
-      float turn=(p.x>0.?turners.x:turners.y)*smoothstep(.578,.61,ax);
-      outgoingLight+=softPixel*(lamp*vec3(.434,.003,.0015)+turn*vec3(.556,.135,.002));
-    }
-    `:''}
-    if(dims.z>1.068&&dims.z<1.09&&dims.y>1.046&&ax>.710&&h>1.10)outgoingLight=vec3(.009,.011,.014)+vec3(.014,.016,.018)*smoothstep(1.13,1.66,h)+envi*.00045;
-   `
-   else if(lamp)code+=`
-    float power=${({headLamp:'lamps.x',drl:'max(.36,lamps.x)',tailLamp:'max(lamps.y*.47,lamps.z)',reverseLamp:'lamps.w',signalF:'(p.x>0.?turners.x:turners.y)',signalR:'(p.x>0.?turners.x:turners.y)'})[name]};
-    vec3 tlRadiance=${name==='tailLamp'?'vec3(1.,.004,.006)':name.startsWith('signal')?'vec3(1.,.264,.003)':'vec3(.884,.963,1.)'};
-    outgoingLight=.49*outgoingLight+(.018+.028*sky)*envi+diffuseColor.rgb*.112+power*tlRadiance;
-    if(z< -1.6&&h>.99&&diffuseColor.r>diffuseColor.g*2.0)outgoingLight*=mix(vec3(.67,.42,.38),vec3(1.),power);
-    if(tuning.w!=1.&&z<-1.16&&diffuseColor.r>diffuseColor.g*3.)outgoingLight+=vec3(.19,.002,.003);
-    
-   `
-   else code+=`
-    outgoingLight*=.74;outgoingLight+=envi*.004*smoothstep(.01,.12,baseY);
-   `
-   s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>','{\n'+code+'\n}\n#include <output_fragment>')
+ // Hand-authored wrap-around white studio. 256 x 96 RGB strips, shared across instances.
+ const finishLUT=makeEV6.studioLUT||(makeEV6.studioLUT=(()=>{
+  const w=256,h=96,a=new Uint8Array(w*h*4)
+  for(let j=0;j<h;j++)for(let i=0;i<w;i++){
+   const y=2*j/(h-1)-1,x=2*i/(w-1)-1,t=y+.084*x
+   const box=(p,d)=>Math.exp(-Math.pow((t-p)/d,2)),sky=.5+.5*Math.tanh(6*t)
+   let v=.006+.14*sky+.13*box(-.43,.20)+.72*box(.29,.134)+.23*box(.325,.036)+.47*box(.851,.067)+.22*box(.674,.24)
+   const q=4*(j*w+i)
+   a[q]=Math.min(255,230*v);a[q+1]=Math.min(255,243*v);a[q+2]=Math.min(255,254*v);a[q+3]=255
   }
-  return m
+  const tex=new T.DataTexture(a,w,h)
+  tex.magFilter=tex.minFilter=T.LinearFilter;tex.needsUpdate=true;return tex
+ })())
+ const booth={value:new T.Vector4(...({
+   avante:[.80,1.,1.,.0],grandeur:[.77,.51,.83,.014],palisade:[.65,.23,.48,-.04],sorento:[.785,.49,.72,-.04],morning:[.88,.29,.63,-.027],santafe:[.78,1.73,.70,-.06],tucson:[.90,.54,.64,-.028],carnival:[.75,.48,.49,-.02],ev6:[.82,.25,.49,.001],k5:[.70,.19,.66,.013],sonata:[.69,.53,.7,.018],ray:[.77,.44,.67,-.089],seltos:[.83,.44,.65,-.033],sm6:[.69,.17,.6,.01],qm6:[.78,.29,.92,-.026],tivoli:[.84,.29,.62,-.044],rexton:[.70,.19,.61,-.052],spark:[.88,.73,.7,-.03],malibu:[.72,.19,.65,.022],w205:[.54,.23,1.06,.0],w213:[.58,.36,.92,.0],bmw3:[.73,.47,.83,.0],bmw5:[.76,.59,.66,.02],a4:[.77,.32,.75,.02],a6:[.89,.24,.9,.01]
+  }[fit.key]||[.90,.7,.76,0]))}
+ const effect={value:new T.Vector4(
+   ['avante','grandeur','palisade','sorento','morning'].includes(fit.key)?0:1,
+   ['k5','ev6','seltos','tivoli','carnival','rexton','qm6','ray'].includes(fit.key)?.54:1,
+   ['sm6','malibu','k5','spark','ray','w213','bmw5'].includes(fit.key)?1:0,
+   ['w205','a4','bmw3','sonata','carnival','ev6'].includes(fit.key)?1:0)}
+ const reg={value:new T.Vector4(2/fit.width,1/fit.height,2/fit.length,fit.radius)}
+ const accent={value:new T.Vector4(fit.key==='avante'?1:0,0,0,0)}
+ function finish(m,tag){
+  const shell=tag==='shell',glass=tag==='glass',metal=tag==='metal',wheel=tag==='wheel'
+  m.customProgramCacheKey=()=>'ANSGARAGE3.'+tag
+  m.onBeforeCompile=s=>{
+   s.uniforms.fx=effect;s.uniforms.booth=booth;s.uniforms.studioEnv={value:finishLUT};s.uniforms.carDims=reg;s.uniforms.coatControls=accent
+   s.vertexShader='attribute vec3 profile; varying vec3 cp;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ncp=profile;')
+   s.fragmentShader='varying vec3 cp; uniform sampler2D studioEnv; uniform vec4 carDims,coatControls,booth,fx;\n'+s.fragmentShader
+   let out=`
+    vec3 V= isOrthographic ? vec3(0.,0.,1.) : normalize(vViewPosition);
+    vec3 er=inverseTransformDirection(reflect(-V,normal),viewMatrix);
+    vec3 nn=inverseTransformDirection(normal,viewMatrix);
+    float ny=nn.y;
+    float rim=pow(1.-clamp(abs(dot(V,normal)),0.,1.),3.);
+    vec3 p=cp*carDims.xyz;
+    float h=p.y,z=p.z;
+    float gs=er.y+.038*er.x;
+    vec2 lookup=vec2(.5+.45*er.z,.5+.5*gs);
+    vec3 env=texture2D(studioEnv,lookup).rgb;
+    float lum=dot(diffuseColor.rgb,vec3(.25,.57,.18));
+   `
+   if(shell)out+=`
+    // Body coordinates remain continuous across adjacent doors. Blend long strip lights
+    // across the shoulder and lower sill, keeping the wheel arches and crease transitions.
+    float edge=abs(p.x);
+    float door=smoothstep(.77,.946,edge)*(1.-smoothstep(.57,.92,abs(z)))*(1.-smoothstep(.64,.77,h));
+    float shoulder=.556+booth.w-.066*z-.054*z*z;
+    float dh=h-shoulder;
+    float diag=dh-.025-.071*z;
+    float valley=dh+.086+.32*z;
+    float flare=smoothstep(-.23,.015,dh);
+    float crease=coatControls.x*(1.-smoothstep(.46,.65,abs(z)));
+    float wedge=smoothstep(-.006,.002,diag);
+    float fold=mix(0.,(wedge-.45)*.258+(smoothstep(.0,.012,valley)-.6)*.16,crease);
+    float sweep=clamp(2.48*dh+.224+.042*cos(z*6.4)+fold,-.98,.87);
+    float lat=mix(gs,sweep,.945*door);
+    vec3 panel=texture2D(studioEnv,vec2(lookup.x,.5+.5*lat)).rgb;
+    float fade=mix(.32+.34*smoothstep(.08,.62,h)+.10*max(ny,0.),.226+.48*flare+.10*smoothstep(.066,.184,h)+fold*.54,door);
+    float ambient=clamp(dot(outgoingLight,vec3(.22,.62,.16))/max(.004,lum),.15,2.);
+    vec3 base=mix(diffuseColor.rgb,vec3(lum),.073);
+    if(coatControls.y>.5 && cp.z<.92 && cp.y>1.16 && (cp.z<.30||abs(cp.x)>.42) && cp.y>coatControls.y-.62*clamp(cp.z-.38,0.,.54))base=vec3(.009,.012,.016);
+    float paintY=dot(base,vec3(.23,.62,.15));
+    float edgeLight=pow(clamp(abs(ny),0.,1.),.8);
+    vec3 color=base*(fade+(.16-.129*door)*ambient+.18*edgeLight);
+    float v=smoothstep(.114,.338,h);
+    color*=.60+.40*v;
+    color+=vec3(.94,.98,1.0)*(.0008+.035*paintY+.004*coatControls.z)*v;
+    color+=base*(.68*panel+.29*rim);
+    vec3 film=panel*(.103+.067*coatControls.z+.15*rim)*booth.z*(.72+.33*door)*(.30+.70*v)+rim*vec3(.066,.079,.099);
+    float grain=fract(52.982*fract(dot(floor(cp.yz*1430.)+floor(cp.xx*613.),vec2(.06711056,.00583715))))-.5;
+    color+=grain*(.009+.013*panel)*coatControls.z;
+    float streak=exp(-pow(abs(dh-.066)*60.,2.))*door*(1.-crease*.7);
+    color+=vec3(.083,.094,.111)*streak;
+    float sill=smoothstep(.0,.018,h-.127-.013*z)*(1.-smoothstep(.015,.047,h-.127-.013*z));
+    float sillArea=(1.-smoothstep(.38,.56,abs(z)))*smoothstep(.74,.89,edge);
+    color*=1.-.42*sill*sillArea;
+    float hem=exp(-pow(abs(dh+.187-.03*z)*24.,2.));
+    color+=vec3(.017,.019,.024)*hem*door;
+    if(fx.x>.5){
+      float shoulderSweep=dh+.022+.044*z*z;
+      float longStrip=exp(-pow(abs(shoulderSweep)*27.,2.));
+      float lowerSweep=exp(-pow(abs(dh+.256-.029*cos(5.*z))*28.,2.));
+      float highEdge=exp(-pow(abs(shoulderSweep-.025)*129.,2.));
+      float hollow=exp(-pow(abs(dh+.19)*11.,2.));
+      color*=1.-door*(.235*hollow+.25*longStrip);
+      color+=door*vec3(.71,.83,1.)*(.052*lowerSweep+.052*highEdge+.044*longStrip)*(.85+.46*fx.w);
+      color+=.085*fx.w*env*max(.1,ny);
+      color*=1.-.12*fx.z*smoothstep(.50,.76,h);
+      color=mix(color,color/(1.+color*.26),fx.z);
+    }
+    if(crease>.0){float delta=abs(dh+z*.24+.049);color*=1.-.16*smoothstep(.001,.033,delta)*(1.-smoothstep(.0,.06,delta))*crease*door;}
+    color*=1.-.12*door*crease*(1.-smoothstep(.001,.009,abs(diag)));
+    outgoingLight=max(vec3(.001),mix(min(color,vec3(.98)),color,.35)*booth.x+film*(1.-.63*coatControls.w));
+   `
+   else if(glass)out+=`
+    float op=smoothstep(.57,.975,h);
+    float high=smoothstep(.677,.915,h+.033*z);
+    float nface=smoothstep(.01,.6,abs(ny));
+    float c=clamp(.009+.106*op+.163*high+.026*nface+.085*rim,.009,.315);
+    outgoingLight=.025*outgoingLight+booth.y*(vec3(.81,.896,1.)*c+env*.062*(.3+high));
+    diffuseColor.a=clamp(.765+.125*high+.13*rim,.71,.955);
+   `
+   else if(wheel)out+=`
+    float rad=length(cp.yz)/carDims.w;
+    float band=sin(rad*201.);
+    float tyre=smoothstep(.723,.795,rad);
+    float spec=clamp(1.-abs(ny),.0,1.);
+    float sideLight=smoothstep(-.6,1.,cp.y/carDims.w);
+    vec3 alloy=outgoingLight*.70+diffuseColor.rgb*(.64*sideLight+.16)+env*(.09+.40*smoothstep(.065,.33,lum))+.066*rim;
+    alloy*=.55+.49*smoothstep(.012,.17,lum);
+    vec3 rubber=vec3(.006,.007,.009)*(.63+.52*sideLight+.15*band)+min(vec3(.012),outgoingLight*.19);
+    rubber+=vec3(.006*rim+.008*max(ny,.0))*(1.-smoothstep(.85,.95,rad));
+    outgoingLight=mix(alloy*fx.y,rubber,tyre);
+   `
+   else if(metal)out+=`
+    float redLens=step(diffuseColor.g*2.55,diffuseColor.r)*step(.062,diffuseColor.r);
+    vec3 polish=env*(.1+.62*smoothstep(.012,.47,lum))+vec3(.055*rim);
+    outgoingLight=outgoingLight*.66+diffuseColor.rgb*.25+polish*(1.-.91*redLens);
+   `
+   else out+=`
+    float mask=smoothstep(.62,.81,abs(z))+.32*smoothstep(.81,.95,abs(p.x));
+    float lens=step(diffuseColor.g*2.3,diffuseColor.r)*step(.084,diffuseColor.r);
+    float cut=smoothstep(.032,.146,lum);
+    float a=smoothstep(.22,.49,h);
+    outgoingLight=outgoingLight*(.575+.29*cut)+env*mask*(.024+.12*cut)*a;
+    if(lens>.5)outgoingLight=outgoingLight*vec3(.88,.71,.69)*(.76+.18*sin(521.*cp.y))+vec3(.065,.001,.002)*a;
+   `
+   s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>',out+'\n#include <output_fragment>')
+  }
  }
+
  function read(text,full=false) {
   const bytes=(typeof text==="string"?Uint8Array.from(atob(text),c=>c.charCodeAt(0)):new Uint8Array(text)),dv=new DataView(bytes.buffer)
   const jl=dv.getUint32(12,true),g=JSON.parse(new TextDecoder().decode(bytes.subarray(20,20+jl)))
@@ -287,10 +181,10 @@ function makeEV6(T,dataNear,dataFar,fit,dataMid,tlmaps) {
    return new T.BufferAttribute(new New(bytes.buffer,start,d*s.count),d,s.normalized||false)
   }
   const group=new T.Group(),nodes={},closed={},mats=g.materials.map(d=>{
-   if(full)return coatLayer(d.name)
    const p=d.pbrMetallicRoughness,glass=d.name==='glass',shell=d.name==='shell'
    const m=new T.MeshStandardMaterial({name:d.name,vertexColors:true,side:T.DoubleSide,metalness:p.metallicFactor,roughness:shell ? .49 : p.roughnessFactor,transparent:glass,opacity:p.baseColorFactor[3],depthWrite:!glass})
-   if(glass||shell){
+   if(full)finish(m,d.name)
+   else if(glass||shell){
      m.customProgramCacheKey=()=>'ANS25LOD'+d.name
      m.onBeforeCompile=s=>{
       s.uniforms.coatControls=accent
@@ -302,7 +196,7 @@ function makeEV6(T,dataNear,dataFar,fit,dataMid,tlmaps) {
    }
    return m
   })
-  const wm=new Map(),insidePane=new T.MeshBasicMaterial({color:0x202731,transparent:true,opacity:.984,depthWrite:false,side:T.FrontSide})
+  const wm=new Map()
   for (const node of g.nodes){
    const obj=new T.Group();obj.name=node.name;obj.position.fromArray(node.translation);nodes[node.name]=obj;group.add(obj)
    if(node.name.startsWith('Door_'))closed[node.name]=obj.position.clone()
@@ -314,35 +208,33 @@ function makeEV6(T,dataNear,dataFar,fit,dataMid,tlmaps) {
      const pos=geo.getAttribute('position'),prof=new Float32Array(pos.count*3)
      for(let i=0;i<prof.length;i++)prof[i]=pos.array[i]+(wh?0:node.translation[i%3])
      geo.setAttribute('profile',new T.BufferAttribute(prof,3))
+     if(wh){if(!wm.has(mat)){const m=mat.clone();finish(m,'wheel');wm.set(mat,m)}mat=wm.get(mat)}
     }
-    const mesh=new T.Mesh(geo,mat);if(mat.name.endsWith("Lens"))mesh.renderOrder=3;mesh.castShadow=!mesh.material.transparent;mesh.receiveShadow=!mesh.material.transparent
-    if(full&&mat.name==='glass'&&['tucson','santafe','k5'].includes(fit.key)){
-      // Separate each pane's inward face. The lit outer surface is always drawn last.
-      const pp=geo.getAttribute('profile'),nn=geo.getAttribute('normal'),indices=geo.index.array,slots=[[],[]]
-      for(let i=0;i<indices.length;i+=3){
-        let dot=0
-        for(let k=i;k<i+3;k++){
-          const q=indices[k]
-          dot+=pp.getX(q)*nn.getX(q)+(pp.getY(q)-1.2)*nn.getY(q)+(pp.getZ(q)+.39)*nn.getZ(q)
-        }
-        slots[dot<0?0:1].push(indices[i],indices[i+1],indices[i+2])
-      }
-      for(const [idx,group]of slots.entries())if(group.length){
-        const sub=new T.BufferGeometry()
-        for(let [key,a]of Object.entries(geo.attributes))sub.setAttribute(key,a)
-        sub.setIndex(group);sub.computeBoundingSphere()
-        const pane=new T.Mesh(sub,idx?mat:insidePane);pane.renderOrder=idx?1:-1;pane.name=idx?'Glazing':'Tint';obj.add(pane)
-      }
-      geo.dispose()
-    }else obj.add(mesh)
+    const mesh=new T.Mesh(geo,mat);mesh.castShadow=!mesh.material.transparent;mesh.receiveShadow=!mesh.material.transparent
+    obj.add(mesh)
    }
   }
   root.add(group);return {nodes,group,closed,original:Object.fromEntries(mats.map(m=>[m.name,m.onBeforeCompile])),shell:mats.filter(m=>m.name==='shell')}
  }
- const near=read(dataNear,true),far=read(dataFar),mid=read(dataMid||dataFar)
- const shadow=new T.Mesh(new T.PlaneGeometry(...(fit.key==="tucson"?[3.55,5.98]:[fit.width*1.88,fit.length*1.37])),new T.MeshBasicMaterial({color:0x07090c,transparent:true,depthWrite:false,alphaMap:tlmaps[fit.key],opacity:1}))
- shadow.renderOrder=-10;shadow.rotation.x=-Math.PI/2;shadow.position.y=.002;root.add(shadow)
- const state={lod:0,angle:{FL:0,FR:0,RL:0,RR:0},distance:0,steer:0}
+ const near=read(dataNear,!fit.lite),far=read(dataFar),mid=read(dataMid||dataFar)
+ const c=document.createElement('canvas');c.width=c.height=128;const cx=c.getContext('2d')
+ const im=cx.createImageData(128,128)
+ for(let j=0;j<128;j++)for(let i=0;i<128;i++){
+  const x=(i-63.5)/64,z=(j-63.5)/64,f=Math.pow(x,2)+Math.pow(z,8)
+  im.data.set([255,255,255,Math.round(249*Math.max(0,(Math.exp(-3.68*f)-.0416)/.9584))],4*(i+128*j))
+ }
+ cx.putImageData(im,0,0)
+ const shadow=new T.Mesh(new T.PlaneGeometry(fit.width*1.45,fit.length*1.07),new T.MeshBasicMaterial({color:0x141418,transparent:true,depthWrite:false,map:new T.CanvasTexture(c)}))
+ shadow.rotation.x=-Math.PI/2;shadow.position.y=.004;shadow.renderOrder=-10;root.add(shadow)
+ const gs=new T.BufferGeometry(),verts=[],uv=[],ind=[]
+ for(const id of pieces){
+  const {x,z}=near.nodes['Wheel_'+id].position,i=verts.length/3
+  verts.push(x-.275,.006,z-.338,x+.275,.006,z-.338,x+.275,.006,z+.338,x-.275,.006,z+.338)
+  uv.push(0,1,1,1,1,0,0,0);ind.push(i,i+2,i+1,i,i+3,i+2)
+ }
+ gs.setAttribute('position',new T.Float32BufferAttribute(verts,3));gs.setAttribute('uv',new T.Float32BufferAttribute(uv,2));gs.setIndex(ind)
+ const foot=new T.Mesh(gs,shadow.material);foot.renderOrder=-9;root.add(foot)
+ const state={trunk:0,lod:0,angle:{FL:0,FR:0,RL:0,RR:0},distance:0,steer:0}
  const sliding=fit.key==='carnival'
  const smooth=u=>{u=Math.min(1,Math.max(0,u));return u*u*(3-2*u)}
  // Rotor and bridge caliper have independent joint transforms. Native tyre diameters set scale.
@@ -352,24 +244,19 @@ function makeEV6(T,dataNear,dataFar,fit,dataMid,tlmaps) {
   const box=new T.Box3();for(const o of wheel.children){o.geometry.computeBoundingBox();box.union(o.geometry.boundingBox)}
   const span=Math.max(.061,Math.abs((s===1?box.max.x:box.min.x))),r=fit.radius
   const bridge=new T.Group();bridge.name='Caliper_'+id;bridge.position.copy(wheel.position);near.group.add(bridge)
-  const rim=new T.Mesh(new T.RingGeometry(.214*r,(fit.key==='tucson'?(id[0]==='F'?.154:.148):r*(id[0]==='F'?.466:.426)),48),new T.MeshStandardMaterial({color:0x393a35,metalness:.49,roughness:.42,side:T.DoubleSide}))
-  rim.name='Disc_'+id;rim.rotateY(s*Math.PI*.5);rim.position.x=(fit.key==='tucson'?s*.046:s*span*.438);wheel.add(rim)
-  rim.material.onBeforeCompile=shader=>{
-   shader.vertexShader='varying vec2 radial;\n'+shader.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n radial=position.xy;')
-   shader.fragmentShader='varying vec2 radial;\n'+shader.fragmentShader.replace('#include <output_fragment>','float r=length(radial);float theta=atan(radial.x,radial.y);outgoingLight*=.89+.12*sin(1662.*r)+.18*cos(2.*theta);outgoingLight+=vec3(.026*smoothstep(.144,.148,r));\n#include <output_fragment>')
-  }
+  const rim=new T.Mesh(new T.RingGeometry(.22*r,r*(id[0]==='F'?.474:.424),36),new T.MeshStandardMaterial({color:0x34373a,metalness:.49,roughness:.42,side:T.DoubleSide}))
+  rim.name='Disc_'+id;rim.rotateY(s*Math.PI*.5);rim.position.x=s*span*.443;wheel.add(rim)
   const shape=new T.Shape();shape.moveTo(-.061,-.284);shape.lineTo(.070,-.252);shape.lineTo(.126,-.131);shape.lineTo(.125,.16);shape.lineTo(.05,.263);shape.lineTo(-.072,.238);shape.lineTo(-.099,.09);shape.lineTo(-.098,-.151);shape.closePath()
   const gm=new T.ExtrudeGeometry(shape,{depth:.071,bevelSegments:1,bevelThickness:.014,bevelSize:.017,curveSegments:3})
   gm.translate(0,0,-.0355);gm.scale(r,r,r)
-  const pad=new T.Mesh(gm,new T.MeshStandardMaterial({color:0x3e403d,metalness:.37,roughness:.31}));pad.rotation.y=Math.PI*.5;pad.position.set(fit.key==='tucson'?s*.065:s*span*.609,.04*r,(id[0]==='F'?-.366:.328)*r)
+  const pad=new T.Mesh(gm,new T.MeshStandardMaterial({color:0x4c4c4b,metalness:.37,roughness:.31}));pad.rotation.y=Math.PI*.5;pad.position.set(s*span*.634,.04*r,(id[0]==='F'?-.366:.328)*r)
   bridge.add(pad);brakes[id]={bridge,rim}
  }
  // Drive the model's existing lenses when their vertex colours identify the lamp.
  const lampUniform={value:new T.Vector4()},signalUniform={value:new T.Vector2()},channels={}
  function wire(level){
-  const a=level.nodes.Body
   let head=0,tail=0
-  for(const z of a.children){
+  for(const a of [level.nodes.Body,level.nodes.Trunk])if(a)for(const z of a.children){
    if(!z.isMesh||!['metal','trim'].includes(z.material.name))continue
    const g=z.geometry,p=g.attributes.position,co=g.attributes.color,uid=new Float32Array(p.count)
    for(let i=0;i<p.count;i++){
@@ -394,12 +281,9 @@ function makeEV6(T,dataNear,dataFar,fit,dataMid,tlmaps) {
   }
   return {head,tail}
  }
- for(const [q,level]of [['mid',mid],['far',far]])channels[q]=wire(level)
- channels.near={head:0,tail:0,frontSignal:0,rearSignal:0,reverse:0}
- const tags={headLamp:'head',tailLamp:'tail',signalF:'frontSignal',signalR:'rearSignal',reverseLamp:'reverse'}
- near.group.traverse(m=>{if(m.isMesh&&tags[m.material.name])channels.near[tags[m.material.name]]+=m.geometry.attributes.position.count})
+ for(const [q,level]of [['near',near],['mid',mid],['far',far]])channels[q]=wire(level)
  const extra=[]
- for(const [q,level]of [['mid',mid],['far',far]]){
+ for(const [q,level]of [['near',near],['mid',mid],['far',far]]){
   for(const end of ['front','rear']){
    const front=end==='front',ref=fit.lamps?.[end],key=front?'head':'tail'
    const [x,y,z,w,h,dz]=ref||[fit.width*.37,fit.height*(front?.42:.59),(front?1:-1)*(fit.length*.5-.117),fit.width*.117,.025,front?-.084:.073]
@@ -414,7 +298,6 @@ function makeEV6(T,dataNear,dataFar,fit,dataMid,tlmaps) {
  function setLights(u={},sec=0){
   Object.assign(lampSet,u);const f=lampSet,b=(sec%1)<.53
   lampUniform.value.set(+f.head,+f.tail,+f.brake,+f.reverse);signalUniform.value.set(+(b&&(f.left||f.hazard)),+(b&&(f.right||f.hazard)))
-  lightState.value.copy(lampUniform.value);indicator.value.copy(signalUniform.value)
   for(const {strip,front,side,aux}of extra){
    const blink=b&&(f.hazard||(side===1?f.left:f.right))
    strip.visible=!!(blink||(!front&&f.reverse)||aux&&(front?f.head:f.tail||f.brake))
@@ -430,12 +313,38 @@ function makeEV6(T,dataNear,dataFar,fit,dataMid,tlmaps) {
   state.progress=t;rider.root.visible=true;const angle=rider.door(t)
   state.angle.FL=angle;draw();rider.pose(t,state.steer*12.6,angle,exiting);return true
  }
- function canDrive(){return !pieces.some(q=>state.angle[q]>.0001)&&(state.progress==null||state.progress===1)}
+ // Added sockets are expressed in the vehicle's original local frame at rest.
+ const linerParts=[]
+ for(const part of [near.nodes.Body,near.nodes.Trunk]){
+  if(part)for(const child of part.children)if(child.material?.name==='liner')linerParts.push(child)
+ }
+ const anchors=Object.create(null)
+ for(const [name,vec] of Object.entries(fit.anchors||{})){
+  const a=anchors[name]=new T.Object3D()
+  a.name=name
+  a.position.fromArray(vec)
+  const door=name.startsWith('handle_')&&near.nodes['Door_'+name.slice(7)]
+  if(door){a.position.sub(door.position);door.add(a)}else root.add(a)
+ }
+ function getAnchor(name,out=new T.Vector3()){
+  const a=anchors[name]
+  return a?a.getWorldPosition(out):null
+ }
+ function setTrunk(fraction){
+  if(!near.nodes.Trunk||!fit.trunk)return false
+  if(!Number.isFinite(fraction))throw new TypeError('trunk fraction')
+  state.trunk=Math.max(0,Math.min(1,fraction))
+  draw()
+  return true
+ }
+ function canDrive(){return state.trunk===0&&!pieces.some(q=>state.angle[q]>.0001)&&(state.progress==null||state.progress===1)}
  function setLOD(i){if(![0,1,2].includes(i))throw Error('LOD');state.lod=i;draw()}
  function dispose(){const material=new Set(),geometry=new Set();if(rider)rider.dispose();root.removeFromParent();root.traverse(m=>{if(m.isMesh){material.add(m.material);geometry.add(m.geometry)}});material.forEach(m=>{m.map?.dispose();m.dispose()});geometry.forEach(g=>g.dispose());root.clear()}
 
  function draw(){
-  near.group.visible=state.lod===0||state.progress!=null||pieces.some(k=>state.angle[k]>.0001);mid.group.visible=!near.group.visible&&state.lod===1;far.group.visible=!near.group.visible&&state.lod===2
+  for(const liner of linerParts)liner.visible=state.trunk>0
+  if(near.nodes.Trunk&&fit.trunk)near.nodes.Trunk.rotation.x=state.trunk*fit.trunk.degrees*Math.PI/180
+  near.group.visible=state.trunk>0||state.lod===0||state.progress!=null||pieces.some(k=>state.angle[k]>.0001);mid.group.visible=!near.group.visible&&state.lod===1;far.group.visible=!near.group.visible&&state.lod===2
   for(const l of [near,mid,far]){
    for(const q of pieces){
     const s=q[1]==='L'?1:-1,w=l.nodes['Wheel_'+q]
@@ -459,28 +368,9 @@ function makeEV6(T,dataNear,dataFar,fit,dataMid,tlmaps) {
  function drive(distance,steer=0,roll=null){if(Math.abs(distance-state.distance)>.00001&&!canDrive())return false;Object.assign(state,{distance,steer,roll});draw();return true}
  function detail(value){state.lod=value?0:2;draw()}
  setPaint(fit.defaultPaint)
- draw();return {root,near,mid,far,fit,channels,canDrive,setLOD,brakes,setBoarding,setLights,lamps:lampSet,dispose,get rider(){return rider},setDoor,detail,drive,state,draw,setPaint,paintFor,colors}
+ draw();return {root,near,mid,far,fit,setTrunk,getAnchor,anchors,channels,canDrive,setLOD,brakes,setBoarding,setLights,lamps:lampSet,dispose,get rider(){return rider},setDoor,detail,drive,state,draw,setPaint,paintFor,colors}
 }
 
-
-
-// Keep common maps in one GPU allocation. Load only the shadows used by the active scene.
-const ANSFinish={
- textures:{},pending:{},
- async ready(T,sources){
-  const loader=new T.TextureLoader()
-  await Promise.all(Object.entries(sources).map(([k,url])=>{
-   if(this.textures[k])return
-   return this.pending[k]||(this.pending[k]=loader.loadAsync(url).then(m=>{
-    m.name=k;m.minFilter=T.LinearMipmapLinearFilter;m.magFilter=T.LinearFilter
-    if(k==='tucson')m.flipY=false
-    if(['NorthLight_2k','Pearl_1k','Mould_1k'].includes(k)){m.wrapS=T.RepeatWrapping;m.wrapT=k==='NorthLight_2k'?T.ClampToEdgeWrapping:T.RepeatWrapping}
-    this.textures[k]=m
-   }).finally(()=>{delete this.pending[k]}))
-  }))
- },
- release(k){if(this.textures[k]){this.textures[k].dispose();delete this.textures[k]}}
-}
 
 // AN'S Cars 5 Morning. Driver adapted from the V4 Avante and EV6. Character geometry and skinning adapted from AN'S B5/src/driver17.js.
 // Metres, +Y vertical, +Z forward. pose(0..1) boards, pose(1..0,steering,angle,true) exits.
@@ -841,8 +731,8 @@ function makeRider(T,fit={}){
      tuck=(fit.key==='avante'?.051:.044)*dipHead
      head.position.z-=.028*dipHead
    }else if(fit.key==='tucson'||fit.key==='carnival'){
-     tuck=(fit.key==='tucson'?.084:.025)*railHead
-     head.position.x-=(fit.key==='carnival'?.049:.058)*railHead
+     tuck=(fit.key==='tucson'?.052:.025)*railHead
+     head.position.x-=(fit.key==='carnival'?.049:.038)*railHead
      head.position.z-=.016*railHead
    }
    if(['tivoli','rexton','qm6','seltos'].includes(fit.key))head.position.z-=.037*e(.367,.399)*(1-e(.435,.462))
@@ -853,7 +743,6 @@ function makeRider(T,fit={}){
      head.position.z-=.019*railHead
    }
    if(['seltos','qm6','tivoli','rexton'].includes(fit.key)){tuck=({seltos:.092,qm6:.116,tivoli:.089,rexton:.071}[fit.key])*railHead;head.position.x-=.047*railHead}
-   if(fit.key==='tucson')head.position.z-=.096*e(.361,.407)*(1-e(.501,.551))
    head.position.y-=tuck
    head.position.z-=(fit.key==='santafe'?.054:.038)*sweepHead
    head.rotation.x+=4.1*tuck
@@ -1013,66 +902,119 @@ function resources(key,base){
  if(!cache.has(dir))cache.set(dir,Promise.all([data('fit.json','json'),...['near','far','mid'].map(l=>data('models/'+key+'_'+l+'.glb','arrayBuffer'))]).catch(e=>{cache.delete(dir);throw e}))
  return cache.get(dir)
 }
-
-const origin=new URL('./',document.currentScript?.src||document.baseURI).href
-const common=['NorthLight_2k','Mould_1k','Pearl_1k']
-const pools=new Map()
-function folder(base,ref){
- const url=new URL(base,ref)
- url.pathname=url.pathname.replace(/\/?$/,'/')
- url.search=url.hash=''
- return url.href
-}
-const rootFor=(opt)=>folder(opt.base||origin,document.baseURI)
-function poolFor(T,opt){
- const url=folder(opt.artBase||'art/',rootFor(opt))
- if(!pools.has(T))pools.set(T,new Map())
- const byURL=pools.get(T)
- if(!byURL.has(url)){
-  const entry=Object.assign(Object.create(ANSFinish),{
-   url,textures:Object.create(null),pending:Object.create(null)
-  })
-  byURL.set(url,entry)
- }
- return byURL.get(url)
-}
-// For manual synchronous create(): await prepare(T,fit.key,options) first.
-async function prepare(T,key,opt={}){
- if(typeof key!=='string'||!/^[a-z0-9]+$/.test(key))throw TypeError('model key')
- const finish=poolFor(T,opt)
- const urls=Object.fromEntries([...common,key].map(k=>[k,finish.url+k+'.png']))
- await finish.ready(T,urls)
-}
-function create(T,fit,near,mid,far,options={}){
- const {lite=false,seed=0,serial,paint,lod=0}=options
-
- const finish=poolFor(T,options)
- const maps=finish.textures
- if(![...common,fit.key].every(k=>Object.prototype.hasOwnProperty.call(maps,k))){
-  throw new Error('Call await ANSCars25.prepare(THREE, fit.key, options) before create()')
- }
- const car=makeEV6(T,near,far,{...fit,lite},mid,maps)
+function create(T,fit,near,mid,far,{lite=false,seed=0,serial,paint,lod=0}={}){
+ const car=makeEV6(T,near,far,{...fit,lite},mid)
  if(paint!=null)car.setPaint(paint)
  else if(Number.isInteger(serial))car.setPaint(car.paintFor(serial,seed))
  car.setLOD(lod)
  return car
 }
-
+const origin=new URL('./',document.currentScript?.src||document.baseURI).href
 async function load(T,key,opt={}){
- if(typeof key!=='string'||!/^[a-z0-9]+$/.test(key))throw TypeError('model key')
- const [[fit,n,f,m]]=await Promise.all([resources(key,rootFor(opt)),prepare(T,key,opt)])
- if(fit.key!==key)throw Error('Vehicle fit mismatch: '+key)
+ const base=new URL(opt.base||origin,document.baseURI).href
+ const [fit,n,f,m]=await resources(key,base)
  return create(T,fit,n,m,f,opt)
 }
-// As with the original API, clearCache() drops fetched GLBs and fit data.
-// Pass {textures:true} only once the scene is disposed and no loads are pending.
-function clearCache({textures=false}={}){
- cache.clear()
- if(!textures)return
- for(const entries of pools.values())for(const store of entries.values()){
-  for(const key of Object.keys(store.textures))store.release(key)
+// Static distant parking. One shared surface per atlas, a single draw for a mixed batch.
+const lots=new Map(),parkingMaterials=new WeakMap()
+function acquireParkingMaterial(T,texture){
+ let record=parkingMaterials.get(texture)
+ if(!record){
+  texture.flipY=false
+  texture.encoding=T.LinearEncoding
+  texture.premultiplyAlpha=false
+  texture.needsUpdate=true
+  const material=new T.ShaderMaterial({
+   name:'ANS25 parking',side:T.DoubleSide,uniforms:{atlas:{value:texture}},
+   vertexShader:`attribute vec3 paint;
+   varying vec3 coat;
+   varying vec2 st;
+   void main(){
+    st=uv;coat=paint;
+    gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   }`,
+   fragmentShader:`varying vec3 coat;
+   varying vec2 st;
+   uniform sampler2D atlas;
+   void main(){
+    vec4 sample25=texture2D(atlas,st);
+    vec3 radiance=sample25.rgb+coat*max(0.,(sample25.a-.20)*1.25);
+    gl_FragColor=vec4(radiance,1.);
+    #include <tonemapping_fragment>
+    #include <encodings_fragment>
+   }`
+  })
+  record={material,refs:0}
+  parkingMaterials.set(texture,record)
  }
- pools.clear()
+ record.refs++
+ return record
 }
-g.ANSCars25=Object.freeze({create,load,prepare,clearCache})
+function createParking(T,data,texture,rows){
+ const entries=[]
+ let count=0,length=0
+ for(const row of rows){
+  const m=data.models[row.key]
+  if(!m||!Array.isArray(m.p))throw new RangeError('model '+row.key)
+  entries.push({m,start:count})
+  count+=m.p.length/3;length+=m.i.length
+ }
+ const geometry=new T.BufferGeometry()
+ const p=new Float32Array(count*3),uv=new Float32Array(count*2),paint=new Float32Array(count*3)
+ const index=count>=65535?new Uint32Array(length):new Uint16Array(length)
+ const colors=new T.BufferAttribute(paint,3)
+ function setPaintAt(i,code){
+  const {m,start}=entries[i],hex=m.paint[code??m.default]||code
+  if(!/^#[0-9a-f]{6}$/i.test(hex))throw new RangeError('parking paint '+code)
+  const n=parseInt(hex.slice(1),16),c=new T.Color().setRGB((n>>16)/255,((n>>8)&255)/255,(n&255)/255).convertSRGBToLinear()
+  for(let j=0;j<m.p.length;j+=3)c.toArray(paint,3*start+j)
+  colors.needsUpdate=true
+ }
+ let off=0
+ entries.forEach(({m,start},i)=>{
+  const {x=0,y=0,z=0,yaw=0,paint:code}=rows[i]
+  const s=Math.sin(yaw),c=Math.cos(yaw)
+  for(let j=0;j<m.p.length;j+=3){
+   const a=m.p[j]*.001,b=m.p[j+2]*.001,v=3*start+j
+   p[v]=x+c*a+s*b;p[v+1]=y+m.p[j+1]*.001;p[v+2]=z+c*b-s*a
+  }
+  for(let j=0;j<m.uv.length;j++)uv[2*start+j]=m.uv[j]/32768
+  for(const q of m.i)index[off++]=start+q
+  setPaintAt(i,code)
+ })
+ geometry.setAttribute('position',new T.BufferAttribute(p,3))
+ geometry.setAttribute('uv',new T.BufferAttribute(uv,2))
+ geometry.setAttribute('paint',colors)
+ geometry.setIndex(new T.BufferAttribute(index,1))
+ geometry.computeBoundingSphere()
+ const shared=acquireParkingMaterial(T,texture),mesh=new T.Mesh(geometry,shared.material)
+ mesh.name='ANS25_Parked'
+ let alive=true
+ function dispose(){
+  if(!alive)return
+  alive=false;mesh.removeFromParent();geometry.dispose()
+  if(--shared.refs===0){shared.material.dispose();parkingMaterials.delete(texture)}
+ }
+ return {mesh,root:mesh,count:rows.length,triangles:index.length/3,setPaintAt,dispose}
+}
+async function loadParking(T,rows,{base=origin}={}){
+ const url=new URL(base,document.baseURI)
+ const key=url.href
+ if(!lots.has(key)){
+  const request=Promise.all([
+   fetch(new URL('parking25.json',url)).then(r=>{if(!r.ok)throw Error('parking25 '+r.status);return r.json()}),
+   new T.TextureLoader().loadAsync(new URL('parking25.png',url).href)
+  ]).catch(e=>{lots.delete(key);throw e})
+  lots.set(key,request)
+ }
+ const [data,texture]=await lots.get(key)
+ return createParking(T,data,texture,rows)
+}
+function clearCache(){
+ cache.clear()
+ for(const value of lots.values())value.then(([,tex])=>tex.dispose(),()=>{})
+ lots.clear()
+}
+g.ANSCars25=Object.freeze({create,load,createParking,loadParking,clearCache})
+
 })(window)

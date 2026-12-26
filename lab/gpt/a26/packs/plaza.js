@@ -1264,7 +1264,7 @@ function buildRoad(){
 function buildTraffic(){
  const crossings=[238.75,300,370.9], north=75.5, south=103.5
  const left=190,right=425,loop=right-left // recycle far along the avenue that continues past the plot
- const half=2.2,halfWidth=1.07,line=4.5,stripe=2.25,brake=3.55
+ const half=/[?&](people|cars)=1(&|$)/.test(location.search)?2.6:2.2,halfWidth=1.07,line=4.5,stripe=2.25,brake=3.55
  const phases=['go','amber','allred','walk','allred'],duration=[24,4,1.5,25,1.5]
  const cars=[],walkers=[]
  let stage=3,time=15.5,round=0,seed=5783
@@ -1604,6 +1604,9 @@ function checkFleet(){
  return {count,maxError}
 }
 
+// 12/26 ?people=1·?cars=1 : 큰길과 옥외 주차장 차를 챗GPT 25종으로(packs/cars26.js). 첫 화면을 늦추지 않게 뒤에서 받음
+const ROAD26=/[?&](people|cars)=1(&|$)/.test(location.search);let road26=null
+async function startRoad26(){try{await Loader18.load('cars26');road26=await Cars26.outdoor({S,D,yard:window.DEPT_YARD,dirty:()=>{dirty=true},cars:traffic.cars});road26.day=day;road26.light(state.light,sun,ambient);dirty=true}catch(e){console.warn('[cars26]',e)}}
 function drawActors(){
  // Under 9 pixels per metre, the sub-pixel trim and redundant body loops
  // can be dropped. Keep the same poses, wheels, shadows and signal logic.
@@ -1613,7 +1616,8 @@ function drawActors(){
  drawWalkers(overview||(phone&&size>Math.max(40,el.height/34)))
  cast.material.uniforms.offset.value.set(keyD.position.x/keyD.position.y,keyD.position.z/keyD.position.y)
  cast.material.uniforms.amount.value=.39-.17*state.light
- for(const [i,v] of traffic.cars.entries()){
+ if(ROAD26){if(road26){if(road26.day!==day){road26.day=day;road26.light(state.light,sun,ambient)}road26.draw(frustum,target)}}
+ else for(const [i,v] of traffic.cars.entries()){
   if(v.x<190||v.x>425||!visibleAt(v.x,v.z,1,3.5))continue
   driveCar(v,i,overview)
  }
@@ -1698,6 +1702,7 @@ async function assemble(){
  await boot.frame()
  scene=D;stillPose=false;floorY=0
  boot.event('visitors')
+ if(ROAD26)startRoad26()
 }
 
 ;

@@ -1,0 +1,543 @@
+{
+  "estimated": true,
+  "description": "한국 백화점 주차장 연출용 어림값. Cars25 안에서만 재분배. 실측 아님.",
+  "total": 1000,
+  "paintGroupPercent": {
+    "흰색": 38.122,
+    "검정": 21.831,
+    "회색": 23.503,
+    "은색": 6.381,
+    "파랑": 4.432,
+    "빨강·주황": 1.573,
+    "녹색·민트": 2.007,
+    "베이지·갈색": 2.151
+  },
+  "models": [
+    {
+      "key": "sorento",
+      "name": "기아 쏘렌토",
+      "per1000": 109,
+      "percent": 10.9,
+      "paintPercent": {
+        "SWP": 43,
+        "BN4": 4,
+        "CGE": 5,
+        "AGT": 28,
+        "ABP": 20
+      },
+      "paintGroup": {
+        "SWP": "흰색",
+        "BN4": "베이지·갈색",
+        "CGE": "녹색·민트",
+        "AGT": "회색",
+        "ABP": "검정"
+      }
+    },
+    {
+      "key": "grandeur",
+      "name": "현대 그랜저",
+      "per1000": 101,
+      "percent": 10.1,
+      "paintPercent": {
+        "W6H": 32,
+        "R9S": 7,
+        "NY9": 5,
+        "T2G": 23,
+        "NGM": 3,
+        "A2B": 30
+      },
+      "paintGroup": {
+        "W6H": "흰색",
+        "R9S": "은색",
+        "NY9": "파랑",
+        "T2G": "회색",
+        "NGM": "베이지·갈색",
+        "A2B": "검정"
+      }
+    },
+    {
+      "key": "carnival",
+      "name": "기아 카니발",
+      "per1000": 86,
+      "percent": 8.6,
+      "paintPercent": {
+        "D2U": 5,
+        "SWP": 42,
+        "4SS": 10,
+        "P2M": 21,
+        "ABP": 20,
+        "C7R": 2
+      },
+      "paintGroup": {
+        "D2U": "파랑",
+        "SWP": "흰색",
+        "4SS": "은색",
+        "P2M": "회색",
+        "ABP": "검정",
+        "C7R": "빨강·주황"
+      }
+    },
+    {
+      "key": "santafe",
+      "name": "현대 싼타페",
+      "per1000": 73,
+      "percent": 7.3,
+      "paintPercent": {
+        "RN2": 5,
+        "WW2": 39,
+        "RS2": 5,
+        "M2F": 26,
+        "A2B": 23,
+        "ZGE": 2
+      },
+      "paintGroup": {
+        "RN2": "녹색·민트",
+        "WW2": "흰색",
+        "RS2": "녹색·민트",
+        "M2F": "회색",
+        "A2B": "검정",
+        "ZGE": "빨강·주황"
+      }
+    },
+    {
+      "key": "avante",
+      "name": "현대 아반떼",
+      "per1000": 64,
+      "percent": 6.4,
+      "paintPercent": {
+        "SAW": 41,
+        "C5G": 19,
+        "A5G": 9,
+        "YP5": 7,
+        "R2P": 4,
+        "A2B": 15,
+        "PM2": 5
+      },
+      "paintGroup": {
+        "SAW": "흰색",
+        "C5G": "회색",
+        "A5G": "회색",
+        "YP5": "파랑",
+        "R2P": "빨강·주황",
+        "A2B": "검정",
+        "PM2": "파랑"
+      }
+    },
+    {
+      "key": "sonata",
+      "name": "현대 쏘나타",
+      "per1000": 64,
+      "percent": 6.4,
+      "paintPercent": {
+        "N9V": 13,
+        "WC9": 35,
+        "NB9": 21,
+        "PG9": 23,
+        "NU9": 6,
+        "S9C": 2
+      },
+      "paintGroup": {
+        "N9V": "은색",
+        "WC9": "흰색",
+        "NB9": "검정",
+        "PG9": "회색",
+        "NU9": "파랑",
+        "S9C": "베이지·갈색"
+      }
+    },
+    {
+      "key": "palisade",
+      "name": "현대 팰리세이드",
+      "per1000": 53,
+      "percent": 5.3,
+      "paintPercent": {
+        "WC9": 36,
+        "R2T": 7,
+        "PE2": 24,
+        "CRP": 3,
+        "GMP": 2,
+        "A2B": 25,
+        "R8N": 3
+      },
+      "paintGroup": {
+        "WC9": "흰색",
+        "R2T": "은색",
+        "PE2": "회색",
+        "CRP": "베이지·갈색",
+        "GMP": "빨강·주황",
+        "A2B": "검정",
+        "R8N": "녹색·민트"
+      }
+    },
+    {
+      "key": "k5",
+      "name": "기아 K5",
+      "per1000": 53,
+      "percent": 5.3,
+      "paintPercent": {
+        "KLG": 15,
+        "SWP": 39,
+        "AGT": 24,
+        "ABP": 22
+      },
+      "paintGroup": {
+        "KLG": "회색",
+        "SWP": "흰색",
+        "AGT": "회색",
+        "ABP": "검정"
+      }
+    },
+    {
+      "key": "tucson",
+      "name": "현대 투싼",
+      "per1000": 50,
+      "percent": 5.0,
+      "paintPercent": {
+        "S5W": 4,
+        "PKW": 35,
+        "U5S": 13,
+        "Z5G": 26,
+        "TCM": 16,
+        "R5U": 6
+      },
+      "paintGroup": {
+        "S5W": "빨강·주황",
+        "PKW": "흰색",
+        "U5S": "은색",
+        "Z5G": "회색",
+        "TCM": "검정",
+        "R5U": "파랑"
+      }
+    },
+    {
+      "key": "seltos",
+      "name": "기아 셀토스",
+      "per1000": 45,
+      "percent": 4.5,
+      "paintPercent": {
+        "PLU": 6,
+        "KDG": 25,
+        "BU3": 7,
+        "SWP": 44,
+        "FSB": 18
+      },
+      "paintGroup": {
+        "PLU": "파랑",
+        "KDG": "회색",
+        "BU3": "파랑",
+        "SWP": "흰색",
+        "FSB": "검정"
+      }
+    },
+    {
+      "key": "w213",
+      "name": "벤츠 E 클래스",
+      "per1000": 40,
+      "percent": 4.0,
+      "paintPercent": {
+        "775": 12,
+        "149": 35,
+        "197": 31,
+        "890": 5,
+        "992": 17
+      },
+      "paintGroup": {
+        "775": "은색",
+        "149": "흰색",
+        "197": "검정",
+        "890": "파랑",
+        "992": "회색"
+      }
+    },
+    {
+      "key": "bmw5",
+      "name": "BMW 5시리즈",
+      "per1000": 34,
+      "percent": 3.4,
+      "paintPercent": {
+        "A83": 10,
+        "A89": 7,
+        "300": 35,
+        "475": 29,
+        "A90": 19
+      },
+      "paintGroup": {
+        "A83": "은색",
+        "A89": "파랑",
+        "300": "흰색",
+        "475": "검정",
+        "A90": "회색"
+      }
+    },
+    {
+      "key": "ray",
+      "name": "기아 레이",
+      "per1000": 33,
+      "percent": 3.3,
+      "paintPercent": {
+        "AEQ": 8,
+        "M9Y": 17,
+        "UD": 42,
+        "A2G": 5,
+        "M7G": 18,
+        "ABP": 10
+      },
+      "paintGroup": {
+        "AEQ": "녹색·민트",
+        "M9Y": "베이지·갈색",
+        "UD": "흰색",
+        "A2G": "녹색·민트",
+        "M7G": "회색",
+        "ABP": "검정"
+      }
+    },
+    {
+      "key": "ev6",
+      "name": "기아 EV6",
+      "per1000": 25,
+      "percent": 2.5,
+      "paintPercent": {
+        "CR5": 6,
+        "SWP": 39,
+        "ABP": 17,
+        "KLM": 26,
+        "DU3": 12
+      },
+      "paintGroup": {
+        "CR5": "빨강·주황",
+        "SWP": "흰색",
+        "ABP": "검정",
+        "KLM": "회색",
+        "DU3": "파랑"
+      }
+    },
+    {
+      "key": "morning",
+      "name": "기아 모닝",
+      "per1000": 24,
+      "percent": 2.4,
+      "paintPercent": {
+        "UD": 39,
+        "M9Y": 16,
+        "A2G": 6,
+        "KCS": 19,
+        "BEG": 9,
+        "ABP": 11
+      },
+      "paintGroup": {
+        "UD": "흰색",
+        "M9Y": "베이지·갈색",
+        "A2G": "녹색·민트",
+        "KCS": "은색",
+        "BEG": "빨강·주황",
+        "ABP": "검정"
+      }
+    },
+    {
+      "key": "qm6",
+      "name": "르노 QM6",
+      "per1000": 22,
+      "percent": 2.2,
+      "paintPercent": {
+        "CLOUD": 42,
+        "URBAN": 28,
+        "PURPLE": 5,
+        "BLACK": 25
+      },
+      "paintGroup": {
+        "CLOUD": "흰색",
+        "URBAN": "회색",
+        "PURPLE": "검정",
+        "BLACK": "검정"
+      }
+    },
+    {
+      "key": "w205",
+      "name": "벤츠 C 클래스",
+      "per1000": 20,
+      "percent": 2.0,
+      "paintPercent": {
+        "775": 14,
+        "149": 33,
+        "197": 27,
+        "755": 20,
+        "792": 6
+      },
+      "paintGroup": {
+        "775": "은색",
+        "149": "흰색",
+        "197": "검정",
+        "755": "회색",
+        "792": "은색"
+      }
+    },
+    {
+      "key": "a6",
+      "name": "아우디 A6",
+      "per1000": 17,
+      "percent": 1.7,
+      "paintPercent": {
+        "LX5R": 8,
+        "LY9C": 32,
+        "LY9T": 28,
+        "LZ7G": 13,
+        "LY1P": 19
+      },
+      "paintGroup": {
+        "LX5R": "파랑",
+        "LY9C": "흰색",
+        "LY9T": "검정",
+        "LZ7G": "은색",
+        "LY1P": "회색"
+      }
+    },
+    {
+      "key": "tivoli",
+      "name": "쌍용 티볼리",
+      "per1000": 15,
+      "percent": 1.5,
+      "paintPercent": {
+        "EBL": 9,
+        "WAA": 40,
+        "ADE": 26,
+        "BAS": 8,
+        "LAK": 17
+      },
+      "paintGroup": {
+        "EBL": "베이지·갈색",
+        "WAA": "흰색",
+        "ADE": "회색",
+        "BAS": "파랑",
+        "LAK": "검정"
+      }
+    },
+    {
+      "key": "bmw3",
+      "name": "BMW 3시리즈",
+      "per1000": 15,
+      "percent": 1.5,
+      "paintPercent": {
+        "A75": 5,
+        "300": 37,
+        "475": 30,
+        "A83": 15,
+        "A89": 13
+      },
+      "paintGroup": {
+        "A75": "빨강·주황",
+        "300": "흰색",
+        "475": "검정",
+        "A83": "은색",
+        "A89": "파랑"
+      }
+    },
+    {
+      "key": "spark",
+      "name": "쉐보레 스파크",
+      "per1000": 13,
+      "percent": 1.3,
+      "paintPercent": {
+        "GAN": 18,
+        "GAZ": 39,
+        "GK2": 18,
+        "GB0": 10,
+        "GG2": 8,
+        "GZ0": 7
+      },
+      "paintGroup": {
+        "GAN": "은색",
+        "GAZ": "흰색",
+        "GK2": "회색",
+        "GB0": "검정",
+        "GG2": "빨강·주황",
+        "GZ0": "파랑"
+      }
+    },
+    {
+      "key": "sm6",
+      "name": "르노 SM6",
+      "per1000": 12,
+      "percent": 1.2,
+      "paintPercent": {
+        "KAD": 22,
+        "QXD": 35,
+        "KQA": 13,
+        "GXA": 21,
+        "NPN": 4,
+        "GNG": 5
+      },
+      "paintGroup": {
+        "KAD": "회색",
+        "QXD": "흰색",
+        "KQA": "은색",
+        "GXA": "검정",
+        "NPN": "빨강·주황",
+        "GNG": "검정"
+      }
+    },
+    {
+      "key": "rexton",
+      "name": "쌍용 G4 렉스턴",
+      "per1000": 12,
+      "percent": 1.2,
+      "paintPercent": {
+        "SAF": 12,
+        "WAA": 28,
+        "ACY": 27,
+        "BAU": 6,
+        "LAK": 27
+      },
+      "paintGroup": {
+        "SAF": "은색",
+        "WAA": "흰색",
+        "ACY": "회색",
+        "BAU": "파랑",
+        "LAK": "검정"
+      }
+    },
+    {
+      "key": "malibu",
+      "name": "쉐보레 말리부",
+      "per1000": 11,
+      "percent": 1.1,
+      "paintPercent": {
+        "GAN": 13,
+        "GAZ": 24,
+        "G7Q": 25,
+        "GPJ": 5,
+        "GB8": 19,
+        "G1W": 14
+      },
+      "paintGroup": {
+        "GAN": "은색",
+        "GAZ": "흰색",
+        "G7Q": "회색",
+        "GPJ": "빨강·주황",
+        "GB8": "검정",
+        "G1W": "흰색"
+      }
+    },
+    {
+      "key": "a4",
+      "name": "아우디 A4",
+      "per1000": 9,
+      "percent": 0.9,
+      "paintPercent": {
+        "LY3U": 5,
+        "LY9C": 36,
+        "LY9T": 24,
+        "LZ7G": 18,
+        "LX5R": 12,
+        "LY8S": 5
+      },
+      "paintGroup": {
+        "LY3U": "빨강·주황",
+        "LY9C": "흰색",
+        "LY9T": "검정",
+        "LZ7G": "은색",
+        "LX5R": "파랑",
+        "LY8S": "베이지·갈색"
+      }
+    }
+  ]
+}

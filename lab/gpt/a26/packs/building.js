@@ -658,7 +658,7 @@ VAC.forEach(([x,z,nx,nz,w,h,y],i)=>{const u0=i*.5,u1=u0+.5,vx=nz,vz=-nx;const P=
 const vacDraw=free=>{const g=vcv.getContext('2d',{willReadFrequently:true});VAC.forEach(([,,,,,,,nm,cap],i)=>{const x=i*256,f=free?free[i]:cap;g.fillStyle='#141516';g.fillRect(x,0,256,128);const fam='"Noto Sans KR","Pretendard",sans-serif';g.textBaseline='middle';
  g.fillStyle='#F4F0E8';g.textAlign='left';g.font='700 30px '+fam;g.fillText('야외 주차',x+14,40);g.font='600 22px '+fam;g.fillStyle='#C9AE7C';g.fillText(cap+'면',x+16,86);
  g.textAlign='right';if(f<=0){g.fillStyle='#e0473c';g.font='800 56px '+fam;g.fillText('만차',x+242,66)}else{g.fillStyle='#4fd17e';g.font='700 66px '+fam;g.fillText(String(f),x+242,68)}});vtex.needsUpdate=true};
-vacDraw(null);
+vacDraw(null);API.vac26=vacDraw;
 // ---------- 램프 입구 이름 문틀 + 층별 빈칸 안내판(광수 10:55·10:56) ----------
 // 문틀: 램프 땅 쪽 끝 위 가로 보(높이 제한 아래로 안 내려옴), 판 = 짙은 차콜 + 금색 가는 선 + 작은 글씨(들어가는 곳 IN / 나가는 곳 OUT / 직원 전용 STAFF ONLY), 앞·뒤 두 면
 // 안내판: 손님 들어감 램프 입구(서쪽 길 마당 옆) — 검은 판 'P 주차 안내' + 층마다 남은 칸(초록 LED 숫자, 0이면 빨간 FULL), 직원 램프 입구 = 작은 판(B1 직원)

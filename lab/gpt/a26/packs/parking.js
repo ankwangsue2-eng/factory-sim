@@ -7713,6 +7713,12 @@ const b5DoorMotion=(()=>{
    if(Math.abs(v-b.open)>.000001||(!v&&b.open))pose(b,v)
    d.open=Math.max(a.open,b.open)
  }
+ // 12/26 사람이 타고 내릴 때만: 승강장 문짝이 승강기 칸 문과 같이 열림
+ function liftOpen(d){
+   const at=lifts18.survey(LEVEL),h=at.heights[at.index]
+   d.lift26??=at.shafts.find(s=>s.faces.some(f=>Math.abs(f.x-d.x)<.75&&Math.abs(f.z-d.z)<.75))?.id||'없음'
+   return liftsActive18?.cars?.[d.lift26]?.bays?.[h]?.open||0
+ }
  function update(){
    const step=Math.max(0,doorStep)
    for(const d of all){
@@ -7721,7 +7727,7 @@ const b5DoorMotion=(()=>{
      d.progress=p+Math.max(-step,Math.min(step,v-p))
      if(d.actuators.length===2){const u20=globalThis.Life20?.door(LEVEL,d.key20);if(u20&&!testDoors&&!d.manual&&d.actuators[0].command==null&&d.actuators[1].command==null){for(let j=0;j<2;j++)pose(d.actuators[j],u20[j]);d.open=Math.max(u20[0],u20[1])}else vestibule(d,people,smooth(d.progress));continue}
      const arm=d.actuators[0]
-     const u=arm.command??(d.neighbors?.some(r=>r.open>0)?0:Math.max(smooth(d.progress),d.k==='auto'||d.k==='family18'?approach(d,people):0))
+     const u=arm.command??(d.neighbors?.some(r=>r.open>0)?0:Math.max(smooth(d.progress),d.k==='auto'||d.k==='family18'?approach(d,people):d.k==='ev'&&fleet20?.folk?liftOpen(d):0))
      if(Math.abs(u-arm.open)>.000001)pose(arm,u)
      d.open=arm.open
    }
@@ -9908,7 +9914,7 @@ walks=[[270.03,-41.4,8,0],[269.37,-33,8,pi],[273.36,-42,4.6,0],[274.78,-30.2,4.0
 function animate(t){
  rigI=0;rigN=0
  if(fleet20)fleet20.step(t,!hideCars);B5Guide.draw(t,!hideCars&&demonstration1911)
- people=[]
+ people=fleet20?.folk?fleet20.folk():[]
  const overview=boot.mobile&&size>Math.max(40,R.domElement.height/34)
  function walk(x,z,r,i,phase){people.push([x,z]);if(frustum.intersectsSphere(sphere.set(unit.position.set(x,.86,z),1.45)))person(x,z,r,i,phase,0,overview)}
  if(!globalThis.Life20){ routes.forEach((q,i)=>{if(west&&i<8){west.move(i,q,t,walk);return}let [x,z,r,phase]=walker(q,t);walk(x,z,r,i,phase)})}
@@ -13205,7 +13211,7 @@ async function init(){
   }catch(e){lod?.dispose();throw e}
  }
  await startB5()
- if(demonstration1911)fleet20=globalThis.Cars26?.on&&LEVEL!=='B2'?await Cars26.mount({LEVEL,S,D,cam,overhead:overheadRows(),dirty:()=>{dirty=true},target:()=>target,guide:(ids,occ)=>{const at=new Map(MARKS.stalls.map(q=>[q.num,q.c]));ids.forEach((id,i)=>{const c=at.get(id);if(c)DEPT_PGUIDE.park(c,!!occ[i])})}})/* ?people=1·?cars=1 : 차 25종 */:await launch20()
+ if(demonstration1911)fleet20=globalThis.Cars26?.on&&LEVEL!=='B2'?await Cars26.mount({LEVEL,S,D,cam,overhead:overheadRows(),dirty:()=>{dirty=true},target:()=>target,lift:(()=>{const asked={},since={};return (want,now)=>{const at=lifts18.survey(LEVEL),h=at.heights[at.index],o={};for(const [id,c] of Object.entries(liftsActive18?.cars||{}))if(id.includes('고객')){const v=c.bays?.[h]?.open||0;if(v>.3){since[id]??=now;asked[id]=-99}else delete since[id];o[id]=now-since[id]<2.4?v:0;if(v<.02&&want?.includes(id)&&!(now-(asked[id]??-99)<60)){asked[id]=now;c.call?.(h)}}return o}})()/* 부른 승강기를 다시 부르면 처음부터 다시 움직이므로 한 번만. 닫히기 시작할 때 타지 않게 열린 뒤 2.4초까지만 태움 */,guide:(ids,occ)=>{const at=new Map(MARKS.stalls.map(q=>[q.num,q.c]));ids.forEach((id,i)=>{const c=at.get(id);if(c)DEPT_PGUIDE.park(c,!!occ[i])})}})/* ?people=1·?cars=1 : 차 25종 */:await launch20()
  await ANS_ART.fit()
  await DirectionBoards.fit()
  const q11=window.b5Quality
