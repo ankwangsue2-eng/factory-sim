@@ -8,7 +8,7 @@ const [,,MIN='30',SEED='1226',FL='B3']=process.argv,fi=['B2','B3','B4','B5'].ind
 let h;{const g=globalThis;g.postMessage=m=>out.push(m);new Function(brain+';brain()')();h=g.onmessage}
 const cat=c=>[c.paints.map((_,i)=>i),[],[],[]]
 const tb=new Function(code.slice(code.indexOf('const KIND='),code.indexOf('let head=null'))+';return {KIND,SHARE}')()
-h({data:{init:{...tb,src:drive.src,data:drive.data,seed:+SEED,fi,fill:.6,rate:230,warm:120,warmMs:1e9,types:head.cars.map(c=>({key:c.key,size:c.size,rz:c.rz,radius:c.radius,cat:cat(c)}))}}})
+h({data:{init:{...tb,src:drive.src,data:drive.data,seed:+SEED,fi,fill:.6,rate:280,warm:120,warmMs:1e9,types:head.cars.map(c=>({key:c.key,size:c.size,rz:c.rz,radius:c.radius,cat:cat(c)}))}}})
 const F=drive.data.floors[FL],NF=20
 const box=(x,z,a,l,w)=>({x,z,s:Math.sin(a),c:Math.cos(a),l,w})
 function sat(a,b){let m=1e9;for(const [p,q]of [[a,b],[b,a]]){const dx=q.x-p.x,dz=q.z-p.z,cs=Math.abs(p.s*q.s+p.c*q.c),sn=Math.abs(p.s*q.c-p.c*q.s);m=Math.min(m,p.l+q.l*cs+q.w*sn-Math.abs(dx*p.s+dz*p.c),p.w+q.l*sn+q.w*cs-Math.abs(dx*p.c-dz*p.s));if(m<=0)return m}return m}
@@ -32,6 +32,7 @@ function test(m){const L=[],now=new Set();for(let i=0;i<m.cars.length;i+=NF)now.
  seen=1}
 const first=out.find(m=>m.cars);test(first);console.log('처음',first.cars.length/NF,'대 / 칸',F.stalls.length,'· 채움',(first.occ.reduce((a,b)=>a+b,0)/F.stalls.length*100).toFixed(0)+'%');out.length=0
 const T=performance.now();let slow=0;for(let i=0;i<MIN*240;i++){const a=performance.now();h({data:{step:.25}});slow=Math.max(slow,performance.now()-a);test(out.pop())}
+out.length=0;h({data:{stat:1}});const st=out.pop().say;console.log('차가 길에서 가장 오래 기다림',st.maxWait.toFixed(0)+'초','· 30초 넘은 것',JSON.stringify(st.waits),'· 사람이 막힌 시간',st.longPed.toFixed(0)+'초 · 들어옴',st.in,'· 나감',st.out)
 for(const k in bad)console.log(k,bad[k].size,[...bad[k].values()].slice(0,8).join(' | '))
 gos.sort((a,b)=>a-b);console.log('한 번에 움직이는 차(층 바닥): 보통',gos[gos.length>>1],'· 많을 때',gos[Math.floor(gos.length*.95)],'· 평균',(gos.reduce((a,b)=>a+b,0)/gos.length).toFixed(1));console.log('움직인 차',moved.size,'· 가장 많이',max,'대 · 가장 가까운 틈',minGap.toFixed(3),'m('+who+') · 순간이동',jump,'· 차종',types.size,'· 계산',((performance.now()-T)/(MIN*60)).toFixed(1),'ms/초 · 가장 긴 한 걸음',slow.toFixed(0),'ms')
 process.exit(Object.values(bad).some(m=>m.size)||jump?1:0)

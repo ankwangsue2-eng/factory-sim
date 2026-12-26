@@ -9908,7 +9908,7 @@ walks=[[270.03,-41.4,8,0],[269.37,-33,8,pi],[273.36,-42,4.6,0],[274.78,-30.2,4.0
 function animate(t){
  rigI=0;rigN=0
  if(fleet20)fleet20.step(t,!hideCars);B5Guide.draw(t,!hideCars&&demonstration1911)
- people=[]
+ people=fleet20?.folk?fleet20.folk():[]
  const overview=boot.mobile&&size>Math.max(40,R.domElement.height/34)
  function walk(x,z,r,i,phase){people.push([x,z]);if(frustum.intersectsSphere(sphere.set(unit.position.set(x,.86,z),1.45)))person(x,z,r,i,phase,0,overview)}
  if(!globalThis.Life20){ routes.forEach((q,i)=>{if(west&&i<8){west.move(i,q,t,walk);return}let [x,z,r,phase]=walker(q,t);walk(x,z,r,i,phase)})}
@@ -13205,7 +13205,7 @@ async function init(){
   }catch(e){lod?.dispose();throw e}
  }
  await startB5()
- if(demonstration1911)fleet20=globalThis.Cars26?.on&&LEVEL!=='B2'?await Cars26.mount({LEVEL,S,D,cam,overhead:overheadRows(),dirty:()=>{dirty=true},target:()=>target,guide:(ids,occ)=>{const at=new Map(MARKS.stalls.map(q=>[q.num,q.c]));ids.forEach((id,i)=>{const c=at.get(id);if(c)DEPT_PGUIDE.park(c,!!occ[i])})}})/* ?people=1·?cars=1 : 차 25종 */:await launch20()
+ if(demonstration1911)fleet20=globalThis.Cars26?.on&&LEVEL!=='B2'?await Cars26.mount({LEVEL,S,D,cam,overhead:overheadRows(),dirty:()=>{dirty=true},target:()=>target,lift:want=>{const at=lifts18.survey(LEVEL),h=at.heights[at.index],o={};for(const [id,c] of Object.entries(liftsActive18?.cars||{}))if(id.includes('고객'))o[id]=c.bays?.[h]?.open||0;for(const id of want||[])if(!(o[id]>0))liftsActive18?.cars?.[id]?.call?.(h);return o},guide:(ids,occ)=>{const at=new Map(MARKS.stalls.map(q=>[q.num,q.c]));ids.forEach((id,i)=>{const c=at.get(id);if(c)DEPT_PGUIDE.park(c,!!occ[i])})}})/* ?people=1·?cars=1 : 차 25종 */:await launch20()
  await ANS_ART.fit()
  await DirectionBoards.fit()
  const q11=window.b5Quality
