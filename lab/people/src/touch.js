@@ -121,7 +121,10 @@ function shelfView(T,{root,market=null,scene,redraw=()=>{},max=24,origin=[260,0,
  let merged=null
  function verts(s,m){const p=m.geometry.attributes.position,A=p.isInterleavedBufferAttribute?p.data.array:p.array,st=p.isInterleavedBufferAttribute?p.data.stride:3,of=p.offset||0,ix=m.geometry.index.array,n=m.geometry.drawRange.count===Infinity?ix.length:m.geometry.drawRange.count,o=m.getWorldPosition(new T.Vector3()),hit=new Set(),tri=[]
   for(let i=0;i<n;i+=3){let ok=true;for(let j=0;j<3&&ok;j++){const v=ix[i+j]*st+of;ok=inside(s,A[v]+o.x,A[v+1]+o.y,A[v+2]+o.z)}if(ok){for(let j=0;j<3;j++)hit.add(ix[i+j]);tri.push(ix[i],ix[i+1],ix[i+2])}}
-  return {m,A,st,of,hit:[...hit],tri,o}}
+  // 한 물건의 꼭짓점은 줄지어 있음 → 가장 긴 줄만 내 것(상자 안에 걸친 옆 물건·가격표 조각은 뺌)
+  const H=[...hit].sort((a,b)=>a-b);let best=[0,0],from=0;for(let i=1;i<=H.length;i++)if(i===H.length||H[i]-H[i-1]>2){if(i-from>best[1]-best[0])best=[from,i];from=i}
+  const lo=H[best[0]],hi=H[best[1]-1],T3=[];for(let i=0;i<tri.length;i+=3)if(tri[i]>=lo&&tri[i]<=hi)T3.push(tri[i],tri[i+1],tri[i+2])
+  return {m,A,st,of,hit:H.slice(...best),tri:T3,o}}
  const stamp=m=>{const p=m.geometry.attributes.position;return p.isInterleavedBufferAttribute?p.data:p}
  function crush(h){const q=h.mesh;if(!q)return;h.keep=q.hit.map(i=>{const v=i*q.st+q.of;return [q.A[v],q.A[v+1],q.A[v+2]]});const c=h.keep[0];for(const i of q.hit)q.A.set(c,i*q.st+q.of);mark(q)}
  function mark(q){const d=stamp(q.m),lo=Math.min(...q.hit)*q.st,hi=(Math.max(...q.hit)+1)*q.st;d.updateRange.offset=0;d.updateRange.count=Math.max(hi,d.updateRange.count>0?d.updateRange.count:0);if(d.touch7!==d.version){d.needsUpdate=true;d.touch7=d.version}seen.set(q.m,d.version);dirty=true}
