@@ -2964,7 +2964,7 @@ for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합�
 for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합침 */
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r86'/* r86 합침 */
 for(const k of ['commons', 'parking'])if(PACK26[k])PACK26[k]+='r87'/* r87 합침 */
-PACK26.cars26='c12';for(const k of ['parking','plaza','building'])PACK26[k]=packV26(k)+'c9'/* 12/26 차 25종(기본 꺼짐) */
+PACK26.cars26='c13';for(const k of ['parking','plaza','building'])PACK26[k]=packV26(k)+'c9'/* 12/26 차 25종(기본 꺼짐) */
 for(const k of ['floor-2F','floor-3F','floor-4F','floor-5F','floor-6F','facility26','mannequin26'])PACK26[k]=packV26(k)+'sh8'/* 12/26 매장 곡선 가구 배치 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
@@ -4417,6 +4417,7 @@ window.enterFloor=async function enterFloor(key){
  else if(!fromStreet)setPose(p)
  else if(p[0]<242||p[0]>375||p[2]<-92||p[2]>71||p[5]>165)b5Home()
  else setPose([p[0],1,p[2],p[3],Math.max(.65,p[4]),Math.min(130,Math.max(14,p[5]))])
+ if(key==='B2'&&/[?&]people=1(&|$)/.test(location.search)&&!/[?&]carmove=0(&|$)/.test(location.search))setPose([308.6,1,-45.2,-.42,.84,41])/* 12/26 발렛 맡기는 곳에서 열림 */
  $('status').textContent=key+'  ·  도면 준비 중'
  loadingFloor=(async()=>{
   await boot.frame()
