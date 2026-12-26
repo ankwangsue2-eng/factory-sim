@@ -37,6 +37,18 @@ def run(b,port,tag):
       if want=='화장실':
         R['화장실_센수']=p.evaluate('''()=>{const s=People6.live.sim,c={};for(let i=0;i<5400;i++){Life20.advance(1/30);if(i%6)continue;for(const a of s.active)if(a.f?.key==='17F'&&a.rx>327.6&&a.rx<331&&a.ry>-55.85&&a.ry<-47.6&&a.role==='guest'){const g=(People6.live.faces||[])[a.face6]||a.face6;c[g]=(c[g]||0)+1;}}return c}''')
       R[n].append(shot([330.2,y+.9,-53.1,yaw,pit,5],5.4,2500))
+  if want=='걷기':# 인도를 걷는 한 사람을 따라가며 0.4초마다: 같은 각도
+    p.evaluate(STREET);i=None
+    for _ in range(400):
+      i=p.evaluate("()=>[...Street26.people.living].find(p=>p.moving&&/pavement/.test(p.kind)&&p.x>225&&p.x<395&&!(p.delay>0))?.id")
+      if i:break
+      p.evaluate('()=>G7.go(.5)')
+    p.evaluate('()=>G7.go(1.5)');ims=[]
+    for k in range(4):
+      if k:p.evaluate('()=>G7.go(.4)')
+      q=p.evaluate('i=>{const o=[...Street26.people.living].find(p=>p.id===i);return o&&[o.x,o.z]}',i)
+      if q:ims.append(shot([q[0],.9,q[1],.6 if q[1]<90 else 3.74,.72,5],2.8,2000 if not k else 900).crop((130,300,650,1130)))
+    W=Image.new('RGB',(520*len(ims),830));[W.paste(m,(520*j,0)) for j,m in enumerate(ims)];W.save(f'{out}/걷기_{"전" if port==8978 else "후"}.jpg',quality=90)
   p.close();return R
 import atexit;atexit.register(SV.kill)
 with sync_playwright() as w:
