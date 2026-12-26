@@ -7,7 +7,7 @@ function createTouch(data,{onMove=()=>{}}={}){
  const K=reachKit(),{sin,cos,min,max,ceil,atan2,PI,hypot}=Math,G=data.ground||0
  const mj=u=>u<=0?0:u>=1?1:u*u*u*(10-15*u+6*u*u),lp=(a,b,t)=>a+(b-a)*t,wrap=a=>atan2(sin(a),cos(a))
  const spots=data.spots.map((q,i)=>({i,x:q[0],z:q[1],a:q[2],at:[q[3],q[4],q[5]],size:[q[6],q[7],q[8]],yaw:q[9],level:q[10],kind:data.sorts[q[11]],name:data.names[q[12]],room:data.rooms[q[13]],fixture:q[14],hand:q[15],out:q[16],front:q[17],top:q[18]-G,door:q[19]??-1,lift:q[20]!==0,where:'shelf',who:null,gone:0}))
- const doors=(data.doors||[]).map((q,i)=>({i,fixture:q[0],at:[q[1],q[2],q[3]],x:q[4],z:q[5],a:q[6],hand:q[7],hinge:[q[8],q[9]],r:q[10],side:q[11],open:0})) // 유리문 손잡이(문짝 그림이 아직 안 움직이므로 pick 은 문 달린 자리를 뺌)
+ const doors=(data.doors||[]).map((q,i)=>({i,fixture:q[0],at:[q[1],q[2],q[3]],x:q[4],z:q[5],a:q[6],hand:q[7],hinge:[q[8],q[9]],r:q[10],side:q[11],art:q[12]||0,slide:q[13]||null,open:0})) // 유리문 손잡이(문짝 그림이 아직 안 움직이므로 pick 은 문 달린 자리를 뺌)
  const bins=new Map(),cell=(x,z)=>Math.floor(x/4)+1000*Math.floor(z/4);for(const s of spots){const k=cell(s.x,s.z);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(s)}
  const acts=new Map(),empty=[]
  // 서는 자리가 겹치거나(0.62 m) 같은 물건이면 못 고름

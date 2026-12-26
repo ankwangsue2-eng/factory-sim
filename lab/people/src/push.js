@@ -143,7 +143,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
    if(a.auto7&&a.auto7()){a.auto7=null;wake(a)}const k=a.cart7;if(k&&k.t7!==S.time){k.t7=S.time;k.px=k.x;k.pz=k.z;k.bpx=k.bx;k.bpz=k.bz;k.pyaw=k.yaw;for(const g of k.g){g.px=g.x;g.py=g.y;g.stamp=a.stamp}}}}
  // 세운 카트는 그려진 자리에서 정한 자리로 스르르 맞춤(몇 cm)
  api.frame=t=>{for(const k of carts)for(const q of k.load)ride(k,q);for(const k of carts)if(k.ease&&!k.by){const q=k.obj,u=t>k.ease?1:.14;q.x+=(k.x-q.x)*u;q.z+=(k.z-q.z)*u;q.yaw+=arcOf(k.yaw-q.yaw)*u;if(u===1)k.ease=0}}
- api.carts=carts;api.yards=yards
+ api.slide=slide;api.carts=carts;api.yards=yards
  for(const g of F.gear||[])if(g.kind==='cart')yard(g)
  return api
 }
