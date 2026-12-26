@@ -1,5 +1,5 @@
 // 움직임 계산(simulation) → 그림 부품(batch: 안에서 관절 계산을 부름) 을 잇는 곳. batch 는 makeBatch 로 바꿔 끼움. 규격은 render.js.
-function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=121921,ground=0,lift=null}={}){
+function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=121921,ground=0,lift=null,bodies=null}={}){
  let floor=Object.keys(P.floors)[0],sim,publicList=[],more={visible:0}
  const batch=makeBatch(T,cap),limit=batch.cap||batch.max||40
  // 모양 단계는 화면에 보이는 크기로만 고른다(들어갈 때·나올 때 문턱이 달라 경계에서 안 깜빡임).
@@ -9,7 +9,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  let lastFloor='',level=0
  scene.add(batch.mesh);GROUND6=ground
  const ready=Promise.resolve().then(()=>{
-    sim=simulation(D,P,count,seed,false,lift)
+    sim=simulation(D,P,count,seed,false,lift,bodies)
     publicList=sim.roster.map(a=>({id:a.id,role:a.role,shop:a.shop||null,get floor(){return a.floor},get state(){return a.state},get x(){return a.f===sim.frames[floor]?a.rx:null},get z(){return a.f===sim.frames[floor]?a.ry:null}}))
     sim.advance(0)
     routeWarmup(sim)

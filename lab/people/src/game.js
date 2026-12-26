@@ -17,7 +17,8 @@
   let e=rooms.get(key);if(e)return e
   const staff=q.F.counters.reduce((n,c)=>n+1+ +!!c.chef+ +!!c.server,0)+q.F.desks.length
   const want=Math.round(Number(flags.get('n'))||320),guests=Math.max(1,Math.min(CAP-staff,want))
-  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{cap:CAP,ground:q.ground,lift:cars(key),makeBatch:G.PEOPLE_BATCH||(G.STAFF6_DATA&&flags.get('body')!=='old'?(T,cap)=>staffBatch(T,{max:cap,budget:15e4}):personBatch)})
+  const M=G.STAFF6_DATA?.models||{},sex=Object.keys(M).filter(k=>M[k].sex),folk=sex.length?sex.map(k=>[k,M[k].sex]):[['brand','F'],['desk','F'],['office','M']]
+  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{cap:CAP,ground:q.ground,lift:cars(key),bodies:folk.map(v=>v[1]),makeBatch:G.PEOPLE_BATCH||(G.STAFF6_DATA&&flags.get('body')!=='old'?(T,cap)=>staffBatch(T,{max:cap,budget:15e4,pick:a=>a.role==='guest'&&folk[a.face6]?.[0]}):personBatch)})
   e.key=key;Promise.all([e.api.ready,e.loaded]).then(()=>{e.on=true},fail)
   for(const [k,old] of rooms){old.dispose();rooms.delete(k)}// 층 하나만 들고 있음
   rooms.set(key,e);return e

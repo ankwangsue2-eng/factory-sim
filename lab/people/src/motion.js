@@ -42,9 +42,20 @@ function routing(n){
  function passing(a,x,y){
   const h=n.bin(a.x,a.y)
   for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q){
-   if(o===a||o.stamp!==a.stamp||dsq(o.x-x,o.y-y)>1)continue
-   const u=a.x-o.px,v=a.y-o.py,dx=x-o.x-u,dy=y-o.y-v,t=clamp(-(u*dx+v*dy)/Math.max(1e-9,dx*dx+dy*dy))
+   if(o===a||dsq(o.x-x,o.y-y)>1)continue
+   const now=o.stamp===a.stamp,u=a.x-(now?o.px:o.x),v=a.y-(now?o.py:o.y),dx=x-o.x-u,dy=y-o.y-v,t=clamp(-(u*dx+v*dy)/Math.max(1e-9,dx*dx+dy*dy))
    if(dsq(u+t*dx,v+t*dy)<.2626)return o
+  }}
+  return null
+ }
+ // 쟁반 든 사람은 앞으로 0.34 m 더 나와 있음: 내 쟁반이 남에게, 내 몸이 남의 쟁반에 더 가까워지는 걸음은 안 디딤
+ const REACH=.34,TRAY=.42*.42
+ function trays(a,x,y,w){
+  const h=n.bin(x,y),sx=Math.sin(w)*REACH,sy=Math.cos(w)*REACH,ox=Math.sin(a.a)*REACH,oy=Math.cos(a.a)*REACH
+  for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q){
+   if(o===a||!a.tray&&!o.tray||dsq(o.x-x,o.y-y)>1.4)continue
+   if(a.tray){const d=dsq(x+sx-o.x,y+sy-o.y);if(d<TRAY&&d<dsq(a.x+ox-o.x,a.y+oy-o.y))return o}
+   if(o.tray){const tx=o.x+Math.sin(o.a)*REACH,ty=o.y+Math.cos(o.a)*REACH,d=dsq(x-tx,y-ty);if(d<TRAY&&d<dsq(a.x-tx,a.y-ty))return o}
   }}
   return null
  }
@@ -108,6 +119,8 @@ function routing(n){
     dx=X[u]-a.x;dy=Y[u]-a.y;doDirect=false
    }
    b=Math.atan2(dx,dy)
+   // 넓은 길에서는 사람마다 다르게 조금씩 오른쪽으로 비켜 걸음(한 줄로 행진하지 않고, 마주 오는 사람과 갈라짐)
+   if(!doDirect&&!a.via&&dist>2.2&&a.lane6){const w=b,ox=a.x-Math.cos(w)*a.lane6+Math.sin(w)*1.1,oy=a.y+Math.sin(w)*a.lane6+Math.cos(w)*1.1;if(free(ox,oy,.42)&&line(a.x,a.y,ox,oy,.3,chair))b=Math.atan2(ox-a.x,oy-a.y)}
    let nextX=a.x,nextY=a.y,scale=high
    let side=a.side
    if(a.yielding>0){a.yielding--;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}
@@ -115,7 +128,7 @@ function routing(n){
    for(let i=0;i<offsets.length;i++){
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
      if(!free(x,y,.265,chair)||!free((a.x+x)*.5,(a.y+y)*.5,.261,chair))continue
-     let other=near(x,y,a,bufferRadius)||passing(a,x,y)
+     let other=near(x,y,a,bufferRadius)||passing(a,x,y)||trays(a,x,y,ang)
      if(other){
        if(i===0&&!a.via){
         // Yield on the right for oncoming traffic. Never push a seated customer.
@@ -129,7 +142,7 @@ function routing(n){
    if(nextX===a.x&&nextY===a.y&&a.frozen>.25){
      for(let i=0;i<18;i++){
        let w=b+TAU*i/18,x=a.x+.041*Math.sin(w),y=a.y+.041*Math.cos(w)
-       if(free(x,y,.264,chair)&&!near(x,y,a,bufferRadius)&&!passing(a,x,y)){nextX=x;nextY=y;break}
+       if(free(x,y,.264,chair)&&!near(x,y,a,bufferRadius)&&!passing(a,x,y)&&!trays(a,x,y,w)){nextX=x;nextY=y;break}
      }
    }
    let delta=dsq(nextX-a.x,nextY-a.y)
