@@ -68,8 +68,21 @@ async function market(){
   const uv=new Map(r.skus.map(o=>[o.uv.map(v=>v.toFixed(5)).join(),o]));let k=0;for(const [,L] of q.items){const o=uv.get(L[0][1].slice(20,24).map(v=>v.toFixed(5)).join())||L.map(l=>uv.get(l[1].slice(20,24).map(v=>v.toFixed(5)).join())).find(Boolean),i=f.items[k++];i.name=o?.name||'';i.form=(o?.form||'')+' '+(o?.wine?'와인':o?.cls||'')}
   for(const [g,w,tag] of q.rest)f.box.push({c:[260+w[0],w[1],18+w[2]],s:[w[4],w[5],w[6]],a:atan2(w[8],w[9]),p:atan2(w[10],w[11]),g:tag===16})
   F.push(f)}
- for(const v of D.objs)if(v['상품']&&!v.food26&&!M.ids.has(v.id))F.push(unitFixture(U,v))
+ for(const v of D.objs)if(v.food26)F.push(food26(v));else if(v['상품']&&!M.ids.has(v.id))F.push(unitFixture(U,v))
  return F
+}
+// 마트 식품 설비(packs/market-food.js): 칸마다 상품 하나, 몸통 세모는 묶음에서 풀어 씀. 여닫는 문·뚜껑은 앞을 막은 유리로 보고 문 줄을 따로 만듦
+let mf=null
+function food26(v){
+ if(!mf){const c={};vm.createContext(c);vm.runInContext(read('market-food'),c);const D=mf=c.MarketFood26.data,u=require('zlib').inflateSync(Buffer.from(D.bin,'base64')),{nv,ni}=D,p=[0,1,2].map(k=>{const o=k*2*nv,A=new Int16Array(nv);let n=0;for(let i=0;i<nv;i++){n=n+(u[o+i]|u[o+nv+i]<<8)&65535;A[i]=n}return A}),I=new Uint32Array(ni),o=(5*2+6)*nv;let n=0;for(let i=0;i<ni;i++){const z=u[o+i]|u[o+i+ni]<<8|u[o+i+2*ni]<<16;n+=(z>>>1)^-(z&1);I[i]=n}
+  D.tris=id=>D.items[id].l[0].flatMap(([s,m,g])=>Array.from({length:m},(_,t)=>({g:!!g,p:[0,1,2].map(j=>p.map(A=>A[I[(s+t)*3+j]]/32767*D.range))})))}
+ const D=mf,U=D.units[v.food26],G=.022,f={id:v.id,label:v.label,room:v.room,kind:v.kind,...planBox(v),w:U.w,d:U.d,h:U.h,open:false,staff:!!v.serve26,items:[],box:[],tri:[],food:U},c=cos(f.a),s=sin(f.a),W=([x,y,z])=>[f.x+c*x+s*z,y+G,f.z-s*x+c*z]
+ f.tri=D.tris('u_'+v.food26).map(t=>({g:t.g,p:t.p.map(W)}))
+ U.slots.forEach((q,i)=>{const [x,y,z,yaw,pitch,key,k,w,h,d]=q,P=[],cy=cos(yaw),sy=sin(yaw),cp=cos(pitch),sp=sin(pitch);for(const a of [-.5,.5])for(const b of [0,1])for(const e of [-.5,.5]){const X=a*w,Y=b*h,Z=e*d,y1=Y*cp-Z*sp,z1=Y*sp+Z*cp;P.push(...W([x+X*cy+z1*sy,y+y1,z-X*sy+z1*cy]))}
+  f.items.push({P,parts:1,name:D.items['p_'+key+'_0'].n||key,form:'',slot:i,yaw})})
+ for(const q of U.doors)if(q.type==='hinge')f.box.push({c:W([q.pivot[0]/2,U.h/2,U.d/2-.02]),s:[U.w/2-.03,U.h-.3,.02],a:f.a,p:0,g:true})
+ if(U.doors[0]?.type==='hinge'){f.hx=abs(U.doors[0].pivot[0]);f.hz=U.doors[0].pivot[2];f.floor=G;f.bars=U.doors.map(q=>[q.pivot[0]+(q.pivot[0]<0?1:-1)*.534,q.pivot[1]+.55,q.pivot[2]+.064,.02,.485,.012])}
+ return f
 }
 function unitFixture(U,v,run){
  const R=U.raw26,f={id:v.id,label:v.label,room:v.room,kind:v.kind,...planBox(v),h:v.h,open:/^(island|isle|low|table|nest)$/.test(v.kind),staff:/^(count|demo|case)$/.test(v.kind)&&!/팝업존|진열대/.test(v.label),items:[],box:[],tri:[]}
@@ -224,11 +237,11 @@ function spots(F,{d,nav}){
   }}
  return {out,why,tried,doors}
  function handle(f,b){// 손잡이를 당길 때 서는 곳: 여는 문짝이 쓸고 가는 둥근 자리 밖(반대쪽 문짝 앞)
-  const side=b[0]<0?-1:1,hinge=side*f.w/2,R=abs(hinge-b[0]);if(R<.2)return null // 모서리 기둥은 손잡이가 아님
+  const side=b[0]<0?-1:1,hinge=side*(f.hx||f.w/2),R=abs(hinge-b[0]);if(R<.2)return null // 모서리 기둥은 손잡이가 아님
   const c=f.W([b[0],b[1]+b[4]/2+(f.floor||0),b[2]+b[5]/2])
   for(const off of [.44,.5,.38,.56])for(const xl of [.2,.26,.32,.38]){const u=b[0]-side*xl,S=f.W([u,0,f.d/2+off]);if(!nav.free(S[0],S[2],.27)||nav.nearest(S[0],S[2],1.25,-1)<0||hypot(u-hinge,off)<R+.06+.25)continue
    const ra=f.a+PI,hand=side>0?1:-1,tip=K.toLocal([c[0],c[1]-G,c[2]],S[0],S[2],ra),r=K.solve({tip,hand,front:off,top:9});if(!r.ok)continue
-   const h=f.W([hinge,0,f.d/2]),d={n:doors.length,side,hinge,f,S,ra,hand,c,h,R,r};doors.push(d);return d}
+   const h=f.W([hinge,0,f.hz??f.d/2]),d={n:doors.length,side,hinge,f,S,ra,hand,c,h,R,r};doors.push(d);return d}
   no('손잡이 앞에 못 섬',f);return null}
 }
 // ───────────── 6. 실행
@@ -252,7 +265,7 @@ async function main(){
   // [서는 x,z, 보는 방향, 물건 x,y,z, 폭·높이·깊이, 물건 방향, 높이종류 0~3, 종류, 이름, 가게, 가구 id, 손(1 왼 -1 오른), 꺼내는 거리, 앞면까지, 윗면 높이, 유리문 번호(-1 없음), 들 수 있나(0 = 걸린 옷처럼 만져 보기만)]
   spots:cut.map(o=>[r3(o.S[0]),r3(o.S[2]),r3(atan2(sin(o.ra),cos(o.ra))),...o.c.map(r3),r3(o.w),r3(o.h),r3(o.d),r3(atan2(sin(o.yaw),cos(o.yaw))),o.k,sorts.indexOf(sort(o.i.name,o.i.form,o.f.room)),names.indexOf(o.i.name),rooms.indexOf(o.f.room),o.f.id,o.hand,r3(o.out),r3(o.off),r3(o.f.open?max(...o.f.items.map(i=>i.hi[1])):o.f.h),o.door,o.i.soft?0:1]),
   // 유리문: [가구 id, 손잡이 x,y,z, 당길 때 서는 x,z,방향, 손, 경첩 x,z, 문짝 폭, 여는 방향(+1 경첩이 오른쪽 -1 왼쪽, 가구를 볼 때 반대)]
-  doors:doors.map(q=>[q.f.id,...q.c.map(r3),r3(q.S[0]),r3(q.S[2]),r3(atan2(sin(q.ra),cos(q.ra))),q.hand,r3(q.h[0]),r3(q.h[2]),r3(q.R),q.side])}
+  doors:doors.map(q=>[q.f.id,...q.c.map(r3),r3(q.S[0]),r3(q.S[2]),r3(atan2(sin(q.ra),cos(q.ra))),q.hand,r3(q.h[0]),r3(q.h[2]),r3(q.R),q.side,...(q.f.food?[1]:[])])}
  fs.mkdirSync(OUT,{recursive:true});const file=path.join(OUT,'touch-'+FL+'.json');fs.writeFileSync(file,JSON.stringify(data));console.log('  게임에 넣을 것 '+cut.length+'곳(가구마다 '+EACH+'개까지) → '+file+' '+(fs.statSync(file).size/1024).toFixed(0)+' KB')
  if(opt('dump'))fs.writeFileSync(opt('dump'),JSON.stringify({F:F.map(f=>({id:f.id,x:f.x,z:f.z,a:f.a,w:f.w,d:f.d,h:f.h,label:f.label,n:f.n,open:f.open,items:f.items.map(i=>[i.name,i.c.map(r3),i.s.map(r3)])})),spots:cut.map(o=>({f:o.f.id,S:o.S,ra:o.ra,k:o.k,c:o.c,s:[o.w,o.h,o.d],n:o.i.name,parts:o.i.parts,off:o.off,j:['socket','elbow','wrist','tip'].map(k=>o.r[k]),hip:K.hipAt(o.r),knee:K.kneeAt(o.r).p,head:K.head(o.r),pose:[o.r.drop,o.r.pitch,o.r.yaw]}))}))
  const bad=chk.손끝>.01||chk.겹침||chk.길||chk.범위;console.log(bad?'불합격':'합격');process.exitCode=bad?1:0

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* 지하 1층 마트 식품 설비 자리: node tools/market_food_layout.cjs [market.js]   — packs/market.js 의 자리표(deck.objs)와 진열표(plan)를 고침. 두 번 돌려도 같음.
    자리 바꿈(도면 m, 북쪽 벽 y=62): 동쪽 빈 벽 = 유리문 냉동고 5 + 옮긴 냉장벽 5 + 유리문 주류·음료 냉장 2, 서쪽 벽 가운데 = 정육 3(직원 자리 0.9),
-   가운데 동쪽 줄 북쪽 = 평대 냉동고 6, 물비늘 벽쪽 얼음대 4 = 얼음 수산대, 서쪽 들어오는 길 옆 = 꽃대 2. 계산대·줄·문·소화기는 그대로. */
+   가운데 동쪽 줄 북쪽 = 평대 냉동고 6, 물비늘 벽쪽 얼음대 4 = 얼음 수산대, 서쪽 들어오는 길 옆 = 꽃대 2, 동쪽 유리벽 앞 = 생활용품 4. 계산대·줄·문·소화기는 그대로. */
 const fs=require('fs'),path=require('path'),f=process.argv[2]||path.join(__dirname,'../lab/gpt/a26/packs/market.js');let t=fs.readFileSync(f,'utf8')
 function cut(i){let d=0,q=false,j=i;for(;;j++){const c=t[j];if(q){if(c==='\\')j++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{'||c==='[')d++;else if((c==='}'||c===']')&&!--d)break}return [i,j+1]}
 const D0=cut(t.indexOf('const deck={"key":"B1"')+11),D=JSON.parse(t.slice(...D0)),P0=cut(t.indexOf('const plan=[["M001"')+11),plan=JSON.parse(t.slice(...P0))
@@ -27,6 +27,10 @@ for(let k=0;k<3;k++)add('butcher','정육 대면 진열대 1.8×1.0',34.44+1.8*k
 for(const k of [2714,2715,2716,2717]){const v=obj.get(k);v.food26='seaIce';v.serve26=1;v.label='얼음 수산대 1.8×1.0'}
 // 6. 꽃: 서쪽 들어오는 길 옆 유리벽 앞
 for(const y of [47.9,46.2])add('flowers','계단 꽃대 1.6×0.8',20.36,y,1,0,1.6,.8,1.2,['장미','튤립','안개꽃','꽃다발','작은 화분'],{kind:'stand',cls:'꽃'})
+// 7. 생활용품: 동쪽 유리벽 앞 빈 자리(장바구니 탑 남쪽), 앞 통로 2.5
+for(const [i,y] of [47.7,46.5,45.3,44.1].entries())add(i%2?'houseB':'houseA','생활용품 진열대 1.2×0.6',59.65,y,-1,0,1.2,.6,1.6,i%2?['손잡이 세제 통','고무장갑','수세미','비닐 랩']:['휴지 여섯 롤','키친타월 두 롤'],{kind:'isle',cls:'생활용품'})
+// 8. 진열대 뒤에 가려 있던 벽 유도등 둘을 빈 벽으로(이 자리를 tools/exit_sign_make.py 가 읽음)
+for(const [k,x] of [[3454,39.42],[3455,21.8]])place(obj.get(k),x,obj.get(k).basis[1])
 D.objs=[...obj.values()];const np=plan.filter(p=>rows.has(p[1]))
 const put=[[D0,JSON.stringify(D)],[P0,JSON.stringify(np)]].sort((a,b)=>b[0][0]-a[0][0]);for(const [[a,b],s] of put)t=t.slice(0,a)+s+t.slice(b)
 fs.writeFileSync(f,t);console.log(`자리 ${D.objs.length} · 진열 ${np.length} · 새 설비 ${made.length}개(+얼음대 4) 번호 ${made[0].id}~${id}`)

@@ -4,7 +4,7 @@
    상품은 가까이 = 원래 모양, 멀리 = 상자에 앞·윗면 그림을 붙인 모양(세모 10여 개). */
 const fs=require('fs'),path=require('path'),zlib=require('zlib'),{execFileSync}=require('child_process'),src=process.argv[2]||'/home/claude/k6/r26/G/food2/food26.js',ROOT=path.join(__dirname,'..'),OUT=path.join(ROOT,'lab/gpt/a26/packs/market-food.js')
 const w={};w.window=w;new Function('window',fs.readFileSync(src,'utf8'))(w);const F=w.Food26,{min,max,abs,round,hypot}=Math,RANGE=2.1,V=[],I=[],items={}
-const UNITS=['freezer','chest','butcher','seaIce','coolerGlass','flowers']
+const UNITS=['freezer','chest','butcher','seaIce','coolerGlass','flowers','houseA','houseB']
 const ALPHA={glass:.13,frost:.34,bottle:.72,clear:.42,film:.09,shine:.26},ATL={print:1,foil:1,label:2,paper:2,frost:1},KIND={coat:0,petal:0,paper:0,print:1,label:1,foil:2,glaze:2,steel:3,light:4}
 const tmp=OUT+'.tmp',avg=[];F.atlases.forEach((a,i)=>{fs.writeFileSync(tmp+i,Buffer.from(a.split(',')[1],'base64'))})
 const info=JSON.parse(execFileSync('python3',['-c',`
@@ -34,13 +34,27 @@ function box(L){const lo=[9,9,9],hi=[-9,-9,-9],all=L.filter(g=>!/film|shine/.tes
   const e=d[0]?[[d[0],-1,1],[d[0],-1,-1],[d[0],1,-1],[d[0],1,1]]:d[1]?[[-1,1,1],[1,1,1],[1,1,-1],[-1,1,-1]]:[[-1,-1,d[2]],[1,-1,d[2]],[1,1,d[2]],[-1,1,d[2]]],q=e.map(v=>P(...v));out.push([q[0],q[1],q[2]],[q[0],q[2],q[3]])}
  pic.sort((a,b)=>b.a-a.a);const L2=[{m:'coat',tri:out}],face=(hi[0]-lo[0])*max(hi[1]-lo[1],hi[2]-lo[2]);for(const p of pic.slice(0,8))if(p.a>face*.035)L2.push({m:p.m,tri:[p.t.map(v=>({...v,p:v.p.map((x,i)=>x+norm(p.t)[i]*.001)}))]})
  return L2}
+// 생활용품 진열대(폭 1.2 깊이 0.6 높이 1.6): 옆 식료품 진열대와 같은 나무색, 선반 넷. A 휴지·키친타월, B 세제·장갑·수세미·랩
+function house(k){const lin=h=>[1,3,5].map(i=>(parseInt(h.slice(i,i+2),16)/255)**2.2),P=[],N=[],C=[],box=(x,y,z,w,h,d,col)=>{const c=lin(col);for(const [a,b,e] of [[0,1,2],[1,2,0],[2,0,1]])for(const q of [-1,1]){const m=[x,y+h/2,z],r=[w/2,h/2,d/2],n=[0,0,0];n[a]=q;const v=(i,j)=>{const o=[...m];o[a]+=q*r[a];o[b]+=i*r[b];o[e]+=j*r[e];return o},f=q>0?[[-1,-1],[1,-1],[1,1],[-1,1]]:[[-1,-1],[-1,1],[1,1],[1,-1]],g=f.map(t=>v(...t));for(const t of [0,1,2,0,2,3]){P.push(...g[t]);N.push(...n);C.push(...c)}}}
+ const wood='#C9B496',dark='#8A6B47',H=[.15,.51,.87,1.23],slots=[];box(0,0,0,1.2,.13,.56,dark);box(0,.13,-.285,1.2,1.47,.03,wood);for(const x of [-.588,.588])box(x,.13,-.03,.024,1.47,.54,dark)
+ H.forEach((y,i)=>{const d=i<2?.54:.44,z=-.27+d/2;box(0,y-.02,z,1.15,.02,d,wood);box(0,y-.032,-.27+d+.006,1.15,.036,.012,'#F1ECDF')
+  const L=(k==='houseA'?[['tissue'],['tissue'],['kitchen'],['kitchen']]:[['detergent'],['detergent','cling'],['scrub','gloves'],['cling','scrub']])[i],w=1.13/L.length
+  L.forEach((id,g)=>{const q=F.info[id],n=Math.floor((w-.01)/(q.w+.012)),up=max(1,min(id==='cling'?4:3,Math.floor(.31/(q.h+.002)))),deep=max(1,min(3,Math.floor((d-.03)/(q.d+.01))));for(let c=0;c<n;c++)for(let e=0;e<deep;e++)for(let u=0;u<up;u++)slots.push({x:-.565+w*g+w*(c+.5)/n,y:y+.001+u*(q.h+.001),z:-.27+d-.02-q.d/2-e*(q.d+.01),yaw:((c*7+e*3+u*5)%5-2)*.012,item:id,variant:(L.length>1?0:c<n/2?0:1)+i,w:q.w,h:q.h,d:q.d})})})
+ return {w:1.2,h:1.6,d:.6,joints:[],slots,parts:[{mat:'coat',group:'body',position:P,normal:N,color:C}]}}
 const used=new Set(),units={}
-for(const u of UNITS){const b=F.build(u),groups=[...new Set(b.parts.map(p=>p.group))],J=Object.fromEntries((b.joints||[]).map(j=>[j.name,j])),doors=[]
+for(const u of UNITS){const b=/^house/.test(u)?house(u):F.build(u),groups=[...new Set(b.parts.map(p=>p.group))],J=Object.fromEntries((b.joints||[]).map(j=>[j.name,j])),doors=[]
  for(const g of groups){const L=read(b.parts.filter(p=>p.group===g),J[g]?.pivot||[0,0,0]),id='u_'+u+(g==='body'?'':'_'+g);item(id,[L,rough(L)]);if(g!=='body')doors.push({item:id,name:g,type:J[g].type,pivot:J[g].pivot,axis:J[g].axis,range:J[g].range})}
  const S=b.slots,top=/chest|butcher|seaIce|flowers/.test(u),front=S.map((s,i)=>!S.some((o,k)=>k!==i&&(abs(o.x-s.x)<(o.w+s.w)*.27&&(!top&&abs(o.y-s.y)<max(o.h,s.h)*.5&&o.z>s.z+.01||top&&abs(o.z-s.z)<max(o.d,s.d)*.4&&o.y>s.y+.01))))
  // 뒤에 숨은 것이 몇 번째 뒤인지(앞의 것이 빠지면 드러남)
  units[u]={w:b.w,h:b.h,d:b.d,doors,slots:S.map((s,i)=>[+s.x.toFixed(4),+s.y.toFixed(4),+s.z.toFixed(4),+(s.yaw||0).toFixed(3),+(s.pitch||0).toFixed(3),s.item,s.variant||0,+s.w.toFixed(3),+s.h.toFixed(3),+s.d.toFixed(3),+front[i]])};for(const s of S)used.add(s.item)}
 for(const k of used)for(let v=0;v<F.info[k].variants;v++){const L=read(F.build(k,{variant:v}).parts);item('p_'+k+'_'+v,[L,box(L)],{n:F.info[k].name})}
+// 직원이 싸 주는 포장: 고기 = 흰 종이 꾸러미, 생선 = 좁고 긴 꾸러미, 펴 놓은 종이. 끝을 접어 넣은 모서리와 값표
+function parcel(w,h,d,tape){const g=[],lin=x=>[1,3,5].map(i=>(parseInt(x.slice(i,i+2),16)/255)**2.2),quad=(a,b,c,e,col)=>{const u=b.map((v,i)=>v-a[i]),v=e.map((x,i)=>x-a[i]),n=[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]],l=hypot(...n)||1,V=p=>({p,n:n.map(x=>x/l),c:lin(col),u:[0,0]});g.push([V(a),V(b),V(c)],[V(a),V(c),V(e)])}
+ const W=w/2,D=d/2,t=.86,P=(x,y,z)=>[x,y,z],lo=[[-W,0,D],[W,0,D],[W,0,-D],[-W,0,-D]],mid=lo.map(q=>[q[0],h*.62,q[2]]),up=[[-W*t,h,D*t],[W*t,h,D*t],[W*t,h,-D*t],[-W*t,h,-D*t]],col='#F3EFE6'
+ for(const [a,b,c] of [[lo,mid,col],[mid,up,'#E9E3D6']])for(let i=0;i<4;i++){const j=(i+1)%4;quad(a[i],a[j],b[j],b[i],c)}quad(...up,'#F7F4EC')
+ const y=h+.0012;quad(P(-W*.1,y,D*t),P(W*.1,y,D*t),P(W*.1,y,-D*t),P(-W*.1,y,-D*t),tape);quad(P(W*.2,y+.0008,D*.55),P(W*.76,y+.0008,D*.55),P(W*.76,y+.0008,-D*.35),P(W*.2,y+.0008,-D*.35),'#FFFFFF');for(const k of [0,1,2])quad(P(W*.27,y+.0016,D*(.42-k*.24)),P(W*(.69-k*.12),y+.0016,D*(.42-k*.24)),P(W*(.69-k*.12),y+.0016,D*(.33-k*.24)),P(W*.27,y+.0016,D*(.33-k*.24)),'#3B3B3B')
+ return [{m:'coat',tri:g}]}
+{const a=parcel(.215,.058,.16,'#B5282E'),b=parcel(.112,.062,.27,'#1F5E86'),c=parcel(.36,.003,.28,'#F3EFE6').map(q=>({...q,tri:q.tri.slice(0,18)}));for(const [k,L,n] of [['wrapM',a,'정육 포장'],['wrapF',b,'생선 포장'],['sheet',c,'포장 종이']])item('p_'+k+'_0',[L,L],{n})}
 const nv=V.length,cols=[];for(let c=0;c<11;c++){const wide=c<5,a=new Uint8Array(nv),b=new Uint8Array(wide?nv:0);let p=0;for(let i=0;i<nv;i++){const d=(V[i][c]-p)&(wide?65535:255);p=V[i][c];a[i]=d&255;if(wide)b[i]=d>>8&255}cols.push(a,b)}
 const ni=I.length,z=[0,1,2].map(()=>new Uint8Array(ni));let p=0;for(let i=0;i<ni;i++){const d=I[i]-p;p=I[i];const u=(d<<1)^(d>>31);z[0][i]=u&255;z[1][i]=u>>8&255;z[2][i]=u>>16&255}
 const bin=zlib.deflateSync(Buffer.concat([...cols,...z].map(u=>Buffer.from(u))),{level:9}),run=fs.readFileSync(path.join(ROOT,'lab/market/market_food.js'),'utf8')
