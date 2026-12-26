@@ -2728,7 +2728,7 @@ PACK26.boards26='bd1';PACK26.facility26=packV26('facility26')+'bd1';PACK26.commo
 window.TABLE_FOOD=false||/[?&]food=1/.test(location.search)
 for(const k of ['market','commons','floor-1F','floor-2F','floor-3F','floor-4F','floor-5F','floor-6F','floor-7F','floor-8F','floor-9F','floor-10F','floor-11F','floor-12F','floor-13F','floor-14F','floor-15F','floor-16F','floor-17F','facility26','facility_up'])PACK26[k]=packV26(k)+'e9'/* 광수 12/23 지적 6가지 */
 /* 움직이는 사람: 자리 자료(packs/people-층.js)가 있는 층. ?people=1 이 없으면 빈 목록이라 아무것도 안 받음 */
-const PEOPLE26=new Set(/[?&]people=1(&|$)/.test(location.search)?['B1','1F','7F']:[]);PACK26['people-food']='f3';PACK26.people6='f4p12m1c12m3';for(const k of ['B1','1F','7F'])PACK26['people-'+k]='p13';PACK26['people-B1']='f4p12m1c12m3';PACK26['people-body']='p13';PACK26['people-props']=PACK26['people-touch-B1']=PACK26['people-touch-1F']='p13';for(const k of 'brand cinema clean cook desk guest_01 guest_02 guest_03 guest_04 guest_05 guest_06 guest_07 guest_08 guest_09 guest_10 guest_11 guest_12 guest_13 guest_14 guest_15 guest_16 guest_17 guest_18 guest_19 guest_20 office parking security tech valet'.split(' '))PACK26['people-near-'+k]='n1'
+const PEOPLE26=new Set(/[?&]people=1(&|$)/.test(location.search)?['B1','1F','7F']:[]);PACK26['people-food']='f3';PACK26.people6='f4p12m1c12m4';for(const k of ['B1','1F','7F'])PACK26['people-'+k]='p13';PACK26['people-B1']='f4p12m1c12m4';PACK26['people-body']='p13';PACK26['people-props']=PACK26['people-touch-1F']='p13';PACK26['people-touch-B1']='m4';for(const k of 'brand cinema clean cook desk guest_01 guest_02 guest_03 guest_04 guest_05 guest_06 guest_07 guest_08 guest_09 guest_10 guest_11 guest_12 guest_13 guest_14 guest_15 guest_16 guest_17 guest_18 guest_19 guest_20 office parking security tech valet'.split(' '))PACK26['people-near-'+k]='n1'
 PACK26.mannequin26='26m3';PACK26['floor-4F']+='m3'/* 4층 마네킹 */
 PACK26['floor-6F']+='m3'/* 6층 마네킹 */
 PACK26['floor-2F']+='m3'/* 2층 마네킹 */
@@ -2784,6 +2784,7 @@ for(const k of ['building', 'commons', 'floor-1F'])PACK26[k]=packV26(k)+'h01'/* 
 for(const k of ['commons', 'facility26'])PACK26[k]=packV26(k)+'h05'/* 12/24 페이블 눈검사 5F */
 for(const k of ['commons', 'floor-6F'])PACK26[k]=packV26(k)+'h06'/* 12/24 페이블 눈검사 6F */
 for(const k of ['building', 'commons', 'facility26', 'floor-16F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-4F', 'floor-6F', 'market', 'wide28', 'window26'])if(PACK26[k])PACK26[k]+='r10'/* r10 합침 */
+PACK26.market+='m1';PACK26['market-food']='m1'/* 12/26 마트 식품 설비(냉동·정육·수산·음료·꽃) */
 for(const k of ['plaza','commons','floor-2F','floor-3F','floor-7F','floor-8F','floor-9F','floor-13F'])PACK26[k]=packV26(k)+'p2'/* 12/24 정원·나무·계단·바깥벽 면을 양에 따라 지우지 않음 */
 for(const k of ['commons', 'floor-13F', 'floor-1F', 'floor-2F', 'floor-3F', 'floor-5F', 'floor-7F', 'floor-8F', 'floor-9F', 'plaza', 'wide28'])if(PACK26[k])PACK26[k]+='r11'/* r11 합침 */
 for(const k of ['parking'])PACK26[k]=packV26(k)+'h2'/* 12/24 페이블 눈검사 B2 */
@@ -4437,7 +4438,7 @@ window.enterFloor=async function enterFloor(key){
    Loader18.focus(key)
    parkOutside26(key)
    if(!fromStreet)await boot.frame()
-   const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[]),...(key==='2F'||key==='3F'?['floor-1F']:[])/* 뚫린 곳으로 보이는 1층 로비 */]:key==='B1'?['market','market-detail']:['parking',key]
+   const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[]),...(key==='2F'||key==='3F'?['floor-1F']:[])/* 뚫린 곳으로 보이는 1층 로비 */]:key==='B1'?['market-food','market','market-detail']:['parking',key]
    const retail19=cinema?(parseInt(key)<=10?'fashion':'upper'):key==='B1'?'market':key==='B2'?'lower':null
    if(retail19)floorPack.push('retail-kit','retail-'+retail19)
    if(cinema&&parseInt(key)>=10&&parseInt(key)<=15)floorPack.push('lounge24')/* a24 창가 라운지(라운지배치 회의 B안) */
