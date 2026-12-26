@@ -6476,7 +6476,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
    if(a.todo--<=0&&transfer(a,null))return
    if(f.audience&&hallTrip(a))return
-   if(f.outing&&a.role==='guest'&&random()<.16&&f.outing.reduce((n,v)=>n+(v.owner?1:0),0)<f.outing.length*.45){const v=freeSlot(f.outing,f.nav,0,0);if(v){book(a,v);go(a,'toBench',v.q,a.hasBag?21:10);return}}
+   if(f.outing&&a.role==='guest'&&random()<.11&&f.outing.reduce((n,v)=>n+(v.owner?1:0),0)<f.outing.length*.45){const v=freeSlot(f.outing,f.nav,0,0);if(v){book(a,v);go(a,'toBench',v.q,a.hasBag?21:10);return}}
    if(f.p.upper&&random()<(f.b?.33:.69)&&eventTrip(a))return
    let food=f.shops.filter(o=>o.food),kinds=[['food',food.length&&!a.ate&&!a.hasBag?hungry(f):0],['shop',f.rooms.length?.46:0],['stall',f.stalls.length?.10:0],['consult',f.desks.length?.12:0],['rest',f.rests.length?(f.rooms.length?.07:.22):0],['chat',f.pairs.length?.08:0],['walk',f.rooms.length?.05:.16]]
    for(let tries=0;tries<4;tries++){

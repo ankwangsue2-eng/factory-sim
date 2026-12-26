@@ -1,4 +1,5 @@
 # 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-python3 tools/pose_look.py out 밖a@밖@300,34,-34,.35,.85,42 밖b@밖@300,34,-34,-.35,.85,42 밖c@밖@300,34,-34,.35,.6,30 밖밤@밖@300,34,-34,.35,.85,34,2
-git fetch -q --depth 1 origin main && git checkout -q FETCH_HEAD -- lab/gpt/a26 && python3 tools/pose_look.py out 전_밖a@밖@300,34,-34,.35,.85,42 전_밖b@밖@300,34,-34,-.35,.85,42 전_밖c@밖@300,34,-34,.35,.6,30 전_층@8F@300,0,-34,.35,.85,42
-WHO=1 python3 tools/pose_look.py out 층@8F@300,0,-34,.35,.85,42 서쪽@8F@291.75,0,-28,.5,.8,10 동쪽@8F@308.25,0,-28,-.5,.8,10 서쪽밤@8F@291.75,0,-28,.5,.8,10,2 동쪽밤@8F@308.25,0,-28,-.5,.8,10,2 입구@8F@300,0,-36,0,.9,26
+python3 tools/pose_look.py out 밖a@밖@300,34,-34,.35,.85,42 층낮@8F@300,0,-34,.35,.85,42
+git fetch -q --depth 1 origin main && git checkout -q FETCH_HEAD -- lab/gpt/a26 && python3 tools/pose_look.py out 전_밖a@밖@300,34,-34,.35,.85,42 전_층낮@8F@300,0,-34,.35,.85,42
+WHO=1 python3 tools/pose_look.py out 층@8F@300,0,-34,.35,.85,42 서쪽@8F@291.75,0,-28,.5,.8,10 동쪽@8F@308.25,0,-28,-.5,.8,10 동쪽밤@8F@308.25,0,-28,-.5,.8,10,2
+python3 tools/people_look.py out tools/people_look_sky.json 8F

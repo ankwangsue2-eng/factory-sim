@@ -80,7 +80,7 @@ function terrace195A(C){
  // 4~7층 테라스 카페의 서·동 코어 지붕 = 하늘 마당에서 걸어 나가는 쉼터(광수 12/27 02:31). [서, 동, 남, 북]
  const roofs=[[29.55,33.95,40,52],[46.05,50.45,40,52]]
  const duo=[30.56,32.94].flatMap(x=>[42.9,45.7,48.5].map(y=>[x,y])),nook=[43.2,46.2,49.2].map(y=>[48.79,y])
- const shrubs=[[49.6,44.7],[49.6,47.7],[48.3,51]],armE=[[30.63,41.1],[47.12,41.1]],armW=[[32.87,41.1],[49.38,41.1]],bins=[[30.4,51.2],[49.6,51.3]],ext=[[31,51.15],[49,51.25]]
+ const shrubs=[[49.6,44.7],[49.6,47.7],[48.3,51]],armE=[[30.63,41.1],[47.12,41.1]],armW=[[32.87,41.1],[49.38,41.1]],bins=[[30.4,51.2],[49.6,51.3]],ext=[[31,51.3],[49,51.4]]
  const bedLong=[29.895,33.605].flatMap(x=>[.8,2.4,4,5.6,7.2,8.8].map(k=>[x,40.62+k])).concat([.8,2.4,4,5.6,7.2,8.8].map(k=>[50.105,40.62+k]))
  const bedWide=[30.93,32.57,46.93,48.57].map(x=>[x,40.345])
  const least=(v,list)=>list.map(([x,y])=>`distance(${v},vec2(${x.toFixed(3)},${y.toFixed(3)}))`).reduce((a,b)=>`min(${a},${b})`)
@@ -257,7 +257,7 @@ function terrace195A(C){
   }
  },rimGlass)
  // One instanced lounge prototype. The sofa looks to the north.
- function island({near,box,pot,rod,quad},arms=true){
+ function island({near,box,pot,rod,quad},arms=true,shade=1.5){
   box(0,0,0,2,2,.009,'rim');if(near)box(0,0,.009,1.919,1.919,.005,'rug')
   box(0,-.574,.092,1.4,.85,.179,'frame')
   box(0,-.503,.271,1.32,.656,.124,'fabric')
@@ -285,14 +285,15 @@ function terrace195A(C){
   box(0,.168,.014,.6,.6,.118,'stone')
   pot(0,.120,.132,.135,.192,'frame',9,.115)
   pot(0,.120,.324,.30,.056,'stone',16)
-  pot(0,0,.38,.025,2.22,'trim',7)
+  if(shade)pot(0,0,.38,.025,2.22,'trim',7)
   if(near){
    pot(.16,.26,.38,.064,.034,'trim');pot(.16,.26,.414,.033,.156,'frame')
    pot(.16,.26,.57,.065,.098,'#F4EFEA',8,.047);pot(.16,.26,.668,.046,.012,'trim')
   }
+  if(!shade)return
   const n=near?24:12
   function canvas(a,k){
-   const r=k===0?0:k===1?.64:1.5,t=2*PI*a/n
+   const r=k===0?0:k===1?.427*shade:shade,t=2*PI*a/n
    const z=[2.56,2.425,2.125][k]-(near&&a%2?.021*k:0)
    return [cos(t)*r,sin(t)*r,z]
   }
@@ -350,7 +351,7 @@ function terrace195A(C){
  const bistro=[[26,59.6],[29.5,59.6],[50.5,59.6],[54,59.6]]
  const fire=[[32.75,66],[47.25,66],[22.75,57.5],[57.25,57.5]]
  const lanterns=[[34.34,61.68,0],[45.66,61.68,0],[23.25,58.9,0],[56.75,58.9,0]].concat([[30.4,44.3],[33.1,44.3],[30.4,47.1],[33.1,47.1]].map(p=>[...p,capH]))
- const benches=[[36.8,57.56],[43.2,57.56]]
+ const benches=[[36.8,58.21],[43.2,58.21]] // 무대 계단과 사이 1.65 m: 쉼터 두 곳으로 가는 하나뿐인 길이라 0.65 m 북쪽으로(12/27)
  const boards=[[34.6,61.3],[45.4,61.3]]
  // [x, y, 바닥, 줄 방향, 줄 반 길이]
  const lights=[]
@@ -582,7 +583,8 @@ function terrace195A(C){
   // 쉼터 서쪽: 2인 탁자와 접는 파라솔 6조. 의자는 남북으로 마주 봄
   attach('쉼터 · 2인 탁자 6조',raised(duo),bistroSet([1,3],.95))
   // 쉼터 동쪽: 낮은 소파 3조. 하늘 마당 소파를 돌려 등을 바깥 난간 쪽으로(난간에서 0.6 m)
-  attach('쉼터 · 낮은 소파 3조',raised(nook),turned(k=>island(k,false),1)) // 팔걸이 없는 소파: 옆에서 들어가 앉음
+  attach('쉼터 · 낮은 소파 2조와 파라솔',raised([nook[0],nook[2]]),turned(k=>island(k,false,1.2),1))
+  attach('쉼터 · 가운데 볕 드는 소파',raised([nook[1]]),turned(k=>island(k,false,0),1)) // 팔걸이 없는 소파: 옆에서 들어가 앉음
   // 가장자리 화단: 딛고 올라설 턱이 없게 테는 바닥에서 4 cm, 풀만 자람
   const bed=wide=>({box,leaf,quad,near})=>{
    const at=(u,v)=>wide?[u,v]:[v,u],size=(u,v)=>wide?[u,v]:[v,u]
@@ -602,8 +604,8 @@ function terrace195A(C){
    for(let i=0;i<9;i++){const a=i*2.4,r=i?.18:0;leaf(r*cos(a),r*sin(a),1.02+.14*sin(i*1.7),.19,.18,.18,i%2?'#668340':'#849560')}
    if(near)for(let i=0;i<10;i++){const a=i*2.1;leaf(.27*cos(a),.27*sin(a),1.05+.16*sin(i*2.3),.06,.06,.05,i%3?'#F4EFEA':'#D9A9A0')}
   })
-  // 소화기와 표지: 전 층 공통 모양(sign26.js) 등판형. 앞면이 들어오는 쪽(북)을 봄
-  globalThis.Sign26?.post?.(T,root,capH,ext.map(([x,y])=>[x,y,PI/2,'post',.4,0]))
+  // 소화기와 표지: 전 층 공통 모양(sign26.js) 등판형. 앞면이 앉은 사람 쪽(남)을 봄
+  globalThis.Sign26?.post?.(T,root,capH,ext.map(([x,y])=>[x,y,-PI/2,'post',.4,0]))
   attach('허브 화단 벤치',benches,({box,near,leaf,quad})=>{
    box(0,.098,0,4,.402,.571,'stone');box(0,.098,.571,4,.407,.029,'trim')
    box(0,-.141,.056,3.724,.313,.282,'frame')
@@ -658,7 +660,7 @@ const outdoorLight={value:0}
    'float pool195=.17*exp(-4.5*abs(w195-4.25))*step(62.,y195)+.21*exp(-2.9*dark195)*step(65.3,y195);',
    'pool195+=.24*exp(-1.63*entry195*entry195)+.25*exp(-1.84*flower195*flower195)+.12*exp(-1.29*lamp195*lamp195);',
    'pool195+=.13*exp(-3.2*b195)+.12*exp(-1.29*duo27*duo27)+.25*exp(-1.84*lan27*lan27)+.12*exp(-1.1*sofa27);',
-   'pool195+=.12*exp(-4.6*abs(y195-57.29))*(1.-smoothstep(1.94,2.32,abs(abs(x195-40.)-3.2)));',
+   'pool195+=.12*exp(-4.6*abs(y195-57.94))*(1.-smoothstep(1.94,2.32,abs(abs(x195-40.)-3.2)));',
    'float behind195=clamp(floor((x195-40.)/4.4+.5),-1.,1.);',
    'pool195+=.19*exp(-1.1*distance(plan195,vec2(40.+4.4*behind195,76.4)));',
    'if(h195< -4.0)pool195=.04+.22*exp(-3.0*abs(w195-4.15));',
