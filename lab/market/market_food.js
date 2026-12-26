@@ -41,13 +41,16 @@ void main(){
  const mat=(q,p,yaw=0,pitch=0,o=new Float32Array(12))=>{const [x,y,z]=world(q,p),a=q.a+yaw,c=cos(a),s=sin(a),k=cos(pitch),t=sin(pitch);o[0]=c;o[1]=s*t;o[2]=s*k;o[3]=x;o[4]=0;o[5]=k;o[6]=-t;o[7]=y;o[8]=-s;o[9]=c*t;o[10]=c*k;o[11]=z;return o}
  // 문짝 자리: 여닫이는 경첩에서 1.6 라디안까지(doors.js 와 같은 각), 미닫이는 정해진 거리
  const leaf=(q,d,o)=>{const lim=d.range[0]||d.range[1],hinge=d.type==='hinge';return mat(q,hinge?d.pivot:d.pivot.map((v,i)=>v+d.axis[i]*d.open*lim),hinge?d.open*1.6*Math.sign(lim):0,0,o)}
+ // 칸의 상품 자리. 누인 것(pitch)은 물건 가운데를 축으로 돌아감 — 모형 원점은 밑면 가운데
+ const lie=(yaw,pitch,h,o=[0,0,0])=>{const y=h/2*cos(pitch),z=h/2*sin(pitch);o[0]=z*sin(yaw);o[1]=y;o[2]=z*cos(yaw);return o}
+ const seat=(q,i,o)=>{const s=q.U.slots[i];if(!s[4])return mat(q,s,s[3],0,o);const v=lie(s[3],s[4],s[9]);return mat(q,[s[0]-v[0],s[1]+s[8]/2-v[1],s[2]-v[2]],s[3],s[4],o)}
  const NEAR=[78,66],BODY=[46,40] // 1 m 가 화면 몇 점이면 가까운 모양인가(오를 때·내릴 때)
  let fine=0,body=0
  function fill(e,px){if(!ready)return;last=[e,px];n=tri=0;for(const p of passes)p.list.length=0;fine=+(px>=NEAR[fine]);body=+(px>=BODY[body])
   const bx=hypot(e[0],e[4],e[8]),by=hypot(e[1],e[5],e[9]);for(const q of units.values()){const X=q.x+260,Y=ground+q.U.h/2,Z=q.z+18,W=e[3]*X+e[7]*Y+e[11]*Z+e[15];if(W<=0||abs(e[0]*X+e[4]*Y+e[8]*Z+e[12])>W+q.r*bx||abs(e[1]*X+e[5]*Y+e[9]*Z+e[13])>W+q.r*by)continue
    const l=body?0:1;put('u_'+q.kind,l,mat(q,[0,0,0]))
    for(const d of q.doors)if(!d.off)put(d.item,l,leaf(q,d))
-   for(let i=0;i<q.front.length;i++)if(q.front[i]){const s=q.U.slots[i];put(nameOf(q,i),fine?0:1,mat(q,s,s[3],s[4]))}}
+   for(let i=0;i<q.front.length;i++)if(q.front[i])put(nameOf(q,i),fine?0:1,seat(q,i))}
   if(n)slotT.needsUpdate=true;let calls=0;for(const p of passes){const c=p.list.length/2;p.mesh.visible=c>0;if(!c)continue;if(c>p.cap){p.cap=ceil(c*1.3)+64;p.g.dispose();p.a=new T.InstancedBufferAttribute(new Float32Array(p.cap*2),2);p.a.setUsage(T.DynamicDrawUsage);p.g.setAttribute('aI',p.a)}p.a.array.set(p.list);p.a.updateRange.count=c*2;p.a.needsUpdate=true;p.g.instanceCount=c;calls++}
   stats.props=n;stats.calls=calls;stats.triangles=tri}
  function unpack(u){const nv=D.nv,ni=D.ni,V=[];let o=0;for(let c=0;c<11;c++){const w=c<5,lo=u.subarray(o,o+nv);o+=nv;const hi=w?u.subarray(o,o+nv):null;if(w)o+=nv;const R=new Uint16Array(nv);let p=0;for(let i=0;i<nv;i++){p=p+(lo[i]|(w?hi[i]<<8:0))&(w?65535:255);R[i]=p}V.push(R)}

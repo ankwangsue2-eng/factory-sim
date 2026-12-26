@@ -1,7 +1,7 @@
 // 정육·수산에서 직원이 담아 건네주기: 손님이 앞에 서서 가리킴 → 직원이 진열대에서 하나 꺼냄 → 저울 → 종이에 쌈 → 건네줌 → 바구니·카트·손.
 // 물건은 things.js 장부로만 옮김('case' 진열대 → 직원 손 → 대 위 → 손님 손 → 바구니). 비면 직원이 밑 냉장고에서 꺼내 채움.
 // store6.js 를 고치지 않고 그 앞에서 먼저 답함: serve26(store) 를 ext 로 넘기면 plan·arrive·frame… 이 여기를 거쳐 감.
-const SERVE26={on:false,/* 화면에서 확인한 뒤 켬 */ask:.38,fish:.8,butcher:{deck:1.114,lay:-.27,scale:[.46,-.27,1.25],gate:.93,size:[.215,.058,.16],wrap:'p_wrapM_0'},seaIce:{gate:1.07,size:[.112,.062,.27],wrap:'p_wrapF_0'}}
+const SERVE26={on:true,ask:.38,fish:.8,butcher:{deck:1.114,lay:-.27,scale:[.46,-.27,1.25],gate:.93,size:[.215,.058,.16],wrap:'p_wrapM_0'},seaIce:{gate:1.07,size:[.112,.062,.27],wrap:'p_wrapF_0'}}
 function serve26(store,{ground=0,on=SERVE26.on}={}){
  if(!on)return store.ext
  const {X,things:T,hands:H}=store,{sin,cos,atan2,hypot,PI,min,max}=Math,G=ground,cfg=SERVE26,scripts=new Map(),hosts=[],stat={served:0,filled:0,late:0};let S=null,f=null,now=0
@@ -23,7 +23,7 @@ function serve26(store,{ground=0,on=SERVE26.on}={}){
   const into=add(p,[0,s[5]*.5+.012,0]),lift=P(h,s[1]*.6,w.gate,-.50)
   c1.to(now,.5,{at:lift,...flat,tag:'꺼냄'});yield .52;c1.to(now,.45,{at:into,dir:[0,-.5,.87],grip:.4,tag:'꺼냄'});yield .47
   const g=T.take('case','goods','hand:'+c.id,{size,name:s[7],key:{at:p.slice(),yaw:h.at[2],size}});if(!g){h.busy=false;h.cust=null;a.serve26=null;done(c);return}
-  h.stock.delete(s);h.out.push(s);const V=view(),k='p_'+s[7]+'_'+s[9];if(V){V.food(h.unit,s[0],false);V.give(g.key,k,size)}g.seen=!!V
+  h.stock.delete(s);h.out.push(s);const V=view(),k=V?.name?.(h.unit,s[0]);if(V){V.food(h.unit,s[0],false);V.give(g.key,k,size)}g.seen=!!V
   g.hold={a:c,h:c1,off:[0,size[1]*.5+.012,0]};c1.to(now,.42,{at:P(h,s[1]*.5,w.gate+.04,-.52),dir:[0,-.2,.98],grip:.45,tag:'꺼냄'});yield .44
   const place=function*(u,y,v,t=.5){c1.to(now,t,{at:P(h,u,y+g.size[1]+.012,v),dir:[0,-.35,.94],grip:.45,tag:'올림'});yield t+.02}
   const rest=(u,y,v)=>{g.hold=null;g.pos=P(h,u,y+g.size[1]/2,v);T.move(g,'hand:'+c.id,'belt:serve'+h.unit)},grab=()=>{T.move(g,'belt:serve'+h.unit,'hand:'+c.id);g.hold={a:c,h:c1,off:[0,g.size[1]*.5+.012,0]}}
@@ -43,7 +43,7 @@ function serve26(store,{ground=0,on=SERVE26.on}={}){
  // 빈 칸 채우기: 허리를 숙여 밑 칸에서 하나 꺼내 놓음
  function* fill(h){const c=h.agent;h.busy=true;say(c,'xServing');const c1=hand(c,-1),V=view()
   while(h.out.length){const s=h.out.shift(),size=[s[4],s[5],s[6]],p=P(h,s[1],s[2]+s[5]/2,s[3]);c1.to(now,.7,{at:P(h,-.12,.46,-.56),dir:[0,-.6,.8],grip:.4,tag:'채움'});yield .75
-   const g=T.take('store','goods','hand:'+c.id,{size,name:s[7],key:{at:p.slice(),yaw:h.at[2],size}});if(V)V.give(g.key,'p_'+s[7]+'_'+s[9],size);g.seen=!!V;g.hold={a:c,h:c1,off:[0,size[1]*.5+.012,0]}
+   const g=T.take('store','goods','hand:'+c.id,{size,name:s[7],key:{at:p.slice(),yaw:h.at[2],size}});if(V)V.give(g.key,V.name(h.unit,s[0]),size);g.seen=!!V;g.hold={a:c,h:c1,off:[0,size[1]*.5+.012,0]}
    c1.to(now,.6,{at:P(h,s[1]*.6,cfg[h.ware].gate+.03,-.52),...flat,tag:'채움'});yield .62;c1.to(now,.45,{at:add(p,[0,size[1]*.5+.012,0]),dir:[0,-.5,.87],grip:.4,tag:'채움'});yield .47
    g.hold=null;g.seen=false;T.put(g,'hand:'+c.id,'case');if(V){V.drop(g.key);V.food(h.unit,s[0],true)}h.stock.add(s);stat.filled++;c1.to(now,.35,{at:P(h,s[1]*.6,cfg[h.ware].gate+.03,-.52),...flat});yield .36;if(h.cust)break}
   c1.to(now,.5);yield .52;done(c);h.busy=false;S.stop(c,'ready',10,4)}

@@ -90,8 +90,10 @@ function reachKit(){
 }
 // 물건을 잡을 때 손끝이 갈 곳(물건 틀 기준). 좁은 물건은 옆을 감싸고, 넓적한 물건은 앞 모서리를 쥠
 // 폭 12 cm 까지는 한 손으로 옆을 감싸고, 그보다 크거나 키 큰 상자는 두 손바닥으로 양옆을 받침
-function gripOf(size,side){
- const [w,h,d]=size,two=w>.12||h>.3&&w>.10
+// up = 깊은 통에서 위로 꺼내는 것: 위에서 손끝으로 쥠
+function gripOf(size,side,up=0){
+ const [w,h,d]=size;if(up)return {off:[0,h*.5+.012,0],kind:'위에서 쥠',two:false}
+ const two=w>.12||h>.3&&w>.10
  return {off:[side*(w*.5+(two?.013:.011)),two?-h*.08:0,two?-d*.5+Math.min(.075,d*.6):0],kind:two?'두 손':'감싸 쥠',two}
 }
 if(typeof module!=='undefined')module.exports={REACH,reachKit,gripOf}
