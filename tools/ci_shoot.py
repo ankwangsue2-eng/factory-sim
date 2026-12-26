@@ -42,11 +42,11 @@ with sync_playwright() as w:
       if p.evaluate("()=>!!(window.Life20?.roster?.length)"):
         from PIL import Image;import io
         for name,states in {'계산':['pay','xSale'],'포장':['bag','xSale'],'앉기':['sit'],'먹기':['eat'],'승강기':['gate'],'주문':['order','xMach'],'문':['xPass','xDoor','door']}.items():
-          who=p.evaluate("([S,k])=>{for(let i=0;i<900;i++){const l=Life20.roster.filter(a=>S.includes(a.state)&&a.x!=null);if(l.length)return l[~~(l.length*k)].id;Life20.advance(.1)}return null}",[states,.5])
+          who=p.evaluate("([S,k])=>{for(let i=0;i<250;i++){const l=Life20.roster.filter(a=>S.includes(a.state)&&a.x!=null);if(l.length)return l[~~(l.length*k)].id;Life20.advance(.1)}return null}",[states,.5])
           if who is None:continue
           q=p.evaluate("k=>{const a=Life20.roster.find(a=>a.id===k);return [a.x,a.z]}",who);ims=[]
           for i in range(6):
-            p.evaluate("a=>{finishInertia();armed=false;view=-2;setPose(a);Life20.advance(.3);dirty=true}",[q[0],y+1,q[1],.35,.62,5.2]);p.wait_for_timeout(260)
+            p.evaluate("a=>{finishInertia();armed=false;view=-2;setPose(a);Life20.advance(.3);dirty=true}",[q[0],y+.2,q[1]+.3,.35,.95,4.6]);p.wait_for_timeout(260)
             ims.append(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=85))).convert('RGB').resize((390,844)).crop((0,150,390,700)))
           S=Image.new('RGB',(1170,1100))
           for i,m in enumerate(ims):S.paste(m,(i%3*390,i//3*550))
