@@ -2,7 +2,7 @@
    묶음 만들기 tools/cars26/make.mjs(모형) · drive.mjs(듀투 움직임 계산). 그리기는 화면마다 차 1번 + 바닥 그림자 1번.
    꼭짓점을 그림(텍스처)에 담아 두고 세모 32개 조각을 여러 번 찍어, 차종이 달라도 한 번에 그림. */
 window.Cars26=(()=>{
-const V='2',TW=2048,TRI=32,CORN=TRI*3,MAXCAR=512,NF=20
+const V='3',TW=2048,TRI=32,CORN=TRI*3,MAXCAR=512,NF=20
 const on=/[?&](people|cars)=1(&|$)/.test(location.search),move=/[?&]carmove=1(&|$)/.test(location.search)
 const {sin,cos,abs,min,max,floor,ceil,PI,hypot}=Math
 // 차종 → 듀투의 크기 네 가지. -1 = 그 크기보다 커서 세워 두기만 함

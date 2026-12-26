@@ -10,7 +10,7 @@ const SRC=path.resolve('../cars25'),OUT=path.resolve('packs/cars26');fs.mkdirSyn
 const cat=JSON.parse(fs.readFileSync(SRC+'/catalog.json','utf8'))
 const PARTS=['Body','Wheel_FL','Wheel_FR','Wheel_RL','Wheel_RR','Door_FL','Door_FR','Door_RL','Door_RR','Trunk']   // Trunk = 열리는 트렁크(노드 이름 Trunk·Tailgate·Hatch, 원점이 경첩). 없으면 몸통에 붙은 채
 // 재질 갈래: 0 칠 1 유리 2 까만 플라스틱·실내 3 쇠·은색 4 고무 5 앞등 6 뒷등 7 깜박이 8 후진등
-const CLS={shell:0,glass:1,trim:2,seal:2,graphite:2,piano:2,lampBlack:2,rubber:4,sidewall:4,metal:3,chrome:3,aluminum:3,mirror:3,lensReflector:3,headLamp:5,drl:5,headLens:5,tailLamp:6,tailLens:6,signalF:7,signalR:7,reverseLamp:8}
+const CLS={shell:0,glass:1,trim:2,seal:2,graphite:2,piano:2,lampBlack:2,liner:2,rubber:4,sidewall:4,metal:3,chrome:3,aluminum:3,mirror:3,lensReflector:3,headLamp:5,drl:5,headLens:5,tailLamp:6,tailLens:6,signalF:7,signalR:7,reverseLamp:8}
 const GLASS=new Set(['15,23,34','13,21,29','9,17,25','15,24,37','18,27,39'])
 const C={5126:Float32Array,5121:Uint8Array,5123:Uint16Array,5125:Uint32Array}
 const pal=[],palAt=new Map()
@@ -103,7 +103,7 @@ for(const c of cat){
  const far=rd('far',2),mid=rd('mid',1),near=rd('near',0)
  // 아주 먼 단계: models/<차>_tiny.glb 가 있으면 그것을, 없으면 far 를 줄여 만듦
  const tn=fs.existsSync(`${SRC}/${c.key}/models/${c.key}_tiny.glb`)?merge(rd('tiny',2)):tiny(far,GOAL)
- const hinge=(()=>{const b=fs.readFileSync(`${SRC}/${c.key}/models/${c.key}_near.glb`),jl=b.readUInt32LE(12),n=JSON.parse(b.subarray(20,20+jl)).nodes.find(n=>/^(Trunk|Tailgate|Hatch)/.test(n.name));return n&&[...n.translation,(fit.trunk??fit.tailgate??75)*Math.PI/180]})()
+ const hinge=(()=>{const b=fs.readFileSync(`${SRC}/${c.key}/models/${c.key}_near.glb`),jl=b.readUInt32LE(12),n=JSON.parse(b.subarray(20,20+jl)).nodes.find(n=>/^(Trunk|Tailgate|Hatch)/.test(n.name));return n&&[...n.translation,(fit.trunk?.degrees??75)*Math.PI/180]})()
  const w=[1,2,3,4].map(i=>{const g=JSON.parse((()=>{const b=fs.readFileSync(`${SRC}/${c.key}/models/${c.key}_near.glb`),jl=b.readUInt32LE(12);return b.subarray(20,20+jl)})()).nodes.find(n=>n.name===PARTS[i]).translation;return g}),
   d=[5,6,7,8].map(i=>{const b=fs.readFileSync(`${SRC}/${c.key}/models/${c.key}_near.glb`),jl=b.readUInt32LE(12);return JSON.parse(b.subarray(20,20+jl)).nodes.find(n=>n.name===PARTS[i])?.translation||[0,0,0]})
  const lv=[near,mid,far,[tn]].map((ps,l)=>ps.map((q,i)=>q.I.length?{part:i,...pack(q)}:null).filter(Boolean))
