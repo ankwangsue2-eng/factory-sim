@@ -1,28 +1,42 @@
-"""지하 차·사람 동작을 그 순간에 찾아가 찍음: 정산기 화면 짚기 · 기둥 번호 보기 · 열쇠(깜빡이) · 유도 손짓
-  (cd lab/gpt && python3 -m http.server 8977 &) ; CHROME_EXE=... python3 lab/gpt/a26/tools/cars26/look.py <나올 폴더> [층=B3] [포트=8977]
-동작마다 6장을 한 장으로: <층>_차_<동작>.jpg. 하나라도 못 찾거나 화면 오류가 있으면 끝값 1"""
+"""지하 차·사람 동작을 그 순간에 찾아가 찍음. 동작마다 6장을 한 장으로: <층>_차_<동작>.jpg
+  (cd lab/gpt && python3 -m http.server 8977 &) ; CHROME_EXE=... python3 lab/gpt/a26/tools/cars26/look.py <나올 폴더> [층=B3] [무엇=찾기|짐|여정] [포트=8977]
+  찾기 = 정산기 화면·기둥·열쇠·유도 / 짐 = 트렁크·뒷자리에 싣기, 타기, 칸에서 나가기 / 여정 = Cars26.trips 로 얼굴·봉투 수를 정해 준 손님 한 팀
+하나라도 못 찾거나 화면 오류가 있으면 끝값 1"""
 import sys,os,io,math
 from PIL import Image
 from playwright.sync_api import sync_playwright
-out=sys.argv[1];fl=sys.argv[2] if len(sys.argv)>2 else 'B3';port=sys.argv[3] if len(sys.argv)>3 else '8977';os.makedirs(out,exist_ok=True)
+A=sys.argv[1:]+['','','',''];out=A[0];fl=A[1] or 'B3';what=A[2] or '찾기';port=A[3] or '8977';os.makedirs(out,exist_ok=True)
 UA='Mozilla/5.0 (Linux; Android 16; SM-S938N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36'
-want={8:'화면짚기',9:'기둥보기',2:'열쇠깜빡이',3:'유도손짓'};err=[];exe=os.environ.get('CHROME_EXE')
-FIND="""w=>{const T=B5.traffic;for(const a of T.crowd.list.values()){if(!w.includes(a.act26))continue;const c=T.stage.cars.get(a.car26);if(a.act26===2&&(a.v26>.05||!c))continue;return [a.act26,a.x,a.y,a.a,c?c.x:0,c?c.z:0]}return null}"""
+# 이름: [찾는 조건(a 사람, c 그 사람 차), 폭 m, 장 사이 ms]
+BAG="a.carry6&&a.carry6.some(q=>q.how==='hand')"
+W={'찾기':{'화면짚기':['a.act26===8',7,240],'기둥보기':['a.act26===9',11,240],'열쇠깜빡이':['a.act26===2&&a.v26<.05&&c',0,240],'유도손짓':['a.act26===3',7,240]},
+ '짐':{'트렁크에싣기':['a.mode26===4&&c&&c.trunk>.95&&'+BAG,9,1500],'타기':['a.mode26===2&&c',9,450],'칸에서나감':['OUT',16,1300]},
+ '여정':{'걸어옴':['MINE&&a.v26>.5&&a.mode26===0',9,500],'싣기':['MINE&&a.mode26===4&&c&&(c.trunk>.95||c.doors.some(d=>d>.5))',9,1500]}}
+if fl!='B2':W['짐']['뒷자리에싣기']=['a.mode26===4&&c&&c.trunk<.02&&c.doors.some(d=>d>.5)&&'+BAG,9,1500]
+want=dict(W[what]);err=[];exe=os.environ.get('CHROME_EXE')
+FIND="""w=>{const T=B5.traffic,mine=window.MINE26;for(const [n,test]of w){
+  if(test==='OUT'){for(const c of T.stage.cars.values())if(c.live&&(c.lampRaw&8||c.lampRaw&3)&&Math.abs(c.v)>.2&&Math.abs(c.v)<.9&&Math.abs(c.y)<.05&&[...T.people].length)return [n,c.x,c.z,c.yaw,c.x,c.z];continue}
+  const f=new Function('a','c','MINE','return '+test);for(const a of T.crowd.list.values()){const c=T.stage.cars.get(a.car26);if(!a.crew&&f(a,c,a.car26===mine)||a.crew&&/act26===3/.test(test)&&f(a,c))return [n,a.x,a.y,a.a,c?c.x:0,c?c.z:0]}}return null}"""
 LOOK="a=>{const q=readPose();[q[0],q[2],q[3],q[4],q[5]]=a;q[1]=1;finishInertia();armed=false;view=-2;setPose(q);dirty=true}"
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(400000);p.on('pageerror',lambda e:err.append(str(e)[:300]))
   p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
   p.evaluate('async f=>{await enterFloor(f)}',fl);p.wait_for_timeout(2500)
-  for k in range(1200):
-    p.evaluate('async()=>{await B5.traffic.skip(.5)}');g=p.evaluate(FIND,list(want))
+  if what=='여정':
+    print(p.evaluate("""async f=>{window.LOG26=[];Cars26.trips.on(m=>LOG26.push(m));const M=STAFF6_DATA.models,F=Object.keys(M).filter(k=>M[k].sex==='F'),L=(await Cars26.trips.list()).filter(c=>c.floor===f&&c.n>1&&!c.valet);
+      for(const c of L){const r=await Cars26.trips.back(c.car,{bags:[2,1],people:[{body:F[0]},{body:F[1]}]});if(r.ok){window.MINE26=c.car;return JSON.stringify([r,F.slice(0,2)])}}return '손님을 못 정함'}""",fl),flush=True)
+  for k in range(1600):
+    p.evaluate('async()=>{await B5.traffic.skip(.5)}');g=p.evaluate(FIND,[[n,v[0]] for n,v in want.items()])
     if not g:continue
-    n=want.pop(g[0]);x,z,yaw,cx,cz=g[1:]
-    if g[0]==2:d=math.hypot(cx-x,cz-z);pose=[(x+cx)/2,(z+cz)/2,math.atan2(cx-x,cz-z)+.35,.8,max(17,d*2)]
-    else:pose=[x,z,yaw+(2.2 if g[0]==8 else .6),.55,11 if g[0]==9 else 7]
+    n=g[0];_,wide,ms=want.pop(n);x,z,yaw,cx,cz=g[1:]
+    if not wide:d=math.hypot(cx-x,cz-z);pose=[(x+cx)/2,(z+cz)/2,math.atan2(cx-x,cz-z)+.35,.8,max(17,d*2)]
+    elif '싣기' in n or n=='타기':pose=[(x*2+cx)/3,(z*2+cz)/3,yaw+2.3,.62,wide]
+    else:pose=[x,z,yaw+(2.2 if n=='화면짚기' else .6),.55 if wide<16 else .8,wide]
     p.evaluate(LOOK,pose);S=Image.new('RGB',(1170,1688))
-    for i in range(6):p.wait_for_timeout(240);S.paste(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=88))).convert('RGB').resize((390,844)),(i%3*390,i//3*844))
-    S.save(f'{out}/{fl}_차_{n}.jpg',quality=85);print(n,'미리 돌린 뒤',k*.5,'초',[round(v,1) for v in g],flush=True)
+    for i in range(6):p.wait_for_timeout(ms);S.paste(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=88))).convert('RGB').resize((390,844)),(i%3*390,i//3*844))
+    S.save(f'{out}/{fl}_차_{n}.jpg',quality=85);print(n,'미리 돌린 뒤',k*.5,'초',[round(v,1) for v in g[1:]],flush=True)
     if not want:break
-  print('못 찾음',list(want.values()),'오류',err);b.close()
+  if what=='여정':print(p.evaluate("()=>JSON.stringify(LOG26.filter(m=>m.car===MINE26))"))
+  print('못 찾음',list(want),'오류',err);b.close()
 sys.exit(1 if want or err else 0)
