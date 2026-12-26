@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw,ImageFont
 out=sys.argv[1];want=sys.argv[2];os.makedirs(out,exist_ok=True);err=[]
 subprocess.run('mkdir -p /tmp/prev && git fetch -q --depth 1 origin main && git archive FETCH_HEAD lab/gpt/a26 | tar x -C /tmp/prev',shell=True,check=True)
-subprocess.Popen('cd /tmp/prev/lab/gpt && python3 -m http.server 8978 >/dev/null 2>&1',shell=True);time.sleep(1)
+SV=subprocess.Popen(['python3','-m','http.server','8978'],cwd='/tmp/prev/lab/gpt',stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL);time.sleep(1)
 UA='Mozilla/5.0 (Linux; Android 16; SM-S938N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36'
 font=next((f for f in ['/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc','/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'] if os.path.exists(f)),None)
 STREET='''()=>{const s=Street26.sim,go=s.step.bind(s);s.step=()=>{};window.G7={go(sec){for(let i=0,n=Math.round(sec*30);i<n;i++){go(1/30);drawActors()}dirty=true}}}'''
@@ -20,14 +20,14 @@ def run(b,port,tag):
   if want in('찾기','인도'):
     p.evaluate(STREET);p.evaluate('()=>G7.go(20)')
     for x in ([292,231,363] if want=='찾기' else [int(sys.argv[3])]):
-      R[f'인도_{x}']=[shot([x,.8,76,.6,.72,20],13.5,2500)]
+      R[f'인도_{x}']=[shot([x-6.9,.8,70.8,.6,.72,20],13.5,2500)]
       if want=='인도':
         q=None
         for _ in range(200):
-          q=p.evaluate('x=>[...Street26.people.living].filter(p=>p.moving&&/pavement/.test(p.kind)&&Math.abs(p.x-x)<5&&Math.abs(p.z-76)<5).length',x)
+          q=p.evaluate('x=>[...Street26.people.living].filter(p=>p.moving&&/pavement/.test(p.kind)&&Math.abs(p.x-(x-3))<3.5&&p.z>71&&p.z<75.5).length',x)
           if q>=1:break
           p.evaluate('()=>G7.go(.5)')
-        R[f'인도_{x}']=[shot([x,.8,76,.6,.72,20],13.5) if not i else (p.evaluate('()=>G7.go(.4)'),shot([x,.8,76,.6,.72,20],13.5))[1] for i in range(3)]
+        R[f'인도_{x}']=[shot([x-6.9,.8,70.8,.6,.72,20],13.5) if not i else (p.evaluate('()=>G7.go(.4)'),shot([x-6.9,.8,70.8,.6,.72,20],13.5))[1] for i in range(3)]
   if want in('찾기','화장실'):
     p.evaluate('async k=>{await enterFloor(k)}','17F');p.evaluate('async()=>{for(let i=0;i<1200&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(9000)
     y=p.evaluate('()=>readPose()[1]')
@@ -36,8 +36,9 @@ def run(b,port,tag):
       # 남자 화장실에 여자가 들어온 때가 있으면 그때, 없으면 60초 뒤
       if want=='화장실':
         R['화장실_센수']=p.evaluate('''()=>{const s=People6.live.sim,c={};for(let i=0;i<5400;i++){Life20.advance(1/30);if(i%6)continue;for(const a of s.active)if(a.f?.key==='17F'&&a.rx>327.6&&a.rx<331&&a.ry>-55.85&&a.ry<-47.6&&a.role==='guest'){const g=(People6.live.faces||[])[a.face6]||a.face6;c[g]=(c[g]||0)+1;}}return c}''')
-      R[n].append(shot([329.7,y+.9,-52.3,yaw,pit,5],5.4,2500))
+      R[n].append(shot([330.2,y+.9,-53.1,yaw,pit,5],5.4,2500))
   p.close();return R
+import atexit;atexit.register(SV.kill)
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':os.environ['CHROME_EXE']} if os.environ.get('CHROME_EXE') else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage'])
   A=run(b,8978,'전 ');B=run(b,8977,'후 ') if want!='찾기' else {};b.close()
@@ -49,4 +50,4 @@ for k in A:
     d=ImageDraw.Draw(W);f=ImageFont.truetype(font,54) if font else None
     for x,t in ((20,'고치기 전'),(820,'고친 뒤'))[:2 if c else 1]:d.rectangle([x-8,14,x+240,92],fill='white');d.text((x,18),t,fill='#C0392B' if x<100 else '#1E8449',font=f)
     W.save(f'{out}/{k}_{i}.jpg',quality=90)
-print('오류',err[:6])
+print('오류',err[:6]);SV.kill()

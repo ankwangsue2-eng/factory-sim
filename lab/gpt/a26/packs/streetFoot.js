@@ -250,7 +250,7 @@ window.StreetFoot=(()=>{
   const M4=new T.Matrix4()
   function wear(actors){let n=0;const X=batch.matrices
    if(X)actors.forEach((a,j)=>{if(!a.helmet26||n>=24)return;const h=j*288+24,s=a.stature/ (hypot(X[h+1],X[h+5],X[h+9])||1),e=X.subarray(h,h+12),u=.105*a.stature,k=hypot(e[1],e[5],e[9])||1,w=-.002
-    M4.set(e[0]*s,e[1]*s,e[2]*s*1.1,e[3]+e[1]/k*u+e[2]*w,e[4]*s,e[5]*s,e[6]*s*1.1,e[7]+e[5]/k*u+e[6]*w,e[8]*s,e[9]*s,e[10]*s*1.1,e[11]+e[9]/k*u+e[10]*w,0,0,0,1);hats.setMatrixAt(n++,M4)})
+    M4.set(e[0]*s*1.05,e[1]*s*1.13,e[2]*s*1.13,e[3]+e[1]/k*u+e[2]*w,e[4]*s*1.05,e[5]*s*1.13,e[6]*s*1.13,e[7]+e[5]/k*u+e[6]*w,e[8]*s*1.05,e[9]*s*1.13,e[10]*s*1.13,e[11]+e[9]/k*u+e[10]*w,0,0,0,1);hats.setMatrixAt(n++,M4)})
    hats.count=n;hats.visible=n>0;if(n)hats.instanceMatrix.needsUpdate=true;return n}
   function update(dt,fr,size,target,day){
    if(frame!==sim.frame){

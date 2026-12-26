@@ -15,7 +15,7 @@ with sync_playwright() as w:
       Life20.advance(1/30);R?.frame(s.clock);if(i%8)continue
       const list=Occupied26.list();n.칸=list.length
       // 표시등 색(그려진 재질)과, 문 안에 있는 사람(방문 자료의 사람 자리)을 따로 읽어 견줌
-      if(R)for(const d of R.doors.values()){if(!d.lamp)continue;const on=red(d.lamp.material),who=[...R.jobs].some(j=>j.a.wc33?.hide&&d.v<.02&&(d.main?j.gate===d&&!j.d:j.d===d))||!!d.on26&&!!Occupied26.list().find(q=>q.d33===d&&Occupied26.who(q));if(on)n.빨강++;if(on&&!who)n.사람없는빨강++;if(!on&&who)n.사람있는초록++}
+      if(R)for(const d of R.doors.values()){if(!d.lamp)continue;const on=red(d.lamp.material),who=[...R.jobs].some(j=>j.a.wc33?.hide&&d.v<.02&&(d.main?j.gate===d&&!j.d:j.d===d))||!!d.on26&&!!Occupied26.list().find(q=>q.d33===d&&Occupied26.who(q));if(on)n.빨강++;const miss=on===who?0:(d.miss26||0)+1;d.miss26=miss;if(miss>=2)n[on?'사람없는빨강':'사람있는초록']++}/* 0.27초 넘게 어긋날 때만: 잠그고 푸는 바로 그 순간은 뺌 */
       for(const q of list){if(q.d33||!q.lamps.length)continue;const on=q.on,who=q.native?!!R&&[...R.jobs].some(j=>j.a.wc33?.hide&&j.gate.native===q.native&&j.gate.locked):s.active.some(a=>a.f===fr&&a.rx-260>q.rect[0]+.1&&a.rx-260<q.rect[2]-.1&&18-a.ry>q.rect[1]+.1&&18-a.ry<q.rect[3]-.1);if(on)n.빨강++;if(q.native&&on&&!who)n.사람없는빨강++;if(!on&&who)n.사람있는초록++}
       for(const j of R?.jobs||[])seen.add(j.a.id)
       for(const a of s.active)if(a.f===fr&&!a.kid6){const g=fr.nav.privyAt(a.rx,a.ry);if(g){const k=(s.sexOf(a)||a.role)+'→'+g;n.화장실사람[k]=(n.화장실사람[k]||0)+1}}}n.손님방문=seen.size;return n}""");print(f,r,flush=True);bad+=r['사람있는초록']+r['사람없는빨강']

@@ -1,7 +1,7 @@
 # 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-sh tools/people_long.sh 4F 1F 14F
-sh tools/people_long.sh 2F 9F 13F B2
-sh tools/people_long.sh 3F 16F 6F
-sh tools/people_long.sh 5F 8F 12F 17F
-sh tools/people_long.sh 10F 11F 15F 7F
-sh tools/people_long.sh B1
+python3 tools/people_compare.py out/compare 화장실
+python3 tools/people_compare.py out/compare 인도 292
+python3 tools/people_wc.py out/wc 17F 1F 6F
+python3 tools/people_wc.py out/wc 14F B1
+python3 tools/people_street.py out/street 오토바이섬; WHO=1 python3 tools/pose_look.py out/spot '안내대@1F@300,0,16,.5,.7,7' '안내대뒤@1F@300,0,16,3.6,.7,7' '지하원형@B1@308,0,-10,.5,.7,7' '지하원형뒤@B1@308,0,-10,3.6,.7,7'
+python3 tools/home_check.py 2F > out/home.txt 2>&1
