@@ -15,7 +15,7 @@ const FILL=[[240,.03],[480,.05],[540,.10],[630,.30],[720,1],[1080,1],[1170,.80],
 function hourly(m){let i=1;while(i<FILL.length-1&&FILL[i][0]<m)i++;const [a,p]=FILL[i-1],[b,q]=FILL[i];return {m,fill:p+(q-p)*min(1,max(0,(m-a)/(b-a))),rush:m>=1200&&m<1250,shut:m>=1200&&m<1250||m>=1425||m<480}}
 let now38=null,sent38=-9;const ears38=new Set()
 // day33 시계가 부름. jump = 시계로 시각을 건너뜀 → 그 시각 모습으로 바로. 흐를 때는 차가 몰고 나가고 들어와서만 바뀜
-function clock(m,jump){if(!day38)return;now38=hourly(m);if(!jump&&abs(m-sent38)<.5)return;sent38=m;if(worker)worker.postMessage({clock:now38,jump:!!jump});window.Street26?.sim?.setHour?.(m/60);for(const f of ears38)f(now38,!!jump)}
+function clock(m,jump){if(!day38)return;now38=hourly(m);if(!jump&&abs(m-sent38)<.5)return;sent38=m;if(worker)worker.postMessage({clock:now38,jump:!!jump});const road=window.Street26?.sim;if(road?.setHour){road.setHour(m/60);if(jump)road.thin()}for(const f of ears38)f(now38,!!jump)}
 let head=null,tex={},lay=[],loading=null,carsOf={}
 const gz=async n=>{const r=await fetch('packs/cars26/'+n+'.bin?v='+(globalThis.packV26?.('cars26/'+n+'.bin')||V));if(!r.ok)throw Error('차 자료 '+n);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 // 묶음 풀기: 자리별 차이값 → 꼭짓점 낱말 두 개 → 세모 조각(빈 자리는 0 = 넓이 없는 세모)

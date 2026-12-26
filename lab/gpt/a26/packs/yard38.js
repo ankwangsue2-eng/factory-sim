@@ -154,11 +154,11 @@ G.Yard38={core,
   const view=q=>{const f=ANSStreet.fleet[q.c.key],o=q.seen38??={id:'y'+q.id,key:q.c.key,paint:q.c.code,front:f[0],rear:f[1],length:f[0]+f[1],width:f[2],trunk:0,pitch:0,doors:{},lights:{}},blink=q.wait>0&&q.s<.3
    Object.assign(o,{x:q.x,y:Y,z:q.z,yaw:q.yaw,steer:Math.atan((q.k||0)*f[3]),roll:q.dist/f[4]});Object.assign(o.lights,{brake:q.brake,reverse:q.g0<0&&q.v>0,left:blink||q.k>.12,right:blink||q.k<-.12||q.out&&q.z>60,hazard:false});return o}
   const api={core:Y1,get moving(){return Y1.moving.map(view)},
-   tick(dt,fr){const m=G.Day33?.minute??900,now=performance.now();if(now-lastDraw>2500&&lastDraw)api.jump(m);lastDraw=now;Y1.minute=m
+   tick(dt,fr){const m=G.Day33?.minute??900,now=performance.now();if(now-lastDraw>15000&&lastDraw)api.jump(m);lastDraw=now;Y1.minute=m
     const S=fr&&(c=>c.x!==undefined&&!fr.intersectsSphere(new T.Sphere(new T.Vector3(c.x,1,c.z),3.4)))
     if(dt>0)Y1.tick(min(dt,.4),S);flush()
     let moved=false;for(const a of arms){const near=[...Y1.moving,...street.cars].some(q=>{const dx=q.x-a.cx,dz=q.z-a.cz,u=dx*a.hx+dz*a.hz,v=abs(dx*a.hz-dz*a.hx);return v<1.6&&u>-7.5&&u<3.4}),u=max(0,min(1,a.u+(near?dt/.9:-dt/1.2)));if(u!==a.u){a.u=u;moved=true}}if(moved)armDraw()},
    jump(m){Y1.jump(m);flush()}}
-  Y1.jump(G.Day33?.minute??900);flush();G.Cars26.onClock((h,j)=>{if(j)api.jump(h.m)})
+  st.home38=home;Y1.jump(G.Day33?.minute??900);flush();G.Cars26.onClock((h,j)=>{if(j)api.jump(h.m)})
   G.Yard38.live=api;return api}}
 })(typeof window==='object'?window:globalThis)

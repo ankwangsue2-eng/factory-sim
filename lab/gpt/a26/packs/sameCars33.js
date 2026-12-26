@@ -60,7 +60,7 @@ window.SameCars33=(()=>{
   if(!atlas)throw Error('정밀 차량 준비 전')
   // 전용 슬롯 1을 사용해, 앞바퀴를 복제하는 도로용 셰이더 분기를 통과하지 않는다.
   st.mat.uniforms.m1={value:atlas}
-  const fixed=moving?[...st.cars.values()].reduce((s,c)=>s+lists[c.type].length/2,0):512*largest
+  const fixed=moving?Math.ceil((st.home38||[...st.cars.values()]).reduce((s,c)=>s+lists[c.type].length/2,0)*(st.home38?1.15:1)):512*largest
   reserve(st.still,fixed)
   if(st.live!==st.still)reserve(st.live,moving||512*largest)
  }

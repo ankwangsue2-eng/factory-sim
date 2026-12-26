@@ -191,6 +191,7 @@ function create(opt={}){
   }
   function refresh(){
     rates(origin+time/3600,demand)
+    if(set&&(demand.hour>=21.5||demand.hour<6))demand.lane*=.77 // 밤 큰길은 한낮의 30% 안팎(광수 12/27)
     night=demand.hour<6.6||demand.hour>=18.2
     for(let i=1;i<8;i++)increments[i]=demand.lane*scale*dt/3600
     for(let i=0;i<8;i++)increments[8+i]=demand[byJob[i]]*scale*dt/3600
@@ -297,6 +298,11 @@ function create(opt={}){
     pose(c);return c
   }
   const yardIn=q=>{yardQueue.push(q)}
+  // 시계로 시각을 건너뛰면 큰길도 그 시각만큼만 남김. 지나가는 차만 덜어 냄
+  function thin(){
+    const goal=max(5,floor(44*demand.lane/225))
+    for(let i=cars.length-1;i>=0&&cars.length>goal;i--)if(cars[i].job==='through'&&cars[i].to<0&&cars[i].committed<0){cars.splice(i,1);history.left++}
+  }
   function allowMerge(){
     const c=releaseCar
     if(!c||c.lane!==-1)return
@@ -718,7 +724,7 @@ function create(opt={}){
     for(const c of cars)if(!Number.isFinite(c.x+c.y+c.z+c.yaw+c.steer+c.roll))errors.push('pose '+c.id)
     return {errors,vehicles:cars.length,walkers:walkers.length,phase:phases[stage],...history}
   }
-  const api={step,tick:step,setHour,signals,enqueueExit,yardExit,yardIn,reserve(n){capacity=max(1,full-n)},extendWalk,events,handoffs,cars,
+  const api={step,tick:step,setHour,signals,enqueueExit,yardExit,yardIn,thin,reserve(n){capacity=max(1,full-n)},extendWalk,events,handoffs,cars,
     vehicles:()=>cars,getCar:id=>cars.find(c=>c.id===id),walkers,stats:history,audit,
     get phase(){return phases[stage]},get hour(){return hour24(origin+time/3600)},
     get time(){return time},get frame(){return tick},get pendingExits(){return requested.length}}

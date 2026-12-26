@@ -1,5 +1,5 @@
 """차 사진(깃허브용): [Q='&cars38=0'] python3 tools/cars38_look.py <나올 폴더> <이름@층|밖@x,z,방향,각,넓이@분[+기다릴 초]>…
-분 = 그 시각으로 건너뜀(0 이면 안 건너뛰고 그대로 흘림). 세모·그리기 수, 차 수, 차끼리 겹침, 화면 오류를 글로 남김"""
+분 = 그 시각으로 건너뜀(0 이면 안 건너뛰고 그대로 흘림). f숫자 를 뒤에 붙이면 밖을 그 초만큼 빨리 흘린 뒤 찍음(예 1200+5f90). 세모·그리기 수, 차 수, 차끼리 겹침, 화면 오류를 글로 남김"""
 import sys,os,json
 from playwright.sync_api import sync_playwright
 out=sys.argv[1];os.makedirs(out,exist_ok=True);err=[];exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977')
@@ -13,11 +13,14 @@ with sync_playwright() as w:
   p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
   p.add_style_tag(content='.ui,.fv,nav,#clock38 .panel{display:none!important}output{opacity:0}');at='밖'
   for a in sys.argv[2:]:
-    n,f,q,m=a.split('@');x,z,ang,e,h=map(float,q.split(','));m,_,s=m.partition('+')
+    n,f,q,m=a.split('@');x,z,ang,e,h=map(float,q.split(','));m,_,s=m.partition('+');s,_,fast=s.partition('f')
     if f!=at:p.evaluate('async k=>{await enterFloor(k)}',f);at=f;p.wait_for_timeout(2500)
     if m!='0':p.evaluate('m=>{Day33.seek(m)}',int(m))
     y=p.evaluate('()=>readPose()[1]') if at!='밖' else 1
     p.evaluate("a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}",[x,y,z,ang,e,h]);p.wait_for_timeout(int(float(s or 9)*1000))
+    for _ in range(int(fast or 0)//5):
+      p.evaluate('()=>{const y=Yard38.live.core,s=Street26.sim;for(let i=0;i<50;i++){Day33.advance(.1);s.step(.12);y.minute=Day33.minute;y.tick(.12)}dirty=true}');p.wait_for_timeout(60)
+    if fast:p.wait_for_timeout(5000)
     p.screenshot(path=f'{out}/{n}.jpg',type='jpeg',quality=88);print(n,p.evaluate(STAT),flush=True)
   b.close()
 print('화면 오류',len(err),err[:8]);sys.exit(1 if err else 0)
