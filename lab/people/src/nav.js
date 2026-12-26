@@ -125,7 +125,7 @@ function buildNav(d,key){
    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++){
     let q=bins[j]
     for(let k=0;k<q.length;k++){
-      let a=q[k];if(a===self)continue
+      let a=q[k];if(a===self||self&&a.master===self)continue
       const t=dsq(a.x-x,a.y-y)
       if(t<best){best=t;out=a}
     }
