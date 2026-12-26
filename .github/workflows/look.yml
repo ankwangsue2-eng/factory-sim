@@ -27,7 +27,7 @@ jobs:
         with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install -q playwright pillow && (sudo apt-get update -qq; sudo apt-get install -y -qq fonts-noto-cjk) >/dev/null 2>&1 || true
+      - run: pip install -q playwright pillow numpy scipy scikit-image opencv-python-headless && (sudo apt-get update -qq; sudo apt-get install -y -qq fonts-noto-cjk) >/dev/null 2>&1 || true
       - env: {LINE: '${{ matrix.line }}', K: '${{ strategy.job-index }}'}
         run: |
           mkdir -p out; (cd lab/gpt && python3 -m http.server 8977 >/dev/null 2>&1 &)
