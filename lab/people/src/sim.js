@@ -1,0 +1,593 @@
+// The service station owns its FIFO, pager slots, staff and pass.
+// A transfer removes an ID from the source grid before it can enter the other.
+function simulation(D,P,count=420,seed=121921,audit=false){
+ const random=rng32(seed),any=v=>v[Math.floor(random()*v.length)]
+ const frames={},active=[],roster=[],stats={done:0,customers:new Set(),sales:0,face:0,offers:0,times:{},events:{},recent:[],transfer:{},swept:0,maxPhase:{},offices:{},passports:0,sample:[],replans:{},freeze:0,jump:0,wall:0,touch:0,over1:0,stall:0,peakWait:0,invalid:0,peakBodies:0,peakStep:0,held:0,pending:0,badId:0,visits:0}
+ let time=0,acc=0,step=0,roles=0,clock=0
+ const minute=P.minutesPerSecond,inc=(dict,key)=>dict[key]=(dict[key]||0)+1
+ const gTime=k=>{
+  let [l,m,h]=P.times[k],r=random()
+  return (r<(m-l)/(h-l)?l+Math.sqrt(r*(h-l)*(m-l)):h-Math.sqrt((1-r)*(h-l)*(h-m)))/minute
+ }
+ function record(k,dt){
+  let slot=stats.times[k]||(stats.times[k]={n:0,total:0,lo:Infinity,hi:0})
+  slot.n++;slot.total+=dt*minute;slot.lo=Math.min(slot.lo,dt*minute);slot.hi=Math.max(slot.hi,dt*minute)
+ }
+ for(let key of ['B1','1F']){
+   let p=P.floors[key],d=D[key],src={...d,items:d.items.concat(p.extras),chairs:d.chairs.concat(p.chairs)}
+   let nav=buildNav(src,key)
+   let f=frames[key]={key,nav,src,p,b:key==='B1',route:routing(nav),total:0,dirty:[],moves:[],jobs:[],pairs:[],line:[],shops:[],desks:[],open:[],returns:[],visits:[]}
+   for(let q of p.counters.flatMap(v=>[...v.queue,...v.wait,v.pickup,v.staff,v.home]).filter(Boolean).concat(p.desks.map(v=>v.staff))){
+     const j=nav.grid(q[0],q[1])
+     for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){
+       let i=nav.ids[j+y*nx+x];if(i<0)continue
+       const dd=dsq(nav.X[i]-q[0],nav.Y[i]-q[1])
+       if(dd<.3721)nav.cost[i]=Math.max(nav.cost[i],dd<.21?10:5)
+     }
+   }
+   f.shops=p.counters.map(o=>({...o,f,fifo:[],approach:0,waiting:[],ready:[],order:null,pass:null}))
+   f.desks=p.desks.map(o=>({...o,f}))
+   f.pairs=p.pairs.map(pair=>({pair,list:[]}))
+   f.open=p.seats.map(q=>({q}));f.returns=p.returns.map(q=>{
+     let line=[q]
+     for(let j=1;j<P.returnCapacity;j++){
+        let z=q[1]-.76*j*Math.cos(q[2])
+        if(!nav.free(q[0],z,.285)||!nav.line(q[0],q[1],q[0],z,.269))break
+        line.push([q[0],z,q[2],-1])
+     }
+     return {q,fifo:[],line}
+   })
+   f.visits=p.look.map(q=>({q}));f.moves=p.portals.map(o=>({...o,f}))
+   register6(f)
+ }
+ function spawn(a,f,p){
+   a.floor=f.key;a.f=f;f.total++;a.a=a.pa=a.ra=p[2];a.x=a.px=a.rx=p[0];a.y=a.py=a.ry=p[1]
+   a.chair=p[3]??-1;a.exitChair=-1;a.foot=null;a.four=null;a.pull4=null;a.motion4=null;a.actor4=null;a.goal=null;a.frozen=a.blocked=0;a.walk=0
+   f.nav.insert(a)
+ }
+ function make(f,role,q,s){
+   let a={id:roster.length+1,role,shop:s?.id,station:s,pose:10,blend:1,state:'idle',due:Infinity,side:1,target:null,goal:null,task:null,seatH:.451}
+   dress(a,role,role==='chef'?'C':role==='server'?'B':'A',random)
+   spawn(a,f,q)
+   active.push(a);roster.push(a)
+   return a
+ }
+ function go(a,to,p,pose=10){
+   if(!p)throw Error(to+' missing')
+   a.state=to;a.goal=p;a.due=Infinity;a.pose=pose;a.target=null;a.best=Infinity;a.via=null;a.field=null
+   a.frozen=a.blocked=a.tryAt=0;a.depart=time;a.blend=1
+   if(a.chair<0&&p[3]>=0)a.chair=p[3]
+ }
+ function stop(a,k,pose=10,dt=null){
+   a.state=k;a.pose=pose;a.target=null;a.blend=1;a.goal=null;a.field=null;a.since=time
+   a.due=dt===null?Infinity:time+dt
+ }
+ function timed(a,k,pose,staff){
+   let s=gTime(k)
+   stop(a,k,pose,s);a.record=k
+   if(staff){
+     inc(stats.offices,staff.shop+'/'+k)
+     a.a=Math.atan2(staff.x-a.x,staff.y-a.y);staff.a=a.a+PI
+     let mid=[(a.x+staff.x)*.5,(a.y+staff.y)*.5,1.105]
+     let hand=['pay','bag','pickup'].includes(k)
+     stop(staff,'at_'+k,hand?(k==='pay'?20:12):15,s)
+     if(hand){
+      staff.target=a.target=mid
+      let x=staff.x-a.x,y=staff.y-a.y
+      stats.offers++
+      if(Math.cos(a.a-staff.a)<-.98&&(Math.sin(a.a)*x+Math.cos(a.a)*y)>.48&&Math.hypot(x,y)<1.76)stats.face++
+     }
+   }
+ }
+ function idleStaff(a){
+  stop(a,a.role==='chef'?'cook':'ready',a.role==='chef'?17:10)
+ }
+ function freeSlot(arr,nav,x,y,range=0,filter=null){
+   if(!arr.length)return null
+   let start=Math.floor(random()*arr.length),best=null,score=1e9
+   for(let i=0;i<arr.length;i++){
+     let v=arr[(start+i)%arr.length],p=v.q||v.seat||v
+     if(v.owner||filter&&!filter(v)||nav.near(p[0],p[1],null,.56))continue
+     if(!range)return v
+     let s=dsq(p[0]-x,p[1]-y)+random()*range
+     if(s<score){best=v;score=s}
+   }
+   return best
+ }
+ function book(a,v){a.slot=v;v.owner=a}
+ function release(a){if(a.slot){a.slot.owner=null;a.slot=null}}
+ function leaveChair(a){
+   if(a.chair>=0){a.exitChair=a.chair}
+ }
+ function walk(a){
+   let v=freeSlot(a.f.p.walk,a.f.nav,a.x,a.y,115, q=>dsq(q[0]-a.x,q[1]-a.y)>10)
+   if(!v){stop(a,'rest',10,.75+random());return}
+   book(a,v);go(a,'stroll',v,a.hasBag?21:10)
+ }
+ function look(a){
+  let v=freeSlot(a.f.visits,a.f.nav,a.x,a.y,100,q=>dsq(q.q[0]-a.x,q.q[1]-a.y)>1.7)
+  if(!v)return false
+  book(a,v);go(a,'browse',v.q);return true
+ }
+ function consult(a){
+   let v=freeSlot(a.f.desks,a.f.nav,a.x,a.y,260)
+   if(!v)return false
+   book(a,v);go(a,'fitting',v.seat);return true
+ }
+ function chat(a){
+   let f=a.f
+   let s=f.pairs.find(t=>t.list.length===1&&t.list[0]!==a&&dsq(t.pair[1][0]-a.x,t.pair[1][1]-a.y)<310)
+   if(!s)s=f.pairs.find(t=>!t.list.length&&dsq(t.pair[0][0]-a.x,t.pair[0][1]-a.y)<260)
+   if(!s)return false
+   a.pair=s;go(a,'meet',s.pair[s.list.length]);s.list.push(a);return true
+ }
+ function queue(a,force){
+   if(P.schedule==='day'&&((P.open+time*minute)%1440<P.open||(P.open+time*minute)%1440>=P.last))return false
+   let s=force,best=1e6
+   if(!s)for(let o of a.f.shops){
+     if(o.fifo.length+o.approach>=o.queue.length)continue
+     let p=o.queue[o.fifo.length],q=Math.hypot(p[0]-a.x,p[1]-a.y)+(o.fifo.length+o.approach)*3.2+random()*14
+     if(q<best){s=o;best=q}
+   }
+   if(!s)return false
+   a.s=s;a.phaseJob=0;a.hasBag=false;a.chain=1
+   s.approach++;go(a,'approach',s.queue.at(-1))
+   return true
+ }
+ function nextInLine(s){
+   for(let i=0;i<s.fifo.length;i++){
+    let a=s.fifo[i];if(a===s.order)continue
+    let v=s.queue[i]
+    if(a.goal===v||dsq(v[0]-a.x,v[1]-a.y)<1e-9&&a.state==='line')continue
+    go(a,'queue',v)
+   }
+ }
+ function lineTick(s){
+   let a=s.fifo[0]
+   if(!s.order&&a?.state==='line'&&(!s.f.b||s.wait.some(p=>!p.owner))){
+     s.order=a
+     let k=s.sequence[0]
+     timed(a,k,k==='pay'?13:15,s.cash)
+   }
+   if(!s.pass&&s.ready.length){
+     let a=s.pass=s.ready.shift()
+     release(a);go(a,'collect',s.pickup)
+   }
+ }
+ function checkOut(a){
+   let s=a.s
+   s.order=null;s.fifo.shift();nextInLine(s)
+   if(!s.f.b){
+    a.hasBag=a.state==='bag';if(a.hasBag)stats.sales++
+    a.s=null;a.chain=0;return decide(a,'sold')
+   }
+   a.chain|=4
+   let q=s.wait.find(p=>!p.owner)
+   if(!q)throw Error('reserved pager lost')
+   book(a,q);go(a,'findBell',q)
+ }
+ function findSeat(a){
+  let v=freeSlot(a.f.open,a.f.nav,a.x,a.y,380)
+  if(!v){stop(a,'seatWait',14,1);return}
+  book(a,v);go(a,'toSeat',v.q,14)
+ }
+ function rackLine(o){
+  o.fifo.forEach((a,i)=>{
+    if(a.state==='giveBack')return
+    let q=o.line[i]
+    if(a.goal===q||a.state==='rackWait'&&dsq(a.x-q[0],a.y-q[1])<1e-8)return
+    go(a,'return',q,14)
+  })
+ }
+ function returnTray(a){
+   let inSeat=a.chair>=0&&a.exitChair<0
+   stop(a,'returnWait',inSeat?11:14)
+   a.f.dirty.push(a)
+ }
+ function dispatch(f){
+  // Wait at the reserved seat until an actual tray-return position is free.
+  // FIFO prevents one customer losing out on repeated random retries.
+  while(f.dirty.length){
+   let a=f.dirty[0],best=1e6,rack=null
+   for(let o of f.returns){
+    if(o.fifo.length>=o.line.length)continue
+    let q=o.line[o.fifo.length]
+    let score=Math.hypot(q[0]-a.x,q[1]-a.y)+2.8*o.fifo.length
+    if(score<best){best=score;rack=o}
+   }
+   if(!rack)return
+   f.dirty.shift()
+   if(a.slot){
+    if(random()<.8)requestService(a,'clean')
+    leaveChair(a);release(a)
+   }
+   a.rack=rack;rack.fifo.push(a);rackLine(rack)
+  }
+ }
+ function requestService(a,kind){
+   let f=a.f,seat=a.slot.q
+   let node=f.route.anchor(seat),q=[f.nav.X[node],f.nav.Y[node],0,-1]
+   if(sq(q,seat)<.55**2)return
+   q[2]=Math.atan2(seat[0]-q[0],seat[1]-q[1])
+   if(f.jobs.length<24)f.jobs.push({q,seat,kind,for:a.id,deadline:time+(kind==='clean'?66:32)})
+ }
+ function serverTick(a){
+   let f=a.f,s=a.station
+   while(f.jobs.length){
+     let j=f.jobs.shift()
+     if(time>j.deadline||j.kind==='serve'&&roster[j.for-1].state!=='eat')continue
+     if(f.nav.near(j.q[0],j.q[1],a,.55))continue
+     a.job=j;go(a,'serverWalk',j.q,j.kind==='serve'?14:10);return
+   }
+   if(dsq(a.x-s.home[0],a.y-s.home[1])>.1)go(a,'home',s.home)
+   else stop(a,'idle',17,1+random()*2)
+ }
+ function transfer(a,main,port){
+  let f=a.f,opts=f.moves.filter(q=>(q.type==='main')===main&& !q.owner)
+  let best=Infinity,v=port
+  if(!v)for(let q of opts){
+    let k=dsq(a.x-q.out[0],a.y-q.out[1])+240*random()
+    if(k<best){best=k;v=q}
+  }
+  if(!v||v.owner)return false
+  book(a,v);go(a,'gate',v.out,a.hasBag?21:10);return true
+ }
+ function ride(a){
+   let f=a.f,q=a.slot,main=q.type==='main'
+   a.transit={from:f.key,port:q.id,type:q.type,to:main?f.key:f.b?'1F':'B1',id:a.id}
+   release(a);f.nav.remove(a);f.total--;a.floor=main?'OUT':'MOVE';a.f=null
+   stop(a,main?'outside':'ride',10,gTime(main?'outside':'ride'))
+   inc(stats.events,'depart_'+q.type)
+ }
+ function enter(a){
+   let t=a.transit,f=frames[t.to],q=f.moves.find(q=>q.id===t.port),p=q.into
+   if(f.nav.near(p[0],p[1],null,.705)){a.due=time+STEP;return}
+   if(t.id!==a.id||a.park)stats.badId++
+   spawn(a,f,p)
+   inc(stats.transfer,t.from+'>'+t.to+' '+t.type)
+   stats.recent.unshift([a.id,t.port,t.from,t.to,time]);stats.recent.length=Math.min(stats.recent.length,12)
+   if(stats.sample.length<30)stats.sample.push([a.id,t.port,t.from,t.to,time])
+   a.transit=null;a.chain=0;a.hasBag=false
+   if(f.b&&queue(a))return
+   walk(a)
+ }
+ function decide(a,why){
+   release(a)
+   let f=a.f,r=random(),quota=(f.total-f.staff)/count,rate=clamp(.17+(quota-.5)*1.2,.02,.55)
+   if(why!=='arrive'&&r<rate&&transfer(a,false))return
+   if(!f.b&&random()<(why==='sold'?.25:.08)&&transfer(a,true))return
+   if(random()<.15&&chat(a))return
+   if(f.b){
+     if(why!=='meal'&&random()<.64&&queue(a))return
+   }else{
+     if(random()<.19&&consult(a))return
+     if(why!=='sold'&&random()<(why==='look'?.63:.30)&&queue(a))return
+     if(random()<.74&&look(a))return
+   }
+   walk(a)
+ }
+ function arrive(a){
+   let last=a.state
+   a.a=a.goal[2];a.goal=null;a.field=null;a.via=null;a.blocked=a.frozen=0;a.pivotX=null;a.yielding=0
+   let s=a.s
+   switch(last){
+    case 'approach':
+      s.approach--;go(a,'queue',s.queue[s.fifo.length]);s.fifo.push(a);break
+    case 'queue':stop(a,'line');break
+    case 'findBell':timed(a,'bell',19);break
+    case 'collect':timed(a,'pickup',20,s.cook);break
+    case 'toSeat':
+     timed(a,'eat',18);a.chain|=32
+     if(random()<.34)requestService(a,'serve');break
+    case 'return':if(a.rack.fifo[0]===a)timed(a,'giveBack',14);else stop(a,'rackWait',14);break
+    case 'meet':
+     stop(a,'waitPair',10,11)
+     if(a.pair.list.length===2&&a.pair.list.every(v=>v.state==='waitPair')){
+       let [u,v]=a.pair.list,dt=gTime('chat')
+       for(let m of [u,v]){stop(m,'chat',15,dt);m.record='chat'}
+     }
+     break
+    case 'browse':timed(a,'look',19);break
+    case 'fitting':timed(a,'consult',11,a.slot.agent);break
+    case 'stroll':timed(a,'view',10);break
+    case 'gate':ride(a);break
+    case 'serverWalk':{
+     let k=a.job.kind
+     if(k==='serve'&&roster[a.job.for-1].state!=='eat')return serverTick(a)
+     if(k==='clean'&&a.f.nav.near(a.job.seat[0],a.job.seat[1],a,.44))return serverTick(a)
+     timed(a,k,k==='serve'?12:17)
+     if(k==='serve')a.target=[a.job.seat[0],a.job.seat[1],.94]
+     break
+    }
+    case 'home':stop(a,'idle',17,.4+random());break
+    default:throw Error('unknown destination '+last)
+   }
+ }
+ function split(a){
+  if(!a.pair)return
+  let pair=a.pair;pair.list=pair.list.filter(b=>b!==a);a.pair=null
+  let b=pair.list[0]
+  if(b&&b.state!=='chat'){b.pair=null;pair.list=[];walk(b)}
+ }
+ function finished(a){
+   let s=a.s,k=a.state
+   if(a.record===k){record(k,time-a.since);a.record=null}
+   inc(stats.events,k)
+   if(k==='ride'||k==='outside')return enter(a)
+   if(a.role==='server')return serverTick(a)
+   if(a.role!=='guest')return idleStaff(a)
+   switch(k){
+    case 'order':a.chain|=2;return timed(a,s.sequence[1],13,s.cash)
+    case 'pay':if(!s.f.b)return timed(a,s.sequence[1],20,s.cash)
+    case 'bag':case 'help':return checkOut(a)
+    case 'bell':a.chain|=8;s.ready.push(a);return stop(a,'passWait',19)
+    case 'pickup':a.chain|=16;s.pass=null;a.s=null;return findSeat(a)
+    case 'seatWait':return findSeat(a)
+    case 'eat':return returnTray(a)
+    case 'giveBack':a.rack.fifo.shift();rackLine(a.rack);a.rack=null;if(a.chain===63){stats.done++;stats.customers.add(a.id)}
+       a.chain=0;return decide(a,'meal')
+    case 'consult':leaveChair(a);break
+    case 'waitPair':case 'chat':split(a);break
+   }
+   decide(a,k)
+ }
+ // A changed intention releases its resources. Log these separately from stalls.
+ function retry(a){
+   let k=a.state,s=a.s
+   inc(stats.replans,k)
+   if(k==='approach'){s.approach--;a.s=null;a.chain=0}
+   if(k==='queue'){s.fifo=s.fifo.filter(b=>b!==a);nextInLine(s);a.s=null;a.chain=0}
+   if(k==='meet')split(a)
+   if(k==='fitting'||k==='toSeat')leaveChair(a)
+   if(k==='collect'){return go(a,'collect',s.pickup)}
+   if(k==='findBell'){return timed(a,'bell',19)}
+   release(a)
+   if(k==='return'){let o=a.rack,place=o.fifo.indexOf(a);o.fifo.splice(place,1);rackLine(o);a.rack=null}
+   if(k==='return')return returnTray(a)
+   if(k==='toSeat'){
+     if(a.chair>=0&&a.f.nav.free(a.x,a.y,.26)){a.chair=a.exitChair=-1}
+     if(a.chair<0)return findSeat(a)
+   }
+   if(a.role==='server')return serverTick(a)
+   walk(a)
+ }
+ function tick(){
+   time=(++step)*STEP
+   for(let a of active){
+    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair
+    if(a.goal){
+      if(a.state==='findBell'&&a.blocked>.375&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.1225||a.state==='approach'&&dsq(a.x-a.goal[0],a.y-a.goal[1])<7.84||a.f.route.move(a))arrive(a)
+      else{
+        if(a.frozen>stats.freeze)stats.freeze=a.frozen
+        if(a.frozen===10)stats.stall++
+        if(a.blocked>6.75||a.frozen>3.25)retry(a)
+      }
+    }else if(a.due<=time)finished(a)
+   }
+   for(let f of [frames.B1,frames['1F']]){
+    for(let o of f.shops)lineTick(o)
+    if(f.b)dispatch(f)
+    stats.peakBodies=Math.max(stats.peakBodies,f.total)
+   }
+   if(step%8===0)numeric()
+   else if(frames.B1.total!==ledger.B1.total||frames['1F'].total!==ledger['1F'].total)numeric(false)
+   if(audit)check()
+ }
+ function check(){
+   let nb=0,nf=0
+   for(let a of active){
+     if(!a.f){if(a.park)stats.badId++;continue}
+     stats.visits++
+     if(a.f.b)nb++;else nf++
+     let n=a.f.nav
+     let delta=Math.hypot(a.px-a.x,a.py-a.y)
+     stats.peakStep=Math.max(delta,stats.peakStep)
+     if(!Number.isFinite(delta)||delta>.168)stats.jump++
+     if(!n.free(a.x,a.y,.25,a.chair)||!n.free((a.px+a.x)/2,(a.py+a.y)/2,.25,a.prevChair>=0?a.prevChair:a.chair)){if(stats.wall<3)console.log("wall",a.id,a.state,a.chair,a.prevChair,a.x,a.y,a.px,a.py);stats.wall++}
+     if(delta>0){
+       let h=n.bin(a.x,a.y)
+       for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){
+         let bin=n.bins[j]
+         for(let o of bin){
+          if(a===o||dsq(a.x-o.x,a.y-o.y)>.67)continue
+          const x=a.px-o.px,y=a.py-o.py,dx=a.x-o.x-x,dy=a.y-o.y-y
+          let t=clamp(-(x*dx+y*dy)/Math.max(1e-9,dx*dx+dy*dy))
+          if(dsq(x+t*dx,y+t*dy)<.25){if(stats.swept<2)console.log('sweep',a.id,o.id,a.state,o.state,Math.hypot(x,y),Math.hypot(a.x-o.x,a.y-o.y));stats.swept++}
+         }
+       }
+     }
+     if(n.near(a.x,a.y,a,.5)){stats.touch++;a.hit=(a.hit||0)+1;if(a.hit===9)stats.over1++}else a.hit=0
+     if(a.role==='guest'){
+       if(a.waitMode!==a.state){a.waitMode=a.state;a.waitClock=time}
+       stats.maxPhase[a.state]=Math.max(stats.maxPhase[a.state]||0,time-a.waitClock)
+       if(!a.origin||a.origin[2]!==a.floor||dsq(a.x-a.origin[0],a.y-a.origin[1])>.07)a.origin=[a.x,a.y,a.floor,time]
+       if(time-a.origin[3]>stats.held){stats.held=time-a.origin[3];stats.heldReason=[a.id,a.state,a.floor]}
+       if(['returnWait','passWait','rackWait','line'].includes(a.state)){
+         if(!a.waiting)a.waiting=time
+         if(time-a.waiting>stats.pending){stats.pending=time-a.waiting;stats.pendingReason=[a.id,a.state,a.floor]}
+       }else a.waiting=0
+     }
+     if(a.goal){
+       if(!a.lock||dsq(a.x-a.lock[0],a.y-a.lock[1])>.15)a.lock=[a.x,a.y,time]
+       if(time-a.lock[2]===30){stats.invalid++;if(audit===2&&stats.invalid<8)console.log('lock',a.id,a.state,a.x,a.y,a.goal.slice(0,2))}
+       stats.peakWait=Math.max(stats.peakWait,time-a.lock[2])
+     }else a.lock=null
+   }
+   if(step%8===0){
+    stats.passports++
+    if(new Set(roster.map(a=>a.floor).filter(k=>k!=='MOVE'&&k!=='OUT')).size!==22||new Set(roster.map(a=>a.id)).size!==3000||roster.some(a=>!a.floor)||Object.values(ledger).reduce((n,e)=>n+e.total,0)!==3000)stats.badId++
+   }
+   if(nb!==frames.B1.total||nf!==frames['1F'].total||roster.length!==3000)stats.badId++
+ }
+ const ledger={},activities=['walk','shop','look','rest','pay','work','eat']
+ function numeric(update=true){
+   for(let k in ledger){ledger[k].total=0;ledger[k].tasks={}}
+   for(let a of roster){
+     let m=ledger[a.floor]||(ledger[a.floor]={total:0,tasks:{}})
+     if(update&&a.number&&time>=a.next){a.state=a.role==='staff'?'work':any(activities);a.next=time+3+random()*47}
+     m.total++;inc(m.tasks,a.state)
+   }
+ }
+ function init(){
+   for(let f of Object.values(frames)){
+    for(let s of f.shops){
+      s.cash=make(f,s.id==='INFO'?'guide':'cash',s.staff,s);idleStaff(s.cash)
+      if(f.b){
+       s.cook=make(f,'chef',s.chef,s);idleStaff(s.cook)
+       s.server=make(f,'server',s.home,s);s.server.due=2+random()*5
+      }
+    }
+    for(let s of f.desks){s.agent=make(f,'beauty',s.staff,s);idleStaff(s.agent)}
+    f.staff=f.total
+   }
+   roles=active.length
+   for(let f of Object.values(frames)){
+    const target=f.b?Math.round(count*.53):count-Math.round(count*.53)
+    let left=target,guest=(q)=>{left--;return make(f,'guest',q)}
+    for(let s of f.shops){
+     let k=(count<100?+(s===f.shops[0])*2+1:f.b?3+~~(random()*3):s.id==='B5'?5:1+~~(random()*4))
+     for(let i=0;i<Math.min(s.queue.length,k)&&left>0;i++){
+      let a=guest(s.queue[i]);a.s=s;s.fifo.push(a);a.chain=1;stop(a,'line')
+     }
+     lineTick(s)
+    }
+    if(count>=100){
+     for(let s of f.desks){
+      let a=guest(s.seat);book(a,s);timed(a,'consult',11,s.agent);a.preseated=true
+     }
+     for(let o of f.pairs.slice(0,f.b?7:12)){
+      let dt=.1+gTime('chat')
+      for(let p of o.pair){let a=guest(p);o.list.push(a);a.pair=o;stop(a,'chat',15,dt)}
+     }
+     let full=f.b?f.open:f.visits,slots=Math.floor(target*(f.b?.42:.35))
+     for(let j=0;j<slots&&left>0;j++){
+       let v=freeSlot(full,f.nav,0,0);if(!v)break
+       let a=guest(v.q);book(a,v)
+       if(f.b){stop(a,'eat',18,3+random()*gTime('eat'));a.since=-1}
+       else stop(a,'look',19,.25+random()*gTime('look'))
+     }
+    }
+    for(let portal of f.moves){
+      if(left<=0)break
+      let a=guest(portal.into);walk(a)
+    }
+    while(left>0){
+      let i=~~(random()*f.nav.N),x=f.nav.X[i],y=f.nav.Y[i]
+      if(!f.nav.free(x,y,.39)||f.nav.near(x,y,null,.84))continue
+      let a=guest([x,y,random()*TAU]);decide(a,'arrive')
+    }
+   }
+   let others=['B5','B4','B3','B2',...Array.from({length:16},(_,i)=>(i+2)+'F')]
+   while(roster.length<3000){
+    let id=roster.length+1
+    roster.push({id,floor:others[(id+Math.floor(id/others.length))%others.length],number:true,role:id%10?'guest':'staff',state:'',next:0})
+   }
+   numeric()
+ }
+ function interpolate(f,dt,alpha){
+   for(let a of active){
+    if(a.f!==f)continue
+    let x=lerp(a.px,a.x,alpha),y=lerp(a.py,a.y,alpha)
+    // The logical timetable is untouched. Begin rising before the reservation
+    // expires. No incoming queue state can zero a partly seated pose.
+    const seated=a.state==='eat'||a.state==='consult'
+    // Two independent timelines: flex the spine before loading/unloading the seat.
+    // One timer drives both feet, hip, arms, head and the visual chair offset.
+    const arrival=seated?(a.since<0||a.preseated&&a.since===0?99:Math.max(0,clock-a.since)):99
+    const leftSeat=seated?Math.max(0,a.due-clock):99
+    const down=ramp4((arrival-.043)/1.12),up=ramp4((leftSeat-.126)/1.37)
+    const sit=seated?Math.min(down,up):0
+    const foldDown=ease4(arrival/.55)*ease4((1.18-arrival)/.55)
+    const foldUp=ease4((1.64-leftSeat)/.535)*ease4((leftSeat-.06)/1.022)
+    a.fold5=seated?Math.max(foldDown,foldUp):0
+    a.free5=seated?Math.max(ease4((1.31-arrival)/.42),ease4((1.88-leftSeat)/.38)):0
+    a.left6=leftSeat;a.lift5=seated&&leftSeat<1.65
+    a.exit5=seated?foldUp:0
+    a.back5=seated?foldDown:0
+    if(!a.motion4||dt>.32||clock-a.motion4.t>.32)a.sit4=sit
+    else a.sit4+=clamp(sit-a.sit4,-1.14*dt,1.10*dt)
+    if(a.state==='returnWait'&&a.sit4<.01)a.pose=14
+    // A physical chair cannot share the standing footprint. Only the visual
+    // path ducks around its edge. The booked anchor and business clock stay put.
+    let j=a.chair>=0?a.chair:a.pull4?.index
+    if(j>=0){
+       let q=f.src.chairs[j],si=Math.sin(q[2]),co=Math.cos(q[2])
+       let dx=x-q[0],dz=y-q[1],edge=dx*co-dz*si,back=-dx*si-dz*co
+       let distance=Math.hypot(dx,dz)
+       if(distance<1.01){
+         if(!a.pull4||a.pull4.index!==j)a.pull4={index:j,side:edge<0?-1:1}
+         const o=a.pull4,s=a.sit4
+         if(seated&&s>.95)o.side=0
+         if(!o.side&&!seated&&a.goal)o.side=(a.goal[0]-x)*co-(a.goal[1]-y)*si<0?-1:1
+         const away=ease4((1.01-distance)/.33)
+         const side=o.side*away*ease4((.74-s)/.68)
+         const lateral=-side*.115
+         const depth=away*(.032+.36*ease4((.91-s)/.68))
+         o.dx=co*lateral-si*depth;o.dz=-si*lateral-co*depth
+         const around=f.b?side*ease4((back-.067)/.25)*Math.max(0,.19-Math.abs(edge))*ease4((edge*o.side+.12)/.12):0
+         x+=co*around;y-=si*around
+       }else a.pull4=null
+    }
+    updateMotion(a,x,y,dt,alpha,clock)
+    const c=a.motion4
+    const mode=beat6(a,clock)
+    if(a.state==='serve'&&a.job){
+       const guest=roster[a.job.for-1]
+       if(!guest.service6||guest.service6.start!==a.since)
+         guest.service6={start:a.since,end:a.due+.35,who:a}
+    }
+    if(c.mode!==mode){
+      c.poseStart=clock
+      c.duration=mode===22||mode===19?.25:mode===18||mode===16?.4:.30
+      if(!c.channels){
+        c.channels=Float64Array.from(poses[mode].flat())
+        c.from=c.channels.slice()
+      }else c.from.set(c.channels)
+      c.mode=mode
+    }
+    a.pose=mode
+    const t=ease4((clock-c.poseStart)/c.duration)
+    if(c.lastMix!==1||t!==1){
+      const p=poses[mode]
+      for(let j=4;j<16;j++)c.channels[j]=lerp(c.from[j],p[j>>2][j&3],t)
+    }
+    c.lastMix=t
+    if(a.target){
+       const dur=Math.max(.01,a.due-a.since),t=clamp(clock-a.since,0,dur),u=t/dur
+       const get=mode===20, transfer=a.state==='serve'?.81:.50
+       const meet=dur*transfer
+       const cue=clock-a.since+.104
+       const ready=Math.min(.18,(meet+.104)*.29)
+       if(!get){
+         a.release5=a.since+meet
+         a.both5=a.state.includes('pickup')
+         a.parcel5=a.state.includes('bag')
+       }
+       const hold=mode===20||a.state==='serve'?.035:.006
+       const exit=get?Math.min(.40,.44*dur):.225
+       // The trunk starts first. The object stays put through the shared frame.
+       a.turn5=ease4(cue/Math.min(.30,meet*.64))*ease4((meet+Math.min(.55,dur-meet)-t)/Math.min(.46,dur-meet))
+       const enter=ease4((cue-ready)/Math.max(.085,Math.min(.69,meet+.104-.107)-ready))
+       const retract=ease4((t-meet-hold)/exit)
+       a.offer5=enter*(1-retract)
+       a.blend=enter*(1-ease4((t-meet-.026)/exit))
+       a.handover=u
+    }else{
+       a.turn5=a.offer5=0
+       a.handover=0;a.blend=seated?a.sit4*(1-a.free5):1
+    }
+   }
+ }
+ function advance(dt,key='B1',draw=true){
+   if(!(dt>=0)||!isFinite(dt))return
+   acc+=dt
+   while(acc>=STEP){tick();acc-=STEP}
+   clock=Math.max(0,time+acc-STEP)
+   if(draw&&frames[key])interpolate(frames[key],dt,acc/STEP)
+ }
+ function report(){
+   return {...stats,customers:stats.customers.size,clock:time,roles,count,ledger,all:roster.length,distinct:new Set(roster.map(a=>a.id)).size}
+ }
+ init()
+ return {frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
+}
