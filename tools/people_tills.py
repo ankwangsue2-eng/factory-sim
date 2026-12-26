@@ -22,7 +22,10 @@ with sync_playwright() as w:
   res={};ims=[]
   for c in C:
     x,z,cw,d,a=c['counter'];p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[x,y+.9,z,a if fl!='x' else 0,1.5,max(3.2,(cw+.8)*1.25)]);p.wait_for_timeout(1700);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(500)
-    q=p.evaluate(READ,[c['counter'],G+ y if y>1.5 else G]);res[c['id']]={'title':c['title'],'counter':c['counter'],'top':c['top'],'y':y,**(q or {'g':None})}
+    for _ in range(4):
+      if p.evaluate('()=>!!TILL.rt'):break
+      p.evaluate('()=>{dirty=true}');p.wait_for_timeout(1200)
+    q=p.evaluate(READ,[c['counter'],G]);res[c['id']]={'title':c['title'],'counter':c['counter'],'top':c.get('top'),'y':y,**(q or {'g':None})}
     im=Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=80))).convert('RGB').resize((350,422));ImageDraw.Draw(im).text((6,6),c['id'],fill=(255,0,0));ims.append(im)
   if ims:
     M=Image.new('RGB',(350*6,422*((len(ims)+5)//6)));[M.paste(m,(i%6*350,i//6*422)) for i,m in enumerate(ims)];M.save(f'{out}/{fl}_계산대.jpg',quality=80)
