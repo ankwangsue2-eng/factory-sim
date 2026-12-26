@@ -23,7 +23,7 @@ function createParty29(f,count,make,seed,kids=false){
    for(let h=0;h<part.length;h++)for(let e=part[h]*8;e<part[h]*8+n.deg[part[h]];e++){const v=n.links[e];if(near6[v])mouth.push(v);else if(!seen[v]){seen[v]=1;part.push(v)}}
    if(mouth.every(v=>sq(X[v]-X[mouth[0]],Y[v]-Y[mouth[0]])<1.7))for(const v of part)dead[v]=1}
  }
- const quiet=f.p.quiet6,hush=(x,y)=>dead[n.ids[n.grid(x,y)]]===1||!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
+ const quiet=f.p.quiet6,hush=(x,y)=>dead[n.ids[n.grid(x,y)]]===1||n.privy[n.ids[n.grid(x,y)]]===1||!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
  // 전원이 한쪽 벽에 몰리지 않게 최대 4자리의 가로와 세로를 모두 시도한다.
  function spawn(size,kind){
    const id=groups.length+1

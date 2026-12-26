@@ -2,7 +2,7 @@
    One clock only: passengers are triggered by the road solver, never a timeout. */
 window.StreetFoot=(()=>{
  'use strict'
- const T=THREE,{sin,cos,PI,hypot,min,max,atan2,abs}=Math,cap=64
+ const T=THREE,{sin,cos,PI,hypot,min,max,atan2,abs}=Math,cap=132
  const floor=z=>z<30?.3:z<72.96?.29:z<75.45?.15:z<103.5?0:.15
  function outside6(bodyData,cap){
   const G=window,K=G.People6Kit,{staffBatch,dress,rng32,updateMotion}=K
@@ -22,7 +22,7 @@ window.StreetFoot=(()=>{
     const random=rng32(id+179),a={id,skin,role:'guest',pose:0,blend:0,state:'idle',since:0,sit4:0}
     dress(a,'guest','A',random);a.speed=1.53
     return a
-   },move(a,x,y,z,yaw,dt,t,walking){
+   },drive(a,c){return globalThis.Cars26?.sit26(K,a,c.key,c)||false},move(a,x,y,z,yaw,dt,t,walking){
     a.px=a.x??x;a.py=a.y??z;a.pa=a.a??yaw;a.x=x;a.y=z;a.a=yaw;a.lift6=y
     a.goal=walking?[x+2*Math.sin(yaw),z+2*Math.cos(yaw)]:null
     a.state=walking?'gate':'line'
@@ -225,6 +225,20 @@ window.StreetFoot=(()=>{
     if(open!==d.open){d.setOpen(open);dirty=true}
    }
   }
+  // 모는 사람: 도로의 차·버스·트럭·택시·오토바이마다 한 명. 오토바이는 안전모
+  const drivers=new Map(),hats=helmets();D.add(hats)
+  function helmets(){
+   const g=new T.SphereGeometry(.142,18,10,0,PI*2,0,PI*.60),v=new T.SphereGeometry(.147,14,5,PI*.17,PI*.66,PI*.36,PI*.17),n=g.attributes.position.count,m=v.attributes.position.count
+   const pos=new Float32Array((n+m)*3),nor=new Float32Array((n+m)*3),col=new Float32Array((n+m)*3),ix=[...g.index.array,...[...v.index.array].map(i=>i+n)]
+   pos.set(g.attributes.position.array);pos.set(v.attributes.position.array,n*3);nor.set(g.attributes.normal.array);nor.set(v.attributes.normal.array,n*3)
+   for(let i=0;i<n+m;i++)col.set(i<n?[.86,.86,.84]:[.03,.035,.045],i*3)
+   const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(pos,3));q.setAttribute('normal',new T.BufferAttribute(nor,3));q.setAttribute('color',new T.BufferAttribute(col,3));q.setIndex(ix)
+   const o=new T.InstancedMesh(q,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),24);o.count=0;o.frustumCulled=false;o.name='안전모';return o}
+  const M4=new T.Matrix4()
+  function wear(actors){let n=0;const X=batch.matrices
+   if(X)actors.forEach((a,j)=>{if(!a.helmet26||n>=24)return;const h=j*288+24,s=a.stature/ (hypot(X[h+1],X[h+5],X[h+9])||1),e=X.subarray(h,h+12),u=.105*a.stature,k=hypot(e[1],e[5],e[9])||1,w=.018
+    M4.set(e[0]*s,e[1]*s,e[2]*s*1.1,e[3]+e[1]/k*u+e[2]*w,e[4]*s,e[5]*s,e[6]*s*1.1,e[7]+e[5]/k*u+e[6]*w,e[8]*s,e[9]*s,e[10]*s*1.1,e[11]+e[9]/k*u+e[10]*w,0,0,0,1);hats.setMatrixAt(n++,M4)})
+   hats.count=n;hats.visible=n>0;if(n)hats.instanceMatrix.needsUpdate=true;return n}
   function update(dt,fr,size,target,day){
    if(frame!==sim.frame){
     frame=sim.frame
@@ -244,7 +258,7 @@ window.StreetFoot=(()=>{
    const n=list.length,px=1.7*innerHeight/size
    // One tier per view avoids multiple draws for a single body. Reserve space
    // for every car plus contact geometry. No dependence on measured frame time.
-   const tier=px>550&&n<=1?0:px>210&&n<=4?1:px>93&&n<=13?2:px>38&&n<=35?3:4
+   const tier=px>550&&n<=1?0:px>210&&n<=4?1:px>93&&n<=13?2:px>38&&n<=44?3:4
    const actors=[]
    for(const p of list){
     const a=p.actor;a.tier6=tier;a.screenHeight=px*a.stature
@@ -253,9 +267,17 @@ window.StreetFoot=(()=>{
     }
     actors.push(a)
    }
+   const now=new Set()
+   for(const c of sim.cars){now.add(c.id);sphere.center.set(c.x,c.y+1.2,c.z);sphere.radius=1.12+c.front;const see=fr.intersectsSphere(sphere);sphere.radius=1.12
+    if(!see||actors.length>=cap)continue
+    let a=drivers.get(c.id);if(!a){a=people.make(800000+c.id*13,skins[(c.id*7)%skins.length]);a.carry6=null;a.hasBag=false;a.helmet26=c.key==='bike';drivers.set(c.id,a)}
+    if(!people.drive(a,c))continue
+    a.tier6=tier;a.screenHeight=px*a.stature;actors.push(a)}
+   for(const id of drivers.keys())if(!now.has(id))drivers.delete(id)
    color.value.set(...[[1,1,1],[1,.89,.8],[.68,.73,.84]][day])
    const q=people.paint(actors,sim.time)
-   return {calls:q.calls,tri:q.triangles,n}
+   const hat=wear(actors)
+   return {calls:q.calls+(hat?1:0),tri:q.triangles+hat*hats.geometry.index.count/3,n:actors.length}
   }
   return {update,totals,living,actors:batch}
  }

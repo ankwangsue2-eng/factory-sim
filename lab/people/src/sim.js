@@ -40,11 +40,11 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      }
      return {q,fifo:[],line}
    })
-   f.visits=p.look.map(q=>({q,room:q[4]}));// 직원이 홀 대기 위치에 복귀했을 때 벤치에서 빠져나올 1보가 막히는 자리 제외.
+   f.visits=p.look.map((q,i)=>({q,room:q[4],only:p.only?.look?.[i]}));// 직원이 홀 대기 위치에 복귀했을 때 벤치에서 빠져나올 1보가 막히는 자리 제외.
    const homes=f.shops.flatMap(s=>[s.home,s.home2]).filter(Boolean)
-   f.rests=(p.rests||[]).map(q=>{
+   f.rests=(p.rests||[]).map((q,i)=>{
      const [x,y,yaw]=q
-     return {q,blockedExit29:homes.some(h=>dsq(x+.58*Math.sin(yaw)-h[0],y+.58*Math.cos(yaw)-h[1])<.51**2)}
+     return {q,only:p.only?.rests?.[i],blockedExit29:homes.some(h=>dsq(x+.58*Math.sin(yaw)-h[0],y+.58*Math.cos(yaw)-h[1])<.51**2)}
    })
    f.rooms=[...new Set(f.visits.map(v=>v.room))].filter(r=>r!=null).map(room=>({room,n:f.visits.filter(v=>v.room===room).length,tills:f.shops.filter(o=>o.retail&&o.room===room)}))
    if(p.retail)for(const room of f.rooms){
@@ -113,12 +113,15 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function idleStaff(a){
   stop(a,a.role==='chef'?'cook':'ready',a.role==='chef'?17:10)
  }
+ // 남·여가 정해진 자리(탈의실·화장실·수유실)는 그 사람만 고름. who6 = 지금 자리를 고르는 사람
+ let who6=null
+ const STAFF_SEX={office:'F',desk:'F',brand:'F',tech:'M'},sexOf=a=>a.kid6?null:a.role==='guest'?looks[a.face6]:a.role==='employee'?STAFF_SEX[['office','desk','brand','tech'][a.id%4]]:null
  function freeSlot(arr,nav,x,y,range=0,filter=null){
    if(!arr.length)return null
    let start=Math.floor(random()*arr.length),best=null,score=1e9
    for(let i=0;i<arr.length;i++){
      let v=arr[(start+i)%arr.length],p=v.q||v.seat||v
-     if(v.owner||filter&&!filter(v)||nav.near(p[0],p[1],null,.56))continue
+     if(v.owner||v.only&&(!who6||v.only!==sexOf(who6))||filter&&!filter(v)||nav.near(p[0],p[1],null,.56))continue
      if(!range){if(!v.blockedExit29)return v;continue}
      // 대기 위치와 겹치는 벤치만 건너뛴다. 다른 자리의 추첨 순서는 유지한다.
      let s=dsq(p[0]-x,p[1]-y)+random()*range
@@ -511,7 +514,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    inc(stats.events,'scene'+c.rank)
    if(c.flags.includes('group')&&!follow){
      // 가까운 두 번째 판매대나 같은 소파의 옆칸만 사용한다.
-     const alt=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(b=>b!==a.slot&&sq(b.q,a.slot.q)<(sit?1:2.9))
+     const alt=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(b=>b!==a.slot&&!b.only&&sq(b.q,a.slot.q)<(sit?1:2.9))
      const v=freeSlot(alt,f.nav,a.x,a.y,.08)
      const b=v&&active.find(b=>b!==a&&b.f===f&&(b.role==='guest'||b.role==='employee')&&b.state==='stroll'&&!b.s&&!b.pair&&dsq(b.x-v.q[0],b.y-v.q[1])<12)
      if(b){release(b);b.scenePlan=c;b.follows=true;book(b,v);go(b,sit?'toBench':'browse',v.q);inc(stats.events,'group'+c.rank)}
@@ -779,7 +782,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const f of Object.values(frames))f.party29?.step(step)
    for(let a of active){
     if(a.ride6||a.kid6||a.party29)continue
-    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step
+    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step;who6=a
     if(food?.hold(a,time))continue
     // 개별 좌석을 찾는 손님. 식당에서 두 좌석을 예약한 팀은 푸드홀이 관리한다.
     if(a.state==='toSeat'&&a.goal&&!food){
@@ -927,7 +930,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     while(left>0){
       let i=~~(random()*f.nav.N),x=f.nav.X[i],y=f.nav.Y[i]
-      if(!f.nav.free(x,y,.39)||f.nav.near(x,y,null,.84))continue
+      if(f.nav.privy[i]||!f.nav.free(x,y,.39)||f.nav.near(x,y,null,.84))continue
       let a=guest([x,y,random()*TAU]);decide(a,'arrive')
     }
    }
@@ -1130,5 +1133,5 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  // 출입구 손님과 미화 직원·반납대 카트가 차지한 자리를 먼저 비운다.
  for(const f of Object.values(frames))if(f.partyCount29)f.party29=createParty29(f,f.partyCount29,make,seed,kids)
  if(family)for(const f of Object.values(frames))f.family6=createFamily6(f,{make,go,stop,book,release,random,get time(){return time}})
- return {focus29,ext:X,ways:W6,frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
+ return {sexOf,focus29,ext:X,ways:W6,frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
 }
