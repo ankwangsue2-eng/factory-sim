@@ -742,6 +742,9 @@ function action(name,start,p={}){
   return cache
  }}
 }
+// 빌려주는 이름표는 층 바깥에서 한 번만 만듦. attach 안에서 만들면 Moments17 이 그것을 계속 들고 있어 지나간 층 사람 전부가 안 지워졌음(층마다 100~200MB)
+const lent=new WeakMap(),none={}
+function lent30(orig){const k=orig||none;if(!lent.has(k))lent.set(k,{list:[...(orig?.list||[]),...list],sample:(n,...args)=>catalog[n]?.name===n?sample(n,...args):orig.sample(n,...args)});return lent.get(k)}
 function attach(key,T,scene,batch,bodies,resolve){
  if(batch.__act30)return batch.__act30
  if(batch.update.moments17)throw Error('Install Motions30.attach at the original Moments17.attach call')
@@ -778,7 +781,7 @@ function attach(key,T,scene,batch,bodies,resolve){
  // The director enumerates 26..29 synchronously; lend it only extra clip names.
  const orig=G.Motions28
  try{
-   G.Motions28={list:[...(orig?.list||[]),...list],sample:(n,...args)=>catalog[n]?.name===n?sample(n,...args):orig.sample(n,...args)}
+   G.Motions28=lent30(orig)
    G.Moments17?.attach(key,T,scene,batch,bodies)
  }finally{if(orig)G.Motions28=orig;else delete G.Motions28}
  return api

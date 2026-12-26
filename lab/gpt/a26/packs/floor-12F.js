@@ -640,10 +640,10 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
   function begin(cam,height){
    if(!cam.isOrthographicCamera)return;
    const W=C.scene.parent;if(!W)return;
-   const prev=W.onBeforeRender,end=W.onAfterRender;
+   const unhook=(W,k,f)=>{if(W[k]===f)W[k]=f.prev;else for(let h=W[k],i=0;h&&i<40;h=h.prev,i++)if(h.prev===f){h.prev=f.prev;break}}// 끼운 순서와 다르게 빠져도 사슬에서 자기만 빠짐(남으면 지나간 층이 안 지워짐)
    span=height;
    const start=function(r,scene,camera){
-    prev.apply(this,arguments);
+    start.prev?.apply(this,arguments);
     if(cam!==camera||C.photoExterior||!Number.isFinite(C.cutHeight)&&height>=33)return;
     cam.getWorldDirection(sight).negate();
     pv.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);
@@ -653,10 +653,10 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
    };
    const stop=function(){
     while(undo.length)undo.pop()();
-    end.apply(this,arguments)
+    stop.prev?.apply(this,arguments)
    };
-   W.onBeforeRender=start;W.onAfterRender=stop;
-   detach=()=>{if(W.onBeforeRender===start)W.onBeforeRender=prev;if(W.onAfterRender===stop)W.onAfterRender=end;detach=()=>{}}
+   start.prev=W.onBeforeRender;stop.prev=W.onAfterRender;W.onBeforeRender=start;W.onAfterRender=stop;
+   detach=()=>{unhook(W,'onBeforeRender',start);unhook(W,'onAfterRender',stop);detach=()=>{}}
   }
   return {begin,reset,dispose(){reset();for(const fn of free.slice())fn();slots.clear();scratch.clear();free.length=0}}
  }

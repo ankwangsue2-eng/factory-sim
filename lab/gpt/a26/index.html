@@ -4170,7 +4170,7 @@ function retireFloor26(){
  R.getContext().flush()
 }
 window.enterB5=()=>enterFloor('B5')
-window.enterFloor=async function enterFloor(key){
+window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles.length=0;
  if(boot.stats.directValet&&key!=='B2'){return fullRoute18(key)}
  if(!parkingNames.includes(key))throw Error('준비되지 않은 층')
  if(loadingFloor){
