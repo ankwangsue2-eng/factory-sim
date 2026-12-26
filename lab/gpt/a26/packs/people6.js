@@ -1103,7 +1103,7 @@ function createRig(){
        const out=Math.hypot(max(0,abs(cb*p-sb*q)-bw/2),max(0,abs(sb*p+cb*q)-bd/2)),near=1-smooth(.03,.15,out)
        if(near>0){const need=(top+.05+.03)/H;if(wrist[1]<need){lifted=1;wrist[1]=lerp(wrist[1],need,near)};const low=(top+.05-wrist[1]*H)/(H*.137);if(dir[1]<low){dir[1]=lerp(dir[1],low,near);dir=unit(dir)}}
      }
-     const o7=a.hold6?a.hold6[m]:null;if(o7&&o7.k){dir=unit(mix(dir,o7.dir,o7.k));wrist=mix(wrist,o7.wrist,o7.k)}
+     const o7=a.hold6?a.hold6[m]:null;if(o7&&o7.k){dir=unit(mix(dir,o7.dir,o7.k));const w=o7.q?v(o7.wrist[0],o7.wrist[1]+min(0,hipY-.905),o7.wrist[2]):o7.wrist;wrist=mix(wrist,w,o7.k)} // 앉거나 숙이면 든 컵도 골반만큼 내려옴(전에는 선 높이에 남아 앉을 때 팔꿈치가 솟았음)
      const h7=k7?R7.side===s?R7:R7.other&&R7.other.k?R7.other:null:null,w7=h7?h7.k:0
      if(w7){dir=unit(mix(dir,h7.dir,w7));wrist=mix(wrist,h7.wrist,w7)}
      // 먹을 때는 팔꿈치를 아래로 내림(옆으로 벌리면 어깨보다 높아졌음)
@@ -4669,9 +4669,13 @@ function buildNav(d,key){
    let [x,y,a,,w=.43,h=.44]=d.chairs[i];add(x,y,w,h,a,'chair',i)
  }
  const chairs=d.chairs.length
+ // 건물 둘레 밖은 못 디딤. 벽 물건이 없는 앞면(7층 휜 유리)에서 긴 의자 뒤로 빠져나가 건물 밖에 갇히던 것. 칸마다 0 안 · 1 둘레가 지나감 · 2 밖
+ const zone=new Uint8Array(90*103),B=d.boundary;for(let k=0;k<zone.length;k++)zone[k]=inside(B,256+k%90+.5,-66+(k/90|0)+.5)?0:2
+ for(let i=0;i<B.length;i++){const p=B[i],q=B[(i+1)%B.length],n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.05)||1;for(let j=0;j<=n;j++){const k=bin(p[0]+(q[0]-p[0])*j/n,p[1]+(q[1]-p[1])*j/n);if(k>=0&&k<zone.length)zone[k]=1}}
  function free(x,y,r=.258,owner=-1){
    if(x<x0+r||y<y0+r||x>x1-r||y>y1-r)return false
-   let row=boxes[bin(x,y)]
+   const cell=bin(x,y);if(zone[cell]&&(zone[cell]===2||!inside(B,x,y)))return false
+   let row=boxes[cell]
    for(let i=0;i<row.length;i++){
     const k=row[i];if(k.type==='chair'&&k.id===owner)continue
     const a=x-k.x,b=y-k.y,l=Math.abs(k.c*a-k.s*b)-k.u,t=Math.abs(k.s*a+k.c*b)-k.v
@@ -4942,7 +4946,7 @@ function routing(n){
    for(const r of [.16,.1,.04])if(c<0)c=nearest(a.x,a.y,1.6,chair,r)
    // 격자 밖 작은 홈에 들어가 가장 가까운 길까지 곧은 줄이 막힌 때: 걸어 들어온 쪽으로 되돌아 나옴(자리를 옮겨 놓지 않음). 전에는 여기서 멈춰 그 층 사람이 모두 꺼졌음
    let reverse=false
-   if(c<0){c=a.edge29??-1;if(c<0){a.frozen+=STEP;a.blocked+=STEP;return false}reverse=true}else a.edge29=c
+   if(c<0){n.strays=(n.strays||0)+1;c=a.edge29??-1;if(c<0){let e=9;for(let i=0;i<n.N;i++){const d=dsq(X[i]-a.x,Y[i]-a.y);if(d<e){e=d;c=i}}}if(c<0){a.frozen+=STEP;a.blocked+=STEP;return false}reverse=true}else a.edge29=c
    let d=field[c]+Math.min(1,dist)
    if(d<a.best-.30){a.best=d;a.blocked=0}
    else a.blocked+=STEP
