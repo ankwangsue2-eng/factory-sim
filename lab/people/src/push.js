@@ -90,6 +90,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
  function* slide(a,to,v){let n=0;const was=a.slide7;a.slide7=true
   auto(a,()=>{const k=a.cart7,x=k?k.bx:a.x,z=k?k.bz:a.y,d=hypot(to[0]-x,to[1]-z);if(d<1e-4)return true
    const s=min(d,abs(v)*.125),ux=(to[0]-x)/d,uz=(to[1]-z)/d,nx=x+ux*s,nz=z+uz*s,q=k&&v>0?L+.25:.2,who=nav.near(x+ux*q,z+uz*q,a,.50);if(who&&!who.still7&&n++<240)return false
+   if(k&&n<240)for(const g of k.g){const o=nav.near(g.x+ux*s,g.y+uz*s,a,.49);if(o&&!o.still7&&!o.ghost&&hypot(o.x-g.x-ux*s,o.y-g.y-uz*s)<hypot(o.x-g.x,o.y-g.y)-1e-6){n++;return false}} // 옆에 선 사람이 지나갈 때까지 기다림
    step(a,k,nx,nz);return false});yield null;a.slide7=was}
  function* take(a){const r=a.row7;if(r.busy&&r.busy!==a){a.row7=null;a.trip=null;X.roam(a);return} // 누가 넣고 나오는 중이면 자리를 비켜 줌
   const k=r.list.at(-1);if(!k){a.row7=null;yield* quit(a);return}

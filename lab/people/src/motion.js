@@ -49,7 +49,10 @@ function routing(n){
   return null
  }
  // 이미 너무 가까우면(카트가 옆에 서거나 돌 때) 멀어지는 걸음은 디딜 수 있음
- function crowd(a,x,y){const o=near(x,y,a,bufferRadius);return o&&(o.ghost||o.cart7||a.cart7)&&dsq(o.x-x,o.y-y)>dsq(o.x-a.x,o.y-a.y)+1e-5?null:o}
+ function crowd(a,x,y){const o=near(x,y,a,bufferRadius);if(!o||!(o.ghost||o.cart7||a.cart7))return o;const away=o=>(o.ghost||o.cart7||a.cart7)&&dsq(o.x-x,o.y-y)>dsq(o.x-a.x,o.y-a.y)+1e-5
+  if(!away(o))return o;const h=n.bin(x,y) // 카트는 앞뒤 두 점이라, 한 점에서 멀어지며 다른 점에 다가가는 걸음도 막음
+  for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const v of q)if(v!==o&&v!==a&&v.master!==a&&dsq(v.x-x,v.y-y)<bufferRadius*bufferRadius&&!away(v))return v}
+  return null}
  // 쟁반 든 사람은 앞으로 0.34 m 더 나와 있음: 내 쟁반이 남에게, 내 몸이 남의 쟁반에 더 가까워지는 걸음은 안 디딤
  const REACH=.34,TRAY=.42*.42
  function trays(a,x,y,w){

@@ -3508,6 +3508,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
  function* slide(a,to,v){let n=0;const was=a.slide7;a.slide7=true
   auto(a,()=>{const k=a.cart7,x=k?k.bx:a.x,z=k?k.bz:a.y,d=hypot(to[0]-x,to[1]-z);if(d<1e-4)return true
    const s=min(d,abs(v)*.125),ux=(to[0]-x)/d,uz=(to[1]-z)/d,nx=x+ux*s,nz=z+uz*s,q=k&&v>0?L+.25:.2,who=nav.near(x+ux*q,z+uz*q,a,.50);if(who&&!who.still7&&n++<240)return false
+   if(k&&n<240)for(const g of k.g){const o=nav.near(g.x+ux*s,g.y+uz*s,a,.49);if(o&&!o.still7&&!o.ghost&&hypot(o.x-g.x-ux*s,o.y-g.y-uz*s)<hypot(o.x-g.x,o.y-g.y)-1e-6){n++;return false}} // 옆에 선 사람이 지나갈 때까지 기다림
    step(a,k,nx,nz);return false});yield null;a.slide7=was}
  function* take(a){const r=a.row7;if(r.busy&&r.busy!==a){a.row7=null;a.trip=null;X.roam(a);return} // 누가 넣고 나오는 중이면 자리를 비켜 줌
   const k=r.list.at(-1);if(!k){a.row7=null;yield* quit(a);return}
@@ -3941,7 +3942,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
  }
  // 미화 직원 한 바퀴: 더미 들기 → 통에 넣기 → 차면 주방으로 밀고 가기 → 돌아오기
  function hall(h){const a=h.a,c=h.cart,there=q=>hypot(a.x-q[0],a.y-q[1])<.02,to=(q,ph,pose=10)=>{h.to=q;h.phase=ph;h.t=now;if(there(q)){S.stop(a,'idle',pose);a.a=q[2]}else S.go(a,'home',q,pose)}
-  if(h.wait&&!F.nav.near(h.block.x,h.block.y,a,.56)){h.wait=0;F.nav.insert(h.block)}
+  if(h.wait&&!F.nav.near(h.block.x,h.block.y,a,.56)){h.wait=0;h.block.born=a.stamp;F.nav.insert(h.block)}
   if(a.goal)return;const u=now-h.t
   if(a.state!=='idle'&&a.state!=='clean')S.stop(a,'idle',10)
   if(['toPile','toCart','toDoor','back'].includes(h.phase)&&!there(h.to))return to(h.to,h.phase,h.hold.length||h.push?14:10)
@@ -4454,7 +4455,10 @@ function routing(n){
   return null
  }
  // 이미 너무 가까우면(카트가 옆에 서거나 돌 때) 멀어지는 걸음은 디딜 수 있음
- function crowd(a,x,y){const o=near(x,y,a,bufferRadius);return o&&(o.ghost||o.cart7||a.cart7)&&dsq(o.x-x,o.y-y)>dsq(o.x-a.x,o.y-a.y)+1e-5?null:o}
+ function crowd(a,x,y){const o=near(x,y,a,bufferRadius);if(!o||!(o.ghost||o.cart7||a.cart7))return o;const away=o=>(o.ghost||o.cart7||a.cart7)&&dsq(o.x-x,o.y-y)>dsq(o.x-a.x,o.y-a.y)+1e-5
+  if(!away(o))return o;const h=n.bin(x,y) // 카트는 앞뒤 두 점이라, 한 점에서 멀어지며 다른 점에 다가가는 걸음도 막음
+  for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const v of q)if(v!==o&&v!==a&&v.master!==a&&dsq(v.x-x,v.y-y)<bufferRadius*bufferRadius&&!away(v))return v}
+  return null}
  // 쟁반 든 사람은 앞으로 0.34 m 더 나와 있음: 내 쟁반이 남에게, 내 몸이 남의 쟁반에 더 가까워지는 걸음은 안 디딤
  const REACH=.34,TRAY=.42*.42
  function trays(a,x,y,w){
@@ -5238,7 +5242,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        }
      }
      const hit=n.near(a.x,a.y,a,.5);if(hit&&(!hit.ghost||dsq(hit.x-a.x,hit.y-a.y)<(hit.still7?.16:.185))){// 카트: 반폭 .28 + 몸통 반두께 .15 = .43 m 안이면 진짜 닿은 것
-     stats.touch++;if(audit===2&&stats.touch%20===1)console.log('겹침',a.id,a.state,!!a.cart7,a.role,hit.ghost?'카트':hit.id+' '+hit.state+' '+!!hit.cart7,a.x.toFixed(2),a.y.toFixed(2),Math.hypot(hit.x-a.x,hit.y-a.y).toFixed(3));a.hit=(a.hit||0)+1;if(a.hit===9)stats.over1++}else a.hit=0
+     stats.touch++;if(audit===2&&(stats.touch<16||stats.touch%20===1))console.log('겹침',a.id,a.state,!!a.cart7,a.role,hit.ghost?'카트':hit.id+' '+hit.state+' '+!!hit.cart7,a.x.toFixed(2),a.y.toFixed(2),Math.hypot(hit.x-a.x,hit.y-a.y).toFixed(3));a.hit=(a.hit||0)+1;if(a.hit===9)stats.over1++}else a.hit=0
      if(a.role==='guest'){
        if(a.waitMode!==a.state){a.waitMode=a.state;a.waitClock=time}
        stats.maxPhase[a.state]=Math.max(stats.maxPhase[a.state]||0,time-a.waitClock)

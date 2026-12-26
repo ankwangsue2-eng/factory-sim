@@ -190,7 +190,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
  }
  // 미화 직원 한 바퀴: 더미 들기 → 통에 넣기 → 차면 주방으로 밀고 가기 → 돌아오기
  function hall(h){const a=h.a,c=h.cart,there=q=>hypot(a.x-q[0],a.y-q[1])<.02,to=(q,ph,pose=10)=>{h.to=q;h.phase=ph;h.t=now;if(there(q)){S.stop(a,'idle',pose);a.a=q[2]}else S.go(a,'home',q,pose)}
-  if(h.wait&&!F.nav.near(h.block.x,h.block.y,a,.56)){h.wait=0;F.nav.insert(h.block)}
+  if(h.wait&&!F.nav.near(h.block.x,h.block.y,a,.56)){h.wait=0;h.block.born=a.stamp;F.nav.insert(h.block)}
   if(a.goal)return;const u=now-h.t
   if(a.state!=='idle'&&a.state!=='clean')S.stop(a,'idle',10)
   if(['toPile','toCart','toDoor','back'].includes(h.phase)&&!there(h.to))return to(h.to,h.phase,h.hold.length||h.push?14:10)
