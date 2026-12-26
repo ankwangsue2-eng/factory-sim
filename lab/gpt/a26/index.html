@@ -3273,7 +3273,7 @@ async function loadExterior(){
  await Loader18.load('mannequin26').catch(e=>console.warn('[mannequin26] original displays',e))
  await Promise.all([plate11.ready,Loader18.run(direct?'발렛':'외부',['grounds','building','plaza','commons','people',...(streetOn26?['facility27','facility28']:[])])])
  if(streetOn26&&!direct){
-  await Loader18.run('거리',['cars26',...(window.ANS_HIGH35?['sameCars33']:[]),'street','streetView','people6','streetFoot'])
+  await Loader18.run('거리',['cars26',...(window.ANS_HIGH35?['sameCars33']:[]),...(window.ANS_PEOPLE35?['yard38']:[]),'street','streetView','people6','streetFoot'])
   await Street26.init(D)
  }
  // Initialise even the empty walker buffer before the first exterior frame.
