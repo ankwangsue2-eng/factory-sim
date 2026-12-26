@@ -1,0 +1,2 @@
+6F ground 26 문 38 그림 12 6F ['portal195', 'doors', 'door', 'unit6'] ['root', 'report', 'bounds', 'draw', 'steps26', 'cleanup', 'swing', 'facing', 'sync', 'mannequin26']
+7F ground 30.5 문 57 그림 13 7F ['portal195', 'doors', 'door', 'unit7'] ['root', 'report', 'bounds', 'draw', 'cleanup', 'swing', 'facing', 'sync', 'menus4', 'food26']

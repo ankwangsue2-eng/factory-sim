@@ -1,0 +1,2 @@
+14F ground 59.9 문 21 그림 5 14F ['portal195', 'doors', 'door'] None
+15F ground 64.1 문 26 그림 5 15F ['portal195', 'doors', 'door'] None
