@@ -106,11 +106,12 @@ function createRig(){
    const restSpan=17+17*sense6(a,0,161)
    const pattern=(time/restSpan+2*sense6(a,0,162))%2
    const restDir=sense6(a,0,163)>.5?1:-1
-   const waitShift=smooth(0,.05,pattern)-smooth(1,1.05,pattern)-.5
-   const counter=(line?waitShift*restDir:.34*lean)*(1-walk)*(1-sit)*(a.lift5?0:1)
+   const waitShift=smooth(0,.07,pattern)-smooth(1,1.07,pattern)-.5,stand6=line||a.state==='chat',guest6=a.role==='guest'
+   const counter=carry.count6=track(carry.count6,(stand6?waitShift*restDir*(guest6?.7+.3*sense6(a,0,1632):.4):.34*lean)*(1-walk)*(1-sit)*(a.lift5?0:1),1.3)
+   const step6=carry.step6=track(carry.step6,stand6&&guest6&&!a.lift5?2*waitShift*restDir*(1-walk)*(1-sit):0,1.6)
    const watchLine=line?clamp(gaze.aim,-.37,.37):0
    a.waitPose6=pose6
-   if(phone){gaze.pitch=max(gaze.pitch,.47);gaze.aim*=.35}
+   if(phone){gaze.pitch=max(gaze.pitch,lerp(.60,.52,clamp(a.walk||0)));gaze.aim*=.35}
    const till6=a.station||a.s,bench6=!a.goal&&till6?.top&&till6.counter?[...till6.counter,till6.top]:null
    const exch=!!(a.target&&[12,13,20].includes(mode))
    const tray=exch&&a.state.includes('pickup'),card=exch&&a.state.includes('pay'),bag=exch&&a.state.includes('bag')
@@ -125,10 +126,10 @@ function createRig(){
    const presenting=exch?(a.turn5??blend):0
    const sip=a.mouth6?.lift||0
    const drink=mode===16?sip*sit:0,bite=mode===18?sip*sit:0
-   const drive=clamp(gait(q,0,0)*4,-1,1)*walk,pelvis=-.105*drive+.057*counter
+   const drive=clamp(gait(q,0,0)*4,-1,1)*walk,pelvis=-.075*drive+.057*counter
    let pitch=cmd(3,0)+(a.lean||0)*walk+.0075*breath+.016*abs(counter)
    if(eat)pitch=lerp(pitch,.121+.078*bite-.15*drink+.044*(a.mouth6?.scoop||0),sit)
-   const chestDrive=sin(TAU*(q+.221))*.092
+   const chestDrive=sin(TAU*(q+.221))*.060
    let yaw=lerp(cmd(3,1),chestDrive,walk)-.063*counter+gaze.shoulder
    // Keep the support feet fixed. Offset the ribcage towards the partner,
    // away from the counter, or a little to one side of the plate.
@@ -151,10 +152,10 @@ function createRig(){
    // Stance, load transfer and swing are solved in that order. Leg lengths
    // are fixed. Breathing belongs above the hips, never in the support chain.
    const seq=a.four,u=seq?.tempo||0, power=seq?.power||0
-   const hip=v(carry.shift=track(carry.shift,(counter*.055+.024*(a.sway||1)*spring)*(exch?1-blend:1),.195),0,-.091*(a.back5||0)+.053*(a.exit5||0)-.012*bow)
+   const hip=v(carry.shift=track(carry.shift,(counter*.090+.024*(a.sway||1)*spring)*(exch?1-blend:1),.195),0,-.091*(a.back5||0)+.053*(a.exit5||0)-.012*bow)
    const approach6=follow("forward6",staff6?.038*presenting:0,.23)
    hip[2]+=approach6
-   const bank=.0052*spring*power
+   const bank=.0052*spring*power+.015*counter
    const feet=temps
    function ankleAt(f,r){
      const piv=r>0?-.0517:.169
@@ -179,11 +180,13 @@ function createRig(){
        foot.x=.089*s*W;foot.z=lerp(lerp(-.024*s,gait(ph,0,0)*a.stride,walk),.337,sit)
        foot.h=gait(ph,0,1)*walk;foot.tw=0
      }
+     const ease6=smooth(.35,.95,-s*step6) // 쉬는 발
+     foot.tw+=s*.20*ease6;foot.z+=.045*ease6;foot.h+=.08*ease6*(1-ease6)
      ankleAt(foot,f?f.roll:gait(ph,0,2)*walk)
    }
    const loaded=seq?.leader||0
    const stanceLeg=feet[loaded],personal=.72*cos(3*a.seed+.8)
-   let hipY=.925
+   let hipY=.925-.019*Math.abs(counter)
    if(power>.00001){
      // 0 = new heel, .23 = end of double support, .70 = mid to terminal extension.
      const kneeDeg=5.35+personal+11.6*smooth(0,.27,u)-11.85*smooth(.27,.727,u)+12.05*smooth(.733,1,u)
@@ -257,7 +260,7 @@ function createRig(){
    carry.prevPitch=pitch
    const R7=a.reach6,k7=R7?R7.k:0
    if(k7){pitch=lerp(pitch,R7.pitch,k7);yaw=lerp(yaw,R7.yaw,k7);hipY=hip[1]=lerp(hipY,.925-R7.drop,k7);hip[0]*=1-k7;hip[2]=lerp(hip[2],R7.back,k7);carry.prevPitch=pitch;carry.vPitch=0;carry.pitch=pitch;carry.chest=yaw;carry.hip=hipY;carry.shift=hip[0]}
-   const roll=(1-k7)*follow("roll",((a.motion4?.tilt||0)-.016*spring-.030*counter)*(1-sit),.32)
+   const roll=(1-k7)*follow("roll",((a.motion4?.tilt||0)-.016*spring+.050*counter)*(1-sit),.32)
    function spine(u){
      let d=rot(u,pitch,0)
      return rot(v(d[0]*cos(roll)+d[1]*sin(roll),d[1]*cos(roll)-d[0]*sin(roll),d[2]),0,yaw)
@@ -427,11 +430,11 @@ function createRig(){
        goal=v(-.301*W,hipY-.158,.041-.08*drive+.014*lean)
        aimed=unit(v(.026,-.87,.43))
      }else if(phone&&m){
-       goal=body(.116,.237,.312);aimed=unit(v(-.36,.32,.681))
+       goal=body(.085,.315,.285);aimed=unit(v(-.42,.52,.60))
      }else if(armsFold){
        goal=body(-s*.137,m?.232:.171,.163);aimed=unit(v(-s,.21,-.265))
      }else if(pose6===3){
-       goal=body(.049*s,.071,.169+(.034*s));aimed=unit(v(-.46*s,-.58,.13))
+       goal=body(.030*s,-.015,.150+.020*s);aimed=unit(v(-.62*s,-.62,.42))
      }else if(pose6===4&&!m){
        goal=body(-.199*W,.077,.041);aimed=unit(v(.26,-.44,.65))
      }
@@ -460,7 +463,7 @@ function createRig(){
      if(continuing){
        // Brake in the reachable volume, before projecting to a locked elbow.
        const wdir=diff(wrist,socket),wlen=sqrt(dot(wdir,wdir))
-       if(wlen>.533)wrist=add(socket,wdir,.533/wlen)
+       if(wlen>.546)wrist=add(socket,wdir,.546/wlen)
        const from=rot(v(old.x,old.y,old.z),0,turnBack)
        const wish=diff(wrist,hip),travel=diff(wish,from)
        // A short controlled reach has a different speed limit to a resting arm.
