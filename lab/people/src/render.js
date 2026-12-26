@@ -51,7 +51,7 @@ let GROUND6=0,LINEAR6=false // LINEAR6: 위층은 장면을 빛 값으로 모은
 let turn6=0
 const all6=a=>!!a.target||a.pose===14||a.state==='eat'
 function reuse6(a,i,out,styles,time){
- const m=a.mat6;if(!m||a.screenHeight>=60||((a.id+turn6)&1)||!(time-m.t<.12&&time>=m.t))return false
+ const m=a.mat6;if(!m||a.cue29||a.screenHeight>=60||((a.id+turn6)&1)||!(time-m.t<.12&&time>=m.t))return false
  out.set(m.o,i*ROW);styles.set(m.s,i*20);return true
 }
 function keep6(a,i,out,styles,time){
@@ -245,4 +245,54 @@ function updateMotion(a,x,y,dt,alpha,clock){
 function rng32(seed){
  let s=seed|0
  return ()=>{s=(s+0x6d2b79f5)|0;let n=Math.imul(s^s>>>15,1|s);n^=n+Math.imul(n^n>>>7,61|n);return ((n^n>>>14)>>>0)/4294967296}
+}
+
+// 화면에 쓴 행만 보낸다. GPU 텍스처는 최초 크기에서 두 배씩만 커진다.
+// 원본 배열 전체는 poses / reach가 그대로 쓰므로 인덱스와 CPU 정밀도는 바뀌지 않는다.
+function rows31(t,used){
+  const im=t.image
+  if(!t.full31)t.full31=im.data
+  let h=t.height31||16
+  if(!t.height31||used>h){
+    const cols=im.width*4,cap=t.full31.length/cols
+    while(h<used)h*=2
+    h=Math.min(h,cap)
+    if(im.height!==h){t.dispose();im.height=h;im.data=t.full31.subarray(0,h*cols)}
+    t.height31=h
+  }
+  t.needsUpdate=true
+}
+function bytes31(text){
+  if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(text)
+  const s=atob(text),out=new Uint8Array(s.length)
+  for(let i=0;i<s.length;i++)out[i]=s.charCodeAt(i)
+  return out
+}
+// 2개 모형의 그림을 먼저 준비하고, 순서대로 조립한다. 한 단계의 작은 조각은 함께 푼다.
+async function blocks31(s,bin,inflate){
+  const b={},keys=Object.keys(s.b)
+  await Promise.all(keys.map(async k=>{
+    const p=s.b[k];b[k]=await inflate(bin.subarray(p[0],p[0]+p[1]))
+  }))
+  return b
+}
+async function rest31(){
+  if(globalThis.scheduler?.yield)await globalThis.scheduler.yield()
+  else await new Promise(ok=>setTimeout(ok,0))
+}
+async function stock31(T,D,uni,fill,flip){
+  const image=async()=>{
+    if(!D.atlas||typeof Image==='undefined')return
+    const im=new Image();im.src=D.atlas;await im.decode()
+    const t=new T.Texture(im);if(flip)t.flipY=false
+    t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;uni.map.value=t
+  }
+  const unpack=async()=>{
+    if(D.raw){fill(D.raw);return}
+    const stream=new Blob([bytes31(D.bin)]).stream().pipeThrough(new DecompressionStream('deflate'))
+    const bytes=new Uint8Array(await new Response(stream).arrayBuffer())
+    await rest31()
+    fill(bytes)
+  }
+  await Promise.all([image(),unpack()])
 }

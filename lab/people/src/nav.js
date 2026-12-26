@@ -113,48 +113,77 @@ function buildNav(d,key){
     if(cache.size>=420)cache.delete(cache.keys().next().value)
     cache.set(node,field);return field
  }
+ // 1m 칸. 주변 9칸의 비어 있지 않은 칸만, 기존과 같은 행·열 순서로 방문한다.
+ const busy31=new Uint16Array(bins.length),offs31=new Int16Array([-91,-90,-89,-1,0,1,89,90,91])
+ function change31(k,on){
+   for(let j=0;j<9;j++){
+    const r=k-offs31[j]
+    if(on)busy31[r]|=1<<j
+    else busy31[r]&=~(1<<j)
+   }
+ }
  function insert(a){
    const k=bin(a.x,a.y)
    if(a.bin===k&&a.park===bins)return
-   remove(a);bins[k].push(a);a.bin=k;a.park=bins
+   remove(a);if(!bins[k].length)change31(k,true);bins[k].push(a);a.bin=k;a.park=bins
  }
  function remove(a){
    if(!a.park)return
    const list=a.park[a.bin],i=list.indexOf(a)
-   if(i>=0){list[i]=list[list.length-1];list.pop()}
+   if(i>=0){list[i]=list[list.length-1];list.pop();if(!list.length)change31(a.bin,false)}
    a.park=null
  }
  function near(x,y,self,range=.54){
    const k=bin(x,y);let best=range*range,out=null
-   for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++){
-    let q=bins[j]
-    for(let k=0;k<q.length;k++){
-      let a=q[k];if(a===self||self&&a.master===self)continue
-      const t=dsq(a.x-x,a.y-y)
-      if(t<best){best=t;out=a}
+   let m=busy31[k]
+   while(m){
+    const bit=m&-m,j=k+offs31[31-Math.clz32(bit)],q=bins[j];m^=bit
+    for(let i=0;i<q.length;i++){
+     const a=q[i]
+     if(a===self||self&&a.master===self)continue
+     const t=dsq(a.x-x,a.y-y)
+     if(t<best){best=t;out=a}
     }
    }
    return out
  }
  // 자기 의자 바로 곁(0.6 m)에서만 몸을 옆으로 틀어 .178 m 로 지나감. 그 밖의 의자 사이는 .212 m
  const tight=(x,y,c,r=.6)=>{const q=d.chairs[c];return !!q&&dsq(x-q[0],y-q[1])<r*r}
- return {key,N,tight,regions,objects,bins,bin,insert,remove,near,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost}
+ return {key,N,tight,regions,objects,bins,busy31,offs31,bin,insert,remove,near,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost}
 }
 
 function distanceMap(N,links,deg,cost,X,Y,buckets,node){
-    const field=new Uint16Array(N);field.fill(65535)
-    buckets[0].push(node);field[node]=0
-    let pending=1,v=0
-    while(pending){
-      let bucket=buckets[v&31];if(!bucket.length){v++;continue}
-      let k=bucket.pop();pending--
-      if(field[k]!==v)continue
-      let w=v+cost[k]+2
-      for(let j=k*8,stop=j+deg[k];j<stop;j++){
-       let a=links[j],val=w+((X[a]!==X[k]&&Y[a]!==Y[k])?1:0)
-       if(field[a]>val){field[a]=val;buckets[val&31].push(a);pending++}
-      }
+  // 한 칸의 가중치는 최대 31. 더 짧은 길을 찾으면 이전 통에서 즉시 꺼낸다.
+  // 같은 그래프의 다음 목적지는 작업 배열을 공유한다. 결과 표는 목적지별로 소유한다.
+  let w=buckets.work31
+  if(!w||w.links!==links){
+    const delta=new Uint8Array(links.length)
+    for(let k=0;k<N;k++)for(let j=k*8,end=j+deg[k];j<end;j++){
+      const a=links[j];delta[j]=(X[a]!==X[k]&&Y[a]!==Y[k])?3:2
     }
+    w=buckets.work31={links,delta,head:new Int32Array(32),prev:new Int32Array(N),next:new Int32Array(N)}
+  }
+  const {head,prev,next,delta}=w,field=new Uint16Array(N)
+  head.fill(-1);field.fill(65535);head[0]=node;field[node]=0;next[node]=-1;prev[node]=-1
+  let v=0,pending=1
+  while(pending){
+    const k=head[v&31]
+    if(k<0){v++;continue}
+    const n=next[k];head[v&31]=n;if(n>=0)prev[n]=-1;pending--
+    const base=v+cost[k]
+    for(let j=k*8,end=j+deg[k];j<end;j++){
+      const a=links[j],val=base+delta[j],old=field[a]
+      if(old<=val)continue
+      if(old!==65535){
+        const p=prev[a],q=next[a]
+        if(p<0)head[old&31]=q;else next[p]=q
+        if(q>=0)prev[q]=p
+      }else pending++
+      const h=head[val&31];next[a]=h;prev[a]=-1
+      if(h>=0)prev[h]=a
+      head[val&31]=a;field[a]=val
+    }
+  }
   return field
 }
 // Optional, local route preparation. Never blocks offline file: use. No external
@@ -176,34 +205,69 @@ function routeWarmup(sim){
     }
     requests.push({key:f.key,N,links,deg,cost,X,Y,nodes:[...pending]})
   }
+  // 한 차례에 최대 두 목적지만 준비. 실제 새 목적지는 미리 읽을 목록보다 우선한다.
   function workerTask(e){
-    let maps=e.data,buckets=Array.from({length:32},()=>[])
-    let index=0
-    function pump(){
-      for(let p of maps){
-        let {key,N,links,deg,cost,X,Y,nodes}=p
-        for(let n of nodes.slice(index,index+4)){
-          let field=distanceMap(N,links,deg,cost,X,Y,buckets,n)
-          postMessage({key,n,field},[field.buffer])
-        }
-      }
-      index+=4
-      if(maps.some(p=>index<p.nodes.length))setTimeout(pump,3)
-      else{postMessage(null);close()}
+    const maps=e.data,urgent=[]
+    for(const p of maps){p.at=0;p.pending=new Set(p.nodes);p.work={}}
+    let scheduled=false
+    function schedule(){if(!scheduled){scheduled=true;setTimeout(pump,3)}}
+    onmessage=e=>{
+      const {key,n}=e.data,p=maps.find(q=>q.key===key)
+      if(!p)return
+      p.pending.delete(n);urgent.push([p,n]);schedule()
     }
-    pump()
+    function send(p,n,live){
+      const {key,N,links,deg,cost,X,Y,work}=p
+      const field=distanceMap(N,links,deg,cost,X,Y,work,n)
+      postMessage({key,n,field,live},[field.buffer])
+    }
+    function pump(){
+      scheduled=false
+      for(let i=0;i<2;i++){
+        if(urgent.length){const q=urgent.shift();send(q[0],q[1],true);continue}
+        const p=maps.find(p=>p.at<p.nodes.length)
+        if(!p)return
+        const n=p.nodes[p.at++]
+        if(p.pending.delete(n))send(p,n,false)
+      }
+      schedule()
+    }
+    schedule()
   }
-  let url
+  let url,worker,closed=false
+  function end(){
+    if(closed)return
+    closed=true
+    if(worker)worker.terminate()
+    if(url)URL.revokeObjectURL(url)
+    for(const f of Object.values(sim.frames))f.prefetch31=null
+  }
   try{
     url=URL.createObjectURL(new Blob([distanceMap.toString(),'\nonmessage=',workerTask.toString()],{type:'text/javascript'}))
-    let worker=new Worker(url)
-    function end(){worker.terminate();URL.revokeObjectURL(url)}
+    worker=new Worker(url)
     worker.onerror=e=>{e.preventDefault();end()}
+    const jobs=new Set()
     worker.onmessage=e=>{
-      if(!e.data){end();return}
-      const {key,n,field}=e.data,m=sim.frames[key].nav.cache
-      if(!m.has(n)&&m.size<420)m.set(n,field)
+      const {key,n,field,live}=e.data,f=sim.frames[key],m=f.nav.cache
+      if(live)jobs.delete(key+':'+n)
+      if(closed||m.has(n))return
+      if(m.size>=420){if(!live)return;m.delete(m.keys().next().value)}
+      m.set(n,field)
+    }
+    for(const r of requests){
+      const f=sim.frames[r.key]
+      // 기동 후 실제로 필요하지 않은 수백 장을 한꺼번에 만들지 않는다.
+      r.nodes=r.nodes.slice(0,420)
+      f.prefetch31=p=>{
+        if(closed||jobs.size>=24||!p)return
+        let n=p.node
+        if(n===undefined)n=f.nav.nearest(p[0],p[1],1.25,p[3],p[3]>=0?.18:0)
+        if(!(n>=0)||f.nav.cache.has(n))return
+        const tag=f.key+':'+n
+        if(!jobs.has(tag)){jobs.add(tag);worker.postMessage({key:f.key,n})}
+      }
     }
     worker.postMessage(requests)
-  }catch(e){if(url)URL.revokeObjectURL(url)}
+    return end
+  }catch(e){end()}
 }

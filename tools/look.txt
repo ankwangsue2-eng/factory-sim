@@ -1,0 +1,3 @@
+# 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
+python3 lab/gpt/a26/tools/cars26/look.py out B3
+cd lab/gpt/a26 && node tools/cars26/check.cjs 20 1 B3
