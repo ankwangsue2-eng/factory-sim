@@ -1,0 +1,165 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>직원 60명 시험</title>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#e9e3da;font:13px/1.4 'Pretendard','Noto Sans CJK KR',sans-serif}canvas{display:block;touch-action:none}
+#ui{position:fixed;left:8px;right:8px;bottom:10px;display:flex;gap:6px;flex-wrap:wrap}#ui button{border:0;border-radius:16px;padding:9px 13px;background:#fffc;font:inherit}#st{position:fixed;left:8px;top:8px;background:#fffb;border-radius:10px;padding:6px 9px;white-space:pre}</style>
+<canvas id=c></canvas><div id=st>불러오는 중</div><div id=ui></div>
+<script>/*THREE*/</script><script>const META=/*META*/;const BIN='/*BIN*/'</script><script>
+'use strict'
+const T=THREE,q=new URLSearchParams(location.search),{sin,cos,abs,min,max,PI,floor,hypot,atan2}=Math
+T.ColorManagement.legacyMode=false
+const IDS=Object.keys(META),N=+(q.get('n')||60),W=2048
+const renderer=new T.WebGLRenderer({canvas:document.getElementById('c'),antialias:true,powerPreference:'high-performance',preserveDrawingBuffer:q.has('shot')})
+renderer.outputEncoding=T.sRGBEncoding;renderer.setClearColor(0xe9e3da)
+const scene=new T.Scene,cam=new T.OrthographicCamera(-1,1,1,-1,1,400),view={x:0,z:0,span:40,yaw:.7,pitch:.62,y:.8}
+// 원본(p_body)과 같은 빛 (그림자 지도만 뺌)
+for(const [c,i,x,y,z] of [[0xfff9f1,.56,-2350,3840,2450],[0xf4f4ff,.22,2800,1845,2065],[0xffead7,.63,1323,2560,-1920]]){const l=new T.DirectionalLight(c,i);l.position.set(x,y,z);scene.add(l)}
+scene.add(new T.HemisphereLight(0xfff9f4,0xf9ecdf,.62))
+const VS_HEAD=`
+precision highp usampler2D;
+uniform highp usampler2D uV;uniform highp sampler2D uB;uniform ivec2 uD; // 정점 수, 뼈 수
+attribute vec4 aP,aC,aM,aN;attribute vec2 aT;attribute vec4 iP;attribute vec4 iA; // iP=x,z,방향,키 iA=앞프레임,뒤프레임,섞기,-
+varying vec3 vC;varying vec4 vM;varying vec3 vT;
+vec3 unoct(vec2 e){e=e*2.-1.;vec3 n=vec3(e,1.-abs(e.x)-abs(e.y));float t=max(-n.z,0.);n.x+=n.x>=0.?-t:t;n.y+=n.y>=0.?-t:t;return normalize(n);}
+void vat(float f,out vec3 p,out vec3 n){int k=int(f)*uD.x+int(aP.x);uvec4 u=texelFetch(uV,ivec2(k&2047,k>>11),0);p=vec3(u.xyz)*(4./65535.)-2.;n=unoct(vec2(float(u.w>>8),float(u.w&255u))/255.);}
+mat3x4 bone(float f){int x=int(aP.w)*3,y=int(f);return mat3x4(texelFetch(uB,ivec2(x,y),0),texelFetch(uB,ivec2(x+1,y),0),texelFetch(uB,ivec2(x+2,y),0));}
+void person(out vec3 p,out vec3 n){
+ if(aP.w>65000.){vec3 p2,n2;vat(iA.x,p,n);vat(iA.y,p2,n2);p=mix(p,p2,iA.z);n=normalize(mix(n,n2,iA.z)+1e-5);}
+ else{mat3x4 a=bone(iA.x),b=bone(iA.y);mat3x4 m=mat3x4(mix(a[0],b[0],iA.z),mix(a[1],b[1],iA.z),mix(a[2],b[2],iA.z));
+  p=vec4(aP.xyz*(4./65535.)-2.,1.)*m;n=normalize(vec4(unoct(aN.xy),0.)*m+1e-6);}
+ p+=n*(aN.z*255./60.*.001);
+ float c=cos(iP.z),s=sin(iP.z);p*=iP.w;
+ p=vec3(p.x*c+p.z*s+iP.x,p.y,p.z*c-p.x*s+iP.y);n=vec3(n.x*c+n.z*s,n.y,n.z*c-n.x*s);}
+`
+function material(o,L,side){
+ const m=new T.MeshStandardMaterial({color:0xffffff,side})
+ m.onBeforeCompile=s=>{Object.assign(s.uniforms,{uV:{value:o.vat},uB:{value:o.bm},uD:{value:new Int32Array([L.NV,L.nb])},uMap:{value:o.map}})
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\n'+VS_HEAD)
+   .replace('#include <beginnormal_vertex>','vec3 pp,objectNormal;person(pp,objectNormal);vC=pow(aC.rgb,vec3(2.2))*1.3;vM=aM;vT=vec3(aT,aC.a);')
+   .replace('#include <begin_vertex>','vec3 transformed=pp;')
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nuniform sampler2D uMap;varying vec3 vC;varying vec4 vM;varying vec3 vT;')
+   .replace('#include <color_fragment>','vec4 tx=texture2D(uMap,vT.xy);if(vT.z>.5&&tx.a<.3)discard;vec3 al=vC*tx.rgb;diffuseColor.rgb=al*vM.z;')
+   .replace('#include <roughnessmap_fragment>','float roughnessFactor=vM.x;').replace('#include <metalnessmap_fragment>','float metalnessFactor=vM.y;')
+   .replace('#include <emissivemap_fragment>','totalEmissiveRadiance=al*vM.w;')}
+ m.customProgramCacheKey=()=>'person'+side;return m}
+async function inflate(u8){return new Uint8Array(await new Response(new Blob([u8]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())}
+const un16=(u,n)=>{const r=new Uint16Array(n);for(let i=0;i<n;i++)r[i]=u[i]|u[i+n]<<8;return r}
+const unplane=(a,C)=>{const n=a.length/C,r=new a.constructor(a.length);for(let c=0;c<C;c++)for(let i=0;i<n;i++)r[i*C+c]=a[c*n+i];return r}
+const SETS={},stat={}
+let bytes=0
+async function load(){
+ const raw=Uint8Array.from(atob(BIN),c=>c.charCodeAt(0))
+ for(const id of IDS){
+  const map=new T.Texture;const im=new Image;im.src=META[id].atlas;await im.decode();map.image=im;map.encoding=T.sRGBEncoding;map.flipY=false;map.anisotropy=4;map.needsUpdate=true;bytes+=1024*1024*4*1.333
+  SETS[id]=[]
+  for(const L of META[id].lods){
+   const B={};for(const k in L.b)B[k]=await inflate(raw.subarray(L.b[k][0],L.b[k][0]+L.b[k][1]))
+   const tot=L.F*L.NV,v=un16(B.VAT,tot*4),h=Math.ceil(tot/W),V=new Uint16Array(W*h*4)
+   for(let c=0;c<4;c++)for(let f=0;f<L.F;f++)for(let i=0;i<L.NV;i++){const s=c*tot+f*L.NV+i,d=(f*L.NV+i)*4+c;V[d]=v[s]+(f?V[d-L.NV*4]:0)}
+   const vat=new T.DataTexture(V,W,h,T.RGBAIntegerFormat,T.UnsignedShortType);vat.internalFormat='RGBA16UI';vat.needsUpdate=true
+   const bm=new T.DataTexture(new Float32Array(B.BM.buffer),L.nb*3,L.F,T.RGBAFormat,T.FloatType);bm.needsUpdate=true
+   for(const t of [vat,bm]){t.minFilter=t.magFilter=T.NearestFilter;t.generateMipmaps=false}
+   const n=B.I.length/3,I=L.nv>65535?new Uint32Array(n):new Uint16Array(n);let p=0
+   for(let i=0;i<n;i++){const z=B.I[i]|B.I[i+n]<<8|B.I[i+2*n]<<16;p+=(z>>>1)^-(z&1);I[i]=p}
+   const base={aP:[unplane(un16(B.P,L.nv*4),4),4,false],aC:[unplane(B.C,4),4,true],aM:[unplane(B.MT,4),4,true],aN:[unplane(B.N,4),4,true],aT:[new Uint16Array(B.UV.buffer),2,true]}
+   const iP=new T.InstancedBufferAttribute(new Float32Array(N*4),4),iA=new T.InstancedBufferAttribute(new Float32Array(N*4),4);iP.setUsage(T.DynamicDrawUsage);iA.setUsage(T.DynamicDrawUsage)
+   const g=new T.InstancedBufferGeometry;g.setIndex(new T.BufferAttribute(I,1));for(const k in base)g.setAttribute(k,new T.BufferAttribute(...base[k]))
+   g.setAttribute('iP',iP);g.setAttribute('iA',iA);g.setAttribute('position',g.attributes.aP) // three가 정점 수를 셀 때만 씀
+   const o={vat,bm,map},mats=[]
+   if(L.front){g.addGroup(0,L.front,0);mats.push(material(o,L,T.FrontSide))}
+   g.addGroup(L.front,L.dbl,mats.length);mats.push(material(o,L,T.DoubleSide))
+   const mesh=new T.Mesh(g,mats);mesh.frustumCulled=false;mesh.visible=false;scene.add(mesh)
+   bytes+=V.byteLength+B.BM.length+I.byteLength+N*32;for(const k in base)bytes+=base[k][0].byteLength
+   SETS[id].push({mesh,g,iP,iA,L,n:0,tri:(L.front+L.dbl)/3,clip:Object.fromEntries(L.clips.map(c=>[c.n,c]))})
+  }}
+}
+// 바닥·발밑 그림자·의자
+{const cn=document.createElement('canvas');cn.width=cn.height=256;const g=cn.getContext('2d');g.fillStyle='#efe9df';g.fillRect(0,0,256,256);g.strokeStyle='#d8cfc2';g.lineWidth=2;for(let i=0;i<=2;i++){g.beginPath();g.moveTo(i*128,0);g.lineTo(i*128,256);g.moveTo(0,i*128);g.lineTo(256,i*128);g.stroke()}
+ const t=new T.CanvasTexture(cn);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(50,50);t.encoding=T.sRGBEncoding;t.anisotropy=8
+ const f=new T.Mesh(new T.PlaneGeometry(120,120),new T.MeshBasicMaterial({map:t}));f.rotation.x=-PI/2;scene.add(f)}
+const shc=document.createElement('canvas');shc.width=shc.height=64;{const g=shc.getContext('2d'),r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,'rgba(63,37,23,.5)');r.addColorStop(.5,'rgba(75,48,29,.2)');r.addColorStop(1,'rgba(94,64,35,0)');g.fillStyle=r;g.fillRect(0,0,64,64)}
+const blob=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-PI/2),new T.MeshBasicMaterial({map:new T.CanvasTexture(shc),transparent:true,depthWrite:false}),N);blob.frustumCulled=false;blob.renderOrder=1;scene.add(blob)
+const CH=9,SEAT=.415,chairs=[]
+{const parts=[[.44,.05,.44,0,SEAT-.025,0],[.42,.42,.03,0,SEAT+.27,-.2]];for(const x of [-1,1])for(const z of [-1,1])parts.push([.035,SEAT-.05,.035,x*.19,(SEAT-.05)/2,z*.19]);for(const x of [-1,1])parts.push([.03,.3,.03,x*.17,SEAT+.1,-.2])
+ const P=[],NN=[],I=[];for(const [w,h,d,x,y,z] of parts){const b=new T.BoxGeometry(w,h,d).translate(x,y,z),o=P.length/3;P.push(...b.attributes.position.array);NN.push(...b.attributes.normal.array);I.push(...[...b.index.array].map(i=>i+o))}
+ const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(NN,3));g.setIndex(I)
+ const m=new T.InstancedMesh(g,new T.MeshStandardMaterial({color:0x9b7a57,roughness:.7}),CH);m.frustumCulled=false;scene.add(m)
+ for(let i=0;i<CH;i++){const c={x:-6+(i%3)*6,z:-13+floor(i/3)*13,yaw:[.6,2.2,-1][i%3],by:-1};chairs.push(c);m.setMatrixAt(i,new T.Matrix4().makeRotationY(c.yaw).setPosition(c.x-sin(c.yaw)*.02,0,c.z-cos(c.yaw)*.02))}}
+// ---- 간단한 사람 흐름 (엔진 대역: 백화점 엔진이 붙으면 이 부분을 버림)
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647
+const AX=12,AZ=24,FADE=.22,ps=[]
+function init(){for(let i=0;i<N;i++){const id=IDS[i%IDS.length],p={i,id,x:(rnd()*2-1)*AX,z:(rnd()*2-1)*AZ,yaw:rnd()*6.28,k:.98+rnd()*.05,v:0,vm:.85+rnd()*.35,tx:0,tz:0,clip:'idle',t:rnd()*6,dist:rnd(),fa:0,fb:0,fu:0,fade:1,from:0,mode:'walk',wait:0,ch:-1,seg:0}
+  p.mode=i%5<3?'walk':'stand';if(p.mode==='stand'){p.clip=i%5===3?'work':'idle';p.wait=3+rnd()*9;if(p.id==='cleaner'||p.id==='security')p.clip='idle'}else p.clip='walk'
+  for(let k=0;k<30&&ps.some(o=>hypot(o.x-p.x,o.z-p.z)<1.3);k++){p.x=(rnd()*2-1)*AX;p.z=(rnd()*2-1)*AZ}
+  target(p);ps.push(p)}
+ // 처음부터 앉아 있는 사람 몇 명
+ for(const p of ps)if(p.id!=='cleaner'&&p.i%10===5&&chairs.some(c=>c.by<0)){const j=chairs.findIndex(c=>c.by<0),c=chairs[j];c.by=p.i;p.ch=j;p.mode='sit';p.x=c.x;p.z=c.z;p.yaw=c.yaw;p.clip='sit';p.wait=5+rnd()*10}
+ for(const p of ps)setClip(p,p.clip,true)}
+function target(p){p.tx=(rnd()*2-1)*AX;p.tz=(rnd()*2-1)*AZ}
+function setClip(p,c,hard){if(p.clip===c&&!hard)return;p.from=p.fu<.5?p.fa:p.fb;p.fade=hard?1:0;p.clip=c;p.t=0
+ if(c==='walk'&&!hard)p.dist=0}
+const lodC=[0,0,0,0],CAP=+(q.get('cap')||3)
+function step(dt){
+ for(const p of ps){
+  p.t+=dt;p.fade=min(1,p.fade+dt/FADE);const C=SETS[p.id][0].clip
+  if(p.mode==='walk'){
+   let dx=p.tx-p.x,dz=p.tz-p.z,d=hypot(dx,dz)
+   if(d<(p.ch>=0?.06:.5)){
+    if(p.ch>=0){const c=chairs[p.ch];p.mode='turn';setClip(p,'idle');continue}
+    p.mode='stand';p.wait=3+rnd()*7;setClip(p,rnd()<.6&&p.id!=='cleaner'&&p.id!=='security'?'work':'idle');p.v=0;continue}
+   dx/=d;dz/=d;let slow=1
+   for(const o of ps){if(o===p)continue;const ex=p.x-o.x,ez=p.z-o.z,e=ex*ex+ez*ez;if(e<1.7){const r=Math.sqrt(e)||.01,w=(1.3-r)*1.5;dx+=ex/r*w+ez/r*w*.6;dz+=ez/r*w-ex/r*w*.6;if(r<.62&&ex*sin(p.yaw)+ez*cos(p.yaw)<0)slow=min(slow,max(0,(r-.42)*5))}}
+   if(p.ch<0)for(const c of chairs){const ex=p.x-c.x,ez=p.z-c.z,r=hypot(ex,ez);if(r<1){dx+=ex/r*(1-r)*4;dz+=ez/r*(1-r)*4}}
+   let a=atan2(dx,dz)-p.yaw;a=atan2(sin(a),cos(a));const tr=(p.id==='cleaner'?1.6:2.6)*dt;p.yaw+=max(-tr,min(tr,a))
+   p.v+=(p.vm*slow*(abs(a)>1.2?.35:1)*min(1,.35+d)-p.v)*min(1,dt*5)
+   const m=p.v*dt;p.x+=sin(p.yaw)*m;p.z+=cos(p.yaw)*m;p.dist+=m // 걸음 = 걸은 거리
+   if(p.t>25){target(p);p.t=0}
+   // 순찰·카트는 '걸으며 하는 업무' 동작
+   const w=p.id==='cleaner'||(p.id==='security'&&p.i%8===2)?'work':'walk';if(p.clip!==w&&p.ch<0)setClip(p,w)
+  }else if(p.mode==='stand'){if((p.wait-=dt)<0){p.mode='walk';target(p)
+    if(p.id!=='cleaner'&&rnd()<.3){const j=chairs.findIndex(c=>c.by<0);if(j>=0){const c=chairs[j];c.by=p.i;p.ch=j;p.tx=c.x+sin(c.yaw)*.375;p.tz=c.z+cos(c.yaw)*.375}}
+    setClip(p,p.id==='cleaner'?'work':'walk')}}
+  else if(p.mode==='turn'){const c=chairs[p.ch];let a=c.yaw-p.yaw;a=atan2(sin(a),cos(a));p.yaw+=max(-3*dt,min(3*dt,a));if(abs(a)<.02&&p.fade>=1){p.mode='sitdown';p.yaw=c.yaw;p.x=c.x;p.z=c.z;setClip(p,'sitdown',true)}}
+  else if(p.mode==='sitdown'){if(p.t>=C.sitdown.dur){p.mode='sit';p.wait=6+rnd()*9;setClip(p,'sit',true)}}
+  else if(p.mode==='sit'){if((p.wait-=dt)<0){p.mode='rise';setClip(p,'sitdown',true)}}
+  else if(p.mode==='rise'){if(p.t>=C.sitdown.dur){const c=chairs[p.ch];c.by=-1;p.ch=-1;p.x+=sin(p.yaw)*.375;p.z+=cos(p.yaw)*.375;p.mode='walk';target(p);setClip(p,'idle',true);setClip(p,'walk')}}
+ }}
+function frameOf(p){
+ const L=SETS[p.id][0],c=L.clip[p.clip];let u
+ if(c.walk){const st=L.L.stride*p.k*c.walk;u=(p.dist/st)%1*c.N} // 걸은 거리 ÷ 한 바퀴 거리
+ else if(c.loop)u=(p.t/c.dur)%1*c.N
+ else{u=min(1,p.t/c.dur)*(c.N-1);if(p.mode==='rise')u=c.N-1-u}
+ const i=floor(u);p.fa=c.base+min(i,c.N-1);p.fb=c.base+(c.loop?(i+1)%c.N:min(i+1,c.N-1));p.fu=u-i
+ if(p.fade<1){p.fb=p.fu<.5?p.fa:p.fb;p.fa=p.from;p.fu=p.fade*p.fade*(3-2*p.fade)}}
+let force=q.has('lod')?+q.get('lod'):-1,only=-1,drawn=0
+const M4=new T.Matrix4,V3=new T.Vector3,right=new T.Vector3,up=new T.Vector3,ctr=new T.Vector3
+function submit(){ // 사람 → 인스턴스 버퍼 (새 객체 0)
+ const w=innerWidth,h=innerHeight,ppm=renderer.domElement.width/view.span,base=force>=0?force:ppm>140?0:ppm>80?1:ppm>30?2:3,hw=view.span/2,hh=hw*h/w
+ lodC.fill(0);drawn=0
+ for(const id of IDS)for(const s of SETS[id])s.n=0
+ for(const p of ps){if(only>=0&&p.i!==only)continue
+  V3.set(p.x,.85,p.z).sub(ctr);const sx=abs(V3.dot(right)),sy=abs(V3.dot(up));frameOf(p);if(sx>hw+1.3||sy>hh+1.6)continue
+  // 가까이 모형은 화면 가운데 가까운 몇 명만(폰 부담 상한)
+  const L=base||force>=0?base:(sx<hw*.75&&sy<1.5&&lodC[0]<CAP)?0:1
+  const s=SETS[p.id][L],o=s.n++*4,a=s.iP.array,b=s.iA.array;a[o]=p.x;a[o+1]=p.z;a[o+2]=p.yaw;a[o+3]=p.k;b[o]=p.fa;b[o+1]=p.fb;b[o+2]=p.fu;lodC[L]++
+  const f=p.mode==='sit'?.18:0;M4.makeScale(.62,1,.62).setPosition(p.x+sin(p.yaw)*f,.006,p.z+cos(p.yaw)*f);blob.setMatrixAt(drawn++,M4)}
+ blob.count=drawn;blob.instanceMatrix.needsUpdate=true
+ for(const id of IDS)for(const s of SETS[id]){s.mesh.visible=s.n>0;if(s.n){s.g.instanceCount=s.n;s.iP.updateRange.count=s.iA.updateRange.count=s.n*4;s.iP.needsUpdate=s.iA.needsUpdate=true}}
+ return base}
+function camera(){const w=innerWidth,h=innerHeight,H=view.span*h/w,v=view;Object.assign(cam,{left:-v.span/2,right:v.span/2,top:H/2,bottom:-H/2})
+ ctr.set(v.x,v.y,v.z);cam.position.set(sin(v.yaw)*cos(v.pitch),sin(v.pitch),cos(v.yaw)*cos(v.pitch)).multiplyScalar(150).add(ctr);cam.lookAt(ctr);cam.updateProjectionMatrix();cam.updateMatrixWorld()
+ right.setFromMatrixColumn(cam.matrixWorld,0);up.setFromMatrixColumn(cam.matrixWorld,1)}
+function resize(){renderer.setPixelRatio(min(+(q.get('dpr')||2),devicePixelRatio||1));renderer.setSize(innerWidth,innerHeight)}
+let jsMs=0,auto=!q.has('shot'),last=0,cur=0,fps=0
+function render(dt=0){step(dt);camera();const t=performance.now();cur=submit();renderer.render(scene,cam);jsMs=performance.now()-t}
+function loop(n){const dt=min(.05,(n-last)/1000);fps=fps*.95+.05/Math.max(dt,.001);last=n;if(auto){render(dt);if((loop.k=(loop.k||0)+1)%15===0){const i=renderer.info.render;document.getElementById('st').textContent=`사람 ${N} (보임 ${drawn}) 단계 ${['가까이','중간','멀리','아주 멀리'][cur]}\n그리기 ${i.calls} 세모 ${i.triangles.toLocaleString()}\nJS ${jsMs.toFixed(1)}ms  ${fps.toFixed(0)}fps`}}requestAnimationFrame(loop)}
+function controls(){
+ const ui=document.getElementById('ui');for(const [t,f] of [['폭 40m',()=>{view.span=40;view.x=view.z=0}],['폭 12m',()=>view.span=12],['폭 3m',()=>{view.span=3;follow=ps.find(p=>p.mode==='walk').i}],['돌리기',()=>view.yaw+=PI/4],['단계 자동/고정',()=>{force=force>2?-1:force+1}]]){const b=document.createElement('button');b.textContent=t;b.onclick=f;ui.append(b)}
+ const P=new Map,c=renderer.domElement;let d0=0
+ c.onpointerdown=e=>{P.set(e.pointerId,[e.clientX,e.clientY]);c.setPointerCapture(e.pointerId);d0=0}
+ c.onpointermove=e=>{const o=P.get(e.pointerId);if(!o)return;const dx=e.clientX-o[0],dy=e.clientY-o[1];P.set(e.pointerId,[e.clientX,e.clientY])
+  if(P.size>1){const [a,b]=P.values(),d=hypot(a[0]-b[0],a[1]-b[1]);if(d0)view.span=max(1.2,min(60,view.span*d0/d));d0=d}
+  else{follow=-1;const m=view.span/innerWidth,s=sin(view.yaw),k=cos(view.yaw);view.x-=(dx*k+dy/sin(view.pitch)*s)*m;view.z-=(-dx*s+dy/sin(view.pitch)*k)*m}}
+ c.onpointerup=c.onpointercancel=e=>P.delete(e.pointerId)
+ c.onwheel=e=>{view.span=max(1.2,min(60,view.span*Math.exp(e.deltaY*.001)))}}
+let follow=-1;const st0=step;step=function(dt){st0(dt);if(follow>=0){view.x=ps[follow].x;view.z=ps[follow].z}}
+window.ready=(async()=>{const t=performance.now();await load();stat.loadMs=performance.now()-t;resize();init();controls();addEventListener('resize',resize);requestAnimationFrame(loop);return true})()
+</script></html>
