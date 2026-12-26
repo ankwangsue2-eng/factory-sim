@@ -1,0 +1,15 @@
+인도 47
+인도_따라가기 61
+오토바이섬 54
+오토바이섬 77
+bus 33
+taxi 42
+parcel 114
+wing 88
+reefer 92
+ambulance None
+avante 216
+palisade 229
+ray 246
+{"visible":6,"near":1,"mid":5,"tiny":0,"tri":108670,"calls":10,"lights":0,"seen":{"avante":1,"taxi":1,"bus":1,"tucson":1,"carnival":1,"a6":1,"bmw5":1,"bike":1,"sorento":1,"sonata":1,"w205":1,"k5":1,"palisade":1,"ray":1,"w213":1,"spark":1,"rexton":1,"santafe":1,"qm6":1,"seltos":1,"grandeur":1,"parcel":1,"wing":1,"reefer":1,"tivoli":1,"a4":1,"bmw3":1,"morning":1,"malibu":1,"ev6":1},"batches":19,"people":5,"phase":"allred"}
+오류 [] 147
