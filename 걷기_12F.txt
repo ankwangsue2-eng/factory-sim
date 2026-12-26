@@ -1,0 +1,27 @@
+장면별 도달 자리 1/1/1/21/1/8/15/3/12/1
+[12F] 걷는 칸 10772 (248 ms) · 계산대 0곳(밥집 0) · 먹는 의자 0 · 쉬는 자리 29 · 구경 자리 44/0가구 · 드나드는 곳 12 · 퇴식 0 · 거닐기 70 · 이야기 10
+  문 open 12 · ev 12 · fire 12 · card 5 · slide 2 · shut 4 | 움직이는 문 0(직원 카드문 0)
+  손님이 못 가는 의자 74 (직원 방) · 직원 의자 3 · 닫힌 문 21 · 열린 문 14
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/696063 | 가장 오래 막힘 8.9s · 다시 정함 {"stroll":4,"browse":9,"toBench":7,"meet":1}
+     진짜 겹침(그리는 몸으로 잼, 696063번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.43 m) · 쟁반이 남의 몸에 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 3.5·3.5·3.8%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 wave 8 · camera 6
+     직원 6 + 손님 69 (층에 가장 많이 75명) · 식사 끝 0 · 계산 0 · 구경 715 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 0 · 나감 65 · 계산 시간 12483 ms
+CHECK {"floor":"12F","seed":121921,"seconds":600,"guests":69,"staff":6,"done":0,"peak":75,"cells":10772,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":696063,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.4296354230675058,"wait":8.875,"events":{"scene1":6,"scene2":11,"scene3":9,"scene4":205,"scene6":82,"scene8":17,"scene9":200,"scene10":14,"look":715,"scene7":119,"sit":271,"입구에서 비켜 기다림":276,"view":136,"동작 wave":8,"act":14,"depart_elevator":93,"chat":54,"outside":7985,"붐벼서 다른 데로":14,"동작 camera":6,"waitPair":8,"scene5":3,"group4":1},"transfer":{"in elevator":65},"error":null,"pass":true}
+     입구 5곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.00% · 5명 0.07% · 가장 많이 5명 · 3.5 m 안 가장 많이 9명, 8명부터 0.42% · 비켜 기다림 276
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/711860 | 가장 오래 막힘 8.5s · 다시 정함 {"stroll":3,"browse":12,"toBench":6,"meet":1,"gate":2}
+     진짜 겹침(그리는 몸으로 잼, 711860번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.51 m) · 쟁반이 남의 몸에 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 2.7·3.2·3.6%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 wave 4 · camera 10
+     직원 6 + 손님 69 (층에 가장 많이 75명) · 식사 끝 0 · 계산 0 · 구경 724 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 0 · 나감 65 · 계산 시간 13171 ms
+CHECK {"floor":"12F","seed":122898,"seconds":600,"guests":69,"staff":6,"done":0,"peak":75,"cells":10772,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":711860,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.5094655238079272,"wait":8.5,"events":{"scene1":10,"scene2":11,"scene3":5,"scene4":218,"scene6":90,"scene8":13,"scene9":200,"scene10":12,"look":724,"scene7":111,"sit":259,"동작 wave":4,"입구에서 비켜 기다림":253,"view":153,"act":14,"depart_elevator":91,"chat":42,"outside":7250,"waitPair":11,"동작 camera":10,"붐벼서 다른 데로":7,"scene5":8,"group4":1},"transfer":{"in elevator":65},"error":null,"pass":true}
+     입구 5곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.00% · 5명 0.05% · 가장 많이 5명 · 3.5 m 안 가장 많이 8명, 8명부터 0.15% · 비켜 기다림 253
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/737813 | 가장 오래 막힘 9.6s · 다시 정함 {"stroll":5,"meet":2,"browse":21,"gate":2,"toBench":7}
+     진짜 겹침(그리는 몸으로 잼, 737813번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.49 m) · 쟁반이 남의 몸에 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 4.5·3.9·4.4%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 camera 12 · wave 19
+     직원 6 + 손님 69 (층에 가장 많이 75명) · 식사 끝 0 · 계산 0 · 구경 690 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 0 · 나감 70 · 계산 시간 13437 ms
+CHECK {"floor":"12F","seed":123875,"seconds":600,"guests":69,"staff":6,"done":0,"peak":75,"cells":10772,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":737813,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.49037850762153323,"wait":9.625,"events":{"scene1":6,"scene2":11,"scene3":10,"scene4":222,"scene6":75,"scene8":13,"scene9":204,"scene10":11,"look":690,"scene7":111,"sit":254,"동작 camera":12,"입구에서 비켜 기다림":354,"view":144,"동작 wave":19,"act":31,"depart_elevator":89,"chat":60,"outside":5881,"붐벼서 다른 데로":38,"group4":1,"waitPair":11,"scene5":5},"transfer":{"in elevator":70},"error":null,"pass":true}
+     입구 5곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.02% · 5명 0.27% · 가장 많이 6명 · 3.5 m 안 가장 많이 10명, 8명부터 1.19% · 비켜 기다림 354
+  !! 게임에 든 people-12F.js 가 지금 자료와 다름: D, F, rooms → --make 로 다시
+불합격 (12F) · lab/people/floors/12F.json 78 KB
