@@ -49,6 +49,21 @@ def run(b,port,tag):
       q=p.evaluate('i=>{const o=[...Street26.people.living].find(p=>p.id===i);return o&&[o.x,o.z]}',i)
       if q:ims.append(shot([q[0],.9,q[1],.6 if q[1]<90 else 3.74,.72,5],2.8,2000 if not k else 900).crop((130,300,650,1130)))
     W=Image.new('RGB',(520*len(ims),830));[W.paste(m,(520*j,0)) for j,m in enumerate(ims)];W.save(f'{out}/걷기_{"전" if port==8978 else "후"}.jpg',quality=90)
+  if want in('카트','일행'):# 지하 1층 카트 미는 손님 / 층의 일행 하나를 0.5초마다 따라가며
+    fl='B1' if want=='카트' else (sys.argv[3] if len(sys.argv)>3 else '7F');p.evaluate('async k=>{await enterFloor(k)}',fl);p.evaluate('async()=>{for(let i=0;i<1200&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(9000)
+    p.evaluate("()=>{const go=Life20.advance.bind(Life20);Life20.advance=()=>{};window.G8=s=>{for(let i=0,n=Math.round(s*30);i<n;i++)go(1/30);dirty=true}}");y=p.evaluate('()=>readPose()[1]');i=None
+    for _ in range(300):
+      i=p.evaluate("k=>[...People6.live.sim.active].find(a=>a.f&&(k?a.cart7&&a.goal&&Math.hypot(a.x-a.px,a.y-a.py)>.05:a.party29?.lead===a&&a.party29.list.length>2&&Math.hypot(a.x-a.px,a.y-a.py)>.05))?.id",want=='카트')
+      if i:break
+      p.evaluate('()=>G8(1)')
+    ims=[]
+    for k in range(8 if i else 0):
+      if k:p.evaluate('()=>G8(.6)')
+      q=p.evaluate('i=>{const a=People6.live.sim.roster[i-1];return a&&[a.rx,a.ry]}',i)
+      if q:ims.append(shot([q[0],y+.8,q[1],.6,.85,5],4.2,2000 if not k else 700).crop((60,250,720,1180)).resize((440,620)))
+    if ims:
+      W=Image.new('RGB',(440*4,1240));[W.paste(m,(440*(j%4),620*(j//4))) for j,m in enumerate(ims)];W.save(f'{out}/{want}_{"전" if port==8978 else "후"}.jpg',quality=90)
+    print(tag,want,i)
   p.close();return R
 import atexit;atexit.register(SV.kill)
 with sync_playwright() as w:
