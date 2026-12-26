@@ -5,36 +5,45 @@
  if(!life||life.engine6||flags.get('people')!=='1')return
  const rooms=new Map(),CAP=CAP6
  let live=null,off=false
- function fail(e){off=true;live=null;console.warn('[사람] 껐습니다:',e&&e.stack||e)}// 사람만 꺼지고 백화점은 그대로
+ function fail(e){off=true;clear();console.warn('[사람] 껐습니다:',e&&e.stack||e)}// 사람만 꺼지고 백화점은 그대로
  // 게임의 진짜 승강기 칸: 이 층에서 문이 얼마나 열렸나 · 부르기
  function cars(key){
   const all=G.lifts18?.survey?.(key),at=all?all.heights[all.index]:0
   const car=id=>G.B5?.lifts18?.cars?.[id]
   return {open:id=>car(id)?.bays?.[at]?.open||0,call:id=>{const c=car(id);if(c?.call&&!(c.bays?.[at]?.open>0))c.call(at)}}
  }
+ // 층을 떠나면 사람 것을 모두 버림(사람 없는 층·거리로 나갈 때도)
+ function clear(){live=null;for(const [k,old] of rooms){rooms.delete(k);try{old.dispose()}catch(e){console.warn('[사람] 치우기',e)}}}
  function open(key){
-  const q=G.PEOPLE_FLOOR?.[key];if(!q)return null
+  const plan=G.PEOPLE_FLOOR?.[key];if(!plan)return null
+  // 자리표는 베껴서 씀: 엔진이 자리마다 임자(owner)를 적어 두어, 원본에 적으면 층을 떠나도 앞 층 사람 전부가 붙잡혀 있고 다시 왔을 때 그 자리가 찬 것으로 보임
+  const q=structuredClone(plan)
   let e=null
-  for(const [k,old] of rooms){old.dispose();rooms.delete(k)}// 층 하나만 들고 있음(층 장면이 새로 서므로 사람도 새로)
-  const staff=q.F.counters.reduce((n,c)=>n+1+ +!!c.chef+ +!!c.server+ +!!c.home2,0)+q.F.desks.length
+  const staff=q.F.counters.reduce((n,c)=>n+1+ +!!c.chef+ +!!c.server+ +!!c.home2,0)+q.F.desks.length+(q.F.hosts?.length||0)+(q.F.patrol?.length||0)
   const want=Math.round(Number(flags.get('n'))||q.guests||320),guests=Math.max(1,Math.min(CAP-staff,want))
-  const M=G.STAFF6_DATA?.models||{},sex=Object.keys(M).filter(k=>M[k].sex),folk=sex.length?sex.map(k=>[k,M[k].sex]):[['brand','F'],['desk','F'],['office','M']]
-  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{cap:CAP,ground:q.ground,linear:key!=='B1',floorName:key,touchData:flags.get('touch')==='0'?null:G.PEOPLE_TOUCH?.[key]||null,props:G.PROPS6_DATA?createProps6(T,G.PROPS6_DATA):null,foods:key==='B1'&&G.FOODS6_DATA&&flags.get('food')!=='0'?createFoods6(T,G.FOODS6_DATA,{linear:key!=='B1'}):null,lift:cars(key),bodies:folk.map(v=>v[1]),makeBatch:G.PEOPLE_BATCH||(G.STAFF6_DATA&&flags.get('body')!=='old'?(T,cap)=>staffBatch(T,{max:cap,budget:15e4,tex:512,pick:a=>a.role==='guest'?folk[a.face6]?.[0]:crew(a)}):personBatch)})
+  const M=G.STAFF6_DATA?.models||{},sex=Object.keys(M).filter(k=>M[k].sex&&!M[k].kid),folk=sex.length?sex.map(k=>[k,M[k].sex]):[['brand','F'],['desk','F'],['office','M']]
+  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{cap:CAP,ground:q.ground,linear:key!=='B1',floorName:key,touchData:flags.get('touch')==='0'?null:G.PEOPLE_TOUCH?.[key]||null,props:G.PROPS6_DATA?createProps6(T,G.PROPS6_DATA):null,foods:key==='B1'&&G.FOODS6_DATA&&flags.get('food')!=='0'?createFoods6(T,G.FOODS6_DATA,{linear:key!=='B1'}):null,lift:cars(key),bodies:folk.map(v=>v[1]),makeBatch:G.PEOPLE_BATCH||(G.STAFF6_DATA&&flags.get('body')!=='old'?(T,cap)=>staffBatch(T,{near:nearBody,max:cap,budget:15e4,tex:512,pick:a=>a.role==='guest'?folk[a.face6]?.[0]:crew(a)}):personBatch)})
   e.key=key;Promise.all([e.api.ready,e.loaded]).then(()=>{e.on=true},fail)
   rooms.set(key,e);return e
  }
+ // 가까이서 볼 때 그 사람의 큰 몸만 받음. 몸 부품은 쓰고 나서 자료를 지우고 묶음은 한 번만 실행되므로, 층을 옮겨 다시 쓸 것을 여기 남겨 둠
+ const big=new Map()
+ async function nearBody(id){
+  const S=G.STAFF6_NEAR||(G.STAFF6_NEAR={});if(!big.has(id)){await Loader18.load('people-near-'+id);if(!S[id])throw Error('빈 자료 '+id);big.set(id,S[id])}
+  S[id]=big.get(id)
+ }
  // 직원 몸은 하는 일로 고름: 조리 · 홀 · 계산/안내. 옆자리 직원끼리는 다른 얼굴이 되게 차례로 돌림
  function crew(a){
-  const has=G.STAFF6_DATA?.models||{},L=(a.role==='chef'?['cook']:a.role==='server'||a.role==='cash'&&a.station?.food?['cinema']:a.role==='beauty'?['brand','desk']:['desk','brand','cinema','office']).filter(k=>has[k])
+  const has=G.STAFF6_DATA?.models||{},L=(a.role==='chef'?['cook']:a.role==='server'||a.role==='cash'&&a.station?.food?['cinema']:a.role==='beauty'?['brand','desk']:a.role==='patrol'?[a.kind6==='보안'?'security':'clean']:a.role==='host'?(a.kind6==='taste'?['cinema','cook']:['brand','desk']):['desk','brand','cinema','office']).filter(k=>has[k])
   return L.length?L[a.id%L.length]:null
  }
  life.engine6=true
- life.onFloor=key=>{live=null;if(off||!key)return;try{live=open(key)}catch(e){fail(e)}}
+ life.onFloor=key=>{clear();if(off||!key)return;try{live=open(key)}catch(e){fail(e)}}
  life.advance=dt=>{if(!live?.on||!(dt>0))return;try{if(!live.wired&&G.B5?.level===live.key&&G.B5.resize){const u=live.key==='B1'?G.Unit21:G.B5.C?.unit21;if(u?.scene){live.wired=true;live.shelves(u,()=>G.B5?.resize());if(live.hall){const M=G.Moved26||(G.Moved26={ids:new Set(),rev:0}),ids=G.FOODS6_DATA.items.chair.ids,out=live.dispose;for(const i of ids)M.ids.add(i);M.rev++;G.B5.resize();live.dispose=()=>{for(const i of ids)M.ids.delete(i);M.rev++;out()}}}}live.api.advance(dt)}catch(e){fail(e)}}
  life.paint=(key,renderer,camera)=>{if(!live?.on||live.key!==key)return;try{live.paint(renderer,camera)}catch(e){fail(e)}}
  // 층에 들어갈 때 몸 그림까지 받은 뒤 보여 줌
  life.settle=()=>live?Promise.race([Promise.all([live.api.ready,live.loaded]).catch(()=>0),new Promise(r=>setTimeout(r,4000))]):null
- life.outside=()=>{live=null}// 거리에서는 안 그리고 안 셈
+ life.outside=clear// 거리에서는 안 그리고 안 셈
  const rest=life.stats
  life.stats=()=>live?.on?{...rest(),...live.api.stats()}:rest()
  Object.defineProperty(life,'roster',{get:()=>live?.on?live.api.roster:[]})
