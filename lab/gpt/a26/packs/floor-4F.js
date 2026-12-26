@@ -2471,8 +2471,10 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    const px=steps26[level]/3120*(level>1?1.6:1) /* 세로 50 m 넘게 멀리 볼 때는 화면(1688칸) 점 하나 안에서 더 가볍게 */,out={parts:batch.parts.slice(),tri:0};
    for(let g=0;g<geos.length;g++){
     const src=batch.parts[g];if(!src)continue;
-    const sets=new Map();
+    const sets=new Map();let gone=0;
     for(let i=0;i<src.length;i+=28){
+     // 멀리(세로 50 m 넘게)서는 화면 점 하나에도 못 미치는 잔 조각(단추·바늘땀·꼬리표)을 보내지 않음
+     if(level>1){const s=[src[i+4],src[i+5],src[i+6]].sort((a,b)=>b-a),dot=steps26[level]/1688;if(s[0]<.6*dot||s[1]<.35*dot&&s[0]<4*dot||g===15&&s[0]*.04<.12*dot/* 옷걸이 고리 철사 */){gone++;continue}}
      // A tilted or upturned piece can show its underside: that one keeps it.
      const best=lighter(g,max(src[i+4],src[i+6],g===5||g===15?src[i+5]:0),px,src[i+11]<.999,src[i+5]);
      let to=g;
@@ -2482,7 +2484,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
      }
      if(!sets.has(to))sets.set(to,[]);sets.get(to).push(i)
     }
-    if(sets.size===1&&sets.has(g))continue;
+    if(sets.size===1&&sets.has(g)&&!gone)continue;
     out.parts[g]=undefined;
     for(const [to,rows] of sets){
      const a=new Float32Array(rows.length*28);rows.forEach((i,j)=>a.set(src.subarray(i,i+28),j*28));out.parts[to]=a

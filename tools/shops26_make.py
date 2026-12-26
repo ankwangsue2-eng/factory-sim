@@ -428,9 +428,9 @@ class Shop:
                 if disc and math.hypot(abs(u)+w/2,abs(v)+d/2)>lim:continue
                 if inn and math.hypot(max(0,abs(u)-w/2),max(0,abs(v)-d/2))<inn:continue
                 if all(abs(u-q[0])>=(w+q[2])/2+m or abs(v-q[1])>=(d+q[3])/2+m for q in f['flat']):return u,v
-    def dense(s,ids,want=.6):
+    def dense(s,ids,want=.6,dm=.1,most=3):
         """성긴 평대의 빈자리에 같은 매장 상품을 하나씩 더(그 평대에 없는 것으로)"""
-        P=[(i,k,c) for i in ids for k,c in enumerate(s.cl(i)) if c['n']!=['*'] and W_(c)>.12 and D_(c)>.1 and .03<H_(c)<.45 and W_(c)*D_(c)<.3]
+        P=[(i,k,c) for i in ids for k,c in enumerate(s.cl(i)) if c['n']!=['*'] and W_(c)>dm+.02 and D_(c)>dm and .03<H_(c)<.45 and W_(c)*D_(c)<.3]
         if not P:return
         r=random.Random(5);r.shuffle(P);Q=deque(P);use={}
         for f in s.fx:
@@ -440,7 +440,7 @@ class Shop:
             have=set(s.src.get(i[0] if isinstance(i,tuple) else i,i[0] if isinstance(i,tuple) else i) for ids_,_ in f.get('sides',{}).values() for i in ids_);miss=0;mine={};rep_=0
             while sum(b[2]*b[3] for b in f['flat'])/A0<want:
                 if miss>=len(Q):
-                    if rep_>=3:break
+                    if rep_>=most:break
                     rep_+=1;miss=0
                 i,k,c=Q[0];Q.rotate(-1)
                 if s.src.get(i,i) in have and rep_<1 or mine.get((i,k),0)>rep_:miss+=1;continue
@@ -597,7 +597,7 @@ def search(name,build,RM,grid,P):
         GC[key]=best[1];keep(key)
     return build(RM=RM,**GC[key])
 KIND={'유리장':('case2',.95,1.1),'행거':('rail',1.45,.6),'큰평대':('fan',.75,1.2),'평대':('fan',.75,.9),'낮은평대':('fan',.45,.8)}
-def auto(F,zone,name,P,far=(),take=(),Rm=0,degs=None,pre=None,fixed=(),lo=1.4,discs=2,few=None,hang=(),dk=('discRail',1.45),want=1.12,key=''):
+def auto(F,zone,name,P,far=(),take=(),Rm=0,degs=None,pre=None,fixed=(),lo=1.4,discs=2,few=None,hang=(),dk=('discRail',1.45),want=1.12,hi=3.6,key=''):
     """작은 방·네모 방: 줄 방향·깊이·칸 길이·밀기를 섞어 보며 가장 빽빽하게(줄 간격 같음, 칸 끝선 같음, 통로 1.5 되고 좁은 곳 0.95 이상).
     Rm=0 줄은 곧고 매대만 같은 각도로 휨, Rm>0 줄도 그 반지름의 호(중심 하나). far = 원형 마네킹 단으로 옮길 받침"""
     ids=[i for v in P.values() for i in v]
@@ -654,8 +654,9 @@ def auto(F,zone,name,P,far=(),take=(),Rm=0,degs=None,pre=None,fixed=(),lo=1.4,di
             T=[z for q in o if q[3]==r for z in q[4:6]]
             C+=[s0.P(r,t+sg*(g['g']+.6+m*.1)/r/D2) for t,sg in((max(T),1),(min(T),-1)) for m in range(12)]
         for r in sorted({q[3] for q in o}):C+=[s0.P(r,g['deg']+180+m*.2/r/D2) for m in range(-40,41)]
-        for q in C+AX:
-            if len(o_)>=n+discs:break
+        x0,y0,x1,y1=s0.room.bounds;C+=AX;NC=len(C);C+=[(x0+.3*a,y0+.3*b) for a in range(int((x1-x0)/.3)) for b in range(int((y1-y0)/.3))]   # 끝으로 방 아무 데나(꼭 놓을 것만)
+        for m_,q in enumerate(C):
+            if len(o_)>=(n+discs if m_<NC else n):break
             z=Point(q)
             if E.contains(z):o_.append(q);E=E.difference(z.buffer(1.2+gap,12))
         return o_,n
@@ -694,11 +695,11 @@ def auto(F,zone,name,P,far=(),take=(),Rm=0,degs=None,pre=None,fixed=(),lo=1.4,di
     if key not in GC:
         rnd=random.Random(3);bb=s0.room.bounds;lim=float(os.environ.get('LIMIT2','25'));t0=time.time();best=(-1e9,None);top=[]
         def rand():
-            n=rnd.choice((1,2,2,3,3,4,5));return dict(deg=rnd.choice(degs)+rnd.choice((0,180)),rows=[rnd.choice(kinds) for _ in range(n)],A=rnd.choice((.97,1.0,1.05)),g=rnd.choice((1.1,1.2,1.55)),L=round(rnd.uniform(lo,3.4),2),s=round(rnd.uniform(-2.5,2.5),2),mx=round(rnd.uniform(-2.5,2.5),2),my=round(rnd.uniform(-2.5,2.5),2),swap={},q=round(rnd.uniform(2.66,4.5),2),fx=rnd.choice((0,1,1)) if far else 0,ln=0)
+            n=rnd.choice((1,2,2,3,3,4,5));return dict(deg=rnd.choice(degs)+rnd.choice((0,180)),rows=[rnd.choice(kinds) for _ in range(n)],A=rnd.choice((.97,1.0,1.05)),g=rnd.choice((1.1,1.2,1.55)),L=round(rnd.uniform(lo,min(hi,3.4)),2),s=round(rnd.uniform(-2.5,2.5),2),mx=round(rnd.uniform(-2.5,2.5),2),my=round(rnd.uniform(-2.5,2.5),2),swap={},q=round(rnd.uniform(2.66,4.5),2),fx=rnd.choice((0,1,1)) if far else 0,ln=0)
         def mut(g):
             g=dict(g,swap=dict(g['swap']),rows=list(g['rows']));z=rnd.random()
             if z<.3:k=rnd.choice(('mx','my','s'));g[k]=round(g[k]+rnd.gauss(0,.3),2)
-            elif z<.45:g['L']=round(min(3.6,max(lo,g['L']+rnd.gauss(0,.2))),2)
+            elif z<.45:g['L']=round(min(hi,max(lo,g['L']+rnd.gauss(0,.2))),2)
             elif z<.55:g['rows'][rnd.randrange(len(g['rows']))]=rnd.choice(kinds)
             elif z<.62:g['rows'].insert(rnd.randrange(len(g['rows'])+1),rnd.choice(kinds))
             elif z<.67 and len(g['rows'])>1:g['rows'].pop(rnd.randrange(len(g['rows'])))
