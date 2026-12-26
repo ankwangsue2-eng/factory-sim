@@ -2,8 +2,8 @@
 /* 유리 검사(브라우저 없음 · 광수 12/26 21:03): node tools/glass_one_check.cjs [-v]
    ① 유리는 한 가지: 색·투명도를 glass26.js(GLASS26) 밖에서 따로 정한 밝은 비치는 재질을 찾음(빛·그늘·그림·차·유리컵 제외)
    ② 중정 8·9·10·16층: 열린 구간이 통유리로 빈틈없이 이어지고, 비는 곳은 유리문뿐. 바닥부터 처마 밑까지. 안과 밖이 같은 함수
-   ②가 어긋나면 끝값 1. ①은 '--모두' 를 붙이면 끝값에 넣음(전 층 맞추기가 끝나면 늘 넣기) */
-const fs=require('fs'),vm=require('vm'),P=__dirname+'/../lab/gpt/a26/',v=process.argv.includes('-v'),all=process.argv.includes('--모두'),bad=[],left=[]
+   하나라도 있으면 끝값 1 */
+const fs=require('fs'),vm=require('vm'),P=__dirname+'/../lab/gpt/a26/',v=process.argv.includes('-v'),bad=[],left=[]
 const w={console,Math,JSON};w.window=w;vm.createContext(w)
 const html=fs.readFileSync(P+'index.html','utf8'),B=fs.readFileSync(P+'packs/building.js','utf8'),C=fs.readFileSync(P+'packs/commons.js','utf8')
 vm.runInContext(html.split('\n').find(l=>l.startsWith('window.JYP_DATA=')).replace(/<\/script>.*/,''),w)
@@ -27,8 +27,11 @@ for(const f of [...fs.readdirSync(P+'packs').filter(f=>f.endsWith('.js')&&!/^(pe
  fs.readFileSync(P+f,'utf8').split('\n').forEach((l,n)=>{if(l.length>60000)return
   for(const m of l.matchAll(/new T(?:HREE)?\.Mesh\w+Material\(\{([^{}]*)\}/g)){const o=+(m[1].match(/opacity:\s*(0?\.\d+)/)||[])[1],h=(m[1].match(/color:\s*(?:0x|['"]#)([0-9a-fA-F]{6})/)||[])[1];if(o>0&&o<.5&&!/map/.test(m[1])&&(h?lum(h):/vertexColors/.test(m[1])))left.push([f,n+1,h||'꼭짓점 색',o])}
   for(const m of l.matchAll(/mtl\(['"]#([0-9a-fA-F]{6})['"],\s*(\.\d+)\)/g))if(+m[2]<.5&&lum(m[1]))left.push([f,n+1,m[1],+m[2]])
-  for(const m of l.matchAll(/['"]#([0-9a-fA-F]{6})['"],\s*(?:[\w.\-+*\/()]+),\s*(\.[0-4]\d*)\)/g))if(/\bbox\(|C\.box\(/.test(l)&&lum(m[1]))left.push([f,n+1,m[1],+m[2]])
+  for(const m of l.matchAll(/\bbox\([^()]*['"]#([0-9a-fA-F]{6})['"],[^(),]*,\s*(\.[0-4]\d*)\)/g))if(lum(m[1]))left.push([f,n+1,m[1],+m[2]])
  })
+// 건물 유리가 아니거나 다른 줄에서 유리 값으로 바뀌는 것(파일, 그 줄에 든 말, 까닭). 늘리지 말 것
+const EXC=[['commons.js','CylinderGeometry(.04,H*.49','영사기 빛줄기'],['retail-kit.js','film:()=>','화물에 감은 포장 비닐'],['parking.js','2차 재작업 2단계','지하 유리: 아래 M.glass.onBeforeCompile 이 GLASS26 값으로 그림']]
+const src={};for(let k=left.length;k--;){const [f,n]=left[k],L=(src[f]??=fs.readFileSync(P+f,'utf8').split('\n'))[n-1];if(EXC.some(e=>f.endsWith(e[0])&&L.includes(e[1])))left.splice(k,1)}
 for(const b of bad)console.log(' ',b)
-console.log(`중정 막힘 어긋남 ${bad.length}건 · 아직 따로 색을 정한 유리 ${left.length}곳`);if(v||all)for(const q of left)console.log('  ',q.join(' · '))
-process.exit(bad.length||all&&left.length?1:0)
+console.log(`유리 어긋남 ${bad.length+left.length}건 (중정 안 막힌 곳 ${bad.length} · 색을 따로 정한 유리 ${left.length})`);for(const q of left)console.log('  ',q.join(' · '))
+process.exit(bad.length||left.length?1:0)

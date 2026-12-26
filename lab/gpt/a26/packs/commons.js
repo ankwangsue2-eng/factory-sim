@@ -7281,7 +7281,7 @@ function kiosks195(C,f,h,info){
   if(t===1||t===2||t===3)q(0,0,.02,w-.052,d-.049,.073,metal)
   q(0,0,t===4?.84:t===2?.584:.748,w,d,t===4?.16:t===2?.06:.102,t===4?wood:cream)
   if(t===2){
-   glass.push([s,0,0,.644,w-.02,d-.02,.356,'#AECBD2'])
+   glass.push([s,0,0,.644,w-.02,d-.02,.356,'#FFFFFF'])
    for(const u of [-1,1])q(u*.581,0,.644,.012,.581,.356,metal)
   }else if(t===3){
    q(0,0,.85,2.2,.051,.602,wood)
@@ -7302,7 +7302,7 @@ function kiosks195(C,f,h,info){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pts,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3));g.setIndex(ix);g.computeVertexNormals()
   const velvet=m.clone();velvet.vertexColors=true;build(fx,velvet,g);itr.push(g,velvet)
  }
- const pc=new T.MeshLambertMaterial({transparent:true,opacity:.222,color:0xffffff,depthWrite:false})
+ const pc=GLASS26.mat(T)
  build(glass,pc)
  const cards=document.createElement('canvas');cards.width=1024;cards.height=512
  const g=cards.getContext('2d'),paper=new T.CanvasTexture(cards)
@@ -8970,12 +8970,8 @@ function section12(C,level){
      const done=markWall18(x,y,a,true)
      const open26=[...open25({x,y,a,L})]
      for(const e of open26){   // 메운 벽과 같은 면에는 유리판·윗보를 겹쳐 놓지 않는다
-      const p=C.plane(e.x,e.y,h+1.65,e.L,3.1,a,glass26)
-      p.geometry=p.geometry.clone()
-      const c26=[],uv=p.geometry.attributes.uv
-      for(let j=0;j<uv.count;j++)c26.push(...(uv.getY(j)>.5?[.61721,.71569,.77582]:[.28744,.39157,.46778]))
-      p.geometry.setAttribute('color',new T.Float32BufferAttribute(c26,3))
-      box(...at(e.x,e.y,a,0,.043),3.13,e.L+.006,.085,.07,'#75808A',a)
+      C.plane(e.x,e.y,h+1.65,e.L,3.1,a,glass26)
+      box(...at(e.x,e.y,a,0,.043),3.13,e.L+.006,.085,.07,GLASS26.frame,a)
      }
      // Match the mullion width, reveal and spacing of the top floors.
      const centre=at(x,y,a,0,.043)
@@ -8984,11 +8980,11 @@ function section12(C,level){
       const u=L*(j/divisions-.5)
       const post=at(x,y,a,u)
       if(!open26.some(e=>hypot(post[0]-e.x,post[1]-e.y)<=e.L/2+.05))continue   // 메운 벽 앞에 창틀 막대만 남지 않게(12/25 눈검사 I2)
-      box(...at(x,y,a,u,.046),.10,.07,.085,3.10,'#74828E',a) // 창살은 유리 안쪽(중정 쪽은 유리 밖으로 5 cm 나와 있었음)
+      box(...at(x,y,a,u,.046),.10,.07,.085,3.10,GLASS26.frame,a) // 창살은 유리 안쪽(중정 쪽은 유리 밖으로 5 cm 나와 있었음)
      }
-     if(type==='glass_court')box(...at(x,y,a,0,.046),.085,L+.006,.083,.026,'#788693',a)
-     else box(...centre,.085,L+.006,.105,.026,'#788693',a)
-     box(...centre,0,L+.008,.09,.1,'#BDC3C5',a)
+     if(type==='glass_court')box(...at(x,y,a,0,.046),.085,L+.006,.083,.026,GLASS26.frame,a)
+     else box(...centre,.085,L+.006,.105,.026,GLASS26.frame,a)
+     box(...centre,0,L+.008,.09,.1,'#BFBBB3',a)
      // 이 구간은 유리 바로 뒤에 불투명한 칸막이·메움이 이미 있다(양쪽 끝 y 49.5~65.4).
      // 같은 자리에 유리 윗보와 가림판을 또 세우면 윗면이 겹쳐 톱니로 깨지므로 하나만 둔다.
      const lined26=abs(x-40)>35.5&&y>49&&y<65.45
