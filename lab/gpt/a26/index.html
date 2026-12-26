@@ -131,7 +131,7 @@ window.JYP_DATA={"v":"shape.json v3 / model.js 2026-12-10","levels":[0,6,12,17,2
 <script src="tone/list.js?v=8"></script><script src="tone/tone26.js?v=color2"></script>
 <script src="packs/fable26.js?v=ca743019c1k3cf1"></script>
 <script src="packs/rest26.js?v=r4"></script>
-<script src="packs/curve26.js?v=c18"></script><script src="packs/curve26t.js?v=t1"></script><script src="packs/shops26.js?v=s9"></script>
+<script src="packs/curve26.js?v=c18"></script><script src="packs/curve26t.js?v=t1"></script><script src="packs/shops26.js?v=s11"></script>
 <script>// AN'S shared startup. Runs before the heavy scene builders. r147 only.
 window.boot=(()=>{
  const mobile=location.hash==="#r6-safe"||matchMedia('(pointer:coarse)').matches||innerWidth<=640||/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent)
@@ -2968,7 +2968,7 @@ for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합�
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r86'/* r86 합침 */
 for(const k of ['commons', 'parking'])if(PACK26[k])PACK26[k]+='r87'/* r87 합침 */
 PACK26.cars26='c12';for(const k of ['parking','plaza','building'])PACK26[k]=packV26(k)+'c9'/* 12/26 차 25종(기본 꺼짐) */
-for(const k of ['floor-2F','floor-3F','floor-4F','floor-5F','floor-6F','facility26','mannequin26'])PACK26[k]=packV26(k)+'sh8'/* 12/26 매장 곡선 가구 배치 */
+for(const k of ['floor-2F','floor-3F','floor-4F','floor-5F','floor-6F','facility26','mannequin26'])PACK26[k]=packV26(k)+'sh9'/* 12/26 매장 곡선 가구 배치 */
 // 거리만 따로 켬. 주소에 cars=1 만 있으면 종전 지하 주차장만 사용한다.
 const streetOn26=/[?&]people=1(&|$)/.test(location.search)
 if(streetOn26)for(const k of ['plaza','cars26','street','streetView','streetFoot'])PACK26[k]=packV26(k)+'st27c'
