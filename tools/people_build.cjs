@@ -23,8 +23,6 @@ fit("const pv=vertexPerson.replace(","const pv=vertexPerson;0&&vertexPerson.repl
 fit("m.uniforms={marks:old.mesh.material[0].uniforms.marks,bones,ward:{value:ward},block:{value:0}}","m.defines.ROWS=W.toFixed(1);m.uniforms={marks:old.mesh.material[0].uniforms.marks,bones,wear:{value:ward},block:{value:0}}")
 fit("sin((a.id+1)*12.9898","sin((a.id+1+a.seed*31)*12.9898")
 fit("const n=ordered.length;if(n>W)throw Error('People budget exceeded')","const n=min(W,ordered.length)")
-fit("vC=c;vT=vec3(aT,float(z-zone*10));","float plain=0.;if(iT.w>.5&&zone==7&&aP.y*2.0479<1.47&&aP.y*2.0479>.88){c=iT.rgb*.96;plain=9.;} // 손님은 이름표·사원증·스카프를 윗옷 색으로 눌러 안 보이게\n vC=c;vT=vec3(aT,float(z-zone*10)+plain);")
-fit("vec4 t=texture2D(map,vT.xy);","vec4 t=texture2D(map,vT.xy);if(vT.z>8.)t=vec4(.93,.93,.93,1.);")
 fit("{carry(a,time);solve(a,time,matrices,j,styles);tune(a,j,time)}","{if(!reuse6(a,j,matrices,styles,time)){carry(a,time);solve(a,time,matrices,j,styles);tune(a,j,time);keep6(a,j,matrices,styles,time)}}")
 fit("const free=!(a.f6>.1)","const free=!(a.reach6?.k>.01)&&!(a.hold6?.[m]?.k>.01)&&!(a.f6>.1)")
 fit("m.defines.ROWS=W.toFixed(1);","m.defines.ROWS=W.toFixed(1);if(typeof PROPS6_DATA!=='undefined')m.defines.NOTOTE=1;")
