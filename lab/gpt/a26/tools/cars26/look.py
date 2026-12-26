@@ -1,5 +1,5 @@
 """지하 차·사람 동작을 그 순간에 찾아가 찍음. 동작마다 6장을 한 장으로: <층>_차_<동작>.jpg
-  (cd lab/gpt && python3 -m http.server 8977 &) ; CHROME_EXE=... python3 lab/gpt/a26/tools/cars26/look.py <나올 폴더> [층=B3] [무엇=찾기|짐|여정|모양] [포트=8977]
+  (cd lab/gpt && python3 -m http.server 8977 &) ; CHROME_EXE=... python3 lab/gpt/a26/tools/cars26/look.py <나올 폴더> [층=B3] [무엇=찾기|짐|여정|모양|견줌] [포트=8977]
   찾기 = 정산기 화면·기둥·열쇠·유도 / 짐 = 트렁크·뒷자리에 싣기, 타기, 칸에서 나가기 / 여정 = Cars26.trips 로 얼굴·봉투 수를 정해 준 손님 한 팀 / 모양 = 멀리·가까이 같은 모양인지(아랫줄은 같은 크기로 오려 키운 것)
 하나라도 못 찾거나 화면 오류가 있으면 끝값 1"""
 import sys,os,io,math
@@ -11,7 +11,7 @@ UA='Mozilla/5.0 (Linux; Android 16; SM-S938N) AppleWebKit/537.36 (KHTML, like Ge
 BAG="a.carry6&&a.carry6.some(q=>q.how==='hand')"
 W={'찾기':{'화면짚기':['a.act26===8',7,240],'기둥보기':['a.act26===9',11,240],'열쇠깜빡이':['a.act26===2&&a.v26<.05&&c',0,240],'유도손짓':['a.act26===3',7,240]},
  '짐':{'트렁크에싣기':['a.mode26===4&&c&&c.trunkTo>.95&&'+BAG,9,1500],'타기':['a.mode26===2&&c',9,450],'칸에서나감':['OUT',16,1300]},
- '모양':{},'여정':{'걸어옴':['MINE&&a.v26>.5&&a.mode26===0',9,500],'싣기':['MINE&&a.mode26===4&&c&&(c.trunkTo>.95||c.doors.some(d=>d>.5))',9,1500]}}
+ '모양':{},'견줌':{},'여정':{'걸어옴':['MINE&&a.v26>.5&&a.mode26===0',9,500],'싣기':['MINE&&a.mode26===4&&c&&(c.trunkTo>.95||c.doors.some(d=>d>.5))',9,1500]}}
 if fl!='B2':W['짐']['뒷자리에싣기']=['a.mode26===4&&c&&!c.trunkTo&&c.doors.some(d=>d>.5)&&'+BAG,9,1500]
 want=dict(W[what]);err=[];exe=os.environ.get('CHROME_EXE')
 FIND="""w=>{const T=B5.traffic,mine=window.MINE26;for(const [n,test]of w){
@@ -25,11 +25,22 @@ with sync_playwright() as w:
   import time;t0=time.time();p.evaluate('async f=>{await enterFloor(f)}',fl);print('층 여는 시간',round(time.time()-t0,1),'초',flush=True);p.wait_for_timeout(2500)
   if what=='모양': # 같은 자리를 다섯 높이에서: 차·사람 모양이 거리마다 같은가, 세모·그리기 수·한 장 그리는 시간
     x,z={'B2':(306,-47),'B3':(299,-58),'B4':(299,-58),'B5':(299,-58)}[fl];p.evaluate('async()=>{await B5.traffic.skip(3)}');S=Image.new('RGB',(390*5,844*2))
-    for i,h in enumerate([11,24,45,90,175]):
+    for i,h in enumerate([6,24,45,90,175]):
       p.evaluate(LOOK,[x,z,-.42,.84,h]);p.wait_for_timeout(9000 if not i else 3500);im=Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB');S.paste(im.resize((390,844)),(390*i,0))
-      k=11/h;w,hh=im.size;c=im.crop((int(w/2-w*k/2),int(hh/2-hh*k/2),int(w/2+w*k/2),int(hh/2+hh*k/2))).resize((390,844),Image.LANCZOS);S.paste(c,(390*i,844))
+      k=6/h;w,hh=im.size;c=im.crop((int(w/2-w*k/2),int(hh/2-hh*k/2),int(w/2+w*k/2),int(hh/2+hh*k/2))).resize((390,844),Image.LANCZOS);S.paste(c,(390*i,844))
       print(h,'m',p.evaluate("()=>JSON.stringify({차:B5.traffic.stats,사람:B5.traffic.crowd.stats,MB:Math.round(performance.memory.usedJSHeapSize/1e6)})"),flush=True)
     S.save(f'{out}/{fl}_모양.jpg',quality=90);want={}
+  if what=='견줌': # 멈춘 채 같은 자리를 두 번: 안 보이는 세모를 뺀 것 / 다 그린 것. 한 화소라도 다르면 실패
+    from PIL import ImageChops;sys.path.insert(0,'.');spots={'B2':[(306,-47),(340,20)],'B3':[(286,30),(330,-60)],'B4':[(286,30),(330,-60)],'B5':[(286,30),(330,-60)]}[fl]
+    p.evaluate('async()=>{await B5.traffic.skip(4);B5.traffic.step=()=>{}}');p.wait_for_timeout(9000);bad=0
+    for (x,z) in spots:
+      for h,a,e in [(6,-.42,.84),(6,2.2,.5),(24,.9,.84),(24,3.6,.35),(45,-.42,.84),(45,1.9,1.2),(90,2.6,.7),(175,-.42,.84),(175,1.0,.84)]:
+        r=[]
+        for all_ in (False,True):
+          p.evaluate('v=>{globalThis.CARS26_ALL=v}',all_);p.evaluate(LOOK,[x,z,a,e,h]);p.wait_for_timeout(1200);r.append((Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB'),p.evaluate('()=>[B5.traffic.stats.cars,B5.traffic.stats.tri]')))
+        d=ImageChops.difference(r[0][0],r[1][0]).convert('L');n=sum(d.histogram()[1:]);n9=sum(d.histogram()[9:]);bad+=n9;print(fl,h,'m 방향',a,e,'차',r[0][1][0],'세모',r[1][1][1],'→',r[0][1][1],'다른 화소',n,'눈에 띄는 것(8 넘게)',n9,flush=True)
+        if a==-.42 and h in (24,45):r[0][0].save(f'{out}/{fl}_{h}m_{x}.png')
+    want={};print('모두 다른 화소',bad)
   if what=='여정':
     print(p.evaluate("""async f=>{window.LOG26=[];Cars26.trips.on(m=>LOG26.push(m));const M=STAFF6_DATA.models,F=Object.keys(M).filter(k=>M[k].sex==='F'),L=(await Cars26.trips.list()).filter(c=>c.floor===f&&c.n>1&&!c.valet);
       for(const c of L){const r=await Cars26.trips.back(c.car,{bags:[2,1],people:[{body:F[0]},{body:F[1]}]});if(r.ok){window.MINE26=c.car;return JSON.stringify([r,F.slice(0,2)])}}return '손님을 못 정함'}""",fl),flush=True)

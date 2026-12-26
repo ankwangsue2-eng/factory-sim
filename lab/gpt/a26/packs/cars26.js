@@ -58,11 +58,37 @@ function wantNear(i,done){const key=head.cars[i].key;if(nearBin.has(i)||nearWait
   const old=uni.m0.value;uni.m0.value=sheet({out:o2,rows:o2.length/TW/2});if(old!==uni.m3.value)old.dispose();done()}).catch(e=>{nearWait.delete(i);console.warn('[cars26]',e.message)})}
 
 // 지하: 25종 정밀 모형을 한 장에 다 올려 두고 멀든 가깝든 늘 그것 하나만 씀(광수 12/26 19:48 '멀리서부터 다 똑같이'). 바꿔치기가 없으니 문을 열 때도 모양이 안 바뀜
+// 닫힌 차에서 안 보이는 세모는 뺌(hide.bin = tools/cars26/hide.cjs): 묶음마다 어느 방향에서 보이는지 적혀 있어, 지금 보는 방향에 필요한 묶음만 그림. 문·트렁크가 열리면 전부 그림
 let allNear=null
-function everyNear(){return allNear??=Promise.all(head.cars.map(c=>gz('near-'+c.key))).then(async L=>{
-  const qs=[];let m0=0;for(const [i,b]of L.entries()){const o=open(b),q=decode(o.b,0,[o.h.near],o.h.nearN);qs.push([i,q,m0]);m0+=q.list[0].length/2;if(i%5===4)await new Promise(r=>setTimeout(r,0))}
-  const rows=ceil(m0*CORN/TW),out=new Uint32Array(rows*TW*2),near=[];for(const [i,q,m]of qs){out.set(q.out.subarray(0,q.list[0].length/2*CORN*2),m*CORN*2);near[i]=q.list[0].map((v,j)=>j%2?v:v+m)}
-  return {near,tex:sheet({out,rows})}}).catch(e=>{allNear=null;throw e})}
+const THIN=[0,.0045,.0065,.009,.0125,.0175,.0235,.035]
+function regroup(q,parts,counts,g,pal){ // q = 풀어 놓은 한 종, g = 숨김 표. 순서만 바꿔 다시 담음: 보이는 묶음 → 나머지
+ const at=[];let base=0;parts.forEach((p,k)=>{const n=counts[k][1];for(let i=0;i<n;i+=3)at.push(base*CORN+i,p);base+=ceil(n/CORN)})
+ const nT=at.length/2,cor=t=>at[t*2]*2;if(nT!==g.tris)return null
+ let sig=0;for(let t=0;t<nT;t+=37){const o=cor(t);sig=Math.imul(sig^q.out[o],16777619)^q.out[o+1]}if(sig>>>0!==g.sig)return null
+ const N=g.groups,left=new Uint8Array(nT).fill(1),rest=Array.from({length:10},()=>[]),B=g.b,o1=N*(1+g.mw*4)
+ // 칠 꼭짓점의 법선: 틈 고무선이 멀리서 칠에 묻힐 때 쓸 바깥쪽 법선
+ const grid=new Map(),cell=(x,y,z)=>(floor(x/.05)+40)*10000+(floor(y/.05)+4)*200+floor(z/.05)+60,put=(k,v)=>{const c=grid.get(k);if(c){c[0]+=v[0];c[1]+=v[1];c[2]+=v[2]}else grid.set(k,v)}
+ const P=(a,b)=>[(a&4095)/4095*2.5-1.25,(a>>>12&4095)/4095*2.05-.05,(b&8191)/8191*5.5-2.75],nor=b=>{let x=(b>>>13&255)/127.5-1,z=(b>>>21&255)/127.5-1,y=1-abs(x)-abs(z);if(y<0){const u=(1-abs(z))*(x<0?-1:1),v=(1-abs(x))*(z<0?-1:1);x=u;z=v}const l=hypot(x,y,z)||1;return[x/l,y/l,z/l]}
+ for(let t=0;t<nT;t++){const o=cor(t);if(pal[q.out[o]>>>24][0]===0)for(let k=0;k<3;k++){const a=q.out[o+k*2],b=q.out[o+k*2+1];put(cell(...P(a,b)),nor(b))}}
+ const outer=(x,y,z)=>{const s=[0,0,0];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){const c=grid.get(cell(x+i*.05,y+j*.05,z+k*.05));if(c)for(let m=0;m<3;m++)s[m]+=c[m]}const l=hypot(...s);return l>.5?s.map(v=>v/l):null}
+ const oct=n=>{const l=abs(n[0])+abs(n[1])+abs(n[2]);let u=n[0]/l,v=n[2]/l;if(n[1]<0){const a=(1-abs(v))*(u<0?-1:1),b=(1-abs(u))*(v<0?-1:1);u=a;v=b}return floor((u+1)*127.5+.5)<<13|floor((v+1)*127.5+.5)<<21}
+ const shell=[],size=new Uint8Array(N);const plan=[]
+ for(let i=0;i<N;i++){let t=0;const L=[];for(let k=0;k<TRI;k++){const e=o1+i*TRI+k,v=B[e]|B[e+N*TRI]<<8;if(v===65535)break;t=k?t+v:v;left[t]=0;L.push(t,B[o1+N*TRI*2+i*TRI+k])}size[i]=L.length/2;plan.push(L);shell.push(i,B[i])}
+ for(let t=0;t<nT;t++)if(left[t])rest[at[t*2+1]].push(t,0)
+ const all=shell.slice();for(let p=0;p<10;p++)for(let i=0;i<rest[p].length;i+=TRI*2){all.push(plan.length,p);plan.push(rest[p].slice(i,i+TRI*2))}
+ const out=new Uint32Array(plan.length*CORN*2);plan.forEach((L,i)=>{for(let k=0;k<L.length;k+=2){const o=cor(L[k]),d=(i*CORN+k/2*3)*2,c=L[k+1];let n=null;if(c){const p=P(q.out[o],q.out[o+1]);n=outer(...p)}
+  for(let e=0;e<6;e++)out[d+e]=q.out[o+e];if(n)for(let e=1;e<6;e+=2)out[d+e]=(out[d+e]&8191|oct(n)|c<<29)>>>0}})
+ return {out,n:plan.length,all,shell,size,mask:(i,b)=>B[N+(b>>3)*N+i]>>(b&7)&1}}
+function everyNear(){return allNear??=Promise.all([gz('hide').catch(e=>{console.warn('[cars26] 숨김 표 없음',e.message);return null}),...head.cars.map(c=>gz('near-'+c.key))]).then(async([hb,...L])=>{
+  let hide=null;if(hb){const o=open(hb);let p=0;hide={na:o.h.na,band:o.h.band,cars:o.h.cars.map(c=>{const n=c.groups*(1+o.h.mw*4+TRI*3),b=o.b.subarray(p,p+n);p+=n;return{...c,mw:o.h.mw,b}})}}
+  const qs=[];let m0=0;for(const [i,b]of L.entries()){const o=open(b),q=decode(o.b,0,[o.h.near],o.h.nearN);let r=hide&&regroup(q,o.h.near,o.h.nearN,hide.cars[i],head.pal);if(!r){if(hide)console.warn('[cars26] 숨김 표가 모형과 다름',head.cars[i].key);r={out:q.out,n:q.list[0].length/2,all:q.list[0]}}r.m0=m0;m0+=r.n;qs.push(r);if(i%3===2)await new Promise(r=>setTimeout(r,0))}
+  const rows=ceil(m0*CORN/TW),out=new Uint32Array(rows*TW*2),near=[],tris=[];qs.forEach((r,i)=>{out.set(r.out.subarray(0,r.n*CORN*2),r.m0*CORN*2);near[i]=r.all.map((v,j)=>j%2?v:v+r.m0);tris[i]=head.cars[i].tris[0];r.out=null})
+  const memo=new Map(),D=180/PI
+  // 카메라 쪽 방향(세계) → 이 차에서 본 방위·높이 칸 → 그릴 묶음
+  const view=(c,d)=>{const r=qs[c.type];if(!r.shell||!d||globalThis.CARS26_ALL||c.trunk>0||c.doors.some(v=>v>0))return null;if(abs(c.pitch)>.012)return r.whole??=(()=>{const a=r.shell.map((v,j)=>j%2?v:v+r.m0);a.tri=r.size.reduce((x,y)=>x+y,0);return a})()
+   const s=sin(c.yaw),k=cos(c.yaw),x=d.x*k-d.z*s,z=d.z*k+d.x*s,e=Math.asin(min(1,max(0,d.y)))*D;let b=0;while(b<hide.band.length-2&&e>=hide.band[b+1])b++;const a=((Math.atan2(x,z)*D%360)+360)%360,bit=b*hide.na+min(hide.na-1,floor(a/(360/hide.na))),key=c.type*1000+bit
+   let l=memo.get(key);if(!l){l=[];l.tri=0;for(let i=0;i<r.size.length;i++)if(r.mask(i,bit)){l.push(i+r.m0,r.shell[i*2+1]);l.tri+=r.size[i]}memo.set(key,l)}return l}
+  return {near,tris,view:hide&&!/[?&]carhide=0/.test(location.search)?view:()=>null,tex:sheet({out,rows})}}).catch(e=>{allNear=null;throw e})}
 
 const VS=`
 precision highp int;
@@ -72,7 +98,7 @@ uniform highp sampler2D workColour,workBones;
 #endif
 uniform highp usampler2D m0,m1,m2,m3;uniform highp sampler2D pal,types,cars;
 attribute vec4 bit;                       // 조각 번호, 차 번호, 부위, 단계
-varying vec3 wP,wN,oP;varying vec4 tint;flat varying vec4 kind;flat varying vec4 lamp;
+varying vec3 wP,wN,oP;varying vec4 tint;flat varying vec4 kind;flat varying vec4 lamp;flat varying float thin26;
 vec3 turnY(vec3 p,float a){float s=sin(a),c=cos(a);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
 vec3 turnX(vec3 p,float a){float s=sin(a),c=cos(a);return vec3(p.x,p.y*c-p.z*s,p.y*s+p.z*c);}
 void main(){
@@ -83,6 +109,7 @@ void main(){
  #endif
  lv==0?texelFetch(m0,at,0).rg:lv==1?texelFetch(m1,at,0).rg:lv==2?texelFetch(m2,at,0).rg:texelFetch(m3,at,0).rg;
  vec4 A=texelFetch(cars,ivec2(0,ci),0),B=texelFetch(cars,ivec2(1,ci),0),C=texelFetch(cars,ivec2(2,ci),0),D=texelFetch(cars,ivec2(3,ci),0),E=texelFetch(cars,ivec2(4,ci),0);
+ thin26=lv==0&&D.x+D.y+D.z+D.w+E.x==0.?float(w.y>>29):0.;
  vec3 p=vec3(float(w.x&4095u)/4095.*2.5-1.25,float(w.x>>12&4095u)/4095.*2.05-.05,float(w.y&8191u)/8191.*5.5-2.75);
  vec2 o=vec2(float(w.y>>13&255u),float(w.y>>21&255u))/127.5-1.;
  vec3 n=vec3(o.x,1.-abs(o.x)-abs(o.y),o.y);if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x<0.?-1.:1.,n.z<0.?-1.:1.);n=normalize(n);
@@ -112,13 +139,13 @@ void main(){
  lv==4?texelFetch(workColour,ivec2(int(w.x>>24),0),0):
  #endif
  texelFetch(pal,ivec2(int(w.x>>24),0),0);kind=vec4(tint.a,E.y,E.z,sign(oP.x));
- if(tint.a<.5)tint.rgb=C.rgb;lamp=vec4(C.w,E.x,ci,0.);
+ if(tint.a<.5)tint.rgb=C.rgb;lamp=vec4(C.w,C.rgb);
  if(k<0||w==uvec2(0u))gl_Position=vec4(0.,0.,2.,1.);else gl_Position=projectionMatrix*viewMatrix*vec4(wP,1.);
 }`
 // 빛: 지하는 천장 등줄이 차에 비침(overhead), 밖은 하늘이 비침
 const FS=`
 uniform sampler2D overhead;uniform vec4 room;uniform float outside,day;uniform vec3 sunD,sunC,skyC,gndC;
-varying vec3 wP,wN,oP;varying vec4 tint;flat varying vec4 kind;flat varying vec4 lamp;
+varying vec3 wP,wN,oP;varying vec4 tint;flat varying vec4 kind;flat varying vec4 lamp;flat varying float thin26;
 void main(){
  vec3 N=normalize(wN),V=vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]);if(dot(N,V)<0.)N=-N;
  float cls=kind.x,nv=clamp(dot(N,V),0.,1.),fr=pow(1.-nv,5.);
@@ -142,6 +169,9 @@ void main(){
  else if(cls<5.5)o=c*light*.55+env*.35+vec3(.05);
  else if(cls<6.5)o=c*light*.8+vec3(.03,0.,0.)+env*.12;
  else o=c*light*.75+env*.2;
+ // 문·보닛 틈의 고무선(3~20 mm)이 화소보다 가늘어지면 걸린 화소만 새까맣게 튀어 점으로 보였음 → 가는 만큼 옅게 칠에 섞음
+ if(thin26>.5){int q=int(thin26+.5);float wide=q<2?.0045:q<3?.0065:q<4?.009:q<5?.0125:q<6?.0175:q<7?.0235:.035,px=abs(dFdx((viewMatrix*vec4(wP,1.)).x)),k=clamp(wide/max(px,1e-5),0.,1.);
+  if(k<1.){vec3 P=lamp.yzw;float fl=pow(max(dot(R,L),0.),18.);vec3 a=P*light*low+env*(.085+.62*fr+.16*(1.-nv))*low+P*fl*.22;o=mix(a,o,k*k);}}
  // 등: lamp.x 비트 1 앞등 2 뒷등(켜짐) 4 브레이크 8 후진 16 왼쪽 32 오른쪽
  float f=lamp.x;
  #ifdef STREET26
@@ -171,7 +201,7 @@ void main(){vec2 d=abs(q)-half26+.34;float e=length(max(d,0.))+min(max(d.x,d.y),
  float al=dark+glow*(1.-dark);gl_FragColor=vec4(mix(vec3(.012,.015,.020),vec3(1.,.50,.08),al>0.?glow*(1.-dark*.5)/max(al,.001):0.),al);}`
 
 // ── 한 화면(층 하나 또는 바깥)의 차 그리기 ──
-function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000}){
+function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000,eyeOf=null}){
  const rec=new Float32Array(MAXCAR*5*4),carT=data(rec,5,MAXCAR),cars=new Map(),free=[];for(let i=MAXCAR-1;i>=0;i--)free.push(i)
  const own={cars:{value:carT},overhead:{value:overhead},room:{value:new THREE.Vector4(...room)},outside:{value:outside?1:0},day:{value:1},sunD:{value:new THREE.Vector3(5,8.2,-4)},sunC:{value:new THREE.Vector3(.954,.80,.61)},skyC:{value:new THREE.Vector3(.507,.524,.56)},gndC:{value:new THREE.Vector3(.14,.165,.213)}}
  const mat=new THREE.ShaderMaterial({name:'cars26',uniforms:{...uni,...own},vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide})
@@ -187,16 +217,16 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000}){
  const still=layer(S,'cars26.still',outside?9000:300000),live=D===S?still:layer(D,'cars26.live',outside?5000:60000)
  const box=new THREE.Sphere(new THREE.Vector3(),2.9),stats={cars:0,tri:0,draws:0,level:3};let lvl=3,view={size:0,fr:null}
  function write(c){const o=c.slot*20,t=head.cars[c.type],rgb=t.rgb[c.paint];rec.set([c.x,c.y,c.z,c.yaw,c.pitch,c.steer,c.roll,c.type,rgb[0],rgb[1],rgb[2],c.lamp,...c.doors,c.trunk,t.size[0],t.size[2],0],o);carT.needsUpdate=true}
- const put=(q,c,l)=>{const a=one?one.near[c.type]:(l===0&&api.high?api.high[c.type]:lay[l][c.type])||lay[l=1][c.type],b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=api.high&&l===0&&a[i+1]===0?1:l}q.tri+=head.cars[c.type].tris[l];c.lod=l;q.idx.array[q.k++]=c.slot}
+ const put=(q,c,l)=>{const v1=one&&one.view(c,eye),a=one?v1||one.near[c.type]:(l===0&&api.high?api.high[c.type]:lay[l][c.type])||lay[l=1][c.type],b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=api.high&&l===0&&a[i+1]===0?1:l}q.tri+=v1?v1.tri:head.cars[c.type].tris[l];c.lod=l;q.idx.array[q.k++]=c.slot}
  function flush(q){q.m.geometry.instanceCount=q.n;q.s.geometry.instanceCount=q.k;q.m.visible=q.s.visible=q.n>0;if(q.n){q.bit.updateRange.count=q.n*4;q.bit.needsUpdate=true;q.idx.updateRange.count=q.k;q.idx.needsUpdate=true}}
  const seen=c=>c.show&&(!view.fr||view.fr.intersectsSphere((box.center.set(c.x,c.y+.8,c.z),box)))
  // 화면에 든 차 수와 보는 폭으로 단계 하나를 고름. 바꾸는 선에 15% 여유를 두어 왔다 갔다 하지 않음
  const AVG=[0,7100,2080,380]
  function pick(n,size){for(const l of [1,2]){const cap=[0,30,115][l]*(lvl<=l?1.12:1);if(size<=cap&&(l===1||n*AVG[l]<=budget*(lvl<=l?1:1/1.15)))return l}return 3}
- let midSet=new Set(),one=null // one = 단계 없이 쓰는 정밀 모형 한 벌(지하)
+ let midSet=new Set(),one=null,eye=null // eye = 카메라 쪽 방향, one = 단계 없이 쓰는 정밀 모형 한 벌(지하)
  function select(size,fr,only){ // only='live' 면 움직이는 차만 다시
   view={size,fr};const all=[...cars.values()].filter(seen)
-  if(one){if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c,0);if(live!==still)flush(still)}
+  if(one){eye=eyeOf?.()||null;if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c,0);if(live!==still)flush(still)}
    if(live!==still)live.n=live.k=live.tri=0;for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c,0);flush(live)
    stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);stats.level=lvl=0;return stats}
   if(only!=='live'){lvl=pick(all.length,size)
@@ -584,7 +614,7 @@ function folks(D,cars){
 
 // ── 지하 주차층에 붙이기(packs/parking.js 의 fleet20 자리) ──
 async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
- await load();const fi=['B2','B3','B4','B5'].indexOf(LEVEL),st=stage({S,D,overhead,room:[242.5,-91.9,132.3,162.9]});st.dirty=dirty;st.single(await everyNear());const crowd=move?folks(D,st.cars):null
+ await load();const fi=['B2','B3','B4','B5'].indexOf(LEVEL),st=stage({S,D,overhead,room:[242.5,-91.9,132.3,162.9],eyeOf:()=>{const c=typeof cam==='function'?cam():cam,e=c?.matrixWorld?.elements;if(!e)return null;const l=hypot(e[8],e[9],e[10]);return {x:e[8]/l,y:e[9]/l,z:e[10]/l}}});st.dirty=dirty;st.single(await everyNear());const crowd=move?folks(D,st.cars):null
  const recs=st.cars;let calls=[],clock=0,asked=0,waiting=true,fresh=false,occ=null,people=[],lag=0,released=false
  sink=m=>{if(released||m.fi!==fi)return;waiting=false;take(m)}
  function take(m){const A=m.cars,seen=new Set();let bake=false

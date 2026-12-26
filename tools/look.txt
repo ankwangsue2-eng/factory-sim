@@ -1,7 +1,4 @@
 # 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-O=$PWD/out; cd lab/gpt/a26 && echo morning avante malibu ev6 grandeur | xargs -n1 -P4 node tools/cars26/hide.cjs $O
-O=$PWD/out; cd lab/gpt/a26 && echo spark w205 w213 sorento | xargs -n1 -P4 node tools/cars26/hide.cjs $O
-O=$PWD/out; cd lab/gpt/a26 && echo ray a4 bmw5 santafe | xargs -n1 -P4 node tools/cars26/hide.cjs $O
-O=$PWD/out; cd lab/gpt/a26 && echo tivoli k5 a6 rexton | xargs -n1 -P4 node tools/cars26/hide.cjs $O
-O=$PWD/out; cd lab/gpt/a26 && echo seltos sonata tucson palisade | xargs -n1 -P4 node tools/cars26/hide.cjs $O
-O=$PWD/out; cd lab/gpt/a26 && echo bmw3 sm6 qm6 carnival | xargs -n1 -P4 node tools/cars26/hide.cjs $O
+python3 lab/gpt/a26/tools/cars26/look.py out B3 견줌
+python3 lab/gpt/a26/tools/cars26/look.py out B2 견줌
+python3 lab/gpt/a26/tools/cars26/look.py out B2 모양

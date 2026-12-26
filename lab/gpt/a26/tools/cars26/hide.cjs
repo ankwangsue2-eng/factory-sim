@@ -39,14 +39,16 @@ function make(key,out){const t0=Date.now(),c=head.cars.find(c=>c.key===key),m=ne
  for(let t=0;t<nT;t++)if(ever[t]&&wheel(t))for(let b=0;b<BITS;b++)if(wb[m.T[t][3]][b])set(t,b)
  // 아무 데서나 다시 그려 견줌: 하나라도 다르면 그 세모를 그 칸에 넣고 다시
  let bad=0,rounds=0,q=7;const rnd=()=>{q=q*1103515245+12345&0x7fffffff;return q/0x7fffffff},use=new Uint8Array(nT)
- for(;rounds<8;rounds++){bad=0;let pix=0;for(let k=0;k<70;k++){const e=Math.asin(.03+.97*rnd())/R,a=rnd()*360,p=[.0035,.0035,.007,.014,.027][k%5],w=Math.ceil(6.2/p),P=pose(k%2?0:rnd()-.5,rnd()*6),b=band(e)*NA+Math.floor(a/(360/NA)),ox=rnd(),oy=rnd();for(let t=0;t<nT;t++)use[t]=mask[t*MW+(b>>5)]>>>(b&31)&1
+ for(;rounds<20;rounds++){bad=0;let pix=0;for(let k=0;k<70;k++){const e=Math.asin(.03+.97*rnd())/R,a=rnd()*360,p=[.0035,.0035,.007,.014,.027][k%5],w=Math.ceil(6.2/p),P=pose(k%2?0:rnd()-.5,rnd()*6),b=band(e)*NA+Math.floor(a/(360/NA)),ox=rnd(),oy=rnd();for(let t=0;t<nT;t++)use[t]=mask[t*MW+(b>>5)]>>>(b&31)&1
    const A=raster(P,T,null,e*R,a*R,p,w,ox,oy),B=raster(P,T,use,e*R,a*R,p,w,ox,oy);for(let i=0;i<A.length;i++)if(A[i]!==B[i]){bad++;const t=A[i];if(t>=0){set(t,b);ever[t]=1}}else if(A[i]>=0)pix++}
   console.log(key,'견줌',rounds,'다른 화소',bad,'/',pix);if(!bad)break}
  // 보이는 방향이 비슷한 세모끼리 32개씩
  const pop=v=>{v-=v>>>1&0x55555555;v=(v&0x33333333)+(v>>>2&0x33333333);return (v+(v>>>4)&0x0f0f0f0f)*0x01010101>>>24},code=[.0045,.0065,.009,.0125,.0175,.0235,.035]
  const G=[];let left=[];for(let t=0;t<nT;t++)if(ever[t])left.push(t);const shell=left.length
  for(let p=0;p<10;p++){let L=left.filter(t=>m.T[t][3]===p).sort((a,b)=>{let x=0,y=0;for(let i=0;i<MW;i++){x+=pop(mask[a*MW+i]);y+=pop(mask[b*MW+i])}return x-y})
-  while(L.length){const s=L[0]*MW,d=L.map(t=>{let v=0;for(let i=0;i<MW;i++)v+=pop(mask[s+i]^mask[t*MW+i]);return [v,t]});d.sort((a,b)=>a[0]-b[0]);const g=d.slice(0,TRI).map(q=>q[1]).sort((a,b)=>a-b),M=new Uint32Array(MW);for(const t of g)for(let i=0;i<MW;i++)M[i]|=mask[t*MW+i];G.push({p,g,M});const S=new Set(g);L=L.filter(t=>!S.has(t))}}
+  // 가장 드물게 보이는 것부터, 묶음이 보이는 방향이 덜 늘어나는 세모를 8개씩 더함
+  while(L.length){const U=mask.slice(L[0]*MW,L[0]*MW+MW),S=new Set([L[0]]);while(S.size<TRI&&S.size<L.length){const d=[];for(const t of L){if(S.has(t))continue;let v=0;for(let i=0;i<MW;i++){const x=mask[t*MW+i];v+=pop(x&~U[i])*S.size+pop(U[i]&~x)}d.push([v,t])}d.sort((a,b)=>a[0]-b[0]);for(const [,t]of d.slice(0,8)){if(S.size>=TRI)break;S.add(t);for(let i=0;i<MW;i++)U[i]|=mask[t*MW+i]}}
+   G.push({p,g:[...S].sort((a,b)=>a-b),M:U});L=L.filter(t=>!S.has(t))}}
  const tc=t=>{const n=thin[t]+thick[t];if(!thin[t]||thin[t]<.85*n)return 0;const w=wide[t]/thin[t];let i=0;while(i<6&&w>code[i])i++;return i+1};let nth=0
  let sum=0;for(let b=0;b<BITS;b++)for(const g of G)if(g.M[b>>5]>>>(b&31)&1)sum+=g.g.length
  const buf=Buffer.alloc(G.length*(1+MW*4+TRI*2+TRI),255);let o=0;const N=G.length;G.forEach((g,i)=>{buf[i]=g.p;for(let w=0;w<MW*4;w++)buf[N+w*N+i]=g.M[w>>2]>>>(w&3)*8&255;for(let k=0;k<TRI;k++){const t=g.g[k],at=N*(1+MW*4)+i*TRI+k,v=t===undefined?65535:t-(k?g.g[k-1]:0);buf[at]=v&255;buf[at+N*TRI]=v>>8;const cc=t===undefined?0:tc(t);nth+=!!cc;buf[N*(1+MW*4+TRI*2)+i*TRI+k]=cc}})
@@ -54,5 +56,5 @@ function make(key,out){const t0=Date.now(),c=head.cars.find(c=>c.key===key),m=ne
  const info={key,tris:nT,hash:h>>>0,groups:N,shell,mean:Math.round(sum/BITS),thin:nth,bad};fs.mkdirSync(out,{recursive:true});const j=Buffer.from(JSON.stringify(info)),l=Buffer.alloc(4);l.writeUInt32LE(j.length);fs.writeFileSync(path.join(out,key+'.hide'),Buffer.concat([l,j,buf]))
  console.log('끝',JSON.stringify(info),((Date.now()-t0)/1000).toFixed(0)+'초')}
 const A=process.argv.slice(2)
-if(A[0]==='--묶기'){const L=head.cars.map(c=>{const q=open(fs.readFileSync(path.join(A[1],c.key+'.hide')));return q}),H=Buffer.from(JSON.stringify({na:NA,band:BAND,mw:MW,cars:L.map(q=>q.h)})),l=Buffer.alloc(4);l.writeUInt32LE(H.length);const z=zlib.gzipSync(Buffer.concat([l,H,...L.map(q=>q.b)]),{level:9});fs.writeFileSync(D+'hide.bin',z);const s=k=>L.reduce((a,q)=>a+q.h[k],0)/25|0;console.log('hide.bin',(z.length/1024).toFixed(0)+' KB','· 한 대 평균: 모두',s('tris'),'한 번이라도 보임',s('shell'),'한 방향에서',s('mean'),'· 다른 화소',L.reduce((a,q)=>a+q.h.bad,0))}
+if(A[0]==='--묶기'){const L=head.cars.map(c=>{const q=open(fs.readFileSync(path.join(A[1],c.key+'.hide'))),m=near(c.key);let g=0;for(let t=0;t<m.T.length;t+=37){const v=m.V[m.T[t][0]];g=Math.imul(g^v[4],16777619)^v[5]}if(m.T.length!==q.h.tris)throw Error('모형이 바뀜 '+c.key);q.h.sig=g>>>0;return q}),H=Buffer.from(JSON.stringify({na:NA,band:BAND,mw:MW,cars:L.map(q=>q.h)})),l=Buffer.alloc(4);l.writeUInt32LE(H.length);const z=zlib.gzipSync(Buffer.concat([l,H,...L.map(q=>q.b)]),{level:9});fs.writeFileSync(D+'hide.bin',z);const s=k=>L.reduce((a,q)=>a+q.h[k],0)/25|0;console.log('hide.bin',(z.length/1024).toFixed(0)+' KB','· 한 대 평균: 모두',s('tris'),'한 번이라도 보임',s('shell'),'한 방향에서',s('mean'),'· 다른 화소',L.reduce((a,q)=>a+q.h.bad,0))}
 else for(const k of A.slice(1))make(k,A[0])
