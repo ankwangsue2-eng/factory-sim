@@ -71,17 +71,22 @@ void main(){
  function place(n,q,a,M,j,t){
   const k0=j*ROW,H=a.stature,it=IT[q.kind],s=q.side,B=s>0?12:9,hand=k0+(B+2)*12,ra=a.ra,ri=[cos(ra),0,-sin(ra)],fo=[sin(ra),0,cos(ra)],m=q.m||(q.m={}),W=a.build||1
   const wrist=col(M,hand,3),D0=nrm(col(M,hand,1)),bx=nrm(col(M,hand,0)),palm=bx.map(v=>-s*v),at=(y,p)=>wrist.map((v,i)=>v+H*(D0[i]*y+palm[i]*p))
-  if(q.how==='hand'){// 손가락에 걸어 듦. 넓은 면이 옆을 보게(다리에 안 부딪힘). 앉으면 의자 옆 바닥, 쟁반을 들면 팔꿈치 안쪽
+  if(q.how==='hand'){// 손가락에 걸어 듦. 넓은 면이 옆을 보게(다리에 안 부딪힘). 앉으면 바닥에 내려놓음, 쟁반을 들면 팔꿈치 안쪽
    const sit=a.draw?.sit||0,two=a.pose===14||a.draw?.prop===1,F=m.t==null?1:min(1,mx(0,t-m.t)*5);m.sit=lp(m.sit??+(sit>.8),+(sit>.8),F);m.two=lp(m.two??+(two&&sit<.5),+(two&&sit<.5),F)
    let P=at(.088,.016);const deep=(q.n||0)*.035;P=P.map((v,i)=>v+ri[i]*s*deep*H)
    if(m.two>.001){const e=col(M,k0+(B+1)*12,3),f=col(M,k0+(B+1)*12,1);P=P.map((v,i)=>lp(v,e[i]+f[i]*.35+ri[i]*s*.05*H-(i===1?.035*H:0),m.two))}
-   swing(m,P,t,.34,4.2);const g=[a.rx+ri[0]*s*.36-fo[0]*.02,(q.floor||0)-it.min[1]*H,a.ry+ri[2]*s*.36-fo[2]*.02];if(m.sit>.001)P=P.map((v,i)=>lp(v,g[i],m.sit))
+   swing(m,P,t,.34,4.2);// 앉으면 길을 막지 않게: 밥 먹을 때는 식탁 밑 발 옆, 쉴 때는 의자 앞면에 붙여 종아리 옆
+   const eat=a.state==='eat'||a.state==='stand',gx=s*(eat?.20:.245)+(q.n||0)*s*.10,gz=eat?.42:.17,g=[a.rx+(ri[0]*gx+fo[0]*gz)*H,(q.floor||0)-it.min[1]*H,a.ry+(ri[2]*gx+fo[2]*gz)*H];if(m.sit>.001)P=P.map((v,i)=>lp(v,g[i],m.sit))
    const o=1-m.sit,lean=[ri[0]*s*.045*o,ri[2]*s*.045*o];hang(n,P,ra+PI/2*(s>0?1:-1)+(q.turn||0),{a:[m.a[0]*o,m.a[1]*o]},lean,H,[0,0,0],q.tint);return}
   if(q.how==='shoulder'){const c=k0+12,O=col(M,c,3),X=col(M,c,0),Y=col(M,c,1),Z=col(M,c,2),P=O.map((v,i)=>v+X[i]*s*.158*W+Y[i]*.503+Z[i]*-.015);swing(m,P,t,.4,6)
    const lean=[ri[0]*s*.13*W-fo[0]*.13,ri[2]*s*.13*W-fo[2]*.13];hang(n,P,ra+PI/2*(s>0?1:-1),{a:[m.a[0]*.45,m.a[1]*.45]},lean,H,[0,-.005,0],q.tint);return}
   if(q.how==='back'){const c=k0+12,O=col(M,c,3),X=nrm(col(M,c,0)),Y=nrm(col(M,c,1)),Z=nrm(col(M,c,2)),P=O.map((v,i)=>v+H*(Y[i]*.355-Z[i]*.108));swing(m,P,t,.5,6)
    // 등에 붙어 있되 걸을 때 아래쪽이 조금 떴다 붙음
    const f=min(.05,mx(-.015,-(m.a[0]*fo[0]+m.a[1]*fo[2])*.35)),y=nrm(Y.map((v,i)=>v+Z[i]*f)),z=nrm(crs(X,y));write(n,X,y,z,P,H,it.a.back||[0,-.145,.144],q.tint);return}
+  const table=a.state==='eat',G6=q.floor??api.ground??0
+  // 밥 먹을 때: 외투는 의자 등받이에 걸치고, 컵은 식탁 위 쟁반 옆에 둠(팔에 걸친 채면 식탁을 뚫음)
+  if(table&&q.how==='forearm'){write(n,fo.map(v=>-v),[0,1,0],ri,[a.rx-fo[0]*.235*H,G6+.90,a.ry-fo[2]*.235*H],H,[0,0,0],q.tint);return}
+  if(table&&q.how==='cup'){write(n,ri,[0,1,0],fo,[a.rx+(ri[0]*s*.285+fo[0]*.43)*H,G6+.745-it.min[1]*H,a.ry+(ri[2]*s*.285+fo[2]*.43)*H],H,[0,0,0],q.tint);return}
   if(q.how==='forearm'){const c=k0+(B+1)*12,E=col(M,c,3),L=col(M,c,1),z0=nrm([L[0],L[1]*.35,L[2]]),P=E.map((v,i)=>v+L[i]*.52+(i===1?.030*H:0));swing(m,P,t,.45,3)
    const side=nrm(crs([0,1,0],z0)),w=(m.a[0]*side[0]+m.a[1]*side[2])*.7,x=nrm(side.map((v,i)=>v*cos(w)+(i===1?sin(w):0)));write(n,x,crs(z0,x),z0,P,H,[0,0,0],q.tint);return}
   if(q.how==='cup'){const r=.038,P=at(.082,.006+r),y=nrm([D0[0]*-.04,1,D0[2]*-.04]),x=nrm(crs(y,[D0[0],0,D0[2]]));write(n,x,y,crs(x,y),P,H,[0,0,0],q.tint);return}

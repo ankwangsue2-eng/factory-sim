@@ -48,9 +48,12 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  // 새 손님: 옷·키·몸을 다시 고름(그림 쪽이 기억해 둔 것도 지움)
  // 몸(얼굴·머리)은 bodies(=['F','M',…])에서 고르고 키를 거기에 맞춤. 가까이 앉거나 이야기하는 둘은 되도록 다른 몸(same6)
  const looks=bodies||['F','F','M']
- function person(a){const k=~~(random()*looks.length);a.face6=k;const old=a.stature;a.stature=looks[k]==='M'?.965+.105*random():.895+.095*random();a.stride*=Math.pow(a.stature/old,-.42);a.speed=Math.min(1.32,a.speed*(.95+.1*random()));a.lane6=.04+.34*random()}
+ function person(a,f=null,x=0,z=0){
+  // 둘레 9 m 에 가장 드문 얼굴을 고름(가까울수록 무겁게). 같은 값이면 아무나
+  const w=looks.map(()=>random()*.8);if(f)for(const b of active)if(b!==a&&b.f===f&&b.face6!=null){const d=Math.sqrt(dsq(b.x-x,b.y-z));if(d<9)w[b.face6]+=d<3?9:d<6?3:1-(d-6)/3}
+  const k=w.indexOf(Math.min(...w));a.face6=k;const old=a.stature;a.stature=looks[k]==='M'?.965+.105*random():.895+.095*random();a.stride*=Math.pow(a.stature/old,-.42);a.speed=Math.min(1.32,a.speed*(.95+.1*random()));a.lane6=.04+.34*random()}
  const same6=(a,x,y,r,f)=>{let n=0;for(const b of active)if(b!==a&&b.f===f&&b.face6===a.face6&&b.face6!=null&&dsq(b.x-x,b.y-y)<r*r)n++;return n}
- function renew(a){dress(a,'guest','A',random);person(a);a.carry6=null;if(carry)a.carry6=carry(a,false);a.body6=a.wear6=a.stride6=a.hand6=null;a.k6=0}
+ function renew(a,f,p){dress(a,'guest','A',random);person(a,f,p[0],p[1]);a.carry6=null;if(carry)a.carry6=carry(a,false);a.body6=a.wear6=a.stride6=a.hand6=null;a.k6=0}
  function spawn(a,f,p){
    a.floor=f.key;a.f=f;f.total++;a.a=a.pa=a.ra=p[2];a.x=a.px=a.rx=p[0];a.y=a.py=a.ry=p[1]
    a.born=step;a.chair=p[3]??-1;a.exitChair=-1;a.foot=null;a.four=null;a.lock=null;a.pull4=null;a.motion4=null;a.actor4=null;a.goal=null;a.frozen=a.blocked=0;a.walk=0
@@ -58,7 +61,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  }
  function make(f,role,q,s){
    let a={id:roster.length+1,todo:1,role,shop:s?.id,station:s,pose:10,blend:1,state:'idle',due:Infinity,side:1,target:null,goal:null,task:null,seatH:.451}
-   dress(a,role,role==='chef'?'C':role==='server'?'B':'A',random);if(role==='guest'){person(a);if(carry)a.carry6=carry(a,false)}
+   dress(a,role,role==='chef'?'C':role==='server'?'B':'A',random);if(role==='guest'){person(a,f,q[0],q[1]);if(carry)a.carry6=carry(a,false)}
    spawn(a,f,q)
    active.push(a);roster.push(a)
    return a
@@ -118,9 +121,9 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  }
  // 물건 하나를 골라 그 앞으로 감. 서는 자리가 남과 겹치거나 길이 안 닿으면 안 고름
  function reachFor(a,room){
-   const nav=a.f.nav,name=room==null?null:a.f.p.roomNames?.[room]??null
+   const nav=a.f.nav,name=room==null?null:a.f.p.roomNames?.[room]??null,busy=a.carry6?.some(q=>q.how==='hand') // 짐이 있으면 한 손에 쥘 만한 것만
    if(room!=null&&name==null)return false
-   const s=touch.pick(a.x,a.y,{range:14,room:name,rnd:random,ok:s=>(!can||can(s))&&dsq(s.x-a.x,s.z-a.y)>.8&&nav.free(s.x,s.z,.27)&&!nav.near(s.x,s.z,a,.62)&&nav.nearest(s.x,s.z,1.25)>=0&&!a.f.visits.some(v=>v.owner&&dsq(v.q[0]-s.x,v.q[1]-s.z)<.4)})
+   const s=touch.pick(a.x,a.y,{range:14,room:name,rnd:random,ok:s=>(!can||can(s))&&!(busy&&s.lift&&gripOf(s.size,1).two)&&dsq(s.x-a.x,s.z-a.y)>.8&&nav.free(s.x,s.z,.27)&&!nav.near(s.x,s.z,a,.62)&&nav.nearest(s.x,s.z,1.25)>=0&&!a.f.visits.some(v=>v.owner&&dsq(v.q[0]-s.x,v.q[1]-s.z)<.4)&&!same6(a,s.x,s.z,2.6,a.f)})
    if(!s||!touch.reserve(s,a.id))return false
    a.touch7=s;a.act7=null;go(a,'browse',[s.x,s.z,s.a,-1]);return true
  }
@@ -131,7 +134,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    const s=a.touch7,wait=time-a.since
    if(wait<.4||wait<2&&(Math.abs(arc(a.ra-s.a))>.06||a.walk>.02||dsq(a.rx-a.x,a.ry-a.y)>.0004))return
    const bags=a.carry6?.filter(q=>q.how==='hand')||[],right=bags.some(q=>q.side<0),full=a.carry6?.some(q=>q.side<0&&q.how!=='back')&&a.carry6.some(q=>q.side>0&&q.how!=='back'&&q.how!=='shoulder')
-   const q=full?null:touch.begin(s,a.id,clock,{x:a.rx,z:a.ry,a:a.ra,H:a.stature,W:a.build,rnd:random,bag:right,look:1.8+2.6*random(),end:can&&!can(s)?'feel':right&&random()<.45?'bag':'back'})
+   const q=full?null:touch.begin(s,a.id,clock,{x:a.rx,z:a.ry,a:a.ra,H:a.stature,W:a.build,rnd:random,bag:right,one:bags.length>0,look:1.8+2.6*random(),end:can&&!can(s)?'feel':right&&random()<.45?'bag':'back'})
    if(!q){touch.release(s,a.id);a.touch7=null;a.due=time+gTime('look');return}
    a.act7=q;a.due=time+60;inc(stats.events,'만짐 '+q.end)
  }
@@ -204,8 +207,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    book(a,q);go(a,'findBell',q)
  }
  function findSeat(a){
-  // 자리 여섯 곳을 골라 보고, 둘레 4 m 에 같은 몸이 가장 적은 곳에 앉음
-  let v=null,few=99;for(let i=0;i<6&&few;i++){const o=freeSlot(a.f.open,a.f.nav,a.x,a.y,380);if(!o)break;const n=same6(a,o.q[0],o.q[1],1.5,a.f)*4+same6(a,o.q[0],o.q[1],4,a.f);if(n<few){few=n;v=o}}
+  // 자리 열 곳을 골라 보고, 둘레 6 m 에 같은 몸이 가장 적은 곳에 앉음
+  let v=null,few=99;for(let i=0;i<10&&few;i++){const o=freeSlot(a.f.open,a.f.nav,a.x,a.y,380);if(!o)break;const n=same6(a,o.q[0],o.q[1],3,a.f)*3+same6(a,o.q[0],o.q[1],6,a.f);if(n<few){few=n;v=o}}
   if(!v){stop(a,'seatWait',14,1);return}
   book(a,v);go(a,'toSeat',v.q,14)
  }
@@ -283,7 +286,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(t.to===t.from||!q?.into){let k=f.moves.filter(q=>q.into);q=k[~~(random()*k.length)]}
    let p=q.into
    if(f.nav.near(p[0],p[1],null,.705)){a.due=time+STEP;return}
-   if(t.to===t.from)renew(a)
+   if(t.to===t.from)renew(a,f,p)
    if(t.id!==a.id||a.park)stats.badId++
    spawn(a,f,p)
    inc(stats.transfer,t.from+'>'+t.to+' '+t.type)
@@ -352,7 +355,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    const f=frames[a.transit.to];let k=f.moves.filter(q=>q.into&&q.path&&!q.rider&&!q.booked&&!(q.pair&&f.moves.some(o=>o.id===q.id&&o.owner)))
    if(!k.length){a.due=time+1;return}
    const q=k[~~(random()*k.length)];q.booked=a;a.port6=q
-   renew(a);a.hasBag=false;a.chain=0
+   renew(a,f,q.into);a.hasBag=false;a.chain=0
    stop(a,'liftIn',10);a.due=time+45
  }
  function rideTick(a){
@@ -581,7 +584,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     const many=Object.keys(frames).length>1,target=!many?count:f.b?Math.round(count*.53):count-Math.round(count*.53)
     let left=target,guest=(q)=>{left--;return make(f,'guest',q)}
     if(f.p.auto){// 문 연 뒤 한창때 모습에서 시작: 앉아 먹는 사람 · 둘러보는 사람 · 걷는 사람
-     for(let j=f.b?Math.floor(Math.min(target*.66,f.open.length*.5)):0;j>0&&left>0;j--){let v=freeSlot(f.open,f.nav,0,0);if(!v)break;let a=guest(v.q);for(let t=0;t<5&&same6(a,a.x,a.y,1.5,f);t++)person(a);book(a,v);a.ate=true;a.chain=63;stop(a,'eat',18,3+random()*gTime('eat'));a.since=-1}
+     for(let j=f.b?Math.floor(Math.min(target*.66,f.open.length*.5)):0;j>0&&left>0;j--){let v=freeSlot(f.open,f.nav,0,0);if(!v)break;let a=guest(v.q);book(a,v);a.ate=true;a.chain=63;stop(a,'eat',18,3+random()*gTime('eat'));a.since=-1}
      for(let j=Math.floor(left*.55);j>0&&left>0;j--){let v=freeSlot(f.visits,f.nav,0,0);if(!v)break;let a=guest(v.q),q=f.rooms.find(r=>r.room===v.room);book(a,v);a.trip={room:v.room,tills:q.tills,left:~~(random()*3),buy:random()<.72};stop(a,'look',19,.25+random()*gTime('look'))}
     }else
     for(let s of f.shops){

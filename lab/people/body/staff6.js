@@ -1,7 +1,7 @@
 // AN'S 직원 모형(p_body) × 사람 엔진 6차 관절. personBatch(T)와 같은 꼴: staffBatch(T).update(ordered,high,time,medium)
 // 필요한 것: 엔진의 createRig·floatMap·rawBody·surfaceMarks·vertexPerson·fragmentPerson·ROW·JOINTS, window.STAFF6_DATA
 function staffBatch(T,opt={}){
- const {sqrt,min,max,floor,abs,sin,cos}=Math,W=opt.max||120,D=window.STAFF6_DATA,cfg=Object.assign({up:[620,300,110,44],down:[560,262,95,37],guestTint:true,pick:null,lip:[.080,.082],tray:[.222,-.012,-.135],swing:.5,rest:.055,only:null,tex:1024,own:.42,bag:[.60,.018],budget:180000},opt,window.STAFF6_OPT||{})
+ const {sqrt,min,max,floor,abs,sin,cos}=Math,W=opt.max||120,D=window.STAFF6_DATA,cfg=Object.assign({up:[620,300,110,44],down:[560,262,95,37],guestTint:true,pick:null,lip:[.080,.082],tray:[.222,-.012,-.135],swing:.5,rest:.055,only:null,tex:1024,own:.42,hem:.8,bag:[.53,.018],wrist:35,budget:180000},opt,window.STAFF6_OPT||{})
  window.STAFF6_CFG=cfg;const old=personBatch(T),solve=createRig(),matrices=new Float32Array(ROW*W),styles=new Float32Array(20*W),data=floatMap(T,matrices,JOINTS*3,W),ward=floatMap(T,styles,5,W) // 관절 계산은 엔진 createRig 그대로
  const group=new T.Group;group.name='AN’S • Staff 6';old.mesh.visible=false;group.add(old.mesh)
  // 기준 자세: 원점과 길이(엔진 rig.js). w<0 = 아래로 뻗은 팔다리
@@ -106,7 +106,7 @@ void main(){
  // 누구에게 어떤 몸: 직원 = 매장별, 손님 = 옷 색을 바꾼 몸 (cfg.pick으로 바꿀 수 있음)
  const STAFF=['cook','cinema','desk'],gs=x=>IDS.filter(i=>D.models[i].sex===x),F=gs('F').length?gs('F'):['brand','desk'],G=gs('M').length?gs('M'):['office'] // guest_*.glb를 넣으면 손님은 자동으로 그 몸을 씀
  function model(a){if(window.STAFF_FORCE&&a.body6!==window.STAFF_FORCE)a.body6=a.wear6=a.paint6=null;if(a.body6)return a.body6;let id=window.STAFF_FORCE||cfg.pick&&cfg.pick(a);if(!id)id=a.role!=='guest'?STAFF[(a.look[6]||1)-1]:(a.stature+.05*Math.sin(a.seed*9)>1?G:F)[floor(a.seed*7.3)%(a.stature+.05*Math.sin(a.seed*9)>1?G.length:F.length)]
-  if(!M[id])id=IDS[0];a.build=M[id].W0*(1+(a.build-1)*.35);return a.body6=id}
+  if(id==='guest_11'&&a.stature>.95&&!window.STAFF_FORCE)id=F[(F.indexOf(id)+1+a.id%(F.length-1))%F.length];if(!M[id])id=IDS[0];a.build=M[id].W0*(1+(a.build-1)*.35);return a.body6=id}
  const lin=(a,o,s,k)=>{for(let i=0;i<3;i++)a[o+i]=s[k+i]**2.2}
  // 손님 옷 색: 한국 겨울 차림. 검정·남색·베이지·회색 80%, 포인트 20%. 살·머리는 한국 사람 범위
  const HEX=a=>a.map(h=>[h>>16&255,h>>8&255,h&255].map(v=>(v/255)**2.2)),
@@ -122,9 +122,15 @@ void main(){
  function limb6(j,q,s,e,X,w,H){let x=e[0]-s[0],y=e[1]-s[1],z=e[2]-s[2];const l=sqrt(x*x+y*y+z*z),ax=x/l,ay=y/l,az=z/l,d=X[0]*ax+X[2]*az;let ux=X[0]-ax*d,uy=-ay*d,uz=X[2]-az*d;const m=sqrt(ux*ux+uy*uy+uz*uz)+1e-9;ux/=m;uy/=m;uz/=m
   const k=j*ROW+q*12,g=w*H,vx=ay*uz-az*uy,vy=az*ux-ax*uz,vz=ax*uy-ay*ux
   matrices[k]=ux*g;matrices[k+4]=uy*g;matrices[k+8]=uz*g;matrices[k+1]=x;matrices[k+5]=y;matrices[k+9]=z;matrices[k+2]=vx*g;matrices[k+6]=vy*g;matrices[k+10]=vz*g;matrices[k+3]=s[0];matrices[k+7]=s[1];matrices[k+11]=s[2]}
- const X=v3(),SM=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
+ // 손목이 한계보다 꺾이면 손을 아래팔 쪽으로 돌려 놓음(손바닥 방향은 유지)
+ function wrist6(j,m,lim){const A=9+m*3,f=j*ROW+(A+1)*12,h=f+12;let fx=matrices[f+1],fy=matrices[f+5],fz=matrices[f+9],hx=matrices[h+1],hy=matrices[h+5],hz=matrices[h+9];const lf=sqrt(fx*fx+fy*fy+fz*fz)+1e-9,lh=sqrt(hx*hx+hy*hy+hz*hz)+1e-9;fx/=lf;fy/=lf;fz/=lf;hx/=lh;hy/=lh;hz/=lh
+  const c=fx*hx+fy*hy+fz*hz,ang=Math.acos(min(1,max(-1,c)));if(ang<=lim)return;let ax=hy*fz-hz*fy,ay=hz*fx-hx*fz,az=hx*fy-hy*fx;const la=sqrt(ax*ax+ay*ay+az*az);if(la<1e-5)return;ax/=la;ay/=la;az/=la;const t=ang-lim,co=cos(t),si=sin(t)
+  for(let q=0;q<3;q++){const x=matrices[h+q],y=matrices[h+4+q],z=matrices[h+8+q],d=(ax*x+ay*y+az*z)*(1-co);matrices[h+q]=x*co+(ay*z-az*y)*si+ax*d;matrices[h+4+q]=y*co+(az*x-ax*z)*si+ay*d;matrices[h+8+q]=z*co+(ax*y-ay*x)*si+az*d}}
+ const X=v3(),FX=v3(),SM=(a,b,x)=>{x=min(1,max(0,(x-a)/(b-a)));return x*x*(3-2*x)}
  function tune(a,j,time){const H=a.stature,co=cos(a.ra),si=sin(a.ra),W1=a.build;X[0]=co;X[2]=-si
   const g=styles[j*20+18],prop=floor(g/2)%8,tote=floor(g/256)%2,phone=g>=512,k0=j*ROW,hip=matrices[k0+7]
+  // 윗옷은 가슴을 따라 돎: 골반 틀을 가슴 쪽으로 돌려 앞섶이 배에서 꺾이지 않게(다리·발은 그대로)
+  {const q=k0+12,sit=a.sit4||0;let d=Math.atan2(matrices[q+2],matrices[q+10])-Math.atan2(matrices[k0+2],matrices[k0+10]);d=Math.atan2(sin(d),cos(d))*cfg.hem*(1-sit);const c=cos(d),z=sin(d);for(let i=0;i<3;i++){const u=matrices[k0+i],w=matrices[k0+8+i];matrices[k0+i]=c*u+z*w;matrices[k0+8+i]=c*w-z*u}}
   const eat6=a.state==='eat'&&(prop===5||prop===6||prop===1),kt0=k0+16*12
   if(prop===1||eat6){const ax=matrices[kt0],ay=matrices[kt0+4],az=matrices[kt0+8],n=ax*ax+ay*ay+az*az,ox=matrices[kt0+3],oy=matrices[kt0+7],oz=matrices[kt0+11]
    const mir=(x,y,z,pt,o)=>{const d=2*((x-(pt?ox:0))*ax+(y-(pt?oy:0))*ay+(z-(pt?oz:0))*az)/n;o[0]=x-d*ax;o[1]=y-d*ay;o[2]=z-d*az;return o}
@@ -146,19 +152,24 @@ void main(){
     const l=sqrt(E[0]*E[0]+E[1]*E[1]+E[2]*E[2]),g=w*min(1,.12/(l+1e-6));for(const y of [q,prop===5?14:11])move(j,y,E[0]*g,E[1]*g,E[2]*g)}}
   // 팔짱: 손을 반대쪽 위팔에 얹음(엔진 자세는 손이 배 앞 공중에 뜸)
   const fo=a.waitPose6===2&&!a.goal&&!a.target&&!tote&&prop===0?1:0,ff=min(1,max(0,time-(a.g6??-9))*4);a.g6=time;a.f6=(a.f6||0)+(fo-(a.f6||0))*ff
-  if(a.f6>.002)for(let m=0;m<2;m++){const s=m?1:-1,w=a.f6,kc=k0+12,kh=k0+(11+m*3)*12,lx=-s*.050*W1,ly=m?.262:.222,lz=m?.178:.150;get(j,11+m*3,Wr);let n=0;const d=[-s*.90,.22,-.34]
+  if(a.f6>.002)for(let m=0;m<2;m++){const s=m?1:-1,w=a.f6,kc=k0+12,kh=k0+(11+m*3)*12,lx=-s*.050*W1,ly=m?.262:.222,lz=m?.178:.150;get(j,11+m*3,Wr);let n=0;const d=[-s*.90,.16,-.40];FX[0]=X[0]*(1-w)+s*si*w;FX[2]=X[2]*(1-w)+s*co*w /* 손바닥이 몸 쪽, 엄지가 위 */
     for(let i=0;i<3;i++){const c=kc+4*i;E[i]=matrices[c+3]+matrices[c]*lx+matrices[c+1]*ly+matrices[c+2]*lz;B[i]=matrices[c]*d[0]+matrices[c+1]*d[1]+matrices[c+2]*d[2];n+=B[i]*B[i]}n=.137*H/sqrt(n)
-    move(j,11+m*3,(E[0]-Wr[0])*w,(E[1]-Wr[1])*w,(E[2]-Wr[2])*w);get(j,11+m*3,Wr);for(let i=0;i<3;i++)E[i]=Wr[i]+matrices[kh+1+4*i]*(1-w)+B[i]*n*w;limb6(j,11+m*3,Wr,E,X,1,H)}
+    move(j,11+m*3,(E[0]-Wr[0])*w,(E[1]-Wr[1])*w,(E[2]-Wr[2])*w);get(j,11+m*3,Wr);for(let i=0;i<3;i++)E[i]=Wr[i]+matrices[kh+1+4*i]*(1-w)+B[i]*n*w;limb6(j,11+m*3,Wr,E,FX,1,H)}
   for(let m=0;m<2;m++){const s=m?1:-1,A=9+m*3;get(j,22+m,S);get(j,A+2,Wr)
-   const free=!(a.f6>.1)&&!(tote&&!m)&&!(phone&&m)&&two<.5
+   let lw=0;const free=!(a.f6>.1)&&!(tote&&!m)&&!(phone&&m)&&two<.5
    if(free){const lx=(Wr[0]-a.rx)*co-(Wr[2]-a.ry)*si,out=s*lx-.169*W1*H,lo=SM(.10,-.06,(Wr[1]-hip)/H);if(out>0&&lo>0){const dx=-s*out*.65*lo;move(j,A+2,co*dx,0,-si*dx);get(j,A+2,Wr)}
     // 걸을 때 팔을 더 흔듦
-    if(a.walk>.05&&lo>.3){const lz=(Wr[0]-S[0])*si+(Wr[2]-S[2])*co,dz=(lz-.03*H)*cfg.swing*a.walk*lo;move(j,A+2,si*dz,abs(dz)*.18,co*dz);get(j,A+2,Wr)}}
+    if(a.walk>.05&&lo>.3){const lz=(Wr[0]-S[0])*si+(Wr[2]-S[2])*co,dz=(lz-.03*H)*cfg.swing*a.walk*lo;move(j,A+2,si*dz,abs(dz)*.18,co*dz);get(j,A+2,Wr)}
+    // 쉬는 팔: 앞으로 뜬 손을 내리고 팔꿈치를 거의 폄
+    if(lo>0){lw=lo;const lz=(Wr[0]-S[0])*si+(Wr[2]-S[2])*co,dz=(min(lz,.045*H)-lz)*lo*(1-a.walk);move(j,A+2,si*dz,0,co*dz);get(j,A+2,Wr);const vx=Wr[0]-S[0],vy=Wr[1]-S[1],vz=Wr[2]-S[2],k=(max(1,.549*H*(.982-.03*a.walk)/sqrt(vx*vx+vy*vy+vz*vz))-1)*lo;move(j,A+2,vx*k,vy*k,vz*k);get(j,A+2,Wr)}}
    // 팔꿈치 다시 풀기
    let x=Wr[0]-S[0],y=Wr[1]-S[1],z=Wr[2]-S[2],d=sqrt(x*x+y*y+z*z)+1e-9;const l=.293*H,r=.256*H,dd=min(d,l+r-.0008);x/=d;y/=d;z/=d
    const up=SM(.02,.30,(Wr[1]-hip)/H),ou=s*(.42-.22*up+.5*(a.f6||0)),bk=-.55+.25*up;let px=ou*co+bk*si,py=-1,pz=bk*co-ou*si;const dt=px*x+py*y+pz*z;px-=x*dt;py-=y*dt;pz-=z*dt;const pl=sqrt(px*px+py*py+pz*pz)+1e-9
    const mid=(l*l-r*r+dd*dd)/(2*dd),hh=sqrt(max(0,l*l-mid*mid))/pl;E[0]=S[0]+x*mid+px*hh;E[1]=S[1]+y*mid+py*hh;E[2]=S[2]+z*mid+pz*hh
-   const w=1+(W1-1)*.6;limb6(j,A,S,E,X,w,H);limb6(j,A+1,E,Wr,X,w,H)}}
+   const w=1+(W1-1)*.6;limb6(j,A,S,E,X,w,H);limb6(j,A+1,E,Wr,X,w,H)
+   // 쉬는 손은 아래팔과 한 줄
+   if(lw>0){const kh=k0+(A+2)*12,fx=Wr[0]-E[0],fy=Wr[1]-E[1],fz=Wr[2]-E[2],n=.137/.256,u=lw*.92;B[0]=Wr[0]+matrices[kh+1]*(1-u)+fx*n*u;B[1]=Wr[1]+matrices[kh+5]*(1-u)+fy*n*u;B[2]=Wr[2]+matrices[kh+9]*(1-u)+fz*n*u;limb6(j,A+2,Wr,B,X,1,H)}
+   wrist6(j,m,cfg.wrist*.01745)}}
  function update(ordered,high,time,medium=0){
   if(!ready){old.mode=batch.mode;old.freeze=batch.freeze;return old.update(ordered,high,time,medium)}
   const n=ordered.length;if(n>W)throw Error('People budget exceeded')
@@ -172,7 +183,7 @@ void main(){
    const two6=a.z6||0;const clasp=!a.goal&&!tote&&(a.waitPose6===2||a.waitPose6===3||a.waitPose6===4)&&!a.target;const h=a.hand6||(a.hand6=[0,0,0,0]),ex=a.target?1:0,both=prop===1&&!(seated>.6&&a.state==='eat')
    const P2=!!(a.state==='eat'&&!both),sp=P2&&(prop===6),cp=P2&&prop===5,arms6=clasp&&a.waitPose6===2 // [오른손 쥠, 왼손 쥠, 오른손 비틂, 왼손 비틂] 비틂 + = 오른손 손등 위
    const goal=[tote?1:sp?1:cp?.3:prop===7?.35:two6>.5?.85:both?.3:0,phone||cp?1:sp?.35:prop===7?.85:two6>.5?.85:both?.3:0,
-    two6>.5?-.25:both||ex?-1.15:prop===3?-.7:sp?1.15:cp?.45:arms6?2.9:clasp||a.state==='cook'?1.2:0,two6>.5?.25:both||ex?1.15:phone?.75:prop===3?.7:cp?0:sp?-.6:arms6?-2.9:clasp||a.state==='cook'?-1.2:0]
+    two6>.5?-.25:both||ex?-1.15:prop===3?-.7:sp?1.15:cp?.45:arms6?0:clasp||a.state==='cook'?1.2:.12,two6>.5?.25:both||ex?1.15:phone?.75:prop===3?.7:cp?0:sp?-.6:arms6?0:clasp||a.state==='cook'?-1.2:-.12]
    const f=batch.freeze?0:min(1,max(0,time-(a.t6??-9))*9);a.t6=time;for(let k=0;k<4;k++)h[k]+=(goal[k]-h[k])*f
    per[o]=j;per[o+1]=styles[s+11];per[o+2]=seated;per[o+3]=h[2];per[o+4]=0;per[o+5]=0;per[o+6]=h[0];per[o+7]=h[1]
    let c=wear(a);if(D.models[id].paint&&a.role==='guest'&&!a.paint6){const f=D.models[id].ref,v=.90+.16*hash(a,6);c=a.wear6=c.slice();for(let i=0;i<3;i++){c[6+i]=f[1][i]*(v+(1-v)*.25*i);c[9+i]=f[2][i]*(.85+.3*hash(a,7))}a.paint6=1}for(let q=0;q<4;q++)for(let i=0;i<3;i++)per[o+8+q*4+i]=c[q*3+i];per[o+11]=a.role==='guest'&&cfg.guestTint?1:0;per[o+15]=h[3]}
