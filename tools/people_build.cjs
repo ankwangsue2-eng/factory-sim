@@ -51,6 +51,7 @@ staff=staff.replace(/gl_FragColor=vec4\(mix\(c\*12\.92,.*?,1\.\);/,m=>'${LINEAR6
 if(!/LINEAR6\?/.test(staff))throw Error('몸 색 줄을 못 찾음')
 fit("max:W,mode:'normal'","max:W,cap:W,mode:'normal'")
 // 층을 떠날 때 몸 그림·모양을 모두 버림(원본에는 버리는 함수가 없음)
+fit("per[o+11]=a.role==='guest'&&cfg.guestTint?1:0","per[o+11]=a.role==='guest'&&!a.fam6&&cfg.guestTint?1:0") // 가족은 광수님이 통과시킨 옷 색 그대로
 fit("e.ra+=arc(a.ra-e.ra)*(1-Math.exp(-dt*7))","e.ra=a.pram6?a.pram6.ry:e.ra+arc(a.ra-e.ra)*(1-Math.exp(-dt*7))") // 유모차 방향은 움직임 계산(family6.js)이 정한 그대로
 fit("const batch={herd,","function kill6(){if(window.PETS6&&window.PETS6.list===herd.list)window.PETS6=null;if(window.PLAY6===PLAY6){PLAY6.live.clear();window.PLAY6=null}if(window.STAFF6_CFG===cfg)window.STAFF6_CFG=null/* 옵션 속 함수가 엔진 전체를 붙잡고 있었음 */;old.dispose?.();const X=new Set();group.traverse(m=>{if(m.geometry)X.add(m.geometry);for(const t of [].concat(m.material||[])){X.add(t);for(const k in t.uniforms||{}){const v=t.uniforms[k].value;if(v&&v.isTexture)X.add(v)}}});for(const id in M){const m=M[id];if(m.u?.map?.value)X.add(m.u.map.value);if(m.small)X.add(m.small);delete M[id]}for(const x of X)x.dispose();group.clear()}\n const batch={dispose:kill6,herd,")
 fit("const multi6=(()=>{try{return","const multi6=window.MULTI6??=(()=>{try{return")
