@@ -34,8 +34,10 @@ module.exports=function(A26){
  // 넘겨줄 바닥 높이: 자료(caps·roofs·ramps)에서, 실제 그린 바닥과 1.5 cm 안으로 맞는지 여기서 검사
  const D=sky.data,cap=+(D.capH+.012).toFixed(3),rise=[],put=(x0,x1,y0,y1,a,b=a)=>rise.push([260+Math.min(x0,x1),18-y1,260+Math.max(x0,x1),18-y0,x0<x1?a:b,x0<x1?b:a].map(q=>+q.toFixed(3)))
  for(const [a,b,y,z] of [...D.roofs,...D.caps])put(a,b,y,z,cap)
- for(const [a,b] of [[27.55,29.55],[33.95,46.05],[50.45,52.45]])put(a,b,52,53.9,cap)
+ for(const [a,b] of D.pads)put(a,b,52,53.9,cap)
  for(const [a,b,y,z] of D.ramps)put(a,b,y,z,.012,cap)
+ // 남북으로 기운 경사로는 0.2 m 띠로 잘게(엔진 바닥 높이는 동서로만 기울 수 있음)
+ for(const [a,b,y,z] of D.slopes)for(let i=0;i<8;i++)put(a,b,y+(z-y)*i/8,y+(z-y)*(i+1)/8,cap+(.012-cap)*(i+.5)/8)
  const at=(x,z)=>{for(const [a,b,c,d,p,q] of rise)if(x>=a&&x<=c&&z>=b&&z<=d)return p+(q-p)*(x-a)/(c-a);return .012}
  let far=0,worst=0;const shut=new Uint8Array(W*H)
  for(let x=0;x<W;x++)shut[x]=shut[(H-1)*W+x]=1;for(let z=0;z<H;z++)shut[z*W]=shut[z*W+W-1]=1
