@@ -1,0 +1,18 @@
+323.35 154 partyWalk 0.389 296.69 14.26 밀림 -9 296.89 13.92 20
+323.4 154 partyWalk 0.314 296.69 14.26 밀림 -9 296.89 14.01 20
+323.45 154 partyWalk 0.251 296.69 14.26 밀림 -10 296.89 14.11 20
+323.5 154 partyWalk 0.213 296.69 14.26 밀림 -10 296.90 14.20 20
+323.55 154 partyWalk 0.212 296.69 14.26 밀림 -10 296.90 14.29 20
+323.6 154 partyWalk 0.250 296.69 14.26 밀림 -11 296.90 14.39 20
+323.65 154 partyWalk 0.311 296.69 14.26 밀림 -11 296.91 14.48 20
+323.7 154 partyWalk 0.385 296.69 14.26 밀림 -12 296.91 14.57 20
+1F 매장 193 영화관·마당(가장 많이) 29 {"만남":20729,"겹침":8,"벽":0,"단절":0,"서로":0,"매장끼리":0} 가장 가까움 0.212 서로 가장 가까움 0.475 | 매장 쪽 벽 0 스침 0 순간이동 0 갇힘 0 가장 오래 막힘 8.4
+    1 guest partyWalk × guest walk @296.9,13.9
+    1 guest partyWalk × guest walk @296.9,14.0
+    1 guest partyWalk × guest walk @296.9,14.1
+    1 guest partyWalk × guest walk @296.9,14.2
+    1 guest partyWalk × guest walk @296.9,14.3
+    1 guest partyWalk × guest walk @296.9,14.4
+    1 guest partyWalk × guest walk @296.9,14.5
+    1 guest partyWalk × guest walk @296.9,14.6
+불합격 1F
