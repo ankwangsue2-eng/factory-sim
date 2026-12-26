@@ -171,7 +171,10 @@ const cores=S.cores.map(c=>({t:c.t,n:c.n,p:c.p.map(([x,y])=>[260+x,18-y])}))
 // 방화셔터가 둘러싼 에스컬레이터(영화관 가는 것 등)는 손님이 가로질러 걷지 않음: 둘레 전체를 막고 표시 앞에서만 탐
 for(const q of S.unit.safety?.['셔터']||[]){const l=q.line,e=/에스컬/.test(q['이름']||'')&&l&&hypot(l[0][0]-l.at(-1)[0],l[0][1]-l.at(-1)[1])<.05;if(!e)continue
  const p=l.slice(0,-1).map(([x,y])=>[260+x,18-y]),m=[p.reduce((n,v)=>n+v[0],0)/p.length,p.reduce((n,v)=>n+v[1],0)/p.length];if(!cores.some(c=>c.t==='esc'&&pip(m,c.p)))cores.push({t:'esc',n:q['이름'],p})}
-const rows=items.filter(q=>!q.fx).map(q=>[/count|till|cash|desk/.test(q.kind)?'counter':q.goods?'display':'solid',r3(q.x),r3(q.z),r3(q.w),r3(q.d),q.a,q.h,q.room,q.id])
+// 정문 둥근 안내대는 속이 빈 고리(북쪽이 트임) — 네모로 막으면 안에 직원이 못 섬
+const ringed=q=>/컨시어지 둥근 안내대/.test(q.label||'')
+for(const q of items)if(ringed(q)){const o=S.objs.find(v=>String(v[0])===String(q.id))?.[1],[cx,cy]=o.basis,R=o.basis[4]/2-.235,at=t=>[260+cx+R*sin(t),18-(cy-R*cos(t))];for(let i=0;i<16;i++){const a=(i/16*2-1)*.815*PI,b=((i+1)/16*2-1)*.815*PI;solid.push(seg(...at(a),...at(b),.47,'solid'))}}
+const rows=items.filter(q=>!q.fx&&!ringed(q)).map(q=>[/count|till|cash|desk/.test(q.kind)?'counter':q.goods?'display':'solid',r3(q.x),r3(q.z),r3(q.w),r3(q.d),q.a,q.h,q.room,q.id])
 // 앉는 칸(의자 + 긴 의자 칸)
 const seats0=[]
 for(const c of chairs)seats0.push({...c,bench:false})
@@ -347,6 +350,10 @@ if(N<2&&look.length){const kind=N?'sell':'taste',by={};for(const l of look)(by[l
   const l=by[r].find(l=>{const d=hypot(l[0]-x,l[1]-z);return d>1.1&&d<2.6});if(!l)continue;if(!leaves(x,z))continue
   let ok2=null;for(let k=0;k<8&&!ok2;k++){const a=k*PI/4,g=[x+sin(a)*.805,z+cos(a)*.805];if(clearOf(g,.95)&&nav.free(...g,.42)&&nav.nearest(...g,1.25)>=0&&nav.line(x,z,...g,.262))ok2=[a,g]}
   if(!ok2)continue;take([x,z]);take(ok2[1]);hosts.push({kind,q:P([x,z,ok2[0]]),to:P([...ok2[1],ok2[0]+PI]),room:r});break}}
+// 정문 둥근 안내대(1층): 의자 둘 앞에 안내 직원 둘이 서서 지나는 손님에게 길을 알려 줌
+{const D=S.objs.map(([,v])=>v).find(v=>/컨시어지 둥근 안내대/.test(v.label||''))
+ if(D){const [cx,cy]=D.basis,R=D.basis[4]/2,x=260+cx,z=18-cy;for(const s of [-1,1]){const q=[x+s*.29,z+.22],g=[x+s*.34,z+R+.43];const f=nav.free(...q,.20);if(has('log'))console.log('안내대',q.map(r3),f,g.map(r3),nav.free(...g,.27));if(!ok(g,.268)||nav.nearest(...g,1.25)<0){miss.push(['안내대 앞에 손님이 못 섬',{id:D.id,label:D.label,x,z}]);continue}
+  take(q);take(g);hosts.push({kind:'info',q:P([...q,atan2(g[0]-q[0],g[1]-q[1])]),to:P([...g,atan2(q[0]-g[0],q[1]-g[1])]),room:D.room})}}}
 let mf26=null;const food26=()=>{if(!mf26){const c={};vm.createContext(c);vm.runInContext(read('market-food'),c);mf26=c.MarketFood26.data}return mf26}
 // 3-4c 정육·수산 진열대 뒤 직원(담아서 건네줌)과 그 앞 손님 자리: 진열대 둘에 한 명
 if(!N){const L=S.objs.map(([,v])=>v).filter(v=>v.serve26&&v.basis),by={};for(const v of L)(by[v.food26]||=[]).push(v)
