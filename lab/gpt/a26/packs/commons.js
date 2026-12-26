@@ -7604,7 +7604,7 @@ const fitLine26=(()=>{
   return [x+c*m-s*v,y+s*m+c*v,L,max(.05,depth-thin[0]-thin[1])]
  }
  fit.floor=data=>{if(data.fit26)return;data.fit26=true
-  const O=window.COURT26_OPEN,r=O?.rows.find(r=>abs(r.lo-data.h)<.01&&r.f<16);stops=r?O.spans(r.f).flatMap(q=>[q[0],q.at(-1)]):[]
+  const O=window.COURT26_OPEN,r=O?.rows.find(r=>abs(r.lo-data.h)<.01&&r.f<14);stops=r?O.spans(r.f).flatMap(q=>[q[0],q.at(-1)]):[]
   if(data.plate)data.plate=data.plate.map(p=>fit(p,true,.055)) // 15층은 옆 유리 앞에서 바닥만 5 cm 물러나 있었음
   if(data.solids)data.solids=data.solids.map(rs=>rs.map(p=>fit(p)))
   stops=[]}
@@ -8332,9 +8332,9 @@ function section12(C,level){
  // 17F only, the flat inside return of the survey slab. Keep the real
  // world behind the pane. No sky atlas, second glass sheet or offscreen pass.
  function southView196(a){
-  const {west:x0,east:x2,south:y,low:z0,high:z1,privateX:x1,step,courtWest:L,courtEast:R,southEnd}=window.ANS17
+  const {west:x0,east:x2,south:y,low:z0,high:z1,privateX:x1,courtWest:L,courtEast:R,southEnd}=window.ANS17
   const finish=markWall18((x0+x2)/2,y,a,true)
-  const shell='#6B5A48',stone='#D8C6AC',{front,bay}=window.ANS17
+  const stone='#D8C6AC',{front,bay}=window.ANS17
   // The interior baseboard and ceiling fillet stay continuous behind v3i.
   for(const [l,r] of [[x0,L],[R,x2]]){
    box((l+r)/2,y+.03,0,r-l,.15,z0,stone,a)
@@ -8385,35 +8385,13 @@ function section12(C,level){
   mask.needsUpdate=true
   const mat=new SouthLight196({map:mask,transparent:true,depthWrite:false,side:T.DoubleSide})
   // 창과 턱은 중정 안쪽 곡선을 따라감. 양 끝은 옛 끝선(y 62.6)의 돌벽에서 곡선 끝까지 돌아드는 벽.
-  const lens=front.slice(1).map((p,j)=>hypot(p[0]-front[j][0],p[1]-front[j][1])),total=lens.reduce((s,v)=>s+v,0),n=Math.round(total/step),bay17=total/n
   const lane=(p,q,d)=>{const l=hypot(q[0]-p[0],q[1]-p[1]);return [(p[0]+q[0])/2-(q[1]-p[1])/l*d,(p[1]+q[1])/2+(q[0]-p[0])/l*d,l,atan2(q[1]-p[1],q[0]-p[0])]}
   for(const [p,q,s] of [[bay[0],bay[1],-1],[bay[bay.length-1],bay[bay.length-2],1]]){
    const [cx,cy,l,b]=lane(p,q,s*.07),[X,Y,W]=fitLine26.trim(cx,cy,b,l+.05,.14,true) // 끝이 곡선 밖으로 1~2 cm 나왔음(12/25)
    box(X,Y,0,W,.14,z1+.025,stone,b)
   }
-  // 유리는 조각끼리 끝점을 나눠 써서(모서리 반각) 이음 틈·겹침 줄이 안 보이게
-  const pane17=front.map((p,j)=>{
-   const N=k=>{const a=front[k],c=front[k+1],l=lens[k];return [-(c[1]-a[1])/l,(c[0]-a[0])/l]}
-   const u=N(Math.max(0,j-1)),v=N(Math.min(lens.length-1,j)),k=.10/(1+u[0]*v[0]+u[1]*v[1])
-   return [p[0]+(u[0]+v[0])*k,p[1]+(u[1]+v[1])*k]
-  })
-  let run=0
-  for(let j=0;j<lens.length;j++){
-   const p=front[j],q=front[j+1],l=lens[j],b=atan2(q[1]-p[1],q[0]-p[0])
-   const [cx,cy]=lane(p,q,.03),[gx,gy,gl]=lane(pane17[j],pane17[j+1],0)
-   box(cx,cy,0,l+.012,.15,z0,stone,b)
-   box(cx,cy,z1,l+.012,.15,.025,stone,b)
-   const pane=C.plane(gx,gy,h+(z0+z1)/2,gl,z1-z0,b,mat)
-   pane.geometry=pane.geometry.clone()
-   const uv=pane.geometry.attributes.uv
-   for(let k=0;k<4;k++)uv.setX(k,(run+l*uv.getX(k))/total)
-   for(let k=Math.ceil((run-.000001)/bay17);k*bay17<run+l-.000001||j===lens.length-1&&k<=n;k++){
-    const t=Math.max(0,Math.min(1,(k*bay17-run)/l)),e=k===0?.035:k===n?-.035:0
-    box(gx+(t-.5)*(q[0]-p[0])+e,gy+(t-.5)*(q[1]-p[1]),z0,.07,.09,z1-z0,shell,b)
-   }
-   run+=l
-  }
-  info.south196={clear:[front[0][0],front[front.length-1][0]],privacy:[x1,x2],stone:[[x0,L],[R,southEnd]],y,sill:z0,head:z1,bays:[n,0]}
+  // 유리·창살·위아래 테는 다른 층과 한 목록(COURT26_OPEN.glaze(17)) — 바닥판을 그릴 때 같이 그림(12/27)
+  info.south196={clear:[front[0][0],front[front.length-1][0]],privacy:[x1,x2],stone:[[x0,L],[R,southEnd]],y,sill:0,head:window.COURT26_OPEN.H,bays:[window.COURT26_OPEN.glaze(17).length,0]}
   finish()
   return mat
  }
@@ -8975,6 +8953,7 @@ function section12(C,level){
     if(!blocked)closeStone()
     if(type==='skin_ext')privateRuns++
     for(let i=1;i<points.length;i++){
+     if(type==='glass_court')continue // 중정 쪽은 전 층 한 목록(COURT26_OPEN.glaze) — 아래에서 그림(12/27)
      const [x0,y0]=points[i-1],[x1,y1]=points[i],a=atan2(y1-y0,x1-x0)
      const x=(x0+x1)/2,y=(y0+y1)/2,L=hypot(x1-x0,y1-y0)
      if(L<.0005)continue
@@ -9000,8 +8979,7 @@ function section12(C,level){
       if(!open26.some(e=>hypot(post[0]-e.x,post[1]-e.y)<=e.L/2+.05))continue   // 메운 벽 앞에 창틀 막대만 남지 않게(12/25 눈검사 I2)
       box(...at(x,y,a,u,.046),.10,.07,.085,3.10,GLASS26.frame,a) // 창살은 유리 안쪽(중정 쪽은 유리 밖으로 5 cm 나와 있었음)
      }
-     if(type==='glass_court')box(...at(x,y,a,0,.046),.085,L+.006,.083,.026,GLASS26.frame,a)
-     else box(...centre,.085,L+.006,.105,.026,GLASS26.frame,a)
+     box(...centre,.085,L+.006,.105,.026,GLASS26.frame,a)
      box(...centre,0,L+.008,.09,.1,'#BFBBB3',a)
      // 이 구간은 유리 바로 뒤에 불투명한 칸막이·메움이 이미 있다(양쪽 끝 y 49.5~65.4).
      // 같은 자리에 유리 윗보와 가림판을 또 세우면 윗면이 겹쳐 톱니로 깨지므로 하나만 둔다.
@@ -9083,12 +9061,12 @@ function section12(C,level){
    }
    flushRails()
    // 중정 쪽 = 바닥부터 처마 밑까지 통유리(12/26). 밖과 같은 목록이라 자리·칸·문이 같음. 벽 낮춰 보기에서는 벽처럼 낮아짐
-   if([8,9,10,16].includes(f)&&p===data.plate[0])for(const q of window.COURT26_OPEN.glaze(f))for(const [v,m,name] of [[q.frame,C.mtl(GLASS26.frame),'중정 통유리 · 틀'],[q.glass,C.glass(),'중정 통유리']]){
+   if(window.COURT26_OPEN.has(f)&&p===data.plate[0])for(const q of window.COURT26_OPEN.glaze(f))for(const [v,m,name] of [[q.frame,C.mtl(GLASS26.frame),'중정 통유리 · 틀'],[q.glass,C.glass(),'중정 통유리']]){
     const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.computeVertexNormals()
     const e=new T.Mesh(g,m);e.name=name;C.add(e);e.userData.wall18={x:q.x,y:q.y,a:q.a,outer:true}
    }
    // 열린 중정 쪽 앞 끝: 밖은 비스듬한 지붕 테가 내려와 개구부 위를 막음(이마). 안에도 같은 밑선으로 세움. 16층은 벽을 1.2 m까지만 그려 해당 없음(12/25)
-   if([8,9,10].includes(f)&&p===data.plate[0])for(const span of window.COURT26_OPEN.spans(f)){
+   if([8,9,10,14].includes(f)&&p===data.plate[0])for(const span of window.COURT26_OPEN.spans(f)){
     const low=q=>q[2]-window.JYP_DATA.rim-h,T26=window.COURT26_OPEN.H,path=[]
     const flush26=()=>{
      const P=path.splice(0).filter((q,i,A)=>!i||hypot(q[0]-A[i-1][0],q[1]-A[i-1][1])>.003);if(P.length<2)return
@@ -15954,7 +15932,7 @@ function environmentCache12(W,C,rig){
    // ray also has to get past the respective stone jamb first.
    const d=north-south,side=x<L-1?1:x>R+1?-1:0;
    const dx=side>0?L-x-.12:x-R-.12;
-   let h=eye.y-base-low+.12;
+   let h=eye.y-base+.12; // 중정 유리가 바닥부터라 턱 높이를 빼지 않음(12/27)
    if(r===cam){
      // A lengthwise view may pass a door. In this sector every corner
      // ray still stays within the building until the nearest jamb.

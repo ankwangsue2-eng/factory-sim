@@ -332,7 +332,7 @@ function architecture26(studio,C,d,slab){
  let glassCount=0;
  for(const [id,w] of walls.entries()){
   if(id>=40)break;
-  if(w.kind.startsWith('wall'))continue;
+  if(w.kind.startsWith('wall')||w.kind==='glass_court')continue; // 중정 쪽은 아래에서 전 층 공용 목록으로
   for(let j=1;j<w.pts.length;j++){
    const {x,y,L,A,s,c,xy,bar,flat}=segment(w.pts[j-1],w.pts[j]);if(L<.0001)continue;
    const skin=w.kind==='skin_ext',court=w.kind.includes('court'),nook=!court&&(x<5||x>75)&&y<57.01;
@@ -372,6 +372,16 @@ function architecture26(studio,C,d,slab){
    }
   }
  }
+  // 중정 쪽 유리·창살·위아래 테 = 전 층 한 목록(building.js COURT26_OPEN.glaze, 12/27). 벽을 낮춰 볼 때(2)는 1.2 m 에서 자름
+  if(!C.exterior26)for(const {glass,frame} of window.COURT26_OPEN.glaze(15))for(const [flag,z]of [[1,9],[2,1.2]]){
+   B.flag(flag)
+   for(const [v,m,k]of [[glass,'glass',null],[frame,null,GLASS26.frame]])for(let i=0;i<v.length;i+=9){
+    let P=[0,3,6].map(j=>[v[i+j],-v[i+j+2],v[i+j+1]-H]);
+    if(P.some(p=>p[2]>z)){const out=[];P.forEach((a,j)=>{const b=P[(j+1)%3],u=z-a[2],w=z-b[2];if(u>=0)out.push(a);if(u*w<0)out.push(a.map((q,l)=>q+(b[l]-q)*u/(u-w)))});P=out}
+    if(P.length>2)quad(P[0],P[1],P[2],P[3]||null,m,k)
+   }
+  }
+  B.flag(0);
  // 12/24 벽 이음새: 칸막이벽을 한 줄씩 상자로 세우지 않고, 두께 10 cm 네모들을 한 덩이로 합친 바깥선 하나로 세운다.
  // 모서리 홈·두께 단·겹친 윗면이 생길 자리가 없다. 가구 뒤로 벽이 얇아지던 것도 없앰(가구는 벽 가운데선까지 놓여 있어 뒤 5 cm가 묻힘).
  {
