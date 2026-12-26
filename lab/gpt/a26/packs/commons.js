@@ -5483,6 +5483,19 @@ function service12(C,terrace){
           [_,y,f]=data.stops.find(v=>v[0]===h),{p,b,q}=onWall(x,y,h,f);
     if(data.landings.includes(h))return;
     const onRoof=through&&h===17;
+    if(onRoof){ // 4층 마당 탑: 승강기는 한 대(EV-C2, x 55.7)인데 옛 두 칸의 빈 문틀이 x 55.1·57.3 에 남아 뚫려 있고 진짜 문을 반쯤 가렸음(12/27) → 트인 자리 하나 + 유리 자동문(gates26.js)
+      data.landings.push(h);tally('liftLandingDoors');
+      if(data.landings.length===1)tally('cinemaLifts');
+      if(i!==1)return;
+      const g=window.Gate26.of(4)[0],W=1.9,X=55.7,T=2.5,Y=12.733;
+      for(const [l,r] of [[54,X-W/2],[X+W/2,58.4]])box((l+r)/2,Y,h,r-l,.133,H,'#D8CBB4');
+      box(X,Y,h+T,W,.133,H-T,'#D8CBB4');
+      for(const s of [-1,1])box(X+s*(W/2+.02),Y+.02,h,.052,.14,T+.04,edge);
+      box(56.2,12.27,h-.03,4.2,1.15,.045,edge);box(X,12.27,h+.013,W,1.1,.006,'#4A4744'); // 승강기 앞 바닥과 깔판
+      box(X,Y+.02,h+T,W+.092,.14,.07,edge);box(X,12.827,h+2.808,1.289,.045,.027,warm);
+      if(C.floor12!==4)for(const q of window.Gate26.parts(g)){const [x,y]=window.Gate26.place(g,q,0);box(x,y,h+q[4],q[5],q[6],q[7],q[8]?C.glass():GLASS26.frame)}
+      return;
+    }
     if(!onRoof){
       b(0,-dep+.064,0,w-.012,.124,H,stone);
       for(const s of [-1,1])b((w/2-.064)*s,-dep/2,0,.12,dep-.204,H,stone)
@@ -9152,7 +9165,7 @@ function section12(C,level){
   // 문 위 벽: 밖에는 아치 벽이 있는데 안에는 천장까지 비어 있었음(12/25 안팎 맞춤)
   wall(x+(x<40?-.12:.12),63.7,a90,3.4,.226,limestone,2.80,true)
  }
- if(f>=7&&f<=11)window.Gate26.build(C,h,f) // 다리·하늘 마당으로 나가는 유리 자동문(12/26)
+ if(f>1)window.Gate26.build(C,h,f) // 다리·하늘 마당·승강기 홀 유리 자동문(12/26). 자리 없는 층은 아무것도 안 함
  if(first)window.Show18?.wall(box,markWall18,wallTop18)
  if(!upper)for(let [x,y,a,l,type] of projected(outside,seal)){
   const [u,v]=at(x,y,a,0,.13)
@@ -13610,8 +13623,8 @@ function cafe12(C,opts={}){
    }
    box(57.455,(55.5+edge)/2,.01,.09,edge-55.5,3.59,'#E9E3D6',19)
    wallFinish(57.403,(55.5+edge)/2,-half,edge-55.5)
-   for(const [a,b] of [[25.5,38.2],[41.8,55]])box((a+b)/2,61.97,0,b-a,.083,3.6,'#F4EFE4')
-   at(56.25,(62+edge)/2-.035,-Math.atan(1/6),()=>box(0,0,0,Math.hypot(2.5,62-edge),.083,3.6,'#F4EFE4'))
+   for(const [a,b] of [[25.5,38.2],[41.8,55]])box((a+b)/2,61.97,0,b-a,.083,exterior?3.6:3.58,'#F4EFE4')   // 벽 뚜껑(3.6)과 같은 높이면 톱니처럼 비침
+   at(56.25,(62+edge)/2-.035,-Math.atan(1/6),()=>box(0,0,0,Math.hypot(2.5,62-edge),.083,exterior?3.6:3.58,'#F4EFE4'))
    door(40,62,3.6,PI,true)
    C.exit(40,61.844,h+2.785,'S')
    // The perpendicular returns belong to the fixed service doors. Tag

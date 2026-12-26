@@ -4603,7 +4603,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   // Bridge pockets. The 90-degree leaves are parked below the clear strip (y=62.15).
   for(let s of [-1,1]){
    let ax=s<0?32.42:47.58;
-   place(ax,64.22,PI*.5);b(0,0,2.964,2.2,.16,.236,base,steel);
+   place(ax,64.22,PI*.5);b(0,0,2.964,2.2,.13,.236,base,steel) /* 아치 벽 면(x 32.5·47.5)에서 1.5 cm 안: 같은 면이라 톱니로 비쳤음(12/26) */;
    b(0,0,2.946,2.195,.067,.018,ink);
    for(let sign of [-1,1])b(sign*1.122,0,0,.024,.132,2.97,frame,steel);
    place(ax,62.55,PI*.5);b(0,0,2.31,.9,.12,.89,'#b7b2a9',steel);

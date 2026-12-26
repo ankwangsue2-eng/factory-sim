@@ -24,6 +24,7 @@ for(const k of ['B1',...Array.from({length:17},(_,i)=>i+1+'F')]){
  if(f===16)o.deck=data(s,s.indexOf('({"walls":'))
  const u=f===1?data(s,s.indexOf('const deck={')):f?o['unit'+f]||o:o,rooms=[],items=[]
  if(f===1)S26.apply(k,u.objs)   // 곡선 매장 배치(12/26): 화면이 쓰는 자리로
+ else if(S26.data[k]&&u.items)S26.apply(k,u.items,u.queues)
  const add=(n,t,r)=>{r=rings(r).filter(q=>q.length>2);if(r.length&&area(r[0])>.6&&!/메움/.test(n))rooms.push({n,t,box:box(r[0]).map(v=>+v.toFixed(2)),a:+area(r[0]).toFixed(1),r})}
  if(f<2)for(const q of u.floor)add(q[1],'방',q[0])
  if(f){for(const q of o.zones||[])if(f>1||!u.floor.some(p=>p[1]===q[1])&&/홀/.test(q[1]))add(q[1],q[0],q[2])
