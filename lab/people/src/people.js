@@ -70,7 +70,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    control.latest=ordered
    turn6++
    const info=batch.update(ordered,tiers[0],sim.clock,tiers[1])
-   if(props){const q=props.update(ordered,batch.matrices,sim.clock);info.triangles+=q.triangles;info.calls+=q.calls;info.props=q.props}
+   if(props){const q=props.update(ordered,batch.matrices,sim.clock,{hide:ordered[0]?.screenHeight<24?5:2.2});info.triangles+=q.triangles;info.calls+=q.calls;info.props=q.props}
    const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset
    renderer.autoClear=false;renderer.info.autoReset=false
    renderer.render(scene,camera)

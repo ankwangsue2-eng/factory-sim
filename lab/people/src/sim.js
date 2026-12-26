@@ -533,7 +533,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      let delta=Math.hypot(a.px-a.x,a.py-a.y)
      stats.peakStep=Math.max(delta,stats.peakStep)
      if(!Number.isFinite(delta)||delta>.168)stats.jump++
-     const slim=a.chair>=0||a.prevChair>=0?.205:.25;if(!n.free(a.x,a.y,slim,a.chair)||!n.free((a.px+a.x)/2,(a.py+a.y)/2,slim,a.prevChair>=0?a.prevChair:a.chair)){if(stats.wall<3)console.log("wall",a.id,a.state,a.chair,a.prevChair,a.x,a.y,a.px,a.py);stats.wall++}
+     const own=a.chair>=0?a.chair:a.prevChair,slim=own>=0?(n.tight(a.x,a.y,own)||n.tight(a.px,a.py,own)?.17:.205):.25;if(!n.free(a.x,a.y,slim,a.chair)||!n.free((a.px+a.x)/2,(a.py+a.y)/2,slim,a.prevChair>=0?a.prevChair:a.chair)){if(stats.wall<3)console.log("wall",a.id,a.state,a.chair,a.prevChair,a.x,a.y,a.px,a.py);stats.wall++}
      if(delta>0){
        let h=n.bin(a.x,a.y)
        for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){

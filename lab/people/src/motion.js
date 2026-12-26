@@ -7,7 +7,7 @@ function routing(n){
  let stamp=0
  function anchor(p){
   if(p.node===undefined){
-   p.node=nearest(p[0],p[1],1.25,p[3],p[3]>=0?.215:0)
+   p.node=nearest(p[0],p[1],1.25,p[3],p[3]>=0?.18:0)
    if(p.node<0)throw Error('No approach '+p)
   }
   return p.node
@@ -86,13 +86,14 @@ function routing(n){
    let chair=a.chair,field=a.field||(a.field=n.flow(goal))
    let c=ids[grid(a.x,a.y)]
    // 의자 옆 0.9 m 안에서는 몸을 틀어 좁게 지나감
-   const slim=chair>=0&&(a.exitChair>=0||dist<.9),R1=slim?.212:.265,R2=slim?.21:.261
-   if(!(c>=0))c=nearest(a.x,a.y,1.25,chair,slim?.21:0)
+   const slim=chair>=0&&(a.exitChair>=0||dist<.9),tight9=slim&&n.tight(a.x,a.y,chair),R1=tight9?.178:slim?.212:.265,R2=tight9?.176:slim?.21:.261
+   if(!(c>=0))c=nearest(a.x,a.y,1.25,chair,slim?R2:0)
+   if(c<0)c=nearest(a.x,a.y,1.6,chair,.16)
    if(c<0)throw Error('Stranded on grid '+[a.x,a.y,a.chair,a.id,a.state])
    let d=field[c]+Math.min(1,dist)
    if(d<a.best-.30){a.best=d;a.blocked=0}
    else a.blocked+=STEP
-   let b=0,high=Math.min(dist,a.speed*STEP),doDirect=dist<1.35&&line(a.x,a.y,g[0],g[1],slim?.211:.258,chair)
+   let b=0,high=Math.min(dist,a.speed*STEP),doDirect=dist<1.35&&line(a.x,a.y,g[0],g[1],tight9?.177:slim?.211:.258,chair)
    if(dist<.00001)return true
    if(a.blocked>=.5&&!a.via&&a.tryAt<=0&&dist>.215){
      a.via=detour(a,c,field);a.tryAt=a.via?Math.min(6,.38*a.via.length+.25):.3
@@ -114,7 +115,7 @@ function routing(n){
         let l=field[v]+n.cost[v]+.035*Math.hypot(X[v]-g[0],Y[v]-g[1])+.2*dsq(a.x-X[v],a.y-Y[v])
         if(l<score){score=l;dest=v}
       }
-      if(dest<0||step>0&&!line(a.x,a.y,X[dest],Y[dest],slim?.215:.272,chair))break
+      if(dest<0||step>0&&!line(a.x,a.y,X[dest],Y[dest],tight9?.18:slim?.215:.272,chair))break
       u=dest
      }
     }
