@@ -1,7 +1,4 @@
 # 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-sh tools/people_center_many.sh out 600 1F:77 1F:2024 6F:77 1F:121921
-sh tools/people_center_many.sh out 600 1F:5 1F:31 7F:121921 7F:77
-sh tools/people_center_many.sh out 600 7F:5 7F:2024 6F:5 6F:121921
-sh tools/people_center_many.sh out 600 4F:121921 4F:77 4F:5 4F:2024
-sh tools/people_center_many.sh out 600 5F:121921 5F:77 5F:5 5F:2024
-sh tools/people_center_many.sh out 600 8F:121921 8F:77 8F:5 8F:2024
+python3 tools/glass_look.py out 바깥@300,66,-41,.3,.7,43,0@300,66,-41,-.3,.7,43,0@290,66,-41,.3,.55,30,0@306,66,-41,.3,.9,43,0@300,60,-30,0,.6,70,0@300,66,-41,0,.7,60,2
+python3 tools/glass_look.py out 14F@300,-40,0,.7,40@276,-20,.6,.6,24@320,-30,-.7,.6,24 15F@300,-40,0,.7,40@276,-20,.6,.6,24@320,-30,-.7,.6,24
+python3 tools/glass_look.py out 16F@300,-40,0,.7,40@276,-20,.6,.6,24@320,-30,-.7,.6,24 17F@300,-40,0,.7,40@286,-40,.5,.6,24@314,-40,-.5,.6,24

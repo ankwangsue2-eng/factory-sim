@@ -1,6 +1,6 @@
 """유리·중정 눈검사 사진: 층마다 네 자리를 한 장으로 붙임. 직원용 컴퓨터(tools/look.sh)에서 돌림.
   python3 tools/glass_look.py <나올 폴더> <층…>     층 대신 바깥 = 낮·밤 여섯 자리
-  자리를 직접: 9F@318,-16,-.75,.5,18@…  (x, z, 방향, 내려보는 각, 넓이) · WHO=1 이면 사람을 켜고 문이 저절로 열리는지 봄 · OPEN=1 이면 자동 유리문을 연 채로 찍음
+  자리를 직접: 9F@318,-16,-.75,.5,18@…  (x, z, 방향, 내려보는 각, 넓이), 바깥@300,66,-41,.3,.7,40,0@…  (x, 높이, z, 방향, 각, 넓이, 낮0·밤2) · WHO=1 이면 사람을 켜고 문이 저절로 열리는지 봄 · OPEN=1 이면 자동 유리문을 연 채로 찍음
 화면 오류가 있으면 끝값 1"""
 import sys,os,io
 from PIL import Image,ImageDraw
@@ -20,7 +20,7 @@ with sync_playwright() as w:
   for a in sys.argv[2:]:
     f,*own=a.split('@');I=[]
     if f=='바깥':
-      for q in OUT:p.evaluate('d=>setDay(d)',q[6]);I.append(shoot(q[:6],4500))
+      for q in [list(map(float,s.split(','))) for s in own] or OUT:p.evaluate('d=>setDay(d)',q[6]);I.append(shoot(q[:6],4500))
       p.evaluate('()=>setDay(0)')
     else:
       p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(2500);y=p.evaluate('()=>readPose()[1]')
