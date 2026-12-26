@@ -1,13 +1,20 @@
-function personBatch(T){
- const raw=rawBody(T),W=40,matrices=new Float32Array(ROW*W),styles=new Float32Array(20*W),solve=createRig()
+// ── 사람 그림 부품(batch) 규격 ── staffBatch 처럼 다른 모형으로 바꿔 끼울 때 이 꼴만 맞추면 됨.
+//  mesh   : 장면에 넣을 것(자리 0, 크기 1)      cap : 한 번에 그릴 수 있는 사람 수(CAP6)
+//  costs()→ [가까이,중간,멀리] 한 사람 세모 수   (없으면 full·mid·far 를 씀)
+//  update(people,high,time,medium) → {triangles,calls}. people 은 가까운 모양 high명, 중간 medium명, 나머지 멀리 차례.
+//    사람마다 solve(a,time,matrices,i,styles) 를 한 번 부르면 채워지는 것:
+//      matrices[i*ROW + 관절*12 …] = 3×4 행렬(세계 좌표 m, 바닥 높이까지 더한 값), styles[i*20 …] = 옷·살·머리 색
+//      a.rx,a.ry(자리) a.ra(방향) a.walk a.phase(걸음) a.act(동작 이름) a.draw{sit,prop,tote,phone,blink}(손에 든 것)
+const CAP6=400
+function personBatch(T,W=CAP6){
+ const raw=rawBody(T),styles=new Float32Array(20*W),matrices=new Float32Array(ROW*W),data=floatMap(T,matrices,JOINTS*3,W),solve=createPose()
  raw.setAttribute('rid',new T.InstancedBufferAttribute(Float32Array.from({length:W},(_,i)=>i),1))
- const data=floatMap(T,matrices,JOINTS*3,W)
- const u={marks:{value:surfaceMarks(T)},bones:{value:data},wardrobe:{value:styles}}
+ const u={marks:{value:surfaceMarks(T)},bones:{value:data},wear:{value:floatMap(T,styles,5,W)}}
  const variants={}
  function mats(type){
    return variants[type]||(variants[type]=[0,1,2].map(i=>new T.ShaderMaterial({
     uniforms:{...u,block:{value:0}},
-    defines:{...(i===0?{HIGH:1}:i===2?{FAR:1}:{}),...(type==='plain'?{PLAIN:1}:type==='ids'?{IDPASS:1}:{})},
+    defines:{ROWS:W.toFixed(1),...(i===0?{HIGH:1}:i===2?{FAR:1}:{}),...(type==='plain'?{PLAIN:1}:type==='ids'?{IDPASS:1}:{})},
     vertexShader:vertexPerson,fragmentShader:fragmentPerson,side:T.FrontSide,
     depthTest:true,depthWrite:true,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
     toneMapped:false
@@ -16,27 +23,55 @@ function personBatch(T){
  const mesh=new T.InstancedMesh(raw,mats('normal'),W)
  mesh.name='AN’S • People 06';mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false
  const costs=raw.groups.map(g=>g.count/3),[full,mid,far]=costs,counts=[0,0,0]
- if(full>2400||mid>800||far>200||4*full+36*mid>40000)throw Error('LOD geometry overflow '+costs)
  mesh.onBeforeRender=(renderer,scene,camera,g,m,group)=>{mesh.count=counts[group.materialIndex]}
- const batch={mesh,full,mid,far,data,styles,matrices,solve,update,mode:'normal',freeze:false,solveCount:0}
+ const batch={mesh,cap:W,full,mid,far,data,styles,matrices,solve,wear:u.wear.value,update,mode:'normal',freeze:false,solveCount:0}
  function update(ordered,high,time,medium=0){
-    let n=ordered.length,f=n-high-medium
-    let triangles=high*full+medium*mid+f*far,calls=+(high>0)+(medium>0)+(f>0)
-    if(n>W||high>4||f<0||triangles>40000||calls>3)throw Error('People budget exceeded')
+    const n=Math.min(W,ordered.length)
+    counts[0]=Math.min(n,high);counts[1]=Math.min(n-counts[0],medium);counts[2]=n-counts[0]-counts[1]
     const matsNow=mats(batch.mode);mesh.material=matsNow
-    counts[0]=high;counts[1]=medium;counts[2]=f
+    let triangles=0,calls=0
     for(let j=0,end=0;j<3;j++){
        matsNow[j].visible=counts[j]>0;matsNow[j].uniforms.block.value=end;end+=counts[j]
+       if(counts[j]){calls++;triangles+=counts[j]*costs[j]}
     }
     mesh.visible=n>0;mesh.count=n
     if(n&&!batch.freeze){
       for(let j=0;j<n;j++)solve(ordered[j],time,matrices,j,styles)
-      batch.solveCount+=n
-      data.needsUpdate=true
+      batch.solveCount+=n;data.needsUpdate=true;batch.wear.needsUpdate=true
     }
-    return {near:high,mid:medium,far:f,triangles,calls,fullCost:full,midCost:mid,farCost:far}
+    return {near:counts[0],mid:counts[1],far:counts[2],triangles,calls}
  }
+ batch.dispose=()=>{raw.dispose();data.dispose();batch.wear.dispose();u.marks.value.dispose();for(const k in variants)variants[k].forEach(m=>m.dispose())}
  return batch
+}
+const ACTS={10:'idle',11:'sit',12:'give',13:'card',14:'tray',15:'talk',16:'drink',17:'work',18:'eat',19:'browse',20:'take',21:'carry',22:'inspect'}
+// 관절 계산 + 바닥 높이 + 옷 표. 그림 부품은 이 하나만 부르면 됨.
+let GROUND6=0
+// 아주 작게 보이는 사람(키 60픽셀 아래)은 한 틀 걸러 절반씩만 관절을 다시 풂. 나머지는 지난 틀 값 그대로.
+let turn6=0
+function reuse6(a,i,out,styles,time){
+ const m=a.mat6;if(!m||a.screenHeight>=60||((a.id+turn6)&1)||!(time-m.t<.12&&time>=m.t))return false
+ out.set(m.o,i*ROW);styles.set(m.s,i*20);return true
+}
+function keep6(a,i,out,styles,time){
+ if(a.screenHeight>=60)return
+ const m=a.mat6||(a.mat6={o:new Float32Array(ROW),s:new Float32Array(20),t:0})
+ m.o.set(out.subarray(i*ROW,i*ROW+ROW));m.s.set(styles.subarray(i*20,i*20+20));m.t=time
+}
+function createPose(){
+ const rig=createRig()
+ function chroma(st,i,id,w){let c=clothes[id];st[i]=(c>>16&255)/255;st[i+1]=(c>>8&255)/255;st[i+2]=(c&255)/255;st[i+3]=w}
+ return function(a,time,out,i,styles){
+   rig(a,time,out,i)
+   const up=GROUND6+(a.lift6||0);if(up)for(let k=i*ROW+7,e=k+ROW;k<e;k+=12)out[k]+=up
+   a.act=a.walk>.3?'walk':ACTS[a.pose]||'idle'
+   if(!styles)return
+   const o=20*i,data=a.look,w=a.draw
+   chroma(styles,o,data[0],haircut(a));chroma(styles,o+4,data[1],data[4]);chroma(styles,o+8,data[8],a.build);chroma(styles,o+12,data[9],w.blink)
+   styles[o+16]=data[2];styles[o+17]=data[3]
+   styles[o+18]=(w.tote?256:0)+(w.phone?512:0)+w.sit*.25+data[10]+2*w.prop+16*data[6]+64*(data[6]===0&&w.variant>.66?(w.variant>.84?2:1):0)
+   styles[o+19]=w.glance
+ }
 }
 // Contact state lives on the actor, not the visible instanced mesh. Losing a draw slot
 // must never restart a stride. Coordinates are world metres until the IK pass.
@@ -125,6 +160,20 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
    b.h=0;q.s=-1;q.next=1-i;q.carry=move?Math.min(.18,q.u-1):0
  }
 }
+// 서 있는 사람이 자로 잰 듯 동서남북을 보지 않게 조금씩 튼다. 걷기·앉기·물건 주고받기는 그대로.
+// 대화는 둘이 비스듬히(한 사람 15~38도), 줄·기다림은 10~30도, 계산대 앞은 4~9도, 물건 볼 때 8~22도.
+function standTurn(a){
+ if(a.goal||a.sit4>.02||a.stool)return 0
+ const k=a.state,key=Math.round((a.since||0)*8),s=sense6(a,key,167),sign=s<.5?-1:1,u=sense6(a,key,168),deg=PI/180
+ if(k==='eat'||k==='sit'||k==='consult'||k==='returnWait'||k==='giveBack')return 0
+ if(k==='chat'){// 짝끼리 같은 쪽으로 틀면 서로 비켜 봄
+   const list=a.pair?.list,lead=list?.[0]||a,q=Math.round((lead.since||0)*8),side=sense6(lead,q,167)<.5?-1:1
+   return side*(15+11*sense6(a,key,168))*deg
+ }
+ if(a.target||k==='order'||k==='pay'||k==='bag'||k==='pickup'||k.startsWith('at_'))return sign*(4+5*u)*deg
+ if(k==='look')return sign*(8+14*u)*deg
+ return sign*(10+20*u)*deg
+}
 // Rendering-only integrator. Store/queue coordinates, costs and the 125 ms routing
 // ticks stay unchanged. Suppress the 4.1 cm probe as a steering instruction.
 function updateMotion(a,x,y,dt,alpha,clock){
@@ -136,7 +185,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
  }
  const c=a.motion4,step=Math.min(.25,dt),n=Math.max(1,Math.ceil(step*30-.00001)),h=step/n
  c.t=clock
- let face=a.pa+arc(a.a-a.pa)*alpha
+ let face=a.pa+arc(a.a-a.pa)*alpha+standTurn(a)
  if(!small||!a.goal)c.face=face
  if(a.goal&&seg>.049)c.face=Math.atan2(a.x-a.px,a.y-a.py)
  for(let k=0;k<n;k++){
@@ -173,7 +222,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
    const remain=stopping?Math.hypot(a.goal[0]-a.rx,a.goal[1]-a.ry):4
    const desired=speed>.26?(stopping?.26+.74*ease4(remain/(.73*a.speed)):1):0
    const strength=c.strength6||0
-   c.strength6=strength+clamp(desired-strength,-h/.52,h/.61)
+   c.strength6=strength+clamp(desired-strength,-h/.52,h/.85)
    a.walk=ease4(c.strength6)
    const want=arc(c.face-a.ra),rate=(150+29*ease4(c.run))*PI/180
    const yaw=clamp(want*(1-Math.exp(-h*11)),-h*rate,h*rate)

@@ -26,7 +26,7 @@ function buildNav(d,key){
    add((x+a)/2,(y+b)/2,Math.hypot(x-a,y-b),.025,Math.atan2(y-b,a-x),'core',null)
  }
  for(let i=0;i<d.chairs.length;i++){
-   let [x,y,a]=d.chairs[i];add(x,y,.43,.44,a,'chair',i)
+   let [x,y,a,,w=.43,h=.44]=d.chairs[i];add(x,y,w,h,a,'chair',i)
  }
  const chairs=d.chairs.length
  function free(x,y,r=.258,owner=-1){
@@ -53,7 +53,9 @@ function buildNav(d,key){
    let busy=false;for(let j=0;j<d.cores.length;j++)if(inside(d.cores[j],x,y)){busy=true;break}
    if(!busy)mask[i]=1
  }
- let largest=[],regions=[]
+ // 손님이 다니는 덩어리 = 계산대 앞·문 앞 자리(anchors)가 가장 많이 든 덩어리. 없으면 가장 넓은 것.
+ const wish=new Map();for(const [x,y] of d.anchors||[]){const m=grid(x,y);for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const k=m+i+j*nx;wish.set(k,(wish.get(k)||0)+1)}}
+ let largest=[],regions=[],top=-1
  for(let k=0;k<total;k++){
    if(mask[k]!==1)continue
    let n=1;queue[0]=k;mask[k]=2
@@ -64,7 +66,8 @@ function buildNav(d,key){
      if(mask[b]===1){mask[b]=2;queue[n++]=b}
     }
    }
-   if(n>largest.length)largest=queue.slice(0,n)
+   let score=n/total;if(wish.size)for(let i=0;i<n;i++)score+=wish.get(queue[i])||0
+   if(score>top){top=score;largest=queue.slice(0,n)}
    if(n>230)regions.push([n,gx(k).toFixed(1),gy(k).toFixed(1)])
  }
  mask.fill(0);ids.fill(-1)
@@ -82,6 +85,7 @@ function buildNav(d,key){
    }
  }
  function nearest(x,y,r=.9,chair=-1,strict=true){
+   if(x<x0||y<y0||x>x1||y>y1)return -1
    let best=-1,err=r*r,k=grid(x,y),m=Math.ceil(r/U)
    if(ids[k]>=0&&(!strict||line(x,y,X[ids[k]],Y[ids[k]],.255,chair)))return ids[k]
    for(let j=-m;j<=m;j++)for(let i=-m;i<=m;i++){
@@ -100,7 +104,7 @@ function buildNav(d,key){
     let field=cache.get(node);if(field)return field
     if(node<0)throw Error('destination missing')
     field=distanceMap(N,links,deg,cost,X,Y,buckets,node)
-    if(cache.size>=610)cache.delete(cache.keys().next().value)
+    if(cache.size>=420)cache.delete(cache.keys().next().value)
     cache.set(node,field);return field
  }
  function insert(a){
@@ -153,8 +157,8 @@ function routeWarmup(sim){
   for(let f of Object.values(sim.frames)){
     let {N,links,deg,cost,X,Y}=f.nav,p=f.p
     let points=[...sim.active.filter(a=>a.f===f&&a.goal).map(a=>a.goal),
-      ...f.shops.flatMap(s=>[...s.queue,...s.wait,s.pickup,s.home]),
-      ...p.portals.flatMap(s=>[s.out,s.into]),...f.returns.flatMap(v=>v.line),
+      ...f.shops.flatMap(s=>[...s.queue,...s.wait,s.pickup,s.server&&s.home]),
+      ...p.portals.flatMap(s=>[s.out]),...f.returns.flatMap(v=>v.line),
       ...p.desks.map(o=>o.seat),...p.walk,...p.pairs.flat(),...p.look,...p.seats]
     let pending=new Set()
     for(let q of points){
@@ -190,7 +194,7 @@ function routeWarmup(sim){
     worker.onmessage=e=>{
       if(!e.data){end();return}
       const {key,n,field}=e.data,m=sim.frames[key].nav.cache
-      if(!m.has(n)&&m.size<610)m.set(n,field)
+      if(!m.has(n)&&m.size<420)m.set(n,field)
     }
     worker.postMessage(requests)
   }catch(e){if(url)URL.revokeObjectURL(url)}
