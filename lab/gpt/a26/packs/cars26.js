@@ -377,10 +377,17 @@ function brain(){
    if(c.beep||d>14||d<3||on===2||!seen(p.f,p,c))continue
    c.beep=S.time;if(d>8&&c.lost){p.v=0;p.todo.unshift({k0:'wait',t:3.4})}}}
  const go=dt=>{ready();guest(dt);ride();direct(dt);find();split();valet();assign();greet();queue();S.step(dt)}
- // 정산대 둘(4.7 m)은 못 지나가게 걷는 표에서 지우고, 정산은 그 앞에서
- function counters(d){const {CG,GX,GZ,NX}=PK,w=[];for(let t=d.walk.split(' '),i=0;i<t.length;i+=2){const v=parseInt(t[i],36);for(let n=parseInt(t[i+1],36);n--;)w.push(v)}
-  for(const x of [307.45,317])for(let i=Math.floor((x-2.4-GX)/CG);i<=Math.floor((x+2.4-GX)/CG);i++)for(let j=Math.floor((-35.8-GZ)/CG);j<=Math.floor((-35.1-GZ)/CG);j++)w[i+NX*j]=0
-  const o=[];for(let i=0;i<w.length;){let n=i;while(n<w.length&&w[n]===w[i])n++;o.push(w[i].toString(36),(n-i).toString(36));i=n}d.walk=o.join(' ');d.pay=[[...DESK,0,1]]}
+ // 로비 물건은 못 지나가게 걷는 표에서 지우고, 정산은 진짜 기계(정산대) 앞에서. 자리는 levels/1910/furniture1910.js 와 같게(바꾸면 여기도)
+ function solidify(d,L){const {CG,GX,GZ,NX}=PK,w=[];for(let t=d.walk.split(' '),i=0;i<t.length;i+=2){const v=parseInt(t[i],36);for(let n=parseInt(t[i+1],36);n--;)w.push(v)}
+  for(const [x0,z0,x1,z1]of L)for(let i=Math.floor((x0-GX+.03)/CG);i<=Math.floor((x1-GX-.03)/CG);i++)for(let j=Math.floor((z0-GZ+.03)/CG);j<=Math.floor((z1-GZ-.03)/CG);j++)w[i+NX*j]=0
+  const o=[];for(let i=0;i<w.length;){let n=i;while(n<w.length&&w[n]===w[i])n++;o.push(w[i].toString(36),(n-i).toString(36));i=n}d.walk=o.join(' ')}
+ function counters(D){const f=D.floors;solidify(f.B2,[307.45,317].map(x=>[x-2.4,-35.8,x+2.4,-35.1]));f.B2.pay=[[...DESK,0,1]]
+  const L=[],P=[],at=(x,z,a,b)=>L.push([x-a,z-b,x+a,z+b]),seat=(x,z,nx,nz)=>at(x+nx*.3,z+nz*.3,nx?.27:.95,nx?.95:.27),pay=(x,z,nx,nz)=>{at(x+nx*.26,z+nz*.26,nx?.25:.33,nx?.33:.25);P.push([x+nx*.26,z+nz*.26,nx,nz])}
+  for(const s of [1,-1]){const X=x=>s>0?x:600-x;for(const z of [-41.9,-37.9,-33.9]){seat(X(269.02),z,s,0);seat(X(275.35),z,-s,0)}
+   pay(X(278.58),-41.4,-s,0);pay(X(278.58),-31.4,-s,0);pay(X(272.35),-4.32,0,-1);for(const [x,z]of [[269.04,-39.96],[278.1,-39.55],[270.43,-31.3],[276.36,-7.55]])at(X(x),z,.3,.3)}
+  for(const x of [286.26,312.07])seat(x,13.85,0,1);for(const x of [289.1,309.6])pay(x,13.46,0,1);for(const x of [284.9,313.73])at(x,15.35,.2,.5)
+  for(const [x,z]of [[269.26,-44.12],[283.68,-45.12],[315.87,-45.12],[327.51,-44.99],[284.99,14.02],[313.57,14.02],[265.05,-18.12],[331.11,-31.95]])at(x,z,.22,.24)
+  for(const k of ['B3','B4','B5']){solidify(f[k],L);f[k].pay=P}}
  function stations(){const f=S.floors[0];S._.staff.forEach((p,i)=>{[p.hx,p.hz,p.face]=POST[i];p.pace=1.55+.2*R();const t=p.todo.find(t=>t.k0==='walk');t.x=p.hx;t.z=p.hz;p.todo[0].t=.5+i*3})
   // 기다리는 손님은 출차 화면 밑, 정산대 앞
   f.spots.length=0;for(const [x,z]of [[307.5,-34.1],[306.3,-33.6],[310.4,-34.4],[305.1,-34.1],[307.2,-33.1],[310.7,-33.3],[305.2,-33.1],[315.2,-34.1],[316.4,-33.5],[317.6,-34.1],[318.8,-33.5]])f.spots.push({x,z,m:0,d:f.spots.length,by:null})
@@ -403,7 +410,7 @@ function brain(){
     c.valet&&!p.act&&c.staffAt&&!c.keyed&&p.v<.05&&!p.inside&&k&&(k.k0==='until'||k.k0==='wait')&&(p.role==='발렛 직원'||!p.seat)?(c.called?6:1):p.act?p.act:c.beep!==undefined&&!p.seat&&S.time-c.beep<(c.lost?3.2:1.8)?2:0,p.act?p.aim:Math.atan2(c.x-p.x,c.z-p.z)||0)}
   const a=new Float64Array(L),b=new Float64Array(ps);postMessage({time:S.time,fi,cars:a,people:b,occ,lifts:[...want]},[a.buffer,b.buffer,occ.buffer])}
  onmessage=({data:m})=>{
-  if(m.init){const q=m.init;types=q.types;KIND=q.KIND;SHARE=q.SHARE;names=Object.keys(KIND);PK=new Function(q.src+'\nreturn PARKING')();D=q.data;R=rng(q.seed);fi=q.fi;rate=q.rate;counters(D.floors.B2);S=PK.create(D,{seed:q.seed,plan:[],valet:.1,staff:POST.length});stations();if(q.fill)seed(q.fill);post();// 미리 돌리기: 조금씩 나눠 돌리다가, 층에 들어가서 기다리는 사람이 생기면(hurry) 4초 안에 마침
+  if(m.init){const q=m.init;types=q.types;KIND=q.KIND;SHARE=q.SHARE;names=Object.keys(KIND);PK=new Function(q.src+'\nreturn PARKING')();D=q.data;R=rng(q.seed);fi=q.fi;rate=q.rate;counters(D);S=PK.create(D,{seed:q.seed,plan:[],valet:.1,staff:POST.length});stations();if(q.fill)seed(q.fill);post();// 미리 돌리기: 조금씩 나눠 돌리다가, 층에 들어가서 기다리는 사람이 생기면(hurry) 4초 안에 마침
    end=performance.now()+q.warmMs;const done=()=>{postMessage({ready:1,time:S.time,stalls:S.floors.map(f=>f.stalls.map(s=>s.id))});snap()}
    const part=()=>{const t=performance.now();while(S.time<q.warm&&performance.now()<end&&(q.sync||performance.now()-t<120))go(.5);if(S.time<q.warm&&performance.now()<end)setTimeout(part,0);else{if(q.warm)open2();done()}};part()}
   if(m.hurry){end=Math.min(end,performance.now()+4000);return}
