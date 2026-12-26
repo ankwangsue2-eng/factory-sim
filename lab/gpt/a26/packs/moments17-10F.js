@@ -16,10 +16,8 @@ D.models={}
 function prepare(f){
  if(!f?.upper)throw Error('상층 자리표 필요 '+D.key)
  const addr=new Map(),choices=[]
- // 번호가 아니라 자리로 찾음(자리표를 새로 만들면 번호가 밀려 엉뚱한 의자를 옮겼음)
- const rest6=(x,z)=>{let b=null,d=.6;for(const q of f.rests){const e=hypot(q[0]-x,q[1]-z);if(e<d){d=e;b=q}}return b}
- if(floor===10)for(const i of [1,2]){const v=points.get(-i-1),q=v&&rest6(v.p.x,v.p.z);if(q)q[2]=PI/2}
- if(floor===8){for(const p of slots[0].places){const z=.65+(p.i+15.5)*.57,q=rest6(p.x,p.z);p.z=z;if(q)q[1]=z}D.rows[0].points[0][1]=slots[0].places[0].z}
+ if(floor===10)for(const [x,z] of [[291.5,-49.708],[291.7,-51.758]]){const q=f.rests.find(q=>hypot(q[0]-x,q[1]-z)<.3);if(q)q[2]=PI/2}
+ if(floor===8){for(const p of slots[0].places){const z=.65+(p.i+15.5)*.57; p.z=z;f.rests[-p.i-1][1]=z}D.rows[0].points[0][1]=slots[0].places[0].z}
  for(const {p} of [...points.values()].filter(v=>v.p.new).sort((a,b)=>a.p.i-b.p.i)){
    const existing=f.look.findIndex(q=>hypot(q[0]-p.x,q[1]-p.z)<.01)
    addr.set(p.i,existing<0?f.look.push([p.x,p.z,p.r,-1,p.room])-1:existing)
@@ -29,7 +27,7 @@ function prepare(f){
  for(const [i,v] of points){if(v.p.new)continue
    const L=i<0?f.rests:f.look,q=L[i<0?-i-1:i];if(q&&hypot(q[0]-v.p.x,q[1]-v.p.z)<=.07)continue
    let j=-1,d=.35;L.forEach((q,k)=>{const e=hypot(q[0]-v.p.x,q[1]-v.p.z);if(e<d){d=e;j=k}})
-   if(j>=0){v.p.x=L[j][0];v.p.z=L[j][1];addr.set(i,i<0?-j-1:j)}else if(i<0)lost.add(v.s);else addr.set(i,f.look.push([v.p.x,v.p.z,v.p.r,-1,v.p.room])-1)
+   if(j>=0){v.p.x=L[j][0];v.p.z=L[j][1];addr.set(i,i<0?-j-1:j)}else lost.add(v.s)
  }
  for(const s of slots){if(lost.has(s))continue
    const ids=s.places.map(q=>addr.get(q.i)??q.i)

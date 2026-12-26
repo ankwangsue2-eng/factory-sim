@@ -558,8 +558,8 @@ function gateKit(g){traces.gates.push(at(SOL));const ux=g.ax==='z'?0:1,uz=g.ax==
  for(const d of [1,-1]){const Hx=hx*d,Hz=hz*d,rx=-Hz,rz=Hx;/* 그 차선 진행 방향 H, 오른쪽 r = 차선 쪽 */
   const at=(a,b)=>[g.x+Hx*a+rx*b,g.z+Hz*a+rz*b];
   // 차단기 함 + 팔(차선 위로 3.1 m, 빨간 띠)
-  {const [bx,bz]=at(L2-1.1,.25);rbox(SOL,bx,bz,Hx,Hz,.17,.15,Y0+.18,Y0+1.1,'#e0a526','#2e3033');const ax=bx+rx*1.65,az=bz+rz*1.65;rbox(SOL,ax,az,rx,rz,1.5,.035,Y0+.96,Y0+1.04,'#f2f0e8','#f2f0e8');
-   for(let k=0;k<4;k++)rbox(SOL,bx+rx*(.5+k*.78),bz+rz*(.5+k*.78),rx,rz,.18,.04,Y0+.959,Y0+1.042,'#d23b2f','#d23b2f');
+  {const [bx,bz]=at(L2-1.1,.25);rbox(SOL,bx,bz,Hx,Hz,.17,.15,Y0+.18,Y0+1.1,'#e0a526','#2e3033');const ax=bx+rx*1.65,az=bz+rz*1.65,live38=!!window.Cars26?.day38&&!!window.Yard38;/* 움직이는 팔은 yard38.js */if(!live38)rbox(SOL,ax,az,rx,rz,1.5,.035,Y0+.96,Y0+1.04,'#f2f0e8','#f2f0e8');
+   for(let k=0;k<4&&!live38;k++)rbox(SOL,bx+rx*(.5+k*.78),bz+rz*(.5+k*.78),rx,rz,.18,.04,Y0+.959,Y0+1.042,'#d23b2f','#d23b2f');
    const [ex,ez]=at(L2-1.1,3.2);cyl(SOL,ex,ez,.05,Y0,Y0+.95,6,'#3a3c3f','#e8b828')}/* 팔 받침 기둥(차선 건너편) */
   // 번호 인식 카메라(섬 들어오는 끝, 다가오는 차 번호판 쪽) — 손님만
   if(g.kind==='손님'){const [cx,cz]=at(-L2+.55,.2);box(SOL,cx-.05,cx+.05,Y0+.18,Y0+1.05,cz-.05,cz+.05,'#55595e');rbox(SOL,cx,cz,Hx,Hz,.16,.09,Y0+1.0,Y0+1.16,'#2e3033','#2e3033');rbox(SOL,cx-Hx*.165,cz-Hz*.165,Hx,Hz,.006,.05,Y0+1.04,Y0+1.12,'#0d1013');}

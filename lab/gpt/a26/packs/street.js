@@ -107,12 +107,13 @@ function create(opt={}){
     let r=pick(100)
     for(const p of fleet[key][6])if((r-=p[1])<0)return p[0]
   }
-  const capacity=opt.maxCars??60, scale=opt.rate??1, auto=opt.autoExits!==false
+  let capacity=opt.maxCars??60
+  const full=capacity, scale=opt.rate??1, auto=opt.autoExits!==false
   if(!Number.isInteger(capacity)||capacity<1||capacity>512||!Number.isFinite(scale)||scale<0)throw RangeError('capacity/rate')
-  let origin=opt.hour??12, demand=rates(origin),night=false
+  let set=false,origin=opt.hour??12, demand=rates(origin),night=false
   let tick=0,carry=0,time=0,stage=0,stageTime=0,serial=0,pid=0,holdUntil=0
-  const cars=[], walkers=[], events=[], requested=[], handoffs=[], lines=Array.from({length:10},()=>new Array(capacity).fill(null))
-  const lengths=new Int32Array(10),increments=new Float64Array(16)
+  const cars=[], walkers=[], events=[], requested=[], handoffs=[], yardQueue=[], lines=Array.from({length:11},()=>new Array(capacity).fill(null))
+  const lengths=new Int32Array(11),increments=new Float64Array(16)
   const history={entered:0,left:0,roadIn:0,roadOut:0,guestIn:0,guestOut:0,staffIn:0,
     laneChanges:0,pedestrians:0,walkCycles:0,merged:0,board:0,alight:0,stops:{bus:0,taxi:0,bike:0,reefer:0,parcel:0,wing:0},
     types:{},peak:0}
@@ -128,7 +129,7 @@ function create(opt={}){
       token:c.token,x:c.x,y:c.y,z:c.z,yaw:c.yaw,pitch:c.pitch,speed:c.speed,dist:c.dist}
     if(extra)Object.assign(e,extra)
     events.push(e)
-    if(type==='guestIn'||type==='staffIn'||type==='guestOut')handoffs.push(e)
+    if(type==='guestIn'||type==='staffIn'||type==='guestOut'||type==='yardIn')handoffs.push(e)
     return e
   }
   function vehicle(key,job,lane,s,v,req){
@@ -162,6 +163,10 @@ function create(opt={}){
       c.fitEnd=c.branch===1?c.turnAt+c.radius2*H+275.5-232.55-c.radius2:
                  staffS+4.35*H+2.60+4.05*H+373.2-350
     }
+    // 옥외 주차장으로 꺾어 들어가는 차(yard38.js): x = req.ex 인 차로로
+    if(job==='yard'&&req?.ex){
+      c.branch=3;c.ex=req.ex;c.branchS=X1-(req.ex+4.35);c.fitEnd=c.branchS+4.35*H+curb-4.35-66
+    }
     if(job==='through'&&lane>0&&a[5]&&random()<.42){
       c.wish=lane===1||lane===4?1:lane===3||lane===7?-1:pick(2)?1:-1
       c.tryAt=time+1+random()*4
@@ -182,14 +187,17 @@ function create(opt={}){
   }
   function setHour(n){
     if(!Number.isFinite(n))throw RangeError('hour')
-    origin=hour24(n)-time/3600;refresh()
+    origin=hour24(n)-time/3600;set=true;refresh()
   }
   function refresh(){
     rates(origin+time/3600,demand)
+    if(set&&(demand.hour>=21.5||demand.hour<6))demand.lane*=.77 // 밤 큰길은 한낮의 30% 안팎(광수 12/27)
     night=demand.hour<6.6||demand.hour>=18.2
     for(let i=1;i<8;i++)increments[i]=demand.lane*scale*dt/3600
     for(let i=0;i<8;i++)increments[8+i]=demand[byJob[i]]*scale*dt/3600
   }
+  // 백화점 문 닫는 때(19:55~21:20)는 나오는 차가 많아 차 신호를 길게. &cars38=0 이면 setHour 를 안 불러 그대로
+  const hold=()=>set&&demand.hour>=19.9&&demand.hour<21.35?46:seconds[0],ticks=()=>stage===0?hold()*Hz:phaseTicks[stage]
   refresh()
   function enqueueExit(info={}){
     if(info.key!=null&&(!Object.hasOwn(fleet,info.key)||!fleet[info.key][5]))throw RangeError('exit key')
@@ -243,6 +251,10 @@ function create(opt={}){
       c.fitEnd=stations.dock[1]-c.rear
       freightPose(c)
     }
+    if(yardQueue.length&&cars.length<capacity&&enough(0,20)){
+      const c=vehicle(yardQueue[0].key,'yard',0,0,7.8,yardQueue.shift())
+      insert(0,c);insert(10,c)
+    }
     if(cars.length<capacity&&enough(0,20)){
       let best=-1,f=1
       for(let i=8;i<14;i++){
@@ -271,6 +283,26 @@ function create(opt={}){
     }
   }
   const yieldS=X1-262.0
+  // 옥외 주차장에서 나가는 차(중심 x = q.ex, z = 68.5 에 서 있음)를 맨 바깥 차로에 끼움. 자리가 없으면 null
+  function yardExit(q){
+    if(cars.length>=full||mergeLock||!fleet[q.key])return null
+    const end=X1-q.ex+exitR,s=end-exitR*H-(exitB-q.z),a=fleet[q.key]
+    for(const c of cars){
+      if(c.lane!==0&&c.to!==0||c.branch&&c.s>=c.branchS+8.7)continue
+      const d=c.s-s
+      if(d>=0?d-c.rear-a[0]<9:-d-c.front-a[1]<c.speed*c.speed/5+c.speed*1.1+3)return null
+    }
+    const c=vehicle(q.key,'yard',0,s,0,{paint:q.paint,dist:q.dist})
+    c.zone='exit';c.ex=q.ex;c.mEnd=end;c.cruise=8.8
+    c.ci=stopPoints[0].findIndex(p=>p>end);if(c.ci<0)c.ci=3
+    pose(c);return c
+  }
+  const yardIn=q=>{yardQueue.push(q)}
+  // 시계로 시각을 건너뛰면 큰길도 그 시각만큼만 남김. 지나가는 차만 덜어 냄
+  function thin(){
+    const goal=max(5,floor(44*demand.lane/225))
+    for(let i=cars.length-1;i>=0&&cars.length>goal;i--)if(cars[i].job==='through'&&cars[i].to<0&&cars[i].committed<0){cars.splice(i,1);history.left++}
+  }
   function allowMerge(){
     const c=releaseCar
     if(!c||c.lane!==-1)return
@@ -281,7 +313,7 @@ function create(opt={}){
         v.gatePass=yieldS-v.s-v.front<v.speed*v.speed/6.4+v.speed*.28+1
       }
     }
-    if(c.s<mergeHold-1e-6||stage!==0||stageTime>17*Hz)return
+    if(c.s<mergeHold-1e-6||stage!==0||stageTime>(hold()-7)*Hz)return
     // The exit has priority after a full stop. Drain vehicles already past
     // the upstream yield point before inserting a reservation into lane 0.
     for(let i=0;i<lengths[0];i++){
@@ -294,7 +326,7 @@ function create(opt={}){
   const span=32
   function laneChange(c){
     const l=c.lane
-    if(c.speed<6.5||stage!==0||stageTime>17*Hz||c.to>=0||c.s+span>endS-6)return
+    if(c.speed<6.5||stage!==0||stageTime>(hold()-7)*Hz||c.to>=0||c.s+span>endS-6)return
     const target=l+c.wish
     c.tryAt=time+.65
     const bars=stopPoints[+(l>=4)]
@@ -314,7 +346,7 @@ function create(opt={}){
       const c=cars[i];c.gap=Infinity;c.prior=null;c.refSpeed=0
       if(c.wish&&time>=c.tryAt)laneChange(c)
     }
-    for(let i=0;i<10;i++){
+    for(let i=0;i<11;i++){
       const q=lines[i]
       for(let j=1;j<lengths[i];j++){
         const v=q[j],u=q[j-1]
@@ -359,7 +391,7 @@ function create(opt={}){
     return false
   }
   function lightTick(){
-    if(++stageTime<phaseTicks[stage])return
+    if(++stageTime<ticks())return
     if(stage===1){
       for(let i=0;i<cars.length;i++)if(cars[i].committed>=0)return
     }
@@ -421,7 +453,7 @@ function create(opt={}){
       else if(c.branch===1){
         const rem=c.turnAt-u
         want=rem>0?min(9.4,sqrt(4*4+4.1*rem)):rem> -c.radius2*H?4:4.6
-      }else want=3.03
+      }else want=c.branch===3?min(4.2,sqrt(2.4*2.4+3*max(0,c.fitEnd-u))):3.03
     }
     if(c.zone==='avenue'&&c.branch!==2&&c.ci<3){
       const p=stopPoints[+(c.lane>=4)][c.ci]
@@ -459,9 +491,9 @@ function create(opt={}){
       const p=stopPoints[+(c.lane>=4)][c.ci]
       if(c.s+c.front>p-4.7){c.ci++;c.committed=-1}
     }
-    if(c.branch&&c.s>=c.branchS)c.zone=c.branch===1?'west':'staff'
-    if(c.zone==='exit'&&c.s>=mergeEnd){
-      c.zone='avenue';history.merged++;releaseCar=null;roadPose(c);post('merge',c)
+    if(c.branch&&c.s>=c.branchS)c.zone=c.branch===1?'west':c.branch===3?'yardIn':'staff'
+    if(c.zone==='exit'&&c.s>=(c.mEnd||mergeEnd)){
+      c.zone='avenue';history.merged++;if(c.mEnd){c.wish=1;c.tryAt=time;c.cruise=10.5};if(c===releaseCar)releaseCar=null;roadPose(c);post('merge',c)
     }
     if(c.to>=0&&c.s>=c.fromS+span){
       c.lane=c.to;c.to=-1;history.laneChanges++
@@ -552,6 +584,8 @@ function create(opt={}){
       x=232.55+c.radius2*(1-cos(t))+max(0,v-c.radius2*H)
       z=c.destZ+c.radius2*(1-sin(t))+max(0,-v)
       yaw=-PI-t;k=v>=0&&t<H?-1/c.radius2:0
+    }else if(c.branch===3){
+      x=c.ex;z=curb-r-e;yaw=-PI
     }else{
       const t=min(H,max(0,(e-2.60)/4.05))
       x=377.25-4.05*(1-cos(t))-max(0,e-2.60-4.05*H)
@@ -565,6 +599,8 @@ function create(opt={}){
       front=guestY(x+dx)*clamp((75.5-z-dz)/2.5)
       back=guestY(x-dx)*clamp((75.5-z+dz)/2.5)
       if(z>70){front=.01*clamp((75.5-z-dz)/2.5);back=.01*clamp((75.5-z+dz)/2.5)}
+    }else if(c.branch===3){
+      front=.17*clamp((75.5-z-dz)/2.5);back=.17*clamp((75.5-z+dz)/2.5)
     }else{
       front=staffY(x+dx,z+dz);back=staffY(x-dx,z-dz)
     }
@@ -572,10 +608,10 @@ function create(opt={}){
     c.alpha=1
   }
   function exitPose(c){
-    const t=max(0,(c.s-mergeStart)/exitR)
-    c.x=exitX-exitR*(1-cos(t))
-    c.z=exitB+min(0,c.s-mergeStart)+exitR*sin(t);c.yaw=-t
-    const dz=c.wb*.5*cos(t),a=exitY(c.z+dz),b=exitY(c.z-dz)
+    const t0=c.mEnd?c.mEnd-exitR*H:mergeStart,t=max(0,(c.s-t0)/exitR)
+    c.x=(c.ex||exitX)-exitR*(1-cos(t))
+    c.z=exitB+min(0,c.s-t0)+exitR*sin(t);c.yaw=-t
+    const dz=c.wb*.5*cos(t),yard=z=>.17*clamp((75.5-z)/2.5),a=c.mEnd?yard(c.z+dz):exitY(c.z+dz),b=c.mEnd?yard(c.z-dz):exitY(c.z-dz)
     c.y=(a+b)*.5;c.pitch=-atan((a-b)/c.wb)
     c.steer=t?steerAngle(-1/exitR,c.wb):0
   }
@@ -643,6 +679,7 @@ function create(opt={}){
     history.left++
     if(c.branch===1){history.guestIn++;post('guestIn',c,{portalLane:c.turnLane})}
     else if(c.branch===2){history.staffIn++;post('staffIn',c)}
+    else if(c.branch===3)post('yardIn',c)
     else history.roadOut++
     if(c===dockCar)dockCar=null
   }
@@ -678,7 +715,7 @@ function create(opt={}){
   function signals(){
     return {phase:phases[stage],drive:stage===0,walk:stage===3,
       clearance:stage===2||stage===4,elapsed:stageTime/Hz,
-      minimumRemaining:max(0,(phaseTicks[stage]-stageTime)/Hz,stage===4?holdUntil-time:0)}
+      minimumRemaining:max(0,(ticks()-stageTime)/Hz,stage===4?holdUntil-time:0)}
   }
   function audit(){
     const errors=[]
@@ -687,7 +724,7 @@ function create(opt={}){
     for(const c of cars)if(!Number.isFinite(c.x+c.y+c.z+c.yaw+c.steer+c.roll))errors.push('pose '+c.id)
     return {errors,vehicles:cars.length,walkers:walkers.length,phase:phases[stage],...history}
   }
-  const api={step,tick:step,setHour,signals,enqueueExit,extendWalk,events,handoffs,cars,
+  const api={step,tick:step,setHour,signals,enqueueExit,yardExit,yardIn,thin,reserve(n){capacity=max(1,full-n)},extendWalk,events,handoffs,cars,
     vehicles:()=>cars,getCar:id=>cars.find(c=>c.id===id),walkers,stats:history,audit,
     get phase(){return phases[stage]},get hour(){return hour24(origin+time/3600)},
     get time(){return time},get frame(){return tick},get pendingExits(){return requested.length}}
