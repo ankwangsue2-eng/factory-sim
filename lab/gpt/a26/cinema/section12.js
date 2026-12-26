@@ -145,7 +145,7 @@ function terrace195A(C){
   }
   for(const [a,b,y,v] of ramps){
    quad([[a,y,.001],[b,y,capH],[b,v,capH],[a,v,.001]],'stone')
-   for(const Y of [y,v])quad([[a,Y,0],[b,Y,0],[b,Y,capH]],'trim')
+   for(const Y of [y,v])quad([[a,Y,0],[b,Y,0],[b,Y,capH]],'stone')
   }
   box(40,54.7,.002,20.5,1.6,.448,'#3A3633')
   box(40,54.7,.450,20.5,1.6,.008,'rim')
