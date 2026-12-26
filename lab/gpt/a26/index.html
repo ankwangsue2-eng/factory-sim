@@ -135,7 +135,7 @@ document.write('<script src="packs/versions.js?t='+Date.now()+'"><\/script>')</s
  // 옛 번호 줄(PACK26[...]+='...')이 합쳐져 들어와도 아무 일 없음
  globalThis.PACK26=new Proxy({},{get:(o,k)=>of(k),set:(o,k)=>(warned.has('')||(warned.add(''),console.warn('[번호표] 옛 번호 줄은 안 씀',k)),true)})
  const pack=(...f)=>f.map(k=>'<script src="packs/'+k+'?v='+packV26(k)+'"><\/script>').join('')
- document.write(pack('glass26.js','escalator26.js','sign26.js')+'<script src="tone/list.js?v=8"><\/script><script src="tone/tone26.js?v=color2"><\/script>'+pack('fable26.js','rest26.js','curve26.js','curve26t.js','shops26.js'))
+ document.write(pack('glass26.js','gates26.js','escalator26.js','sign26.js')+'<script src="tone/list.js?v=8"><\/script><script src="tone/tone26.js?v=color2"><\/script>'+pack('fable26.js','rest26.js','curve26.js','curve26t.js','shops26.js'))
 })()</script>
 <script>// AN'S shared startup. Runs before the heavy scene builders. r147 only.
 window.boot=(()=>{

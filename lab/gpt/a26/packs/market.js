@@ -503,7 +503,7 @@ const sectionCull195=(()=>{
      g.dispose();g=new T.LatheGeometry(profile.map(([r,h])=>new T.Vector2(r,h)),32)
    }
    if(k==='stock1913'){g.dispose();g=new T.CylinderGeometry(.5,.5,1,32)}
-   const materialK=new (emit?T.MeshBasicMaterial:T.MeshLambertMaterial)({transparent:glass,opacity:glass?.102:1,depthWrite:!glass})
+   const materialK=glass?GLASS26.mat(T):new (emit?T.MeshBasicMaterial:T.MeshLambertMaterial)({})
    const mesh1=new T.InstancedMesh(g,materialK,rows.length)
    mesh1.name='B1 '+k;mesh1.frustumCulled=false;mesh1.count=0;mesh1.instanceMatrix.setUsage(T.DynamicDrawUsage)
    group.add(mesh1)
@@ -516,7 +516,7 @@ const sectionCull195=(()=>{
     if(!I){I={x:6*Math.floor(x/6)+3,z:6*Math.floor(z/6)+3,R:6,cells:[]};tiles.set(zid,I)}
     let m=q.length===13?h:Math.max(w,h,d)
     I.R=Math.max(I.R,Math.abs(y-1)+Math.abs(x-I.x)+Math.abs(z-I.z)+m)
-    q[6]=material(c)
+    q[6]=glass?new T.Color(1,1,1):material(c)
     q.push(m*.828)
     I.cells.push(q)
    })
