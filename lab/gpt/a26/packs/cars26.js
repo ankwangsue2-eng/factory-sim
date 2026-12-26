@@ -57,6 +57,13 @@ function wantNear(i,done){const key=head.cars[i].key;if(nearBin.has(i)||nearWait
   const o2=new Uint32Array(ceil(m0*CORN/TW)*TW*2);for(const [q,m]of all){o2.set(q.out.subarray(0,q.list[0].length/2*CORN*2),m*CORN*2);lay[0][q.k]=q.list[0].map((v,j)=>j%2?v:v+m)}
   const old=uni.m0.value;uni.m0.value=sheet({out:o2,rows:o2.length/TW/2});if(old!==uni.m3.value)old.dispose();done()}).catch(e=>{nearWait.delete(i);console.warn('[cars26]',e.message)})}
 
+// 지하: 25종 정밀 모형을 한 장에 다 올려 두고 멀든 가깝든 늘 그것 하나만 씀(광수 12/26 19:48 '멀리서부터 다 똑같이'). 바꿔치기가 없으니 문을 열 때도 모양이 안 바뀜
+let allNear=null
+function everyNear(){return allNear??=Promise.all(head.cars.map(c=>gz('near-'+c.key))).then(async L=>{
+  const qs=[];let m0=0;for(const [i,b]of L.entries()){const o=open(b),q=decode(o.b,0,[o.h.near],o.h.nearN);qs.push([i,q,m0]);m0+=q.list[0].length/2;if(i%5===4)await new Promise(r=>setTimeout(r,0))}
+  const rows=ceil(m0*CORN/TW),out=new Uint32Array(rows*TW*2),near=[];for(const [i,q,m]of qs){out.set(q.out.subarray(0,q.list[0].length/2*CORN*2),m*CORN*2);near[i]=q.list[0].map((v,j)=>j%2?v:v+m)}
+  return {near,tex:sheet({out,rows})}}).catch(e=>{allNear=null;throw e})}
+
 const VS=`
 precision highp int;
 #ifdef STREET26
@@ -177,18 +184,22 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000}){
   h.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));h.setIndex([0,1,2,0,2,3]);h.setAttribute('idx',idx);h.instanceCount=0
   const s=new THREE.Mesh(h,matS);s.name=name+'.shadow';s.frustumCulled=false;s.raycast=()=>{};s.visible=false;s.renderOrder=-5;scene.add(s,m)
   return {m,s,bit,idx,cap,n:0,k:0,tri:0}}
- const still=layer(S,'cars26.still',9000),live=D===S?still:layer(D,'cars26.live',5000)
+ const still=layer(S,'cars26.still',outside?9000:300000),live=D===S?still:layer(D,'cars26.live',outside?5000:60000)
  const box=new THREE.Sphere(new THREE.Vector3(),2.9),stats={cars:0,tri:0,draws:0,level:3};let lvl=3,view={size:0,fr:null}
  function write(c){const o=c.slot*20,t=head.cars[c.type],rgb=t.rgb[c.paint];rec.set([c.x,c.y,c.z,c.yaw,c.pitch,c.steer,c.roll,c.type,rgb[0],rgb[1],rgb[2],c.lamp,...c.doors,c.trunk,t.size[0],t.size[2],0],o);carT.needsUpdate=true}
- const put=(q,c,l)=>{const a=(l===0&&api.high?api.high[c.type]:lay[l][c.type])||lay[l=1][c.type],b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=api.high&&l===0&&a[i+1]===0?1:l}q.tri+=head.cars[c.type].tris[l];c.lod=l;q.idx.array[q.k++]=c.slot}
+ const put=(q,c,l)=>{const a=one?one.near[c.type]:(l===0&&api.high?api.high[c.type]:lay[l][c.type])||lay[l=1][c.type],b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=api.high&&l===0&&a[i+1]===0?1:l}q.tri+=head.cars[c.type].tris[l];c.lod=l;q.idx.array[q.k++]=c.slot}
  function flush(q){q.m.geometry.instanceCount=q.n;q.s.geometry.instanceCount=q.k;q.m.visible=q.s.visible=q.n>0;if(q.n){q.bit.updateRange.count=q.n*4;q.bit.needsUpdate=true;q.idx.updateRange.count=q.k;q.idx.needsUpdate=true}}
  const seen=c=>c.show&&(!view.fr||view.fr.intersectsSphere((box.center.set(c.x,c.y+.8,c.z),box)))
  // 화면에 든 차 수와 보는 폭으로 단계 하나를 고름. 바꾸는 선에 15% 여유를 두어 왔다 갔다 하지 않음
  const AVG=[0,7100,2080,380]
  function pick(n,size){for(const l of [1,2]){const cap=[0,30,115][l]*(lvl<=l?1.12:1);if(size<=cap&&(l===1||n*AVG[l]<=budget*(lvl<=l?1:1/1.15)))return l}return 3}
- let midSet=new Set()
+ let midSet=new Set(),one=null // one = 단계 없이 쓰는 정밀 모형 한 벌(지하)
  function select(size,fr,only){ // only='live' 면 움직이는 차만 다시
-  view={size,fr};const all=[...cars.values()].filter(seen);if(only!=='live'){lvl=pick(all.length,size)
+  view={size,fr};const all=[...cars.values()].filter(seen)
+  if(one){if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c,0);if(live!==still)flush(still)}
+   if(live!==still)live.n=live.k=live.tri=0;for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c,0);flush(live)
+   stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);stats.level=lvl=0;return stats}
+  if(only!=='live'){lvl=pick(all.length,size)
    // 가까이 볼 때: 화면 가운데에서 가까운 차부터 중간 모형을 예산만큼. 이미 중간이던 차는 조금 우대해 왔다 갔다 하지 않음
    const next=new Set();if(lvl===1){const c0=fr.center26,far=c=>hypot(c.x-c0.x,c.z-c0.z)*(midSet.has(c.id)?.85:1);let left=budget-all.length*AVG[2];for(const c of all.slice().sort((a,b)=>far(a)-far(b))){left-=AVG[1]-AVG[2];if(left<0)break;next.add(c.id)}}midSet=next}
   else if(lvl===1)for(const c of all)if(c.live&&!midSet.has(c.id)&&midSet.size<15)midSet.add(c.id)
@@ -202,7 +213,7 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000}){
   if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c,L(c));if(live!==still)flush(still)}
   if(live!==still){live.n=live.k=live.tri=0}for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c,L(c));flush(live)
   stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);stats.level=lvl;return stats}
- const api={cars,stats,own,mat,dirty(){},select,write,still,live,
+ const api={cars,stats,own,mat,dirty(){},single(o){one=o;mat.uniforms.m0={value:o.tex}},select,write,still,live,
   add(c){const slot=free.pop();if(slot===undefined)return null;Object.assign(c,{slot,show:true,pitch:c.pitch||0,steer:c.steer||0,roll:c.roll||0,lamp:c.lamp||0,doors:c.doors||[0,0,0,0],trunk:0,y:c.y||0});cars.set(c.id,c);write(c);return c},
   remove(id){const c=cars.get(id);if(c){free.push(c.slot);cars.delete(id)}},
   dispose(){for(const q of new Set([still,live]))for(const m of [q.m,q.s]){m.removeFromParent();m.geometry.dispose()}if(outside&&mat.uniforms.m0!==uni.m0)mat.uniforms.m0.value.dispose();mat.dispose();matS.dispose();carT.dispose();cars.clear()}}
@@ -480,8 +491,8 @@ async function mind(fi,rush=false){
 function folks(D,cars){
  const K=globalThis.People6Kit;if(!K)return null
  K.setup(false,0);const M=globalThis.STAFF6_DATA?.models||{},sex=Object.keys(M).filter(k=>M[k].sex)
- const batch=sex.length?K.staffBatch(THREE,{max:80,budget:9e4,tex:512,pick:a=>a.body26}):K.personBatch(THREE,64),props=globalThis.PROPS6_DATA?K.createProps6(THREE,PROPS6_DATA):null
- D.add(batch.mesh);if(props)D.add(props.mesh);const list=new Map(),cost=batch.costs?.()||[batch.full,batch.mid,batch.far];let level=1,ready=false
+ const batch=sex.length?K.staffBatch(THREE,{max:80,budget:1e9,up:[0,0,0,0],down:[0,0,0,0],keep:40,tex:512,pick:a=>a.body26}):K.personBatch(THREE,64),props=globalThis.PROPS6_DATA?K.createProps6(THREE,PROPS6_DATA):null
+ D.add(batch.mesh);if(props)D.add(props.mesh);const list=new Map();let level=2,ready=false
  Promise.all([batch.loaded,props?.loaded]).then(()=>{ready=true},e=>console.warn('[cars26] 사람',e)).then(()=>came())
  let came;const loaded=new Promise(r=>came=r)
  const NP=13,POSE=[10,11,11,13,10]
@@ -550,7 +561,7 @@ function folks(D,cars){
    const bag=!!P[i+6];if(bag!==a.bag26){a.bag26=bag;if(bag)a.carry6=props?K.carry6(a,{floor:'shop',bag:true,female:a.stature<.95,ground:0}):null;else if(!a.put26)a.carry6=null}}
   for(const id of list.keys())if(!seen.has(id))list.delete(id)}
  function draw(u,dt,clock,fr,size,H){if(!ready)return
-  const px=1.72*H/size;level=px>=240?2:px>=(level?37:44)?1:0
+  const px=1.72*H/size;level=2 // 멀든 가깝든 같은 몸 하나(광수 12/26 19:48)
   const s=new THREE.Sphere(new THREE.Vector3(),1.3),L=[]
   for(const a of list.values()){
    let x=a.px+(a.x-a.px)*u,z=a.py+(a.y-a.py)*u;const on=a.v26>.05&&a.mode26===0;a.goal=on?[x+1,z]:null;a.state=on?'approach':a.mode26===3?'order':'browse'
@@ -562,14 +573,14 @@ function folks(D,cars){
    const io=a.mode26===1||a.mode26===2,k=a.u0+(a.u1-a.u0)*u,seat=io?(a.mode26===1?1-k:k):0
    a.sit4=io?min(1,max(0,(seat-.18)/.62)):0;a.pose=POSE[max(0,a.mode26)]??10;if(io){a.rx=x;a.ry=z;a.walk=0}
    a.lift6=0;s.center.set(a.rx,.9,a.ry);if(!fr||!fr.intersectsSphere(s))continue;a.tier=level;a.screenHeight=px;L.push(a)}
-  let n=L.length;while(level&&n*cost[2-level]>9e4)level--;for(const a of L)a.tier=level
-  K.setup(false,0);const i=batch.update(L,level===2?n:0,clock,level===1?n:0);if(props)wands(L,batch.matrices);const q=props?.update(L,batch.matrices,clock,{hide:px<24?5:2.2,free,px:px/1.72});api.stats={people:n,tri:i.triangles+(q?.triangles||0),calls:i.calls+(q?.calls||0)}}
+  const n=L.length
+  K.setup(false,0);const i=batch.update(L,n,clock,0);if(props)wands(L,batch.matrices);const q=props?.update(L,batch.matrices,clock,{hide:0,free,px:px/1.72});api.stats={people:n,tri:i.triangles+(q?.triangles||0),calls:i.calls+(q?.calls||0)}}
  const api={take,draw,list,loaded,get ready(){return ready},stats:{people:0},dispose(){batch.mesh.removeFromParent();props?.mesh.removeFromParent();batch.dispose?.();props?.dispose?.()}}
  return api}
 
 // ── 지하 주차층에 붙이기(packs/parking.js 의 fleet20 자리) ──
 async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
- await load();const fi=['B2','B3','B4','B5'].indexOf(LEVEL),st=stage({S,D,overhead,room:[242.5,-91.9,132.3,162.9]});st.dirty=dirty;const crowd=move?folks(D,st.cars):null
+ await load();const fi=['B2','B3','B4','B5'].indexOf(LEVEL),st=stage({S,D,overhead,room:[242.5,-91.9,132.3,162.9]});st.dirty=dirty;st.single(await everyNear());const crowd=move?folks(D,st.cars):null
  const recs=st.cars;let calls=[],clock=0,asked=0,waiting=true,fresh=false,occ=null,people=[],lag=0,released=false
  sink=m=>{if(released||m.fi!==fi)return;waiting=false;take(m)}
  function take(m){const A=m.cars,seen=new Set();let bake=false
