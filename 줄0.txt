@@ -1,0 +1,90 @@
+morning 100 7초
+avante 100 7초
+malibu 100 8초
+ev6 100 9초
+morning 200 15초
+avante 200 15초
+malibu 200 17초
+ev6 200 20초
+morning 300 24초
+avante 300 24초
+malibu 300 27초
+ev6 300 31초
+morning 400 32초
+avante 400 33초
+malibu 400 37초
+morning 500 41초
+avante 500 44초
+ev6 400 44초
+malibu 500 48초
+morning 600 50초
+avante 600 54초
+ev6 500 57초
+morning 700 59초
+malibu 600 60초
+avante 700 66초
+morning 800 69초
+ev6 600 72초
+malibu 700 72초
+avante 800 77초
+morning 900 78초
+malibu 800 84초
+ev6 700 86초
+morning 견줌 0 다른 화소 923 / 13675269
+avante 900 89초
+morning 견줌 1 다른 화소 768 / 12625524
+morning 견줌 2 다른 화소 777 / 12789404
+malibu 900 97초
+morning 견줌 3 다른 화소 668 / 13640382
+avante 견줌 0 다른 화소 645 / 17728830
+morning 견줌 4 다른 화소 694 / 13156696
+ev6 800 102초
+avante 견줌 1 다른 화소 554 / 16007911
+morning 견줌 5 다른 화소 860 / 13059294
+avante 견줌 2 다른 화소 567 / 16112848
+malibu 견줌 0 다른 화소 350 / 19163916
+morning 견줌 6 다른 화소 778 / 13402199
+avante 견줌 3 다른 화소 451 / 17742260
+malibu 견줌 1 다른 화소 403 / 17293770
+morning 견줌 7 다른 화소 660 / 13608439
+끝 {"key":"morning","tris":35629,"hash":2590226816,"groups":952,"shell":30284,"mean":22248,"thin":2426,"bad":660} 113초
+avante 견줌 4 다른 화소 517 / 16697845
+malibu 견줌 2 다른 화소 360 / 17436087
+ev6 900 118초
+avante 견줌 5 다른 화소 560 / 16600009
+malibu 견줌 3 다른 화소 306 / 19148498
+grandeur 100 8초
+avante 견줌 6 다른 화소 446 / 17282215
+malibu 견줌 4 다른 화소 324 / 18059299
+avante 견줌 7 다른 화소 449 / 17655238
+malibu 견줌 5 다른 화소 372 / 17954307
+끝 {"key":"avante","tris":33836,"hash":545718016,"groups":904,"shell":28795,"mean":22148,"thin":1879,"bad":449} 129초
+grandeur 200 16초
+ev6 견줌 0 다른 화소 1531 / 18663521
+malibu 견줌 6 다른 화소 388 / 18724660
+ev6 견줌 1 다른 화소 1542 / 16933356
+malibu 견줌 7 다른 화소 296 / 19081277
+grandeur 300 24초
+끝 {"key":"malibu","tris":36698,"hash":3078707753,"groups":975,"shell":30996,"mean":24104,"thin":938,"bad":296} 137초
+ev6 견줌 2 다른 화소 821 / 17087107
+ev6 견줌 3 다른 화소 825 / 18635617
+grandeur 400 31초
+ev6 견줌 4 다른 화소 742 / 17672179
+ev6 견줌 5 다른 화소 1002 / 17579172
+grandeur 500 38초
+ev6 견줌 6 다른 화소 722 / 18265013
+ev6 견줌 7 다른 화소 864 / 18626817
+끝 {"key":"ev6","tris":37800,"hash":275479964,"groups":794,"shell":25249,"mean":18244,"thin":703,"bad":864} 158초
+grandeur 600 47초
+grandeur 700 55초
+grandeur 800 64초
+grandeur 900 74초
+grandeur 견줌 0 다른 화소 1159 / 19529459
+grandeur 견줌 1 다른 화소 1134 / 17566336
+grandeur 견줌 2 다른 화소 1190 / 17705972
+grandeur 견줌 3 다른 화소 877 / 19555068
+grandeur 견줌 4 다른 화소 1372 / 18352065
+grandeur 견줌 5 다른 화소 1212 / 18241220
+grandeur 견줌 6 다른 화소 894 / 19040250
+grandeur 견줌 7 다른 화소 948 / 19464348
+끝 {"key":"grandeur","tris":33913,"hash":512797564,"groups":987,"shell":31429,"mean":25526,"thin":1303,"bad":948} 104초
