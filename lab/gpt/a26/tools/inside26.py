@@ -345,6 +345,8 @@ def bake(k):
         for a_,b_ in zip(r_,np.roll(r_,-1,0)):
             e=b_-a_;t=np.clip(((ctr[:,:2]-a_)@e)/max(e@e,1e-9),0,1);dd=np.minimum(dd,np.hypot(*(ctr[:,:2]-a_-t[:,None]*e).T))
         rs=np.array([a_['name']=='R11 solid' for a_ in inf]);ok&=~(rs[M]&(dd<.15)&(np.ptp(P[...,2],1)>1.2)&(np.ptp(P[...,0],1)+np.ptp(P[...,1],1)<.3))
+    if k in('14F','15F','16F','17F'): # 중정 창살·테는 겉 모형(COURT26_OPEN.glaze)만 그림(12/27)
+        sys.path.insert(0,str(A.parents[2]/'tools'));import inside_court_trim as ict;ok&=~ict.near_court(P)
     P,col,al,N,ar,M,on=[x[ok] for x in(P,col,al,N,ar,M,on)]
     # 유리 곡선 밖으로 나온 꼭짓점은 곡선 1 cm 안으로 당김(밖으로 0)
     cur=(W/'curve.json');cur=json.loads(cur.read_text()) if cur.exists() else D.curve()
