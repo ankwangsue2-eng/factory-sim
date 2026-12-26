@@ -13205,7 +13205,7 @@ async function init(){
   }catch(e){lod?.dispose();throw e}
  }
  await startB5()
- if(demonstration1911)fleet20=globalThis.Cars26?.on&&LEVEL!=='B2'?await Cars26.mount({LEVEL,S,D,cam,overhead:overheadRows(),dirty:()=>{dirty=true},target:()=>target,lift:want=>{const at=lifts18.survey(LEVEL),h=at.heights[at.index],o={};for(const [id,c] of Object.entries(liftsActive18?.cars||{}))if(id.includes('고객'))o[id]=c.bays?.[h]?.open||0;for(const id of want||[])if(!(o[id]>0))liftsActive18?.cars?.[id]?.call?.(h);return o},guide:(ids,occ)=>{const at=new Map(MARKS.stalls.map(q=>[q.num,q.c]));ids.forEach((id,i)=>{const c=at.get(id);if(c)DEPT_PGUIDE.park(c,!!occ[i])})}})/* ?people=1·?cars=1 : 차 25종 */:await launch20()
+ if(demonstration1911)fleet20=globalThis.Cars26?.on&&LEVEL!=='B2'?await Cars26.mount({LEVEL,S,D,cam,overhead:overheadRows(),dirty:()=>{dirty=true},target:()=>target,lift:(()=>{const asked={};return want=>{const at=lifts18.survey(LEVEL),h=at.heights[at.index],o={},now=performance.now()/1000;for(const [id,c] of Object.entries(liftsActive18?.cars||{}))if(id.includes('고객')){const v=o[id]=c.bays?.[h]?.open||0;if(v>.3)asked[id]=0}for(const id of want||[])if(!(o[id]>0)&&!(now-(asked[id]||-99)<60)){asked[id]=now;liftsActive18?.cars?.[id]?.call?.(h)}return o}})()/* 부른 승강기를 다시 부르면 처음부터 다시 움직이므로 한 번만 */,guide:(ids,occ)=>{const at=new Map(MARKS.stalls.map(q=>[q.num,q.c]));ids.forEach((id,i)=>{const c=at.get(id);if(c)DEPT_PGUIDE.park(c,!!occ[i])})}})/* ?people=1·?cars=1 : 차 25종 */:await launch20()
  await ANS_ART.fit()
  await DirectionBoards.fit()
  const q11=window.b5Quality

@@ -213,12 +213,14 @@ function brain(){
   }}
  // 미리 세워 둔 차가 나갈 때가 되면 나갈 길이 있는지 먼저 봄. 없으면 계속 세워 둠
  function ready(){for(const c of S._.cars)if(c.id>500000&&!c.ok&&c.state==='away'&&c.back<S.time+2){const w=[c.way,...c.stall.way.filter(w=>w!==c.way&&w[0]===c.kind&&w[1]===c.mode)].find(w=>S._.pathOut(c.kind,c.stall,w,1));if(w){c.way=w;c.ok=true}else{c.back=1e12;c.fixed=true}}}
- // 승강기: 문이 다 열린 뒤에 칸 안으로 걸어 들어가고, 칸 안에서 걸어 나옴. 문이 안 오면 25초 뒤 그냥 감(층을 안 보고 있을 때)
- let lifts={},want=new Set()
- const hold=e=>({k0:'until',f:p=>{p.v=0;p.lt??=S.time;want.add(e.n);if((lifts[e.n]||0)>.86||S.time-p.lt>25){p.lt=undefined;return true}return false}}),inside=e=>({n:e.n,x:e.x+Math.sin(e.yaw)*1.7,z:e.z+Math.cos(e.yaw)*1.7,yaw:e.yaw})
+ // 승강기: 문이 다 열린 뒤에 칸 안으로 걸어 들어가고, 칸 안에서 걸어 나옴.
+ // 화면이 문 소식을 안 보내면(시험·빨리 감기) 6초, 보내는데도 90초 안 오면 칸에 안 들어가고 문 앞에서 마침
+ let lifts={},liftAt=-99,want=new Set()
+ const inside=e=>({n:e.n,x:e.x+Math.sin(e.yaw)*1.7,z:e.z+Math.cos(e.yaw)*1.7,yaw:e.yaw})
+ const hold=(e,late)=>({k0:'until',f:p=>{p.v=0;p.lt??=S.time;want.add(e.n);const open=(lifts[e.n]||0)>.86,wait=S.time-p.lt>(S.time-liftAt<2?90:6);if(!open&&!wait)return false;if(!open)late(p.todo);p.lt=undefined;return true}})
  function ride(){want=new Set();for(const p of S._.peds){const q=p.todo;if(!q.length||q.r26===true)continue;q.r26=true
-   let i=q.findIndex(t=>t.k0==='vanish');if(i>=0&&p.car.ev){const e=p.car.ev,o=inside(e);q.splice(i,0,hold(e),{k0:'line',x:o.x,z:o.z,v:.95})}
-   i=q.findIndex(t=>t.k0==='emerge');if(i>=0){const e=q[i].e;q[i].e=inside(e);q.splice(i+1,0,{k0:'line',x:e.x,z:e.z,v:.95});q.splice(i,0,hold(e))}}}
+   let i=q.findIndex(t=>t.k0==='vanish');if(i>=0&&p.car.ev){const e=p.car.ev,o=inside(e);q.splice(i,0,hold(e,L=>L.splice(1,1)),{k0:'line',x:o.x,z:o.z,v:.95})}
+   i=q.findIndex(t=>t.k0==='emerge');if(i>=0){const e=q[i].e;q[i].e=inside(e);q.splice(i+1,0,{k0:'line',x:e.x,z:e.z,v:.95});q.splice(i,0,hold(e,L=>{L[1].e=e;L.splice(2,1)}))}}}
  const go=dt=>{ready();guest(dt);ride();S.step(dt)}
  const NF=20
  // 모형 앞뒤가 계산에 쓴 네모 밖으로 나가지 않게 몇 cm 옮김(그랜저는 뒤가 2.5 cm 더 김)
@@ -241,7 +243,7 @@ function brain(){
   if(m.until){const q=m.until,f=new Function('q','return '+q.test);let k=0;for(;k<q.max/q.dt;k++){go(q.dt);const c=S._.cars.find(c=>c.id===q.id);if(c&&f({c,state:c.state,s:c.s,x:c.x,z:c.z,trunk:c.trunk,len:c.path?.len||0,people:c.people}))break;if(!c&&!S._.street.some(c=>c.id===q.id))break}m={ask:q.id};snap()}
   if(m.stat){postMessage({say:{maxWait:S.stats.maxWait,waits:S.stats.waits.slice(-5),in:S.stats.in,out:S.stats.out,longPed:S.stats.longPed,time:S.time},ask:1});return}
   if(m.ask){const c=S._.cars.find(c=>c.id===m.ask)||S._.street.find(c=>c.id===m.ask);postMessage({say:c?{state:c.state,s:c.s,len:c.path?.len,x:c.x,z:c.z,trunk:c.trunk,doors:c.doors,time:S.time,people:c.people.map(p=>({pose:p.pose,x:p.x,z:p.z,f:p.f?p.f.key:null,job:p.todo[0]?.k0}))}:null,ask:1})}
-  if(m.lifts)lifts=m.lifts
+  if(m.lifts){lifts=m.lifts;liftAt=S.time}
   if(m.step){go(Math.min(m.step,1));snap()}
  }}
 let worker=null,sink=null,meta=null,wReady=null,reply=null
