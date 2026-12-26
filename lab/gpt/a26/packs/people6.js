@@ -5792,10 +5792,10 @@ function createParty29(f,count,make,seed,kids=false){
        if(!surface(x,y,.27)||near(x,y,a,.536))break
        score+=1+(free(x,y,.45)?.37:0)
      }
-     score+=.3*sin(k+a.id+frame*.43)
+     score+=.3*sin(k+a.id+frame*.43)+1.3*cos(q-a.a)// 지금 보는 쪽에 가까운 길 먼저: 다 돌기도 전에 또 다른 쪽으로 바꾸면 제자리에서 돌기만 함
      if(score>best){best=score;w=q}
    }
-   if(best>1){a.escape29=w;a.evade29=frame+min(10,1+floor(best))}
+   if(best>1){a.escape29=w;a.evade29=frame+min(10,3+floor(best))+floor(abs(arc(w-a.a))/TURN6)}
  }
  // 그 둘레 3 m 에 걷거나 선 사람 수(자기 일행·앉은 사람 빼고). 많은 데는 덜 고름: 식당 안·매장 입구에 몰리던 것
  function packed(x,y,g){let m=0;const h=bin(x,y);for(let k=h-270;k<=h+270;k+=90)for(let b=k-3;b<=k+3;b++){const row=bins[b];if(row)for(const o of row)if(o.party29!==g&&!o.ghost&&!(o.chair>=0)&&sq(o.x-x,o.y-y)<9)m++}return max(0,m-3)}
@@ -5812,7 +5812,7 @@ function createParty29(f,count,make,seed,kids=false){
      const cost=4.8+.29*sqrt(d)+.37*(s*u+c*v)-1.3*packed(p[0],p[1],g)
      if(cost>score&&line(a.x,a.y,p[0],p[1],.298)){score=cost;x=p[0];y=p[1];target=p}
    }
-   const angle=g.heading+(a.jam29>20?PI:0)
+   const angle=g.heading+(a.jam29>20&&random()<.4?PI:0)
    for(let k=0;k<7;k++){
      const q=angle+angles[k]*a.avoid29+.34*(random()-.5),u=sin(q),v=cos(q)
      let i=1
@@ -5958,10 +5958,10 @@ function createParty29(f,count,make,seed,kids=false){
          }
          g.rest=g.until=g.waiting=0;g.heading=heading
          for(const b of g.list)if(sq(a.x-b.x,a.y-b.y)<2.89){
-           b.escape29=heading;b.evade29=frame+18
+           b.escape29=heading;b.evade29=frame+12+floor(abs(arc(heading-b.a))/TURN6)
          }
        }
-       if(a.jam29<=120&&g.rest<=frame&&((a.jam29>27&&a.jam29%12===4)||a.jam29>79&&a.jam29%7===1)){
+       if(a.jam29<=120&&g.rest<=frame&&((a.jam29>27&&a.jam29%12===4)||a.jam29>79&&a.jam29%7===1)&&frame>=a.evade29){
          escape(a);g.until=0;g.rest=0
          if(a.jam29>47){
            const h=bin(a.x,a.y)

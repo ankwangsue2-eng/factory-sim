@@ -30,7 +30,8 @@ function run(v,q){ // 한 주소 조건에서 부르는 것 전부
  // 층마다 받는 묶음과 순서
  const p=html.indexOf('const floorPack=cinema?'),r=html.indexOf("await Loader18.run(key,['people'",p),floors={}
  for(const key of FLOORS)floors[key]=E(`(()=>{const key=${JSON.stringify(key)},cinema=/F$/.test(key);${html.slice(p,r)};return['people',...floorPack]})()`).map(J)
- floors['밖']=[...html.matchAll(/Loader18\.(?:run\([^[\n]*|load\()(\[[^\]]*\]|'[^']+')\)/g)].filter(m=>!m[0].includes('key,')).flatMap(m=>[].concat(E('('+m[1]+')'))).map(J)
+ // 대괄호 안에 조건 목록(...(…?['x']:[]))이 들어 있을 수 있어 짝을 맞춰 읽음
+ floors['밖']=[...html.matchAll(/Loader18\.(?:run\([^[\n]*?(?=\[)|load\((?=\[|'[^']+'\)))/g)].filter(m=>!m[0].includes('key,')).flatMap(m=>{let i=m.index+m[0].length,d=0,k=i;if(html[i]==="'")k=html.indexOf("'",i+1)+1;else do{if(html[k]==='[')d++;else if(html[k]===']')d--;k++}while(d);return[].concat(E('('+html.slice(i,k)+')',{streetOn26:/[?&]people=1/.test(q||'')}))}).map(J)
  // 코드가 이름을 만들어 부르는 묶음과 그림·자료
  const more={},names=re=>Object.keys(list).filter(f=>re.test(f)),stem=f=>f.replace(/\.[^.]+$/,'')
  more['뒤에 받는 묶음']=names(/^[^/]+\.js$/).map(f=>J(stem(f)))
