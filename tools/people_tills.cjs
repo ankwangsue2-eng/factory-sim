@@ -8,7 +8,7 @@ for(const dir of process.argv.slice(2))for(const f of fs.readdirSync(dir).filter
   if(!o.g||Math.max(...o.g)<0)continue
   const [,,w,d]=o.counter,n=o.nu,at=(i,j)=>o.g[j*n+i],U=i=>(i+.5)*.04-w/2-.2,V=j=>(j+.5)*.04-d/2-.2,hist={}
   for(let j=0;j<o.nv;j++)for(let i=0;i<n;i++)if(Math.abs(U(i))<w/2-.02&&Math.abs(V(j))<d/2-.02){const h=at(i,j);if(h>60&&h<130)hist[h]=(hist[h]||0)+1}
-  const sum=Object.values(hist).reduce((a,b)=>a+b,0),h=+Object.keys(hist).sort((a,b)=>a-b).find(k=>hist[k]>sum*.09)||0;if(!h)continue
+  const sum=Object.values(hist).reduce((a,b)=>a+b,0),most=Object.keys(hist).sort((a,b)=>hist[b]-hist[a])[0],h=+(hist[most]>sum*.33?most:Object.keys(hist).sort((a,b)=>a-b).find(k=>hist[k]>sum*.09))||0;if(!h)continue
   const cost=[];for(let u=-w/2+.1;u<=w/2-.1+1e-6;u+=.04){let c=0,t=h;for(let j=0;j<o.nv;j++)if(Math.abs(V(j))<d/2)for(let i=0;i<n;i++){const k=1-Math.abs(U(i)-u)/.2,y=at(i,j);if(k>0&&y>h+3&&y<170)c+=k*Math.min(40,y-h);if(k>.68&&y>t&&y<h+21)t=y}cost.push([+u.toFixed(2),Math.round(c),t/100])}
   R[id]={h:h/100,cost}
  }

@@ -1,14 +1,7 @@
-# 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-python3 tools/people_tills.py out 2F
-python3 tools/people_tills.py out 3F
-python3 tools/people_tills.py out 4F
-python3 tools/people_tills.py out 5F
-python3 tools/people_tills.py out 6F
-python3 tools/people_tills.py out 7F
-python3 tools/people_tills.py out 8F
-python3 tools/people_tills.py out 9F
-python3 tools/people_tills.py out 10F
-python3 tools/people_tills.py out 11F
-python3 tools/people_tills.py out 14F
-python3 tools/people_tills.py out 16F
-python3 tools/people_tills.py out B2
+# 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 6줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
+python3 tools/people_tills.py out 8F; python3 tools/people_tills.py out 9F; python3 tools/people_tills.py out 10F; python3 tools/people_tills.py out 11F
+python3 tools/people_tills.py out 14F; python3 tools/people_tills.py out 16F; python3 tools/people_tills.py out B2; python3 tools/people_look.py out tools/people_look_till.json 7F
+python3 tools/people_look.py out tools/people_look_till.json 1F
+python3 tools/people_look.py out tools/people_look_till.json 2F; python3 tools/people_look.py out tools/people_look_till.json 3F
+python3 tools/people_look.py out tools/people_look_till.json 4F; python3 tools/people_look.py out tools/people_look_till.json 5F
+python3 tools/people_look.py out tools/people_look_till.json 6F; python3 tools/people_look.py out tools/people_look_till.json B1
