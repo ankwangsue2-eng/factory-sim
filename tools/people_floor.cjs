@@ -7,14 +7,19 @@ const fs=require('fs'),path=require('path'),os=require('os'),vm=require('vm'),cr
 const ROOT=path.join(__dirname,'..'),A26=path.join(ROOT,'lab/gpt/a26'),SRC=path.join(ROOT,'lab/people/src')
 const {hypot,sin,cos,atan2,abs,min,max,PI,round,ceil,floor}=Math
 const args=process.argv.slice(2),opt=k=>{const i=args.indexOf('--'+k);return i<0?null:args[i+1]},has=k=>args.includes('--'+k)
-const FL=args[0],GUESTS=+(args[1]&&!args[1].startsWith('--')?args[1]:320),MIN=+(opt('minutes')||10),SEEDS=+(opt('seeds')||3)
+const FL=args[0],GUESTS=+(args[1]&&!args[1].startsWith('--')?args[1]:({'2F':171,'3F':176,'4F':175,'5F':175,'6F':175}[FL]||320)),MIN=+(opt('minutes')||10),SEEDS=+(opt('seeds')||3)
 if(!/^(B1|\d+F)$/.test(FL||'')){console.log('쓰기: node tools/people_floor.cjs <B1|1F…17F> [손님 수] [--make]');process.exit(2)}
 const N=FL==='B1'?0:parseInt(FL),pack=N?'floor-'+FL:'market'
 const read=f=>fs.readFileSync(path.join(A26,'packs',f+'.js'),'utf8')
 const r3=v=>round(v*1000)/1000
 // ───────────────────────── 1. 게임 자료 읽기
 function json(s,i){let d=0,q=false,j=i;for(;;j++){const c=s[j];if(q){if(c==='\\')j++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{'||c==='[')d++;else if((c==='}'||c===']')&&!--d)break}return JSON.parse(s.slice(i,j+1))}
-const text=read(pack)
+const text=read(pack),retail=N>=2&&N<=6
+// 실제 매장과 같은 순서로, 에스컬레이터 문 제거 → 집기 이동 → 곡선 가구 배치.
+const layout={}
+if(retail)for(const file of ['escalator26','shops26'])new Function('window',read(file))(layout)
+const fx=layout.Shops26?.data[FL]?.fx||[]
+const signature=crypto.createHash('sha1').update(text+(retail?read('shops26')+read('escalator26')+read('commons'):'')).digest('hex').slice(0,12)
 // 게임이 층을 만들 때 쓰는 COURT26.fit 을 공통 묶음에서 그대로 꺼내 씀(베끼지 않음)
 function court26(){
  const L=read('commons').split('\n'),i=L.findIndex(l=>l.startsWith('const PLAN = window.CINEMA_PLAN')),j=L.findIndex(l=>l.startsWith('const COURT26=')),e=L.findIndex((l,k)=>k>j&&l.startsWith('})()'))
@@ -35,10 +40,12 @@ function source(){ // 자리를 나중에 옮기는 줄까지 얹은 값
  }else{
   const w={sectionFloors12:[]};w.sectionFloors12[N-1]=o;u=o['unit'+N]||{items:[]}
   if(u.items&&N<8)court26()(N,{['unit'+N]:u}) // 중정 둘레 긴 의자·화분: 층을 만들 때 새 벽선으로 옮기는 것까지 그대로
+  if(retail)layout.ANSEsc26.open(u)
   if(u.items&&N<11){let code='const {abs,hypot}=Math;\n';const L=text.split('\n')
    for(let k=0;k<L.length;k++)if(/^ if\(!p\.(bench26|eye26|fit1224|gates26|line1225)\)\{/.test(L[k]))for(;;k++){code+=L[k]+'\n';if(L[k]===' }')break}
    const i=text.indexOf(' for(let i=p.items.length;i--;)if(/피팅 가림판');if(i>0)code+=text.slice(i,text.indexOf('\n',i))+'\n'
    new Function('p',code)(u)}
+  if(retail)layout.Shops26.apply(FL,u.items,u.queues)
   objs=[...u.items||[]]
   for(const c of ['staff14','office26','vip17'])(o[c]?.objs||[]).forEach((q,i)=>objs.push([q.id??i,q]))
   if(N===16)(json(text,text.indexOf('({"walls":')+1).furniture||[]).forEach((q,i)=>objs.push([q.id??i,q]))
@@ -72,6 +79,10 @@ function put(id,o,src){
  }
  if(!Number.isFinite(x+y)||!w||!d)return
  const q={id,x:260+x,z:18-y,w,d,a:atan2(f[0],-f[1]),h:o.h??1,room:o.room||o.shop||'',label:o.label||o.what||'',kind:o.kind||'',goods:!!(o['상품']?.length||o.goods||goodsKinds.test(o.kind||'')),seat:o.seat||0,src}
+ if(retail&&src==='plan'){
+  q.fx=o.shop26||0
+  q.goods=!o.staff&&/^(isle|shelf|stage|win|show|display|low|island|nest|hangr|gond)$/.test(q.kind)&&!(/직원 수납|보관함/.test(q.label))
+ }
  ;(q.kind==='chair'||/^(스툴|의자|직원 의자)/.test(q.label)&&q.w<.75?chairs:items).push(q)
 }
 for(const [id,o] of S.objs)put(id,o,'plan')
@@ -87,12 +98,29 @@ const doors=[];for(const d of [...S.doors.map(d=>({x:(d.a[0]+d.b[0])/2,y:(d.a[1]
 const seg=(x,z,X,Z,t,kind)=>[kind,r3((x+X)/2),r3((z+Z)/2),r3(hypot(X-x,Z-z)),t,atan2(-(Z-z),X-x),2.4,'']
 const solid=[]
 for(const [p,q] of D0.walls){const x=260+p[0],z=18-p[1],X=260+q[0],Z=18-q[1];if(max(x,X)>255&&min(x,X)<345&&max(z,Z)>-66&&min(z,Z)<37)solid.push(seg(x,z,X,Z,.03,'wall'))}
-for(const d of doors)if(!d.pass)solid.push(seg(d.x-d.tx*d.w/2,d.z-d.tz*d.w/2,d.x+d.tx*d.w/2,d.z+d.tz*d.w/2,.14,'door'))
+if(retail){
+ // 기둥과 바깥 유리, 실제 두께가 있는 벽. 얇은 선으로만 된 외곽은 횡단하지 않게 막는다.
+ for(const o of S.unit.columns||[])if(o['몸통반지름'])solid.push(['solid',260+o.x,18-o.y,2*o['몸통반지름'],2*o['몸통반지름'],0,2.4,''])
+ for(const [x,z,a,w,d] of S.plan.edges)if(d>0)solid.push(['wall',x,z,w,d,a,2.4,''])
+ // 가구 하나에 상품 행이 여러 개일 수 있다. 본체는 한 번만 막는다.
+ // shops26.body 의 호와 같은 안·바깥 반경을 써서 짧은 접선 직사각형으로 덮음.
+ for(const q of fx){
+  const {w,d,h,R,a}=q,x=260+q.x,z=18-q.y
+  const add=(u,v,b,W,D)=>solid.push(['display',r3(x+cos(a)*u+sin(a)*v),r3(z-sin(a)*u+cos(a)*v),W,D,a+b,h,''])
+  if(R){
+   const sign=Math.sign(R),mid=R-d/2,outer=abs(mid)+d/2,theta=w/(R>0?R-d:-R),m=ceil(theta*outer/.48),e=theta/(2*m),sag=outer*(1-cos(e))
+   for(let i=0;i<m;i++){const b=((i+.5)/m-.5)*theta;add(abs(mid)*sin(b),mid*(1-cos(b)), -sign*b,2*outer*sin(e)+.005,d+2*sag+.005)}
+  }else if(/^(disc|podium|ring)/.test(q.k)){
+   for(let j=0;j<8;j++){const t=PI*j/8;add(0,0,t,w,w*Math.tan(PI/16))}
+  }else add(0,0,0,w,d)
+ }
+}
+for(const d of doors)if(!d.pass&&!(retail&&/에스컬.*옆 방/.test(d.name)))solid.push(seg(d.x-d.tx*d.w/2,d.z-d.tz*d.w/2,d.x+d.tx*d.w/2,d.z+d.tz*d.w/2,.14,'door'))
 const cores=S.cores.map(c=>({t:c.t,n:c.n,p:c.p.map(([x,y])=>[260+x,18-y])}))
 // 방화셔터가 둘러싼 에스컬레이터(영화관 가는 것 등)는 손님이 가로질러 걷지 않음: 둘레 전체를 막고 표시 앞에서만 탐
 for(const q of S.unit.safety?.['셔터']||[]){const l=q.line,e=/에스컬/.test(q['이름']||'')&&l&&hypot(l[0][0]-l.at(-1)[0],l[0][1]-l.at(-1)[1])<.05;if(!e)continue
  const p=l.slice(0,-1).map(([x,y])=>[260+x,18-y]),m=[p.reduce((n,v)=>n+v[0],0)/p.length,p.reduce((n,v)=>n+v[1],0)/p.length];if(!cores.some(c=>c.t==='esc'&&pip(m,c.p)))cores.push({t:'esc',n:q['이름'],p})}
-const rows=items.map(q=>[/count|till|cash|desk/.test(q.kind)?'counter':q.goods?'display':'solid',r3(q.x),r3(q.z),r3(q.w),r3(q.d),q.a,q.h,q.room,q.id])
+const rows=items.filter(q=>!q.fx).map(q=>[/count|till|cash|desk/.test(q.kind)?'counter':q.goods?'display':'solid',r3(q.x),r3(q.z),r3(q.w),r3(q.d),q.a,q.h,q.room,q.id])
 // 앉는 칸(의자 + 긴 의자 칸)
 const seats0=[]
 for(const c of chairs)seats0.push({...c,bench:false})
@@ -111,7 +139,8 @@ const chairRows=seats0.map(c=>[r3(c.x),r3(c.z),c.a,c.room,r3(max(.34,c.w)),r3(ma
 // 손님이 다니는 덩어리를 고를 기준점: 계산대 앞 · 승강기/에스컬레이터 앞
 const front=(q,off,u=0)=>[q.x+sin(q.a)*off+cos(q.a)*u,q.z+cos(q.a)*off-sin(q.a)*u]
 const isTill=q=>!/^(serve|ret)$/.test(q.kind)&&/count|till|cash/.test(q.kind)&&!/counterw/.test(q.kind)&&/계산|주문|배식|판매대|시음|안내|데스크|카운터/.test(q.label)||/^(계산대|주문·배식)/.test(q.label)
-const tills=items.filter(q=>q.src==='plan'&&isTill(q)&&!/진열/.test(q.label))
+const tills=items.filter(q=>q.src==='plan'&&(retail?q.kind==='counter':isTill(q)&&!/진열/.test(q.label)))
+const brand=id=>(S.unit.rooms?.[id]?.name||id).replace(/ *\(서쪽 칸\)$/,'')
 const evs=doors.filter(d=>d.ev)
 const limits=[262,-62,338,32.5]
 // 땅 위 층은 건물 둘레선 안만 걸음. 둘레선에 난 열린 문(정문 등)은 걸어서 드나드는 곳이 됨
@@ -119,6 +148,10 @@ const FOLK=(()=>{try{const w={};new Function('window',read('people-body'))(w);co
 const JYP=(()=>{const s=fs.readFileSync(path.join(A26,'index.html'),'utf8'),i=s.indexOf('window.JYP_DATA=');return json(s,s.indexOf('{',i))})(),ringOf=r=>r.map(p=>[260+p[0],18-p[1]]),outer=N?ringOf(JYP.outer):null
 // 가운데 뚫린 중정: 1층(영화관)과 4층(마당)만 바닥이 있음
 if(N>1&&N!==4)cores.push({t:'court',n:'중정',p:ringOf(JYP.inner)})
+if(retail){
+ const p=outer
+ for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length];solid.push(seg(...a,...b,.12,'wall'))}
+}
 const dn={limits,boundary:outer||[[262,-62],[338,-62],[338,32.5],[262,32.5]],items:[...solid,...rows],cores:cores.map(c=>c.p),chairs:chairRows,anchors:[...tills.map(q=>front(q,q.d/2+.4)),...evs.flatMap(d=>[1,-1].map(s=>[d.x+d.tz*s*.9,d.z-d.tx*s*.9]))]}
 // ───────────────────────── 3. 엔진의 걷는 격자로 자리 고르기
 const js=['body','attention','rig','shader','render','reach','touch','things','moving','hands','store6','push','foodhall','props6','nav','motion','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
@@ -150,6 +183,7 @@ let foodN=0
 for(const [room,list] of Object.entries(lanes)){
  const same=list.filter(q=>/^계산대 \d/.test(q.label)),open=same.length>3?new Set(Array.from({length:max(2,round(same.length*.65))},(_,i,n=max(2,round(same.length*.65)))=>same[floor((i+.5)/n*same.length)])):null
  for(const q of list){
+  if(retail&&counters.filter(c=>brand(c.room)===brand(room)).length>=2)continue
   if(open&&same.includes(q)&&!open.has(q))continue // 계산대가 줄지어 있으면 셋 중 둘에만 직원을 두고(17대 → 11대), 여닫기는 store6.js 가 줄 길이를 보고 정함
   if(/대여 데스크|시음/.test(q.label)&&list.length>1)continue
   const food=/주문|배식/.test(q.label)&&seats0.some(c=>!c.bench&&hypot(c.x-q.x,c.z-q.z)<45),n0=miss.length
@@ -164,7 +198,7 @@ for(const [room,list] of Object.entries(lanes)){
    if(!nav.free(...chef,.252)){miss.push(['조리 직원 자리가 막힘',q]);continue}
    c.pickup=P([...pick,q.a+PI]);c.chef=P([...chef,q.a]);take(pick)
   }
-  const zone=queues.find(r=>customer[0]>r.x0-1.2&&customer[0]<r.x1+1.2&&hypot(max(r.x0-customer[0],0,customer[0]-r.x1),max(r.z0-customer[1],0,customer[1]-r.z1))<3.2&&!food)
+  const zone=!retail&&queues.find(r=>customer[0]>r.x0-1.2&&customer[0]<r.x1+1.2&&hypot(max(r.x0-customer[0],0,customer[0]-r.x1),max(r.z0-customer[1],0,customer[1]-r.z1))<3.2&&!food)
   let L
   if(zone&&!food){ // 바닥에 그린 줄 자리
    const vert=zone.z1-zone.z0>zone.x1-zone.x0,cx=(zone.x0+zone.x1)/2,cz=(zone.z0+zone.z1)/2,far=vert?(abs(zone.z0-customer[1])>abs(zone.z1-customer[1])?-1:1):(abs(zone.x0-customer[0])>abs(zone.x1-customer[0])?-1:1),len=vert?zone.z1-zone.z0:zone.x1-zone.x0
@@ -202,13 +236,13 @@ let staffSeat=0,cut=0;const seatRoom=[]
 seats0.forEach((c,i)=>{
  // 상판이 바짝 붙은 의자는 몇 cm 뒤로 앉음(실제로도 의자를 살짝 뺌)
  let p;for(const k of [.058,.068,.078,.09,.1]){p=[c.x-sin(c.a)*k,c.z-cos(c.a)*k];if(c.bench||nav.nearest(p[0],p[1],1.25,i,.18)>=0)break}
- if(/직원/.test(c.label)){staffSeat++;return}
+ if(/직원/.test(c.label)||retail&&counters.some(v=>v.staff[3]===i)){staffSeat++;return}
  if(nav.nearest(p[0],p[1],1.25,i,.18)<0){cut++;if(has('log')&&nav.nearest(p[0],p[1],1.25,i,.02)>=0)console.log('못 앉음',c.id,c.label,c.room,(c.x-260).toFixed(2),(18-c.z).toFixed(2),'몸',[.26,.215,.18,.15,.1,.05].find(r=>nav.free(...p,r,i)));return}
  // 등 뒤 벽에 몸이 닿으면 앞으로 조금 나와 앉음
  const settle=p=>{for(let o=0;o<=.18;o+=.02){const q=[p[0]+sin(c.a)*o,p[1]+cos(c.a)*o,...p.slice(2)];if(nav.free(q[0],q[1],.18,i))return q}cut++;return null}
  const eat=()=>tables.some(q=>gap(q,c.x+sin(c.a)*.45,c.z+cos(c.a)*.45)<.14)
  if(c.bench&&!eat()){const q=settle([c.x-sin(c.a)*(c.d>.6?-.02:.02),c.z-cos(c.a)*(c.d>.6?-.02:.02),c.a,i]);if(q)rests.push(P(q));return}
- const t=tables.some(q=>gap(q,c.x+sin(c.a)*.45,c.z+cos(c.a)*.45)<.12)
+ const t=!retail&&tables.some(q=>gap(q,c.x+sin(c.a)*.45,c.z+cos(c.a)*.45)<.12)
  const q=settle([...p,c.a,i]);if(q){(t?seats:rests).push(P(q));if(t)seatRoom.push(c.room)}
 })
 if(N)for(const c of counters)if(c.food){const l=[];seatRoom.forEach((r,i)=>{if(r===c.room)l.push(i)});if(l.length)c.tables=l;else if(c.table){delete c.table;c.sequence=['order','pay','bell','pickup','eat','giveBack']}}
@@ -217,12 +251,34 @@ const look=[],shows=items.filter(q=>q.goods&&q.src==='plan'&&!tills.includes(q))
 let noFace=0
 for(const q of shows){
  let n=0
- const around=/isle|island|table|nest|pop/.test(q.kind)?[0,PI,PI/2,-PI/2]:[0]
+ const around=/isle|island|table|nest|pop/.test(q.kind)||retail&&/stage/.test(q.kind)?[0,PI,PI/2,-PI/2]:[0]
  for(const da of around){const wide=abs(sin(da))<.5?q.w:q.d,dep=abs(sin(da))<.5?q.d:q.w,a=q.a+da,m=max(1,floor(wide/1.05))
   for(let i=0;i<m;i++){const u=((i+.5)/m-.5)*wide,off=dep/2+.44,p=[q.x+sin(a)*off+cos(a)*u,q.z+cos(a)*off-sin(a)*u]
    if(!reach(p)||!clearOf(p,.72)||look.some(o=>hypot(o[0]-p[0],o[1]-p[1])<.8))continue
    look.push([...P([...p,a+PI]),q.room]);n++}}
  if(!n&&!look.some(o=>hypot(o[0]-q.x,o[1]-q.z)<max(q.w,q.d)/2+1.4)){noFace++;miss.push(['구경할 앞자리가 없음',q])}
+}
+// 같은 상호의 옆칸은 계산 직원을 공유 집계. 계산대가 하나인 매장에는 매대 순회 직원 1명 추가.
+const widths={}
+if(retail)for(const room of new Set(counters.map(c=>c.room))){
+ const doors=S.plan.doors.filter(v=>v[4]==='open'&&v[5]===room)
+ // 문틀의 명목 폭이 같은 경우도 있다. 진입선 앞뒤 1 m 이내에서 사람이 지나갈 수 있는 폭을 잰다.
+ const width=doors.reduce((sum,[x,z,a,w])=>{
+  let clear=0,n=ceil(w/.05)
+  for(let i=0;i<n;i++){const u=w*((i+.5)/n-.5)
+   if(nav.line(x+cos(a)*u-sin(a),z-sin(a)*u-cos(a),x+cos(a)*u+sin(a),z-sin(a)*u+cos(a),.25))clear+=w/n}
+  return sum+min(w,clear+.5)
+ },0)
+ widths[room]=r3(width||1)
+ const c=counters.find(c=>c.room===room)
+ if(counters.filter(v=>brand(v.room)===brand(room)).length!==1)continue
+ const [x,z,w,d,a]=c.counter
+ const near=cells.filter(i=>{const dx=nav.X[i]-x,dz=nav.Y[i]-z
+  return hypot(dx,dz)<3.25&&dx*sin(a)+dz*cos(a)>.65&&abs(dx*cos(a)-dz*sin(a))<w/2+.55&&nav.free(nav.X[i],nav.Y[i],.39)&&clearOf([nav.X[i],nav.Y[i]],.8)})
+ near.sort((i,j)=>hypot(nav.X[i]-x,nav.Y[i]-z)-hypot(nav.X[j]-x,nav.Y[j]-z))
+ if(near.length&&look.some(l=>l[4]===room)){
+  const i=near[0];c.home=P([...take([nav.X[i],nav.Y[i]]),a]);c.server=true;c.patrol=true
+ }
 }
 // 3-5 거닐다 설 자리 · 이야기 자리
 const walk=[],pairs=[]
@@ -276,14 +332,14 @@ const near=q=>q[1]>limits[0]-2&&q[1]<limits[2]+2&&q[2]>limits[1]-2&&q[2]<limits[
 // 손님 덩어리에서 1.6 m 안쪽 물건만 실어 보냄(뒷방 물건은 뺌)
 const inReach=q=>{const r=hypot(q[3],q[4])/2+1.6,c=cos(q[5]),s=sin(q[5]);for(let x=q[1]-r;x<=q[1]+r;x+=.28)for(let z=q[2]-r;z<=q[2]+r;z+=.28){const i=nav.ids[nav.grid(x,z)];if(!(i>=0))continue;const a=nav.X[i]-q[1],b=nav.Y[i]-q[2];if(hypot(max(0,abs(c*a-s*b)-q[3]/2),max(0,abs(s*a+c*b)-q[4]/2))<1.3)return true}return false}
 const staffAt=counters.flatMap(c=>[c.staff,c.chef].filter(Boolean)),keep=q=>near(q)&&(inReach(q)||staffAt.some(p=>hypot(p[0]-q[1],p[1]-q[2])<1.6+hypot(q[3],q[4])/2))
-const outItems=dn.items.filter(keep).map(q=>[q[0],q[1],q[2],r3(q[3]),r3(q[4]),round(q[5]*1e4)/1e4,r3(q[6]),q[7]&&used.has(q[7])?rn(q[7]):-1])
+const outItems=dn.items.filter(q=>retail?near(q):keep(q)).map(q=>[q[0],q[1],q[2],r3(q[3]),r3(q[4]),round(q[5]*1e4)/1e4,r3(q[6]),q[7]&&used.has(q[7])?rn(q[7]):-1])
 // 3-8 사람이 다루는 것(카트·바구니·기계·보관함…): 자리만 넘기고 쓰는 법은 store6.js
 const GEAR=[['cart',/카트 보관|카트 돌려/],['basket',/장바구니 탑/],['pram',/유모차 보관/],['kiosk',/^주문 기계/],['water',/정수/],['locker',/^물품 보관함/],['bin',/분리수거함/],['pay',/정산기/],['lockpay',/보관함 여는/]]
 const gear=N?[]:[...items,...S.objs.filter(v=>v[1].kind==='recy').map(([id,o])=>({id,x:260+o.basis[0],z:18-o.basis[1],w:o.basis[4],d:o.basis[5],a:atan2(o.basis[2],-o.basis[3]),h:o.h,label:'분리수거함',room:o.room}))].flatMap(q=>{const k=GEAR.find(([,r])=>r.test(q.label));if(!k||k[0]==='bin'&&q.kind)return [];if(q.x>400)q={...q,x:q.x-260,z:q.z-18};/* 덧댄 시설 파일은 게임 좌표를 그대로 씀 */return [{kind:k[0],id:q.id,label:q.label,x:r3(q.x),z:r3(q.z),w:r3(q.w),d:r3(q.d),a:round(q.a*1e4)/1e4,h:r3(q.h)}]})
-const data={v:1,floor:FL,guests:GUESTS,hash:crypto.createHash('sha1').update(text).digest('hex').slice(0,12),ground:N===0?.022:N===1?.036:S.plan.h,
+const data={v:1,floor:FL,guests:GUESTS,hash:signature,ground:N===0?.022:N===1?.036:S.plan.h,
  D:{limits,boundary:dn.boundary,items:outItems,cores:dn.cores.map(p=>p.map(v=>v.map(r3))),chairs:chairRows.map(c=>[c[0],c[1],round(c[2]*1e4)/1e4,-1,c[4],c[5]]),anchors:dn.anchors.map(p=>p.map(r3))},
  rooms:roomNo,
- F:{auto:1,roomNames:roomNo,counters:counters.map(c=>({...c,room:rn(c.room)})),seats,rests,desks:[],look:look.map(l=>[...l.slice(0,4),rn(l[4])]),pairs,walk,portals,returns,...(gear.length?{gear}:{})}}
+ F:{auto:1,...(retail?{retail:true,entrance:roomNo.map(id=>widths[id]||1)}:{}),roomNames:roomNo,counters:counters.map(c=>({...c,room:rn(c.room)})),seats,rests,desks:[],look:look.map(l=>[...l.slice(0,4),rn(l[4])]),pairs,walk,portals,returns,...(gear.length?{gear}:{})}}
 data.P={minutesPerSecond:.8,open:630,last:1170,close:1200,schedule:'continuous',returnCapacity:6,
  times:{...JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/data/places.json'))).times,eat:[120,200,300],sit:[8,16,32],chat:[6,12,22],ride:[4,5,6]}}
 console.log(`[${FL}] 걷는 칸 ${nav.N} (${Date.now()-t0} ms) · 계산대 ${counters.length}곳(밥집 ${counters.filter(c=>c.food).length}) · 먹는 의자 ${seats.length} · 쉬는 자리 ${rests.length} · 구경 자리 ${look.length}/${shows.length}가구 · 드나드는 곳 ${portals.length} · 퇴식 ${returns.length} · 거닐기 ${walk.length} · 이야기 ${pairs.length}`)
@@ -291,24 +347,38 @@ console.log(`  손님이 못 가는 의자 ${cut} (직원 방) · 직원 의자 
 if(miss.length){console.log(`  자동으로 못 뽑은 자리 ${miss.length}:`);const g={};for(const [w,q] of miss)(g[w]||=[]).push(`${q.id}·${(q.label||'').slice(0,16)}@${(q.x-260).toFixed(1)},${(18-q.z).toFixed(1)}`);for(const k in g)console.log('   - '+k+' '+g[k].length+': '+g[k].slice(0,has('all')?999:8).join(' | ')+(g[k].length>8&&!has('all')?' …':''))}
 if(opt('cells'))fs.writeFileSync(opt('cells'),JSON.stringify({X:[...nav.X],Y:[...nav.Y],items:dn.items,chairs:chairRows,data}))
 fs.mkdirSync(path.join(ROOT,'lab/people/floors'),{recursive:true})
-const out=path.join(ROOT,'lab/people/floors',FL+'.json');fs.writeFileSync(out,JSON.stringify(data))
+const out=path.join(ROOT,'lab/people/floors',FL+'.json')
+const write=(file,body)=>{const temp=file+'.'+process.pid+'.tmp';fs.writeFileSync(temp,body);fs.renameSync(temp,file)}
+write(out,JSON.stringify(data))
 // 게임 10분 × 시작값
 let bad=0,tc=null;const all=[],TD=(()=>{try{const w={};new Function('window',read('people-touch-'+FL))(w);return w.PEOPLE_TOUCH[FL]}catch(e){return null}})()
+if(has('make')&&(MIN<=0||SEEDS<=+(opt('from')||0)||retail&&!TD))throw Error('검사 시간·시작값 또는 people-touch-'+FL+' 자료가 없습니다')
 for(let k=+(opt("from")||0);k<SEEDS;k++){
- const store=TD&&data.F.gear?E.createStore6(data.F,{ground:data.ground,floor:FL}):null,s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},GUESTS,121921+k*977,has('log')?2:true,null,FOLK,TD?{touch:tc=E.createTouch(JSON.parse(JSON.stringify(TD)),{onMove:(...v)=>store?.X.moved(...v)}),carry:(a,bag)=>E.carry6(a,{floor:FL,bag}),ext:store?.ext,food:data.F.gear?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>(FOLK||[])[a.face6]==='F'}):null}:{}),f=s.frames[FL],T0=Date.now(),v={n:0,cut:0,states:{}},unreach=new Set()
+ const store=TD&&data.F.gear?E.createStore6(data.F,{ground:data.ground,floor:FL}):null,s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},GUESTS,121921+k*977,has('log')?2:true,null,FOLK,TD?{touch:tc=E.createTouch(JSON.parse(JSON.stringify(TD)),{onMove:(...v)=>store?.X.moved(...v)}),carry:(a,bag)=>E.carry6(a,retail?{floor:FL,bag,ground:data.ground,female:(FOLK||[])[a.face6]==='F'}:{floor:FL,bag}),ext:store?.ext,food:data.F.gear?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>(FOLK||[])[a.face6]==='F'}):null}:{}),f=s.frames[FL],T0=Date.now(),v={n:0,cut:0,states:{}},unreach=new Set()
  for(const [n,list] of Object.entries({계산줄:f.shops.flatMap(o=>[...o.queue,...o.wait,o.pickup]),의자:data.F.seats,쉼:data.F.rests,구경:data.F.look,나감:data.F.portals.map(p=>p.out)}))for(const q of list)if(q&&f.nav.nearest(q[0],q[1],1.25,q[3],q[3]>=0?.18:0)<0)unreach.add(n+' '+q.slice(0,2))
  let mx=0,err=null,satMid=0;const real={n:0,body:0,tray:0,squat:0,twin:[0,0,0],near:[0,0,0],worst:9};const sat0=f.open.filter(v=>v.owner).length
- try{for(let i=0;i<MIN*60*20;i++){s.advance(1/20,FL,true);if(tc){tc.advance(s.clock);if(store)for(const [id,q] of tc.acts)s.roster[id-1].reach6=q.sample(s.clock,{});if(i%200===0)for(const q of tc.needs(s.clock,45))tc.fill(q)}mx=max(mx,f.total);if(i===floor(MIN*600))satMid=f.open.filter(v=>v.owner&&v.owner.state==='eat').length
-  if(i%10===0)for(const a of s.active)if(a.f===f){v.n++;const ch=a.chair>=0?a.chair:a.pull4?a.pull4.index:-1;
+ try{for(let i=0;i<MIN*60*20;i++){s.advance(1/20,FL,true);if(tc){tc.advance(s.clock);if(store||retail)for(const [id,q] of tc.acts)s.roster[id-1].reach6=q.sample(s.clock,{});if(retail?s.clock-(v.lastFill||0)>4:i%200===0){v.lastFill=s.clock;for(const q of tc.needs(s.clock,45))tc.fill(q)}}mx=max(mx,f.total);if(i===floor(MIN*600))satMid=f.open.filter(v=>v.owner&&v.owner.state==='eat').length
+  if(retail&&has('log')&&i%600===0)console.log('시뮬레이션',i/20,'초, 경과',(Date.now()-T0)/1000)
+  // x 순서로 폭을 좁혀 각 쌍을 한 번만 비교한다. 모든 20 Hz 표본에서 40 cm 겹침과 벽 검사.
+  const people=retail?s.active.filter(a=>a.f===f).sort((a,b)=>a.rx-b.rx):s.active
+  if(retail||i%10===0)for(let ai=0;ai<people.length;ai++){const a=people[ai];if(a.f!==f)continue;v.n++;const ch=a.chair>=0?a.chair:a.pull4?a.pull4.index:-1;
    real.n++;const T6=a.tray&&a.sit4<.3,tx=a.rx+sin(a.ra)*.40,tz=a.ry+cos(a.ra)*.40;if(a.sit4>.12&&a.slot?.q&&!a.stool&&hypot(a.rx-a.slot.q[0],a.ry-a.slot.q[1])>.5)real.squat++
-   for(const b of s.active)if(b!==a&&b.f===f){const d=hypot(a.rx-b.rx,a.ry-b.ry);if(d<6&&a.role==='guest'&&b.role==='guest'&&b.id>a.id)for(const [k,R] of [1.5,3,6].entries())if(d<R){real.near[k]++;if(a.face6===b.face6)real.twin[k]++}
-    if(d<1.2){if(b.id>a.id){real.worst=min(real.worst,d);if(d<.40)real.body++}if(T6&&b.sit4<.3&&hypot(tx-b.rx,tz-b.ry)<.27){real.tray++;if(has('log'))console.log('쟁반',a.state,a.goal?1:0,b.state,b.goal?1:0,d.toFixed(2),(arc(a.ra-a.a)).toFixed(2))}}}
-   if(!a.slide7&&!f.nav.free(a.rx,a.ry,f.nav.tight(a.rx,a.ry,ch)?.165:.19,ch)){v.cut++;v.states[a.state]=(v.states[a.state]||0)+1}}}}catch(e){err=e.stack.split('\n').slice(0,4).join(' ')}
- const r=s.report(),no=r.wall+r.swept+r.touch+r.jump+r.invalid+unreach.size+(err?1:0)+(v.cut>v.n*.0005?1:0);if(no)bad++
+   for(let bi=retail?ai+1:0;bi<people.length;bi++){const b=people[bi];if(b===a||b.f!==f)continue
+    if(retail&&b.rx-a.rx>(i%10?1.3:6))break
+    if(retail&&abs(a.ry-b.ry)>(i%10?1.3:6))continue
+    const d=hypot(a.rx-b.rx,a.ry-b.ry);if((!retail||i%10===0)&&d<6&&a.role==='guest'&&b.role==='guest'&&(retail||b.id>a.id))for(const [k,R] of [1.5,3,6].entries())if(d<R){real.near[k]++;if(a.face6===b.face6)real.twin[k]++}
+    if(d<1.2){if(retail||b.id>a.id){real.worst=min(real.worst,d);if(d<.40)real.body++}if(T6&&b.sit4<.3&&hypot(tx-b.rx,tz-b.ry)<.27){real.tray++;if(has('log'))console.log('쟁반',a.state,a.goal?1:0,b.state,b.goal?1:0,d.toFixed(2),(arc(a.ra-a.a)).toFixed(2))}}}
+   if(!a.slide7&&!f.nav.free(a.rx,a.ry,f.nav.tight(a.rx,a.ry,ch)?.165:.19,ch)){if(has('log')&&v.cut<5)console.log('화면 충돌',s.clock,a.id,a.state,[a.rx,a.ry,a.x,a.y,a.px,a.py,ch,a.prevChair])
+    v.cut++;v.states[a.state]=(v.states[a.state]||0)+1}}}}catch(e){err=e.stack.split('\n').slice(0,4).join(' ')}
+ const r=s.report(),no=r.wall+r.swept+r.touch+r.jump+r.invalid+unreach.size+(err?1:0)+(retail?v.cut+real.body+(tc?.audit()||0):v.cut>v.n*.0005?1:0);if(no)bad++
  console.log(`  시작값 ${k+1}: ${no?'불합격':'합격'} | 몸통이 벽·물건 뚫음 ${r.wall} · 겹침 ${r.touch+r.swept} · 순간이동 ${r.jump} · 30초 갇힘 ${r.invalid} · 길 안 닿는 자리 ${unreach.size} | 그리는 몸이 파고듦 ${v.cut}/${v.n}${v.cut?JSON.stringify(v.states):''} | 가장 오래 막힘 ${r.peakWait.toFixed(1)}s · 다시 정함 ${JSON.stringify(r.replans)}`)
  console.log(`     진짜 겹침(그리는 몸으로 잼, ${real.n}번 중): 몸통끼리 0.40 m 안 ${real.body} (가장 가까움 ${real.worst.toFixed(2)} m) · 쟁반이 남의 몸에 닿음 ${real.tray} · 의자에 오기 전 앉음 ${real.squat} · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 ${real.near.map((n,k)=>(100*real.twin[k]/max(1,n)).toFixed(1)).join('·')}%`);console.log(`     앉아 먹는 사람 처음 ${sat0} 가운데 ${satMid} 끝 ${f.open.filter(v=>v.owner&&v.owner.state==='eat').length} / 의자 ${f.open.length}`);console.log(`     직원 ${s.roles} + 손님 ${GUESTS} (층에 가장 많이 ${mx}명) · 식사 끝 ${r.done} · 계산 ${r.events.pay||0} · 구경 ${r.events.look||0} · 물건 만짐 ${['back','bag','feel'].map(k=>({back:'보고 놓음',bag:'담음',feel:'만지기'})[k]+' '+(r.events['만짐 '+k]||0)).join(', ')}${tc?' 주인 어긋남 '+tc.audit():''} · 나감 ${Object.values(r.transfer).reduce((a,b)=>a+b,0)} · 계산 시간 ${Date.now()-T0} ms${err?' · 오류 '+err:''}`)
+ if(retail){
+  const row={floor:FL,seed:121921+k*977,seconds:MIN*60,guests:GUESTS,staff:s.roles,peak:mx,cells:f.nav.N,wall:r.wall,swept:r.swept,touch:r.touch,invalid:r.invalid,jump:r.jump,unreachable:unreach.size,rendered:v.n,cut:v.cut,overlap:real.body,closest:real.worst,wait:r.peakWait,events:r.events,transfer:r.transfer,ownership:tc?.audit(),error:err,pass:!no}
+  console.log('CHECK '+JSON.stringify(row))
+ }
  if(unreach.size)console.log('     '+[...unreach].slice(0,6).join(' | '))
 }
-console.log(bad?`불합격 (${FL})`:`합격 (${FL})`,'·',path.relative(ROOT,out),(fs.statSync(out).size/1024).toFixed(0)+' KB')
-if(has('make')&&!bad){const f=path.join(A26,'packs/people-'+FL+'.js');fs.writeFileSync(f,`/* 사람 자리 자료 — tools/people_floor.cjs 가 만듦(손으로 고치지 않음). 원본 ${pack}.js 지문 ${data.hash} */\n(window.PEOPLE_FLOOR||={})["${FL}"]=${JSON.stringify(data)};\n`);console.log('썼음',path.relative(ROOT,f))}
+console.log(!SEEDS?'추출만 (검사 전)':bad?`불합격 (${FL})`:`합격 (${FL})`,'·',path.relative(ROOT,out),(fs.statSync(out).size/1024).toFixed(0)+' KB')
+if(has('make')&&!bad&&MIN>0&&SEEDS>0){const f=path.join(A26,'packs/people-'+FL+'.js');write(f,`/* 사람 자리 자료 — tools/people_floor.cjs 가 만듦(손으로 고치지 않음). 원본 ${pack}.js 지문 ${data.hash} */\n(window.PEOPLE_FLOOR||={})["${FL}"]=${JSON.stringify(data)};\n`);console.log('썼음',path.relative(ROOT,f))}
 process.exit(bad?1:0)

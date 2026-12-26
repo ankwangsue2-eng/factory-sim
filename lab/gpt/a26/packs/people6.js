@@ -2470,8 +2470,16 @@ void main(){
    const u={bones,rest,per:{value:perT},map:{value:map},ref:{value:src.ref.map(c=>new T.Vector3(...c))}}
    M[id]={W0:src.W0,wide:src.wide||0,Q:IDS.indexOf(id),tiers:[]}
    const Q=IDS.indexOf(id);far6.cv.drawImage(im,Q%6*cfg.far,floor(Q/6)*cfg.far,cfg.far,cfg.far);for(let z=0;z<8;z++)far6.ref.set([...src.ref[z],1],(Q*8+z)*4)
+   const readyParts=opt.retail?await Promise.all(src.lods.map(async d=>{
+    const out={}
+    await Promise.all(Object.keys(d.b).map(async k=>{
+      const [offset,len]=d.b[k]
+      out[k]=await inflate(bin.subarray(offset,offset+len))
+    }))
+    return out
+   })):null
    let near0=null
-   for(let l=0;l<src.lods.length;l++){const s=src.lods[l],B={};for(const k in s.b)B[k]=await inflate(bin.subarray(s.b[k][0],s.b[k][0]+s.b[k][1]))
+   for(let l=0;l<src.lods.length;l++){const s=src.lods[l],B=readyParts?readyParts[l]:{};if(!readyParts)for(const k in s.b)B[k]=await inflate(bin.subarray(s.b[k][0],s.b[k][0]+s.b[k][1]))
     const n=B.I.length/3,I=s.nv>65535?new Uint32Array(n):new Uint16Array(n);let p=0;for(let i=0;i<n;i++){const z=B.I[i]|B.I[i+n]<<8|B.I[i+2*n]<<16;p+=(z>>>1)^-(z&1);I[i]=p}
     const A=s.ref===0?near0:{aP:[un16(B.P,3),3,true],aD:[un16(B.D,3),3,true],aT:[new Uint16Array(un16(B.UV,2).buffer),2,true],aJ:[un8(B.J,4),4,false],aW:[un8(B.W,4),4,true],aN:[un8(B.N,4),4,true],aC:[un8(B.C,4),4,true],aM:[un8(B.MT,4),4,true]}
     M[id].tiers.push({n:0,tri:(s.front+s.dbl)/3})
@@ -2971,6 +2979,217 @@ function shelfView(T,{root,market=null,scene,redraw=()=>{},max=24,origin=[260,0,
  return {can,hide,show,move,loose,drop,update,again,dispose,group,hidden,held}
 }
 
+
+// 2~6층 상품은 매대와 다른 방식으로 묶여 있다. 선반에서 뺀 낱개만 손 장면으로 옮긴다.
+// 사람을 켠 층에서만 사용. 원본 위치 배열과 가구 배치는 건드리지 않는다.
+function retailView6(T,root,scene,data,redraw,unit){
+ const held=new Map(),hidden=new Map(),group=new T.Group()
+ group.name='손에 든 상품';scene.add(group)
+ const stock=data.floor==='4F'?retailRows6(T,unit.stock4,data):
+    data.floor==='5F'||data.floor==='6F'?retailStream6(T,root,data):retailStock6(T,root,data)
+ let dirty=false
+ function move(s,where){
+  if(where==='hand'&&!held.has(s)){
+   const piece=stock.take(s)
+   if(!piece)return
+   piece.mesh.frustumCulled=false
+   held.set(s,piece);hidden.set(s,piece);group.add(piece.mesh);dirty=true
+  }else if(where!=='hand'&&held.has(s)){
+   const p=held.get(s);p.restore();group.remove(p.mesh);p.mesh.geometry?.dispose()
+   held.delete(s);hidden.delete(s);dirty=true
+  }
+ }
+ function update(list){
+  for(const [s,p,yaw] of list){
+   const q=held.get(s);if(!q)continue
+   q.mesh.position.set(...p);q.mesh.rotation.y=yaw-s.yaw
+  }
+  if(dirty){dirty=false;redraw()}
+ }
+ function dispose(){
+  for(const s of held.keys())move(s,'shelf')
+  scene.remove(group);stock.dispose()
+ }
+ return {held,hidden,group,move,dispose,update,again:()=>stock.sync?.(),can:s=>!s.lift||stock.can(s)}
+}
+function retailStock6(T,root,data){
+ let mesh
+ root.traverse(m=>{if(m.isMesh&&/individual merchandise/.test(m.name))mesh=m})
+ if(!mesh||!data.shapes)throw Error('층의 상품 모형을 찾지 못했습니다 '+data.floor)
+ const src=mesh.geometry,mat=mesh.material,old=mat.onBeforeCompile,prior=mat.customProgramCacheKey
+ const mask=new T.BufferAttribute(new Uint8Array(src.attributes.position.count),1)
+ src.setAttribute('inHand26',mask)
+ mat.onBeforeCompile=function(sh,r){
+  old.call(this,sh,r)
+  sh.vertexShader='attribute float inHand26;\n'+sh.vertexShader.replace('void main(){','void main(){if(inHand26>.5){gl_Position=vec4(2.,2.,2.,1.);return;}')
+ }
+ mat.customProgramCacheKey=()=>prior.call(mat)+'_retail26';mat.needsUpdate=true
+ const can=s=>data.ref[s.i]>=0
+ function take(s){
+  if(!can(s))return
+  const text=atob(data.shapes[data.ref[s.i]]),hit=new Map(),idx=[]
+  let v=0,k=0
+  while(k<text.length){
+   let code=0,shift=0,b
+   do{b=text.charCodeAt(k++);code|=(b&127)<<shift;shift+=7}while(b&128)
+   v+=(code>>>1)^-(code&1)
+   if(!hit.has(v))hit.set(v,hit.size)
+   idx.push(hit.get(v))
+  }
+  const geom=new T.BufferGeometry()
+  for(const name of ['position','uv','paint2','from26','to26']){
+   const a=src.attributes[name];if(!a)continue
+   const w=a.itemSize,buf=new Float32Array(w*hit.size)
+   if(name!=='from26'&&name!=='to26')for(const [j,i] of hit)for(let c=0;c<w;c++){
+     const delta=name==='position'?[260,data.ground,18][c]-s.at[c]:0
+     buf[i*w+c]=a.array[j*w+c]+delta
+   }
+   geom.setAttribute(name,new T.BufferAttribute(buf,w))
+  }
+  geom.setIndex(idx)
+  const hide=b=>{for(const j of hit.keys())mask.array[j]=b;mask.needsUpdate=true}
+  hide(1)
+  return {mesh:new T.Mesh(geom,mat),restore:()=>hide(0)}
+ }
+ return {can,take,dispose(){mat.onBeforeCompile=old;mat.customProgramCacheKey=prior;mat.needsUpdate=true;src.deleteAttribute('inHand26')}}
+}
+
+
+// 4층. 한 상품이 여러 인스턴스(몸체, 끈, 장식 등)를 가진다.
+// 기본 단계의 행과 같은 행을 다른 단계에서도 찾아 원본을 보존한 채 목록을 다시 건넨다.
+function retailRows6(T,store,data){
+ const active=new Map(),base=new Map()
+ function select(s){
+  const [r,z,rows]=data.rows4[s.i],zone=store.racks[r].zones[z]
+  const chosen=[]
+  for(const [extra,g,i] of rows){
+   const group=extra?zone.extras:zone.fine,source=base.get(group[0])||group[0].parts
+   const a=source[g]
+   if(!a||!Number.isFinite(a[i]))throw Error('4층 상품 행 '+s.i)
+   const same=(b,k)=>a[i]===b[k]&&a[i+1]===b[k+1]&&a[i+2]===b[k+2]&&a[i+4]===b[k+4]&&a[i+5]===b[k+5]&&a[i+6]===b[k+6]&&a[i+15]===b[k+15]
+   const matches=[]
+   for(const block of group){
+    const parts=base.get(block)||block.parts
+    for(let h=0;h<parts.length;h++)if(parts[h])for(let k=0;k<parts[h].length;k+=28)if(same(parts[h],k))matches.push([block,h,k])
+   }
+   chosen.push({a:a.slice(i,i+28),matches})
+  }
+  return chosen
+ }
+ function rebuild(){
+  for(const [b,parts] of base)b.parts=parts
+  base.clear()
+  for(const p of active.values())for(const {matches} of p.rows)for(const [block,h,k] of matches){
+   if(!base.has(block)){base.set(block,block.parts);block.parts=block.parts.slice()}
+   if(block.parts[h]===base.get(block)[h])block.parts[h]=block.parts[h].slice()
+   block.parts[h].fill(0,k+4,k+7)
+  }
+ }
+ function draw(p){
+  // 같은 화면에서 이미 준비한 형태와 재질을 그대로 쓴다.
+  for(const row of p.rows){
+   if(row.mesh||row.a[15]===18)continue
+   const h=row.matches.find(([,g])=>store.meshes[g]?.geometry.attributes.position)
+   if(!h)continue
+   const b=store.meshes[h[1]],g=new T.InstancedBufferGeometry(),a=row.a.slice()
+   g.setIndex(b.geometry.index)
+   for(const k of ['position','normal'])g.setAttribute(k,b.geometry.attributes[k])
+   a[0]+=260-p.s.at[0];a[1]+=data.ground-p.s.at[1];a[2]+=18-p.s.at[2]
+   const buf=new T.InstancedInterleavedBuffer(a,28,1)
+   ;['loc','extent','axes','base26','trim26','uv26','lots'].forEach((k,i)=>g.setAttribute(k,new T.InterleavedBufferAttribute(buf,4,i*4)))
+   g.instanceCount=1
+   const m=row.mesh=new T.Mesh(g,b.material);m.frustumCulled=false;p.mesh.add(m)
+  }
+ }
+ function take(s){
+  const p={s,mesh:new T.Group(),rows:select(s)}
+  p.restore=()=>{active.delete(s);rebuild();for(const m of p.mesh.children)m.geometry.dispose()}
+  active.set(s,p);rebuild();draw(p);return p
+ }
+ return {can:s=>!!data.rows4[s.i],take,sync(){for(const p of active.values())draw(p)},dispose(){active.clear();rebuild()}}
+}
+
+// 5·6층. 화면 바깥으로 나간 가구는 GPU 목록에서 빠진다. 목록이 갱신될 때만
+// 다시 찾는다. 선반 원본의 꼭짓점은 못 움직이게 두고 해당 세모 번호만 일시적으로 접는다.
+function retailStream6(T,root,data){
+ let mesh
+ root.traverse(m=>{if(m.isMesh&&/^(5F · individual merchandise|6F · stock · local section)/.test(m.name))mesh=m})
+ if(!mesh)throw Error(data.floor+' 상품 그리기 묶음 없음')
+ let last,version=-1,count=0,boxes=[]
+ const active=new Map()
+ function collect(piece){
+  const g=mesh.geometry,idx=g.index,I=idx.array,p=g.attributes.position,B=p.data,A=B.array,n=B.stride
+  const s=piece.s,c=Math.cos(s.yaw),t=Math.sin(s.yaw),x=s.at[0]-260,y=s.at[1]-data.ground,z=s.at[2]-18
+  const [w,h,d]=s.size.map(v=>v*.5+.003)
+  const radius=Math.hypot(w,h,d),ok=v=>{
+   const i=v*n,dx=A[i]-x,dz=A[i+2]-z
+   return Math.abs(A[i+1]-y)<h&&Math.abs(c*dx-t*dz)<w&&Math.abs(t*dx+c*dz)<d
+  }
+  let start=-1,end=-1,from=-1,to=-1
+  const best=()=>{if(to-from>end-start){start=from;end=to}from=to=-1}
+  for(const b of boxes){
+   if(x+radius<b[2]||x-radius>b[3]||y+radius<b[4]||y-radius>b[5]||z+radius<b[6]||z-radius>b[7])continue
+   for(let i=b[0];i<b[1];i+=3)if(ok(I[i])&&ok(I[i+1])&&ok(I[i+2])){
+    if(i!==to)best()
+    if(from<0)from=i
+    to=i+3
+   }
+  }
+  best()
+  if(start<0||end-start<6)return
+  const save=I.slice(start,end)
+  if(!piece.mesh){
+   const verts=new Map(),geo=new T.BufferGeometry(),local=[]
+   for(const i of save){if(!verts.has(i))verts.set(i,verts.size);local.push(verts.get(i))}
+   const copy=new Float32Array(n*verts.size)
+   for(const [i,j] of verts){
+    copy.set(A.subarray(i*n,i*n+n),j*n)
+    copy[j*n]-=x;copy[j*n+1]-=y;copy[j*n+2]-=z
+   }
+   const attr=new T.InterleavedBuffer(copy,n)
+   for(const [key,a] of Object.entries(g.attributes))geo.setAttribute(key,new T.InterleavedBufferAttribute(attr,a.itemSize,a.offset,a.normalized))
+   geo.setIndex(local)
+   piece.mesh=new T.Mesh(geo,mesh.material);piece.mesh.frustumCulled=false
+   piece.node.add(piece.mesh)
+  }
+  piece.save={start,save,idx}
+  I.fill(I[start],start,end);upload(idx)
+ }
+ function upload(idx){
+  idx.updateRange.offset=0;idx.updateRange.count=count;idx.needsUpdate=true;version=idx.version
+ }
+ function sync(){
+  if(!active.size)return
+  const geo=mesh.geometry,idx=geo.index
+  if(!idx||!mesh.visible||!geo.drawRange.count)return
+  if(idx!==last||idx.version!==version||count!==geo.drawRange.count){
+   last=idx;version=idx.version;count=geo.drawRange.count;boxes=[]
+   for(const p of active.values())p.save=null
+   const v=geo.attributes.position.data,a=v.array,n=v.stride
+   for(let i=0;i<count;i+=768){
+    const end=Math.min(count,i+768)
+    let x=Infinity,y=x,z=x,X=-x,Y=X,Z=X
+    for(let j=i;j<end;j++){
+     const l=idx.array[j]*n
+     x=Math.min(x,a[l]);X=Math.max(X,a[l]);y=Math.min(y,a[l+1]);Y=Math.max(Y,a[l+1]);z=Math.min(z,a[l+2]);Z=Math.max(Z,a[l+2])
+    }
+    boxes.push([i,end,x,X,y,Y,z,Z])
+   }
+  }
+  for(const p of active.values())if(!p.save)collect(p)
+ }
+ function take(s){
+  const node=new T.Group(),piece={node,s}
+  active.set(s,piece);sync()
+  return {mesh:node,restore(){
+   const q=piece.save
+   if(q&&q.idx===mesh.geometry.index&&q.idx.version===version){q.idx.array.set(q.save,q.start);upload(q.idx)}
+   piece.mesh?.geometry.dispose();active.delete(s)
+   if(!active.size){last=null;boxes=[]}
+  }}
+ }
+ return {can:()=>true,take,sync,dispose(){active.clear();boxes=[]}}
+}
 
 // 물건 장부: 움직이는 물건 하나하나가 지금 어디 있나. 옮기는 길은 move 하나뿐이고, 있던 곳이 다르면 거절.
 // 곳 = 'shelf' 'store' 는 수로만 세고(수만 개), 나머지는 물건마다 적음: 'hand:사람' 'cart:번호' 'belt:계산대' 'bag:사람' 'stand:보관대' 'bin:통' 'out'(건물 밖) …
@@ -4364,6 +4583,10 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    })
    f.visits=p.look.map(q=>({q,room:q[4]}));f.rests=(p.rests||[]).map(q=>({q}));
    f.rooms=[...new Set(f.visits.map(v=>v.room))].filter(r=>r!=null).map(room=>({room,n:f.visits.filter(v=>v.room===room).length,tills:f.shops.filter(o=>o.retail&&o.room===room)}))
+   if(p.retail)for(const room of f.rooms){
+     room.width=p.entrance[room.room]||1
+     room.places=f.visits.filter(v=>v.room===room.room)
+   }
    f.stalls=f.shops.filter(o=>o.retail&&!f.rooms.some(r=>r.room===o.room))
    f.moves=p.portals.map(o=>({...o,f}))
    register6(f)
@@ -4457,7 +4680,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    const s=a.touch7,wait=time-a.since
    if(wait<.4||wait<2&&(Math.abs(arc(a.ra-s.a))>.06||a.walk>.02||dsq(a.rx-a.x,a.ry-a.y)>.0004))return
    const bags=a.carry6?.filter(q=>q.how==='hand')||[],right=bags.some(q=>q.side<0),full=a.carry6?.some(q=>q.side<0&&q.how!=='back')&&a.carry6.some(q=>q.side>0&&q.how!=='back'&&q.how!=='shoulder')
-   const q=full?null:touch.begin(s,a.id,clock,{x:a.rx,z:a.ry,a:a.ra,H:a.stature,W:a.build,rnd:random,bag:right,one:bags.length>0,look:1.8+2.6*random(),...X?.pick(a,s),end:can&&!can(s)?'feel':X?.want(a,s)||(right&&random()<.45?'bag':'back')})
+   const q=full?null:touch.begin(s,a.id,clock,{x:a.rx,z:a.ry,a:a.ra,H:a.stature,W:a.build,rnd:random,bag:right,one:bags.length>0,look:1.8+2.6*random(),...X?.pick(a,s),end:a.f.p.retail?'back':can&&!can(s)?'feel':X?.want(a,s)||(right&&random()<.45?'bag':'back')})
    if(!q){touch.release(s,a.id);a.touch7=null;a.due=time+gTime('look');return}
    a.act7=q;a.due=time+60;inc(stats.events,'만짐 '+q.end)
  }
@@ -4626,6 +4849,17 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  }
  function serverTick(a){
    let f=a.f,s=a.station
+   if(s.patrol){
+     // 계산 중인 직원은 자리를 지키고, 안내 직원은 자기 매장의 진열대와 계산대 옆을 오간다.
+     release(a)
+     const room=f.rooms.find(r=>r.room===s.room)
+     const place=room&&freeSlot(room.places,f.nav,a.x,a.y,70,v=>dsq(v.q[0]-a.x,v.q[1]-a.y)>1.25)
+     if(!a.returning&&place){book(a,place);a.returning=true;go(a,'inspect',place.q);return}
+     a.returning=false
+     if(!f.nav.near(s.home[0],s.home[1],a,.61)&&dsq(a.x-s.home[0],a.y-s.home[1])>.2)go(a,'home',s.home)
+     else stop(a,'idle',10,1+random()*2)
+     return
+   }
    if(s.table&&waiterTick(a))return
    while(f.jobs.length){
      let j=f.jobs.shift()
@@ -4673,6 +4907,12 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  // 자동으로 뽑은 층: 들어옴 → 할 일 1~3가지(밥 · 한 매장 둘러보고 계산 · 간식 가판 · 긴 의자 · 이야기 · 거닐기) → 나감
  // 식탁 절반이 찰 때까지는 온 손님이 밥부터 먹음(줄 선 사람까지 셈)
  const hungry=f=>{const n=f.open.reduce((n,v)=>n+ +!!v.owner,0)+f.shops.reduce((n,o)=>n+(o.food?o.fifo.length+o.approach+o.waiting.length:0),0);return n<f.open.length*.56?3.2:.12}
+ function pickRoom(f){
+   const weight=q=>q.width||Math.sqrt(q.n)
+   let sum=f.rooms.reduce((n,q)=>n+weight(q),0)*random()
+   for(const q of f.rooms)if((sum-=weight(q))<0)return q
+   return f.rooms.at(-1)
+ }
  function plan(a,why){
    let f=a.f
    if(why==='arrive'){a.todo=1+~~(random()*(f.b?2:3));a.trip=null;a.ate=false}
@@ -4694,8 +4934,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      if(k==='rest'){let v=freeSlot(f.rests,f.nav,a.x,a.y,200);if(v){book(a,v);go(a,'toBench',v.q,a.hasBag?21:10);return}}
      if(k==='shop'&&X?.shop(a))return
      if(k==='shop'){
-       let sum=f.rooms.reduce((n,q)=>n+Math.sqrt(q.n),0)*random(),room=f.rooms.at(-1)
-       for(const q of f.rooms)if((sum-=Math.sqrt(q.n))<0){room=q;break}
+       const room=pickRoom(f)
        a.trip={room:room.room,tills:room.tills,left:1+~~(random()*4),buy:random()<.72}
        if(look(a,room.room))return
        a.trip=null
@@ -4823,7 +5062,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      if(k==='serve')a.target=[a.job.seat[0],a.job.seat[1],.94]
      break
     }
-    case 'home':stop(a,'idle',17,.4+random());break
+    case 'inspect':stop(a,'stockCheck',19,3+random()*5);break
+    case 'home':if(a.station?.patrol)stop(a,'idle',10,2+random()*4);else stop(a,'idle',17,.4+random());break
     default:throw Error('unknown destination '+last)
    }
  }
@@ -4890,7 +5130,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     if(a.ride6)continue
     a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step
     if(food?.hold(a,time))continue
-    if(a.state==='gate'&&a.slot.type==='escalator'&&a.slot.path&&!a.slot.rider&&dsq(a.x-a.goal[0],a.y-a.goal[1])<1.7&&a.f.nav.line(a.x,a.y,a.goal[0],a.goal[1],.2)){board(a,a.slot,true);continue}
+    if(a.state==='gate'&&!a.f.p.retail&&a.slot.type==='escalator'&&a.slot.path&&!a.slot.rider&&dsq(a.x-a.goal[0],a.y-a.goal[1])<1.7&&a.f.nav.line(a.x,a.y,a.goal[0],a.goal[1],.2)){board(a,a.slot,true);continue}
     if(a.goal){
       if(a.state==='findBell'&&a.blocked>.375&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.1225||a.state==='approach'&&dsq(a.x-a.goal[0],a.y-a.goal[1])<7.84||(a.route7||a.f.route).move(a))arrive(a)
       else{
@@ -4974,7 +5214,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     let left=target,guest=(q)=>{left--;return make(f,'guest',q)}
     if(f.p.auto){// 문 연 뒤 한창때 모습에서 시작: 앉아 먹는 사람 · 둘러보는 사람 · 걷는 사람
      for(let j=f.b?Math.floor(Math.min(target*.66,f.open.length*.5)):0;j>0&&left>0;j--){let v=freeSlot(f.open,f.nav,0,0);if(!v)break;let a=guest(v.q);book(a,v);if(v.shop?.table)a.s=v.shop;a.ate=true;a.chain=63;stop(a,'eat',18,3+random()*gTime('eat'));a.since=-1}
-     for(let j=Math.floor(left*.55);j>0&&left>0;j--){let v=freeSlot(f.visits,f.nav,0,0);if(!v)break;let a=guest(v.q),q=f.rooms.find(r=>r.room===v.room);book(a,v);a.trip={room:v.room,tills:q.tills,left:~~(random()*3),buy:random()<.72};stop(a,'look',19,.25+random()*gTime('look'))}
+     for(let j=Math.floor(left*.55);j>0&&left>0;j--){
+       let v=(f.p.retail&&freeSlot(pickRoom(f).places,f.nav,0,0))||freeSlot(f.visits,f.nav,0,0);if(!v)break;let a=guest(v.q),q=f.rooms.find(r=>r.room===v.room);book(a,v);a.trip={room:v.room,tills:q.tills,left:~~(random()*3),buy:random()<.72};stop(a,'look',19,.25+random()*gTime('look'))}
     }else
     for(let s of f.shops){
      let k=(count<100?+(s===f.shops[0])*2+1:f.b?3+~~(random()*3):s.id==='B5'?5:1+~~(random()*4))
@@ -5001,7 +5242,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     for(let portal of f.moves){
       if(left<=0)break
-      if(!portal.into)continue
+      if(!portal.into||f.p.retail&&f.nav.near(portal.into[0],portal.into[1],null,.76))continue
       let a=guest(portal.into);walk(a)
     }
     while(left>0){
@@ -5057,6 +5298,27 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        }else a.pull4=null
     }
     if(a.cart7)X.walk(a,dt,alpha,clock);else updateMotion(a,x,y,dt,alpha,clock)
+    if(f.p.retail){
+      // 렌더 보간이 급회전 때 벽 안쪽으로 지름길을 만들거나 뒤 손님과 겹치지 않게 제한.
+      const dx=a.rx-x,dz=a.ry-y,d=Math.hypot(dx,dz),r=f.nav.tight(x,y,j)?.165:.19
+      const gain=d>.045?.045/d:1
+      if(f.nav.free(x+dx*gain,y+dz*gain,r,j)){a.rx=x+dx*gain;a.ry=y+dz*gain}
+      else {a.rx=x;a.ry=y}
+      // 앉을 자리를 바꾸는 한 걸음에는 이전·다음 의자의 경계가 바뀐다.
+      // 보간을 끝낸 위치에서 다시 확인하고, 남은 공간 안으로만 보정한다.
+      const owner=a.chair>=0?a.chair:a.pull4?a.pull4.index:-1
+      const clear=(u,v)=>f.nav.free(u,v,f.nav.tight(u,v,owner)?.165:.19,owner)
+      if(!clear(a.rx,a.ry)){
+        let found=false
+        for(const radius of [0,.01,.02,.03,.04,.048]){
+          for(let k=0;k<16;k++){
+            const u=x+radius*Math.cos(k*PI/8),v=y+radius*Math.sin(k*PI/8)
+            if(clear(u,v)){a.rx=u;a.ry=v;found=true;break}
+          }
+          if(found)break
+        }
+      }
+    }
     const c=a.motion4
     const mode=beat6(a,clock)
     if(a.state==='serve'&&a.job){
@@ -5163,7 +5425,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  // 층 장면이 다 선 뒤 선반과 잇기: 집은 물건은 선반에서 하나만 사라지고 손에 보임
  function shelves(unit,redraw){
    if(!touch||view||!unit?.scene)return
-   view=shelfView(T,{root:unit.scene,market:unit.market26||null,scene,redraw})
+   view=unit.upper?retailView6(T,unit.scene,scene,touchData,redraw,unit.upper):shelfView(T,{root:unit.scene,market:unit.market26||null,scene,redraw})
    if(store){store.view=view;const M=globalThis.Moved26||(globalThis.Moved26={ids:new Set(),rev:0});for(const id of store.gone)M.ids.add(id);M.rev++;redraw()}
    let top=unit.scene;while(top.parent)top=top.parent
    const old=top.onBeforeRender,mine=function(...v){old?.apply(this,v);view?.again()};top.onBeforeRender=mine
@@ -5213,7 +5475,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  }
  function stats(){return {...more,floor,time:sim?.clock||0,guests:count,staff:sim?.roles,meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
  const api={store,ready,onFloor,advance,get roster(){return publicList},stats}
- return {api,paint,control,scene,shelves,touch,store,hall,loaded:Promise.all([batch.loaded,props?.loaded,foods?.loaded]),dispose(){loose?.();props?.dispose();foods?.dispose();batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
+ return {api,paint,control,scene,shelves,touch,store,hall,get shelf(){return view},loaded:Promise.all([batch.loaded,props?.loaded,foods?.loaded]),dispose(){loose?.();props?.dispose();foods?.dispose();batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
 }
 
 // 게임(a26)에 끼우는 곳. ?people=1 일 때만 이 묶음을 받는다(&n=손님 수, 기본 320).
@@ -5237,7 +5499,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
   const staff=q.F.counters.reduce((n,c)=>n+1+ +!!c.chef+ +!!c.server+ +!!c.home2,0)+q.F.desks.length
   const want=Math.round(Number(flags.get('n'))||q.guests||320),guests=Math.max(1,Math.min(CAP-staff,want))
   const M=G.STAFF6_DATA?.models||{},sex=Object.keys(M).filter(k=>M[k].sex),folk=sex.length?sex.map(k=>[k,M[k].sex]):[['brand','F'],['desk','F'],['office','M']]
-  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{cap:CAP,ground:q.ground,linear:key!=='B1',floorName:key,touchData:flags.get('touch')==='0'?null:G.PEOPLE_TOUCH?.[key]||null,props:G.PROPS6_DATA?createProps6(T,G.PROPS6_DATA):null,foods:key==='B1'&&G.FOODS6_DATA&&flags.get('food')!=='0'?createFoods6(T,G.FOODS6_DATA,{linear:key!=='B1'}):null,lift:cars(key),bodies:folk.map(v=>v[1]),makeBatch:G.PEOPLE_BATCH||(G.STAFF6_DATA&&flags.get('body')!=='old'?(T,cap)=>staffBatch(T,{max:cap,budget:15e4,tex:512,pick:a=>a.role==='guest'?folk[a.face6]?.[0]:crew(a)}):personBatch)})
+  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{cap:CAP,ground:q.ground,linear:key!=='B1',floorName:key,touchData:flags.get('touch')==='0'?null:G.PEOPLE_TOUCH?.[key]||null,props:G.PROPS6_DATA?createProps6(T,G.PROPS6_DATA):null,foods:key==='B1'&&G.FOODS6_DATA&&flags.get('food')!=='0'?createFoods6(T,G.FOODS6_DATA,{linear:key!=='B1'}):null,lift:cars(key),bodies:folk.map(v=>v[1]),makeBatch:G.PEOPLE_BATCH||(G.STAFF6_DATA&&flags.get('body')!=='old'?(T,cap)=>staffBatch(T,{max:cap,retail:!!q.F.retail,budget:15e4,tex:512,pick:a=>a.role==='guest'?folk[a.face6]?.[0]:crew(a)}):personBatch)})
   e.key=key;Promise.all([e.api.ready,e.loaded]).then(()=>{e.on=true},fail)
   rooms.set(key,e);return e
  }
@@ -5248,7 +5510,8 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  }
  life.engine6=true
  life.onFloor=key=>{live=null;if(off||!key)return;try{live=open(key)}catch(e){fail(e)}}
- life.advance=dt=>{if(!live?.on||!(dt>0))return;try{if(!live.wired&&G.B5?.level===live.key&&G.B5.resize){const u=live.key==='B1'?G.Unit21:G.B5.C?.unit21;if(u?.scene){live.wired=true;live.shelves(u,()=>G.B5?.resize());if(live.hall){const M=G.Moved26||(G.Moved26={ids:new Set(),rev:0}),ids=G.FOODS6_DATA.items.chair.ids,out=live.dispose;for(const i of ids)M.ids.add(i);M.rev++;G.B5.resize();live.dispose=()=>{for(const i of ids)M.ids.delete(i);M.rev++;out()}}}}live.api.advance(dt)}catch(e){fail(e)}}
+ life.advance=dt=>{if(!live?.on||!(dt>0))return;try{if(!live.wired&&G.B5?.level===live.key&&G.B5.resize){const upper=G.PEOPLE_FLOOR[live.key].F.retail,shop=upper&&G.B5.C?.['unit'+parseInt(live.key)]
+    const u=upper?(shop?.root&&{scene:shop.root,upper:shop}):live.key==='B1'?G.Unit21:G.B5.C?.unit21;if(u?.scene){live.wired=true;live.shelves(u,()=>G.B5?.resize());if(live.hall){const M=G.Moved26||(G.Moved26={ids:new Set(),rev:0}),ids=G.FOODS6_DATA.items.chair.ids,out=live.dispose;for(const i of ids)M.ids.add(i);M.rev++;G.B5.resize();live.dispose=()=>{for(const i of ids)M.ids.delete(i);M.rev++;out()}}}}live.api.advance(dt)}catch(e){fail(e)}}
  life.paint=(key,renderer,camera)=>{if(!live?.on||live.key!==key)return;try{live.paint(renderer,camera)}catch(e){fail(e)}}
  // 층에 들어갈 때 몸 그림까지 받은 뒤 보여 줌
  life.settle=()=>live?Promise.race([Promise.all([live.api.ready,live.loaded]).catch(()=>0),new Promise(r=>setTimeout(r,4000))]):null
