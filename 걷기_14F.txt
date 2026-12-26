@@ -1,0 +1,27 @@
+식당과 좌석 [ [ '28-직원 식당', 70, 3 ] ]
+장면별 도달 자리 4/4/28/6/4/79/79/6/7/11
+[14F] 걷는 칸 7156 (156 ms) · 계산대 1곳(밥집 1) · 먹는 의자 70 · 쉬는 자리 101 · 구경 자리 52/0가구 · 드나드는 곳 4 · 퇴식 0 · 거닐기 51 · 이야기 10
+  문 open 4 · ev 6 · fire 13 · slide 6 · card 11 | 움직이는 문 0(직원 카드문 0)
+  손님이 못 가는 의자 55 (직원 방) · 직원 의자 0 · 닫힌 문 13 · 열린 문 21
+  시작값 1: 불합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 1 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/923624 | 가장 오래 막힘 469.1s · 다시 정함 {"toBench":14,"toTable":9,"browse":86,"stroll":166,"gate":3,"approach":1,"bring":6,"fetch":13,"queue":3}
+     진짜 겹침(그리는 몸으로 잼, 923624번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.47 m) · 쟁반이 남의 몸에 닿음 32 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 0.0·0.0·0.0%
+     앉아 먹는 사람 처음 40 가운데 18 끝 17 / 의자 70
+     직원 7 + 손님 73 (층에 가장 많이 80명) · 식사 끝 51 · 계산 51 · 구경 574 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 0 · 나감 13 · 계산 시간 21795 ms
+     그려진 물건에 파묻힘(화면 자국으로 잼) 0/123862 0.000% 
+     옆걸음 {"건":1,"걸은분":306.1,"종류":{"의자로 가기":{"건":1,"어긋난비율":"0.9%","가장길게":0.35}},"심한순간":[{"id":29,"kind":"의자로 가기","t":181.18,"x":293.59,"z":-44.79,"deg":35,"sec":0.35}]}
+CHECK {"floor":"14F","seed":121921,"seconds":600,"guests":0,"staff":80,"done":51,"peak":80,"cells":7156,"wall":0,"swept":0,"touch":0,"invalid":1,"jump":0,"unreachable":0,"rendered":923624,"cut":0,"overlap":0,"tray":32,"earlySit":0,"closest":0.47458145119660566,"wait":469.125,"events":{"scene1":11,"scene2":7,"scene3":23,"scene4":17,"scene5":8,"scene6":19,"scene7":24,"scene8":16,"scene10":19,"look":574,"sit":76,"idle":50,"eat":56,"view":264,"group3":2,"at_pickup":25,"pickup":25,"billWait":128,"scene9":9,"at_pay":51,"pay":51,"serve":24,"clean":5,"waitPair":35,"group1":1,"depart_elevator":20,"outside":1361,"group7":1,"group6":1,"group2":1},"transfer":{"in elevator":13},"error":null,"pass":false}
+  시작값 2: 불합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 1 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/916727 | 가장 오래 막힘 181.9s · 다시 정함 {"toBench":6,"stroll":77,"browse":70,"toTable":11,"bring":14,"fetch":16,"gate":3}
+     진짜 겹침(그리는 몸으로 잼, 916727번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.42 m) · 쟁반이 남의 몸에 닿음 38 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 0.0·0.0·0.0%
+     앉아 먹는 사람 처음 40 가운데 10 끝 28 / 의자 70
+     직원 7 + 손님 73 (층에 가장 많이 80명) · 식사 끝 48 · 계산 48 · 구경 597 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 0 · 나감 19 · 계산 시간 21225 ms
+     그려진 물건에 파묻힘(화면 자국으로 잼) 0/116774 0.000% 
+     옆걸음 {"건":0,"걸은분":290.1,"종류":{},"심한순간":[]}
+CHECK {"floor":"14F","seed":122898,"seconds":600,"guests":0,"staff":80,"done":48,"peak":80,"cells":7156,"wall":0,"swept":0,"touch":0,"invalid":1,"jump":0,"unreachable":0,"rendered":916727,"cut":0,"overlap":0,"tray":38,"earlySit":0,"closest":0.42275113913340434,"wait":181.875,"events":{"scene1":10,"scene2":5,"scene3":23,"scene4":16,"scene5":4,"scene6":20,"scene7":20,"scene8":15,"scene10":19,"look":597,"sit":70,"idle":13,"view":292,"eat":49,"at_pickup":29,"pickup":29,"billWait":181,"depart_elevator":25,"at_pay":48,"pay":48,"serve":28,"outside":1586,"waitPair":41,"scene9":13,"group6":1,"clean":1},"transfer":{"in elevator":19},"error":null,"pass":false}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/924482 | 가장 오래 막힘 6.8s · 다시 정함 {"stroll":30,"browse":72,"toTable":11,"meet":3,"fetch":7,"bring":17,"toBench":12,"approach":5,"gate":4,"queue":2}
+     진짜 겹침(그리는 몸으로 잼, 924482번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.48 m) · 쟁반이 남의 몸에 닿음 37 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 0.0·0.0·0.0%
+     앉아 먹는 사람 처음 41 가운데 23 끝 19 / 의자 70
+     직원 7 + 손님 73 (층에 가장 많이 80명) · 식사 끝 52 · 계산 52 · 구경 634 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 0 · 나감 20 · 계산 시간 22953 ms
+     그려진 물건에 파묻힘(화면 자국으로 잼) 0/122806 0.000% 
+     옆걸음 {"건":0,"걸은분":313.2,"종류":{},"심한순간":[]}
+CHECK {"floor":"14F","seed":123875,"seconds":600,"guests":0,"staff":80,"done":52,"peak":80,"cells":7156,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":924482,"cut":0,"overlap":0,"tray":37,"earlySit":0,"closest":0.47622806582432053,"wait":6.75,"events":{"scene1":11,"scene2":6,"scene3":21,"scene4":13,"scene5":6,"scene6":18,"scene7":15,"scene8":16,"scene10":17,"look":634,"sit":64,"idle":13,"view":290,"eat":60,"at_pickup":31,"pickup":31,"at_pay":52,"pay":52,"serve":31,"depart_elevator":23,"group7":1,"waitPair":35,"outside":1212,"billWait":40,"scene9":14,"group1":1},"transfer":{"in elevator":20},"error":null,"pass":true}
+불합격 (14F) · lab/people/floors/14F.json 97 KB
