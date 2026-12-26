@@ -22,15 +22,20 @@ const OLD=/^\s*(?:(?:PACK26[.\[]|Object\.assign\(PACK26,)|for\((?:const \w+ of|l
 function pure(l){ // 번호 말고 다른 일도 하는 줄은 안 지움
  if(!OLD.test(l))return false
  let s=l.replace(/\/\*.*?\*\//g,'').replace(/'[^'\n]*'|"[^"\n]*"/g,"''").trim()
- s=s.replace(/Array\.from\(\{length:\d+\},\(_,i\)=>[^)]*\)[^)]*\)/g,'x').replace(/\.map\(n=>[^)]*\)/g,'').replace(/packV26\([^()]*\)/g,'x')
+ s=s.replace(/Array\.from\(\{length:\d+\},\(_,i\)=>[^)]*\)[^)]*\)/g,'x').replace(/\.map\(n=>[^)]*\)/g,'').replace(/packV26\([^()]*\)|\(PACK26\[\w+\]\|\|''\)/g,'x')
  return s.split(';').every(p=>!p.trim()||/^(?:if\(streetOn26\))?(?:for\((?:const \w+ of|let \w+=\d+)?[^()]*\))?(?:if\(PACK26\[\w+\]\))?PACK26(?:\.\w+|\[[^\]]*\])\+?=[^()]*$/.test(p.trim())||/^(?:for\(let \w+=\d+|\w+<\d+|\w+\+\+\)PACK26\[[^\]]*\]\+?=[^()]*)$/.test(p.trim())||/^Object\.assign\(PACK26,\{[^()]*\}\)$/.test(p.trim())||/^(?:PACK26(?:\.\w+|\[[^\]]*\])=)+[^()]*$/.test(p.trim()))
 }
 const trim=l=>l.replace(/^(const PEOPLE26=new Set\(.*?:\[\]\));(?:PACK26|for\(const k of ).*$/,'$1') // 층 목록 줄 뒤에 붙던 번호
 function leftover(s){const out=[];s.split('\n').forEach((l,i)=>{if(pure(l)||trim(l)!==l)out.push(i+1)});return out}
+const PL=/^(const PEOPLE26=new Set\(.*?\?\[)([^\]]*)(\]:\[\]\).*)$/m
+function floors(x,y){ // 사람 있는 층 목록만 다르면 두 목록을 더함
+ const a=x.match(PL),b=y.match(PL);if(!a||!b||a[1]!==b[1]||a[3]!==b[3])return[x,y]
+ const all=[...new Set([...a[2].split(','),...b[2].split(',')].map(t=>t.trim()).filter(Boolean))].join(','),f=t=>t.replace(PL,(_,p,m,q)=>p+all+q);return[f(x),f(y)]
+}
 function clean(){
  const f=path.join(ROOT,A,'index.html');let s=fs.readFileSync(f,'utf8'),n=0,h=0
  const wipe=t=>t.split('\n').flatMap(l=>{const k=trim(l);if(k!==l)n++;if(pure(l)){n++;return[]}return[k]}).join('\n')
- s=s.replace(/^<<<<<<< [^\n]*\n([\s\S]*?)(?:^\|{7}[^\n]*\n[\s\S]*?)?^=======\n([\s\S]*?)^>>>>>>> [^\n]*\n/gm,(all,a,b)=>{const x=wipe(a),y=wipe(b);if(!x.trim()||!y.trim()||x===y){h++;return x.trim()?x:y}return all})
+ s=s.replace(/^<<<<<<< [^\n]*\n([\s\S]*?)(?:^\|{7}[^\n]*\n[\s\S]*?)?^=======\n([\s\S]*?)^>>>>>>> [^\n]*\n/gm,(all,a,b)=>{let x=wipe(a),y=wipe(b);[x,y]=floors(x,y);if(!x.trim()||!y.trim()||x===y){h++;return x.trim()?x:y}return all})
  s=wipe(s);fs.writeFileSync(f,s);console.log(`옛 번호 줄 ${n}개 지움 · 번호뿐이던 부딪힌 자리 ${h}곳 풀림`)
  if(/^<{7} /m.test(s)){console.log('!! 번호 말고 다른 것도 부딪힌 자리가 남음 — 손으로 풀 것');process.exitCode=1}
 }
