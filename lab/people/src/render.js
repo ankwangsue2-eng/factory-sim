@@ -1,14 +1,15 @@
-// ── 사람 그림 부품(batch) 규격 ── 다른 모형으로 바꿔 끼울 때 이 세 가지만 맞추면 됨. 자세한 말은 lab/people/사람그림_규격.md
-//  mesh  : 장면에 넣을 것(자리·크기는 1, 회전 없음)
-//  cap   : 한 번에 그릴 수 있는 사람 수
-//  update({people,tiers:[가까이,중간,멀리],palette,time,ground}) → {triangles,calls}
-//    people  : 가까운 모양부터 차례. 사람마다 id · role · rx,ry(자리 m) · ra(방향, 0=+z) · walk(0~1) · phase(걸음 0~1) · act(동작 이름) · look(옷 번호) · draw(손에 든 것 등)
-//    palette : Float32Array, 사람 i · 관절 j 의 3×4 행렬이 (i*ROW + j*12) 자리(세계 좌표 m, 바닥 0)
-//    ground  : 바닥 높이(m) — 그릴 때 더함
-function personBatch(T,W=96){
- const raw=rawBody(T),styles=new Float32Array(20*W)
+// ── 사람 그림 부품(batch) 규격 ── staffBatch 처럼 다른 모형으로 바꿔 끼울 때 이 꼴만 맞추면 됨.
+//  mesh   : 장면에 넣을 것(자리 0, 크기 1)      cap : 한 번에 그릴 수 있는 사람 수(CAP6)
+//  costs()→ [가까이,중간,멀리] 한 사람 세모 수   (없으면 full·mid·far 를 씀)
+//  update(people,high,time,medium) → {triangles,calls}. people 은 가까운 모양 high명, 중간 medium명, 나머지 멀리 차례.
+//    사람마다 solve(a,time,matrices,i,styles) 를 한 번 부르면 채워지는 것:
+//      matrices[i*ROW + 관절*12 …] = 3×4 행렬(세계 좌표 m, 바닥 높이까지 더한 값), styles[i*20 …] = 옷·살·머리 색
+//      a.rx,a.ry(자리) a.ra(방향) a.walk a.phase(걸음) a.act(동작 이름) a.draw{sit,prop,tote,phone,blink}(손에 든 것)
+const CAP6=160
+function personBatch(T,W=CAP6){
+ const raw=rawBody(T),styles=new Float32Array(20*W),matrices=new Float32Array(ROW*W),data=floatMap(T,matrices,JOINTS*3,W),solve=createPose()
  raw.setAttribute('rid',new T.InstancedBufferAttribute(Float32Array.from({length:W},(_,i)=>i),1))
- const u={marks:{value:surfaceMarks(T)},bones:{value:null},wear:{value:floatMap(T,styles,5,W)},ground:{value:0}}
+ const u={marks:{value:surfaceMarks(T)},bones:{value:data},wear:{value:floatMap(T,styles,5,W)}}
  const variants={}
  function mats(type){
    return variants[type]||(variants[type]=[0,1,2].map(i=>new T.ShaderMaterial({
@@ -22,35 +23,44 @@ function personBatch(T,W=96){
  const mesh=new T.InstancedMesh(raw,mats('normal'),W)
  mesh.name='AN’S • People 06';mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false
  const costs=raw.groups.map(g=>g.count/3),[full,mid,far]=costs,counts=[0,0,0]
- if(full>2400||mid>800||far>200)throw Error('LOD geometry overflow '+costs)
  mesh.onBeforeRender=(renderer,scene,camera,g,m,group)=>{mesh.count=counts[group.materialIndex]}
- const batch={mesh,cap:W,full,mid,far,styles,update,mode:'normal'}
- function chroma(i,id,w){let c=clothes[id];styles[i]=(c>>16&255)/255;styles[i+1]=(c>>8&255)/255;styles[i+2]=(c&255)/255;styles[i+3]=w}
- function wear(a,i){
+ const batch={mesh,cap:W,full,mid,far,data,styles,matrices,solve,wear:u.wear.value,update,mode:'normal',freeze:false,solveCount:0}
+ function update(ordered,high,time,medium=0){
+    const n=Math.min(W,ordered.length)
+    counts[0]=Math.min(n,high);counts[1]=Math.min(n-counts[0],medium);counts[2]=n-counts[0]-counts[1]
+    const matsNow=mats(batch.mode);mesh.material=matsNow
+    let triangles=0,calls=0
+    for(let j=0,end=0;j<3;j++){
+       matsNow[j].visible=counts[j]>0;matsNow[j].uniforms.block.value=end;end+=counts[j]
+       if(counts[j]){calls++;triangles+=counts[j]*costs[j]}
+    }
+    mesh.visible=n>0;mesh.count=n
+    if(n&&!batch.freeze){
+      for(let j=0;j<n;j++)solve(ordered[j],time,matrices,j,styles)
+      batch.solveCount+=n;data.needsUpdate=true;batch.wear.needsUpdate=true
+    }
+    return {near:counts[0],mid:counts[1],far:counts[2],triangles,calls}
+ }
+ batch.dispose=()=>{raw.dispose();data.dispose();batch.wear.dispose();u.marks.value.dispose();for(const k in variants)variants[k].forEach(m=>m.dispose())}
+ return batch
+}
+const ACTS={10:'idle',11:'sit',12:'give',13:'card',14:'tray',15:'talk',16:'drink',17:'work',18:'eat',19:'browse',20:'take',21:'carry',22:'inspect'}
+// 관절 계산 + 바닥 높이 + 옷 표. 그림 부품은 이 하나만 부르면 됨.
+let GROUND6=0
+function createPose(){
+ const rig=createRig()
+ function chroma(st,i,id,w){let c=clothes[id];st[i]=(c>>16&255)/255;st[i+1]=(c>>8&255)/255;st[i+2]=(c&255)/255;st[i+3]=w}
+ return function(a,time,out,i,styles){
+   rig(a,time,out,i)
+   const up=GROUND6+(a.lift6||0);if(up)for(let k=i*ROW+7,e=k+ROW;k<e;k+=12)out[k]+=up
+   a.act=a.walk>.3?'walk':ACTS[a.pose]||'idle'
+   if(!styles)return
    const o=20*i,data=a.look,w=a.draw
-   chroma(o,data[0],haircut(a));chroma(o+4,data[1],data[4]);chroma(o+8,data[8],a.build);chroma(o+12,data[9],w.blink)
+   chroma(styles,o,data[0],haircut(a));chroma(styles,o+4,data[1],data[4]);chroma(styles,o+8,data[8],a.build);chroma(styles,o+12,data[9],w.blink)
    styles[o+16]=data[2];styles[o+17]=data[3]
    styles[o+18]=(w.tote?256:0)+(w.phone?512:0)+w.sit*.25+data[10]+2*w.prop+16*data[6]+64*(data[6]===0&&w.variant>.66?(w.variant>.84?2:1):0)
    styles[o+19]=w.glance
  }
- function update({people,tiers,palette,ground=0}){
-    const n=people.length,[high,medium,f]=tiers
-    let triangles=high*full+medium*mid+f*far,calls=+(high>0)+(medium>0)+(f>0)
-    if(n>W||high+medium+f!==n)throw Error('People budget exceeded')
-    if(!u.bones.value||u.bones.value.image.data!==palette){u.bones.value?.dispose();u.bones.value=floatMap(T,palette,JOINTS*3,W)}
-    const matsNow=mats(batch.mode);mesh.material=matsNow;u.ground.value=ground
-    for(const m of matsNow){m.uniforms.bones.value=u.bones.value;m.uniforms.ground.value=ground}
-    counts[0]=high;counts[1]=medium;counts[2]=f
-    for(let j=0,end=0;j<3;j++){
-       matsNow[j].visible=counts[j]>0;matsNow[j].uniforms.block.value=end;end+=counts[j]
-    }
-    mesh.visible=n>0;mesh.count=n
-    for(let j=0;j<n;j++)wear(people[j],j)
-    if(n)u.bones.value.needsUpdate=u.wear.value.needsUpdate=true
-    return {near:high,mid:medium,far:f,triangles,calls}
- }
- batch.dispose=()=>{raw.dispose();u.bones.value?.dispose();u.wear.value.dispose();u.marks.value.dispose();for(const k in variants)variants[k].forEach(m=>m.dispose())}
- return batch
 }
 // Contact state lives on the actor, not the visible instanced mesh. Losing a draw slot
 // must never restart a stride. Coordinates are world metres until the IK pass.

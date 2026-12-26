@@ -1,7 +1,7 @@
 // 층 자료(P.floors[층], D[층])만 보고 돈다. 층 이름으로 갈라지는 줄은 없음.
 // The service station owns its FIFO, pager slots, staff and pass.
 // A transfer removes an ID from the source grid before it can enter the other.
-function simulation(D,P,count=420,seed=121921,audit=false){
+function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
  const random=rng32(seed),any=v=>v[Math.floor(random()*v.length)]
  const frames={},active=[],roster=[],stats={done:0,customers:new Set(),sales:0,face:0,offers:0,times:{},events:{},recent:[],transfer:{},swept:0,maxPhase:{},offices:{},passports:0,sample:[],replans:{},freeze:0,jump:0,wall:0,touch:0,over1:0,stall:0,peakWait:0,invalid:0,peakBodies:0,peakStep:0,held:0,pending:0,badId:0,visits:0}
  let time=0,acc=0,step=0,roles=0,clock=0
@@ -124,7 +124,12 @@ function simulation(D,P,count=420,seed=121921,audit=false){
    let s=f.pairs.find(t=>t.list.length===1&&t.list[0]!==a&&dsq(t.pair[1][0]-a.x,t.pair[1][1]-a.y)<310)
    if(!s)s=f.pairs.find(t=>!t.list.length&&dsq(t.pair[0][0]-a.x,t.pair[0][1]-a.y)<260)
    if(!s)return false
-   a.pair=s;go(a,'meet',s.pair[s.list.length]);s.list.push(a);return true
+   a.pair=s;go(a,'meet',s.pair[s.list.length]);s.list.push(a)
+   if(f.p.auto&&s.list.length===1){// 가까이서 거니는 사람을 불러 둘이 이야기
+     const b=active.find(b=>b.f===f&&b!==a&&b.role==='guest'&&(b.state==='stroll'||b.state==='view')&&!b.pair&&dsq(b.x-s.pair[1][0],b.y-s.pair[1][1])<200)
+     if(b){release(b);b.record=null;b.pair=s;go(b,'meet',s.pair[1]);s.list.push(b)}
+   }
+   return true
  }
  function queue(a,force,list=a.f.shops){
    if(P.schedule==='day'&&((P.open+time*minute)%1440<P.open||(P.open+time*minute)%1440>=P.last))return false
@@ -240,7 +245,6 @@ function simulation(D,P,count=420,seed=121921,audit=false){
  function ride(a){
    let f=a.f,q=a.slot,to=q.type!=='main'&&Object.keys(frames).find(k=>k!==f.key),main=!to
    a.transit={from:f.key,port:q.id,type:q.type,to:to||f.key,id:a.id}
-   a.ride6=q.ride?{key:f.key,path:q.ride,at:time}:null
    release(a);f.nav.remove(a);f.total--;a.floor=main?'OUT':'MOVE';a.f=null
    stop(a,main?'outside':'ride',10,gTime(main?'outside':'ride'))
    inc(stats.events,'depart_'+q.type)
@@ -292,6 +296,68 @@ function simulation(D,P,count=420,seed=121921,audit=false){
    }
    walk(a)
  }
+ // ── 승강기·에스컬레이터 타고 내리기. 자리표의 path = 걷는 점들 [x,z,높이], still = 그 점부터 서서 실려 감.
+ // 승강기는 게임의 진짜 칸(lift.open/call)이 문을 열었을 때만 탄다. 화면 없는 검사에서는 4초 뒤 열리는 칸으로 대신함.
+ const demo={},riders=new Set()
+ lift=lift||{open:id=>time>=demo[id]&&time<demo[id]+4.6?1:0,call:id=>{if(!(demo[id]>time-6))demo[id]=time+4}}
+ function doorway(q){// 방금 열린 문인가
+   const o=lift.open(q.id)
+   if(o>.95){if(q.openAt==null)q.openAt=time}else q.openAt=null
+   if(!(o>0)&&!(q.callAt>time-9)){q.callAt=time;lift.call(q.id)}
+   return q.openAt!=null&&time-q.openAt<1.2&&!q.rider
+ }
+ function waitRide(a){stop(a,'liftWait',a.hasBag?21:10);a.due=time+60}
+ function path6(pts){let l=[0];for(let i=1;i<pts.length;i++)l.push(l[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]));return l}
+ function board(a,q,out){
+   const pts=q.path,l=path6(pts)
+   a.ride6={key:a.f?a.f.key:q.f.key,q:0,pts,l,still:q.still??99,port:q,out}
+   if(out){release(a);a.f.nav.remove(a);a.f.total--;a.floor='OUT';a.transit={from:a.f.key,to:a.f.key,port:q.id,type:q.type,id:a.id};a.f=null;inc(stats.events,'depart_'+q.type)}
+   else{const p=pts[0],h=Math.atan2(pts[1][0]-p[0],pts[1][1]-p[1]);a.x=a.px=a.rx=p[0];a.y=a.py=a.ry=p[1];a.a=a.pa=a.ra=h;a.motion4=null;a.foot=a.four=a.actor4=null;a.walk=0;a.pose=10}
+   a.lift6=pts[0][2];a.state=out?'rideOut':'rideIn';a.goal=null;a.due=Infinity;a.sit4=0;a.free5=a.fold5=a.exit5=a.back5=a.turn5=a.offer5=0;a.target=null;a.blend=1
+   q.rider=a;riders.add(a)
+ }
+ function comeIn(a){// 다음 손님: 승강기나 에스컬레이터로 들어옴
+   const f=frames[a.transit.to];let k=f.moves.filter(q=>q.into&&q.path&&!q.rider&&!q.booked&&!(q.pair&&f.moves.some(o=>o.id===q.id&&o.owner)))
+   if(!k.length){a.due=time+1;return}
+   const q=k[~~(random()*k.length)];q.booked=a;a.port6=q
+   dress(a,'guest','A',random);a.body6=null;a.hasBag=false;a.chain=0
+   stop(a,'liftIn',10);a.due=time+45
+ }
+ function rideTick(a){
+   if(a.state==='liftWait'){const q=a.slot;if(q.type==='elevator'?doorway(q):!q.rider)board(a,q,true)}
+   else if(a.state==='liftIn'){const q=a.port6;if(q.type==='elevator'?doorway(q):!q.rider){q.booked=null;board(a,q,false)}}
+ }
+ function rideStep(a,dt){
+   const r=a.ride6,n=r.pts.length;let i=0;while(i<n-2&&r.q>=r.l[i+1])i++
+   const last=r.l[n-1]
+   const walking=r.out?i<r.still:i>=(r.port.stillIn??0)
+   const v=walking?Math.min(1.12,a.speed):.427,q0=r.q
+   if(!r.done)r.q=Math.min(last,r.q+v*dt)
+   i=0;while(i<n-2&&r.q>r.l[i+1])i++
+   const u=(r.q-r.l[i])/Math.max(1e-6,r.l[i+1]-r.l[i]),A=r.pts[i],B=r.pts[i+1],x=lerp(A[0],B[0],u),z=lerp(A[1],B[1],u),face=Math.atan2(B[0]-A[0],B[1]-A[1])
+   a.lift6=lerp(A[2],B[2],u)
+   a.pa=a.a=face
+   if(walking&&r.q>q0){const s=v*STEP;a.px=x-Math.sin(face)*s;a.py=z-Math.cos(face)*s;a.x=x;a.y=z;a.goal=[B[0],B[1],face,-1]
+     updateMotion(a,x,z,dt,1,clock)}
+   else{// 실려 감: 발까지 통째로 옮김
+     const dx=x-a.x,dz=z-a.y;a.x=a.px=x;a.y=a.py=z;a.rx+=dx;a.ry+=dz;a.goal=null
+     if(a.foot)for(const f of a.foot){f.x+=dx;f.y+=dz}
+     if(a.four){a.four.sx+=dx;a.four.tx+=dx;a.four.sz+=dz;a.four.tz+=dz}
+     updateMotion(a,x,z,dt,1,clock)
+   }
+   if(r.port.rider===a&&r.q>1.25)r.port.rider=null
+   if(r.q>=last-1e-6)r.done=true
+ }
+ function rideDone(a){
+   const r=a.ride6,q=r.port
+   if(r.out){riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null;stop(a,'outside',10,gTime('outside'));return}
+   const f=q.f,p=q.into
+   if(f.nav.near(p[0],p[1],null,.62))return
+   riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null
+   const keep=[a.rx,a.ry,a.ra,a.motion4,a.foot,a.four,a.actor4,a.walk]
+   spawn(a,f,p);[a.rx,a.ry,a.ra,a.motion4,a.foot,a.four,a.actor4,a.walk]=keep;a.a=a.pa=p[2]
+   inc(stats.transfer,'in '+q.type);a.transit=null;decide(a,'arrive')
+ }
  function decide(a,why){
    release(a)
    if(a.f.p.auto)return plan(a,why)
@@ -323,7 +389,7 @@ function simulation(D,P,count=420,seed=121921,audit=false){
      if(random()<.34)requestService(a,'serve');break
     case 'return':if(a.rack.fifo[0]===a)timed(a,'giveBack',14);else stop(a,'rackWait',14);break
     case 'meet':
-     stop(a,'waitPair',10,11)
+     stop(a,'waitPair',10,a.f.p.auto?30:11)
      if(a.pair.list.length===2&&a.pair.list.every(v=>v.state==='waitPair')){
        let [u,v]=a.pair.list,dt=gTime('chat')
        for(let m of [u,v]){stop(m,'chat',15,dt);m.record='chat'}
@@ -333,7 +399,7 @@ function simulation(D,P,count=420,seed=121921,audit=false){
     case 'toBench':timed(a,'sit',11);break
     case 'fitting':timed(a,'consult',11,a.slot.agent);break
     case 'stroll':timed(a,'view',10);break
-    case 'gate':ride(a);break
+    case 'gate':if(a.slot.path)waitRide(a);else ride(a);break
     case 'serverWalk':{
      let k=a.job.kind
      if(k==='serve'&&roster[a.job.for-1].state!=='eat')return serverTick(a)
@@ -356,7 +422,10 @@ function simulation(D,P,count=420,seed=121921,audit=false){
    let s=a.s,k=a.state
    if(a.record===k){record(k,time-a.since);a.record=null}
    inc(stats.events,k)
+   if(k==='outside'&&frames[a.transit.to].moves.some(q=>q.path))return comeIn(a)
    if(k==='ride'||k==='outside')return enter(a)
+   if(k==='liftWait'){inc(stats.replans,'승강기 안 옴');release(a);return walk(a)}
+   if(k==='liftIn'){inc(stats.replans,'승강기 안 옴');a.port6.booked=null;return comeIn(a)}
    if(a.role==='server')return serverTick(a)
    if(a.role!=='guest')return idleStaff(a)
    switch(k){
@@ -377,7 +446,7 @@ function simulation(D,P,count=420,seed=121921,audit=false){
  // A changed intention releases its resources. Log these separately from stalls.
  function retry(a){
    let k=a.state,s=a.s
-   inc(stats.replans,k)
+   inc(stats.replans,k);if(audit===2)console.log('다시 정함',k,a.goal.slice(0,2),a.x.toFixed(2),a.y.toFixed(2),a.chair,a.slot?.id||'',a.blocked,a.frozen)
    if(k==='approach'){s.approach--;a.s=null;a.chain=0}
    if(k==='queue'){s.fifo=s.fifo.filter(b=>b!==a);nextInLine(s);a.s=null;a.chain=0}
    if(k==='meet')split(a)
@@ -397,7 +466,8 @@ function simulation(D,P,count=420,seed=121921,audit=false){
  function tick(){
    time=(++step)*STEP
    for(let a of active){
-    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair
+    if(a.ride6)continue
+    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step
     if(a.goal){
       if(a.state==='findBell'&&a.blocked>.375&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.1225||a.state==='approach'&&dsq(a.x-a.goal[0],a.y-a.goal[1])<7.84||a.f.route.move(a))arrive(a)
       else{
@@ -406,7 +476,9 @@ function simulation(D,P,count=420,seed=121921,audit=false){
         if(a.blocked>6.75||a.frozen>3.25)retry(a)
       }
     }else if(a.due<=time)finished(a)
+    else if(a.state==='liftWait'||a.state==='liftIn')rideTick(a)
    }
+   for(const a of riders)if(a.ride6.done)rideDone(a)
    for(let f of Object.values(frames)){
     for(let o of f.shops)lineTick(o)
     if(f.returns.length)dispatch(f)
@@ -433,7 +505,7 @@ function simulation(D,P,count=420,seed=121921,audit=false){
           if(a===o||dsq(a.x-o.x,a.y-o.y)>.67)continue
           const x=a.px-o.px,y=a.py-o.py,dx=a.x-o.x-x,dy=a.y-o.y-y
           let t=clamp(-(x*dx+y*dy)/Math.max(1e-9,dx*dx+dy*dy))
-          if(dsq(x+t*dx,y+t*dy)<.25){if(stats.swept<2)console.log('sweep',a.id,o.id,a.state,o.state,Math.hypot(x,y),Math.hypot(a.x-o.x,a.y-o.y));stats.swept++}
+          if(dsq(x+t*dx,y+t*dy)<.25){if(stats.swept<2)audit===2&&console.log('sweep',a.id,o.id,a.state,o.state,Math.hypot(x,y),Math.hypot(a.x-o.x,a.y-o.y));stats.swept++}
          }
        }
      }
@@ -609,6 +681,7 @@ function simulation(D,P,count=420,seed=121921,audit=false){
    acc+=dt
    while(acc>=STEP){tick();acc-=STEP}
    clock=Math.max(0,time+acc-STEP)
+   for(const a of riders)rideStep(a,dt)
    if(draw&&frames[key])interpolate(frames[key],dt,acc/STEP)
  }
  function report(){

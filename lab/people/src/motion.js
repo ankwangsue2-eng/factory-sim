@@ -38,6 +38,16 @@ function routing(n){
   for(let j=end;j!==start;j=parent[j])nodes.push(j)
   return nodes
  }
+ // 같은 걸음 안에서 먼저 움직인 사람과 엇갈리는 순간의 거리까지 봄(지나치며 스치는 것 막기)
+ function passing(a,x,y){
+  const h=n.bin(a.x,a.y)
+  for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q){
+   if(o===a||o.stamp!==a.stamp||dsq(o.x-x,o.y-y)>1)continue
+   const u=a.x-o.px,v=a.y-o.py,dx=x-o.x-u,dy=y-o.y-v,t=clamp(-(u*dx+v*dy)/Math.max(1e-9,dx*dx+dy*dy))
+   if(dsq(u+t*dx,v+t*dy)<.2626)return o
+  }}
+  return null
+ }
  // Doorway priority. If the straight path is blocked for a full second,
  // search behind as well as ahead and commit to a short sidestep.
  function move(a){
@@ -105,7 +115,7 @@ function routing(n){
    for(let i=0;i<offsets.length;i++){
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
      if(!free(x,y,.265,chair)||!free((a.x+x)*.5,(a.y+y)*.5,.261,chair))continue
-     let other=near(x,y,a,bufferRadius)
+     let other=near(x,y,a,bufferRadius)||passing(a,x,y)
      if(other){
        if(i===0&&!a.via){
         // Yield on the right for oncoming traffic. Never push a seated customer.

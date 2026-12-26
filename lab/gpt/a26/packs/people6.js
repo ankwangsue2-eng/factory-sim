@@ -1143,7 +1143,6 @@ const vertexPerson=`
 precision highp float;
 uniform sampler2D bones;
 uniform sampler2D wear;
-uniform float ground;
 #define wardrobe(n) texture2D(wear,vec2((n+.5)/5.,(row+.5)/ROWS))
 uniform float block;
 attribute float rid;
@@ -1339,7 +1338,6 @@ void main(){
     vec3 other,M;transform(j2,row,p2,n,other,M);
     world=mix(world,other,w);N=normalize(mix(N,M,w));
  }
- world.y+=ground;
  gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
  ink=vec3((vec2(mod(cell,4.),floor(cell*.25))+clamp(uv,.023,.977))*.25,mask);
  base=c;aux=second;
@@ -1459,17 +1457,18 @@ void main(){
 }
 `
 
-// ── 사람 그림 부품(batch) 규격 ── 다른 모형으로 바꿔 끼울 때 이 세 가지만 맞추면 됨. 자세한 말은 lab/people/사람그림_규격.md
-//  mesh  : 장면에 넣을 것(자리·크기는 1, 회전 없음)
-//  cap   : 한 번에 그릴 수 있는 사람 수
-//  update({people,tiers:[가까이,중간,멀리],palette,time,ground}) → {triangles,calls}
-//    people  : 가까운 모양부터 차례. 사람마다 id · role · rx,ry(자리 m) · ra(방향, 0=+z) · walk(0~1) · phase(걸음 0~1) · act(동작 이름) · look(옷 번호) · draw(손에 든 것 등)
-//    palette : Float32Array, 사람 i · 관절 j 의 3×4 행렬이 (i*ROW + j*12) 자리(세계 좌표 m, 바닥 0)
-//    ground  : 바닥 높이(m) — 그릴 때 더함
-function personBatch(T,W=96){
- const raw=rawBody(T),styles=new Float32Array(20*W)
+// ── 사람 그림 부품(batch) 규격 ── staffBatch 처럼 다른 모형으로 바꿔 끼울 때 이 꼴만 맞추면 됨.
+//  mesh   : 장면에 넣을 것(자리 0, 크기 1)      cap : 한 번에 그릴 수 있는 사람 수(CAP6)
+//  costs()→ [가까이,중간,멀리] 한 사람 세모 수   (없으면 full·mid·far 를 씀)
+//  update(people,high,time,medium) → {triangles,calls}. people 은 가까운 모양 high명, 중간 medium명, 나머지 멀리 차례.
+//    사람마다 solve(a,time,matrices,i,styles) 를 한 번 부르면 채워지는 것:
+//      matrices[i*ROW + 관절*12 …] = 3×4 행렬(세계 좌표 m, 바닥 높이까지 더한 값), styles[i*20 …] = 옷·살·머리 색
+//      a.rx,a.ry(자리) a.ra(방향) a.walk a.phase(걸음) a.act(동작 이름) a.draw{sit,prop,tote,phone,blink}(손에 든 것)
+const CAP6=160
+function personBatch(T,W=CAP6){
+ const raw=rawBody(T),styles=new Float32Array(20*W),matrices=new Float32Array(ROW*W),data=floatMap(T,matrices,JOINTS*3,W),solve=createPose()
  raw.setAttribute('rid',new T.InstancedBufferAttribute(Float32Array.from({length:W},(_,i)=>i),1))
- const u={marks:{value:surfaceMarks(T)},bones:{value:null},wear:{value:floatMap(T,styles,5,W)},ground:{value:0}}
+ const u={marks:{value:surfaceMarks(T)},bones:{value:data},wear:{value:floatMap(T,styles,5,W)}}
  const variants={}
  function mats(type){
    return variants[type]||(variants[type]=[0,1,2].map(i=>new T.ShaderMaterial({
@@ -1483,35 +1482,44 @@ function personBatch(T,W=96){
  const mesh=new T.InstancedMesh(raw,mats('normal'),W)
  mesh.name='AN’S • People 06';mesh.frustumCulled=false;mesh.castShadow=false;mesh.receiveShadow=false
  const costs=raw.groups.map(g=>g.count/3),[full,mid,far]=costs,counts=[0,0,0]
- if(full>2400||mid>800||far>200)throw Error('LOD geometry overflow '+costs)
  mesh.onBeforeRender=(renderer,scene,camera,g,m,group)=>{mesh.count=counts[group.materialIndex]}
- const batch={mesh,cap:W,full,mid,far,styles,update,mode:'normal'}
- function chroma(i,id,w){let c=clothes[id];styles[i]=(c>>16&255)/255;styles[i+1]=(c>>8&255)/255;styles[i+2]=(c&255)/255;styles[i+3]=w}
- function wear(a,i){
+ const batch={mesh,cap:W,full,mid,far,data,styles,matrices,solve,wear:u.wear.value,update,mode:'normal',freeze:false,solveCount:0}
+ function update(ordered,high,time,medium=0){
+    const n=Math.min(W,ordered.length)
+    counts[0]=Math.min(n,high);counts[1]=Math.min(n-counts[0],medium);counts[2]=n-counts[0]-counts[1]
+    const matsNow=mats(batch.mode);mesh.material=matsNow
+    let triangles=0,calls=0
+    for(let j=0,end=0;j<3;j++){
+       matsNow[j].visible=counts[j]>0;matsNow[j].uniforms.block.value=end;end+=counts[j]
+       if(counts[j]){calls++;triangles+=counts[j]*costs[j]}
+    }
+    mesh.visible=n>0;mesh.count=n
+    if(n&&!batch.freeze){
+      for(let j=0;j<n;j++)solve(ordered[j],time,matrices,j,styles)
+      batch.solveCount+=n;data.needsUpdate=true;batch.wear.needsUpdate=true
+    }
+    return {near:counts[0],mid:counts[1],far:counts[2],triangles,calls}
+ }
+ batch.dispose=()=>{raw.dispose();data.dispose();batch.wear.dispose();u.marks.value.dispose();for(const k in variants)variants[k].forEach(m=>m.dispose())}
+ return batch
+}
+const ACTS={10:'idle',11:'sit',12:'give',13:'card',14:'tray',15:'talk',16:'drink',17:'work',18:'eat',19:'browse',20:'take',21:'carry',22:'inspect'}
+// 관절 계산 + 바닥 높이 + 옷 표. 그림 부품은 이 하나만 부르면 됨.
+let GROUND6=0
+function createPose(){
+ const rig=createRig()
+ function chroma(st,i,id,w){let c=clothes[id];st[i]=(c>>16&255)/255;st[i+1]=(c>>8&255)/255;st[i+2]=(c&255)/255;st[i+3]=w}
+ return function(a,time,out,i,styles){
+   rig(a,time,out,i)
+   const up=GROUND6+(a.lift6||0);if(up)for(let k=i*ROW+7,e=k+ROW;k<e;k+=12)out[k]+=up
+   a.act=a.walk>.3?'walk':ACTS[a.pose]||'idle'
+   if(!styles)return
    const o=20*i,data=a.look,w=a.draw
-   chroma(o,data[0],haircut(a));chroma(o+4,data[1],data[4]);chroma(o+8,data[8],a.build);chroma(o+12,data[9],w.blink)
+   chroma(styles,o,data[0],haircut(a));chroma(styles,o+4,data[1],data[4]);chroma(styles,o+8,data[8],a.build);chroma(styles,o+12,data[9],w.blink)
    styles[o+16]=data[2];styles[o+17]=data[3]
    styles[o+18]=(w.tote?256:0)+(w.phone?512:0)+w.sit*.25+data[10]+2*w.prop+16*data[6]+64*(data[6]===0&&w.variant>.66?(w.variant>.84?2:1):0)
    styles[o+19]=w.glance
  }
- function update({people,tiers,palette,ground=0}){
-    const n=people.length,[high,medium,f]=tiers
-    let triangles=high*full+medium*mid+f*far,calls=+(high>0)+(medium>0)+(f>0)
-    if(n>W||high+medium+f!==n)throw Error('People budget exceeded')
-    if(!u.bones.value||u.bones.value.image.data!==palette){u.bones.value?.dispose();u.bones.value=floatMap(T,palette,JOINTS*3,W)}
-    const matsNow=mats(batch.mode);mesh.material=matsNow;u.ground.value=ground
-    for(const m of matsNow){m.uniforms.bones.value=u.bones.value;m.uniforms.ground.value=ground}
-    counts[0]=high;counts[1]=medium;counts[2]=f
-    for(let j=0,end=0;j<3;j++){
-       matsNow[j].visible=counts[j]>0;matsNow[j].uniforms.block.value=end;end+=counts[j]
-    }
-    mesh.visible=n>0;mesh.count=n
-    for(let j=0;j<n;j++)wear(people[j],j)
-    if(n)u.bones.value.needsUpdate=u.wear.value.needsUpdate=true
-    return {near:high,mid:medium,far:f,triangles,calls}
- }
- batch.dispose=()=>{raw.dispose();u.bones.value?.dispose();u.wear.value.dispose();u.marks.value.dispose();for(const k in variants)variants[k].forEach(m=>m.dispose())}
- return batch
 }
 // Contact state lives on the actor, not the visible instanced mesh. Losing a draw slot
 // must never restart a stride. Coordinates are world metres until the IK pass.
@@ -1925,6 +1933,16 @@ function routing(n){
   for(let j=end;j!==start;j=parent[j])nodes.push(j)
   return nodes
  }
+ // 같은 걸음 안에서 먼저 움직인 사람과 엇갈리는 순간의 거리까지 봄(지나치며 스치는 것 막기)
+ function passing(a,x,y){
+  const h=n.bin(a.x,a.y)
+  for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q){
+   if(o===a||o.stamp!==a.stamp||dsq(o.x-x,o.y-y)>1)continue
+   const u=a.x-o.px,v=a.y-o.py,dx=x-o.x-u,dy=y-o.y-v,t=clamp(-(u*dx+v*dy)/Math.max(1e-9,dx*dx+dy*dy))
+   if(dsq(u+t*dx,v+t*dy)<.2626)return o
+  }}
+  return null
+ }
  // Doorway priority. If the straight path is blocked for a full second,
  // search behind as well as ahead and commit to a short sidestep.
  function move(a){
@@ -1992,7 +2010,7 @@ function routing(n){
    for(let i=0;i<offsets.length;i++){
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
      if(!free(x,y,.265,chair)||!free((a.x+x)*.5,(a.y+y)*.5,.261,chair))continue
-     let other=near(x,y,a,bufferRadius)
+     let other=near(x,y,a,bufferRadius)||passing(a,x,y)
      if(other){
        if(i===0&&!a.via){
         // Yield on the right for oncoming traffic. Never push a seated customer.
@@ -2024,7 +2042,7 @@ function routing(n){
 // 층 자료(P.floors[층], D[층])만 보고 돈다. 층 이름으로 갈라지는 줄은 없음.
 // The service station owns its FIFO, pager slots, staff and pass.
 // A transfer removes an ID from the source grid before it can enter the other.
-function simulation(D,P,count=420,seed=121921,audit=false){
+function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
  const random=rng32(seed),any=v=>v[Math.floor(random()*v.length)]
  const frames={},active=[],roster=[],stats={done:0,customers:new Set(),sales:0,face:0,offers:0,times:{},events:{},recent:[],transfer:{},swept:0,maxPhase:{},offices:{},passports:0,sample:[],replans:{},freeze:0,jump:0,wall:0,touch:0,over1:0,stall:0,peakWait:0,invalid:0,peakBodies:0,peakStep:0,held:0,pending:0,badId:0,visits:0}
  let time=0,acc=0,step=0,roles=0,clock=0
@@ -2147,7 +2165,12 @@ function simulation(D,P,count=420,seed=121921,audit=false){
    let s=f.pairs.find(t=>t.list.length===1&&t.list[0]!==a&&dsq(t.pair[1][0]-a.x,t.pair[1][1]-a.y)<310)
    if(!s)s=f.pairs.find(t=>!t.list.length&&dsq(t.pair[0][0]-a.x,t.pair[0][1]-a.y)<260)
    if(!s)return false
-   a.pair=s;go(a,'meet',s.pair[s.list.length]);s.list.push(a);return true
+   a.pair=s;go(a,'meet',s.pair[s.list.length]);s.list.push(a)
+   if(f.p.auto&&s.list.length===1){// 가까이서 거니는 사람을 불러 둘이 이야기
+     const b=active.find(b=>b.f===f&&b!==a&&b.role==='guest'&&(b.state==='stroll'||b.state==='view')&&!b.pair&&dsq(b.x-s.pair[1][0],b.y-s.pair[1][1])<200)
+     if(b){release(b);b.record=null;b.pair=s;go(b,'meet',s.pair[1]);s.list.push(b)}
+   }
+   return true
  }
  function queue(a,force,list=a.f.shops){
    if(P.schedule==='day'&&((P.open+time*minute)%1440<P.open||(P.open+time*minute)%1440>=P.last))return false
@@ -2263,7 +2286,6 @@ function simulation(D,P,count=420,seed=121921,audit=false){
  function ride(a){
    let f=a.f,q=a.slot,to=q.type!=='main'&&Object.keys(frames).find(k=>k!==f.key),main=!to
    a.transit={from:f.key,port:q.id,type:q.type,to:to||f.key,id:a.id}
-   a.ride6=q.ride?{key:f.key,path:q.ride,at:time}:null
    release(a);f.nav.remove(a);f.total--;a.floor=main?'OUT':'MOVE';a.f=null
    stop(a,main?'outside':'ride',10,gTime(main?'outside':'ride'))
    inc(stats.events,'depart_'+q.type)
@@ -2315,6 +2337,68 @@ function simulation(D,P,count=420,seed=121921,audit=false){
    }
    walk(a)
  }
+ // ── 승강기·에스컬레이터 타고 내리기. 자리표의 path = 걷는 점들 [x,z,높이], still = 그 점부터 서서 실려 감.
+ // 승강기는 게임의 진짜 칸(lift.open/call)이 문을 열었을 때만 탄다. 화면 없는 검사에서는 4초 뒤 열리는 칸으로 대신함.
+ const demo={},riders=new Set()
+ lift=lift||{open:id=>time>=demo[id]&&time<demo[id]+4.6?1:0,call:id=>{if(!(demo[id]>time-6))demo[id]=time+4}}
+ function doorway(q){// 방금 열린 문인가
+   const o=lift.open(q.id)
+   if(o>.95){if(q.openAt==null)q.openAt=time}else q.openAt=null
+   if(!(o>0)&&!(q.callAt>time-9)){q.callAt=time;lift.call(q.id)}
+   return q.openAt!=null&&time-q.openAt<1.2&&!q.rider
+ }
+ function waitRide(a){stop(a,'liftWait',a.hasBag?21:10);a.due=time+60}
+ function path6(pts){let l=[0];for(let i=1;i<pts.length;i++)l.push(l[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]));return l}
+ function board(a,q,out){
+   const pts=q.path,l=path6(pts)
+   a.ride6={key:a.f?a.f.key:q.f.key,q:0,pts,l,still:q.still??99,port:q,out}
+   if(out){release(a);a.f.nav.remove(a);a.f.total--;a.floor='OUT';a.transit={from:a.f.key,to:a.f.key,port:q.id,type:q.type,id:a.id};a.f=null;inc(stats.events,'depart_'+q.type)}
+   else{const p=pts[0],h=Math.atan2(pts[1][0]-p[0],pts[1][1]-p[1]);a.x=a.px=a.rx=p[0];a.y=a.py=a.ry=p[1];a.a=a.pa=a.ra=h;a.motion4=null;a.foot=a.four=a.actor4=null;a.walk=0;a.pose=10}
+   a.lift6=pts[0][2];a.state=out?'rideOut':'rideIn';a.goal=null;a.due=Infinity;a.sit4=0;a.free5=a.fold5=a.exit5=a.back5=a.turn5=a.offer5=0;a.target=null;a.blend=1
+   q.rider=a;riders.add(a)
+ }
+ function comeIn(a){// 다음 손님: 승강기나 에스컬레이터로 들어옴
+   const f=frames[a.transit.to];let k=f.moves.filter(q=>q.into&&q.path&&!q.rider&&!q.booked&&!(q.pair&&f.moves.some(o=>o.id===q.id&&o.owner)))
+   if(!k.length){a.due=time+1;return}
+   const q=k[~~(random()*k.length)];q.booked=a;a.port6=q
+   dress(a,'guest','A',random);a.body6=null;a.hasBag=false;a.chain=0
+   stop(a,'liftIn',10);a.due=time+45
+ }
+ function rideTick(a){
+   if(a.state==='liftWait'){const q=a.slot;if(q.type==='elevator'?doorway(q):!q.rider)board(a,q,true)}
+   else if(a.state==='liftIn'){const q=a.port6;if(q.type==='elevator'?doorway(q):!q.rider){q.booked=null;board(a,q,false)}}
+ }
+ function rideStep(a,dt){
+   const r=a.ride6,n=r.pts.length;let i=0;while(i<n-2&&r.q>=r.l[i+1])i++
+   const last=r.l[n-1]
+   const walking=r.out?i<r.still:i>=(r.port.stillIn??0)
+   const v=walking?Math.min(1.12,a.speed):.427,q0=r.q
+   if(!r.done)r.q=Math.min(last,r.q+v*dt)
+   i=0;while(i<n-2&&r.q>r.l[i+1])i++
+   const u=(r.q-r.l[i])/Math.max(1e-6,r.l[i+1]-r.l[i]),A=r.pts[i],B=r.pts[i+1],x=lerp(A[0],B[0],u),z=lerp(A[1],B[1],u),face=Math.atan2(B[0]-A[0],B[1]-A[1])
+   a.lift6=lerp(A[2],B[2],u)
+   a.pa=a.a=face
+   if(walking&&r.q>q0){const s=v*STEP;a.px=x-Math.sin(face)*s;a.py=z-Math.cos(face)*s;a.x=x;a.y=z;a.goal=[B[0],B[1],face,-1]
+     updateMotion(a,x,z,dt,1,clock)}
+   else{// 실려 감: 발까지 통째로 옮김
+     const dx=x-a.x,dz=z-a.y;a.x=a.px=x;a.y=a.py=z;a.rx+=dx;a.ry+=dz;a.goal=null
+     if(a.foot)for(const f of a.foot){f.x+=dx;f.y+=dz}
+     if(a.four){a.four.sx+=dx;a.four.tx+=dx;a.four.sz+=dz;a.four.tz+=dz}
+     updateMotion(a,x,z,dt,1,clock)
+   }
+   if(r.port.rider===a&&r.q>1.25)r.port.rider=null
+   if(r.q>=last-1e-6)r.done=true
+ }
+ function rideDone(a){
+   const r=a.ride6,q=r.port
+   if(r.out){riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null;stop(a,'outside',10,gTime('outside'));return}
+   const f=q.f,p=q.into
+   if(f.nav.near(p[0],p[1],null,.62))return
+   riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null
+   const keep=[a.rx,a.ry,a.ra,a.motion4,a.foot,a.four,a.actor4,a.walk]
+   spawn(a,f,p);[a.rx,a.ry,a.ra,a.motion4,a.foot,a.four,a.actor4,a.walk]=keep;a.a=a.pa=p[2]
+   inc(stats.transfer,'in '+q.type);a.transit=null;decide(a,'arrive')
+ }
  function decide(a,why){
    release(a)
    if(a.f.p.auto)return plan(a,why)
@@ -2346,7 +2430,7 @@ function simulation(D,P,count=420,seed=121921,audit=false){
      if(random()<.34)requestService(a,'serve');break
     case 'return':if(a.rack.fifo[0]===a)timed(a,'giveBack',14);else stop(a,'rackWait',14);break
     case 'meet':
-     stop(a,'waitPair',10,11)
+     stop(a,'waitPair',10,a.f.p.auto?30:11)
      if(a.pair.list.length===2&&a.pair.list.every(v=>v.state==='waitPair')){
        let [u,v]=a.pair.list,dt=gTime('chat')
        for(let m of [u,v]){stop(m,'chat',15,dt);m.record='chat'}
@@ -2356,7 +2440,7 @@ function simulation(D,P,count=420,seed=121921,audit=false){
     case 'toBench':timed(a,'sit',11);break
     case 'fitting':timed(a,'consult',11,a.slot.agent);break
     case 'stroll':timed(a,'view',10);break
-    case 'gate':ride(a);break
+    case 'gate':if(a.slot.path)waitRide(a);else ride(a);break
     case 'serverWalk':{
      let k=a.job.kind
      if(k==='serve'&&roster[a.job.for-1].state!=='eat')return serverTick(a)
@@ -2379,7 +2463,10 @@ function simulation(D,P,count=420,seed=121921,audit=false){
    let s=a.s,k=a.state
    if(a.record===k){record(k,time-a.since);a.record=null}
    inc(stats.events,k)
+   if(k==='outside'&&frames[a.transit.to].moves.some(q=>q.path))return comeIn(a)
    if(k==='ride'||k==='outside')return enter(a)
+   if(k==='liftWait'){inc(stats.replans,'승강기 안 옴');release(a);return walk(a)}
+   if(k==='liftIn'){inc(stats.replans,'승강기 안 옴');a.port6.booked=null;return comeIn(a)}
    if(a.role==='server')return serverTick(a)
    if(a.role!=='guest')return idleStaff(a)
    switch(k){
@@ -2400,7 +2487,7 @@ function simulation(D,P,count=420,seed=121921,audit=false){
  // A changed intention releases its resources. Log these separately from stalls.
  function retry(a){
    let k=a.state,s=a.s
-   inc(stats.replans,k)
+   inc(stats.replans,k);if(audit===2)console.log('다시 정함',k,a.goal.slice(0,2),a.x.toFixed(2),a.y.toFixed(2),a.chair,a.slot?.id||'',a.blocked,a.frozen)
    if(k==='approach'){s.approach--;a.s=null;a.chain=0}
    if(k==='queue'){s.fifo=s.fifo.filter(b=>b!==a);nextInLine(s);a.s=null;a.chain=0}
    if(k==='meet')split(a)
@@ -2420,7 +2507,8 @@ function simulation(D,P,count=420,seed=121921,audit=false){
  function tick(){
    time=(++step)*STEP
    for(let a of active){
-    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair
+    if(a.ride6)continue
+    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step
     if(a.goal){
       if(a.state==='findBell'&&a.blocked>.375&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.1225||a.state==='approach'&&dsq(a.x-a.goal[0],a.y-a.goal[1])<7.84||a.f.route.move(a))arrive(a)
       else{
@@ -2429,7 +2517,9 @@ function simulation(D,P,count=420,seed=121921,audit=false){
         if(a.blocked>6.75||a.frozen>3.25)retry(a)
       }
     }else if(a.due<=time)finished(a)
+    else if(a.state==='liftWait'||a.state==='liftIn')rideTick(a)
    }
+   for(const a of riders)if(a.ride6.done)rideDone(a)
    for(let f of Object.values(frames)){
     for(let o of f.shops)lineTick(o)
     if(f.returns.length)dispatch(f)
@@ -2456,7 +2546,7 @@ function simulation(D,P,count=420,seed=121921,audit=false){
           if(a===o||dsq(a.x-o.x,a.y-o.y)>.67)continue
           const x=a.px-o.px,y=a.py-o.py,dx=a.x-o.x-x,dy=a.y-o.y-y
           let t=clamp(-(x*dx+y*dy)/Math.max(1e-9,dx*dx+dy*dy))
-          if(dsq(x+t*dx,y+t*dy)<.25){if(stats.swept<2)console.log('sweep',a.id,o.id,a.state,o.state,Math.hypot(x,y),Math.hypot(a.x-o.x,a.y-o.y));stats.swept++}
+          if(dsq(x+t*dx,y+t*dy)<.25){if(stats.swept<2)audit===2&&console.log('sweep',a.id,o.id,a.state,o.state,Math.hypot(x,y),Math.hypot(a.x-o.x,a.y-o.y));stats.swept++}
          }
        }
      }
@@ -2632,6 +2722,7 @@ function simulation(D,P,count=420,seed=121921,audit=false){
    acc+=dt
    while(acc>=STEP){tick();acc-=STEP}
    clock=Math.max(0,time+acc-STEP)
+   for(const a of riders)rideStep(a,dt)
    if(draw&&frames[key])interpolate(frames[key],dt,acc/STEP)
  }
  function report(){
@@ -2641,93 +2732,87 @@ function simulation(D,P,count=420,seed=121921,audit=false){
  return {frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
 }
 
-// 움직임 계산(simulation) → 자세 계산(createRig) → 그림 부품(batch) 셋을 잇는 곳.
-// batch 는 makeBatch(T,cap) 로 바꿔 끼운다. 규격은 render.js 의 personBatch 위 글.
-const ACTS={10:'idle',11:'sit',12:'give',13:'card',14:'tray',15:'talk',16:'drink',17:'work',18:'eat',19:'browse',20:'take',21:'carry',22:'inspect'}
-function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=96,seed=121921,ground=0}={}){
+// 움직임 계산(simulation) → 그림 부품(batch: 안에서 관절 계산을 부름) 을 잇는 곳. batch 는 makeBatch 로 바꿔 끼움. 규격은 render.js.
+function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=121921,ground=0,lift=null}={}){
  let floor=Object.keys(P.floors)[0],sim,publicList=[],more={visible:0}
- const batch=makeBatch(T,cap),palette=new Float32Array(ROW*batch.cap),solve=createRig()
- const leases=new Map(),lod=new Map()
- let lastFloor=''
- const control={cap:4,mid:28,locked:null,latest:[],hide:false,focus:null}
- const viewPos=new T.Vector3(),scene=new T.Scene(),projection=new T.Matrix4(),frustum=new T.Frustum(),test=new T.Sphere(new T.Vector3(),1.25)
- scene.add(batch.mesh)
+ const batch=makeBatch(T,cap),limit=batch.cap||40
+ // 모양 단계는 화면에 보이는 크기로만 고른다(들어갈 때·나올 때 문턱이 달라 경계에서 안 깜빡임).
+ const lod=new Map(),STEP2=[240,280],STEP1=[80,96]
+ const control={budget:16e4,drop:0,locked:null,latest:[],hide:false}
+ const scene=new T.Scene(),projection=new T.Matrix4(),frustum=new T.Frustum(),test=new T.Sphere(new T.Vector3(),1.25),viewPos=new T.Vector3()
+ let lastFloor='',level=0
+ scene.add(batch.mesh);GROUND6=ground
  const ready=Promise.resolve().then(()=>{
-    sim=simulation(D,P,count,seed)
+    sim=simulation(D,P,count,seed,false,lift)
     publicList=sim.roster.map(a=>({id:a.id,role:a.role,shop:a.shop||null,get floor(){return a.floor},get state(){return a.state},get x(){return a.f===sim.frames[floor]?a.rx:null},get z(){return a.f===sim.frames[floor]?a.ry:null}}))
     sim.advance(0)
     routeWarmup(sim)
  })
  function onFloor(id=floor){floor=id==='F1'?'1F':id;if(sim)sim.advance(0,floor);return floor}
  function advance(dt){if(sim)sim.advance(dt,floor)}
+ const grade=(px,prev)=>px>=STEP2[prev===2?0:1]?2:px>=STEP1[prev>0?0:1]?1:0
  function paint(renderer,camera,filter=null){
    if(!sim)return
-   const begin=performance.now(),here=sim.frames[floor],ordered=[]
+   const begin=performance.now(),here=sim.frames[floor];let ordered=[]
    camera.updateMatrixWorld()
    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
-   if(lastFloor!==floor){leases.clear();lod.clear();lastFloor=floor}
+   if(lastFloor!==floor){lod.clear();control.drop=0;lastFloor=floor}
    const logicalH=renderer.domElement.clientHeight||renderer.domElement.height/renderer.getPixelRatio()
-   // 원근 없는 카메라(게임)는 거리로 나누지 않는다. 화면 높이 1 m 가 몇 픽셀인지가 그대로 크기.
-   const e=camera.projectionMatrix.elements,ortho=e[15]===1,focal=.5*logicalH*e[5],now=sim.clock
+   // 게임 카메라는 원근이 없음: 거리로 나누지 않고, 키 1.72 m 가 몇 픽셀인지 하나로 모두 같은 단계.
+   const e=camera.projectionMatrix.elements,ortho=e[15]===1,focal=.5*logicalH*e[5]
+   if(ortho)level=grade(1.72*focal,level)
    if(here)for(const a of sim.active){
       if(a.f!==here&&a.ride6?.key!==floor||filter&&!filter(a))continue
       test.center.set(a.rx,.88+(a.lift6||0),a.ry)
       if(!frustum.intersectsSphere(test))continue
-      const h=leases.get(a.id),prev=lod.get(a.id)??0
-      a.hold=h&&now<h.until&&prev===h.tier?h.tier:-1
-      const z=ortho?1:-viewPos.copy(test.center).applyMatrix4(camera.matrixWorldInverse).z
-      const px=1.72*focal*a.stature/Math.max(.1,z)
-      a.screenHeight=px
-      a.rank=(a.id===control.focus?1e6:px)*(prev===2?1.2:1)
-      if(ortho){// 다 같은 크기라 화면 가운데 사람부터 가까운 모양
-        viewPos.copy(test.center).applyMatrix4(projection);a.rank*=1.5-Math.min(1,Math.hypot(viewPos.x,viewPos.y)*.5)
-      }
-      a.tier=px>=(prev===2?240:280)?2:px>=(prev>0?80:96)?1:0
-      if(a.hold===2){a.tier=2;a.rank+=1e7}
-      if(a.hold===1&&a.tier===2)a.tier=1
+      if(ortho){a.tier=level;a.screenHeight=1.72*focal}
+      else{const z=-viewPos.copy(test.center).applyMatrix4(camera.matrixWorldInverse).z;a.screenHeight=1.72*focal/Math.max(.1,z);a.tier=grade(a.screenHeight,lod.get(a.id)??0);lod.set(a.id,a.tier)}
       ordered.push(a)
    }
-   if(control.locked)ordered.splice(0,Infinity,...control.locked)
-   if(control.hide)ordered.length=0
-   ordered.sort((a,b)=>b.rank-a.rank||a.id-b.id)
-   if(ordered.length>batch.cap)ordered.length=batch.cap
+   if(control.locked)ordered=control.locked.slice()
+   if(control.hide)ordered=[]
+   // 세모 예산: 넘치면 모두 같이 한 단계 거칠게(넉넉해질 때까지 유지), 그래도 넘치면 보이는 사람 수를 줄임. 오류는 안 냄.
+   const cost=batch.costs?.()||[batch.full,batch.mid,batch.far],sum=d=>ordered.reduce((n,a)=>n+cost[2-Math.max(0,a.tier-d)],0)
+   while(control.drop<2&&sum(control.drop)>control.budget)control.drop++
+   while(control.drop>0&&sum(control.drop-1)<control.budget*.75)control.drop--
    const tiers=[0,0,0]
-   for(const a of ordered){
-     if(a.tier===2&&tiers[0]>=control.cap)a.tier=1
-     if(a.tier===1&&tiers[1]>=control.mid)a.tier=0
-     tiers[2-a.tier]++
-   }
-   ordered.sort((a,b)=>b.tier-a.tier||b.rank-a.rank||a.id-b.id)
-   for(const a of ordered){const prev=lod.get(a.id);if(prev!==a.tier&&(prev===2||a.tier===2))leases.set(a.id,{tier:a.tier,until:now+1.5-1e-8})}
-   lod.clear();for(const a of ordered)lod.set(a.id,a.tier)
+   ordered.sort((a,b)=>b.tier-a.tier||a.id-b.id)
+   let used=0,n=0
+   for(const a of ordered){a.tier=Math.max(0,a.tier-control.drop);used+=cost[2-a.tier];if(used>control.budget||n>=limit)break;tiers[2-a.tier]++;n++}
+   ordered.length=n
    control.latest=ordered
-   for(let i=0;i<ordered.length;i++){const a=ordered[i];solve(a,sim.clock,palette,i);if(a.lift6)for(let j=0;j<JOINTS;j++)palette[i*ROW+j*12+7]+=a.lift6;a.act=a.walk>.3?'walk':ACTS[a.pose]||'idle'}
-   const info=batch.update({people:ordered,tiers,palette,time:sim.clock,ground})
-   const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset,target=renderer.getRenderTarget()
+   const info=batch.update(ordered,tiers[0],sim.clock,tiers[1])
+   const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset
    renderer.autoClear=false;renderer.info.autoReset=false
    renderer.render(scene,camera)
    renderer.autoClear=auto;renderer.info.autoReset=reset
-   more={...info,prep,drawn:ordered.length,visible:here?.total||0}
+   more={...info,prep,drawn:n,visible:here?.total||0}
  }
  function stats(){return {...more,floor,time:sim?.clock||0,guests:count,staff:sim?.roles,meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
  const api={ready,onFloor,advance,get roster(){return publicList},stats}
- return {api,paint,control,scene,palette,dispose(){batch.dispose?.()},resetLOD(){lod.clear();leases.clear()},get sim(){return sim},batch}
+ return {api,paint,control,scene,dispose(){batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
 }
 
-// 게임(a26)에 끼우는 곳. ?people=1 일 때만 이 묶음을 받는다(&n=손님 수, 기본 32).
+// 게임(a26)에 끼우는 곳. ?people=1 일 때만 이 묶음을 받는다(&n=손님 수, 기본 60).
 // packs/people.js 의 빈 Life20 자리에 들어가고, 주차장 차가 쓰는 adapter·garage 는 그대로 둔다.
 ;(function(G,T){
  const life=G.Life20,flags=new URLSearchParams(location.search)
  if(!life||life.engine6||flags.get('people')!=='1')return
- const rooms=new Map(),CAP=96
+ const rooms=new Map(),CAP=CAP6
  let live=null,off=false
  function fail(e){off=true;live=null;console.warn('[사람] 껐습니다:',e&&e.stack||e)}// 사람만 꺼지고 백화점은 그대로
+ // 게임의 진짜 승강기 칸: 이 층에서 문이 얼마나 열렸나 · 부르기
+ function cars(key){
+  const all=G.lifts18?.survey?.(key),at=all?all.heights[all.index]:0
+  const car=id=>G.B5?.lifts18?.cars?.[id]
+  return {open:id=>car(id)?.bays?.[at]?.open||0,call:id=>{const c=car(id);if(c?.call&&!(c.bays?.[at]?.open>0))c.call(at)}}
+ }
  function open(key){
   const q=G.PEOPLE_FLOOR?.[key];if(!q)return null
   let e=rooms.get(key);if(e)return e
   const staff=q.F.counters.reduce((n,c)=>n+1+ +!!c.chef+ +!!c.server,0)+q.F.desks.length
-  const want=Math.round(Number(flags.get('n'))||32),guests=Math.max(1,Math.min(CAP-staff,want))
-  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{cap:CAP,ground:q.ground,makeBatch:G.PEOPLE_BATCH||personBatch})
+  const want=Math.round(Number(flags.get('n'))||60),guests=Math.max(1,Math.min(CAP-staff,want))
+  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{cap:CAP,ground:q.ground,lift:cars(key),makeBatch:G.PEOPLE_BATCH||personBatch})
   e.key=key;e.api.ready.then(()=>{e.on=true},fail)
   for(const [k,old] of rooms){old.dispose();rooms.delete(k)}// 층 하나만 들고 있음
   rooms.set(key,e);return e

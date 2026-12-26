@@ -4,7 +4,6 @@ const vertexPerson=`
 precision highp float;
 uniform sampler2D bones;
 uniform sampler2D wear;
-uniform float ground;
 #define wardrobe(n) texture2D(wear,vec2((n+.5)/5.,(row+.5)/ROWS))
 uniform float block;
 attribute float rid;
@@ -200,7 +199,6 @@ void main(){
     vec3 other,M;transform(j2,row,p2,n,other,M);
     world=mix(world,other,w);N=normalize(mix(N,M,w));
  }
- world.y+=ground;
  gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
  ink=vec3((vec2(mod(cell,4.),floor(cell*.25))+clamp(uv,.023,.977))*.25,mask);
  base=c;aux=second;
