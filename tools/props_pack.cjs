@@ -4,7 +4,7 @@
    바퀴처럼 따로 도는 부품(이름 wheel_*)은 조각으로 나눠 축 자리를 남김. */
 const fs=require('fs'),path=require('path'),zlib=require('zlib'),{execFileSync}=require('child_process')
 const [out,...dirs]=process.argv.slice(2);if(!dirs.length){console.log('쓰기: node tools/props_pack.cjs <결과.js> <폴더…>');process.exit(2)}
-const RANGE=1.2,V=[],I=[],items={};let atlas=null,worst=0
+const RANGE=1.5,V=[],I=[],items={};let atlas=null,worst=0
 const mul=(q,v)=>{const [x,y,z,w]=q,[a,b,c]=v,t=[2*(y*c-z*b),2*(z*a-x*c),2*(x*b-y*a)];return [a+w*t[0]+y*t[2]-z*t[1],b+w*t[1]+z*t[0]-x*t[2],c+w*t[2]+x*t[1]-y*t[0]]}
 const qm=(a,b)=>[a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],a[3]*b[1]-a[0]*b[2]+a[1]*b[3]+a[2]*b[0],a[3]*b[2]+a[0]*b[1]-a[1]*b[0]+a[2]*b[3],a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]]
 const oct=n=>{const l=Math.abs(n[0])+Math.abs(n[1])+Math.abs(n[2])||1;let x=n[0]/l,y=n[1]/l;if(n[2]<0)[x,y]=[(1-Math.abs(y))*(x<0?-1:1),(1-Math.abs(x))*(y<0?-1:1)];return [x,y].map(v=>Math.round((v*.5+.5)*255))}

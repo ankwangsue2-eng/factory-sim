@@ -9,7 +9,7 @@ const STEPS=[ // forward / stride, lift in m, shoe pitch, hip height change, sho
  [-.272,.048,-.43,-.004,.332],[-.134,.068,-.26,.011,.138],
  [.082,.057,-.04,.011,-.124],[.218,.034,.126,-.004,-.315]
 ]
-const poses=STEPS.map(([z,h,r,y,a])=>[[z,h,r,y],[-a*.68,.187+Math.max(-a,0)*.345,.090,0],[a*.68,.187+Math.max(a,0)*.345,.090,0],[.033,a*.147,0,0]])
+const poses=STEPS.map(([z,h,r,y,a])=>[[z,h,r,y],[-a*.52+.09,.10+Math.max(-a,0)*.60,.090,0],[a*.52+.09,.10+Math.max(a,0)*.60,.090,0],[.033,a*.147,0,0]])
 // Pre-sample periodic cubic tangents for the swing, spine and arms.
 // Grounded coordinates are solved separately. Height is bounded at adjacent keys.
 const STEPTABLE=(()=>{
