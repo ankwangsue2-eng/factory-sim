@@ -9,6 +9,8 @@ function routing(n){
  function anchor(p){
   if(p.node===undefined){
    p.node=nearest(p[0],p[1],1.25,p[3],p[3]>=0?.18:0)
+   // 딱 맞게 닿는 길이 없으면 가장 가까운 길까지만 감. 전에는 여기서 멈춰 그 층 사람이 모두 꺼졌음(지하 1층)
+   if(p.node<0){n.lost=(n.lost||0)+1;let e=9;for(let i=0;i<n.N;i++){const d=dsq(X[i]-p[0],Y[i]-p[1]);if(d<e){e=d;p.node=i}}}
    if(p.node<0)throw Error('No approach '+p)
   }
   return p.node
@@ -173,7 +175,7 @@ function routing(n){
    // 넓은 길에서는 사람마다 다르게 조금씩 오른쪽으로 비켜 걸음(한 줄로 행진하지 않고, 마주 오는 사람과 갈라짐)
    if(!doDirect&&!a.via&&dist>2.2&&a.lane6){const lane=a.door9?Math.max(.3,a.lane6):a.lane6/* 입구에서는 모두 오른쪽으로 비켜 걸음 */;const w=b,ox=a.x-Math.cos(w)*lane+Math.sin(w)*1.1,oy=a.y+Math.sin(w)*lane+Math.cos(w)*1.1;if(free(ox,oy,.42)&&line(a.x,a.y,ox,oy,.3,chair))b=Math.atan2(ox-a.x,oy-a.y)}
    // 비켜 서다가 남의 화장실 입구로 들어서지 않음
-   const own6=n.privy[goal],shy6=(x,y)=>{const k=ids[grid(x,y)];return k>=0&&n.privy[k]>0&&n.privy[k]!==own6&&!n.privy[c]}
+   const own6=n.privy[goal],shy6=(x,y)=>{const k=ids[grid(x,y)];if(n.privy[c]&&n.privyAt(a.x,a.y))return false;if(k>=0)return n.privy[k]>0&&n.privy[k]!==own6;const w=n.privyAt(x,y);return !!w&&' FMAN'.indexOf(w)!==own6}
    let nextX=a.x,nextY=a.y,scale=high
    let side=a.side;{const o=arc(a.a-b);if(Math.abs(o)>.3&&Math.abs(o)<2.6)side=o<0?-1:1}// 이미 튼 쪽으로 마저 비켜 감(좌우로 까딱거리지 않게)
    if(a.yielding>0){a.yielding--;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}

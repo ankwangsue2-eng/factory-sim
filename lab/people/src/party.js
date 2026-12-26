@@ -88,7 +88,7 @@ function createParty29(f,count,make,seed,kids=false){
          if(o.path6&&d>sq(u-rx,v-ry)+1e-5)continue // 정해진 길로 오는 사람(영화관·마당)에게서 멀어지는 걸음
          // 카트가 옆에 세워져 완충 간격 안에서 시작한 경우. 오래 막혔을 때만
          // 실제 접촉은 없고 선분 전체에서 거리가 계속 증가하는 한 걸음을 허용.
-         if(a.jam29<=210||!(o.ghost||o.cart7)||s<=rx*rx+ry*ry||
+         if(a.jam29<=120||!(o.ghost||o.cart7)||s<=rx*rx+ry*ry||
             sq(u-rx,v-ry)<(o.ghost?(o.still7?.16:.185):.25))return false
        }
        if(o.tray&&sq(u-.34*sin(o.a),v-.34*cos(o.a))<.44*.44)return false
@@ -285,7 +285,7 @@ function createParty29(f,count,make,seed,kids=false){
        else a.jam29++
        // 일행 전체가 좁은 모서리에서 서로의 출구를 막으면 같은 쪽으로
        // 한 줄씩 빼 낸다. 마지막에도 drift의 벽·사람·간격 검사를 거친다.
-       if(a.jam29>210&&a.jam29%12===7){
+       if(a.jam29>120&&a.jam29%12===7){
          let best=0,heading=0
          for(let j=0;j<32;j++){
            const w=j*PI/16,dx=.1*sin(w),dy=.1*cos(w)
@@ -301,7 +301,7 @@ function createParty29(f,count,make,seed,kids=false){
            b.escape29=heading;b.evade29=frame+10
          }
        }
-       if(a.jam29<=210&&g.rest<=frame&&((a.jam29>27&&a.jam29%12===4)||a.jam29>79&&a.jam29%7===1)){
+       if(a.jam29<=120&&g.rest<=frame&&((a.jam29>27&&a.jam29%12===4)||a.jam29>79&&a.jam29%7===1)){
          escape(a);g.until=0;g.rest=0
          if(a.jam29>47){
            const h=bin(a.x,a.y)

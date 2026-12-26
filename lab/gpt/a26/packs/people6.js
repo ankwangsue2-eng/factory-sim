@@ -5332,6 +5332,8 @@ function routing(n){
  function anchor(p){
   if(p.node===undefined){
    p.node=nearest(p[0],p[1],1.25,p[3],p[3]>=0?.18:0)
+   // 딱 맞게 닿는 길이 없으면 가장 가까운 길까지만 감. 전에는 여기서 멈춰 그 층 사람이 모두 꺼졌음(지하 1층)
+   if(p.node<0){n.lost=(n.lost||0)+1;let e=9;for(let i=0;i<n.N;i++){const d=dsq(X[i]-p[0],Y[i]-p[1]);if(d<e){e=d;p.node=i}}}
    if(p.node<0)throw Error('No approach '+p)
   }
   return p.node
@@ -5496,7 +5498,7 @@ function routing(n){
    // 넓은 길에서는 사람마다 다르게 조금씩 오른쪽으로 비켜 걸음(한 줄로 행진하지 않고, 마주 오는 사람과 갈라짐)
    if(!doDirect&&!a.via&&dist>2.2&&a.lane6){const lane=a.door9?Math.max(.3,a.lane6):a.lane6/* 입구에서는 모두 오른쪽으로 비켜 걸음 */;const w=b,ox=a.x-Math.cos(w)*lane+Math.sin(w)*1.1,oy=a.y+Math.sin(w)*lane+Math.cos(w)*1.1;if(free(ox,oy,.42)&&line(a.x,a.y,ox,oy,.3,chair))b=Math.atan2(ox-a.x,oy-a.y)}
    // 비켜 서다가 남의 화장실 입구로 들어서지 않음
-   const own6=n.privy[goal],shy6=(x,y)=>{const k=ids[grid(x,y)];return k>=0&&n.privy[k]>0&&n.privy[k]!==own6&&!n.privy[c]}
+   const own6=n.privy[goal],shy6=(x,y)=>{const k=ids[grid(x,y)];if(n.privy[c]&&n.privyAt(a.x,a.y))return false;if(k>=0)return n.privy[k]>0&&n.privy[k]!==own6;const w=n.privyAt(x,y);return !!w&&' FMAN'.indexOf(w)!==own6}
    let nextX=a.x,nextY=a.y,scale=high
    let side=a.side;{const o=arc(a.a-b);if(Math.abs(o)>.3&&Math.abs(o)<2.6)side=o<0?-1:1}// 이미 튼 쪽으로 마저 비켜 감(좌우로 까딱거리지 않게)
    if(a.yielding>0){a.yielding--;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}
@@ -5746,7 +5748,7 @@ function createParty29(f,count,make,seed,kids=false){
          if(o.path6&&d>sq(u-rx,v-ry)+1e-5)continue // 정해진 길로 오는 사람(영화관·마당)에게서 멀어지는 걸음
          // 카트가 옆에 세워져 완충 간격 안에서 시작한 경우. 오래 막혔을 때만
          // 실제 접촉은 없고 선분 전체에서 거리가 계속 증가하는 한 걸음을 허용.
-         if(a.jam29<=210||!(o.ghost||o.cart7)||s<=rx*rx+ry*ry||
+         if(a.jam29<=120||!(o.ghost||o.cart7)||s<=rx*rx+ry*ry||
             sq(u-rx,v-ry)<(o.ghost?(o.still7?.16:.185):.25))return false
        }
        if(o.tray&&sq(u-.34*sin(o.a),v-.34*cos(o.a))<.44*.44)return false
@@ -5943,7 +5945,7 @@ function createParty29(f,count,make,seed,kids=false){
        else a.jam29++
        // 일행 전체가 좁은 모서리에서 서로의 출구를 막으면 같은 쪽으로
        // 한 줄씩 빼 낸다. 마지막에도 drift의 벽·사람·간격 검사를 거친다.
-       if(a.jam29>210&&a.jam29%12===7){
+       if(a.jam29>120&&a.jam29%12===7){
          let best=0,heading=0
          for(let j=0;j<32;j++){
            const w=j*PI/16,dx=.1*sin(w),dy=.1*cos(w)
@@ -5959,7 +5961,7 @@ function createParty29(f,count,make,seed,kids=false){
            b.escape29=heading;b.evade29=frame+10
          }
        }
-       if(a.jam29<=210&&g.rest<=frame&&((a.jam29>27&&a.jam29%12===4)||a.jam29>79&&a.jam29%7===1)){
+       if(a.jam29<=120&&g.rest<=frame&&((a.jam29>27&&a.jam29%12===4)||a.jam29>79&&a.jam29%7===1)){
          escape(a);g.until=0;g.rest=0
          if(a.jam29>47){
            const h=bin(a.x,a.y)
