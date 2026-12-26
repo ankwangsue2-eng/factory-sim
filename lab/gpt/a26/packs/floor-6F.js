@@ -4691,7 +4691,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    const level=3
    let k=o.id*4+step,item=memo.get(k)
    if(item)return item
-   Q=step?steps26[step]/3120*.55:0
+   Q=step?steps26[step]/3120*.55*(step>1?1.6:1):0
    axis=o.e
    V=[];I=[]
    let {x,y,l,d,z,t,main:C,stand,side,deck,rn,parts}=o
