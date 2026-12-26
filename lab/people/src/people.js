@@ -31,12 +31,9 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
     if(family)batch.loaded?.then(()=>{for(const f of Object.values(sim.frames))for(const g of f.family6?.groups||[]){if(g.plan.hand)globalThis.PLAY6?.start([g.lead,g.kids[0]],'holdHands',sim.clock);if(g.plan.pram)globalThis.PETS6?.push(g.lead);if(g.plan.belt)globalThis.PETS6?.wear(g.lead)}})
  })
  function onFloor(id=floor){floor=id==='F1'?'1F':id;if(sim)sim.advance(0,floor);return floor}
- // 1층 매점 안쪽 직원: 음료를 만드는 동안 한 손에 컵(전에는 빈손을 상판 위에 띄워 둠). 건네는 컵은 따로 있음
- let bar6=null
- function barista(){bar6??=sim.roster.filter(a=>a.role==='chef'&&a.station?.takeout);for(const a of bar6){const q=a.carry6?.[0]||(a.carry6=[{kind:a.id%2?'A07_coffee':'A08_iced',how:'cup',side:1,own6:1}])[0];q.off=a.state!=='cook'}}
  function advance(dt){
    if(!sim)return
-   sim.advance(dt,floor);hall?.hands(sim.clock);if(props)barista()
+   sim.advance(dt,floor);hall?.hands(sim.clock)
    if(!touch)return
    const t=sim.clock;touch.advance(t)
    if(t-(advance.t||0)>4){advance.t=t;for(const s of touch.needs(t,45))touch.fill(s)}// 빈자리는 45초 뒤 채워짐(채우는 직원은 다음 단계)
