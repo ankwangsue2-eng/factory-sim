@@ -17,7 +17,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  let lastFloor='',level=0
  scene.add(batch.mesh);if(props){scene.add(props.mesh);props.ground=ground};if(foods)scene.add(foods.mesh);GROUND6=ground
  const ready=Promise.resolve().then(()=>{
-    sim=simulation(D,P,count,seed,false,lift,bodies,{touch,can:s=>!view||view.can(s),food:hall,carry,ext:store?.ext,play:batch.models?{start:(...v)=>globalThis.PLAY6.start(...v)}:null})
+    sim=simulation(D,P,count,seed,false,lift,bodies,{touch,can:s=>!view||view.can(s),food:hall,carry,ext:store?serve26(store,{ground}):undefined,play:batch.models?{start:(...v)=>globalThis.PLAY6.start(...v)}:null})
     publicList=sim.roster.map(a=>({id:a.id,role:a.role,shop:a.shop||null,get floor(){return a.floor},get state(){return a.state},get x(){return a.f===sim.frames[floor]?a.rx:null},get z(){return a.f===sim.frames[floor]?a.ry:null}}))
     sim.advance(0)
     routeWarmup(sim)
@@ -77,7 +77,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    turn6++
    const info=batch.update(ordered,tiers[0],sim.clock,tiers[1])
    if(props){const px=ortho?focal:(ordered[0]?.screenHeight||100)/1.72,free=store?store.moving.list((x,y,z,r)=>{test.center.set(x,y,z);const k=test.radius;test.radius=r;const v=frustum.intersectsSphere(test);test.radius=k;return v}):null
-     const q=props.update(ordered,batch.matrices,sim.clock,{hide:ordered[0]?.screenHeight<24?5:2.2,free,px});if(store){store.X.palms(ordered,batch.matrices);view?.update(px<18?store.held||[]:(store.held||[]).concat(store.X.goods(props.slots,ordered)))}info.triangles+=q.triangles;info.calls+=q.calls;info.props=q.props}
+     const q=props.update(ordered,batch.matrices,sim.clock,{hide:ordered[0]?.screenHeight<24?5:2.2,free,px});view?.doors?.();view?.px?.(px);if(store){store.X.palms(ordered,batch.matrices);view?.update(px<18?store.held||[]:(store.held||[]).concat(store.X.goods(props.slots,ordered)))}if(view?.stats){info.triangles+=view.stats.triangles;info.calls+=view.stats.calls}info.triangles+=q.triangles;info.calls+=q.calls;info.props=q.props}
    if(hall){foods.begin(focal,projection);const q=hall.draw(foods,ordered,batch.matrices,sim.clock,ROW);info.triangles+=q.triangles;info.calls+=q.calls;info.foods=q.props}
    const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset
    renderer.autoClear=false;renderer.info.autoReset=false

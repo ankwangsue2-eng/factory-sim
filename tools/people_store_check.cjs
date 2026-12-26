@@ -3,11 +3,11 @@
    물건 합(장부) 그대로인가 · 계산 시간 · 줄 길이 · 연 계산대 수 · 손이 물건에 못 닿은 횟수 · 가장 오래 묶인 사람 */
 const fs=require('fs'),path=require('path'),SRC=path.join(__dirname,'../lab/people/src'),A26=path.join(__dirname,'../lab/gpt/a26/packs/')
 const [MIN=10,N=320,SEED=121921]=process.argv.slice(2).map(Number)
-const js=['body','attention','rig','shader','render','reach','touch','things','moving','hands','store6','push','machine','foodhall','props6','nav','motion','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
-const E=new Function(js+'\nreturn {simulation,createTouch,carry6,createStore6,createFoodhall}')()
+const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
+const E=new Function(js+'\nreturn {simulation,createTouch,carry6,createStore6,createFoodhall,serve26}')()
 const d=JSON.parse(fs.readFileSync(path.join(__dirname,'../lab/people/floors/B1.json'))),w={};new Function('window',fs.readFileSync(A26+'people-touch-B1.js','utf8'))(w)
 const store=E.createStore6(d.F,{ground:d.ground}),X=store.X;let tc;X.log=[]
-const DD={B1:d.D},PP={...d.P,floors:{B1:d.F}},s=E.simulation(DD,PP,N,SEED,process.env.TRACE?2:true,null,'FFMFMFFMFMFM'.split(''),{touch:tc=E.createTouch(w.PEOPLE_TOUCH.B1,{onMove:(...v)=>X.moved(...v)}),carry:(a,bag)=>E.carry6(a,{floor:'B1',bag}),ext:store.ext,food:E.createFoodhall(DD,PP,{ground:d.ground,female:a=>'FFMFMFFMFMFM'[a.face6]==='F'})})
+const DD={B1:d.D},PP={...d.P,floors:{B1:d.F}},s=E.simulation(DD,PP,N,SEED,process.env.TRACE?2:true,null,'FFMFMFFMFMFM'.split(''),{touch:tc=E.createTouch(w.PEOPLE_TOUCH.B1,{onMove:(...v)=>X.moved(...v)}),carry:(a,bag)=>E.carry6(a,{floor:'B1',bag}),ext:E.serve26(store,{ground:d.ground}),food:E.createFoodhall(DD,PP,{ground:d.ground,female:a=>'FFMFMFFMFMFM'[a.face6]==='F'})})
 s.advance(0,'B1',true);const t0=Date.now(),open=[],lines=[];let big=0,cutPush=0
 for(let i=0;i<MIN*1200;i++){s.advance(1/20,'B1',true);tc.advance(s.clock);for(const [id,q] of tc.acts){const a=s.roster[id-1];a.reach6=q.sample(s.clock,{})}
  if(i%200===0)for(const q of tc.needs(s.clock,45))tc.fill(q)

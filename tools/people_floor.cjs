@@ -158,8 +158,8 @@ if(retail){
 }
 const dn={limits,boundary:outer||[[262,-62],[338,-62],[338,32.5],[262,32.5]],items:[...solid,...rows],cores:cores.map(c=>c.p),chairs:chairRows,anchors:[...tills.map(q=>front(q,q.d/2+.4)),...evs.flatMap(d=>[1,-1].map(s=>[d.x+d.tz*s*.9,d.z-d.tx*s*.9]))]}
 // ───────────────────────── 3. 엔진의 걷는 격자로 자리 고르기
-const js=['body','attention','rig','shader','render','reach','touch','things','moving','hands','store6','push','machine','foodhall','props6','nav','motion','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
-const E=new Function(js+'\nreturn {buildNav,simulation,rng32,dsq,strideFoot,createTouch,carry6,createStore6,createFoodhall}')()
+const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
+const E=new Function(js+'\nreturn {buildNav,simulation,rng32,dsq,strideFoot,createTouch,carry6,createStore6,createFoodhall,serve26}')()
 const t0=Date.now(),nav=E.buildNav(dn,FL)
 const rnd=E.rng32(7000+N),miss=[]
 const ok=(p,r=.27)=>nav.free(p[0],p[1],r),reach=(p,ch=-1)=>nav.nearest(p[0],p[1],1.25,ch)>=0&&(ch>=0||ok(p))
@@ -269,14 +269,17 @@ if(N<2&&look.length){const kind=N?'sell':'taste',by={};for(const l of look)(by[l
   const l=by[r].find(l=>{const d=hypot(l[0]-x,l[1]-z);return d>1.1&&d<2.6});if(!l)continue
   let ok2=null;for(let k=0;k<8&&!ok2;k++){const a=k*PI/4,g=[x+sin(a)*.805,z+cos(a)*.805];if(clearOf(g,.95)&&nav.free(...g,.42)&&nav.nearest(...g,1.25)>=0&&nav.line(x,z,...g,.262))ok2=[a,g]}
   if(!ok2)continue;take([x,z]);take(ok2[1]);hosts.push({kind,q:P([x,z,ok2[0]]),to:P([...ok2[1],ok2[0]+PI]),room:r});break}}
+let mf26=null;const food26=()=>{if(!mf26){const c={};vm.createContext(c);vm.runInContext(read('market-food'),c);mf26=c.MarketFood26.data}return mf26}
 // 3-4c 정육·수산 진열대 뒤 직원(담아서 건네줌)과 그 앞 손님 자리: 진열대 둘에 한 명
 if(!N){const L=S.objs.map(([,v])=>v).filter(v=>v.serve26&&v.basis),by={};for(const v of L)(by[v.food26]||=[]).push(v)
  for(const [k,l] of Object.entries(by))l.sort((a,b)=>a.basis[0]-b.basis[0]||a.basis[1]-b.basis[1]).forEach((v,i)=>{if(l.length>2?i%2:0)return
   const [x,y,fx,fy,,d]=v.basis,q={x:260+x,z:18-y,a:atan2(fx,-fy)},out=o=>[q.x+sin(q.a)*o,q.z+cos(q.a)*o];let st=null,to=null
-  for(const o of [.36,.40,.44,.32])if(!st&&nav.free(...out(-d/2-o),.252))st=out(-d/2-o)
-  for(const o of [.42,.46,.52])if(!to&&ok(out(d/2+o),.268)&&nav.nearest(...out(d/2+o),1.25)>=0)to=out(d/2+o)
+  for(const o of [.29,.32,.36,.40])if(!st&&nav.free(...out(-d/2-o),.252))st=out(-d/2-o)
+  for(const o of [.34,.38,.42,.46])if(!to&&ok(out(d/2+o),.268)&&nav.nearest(...out(d/2+o),1.25)>=0)to=out(d/2+o)
   if(!st||!to){miss.push(['건네주는 직원이 못 섬',{id:v.id,label:v.label,x:q.x,z:q.z}]);return}
-  take(st);take(to);hosts.push({kind:'serve',q:P([...st,q.a]),to:P([...to,q.a+PI]),room:v.room,unit:v.id,ware:k})})}
+  take(st);take(to);// 이 직원이 뒤에서 손 닿는 칸: [칸 번호, 옆, 높이(밑), 앞뒤, 폭·높이·깊이, 이름 열쇠]
+  const pool=(food26()?.units[k]?.slots||[]).map((s,i)=>[i,...s]).filter(s=>abs(s[1])<.52&&s[3]<(k==='butcher'?-.1:.0)&&s[11]).map(s=>[s[0],s[1],s[2],s[3],s[8],s[9],s[10],s[6],s[7]])
+  hosts.push({kind:'serve',q:P([...st,q.a]),to:P([...to,q.a+PI]),room:v.room,unit:v.id,ware:k,at:[r3(q.x),r3(q.z),q.a],pool})})}
 // 같은 상호의 옆칸은 계산 직원을 공유 집계. 계산대가 하나인 매장에는 매대 순회 직원 1명 추가.
 const widths={}
 if(retail)for(const room of new Set(counters.map(c=>c.room))){
@@ -376,7 +379,7 @@ write(out,JSON.stringify(data))
 let bad=0,tc=null;const all=[],TD=(()=>{try{const w={};new Function('window',read('people-touch-'+FL))(w);return w.PEOPLE_TOUCH[FL]}catch(e){return null}})()
 if(has('make')&&(MIN<=0||SEEDS<=+(opt('from')||0)||retail&&!TD))throw Error('검사 시간·시작값 또는 people-touch-'+FL+' 자료가 없습니다')
 for(let k=+(opt("from")||0);k<SEEDS;k++){
- const store=TD&&data.F.gear?E.createStore6(data.F,{ground:data.ground,floor:FL}):null,s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},GUESTS,121921+k*977,has('log')?2:true,null,FOLK,TD?{touch:tc=E.createTouch(JSON.parse(JSON.stringify(TD)),{onMove:(...v)=>store?.X.moved(...v)}),carry:(a,bag)=>E.carry6(a,retail?{floor:FL,bag,ground:data.ground,female:(FOLK||[])[a.face6]==='F'}:{floor:FL,bag}),ext:store?.ext,play:PLAY,food:data.F.gear?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>(FOLK||[])[a.face6]==='F'}):null}:{play:PLAY}),f=s.frames[FL],T0=Date.now(),v={n:0,cut:0,states:{}},unreach=new Set()
+ const store=TD&&data.F.gear?E.createStore6(data.F,{ground:data.ground,floor:FL}):null,s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},GUESTS,121921+k*977,has('log')?2:true,null,FOLK,TD?{touch:tc=E.createTouch(JSON.parse(JSON.stringify(TD)),{onMove:(...v)=>store?.X.moved(...v)}),carry:(a,bag)=>E.carry6(a,retail?{floor:FL,bag,ground:data.ground,female:(FOLK||[])[a.face6]==='F'}:{floor:FL,bag}),ext:store?E.serve26(store,{ground:data.ground}):undefined,play:PLAY,food:data.F.gear?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>(FOLK||[])[a.face6]==='F'}):null}:{play:PLAY}),f=s.frames[FL],T0=Date.now(),v={n:0,cut:0,states:{}},unreach=new Set()
  for(const [n,list] of Object.entries({계산줄:f.shops.flatMap(o=>[...o.queue,...o.wait,o.pickup]),의자:data.F.seats,쉼:data.F.rests,구경:data.F.look,나감:data.F.portals.map(p=>p.out)}))for(const q of list)if(q&&f.nav.nearest(q[0],q[1],1.25,q[3],q[3]>=0?.18:0)<0)unreach.add(n+' '+q.slice(0,2))
  let mx=0,err=null,satMid=0;const crowd=Array(10).fill(0),crowd3=Array(15).fill(0);const real={n:0,body:0,tray:0,squat:0,twin:[0,0,0],near:[0,0,0],worst:9};const sat0=f.open.filter(v=>v.owner).length
  try{for(let i=0;i<MIN*60*20;i++){s.advance(1/20,FL,true);if(tc){tc.advance(s.clock);if(store||retail)for(const [id,q] of tc.acts)s.roster[id-1].reach6=q.sample(s.clock,{});if(retail?s.clock-(v.lastFill||0)>4:i%200===0){v.lastFill=s.clock;for(const q of tc.needs(s.clock,45))tc.fill(q)}}mx=max(mx,f.total);if(i%10===0&&i>200)for(const g of f.gates){let n=0,n3=0;for(const a of s.active)if(a.f===f&&a.role==='guest'&&!/^(look|sit|pay|line|bag|order|eat|menu)$/.test(a.state)){const d=hypot(a.rx-g.x,a.ry-g.z);if(d<2)n++;if(d<3.5)n3++}crowd[min(n,9)]++;crowd3[min(n3,14)]++}if(i===floor(MIN*600))satMid=f.open.filter(v=>v.owner&&v.owner.state==='eat').length
