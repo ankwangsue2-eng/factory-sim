@@ -492,7 +492,7 @@ function sync(C,list,w,t){
 // Take only the existing concession and duplicate doors out of the temporary shop plan.
 // Never mutate the exported floor plan, or the guest's central inventory.
 // 일행(party.js)이 안 들어가는 네모 [x0,z0,x1,z1]: 로비 동쪽 길 · 매표기 앞 · 정문 안 통로 · 1관 나가는 좁은 길 · 여자 화장실(영화관 남) · 매점 앞 줄 · 검표기 옆 좁은 틈
-const quiet6=[[310.2,-12.6,313.4,13],[305,10,312.4,13.5],[294.5,18,305.5,31],[280,-9.5,282.9,5.8],[315,.0,320,6.4],[312.4,-12.6,315.1,-5.6],[305.9,-2.2,308.6,6.3]]
+const quiet6=[[310.2,-12.6,313.4,13],[305,10,312.4,13.5],[294.5,18,305.5,31],[280,-9.5,282.9,5.8],[313.4,-.5,320,6.4],[312.4,-12.6,315.1,-5.6],[305.9,-2.2,308.6,6.3]]
 function reserved(plan,f,scene,now=125){
  const F=plan.F,cin=f===1
  const port=q=>cin?/^(?:문들 43\.4,-12|문 36\.6,-12|ESC-20-[BC]\.아래)$/.test(q.id):Object.values(G.Garden6.D[f]?.esc||{}).some(p=>q.id===p[0])
@@ -697,7 +697,7 @@ function install(){
    // as well as the current footprint, without removing any shop walkers.
    function reserveAt(i,x,y,yaw,moving=true){
     const a=ghosts.get(i)||{id:80000+i,ghost:1,path6:1,role:'ghost',tray:false,bin:-1,park:null,born:-1,stamp:0,master:{stamp:0}}
-    a.px=a.x??260+x;a.py=a.y??18-y;a.x=260+x;a.y=18-y;a.a=yaw;a.path6=moving/* 서 있는 사람 둘레에서는 안 멈춤 */;nav.insert(a)
+    a.px=a.x??260+x;a.py=a.y??18-y;a.x=260+x;a.y=18-y;a.a=yaw;a.way6=moving/* 서 있는 사람 둘레에서는 안 멈춤 */;nav.insert(a)
     now.add(i);ghosts.set(i,a)
    }
    for(const o of items){
@@ -735,6 +735,14 @@ function install(){
   if(w?.held6){const f=G.People6?.live?.sim?.frames?.[s];if(f)for(const i of w.held6)f.rests[i].owner={id:80000,role:'ghost',state:'center6',f}}
   if(!on)return
   key=s;f=i
+  // 층을 여는 순간(아직 안 그림) 걷고 있는 사람 자리에 혼자 온 손님이 놓였으면, 첫 그림 전에 가까운 빈 칸에서 시작하게 함
+  {const F=G.People6?.live?.sim?.frames?.[s],n=F?.nav,keep=F?.p.keep6
+   if(n&&keep?.length)for(const a of G.People6.live.sim.active){
+    const hit=(x,z)=>keep.some(q=>(q[0]-x)**2+(q[1]-z)**2<.72)
+    if(a.f!==F||a.role!=='guest'||a.party29||a.chair>=0||a.cart7||a.x!==a.px||!hit(a.x,a.y))continue
+    let best=9,b=-1;for(let j=0;j<n.N;j++){const d=(n.X[j]-a.x)**2+(n.Y[j]-a.y)**2;if(d<best&&!hit(n.X[j],n.Y[j])&&n.free(n.X[j],n.Y[j],.3)&&!n.near(n.X[j],n.Y[j],a,.6)){best=d;b=j}}
+    if(b>=0){a.x=a.px=a.rx=n.X[b];a.y=a.py=a.ry=n.Y[b];a.field=null;n.insert(a)}
+   }}
   const live=G.People6?.live,batch=live?.batch?.models?live.batch:null
   view=makeView(T,K,w,i,batch,batch?G.PEOPLE_FLOOR[key].ground:0)
   unDoor=G.AutoDoor26?.people?.(()=>items);tick(0)

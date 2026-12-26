@@ -81,7 +81,7 @@ function routing(n){
  // 영화관·마당 사람(packs/cinema6.js)은 정해진 때에 정해진 길로 옴: 그 앞길(1.6초 앞까지, path6)에 걸리면 먼저 옆으로 비켜 줌
  function giveWay(a){
    let L=null;const h=n.bin(a.x,a.y)
-   for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q)if(o.path6&&dsq(o.x-a.x,o.y-a.y)<.36)(L||=[]).push(o)}
+   for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q)if(o.way6&&dsq(o.x-a.x,o.y-a.y)<.36)(L||=[]).push(o)}
    if(!L)return false
    // 오는 길에서 옆으로 0.5 m 넘게 비켜 있으면 지나갈 때까지 그대로 섬. 아니면 길과 직각인 쪽으로 비킴(앞서 달아나면 계속 밀려감)
    let near6=L[0],lat=9;for(const o of L){lat=Math.min(lat,Math.abs((a.x-o.x)*Math.cos(o.a)-(a.y-o.y)*Math.sin(o.a)));if(dsq(o.x-a.x,o.y-a.y)<dsq(near6.x-a.x,near6.y-a.y))near6=o}

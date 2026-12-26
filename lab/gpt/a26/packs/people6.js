@@ -5366,7 +5366,7 @@ function routing(n){
  // 영화관·마당 사람(packs/cinema6.js)은 정해진 때에 정해진 길로 옴: 그 앞길(1.6초 앞까지, path6)에 걸리면 먼저 옆으로 비켜 줌
  function giveWay(a){
    let L=null;const h=n.bin(a.x,a.y)
-   for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q)if(o.path6&&dsq(o.x-a.x,o.y-a.y)<.36)(L||=[]).push(o)}
+   for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q)if(o.way6&&dsq(o.x-a.x,o.y-a.y)<.36)(L||=[]).push(o)}
    if(!L)return false
    // 오는 길에서 옆으로 0.5 m 넘게 비켜 있으면 지나갈 때까지 그대로 섬. 아니면 길과 직각인 쪽으로 비킴(앞서 달아나면 계속 밀려감)
    let near6=L[0],lat=9;for(const o of L){lat=Math.min(lat,Math.abs((a.x-o.x)*Math.cos(o.a)-(a.y-o.y)*Math.sin(o.a)));if(dsq(o.x-a.x,o.y-a.y)<dsq(near6.x-a.x,near6.y-a.y))near6=o}
@@ -5621,6 +5621,18 @@ function createParty29(f,count,make,seed,kids=false){
  const angles=[0,.40,-.40,.82,-.82,1.27,-1.27,1.66,-1.66,2.12,-2.12,2.68,-2.68,PI]
  const positions=[0,1,-1,2],styles=['couple','friends','family','friends','couple','family','friends']
  const anchors=f.p.look||[],dest=f.p.walk||[]
+ // 한 사람 폭의 막다른 틈(벽과 식탁 의자 사이 등): 일행이 어슬렁 들어가 서면 안쪽 자리에서 나오는 사람이 갇힘(7층 30초 갇힘) → 일행은 안 들어감
+ const dead=new Uint8Array(N);{
+  const near6=new Uint8Array(N),stack=[],seen=new Uint8Array(N)
+  for(let i=0;i<N;i++)if(free(X[i],Y[i],.5)){near6[i]=1;stack.push(i)}
+  // 두 사람이 비킬 수 있는 넓은 칸 바로 옆 칸은 어귀로 봄
+  let L=stack.slice();for(let k=0;k<1;k++){const next=[];for(const u of L)for(let e=u*8;e<u*8+n.deg[u];e++){const v=n.links[e];if(!near6[v]){near6[v]=2;next.push(v)}}L=next}
+  for(let i=0;i<N;i++){if(near6[i]||seen[i])continue
+   const part=[i],mouth=[];seen[i]=1
+   for(let h=0;h<part.length;h++)for(let e=part[h]*8;e<part[h]*8+n.deg[part[h]];e++){const v=n.links[e];if(near6[v])mouth.push(v);else if(!seen[v]){seen[v]=1;part.push(v)}}
+   if(mouth.every(v=>sq(X[v]-X[mouth[0]],Y[v]-Y[mouth[0]])<1.7))for(const v of part)dead[v]=1}
+ }
+ const quiet=f.p.quiet6,hush=(x,y)=>dead[n.ids[n.grid(x,y)]]===1||!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
  // 전원이 한쪽 벽에 몰리지 않게 최대 4자리의 가로와 세로를 모두 시도한다.
  function spawn(size,kind){
    const id=groups.length+1
@@ -5632,7 +5644,7 @@ function createParty29(f,count,make,seed,kids=false){
      for(let k=0;k<size;k++){
        const d=(kind==='couple'?.61:.685)*positions[k],z=file?-.69*k:0
        const u=x+s*z+(file?0:c*d),v=y+c*z-(file?0:s*d)
-       if(!free(u,v,.323)||f.p.quiet6?.some(q=>u>q[0]-.3&&u<q[2]+.3&&v>q[1]-.3&&v<q[3]+.3)||f.p.keep6?.some(q=>sq(q[0]-u,q[1]-v)<.85)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
+       if(!free(u,v,.323)||hush(u,v)||f.p.quiet6?.some(q=>u>q[0]-.3&&u<q[2]+.3&&v>q[1]-.3&&v<q[3]+.3)||f.p.keep6?.some(q=>sq(q[0]-u,q[1]-v)<.85)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
        points.push([u,v,yaw,-1])
      }
      if(!ok)continue
@@ -5665,7 +5677,6 @@ function createParty29(f,count,make,seed,kids=false){
    left-=size
  }
  // 벽, 움직이는 의자, 가구 틈. 매대 양쪽의 다른 통로를 지름길로 쓰지 않는다.
- const quiet=f.p.quiet6,hush=(x,y)=>!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
  function surface(x,y,r){return !hush(x,y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,r)}
  function safe(a,x,y,dx,dy){
    if(!surface(x,y,.264)||!free(x-.5*dx,y-.5*dy,.259))return false
@@ -5849,7 +5860,7 @@ function createParty29(f,count,make,seed,kids=false){
  // 영화관·마당 사람(packs/cinema6.js)은 정해진 때에 정해진 길로 옴. 그 앞길(1.6초 앞까지, path6)에 서 있으면 옆으로 비켜 줌
  function giveWay(a){
    let L=null;const h=bin(a.x,a.y)
-   for(let b=h-90;b<=h+90;b+=90)for(let k=b-1;k<=b+1;k++){const row=bins[k];if(row)for(const o of row)if(o.path6&&sq(o.x-a.x,o.y-a.y)<.42)(L||=[]).push(o)}
+   for(let b=h-90;b<=h+90;b+=90)for(let k=b-1;k<=b+1;k++){const row=bins[k];if(row)for(const o of row)if(o.way6&&sq(o.x-a.x,o.y-a.y)<.42)(L||=[]).push(o)}
    if(!L)return
    let near6=L[0],lat=9;for(const o of L){lat=min(lat,abs((a.x-o.x)*cos(o.a)-(a.y-o.y)*sin(o.a)));if(sq(o.x-a.x,o.y-a.y)<sq(near6.x-a.x,near6.y-a.y))near6=o}
    if(lat>=.5){a.gave29=frame;return}// 옆으로 비켜 있으면 지나갈 때까지 섬
