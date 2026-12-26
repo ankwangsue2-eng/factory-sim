@@ -7,7 +7,7 @@ function routing(n){
  let stamp=0
  function anchor(p){
   if(p.node===undefined){
-   p.node=nearest(p[0],p[1],1.25,p[3])
+   p.node=nearest(p[0],p[1],1.25,p[3],p[3]>=0?.215:0)
    if(p.node<0)throw Error('No approach '+p)
   }
   return p.node
@@ -23,7 +23,7 @@ function routing(n){
     mark[v]=stamp
     let x=X[v],y=Y[v],dd=dsq(x-a.x,y-a.y)
     if(dd>radius*radius*.08||dd<24&&near(x,y,a,.555))continue
-    if(u===start&&!line(a.x,a.y,x,y,.264,a.chair))continue
+    if(u===start&&!line(a.x,a.y,x,y,a.chair>=0?.212:.264,a.chair))continue
     parent[v]=u;stack[tail++]=v
     let score=f[v]+Math.sqrt(dsq(x-goal[0],y-goal[1]))*.25
     let exitScore=Math.min(dd,7)-n.cost[v]*.9-(near(x,y,a,.81)?2:0)+.3*Math.sin((x+y)*5+a.seed)
@@ -85,12 +85,14 @@ function routing(n){
    let g=a.goal,dx=g[0]-a.x,dy=g[1]-a.y,dist=Math.hypot(dx,dy),goal=anchor(g)
    let chair=a.chair,field=a.field||(a.field=n.flow(goal))
    let c=ids[grid(a.x,a.y)]
-   if(!(c>=0))c=nearest(a.x,a.y,1.25,chair)
+   // 의자 옆 0.9 m 안에서는 몸을 틀어 좁게 지나감
+   const slim=chair>=0&&(a.exitChair>=0||dist<.9),R1=slim?.212:.265,R2=slim?.21:.261
+   if(!(c>=0))c=nearest(a.x,a.y,1.25,chair,slim?.21:0)
    if(c<0)throw Error('Stranded on grid '+[a.x,a.y,a.chair,a.id,a.state])
    let d=field[c]+Math.min(1,dist)
    if(d<a.best-.30){a.best=d;a.blocked=0}
    else a.blocked+=STEP
-   let b=0,high=Math.min(dist,a.speed*STEP),doDirect=dist<1.35&&line(a.x,a.y,g[0],g[1],.258,chair)
+   let b=0,high=Math.min(dist,a.speed*STEP),doDirect=dist<1.35&&line(a.x,a.y,g[0],g[1],slim?.211:.258,chair)
    if(dist<.00001)return true
    if(a.blocked>=.5&&!a.via&&a.tryAt<=0&&dist>.215){
      a.via=detour(a,c,field);a.tryAt=a.via?Math.min(6,.38*a.via.length+.25):.3
@@ -112,7 +114,7 @@ function routing(n){
         let l=field[v]+n.cost[v]+.035*Math.hypot(X[v]-g[0],Y[v]-g[1])+.2*dsq(a.x-X[v],a.y-Y[v])
         if(l<score){score=l;dest=v}
       }
-      if(dest<0||step>0&&!line(a.x,a.y,X[dest],Y[dest],.272,chair))break
+      if(dest<0||step>0&&!line(a.x,a.y,X[dest],Y[dest],slim?.215:.272,chair))break
       u=dest
      }
     }
@@ -127,7 +129,7 @@ function routing(n){
    let offsets=doDirect&&dist<.45?[0,.50,-.50]:[0,.46,-.52,.92,-.99,1.43,-1.43,1.86,-1.92,2.33,-2.35,2.83,-2.86,3.14]
    for(let i=0;i<offsets.length;i++){
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
-     if(!free(x,y,.265,chair)||!free((a.x+x)*.5,(a.y+y)*.5,.261,chair))continue
+     if(!free(x,y,R1,chair)||!free((a.x+x)*.5,(a.y+y)*.5,R2,chair))continue
      let other=near(x,y,a,bufferRadius)||passing(a,x,y)||trays(a,x,y,ang)
      if(other){
        if(i===0&&!a.via){
@@ -142,7 +144,7 @@ function routing(n){
    if(nextX===a.x&&nextY===a.y&&a.frozen>.25){
      for(let i=0;i<18;i++){
        let w=b+TAU*i/18,x=a.x+.041*Math.sin(w),y=a.y+.041*Math.cos(w)
-       if(free(x,y,.264,chair)&&!near(x,y,a,bufferRadius)&&!passing(a,x,y)&&!trays(a,x,y,w)){nextX=x;nextY=y;break}
+       if(free(x,y,R1,chair)&&!near(x,y,a,bufferRadius)&&!passing(a,x,y)&&!trays(a,x,y,w)){nextX=x;nextY=y;break}
      }
    }
    let delta=dsq(nextX-a.x,nextY-a.y)

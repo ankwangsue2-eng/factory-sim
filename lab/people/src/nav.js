@@ -84,14 +84,16 @@ function buildNav(d,key){
     links[8*a+deg[a]++]=ids[b]
    }
  }
- function nearest(x,y,r=.9,chair=-1,strict=true){
+ // body: 의자에 드나들 때는 몸을 옆으로 틀어 .215 m 로 봄(식탁 밑에 밀어 넣은 의자)
+ function nearest(x,y,r=.9,chair=-1,body=0){
+   const strict=true
    if(x<x0||y<y0||x>x1||y>y1)return -1
    let best=-1,err=r*r,k=grid(x,y),m=Math.ceil(r/U)
-   if(ids[k]>=0&&(!strict||line(x,y,X[ids[k]],Y[ids[k]],.255,chair)))return ids[k]
+   if(ids[k]>=0&&(!strict||line(x,y,X[ids[k]],Y[ids[k]],body||.255,chair)))return ids[k]
    for(let j=-m;j<=m;j++)for(let i=-m;i<=m;i++){
      let a=ids[k+j*nx+i];if(a<0)continue
      let e=dsq(X[a]-x,Y[a]-y);if(e>err)continue
-     if(strict&&!line(x,y,X[a],Y[a],.257,chair))continue
+     if(strict&&!line(x,y,X[a],Y[a],body||.257,chair))continue
      err=e;best=a
    }
    return best

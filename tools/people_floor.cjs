@@ -102,7 +102,9 @@ const tills=items.filter(q=>q.src==='plan'&&isTill(q)&&!/진열/.test(q.label))
 const evs=doors.filter(d=>d.ev)
 const limits=[262,-62,338,32.5]
 // 땅 위 층은 건물 둘레선 안만 걸음. 둘레선에 난 열린 문(정문 등)은 걸어서 드나드는 곳이 됨
-const outer=N?(()=>{const s=fs.readFileSync(path.join(A26,'index.html'),'utf8'),i=s.indexOf('window.JYP_DATA=');return json(s,s.indexOf('{',i)).outer.map(p=>[260+p[0],18-p[1]])})():null
+const JYP=(()=>{const s=fs.readFileSync(path.join(A26,'index.html'),'utf8'),i=s.indexOf('window.JYP_DATA=');return json(s,s.indexOf('{',i))})(),ringOf=r=>r.map(p=>[260+p[0],18-p[1]]),outer=N?ringOf(JYP.outer):null
+// 가운데 뚫린 중정: 1층(영화관)과 4층(마당)만 바닥이 있음
+if(N>1&&N!==4)cores.push({t:'court',n:'중정',p:ringOf(JYP.inner)})
 const dn={limits,boundary:outer||[[262,-62],[338,-62],[338,32.5],[262,32.5]],items:[...solid,...rows],cores:cores.map(c=>c.p),chairs:chairRows,anchors:[...tills.map(q=>front(q,q.d/2+.4)),...evs.flatMap(d=>[1,-1].map(s=>[d.x+d.tz*s*.9,d.z-d.tx*s*.9]))]}
 // ───────────────────────── 3. 엔진의 걷는 격자로 자리 고르기
 const js=['body','attention','rig','shader','render','nav','motion','sim','people'].map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8')).join('\n')
@@ -183,9 +185,9 @@ let staffSeat=0,cut=0
 seats0.forEach((c,i)=>{
  const p=[c.x-sin(c.a)*.058,c.z-cos(c.a)*.058]
  if(/직원/.test(c.label)){staffSeat++;return}
- if(nav.nearest(p[0],p[1],1.25,i)<0){cut++;return}
+ if(nav.nearest(p[0],p[1],1.25,i,.215)<0){cut++;return}
  // 등 뒤 벽에 몸이 닿으면 앞으로 조금 나와 앉음
- const settle=p=>{for(let o=0;o<=.18;o+=.02){const q=[p[0]+sin(c.a)*o,p[1]+cos(c.a)*o,...p.slice(2)];if(nav.free(q[0],q[1],.268,i))return q}cut++;return null}
+ const settle=p=>{for(let o=0;o<=.18;o+=.02){const q=[p[0]+sin(c.a)*o,p[1]+cos(c.a)*o,...p.slice(2)];if(nav.free(q[0],q[1],.215,i))return q}cut++;return null}
  if(c.bench){const q=settle([c.x-sin(c.a)*(c.d>.6?-.02:.02),c.z-cos(c.a)*(c.d>.6?-.02:.02),c.a,i]);if(q)rests.push(P(q));return}
  const t=tables.some(q=>gap(q,c.x+sin(c.a)*.45,c.z+cos(c.a)*.45)<.12)
  const q=settle([...p,c.a,i]);if(q)(t?seats:rests).push(P(q))
@@ -271,7 +273,7 @@ const out=path.join(ROOT,'lab/people/floors',FL+'.json');fs.writeFileSync(out,JS
 let bad=0;const all=[]
 for(let k=+(opt("from")||0);k<SEEDS;k++){
  const s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},GUESTS,121921+k*977,has('log')?2:true),f=s.frames[FL],T0=Date.now(),v={n:0,cut:0,states:{}},unreach=new Set()
- for(const [n,list] of Object.entries({계산줄:f.shops.flatMap(o=>[...o.queue,...o.wait,o.pickup]),의자:data.F.seats,쉼:data.F.rests,구경:data.F.look,나감:data.F.portals.map(p=>p.out)}))for(const q of list)if(q&&f.nav.nearest(q[0],q[1],1.25,q[3])<0)unreach.add(n+' '+q.slice(0,2))
+ for(const [n,list] of Object.entries({계산줄:f.shops.flatMap(o=>[...o.queue,...o.wait,o.pickup]),의자:data.F.seats,쉼:data.F.rests,구경:data.F.look,나감:data.F.portals.map(p=>p.out)}))for(const q of list)if(q&&f.nav.nearest(q[0],q[1],1.25,q[3],q[3]>=0?.215:0)<0)unreach.add(n+' '+q.slice(0,2))
  let mx=0,err=null,satMid=0;const real={n:0,body:0,tray:0,squat:0,twin:0,near:0,worst:9};const sat0=f.open.filter(v=>v.owner).length
  try{for(let i=0;i<MIN*60*20;i++){s.advance(1/20,FL,true);mx=max(mx,f.total);if(i===floor(MIN*600))satMid=f.open.filter(v=>v.owner&&v.owner.state==='eat').length
   if(i%10===0)for(const a of s.active)if(a.f===f){v.n++;const ch=a.chair>=0?a.chair:a.pull4?a.pull4.index:-1;
