@@ -130,8 +130,9 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   vec2 uv=p.xy*56.; float d=distance(fract(uv),vec2(.52,.44));float k0=hash(floor(uv));
   c+=smoothstep(.06,.23,.26-d)*(k0-.51)*.278*(1.-smoothstep(.28,.92,fwidth(uv.x)));
  }
- if(abs(k-9.)<.4){a=.25+gloss*.07;c=col*(.95+.12*spec);}
- if(abs(k-5.)>.4)c*=emergency25;gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(2.2)),a);
+ if(abs(k-5.)>.4)c*=emergency25;
+ if(abs(k-9.)<.4){a=${GLASS26.a};c=${GLASS26.rgb};} // 유리 한 가지(glass26.js)
+ gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(2.2)),a);
  #include <encodings_fragment>
  }`
  function mat(glass=false,slab=false){

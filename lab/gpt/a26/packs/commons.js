@@ -1940,7 +1940,7 @@ function cinema199(C){
  // of the banquettes. All glass terminates in a concealed light channel.
  for(const [x,y,u,v] of [[53.075,13,53.075,23],[53.075,23,54.95,23]]){
   wall(x,y,u,v,0,2.4,black,.085)
-  wall(x,y,u,v,2.4,.292,glass('#c3d6e8',.67),.076)
+  wall(x,y,u,v,2.4,.292,glass(),.076)
   box((x+u)/2,(y+v)/2,2.692,hypot(x-u,y-v),.084,.010,glow('#FFF4D9',1),atan2(v-y,u-x))
  }
  stripWall(50.35,13,50.35,13.90,black,.116)
@@ -8125,9 +8125,6 @@ function section12(C,level){
    else m.geometry.computeVertexNormals()
   }
  }
- // One continuous sky reflection runs around the curved glazing. The floor
- // datum sets the horizon of all contiguous panels.
- let reflectedSky13
  // Only replace opaque linings coincident with an original, glazed
  // segment. Preserve the safety film and every return on the stepped floors.
  function hasGlass195(x,y){
@@ -8141,43 +8138,7 @@ function section12(C,level){
  }
  function skyPane13(x,y,a,L,z0,z1){
   if((f===16||f===17)&&hasGlass195(x,y))return
-  const strip=f<16,Z=strip?.937:0,top=strip?2.22:3.35
-  if(!reflectedSky13){
-   const c=document.createElement('canvas');c.width=1536;c.height=256
-   const g=c.getContext('2d',{willReadFrequently:true}),sky=g.createLinearGradient(0,0,0,256)
-   for(const [d,color] of [[0,'#68869A'],[.13,'#94B0C4'],[.36,'#CADAE2'],[.48,'#EFE8D9'],[.58,'#BDCED5'],[.69,'#8BA1AD'],[.90,'#617E8D'],[1,'#5C6F77']])sky.addColorStop(d,color)
-   g.fillStyle=sky;g.fillRect(0,0,1536,256)
-   // Overlapping bands of reflected haze, without adding a city to the plan.
-   for(let k=0;k<5;k++){
-    g.fillStyle='rgba(65,91,113,'+(.072+k*.035)+')';g.beginPath();g.moveTo(0,256)
-    for(let x=0;x<=1536;x+=4){
-     let wave=sin(x*.018+k*1.3)*7+sin(x*.031-k*.8)*6+cos(x*.007+k*3)*8+sin(x*.123)*1.23
-     g.lineTo(x,139+wave+k*10)
-    }
-    g.lineTo(1536,256);g.closePath();g.fill()
-   }
-   for(let x=-65;x<1650;x+=73){
-    const streak=g.createLinearGradient(x,0,x+57,7)
-    streak.addColorStop(0,'rgba(255,244,230,0)')
-    streak.addColorStop(.36,'rgba(255,246,228,.074)')
-    streak.addColorStop(.4,'rgba(255,246,228,.157)')
-    streak.addColorStop(1,'rgba(255,246,228,0)')
-    g.fillStyle=streak;g.fillRect(x-52,0,122,256)
-   }
-   if(f===15){
-    g.fillStyle='rgba(238,235,227,.47)'
-    for(let y=0;y<256;y+=.025*256/(top-Z))g.fillRect(0,y,1536,1.49)
-   }
-   const map=new T.CanvasTexture(c);map.encoding=T.sRGBEncoding;map.anisotropy=4
-   reflectedSky13=new T.MeshBasicMaterial({map,side:T.DoubleSide,transparent:true,opacity:strip?.63:.77,depthWrite:false})
-  }
-  const m=C.plane(x,y,h+(z0+z1)/2,L+.008,z1-z0,a,reflectedSky13)
-  m.geometry=m.geometry.clone()
-  const uv=m.geometry.attributes.uv
-  for(let i=0;i<uv.count;i++){
-   const [u,v]=at(x,y,a,(uv.getX(i)-.5)*L)
-   uv.setXY(i,.5+(u-40)*(1+.00021*(78-v)**2)/80,(z0-Z+(z1-z0)*uv.getY(i))/(top-Z))
-  }
+  return C.plane(x,y,h+(z0+z1)/2,L+.008,z1-z0,a,C.glass()) // 하늘 그림을 바른 유리였음 → 맑은 유리 한 가지(광수 12/26)
  }
  function pitched14(x,y,a){
   return f===16?y<62.35&&abs(cos(a))>.2:f<16&&y<=62.15&&x>16.45&&x<63.55
@@ -13160,7 +13121,7 @@ function cafe12(C,opts={}){
   randState=2404+f;h=report.level
   const portals=f===4?[[40,4.8]]:f===6?[[40,1.8]]:[[26,1.8],[40,1.8],[54,1.8]]
   const bays=[[22.5,29.55,f===6?40:front],[33.95,46.05,front],[50.45,57.5,f===6?40:front]]
-  const sage='#7E9270',glass='#CFE3E0'
+  const sage='#7E9270'
   const dp=report.display198={entries:[],bays,portals,panes:[],lights:[],menus:[],showcases:[],counters:[],tables:[],shelves:[]}
   const eastWest=(left,right,fn)=>{for(const x of [left,right])fn(x)}
   const entryBand=(a,b)=>blocks.push([f,a,b])
@@ -13574,10 +13535,10 @@ function cafe12(C,opts={}){
     function sheet26(a,b,z,H){
      if(b-a<.05)return
      if(exterior){yardGlass27.push([a,b,y,h+z,H]);return} // 바깥 모습: 안(바닥·벽·가구)을 이미 그리므로 맑은 유리 한 장으로(민트색 판이라 안이 안 보였음, 12/25)
-     if(!active){panel((a+b)/2,y,z,b-a,0,H,glass,13);return}
+     if(!active){panel((a+b)/2,y,z,b-a,0,H,'#E9E4DA',13);return}
      const g26=C.box((a+b)/2,y,h+z,b-a,.02,H,C.glass('#F4FBF9',.11));g26.name='카페 유리벽 · 맑은 유리';g26.userData.wall18='S' // 벽 낮춰 보기에서 틀과 같이 낮아짐
-     box((a+b)/2,y,z,b-a,.16,z<.5?.10:.06,sage,14)
-     if(z<.5&&H>1.3){box((a+b)/2,y,1.0,b-a,.12,.055,sage,14);box((a+b)/2,y-.115,.0,b-a,.09,.13,stone);box((a+b)/2,y+.115,.0,b-a,.09,.13,stone)}
+     box((a+b)/2,y,z,b-a,.16,z<.5?.10:.06,GLASS26.frame,14)
+     if(z<.5&&H>1.3){box((a+b)/2,y,1.0,b-a,.12,.055,GLASS26.frame,14);box((a+b)/2,y-.115,.0,b-a,.09,.13,stone);box((a+b)/2,y+.115,.0,b-a,.09,.13,stone)}
     }
     function pane(a,b){
      if(a>=b)return
@@ -13590,8 +13551,8 @@ function cafe12(C,opts={}){
       sheet26(51,54,.02,1.04)
       sheet26(51,54,2.17,1.43)
       sheet26(54,b,.02,3.58)
-      for(const X of [51,54])box(X,y,1.06,.069,.18,1.13,sage,14)
-      box(52.5,y,2.14,3.05,.16,.065,sage,14)
+      for(const X of [51,54])box(X,y,1.06,.069,.18,1.13,GLASS26.frame,14)
+      box(52.5,y,2.14,3.05,.16,.065,GLASS26.frame,14)
       box(52.5,y,1.02,3.12,.54,.061,oak,8)
      }else{
       sheet26(a,b,.02,3.58)
@@ -13602,11 +13563,11 @@ function cafe12(C,opts={}){
     pane(prev,hi)
     if(!wall26)for(const X of mullions)if(X>=lo&&X<=hi){
      const bottom=cuts.some(([p,d])=>abs(X-p)<d/2+.12)?2.69:f===4&&X>51&&X<54?2.17:.016
-     box(X,y,bottom,active?.075:.065,active?.19:.142,3.6-bottom,sage,14)
+     box(X,y,bottom,active?.075:.065,active?.19:.142,3.6-bottom,GLASS26.frame,14)
     }
     if(!wall26){
-     box(x,y,2.603,w,active?.18:.124,.078,sage,14)
-     box(x,y,3.514,w,active?.19:.153,.086,sage,14)
+     box(x,y,2.603,w,active?.18:.124,.078,GLASS26.frame,14)
+     box(x,y,3.514,w,active?.19:.153,.086,GLASS26.frame,14)
     }
     const keep=buf
     if(active)buf=getBuffer('roofLid')

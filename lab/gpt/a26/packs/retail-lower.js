@@ -4,7 +4,7 @@ window.Popup19=function(S){
  const T=THREE,art=R19Art,stores=[],matrix=new T.Object3D()
  const lit=new T.MeshStandardMaterial({roughness:.46,metalness:.14})
  const metal=new T.MeshStandardMaterial({roughness:.31,metalness:.56})
- const clear=new T.MeshPhongMaterial({color:0xcfe7eb,opacity:.123,transparent:true,depthWrite:false,shininess:42,side:T.DoubleSide})
+ const clear=GLASS26.mat(T)
  const acrylic=new T.MeshBasicMaterial()
  const boxG=new T.BoxGeometry(),ringG=new T.CylinderGeometry(1,1,1,12)
  const jarG=new T.LatheGeometry([[.01,0],[.89,0],[1,.07],[1,.76],[.96,.86],[.72,.95],[.44,.98],[.44,1],[.01,1]].map(([x,y])=>new T.Vector2(x,y)),11)

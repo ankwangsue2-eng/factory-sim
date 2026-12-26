@@ -347,10 +347,10 @@ window.createFashion19=function(C,env){
   if(materials.has(k))return materials.get(k)
   let m
   if(kind==='label')m=kit.mat('glow','fashion')
-  else if(kind==='glass')m=new T.MeshPhongMaterial({color:0xffffff,specular:0xadafb6,transparent:true,opacity:.18,depthWrite:false,shininess:120})
+  else if(kind==='glass')m=GLASS26.mat(T)
   else if(kind==='light')m=new T.MeshBasicMaterial()
   else m=kit.mat(kind==='metal'?'metal':'satin').clone()
-  m.vertexColors=special
+  m.vertexColors=special&&kind!=='glass'
   if(special){
    m.onBeforeCompile=s=>{
     s.vertexShader='attribute float pigment19;\n'+s.vertexShader.replace('#include <color_vertex>','#include <color_vertex>\n#ifdef USE_INSTANCING_COLOR\n vColor.rgb = color.rgb * mix(vec3(1.),instanceColor,pigment19);\n#endif')

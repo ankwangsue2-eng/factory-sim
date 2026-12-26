@@ -686,7 +686,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
     }
     box(0,.311,1.544,w,.023,.015,metal);box(0,-.217,1.548,w,.078,.016,chrome);
     for(let j=0;j<3;j++)rod(-w*.5,front-.038-j*.063,.94,w*.5,front-.038-j*.063,.94,.012,chrome);
-    const guard=new T.Mesh(new T.PlaneGeometry(w-.036,hypot(.35,.083)),new T.MeshBasicMaterial({color:0xbad7dc,transparent:true,opacity:.152,depthWrite:false,side:T.DoubleSide}));
+    const guard=new T.Mesh(new T.PlaneGeometry(w-.036,hypot(.35,.083)),GLASS26.mat(T));
     guard.rotation.set(Math.atan2(.083,.35),Math.atan2(xf[3],xf[2]),0,'YXZ');guard.position.fromArray(point(0,.2695,1.375));guard.name='14F · 배식 가림판';root.add(guard);return
    }
    if(k==='rail'){

@@ -493,6 +493,7 @@ vec3 wall24(float room,vec2 uv){
    else if(k==-5.){c*=.78+.18*st.x+.1*st.y;}
    c*=k==-6.?1.06:shade;
    c=clamp(c,.0,1.);
+   if(k==-2.&&${GLASS26.test('paint')}){c=${GLASS26.rgb};opacity=${GLASS26.a};} // 유리 한 가지(glass26.js)
    gl_FragColor=vec4(mix(c/12.92,pow((c+.055)/1.055,vec3(2.4)),step(vec3(.04045),c)),opacity);
    #include <encodings_fragment>
  }`})
