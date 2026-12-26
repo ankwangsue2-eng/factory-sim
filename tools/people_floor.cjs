@@ -244,6 +244,7 @@ const lanes={};for(const q of tills)(lanes[q.room]||=[]).push(q)
 const stool=q=>{const p=front(q,-q.d/2-.24);let best=-1,bd=.45;seats0.forEach((c,i)=>{const e=hypot(c.x-p[0],c.z-p[1]);if(!c.bench&&e<bd&&cos(c.a-q.a)>.7){bd=e;best=i}});return best}
 const behind=(q,u)=>{for(const o of [.308,.34,.375,.41])for(const v of [0,.08,-.08,.16,-.16,.25,-.25]){const p=front(q,-q.d/2-o,u+v);if(nav.free(...p,.254))return p}return front(q,-q.d/2-.308,u)}
 let foodN=0
+const tillSeat=new Set(),pick6=require('./people_tills_pick.cjs'),TILLS=(()=>{try{return JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/tills.json')))[FL]||{}}catch(e){return {}}})()
 for(const [room,list] of Object.entries(lanes)){
  const same=list.filter(q=>/^계산대 \d/.test(q.label)),open=same.length>3?new Set(Array.from({length:max(2,round(same.length*.65))},(_,i,n=max(2,round(same.length*.65)))=>same[floor((i+.5)/n*same.length)])):null
  for(const q of list){
@@ -252,12 +253,15 @@ for(const [room,list] of Object.entries(lanes)){
   if(/대여 데스크|시음/.test(q.label)&&list.length>1)continue
   const food=/주문|배식/.test(q.label)&&seats0.some(c=>!c.bench&&hypot(c.x-q.x,c.z-q.z)<45),n0=miss.length
   const u=food?min(.62,max(.36,q.w*.155)):0,off=q.d/2+.308,st=stool(q)
-  const customer=front(q,off,food?-u:0),staff=st>=0?[seats0[st].x-sin(q.a)*.05,seats0[st].z-cos(q.a)*.05,q.a,st]:[...behind(q,food?-u:0),q.a,-1]
+  // 건네는 자리: 계산대 위 모니터·단말·견본을 피한 옆자리(tills.json = 화면에서 잰 높이). 두 사람이 다 설 수 있는 자리만
+  const till=TILLS[q.id],back=v=>[.308,.34,.375].map(o=>front(q,-q.d/2-o,v)).find(p=>nav.free(...p,.254)),k6=till&&pick6(till,u,food,v=>ok(front(q,off,v),.268)&&nav.nearest(...front(q,off,v),1.25)>=0,v=>!!back(v))
+  if(k6&&st>=0)tillSeat.add(st)
+  const customer=front(q,off,k6?k6[0][0]:food?-u:0),staff=k6?[...back(k6[0][1]),q.a,-1]:st>=0?[seats0[st].x-sin(q.a)*.05,seats0[st].z-cos(q.a)*.05,q.a,st]:[...behind(q,food?-u:0),q.a,-1]
   if(!ok(customer,.268)||nav.nearest(customer[0],customer[1],1.25)<0){miss.push(['계산대 앞에 손님이 못 섬',q]);continue}
-  if(st<0&&!nav.free(staff[0],staff[1],.252)){miss.push(['계산대 뒤에 직원이 못 섬',q]);continue}
-  const c={id:String(q.id),title:q.room.replace(/\(.*/,''),room:q.room,food,counter:[r3(q.x),r3(q.z),r3(q.w),r3(q.d),q.a],top:q.h,...(open&&same.includes(q)?{lane:+q.label.match(/\d+/)[0]}:{}),sequence:food?['order','pay','bell','pickup','eat','giveBack']:['pay','bag'],wait:[]}
+  if(staff[3]<0&&!nav.free(staff[0],staff[1],.252)){miss.push(['계산대 뒤에 직원이 못 섬',q]);continue}
+  const c={id:String(q.id),title:q.room.replace(/\(.*/,''),room:q.room,food,counter:[r3(q.x),r3(q.z),r3(q.w),r3(q.d),q.a],top:k6?pick6.top(till,k6[0]):till?till.h:q.h,...(open&&same.includes(q)?{lane:+q.label.match(/\d+/)[0]}:{}),sequence:food?['order','pay','bell','pickup','eat','giveBack']:['pay','bag'],wait:[]}
   if(food){
-   const pick=front(q,off,u),chef=behind(q,u)
+   const pick=front(q,off,k6?k6[1][0]:u),chef=k6?back(k6[1][1]):behind(q,u)
    if(!reach(pick)){miss.push(['받는 자리가 막힘',q]);continue}
    if(!nav.free(...chef,.252)){miss.push(['조리 직원 자리가 막힘',q]);continue}
    c.pickup=P([...pick,q.a+PI]);c.chef=P([...chef,q.a]);take(pick)
@@ -271,7 +275,7 @@ for(const [room,list] of Object.entries(lanes)){
    if(L.length<2)L=null
   }
   L||=line(customer,q.a,food?5:/판매대/.test(q.label)?3:4)
-  L.forEach(take);if(st<0)take(staff)
+  L.forEach(take);if(staff[3]<0)take(staff)
   c.queue=L.map(P);c.staff=P(staff)
   if(c.queue.length<2)miss.push(['줄 설 자리가 1칸뿐',q])
   // 앉아서 주문하는 식당 = 위층 구역 이름이 '식당 n' 인 방. 카페·푸드홀은 받아 와서 먹음
@@ -302,7 +306,7 @@ let staffSeat=0,cut=0;const seatRoom=[]
 seats0.forEach((c,i)=>{
  // 상판이 바짝 붙은 의자는 몇 cm 뒤로 앉음(실제로도 의자를 살짝 뺌)
  let p;for(const k of [.058,.068,.078,.09,.1]){p=[c.x-sin(c.a)*k,c.z-cos(c.a)*k];if(c.bench||nav.nearest(p[0],p[1],1.25,i,.18)>=0)break}
- if(c.staff||N!==14&&N!==15&&/직원/.test(c.label)||retail&&counters.some(v=>v.staff[3]===i)){staffSeat++;return}
+ if(c.staff||N!==14&&N!==15&&/직원/.test(c.label)||tillSeat.has(i)||retail&&counters.some(v=>v.staff[3]===i)){staffSeat++;return}
  if(nav.nearest(p[0],p[1],1.25,i,.18)<0){cut++;if(has('log')&&nav.nearest(p[0],p[1],1.25,i,.02)>=0)console.log('못 앉음',c.id,c.label,c.room,(c.x-260).toFixed(2),(18-c.z).toFixed(2),'몸',[.26,.215,.18,.15,.1,.05].find(r=>nav.free(...p,r,i)));return}
  // 등 뒤 벽에 몸이 닿으면 앞으로 조금 나와 앉음
  const settle=p=>{for(let o=0;o<=.18;o+=.02){const q=[p[0]+sin(c.a)*o,p[1]+cos(c.a)*o,...p.slice(2)];if(nav.free(q[0],q[1],.18,i))return q}cut++;return null}
