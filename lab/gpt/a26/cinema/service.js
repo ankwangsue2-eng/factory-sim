@@ -863,8 +863,7 @@ function service12(C,terrace){
   // strip in exterior mode. Its coordinates already include the 0.30 m datum.
   function greenCap198(x,w,shared){
     if(shared){
-      box(x,46,34.40,w,12,.11,shaftStone);
-      box(x,46,34.51,w,12,.19,'#7E8A5A')
+      box(x,46,34.40,w,12,.10,shaftStone) // 윗면은 8층 하늘 마당의 쉼터 바닥(terrace195A roofs)
     }else box(x,49.25,34.81,w,18.5,.19,'#7E8A5A')
   }
   function storeRacks26(h,mid){

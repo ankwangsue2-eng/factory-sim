@@ -77,6 +77,13 @@ function terrace195A(C){
  const capH=34.81-datum-finish
  const deck=[[22.5,52],[57.5,52],[57.5,61+7/12],[55,62],[25,62],[22.5,61+7/12]]
  const caps=[[29.55,33.95,52,58.5],[46.05,50.45,52,58.5]]
+ // 4~7층 테라스 카페의 서·동 코어 지붕 = 하늘 마당에서 걸어 나가는 쉼터(광수 12/27 02:31). [서, 동, 남, 북]
+ const roofs=[[29.55,33.95,40,52],[46.05,50.45,40,52]]
+ const duo=[30.56,32.94].flatMap(x=>[42.9,45.7,48.5].map(y=>[x,y])),nook=[43.2,46.2,49.2].map(y=>[48.79,y])
+ const shrubs=[[49.6,44.7],[49.6,47.7],[48.3,51]],armE=[[30.63,41.1],[47.12,41.1]],armW=[[32.87,41.1],[49.38,41.1]],bins=[[30.4,51.2],[49.6,51.3]],ext=[[31,51.3],[49,51.4]]
+ const bedLong=[29.895,33.605].flatMap(x=>[.8,2.4,4,5.6,7.2,8.8].map(k=>[x,40.62+k])).concat([.8,2.4,4,5.6,7.2,8.8].map(k=>[50.105,40.62+k]))
+ const bedWide=[30.93,32.57,46.93,48.57].map(x=>[x,40.345])
+ const least=(v,list)=>list.map(([x,y])=>`distance(${v},vec2(${x.toFixed(3)},${y.toFixed(3)}))`).reduce((a,b)=>`min(${a},${b})`)
  const stepX=[36.8,43.2]
  // Side approaches and the two crossways behind the riser meet the cap flush.
  const ramps=[[25.95,27.55,52.12,53.9],[27.95,29.55,55.55,57.24],[35.55,33.95,55.55,57.24]]
@@ -131,6 +138,13 @@ function terrace195A(C){
    box((a+b)/2,52.95,0,b-a,1.90,capH,'teak')
    if(near)for(let k=1;k<=13;k++)box((a+b)/2,52+.14*k,capH,b-a,stripe,.002,'#6E5238')
   }
+   // 쉼터 바닥: 폭 방향 나무 널, 가장자리 청동 띠. 하늘 마당 쪽(y 52)은 턱 없이 같은 높이
+  for(const [a,b,y,v] of roofs){
+   quad([[a,y,capH],[b,y,capH],[b,v,capH],[a,v,capH]],'teak')
+   for(let k=1;k<(v-y)/.14;k++)quad([[a,y+.14*k-stripe/2,capH+.002],[b,y+.14*k-stripe/2,capH+.002],[b,y+.14*k+stripe/2,capH+.002],[a,y+.14*k+stripe/2,capH+.002]],'#6E5238')
+   for(const x of [a,b])box(x,(y+v)/2,capH-.20,.05,v-y,.196,'trim')
+   box((a+b)/2,y,capH-.20,b-a+.05,.05,.196,'trim')
+  }
   for(const [a,b,y,v] of ramps){
    quad([[a,y,.001],[b,y,capH],[b,v,capH],[a,v,.001]],'teak')
    for(const Y of [y,v])quad([[a,Y,0],[b,Y,0],[b,Y,capH]],'trim')
@@ -140,10 +154,14 @@ function terrace195A(C){
   box(40,53.928,.458,20.5,.055,.007,'bronze')
   for(let i=0;i<2;i++)for(const x of stepX)box(x,56.10-i*.30,.002,1.60+i*.002,.30,.15*(i+1),'#B9B2A6')
  }
- const rails=[[22.56,52.065,57.44,52.065]]
+ // [x, y, X, Y, 바닥 높이]: 어디서나 밟는 바닥에서 1.2 m
+ const rails=[[33.89,52.065,46.11,52.065,capH]]
  for(const s of [-1,1]){
+  const u=v=>40+s*v
+  rails.push([u(17.44),52.065,u(12.45),52.065,0],[u(12.45),52.065,u(10.39),52.065,capH])
+  rails.push([u(10.39),52.065,u(10.39),40.06,capH],[u(10.39),40.06,u(6.11),40.06,capH],[u(6.11),40.06,u(6.11),52.065,capH])
   const x=40+17.44*s,t=40+15*s
-  rails.push([x,52.065,x,61.533],[x,61.533,t,61.94],[t,61.94,40+7.5*s,61.94])
+  rails.push([x,52.065,x,61.533,0],[x,61.533,t,61.94,0],[t,61.94,40+7.5*s,61.94,0])
  }
  const halfGap=.217,step=(PI-2*halfGap)/28
  const stairs=Array.from({length:28},(_,i)=>{const a=PI*.5-step*i-(i>=14?2*halfGap:0);return [a,a-step,(i-27)*.15]})
@@ -226,7 +244,10 @@ function terrace195A(C){
    'float terraceShade=1.-.16*step(62.,-skyUV195.z)*(1.-smoothstep(.17,1.35,7.5-abs(skyUV195.x-40.)))-.17*(1.-smoothstep(.0,.45,abs(uv.y-16.)));'+
    'float ix=clamp(floor((skyUV195.x-40.)/4.40+.5),-1.,1.);vec2 d=vec2(skyUV195.x-40.-ix*4.4,uv.y-14.4);'+
    'float shade=1.-smoothstep(.97,1.52,length(d+vec2(.34,-.22)));terraceShade-=.09*shade+.18*(1.-smoothstep(.96,1.21,max(abs(d.x),abs(d.y))));'+
-   'vec2 aLoc=vec2(skyUV195.x,-skyUV195.z);vec2 parasol=vec2(abs(aLoc.x-40.),aLoc.y-59.6);float dTable=min(length(parasol-vec2(14.,0.)),length(parasol-vec2(10.5,0.)));terraceShade-=.16*(1.-smoothstep(.85,1.07,dTable));terraceShade-=.2*(1.-smoothstep(.22,.61,abs(aLoc.y-53.04)))*(1.-smoothstep(7.64,8.2,abs(aLoc.x-40.)));if(skyUV195.y< -4.)terraceShade*=.56+.34*(1.-smoothstep(2.55,4.55,length(aLoc-vec2(40.,69.65))));diffuseColor.rgb*=terraceShade*(1.-max(fine.x,fine.y)*.44+(.014*veins+.06*(hash-.5))*(1.-smoothstep(.035,.17,width.x)));}')
+   'vec2 aLoc=vec2(skyUV195.x,-skyUV195.z);vec2 parasol=vec2(abs(aLoc.x-40.),aLoc.y-59.6);float dTable=min(length(parasol-vec2(14.,0.)),length(parasol-vec2(10.5,0.)));terraceShade-=.16*(1.-smoothstep(.85,1.07,dTable));terraceShade-=.2*(1.-smoothstep(.22,.61,abs(aLoc.y-53.04)))*(1.-smoothstep(5.87,6.43,abs(aLoc.x-40.)));if(skyUV195.y< -4.)terraceShade*=.56+.34*(1.-smoothstep(2.55,4.55,length(aLoc-vec2(40.,69.65))));diffuseColor.rgb*=terraceShade*(1.-max(fine.x,fine.y)*.44+(.014*veins+.06*(hash-.5))*(1.-smoothstep(.035,.17,width.x)));}'+
+   // 쉼터 바닥: 탁자·소파 밑과 화단 옆 그늘
+   'vec2 pr27=vec2(skyUV195.x,-skyUV195.z);if(pr27.y<52.&&abs(skyUV195.y-'+(capH+.001).toFixed(4)+')<.003){float s27=.20*(1.-smoothstep(.40,1.15,'+least('pr27',duo)+'))+.20*(1.-smoothstep(.75,1.45,'+least('pr27',nook)+'));'+
+   'float w27=pr27.x<40.?min(pr27.x-30.12,33.38-pr27.x):49.88-pr27.x;s27+=.16*(1.-smoothstep(-.05,.28,w27))*step(pr27.y,50.25);s27+=.16*(1.-smoothstep(-.05,.28,pr27.y-40.57));diffuseColor.rgb*=1.-min(.32,s27);}')
  }
  attach('하늘 마당 · 8층 다리와 데크',null,deckFloor,terraceStone)
  attach('북쪽 저철분 유리',null,({quad})=>{
@@ -236,17 +257,17 @@ function terrace195A(C){
   }
  },rimGlass)
  // One instanced lounge prototype. The sofa looks to the north.
- function island({near,box,pot,rod,quad}){
+ function island({near,box,pot,rod,quad},arms=true,shade=1.5){
   box(0,0,0,2,2,.009,'rim');if(near)box(0,0,.009,1.919,1.919,.005,'rug')
   box(0,-.574,.092,1.4,.85,.179,'frame')
   box(0,-.503,.271,1.32,.656,.124,'fabric')
   box(0,-.914,.263,1.4,.17,.419,'fabric')
   if(near){
    for(const s of [-1,1]){
-    box(.661*s,-.535,.27,.078,.688,.19,'teak')
+    if(arms)box(.661*s,-.535,.27,.078,.688,.19,'teak')
     box(.317*s,-.786,.407,.592,.13,.293,s>0?'fabric':'plum')
     box(.317*s,-.717,.427,.565,.008,.247,s>0?'#F3E9DA':'#59394A')
-    box(.661*s,-.535,.46,.082,.687,.014,'trim')
+    if(arms)box(.661*s,-.535,.46,.082,.687,.014,'trim')
     for(const y of [-.9,-.263])box(.54*s,y,.014,.078,.078,.078,'frame')
    }
   }
@@ -264,14 +285,15 @@ function terrace195A(C){
   box(0,.168,.014,.6,.6,.118,'stone')
   pot(0,.120,.132,.135,.192,'frame',9,.115)
   pot(0,.120,.324,.30,.056,'stone',16)
-  pot(0,0,.38,.025,2.22,'trim',7)
+  if(shade)pot(0,0,.38,.025,2.22,'trim',7)
   if(near){
    pot(.16,.26,.38,.064,.034,'trim');pot(.16,.26,.414,.033,.156,'frame')
    pot(.16,.26,.57,.065,.098,'#F4EFEA',8,.047);pot(.16,.26,.668,.046,.012,'trim')
   }
+  if(!shade)return
   const n=near?24:12
   function canvas(a,k){
-   const r=k===0?0:k===1?.64:1.5,t=2*PI*a/n
+   const r=k===0?0:k===1?.427*shade:shade,t=2*PI*a/n
    const z=[2.56,2.425,2.125][k]-(near&&a%2?.021*k:0)
    return [cos(t)*r,sin(t)*r,z]
   }
@@ -315,9 +337,10 @@ function terrace195A(C){
   }
  })
  const front=[],sides=[],wheel=[],rear=[],buddy=[]
- for(let p=0;p<9;p++){
+ // 양 끝 두 조(4석)는 쉼터로 나가는 길(폭 1.8 m)을 비우려고 쉼터 남쪽 끝으로 옮김. 전체 18석 그대로
+ for(let p=1;p<8;p++){
   const u=40+(p-4)*1.77
-  front.push([u-.365,53.01],[u+.365,53.01]);if(p<8)sides.push([u+.885,53.01])
+  front.push([u-.365,53.01],[u+.365,53.01]);if(p<7)sides.push([u+.885,53.01])
  }
  for(let i=0;i<34;i++)rear.push([40+(i-16.5)*.6,54.98])
  for(let s of [-1,1]){
@@ -327,18 +350,27 @@ function terrace195A(C){
  }
  const bistro=[[26,59.6],[29.5,59.6],[50.5,59.6],[54,59.6]]
  const fire=[[32.75,66],[47.25,66],[22.75,57.5],[57.25,57.5]]
- const lanterns=[[34.34,61.68],[45.66,61.68],[23.25,58.9],[56.75,58.9]]
- const benches=[[36.8,57.56],[43.2,57.56]]
+ const lanterns=[[34.34,61.68,0],[45.66,61.68,0],[23.25,58.9,0],[56.75,58.9,0]].concat([[30.4,44.3],[33.1,44.3],[30.4,47.1],[33.1,47.1]].map(p=>[...p,capH]))
+ const benches=[[36.8,58.21],[43.2,58.21]] // 무대 계단과 사이 1.65 m: 쉼터 두 곳으로 가는 하나뿐인 길이라 0.65 m 북쪽으로(12/27)
  const boards=[[34.6,61.3],[45.4,61.3]]
- const lights=Array.from({length:8},(_,i)=>[24.7+i*30.6/7,52.154])
+ // [x, y, 바닥, 줄 방향, 줄 반 길이]
+ const lights=[]
+ for(const [x,y,X,Y,h] of rails.filter(r=>r[1]<52.07&&r[3]<52.07)){
+  const l=Math.hypot(X-x,Y-y),n=Math.max(1,Math.round(l/4.3)),u=(X-x)/l,v=(Y-y)/l
+  if(l<3&&h)continue // 짧은 조각은 옆 줄이 이어서 덮음
+  const cx=(x+X)/2,side=u?1:cx<40?(cx<31?1:-1):(cx>49?-1:1),nx=u?0:.089*side,ny=u?.089:0
+  const a=y>52&&Y>52&&x!==33.89?[Math.min(x,X)-(cx>40?2.06:0),Math.max(x,X)+(cx<40?2.06:0)]:null
+  const m=a?2:n,L=a?a[1]-a[0]:l
+  for(let i=0;i<m;i++){const t=L*(i+.5)/m;lights.push(a?[a[0]+t,y+ny,Math.abs(a[0]+t-40)<12.45?capH:0,1,0,L/m/2]:[x+u*t+nx,y+v*t+ny,h,u,v,L/m/2])}
+ }
  const joins=[[32.5,62,1],[47.5,62,-1]]
  const calls=fire.slice(2),exits=[[32.5,61.8],[47.5,61.8]]
- const emergency=[24,32,40,48,56].map(x=>[x,61.6]).concat([[40,52.6]])
+ const emergency=[24,32,40,48,56].map(x=>[x,61.6]).concat([[40,52.6]],[31.75,48.25].flatMap(x=>[41.95,46,50.9].map(y=>[x,y])))
  const hydrants=[[33.95,55.5],[46.05,55.5]]
  const raised=points=>points.map(([x,y])=>[x,y,capH])
- Object.assign(data,{terrace:[22.5,57.5,52,62],deck,caps,ramps,boards,calls,exits,emergency,hydrants,stair:{center:[40,69.65],shaft:4.25,radii:[2.89,4.21],steps:28,rise:.15,landing:32.6,start:[40,73.9],end:[40,65.4]},front,rear,sides,wheel,buddy,bistro,benches,fire,lanterns,lights,joins,water:[57.12,60.86],aisle:[38.8,41.2],screens:52,wheelchairs:4,doorways:[[32.5,63.7,3.4],[47.5,63.7,3.4]]})
+ Object.assign(data,{terrace:[22.5,57.5,52,62],deck,caps,roofs,capH,ramps,duo,nook,shrubs,bins,ext,armE,armW,rails,boards,calls,exits,emergency,hydrants,stair:{center:[40,69.65],shaft:4.25,radii:[2.89,4.21],steps:28,rise:.15,landing:32.6,start:[40,73.9],end:[40,65.4]},front,rear,sides,wheel,buddy,bistro,benches,fire,lanterns,lights,joins,water:[57.12,60.86],aisle:[38.8,41.2],screens:52,wheelchairs:4,doorways:[[32.5,63.7,3.4],[47.5,63.7,3.4]]})
  const furniture=()=>{
-  attach('자두색 라운지 18석',raised(front),({near,box,rod,quad})=>{
+  const lounge=({near,box,rod,quad})=>{
    box(0,.004,.16,.702,.812,.103,'frame')
    box(0,-.043,.263,.655,.684,.117,'plum')
    for(let x of [-.33,.33]){
@@ -356,7 +388,14 @@ function terrace195A(C){
     if(near)rod(...L[i],...L[j],.01,'#714458')
    }
    if(!near)box(0,.02,.008,.54,.53,.155,'frame')
-  })
+  }
+  attach('자두색 라운지 14석',raised(front),lounge)
+  // 같은 물건을 도면 위에서 90도 돌려 그림(s 1 = 왼쪽으로, -1 = 오른쪽으로)
+  const turned=(draw,s)=>k=>draw({near:k.near,
+   box:(x,y,h,w,d,H,c,a=0)=>k.box(-s*y,s*x,h,w,d,H,c,a+s*PI/2),pot:(x,y,...r)=>k.pot(-s*y,s*x,...r),
+   rod:(x,y,h,X,Y,H,r,c)=>k.rod(-s*y,s*x,h,-s*Y,s*X,H,r,c),quad:(p,...r)=>k.quad(p.map(([x,y,h])=>[-s*y,s*x,h]),...r)})
+  attach('쉼터 · 자두색 라운지(동쪽 봄) 2석',raised(armE),turned(lounge,1))
+  attach('쉼터 · 자두색 라운지(서쪽 봄) 2석',raised(armW),turned(lounge,-1))
   attach('청동 테 사이드 테이블',raised(sides),({box,near})=>{
    box(0,0,0,.24,.34,.421,'stone');box(0,0,.421,.30,.40,.029,'trim')
    if(near)box(0,0,.45,.273,.373,.006,'tile')
@@ -404,31 +443,32 @@ function terrace195A(C){
    if(near)for(let i=-10;i<=10;i++)rod(40+i*1.01,54.16,.696,40+i*1.01,54.43,.696,.014,'frame')
    box(40,55.451,.302,20.5,.114,.106,'frame')
    box(40,55.512,.321,20.41,.012,.032,'shade')
-   for(let [x,y,X,Y] of rails){
+   for(let [x,y,X,Y,h] of rails){
     const a=Math.atan2(Y-y,X-x)
-    box((X+x)/2,(Y+y)/2,.004,Math.hypot(X-x,Y-y),.083,.096,'frame',a)
-    rod(x,y,1.175,X,Y,1.175,.025,'trim')
+    box((X+x)/2,(Y+y)/2,h+.004,Math.hypot(X-x,Y-y),.083,.096,'frame',a)
+    rod(x,y,h+1.175,X,Y,h+1.175,.025,'trim')
    }
-   for(const [x,y]of lights){
-    potLight(x,y)
-    rod(x,y,.594,x,y,1.25,.016,'frame')
+   // 난간이 꺾이거나 높이가 바뀌는 곳의 기둥
+   for(const s of [-1,1])for(const [u,v,h] of [[12.45,52.065,0],[10.39,52.065,capH],[6.11,52.065,capH],[10.39,40.06,capH],[6.11,40.06,capH]])rod(40+s*u,v,h,40+s*u,v,capH+1.198,.028,'trim')
+   for(const [x,y,h,u,v,d]of lights){
+    potLight(x,y,h)
+    rod(x,y,h+.594,x,y,h+1.25,.016,'frame')
     for(let i=-5;i<5;i++){
-     const d=15.3/7
-     const cable=t=>[x+d*t/5,y,1.25-.22*(1-(1-Math.abs(t/5))**2)]
+     const cable=t=>[x+u*d*t/5,y+v*d*t/5,h+1.25-.22*(1-(1-Math.abs(t/5))**2)]
      rod(...cable(i),...cable(i+1),.009,'#1A1A1A')
     }
    }
-   function potLight(x,y){
-    rod(x,y,0,x,y,.513,.075,'frame');rod(x,y,.513,x,y,.566,.064,'trim');rod(x,y,.566,x,y,.60,.075,'frame')
-    quad([[x-.052,y-.052,.602],[x+.052,y-.052,.602],[x+.052,y+.052,.602],[x-.052,y+.052,.602]],'frame')
+   function potLight(x,y,h){
+    rod(x,y,h,x,y,h+.513,.075,'frame');rod(x,y,h+.513,x,y,h+.566,.064,'trim');rod(x,y,h+.566,x,y,h+.60,.075,'frame')
+    quad([[x-.052,y-.052,h+.602],[x+.052,y-.052,h+.602],[x+.052,y+.052,h+.602],[x-.052,y+.052,h+.602]],'frame')
    }
   })
   attach('지붕 안전유리',null,({quad,near})=>{
-   for(let [x,y,X,Y] of rails){
+   for(let [x,y,X,Y,h] of rails){
     const m=near?Math.ceil(Math.hypot(X-x,Y-y)/1.5):1
     for(let i=0;i<m;i++){
      const l=(i+.003)/m,r=(i+.997)/m
-     quad([[x+(X-x)*l,y+(Y-y)*l,.10],[x+(X-x)*r,y+(Y-y)*r,.10],[x+(X-x)*r,y+(Y-y)*r,1.168],[x+(X-x)*l,y+(Y-y)*l,1.168]],'glass')
+     quad([[x+(X-x)*l,y+(Y-y)*l,h+.10],[x+(X-x)*r,y+(Y-y)*r,h+.10],[x+(X-x)*r,y+(Y-y)*r,h+1.168],[x+(X-x)*l,y+(Y-y)*l,h+1.168]],'glass')
     }
    }
   },rimGlass)
@@ -476,11 +516,16 @@ function terrace195A(C){
     pot(x,y,h,.089,.008,'trim',12)
     pot(x,y,h+.008,.066,.004,'#F4F1EA',12)
    }
-   for(let [x,y]of lanterns){
-    box(x,y,.01,.30,.30,.047,'frame')
-    box(x,y,.057,.247,.247,.34,'#F4EFEA')
-    box(x,y,.397,.30,.30,.04,'frame')
-    if(near)for(let i of [-.134,.134])for(let j of [-.134,.134])box(x+i,y+j,.04,.019,.019,.375,'trim')
+   for(let [x,y,h]of lanterns){
+    box(x,y,h+.01,.30,.30,.047,'frame')
+    box(x,y,h+.057,.247,.247,.34,'#F4EFEA')
+    box(x,y,h+.397,.30,.30,.04,'frame')
+    if(near)for(let i of [-.134,.134])for(let j of [-.134,.134])box(x+i,y+j,h+.04,.019,.019,.375,'trim')
+   }
+   // 쉼터 휴지통: 물 마시는 곳 옆 분리수거함과 같은 모양, 넣는 구멍 둘(일반·재활용)
+   for(const [x,y] of bins){
+    box(x,y,capH,.60,.36,.95,'frame');box(x,y,capH+.95,.62,.38,.02,'trim')
+    for(const j of [-.15,.15]){pot(x+j,y,capH+.97,.105,.012,'trim',10);pot(x+j,y,capH+.982,.085,.002,'#211D17',10);box(x+j,y+.184,capH+.62,.12,.012,.10,j<0?'rug':'#7E9A6A')}
    }
    // Wall-mounted 1.2 m station. Its taps and cup return face the lounge.
    const [x,y]=data.water
@@ -506,21 +551,22 @@ function terrace195A(C){
     for(let i of [-.175,.175])for(let j of [-.175,.175])box(X+i,76.94+j,.842,.026,.026,1.248,'trim')
    }
   })
-  attach('파라솔과 비스트로 4조',bistro,({box,pot,near,rod,quad,leaf})=>{
+  const bistroSet=(sides,R)=>({box,pot,near,rod,quad,leaf})=>{
    pot(0,0,.675,.4,.065,'#E4DDD0',18)
    box(0,0,0,.6,.6,.108,'stone')
    pot(0,0,.108,.11,.567,'frame',8,.064)
    pot(0,0,.74,.028,1.855,'trim',9)
    for(let j=0;j<12;j++){
     const v=j*PI/6,w=v+PI/6
-    const p=[cos(v),sin(v),2.1],q=[cos(w),sin(w),2.1]
+    const p=[R*cos(v),R*sin(v),2.1],q=[R*cos(w),R*sin(w),2.1]
     quad([[0,0,2.59],p,q],'shade',1+.03*cos(j*PI))
     if(near){rod(0,0,2.53,...p,.012,'trim');pot(p[0],p[1],2.087,.019,.031,'trim',5)}
    }
    pot(.2,.154,.74,.064,.049,'trim',8)
    rod(.2,.154,.785,.2,.154,.946,.014,'frame')
    pot(.2,.154,.946,.065,.094,'#F4EFEA',9,.045)
-   for(let j=0;j<4;j++){
+   if(R<1){pot(0,0,1.22,.05,.09,'frame',8);rod(.04,0,1.265,.13,0,1.265,.011,'trim');rod(.13,0,1.265,.13,0,1.19,.011,'trim');pot(0,0,2.04,.052,.07,'frame',8)} // 접는 손잡이와 살 고리
+   for(const j of sides){
     let a=j*PI/2,c=cos(a),s=sin(a),u=(x,y)=>[x*c-y*s,x*s+y*c]
     box(...u(.829,0),.379,.512,.532,.076,'fabric',a)
     box(...u(1.063,0),.455,.056,.522,.337,'rug',a)
@@ -532,7 +578,34 @@ function terrace195A(C){
      for(let i=-5;i<=5;i++)rod(...u(1.03,.041*i),.43,...u(1.03,.041*i),.789,.01,'fabric')
     }else box(...u(.811,0),0,.361,.421,.379,'frame',a)
    }
+  }
+  attach('파라솔과 비스트로 4조',bistro,bistroSet([0,1,2,3],1))
+  // 쉼터 서쪽: 2인 탁자와 접는 파라솔 6조. 의자는 남북으로 마주 봄
+  attach('쉼터 · 2인 탁자 6조',raised(duo),bistroSet([1,3],.95))
+  // 쉼터 동쪽: 낮은 소파 3조. 하늘 마당 소파를 돌려 등을 바깥 난간 쪽으로(난간에서 0.6 m)
+  attach('쉼터 · 낮은 소파 2조와 파라솔',raised([nook[0],nook[2]]),turned(k=>island(k,false,1.2),1))
+  attach('쉼터 · 가운데 볕 드는 소파',raised([nook[1]]),turned(k=>island(k,false,0),1)) // 팔걸이 없는 소파: 옆에서 들어가 앉음
+  // 가장자리 화단: 딛고 올라설 턱이 없게 테는 바닥에서 4 cm, 풀만 자람
+  const bed=wide=>({box,leaf,quad,near})=>{
+   const at=(u,v)=>wide?[u,v]:[v,u],size=(u,v)=>wide?[u,v]:[v,u]
+   box(0,0,0,...size(1.6,.45),.036,'trim');box(0,0,.036,...size(1.56,.41),.006,'#3F3A2C')
+   for(let k=0;k<8;k++){
+    const u=(k+.5)*.2-.8,g=sin(k*2.7)
+    for(const v of [-.105,.105])leaf(...at(u+v*.4,v),.135+.02*g,...size(.135,.115),.105+.03*sin(k*1.9+v*20),(k+(v>0))%3?'#668249':'#7E8A5A')
+    if(near)for(let j=0;j<3;j++){const v=-.12+.12*j,[x,y]=at(u,v),[X,Y]=at(u+.07*g,v+.05*sin(k+j*2)),h=.33+.10*sin(k*1.3+j*2.2)
+     quad([[x-.03,y-.012,.12],[x+.03,y+.012,.12],[X,Y,h]],j===1?'#8C7BB0':'#83957C')}
+   }
+  }
+  attach('쉼터 · 긴 화단',raised(bedLong),bed(false))
+  attach('쉼터 · 남쪽 화단',raised(bedWide),bed(true))
+  attach('쉼터 · 큰 화분',raised(shrubs),({pot,leaf,near,rod})=>{
+   pot(0,0,0,.21,.52,'#C9BFAE',12,.28);pot(0,0,.52,.245,.014,'frame',12)
+   for(let i=0;i<4;i++)rod(0,0,.55,.17*cos(i*1.6),.17*sin(i*1.6),1.0,.018,'#6B5A48')
+   for(let i=0;i<9;i++){const a=i*2.4,r=i?.18:0;leaf(r*cos(a),r*sin(a),1.02+.14*sin(i*1.7),.19,.18,.18,i%2?'#668340':'#849560')}
+   if(near)for(let i=0;i<10;i++){const a=i*2.1;leaf(.27*cos(a),.27*sin(a),1.05+.16*sin(i*2.3),.06,.06,.05,i%3?'#F4EFEA':'#D9A9A0')}
   })
+  // 소화기와 표지: 전 층 공통 모양(sign26.js) 등판형. 앞면이 앉은 사람 쪽(남)을 봄
+  globalThis.Sign26?.post?.(T,root,capH,ext.map(([x,y])=>[x,y,-PI/2,'post',.4,0]))
   attach('허브 화단 벤치',benches,({box,near,leaf,quad})=>{
    box(0,.098,0,4,.402,.571,'stone');box(0,.098,.571,4,.407,.029,'trim')
    box(0,-.141,.056,3.724,.313,.282,'frame')
@@ -577,15 +650,17 @@ const outdoorLight={value:0}
    'vec2 plan195=vec2(skyUV195.x,-skyUV195.z);',
    'float x195=plan195.x,y195=plan195.y,h195=skyUV195.y;',
    'float isNight195=smoothstep(.74,1.,skyNight195);',
+   'float duo27='+least('plan195',duo)+',lan27='+least('plan195',lanterns.slice(4))+',sofa27='+least('plan195',nook)+';',
    'float entry195=min(distance(plan195,vec2(34.34,61.68)),distance(plan195,vec2(45.66,61.68)));',
-   'float pitch195=30.6/7.;float b195=abs(x195-24.7-pitch195*clamp(floor((x195-24.7)/pitch195+.5),0.,7.));',
+   'float b195='+least('plan195',lights)+';',
    'float flower195=min(distance(plan195,vec2(23.25,58.9)),distance(plan195,vec2(56.75,58.9)));',
    'vec2 parasol195=vec2(abs(x195-40.),y195-59.6);float lamp195=min(length(parasol195-vec2(14.,0.)),length(parasol195-vec2(10.5,0.)));',
    'float w195=length(plan195-vec2(40.,69.65));',
    'float dark195=min(abs(x195-32.5),abs(x195-47.5));',
    'float pool195=.17*exp(-4.5*abs(w195-4.25))*step(62.,y195)+.21*exp(-2.9*dark195)*step(65.3,y195);',
    'pool195+=.24*exp(-1.63*entry195*entry195)+.25*exp(-1.84*flower195*flower195)+.12*exp(-1.29*lamp195*lamp195);',
-   'pool195+=.13*exp(-3.2*length(vec2(b195,y195-52.15)))+.12*exp(-4.6*abs(y195-57.29))*(1.-smoothstep(1.94,2.32,abs(abs(x195-40.)-3.2)));',
+   'pool195+=.13*exp(-3.2*b195)+.12*exp(-1.29*duo27*duo27)+.25*exp(-1.84*lan27*lan27)+.12*exp(-1.1*sofa27);',
+   'pool195+=.12*exp(-4.6*abs(y195-57.94))*(1.-smoothstep(1.94,2.32,abs(abs(x195-40.)-3.2)));',
    'float behind195=clamp(floor((x195-40.)/4.4+.5),-1.,1.);',
    'pool195+=.19*exp(-1.1*distance(plan195,vec2(40.+4.4*behind195,76.4)));',
    'if(h195< -4.0)pool195=.04+.22*exp(-3.0*abs(w195-4.15));',
@@ -696,7 +771,7 @@ const outdoorLight={value:0}
   for(let r of [2.89,4.21])for(let [i,[a,b,h]] of stairs.entries())
    rod(...arc(a,r,h+1.134-(i===14?0:.15)),...arc(b,r,h+1.134),.009,'#FFC98A')
   rod(29.75,53.899,.427,50.25,53.899,.427,.009,'#FFC98A')
-  for(let [x,y,X,Y] of rails)rod(x,y,1.141,X,Y,1.141,.009,'#FFC98A')
+  for(let [x,y,X,Y,h] of rails)rod(x,y,h+1.141,X,Y,h+1.141,.009,'#FFC98A')
   for(let i=0;i<16;i++){
    const x=32.5+i*15/16,u=x+15/16
    rod(x,facade(x)-.061,1.142,u,facade(u)-.061,1.142,.009,'#FFC98A')
@@ -711,12 +786,14 @@ const outdoorLight={value:0}
   for(let i=-3;i<=3;i++)pot(40+2.05*i,76.57,-.493,.076,.011,'#FFD6A5',10)
   for(let [x,y] of bistro)pot(x+.2,y+.154,.948,.067,.091,'#FFE2B8',9,.046)
   for(let [x,y] of data.islands)pot(x+.16,y+.26,.569,.068,.098,'#FFE2B8',9,.049)
-  for(const [x,y] of lanterns)box(x,y,.062,.25,.25,.328,'#FFB46B')
-  for(const [x,y] of lights){
-   pot(x,y,.514,.071,.048,'#FFB46B',8)
+  for(let [x,y] of duo)pot(x+.2,y+.154,capH+.948,.067,.091,'#FFE2B8',9,.046)
+  for(let [x,y] of nook)pot(x-.26,y+.16,capH+.569,.068,.098,'#FFE2B8',9,.049)
+  for(const [x,y,h] of lanterns)box(x,y,h+.062,.25,.25,.328,'#FFB46B')
+  for(const [x,y,H,u,v,L] of lights){
+   pot(x,y,H+.514,.071,.048,'#FFB46B',8)
    for(let i=-4;i<4;i++){
-    const d=.5*(i+.5),z=1.25-.22*(1-(1-Math.abs(d)*7/15.3)**2)
-    pot(x+d,y,z-.076,.024,.079,'#FFB46B',6,.036)
+    const d=L*(i+.5)/4,z=H+1.25-.22*(1-(1-Math.abs(d)/L)**2)
+    pot(x+u*d,y+v*d,z-.076,.024,.079,'#FFB46B',6,.036)
    }
   }
   for(const [x,y] of emergency)pot(x,y,(y<54?capH:0)+.012,.065,.004,'#FFE2B8',10)
@@ -741,10 +818,12 @@ const outdoorLight={value:0}
  function walk(x,y){
   const upper=x>=32.5&&x<=47.5&&y>=62&&y<=facade(x)
   const roof=x>=22.5&&x<=57.5&&y>=52&&y<=62-Math.max(0,Math.abs(40-x)-15)/6
-  if(!upper&&!roof)return false
+  const yard=roofs.some(([a,b,s,n])=>x>=a&&x<=b&&y>=s&&y<=n)
+  if(!upper&&!roof&&!yard)return false
   if(upper&&Math.hypot(x-40,y-69.65)<4.25)return false
   if(upper&&(x<33||x>47)&&y>66.9)return false
   if(joins.some(([u,v,s])=>y<62&&s*(x-u)>=0&&Math.hypot(u-x,v-y)<1.5))return false
+  if(yard&&(rails.some(([a,b,c,d])=>x>=Math.min(a,c)-.05&&x<=Math.max(a,c)+.05&&y>=Math.min(b,d)-.05&&y<=Math.max(b,d)+.05)||[[bedLong,.45,1.6],[bedWide,1.6,.45],[duo,.8,2.18],[nook,2,2],[shrubs,.56,.56],[armE.concat(armW),.81,.70],[bins,.6,.4],[ext,.4,.4]].some(([p,w,d])=>p.some(([u,v])=>Math.abs(u-x)<=w/2&&Math.abs(v-y)<=d/2))))return false
   const check=(p,w,d)=>p.some(([u,v])=>Math.abs(u-x)<=w/2&&Math.abs(v-y)<=d/2)
   return !(check(front,.72,.85)||check(sides,.30,.4)||check(rear,.45,.45)||check(benches,4,.6)||check(data.islands,2,2)||check(bistro,2.19,2.19)||check(fire,.5,2)||check(buddy,.4,.4)||check([[57.12,60.2]],.54,2.54)||check([[40,54.15]],20.5,.35)||check([[40,54.7]],20.5,1.6)||check(stepX.map(u=>[u,55.95]),1.604,.6)||check(boards,.60,.18)||check(lanterns,.30,.30)||check(exits,.4,.06)||check(lights,.15,.15))
  }
