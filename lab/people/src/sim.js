@@ -64,6 +64,15 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      f.audience=o.audience.map(i=>f.rests[i]);for(const v of f.audience)v.hall=true
    }
    f.moves=p.portals.map(o=>({...o,f}))
+   // 늘 한자리에 서 있는 직원(계산대·상담·안내) 뒤로만 드나들 수 있는 구석: 손님이 들어가거나 거기서 시작하면 못 나옴(1층 상담 자리 뒤에서 10분 내내 갇힘)
+   // → 직원 둘레 0.53 m 를 막고 드나드는 곳에서 걸어 닿는 칸만 씀
+   {const fixed=[...p.counters.flatMap(o=>[o.staff,o.chef]),...p.desks.map(o=>o.staff),...(p.hosts||[]).map(o=>o.q)].filter(Boolean),wall=new Uint8Array(nav.N),far=new Uint8Array(nav.N).fill(1),q=[]
+    for(const o of fixed){const j=nav.grid(o[0],o[1]);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){const i=nav.ids[j+y*nx+x];if(i>=0&&dsq(nav.X[i]-o[0],nav.Y[i]-o[1])<.53*.53)wall[i]=1}}
+    for(const o of p.portals)for(const z of [o.into,o.out]){const i=z?nav.nearest(z[0],z[1],1.25):-1;if(i>=0&&far[i]){far[i]=0;q.push(i)}}
+    for(let h=0;h<q.length;h++)for(let e=q[h]*8,end=e+nav.deg[q[h]];e<end;e++){const v=nav.links[e];if(far[v]&&!wall[v]){far[v]=0;q.push(v)}}
+    let n=0;for(let i=0;i<nav.N;i++)n+=far[i]
+    if(q.length&&n<nav.N*.2){nav.sealed=far;const bad=z=>{const i=nav.nearest(z[0],z[1],1.25,z[3]??-1,z[3]>=0?.18:0);return i>=0&&far[i]===1};let k=0;for(const v of [...f.visits,...f.rests,...f.open,...p.walk])if(v.q?bad(v.q):bad(v)){v.only='X';k++}f.sealed6=[n,k]}
+   }
    f.gates=(p.gates||[]).map(([x,z,a,w])=>({x,z,w,n:0}))
    register6(f)
  }
@@ -152,7 +161,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function reachFor(a,room){
    const nav=a.f.nav,name=room==null?null:a.f.p.roomNames?.[room]??null,busy=a.carry6?.some(q=>q.how==='hand') // 짐이 있으면 한 손에 쥘 만한 것만
    if(room!=null&&name==null)return false
-   const s=touch.pick(a.x,a.y,{range:14,room:name,rnd:random,doors:!!X?.door,ok:s=>!nav.privyAt(s.x,s.z)&&(s.door<0||X.door.fits(a,s))&&(!can||!s.lift||can(s))&&(!X||X.fits(a,s))&&!(busy&&s.lift&&gripOf(s.size,1,s.up).two)&&dsq(s.x-a.x,s.z-a.y)>.8&&nav.free(s.x,s.z,.27)&&!nav.near(s.x,s.z,a,.62)&&nav.nearest(s.x,s.z,1.25)>=0&&!a.f.visits.some(v=>v.owner&&dsq(v.q[0]-s.x,v.q[1]-s.z)<.4)&&!same6(a,s.x,s.z,2.6,a.f)})
+   const s=touch.pick(a.x,a.y,{range:14,room:name,rnd:random,doors:!!X?.door,ok:s=>!nav.privyAt(s.x,s.z)&&!nav.sealed?.[nav.ids[nav.grid(s.x,s.z)]]&&(s.door<0||X.door.fits(a,s))&&(!can||!s.lift||can(s))&&(!X||X.fits(a,s))&&!(busy&&s.lift&&gripOf(s.size,1,s.up).two)&&dsq(s.x-a.x,s.z-a.y)>.8&&nav.free(s.x,s.z,.27)&&!nav.near(s.x,s.z,a,.62)&&nav.nearest(s.x,s.z,1.25)>=0&&!a.f.visits.some(v=>v.owner&&dsq(v.q[0]-s.x,v.q[1]-s.z)<.4)&&!same6(a,s.x,s.z,2.6,a.f)})
    if(!s||!touch.reserve(s,a.id))return false
    a.touch7=s;a.act7=null;go(a,'browse',s.door<0?[s.x,s.z,s.a,-1]:X.door.go(a,s));return true
  }
@@ -988,7 +997,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     while(left>0){
       let i=~~(random()*f.nav.N),x=f.nav.X[i],y=f.nav.Y[i]
-      if(f.nav.privy[i]||!f.nav.free(x,y,.39)||f.nav.near(x,y,null,.84))continue
+      if(f.nav.privy[i]||f.nav.sealed?.[i]||!f.nav.free(x,y,.39)||f.nav.near(x,y,null,.84))continue
       let a=guest([x,y,random()*TAU]);decide(a,'arrive')
     }
    }

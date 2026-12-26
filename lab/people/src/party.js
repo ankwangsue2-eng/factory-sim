@@ -26,7 +26,7 @@ function createParty29(f,count,make,seed,kids=false){
    if(max(x1-x0,y1-y0)>1.6||mouth.every(v=>sq(X[v]-X[mouth[0]],Y[v]-Y[mouth[0]])<1.7))for(const v of part)dead[v]=1}
  }
  // 화장실 안과 문턱 0.3 m: 일행이 서성이지 않음
- const lobby6=new Uint8Array(N);for(let i=0;i<N;i++)if(n.privy[i]||[[.3,0],[-.3,0],[0,.3],[0,-.3]].some(q=>n.privyAt(X[i]+q[0],Y[i]+q[1])))lobby6[i]=1
+ const lobby6=new Uint8Array(N);for(let i=0;i<N;i++)if(n.sealed?.[i]||n.privy[i]||[[.3,0],[-.3,0],[0,.3],[0,-.3]].some(q=>n.privyAt(X[i]+q[0],Y[i]+q[1])))lobby6[i]=1
  const quiet=f.p.quiet6,hush=(x,y)=>dead[n.ids[n.grid(x,y)]]===1||lobby6[n.ids[n.grid(x,y)]]===1||!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
  // 전원이 한쪽 벽에 몰리지 않게 최대 4자리의 가로와 세로를 모두 시도한다.
  function spawn(size,kind){
@@ -131,8 +131,9 @@ function createParty29(f,count,make,seed,kids=false){
    if(d<=tol&&!give){a.need29=null;return false}
    // 가까워지고 있나: 3초 동안 25 cm 도 안 가까워졌거나 1.5초 동안 30 cm 도 못 움직였으면 길찾기로(제자리를 왔다 갔다 하는 것도 막힌 것)
    const q=a.need29
-   if(!q||sq(q.gx-x,q.gy-y)>1)a.need29={x:a.x,y:a.y,t:frame,gx:x,gy:y,best:d,b:frame}
+   if(!q)a.need29={x:a.x,y:a.y,t:frame,gx:x,gy:y,best:d,b:frame}
    else{
+     if(sq(q.gx-x,q.gy-y)>1){q.gx=x;q.gy=y;q.best=d;q.b=frame}// 앞사람이 움직였으면 가까워진 정도만 다시 잼(못 움직인 시간은 이어서 셈)
      if(sq(q.x-a.x,q.y-a.y)>.09){q.x=a.x;q.y=a.y;q.t=frame}
      if(d<q.best-.25){q.best=d;q.b=frame}
      if(!give&&d>.5&&(frame-q.t>12||frame-q.b>24)&&begin(a,x,y)&&route(a,x,y,v))return true
