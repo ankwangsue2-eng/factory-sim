@@ -1590,7 +1590,7 @@ if(fam==='연'){
      V[nv+5]=a[j+5];V[nv+6]=a[j+6];V[nv+7]=a[j+7];nv+=8
     };
     // Stitches, rims and strips thinner than a quarter of a dot cannot be told apart.
-    const thin=steps26[step]/3120*.25*(step>1?1.6:1),e=(i,k)=>{const x=a[k]-a[i],y=a[k+1]-a[i+1],z=a[k+2]-a[i+2];return Math.sqrt(x*x+y*y+z*z)},slim=j=>{
+    const thin=steps26[step]/3120*.25*(step>1?2.4:1),e=(i,k)=>{const x=a[k]-a[i],y=a[k+1]-a[i+1],z=a[k+2]-a[i+2];return Math.sqrt(x*x+y*y+z*z)},slim=j=>{
      if(!step)return false;
      const A=e(j,j+9),B=e(j+9,j+18),C=e(j+18,j),s=(A+B+C)/2;
      return 2*Math.sqrt(max(0,s*(s-A)*(s-B)*(s-C)))/max(A,B,C)<thin

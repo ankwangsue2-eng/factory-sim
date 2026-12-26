@@ -112,20 +112,20 @@ def SQ(M,deg,**k):
     t=(deg+180)%360;return dict(at=(*M,deg),line=True,grid=dict(dict(SH=(-.6,-.3,0,.3,.6),TM=(t-2,t-1,t,t+1,t+2),HALF=(1.5,2.,2.5,3.,3.6,4.2,5.),NB=(1,2,3),AIS=(.97,1.05,1.15)),**k))
 def ARC(M,deg,**k):
     t=(deg+180)%360;return dict(at=(*M,deg),grid=dict(dict(SH=(-.6,-.3,0,.3,.6),TM=(t-2,t-1,t,t+1,t+2),HALF=(2.5,3.,3.6,4.2,5.,5.8),NB=(1,2,3),AIS=(.97,1.05,1.15)),**k))
-READY=('2F','3F','4F')   # 화면까지 이은 층. 나머지 층은 이름을 주어 숫자만 볼 때 돎
-def A_(F,zone,name,Rm=0,mv={},skip=(),merge={},disc=(),**k):
+READY=('2F','3F','4F','5F','6F')   # 화면까지 이은 층. 나머지 층은 이름을 주어 숫자만 볼 때 돎
+def A_(F,zone,name,Rm=0,mv={},skip=(),merge={},disc=(),stand=(),**k):
     """작은 방·네모 방: 벽·유리 앞 단과 상담·벤치는 그대로, 섬은 모두 휜 매대 줄로, 가운데 떠 있던 마네킹 단은 원형 단으로"""
     if F not in READY and name not in sys.argv and F not in sys.argv:return
     def f(n):
         P=sort_(F,zone,skip,mv);M=MAP[F]['items'];r=max((r for r in MAP[F]['rooms'] if r['n']==zone),key=lambda r:r['a'] or 0);ex=Polygon(r['r'][0]).exterior
-        far=[i for i in P['마네킹']+P['단'] if ex.distance(Point(M[str(i)]['x'],M[str(i)]['y']))>1.1];G={a:list(P[a]) for a in('유리장','행거','큰평대','평대','낮은평대') if P[a]}
+        far=[i for i in P['마네킹']+P['단'] if i in stand or ex.distance(Point(M[str(i)]['x'],M[str(i)]['y']))>1.1];G={a:list(P[a]) for a in('유리장','행거','큰평대','평대','낮은평대') if P[a]}
         for a,b in merge.items():
             if a in G:G.setdefault(b,[]).extend(G.pop(a))
         tw=lambda k:sum(sum(W_(c) for c in clusters(F,i)) if len(clusters(F,i))<4 else M[str(i)]['w'] for i in G[k])
         for a in [a for a in('큰평대','낮은평대','평대','유리장') if a in G]:   # 몇 개 안 되는 종류는 이웃 평대에 섞음
             o=[b for b in('평대','큰평대','낮은평대') if b in G and b!=a]
             if o and tw(a)<1.6:G[max(o,key=tw)]+=G.pop(a)
-        h=G.pop('행거') if not disc and len(G.get('행거',()))==1 and len(G)>1 else list(disc)   # 행거 하나는 원형 행거로
+        h=G.pop('행거') if not disc and len(G.get('행거',()))==1 and len(G)>1 and len(clusters(F,G['행거'][0]))<=6 else list(disc)   # 행거 하나는 원형 행거로
         n0=n[0];C=[]
         for once in(False,True):   # 다 못 올리면 두 번째 벌 없이 한 번 더
             n[0]=n0;s=auto(F,zone,name,G,far=far,Rm=Rm,hang=h,**k).fill({a:list(v) for a,v in G.items()},n,once);C.append(s)
@@ -134,7 +134,7 @@ def A_(F,zone,name,Rm=0,mv={},skip=(),merge={},disc=(),**k):
         if disc:s.dense(list(disc),.5,.04,9)   # 원형에 올린 작은 소품은 같은 것을 더
         return s
     reg(F,name,f)
-A_('2F','해외 명품 A(앵커)','MAUVERIN')
+A_('2F','해외 명품 A(앵커)','MAUVERIN',degs=[90.])
 A_('2F','해외 명품 E','BRENZAIRE',merge={'큰평대':'평대'})
 A_('2F','해외 명품 E·서쪽 칸','BRENZAIRE서',Rm=15)
 # 의자를 같이 옮겨야 자리가 남: 아직 옛 배치
@@ -158,17 +158,17 @@ A_('4F','캐주얼 3','WENFOLD',discs=0,lo=1.2,hi=1.5,skip=(414,),disc=(414,),dk
 A_('4F','데님','SELVORN')
 A_('4F','캐주얼 4','PLAINWAVE')
 A_('4F','캐주얼 2','리바이스')
-A_('5F','남성 편집숍(앵커)','HARTGROVE')
+A_('5F','남성 편집숍(앵커)','HARTGROVE',want=1.25)
 A_('5F','골프 2','아디다스',Rm=15)
-A_('5F','골프 2·서쪽 칸','GREENHALO',Rm=15)
+A_('5F','골프 2·서쪽 칸','GREENHALO')
 A_('5F','스포츠 1','나이키',Rm=15)
-A_('5F','아웃도어 2','TREKKORN')
+A_('5F','아웃도어 2','TREKKORN',discs=0,lo=1.4,hi=1.9,skip=(427,),disc=(427,),dk=('disc2',.9))
 A_('5F','남성 캐주얼 1','HEDMERE')
 A_('5F','스포츠 3','뉴발란스')
-A_('5F','남성 정장 2','BRISTMORE')
+A_('5F','남성 정장 2','BRISTMORE',want=1.3,lo=1.9)
 A_('6F','완구 큰 매장(앵커)','뭉게토이')
-A_('6F','키즈 체험','말랑',Rm=15)
-A_('6F','아동복 4','몽글자두')
+A_('6F','키즈 체험','말랑',stand=(136,))
+A_('6F','아동복 4','몽글자두',want=1.6,lo=1.9)
 A_('6F','아동복 2','솜비숲')
-A_('6F','아동복 5','Puffin')
-A_('6F','아동복 1','도토리옷장')
+A_('6F','아동복 5','Puffin',skip=(250,),disc=(250,),dk=('disc2',.9),want=1.2)
+A_('6F','아동복 1','도토리옷장',want=1.35)
