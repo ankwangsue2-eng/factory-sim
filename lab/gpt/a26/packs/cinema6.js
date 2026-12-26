@@ -502,7 +502,7 @@ function reserved(plan,f,scene,now=125){
   if(abs(h-plan.ground)<1.42&&b.k!=='ride')lanes.push([x,y,dx,dy,1/(dx*dx+dy*dy||1)])
  }
  function free([X,Z]){
-  if(cin?X>304.8&&X<313&&Z<9.42&&Z>5.3:X>282&&X<318&&Z<8&&Z>-42)return false
+  if(cin?X>304.8&&X<313&&Z<9.42&&Z>5.3:!F.outing&&X>282&&X<318&&Z<8&&Z>-42)return false // 8층 하늘 마당·쉼터(F.outing)는 매장 손님도 걸어가 앉음: 마당 사람 길에서 0.93 m 안만 뺌
   const x=X-260,y=18-Z
   for(const [a,b,u,v,l] of lanes){
    const w=clip(((x-a)*u+(y-b)*v)*l)
