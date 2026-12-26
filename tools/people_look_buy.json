@@ -1,0 +1,176 @@
+[
+{
+"층": "2F",
+"이름": "05집음",
+"고름": "a.role==='guest'&&a.act7?.end==='carry'&&s.clock>a.act7.T.grab-.6&&s.clock<a.act7.T.grab",
+"폭": 3
+},
+{
+"층": "2F",
+"이름": "05들고감",
+"고름": "a.hand7&&a.goal&&a.walk>.8",
+"폭": 3.4
+},
+{
+"층": "2F",
+"이름": "05올림",
+"고름": "a.state==='xSale'&&a.sale7&&a.hand7&&s.clock-a.since<.4",
+"폭": 3.2
+},
+{
+"층": "2F",
+"이름": "05담음",
+"고름": "a.state==='xSale'&&a.sale7?.ready&&!a.sale7.bag",
+"폭": 3.2
+},
+{
+"층": "2F",
+"이름": "05받음",
+"고름": "a.state==='xSale'&&a.sale7?.bag&&s.clock-a.since<1",
+"폭": 3.2
+},
+{
+"층": "3F",
+"이름": "05집음",
+"고름": "a.role==='guest'&&a.act7?.end==='carry'&&s.clock>a.act7.T.grab-.6&&s.clock<a.act7.T.grab",
+"폭": 3
+},
+{
+"층": "3F",
+"이름": "05들고감",
+"고름": "a.hand7&&a.goal&&a.walk>.8",
+"폭": 3.4
+},
+{
+"층": "3F",
+"이름": "05올림",
+"고름": "a.state==='xSale'&&a.sale7&&a.hand7&&s.clock-a.since<.4",
+"폭": 3.2
+},
+{
+"층": "3F",
+"이름": "05담음",
+"고름": "a.state==='xSale'&&a.sale7?.ready&&!a.sale7.bag",
+"폭": 3.2
+},
+{
+"층": "3F",
+"이름": "05받음",
+"고름": "a.state==='xSale'&&a.sale7?.bag&&s.clock-a.since<1",
+"폭": 3.2
+},
+{
+"층": "4F",
+"이름": "05집음",
+"고름": "a.role==='guest'&&a.act7?.end==='carry'&&s.clock>a.act7.T.grab-.6&&s.clock<a.act7.T.grab",
+"폭": 3
+},
+{
+"층": "4F",
+"이름": "05들고감",
+"고름": "a.hand7&&a.goal&&a.walk>.8",
+"폭": 3.4
+},
+{
+"층": "4F",
+"이름": "05올림",
+"고름": "a.state==='xSale'&&a.sale7&&a.hand7&&s.clock-a.since<.4",
+"폭": 3.2
+},
+{
+"층": "4F",
+"이름": "05담음",
+"고름": "a.state==='xSale'&&a.sale7?.ready&&!a.sale7.bag",
+"폭": 3.2
+},
+{
+"층": "4F",
+"이름": "05받음",
+"고름": "a.state==='xSale'&&a.sale7?.bag&&s.clock-a.since<1",
+"폭": 3.2
+},
+{
+"층": "5F",
+"이름": "05집음",
+"고름": "a.role==='guest'&&a.act7?.end==='carry'&&s.clock>a.act7.T.grab-.6&&s.clock<a.act7.T.grab",
+"폭": 3
+},
+{
+"층": "5F",
+"이름": "05들고감",
+"고름": "a.hand7&&a.goal&&a.walk>.8",
+"폭": 3.4
+},
+{
+"층": "5F",
+"이름": "05올림",
+"고름": "a.state==='xSale'&&a.sale7&&a.hand7&&s.clock-a.since<.4",
+"폭": 3.2
+},
+{
+"층": "5F",
+"이름": "05담음",
+"고름": "a.state==='xSale'&&a.sale7?.ready&&!a.sale7.bag",
+"폭": 3.2
+},
+{
+"층": "5F",
+"이름": "05받음",
+"고름": "a.state==='xSale'&&a.sale7?.bag&&s.clock-a.since<1",
+"폭": 3.2
+},
+{
+"층": "6F",
+"이름": "05집음",
+"고름": "a.role==='guest'&&a.act7?.end==='carry'&&s.clock>a.act7.T.grab-.6&&s.clock<a.act7.T.grab",
+"폭": 3
+},
+{
+"층": "6F",
+"이름": "05들고감",
+"고름": "a.hand7&&a.goal&&a.walk>.8",
+"폭": 3.4
+},
+{
+"층": "6F",
+"이름": "05올림",
+"고름": "a.state==='xSale'&&a.sale7&&a.hand7&&s.clock-a.since<.4",
+"폭": 3.2
+},
+{
+"층": "6F",
+"이름": "05담음",
+"고름": "a.state==='xSale'&&a.sale7?.ready&&!a.sale7.bag",
+"폭": 3.2
+},
+{
+"층": "6F",
+"이름": "05받음",
+"고름": "a.state==='xSale'&&a.sale7?.bag&&s.clock-a.since<1",
+"폭": 3.2
+},
+{
+"층": "B1",
+"이름": "18집게",
+"고름": "a.tool6&&s.clock>6",
+"폭": 2.6
+},
+{
+"층": "B1",
+"이름": "18송곳",
+"고름": "a.tool6==='pick'",
+"폭": 2.6
+},
+{
+"층": "B1",
+"이름": "18기다림",
+"고름": "a.wave6",
+"폭": 3.4
+},
+{
+"층": "1F",
+"이름": "18매점",
+"고름": "a.role==='chef'&&a.state==='cook'",
+"폭": 3
+}
+]

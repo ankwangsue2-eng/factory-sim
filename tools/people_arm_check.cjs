@@ -6,7 +6,7 @@ const js=['body','attention','rig','shader','render','reach','touch','foodview',
 const E=new Function(js+'\nreturn {simulation,createPose,ROW,createTouch,carry6,createStore6,createFoodhall,serve26}')(),[F='B1',SEC=300,SEED=121921]=process.argv.slice(2),d=JSON.parse(fs.readFileSync(R+'floors/'+F+'.json')),w={}
 try{new Function('window',fs.readFileSync(A+'people-touch-'+F+'.js','utf8'))(w)}catch(e){}
 const TD=w.PEOPLE_TOUCH?.[F],DD={[F]:d.D},PP={...d.P,floors:{[F]:d.F}},FO='FFMFMFFMFMFM',store=TD&&d.F.gear?E.createStore6(d.F,{ground:d.ground,floor:F}):null;let tc=null
-const s=E.simulation(DD,PP,d.guests||320,+SEED,true,null,FO.split(''),TD?{touch:tc=E.createTouch(TD,{onMove:(...v)=>store?.X.moved(...v)}),carry:(a,bag)=>E.carry6(a,{floor:F,bag,ground:d.ground,female:FO[a.face6]==='F'}),ext:store?E.serve26(store,{ground:d.ground}):undefined,food:d.F.gear?E.createFoodhall(DD,PP,{ground:d.ground,female:a=>FO[a.face6]==='F'}):null}:{})
+const s=E.simulation(DD,PP,d.guests||320,+SEED,true,null,FO.split(''),TD?{touch:tc=E.createTouch(TD,{onMove:(...v)=>store?.X.moved(...v)}),carry:(a,bag)=>E.carry6(a,{floor:F,bag,ground:d.ground,female:FO[a.face6]==='F'}),ext:store?E.serve26(store,{ground:d.ground}):undefined,food:d.F.gear&&!d.F.retail?E.createFoodhall(DD,PP,{ground:d.ground,female:a=>FO[a.face6]==='F'}):null}:{})
 const solve=E.createPose(),m=new Float32Array(E.ROW),st=new Float32Array(20),T={},bad=[];s.advance(0,F,true);const f=s.frames[F]
 // 게임 화면처럼 1/30초마다 풂(드문드문 풀면 손목 속도 계산이 튀어 거짓으로 높게 나옴)
 for(let i=0;i<SEC*30;i++){s.advance(1/30,F,true)
