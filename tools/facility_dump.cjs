@@ -17,11 +17,13 @@ const N={}
 const lone=fs.readFileSync(path.join(__dirname,'lone_door_check.js'),'utf8'),A=lone.indexOf('function walls(o,u){'),B=lone.indexOf('let bad=0')
 const {walls,doors}=new Function('rings','hypot','cos','sin','abs','max','min',lone.slice(A,B)+';return {walls,doors}')(rings,hypot,cos,sin,abs,max,min)
 const WC={'9':'남자 화장실(서)','12.4':'여자 화장실(서)','64.6':'여자 화장실(동)','67.6':'남자 화장실(동)','24.5':'장애인·가족 화장실(남서)','52.3':'장애인·가족 화장실(남동)','52.2':'장애인·가족 화장실(남동)'}
+const W26={};new Function('window',read('shops26'))(W26);const S26=W26.Shops26
 for(const k of ['B1',...Array.from({length:17},(_,i)=>i+1+'F')]){
  const f=k==='B1'?0:parseInt(k),s=read(f?'floor-'+k:'market')
  const o=f?data(s,s.indexOf('={',s.indexOf('window.sectionFloors12['))+1):data(s,s.indexOf('{"key":"B1"'))
  if(f===16)o.deck=data(s,s.indexOf('({"walls":'))
  const u=f===1?data(s,s.indexOf('const deck={')):f?o['unit'+f]||o:o,rooms=[],items=[]
+ if(f===1)S26.apply(k,u.objs)   // 곡선 매장 배치(12/26): 화면이 쓰는 자리로
  const add=(n,t,r)=>{r=rings(r).filter(q=>q.length>2);if(r.length&&area(r[0])>.6&&!/메움/.test(n))rooms.push({n,t,box:box(r[0]).map(v=>+v.toFixed(2)),a:+area(r[0]).toFixed(1),r})}
  if(f<2)for(const q of u.floor)add(q[1],'방',q[0])
  if(f){for(const q of o.zones||[])if(f>1||!u.floor.some(p=>p[1]===q[1])&&/홀/.test(q[1]))add(q[1],q[0],q[2])

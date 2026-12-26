@@ -19,7 +19,7 @@ jobs:
         with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
       - uses: actions/setup-python@v5
         with: {python-version: '3.12'}
-      - run: pip install -q playwright && (sudo apt-get update -qq; sudo apt-get install -y -qq fonts-noto-cjk) >/dev/null 2>&1 || true
+      - run: pip install -q playwright pillow && (sudo apt-get update -qq; sudo apt-get install -y -qq fonts-noto-cjk) >/dev/null 2>&1 || true
       - run: |
           (cd lab/gpt && python3 -m http.server 8977 >/dev/null 2>&1 &)
           sleep 1; CHROME_EXE=$(command -v google-chrome) python3 tools/ci_shoot.py '${{ matrix.floor }}' out

@@ -112,7 +112,7 @@ def SQ(M,deg,**k):
     t=(deg+180)%360;return dict(at=(*M,deg),line=True,grid=dict(dict(SH=(-.6,-.3,0,.3,.6),TM=(t-2,t-1,t,t+1,t+2),HALF=(1.5,2.,2.5,3.,3.6,4.2,5.),NB=(1,2,3),AIS=(.97,1.05,1.15)),**k))
 def ARC(M,deg,**k):
     t=(deg+180)%360;return dict(at=(*M,deg),grid=dict(dict(SH=(-.6,-.3,0,.3,.6),TM=(t-2,t-1,t,t+1,t+2),HALF=(2.5,3.,3.6,4.2,5.,5.8),NB=(1,2,3),AIS=(.97,1.05,1.15)),**k))
-READY=('2F','3F','4F','5F','6F')   # 화면까지 이은 층. 나머지 층은 이름을 주어 숫자만 볼 때 돎
+READY=('1F','2F','3F','4F','5F','6F')   # 화면까지 이은 층. 나머지 층은 이름을 주어 숫자만 볼 때 돎
 def A_(F,zone,name,Rm=0,mv={},skip=(),merge={},disc=(),stand=(),**k):
     """작은 방·네모 방: 벽·유리 앞 단과 상담·벤치는 그대로, 섬은 모두 휜 매대 줄로, 가운데 떠 있던 마네킹 단은 원형 단으로"""
     if F not in READY and name not in sys.argv and F not in sys.argv:return
@@ -176,3 +176,24 @@ A_('6F','아동복 4','몽글자두',want=1.6,lo=1.9)
 A_('6F','아동복 2','솜비숲')
 A_('6F','아동복 5','Puffin',skip=(250,),disc=(250,),dk=('disc2',.9),want=1.2)
 A_('6F','아동복 1','도토리옷장',want=1.35)
+def C_(zone,name,degs,twin='',panel=None,**k):
+    """1층 화장품: 섬(서랍장)은 곡면 양면 카운터 줄로. 벽장·상담 탁자·쇼윈도는 그대로. twin = 좌우로 맞보는 짝 매장(x 를 80-x 로 뒤집어 같은 배치). panel = 그림 칸막이 (번호,x,y): 그 자리에서 가장 가까운 매대 끝에 등뼈처럼 이어 세움"""
+    def f(n):
+        ids=[int(i) for i,q in MAP['1F']['items'].items() if q.get('zone')==zone and q['kind']=='island'];n0=n[0];a,b='1F%s@auto'%name,'1F%s@auto'%twin
+        if twin and b in GC:
+            g=dict(GC[b]);g.update(deg=180-g['deg'],mx=-g['mx'],s=-g['s'],swap=[[j,-c,q] for j,c,q in g['swap']])
+            if GC.get(a)!=g:GC[a]=g;keep(a)
+        for once in(False,True):
+            n[0]=n0;s=auto('1F',zone,name,{'화장품':list(ids)},Rm=15,degs=degs,discs=0,gs=(1.15,1.2,1.25,1.3),**k).fill({'화장품':list(ids)},n,once)
+            if not s.left:break
+        i,X,Y=panel;q=s.items[str(i)];C=[]
+        for f in s.fx:
+            if f['k']=='cosm':
+                for e in(1,-1):x,y,fi=frame(f['x'],f['y'],f['a'],f['d'],f['R'],e*(f['w']/2+(q['w']/2+.012)*(f['R']-f['d'])/(f['R']-f['d']/2)),0);C.append((math.hypot(x-X,y-Y),x,y,f['a']+fi))
+        _,x,y,a=min(C);s.move([i],x,y,a);z=rectp(x,y,q['w'],q['d'],a);o=min((z.distance(p),j) for j,k_,p in s.kept() if k_['kind'] not in('ext','fire','exitsign','shopsign'));print('   칸막이',i,round(x,2),round(y,2),'이웃과',round(o[0],2),o[1])
+        return s
+    reg('1F',name,f)
+C_('ONYVÈRE(화장품 2)','ONYVÈRE',[7.,10.,13.,16.],panel=(99,13.8,11.),lo=2.9,hi=4.2,want=1.02,seed=dict(deg=10.,rows=['화장품']*3,A=.97,g=1.2,L=3.4,s=-1.06,mx=-.85,my=-1.27,q=4.,fx=0,ln=1,free=0))
+C_('FERNOLÉ(화장품 3)','FERNOLÉ',[161.],'ONYVÈRE',(166,66.2,11.))
+C_('QUIVELLE(화장품 2-2)','QUIVELLE',[45.,50.,55.,60.,65.,135.,145.,155.],panel=(253,15.6,1.5),lo=2.4)
+C_('TALVÉO(화장품 3-2)','TALVÉO',[115.],'QUIVELLE',(281,64.4,1.5))

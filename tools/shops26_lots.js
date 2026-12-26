@@ -26,4 +26,9 @@ const R=v=>+v.toFixed(4)
  for(const e of c){const q=I['6F'][e.i];if(!q)continue
   o[e.i]=[...e.rows.map((r,n)=>{const hang=r[16]!==-1,z0=hang?r[7]:Math.min(r[7],r[13]);return [n,r[3]-r[5]/2,r[4]-r[6]/2,z0,r[3]+r[5]/2,r[4]+r[6]/2,r[8]].map(R)}),...e.extra.map((r,k)=>[e.rows.length+k,r[0]-r[2]/2,r[1]-r[3]/2,r[4],r[0]+r[2]/2,r[1]+r[3]/2,r[4]+r[5]].map(R))]}
 }
+{ // 1층: 줄(rows)과 장식(dress) 순서대로
+ const s=rd('floor-1F.js'),c=json(s,s.indexOf('const catalog23=[')+16),o=out['1F']={}
+ for(const e of c){if(!I['1F'][e.no])continue
+  o[e.no]=[...e.rows.map((r,n)=>[n,r[3]-r[5]/2,r[4]-r[6]/2,r[13],r[3]+r[5]/2,r[4]+r[6]/2,r[8]].map(R)),...(e.dress||[]).map((r,k)=>[e.rows.length+k,r[1]-r[3]/2,r[2]-r[4]/2,r[5],r[1]+r[3]/2,r[2]+r[4]/2,r[5]+r[7]].map(R))]}
+}
 fs.writeFileSync(__dirname+'/shops26_lots.json',JSON.stringify(out));console.log(Object.entries(out).map(([k,v])=>k+' '+Object.keys(v).length).join(' · '))

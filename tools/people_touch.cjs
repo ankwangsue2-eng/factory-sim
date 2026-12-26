@@ -98,11 +98,11 @@ function unitFixture(U,v,run){
 }
 async function first(){// 1층: 화장품·주얼리 매대(shops23: 낱개마다 조각) + 나머지
  const e=sandbox(),s=patch(read('floor-1F'),[HOOK,BOX,['async function fitOut(T,D,','globalThis.FIT26=fitOut;async function fitOut(T,D,'],['const deck={','const deck=globalThis.DECK26={'],
-  ['const api={shelves23:shops23,','const api={lot26:(v,b,r)=>{address(v);drawLot23(b,r,3)},'+RAW+'shelves23:shops23,'],
+  ['const api={shelves23:shops23,','const api={lot26:(v,b,r)=>{if(v.shop26){r.s26??=window.Shops26.at("1F",v.id,b.lots.indexOf(r))||0;if(!r.s26)return;const [X,Y,A,dz,cu,cv]=r.s26,c=cos(A),s=sin(A);frame(X-c*cu-s*cv,Y-s*cu+c*cv,s,-c,baseH+dz)}else address(v);drawLot23(b,r,3)},'+RAW+'shelves23:shops23,'],
   ["   const first=out[3]?.V.length||0\n   sculpt23(b,r,p,l)","   const first=out[3]?.V.length||0;globalThis.MARK26?.(1,r)\n   sculpt23(b,r,p,l)"],
   ["   // END_ARTICLE","   globalThis.MARK26?.(2)\n   // END_ARTICLE"],
   ["     let W=min(unit*(.9+r*.34),sub*.783/col)*(narrow?.72:1),B=","     globalThis.MARK26?.(1,v);let W=min(unit*(.9+r*.34),sub*.783/col)*(narrow?.72:1),B="]])
- vm.runInContext(s,e,{filename:'floor-1F'})
+ vm.runInContext(read('shops26'),e);vm.runInContext(s,e,{filename:'floor-1F'})
  const U=await e.FIT26(e.THREE,e.DECK26,new e.THREE.Group(),{},{}),F=[]
  for(const v of U.data.objs){if(!v['상품'])continue;const b=U.shelves23.get(v.id)
   F.push(b?unitFixture(U,v,()=>{for(const r of b.lots)if(r.g!=='장식'&&r.g!=='연'&&r.g!=='장면'&&r.g!=='한')U.lot26(v,b,r)}):unitFixture(U,v))}
