@@ -154,6 +154,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    const q=what.get(row),A0=q.a+(bust26[row]||0),c=cos(A0),s=sin(A0);
    const back26=glass26(q)&&!bust26[row],U26=(a.getInt16(rec+16,true)+a.getInt16(rec+22,true))*.0001,V26=(a.getInt16(rec+18,true)+a.getInt16(rec+24,true))*.0001;
    const s26=win.Shops26?.at('2F',row,num);   // 새 곡선 가구에 놓인 묶음: 통째로 자리·방향만
+   if(id26!==undefined&&!s26)continue;   // 본뜬 매대에서 안 쓰는 묶음
    if(s26){
     const [X,Y,A,dz,cu,cv]=s26,C=cos(A),S=sin(A);
     for(let j=v;j<last;j++){
@@ -911,7 +912,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
  }
  function till(j,top=false){
   const L=w-.64;
-  if(top)H-=.028;else{
+  if(top)H*=.873;else{
   b(0,0,0,w-.04,d-.037,.07,walnut);
   b(-.32,0,.07,L,d-.024,H-.129,'#e9c69a',oak);
   b(-.32,0,H-.059,L,d,.059,white,stone);

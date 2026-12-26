@@ -143,6 +143,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    const q=what.get(row),c=cos(q.a),s=sin(q.a);
    const back26=glass26(q),U26=(a.getInt16(rec+16,true)+a.getInt16(rec+22,true))*.0001,V26=(a.getInt16(rec+18,true)+a.getInt16(rec+24,true))*.0001;
    const s26=win.Shops26?.at('3F',row,num);   // 새 곡선 가구에 놓인 묶음: 통째로 자리·방향만
+   if(id26!==undefined&&!s26)continue;   // 본뜬 매대에서 안 쓰는 묶음
    if(s26){
     const [X,Y,A,dz,cu,cv]=s26,C=cos(A),S=sin(A);
     for(let j=v;j<last;j++){
@@ -919,7 +920,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
  }
  function till(j,top=false){
   const L=w-.64;
-  if(top)H-=.028;else{
+  if(top)H*=.873;else{
   b(0,0,0,w-.04,d-.037,.07,walnut);
   b(-.32,0,.07,L,d-.024,H-.129,'#e9c69a',oak);
   b(-.32,0,H-.059,L,d,.059,white,stone);

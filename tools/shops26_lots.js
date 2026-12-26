@@ -13,4 +13,17 @@ const R=v=>+v.toFixed(4)
    if(e.여분)v0=Math.min(v0,D/2-e.여분[1])
    return [n,R(u0),R(v0),R(z0),R(u1),R(v1),R(e.위)]})}
 }
+{ // 5층: 상품 그리는 함수(bay5)를 그대로 돌려 묶음마다 크기를 잼
+ const s=rd('floor-5F.js'),L=s.split('\n'),w={sectionFloors12:[]};new Function('window',L[0])(w);const p=w.sectionFloors12[4].unit5,o=out['5F']={}
+ const a=s.indexOf('const rows5='),b=s.indexOf('let sales5=null'),c=s.indexOf('const ends5='),d=s.indexOf('\n // 5F custom merchandising'),e=s.lastIndexOf('}',d)
+ const f=new Function(s.slice(a,b)+s.slice(c,e+1)+';return {rows5,bay5}')(),M=new Map(p.items)
+ for(const r of f.rows5()){const i=r[0],q0=M.get(i),q=I['5F'][i];if(!q0||!q)continue
+  const g=f.bay5(r,{...q0,w:q.w,d:q.d,h:q.h},p.rooms[q0.room],2,{},null,0);let n=0;o[i]=[]
+  for(const [k,x,y] of g.ranges){if(k==='@frame')continue;const B=[9,9,9,-9,-9,-9];for(let j=x;j<y;j+=9){const V=[g.geo[j],g.geo[j+2],g.geo[j+1]];for(let t=0;t<3;t++){B[t]=Math.min(B[t],V[t]);B[t+3]=Math.max(B[t+3],V[t])}};if(y>x)o[i].push([n,...B.map(R)]);n++}}
+}
+{ // 6층: 줄(rows)과 여백 소품(extra) 순서대로
+ const s=rd('floor-6F.js'),c=json(s,s.indexOf('const catalog=[{"id":"M01"')+14),o=out['6F']={}
+ for(const e of c){const q=I['6F'][e.i];if(!q)continue
+  o[e.i]=[...e.rows.map((r,n)=>{const hang=r[16]!==-1,z0=hang?r[7]:Math.min(r[7],r[13]);return [n,r[3]-r[5]/2,r[4]-r[6]/2,z0,r[3]+r[5]/2,r[4]+r[6]/2,r[8]].map(R)}),...e.extra.map((r,k)=>[e.rows.length+k,r[0]-r[2]/2,r[1]-r[3]/2,r[4],r[0]+r[2]/2,r[1]+r[3]/2,r[4]+r[5]].map(R))]}
+}
 fs.writeFileSync(__dirname+'/shops26_lots.json',JSON.stringify(out));console.log(Object.entries(out).map(([k,v])=>k+' '+Object.keys(v).length).join(' · '))

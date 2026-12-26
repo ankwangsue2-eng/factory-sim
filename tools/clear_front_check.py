@@ -14,7 +14,7 @@ root = args.pop(0) if args and os.path.isdir(args[0]) else os.path.join(here, '.
 JS = r'''
 const fs=require('fs'),[root,all,...only]=process.argv.slice(1),read=f=>fs.readFileSync(root+'/'+f,'utf8')
 const src=read('src/lift18.js'),lifts18=Function('globalThis','T',src+';return lifts18')(globalThis,{})
-const window={sectionFloors12:[]}
+const window={sectionFloors12:[]};new Function('window',read('packs/shops26.js'))(window)   // 곡선 매장 배치(12/26)
 const NAMES=['B1',...Array.from({length:17},(_,i)=>i+1+'F')]
 function deck(s){const i=s.indexOf('const deck={')+11;let n=0,q=false,j=i;for(;;j++){const c=s[j];if(q){if(c==='\\')j++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{')n++;else if(c==='}'&&!--n)break}return JSON.parse(s.slice(i,j+1))}
 // 광수가 정한 도면이라 그대로 두는 것(까닭)
@@ -51,6 +51,7 @@ function level(k){
   if(!window.sectionFloors12[f-1])new Function('window',read('packs/floor-'+k+'.js').split('\n')[0])(window)
   const d=window.sectionFloors12[f-1]
   if(!d.line26){d.line26=1;const t=read('packs/floor-'+k+'.js'),i=t.indexOf('for(const [i,x,y,a,w,d,h,poly]of ');if(i>0){const st=t.indexOf('[[',i+33);let n=0,j=st;for(;;j++){if(t[j]==='[')n++;else if(t[j]===']'&&!--n)break}const at=new Map(d['unit'+f].items);for(const [i,x,y,a,w,D,h,poly]of JSON.parse(t.slice(st,j+1))){const q=at.get(i);if(q)Object.assign(q,{x,y,a,w,d:D,h,poly})}}} // 벽 진열장 '한 줄' 표: 화면이 쓰는 자리
+  if(!d.shops26){d.shops26=1;if(Array.isArray(d['unit'+f]?.items))window.Shops26.apply(k,d['unit'+f].items)}
   for(const key of ['unit'+f,'staff14','office26','vip17']){const U=d[key];if(!U)continue;for(const list of [U.items,U.objs])if(Array.isArray(list))list.forEach((v,i)=>Array.isArray(v)?put(v[1],v[0]):put(v,v.id??i))}
   if(f===16){const t=read('packs/floor-16F.js'),i=t.lastIndexOf('})({"walls":');if(i>0){let tail=t.slice(i+3),n=0,q=false,j=0;for(;;j++){const c=tail[j];if(q){if(c==='\\')j++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{')n++;else if(c==='}'&&!--n)break}const P=JSON.parse(tail.slice(0,j+1));for(const w of P.walls)if(w.a&&w.b)walls.push([w.a,w.b]);for(const v of Object.values(P))if(Array.isArray(v))v.forEach((o,i)=>o&&typeof o==='object'&&o.kind&&!/wall|glass/.test(o.kind)&&put(o,o.id??i))}}
   for(const [t,a,b,c,e]of d.lounge24||[]){if(/^(R|X|W)$/.test(t))continue;objs.push({id:'창가',p:boxPoly([a,b,c,e]),kind:'lounge',name:'창가 라운지 '+({C:'의자',S:'바의자',T:'탁자',WT:'탁자',K:'콘솔 바',B:'긴 의자',P:'화분',DT:'식탁',DC:'식탁의자'}[t]||t),room:'창가'})}

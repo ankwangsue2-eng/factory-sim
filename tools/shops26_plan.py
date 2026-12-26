@@ -1,37 +1,114 @@
-# 매장마다 줄·칸·상품 모음 (shops26_make.py 가 읽음). 서쪽 큰 방 = 벽 앞면에서 유리 단까지 같은 통로, 동쪽 큰 방 = 바깥벽 설비 칸 때문에 바깥줄 끝을 33.2 로
-N=lambda j,b:0
-def west(F,zone,name,ds,take,**o):
-    g=dict(t0=184.4,t1=207.0,nb=3);g.update(o);return Shop(F,zone,name,take=take).grid(ds,g.pop('t0'),g.pop('t1'),g.pop('nb'),**g)
-def east(F,zone,name,ds,take,**o):
-    g=dict(t0=184.4,t1=207.0,nb=3,edge=33.2,inner=26.75);g.update(o);return Shop(F,zone,name,take=take,east=True).grid(ds,g.pop('t0'),g.pop('t1'),g.pop('nb'),**g)
+# 매장마다 줄·상품 모음 (shops26_make.py 가 읽음). 휨 = RM 하나(가운데 줄 반지름 m, 0 = 벽과 같은 곡선)
+RM=float(os.environ.get('RM','15'));N=lambda j,b:0
+def curved(F,zone,name,e,take,ds,rows,mid=(30.97,195.6),talk=None,axis=None,end=None,win=None,windeg=(187.2,194.7,202.2),grid=None,W=None,O=(40.,24.),pre=None,bench=None,swap={},P=None,at=None,line=False,far=()):
+    if at:O=(at[0]+31*math.cos(at[2]*D2),at[1]+31*math.sin(at[2]*D2));mid=(31.,(at[2]+180)%360)
+    """휜 방. ds = 줄 깊이(바깥→안), rows = 줄마다 (종류,높이,모음), axis = 입구~계산대 축 원형, end = 줄 끝 원형, win = 쇼윈도 단 상품"""
+    def build(RM,SH,HALF,TM,NB,AIS):
+        s=Shop(F,zone,name,take=take,east=e,O=O)
+        if pre:pre(s)
+        if line:s.line=11.7
+        if RM:s.round_(ds,2000. if line else RM,mid[0],TM,HALF,NB,AIS,shift=SH)
+        else:
+            s.A=AIS;s.ds=ds;r=mid[0]+SH+sum(ds)/2+(len(ds)-1)*AIS/2;s.r=[]
+            for d in ds:s.r.append(r-d/2);r-=d+AIS
+            w=HALF/mid[0]/D2;s.g=1.2/mid[0]/D2;s.t0=TM-w;s.nb=NB;s.b=(2*w-(NB-1)*s.g)/NB
+        L=s.b*D2*s.r[len(ds)//2]
+        if not (1.4 if at else 2.2)<=L<=4.2:return None
+        if axis:   # 축 위에서 들어가는 첫 자리
+            for q in(axis[0],2.7,2.8,3.0,3.3,3.6):
+                n=len(s.note)
+                if s.axis_disc(q,axis[1],axis[2],axis[3],src=axis[4],face=DOORFACE(s) if axis[3]=='podium' else None):break
+                s.note=s.note[:n]
+            else:s.note.append('축 원형 자리 없음')
+        if win:s.win(*(W or (WE if e else WW)),[],win[2] if len(win)>2 else 2.4,.5 if e else .6,win[0],win[1],at=list(windeg),bend=s.b,off=.2 if e else .3)
+        hold={}
+        if bench and L<3.28:return None
+        if talk:
+            j,sets=talk;hold[(j,0)]=lambda j,b:s.talk(sets,j,b)
+        if bench:
+            for q in range(0,len(bench[1]),2):hold[(bench[0],q//2)]=lambda j,b,q=q:s.bench(j,b,bench[1][q:q+2])
+            if len(bench)>2:hold.update({(bench[0],b):N for b in range(-1,9) if (bench[0],b) not in hold})
+        s.rows(rows,hold=hold,swap=swap)
+        if far and s.ends('podium',1.2,.3,lim=len(far),each=[[i] for i in far],face=DOORFACE(s) if s.doors else 0)<len(far):s.note.append('마네킹 단 자리 모자람')
+        if end:s.ends(end[0],end[1],end[2],few=end[3],lim=end[4] if len(end)>4 else 9)
+        return s
+    g=dict(SH=(0,.15,.3,.45),HALF=(5.4,5.8,6.2,6.6,7.0,7.6),TM=(193.5,194.5,195.6,196.6),NB=(3,4),AIS=(1.05,1.1));g.update(grid or {})
+    return search(F+name,build,RM,g,P or {})
+def DOORFACE(s):
+    d=s.doors[0];return round(math.atan2(-d['n'][0],d['n'][1])%(2*math.pi),4)   # 마네킹은 문을 봄
 @shop('2F','LIORAND')
 def _(n):
-    v=os.environ.get('ANG','');T_=[*I_(200,205),*I_(405,427),*I_(464,472)];K=3
-    if v=='가':s=west('2F','주얼리 1','LIORAND',[1.2]*3,T_,t1=float(os.environ.get('T1',207.4)),nb=2);K=2
-    elif v=='나':s=Shop('2F','주얼리 1','LIORAND',take=T_).round_([1.2]*3,float(os.environ.get('RM',15)),30.97,195.6,float(os.environ.get('HALF',6.1)),3,float(os.environ.get('AIS',1.05)),shift=float(os.environ.get('SH',.3)))
-    else:s=west('2F','주얼리 1','LIORAND',[1.2]*3,T_)
-    s.rows([('case2',.95,'보석')]*3,hold={(2,0):lambda j,b:s.talk([(200,201,202),(203,204,205)],j,b),(2,K):N})
-    s.axis_disc(float(os.environ.get('AX',2.6)),1.2,1.1,'discGlass',src=[466,470]);s.disc_at(2,K,1.2,1.1,'discGlass',src=[469,471])
-    s.win(*WW,[0,1,2],2.4,.6,.4,[[405],[406,407],[472,408]],at=[187.2,194.7,202.2] if v=='나' else [187.6,196.2,204.8] if v else None,bend=s.b)
-    return s.fill({'보석':[*I_(409,427),464,465,467,468]},n)
-@shop('2F','VEXHOLM')
-def _(n):
-    s=east('2F','주얼리 2','VEXHOLM',[1.2]*3,[*I_(341,366),*I_(440,444),*I_(176,178),*I_(445,449)])
-    s.rows([('case2',.95,'시계')]*3,hold={(2,3):N,(2,0):lambda j,b:s.talk([(176,177,178)],j,b)})
-    s.axis_disc(2.6,1.2,1.1,'discGlass',src=[442,443]);s.disc_at(2,3,1.2,.9,'disc2',src=[365,444])
-    s.win(*WE,[0,1,2],2.4,.6,.4,[[446,449],[447,448],[445,341]])
-    return s.fill({'시계':[*I_(342,364),440,441,366]},n)
-@shop('3F','LISSANDE')
-def _(n):
-    s=west('3F','여성 컨템포러리 3','LISSANDE',[.6,.6,.9,.9],[*I_(365,392),431,432])
-    s.rows([('rail',1.45,'옷')]*2+[('fan',.75,'갠옷')]*2,hold={(3,3):N,(2,3):N})
-    s.axis_disc(2.7,1.3,.3,'podium',src=[366]);s.disc_at(3,3,1.3,.95,'disc2',src=[431,432])
-    s.win(*WW,[0,1,2],2.4,.6,.15,[[365],[367],[-365]])
-    return s.fill({'옷':[*I_(368,375),*I_(384,390)],'갠옷':[*I_(376,383),391,392]},n)
-@shop('4F','유니클로')
-def _(n):
-    s=west('4F','영패션 1','유니클로',[1.2,1.2,.9],[*I_(369,386),*I_(435,440)])
-    s.rows([('fan',.75,'큰평대')]*2+[('fan',.75,'평대')],hold={(2,3):N})
-    s.axis_disc(2.6,1.2,.9,'disc2',src=[439]);s.disc_at(2,3,1.2,.9,'disc2',src=[438])
-    s.win(*WW,[0,1,2],2.4,.6,.3,[[369],[440],[-369]])
-    return s.fill({'큰평대':[*I_(378,386),*I_(435,437)],'평대':I_(370,377)},n)
+    P={'보석':[*I_(409,427),464,465,467,468,469,471]}
+    return curved('2F','주얼리 1','LIORAND',False,[*I_(200,205),*I_(405,427),*I_(464,472)],[1.2]*3,[('case2',.95,'보석')]*3,talk=(2,[(200,201,202),(203,204,205)]),
+        axis=(2.63,1.2,1.1,'discGlass',[466,470]),end=('discGlass',1.2,1.1,'보석'),win=(.4,[[405],[406,407],[472,408]]),P=P).fill(P,n)
+def sort_(F,zone,skip=(),mv={}):
+    """방 안 섬 집기를 이름으로 나눔 → dict(유리장,행거,큰평대,평대,마네킹,단,상담,벤치)"""
+    M=MAP[F]['items'];o={k:[] for k in('유리장','행거','큰평대','평대','마네킹','단','상담','벤치','낮은평대')}
+    for i,q in M.items():
+        if q.get('zone')!=zone or 'w' not in q or q.get('staff') or not i.isdigit() or int(i) in skip:continue
+        L,k,i=q['label'],q['kind'],int(i)
+        if k=='win':
+            if '모서리' not in L:o['단'].append(i)
+        elif k=='stage':o['마네킹'].append(i)
+        elif k=='isle':
+            c=clusters(F,i);dep=max(x['b'][4] for x in c)-min(x['b'][1] for x in c) if c else q['d']
+            if '행거' in L:o['행거'].append(i)
+            elif '진열장' in L and dep<=.55:o['유리장'].append(i)
+            elif '신발평대' in L or q['h']<.6:o['낮은평대'].append(i)
+            elif dep>.93:o['큰평대'].append(i)
+            else:o['평대'].append(i)
+        elif k=='table':o['상담'].append([i])
+        elif k=='sofa' and '피팅' not in L:o['벤치'].append(i)
+        elif k=='chair' and '상담' in L and o['상담']:o['상담'][-1].append(i)
+    for k,ids in mv.items():
+        for a in o:
+            if a!='상담':o[a]=[i for i in o[a] if i not in ids]
+        o[k]+=ids
+    return o
+def wins(P,F,n=3):
+    """마네킹 단·쇼윈도 단을 유리 앞 세 자리에(모자라면 본뜸)"""
+    L=P['마네킹']+P['단'];w=[[] for _ in range(n)];z=[0]*n
+    wd=lambda i:(lambda c:max(q['b'][3] for q in c)-min(q['b'][0] for q in c) if c else MAP[F]['items'][str(i)]['w'])(clusters(F,i))
+    for i in sorted(L,key=lambda i:-wd(i)):k=z.index(min(z));w[k].append(i);z[k]+=wd(i)+.05
+    P['_w']=max(z)
+    for k in range(n):
+        if not w[k] and L:   # 모자라면 평대 상품 한 벌을 유리 앞에
+            q=next((P[a] for a in('평대','낮은평대','큰평대') if len(P[a])>3),None);w[k]=[q.pop(min(range(len(q)),key=lambda n:MAP[F]['items'][str(q[n])]['w']*MAP[F]['items'][str(q[n])]['d']))] if q else [-L[k%len(L)]]
+    return w
+def big(F,zone,name,e,ds,rows,axis,end,talk=None,hold=0,ax=2.63,wh=.3,**o):
+    """2~6층 큰 휜 방. axis = 축 원형에 얹을 상품"""
+    P=sort_(F,zone,o.pop('skip',()),o.pop('mv',{}));axi=axis[1] if callable(axis[1]) is False else axis[1](P)
+    for k in P:
+        if k!='상담':P[k]=[i for i in P[k] if i not in axi]
+    if o.get('windeg',1) is None:   # 유리 앞에 이미 있는 단은 그대로, 가운데 떠 있던 마네킹 단은 줄 끝 원형으로
+        o.pop('windeg');M=MAP[F]['items'];r=max((r for r in MAP[F]['rooms'] if r['n']==zone),key=lambda r:r['a'] or 0);ex=Polygon(r['r'][0]).exterior
+        far=[i for i in P['마네킹']+P['단'] if ex.distance(Point(M[str(i)]['x'],M[str(i)]['y']))>1.1];P['마네킹']=[];P['단']=[];o['far']=far
+    take=list(o.get('far',()))+[i for k,v in P.items() if k not in('상담','벤치') for i in v]+axi+[i for t in P['상담'] if talk is not None and t in talk[1] for i in t]+[i for b in (o.get('bench') or (0,[]))[1] for i in b]
+    use={p for _,_,p in list(rows)+list(o.get('swap',{}).values())}|({end[3]} if end else set())
+    for a,b in(('큰평대','평대'),('낮은평대','평대'),('유리장','평대'),('평대','큰평대'),('평대','낮은평대'),('행거','평대')):   # 줄이 없는 종류는 이웃 종류에 섞음
+        if a not in use and b in use:P[b]=P[b]+P[a];P[a]=[]
+    k={'discGlass':(1.2,1.1),'disc2':(1.2,.9),'podium':(1.2,.3)}[axis[0]];k=(o.pop('aw',k[0]),k[1])
+    return curved(F,zone,name,e,take,ds,rows,talk=talk,axis=(ax,*k,axis[0],axi),end=end,win=(wh,wins(P,F,len(o.get('windeg',(0,0,0)))),2.4 if P.get('_w',0)<2.35 else 2.9) if P['마네킹']+P['단'] else None,P={p:P[p] for p in use},**o),{p:P[p] for p in use}
+G4=dict(NB=(3,4),AIS=(.98,1.05,1.1),SH=(-.15,0,.15,.3,.45,.6))
+def reg(F,name,fn):SHOPS.append((F,name,fn))
+def R_(F,zone,name,e,*a,**k):
+    def f(n):
+        s,P=big(F,zone,name,e,*a,**k)
+        if '축 원형 자리 없음' in s.note:   # 축에 못 놓으면 그 상품은 평대로
+            q=next((p for p in P if '평대' in p),next(iter(P)));P[q]=P[q]+a[2][1];s.note.remove('축 원형 자리 없음')
+        return s.fill(P,n)
+    reg(F,name,f)
+EG=dict(SH=(-.9,-.75,-.6,-.45,-.3),AIS=(1.0,1.05,1.1))   # 동쪽 방은 바깥벽 설비 칸 때문에 안쪽으로
+R_('2F','주얼리 2','VEXHOLM',True,[1.1]*3,[('case2',.95,'유리장')]*3,('discGlass',[442,443]),('discGlass',1.2,1.1,'유리장'),swap={(2,1):('fan',.9,'평대'),(2,0):('fan',.9,'평대')},talk=(0,[[176,177,178]]),grid=EG,wh=.4)
+R_('3F','여성 컨템포러리 3','LISSANDE',False,[.6,.6,.9,.9],[('rail',1.45,'행거')]*2+[('fan',.75,'평대')]*2,('podium',[366]),mv={'단':[432,431]},end=('discRail',1.25,1.45,'행거'),swap={(2,2):('rail',1.45,'행거')},grid=G4,wh=.15)
+R_('3F','슈즈 2','SOLEVANT',True,[.8,1.0,.8],[('fan',.45,'낮은평대')]*3,('disc2',[330]),('disc2',1.2,.6,'낮은평대'),mv={'낮은평대':[329,331]},bench=(1,[I_(123+4*k,126+4*k) for k in(4,0,1,2,3,6)],1),grid=dict(EG,NB=(3,),AIS=(1.15,1.2,1.25),HALF=(6.4,6.7,7.0,7.3)),wh=.3)
+R_('4F','영패션 1','유니클로',False,[1.2,1.2,.9],[('fan',.75,'큰평대')]*2+[('fan',.75,'평대')],('disc2',[439]),('disc2',1.2,.9,'평대'),mv={'단':[438]},grid=G4,wh=.3)
+R_('5F','골프 1','FAIRLOFT',False,[1.2,.9,.6],[('fan',.75,'큰평대'),('fan',.75,'평대'),('rail',1.45,'행거')],('disc2',[448]),('discRail',1.2,1.4,'행거'),grid=G4,wh=.15)
+R_('5F','스포츠 2','노스페이스',True,[.6,1.2,.9],[('rail',1.45,'행거'),('fan',.8,'큰평대'),('fan',.8,'평대')],('disc2',[423]),('disc2',1.2,.9,'평대'),grid=EG,wh=.15)
+R_('6F','아동 신발','깡총발',True,[.9,.9,.9],[('fan',.8,'평대'),('fan',.8,'평대'),('fan',.5,'낮은평대')],('disc2',[245]),('disc2',1.2,.6,'낮은평대'),bench=(1,[[207,208],[209,210]]),grid=EG,wh=.15,windeg=(195.7,202.2),skip=(143,),far=[143])
+
+def SQ(M,deg,**k):
+    """네모 방: 가운데 M, 앞(손님 쪽) deg. 줄은 곧고 매대는 같은 휨"""
+    t=(deg+180)%360;return dict(at=(*M,deg),line=True,grid=dict(dict(SH=(-.6,-.3,0,.3,.6),TM=(t-2,t-1,t,t+1,t+2),HALF=(1.5,2.,2.5,3.,3.6,4.2,5.),NB=(1,2,3),AIS=(.97,1.05,1.15)),**k))
+def ARC(M,deg,**k):
+    t=(deg+180)%360;return dict(at=(*M,deg),grid=dict(dict(SH=(-.6,-.3,0,.3,.6),TM=(t-2,t-1,t,t+1,t+2),HALF=(2.5,3.,3.6,4.2,5.,5.8),NB=(1,2,3),AIS=(.97,1.05,1.15)),**k))

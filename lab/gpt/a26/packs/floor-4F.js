@@ -337,7 +337,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
  }
  function till(j,top=false){
   const L=w-.64;
-  if(top)H-=.028;else{
+  if(top)H*=.873;else{
   b(0,0,0,w-.04,d-.037,.07,walnut);
   b(-.32,0,.07,L,d-.024,H-.129,'#e9c69a',oak);
   b(-.32,0,H-.059,L,d,.059,white,stone);
@@ -3604,17 +3604,17 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    return z
   }
   for(let f of stockTables){
-   const q=what.get(f.도면번호),{x,y,w:W,d:D,h:H,a=0}=q;
+   const q=what.get(f.도면번호),{x,y,a=0}=q,[W,D,H]=q.o26||[q.w,q.d,q.h];
    ids.add(f.번호);
    const r=rack={id:f.번호,cross:f.틀==="네팔",a,c:cos(a),s:sin(a),cx:x,cz:-y,W,D,H,key:hash(f.번호),hue:f.대표색,base:batch(),trim:batch(),trim2:batch(),distant:batch()};
    r.skus=new Map([...f.상품,...f.연출].map(s=>[s.번호,sku(s)]));
    frame(f,q);
    r.zones=f.진열.map((e,n)=>{
-    const s26=q.shop26&&win.Shops26.at('4F',f.도면번호,n);if(!s26)return populate(r,f,q,e);
+    const s26=q.shop26&&win.Shops26.at('4F',f.도면번호,n);if(!s26)return q.shop26?null:populate(r,f,q,e);
     // 새 곡선 가구: 이 묶음이 앉을 자리로 틀을 옮겨 놓고 그대로 그림(상품 모양·개수 그대로)
     const [X,Y,A,dz,u,v]=s26,o={cx:r.cx,cz:r.cz,a:r.a,c:r.c,s:r.s};r.a=A;r.c=cos(A);r.s=sin(A);r.cx=X-r.c*u-r.s*v;r.cz=-Y+r.s*u-r.c*v;r.dy=dz-(r.delta||0);
     const z=populate(r,f,q,e);Object.assign(r,o,{dy:0});return z
-   });
+   }).filter(Boolean);
    const high=max(H,...r.zones.map(z=>z.high));
    r.ball=new T.Sphere(world(0,D*.5,high*.5),hypot(W,D,high)*.55+.084);
    if(q.shop26){r.ball=r.zones[0].ball.clone();for(const z of r.zones)r.ball.union(z.ball)}
