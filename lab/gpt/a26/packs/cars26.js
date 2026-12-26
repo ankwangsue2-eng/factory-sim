@@ -331,7 +331,7 @@ async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
  const fr={center26:target},H=.25;let prevT=null,frustum=null,size=60,doneOcc=null
  const api={sim:null,models:head.cars.map(c=>c.key),occupied:false,vehicles:[],get count(){return recs.size},get people(){return people},crowd,ask,stage:st,stats:st.stats,get time(){return clock},
   step(t,show){const dt=prevT===null?0:min(.5,max(0,t-prevT));prevT=t;lag+=dt;clock+=dt
-   if(move&&lag>=H-.02&&!waiting){waiting=true;worker.postMessage({step:H,lifts:lift?lift(calls):null});}
+   if(move&&lag>=H-.02&&!waiting){waiting=true;worker.postMessage({step:H,lifts:lift?lift(calls,t):null});}
    const u=min(1,lag/H),blink=(clock*1.5)%1<.5;let moved=false
    for(const c of recs.values()){if(!c.live)continue;const a=c.from,b=c.to
     c.x=mix(a.x,b.x,u);c.y=mix(a.y,b.y,u);c.z=mix(a.z,b.z,u);c.yaw=turn(a.yaw,b.yaw,u);c.pitch=mix(a.pitch,b.pitch,u);c.steer=mix(a.steer,b.steer,u);c.roll=mix(a.roll,b.roll,u);c.doors=a.doors.map((v,i)=>mix(v,b.doors[i],u));c.trunk+=max(-dt,min(dt,(c.trunkTo||0)-c.trunk))
