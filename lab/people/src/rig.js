@@ -291,7 +291,7 @@ function createRig(){
    if(serving)anchor=v(.094,hipY+.116,.33)
    if(exch){
      let u=a.target[0]-a.rx,w=a.target[1]-a.ry
-     let target=v((co*u-si*w)/H,(a.target[2]+(tray?.039:bag?.135:card?.030:0))/H,(si*u+co*w)/H)
+     let target=v((co*u-si*w)/H,(a.target[2]+(tray?.039:bag?.105:card?.030:0))/H,(si*u+co*w)/H)
      anchor=mix(anchor,target,smooth(0,1,blend))
    }
    const owner=serving?phase<.81:received===(phase>=.5)
@@ -469,12 +469,12 @@ function createRig(){
        // A short controlled reach has a different speed limit to a resting arm.
        if(exch)old.settle=time+.29
        const quick=lower||exch||time<(old.settle||-1)
-       const speed=lower?3.48:quick?3.12:eat?1.46:free>.005?1.76:.895+1.38*walk
+       const speed=lower?2.3:quick?2.2:eat?1.46:free>.005?1.76:.895+1.38*walk
        const dv=rot(v(old.vx,old.vy,old.vz),0,turnBack)
        const mag=sqrt(dot(travel,travel))
        // Brake before reaching the target. Limit change of velocity as well
        // as speed, so reversing a waving hand cannot cause a one-frame snap.
-       const accel=lower?(a.parcel5?30.4:26.6):quick?21.4:14.3+4.2*walk
+       const accel=lower?(a.parcel5?19:17):quick?16:14.3+4.2*walk
        const stopAt=accel*dt*.65
        const vNext=sqrt(1.25*accel*mag*H+stopAt*stopAt)-stopAt
        let wt=dt>0?min((1-Math.exp(-dt*(quick?50:19)))/dt,min(speed,vNext)/(mag*H+1e-7)):0
@@ -489,12 +489,14 @@ function createRig(){
      // 계산대 위로 뻗은 손은 상판보다 5 cm 위로(상판 가장자리 12 cm 앞에서부터 미리 들어 올림)
      if(bench6){
        const [bx,bz,bw,bd,ba,top]=bench6,wx=a.rx+(wrist[0]*co+wrist[2]*si)*H,wz=a.ry+(wrist[2]*co-wrist[0]*si)*H,p=wx-bx,q=wz-bz,cb=cos(ba),sb=sin(ba)
-       const out=Math.hypot(max(0,abs(cb*p-sb*q)-bw/2),max(0,abs(sb*p+cb*q)-bd/2)),near=1-smooth(.03,.15,out)
+       const out=Math.hypot(max(0,abs(cb*p-sb*q)-bw/2),max(0,abs(sb*p+cb*q)-bd/2)),near=1-smooth(.03,.24,out)
        if(near>0){const need=(top+.05+.03)/H;if(wrist[1]<need){lifted=1;wrist[1]=lerp(wrist[1],need,near)};const low=(top+.05-wrist[1]*H)/(H*.137);if(dir[1]<low){dir[1]=lerp(dir[1],low,near);dir=unit(dir)}}
      }
      const o7=a.hold6?a.hold6[m]:null;if(o7&&o7.k){dir=unit(mix(dir,o7.dir,o7.k));const w=o7.q?v(o7.wrist[0],o7.wrist[1]+min(0,hipY-.905),o7.wrist[2]):o7.wrist;wrist=mix(wrist,w,o7.k)} // 앉거나 숙이면 든 컵도 골반만큼 내려옴(전에는 선 높이에 남아 앉을 때 팔꿈치가 솟았음)
      const h7=k7?R7.side===s?R7:R7.other&&R7.other.k?R7.other:null:null,w7=h7?h7.k:0
      if(w7){dir=unit(mix(dir,h7.dir,w7));wrist=mix(wrist,h7.wrist,w7)}
+     // 어떤 까닭으로든 손이 한 틀에 튀지 않게(몸에서 잰 빠르기 2.6 m/s 까지)
+     if(continuing&&dt>1e-6){const b=add(hip,rot(v(old.x,old.y,old.z),0,turnBack)),g=diff(wrist,b),n=sqrt(dot(g,g))*H,lim=2.6*dt;if(n>lim)wrist=add(b,g,lim/n)}
      // 먹을 때는 팔꿈치를 아래로 내림(옆으로 벌리면 어깨보다 높아졌음)
      const pole=eat?v(s*(.74-.40*sit),-.65-.55*sit,-.69+.42*sit):v(s*.74,-.65,-.69)
      if(w7){pole[0]=lerp(pole[0],s*.9,w7);pole[1]=lerp(pole[1],-.72,w7);pole[2]=lerp(pole[2],-.12,w7)}

@@ -1,0 +1,92 @@
+[
+{
+"층": "1F",
+"이름": "07계산",
+"고름": "a.role==='guest'&&a.state==='pay'&&a.due-s.clock<4",
+"폭": 3.4
+},
+{
+"층": "1F",
+"이름": "07봉투",
+"고름": "a.role==='guest'&&a.state==='bag'&&a.due-s.clock<1.9",
+"폭": 3.4
+},
+{
+"층": "2F",
+"이름": "07계산",
+"고름": "a.role==='guest'&&a.state==='pay'&&a.due-s.clock<4",
+"폭": 3.4
+},
+{
+"층": "2F",
+"이름": "07봉투",
+"고름": "a.role==='guest'&&a.state==='bag'&&a.due-s.clock<1.9",
+"폭": 3.4
+},
+{
+"층": "3F",
+"이름": "07계산",
+"고름": "a.role==='guest'&&a.state==='pay'&&a.due-s.clock<4",
+"폭": 3.4
+},
+{
+"층": "3F",
+"이름": "07봉투",
+"고름": "a.role==='guest'&&a.state==='bag'&&a.due-s.clock<1.9",
+"폭": 3.4
+},
+{
+"층": "4F",
+"이름": "07계산",
+"고름": "a.role==='guest'&&a.state==='pay'&&a.due-s.clock<4",
+"폭": 3.4
+},
+{
+"층": "4F",
+"이름": "07봉투",
+"고름": "a.role==='guest'&&a.state==='bag'&&a.due-s.clock<1.9",
+"폭": 3.4
+},
+{
+"층": "5F",
+"이름": "07계산",
+"고름": "a.role==='guest'&&a.state==='pay'&&a.due-s.clock<4",
+"폭": 3.4
+},
+{
+"층": "5F",
+"이름": "07봉투",
+"고름": "a.role==='guest'&&a.state==='bag'&&a.due-s.clock<1.9",
+"폭": 3.4
+},
+{
+"층": "6F",
+"이름": "07계산",
+"고름": "a.role==='guest'&&a.state==='pay'&&a.due-s.clock<4",
+"폭": 3.4
+},
+{
+"층": "6F",
+"이름": "07봉투",
+"고름": "a.role==='guest'&&a.state==='bag'&&a.due-s.clock<1.9",
+"폭": 3.4
+},
+{
+"층": "B1",
+"이름": "07계산",
+"고름": "a.role==='guest'&&a.state==='pay'&&a.due-s.clock<4",
+"폭": 3.4
+},
+{
+"층": "B1",
+"이름": "07봉투",
+"고름": "a.role==='guest'&&a.state==='bag'&&a.due-s.clock<1.9",
+"폭": 3.4
+},
+{
+"층": "7F",
+"이름": "07계산",
+"고름": "a.role==='guest'&&a.state==='pay'&&a.due-s.clock<4",
+"폭": 3.4
+}
+]

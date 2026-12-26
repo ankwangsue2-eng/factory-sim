@@ -44,7 +44,7 @@ fit("per[o+4]=0;per[o+5]=0;","per[o+4]=.96+.08*hash(a,31);per[o+5]=.97+.06*hash(
 fit("c[9+i]=f[2][i]*(.85+.3*hash(a,7))}","c[9+i]=f[2][i]*(.85+.3*hash(a,7))*(f[2][0]>.12?1:HAIR6[floor(hash(a,8)*HAIR6.length)][i])}")
 fit("const lin=(a,o,s,k)=>","const HAIR6=[[1,1,1],[1,1,1],[1,1,1],[.4,.42,.5],[.4,.42,.5],[1.9,1.5,1.2],[1.9,1.5,1.2],[3,2.2,1.6]],lin=(a,o,s,k)=>")
 fit("wrist6(j,m,cfg.wrist*.01745)}}","if(!(a.reach6?.k>.01))wrist6(j,m,cfg.wrist*.01745)}}")
-fit("m.defines.ROWS=W.toFixed(1);","m.defines.ROWS=W.toFixed(1);if(typeof PROPS6_DATA!=='undefined')m.defines.NOTOTE=1;if(NOTRAY6)m.defines.NOTRAY=1;")
+fit("m.defines.ROWS=W.toFixed(1);","m.defines.ROWS=W.toFixed(1);if(typeof PROPS6_DATA!=='undefined')m.defines.NOTOTE=1;if(NOTRAY6)m.defines.NOTRAY=1;if(NOTRAY6===2)m.defines.NOSERVE=1;")
 staff=staff.replace(/gl_FragColor=vec4\(mix\(c\*12\.92,.*?,1\.\);/,m=>'${LINEAR6?"gl_FragColor=vec4(c,1.);":`'+m+'`}')
 if(!/LINEAR6\?/.test(staff))throw Error('몸 색 줄을 못 찾음')
 fit("max:W,mode:'normal'","max:W,cap:W,mode:'normal'")
@@ -98,7 +98,7 @@ fit("batch.solveCount+=n;data.needsUpdate=true}","batch.solveCount+=n;rows31(dat
 fit("perT.needsUpdate=ward.needsUpdate=true","if(n){rows31(perT,n);rows31(ward,n)}")
 fit("F.rowT.needsUpdate=true;calls+=","rows31(F.rowT,F.used);calls+=")
 // 물건 만지기·드는 물건(다른 담당이 만든 부품, 원본 그대로 + 색 줄만)
-const plain=n=>src(n).replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,''),reach=plain('reach'),touch=['touch','foodview','serve26','retail6','things','moving','hands','store6','push','machine','doors','foods6','foodhall'].filter(n=>fs.existsSync(path.join(root,'lab/people/src',n+'.js'))).map(plain).join('\n')
+const plain=n=>src(n).replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,''),reach=plain('reach'),touch=['touch','foodview','serve26','retail6','things','moving','hands','store6','push','machine','doors','foods6','foodhall','table6'].filter(n=>fs.existsSync(path.join(root,'lab/people/src',n+'.js'))).map(plain).join('\n')
 let props=plain('props6');{const n=props.length;props=props.replace(/gl_FragColor=vec4\(mix\(c\*12\.92,(.*?)step\(\.0031308,c\)\),/,(m,x)=>'gl_FragColor=vec4(${LINEAR6?"c":`mix(c*12.92,'+x+'step(.0031308,c))`},');if(props.length===n)throw Error('물건 색 줄을 못 찾음')}
 const js='/* 사람 엔진 — lab/people/src 와 lab/people/body 를 tools/people_build.cjs 로 묶음(여기서 고치지 않음) */\n;(function(){\n"use strict";\n'+[...['body','attention','rig','shader','render'].map(src),staff,reach,touch,props,...['nav','motion','family6','party','sim','people','game'].map(src)].join('\n')+'\n})();\n'
 new Function(js);fs.writeFileSync(pk('people6.js'),js);console.log('썼음 packs/people6.js',kb(js))

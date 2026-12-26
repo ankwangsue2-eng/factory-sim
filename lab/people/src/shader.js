@@ -40,6 +40,9 @@ void main(){
  #ifdef NOTRAY
  if(id==13.||id==22.||id==23.||(id==14.||id==15.)&&(prop==1.||meal)){gl_Position=vec4(2.,2.,2.,1.);return;}
  #endif
+ #ifdef NOSERVE
+ if(id==14.&&prop==4.){gl_Position=vec4(2.,2.,2.,1.);return;}
+ #endif
  bool hidden=(id==11.&&style!=2.&&style!=5.)||(id==12.&&pants.w==0.&&uni==0.&&seated<=.0001)||(id==19.&&style==7.)||
   (id==13.&&prop!=1.&&!tote&&!meal)||(id==14.&&prop!=1.&&prop<4.)||(id==15.&&prop!=3.&&prop!=6.)||
   (id==21.&&!tote)||(id==22.&&prop!=1.&&!meal)||(id==23.&&prop!=6.);

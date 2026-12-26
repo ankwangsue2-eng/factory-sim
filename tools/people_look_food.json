@@ -1,0 +1,74 @@
+[
+{
+"층": "7F",
+"이름": "14_7F-01",
+"고름": "a.state==='eat'&&a.due-s.clock>12&&(a.slot?.shop?.title==='7F-01'||a.eatery6?.title==='7F-01')",
+"폭": 2.6
+},
+{
+"층": "7F",
+"이름": "14_7F-02",
+"고름": "a.state==='eat'&&a.due-s.clock>12&&(a.slot?.shop?.title==='7F-02'||a.eatery6?.title==='7F-02')",
+"폭": 2.6
+},
+{
+"층": "7F",
+"이름": "14_7F-03",
+"고름": "a.state==='eat'&&a.due-s.clock>12&&(a.slot?.shop?.title==='7F-03'||a.eatery6?.title==='7F-03')",
+"폭": 2.6
+},
+{
+"층": "7F",
+"이름": "14_7F-29",
+"고름": "a.state==='eat'&&a.due-s.clock>12&&(a.slot?.shop?.title==='7F-29'||a.eatery6?.title==='7F-29')",
+"폭": 2.6
+},
+{
+"층": "7F",
+"이름": "14_7F-32",
+"고름": "a.state==='eat'&&a.due-s.clock>12&&(a.slot?.shop?.title==='7F-32'||a.eatery6?.title==='7F-32')",
+"폭": 2.6
+},
+{
+"층": "7F",
+"이름": "14_7F-35",
+"고름": "a.state==='eat'&&a.due-s.clock>12&&(a.slot?.shop?.title==='7F-35'||a.eatery6?.title==='7F-35')",
+"폭": 2.6
+},
+{
+"층": "7F",
+"이름": "14놓기",
+"고름": "a.state==='serve'&&a.ticket",
+"폭": 3.2
+},
+{
+"층": "7F",
+"이름": "14치우기",
+"고름": "a.state==='serverWalk'&&a.job?.kind==='clean'",
+"폭": 3.4
+},
+{
+"층": "16F",
+"이름": "14먹기",
+"고름": "a.state==='eat'&&a.due-s.clock>8",
+"폭": 3
+},
+{
+"층": "14F",
+"이름": "14먹기",
+"고름": "a.state==='eat'&&a.due-s.clock>8",
+"폭": 3
+},
+{
+"층": "11F",
+"이름": "14먹기",
+"고름": "a.state==='eat'&&a.due-s.clock>4",
+"폭": 3
+},
+{
+"층": "B1",
+"이름": "14_분식",
+"고름": "a.meal6?.dish==='tteokbokki'&&a.state==='eat'||a.meal6?.dish==='gimbap'&&a.state==='eat'",
+"폭": 2.8
+}
+]
