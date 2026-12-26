@@ -11,7 +11,7 @@ const AutoDoor26=window.AutoDoor26={range:1.8,hold:.8,sources:[],
  near(d,list=this.list()){return list.some(a=>Math.abs((a.h||0)-(d.h||0))<1&&Math.hypot(a.x-d.x,a.y-d.y)<this.range+Math.max(0,(d.w||0)/2-.9))},
  step(doors,dt,list){list=list?list.concat(this.list()):this.list();let moved=false
   for(const d of doors){
-   if(!d.portal195)continue
+   if(!d.portal195||d.rrHold33!=null)continue
    d.wait26=this.near(d,list)?this.hold:Math.max(0,(d.wait26||0)-dt)
    const v=d.wait26>0?Math.min(1,d.open+dt/.5):Math.max(0,d.open-dt/.7)
    if(v!==d.open){d.setOpen(v);moved=true}
@@ -558,7 +558,7 @@ function kit11(mode){
   {const d=Math.abs(offset)-.028,q=Math.sign(offset)*d/2;if(d>.03)for(const k of [-1,1]){const l=k*(w/2+.02);box(x+u*l+v*q,y+v*l-u*q,h+.002,.04,d,H-.008,'#6E4D32',a).userData.door195=true}}
   // 위 레일: 문 폭만큼만
   box(x+v*offset,y-u*offset,h+H-.004,w,solid26?.075:.13,.07,'#6E4D32',a).userData.door195=true
-  handle.setOpen(0);doors.push(handle);return handle
+  handle.setOpen(0);doors.push(handle);globalThis.Restroom33?.register(handle);return handle
  }
  const C={portal195,THREE:T,scene,groups,stats,obstacles,pending,hooks,doors,screens,lights,seats,flecks,mode,layer,add,dynamic,tally,mtl,glow,glass,box,cyl,sphere,bar,obstacle,wall,plane,art,text,label,light,ao,door,exit,
   screen:(...args)=>screen11(C,...args),flicker:(id,m)=>{m.userData.hall=id;flecks.push([id,m]);return m}}
@@ -4073,10 +4073,13 @@ function wc13(C,key,hOverride){
    const swing=0 // same closed pose for occupied and vacant stalls
    function position(t,z=0){return p(-d/2+t*Math.cos(swing),front-t*Math.sin(swing),z)}
    const [A,B0]=position(0),[A1,B1]=position(d),theta=Math.atan2(B1-B0,A1-A)
+   const rrMoving=!clean&&globalThis.Restroom33?.replace(key,...position(d*.5).slice(0,2))
+   if(!rrMoving){
    box(...position(d*.5,.004),d,.036,1.989,doorColor,theta)
    for(const k of [-1,1]){
     B(d/2-.077,front+k*.064,.855,.032,.03,.246,bronze)
     for(const z of [.868,1.069])B(d/2-.077,front+k*.036,z,.03,.042,.021,metal)
+   }
    }
    if(clean){
     count('cleaning')
@@ -4091,10 +4094,12 @@ function wc13(C,key,hOverride){
     }
     B(0,rack+.12,1.49,size,.031,.067,bronze)
    }else{
+    if(!rrMoving){
     const lampColor=glow(vacant?'#2FBF5A':'#D93A3A',.8)
     B(0,front,2.05,.163,.067,.068,navy)
     B(0,front+.036,2.063,.12,.009,.04,lampColor)
     B(0,front,2.118,.12,.04,.004,lampColor)
+    }
     data.doors.push({x:round(A),y:round(B0),width:round(d),span:round(span),post:.054,inward:true,vacant,angle:swing,face,centre:[round(cx),round(cy)]})
     toilet(frame,back+seat)
     B(half-.055,back+.79,.627,.064,.158,.126,chrome)
@@ -5766,7 +5771,7 @@ function service12(C,terrace){
     const pair=lifts18.runs(T,down?'B1':'1F',rows,{k:.8824,low:!(C.floor12>1)})
     pair.mesh.name='Coupled escalators · '+zone
     C.add(pair.mesh,true);let prior=0,clock26=0
-    C.hooks.push((dt,clock)=>{if(!dt&&Number.isFinite(clock))dt=Math.max(0,Math.min(.13,clock-prior));prior=clock;if(dt>0)pair.tick(clock26+=dt)})
+    C.hooks.push((dt,clock)=>{if(!dt&&Number.isFinite(clock))dt=Math.max(0,Math.min(.13,clock-prior));prior=clock;if(dt>0&&(!globalThis.Day33||Day33.state().escalator))pair.tick(clock26+=dt)})
     if(!down){
      obstacle(35.58,9.58,8.34,3.06);obstacle(49.465,21.27,3.06,7.88)
      // 남쪽·동쪽 끝(A줄 위 1.5 m, 전에 비어 있었음)·북쪽
@@ -5913,7 +5918,7 @@ function service12(C,terrace){
         if(!dt)dt=Math.max(0,Math.min(.25,clock-gateTime));
         gateTime=clock
       }
-      if(dt>0||mid)move(dt||0)
+      if((dt>0||mid)&&(!globalThis.Day33||Day33.state().escalator))move(dt||0)
     });
     for(const {row:r,zAt} of records){
       const y=r.y,outer=t?.716:.572;
@@ -9406,7 +9411,7 @@ function section12(C,level){
  })
  function markDoor195(x,y,a){
   const group=C.groups.slice,start=group.children.length
-  return ()=>{for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
+  return ()=>{globalThis.Cart34?.card(C,f,x,y,a,group.children.slice(start));for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
  }
  // 키 큰 장과 벽 사이 6~7 cm: 장 양 끝에 마감 띠(12/25 "벽마다 벌어져") [가운데X, 가운데Z, 폭, 깊이, 높이]
  for(const [X,Z,W,D,H] of ({3:[[291.635,21.312,.045,.062,2.39],[292.185,21.312,.045,.062,2.39]],5:[[291.635,21.312,.04,.06,2.37],[292.06,21.312,.04,.06,2.37]],8:[[325.605,-44.484,.045,.072,2.19],[326.052,-44.484,.045,.072,2.19]],9:[[325.605,-44.485,.045,.07,2.19],[326.05,-44.485,.045,.07,2.19]]})[f]||[])box(X-260,18-Z,0,W,D,H,'#6E5A45')
@@ -9424,7 +9429,7 @@ function section12(C,level){
    if(k==='ev')continue
    const close20=markDoor195(x,y,a),isOpen=k==='open'||k==='wc'
    for(const s of [-1,1])box(...at(x,y,a,s*(w/2+.021)),0,.042,.177,isOpen?2.43:H,'#6E5A45',a)
-   if(!isOpen&&k!=='slide'){
+   if(!isOpen&&k!=='slide'&&!globalThis.supply33?.kitchens33?.[f+'F']?.staffDoor?.(issuer197,X,Z)){
     const double=w>1.29
     box(x,y,0,w-.012,.075,H-.02,k==='card'?'#767F7C':'#8A806E',a)
     if(double)box(x,y,.01,.022,.08,H-.026,dark,a)
@@ -17237,7 +17242,7 @@ function createCinema(level){
    const now=performance.now(), elapsed=wall25===null?0:(now-wall25)*.001
    if(!paused&&dt>0&&!document.hidden)at25+=elapsed>0&&elapsed<1.6?elapsed:dt
    wall25=paused?null:now
-   C.deck25.clock25(time12(at25),t)
+   C.deck25.clock25(globalThis.Day33?.minute??time12(at25),t);if(globalThis.Day33)C.deck25.hidePeople(true)
   }
   C.lifts18?.tick(t,result.inside||result.lid)
   const span=p[5]
@@ -17267,6 +17272,7 @@ function createCinema(level){
   }
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)
   const theatreDark=result.referenceKey==='b'||day===2&&/^(s[123]|g)$/.test(result.referenceKey)
+  if(globalThis.Cart34?.stage(C,level))waiting=true
   let refresh=changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
   if(waiting||lastView!==[day,result.high,result.lid].join()){
    updateCamera()
@@ -17326,6 +17332,7 @@ function createCinema(level){
    refresh=C.vip17.tick(t)||refresh
    if(shown!==(C.vip17.state.tv>=5.5))C.vip17.view(camera,span,day,p,result)
   }
+  refresh=window.ANSSeason34?.floor(C,camera,span,t,p,day)||refresh
   if(Rest26.rest(C,camera,span,result,refresh,settle))return {base,moving:{triangles:0,calls:0},held:true}
   R.info.reset();R.setRenderTarget(rt);R.clear()
   envCache.paint(camera,refresh,C.photoExterior)
@@ -17335,7 +17342,7 @@ function createCinema(level){
    settled26=true
    envCache.paint(camera,false,C.photoExterior)
   }
-  if(replace26||floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);W.background=null;base={...R.info.render}
+  if(globalThis.Day33&&!result.referenceKey)Day33.paint(level,R,camera,C);else if(replace26||floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);W.background=null;base={...R.info.render}
   R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height
   const shop=shared.shopBand?.value
   if(shop&&day&&!C.photoExterior&&!theatreDark){
@@ -17347,6 +17354,7 @@ function createCinema(level){
  }
  function dispose(){
   if(disposed)return;disposed=true
+  globalThis.Cart34?.release(C)
   C.unbindWC193?.();C.pop195?.dispose()
   if(first)window.Show18.detach()
   for(let signal of ['pointerdown','pointermove','pointerup','pointercancel'])el.removeEventListener(signal,tap)

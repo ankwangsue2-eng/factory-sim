@@ -18,7 +18,7 @@
  function clear(){live=food=null;for(const [k,old] of rooms){rooms.delete(k);try{old.dispose()}catch(e){console.warn('[사람] 치우기',e)}}}
  // 가족 일곱(&family=1): 가족 몸을 보통 몸 뒤에 한 번만 이어 붙임(앞 자료 길이를 3바이트 단위로 맞춰 자리 번호를 옮김)
  function family(){
-  const D=G.STAFF6_DATA,F=G.STAFF6_FAMILY;if(flags.get('family')!=='1'||!D||!(F||D.family))return false;if(D.family)return true
+  const D=G.STAFF6_DATA,F=G.STAFF6_FAMILY;if((flags.get('family')!=='1'&&!G.ANS_WARDROBE?.bind)||!D||!(F||D.family))return false;if(D.family)return true
   const cut=D.bin.endsWith('==')?2:D.bin.endsWith('=')?1:0,at=D.bin.length/4*3
   if(cut)D.bin=D.bin.slice(0,-4)+btoa(atob(D.bin.slice(-4))+'\0'.repeat(cut))
   D.bin+=F.bin;for(const k in F.models){for(const l of F.models[k].lods)for(const b in l.b)l.b[b][0]+=at;D.models[k]=F.models[k]}
@@ -28,21 +28,28 @@
  function open(key){
   const plan=G.PEOPLE_FLOOR?.[key];if(!plan)return null
   // 자리표는 베껴서 씀: 엔진이 자리마다 임자(owner)를 적어 두어, 원본에 적으면 층을 떠나도 앞 층 사람 전부가 붙잡혀 있고 다시 왔을 때 그 자리가 찬 것으로 보임
-  const q=structuredClone(plan)
+  const q=structuredClone(plan);G.Audit36?.entry(key,q)
   let e=null
   const staff=q.F.counters.reduce((n,c)=>n+1+ +!!c.chef+ +!!c.server+ +!!c.home2,0)+q.F.desks.length+(q.F.hosts?.length||0)+(q.F.patrol?.length||0)
-  const kin=family()
-  const want=Math.round(Number(flags.get('n'))||q.guests||320),guests=Math.max(1,Math.min(CAP-staff-(kin?6:0),want))
+  const kin=!q.F.closed36&&!q.F.upper?.staffOnly&&key!=='B2'&&family()&&flags.get('family')!=='0'
+  const want=Math.round(Number(flags.get('n'))||q.guests||320),guests=q.F.closed36?0:Math.max(1,Math.min(CAP-staff-(kin?6:0),want))
   const M=G.STAFF6_DATA?.models||{},sex=Object.keys(M).filter(k=>M[k].sex&&!M[k].kid),folk=sex.length?sex.map(k=>[k,M[k].sex]):[['brand','F'],['desk','F'],['office','M']]
   G.Upper26?.select(q.F.upper)
-  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{family:kin,kids:flags.get('kids')==='1',cap:CAP,ground:q.ground,linear:key!=='B1'&&key!=='B2',floorName:key,touchData:flags.get('touch')==='0'?null:G.PEOPLE_TOUCH?.[key]||null,props:G.PROPS6_DATA?createProps6(T,G.PROPS6_DATA):null,foods:(key==='B1'||eats(q))&&G.FOODS6_DATA&&flags.get('food')!=='0'?createFoods6(T,G.FOODS6_DATA,{linear:key!=='B1'}):null,lift:cars(key),bodies:folk.map(v=>v[1]),makeBatch:G.PEOPLE_BATCH||(G.STAFF6_DATA&&flags.get('body')!=='old'?(T,cap)=>staffBatch(T,{near:nearBody,max:cap,retail:!!q.F.retail,budget:15e4,tex:512,pick:a=>a.role==='guest'?folk[a.face6]?.[0]:crew(a)}):personBatch)})
+  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{family:kin,kids:flags.get('kids')==='1',cap:CAP,ground:q.ground,linear:key!=='B1'&&key!=='B2',floorName:key,touchData:flags.get('touch')==='0'?null:G.PEOPLE_TOUCH?.[key]||null,props:G.PROPS6_DATA?createProps6(T,G.PROPS6_DATA):null,foods:(key==='B1'||eats(q))&&G.FOODS6_DATA&&flags.get('food')!=='0'?createFoods6(T,G.FOODS6_DATA,{linear:key!=='B1'}):null,lift:cars(key),bodies:folk.map(v=>v[1]),makeBatch:G.PEOPLE_BATCH||(G.STAFF6_DATA&&flags.get('body')!=='old'?(T,cap)=>staffBatch(T,{near:nearBody,max:cap,retail:!!q.F.retail,budget:G.ANS_HIGH35?Infinity:15e4,tex:512,pick:a=>a.role==='guest'?folk[a.face6]?.[0]:crew(a)}):personBatch)})
+  // 원본 전신 옷장은 모든 몸을 최고 해상도로 상주시킨다. 기본은 명부와 계절별 배정만 유지.
+  const W=G.ANS_WARDROBE
+  if(G.ANS_HIGH35)W?.bind(e,key)
+  else if(W?.plan)e.loaded=Promise.all([e.loaded,e.api.ready.then(()=>{
+   if(e.sim)W.plan(e.sim.roster.map(a=>W.actor(a,key)))
+  })])
   e.key=key;Promise.all([e.api.ready,e.loaded]).then(()=>{e.on=true},fail)
   rooms.set(key,e);return e
  }
  // 가까이서 볼 때 그 사람의 큰 몸만 받음. 몸 부품은 쓰고 나서 자료를 지우고 묶음은 한 번만 실행되므로, 층을 옮겨 다시 쓸 것을 여기 남겨 둠
  const big=new Map()
+ G.People6Kit.nearBody=nearBody
  async function nearBody(id){
-  const S=G.STAFF6_NEAR||(G.STAFF6_NEAR={});if(!big.has(id)){await Loader18.load('people-near-'+id);if(!S[id])throw Error('빈 자료 '+id);big.set(id,S[id])}
+  const S=G.STAFF6_NEAR||(G.STAFF6_NEAR={});if(!big.has(id)){await Loader18.load('people-near-'+id);S[id]??=G.Day33?.near34?.[id];if(!S[id])throw Error('빈 자료 '+id);big.set(id,S[id])}
   S[id]=big.get(id)
  }
  // 직원 몸은 하는 일로 고름: 조리 · 홀 · 계산/안내. 옆자리 직원끼리는 다른 얼굴이 되게 차례로 돌림
@@ -55,7 +62,7 @@
  life.onFloor=key=>{clear();if(off||!key)return;const go=()=>{try{live=open(key)}catch(e){fail(e)}}
   if(key==='B1'||G.FOODS6_DATA||flags.get('food')==='0'||!eats(G.PEOPLE_FLOOR?.[key]))return go()
   const t=food=Loader18.load('people-food').catch(e=>console.warn('[사람] 음식 자료',e)).then(()=>{if(food===t){food=null;go()}})}
- life.advance=dt=>{if(!live?.on||!(dt>0))return;try{if(!live.wired&&G.B5?.level===live.key&&G.B5.resize){const upper=G.PEOPLE_FLOOR[live.key].F.retail,shop=upper&&G.B5.C?.['unit'+parseInt(live.key)]
+ life.advance=dt=>{if(!live?.on||!(dt>0))return;try{G.Audit36?.clock(dt);if(!live.wired&&G.B5?.level===live.key&&G.B5.resize){const upper=G.PEOPLE_FLOOR[live.key].F.retail,shop=upper&&G.B5.C?.['unit'+parseInt(live.key)]
     const u=upper?(shop?.root&&{scene:shop.root,upper:shop}):live.key==='B1'?G.Unit21:G.B5.C?.unit21;if(u?.scene){live.wired=true;live.shelves(u,()=>G.B5?.resize());if(live.hall){const M=G.Moved26||(G.Moved26={ids:new Set(),rev:0}),ids=G.FOODS6_DATA.items.chair.ids,out=live.dispose;for(const i of ids)M.ids.add(i);M.rev++;G.B5.resize();live.dispose=()=>{for(const i of ids)M.ids.delete(i);M.rev++;out()}}}}live.api.advance(dt)}catch(e){fail(e)}}
  life.paint=(key,renderer,camera)=>{if(!live?.on||live.key!==key)return;try{live.paint(renderer,camera)}catch(e){fail(e)}}
  // 층에 들어갈 때 몸 그림까지 받은 뒤 보여 줌

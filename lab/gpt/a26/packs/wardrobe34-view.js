@@ -1,0 +1,657 @@
+/* AN'S 옷장 34.1 · ci/17 · 원본 24관절 고정 정밀도 · classic */
+;(function(G,W){
+'use strict'
+if(W.attach)return
+const N=6,NC=15
+const V=(n)=>'guest_'+String(n).padStart(2,'0')
+const seed=W.hash
+function sourceFor(p,has){
+ const q=seed(p.seed+' donor'),woman=p.누구==='여',child=p.아이,coat=p.겉옷&&p.상태!=='팔걸이',warm=p.계절==='여름',skirt=p.아래?.형==='치마'
+ const choose=(l,k=q)=>{let names=l.map(v=>typeof v==='number'?V(v):v).filter(has);return names[k%names.length]}
+ let body=p.제복
+ if(!body){
+   if(child)body=p.계절==='겨울'&&coat?p.얼굴:skirt?choose([3,5]):choose([9,12,18])
+   else if(coat&&p.겉옷.형==='패딩')body=choose(woman?[6,13,11]:[2,8])
+   else if(coat&&p.겉옷.형==='코트')body=choose(woman?[1,6,15,19,26]:[7,14,16])
+   else if(coat)body=choose(woman?(skirt?[5,3]:[9,15,17]):[4,12,18,20])
+   else if(woman)body=choose(skirt?[3,5]:warm?[9]:[9,17])
+   else body=choose(warm?[12,18,4]:[4,12,18,20,27])
+ }
+ if(!has(body))body=has(p.몸)?p.몸:'guest_01'
+ const isBoot=p.신발?.형==='부츠',isRun=p.신발?.형==='운동화'
+ let shoe=child?(has(p.얼굴)?p.얼굴:body):p.제복||choose(woman?(isBoot?[1,3,6]:isRun?[9,15,17]:[5,9,15]):isBoot?[14,20]:isRun?[2,12,18]:[4,10,16],seed(p.seed+' shoe'))
+ if(p.커플룩)shoe=choose(isBoot?[1,6]:isRun?[9,12]:[4,10],seed(p.커플+' shared shoes'))
+ if(!has(shoe))shoe=body
+ const face=has(p.얼굴)?p.얼굴:body
+ const hair=has(p.머리.원형)?p.머리.원형:face
+ return [body,face,hair,shoe]
+}
+const linear=i=>Math.pow(i/255,2.2)
+function fill(color,a,i,w=0){a[i]=linear(color>>16&255);a[i+1]=linear(color>>8&255);a[i+2]=linear(color&255);a[i+3]=w}
+function palette(p){
+ const o=new Float32Array(NC*4),top=p.윗옷,out=p.겉옷,coat=out&&p.상태!=='팔걸이',cloth=coat?out:top
+ const sw=(k,x)=>{if(!x)return;fill(x.색,o,k*4,W.patterns.indexOf(x.무늬));fill(x.배색,o,k*4+4,x.간격)}
+ sw(0,cloth);sw(2,p.아래);sw(4,top)
+ fill(p.머리.색,o,24,p.체형);fill(p.신발.색,o,28,p.신발.형==='운동화'?1:p.신발.형==='부츠'?2:0)
+ fill(p.신발.배색,o,32,p.직원?1:0)
+ fill(p.가방?.색||0,o,36,p.상태==='열림'?1:0)
+ fill(p.소품?.색||0,o,40,cloth?.두께||0)
+ fill(out?.색||0,o,44,(!coat&&top?.형==='반팔')?1:0)
+ fill(p.가방?.배색||0,o,48,p.계절==='겨울'?1:0)
+ fill(out?.배색||0,o,52,coat?1:0)
+ return o
+}
+function uniforms(T,w,h){
+ const a=new Float32Array(4*w*h),map=new T.DataTexture(a,w,h,T.RGBAFormat,T.FloatType)
+ map.magFilter=map.minFilter=T.NearestFilter;map.needsUpdate=true
+ return {a,map}
+}
+function shader(original,donors){
+ let v=original.vertexShader,f=original.fragmentShader
+ const one=(s,r,t)=>{if(s.indexOf(r)<0)throw Error('ci/17 옷장 셰이더 접점 확인 '+r);return s.replace(r,t)}
+ const varying='\nuniform highp sampler2D fabric34; varying vec3 bind34;varying vec4 tag34;\n'
+ v=one(v,'attribute float iR;',varying+'attribute float iR;')
+ v=one(v,'ivec2(z,int(aS+.5))','ivec2(z,int(floor(aS/6.)))')
+ v=one(v,'int cls=int(aN.w',`
+ int row34=int(RR+.5);
+ vec4 hair34=texelFetch(fabric34,ivec2(6,row34),0);
+ iA.y*=hair34.w;
+ int raw34=int(aC.a*255.+.5);
+ int mat34=(raw34%128)/10;
+ vec4 state34=texelFetch(fabric34,ivec2(11,row34),0);
+ vec4 acc34=texelFetch(fabric34,ivec2(10,row34),0);
+ bool extra34=aS>=${donors*N}.0;
+ bind34=p;
+ int cls=int(aN.w`)
+ v=one(v,'p+=d*k;',`p+=d*k;
+ if(!extra34&&mat34==2&&abs(texelFetch(fabric34,ivec2(14,row34),0).x-aS)<.1){
+    p.xz*=.994; p.y-=.0007;
+ }
+ bool cloth34=(mat34==3||mat34==4);
+ bool arm34=cls==2||cls==3;
+ if(!extra34 && (cloth34||mat34==7) && p.y>.38 && p.y<1.44){
+   float t=acc34.w*.45*smoothstep(.42,.81,p.y)*(1.-smoothstep(1.23,1.40,p.y));
+   if(arm34){
+    float ax=cls==2?-.169:.169;
+    float d0=(state34.w>.5?-.23:0.)*(1.-smoothstep(1.03,1.25,p.y));
+    vec2 s=vec2(p.x-ax,p.z+.004);s*=1.+d0+t*8.;p.x=ax+s.x;p.z=s.y-.004;
+   }else if(abs(p.x)<.36){
+    p.x*=1.+t*3.;p.z*=1.+t*4.;
+   }
+ }
+ `)
+ v=one(v,'if(cls>=2){','if(cls>=2&&cls<=5){')
+ v=one(v,'if(cls==2||cls==3){',`if(extra34&&cls==7){
+    float u=aW.y,hi=smoothstep(.775,.927,p.y),lo=1.-smoothstep(.419,.570,p.y),seat=clamp(iA.z,0.,1.);
+    float k0=(1.-hi)*(1.-seat);
+    bone(0,p+d*seat,n,hi+(1.-hi)*seat,P,N);
+    bone(3,p,n,k0*(1.-lo)*(1.-u),P,N);
+    bone(6,p,n,k0*(1.-lo)*u,P,N);
+    bone(4,p,n,k0*lo*(1.-u),P,N);
+    bone(7,p,n,k0*lo*u,P,N);
+ }else if(extra34&&cls==8){
+    bone(14,p,n,1.,P,N);
+ }else if(cls==2||cls==3){`)
+ const st=v.indexOf(' if(iT.w>.5&&zone>0'),ed=v.indexOf(' vC=c;vT',st)
+ if(st<0||ed<st)throw Error('ci/17 옷장 표면 인식 오류')
+ v=v.slice(0,st)+`
+ float idx34=floor(aS/6.);
+ vec4 shoe34=texelFetch(fabric34,ivec2(7,row34),0);
+ vec4 sole34=texelFetch(fabric34,ivec2(8,row34),0);
+ float show34=0.;
+ if(!extra34&&zone==7&&arm34&&state34.w>.5&&bind34.y<1.1){c=vec3(.80,.52,.36);}
+ if(extra34){
+  vec3 factor=zone==1?texelFetch(fabric34,ivec2(9,row34),0).rgb:zone==2?acc34.rgb:zone==3?state34.rgb:zone==4?texelFetch(fabric34,ivec2(12,row34),0).rgb:zone==5?texelFetch(fabric34,ivec2(13,row34),0).rgb:vec3(1.);
+  c*=factor;
+ }else if(zone==2||zone==6||((cloth34||zone==5)&&sole34.w<.5)){
+  vec3 fc=REF(zone);float lum=dot(c,vec3(.3,.55,.15))/max(.004,dot(fc,vec3(.3,.55,.15)));
+  if(zone==2)c=hair34.rgb*clamp(lum,.36,2.3);
+  else if(zone==6)c=shoe34.rgb*clamp(lum,.42,1.9);
+  else{c=vec3(clamp(lum,.46,1.7));show34=zone==5?2.:1.;}
+ }
+ tag34=vec4(float(row34),show34,extra34?aT.y*1.024:(arm34?1.:0.),extra34?-1.-floor(aT.x*64.+.5):float(zone));
+ `+v.slice(ed)
+ v=one(v,'mod(aS,grid.x),floor(aS/grid.x)','mod(idx34,grid.x),floor(idx34/grid.x)')
+ f=one(f,'void main(){',varying+`
+ float band34(float t,float d){
+   float e=min(.24,fwidth(t)*.5+.012);
+   return (1.-smoothstep(d-e,d+e,abs(fract(t)-.5)))*(1.-smoothstep(.28,1.,fwidth(t)));
+ }
+ vec3 weave34(int r,int i,vec2 p){
+  vec4 A=texelFetch(fabric34,ivec2(i,r),0),B=texelFetch(fabric34,ivec2(i+1,r),0);
+  vec2 uv=p/max(.003,B.w);
+  float a=0.;int t=int(A.w+.5);
+  if(t==1)a=band34(uv.y,.12)*.80;
+  if(t==2)a=band34(uv.x,.06)*.44;
+  if(t==3)a=.28*band34(uv.y,.14)+.20*band34(uv.x,.13)+.2*band34(uv.x+.245,.022);
+  if(t==4)a=.76*(1.-smoothstep(.066,.128,length(fract(uv)-.5)))*(1.-smoothstep(.18,.54,fwidth(uv.y)));
+  if(t==5)return A.rgb*(1.-band34(uv.x,.13)*.19);
+  if(t==6)return A.rgb*(1.-band34(uv.y+.04*cos(2.*uv.x),.031)*.44+band34(uv.y+.2,.14)*.08);
+  if(t==7)a=smoothstep(1.12,1.123,p.y)*.83;
+  if(t==8)a=band34(uv.y+abs(fract(uv.x)-.5),.12)*.24;
+  if(t==9){
+   vec2 w=fract(uv+vec2(.5*mod(floor(uv.y),2.),0.))-.5;
+   a=(1.-smoothstep(.105,.165,length(w)+.038*cos(5.*atan(w.y,w.x))))*.8;
+  }
+  return mix(A.rgb,B.rgb,clamp(a,0.,.85));
+ }
+ void main(){`)
+ f=one(f,'vec4 t=texture2D(map,vT.xy);',`vec4 t=tag34.w<-.5?vec4(1.):texture2D(map,vT.xy);`)
+ f=one(f,'vec3 c=al*',`
+ int r34=int(tag34.x+.5);
+ if(tag34.w< -1.5){
+   int tp=int(-tag34.w-.5);
+   vec2 m=vec2(bind34.x+.29*bind34.z,bind34.y)/max(.007,tag34.z);
+   if(tp==1||tp==3||tp==6)al*=1.-.3*band34(m.y,tp==6?.045:.135);
+   if(tp==2||tp==3||tp==5)al*=1.-.27*band34(m.x,.103);
+   if(tp==4||tp==9)al=mix(al,vec3(.76,.72,.62),.6*(1.-smoothstep(.065,.12,length(fract(m)-.5))));
+   if(tp==8)al*=.96+.08*cos((m.x+abs(fract(m.y)-.5))*6.28);
+ }
+ if(tag34.y>.5){
+  vec2 s=vec2(bind34.x+.29*bind34.z,bind34.y);
+  bool top=tag34.y<1.5;
+  vec3 dye=weave34(r34,top?0:2,s);
+  if(top){
+    vec4 pack34=texelFetch(fabric34,ivec2(9,r34),0);
+    bool sleeve=tag34.z>.5;
+    float f=abs(bind34.x);
+    if(!sleeve&&pack34.w>.5&&bind34.z>0.){
+      float pl=.043+.33*max(0.,bind34.y-1.13)+.045*max(0.,1.-bind34.y);
+      if(f<pl)dye=weave34(r34,4,s);
+      else if(f<pl+.007)dye*=.54;
+      else if(f<pl+.013)dye*=1.16;
+    }
+    if(sleeve&&texelFetch(fabric34,ivec2(11,r34),0).w>.5){
+      if(bind34.y<1.169){dye=vec3(.845,.568,.422);al=mix(al,vec3(.99),.73);}
+      else if(bind34.y<1.182)dye*=.63;
+    }
+  }
+  al*=dye;
+ }else if(abs(tag34.w-6.)<.1){
+   vec4 sole=texelFetch(fabric34,ivec2(8,r34),0),shoe=texelFetch(fabric34,ivec2(7,r34),0);
+   if(bind34.y<.024||abs(bind34.y-.058)<.007&&shoe.w>.5&&shoe.w<1.5)al=sole.rgb;
+ }
+ if(abs(tag34.w-7.)<.1&&tag34.z>.5&&bind34.y<1.14&&texelFetch(fabric34,ivec2(11,r34),0).w>.5){al=vec3(.68,.40,.27);}
+ vec3 c=al*`)
+ return [v,f]
+}
+function accessories(T){
+ const out={},PI=Math.PI,v=(...a)=>new T.Vector3(...a)
+ let bag
+ function begin(s){bag=out[s]=[]}
+ function add(j,g,tint,color){
+  const o=W.part(j,g,color??(tint?0xe3e3e3:0xc19b5e));o.tint=tint;bag.push(o);g.dispose()
+ }
+ function orb(j,s,x,y,z,w,h,d,c,rot=0){
+  const g=new T.SphereGeometry(1,14,8)
+  g.scale(w,h,d);if(rot)g.rotateZ(rot);g.translate(x,y,z);add(j,g,s,c)
+ }
+ function line(j,s,r,P,c,n=13){
+  const path=new T.CatmullRomCurve3(P.map(p=>v(...p)))
+  add(j,new T.TubeGeometry(path,n,r,6,false),s,c)
+ }
+ function patch(j,s,x,y,z,w,h,d,c,angle=0){
+  const a=new T.Shape(),r=Math.min(.021,w*.36,h*.36)
+  a.moveTo(r,0);a.lineTo(w-r,0);a.quadraticCurveTo(w,0,w,r);a.lineTo(w,h-r);a.quadraticCurveTo(w,h,w-r,h)
+  a.lineTo(r,h);a.quadraticCurveTo(0,h,0,h-r);a.lineTo(0,r);a.quadraticCurveTo(0,0,r,0)
+  const g=new T.ExtrudeGeometry(a,{depth:d,bevelSegments:1,bevelSize:.003,bevelThickness:.002,curveSegments:3})
+  g.translate(-w/2,-h/2,-d/2);g.rotateZ(angle);g.translate(x,y,z);add(j,g,s,c)
+ }
+ begin('크로스')
+ line(1,1,.011,[[-.127,1.29,-.08],[-.122,1.38,.012],[-.104,1.33,.116],[.021,1.184,.161],[.152,1.011,.141],[.167,.948,.127]])
+ patch(0,1,.146,.89,.137,.204,.153,.063,0xe7e7e7,-.09)
+ patch(0,1,.146,.919,.173,.20,.079,.014,0xfafbff,-.09)
+ patch(0,0,.144,.886,.187,.026,.021,.009)
+ line(1,1,.009,[[-.128,1.35,-.063],[-.047,1.216,-.14],[.09,1.04,-.123],[.165,.903,.10]])
+ begin('배낭')
+ patch(1,1,0,1.143,-.176,.252,.352,.122)
+ patch(1,1,0,1.056,-.25,.214,.137,.047,0xd1d1d1)
+ line(1,4,.004,[[-.095,1.099,-.275],[0,1.109,-.277],[.095,1.099,-.275]])
+ for(let d of [-1,1])line(1,1,.016,[[.08*d,1.285,-.17],[.107*d,1.391,.012],[.115*d,1.265,.117],[.124*d,1.098,.107],[.151*d,1.048,-.145]])
+ begin('토트')
+ for(let z of [-.032,.032])line(1,1,.008,[[.215,.974,z-.083],[.17,1.29,z-.067],[.164,1.35,z],[.201,1.243,z+.09],[.224,.974,z+.096]])
+ patch(0,1,.239,.863,.055,.118,.274,.205)
+ patch(0,1,.24,.961,.164,.12,.063,.014,0xc6c6c6)
+ patch(0,0,.238,.943,.176,.022,.018,.008)
+ begin('안경')
+ for(let j of [-1,1]){
+  let g=new T.TorusGeometry(.032,.00265,5,18);g.scale(1,.79,1);g.translate(.036*j,1.565,.128);add(2,g,2)
+  line(2,2,.0026,[[.066*j,1.57,.128],[.078*j,1.575,.078],[.086*j,1.562,.012]],undefined,6)
+ }
+ line(2,2,.0026,[[-.008,1.567,.129],[0,1.571,.134],[.008,1.567,.129]],undefined,5)
+ begin('모자')
+ orb(2,2,0,1.662,-.004,.115,.082,.124)
+ orb(2,2,0,1.642,.111,.099,.009,.075,0xcbcbcb)
+ orb(2,2,0,1.744,-.004,.011,.006,.011,0xeaeaea)
+ line(2,2,.006,[[-.109,1.655,-.034],[-.088,1.645,.069],[0,1.644,.119],[.088,1.645,.069],[.109,1.655,-.034]],0xaaaaaa)
+ begin('목도리')
+ for(let j=0;j<3;j++){
+   let g=new T.TorusGeometry(.104,.031,7,22);g.scale(1.02,.97,1);g.rotateX(PI*.5);g.rotateZ((j-1)*.15);g.translate(0,1.382+j*.022,.01);add(21,g,2,j===1?0xcfcfcf:0xeaeaea)
+ }
+ patch(1,2,-.048,1.251,.154,.079,.295,.024,0xdfdfdf,-.116)
+ for(let n=-2;n<3;n++)line(1,2,.004,[[-.063+n*.016,1.114,.155],[-.063+n*.016,1.08,.147]],0xc5c5c5,2)
+ begin('팔걸이')
+ // Slip over the left forearm. The local garment follows lower-arm bone 13 during a reach.
+ for(let j of [-1,1]){
+   const x=.171+j*.065
+   patch(13,3,x,.737,.039,.081,.39,.176,j>0?0xdadada:0xececec,j*.05)
+   line(13,5,.006,[[x-.035,.562,.127],[x,.553,.131],[x+.035,.558,.123]],0xdddddd,7)
+ }
+ orb(13,3,.174,.916,.026,.112,.082,.113)
+ for(let j=0;j<3;j++)orb(13,0,.257,.838-.088*j,.13,.008,.008,.005)
+ return out
+}
+function extraBlock(T,parts){
+ const x=[],ix=[],normal=[],joint=[],tint=[],rgb=[]
+ for(let o of parts){
+  const pos=o.position,n=x.length/3
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(Array.from(o.index));g.computeVertexNormals()
+  const fn=g.attributes.normal
+  for(let i=0;i<pos.length;i+=3){
+    x.push(pos[i],pos[i+1],pos[i+2]);joint.push(o.관절);tint.push(o.tint??0)
+    const c=W.color(o.색??0xffffff)
+    if(o.color)for(let a=0;a<3;a++)rgb.push(Math.round(255*Math.pow(o.color[i+a],1/2.2)))
+    else rgb.push(c>>16&255,c>>8&255,c&255)
+    normal.push(fn.getX(i/3),fn.getY(i/3),fn.getZ(i/3))
+  }
+  for(let j of o.index)ix.push(j+n)
+  g.dispose()
+ }
+ return {x,ix,normal,joint,tint,rgb}
+}
+function putExtras(g,b,o,slot,k){
+ const A=g.attributes
+ for(let i=0;i<b.joint.length;i++){
+  const ix=i+o
+  let x=b.normal[3*i],y=b.normal[3*i+1],z=b.normal[3*i+2],d=1/(Math.abs(x)+Math.abs(y)+Math.abs(z)||1)
+  x*=d;y*=d
+  if(z<0){const ox=x;x=(1-Math.abs(y))*Math.sign(x||1);y=(1-Math.abs(ox))*Math.sign(y||1)}
+  const a=A.aN.array
+  a[4*ix]=Math.round((x+1)*127.5);a[4*ix+1]=Math.round((y+1)*127.5)
+  A.aJ.array[4*ix]=b.joint[i];A.aW.array[4*ix]=255
+  for(let c=0;c<3;c++){
+   A.aP.array[3*ix+c]=Math.round(b.x[3*i+c]*16000)
+   A.aC.array[4*ix+c]=b.rgb[3*i+c]
+  }
+  A.aC.array[4*ix+3]=b.tint[i]*10
+  A.aM.array[4*ix]=193;A.aM.array[4*ix+2]=255
+  A.aS.array[ix]=slot
+ }
+ for(let i=0;i<b.ix.length;i++)g.index.array[k+i]=o+b.ix[i]
+}
+// Quantize registered geometry once. Preserve the two clothing teams' optional bind weights
+// and sitting offsets in staff6's usual attribute formats.
+function meshData(T,n,k){
+ const g=new T.BufferGeometry()
+ for(const [id,C,s,norm] of [['aP',Int16Array,3,true],['aD',Int16Array,3,true],['aN',Uint8Array,4,true],['aC',Uint8Array,4,true],
+   ['aW',Uint8Array,4,true],['aM',Uint8Array,4,true],['aJ',Uint8Array,4,false],['aT',Uint16Array,2,true],['aS',Uint16Array,1,false]])
+    g.setAttribute(id,new T.BufferAttribute(new C(n*s),s,norm))
+ g.setIndex(new T.BufferAttribute(new Uint32Array(k),1));return g
+}
+function edge(l,h,y){let v=Math.max(0,Math.min(1,(y-l)/(h-l)));return v*v*(3-2*v)}
+function customBlock(T,chunks,slot){
+ const n=chunks.reduce((s,o)=>s+o.position.length/3,0),k=chunks.reduce((s,o)=>s+o.index.length,0)
+ const g=meshData(T,n,k),A=g.attributes,joints=A.aJ.array,weights=A.aW.array,nrm=A.aN.array,material=A.aM.array,diff=A.aD.array,uv=A.aT.array
+ let vo=0,io=0
+ for(let part of chunks){
+   const block=extraBlock(T,[part])
+   putExtras(g,block,vo,slot,io)
+   const {skinWeight,skinIndex,blend34,rough34,seat,seat34,cls,bind}=part
+   for(let i=0;i<block.joint.length;i++){
+    const p=3*i,r=4*i,j=i+vo,b=j*4
+    let cl=cls?.[i]||0
+    const x=block.x[p],y=block.x[p+1],z=block.x[p+2],leg=x<0?3:6
+    function skin(q1,w1,q2=0,w2=0,q3=0,w3=0,q4=0,w4=0){
+     joints[b]=q1;joints[b+1]=q2;joints[b+2]=q3;joints[b+3]=q4
+     weights[b]=Math.round(255*w1);weights[b+1]=Math.round(255*w2);weights[b+2]=Math.round(255*w3);weights[b+3]=Math.round(255*w4)
+    }
+    if(blend34){
+      const w=blend34[r+2];skin(blend34[r],1-w,blend34[r+1],w)
+      cl=blend34[r+3]
+    }else if(skinIndex&&skinWeight){
+      for(let a=0;a<4;a++){joints[b+a]=skinIndex[r+a];weights[b+a]=Math.round(skinWeight[r+a]*255)}
+    }else if(bind==='arm'){
+      const w=edge(1.254,1.399,y)*(.68+.32*edge(.175,.103,Math.abs(x))),right=part.관절===9
+      skin(right?22:23,w,right?9:12,1-w);cl=right?2:3
+    }else if(bind==='body'){
+      const hi=edge(.93,1.2,y),lo=edge(.912,.749,y)*.86,side=edge(-.078,.078,x)
+      skin(0,1-hi-lo,1,hi,3,lo*(1-side),6,lo*side);cl=1
+      const d=edge(.958,.76,y),v=edge(-.048,.082,z)
+      diff[j*3]=x*.022*d*16000;diff[j*3+1]=(.017+.067*v)*d*16000;diff[j*3+2]=(.094*v-.012)*d*16000
+    }else if(bind==='tailored'&&y>=.70){
+      const u=edge(-.058,.058,x),h=edge(.765,.926,y)
+      skin(0,h,3,(1-h)*(1-u),6,(1-h)*u);cl=1
+    }else if(bind==='tailored'||bind==='leg'){
+      const a=edge(.804,.965,y),v=edge(.563,.423,y);skin(leg,1-a-v,leg+1,v,0,a);cl=1
+    }
+    if(seat34||seat)for(let a=0;a<3;a++)diff[3*j+a]=Math.round(16000*(seat34||seat)[p+a])
+    if(rough34)material[b]=Math.min(248,255*rough34[i])
+    // 선택 교정. 4개 반올림값의 합을 255로 맞춰 월드 좌표 평행이동이 늘어나지 않게 한다.
+    if(cl!==7&&cl!==8){
+      const sum=weights[b]+weights[b+1]+weights[b+2]+weights[b+3]
+      if(sum&&sum!==255){
+        let largest=b
+        for(let u=b+1;u<=b+3;u++)if(weights[u]>weights[largest])largest=u
+        weights[largest]+=255-sum
+      }
+    }
+    nrm[b+3]=cl
+    uv[2*j]=Math.max(0,part.pattern||part.fabric?.[0]||0)*1024
+    uv[2*j+1]=Math.round((part.pitch||part.fabric?.[1]*1000||42)*64)
+   }
+   vo+=block.joint.length;io+=block.ix.length
+ }
+ return g
+}
+// Five bins keep connected surfaces intact: clothes, face, hair, shoes, and the fitted hairline.
+// A single combined index buffer is drawn with per-bin instance counts. A WebGL2 fallback uses identical indices.
+function compile(T,batch,ids,opt){
+ const src=batch.models
+ const sources=ids.map(id=>{const m=src[id],t=m.tiers[0];if(!t?.g)throw Error('큰 원본을 읽지 못했습니다 '+id);return {id,m,t,g:t.g}})
+ const d=ids.length,H=batch.cap||batch.max||400,grid=Math.ceil(Math.sqrt(d)),tile=opt.tex||512
+ const map=document.createElement('canvas');map.width=map.height=grid*tile
+ const ctx=map.getContext('2d',{alpha:true});ctx.imageSmoothingQuality='high'
+ const ref=uniforms(T,8,d)
+ let n=0,k=0
+ for(let [i,{m,g}] of sources.entries()){
+  n+=g.attributes.aP.count;k+=g.index.count
+  ctx.drawImage(m.u.map.value.image,i%grid*tile,Math.floor(i/grid)*tile,tile,tile)
+  m.u.ref.value.forEach((c,j)=>ref.a.set(c.toArray(),(i*8+j)*4))
+ }
+ const texture=new T.CanvasTexture(map);texture.flipY=false;texture.magFilter=T.LinearFilter
+ const geo=new T.InstancedBufferGeometry(),g0=sources[0].g
+ const attr=['aP','aD','aT','aJ','aW','aN','aC','aM']
+ let cap=n,ic=k
+ const bin=[],byName=new Map(),extList=new Map()
+ for(const [name,L]of Object.entries(accessories(T)))extList.set(name,extraBlock(T,L))
+ function rebuild(){
+  const bCount=cap,iCount=ic
+  for(let x of extList.values()){cap+=x.joint.length;ic+=x.ix.length}
+  for(let s of attr){
+   let a=g0.attributes[s]
+   geo.setAttribute(s,new T.BufferAttribute(new a.array.constructor(cap*a.itemSize),a.itemSize,a.normalized))
+  }
+  geo.setAttribute('aS',new T.BufferAttribute(new Uint16Array(cap),1))
+  geo.setAttribute('position',geo.attributes.aP)
+  geo.setIndex(new T.BufferAttribute(new Uint32Array(ic),1))
+  let off=0,io=0
+  for(let [i,{id,g}]of sources.entries()){
+   for(let s of attr){const a=g.attributes[s];geo.attributes[s].array.set(a.array,off*a.itemSize)}
+   const A=g.attributes,col=A.aC.array,P=A.aP.array,J=A.aJ.array,F=g.index.array
+   // Keep a connected surface in a single draw row. Splitting at an ankle by height
+   // can send one end of a triangle to the next person's bone matrices.
+   const vcount=A.aP.count,par=Int32Array.from({length:vcount},(_,j)=>j)
+   const root=x=>{while(x!==par[x]){par[x]=par[par[x]];x=par[x]}return x}
+   for(let f=0;f<F.length;f+=3){
+    const x=root(F[f]);par[root(F[f+1])]=x;par[root(F[f+2])]=x
+   }
+   const hi=new Int32Array(vcount),lo=new Int32Array(vcount).fill(32767)
+   for(let j=0;j<vcount;j++){
+    const c=root(j),y=P[j*3+1]
+    hi[c]=Math.max(hi[c],y);lo[c]=Math.min(lo[c],y)
+   }
+   const buckets=Array.from({length:N},()=>[]),slots=geo.attributes.aS.array,leg=(m,id)=>!m[id].u.ref.value[5]||m[id].u.ref.value[5].x===1
+   const hasNoPants=leg(src,id)
+   for(let t=0;t<vcount;t++){
+    const c=root(t),zone=Math.floor((col[c*4+3]%128)/10),j=J[c*4],yl=lo[c]/16000,yh=hi[c]/16000
+    let which=zone===1?5:zone===8?1:zone===2?(yh>1.665&&yl<1.60?4:2):zone===6?3:0
+    if(zone===7&&j===2)which=['cook','parking','security','cinema','tech'].includes(id)?0:2
+    if(zone===7&&yh<.29&&[4,5,7,8].includes(j))which=3
+    if(hasNoPants&&zone===7&&[4,7].includes(j)&&yh>.34&&yh<.57&&col[4*t]>46){
+     const dst=geo.attributes.aC.array,b=(off+t)*4
+     dst[b]=dst[b+1]=dst[b+2]=238;dst[b+3]=50
+    }
+    slots[off+t]=N*i+which
+   }
+   for(let f=0;f<F.length;f+=3){
+    const x=F[f]+off,y=F[f+1]+off,z=F[f+2]+off
+    if(slots[x]!==slots[y]||slots[y]!==slots[z])throw Error('배정 경계 오류 '+id)
+    buckets[slots[x]%N].push(x,y,z)
+   }
+   byName.set(id,bin.length)
+   for(const a of buckets){geo.index.array.set(a,io);bin.push([io*4,a.length]);io+=a.length}
+   off+=A.aP.count
+  }
+  for(let [name,b]of extList){
+   byName.set(name,bin.length)
+   putExtras(geo,b,off,bin.length,io);bin.push([io*4,b.ix.length]);io+=b.ix.length;off+=b.joint.length
+  }
+  if(off!==cap||io!==ic||!bCount||!iCount)throw Error('옷장 결합 길이 오류')
+ }
+
+ rebuild()
+ const L=bin.length,rows=uniforms(T,L,H),dyes=uniforms(T,NC,H),uniforms0=sources[0].m.u
+ const [vs,fs]=shader(sources[0].t.mesh.material[0],d)
+ const uniforms34={bones:uniforms0.bones,per:uniforms0.per,rest:uniforms0.rest,
+   map:{value:texture},rowT:{value:rows.map},refT:{value:ref.map},fabric34:{value:dyes.map},grid:{value:new T.Vector2(grid,grid)}}
+ const material=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:uniforms34,defines:{PACK:1,NEAR:1},side:T.FrontSide,toneMapped:false})
+ const inst=new T.InstancedBufferAttribute(Float32Array.from({length:H},(_,i)=>i),1);geo.setAttribute('iR',inst)
+ geo.instanceCount=1
+ const mesh=new T.Mesh(geo,material)
+ mesh.name='AN’S · 옷장 34';mesh.frustumCulled=false;mesh.visible=false
+ batch.mesh.add(mesh)
+ const counts=new Int32Array(L),starts=new Int32Array(L),num=new Int32Array(L),lens=new Int32Array(L)
+ let active=0,tri=0,gl=null,multi=null,orig,had,submitted=0,hooked=false
+ function draw(mode,n,type,off,instances){
+   if(multi)multi.multiDrawElementsInstancedWEBGL(mode,lens,0,type,starts,0,counts,0,active)
+   else for(let i=0;i<active;i++)orig.call(gl,mode,lens[i],type,starts[i],counts[i])
+   submitted=multi?1:active
+ }
+ function restore(){if(!hooked)return;if(had)gl.drawElementsInstanced=orig;else delete gl.drawElementsInstanced;hooked=false}
+ mesh.onBeforeRender=renderer=>{
+   restore()
+   if(gl!==renderer.getContext()){
+    gl=renderer.getContext();multi=opt.multi===false?null:gl.getExtension('WEBGL_multi_draw')
+   }
+   had=Object.hasOwnProperty.call(gl,'drawElementsInstanced');orig=gl.drawElementsInstanced
+   gl.drawElementsInstanced=draw;hooked=true;submitted=0
+ }
+ mesh.onAfterRender=renderer=>{
+   restore()
+   if(submitted){renderer.info.render.triangles+=tri-ic/3;renderer.info.render.calls+=submitted-1}
+ }
+ // Registered geometry comes from the actual person (including seed, age and garment state).
+ // Slots sharing a mesh have the same upload, rigid part vertices are never copied into a new body.
+ const dynamicCache=new WeakMap(),prev=[],geoExtras=new T.BufferGeometry()
+ let dynamic=null,records=[],activeCount=0,prevCount=0
+ function added(people){
+  records.length=0
+  let nv=0,ni=0,changed=false
+  for(let row=0;row<people.length;row++){
+   let p=people[row],p0=dynamicCache.get(p)
+   if(p0===undefined){
+    const chunks=p.맞춤?W.fabric(p):[]
+    if(!p.맞춤)for(const slot of W.slots){const q=p[slot];if(q?.parts?.length)chunks.push(...q.parts)}
+    p0=chunks.length?customBlock(T,chunks,d*N):null
+    dynamicCache.set(p,p0)
+   }
+   if(!p0)continue
+   const o=records.length
+   if(prev[o]!==p0||prev[o+1]!==row)changed=true
+   records.push(p0,row);nv+=p0.attributes.aP.count;ni+=p0.index.count
+  }
+  if(!ni){if(dynamic)dynamic.visible=false;prev.length=0;return 0}
+  if(!dynamic){
+    const mat=new T.ShaderMaterial({vertexShader:vs.replace(/RR=texelFetch\(rowT,.*?\.x;/,'RR=iR;'),
+     fragmentShader:fs,uniforms:uniforms34,defines:{PACK:1,NEAR:1,TWO:1},side:T.DoubleSide,toneMapped:false})
+    dynamic=new T.Mesh(geoExtras,mat);dynamic.name='AN’S · 등록 부품';dynamic.frustumCulled=false;batch.mesh.add(dynamic)
+  }
+  dynamic.visible=true
+  if(!changed&&prev.length===records.length)return ni/3
+  if(nv>activeCount||ni>prevCount){
+    const grow=n=>Math.pow(2,Math.ceil(Math.log2(Math.max(256,n))))
+    activeCount=grow(nv);prevCount=grow(ni)
+    geoExtras.dispose()
+    for(let k of [...attr,'aS']){
+      const a=geo.attributes[k]
+      geoExtras.setAttribute(k,new T.BufferAttribute(new a.array.constructor(activeCount*a.itemSize),a.itemSize,a.normalized).setUsage(T.DynamicDrawUsage))
+    }
+    geoExtras.setAttribute('position',geoExtras.attributes.aP)
+    geoExtras.setAttribute('iR',new T.BufferAttribute(new Uint16Array(activeCount),1).setUsage(T.DynamicDrawUsage))
+    geoExtras.setIndex(new T.BufferAttribute(new Uint32Array(prevCount),1).setUsage(T.DynamicDrawUsage))
+  }
+  prev.length=records.length
+  for(let v=0,j=0,k=0;k<records.length;k+=2){
+    const b=records[k],r=records[k+1]
+    for(const id of [...attr,'aS']){
+     const a=geoExtras.attributes[id];a.array.set(b.attributes[id].array,v*a.itemSize)
+    }
+    const orig=b.index.array,idx=geoExtras.index.array
+    for(let l=0;l<orig.length;l++)idx[j+l]=v+orig[l]
+    geoExtras.attributes.iR.array.fill(r,v,v+b.attributes.aP.count)
+    v+=b.attributes.aP.count;j+=b.index.count;prev[k]=b;prev[k+1]=r
+  }
+  for(const a of Object.values(geoExtras.attributes)){a.updateRange.count=nv*a.itemSize;a.needsUpdate=true}
+  geoExtras.index.updateRange.count=ni;geoExtras.index.needsUpdate=true;geoExtras.setDrawRange(0,ni)
+  return ni/3
+ }
+
+ const prepared=new WeakMap()
+ function materialize(p){
+  if(prepared.has(p))return prepared.get(p)
+  const selected=sourceFor(p,x=>byName.has(x)),list=selected.map((k,i)=>byName.get(k)+i)
+  const face=byName.get(selected[1]),hair=byName.get(selected[2])
+  const tailor=p.맞춤
+  if(tailor){
+   list.length=0;list.push(face+1,face+5,face+4)
+   if(tailor==='K'){list.push(hair+2);if(face!==hair)list.push(hair+4)}
+   if(p.상태==='팔걸이'&&p.겉옷)list.push(byName.get('팔걸이'))
+  }else{
+   list.push(byName.get(selected[0])+5,hair+4)
+   if(face!==hair)list.push(face+4)
+  }
+  const hasExtra=new Set()
+  if(!tailor)for(const attr of W.slots){
+   const q=p[attr]
+   if(!q)continue
+   if(q.parts.length)continue
+   if((attr==='가방'||attr==='소품')&&byName.has(q.형))hasExtra.add(q.형)
+   else if(attr==='겉옷'&&p.상태==='팔걸이')hasExtra.add('팔걸이')
+  }
+  for(const name of hasExtra)list.push(byName.get(name))
+  const obj={list,ink:palette(p)};obj.ink[56]=face===hair?-1000:face+4;prepared.set(p,obj);return obj
+ }
+ function update(people){
+  num.fill(0);active=tri=0
+  for(let i=0;i<people.length;i++){
+   const a=materialize(people[i])
+   dyes.a.set(a.ink,NC*4*i)
+   for(let ix of a.list)rows.a[(L*(num[ix]++)+ix)*4]=i
+  }
+  for(let j=0;j<L;j++)if(num[j]&&bin[j][1]){
+    starts[active]=bin[j][0];lens[active]=bin[j][1];counts[active]=num[j]
+    tri+=bin[j][1]*num[j];active++
+  }
+  tri/=3;mesh.visible=!!active
+  if(active)rows.map.needsUpdate=dyes.map.needsUpdate=true
+  const ext=batch.perf34?.active?batch.perf34.add(people):added(people)
+  return {triangles:tri+ext,calls:((multi||!gl&&opt.multi!==false)&&active?1:active)+(ext?1:0),groups:active,registeredTriangles:ext}
+ }
+ function dispose(){restore();if(dynamic){dynamic.removeFromParent();dynamic.material.dispose();geoExtras.dispose()}mesh.removeFromParent();material.dispose();geo.dispose();for(let u of [ref,rows,dyes])u.map.dispose();texture.dispose();map.width=map.height=1}
+ const plain={update,dispose,mesh,materialize,parts:L,vertices:cap,get multi(){return !!multi},get submitted(){return submitted}}
+ return G.ANS_Crowd34?.adapt(plain,{T,batch,meshData,customBlock,vs,fs,slot:d*N,uniforms34,geo,bin,num,rows,dyes,hide:()=>{if(dynamic)dynamic.visible=false}})||plain
+}
+// 아기는 기존 HERD6의 한 벌 옷과 신발만 바꾼다. 머리와 손의 원래 픽셀은 유지한다.
+function babies(T,herd,key,book){
+ const meshes=herd?.mesh.children.filter(m=>/^baby\d+$/.test(m.name))||[]
+ const main=meshes.find(m=>m.name==='baby0')
+ if(!main)return null
+ const g=main.geometry,ir=g.attributes.iR,m=main.material
+ const attr=()=>new T.InstancedBufferAttribute(new Float32Array(3*ir.count),3)
+ const coat=attr(),legs=attr(),shoe=attr()
+ g.setAttribute('wTop',coat);g.setAttribute('wLeg',legs);g.setAttribute('wShoe',shoe)
+ m.vertexShader='attribute vec3 wTop,wLeg,wShoe;\n'+m.vertexShader.replace('vM=vec4(.8,',
+ 'if(aC.a<.5){if(aC.g>aC.r+.02&&aC.b>aC.r) vC*=p.y<.07?wLeg:wTop;else if(p.y<-.04&&aC.r>aC.b+.09)vC*=wShoe;} vM=vec4(.8,')
+ m.needsUpdate=true
+ const tint=(att,i,c,ref)=>att.setXYZ(i,linear(c>>16&255)/linear(ref[0]),linear(c>>8&255)/linear(ref[1]),linear(c&255)/linear(ref[2]))
+ return function syncBaby(){
+  let before=0,calls=0,n=0,row=0
+  for(const m of meshes)if(m.visible){before+=m.geometry.index.count/3*m.geometry.instanceCount;calls++;m.visible=false}
+  for(let e of herd.list)if(e.shown){
+   if(e.kind==='baby'){
+    const a=e.owner
+    const p=e.look34||book.person(e.person34??['baby',a?.person34??key+'/'+a?.id,e.seed].join(':'),{누구:'아기'})
+    tint(coat,n,(p.겉옷||p.윗옷).색,[156,175,170]);tint(legs,n,p.아래.색,[156,175,170]);tint(shoe,n,p.신발.색,[184,148,116])
+    ir.array[n++]=row
+   }
+   row++
+  }
+  main.visible=!!n;g.instanceCount=n
+  if(n)for(let a of [coat,legs,shoe,ir]){a.updateRange.count=n*a.itemSize;a.needsUpdate=true}
+  return {triangles:n*g.index.count/3-before,calls:Number(!!n)-calls,n}
+ }
+}
+function attach(T,batch,key,opt={}){
+ if(batch.wardrobe34)return batch.wardrobe34
+ if(!batch.prefetch||!batch.models)throw Error('ci/17 staffBatch 필요')
+ const config=opt.cfg||G.STAFF6_CFG,book=opt.book||W.world
+ const previous=batch.update,release=batch.dispose,task=batch.loaded
+ const ids=new WeakMap(),actors=[]
+ let view,baby,closed=false
+ const handle=batch.wardrobe34={get view(){return view},key,book,profile,stats:null,plan}
+ config.keep=64;config.up=[0,0,0,0];config.down=[0,0,0,0]
+ function describe(a){
+   const d=W.actor(a,key,opt.id?.(a)),pick=a.work6||(a.familyBody29?V(a.familyBody29):null)||a.body6||config.pick?.(a)
+   if(pick&&G.STAFF6_DATA.models[pick]){
+    if(pick.startsWith('guest_')){
+     d.얼굴=pick
+     d.누구=G.STAFF6_DATA.models[pick].kid||[21,22,23,24].includes(+pick.slice(-2))?'아이':
+      G.STAFF6_DATA.models[pick].sex==='F'||pick==='guest_26'?'여':'남'
+    }else d.제복=pick
+   }
+   return d
+ }
+ function plan(roster){
+   const data=roster.map(describe),all=book.plan(data)
+   roster.forEach((a,i)=>ids.set(a,all[i]))
+   return all
+ }
+ function profile(a){
+   if(a.look34)return a.look34
+   let p=ids.get(a)
+   if(!p||p.계절!==book.season){const desc=describe(a);p=book.person(desc.seed,desc);ids.set(a,p)}
+   return p
+ }
+ handle.ready=batch.loaded=Promise.all([task,batch.herd?.loaded]).then(async()=>{
+   if(closed)return
+   const list=Object.keys(batch.models)
+   // Prime up to four original scripts in parallel. staffBatch still owns decoding and the rig.
+   if(config.near&&opt.prime!==false){
+    const queue=list.filter(k=>batch.models[k].near!==2&&!G.STAFF6_NEAR?.[k])
+    await Promise.all(Array.from({length:4},async()=>{while(queue.length&&!closed)await config.near(queue.shift())}))
+   }
+   if(closed)return
+   await batch.prefetch(list)
+   if(closed)return
+   view=compile(T,batch,list,opt);baby=babies(T,batch.herd,key,book)
+   return handle
+ })
+ batch.update=function(list,high,clock,mid){
+   if(!view||closed)return {near:0,mid:0,far:0,tiers:[0,0,0,0,0],triangles:0,calls:0}
+   book.sync()
+   const stat=previous.call(batch,list,high,clock,mid)
+   for(let m of Object.values(batch.models)){
+    const t=m.tiers[0]
+    if(t.n){stat.triangles-=t.n*t.tri;stat.calls-=t.calls;t.mesh.visible=false}
+   }
+   if(stat.mid+stat.far||stat.tiers[1])throw Error('옷장 원본 고정 확인')
+   actors.length=list.length
+   for(let j=0;j<list.length;j++)actors[j]=profile(list[j])
+   const v=view.update(actors),b=baby?.()
+   stat.triangles+=v.triangles+(b?.triangles||0);stat.calls+=v.calls+(b?.calls||0)
+   handle.stats={...v,people:actors.length,babies:b?.n||0}
+   return stat
+ }
+ batch.dispose=function(){if(closed)return;closed=true;view?.dispose();release?.call(batch)}
+ return handle
+}
+function bind(engine,key,opt={}){
+ if(!engine?.batch?.prefetch)return engine
+ const h=attach(G.THREE,engine.batch,key,opt)
+ const ready=engine.api.ready.then(()=>{if(engine.sim)h.plan(engine.sim.roster)})
+ engine.loaded=Promise.all([engine.loaded,h.ready,ready])
+ return engine
+}
+Object.assign(W,{attach,bind,sourceFor})
+})(window,window.ANS_WARDROBE)

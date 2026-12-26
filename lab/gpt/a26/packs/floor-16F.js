@@ -767,6 +767,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   }
  }
  function equip(o){
+  if(globalThis.supply33?.kitchens33?.['16F']&&[75,90,315].includes(o.index))return;
   const [x,y]=o.center,[w,d,H]=o.size,i=o.index,k=o.kind,label=o.label
   const rot=zone==='K1'?-PI/2:zone==='SE'&&x<71.6?PI/2:zone==='SW'&&x>8.35?-PI/2:zone[0]==='S'&&(k==='shelf'||i===147)?0:zone[0]==='S'?PI:i===79?-PI/2:0
   const W=abs(sin(rot))>.5?d:w,Dp=W===d?w:d

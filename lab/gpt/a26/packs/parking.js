@@ -7727,7 +7727,7 @@ const b5DoorMotion=(()=>{
      d.progress=p+Math.max(-step,Math.min(step,v-p))
      if(d.actuators.length===2){const u20=globalThis.Life20?.door(LEVEL,d.key20);if(u20&&!testDoors&&!d.manual&&d.actuators[0].command==null&&d.actuators[1].command==null){for(let j=0;j<2;j++)pose(d.actuators[j],u20[j]);d.open=Math.max(u20[0],u20[1])}else vestibule(d,people,smooth(d.progress));continue}
      const arm=d.actuators[0]
-     const u=arm.command??(d.neighbors?.some(r=>r.open>0)?0:Math.max(smooth(d.progress),d.k==='auto'||d.k==='family18'?approach(d,people):d.k==='ev'&&fleet20?.folk?liftOpen(d):0))
+     const u=arm.command??(d.neighbors?.some(r=>r.open>0)?0:Math.max(smooth(d.progress),d.k==='auto'||d.k==='family18'?approach(d,people):d.k==='ev'&&(fleet20?.folk||globalThis.Day33?.journey)?liftOpen(d):0))
      if(Math.abs(u-arm.open)>.000001)pose(arm,u)
      d.open=arm.open
    }
@@ -9295,7 +9295,7 @@ function roundRoute(){
 // identifiers against the active level and leave manoeuvre bays unoccupied.
 const drive=roundRoute(),routes=[]
 const manoeuvres=LEVEL==='B2'?['E-25','S-07']:[[288.25,-24.1,'장애인'],[311.55,-29.4,'']].map(([x,z,k])=>MARKS.stalls.filter(q=>q.type===k&&Math.abs(q.c[0]-x)<.05).sort((a,b)=>Math.abs(a.c[1]-z)-Math.abs(b.c[1]-z))[0].num)
-const demonstration1911=new URLSearchParams(location.search).get('parked')!=='0'
+const demonstration1911=!globalThis.Day33?.journey&&new URLSearchParams(location.search).get('parked')!=='0'
 function buildRoutes(full=true){
  const errors=[],n=game.nav
  const code=(x,z)=>n.code[Math.floor((z-n.z0)/n.cs)*n.W+Math.floor((x-n.x0)/n.cs)]
@@ -13247,7 +13247,7 @@ function render(t){
  for(const m of stairModel1910.high){const visible=pitch<.79&&size<32;if(visible!==m.visible){m.visible=visible;dirty=true}}
  if(dirty)bake()
  doorStep=Math.min(.16,Math.max(0,t-tPrev))*1.8;tPrev=t
- animate(t);sectionCull195.lifts(liftsActive18,cam,size);R.info.reset();R.setRenderTarget(null);R.clear();R.render(bg,screen);R.render(D,cam);globalThis.Life20?.paint(LEVEL,R,cam)
+ animate(t);sectionCull195.lifts(liftsActive18,cam,size);R.info.reset();R.setRenderTarget(null);R.clear();R.render(bg,screen);R.render(D,cam);(globalThis.Day33||globalThis.Life20)?.paint(LEVEL,R,cam)
  return {base,moving:{...R.info.render}}
 }
 

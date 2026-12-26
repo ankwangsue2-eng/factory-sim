@@ -28,6 +28,9 @@ fs.copyFileSync(path.join(root,'lab/people/props/props6_data.js'),pk('people-pro
 const ti=process.argv.indexOf('--touch');if(ti>0)for(const k of ['B1','1F','2F','3F','4F','5F','6F']){const f=path.join(process.argv[ti+1],'touch-'+k+'.json');if(!fs.existsSync(f))continue;const d=JSON.parse(fs.readFileSync(f));if(d.floor!==k||!d.spots.length)throw Error('손 자리 자료 오류 '+f);fs.writeFileSync(pk('people-touch-'+k+'.js'),'/* 손 닿는 자리 — tools/people_touch.cjs 가 만듦 */\n(window.PEOPLE_TOUCH||={})["'+k+'"]='+JSON.stringify(d)+';\n')}
 // 몸 부품을 이 엔진에 맞추는 곳(원본 staff6.js 는 그대로 둠). 못 찾는 줄이 있으면 멈춤.
 let staff=fs.readFileSync(body,'utf8')
+staff=staff.replace("if(a.play6&&!batch.freeze)play(","if(!a.wc33&&a.play6&&!batch.freeze)play(")
+ .replace("const px=(a.screenHeight||0)/ease;let l=","const px=a.wc33?Infinity:(a.screenHeight||0)/ease;let l=")
+ .replace("herd.update(time,a=>a.t6===time","herd.update(time,a=>!(a.wc33&&a.pram6)&&a.t6===time")
 const fit=(a,b)=>{if(staff.split(a).length!==2)throw Error('몸 부품이 바뀌어 맞출 수 없음: '+a.slice(0,60));staff=staff.replace(a,()=>b)}
 fit("const old=personBatch(T),solve=createRig()","const old=personBatch(T,W),solve=createPose()")
 fit("const pv=vertexPerson.replace(","const pv=vertexPerson.replaceAll('/ROWS','/float(textureSize(bones,0).y)');0&&vertexPerson.replace(")
@@ -102,3 +105,16 @@ const plain=n=>src(n).replace(/if\(typeof module!=='undefined'\)module\.exports=
 let props=plain('props6');{const n=props.length;props=props.replace(/gl_FragColor=vec4\(mix\(c\*12\.92,(.*?)step\(\.0031308,c\)\),/,(m,x)=>'gl_FragColor=vec4(${LINEAR6?"c":`mix(c*12.92,'+x+'step(.0031308,c))`},');if(props.length===n)throw Error('물건 색 줄을 못 찾음')}
 const js='/* 사람 엔진 — lab/people/src 와 lab/people/body 를 tools/people_build.cjs 로 묶음(여기서 고치지 않음) */\n;(function(){\n"use strict";\n'+[...['body','attention','rig','shader','render'].map(src),staff,reach,touch,props,...['nav','motion','family6','party','sim','people','game'].map(src)].join('\n')+'\n})();\n'
 new Function(js);fs.writeFileSync(pk('people6.js'),js);console.log('썼음 packs/people6.js',kb(js))
+// 30번 동작과 물건은 지상층에서 함께 사용한다. 원본의 classic script 경계를 보존한다.
+const acts30=[src('motions30'),fs.readFileSync(path.join(root,'lab/people/props/props30.js'),'utf8')].join('\n;\n')
+new Function(acts30);fs.writeFileSync(pk('motions30.js'),acts30)
+
+// 35. 물류와 층 주방은 같은 공급 장부와 시계를 쓴다.
+for(const [name,files] of [
+ ['supply33',['../floors/routes33','../floors/menuB133','../floors/sites33','supply33','kitchen33','cart34']],
+ ['kitchen35',['kitchen33-7F','kitchen33-14F','kitchen33-16F','kitchen35-B1']]
+]){
+ const content=files.map(src).join('\n;\n')
+ new Function(content)
+ fs.writeFileSync(pk(name+'.js'),content)
+}

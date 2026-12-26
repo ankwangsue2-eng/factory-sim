@@ -236,7 +236,7 @@ function create(opt={}){
       c.zone='exit';c.dir=-1;c.ci=2;c.cruise=9.15
       pose(c);history.guestOut++;post('guestOut',c)
     }
-    if(!dockCar&&cars.length<capacity&&pending[14]>=targets[14]){
+    if(!globalThis.supply33Active&&!dockCar&&cars.length<capacity&&pending[14]>=targets[14]){
       resetDemand(14)
       const k=['reefer','wing','parcel'][frIndex++%3],c=dockCar=vehicle(k,'freight',-2,0,3.65)
       c.zone='yard';c.dir=0;c.duration=k==='reefer'?29:k==='wing'?26:21

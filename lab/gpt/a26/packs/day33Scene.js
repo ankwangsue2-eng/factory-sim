@@ -1,0 +1,248 @@
+/* Day33 shares the people engine’s screen height and full35 setting. */
+;(function(G){
+'use strict'
+const {min,max,abs,PI,sin,cos,hypot}=Math,unit=x=>min(1,max(0,x)),smooth=u=>(u=unit(u),u*u*(3-2*u))
+G.Day33Scene=async function(A,hooks){
+ const T=THREE,K=G.People6Kit,ids=['guest_01','guest_02','guest_03','guest_04','guest_05','guest_07','guest_09','guest_10','brand','clean','cook','tech','cinema','office','parking','valet','security'].filter(id=>G.STAFF6_DATA.models[id])
+ // 현장 인물과 같은 정밀 자료 캐시를 공유한다. 시간표 전용 인물도 같은 스위치를 쓴다.
+ const full=!!G.ANS_HIGH35
+ const batch=K.staffBatch(T,{only:ids,max:320,tex:512,near:K.nearBody,
+  ...(full?{keep:ids.length,up:[0,0,0,0],down:[0,0,0,0],budget:Infinity}:{budget:15e4})})
+ await batch.loaded
+ if(full){
+  await Promise.all(ids.filter(id=>batch.models[id].base).map(K.nearBody))
+  await batch.prefetch(ids)
+  if(ids.some(i=>batch.models[i].near!==2))throw Error('정밀 인물 불러오기 실패 '+ids.filter(i=>batch.models[i].near!==2))
+ }
+ const journey=A.journey&&await G.Journey33View?.(A,T)
+ const scene=new T.Scene(),bodies=new T.Scene(),actors=new Map(),vp=new T.Matrix4(),fr=new T.Frustum(),test=new T.Sphere(new T.Vector3(),1.8)
+ if(journey)for(const m of batch.props.material){
+  // Keep the built-in grip. A single transferable bag follows the same hand.
+  m.vertexShader=m.vertexShader.replace(/bool tote=prop==2\.;/g,'bool tote=false;').replace(/bool tote=prop==2\.\|\|mod\(floor\(garment\.z\/256\.\),2\.\)==1\.;/g,'bool tote=false;')
+ }
+ bodies.add(batch.mesh)
+ const pool=new Set(),keep=x=>(pool.add(x),x)
+ let key='',h=0,items=[],crew=[],clean=[],lamps=[],ropes=[],veil=null,cover=[],door=[],g=null
+ if(journey&&G.AutoDoor26)A.releaseDoorSensors=G.AutoDoor26.people(()=>A.journey.sensors(key))
+ const mat=(color,opt={})=>keep(new T.MeshBasicMaterial({color,...opt}))
+ const grp=(parent,x,y,z,a=0)=>{const q=new T.Group();q.position.set(x,y,z);q.rotation.y=a;parent.add(q);return q}
+ let cube,cyl
+ const mesh=(parent,geo,m,x,y,z,w,u,d)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,u,d);parent.add(o);return o}
+ const box=(p,m,...a)=>mesh(p,cube,m,...a)
+ let delivery,freight34,ledger35
+ function drop(){delivery?.dispose();freight34?.dispose();freight34=delivery=ledger35=null;scene.clear();for(const x of pool)x.dispose();pool.clear();items=[];crew=[];clean=[];lamps=[];ropes=[];cover=[];door=[];key='';veil=null}
+ function board(s,at){
+  const [x,z,a]=at,food=s.kind==='food',dir=food?1:-1,dx=food?1.07:1.41
+  const b=grp(scene,x+dx*cos(a)+dir*.43*sin(a),h,z-dx*sin(a)+dir*.43*cos(a),a+PI)
+  const gold=mat(0xb59868),iron=mat(0x303b36)
+  box(b,iron,0,.032,0,.68,.055,.46)
+  box(b,gold,0,.55,0,.045,1.06,.045)
+  const top=grp(b,0,1.28,0);top.rotation.x=-.27
+  box(top,gold,0,0,0,1.16,.893,.06)
+  const canvas=document.createElement('canvas');canvas.width=640;canvas.height=480
+  const ctx=canvas.getContext('2d'),tex=keep(new T.CanvasTexture(canvas));tex.anisotropy=4
+  const paper=mat(0xffffff,{map:tex})
+  for(const side of [-1,1]){
+   const panel=mesh(top,keep(new T.PlaneGeometry(1,1)),paper,0,0,side*.032,1.12,.85,1)
+   if(side<0)panel.rotation.y=PI
+  }
+  let old=''
+  items.push(m=>{
+   const v=A.shop(s.id,m)
+   if(v.phase===old)return
+   old=v.phase
+   ctx.fillStyle='#13362f';ctx.fillRect(0,0,640,480)
+   ctx.strokeStyle='#c1a77a';ctx.lineWidth=3;ctx.strokeRect(13,13,614,454)
+   ctx.textAlign='center';ctx.textBaseline='middle'
+   const text=(v,y,size,c)=>{ctx.fillStyle=c;ctx.font='700 '+size+'px Pretendard, sans-serif';ctx.fillText(v,320,y,588)}
+   text('A N ’ S     /     '+s.floor,49,27,'#dcc69a')
+   text(s.name,115,51,'#fff7e3')
+   const both=s.windows.length===2
+   s.windows.forEach(([o,l,e],i)=>text(A.hh(o)+' – '+A.hh(e,true),both?189+i*52:211,49,'#ffffff'))
+   text('주문 마감  '+s.windows.map(w=>A.hh(w[1])).join(' · '),307,36,'#f4dbac')
+   ctx.fillStyle=v.order?'#dae4ca':'#ffc78f';ctx.fillRect(28,354,584,92)
+   text(v.phase==='break'?v.sign+'  '+A.hh(v.next)+' 재개':v.sign,403,48,'#142f28')
+   tex.needsUpdate=true
+  })
+ }
+ function rope(p,w=1.75){
+  const root=grp(scene,p[0],h,p[1],p[2]||0),brass=mat(0xc5a15f),r=mat(0x8c2330)
+  for(let x of [-w/2,w/2]){mesh(root,cyl,brass,x,.46,0,.027,.92,.027);mesh(root,cyl,brass,x,.025,0,.153,.05,.153);mesh(root,keep(new T.SphereGeometry(.067,12,8)),brass,x,.962,0,1,1,1)}
+  const c=new T.CatmullRomCurve3([[-w/2,.88,0],[0,.64,0],[w/2,.88,0]].map(p=>new T.Vector3(...p)))
+  mesh(root,keep(new T.TubeGeometry(c,18,.034,8,false)),r,0,0,0,1,1,1)
+  ropes.push(root)
+ }
+ function service(s){
+  // A folding spare chair on the service mat. The built-in seat batch stays untouched.
+  const [x,z,a]=s.gate,p=grp(scene,x+sin(a)*1.03-cos(a)*1.46,h,z+cos(a)*1.03+sin(a)*1.46,a)
+  const wood=mat(0x8f5c42),linen=mat(0xc79f78),metal=mat(0xb3aba2),head=mat(0x6f9e9a)
+  // Stack on the adjacent service table, with the seat resting on its top.
+  const table=grp(p,0,0,.639)
+  box(table,wood,0,.746,0,.61,.052,.45)
+  mesh(table,cyl,metal,0,.362,0,.055,.714,.055)
+  mesh(table,cyl,metal,0,.021,0,.217,.042,.217)
+  const chair=grp(p,0,.46,0)
+  box(chair,linen,0,0,0,.428,.08,.42)
+  for(const x of [-.183,.183])for(const z of [-.174,.174])box(chair,wood,x,-.238,z,.037,.436,.037)
+  for(const x of [-.183,.183])box(chair,wood,x,.174,-.191,.035,.4,.035)
+  box(chair,wood,0,.305,-.19,.42,.166,.044)
+  const mop=grp(p,0,0,0);box(mop,head,0,.04,.23,.45,.069,.16)
+  const shaft=box(mop,metal,0,.624,0,.024,1.31,.024);shaft.rotation.x=-.36
+  const f=s.windows.at(-1)[2]
+  items.push(m=>{
+   const u=smooth((m-f)/5)*smooth((1660-m)/5)
+   chair.position.y=.46+.352*u+.55*sin(PI*u);chair.position.z=.711*u;chair.rotation.x=PI*u
+   mop.position.x=.63+.41*sin(m*2);mop.position.z=.32+.24*cos(m*2);mop.rotation.y=sin(m*2)*.54
+   mop.visible=m>=f+5&&m<f+24
+  })
+ }
+ function init(k){
+  drop();key=k;g=A.data.floors[k]||{h:0};h=g.h
+  cube=keep(new T.BoxGeometry(1,1,1));cyl=keep(new T.CylinderGeometry(1,1,1,16))
+  if(k==='OUT'||/^B[2345]$/.test(k))return
+  const list=g.shops.map(id=>A.shops[id])
+  for(const s of list)if(s.gate){board(s,s.gate);service(s)}
+  const white=mat(0xe2ded3),edge=mat(0xac967a),light=mat(0xffe5a6)
+  for(const [id,x,z,w,d,a,top] of g.counters){
+   const r=grp(scene,x,h+top+.076,z,a),blanket=grp(r,0,0,0)
+   box(blanket,white,0,.04,0,w+.038,.175,d+.04)
+   for(let dx of [-1,1])box(blanket,edge,dx*w*.44,.132,0,.022,.011,d+.04)
+   const lamp=box(r,light,0,.014,d/2+.014,w,.035,.025)
+   if(id)items.push(m=>{const v=A.shop(id,m);blanket.visible=v.cover>.001;blanket.scale.x=max(.001,v.cover);blanket.position.x=(1-v.cover)*w/2;lamp.visible=v.open})
+  }
+  for(const p of g.esc)rope([p[0],p[1],0],1.44)
+  if(g.doors.length&&k!=='7F')for(const p of g.doors)rope(p,min(2.1,p[3]||1.8))
+  if(!g.esc.length&&!g.doors.length)for(const p of g.ev)rope([p[0],p[1],PI/2])
+  const tint=mat(0x051226,{transparent:true,opacity:0,depthWrite:false,depthTest:false})
+  veil=mesh(scene,keep(new T.PlaneGeometry(2,2)),tint,0,0,0,1,1,1);veil.frustumCulled=false;veil.renderOrder=100
+  tint.onBeforeCompile=s=>{s.vertexShader=s.vertexShader.replace('#include <project_vertex>','gl_Position=vec4(position.xy,0.,1.);')}
+ }
+ const frVisible=(x,z,y=h)=>{test.center.set(x,y+.8,z);return fr.intersectsSphere(test)}
+ function actor(q,t,px){
+  let a=actors.get(q.id)
+  if(!a){a={id:q.id};K.dress(a,q.staff?'server':'guest','B',K.rng32(q.id+1933));Object.assign(a,{stature:1,build:1,role:q.staff?'staff':'guest',side:1,hand6:[0,0,0,0],due:Infinity,waitPose6:0,blend:1});actors.set(q.id,a)}
+  let seated=q.act==='eat'||q.act==='film'||q.act==='sit'
+  a.body6=q.body;a.x=a.rx=q.x;a.y=a.ry=q.z;a.a=a.ra=q.yaw||0;a.lift6=q.lift||0
+  a.screenHeight=px;a.walk=q.walk?1:0;a.speed=a.walk*1.19;a.sit4=seated?1:q.sitting||0;a.seatH=q.seat35??.46;a.phase=(t*1.06+q.id*.4)%1
+  a.hasBag=!!q.bag;a.state=seated?'eat':q.staff?'duty':'view';a.pose=seated?11:q.act==='pay'?13:q.act==='mop'?17:q.act==='farewell'?15:q.bag?21:10
+  a.target=null;a.slot=null;a.mouth6=null;a.handover=0;a.blend=1
+  if(q.act==='eat'){
+   const phase=t*.93+q.id*.81
+   a.slot={q:[q.x,q.z,q.yaw]}
+   a.pose=q.shop==='16B'||q.shop==='16C'||q.shop==='7F-39'||q.shop==='7F-40'?16:18
+   a.mouth6={lift:smooth((cos(phase)-.05)/.91),scoop:smooth((-cos(phase)-.25)/.7)}
+   a.hasBag=false
+  }else if(q.act==='pay'){
+   a.state='pay';a.handover=.38;a.blend=smooth(min(q.u,1-q.u)*4)
+   a.target=[q.x+.43*sin(q.yaw)+.11*cos(q.yaw),q.z+.43*cos(q.yaw)-.11*sin(q.yaw),.995]
+  }else if(q.act==='load'){
+   const u=smooth((q.u-.06)/.6)
+   a.pose=13;a.state='bag';a.handover=q.u;a.blend=smooth(min(q.u,1-q.u)*4)
+   a.target=[q.x+.48*u*sin(q.yaw),q.z+.48*u*cos(q.yaw),.78+.29*u]
+  }
+  a.trip33=q
+  return a
+ }
+ function locals(k,m,out,serviceOnly=false){
+  if(!g.walk?.length)return
+  const s=g.shops.map(id=>A.shops[id])
+  const on=A.staff.filter(v=>A.duty(v,m)===k)
+  for(let i=0;i<on.length;i++){
+   const a=on[i],q=a.shop&&A.shops[a.shop],v=q&&A.shop(q.id,m)
+   let p=g.staff[(a.floor===k?A.staff.filter(b=>b.floor===k).indexOf(a):i)%g.staff.length],act='work'
+   if(k==='14F'&&a.floor!==k)act='sit'
+   if(q?.gate&&q.floor===k&&['mop','chairs','farewell'].includes(v.action)&&on.find(o=>o.shop===q.id)===a){
+    const [x,z,r]=q.gate;act=v.action
+    p=[x+sin(r)*.43-cos(r)*1.16,z+cos(r)*.43+sin(r)*1.16,r+(act==='farewell'?PI:0)]
+   }
+   if(serviceOnly&&(act==='work'||act==='sit'))continue
+   out.push({staff:true,id:900000+a.id,x:p[0],z:p[1],yaw:p[2],body:a.job,act})
+  }
+  if(A.state(m).cleanup&&g.walk.length>=2){
+   for(let i=0;i<2;i++){
+    const route=s[i%s.length]?.routes?.[0]?.in||g.walk
+    const w=(1+sin(m*.033+i*PI))*max(0,route.length-1)*.5
+    const n=max(0,min(route.length-2,Math.floor(w))),l=route[n],p=route[n+1]||l,u=w-n
+    out.push({staff:true,id:909000+i,x:l[0]+(p[0]-l[0])*u,z:l[1]+(p[1]-l[1])*u,yaw:Math.atan2(p[0]-l[0],p[1]-l[1])+(cos(m*.033+i*PI)<0?PI:0),body:i?'security':'clean',act:i?'patrol':'mop',walk:true})
+   }
+  }
+  if(A.journey)return
+  for(const shop of s){
+   if(!shop.gate)continue
+   const state=A.shop(shop.id,m);if(!state.open)continue
+   const [x,z,r]=shop.gate,[o,l,e]=state.window
+   for(let j=0;j<min(4,shop.routes.length);j++){
+    if(!shop.routes[j].seat)continue
+    const [X,Z,yaw]=shop.routes[j].seat
+    if(m<o+j*3||m>=e-7-j*4)continue
+    out.push({id:31000+A.data.roster.indexOf(shop)*10+j,body:ids[j],act:'eat',x:X,z:Z,yaw})
+   }
+   if(!state.order){
+    const last=m>e-7,u=last?(m-e+7)/7:abs(1-((m-l)%7)/3.5),q=last?u*2.77-.44:.8+u*1.74
+    out.push({id:41000+A.data.roster.indexOf(shop),body:ids[6],act:last?'exit':'turn',x:x-sin(r)*q,z:z-cos(r)*q,yaw:r+PI*(last?1:smooth(((m-l)%7-3)/1)),walk:true})
+   }
+  }
+ }
+ function paint(k,R,camera,C){
+  if(k!==key)init(k)
+  const m=A.minute,F=k==='OUT'?null:A.floor(k,m),list=[]
+  camera.updateMatrixWorld();fr.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  for(let fn of items)fn(m)
+  for(let r of ropes)r.visible=F.rope||!F.escalator&&g.esc.length>0&&k==='7F'
+  if(veil){veil.material.opacity=(1-F.lights)*.76;veil.visible=veil.material.opacity>.002}
+  // 매장 영업 중에는 ci/17의 현장 인원과 층별 행동을 유지한다.
+  // 추적 방문객은 계속 같은 여정에서 그리며 마감 이후에는 시간표가 인원을 맡는다.
+  const local=F?.retail&&G.People6?.live?.key===k&&G.People6.live.on
+  if(local)G.Life20.paint(k,R,camera,C)
+  if(k!=='OUT')locals(k,m,list,local)
+  if(journey)journey.collect(k,m,list,camera,C)
+  const kitchen=G.Kitchen33Scene?.(G.supply33,k,T,bodies,list,frVisible,C)
+  // 개점 전과 마감 뒤에도 운반 직원은 현장 손님을 부르지 않고 같은 장부를 쓴다.
+  if(!local&&ledger35!==G.supply33){
+   delivery?.dispose();freight34?.dispose()
+   ledger35=G.supply33
+   freight34=G.Cart34?.mount(T,scene,k,ledger35.opt.cartOptions34?.(k))
+   delivery=freight34?null:G.Supply33.view(T,scene)
+  }
+  if(delivery){
+   delivery.root.visible=!local
+   if(!local)delivery.render(G.supply33,k==='OUT'?'outside':k)
+  }
+  if(freight34)freight34.layer.root.visible=!local
+  const px=full?1050:.86*(R.domElement.clientHeight||R.domElement.height/R.getPixelRatio())*camera.projectionMatrix.elements[5]
+  const draw=list.filter(a=>frVisible(a.x,a.z,h+(a.lift||0))).map(q=>actor(q,m/2.4,px))
+  const cargo=local?null:freight34
+  cargo?.before(draw,g,px,K.dress,320)
+  const clear=R.autoClear,reset=R.info.autoReset
+  R.autoClear=false;R.info.autoReset=false
+  try{
+   if(!cargo&&(items.length||ropes.length||veil||delivery?.root.visible))R.render(scene,camera)
+   if(journey)journey.vehicles(k,R,camera,m)
+   if(draw.length||kitchen||cargo){
+    K.setup(!/^B/.test(k)&&k!=='OUT',h)
+    batch.mesh.visible=draw.length>0
+    if(draw.length)batch.update(draw,draw.length,m/2.4)
+    if(cargo){cargo.draw(batch,draw);R.render(scene,camera)}
+    kitchen?.draw(batch,draw)
+    R.render(bodies,camera)
+    journey?.held(draw,batch,R,camera,m,h)
+   }
+   A.lastFrame={floor:k,m,draw:draw.length,people:list.length,precision:batch.near(),lights:F?.lights,rope:!!ropes.find(v=>v.visible),shops:F?.open}
+  }finally{R.autoClear=clear;R.info.autoReset=reset}
+ }
+ A.redraw=hooks.redraw
+ A.owns=k=>k==='OUT'||!A.floor(k).retail||G.People6?.live?.key!==k
+ let stair=0
+ A.stairsTime=t=>{if(A.state().escalator)stair=t;return stair}
+ A.elevator=(car,id,k,base,floor)=>{
+  if(!A.data.floors[k]||!/고객 EV/.test(id))return
+  const stop=A.journey?.liftAt?.(k,id,A.minute)
+  if(stop){car.h=floor;car.open=stop.open;return}
+  if(A.state().escalator)return
+  if(id!=='A.고객 EV 1'||!A.floor(k).allowed){car.open=0;return}
+  const u=(A.minute%18)/18
+  car.h=floor*(u<.5?smooth(u*3):smooth((1-u)*3));car.open=unit(min(u-.34,.66-u)*24)
+ }
+ return {paint,outside:(r,c)=>paint('OUT',r,c),drop}
+}
+})(globalThis)

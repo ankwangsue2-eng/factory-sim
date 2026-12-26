@@ -255,11 +255,13 @@ function createParty29(f,count,make,seed,kids=false){
    frame=stamp
    for(let i=0;i<members.length;i++){
      const a=members[i]
+     if(a.wc33)continue
      a.px=a.x;a.py=a.y;a.pa=a.a;a.stamp=frame;a.prevChair=-1;a.goal=null;a.look29=null;a.intent29='walk'
    }
-   for(let i=0;i<members.length;i++)giveWay(members[i])
+   for(let i=0;i<members.length;i++)if(!members[i].wc33)giveWay(members[i])
    for(let j=0;j<groups.length;j++){
      const g=groups[(frame+j)%groups.length]
+     if(g.list.some(a=>a.wc33))continue
      run(g)
      for(let i=0;i<g.list.length;i++){
        const a=g.list[i]

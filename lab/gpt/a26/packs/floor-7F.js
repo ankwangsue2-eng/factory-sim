@@ -3436,8 +3436,14 @@ function kitchen26(T,parent,entries,F){
    band=1;
    if(!q.ceil&&!q.wall&&group!=='hood'&&group!=='stroller'&&group!=='stroller2')floorShadow(.021,w,d)
   }
-  if(!common(j,q))domestic(j,q);if(q.상품)menu(j,q);
   const B=new T.Box3();
+  if(q.kind==='cold'&&globalThis.supply33?.kitchens33?.['7F']&&/^7F-(4[4-9]|5[0-4])$/.test(q.room)){
+   // 주방 장면에서 문이 움직이는 냉장고를 그린다. 이 층의 자리표에는 회전한 실제 외곽을 남긴다.
+   for(const u of [-w/2,w/2])for(const v of [-d/2,d/2]){
+    B.expandByPoint(point(u,v,0));B.expandByPoint(point(u,v,H))
+   }
+  }else if(!common(j,q))domestic(j,q);
+  if(q.상품)menu(j,q);
   for(let n=first;n<solid.length;n++)B.union(new T.Box3(new T.Vector3(-.5,-.5,-.5),new T.Vector3(.5,.5,.5)).applyMatrix4(solid[n].m));
   for(let n=start;n<sets.finish.pos.length;n+=3)B.expandByPoint(new T.Vector3().fromArray(sets.finish.pos,n));
   if(B.isEmpty())throw Error('empty '+j);

@@ -13,17 +13,34 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const batch=makeBatch(T,cap),limit=batch.cap||batch.max||40
  // 모양 단계는 화면에 보이는 크기로만 고른다(들어갈 때·나올 때 문턱이 달라 경계에서 안 깜빡임).
  const lod=new Map(),STEP2=[240,280],STEP1=[37,44]
- const control={budget:15e4,drop:0,locked:null,latest:[],hide:false}
+ const control={budget:globalThis.ANS_HIGH35?Infinity:15e4,drop:0,locked:null,latest:[],hide:false}
  const scene=new T.Scene(),projection=new T.Matrix4(),frustum=new T.Frustum(),test=new T.Sphere(new T.Vector3(),1.25),viewPos=new T.Vector3()
  let lastFloor='',level=0
  scene.add(batch.mesh);if(props){scene.add(props.mesh);props.ground=ground};if(foods)scene.add(foods.mesh);GROUND6=ground
+ // 체험층은 자리표를 simulation 전에 설치하고 내부에서 공통 실행기를 한 번만 연결한다.
+ // 하루를 되감으면 장부가 교체된다. 같은 자리를 새 장부에 다시 묶는다.
+ let ledger35=globalThis.supply33
+ let ops35,freight34,supplyView
+ function bindSupply35(){
+  ops35?.dispose?.();freight34?.dispose();supplyView?.dispose()
+  ledger35=globalThis.supply33
+  ops35=globalThis.Supply33.bind06(ledger35,keyF)
+  freight34=globalThis.Cart34?.mount(T,scene,keyF,ledger35.opt.cartOptions34?.(keyF))
+  supplyView=freight34?null:globalThis.Supply33.view(T,scene)
+ }
+ if(ledger35)bindSupply35()
+ const acts=globalThis.MOMENTS17_DATA?.[keyF]
+ if(acts?.rows?.length&&batch.matrices&&!acts.mount?.(T,scene,batch,bodies,P.floors[keyF],ground)){
+   globalThis.Motions30.attach(keyF,T,scene,batch,bodies,a=>a.contact30||{ground})
+ }
  let release31=null,disposed31=false
  const orderedA31=[],orderedB31=[],held31=[],holdPool31=[],tiers31=[0,0,0]
  const compare31=(a,b)=>b.tier-a.tier||a.id-b.id
  // B2의 차 승하차 몸도 staffBatch를 만든다. 로비는 층을 열 때 만든 재생기를 유지한다.
  const lobbyPlayer=keyF==='B2'&&P.floors[keyF].upper&&batch.models?globalThis.PLAY6:null
  const ready=Promise.resolve(P.floors[keyF].upper?batch.loaded:undefined).then(()=>{
-    sim=simulation(D,P,count,seed,false,lift,bodies,{family,kids,touch,can:s=>!view||view.can(s),food:hall,carry,ext:store?serve26(store,{ground}):undefined,play:batch.models?{start:(...v)=>(lobbyPlayer||globalThis.PLAY6).start(...v)}:null})
+    sim=simulation(D,P,count,seed,false,lift,bodies,{family,kids,touch,can:s=>!view||view.can(s),food:hall,carry,ext:store?(keyF==='1F'?store.ext:serve26(store,{ground})):undefined,play:batch.models?{start:(...v)=>(lobbyPlayer||globalThis.PLAY6).start(...v)}:null})
+    globalThis.Restroom33?.attach(keyF,sim,T,scene,batch,bodies,{linear})
     publicList=sim.roster.map(a=>({id:a.id,role:a.role,shop:a.shop||null,get floor(){return a.floor},get state(){return a.state},get x(){return a.f===sim.frames[floor]?a.rx:null},get z(){return a.f===sim.frames[floor]?a.ry:null}}))
     sim.advance(0)
     if(!disposed31)release31=routeWarmup(sim)
@@ -52,7 +69,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    const old=top.onBeforeRender,mine=function(...v){old?.apply(this,v);view?.again()};top.onBeforeRender=mine
    loose=()=>{if(top.onBeforeRender===mine)top.onBeforeRender=old;try{view.dispose()}catch(e){}view=null;sim.ways?.view?.dispose();const M=globalThis.Moved26;if(store&&M){for(const id of store.gone)M.ids.delete(id);M.rev++}}
  }
- const grade=(px,prev)=>px>=STEP2[prev===2?0:1]?2:px>=STEP1[prev>0?0:1]?1:0
+ const grade=(px,prev)=>globalThis.ANS_HIGH35?2:px>=STEP2[prev===2?0:1]?2:px>=STEP1[prev>0?0:1]?1:0
  function paint(renderer,camera,filter=null){
    if(!sim)return
    const begin=performance.now(),here=sim.frames[floor];let ordered=control.latest===orderedA31?orderedB31:orderedA31;ordered.length=0
@@ -72,6 +89,12 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
       ordered.push(a)
    }
    if(control.locked){ordered.length=0;for(const a of control.locked)ordered.push(a)}
+   if(here?.rr33){
+    let n=0
+    for(const a of ordered)if(here.rr33.visible(a,camera))ordered[n++]=a
+    ordered.length=n
+   }
+   if(globalThis.Audit36?.on){let n=0;for(const a of ordered)if(globalThis.Audit36.visible(a,floor))ordered[n++]=a;ordered.length=n}
    if(control.hide)ordered.length=0
    // 세모 예산: 넘치면 모두 같이 한 단계 거칠게(넉넉해질 때까지 유지), 그래도 넘치면 보이는 사람 수를 줄임. 오류는 안 냄.
    const cost=batch.costs?.()||[batch.full,batch.mid,batch.far],sum=d=>ordered.reduce((n,a)=>n+cost[2-Math.max(0,a.tier-d)],0)
@@ -89,11 +112,16 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    const oldGround=GROUND6
    let info
    if(lobbyPlayer)GROUND6=ground
+   if(ledger35!==globalThis.supply33)bindSupply35()
+   if(freight34&&!control.hide&&!control.locked&&freight34.before(ordered,here,globalThis.ANS_HIGH35?1050:1.72*focal,dress,limit,tiers))n++
+   ops35?.before()
    try{info=batch.update(ordered,tiers[0],sim.clock,tiers[1])}
    finally{if(lobbyPlayer)GROUND6=oldGround}
    if(props){const px=ortho?focal:(ordered[0]?.screenHeight||100)/1.72,seen6=(x,y,z,r)=>{test.center.set(x,y,z);const k=test.radius;test.radius=r;const v=frustum.intersectsSphere(test);test.radius=k;return v},free=store||sim.ways?.moving?[...(store?.moving.list(seen6)||[]),...(sim.ways?.moving?.list(seen6)||[])]:null
      const q=props.update(ordered,batch.matrices,sim.clock,{hide:ordered[0]?.screenHeight<24?5:2.2,free,px});view?.doors?.();{const w=sim.ways?.view||sim.ways?.game(floor);if(w){w.update();info.calls+=w.stats.calls;info.triangles+=w.stats.triangles}}view?.px?.(px);if(store){store.X.palms(ordered,batch.matrices);view?.update(px<18?store.held||[]:(store.held||[]).concat(store.X.goods(props.slots,ordered)))}if(view?.stats){info.triangles+=view.stats.triangles;info.calls+=view.stats.calls}info.triangles+=q.triangles;info.calls+=q.calls;info.props=q.props}
    if(hall||table){foods.begin(focal,projection);const q=(hall||table).draw(foods,ordered,batch.matrices,sim.clock,ROW);info.triangles+=q.triangles;info.calls+=q.calls;info.foods=q.props}
+   if(freight34)freight34.draw(batch,ordered,ops35.renderer?.(batch,ordered))
+   else if(supplyView)supplyView.render(ledger35,keyF,ops35.renderer?.(batch,ordered))
    const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset
    renderer.autoClear=false;renderer.info.autoReset=false
    renderer.render(scene,camera)
@@ -102,5 +130,5 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  }
  function stats(){return {...more,floor,time:sim?.clock||0,guests:P.floors[keyF].upper?.staffOnly?0:count,staff:(sim?.roles||0)+(P.floors[keyF].upper?.staffOnly?count:0),meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
  const api={store,ready,onFloor,advance,get roster(){return publicList},stats}
- return {api,paint,control,scene,shelves,touch,store,hall,get shelf(){return view},loaded:Promise.all([batch.loaded,family?globalThis.PETS6?.loaded:null,props?.loaded,foods?.loaded]),dispose(){disposed31=true;release31?.();loose?.();sim?.ways?.view?.dispose();props?.dispose();foods?.dispose();batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
+ return {api,paint,control,scene,shelves,touch,store,hall,get shelf(){return view},loaded:Promise.all([batch.loaded,family?globalThis.PETS6?.loaded:null,props?.loaded,foods?.loaded]),dispose(){disposed31=true;freight34?.dispose();ops35?.dispose?.();supplyView?.dispose();release31?.();loose?.();sim?.ways?.view?.dispose();props?.dispose();foods?.dispose();batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
 }

@@ -666,7 +666,7 @@ function install(){
   elapsed+=dt
   if(!w)return
   linger(dt)
-  const next=w.at(elapsed),previous=new Set(items.map(o=>o.id)),active=new Set(next.map(o=>o.id))
+  const items36=w.at(elapsed),next=G.Audit36?.centerList(f,w,elapsed,items36)||items36,previous=new Set(items.map(o=>o.id)),active=new Set(next.map(o=>o.id))
   if(dt>0&&dt<1)for(const o of items){
    if((w.floor&&w.floor!==o.level)||o.r.role!=='guest'||active.has(o.id))continue
    for(const fn of listeners)fn('out',o.r.exit,o.r.id,o.r.profile,o.r.p,key)
@@ -721,6 +721,7 @@ function install(){
   const i=parseInt(s),on=/^[1-8]F$/.test(s)&&(i<=3||G.Garden6)
   const plans=G.PEOPLE_FLOOR,original=plans?.[s],reserve=on&&original&&(i===1||i>=4)
   if(on)w=i<4?create():G.Garden6.create(i)
+  if(on)G.Audit36?.center(i,w,G.Cinema6)
   if(reserve)plans[s]=reserved(original,i,w,elapsed)
   try{old.onFloor?.call(L,s)}finally{if(reserve)plans[s]=original}
   if(w?.held6){const f=G.People6?.live?.sim?.frames?.[s];if(f)for(const i of w.held6)f.rests[i].owner={id:80000,role:'ghost',state:'center6',f}}

@@ -3113,8 +3113,10 @@ vec3 wall24(float room,vec2 uv){
   if(k==='panic'){box(0,0,.75,w,d,.159,white);panel(0,d*.51,.806,.068,.064,red);return}
   if(k==='stall'){
    for(let i of [-1,1]){box(i*(w/2-.016),0,.1,.03,d,1.9,'#cfbda6',5);box(i*(w/2-.026),d*.445,0,.037,.05,.16,iron)}
+   if(!globalThis.Restroom33?.has(D.key)||/청소/.test(v.label)){
    box(0,d/2-.021,.12,w-.068,.034,1.86,'#e7dece',3);box(w*.337,d/2,.99,.055,.036,.056,gold,9)
    box(0,d/2+.018,1.012,.039,.007,.011,sage)
+   }
    d=min(.72,d*.6);oy-=fy*.28;ox-=fx*.28;w=min(.46,w*.71)
   }
   if(k==='urinal'){
@@ -3816,6 +3818,7 @@ vec3 wall24(float room,vec2 uv){
   let t=performance.now(),delta=min(.08,(t-lastMove)/1000);lastMove=t
   const near26=window.AutoDoor26?.list()
   for(let d of leaves){
+   if(d.rrHold33!=null){d.goal=d.rrHold33;d.until=null;if(d.open!==d.goal)d.setOpen(d.goal);continue}
    if(near26?.length&&d.auto&&d.push&&window.AutoDoor26.near(d,near26)){d.goal=1;d.until=t+800;dirty=true}
    if(d.goal&&d.until&&t>d.until){d.goal=0;d.until=null}
    if(d.open!==d.goal){d.open+=Math.sign(d.goal-d.open)*min(abs(d.goal-d.open),delta*2.2);doorStamp++;dirty=true}
