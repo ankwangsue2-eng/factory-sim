@@ -102,7 +102,9 @@ for(const b of benches){// 휘어진 긴 의자: 곧은 부분에만 앉음(곡�
   const e=o.poly;for(let i=0;i<e.length;i++){const p=e[i],q=e[(i+1)%e.length];solid.push(seg(260+p[0],18-p[1],260+q[0],18-q[1],.03,'solid'))}
   if(!L)continue;b.x=260+(L.p[0]+L.q[0])/2;b.z=18-(L.p[1]+L.q[1])/2;b.w=L.l;b.d=.45}
  if(b.kind==='cbench'&&o?.poly?.length>=4){ // 휜 의자: 그려진 두 옆선의 가운데를 따라 앉음
-  const p=o.poly,m=p.length/2|0,mid=Array.from({length:m},(_,i)=>{const u=p[i],v=p[p.length-1-i];return [260+(u[0]+v[0])/2,18-(u[1]+v[1])/2]}),c=[0];for(let i=1;i<m;i++)c.push(c[i-1]+hypot(mid[i][0]-mid[i-1][0],mid[i][1]-mid[i-1][1]))
+  // 두 옆선이 어느 점에서 시작하는지는 자료마다 다름: 양 끝 길이가 의자 깊이와 같아지게 돌려 맞춤
+  const m=o.poly.length/2|0,p=Array.from({length:m},(_,r)=>[...o.poly.slice(r),...o.poly.slice(0,r)]).sort((a,b)=>end(a)-end(b))[0];function end(p){const e=min(b.w,b.d);return abs(hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])-e)+abs(hypot(p[m-1][0]-p[m][0],p[m-1][1]-p[m][1])-e)}
+  const mid=Array.from({length:m},(_,i)=>{const u=p[i],v=p[p.length-1-i];return [260+(u[0]+v[0])/2,18-(u[1]+v[1])/2]}),c=[0];for(let i=1;i<m;i++)c.push(c[i-1]+hypot(mid[i][0]-mid[i-1][0],mid[i][1]-mid[i-1][1]))
   const len=c.at(-1),n=max(1,round(len/.62));for(let i=0;i<n;i++){const t=(i+.5)/n*len;let k=1;while(k<m-1&&c[k]<t)k++;const f=(t-c[k-1])/(c[k]-c[k-1]),u=mid[k-1],v=mid[k];let a=atan2(-(v[1]-u[1]),v[0]-u[0]);if(cos(a-b.a)<0)a+=PI
    seats0.push({...b,x:u[0]+f*(v[0]-u[0]),z:u[1]+f*(v[1]-u[1]),a,w:min(.44,len/n),bench:true})}
   continue}
@@ -209,7 +211,7 @@ seats0.forEach((c,i)=>{
  // 등 뒤 벽에 몸이 닿으면 앞으로 조금 나와 앉음
  const settle=p=>{for(let o=0;o<=.18;o+=.02){const q=[p[0]+sin(c.a)*o,p[1]+cos(c.a)*o,...p.slice(2)];if(nav.free(q[0],q[1],.18,i))return q}cut++;return null}
  const eat=()=>tables.some(q=>gap(q,c.x+sin(c.a)*.45,c.z+cos(c.a)*.45)<.14)
- if(c.bench&&!eat()){const q=settle([c.x-sin(c.a)*(c.d>.6?-.02:.02),c.z-cos(c.a)*(c.d>.6?-.02:.02),c.a,i]);if(q)rests.push(P(q));return}
+ if(c.bench&&!eat()){const o=max(-.02,c.d/2-.245),q=settle([c.x+sin(c.a)*o,c.z+cos(c.a)*o,c.a,i])/* 깊은 의자는 앞 모서리에 걸터앉음(가운데 앉으면 다리가 의자 속에 묻힘) */;if(q)rests.push(P(q));return}
  const t=tables.some(q=>gap(q,c.x+sin(c.a)*.45,c.z+cos(c.a)*.45)<.12)
  const q=settle([...p,c.a,i]);if(q){(t?seats:rests).push(P(q));if(t)seatRoom.push(c.room)}
 })
