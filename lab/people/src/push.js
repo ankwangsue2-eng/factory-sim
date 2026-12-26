@@ -11,7 +11,7 @@ function createCarts6(o){
  // 카트 네모(0.56×0.97)와 사람이 그 자리에 들어가나
  function rect(x,z,yaw,m=0){const s=sin(yaw),c=cos(yaw);for(const u of [-.2,0,.2])if(!nav.free(x+s*u,z+c*u,.272+m))return false;for(const u of [-.475,.475])for(const v of [-.26,.26])if(!nav.free(x+s*u+c*v,z+c*u-s*v,.02+m))return false;return true}
  const bodyOk=(x,z)=>nav.free(x,z,.252)
- const mates=(a,x,z,yaw,bx,bz)=>{if(S.time<a.cart7.pass7)return null;const s=sin(yaw),c=cos(yaw),t=(p,q,r,px,pz)=>{const n=nav.near(p,q,a,.57);return n&&(n.ghost||n.cart7||hypot(n.x-p,n.y-q)<r)&&hypot(n.x-p,n.y-q)<hypot(n.x-px,n.y-pz)+1e-6};const k=a.cart7;return t(x,z,.51,k.x,k.z)||t(x+s*.27,z+c*.27,.51,k.x+sin(k.yaw)*.27,k.z+cos(k.yaw)*.27)||t(x-s*.2,z-c*.2,.51,k.x-sin(k.yaw)*.2,k.z-cos(k.yaw)*.2)||t(bx,bz,.54,k.bx,k.bz)}
+ const mates=(a,x,z,yaw,bx,bz)=>{const tight=S.time<a.cart7.pass7,lim=tight?.42:.51;const s=sin(yaw),c=cos(yaw),t=(p,q,r,px,pz)=>{const n=nav.near(p,q,a,.57);return n&&(!tight&&(n.ghost||n.cart7)||hypot(n.x-p,n.y-q)<r)&&hypot(n.x-p,n.y-q)<hypot(n.x-px,n.y-pz)+1e-6};const k=a.cart7;return t(x,z,lim,k.x,k.z)||t(x+s*.27,z+c*.27,lim,k.x+sin(k.yaw)*.27,k.z+cos(k.yaw)*.27)||t(x-s*.2,z-c*.2,lim,k.x-sin(k.yaw)*.2,k.z-cos(k.yaw)*.2)||t(bx,bz,.54,k.bx,k.bz)}
  // 남이 피해 갈 자리표: 카트 코·꼬리(와 사람). 임자(master)는 자기 것을 안 봄
  function ghosts(k,a){for(const g of k.g){g.master=a||k.own||k;g.stamp=a?a.stamp:0}
   const s=sin(k.yaw),c=cos(k.yaw),P=a?[[k.x+s*.27,k.z+c*.27],[k.bx,k.bz]]:[[k.x+s*.24,k.z+c*.24],[k.x-s*.24,k.z-c*.24]]
@@ -91,7 +91,8 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
   auto(a,()=>{const k=a.cart7,x=k?k.bx:a.x,z=k?k.bz:a.y,d=hypot(to[0]-x,to[1]-z);if(d<1e-4)return true
    const s=min(d,abs(v)*.125),ux=(to[0]-x)/d,uz=(to[1]-z)/d,nx=x+ux*s,nz=z+uz*s,q=k&&v>0?L+.25:.2,who=nav.near(x+ux*q,z+uz*q,a,.50);if(who&&!who.still7&&n++<240)return false
    step(a,k,nx,nz);return false});yield null;a.slide7=was}
- function* take(a){const r=a.row7;while(r.busy)yield .3;const k=r.list.at(-1);if(!k){a.row7=null;yield* quit(a);return}
+ function* take(a){const r=a.row7;if(r.busy&&r.busy!==a){a.row7=null;a.trip=null;X.roam(a);return} // 누가 넣고 나오는 중이면 자리를 비켜 줌
+  const k=r.list.at(-1);if(!k){a.row7=null;yield* quit(a);return}
   r.busy=a;say(a,'xTakeCart');a.slide7=true;a.a=r.yaw;yield .35
   const c=slotAt(r,r.list.length-1),h=back(c,r.yaw,L);yield* slide(a,h,.8);yield .3
   {const p=a.carry6?.find(q=>q.how==='hand');if(p){const g=hand(a,p.side),w=spotOf(k.obj,...bagSpot(k,p,true));g.to(now(),.6,{pin:.049,at:w,...reachBag,tag:'가방 실음'});yield .6;a.carry6=a.carry6.filter(q=>q!==p);k.seat=true;api.loadBag(k,p,true);yield .05;g.to(now(),.3);yield .2}}
@@ -109,8 +110,8 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
    const y=arcOf(k.yaw+sign(t)*min(abs(t),.12)),bx=k.x-sin(y)*L,bz=k.z-cos(y)*L;if(!nav.free(bx,bz,.19)||!rect(k.x,k.z,y,-.015)||mates(a,k.x,k.z,y,bx,bz))return false
    step(a,k,bx,bz,y);return false});yield null;a.slide7=false;return abs(arcOf(yaw-a.cart7.yaw))<.02}
  api.back=a=>{const k=a.park7,h=back([k.x,k.z],k.yaw,L);S.go(a,'xGrab',[h[0],h[1],k.yaw,-1]);return true}
- api.giveBack=a=>{let b=null,bd=1e9;for(const y of yards)for(const r of y.rows){if(r.list.length>=r.cap||r.busy&&r.busy!==a)continue;const e=gate(r),d=hypot(e[0]-a.x,e[1]-a.y)+S.random()*3+r.list.length*2+(a.tries7||0)*(r.in?-6:4);if(d<bd){bd=d;b=r}}
-  if(!b){X.roam(a);return true}a.row7=b;{const q=b.in?.66:.56;b.aim??=[b.edge[0]+b.u[0]*q,b.edge[1]+b.u[1]*q,b.yaw,-1]};S.go(a,'xCartBack',b.aim);return true}
+ api.giveBack=a=>{let b=null,bd=1e9;for(const y of yards)for(const r of y.rows){if(r.list.length>=r.cap||r.busy&&r.busy!==a||r.in&&(a.tries7||0)<6)continue;const e=gate(r),d=hypot(e[0]-a.x,e[1]-a.y)+S.random()*3+r.list.length*2+(a.tries7||0)*(r.in?-6:4);if(d<bd){bd=d;b=r}}
+  if(!b){S.stop(a,'xWait',10,1.5+S.random());return true}a.row7=b;{const q=b.in?.66:.56;b.aim??=[b.edge[0]+b.u[0]*q,b.edge[1]+b.u[1]*q,b.yaw,-1]};S.go(a,'xCartBack',b.aim);return true}
  function* put(a){const r=a.row7,k=a.cart7;say(a,'xPutCart');a.hands7=false
   if(r.busy||r.list.length>=r.cap){a.tries7=(a.tries7||0)+1;api.giveBack(a);return}
   r.busy=a;if(!(yield* straighten(a,r.yaw))){r.busy=null;a.tries7=(a.tries7||0)+1;api.giveBack(a);return}
@@ -129,7 +130,8 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
  api.finished=()=>false
  api.retry=(a,k)=>{stat.retry[k]=(stat.retry[k]||0)+1
   if(k==='xCart'){a.row7=null;a.trip=null;X.roam(a);return true}
-  if(k==='xPark'||k==='xCartBack'){a.tries7=(a.tries7||0)+ +(k==='xCartBack');X.roam(a);return true}
+  if(k==='xCartBack'){a.tries7=(a.tries7||0)+1;S.stop(a,'xWait',10,.8+1.6*S.random());return true} // 계산 뒤에는 마켓 안으로 되돌아가지 않음(계산대 길에서 마주 막힘)
+  if(k==='xPark'){X.roam(a);return true}
   if(k==='xGrab'){S.go(a,'xGrab',a.goal);return true}
   if(a.park7){S.release(a);return api.back(a)}
   if(a.cart7&&k==='stroll'){X.roam(a);return true}
