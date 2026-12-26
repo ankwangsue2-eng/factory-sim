@@ -63,7 +63,7 @@ function createPose(){
  const rig=createRig()
  function chroma(st,i,id,w){let c=clothes[id];st[i]=(c>>16&255)/255;st[i+1]=(c>>8&255)/255;st[i+2]=(c&255)/255;st[i+3]=w}
  return function(a,time,out,i,styles){
-   if(a.carry6){const r=a.reach6?.k>.01?a.reach6:null,all=!!a.target||a.pose===14||a.state==='eat';hold6(a,time,[all||!!r&&(r.side<0||!!r.other?.k),all||!!a.draw?.phone||!!r&&(r.side>0||!!r.other?.k)])}
+   if(a.carry6){const r=a.reach6?.k>.01?a.reach6:null,xs=xside6(a),all=!!a.target&&!xs||a.pose===14||a.state==='eat';hold6(a,time,[all||xs<0||!!r&&(r.side<0||!!r.other?.k),all||xs>0||!!a.draw?.phone||!!r&&(r.side>0||!!r.other?.k)])}else a.xs6=0
    if(a.hand7||a.cart7||a.grasp7)grasp7(a,time)
    rig(a,time,out,i)
    if(a.carry6?.some(q=>q.how==='hand'&&q.side<0))a.draw.tote=!all6(a)

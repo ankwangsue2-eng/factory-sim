@@ -206,7 +206,7 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
  X.tick=t=>{lanesTick(t)
   for(const s of lanes)if(s.shut&&s.coming7&&s.cash.state==='xLook'&&s.cash.act7&&t<s.cash.act7.T.grab)s.cash.due=t
   cart?.tick(t)
-  // 안전장치: 길을 가는 중인데 45초 동안 0.35 m 도 못 움직인 사람은 다른 데로 보냄(카트는 18초, 그 뒤 4초 동안 사람 사이 거리를 조금 덜 따짐(0.42 m). 벽·매대는 그대로 지킴)
+  // 안전장치: 길을 가는 중인데 45초 동안 0.35 m 도 못 움직인 사람은 다른 데로 보냄(카트는 18초, 그 뒤 4초 동안 사람 사이 거리를 조금 덜 따짐(0.435 m). 벽·매대는 그대로 지킴)
   if(t>=guard7){guard7=t+1;for(const a of S.active){if(!a.goal||a.party29||a.role!=='guest'||!a.f||a.s||a.slide7){a.at7=null;continue}const q=a.at7;if(!q||hypot(q[0]-a.x,q[1]-a.y)>.35){a.at7=[a.x,a.y,t];continue}
    if(t-q[2]>(a.cart7?18:45)){a.at7=null;X.freed=(X.freed||0)+1;if(a.cart7){a.cart7.pass7=t+4;a.cart7.back29=16}if(a.touch7)S.untouch(a);S.release(a);if(a.state==='xCartBack'){a.blocked=9;continue}if(a.pair||a.rack||a.park7){a.blocked=9;continue}X.roam(a)}}}}
  let guard7=0

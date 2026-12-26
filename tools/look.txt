@@ -1,5 +1,14 @@
 # 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-WHO=1 python3 tools/glass_look.py out 9F@317,-8,-.75,.7,14@283,-8,.75,.7,14@307.5,-46,-.9,.7,10@292.5,-46,.9,.7,10
-WHO=1 python3 tools/glass_look.py out 8F@307.5,-46,-.9,.7,12@292.5,-46,.9,.7,12@300,-40,0,.8,36
-WHO=1 python3 tools/glass_look.py out 7F@307.5,-46,-.9,.9,12@292.5,-46,.9,.9,12
-WHO=1 python3 tools/glass_look.py out 11F@307.5,-46,-.9,.7,12@292.5,-46,.9,.7,12 10F@307.5,-46,-.9,.7,12
+python3 tools/people_tills.py out 2F
+python3 tools/people_tills.py out 3F
+python3 tools/people_tills.py out 4F
+python3 tools/people_tills.py out 5F
+python3 tools/people_tills.py out 6F
+python3 tools/people_tills.py out 7F
+python3 tools/people_tills.py out 8F
+python3 tools/people_tills.py out 9F
+python3 tools/people_tills.py out 10F
+python3 tools/people_tills.py out 11F
+python3 tools/people_tills.py out 14F
+python3 tools/people_tills.py out 16F
+python3 tools/people_tills.py out B2

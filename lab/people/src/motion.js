@@ -78,7 +78,26 @@ function routing(n){
  }
  // Doorway priority. If the straight path is blocked for a full second,
  // search behind as well as ahead and commit to a short sidestep.
+ // 영화관·마당 사람(packs/cinema6.js)은 정해진 때에 정해진 길로 옴: 그 앞길(1.6초 앞까지, path6)에 걸리면 먼저 옆으로 비켜 줌
+ function giveWay(a){
+   let L=null;const h=n.bin(a.x,a.y)
+   for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q)if(o.path6&&dsq(o.x-a.x,o.y-a.y)<.36)(L||=[]).push(o)}
+   if(!L)return false
+   let best=0,w=0
+   for(let i=0;i<16;i++){
+     const u=i*TAU/16,s=Math.sin(u),c=Math.cos(u);let room=0
+     for(let j=1;j<=5;j++){const x=a.x+s*.13*j,y=a.y+c*.13*j;if(!free(x,y,.265,-1))break
+       let m=.5;for(const o of L)m=Math.min(m,dsq(o.x-x,o.y-y));room+=m
+       if(j===1&&(crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,u))){room=0;break}}
+     if(room>0&&a.gave6!=null&&Math.cos(u-a.gave6)>.9)room+=.3
+     if(room>best){best=room;w=u}
+   }
+   if(!best)return false
+   a.gave6=w;a.a+=clamp(arc(w-a.a),-.74,.74);a.x+=.13*Math.sin(w);a.y+=.13*Math.cos(w);n.insert(a);a.frozen=0;a.via=null
+   return true
+ }
  function move(a){
+   if(n.path6&&!a.cart7&&(!(a.chair>=0)||!(a.exitChair>=0)&&dsq(a.goal[0]-a.x,a.goal[1]-a.y)>1.2)&&giveWay(a))return false
    if(a.pivotX==null||dsq(a.x-a.pivotX,a.y-a.pivotY)>.49){
      a.pivotX=a.x;a.pivotY=a.y;a.jam=0;a.yielding=0
    }else a.jam=(a.jam||0)+STEP

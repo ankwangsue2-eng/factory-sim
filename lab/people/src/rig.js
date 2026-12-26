@@ -113,8 +113,8 @@ function createRig(){
    a.waitPose6=pose6
    if(phone){gaze.pitch=max(gaze.pitch,lerp(.60,.52,clamp(a.walk||0)));gaze.aim*=.35}
    const till6=a.station||a.s,bench6=!a.goal&&till6?.top&&till6.counter?[...till6.counter,till6.top]:null
-   const exch=!!(a.target&&[12,13,20].includes(mode))
-   const tray=exch&&a.state.includes('pickup'),card=exch&&a.state.includes('pay'),bag=exch&&a.state.includes('bag')
+   const exch=!!(a.target&&[12,13,20].includes(mode)),hand0=mode===20?0:1,xm=exch&&a.xs6?(a.xs6>0?1:0):hand0,mir=xm===hand0?1:-1 // xm = 주고받는 손(짐 없는 손)
+   const tray=exch&&a.state.includes('pickup')&&!a.cup6,card=exch&&a.state.includes('pay'),bag=exch&&(a.state.includes('bag')||a.cup6)
    const serving=exch&&!tray&&!card&&!bag,received=mode===20,two=tray||mode===14
    const eat=mode===16||mode===18
    const dining=eat&&a.state==='eat'&&a.slot?.q
@@ -287,7 +287,7 @@ function createRig(){
      const x=approach[0]+.501*sin(angle)-a.rx,z=approach[1]+.501*cos(angle)-a.ry
      anchor=mix(anchor,v((co*x-si*z)/H,.759/H,(si*x+co*z)/H),setDown)
    }
-   if(bag||card)anchor=v(card?.136:-.136,hipY+(bag?.225:.166),.359)
+   if(bag||card)anchor=v((card?.136:-.136)*mir,hipY+(bag?.225:.166),.359)
    if(serving)anchor=v(.094,hipY+.116,.33)
    if(exch){
      let u=a.target[0]-a.rx,w=a.target[1]-a.ry
@@ -409,9 +409,9 @@ function createRig(){
         goal=add(anchor,rot(v(s*.141,-.011-.029*H,-.092),0,plane),1/H)
         if(exch)reach=owner&&(received||tray)?1:engaged
      }
-     else if(exch&&(received===!m)){
+     else if(exch&&m===xm){
        let rel=bag?v(.032,-.010,-.039):card?v(.005,-.012,-.040):v(.047,.041,-.016)
-       goal=add(anchor,rot(rel,0,plane),1/H)
+       rel[0]*=mir;goal=add(anchor,rot(rel,0,plane),1/H)
        reach=card||bag||owner&&(received||tray)?1:engaged
      }else if(eat){
        if(dining){
@@ -512,7 +512,7 @@ function createRig(){
      segment(n,socket,elbow,lerp(1,W,.6));segment(n+1,elbow,wrist,lerp(1,W,.6))
      segment(n+2,wrist,add(wrist,dir,.137),1)
      if(m)palm=add(wrist,dir,.077);else offPalm=add(wrist,dir,.077)
-     if(card&&owner&&(received===!m)){
+     if(card&&owner&&m===xm){
        grip=add(wrist,dir,.115)
        grip=add(grip,v(0,.012,.011))
      }

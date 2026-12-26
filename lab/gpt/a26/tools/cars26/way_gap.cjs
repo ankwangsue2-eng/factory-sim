@@ -8,6 +8,12 @@ const d=JSON.parse(zlib.gunzipSync(fs.readFileSync(F)));for(const [n,a,b]of [
  ['코 맞댄 칸',"max(.12,st.d-k.l-.12):st.gapF ","max(.12,st.d-k.l-.12):min(st.gapF,max(.01,st.d-k.l-.11)) "],
  ['대는 빠르기',"ramp:8/3.6,park:3/3.6,","ramp:8/3.6,park:3.5/3.6,valet:4.4/3.6,"],
  ['기사가 대는 빠르기',"// 발렛 직원이 모는 길: 칸에서 칸으로(지하 2층 안에서만)","// 발렛 직원이 모는 길: 칸에서 칸으로(지하 2층 안에서만). 기사는 손에 익어 시속 4.4 km"],
+ // 여정(Cars26.trips)이 정해 준 봉투 수·승강기로 돌아오게. 안 정해 주면 예전 그대로
+ ['돌아올 때 봉투1',"  const bagged=random()<.8\n","  const bagged=car.give?car.give.some(Boolean):random()<.8\n"],
+ ['돌아올 때 봉투2',"e=evs[floor(random()*min(2,evs.length))]||f.ev[0]","e=f.ev.find(q=>q.n===car.evBack)||evs[floor(random()*min(2,evs.length))]||f.ev[0]"],
+ ['돌아올 때 봉투3',"p.bag=i===0&&bagged||random()<.25&&bagged;const todo","p.bag=car.give?(i===0&&bagged||!!car.give[i]):i===0&&bagged||random()<.25&&bagged;const todo"],
+ ['돌아올 때 봉투4',"e=evs[floor(random()*min(2,evs.length))],bagged=random()<.8","e=f.ev.find(q=>q.n===car.evBack)||evs[floor(random()*min(2,evs.length))],bagged=car.give?car.give.some(Boolean):random()<.8"],
+ ['돌아올 때 봉투5',"s.by=p;p.bag=i===0&&bagged||random()<.25&&bagged","s.by=p;p.bag=car.give?(i===0&&bagged||!!car.give[i]):i===0&&bagged||random()<.25&&bagged"],
  ['정산 줄',"if(free.length<need||m.q.length>5)return false","if(free.length<need||m.q.length>2)return false"],   // 기계 앞 줄이 뒤 의자에 닿지 않게
  ['붙은 갈림길',"const l=Z.at(-1);if(l&&z.a<=l.b+1)","const l=Z.at(-1);if(l&&l.why==='갈림길'&&z.why==='갈림길'&&z.a<=l.b+1&&z.a>l.a+20&&P.S[l.b]-P.S[z.a]<(P.JOIN??1.7))l.b=z.a-2;if(l&&z.a<=l.b+1)"]])   // 두 갈림길이 살짝(1.7 m) 겹친다고 35 m를 통째로 잡지 않게 · 긴 차 둘이 코를 맞댄 칸: 11 cm 씩 남게
  if(d.src.includes(a))d.src=d.src.replace(a,()=>b);else if(!d.src.includes(b))throw Error(n+' 줄을 못 찾음')

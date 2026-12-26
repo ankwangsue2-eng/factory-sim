@@ -1,0 +1,208 @@
+[
+{
+"층": "2F",
+"이름": "01색",
+"고름": "a.role==='guest'&&a.goal&&a.carry6?.some(q=>q.kind==='A11_shoulder')&&s.active.filter(b=>b.f===a.f&&b.carry6?.length&&Math.hypot(b.rx-a.rx,b.ry-a.ry)<5).length>=6",
+"폭": 13,
+"따라": 0
+},
+{
+"층": "2F",
+"이름": "02그림자",
+"고름": "a.role==='guest'&&a.goal&&a.walk>.9&&s.active.every(b=>b===a||b.f!==a.f||Math.hypot(b.rx-a.rx,b.ry-a.ry)>1.6)",
+"폭": 4
+},
+{
+"층": "2F",
+"이름": "06봉투",
+"고름": "a.state==='bag'&&a.due-s.clock<1.6&&a.carry6?.filter(q=>q.how==='hand').length===1",
+"폭": 4.6
+},
+{
+"층": "2F",
+"이름": "08직원옷",
+"고름": "a.role==='server'&&!a.goal&&s.clock>22",
+"폭": 5
+},
+{
+"층": "2F",
+"이름": "13외투",
+"고름": "a.state==='pay'&&a.due-s.clock<4&&a.carry6?.some(q=>q.how==='forearm')",
+"폭": 4.6
+},
+{
+"층": "3F",
+"이름": "01색",
+"고름": "a.role==='guest'&&a.goal&&a.carry6?.some(q=>q.kind==='A11_shoulder')&&s.active.filter(b=>b.f===a.f&&b.carry6?.length&&Math.hypot(b.rx-a.rx,b.ry-a.ry)<5).length>=6",
+"폭": 13,
+"따라": 0
+},
+{
+"층": "3F",
+"이름": "02그림자",
+"고름": "a.role==='guest'&&a.goal&&a.walk>.9&&s.active.every(b=>b===a||b.f!==a.f||Math.hypot(b.rx-a.rx,b.ry-a.ry)>1.6)",
+"폭": 4
+},
+{
+"층": "3F",
+"이름": "06봉투",
+"고름": "a.state==='bag'&&a.due-s.clock<1.6&&a.carry6?.filter(q=>q.how==='hand').length===1",
+"폭": 4.6
+},
+{
+"층": "3F",
+"이름": "08직원옷",
+"고름": "a.role==='server'&&!a.goal&&s.clock>22",
+"폭": 5
+},
+{
+"층": "3F",
+"이름": "13외투",
+"고름": "a.state==='pay'&&a.due-s.clock<4&&a.carry6?.some(q=>q.how==='forearm')",
+"폭": 4.6
+},
+{
+"층": "4F",
+"이름": "01색",
+"고름": "a.role==='guest'&&a.goal&&a.carry6?.some(q=>q.kind==='A11_shoulder')&&s.active.filter(b=>b.f===a.f&&b.carry6?.length&&Math.hypot(b.rx-a.rx,b.ry-a.ry)<5).length>=6",
+"폭": 13,
+"따라": 0
+},
+{
+"층": "4F",
+"이름": "02그림자",
+"고름": "a.role==='guest'&&a.goal&&a.walk>.9&&s.active.every(b=>b===a||b.f!==a.f||Math.hypot(b.rx-a.rx,b.ry-a.ry)>1.6)",
+"폭": 4
+},
+{
+"층": "4F",
+"이름": "06봉투",
+"고름": "a.state==='bag'&&a.due-s.clock<1.6&&a.carry6?.filter(q=>q.how==='hand').length===1",
+"폭": 4.6
+},
+{
+"층": "4F",
+"이름": "08직원옷",
+"고름": "a.role==='server'&&!a.goal&&s.clock>22",
+"폭": 5
+},
+{
+"층": "4F",
+"이름": "13외투",
+"고름": "a.state==='pay'&&a.due-s.clock<4&&a.carry6?.some(q=>q.how==='forearm')",
+"폭": 4.6
+},
+{
+"층": "5F",
+"이름": "01색",
+"고름": "a.role==='guest'&&a.goal&&a.carry6?.some(q=>q.kind==='A11_shoulder')&&s.active.filter(b=>b.f===a.f&&b.carry6?.length&&Math.hypot(b.rx-a.rx,b.ry-a.ry)<5).length>=6",
+"폭": 13,
+"따라": 0
+},
+{
+"층": "5F",
+"이름": "02그림자",
+"고름": "a.role==='guest'&&a.goal&&a.walk>.9&&s.active.every(b=>b===a||b.f!==a.f||Math.hypot(b.rx-a.rx,b.ry-a.ry)>1.6)",
+"폭": 4
+},
+{
+"층": "5F",
+"이름": "06봉투",
+"고름": "a.state==='bag'&&a.due-s.clock<1.6&&a.carry6?.filter(q=>q.how==='hand').length===1",
+"폭": 4.6
+},
+{
+"층": "5F",
+"이름": "08직원옷",
+"고름": "a.role==='server'&&!a.goal&&s.clock>22",
+"폭": 5
+},
+{
+"층": "5F",
+"이름": "13외투",
+"고름": "a.state==='pay'&&a.due-s.clock<4&&a.carry6?.some(q=>q.how==='forearm')",
+"폭": 4.6
+},
+{
+"층": "6F",
+"이름": "01색",
+"고름": "a.role==='guest'&&a.goal&&a.carry6?.some(q=>q.kind==='A11_shoulder')&&s.active.filter(b=>b.f===a.f&&b.carry6?.length&&Math.hypot(b.rx-a.rx,b.ry-a.ry)<5).length>=6",
+"폭": 13,
+"따라": 0
+},
+{
+"층": "6F",
+"이름": "02그림자",
+"고름": "a.role==='guest'&&a.goal&&a.walk>.9&&s.active.every(b=>b===a||b.f!==a.f||Math.hypot(b.rx-a.rx,b.ry-a.ry)>1.6)",
+"폭": 4
+},
+{
+"층": "6F",
+"이름": "06봉투",
+"고름": "a.state==='bag'&&a.due-s.clock<1.6&&a.carry6?.filter(q=>q.how==='hand').length===1",
+"폭": 4.6
+},
+{
+"층": "6F",
+"이름": "08직원옷",
+"고름": "a.role==='server'&&!a.goal&&s.clock>22",
+"폭": 5
+},
+{
+"층": "6F",
+"이름": "13외투",
+"고름": "a.state==='pay'&&a.due-s.clock<4&&a.carry6?.some(q=>q.how==='forearm')",
+"폭": 4.6
+},
+{
+"층": "1F",
+"이름": "03상담",
+"고름": "a.state==='consult'&&a.due-s.clock>4",
+"폭": 5
+},
+{
+"층": "1F",
+"이름": "03쇼룸",
+"고름": "a.state==='sit'&&a.ry<-38&&Math.abs(a.rx-302)<8",
+"폭": 7
+},
+{
+"층": "1F",
+"이름": "06건네기",
+"고름": "a.role==='guest'&&a.state==='act'&&a.after6==='giveBag'&&a.due-s.clock<3.4",
+"폭": 4.6
+},
+{
+"층": "1F",
+"이름": "13외투",
+"고름": "a.state==='pay'&&a.due-s.clock<4&&a.carry6?.some(q=>q.how==='forearm')",
+"폭": 4.6
+},
+{
+"층": "1F",
+"이름": "01일행",
+"고름": "a.role==='guest'&&a.goal&&s.active.filter(b=>b.f===a.f&&b.carry6?.length&&Math.hypot(b.rx-a.rx,b.ry-a.ry)<5).length>=5",
+"폭": 11,
+"따라": 0
+},
+{
+"층": "B1",
+"이름": "01색",
+"고름": "a.role==='guest'&&a.goal&&s.active.filter(b=>b.f===a.f&&b.carry6?.length&&Math.hypot(b.rx-a.rx,b.ry-a.ry)<5).length>=6",
+"폭": 11,
+"따라": 0
+},
+{
+"층": "B1",
+"이름": "06봉투",
+"고름": "a.state==='bag'&&a.due-s.clock<1.6",
+"폭": 4.6
+},
+{
+"층": "7F",
+"이름": "01색",
+"고름": "a.role==='guest'&&a.goal&&s.active.filter(b=>b.f===a.f&&b.carry6?.length&&Math.hypot(b.rx-a.rx,b.ry-a.ry)<5).length>=5",
+"폭": 11,
+"따라": 0
+}
+]
