@@ -139,7 +139,7 @@ const SACK7=[0xf1ece2,0x26272b,0x6e1f2c,0x25375a,0xb38d55,0xdcb9b6,0x31503f,0x8f
 const sackOf=id=>{let h=7;for(const c of String(id))h=h*31+c.charCodeAt(0)>>>0;return [...LIN7(SACK7[h%SACK7.length]),0]}
 function newBag6(a,floor,ground){
  const s=a.s,u=k=>sense6(a,Math.round((a.seed||0)*1000)+(a.buys6=(a.buys6||0)+1),760+k),took=s?.takeout,L=a.carry6||[]
- const sides=[-1,1].filter(d=>!full6(a,d)&&!L.some(q=>q.strap&&q.side===d)),side=sides.sort((p,q)=>bags6(a,p)-bags6(a,q))[0]??(full6(a,1)?-1:1),n=Math.min(3,bags6(a,side))
+ const load=d=>bags6(a,d)+(L.some(q=>q.strap&&q.side===d)?.5:0)/* 가방끈 잡은 손은 놓고 받을 수 있음(가방은 어깨에 그대로) */,sides=[-1,1].filter(d=>!full6(a,d)),side=sides.sort((p,q)=>load(p)-load(q))[0]??(full6(a,1)?-1:1),n=Math.min(3,bags6(a,side))
  if(took)return {kind:u(1)<.5?'A08_iced':'A07_coffee',how:'cup',side}
  const title=s?.title||'',kind=floor==='B1'?(/CRÉMOLLE|밀결|보드레/.test(title)?'A05_cake':/CAVELIAN/.test(title)?'A06_wine':'A03_grocery'):u(1)<.55?'A01_paper_large':'A02_paper_small'
  return {kind,how:'hand',side,floor:ground,turn:(u(2)-.5)*.3,n:n||undefined,tint:/^A0[12]/.test(kind)?sackOf(floor+(s?.room??s?.id)):undefined}
