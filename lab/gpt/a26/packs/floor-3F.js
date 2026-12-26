@@ -253,8 +253,8 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
   let tick=0;
   // For a given cell its centre of mass follows the underlying cloth, leather or metal.
   // The same endpoint is used on either side of a transition, including UV seam vertices.
-  function reduce(g,dist,channel){
-   let count=0;const scale=1/dist;tick++;
+  function reduce(g,dist,channel,unit26=dist){
+   let count=0;const scale=1/dist,out26=78/unit26;tick++;
    const x=g.p0.x,y=g.p0.y,z=g.p0.z;
    for(let j=0;j<g.nv;j++){
     let i=(g.v+j)*3,dx=pos[i]-x,dy=pos[i+1]-y,dz=pos[i+2]-z;
@@ -275,7 +275,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    }
    for(let j=0;j<g.nv;j++){
     const p=parent[j],i=(g.v+j)*3,k=i*2+channel;
-    delta[k]=Math.round((accum[p]-pos[i])*78*scale);delta[k+1]=Math.round((accum[p+1]-pos[i+1])*78*scale);delta[k+2]=Math.round((accum[p+2]-pos[i+2])*78*scale)
+    delta[k]=Math.round((accum[p]-pos[i])*out26);delta[k+1]=Math.round((accum[p+1]-pos[i+1])*out26);delta[k+2]=Math.round((accum[p+2]-pos[i+2])*out26)
    }
   }
   // A few flat trims in 3F have no closed triangle after the widest merge.
@@ -292,12 +292,21 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
     reduce(g,a,0);
     // Drop a triangle only if its vertices have actually merged. If it ever
     // projects again on zoom-in the original triangle is already available.
-    let m=0;const q=new Uint16Array(g.len);
+    let m=0;const q=new Uint16Array(g.len),same=new Map();
+    const pick26=()=>{
     for(let j=g.off,end=g.off+g.len;j<end;j+=3){
      let i=source[j],l=source[j+1],h=source[j+2];
      if(parent[i]===parent[l]||parent[l]===parent[h]||parent[i]===parent[h])continue;
+     // 줄인 뒤 똑같은 자리에 겹친 세모(얇은 물건의 윗면·아랫면)는 나중 것 하나만: 보이는 것은 그대로
+     const A=parent[i]/4,B=parent[l]/4,D=parent[h]/4,lo=min(A,B,D),hi=max(A,B,D),K=(lo*65536+(A+B+D-lo-hi))*65536+hi,o=same.get(K);
+     if(o!==undefined){q[o]=i;q[o+1]=l;q[o+2]=h;continue}
+     same.set(K,m);
      q[m++]=i;q[m++]=l;q[m++]=h
     }
+    };
+    pick26();
+    // 한 칸보다 작은 물건: 원래 모양 통째로 보내지 않고, 제 크기에 맞는 더 잔 칸으로 줄임(점 하나 안쪽 차이)
+    for(let e=a/2;!m&&e>.003;e/=2){reduce(g,e,0,a);pick26();if(m&&b)reduce(g,e,3,b)}
     if(!m){
      // Protect very small keepsakes even when all their corners share a cell.
      g.indices=null;delta.fill(0,g.v*6,(g.v+g.nv)*6)
@@ -307,7 +316,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
   }
   return function(span,fr,pr,used,ortho){
    const height=max(700,min(940,window.innerHeight||900)),ppm=height/span;
-   const radius=ortho?span/height*1.72*max(0,min(1,(span-7)/10)):0;
+   const radius=ortho?span/height*(1.72+.2*max(0,min(1,(span-45)/10)))*max(0,min(1,(span-7)/10)):0;
    let lv=0;
    while(lv<unit.length-2&&unit[lv+1]<=radius)lv++;
    const a=unit[lv],b=unit[lv+1];

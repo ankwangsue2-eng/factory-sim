@@ -17,7 +17,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  let lastFloor='',level=0
  scene.add(batch.mesh);if(props){scene.add(props.mesh);props.ground=ground};if(foods)scene.add(foods.mesh);GROUND6=ground
  const ready=Promise.resolve().then(()=>{
-    sim=simulation(D,P,count,seed,false,lift,bodies,{touch,can:s=>!view||view.can(s),carry,food:hall,ext:store?.ext})
+    sim=simulation(D,P,count,seed,false,lift,bodies,{touch,can:s=>!view||view.can(s),food:hall,carry,ext:store?.ext,play:batch.models?{start:(...v)=>globalThis.PLAY6.start(...v)}:null})
     publicList=sim.roster.map(a=>({id:a.id,role:a.role,shop:a.shop||null,get floor(){return a.floor},get state(){return a.state},get x(){return a.f===sim.frames[floor]?a.rx:null},get z(){return a.f===sim.frames[floor]?a.ry:null}}))
     sim.advance(0)
     routeWarmup(sim)

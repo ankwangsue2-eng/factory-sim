@@ -7,10 +7,12 @@ const body=path.join(root,'lab/people/body/staff6.js')
 if(process.argv[2]&&!process.argv[2].startsWith('--')){
  fs.copyFileSync(path.join(process.argv[2],'staff6.js'),body)
  const w={};new Function('window',fs.readFileSync(path.join(process.argv[2],'staff6_data.js'),'utf8'))(w)
- const D=w.STAFF6_DATA,guests=Object.keys(D.models).filter(k=>D.models[k].sex),keep=['cook','cinema','desk','brand','office',...guests],bin=Buffer.from(D.bin,'base64'),parts=[];let at=0
+ const D=w.STAFF6_DATA,guests=Object.keys(D.models).filter(k=>D.models[k].sex),keep=Object.keys(D.models),bin=Buffer.from(D.bin,'base64'),parts=[];let at=0
  const models={};keep.forEach((k,i)=>{const m=models[k]=JSON.parse(JSON.stringify(D.models[k]));for(const l of m.lods)for(const b in l.b){const [o,n]=l.b[b];parts.push(bin.subarray(o,o+n));l.b[b]=[at,n];at+=n}})
  const out='/* 사람 몸 자료 — tools/people_build.cjs 가 staff6_data.js 에서 쓰는 몸만 골라 만듦 */\nwindow.STAFF6_DATA='+JSON.stringify({...D,models,bin:Buffer.concat(parts).toString('base64')})+';\n'
  fs.writeFileSync(pk('people-body.js'),out);console.log('몸',keep.join(' '),kb(out))
+ // 가까이서 볼 때만 하나씩 받는 큰 몸
+ const near=path.join(process.argv[2],'near');if(fs.existsSync(near))for(const f of fs.readdirSync(near).filter(f=>/^people-near-\w+\.js$/.test(f)))fs.copyFileSync(path.join(near,f),pk(f))
 }
 // 물건 자료: 드는 물건 한 묶음 + 층마다 손 닿는 자리(tools/people_touch.cjs 결과 폴더를 --touch 로 주면 새로 만듦)
 fs.copyFileSync(path.join(root,'lab/people/props/props6_data.js'),pk('people-props.js'));fs.copyFileSync(path.join(root,'lab/people/props/foods6_data.js'),pk('people-food.js'))
@@ -37,6 +39,9 @@ fit("m.defines.ROWS=W.toFixed(1);","m.defines.ROWS=W.toFixed(1);if(typeof PROPS6
 staff=staff.replace(/gl_FragColor=vec4\(mix\(c\*12\.92,.*?,1\.\);/,m=>'${LINEAR6?"gl_FragColor=vec4(c,1.);":`'+m+'`}')
 if(!/LINEAR6\?/.test(staff))throw Error('몸 색 줄을 못 찾음')
 fit("max:W,mode:'normal'","max:W,cap:W,mode:'normal'")
+// 층을 떠날 때 몸 그림·모양을 모두 버림(원본에는 버리는 함수가 없음)
+fit("const batch={herd,","function kill6(){if(window.PLAY6===PLAY6){PLAY6.live.clear();window.PLAY6=null}if(window.STAFF6_CFG===cfg)window.STAFF6_CFG=null/* 옵션 속 함수가 엔진 전체를 붙잡고 있었음 */;old.dispose?.();const X=new Set();group.traverse(m=>{if(m.geometry)X.add(m.geometry);for(const t of [].concat(m.material||[])){X.add(t);for(const k in t.uniforms||{}){const v=t.uniforms[k].value;if(v&&v.isTexture)X.add(v)}}});for(const id in M){const m=M[id];if(m.u?.map?.value)X.add(m.u.map.value);if(m.small)X.add(m.small);delete M[id]}for(const x of X)x.dispose();group.clear()}\n const batch={dispose:kill6,herd,")
+fit("const multi6=(()=>{try{return","const multi6=window.MULTI6??=(()=>{try{return")
 // 물건 만지기·드는 물건(다른 담당이 만든 부품, 원본 그대로 + 색 줄만)
 const plain=n=>src(n).replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,''),reach=plain('reach'),touch=['touch','things','moving','hands','store6','push','foods6','foodhall'].filter(n=>fs.existsSync(path.join(root,'lab/people/src',n+'.js'))).map(plain).join('\n')
 let props=plain('props6');{const n=props.length;props=props.replace(/gl_FragColor=vec4\(mix\(c\*12\.92,(.*?)step\(\.0031308,c\)\),/,(m,x)=>'gl_FragColor=vec4(${LINEAR6?"c":`mix(c*12.92,'+x+'step(.0031308,c))`},');if(props.length===n)throw Error('물건 색 줄을 못 찾음')}
