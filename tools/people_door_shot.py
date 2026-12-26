@@ -1,0 +1,31 @@
+"""문을 여닫는 순간을 연속으로 찍음: python3 tools/people_door_shot.py <나올 폴더> <층> "<이름>:<문 이름이나 card>:<꺾음>:<높이각>:<화면 높이>:<a|b|c>,..." [포트 8977]
+  a = 자동문이 막 열릴 때부터 0.3초마다 6장 · b = 직원이 카드문 앞에 섰을 때부터 0.6초마다 9장 · c = 카드문이 다 열린 때부터 0.6초마다 9장. 크롬은 CHROME_EXE, 문 이름은 lab/people/floors/<층>.json 의 F.doors[].live(없으면 번호)"""
+import sys,time,os,io,json,math
+from PIL import Image
+from playwright.sync_api import sync_playwright
+out,fl,jobs=sys.argv[1:4];port=sys.argv[4] if len(sys.argv)>4 else '8977';os.makedirs(out,exist_ok=True);bad=[]
+DO=json.load(open(os.path.join(os.path.dirname(__file__),'../lab/people/floors/'+fl+'.json')))['F']['doors']
+C={'a':'q.goal&&q.v>0&&q.v<.2','b':"q.user&&q.user.state==='xWay'&&q.user.hands7&&q.user.slide7!==true",'c':"q.user&&q.th.some(v=>v>1.5)&&q.user.state==='xWay'"}
+P=lambda *a:print(*a,flush=True)
+JS='''()=>{window.E7=()=>People6.live;paused=true;window.step7=dt=>{for(let t=0;t<dt-1e-6;t+=.05)Life20.advance(Math.min(.05,dt-t))};
+window.look7=(x,z,a,e,h)=>{const q=readPose();q[0]=x;q[2]=z;q[3]=a;q[4]=e;q[5]=h;finishInertia();armed=false;view=-2;setPose(q);dirty=true};
+window.way7=(i,c)=>{const W=E7().sim.ways,q=W.all.find(q=>q.i===i);window.Q7=q;window.U7=null;const F=new Function('q','W','S','return '+c);for(let t=0;t<16000;t++){if(F(q,W,E7().sim))return [q.x,q.z,q.n,E7().sim.clock];Life20.advance(.05)}return null}}'''
+with sync_playwright() as w:
+  b=w.chromium.launch(executable_path=os.environ.get('CHROME_EXE'),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
+  p=b.new_page(viewport={'width':480,'height':480},device_scale_factor=1.5);p.set_default_timeout(300000)
+  p.on('pageerror',lambda e:P('!! JS',str(e)[:300]));p.on('console',lambda m:P('!!',m.type,m.text[:400]) if m.type in('error','warning') and 'GPU stall' not in m.text and 'Canvas2D' not in m.text else None)
+  t=time.time();p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)')
+  p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}');p.evaluate("async f=>{await enterFloor(f)}",fl)
+  p.evaluate('async()=>{for(let i=0;i<1800&&!People6?.live?.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2500);P(fl,'열림',round(time.time()-t),'초');p.evaluate(JS);p.evaluate('()=>step7(3)')
+  P('문짝 부품',p.evaluate('()=>{const w=E7().sim.ways;return [!!w,!!w?.view,w?.all.length]}'))
+  for j in jobs.split(','):
+    n,i,off,el,h,c=j.split(':');i=next(q['i'] for q in DO if i in(q['kind'],q.get('live'),str(q['i'])));r=p.evaluate('a=>way7(...a)',[i,C[c]]);P(n,r)
+    if not r:bad.append(n);continue
+    x,z,N,_=r;p.evaluate('a=>look7(...a)',[x,z,math.atan2(N[0],N[1])+float(off),float(el),float(h)]);m=6 if c=='a' else 9;S=Image.new('RGB',(1500,500*(m//3)))
+    for k in range(m):
+      p.evaluate('()=>{dirty=true}');p.wait_for_timeout(500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(250);S.paste(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB').resize((500,500)),(k%3*500,k//3*500))
+      P('  ',k,p.evaluate('()=>{const q=Q7,w=E7().sim.ways;const a=window.U7??=q.user;return [a&&[((a.rx-q.x)*q.u[0]+(a.ry-q.z)*q.u[1]).toFixed(2),((a.rx-q.x)*q.n[0]+(a.ry-q.z)*q.n[1]).toFixed(2),a.state],q.v.toFixed(2),q.th.map(v=>+v.toFixed(2)),E7().sim.clock.toFixed(1)]}'))
+      p.evaluate('d=>step7(d)',.3 if c=='a' else .6)
+    S.save(f'{out}/{fl}_문_{n}.jpg',quality=86)
+  b.close()
+P('못 찾음',bad);sys.exit(1 if bad else 0)

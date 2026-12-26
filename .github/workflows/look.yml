@@ -1,0 +1,51 @@
+name: 잠깐 보기 (직원용)
+# 직원이 크롬 차례를 기다리지 않게: tools/look.txt 에 명령을 한 줄씩 적고 look/<이름>-<번호> 가지로 올리면, 줄마다 컴퓨터 한 대가 동시에 돌려 look-out/<이름>-<번호> 가지에 결과를 올림. 결과는 out/ 폴더에 쓰기.
+on:
+  push:
+    branches: ['look/**']
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    outputs: {lines: '${{ steps.a.outputs.lines }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "tools"}
+      - id: a
+        run: echo "lines=$(grep -vE '^\s*(#|$)' tools/look.txt | head -16 | jq -R . | jq -sc .)" >> "$GITHUB_OUTPUT"
+  run:
+    needs: list
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix: {line: '${{ fromJSON(needs.list.outputs.lines) }}'}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q playwright pillow && (sudo apt-get update -qq; sudo apt-get install -y -qq fonts-noto-cjk) >/dev/null 2>&1 || true
+      - env: {LINE: '${{ matrix.line }}', K: '${{ strategy.job-index }}'}
+        run: |
+          mkdir -p out; (cd lab/gpt && python3 -m http.server 8977 >/dev/null 2>&1 &)
+          sleep 1; export CHROME_EXE=$(command -v google-chrome)
+          set -o pipefail; bash -c "$LINE" 2>&1 | tee "out/줄$K.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'l-${{ strategy.job-index }}', path: out, retention-days: 2}
+  gather:
+    needs: run
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: all, merge-multiple: true}
+      - env: {T: '${{ github.token }}', B: '${{ github.ref_name }}'}
+        run: |
+          cd all && git init -q && git checkout -q -b out && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "보기 결과 ${{ github.sha }}"
+          git push -q "https://x-access-token:$T@github.com/${{ github.repository }}" "HEAD:refs/heads/look-out/${B#look/}"

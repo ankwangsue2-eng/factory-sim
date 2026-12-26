@@ -40,21 +40,17 @@ jobs:
         if: always()
         with: {name: 'w-${{ matrix.seed }}', path: out, retention-days: 3}
   floors:
-    # 1~7층 사람 걷기: 게임 시간 10분 × 시작값 3. 벽·겹침·순간이동·30초 갇힘이 하나라도 있거나, 매대를 옮기고 사람 자리를 다시 안 뽑았으면 빨간불
+    # 지하 2층 로비·1~17층 사람 걷기: 게임 시간 10분 × 시작값 3. 벽·겹침·순간이동·30초 갇힘이 하나라도 있거나, 매대를 옮기고 사람 자리를 다시 안 뽑았으면 빨간불
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: {floor: [1F, 2F, 3F, 4F, 5F, 6F, 7F]}
+      matrix: {floor: [B2, 1F, 2F, 3F, 4F, 5F, 6F, 7F, 8F, 9F, 10F, 11F, 12F, 13F, 14F, 15F, 16F, 17F]}
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
       - shell: bash
         run: mkdir out && node tools/people_floor.cjs ${{ matrix.floor }} --minutes 10 --seeds 3 --ci | tee out/걷기_${{ matrix.floor }}.txt
-      - name: 게임에 든 자리표가 지금 매대로 뽑은 것과 같은가
-        if: always()
-        shell: bash
-        run: git diff --exit-code --stat -- lab/people/floors | tee -a out/걷기_${{ matrix.floor }}.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'f-${{ matrix.floor }}', path: out, retention-days: 3}

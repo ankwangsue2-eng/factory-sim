@@ -23,13 +23,101 @@ function createCarts6(o){
  const place=(k,x,z,yaw)=>{k.x=k.px=x;k.z=k.pz=z;k.yaw=k.pyaw=yaw;Object.assign(k.obj,{x,z,yaw,y:G})}
  // ───── 붙잡기·놓기
  function hold(a,k){// 사람이 손잡이 뒤에 서 있음 → 카트를 잡음
-  k.bx=k.bpx=a.x;k.bz=k.bpz=a.y;k.yaw=k.pyaw=atan2(k.x-a.x,k.z-a.y);k.ease=0;k.px=k.x;k.pz=k.z
+  k.bx=k.bpx=a.x;k.bz=k.bpz=a.y;k.yaw=k.pyaw=atan2(k.x-a.x,k.z-a.y);k.trail30=[];k.anchor30=null;k.undo30=0;k.remain31=k.phase31=0;k.ease=0;k.px=k.x;k.pz=k.z
   a.park7=null;a.cart7=k;k.by=k.own=a;a.x=a.px=k.x;a.y=a.py=k.z;a.a=a.pa=k.yaw;a.route7={move:mover};a.speed7??=a.speed;a.speed=min(a.speed7,cfg.cartSpeed);a.lane7=a.lane6;a.lane6=0;nav.insert(a);ghosts(k,a);a.own7=null;a.field=null}
  api.leave=a=>{const k=a.cart7;if(!k)return;a.cart7=null;a.park7=k;k.by=null;a.x=a.px=k.bx;a.y=a.py=k.bz;a.a=a.pa=k.yaw;a.route7=null;a.speed=a.speed7??a.speed;a.lane6=a.lane7;a.field=null;nav.insert(a);k.px=k.x;k.pz=k.z;k.pyaw=k.yaw;k.ease=now()+.6;ghosts(k,null);a.own7=null;if(a.hold6)a.hold6=null}
  const NUDGE=[[0,0],[-.055,0],[0,.055],[0,-.055],[.055,0],[-.045,.045],[-.045,-.045],[.045,.045],[.045,-.045]]
+ // 카트가 22초 동안 같은 반경 안에서 재탐색만 할 때. 기존에 지나온
+ // 궤도가 이미 막혔다면 손잡이도 함께 옮길 수 있는 짧은 우회로를 찾는다.
+ // 여섯 방향씩 검사한다. 이동 때는 매번 현재 이웃과 다시 대조한다.
+ function clear31(a,k,x,z,w){
+   const bx=x-sin(w)*L,bz=z-cos(w)*L
+   return nav.free(x,z,.271)&&nav.free(bx,bz,.225)&&rect(x,z,w)&&
+     !nav.near(x,z,a,.512)&&!nav.near(bx,bz,a,.515)&&!mates(a,x,z,w,bx,bz)
+ }
+ function yield31(a,k){
+   if(!k.remain31){
+     let best=0
+     const start=k.phase31||0
+     k.phase31=(start+1)%4
+     for(let j=start;j<24;j+=4){
+       const angle=j*PI/12,dx=.065*sin(angle),dz=.065*cos(angle)
+       for(let h=-1;h<=1;h++){
+         const w=arcOf(k.yaw+h*.065)
+         if(!clear31(a,k,k.x+dx/2,k.z+dz/2,k.yaw+h*.0325))continue
+         for(let m=1;m<=14;m++){
+           if(!clear31(a,k,k.x+dx*m,k.z+dz*m,w))break
+           const score=m-.2*abs(h)+.09*abs(cos(angle-w))
+           if(score>best){best=score;k.dx31=dx;k.dz31=dz;k.w31=w;k.remain31=m}
+         }
+       }
+     }
+     if(!best)return false
+   }
+   const x=k.x+k.dx31,z=k.z+k.dz31,w=k.w31
+   if(!clear31(a,k,x,z,w)){k.remain31=0;return false}
+   k.remain31--;k.undo30=0;k.back29=0;k.spin7=0
+   k.x=a.x=x;k.z=a.y=z;k.bx=x-sin(w)*L;k.bz=z-cos(w)*L;k.yaw=a.a=w
+   nav.insert(a);ghosts(k,a);a.via=null;a.frozen=0
+   stat.yield31=(stat.yield31||0)+1
+   return true
+ }
  function mover(a){const k=a.cart7;if(hypot(k.x-a.x,k.z-a.y)>1e-6){stat.off=(stat.off||0)+1;stat.offAt=[a.id,a.state,+(k.x-a.x).toFixed(2),+(k.z-a.y).toFixed(2)];a.x=k.x;a.y=k.z;nav.insert(a)}
 if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='xLook'&&hypot(c.x-a.x,c.y-a.y)<1.3&&c.act7&&S.time<c.act7.T.end-.6&&c.act7.T.grab<S.time){c.act7.T.end=c.act7.T.drop=S.time;c.flee7=[a.x,a.y]}} // 앞줄 맞추던 직원이 길을 비켜 줌
   const ox=a.x,oy=a.y,oa=a.a,fz=a.frozen;k.t7=S.time;k.px=k.x;k.pz=k.z;k.pyaw=k.yaw;k.bpx=k.bx;k.bpz=k.bz
+  // 회전할 곳이 없는 막다른 틈. 최근 통과한 자세를 거꾸로 한 걸음씩 따른다.
+  // 장부·목적지·정체 판정에는 손대지 않는다. 뒤에 새로 사람이 들어오면 멈춘다.
+  const path=k.trail30,prev=path[path.length-1],anchor=k.anchor30
+  if(!anchor||hypot(ox-anchor.x,oy-anchor.z)>.39)k.anchor30={x:ox,z:oy,t:S.time}
+  else if(!k.undo30&&S.time-anchor.t>=18&&path.length){
+    let j=path.length-1
+    while(j>0&&hypot(ox-path[j].x,oy-path[j].z)<1.08)j--
+    k.undo30=path.length-j;k.back29=0
+    stat.retrace=(stat.retrace||0)+1
+  }
+  if((k.remain31||anchor===k.anchor30&&S.time-anchor.t>=22)&&yield31(a,k))return false
+  if(k.undo30&&prev){
+    const {x,z,yaw,bx,bz}=prev
+    if(hypot(ox-x,oy-z)<.18&&hypot(k.bx-bx,k.bz-bz)<.21&&abs(arcOf(yaw-k.yaw))<.34&&
+       nav.free(x,z,.272)&&nav.free(bx,bz,.225)&&rect(x,z,yaw)&&!mates(a,x,z,yaw,bx,bz)){
+      a.x=k.x=x;a.y=k.z=z;k.bx=bx;k.bz=bz;k.yaw=a.a=yaw;nav.insert(a);ghosts(k,a)
+      path.pop();k.undo30--;a.frozen=a.blocked=0;a.via=null;k.spin7=0
+      return false
+    }
+    k.undo30=0;k.back29=16
+  }
+  if(!prev||hypot(ox-prev.x,oy-prev.z)>.002||abs(arcOf(k.yaw-prev.yaw))>.005){
+    // 제자리에서 앞뒤로 되풀이한 부분은 버려 실제 통과한 길을 남긴다.
+    let j=path.length-2
+    for(;j>=max(0,path.length-32);j--){
+      const q=path[j]
+      if(abs(q.x-ox)<.012&&abs(q.z-oy)<.012&&abs(arcOf(q.yaw-k.yaw))<.015){path.length=j;break}
+    }
+    if(path.length>=128)path.shift()
+    path.push({x:ox,z:oy,yaw:k.yaw,bx:k.bx,bz:k.bz})
+  }
+  // 막힌 카트는 충돌 검사를 유지한 채 전후·옆 중 여유가 긴 쪽으로 짧게 비킨다.
+  if(k.back29>0){
+    if(k.back29===16){
+      let best=0
+      for(let j=0;j<16;j++){
+        const r=k.yaw+PI+j*PI/8,dx=.065*sin(r),dz=.065*cos(r)
+        for(let i=1;i<=16;i++){
+          const x=k.x+dx*i,z=k.z+dz*i,bx=k.bx+dx*i,bz=k.bz+dz*i
+          if(!nav.free(x,z,.29)||!bodyOk(bx,bz)||!rect(x,z,k.yaw)||mates(a,x,z,k.yaw,bx,bz))break
+          if(i>best){best=i;k.dx29=dx;k.dz29=dz}
+        }
+      }
+      k.back29=best
+    }
+    if(k.back29>0){
+      const x=k.x+k.dx29,z=k.z+k.dz29,bx=k.bx+k.dx29,bz=k.bz+k.dz29
+      if(nav.free(x,z,.29)&&bodyOk(bx,bz)&&rect(x,z,k.yaw)&&!mates(a,x,z,k.yaw,bx,bz)){
+        k.back29--;step(a,k,bx,bz);a.frozen=0;a.via=null;return false
+      }
+      k.back29=0
+    }
+  }
   if(!nav.free(a.x,a.y,.27)&&unstick(a,k)){stat.stuck++;return false}
   let there=false;try{there=R.move(a)}catch(e){// 좁은 데 끼어 길 칸을 못 찾음: 가까운 넓은 자리로 조금씩
    stat.stuck++;if(!unstick(a,k))a.frozen=fz+.125;return false}
@@ -90,6 +178,16 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
  function* slide(a,to,v){let n=0;const was=a.slide7;a.slide7=true
   auto(a,()=>{const k=a.cart7,x=k?k.bx:a.x,z=k?k.bz:a.y,d=hypot(to[0]-x,to[1]-z);if(d<1e-4)return true
    const s=min(d,abs(v)*.125),ux=(to[0]-x)/d,uz=(to[1]-z)/d,nx=x+ux*s,nz=z+uz*s,q=k&&v>0?L+.25:.2,who=nav.near(x+ux*q,z+uz*q,a,.50);if(who&&!who.still7&&n++<240)return false
+   // 보관대 안에서는 앞코만 보던 탓에, 뒤따르는 손잡이 쪽 사람이
+   // 일행의 안전 간격 안으로 들어가 양쪽 모두 다음 걸음을 못 찾았다.
+   // 그 한 걸음만 양보하고, 통로가 열린 뒤 같은 속도로 계속 민다.
+   if(k&&v>0){
+     const o=nav.near(nx,nz,a,.556)
+     if(o?.party29&&hypot(o.x-nx,o.y-nz)<hypot(o.x-x,o.y-z)){
+       o.escape29=atan2(o.x-nx,o.y-nz);o.evade29=o.stamp+4
+       return false
+     }
+   }
    if(k&&n<240)for(const g of [...k.g,a]){const o=nav.near(g.x+ux*s,g.y+uz*s,a,.525);if(o&&!o.still7&&!o.ghost&&hypot(o.x-g.x-ux*s,o.y-g.y-uz*s)<hypot(o.x-g.x,o.y-g.y)-1e-6){n++;return false}} // 옆에 선 사람이 지나갈 때까지 기다림
    step(a,k,nx,nz);return false});yield null;a.slide7=was}
  function* take(a){const r=a.row7;if(r.busy&&r.busy!==a){a.row7=null;a.trip=null;X.roam(a);return} // 누가 넣고 나오는 중이면 자리를 비켜 줌

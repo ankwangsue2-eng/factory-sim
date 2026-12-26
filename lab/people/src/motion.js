@@ -2,7 +2,8 @@
 // blocks the descending direction. Navigation and drawing never use screen pixels.
 const STEP=.125,bufferRadius=.537
 function routing(n){
- const {ids,X,Y,grid,deg,links,near,free,line,nearest}=n
+ const {ids,X,Y,grid,deg,links,near,free,line,nearest,busy31,offs31}=n
+ const small31=[0,.50,-.50],wide31=[0,.46,-.52,.92,-.99,1.43,-1.43,1.86,-1.92,2.33,-2.35,2.83,-2.86,3.14],radii31=[.16,.1,.04]
  const mark=new Uint32Array(n.N),parent=new Int32Array(n.N),stack=new Int32Array(1984)
  let stamp=0
  function anchor(p){
@@ -34,14 +35,16 @@ function routing(n){
   }
   if(a.blocked>=1.5&&best>base-1&&f[end]>0)end=escape
   if(end===start)return null
-  let nodes=[]
+  let nodes=a.detour31||(a.detour31=[]);nodes.length=0
   for(let j=end;j!==start;j=parent[j])nodes.push(j)
   return nodes
  }
  // 같은 걸음 안에서 먼저 움직인 사람과 엇갈리는 순간의 거리까지 봄(지나치며 스치는 것 막기)
  function passing(a,x,y){
   const h=n.bin(a.x,a.y)
-  for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q){
+  for(let bits=busy31[h];bits;bits&=bits-1){
+   const q=n.bins[h+offs31[31-Math.clz32(bits&-bits)]]
+   for(let ix=0;ix<q.length;ix++){const o=q[ix]
    if(o===a||o.master===a||dsq(o.x-x,o.y-y)>1)continue
    const now=o.stamp===a.stamp,u=a.x-(now?o.px:o.x),v=a.y-(now?o.py:o.y),dx=x-o.x-u,dy=y-o.y-v,t=clamp(-(u*dx+v*dy)/Math.max(1e-9,dx*dx+dy*dy))
    if(dsq(u+t*dx,v+t*dy)<.2626&&!((o.ghost||o.cart7||a.cart7)&&dsq(o.x-x,o.y-y)>dsq(u,v)))return o
@@ -57,12 +60,21 @@ function routing(n){
  const REACH=.34,TRAY=.42*.42
  function trays(a,x,y,w){
   const h=n.bin(x,y),sx=Math.sin(w)*REACH,sy=Math.cos(w)*REACH,ox=Math.sin(a.a)*REACH,oy=Math.cos(a.a)*REACH
-  for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q){
+  for(let bits=busy31[h];bits;bits&=bits-1){
+   const q=n.bins[h+offs31[31-Math.clz32(bits&-bits)]]
+   for(let ix=0;ix<q.length;ix++){const o=q[ix]
    if(o===a||o.master===a||!a.tray&&!o.tray||dsq(o.x-x,o.y-y)>1.4)continue
    if(a.tray){const d=dsq(x+sx-o.x,y+sy-o.y);if(d<TRAY&&d<dsq(a.x+ox-o.x,a.y+oy-o.y))return o}
    if(o.tray){const tx=o.x+Math.sin(o.a)*REACH,ty=o.y+Math.cos(o.a)*REACH,d=dsq(x-tx,y-ty);if(d<TRAY&&d<dsq(a.x-tx,a.y-ty))return o}
   }}
   return null
+ }
+ // 일어서서 옆 의자 뒤의 막힌 홈에 들어가면 같은 길을 계속 다시 찾게 된다.
+ // 출발 의자 80 cm 밖에서, 통로까지 닿던 선이 끊기는 한 걸음만 막는다.
+ function blind31(a,x,y){
+   const seat=a.exitChair
+   if(!(seat>=0)||n.tight(x,y,seat,.8)||ids[grid(x,y)]>=0||free(x,y,.265))return false
+   return nearest(x,y,1.25,seat,.21)<0&&nearest(a.x,a.y,1.25,seat,.21)>=0
  }
  // Doorway priority. If the straight path is blocked for a full second,
  // search behind as well as ahead and commit to a short sidestep.
@@ -91,15 +103,20 @@ function routing(n){
    let chair=a.chair,field=a.field||(a.field=n.flow(goal))
    let c=ids[grid(a.x,a.y)]
    // 의자 옆 0.9 m 안에서는 몸을 틀어 좁게 지나감
-   const slim=chair>=0&&(a.exitChair>=0||dist<.9||!free(a.x,a.y,.262,chair)),tight9=slim&&n.tight(a.x,a.y,chair,.5),R1=tight9?.178:slim?.212:.265,R2=tight9?.176:slim?.21:.261
+   const slim=chair>=0&&(a.exitChair>=0||dist<.9||!free(a.x,a.y,.262,chair)),tight9=slim&&n.tight(a.x,a.y,chair,.5);let R1=tight9?.178:slim?.212:.265,R2=tight9?.176:slim?.21:.261
+   // 물건에서 몇 mm 모자라게 선 때(의자에서 막 나옴 등): 그만큼 몸을 틀어 빠져나옴. 전에는 어느 쪽으로도 못 디뎌 그대로 굳었음
+   if(!slim&&!free(a.x,a.y,.265,chair)){R1=.252;R2=.251;if(!free(a.x,a.y,.252,chair)){R1=.215;R2=.213}}
+   if(slim&&!tight9&&!free(a.x,a.y,.212,chair)){const near6=n.tight(a.x,a.y,chair);R1=near6?.178:.206;R2=near6?.176:.206}
    if(!(c>=0))c=nearest(a.x,a.y,1.25,chair,slim?R2:0)
-   for(const r of [.16,.1,.04])if(c<0)c=nearest(a.x,a.y,1.6,chair,r)
+   if(c<0)for(const r of radii31)if(c<0)c=nearest(a.x,a.y,1.6,chair,r)
    // 격자 밖 작은 홈에 들어가 가장 가까운 길까지 곧은 줄이 막힌 때: 걸어 들어온 쪽으로 되돌아 나옴(자리를 옮겨 놓지 않음). 전에는 여기서 멈춰 그 층 사람이 모두 꺼졌음
    let reverse=false
    if(c<0){n.strays=(n.strays||0)+1;c=a.edge29??-1;if(c<0){let e=9;for(let i=0;i<n.N;i++){const d=dsq(X[i]-a.x,Y[i]-a.y);if(d<e){e=d;c=i}}}if(c<0){a.frozen+=STEP;a.blocked+=STEP;return false}reverse=true}else a.edge29=c
    let d=field[c]+Math.min(1,dist)
    if(d<a.best-.30){a.best=d;a.blocked=0}
    else a.blocked+=STEP
+   // 좁은 좌석에서 나가는 한 걸음도 도착점에서 다시 설 수 있어야 한다.
+   const standingRadius=(x,y)=>R1<.2&&!n.tight(x,y,chair)?a.f.p.upper?.212:.207:R1
    let b=0,high=Math.min(dist,a.speed*STEP),doDirect=dist<1.35&&line(a.x,a.y,g[0],g[1],tight9?.177:slim?.211:.258,chair)
    if(dist<.00001)return true
    if(a.blocked>=.5&&!a.via&&a.tryAt<=0&&dist>.215){
@@ -135,10 +152,10 @@ function routing(n){
    let nextX=a.x,nextY=a.y,scale=high
    let side=a.side
    if(a.yielding>0){a.yielding--;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}
-   let offsets=doDirect&&dist<.45?[0,.50,-.50]:[0,.46,-.52,.92,-.99,1.43,-1.43,1.86,-1.92,2.33,-2.35,2.83,-2.86,3.14]
+   const offsets=doDirect&&dist<.45?small31:wide31
    for(let i=0;i<offsets.length;i++){
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
-     if(!free(x,y,R1,chair)||!free((a.x+x)*.5,(a.y+y)*.5,R2,chair))continue
+     if(!free(x,y,standingRadius(x,y),chair)||!free((a.x+x)*.5,(a.y+y)*.5,R2,chair))continue
      let other=crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,ang)
      if(other){
        if(i===0&&!a.via){
@@ -148,12 +165,27 @@ function routing(n){
        }
        continue
      }
+     if(blind31(a,x,y))continue
      nextX=x;nextY=y;break
    }
    if(nextX===a.x&&nextY===a.y&&a.frozen>.25){
      for(let i=0;i<18;i++){
        let w=b+TAU*i/18,x=a.x+.041*Math.sin(w),y=a.y+.041*Math.cos(w)
-       if(free(x,y,R1,chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,w)){nextX=x;nextY=y;break}
+       if(free(x,y,standingRadius(x,y),chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,w)&&!blind31(a,x,y)){nextX=x;nextY=y;break}
+     }
+   }
+   // 의자에서 나오는 도중 반경 50 cm 경계에 걸리면, 원래 허용된
+   // 60 cm 범위 안에서만 몸을 틀어 반 발 물러나 통로를 다시 찾는다.
+   if(nextX===a.x&&nextY===a.y&&a.frozen>=2&&a.exitChair>=0&&chair>=0&&
+      !tight9&&n.tight(a.x,a.y,chair)&&!free(a.x,a.y,.21,chair)){
+     let best=-1e6
+     for(let j=0;j<32;j++){
+       const w=j*TAU/32,x=a.x+.083*Math.sin(w),y=a.y+.083*Math.cos(w)
+       const mx=(a.x+x)*.5,my=(a.y+y)*.5
+       if(!free(x,y,n.tight(x,y,chair)?.18:.213,chair)||!free(mx,my,n.tight(mx,my,chair)?.178:.21,chair))continue
+       if(crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,w))continue
+       const score=(free(x,y,.222,chair)?4:0)+(n.tight(x,y,chair,.49)?2:0)+Math.cos(b-w)
+       if(score>best){best=score;nextX=x;nextY=y}
      }
    }
    let delta=dsq(nextX-a.x,nextY-a.y)
