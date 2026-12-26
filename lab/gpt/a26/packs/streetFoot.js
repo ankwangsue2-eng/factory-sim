@@ -71,8 +71,10 @@ window.StreetFoot=(()=>{
    const lane=p.x<300?301.7:304.4
    path(p,[[lane,67],[lane,49],[303.4,36],[303.4,27.6],[304.8,25.6]],'entering',()=>{window.Audit36?.entry36?.(p.actor);living.delete(p)})
   }
+  const night38=()=>!!window.Cars26?.day38&&!!window.Day33&&!Day33.state().retail
   function leave(z=26){
-   const p=person(296.6,z,0,'leaving')
+   // 매장 문을 닫은 뒤(20:00~10:30)에는 야간 문(D3, 동쪽) 하나만 씀
+   const p=person(night38()?303.4:296.6,z,0,'leaving')
    return p
   }
   function seatLine(kind,i){
@@ -87,7 +89,7 @@ window.StreetFoot=(()=>{
     if(!initial){
      const west=kind==='bus'
      p.delay=i*.78
-     path(p,[[296.6,35],[west?294.3:297.5,51],[west?293.5:298,71.5],[west?292:302,73.56],[x,73.56]],'toStop',()=>{p.kind='waiting'})
+     path(p,[[p.x,35],[west?294.3:297.5,51],[west?293.5:298,71.5],[west?292:302,73.56],[x,73.56]],'toStop',()=>{p.kind='waiting'})
     }
    }
   }
@@ -134,7 +136,7 @@ window.StreetFoot=(()=>{
     const done=()=>settle(p,row,k,dir)
     if(k===1&&side){
      p=leave();p.delay=i*1.37
-     path(p,[[296.6,35],[297.7+(i%2),56],[cross[k],72]],'toCross',done)
+     path(p,[[p.x,35],[297.7+(i%2),56],[cross[k],72]],'toCross',done)
     }else{
      const far=edge(k,next),d=Math.sign(far-cross[k])
      // 처음 화면에서는 걸어오는 길 위에 이미 흩어져 있음
@@ -222,12 +224,14 @@ window.StreetFoot=(()=>{
   function doors(size,fr){
    const gates=window.CINEMA?.street?.doors
    if(!gates)return
+   const guests=window.Cars26?.day38&&size<=120&&window.Day33?.journey?.sensors('1F')||[]
    for(const d of gates){
     if(d.id!=='D2'&&d.id!=='D3')continue
     const x=260+d.x,z=18-d.y
     sphere.center.set(x,1.4,z)
     if(size>120||!fr.intersectsSphere(sphere))continue
     let dist=4
+    for(const p of guests)dist=min(dist,hypot(p.x-d.x,p.y-d.y))
     for(const p of living)if(abs(p.x-x)<1.24)dist=min(dist,abs(p.z-z))
     const open=Math.round(6*max(0,min(1,(2.68-dist)/1.62)))/6
     if(open!==d.open){d.setOpen(open);dirty=true}

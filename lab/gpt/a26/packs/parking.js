@@ -9295,7 +9295,7 @@ function roundRoute(){
 // identifiers against the active level and leave manoeuvre bays unoccupied.
 const drive=roundRoute(),routes=[]
 const manoeuvres=LEVEL==='B2'?['E-25','S-07']:[[288.25,-24.1,'장애인'],[311.55,-29.4,'']].map(([x,z,k])=>MARKS.stalls.filter(q=>q.type===k&&Math.abs(q.c[0]-x)<.05).sort((a,b)=>Math.abs(a.c[1]-z)-Math.abs(b.c[1]-z))[0].num)
-const demonstration1911=!globalThis.Day33?.journey&&new URLSearchParams(location.search).get('parked')!=='0'
+const demonstration1911=(!globalThis.Day33?.journey||!!globalThis.Cars26?.day38)&&new URLSearchParams(location.search).get('parked')!=='0'
 function buildRoutes(full=true){
  const errors=[],n=game.nav
  const code=(x,z)=>n.code[Math.floor((z-n.z0)/n.cs)*n.W+Math.floor((x-n.x0)/n.cs)]

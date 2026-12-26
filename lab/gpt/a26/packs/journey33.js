@@ -192,6 +192,7 @@ function create(A,D){
  }
  function plan(start,mode,first,second=null,opts={}){
   tried++
+  if(G.Cars26?.day38&&(mode==='bus'||mode==='taxi'||mode==='OUT'))mode='walk' // 옥외·버스·택시 차는 Street26 이 맡으므로, 그때 차가 없는 여정 손님은 맵 끝에서 걸어옴
   const id=groups.length+1,group='G'+id,bus=mode==='bus'||mode==='taxi',motor=!!D.slots[mode],film=first==='cinema'
   const qty=opts.qty|| (film?1:rnd()<.36?2:1)
   let vehicle,drop,pickup,origin=mode,slot

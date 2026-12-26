@@ -13,7 +13,7 @@ def run(b,port,tag):
   p=b.new_page(viewport={'width':390,'height':713},device_scale_factor=2,user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(400000);p.on('pageerror',lambda e:err.append(tag+str(e)[:300]))
   p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
   def shot(a,wide,wait=1500):# wide = 화면 가로에 담기는 m
-    e=p.evaluate('()=>camera.projectionMatrix.elements[0]');a=a[:5]+[wide*e/2]
+    p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',a[:5]+[20]);p.wait_for_timeout(500);a=a[:5]+[20*wide*p.evaluate('()=>cam.projectionMatrix.elements[0]')/2]
     p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',a);p.wait_for_timeout(wait);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(400)
     return Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=93))).convert('RGB')
   R={}

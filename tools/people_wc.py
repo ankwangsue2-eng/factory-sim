@@ -15,7 +15,7 @@ with sync_playwright() as w:
       Life20.advance(1/30);R?.frame(s.clock);if(i%8)continue
       const list=Occupied26.list();n.칸=list.length
       // 표시등 색(그려진 재질)과, 문 안에 있는 사람(방문 자료의 사람 자리)을 따로 읽어 견줌
-      if(R)for(const d of R.doors.values()){if(!d.lamp)continue;const on=red(d.lamp.material),who=[...R.jobs].some(j=>j.a.wc33?.hide&&(d.main?j.gate===d&&!j.d:j.d===d))||!!d.on26&&!!Occupied26.list().find(q=>q.d33===d&&Occupied26.who(q));if(on)n.빨강++;if(on&&!who)n.사람없는빨강++;if(!on&&who)n.사람있는초록++}
+      if(R)for(const d of R.doors.values()){if(!d.lamp)continue;const on=red(d.lamp.material),who=[...R.jobs].some(j=>j.a.wc33?.hide&&d.v<.02&&(d.main?j.gate===d&&!j.d:j.d===d))||!!d.on26&&!!Occupied26.list().find(q=>q.d33===d&&Occupied26.who(q));if(on)n.빨강++;if(on&&!who)n.사람없는빨강++;if(!on&&who)n.사람있는초록++}
       for(const q of list){if(q.d33||!q.lamps.length)continue;const on=q.on,who=s.active.some(a=>a.f===fr&&a.rx-260>q.rect[0]+.1&&a.rx-260<q.rect[2]-.1&&18-a.ry>q.rect[1]+.1&&18-a.ry<q.rect[3]-.1);if(on)n.빨강++;if(!on&&who)n.사람있는초록++}
       for(const j of R?.jobs||[])seen.add(j.a.id)
       for(const a of s.active)if(a.f===fr&&!a.kid6){const g=fr.nav.privyAt(a.rx,a.ry);if(g){const k=(s.sexOf(a)||a.role)+'→'+g;n.화장실사람[k]=(n.화장실사람[k]||0)+1}}}n.손님방문=seen.size;return n}""");print(f,r,flush=True);bad+=r['사람있는초록']+r['사람없는빨강']
@@ -25,6 +25,6 @@ with sync_playwright() as w:
     y=p.evaluate('()=>readPose()[1]');d=q['p']
     def shot(n):p.evaluate('()=>People6.live.sim.frames[People6.live.key].rr33.frame(People6.live.sim.clock)');p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[d[0],y+1.5,d[1],math.atan2(d[2],d[3])+.25,.5,3.2]);p.wait_for_timeout(2500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(500);p.screenshot(path=f'{out}/{f}_{n}.png')
     shot('2사람이_잠금')
-    print(f,'나옴',p.evaluate("()=>{const s=People6.live.sim,R=s.frames[People6.live.key].rr33;for(let i=0;i<4000;i++){Life20.advance(1/30);R.frame(s.clock);if(!G9.d.locked&&!R.jobs.has(G9.j))return i/30}return -1}"));shot('3나온뒤')
+    print(f,'나옴',p.evaluate("()=>{const s=People6.live.sim,R=s.frames[People6.live.key].rr33;for(let i=0;i<4000;i++){Life20.advance(1/30);R.frame(s.clock);if(!G9.d.locked&&G9.d.v>.9)return i/30}return -1}"));shot('3나온뒤')
   b.close()
 print('오류',err[:6]);sys.exit(1 if err or bad else 0)
