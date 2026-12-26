@@ -1,6 +1,6 @@
 // 상품 묶음의 크기·자리(가구 안쪽 좌표)를 층 파일 상품표에서 뽑음 → tools/shops26_lots.json. node tools/shops26_lots.js
 // 한 줄 = [번호, u0, v0, z0(놓인 판 높이), u1, v1, z1]. u = 가로(가운데 0), v = 앞(+)
-const fs=require('fs'),P=__dirname+'/../lab/gpt/a26/packs/',I=JSON.parse(fs.readFileSync(__dirname+'/shops26_items.json')),out={},rd=f=>fs.readFileSync(P+f,'utf8')
+const fs=require('fs'),P=__dirname+'/../lab/gpt/a26/packs/',I=Object.fromEntries(Object.entries(JSON.parse(fs.readFileSync(__dirname+'/shops26_items.json'))).map(([k,v])=>[k,v.items])),out={},rd=f=>fs.readFileSync(P+f,'utf8')
 function json(s,i){let d=0,q=false,j=i;for(;;j++){const c=s[j];if(q){if(c==='\\')j++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{'||c==='[')d++;else if((c==='}'||c===']')&&!--d)break}return JSON.parse(s.slice(i,j+1))}
 const R=v=>+v.toFixed(4)
 { // 4층

@@ -108,6 +108,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
  const retailArt=new T.Texture(),retailImage=new Image();
  retailArt.anisotropy=4;retailArt.name='2F · 104 original fronts + 45 fronts + 16 finished dials';
  retailImage.src='packs/shopview/f2-details-353709b819c2.webp';
+ for(const [id,from] of win.Shops26?.data['2F']?.nw||[])if(stock2[from])stock2[id]=stock2[from];
  let selectStock=()=>0,retired=false;
  const retailUV=atlasReady(retailImage).then(()=>{if(!retired){retailArt.image=retailImage;retailArt.needsUpdate=true}});
  const retailMesh=fetch('packs/shopview/f2-displays-ce43af82f3a1.bin').then(async response=>{
@@ -137,14 +138,18 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    for(let i=io/2+1;i<words.length;i++)words[i]+=words[i-1]
   }
   if(magic!==0x38464944||io+ni*2!==data.byteLength)throw Error('Invalid 2F display index');
-  const src=new Int16Array(data),raw=new Uint8Array(data),ix=new Uint16Array(data,io,ni);
-  const xyz=new Float32Array(3*nv),rgba=new Uint8Array(4*nv),uv=new Uint16Array(nv*2);
-  const geo=new T.BufferGeometry(),groups=[],a=new DataView(data);
+  const src=new Int16Array(data),raw=new Uint8Array(data),ix=new Uint16Array(data,io,ni),a=new DataView(data);
+  // 본떠 늘린 매대(shops26): 꼭짓점만 한 벌 더 두고 세모 번호는 같이 씀
+  const more26=[];let nv26=nv;
+  for(const [id,from] of win.Shops26?.data['2F']?.nw||[])for(let i=0;i<ng;i++){const rec=16+i*28;if(a.getUint16(rec,true)!==from)continue;const v=a.getUint32(rec+4,true),last=i+1===ng?nv:a.getUint32(rec+32,true);more26.push([i,id,nv26]);nv26+=last-v}
+  const xyz=new Float32Array(3*nv26),rgba=new Uint8Array(4*nv26),uv=new Uint16Array(nv26*2);
+  const geo=new T.BufferGeometry(),groups=[];
   let W=0,sku=0,count=0,images=0;
   for(const row of Object.values(stock2))for(const [id,name,kind,n,art] of row.sku){sku++;count+=n;images+=+!!art}
   count=Object.values(stock2).reduce((n,a)=>n+(a.total||a.sku.reduce((m,s)=>m+s[3],0)),0);
-  for(let i=0;i<ng;i++){
-   const rec=16+i*28,row=a.getUint16(rec,true),num=a.getUint16(rec+2,true),v=a.getUint32(rec+4,true),
+  for(let i26=0;i26<ng+more26.length;i26++){
+   const [i,id26,dv]=i26<ng?[i26]:more26[i26-ng];
+   const rec=16+i*28,row=id26??a.getUint16(rec,true),num=a.getUint16(rec+2,true),v=a.getUint32(rec+4,true),
     off=a.getUint32(rec+8,true),len=a.getUint32(rec+12,true),last=i+1===ng?nv:a.getUint32(rec+32,true);
    const q=what.get(row),A0=q.a+(bust26[row]||0),c=cos(A0),s=sin(A0);
    const back26=glass26(q)&&!bust26[row],U26=(a.getInt16(rec+16,true)+a.getInt16(rec+22,true))*.0001,V26=(a.getInt16(rec+18,true)+a.getInt16(rec+24,true))*.0001;
@@ -152,14 +157,14 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    if(s26){
     const [X,Y,A,dz,cu,cv]=s26,C=cos(A),S=sin(A);
     for(let j=v;j<last;j++){
-     const t=vo/2+j*7,u=src[t]*.0001-cu,w=src[t+1]*.0001-cv;
-     xyz[j*3]=X+C*u+S*w;xyz[j*3+1]=src[t+2]*.0001+dz;xyz[j*3+2]=-Y-S*u+C*w;
-     rgba[j*4]=raw[t*2+6];rgba[j*4+1]=raw[t*2+7];rgba[j*4+2]=raw[t*2+8];rgba[j*4+3]=raw[t*2+9];
-     uv[j*2]=src[t+5];uv[j*2+1]=src[t+6]
+     const t=vo/2+j*7,k=dv===undefined?j:j-v+dv,u=src[t]*.0001-cu,w=src[t+1]*.0001-cv;
+     xyz[k*3]=X+C*u+S*w;xyz[k*3+1]=src[t+2]*.0001+dz;xyz[k*3+2]=-Y-S*u+C*w;
+     rgba[k*4]=raw[t*2+6];rgba[k*4+1]=raw[t*2+7];rgba[k*4+2]=raw[t*2+8];rgba[k*4+3]=raw[t*2+9];
+     uv[k*2]=src[t+5];uv[k*2+1]=src[t+6]
     }
     const [x0,y0,z0,x1,y1,z1]=Array.from(new Int16Array(data,rec+16,6),t=>t*.0001),mu=.5*(x0+x1)-cu,mw=.5*(y0+y1)-cv,radius=.5*hypot(x1-x0,y1-y0,z1-z0)+.004,
      p0=new T.Vector3(X+C*mu+S*mw,(z0+z1)*.5+dz,-Y-S*mu+C*mw);
-    if(!forms26||!stock2[row].sku.every(k=>k[2]==='한벌'))groups.push({row,num,v,off,len,fineLast:false,rail:false,A:(x1-x0)*.5,D:(y1-y0)*.5,Z:(z1-z0)*.5,nv:last-v,depth:max(y1-y0,z1-z0),cache:[],prev:-1,active:-1,c:C,s:S,radius,p0,sphere:new T.Sphere(p0,radius),score:0,full:false});
+    if(!forms26||!stock2[row].sku.every(k=>k[2]==='한벌'))groups.push({row,num,v:dv??v,off,len,fineLast:false,rail:false,A:(x1-x0)*.5,D:(y1-y0)*.5,Z:(z1-z0)*.5,nv:last-v,depth:max(y1-y0,z1-z0),cache:[],prev:-1,active:-1,c:C,s:S,radius,p0,sphere:new T.Sphere(p0,radius),score:0,full:false});
     W+=len/3;continue
    }
    for(let j=v;j<last;j++){
