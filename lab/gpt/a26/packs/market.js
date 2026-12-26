@@ -4862,6 +4862,8 @@ function kitchen26(T,parent,entries,F){
    else box(.148,0,h+.013,.193,.09,.051,'#fff1ca',-6)
   },k==='시각경보기'?'alarm':'ceiling',1,1.9,4)
  }
+ // 사람이 드나드는 문(12/26): lift26 = 움직이는 동안 배경에서 문짝을 뺌, leaf26 = 문짝 모양만 떼어 줌(사람 장면이 그림). 사람이 없으면 아무 일도 안 함
+ let part26=0
  const leaves=D.doors.map((v,i)=>{
   let [x,y]=v.a,[X,Y]=v.b,wide=hypot(X-x,Y-y)||.01,nx=(Y-y)/wide,ny=(x-X)/wide
   if(v.sv&&nx*v.sv[0]+ny*v.sv[1]<0){nx=-nx;ny=-ny}
@@ -4881,18 +4883,19 @@ function kitchen26(T,parent,entries,F){
    if(t==='ev'&&live)return
    let w=v.w||wide,top=min(hWall,2.26)
    frame(v.x,v.y,nx,ny,baseH)
-   if(t!=='wicket'&&hWall>2.38){   // 문 위 벽: 옆 벽과 같은 두께·높이, 윗면 띠도 같은 색으로 이어짐
+   if(part26<2){if(t!=='wicket'&&hWall>2.38){   // 문 위 벽: 옆 벽과 같은 두께·높이, 윗면 띠도 같은 색으로 이어짐
     const [c26,m26]=wallStyle(v.x,v.y),u=w/2+.012,[lo,hi]=v.wall26||[-.084,.084],e=hWall-baseH
     box(0,(lo+hi)/2,top,w+.008,hi-lo,e+.008-top,c26,m26,true)   // 윗면 덮개를 8 mm 위로: 벽 끝 흰 옆면이 이음매에서 점선으로 비치던 것 가림
     face([[-u,hi,e+.008,0,0],[u,hi,e+.008,w,0],[u,lo,e+.008,w,hi-lo],[-u,lo,e+.008,0,hi-lo]],'#ccbb9f',8,.98)
    }
    for(let s of [-1,1])box((w/2-.021)*s,0,0,.043,.18,top,shop?gold:iron,9)
-   box(0,0,top-.056,w,.18,.056,dark)
+   box(0,0,top-.056,w,.18,.056,dark)}
    if(t==='ev'){
     box(0,0,0,w-.07,.11,top-.048,'#ac9c84',9);box(0,0,0,.023,.136,top-.058,jet);return
    }
+   if(d.lift26&&part26<2)return
    for(let j=0;j<pair;j++){
-    let sign=j===0?-1:1,b=(w-.084)/pair,o=d.open,th=slide?0:-sign*o*1.534
+    let sign=j===0?-1:1,b=(w-.084)/pair,o=d.pose26?d.pose26[j]:d.open,th=slide?0:-sign*o*1.534
     let u=sign*(w/2-.042)-sign*cos(th)*b/2,f=-sign*sin(th)*b/2
     if(slide){let side=v.pocket&&v.pocket.length?Math.sign((v.pocket[0][1][0]-v.x)*-ny+(v.pocket[0][1][1]-v.y)*nx):sign;u+=b*.987*o*(pair===1?side:sign);f=.016}
     let N=nx*cos(th)+ny*sin(th),M=ny*cos(th)-nx*sin(th)
@@ -4904,8 +4907,8 @@ function kitchen26(T,parent,entries,F){
      if(L)for(let s of [-1,1]){
       const a=-sign*(b*.5-.12),z=s*.032
       box(0,z,.012,b-.012,.006,.2,iron,9)
-      for(let h of [.86,1.3])box(a,z+s*.017,h,.022,.036,.022,iron,9)
-      box(a,z+s*.04,.8,.03,.02,.6,gold,9)
+      if(abs(u+a)<w*.5-.03)for(let h of [.86,1.3])box(a,z+s*.017,h,.022,.036,.022,iron,9)
+      if(abs(u+a)<w*.5-.03)box(a,z+s*.04,.8,.03,.02,.6,gold,9) // 벽 속으로 들어간 손잡이가 벽 밖으로 비치던 것
       box(a,z+s*.004,1.5,.17,.012,.075,jet)
       frame(v.x-ny*u+nx*f,v.y+nx*u+ny*f,N*s,M*s,baseH)
       panel(a*s,.0425,1.507,.156,.061,slots.free26?'#ffffff':'#1f7a53',slots.free26?'free26':0)
@@ -6711,7 +6714,7 @@ function kitchen26(T,parent,entries,F){
  const menus26b=menuBoards.size?await hangMenus():null;
  const food26=underground?kitchen26(T,scene,D.objs.map(v=>[v.id,v]),0):null;
  foods26=underground&&globalThis.MarketFood26?globalThis.MarketFood26.create(T,scene,D.objs,{ground:baseH}):null;await foods26?.loaded;if(foods26)owned.push(foods26);
- const api={market26,food26,foods26,menus26b,artKeys:Object.keys(slots).filter(k=>marketArt?.anchors[k]),data:D,objects:furnById,scene,allGoods,doors:leaves,alerts,review:()=>({mapped:[...samples.keys()],used:[...seen],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
+ const api={market26,food26,foods26,menus26b,artKeys:Object.keys(slots).filter(k=>marketArt?.anchors[k]),data:D,objects:furnById,scene,allGoods,doors:leaves,lift26(i,on){const d=leaves[i];if(!!d.lift26===on)return false;d.lift26=on;doorStamp++;return true},leaf26(i,pose){const d=leaves[i],o=objects.concat(site,motors).find(o=>o.key==='door'+i);if(!o)return null;part26=2;d.pose26=pose;try{start(4,3);o.draw();return done().parts}finally{part26=0;d.pose26=null}},ink26:{solid,blend},alerts,review:()=>({mapped:[...samples.keys()],used:[...seen],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
  window.Unit21=api
  return api
 }
