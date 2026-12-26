@@ -8,6 +8,7 @@ const d=JSON.parse(zlib.gunzipSync(fs.readFileSync(F)));for(const [n,a,b]of [
  ['코 맞댄 칸',"max(.12,st.d-k.l-.12):st.gapF ","max(.12,st.d-k.l-.12):min(st.gapF,max(.01,st.d-k.l-.11)) "],
  ['대는 빠르기',"ramp:8/3.6,park:3/3.6,","ramp:8/3.6,park:3.5/3.6,valet:4.4/3.6,"],
  ['기사가 대는 빠르기',"// 발렛 직원이 모는 길: 칸에서 칸으로(지하 2층 안에서만)","// 발렛 직원이 모는 길: 칸에서 칸으로(지하 2층 안에서만). 기사는 손에 익어 시속 4.4 km"],
+ ['정산 줄',"if(free.length<need||m.q.length>5)return false","if(free.length<need||m.q.length>2)return false"],   // 기계 앞 줄이 뒤 의자에 닿지 않게
  ['붙은 갈림길',"const l=Z.at(-1);if(l&&z.a<=l.b+1)","const l=Z.at(-1);if(l&&l.why==='갈림길'&&z.why==='갈림길'&&z.a<=l.b+1&&z.a>l.a+20&&P.S[l.b]-P.S[z.a]<(P.JOIN??1.7))l.b=z.a-2;if(l&&z.a<=l.b+1)"]])   // 두 갈림길이 살짝(1.7 m) 겹친다고 35 m를 통째로 잡지 않게 · 긴 차 둘이 코를 맞댄 칸: 11 cm 씩 남게
  if(d.src.includes(a))d.src=d.src.replace(a,()=>b);else if(!d.src.includes(b))throw Error(n+' 줄을 못 찾음')
 {const i=d.src.indexOf(' function pathMove('),j=d.src.indexOf('P.list=best.list',i);if(i<0||j<0)throw Error('pathMove 를 못 찾음');d.src=d.src.slice(0,i)+d.src.slice(i,j).replaceAll('v:SPEED.park','v:SPEED.valet')+d.src.slice(j)}
