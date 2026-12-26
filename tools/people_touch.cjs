@@ -68,7 +68,7 @@ async function market(){
   const uv=new Map(r.skus.map(o=>[o.uv.map(v=>v.toFixed(5)).join(),o]));let k=0;for(const [,L] of q.items){const o=uv.get(L[0][1].slice(20,24).map(v=>v.toFixed(5)).join())||L.map(l=>uv.get(l[1].slice(20,24).map(v=>v.toFixed(5)).join())).find(Boolean),i=f.items[k++];i.name=o?.name||'';i.form=(o?.form||'')+' '+(o?.wine?'와인':o?.cls||'')}
   for(const [g,w,tag] of q.rest)f.box.push({c:[260+w[0],w[1],18+w[2]],s:[w[4],w[5],w[6]],a:atan2(w[8],w[9]),p:atan2(w[10],w[11]),g:tag===16})
   F.push(f)}
- for(const v of D.objs)if(v['상품']&&!M.ids.has(v.id))F.push(unitFixture(U,v))
+ for(const v of D.objs)if(v['상품']&&!v.food26&&!M.ids.has(v.id))F.push(unitFixture(U,v))
  return F
 }
 function unitFixture(U,v,run){
