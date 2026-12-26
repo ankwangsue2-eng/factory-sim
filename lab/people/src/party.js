@@ -1,0 +1,282 @@
+// Party29의 보행 부분. 바퀴, 쟁반, 매장 재고는 기존 push / foodhall / store6가 소유한다.
+// 같은 층의 이동 격자와 점유 칸을 쓴다. a.party는 식사 예약용이므로 건드리지 않는다.
+function partyCount29(n){const k=Math.round(n*.45);return k>=2?k:0}
+function createParty29(f,count,make,seed,kids=false){
+ const n=f.nav,{X,Y,N,free,line,bin,bins,insert,near}=n
+ const {sin,cos,atan2,sqrt,abs,min,max,floor,PI}=Math
+ const groups=[],members=[],stats={abreast:0,file:0,wait:0,nearPlans:0,farPlans:0,visits:0}
+ let state=(seed^0x73622b^f.key.charCodeAt(0))>>>0,frame=0,view=0
+ function random(){state=Math.imul(state,1664525)+1013904223>>>0;return state/4294967296}
+ const arc=x=>x>PI?x-2*PI:x< -PI?x+2*PI:x,limit=(x,v)=>x>v?v:x< -v?-v:x
+ const sq=(x,y)=>x*x+y*y
+ const angles=[0,.40,-.40,.82,-.82,1.27,-1.27,1.66,-1.66,2.12,-2.12,2.68,-2.68,PI]
+ const positions=[0,1,-1,2],styles=['couple','friends','family','friends','couple','family','friends']
+ const anchors=f.p.look||[],dest=f.p.walk||[]
+ // 전원이 한쪽 벽에 몰리지 않게 최대 4자리의 가로와 세로를 모두 시도한다.
+ function spawn(size,kind){
+   const id=groups.length+1
+   for(let attempt=0;attempt<2600;attempt++){
+     const j=floor(random()*N),x=X[j],y=Y[j],yaw=random()*2*PI-PI
+     if(!free(x,y,attempt<550?.64:.35)||near(x,y,null,.78)||attempt<2000&&(f.gates||[]).some(q=>sq(q.x-x,q.z-y)<12.3)||attempt<1200&&packed(x,y,null)>1)continue
+     const s=sin(yaw),c=cos(yaw),file=attempt>150&&attempt%2
+     let ok=true,points=[]
+     for(let k=0;k<size;k++){
+       const d=(kind==='couple'?.61:.685)*positions[k],z=file?-.69*k:0
+       const u=x+s*z+(file?0:c*d),v=y+c*z-(file?0:s*d)
+       if(!free(u,v,.323)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
+       points.push([u,v,yaw,-1])
+     }
+     if(!ok)continue
+     const g={id,kind,list:[],heading:yaw,across:false,spread:file?0:1,wayX:x,wayY:y,aim:null,
+       speed:(kind==='couple'?.908:kind==='family'?.943:.985)+random()*.134,child:null,childSlot:kind==='family'?1:-1,
+       tail:0,length:1,hx:new Float64Array(64),hy:new Float64Array(64),next:0,waiting:0,rest:0,seen:-50,side:1}
+     g.hx[0]=x;g.hy[0]=y
+     for(let i=0;i<points.length;i++){
+       const a=make(f,'guest',points[i])
+       a.party29=g;a.partyIndex29=i;a.state='partyWalk';a.pose=10;a.goal=null;a.due=Infinity
+       a.intent29='walk';a.look29=null;a.travel29=0;a.avoid29=random()>.5?1:-1
+       a.jam29=0;a.ox29=a.x;a.oy29=a.y;a.idle29=0;a.evade29=0;a.path29=[a.x,a.y,a.a,-1]
+       a.speed=g.speed;a.chair=a.exitChair=-1
+       if(kids&&i===g.childSlot){
+         // 가족 몸 파일 없이 쓸 수 있는 시험용 키와 보폭. 기본판엔 어른만 만든다.
+         g.child=a;a.age29=10;a.familyBody29=23;a.stature=1.42/1.70;a.stride*=1.09
+         a.carry6=null;g.speed=min(.93,g.speed)
+       }
+       members.push(a);g.list.push(a)
+     }
+     g.lead=g.list[0];groups.push(g);return true
+   }
+   return false
+ }
+ for(let left=count;left>=2;){
+   let kind=styles[groups.length%styles.length],size=min(left,kind==='couple'?2:kind==='family'?3+(groups.length%2):2+floor(random()*3))
+   if(left-size===1)size=left<=4?left:left-2
+   if(size!==2&&kind==='couple')kind='friends'
+   if(!spawn(size,kind))throw Error('일행 출발 공간 부족 '+f.key)
+   left-=size
+ }
+ // 벽, 움직이는 의자, 가구 틈. 매대 양쪽의 다른 통로를 지름길로 쓰지 않는다.
+ function surface(x,y,r){return n.ids[n.grid(x,y)]>=0&&free(x,y,r)}
+ function safe(a,x,y,dx,dy){
+   if(!surface(x,y,.264)||!free(x-.5*dx,y-.5*dy,.259))return false
+   const h=bin(x,y)
+   for(let bits=n.busy31[h];bits;bits&=bits-1){
+     const row=bins[h+n.offs31[31-Math.clz32(bits&-bits)]]
+     for(let j=0;j<row.length;j++){
+       const o=row[j];if(o===a)continue
+       let u=x-o.x,v=y-o.y,d=u*u+v*v
+       if(d>1.16)continue
+       const same=o.stamp===frame
+       const rx=same?dx-(o.x-o.px):dx,ry=same?dy-(o.y-o.py):dy
+       const s=u*rx+v*ry,t=s>0?min(1,s/(rx*rx+ry*ry)):0
+       const r=(o.ghost||o.cart7) ? .556 : o.basket7 ? .548 : .520
+       if(sq(u-t*rx,v-t*ry)<r*r){
+         // 카트가 옆에 세워져 완충 간격 안에서 시작한 경우. 오래 막혔을 때만
+         // 실제 접촉은 없고 선분 전체에서 거리가 계속 증가하는 한 걸음을 허용.
+         if(a.jam29<=210||!(o.ghost||o.cart7)||s<=rx*rx+ry*ry||
+            sq(u-rx,v-ry)<(o.ghost?(o.still7?.16:.185):.25))return false
+       }
+       if(o.tray&&sq(u-.34*sin(o.a),v-.34*cos(o.a))<.44*.44)return false
+     }
+   }
+   return true
+ }
+ function turn(a,yaw,rate=.52){a.a=arc(a.a+limit(arc(yaw-a.a),rate))}
+ function watch(a,b,k){
+   a.goal=null;a.look29=b;a.intent29=k
+   if(b)turn(a,atan2(b.x-a.x,b.y-a.y),.34)
+ }
+ function drift(a,x,y,v,tol){
+   let u=x-a.x,w=y-a.y,d=sqrt(u*u+w*w)
+   if(d<=tol&&frame>=a.evade29)return false
+   if(f.wayHold?.(a)){a.jam29=0;return false}// 자동문이 덜 열렸으면 문 앞에서 기다림(문 담당의 doors.js)
+   let desired=atan2(u,w),stride=min(.163,v*.125,d)
+   if(frame<a.evade29){desired=a.escape29;stride=.118}
+   const L=a.party29.list
+   for(let j=0;j<angles.length;j++){
+     const yaw=desired+a.avoid29*angles[j],r=stride*(j<3?1:j<7?.88:.63)
+     const dx=r*sin(yaw),dy=r*cos(yaw),X=a.x+dx,Y=a.y+dy
+     let close=true
+     for(let q=0;q<L.length;q++)if(L[q]!==a&&sq(X-L[q].x,Y-L[q].y)>5.46**2){close=false;break}
+     if(!close||!safe(a,X,Y,dx,dy))continue
+     if(j&&j<8&&!(j%2))a.avoid29=-a.avoid29
+     turn(a,yaw);a.x=X;a.y=Y;insert(a);a.travel29+=r;a.speed=v
+     const goal=a.goal=a.path29;goal[0]=X+dx*3;goal[1]=Y+dy*3;goal[2]=a.a
+     return true
+   }
+   return false
+ }
+ // 먼저 간 사람이 기다리면 뒤쪽 사람부터 장애물을 비우도록 한다.
+ function escape(a){
+   let best=.08,w=0
+   for(let k=0;k<16;k++){
+     let q=k*PI/8+.07*a.id,s=sin(q),c=cos(q),score=0
+     for(let j=1;j<=8;j++){
+       let x=a.x+s*.115*j,y=a.y+c*.115*j
+       if(!surface(x,y,.27)||near(x,y,a,.536))break
+       score+=1+(free(x,y,.45)?.37:0)
+     }
+     score+=.3*sin(k+a.id+frame*.43)
+     if(score>best){best=score;w=q}
+   }
+   if(best>1){a.escape29=w;a.evade29=frame+min(10,1+floor(best))}
+ }
+ // 그 둘레 3 m 에 걷거나 선 사람 수(자기 일행·앉은 사람 빼고). 많은 데는 덜 고름: 식당 안·매장 입구에 몰리던 것
+ function packed(x,y,g){let m=0;const h=bin(x,y);for(let k=h-270;k<=h+270;k+=90)for(let b=k-3;b<=k+3;b++){const row=bins[b];if(row)for(const o of row)if(o.party29!==g&&!o.ghost&&!(o.chair>=0)&&sq(o.x-x,o.y-y)<9)m++}return max(0,m-3)}
+ // 매장 입구 앞뒤가 이미 찼으면(셋 넘음) 그 문으로는 안 가고 돌아섬. 사람 수는 sim.js countGates 가 셈
+ function full(g){if(g.away>frame)return false;const a=g.lead;for(const q of f.gates||[]){if(q.n<3)continue;const u=q.x-a.x,v=q.z-a.y,d=sq(u,v);if(d<5.3||d>16)continue;const x=g.wayX-a.x,y=g.wayY-a.y,l=sqrt(sq(x,y));if(l>.3&&u*x+v*y>.75*l*sqrt(d)&&u*x+v*y>.4*d){g.shut=q;return true}}return false}
+ function plan(g){
+   const a=g.lead,s=sin(g.heading),c=cos(g.heading)
+   const choose=anchors.length&&random()<.64?anchors:dest
+   let x=a.x,y=a.y,score=-Infinity,target=null
+   // 통로를 따라 시야에 들어온 매대 / 보행 지점과 짧은 우회 후보를 비교한다.
+   for(let i=0;i<min(16,choose.length);i++){
+     const p=choose[floor(random()*choose.length)],u=p[0]-a.x,v=p[1]-a.y,d=sq(u,v)
+     if(d>81||d<3.4||!surface(p[0],p[1],.277))continue
+     const cost=4.8+.29*sqrt(d)+.37*(s*u+c*v)-1.3*packed(p[0],p[1],g)
+     if(cost>score&&line(a.x,a.y,p[0],p[1],.298)){score=cost;x=p[0];y=p[1];target=p}
+   }
+   const angle=g.heading+(a.jam29>20?PI:0)
+   for(let k=0;k<7;k++){
+     const q=angle+angles[k]*a.avoid29+.34*(random()-.5),u=sin(q),v=cos(q)
+     let i=1
+     for(;i<=19;i++){
+       const X=a.x+i*.29*u,Y=a.y+i*.29*v
+       if(!surface(X,Y,.342))break
+     }
+     if(i<=2)continue
+     let cost=.29*(i-1)+1.2*cos(q-angle)+.67*random()-.9*packed(a.x+(i-1)*.29*u,a.y+(i-1)*.29*v,g)
+     if(cost>score){score=cost;x=a.x+(i-1)*.29*u;y=a.y+(i-1)*.29*v;target=null}
+   }
+   if(!isFinite(score)){x=a.x-s;y=a.y-c;escape(a)}
+   g.wayX=x;g.wayY=y;if(target){const v=g.aim31||(g.aim31={});v.x=target[0]+.6*sin(target[2]||0);v.y=target[1]+.6*cos(target[2]||0);g.aim=v}else g.aim=null;g.until=frame+48+floor(24*random())
+ }
+ function formation(g){
+   const a=g.lead,s=sin(g.heading),c=cos(g.heading)
+   let l=0,r=0
+   for(let j=1;j<=14;j++){
+     if(l===j-1&&surface(a.x-.196*j*c,a.y+.196*j*s,.272))l=j
+     if(r===j-1&&surface(a.x+.196*j*c,a.y-.196*j*s,.272))r=j
+     if(l<j&&r<j||l>=7&&r>=7)break
+   }
+   const width=(l+r)*.196+.544
+   const wide=width>3&&max(l,r)>= (g.list.length===4?7:4)&&(g.list.length===2||min(l,r)>=4)
+   if(wide!==g.across){stats[wide?'abreast':'file']++;g.across=wide;if(wide)g.side=l>r?-1:1}
+   g.aisle=width
+ }
+ function trail(g){
+   let i=g.tail,a=g.lead
+   if(sq(a.x-g.hx[i],a.y-g.hy[i])<.0025)return
+   i=g.tail=(i+1)&63;g.length=min(g.length+1,64);g.hx[i]=a.x;g.hy[i]=a.y
+ }
+ function follow(g,i){
+   const b=g.list[i],a=g.lead,spread=g.spread,s=sin(g.heading),c=cos(g.heading)
+   let x=a.x,y=a.y,d=.69*i
+   if(spread<.995){
+     let p=g.tail
+     for(let h=1;h<g.length&&d>.001;h++){
+       p=(p+63)&63
+       const u=g.hx[p]-x,v=g.hy[p]-y,t=sqrt(u*u+v*v)
+       if(t<1e-6)continue
+       const k=min(1,d/t);x+=k*u;y+=k*v;d-=k*t
+     }
+     if(d>0){x-=s*d;y-=c*d}
+   }
+   let w=spread*g.side*positions[i]*(g.kind==='couple'?.61:b===g.child?.538:.659)
+   let gx=x+(a.x-x)*spread+c*w,gy=y+(a.y-y)*spread-s*w
+   const gap=sq(b.x-a.x,b.y-a.y)
+   if(gap>6.25||!surface(gx,gy,.269)){gx=a.x;gy=a.y}
+   if((frame+i+g.id)%4===0||gap>4){
+     b.bend29=null
+     if(!line(b.x,b.y,gx,gy,.261)){
+       for(let j=0;j<g.length;j+=2){
+         const p=(g.tail-j)&63
+         if(line(b.x,b.y,g.hx[p],g.hy[p],.266)){b.bend29=p;break}
+       }
+     }
+   }
+   if(b.bend29!=null){gx=g.hx[b.bend29];gy=g.hy[b.bend29]}
+   if(gap<.54&&gx===a.x&&gy===a.y&&b.evade29<=frame){watch(b,a,'follow');return}
+   const speed=b===g.child?1.05:min(1.297,g.speed+.11+.20*sqrt(sq(gx-b.x,gy-b.y)))
+   if(!drift(b,gx,gy,speed,.085))watch(b,g.rest>frame?g.aim:a,'follow')
+ }
+ function run(g){
+   const a=g.lead,L=g.list
+   let far=0,last=null
+   for(let i=1;i<L.length;i++){
+     const b=L[i],d=sq(b.x-a.x,b.y-a.y)
+     if(d>far){far=d;last=b}
+   }
+   const here=g.seen>=frame-8||!view&&g.id%5===0
+   if(frame>=g.next){
+     formation(g);g.next=frame+(here?3:10)
+     stats[here?'nearPlans':'farPlans']++
+   }
+   if(far>12.25&&!g.waiting){g.waiting=frame;stats.wait++}
+   if(far<7.56)g.waiting=0
+   g.spread+=limit((g.across&&!g.waiting?1:0)-g.spread,.11)
+   if(g.waiting){
+     if(frame-g.waiting<11)watch(a,last,'wait')
+     else{drift(a,last.x,last.y,.86,.78);a.look29=last;a.intent29='wait';g.until=0}
+   }else if(g.rest>frame&&a.evade29<=frame){
+     if(g.rest-frame>31)watch(a,last,'pause')
+     else watch(a,g.aim||last,'browse')
+   }
+   else{
+     if(!g.until||g.until<=frame)plan(g)
+     if(sq(g.wayX-a.x,g.wayY-a.y)<.16){
+       g.until=0;g.rest=frame+((g.aim||g.id%4===1)&&a.jam29<9?44:3)+floor(random()*10);stats.visits++
+       watch(a,last,'pause')
+     }else if(full(g)){g.heading=arc(atan2(a.x-g.shut.x,a.y-g.shut.z)+(random()-.5));g.away=frame+40;plan(g)}
+     else drift(a,g.wayX,g.wayY,g.speed*(far>8?.52:1),.05)
+   }
+   if(a.goal)g.heading=arc(g.heading+limit(arc(a.a-g.heading)*.5,.285))
+   trail(g)
+   for(let i=1;i<L.length;i++)follow(g,i)
+ }
+ function step(stamp){
+   frame=stamp
+   for(let i=0;i<members.length;i++){
+     const a=members[i]
+     a.px=a.x;a.py=a.y;a.pa=a.a;a.stamp=frame;a.prevChair=-1;a.goal=null;a.look29=null;a.intent29='walk'
+   }
+   for(let j=0;j<groups.length;j++){
+     const g=groups[(frame+j)%groups.length]
+     run(g)
+     for(let i=0;i<g.list.length;i++){
+       const a=g.list[i]
+       if(sq(a.x-a.ox29,a.y-a.oy29)>.15){a.jam29=0;a.ox29=a.x;a.oy29=a.y}
+       else a.jam29++
+       // 일행 전체가 좁은 모서리에서 서로의 출구를 막으면 같은 쪽으로
+       // 한 줄씩 빼 낸다. 마지막에도 drift의 벽·사람·간격 검사를 거친다.
+       if(a.jam29>210&&a.jam29%12===7){
+         let best=0,heading=0
+         for(let j=0;j<32;j++){
+           const w=j*PI/16,dx=.1*sin(w),dy=.1*cos(w)
+           let reach=0
+           for(let h=1;h<=15;h++){
+             if(!surface(a.x+dx*h,a.y+dy*h,.265))break
+             reach++
+           }
+           if(reach>best){best=reach;heading=w}
+         }
+         g.rest=g.until=g.waiting=0;g.heading=heading
+         for(const b of g.list)if(sq(a.x-b.x,a.y-b.y)<2.89){
+           b.escape29=heading;b.evade29=frame+10
+         }
+       }
+       if(a.jam29<=210&&g.rest<=frame&&((a.jam29>27&&a.jam29%12===4)||a.jam29>79&&a.jam29%7===1)){
+         escape(a);g.until=0;g.rest=0
+         if(a.jam29>47){
+           const h=bin(a.x,a.y)
+           for(let b=h-90;b<=h+90;b+=90)for(let k=b-1;k<=b+1;k++)for(const v of bins[k]){
+             if(v.party29&&v!==a&&sq(v.x-a.x,v.y-a.y)<1.55){v.escape29=atan2(v.x-a.x,v.y-a.y);v.evade29=frame+7}
+           }
+         }
+       }
+     }
+   }
+ }
+ function visible(actors){view=1;for(let i=0;i<actors.length;i++){const g=actors[i].party29;if(g)g.seen=frame}}
+ return {groups,members,stats,step,visible}
+}
