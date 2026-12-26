@@ -1,0 +1,40 @@
+"""깃허브 시험 컴퓨터에서 한 층을 열어 사진과 오류를 남김.
+  python3 tools/ci_shoot.py <층|밖> <나올 폴더> [주소 뒤 ?people=1]
+서버(python3 -m http.server 8977, lab/gpt 에서)가 떠 있어야 함. 층마다 전체 1장 + 가까이 15장(서→동 5칸 × 북→남 3줄, 북쪽이 위), 오류·메모리·층 여는 시간은 <층>.json"""
+import sys,json,time,os
+from playwright.sync_api import sync_playwright
+fl,out=sys.argv[1:3];Q=sys.argv[3] if len(sys.argv)>3 else '?people=1';os.makedirs(out,exist_ok=True)
+UA='Mozilla/5.0 (Linux; Android 16; SM-S938N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36'
+R={'층':fl,'오류':[],'경고':[],'사진':[]};P=lambda *a:print(*a,flush=True)
+exe=os.environ.get('CHROME_EXE')
+with sync_playwright() as w:
+  b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--js-flags=--expose-gc','--enable-precise-memory-info'])
+  p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(600000)
+  p.on('pageerror',lambda e:R['오류'].append(str(e)[:300]))
+  p.on('console',lambda m:R['오류' if m.type=='error' else '경고'].append(m.text[:300]) if m.type in('error','warning') and 'GPU stall' not in m.text else None)
+  p.on('response',lambda r:R['오류'].append(f'{r.status} {r.url[-90:]}') if r.status>=400 else None)
+  t=time.time()
+  try:
+    p.goto(f'http://127.0.0.1:8977/a26/index.html{Q}',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');R['처음 여는 초']=round(time.time()-t)
+    p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
+    snap=lambda n:(p.screenshot(path=f'{out}/{fl}_{n}.jpg',type='jpeg',quality=78),R['사진'].append(n))
+    go=lambda x,y,z,a,e,h,ms=2500:(p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[x,y,z,a,e,h]),p.wait_for_timeout(ms),p.evaluate('()=>{dirty=true}'),p.wait_for_timeout(500))
+    if fl=='밖':
+      p.wait_for_timeout(9000);snap('처음')
+      for i in range(8):
+        a=i*3.14159/4;go(290,30,0,a,.35,190,5000);snap(f'둘레{i+1}')
+      for n,(x,z,h) in {'정문':(290,72,50),'길':(290,100,45),'정류장':(262,92,30),'옥상':(290,0,90)}.items():go(x,1 if n!='옥상' else 85,z,.3,.8,h,6000);snap(n)
+    else:
+      t=time.time();p.evaluate('async k=>{await enterFloor(k)}',fl)
+      p.evaluate('async()=>{for(let i=0;i<1800&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');R['층 여는 초']=round(time.time()-t)
+      p.wait_for_timeout(2500);y=p.evaluate('()=>readPose()[1]')
+      p.evaluate('()=>{try{for(let i=0;i<300;i++)Life20.advance(.1)}catch(e){}dirty=true}');p.wait_for_timeout(600)
+      go(307,y,0,0,1.2,175);snap('전체')
+      n=0
+      for z in (-40,-8,24):
+        for x in (266,287,307,327,348):n+=1;go(x,y,z,0,1.0,46,1600);snap(f'칸{n:02d}')
+      R['수']=p.evaluate("()=>{try{const s=Life20.stats();return {보임:s.visible,세모:s.triangles,그리기:s.calls}}catch(e){return null}}")
+    R['메모리']=p.evaluate("()=>{gc?.();const i=R.info;return {MB:Math.round(performance.memory.usedJSHeapSize/1e6),geo:i.memory.geometries,tex:i.memory.textures,세모:i.render.triangles,속:(window.B5?.quality?.errors||[]).length}}")
+  except Exception as e:R['오류'].append('멈춤: '+str(e)[:300])
+  b.close()
+json.dump(R,open(f'{out}/{fl}.json','w'),ensure_ascii=False,indent=1);P(json.dumps(R,ensure_ascii=False))
