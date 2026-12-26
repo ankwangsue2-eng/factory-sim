@@ -1,0 +1,4 @@
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/glass_fit_check.py", line 11, in <module>
+    import numpy as np,shapely
+ModuleNotFoundError: No module named 'shapely'
