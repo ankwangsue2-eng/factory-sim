@@ -9,7 +9,7 @@ const T=G.THREE,N=['봄','여름','가을','겨울'],V=T.Vector3,{PI,cos,sin,sqr
 function rng(n){return ()=>((n=(Math.imul(n,1664525)+1013904223)>>>0)/4294967296)}
 function calendar(ms=Date.now()){return N[Math.floor((new Date(+ms+32400000).getUTCMonth()+10)%12/3)]}
 let K,manual=N.includes(G.ANS_SEASON)?G.ANS_SEASON:null,button,tex,stamp=0,clock=0,next=0,
- minutes=null,shower=null,scat,precip,steam,broom,lastDay=-1
+ minutes=null,shower=false,scat,precip,steam,broom,lastDay=-1 // 소나기는 저절로 안 옴(맑은 하늘에 비가 와서). 날씨 고르기는 courtrain38 과 함께
 s34.value=N.indexOf(manual||calendar())
 function choose(v){
  if(!['자동','auto',null,undefined,...N].includes(v))throw Error('계절은 봄, 여름, 가을, 겨울 또는 자동')
