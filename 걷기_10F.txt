@@ -1,0 +1,28 @@
+장면별 도달 자리 41/5/17/4/27/16/37/17/3/4
+[10F] 걷는 칸 13729 (155 ms) · 계산대 5곳(밥집 0) · 먹는 의자 0 · 쉬는 자리 53 · 구경 자리 121/84가구 · 드나드는 곳 28 · 퇴식 0 · 거닐기 70 · 이야기 10
+  문 open 9 · slide 8 · card 9 · fire 23 · shut 4 · ev 16 | 움직이는 문 2(직원 카드문 0)
+  손님이 못 가는 의자 20 (직원 방) · 직원 의자 0 · 닫힌 문 36 · 열린 문 17
+  자동으로 못 뽑은 자리 2:
+   - 구경할 앞자리가 없음 2: 144·벽 진열장 0.9×0.4 — @32.3,71.2 | 145·벽 진열장 0.9×0.4 — @32.3,72.1
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1403665 | 가장 오래 막힘 16.5s · 다시 정함 {"browse":147,"approach":2,"stroll":214,"toBench":32,"gate":37,"queue":5,"meet":2}
+     진짜 겹침(그리는 몸으로 잼, 1403665번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.46 m) · 쟁반이 남의 몸에 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 4.4·4.3·4.2%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 camera 41 · wave 39
+     직원 17 + 손님 123 (층에 가장 많이 140명) · 식사 끝 0 · 계산 94 · 구경 800 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 0 · 나감 379 · 계산 시간 22601 ms
+CHECK {"floor":"10F","seed":121921,"seconds":600,"guests":123,"staff":17,"done":0,"peak":140,"cells":13729,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":1403665,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.4648196192631689,"wait":16.5,"events":{"scene1":77,"scene2":44,"scene3":41,"scene4":12,"scene5":48,"scene7":73,"scene8":75,"scene9":16,"scene10":24,"look":800,"view":652,"입구에서 비켜 기다림":706,"sit":115,"붐벼서 다른 데로":228,"at_pay":94,"pay":94,"동작 camera":41,"at_bag":94,"bag":94,"act":79,"동작 wave":39,"depart_escalator":227,"depart_elevator":171,"chat":36,"outside":396,"group3":4,"scene6":66,"waitPair":1},"transfer":{"in elevator":100,"in escalator":279},"error":null,"pass":true}
+     입구 3곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.68% · 5명 2.43% · 가장 많이 7명 · 3.5 m 안 가장 많이 11명, 8명부터 8.57% · 비켜 기다림 706
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1422337 | 가장 오래 막힘 14.1s · 다시 정함 {"browse":122,"stroll":78,"toBench":32,"gate":27,"queue":2,"approach":2,"meet":1}
+     진짜 겹침(그리는 몸으로 잼, 1422337번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.50 m) · 쟁반이 남의 몸에 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 4.0·4.2·4.4%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 wave 23 · camera 34
+     직원 17 + 손님 123 (층에 가장 많이 140명) · 식사 끝 0 · 계산 65 · 구경 721 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 0 · 나감 350 · 계산 시간 23011 ms
+CHECK {"floor":"10F","seed":122898,"seconds":600,"guests":123,"staff":17,"done":0,"peak":140,"cells":13729,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":1422337,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.49655876644248526,"wait":14.125,"events":{"scene1":73,"scene2":46,"scene3":40,"scene4":8,"scene5":44,"scene7":61,"scene8":71,"scene9":18,"scene10":24,"look":721,"동작 wave":23,"입구에서 비켜 기다림":776,"동작 camera":34,"scene6":61,"view":351,"sit":113,"act":57,"붐벼서 다른 데로":267,"at_pay":65,"pay":65,"at_bag":64,"bag":64,"chat":36,"depart_escalator":213,"depart_elevator":169,"rest":170,"outside":368,"waitPair":3,"group3":1},"transfer":{"in elevator":100,"in escalator":250},"error":null,"pass":true}
+     입구 3곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.45% · 5명 1.10% · 가장 많이 6명 · 3.5 m 안 가장 많이 14명, 8명부터 4.92% · 비켜 기다림 776
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1400813 | 가장 오래 막힘 13.9s · 다시 정함 {"approach":10,"browse":250,"gate":145,"toBench":60,"stroll":34,"queue":2,"meet":2}
+     진짜 겹침(그리는 몸으로 잼, 1400813번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.50 m) · 쟁반이 남의 몸에 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 3.7·3.9·4.2%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 camera 2 · wave 1
+     직원 17 + 손님 123 (층에 가장 많이 140명) · 식사 끝 0 · 계산 90 · 구경 942 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 0 · 나감 353 · 계산 시간 22581 ms
+CHECK {"floor":"10F","seed":123875,"seconds":600,"guests":123,"staff":17,"done":0,"peak":140,"cells":13729,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":1400813,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.500283859960596,"wait":13.875,"events":{"scene1":96,"scene2":44,"scene3":30,"scene4":11,"scene5":61,"scene7":77,"scene8":80,"scene9":10,"scene10":29,"look":942,"rest":2061,"입구에서 비켜 기다림":694,"depart_escalator":257,"sit":107,"depart_elevator":122,"붐벼서 다른 데로":188,"at_pay":90,"pay":90,"view":45,"at_bag":90,"bag":90,"outside":406,"chat":30,"scene6":147,"waitPair":6,"동작 camera":2,"act":3,"동작 wave":1,"group3":1},"transfer":{"in elevator":42,"in escalator":311},"error":null,"pass":true}
+     입구 3곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.40% · 5명 1.78% · 가장 많이 7명 · 3.5 m 안 가장 많이 12명, 8명부터 7.63% · 비켜 기다림 694
+합격 (10F) · lab/people/floors/10F.json 116 KB

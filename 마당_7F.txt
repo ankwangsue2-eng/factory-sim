@@ -1,0 +1,10 @@
+7F 매장 371 영화관·마당(가장 많이) 11 {"만남":17099,"겹침":37,"벽":65,"단절":0,"서로":2,"매장끼리":0} 가장 가까움 0.101 서로 가장 가까움 0.419 | 매장 쪽 벽 0 스침 0 순간이동 0 갇힘 0 가장 오래 막힘 10.1
+    33 벽 walk 293,-45
+    32 벽 walk 292,-45
+    7 guest stroll × guest walk @285.7,-45.2
+    4 guest partyWalk × guest stand @285.2,-44.6
+    4 guest partyWalk × guest stand @285.2,-44.8
+    4 guest partyWalk × guest stand @285.2,-45.0
+    3 guest partyWalk × guest stand @285.2,-44.7
+    3 guest partyWalk × guest stand @285.2,-44.9
+불합격 7F
