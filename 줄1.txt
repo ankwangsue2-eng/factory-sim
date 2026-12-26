@@ -1,0 +1,6 @@
+오토바이 54
+오토바이 38
+오토바이섬 54
+오토바이섬 48
+{"visible":3,"near":1,"mid":2,"tiny":0,"tri":57810,"calls":9,"lights":1,"seen":{"avante":1,"taxi":1,"bus":1,"tucson":1,"carnival":1,"a6":1,"bmw5":1,"bike":1,"sorento":1,"sonata":1,"w205":1,"k5":1,"palisade":1,"ray":1,"w213":1,"spark":1,"rexton":1,"santafe":1,"qm6":1,"seltos":1,"grandeur":1},"batches":21,"people":3,"phase":"walk"}
+오류 [] 48
