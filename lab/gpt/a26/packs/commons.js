@@ -9061,7 +9061,7 @@ function section12(C,level){
     const e=new T.Mesh(g,m);e.name=name;C.add(e);e.userData.wall18={x:q.x,y:q.y,a:q.a,outer:true}
    }
    // 열린 중정 쪽 앞 끝: 밖은 비스듬한 지붕 테가 내려와 개구부 위를 막음(이마). 안에도 같은 밑선으로 세움. 16층은 벽을 1.2 m까지만 그려 해당 없음(12/25)
-   if([8,9,10].includes(f)&&p===data.plate[0])for(const span of window.COURT26_OPEN.spans(f)){
+   if([8,9,10,14].includes(f)&&p===data.plate[0])for(const span of window.COURT26_OPEN.spans(f)){
     const low=q=>q[2]-window.JYP_DATA.rim-h,T26=window.COURT26_OPEN.H,path=[]
     const flush26=()=>{
      const P=path.splice(0).filter((q,i,A)=>!i||hypot(q[0]-A[i-1][0],q[1]-A[i-1][1])>.003);if(P.length<2)return
