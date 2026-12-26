@@ -94,6 +94,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      a.a=Math.atan2(staff.x-a.x,staff.y-a.y);staff.a=a.a+PI
      let mid=[(a.x+staff.x)*.5,(a.y+staff.y)*.5,1.105]
      let hand=['pay','bag','pickup'].includes(k)
+     const cup=k==='pickup'&&!!a.s?.takeout;a.cup6=staff.cup6=cup;if(carry&&(k==='bag'||cup)){a.new6=carry(a,'next');a.new6.H=a.stature;staff.new6=a.new6}
      stop(staff,'at_'+k,hand?(k==='pay'?20:12):15,s)
      if(hand){
       staff.target=a.target=mid
@@ -294,9 +295,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    s.order=null;s.fifo.shift();nextInLine(s)
    if(s.table){stats.sales++;stats.done++;stats.customers.add(a.id);a.s=null;a.chain=0;return decide(a,'meal')}
    if(!s.food){
-    a.hasBag=a.state==='bag'
-    const h=play&&a.hasBag&&a.f.hosts.find(h=>h.kind==='sell'&&!h.guest&&h.agent.state==='ready'&&dsq(h.q[0]-a.x,h.q[1]-a.y)<200)
-    if(a.hasBag){stats.sales++;if(!h)bagged(a)}
+    const h=a.give6;a.give6=null;const got=a.state==='bag'||!!h;a.hasBag=got||a.hasBag&&!!carry;if(h&&carry){a.new6=carry(a,'next');a.new6.H=a.stature;h.agent.new6=a.new6}
+    if(got){stats.sales++;if(!h)bagged(a)}
     a.s=null;a.chain=0
     if(h){a.hasBag=false;a.host6=h;h.guest=a;h.does='giveBag';return go(a,'hostTo',h.to)}
     return decide(a,'sold')
@@ -711,7 +711,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(a.role!=='guest'&&a.role!=='employee')return idleStaff(a)
    switch(k){
     case 'order':a.chain|=2;return timed(a,s.sequence[1],13,s.cash)
-    case 'pay':if(s.table)return checkOut(a);if(!s.food)return timed(a,s.sequence[1],20,s.cash)
+    case 'pay':if(s.table)return checkOut(a);if(!s.food){a.give6=play&&s.sequence[1]==='bag'&&a.f.hosts.find(h=>h.kind==='sell'&&!h.guest&&h.agent.state==='ready'&&dsq(h.q[0]-a.x,h.q[1]-a.y)<200)||null/* 매장 앞 직원이 건네줌: 계산대에서는 봉투를 안 줌(두 번 받던 것) */;return a.give6?checkOut(a):timed(a,s.sequence[1],20,s.cash)}
     case 'bag':case 'help':return checkOut(a)
     case 'bell':a.chain|=8;s.ready.push(a);return stop(a,'passWait',19)
     case 'pickup':a.chain|=16;s.pass=null;a.s=null;a.eatery6=s;return findSeat(a)

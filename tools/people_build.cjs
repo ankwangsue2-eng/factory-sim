@@ -50,6 +50,9 @@ fit("m.defines.ROWS=W.toFixed(1);","m.defines.ROWS=W.toFixed(1);if(typeof PROPS6
 staff=staff.replace(/gl_FragColor=vec4\(mix\(c\*12\.92,.*?,1\.\);/,m=>'${LINEAR6?"gl_FragColor=vec4(c,1.);":`'+m+'`}')
 if(!/LINEAR6\?/.test(staff))throw Error('몸 색 줄을 못 찾음')
 fit("max:W,mode:'normal'","max:W,cap:W,mode:'normal'")
+// '쇼핑백 건네기'도 진짜 받을 봉투로 그림(props6.js 의 give). 동작하는 동안 봉투·외투는 감추지 않고 팔에 걸어 둠
+fit("O6.scale.setScalar(H);O6.updateMatrix();Z.mesh.setMatrixAt(Z.n++,O6.matrix)}}","if(p.type==='bag'&&a.new6&&typeof PROPS6_DATA!=='undefined')a.give8={t:time,P:PA.slice(),yaw:ry+a.ra};else{O6.scale.setScalar(H);O6.updateMatrix();Z.mesh.setMatrixAt(Z.n++,O6.matrix)}}}")
+fit("if(['hand','cup','forearm','phone','umbrella'].includes(c.how))","if(['cup','phone','umbrella'].includes(c.how))")
 // 발밑 그림자는 깊이를 안 남기고 따로 그림. 전에는 그림자 판이 깊이를 남겨, 구석을 어둡게 하는 효과가 판의 네모 테두리를 그렸음(광수 12/26)
 fit("keep=new Set([13,14,16,22])","keep=new Set([13,14,22]),si=[]")
 fit("const xt={position:[],normal:[],part:[]}","{const g=raw.groups[0];for(let i=g.start;i<g.start+g.count;i+=3)if(part.getX(ix[i])===16)si.push(ix[i],ix[i+1],ix[i+2])}\n const xt={position:[],normal:[],part:[]}")
