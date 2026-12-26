@@ -1691,7 +1691,8 @@ function updateMotion(a,x,y,dt,alpha,clock){
  }
  const c=a.motion4,step=Math.min(.25,dt),n=Math.max(1,Math.ceil(step*30-.00001)),h=step/n
  c.t=clock
- let face=a.pa+arc(a.a-a.pa)*alpha+standTurn(a)
+ // 도착하는 마지막 걸음은 걷던 쪽을 보고 디딘 뒤, 다 서고 나서 볼 쪽(줄 앞·의자)으로 돎
+ let face=a.pa+(a.land6!=null&&a.land6===a.stamp&&seg>.02?0:arc(a.a-a.pa)*alpha)+standTurn(a)
  // 계산하는 쪽이 이미 '가는 쪽으로 몸을 돌린 만큼만 나아가므로' 그 방향을 그대로 따름.
  // 전에는 한 번에 4.9 cm 못 미치게 움직이면 방향을 안 바꿔서, 한 화면씩 잘게 옮기는 바깥 인도에서는 몸이 끝까지 안 돌았음(광수 12/27 옆걸음)
  c.face=face
@@ -1713,7 +1714,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
      // Plant and pivot for a sharp about-face. Bound visual delay so that
      // the agent cannot move a full body width away from the simulated centre.
      const back=(Math.sin(a.ra)*dx+Math.cos(a.ra)*dz)/d
-     if(back<-.17&&seg>.049){
+     if(back<.905&&seg>.02){// 몸이 25도 넘게 덜 돌았으면 먼저 돎(늦어지는 것은 18 cm까지)
        const spare=Math.max(0,(Math.hypot(x-a.rx,y-a.ry)-.18)/d)
        gain=Math.min(gain,Math.max(spare,h*.11/d))
      }
@@ -4658,7 +4659,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
    log('의자',[c.i,u<p?(c.next).toFixed(2):'그대로',a.id])}}
  // 참이면 그 사람은 이번 걸음에 서 있음(의자 넣는 중, 쟁반 더미 드는 중)
  api.hold=(a,time)=>{const t=a.tuck6
-  if(t){const c=t.c,n=F.nav,face=w=>{const o=arc(w-a.a);a.a+=max(-TURN6,min(TURN6,o));return headStep6(o)}
+  if(t){const c=t.c,n=F.nav,face=w=>{const o=arc(w-a.a);a.a+=max(-TURN6,min(TURN6,o));return min(headStep6(o),a.seen6?headStep6(max(0,abs(arc(w-a.ra))-.35)+TURN6):1)}
    if(t.go)face(Math.atan2(c.x-a.x,c.z-a.y))
    if(!t.go){const v=max(.52,t.from+c.d/2+.33),x=c.x+c.back[0]*v,z=c.z+c.back[1]*v,d=hypot(x-a.x,z-a.y),far=d>.17,k6=face(far?Math.atan2(x-a.x,z-a.y):Math.atan2(c.x-a.x,c.z-a.y)),h=min(d,far?.12*k6:.03) // 멀면 몸을 돌려 걸어가고, 다 와서는 의자를 보며 반걸음씩
     if(d<.02){t.go=time;return true}
@@ -5538,7 +5539,9 @@ function routing(n){
    }
    let delta=dsq(nextX-a.x,nextY-a.y)
    if(delta>1e-10){
-     const off=arc(Math.atan2(nextX-a.x,nextY-a.y)-a.a),k6=headStep6(off)
+     const to6=Math.atan2(nextX-a.x,nextY-a.y),off=arc(to6-a.a)
+     // 그려진 몸이 아직 덜 돌았으면(서 있다 돌아서는 때) 그만큼 더 기다렸다 디딤
+     const k6=Math.min(headStep6(off),a.seen6&&!a.cart7?headStep6(Math.max(0,Math.abs(arc(to6-a.ra))-.75)+TURN6):1)
      if(k6<1){// 돌면서 짧게 디딤. 짧은 걸음도 남과 부딪히지 않을 때만
        const x=a.x+(nextX-a.x)*k6,y=a.y+(nextY-a.y)*k6
        if(free(x,y,standingRadius(x,y),chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,a.a+off)&&!blind31(a,x,y)){nextX=x;nextY=y}
@@ -5678,7 +5681,9 @@ function createParty29(f,count,make,seed,kids=false){
    for(let h=0;h<part.length;h++)for(let e=part[h]*8;e<part[h]*8+n.deg[part[h]];e++){const v=n.links[e];if(near6[v])mouth.push(v);else if(!seen[v]){seen[v]=1;part.push(v)}}
    if(mouth.every(v=>sq(X[v]-X[mouth[0]],Y[v]-Y[mouth[0]])<1.7))for(const v of part)dead[v]=1}
  }
- const quiet=f.p.quiet6,hush=(x,y)=>dead[n.ids[n.grid(x,y)]]===1||n.privy[n.ids[n.grid(x,y)]]>0||!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
+ // 화장실 안과 문턱 0.3 m: 일행이 서성이지 않음
+ const lobby6=new Uint8Array(N);for(let i=0;i<N;i++)if(n.privy[i]||[[.3,0],[-.3,0],[0,.3],[0,-.3]].some(q=>n.privyAt(X[i]+q[0],Y[i]+q[1])))lobby6[i]=1
+ const quiet=f.p.quiet6,hush=(x,y)=>dead[n.ids[n.grid(x,y)]]===1||lobby6[n.ids[n.grid(x,y)]]===1||!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
  // 전원이 한쪽 벽에 몰리지 않게 최대 4자리의 가로와 세로를 모두 시도한다.
  function spawn(size,kind){
    const id=groups.length+1
@@ -6654,7 +6659,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function arrive(a){
    let last=a.state
    if(a.state==='toSeat')a.seatLast31=null
-   a.a=a.goal[2];a.goal=null;a.field=null;a.via=null;a.blocked=a.frozen=0;a.pivotX=null;a.yielding=0
+   a.land6=a.stamp;a.a=a.goal[2];a.goal=null;a.field=null;a.via=null;a.blocked=a.frozen=0;a.pivotX=null;a.yielding=0
    if(a.fam6){a.f.family6.arrive(a);return}
    let s=a.s
    if(W6?.arrive(a,last)||X?.arrive(a,last))return
@@ -6799,7 +6804,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const f of Object.values(frames))f.party29?.step(step)
    for(let a of active){
     if(a.wc33||a.ride6||a.kid6||a.party29)continue
-    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step;who6=a
+    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step;who6=a;a.seen6=!!a.motion4&&clock-a.motion4.t<.3// 화면에 그려지고 있는 사람
     if(food?.hold(a,time))continue
     // 개별 좌석을 찾는 손님. 식당에서 두 좌석을 예약한 팀은 푸드홀이 관리한다.
     if(a.state==='toSeat'&&a.goal&&!food){

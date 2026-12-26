@@ -1,4 +1,7 @@
 # 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-python3 tools/people_garage.py out B2 B3
-python3 tools/people_street.py out 인도 오토바이섬
-git fetch -q --depth 1 origin main; git checkout -q FETCH_HEAD -- lab/gpt/a26 && python3 tools/people_street.py out/전 인도
+sh tools/people_long.sh 4F 1F 14F
+sh tools/people_long.sh 2F 9F 13F B2
+sh tools/people_long.sh 3F 7F 16F
+sh tools/people_long.sh 5F 8F 12F 17F
+sh tools/people_long.sh 6F 10F 11F 15F
+sh tools/people_long.sh B1

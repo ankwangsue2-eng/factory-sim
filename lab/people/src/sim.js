@@ -680,7 +680,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function arrive(a){
    let last=a.state
    if(a.state==='toSeat')a.seatLast31=null
-   a.a=a.goal[2];a.goal=null;a.field=null;a.via=null;a.blocked=a.frozen=0;a.pivotX=null;a.yielding=0
+   a.land6=a.stamp;a.a=a.goal[2];a.goal=null;a.field=null;a.via=null;a.blocked=a.frozen=0;a.pivotX=null;a.yielding=0
    if(a.fam6){a.f.family6.arrive(a);return}
    let s=a.s
    if(W6?.arrive(a,last)||X?.arrive(a,last))return
@@ -825,7 +825,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const f of Object.values(frames))f.party29?.step(step)
    for(let a of active){
     if(a.wc33||a.ride6||a.kid6||a.party29)continue
-    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step;who6=a
+    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step;who6=a;a.seen6=!!a.motion4&&clock-a.motion4.t<.3// 화면에 그려지고 있는 사람
     if(food?.hold(a,time))continue
     // 개별 좌석을 찾는 손님. 식당에서 두 좌석을 예약한 팀은 푸드홀이 관리한다.
     if(a.state==='toSeat'&&a.goal&&!food){

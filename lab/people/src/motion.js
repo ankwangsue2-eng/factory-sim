@@ -216,7 +216,9 @@ function routing(n){
    }
    let delta=dsq(nextX-a.x,nextY-a.y)
    if(delta>1e-10){
-     const off=arc(Math.atan2(nextX-a.x,nextY-a.y)-a.a),k6=headStep6(off)
+     const to6=Math.atan2(nextX-a.x,nextY-a.y),off=arc(to6-a.a)
+     // 그려진 몸이 아직 덜 돌았으면(서 있다 돌아서는 때) 그만큼 더 기다렸다 디딤
+     const k6=Math.min(headStep6(off),a.seen6&&!a.cart7?headStep6(Math.max(0,Math.abs(arc(to6-a.ra))-.75)+TURN6):1)
      if(k6<1){// 돌면서 짧게 디딤. 짧은 걸음도 남과 부딪히지 않을 때만
        const x=a.x+(nextX-a.x)*k6,y=a.y+(nextY-a.y)*k6
        if(free(x,y,standingRadius(x,y),chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,a.a+off)&&!blind31(a,x,y)){nextX=x;nextY=y}

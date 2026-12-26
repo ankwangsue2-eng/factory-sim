@@ -166,7 +166,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
    log('의자',[c.i,u<p?(c.next).toFixed(2):'그대로',a.id])}}
  // 참이면 그 사람은 이번 걸음에 서 있음(의자 넣는 중, 쟁반 더미 드는 중)
  api.hold=(a,time)=>{const t=a.tuck6
-  if(t){const c=t.c,n=F.nav,face=w=>{const o=arc(w-a.a);a.a+=max(-TURN6,min(TURN6,o));return headStep6(o)}
+  if(t){const c=t.c,n=F.nav,face=w=>{const o=arc(w-a.a);a.a+=max(-TURN6,min(TURN6,o));return min(headStep6(o),a.seen6?headStep6(max(0,abs(arc(w-a.ra))-.35)+TURN6):1)}
    if(t.go)face(Math.atan2(c.x-a.x,c.z-a.y))
    if(!t.go){const v=max(.52,t.from+c.d/2+.33),x=c.x+c.back[0]*v,z=c.z+c.back[1]*v,d=hypot(x-a.x,z-a.y),far=d>.17,k6=face(far?Math.atan2(x-a.x,z-a.y):Math.atan2(c.x-a.x,c.z-a.y)),h=min(d,far?.12*k6:.03) // 멀면 몸을 돌려 걸어가고, 다 와서는 의자를 보며 반걸음씩
     if(d<.02){t.go=time;return true}

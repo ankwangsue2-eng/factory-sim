@@ -528,6 +528,7 @@ for(let k=+(opt("from")||0);k<SEEDS;k++){
   if(strict&&has('log')&&i%600===0)console.log('시뮬레이션',i/20,'초, 경과',(Date.now()-T0)/1000)
   for(const a of s.active)if(a.f===f){const w=a.kid6||a.wc33&&/[AN]/.test(f.nav.privyAt(a.rx,a.ry))?'':f.nav.privyAt(a.rx,a.ry);if(w&&w!=='N'){const x=s.sexOf(a);if(w!=='A'&&x!==w||w==='A'&&!a.goal&&a.state!=='sit'){const k=(x||a.role)+'→'+w+' '+a.state+(has('log')?'@'+(a.rx-260).toFixed(0)+','+(18-a.ry).toFixed(0):'');wrong[k]=(wrong[k]||0)+1}}}
   if(judge&&i%4===0)for(const a of s.active)if(a.f===f&&!(a.sit4>.02)&&!(a.chair>=0)&&!a.door7){sunk.all++;if(judge(a.rx,a.ry)>2){sunk.n++;const k=(a.rx-260).toFixed(0)+','+(18-a.ry).toFixed(0);sunk.at[k]=(sunk.at[k]||0)+1}}
+  if(process.env.TRACE){const [id,t0,t1]=process.env.TRACE.split(',').map(Number),a=s.active.find(a=>a.id===id);if(a&&s.clock>=t0&&s.clock<=t1)console.log('따라가기',s.clock.toFixed(2),a.state,'몸',a.rx.toFixed(3),a.ry.toFixed(3),a.ra.toFixed(2),'계산',a.x.toFixed(3),a.y.toFixed(3),a.a.toFixed(2),'갈 곳',a.goal?.slice(0,3).map(v=>v.toFixed(2)).join(' ')||'-','속도',a.speed.toFixed(2))}
   for(const a of s.active)if(a.f===f&&!a.slide7)face.feed(a.id,s.clock,a.rx,a.ry,a.ra,FACING.kindOf(a),!(a.sit4>.1))
   // x 순서로 폭을 좁혀 각 쌍을 한 번만 비교한다. 모든 20 Hz 표본에서 40 cm 겹침과 벽 검사.
   const people=strict?s.active.filter(a=>a.f===f).sort((a,b)=>a.rx-b.rx):s.active
