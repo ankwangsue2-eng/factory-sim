@@ -653,8 +653,8 @@ function install(){
    const stop=lag=>{
     const q=locate(r,elapsed-lag,600);if(!q)return false
     const X=260+q.x,Z=18-q.y,x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
-    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,.5)||shut(v.rx,v.ry,.47)))return true
-    return items.some(v=>v!==o&&v.id<o.id&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
+    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,.54)||shut(v.rx,v.ry,.52)))return true
+    return items.some(v=>v!==o&&(v.k!=='walk'||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
    }
    const lag=r.lag||0
    if(stop(lag)){if(lag<6)r.lag=lag+dt}

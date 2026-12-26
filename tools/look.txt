@@ -11,7 +11,7 @@ LOG=1 node tools/people_center_check.cjs 6F 600
 LOG=1 node tools/people_center_check.cjs 6F 600 77
 LOG=1 node tools/people_center_check.cjs 7F 600
 LOG=1 node tools/people_center_check.cjs 7F 600 77
-LOG=1 node tools/people_center_check.cjs 7F 600 5
 LOG=1 node tools/people_center_check.cjs 8F 600
-LOG=1 node tools/people_center_check.cjs 8F 600 77
-python3 tools/people_center_look.py out 1F 7F
+node tools/people_floor.cjs 1F --minutes 10 --seeds 3 --ci
+node tools/people_floor.cjs 7F --minutes 10 --seeds 3 --ci
+python3 tools/people_center_look.py out 4F 6F
