@@ -535,7 +535,7 @@ function sit26(K,a,key,c,n=0){const s=seat26(key,n);if(!s)return false
  a.rx=a.x=a.px=c.x+C0*s[0]+S0*f;a.ry=a.y=a.py=c.z-S0*s[0]+C0*f;a.ra=a.a=a.pa=c.yaw;a.lift6=c.y+s[3];a.sit4=1;a.seatH=s[1]-s[3];a.pose=11;a.state='ride26';a.goal=null;a.walk=0;a.chair=-1;a.fold5=a.free5=a.exit5=a.back5=0;a.four=null
  // 발: 차는 앞으로 뻗어 페달, 오토바이는 발판. 신호에 서면 한 발을 땅에 내림
  const down=bike&&c.speed<.5?1:0,q=a.down26=(a.down26??down)+max(-.12,min(.12,down-(a.down26??down))),u=q*q*(3-2*q)
- a.foot=[-1,1].map(k=>{const x=(.09*W*k+(k>0?.23*u:0))*H,z=(bike?.42-(k>0?.16*u:0):drive?.60:.40)*H-(drive?0:0);return {x:a.rx+C0*x+S0*z,y:a.ry-S0*x+C0*z,h:k>0?-(s[3]-.012)/H*u:0,angle:c.yaw,yaw:0,roll:0,on:true,swing:-1}})
+ a.foot=[-1,1].map(k=>{const x=(.09*W*k+(k>0?.21*u:0))*H,z=(bike?.42-(k>0?.47*u:0):drive?.60:.40)*H;return {x:a.rx+C0*x+S0*z,y:a.ry-S0*x+C0*z,h:k>0?-(s[3]-.012)/H*u:0,angle:c.yaw,yaw:0,roll:0,on:true,swing:-1}})
  if(drive){const hz=RK.hipAt(b)[2],y=bike?(1.055-s[3])/H:(s[1]-s[3]+.37)/H,z=hz+(bike?.575:.44)/H,g=k=>RK.pose(b,k,[k*(bike?.33:.165)/H,y,z],bike?[-k*.10,-.12,.98]:[-k*.30,.30,.90],W),L=g(1),R=g(-1)
   a.reach6={k:1,grip:.92,side:-1,...b,back:hz,tip:R.tip,dir:R.dir,wrist:R.wrist,elbow:R.elbow,look:null,other:{k:1,side:1,grip:.92,tip:L.tip,dir:L.dir,wrist:L.wrist,elbow:L.elbow}}}
  else a.reach6=null

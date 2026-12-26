@@ -121,7 +121,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    let start=Math.floor(random()*arr.length),best=null,score=1e9
    for(let i=0;i<arr.length;i++){
      let v=arr[(start+i)%arr.length],p=v.q||v.seat||v
-     if(v.owner||v.only&&(!who6||v.only!==sexOf(who6))||filter&&!filter(v)||nav.near(p[0],p[1],null,.56))continue
+     if(v.owner||v.only&&(!who6||v.only!==sexOf(who6))||filter&&!filter(v)||nav.part&&!nav.same(x,y,p)||nav.near(p[0],p[1],null,.56))continue
      if(!range){if(!v.blockedExit29)return v;continue}
      // 대기 위치와 겹치는 벤치만 건너뛴다. 다른 자리의 추첨 순서는 유지한다.
      let s=dsq(p[0]-x,p[1]-y)+random()*range
@@ -175,12 +175,12 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  }
  function chat(a){
    let f=a.f
-   let s=f.pairs.find(t=>t.list.length===1&&t.list[0]!==a&&t.list[0].face6!==a.face6&&dsq(t.pair[1][0]-a.x,t.pair[1][1]-a.y)<310)
-   if(!s)s=f.pairs.find(t=>!t.list.length&&dsq(t.pair[0][0]-a.x,t.pair[0][1]-a.y)<260)
+   let s=f.pairs.find(t=>t.list.length===1&&t.list[0]!==a&&(!f.nav.part||f.nav.same(a.x,a.y,t.pair[1]))&&t.list[0].face6!==a.face6&&dsq(t.pair[1][0]-a.x,t.pair[1][1]-a.y)<310)
+   if(!s)s=f.pairs.find(t=>!t.list.length&&(!f.nav.part||f.nav.same(a.x,a.y,t.pair[0]))&&dsq(t.pair[0][0]-a.x,t.pair[0][1]-a.y)<260)
    if(!s)return false
    a.pair=s;go(a,'meet',s.pair[s.list.length]);s.list.push(a)
    if(f.p.auto&&s.list.length===1){// 가까이서 거니는 사람을 불러 둘이 이야기
-     const b=active.find(b=>b.f===f&&b!==a&&b.role==='guest'&&(b.state==='stroll'||b.state==='view')&&!(b.cart7||b.park7||b.basket7||b.hand7)&&b.face6!==a.face6&&!b.pair&&dsq(b.x-s.pair[1][0],b.y-s.pair[1][1])<200)
+     const b=active.find(b=>b.f===f&&b!==a&&b.role==='guest'&&(b.state==='stroll'||b.state==='view')&&(!f.nav.part||f.nav.same(b.x,b.y,s.pair[1]))&&!(b.cart7||b.park7||b.basket7||b.hand7)&&b.face6!==a.face6&&!b.pair&&dsq(b.x-s.pair[1][0],b.y-s.pair[1][1])<200)
      if(b){release(b);b.record=null;b.pair=s;go(b,'meet',s.pair[1]);s.list.push(b)}
    }
    return true
@@ -398,7 +398,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    else stop(a,'idle',17,1+random()*2)
  }
  function transfer(a,main,port){
-  let f=a.f,opts=f.moves.filter(q=>q.out&&(main==null||(q.type==='main')===main)&& !q.owner&&!(q.load>=5))
+  let f=a.f,opts=f.moves.filter(q=>q.out&&(main==null||(q.type==='main')===main)&&(!f.nav.part||f.nav.same(a.x,a.y,q.out))&& !q.owner&&!(q.load>=5))
   let best=Infinity,v=port
   if(!v)for(let q of opts){
     let k=dsq(a.x-q.out[0],a.y-q.out[1])+240*random()+(q.load||0)*90
@@ -972,6 +972,11 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
    // 보간 중 운반자의 몸만 늦게 돌면 쟁반이 옆 사람을 스친다.
    // 모두의 표시 위치가 나온 뒤, 몸을 틀 수 있는 가장 가까운 각도를 택한다.
+   // 의자를 돌아 나오며 옆으로 비켜 그린 두 사람이 서로 파고들면, 둘 다 계산한 자리(서로 0.5 m 밖)로 되돌림
+   if(f.p.retail||f.p.upper)for(const a of active){
+     if(a.f!==f||a.sit4>.3||!(a.chair>=0||a.pull4))continue
+     for(const b of active)if(b!==a&&b.f===f&&dsq(b.rx-a.rx,b.ry-a.ry)<.1764)for(const q of [a,b]){const x=lerp(q.px,q.x,alpha),y=lerp(q.py,q.y,alpha);if(f.nav.free(x,y,f.nav.tight(x,y,q.chair)?.165:.19,q.chair)){q.rx=x;q.ry=y}}
+   }
    if(f.p.upper)for(const a of active){
      if(a.f!==f||!a.tray||a.sit4>=.3)continue
      const near=[]
@@ -982,12 +987,13 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        for(const b of near)if(dsq(x-b.rx,z-b.ry)<.31*.31)return false
        return true
      }
-     const base=a.ra
+     const base=a.ra,mv=!!a.goal
      if(free(base))continue
-     for(let i=1;i<=(a.walk>.2?9:72);i++){// 걷는 중에는 22도까지만 틂(더 틀면 옆걸음이 됨)
+     for(let i=1;i<=(mv?9:72);i++){// 걷는 중에는 22도까지만 틂(더 틀면 옆걸음이 됨)
        const r=i*PI/72
-       if(free(base+r)){a.ra=base+r;break}
-       if(free(base-r)){a.ra=base-r;break}
+       if(mv&&Math.abs(arc(base+r-a.a))>.4&&Math.abs(arc(base-r-a.a))>.4)break
+       if(free(base+r)&&(!mv||Math.abs(arc(base+r-a.a))<=.4)){a.ra=base+r;break}
+       if(free(base-r)&&(!mv||Math.abs(arc(base-r-a.a))<=.4)){a.ra=base-r;break}
      }
    }
  }

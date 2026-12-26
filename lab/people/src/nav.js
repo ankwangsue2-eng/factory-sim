@@ -59,7 +59,7 @@ function buildNav(d,key){
  }
  // 손님이 다니는 덩어리 = 계산대 앞·문 앞 자리(anchors)가 가장 많이 든 덩어리. 없으면 가장 넓은 것.
  const wish=new Map();for(const [x,y] of d.anchors||[]){const m=grid(x,y);for(let j=-1;j<2;j++)for(let i=-1;i<2;i++){const k=m+i+j*nx;wish.set(k,(wish.get(k)||0)+1)}}
- let largest=[],regions=[],top=-1
+ let largest=[],regions=[],top=-1;const parts=[]
  for(let k=0;k<total;k++){
    if(mask[k]!==1)continue
    let n=1;queue[0]=k;mask[k]=2
@@ -72,11 +72,15 @@ function buildNav(d,key){
    }
    let score=n/total;if(wish.size)for(let i=0;i<n;i++)score+=wish.get(queue[i])||0
    if(score>top){top=score;largest=queue.slice(0,n)}
+   if(n>1200&&score>=2)parts.push(queue.slice(0,n))
    if(n>230)regions.push([n,gx(k).toFixed(1),gy(k).toFixed(1)])
  }
+ // 가운데가 뚫려 두 쪽으로 나뉜 층(12층): 승강기가 있는 넓은 쪽은 모두 씀. 서로 걸어서 오갈 수는 없으므로 자리를 고를 때 같은 쪽만 고름(same)
+ const halves=parts.length>1&&d.halves?parts:null;if(halves){const all=new Int32Array(halves.reduce((n,p)=>n+p.length,0));let at=0;for(const p of halves){all.set(p,at);at+=p.length}largest=all}
  mask.fill(0);ids.fill(-1)
  for(let i=0;i<largest.length;i++){ids[largest[i]]=i;mask[largest[i]]=1}
  const N=largest.length,X=Float32Array.from(largest,gx),Y=Float32Array.from(largest,gy)
+ const part=halves?Uint8Array.from({length:N},(_,i)=>{let s=0;for(let k=0;k<halves.length;k++){s+=halves[k].length;if(i<s)return k}return 0}):null
  const links=new Int32Array(N*8),deg=new Uint8Array(N)
  for(let a=0;a<N;a++){
    let i=largest[a]
@@ -104,6 +108,7 @@ function buildNav(d,key){
    }
    return best
  }
+ const same=(x,y,p)=>{if(!part||!x&&!y)return true;const a=nearest(x,y,1.6),b=nearest(p[0],p[1],1.25,p[3]??-1,p[3]>=0?.18:0);return a<0||b<0||part[a]===part[b]}
  // Dial buckets keep per-destination flow fields cheap. Leave the half-metre
  // behind the chairs to their occupants. Prefer a through aisle passable both ways.
  const cache=new Map(),cost=new Uint8Array(N),buckets=Array.from({length:32},()=>[])
@@ -151,7 +156,7 @@ function buildNav(d,key){
  }
  // 자기 의자 바로 곁(0.6 m)에서만 몸을 옆으로 틀어 .178 m 로 지나감. 그 밖의 의자 사이는 .212 m
  const tight=(x,y,c,r=.6)=>{const q=d.chairs[c];return !!q&&dsq(x-q[0],y-q[1])<r*r}
- return {key,N,privy,privyAt,tight,regions,objects,bins,busy31,offs31,bin,insert,remove,near,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost}
+ return {key,N,part,same,privy,privyAt,tight,regions,objects,bins,busy31,offs31,bin,insert,remove,near,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost}
 }
 
 function distanceMap(N,links,deg,cost,X,Y,buckets,node){

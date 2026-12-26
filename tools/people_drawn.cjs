@@ -13,7 +13,7 @@ function missing({lo,hi},dn,doors,nav,{slack=.055,chair=.15,skip=[]}={}){
  for(const q of dn.items)rectOn(C,q[1],q[2],q[3],q[4],q[5],slack)
  for(const q of dn.chairs)rectOn(C,q[0],q[1],q[4]??.43,q[5]??.44,q[2],chair)
  for(const p of dn.cores)polyOn(C,p)
- for(const d of doors)if(d.pass||d.ev||d.live||d.card||/^card|카드/.test(d.name)){const a=Math.atan2(-d.tz,d.tx);rectOn(C,d.x,d.z,d.w+.12,d.ev?.5:/여닫이|^card|카드|swing/.test(d.name)?2*d.w/(d.w>1.3?2:1)+.1:.5,a,.02)}
+ for(const d of doors)if(d.pass||d.ev||d.live||d.card||/^card|카드/.test(d.name)){const a=Math.atan2(-d.tz,d.tx);if(d.live&&d.pass)rectOn(C,d.x,d.z,d.w-.06,1.2,a,0);rectOn(C,d.x,d.z,d.w+.12,d.ev?.5:/여닫이|^card|카드|swing/.test(d.name)?2*d.w/(d.w>1.3?2:1)+.1:.5,a,.02)}
  for(const s of skip)rectOn(C,...s,0)
  // 사람 몸(반지름 0.25 m)이 닿을 수 있는 칸만 봄
  const R=ceil(.27/U);for(let k=0;k<nav.N;k++){const i=floor((nav.X[k]-X0)/U),j=floor((nav.Y[k]-Z0)/U);for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++)if(a*a+b*b<=R*R)near[(j+b)*W+i+a]=1}
@@ -34,4 +34,6 @@ function judge({lo,hi},dn,doors){const C=new Uint8Array(W*H);for(const q of dn.c
  for(const d of doors)if(d.pass||d.ev||d.live||d.card||/^card|카드/.test(d.name)){const a=Math.atan2(-d.tz,d.tx);rectOn(C,d.x,d.z,d.w+.3,d.ev?.7:/여닫이|^card|카드|swing/.test(d.name)?2.4:.8,a,.05)}
  const B=new Uint8Array(W*H);for(let k=0;k<W*H;k++)if(lo[k]<150&&hi[k]>=25&&!C[k])B[k]=1
  return (x,z,r=.17)=>{const R=ceil(r/U),i=floor((x-X0)/U),j=floor((z-Z0)/U);let n=0;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const u=X0+(i+a+.5)*U-x,v=Z0+(j+b+.5)*U-z;if(u*u+v*v<r*r&&B[(j+b)*W+i+a])n++}return n}}
-module.exports={judge,load,missing,X0,Z0,U,W,H}
+// 물건 네모 안에 그려진 칸의 비율
+function shown({lo},q){let n=0,m=0;const c=cos(q.a),s=sin(q.a);for(let u=-q.w/2;u<=q.w/2;u+=.04)for(let v=-q.d/2;v<=q.d/2;v+=.04){const i=floor((q.x+c*u+s*v-X0)/U),j=floor((q.z-s*u+c*v-Z0)/U);if(i<0||j<0||i>=W||j>=H)continue;m++;if(lo[j*W+i]<160)n++}return m?n/m:1}
+module.exports={shown,judge,load,missing,X0,Z0,U,W,H}
