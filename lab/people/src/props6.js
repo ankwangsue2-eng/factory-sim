@@ -115,7 +115,7 @@ void main(){
   loose.tri=tri;return used}
  function update(people,matrices,t,{hide=2.2,free=null,px=60}={}){
   for(const p of passes)p.list.length=0;let n=0,tri=0;if(!ready){for(const p of passes)p.mesh.visible=false;return stats}
-  for(let j=0;j<people.length&&n<max;j++){const a=people[j];let L=a.carry6||NONE7;if(a.draw?.phone)L=[...L,a.phone7||(a.phone7={kind:'A09_phone',how:'phone',side:1})];if(a.new6&&(a.give8?.t===t||a.target&&a.draw?.prop===2)){const g=a.g6||(a.g6={how:'give'});Object.assign(g,{kind:a.new6.kind,tint:a.new6.tint,H:a.new6.H});L=[...L,g];a.got6=null}
+  for(let j=0;j<people.length&&n<max;j++){const a=people[j];let L=a.carry6||NONE7;if(a.draw?.phone)L=[...L,a.phone7||(a.phone7={kind:'A09_phone',how:'phone',side:1})];if(a.new6&&(a.give8?.t===t||a.target&&a.draw?.prop===2)){const g=a.sack6||(a.sack6={how:'give'});Object.assign(g,{kind:a.new6.kind,tint:a.new6.tint,H:a.new6.H});L=[...L,g];a.got6=null}
    else if(a.new6&&a.role==='guest'&&a.state==='act'&&a.last8&&t-a.last8.t<1.6)L=[...L,a.got6||(a.got6={...a.new6,fresh6:true})] // 건네받고 동작이 끝날 때까지도 손에 있음
    if(!L.length)continue;const px=(a.screenHeight||100)/1.72
    for(const q of L){const it=IT[q.kind];if(!it||n>=max||q.off)continue;const see=px*it.h*a.stature;if(see<hide)continue
@@ -172,7 +172,7 @@ function carry6(a,{floor='1F',minutes=null,female=a.stature<.99,rain=0,ground=0,
 const full6=(a,s)=>!!a.carry6?.some(q=>!q.off&&q.side===s&&(q.how==='cup'||q.how==='forearm'||q.how==='umbrella')),bags6=(a,s)=>(a.carry6||[]).filter(q=>q.how==='hand'&&q.side===s).length
 function xside6(a){
  if(!a.target||a.role!=='guest'||a.pose===14||a.state==='pickup'){a.xk6=null;return a.xs6=0}
- if(a.xk6!==a.state){const w=a.state==='pay'?1:-1,free=s=>!full6(a,s)&&!bags6(a,s);a.xk6=a.state;a.xs6=free(w)?w:free(-w)?-w:full6(a,w)?-w:w}
+ if(a.xk6!==a.since){const w=a.state==='pay'?1:-1,free=s=>!full6(a,s)&&!bags6(a,s);a.xk6=a.since;a.xs6=free(w)?w:free(-w)?-w:full6(a,w)?-w:w}
  return a.xs6
 }
 /* 든 것 때문에 팔이 있어야 할 자리(사람 기준, 키 배율로 나눈 값). a.hold6 = [오른손, 왼손], rig.js 가 그대로 씀.
