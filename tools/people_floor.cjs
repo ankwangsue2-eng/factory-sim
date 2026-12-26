@@ -162,7 +162,7 @@ if(strict){
   }else add(0,0,0,w,d)
  }
 }
-for(const g of gates26)for(const k of [-1,1])if(g.w/2-g.clear/2>.05){const at=l=>[260+g.x+cos(g.a)*l,18-g.y-sin(g.a)*l];solid.push(seg(...at(k*g.clear/2),...at(k*(g.w/2+.04)),.06,'wall'))}
+for(const g of gates26)for(const [l,w,go] of g.panels)if(!go){const at=l=>[260+g.x+cos(g.a)*l,18-g.y-sin(g.a)*l];solid.push(seg(...at(l),...at(l+w),.06,'wall'))}
 for(const d of doors)if(!d.pass&&!(retail&&/에스컬.*옆 방/.test(d.name)))solid.push(seg(d.x-d.tx*d.w/2,d.z-d.tz*d.w/2,d.x+d.tx*d.w/2,d.z+d.tz*d.w/2,.14,'door'))
 const doorRow=(d,i)=>{const s=d.raw?.sv,a=d.raw?.a,b=d.raw?.b;let ux,uz,nx,nz;if(a){const L=hypot(b[0]-a[0],b[1]-a[1])||1;let px=(b[1]-a[1])/L,py=(a[0]-b[0])/L;if(s&&px*s[0]+py*s[1]<0){px=-px;py=-py}nx=px;nz=-py;ux=-py;uz=-px}else{ux=d.tx;uz=d.tz;nx=-uz;nz=ux}
  return {i,x:r3(d.x),z:r3(d.z),u:[r3(ux),r3(uz)],n:[r3(nx),r3(nz)],w:r3(d.w),kind:doorKind(d),pair:d.raw?.double?2:1}}

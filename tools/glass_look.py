@@ -1,11 +1,11 @@
 """유리·중정 눈검사 사진: 층마다 네 자리를 한 장으로 붙임. 직원용 컴퓨터(tools/look.sh)에서 돌림.
   python3 tools/glass_look.py <나올 폴더> <층…>     층 대신 바깥 = 낮·밤 여섯 자리
-  자리를 직접: 9F@318,-16,-.75,.5,18@…  (x, z, 방향, 내려보는 각, 넓이) · 문=1 이면 자동 유리문을 연 채로 찍음
+  자리를 직접: 9F@318,-16,-.75,.5,18@…  (x, z, 방향, 내려보는 각, 넓이) · OPEN=1 이면 자동 유리문을 연 채로 찍음
 화면 오류가 있으면 끝값 1"""
 import sys,os,io
 from PIL import Image,ImageDraw
 from playwright.sync_api import sync_playwright
-out=sys.argv[1];os.makedirs(out,exist_ok=True);err=[];exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');OPEN=os.environ.get('문')=='1'
+out=sys.argv[1];os.makedirs(out,exist_ok=True);err=[];exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');OPEN=os.environ.get('OPEN')=='1'
 UA='Mozilla/5.0 (Linux; Android 16; SM-S938N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36'
 IN=[[300,-14,0,.85,46],[316,-22,-.75,.6,20],[273,-6,.4,.85,20],[300,-54,0,.7,34]]
 OUT=[[300,40,-10,0,.75,60,0],[315,38,0,-.7,.5,22,0],[300,3,30,0,.35,18,0],[300,3,30,0,.35,18,2],[300,45,70,.5,.3,110,0],[300,12,-22,0,.6,34,0]]

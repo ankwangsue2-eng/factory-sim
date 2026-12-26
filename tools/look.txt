@@ -1,17 +1,12 @@
 # 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
+python3 tools/glass_look.py out 9F@317,-8,-.75,.7,14@283,-8,.75,.7,14@307.5,-46,-.9,.7,10@292.5,-46,.9,.7,10 7F@307.5,-46,-.9,.9,10
+OPEN=1 python3 tools/glass_look.py out 9F@317,-8,-.75,.7,14@283,-8,.75,.7,14@307.5,-46,-.9,.7,10@292.5,-46,.9,.7,10
+OPEN=1 python3 tools/glass_look.py out 8F@307.5,-46,-.9,.7,10@292.5,-46,.9,.7,10@307.5,-46,.9,.7,10 7F@307.5,-46,-.9,.9,10@292.5,-46,.9,.9,10
+OPEN=1 python3 tools/glass_look.py out 10F@307.5,-46,-.9,.7,10@292.5,-46,.9,.7,10 11F@307.5,-46,-.9,.7,10@292.5,-46,.9,.7,10
+python3 tools/glass_look.py out 14F@300,-46,0,.8,40@300,-56,0,.7,26@275,-42,.4,.7,20 15F@300,-46,0,.8,40@300,-56,0,.7,26@275,-42,.4,.7,20
+python3 tools/glass_look.py out B1@273,-30,.4,.7,18@300,-10,0,.8,18@287,-42,.4,.7,16 1F@300,14,0,.8,24@335,14,-.6,.7,16
 python3 tools/glass_look.py out 바깥
-python3 tools/glass_look.py out 9F@317,-8,-.75,.7,14@283,-8,.75,.7,14@307.5,-45.7,-.9,.7,12@292.5,-45.7,.9,.7,12
-문=1 python3 tools/glass_look.py out 9F@317,-8,-.75,.7,14@283,-8,.75,.7,14@307.5,-45.7,-.9,.7,12@292.5,-45.7,.9,.7,12
-python3 tools/glass_look.py out 8F@307.5,-45.7,-.9,.7,12@292.5,-45.7,.9,.7,12@300,-40,0,.8,36
-문=1 python3 tools/glass_look.py out 8F@307.5,-45.7,-.9,.7,12@292.5,-45.7,.9,.7,12
-python3 tools/glass_look.py out 7F@307.5,-45.7,-.9,.7,12@292.5,-45.7,.9,.7,12@320,-36,-.9,.7,14@300,-44,0,.7,14
-문=1 python3 tools/glass_look.py out 10F@307.5,-45.7,-.9,.7,12@292.5,-45.7,.9,.7,12 11F@307.5,-45.7,-.9,.7,12@292.5,-45.7,.9,.7,12
-python3 tools/glass_look.py out 10F@307.5,-45.7,-.9,.7,12@292.5,-45.7,.9,.7,12 11F@307.5,-45.7,-.9,.7,12@292.5,-45.7,.9,.7,12
-python3 tools/glass_look.py out 4F@320,-36,-.9,.7,16@320,-16,-.9,.7,16@320,1,-.9,.7,16@300,-44,0,.7,14@280,-36,.9,.7,16@280,-16,.9,.7,16@280,1,.9,.7,16@315.7,5,0,.7,12
-python3 tools/glass_look.py out 5F@320,-36,-.9,.7,16@280,-36,.9,.7,16@300,-44,0,.7,14@300,-22,0,.7,40
-python3 tools/glass_look.py out 6F@320,-36,-.9,.7,16@280,-36,.9,.7,16@300,-44,0,.7,14@300,-22,0,.7,40
-python3 tools/glass_look.py out 1F@300,14,0,.8,24@320,-40.5,-.9,.7,12@300,28,0,.6,24@270,14,.6,.7,20
-python3 tools/glass_look.py out 14F@300,-46,0,.8,40@300,-56,0,.7,26 16F@300,-40,0,.8,34@300,-56,0,.7,26
-python3 tools/glass_look.py out 15F@300,-46,0,.8,40@300,-56,0,.7,26 17F@300,-46,0,.8,40@300,-56,0,.7,26
-python3 tools/glass_look.py out B1@300,-20,0,.8,30@273,-30,.4,.7,18@330,-10,-.5,.7,18 B2@307,-46,-.4,.8,30@285,-20,.5,.7,20
-python3 tools/glass_look.py out 12F@300,-30,0,.9,70@270,-30,.4,.8,26 13F@300,-30,0,.9,70 2F@270,-8,.35,.8,16 3F@270,-8,.35,.8,16
+pip install -q numba numpy && CHROME=$CHROME_EXE INSIDE_TMP=/tmp/ins python3 lab/gpt/a26/tools/inside26.py 7F 11F && cp lab/gpt/a26/packs/inside-7F* lab/gpt/a26/packs/inside-11F* out/
+pip install -q numba numpy && CHROME=$CHROME_EXE INSIDE_TMP=/tmp/ins python3 lab/gpt/a26/tools/inside26.py 8F 9F && cp lab/gpt/a26/packs/inside-8F* lab/gpt/a26/packs/inside-9F* out/
+pip install -q numba numpy && CHROME=$CHROME_EXE INSIDE_TMP=/tmp/ins python3 lab/gpt/a26/tools/inside26.py 10F 14F && cp lab/gpt/a26/packs/inside-10F* lab/gpt/a26/packs/inside-14F* out/
+pip install -q numba numpy && CHROME=$CHROME_EXE INSIDE_TMP=/tmp/ins python3 lab/gpt/a26/tools/inside26.py 15F && cp lab/gpt/a26/packs/inside-15F* out/
