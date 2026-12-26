@@ -1,0 +1,7 @@
+인도 63
+인도_따라가기 76
+인도_위에서 86
+오토바이섬 166
+오토바이섬 109
+{"visible":2,"near":1,"mid":1,"tiny":0,"tri":40449,"calls":9,"lights":1,"seen":{"avante":1,"taxi":1,"bus":1,"tucson":1,"carnival":1,"a6":1,"bmw5":1,"bike":1,"sorento":1,"sonata":1,"w205":1,"k5":1,"palisade":1,"ray":1,"w213":1,"spark":1,"rexton":1,"santafe":1,"qm6":1,"seltos":1,"grandeur":1,"malibu":1,"morning":1,"tivoli":1,"wing":1},"batches":22,"people":2,"phase":"go"}
+오류 [] 110
