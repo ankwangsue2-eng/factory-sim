@@ -167,6 +167,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
 // 서 있는 사람이 자로 잰 듯 동서남북을 보지 않게 조금씩 튼다. 걷기·앉기·물건 주고받기는 그대로.
 // 대화는 둘이 비스듬히(한 사람 15~38도), 줄·기다림은 10~30도, 계산대 앞은 4~9도, 물건 볼 때 8~22도.
 function standTurn(a){
+ if(a.tuck6)return 0 // 의자를 넣는 동안은 의자를 똑바로 봄(비스듬히 선 채 밀면 옆걸음)
  if(a.goal||a.sit4>.02||a.stool||a.touch7||a.hands7||a.cart7||a.play6)return 0
  const k=a.state,key=Math.round((a.since||0)*8),s=sense6(a,key,167),sign=s<.5?-1:1,u=sense6(a,key,168),deg=PI/180
  if(k==='eat'||k==='sit'||k==='consult'||k==='returnWait'||k==='giveBack')return 0
@@ -196,6 +197,11 @@ function updateMotion(a,x,y,dt,alpha,clock){
  let face=a.pa+(a.land6!=null&&a.land6===a.stamp&&seg>.02?0:arc(a.a-a.pa)*alpha)+standTurn(a)
  // 계산하는 쪽이 이미 '가는 쪽으로 몸을 돌린 만큼만 나아가므로' 그 방향을 그대로 따름.
  // 전에는 한 번에 4.9 cm 못 미치게 움직이면 방향을 안 바꿔서, 한 화면씩 잘게 옮기는 바깥 인도에서는 몸이 끝까지 안 돌았음(광수 12/27 옆걸음)
+ // 자리에 닿은 뒤에도 그리는 몸은 조금 늦게 따라옴: 다 올 때까지는 오던 쪽을 보고 걸음(닿자마자 돌면 마지막 반걸음이 옆걸음이 됨)
+ if(!a.goal&&!(a.chair>=0)&&!a.cart7&&!a.ride6&&!(a.sit4>.01)&&a.land6!=null&&a.stamp-a.land6<6){const u=x-a.rx,v=y-a.ry;if(Math.hypot(u,v)>.05){const w=Math.atan2(u,v);if(Math.abs(arc(w-a.ra))<1.2)face=w}}
+ // 의자를 돌아 들어가고 나올 때는 그리는 길이 계산한 길과 조금 다름: 몸은 그리는 길을 봄
+ if(a.goal&&(a.chair>=0||a.exitChair>=0)&&!a.cart7&&c.tx!=null){const u=x-c.tx,v=y-c.ty;if(Math.hypot(u,v)>.012*Math.max(1,step*20)){const o=arc(Math.atan2(u,v)-face);if(Math.abs(o)<.8)c.bend6=o}else c.bend6=(c.bend6||0)*.8;face+=c.bend6||0}else c.bend6=0
+ c.tx=x;c.ty=y
  c.face=face
  for(let k=0;k<n;k++){
    const v=1/(n-k)

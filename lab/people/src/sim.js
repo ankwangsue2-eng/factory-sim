@@ -4,7 +4,7 @@
 function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,{food=null,touch=null,can=null,carry=null,ext=null,play=null,family=false,kids=false,parties=true}={}){
  const random=rng32(seed),any=v=>v[Math.floor(random()*v.length)]
  const A36=globalThis.Audit36?.on?globalThis.Audit36:null
- const frames={},active=[],roster=[],stats={done:0,customers:new Set(),sales:0,face:0,offers:0,times:{},events:{},recent:[],transfer:{},swept:0,maxPhase:{},offices:{},passports:0,sample:[],replans:{},freeze:0,jump:0,wall:0,touch:0,over1:0,stall:0,peakWait:0,invalid:0,peakBodies:0,peakStep:0,held:0,pending:0,badId:0,visits:0}
+ const frames={},active=[],roster=[],stats={done:0,customers:new Set(),sales:0,face:0,offers:0,times:{},events:{},recent:[],transfer:{},swept:0,maxPhase:{},offices:{},passports:0,sample:[],replans:{},freeze:0,jump:0,wall:0,touch:0,over1:0,stall:0,peakWait:0,invalid:0,stuck:[],peakBodies:0,peakStep:0,held:0,pending:0,badId:0,visits:0}
  let time=0,acc=0,step=0,roles=0,clock=0,X=null // X = 바깥 부품(b1.js): 아래 X?. 줄에서 먼저 물어봄. 없으면 그대로
  const minute=P.minutesPerSecond,inc=(dict,key)=>dict[key]=(dict[key]||0)+1
  const gTime=(k,s=null)=>{
@@ -64,6 +64,15 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      f.audience=o.audience.map(i=>f.rests[i]);for(const v of f.audience)v.hall=true
    }
    f.moves=p.portals.map(o=>({...o,f}))
+   // 늘 한자리에 서 있는 직원(계산대·상담·안내) 뒤로만 드나들 수 있는 구석: 손님이 들어가거나 거기서 시작하면 못 나옴(1층 상담 자리 뒤에서 10분 내내 갇힘)
+   // → 직원 둘레 0.53 m 를 막고 드나드는 곳에서 걸어 닿는 칸만 씀
+   {const fixed=[...p.counters.flatMap(o=>[o.staff,o.chef]),...p.desks.map(o=>o.staff),...(p.hosts||[]).map(o=>o.q)].filter(Boolean),wall=new Uint8Array(nav.N),far=new Uint8Array(nav.N).fill(1),q=[]
+    for(const o of fixed){const j=nav.grid(o[0],o[1]);for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++){const i=nav.ids[j+y*nx+x];if(i>=0&&dsq(nav.X[i]-o[0],nav.Y[i]-o[1])<.53*.53)wall[i]=1}}
+    for(const o of p.portals)for(const z of [o.into,o.out]){const i=z?nav.nearest(z[0],z[1],1.25):-1;if(i>=0&&far[i]){far[i]=0;q.push(i)}}
+    for(let h=0;h<q.length;h++)for(let e=q[h]*8,end=e+nav.deg[q[h]];e<end;e++){const v=nav.links[e];if(far[v]&&!wall[v]){far[v]=0;q.push(v)}}
+    let n=0;for(let i=0;i<nav.N;i++)n+=far[i]
+    if(q.length&&n<nav.N*.2){nav.sealed=far;const bad=z=>{const i=nav.nearest(z[0],z[1],1.25,z[3]??-1,z[3]>=0?.18:0);return i>=0&&far[i]===1};let k=0;for(const v of [...f.visits,...f.rests,...f.open,...p.walk])if(v.q?bad(v.q):bad(v)){v.only='X';k++}f.sealed6=[n,k]}
+   }
    f.gates=(p.gates||[]).map(([x,z,a,w])=>({x,z,w,n:0}))
    register6(f)
  }
@@ -152,7 +161,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function reachFor(a,room){
    const nav=a.f.nav,name=room==null?null:a.f.p.roomNames?.[room]??null,busy=a.carry6?.some(q=>q.how==='hand') // 짐이 있으면 한 손에 쥘 만한 것만
    if(room!=null&&name==null)return false
-   const s=touch.pick(a.x,a.y,{range:14,room:name,rnd:random,doors:!!X?.door,ok:s=>!nav.privyAt(s.x,s.z)&&(s.door<0||X.door.fits(a,s))&&(!can||!s.lift||can(s))&&(!X||X.fits(a,s))&&!(busy&&s.lift&&gripOf(s.size,1,s.up).two)&&dsq(s.x-a.x,s.z-a.y)>.8&&nav.free(s.x,s.z,.27)&&!nav.near(s.x,s.z,a,.62)&&nav.nearest(s.x,s.z,1.25)>=0&&!a.f.visits.some(v=>v.owner&&dsq(v.q[0]-s.x,v.q[1]-s.z)<.4)&&!same6(a,s.x,s.z,2.6,a.f)})
+   const s=touch.pick(a.x,a.y,{range:14,room:name,rnd:random,doors:!!X?.door,ok:s=>!nav.privyAt(s.x,s.z)&&!nav.sealed?.[nav.ids[nav.grid(s.x,s.z)]]&&(s.door<0||X.door.fits(a,s))&&(!can||!s.lift||can(s))&&(!X||X.fits(a,s))&&!(busy&&s.lift&&gripOf(s.size,1,s.up).two)&&dsq(s.x-a.x,s.z-a.y)>.8&&nav.free(s.x,s.z,.27)&&!nav.near(s.x,s.z,a,.62)&&nav.nearest(s.x,s.z,1.25)>=0&&!a.f.visits.some(v=>v.owner&&dsq(v.q[0]-s.x,v.q[1]-s.z)<.4)&&!same6(a,s.x,s.z,2.6,a.f)})
    if(!s||!touch.reserve(s,a.id))return false
    a.touch7=s;a.act7=null;go(a,'browse',s.door<0?[s.x,s.z,s.a,-1]:X.door.go(a,s));return true
  }
@@ -495,7 +504,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function holdAtGate(a){
    const f=a.f;a.door9=false;if(!f.gates.length||a.role!=='guest')return false
    for(const g of f.gates){const dx=g.x-a.x,dz=g.z-a.y,d=dx*dx+dz*dz;if(d<12)a.door9=true;if(d<5.3||d>14.4)continue
-     if(a.wait9===g){if(g.n>=GATE9&&time<a.wait9t||g.n>GATE9&&time<a.wait9t+5)return true;a.wait9=null;a.pass9=g;a.pass9t=time+5;g.n++;return false}
+     if(a.wait9===g){if(g.n>=GATE9&&time<a.wait9t||g.n>GATE9&&time<a.wait9t+5)return true;a.wait9=null;a.pass9=g;a.pass9t=time+11/* 한 번 기다린 사람은 곧바로 또 기다리지 않음 */;g.n++;return false}
      if(a.pass9===g&&time<a.pass9t)continue
      const vx=a.x-a.lx9,vz=a.y-a.ly9,v=Math.hypot(vx,vz);if(!(v>.02&&vx*dx+vz*dz>.8*v*Math.sqrt(d)))continue
      const gx=a.goal[0]-a.x,gz=a.goal[1]-a.y;if(gx*dx+gz*dz<.25*d)continue
@@ -878,7 +887,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      if(a.slide7)continue // 카트 보관대 안에서 밀고 당기는 중
      let delta=Math.hypot(a.px-a.x,a.py-a.y)
      stats.peakStep=Math.max(delta,stats.peakStep)
-     if(!Number.isFinite(delta)||delta>.168){stats.jump++;if(audit===2)console.log('튐',a.id,a.role,a.state,!!a.cart7,delta.toFixed(3),a.px.toFixed(2),a.py.toFixed(2),a.x.toFixed(2),a.y.toFixed(2))}
+     if(!Number.isFinite(delta)||delta>.168){stats.jump++;if(audit===2)console.log('튐',time,a.id,a.role,a.state,!!a.cart7,delta.toFixed(3),a.px.toFixed(2),a.py.toFixed(2),a.x.toFixed(2),a.y.toFixed(2))}
      const own=a.chair>=0?a.chair:a.prevChair,slim=own>=0?(n.tight(a.x,a.y,own)||n.tight(a.px,a.py,own)?.17:.205):.25;if(!a.door7&&(!n.free(a.x,a.y,slim,a.chair)||!n.free((a.px+a.x)/2,(a.py+a.y)/2,slim,a.prevChair>=0?a.prevChair:a.chair))){if(stats.wall<3)console.log("wall",a.id,a.state,a.chair,a.prevChair,a.x,a.y,a.px,a.py);stats.wall++}
      if(delta>0){
        let h=n.bin(a.x,a.y)
@@ -904,11 +913,18 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
          if(time-a.waiting>stats.pending){stats.pending=time-a.waiting;stats.pendingReason=[a.id,a.state,a.floor]}
        }else a.waiting=0
      }
-     if(a.goal){
-       if(!a.lock||dsq(a.x-a.lock[0],a.y-a.lock[1])>.15)a.lock=[a.x,a.y,time]
-       if(time-a.lock[2]===30){stats.invalid++;if(audit===2&&stats.invalid<8)console.log('lock',a.id,a.state,a.x,a.y,a.goal.slice(0,2),'둘레',JSON.stringify([-91,-90,-89,-1,0,1,89,90,91].flatMap(k=>n.bins[n.bin(a.x,a.y)+k]).filter(o=>o!==a&&dsq(o.x-a.x,o.y-a.y)<.8).map(o=>[o.ghost?'카트':o.id+o.state,+(o.x-a.x).toFixed(2),+(o.y-a.y).toFixed(2),!!o.still7,o.master?.id||o.master?.kind])),'칸',n.ids[n.grid(a.x,a.y)],n.free(a.x,a.y,.265))}
-       stats.peakWait=Math.max(stats.peakWait,time-a.lock[2])
-     }else a.lock=null
+     // 갇힘: 갈 일이 있는데 최근 30초 동안 다닌 자리가 0.55 m 네모 안. 전에는 다시 정할 때(retry)마다 시계가 0이 되어 몇 분씩 제자리인 사람을 놓쳤음(지하 1층 일행 448초).
+     // 도착해서 3초 넘게 무언가 하면(보기·앉기·줄 서기) 처음부터 다시 셈. 일행은 쉬는 시간이 7초를 안 넘으므로 자리만 봄
+     const busy6=!a.goal&&!a.party29&&!/^(returnWait|seatWait)$/.test(a.state)||a.state==='returnWait'&&a.chair>=0||a.ride6||a.wc33||a.kid6||a.wait9/* 붐비는 입구 앞에서 차례를 기다리며 비켜 섬(14초까지) */
+     a.did6=busy6?(a.did6||0)+STEP:0
+     if(a.did6>3||a.ride6||a.wc33||a.lock&&a.lock.f!==a.f)a.lock=null
+     else if(step%8===0){
+       const q6=a.lock||(a.lock={f:a.f,p:[],log:null}),p=q6.p;p.push(a.x,a.y);if(p.length>62)p.splice(0,2)
+       let k=p.length-2,u=a.x,U=a.x,w=a.y,W=a.y;for(;k>=0;k-=2){u=Math.min(u,p[k]);U=Math.max(U,p[k]);w=Math.min(w,p[k+1]);W=Math.max(W,p[k+1]);if(U-u>.55||W-w>.55)break}
+       const t=q6.log&&k<0?time-q6.log.from:(p.length-4-k)/2;stats.peakWait=Math.max(stats.peakWait,t)
+       if(k>=0)q6.log=null
+       else if(p.length===62){let q=q6.log;if(!q){stats.invalid++;q=q6.log={from:time-30,id:a.id,role:a.role+(a.party29?' 일행':''),at:+time.toFixed(0),x:+a.x.toFixed(2),z:+a.y.toFixed(2),state:a.state,goal:a.goal&&[+a.goal[0].toFixed(2),+a.goal[1].toFixed(2)],chair:a.chair,exit:a.exitChair,칸:n.ids[n.grid(a.x,a.y)],near:[-91,-90,-89,-1,0,1,89,90,91].flatMap(k=>n.bins[n.bin(a.x,a.y)+k]).filter(o=>o!==a&&dsq(o.x-a.x,o.y-a.y)<.8).map(o=>(o.ghost?'카트'+(o.master?.id||''):o.id+' '+o.role+' '+o.state)+' '+(o.x-a.x).toFixed(2)+','+(o.y-a.y).toFixed(2)).join(' | ')};stats.stuck.push(q);if(audit===2)console.log('갇힘',JSON.stringify(q))}q.sec=Math.round(t)}
+     }
    }
    for(const k in frames)if(seen[k]!==frames[k].total)stats.badId++
  }
@@ -981,7 +997,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     while(left>0){
       let i=~~(random()*f.nav.N),x=f.nav.X[i],y=f.nav.Y[i]
-      if(f.nav.privy[i]||!f.nav.free(x,y,.39)||f.nav.near(x,y,null,.84))continue
+      if(f.nav.privy[i]||f.nav.sealed?.[i]||!f.nav.free(x,y,.39)||f.nav.near(x,y,null,.84))continue
       let a=guest([x,y,random()*TAU]);decide(a,'arrive')
     }
    }

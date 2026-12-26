@@ -48,6 +48,18 @@ with sync_playwright() as w:
         c=car(i)
         if n=='오토바이섬':p.evaluate('()=>G7.go(1.2)')
         six(n,None,lambda:(lambda c:[c[0],1,c[2],c[3]+(.9 if n=='오토바이' else -.9),.55,3.6])(car(i) or c),step=.3)
+  if '배달' in want: # 선 뒤 0.8초마다 16장: 내림 → 뚜껑 → 꺼냄 → 닫음 → 건넴 → 탐
+    p.evaluate('()=>G7.go(20)');i=find('c.key==="bike"&&c.dwell>0&&c.dwell<.5',400);print('배달',i);c=i and car(i)
+    for n,d,h,z in (('배달',2.35,.6,4.2),('배달_뒤',.75,.75,4.2)):
+      if n=='배달_뒤':i=find('c.key==="bike"&&c.dwell>0&&c.dwell<.5',400);c=i and car(i)
+      if not c:continue
+      ims=[]
+      for k in range(16):
+        if k:p.evaluate('()=>G7.go(.8)')
+        if not k:pose([c[0]+.4,.9,c[2]-.7,d,h,z],2500);pose([c[0]+.4,.9,c[2]-.7,d,h,z],1200)
+        pose([c[0]+.4,.9,c[2]-.7,d,h,z],400);ims.append(shot((0,250,780,950)).resize((390,350),Image.LANCZOS))
+      M=Image.new('RGB',(390*4,1400));[M.paste(m,(j%4*390,j//4*350)) for j,m in enumerate(ims)];M.save(f'{out}/{n}.jpg',quality=90)
+      p.evaluate('()=>G7.go(5)');print(n,p.evaluate('()=>JSON.stringify(Street26.sim.cars.filter(c=>c.key==="bike").map(c=>[c.id,c.speed,c.trunk]))'))
   if '차종' in want:
     ims=[]
     for k in ['bus','taxi','parcel','wing','reefer','ambulance','avante','palisade','ray']:

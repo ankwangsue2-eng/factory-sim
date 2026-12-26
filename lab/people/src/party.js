@@ -21,10 +21,12 @@ function createParty29(f,count,make,seed,kids=false){
   for(let i=0;i<N;i++){if(near6[i]||seen[i])continue
    const part=[i],mouth=[];seen[i]=1
    for(let h=0;h<part.length;h++)for(let e=part[h]*8;e<part[h]*8+n.deg[part[h]];e++){const v=n.links[e];if(near6[v])mouth.push(v);else if(!seen[v]){seen[v]=1;part.push(v)}}
-   if(mouth.every(v=>sq(X[v]-X[mouth[0]],Y[v]-Y[mouth[0]])<1.7))for(const v of part)dead[v]=1}
+   // 끝이 트였어도 1.6 m 넘게 이어지는 한 사람 폭 길에서는 마주 온 두 일행이 서로 못 비킴(7층 서쪽 벽 옆 0.8 m × 15 m)
+   let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const v of part){x0=min(x0,X[v]);x1=max(x1,X[v]);y0=min(y0,Y[v]);y1=max(y1,Y[v])}
+   if(max(x1-x0,y1-y0)>1.6||mouth.every(v=>sq(X[v]-X[mouth[0]],Y[v]-Y[mouth[0]])<1.7))for(const v of part)dead[v]=1}
  }
  // 화장실 안과 문턱 0.3 m: 일행이 서성이지 않음
- const lobby6=new Uint8Array(N);for(let i=0;i<N;i++)if(n.privy[i]||[[.3,0],[-.3,0],[0,.3],[0,-.3]].some(q=>n.privyAt(X[i]+q[0],Y[i]+q[1])))lobby6[i]=1
+ const lobby6=new Uint8Array(N);for(let i=0;i<N;i++)if(n.sealed?.[i]||n.privy[i]||[[.3,0],[-.3,0],[0,.3],[0,-.3]].some(q=>n.privyAt(X[i]+q[0],Y[i]+q[1])))lobby6[i]=1
  const quiet=f.p.quiet6,hush=(x,y)=>dead[n.ids[n.grid(x,y)]]===1||lobby6[n.ids[n.grid(x,y)]]===1||!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
  // 전원이 한쪽 벽에 몰리지 않게 최대 4자리의 가로와 세로를 모두 시도한다.
  function spawn(size,kind){
@@ -49,7 +51,7 @@ function createParty29(f,count,make,seed,kids=false){
        const a=make(f,'guest',points[i])
        a.party29=g;a.partyIndex29=i;a.state='partyWalk';a.pose=10;a.goal=null;a.due=Infinity
        a.intent29='walk';a.look29=null;a.travel29=0;a.avoid29=random()>.5?1:-1
-       a.jam29=0;a.ox29=a.x;a.oy29=a.y;a.idle29=0;a.evade29=0;a.path29=[a.x,a.y,a.a,-1]
+       a.yawAt29=-9;a.way29=a.need29=null;a.tray=false;a.lane6??=.1;a.jam29=0;a.ox29=a.x;a.oy29=a.y;a.idle29=0;a.evade29=0;a.path29=[a.x,a.y,a.a,-1]
        a.speed=g.speed;a.chair=a.exitChair=-1
        if(kids&&i===g.childSlot){
          // 가족 몸 파일 없이 쓸 수 있는 시험용 키와 보폭. 기본판엔 어른만 만든다.
@@ -72,7 +74,8 @@ function createParty29(f,count,make,seed,kids=false){
  // 벽, 움직이는 의자, 가구 틈. 매대 양쪽의 다른 통로를 지름길로 쓰지 않는다.
  function surface(x,y,r){return !hush(x,y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,r)}
  function safe(a,x,y,dx,dy){
-   if(!surface(x,y,.264)||!free(x-.5*dx,y-.5*dy,.259))return false
+   // 이미 좁은 틈·문턱에 들어선 사람은 거기서 걸어 나올 수 있음
+   if(!surface(x,y,.264)&&!(hush(a.x,a.y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,.264)&&(!n.privy[n.ids[n.grid(x,y)]]||n.privyAt(a.x,a.y)))||!free(x-.5*dx,y-.5*dy,.259))return false
    const h=bin(x,y)
    for(let bits=n.busy31[h];bits;bits&=bits-1){
      const row=bins[h+n.offs31[31-Math.clz32(bits&-bits)]]
@@ -88,7 +91,7 @@ function createParty29(f,count,make,seed,kids=false){
          if(o.path6&&d>sq(u-rx,v-ry)+1e-5)continue // 정해진 길로 오는 사람(영화관·마당)에게서 멀어지는 걸음
          // 카트가 옆에 세워져 완충 간격 안에서 시작한 경우. 오래 막혔을 때만
          // 실제 접촉은 없고 선분 전체에서 거리가 계속 증가하는 한 걸음을 허용.
-         if(a.jam29<=120||!(o.ghost||o.cart7)||s<=rx*rx+ry*ry||
+         if(a.jam29<=24||!(o.ghost||o.cart7)||s<=rx*rx+ry*ry||
             sq(u-rx,v-ry)<(o.ghost?(o.still7?.16:.185):.25))return false
        }
        if(o.tray&&sq(u-.34*sin(o.a),v-.34*cos(o.a))<.44*.44)return false
@@ -101,41 +104,70 @@ function createParty29(f,count,make,seed,kids=false){
    a.goal=null;a.look29=b;a.intent29=k
    if(b)turn(a,atan2(b.x-a.x,b.y-a.y),.34)
  }
+ // 막혔을 때 가는 길: 다른 손님과 같은 길찾기(nav.js 길 + motion.js 비켜 걷기). 전에는 눈앞만 보고 방향을 이리저리 바꿔 모퉁이에서 몇 분씩 제자리였음(12/27)
+ function begin(a,x,y,long=0){
+   const k=n.nearest(x,y,1.25);a.need29=null
+   if(k<0||n.privy[k]||n.part&&!n.same(a.x,a.y,[X[k],Y[k],0,-1]))return a.way29=null
+   const q=[X[k],Y[k],0,-1];q.node=k
+   a.best=Infinity;a.blocked=a.frozen=a.tryAt=a.jam=a.yielding=0;a.via=a.field=a.pivotX=null;a.bend29=null
+   stats.routes=(stats.routes||0)+1
+   return a.way29={q,x,y,long,until:frame+(long?240:96)}
+ }
+ function route(a,x,y,v){
+   let w=a.way29
+   if(!w.long&&sq(x-w.x,y-w.y)>2.2&&!(w=begin(a,x,y)))return false
+   const d=sq(a.x-w.q[0],a.y-w.q[1])
+   if(frame>w.until||a.blocked>5||d<.09||!w.long&&d<1.7&&line(a.x,a.y,x,y,.29)&&!near((a.x+x)/2,(a.y+y)/2,a,.5)){a.way29=null;return false}
+   a.goal=w.q;a.speed=v
+   if(f.route.move(a))a.way29=null
+   return true
+ }
  function drift(a,x,y,v,tol){
    if(a.gave29===frame)return true// 이번 걸음은 이미 비켜 줌
+   const give=frame<a.evade29
+   if(f.wayHold?.(a)){a.jam29=0;a.need29=null;return false}// 자동문이 덜 열렸으면 문 앞에서 기다림(문 담당의 doors.js)
+   if(a.way29&&!give&&route(a,x,y,v))return true
    let u=x-a.x,w=y-a.y,d=sqrt(u*u+w*w)
-   if(d<=tol&&frame>=a.evade29)return false
-   if(f.wayHold?.(a)){a.jam29=0;return false}// 자동문이 덜 열렸으면 문 앞에서 기다림(문 담당의 doors.js)
+   if(d<=tol&&!give){a.need29=null;return false}
+   // 가까워지고 있나: 3초 동안 25 cm 도 안 가까워졌거나 1.5초 동안 30 cm 도 못 움직였으면 길찾기로(제자리를 왔다 갔다 하는 것도 막힌 것)
+   const q=a.need29
+   if(!q)a.need29={x:a.x,y:a.y,t:frame,gx:x,gy:y,best:d,b:frame}
+   else{
+     if(sq(q.gx-x,q.gy-y)>1){q.gx=x;q.gy=y;q.best=d;q.b=frame}// 앞사람이 움직였으면 가까워진 정도만 다시 잼(못 움직인 시간은 이어서 셈)
+     if(sq(q.x-a.x,q.y-a.y)>.09){q.x=a.x;q.y=a.y;q.t=frame}
+     if(d<q.best-.25){q.best=d;q.b=frame}
+     if(!give&&d>.5&&(frame-q.t>12||frame-q.b>24)&&begin(a,x,y)&&route(a,x,y,v))return true
+   }
    let desired=atan2(u,w),stride=min(.163,v*.125,d)
-   if(frame<a.evade29){desired=a.escape29;stride=.118}
-   const L=a.party29.list
-   for(let j=0;j<angles.length;j++){
-     const yaw=desired+a.avoid29*angles[j],full=stride*(j<3?1:j<7?.88:.63),r=full*headStep6(arc(yaw-a.a))
-     const dx=r*sin(yaw),dy=r*cos(yaw),X=a.x+dx,Y=a.y+dy
+   if(give){desired=a.escape29;stride=.118}
+   const L=a.party29.list,last=frame-a.yawAt29<4?a.yaw29:null,C=[]
+   // 갈 쪽에 가깝고, 지금 몸이 보는 쪽·방금 고른 쪽에 가까운 걸음부터. 걸음마다 다른 쪽을 고르면 몸만 뱅뱅 돎
+   for(let j=0;j<(give?14:9);j++){const yaw=desired+a.avoid29*angles[j];C.push([abs(angles[j])+(j&&!(j%2)?.03:0)+.3*abs(arc(yaw-a.a))-(last!=null&&abs(arc(yaw-last))<.3?.4:0),yaw,stride*(j<3?1:j<7?.88:.63)])}
+   C.sort((p,q)=>p[0]-q[0])
+   for(const [,yaw,full] of C){
+     const r=full*headStep6(arc(yaw-a.a)),dx=r*sin(yaw),dy=r*cos(yaw),X=a.x+dx,Y=a.y+dy
      let close=true
      for(let q=0;q<L.length;q++)if(L[q]!==a&&sq(X-L[q].x,Y-L[q].y)>max(5.46**2,sq(a.x-L[q].x,a.y-L[q].y))){close=false;break}
      if(!close||!safe(a,X,Y,dx,dy)||r<full*.5&&!safe(a,a.x+full*sin(yaw),a.y+full*cos(yaw),full*sin(yaw),full*cos(yaw)))continue// 몸을 돌리는 동안에도 다 돌고 나서 디딜 자리가 있는 쪽만
-     if(j&&j<8&&!(j%2)&&r>.03)a.avoid29=-a.avoid29
+     a.yaw29=yaw;a.yawAt29=frame
      turn(a,yaw);a.x=X;a.y=Y;insert(a);a.travel29+=r;a.speed=v
      const goal=a.goal=a.path29;goal[0]=X+dx*3;goal[1]=Y+dy*3;goal[2]=a.a
      return true
    }
    return false
  }
- // 먼저 간 사람이 기다리면 뒤쪽 사람부터 장애물을 비우도록 한다.
- function escape(a){
-   let best=.08,w=0
-   for(let k=0;k<16;k++){
-     let q=k*PI/8+.07*a.id,s=sin(q),c=cos(q),score=0
-     for(let j=1;j<=8;j++){
-       let x=a.x+s*.115*j,y=a.y+c*.115*j
-       if(!surface(x,y,.27)||near(x,y,a,.536))break
-       score+=1+(free(x,y,.45)?.37:0)
-     }
-     score+=.3*sin(k+a.id+frame*.43)+1.3*cos(q-a.a)// 지금 보는 쪽에 가까운 길 먼저: 다 돌기도 전에 또 다른 쪽으로 바꾸면 제자리에서 돌기만 함
-     if(score>best){best=score;w=q}
-   }
-   if(best>1){a.escape29=w;a.evade29=frame+min(10,3+floor(best))+floor(abs(arc(w-a.a))/TURN6)}
+ // 둘레가 막힌 일행: 6~16 m 떨어진 구경·거닐기 자리 하나로 길을 찾아 걸어 나감
+ // 앞사람이 구석에 들어가면 뒤따르던 사람이 입구를 막고 있음 → 돌아서서 맨 뒷사람이 앞장섬
+ function away(g){
+   const L=g.list.reverse();g.lead=L[0];stats.about=(stats.about||0)+1
+   L.forEach((b,i)=>{b.partyIndex29=i;b.jam29=0;b.way29=b.need29=b.bend29=null;const k=L.length-1-i;g.hx[k]=b.x;g.hy[k]=b.y});g.tail=L.length-1;g.length=L.length
+   g.rest=g.waiting=0;g.spread=0;g.across=false;g.next=frame+10
+   const a=g.lead;let best=null,k=-9
+   for(let i=0;i<24;i++){const L=random()<.5&&anchors.length||!dest.length?anchors:dest,p=L[floor(random()*L.length)];if(!p||p.off6)continue
+     const d=sqrt(sq(p[0]-a.x,p[1]-a.y));if(d<5||d>17||!surface(p[0],p[1],.277))continue
+     const c=random()*3-packed(p[0],p[1],g)-.1*d;if(c>k){k=c;best=p}}
+   if(!best||!begin(a,best[0],best[1],1))return false
+   g.wayX=best[0];g.wayY=best[1];g.aim=null;g.until=frame+240;return true
  }
  // 그 둘레 3 m 에 걷거나 선 사람 수(자기 일행·앉은 사람 빼고). 많은 데는 덜 고름: 식당 안·매장 입구에 몰리던 것
  function packed(x,y,g){let m=0;const h=bin(x,y);for(let k=h-270;k<=h+270;k+=90)for(let b=k-3;b<=k+3;b++){const row=bins[b];if(row)for(const o of row)if(o.party29!==g&&!o.ghost&&!(o.chair>=0)&&sq(o.x-x,o.y-y)<9)m++}return max(0,m-3)}
@@ -152,7 +184,7 @@ function createParty29(f,count,make,seed,kids=false){
      const cost=4.8+.29*sqrt(d)+.37*(s*u+c*v)-1.3*packed(p[0],p[1],g)
      if(cost>score&&line(a.x,a.y,p[0],p[1],.298)){score=cost;x=p[0];y=p[1];target=p}
    }
-   const angle=g.heading+(a.jam29>20&&random()<.4?PI:0)
+   const angle=g.heading
    for(let k=0;k<7;k++){
      const q=angle+angles[k]*a.avoid29+.34*(random()-.5),u=sin(q),v=cos(q)
      let i=1
@@ -160,11 +192,11 @@ function createParty29(f,count,make,seed,kids=false){
        const X=a.x+i*.29*u,Y=a.y+i*.29*v
        if(!surface(X,Y,.342))break
      }
-     if(i<=2)continue
+     if(i<=5)continue // 1.4 m 도 안 되는 짧은 걸음은 안 고름(30 cm 씩 옮겨 서며 한자리에 30초 넘게 있던 것). 갈 데가 없으면 아래에서 길을 찾아 나감
      let cost=.29*(i-1)+1.2*cos(q-angle)+.67*random()-.9*packed(a.x+(i-1)*.29*u,a.y+(i-1)*.29*v,g)
      if(cost>score){score=cost;x=a.x+(i-1)*.29*u;y=a.y+(i-1)*.29*v;target=null}
    }
-   if(!isFinite(score)){x=a.x-s;y=a.y-c;escape(a)}
+   if(!isFinite(score)){if(away(g))return;x=a.x-s;y=a.y-c}
    g.wayX=x;g.wayY=y;if(target){const v=g.aim31||(g.aim31={});v.x=target[0]+.6*sin(target[2]||0);v.y=target[1]+.6*cos(target[2]||0);g.aim=v}else g.aim=null;g.until=frame+48+floor(24*random())
  }
  function formation(g){
@@ -235,15 +267,19 @@ function createParty29(f,count,make,seed,kids=false){
      if(frame-g.waiting<11)watch(a,last,'wait')
      else{drift(a,last.x,last.y,.86,.78);a.look29=last;a.intent29='wait';g.until=0}
    }else if(g.rest>frame&&a.evade29<=frame){
+     a.way29=a.need29=null;a.jam29=0
      if(g.rest-frame>31)watch(a,last,'pause')
      else watch(a,g.aim||last,'browse')
    }
    else{
-     if(!g.until||g.until<=frame)plan(g)
+     // 3초 동안 0.4 m 도 못 갔으면 눈앞 자리 말고 길을 찾아 딴 데로
+     if(!a.way29&&a.jam29>24&&frame-(g.away29??-99)>32){g.away29=frame;if(!away(g))plan(g);return}
+     else if(!a.way29&&(!g.until||g.until<=frame))plan(g)
+     if(g.lead!==a)return // 방금 앞사람이 바뀜: 이번 걸음은 돌아서기만
      if(sq(g.wayX-a.x,g.wayY-a.y)<.16){
        g.until=0;g.rest=frame+((g.aim||g.id%4===1)&&a.jam29<9?44:3)+floor(random()*10);stats.visits++
        watch(a,last,'pause')
-     }else if(full(g)){g.heading=arc(atan2(a.x-g.shut.x,a.y-g.shut.z)+(random()-.5));g.away=frame+40;plan(g)}
+     }else if(full(g)){g.heading=arc(atan2(a.x-g.shut.x,a.y-g.shut.z)+(random()-.5));g.away=frame+40;plan(g);if(g.lead!==a)return}
      else drift(a,g.wayX,g.wayY,g.speed*(far>8?.52:1),.05)
    }
    if(a.goal)g.heading=arc(g.heading+limit(arc(a.a-g.heading)*.5,.285))
@@ -283,33 +319,6 @@ function createParty29(f,count,make,seed,kids=false){
        const a=g.list[i]
        if(sq(a.x-a.ox29,a.y-a.oy29)>.15){a.jam29=0;a.ox29=a.x;a.oy29=a.y}
        else a.jam29++
-       // 일행 전체가 좁은 모서리에서 서로의 출구를 막으면 같은 쪽으로
-       // 한 줄씩 빼 낸다. 마지막에도 drift의 벽·사람·간격 검사를 거친다.
-       if(a.jam29>120&&a.jam29%12===7){
-         let best=0,heading=0
-         for(let j=0;j<32;j++){
-           const w=j*PI/16,dx=.1*sin(w),dy=.1*cos(w)
-           let reach=0
-           for(let h=1;h<=15;h++){
-             if(!surface(a.x+dx*h,a.y+dy*h,.265))break
-             reach++
-           }
-           if(reach>best){best=reach;heading=w}
-         }
-         g.rest=g.until=g.waiting=0;g.heading=heading
-         for(const b of g.list)if(sq(a.x-b.x,a.y-b.y)<2.89){
-           b.escape29=heading;b.evade29=frame+12+floor(abs(arc(heading-b.a))/TURN6)
-         }
-       }
-       if(a.jam29<=120&&g.rest<=frame&&((a.jam29>27&&a.jam29%12===4)||a.jam29>79&&a.jam29%7===1)&&frame>=a.evade29){
-         escape(a);g.until=0;g.rest=0
-         if(a.jam29>47){
-           const h=bin(a.x,a.y)
-           for(let b=h-90;b<=h+90;b+=90)for(let k=b-1;k<=b+1;k++)for(const v of bins[k]){
-             if(v.party29&&v!==a&&sq(v.x-a.x,v.y-a.y)<1.55){v.escape29=atan2(v.x-a.x,v.y-a.y);v.evade29=frame+7}
-           }
-         }
-       }
      }
    }
  }
