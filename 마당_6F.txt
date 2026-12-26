@@ -1,0 +1,10 @@
+6F 매장 193 영화관·마당(가장 많이) 12 {"만남":9755,"겹침":11,"벽":0,"단절":0,"서로":0,"매장끼리":0} 가장 가까움 0.194 서로 가장 가까움 0.577 | 매장 쪽 벽 0 스침 0 순간이동 0 갇힘 0 가장 오래 막힘 12.5
+    2 guest browse × guest walk @277.5,-40.2
+    2 guest browse × guest walk @277.5,-40.6
+    1 guest browse × guest walk @277.6,-40.0
+    1 guest browse × guest walk @277.5,-40.0
+    1 guest browse × guest walk @277.5,-40.1
+    1 guest browse × guest walk @277.5,-40.3
+    1 guest browse × guest walk @277.5,-40.4
+    1 guest browse × guest walk @277.5,-40.5
+불합격 6F
