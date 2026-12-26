@@ -171,8 +171,8 @@ function carry6(a,{floor='1F',minutes=null,female=a.stature<.99,rain=0,ground=0,
 // 카드·봉투를 주고받는 손: 외투나 컵을 안 든 손. 두 손이 다 찼으면 봉투 든 손(봉투는 팔꿈치 안쪽으로 밀림). -1 오른손, 1 왼손, 0 = 두 손으로 받음(쟁반)
 const full6=(a,s)=>!!a.carry6?.some(q=>!q.off&&q.side===s&&(q.how==='cup'||q.how==='forearm'||q.how==='umbrella')),bags6=(a,s)=>(a.carry6||[]).filter(q=>q.how==='hand'&&q.side===s).length
 function xside6(a){
- if(!a.target||a.role!=='guest'||a.pose===14||a.state==='pickup'){a.xk6=null;return a.xs6=0}
- if(a.xk6!==a.since){const w=a.state==='pay'?1:-1,free=s=>!full6(a,s)&&!bags6(a,s);a.xk6=a.since;a.xs6=free(w)?w:free(-w)?-w:full6(a,w)?-w:w}
+ if(!a.target||a.role!=='guest'||a.pose===14||a.state==='pickup'&&!a.cup6){a.xk6=null;return a.xs6=0}
+ if(a.xk6!==a.since){const w=a.state==='pay'?1:-1,free=s=>!full6(a,s)&&!bags6(a,s);a.xk6=a.since;a.xs6=a.state!=='pay'&&a.new6?a.new6.side/* 받을 것이 갈 손 */:free(w)?w:free(-w)?-w:full6(a,w)?-w:w}
  return a.xs6
 }
 /* 든 것 때문에 팔이 있어야 할 자리(사람 기준, 키 배율로 나눈 값). a.hold6 = [오른손, 왼손], rig.js 가 그대로 씀.
