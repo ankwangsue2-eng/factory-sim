@@ -4745,7 +4745,7 @@ function routing(n){
    }
    b=Math.atan2(dx,dy)
    // 넓은 길에서는 사람마다 다르게 조금씩 오른쪽으로 비켜 걸음(한 줄로 행진하지 않고, 마주 오는 사람과 갈라짐)
-   if(!doDirect&&!a.via&&dist>2.2&&a.lane6){const w=b,ox=a.x-Math.cos(w)*a.lane6+Math.sin(w)*1.1,oy=a.y+Math.sin(w)*a.lane6+Math.cos(w)*1.1;if(free(ox,oy,.42)&&line(a.x,a.y,ox,oy,.3,chair))b=Math.atan2(ox-a.x,oy-a.y)}
+   if(!doDirect&&!a.via&&dist>2.2&&a.lane6){const lane=a.door9?Math.max(.3,a.lane6):a.lane6/* 입구에서는 모두 오른쪽으로 비켜 걸음 */;const w=b,ox=a.x-Math.cos(w)*lane+Math.sin(w)*1.1,oy=a.y+Math.sin(w)*lane+Math.cos(w)*1.1;if(free(ox,oy,.42)&&line(a.x,a.y,ox,oy,.3,chair))b=Math.atan2(ox-a.x,oy-a.y)}
    let nextX=a.x,nextY=a.y,scale=high
    let side=a.side
    if(a.yielding>0){a.yielding--;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}
@@ -5203,12 +5203,12 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const q of f.rooms)if((sum-=weight(q))<0)return q
    return f.rooms.at(-1)
  }
- // 매장 입구 앞뒤 2 m 안에는 지나는 사람을 넷까지만: 넘으면 2~3.4 m 밖에서 잠깐 섬(나오는 사람이 먼저 빠짐). 길어도 9초
- const GATE9=4,passing6=a=>a.role==='guest'&&(a.goal&&!a.wait9||a.state==='view'||a.state==='rest'||a.state==='chat')
+ // 매장 입구 앞뒤 2 m 안에는 지나는 사람을 서넛까지만: 넘으면 2.3~3.8 m 밖에서 잠깐 섬(나오는 사람이 먼저 빠짐). 길어도 9초
+ const GATE9=3,passing6=a=>a.role==='guest'&&(a.goal&&!a.wait9||a.state==='view'||a.state==='rest'||a.state==='chat')
  function countGates(f){for(const g of f.gates)g.n=0;if(f.gates.length)for(const a of active)if(a.f===f&&passing6(a))for(const g of f.gates)if(dsq(a.x-g.x,a.y-g.z)<4)g.n++}
  function holdAtGate(a){
-   const f=a.f;if(!f.gates.length||a.role!=='guest')return false
-   for(const g of f.gates){const dx=g.x-a.x,dz=g.z-a.y,d=dx*dx+dz*dz;if(d<4||d>11.6)continue
+   const f=a.f;a.door9=false;if(!f.gates.length||a.role!=='guest')return false
+   for(const g of f.gates){const dx=g.x-a.x,dz=g.z-a.y,d=dx*dx+dz*dz;if(d<12)a.door9=true;if(d<5.3||d>14.4)continue
      if(a.wait9===g){if(g.n>=GATE9&&time<a.wait9t)return true;a.wait9=null;a.pass9=g;a.pass9t=time+6;g.n++;return false}
      if(g.n<GATE9||a.pass9===g&&time<a.pass9t)continue
      const vx=a.x-a.lx9,vz=a.y-a.ly9,v=Math.hypot(vx,vz);if(!(v>.02&&vx*dx+vz*dz>.55*v*Math.sqrt(d)))continue

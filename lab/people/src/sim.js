@@ -423,8 +423,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  const GATE9=3,passing6=a=>a.role==='guest'&&(a.goal&&!a.wait9||a.state==='view'||a.state==='rest'||a.state==='chat')
  function countGates(f){for(const g of f.gates)g.n=0;if(f.gates.length)for(const a of active)if(a.f===f&&passing6(a))for(const g of f.gates)if(dsq(a.x-g.x,a.y-g.z)<4)g.n++}
  function holdAtGate(a){
-   const f=a.f;if(!f.gates.length||a.role!=='guest')return false
-   for(const g of f.gates){const dx=g.x-a.x,dz=g.z-a.y,d=dx*dx+dz*dz;if(d<5.3||d>14.4)continue
+   const f=a.f;a.door9=false;if(!f.gates.length||a.role!=='guest')return false
+   for(const g of f.gates){const dx=g.x-a.x,dz=g.z-a.y,d=dx*dx+dz*dz;if(d<12)a.door9=true;if(d<5.3||d>14.4)continue
      if(a.wait9===g){if(g.n>=GATE9&&time<a.wait9t)return true;a.wait9=null;a.pass9=g;a.pass9t=time+6;g.n++;return false}
      if(g.n<GATE9||a.pass9===g&&time<a.pass9t)continue
      const vx=a.x-a.lx9,vz=a.y-a.ly9,v=Math.hypot(vx,vz);if(!(v>.02&&vx*dx+vz*dz>.55*v*Math.sqrt(d)))continue

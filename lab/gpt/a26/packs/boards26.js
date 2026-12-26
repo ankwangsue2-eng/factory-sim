@@ -58,7 +58,7 @@ function pack(items,pad){
 const api=g.Boards26={list,async install(B,key,h){
  const T=g.THREE,rows=list[key];if(!rows||B.boards26)return
  const files=[...new Set(rows.map(r=>r.file))],img={}
- await Promise.all(files.map(async f=>{const d=rows.find(r=>r.file===f).draw;if(d){img[f]=drawTill(d);return}const i=new Image();i.src='packs/boards26/'+f+'.webp?2';await i.decode();img[f]=i}))
+ await Promise.all(files.map(async f=>{const d=rows.find(r=>r.file===f).draw;if(d){img[f]=drawTill(d);return}const i=new Image();i.src='packs/boards26/'+f+'.webp?v='+(globalThis.packV26?.('boards26/'+f+'.webp')||2);await i.decode();img[f]=i}))
  const size=f=>[img[f].naturalWidth||img[f].width,img[f].naturalHeight||img[f].height]
  const pad=8,page=pack(files.map(f=>[f,...size(f)]),pad),can=document.createElement('canvas');can.width=page.W;can.height=page.H
  const c=can.getContext('2d');c.imageSmoothingQuality='high'
