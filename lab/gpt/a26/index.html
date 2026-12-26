@@ -2964,7 +2964,7 @@ for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합�
 for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합침 */
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r86'/* r86 합침 */
 for(const k of ['commons', 'parking'])if(PACK26[k])PACK26[k]+='r87'/* r87 합침 */
-PACK26.cars26='c11';for(const k of ['parking','plaza','building'])PACK26[k]=packV26(k)+'c8'/* 12/26 차 25종(기본 꺼짐) */
+PACK26.cars26='c12';for(const k of ['parking','plaza','building'])PACK26[k]=packV26(k)+'c9'/* 12/26 차 25종(기본 꺼짐) */
 for(const k of ['floor-2F','floor-3F','floor-4F','floor-5F','floor-6F','facility26','mannequin26'])PACK26[k]=packV26(k)+'sh7'/* 12/26 매장 곡선 가구 배치 */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
@@ -4437,7 +4437,7 @@ window.enterFloor=async function enterFloor(key){
    if(/^(?:B1|7F|1[0-7]F)$/.test(key))floorPack.push('tools26')/* 조리도구·위생도구·개수대 */
    const equip26=/^(B[1-5]|\d+F)$/.test(key);if(equip26)floorPack.push('facility_up','facility27')/* 방마다 일이 되게 채운 물건 */;if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
    if(PEOPLE26.has(key))floorPack.push('people-body','people-props','people6',...(key==='B1'?['people-food']:[]),'people-'+key,...(/^(B1|1F)$/.test(key)?['people-touch-'+key]:[]))/* 움직이는 사람: 주소에 ?people=1 일 때만 */
-   if(/^B[345]$/.test(key)&&/[?&](people|cars)=1(&|$)/.test(location.search))floorPack.push('cars26',...(/[?&]people=1(&|$)/.test(location.search)&&!/[?&]carmove=0(&|$)/.test(location.search)?['people-body','people-props','people6']:[]))/* 차 25종: 주소에 ?people=1·?cars=1 일 때만 */
+   if(/^B[2345]$/.test(key)&&/[?&](people|cars)=1(&|$)/.test(location.search))floorPack.push('cars26',...(/[?&]people=1(&|$)/.test(location.search)&&!/[?&]carmove=0(&|$)/.test(location.search)?['people-body','people-props','people6']:[]))/* 차 25종: 주소에 ?people=1·?cars=1 일 때만 */
    await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor(key);await globalThis.Life20.settle?.()
    R6Health.watch('진열과 그림 준비')
    if(!cinema||parseInt(key)<=4)await R19Art.open(key)

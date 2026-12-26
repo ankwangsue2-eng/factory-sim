@@ -21,7 +21,7 @@ const bad={차끼리:new Map(),벽:new Map(),기둥충전기:new Map(),칸밖:ne
 let who='',minGap=9,max=0,moved=new Set(),seen=0,types=new Set(),jump=0;const gos=[],folk=[],ramp=[],prev=new Map()
 function test(m){const L=[],now=new Set();for(let i=0;i<m.cars.length;i+=NF)now.add(m.cars[i]);for(const k of prev.keys())if(!now.has(k))prev.delete(k);for(let i=0;i<m.cars.length;i+=NF){const A=m.cars.subarray(i,i+NF),c=head.cars[A[1]];L.push({id:A[0],key:c.key,name:c.name,y:A[4],busy:A[16],v:A[18],st:F.stalls[A[17]],...box(A[3],A[5],A[6],c.size[2]/2,c.size[0]/2)});types.add(c.key)
    const p=prev.get(A[0]);if(p&&Math.hypot(p[0]-A[3],p[1]-A[5])>2.9*.25+.05)jump++;prev.set(A[0],[A[3],A[5]])}
- max=Math.max(max,L.length);{const g=L.filter(c=>c.busy&&Math.abs(c.v)>.05&&Math.abs(c.y)<.05).length;gos.push(g);folk.push(m.people.length/10);ramp.push(L.filter(c=>c.busy&&Math.abs(c.v)>.05).length)}const flat=L.filter(c=>Math.abs(c.y)<.05),t=m.time.toFixed(0)+'초 '
+ max=Math.max(max,L.length);{const g=L.filter(c=>c.busy&&Math.abs(c.v)>.05&&Math.abs(c.y)<.05).length;gos.push(g);folk.push(m.people.length/13);ramp.push(L.filter(c=>c.busy&&Math.abs(c.v)>.05).length)}const flat=L.filter(c=>Math.abs(c.y)<.05),t=m.time.toFixed(0)+'초 '
  for(let i=0;i<L.length;i++){const a=L[i];if(a.busy&&a.v)moved.add(a.id)
   for(let j=i+1;j<L.length;j++){const q=L[j];if(seen&&!a.busy&&!q.busy)continue;if(Math.abs(a.y-q.y)>1.8||Math.abs(a.x-q.x)>6||Math.abs(a.z-q.z)>6)continue;const d=sat(a,q);if(-d<minGap){minGap=-d;who=a.name+' '+a.st.id+(a.busy?'(움직임)':'')+' / '+q.name+' '+q.st.id+(q.busy?'(움직임)':'')};if(d>0)note('차끼리',a.id+'/'+q.id,`${t}${a.name}·${q.name} ${d.toFixed(2)} m ${a.st.id}/${q.st.id}`)}}
  for(const a of flat){if(seen&&!a.busy)continue
