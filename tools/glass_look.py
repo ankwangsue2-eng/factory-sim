@@ -20,7 +20,7 @@ with sync_playwright() as w:
   for a in sys.argv[2:]:
     f,*own=a.split('@');I=[]
     if f=='바깥':
-      for q in [list(map(float,s.split(','))) for s in own] or OUT:p.evaluate('d=>setDay(d)',q[6]);I.append(shoot(q[:6],4500))
+      for q in [list(map(float,s.split(','))) for s in own] or OUT:p.evaluate('d=>setDay(d)',q[6]);I.append(shoot(q[:6],4500));print('바깥',q,p.evaluate("()=>document.getElementById('status')?.textContent"),flush=True)
       p.evaluate('()=>setDay(0)')
     else:
       p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(2500);y=p.evaluate('()=>readPose()[1]')
