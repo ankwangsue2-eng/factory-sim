@@ -226,9 +226,10 @@ window.StreetFoot=(()=>{
    }
   }
   // 모는 사람: 도로의 차·버스·트럭·택시·오토바이마다 한 명. 오토바이는 안전모
+  const riderSkins=skins.filter(k=>/guest_(02|04|08|12|14|18)$/.test(k));if(!riderSkins.length)riderSkins.push(...skins) // 안전모 밖으로 긴 머리가 안 나오는 짧은 머리
   const drivers=new Map(),hats=helmets();D.add(hats)
   function helmets(){
-   const g=new T.SphereGeometry(.142,18,10,0,PI*2,0,PI*.60),v=new T.SphereGeometry(.147,14,5,PI*.17,PI*.66,PI*.36,PI*.17),n=g.attributes.position.count,m=v.attributes.position.count
+   const g=new T.SphereGeometry(.150,18,10,0,PI*2,0,PI*.64),v=new T.SphereGeometry(.1545,14,5,PI*.17,PI*.66,PI*.36,PI*.17),n=g.attributes.position.count,m=v.attributes.position.count
    const pos=new Float32Array((n+m)*3),nor=new Float32Array((n+m)*3),col=new Float32Array((n+m)*3),ix=[...g.index.array,...[...v.index.array].map(i=>i+n)]
    pos.set(g.attributes.position.array);pos.set(v.attributes.position.array,n*3);nor.set(g.attributes.normal.array);nor.set(v.attributes.normal.array,n*3)
    for(let i=0;i<n+m;i++)col.set(i<n?[.86,.86,.84]:[.03,.035,.045],i*3)
@@ -236,7 +237,7 @@ window.StreetFoot=(()=>{
    const o=new T.InstancedMesh(q,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),24);o.count=0;o.frustumCulled=false;o.name='안전모';return o}
   const M4=new T.Matrix4()
   function wear(actors){let n=0;const X=batch.matrices
-   if(X)actors.forEach((a,j)=>{if(!a.helmet26||n>=24)return;const h=j*288+24,s=a.stature/ (hypot(X[h+1],X[h+5],X[h+9])||1),e=X.subarray(h,h+12),u=.105*a.stature,k=hypot(e[1],e[5],e[9])||1,w=.018
+   if(X)actors.forEach((a,j)=>{if(!a.helmet26||n>=24)return;const h=j*288+24,s=a.stature/ (hypot(X[h+1],X[h+5],X[h+9])||1),e=X.subarray(h,h+12),u=.105*a.stature,k=hypot(e[1],e[5],e[9])||1,w=-.002
     M4.set(e[0]*s,e[1]*s,e[2]*s*1.1,e[3]+e[1]/k*u+e[2]*w,e[4]*s,e[5]*s,e[6]*s*1.1,e[7]+e[5]/k*u+e[6]*w,e[8]*s,e[9]*s,e[10]*s*1.1,e[11]+e[9]/k*u+e[10]*w,0,0,0,1);hats.setMatrixAt(n++,M4)})
    hats.count=n;hats.visible=n>0;if(n)hats.instanceMatrix.needsUpdate=true;return n}
   function update(dt,fr,size,target,day){
@@ -270,7 +271,7 @@ window.StreetFoot=(()=>{
    const now=new Set()
    for(const c of sim.cars){now.add(c.id);sphere.center.set(c.x,c.y+1.2,c.z);sphere.radius=1.12+c.front;const see=fr.intersectsSphere(sphere);sphere.radius=1.12
     if(!see||actors.length>=cap)continue
-    let a=drivers.get(c.id);if(!a){a=people.make(800000+c.id*13,skins[(c.id*7)%skins.length]);a.carry6=null;a.hasBag=false;a.helmet26=c.key==='bike';drivers.set(c.id,a)}
+    let a=drivers.get(c.id);if(!a){a=people.make(800000+c.id*13,(c.key==='bike'?riderSkins:skins)[(c.id*7)%(c.key==='bike'?riderSkins:skins).length]);a.carry6=null;a.hasBag=false;a.helmet26=c.key==='bike';drivers.set(c.id,a)}
     if(!people.drive(a,c))continue
     a.tier6=tier;a.screenHeight=px*a.stature;actors.push(a)}
    for(const id of drivers.keys())if(!now.has(id))drivers.delete(id)

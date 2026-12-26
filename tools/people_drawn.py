@@ -15,7 +15,9 @@ JS='''async([key,ground])=>{const T=THREE,X0=255,Z0=-68,U=.05,W=1800,H=2120,lo=n
  const cut=(P,h,s)=>{const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],u=(a[1]-h)*s,w=(b[1]-h)*s;if(u>=0)o.push(a);if(u>=0!==w>=0){const t=u/(u-w);o.push([a[0]+(b[0]-a[0])*t,h,a[2]+(b[2]-a[2])*t])}}return o}
  for(const R0 of roots)R0.traverse(o=>{if(!o.isMesh||seen.has(o)||!vis(o))return;seen.add(o);const g=o.geometry,P=g.attributes.position;if(!P)return
   const mats=[].concat(o.material);if(mats.every(m=>!m||m.visible===false||m.transparent&&m.opacity<.03||m.blending===T.AdditiveBlending))return
-  const nm=(o.name||mats[0]?.name||'').slice(0,40);if(/shadow|그림자|ao|하늘|sky/i.test(nm))return
+  const nm=(o.name||mats[0]?.name||'').slice(0,40);if(/shadow|그림자|ao|하늘|sky/i.test(nm)||g.attributes.bit)return
+  // 바깥 겉모형은 층 보기에서 층 바닥 안쪽을 셰이더가 안 그림(자료에는 남아 있음) · B2.print 는 바닥 그림
+  for(let p=o;p;p=p.parent)if(/exterior|\\.print$/.test(p.name||''))return
   {let g0='';for(let p=o;p;p=p.parent)g0+=(p.name||p.type)+'<';list.push(nm+'|'+mats.map(m=>m.type+(m.transparent?' 투명'+m.opacity:'')+(m.userData?.glass26?' 유리':'')).join('+')+'|'+(o.isInstancedMesh?'x'+o.count:'')+'|'+g0.slice(0,90))}
   o.updateMatrixWorld();const ix=g.index,c=ix?ix.count:P.count,k=o.isInstancedMesh?o.count:1;meshes++
   g.computeBoundingBox();const bb=new T.Box3()

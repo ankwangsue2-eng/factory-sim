@@ -29,4 +29,9 @@ function missing({lo,hi},dn,doors,nav,{slack=.055,chair=.15,skip=[]}={}){
   out.push({n:L.length,touch,box:[X0+a*U,Z0+b*U,X0+(c+1)*U,Z0+(d+1)*U].map(v=>+v.toFixed(2)),y:[y0,y1],rects})}
  return out.sort((p,q)=>q.touch-p.touch)
 }
-module.exports={load,missing,X0,Z0,U,W,H}
+// 시험용: 그려진 자국 그대로(막힘 자료를 안 거치고) 사람 몸이 물건에 파묻혔는지. 문·의자(앉는 자리)·에스컬레이터만 뺌
+function judge({lo,hi},dn,doors){const C=new Uint8Array(W*H);for(const q of dn.chairs)rectOn(C,q[0],q[1],q[4]??.43,q[5]??.44,q[2],.2);for(const p of dn.cores)polyOn(C,p)
+ for(const d of doors)if(d.pass||d.ev||d.live||d.card||/^card|카드/.test(d.name)){const a=Math.atan2(-d.tz,d.tx);rectOn(C,d.x,d.z,d.w+.3,d.ev?.7:/여닫이|^card|카드|swing/.test(d.name)?2.4:.8,a,.05)}
+ const B=new Uint8Array(W*H);for(let k=0;k<W*H;k++)if(lo[k]<150&&hi[k]>=25&&!C[k])B[k]=1
+ return (x,z,r=.17)=>{const R=ceil(r/U),i=floor((x-X0)/U),j=floor((z-Z0)/U);let n=0;for(let b=-R;b<=R;b++)for(let a=-R;a<=R;a++){const u=X0+(i+a+.5)*U-x,v=Z0+(j+b+.5)*U-z;if(u*u+v*v<r*r&&B[(j+b)*W+i+a])n++}return n}}
+module.exports={judge,load,missing,X0,Z0,U,W,H}

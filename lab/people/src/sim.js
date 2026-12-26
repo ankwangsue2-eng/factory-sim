@@ -984,7 +984,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      }
      const base=a.ra
      if(free(base))continue
-     for(let i=1;i<=72;i++){
+     for(let i=1;i<=(a.walk>.2?9:72);i++){// 걷는 중에는 22도까지만 틂(더 틀면 옆걸음이 됨)
        const r=i*PI/72
        if(free(base+r)){a.ra=base+r;break}
        if(free(base-r)){a.ra=base-r;break}

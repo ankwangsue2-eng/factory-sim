@@ -19,7 +19,8 @@ with sync_playwright() as w:
     for i in range(6):
       if i:p.evaluate('s=>G7.go(s)',step)
       a=follow() if follow else at
-      pose(a,2500 if not i else 500);ims.append(shot((0,250,780,950)).resize((390,350),Image.LANCZOS))
+      if not i:pose(a,2500);pose(a,1200)
+      pose(a,500);ims.append(shot((0,250,780,950)).resize((390,350),Image.LANCZOS))
     M=Image.new('RGB',(1170,700));[M.paste(m,(i%3*390,i//3*350)) for i,m in enumerate(ims)];M.save(f'{out}/{name}.jpg',quality=90);print(name,round(time.time()-t),flush=True)
   car=lambda i:p.evaluate('i=>{const c=Street26.sim.cars.find(c=>c.id===i);return c&&[c.x,c.y,c.z,c.yaw,c.speed]}',i)
   def find(js,limit=90):
@@ -30,7 +31,7 @@ with sync_playwright() as w:
   if '인도' in want:
     pose([252,.2,104,3.55,.72,22],3000);p.evaluate('()=>G7.go(3)');shot().save(f'{out}/인도_넓게.jpg',quality=92);six('인도',[250,.8,106,3.55,.72,9])
     i=p.evaluate('()=>{const L=[...Street26.people.living].filter(p=>p.moving&&/pavement|toCross/.test(p.kind)&&p.x>200&&p.x<410);return L[0]?.id}')
-    q=lambda:(lambda z:[z[0],.9,z[1],3.55,.72,5])(p.evaluate('i=>{const o=[...Street26.people.living].find(p=>p.id===i);return [o.x,o.z]}',i))
+    q=lambda:(lambda z:[z[0],.9,z[1],3.55 if z[1]>90 else .4,.72,5])(p.evaluate('i=>{const o=[...Street26.people.living].find(p=>p.id===i);return [o.x,o.z]}',i))
     if i:six('인도_따라가기',None,q)
   if '건널목' in want:
     for _ in range(140):
@@ -43,7 +44,7 @@ with sync_playwright() as w:
       if i:
         c=car(i)
         if n=='오토바이섬':p.evaluate('()=>G7.go(1.2)')
-        six(n,None,lambda:(lambda c:[c[0],1,c[2],c[3]+.9,.55,3.6])(car(i) or c),step=.3)
+        six(n,None,lambda:(lambda c:[c[0],1,c[2],c[3]+(.9 if n=='오토바이' else -.9),.55,3.6])(car(i) or c),step=.3)
   if '차종' in want:
     ims=[]
     for k in ['bus','taxi','parcel','wing','reefer','ambulance','avante','palisade','ray']:
@@ -53,7 +54,7 @@ with sync_playwright() as w:
         s=3.4 if k not in('bus','wing') else 6
         import math
         f=1.0 if k not in('bus','wing','parcel','reefer','ambulance') else 2.6
-        pose([c[0]+math.sin(c[3])*(f-.8),1.2 if s<6 else 2,c[2]+math.cos(c[3])*(f-.8),c[3]+d,.45,s],1500);ims.append(shot((0,250,780,950)).resize((390,350),Image.LANCZOS))
+        pose([c[0]+math.sin(c[3])*(f-.8),1.2 if s<6 else 2,c[2]+math.cos(c[3])*(f-.8),c[3]+d,.45,s],1500);pose([c[0]+math.sin(c[3])*f,1.2 if s<6 else 2,c[2]+math.cos(c[3])*f,c[3]+d,.45,s],1200);ims.append(shot((0,250,780,950)).resize((390,350),Image.LANCZOS))
     if ims:
       M=Image.new('RGB',(390*4,350*((len(ims)+3)//4)));[M.paste(m,(i%4*390,i//4*350)) for i,m in enumerate(ims)];M.save(f'{out}/차종.jpg',quality=90)
   print(p.evaluate('()=>JSON.stringify(Street26.stats)'));b.close()
