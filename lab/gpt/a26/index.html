@@ -4190,7 +4190,7 @@ window.enterFloor=async function enterFloor(key){
    Loader18.focus(key)
    parkOutside26(key)
    if(!fromStreet)await boot.frame()
-   const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[]),...(key==='2F'||key==='3F'?['floor-1F']:[])/* 뚫린 곳으로 보이는 1층 로비 */]:key==='B1'?['market','market-detail']:['parking',key]
+   const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[]),...(key==='2F'||key==='3F'?['floor-1F']:[])/* 뚫린 곳으로 보이는 1층 로비 */]:key==='B1'?['market-food','market','market-detail']:['parking',key]
    const retail19=cinema?(parseInt(key)<=10?'fashion':'upper'):key==='B1'?'market':key==='B2'?'lower':null
    if(retail19)floorPack.push('retail-kit','retail-'+retail19)
    if(cinema&&parseInt(key)>=10&&parseInt(key)<=15)floorPack.push('lounge24')/* a24 창가 라운지(라운지배치 회의 B안) */

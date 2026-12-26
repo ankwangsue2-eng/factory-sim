@@ -235,6 +235,14 @@ if(N<2&&look.length){const kind=N?'sell':'taste',by={};for(const l of look)(by[l
   const l=by[r].find(l=>{const d=hypot(l[0]-x,l[1]-z);return d>1.1&&d<2.6});if(!l)continue
   let ok2=null;for(let k=0;k<8&&!ok2;k++){const a=k*PI/4,g=[x+sin(a)*.805,z+cos(a)*.805];if(clearOf(g,.95)&&nav.free(...g,.42)&&nav.nearest(...g,1.25)>=0&&nav.line(x,z,...g,.262))ok2=[a,g]}
   if(!ok2)continue;take([x,z]);take(ok2[1]);hosts.push({kind,q:P([x,z,ok2[0]]),to:P([...ok2[1],ok2[0]+PI]),room:r});break}}
+// 3-4c 정육·수산 진열대 뒤 직원(담아서 건네줌)과 그 앞 손님 자리: 진열대 둘에 한 명
+if(!N){const L=S.objs.map(([,v])=>v).filter(v=>v.serve26&&v.basis),by={};for(const v of L)(by[v.food26]||=[]).push(v)
+ for(const [k,l] of Object.entries(by))l.sort((a,b)=>a.basis[0]-b.basis[0]||a.basis[1]-b.basis[1]).forEach((v,i)=>{if(l.length>2?i%2:0)return
+  const [x,y,fx,fy,,d]=v.basis,q={x:260+x,z:18-y,a:atan2(fx,-fy)},out=o=>[q.x+sin(q.a)*o,q.z+cos(q.a)*o];let st=null,to=null
+  for(const o of [.36,.40,.44,.32])if(!st&&nav.free(...out(-d/2-o),.252))st=out(-d/2-o)
+  for(const o of [.42,.46,.52])if(!to&&ok(out(d/2+o),.268)&&nav.nearest(...out(d/2+o),1.25)>=0)to=out(d/2+o)
+  if(!st||!to){miss.push(['건네주는 직원이 못 섬',{id:v.id,label:v.label,x:q.x,z:q.z}]);return}
+  take(st);take(to);hosts.push({kind:'serve',q:P([...st,q.a]),to:P([...to,q.a+PI]),room:v.room,unit:v.id,ware:k})})}
 // 3-5 거닐다 설 자리 · 이야기 자리
 const walk=[],pairs=[]
 for(const i of wide){if(walk.length>=70)break;const p=[nav.X[i],nav.Y[i]];if(clearOf(p,1.2)&&walk.every(o=>hypot(o[0]-p[0],o[1]-p[1])>3.2))walk.push(P([...p,rnd()*2*PI]))}
