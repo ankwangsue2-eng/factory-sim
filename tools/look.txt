@@ -1,17 +1,17 @@
 # 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-python3 tools/people_center_look.py out 1F
-python3 tools/people_center_look.py out 2F 3F
-python3 tools/people_center_look.py out 4F 5F
-python3 tools/people_center_look.py out 6F 7F 8F
 LOG=1 node tools/people_center_check.cjs 1F 600
 LOG=1 node tools/people_center_check.cjs 1F 600 77
+LOG=1 node tools/people_center_check.cjs 1F 600 5
+LOG=1 node tools/people_center_check.cjs 1F 600 2024
 LOG=1 node tools/people_center_check.cjs 4F 600
+LOG=1 node tools/people_center_check.cjs 4F 600 77
 LOG=1 node tools/people_center_check.cjs 5F 600
+LOG=1 node tools/people_center_check.cjs 5F 600 77
 LOG=1 node tools/people_center_check.cjs 6F 600
+LOG=1 node tools/people_center_check.cjs 6F 600 77
 LOG=1 node tools/people_center_check.cjs 7F 600
 LOG=1 node tools/people_center_check.cjs 7F 600 77
+LOG=1 node tools/people_center_check.cjs 7F 600 5
 LOG=1 node tools/people_center_check.cjs 8F 600
-node tools/people_floor.cjs 1F --minutes 10 --seeds 3 --ci
-node tools/people_floor.cjs 7F --minutes 10 --seeds 3 --ci
-node tools/people_floor.cjs B1 --minutes 10 --seeds 2 --ci
-node tools/people_floor.cjs 14F --minutes 10 --seeds 2 --ci
+LOG=1 node tools/people_center_check.cjs 8F 600 77
+python3 tools/people_center_look.py out 1F 7F
