@@ -53,7 +53,7 @@ function reachKit(){
  }
  /* 자세 하나 정하기.  tip=[x,y,z] 손끝 목표(사람 기준, 키 배율로 나눈 값), hand 1 왼손/-1 오른손/0 알아서(오른손 먼저, 물건이 왼쪽에 있으면 왼손),
     front·top = 집기 앞면까지 거리와 윗면 높이(사람 기준), want = 손이 향할 방향. 못 닿으면 ok:false 와 모자란 거리 */
- function solve({tip,hand=0,front=null,top=9,want=null,W=1,two=null}){// two = 반대쪽 손끝 목표(두 손으로 집을 때)
+ function solve({tip,hand=0,front=null,top=9,want=null,W=1,two=null,stiff=1}){// two = 반대쪽 손끝 목표(두 손으로 집을 때)
   const s=hand||(tip[0]>.07?1:-1)
   let best=null
   const test=(drop,pitch,yaw,sharp=0)=>{
@@ -63,7 +63,7 @@ function reachKit(){
    const off=two?max(0,len(sub(add(two,unit([-w[0],w[1],w[2]]),-R.hand),socketAt(b,-s,W)))-R.arm):0
    const push=hits(b,front,top)
    // 편한 자세일수록 값이 작음. 팔이 .47 쯤 뻗을 때가 자연스러움
-   const cost=over*4000+off*4000+push*2600+drop*drop*4.2+drop*2.3+pitch*pitch*2+yaw*yaw*1.5+(a.far-.45)**2*7+a.bend*a.bend*.32
+   const cost=over*4000+off*4000+push*2600+(drop*drop*4.2+drop*2.3)*stiff+pitch*pitch*2+yaw*yaw*1.5+(a.far-.45)**2*7+a.bend*a.bend*.32
    if(!best||cost<best.cost)best={cost,over:over+off,push,b,a,sock,knee,sharp}
   }
   for(const drop of [0,.03,.08,.15,.22,.29,.36,.43,.49])for(const pitch of [0,.09,.2,.33,.47,.62,.78,.95])for(const yaw of [0,.16,.34,.55])test(drop,pitch,-s*yaw)

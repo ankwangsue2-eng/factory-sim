@@ -21,7 +21,7 @@ function createTouch(data,{onMove=()=>{}}={}){
  function reserve(s,id){if(!free(s))return false;s.who=id;return true}
  function release(s,id){if(s.who===id&&!acts.has(id))s.who=null}
  /* 자리에 선 뒤 부름. end: 'back' 제자리 / 'bag' 쇼핑백에 / 'carry' 들고 감 / 'feel' 들지 않고 만져만 봄(걸린 옷·못 감추는 물건은 저절로 이것).  x,z,a = 그 사람이 지금 그려지는 자리와 방향, H = a.stature, W = a.build */
- function begin(s,id,t0,{x=s.x,z=s.z,a=s.a,H=1,W=1,end='back',look=3,rnd=Math.random,bag=false,one=bag}={}){
+ function begin(s,id,t0,{x=s.x,z=s.z,a=s.a,H=1,W=1,end='back',look=3,rnd=Math.random,bag=false,one=bag,into=null}={}){ // into = 담을 곳의 세상 자리(카트). 없으면 배 앞의 쇼핑백·바구니
   if(s.who!==id||s.where!=='shelf'||acts.has(id))return null
   if(!s.lift)end='feel'
   const c=K.toLocal([s.at[0],s.at[1]-G,s.at[2]],x,z,a,H),size=s.size.map(v=>v/H)
@@ -42,7 +42,8 @@ function createTouch(data,{onMove=()=>{}}={}){
   else if(end==='bag'){T.pre=T.study+.85*slow;T.put=T.pre+.3;T.drop=T.put+.06;T.end=T.drop+.62*slow}
   else if(end==='feel'){T.lift=T.hold=T.grab;T.study=T.pre=T.put=T.drop=T.grab+look;T.end=T.drop+(.35+low*.6)*slow}
   else T.end=T.study
-  const mouth=[-S*.03,.89,.34],spin0=(rnd()<.5?-1:1),round=Math.abs(size[0]-size[2])<.02&&!heavy
+  let mouth=[-S*.03,.89,.34],BM={drop:.02,pitch:.2,yaw:S*.16};if(into){mouth=K.toLocal([into[0],into[1]-G,into[2]],x,z,a,H);const q=K.solve({tip:mouth,hand:S,W,want:K.unit([mouth[0]*.6,-.55,.6])});BM={drop:q.drop,pitch:q.pitch,yaw:q.yaw}}
+  const spin0=(rnd()<.5?-1:1),round=Math.abs(size[0]-size[2])<.02&&!heavy
   // 손에 든 동안 물건 가운데가 손끝에서 얼마나 떨어지나: 두 손이면 두 손바닥 사이, 한 손이면 손바닥에 옆면이 닿게. 집은 순간(m=0)은 선반 자리 그대로
   const inHand=dir=>{if(heavy)return [-S*half,size[1]*.08,-.06];const l=hypot(dir[0],dir[2])||1,n=[-S*dir[2]/l,0,S*dir[0]/l],w=size[0]/2+.014;return [n[0]*w-dir[0]*.052,size[1]*.1-dir[1]*.052,n[2]*w-dir[2]*.052]}
   const settle=t=>end==='carry'||t<T.study||end==='bag'?mj((t-T.grab)/(T.hold-T.grab)):1-mj((t-T.study)/(T.pre-T.study))
@@ -50,7 +51,7 @@ function createTouch(data,{onMove=()=>{}}={}){
   const act={spot:s,id,end,side:S,T,H,W,x,z,a,two:heavy,short:s.out/H-pull>0,phase:'see',done:false}
   const mixB=(p,q,u)=>({drop:lp(p.drop,q.drop,u),pitch:lp(p.pitch,q.pitch,u),yaw:lp(p.yaw,q.yaw,u)})
   // 어깨 기준으로 섞으면 두 끝이 닿는 한 가운데도 늘 닿음
-  const rel=(p,b)=>K.sub(p,K.socketAt(b,S,W)),relH=rel(hang,N),relP=rel(P1,Bp),relG=rel(hand,B),relI=rel(hold,I),relM=rel(mouth,{drop:.02,pitch:.2,yaw:S*.16}),BM={drop:.02,pitch:.2,yaw:S*.16}
+  const rel=(p,b)=>K.sub(p,K.socketAt(b,S,W)),relH=rel(hang,N),relP=rel(P1,Bp),relG=rel(hand,B),relI=rel(hold,I),relM=rel(mouth,BM)
   function local(t){// 한순간의 몸·손끝·손 방향(사람 기준)
    let b=N,p,dir=d0,k=1,grip=1,phase='see',o={k:0}
    if(t<T.see){b=N;p=hang;dir=down;k=0;grip=0}
@@ -67,7 +68,7 @@ function createTouch(data,{onMove=()=>{}}={}){
    else{phase='leave';const u=(t-T.drop)/(T.end-T.drop);b=mixB(BM,N,mj(u));p=K.add(K.socketAt(b,S,W),K.swing(K.add(relM,[0,-.1,0]),relH,mj(u)));dir=K.unit(K.mix([-S*.2,-.9,.35],down,mj(u)));k=1-mj((u-.6)/.4);grip=0}
    // 다른 손: 넓은 물건은 반대쪽을 같이 쥐고, 담을 때는 쇼핑백 입을 앞으로 가져옴
    if(heavy&&t>T.see&&!(end==='bag'&&t>T.study)){const w=half*2;o={k:k*(t<T.grab?mj((t-T.see)/(T.reach-T.see)):t<T.drop||end==='carry'?1:1),tip:[p[0]-S*w,p[1],p[2]],dir:K.unit([-dir[0],dir[1],dir[2]])}}
-   else if(end==='bag'&&t>T.study){const q=mj((t-T.study)/(T.pre-T.study))*(1-mj((t-T.drop-.1)/(T.end-T.drop-.1)));o={k:q,bag:true,tip:[-S*.15,.85,.31],dir:K.unit([S*.15,-.8,.5])}}
+   else if(end==='bag'&&!into&&t>T.study){const q=mj((t-T.study)/(T.pre-T.study))*(1-mj((t-T.drop-.1)/(T.end-T.drop-.1)));o={k:q,bag:true,tip:[-S*.15,.85,.31],dir:K.unit([S*.15,-.8,.5])}}
    return {phase,b,p,dir,k,grip,o}
   }
   const heading=d=>atan2(d[0],d[2]),h0=heading(d0)
@@ -172,6 +173,8 @@ function shelfView(T,{root,market=null,scene,redraw=()=>{},max=24,origin=[260,0,
   for(const [k,a] of Object.entries(src.attributes))if(k!=='position'){const w=a.itemSize,A=new Float32Array(n*w);q.hit.forEach((v,i)=>{for(let j=0;j<w;j++)A[i*w+j]=[a.getX,a.getY,a.getZ,a.getW][j].call(a,v)});geo.setAttribute(k,new T.BufferAttribute(A,w))}
   geo.setIndex(q.tri.map(v=>map.get(v)));const mesh=new T.Mesh(geo,q.m.material);mesh.frustumCulled=false;group.add(mesh);held.set(s,{mesh})}
  function drop(s){const h=held.get(s);if(h?.mesh){group.remove(h.mesh);h.mesh.geometry.dispose()}held.delete(s)}
+ // 손에서 떠나 다른 데 담긴 뒤에도 그리게 새 열쇠를 줌(선반 자리는 다시 채워질 수 있으므로)
+ function loose(s,key){const h=held.get(s);if(h){held.delete(s);held.set(key,h)}return !!h}
  // 프레임마다: list = [[spot, 자리[x,y,z], 방향], …] (보이는 사람 것만 주면 됨)
  function update(list){
   for(const p of pools.values())p.n=0;for(const h of held.values())if(h.mesh)h.mesh.visible=false
@@ -185,6 +188,6 @@ function shelfView(T,{root,market=null,scene,redraw=()=>{},max=24,origin=[260,0,
  // createTouch 의 onMove 에 그대로 넣음
  function move(s,where){if(where==='hand'){if(hide(s))take(s)}else{drop(s);if(where==='shelf')show(s);else hide(s)}}
  function dispose(){for(const s of [...hidden.keys()])show(s);for(const s of [...held.keys()])drop(s);for(const p of pools.values())p.geo.dispose();scene?.remove(group)}
- return {can,hide,show,move,update,again,dispose,group,hidden,held}
+ return {can,hide,show,move,loose,drop,update,again,dispose,group,hidden,held}
 }
 if(typeof module!=='undefined')module.exports={createTouch,shelfView}

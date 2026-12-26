@@ -2,7 +2,7 @@
 // 그리기: 모든 물건·모든 단계를 세모 32개짜리 조각으로 잘라 표(텍스처) 하나에 두고 조각을 찍음 → 불투명 1번 + 비치는 것 1번. 품질은 화면에 보이는 크기로만 고름.
 // 관절 행렬은 엔진이 푼 것(matrices, 24관절 3×4)을 그대로 읽음. 필요한 것: ROW(=288), sense6(a,n,salt).
 const CHUNK7=32,WIDE7=20,NONE7=[]
-function createProps6(T,D,{max=640}={}){
+function createProps6(T,D,{max=960}={}){
  const {sin,cos,min,max:mx,hypot,sqrt,PI,atan2,exp,floor,ceil,abs}=Math,V3=CHUNK7*3
  const api={},group=new T.Group();group.name='AN’S • 손에 든 것';const kinds=Object.keys(D.items),IT={};let ready=false,stats={props:0,calls:0,triangles:0}
  const slots=new Float32Array(max*16),slotT=new T.DataTexture(slots,4,max,T.RGBAFormat,T.FloatType);slotT.magFilter=slotT.minFilter=T.NearestFilter;slotT.generateMipmaps=false
@@ -94,15 +94,24 @@ void main(){
   if(q.how==='umbrella'){const P=at(.082,.02);swing(m,P,t,.3,4);hang(n,P,ra,m,[fo[0]*.32,fo[2]*.32],H,[0,0,0],q.tint)}
  }
  // 화면에 보이는 물건 크기(점)로만 단계를 고름. 오를 때·내릴 때 문턱이 달라 안 깜빡임
- const UP=[120,34],DOWN=[104,29]
+ const UP=[120,34],DOWN=[104,29],UPF=[112,24],DOWNF=[98,20]
  /* people = 이번에 그리는 사람(엔진이 관절을 푼 차례 그대로), matrices = 그 행렬. a.carry6 = carry6(a,…) 결과 */
- function update(people,matrices,t,{hide=2.2}={}){
+ // free = 사람 몸에 안 붙은 것(moving.js): 자리 행렬 M 을 그대로 씀. 바퀴(wheel_*)는 roll 만큼 따로 돌림. px = 1 m 가 몇 점인가
+ function loose(q,n,px){const it=IT[q.kind];if(!it)return 0;const M=q.M,o=n*16,big=px*it.h*(q.size?mx(...q.size):1);let l=q.lod??2;while(l>0&&big>=UPF[l-1])l--;while(l<2&&big<DOWNF[l])l++;q.lod=l
+  slots.set(M,o);const c=q.tint;if(c){slots[o+12]=c[0];slots[o+13]=c[1];slots[o+14]=c[2];slots[o+15]=c[3]||.6}else slots[o+15]=0
+  const v=it.l[l].find(v=>v.variant===(q.variant||''))||it.l[l][0];let used=1,tri=0
+  for(const r of v.runs){let k=n;if(r[3]&&l===0&&q.roll&&n+used<max){k=n+used++;const w=k*16,p=r[4],cs=cos(q.roll),sn=sin(q.roll);// 축(+x) 둘레로 돌림
+    for(let i=0;i<3;i++){const a=M[i*4],b=M[i*4+1],d=M[i*4+2];slots[w+i*4]=a;slots[w+i*4+1]=b*cs+d*sn;slots[w+i*4+2]=d*cs-b*sn;slots[w+i*4+3]=M[i*4+3]+a*p[0]+b*p[1]+d*p[2]-(a*p[0]+(b*cs+d*sn)*p[1]+(d*cs-b*sn)*p[2])}slots[w+15]=0}
+   const p=passes[r[2]];for(let c=0;c<r[6];c++)p.list.push(r[5]+c,k);tri+=r[1]}
+  loose.tri=tri;return used}
+ function update(people,matrices,t,{hide=2.2,free=null,px=60}={}){
   for(const p of passes)p.list.length=0;let n=0,tri=0;if(!ready){for(const p of passes)p.mesh.visible=false;return stats}
   for(let j=0;j<people.length&&n<max;j++){const a=people[j];let L=a.carry6||NONE7;if(a.draw?.phone)L=[...L,a.phone7||(a.phone7={kind:'A09_phone',how:'phone',side:1})];if(!L.length)continue;const px=(a.screenHeight||100)/1.72
    for(const q of L){const it=IT[q.kind];if(!it||n>=max||q.off)continue;const see=px*it.h*a.stature;if(see<hide)continue
     let l=q.lod??2;while(l>0&&see>=UP[l-1])l--;while(l<2&&see<DOWN[l])l++;q.lod=l
     place(n,q,a,matrices,j,t);const v=it.l[l].find(v=>v.variant===(q.variant||''))||it.l[l][0];for(const r of v.runs){const p=passes[r[2]];for(let c=0;c<r[6];c++)p.list.push(r[5]+c,n);tri+=r[1]}
-    n++}}
+    q.slot=n;n++}}
+  stats.free=0;if(free)for(const q of free){if(n>=max)break;const k=loose(q,n,px);if(k){n+=k;tri+=loose.tri;stats.free++}}
   if(n){slotT.needsUpdate=true}let calls=0;for(const p of passes)if(commit(p))calls++;stats.props=n;stats.calls=calls;stats.triangles=tri;return stats}
  Object.assign(api,{mesh:group,update,loaded,stats,items:IT,passes,slots,uniforms:uni,shaders:[VS,FS],dispose(){for(const p of passes){p.g.dispose();p.mesh.material.dispose()}slotT.dispose();uni.stock.value?.dispose();uni.map.value?.dispose()}})
  return api
@@ -143,7 +152,7 @@ function hold6(a,t,busy=false){
  const out=a.hold6||(a.hold6=[null,null]),w=Math.sin((a.phase||0)*2*Math.PI)*(a.walk||0),W=a.build||1
  for(let m=0;m<2;m++){const s=m?1:-1,mine=L.filter(q=>q.side===s),q=mine.find(q=>q.how==='cup'||q.how==='forearm')||mine.find(q=>q.how==='hand')||mine.find(q=>q.strap);if(!q){out[m]=null;continue}
   const h=out[m]?.q===q?out[m]:out[m]={q,k:0,t},b=Array.isArray(busy)?busy[m]:busy,want=b||a.draw?.sit>.4&&q.how!=='cup'?0:1,f=Math.min(1,Math.max(0,t-h.t)*4);h.t=t;h.k+=(want-h.k)*f;if(h.k<.004)h.k=0
-  const deep={A01_paper_large:.028,A03_grocery:.078,A05_cake:.092,A04_fold_tote:.062}[q.kind]||.015
+  const deep={M01_basket:.145,A01_paper_large:.028,A03_grocery:.078,A05_cake:.092,A04_fold_tote:.062}[q.kind]||.015
   const [p,d]=q.how==='cup'?[[s*.165,1.085+.008*w,.375+.012*w],[-s*.24,.10,.96]]:q.how==='forearm'?[[s*.045,1.035+.006*w,.345],[-s*.62,.03,.78]]:q.how==='hand'?[[s*(.205*W+.035+deep),.652+.004*w,.035-s*.055*w],[-s*.03,-.995,.10]]:[[s*.150,1.262,.135],[-s*.16,.80,-.10]]
   const l=Math.hypot(...d);h.dir=d.map(v=>v/l);h.tip=p;h.wrist=p.map((v,i)=>v-h.dir[i]*.137)}
  return out}
