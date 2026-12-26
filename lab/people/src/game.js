@@ -1,4 +1,4 @@
-// 게임(a26)에 끼우는 곳. ?people=1 일 때만 이 묶음을 받는다(&n=손님 수, 기본 60).
+// 게임(a26)에 끼우는 곳. ?people=1 일 때만 이 묶음을 받는다(&n=손님 수, 기본 320).
 // packs/people.js 의 빈 Life20 자리에 들어가고, 주차장 차가 쓰는 adapter·garage 는 그대로 둔다.
 ;(function(G,T){
  const life=G.Life20,flags=new URLSearchParams(location.search)
@@ -16,9 +16,9 @@
   const q=G.PEOPLE_FLOOR?.[key];if(!q)return null
   let e=rooms.get(key);if(e)return e
   const staff=q.F.counters.reduce((n,c)=>n+1+ +!!c.chef+ +!!c.server,0)+q.F.desks.length
-  const want=Math.round(Number(flags.get('n'))||60),guests=Math.max(1,Math.min(CAP-staff,want))
-  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{cap:CAP,ground:q.ground,lift:cars(key),makeBatch:G.PEOPLE_BATCH||personBatch})
-  e.key=key;e.api.ready.then(()=>{e.on=true},fail)
+  const want=Math.round(Number(flags.get('n'))||320),guests=Math.max(1,Math.min(CAP-staff,want))
+  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{cap:CAP,ground:q.ground,lift:cars(key),makeBatch:G.PEOPLE_BATCH||(G.STAFF6_DATA&&flags.get('body')!=='old'?(T,cap)=>staffBatch(T,{max:cap,budget:15e4}):personBatch)})
+  e.key=key;Promise.all([e.api.ready,e.loaded]).then(()=>{e.on=true},fail)
   for(const [k,old] of rooms){old.dispose();rooms.delete(k)}// 층 하나만 들고 있음
   rooms.set(key,e);return e
  }
@@ -26,6 +26,8 @@
  life.onFloor=key=>{live=null;if(off||!key)return;try{live=open(key)}catch(e){fail(e)}}
  life.advance=dt=>{if(!live?.on||!(dt>0))return;try{live.api.advance(dt)}catch(e){fail(e)}}
  life.paint=(key,renderer,camera)=>{if(!live?.on||live.key!==key)return;try{live.paint(renderer,camera)}catch(e){fail(e)}}
+ // 층에 들어갈 때 몸 그림까지 받은 뒤 보여 줌
+ life.settle=()=>live?Promise.race([Promise.all([live.api.ready,live.loaded]).catch(()=>0),new Promise(r=>setTimeout(r,4000))]):null
  life.outside=()=>{live=null}// 거리에서는 안 그리고 안 셈
  const rest=life.stats
  life.stats=()=>live?.on?{...rest(),...live.api.stats()}:rest()

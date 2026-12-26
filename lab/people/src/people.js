@@ -1,10 +1,10 @@
 // 움직임 계산(simulation) → 그림 부품(batch: 안에서 관절 계산을 부름) 을 잇는 곳. batch 는 makeBatch 로 바꿔 끼움. 규격은 render.js.
 function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=121921,ground=0,lift=null}={}){
  let floor=Object.keys(P.floors)[0],sim,publicList=[],more={visible:0}
- const batch=makeBatch(T,cap),limit=batch.cap||40
+ const batch=makeBatch(T,cap),limit=batch.cap||batch.max||40
  // 모양 단계는 화면에 보이는 크기로만 고른다(들어갈 때·나올 때 문턱이 달라 경계에서 안 깜빡임).
- const lod=new Map(),STEP2=[240,280],STEP1=[80,96]
- const control={budget:16e4,drop:0,locked:null,latest:[],hide:false}
+ const lod=new Map(),STEP2=[240,280],STEP1=[37,44]
+ const control={budget:15e4,drop:0,locked:null,latest:[],hide:false}
  const scene=new T.Scene(),projection=new T.Matrix4(),frustum=new T.Frustum(),test=new T.Sphere(new T.Vector3(),1.25),viewPos=new T.Vector3()
  let lastFloor='',level=0
  scene.add(batch.mesh);GROUND6=ground
@@ -47,6 +47,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    for(const a of ordered){a.tier=Math.max(0,a.tier-control.drop);used+=cost[2-a.tier];if(used>control.budget||n>=limit)break;tiers[2-a.tier]++;n++}
    ordered.length=n
    control.latest=ordered
+   turn6++
    const info=batch.update(ordered,tiers[0],sim.clock,tiers[1])
    const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset
    renderer.autoClear=false;renderer.info.autoReset=false
@@ -56,5 +57,5 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  }
  function stats(){return {...more,floor,time:sim?.clock||0,guests:count,staff:sim?.roles,meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
  const api={ready,onFloor,advance,get roster(){return publicList},stats}
- return {api,paint,control,scene,dispose(){batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
+ return {api,paint,control,scene,loaded:batch.loaded||Promise.resolve(),dispose(){batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
 }

@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path'),os=require('os'),vm=require('vm'),{e
 const ROOT=path.join(__dirname,'..'),A26=path.join(ROOT,'lab/gpt/a26'),SRC=path.join(ROOT,'lab/people/src')
 const {reachKit,gripOf}=require(path.join(SRC,'reach.js')),K=reachKit(),{abs,min,max,sin,cos,hypot,PI,round,floor,atan2}=Math
 const args=process.argv.slice(2),opt=(k,d)=>{const i=args.indexOf('--'+k);return i<0?d:args[i+1]},FL=args[0],PER=+opt('per',1),EACH=+opt('each',6)
-if(!/^(B1|1F|3F|10F)$/.test(FL||'')){console.log('쓰기: node tools/people_touch.cjs <B1|1F|3F|10F> [--out 폴더]');process.exit(2)}
+if(require.main===module&&!/^(B1|1F|3F|10F)$/.test(FL||'')){console.log('쓰기: node tools/people_touch.cjs <B1|1F|3F|10F> [--out 폴더]');process.exit(2)}
 const OUT=opt('out','/home/claude/k6/r26/H'),read=f=>fs.readFileSync(path.join(A26,'packs',f+'.js'),'utf8'),r3=v=>round(v*1000)/1000
 const T0=Date.now()
 // ───────────── 1. 화면 없는 브라우저 흉내
@@ -62,7 +62,7 @@ async function market(){
  const obj=new Map(D.objs.map(v=>[v.id,v]))
  for(const r of M.racks){const q=byRack.get(r),v=obj.get(r.num);if(!q||!v)continue
   const f={id:r.num,label:v.label,room:v.room,kind:r.mode,x:260+r.cx,z:18+r.cz,a:r.a,w:r.W,d:r.D,h:r.H,open:r.open||/낮은 진열대|와인 섬/.test(r.mode),staff:r.mode==='팝업 판매대',items:[],box:[],tri:[]}
-  for(const [it,L] of q.items){const main=L[0],P=[];for(const [g,w] of L)verts(g,w,P);f.items.push({P,row:it.row,at:[main[1][0],main[1][1],main[1][2]],key:main[1][27]})}
+  for(const [it,L] of q.items){const main=L[0],P=[];for(const [g,w] of L)verts(g,w,P);f.items.push({P,parts:L.length,row:it.row,at:[main[1][0],main[1][1],main[1][2]],key:main[1][27]})}
   // 물건 이름: 행의 그림 자리(uv)로 찾음
   const uv=new Map(r.skus.map(o=>[o.uv.map(v=>v.toFixed(5)).join(),o]));let k=0;for(const [,L] of q.items){const o=uv.get(L[0][1].slice(20,24).map(v=>v.toFixed(5)).join())||L.map(l=>uv.get(l[1].slice(20,24).map(v=>v.toFixed(5)).join())).find(Boolean),i=f.items[k++];i.name=o?.name||'';i.form=(o?.form||'')+' '+(o?.wine?'와인':o?.cls||'')}
   for(const [g,w,tag] of q.rest)f.box.push({c:[260+w[0],w[1],18+w[2]],s:[w[4],w[5],w[6]],a:atan2(w[8],w[9]),p:atan2(w[10],w[11]),g:tag===16})
@@ -73,7 +73,7 @@ async function market(){
 function unitFixture(U,v,run){
  const R=U.raw26,f={id:v.id,label:v.label,room:v.room,kind:v.kind,...planBox(v),h:v.h,open:/^(island|isle|low|table|nest)$/.test(v.kind),staff:/^(count|demo|case)$/.test(v.kind)&&!/팝업존|진열대/.test(v.label),items:[],box:[],tri:[]}
  R.start(3,3);const {q,parts}=R.run(run||(()=>R.products(v))),V=parts[3]?.V
- for(const m of q)if(m.e>m.s)f.items.push({P:pts(V,m.s,m.e),name:m.n?.['이름']||m.n?.name||'',form:(m.n?.['갈래']||m.n?.kind||'')+' '+(m.n?.['모양']||m.n?.style||'')})
+ for(const m of q)if(m.e>m.s)f.items.push({P:pts(V,m.s,m.e),parts:(m.e-m.s)/9,name:m.n?.['이름']||m.n?.name||'',form:(m.n?.['갈래']||m.n?.kind||'')+' '+(m.n?.['모양']||m.n?.style||'')})
  try{R.start(1,3);f.tri=solids(R.run(()=>R.detail(v)).parts)}catch(e){f.miss=e.message}
  return f
 }
@@ -111,7 +111,7 @@ function sort(n,form,room=''){const t=n+' '+form,food=FL==='B1'
   /구두|운동화|신발|부츠|로퍼|샌들|힐|펌프스|슬리퍼|스니커즈/.test(n)?'신발':/가방|백$|백 |토트|클러치|지갑|배낭|버킷|파우치|케이스/.test(n)&&!food?'가방':/셔츠|재킷|코트|원피스|니트|블라우스|스커트|바지|드레스|카디건|스카프|가운|숄|타이|장갑|모자/.test(n)&&!food?'옷':
   /책|소설|에세이|잡지|노트|수첩/.test(n)&&!food?'책':/반지|목걸이|귀걸이|팔찌|시계|브로치|펜던트|커프스|벨트|선글라스/.test(n)&&!food?'장신구':/단지|항아리|꿀/.test(t)?'단지':!food?'기타':
   /봉|걸이|자루|망 /.test(form)?'봉지':/접|판|덩|상 /.test(form)?'팩':/낱|큰낱|단|잎|긴|송|채소/.test(form)?'과일·채소':/통|컵|그 /.test(form)?'통':/갑|상자|팩|묶/.test(t)?'상자':'기타'}
-module.exports={sandbox,patch,sort}
+module.exports={sandbox,patch,sort,read}
 // ───────────── 5. 서는 자리 찾기와 검사
 const CLASS=['쪼그림','숙임','편함','높이 뻗음'],klass=y=>y<.55?0:y<.85?1:y<1.45?2:y<=1.85?3:-1
 const STEP=[[.5,.42,.58],[.48,.4,.56,.33],[.47,.4,.54,.33],[.42,.36,.48,.31]]
@@ -162,7 +162,7 @@ function spots(F,{d,nav}){
      const w=p=>f.L((p=>[p[0],p[1]+G,p[2]])(K.toWorld(p,S[0],S[2],ra))),tp=w(r.tip),wr=w(r.wrist),el=w(r.elbow)
      if(block(f,K.mix(wr,tp,.86),wr,q.i,.012)===2||block(f,wr,el,q.i,.012)===2){best||='arm';continue}
      const p=K.pose(r,r.side,r.tip,r.dir),err=K.len(K.sub(p.tip,tip))
-     const score=r.cost+abs(xl+.13)*.8;if(!best?.r||score<best.score)best={r,S,ra,hand,grip,err,off,score,c,out:half-q.v+q.d/2}
+     const score=r.cost+abs(xl+.13)*.8+max(0,half-q.v+q.d/2-.3)*3;if(!best?.r||score<best.score)best={r,S,ra,hand,grip,err,off,score,c,out:half-q.v+q.d/2}
      break
     }if(best?.r&&best.score<.55)break}
     if(!best?.r){no(best==='arm'?'팔이 선반에 걸림':'설 자리·팔 길이 모자람',f);continue}
@@ -186,12 +186,12 @@ async function main(){
   `  시도 ${tried} · 뺀 까닭: ${Object.entries(why).map(([k,m])=>k+' '+[...m.values()].reduce((a,b)=>a+b,0)).join(' · ')}`,`  물건 읽기 ${t1-T0} ms · 자리 찾기 ${Date.now()-t1} ms`]
  const bare=pick.filter(f=>!f.n);const pickWhy=f=>Object.entries(why).map(([k,m])=>[k,m.get(f.id)||0]).sort((a,b)=>b[1]-a[1])[0][0];if(bare.length)rows.push('  자리 0인 가구 '+bare.length+': '+by(f=>f.label.replace(/ [\d.]+×.*/,'')+'('+pickWhy(f)+')',bare).slice(0,900))
  console.log(rows.join('\n'))
- const cut=F.flatMap(f=>{const g=[2,1,3,0].map(k=>out.filter(o=>o.f===f&&o.k===k).sort((a,b)=>a.score-b.score)),l=[];while(l.length<EACH&&g.some(q=>q.length))for(const q of g)if(q.length&&l.length<EACH)l.push(q.shift());return l})
+ const cut=F.flatMap(f=>{const g=[2,1,3,0].map(k=>out.filter(o=>o.f===f&&o.k===k&&o.out<.38).sort((a,b)=>a.score-b.score)),l=[];while(l.length<EACH&&g.some(q=>q.length))for(const q of g)if(q.length&&l.length<EACH)l.push(q.shift());return l})
  const data={v:1,floor:FL,ground:P.d.ground||0,rooms,names,sorts,
   // [서는 x,z, 보는 방향, 물건 x,y,z, 폭·높이·깊이, 물건 방향, 높이종류 0~3, 종류, 이름, 가게, 가구 id, 손(1 왼 -1 오른), 꺼내는 거리, 앞면까지, 윗면 높이]
   spots:cut.map(o=>[r3(o.S[0]),r3(o.S[2]),r3(atan2(sin(o.ra),cos(o.ra))),...o.c.map(r3),r3(o.w),r3(o.h),r3(o.d),r3(atan2(sin(o.yaw),cos(o.yaw))),o.k,sorts.indexOf(sort(o.i.name,o.i.form,o.f.room)),names.indexOf(o.i.name),rooms.indexOf(o.f.room),o.f.id,o.hand,r3(o.out),r3(o.off),r3(o.f.open?max(...o.f.items.map(i=>i.hi[1])):o.f.h)])}
  fs.mkdirSync(OUT,{recursive:true});const file=path.join(OUT,'touch-'+FL+'.json');fs.writeFileSync(file,JSON.stringify(data));console.log('  게임에 넣을 것 '+cut.length+'곳(가구마다 '+EACH+'개까지) → '+file+' '+(fs.statSync(file).size/1024).toFixed(0)+' KB')
- if(opt('dump'))fs.writeFileSync(opt('dump'),JSON.stringify({F:F.map(f=>({id:f.id,x:f.x,z:f.z,a:f.a,w:f.w,d:f.d,h:f.h,label:f.label,n:f.n,open:f.open,items:f.items.map(i=>[i.name,i.c.map(r3),i.s.map(r3)])})),spots:out.map(o=>({f:o.f.id,S:o.S,ra:o.ra,k:o.k,c:o.c,s:[o.w,o.h,o.d],n:o.i.name,off:o.off,j:['socket','elbow','wrist','tip'].map(k=>o.r[k]),hip:K.hipAt(o.r),knee:K.kneeAt(o.r).p,head:K.head(o.r),pose:[o.r.drop,o.r.pitch,o.r.yaw]}))}))
+ if(opt('dump'))fs.writeFileSync(opt('dump'),JSON.stringify({F:F.map(f=>({id:f.id,x:f.x,z:f.z,a:f.a,w:f.w,d:f.d,h:f.h,label:f.label,n:f.n,open:f.open,items:f.items.map(i=>[i.name,i.c.map(r3),i.s.map(r3)])})),spots:cut.map(o=>({f:o.f.id,S:o.S,ra:o.ra,k:o.k,c:o.c,s:[o.w,o.h,o.d],n:o.i.name,parts:o.i.parts,off:o.off,j:['socket','elbow','wrist','tip'].map(k=>o.r[k]),hip:K.hipAt(o.r),knee:K.kneeAt(o.r).p,head:K.head(o.r),pose:[o.r.drop,o.r.pitch,o.r.yaw]}))}))
  const bad=chk.손끝>.01||chk.겹침||chk.길||chk.범위;console.log(bad?'불합격':'합격');process.exitCode=bad?1:0
 }
 const near=(q,S)=>{const a=S[0]-q[1],b=S[2]-q[2],c=cos(q[5]),s=sin(q[5]);return hypot(max(0,abs(c*a-s*b)-q[3]/2),max(0,abs(s*a+c*b)-q[4]/2))}

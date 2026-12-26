@@ -111,6 +111,7 @@ function createRig(){
    const watchLine=line?clamp(gaze.aim,-.37,.37):0
    a.waitPose6=pose6
    if(phone){gaze.pitch=max(gaze.pitch,.47);gaze.aim*=.35}
+   const till6=a.station||a.s,bench6=!a.goal&&till6?.top&&till6.counter?[...till6.counter,till6.top]:null
    const exch=!!(a.target&&[12,13,20].includes(mode))
    const tray=exch&&a.state.includes('pickup'),card=exch&&a.state.includes('pay'),bag=exch&&a.state.includes('bag')
    const serving=exch&&!tray&&!card&&!bag,received=mode===20,two=tray||mode===14
@@ -478,6 +479,12 @@ function createRig(){
        wrist=add(hip,add(from,vel,dt))
        const prior=rot(v(old.dx,old.dy,old.dz),0,turnBack)
        dir=unit(mix(prior,dir,min(1,dt*10)))
+     }
+     // 계산대 위로 뻗은 손은 상판보다 5 cm 위로(상판 가장자리 12 cm 앞에서부터 미리 들어 올림)
+     if(bench6){
+       const [bx,bz,bw,bd,ba,top]=bench6,wx=a.rx+(wrist[0]*co+wrist[2]*si)*H,wz=a.ry+(wrist[2]*co-wrist[0]*si)*H,p=wx-bx,q=wz-bz,cb=cos(ba),sb=sin(ba)
+       const out=Math.hypot(max(0,abs(cb*p-sb*q)-bw/2),max(0,abs(sb*p+cb*q)-bd/2)),near=1-smooth(.03,.15,out)
+       if(near>0){const need=(top+.05+.03)/H;if(wrist[1]<need)wrist[1]=lerp(wrist[1],need,near);const low=(top+.05-wrist[1]*H)/(H*.137);if(dir[1]<low){dir[1]=lerp(dir[1],low,near);dir=unit(dir)}}
      }
      // 먹을 때는 팔꿈치를 아래로 내림(옆으로 벌리면 어깨보다 높아졌음)
      const pole=eat?v(s*(.74-.40*sit),-.65-.55*sit,-.69+.42*sit):v(s*.74,-.65,-.69)

@@ -21,12 +21,15 @@ function reachKit(){
   const m=(R.thigh**2-R.shin**2+l*l)/(2*l),e=sqrt(max(0,R.thigh**2-m*m)),pole=unit(add([0,0,1],ax,-ax[2]))
   return {p:add(add(h,ax,m),pole,e),flex:Math.PI-acos(cl((R.thigh**2+R.shin**2-l*l)/(2*R.thigh*R.shin),-1,1))}
  }
- // 팔꿈치: 아래·바깥·뒤로 (rig.js 의 pole 과 같음)
+ // 팔꿈치: 아래·바깥으로. rig.js 의 (.74,-.65,-.69) 는 위·앞으로 뻗으면 팔과 나란해져 팔꿈치가 휙 뒤집히므로 뒤쪽을 뺌
  function elbowAt(sock,wrist,s){
   const v=sub(wrist,sock),l=cl(len(v),abs(R.up-R.fore)+.002,R.up+R.fore-.0009),ax=unit(v),m=(R.up**2-R.fore**2+l*l)/(2*l)
-  const pole=[s*.74,-.65,-.69];let e=add(pole,ax,-dot(ax,pole));if(dot(e,e)<1e-7)e=add([0,-1,0],ax,ax[1])
+  const pole=[s*.9,-.72,-.12];let e=add(pole,ax,-dot(ax,pole));if(dot(e,e)<1e-7)e=add([0,-1,0],ax,ax[1])
   return add(add(sock,ax,m),unit(e),sqrt(max(0,R.up**2-m*m)))
  }
+ const slerp=(a,b,t)=>{const w=angle(a,b),n=sin(w);return n<1e-5?unit(mix(a,b,t)):add(a.map(v=>v*sin((1-t)*w)/n),b,sin(t*w)/n)}
+ // 어깨에서 본 두 자리 사이를 둥글게 이음(곧게 이으면 손이 어깨를 뚫고 지나감)
+ const swing=(a,b,t)=>slerp(unit(a),unit(b),t).map(v=>v*(len(a)+(len(b)-len(a))*t))
  // 손끝이 tip 에 오도록 손 방향을 고름: 바라던 방향에서 시작해 손목이 꺾이는 한계까지만 아래팔 쪽으로 돌림
  function arm(sock,tip,s,want){
   let dir=unit(want),wrist,elbow,bend
@@ -76,12 +79,13 @@ function reachKit(){
  function pose(b,s,tip,dir,W=1){
   const sock=socketAt(b,s,W);let d=unit(dir),w=add(tip,d,-R.hand),v=sub(w,sock),l=len(v),cut=0
   if(l>R.arm){cut=l-R.arm;w=add(sock,v,R.arm/l)}else if(l<.13){cut=.13-l;w=add(sock,unit(v),.13)}
-  const elbow=elbowAt(sock,w,s);return {socket:sock,wrist:w,elbow,tip:add(w,d,R.hand),dir:d,cut,bend:angle(sub(w,elbow),d),elbowFlex:Math.PI-angle(sub(sock,elbow),sub(w,elbow)),knee:kneeAt(b).flex}
+  const elbow=elbowAt(sock,w,s),f=unit(sub(w,elbow)),over=angle(f,d);if(over>R.max.wrist)d=slerp(f,d,R.max.wrist/over) // 손목은 한계까지만 꺾임
+  return {socket:sock,wrist:w,elbow,tip:add(w,d,R.hand),dir:d,cut,bend:angle(sub(w,elbow),d),elbowFlex:Math.PI-angle(sub(sock,elbow),sub(w,elbow)),knee:kneeAt(b).flex}
  }
  const toLocal=(p,x,z,a,H=1)=>{const u=p[0]-x,w=p[2]-z;return [(cos(a)*u-sin(a)*w)/H,p[1]/H,(sin(a)*u+cos(a)*w)/H]}
  const toWorld=(p,x,z,a,H=1)=>[x+(p[0]*cos(a)+p[2]*sin(a))*H,p[1]*H,z+(p[2]*cos(a)-p[0]*sin(a))*H]
  const turn=(v,a)=>[v[0]*cos(a)+v[2]*sin(a),v[1],v[2]*cos(a)-v[0]*sin(a)]
- return {solve,pose,arm,socketAt,hipAt,kneeAt,head,hits,toLocal,toWorld,turn,add,sub,mix,unit,len,cl,angle}
+ return {solve,pose,arm,socketAt,hipAt,kneeAt,head,hits,toLocal,toWorld,turn,add,sub,mix,unit,len,cl,angle,slerp,swing}
 }
 // 물건을 잡을 때 손끝이 갈 곳(물건 틀 기준). 좁은 물건은 옆을 감싸고, 넓적한 물건은 앞 모서리를 쥠
 function gripOf(size,side){

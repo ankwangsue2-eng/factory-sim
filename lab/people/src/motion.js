@@ -129,7 +129,7 @@ function routing(n){
    if(nextX===a.x&&nextY===a.y&&a.frozen>.25){
      for(let i=0;i<18;i++){
        let w=b+TAU*i/18,x=a.x+.041*Math.sin(w),y=a.y+.041*Math.cos(w)
-       if(free(x,y,.264,chair)&&!near(x,y,a,bufferRadius)){nextX=x;nextY=y;break}
+       if(free(x,y,.264,chair)&&!near(x,y,a,bufferRadius)&&!passing(a,x,y)){nextX=x;nextY=y;break}
      }
    }
    let delta=dsq(nextX-a.x,nextY-a.y)

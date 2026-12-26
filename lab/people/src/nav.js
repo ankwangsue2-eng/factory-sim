@@ -104,7 +104,7 @@ function buildNav(d,key){
     let field=cache.get(node);if(field)return field
     if(node<0)throw Error('destination missing')
     field=distanceMap(N,links,deg,cost,X,Y,buckets,node)
-    if(cache.size>=610)cache.delete(cache.keys().next().value)
+    if(cache.size>=420)cache.delete(cache.keys().next().value)
     cache.set(node,field);return field
  }
  function insert(a){
@@ -194,7 +194,7 @@ function routeWarmup(sim){
     worker.onmessage=e=>{
       if(!e.data){end();return}
       const {key,n,field}=e.data,m=sim.frames[key].nav.cache
-      if(!m.has(n)&&m.size<610)m.set(n,field)
+      if(!m.has(n)&&m.size<420)m.set(n,field)
     }
     worker.postMessage(requests)
   }catch(e){if(url)URL.revokeObjectURL(url)}

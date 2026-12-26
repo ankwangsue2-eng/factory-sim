@@ -45,9 +45,11 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
    f.moves=p.portals.map(o=>({...o,f}))
    register6(f)
  }
+ // 새 손님: 옷·키·몸을 다시 고름(그림 쪽이 기억해 둔 것도 지움)
+ function renew(a){dress(a,'guest','A',random);a.body6=a.wear6=a.stride6=a.hand6=null;a.k6=0}
  function spawn(a,f,p){
    a.floor=f.key;a.f=f;f.total++;a.a=a.pa=a.ra=p[2];a.x=a.px=a.rx=p[0];a.y=a.py=a.ry=p[1]
-   a.chair=p[3]??-1;a.exitChair=-1;a.foot=null;a.four=null;a.pull4=null;a.motion4=null;a.actor4=null;a.goal=null;a.frozen=a.blocked=0;a.walk=0
+   a.chair=p[3]??-1;a.exitChair=-1;a.foot=null;a.four=null;a.lock=null;a.pull4=null;a.motion4=null;a.actor4=null;a.goal=null;a.frozen=a.blocked=0;a.walk=0
    f.nav.insert(a)
  }
  function make(f,role,q,s){
@@ -99,8 +101,9 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
    }
    return best
  }
- function book(a,v){a.slot=v;v.owner=a}
- function release(a){if(a.slot){a.slot.owner=null;a.slot=null}}
+ // 에스컬레이터는 여럿이 줄지어 타므로 임자 대신 가는 사람 수(load)만 셈
+ function book(a,v){a.slot=v;if(v.type==='escalator')v.load=(v.load||0)+1;else v.owner=a}
+ function release(a){const v=a.slot;if(v){if(v.type==='escalator')v.load--;else v.owner=null;a.slot=null}}
  function leaveChair(a){
    if(a.chair>=0){a.exitChair=a.chair}
  }
@@ -233,10 +236,10 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
    else stop(a,'idle',17,1+random()*2)
  }
  function transfer(a,main,port){
-  let f=a.f,opts=f.moves.filter(q=>q.out&&(main==null||(q.type==='main')===main)&& !q.owner)
+  let f=a.f,opts=f.moves.filter(q=>q.out&&(main==null||(q.type==='main')===main)&& !q.owner&&!(q.load>=5))
   let best=Infinity,v=port
   if(!v)for(let q of opts){
-    let k=dsq(a.x-q.out[0],a.y-q.out[1])+240*random()
+    let k=dsq(a.x-q.out[0],a.y-q.out[1])+240*random()+(q.load||0)*90
     if(k<best){best=k;v=q}
   }
   if(!v||v.owner)return false
@@ -255,7 +258,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
    if(t.to===t.from||!q?.into){let k=f.moves.filter(q=>q.into);q=k[~~(random()*k.length)]}
    let p=q.into
    if(f.nav.near(p[0],p[1],null,.705)){a.due=time+STEP;return}
-   if(t.to===t.from)dress(a,'guest','A',random)
+   if(t.to===t.from)renew(a)
    if(t.id!==a.id||a.park)stats.badId++
    spawn(a,f,p)
    inc(stats.transfer,t.from+'>'+t.to+' '+t.type)
@@ -267,9 +270,11 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
    walk(a)
  }
  // 자동으로 뽑은 층: 들어옴 → 할 일 1~3가지(밥 · 한 매장 둘러보고 계산 · 간식 가판 · 긴 의자 · 이야기 · 거닐기) → 나감
+ // 식탁 절반이 찰 때까지는 온 손님이 밥부터 먹음(줄 선 사람까지 셈)
+ const hungry=f=>{const n=f.open.reduce((n,v)=>n+ +!!v.owner,0)+f.shops.reduce((n,o)=>n+(o.food?o.fifo.length+o.approach+o.waiting.length:0),0);return n<f.open.length*.56?3.2:.12}
  function plan(a,why){
    let f=a.f
-   if(why==='arrive'){a.todo=1+~~(random()*3);a.trip=null;a.ate=false}
+   if(why==='arrive'){a.todo=1+~~(random()*(f.b?2:3));a.trip=null;a.ate=false}
    if(a.trip){
      let t=a.trip
      if(t.left-->0&&look(a,t.room))return
@@ -277,7 +282,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
      if(t.buy&&t.tills.length&&queue(a,null,t.tills))return
    }
    if(a.todo--<=0&&transfer(a,null))return
-   let food=f.shops.filter(o=>o.food),kinds=[['food',food.length&&!a.ate&&!a.hasBag?.46:0],['shop',f.rooms.length?.46:0],['stall',f.stalls.length?.10:0],['rest',f.rests.length?.07:0],['chat',f.pairs.length?.08:0],['walk',.05]]
+   let food=f.shops.filter(o=>o.food),kinds=[['food',food.length&&!a.ate&&!a.hasBag?hungry(f):0],['shop',f.rooms.length?.46:0],['stall',f.stalls.length?.10:0],['rest',f.rests.length?.07:0],['chat',f.pairs.length?.08:0],['walk',.05]]
    for(let tries=0;tries<4;tries++){
      let r=random()*kinds.reduce((n,k)=>n+k[1],0),k='walk'
      for(const [n,w] of kinds){if((r-=w)<0){k=n;break}}
@@ -309,7 +314,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
  function waitRide(a){stop(a,'liftWait',a.hasBag?21:10);a.due=time+60}
  function path6(pts){let l=[0];for(let i=1;i<pts.length;i++)l.push(l[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]));return l}
  function board(a,q,out){
-   const pts=q.path,l=path6(pts)
+   const pts=out&&q.type==='escalator'?[[a.x,a.y,0],...q.path.slice(1)]:q.path,l=path6(pts)
    a.ride6={key:a.f?a.f.key:q.f.key,q:0,pts,l,still:q.still??99,port:q,out}
    if(out){release(a);a.f.nav.remove(a);a.f.total--;a.floor='OUT';a.transit={from:a.f.key,to:a.f.key,port:q.id,type:q.type,id:a.id};a.f=null;inc(stats.events,'depart_'+q.type)}
    else{const p=pts[0],h=Math.atan2(pts[1][0]-p[0],pts[1][1]-p[1]);a.x=a.px=a.rx=p[0];a.y=a.py=a.ry=p[1];a.a=a.pa=a.ra=h;a.motion4=null;a.foot=a.four=a.actor4=null;a.walk=0;a.pose=10}
@@ -320,7 +325,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
    const f=frames[a.transit.to];let k=f.moves.filter(q=>q.into&&q.path&&!q.rider&&!q.booked&&!(q.pair&&f.moves.some(o=>o.id===q.id&&o.owner)))
    if(!k.length){a.due=time+1;return}
    const q=k[~~(random()*k.length)];q.booked=a;a.port6=q
-   dress(a,'guest','A',random);a.body6=null;a.hasBag=false;a.chain=0
+   renew(a);a.hasBag=false;a.chain=0
    stop(a,'liftIn',10);a.due=time+45
  }
  function rideTick(a){
@@ -468,6 +473,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
    for(let a of active){
     if(a.ride6)continue
     a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step
+    if(a.state==='gate'&&a.slot.type==='escalator'&&a.slot.path&&!a.slot.rider&&dsq(a.x-a.goal[0],a.y-a.goal[1])<1.7&&a.f.nav.line(a.x,a.y,a.goal[0],a.goal[1],.2)){board(a,a.slot,true);continue}
     if(a.goal){
       if(a.state==='findBell'&&a.blocked>.375&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.1225||a.state==='approach'&&dsq(a.x-a.goal[0],a.y-a.goal[1])<7.84||a.f.route.move(a))arrive(a)
       else{
@@ -505,7 +511,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
           if(a===o||dsq(a.x-o.x,a.y-o.y)>.67)continue
           const x=a.px-o.px,y=a.py-o.py,dx=a.x-o.x-x,dy=a.y-o.y-y
           let t=clamp(-(x*dx+y*dy)/Math.max(1e-9,dx*dx+dy*dy))
-          if(dsq(x+t*dx,y+t*dy)<.25){if(stats.swept<2)audit===2&&console.log('sweep',a.id,o.id,a.state,o.state,Math.hypot(x,y),Math.hypot(a.x-o.x,a.y-o.y));stats.swept++}
+          if(dsq(x+t*dx,y+t*dy)<.25){if(stats.swept<2)audit===2&&console.log('sweep',a.id,o.id,a.state,o.state,a.px,a.py,a.x,a.y,o.px,o.py,o.x,o.y,active.indexOf(a),active.indexOf(o),Math.hypot(x,y),Math.hypot(a.x-o.x,a.y-o.y));stats.swept++}
          }
        }
      }
@@ -544,8 +550,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null){
     const many=Object.keys(frames).length>1,target=!many?count:f.b?Math.round(count*.53):count-Math.round(count*.53)
     let left=target,guest=(q)=>{left--;return make(f,'guest',q)}
     if(f.p.auto){// 문 연 뒤 한창때 모습에서 시작: 앉아 먹는 사람 · 둘러보는 사람 · 걷는 사람
-     for(let j=Math.floor(target*(f.b?.34:0));j>0&&left>0;j--){let v=freeSlot(f.open,f.nav,0,0);if(!v)break;let a=guest(v.q);book(a,v);a.ate=true;a.chain=63;stop(a,'eat',18,3+random()*gTime('eat'));a.since=-1}
-     for(let j=Math.floor(target*.3);j>0&&left>0;j--){let v=freeSlot(f.visits,f.nav,0,0);if(!v)break;let a=guest(v.q),q=f.rooms.find(r=>r.room===v.room);book(a,v);a.trip={room:v.room,tills:q.tills,left:~~(random()*3),buy:random()<.72};stop(a,'look',19,.25+random()*gTime('look'))}
+     for(let j=f.b?Math.floor(Math.min(target*.66,f.open.length*.5)):0;j>0&&left>0;j--){let v=freeSlot(f.open,f.nav,0,0);if(!v)break;let a=guest(v.q);book(a,v);a.ate=true;a.chain=63;stop(a,'eat',18,3+random()*gTime('eat'));a.since=-1}
+     for(let j=Math.floor(left*.55);j>0&&left>0;j--){let v=freeSlot(f.visits,f.nav,0,0);if(!v)break;let a=guest(v.q),q=f.rooms.find(r=>r.room===v.room);book(a,v);a.trip={room:v.room,tills:q.tills,left:~~(random()*3),buy:random()<.72};stop(a,'look',19,.25+random()*gTime('look'))}
     }else
     for(let s of f.shops){
      let k=(count<100?+(s===f.shops[0])*2+1:f.b?3+~~(random()*3):s.id==='B5'?5:1+~~(random()*4))

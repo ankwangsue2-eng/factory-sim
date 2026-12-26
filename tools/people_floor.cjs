@@ -7,7 +7,7 @@ const fs=require('fs'),path=require('path'),os=require('os'),vm=require('vm'),cr
 const ROOT=path.join(__dirname,'..'),A26=path.join(ROOT,'lab/gpt/a26'),SRC=path.join(ROOT,'lab/people/src')
 const {hypot,sin,cos,atan2,abs,min,max,PI,round,ceil,floor}=Math
 const args=process.argv.slice(2),opt=k=>{const i=args.indexOf('--'+k);return i<0?null:args[i+1]},has=k=>args.includes('--'+k)
-const FL=args[0],GUESTS=+(args[1]&&!args[1].startsWith('--')?args[1]:60),MIN=+(opt('minutes')||10),SEEDS=+(opt('seeds')||3)
+const FL=args[0],GUESTS=+(args[1]&&!args[1].startsWith('--')?args[1]:320),MIN=+(opt('minutes')||10),SEEDS=+(opt('seeds')||3)
 if(!/^(B1|\d+F)$/.test(FL||'')){console.log('쓰기: node tools/people_floor.cjs <B1|1F…17F> [손님 수] [--make]');process.exit(2)}
 const N=FL==='B1'?0:parseInt(FL),pack=N?'floor-'+FL:'market'
 const read=f=>fs.readFileSync(path.join(A26,'packs',f+'.js'),'utf8')
@@ -81,6 +81,9 @@ const solid=[]
 for(const [p,q] of D0.walls){const x=260+p[0],z=18-p[1],X=260+q[0],Z=18-q[1];if(max(x,X)>255&&min(x,X)<345&&max(z,Z)>-66&&min(z,Z)<37)solid.push(seg(x,z,X,Z,.03,'wall'))}
 for(const d of doors)if(!d.pass)solid.push(seg(d.x-d.tx*d.w/2,d.z-d.tz*d.w/2,d.x+d.tx*d.w/2,d.z+d.tz*d.w/2,.14,'door'))
 const cores=S.cores.map(c=>({t:c.t,n:c.n,p:c.p.map(([x,y])=>[260+x,18-y])}))
+// 방화셔터가 둘러싼 에스컬레이터(영화관 가는 것 등)는 손님이 가로질러 걷지 않음: 둘레 전체를 막고 표시 앞에서만 탐
+for(const q of S.unit.safety?.['셔터']||[]){const l=q.line,e=/에스컬/.test(q['이름']||'')&&l&&hypot(l[0][0]-l.at(-1)[0],l[0][1]-l.at(-1)[1])<.05;if(!e)continue
+ const p=l.slice(0,-1).map(([x,y])=>[260+x,18-y]),m=[p.reduce((n,v)=>n+v[0],0)/p.length,p.reduce((n,v)=>n+v[1],0)/p.length];if(!cores.some(c=>c.t==='esc'&&pip(m,c.p)))cores.push({t:'esc',n:q['이름'],p})}
 const rows=items.map(q=>[/count|till|cash|desk/.test(q.kind)?'counter':q.goods?'display':'solid',r3(q.x),r3(q.z),r3(q.w),r3(q.d),q.a,q.h,q.room,q.id])
 // 앉는 칸(의자 + 긴 의자 칸)
 const seats0=[]
@@ -136,7 +139,7 @@ for(const [room,list] of Object.entries(lanes)){
   const customer=front(q,off,food?-u:0),staff=st>=0?[seats0[st].x-sin(q.a)*.05,seats0[st].z-cos(q.a)*.05,q.a,st]:[...behind(q,food?-u:0),q.a,-1]
   if(!ok(customer,.268)||nav.nearest(customer[0],customer[1],1.25)<0){miss.push(['계산대 앞에 손님이 못 섬',q]);continue}
   if(st<0&&!nav.free(staff[0],staff[1],.252)){miss.push(['계산대 뒤에 직원이 못 섬',q]);continue}
-  const c={id:String(q.id),title:q.room.replace(/\(.*/,''),room:q.room,food,counter:[r3(q.x),r3(q.z),r3(q.w),r3(q.d),q.a],sequence:food?['order','pay','bell','pickup','eat','giveBack']:['pay','bag'],wait:[]}
+  const c={id:String(q.id),title:q.room.replace(/\(.*/,''),room:q.room,food,counter:[r3(q.x),r3(q.z),r3(q.w),r3(q.d),q.a],top:q.h,sequence:food?['order','pay','bell','pickup','eat','giveBack']:['pay','bag'],wait:[]}
   if(food){
    const pick=front(q,off,u),chef=behind(q,u)
    if(!reach(pick)){miss.push(['받는 자리가 막힘',q]);continue}
@@ -210,9 +213,12 @@ for(const q of items.filter(q=>/퇴식/.test(q.label)))for(const s of [1,-1])for
 const portals=[]
 function pip([x,z],r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[d,e]=r[j];if(b>z!==e>z&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c}
 // 승강기 문 자리·칸 이름, 에스컬레이터 줄·표시는 게임이 그릴 때 쓰는 함수(plaza.js lifts18)에서 그대로 받음
-const LIFT=(()=>{const three=fs.readFileSync(path.join(A26,'B5/src/three.js'),'utf8'),plaza=read('plaza'),env={console,Math,Map,Set,performance};env.window=env.globalThis=env.self=env;vm.createContext(env)
+// 영화관 에스컬레이터(지하 1층·1층)는 commons.js 가 따로 만듦 → 그 자료(줄 rows)만 떼어 같은 함수에 넣음
+const CINEMA=N>1?'[]':(()=>{const s=read('commons'),i=s.indexOf('function escalator20(zone){'),src=s.slice(i,s.indexOf('const pair=lifts18.runs(',i)),zone=N?'main':'gate'
+ return `(()=>{const audit={escalators:[]},layer=()=>{},tally=()=>{};let R;${src.replace('function escalator20(zone){','{const zone='+JSON.stringify(zone)+';')};R=rows}const f=lifts18.runs(THREE,'${FL}',R,{k:.8824}).stats.floor;return f.map(m=>({...m,x:m.x+260,z:m.z+18,run:R.find(r=>m.id.startsWith(r.id+'.')),low:m.id.endsWith('아래')}))})()`})()
+const LIFT=(()=>{/* 승강기·에스컬 */const three=fs.readFileSync(path.join(A26,'B5/src/three.js'),'utf8'),plaza=read('plaza'),env={console,Math,Map,Set,performance};env.window=env.globalThis=env.self=env;vm.createContext(env)
  vm.runInContext('var module,exports,define;'+three,env);vm.runInContext(plaza.slice(plaza.indexOf('function lifts18('),plaza.indexOf('window.Show18=(()=>{')),env)
- return JSON.parse(vm.runInContext(`(()=>{const L=lifts18(THREE,'${FL}',new THREE.Group());return JSON.stringify({marks:L.way1910.floor,shafts:L.shafts,lanes:L.lanes.map(({treads,...o})=>o)})})()`,env))})()
+ return JSON.parse(vm.runInContext(`(()=>{const L=lifts18(THREE,'${FL}',new THREE.Group());return JSON.stringify({marks:[...L.way1910.floor,...(${CINEMA})],shafts:L.shafts,lanes:L.lanes.map(({treads,...o})=>o)})})()`,env))})()
 const rp=p=>p.map(r3)
 for(const h of LIFT.shafts)for(const f of h.faces){
  if(/직원|화물|비상/.test(h.id))continue
@@ -226,10 +232,10 @@ for(const h of LIFT.shafts)for(const f of h.faces){
 }
 for(const m of LIFT.marks){
  const esc=cores.filter(c=>c.t==='esc').find(c=>pip([m.x,m.z],c.p)),info={id:m.id,x:m.x,z:m.z,label:m.id,room:''};if(!esc){miss.push(['에스컬레이터 표시가 구역 밖',info]);continue}
- const q=m.id.split('.'),lane=LIFT.lanes.find(l=>l.id===q[0]&&l.lane===+q[1]&&l.ascending===(q[2]==='U'))
+ const q=m.id.split('.'),lane=m.run?{flat:m.low?m.run.flat:m.run.far,show:m.run.show??m.run.rise}:LIFT.lanes.find(l=>l.id===q[0]&&l.lane===+q[1]&&l.ascending===(q[2]==='U'))
  let k=0;while(k<4&&(pip([m.x+m.nx*k,m.z+m.nz*k],esc.p)||!reach([m.x+m.nx*k,m.z+m.nz*k])))k+=.05
  if(k>=4||!lane){miss.push(['에스컬레이터 앞이 막힘',info]);continue}
- const p=[m.x+m.nx*k,m.z+m.nz*k],a=atan2(m.nx,m.nz),s=q[2]==='U'?1:-1,h=s>0?min(lane.show,3.3):min(lane.show,2.6),on=(d,y)=>[r3(m.x-m.nx*(d-lane.flat/2)),r3(m.z-m.nz*(d-lane.flat/2)),r3(y)]
+ const p=[m.x+m.nx*k,m.z+m.nz*k],a=atan2(m.nx,m.nz),s=(m.run?m.low:q[2]==='U')?1:-1,h=s>0?min(lane.show,3.3):min(lane.show,2.6),on=(d,y)=>[r3(m.x-m.nx*(d-lane.flat/2)),r3(m.z-m.nz*(d-lane.flat/2)),r3(y)]
  const pts=[[...rp(p),0],on(.05,.03),on(lane.flat-.35,.03),on(lane.flat,.03),on(lane.flat+h*Math.sqrt(3),.03+s*h)]
  take(p)
  if(m.enter)portals.push({id:m.id,type:'escalator',out:P([...p,a+PI]),path:pts,still:2})
@@ -248,7 +254,7 @@ const data={v:1,floor:FL,hash:crypto.createHash('sha1').update(text).digest('hex
  rooms:roomNo,
  F:{auto:1,counters:counters.map(c=>({...c,room:rn(c.room)})),seats,rests,desks:[],look:look.map(l=>[...l.slice(0,4),rn(l[4])]),pairs,walk,portals,returns}}
 data.P={minutesPerSecond:.8,open:630,last:1170,close:1200,schedule:'continuous',returnCapacity:6,
- times:{...JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/data/places.json'))).times,sit:[8,16,32],chat:[6,12,22],ride:[4,5,6]}}
+ times:{...JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/data/places.json'))).times,eat:[120,200,300],sit:[8,16,32],chat:[6,12,22],ride:[4,5,6]}}
 console.log(`[${FL}] 걷는 칸 ${nav.N} (${Date.now()-t0} ms) · 계산대 ${counters.length}곳(밥집 ${counters.filter(c=>c.food).length}) · 먹는 의자 ${seats.length} · 쉬는 자리 ${rests.length} · 구경 자리 ${look.length}/${shows.length}가구 · 드나드는 곳 ${portals.length} · 퇴식 ${returns.length} · 거닐기 ${walk.length} · 이야기 ${pairs.length}`)
 console.log(`  손님이 못 가는 의자 ${cut} (직원 방) · 직원 의자 ${staffSeat} · 닫힌 문 ${doors.filter(d=>!d.pass&&!d.ev).length} · 열린 문 ${doors.filter(d=>d.pass).length}`)
 if(miss.length){console.log(`  자동으로 못 뽑은 자리 ${miss.length}:`);const g={};for(const [w,q] of miss)(g[w]||=[]).push(`${q.id}·${(q.label||'').slice(0,16)}@${(q.x-260).toFixed(1)},${(18-q.z).toFixed(1)}`);for(const k in g)console.log('   - '+k+' '+g[k].length+': '+g[k].slice(0,has('all')?999:8).join(' | ')+(g[k].length>8&&!has('all')?' …':''))}
@@ -257,15 +263,15 @@ fs.mkdirSync(path.join(ROOT,'lab/people/floors'),{recursive:true})
 const out=path.join(ROOT,'lab/people/floors',FL+'.json');fs.writeFileSync(out,JSON.stringify(data))
 // 게임 10분 × 시작값
 let bad=0;const all=[]
-for(let k=0;k<SEEDS;k++){
+for(let k=+(opt("from")||0);k<SEEDS;k++){
  const s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},GUESTS,121921+k*977,has('log')?2:true),f=s.frames[FL],T0=Date.now(),v={n:0,cut:0,states:{}},unreach=new Set()
  for(const [n,list] of Object.entries({계산줄:f.shops.flatMap(o=>[...o.queue,...o.wait,o.pickup]),의자:data.F.seats,쉼:data.F.rests,구경:data.F.look,나감:data.F.portals.map(p=>p.out)}))for(const q of list)if(q&&f.nav.nearest(q[0],q[1],1.25,q[3])<0)unreach.add(n+' '+q.slice(0,2))
- let mx=0,err=null
- try{for(let i=0;i<MIN*60*20;i++){s.advance(1/20,FL,true);mx=max(mx,f.total)
+ let mx=0,err=null,satMid=0;const sat0=f.open.filter(v=>v.owner).length
+ try{for(let i=0;i<MIN*60*20;i++){s.advance(1/20,FL,true);mx=max(mx,f.total);if(i===floor(MIN*600))satMid=f.open.filter(v=>v.owner&&v.owner.state==='eat').length
   if(i%10===0)for(const a of s.active)if(a.f===f){v.n++;const ch=a.chair>=0?a.chair:a.pull4?a.pull4.index:-1;if(!f.nav.free(a.rx,a.ry,.19,ch)){v.cut++;v.states[a.state]=(v.states[a.state]||0)+1}}}}catch(e){err=e.message}
  const r=s.report(),no=r.wall+r.swept+r.touch+r.jump+r.invalid+unreach.size+(err?1:0)+(v.cut>v.n*.0005?1:0);if(no)bad++
  console.log(`  시작값 ${k+1}: ${no?'불합격':'합격'} | 몸통이 벽·물건 뚫음 ${r.wall} · 겹침 ${r.touch+r.swept} · 순간이동 ${r.jump} · 30초 갇힘 ${r.invalid} · 길 안 닿는 자리 ${unreach.size} | 그리는 몸이 파고듦 ${v.cut}/${v.n}${v.cut?JSON.stringify(v.states):''} | 가장 오래 막힘 ${r.peakWait.toFixed(1)}s · 다시 정함 ${JSON.stringify(r.replans)}`)
- console.log(`     직원 ${s.roles} + 손님 ${GUESTS} (층에 가장 많이 ${mx}명) · 식사 끝 ${r.done} · 계산 ${r.events.pay||0} · 구경 ${r.events.look||0} · 나감 ${Object.values(r.transfer).reduce((a,b)=>a+b,0)} · 계산 시간 ${Date.now()-T0} ms${err?' · 오류 '+err:''}`)
+ console.log(`     앉아 먹는 사람 처음 ${sat0} 가운데 ${satMid} 끝 ${f.open.filter(v=>v.owner&&v.owner.state==='eat').length} / 의자 ${f.open.length}`);console.log(`     직원 ${s.roles} + 손님 ${GUESTS} (층에 가장 많이 ${mx}명) · 식사 끝 ${r.done} · 계산 ${r.events.pay||0} · 구경 ${r.events.look||0} · 나감 ${Object.values(r.transfer).reduce((a,b)=>a+b,0)} · 계산 시간 ${Date.now()-T0} ms${err?' · 오류 '+err:''}`)
  if(unreach.size)console.log('     '+[...unreach].slice(0,6).join(' | '))
 }
 console.log(bad?`불합격 (${FL})`:`합격 (${FL})`,'·',path.relative(ROOT,out),(fs.statSync(out).size/1024).toFixed(0)+' KB')
