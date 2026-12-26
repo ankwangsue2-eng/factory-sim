@@ -18,13 +18,15 @@ const css=`#clock38{position:fixed;left:0;right:0;top:max(14px,env(safe-area-ins
 #clock38 .row button small{display:block;font-weight:500;font-size:11px;opacity:.75}
 #clock38 .row button[aria-pressed=true]{background:#24493c;color:#fff}
 #clock38 .who{margin-top:10px;font-weight:500;font-size:13px;line-height:1.45}
+#clock38 .row.w{grid-template-columns:repeat(5,1fr)}
+#ans-season34{display:none!important}
 body.loading #clock38{display:none}`
 const QUICK=[[540,'09:00','문 열기 전'],[630,'10:30','문 열기'],[750,'12:30','점심'],[960,'16:00','오후'],[1150,'19:10','저녁'],[1190,'19:50','닫기 전'],[1202,'20:02','집에 가기'],[1380,'23:00','영화관만']]
 G.Clock38=function(A,hooks={}){
  if(document.getElementById('clock38'))return
  const st=document.createElement('style');st.textContent=css;document.head.append(st)
  const root=document.createElement('div');root.id='clock38'
- root.innerHTML=`<button class="now" aria-expanded="false" aria-label="시각 고르기"><b></b></button><div class="panel" hidden><div class="big"><b></b><span></span></div><input type="range" min="240" max="1679" step="5" aria-label="시각"><div class="row q"></div><div class="row s"></div><div class="who"></div></div>`
+ root.innerHTML=`<button class="now" aria-expanded="false" aria-label="시각 고르기"><b></b></button><div class="panel" hidden><div class="big"><b></b><span></span></div><input type="range" min="240" max="1679" step="5" aria-label="시각"><div class="row q"></div><div class="row s"></div><div class="row w"></div><div class="who"></div></div>`
  document.body.append(root)
  const $=q=>root.querySelector(q),now=$('.now'),panel=$('.panel'),bar=$('input'),q=$('.q'),s=$('.s')
  for(const [m,t,n] of QUICK){const b=document.createElement('button');b.innerHTML=`${t}<small>${n}</small>`;b.dataset.m=m;b.onclick=()=>{go(m);panel.hidden=true;now.setAttribute('aria-expanded',false)};q.append(b)}
@@ -32,6 +34,9 @@ G.Clock38=function(A,hooks={}){
  if(A.speed===1)A.speed=.125
  A.easy=true
  for(const [r,t] of [[0,'멈춤'],[.125,'보통'],[.5,'빨리'],[2,'아주 빨리']]){const b=document.createElement('button');b.textContent=t;b.dataset.r=r;b.onclick=()=>{A.paused=r===0;if(r)A.speed=r;show(true)};s.append(b)}
+ // 계절도 이 창에서 고름(따로 떠 있던 계절 단추가 발렛·영화관 단추를 가려서 여기로 옮김)
+ const w=$('.w');let season='자동'
+ if('ANS_SEASON' in G)for(const n of ['자동','봄','여름','가을','겨울']){const b=document.createElement('button');b.textContent=n;b.dataset.n=n;b.onclick=()=>{season=n;G.ANS_SEASON=n;show(true)};w.append(b)}
  let drag=false,wait=0
  function go(m){A.seek(m);G.Audit36?.seek(m,true);hooks.after?.(m);show(true)}
  bar.oninput=()=>{drag=true;const m=+bar.value;$('.big b').textContent=A.hh(m);$('.big span').textContent=A.state(m).phase;clearTimeout(wait);wait=setTimeout(()=>{drag=false;go(m)},260)}
@@ -44,6 +49,7 @@ G.Clock38=function(A,hooks={}){
   if(panel.hidden)return
   if(!drag){$('.big b').textContent=t.text;$('.big span').textContent=t.phase;bar.value=t.minute}
   for(const b of s.children)b.setAttribute('aria-pressed',A.paused?b.dataset.r==='0':+b.dataset.r===A.speed)
+  for(const b of w.children)b.setAttribute('aria-pressed',b.dataset.n===season)
   $('.who').textContent=t.minute>=1190&&t.minute<1235?'손님들이 집에 가는 시간입니다. 밖에서 보시면 나오는 사람과 차가 보입니다.':t.minute>=1235||t.minute<540?'매장은 문을 닫았습니다. 식당과 영화관 손님만 남아 있습니다.':'빠르기는 사람이 진짜로 걷는 속도가 보통입니다.'
  }
  show(true);setInterval(show,250)
