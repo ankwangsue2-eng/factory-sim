@@ -4180,7 +4180,7 @@ window.enterFloor=async function enterFloor(key){
  else if(!fromStreet)setPose(p)
  else if(p[0]<242||p[0]>375||p[2]<-92||p[2]>71||p[5]>165)b5Home()
  else setPose([p[0],1,p[2],p[3],Math.max(.65,p[4]),Math.min(130,Math.max(14,p[5]))])
- if(key==='B2'&&/[?&]people=1(&|$)/.test(location.search)&&!/[?&]carmove=0(&|$)/.test(location.search))setPose([308.6,1,-45.2,-.42,.84,41])/* 12/26 발렛 맡기는 곳에서 열림 */
+ if(key==='B2'&&/[?&]people=1(&|$)/.test(location.search)&&!/[?&]carmove=0(&|$)/.test(location.search))setPose([306.9,1,-45.9,-.42,.84,45])/* 12/26 발렛 맡기는 곳에서 열림 */
  $('status').textContent=key+'  ·  도면 준비 중'
  loadingFloor=(async()=>{
   await boot.frame()

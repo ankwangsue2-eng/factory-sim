@@ -275,19 +275,30 @@ function brain(){
   }}
  // 미리 세워 둔 차가 나갈 때가 되면 나갈 길이 있는지 먼저 봄. 없으면 계속 세워 둠
  // 발렛: 기사가 승하차 칸 넷 어디로든 몰고 갈 수 있고, 거기서 손님이 나갈 수 있어야 함
- function can(c){if(c.id<500000||c.ok)return true;const bays=S.floors[0].bays,w=c.stall.way.filter(w=>w[0]===c.kind&&w[1]===c.mode).sort((a,b)=>(b===c.way)-(a===c.way)).find(w=>bays.every(b=>{const q=b.way.find(q=>q[0]===c.kind&&q[1]===1);return q&&S._.pathMove(c.kind,c.stall,w,b,q,1)&&S._.pathOut(c.kind,b,q,1)}))
+ function can(c){if(c.id<500000||c.ok)return true;const bays=BAYS,w=c.stall.way.filter(w=>w[0]===c.kind&&w[1]===c.mode).sort((a,b)=>(b===c.way)-(a===c.way)).find(w=>bays.every(b=>{const q=b.way.find(q=>q[0]===c.kind&&q[1]===1);return q&&S._.pathMove(c.kind,c.stall,w,b,q,1)&&S._.pathOut(c.kind,b,q,1)}))
   if(w){c.way=w;return c.ok=true}c.fixed=true;return false}
  // 발렛 앞: 맡기는 차와 받아 가는 차가 늘 함께 있게 조절. 승하차 칸 넷 가운데 하나는 나오는 차 몫으로 남겨 둠
  const POST=[[311,-44.8,-1.2],[311,-43.5,-1.2],[314.5,-38.05,3.14],[308.5,-38.05,3.14],[316.4,-38.05,3.14],[306.6,-38.05,3.14],[306.2,-36.3,0],[307.45,-36.3,0],[315.8,-36.3,0],[317,-36.3,0],[318.2,-36.3,0]],DESK=[308.7,-35.1]
  let next2=0,order=null // order = 시험용으로 정해 준 손님 차
- const pipe=()=>{const n={near:0,in:0,drop:0,out:0,lead:0,wait:0,crew:0};for(const c of S._.cars)if(c.valet){const s=c.state;if(s==='in'||s==='settle'||s==='unload'||s==='bay'){n.in++;if(s!=='in')n.drop++}else if(s==='stored'&&c.called===false&&!c.gone||s==='move'&&c.stall.bay||s==='ready'||s==='start'){n.out++;if(s!=='stored')n.lead++;if(s==='ready'||s==='start'||s==='move'&&Math.hypot(c.x-306,c.z+51)<20)n.near++;if(!c.keyed||s==='ready')for(const p of c.people)if(p.f&&!p.inside)n.wait++}}for(const c of S._.street)if(c.valet)n.in++
+ const pipe=()=>{const n={go:0,near:0,in:0,drop:0,out:0,lead:0,wait:0,crew:0};for(const c of S._.cars)if(c.valet){const s=c.state;if(c.v>.5&&c.stall.f.fi===0&&Math.abs(c.y-S.floors[0].y)<.1&&Math.abs(c.x-306)<10&&Math.abs(c.z+47)<15)n.go++;if(s==='in'||s==='settle'||s==='unload'||s==='bay'){n.in++;if(s!=='in')n.drop++}else if(s==='stored'&&c.called===false&&!c.gone||s==='move'&&c.stall.bay||s==='ready'||s==='start'){n.out++;if(s!=='stored')n.lead++;if(s==='ready'||s==='start'||s==='move'&&Math.hypot(c.x-306,c.z+51)<20)n.near++;if(!c.keyed||s==='ready')for(const p of c.people)if(p.f&&!p.inside)n.wait++}}for(const c of S._.street)if(c.valet)n.in++
   for(const p of S._.staff)if(p.f&&!p.inside&&p.z<-32)n.crew++;return n}
  // 큰 차(큰 SUV·대형)는 VALET 08에서 안쪽 칸으로 돌아 나갈 자리가 모자라 05~07로만 받음
- const take2=o=>{const f=S.floors[0],all=f.bays;if(o.kind>3)f.bays=all.filter(b=>b.id!=='V08');try{return f.bays.some(b=>!b.car)?S.arrive(o):null}finally{f.bays=all}}
- function valet(){if(!S._.staff.length||S.time<next2)return;next2=S.time+1.5;const f=S.floors[0],n=pipe(),free=f.bays.filter(b=>!b.car).length,full=1-f.free/f.room
-  if(n.in<3&&(free>1||free===1&&n.lead>0)&&full<.74&&S._.jobs.length<4){if(order){const g=order,c=take2({pickNoise:2,...g,kind:KIND[g.key]});if(c){order=null;c.look=look(g.key);if(g.paint!==undefined)c.look.paint=g.paint;postMessage({guest:{id:c.id,stall:c.stall.id}})}return}
-   const k=of(names.filter(n=>KIND[n]>=0&&n!=='ev6'&&(KIND[n]!==0||R()<.35))),c=take2({floor:'B2',stay:1e12,kind:KIND[k],n:R()<.2?1:R()<.6?2:R()<.7?3:4});if(c)c.look=look(k);next2=S.time+12;return}
-  if((n.out<2||n.out<3&&n.wait<5)&&full>.45){const c=S._.cars.filter(c=>c.valet&&c.state==='stored'&&c.gone&&!c.fixed&&!(c.back<1e11)&&(c.since??=S.time)<S.time-900).sort((a,b)=>a.since-b.since)[0];if(c&&can(c)){c.back=S.time;next2=S.time+14}}}
+ const fits=(b,kind)=>kind<4||b.id!=='V08'
+ // 들어오는 차는 칸을 정하지 않은 채(soft) 경사로를 내려오다가, 층에 들어서기 전에 그때 빈 칸을 받음 → 칸이 오래 묶이지 않음
+ // 맡기는 차는 07·08(들어오자마자 바로 닿음. 05·06은 층을 한 바퀴 더 돌아야 해서 120초), 돌려드리는 차는 05·06
+ let BAYS=null;const near1=b=>b.id==='V07'||b.id==='V08',split=()=>{const f=S.floors[0],a=BAYS??=f.bays.slice(),out=a.filter(b=>!near1(b)),coming=S._.cars.some(c=>c.soft);f.bays=out.some(b=>!b.car)||coming?out:a}
+ const take2=o=>{const f=S.floors[0],all=f.bays,b=of(BAYS.filter(b=>fits(b,o.kind)&&near1(b))),was=b.car;f.bays=[b];b.car=null;let c=null;try{c=S.arrive(o)}finally{f.bays=all;b.car=was}if(c)c.soft=true;return c}
+ function assign(){const f=S.floors[0];for(const c of S._.cars)if(c.soft&&c.path){const P=c.path,fl=P.marks.floor,far=P.S[fl]-c.s;if(far>95)continue
+   let ok=false;const L=BAYS.filter(b=>!b.car&&fits(b,c.kind)),b=!c.stall.car?c.stall:of(L.filter(near1))||far<20&&of(L)
+   if(b===c.stall)ok=true
+   else if(b&&c.c<fl-2){const w=b.way.filter(w=>w[0]===c.kind).sort((p,q)=>p[1]-q[1])[0],N=w&&S._.pathIn(c.kind,b,w)
+    // 층에 들어서기 전까지는 같은 길이라 그대로 갈아 끼움
+    if(N&&N.marks.floor===fl&&N.zones[0].a>c.c+1&&Math.abs(N.X[c.c]-P.X[c.c])+Math.abs(N.Z[c.c]-P.Z[c.c])<1e-6){for(const k of P.list)f.load[k]--;for(const k of N.list)f.load[k]++;c.path=N;c.stall=b;c.way=w;c.mode=w[1];ok=true}}
+   if(ok){c.stall.car=c;c.soft=false;c.hold=0}else if(far<9)c.hold=.3}}
+ function valet(){if(!S._.staff.length||S.time<next2)return;next2=S.time+1.5;const f=S.floors[0],n=pipe(),full=1-f.free/f.room
+  if(n.in-n.drop<2&&n.in<4&&full<.74&&S._.jobs.length<4){if(order){const g=order,c=take2({pickNoise:2,...g,kind:KIND[g.key]});if(c){order=null;c.look=look(g.key);if(g.paint!==undefined)c.look.paint=g.paint;postMessage({guest:{id:c.id,stall:c.stall.id}})}return}
+   const big=S._.cars.concat(S._.street).some(c=>c.valet&&c.kind>3&&(c.soft||c.stall.id==='V07')),k=of(names.filter(n=>KIND[n]>=0&&n!=='ev6'&&!(big&&KIND[n]>3)&&(KIND[n]!==0||R()<.35))),c=take2({floor:'B2',stay:1e12,kind:KIND[k],n:R()<.2?1:R()<.6?2:R()<.7?3:4});if(c)c.look=look(k);next2=S.time+12;return}
+  if((n.out<2||n.out<3&&n.wait<5)&&full>.45){const c=S._.cars.filter(c=>c.valet&&c.state==='stored'&&c.gone&&!c.fixed&&!(c.back<1e11)&&(c.since??=S.time)<S.time-900).map(c=>[(S._.pathMove(c.kind,c.stall,c.way,BAYS[1],BAYS[1].way.find(q=>q[0]===c.kind&&q[1]===1),1)?.cost??1e4)+R()*25,c]).sort((a,b)=>a[0]-b[0])[0]?.[1];if(c&&can(c)){c.back=S.time;next2=S.time+14}}}
  // 문 열어 드리기: 차가 서면 기사가 먼저 문 앞에 가서 서고, 손님은 그때 문을 엶(기사 손이 문에). 내리면 문을 닫고 칸 뒤로 가서 열쇠를 받음
  // 운전석 문이 열리는 쪽(엔진의 spot 과 같은 규칙)과 그 문 앞쪽에 기사가 설 자리
  function side(c){const k=PK.KINDS[c.kind],st=c.stall,out=c.mode===1,rl=st.room[out?0:1]-k.w/2,rr=st.room[out?1:0]-k.w/2,s=Math.sin(c.yaw),q=Math.cos(c.yaw),W=(l,v)=>[c.x+q*l+s*v,c.z-s*l+q*v]
@@ -307,7 +318,7 @@ function brain(){
    // 돌려드린 뒤 깊은 인사
    if(c.called&&c.keyed&&c.state==='ready'&&!c.bow&&p.todo[0]?.k0==='until'){c.bow=1;p.act=5;p.todo.unshift({k0:'wait',t:2.2},{k0:'call',f:p=>{p.act=0}})}}}
  // 층을 여는 순간: 맡기는 차·받아 가는 차·기다리는 손님·기사가 다 보일 때까지 조금 더 돌림(길어야 4분어치)
- const show=n=>n.drop>=1&&n.near>=1&&n.wait>=5&&n.wait<=9&&n.crew>=3
+ const show=n=>n.go>=1&&n.drop>=1&&n.near>=1&&n.wait>=4&&n.wait<=7&&n.crew>=3
  function open2(){if(!S._.staff.length||!rate)return;const t=performance.now();for(let i=0;i<480&&!show(pipe())&&performance.now()-t<6000;i++)go(.5)}
  function ready(){for(const c of S._.cars)if(c.id>500000&&!c.ok&&c.state==='away'&&c.back<S.time+2){const w=[c.way,...c.stall.way.filter(w=>w!==c.way&&w[0]===c.kind&&w[1]===c.mode)].find(w=>S._.pathOut(c.kind,c.stall,w,1));if(w){c.way=w;c.ok=true}else{c.back=1e12;c.fixed=true}}}
  // 승강기: 문이 다 열린 뒤에 칸 안으로 걸어 들어가고, 칸 안에서 걸어 나옴.
@@ -345,7 +356,7 @@ function brain(){
  function find(){for(const c of S._.cars){if(c.state!=='return'||!c.paid||c.beep||c.valet)continue;const p=c.people[0],t=p?.todo[0];if(!p?.f||!t||t.k0!=='walk')continue
    const d=Math.hypot(p.x-c.x,p.z-c.z);if(d>14||d<3||!seen(p.f,p,c)||p.f.walk[Math.floor((p.x-PK.GX)/PK.CG)+PK.NX*Math.floor((p.z-PK.GZ)/PK.CG)]===2)continue
    c.beep=S.time;if(d>8&&c.id%3===0){c.lost=true;p.v=0;p.todo.unshift({k0:'wait',t:3.4})}}}
- const go=dt=>{ready();guest(dt);ride();direct(dt);find();valet();greet();S.step(dt)}
+ const go=dt=>{ready();guest(dt);ride();direct(dt);find();split();valet();assign();greet();S.step(dt)}
  // 정산대 둘(4.7 m)은 못 지나가게 걷는 표에서 지우고, 정산은 그 앞에서
  function counters(d){const {CG,GX,GZ,NX}=PK,w=[];for(let t=d.walk.split(' '),i=0;i<t.length;i+=2){const v=parseInt(t[i],36);for(let n=parseInt(t[i+1],36);n--;)w.push(v)}
   for(const x of [307.45,317])for(let i=Math.floor((x-2.4-GX)/CG);i<=Math.floor((x+2.4-GX)/CG);i++)for(let j=Math.floor((-35.8-GZ)/CG);j<=Math.floor((-35.1-GZ)/CG);j++)w[i+NX*j]=0
