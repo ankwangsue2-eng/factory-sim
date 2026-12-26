@@ -1,0 +1,4 @@
+열림 36
+out/1F_16안내대.jpg 103
+out/1F_16길안내.jpg 154
+오류 ['18매점 못 찾음 {"cash at_pay":1,"cash ready":10,"beauty ready":7,"beauty at_consult":5,"host ready":8,"patrol xWayIn":3,"patrol xWay":1,"guest browse":29,"guest look":6,"guest view":1,"guest liftIn":8,"guest rideOut":3,"guest toBench":2,"guest outside":1,"guest consult":5,"guest sit":2,"guest liftWait":10,"guest chat":2,"guest rideIn":3,"guest fitting":4,"guest hostTo":4,"guest gate":4,"guest stroll":2,"guest pay":1,"guest shoes":1,"guest partyWalk":72}'] 걸림 156
