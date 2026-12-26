@@ -16,8 +16,10 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const scene=new T.Scene(),projection=new T.Matrix4(),frustum=new T.Frustum(),test=new T.Sphere(new T.Vector3(),1.25),viewPos=new T.Vector3()
  let lastFloor='',level=0
  scene.add(batch.mesh);if(props){scene.add(props.mesh);props.ground=ground};if(foods)scene.add(foods.mesh);GROUND6=ground
- const ready=Promise.resolve().then(()=>{
-    sim=simulation(D,P,count,seed,false,lift,bodies,{family,touch,can:s=>!view||view.can(s),food:hall,carry,ext:store?serve26(store,{ground}):undefined,play:batch.models?{start:(...v)=>globalThis.PLAY6.start(...v)}:null})
+ // B2의 차 승하차 몸도 staffBatch를 만든다. 로비는 층을 열 때 만든 재생기를 유지한다.
+ const lobbyPlayer=keyF==='B2'&&P.floors[keyF].upper&&batch.models?globalThis.PLAY6:null
+ const ready=Promise.resolve(P.floors[keyF].upper?batch.loaded:undefined).then(()=>{
+    sim=simulation(D,P,count,seed,false,lift,bodies,{family,touch,can:s=>!view||view.can(s),food:hall,carry,ext:store?serve26(store,{ground}):undefined,play:batch.models?{start:(...v)=>(lobbyPlayer||globalThis.PLAY6).start(...v)}:null})
     publicList=sim.roster.map(a=>({id:a.id,role:a.role,shop:a.shop||null,get floor(){return a.floor},get state(){return a.state},get x(){return a.f===sim.frames[floor]?a.rx:null},get z(){return a.f===sim.frames[floor]?a.ry:null}}))
     sim.advance(0)
     routeWarmup(sim)
@@ -78,7 +80,11 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    ordered.length=n
    control.latest=ordered
    turn6++
-   const info=batch.update(ordered,tiers[0],sim.clock,tiers[1])
+   const oldGround=GROUND6
+   let info
+   if(lobbyPlayer)GROUND6=ground
+   try{info=batch.update(ordered,tiers[0],sim.clock,tiers[1])}
+   finally{if(lobbyPlayer)GROUND6=oldGround}
    if(props){const px=ortho?focal:(ordered[0]?.screenHeight||100)/1.72,seen6=(x,y,z,r)=>{test.center.set(x,y,z);const k=test.radius;test.radius=r;const v=frustum.intersectsSphere(test);test.radius=k;return v},free=store||sim.ways?.moving?[...(store?.moving.list(seen6)||[]),...(sim.ways?.moving?.list(seen6)||[])]:null
      const q=props.update(ordered,batch.matrices,sim.clock,{hide:ordered[0]?.screenHeight<24?5:2.2,free,px});view?.doors?.();{const w=sim.ways?.view;if(w){w.update();info.calls+=w.stats.calls;info.triangles+=w.stats.triangles}}view?.px?.(px);if(store){store.X.palms(ordered,batch.matrices);view?.update(px<18?store.held||[]:(store.held||[]).concat(store.X.goods(props.slots,ordered)))}if(view?.stats){info.triangles+=view.stats.triangles;info.calls+=view.stats.calls}info.triangles+=q.triangles;info.calls+=q.calls;info.props=q.props}
    if(hall){foods.begin(focal,projection);const q=hall.draw(foods,ordered,batch.matrices,sim.clock,ROW);info.triangles+=q.triangles;info.calls+=q.calls;info.foods=q.props}
@@ -88,7 +94,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    renderer.autoClear=auto;renderer.info.autoReset=reset
    more={...info,prep,drawn:n,visible:here?.total||0}
  }
- function stats(){return {...more,floor,time:sim?.clock||0,guests:count,staff:sim?.roles,meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
+ function stats(){return {...more,floor,time:sim?.clock||0,guests:P.floors[keyF].upper?.staffOnly?0:count,staff:(sim?.roles||0)+(P.floors[keyF].upper?.staffOnly?count:0),meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
  const api={store,ready,onFloor,advance,get roster(){return publicList},stats}
  return {api,paint,control,scene,shelves,touch,store,hall,get shelf(){return view},loaded:Promise.all([batch.loaded,family?globalThis.PETS6?.loaded:null,props?.loaded,foods?.loaded]),dispose(){loose?.();props?.dispose();foods?.dispose();batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
 }
