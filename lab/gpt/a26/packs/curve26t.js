@@ -15,7 +15,7 @@ function maker(o){
  const push=(p,x,y,z,n,u,v)=>{p.position.push(x,y,z);p.normal.push(n[0],n[1],n[2]);p.uv.push(u,v);return p.position.length/3-1}
  const quad=(p,a,b,c,e,rev)=>rev?p.index.push(a,c,b,a,e,c):p.index.push(a,b,c,a,c,e)
  // 나누기: 호 가운데 어긋남 2 mm 안
- const cuts=(u0,u1)=>{if(!R)return 1;const r=abs(R)+(R<0?d:0),L=abs(u1-u0)/(R>0?R-d:-R);return max(1,ceil(L/(2*acos(max(-1,1-.002/r)))))}
+ const cuts=(u0,u1)=>{if(!R)return 1;const r=abs(R)+(R<0?d:0),L=abs(u1-u0)/(R>0?R-d:-R);return max(1,ceil(L/(2*acos(max(-1,1-(o.tol||.002)/r)))))}
  // 단면(prof = [[v,y]…], 가로 +v·위 +y 로 볼 때 시계 반대)을 가로로 민 덩어리. skip = 안 그리는 변 번호
  function sweep(mat,prof,u0,u1,{skip=[],caps=true,open=false}={}){
   const p=part(mat),n=cuts(u0,u1),N=prof.length
@@ -126,6 +126,14 @@ const K={
    for(let i=0;i<n;i++){const u=-x+w*(i+.5)/n;if(i)face('dark',u-w/n/2,.007,.09,lo-.038,v+s*.0008);M.box('metal',u+w/n*.36,s*(d/2-.006),lo-.19,.014,.016,.085)}
   }
   M.box('metal',0,0,hi,w-.09,.01,.022);return [{y:lo,top:9,v0:-d/2,v1:d/2},{y:hi,top:9,v0:-D/2,v1:D/2}]
+ },
+ // 양면 낮은 진열장(8·9층): 가운데 등판 + 양끝 옆판 + 앞뒤로 트인 선반(levels = 상품이 놓이는 높이) + 윗판
+ gond2(M,{w,d,h,levels}){
+  const zs=(levels||[[0,0,.112],[0,0,.454],[0,0,.796]]).map(l=>l[2]),t=.026
+  toe(M,w,d,.085,.03);M.box('back',0,0,.085,w-2*t,.021,h-.029-.085,{skip:[0,2],caps:false})
+  for(const s of [-1,1])M.box('wood',s*(w/2-t/2),0,.085,t,d,h-.029-.085,{skip:[0,2]})
+  for(const z of zs){M.box('wood',0,0,z-.023,w-2*t,d-.012,.023,{skip:[0],caps:false});for(const s of [-1,1]){const v=s*(d/2-.0055);M.sweep('metal',s>0?[[v,z-.018],[v,z-.006]]:[[v,z-.006],[v,z-.018]],-w/2+t,w/2-t,{open:true})}}
+  slab(M,'wood',w,d,h-.029,h);return [...zs.map((y,i)=>({y,top:zs[i+1]||h,v0:-d/2,v1:d/2})),{y:h,top:9,v0:-d/2,v1:d/2}]
  },
  // 부채꼴 이단평대: 아랫단 + 가운데 윗단
  fan2(M,{w,d,h,levels}){
