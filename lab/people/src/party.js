@@ -23,7 +23,7 @@ function createParty29(f,count,make,seed,kids=false){
      for(let k=0;k<size;k++){
        const d=(kind==='couple'?.61:.685)*positions[k],z=file?-.69*k:0
        const u=x+s*z+(file?0:c*d),v=y+c*z-(file?0:s*d)
-       if(!free(u,v,.323)||f.p.keep6?.some(q=>sq(q[0]-u,q[1]-v)<.85)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
+       if(!free(u,v,.323)||f.p.quiet6?.some(q=>u>q[0]-.3&&u<q[2]+.3&&v>q[1]-.3&&v<q[3]+.3)||f.p.keep6?.some(q=>sq(q[0]-u,q[1]-v)<.85)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
        points.push([u,v,yaw,-1])
      }
      if(!ok)continue
@@ -56,7 +56,8 @@ function createParty29(f,count,make,seed,kids=false){
    left-=size
  }
  // 벽, 움직이는 의자, 가구 틈. 매대 양쪽의 다른 통로를 지름길로 쓰지 않는다.
- function surface(x,y,r){return n.ids[n.grid(x,y)]>=0&&free(x,y,r)}
+ const quiet=f.p.quiet6,hush=(x,y)=>!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
+ function surface(x,y,r){return !hush(x,y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,r)}
  function safe(a,x,y,dx,dy){
    if(!surface(x,y,.264)||!free(x-.5*dx,y-.5*dy,.259))return false
    const h=bin(x,y)

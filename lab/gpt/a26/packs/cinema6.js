@@ -491,6 +491,8 @@ function sync(C,list,w,t){
 }
 // Take only the existing concession and duplicate doors out of the temporary shop plan.
 // Never mutate the exported floor plan, or the guest's central inventory.
+// 일행(party.js)이 안 들어가는 네모 [x0,z0,x1,z1]: 로비 동쪽 길 · 매표기 앞 · 정문 안 통로 · 1관 나가는 좁은 길 · 여자 화장실(영화관 남) · 매점 앞 줄 · 검표기 옆 좁은 틈
+const quiet6=[[311.3,-12.6,313.4,13],[305,10,312.4,13.5],[294.5,18,305.5,31],[280,-9.5,282.9,5.8],[315,.0,320,6.4],[312.4,-12.6,315.1,-5.6],[305.9,-2.2,307.9,3.2]]
 function reserved(plan,f,scene,now=125){
  const F=plan.F,cin=f===1
  const port=q=>cin?/^(?:문들 43\.4,-12|문 36\.6,-12|ESC-20-[BC]\.아래)$/.test(q.id):Object.values(G.Garden6.D[f]?.esc||{}).some(p=>q.id===p[0])
@@ -516,7 +518,7 @@ function reserved(plan,f,scene,now=125){
  if(F.upper)scene.held6=F.rests.map((q,i)=>free(q)?-1:i).filter(i=>i>=0)
  // 층을 여는 순간 이미 걷고 있는 사람과 그 1.5초 앞길: 일행이 거기서 시작하지 않게
  const keep6=[0,.5,1,1.5].flatMap(d=>scene.at(now+d).filter(o=>abs(o.h-plan.ground)<1.45).map(o=>[260+o.x,18-o.y]))
- return {...plan,D,F:{...F,keep6,counters:cin?F.counters.filter(q=>q.title!=='매점 안쪽'||String(q.id)!=='646'):F.counters,
+ return {...plan,D,F:{...F,keep6,...(cin?{quiet6}:{}),...(F.doors?{doors:F.doors.map(d=>d.kind==='card'&&d.stand&&!(free(d.stand)&&free(d.near||d.stand))?{...d,busy6:true}:d)}:{}),counters:cin?F.counters.filter(q=>q.title!=='매점 안쪽'||String(q.id)!=='646'):F.counters,
   portals:F.portals.filter(q=>!port(q)),rests:F.upper?F.rests:F.rests.filter(free),walk:F.walk.filter(free),
   pairs:F.pairs.filter(p=>p.every(free)),seats:cin&&!F.counters.some(c=>c.tables?.length)?F.seats.filter(free):F.seats}}
 }
@@ -661,6 +663,7 @@ function install(){
   items=next
   if(!nav)nav=G.People6?.live?.sim?.frames?.[key]?.nav
   if(nav?.insert){
+   nav.path6=true
    const now=new Set(),h=G.PEOPLE_FLOOR?.[key]?.ground||0
    // The shop walker steers at 8 Hz. Reserve its approach for the next few steps
    // as well as the current footprint, without removing any shop walkers.
