@@ -1,0 +1,58 @@
+commit 3d45b3fd4cbdcdf6799133693a8e2a5d63e4e831
+Author: Claude <noreply@anthropic.com>
+Date:   Fri Dec 25 23:37:57 2026 +0900
+
+    [factory] F3 단계 5: 2~4층 영화관 승강기 통이 벽을 뚫고 나오던 것, 벽을 새 통 남쪽 면에 맞춤
+
+diff --git a/lab/gpt/a26/index.html b/lab/gpt/a26/index.html
+index d59b6711..210c68d4 100644
+--- a/lab/gpt/a26/index.html
++++ b/lab/gpt/a26/index.html
+@@ -2952,7 +2952,7 @@ for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-15F', 'flo
+ for(const k of ['commons','floor-5F','floor-6F','floor-7F'])if(PACK26[k])PACK26[k]+='f3b'/* 12/25 F3 5~7층 눈검사 */
+ for(const k of ['B2', 'B3', 'B4', 'B5', 'building', 'commons', 'floor-1F', 'parking', 'sign26'])if(PACK26[k])PACK26[k]+='r82'/* r82 합침 */
+ for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r83'/* r83 합침 */
+-for(const k of ['commons','floor-2F','floor-3F','floor-4F','floor-5F','floor-6F','floor-7F','floor-10F'])if(PACK26[k])PACK26[k]+='f3c'/* 12/25 F3 5~7층 눈검사 */
++for(const k of ['commons','floor-2F','floor-3F','floor-4F','floor-5F','floor-6F','floor-7F','floor-10F'])if(PACK26[k])PACK26[k]+='f3d'/* 12/25 F3 5~7층 눈검사 */
+ for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r84'/* r84 합침 */
+ for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합침 */
+ for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합침 */
+diff --git a/lab/gpt/a26/packs/commons.js b/lab/gpt/a26/packs/commons.js
+index 53bced8b..baab1f62 100644
+--- a/lab/gpt/a26/packs/commons.js
++++ b/lab/gpt/a26/packs/commons.js
+@@ -153,6 +153,8 @@ const COURT26=(()=>{
+  const NICHE=[[25.69,6.99],[31.6,4.9],[37.2,4.01],[42.8,4.01],[48.4,4.9],[54.31,6.99]]
+  // 승강기 통 둘레. 남동 귀퉁이는 옛 벽선(타원)으로 깎아 복도 폭을 그대로 둠
+  const ell=(x,y)=>x!=null?PLAN.arc(x):40+20*Math.sqrt(1-((14-y)/10)**2)
++ // 12/25 F3: 영화관 승강기가 한 칸(x 54.4~57, y 9.1~11.7)으로 바뀐 뒤(r82) 주머니 남쪽 선은 옛 통(y 9.8~12.8) 그대로라, 2~4층에서 승강기 통이 벽을 뚫고 복도로 0.7 m 나와 있었음 → 새 통 남쪽 면(9.08)에 벽을 맞춤
++ const TOWER_S=9.07
+  const tower=y=>[[ell(null,y),y],[58.43,ell(58.43)]]
+  function line(f,desk){
+   if(desk&&f>=2&&f<=4){const k='s'+f;if(lines[k])return lines[k];const P=line(f),i=P.findIndex((q,i)=>q[1]>50&&q[0]<57.6&&P.at(i-1)[0]>=57.6),Q=[...P.slice(i),...P.slice(0,i)].filter(([x,y])=>!(x>57.6&&y>57.9));return lines[k]=[...Q,[59.9,58],[59.9,61.9],[57.6,61.9],[57.6,cross(0,57.6,true)]]}
+@@ -162,13 +164,13 @@ const COURT26=(()=>{
+   // 벽선 [a → b] 사이(반시계)를 다른 길로 바꿈
+   const swap=(out,test,mid)=>{const n=P.length,k=P.findIndex((q,i)=>test(q)&&!test(P[(i+n-1)%n]));P=[...P.slice(k),...P.slice(0,k)];while(P.length&&test(P[0]))P.shift();P.push(...mid)}
+   if(key==='a')swap(0,([x,y])=>y<20&&x>25.69&&x<54.31,[[25.69,cross(0,25.69,false)],...NICHE,[54.31,cross(0,54.31,false)]])
+-  if(key==='e')swap(0,([x,y])=>x>25.69&&y<20&&(x<54.31||y<12.88),[[25.69,cross(0,25.69,false)],...NICHE,[54.31,9.72],...tower(9.72),[58.43,12.88],[cross(1,12.88,true),12.88]])
+-  if(key==='d')swap(0,([x,y])=>x>53.9&&y<24.9,[[53.9,cross(0,53.9,false)],[53.9,9.78],...tower(9.78),[58.43,12.7],[ell(null,12.7),12.7],[ell(null,13.3),13.3],[60.004,14],[60.004,24.9]])
++  if(key==='e')swap(0,([x,y])=>x>25.69&&y<20&&(x<54.31||y<12.88),[[25.69,cross(0,25.69,false)],...NICHE,[54.31,TOWER_S],...tower(TOWER_S),[58.43,12.88],[cross(1,12.88,true),12.88]])
++  if(key==='d')swap(0,([x,y])=>x>53.9&&y<24.9,[[53.9,cross(0,53.9,false)],[53.9,TOWER_S],...tower(TOWER_S),[58.43,12.7],[ell(null,12.7),12.7],[ell(null,13.3),13.3],[60.004,14],[60.004,24.9]])
+   return lines[key]=P
+  }
+  // 층마다 벽선 밖에 남겨 둘 볼록한 자리(주머니 안쪽)
+  const keep=f=>[...(f>=4&&f<=7?[[...NICHE.map(([x,y])=>[x+(x<40?-.35:.35),y-.4]),[54.77,10.4],[25.23,10.4]]]:[]),
+-  ...(f<=4?[[[53.8,9.6],[58.18,9.6],[58.55,10.04],[58.55,12.98],[53.8,12.98]]]:[]),...(f<4?[[[50,12.6],[60.1,12.6],[60.1,26],[50,26]]]:[])]
++  ...(f<=4?[[[53.8,TOWER_S-.17],[ell(null,TOWER_S-.17)+.2,TOWER_S-.17],[58.55,10.04],[58.55,12.98],[53.8,12.98]]]:[]),...(f<4?[[[50,12.6],[60.1,12.6],[60.1,26],[50,26]]]:[])]
+  // 마당 바닥: 벽선에서 승강기 통(x 54~58.4, y 9.8~12.8)이 걸친 귀퉁이만 뺌
+  function yard(){const x=54,y=12.8,P=poly.filter(q=>!(q[0]>=x&&q[1]<=y)),i=P.findIndex((q,k)=>q[0]<x&&q[1]<20&&P[(k+1)%P.length][0]>x);P.splice(i+1,0,[x,cross(0,x,false)],[x,y],[cross(1,y,true),y]);return P}
+  // 볼록한 벽선 안쪽만 남기기(바닥·구멍 다각형)
+@@ -14963,7 +14965,7 @@ function sectionWorld12(C,floor){
+  `
+  // 2층은 11.75 m에서 자르는데 4관 뒷문 앞 승강장은 바닥이 10.75 m → 벽·문·유리 난간·철계단이 바닥 위 1 m에서 뚝 잘렸음(12/25).
+  // 이 자리만 자르는 높이를 올림. [x, y, X, Y](도면 자리)와 높이: 승강기 / 철계단이 닿는 승강장(위 영사실 바닥 밑) / 4관 뒷벽·가림벽 / 철계단과 난간
+- const raised26=floor===2?[[53.9,9.6,58.6,12.7997],[52.47,12.1,59.1,14.9297],[49.8,14.9297,60.2,15.08],[49.8,15.08,60.2,17],[49.1,12.1,52.47,14.9297]]:[],raisedTop26=[13.41,13.08,13.55,13.36,14.4]
++ const raised26=floor===2?[[53.9,8.8,58.6,12.7997],[52.47,12.1,59.1,14.9297],[49.8,14.9297,60.2,15.08],[49.8,15.08,60.2,17],[49.1,12.1,52.47,14.9297]]:[],raisedTop26=[13.41,13.08,13.55,13.36,14.4]
+  C.raised26=raised26.map((r,i)=>[...r,raisedTop26[i]])   // tools/cut_check.py 가 읽음
+  function packShader(sh,trees=false){
+   uniforms(sh)
