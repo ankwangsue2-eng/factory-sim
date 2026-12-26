@@ -1,14 +1,17 @@
 # 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-python3 tools/people_tills.py out 2F
-python3 tools/people_tills.py out 3F
-python3 tools/people_tills.py out 4F
-python3 tools/people_tills.py out 5F
-python3 tools/people_tills.py out 6F
-python3 tools/people_tills.py out 7F
-python3 tools/people_tills.py out 8F
-python3 tools/people_tills.py out 9F
-python3 tools/people_tills.py out 10F
-python3 tools/people_tills.py out 11F
-python3 tools/people_tills.py out 14F
-python3 tools/people_tills.py out 16F
-python3 tools/people_tills.py out B2
+r=0; for s in 121921 77; do LOG=1 node tools/people_center_check.cjs 1F 600 $s || r=1; done; exit $r
+r=0; for s in 5 2024; do LOG=1 node tools/people_center_check.cjs 1F 600 $s || r=1; done; exit $r
+r=0; for s in 121921 77; do LOG=1 node tools/people_center_check.cjs 4F 600 $s || r=1; done; exit $r
+r=0; for s in 5 2024; do LOG=1 node tools/people_center_check.cjs 4F 600 $s || r=1; done; exit $r
+r=0; for s in 121921 77; do LOG=1 node tools/people_center_check.cjs 5F 600 $s || r=1; done; exit $r
+r=0; for s in 5 2024; do LOG=1 node tools/people_center_check.cjs 5F 600 $s || r=1; done; exit $r
+r=0; for s in 121921 77; do LOG=1 node tools/people_center_check.cjs 6F 600 $s || r=1; done; exit $r
+r=0; for s in 5 2024; do LOG=1 node tools/people_center_check.cjs 6F 600 $s || r=1; done; exit $r
+r=0; for s in 121921 77; do LOG=1 node tools/people_center_check.cjs 7F 600 $s || r=1; done; exit $r
+r=0; for s in 5 2024; do LOG=1 node tools/people_center_check.cjs 7F 600 $s || r=1; done; exit $r
+r=0; for s in 121921 77; do LOG=1 node tools/people_center_check.cjs 8F 600 $s || r=1; done; exit $r
+r=0; for s in 5 2024; do LOG=1 node tools/people_center_check.cjs 8F 600 $s || r=1; done; exit $r
+node tools/people_floor.cjs 1F --minutes 10 --seeds 3 --ci
+node tools/people_floor.cjs 7F --minutes 10 --seeds 3 --ci
+node tools/people_floor.cjs B1 --minutes 10 --seeds 3 --ci
+python3 tools/people_center_look.py out 7F 8F

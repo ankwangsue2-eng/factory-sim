@@ -242,10 +242,13 @@ function createParty29(f,count,make,seed,kids=false){
    let L=null;const h=bin(a.x,a.y)
    for(let b=h-90;b<=h+90;b+=90)for(let k=b-1;k<=b+1;k++){const row=bins[k];if(row)for(const o of row)if(o.path6&&sq(o.x-a.x,o.y-a.y)<.42)(L||=[]).push(o)}
    if(!L)return
+   let near6=L[0],lat=9;for(const o of L){lat=min(lat,abs((a.x-o.x)*cos(o.a)-(a.y-o.y)*sin(o.a)));if(sq(o.x-a.x,o.y-a.y)<sq(near6.x-a.x,near6.y-a.y))near6=o}
+   if(lat>=.5){a.gave29=frame;return}// 옆으로 비켜 있으면 지나갈 때까지 섬
    let best=-1,w=0
    for(let k=0;k<16;k++){
      const q=k*PI/8,s=sin(q),c=cos(q);let room=0
      for(let j=1;j<=5;j++){const x=a.x+s*.15*j,y=a.y+c*.15*j;if(!surface(x,y,.265))break;let m=.5;for(const o of L)m=min(m,sq(o.x-x,o.y-y));room+=m;if(j===1&&!safe(a,x,y,s*.15,c*.15)){room=-1;break}}
+     if(room>0)room+=1.2*abs(sin(q-near6.a))
      if(room>0&&a.gave29>frame-6&&cos(q-a.escape29)>.9)room+=.3// 비키던 쪽으로 마저
      if(room>best){best=room;w=q}
    }

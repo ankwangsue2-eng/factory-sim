@@ -11,17 +11,18 @@ function create(f,seed=121921,preview=false){
  const m=D[f],H=m.h,h=H+(f===8?.008:.021),table=saved[seed]?.[f],plan=planner(600,!!table&&!preview)
  const grid=600,step=.51
  // Use the measured west landing and both slopes. "enter" in lifts18 means board to leave.
+ const lane=f>6?63.5:63.24 // 7·8층은 북쪽 복도에 유리문 벽(32.5, 62.0~63.1)이 새로 섬
  function arrive(r){
   const [id,p]=m.esc.in
   r.spawn=id;r.exit=m.esc.out[0]
   r.mark(id)
   for(let i=3;i>=0;i--)r.go(...p[i],'ride',i<2?.98:step,N)
   const x=f%2?16.49:17.59
-  r.mark('arc').via([p[0][0],47.56,h],[x,49.43],[x,60.6],[18.02,63.24],[30.21,63.24],[33.18,63.24])
+  r.mark('arc').via([p[0][0],47.56,h],[x,49.43],[x,60.6],[18.02,lane],[30.21,lane],[33.18,lane])
  }
  function depart(r,bench=false){
   const [id,p]=m.esc.out
-  r.mark('arc').via([34.24,64.23],[32.55,63.4],[30.34,63.32])
+  r.mark('arc').via(...(f>6?[[34.24,64.33],[30.34,64.33]]:[[34.24,64.23],[32.55,63.4],[30.34,63.32]]))
   if(bench&&m.hallBench.length){
     const [x,y,H0,yaw]=m.hallBench[0]
     r.go(x,63.14).go(x,y,h,'sit',.58,yaw).stay(9,'pause',yaw).go(x,63.14,h,'stand',.58,yaw)
