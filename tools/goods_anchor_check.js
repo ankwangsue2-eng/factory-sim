@@ -15,15 +15,17 @@ let bad=0;const X=(...a)=>{bad++;console.log('  X',...a)},floors={}
 for(let f=2;f<=10;f++){const w={sectionFloors12:[]};new Function('window',read(`floor-${f}F.js`).split('\n')[0])(w);const d=w.sectionFloors12[f-1];floors[f]=new Map(d['unit'+f].items.map(([i,q])=>[+i,q]));floors[f].unit=d['unit'+f]}
 {const s=read('floor-1F.js'),D=json(s,s.indexOf('const deck={')+11),i=s.indexOf(" if(D.key==='1F'&&!D.eye1224"),j=s.indexOf(' const scene=new T.Group()',i);new Function('D','underground','with(Math){'+s.slice(i,j)+'\n}')(D,false);floors[1]=new Map(D.objs.map((o,i)=>[o.id??i,o]))}
 {const s=read('market.js'),D=json(s,s.indexOf('const deck={')+11);floors[0]=new Map(D.objs.map((o,i)=>[o.id??i,o]))}
+const W26={};new Function('window',read('shops26.js'))(W26);const S26=W26.Shops26   // 곡선 매장 배치(12/26): 화면이 쓰는 자리로
+for(let f=1;f<=10;f++){const L=[...floors[f]],u=floors[f].unit;S26.apply(f+'F',L);floors[f]=new Map(L);floors[f].unit=u}
 // ㄱ
 {const s=read('mannequin26.js'),i=s.indexOf('const fitted={'),F=new Function('return '+s.slice(i+13,s.indexOf('\n}',i)+2))(),slot={};let n=0
  for(const f of [2,3,4,5,6])for(const [i,q] of floors[f])for(const v of q.상품||[])slot[v.slot]=[f,i,q]
  if(!/Q\.x=q\.x\+fit\[2\]/.test(s))X('마네킹 자리를 받침에서 계산하지 않음(mannequin26.js pair)')
- for(const [k,r] of Object.entries(F)){const g=slot[k];if(!g){X('받침 없는 마네킹',k);continue}n++;const q=g[2];if(Math.abs(r[2])>q.w/2-.05||Math.abs(r[3])>q.d/2-.05)X(`${g[0]}층 #${g[1]} ${q.label}: 마네킹 ${k}이 받침 밖`,r[2],r[3])}
+ for(const [k,r] of Object.entries(F)){const g=slot[k];if(!g){X('받침 없는 마네킹',k);continue}n++;const q=g[2];if(q.shop26&&S26.at(g[0]+'F',g[1],1)){for(const m of [0,1]){const c=S26.at(g[0]+'F',g[1],m);if(!pip(c[0],c[1],shape(q)))X(`${g[0]}층 #${g[1]} ${q.label}: 마네킹 ${m}이 받침 밖`)}continue}if(Math.abs(r[2])>q.w/2-.05||Math.abs(r[3])>q.d/2-.05)X(`${g[0]}층 #${g[1]} ${q.label}: 마네킹 ${k}이 받침 밖`,r[2],r[3])}
  console.log('ㄱ 마네킹',n)}
 // ㄴ
 {const s=read('facility26.js'),L=json(s,s.indexOf('const layout={')+13);let n=0
- for(const f in L)for(const r of L[f]){if(!/Kit$|^addPOS$/.test(r[1]))continue;const o=floors[f]?.get(r[0]);if(!o)continue;const c=o.basis?[o.basis[0],o.basis[1]]:Number.isFinite(o.x)?[o.x,o.y]:mid(o);n++;const g=Math.hypot(c[0]-r[2],c[1]-r[3]);if(r[1]==='addPOS'?!pip(r[2],r[3],shape(o)):g>.03)X(`${f==='0'?'지하1':f}층 #${r[0]} ${r[1]} ↔ ${o.label}: ${g.toFixed(2)} m 어긋남`)}
+ for(const f in L)for(const r of S26.fac(f==='0'?'B1':f+'F',L[f])||L[f]){if(!/Kit$|^addPOS$/.test(r[1]))continue;const o=floors[f]?.get(r[0]);if(!o)continue;const c=o.basis?[o.basis[0],o.basis[1]]:Number.isFinite(o.x)?[o.x,o.y]:mid(o);n++;const g=Math.hypot(c[0]-r[2],c[1]-r[3]);if(r[1]==='addPOS'?!pip(r[2],r[3],shape(o)):g>.03)X(`${f==='0'?'지하1':f}층 #${r[0]} ${r[1]} ↔ ${o.label}: ${g.toFixed(2)} m 어긋남`)}
  console.log('ㄴ 덧붙인 기계',n)}
 // ㄷ
 {const s=read('floor-10F.js'),R=json(s,s.indexOf('const ranges10=')+15);if(!/r\[3\]=\(b\[0\]\+b\[2\]\)\/2/.test(s))X('10층 상품표가 가구 자리를 안 읽음')

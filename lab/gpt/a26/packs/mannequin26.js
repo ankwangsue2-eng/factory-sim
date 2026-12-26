@@ -1344,8 +1344,9 @@ function atlas(T,U,f){
    const isBottom=f===5&&/바지|치마/.test(v.이름)
    const alt=v.무늬색||'#bcb2a5'
    const colors=isBottom?[alt,v.색]:[v.색,(/정장|예복/.test(name)&&f===5)?v.색:alt]
-   const fit=fitted[v.slot]
-   if(fit){const A=q.a||0,c=Math.cos(A),t=Math.sin(A);Q.x=q.x+fit[2]*c-fit[3]*t;Q.z=-(q.y+fit[2]*t+fit[3]*c);colors[0]=fit[0];colors[1]=fit[1];H=fit[4]}
+   const fit=fitted[v.slot],new26=q.shop26&&window.Shops26?.at(f+'F',i,1)&&window.Shops26.at(f+'F',i,n)   // 곡선 매장 배치: 옮긴 단 위 그 자리
+   if(new26){Q.x=new26[0];Q.z=-new26[1];if(fit){colors[0]=fit[0];colors[1]=fit[1];H=fit[4]}}
+   else if(fit){const A=q.a||0,c=Math.cos(A),t=Math.sin(A);Q.x=q.x+fit[2]*c-fit[3]*t;Q.z=-(q.y+fit[2]*t+fit[3]*c);colors[0]=fit[0];colors[1]=fit[1];H=fit[4]}
    put(v.slot,Q,q.look??q.a??0,H,name,colors,'',fit?(/^2F-07-D09/.test(v.slot)?.45:.54):q.w*.439)
   },
   rack(s,u,P,a){
