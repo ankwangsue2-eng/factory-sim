@@ -23,7 +23,7 @@ function tracker({win=.15,speed=.25,limit=25,hold=.3}={}){
 }
 // 무엇을 하며 걷나: 따로 셈
 const back6=a=>Math.cos(Math.atan2(a.x-a.px,a.y-a.py)-a.a)<-.8
-const kindOf=a=>a.cart7?(back6(a)?'카트 뒤로 빼기':'카트 밀기'):a.fam6||a.kid6?'가족':a.party29?'일행 '+(a.party29.across?'나란히':'한 줄'):a.ride6?'승강기·에스컬':a.exitChair>=0?'의자에서 나오기':a.chair>=0?'의자로 가기':a.door7?'직원 문':a.evade29>(a.stamp||0)?'비켜 서기':a.yielding>0?'비켜 서기':a.via?'돌아가기':a.tray?'쟁반':(a.role==='guest'?'손님 ':'직원 ')+a.state
+const kindOf=a=>a.cart7?(back6(a)?'카트 뒤로 빼기':'카트 밀기'+(a.cart7.how6&&a.cart7.how6!=='앞으로'?' '+a.cart7.how6:'')):a.fam6||a.kid6?'가족':a.party29?'일행 '+(a.party29.across?'나란히':'한 줄'):a.ride6?'승강기·에스컬':a.exitChair>=0?'의자에서 나오기':a.chair>=0?'의자로 가기':a.door7?'직원 문':a.evade29>(a.stamp||0)?'비켜 서기':a.yielding>0?'비켜 서기':a.via?'돌아가기':a.tray?'쟁반':(a.role==='guest'?'손님 ':'직원 ')+a.state
 module.exports={tracker,kindOf}
 if(require.main===module){
  const fs=require('fs'),path=require('path'),R=path.resolve(__dirname,'..'),PK=path.join(R,'lab/gpt/a26/packs'),SRC=path.join(R,'lab/people/src'),G=globalThis,sec=+(process.argv[3]||300)

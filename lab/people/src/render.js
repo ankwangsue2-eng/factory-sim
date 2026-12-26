@@ -196,6 +196,8 @@ function updateMotion(a,x,y,dt,alpha,clock){
  let face=a.pa+(a.land6!=null&&a.land6===a.stamp&&seg>.02?0:arc(a.a-a.pa)*alpha)+standTurn(a)
  // 계산하는 쪽이 이미 '가는 쪽으로 몸을 돌린 만큼만 나아가므로' 그 방향을 그대로 따름.
  // 전에는 한 번에 4.9 cm 못 미치게 움직이면 방향을 안 바꿔서, 한 화면씩 잘게 옮기는 바깥 인도에서는 몸이 끝까지 안 돌았음(광수 12/27 옆걸음)
+ // 자리에 닿은 뒤에도 그리는 몸은 조금 늦게 따라옴: 다 올 때까지는 오던 쪽을 보고 걸음(닿자마자 돌면 마지막 반걸음이 옆걸음이 됨)
+ if(!a.goal&&!(a.chair>=0)&&!a.cart7&&!a.ride6&&!(a.sit4>.01)&&a.land6!=null&&a.stamp-a.land6<6){const u=x-a.rx,v=y-a.ry;if(Math.hypot(u,v)>.05){const w=Math.atan2(u,v);if(Math.abs(arc(w-a.ra))<1.2)face=w}}
  c.face=face
  for(let k=0;k<n;k++){
    const v=1/(n-k)

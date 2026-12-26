@@ -21,6 +21,7 @@ for(let i=0;i<MIN*1200;i++){
  }
  if(i%2400===0&&i)console.log('경과',i/1200,'분',X.freed||0,'회 재탐색')
  s.advance(1/20,'B1',true);tc.advance(s.clock);for(const [id,q] of tc.acts){const a=s.roster[id-1];a.reach6=q.sample(s.clock,{})}
+ if(process.env.FOLLOW){const [id,t0,t1]=process.env.FOLLOW.split(',').map(Number),a=s.roster[id-1];if(a&&s.clock>=t0&&s.clock<=t1&&(process.env.ALL||i%5===0))console.log('따라가기',s.clock.toFixed(1),a.state,a.x.toFixed(3),a.y.toFixed(3),'몸',a.a.toFixed(2),'갈 곳',a.goal?.slice(0,2).map(v=>v.toFixed(2)).join()||'-','막힘',a.blocked?.toFixed(1),a.frozen?.toFixed(1),a.via?a.via.length+'→'+s.frames.B1.nav.X[a.via.at(-1)].toFixed(1)+','+s.frames.B1.nav.Y[a.via.at(-1)].toFixed(1):0,a.yielding,a.cart7?['카트',a.cart7.how6,a.cart7.yaw.toFixed(2),a.cart7.spin7,a.cart7.back29,a.cart7.remain31,a.cart7.undo30].join(' '):'',a.party29?['앞',a.party29.lead===a,'j',a.jam29,!!a.way29,a.party29.waiting?'기다림':'',a.party29.rest-a.stamp].join(' '):'')}
  if(whole)for(const a of s.active)if(a.f&&!a.slide7)FT.feed(a.id,s.clock,a.rx,a.ry,a.ra,face.kindOf(a),!(a.sit4>.1))
  if(i%200===0)for(const q of tc.needs(s.clock,45))tc.fill(q)
  if(i%20===0){open.push(store.lanes.filter(l=>!l.shut).length);for(const l of store.lanes)if(!l.shut){lines.push(l.fifo.length+l.approach);big=Math.max(big,l.fifo.length+l.approach)}}

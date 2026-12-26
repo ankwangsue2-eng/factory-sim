@@ -126,11 +126,12 @@ function routing(n){
 
    let g=a.goal,dx=g[0]-a.x,dy=g[1]-a.y,dist=Math.hypot(dx,dy),goal=anchor(g)
    let chair=a.chair,field=a.field||(a.field=n.flow(goal))
-   let c=ids[grid(a.x,a.y)]
+   let c=ids[grid(a.x,a.y)];const off6=!(c>=0)&&!(chair>=0)
    // 의자 옆 0.9 m 안에서는 몸을 틀어 좁게 지나감
    const slim=chair>=0&&(a.exitChair>=0||dist<.9||!free(a.x,a.y,.262,chair)),tight9=slim&&n.tight(a.x,a.y,chair,.5);let R1=tight9?.178:slim?.212:.265,R2=tight9?.176:slim?.21:.261
    // 물건에서 몇 mm 모자라게 선 때(의자에서 막 나옴 등): 그만큼 몸을 틀어 빠져나옴. 전에는 어느 쪽으로도 못 디뎌 그대로 굳었음
    if(!slim&&!free(a.x,a.y,.265,chair)){R1=.252;R2=.251;if(!free(a.x,a.y,.252,chair)){R1=.215;R2=.213}}
+   if(off6&&!slim&&R1>.252){R1=.254;R2=.252}
    if(slim&&!tight9&&!free(a.x,a.y,.212,chair)){const near6=n.tight(a.x,a.y,chair);R1=near6?.178:.206;R2=near6?.176:.206}
    if(!(c>=0))c=nearest(a.x,a.y,1.25,chair,slim?R2:0)
    if(c<0)for(const r of radii31)if(c<0)c=nearest(a.x,a.y,1.6,chair,r)
@@ -164,6 +165,8 @@ function routing(n){
         let l=field[v]+n.cost[v]+.035*Math.hypot(X[v]-g[0],Y[v]-g[1])+.2*dsq(a.x-X[v],a.y-Y[v])
         if(l<score){score=l;dest=v}
       }
+      // 걷는 칸 밖(좁은 틈)에 들어가 있으면 다음 칸이 아니라 가장 가까운 칸으로 곧게 되돌아 나옴. 전에는 비스듬히 가려다 틈 벽에 막혀 몇십 초씩 굳었음
+      if(step===0&&off6&&dest>=0&&!line(a.x,a.y,X[dest],Y[dest],R2,chair))break
       if(dest<0||step>0&&!line(a.x,a.y,X[dest],Y[dest],tight9?.18:slim?.215:.272,chair))break
       u=dest
      }
@@ -220,7 +223,8 @@ function routing(n){
    if(delta>1e-10){
      const to6=Math.atan2(nextX-a.x,nextY-a.y),off=arc(to6-a.a)
      // 그려진 몸이 아직 덜 돌았으면(서 있다 돌아서는 때) 그만큼 더 기다렸다 디딤
-     const k6=Math.min(headStep6(off),a.seen6&&!a.cart7?headStep6(Math.max(0,Math.abs(arc(to6-a.ra))-.75)+TURN6):1)
+     // 카트는 앞머리가 갈 곳만 정하고, 돌면서 나아가는 것은 push.js 가 맡음(여기서도 줄이면 카트가 돌 만큼 못 움직여 제자리에 묶임)
+     const k6=a.cart7?1:Math.min(headStep6(off),a.seen6?headStep6(Math.max(0,Math.abs(arc(to6-a.ra))-.75)+TURN6):1)
      if(k6<1){// 돌면서 짧게 디딤. 짧은 걸음도 남과 부딪히지 않을 때만
        const x=a.x+(nextX-a.x)*k6,y=a.y+(nextY-a.y)*k6
        if(free(x,y,standingRadius(x,y),chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,a.a+off)&&!blind31(a,x,y)){nextX=x;nextY=y}
