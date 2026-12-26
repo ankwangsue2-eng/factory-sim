@@ -102,7 +102,7 @@ globalThis.PACKV={
 "boards26/G11.webp":"e915e590",
 "boards26/G12.webp":"fb2d6854",
 "building.js":"ca2f120c",
-"cars26.js":"848083f0",
+"cars26.js":"c49e2484",
 "cars26/base.bin":"7a73411b",
 "cars26/drive.bin":"aab3eafa",
 "cars26/hide.bin":"068f3885",
