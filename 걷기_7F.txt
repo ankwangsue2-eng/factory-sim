@@ -1,0 +1,22 @@
+[7F] 걷는 칸 20927 (255 ms) · 계산대 10곳(밥집 10) · 먹는 의자 175 · 쉬는 자리 168 · 구경 자리 8/14가구 · 드나드는 곳 32 · 퇴식 19 · 거닐기 70 · 이야기 10
+  손님이 못 가는 의자 93 (직원 방) · 직원 의자 0 · 닫힌 문 54 · 열린 문 19
+  자동으로 못 뽑은 자리 6:
+   - 구경할 앞자리가 없음 6: 123·음식 모형 진열(입구)@65.3,17.6 | 185·음식 모형 진열(입구)@67.3,56.0 | 204·음식 모형 진열(입구)@13.6,55.4 | 323·음식 모형 진열(입구)@37.6,-1.8 | 813·음식 모형 진열(입구)@62.9,10.7 | 815·음식 모형 진열(입구)@8.7,38.9
+  시작값 1: 불합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 3/124230{"toTable":3} | 가장 오래 막힘 11.1s · 다시 정함 {"toTable":24,"toBench":11,"stroll":26,"return":1,"meet":4,"fetch":2,"gate":2,"collect":8,"queue":1,"findBell":2,"approach":1,"home":1}
+     진짜 겹침(그리는 몸으로 잼, 124230번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.41 m) · 쟁반이 남의 몸에 닿음 4 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 2.4·2.7·3.7%
+     앉아 먹는 사람 처음 146 가운데 0 끝 106 / 의자 175
+     동작 wave 13 · camera 24
+     직원 41 + 손님 330 (층에 가장 많이 371명) · 식사 끝 49 · 계산 43 · 구경 30 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 0 · 나감 97 · 계산 시간 17720 ms · 오류 Error: Stranded on grid 295.88528621873974,30.361704420465955,251,307,toBench     at Object.move (eval at <anonymous> (/home/runner/work/factory-sim/factory-sim/tools/people_floor.cjs:164:9), <anonymous>:3589:17)     at tick (eval at <anonymous> (/home/runner/work/factory-sim/factory-sim/tools/people_floor.cjs:164:9), <anonymous>:4338:171)     at Object.advance (eval at <anonymous> (/home/runner/work/factory-sim/factory-sim/tools/people_floor.cjs:164:9), <anonymous>:4579:21)
+     입구 13곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.00% · 5명 0.18% · 가장 많이 5명 · 3.5 m 안 가장 많이 10명, 8명부터 0.25% · 비켜 기다림 331
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 21/414148{"toBench":20,"toTable":1} | 가장 오래 막힘 13.1s · 다시 정함 {"toTable":60,"gate":10,"toBench":124,"stroll":4,"queue":36,"meet":14,"toSeat":19,"fetch":6,"home":5,"approach":10,"return":18,"browse":3,"collect":4,"findBell":2,"bring":14,"serverWalk":2}
+     진짜 겹침(그리는 몸으로 잼, 414148번 중): 몸통끼리 0.40 m 안 1 (가장 가까움 0.40 m) · 쟁반이 남의 몸에 닿음 63 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 5.4·4.7·4.7%
+     앉아 먹는 사람 처음 149 가운데 106 끝 105 / 의자 175
+     동작 camera 1
+     직원 41 + 손님 330 (층에 가장 많이 371명) · 식사 끝 203 · 계산 190 · 구경 80 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 0 · 나감 374 · 계산 시간 66707 ms
+     입구 13곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.00% · 5명 0.07% · 가장 많이 5명 · 3.5 m 안 가장 많이 8명, 8명부터 0.09% · 비켜 기다림 468
+  시작값 3: 불합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 24/307066{"toBench":17,"toTable":6,"return":1} | 가장 오래 막힘 9.6s · 다시 정함 {"toBench":85,"meet":34,"toSeat":10,"toTable":32,"approach":4,"queue":31,"bring":4,"gate":12,"return":7,"serverWalk":4,"home":4,"browse":3,"fetch":2}
+     진짜 겹침(그리는 몸으로 잼, 307066번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.41 m) · 쟁반이 남의 몸에 닿음 38 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 4.3·4.1·4.5%
+     앉아 먹는 사람 처음 142 가운데 106 끝 84 / 의자 175
+     직원 41 + 손님 330 (층에 가장 많이 371명) · 식사 끝 158 · 계산 147 · 구경 69 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 0 · 나감 274 · 계산 시간 46989 ms · 오류 Error: Stranded on grid 295.98505962398696,30.321357755908885,251,319,toBench     at Object.move (eval at <anonymous> (/home/runner/work/factory-sim/factory-sim/tools/people_floor.cjs:164:9), <anonymous>:3589:17)     at tick (eval at <anonymous> (/home/runner/work/factory-sim/factory-sim/tools/people_floor.cjs:164:9), <anonymous>:4338:171)     at Object.advance (eval at <anonymous> (/home/runner/work/factory-sim/factory-sim/tools/people_floor.cjs:164:9), <anonymous>:4579:21)
+     입구 13곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.00% · 5명 0.00% · 가장 많이 4명 · 3.5 m 안 가장 많이 9명, 8명부터 0.16% · 비켜 기다림 378
+불합격 (7F) · lab/people/floors/7F.json 85 KB
