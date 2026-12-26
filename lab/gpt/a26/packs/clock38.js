@@ -35,7 +35,7 @@ G.Clock38=function(A,hooks={}){
  A.easy=true
  for(const [r,t] of [[0,'멈춤'],[.125,'보통'],[.5,'빨리'],[2,'아주 빨리']]){const b=document.createElement('button');b.textContent=t;b.dataset.r=r;b.onclick=()=>{A.paused=r===0;if(r)A.speed=r;show(true)};s.append(b)}
  // 계절도 이 창에서 고름(따로 떠 있던 계절 단추가 발렛·영화관 단추를 가려서 여기로 옮김)
- const w=$('.w');let season='자동'
+ const w=$('.w');let season=G.ANS_SEASON||'자동'
  if('ANS_SEASON' in G)for(const n of ['자동','봄','여름','가을','겨울']){const b=document.createElement('button');b.textContent=n;b.dataset.n=n;b.onclick=()=>{season=n;G.ANS_SEASON=n;show(true)};w.append(b)}
  let drag=false,wait=0
  function go(m){A.seek(m);G.Audit36?.seek(m,true);hooks.after?.(m);show(true)}
