@@ -3344,6 +3344,7 @@ window.Occupied26=window.Occupied26||(()=>{
  function who(s){
   if(claims.has(s.id))return claims.get(s.id)
   const live=G.People6?.live,f=live?.sim?.frames?.[live.key],mid=G.Life20?.center6
+  if(s.native)return s.native.occupied?true:null
   const d33=moved(s);if(d33?.locked)return d33.user33||[...d33.refs][0]?.a||true
   if(!d33&&f&&Math.abs((G.PEOPLE_FLOOR?.[live.key]?.ground||0)-s.h)<1.6)for(const a of live.sim.active)if(a.f===f&&inside(s.rect,a.rx-260,18-a.ry))return a
   // 영화관 손님: 칸 안에 있는 동안(k='wc')은 안 그리고, 서 있던 문 앞에서 가장 가까운 칸을 씀
@@ -3625,7 +3626,7 @@ function wc13(C,key,hOverride){
    B(0,0,2.268,w+.046,.115,.082,stone)
    B(0,.109,2.285,.098,.118,.032,bronze)
    B(0,.18,2.286,.162,.035,.038,navy)
-   B(0,.204,2.291,.074,.02,.028,glow('#F2A237',1.1))
+   const lamp26=B(0,.204,2.291,.074,.02,.028,glow('#2FBF5A',.8))// 문 위 등: 비면 초록, 사람이 들어가 잠기면 빨강(전에는 늘 호박색)
    if(pocket){
     const n=family?10:9
     for(let i=0;i<n;i++)for(let j=0;j<3;j++)
@@ -3668,6 +3669,7 @@ function wc13(C,key,hOverride){
     }
    }
    C.doors.push(d);C.autoWC193.push(d)
+   ;(C.stalls26||=[]).push({id:'등-'+id,kind:'가족·장애인 화장실 문',sex:'A',native:d,rect:[0,0,0,0],h:1e6,front:[1e6,1e6],door:[1e6,1e6],lamps:[lamp26],on:false})
    return d
   }
   function accessible(rect,x,y,face,w=.90,family198=false){
