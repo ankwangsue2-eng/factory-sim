@@ -1,7 +1,7 @@
 // 층 자료(P.floors[층], D[층])만 보고 돈다. 층 이름으로 갈라지는 줄은 없음.
 // The service station owns its FIFO, pager slots, staff and pass.
 // A transfer removes an ID from the source grid before it can enter the other.
-function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,{food=null,touch=null,can=null,carry=null,ext=null,play=null}={}){
+function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,{food=null,touch=null,can=null,carry=null,ext=null,play=null,family=false}={}){
  const random=rng32(seed),any=v=>v[Math.floor(random()*v.length)]
  const frames={},active=[],roster=[],stats={done:0,customers:new Set(),sales:0,face:0,offers:0,times:{},events:{},recent:[],transfer:{},swept:0,maxPhase:{},offices:{},passports:0,sample:[],replans:{},freeze:0,jump:0,wall:0,touch:0,over1:0,stall:0,peakWait:0,invalid:0,peakBodies:0,peakStep:0,held:0,pending:0,badId:0,visits:0}
  let time=0,acc=0,step=0,roles=0,clock=0,X=null // X = 바깥 부품(b1.js): 아래 X?. 줄에서 먼저 물어봄. 없으면 그대로
@@ -560,6 +560,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function arrive(a){
    let last=a.state
    a.a=a.goal[2];a.goal=null;a.field=null;a.via=null;a.blocked=a.frozen=0;a.pivotX=null;a.yielding=0
+   if(a.fam6){a.f.family6.arrive(a);return}
    let s=a.s
    if(X?.arrive(a,last))return
    switch(last){
@@ -609,6 +610,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
   if(b&&b.state!=='chat'){b.pair=null;pair.list=[];walk(b)}
  }
  function finished(a){
+   if(a.fam6){a.f.family6.finished(a);return}
    let s=a.s,k=a.state
    if(a.record===k){record(k,time-a.since);a.record=null}
    inc(stats.events,k)
@@ -642,7 +644,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  // A changed intention releases its resources. Log these separately from stalls.
  function retry(a){
    let k=a.state,s=a.s
-   inc(stats.replans,k);if(audit===2)console.log('다시 정함',k,a.goal.slice(0,2),a.x.toFixed(2),a.y.toFixed(2),a.chair,a.slot?.id||'',a.blocked,a.frozen)
+   inc(stats.replans,k);if(a.fam6){a.f.family6.retry(a);return}if(audit===2)console.log('다시 정함',k,a.goal.slice(0,2),a.x.toFixed(2),a.y.toFixed(2),a.chair,a.slot?.id||'',a.blocked,a.frozen)
    if(a.touch7)untouch(a)
    if(X?.retry(a,k))return
    if(k==='approach'){s.approach--;a.s=null;a.chain=0}
@@ -669,11 +671,11 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    time=(++step)*STEP
    for(const f of Object.values(frames))countGates(f)
    for(let a of active){
-    if(a.ride6)continue
+    if(a.ride6||a.kid6)continue
     a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step
     if(food?.hold(a,time))continue
     if(a.state==='gate'&&!a.f.p.retail&&a.slot.type==='escalator'&&a.slot.path&&!a.slot.rider&&dsq(a.x-a.goal[0],a.y-a.goal[1])<1.7&&a.f.nav.line(a.x,a.y,a.goal[0],a.goal[1],.2)){board(a,a.slot,true);continue}
-    if(a.goal&&holdAtGate(a)){a.blocked=a.frozen=0;continue}
+    if(a.goal&&(holdAtGate(a)||a.fam6&&a.f.family6.wait(a))){a.blocked=a.frozen=0;continue}
     a.lx9=a.x;a.ly9=a.y
     if(a.goal){
       if(a.state==='findBell'&&a.blocked>.375&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.1225||a.state==='approach'&&dsq(a.x-a.goal[0],a.y-a.goal[1])<7.84||(a.route7||a.f.route).move(a))arrive(a)
@@ -686,6 +688,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     else if(a.state==='look'&&a.touch7)touchTick(a)
     else if(a.state==='liftWait'||a.state==='liftIn')rideTick(a)
    }
+   for(const f of Object.values(frames))f.family6?.step()
    for(const a of riders)if(a.ride6.done)rideDone(a)
    for(let f of Object.values(frames)){
     for(let o of f.shops)lineTick(o)
@@ -844,6 +847,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        }else a.pull4=null
     }
     if(a.cart7)X.walk(a,dt,alpha,clock);else updateMotion(a,x,y,dt,alpha,clock)
+    if(a.pram6)f.family6.draw(a,alpha)
     if(f.p.retail){
       // 렌더 보간이 급회전 때 벽 안쪽으로 지름길을 만들거나 뒤 손님과 겹치지 않게 제한.
       const dx=a.rx-x,dz=a.ry-y,d=Math.hypot(dx,dz),r=f.nav.tight(x,y,j)?.165:.19
@@ -929,5 +933,6 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  X=ext?ext({D,P,frames,active,roster,stats,random,seed,go,stop,timed,decide,release,book,queue,nextInLine,checkOut,transfer,walk,look,untouch,idleStaff,freeSlot,inc,touch,can,gTime,get time(){return time},get clock(){return clock}}):null
  X?.setup();init();X?.init()
  food?.start({frames,active,roster,go,stop,make,rackLine,queue,release,leaveChair})
+ if(family)for(const f of Object.values(frames))f.family6=createFamily6(f,{make,go,stop,book,release,random,get time(){return time}})
  return {ext:X,frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
 }

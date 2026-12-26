@@ -14,6 +14,15 @@ if(process.argv[2]&&!process.argv[2].startsWith('--')){
  // 가까이서 볼 때만 하나씩 받는 큰 몸
  const near=path.join(process.argv[2],'near');if(fs.existsSync(near))for(const f of fs.readdirSync(near).filter(f=>/^people-near-\w+\.js$/.test(f)))fs.copyFileSync(path.join(near,f),pk(f))
 }
+// 가족(--family <게임용_가족포함 폴더>): 보통 손님 몸(people-body.js)은 그대로 두고, 가족 여섯 몸만 따로 묶음(people-family.js) + 유모차·아기·아기띠(people-herd.js) + 가까운 몸 6개. 주소에 &family=1 일 때만 받음
+const fa=process.argv.indexOf('--family');if(fa>0){
+ const dir=process.argv[fa+1],load=(f,k)=>{const w={};new Function('window',fs.readFileSync(f,'utf8'))(w);return w[k]},D=load(path.join(dir,'staff6_data.js'),'STAFF6_DATA'),B=load(pk('people-body.js'),'STAFF6_DATA'),bin=Buffer.from(D.bin,'base64')
+ for(const k in B.models)if(!D.models[k])throw Error('보통 손님 몸이 다름 '+k)
+ const models={},parts=[];let at=0;for(const k of Object.keys(D.models).filter(k=>!B.models[k])){const m=models[k]=JSON.parse(JSON.stringify(D.models[k]));delete m.sex/* 보통 손님에게는 안 씀 */;for(const l of m.lods)for(const b in l.b){const [o,n]=l.b[b];parts.push(bin.subarray(o,o+n));l.b[b]=[at,n];at+=n}
+  fs.copyFileSync(path.join(dir,'near','people-near-'+k+'.js'),pk('people-near-'+k+'.js'))}
+ const out='/* 가족 여섯 몸 — tools/people_build.cjs --family 가 만듦 */\nwindow.STAFF6_FAMILY='+JSON.stringify({models,bin:Buffer.concat(parts).toString('base64')})+';\n';fs.writeFileSync(pk('people-family.js'),out)
+ fs.copyFileSync(path.join(dir,'staff6_herd.js'),pk('people-herd.js'));console.log('가족',Object.keys(models).join(' '),kb(out),'· 유모차·아기',kb(fs.readFileSync(pk('people-herd.js'),'utf8')))
+}
 // 물건 자료: 드는 물건 한 묶음 + 층마다 손 닿는 자리(tools/people_touch.cjs 결과 폴더를 --touch 로 주면 새로 만듦)
 fs.copyFileSync(path.join(root,'lab/people/props/props6_data.js'),pk('people-props.js'));fs.copyFileSync(path.join(root,'lab/people/props/foods6_data.js'),pk('people-food.js'))
 const ti=process.argv.indexOf('--touch');if(ti>0)for(const k of ['B1','1F','2F','3F','4F','5F','6F']){const f=path.join(process.argv[ti+1],'touch-'+k+'.json');if(!fs.existsSync(f))continue;const d=JSON.parse(fs.readFileSync(f));if(d.floor!==k||!d.spots.length)throw Error('손 자리 자료 오류 '+f);fs.writeFileSync(pk('people-touch-'+k+'.js'),'/* 손 닿는 자리 — tools/people_touch.cjs 가 만듦 */\n(window.PEOPLE_TOUCH||={})["'+k+'"]='+JSON.stringify(d)+';\n')}
@@ -42,11 +51,12 @@ staff=staff.replace(/gl_FragColor=vec4\(mix\(c\*12\.92,.*?,1\.\);/,m=>'${LINEAR6
 if(!/LINEAR6\?/.test(staff))throw Error('몸 색 줄을 못 찾음')
 fit("max:W,mode:'normal'","max:W,cap:W,mode:'normal'")
 // 층을 떠날 때 몸 그림·모양을 모두 버림(원본에는 버리는 함수가 없음)
-fit("const batch={herd,","function kill6(){if(window.PLAY6===PLAY6){PLAY6.live.clear();window.PLAY6=null}if(window.STAFF6_CFG===cfg)window.STAFF6_CFG=null/* 옵션 속 함수가 엔진 전체를 붙잡고 있었음 */;old.dispose?.();const X=new Set();group.traverse(m=>{if(m.geometry)X.add(m.geometry);for(const t of [].concat(m.material||[])){X.add(t);for(const k in t.uniforms||{}){const v=t.uniforms[k].value;if(v&&v.isTexture)X.add(v)}}});for(const id in M){const m=M[id];if(m.u?.map?.value)X.add(m.u.map.value);if(m.small)X.add(m.small);delete M[id]}for(const x of X)x.dispose();group.clear()}\n const batch={dispose:kill6,herd,")
+fit("e.ra+=arc(a.ra-e.ra)*(1-Math.exp(-dt*7))","e.ra=a.pram6?a.pram6.ry:e.ra+arc(a.ra-e.ra)*(1-Math.exp(-dt*7))") // 유모차 방향은 움직임 계산(family6.js)이 정한 그대로
+fit("const batch={herd,","function kill6(){if(window.PETS6&&window.PETS6.list===herd.list)window.PETS6=null;if(window.PLAY6===PLAY6){PLAY6.live.clear();window.PLAY6=null}if(window.STAFF6_CFG===cfg)window.STAFF6_CFG=null/* 옵션 속 함수가 엔진 전체를 붙잡고 있었음 */;old.dispose?.();const X=new Set();group.traverse(m=>{if(m.geometry)X.add(m.geometry);for(const t of [].concat(m.material||[])){X.add(t);for(const k in t.uniforms||{}){const v=t.uniforms[k].value;if(v&&v.isTexture)X.add(v)}}});for(const id in M){const m=M[id];if(m.u?.map?.value)X.add(m.u.map.value);if(m.small)X.add(m.small);delete M[id]}for(const x of X)x.dispose();group.clear()}\n const batch={dispose:kill6,herd,")
 fit("const multi6=(()=>{try{return","const multi6=window.MULTI6??=(()=>{try{return")
 fit("for(let m=0;m<2;m++){const s=m?1:-1,q=11+m*3,kh=k0+q*12;get(j,q,Wr);const d=","const all8=two;for(let m=0;m<2;m++){const s=m?1:-1,q=11+m*3,kh=k0+q*12;two=a.reach6?.k&&(a.reach6.side===s||a.reach6.other?.k)?all8*(1-a.reach6.k):all8;get(j,q,Wr);const d=") // 쟁반을 한 손으로 받치고 다른 손으로 의자를 밀 때
 // 물건 만지기·드는 물건(다른 담당이 만든 부품, 원본 그대로 + 색 줄만)
 const plain=n=>src(n).replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,''),reach=plain('reach'),touch=['touch','foodview','serve26','retail6','things','moving','hands','store6','push','machine','doors','foods6','foodhall'].filter(n=>fs.existsSync(path.join(root,'lab/people/src',n+'.js'))).map(plain).join('\n')
 let props=plain('props6');{const n=props.length;props=props.replace(/gl_FragColor=vec4\(mix\(c\*12\.92,(.*?)step\(\.0031308,c\)\),/,(m,x)=>'gl_FragColor=vec4(${LINEAR6?"c":`mix(c*12.92,'+x+'step(.0031308,c))`},');if(props.length===n)throw Error('물건 색 줄을 못 찾음')}
-const js='/* 사람 엔진 — lab/people/src 와 lab/people/body 를 tools/people_build.cjs 로 묶음(여기서 고치지 않음) */\n;(function(){\n"use strict";\n'+[...['body','attention','rig','shader','render'].map(src),staff,reach,touch,props,...['nav','motion','sim','people','game'].map(src)].join('\n')+'\n})();\n'
+const js='/* 사람 엔진 — lab/people/src 와 lab/people/body 를 tools/people_build.cjs 로 묶음(여기서 고치지 않음) */\n;(function(){\n"use strict";\n'+[...['body','attention','rig','shader','render'].map(src),staff,reach,touch,props,...['nav','motion','family6','sim','people','game'].map(src)].join('\n')+'\n})();\n'
 new Function(js);fs.writeFileSync(pk('people6.js'),js);console.log('썼음 packs/people6.js',kb(js))

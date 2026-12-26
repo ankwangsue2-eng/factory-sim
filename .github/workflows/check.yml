@@ -50,7 +50,7 @@ jobs:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
       - shell: bash
-        run: mkdir out && node tools/people_floor.cjs ${{ matrix.floor }} --minutes 10 --seeds 3 | tee out/걷기_${{ matrix.floor }}.txt
+        run: mkdir out && node tools/people_floor.cjs ${{ matrix.floor }} --minutes 10 --seeds 3 --ci | tee out/걷기_${{ matrix.floor }}.txt
       - name: 게임에 든 자리표가 지금 매대로 뽑은 것과 같은가
         if: always()
         shell: bash
