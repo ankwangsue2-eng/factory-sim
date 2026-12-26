@@ -1,0 +1,68 @@
+<style>
+*{-webkit-tap-highlight-color:transparent}
+body,button,textarea{font-family:system-ui,-apple-system,"Noto Sans KR",sans-serif}
+:root{--spruce:#154b41;--leaf:#2b7062;--paper:#fffdf6;--gold:#b08044;--line:#deddd2}
+#stage{height:100dvh}
+header{top:max(12px,env(safe-area-inset-top))}
+.mark strong{font:600 22px Georgia,serif;letter-spacing:-1px}.panel{box-shadow:inset 0 0 0 1px #ffffff84,0 3px 12px #382b1c17}
+aside{top:74px;padding:9px 12px;line-height:1.65}
+#instrument{border-top:1px solid var(--line);margin-top:4px;padding-top:4px;letter-spacing:0}
+#levels{display:flex;gap:10px;align-items:center}
+#levels :first-child{color:#276044}
+#measureNow{margin:6px 0 0;padding:4px 0;color:#29594b;font-size:11px;display:block;width:100%;text-align:left;border-top:1px solid var(--line);border-radius:0}
+#controls{bottom:max(98px,calc(90px + env(safe-area-inset-bottom)))}
+footer{bottom:max(10px,env(safe-area-inset-bottom))}
+@media(max-width:370px){nav button{padding:9px 7px;font-size:12px}.mark{gap:6px}#foot{font-size:11px}}
+@media(max-height:560px){aside{font-size:10px;top:60px;line-height:1.38}#controls{bottom:12px}footer{bottom:7px}}
+body.testing>header,body.testing>aside,body.testing>footer,body.testing>#controls{display:none}
+body.testing canvas{pointer-events:none}
+#tester{position:fixed;inset:0;z-index:5;display:grid;place-items:center;overflow:auto;padding:16px 14px;background:#1c302a44;touch-action:pan-y;overscroll-behavior:contain}
+#tester[hidden],#stepInfo[hidden],#tester [hidden]{display:none!important}
+#testPanel{width:min(100%,464px);color:#193b34;background:#faf9f3;border-radius:22px;padding:24px 22px;box-shadow:0 16px 54px #112e2742;touch-action:pan-y;align-self:safe center}
+#tester *{touch-action:pan-y;letter-spacing:-.3px}
+#tester section{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}
+#tester .lockup{font:600 26px Georgia,serif;letter-spacing:-1.7px}
+#tester .edition{font-size:11px;letter-spacing:1.1px;font-weight:700;color:var(--leaf)}
+#tester h1{font-size:25px;letter-spacing:-1.2px;line-height:1.28;margin:18px 0 10px}
+#tester p{font-size:13px;word-break:keep-all;line-height:1.65;color:#586862;margin:8px 0 16px}
+#tester .band{padding:14px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;justify-content:space-between}
+#tester .band b{font-size:15px}#tester .band span{display:block;font-size:11px;color:#687870;margin-bottom:3px}
+#intro ol{padding:0;list-style:none;counter-reset:item;margin:12px 0 18px}
+#intro li{counter-increment:item;display:flex;align-items:center;min-height:31px;font-size:13px;font-weight:550}
+#intro li::before{content:'0' counter(item);color:#8c6d3d;font:italic 14px Georgia,serif;min-width:28px}
+#intro li span{color:#76837a;font-size:11px;margin-left:auto}
+#tester button{width:100%;padding:14px 7px;border:1px solid #d0d6ce;border-radius:12px;font-size:14px;margin-top:6px}
+#tester .major{background:var(--spruce);color:white;border-color:var(--spruce)}
+#tester table{font-size:12px;width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+#tester th{font-size:10px;color:#64706c}#tester td,#tester th{padding:10px 1px;border-bottom:1px solid var(--line)}
+#tester th:first-child,#tester td:first-child{text-align:left}#tester tr:first-child td{font-weight:750;color:var(--leaf)}
+#tester textarea{width:100%;font-size:12px;border:1px solid #d4d7cb;border-radius:10px;background:white;resize:none;user-select:text;-webkit-user-select:text;line-height:1.5;padding:9px}
+#stepInfo{position:fixed;inset:auto 12px max(16px,env(safe-area-inset-bottom));padding:16px 18px;background:#143f39ed;color:white;border-radius:17px;max-width:470px;margin:auto;box-shadow:0 6px 23px #132d2a36;font-variant-numeric:tabular-nums}
+#stepInfo progress{display:block;width:100%;height:7px;accent-color:#e9c596;margin:12px 0}
+#stepInfo .row{justify-content:space-between}#stepInfo span{color:#dcdfce;font-size:12px}
+#stepInfo button{color:#e2ebe5;border:1px solid #ffffff52;line-height:1;padding:7px 13px;font-weight:500;font-size:12px}
+#stepInfo .minor{font-size:11px;color:#f5deb4}
+</style>
+<div id="tester" hidden>
+ <div id="testPanel">
+ <section><b class="lockup">AN’S</b><b class="edition">PEOPLE　/　06</b></section>
+ <div id="intro">
+ <h1>내 폰에서 사람 그리기</h1>
+ <p>푸드홀 계산대와 식사 자리를 같은 위치에서 반복합니다. 마지막에 표가 나오면 결과를 복사해 주세요.</p>
+ <div class="band"><div><span>예상 시간</span><b>6분 30초</b></div><div><span>조건별 측정</span><b>30초 × 2곳</b></div><div><span>측정 방식</span><b>고정 5 + 영업 1</b></div></div>
+ <ol><li>기준 화면<span>DPR 1.25</span></li><li>화소비 낮춤<span>DPR 1.10</span></li><li>표면 무늬 끔<span>DPR 1.25</span></li><li>자세 계산 고정<span>DPR 1.25</span></li><li>사람 숨김<span>DPR 1.25</span></li><li>영업 중 · 이동과 주문 처리<span>DPR 1.25</span></li></ol>
+ <p id="advice">화면 방향을 유지하고 이 창을 열어 두세요. 결과는 이 기기에서만 표시됩니다.</p>
+ <button id="startRun" class="major">자동 측정 시작</button>
+ <button id="goDemo">자유롭게 둘러보기</button>
+ </div>
+ <div id="outcome" hidden><h1 id="resultTitle">측정 결과</h1>
+ <p id="deviceNote"></p><div id="scoreTable"></div>
+ <p id="guidance"></p>
+ <textarea id="rawReport" readonly rows="5" aria-label="측정 결과 전문"></textarea>
+ <button id="copyText" class="major">결과 전체 복사</button>
+ <button id="resetRun">처음으로</button></div>
+ </div>
+</div>
+<div id="stepInfo" hidden><div class="row"><b id="stepName"></b><span id="elapsed"></span></div>
+<progress id="doneRatio" value="0" max="1"></progress>
+<div class="row"><span id="detailStep"></span><button id="stopRun">중단</button></div></div>

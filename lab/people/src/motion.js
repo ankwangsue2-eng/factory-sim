@@ -1,0 +1,135 @@
+// The integration step is 125 ms. Reuse a bounded local search when a pedestrian
+// blocks the descending direction. Navigation and drawing never use screen pixels.
+const STEP=.125,bufferRadius=.537
+function routing(n){
+ const {ids,X,Y,grid,deg,links,near,free,line,nearest}=n
+ const mark=new Uint32Array(n.N),parent=new Int32Array(n.N),stack=new Int32Array(1984)
+ let stamp=0
+ function anchor(p){
+  if(p.node===undefined){
+   p.node=nearest(p[0],p[1],1.25,p[3])
+   if(p.node<0)throw Error('No approach '+p)
+  }
+  return p.node
+ }
+ function detour(a,start,f){
+  const goal=a.goal,base=f[start],radius= a.blocked>1.35?25:11
+  let end=start,head=0,tail=1,best=Infinity,escape=start,open=-10000
+  stack[0]=start;mark[start]=++stamp;parent[start]=-1
+  while(head<tail&&tail<1960){
+   let u=stack[head++]
+   for(let i=u*8,e=i+deg[u];i<e;i++){
+    let v=links[i];if(mark[v]===stamp)continue
+    mark[v]=stamp
+    let x=X[v],y=Y[v],dd=dsq(x-a.x,y-a.y)
+    if(dd>radius*radius*.08||dd<24&&near(x,y,a,.555))continue
+    if(u===start&&!line(a.x,a.y,x,y,.264,a.chair))continue
+    parent[v]=u;stack[tail++]=v
+    let score=f[v]+Math.sqrt(dsq(x-goal[0],y-goal[1]))*.25
+    let exitScore=Math.min(dd,7)-n.cost[v]*.9-(near(x,y,a,.81)?2:0)+.3*Math.sin((x+y)*5+a.seed)
+    if(exitScore>open){escape=v;open=exitScore}
+    if(score<best){best=score;end=v}
+   }
+   if((best<base-8&&head>65)||f[end]===0)break
+  }
+  if(a.blocked>=1.5&&best>base-1&&f[end]>0)end=escape
+  if(end===start)return null
+  let nodes=[]
+  for(let j=end;j!==start;j=parent[j])nodes.push(j)
+  return nodes
+ }
+ // Doorway priority. If the straight path is blocked for a full second,
+ // search behind as well as ahead and commit to a short sidestep.
+ function move(a){
+   if(a.pivotX==null||dsq(a.x-a.pivotX,a.y-a.pivotY)>.49){
+     a.pivotX=a.x;a.pivotY=a.y;a.jam=0;a.yielding=0
+   }else a.jam=(a.jam||0)+STEP
+   if(a.jam>1.25&&a.yielding<=0&&((a.id*13+Math.floor(8*a.jam))%11===0)){
+      let best=-1e4,bearing=0
+      for(let i=0;i<28;i++){
+        let w=TAU*(i/28)+.07*a.seed,x=a.x,y=a.y,score=0
+        for(let j=0;j<14;j++){
+          x+=.09*Math.sin(w);y+=.09*Math.cos(w)
+          if(!free(x,y,.265,a.chair)||near(x,y,a,bufferRadius))break
+          score+=1
+          if(free(x,y,.45))score+=.58
+          if(!near(x,y,a,.67))score+=.58
+        }
+        score+=Math.sin(i*123.3+a.seed*2.12)*.18
+        if(score>best){best=score;bearing=w}
+      }
+      if(best>.50){a.yielding=5+(a.id%4);a.bearing=bearing}
+   }
+
+   let g=a.goal,dx=g[0]-a.x,dy=g[1]-a.y,dist=Math.hypot(dx,dy),goal=anchor(g)
+   let chair=a.chair,field=a.field||(a.field=n.flow(goal))
+   let c=ids[grid(a.x,a.y)]
+   if(!(c>=0))c=nearest(a.x,a.y,1.25,chair)
+   if(c<0)throw Error('Stranded on grid '+[a.x,a.y,a.chair,a.id,a.state])
+   let d=field[c]+Math.min(1,dist)
+   if(d<a.best-.30){a.best=d;a.blocked=0}
+   else a.blocked+=STEP
+   let b=0,high=Math.min(dist,a.speed*STEP),doDirect=dist<1.35&&line(a.x,a.y,g[0],g[1],.258,chair)
+   if(dist<.00001)return true
+   if(a.blocked>=.5&&!a.via&&a.tryAt<=0&&dist>.215){
+     a.via=detour(a,c,field);a.tryAt=a.via?Math.min(6,.38*a.via.length+.25):.3
+   }
+   a.tryAt-=STEP
+   if(a.via){
+    while(a.via.length&&dsq(a.x-X[a.via.at(-1)],a.y-Y[a.via.at(-1)])<.026)a.via.pop()
+    if(!a.via.length||a.tryAt<0||a.frozen>1.125){a.via=null;a.tryAt=0}
+   }
+   if(!doDirect||a.via&&dist>.28){
+    let u=c
+    if(a.via){u=a.via.at(-1);if(u>=0)high=Math.min(high,Math.max(.055,Math.hypot(X[u]-a.x,Y[u]-a.y)))}
+    else if(field[c]>0){
+     for(let step=0;step<4;step++){
+      let dest=-1,score=Infinity
+      for(let i=u*8,e=i+deg[u];i<e;i++){
+        let v=links[i]
+        if(field[v]>=field[u])continue
+        let l=field[v]+n.cost[v]+.035*Math.hypot(X[v]-g[0],Y[v]-g[1])+.2*dsq(a.x-X[v],a.y-Y[v])
+        if(l<score){score=l;dest=v}
+      }
+      if(dest<0||step>0&&!line(a.x,a.y,X[dest],Y[dest],.272,chair))break
+      u=dest
+     }
+    }
+    dx=X[u]-a.x;dy=Y[u]-a.y;doDirect=false
+   }
+   b=Math.atan2(dx,dy)
+   let nextX=a.x,nextY=a.y,scale=high
+   let side=a.side
+   if(a.yielding>0){a.yielding--;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}
+   let offsets=doDirect&&dist<.45?[0,.50,-.50]:[0,.46,-.52,.92,-.99,1.43,-1.43,1.86,-1.92,2.33,-2.35,2.83,-2.86,3.14]
+   for(let i=0;i<offsets.length;i++){
+     let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
+     if(!free(x,y,.265,chair)||!free((a.x+x)*.5,(a.y+y)*.5,.261,chair))continue
+     let other=near(x,y,a,bufferRadius)
+     if(other){
+       if(i===0&&!a.via){
+        // Yield on the right for oncoming traffic. Never push a seated customer.
+        let cross=(other.x-a.x)*Math.cos(ang)-(other.y-a.y)*Math.sin(ang)
+        if(Math.abs(cross)>.09)side=cross<0?1:-1
+       }
+       continue
+     }
+     nextX=x;nextY=y;break
+   }
+   if(nextX===a.x&&nextY===a.y&&a.frozen>.25){
+     for(let i=0;i<18;i++){
+       let w=b+TAU*i/18,x=a.x+.041*Math.sin(w),y=a.y+.041*Math.cos(w)
+       if(free(x,y,.264,chair)&&!near(x,y,a,bufferRadius)){nextX=x;nextY=y;break}
+     }
+   }
+   let delta=dsq(nextX-a.x,nextY-a.y)
+   if(delta>1e-10){
+     a.a+=clamp(arc(Math.atan2(nextX-a.x,nextY-a.y)-a.a),-.74,.74)
+     a.x=nextX;a.y=nextY;n.insert(a)
+     a.frozen=0
+     if(a.exitChair>=0&&free(a.x,a.y,.273,-1)){a.exitChair=-1;a.chair=-1}
+   }else a.frozen+=STEP
+   return dsq(a.x-g[0],a.y-g[1])<1e-9
+ }
+ return {move,anchor}
+}

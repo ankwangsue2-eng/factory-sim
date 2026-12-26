@@ -1,0 +1,11 @@
+// Hosts call outside once per frame. Use wall time, not the simulation clock which may run at 5x.
+const paintFrame=engine.api.outside
+let lastFrame=-1
+engine.api.outside=function(renderer,camera){
+  const at=performance.now(),delta=at-lastFrame
+  if(lastFrame>=0&&delta>0&&delta<800)engine.frameTime(delta)
+  engine.control.wallAt=at*.001;lastFrame=at
+  paintFrame(renderer,camera)
+}
+window.PEOPLE=engine.api
+})();

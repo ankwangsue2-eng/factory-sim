@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AN’S · 관찰 결과 채점</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.55 system-ui,sans-serif;margin:0 auto;padding:22px 14px;color:#18352c;max-width:700px;background:#f4f3ef;word-break:keep-all}header{display:flex;align-items:center;gap:16px;border-bottom:1px solid #bdc9ba;padding-bottom:13px}strong{font:700 26px Georgia;letter-spacing:-2px}h1{font-size:21px;margin:0}small{color:#64776d}textarea{display:block;width:100%;padding:13px;border-radius:10px;border:1px solid #bec9be;font:15px/1.55 monospace}p{margin:14px auto}section{background:#fff;border-radius:12px;padding:12px 15px;margin:16px 0}summary{cursor:pointer;font-weight:700}table{font-size:14px;width:100%;text-align:center;border-collapse:collapse;margin-top:14px}td,th{border-bottom:1px solid #e2e5de;padding:9px 4px}td:nth-child(2),th:nth-child(2){text-align:left}th{color:#4a6056;font-size:12px}#score{border-left:4px solid #32705a;padding:11px 13px;background:#e1e9e0;margin-top:10px}#score b{font-size:18px}#note{font-size:13px}span{color:#976124}td[data-w]{color:#125846;background:#dfeee6;font-weight:700}
+</style>
+<header><strong>AN’S</strong><h1>5차·6차 정답과 채점</h1></header>
+<p>여덟 장면을 모두 비교한 뒤, 복사한 선택 결과를 여기에 붙여 넣으세요. 이 파일은 같은 번호의 비교판과 짝을 이룹니다.</p>
+<small>ANS-MOTION-@@ID@@</small>
+<section><textarea placeholder="비교판에서 복사한 결과 또는 A/B/=/− 8글자" id="entry" rows="3" aria-label="선택 입력"></textarea><div id="score" aria-live="polite"></div>
+<p id="note">채택안은 8장면 중 6장면 이상에서 6차가 앞서고, 시선 ①·식사 ④·대화 ⑥이 모두 6차인 경우입니다. 비슷함은 승수에 더하지 않습니다. 최종 결정은 광수님이 폰에서 보고 내립니다.</p></section>
+<section><details><summary>장면별 정답표 보기</summary><table><thead><tr><th>번호</th><th>장면</th><th>A</th><th>B</th><th>선택</th></tr></thead><tbody id="rows"></tbody></table></details></section>
+<script>
+const keys=@@KEY@@,names=@@SCENES@@,i=document.querySelector('#entry'),s=document.querySelector('#score')
+function show(){
+ const txt=i.value.trim().toUpperCase().replace(/−/g,'-'),m=txt.match(/^(?:ANS-MOTION-@@ID@@\s+)?([AB=\-]{8})(?:\s|$)/)
+ const q=m?m[1]:'--------',wins=keys.filter((a,j)=>a===q[j]).length,tie=q.split('=').length-1,n=q.split('-').length-1
+ const pass=wins>=6&&[0,3,5].every(j=>keys[j]===q[j])
+ s.textContent=txt&&!m?'비교판 번호와 선택 8개를 확인하세요.':!m?'아직 채점 전입니다.':n?'남은 장면 '+n+'개':'6차 '+wins+'승 · 5차 '+(8-tie-wins)+'승 · 비슷함 '+tie+'개　'+(pass?'채택 기준 통과':'채택 기준 미달')
+ document.querySelector('#rows').innerHTML=keys.map((k,j)=>'<tr><td>'+(j+1)+'</td><td>'+names[j]+'</td>'+['A','B'].map(p=>'<td '+(p===q[j]?'data-w':'')+'>'+(p===k?'6':'5')+'차</td>').join('')+'<td>'+q[j]+'</td></tr>').join('')
+}
+i.oninput=show;show()
+</script></html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="color-scheme" content="only light"><title>AN’S · 사람들 06</title><style>
+*{box-sizing:border-box}body{margin:0;overflow:hidden;font:14px system-ui,sans-serif;color:#193530;background:#f0ede6;user-select:none;touch-action:none}#stage{display:block;touch-action:none;width:100%;height:100%;cursor:grab}#stage:active{cursor:grabbing}button{border:0;cursor:pointer;border-radius:10px;background:none;color:inherit;font:bold 13px system-ui;padding:10px 15px;min-height:39px;touch-action:manipulation}button:active{background:#ebe3d6}button.sel{background:#18554c;color:white}.panel{background:#fffdf7f2;box-shadow:0 4px 22px #2e21181c,inset 0 0 0 1px #ffffff73;border-radius:15px}.row{display:flex;align-items:center;gap:4px}header,aside,footer,#controls{position:fixed}header{top:max(15px,env(safe-area-inset-top));left:16px;right:16px;justify-content:space-between;pointer-events:none}header>*{pointer-events:auto}.mark{padding:12px 16px;gap:12px}.mark strong{font:700 23px Georgia,serif;letter-spacing:-1px}.mark span{border-left:1px solid #d3c8af;padding-left:11px;font-weight:650}.bar{padding:5px}aside{top:80px;left:16px;padding:11px 15px;font-size:11px;letter-spacing:.015em;line-height:1.9;color:#64716d}aside b{font-size:12px;color:#234a42;font-variant-numeric:tabular-nums}#counts{font-size:12px;font-weight:700;color:#245447}#foot{font-size:11px;white-space:pre;color:#fff;text-shadow:0 1px 5px #000;background:#142e2cb8;padding:5px 14px;border-radius:30px;margin:0 auto 9px;width:max-content}footer{left:50%;transform:translateX(-50%);bottom:max(14px,env(safe-area-inset-bottom));width:max-content}#controls{right:16px;bottom:102px;display:grid;padding:4px;gap:3px}#controls button{padding:8px 9px}#plus,#minus{font-size:19px}#loading{position:fixed;inset:0;padding:45vh 0;text-align:center;background:#f0ede6}small{font-size:10px;letter-spacing:.1em;color:#976538}.dot{display:inline-block;width:7px;height:7px;background:#1c9077;border-radius:50%;margin-right:6px}
+@media(max-width:520px){header{left:10px;right:10px}aside{left:10px;top:74px;padding:8px 12px}#controls{right:10px}.mark{padding:12px;gap:8px}.mark strong{font-size:20px}.mark span{font-size:12px}button{padding:9px clamp(8px,3vw,15px)}}
+#foot{display:block;cursor:pointer;border-radius:26px;font-weight:500;min-height:30px;font-size:12px;line-height:20px;padding:5px 14px}
+#book{position:fixed;inset:0;margin:auto;border:none;max-width:min(426px,94vw);width:100%;color:#173f37;padding:20px;max-height:89dvh;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain}
+#book::backdrop{background:#132d2a65;backdrop-filter:blur(6px)}
+#book h2{margin:0;font-size:19px;flex:1}#book h3{font-size:13px;margin:16px 0 6px;font-weight:750}#book .row{justify-content:space-between}
+#book p{font-size:12px;line-height:1.62;color:#52625b;margin:4px 0 12px}
+#book button{border:1px solid #d2d6c9}#book .row button{flex:auto}
+#book .row h2+button{flex:none;border:0;font-size:19px}
+#flist{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#flist span{font-size:11px;border-radius:6px;padding:6px 7px;display:flex;justify-content:space-between;font-variant-numeric:tabular-nums;background:#ebeae2}
+#flist .seen{background:#22584d;color:white}#transit{display:block;white-space:pre-wrap;font-size:12px;line-height:1.78;min-height:56px;font-variant-numeric:tabular-nums}
+#book fieldset{padding:0;border:none}#book hr{border:none;border-top:1px solid #d2d6c9;margin-top:16px}
+#book #apply{width:100%;margin-top:10px;background:#214f45;color:white}
+#flist span b{font-weight:650}
+</style></head><body>
+<canvas id="stage"></canvas>
+<header class="row"><div class="panel row mark"><strong>AN’S</strong><span id="name">푸드홀</span></div><div class="panel row bar"><button data-fl="B1">B1</button><button data-fl="1F">1F</button></div></header>
+<aside class="panel"><span class="dot"></span><span id="counts"></span><br>화면 <b id="body"></b> · 숫자 <b id="virtual"></b><br>사람 △ <b id="tri"></b> · 그리기 <b id="calls"></b>회<br>프레임 <b id="speed"></b> ms
+<div id="instrument"><div id="levels"><span>근 <b id="nearN">0</b></span><span>중 <b id="midN">0</b></span><span>원 <b id="farN">0</b></span></div>
+화소비 <b id="ratio">1.25</b> · <b id="aa">AA</b></div><button id="measureNow">성능 측정　↗</button></aside>
+<div id="controls" class="panel"><button id="plus">+</button><button id="minus">−</button><button id="pan">회전</button><button id="pause">정지</button><button id="rate">1×</button></div>
+<footer><button id="foot" aria-label="층별 인구 및 설정"></button><nav class="panel row bar"><button data-view="queue">계산대</button><button data-view="seat" id="seat">식사</button><button data-view="shop" id="shop">픽업</button><button data-view="lift">승강장</button><button data-view="all">전체</button></nav></footer>
+<dialog class="panel" id="book">
+<div class="row"><h2>층별 인구</h2><button id="close" aria-label="닫기">×</button></div>
+<p id="summary"></p><div id="flist"></div>
+<h3>지금 하는 일</h3><p id="tasks"></p>
+<h3>최근 이동한 손님</h3><div id="transit"></div><hr>
+<h3>두 층의 손님 수</h3>
+<div class="row" id="sizes"><button data-count="300">300명</button><button data-count="420">420명</button><button data-count="500">500명</button></div>
+<h3>운영 시간</h3>
+<div class="row" id="hours"><button data-clock="continuous">연속 시험</button><button data-clock="day">영업 시간</button></div>
+<p>영업 시간은 오전 10시 30분에 시작하고 오후 7시 30분에 주문을 마칩니다. 시험 30분이 하루입니다.</p>
+<button id="apply">설정한 인원으로 다시 시작</button>
+</dialog><div id="loading">AN’S　·　층별 동선을 불러오고 있습니다</div>
+<!--PANEL--><!--SCRIPT--></body></html>
