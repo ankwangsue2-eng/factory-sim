@@ -33,7 +33,7 @@ window.StreetFoot=(()=>{
    }}
  }
  async function load(){
-  const req=await fetch('packs/streetBody.bin?v=27b')
+  const req=await fetch('packs/streetBody.bin?v='+(globalThis.packV26?.('streetBody.bin')||'27b'))
   if(!req.ok)throw Error('거리 손님 '+req.status)
   const data=await new Response(req.body.pipeThrough(new DecompressionStream('gzip'))).json()
   const people=outside6(data,cap)

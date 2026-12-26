@@ -9,7 +9,7 @@ const {sin,cos,abs,min,max,floor,ceil,PI,hypot}=Math
 const KIND={morning:0,spark:0,ray:0,tivoli:1,seltos:1,bmw3:1,avante:2,w205:2,a4:2,k5:2,sonata:2,sm6:2,malibu:2,w213:2,bmw5:2,a6:2,tucson:3,qm6:3,ev6:3,sorento:4,santafe:4,rexton:4,palisade:5,carnival:5,grandeur:5}
 const SHARE={avante:9,grandeur:9,palisade:5,sorento:9,santafe:7,tucson:6,carnival:8,k5:6,sonata:7,seltos:5,sm6:2,qm6:3,tivoli:3,rexton:2,malibu:2,w205:2.5,w213:4,bmw3:2.5,bmw5:4,a4:1.5,a6:2.5,morning:2,spark:1.5,ray:2.5}
 let head=null,tex={},lay=[],loading=null,carsOf={}
-const gz=async n=>{const r=await fetch('packs/cars26/'+n+'.bin?v='+V);if(!r.ok)throw Error('차 자료 '+n);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+const gz=async n=>{const r=await fetch('packs/cars26/'+n+'.bin?v='+(globalThis.packV26?.('cars26/'+n+'.bin')||V));if(!r.ok)throw Error('차 자료 '+n);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 // 묶음 풀기: 자리별 차이값 → 꼭짓점 낱말 두 개 → 세모 조각(빈 자리는 0 = 넓이 없는 세모)
 function decode(buf,at,parts,counts,start){
  let total=0;for(const [,i]of counts)total+=ceil(i/CORN)

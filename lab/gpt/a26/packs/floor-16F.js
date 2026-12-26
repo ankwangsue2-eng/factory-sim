@@ -2097,7 +2097,7 @@ function CafeDay25(D,options={}){
  const art04=new Promise((ok,fail)=>{
    book04.onload=()=>{stats.art=31;ok()}
    book04.onerror=()=>fail(Error('16F crew atlas'))
-   book04.src='packs/crew16-04.webp?v=25i4'
+   book04.src='packs/crew16-04.webp?v='+(globalThis.packV26?.('crew16-04.webp')||'25i4')
  })
 function cast04(st,level,THREE=T){
  const glove22=st.glove22

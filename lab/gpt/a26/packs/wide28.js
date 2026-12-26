@@ -22,7 +22,7 @@ const sheets=new Map()
 function see(level){
  if(!sheets.has(level)){
   const slot={};sheets.set(level,slot)
-  slot.ready=globalThis.DecompressionStream&&!globalThis.ANSSeeBake&&typeof PACK26!=='undefined'&&PACK26['see-'+level+'F']?fetch('packs/see-'+level+'F.bin?v='+packV26('see-'+level+'F')).then(async res=>{
+  slot.ready=globalThis.DecompressionStream&&!globalThis.ANSSeeBake&&typeof PACK26!=='undefined'&&PACK26['see-'+level+'F']?fetch('packs/see-'+level+'F.bin?v='+packV26('see-'+level+'F.bin')).then(async res=>{
    if(!res.ok)return
    const raw=await new Response(res.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()
    const n=new DataView(raw).getUint32(0,true),head=JSON.parse(new TextDecoder().decode(new Uint8Array(raw,4,n)))
