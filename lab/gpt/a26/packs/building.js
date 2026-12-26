@@ -1178,7 +1178,7 @@ const OPEN26=window.COURT26_OPEN=(()=>{
   return p
  }
  // 중정 통유리(광수 12/26 21:03 "다 유리로 막혀 있어야 되는데"): 바닥부터 처마 밑까지. 밖(courtEdge26)과 층 모형(commons.js)이 같은 이 목록을 그림.
- // 드나드는 곳 = 유리문: gates 의 [아래 y, 위 y, 문짝 수]. 자동 미닫이(양쪽으로 열림)이고 지금은 열린 채로 그림.
+ // 드나드는 곳 = 유리문: gates 의 [아래 y, 위 y, 문짝 수]. 문짝과 움직임은 gates26.js.
  const GATE=2.36,gates={9:[[24.5,28.3,2]]}
  function glaze(f){
   const {lo}=row(f),h=lo+.008,out=[],top=q=>Math.min(lo+H,q[2]-RIM)-.004
@@ -1197,13 +1197,6 @@ const OPEN26=window.COURT26_OPEN=(()=>{
      ,...[-1,1].flatMap(e=>{const u=[q[0]+e*c*w,q[1]+e*d*w],v=g=>[u[0]-d*.04*g,u[1]+c*.04*g],[i,j]=[v(-1),v(1)],k=(p,y)=>[p[0],y,-p[1]],Q=[k(i,l),k(j,l),k(j,t),k(i,t)];return [...Q[0],...Q[1],...Q[2],...Q[0],...Q[2],...Q[3]]}))}
     if(n){
      frame.push(...band(p,h+GATE,.055,.035));pane(p,h+GATE+.055,top)
-     // 열린 미닫이 문짝: 옆 유리 안쪽 면(중정 반대쪽 10 cm)에 겹쳐 서 있음. 사람 길로 튀어나오지 않음
-     const w=(b-a)/n+.03,side=q=>{const d=Math.hypot(q[0]-40,q[1]-29);return [q[0]+(q[0]-40)/d*.1,q[1]+(q[1]-29)/d*.1]}
-     for(const [u,v] of n>1?[[a-w+.05,a+.05],[b-.05,b-.05+w]]:[[a-w+.05,a+.05]]){
-      const o=side(P(u)),e=side(P(v)),r=Math.atan2(e[1]-o[1],e[0]-o[0])
-      pane([o,e],h+.09,()=>h+GATE-.09);frame.push(...band([o,e],h+.012,.08,.022),...band([o,e],h+GATE-.09,.07,.022),...band([o,e],h+1.02,.045,.022))
-      for(const q of [o,e])post(q,h+.012,h+GATE-.02,.022,r)
-     }
     }else{frame.push(...band(p,h,.06,.035));pane(p,h+.06,top)}
     frame.push(...band(p,q=>top(q)-.05,.05,.035));post(A,h,top(A));if(k===marks.length-1)post(B,h,top(B))
     out.push({x:m[0],y:m[1],a:ang,door:n,glass,frame})
@@ -5681,6 +5674,14 @@ function courtEdge26(acc,root){
   for(const v of glass)pane.push(v)
   for(let i=0;i<b.length;i+=9){const u=e1.set(b[i+3]-b[i],b[i+4]-b[i+1],b[i+5]-b[i+2]).cross(e2.set(b[i+6]-b[i],b[i+7]-b[i+1],b[i+8]-b[i+2])).normalize()
    for(const flip of [1,-1])for(const j of flip>0?[0,3,6]:[0,6,3]){acc.p.push(b[i+j],b[i+j+1],b[i+j+2]);acc.n.push(u.x*flip,u.y*flip,u.z*flip);acc.c.push(col.r,col.g,col.b)}}
+ }
+ // 다리·하늘 마당 자동문(gates26.js): 밖에서는 닫힌 모습
+ const cube=new T.BoxGeometry().toNonIndexed()
+ for(const g of Gate26.list)for(const p of Gate26.parts(g)){
+  const [x,y]=Gate26.place(g,p,0),b=cube.clone().scale(p[5],p[7],p[6]).rotateY(g.a).translate(x,LV[g.f-1]+.004+p[4]+p[7]/2,-y),P=b.attributes.position.array,N=b.attributes.normal.array
+  if(p[8]){const c=Math.cos(g.a)*p[5]/2,d=Math.sin(g.a)*p[5]/2,l=LV[g.f-1]+.004+p[4],t=l+p[7];pane.push(x-c,l,-y+d,x+c,l,-y-d,x+c,t,-y-d,x-c,l,-y+d,x+c,t,-y-d,x-c,t,-y+d)}
+  else for(let i=0;i<P.length;i++){acc.p.push(P[i]);acc.n.push(N[i]);acc.c.push([col.r,col.g,col.b][i%3])}
+  b.dispose()
  }
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pane,3));g.computeVertexNormals();g.computeBoundingSphere()
  mesh(g,GLASS26.mat(T),root).name='court rail 26'

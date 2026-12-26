@@ -348,10 +348,10 @@ function architecture26(studio,C,d,slab){
    // 판은 밖과 같은 곡선 점마다 꺾고, 창살 간격은 그대로
    const run=window.fitLine26?window.fitLine26([w.pts[j-1],w.pts[j]],false):[w.pts[j-1],w.pts[j]]
    for(let i=1;i<run.length;i++){const {bar,flat,L}=segment(run[i-1],run[i]);if(L<.0001)continue;
-   bar(sill*.5,.08,sill,stop,stop?null:'#B3BBC0',.044,.002);
-   bar(sill-.01,.10,.026,null,'#788693',.054,.003);
-   B.flag(1);flat(sill,3.20,'glass');bar(3.163,.085,.074,null,'#75808A',.046,.004);
-   B.flag(2);flat(sill,1.20,'glass');bar(1.185,.047,.031,null,'#647582',.027,.003);
+   bar(sill*.5,.08,sill,stop,stop?null:'#BFBBB3',.044,.002);
+   bar(sill-.01,.10,.026,null,GLASS26.frame,.054,.003);
+   B.flag(1);flat(sill,3.20,'glass');bar(3.163,.085,.074,null,GLASS26.frame,.046,.004);
+   B.flag(2);flat(sill,1.20,'glass');bar(1.185,.047,.031,null,GLASS26.frame,.027,.003);
    B.flag(0);
    }
    }
@@ -359,8 +359,8 @@ function architecture26(studio,C,d,slab){
     const n=Math.max(1,Math.round(L/1.5));
     for(let j=0;!C.exterior26&&j<n;j++){
      const q=xy(-L/2+j*L/n,.046); // 창살·창턱은 유리 안쪽(전에는 밖으로 8 cm)
-     B.flag(1);box(...q,(3.2+sill)/2,.07,.085,3.2-sill,null,'#74828E',A);
-     B.flag(2);box(...q,(1.2+sill)/2,.07,.065,1.2-sill,null,'#74828E',A);B.flag(0)
+     B.flag(1);box(...q,(3.2+sill)/2,.07,.085,3.2-sill,null,GLASS26.frame,A);
+     B.flag(2);box(...q,(1.2+sill)/2,.07,.065,1.2-sill,null,GLASS26.frame,A);B.flag(0)
     }
     if(!court&&(nook||y>76&&x>29.26&&x<50.8)){
      const z=nook?2.67:2.56+.052*Math.sin(x);
