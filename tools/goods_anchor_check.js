@@ -29,7 +29,7 @@ for(let f=1;f<=10;f++){const L=[...floors[f]],u=floors[f].unit;S26.apply(f+'F',L
  console.log('ㄴ 덧붙인 기계',n)}
 // ㄷ
 {const s=read('floor-10F.js'),R=json(s,s.indexOf('const ranges10=')+15);if(!/r\[3\]=\(b\[0\]\+b\[2\]\)\/2/.test(s))X('10층 상품표가 가구 자리를 안 읽음')
- for(const r of R){const b=floors[10].get(r[0])?.box;if(!b){X('10층 가구 없음 #'+r[0]);continue}const w=b[2]-b[0],d=b[3]-b[1],t=Math.abs(Math.sin(r[5]))>.7;if(Math.abs((t?d:w)-r[6])>.06||Math.abs((t?w:d)-r[7])>.06)X(`10층 #${r[0]} 상품 묶음과 가구 크기 다름`)}
+ for(const r of R){const o=floors[10].get(r[0]),b=o?.o26?[0,0,o.o26[0],o.o26[1]]:o?.box;if(o?.o26)r[5]=0;/* 곡선 가구로 옮긴 것은 제 크기(o26)로 견줌 */if(!b){X('10층 가구 없음 #'+r[0]);continue}const w=b[2]-b[0],d=b[3]-b[1],t=Math.abs(Math.sin(r[5]))>.7;if(Math.abs((t?d:w)-r[6])>.06||Math.abs((t?w:d)-r[7])>.06)X(`10층 #${r[0]} 상품 묶음과 가구 크기 다름`)}
  console.log('ㄷ 10층 상품',R.length)}
 // ㄹ
 {let n=0;for(const f in floors)for(const [i,o] of floors[f]){if(!(o.z0>.05&&o.z0<1.3)||/sign|hood|screen/.test(o.kind))continue;const c=mid(o);if(!c)continue;n++;if(![...floors[f]].some(([k,q])=>k!==i&&!(q.z0>.05)&&shape(q)&&(q.h??0)>=o.z0-.06&&pip(...c,shape(q))))X(`${f}층 #${i} ${o.label}: 밑에 받침 없음`)}
