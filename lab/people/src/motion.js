@@ -86,9 +86,9 @@ function routing(n){
    let chair=a.chair,field=a.field||(a.field=n.flow(goal))
    let c=ids[grid(a.x,a.y)]
    // 의자 옆 0.9 m 안에서는 몸을 틀어 좁게 지나감
-   const slim=chair>=0&&(a.exitChair>=0||dist<.9),tight9=slim&&n.tight(a.x,a.y,chair),R1=tight9?.178:slim?.212:.265,R2=tight9?.176:slim?.21:.261
+   const slim=chair>=0&&(a.exitChair>=0||dist<.9||!free(a.x,a.y,.262,chair)),tight9=slim&&n.tight(a.x,a.y,chair,.5),R1=tight9?.178:slim?.212:.265,R2=tight9?.176:slim?.21:.261
    if(!(c>=0))c=nearest(a.x,a.y,1.25,chair,slim?R2:0)
-   if(c<0)c=nearest(a.x,a.y,1.6,chair,.16)
+   for(const r of [.16,.1,.04])if(c<0)c=nearest(a.x,a.y,1.6,chair,r)
    if(c<0)throw Error('Stranded on grid '+[a.x,a.y,a.chair,a.id,a.state])
    let d=field[c]+Math.min(1,dist)
    if(d<a.best-.30){a.best=d;a.blocked=0}
@@ -153,7 +153,7 @@ function routing(n){
      a.a+=clamp(arc(Math.atan2(nextX-a.x,nextY-a.y)-a.a),-.74,.74)
      a.x=nextX;a.y=nextY;n.insert(a)
      a.frozen=0
-     if(a.exitChair>=0&&free(a.x,a.y,.273,-1)){a.exitChair=-1;a.chair=-1}
+     if(a.exitChair>=0&&free(a.x,a.y,.273,-1)){a.exitChair=-1;a.chair=a.goal?.[3]??-1/* 다음 갈 곳도 의자면 그 의자로 */}
    }else a.frozen+=STEP
    return dsq(a.x-g[0],a.y-g[1])<1e-9
  }

@@ -131,6 +131,7 @@ window.JYP_DATA={"v":"shape.json v3 / model.js 2026-12-10","levels":[0,6,12,17,2
 <script src="tone/list.js?v=8"></script><script src="tone/tone26.js?v=color2"></script>
 <script src="packs/fable26.js?v=ca743019c1k3cf1"></script>
 <script src="packs/rest26.js?v=r4"></script>
+<script src="packs/curve26.js?v=c18"></script><script src="packs/curve26t.js?v=t1"></script><script src="packs/shops26.js?v=s5"></script>
 <script>// AN'S shared startup. Runs before the heavy scene builders. r147 only.
 window.boot=(()=>{
  const mobile=location.hash==="#r6-safe"||matchMedia('(pointer:coarse)').matches||innerWidth<=640||/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent)
@@ -2711,7 +2712,7 @@ window.Stair1910={lowWall,plan,shaft,wells,draw,rails,retail,roofPlan,openRF,lev
  }
 })(window);
 const PACK26={'see-8F':'v3','see-9F':'v3','see-10F':'v3','see-11F':'v3','see-12F':'v7',commons:'26w1',plaza:'26w1',wide28:'26t2','floor-14F':'26r1','floor-15F':'26s1','floor-16F':'26t2','floor-17F':'26t1','floor-1F':'26w4','floor-2F':'26s1','floor-3F':'26s1','floor-4F':'26s3','floor-5F':'26s1','floor-6F':'26s2','floor-7F':'26s2','floor-8F':'26k3','floor-9F':'26k3',hummio9:'26r1','floor-10F':'26s6','floor-11F':'26s1','floor-12F':'26s2','floor-13F':'26s2',
- building:'26w3',market:'26s5','market-detail':'26s1','retail-market':'26r3',parking:'26s1',B2:'26p7',theatres:'25i5',people:'25i5','retail-fashion':'26s2','retail-upper':'26r1','l5-engine':'26s1',
+ building:'26w3',market:'26s6','market-detail':'26s1','retail-market':'26r3',parking:'26s1',B2:'26p7',theatres:'25i5',people:'25i5','retail-fashion':'26s2','retail-upper':'26r1','l5-engine':'26s1',
  plates11:'26r1','inside-11F':'26r1','inside-16F':'26r1','inside-17F':'26r1'}
 Object.assign(PACK26,{building:PACK26.building+'-win1hd',window26:'win2'})
 const packV26=k=>PACK26[k]||(k.startsWith('inside-')?'24i':'24zb')
@@ -2724,7 +2725,7 @@ PACK26.boards26='bd1';PACK26.facility26=packV26('facility26')+'bd1';PACK26.commo
 window.TABLE_FOOD=false||/[?&]food=1/.test(location.search)
 for(const k of ['market','commons','floor-1F','floor-2F','floor-3F','floor-4F','floor-5F','floor-6F','floor-7F','floor-8F','floor-9F','floor-10F','floor-11F','floor-12F','floor-13F','floor-14F','floor-15F','floor-16F','floor-17F','facility26','facility_up'])PACK26[k]=packV26(k)+'e9'/* 광수 12/23 지적 6가지 */
 /* 움직이는 사람: 자리 자료(packs/people-층.js)가 있는 층. ?people=1 이 없으면 빈 목록이라 아무것도 안 받음 */
-const PEOPLE26=new Set(/[?&]people=1(&|$)/.test(location.search)?['B1','1F','7F']:[]);PACK26.people6='p3';for(const k of ['B1','1F','7F'])PACK26['people-'+k]='p3';PACK26['people-body']='p3';PACK26['people-props']=PACK26['people-touch-B1']=PACK26['people-touch-1F']='p3'
+const PEOPLE26=new Set(/[?&]people=1(&|$)/.test(location.search)?['B1','1F','7F']:[]);PACK26.people6='p5';for(const k of ['B1','1F','7F'])PACK26['people-'+k]='p5';PACK26['people-body']='p5';PACK26['people-props']=PACK26['people-touch-B1']=PACK26['people-touch-1F']='p5'
 PACK26.mannequin26='26m3';PACK26['floor-4F']+='m3'/* 4층 마네킹 */
 PACK26['floor-6F']+='m3'/* 6층 마네킹 */
 PACK26['floor-2F']+='m3'/* 2층 마네킹 */
@@ -2963,7 +2964,7 @@ for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합�
 for(const k of ['building', 'commons'])if(PACK26[k])PACK26[k]+='r85'/* r85 합침 */
 for(const k of ['commons'])if(PACK26[k])PACK26[k]+='r86'/* r86 합침 */
 for(const k of ['commons', 'parking'])if(PACK26[k])PACK26[k]+='r87'/* r87 합침 */
-PACK26.cars26='c2';for(const k of ['parking','plaza','building'])PACK26[k]=packV26(k)+'c1'/* 12/26 차 25종(기본 꺼짐) */
+PACK26.cars26='c3';for(const k of ['parking','plaza','building'])PACK26[k]=packV26(k)+'c2'/* 12/26 차 25종(기본 꺼짐) */
 const Loader18=(()=>{
  const memo=new Map(), record=[], loaded=new Set(), texts=new Map()
  const hud=document.createElement('div')
