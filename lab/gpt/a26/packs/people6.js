@@ -3298,23 +3298,31 @@ function retailView6(T,root,scene,data,redraw,unit){
    if(!piece)return
    piece.mesh.frustumCulled=false
    held.set(s,piece);hidden.set(s,piece);group.add(piece.mesh);dirty=true
-  }else if(where!=='hand'&&held.has(s)){
-   const p=held.get(s);p.restore();group.remove(p.mesh);p.mesh.geometry?.dispose()
-   held.delete(s);hidden.delete(s);dirty=true
+  }else if(where!=='hand'){
+   // 'bag' = 들고 가 버림: 선반 자리는 직원이 채울 때('shelf')까지 빈 채로 둠
+   const p=held.get(s);if(p){group.remove(p.mesh);held.delete(s);dirty=true}
+   if(where==='shelf'&&hidden.has(s)){hidden.get(s).restore();hidden.delete(s);dirty=true}
   }
  }
+ // 손에 든 것을 계산할 물건으로 넘김(열쇠가 바뀜). 계산대·봉투까지 같은 모양을 그림
+ function loose(s,key){const p=held.get(s);if(!p)return false;held.delete(s);held.set(key,p);return true}
+ function drop(key){const p=held.get(key);if(p){group.remove(p.mesh);held.delete(key)}}
  function update(list){
+  for(const q of held.values())q.mesh.visible=false
   for(const [s,p,yaw] of list){
    const q=held.get(s);if(!q)continue
+   q.mesh.visible=true
    q.mesh.position.set(...p);q.mesh.rotation.y=yaw-s.yaw
   }
   if(dirty){dirty=false;redraw()}
  }
  function dispose(){
-  for(const s of held.keys())move(s,'shelf')
+  for(const p of held.values())group.remove(p.mesh)
+  held.clear();for(const p of hidden.values())p.restore()
+  hidden.clear()
   scene.remove(group);stock.dispose()
  }
- return {held,hidden,group,move,dispose,update,again:()=>stock.sync?.(),can:s=>!s.lift||stock.can(s)}
+ return {held,hidden,group,move,loose,drop,unlist:drop,dispose,update,again:()=>stock.sync?.(),can:s=>!s.lift||stock.can(s)}
 }
 function retailStock6(T,root,data){
  let mesh
@@ -3598,7 +3606,7 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
  function hand(a,side=-1){if(a.hand8&&a.hand8.side!==side&&a.hand8.out.k>.02)return a.hand8;if(!a.hand8||a.hand8.side!==side)a.hand8=H.make(a,side);return a.hand8}
  const rand=(a,b)=>a+(b-a)*S.random()
  // ───── 계산대 틀: u 옆(+ 나가는 쪽), f 앞(+ 손님 쪽), h 상판에서 위로
- const P=(s,u,v,h)=>{const [x,z,,,a]=s.counter;return [x+sin(a)*v+cos(a)*u,G+s.top+h,z+cos(a)*v-sin(a)*u]}
+ const P=(s,u,v,h)=>{const [x,z,,,a]=s.counter;u+=s.mid7||0;return [x+sin(a)*v+cos(a)*u,G+s.top+h,z+cos(a)*v-sin(a)*u]} // mid7 = 두 사람이 마주 선 자리(모니터 옆 빈 곳)가 가운데에서 얼마나 옆인가
  // ───── 줄: 카트를 밀고 온 사람은 자리를 더 차지함. 줄은 바닥에 그린 줄 자리를 따라가고 뒤로 조금 더 이어짐
  function layLane(s){const q=s.queue,n=f.nav,L=[q[0].slice(0,2),...q.slice(1).map(p=>p.slice(0,2))],e=L.at(-1),p=L.at(-2),d=hypot(e[0]-p[0],e[1]-p[1]),v=[(e[0]-p[0])/d,(e[1]-p[1])/d]
   for(let k=.2;k<=1.4;k+=.2){const o=[e[0]+v[0]*k,e[1]+v[1]*k];if(!n.free(o[0],o[1],.29)||n.nearest(o[0],o[1],1.25)<0)break;if(k>1.39||k>=.99)L[q.length]=o}
@@ -3618,8 +3626,9 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
  X.fits=(a,s)=>{if(a.role!=='guest')return true;const b=box(a);if(b)return b.items.length<b.cap&&max(s.size[0],s.size[2])<.24&&s.size[1]<.30&&(b.kind!=='cart'||!!cart.parkFor(s));return true}
  // 무엇을 하러 집나: 담기 / 손에 들고 감 / 보고 놓기
  X.want=(a,s)=>{if(a.role!=='guest')return 'feel';const b=box(a);if(b)return b.items.length<b.cap&&S.random()<cfg.buy?'bag':'back'
-  if(a.trip?.buy&&!a.hand7&&itemized(a.trip.room)&&(a.trip.left<=0||S.random()<.6)&&oneHand(s,a))return 'carry';return a.carry6?.some(q=>q.how==='hand'&&q.side<0)?'back':null}
- const oneHand=(s,a)=>s.lift&&s.size[0]<=.12&&s.size[1]<=.34&&!gripOf(s.size.map(v=>v/a.stature),1).two&&freeSide(a)
+  if(a.trip?.buy&&!a.hand7&&itemized(a.trip.room)&&(a.trip.left<=0||S.random()<(F.retail?.85:.6))&&oneHand(s,a))return 'carry';return a.carry6?.some(q=>q.how==='hand'&&q.side<0)?'back':null}
+ const tiny=s=>F.retail&&Math.max(...s.size)<.07 // 손에 들어도 안 보이는 단추·꼬리표 조각은 안 삼
+ const oneHand=(s,a)=>s.lift&&!tiny(s)&&s.size[0]<=.12&&s.size[1]<=(F.retail?.27:.34)&&!gripOf(s.size.map(v=>v/a.stature),1).two&&freeSide(a)
  const sideTaken=(a,s)=>!!a.carry6?.some(q=>q.side===s&&(q.how==='hand'||q.how==='cup'||q.how==='forearm'||q.how==='umbrella')||q.strap&&s===q.side)||!!a.hand7&&a.hand7.side===s
  const freeSide=a=>!sideTaken(a,-1)?-1:!sideTaken(a,1)?1:0,cartable=a=>!a.hand7&&!a.carry6?.some(q=>q.how==='cup'||q.how==='forearm'||q.how==='umbrella')&&!((a.carry6||[]).filter(q=>q.how==='hand').length>1),empty=a=>!sideTaken(a,-1)&&!sideTaken(a,1)
  X.pick=(a,s)=>{const b=box(a);if(b&&b.kind==='cart'){const c=b,p=cart.slot(c,c.items.length);return {bag:false,one:false,into:spotOf(c.obj,p[0]*.6,.93,p[2]+.02)}}return b?{bag:true}:null}
@@ -3651,6 +3660,7 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   if(why==='arrive'){a.hand7=null;a.own7=null;a.wait7=0}
   if(a.park7)return cart.back(a)
   if(mach?.plan(a,why))return true
+  if(F.retail&&!a.hand7&&a.trip?.buy&&a.trip.left<=0&&a.trip.tills.length&&itemized(a.trip.room)&&!sideTaken(a,1)&&(a.trip.more=(a.trip.more||0)+1)<4){must=true;const ok=S.look(a,a.trip.room);must=false;if(ok)return true}
   const b=box(a);if(!b){if(a.hand7)return buyOne(a);return why!=='arrive'&&S.random()<.06&&!!door?.seek(a)}
   const t=a.trip;if(!t){if(b.items.length)a.trip={room:X.market,tills:lanes,left:0,buy:true};else return giveBack(a)}
   const n=b.items.length
@@ -3713,18 +3723,18 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
    g.hold=null;g.pos=p;T.move(g,'hand:'+a.id,'belt:'+s.id);q.belt.push({g,u:bu,v:.10,ready:true})}
   h.to(now,.45);yield null}
  // 직원 쪽: 봉투를 펴 놓고, 하나씩 집어 찍고 담음
- function* scan(s,a){const c=s.cash,q=a.sale7,h=hand(c,-1),kind=cfg.bag[names[s.room]]||'A03_grocery',low=cfg.low[kind],wide=!!s.lane7,bu=wide?.31:-.30,bf=wide?-.08:0,bagAt=P(s,bu,bf,low+.004)
+ function* scan(s,a){const c=s.cash,q=a.sale7,sd=s.bagU>0?1:-1,h=hand(c,sd),kind=cfg.bag[names[s.room]]||(F.retail?'A02_paper_small':'A03_grocery'),low=X.bagLow(kind),wide=!!s.lane7,bu=wide?.31:s.bagU??-.30,bf=wide?-.08:s.bagU!=null?-.10:0,bagAt=P(s,bu,bf,low+.004)
   const bag=T.take('paper','bag','till:'+s.id,{prop:kind});yield .25
-  const st=P(s,-.20,-.38,low-.24);h.to(now,.42,{pin:.049,at:st,...ahead,tag:'봉투'});yield .43
+  const st=P(s,wide?-.20:sd*.20,-.38,low-.24);h.to(now,.42,{pin:.049,at:st,...ahead,tag:'봉투'});yield .43
   const o=bag.obj=moving.add(kind,{x:st[0],y:st[1],z:st[2],yaw:s.counter[4]+PI/2*0,size:[1,1,.1]});if(wide)o.yaw=s.counter[4]
   o.hold={h,a:c,open:now};h.to(now,.6,{pin:.049,at:add(bagAt,[0,.03,0]),...ahead,front:.31,top:s.top,tag:'봉투'});yield .62;o.hold=null;o.size=null;[o.x,o.y,o.z]=bagAt
   while(!q.ready)yield .1
   for(let i=0;i<q.total;i++){let g,at
    if(q.from){g=q.from.items.at(-1);at=spotOf(q.from.obj,...g.slot)}else{while(!q.belt[0]||q.belt[0].u<-.21&&!q.belt[0].fixed)yield .1;g=q.belt[0].g;at=g.pos}
-   const k=holdOf(g.size,-1,c.ra);h.to(now,.36,{at:add(at,k.off),dir:k.dir,grip:k.grip,front:.31,top:s.top,tag:'집음'});yield .37
+   const k=holdOf(g.size,sd,c.ra);h.to(now,.36,{at:add(at,k.off),dir:k.dir,grip:k.grip,front:.31,top:s.top,tag:'집음'});yield .37
    if(q.from){q.from.items.pop();T.move(g,q.from.where,'hand:'+c.id)}else{q.belt.shift();T.move(g,'belt:'+s.id,'hand:'+c.id)}
    g.hold={a:c,h,off:k.off};const sc=P(s,wide?.11:.10,wide?-.04:.02,g.size[1]/2+.12);h.to(now,.34,{at:add(sc,k.off),dir:k.dir,grip:k.grip,front:.31,top:s.top,tag:'찍음'});yield .36;s.beep7=now;yield .16
-   const m=P(s,bu,bf,low-.02+min(.07,g.size[1]/2));h.to(now,.34,{at:add(m,k.off),dir:k.dir,grip:k.grip,front:.31,top:s.top,tag:'담음'});yield .35
+   const m=P(s,bu,bf,low-(wide||!F.retail?.02:.07)+min(.07,g.size[1]/2));h.to(now,.34,{at:add(m,k.off),dir:k.dir,grip:k.grip,front:.31,top:s.top,tag:'담음'});yield .35
    const m2=P(s,bu,bf,low-.14);h.to(now,.2,{at:add(m2,k.off),dir:k.dir,grip:k.grip,front:.31,top:s.top,tag:'담음'});yield .2
    g.hold=null;T.move(g,'hand:'+c.id,'bag#'+bag.id);bag.goods=(bag.goods||[]).concat(g);if(g.seen)view?.drop(g.key);g.seen=false}
   yield* away(c,h,s,.5,.3);yield .28
@@ -3732,11 +3742,11 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   a.hands7=c.hands7=false;q.bag=bag;stopRun(a);face(a,s);q.t0=now;S.timed(a,'pay',13,c)}
  function* takeBag(a,s){const q=a.sale7,b=q.b,bag=q.bag,o=bag.obj;say(a,'xSale');say(s.cash,'at_xSale');a.a=s.queue[0][2];yield .3
   // 직원이 봉투를 손님 앞으로 밀어 줌
-  {const c=s.cash,hc=hand(c,-1),to=P(s,s.lane7?.22:-.22,.14,o.y-G-s.top);yield* over(c,hc,s,.6,{pin:.049,at:[o.x,o.y,o.z],...ahead,front:.31,top:s.top,tag:'봉투'},.34);o.hold={h:hc,a:c};hc.to(now,.45,{pin:.049,at:to,...ahead,front:.31,top:s.top,tag:'봉투'});yield .47;o.hold=null;[o.x,o.y,o.z]=to;q.back=[hc,c]}
+  {const c=s.cash,hc=hand(c,s.bagU>0?1:-1),to=P(s,s.lane7?.22:s.bagU!=null?s.bagU*.5:-.22,s.bagU!=null?.04:.14,o.y-G-s.top);yield* over(c,hc,s,.6,{pin:.049,at:[o.x,o.y,o.z],...ahead,front:.31,top:s.top,tag:'봉투'},.34);o.hold={h:hc,a:c};hc.to(now,.45,{pin:.049,at:to,...ahead,front:.31,top:s.top,tag:'봉투'});yield .47;o.hold=null;[o.x,o.y,o.z]=to;q.back=[hc,c]}
   // 빈 바구니를 먼저 오른손에(바구니 든 손님), 봉투는 다른 손에
   let sd=freeSide(a)||-1
   if(b?.kind==='basket'){const h=hand(a,-1),p=[b.obj.x,b.obj.y,b.obj.z];if(q.back){const [v,c]=q.back;v.to(now,.25,lift(c,v,s,.34));q.back=[v,c,1]}yield* over(a,h,s,.7,{pin:.049,at:p,...ahead,front:.31,top:s.top,tag:'바구니'},.40);moving.drop(b.obj);b.obj=null;a.carry6=(a.carry6||[]).concat(b.prop);if(q.back?.[2]){q.back[0].to(now,.3);q.back=null}yield* away(a,h,s,.55,.40);yield .3;a.hand8=null;sd=1}
-  const h=hand(a,sd),p=[o.x,o.y,o.z];if(q.back)q.back[0].to(now,.45);yield* over(a,h,s,.65,{pin:.049,at:p,...ahead,front:.31,top:s.top,tag:'봉투 받음'},.34)
+  const h=hand(a,sd),p=[o.x,o.y,o.z];if(q.back)q.back[0].to(now,.45);yield* over(a,h,s,.65,{pin:.049,at:p,...ahead,front:.31,top:s.top,tag:'받음'},.34)
   if(b?.kind==='cart'){// 봉투를 카트에 실음
    T.move(bag,'till:'+s.id,'arm:'+a.id);bag.obj=null;const p={kind:bag.prop,how:'hand',side:-1,floor:G,turn:0,thing:bag},w=spotOf(b.obj,0,1.10,0);o.hold={h,a};h.to(now,.55,{pin:.049,at:w,...ahead,tag:'봉투 실음'});yield .56;o.hold=null;cart.loadBag(b,p,false,o);h.to(now,.45);yield .4}
   else{moving.drop(o);bag.obj=null;T.move(bag,'till:'+s.id,'arm:'+a.id);a.carry6=(a.carry6||[]).concat({kind:bag.prop,how:'hand',side:sd,floor:G,turn:0,thing:bag});yield* away(a,h,s,.6,.34);yield .33}
@@ -3823,10 +3833,15 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   // 걸리는 시간(1 = 1.25초): 식당 주문 3~6초+카드 3~5초, 마켓 카드 4~8초, 그 밖 3~6초
   for(const s of f.shops)if(!s.loan36)s.times=s.food?{order:[2.4,3.4,4.6],pay:[2.4,3.2,4.2]}:s.lane!=null?{pay:[3.4,4.8,6.6]}:{pay:[2.4,3.3,4.6],bag:[1.8,2.6,3.6]}
   for(const s of f.shops)if(s.lane!=null){s.lane=+s.lane;layLane(s);lanes.push(s)}
+  for(const s of f.shops)if(!s.lane7){const [x,z,,,a]=s.counter,u=q=>cos(a)*(q[0]-x)-sin(a)*(q[1]-z);s.mid7=(u(s.queue[0])+u(s.staff))/2}
   if(f.key==='1F')return
+  if(F.retail)return retail()
   setTowers();cart=typeof createCarts6==='function'?createCarts6({S,f,T,H,X,cfg,moving,ground:G,F,run,wake,say,done,hand,rand,box,names,lanes,gone,get now(){return now}}):null
   mach=typeof createMachines6==='function'?createMachines6({S,f,T,H,X,moving,ground:G,F,run,wake,say,done,box,sideTaken,hand,get now(){return now}}):null
   door=X.door=typeof createDoors6==='function'?createDoors6({S,f,moving,ground:G,run,hand,sideTaken,lanes,say,tidy,gone,slide:cart?.slide,get now(){return now}}):null}
+ // 2~6층 매장: 집은 물건 가운데 한 손에 드는 것은 들고 계산대로 감(카트·바구니·기계·유리문 없음)
+ let must=false // 살 사람이 마지막까지 못 골랐으면 한 손에 드는 것 가운데서 고르게 함
+ function retail(){const t=S.touch,b=t?.begin,p=t?.pick;if(!b)return;t.pick=(x,z,o)=>p(x,z,must?{...o,ok:s=>s.lift&&!tiny(s)&&s.size[0]<=.12&&s.size[1]<=(F.retail?.27:.34)&&(!o.ok||o.ok(s))}:o);t.begin=(s,id,at,o={})=>{const a=S.roster[id-1];return b(s,id,at,o.end==='back'&&!sideTaken(a,1)&&X.want(a,s)==='carry'?{...o,end:'carry',bag:sideTaken(a,-1),one:true}:o)}}
  X.bagLow=k=>({...cfg.low,A01_paper_large:.406,A04_fold_tote:.462,A05_cake:.277}[k]||.40)
  X.init=()=>{
   lanes.forEach((s,i)=>{if(i%2===0&&i<9)return;s.shut=true;const c=s.cash;c.away7=true
@@ -4573,7 +4588,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
   for(const r of racks){const f=r.o.fifo;let any=false;for(let i=1;i<f.length;i++){const a=f[i-1],b=f[i],d=v=>hypot(v.x-r.o.q[0],v.y-r.o.q[1]);if(a.state==='return'&&b.state!=='giveBack'&&d(a)>d(b)+1.2){f[i-1]=b;f[i]=a;any=true}}if(any)S.rackLine(r.o)}
   for(const h of crew)hall(h)
   for(const c of late)place(c)
-  bagTick()
+  bagTick();grill()
   tidy()
   for(const j of F.jobs)if(j.kind==='clean'&&!j.pile&&!j.six){j.six=1;aim(j)}
  }
@@ -4736,6 +4751,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
   for(const q of shops.values()){const b=q.board,m=q.pass;if(!R.sees(b.x,1.1,b.z))continue;const l=R.lod(b,.33),B=at(b.x,b.y,b.z,b.a);R.put(['call'],l,B);if(m){const n=m.id%100;R.put(['nt'+floor(n/10),'no'+n%10],l,B)}}
   for(const o of mess.values())if(o.by&&o.wipe>0&&o.wipe<1&&R.sees(o.x,.8,o.z)){const s=o.v.q,f=o.wipe<.5?A6(o.wipe/.15):A6((1-o.wipe)/.12),j=idx.get(o.by),T=at(s[0]+cos(s[2])*.20+sin(s[2])*.36,.7425+G+.002,s[1]-sin(s[2])*.20+cos(s[2])*.36,s[2]+PI);let B=T;if(j!=null){const h=j*ROW6+14*12;B=blend(at(M[h+3]+M[h+1]*.9,M[h+7]+M[h+5]*.9-.08,M[h+11]+M[h+9]*.9,s[2]+PI),T,f,.06)}R.put(['sign'],R.lod(o,.16,'lodS'),B)}
   for(const a of people)if(a.role==='server'&&!a.hall&&(a.state==='clean'||a.state==='serverWalk'&&a.job?.kind==='clean')){const h=idx.get(a)*ROW6+11*12,f=a.state==='clean'?(a.wipe8||0):0;if(!R.sees(M[h+3],M[h+7],M[h+11]))continue;R.put(['cloth'],R.lod(a,.19,'lodW'),blend(at(M[h+3]+M[h+1]*.72,M[h+7]+M[h+5]*.72-.03,M[h+11]+M[h+9]*.72,a.ra),at(M[h+3]+M[h+1]*.9,max(.7425+G,M[h+7]+M[h+5]*.95-.028),M[h+11]+M[h+9]*.9,a.ra),f))}
+  tools(R,people,M,ROW6)
   // 의자 312개: 앉고 서는 만큼 앞뒤로
   for(const c of chairs.values()){const a=c.user;let v=c.rest,y=c.ty
    if(a){const s=a.sit4||0,d=hypot((a.rx??a.x)-c.x,(a.ry??a.y)-c.z);if(c.mode==='in')v=ln(max(c.was,ln(c.was,c.pull,A6((1.05-d)/.4))),.02,A6(s/.8));else if(c.mode==='seat')v=.02+(c.pull??.28)*(1-A6((s-.1)/.75));else v=c.rest;y=0;a.seatPull6=v}
@@ -4748,7 +4764,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
  let K=null
  api.hands=(clock)=>{if(!F)return;K??=reachKit();for(const a of S.active){if(a.f!==F)continue;let c=null,k=0
    if(a.tuck6){c=a.tuck6.c;const g=a.tuck6.go;k=g?A6((clock-g+.05)/.38)*A6((g+1.55-clock)/.25):0}
-   const Q=a.party;if(Q&&Q.b===a&&a.state==='sit'&&a.sit4>.95&&Q.a.state==='toSeat'){const d=hypot(Q.a.rx-a.rx,Q.a.ry-a.ry);if(d<11&&d>1.4){const w=a.wave6||(a.wave6={t:clock}),u=A6((clock-w.t)/.45)*A6((d-1.4)/.8),H=1,b={drop:.44,pitch:.02,yaw:0},s=-1,r=K.pose(b,s,[s*(.30+.09*sin((clock-w.t)*7.5)),1.38,.10],[s*.12+.22*sin((clock-w.t)*7.5+.5),1,.05],a.build||1),z=-K.hipAt(b)[2],m=v=>[v[0],v[1],v[2]+z]
+   const Q=a.party;if(Q&&Q.b===a&&a.state==='sit'&&a.sit4>.95&&Q.a.state==='toSeat'){const d=hypot(Q.a.rx-a.rx,Q.a.ry-a.ry);if(d<6&&d>1.4&&!(a.wave6&&clock-a.wave6.t>2.6)){const w=a.wave6||(a.wave6={t:clock}),u=A6((clock-w.t)/.45)*A6((d-1.4)/.8)*A6((w.t+2.6-clock)/.5)/* 가까이 왔을 때 잠깐만. 전에는 먼 데서부터 내내 손을 들고 있었음 */,H=1,b={drop:.44,pitch:.02,yaw:0},s=-1,r=K.pose(b,s,[s*(.30+.09*sin((clock-w.t)*7.5)),1.38,.10],[s*.12+.22*sin((clock-w.t)*7.5+.5),1,.05],a.build||1),z=-K.hipAt(b)[2],m=v=>[v[0],v[1],v[2]+z]
     a.reach6=Object.assign(a.reach6||{},{k:u,grip:.05,side:s,...b,yaw:0,back:0,tip:m(r.tip),dir:r.dir,wrist:m(r.wrist),elbow:m(r.elbow),cut:0,bend:r.bend,other:{k:0},look:[Q.a.rx,1.5,Q.a.ry]});a.push6={wave:1};continue}}else if(a.wave6)a.wave6=null
    const wj=a.role==='server'&&!a.tuck6&&a.state==='clean'&&a.job?.wipe?a.job:null
    if(wj){const u=clock-wj.wipe,f=A6((u-.05)/.55)*A6((4.25-u)/.55),s=wj.seat,fx=sin(s[2]),fz=cos(s[2]),z=sin((u-.6)*5.2)*A6((u-.6)/.3)*A6((3.7-u)/.3),P=a.push6||(a.push6={}),e=.36+.035*sin(u*2.1),tip=K.toLocal([s[0]+fx*e+fz*z*.15,.762,s[1]+fz*e-fx*z*.15],a.rx,a.ry,a.ra,a.stature)
@@ -4761,6 +4777,12 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
    if(!P.b||clock-P.t>.04){const r=K.solve({tip,hand:w,W:a.build||1,want:[0,-.35,.94],two:two?T(-w):null});P.b={drop:min(.05,r.drop),pitch:min(two?.44:.40,r.pitch),yaw:two?0:max(-.3,min(.3,r.yaw))};P.s=r.side;P.d=r.dir;P.t=clock}
    const r=K.pose(P.b,P.s,tip,P.d,a.build||1),o=two?K.pose(P.b,-P.s,T(-w),[-P.d[0],P.d[1],P.d[2]],a.build||1):K.pose(P.b,-P.s,[-P.s*.30,1.0,.37],[P.s*.12,.12,.98],a.build||1);if(!two){const t=K.toWorld([-P.s*.30,1.0,.33],a.rx,a.ry,a.ra,H);a.tray8={k,M:off(at(t[0],t[1]+ground+.022,t[2],a.ra),[0,0,-.086])}} // 쟁반은 다른 손으로 받쳐 옆으로 비켜 듦(미는 팔이 쟁반을 안 뚫게)
    a.reach6=Object.assign(a.reach6||{},{k,grip:.45,side:P.s,...P.b,back:K.hipAt(P.b)[2],tip:r.tip,dir:r.dir,wrist:r.wrist,elbow:r.elbow,cut:r.cut,bend:r.bend,other:o?{k,side:-P.s,grip:.45,tip:o.tip,dir:o.dir,wrist:o.wrist,elbow:o.elbow}:{k:0},look:k>.5?[bx,.85,bz]:null})}}
+ // 포장마차에서 굽는 직원: 손님이 없을 때 철판 위로 몸을 숙이고 도구로 뒤집음(전에는 빈손으로 서 있음)
+ const GRILL6=/노을 마당|해돋이 마당/,toolOf=s=>({2573:'pick',2567:'ladle',2585:'ladle',2609:'ladle',2612:'ladle'})[s.id]||'tongs'/* 타코야끼 송곳 · 떡볶이·아이스크림·음료 국자 · 나머지 집게 */
+ function grill(){for(const s of F.shops){const c=s.cash;if(!c||s.food||!GRILL6.test(s.title))continue;const on=c.state==='ready'&&!c.goal&&!c.hands7&&!s.fifo.length;c.tool6=on?toolOf(s):null;if(c.state==='ready'&&!c.goal){const p=on?17:10;if(c.pose!==p)c.pose=p}}}
+ function tools(R,people,M,ROW6){for(let j=0;j<people.length;j++){const a=people[j];if(!a.tool6){a.toolK=0;continue}const k=j*ROW6+11*12;if(!R.sees(M[k+3],M[k+7],M[k+11]))continue
+   const D=[M[k+1],M[k+5],M[k+9]],e=hypot(...D)||1,y=[D[0]/e,D[1]/e-.75,D[2]/e],l=hypot(...y);for(let i=0;i<3;i++){y[i]/=l;D[i]/=e}let x=[cos(a.ra),0,-sin(a.ra)],d=x[0]*y[0]+x[2]*y[2];x=x.map((v,i)=>v-d*y[i]);const n=hypot(...x)||1;x=x.map(v=>v/n);const z=[x[1]*y[2]-x[2]*y[1],x[2]*y[0]-x[0]*y[2],x[0]*y[1]-x[1]*y[0]],o=new Float32Array(12);for(let r=0;r<3;r++){o[r*4]=x[r];o[r*4+1]=y[r];o[r*4+2]=z[r];o[r*4+3]=M[k+r*4+3]+D[r]*.095*(a.stature||1)+y[r]*.03-(r===1?.018:0)}
+   R.put([a.tool6],R.lod(a,.25,'lodT'),o)}}
  // ───── 셈 맞추기: 주문 = 주방 + 나간 것, 나간 것 = 먹는 중 + 반납
  api.check=()=>{const n={kitchen:0,plate:0,pass:0,hand:0,table:0,rack:0,pile:0,cart:0,tub:0};for(const m of meals)n[m.loc]++;const out=n.hand+n.table,back=n.rack+n.pile+n.cart+n.tub+L.washed
   let clash=0,held=0;for(const a of S.active)if(a.meal6){held++;if(a.meal6.a!==a)clash++}
@@ -5367,14 +5389,18 @@ function routing(n){
  // 영화관·마당 사람(packs/cinema6.js)은 정해진 때에 정해진 길로 옴: 그 앞길(1.6초 앞까지, path6)에 걸리면 먼저 옆으로 비켜 줌
  function giveWay(a){
    let L=null;const h=n.bin(a.x,a.y)
-   for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q)if(o.path6&&dsq(o.x-a.x,o.y-a.y)<.36)(L||=[]).push(o)}
+   for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const o of q)if(o.way6&&dsq(o.x-a.x,o.y-a.y)<.36)(L||=[]).push(o)}
    if(!L)return false
+   // 오는 길에서 옆으로 0.5 m 넘게 비켜 있으면 지나갈 때까지 그대로 섬. 아니면 길과 직각인 쪽으로 비킴(앞서 달아나면 계속 밀려감)
+   let near6=L[0],lat=9;for(const o of L){lat=Math.min(lat,Math.abs((a.x-o.x)*Math.cos(o.a)-(a.y-o.y)*Math.sin(o.a)));if(dsq(o.x-a.x,o.y-a.y)<dsq(near6.x-a.x,near6.y-a.y))near6=o}
+   if(lat>=.5)return true
    let best=0,w=0
    for(let i=0;i<16;i++){
      const u=i*TAU/16,s=Math.sin(u),c=Math.cos(u);let room=0
      for(let j=1;j<=5;j++){const x=a.x+s*.13*j,y=a.y+c*.13*j;if(!free(x,y,.265,-1))break
        let m=.5;for(const o of L)m=Math.min(m,dsq(o.x-x,o.y-y));room+=m
        if(j===1&&(crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,u))){room=0;break}}
+     if(room>0)room+=1.2*Math.abs(Math.sin(u-near6.a))
      if(room>0&&a.gave6!=null&&Math.cos(u-a.gave6)>.9)room+=.3
      if(room>best){best=room;w=u}
    }
@@ -5498,7 +5524,7 @@ function routing(n){
      a.a+=clamp(arc(Math.atan2(nextX-a.x,nextY-a.y)-a.a),-.74,.74)
      a.x=nextX;a.y=nextY;n.insert(a)
      a.frozen=0
-     if(a.exitChair>=0&&free(a.x,a.y,.273,-1)){a.exitChair=-1;a.chair=a.goal?.[3]??-1/* 다음 갈 곳도 의자면 그 의자로 */}
+     if(a.exitChair>=0&&free(a.x,a.y,.273,-1)&&(ids[grid(a.x,a.y)]>=0||nearest(a.x,a.y,1.25,-1,.25)>=0)/* 의자 등 뒤 틈처럼 몸은 들어가도 길이 끊긴 데서는 아직 '의자에서 나오는 중' */){a.exitChair=-1;a.chair=a.goal?.[3]??-1/* 다음 갈 곳도 의자면 그 의자로 */}
    }else a.frozen+=STEP
    return dsq(a.x-g[0],a.y-g[1])<1e-9
  }
@@ -5618,6 +5644,18 @@ function createParty29(f,count,make,seed,kids=false){
  const angles=[0,.40,-.40,.82,-.82,1.27,-1.27,1.66,-1.66,2.12,-2.12,2.68,-2.68,PI]
  const positions=[0,1,-1,2],styles=['couple','friends','family','friends','couple','family','friends']
  const anchors=f.p.look||[],dest=f.p.walk||[]
+ // 한 사람 폭의 막다른 틈(벽과 식탁 의자 사이 등): 일행이 어슬렁 들어가 서면 안쪽 자리에서 나오는 사람이 갇힘(7층 30초 갇힘) → 일행은 안 들어감
+ const dead=new Uint8Array(N);{
+  const near6=new Uint8Array(N),stack=[],seen=new Uint8Array(N)
+  for(let i=0;i<N;i++)if(free(X[i],Y[i],.5)){near6[i]=1;stack.push(i)}
+  // 두 사람이 비킬 수 있는 넓은 칸 바로 옆 칸은 어귀로 봄
+  let L=stack.slice();for(let k=0;k<1;k++){const next=[];for(const u of L)for(let e=u*8;e<u*8+n.deg[u];e++){const v=n.links[e];if(!near6[v]){near6[v]=2;next.push(v)}}L=next}
+  for(let i=0;i<N;i++){if(near6[i]||seen[i])continue
+   const part=[i],mouth=[];seen[i]=1
+   for(let h=0;h<part.length;h++)for(let e=part[h]*8;e<part[h]*8+n.deg[part[h]];e++){const v=n.links[e];if(near6[v])mouth.push(v);else if(!seen[v]){seen[v]=1;part.push(v)}}
+   if(mouth.every(v=>sq(X[v]-X[mouth[0]],Y[v]-Y[mouth[0]])<1.7))for(const v of part)dead[v]=1}
+ }
+ const quiet=f.p.quiet6,hush=(x,y)=>dead[n.ids[n.grid(x,y)]]===1||!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
  // 전원이 한쪽 벽에 몰리지 않게 최대 4자리의 가로와 세로를 모두 시도한다.
  function spawn(size,kind){
    const id=groups.length+1
@@ -5629,7 +5667,7 @@ function createParty29(f,count,make,seed,kids=false){
      for(let k=0;k<size;k++){
        const d=(kind==='couple'?.61:.685)*positions[k],z=file?-.69*k:0
        const u=x+s*z+(file?0:c*d),v=y+c*z-(file?0:s*d)
-       if(!free(u,v,.323)||f.p.quiet6?.some(q=>u>q[0]-.3&&u<q[2]+.3&&v>q[1]-.3&&v<q[3]+.3)||f.p.keep6?.some(q=>sq(q[0]-u,q[1]-v)<.85)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
+       if(!free(u,v,.323)||hush(u,v)||f.p.quiet6?.some(q=>u>q[0]-.3&&u<q[2]+.3&&v>q[1]-.3&&v<q[3]+.3)||f.p.keep6?.some(q=>sq(q[0]-u,q[1]-v)<.85)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
        points.push([u,v,yaw,-1])
      }
      if(!ok)continue
@@ -5662,7 +5700,6 @@ function createParty29(f,count,make,seed,kids=false){
    left-=size
  }
  // 벽, 움직이는 의자, 가구 틈. 매대 양쪽의 다른 통로를 지름길로 쓰지 않는다.
- const quiet=f.p.quiet6,hush=(x,y)=>!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
  function surface(x,y,r){return !hush(x,y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,r)}
  function safe(a,x,y,dx,dy){
    if(!surface(x,y,.264)||!free(x-.5*dx,y-.5*dy,.259))return false
@@ -5846,12 +5883,15 @@ function createParty29(f,count,make,seed,kids=false){
  // 영화관·마당 사람(packs/cinema6.js)은 정해진 때에 정해진 길로 옴. 그 앞길(1.6초 앞까지, path6)에 서 있으면 옆으로 비켜 줌
  function giveWay(a){
    let L=null;const h=bin(a.x,a.y)
-   for(let b=h-90;b<=h+90;b+=90)for(let k=b-1;k<=b+1;k++){const row=bins[k];if(row)for(const o of row)if(o.path6&&sq(o.x-a.x,o.y-a.y)<.42)(L||=[]).push(o)}
+   for(let b=h-90;b<=h+90;b+=90)for(let k=b-1;k<=b+1;k++){const row=bins[k];if(row)for(const o of row)if(o.way6&&sq(o.x-a.x,o.y-a.y)<.42)(L||=[]).push(o)}
    if(!L)return
+   let near6=L[0],lat=9;for(const o of L){lat=min(lat,abs((a.x-o.x)*cos(o.a)-(a.y-o.y)*sin(o.a)));if(sq(o.x-a.x,o.y-a.y)<sq(near6.x-a.x,near6.y-a.y))near6=o}
+   if(lat>=.5){a.gave29=frame;return}// 옆으로 비켜 있으면 지나갈 때까지 섬
    let best=-1,w=0
    for(let k=0;k<16;k++){
      const q=k*PI/8,s=sin(q),c=cos(q);let room=0
      for(let j=1;j<=5;j++){const x=a.x+s*.15*j,y=a.y+c*.15*j;if(!surface(x,y,.265))break;let m=.5;for(const o of L)m=min(m,sq(o.x-x,o.y-y));room+=m;if(j===1&&!safe(a,x,y,s*.15,c*.15)){room=-1;break}}
+     if(room>0)room+=1.2*abs(sin(q-near6.a))
      if(room>0&&a.gave29>frame-6&&cos(q-a.escape29)>.9)room+=.3// 비키던 쪽으로 마저
      if(room>best){best=room;w=q}
    }
