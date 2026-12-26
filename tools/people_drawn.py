@@ -4,18 +4,19 @@
 import sys,json,time,os,base64,gzip
 from playwright.sync_api import sync_playwright
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE')
-JS='''async([key,ground])=>{const T=THREE,X0=255,Z0=-68,U=.05,W=1800,H=2120,lo=new Uint8Array(W*H).fill(255),hi=new Uint8Array(W*H),q=window.B5,A=.1,B=1.6
+JS='''async([key,ground])=>{const T=THREE,X0=255,Z0=-68,U=.05,W=1800,H=2120,lo=new Uint8Array(W*H).fill(255),hi=new Uint8Array(W*H),who=new Uint8Array(W*H),list=[],q=window.B5,A=.1,B=1.6
  const root=q.C?.scene||q.scene||S;let n=0,meshes=0,skip={};const M=new T.Matrix4(),I=new T.Matrix4(),v=new T.Vector3(),names={}
  const vis=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true}
  // 지하 층은 화면에 그릴 때 쓰는 장면이 따로 있어, 한 번 다시 그리게 하고 그때 그려진 장면을 모두 봄
  const roots=[root];if(/^B/.test(key)){roots.length=0;const own=R.render,got=new Set();R.render=function(s,c){got.add(s);return own.call(this,s,c)};for(let i=0;i<4;i++){window.B5?.resize?.();dirty=true;await new Promise(r=>setTimeout(r,900))}delete R.render;if(R.render!==own)R.render=own;for(const s of got)if(s!==S)roots.push(s)}else if(root!==S)roots.push(S)
  const seen=new Set(),kinds=roots.map(r=>[r.name||r.type,r.children.length])
  // 층 도면 틀(root)이 260,18 만큼 옮겨져 있을 수 있어 세상 좌표로 봄
- const put=(x,y,z)=>{const i=Math.floor((x-X0)/U),j=Math.floor((z-Z0)/U);if(i<0||j<0||i>=W||j>=H)return;const k=j*W+i,c=Math.max(0,Math.min(250,Math.round(y*100)));if(c<lo[k])lo[k]=c;if(c>hi[k])hi[k]=c}
+ const put=(x,y,z)=>{const i=Math.floor((x-X0)/U),j=Math.floor((z-Z0)/U);if(i<0||j<0||i>=W||j>=H)return;const k=j*W+i,c=Math.max(0,Math.min(250,Math.round(y*100)));if(c<lo[k])lo[k]=c;if(c>hi[k])hi[k]=c;who[k]=Math.min(255,list.length)}
  const cut=(P,h,s)=>{const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],u=(a[1]-h)*s,w=(b[1]-h)*s;if(u>=0)o.push(a);if(u>=0!==w>=0){const t=u/(u-w);o.push([a[0]+(b[0]-a[0])*t,h,a[2]+(b[2]-a[2])*t])}}return o}
  for(const R0 of roots)R0.traverse(o=>{if(!o.isMesh||seen.has(o)||!vis(o))return;seen.add(o);const g=o.geometry,P=g.attributes.position;if(!P)return
   const mats=[].concat(o.material);if(mats.every(m=>!m||m.visible===false||m.transparent&&m.opacity<.03||m.blending===T.AdditiveBlending))return
   const nm=(o.name||mats[0]?.name||'').slice(0,40);if(/shadow|그림자|ao|하늘|sky/i.test(nm))return
+  {let g0='';for(let p=o;p;p=p.parent)g0+=(p.name||p.type)+'<';list.push(nm+'|'+mats.map(m=>m.type+(m.transparent?' 투명'+m.opacity:'')+(m.userData?.glass26?' 유리':'')).join('+')+'|'+(o.isInstancedMesh?'x'+o.count:'')+'|'+g0.slice(0,90))}
   o.updateMatrixWorld();const ix=g.index,c=ix?ix.count:P.count,k=o.isInstancedMesh?o.count:1;meshes++
   g.computeBoundingBox();const bb=new T.Box3()
   for(let e=0;e<k;e++){M.copy(o.matrixWorld);if(o.isInstancedMesh){o.getMatrixAt(e,I);M.multiply(I)}bb.copy(g.boundingBox).applyMatrix4(M);if(bb.max.y<ground+A||bb.min.y>ground+B||bb.max.x<X0||bb.min.x>X0+W*U||bb.max.z<Z0||bb.min.z>Z0+H*U)continue
@@ -26,9 +27,9 @@ JS='''async([key,ground])=>{const T=THREE,X0=255,Z0=-68,U=.05,W=1800,H=2120,lo=n
      const x0=Math.floor((Math.min(a[0],b[0],c[0])-X0)/U),x1=Math.floor((Math.max(a[0],b[0],c[0])-X0)/U),z0=Math.floor((Math.min(a[2],b[2],c[2])-Z0)/U),z1=Math.floor((Math.max(a[2],b[2],c[2])-Z0)/U)
      for(let z=z0;z<=z1;z++)for(let x=x0;x<=x1;x++){const px=X0+(x+.5)*U,pz=Z0+(z+.5)*U,r=((px-a[0])*(c[2]-a[2])-(c[0]-a[0])*(pz-a[2]))/D,s=((b[0]-a[0])*(pz-a[2])-(px-a[0])*(b[2]-a[2]))/D;if(r>=0&&s>=0&&r+s<=1)put(px,a[1]+r*(b[1]-a[1])+s*(c[1]-a[1]),pz)}}
    }}})
- const cat=new Uint8Array(W*H*2);cat.set(lo);cat.set(hi,W*H);const gz=new Uint8Array(await new Response(new Blob([cat]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let s='';for(let i=0;i<gz.length;i+=8192)s+=String.fromCharCode(...gz.subarray(i,i+8192))
+ const cat=new Uint8Array(W*H*3);cat.set(lo);cat.set(hi,W*H);cat.set(who,W*H*2);const gz=new Uint8Array(await new Response(new Blob([cat]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let s='';for(let i=0;i<gz.length;i+=8192)s+=String.fromCharCode(...gz.subarray(i,i+8192))
  const stalls=(q.C?.stalls26||[]).map(s=>({id:s.id,sex:s.sex,rect:s.rect,h:s.h}))
- return {b:btoa(s),n,meshes,names:Object.entries(names).sort((a,b)=>b[1]-a[1]).slice(0,40),stalls,rootAt:kinds}}'''
+ return {b:btoa(s),list,n,meshes,names:Object.entries(names).sort((a,b)=>b[1]-a[1]).slice(0,40),stalls,rootAt:kinds}}'''
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for fl in sys.argv[2:]:
