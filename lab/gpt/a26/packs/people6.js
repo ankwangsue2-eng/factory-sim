@@ -902,7 +902,7 @@ function createRig(){
    if(serving)anchor=v(.094,hipY+.116,.33)
    if(exch){
      let u=a.target[0]-a.rx,w=a.target[1]-a.ry
-     let target=v((co*u-si*w)/H,(a.target[2]+(tray?.039:bag?.135:card?.030:0))/H,(si*u+co*w)/H)
+     let target=v((co*u-si*w)/H,(a.target[2]+(tray?.039:bag?.105:card?.030:0))/H,(si*u+co*w)/H)
      anchor=mix(anchor,target,smooth(0,1,blend))
    }
    const owner=serving?phase<.81:received===(phase>=.5)
@@ -1202,6 +1202,9 @@ void main(){
  #endif
  #ifdef NOTRAY
  if(id==13.||id==22.||id==23.||(id==14.||id==15.)&&(prop==1.||meal)){gl_Position=vec4(2.,2.,2.,1.);return;}
+ #endif
+ #ifdef NOSERVE
+ if(id==14.&&prop==4.){gl_Position=vec4(2.,2.,2.,1.);return;}
  #endif
  bool hidden=(id==11.&&style!=2.&&style!=5.)||(id==12.&&pants.w==0.&&uni==0.&&seated<=.0001)||(id==19.&&style==7.)||
   (id==13.&&prop!=1.&&!tote&&!meal)||(id==14.&&prop!=1.&&prop<4.)||(id==15.&&prop!=3.&&prop!=6.)||
@@ -2588,7 +2591,7 @@ void main(){
  const pv=vertexPerson.replaceAll('/ROWS','/float(textureSize(bones,0).y)');0&&vertexPerson.replace('uniform vec4 wardrobe[200];','uniform highp sampler2D ward;').replace('/40.)','/'+W+'.)').replace('int i=int(row+.5)*5;','int i=int(row+.5);').replace(/wardrobe\[i(?:\+(\d))?\]/g,(m,k)=>'texelFetch(ward,ivec2('+(k||0)+',i),0)')
  const sw=(s,a,b)=>{if(!s.includes(a))console.warn('staff6: 엔진 셰이더가 바뀜',a);return s.replace(a,b)}
  const own6=code=>[['(id==15.&&prop!=3.&&prop!=6.)','(id==15.&&prop!=3.)'],['id==23.||(id==15.&&prop==6.)','id==23.'],['p.xz*=vec2(1.38,1.72);','p*=vec3(1.38,7.,1.72);'],['(abs(p.x)<.032&&abs(p.z)<.065)?vec3(.29,.47,.57)','part.z>.5?vec3(.66,.78,.88)']].reduce((s,[a,b])=>sw(s,a,b),code)
- const pm=[0,1,2].map(i=>{const m=old.mesh.material[i].clone();m.vertexShader=pv;m.defines.ROWS=W.toFixed(1);if(typeof PROPS6_DATA!=='undefined')m.defines.NOTOTE=1;if(NOTRAY6)m.defines.NOTRAY=1;m.uniforms={marks:old.mesh.material[0].uniforms.marks,bones,wear:{value:ward},block:{value:0}};m.vertexShader=own6(m.vertexShader);return m})
+ const pm=[0,1,2].map(i=>{const m=old.mesh.material[i].clone();m.vertexShader=pv;m.defines.ROWS=W.toFixed(1);if(typeof PROPS6_DATA!=='undefined')m.defines.NOTOTE=1;if(NOTRAY6)m.defines.NOTRAY=1;if(NOTRAY6===2)m.defines.NOSERVE=1;m.uniforms={marks:old.mesh.material[0].uniforms.marks,bones,wear:{value:ward},block:{value:0}};m.vertexShader=own6(m.vertexShader);return m})
  const props=new T.InstancedMesh(raw,pm,W),pc=[0,0,0];props.frustumCulled=false;props.name='props';props.onBeforeRender=(r,s,c,g,m,q)=>{props.count=pc[q.materialIndex]};group.add(props)
  const sg6=new T.BufferGeometry();for(const k in raw.attributes)sg6.setAttribute(k,raw.attributes[k]);sg6.setIndex(si);const sm6=pm[2].clone();sm6.uniforms={...pm[0].uniforms,block:{value:0}};sm6.depthWrite=false;const shade6=new T.InstancedMesh(sg6,sm6,W);shade6.frustumCulled=false;shade6.renderOrder=-1;shade6.name='발밑 그림자';group.add(shade6)
  const M={},far6=[null,null,null,{n:0,parts:[]},{n:0,parts:[]}],IDS=Object.keys(D.models).filter(i=>!cfg.only||cfg.only.includes(i));let ready=false,ease=1
@@ -4762,6 +4765,54 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
   let clash=0,held=0;for(const a of S.active)if(a.meal6){held++;if(a.meal6.a!==a)clash++}
   const list=[...chairs.values()];let over=0,deep=0;for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const p=list[i],q=list[j],f=(c)=>c.off??c.rest,x=p.x+p.back[0]*f(p),z=p.z+p.back[1]*f(p),X=q.x+q.back[0]*f(q),Z=q.z+q.back[1]*f(q);if(hypot(x-X,z-Z)>.7)continue;if(sat(x,z,p.a+p.yaw,p.w/2,p.d/2,X,Z,{c:cos(q.a+q.yaw),s:sin(q.a+q.yaw),u:q.w/2,v:q.d/2}))over++}
   return {...n,...L,out,back,ok:L.ordered===n.kitchen+n.plate+n.pass+L.served+L.seeded&&L.served+L.seeded===out+L.returned&&L.returned===back&&!clash&&!L.lost,chairOver:over}}
+ return api
+}
+
+
+// 위층 식당(7층·11층·14층·16층)의 음식 그리기: 가게마다 다른 음식, 쟁반·컵·숟가락은 푸드홀과 같은 자료(FOODS6_DATA).
+// 사람이 하는 일(sim.js)은 바꾸지 않고, 그 상태를 읽어 물건만 그림: 직원이 나름 → 식탁에 놓음 → 먹을수록 줄어듦 → 떠난 자리에 남은 그릇 → 직원이 치움.
+// 지하 1층 푸드홀은 foodhall.js 가 따로 맡음(주문부터 반납까지 장부가 있음). 여기 음식 이름은 간판(retail/매장_브랜드표.md)에 맞춤.
+const TABLE6={'7F-01':['naengmyeon'],'7F-02':['sushi'],'7F-03':['dimsum'],'7F-05':['ramen'],'7F-08':['bibimbap'],'7F-29':['pasta'],'7F-32':['sotbap'],'7F-34':['grill'],'7F-35':['pizza','pizza','pasta'],'7F-39':['cake'],
+ '아트 카페':['cake'],'직원 식당':['gomtang','bibimbap','donkatsu','jajang'],R:['pasta','grill','sushi'],C:['cake'],B:['cake','pizza']},HOT6=/ramen|dimsum|pasta|sotbap|gomtang|jajang|kalguksu/
+function createTable6({ground=0}={}){
+ const {sin,cos,min,max,hypot,floor,PI}=Math,A6=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u)},ln=(a,b,t)=>a+(b-a)*t
+ const at=(x,y,z,a=0,o=new Float32Array(12))=>{const c=cos(a),s=sin(a);o[0]=c;o[1]=0;o[2]=s;o[3]=x;o[4]=0;o[5]=1;o[6]=0;o[7]=y;o[8]=-s;o[9]=0;o[10]=c;o[11]=z;return o}
+ const bone=(M,k,p,o=new Float32Array(12))=>{for(let c=0;c<3;c++){const l=hypot(M[k+c],M[k+4+c],M[k+8+c])||1;for(let r=0;r<3;r++)o[r*4+c]=M[k+r*4+c]/l}for(let r=0;r<3;r++)o[r*4+3]=M[k+r*4+3]+o[r*4]*p[0]+o[r*4+1]*p[1]+o[r*4+2]*p[2];return o}
+ const off=(M,p,o=new Float32Array(12))=>{o.set(M);for(let r=0;r<3;r++)o[r*4+3]=M[r*4+3]+M[r*4]*p[0]+M[r*4+1]*p[1]+M[r*4+2]*p[2];return o}
+ const blend=(A,B,t,lift=0)=>{if(t<=0)return A;if(t>=1)return B;const o=new Float32Array(12);for(let i=0;i<12;i++)o[i]=ln(A[i],B[i],t);for(let c=0;c<3;c++){const l=hypot(o[c],o[4+c],o[8+c])||1;o[c]/=l;o[4+c]/=l;o[8+c]/=l}o[7]+=lift*sin(PI*t);return o}
+ const seatAt=(q,y)=>at(q[0]+.415*sin(q[2]),y+ground,q[1]+.415*cos(q[2]),q[2]),left=new Map(),D6=[-.043,.019,.074],size=.43
+ const shopOf=a=>{if(a.slot?.shop)return a.slot.shop;const s=a.s?.food?a.s:a.eatery6;if(s)return s;let b=null,bd=1e9;for(const o of a.f?.shops||[])if(o.food){const d=hypot(o.counter[0]-a.x,o.counter[1]-a.y);if(d<bd){bd=d;b=o}}return b}
+ function meal(a){const s=shopOf(a),k=TABLE6[s?.title]||['bibimbap'];return {dish:k[(a.id*7+(stamp++)*3)%k.length],id:a.id,amt:1,water:1,tray:!s?.table,t0:0}}let stamp=0
+ const hold=a=>a.food8||(a.food8=meal(a))
+ const api={mess:left,last:null,sim:null}
+ // 앉은 손님·나르는 직원의 그릇을 관절에서 읽은 자리에
+ api.draw=(R,people,M,clock,ROW=288)=>{if(!R.ready)return R.end();const I=R.items;api.last=R.stats
+  const DISH=(k,amt)=>{const n='dish_'+k;if(!I[n]?.stages)return n;const s=amt>.83?0:amt>.5?1:amt>.16?2:3;return s?n+'_'+s:n}
+  function full(m,B,cup,spoon,extra=true){if(!R.sees(B[3],B[7],B[11]))return;const l=R.lod(m,size),n=DISH(m.dish,m.amt),d=I[n];R.put(m.tray?['tray',n]:[n],l,m.tray?B:off(B,[0,-.0175,0]),m.amt,d.deep||0,d.narrow||1,m.fin||0)
+   if(extra){const c=m.tray?0:-.0175;R.put(['cup'],l,cup||off(B,[I.cup.at[0],I.cup.at[1]+c,I.cup.at[2]]),1,0,1,m.water);R.put(['spoon'],l,spoon||off(B,[I.spoon.at[0]+(m.tray?0:.085),I.spoon.at[1]+c,I.spoon.at[2]-(m.tray?0:.10)]))}
+   const hot=HOT6.test(m.dish)&&m.t0?1-(clock-m.t0)/90:0;if(l<2&&hot>.05&&m.amt>.3)for(let i=0;i<3;i++){const f=(clock*.38+i*.333+m.id*.37)%1,X=off(B,[D6[0]+.02*sin(f*5+m.id+i*3),D6[1]+.05+f*.12,D6[2]]),z=.8+f,o=at(X[3],X[7],X[11],R.right);for(const c of [0,4,8,1,5,9])o[c]*=z;R.put(['steam'],l,o,.9*sin(PI*f)*hot)}}
+  for(let j=0;j<people.length;j++){const a=people[j],k=j*ROW,pr=a.draw?.prop||0
+   if(a.role==='guest'){
+    if(a.state==='eat'&&a.slot?.q&&a.chair>=0){const m=hold(a),q=a.slot.q
+     if(m.since!==a.since){m.since=a.since;m.from=a.since<0?.4+.6*((a.id*37%100)/100):m.amt;m.at=clock;m.t0=a.since<0?0:clock;m.water=min(m.water,.4+.6*m.from);m.end=max(20,a.due-clock)}
+     const u=min(1,(clock-m.at)/m.end);m.amt=max(m.dish==='cake'?.0:.06,m.from*(1-u*.97));m.water=min(m.water,ln(1,.25,u));if(pr===6||pr===5)m.pt??=clock;else m.pt=null
+     let E=seatAt(q,.744);if(m.tray&&m.at===m.set0){}if(m.tray&&clock-m.at<.5&&a.since>=0)E=blend(bone(M,k+16*12,[0,-.008,-.086]),E,A6((clock-m.at)/.45))
+     let cup=null,spoon=null;if(pr===5)cup=blend(off(E,[I.cup.at[0],I.cup.at[1]-(m.tray?0:.0175),I.cup.at[2]]),bone(M,k+17*12,[0,0,0]),1)
+     if(pr===6){const w=bone(M,k+18*12,[0,0,0]);spoon=new Float32Array(12);for(let r=0;r<3;r++){spoon[r*4]=w[r*4+2];spoon[r*4+1]=w[r*4+1];spoon[r*4+2]=-w[r*4];spoon[r*4+3]=w[r*4+3]-w[r*4+2]*.144}}
+     full(m,E,cup,spoon);a.last8q=q;left.delete(q);continue}
+    if((a.state==='billWait'||a.state==='returnWait'&&pr!==1)&&a.food8&&a.slot?.q){a.food8.fin=1;full(a.food8,seatAt(a.slot.q,.744));continue}
+    if(pr===1){const m=hold(a);full(m,bone(M,k+16*12,[0,-.008,-.086]));continue}
+   }else if(a.state==='serve'&&(a.ticket||a.job)){// 식탁에 내려놓기
+    const L=a.ticket?[a.ticket,...(a.ticket.more||[])].map(t=>t.a):[],h=A6(((a.handover||0)-.42)/.34);if(!L.length){const g=a.job?.seat;if(g){const m=a.food8||(a.food8=meal(a));full({...m,tray:false},blend(bone(M,k+16*12,[0,.02,-.086]),seatAt(g,.744),h),null,null,false)}continue}
+    L.forEach((g,i)=>{const q=g.slot?.q;if(!q)return;const m=hold(g);full(m,blend(bone(M,k+16*12,[i*.05,.02+i*.03,-.086]),seatAt(q,.744),h,.03))});a.food8=null;continue
+   }else if(pr===1){const g=a.ticket?.a,m=g&&g.state==='menu'?hold(g):a.food8||(a.food8=meal(a));full(m.tray?m:{...m,tray:true},bone(M,k+16*12,[0,-.008,-.086]));continue}
+   if(a.food8&&a.role==='guest'&&a.state!=='menu'&&!a.tray){// 자리를 뜸: 그릇이 식탁에 남음
+    if(a.last8q&&!a.food8.tray)left.set(a.last8q,{m:Object.assign(a.food8,{fin:1}),t:clock,f:a.f});a.food8=null;a.last8q=null}
+   if(a.role!=='guest'&&!pr&&a.food8)a.food8=null
+   if(a.state==='clean'&&a.job?.seat){const r=left.get(a.job.seat);if(r&&!r.go)r.go=clock}
+  }
+  for(const [q,r] of left){if(clock-r.t>80||r.go&&clock-r.go>1.6||r.t>clock){left.delete(q);continue}full(r.m,seatAt(q,.744))}
+  return R.end()}
  return api
 }
 
@@ -6991,13 +7042,14 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
 // 움직임 계산(simulation) → 그림 부품(batch: 안에서 관절 계산을 부름) 을 잇는 곳. batch 는 makeBatch 로 바꿔 끼움. 규격은 render.js.
 let NOTRAY6=false
 function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=121921,ground=0,lift=null,bodies=null,linear=false,touchData=null,props=null,floorName=null,foods=null,family=false,kids=false}={}){
- NOTRAY6=!!foods
+ NOTRAY6=foods?Object.keys(P.floors)[0]==='B1'?1:2:0 // 1 = 푸드홀(foodhall.js) · 2 = 위층 식당(table6.js): 몸에 붙은 쟁반·달걀 접시를 안 그림
  LINEAR6=linear
  let view=null,loose=null,moments=null
  const keyF=Object.keys(P.floors)[0],store=P.floors[keyF].gear&&touchData&&props?createStore6(P.floors[keyF],{ground,floor:floorName}):null // 계산대·카트·기계(지하 1층)
  const touch=touchData?createTouch(touchData,{onMove:(s,w,q)=>{store?.X.moved(s,w,q);view?.move(s,w,q)}}):null,can=s=>!!view&&view.can(s)
  const carry=props?(a,bag)=>carry6(a,{floor:floorName,bag,female:(bodies||[])[a.face6]==='F',ground}):null
- const hall=foods?createFoodhall(D,P,{ground,female:a=>(bodies||[])[a.face6]==='F'}):null
+ const table=foods&&keyF!=='B1'?createTable6({ground}):null
+ const hall=foods&&!table?createFoodhall(D,P,{ground,female:a=>(bodies||[])[a.face6]==='F'}):null
  let floor=Object.keys(P.floors)[0],sim,publicList=[],more={visible:0}
  const batch=makeBatch(T,cap),limit=batch.cap||batch.max||40
  // 모양 단계는 화면에 보이는 크기로만 고른다(들어갈 때·나올 때 문턱이 달라 경계에서 안 깜빡임).
@@ -7082,7 +7134,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    finally{if(lobbyPlayer)GROUND6=oldGround}
    if(props){const px=ortho?focal:(ordered[0]?.screenHeight||100)/1.72,seen6=(x,y,z,r)=>{test.center.set(x,y,z);const k=test.radius;test.radius=r;const v=frustum.intersectsSphere(test);test.radius=k;return v},free=store||sim.ways?.moving?[...(store?.moving.list(seen6)||[]),...(sim.ways?.moving?.list(seen6)||[])]:null
      const q=props.update(ordered,batch.matrices,sim.clock,{hide:ordered[0]?.screenHeight<24?5:2.2,free,px});view?.doors?.();{const w=sim.ways?.view||sim.ways?.game(floor);if(w){w.update();info.calls+=w.stats.calls;info.triangles+=w.stats.triangles}}view?.px?.(px);if(store){store.X.palms(ordered,batch.matrices);view?.update(px<18?store.held||[]:(store.held||[]).concat(store.X.goods(props.slots,ordered)))}if(view?.stats){info.triangles+=view.stats.triangles;info.calls+=view.stats.calls}info.triangles+=q.triangles;info.calls+=q.calls;info.props=q.props}
-   if(hall){foods.begin(focal,projection);const q=hall.draw(foods,ordered,batch.matrices,sim.clock,ROW);info.triangles+=q.triangles;info.calls+=q.calls;info.foods=q.props}
+   if(hall||table){foods.begin(focal,projection);const q=(hall||table).draw(foods,ordered,batch.matrices,sim.clock,ROW);info.triangles+=q.triangles;info.calls+=q.calls;info.foods=q.props}
    const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset
    renderer.autoClear=false;renderer.info.autoReset=false
    renderer.render(scene,camera)
@@ -7102,7 +7154,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const life=G.Life20,flags=new URLSearchParams(location.search)
  if(!life||life.engine6||flags.get('people')!=='1')return
  const rooms=new Map(),CAP=CAP6
- let live=null,off=false
+ let live=null,off=false,food=null
  function fail(e){off=true;clear();console.warn('[사람] 껐습니다:',e&&e.stack||e)}// 사람만 꺼지고 백화점은 그대로
  // 게임의 진짜 승강기 칸: 이 층에서 문이 얼마나 열렸나 · 부르기
  function cars(key){
@@ -7111,7 +7163,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
   return {open:id=>car(id)?.bays?.[at]?.open||0,call:id=>{const c=car(id);if(c?.call&&!(c.bays?.[at]?.open>0))c.call(at)}}
  }
  // 층을 떠나면 사람 것을 모두 버림(사람 없는 층·거리로 나갈 때도)
- function clear(){live=null;for(const [k,old] of rooms){rooms.delete(k);try{old.dispose()}catch(e){console.warn('[사람] 치우기',e)}}}
+ function clear(){live=food=null;for(const [k,old] of rooms){rooms.delete(k);try{old.dispose()}catch(e){console.warn('[사람] 치우기',e)}}}
  // 가족 일곱(&family=1): 가족 몸을 보통 몸 뒤에 한 번만 이어 붙임(앞 자료 길이를 3바이트 단위로 맞춰 자리 번호를 옮김)
  function family(){
   const D=G.STAFF6_DATA,F=G.STAFF6_FAMILY;if(flags.get('family')!=='1'||!D||!(F||D.family))return false;if(D.family)return true
@@ -7120,6 +7172,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
   D.bin+=F.bin;for(const k in F.models){for(const l of F.models[k].lods)for(const b in l.b)l.b[b][0]+=at;D.models[k]=F.models[k]}
   D.family=true;G.STAFF6_FAMILY=null;return true
  }
+ const eats=q=>!!q?.F.counters.some(c=>c.food&&!c.takeout)
  function open(key){
   const plan=G.PEOPLE_FLOOR?.[key];if(!plan)return null
   // 자리표는 베껴서 씀: 엔진이 자리마다 임자(owner)를 적어 두어, 원본에 적으면 층을 떠나도 앞 층 사람 전부가 붙잡혀 있고 다시 왔을 때 그 자리가 찬 것으로 보임
@@ -7130,7 +7183,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
   const want=Math.round(Number(flags.get('n'))||q.guests||320),guests=Math.max(1,Math.min(CAP-staff-(kin?6:0),want))
   const M=G.STAFF6_DATA?.models||{},sex=Object.keys(M).filter(k=>M[k].sex&&!M[k].kid),folk=sex.length?sex.map(k=>[k,M[k].sex]):[['brand','F'],['desk','F'],['office','M']]
   G.Upper26?.select(q.F.upper)
-  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{family:kin,kids:flags.get('kids')==='1',cap:CAP,ground:q.ground,linear:key!=='B1'&&key!=='B2',floorName:key,touchData:flags.get('touch')==='0'?null:G.PEOPLE_TOUCH?.[key]||null,props:G.PROPS6_DATA?createProps6(T,G.PROPS6_DATA):null,foods:key==='B1'&&G.FOODS6_DATA&&flags.get('food')!=='0'?createFoods6(T,G.FOODS6_DATA,{linear:key!=='B1'}):null,lift:cars(key),bodies:folk.map(v=>v[1]),makeBatch:G.PEOPLE_BATCH||(G.STAFF6_DATA&&flags.get('body')!=='old'?(T,cap)=>staffBatch(T,{near:nearBody,max:cap,retail:!!q.F.retail,budget:15e4,tex:512,pick:a=>a.role==='guest'?folk[a.face6]?.[0]:crew(a)}):personBatch)})
+  e=createEngine(T,{[key]:q.D},{...q.P,floors:{[key]:q.F}},guests,{family:kin,kids:flags.get('kids')==='1',cap:CAP,ground:q.ground,linear:key!=='B1'&&key!=='B2',floorName:key,touchData:flags.get('touch')==='0'?null:G.PEOPLE_TOUCH?.[key]||null,props:G.PROPS6_DATA?createProps6(T,G.PROPS6_DATA):null,foods:(key==='B1'||eats(q))&&G.FOODS6_DATA&&flags.get('food')!=='0'?createFoods6(T,G.FOODS6_DATA,{linear:key!=='B1'}):null,lift:cars(key),bodies:folk.map(v=>v[1]),makeBatch:G.PEOPLE_BATCH||(G.STAFF6_DATA&&flags.get('body')!=='old'?(T,cap)=>staffBatch(T,{near:nearBody,max:cap,retail:!!q.F.retail,budget:15e4,tex:512,pick:a=>a.role==='guest'?folk[a.face6]?.[0]:crew(a)}):personBatch)})
   e.key=key;Promise.all([e.api.ready,e.loaded]).then(()=>{e.on=true},fail)
   rooms.set(key,e);return e
  }
@@ -7146,12 +7199,15 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
   return L.length?L[a.id%L.length]:null
  }
  life.engine6=true
- life.onFloor=key=>{clear();if(off||!key)return;try{live=open(key)}catch(e){fail(e)}}
+ // 앉아서 먹는 위층(7층·11층·14층·16층)만 음식 자료를 그때 받음(지하 1층은 층 묶음에 들어 있음)
+ life.onFloor=key=>{clear();if(off||!key)return;const go=()=>{try{live=open(key)}catch(e){fail(e)}}
+  if(key==='B1'||G.FOODS6_DATA||flags.get('food')==='0'||!eats(G.PEOPLE_FLOOR?.[key]))return go()
+  const t=food=Loader18.load('people-food').catch(e=>console.warn('[사람] 음식 자료',e)).then(()=>{if(food===t){food=null;go()}})}
  life.advance=dt=>{if(!live?.on||!(dt>0))return;try{if(!live.wired&&G.B5?.level===live.key&&G.B5.resize){const upper=G.PEOPLE_FLOOR[live.key].F.retail,shop=upper&&G.B5.C?.['unit'+parseInt(live.key)]
     const u=upper?(shop?.root&&{scene:shop.root,upper:shop}):live.key==='B1'?G.Unit21:G.B5.C?.unit21;if(u?.scene){live.wired=true;live.shelves(u,()=>G.B5?.resize());if(live.hall){const M=G.Moved26||(G.Moved26={ids:new Set(),rev:0}),ids=G.FOODS6_DATA.items.chair.ids,out=live.dispose;for(const i of ids)M.ids.add(i);M.rev++;G.B5.resize();live.dispose=()=>{for(const i of ids)M.ids.delete(i);M.rev++;out()}}}}live.api.advance(dt)}catch(e){fail(e)}}
  life.paint=(key,renderer,camera)=>{if(!live?.on||live.key!==key)return;try{live.paint(renderer,camera)}catch(e){fail(e)}}
  // 층에 들어갈 때 몸 그림까지 받은 뒤 보여 줌
- life.settle=()=>live?Promise.race([Promise.all([live.api.ready,live.loaded]).catch(()=>0),new Promise(r=>setTimeout(r,4000))]):null
+ life.settle=()=>live||food?Promise.race([Promise.resolve(food).then(()=>live&&Promise.all([live.api.ready,live.loaded])).catch(()=>0),new Promise(r=>setTimeout(r,4000))]):null
  life.outside=clear// 거리에서는 안 그리고 안 셈
  const rest=life.stats
  life.stats=()=>live?.on?{...rest(),...live.api.stats()}:rest()

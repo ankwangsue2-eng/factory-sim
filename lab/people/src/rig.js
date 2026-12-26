@@ -291,7 +291,7 @@ function createRig(){
    if(serving)anchor=v(.094,hipY+.116,.33)
    if(exch){
      let u=a.target[0]-a.rx,w=a.target[1]-a.ry
-     let target=v((co*u-si*w)/H,(a.target[2]+(tray?.039:bag?.135:card?.030:0))/H,(si*u+co*w)/H)
+     let target=v((co*u-si*w)/H,(a.target[2]+(tray?.039:bag?.105:card?.030:0))/H,(si*u+co*w)/H)
      anchor=mix(anchor,target,smooth(0,1,blend))
    }
    const owner=serving?phase<.81:received===(phase>=.5)

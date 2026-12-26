@@ -54,7 +54,8 @@ const D={ // 이름: [바탕, 색 바꾸기, 국물 깊이, 바닥 폭 비율]
  jjamppong:['guksu',o=>{paint(o.soup,[.60,.085,.018]);for(const g of o.bowl)if(g.tall<.02)paint(g,[.02,.02,.02])},.044,.60],
  pho:['gukbap',o=>{for(const g of o.bowl)paint(g,g.tall>.02?[.03,.24,.18]:[.55,.72,.5]);paint(o.soup,[.78,.50,.17])},.040,.62],
  grill:['donkatsu',o=>{for(const g of o.solid)if(g.c[0]>.4&&g.c[1]<.5&&g.c[2]<.2&&g.lo[0]>-.12)paint(g,[g.c[0]*.55,g.c[1]*.5,g.c[2]*.5])},0,1],
- donkatsu:['donkatsu',null,0,1]}
+ donkatsu:['donkatsu',null,0,1],
+ naengmyeon:['guksu',o=>{for(const g of o.bowl)paint(g,[.55,.57,.60],.3);for(const g of o.solid)if(noodle(g))paint(g,[.40,.27,.17]);paint(o.soup,[.66,.58,.42])},.044,.60]}
 const plate=l=>dish('donkatsu',l).filter(g=>!g.code)
 const Y0=BOWL[1]+.004,own={
  tteokbokki(l){const L=plate(l),red=[.62,.055,.012],n=[14,10,6][l],s=mesh([.42,.03,.006],3,1);lathe(s,0,0,[[.081,Y0+.004],[.074,Y0+.013],[0,Y0+.014]],n);L.push(s)
@@ -67,6 +68,25 @@ const Y0=BOWL[1]+.004,own={
   for(let q=0;q<4;q++){const a=q*PI/2,c=3+q*2,x=-.030,z=.004,y=Y0,add=(p,col,m)=>{const g=mesh(col,m,c);lathe(g,x,z,p,n,col,a,a+PI/2);L.push(g)}
    add([[0,y],[.040,y],[.043,y+.012],[0,y+.012]],bun,1);add([[0,y+.012],[.047,y+.012],[.046,y+.017],[0,y+.017]],[.16,.42,.05],1);add([[0,y+.017],[.043,y+.017],[.043,y+.029],[0,y+.029]],[.115,.045,.018],1);if(l<2)add([[0,y+.029],[.046,y+.029],[.045,y+.032],[0,y+.032]],[.95,.52,.04],2);add([[0,y+.032],[.045,y+.032],[.043,y+.048],[.030,y+.060],[.012,y+.065],[0,y+.066]],bun,2)}
   const k=mesh([.60,.05,.03],1);box(k,.048,Y0,.0,.050,.040,.032,1.35,k.c,1.2);L.push(k);for(let i=0;i<[14,8,4][l];i++){const g=mesh([.90,.58,.12],1,2+i%10);box(g,.048+(i%3-1)*.009,Y0+.02,((i*5)%7-3)*.0065,.007,.045+.012*sin(i*3),.007,i,g.c);L.push(g)}
+  return L},
+ // 7층·위층 식당 음식(가게마다 다르게): 초밥·딤섬·파스타·피자·솥밥·케이크
+ sushi(l){const L=plate(l),top=[[.90,.32,.14],[.62,.04,.05],[.93,.60,.42],[.93,.66,.10],[.88,.80,.74],[.30,.11,.04]];for(let i=0;i<8;i++){const c=2+i,x=(i%4-1.5)*.040,z=i<4?-.027:.027,y=Y0+.001,r=mesh([.94,.92,.85],1,c),t=mesh(top[(i*5+(i>3?1:0))%6],3,c);box(r,x,y,z,.022,.016,.043,.18,r.c,.88);box(t,x,y+.0155,z,.025,.007,.052,.18,t.c,.90);L.push(r,t);if(l<2&&i%4===3){const n=mesh([.012,.028,.012],2,c);box(n,x,y+.004,z,.0262,.0195,.009,.18);L.push(n)}}
+  const w=mesh([.32,.52,.12],1,9),g=mesh([.94,.55,.45],1,9);box(w,-.066,Y0,.0,.012,.010,.012,.5,w.c,.6);box(g,.070,Y0,.0,.013,.008,.020,.9,g.c,.7);L.push(w,g);return L},
+ dimsum(l){const L=plate(l),n=[20,12,7][l],b=mesh([.62,.40,.17],1),f=mesh([.74,.56,.30],1);lathe(b,0,0,[[.083,Y0],[.083,Y0+.034],[.079,Y0+.034],[.079,Y0+.010]],n);lathe(f,0,0,[[.079,Y0+.010],[0,Y0+.0105]],n);if(l<2)lathe(b,0,0,[[.0842,Y0+.012],[.0842,Y0+.018],[.083,Y0+.018]],n,[.40,.23,.09]);L.push(b,f);
+  for(let i=0;i<7;i++){const c=2+i,t=i*PI/3,r=i===6?0:.047,x=r*sin(t),z=r*cos(t),y=Y0+.011,m=[11,7,5][l],kind=i%3,g=mesh([[.95,.92,.86],[.93,.72,.60],[.90,.78,.30]][kind],kind===1?3:1,c);lathe(g,x,z,[[.019,y],[.023,y+.010],[.018,y+.021],[.006,y+.027],[0,y+.027]],m);L.push(g);if(l<2){const q=mesh(kind===2?[.90,.40,.05]:[.80,.70,.58],1,c);box(q,x,y+.0262,z,.007,.004,.007,i,q.c,.6);L.push(q)}}
+  return L},
+ pasta(l){const L=plate(l),n=[14,10,6][l],s=mesh([.58,.10,.02],3,1);lathe(s,0,0,[[.076,Y0+.002],[.070,Y0+.008],[0,Y0+.009]],n);L.push(s);
+  for(let i=0;i<[30,18,9][l];i++){const c=2+i%9,t=i*2.4,r=.052*Math.sqrt((i%10)/10),g=mesh([.86,.55,.20],2,c);for(let k=-1;k<=1;k++){const a=t*1.3+k*.55;rod(g,r*sin(t)+k*.020*cos(t*1.3),Y0+.012+(i%5)*.0055-abs(k)*.003,r*cos(t)-k*.020*sin(t*1.3),.027,[.0026,.0032,.0055][l],a,[5,4,3][l],g.c)}L.push(g)}
+  const m=mesh([.66,.085,.02],2,9);lathe(m,.004,-.002,[[.034,Y0+.030],[.028,Y0+.040],[.010,Y0+.045],[0,Y0+.045]],n);L.push(m);for(let i=0;i<4;i++){const q=mesh([.08,.33,.04],1,4+i);box(q,.018*cos(i*1.9),Y0+.044,.020*sin(i*1.9),.016,.0025,.010,i*1.3);L.push(q);const h=mesh([.92,.52,.32],3,3+i*2);rod(h,.050*cos(i*1.7+.4),Y0+.034,.050*sin(i*1.7+.4),.024,.0065,i*2,[7,5,4][l],h.c);L.push(h)}
+  return L},
+ pizza(l){const L=plate(l),n=[4,3,2][l],bd=mesh([.42,.24,.10],1);lathe(bd,0,0,[[.106,Y0-.002],[.106,Y0+.005],[0,Y0+.0052]],[22,14,8][l]);L.push(bd);for(let i=0;i<8;i++){const c=2+i,a=i*PI/4+.012,b=(i+1)*PI/4-.012,y=Y0+.0055,g=mesh([.75,.44,.15],1,c),q=mesh([.93,.62,.16],2,c),r=mesh([.60,.08,.02],2,c);lathe(g,0,0,[[.100,y],[.102,y+.008],[.096,y+.012],[.088,y+.009],[.0,y+.006]],n,g.c,a,b);lathe(r,0,0,[[.089,y+.0092],[.086,y+.0098],[0,y+.0070]],n,r.c,a,b);lathe(q,0,0,[[.083,y+.0102],[.006,y+.0082]],n,q.c,a,b);L.push(g,r,q);
+   for(let k=0;k<(l<2?2:1);k++){const t=(a+b)/2+(k?-.17:.12),R=k?.038:.066,p=mesh([.55,.06,.03],2,c);lathe(p,R*sin(t),R*cos(t),[[.0125,y+.0105],[.0115,y+.0135],[0,y+.0138]],[9,7,5][l]);L.push(p)}if(l<2&&i%2){const t=(a+b)/2,e=mesh([.07,.31,.04],1,c);box(e,.052*sin(t),y+.012,.052*cos(t),.014,.0022,.009,i);L.push(e)}}
+  return L},
+ sotbap(l){const L=plate(l),n=[20,12,7][l],p=mesh([.020,.019,.021],3),e=mesh([.05,.047,.05],3);lathe(p,0,0,[[.050,Y0],[.074,Y0+.012],[.080,Y0+.048],[.084,Y0+.050],[.084,Y0+.055],[.075,Y0+.055],[.072,Y0+.030],[.050,Y0+.012],[0,Y0+.011]],n);lathe(e,0,0,[[.0855,Y0+.0515],[.0855,Y0+.0535],[.0845,Y0+.0552]],n);for(const s of [-1,1])box(p,s*.092,Y0+.040,0,.022,.010,.030,0);L.push(p,e);
+  const r=mesh([.93,.89,.78],1,1);lathe(r,0,0,[[.073,Y0+.040],[.050,Y0+.047],[0,Y0+.050]],n);L.push(r);for(let i=0;i<14;i++){const c=2+i%9,t=i*2.4,R=.056*Math.sqrt((i+.4)/14),k=i%5,g=mesh([[.24,.09,.03],[.86,.42,.05],[.12,.34,.05],[.93,.72,.16],[.55,.33,.14]][k],1,c);k===1||k===3?lathe(g,R*sin(t),R*cos(t),[[.009,Y0+.047],[.008,Y0+.055],[0,Y0+.057]],[7,5,4][l]):box(g,R*sin(t),Y0+.047,R*cos(t),.022,.007,.012,t);L.push(g)}
+  return L},
+ cake(l){const L=plate(l),W=.078,H=.062;for(let k=0;k<5;k++){const c=9-k*1|0,x0=-.052+k*.021,x1=x0+.021,w0=W*(.10+.90*k/5)/2,w1=W*(.10+.90*(k+1)/5)/2;for(const [y,h,col] of [[0,.013,[.72,.42,.16]],[.013,.007,[.96,.93,.86]],[.020,.013,[.72,.42,.16]],[.033,.007,[.96,.93,.86]],[.040,.011,[.72,.42,.16]],[.051,.011,[.97,.94,.89]]]){const g=mesh(col,1,5+(4-k)),a=[x0,Y0+y,-w0],b=[x0,Y0+y,w0],d=[x1,Y0+y,w1],e=[x1,Y0+y,-w1],u=v=>[v[0],v[1]+h,v[2]];quad(g,b,d,u(d),u(b));quad(g,e,a,u(a),u(e));quad(g,d,e,u(e),u(d));quad(g,a,b,u(b),u(a));quad(g,u(b),u(d),u(e),u(a));L.push(g)}}
+  const q=mesh([.70,.03,.04],3,9);lathe(q,.028,0,[[.011,Y0+.061],[.012,Y0+.068],[.004,Y0+.080],[0,Y0+.081]],[10,7,5][l]);L.push(q);for(let i=0;i<5;i++){const z=mesh([.62,.05,.05],2,2+i%3);lathe(z,-.030+.018*(i%3),.052+.012*(i>2),[[.006,Y0],[.007,Y0+.006],[0,Y0+.011]],[7,5,4][l]);L.push(z)}
   return L}}
 // 쟁반 바탕: 판 + 반찬 그릇 + 젓가락 + 접은 휴지(다 먹으면 구긴 휴지)
 function tray(l,soupy=true){const S=scene('gukbap',l),L=[...put(S.body)]
@@ -78,7 +98,7 @@ function tray(l,soupy=true){const S=scene('gukbap',l),L=[...put(S.body)]
 const crumbs=l=>{const L=[];if(l<2)for(let i=0;i<5;i++){const g=mesh([[.45,.2,.06],[.10,.25,.05],[.7,.4,.12]][i%3],1,15);box(g,BOWL[0]+.05*sin(i*2.4),Y0+.004,BOWL[2]+.045*cos(i*3.1),.006,.003,.005,i);L.push(g)}return L}
 item('tray',LV.map(l=>tray(l)));item('board',LV.map(l=>put(scene('gukbap',l).body)))
 for(const [k,[b,ink,deep,narrow]] of Object.entries(D))item('dish_'+k,LV.map(l=>[...dish(b,l,ink),...(deep?[]:crumbs(l))]),{deep,narrow})
-for(const k in own)item('dish_'+k,LV.map(l=>[...own[k](l).map(g=>g.lo&&g.at0?g:g),...crumbs(l).map(g=>g)].map(g=>g)),{deep:0,narrow:1,own:1})
+for(const k in own)item('dish_'+k,LV.map(l=>[...own[k](l).map(g=>g.lo?g:{...g,P:g.P.map(p=>[p[0]+BOWL[0],p[1],p[2]+BOWL[2]])})/* 음식을 접시 가운데로(전에는 접시 옆 8 cm 에 떠 있었음) */,...crumbs(l).map(g=>g)].map(g=>g)),{deep:0,narrow:1,own:1})
 // 컵·숟가락은 손에 따라 움직이므로 제 원점 그대로. 물은 비치는 덩이 가운데 컵 벽보다 좁은 것
 item('cup',LV.map(l=>{const L=put(scene('gukbap',l).cup,[0,0,0]),w=max(...L.map(g=>g.wide));for(const g of L)if(g.wide<w*.97&&g.lo[1]<.02&&g.hi[1]<.07)g.water=1;return L}),{at:scene('gukbap',0).cup.at})
 item('spoon',LV.map(l=>put(scene('gukbap',l).spoon,[0,0,0])),{at:scene('gukbap',0).spoon.at})
