@@ -89,7 +89,7 @@ G.Day33Boot=async function(hooks){
  const view=await G.Day33Scene(A,hooks)
  A.paint=view.paint;A.outside=view.outside;A.drop=view.drop
  let sky=-1
- A.sync=force=>{syncKitchen?.();let s=A.state();G.Audit36?.seek(s.minute,false);G.ANSSeason34?.atMinute(s.minute);G.ANS_WARDROBE?.world?.sync();if(G.CINEMA)G.CINEMA.minutes=s.minute;if(force||sky!==s.sky){sky=s.sky;hooks.sky(s.sky)}if(force)hooks.redraw()}
+ A.sync=force=>{syncKitchen?.();let s=A.state();G.Audit36?.seek(s.minute,false);G.Cars26?.clock(s.minute,!!force);G.ANSSeason34?.atMinute(s.minute);G.ANS_WARDROBE?.world?.sync();if(G.CINEMA)G.CINEMA.minutes=s.minute;if(force||sky!==s.sky){sky=s.sky;hooks.sky(s.sky)}if(force)hooks.redraw()}
  A.sync(true)
  return A
 }

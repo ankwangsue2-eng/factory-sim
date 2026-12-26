@@ -8,6 +8,7 @@ window.Street26=(()=>{
  const {min,max,hypot,sin,cos,PI}=Math,rad=PI/180
  const stats={visible:0,near:0,mid:0,tiny:0,tri:0,calls:0,lights:0,seen:{},batches:0}
  let st,sim,work,tx,beam,foot,high=null,getting=false,last=-1
+ let moving=[]
  const timer=()=>new Promise(resolve=>setTimeout(resolve,0))
  async function start(){
   sim=ANSStreet.create({seed:1286,hour:18,rate:1.2,maxCars:MAX})
@@ -108,10 +109,11 @@ window.Street26=(()=>{
  }
  function draw(size,fr,target,day,cam){
   const dt=sim.time-last;last=sim.time
+  if(window.Yard38?.live){Yard38.live.tick(dt,fr);moving=[...sim.cars,...Yard38.live.moving]}else moving=sim.cars // 옥외에서 움직이는 차도 같은 그림으로
   const fp=foot?.update(dt,fr,size,target,day,cam)||{calls:0,tri:0,n:0}
   const q=st.live,stream=st.stream,all=[]
   let budget=120000-fp.tri
-  for(const c of sim.cars){
+  for(const c of moving){
    const t=work.models[c.key],v=cars.get(c.key),w=!!t
    box.center.set(c.x,c.y+(w?1.55:.8),c.z);box.radius=c.length*.6+1
    if(!fr.intersectsSphere(box))continue
