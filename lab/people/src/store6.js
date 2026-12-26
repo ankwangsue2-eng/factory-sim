@@ -77,7 +77,7 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   if(list.length&&S.queue(a,null,list)){return true}X.roam(a);return true}
  const giveBack=a=>a.cart7?cart.giveBack(a):toTower(a)
  // 늘어뜨린 손을 상판 위로 뻗거나 거둘 때: 먼저 몸 앞에서 들어 올림(상판·바구니 옆면을 뚫지 않게)
- const lift=(a,h,s,up=.14)=>({at:H.world(a,[h.side*.20,(s.top+up)/a.stature,.26]),dir:[-h.side*.1,-.1,.99],grip:.2})
+ const lift=(a,h,s,up=.14)=>({at:H.world(a,[h.side*.20,min((s.top+up)/a.stature,1.17),up>.2?.21:.26]),dir:[-h.side*.1,-.1,.99],grip:.2})
  function* over(a,h,s,dur,opt,up){h.to(now,dur*.42,lift(a,h,s,up));yield dur*.42;h.to(now,dur*.58,opt);yield dur*.58+.02}
  function* away(a,h,s,dur=.5,up){h.to(now,dur*.45,lift(a,h,s,up));yield dur*.45;h.to(now,dur*.55)}
  // 카트·바구니·계산 안 한 물건을 든 사람은 마켓 안에서만 거닒(푸드홀이나 다른 매장으로 끌고 가지 않게)
