@@ -209,7 +209,7 @@ if(strict){
 const yard=N===4?require('./people_yard.cjs')(A26).map(([x,z,w,d,h])=>['solid',r3(x),r3(z),r3(w),r3(d),0,r3(h),'','yard']):[];solid.push(...yard)
 const dn={limits,boundary:outer||[[262,-62],[338,-62],[338,32.5],[262,32.5]],items:[...solid,...rows],cores:cores.map(c=>c.p),chairs:chairRows,anchors:[...tills.map(q=>front(q,q.d/2+.4)),...evs.flatMap(d=>[1,-1].map(s=>[d.x+d.tz*s*.9,d.z-d.tx*s*.9]))]}
 // ───────────────────────── 3. 엔진의 걷는 격자로 자리 고르기
-const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','family6','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
+const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','family6','party','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
 const E=new Function(js+'\nreturn {buildNav,simulation,rng32,dsq,strideFoot,createTouch,carry6,createStore6,createFoodhall,serve26}')()
 const t0=Date.now(),nav=E.buildNav(dn,FL)
 const rnd=E.rng32(7000+N),miss=[]

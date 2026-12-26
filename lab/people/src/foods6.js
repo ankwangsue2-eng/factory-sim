@@ -64,9 +64,9 @@ void main(){
   /* kind = 물건 이름(하나 또는 여럿: 같은 자리에 겹쳐 그림), M = 3×4 줄 차례 12칸, k = [남은 양, 깊이, 폭, 물/다 먹음] */
   put(kinds,l,M,k0=1,k1=0,k2=1,k3=0){if(n>=max)return;const o=n*16;for(let i=0;i<12;i++)slots[o+i]=M[i];slots[o+12]=k0;slots[o+13]=k1;slots[o+14]=k2;slots[o+15]=k3
    for(const kind of kinds)for(const r of items[kind].l[l]){const p=passes[r[2]].list;for(let c=0;c<r[4];c++)p.push(r[3]+c,n);tri+=r[1]}n++},
-  end(){if(n){slotT.needsUpdate=true}let c=0;for(const p of passes)c+=commit(p);stats.props=n;stats.calls=c;stats.triangles=tri;return stats},
+  end(){if(n){if(typeof rows31==='function')rows31(slotT,n);else slotT.needsUpdate=true}let c=0;for(const p of passes)c+=commit(p);stats.props=n;stats.calls=c;stats.triangles=tri;return stats},
   dispose(){for(const p of passes){p.g.dispose();p.mesh.material.dispose()}slotT.dispose();uni.stock.value?.dispose();uni.map.value?.dispose()}}
- api.loaded=(async()=>{if(D.atlas&&typeof Image!=='undefined'){const im=new Image();im.src=D.atlas;await im.decode();const t=new T.Texture(im);t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;uni.map.value=t}
+ api.loaded=typeof stock31==='function'?stock31(T,D,uni,fill,false):(async()=>{if(D.atlas&&typeof Image!=='undefined'){const im=new Image();im.src=D.atlas;await im.decode();const t=new T.Texture(im);t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;uni.map.value=t}
   if(D.raw){fill(D.raw);return}const raw=Uint8Array.from(atob(D.bin),c=>c.charCodeAt(0));fill(new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()))})()
  return api
 }

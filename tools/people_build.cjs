@@ -30,9 +30,7 @@ const ti=process.argv.indexOf('--touch');if(ti>0)for(const k of ['B1','1F','2F',
 let staff=fs.readFileSync(body,'utf8')
 const fit=(a,b)=>{if(staff.split(a).length!==2)throw Error('몸 부품이 바뀌어 맞출 수 없음: '+a.slice(0,60));staff=staff.replace(a,()=>b)}
 fit("const old=personBatch(T),solve=createRig()","const old=personBatch(T,W),solve=createPose()")
-// 한 단계의 조각들은 한꺼번에 풂(단계·모형 사이 차례는 그대로) → 층 들어갈 때 기다림이 짧아짐
-fit("for(const k in s.b)B[k]=await inflate(bin.subarray(s.b[k][0],s.b[k][0]+s.b[k][1]))","await Promise.all(Object.keys(s.b).map(async k=>{B[k]=await inflate(bin.subarray(s.b[k][0],s.b[k][0]+s.b[k][1]))}))")
-fit("const pv=vertexPerson.replace(","const pv=vertexPerson;0&&vertexPerson.replace(")
+fit("const pv=vertexPerson.replace(","const pv=vertexPerson.replaceAll('/ROWS','/float(textureSize(bones,0).y)');0&&vertexPerson.replace(")
 fit("m.uniforms={marks:old.mesh.material[0].uniforms.marks,bones,ward:{value:ward},block:{value:0}}","m.defines.ROWS=W.toFixed(1);m.uniforms={marks:old.mesh.material[0].uniforms.marks,bones,wear:{value:ward},block:{value:0}}")
 fit("sin((a.id+1)*12.9898","sin((a.id+1+a.seed*31)*12.9898")
 fit("const n=ordered.length;if(n>W)throw Error('People budget exceeded')","const n=min(W,ordered.length)")
@@ -82,8 +80,17 @@ const extra=['body/motions27','body/motions28','props/upper26_data','src/upper26
  }
 }
 fs.writeFileSync(pk('people-upper.js'),extra)
+// 31. 원본 staff6의 이미지·관절·LOD 순서는 유지. 줄이 바뀌면 자동 수정 대신 fit에서 잡는다.
+fit("async function build(id,lods,base,bin)","async function build(id,lods,base,bin,prepared31)")
+fit("B={};for(const k in s.b)B[k]=await inflate(bin.subarray(s.b[k][0],s.b[k][0]+s.b[k][1]))","B=await (prepared31?prepared31[i]:blocks31(s,bin,inflate))")
+fit("0,Uint8Array.from(atob(N.bin),c=>c.charCodeAt(0))","0,bytes31(N.bin)")
+fit("const loaded=(async()=>{const bin=Uint8Array.from(atob(D.bin),c=>c.charCodeAt(0))\n  for(const id of IDS){const src=D.models[id],im=new Image;im.src=src.atlas;await im.decode();","const loaded=(async()=>{\n  const bin=bytes31(D.bin),images=[],queue=[]\n  let since31=performance.now()\n  const preload=i=>{\n    if(i>=IDS.length)return\n    const src=D.models[IDS[i]],im=images[i]=new Image;im.src=src.atlas\n    // 풀린 조각은 두 사람분까지만 유지. 화면에 올리는 순서는 원래대로.\n    const task=Promise.all(src.lods.map(l=>blocks31(l,bin,inflate)))\n    task.catch(()=>{});queue[i]=task\n  }\n  preload(0);preload(1)\n  for(let j=0;j<IDS.length;j++){\n   const id=IDS[j],src=D.models[id],im=images[j]\n   const [prepared31]=await Promise.all([queue[j],im.decode()]);\n   ")
+fit("await build(id,src.lods,base,bin)}","await build(id,src.lods,base,bin,prepared31)\n   images[j]=queue[j]=null;preload(j+2)\n   if(performance.now()-since31>5){await rest31();since31=performance.now()}\n  }")
+fit("batch.solveCount+=n;data.needsUpdate=true}","batch.solveCount+=n;rows31(data,n)}")
+fit("perT.needsUpdate=ward.needsUpdate=true","if(n){rows31(perT,n);rows31(ward,n)}")
+fit("F.rowT.needsUpdate=true;calls+=","rows31(F.rowT,F.used);calls+=")
 // 물건 만지기·드는 물건(다른 담당이 만든 부품, 원본 그대로 + 색 줄만)
 const plain=n=>src(n).replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,''),reach=plain('reach'),touch=['touch','foodview','serve26','retail6','things','moving','hands','store6','push','machine','doors','foods6','foodhall'].filter(n=>fs.existsSync(path.join(root,'lab/people/src',n+'.js'))).map(plain).join('\n')
 let props=plain('props6');{const n=props.length;props=props.replace(/gl_FragColor=vec4\(mix\(c\*12\.92,(.*?)step\(\.0031308,c\)\),/,(m,x)=>'gl_FragColor=vec4(${LINEAR6?"c":`mix(c*12.92,'+x+'step(.0031308,c))`},');if(props.length===n)throw Error('물건 색 줄을 못 찾음')}
-const js='/* 사람 엔진 — lab/people/src 와 lab/people/body 를 tools/people_build.cjs 로 묶음(여기서 고치지 않음) */\n;(function(){\n"use strict";\n'+[...['body','attention','rig','shader','render'].map(src),staff,reach,touch,props,...['nav','motion','family6','sim','people','game'].map(src)].join('\n')+'\n})();\n'
+const js='/* 사람 엔진 — lab/people/src 와 lab/people/body 를 tools/people_build.cjs 로 묶음(여기서 고치지 않음) */\n;(function(){\n"use strict";\n'+[...['body','attention','rig','shader','render'].map(src),staff,reach,touch,props,...['nav','motion','family6','party','sim','people','game'].map(src)].join('\n')+'\n})();\n'
 new Function(js);fs.writeFileSync(pk('people6.js'),js);console.log('썼음 packs/people6.js',kb(js))
