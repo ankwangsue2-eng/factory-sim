@@ -1,0 +1,39 @@
+{
+ "층": "8F",
+ "오류": [],
+ "경고": [
+  "[사람] 껐습니다: Error: 자리표 버전 확인 8F 95\n    at prepare (packs/moments17-8F.js:35:124)\n    at Object.mount (packs/moments17-8F.js:261:12)\n    at createEngine (packs/people6.js:7126:54)\n    at open (packs/people6.js:7266:5)\n    at go (packs/people6.js:7290:72)\n    at life.onFloor (packs/people6.js:7291:94)\n"
+ ],
+ "사진": [
+  "전체",
+  "칸01",
+  "칸02",
+  "칸03",
+  "칸04",
+  "칸05",
+  "칸06",
+  "칸07",
+  "칸08",
+  "칸09",
+  "칸10",
+  "칸11",
+  "칸12",
+  "칸13",
+  "칸14",
+  "칸15"
+ ],
+ "처음 여는 초": 25,
+ "층 여는 초": 8,
+ "수": {
+  "보임": 4,
+  "세모": null,
+  "그리기": null
+ },
+ "메모리": {
+  "MB": 345,
+  "geo": 323,
+  "tex": 109,
+  "세모": 2,
+  "속": 0
+ }
+}
