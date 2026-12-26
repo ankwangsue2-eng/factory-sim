@@ -110,6 +110,7 @@ window.StreetFoot=(()=>{
    while(row.length<slots){
     const i=row.length,[x,z]=seatLine(kind,i)
     const p=initial?person(x,z,0,'waiting'):leave()
+    if(kind==='bike')p.actor.hasBag=false // 받으러 나온 사람은 빈손
     row.push(p)
     if(!initial){
      const west=kind==='bus'
