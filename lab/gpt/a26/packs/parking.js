@@ -7713,6 +7713,12 @@ const b5DoorMotion=(()=>{
    if(Math.abs(v-b.open)>.000001||(!v&&b.open))pose(b,v)
    d.open=Math.max(a.open,b.open)
  }
+ // 12/26 사람이 타고 내릴 때만: 승강장 문짝이 승강기 칸 문과 같이 열림
+ function liftOpen(d){
+   const at=lifts18.survey(LEVEL),h=at.heights[at.index]
+   d.lift26??=at.shafts.find(s=>s.faces.some(f=>Math.abs(f.x-d.x)<.75&&Math.abs(f.z-d.z)<.75))?.id||'없음'
+   return liftsActive18?.cars?.[d.lift26]?.bays?.[h]?.open||0
+ }
  function update(){
    const step=Math.max(0,doorStep)
    for(const d of all){
@@ -7721,7 +7727,7 @@ const b5DoorMotion=(()=>{
      d.progress=p+Math.max(-step,Math.min(step,v-p))
      if(d.actuators.length===2){const u20=globalThis.Life20?.door(LEVEL,d.key20);if(u20&&!testDoors&&!d.manual&&d.actuators[0].command==null&&d.actuators[1].command==null){for(let j=0;j<2;j++)pose(d.actuators[j],u20[j]);d.open=Math.max(u20[0],u20[1])}else vestibule(d,people,smooth(d.progress));continue}
      const arm=d.actuators[0]
-     const u=arm.command??(d.neighbors?.some(r=>r.open>0)?0:Math.max(smooth(d.progress),d.k==='auto'||d.k==='family18'?approach(d,people):0))
+     const u=arm.command??(d.neighbors?.some(r=>r.open>0)?0:Math.max(smooth(d.progress),d.k==='auto'||d.k==='family18'?approach(d,people):d.k==='ev'&&fleet20?.folk?liftOpen(d):0))
      if(Math.abs(u-arm.open)>.000001)pose(arm,u)
      d.open=arm.open
    }
