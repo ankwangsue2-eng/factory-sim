@@ -84,7 +84,7 @@ function locate(r,t,period){
  return {id:r.id,g:r.group,r,t,i:lo,q,u,x,y,h,yaw,k:q.k,item:q.prop,speed:q.walk,walk:q.pace+(t-q.a)*(q.k==='ride'?0:q.walk)}
 }
 function make(plan,seed,view,init){
- const world={...plan,seed,time:0,view,at(t){let a=[];for(const r of plan.people){let o=locate(r,t,plan.period);if(o){init(o,t);a.push(o)}}return a},advance(dt){return this.at(this.time+=max(0,dt))}}
+ const world={...plan,seed,time:0,view,at(t){let a=[];for(const r of plan.people){let o=locate(r,t-(r.lag||0),plan.period);if(o){init(o,t);a.push(o)}}return a},advance(dt){return this.at(this.time+=max(0,dt))}}
  return world
 }
 
@@ -492,7 +492,7 @@ function sync(C,list,w,t){
 // Take only the existing concession and duplicate doors out of the temporary shop plan.
 // Never mutate the exported floor plan, or the guest's central inventory.
 // 일행(party.js)이 안 들어가는 네모 [x0,z0,x1,z1]: 로비 동쪽 길 · 매표기 앞 · 정문 안 통로 · 1관 나가는 좁은 길 · 여자 화장실(영화관 남) · 매점 앞 줄 · 검표기 옆 좁은 틈
-const quiet6=[[311.3,-12.6,313.4,13],[305,10,312.4,13.5],[294.5,18,305.5,31],[280,-9.5,282.9,5.8],[315,.0,320,6.4],[312.4,-12.6,315.1,-5.6],[305.9,-2.2,307.9,3.2]]
+const quiet6=[[310.2,-12.6,313.4,13],[305,10,312.4,13.5],[294.5,18,305.5,31],[280,-9.5,282.9,5.8],[315,.0,320,6.4],[312.4,-12.6,315.1,-5.6],[305.9,-2.2,307.9,3.2]]
 function reserved(plan,f,scene,now=125){
  const F=plan.F,cin=f===1
  const port=q=>cin?/^(?:문들 43\.4,-12|문 36\.6,-12|ESC-20-[BC]\.아래)$/.test(q.id):Object.values(G.Garden6.D[f]?.esc||{}).some(p=>q.id===p[0])
@@ -644,9 +644,27 @@ function install(){
   if(C?.cutHeight&&o.h>C.cutHeight-.12)return false
   return o.h<5?C?.groups?.low?.visible!==false:(f>1&&C?.groups?.high?.visible!==false)
  }
+ // 바로 앞에 남이 서 있으면(비켜 줄 데가 없을 때) 뚫고 가지 않고 잠깐 멈췄다가, 길이 비면 조금 빨리 걸어 시간표를 따라잡음
+ function linger(dt){
+  if(!nav?.bins||!(dt>0)||dt>1)return
+  const h=G.PEOPLE_FLOOR[key].ground
+  for(const o of items){
+   const r=o.r;if(o.k!=='walk'||abs(o.h-h)>.6){if(r.lag)r.lag=max(0,r.lag-dt*.5);continue}
+   const stop=lag=>{
+    const q=locate(r,elapsed-lag,600);if(!q)return false
+    const X=260+q.x,Z=18-q.y,x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
+    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,.5)||shut(v.rx,v.ry,.47)))return true
+    return items.some(v=>v!==o&&v.id<o.id&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
+   }
+   const lag=r.lag||0
+   if(stop(lag)){if(lag<6)r.lag=lag+dt}
+   else if(lag>0){const less=max(0,lag-dt*.25);if(!stop(less))r.lag=less}
+  }
+ }
  function tick(dt){
   elapsed+=dt
   if(!w)return
+  linger(dt)
   const next=w.at(elapsed),previous=new Set(items.map(o=>o.id)),active=new Set(next.map(o=>o.id))
   if(dt>0&&dt<1)for(const o of items){
    if((w.floor&&w.floor!==o.level)||o.r.role!=='guest'||active.has(o.id))continue
@@ -678,7 +696,7 @@ function install(){
     if(o.speed<.01&&o.q.b-o.t>1.6)continue
     let x=o.x,y=o.y
     for(let j=1;j<=5;j++){
-     const p=locate(o.r,elapsed+j*.32,600)
+     const p=locate(o.r,elapsed-(o.r.lag||0)+j*.32,600)
      if(!p||abs(p.h-h)>1.45)break
      if((x-p.x)**2+(y-p.y)**2<.07)continue
      reserveAt(o.id+j*1000,p.x,p.y,p.yaw);x=p.x;y=p.y
