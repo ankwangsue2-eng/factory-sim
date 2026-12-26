@@ -33,7 +33,7 @@ void main(){
  float printID=mod(floor(garment.z/64.),4.);
  bool meal=prop==5.||prop==6.;
  #ifdef NOTOTE
- bool tote=prop==2.;if(id==15.&&garment.z>=512.){gl_Position=vec4(2.,2.,2.,1.);return;}
+ bool tote=false;if(id==15.&&garment.z>=512.){gl_Position=vec4(2.,2.,2.,1.);return;}
  #else
  bool tote=prop==2.||mod(floor(garment.z/256.),2.)==1.;
  #endif

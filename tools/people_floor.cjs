@@ -287,7 +287,7 @@ for(const c of counters)if(c.food){
 }
 for(let i=counters.length;i--;)if(counters[i].food&&!counters[i].wait.length)counters.splice(i,1)
 // 3-3 의자: 식탁(상판)이 앞 70 cm 안에 있으면 먹는 자리, 긴 의자는 쉬는 자리
-const seats=[],rests=[],tables=items.filter(q=>/table|bar|desk/.test(q.kind)||/식탁|탁자|테이블/.test(q.label))
+const desks=[],seats=[],rests=[],tables=items.filter(q=>/table|bar|desk/.test(q.kind)||/식탁|탁자|테이블/.test(q.label))
 const gap=(q,x,z)=>{const a=x-q.x,b=z-q.z;return hypot(max(0,abs(cos(q.a)*a-sin(q.a)*b)-q.w/2),max(0,abs(sin(q.a)*a+cos(q.a)*b)-q.d/2))}
 let staffSeat=0,cut=0;const seatRoom=[]
 seats0.forEach((c,i)=>{
@@ -303,6 +303,17 @@ seats0.forEach((c,i)=>{
  const q=settle([...p,c.a,i]);if(q){(t?seats:rests).push(P(q));if(t)seatRoom.push(c.room)}
 })
 if(N===14||N===16)UPPER.dining({N,nav,items,seats0,rests,seats,counters,P,cells,clearOf,take,line})
+else if(N===1){ // 1층에는 밥 먹는 자리가 없음(광수 12/26): 명품·화장품 상담 의자는 상담, 쇼룸·영화관 의자는 쉬는 자리, 영화관 매점은 음료를 받아 들고 감
+ const used=new Set()
+ seats.forEach((q,i)=>{if(used.has(i)||/쇼룸|영화관/.test(seatRoom[i]))return
+  const j=seats.findIndex((v,k)=>k!==i&&!used.has(k)&&seatRoom[k]===seatRoom[i]&&hypot(v[0]-q[0],v[1]-q[1])<1.7);let best=null
+  for(const [a,b] of j<0?[[q,null]]:[[q,seats[j]],[seats[j],q]]){const f=b?atan2(b[0]-a[0],b[1]-a[1]):a[2];for(let k=0;k<nav.N;k++){const x=nav.X[k],z=nav.Y[k],d=hypot(x-a[0],z-a[1]);if(d<.95||d>2.3)continue;const w=abs(atan2(sin(atan2(x-a[0],z-a[1])-f),cos(atan2(x-a[0],z-a[1])-f)));if(w>.95||!nav.free(x,z,.27)||!clearOf([x,z],.7))continue;const e=w*1.3+abs(d-1.45)*.6;if(!best||e<best.e)best={e,a,p:[x,z,atan2(a[0]-x,a[1]-z)]}}}
+  used.add(i);if(j>=0)used.add(j)
+  if(!best){rests.push(q);if(has('log'))console.log('상담 직원 설 곳 없음',seatRoom[i],q.slice(0,2));return}
+  take([best.p[0],best.p[1]]);desks.push({id:'상담'+desks.length,room:seatRoom[i],seat:P(best.a),staff:P([...best.p,-1]),times:{consult:[18,30,50]}})})
+ seats.forEach((q,i)=>{if(!used.has(i))rests.push(q)});seats.length=0
+ for(const c of counters)if(c.food){c.takeout=true;c.sequence=['order','pay','bell','pickup']}
+}
 else if(N)for(const c of counters)if(c.food){const l=[];seatRoom.forEach((r,i)=>{if(r===c.room)l.push(i)});if(l.length)c.tables=l;else if(c.table){delete c.table;c.sequence=['order','pay','bell','pickup','eat','giveBack']}}
 // 3-4 구경 자리: 물건 놓인 가구의 앞(섬은 네 면)에 1 m 간격, 몸은 가구를 봄
 const look=[],shows=items.filter(q=>q.goods&&q.src==='plan'&&!tills.includes(q))
@@ -444,7 +455,7 @@ const gear=N?[]:[...items,...S.objs.filter(v=>v[1].kind==='recy').map(([id,o])=>
 const data={v:1,floor:FL,guests:GUESTS,hash:signature,ground:N===0?.022:N===1?.036:S.plan.h,
  D:{limits,boundary:dn.boundary,items:outItems,cores:dn.cores.map(p=>p.map(v=>v.map(r3))),chairs:chairRows.map(c=>[c[0],c[1],round(c[2]*1e4)/1e4,-1,c[4],c[5]]),anchors:dn.anchors.map(p=>p.map(r3))},
  rooms:roomNo,
- F:{auto:1,...(scenes?{upper:scenes}:{}),...(retail?{retail:true}:{}),...(strict?{entrance:roomNo.map(id=>widths[id]||1)}:{}),roomNames:roomNo,counters:counters.map(c=>({...c,room:rn(c.room)})),seats,rests,desks:[],look:look.map(l=>[...l.slice(0,4),rn(l[4])]),pairs,walk,portals,returns,...(gates.length?{gates}:{}),...(gear.length?{gear}:{}),...(hosts.length?{hosts:hosts.map(h=>({...h,room:rn(h.room)}))}:{}),patrol,...(ways.length?{doors:ways}:{})}}
+ F:{auto:1,...(scenes?{upper:scenes}:{}),...(retail?{retail:true}:{}),...(strict?{entrance:roomNo.map(id=>widths[id]||1)}:{}),roomNames:roomNo,counters:counters.map(c=>({...c,room:rn(c.room)})),seats,rests,desks:desks.map(d=>({...d,room:rn(d.room)})),look:look.map(l=>[...l.slice(0,4),rn(l[4])]),pairs,walk,portals,returns,...(gates.length?{gates}:{}),...(gear.length?{gear}:{}),...(hosts.length?{hosts:hosts.map(h=>({...h,room:rn(h.room)}))}:{}),patrol,...(ways.length?{doors:ways}:{})}}
 data.P={minutesPerSecond:.8,open:630,last:1170,close:1200,schedule:'continuous',returnCapacity:6,
  times:{...JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/data/places.json'))).times,eat:[120,200,300],sit:[8,16,32],chat:[6,12,22],ride:[4,5,6]}}
 console.log(`[${FL}] 걷는 칸 ${nav.N} (${Date.now()-t0} ms) · 계산대 ${counters.length}곳(밥집 ${counters.filter(c=>c.food).length}) · 먹는 의자 ${seats.length} · 쉬는 자리 ${rests.length} · 구경 자리 ${look.length}/${shows.length}가구 · 드나드는 곳 ${portals.length} · 퇴식 ${returns.length} · 거닐기 ${walk.length} · 이야기 ${pairs.length}`)
