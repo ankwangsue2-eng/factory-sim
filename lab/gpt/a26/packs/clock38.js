@@ -27,7 +27,7 @@ G.Clock38=function(A,hooks={}){
  root.innerHTML=`<button class="now" aria-expanded="false" aria-label="시각 고르기"><b></b></button><div class="panel" hidden><div class="big"><b></b><span></span></div><input type="range" min="240" max="1679" step="5" aria-label="시각"><div class="row q"></div><div class="row s"></div><div class="who"></div></div>`
  document.body.append(root)
  const $=q=>root.querySelector(q),now=$('.now'),panel=$('.panel'),bar=$('input'),q=$('.q'),s=$('.s')
- for(const [m,t,n] of QUICK){const b=document.createElement('button');b.innerHTML=`${t}<small>${n}</small>`;b.dataset.m=m;b.onclick=()=>go(m);q.append(b)}
+ for(const [m,t,n] of QUICK){const b=document.createElement('button');b.innerHTML=`${t}<small>${n}</small>`;b.dataset.m=m;b.onclick=()=>{go(m);panel.hidden=true;now.setAttribute('aria-expanded',false)};q.append(b)}
  // 빠르기: .125 = 사람이 진짜 걷는 빠르기(초마다 0.3분). 손님이 나가는 때와 문 여는 때는 day33 이 저절로 그 빠르기로 늦춤
  if(A.speed===1)A.speed=.125
  A.easy=true

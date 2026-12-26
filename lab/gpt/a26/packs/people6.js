@@ -6377,7 +6377,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  }
  const LOAD36=f=>A36?.leave(f)?70:5
  function transfer(a,main,port){
-  let f=a.f,out36=A36?.leave(f),up36=/^B/.test(f.key),opts=f.moves.filter(q=>q.out&&(main==null||(q.type==='main')===main)&& !q.owner&&!(q.load>=(q.type==='elevator'?7:LOAD36(f)))&&!(out36&&q.type==='escalator'&&/\.[UD]$/.test(q.id)&&/\.U$/.test(q.id)!==up36))
+  let f=a.f,out36=A36?.leave(f),up36=/^B/.test(f.key),opts=f.moves.filter(q=>q.out&&(main==null||(q.type==='main')===main)&& !q.owner&&!(q.load>=(q.type==='elevator'?5:LOAD36(f)))&&!(a.noCar36&&q.type==='elevator'&&f.moves.some(o=>o.out&&o.type==='escalator'))&&!(out36&&q.type==='escalator'&&/\.[UD]$/.test(q.id)&&/\.U$/.test(q.id)!==up36))
   let best=Infinity,v=port
   if(!v)for(let q of opts){
     let k=dsq(a.x-q.out[0],a.y-q.out[1])+240*random()+(q.load||0)*(out36?24:90)
@@ -6553,7 +6553,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
   return q.open36!=null&&o>.95&&time-q.open36<4.2&&q.n36<6&&time>=q.next36&&!q.rider
  }
  function arriving(q){const o=lift.open(q.id),was=q.was??1;q.was=o;if(!(o>0)&&!(q.callAt>time-9)){q.callAt=time;lift.call(q.id)}return o>was&&o<.95&&!q.rider}
- function waitRide(a){stop(a,'liftWait',a.hasBag?21:10);a.due=time+60}
+ function waitRide(a){stop(a,'liftWait',a.hasBag?21:10);a.due=time+(a.car36&&a.f.moves.some(q=>q.out&&q.type==='escalator')?22:60)}
  function path6(pts){let l=[0];for(let i=1;i<pts.length;i++)l.push(l[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]));return l}
  function board(a,q,out){
    let pts=out&&(q.type==='escalator'||a.car36)?[[a.x,a.y,0],...q.path.slice(1)]:q.path;if(out&&a.car36){const n=q.n36++,e=pts.at(-1),d=pts.at(-2),L=Math.hypot(e[0]-d[0],e[1]-d[1])||1,s=(e[0]-d[0])/L,c=(e[1]-d[1])/L,w=[0,-.48,.48,0,-.48,.48][n],h=n<3?.28:-.3;q.next36=time+.55;pts=[...pts.slice(0,-1),[e[0]+c*w+s*h,e[1]-s*w+c*h,e[2]]]}
@@ -6565,7 +6565,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    q.rider=a;riders.add(a)
  }
  function comeIn(a){// 다음 손님: 승강기나 에스컬레이터로 들어옴
-   const f=frames[a.transit.to];if(A36?.leave(f)||A36?.late?.(f)){a.due=time+4;return}a.home36=undefined;let k=f.moves.filter(q=>q.into&&q.path&&!q.rider&&!q.booked&&!(q.pair&&f.moves.some(o=>o.id===q.id&&o.owner)))
+   const f=frames[a.transit.to];if(A36?.leave(f)||A36?.late?.(f)){a.due=time+4;return}a.home36=undefined;a.noCar36=false;let k=f.moves.filter(q=>q.into&&q.path&&!q.rider&&!q.booked&&!(q.pair&&f.moves.some(o=>o.id===q.id&&o.owner)))
    if(!k.length){a.due=time+1;return}
    const q=(A36&&k.find(v=>v.id===a.transit.port))||(A36&&k.find(v=>v.type===a.transit.type))||k[~~(random()*k.length)];q.booked=a;a.port6=q
    renew(a,f,q.into);if(!A36)a.hasBag=false;a.chain=0
@@ -6699,7 +6699,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(W6?.finished(a)||X?.finished(a,k))return
    if(k==='outside'&&frames[a.transit.to].moves.some(q=>q.path))return comeIn(a)
    if(k==='ride'||k==='outside')return enter(a)
-   if(k==='liftWait'){inc(stats.replans,'승강기 안 옴');release(a);return walk(a)}
+   if(k==='liftWait'){inc(stats.replans,'승강기 안 옴');if(a.home36!=null)a.noCar36=true;release(a);return walk(a)}
    if(k==='liftIn'){inc(stats.replans,'승강기 안 옴');a.port6.booked=null;return comeIn(a)}
    if(a.role==='server')return serverTick(a)
    if(a.role==='host')return hostTick(a)

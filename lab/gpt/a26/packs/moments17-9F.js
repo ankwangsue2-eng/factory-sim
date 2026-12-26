@@ -22,7 +22,14 @@ function prepare(f){
    const existing=f.look.findIndex(q=>hypot(q[0]-p.x,q[1]-p.z)<.01)
    addr.set(p.i,existing<0?f.look.push([p.x,p.z,p.r,-1,p.room])-1:existing)
  }
- for(const s of slots){
+ // 자리표를 새로 만들면 번호가 밀림: 번호가 아니라 자리로 다시 찾음. 그 자리가 없어졌으면 선 자리는 새로 넣고, 앉는 자리는 그 놀이만 뺌
+ const lost=new Set()
+ for(const [i,v] of points){if(v.p.new)continue
+   const L=i<0?f.rests:f.look,q=L[i<0?-i-1:i];if(q&&hypot(q[0]-v.p.x,q[1]-v.p.z)<=.07)continue
+   let j=-1,d=.35;L.forEach((q,k)=>{const e=hypot(q[0]-v.p.x,q[1]-v.p.z);if(e<d){d=e;j=k}})
+   if(j>=0){v.p.x=L[j][0];v.p.z=L[j][1];addr.set(i,i<0?-j-1:j)}else if(i<0)lost.add(v.s);else addr.set(i,f.look.push([v.p.x,v.p.z,v.p.r,-1,v.p.room])-1)
+ }
+ for(const s of slots){if(lost.has(s))continue
    const ids=s.places.map(q=>addr.get(q.i)??q.i)
    const staff=s.mode.includes('E'),pair=s.mode.includes('P')
    for(let k=0;k<ids.length;k++){
@@ -32,7 +39,7 @@ function prepare(f){
  }
  f.upper.choices=choices
  const map=new Map()
- for(const [i,v] of points){const q=i<0?f.rests[-i-1]:f.look[addr.get(i)??i];if(!q||hypot(q[0]-v.p.x,q[1]-v.p.z)>.07)throw Error('자리표 버전 확인 '+D.key+' '+i);map.set(q,v)}
+ for(const [i,v] of points){if(lost.has(v.s))continue;const k=addr.get(i)??i,q=k<0?f.rests[-k-1]:f.look[k];if(!q||hypot(q[0]-v.p.x,q[1]-v.p.z)>.07)throw Error('자리표 버전 확인 '+D.key+' '+i);map.set(q,v)}
  return map
 }
 D.prepare=prepare

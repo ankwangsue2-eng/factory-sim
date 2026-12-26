@@ -1,6 +1,6 @@
-TIMES=1202,1212,1240 python3 tools/time_look.py out 바깥 1F
-TIMES=1000,1203,1240 python3 tools/time_look.py out 9F B1
-TIMES=1000,1212,1330 python3 tools/time_look.py out 7F 16F
-python3 tools/home_check.py 1F B1 3F
-python3 tools/home_check.py 5F 9F 10F 11F
-python3 tools/home_check.py 7F 13F 17F 2F
+python3 tools/home_check.py 9F 8F
+python3 tools/home_check.py 2F 3F
+python3 tools/home_check.py 5F 1F
+python3 tools/home_check.py 10F 11F 14F
+python3 tools/home_check.py 4F 6F
+TIMES=1000,1212 python3 tools/time_look.py out 9F 8F 10F

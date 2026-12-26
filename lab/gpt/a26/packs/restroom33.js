@@ -516,7 +516,9 @@ function create(spec,opt={}){
  function auto(){
   if(!opt.auto||!f||clock<next||f.home36)return
   next=clock+4+rand()*5
-  let pool=[],total=0
+  let pool=[],total=0,busy=0,here=0
+  for(const a of all)if(a.f===f){here++;if(a.wc33)busy++}
+  if(busy>here*.07+2)return // 한꺼번에 몰리지 않게
   for(let a of all){
    if(a.f!==f||a.wc33)continue
    if(a.state==='eat'||a.state==='sip'||a.pose===16)notify(a,a.state==='eat'?'meal':'drink')
