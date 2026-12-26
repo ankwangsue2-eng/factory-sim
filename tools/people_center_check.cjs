@@ -28,5 +28,6 @@ for(let i=0;i<+SEC*20;i++){G.Life20.advance(.05);const L=c.poses;most=max(most,L
 const r=s.report();console.log(FL,'매장',s.active.length,'영화관·마당(가장 많이)',most,JSON.stringify(n),'가장 가까움',least.toFixed(3),'서로 가장 가까움',own.toFixed(3),'| 매장 쪽 벽',r.wall,'스침',r.swept,'순간이동',r.jump,'갇힘',r.invalid,'가장 오래 막힘',r.peakWait.toFixed(1))
 for(const [k,v] of Object.entries(near).sort((a,b)=>b[1]-a[1]).slice(0,8))console.log('   ',v,k)
 console.log('    옆걸음 '+JSON.stringify(face.report(4)))
+for(const q of r.stuck)console.log('     갇힘 '+JSON.stringify(q))
 const same=before===JSON.stringify(G.PEOPLE_FLOOR[FL]),bad=n.겹침+n.벽+n.단절+n.서로+n.매장끼리+r.wall+r.swept+r.jump+r.invalid+(same?0:1);if(!same)console.log('자리표 원본이 바뀜')
 console.log(bad?'불합격':'합격',FL);process.exit(bad?1:0)
