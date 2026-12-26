@@ -4721,6 +4721,7 @@ function newBag6(a,floor,ground){
 }
 function carry6(a,{floor='1F',minutes=null,female=a.stature<.99,rain=0,ground=0,bag=false}={}){
  if(bag==='next')return newBag6(a,floor,ground) // 건네받을 봉투(직원 손에 있을 때부터 이 봉투를 그림)
+ if(bag&&!a.carry6)a.carry6=carry6(a,{floor,minutes:minutes??0,female,rain,ground}) // 짐이 아직 없는 사람(주차장으로 돌아온 손님)은 메는 가방·외투부터 정함
  if(bag){const q=a.new6||newBag6(a,floor,ground);a.new6=null;return (a.carry6||[]).concat({...q,fresh6:true})} // 산 만큼 늘어남. 들고 있던 것은 그대로
  const u=k=>sense6(a,Math.round((a.seed||0)*1000),700+k),out=[],pickOf=(L,r)=>{for(const [k,w] of L)if((r-=w)<=0)return k;return L[0][0]}
  const tone=(L,k,id)=>{const c=LIN7(L[Math.floor(u(k)*L.length)]);return [...c,id]}
