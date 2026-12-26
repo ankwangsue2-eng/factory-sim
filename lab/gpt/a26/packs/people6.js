@@ -5048,7 +5048,7 @@ function routing(n){
    if(d<a.best-.30){a.best=d;a.blocked=0}
    else a.blocked+=STEP
    // 좁은 좌석에서 나가는 한 걸음도 도착점에서 다시 설 수 있어야 한다.
-   const standingRadius=(x,y)=>tight9&&a.f.p.upper&&!n.tight(x,y,chair)?.212:R1
+   const standingRadius=(x,y)=>R1<.2&&!n.tight(x,y,chair)?a.f.p.upper?.212:.207:R1
    let b=0,high=Math.min(dist,a.speed*STEP),doDirect=dist<1.35&&line(a.x,a.y,g[0],g[1],tight9?.177:slim?.211:.258,chair)
    if(dist<.00001)return true
    if(a.blocked>=.5&&!a.via&&a.tryAt<=0&&dist>.215){
