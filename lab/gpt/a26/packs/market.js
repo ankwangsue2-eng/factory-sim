@@ -6476,8 +6476,9 @@ function kitchen26(T,parent,entries,F){
   return z
  }
  function choose(src,cam,x,y,h,pitch){
-  const e=vp.elements,pers=cam.isPerspectiveCamera,active=[]
+  const e=vp.elements,pers=cam.isPerspectiveCamera,active=[],gone=underground&&window.Moved26?.ids // 사람이 움직이는 물건(의자·카트…): 배경에서 빼고 사람 쪽(moving.js)이 그림. ?people=1 일 때만 생김
   for(let o of src){
+   if(gone&&o.v&&gone.has(o.v.id))continue
    if((o.v?.kind==='case'||o.v?.kind==='count')&&cookMap26[o.v.id]&&o.tag==='goods')continue;
    if(o.v&&market26.ids.has(o.v.id)&&(o.tag==='object'&&o.v.kind!=='count'||o.tag==='goods'))continue
    let Y=(o.lo+o.he)*.5,H=(o.he-o.lo)*.5,X=o.x+260,Z=18-o.y
@@ -6532,7 +6533,7 @@ function kitchen26(T,parent,entries,F){
   }
   const [X,,Z,a,e,h]=p,x=X-260,y=18-Z
   shade.value=[1,.965,.898][typeof day==='undefined'?0:day]||1
-  const key=p.join('/')+'-'+doorStamp+'-'+!!state.lid+'-'+!!state.inside+'-'+!!cam.isPerspectiveCamera+'-'+reserve
+  const key=p.join('/')+'-'+doorStamp+'-'+!!state.lid+'-'+!!state.inside+'-'+!!cam.isPerspectiveCamera+'-'+reserve+(window.Moved26?.rev||'')
   if(stamp===key)return
   stamp=key
   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
@@ -6541,7 +6542,7 @@ function kitchen26(T,parent,entries,F){
   ceiling=!!state.lid||!!cam.isPerspectiveCamera&&e<.29
   hWall=state.inside||ceiling?wc:e>.96?1.82:2.66
   // Filled a little wider than the screen: a pan inside that margin moves the camera only.
-  const still=[h,a,e,ceiling,hWall,live,cars,shade.value,doorStamp].join('/')
+  const still=[h,a,e,ceiling,hWall,live,cars,shade.value,doorStamp,window.Moved26?.rev||''].join('/')
   if(underground&&held26&&still===heldKey26){
    at26.copy(held26).project(cam)
    if(max(abs(at26.x),abs(at26.y))<room26-1.014){market26.render(cam,p,vp);food26?.render(cam,h);count26();return}
