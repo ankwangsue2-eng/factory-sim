@@ -167,7 +167,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
 // 서 있는 사람이 자로 잰 듯 동서남북을 보지 않게 조금씩 튼다. 걷기·앉기·물건 주고받기는 그대로.
 // 대화는 둘이 비스듬히(한 사람 15~38도), 줄·기다림은 10~30도, 계산대 앞은 4~9도, 물건 볼 때 8~22도.
 function standTurn(a){
- if(a.goal||a.sit4>.02||a.stool||a.touch7||a.hands7||a.cart7)return 0
+ if(a.goal||a.sit4>.02||a.stool||a.touch7||a.hands7||a.cart7||a.play6)return 0
  const k=a.state,key=Math.round((a.since||0)*8),s=sense6(a,key,167),sign=s<.5?-1:1,u=sense6(a,key,168),deg=PI/180
  if(k==='eat'||k==='sit'||k==='consult'||k==='returnWait'||k==='giveBack')return 0
  if(k==='chat'){// 짝끼리 같은 쪽으로 틀면 서로 비켜 봄
