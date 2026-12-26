@@ -1,0 +1,5 @@
+2F watch 없음
+2F 78 초 {"마당":27,"매장":193,"때":317,"넘김":{"fromShop":25,"toShop":0,"fromCenter":0,"toCenter":0},"꺼짐":false}
+3F 106 초 {"마당":22,"매장":198,"때":400,"넘김":{"fromShop":30,"toShop":1,"fromCenter":0,"toCenter":0},"꺼짐":false}
+?people 없이 받은 사람 파일 없음
+합격

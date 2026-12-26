@@ -1,0 +1,5 @@
+4F wave 없음
+4F 132 초 {"마당":6,"매장":197,"때":614,"넘김":{"fromShop":42,"toShop":0,"fromCenter":6,"toCenter":0},"꺼짐":false}
+5F 104 초 {"마당":9,"매장":199,"때":774,"넘김":{"fromShop":52,"toShop":0,"fromCenter":8,"toCenter":5},"꺼짐":false}
+?people 없이 받은 사람 파일 없음
+합격

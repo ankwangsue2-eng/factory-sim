@@ -1,0 +1,3 @@
+1F 80 초 {"마당":29,"매장":181,"때":342,"넘김":{"fromShop":9,"toShop":3,"fromCenter":7,"toCenter":1},"꺼짐":false}
+?people 없이 받은 사람 파일 없음
+합격
