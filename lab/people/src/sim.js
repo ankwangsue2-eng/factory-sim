@@ -1,7 +1,7 @@
 // 층 자료(P.floors[층], D[층])만 보고 돈다. 층 이름으로 갈라지는 줄은 없음.
 // The service station owns its FIFO, pager slots, staff and pass.
 // A transfer removes an ID from the source grid before it can enter the other.
-function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null){
+function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,{touch=null,can=null,carry=null}={}){
  const random=rng32(seed),any=v=>v[Math.floor(random()*v.length)]
  const frames={},active=[],roster=[],stats={done:0,customers:new Set(),sales:0,face:0,offers:0,times:{},events:{},recent:[],transfer:{},swept:0,maxPhase:{},offices:{},passports:0,sample:[],replans:{},freeze:0,jump:0,wall:0,touch:0,over1:0,stall:0,peakWait:0,invalid:0,peakBodies:0,peakStep:0,held:0,pending:0,badId:0,visits:0}
  let time=0,acc=0,step=0,roles=0,clock=0
@@ -50,7 +50,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null)
  const looks=bodies||['F','F','M']
  function person(a){const k=~~(random()*looks.length);a.face6=k;const old=a.stature;a.stature=looks[k]==='M'?.965+.105*random():.895+.095*random();a.stride*=Math.pow(a.stature/old,-.42);a.speed=Math.min(1.32,a.speed*(.95+.1*random()));a.lane6=.04+.34*random()}
  const same6=(a,x,y,r,f)=>{let n=0;for(const b of active)if(b!==a&&b.f===f&&b.face6===a.face6&&b.face6!=null&&dsq(b.x-x,b.y-y)<r*r)n++;return n}
- function renew(a){dress(a,'guest','A',random);person(a);a.body6=a.wear6=a.stride6=a.hand6=null;a.k6=0}
+ function renew(a){dress(a,'guest','A',random);person(a);a.carry6=null;if(carry)a.carry6=carry(a,false);a.body6=a.wear6=a.stride6=a.hand6=null;a.k6=0}
  function spawn(a,f,p){
    a.floor=f.key;a.f=f;f.total++;a.a=a.pa=a.ra=p[2];a.x=a.px=a.rx=p[0];a.y=a.py=a.ry=p[1]
    a.born=step;a.chair=p[3]??-1;a.exitChair=-1;a.foot=null;a.four=null;a.lock=null;a.pull4=null;a.motion4=null;a.actor4=null;a.goal=null;a.frozen=a.blocked=0;a.walk=0
@@ -58,7 +58,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null)
  }
  function make(f,role,q,s){
    let a={id:roster.length+1,todo:1,role,shop:s?.id,station:s,pose:10,blend:1,state:'idle',due:Infinity,side:1,target:null,goal:null,task:null,seatH:.451}
-   dress(a,role,role==='chef'?'C':role==='server'?'B':'A',random);if(role==='guest')person(a)
+   dress(a,role,role==='chef'?'C':role==='server'?'B':'A',random);if(role==='guest'){person(a);if(carry)a.carry6=carry(a,false)}
    spawn(a,f,q)
    active.push(a);roster.push(a)
    return a
@@ -116,7 +116,27 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null)
    if(!v){stop(a,'rest',10,.75+random());return}
    book(a,v);go(a,'stroll',v,a.hasBag?21:10)
  }
+ // 물건 하나를 골라 그 앞으로 감. 서는 자리가 남과 겹치거나 길이 안 닿으면 안 고름
+ function reachFor(a,room){
+   const nav=a.f.nav,name=room==null?null:a.f.p.roomNames?.[room]??null
+   if(room!=null&&name==null)return false
+   const s=touch.pick(a.x,a.y,{range:14,room:name,rnd:random,ok:s=>(!can||can(s))&&dsq(s.x-a.x,s.z-a.y)>.8&&nav.free(s.x,s.z,.27)&&!nav.near(s.x,s.z,a,.62)&&nav.nearest(s.x,s.z,1.25)>=0&&!a.f.visits.some(v=>v.owner&&dsq(v.q[0]-s.x,v.q[1]-s.z)<.4)})
+   if(!s||!touch.reserve(s,a.id))return false
+   a.touch7=s;a.act7=null;go(a,'browse',[s.x,s.z,s.a,-1]);return true
+ }
+ function untouch(a){if(!a.touch7)return;if(a.act7)touch.cancel(a.id);touch.release(a.touch7,a.id);a.touch7=a.act7=null;a.reach6=null}
+ // 다 와서 몸이 매대를 향하면 손을 뻗기 시작. 팔이 안 닿으면 그냥 보기
+ function touchTick(a){
+   if(a.act7){if(time>=a.act7.T.end)a.due=time;return}
+   const s=a.touch7,wait=time-a.since
+   if(wait<.4||wait<2&&(Math.abs(arc(a.ra-s.a))>.06||a.walk>.02||dsq(a.rx-a.x,a.ry-a.y)>.0004))return
+   const bags=a.carry6?.filter(q=>q.how==='hand')||[],right=bags.some(q=>q.side<0),full=a.carry6?.some(q=>q.side<0&&q.how!=='back')&&a.carry6.some(q=>q.side>0&&q.how!=='back'&&q.how!=='shoulder')
+   const q=full?null:touch.begin(s,a.id,clock,{x:a.rx,z:a.ry,a:a.ra,H:a.stature,W:a.build,rnd:random,bag:right,look:1.8+2.6*random(),end:can&&!can(s)?'feel':right&&random()<.45?'bag':'back'})
+   if(!q){touch.release(s,a.id);a.touch7=null;a.due=time+gTime('look');return}
+   a.act7=q;a.due=time+60;inc(stats.events,'만짐 '+q.end)
+ }
  function look(a,room=null){
+  if(touch&&random()<.85&&reachFor(a,room))return true
   let v=freeSlot(a.f.visits,a.f.nav,a.x,a.y,room==null?100:26,q=>(room==null||q.room===room)&&dsq(q.q[0]-a.x,q.q[1]-a.y)>1.7)
   if(!v)return false
   book(a,v);go(a,'browse',v.q);return true
@@ -175,7 +195,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null)
    let s=a.s
    s.order=null;s.fifo.shift();nextInLine(s)
    if(!s.food){
-    a.hasBag=a.state==='bag';if(a.hasBag)stats.sales++
+    a.hasBag=a.state==='bag';if(a.hasBag){stats.sales++;if(carry)a.carry6=carry(a,true)}
     a.s=null;a.chain=0;return decide(a,'sold')
    }
    a.chain|=4
@@ -408,7 +428,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null)
        for(let m of [u,v]){stop(m,'chat',15,dt);m.record='chat'}
      }
      break
-    case 'browse':timed(a,'look',19);break
+    case 'browse':timed(a,'look',19);if(a.touch7)a.due=time+60;break
     case 'toBench':timed(a,'sit',11);break
     case 'fitting':timed(a,'consult',11,a.slot.agent);break
     case 'stroll':timed(a,'view',10);break
@@ -453,6 +473,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null)
        a.chain=0;return decide(a,'meal')
     case 'consult':case 'sit':leaveChair(a);break
     case 'waitPair':case 'chat':split(a);break
+    case 'look':if(a.touch7){touch.release(a.touch7,a.id);a.touch7=a.act7=null;a.reach6=null}break
    }
    decide(a,k)
  }
@@ -460,6 +481,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null)
  function retry(a){
    let k=a.state,s=a.s
    inc(stats.replans,k);if(audit===2)console.log('다시 정함',k,a.goal.slice(0,2),a.x.toFixed(2),a.y.toFixed(2),a.chair,a.slot?.id||'',a.blocked,a.frozen)
+   if(a.touch7)untouch(a)
    if(k==='approach'){s.approach--;a.s=null;a.chain=0}
    if(k==='queue'){s.fifo=s.fifo.filter(b=>b!==a);nextInLine(s);a.s=null;a.chain=0}
    if(k==='meet')split(a)
@@ -490,6 +512,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null)
         if(a.blocked>6.75||a.frozen>3.25)retry(a)
       }
     }else if(a.due<=time)finished(a)
+    else if(a.state==='look'&&a.touch7)touchTick(a)
     else if(a.state==='liftWait'||a.state==='liftIn')rideTick(a)
    }
    for(const a of riders)if(a.ride6.done)rideDone(a)

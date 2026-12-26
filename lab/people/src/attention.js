@@ -127,7 +127,8 @@ function glance6(a,t,dt){
  }
  const person=(b,label)=>{if(b)aim(b.x,b.y,(b.state==='eat'||b.state==='consult'?.52:.922*b.stature)+.635*b.stature,label,b.id)}
  const wares=o=>{if(o)aim(o.x,o.z,o.y,'display',o.index+1)}
- if(a.target){
+ if(a.reach6?.look){const q=a.reach6.look;aim(q[0],q[2],q[1],'product',9e3)}
+ else if(a.target){
    kind='exchange';let other=a.s?.cash||a.station?.order
    if(k.includes('pickup'))other=a.s?.cook||a.station?.pass
    if(a.handover<.22||a.handover>.83)person(other,'customer')
@@ -248,6 +249,7 @@ function beat6(a,t){
     a.gesture=u
     return turn||e.bye>.2&&side===0?15:10
  }
+ if(k==='look'&&a.touch7)return 10
  if(k==='look'){
    let o=a.look6
    if(!o||o.key!==key){
