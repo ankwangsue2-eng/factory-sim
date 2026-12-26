@@ -3703,6 +3703,8 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
 // 게임(a26)에 끼우는 곳. ?people=1 일 때만 이 묶음을 받는다(&n=손님 수, 기본 320).
 // packs/people.js 의 빈 Life20 자리에 들어가고, 주차장 차가 쓰는 adapter·garage 는 그대로 둔다.
 ;(function(G,T){
+ // 주차장처럼 움직임을 밖에서 계산하는 곳이 몸 그림만 빌려 쓰는 문(packs/cars26.js)
+ G.People6Kit={dress,updateMotion,staffBatch,personBatch,createProps6,carry6,rng32,setup(linear,ground){LINEAR6=linear;GROUND6=ground}}
  const life=G.Life20,flags=new URLSearchParams(location.search)
  if(!life||life.engine6||flags.get('people')!=='1')return
  const rooms=new Map(),CAP=CAP6

@@ -314,6 +314,10 @@ function makeEV6(T,dataNear,dataFar,fit,dataMid) {
   state.angle.FL=angle;draw();rider.pose(t,state.steer*12.6,angle,exiting);return true
  }
  // Added sockets are expressed in the vehicle's original local frame at rest.
+ const linerParts=[]
+ for(const part of [near.nodes.Body,near.nodes.Trunk]){
+  if(part)for(const child of part.children)if(child.material?.name==='liner')linerParts.push(child)
+ }
  const anchors=Object.create(null)
  for(const [name,vec] of Object.entries(fit.anchors||{})){
   const a=anchors[name]=new T.Object3D()
@@ -338,6 +342,7 @@ function makeEV6(T,dataNear,dataFar,fit,dataMid) {
  function dispose(){const material=new Set(),geometry=new Set();if(rider)rider.dispose();root.removeFromParent();root.traverse(m=>{if(m.isMesh){material.add(m.material);geometry.add(m.geometry)}});material.forEach(m=>{m.map?.dispose();m.dispose()});geometry.forEach(g=>g.dispose());root.clear()}
 
  function draw(){
+  for(const liner of linerParts)liner.visible=state.trunk>0
   if(near.nodes.Trunk&&fit.trunk)near.nodes.Trunk.rotation.x=state.trunk*fit.trunk.degrees*Math.PI/180
   near.group.visible=state.trunk>0||state.lod===0||state.progress!=null||pieces.some(k=>state.angle[k]>.0001);mid.group.visible=!near.group.visible&&state.lod===1;far.group.visible=!near.group.visible&&state.lod===2
   for(const l of [near,mid,far]){

@@ -6,7 +6,7 @@ import fs from 'fs';import path from 'path';import zlib from 'zlib';import {path
 const mo=await import(pathToFileURL(path.resolve(process.argv[2],'index.js')).href),{MeshoptSimplifier:SI,MeshoptEncoder:EN}=mo
 await SI.ready;await EN.ready
 SI.useExperimentalFeatures=true
-const SRC=path.resolve('../cars25'),OUT=path.resolve('packs/cars26');fs.mkdirSync(OUT,{recursive:true})
+const SRC=path.resolve('../cars25'),OUT=path.resolve(process.env.OUT||'packs/cars26');fs.mkdirSync(OUT,{recursive:true})
 const cat=JSON.parse(fs.readFileSync(SRC+'/catalog.json','utf8'))
 const PARTS=['Body','Wheel_FL','Wheel_FR','Wheel_RL','Wheel_RR','Door_FL','Door_FR','Door_RL','Door_RR','Trunk']   // Trunk = 열리는 트렁크(노드 이름 Trunk·Tailgate·Hatch, 원점이 경첩). 없으면 몸통에 붙은 채
 // 재질 갈래: 0 칠 1 유리 2 까만 플라스틱·실내 3 쇠·은색 4 고무 5 앞등 6 뒷등 7 깜박이 8 후진등
