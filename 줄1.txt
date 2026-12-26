@@ -1,0 +1,7 @@
+층 여는 시간 9.5 초
+11 m {"차":{"cars":3,"tri":111927,"draws":2,"level":0},"사람":{"people":1,"tri":27236,"calls":4},"MB":356}
+24 m {"차":{"cars":7,"tri":261926,"draws":4,"level":0},"사람":{"people":7,"tri":176602,"calls":10},"MB":349}
+45 m {"차":{"cars":12,"tri":442173,"draws":4,"level":0},"사람":{"people":12,"tri":297612,"calls":14},"MB":350}
+90 m {"차":{"cars":26,"tri":944449,"draws":4,"level":0},"사람":{"people":15,"tri":366570,"calls":14},"MB":352}
+175 m {"차":{"cars":51,"tri":1843606,"draws":4,"level":0},"사람":{"people":17,"tri":423256,"calls":16},"MB":356}
+못 찾음 [] 오류 []
