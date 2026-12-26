@@ -697,7 +697,7 @@ function install(){
    // as well as the current footprint, without removing any shop walkers.
    function reserveAt(i,x,y,yaw,moving=true){
     const a=ghosts.get(i)||{id:80000+i,ghost:1,path6:1,role:'ghost',tray:false,bin:-1,park:null,born:-1,stamp:0,master:{stamp:0}}
-    a.px=a.x??260+x;a.py=a.y??18-y;a.x=260+x;a.y=18-y;a.a=yaw;a.way6=moving/* 서 있는 사람 둘레에서는 안 멈춤 */;nav.insert(a)
+    a.px=a.x??260+x;a.py=a.y??18-y;a.x=260+x;a.y=18-y;a.a=yaw;a.way6=moving/* 서 있는 사람 둘레에서는 안 멈춤 */;a.ahead6=i>=1000/* 아직 안 온 앞길 */;nav.insert(a)
     now.add(i);ghosts.set(i,a)
    }
    for(const o of items){

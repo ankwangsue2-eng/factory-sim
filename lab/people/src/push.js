@@ -26,7 +26,7 @@ function createCarts6(o){
   k.bx=k.bpx=a.x;k.bz=k.bpz=a.y;k.yaw=k.pyaw=atan2(k.x-a.x,k.z-a.y);k.trail30=[];k.anchor30=null;k.undo30=0;k.remain31=k.phase31=0;k.ease=0;k.px=k.x;k.pz=k.z
   a.park7=null;a.cart7=k;k.by=k.own=a;a.x=a.px=k.x;a.y=a.py=k.z;a.a=a.pa=k.yaw;a.route7={move:mover};a.speed7??=a.speed;a.speed=min(a.speed7,cfg.cartSpeed);a.lane7=a.lane6;a.lane6=0;nav.insert(a);ghosts(k,a);a.own7=null;a.field=null}
  api.leave=a=>{const k=a.cart7;if(!k)return;a.cart7=null;a.park7=k;k.by=null;a.x=a.px=k.bx;a.y=a.py=k.bz;a.a=a.pa=k.yaw;a.route7=null;a.speed=a.speed7??a.speed;a.lane6=a.lane7;a.field=null;nav.insert(a);k.px=k.x;k.pz=k.z;k.pyaw=k.yaw;k.ease=now()+.6;ghosts(k,null);a.own7=null;if(a.hold6)a.hold6=null}
- const NUDGE=[[0,0],[-.055,0],[0,.055],[0,-.055],[.055,0],[-.045,.045],[-.045,-.045],[.045,.045],[.045,-.045]]
+ const NUDGE=[[0,0],[-.055,0],[.055,0],[0,.028],[0,-.028],[-.045,.028],[-.045,-.028],[.045,.028],[.045,-.028]] // 옆으로는 조금만(크면 옆걸음)
  // 카트가 22초 동안 같은 반경 안에서 재탐색만 할 때. 기존에 지나온
  // 궤도가 이미 막혔다면 손잡이도 함께 옮길 수 있는 짧은 우회로를 찾는다.
  // 여섯 방향씩 검사한다. 이동 때는 매번 현재 이웃과 다시 대조한다.
@@ -130,10 +130,14 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
   if(abs(turn)>1.25&&d>.03){// 뒤쪽으로 갈 일: 사람이 거의 제자리에서 카트를 휙 돌림(1초에 60~75도)
    // 좁은 데서는 조금씩 앞뒤·옆으로 비키며 돌림. 돌 때마다 남은 각이 줄어드니 제자리에서 맴돌지 않음
    undo();stat.pivot++;const s0=sin(k.yaw),c0=cos(k.yaw)
-   for(const g of [sign(turn),-sign(turn)]){if(k.spin7&&k.spin7!==g&&S.time<k.spinT)continue
+   if(!(S.time<k.rev6))for(const g of [sign(turn),-sign(turn)]){if(k.spin7&&k.spin7!==g&&S.time<k.spinT)continue
     for(const w of [.155,.10])for(const [u,v] of NUDGE){if((u||v)&&w>.1)continue;const yaw=arcOf(k.yaw+g*w),bx=k.bx+s0*u+c0*v,bz=k.bz+c0*u-s0*v,x=bx+sin(yaw)*L,z=bz+cos(yaw)*L
      if((u||v)&&!nav.free(bx,bz,.225)||!nav.free(x,z,.285)||!rect(x,z,yaw)||mates(a,x,z,yaw,bx,bz))continue
      k.how6='돌림';k.spin7=g;k.spinT=S.time+4;set(x,z,yaw,bx,bz);a.frozen=0;a.blocked=max(0,a.blocked-.125);return false}}
+   // 좁은 통로라 돌 수 없으면, 보는 쪽은 그대로 두고 천천히 뒤로 물러나 넓은 데서 돎(전에는 양쪽으로 까딱이며 묶여 있었음)
+   if(abs(turn)>1.75&&(fz>.6||S.time<k.rev6))for(const u of [0,.05,-.05,.1,-.1]){const yaw=arcOf(k.yaw+u),s=sin(yaw),c=cos(yaw),bx=k.bx-s*.062,bz=k.bz-c*.062,x=bx+s*L,z=bz+c*L
+    if(!nav.free(bx,bz,.252)||!nav.free(x,z,.271)||!rect(x,z,yaw)||mates(a,x,z,yaw,bx,bz))continue
+    k.how6='물러남';if(!(S.time<k.rev6))k.rev6=S.time+1.2;set(x,z,yaw,bx,bz);a.frozen=0;a.blocked=max(0,a.blocked-.125);return false}
    a.frozen=fz+.125;return false}
   // 앞으로: 사람은 길이 L 의 막대 끝처럼 끌려옴
   const base=atan2(a.x-k.bx,a.y-k.bz),x=a.x,z=a.y

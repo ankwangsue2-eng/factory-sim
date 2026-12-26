@@ -129,9 +129,14 @@ function createParty29(f,count,make,seed,kids=false){
    if(a.way29&&!give&&route(a,x,y,v))return true
    let u=x-a.x,w=y-a.y,d=sqrt(u*u+w*w)
    if(d<=tol&&!give){a.need29=null;return false}
+   // 가까워지고 있나: 3초 동안 25 cm 도 안 가까워졌거나 1.5초 동안 30 cm 도 못 움직였으면 길찾기로(제자리를 왔다 갔다 하는 것도 막힌 것)
    const q=a.need29
-   if(!q||sq(q.x-a.x,q.y-a.y)>.09)a.need29={x:a.x,y:a.y,t:frame}
-   else if(!give&&frame-q.t>12&&d>.5&&begin(a,x,y)&&route(a,x,y,v))return true
+   if(!q||sq(q.gx-x,q.gy-y)>1)a.need29={x:a.x,y:a.y,t:frame,gx:x,gy:y,best:d,b:frame}
+   else{
+     if(sq(q.x-a.x,q.y-a.y)>.09){q.x=a.x;q.y=a.y;q.t=frame}
+     if(d<q.best-.25){q.best=d;q.b=frame}
+     if(!give&&d>.5&&(frame-q.t>12||frame-q.b>24)&&begin(a,x,y)&&route(a,x,y,v))return true
+   }
    let desired=atan2(u,w),stride=min(.163,v*.125,d)
    if(give){desired=a.escape29;stride=.118}
    const L=a.party29.list,last=frame-a.yawAt29<4?a.yaw29:null,C=[]
