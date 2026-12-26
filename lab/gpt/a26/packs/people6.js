@@ -3843,7 +3843,7 @@ function createCarts6(o){
  // 카트 네모(0.56×0.97)와 사람이 그 자리에 들어가나
  function rect(x,z,yaw,m=0){const s=sin(yaw),c=cos(yaw);for(const u of [-.2,0,.2])if(!nav.free(x+s*u,z+c*u,.272+m))return false;for(const u of [-.475,.475])for(const v of [-.26,.26])if(!nav.free(x+s*u+c*v,z+c*u-s*v,.02+m))return false;return true}
  const bodyOk=(x,z)=>nav.free(x,z,.252)
- const mates=(a,x,z,yaw,bx,bz)=>{const tight=S.time<a.cart7.pass7,lim=tight?.42:.51;const s=sin(yaw),c=cos(yaw),t=(p,q,r,px,pz)=>{const n=nav.near(p,q,a,.57);return n&&(!tight&&(n.ghost||n.cart7)||hypot(n.x-p,n.y-q)<r)&&hypot(n.x-p,n.y-q)<hypot(n.x-px,n.y-pz)+1e-6};const k=a.cart7;return t(x,z,lim,k.x,k.z)||t(x+s*.27,z+c*.27,lim,k.x+sin(k.yaw)*.27,k.z+cos(k.yaw)*.27)||t(x-s*.2,z-c*.2,lim,k.x-sin(k.yaw)*.2,k.z-cos(k.yaw)*.2)||t(bx,bz,.54,k.bx,k.bz)}
+ const mates=(a,x,z,yaw,bx,bz)=>{const tight=S.time<a.cart7.pass7,lim=tight?.42:.51;const s=sin(yaw),c=cos(yaw),t=(p,q,r,px,pz)=>{const n=nav.near(p,q,a,.57);return n&&(!tight&&(n.ghost||n.cart7)||hypot(n.x-p,n.y-q)<(n.ghost||n.cart7?r:max(r,.506)))&&hypot(n.x-p,n.y-q)<hypot(n.x-px,n.y-pz)+1e-6};const k=a.cart7;return t(x,z,lim,k.x,k.z)||t(x+s*.27,z+c*.27,lim,k.x+sin(k.yaw)*.27,k.z+cos(k.yaw)*.27)||t(x-s*.2,z-c*.2,lim,k.x-sin(k.yaw)*.2,k.z-cos(k.yaw)*.2)||t(bx,bz,.54,k.bx,k.bz)}
  // 남이 피해 갈 자리표: 카트 코·꼬리(와 사람). 임자(master)는 자기 것을 안 봄
  function ghosts(k,a){for(const g of k.g){g.master=a||k.own||k;g.stamp=a?a.stamp:0}
   const s=sin(k.yaw),c=cos(k.yaw),P=a?[[k.x+s*.27,k.z+c*.27],[k.bx,k.bz]]:[[k.x+s*.24,k.z+c*.24],[k.x-s*.24,k.z-c*.24]]
@@ -4309,8 +4309,11 @@ function createDoorways6({frames,active,riders,random,ground:G=0,clock,stop,go,w
   for(const f of Object.values(frames)){if(!f.autos.length)continue;const L=[];for(const a of active)if(a.f===f)L.push(a);for(const a of riders)if(a.ride6?.key===f.key)L.push(a);for(const q of f.autos)sense(q,L,t)}
   // 대본에 따라 걷는 직원
   for(const [a,r] of scripts){const m=r.move;if(!m)continue;const d=hypot(m.to[0]-a.x,m.to[1]-a.y);if(d<1e-3){r.move=null;r.at=0;continue}
-   const s=min(d,m.v*.125),x=(m.to[0]-a.x)/d,z=(m.to[1]-a.y)/d,who=a.f.nav.near(a.x+x*.3,a.y+z*.3,a,.46);if(who&&m.wait<8){m.wait+=.125;continue}
-   if(m.face==null)a.a=atan2(x,z);a.x+=x*s;a.y+=z*s;a.f.nav.insert(a)}}
+   const s=min(d,m.v*.125),x=(m.to[0]-a.x)/d,z=(m.to[1]-a.y)/d,V=a.f.nav,open=(ux,uz)=>{const nx=a.x+ux*s,nz=a.y+uz*s,o=V.near(nx,nz,a,.515);return !V.near(a.x+ux*.3,a.y+uz*.3,a,.46)&&(!o||hypot(o.x-nx,o.y-nz)>hypot(o.x-a.x,o.y-a.y)+1e-6)}
+   let ux=x,uz=z;if(!open(x,z)){m.wait+=.125;let ok=false
+    if(m.wait>1.5&&m.face==null){const w=atan2(x,z),k=m.side||=random()<.5?1:-1;for(const u of [.5,-.5,.95,-.95,1.4,-1.4]){const p=sin(w+u*k),q=cos(w+u*k);if(V.free(a.x+p*s,a.y+q*s,.265)&&open(p,q)){ux=p;uz=q;ok=true;if(u<0)m.side=-k;break}}}
+    if(!ok)continue}
+   if(m.face==null)a.a=atan2(ux,uz);a.x+=ux*s;a.y+=uz*s;V.insert(a)}}
  // ───── 직원 카드문: 카드 → 삑 → 손잡이를 당기거나 밀고 지나감 → 저절로 닫힘
  const hinge=q=>q.leaf*(q.w/2-.042)
  const leafAt=(q,th,r,off,y)=>{const c=cos(th),s=sin(th),h=hinge(q),t=h-q.leaf*r*c+q.leaf*off*s,n=r*s+off*c,p=at(q,t,n);return [p[0],G+y,p[1]]}
@@ -5976,7 +5979,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(h.guest){if(h.guest.state!=='hostTo'||h.guest.host6!==h)h.guest=null;else return stop(a,'ready',10,1)}
    a.a=h.q[2]
    if(play&&h.kind!=='serve'&&roomy(a)){
-     const near=active.filter(b=>b.f===f&&b.role==='guest'&&!b.s&&!b.pair&&b.state==='stroll'&&dsq(b.x-a.x,b.y-a.y)<64)
+     const near=active.filter(b=>b.f===f&&b.role==='guest'&&!b.s&&!b.pair&&!b.cart7&&b.state==='stroll'&&dsq(b.x-a.x,b.y-a.y)<64)
      if(near.length&&random()<.75){const b=near[~~(random()*near.length)];if(!f.nav.near(h.to[0],h.to[1],b,.6)){release(b);b.record=null;b.host6=h;h.guest=b;h.does=h.kind==='taste'&&random()<.75?'taste':'guide';go(b,'hostTo',h.to);return stop(a,'ready',10,1.5)}}
      if(active.some(b=>b.f===f&&b.role==='guest'&&b.goal&&dsq(b.x-a.x,b.y-a.y)<6.5))if(random()<.35&&act(a,'bow',''))return
    }

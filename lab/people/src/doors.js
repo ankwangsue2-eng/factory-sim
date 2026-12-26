@@ -119,8 +119,11 @@ function createDoorways6({frames,active,riders,random,ground:G=0,clock,stop,go,w
   for(const f of Object.values(frames)){if(!f.autos.length)continue;const L=[];for(const a of active)if(a.f===f)L.push(a);for(const a of riders)if(a.ride6?.key===f.key)L.push(a);for(const q of f.autos)sense(q,L,t)}
   // 대본에 따라 걷는 직원
   for(const [a,r] of scripts){const m=r.move;if(!m)continue;const d=hypot(m.to[0]-a.x,m.to[1]-a.y);if(d<1e-3){r.move=null;r.at=0;continue}
-   const s=min(d,m.v*.125),x=(m.to[0]-a.x)/d,z=(m.to[1]-a.y)/d,who=a.f.nav.near(a.x+x*.3,a.y+z*.3,a,.46);if(who&&m.wait<8){m.wait+=.125;continue}
-   if(m.face==null)a.a=atan2(x,z);a.x+=x*s;a.y+=z*s;a.f.nav.insert(a)}}
+   const s=min(d,m.v*.125),x=(m.to[0]-a.x)/d,z=(m.to[1]-a.y)/d,V=a.f.nav,open=(ux,uz)=>{const nx=a.x+ux*s,nz=a.y+uz*s,o=V.near(nx,nz,a,.515);return !V.near(a.x+ux*.3,a.y+uz*.3,a,.46)&&(!o||hypot(o.x-nx,o.y-nz)>hypot(o.x-a.x,o.y-a.y)+1e-6)}
+   let ux=x,uz=z;if(!open(x,z)){m.wait+=.125;let ok=false
+    if(m.wait>1.5&&m.face==null){const w=atan2(x,z),k=m.side||=random()<.5?1:-1;for(const u of [.5,-.5,.95,-.95,1.4,-1.4]){const p=sin(w+u*k),q=cos(w+u*k);if(V.free(a.x+p*s,a.y+q*s,.265)&&open(p,q)){ux=p;uz=q;ok=true;if(u<0)m.side=-k;break}}}
+    if(!ok)continue}
+   if(m.face==null)a.a=atan2(ux,uz);a.x+=ux*s;a.y+=uz*s;V.insert(a)}}
  // ───── 직원 카드문: 카드 → 삑 → 손잡이를 당기거나 밀고 지나감 → 저절로 닫힘
  const hinge=q=>q.leaf*(q.w/2-.042)
  const leafAt=(q,th,r,off,y)=>{const c=cos(th),s=sin(th),h=hinge(q),t=h-q.leaf*r*c+q.leaf*off*s,n=r*s+off*c,p=at(q,t,n);return [p[0],G+y,p[1]]}
