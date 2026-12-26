@@ -25,7 +25,7 @@ for(let f=1;f<=10;f++){const L=[...floors[f]],u=floors[f].unit;S26.apply(f+'F',L
  console.log('ㄱ 마네킹',n)}
 // ㄴ
 {const s=read('facility26.js'),L=json(s,s.indexOf('const layout={')+13);let n=0
- for(const f in L)for(const r of S26.fac(f==='0'?'B1':f+'F',L[f])||L[f]){if(!/Kit$|^addPOS$/.test(r[1]))continue;const o=floors[f]?.get(r[0]);if(!o)continue;const c=o.basis?[o.basis[0],o.basis[1]]:Number.isFinite(o.x)?[o.x,o.y]:mid(o);n++;const g=Math.hypot(c[0]-r[2],c[1]-r[3]);if(r[1]==='addPOS'?!pip(r[2],r[3],shape(o)):g>.03)X(`${f==='0'?'지하1':f}층 #${r[0]} ${r[1]} ↔ ${o.label}: ${g.toFixed(2)} m 어긋남`)}
+ for(const f in L)for(const r of S26.fac(f==='0'?'B1':f+'F',L[f])||L[f]){if(!/Kit$|^addPOS$/.test(r[1]))continue;const o=floors[f]?.get(r[0]);if(!o)continue;const c=o.at26||(o.basis?[o.basis[0],o.basis[1]]:Number.isFinite(o.x)?[o.x,o.y]:mid(o));n++;const g=Math.hypot(c[0]-r[2],c[1]-r[3]);if(r[1]==='addPOS'?!pip(r[2],r[3],shape(o)):g>.03)X(`${f==='0'?'지하1':f}층 #${r[0]} ${r[1]} ↔ ${o.label}: ${g.toFixed(2)} m 어긋남`)}
  console.log('ㄴ 덧붙인 기계',n)}
 // ㄷ
 {const s=read('floor-10F.js'),R=json(s,s.indexOf('const ranges10=')+15);if(!/r\[3\]=\(b\[0\]\+b\[2\]\)\/2/.test(s))X('10층 상품표가 가구 자리를 안 읽음')

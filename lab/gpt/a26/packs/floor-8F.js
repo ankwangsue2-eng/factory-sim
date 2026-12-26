@@ -400,7 +400,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
    #include <encodings_fragment>
   }`;
  const material=(name,clear=false)=>{let m=new T.ShaderMaterial({name,vertexShader:vs,fragmentShader:fs,uniforms:{viewDistance,elevation:{value:swatch},graph:{value:tex}},transparent:clear,depthWrite:!clear,side:T.FrontSide,polygonOffset:false});m.map=tex;return m};
- let group='joinery',index=-1,hidden=false,detail=0;
+ let group='joinery',index=-1,hidden=false,detail=0,body26=false;
  const rgb=c=>{const n=parseInt(c.slice(1),16);return [(n>>16)/255,((n>>8)&255)/255,(n&255)/255]};
  const solid=[],sets={};for(const k of ['finish','glass','fire'])sets[k]={pos:[],nor:[],col:[],map:[],idx:[],parts:[]};
  const V=(x,y,z)=>new T.Vector3(x,z,-y);
@@ -463,8 +463,10 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
    if(e>0&&e<.05)q.poly=[[v[0][0]-X*e,v[0][1]-Y*e],[v[1][0]+X*e,v[1][1]+Y*e],[v[2][0]+X*e,v[2][1]+Y*e],[v[3][0]-X*e,v[3][1]-Y*e]]
   }
  }
+ if(!p.shop26){p.shop26=true;win.Shops26?.apply('8F',p.items,p.queues)}   // 곡선 매장 배치(12/26, packs/shops26.js)
  function orient(q){
   baseZ=q.z0||0;
+  if(q.at26){const [X,Y,A,Z]=q.at26;place(X,Y,A);[w,d,H]=q.o26;baseZ+=Z;return}   // 상품은 제 크기 그대로 새 곡선 가구 위에
   const [nx,ny]=q.fv,v=q.poly;
   if(q.kind==='stage'){place(...center(q.box),0);w=q.box[2]-q.box[0];d=q.box[3]-q.box[1];H=q.h;return}
   place(...center(q.box),Math.atan2(nx,-ny));
@@ -920,6 +922,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
  function backOfCabinet(sign){pocket={u:sign*uy,v:sign*ux}}
  function otherSide(){ux=-ux;uy=-uy;angle+=PI}
  function islandBody(i,finish=oak){
+  if(body26)return;
   let c=i<200?'#e5d0ba':'#edc9a5';
   b(0,0,.017,w-.055,d-.058,.069,walnut);
   b(0,0,.081,w,.021,H-.107,c,finish);
@@ -2597,10 +2600,12 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
  function worktop(i,q){
   const demo=group==='demo'||group==='dbar',stand=group==='window',isle=group==='isle';
   let main=stand?'M17':demo||isle?oak:wood;
+  if(!body26){
   b(0,0,.016,w-.096,d-.082,.087,walnut);
   b(0,0,.103,w-.018,d-.018,H-.148,stand?'#fffbe5':demo?'#ffffd9':white,main);
   b(0,0,H-.045,w,d,.045,stand?'#fffbe5':white,main);
   panel(0,d*.5-.006,H-.072,w-.054,.014,null,brass);
+  }
   if(stock2[i])return;
   if(styleCounter(i))return;
   if(i>=211&&i<=227){placeSetting(i);return}
@@ -3204,18 +3209,19 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
  shell();recess8();wc8();finishRooms();skin26=false;openings();lifeSafety();decks();
  log.slots=Object.values(p.products).map(v=>v.slot);
  merchandisingRow=true;
- for(const [j,r]of p.items){
-  index=j;group=r.kind;hidden=false;detail=0;band=0;orient(r);
+ for(const [n26,r]of p.items){
+  const j=r.src26??n26;index=n26;body26=!!r.shop26;   // 본뜬 것은 본의 번호로 그림, 몸통은 곡선 가구(shops26)
+  group=r.kind;hidden=false;detail=0;band=0;orient(r);
   log.byType[group]=(log.byType[group]||0)+1;
-  U.bounds[j]={kind:group,x,y,w,d,H,angle,poly:r.poly,z0:baseZ};
+  U.bounds[n26]={kind:group,x,y,w,d,H,angle,poly:r.poly,z0:baseZ};
   if(group==='stage')continue;
-  if(!['part','sign','fit'].includes(group))floorShadow(baseZ?.006:.036,w,d);
+  if(!body26&&!['part','sign','fit'].includes(group))floorShadow(baseZ?.006:.036,w,d);
   if(gallery4(j,r))continue;
   const spec=stock2[j];
   if(spec){
    band=1;
    if(spec.boxes.length){
-    for(const [u,v,z,W,D,Z,col,k]of spec.boxes)b(u,v,z,W,D,Z,col,k==='wood'?oak:steel);
+    if(!body26)for(const [u,v,z,W,D,Z,col,k]of spec.boxes)b(u,v,z,W,D,Z,col,k==='wood'?oak:steel);
    }else if(group==='arm'||group.startsWith('sofa'))loungeSeat(j,r);
    else if(group.startsWith('bed'))bedstead(j,r);
    else if(['talk','desk','dine','table_r'].includes(group))desk8(j,r,1);
@@ -3257,6 +3263,6 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   }
  }
  merchandisingRow=false;
- band=0;baseZ=0;index=-1;group='shell';finalize()
+ band=0;baseZ=0;index=-1;group='shell';finalize();log.shop26=win.Shops26?.body(T,root,'8F')
  }
 })(window);
