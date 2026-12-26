@@ -51,7 +51,10 @@ jobs:
         with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
       - shell: bash
         run: |
-          mkdir out; bad=0; for f in ${{ matrix.floor }}; do node tools/people_floor.cjs $f --minutes 10 --seeds 3 --ci | tee out/걷기_$f.txt || bad=1; done; exit $bad
+          # 화면에 그려진 물건 자국(0.1~1.6 m)을 새로 뽑아 사람 몸이 파묻히나, 옆걸음·남녀 화장실도 같이 봄(12/27)
+          pip install -q playwright pillow numpy; (cd lab/gpt && python3 -m http.server 8977 >/dev/null 2>&1 &) ; sleep 1; export CHROME_EXE=$(command -v google-chrome)
+          python3 tools/people_drawn.py /tmp/drawn26 ${{ matrix.floor }}
+          mkdir out; bad=0; for f in ${{ matrix.floor }}; do node tools/people_floor.cjs $f --minutes 10 --seeds 3 --ci --against /tmp/drawn26 | tee out/걷기_$f.txt || bad=1; done; exit $bad
       - if: always() && contains(fromJSON('["1F","4F","5F","6F","7F","8F"]'), matrix.floor)
         # 영화관·가운데 마당 사람이 매장 사람과 부딪히지 않나(상영표 한 바퀴 10분)
         shell: bash
