@@ -61,9 +61,8 @@ window.Vip17=function(C,d,info){
    col=vec3(.064,.039,.029);
   }else if(key==-2.||key==-7.){
    float veil=key==-7.?frost:0.;
-   col=mix(vec3(.624,.706,.749),vec3(.851,.871,.879),veil);
-   alpha=mix(.15,.96,veil);
-   col+=vec3(.11)*pow(rim,3.);
+   col=mix(${GLASS26.rgb},vec3(.87),veil); // 유리 한 가지(glass26.js). veil = 회의실 가림(젖빛)
+   alpha=mix(${GLASS26.a},.96,veil);
   }else{
    if(vTile.z>0.){
     vec2 f=st;

@@ -1258,7 +1258,7 @@ function kitchen26(T,parent,entries,F){
  let pane=null;
  if(paneIdx.length){
   let g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos.slice(end*3),3));g.setIndex(paneIdx.map(j=>j-end));
-  pane=new T.Mesh(g,new T.MeshBasicMaterial({color:0xb5edef,transparent:true,opacity:.156,side:T.DoubleSide,depthWrite:false}));pane.name='냉장 진열장 · 유리';pane.renderOrder=2;parent.add(pane)
+  pane=new T.Mesh(g,GLASS26.mat(T));pane.name='냉장 진열장 · 유리';pane.renderOrder=2;parent.add(pane)
  }
  stats.points=pos.length/3;stats.source=length/3;stats.atlas=Object.keys(tex).length;
  

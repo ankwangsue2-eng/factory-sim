@@ -41,14 +41,7 @@ function studio26(C,H,atlas) {
      alpha=(1.-smoothstep(.28,1.,co.x))*(1.-smoothstep(.28,1.,co.y))*col.r;
      col=vec3(.09,.10,.13);
    }else if(code==-2.){
-     col=mix(vec3(.573,.659,.714),vec3(.808,.863,.894),clamp(pos.z/3.2,0.,1.));alpha=.102;
-     if(pos.z>1.25){
-       vec3 ray=normalize(cameraPosition-vec3(260.+pos.x,64.1+pos.z,18.-pos.y));
-       float angle=1.-abs(dot(ray,n));
-       float glint=pow(max(dot(reflect(-ray,n),normalize(vec3(.54,.48,-.69))),0.),8.);
-       col=mix(col,vec3(.98,.976,.95),glint*.52);
-       alpha+=smoothstep(1.25,1.62,pos.z)*(.10*angle*angle+.075*glint);
-     }
+     col=${GLASS26.rgb};alpha=${GLASS26.a}; // 유리 한 가지(glass26.js)
    }else{
     if(vCell.z>0.){
       vec2 f=uv26;

@@ -9002,9 +9002,7 @@ float fleck=hash21(floor(uv));
  M.glass.opacity=.35;M.glass.roughness=.12
  M.glass.onBeforeCompile=sh=>{
    sh.fragmentShader=sh.fragmentShader.replace('#include <output_fragment>',`
-     float glint=pow(1.-abs(dot(normal,normalize(vViewPosition))),2.);
-     outgoingLight=mix(outgoingLight,vec3(.65,.81,.87),.33+glint*.42);
-     diffuseColor.a=.248+glint*.37;
+     outgoingLight=${GLASS26.lin};diffuseColor.a=${GLASS26.a}; // 유리 한 가지(glass26.js)
      #include <output_fragment>`)
  }
  M.solid.onBeforeCompile=shader=>{
