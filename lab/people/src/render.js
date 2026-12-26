@@ -14,7 +14,7 @@ function personBatch(T,W=CAP6){
  function mats(type){
    return variants[type]||(variants[type]=[0,1,2].map(i=>new T.ShaderMaterial({
     uniforms:{...u,block:{value:0}},
-    defines:{ROWS:W.toFixed(1),...(i===0?{HIGH:1}:i===2?{FAR:1}:{}),...(type==='plain'?{PLAIN:1}:type==='ids'?{IDPASS:1}:{})},
+    defines:{...(LINEAR6?{LINEAR:1}:{}),ROWS:W.toFixed(1),...(i===0?{HIGH:1}:i===2?{FAR:1}:{}),...(type==='plain'?{PLAIN:1}:type==='ids'?{IDPASS:1}:{})},
     vertexShader:vertexPerson,fragmentShader:fragmentPerson,side:T.FrontSide,
     depthTest:true,depthWrite:true,blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
     toneMapped:false
@@ -46,9 +46,10 @@ function personBatch(T,W=CAP6){
 }
 const ACTS={10:'idle',11:'sit',12:'give',13:'card',14:'tray',15:'talk',16:'drink',17:'work',18:'eat',19:'browse',20:'take',21:'carry',22:'inspect'}
 // 관절 계산 + 바닥 높이 + 옷 표. 그림 부품은 이 하나만 부르면 됨.
-let GROUND6=0
+let GROUND6=0,LINEAR6=false // LINEAR6: 위층은 장면을 빛 값으로 모은 뒤 한 번에 색을 바꾸므로 사람도 빛 값으로 냄
 // 아주 작게 보이는 사람(키 60픽셀 아래)은 한 틀 걸러 절반씩만 관절을 다시 풂. 나머지는 지난 틀 값 그대로.
 let turn6=0
+const all6=a=>!!a.target||a.pose===14||a.state==='eat'
 function reuse6(a,i,out,styles,time){
  const m=a.mat6;if(!m||a.screenHeight>=60||((a.id+turn6)&1)||!(time-m.t<.12&&time>=m.t))return false
  out.set(m.o,i*ROW);styles.set(m.s,i*20);return true
@@ -62,7 +63,9 @@ function createPose(){
  const rig=createRig()
  function chroma(st,i,id,w){let c=clothes[id];st[i]=(c>>16&255)/255;st[i+1]=(c>>8&255)/255;st[i+2]=(c&255)/255;st[i+3]=w}
  return function(a,time,out,i,styles){
+   if(a.carry6){const r=a.reach6?.k>.01?a.reach6:null,all=!!a.target||a.pose===14||a.state==='eat';hold6(a,time,[all||!!r&&(r.side<0||!!r.other?.k),all||!!a.draw?.phone||!!r&&(r.side>0||!!r.other?.k)])}
    rig(a,time,out,i)
+   if(a.carry6?.some(q=>q.how==='hand'&&q.side<0))a.draw.tote=!all6(a)
    const up=GROUND6+(a.lift6||0);if(up)for(let k=i*ROW+7,e=k+ROW;k<e;k+=12)out[k]+=up
    a.act=a.walk>.3?'walk':ACTS[a.pose]||'idle'
    if(!styles)return
@@ -163,7 +166,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
 // 서 있는 사람이 자로 잰 듯 동서남북을 보지 않게 조금씩 튼다. 걷기·앉기·물건 주고받기는 그대로.
 // 대화는 둘이 비스듬히(한 사람 15~38도), 줄·기다림은 10~30도, 계산대 앞은 4~9도, 물건 볼 때 8~22도.
 function standTurn(a){
- if(a.goal||a.sit4>.02||a.stool)return 0
+ if(a.goal||a.sit4>.02||a.stool||a.touch7)return 0
  const k=a.state,key=Math.round((a.since||0)*8),s=sense6(a,key,167),sign=s<.5?-1:1,u=sense6(a,key,168),deg=PI/180
  if(k==='eat'||k==='sit'||k==='consult'||k==='returnWait'||k==='giveBack')return 0
  if(k==='chat'){// 짝끼리 같은 쪽으로 틀면 서로 비켜 봄

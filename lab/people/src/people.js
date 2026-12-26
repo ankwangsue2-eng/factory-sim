@@ -1,5 +1,9 @@
 // 움직임 계산(simulation) → 그림 부품(batch: 안에서 관절 계산을 부름) 을 잇는 곳. batch 는 makeBatch 로 바꿔 끼움. 규격은 render.js.
-function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=121921,ground=0,lift=null,bodies=null}={}){
+function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=121921,ground=0,lift=null,bodies=null,linear=false,touchData=null,props=null,floorName=null}={}){
+ LINEAR6=linear
+ let view=null,loose=null
+ const touch=touchData?createTouch(touchData,{onMove:(...v)=>view?.move(...v)}):null,can=s=>!!view&&view.can(s)
+ const carry=props?(a,bag)=>carry6(a,{floor:floorName,bag,female:(bodies||[])[a.face6]==='F',ground}):null
  let floor=Object.keys(P.floors)[0],sim,publicList=[],more={visible:0}
  const batch=makeBatch(T,cap),limit=batch.cap||batch.max||40
  // 모양 단계는 화면에 보이는 크기로만 고른다(들어갈 때·나올 때 문턱이 달라 경계에서 안 깜빡임).
@@ -7,15 +11,32 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const control={budget:15e4,drop:0,locked:null,latest:[],hide:false}
  const scene=new T.Scene(),projection=new T.Matrix4(),frustum=new T.Frustum(),test=new T.Sphere(new T.Vector3(),1.25),viewPos=new T.Vector3()
  let lastFloor='',level=0
- scene.add(batch.mesh);GROUND6=ground
+ scene.add(batch.mesh);if(props){scene.add(props.mesh);props.ground=ground};GROUND6=ground
  const ready=Promise.resolve().then(()=>{
-    sim=simulation(D,P,count,seed,false,lift,bodies)
+    sim=simulation(D,P,count,seed,false,lift,bodies,{touch,can:s=>!view||view.can(s),carry})
     publicList=sim.roster.map(a=>({id:a.id,role:a.role,shop:a.shop||null,get floor(){return a.floor},get state(){return a.state},get x(){return a.f===sim.frames[floor]?a.rx:null},get z(){return a.f===sim.frames[floor]?a.ry:null}}))
     sim.advance(0)
     routeWarmup(sim)
  })
  function onFloor(id=floor){floor=id==='F1'?'1F':id;if(sim)sim.advance(0,floor);return floor}
- function advance(dt){if(sim)sim.advance(dt,floor)}
+ function advance(dt){
+   if(!sim)return
+   sim.advance(dt,floor)
+   if(!touch)return
+   const t=sim.clock;touch.advance(t)
+   if(t-(advance.t||0)>4){advance.t=t;for(const s of touch.needs(t,45))touch.fill(s)}// 빈자리는 45초 뒤 채워짐(채우는 직원은 다음 단계)
+   const held=[]
+   for(const [id,q] of touch.acts){const a=sim.roster[id-1];a.reach6=q.sample(t,a.reach6||{});if(q.took&&!q.left)held.push([q.spot,a.reach6.item,a.reach6.itemYaw])}
+   view?.update(held)
+ }
+ // 층 장면이 다 선 뒤 선반과 잇기: 집은 물건은 선반에서 하나만 사라지고 손에 보임
+ function shelves(unit,redraw){
+   if(!touch||view||!unit?.scene)return
+   view=shelfView(T,{root:unit.scene,market:unit.market26||null,scene,redraw})
+   let top=unit.scene;while(top.parent)top=top.parent
+   const old=top.onBeforeRender,mine=function(...v){old?.apply(this,v);view?.again()};top.onBeforeRender=mine
+   loose=()=>{if(top.onBeforeRender===mine)top.onBeforeRender=old;try{view.dispose()}catch(e){}view=null}
+ }
  const grade=(px,prev)=>px>=STEP2[prev===2?0:1]?2:px>=STEP1[prev>0?0:1]?1:0
  function paint(renderer,camera,filter=null){
    if(!sim)return
@@ -29,7 +50,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    if(ortho)level=grade(1.72*focal,level)
    if(here)for(const a of sim.active){
       if(a.f!==here&&a.ride6?.key!==floor||filter&&!filter(a))continue
-      test.center.set(a.rx,.88+(a.lift6||0),a.ry)
+      test.center.set(a.rx,.88+ground+(a.lift6||0),a.ry)
       if(!frustum.intersectsSphere(test))continue
       if(ortho){a.tier=level;a.screenHeight=1.72*focal}
       else{const z=-viewPos.copy(test.center).applyMatrix4(camera.matrixWorldInverse).z;a.screenHeight=1.72*focal/Math.max(.1,z);a.tier=grade(a.screenHeight,lod.get(a.id)??0);lod.set(a.id,a.tier)}
@@ -49,6 +70,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    control.latest=ordered
    turn6++
    const info=batch.update(ordered,tiers[0],sim.clock,tiers[1])
+   if(props){const q=props.update(ordered,batch.matrices,sim.clock,{hide:ordered[0]?.screenHeight<24?5:2.2});info.triangles+=q.triangles;info.calls+=q.calls;info.props=q.props}
    const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset
    renderer.autoClear=false;renderer.info.autoReset=false
    renderer.render(scene,camera)
@@ -57,5 +79,5 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  }
  function stats(){return {...more,floor,time:sim?.clock||0,guests:count,staff:sim?.roles,meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
  const api={ready,onFloor,advance,get roster(){return publicList},stats}
- return {api,paint,control,scene,loaded:batch.loaded||Promise.resolve(),dispose(){batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
+ return {api,paint,control,scene,shelves,touch,loaded:Promise.all([batch.loaded,props?.loaded]),dispose(){loose?.();props?.dispose();batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
 }

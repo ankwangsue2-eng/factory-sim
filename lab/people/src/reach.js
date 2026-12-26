@@ -53,17 +53,18 @@ function reachKit(){
  }
  /* 자세 하나 정하기.  tip=[x,y,z] 손끝 목표(사람 기준, 키 배율로 나눈 값), hand 1 왼손/-1 오른손/0 알아서(오른손 먼저, 물건이 왼쪽에 있으면 왼손),
     front·top = 집기 앞면까지 거리와 윗면 높이(사람 기준), want = 손이 향할 방향. 못 닿으면 ok:false 와 모자란 거리 */
- function solve({tip,hand=0,front=null,top=9,want=null,W=1,two=false}){
+ function solve({tip,hand=0,front=null,top=9,want=null,W=1,two=null}){// two = 반대쪽 손끝 목표(두 손으로 집을 때)
   const s=hand||(tip[0]>.07?1:-1)
   let best=null
   const test=(drop,pitch,yaw,sharp=0)=>{
    const b={drop,pitch,yaw},knee=kneeAt(b);if(knee.flex>R.max.knee)return
    const sock=socketAt(b,s,W),w=want||unit(add(mix([0,0,1],unit(sub(tip,sock)),.45),[-s*.16,0,0])),a=arm(sock,tip,s,w)
    const over=max(0,a.far-R.arm)+max(0,.17-a.far)+max(0,a.bend-R.max.wrist)*.3+max(0,a.elbowFlex-R.max.elbow)*.3
+   const off=two?max(0,len(sub(add(two,unit([-w[0],w[1],w[2]]),-R.hand),socketAt(b,-s,W)))-R.arm):0
    const push=hits(b,front,top)
    // 편한 자세일수록 값이 작음. 팔이 .47 쯤 뻗을 때가 자연스러움
-   const cost=over*4000+push*2600+drop*drop*4.2+drop*2.3+pitch*pitch*2+yaw*yaw*1.5+(a.far-.45)**2*7+a.bend*a.bend*.32
-   if(!best||cost<best.cost)best={cost,over,push,b,a,sock,knee,sharp}
+   const cost=over*4000+off*4000+push*2600+drop*drop*4.2+drop*2.3+pitch*pitch*2+yaw*yaw*1.5+(a.far-.45)**2*7+a.bend*a.bend*.32
+   if(!best||cost<best.cost)best={cost,over:over+off,push,b,a,sock,knee,sharp}
   }
   for(const drop of [0,.03,.08,.15,.22,.29,.36,.43,.49])for(const pitch of [0,.09,.2,.33,.47,.62,.78,.95])for(const yaw of [0,.16,.34,.55])test(drop,pitch,-s*yaw)
   for(const yaw of [.12,.25])test(0,.06,s*yaw)
@@ -88,10 +89,9 @@ function reachKit(){
  return {solve,pose,arm,socketAt,hipAt,kneeAt,head,hits,toLocal,toWorld,turn,add,sub,mix,unit,len,cl,angle,slerp,swing}
 }
 // 물건을 잡을 때 손끝이 갈 곳(물건 틀 기준). 좁은 물건은 옆을 감싸고, 넓적한 물건은 앞 모서리를 쥠
+// 폭 12 cm 까지는 한 손으로 옆을 감싸고, 그보다 크거나 키 큰 상자는 두 손바닥으로 양옆을 받침
 function gripOf(size,side){
- const [w,h,d]=size
- if(w<=.088)return {off:[side*(w*.5+.011),0,.0],kind:'감싸 쥠',two:false}
- return {off:[side*min0(w*.18,.05),h>.12?-h*.12:0,-d*.5+.022],kind:w>.24?'두 손':'앞을 쥠',two:w>.24}
- function min0(a,b){return a<b?a:b}
+ const [w,h,d]=size,two=w>.12||h>.3&&w>.10
+ return {off:[side*(w*.5+(two?.013:.011)),two?-h*.08:0,two?-d*.5+Math.min(.075,d*.6):0],kind:two?'두 손':'감싸 쥠',two}
 }
 if(typeof module!=='undefined')module.exports={REACH,reachKit,gripOf}

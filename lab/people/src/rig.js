@@ -255,7 +255,9 @@ function createRig(){
       carry.vPitch=next
    }else if(!continuing)carry.vPitch=0
    carry.prevPitch=pitch
-   const roll=follow("roll",((a.motion4?.tilt||0)-.016*spring-.030*counter)*(1-sit),.32)
+   const R7=a.reach6,k7=R7?R7.k:0
+   if(k7){pitch=lerp(pitch,R7.pitch,k7);yaw=lerp(yaw,R7.yaw,k7);hipY=hip[1]=lerp(hipY,.925-R7.drop,k7);hip[0]*=1-k7;hip[2]=lerp(hip[2],R7.back,k7);carry.prevPitch=pitch;carry.vPitch=0;carry.pitch=pitch;carry.chest=yaw;carry.hip=hipY;carry.shift=hip[0]}
+   const roll=(1-k7)*follow("roll",((a.motion4?.tilt||0)-.016*spring-.030*counter)*(1-sit),.32)
    function spine(u){
      let d=rot(u,pitch,0)
      return rot(v(d[0]*cos(roll)+d[1]*sin(roll),d[1]*cos(roll)-d[0]*sin(roll),d[2]),0,yaw)
@@ -385,7 +387,7 @@ function createRig(){
        if(m){phi+=.215*e.lift*e.intensity+.335*e.bye;theta+=.09*e.lift+.19*e.bye}
        else theta-=.113*e.lift*e.intensity
      }else if(mode===15&&m)phi+=blendIn*.12*sin(t*3.3)
-     const socket=body(s*.169*W,.404+.0025*breath+.009*s*spring+.007*s*counter,-.004)
+     const socket=body(s*.169*W,.404+(1-k7)*(.0025*breath+.009*s*spring+.007*s*counter),-.004)
      write(22+m,socket,spine(XX),spine(YY),spine(ZZ))
      let elbow=add(socket,unit(v(s*cmd(j,2),-cos(theta),sin(theta))),.293)
      let dir=unit(v(-s*(mode===10&&walk<.01?.05:.23),-cos(phi),sin(phi)))
@@ -486,8 +488,12 @@ function createRig(){
        const out=Math.hypot(max(0,abs(cb*p-sb*q)-bw/2),max(0,abs(sb*p+cb*q)-bd/2)),near=1-smooth(.03,.15,out)
        if(near>0){const need=(top+.05+.03)/H;if(wrist[1]<need)wrist[1]=lerp(wrist[1],need,near);const low=(top+.05-wrist[1]*H)/(H*.137);if(dir[1]<low){dir[1]=lerp(dir[1],low,near);dir=unit(dir)}}
      }
+     const o7=a.hold6?a.hold6[m]:null;if(o7&&o7.k){dir=unit(mix(dir,o7.dir,o7.k));wrist=mix(wrist,o7.wrist,o7.k)}
+     const h7=k7?R7.side===s?R7:R7.other&&R7.other.k?R7.other:null:null,w7=h7?h7.k:0
+     if(w7){dir=unit(mix(dir,h7.dir,w7));wrist=mix(wrist,h7.wrist,w7)}
      // 먹을 때는 팔꿈치를 아래로 내림(옆으로 벌리면 어깨보다 높아졌음)
      const pole=eat?v(s*(.74-.40*sit),-.65-.55*sit,-.69+.42*sit):v(s*.74,-.65,-.69)
+     if(w7){pole[0]=lerp(pole[0],s*.9,w7);pole[1]=lerp(pole[1],-.72,w7);pole[2]=lerp(pole[2],-.12,w7)}
      elbow=ik(socket,wrist,.293,.256,pole,true)
      if(continuing&&dt>1e-6){
         const last=rot(v(old.x,old.y,old.z),0,turnBack)

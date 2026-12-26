@@ -32,7 +32,11 @@ void main(){
  float shoe=mod(floor(garment.z),2.),prop=mod(floor(garment.z*.5),8.),uni=mod(floor(garment.z/16.),4.);
  float printID=mod(floor(garment.z/64.),4.);
  bool meal=prop==5.||prop==6.;
+ #ifdef NOTOTE
+ bool tote=prop==2.;if(id==15.&&garment.z>=512.){gl_Position=vec4(2.,2.,2.,1.);return;}
+ #else
  bool tote=prop==2.||mod(floor(garment.z/256.),2.)==1.;
+ #endif
  bool hidden=(id==11.&&style!=2.&&style!=5.)||(id==12.&&pants.w==0.&&uni==0.&&seated<=.0001)||(id==19.&&style==7.)||
   (id==13.&&prop!=1.&&!tote&&!meal)||(id==14.&&prop!=1.&&prop<4.)||(id==15.&&prop!=3.&&prop!=6.)||
   (id==21.&&!tote)||(id==22.&&prop!=1.&&!meal)||(id==23.&&prop!=6.);
@@ -240,6 +244,9 @@ void main(){
  vec3 p=feature.xyz;
  if(abs(id-16.)<.4){
    vec2 q=p.xz/vec2(.36,.24);
+   #ifdef LINEAR
+   gl_FragColor=vec4(pow(base,vec3(2.2)),.42*(1.-smoothstep(.035,1.,dot(q,q))));return;
+   #endif
    gl_FragColor=vec4(base,.312*(1.-smoothstep(.035,1.,dot(q,q))));return;
  }
  vec3 c=base;
@@ -315,5 +322,8 @@ void main(){
    c*=1.-.18*stroke(p.y-.024,.0017);
  }
  gl_FragColor=vec4(c*light+bounce,1.);
+ #ifdef LINEAR
+ gl_FragColor.rgb=pow(gl_FragColor.rgb,vec3(2.2));
+ #endif
 }
 `
