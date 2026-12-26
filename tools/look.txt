@@ -1,17 +1,7 @@
 # 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 6줄 — 컴퓨터가 모두 20대뿐이라 나눠 씀. 여러 층은 한 줄에 이어서). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-python3 tools/people_center_look.py out 1F
-python3 tools/people_center_look.py out 2F 3F
-python3 tools/people_center_look.py out 4F 5F
-python3 tools/people_center_look.py out 6F 7F 8F
-LOG=1 node tools/people_center_check.cjs 1F 600
-LOG=1 node tools/people_center_check.cjs 1F 600 77
-LOG=1 node tools/people_center_check.cjs 4F 600
-LOG=1 node tools/people_center_check.cjs 5F 600
-LOG=1 node tools/people_center_check.cjs 6F 600
-LOG=1 node tools/people_center_check.cjs 7F 600
-LOG=1 node tools/people_center_check.cjs 7F 600 77
-LOG=1 node tools/people_center_check.cjs 8F 600
-node tools/people_floor.cjs 1F --minutes 10 --seeds 3 --ci
-node tools/people_floor.cjs 7F --minutes 10 --seeds 3 --ci
-node tools/people_floor.cjs B1 --minutes 10 --seeds 2 --ci
-node tools/people_floor.cjs 14F --minutes 10 --seeds 2 --ci
+python3 tools/people_leaf_probe.py out 4F 5F
+python3 tools/people_leaf_probe.py out 6F 7F
+python3 tools/people_leaf_probe.py out 8F 9F 10F
+python3 tools/people_leaf_probe.py out 11F 12F 13F
+python3 tools/people_leaf_probe.py out 14F 15F
+python3 tools/people_leaf_probe.py out 16F 17F
