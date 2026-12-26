@@ -138,7 +138,7 @@ function atlas(T){
  return {tex,tile}
 }
 function install(b,T){
- const key=b.level,F=key==='B1'?0:parseInt(key),rows=layout[F]
+ const key=b.level,F=key==='B1'?0:parseInt(key),rows=window.Shops26?.fac(key,layout[F])||layout[F]
  if(!rows||key!==(F?F+'F':'B1')||b.facility26)return
  const unit=F<2?b.C?.unit21:b.C?.['unit'+F],parent=F<2?unit?.scene:unit?.root
  if(!parent)return
