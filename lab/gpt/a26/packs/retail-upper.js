@@ -347,7 +347,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
    const im=new Image()
    im.onload=()=>{for(let i=from;i<to;i++){const [x,y,W,H]=spot24[i],j=i-from,X=j%5*cell+4,Y=Math.floor(j/5)*cell+4;g.drawImage(im,X-3,Y-3,W+6,H+6,x-3,y-3,W+6,H+6)}tex24.needsUpdate=true;Q.gallery24=(Q.gallery24||0)+to-from;done()}
    im.onerror=()=>{Q.failures.push(file+' 그림 불러오기 오류');done()}
-   im.src='packs/boards26/'+file+'.webp?1'
+   im.src='packs/boards26/'+file+'.webp?v='+(globalThis.packV26?.('boards26/'+file+'.webp')||1)
   }))
   const art24=new T.MeshBasicMaterial({map:tex24,side:T.DoubleSide})
   // [바깥 틀, 안쪽 판, 틀 폭, 종이 여백] — 옆 그림과 같은 액자가 붙지 않게 그림마다 골라 둠

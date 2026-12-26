@@ -1,0 +1,56 @@
+name: 시험 (전 층 사진·걷기)
+# 가지 이름이 ci/ 로 시작할 때만 돎. 본판(main)·폰 주소는 건드리지 않음. 공개 저장소라 무료.
+on:
+  push:
+    branches: ['ci/**']
+permissions:
+  contents: read
+jobs:
+  photo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 16
+      matrix:
+        floor: [밖, B5, B4, B3, B2, B1, 1F, 2F, 3F, 4F, 5F, 6F, 7F, 8F, 9F, 10F, 11F, 12F, 13F, 14F, 15F, 16F, 17F]
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q playwright && (sudo apt-get update -qq; sudo apt-get install -y -qq fonts-noto-cjk) >/dev/null 2>&1 || true
+      - run: |
+          (cd lab/gpt && python3 -m http.server 8977 >/dev/null 2>&1 &)
+          sleep 1; CHROME_EXE=$(command -v google-chrome) python3 tools/ci_shoot.py '${{ matrix.floor }}' out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'p-${{ strategy.job-index }}', path: out, retention-days: 3}
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: {seed: [121921, 7, 1226]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26/packs\nlab/people\ntools"}
+      - run: mkdir out && node tools/people_store_check.cjs 10 320 ${{ matrix.seed }} | tee out/지하1층_${{ matrix.seed }}.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'w-${{ matrix.seed }}', path: out, retention-days: 3}
+  gather:
+    needs: [photo, walk]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with: {path: all, merge-multiple: true}
+      - name: 결과를 새 가지 ci-out/번호 에 올림(본판과 이어지지 않는 가지)
+        env: {T: '${{ github.token }}'}
+        run: |
+          cd all && ls | wc -l && git init -q && git checkout -q -b out && git add -A
+          git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "시험 결과 ${{ github.sha }}"
+          git push -q "https://x-access-token:$T@github.com/${{ github.repository }}" HEAD:refs/heads/ci-out/${{ github.run_number }}

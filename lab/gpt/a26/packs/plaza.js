@@ -1606,8 +1606,12 @@ function checkFleet(){
 
 // 12/26 ?people=1·?cars=1 : 큰길과 옥외 주차장 차를 챗GPT 25종으로(packs/cars26.js). 첫 화면을 늦추지 않게 뒤에서 받음
 const ROAD26=/[?&](people|cars)=1(&|$)/.test(location.search);let road26=null
-async function startRoad26(){try{await Loader18.load('cars26');road26=await Cars26.outdoor({S,D,yard:window.DEPT_YARD,dirty:()=>{dirty=true},cars:traffic.cars});road26.day=day;road26.light(state.light,sun,ambient);dirty=true}catch(e){console.warn('[cars26]',e)}}
+async function startRoad26(){try{await Loader18.load('cars26');road26=await Cars26.outdoor({S,D,yard:window.DEPT_YARD,dirty:()=>{dirty=true},cars:streetOn26?[]:traffic.cars});road26.day=day;road26.light(state.light,sun,ambient);dirty=true}catch(e){console.warn('[cars26]',e)}}
 function drawActors(){
+ if(streetOn26&&window.Street26?.sim===traffic){
+  Street26.draw(size,frustum,target,day,cam)
+  return
+ }
  // Under 9 pixels per metre, the sub-pixel trim and redundant body loops
  // can be dropped. Keep the same poses, wheels, shadows and signal logic.
  const overview=phone&&size>Math.max(140,el.height/9)
@@ -1693,16 +1697,17 @@ async function assemble(){
   site=await buildSite();await checkpoint('site')
   trees=buildTrees();await checkpoint('trees')
   road=buildRoad();await checkpoint('road')
-  traffic=buildTraffic();road.signals(traffic.phase);crowd=buildCrowd()
+  traffic=streetOn26&&window.Street26?.sim||buildTraffic();road.signals(traffic.phase);crowd=buildCrowd()
  }finally{if(!debugMode)methods.forEach((k,i)=>{p[k]=fn[i]})}
  await boot.frame()
  const report=window.quality=debugMode?runChecks():{errors:[],full:false}
- if(debugMode)report.fleet=checkFleet()
+ if(debugMode)report.fleet=streetOn26?traffic.audit():checkFleet()
  state.errors=report.errors
  await boot.frame()
  scene=D;stillPose=false;floorY=0
  boot.event('visitors')
- if(ROAD26)startRoad26()
+ if(streetOn26){await startRoad26();Street26.connect(road26.stage)}
+ else if(ROAD26)startRoad26()
 }
 
 ;
