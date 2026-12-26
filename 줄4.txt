@@ -1,0 +1,9 @@
+오토바이섬 54
+오토바이섬 65
+{"visible":1,"near":1,"mid":0,"tiny":0,"tri":20424,"calls":7,"lights":1,"seen":{"avante":1,"taxi":1,"bus":1,"tucson":1,"carnival":1,"a6":1,"bmw5":1,"bike":1,"sorento":1,"sonata":1,"w205":1,"k5":1,"palisade":1,"ray":1,"w213":1,"spark":1,"rexton":1,"santafe":1,"qm6":1,"seltos":1,"grandeur":1},"batches":27,"people":1,"phase":"walk"}
+오류 [] 65
+안내대 1F  ·  – FPS  ·  81,733 △  ·  38 calls
+안내대뒤 1F  ·  – FPS  ·  81,733 △  ·  38 calls
+지하원형 B1  ·  7 FPS  ·  196,443 △  ·  65 calls
+지하원형뒤 B1  ·  1 FPS  ·  192,468 △  ·  66 calls
+화면 오류 []
