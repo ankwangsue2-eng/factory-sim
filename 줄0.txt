@@ -1,0 +1,6 @@
+  말 [사람] 껐습니다: Error: No approach 309.348,-0.20499999999999996,-1.5708,80
+    at Object.anchor (packs/people6.js:5337:22)
+    at routeWarmup (packs/people6.js:5252:24)
+    at packs/people6.js:7219:30
+불합격 8F {'켜짐': False, '사람': 0, '손님': 0, '10초뒤': 0, '걷는중': 0}
+오류 []
