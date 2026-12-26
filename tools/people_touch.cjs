@@ -253,7 +253,7 @@ function people(){
  const pack=FL==='B1'?'market':'floor-'+FL,now=require('crypto').createHash('sha1').update(read(pack)+(/^[2-6]F$/.test(FL)?read('shops26')+read('escalator26')+read('commons'):'')).digest('hex').slice(0,12)
  if(!fs.existsSync(f)||JSON.parse(fs.readFileSync(f)).hash!==now){// 층 배치가 바뀌었으면 걷는 격자도 새로
   const t=fs.mkdtempSync(path.join(os.tmpdir(),'touch_'));fs.mkdirSync(path.join(t,'tools'));fs.mkdirSync(path.join(t,'lab/people/floors'),{recursive:true});fs.mkdirSync(path.join(t,'lab/gpt'),{recursive:true})
-  for(const n of fs.readdirSync(path.join(ROOT,'tools')))if(!/^people_/.test(n))fs.symlinkSync(path.join(ROOT,'tools',n),path.join(t,'tools',n));fs.copyFileSync(path.join(ROOT,'tools/people_floor.cjs'),path.join(t,'tools/people_floor.cjs'))
+  for(const n of fs.readdirSync(path.join(ROOT,'tools')))if(!/^people_floor/.test(n))fs.symlinkSync(path.join(ROOT,'tools',n),path.join(t,'tools',n));fs.copyFileSync(path.join(ROOT,'tools/people_floor.cjs'),path.join(t,'tools/people_floor.cjs'))
   fs.symlinkSync(A26,path.join(t,'lab/gpt/a26'));fs.symlinkSync(SRC,path.join(t,'lab/people/src'));fs.symlinkSync(path.join(ROOT,'lab/people/data'),path.join(t,'lab/people/data'))
   try{execFileSync('node',['--preserve-symlinks',path.join(t,'tools/people_floor.cjs'),FL,'4','--minutes','0.02','--seeds','1'],{stdio:'pipe'})}catch(e){if(!fs.existsSync(path.join(t,'lab/people/floors',FL+'.json')))throw Error('층 자리 자료 실패: '+(e.stderr||e.message).toString().slice(0,400))}
   f=path.join(t,'lab/people/floors',FL+'.json')

@@ -4262,7 +4262,7 @@ function bay9(entry,q,room,level,uvs,audit) {
     b(0,0,2.2,.9,.072,.032,brass);b(.324,.034,.89,.026,.039,.194,brass);b(0,.094,2.327,.499,.019,.142,frame);
     board(q.to.replace(' 창고','')+' · 창고',0,.106,2.326,.463,.096,ivory,frame)
    }else if(q.typ==='bridge'){
-    place(q.x,q.y,PI/2);b(0,0,2.962,q.w,.165,.238,base,steel);b(0,0,2.943,q.w,.073,.019,ink)
+    place(q.x,q.y,PI/2);b(0,0,2.962,q.w,.13,.238,base,steel) /* 아치 벽 면(x 32.5·47.5)에서 1.5 cm 안: 같은 면이라 톱니로 비쳤음(12/26) */;b(0,0,2.943,q.w,.073,.019,ink)
    }else if(q.typ==='wicket'){
     const s=q.x<40?-1:1;
     place(q.x,q.y,s*PI*.5);b(0,0,2.296,.9,.13,.904,'#b7b2a9',steel);

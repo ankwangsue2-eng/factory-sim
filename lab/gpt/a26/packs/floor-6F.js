@@ -2095,11 +2095,13 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
      b(U,.091,z+.061,.226,.015,.024,ac)
     }
    }else{
+    // 새 둥근 단(지름 1.2)에서는 양 끝이 단 밖으로 떠 있어 0.73배로 줄이고, 봉은 키 큰 두 토막 위에만 걸침(12/27)
+    const S=q.shop26?.73:1;
     for(let k=-3;k<=3;k++){
-     let X=k*.216,h=.269+.126*((k+4)%4);
-     b(X,0,H,.2,.311,h,toneSet[k+3]);disc(X,0,H+h,.077,.066,ac,8)
+     let X=k*.216*S,h=(.269+.126*((k+4)%4))*S;
+     b(X,0,H,.2*S,.311*S,h,toneSet[k+3]);disc(X,0,H+h,.077*S,.066*S,ac,8)
     }
-    for(let i=0;i<2;i++)arm(-.644,i*.15,H+.656,.644,i*.15,H+.668,.021,brass);
+    for(let i=0;i<2;i++)arm(q.shop26?-.3*S:-.644,i*.15*S,H+.656*S,.644*S,i*.15*S,H+(q.shop26?.656:.668)*S,.021*S,brass);
    }return
   }
   if(k!=='shelf'&&k!=='isle')throw Error('unhandled 6F '+k);
