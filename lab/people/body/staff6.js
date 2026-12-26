@@ -675,7 +675,7 @@ void main(){int r=int(iR+.5);vec3 p=aP*(32767./16000.);vec4 x=vec4(0.),y=vec4(0.
  window.PETS6={list,add,kinds:Object.keys(D.models),loaded:api.loaded,
   walk:(owner,kind,o={})=>add({kind,owner,mode:'leash',side:1,...o}),
   hold:(owner,kind='cat',o={})=>add({kind,owner,mode:'hold',side:-1,...o}),
-  push(owner,o={}){const s=add({kind:'stroller',owner,mode:'push'});if(o.baby!==false)add({kind:o.pet||'baby',owner,mode:'seat',on:s,seat:o.pet?[0,.52,.02]:[0,.555,.075],tilt:o.pet?0:-.10,clip:o.pet?'sit':'wiggle',c:o.pet?'sit':'wiggle',h:o.pet?1:0});return s},
+  push(owner,o={}){const s=add({kind:'stroller',owner,mode:'push'});if(o.baby!==false)add({kind:o.pet||'baby',owner,mode:'seat',on:s,seat:o.pet?[0,.52,.02]:[0,.545,.040],tilt:o.pet?0:-.30,clip:o.pet?'sit':'wiggle',c:o.pet?'sit':'wiggle',h:o.pet?1:0});return s},
   wear(owner){const s=add({kind:'carrier',owner,mode:'belt'});add({kind:'baby',owner,mode:'seat',on:s,seat:[0,.984,.227]});return s},
   drop(owner){for(let i=list.length;i--;)if(list[i].owner===owner)list.splice(i,1)}}
  return api}
@@ -832,7 +832,7 @@ void main(){
  function tidy6(){const L=IDS.filter(i=>M[i].base&&M[i].near===2&&!M[i].tiers[0].n&&!M[i].tiers[1].n).sort((a,b)=>M[a].use-M[b].use);let n=IDS.filter(i=>M[i].base&&M[i].near===2).length;while(n>cfg.keep&&L.length){const m=M[L.shift()];if(clock6-m.use<10)break;for(const l of [0,1]){const t=m.tiers[l];group.remove(t.mesh);t.g.dispose();t.mesh.material.forEach(x=>x.dispose());bytes-=t.b6;m.tiers[l]={n:0,tri:12000,calls:0}}bytes-=m.u.map.value.b6;m.u.map.value.dispose();m.u.map.value=m.small;m.near=0;n--}batch.bytes=bytes}
  const loaded=(async()=>{const bin=Uint8Array.from(atob(D.bin),c=>c.charCodeAt(0))
   for(const id of IDS){const src=D.models[id],im=new Image;im.src=src.atlas;await im.decode();const u={bones,rest,per:{value:perT},map:{value:picture(im)},ref:{value:src.ref.map(c=>new T.Vector3(...c))}},Q=IDS.indexOf(id),base=src.base||0
-   M[id]={W0:src.W0,wide:src.wide||0,Q,u,base,near:base?0:2,tiers:Array.from({length:base},()=>({n:0,tri:12000,calls:0}))}
+   M[id]={W0:src.W0,wide:src.wide||0,slim:src.slim||0,Q,u,base,near:base?0:2,tiers:Array.from({length:base},()=>({n:0,tri:12000,calls:0}))}
    far6.cv.drawImage(im,Q%6*cfg.far,floor(Q/6)*cfg.far,cfg.far,cfg.far);for(let z=0;z<8;z++)far6.ref.set([...src.ref[z],1],(Q*8+z)*4)
    await build(id,src.lods,base,bin)}
   // 먼 단계(110픽셀 아래): 모든 몸을 한 덩어리로 두고 한 번에 그림(WEBGL_multi_draw). 없는 폰은 같은 상태에서 몸마다 나눠 그림
@@ -873,8 +873,9 @@ void main(){
  function limb7(j,q,s,e,X,H){let x=e[0]-s[0],y=e[1]-s[1],z=e[2]-s[2];const l=sqrt(x*x+y*y+z*z),ax=x/l,ay=y/l,az=z/l,d=X[0]*ax+X[1]*ay+X[2]*az;let ux=X[0]-ax*d,uy=X[1]-ay*d,uz=X[2]-az*d;const m=sqrt(ux*ux+uy*uy+uz*uz)+1e-9;ux/=m;uy/=m;uz/=m
   const k=j*ROW+q*12;matrices[k]=ux*H;matrices[k+4]=uy*H;matrices[k+8]=uz*H;matrices[k+1]=x;matrices[k+5]=y;matrices[k+9]=z;matrices[k+2]=(ay*uz-az*uy)*H;matrices[k+6]=(az*ux-ax*uz)*H;matrices[k+10]=(ax*uy-ay*ux)*H;matrices[k+3]=s[0];matrices[k+7]=s[1];matrices[k+11]=s[2]}
  // 어깨와 손목 사이에서 팔꿈치 자리
+ let slim6=0
  function elbow6(m,S,W3,H,co,si,hip,f6,o){const s=m?1:-1;let x=W3[0]-S[0],y=W3[1]-S[1],z=W3[2]-S[2],d=sqrt(x*x+y*y+z*z)+1e-9;const l=.293*H,r=.256*H,dd=min(d,l+r-.0008);x/=d;y/=d;z/=d
-  const up=SM(.02,.30,(W3[1]-hip)/H),ou=s*(.42-.22*up+.5*f6),bk=-.55+.25*up;let px=ou*co+bk*si,py=-1,pz=bk*co-ou*si;const dt=px*x+py*y+pz*z;px-=x*dt;py-=y*dt;pz-=z*dt;const pl=sqrt(px*px+py*py+pz*pz)+1e-9
+  const up=SM(.02,.30,(W3[1]-hip)/H),ou=s*((.42-.22*up)*(slim6?.5:1)+.5*f6),bk=-.55+.25*up;let px=ou*co+bk*si,py=-1,pz=bk*co-ou*si;const dt=px*x+py*y+pz*z;px-=x*dt;py-=y*dt;pz-=z*dt;const pl=sqrt(px*px+py*py+pz*pz)+1e-9
   const mid=(l*l-r*r+dd*dd)/(2*dd),hh=sqrt(max(0,l*l-mid*mid))/pl;o[0]=S[0]+x*mid+px*hh;o[1]=S[1]+y*mid+py*hh;o[2]=S[2]+z*mid+pz*hh}
  // 손목이 한계보다 꺾이면 손을 아래팔 쪽으로 돌려 놓음(손바닥 방향은 유지)
  function wrist6(j,m,lim){const A=9+m*3,f=j*ROW+(A+1)*12,h=f+12;let fx=matrices[f+1],fy=matrices[f+5],fz=matrices[f+9],hx=matrices[h+1],hy=matrices[h+5],hz=matrices[h+9];const lf=sqrt(fx*fx+fy*fy+fz*fz)+1e-9,lh=sqrt(hx*hx+hy*hy+hz*hz)+1e-9;fx/=lf;fy/=lf;fz/=lf;hx/=lh;hy/=lh;hz/=lh
@@ -892,7 +893,7 @@ void main(){
   X[0]=co;X[1]=0;X[2]=-si
   if(sit>0)for(let m=0;m<2;m++){const h=k0+(3+m*3)*12,f=k0+(5+m*3)*12,L=leg[0]*H*.99,w=sit,sh=(leg[1]+.081)*H,x=matrices[h+3]+si*L,z=matrices[h+11]+co*L,y=max(y0,matrices[h+7]-.05*H-sh);matrices[f+3]+=(x+si*.03*H-matrices[f+3])*w;matrices[f+7]+=(y-matrices[f+7])*w;matrices[f+11]+=(z+co*.03*H-matrices[f+11])*w}
   TH6[0]=leg[0];TH6[1]=leg[1];for(let m=0;m<2;m++)leg6(j,m,a,a.build);TH6[0]=.432;TH6[1]=.413}
- function tune(a,j,time){const m6=D.models[a.body6],leg=m6.leg;if(leg)kid6(a,j,leg);const H=a.stature,co=cos(a.ra),si=sin(a.ra),W1=a.build;X[0]=co;X[2]=-si
+ function tune(a,j,time){slim6=D.models[a.body6].slim||0;const m6=D.models[a.body6],leg=m6.leg;if(leg)kid6(a,j,leg);const H=a.stature,co=cos(a.ra),si=sin(a.ra),W1=a.build;X[0]=co;X[2]=-si
   const g=styles[j*20+18],prop=floor(g/2)%8,tote=floor(g/256)%2,phone=g>=512,k0=j*ROW,hip=matrices[k0+7]
   // 윗옷은 가슴을 따라 돎: 골반 틀을 가슴 쪽으로 돌려 앞섶이 배에서 꺾이지 않게(다리·발은 그대로)
   {const q=k0+12,sit=a.sit4||0;let d=Math.atan2(matrices[q+2],matrices[q+10])-Math.atan2(matrices[k0+2],matrices[k0+10]);d=Math.atan2(sin(d),cos(d))*cfg.hem*(1-sit);const c=cos(d),z=sin(d);for(let i=0;i<3;i++){const u=matrices[k0+i],w=matrices[k0+8+i];matrices[k0+i]=c*u+z*w;matrices[k0+8+i]=c*w-z*u}}
@@ -936,7 +937,7 @@ void main(){
    let lw=0;const bag=tote&&!m
    const free=!(a.f6>.1)&&!(phone&&m)&&two<.5
    if(free){const lx=(Wr[0]-a.rx)*co-(Wr[2]-a.ry)*si,out=s*lx-.169*W1*H,lo=SM(.10,-.06,(Wr[1]-hip)/H);if(out>0&&lo>0){const dx=-s*out*(bag?.12:.65)*lo;move(j,A+2,co*dx,0,-si*dx);get(j,A+2,Wr)}
-    if(lo>0){const q=s*((Wr[0]-a.rx)*co-(Wr[2]-a.ry)*si),need=min(.262,M[a.body6].wide+(bag?.075:.030))*H;if(q<need){const dx=s*(need-q)*lo;move(j,A+2,co*dx,0,-si*dx);get(j,A+2,Wr)}}
+    if(lo>0){const q=s*((Wr[0]-a.rx)*co-(Wr[2]-a.ry)*si),need=min(.262,M[a.body6].wide+(bag?.075:M[a.body6].slim?.014:.030))*H;if(q<need){const dx=s*(need-q)*lo;move(j,A+2,co*dx,0,-si*dx);get(j,A+2,Wr)}}
     // 걸을 때 팔을 더 흔듦
     if(a.walk>.05&&lo>.3){const lz=(Wr[0]-S[0])*si+(Wr[2]-S[2])*co,dz=(lz-.03*H)*(bag?-.4:cfg.swing)*a.walk*lo;move(j,A+2,si*dz,abs(dz)*.18,co*dz);get(j,A+2,Wr)}
     // 쉬는 팔: 앞으로 뜬 손을 내리고 팔꿈치를 거의 폄

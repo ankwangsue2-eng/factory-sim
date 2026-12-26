@@ -94,7 +94,9 @@ function routing(n){
    const slim=chair>=0&&(a.exitChair>=0||dist<.9||!free(a.x,a.y,.262,chair)),tight9=slim&&n.tight(a.x,a.y,chair,.5),R1=tight9?.178:slim?.212:.265,R2=tight9?.176:slim?.21:.261
    if(!(c>=0))c=nearest(a.x,a.y,1.25,chair,slim?R2:0)
    for(const r of [.16,.1,.04])if(c<0)c=nearest(a.x,a.y,1.6,chair,r)
-   if(c<0)throw Error('Stranded on grid '+[a.x,a.y,a.chair,a.id,a.state])
+   // 격자 밖 작은 홈에 들어가 가장 가까운 길까지 곧은 줄이 막힌 때: 걸어 들어온 쪽으로 되돌아 나옴(자리를 옮겨 놓지 않음). 전에는 여기서 멈춰 그 층 사람이 모두 꺼졌음
+   let reverse=false
+   if(c<0){c=a.edge29??-1;if(c<0){a.frozen+=STEP;a.blocked+=STEP;return false}reverse=true}else a.edge29=c
    let d=field[c]+Math.min(1,dist)
    if(d<a.best-.30){a.best=d;a.blocked=0}
    else a.blocked+=STEP
@@ -126,6 +128,7 @@ function routing(n){
     }
     dx=X[u]-a.x;dy=Y[u]-a.y;doDirect=false
    }
+   if(reverse){dx=X[c]-a.x;dy=Y[c]-a.y;doDirect=false;a.yielding=0}
    b=Math.atan2(dx,dy)
    // 넓은 길에서는 사람마다 다르게 조금씩 오른쪽으로 비켜 걸음(한 줄로 행진하지 않고, 마주 오는 사람과 갈라짐)
    if(!doDirect&&!a.via&&dist>2.2&&a.lane6){const lane=a.door9?Math.max(.3,a.lane6):a.lane6/* 입구에서는 모두 오른쪽으로 비켜 걸음 */;const w=b,ox=a.x-Math.cos(w)*lane+Math.sin(w)*1.1,oy=a.y+Math.sin(w)*lane+Math.cos(w)*1.1;if(free(ox,oy,.42)&&line(a.x,a.y,ox,oy,.3,chair))b=Math.atan2(ox-a.x,oy-a.y)}

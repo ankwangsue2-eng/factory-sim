@@ -1,6 +1,6 @@
 // 움직임 계산(simulation) → 그림 부품(batch: 안에서 관절 계산을 부름) 을 잇는 곳. batch 는 makeBatch 로 바꿔 끼움. 규격은 render.js.
 let NOTRAY6=false
-function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=121921,ground=0,lift=null,bodies=null,linear=false,touchData=null,props=null,floorName=null,foods=null}={}){
+function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=121921,ground=0,lift=null,bodies=null,linear=false,touchData=null,props=null,floorName=null,foods=null,family=false}={}){
  NOTRAY6=!!foods
  LINEAR6=linear
  let view=null,loose=null
@@ -17,10 +17,12 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  let lastFloor='',level=0
  scene.add(batch.mesh);if(props){scene.add(props.mesh);props.ground=ground};if(foods)scene.add(foods.mesh);GROUND6=ground
  const ready=Promise.resolve().then(()=>{
-    sim=simulation(D,P,count,seed,false,lift,bodies,{touch,can:s=>!view||view.can(s),food:hall,carry,ext:store?serve26(store,{ground}):undefined,play:batch.models?{start:(...v)=>globalThis.PLAY6.start(...v)}:null})
+    sim=simulation(D,P,count,seed,false,lift,bodies,{family,touch,can:s=>!view||view.can(s),food:hall,carry,ext:store?serve26(store,{ground}):undefined,play:batch.models?{start:(...v)=>globalThis.PLAY6.start(...v)}:null})
     publicList=sim.roster.map(a=>({id:a.id,role:a.role,shop:a.shop||null,get floor(){return a.floor},get state(){return a.state},get x(){return a.f===sim.frames[floor]?a.rx:null},get z(){return a.f===sim.frames[floor]?a.ry:null}}))
     sim.advance(0)
     routeWarmup(sim)
+    // 가족: 손잡기 · 유모차와 아기 · 아기띠는 몸 부품이 그림(몸을 다 받은 뒤에)
+    if(family)batch.loaded?.then(()=>{for(const f of Object.values(sim.frames))for(const g of f.family6?.groups||[]){if(g.plan.hand)globalThis.PLAY6?.start([g.lead,g.kids[0]],'holdHands',sim.clock);if(g.plan.pram)globalThis.PETS6?.push(g.lead);if(g.plan.belt)globalThis.PETS6?.wear(g.lead)}})
  })
  function onFloor(id=floor){floor=id==='F1'?'1F':id;if(sim)sim.advance(0,floor);return floor}
  function advance(dt){
@@ -87,5 +89,5 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  }
  function stats(){return {...more,floor,time:sim?.clock||0,guests:count,staff:sim?.roles,meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
  const api={store,ready,onFloor,advance,get roster(){return publicList},stats}
- return {api,paint,control,scene,shelves,touch,store,hall,get shelf(){return view},loaded:Promise.all([batch.loaded,props?.loaded,foods?.loaded]),dispose(){loose?.();props?.dispose();foods?.dispose();batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
+ return {api,paint,control,scene,shelves,touch,store,hall,get shelf(){return view},loaded:Promise.all([batch.loaded,family?globalThis.PETS6?.loaded:null,props?.loaded,foods?.loaded]),dispose(){loose?.();props?.dispose();foods?.dispose();batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
 }

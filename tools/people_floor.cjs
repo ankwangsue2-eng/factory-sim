@@ -2,6 +2,7 @@
 /* 층 하나 명령: node tools/people_floor.cjs <층> [손님 수] [--make] [--minutes 10] [--seeds 3]
    게임이 실제로 쓰는 층 자료(packs/*.js)에서 사람 자리를 규칙으로 뽑고(걷는 격자·문·의자·계산대와 줄·구경 자리·에스컬레이터·승강기),
    화면 없이 게임 시간 10분을 시작값 3개로 돌려 벽·물건 뚫기, 겹침, 30초 갇힘, 길 안 닿는 자리를 재서 합격/불합격을 낸다.
+   --family 를 붙이면 가족 일곱(&family=1)도 같이 걷게 해 봄.
    손으로 적는 자리 0. 못 뽑은 자리는 목록으로만 나온다.  --make 를 붙이고 합격이면 packs/people-<층>.js 를 새로 쓴다. */
 const fs=require('fs'),path=require('path'),os=require('os'),vm=require('vm'),crypto=require('crypto'),{execFileSync}=require('child_process')
 const ROOT=path.join(__dirname,'..'),A26=path.join(ROOT,'lab/gpt/a26'),SRC=path.join(ROOT,'lab/people/src')
@@ -160,7 +161,7 @@ if(retail){
 const yard=N===4?require('./people_yard.cjs')(A26).map(([x,z,w,d,h])=>['solid',r3(x),r3(z),r3(w),r3(d),0,r3(h),'','yard']):[];solid.push(...yard)
 const dn={limits,boundary:outer||[[262,-62],[338,-62],[338,32.5],[262,32.5]],items:[...solid,...rows],cores:cores.map(c=>c.p),chairs:chairRows,anchors:[...tills.map(q=>front(q,q.d/2+.4)),...evs.flatMap(d=>[1,-1].map(s=>[d.x+d.tz*s*.9,d.z-d.tx*s*.9]))]}
 // ───────────────────────── 3. 엔진의 걷는 격자로 자리 고르기
-const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
+const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','family6','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
 const E=new Function(js+'\nreturn {buildNav,simulation,rng32,dsq,strideFoot,createTouch,carry6,createStore6,createFoodhall,serve26}')()
 const t0=Date.now(),nav=E.buildNav(dn,FL)
 const rnd=E.rng32(7000+N),miss=[]
@@ -381,10 +382,12 @@ write(out,JSON.stringify(data))
 let bad=0,tc=null;const all=[],TD=(()=>{try{const w={};new Function('window',read('people-touch-'+FL))(w);return w.PEOPLE_TOUCH[FL]}catch(e){return null}})()
 if(has('make')&&(MIN<=0||SEEDS<=+(opt('from')||0)||retail&&!TD))throw Error('검사 시간·시작값 또는 people-touch-'+FL+' 자료가 없습니다')
 for(let k=+(opt("from")||0);k<SEEDS;k++){
- const store=TD&&data.F.gear?E.createStore6(data.F,{ground:data.ground,floor:FL}):null,s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},GUESTS,121921+k*977,has('log')?2:true,null,FOLK,TD?{touch:tc=E.createTouch(JSON.parse(JSON.stringify(TD)),{onMove:(...v)=>store?.X.moved(...v)}),carry:(a,bag)=>E.carry6(a,retail?{floor:FL,bag,ground:data.ground,female:(FOLK||[])[a.face6]==='F'}:{floor:FL,bag}),ext:store?E.serve26(store,{ground:data.ground}):undefined,play:PLAY,food:data.F.gear?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>(FOLK||[])[a.face6]==='F'}):null}:{play:PLAY}),f=s.frames[FL],T0=Date.now(),v={n:0,cut:0,states:{}},unreach=new Set()
+ const store=TD&&data.F.gear?E.createStore6(data.F,{ground:data.ground,floor:FL}):null,s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},GUESTS,121921+k*977,has('log')?2:true,null,FOLK,TD?{family:has('family'),touch:tc=E.createTouch(JSON.parse(JSON.stringify(TD)),{onMove:(...v)=>store?.X.moved(...v)}),carry:(a,bag)=>E.carry6(a,retail?{floor:FL,bag,ground:data.ground,female:(FOLK||[])[a.face6]==='F'}:{floor:FL,bag}),ext:store?E.serve26(store,{ground:data.ground}):undefined,play:PLAY,food:data.F.gear?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>(FOLK||[])[a.face6]==='F'}):null}:{family:has('family'),play:PLAY}),f=s.frames[FL],T0=Date.now(),v={n:0,cut:0,states:{}},unreach=new Set()
  for(const [n,list] of Object.entries({계산줄:f.shops.flatMap(o=>[...o.queue,...o.wait,o.pickup]),의자:data.F.seats,쉼:data.F.rests,구경:data.F.look,나감:data.F.portals.map(p=>p.out)}))for(const q of list)if(q&&f.nav.nearest(q[0],q[1],1.25,q[3],q[3]>=0?.18:0)<0)unreach.add(n+' '+q.slice(0,2))
  let mx=0,err=null,satMid=0;const crowd=Array(10).fill(0),crowd3=Array(15).fill(0);const real={n:0,body:0,tray:0,squat:0,twin:[0,0,0],near:[0,0,0],worst:9};const sat0=f.open.filter(v=>v.owner).length
  try{for(let i=0;i<MIN*60*20;i++){s.advance(1/20,FL,true);if(tc){tc.advance(s.clock);if(store||retail)for(const [id,q] of tc.acts)s.roster[id-1].reach6=q.sample(s.clock,{});if(retail?s.clock-(v.lastFill||0)>4:i%200===0){v.lastFill=s.clock;for(const q of tc.needs(s.clock,45))tc.fill(q)}}mx=max(mx,f.total);if(i%10===0&&i>200)for(const g of f.gates){let n=0,n3=0;for(const a of s.active)if(a.f===f&&a.role==='guest'&&!/^(look|sit|pay|line|bag|order|eat|menu)$/.test(a.state)){const d=hypot(a.rx-g.x,a.ry-g.z);if(d<2)n++;if(d<3.5)n3++}crowd[min(n,9)]++;crowd3[min(n3,14)]++}if(i===floor(MIN*600))satMid=f.open.filter(v=>v.owner&&v.owner.state==='eat').length
+  if(f.family6)for(const g of f.family6.groups){const a=g.lead,q=g.t6||(g.t6={go:0,n:0,hand:0,cut:0});q.n++;q.go+=hypot(a.x-a.px,a.y-a.py)/2.5;if(g.plan.hand&&hypot(g.kids[0].rx-a.rx,g.kids[0].ry-a.ry)<.8)q.hand++
+   if(a.pram6)for(const u of [.55,.82,1.12])if(!f.nav.free(a.rx+sin(a.pram6.ry)*u,a.ry+cos(a.pram6.ry)*u,.2)){q.cut++;break}} // 그려지는 유모차가 벽·매대에 닿나
   if(retail&&has('log')&&i%600===0)console.log('시뮬레이션',i/20,'초, 경과',(Date.now()-T0)/1000)
   // x 순서로 폭을 좁혀 각 쌍을 한 번만 비교한다. 모든 20 Hz 표본에서 40 cm 겹침과 벽 검사.
   const people=retail?s.active.filter(a=>a.f===f).sort((a,b)=>a.rx-b.rx):s.active
@@ -393,7 +396,7 @@ for(let k=+(opt("from")||0);k<SEEDS;k++){
    for(let bi=retail?ai+1:0;bi<people.length;bi++){const b=people[bi];if(b===a||b.f!==f)continue
     if(retail&&b.rx-a.rx>(i%10?1.3:6))break
     if(retail&&abs(a.ry-b.ry)>(i%10?1.3:6))continue
-    const d=hypot(a.rx-b.rx,a.ry-b.ry);if((!retail||i%10===0)&&d<6&&a.role==='guest'&&b.role==='guest'&&(retail||b.id>a.id))for(const [k,R] of [1.5,3,6].entries())if(d<R){real.near[k]++;if(a.face6===b.face6)real.twin[k]++}
+    const d=hypot(a.rx-b.rx,a.ry-b.ry);if((!retail||i%10===0)&&d<6&&a.role==='guest'&&b.role==='guest'&&(retail||b.id>a.id))for(const [k,R] of [1.5,3,6].entries())if(d<R){real.near[k]++;if(a.face6===b.face6&&a.face6!=null)real.twin[k]++}
     if(d<1.2){if(retail||b.id>a.id){real.worst=min(real.worst,d);if(d<.40)real.body++}if(T6&&b.sit4<.3&&hypot(tx-b.rx,tz-b.ry)<.27){real.tray++;if(has('log'))console.log('쟁반',a.state,a.goal?1:0,b.state,b.goal?1:0,d.toFixed(2),(arc(a.ra-a.a)).toFixed(2))}}}
    if(!a.slide7&&!f.nav.free(a.rx,a.ry,f.nav.tight(a.rx,a.ry,ch)?.165:.19,ch)){if(has('log')&&v.cut<5)console.log('화면 충돌',s.clock,a.id,a.state,[a.rx,a.ry,a.x,a.y,a.px,a.py,ch,a.prevChair])
     v.cut++;v.states[a.state]=(v.states[a.state]||0)+1}}}}catch(e){err=e.stack.split('\n').slice(0,4).join(' ')}
@@ -405,6 +408,7 @@ for(let k=+(opt("from")||0);k<SEEDS;k++){
   console.log('CHECK '+JSON.stringify(row))
  }
  if(f.gates.length){const t=crowd.reduce((a,b)=>a+b,0)||1;console.log(`     입구 ${f.gates.length}곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 ${(100*crowd.slice(6).reduce((a,b)=>a+b,0)/t).toFixed(2)}% · 5명 ${(100*crowd[5]/t).toFixed(2)}% · 가장 많이 ${crowd.findLastIndex(n=>n)}명 · 3.5 m 안 가장 많이 ${crowd3.findLastIndex(n=>n)}명, 8명부터 ${(100*crowd3.slice(8).reduce((a,b)=>a+b,0)/t).toFixed(2)}% · 비켜 기다림 ${r.events['입구에서 비켜 기다림']||0}`)}
+ if(f.family6)console.log('     가족 '+f.family6.groups.map(g=>g.plan.lead+(g.plan.pram?'+유모차':g.plan.belt?'+아기띠':'')+' 아이 '+g.kids.length+' 걸은 길 '+g.t6.go.toFixed(0)+' m'+(g.plan.hand?' 손잡음 '+(100*g.t6.hand/g.t6.n).toFixed(0)+'%':'')+(g.lead.pram6?' 유모차가 물건에 닿음 '+(100*g.t6.cut/g.t6.n).toFixed(2)+'%':'')).join(' · ')+' · 가장 멀리 떨어짐 '+(f.family6.stat.far||0).toFixed(1)+' m, 3 m 넘게 떨어진 시간 '+(f.family6.stat.apart||0).toFixed(1)+'초 · 어른이 기다림 '+f.family6.stat.wait+' · 다시 정함 '+f.family6.stat.again+' · 유모차 제자리 돌림 '+f.family6.stat.pivot)
  if(unreach.size)console.log('     '+[...unreach].slice(0,6).join(' | '))
 }
 console.log(!SEEDS?'추출만 (검사 전)':bad?`불합격 (${FL})`:`합격 (${FL})`,'·',path.relative(ROOT,out),(fs.statSync(out).size/1024).toFixed(0)+' KB')
