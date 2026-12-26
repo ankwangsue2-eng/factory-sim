@@ -115,6 +115,18 @@ const K={
   toe(M,w,d,.08,.07);slab(M,'paint',w-.1,d-.1,.08,h-.06,0,{skip:[0,2]});slab(M,'metal',w-.04,d-.04,h-.06,h-.05)
   const e=.008;M.sweep('wood',[[-d/2+e,h-.05],[d/2-e,h-.05],[d/2,h-.05+e],[d/2,h-e],[d/2-e,h],[-d/2+e,h],[-d/2,h-e],[-d/2,h-.05+e]],-w/2,w/2);return [{y:h,top:9,v0:-d/2,v1:d/2}]
  },
+ // 양면 화장품 카운터: 세로 골 서랍 몸통 + 돌 앞턱(.806) + 가운데 색 띠 몸 위 돌 윗단(1.049). 옛 네모 섬과 같은 높이·깊이라 상품이 제 높이에 놓임
+ cosm(M,{w,d,levels}){
+  const lo=levels?.[0]?.[2]??.806,hi=levels?.[1]?.[2]??1.049,D=.83,n=max(2,Math.round(w/.62)),x=w/2
+  toe(M,w,d,.085,.05);slab(M,'paint',w-.03,d-.03,.085,lo-.036,0,{skip:[0,2]});slab(M,'dark',w-.02,d-.02,lo-.036,lo-.026,0,{skip:[2]});slab(M,'stone',w,d,lo-.026,lo)
+  slab(M,'back',w-.09,D-.05,lo,hi-.028,0,{skip:[0,2]});slab(M,'light',w-.1,D-.03,hi-.034,hi-.028,0,{skip:[2]});slab(M,'stone',w-.05,D,hi-.028,hi)
+  for(const s of [-1,1]){
+   const v=s*(d/2-.0135),face=(m,u,W,y0,y1,q=v)=>M.sweep(m,s>0?[[q,y0],[q,y1]]:[[q,y1],[q,y0]],u-W/2,u+W/2,{open:true}),k=Math.round((w-.06)/.075)
+   for(let i=0;i<k;i++)face('groove',-x+.03+(w-.06)*(i+.5)/k,.014,.1,lo-.05)
+   for(let i=0;i<n;i++){const u=-x+w*(i+.5)/n;if(i)face('dark',u-w/n/2,.007,.09,lo-.038,v+s*.0008);M.box('metal',u+w/n*.36,s*(d/2-.006),lo-.19,.014,.016,.085)}
+  }
+  M.box('metal',0,0,hi,w-.09,.01,.022);return [{y:lo,top:9,v0:-d/2,v1:d/2},{y:hi,top:9,v0:-D/2,v1:D/2}]
+ },
  // 부채꼴 이단평대: 아랫단 + 가운데 윗단
  fan2(M,{w,d,h,levels}){
   const lo=levels?.[0]?.[2]??h-.2,D=levels?.[1]?.[3]??d*.42,v=levels?.[1]?.[4]??0

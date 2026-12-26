@@ -28,11 +28,29 @@ with sync_playwright() as w:
       t=time.time();p.evaluate('async k=>{await enterFloor(k)}',fl)
       p.evaluate('async()=>{for(let i=0;i<1800&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');R['층 여는 초']=round(time.time()-t)
       p.wait_for_timeout(2500);y=p.evaluate('()=>readPose()[1]')
+      if fl=='B2':
+        snap('발렛첫화면')
+        for i in range(8):go(306.9,1,-45.9,-.42,.84,45,14000);snap(f'발렛{i+1}')
+        for n,q in {'맡김':(305,1,-56,-.5,.7,18),'돌려줌':(306.5,1,-49,-.5,.7,18),'정산대':(309,1,-35.5,-.42,.8,18)}.items():
+          for i in range(3):go(*q,9000);snap(f'발렛_{n}{i+1}')
       p.evaluate('()=>{try{for(let i=0;i<300;i++)Life20.advance(.1)}catch(e){}dirty=true}');p.wait_for_timeout(600)
       go(307,y,0,0,1.2,175);snap('전체')
       n=0
       for z in (-40,-8,24):
         for x in (266,287,307,327,348):n+=1;go(x,y,z,0,1.0,46,1600);snap(f'칸{n:02d}')
+      # 동작 가까이: 하는 일마다 한 사람을 골라 0.45초 간격 여섯 장을 한 장으로 이어 붙임(팔·문·손이 이상하지 않은지 눈으로 보는 용)
+      if p.evaluate("()=>!!(window.Life20?.roster?.length)"):
+        from PIL import Image;import io
+        for name,states in {'계산':['pay','xSale'],'포장':['bag','xSale'],'앉기':['sit'],'먹기':['eat'],'승강기':['gate'],'주문':['order','xMach'],'문':['xPass','xDoor','door']}.items():
+          who=p.evaluate("([S,k])=>{for(let i=0;i<900;i++){const l=Life20.roster.filter(a=>S.includes(a.state)&&a.x!=null);if(l.length)return l[~~(l.length*k)].id;Life20.advance(.1)}return null}",[states,.5])
+          if who is None:continue
+          q=p.evaluate("k=>{const a=Life20.roster.find(a=>a.id===k);return [a.x,a.z]}",who);ims=[]
+          for i in range(6):
+            p.evaluate("a=>{finishInertia();armed=false;view=-2;setPose(a);Life20.advance(.3);dirty=true}",[q[0],y+1,q[1],.35,.62,5.2]);p.wait_for_timeout(260)
+            ims.append(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=85))).convert('RGB').resize((390,844)).crop((0,150,390,700)))
+          S=Image.new('RGB',(1170,1100))
+          for i,m in enumerate(ims):S.paste(m,(i%3*390,i//3*550))
+          S.save(f'{out}/{fl}_동작_{name}.jpg',quality=84);R['사진'].append('동작_'+name)
       R['수']=p.evaluate("()=>{try{const s=Life20.stats();return {보임:s.visible,세모:s.triangles,그리기:s.calls}}catch(e){return null}}")
     R['메모리']=p.evaluate("()=>{gc?.();const i=R.info;return {MB:Math.round(performance.memory.usedJSHeapSize/1e6),geo:i.memory.geometries,tex:i.memory.textures,세모:i.render.triangles,속:(window.B5?.quality?.errors||[]).length}}")
   except Exception as e:R['오류'].append('멈춤: '+str(e)[:300])

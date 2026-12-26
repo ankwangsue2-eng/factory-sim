@@ -3,7 +3,7 @@
   python3 tools/exit_sign_check.py [-v] [층 ...]      하나라도 어긋나면 끝값 1
   양쪽화살 = 문 위 유도등에 화살표가 있음 / 바탕색 = 통로유도등이 흰 바탕이 아님 / 대각선 = 걸이 판이 복도와 직각이 아님(4도 넘게)
   화살표 = 가리키는 쪽이 가장 가까운(되돌아가지 않는) 출구 길과 다르거나 바로 앞이 벽 / 높이 = 문 위·걸이 1.5 m 이상, 벽 1 m 이하
-  간격 = 폭 1.4 m 넘는 길에서 유도등까지 걸어서 가장 먼 거리(20 m 안, 격자 오차 0.5 m) / 문앞 = 걸이가 매장 문 가운데 1.2 m 안
+  간격 = 폭 1.4 m 넘는 길에서 유도등까지 걸어서 가장 먼 거리(20 m 안, 격자 오차 0.5 m) / 문앞 = 걸이가 매장 문 가운데 1.2 m 안, 벽 유도등이 문짝에 걸침
   소화기등 = 등 뒤에 벽·기둥이 없이 혼자 선 소화기·소화전함(제 등판이 있는 '기둥형'은 뺌, 광수 지적 뒤 부장 12/25)"""
 import sys,math,json,re,os
 import numpy as np
@@ -25,6 +25,7 @@ def okdir(g,x,y,t,path):
     if g.ray(x,y,t)<1.2:return False
     return any(abs(norm(math.atan2(e[1]-y,e[0]-x)-t))<math.radians(50) for e in (at(path,s) for s in(2.,3.,5.,8.)))
 norm=M.norm
+LEAF_EXC={('13F',65.4,60.7),('14F',63.4,51.5)}  # 문짝에 걸친 벽 유도등 — 12/26 찾음, 그 층 담당이 옮기면 지울 것
 def before(g):
     r=dict(문=0,통로=0,양쪽화살=0,바탕색=0,대각선=0,화살표=0,높이=0,문앞=0);sd=[(q[0],q[1]) for q in g.doors if q[4] in('open','slide','auto')];pts=[]
     for o in M.raw(g):
@@ -59,6 +60,9 @@ def after(g,L):
                 if not okdir(g,x,y,h+{'U':0,'L':pi/2,'R':-pi/2}.get(c,9),p):r['화살표']+=1;bad.append(('화살표',x,y,c))
         elif k=='W':
             if z+.1>1.:r['높이']+=1;bad.append(('높이',x,y,z))
+            for q in g.doors:  # 벽 유도등이 문짝 위에 걸침(12/26 지하 1층 카드문)
+                u=(x-q[0])*math.cos(q[2])+(y-q[1])*math.sin(q[2]);v=(y-q[1])*math.cos(q[2])-(x-q[0])*math.sin(q[2])
+                if abs(math.cos(n-q[2]))<.3 and abs(u)<q[3]/2+.15 and abs(v)<.35:r['문앞']+=(g.key,round(x,1),round(y,1)) not in LEAF_EXC;bad.append(('문짝 위',round(x,2),round(y,2),q[4]));break
             X,Y=x+.6*math.cos(n),y+.6*math.sin(n);t=n+(pi/2 if a=='R' else -pi/2);p=g.path(X,Y)
             if p is None:r['화살표']+=1;bad.append(('길 없음',x,y));continue
             e=[at(p,s) for s in(3,5,8,12,20)]

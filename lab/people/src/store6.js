@@ -42,14 +42,18 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
  const sideTaken=(a,s)=>!!a.carry6?.some(q=>q.side===s&&(q.how==='hand'||q.how==='cup'||q.how==='forearm'||q.how==='umbrella')||q.strap&&s===q.side)||!!a.hand7&&a.hand7.side===s
  const freeSide=a=>!sideTaken(a,-1)?-1:!sideTaken(a,1)?1:0,cartable=a=>!a.hand7&&!a.carry6?.some(q=>q.how==='cup'||q.how==='forearm'||q.how==='umbrella')&&!((a.carry6||[]).filter(q=>q.how==='hand').length>1),empty=a=>!sideTaken(a,-1)&&!sideTaken(a,1)
  X.pick=(a,s)=>{const b=box(a);if(b&&b.kind==='cart'){const c=b,p=cart.slot(c,c.items.length);return {bag:false,one:false,into:spotOf(c.obj,p[0]*.6,.93,p[2]+.02)}}return b?{bag:true}:null}
- const lay=(b,i,size)=>{if(b.kind==='cart')return cart.slot(b,i,size);const c=i%4,l=fl(i/4);return [(c%2?1:-1)*.098,-.372+l*.115+size[1]/2,(c<2?1:-1)*.062]}
+ // 바구니(밑이 좁아 안쪽 0.34×0.22)에서는 옆면 밖으로 안 나오게, 이미 담긴 것 위에 얹힘: 네 귀퉁이 가운데 가장 낮은 곳
+ const foot=g=>g.spin?[g.size[2]/2,g.size[0]/2]:[g.size[0]/2,g.size[2]/2]
+ const lay=(b,g)=>{const [w,h,d]=g.size;g.spin=b.kind==='cart'||max(w,d)<.13?S.random()<.5?0:PI/2:w>=d?0:PI/2;if(b.kind==='cart')return cart.slot(b,b.items.length,g.size)
+  const [u,v]=foot(g),X=max(0,.168-u),Z=max(0,.108-v);let best=null;for(let c=0;c<4;c++){const x=(c%2?1:-1)*min(.098,X),z=(c<2?1:-1)*min(.062,Z);let y=-.372;for(const o of b.items){const [p,q]=foot(o);if(abs(o.slot[0]-x)<u+p-.012&&abs(o.slot[2]-z)<v+q-.012)y=max(y,o.slot[1]+o.size[1]/2)}if(!best||y<best[1]-.001)best=[x,y,z]}
+  return [best[0],best[1]+h/2,best[2]]}
  // touch.js 가 물건의 주인이 바뀔 때마다 부름(그림 쪽 view.move 보다 먼저)
  X.moved=(s,where,q)=>{const a=q&&S.roster[q.id-1]
   if(where==='hand'){s.g7=T.take('shelf','goods','hand:'+q.id,{size:s.size,name:s.name,spot:s.i,key:{at:s.at.slice(),yaw:s.yaw,size:s.size}})}
   else if(where==='shelf'&&q){if(s.g7)T.put(s.g7,'hand:'+q.id,'shelf');s.g7=null}
   else if(where==='shelf')T.shift('store','shelf')
   else if(where==='bag'){const g=s.g7,b=a&&box(a);s.g7=null;if(!g)return
-   if(b){T.move(g,'hand:'+a.id,b.where);g.seen=view?view.loose(s,g.key):true;const r=a.reach6;g.fly={t:now,from:r?.item?.slice()||s.at.slice(),yaw:r?.itemYaw??s.yaw};g.slot=lay(b,b.items.length,g.size);g.spin=S.random()<.5?0:PI/2;b.items.push(g)}
+   if(b){T.move(g,'hand:'+a.id,b.where);g.seen=view?view.loose(s,g.key):true;const r=a.reach6;g.fly={t:now,from:r?.item?.slice()||s.at.slice(),yaw:r?.itemYaw??s.yaw};g.slot=lay(b,g);b.items.push(g)}
    else if(a&&q.end==='carry'){g.seen=view?view.loose(s,g.key):true;a.hand7={g,side:q.side,size:g.size,grip:min(.95,max(.3,1.12-g.size[0]*7))};a.own7=null}
    else T.move(g,'hand:'+q.id,'bag:'+q.id)}}
  // ───── 무엇을 살까
@@ -77,7 +81,7 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   if(list.length&&S.queue(a,null,list)){return true}X.roam(a);return true}
  const giveBack=a=>a.cart7?cart.giveBack(a):toTower(a)
  // 늘어뜨린 손을 상판 위로 뻗거나 거둘 때: 먼저 몸 앞에서 들어 올림(상판·바구니 옆면을 뚫지 않게)
- const lift=(a,h,s,up=.14)=>({at:H.world(a,[h.side*.20,(s.top+up)/a.stature,.26]),dir:[-h.side*.1,-.1,.99],grip:.2})
+ const lift=(a,h,s,up=.14)=>({at:H.world(a,[h.side*.20,min((s.top+up)/a.stature,1.17),up>.2?.21:.26]),dir:[-h.side*.1,-.1,.99],grip:.2})
  function* over(a,h,s,dur,opt,up){h.to(now,dur*.42,lift(a,h,s,up));yield dur*.42;h.to(now,dur*.58,opt);yield dur*.58+.02}
  function* away(a,h,s,dur=.5,up){h.to(now,dur*.45,lift(a,h,s,up));yield dur*.45;h.to(now,dur*.55)}
  // 카트·바구니·계산 안 한 물건을 든 사람은 마켓 안에서만 거닒(푸드홀이나 다른 매장으로 끌고 가지 않게)

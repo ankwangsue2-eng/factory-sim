@@ -5,8 +5,9 @@
 const fs=require('fs'),path=require('path'),f=process.argv[2]||path.join(__dirname,'../lab/gpt/a26/packs/market.js');let t=fs.readFileSync(f,'utf8')
 function cut(i){let d=0,q=false,j=i;for(;;j++){const c=t[j];if(q){if(c==='\\')j++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{'||c==='[')d++;else if((c==='}'||c===']')&&!--d)break}return [i,j+1]}
 const D0=cut(t.indexOf('const deck={"key":"B1"')+11),D=JSON.parse(t.slice(...D0)),P0=cut(t.indexOf('const plan=[["M001"')+11),plan=JSON.parse(t.slice(...P0))
-if(D.objs.some(v=>v.food26)){console.log('이미 고쳐져 있음');process.exit(0)}
+const SIGN=[[3454,41.5],[3455,21.8]] // 진열대 뒤에 가려 있던 벽 유도등 둘을 빈 벽으로(카드문 39.1~40.9 와 냉동고 41.85 사이, 소화전과 냉장벽 사이). 이 자리를 tools/exit_sign_make.py 가 읽음
 const r=v=>+v.toFixed(3),obj=new Map(D.objs.map(v=>[v.id,v])),rows=new Map(plan.map(p=>[p[1],p])),room='푸른장 마켓(신선·식료품)'
+if(D.objs.some(v=>v.food26)){let n=0;for(const [k,x] of SIGN){const v=obj.get(k);if(v.basis[0]!==x){place(v,x,v.basis[1]);n++}}if(n){t=t.slice(0,D0[0])+JSON.stringify(D)+t.slice(D0[1]);fs.writeFileSync(f,t)}console.log('이미 고쳐져 있음 · 유도등 옮김 '+n);process.exit(0)}
 function place(v,x,y,fx=v.basis[2],fy=v.basis[3],w=v.basis[4],d=v.basis[5]){v.basis=[r(x),r(y),fx,fy,w,d];v.fv=[fx,fy];const X=fx?d/2:w/2,Y=fx?w/2:d/2;v.box=[r(x-X),r(y-Y),r(x+X),r(y+Y)];const [a,b,c,e]=v.box;v.poly=[[a,e],[c,e],[c,b],[a,b]];const p=rows.get(v.id);if(p){p[5][0]=r(x);p[5][1]=r(y)}}
 const drop=ids=>{for(const i of ids){obj.delete(i);rows.delete(i)}};let id=Math.max(...D.objs.map(v=>v.id));const made=[]
 function add(unit,label,x,y,fx,fy,w,d,h,names,o={}){const v={room,label,kind:o.kind||'fridge',h,col:'#C9D6DC',상품:names.map(n=>({이름:n,모양:'',갈래:o.cls||'식품',놓기:'',색:'#B8C4C8',무늬색:'#F1EEE6',개수:6})),진열번호:'B1-식품-'+unit+'-'+(made.length+1),id:++id,food26:unit,...o.more};delete v.cls;obj.set(id,v);place(v,x,y,fx,fy,w,d);made.push(v);return v}
@@ -29,8 +30,8 @@ for(const k of [2714,2715,2716,2717]){const v=obj.get(k);v.food26='seaIce';v.ser
 for(const y of [47.9,46.2])add('flowers','계단 꽃대 1.6×0.8',20.36,y,1,0,1.6,.8,1.2,['장미','튤립','안개꽃','꽃다발','작은 화분'],{kind:'stand',cls:'꽃'})
 // 7. 생활용품: 동쪽 유리벽 앞 빈 자리(장바구니 탑 남쪽), 앞 통로 2.5
 for(const [i,y] of [47.7,46.5,45.3,44.1].entries())add(i%2?'houseB':'houseA','생활용품 진열대 1.2×0.6',59.65,y,-1,0,1.2,.6,1.6,i%2?['손잡이 세제 통','고무장갑','수세미','비닐 랩']:['휴지 여섯 롤','키친타월 두 롤'],{kind:'isle',cls:'생활용품'})
-// 8. 진열대 뒤에 가려 있던 벽 유도등 둘을 빈 벽으로(이 자리를 tools/exit_sign_make.py 가 읽음)
-for(const [k,x] of [[3454,39.42],[3455,21.8]])place(obj.get(k),x,obj.get(k).basis[1])
+// 8. 벽 유도등
+for(const [k,x] of SIGN)place(obj.get(k),x,obj.get(k).basis[1])
 D.objs=[...obj.values()];const np=plan.filter(p=>rows.has(p[1]))
 const put=[[D0,JSON.stringify(D)],[P0,JSON.stringify(np)]].sort((a,b)=>b[0][0]-a[0][0]);for(const [[a,b],s] of put)t=t.slice(0,a)+s+t.slice(b)
 fs.writeFileSync(f,t);console.log(`자리 ${D.objs.length} · 진열 ${np.length} · 새 설비 ${made.length}개(+얼음대 4) 번호 ${made[0].id}~${id}`)

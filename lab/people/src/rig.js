@@ -291,7 +291,7 @@ function createRig(){
    if(serving)anchor=v(.094,hipY+.116,.33)
    if(exch){
      let u=a.target[0]-a.rx,w=a.target[1]-a.ry
-     let target=v((co*u-si*w)/H,(a.target[2]+(tray?.039:bag?.202:card?.038:0))/H,(si*u+co*w)/H)
+     let target=v((co*u-si*w)/H,(a.target[2]+(tray?.039:bag?.135:card?.030:0))/H,(si*u+co*w)/H)
      anchor=mix(anchor,target,smooth(0,1,blend))
    }
    const owner=serving?phase<.81:received===(phase>=.5)
@@ -485,11 +485,12 @@ function createRig(){
        const prior=rot(v(old.dx,old.dy,old.dz),0,turnBack)
        dir=unit(mix(prior,dir,min(1,dt*10)))
      }
+     let lifted=0
      // 계산대 위로 뻗은 손은 상판보다 5 cm 위로(상판 가장자리 12 cm 앞에서부터 미리 들어 올림)
      if(bench6){
        const [bx,bz,bw,bd,ba,top]=bench6,wx=a.rx+(wrist[0]*co+wrist[2]*si)*H,wz=a.ry+(wrist[2]*co-wrist[0]*si)*H,p=wx-bx,q=wz-bz,cb=cos(ba),sb=sin(ba)
        const out=Math.hypot(max(0,abs(cb*p-sb*q)-bw/2),max(0,abs(sb*p+cb*q)-bd/2)),near=1-smooth(.03,.15,out)
-       if(near>0){const need=(top+.05+.03)/H;if(wrist[1]<need)wrist[1]=lerp(wrist[1],need,near);const low=(top+.05-wrist[1]*H)/(H*.137);if(dir[1]<low){dir[1]=lerp(dir[1],low,near);dir=unit(dir)}}
+       if(near>0){const need=(top+.05+.03)/H;if(wrist[1]<need){lifted=1;wrist[1]=lerp(wrist[1],need,near)};const low=(top+.05-wrist[1]*H)/(H*.137);if(dir[1]<low){dir[1]=lerp(dir[1],low,near);dir=unit(dir)}}
      }
      const o7=a.hold6?a.hold6[m]:null;if(o7&&o7.k){dir=unit(mix(dir,o7.dir,o7.k));wrist=mix(wrist,o7.wrist,o7.k)}
      const h7=k7?R7.side===s?R7:R7.other&&R7.other.k?R7.other:null:null,w7=h7?h7.k:0
@@ -501,6 +502,9 @@ function createRig(){
      if(continuing&&dt>1e-6){
         const last=rot(v(old.x,old.y,old.z),0,turnBack)
         old.vx=(wrist[0]-hip[0]-last[0])/dt;old.vy=(wrist[1]-hip[1]-last[1])/dt;old.vz=(wrist[2]-hip[2]-last[2])/dt
+        // 상판 위로 들어 올린 높이나 손 시킴(w7)이 끝날 때의 움직임을 다음 틀의 빠르기로 넘기지 않음(넘기면 팔이 머리 위로 튀어 오름)
+        if(lifted)old.vy=clamp(old.vy,-1.2,.12)
+        const sp=sqrt(old.vx*old.vx+old.vy*old.vy+old.vz*old.vz)*H,lim=(w7||o7&&o7.k)?.9:3.2;if(sp>lim){const r=lim/sp;old.vx*=r;old.vy*=r;old.vz*=r}
      }else if(!continuing){old.vx=old.vy=old.vz=0}
      old.x=wrist[0]-hip[0];old.y=wrist[1]-hip[1];old.z=wrist[2]-hip[2]
      old.dx=dir[0];old.dy=dir[1];old.dz=dir[2]
