@@ -1,0 +1,5 @@
+[{"re":2,"ok":true,"car":500009,"key":"avante","paint":0,"floor":"B3","stall":"W-02","n":2,"valet":false,"state":"away","held":true},["guest_01","guest_03"]]
+걸어옴 미리 돌린 뒤 0.5 초 [271.4, -14.7, 0.4, 245.8, 49.6]
+싣기 미리 돌린 뒤 202.5 초 [244.6, 48.3, -0.2, 245.8, 49.6]
+[{"t":452.5,"type":"down","car":500009,"seat":0,"floor":"B3","bag":true},{"t":453.75,"type":"down","car":500009,"seat":1,"floor":"B3","bag":true},{"t":767.25,"type":"leaving","car":500009,"floor":"B3"},{"t":1056.25,"type":"left","car":500009}]
+못 찾음 [] 오류 []

@@ -1,0 +1,6 @@
+11 m {"차":{"cars":3,"tri":108328,"draws":2,"level":0},"사람":{"people":0,"tri":0,"calls":0},"MB":260}
+24 m {"차":{"cars":7,"tri":253211,"draws":2,"level":0},"사람":{"people":3,"tri":14832,"calls":5},"MB":262}
+45 m {"차":{"cars":21,"tri":766743,"draws":4,"level":0},"사람":{"people":8,"tri":38812,"calls":7},"MB":280}
+90 m {"차":{"cars":53,"tri":1920471,"draws":4,"level":0},"사람":{"people":11,"tri":52720,"calls":10},"MB":262}
+175 m {"차":{"cars":141,"tri":5102600,"draws":4,"level":0},"사람":{"people":14,"tri":66844,"calls":11},"MB":281}
+못 찾음 [] 오류 []
