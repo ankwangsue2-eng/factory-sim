@@ -31,7 +31,7 @@ function source(){ // 자리를 나중에 옮기는 줄까지 얹은 값
  const o=json(text,text.indexOf('={',text.indexOf('window.sectionFloors12['))+1);let u,objs
  if(N===1){
   u=json(text,text.indexOf('const deck={')+11);const i=text.indexOf(" if(D.key==='1F'&&!D.eye1224"),j=text.indexOf(' const scene=new T.Group()',i)
-  new Function('D','underground','with(Math){'+text.slice(i,j)+'\n}')(u,false);objs=u.objs.map((v,k)=>[v.id??k,v])
+  new Function('D','underground','with(Math){'+text.slice(i,j)+'\n}')(u,false);{const w={};new Function('window',read('shops26'))(w);w.Shops26.apply('1F',u.objs)}objs=u.objs.map((v,k)=>[v.id??k,v])
  }else{
   const w={sectionFloors12:[]};w.sectionFloors12[N-1]=o;u=o['unit'+N]||{items:[]}
   if(u.items&&N<8)court26()(N,{['unit'+N]:u}) // 중정 둘레 긴 의자·화분: 층을 만들 때 새 벽선으로 옮기는 것까지 그대로
