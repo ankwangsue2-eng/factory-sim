@@ -1,0 +1,39 @@
+{
+ "층": "8F",
+ "오류": [],
+ "경고": [
+  "[사람] 껐습니다: Error: No approach 292.94,1.505,3.14159,77\n    at anchor (packs/people6.js:5320:22)\n    at Object.move (packs/people6.js:5433:69)\n    at tick (packs/people6.js:6791:171)\n    at Object.advance (packs/people6.js:7113:21)\n    at sim.advance (packs/restroom33.js:1055:32)\n    at Object.advance"
+ ],
+ "사진": [
+  "전체",
+  "칸01",
+  "칸02",
+  "칸03",
+  "칸04",
+  "칸05",
+  "칸06",
+  "칸07",
+  "칸08",
+  "칸09",
+  "칸10",
+  "칸11",
+  "칸12",
+  "칸13",
+  "칸14",
+  "칸15"
+ ],
+ "처음 여는 초": 27,
+ "층 여는 초": 10,
+ "수": {
+  "보임": 4,
+  "세모": null,
+  "그리기": null
+ },
+ "메모리": {
+  "MB": 383,
+  "geo": 292,
+  "tex": 110,
+  "세모": 2,
+  "속": 0
+ }
+}
