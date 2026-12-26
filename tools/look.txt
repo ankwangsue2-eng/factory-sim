@@ -1,12 +1,5 @@
 # 한 줄 = 컴퓨터 한 대가 돌릴 명령(최대 16줄). 서버 http://127.0.0.1:8977/a26/ 가 떠 있고 CHROME_EXE 가 잡혀 있음. 결과는 out/ 에.
-python3 tools/glass_look.py out 9F@317,-8,-.75,.7,14@283,-8,.75,.7,14@307.5,-46,-.9,.7,10@292.5,-46,.9,.7,10 7F@307.5,-46,-.9,.9,10
-OPEN=1 python3 tools/glass_look.py out 9F@317,-8,-.75,.7,14@283,-8,.75,.7,14@307.5,-46,-.9,.7,10@292.5,-46,.9,.7,10
-OPEN=1 python3 tools/glass_look.py out 8F@307.5,-46,-.9,.7,10@292.5,-46,.9,.7,10@307.5,-46,.9,.7,10 7F@307.5,-46,-.9,.9,10@292.5,-46,.9,.9,10
-OPEN=1 python3 tools/glass_look.py out 10F@307.5,-46,-.9,.7,10@292.5,-46,.9,.7,10 11F@307.5,-46,-.9,.7,10@292.5,-46,.9,.7,10
-python3 tools/glass_look.py out 14F@300,-46,0,.8,40@300,-56,0,.7,26@275,-42,.4,.7,20 15F@300,-46,0,.8,40@300,-56,0,.7,26@275,-42,.4,.7,20
-python3 tools/glass_look.py out B1@273,-30,.4,.7,18@300,-10,0,.8,18@287,-42,.4,.7,16 1F@300,14,0,.8,24@335,14,-.6,.7,16
-python3 tools/glass_look.py out 바깥
-pip install -q numba numpy && CHROME=$CHROME_EXE INSIDE_TMP=/tmp/ins python3 lab/gpt/a26/tools/inside26.py 7F 11F && cp lab/gpt/a26/packs/inside-7F* lab/gpt/a26/packs/inside-11F* out/
-pip install -q numba numpy && CHROME=$CHROME_EXE INSIDE_TMP=/tmp/ins python3 lab/gpt/a26/tools/inside26.py 8F 9F && cp lab/gpt/a26/packs/inside-8F* lab/gpt/a26/packs/inside-9F* out/
-pip install -q numba numpy && CHROME=$CHROME_EXE INSIDE_TMP=/tmp/ins python3 lab/gpt/a26/tools/inside26.py 10F 14F && cp lab/gpt/a26/packs/inside-10F* lab/gpt/a26/packs/inside-14F* out/
-pip install -q numba numpy && CHROME=$CHROME_EXE INSIDE_TMP=/tmp/ins python3 lab/gpt/a26/tools/inside26.py 15F && cp lab/gpt/a26/packs/inside-15F* out/
+WHO=1 python3 tools/glass_look.py out 9F@317,-8,-.75,.7,14@283,-8,.75,.7,14@307.5,-46,-.9,.7,10@292.5,-46,.9,.7,10
+WHO=1 python3 tools/glass_look.py out 8F@307.5,-46,-.9,.7,12@292.5,-46,.9,.7,12@300,-40,0,.8,36
+WHO=1 python3 tools/glass_look.py out 7F@307.5,-46,-.9,.9,12@292.5,-46,.9,.9,12
+WHO=1 python3 tools/glass_look.py out 11F@307.5,-46,-.9,.7,12@292.5,-46,.9,.7,12 10F@307.5,-46,-.9,.7,12
