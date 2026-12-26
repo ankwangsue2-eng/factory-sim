@@ -649,16 +649,17 @@ function install(){
   if(!nav?.bins||!(dt>0)||dt>1)return
   const h=G.PEOPLE_FLOOR[key].ground
   for(const o of items){
-   const r=o.r;if(o.k!=='walk'||abs(o.h-h)>.6){if(r.lag)r.lag=max(0,r.lag-dt*.5);continue}
+   const r=o.r;if(o.k!=='walk'||abs(o.h-h)>.6){r.halt=false;if(r.lag)r.lag=max(0,r.lag-dt*.5);continue}
    const stop=lag=>{
     const q=locate(r,elapsed-lag,600);if(!q)return false
     const X=260+q.x,Z=18-q.y,x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
-    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,.54)||shut(v.rx,v.ry,.52)))return true
-    return items.some(v=>v!==o&&(v.k!=='walk'||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
+    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,.54)||shut(v.rx,v.ry,.52)))return 2
+    return items.some(v=>v!==o&&(v.k!=='walk'||v.r.halt||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
    }
    const lag=r.lag||0
-   if(stop(lag)){if(lag<6)r.lag=lag+dt}
-   else if(lag>0){const less=max(0,lag-dt*.25);if(!stop(less))r.lag=less}
+   const why=stop(lag);r.halt=why===2// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
+   if(why){if(lag<2.5)r.lag=lag+dt}
+   else if(lag>0){const less=max(0,lag-dt*.35);if(!stop(less))r.lag=less}
   }
  }
  function tick(dt){
