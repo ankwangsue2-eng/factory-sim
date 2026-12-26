@@ -177,17 +177,17 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
   const A=make(unit.ink26.solid,0),B=make(unit.ink26.blend,22),find=q=>{let b=-1,bd=.12;unit.doors.forEach((d,i)=>{const e=hypot(d.x+260-q.x,18-d.y-q.z);if(e<bd){bd=e;b=i}});return b}
   let list=all.map(q=>({q,i:find(q),on:false,key:'',parts:null})).filter(o=>o.i>=0),kept=list.filter(o=>o.q.kind==='held');list=list.filter(o=>o.q.kind!=='held')
   for(const o of kept)unit.doors[o.i].setOpen(1) // 평소 열어 두는 방화문은 열린 채로 그림
-  V={stats:{calls:0,triangles:0},update(){let dirty=false,ch=false;for(const o of list){const q=o.q,p=q.kind==='card'?q.th.map(v=>v/cfg.turn):[q.v,q.v],on=p[0]>.001||p[1]>.001;if(on!==o.on){o.on=on;dirty=unit.lift26(o.i,on)||dirty;ch=true}
+  V={stats:{calls:0,triangles:0},shows:q=>{const o=list.find(o=>o.q===q);return o?o.on&&o.parts?1:0:-1},update(){let dirty=false,ch=false;for(const o of list){const q=o.q,p=q.kind==='card'?q.th.map(v=>v/cfg.turn):[q.v,q.v],on=p[0]>.001||p[1]>.001;if(on!==o.on){o.on=on;dirty=unit.lift26(o.i,on)||dirty;ch=true}
      const key=on?p.map(v=>v.toFixed(3)).join()+unit.wallHeight:'';if(key!==o.key){o.key=key;o.parts=on?unit.leaf26(o.i,p):null;ch=true}}
     if(ch){const s=[],g=[];for(const o of list)if(o.parts)o.parts.forEach((p,k)=>p&&(k===2?g:s).push(p));A.set(s);B.set(g);V.stats.calls=+(s.length>0)+ +(g.length>0);V.stats.triangles=s.concat(g).reduce((n,p)=>n+p.I.length/3,0)}
     if(dirty)redraw()},
    dispose(){for(const o of kept)unit.doors[o.i].setOpen(0);for(const o of list)if(o.on)unit.lift26(o.i,false);A.free();B.free();scene.remove(root);V=null}}
   return V}
 // 위층: 게임이 만든 문을 그대로 여닫음(C.doors·autoWC193 의 setOpen, 2·3층 직원문은 unit.setDoor). 움직이는 동안만 배경을 1초에 16번까지 다시 그림
- function game(key){if(V||!all.length)return V;const B=globalThis.B5,C=B?.C;if(!C?.doors||B.level!==key)return null
+ function game(key){if(V||!all.some(q=>q.live))return V;/* 지하 1층·1층은 attach 가 맡음: 여기서 빈 것을 만들면 문짝 그림이 안 붙음 */const B=globalThis.B5,C=B?.C;if(!C?.doors||B.level!==key)return null
   const unit=C['unit'+parseInt(key)],list=[];for(const q of all){if(!q.live)continue;if(q.kind==='card'){if(unit?.leaves?.has?.(q.live))list.push({q,v:0,set:v=>unit.setDoor(q.live,v)});continue}
    const d=C.doors.find(d=>d.id===q.live)||C.autoWC193?.find(d=>d.id===q.live);if(d)list.push({q,v:0,d,own:d.portal195,set:v=>d.setOpen(v)});if(d?.portal195)d.portal195=false}
-  let at=0,late=false;V={stats:{calls:0,triangles:0},list,update(){let ch=false;for(const o of list){const v=o.q.kind==='card'?max(...o.q.th)/(Math.PI/2):o.q.v;if(abs(v-o.v)>.002||v===0&&o.v!==0){o.v=v;o.set(v);ch=true}}if(!ch&&!late)return;const t=performance.now();late=true;if(t-at>60){at=t;late=false;B.resize?.()}},
+  let at=0,late=false;V={stats:{calls:0,triangles:0},list,shows:q=>{const o=list.find(o=>o.q===q);return o?+(o.v>.02):-1},update(){let ch=false;for(const o of list){const v=o.q.kind==='card'?max(...o.q.th)/(Math.PI/2):o.q.v;if(abs(v-o.v)>.002||v===0&&o.v!==0){o.v=v;o.set(v);ch=true}}if(!ch&&!late)return;const t=performance.now();late=true;if(t-at>60){at=t;late=false;B.resize?.()}},
    dispose(){for(const o of list){try{o.set(0)}catch(e){}if(o.d&&o.own)o.d.portal195=true}V=null}}
   return V}
  return {game,hold,tick,frame,finished,arrive,retry,attach,all,open,stat,moving,hands:H,get view(){return V}}

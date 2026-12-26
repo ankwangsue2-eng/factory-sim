@@ -18,14 +18,18 @@ with sync_playwright() as w:
   p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}');p.evaluate("async f=>{await enterFloor(f)}",fl)
   p.evaluate('async()=>{for(let i=0;i<1800&&!People6?.live?.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2500);P(fl,'열림',round(time.time()-t),'초');p.evaluate(JS);p.evaluate('()=>step7(3)')
   P('문짝 부품',p.evaluate('()=>{const w=E7().sim.ways;return [!!w,!!w?.view,w?.all.length]}'))
+  no=p.evaluate("()=>{const w=E7().sim.ways;return w.all.filter(q=>q.kind!=='held'&&!(w.view?.shows(q)>=0)).map(q=>q.i+' '+q.kind+' '+(q.live||''))}");P('화면에 못 이은 문',no);bad+=no
   for j in jobs.split(','):
     n,i,off,el,h,c=j.split(':');i=next(q['i'] for q in DO if i in(q['kind'],q.get('live'),str(q['i'])));r=p.evaluate('a=>way7(...a)',[i,C[c]]);P(n,r)
     if not r:bad.append(n);continue
     x,z,N,_=r;p.evaluate('a=>look7(...a)',[x,z,math.atan2(N[0],N[1])+float(off),float(el),float(h)]);m=6 if c=='a' else 9;S=Image.new('RGB',(1500,500*(m//3)))
+    seen=0
     for k in range(m):
       p.evaluate('()=>{dirty=true}');p.wait_for_timeout(500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(250);S.paste(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB').resize((500,500)),(k%3*500,k//3*500))
       P('  ',k,p.evaluate('()=>{const q=Q7,w=E7().sim.ways;const a=window.U7??=q.user;return [a&&[((a.rx-q.x)*q.u[0]+(a.ry-q.z)*q.u[1]).toFixed(2),((a.rx-q.x)*q.n[0]+(a.ry-q.z)*q.n[1]).toFixed(2),a.state],q.v.toFixed(2),q.th.map(v=>+v.toFixed(2)),E7().sim.clock.toFixed(1)]}'))
+      seen=max(seen,p.evaluate('()=>E7().sim.ways.view?.shows(Q7)??-1'))
       p.evaluate('d=>step7(d)',.3 if c=='a' else .6)
     S.save(f'{out}/{fl}_문_{n}.jpg',quality=86)
+    if seen<1:bad.append(n+' 화면에서 안 열림')
   b.close()
-P('못 찾음',bad);sys.exit(1 if bad else 0)
+P('잘못',bad);sys.exit(1 if bad else 0)
