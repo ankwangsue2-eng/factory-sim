@@ -142,6 +142,9 @@ def frame(x,y,a,d,Rs,u,v):
     else:f=u/-Rs;r=-Rs+v+d/2;X,Z=r*math.sin(f),Rs-d/2+r*math.cos(f);f=-f
     return x+X*math.cos(a)+Z*math.sin(a),y+X*math.sin(a)-Z*math.cos(a),-f   # 도면에서 도는 각 = a-φ
 def rectp(x,y,w,d,a):return Polygon(corners((x,y,a,w,d)))
+for _M in MAP.values():   # 크기가 안 적힌 수선·가봉 접수대도 자리를 차지함
+    for _q in _M['items'].values():
+        if _q.get('kind')=='tailor' and 'w' not in _q:_q.update(w=.95,d=.6,h=.95,a=_q.get('a') or 0);_q['poly']=corners((_q['x'],_q['y'],_q['a'],.95,.6))
 SOFT=('gate','swing','sgate','chair','stool','mirror','ext','fire','part','locker','exitsign','shopsign','queue','guide')
 DOOR_IN={'6F':[dict(x=65.2,y=19.68,tx=-.1103,ty=.9939,w=2.27,name='open 뉴발란스키즈')]}   # 유리벽에 난 둘째 입구(매장 안 매장)
 class Shop:
