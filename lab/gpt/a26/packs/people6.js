@@ -1666,6 +1666,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
 // 서 있는 사람이 자로 잰 듯 동서남북을 보지 않게 조금씩 튼다. 걷기·앉기·물건 주고받기는 그대로.
 // 대화는 둘이 비스듬히(한 사람 15~38도), 줄·기다림은 10~30도, 계산대 앞은 4~9도, 물건 볼 때 8~22도.
 function standTurn(a){
+ if(a.tuck6)return 0 // 의자를 넣는 동안은 의자를 똑바로 봄(비스듬히 선 채 밀면 옆걸음)
  if(a.goal||a.sit4>.02||a.stool||a.touch7||a.hands7||a.cart7||a.play6)return 0
  const k=a.state,key=Math.round((a.since||0)*8),s=sense6(a,key,167),sign=s<.5?-1:1,u=sense6(a,key,168),deg=PI/180
  if(k==='eat'||k==='sit'||k==='consult'||k==='returnWait'||k==='giveBack')return 0
@@ -1695,6 +1696,11 @@ function updateMotion(a,x,y,dt,alpha,clock){
  let face=a.pa+(a.land6!=null&&a.land6===a.stamp&&seg>.02?0:arc(a.a-a.pa)*alpha)+standTurn(a)
  // 계산하는 쪽이 이미 '가는 쪽으로 몸을 돌린 만큼만 나아가므로' 그 방향을 그대로 따름.
  // 전에는 한 번에 4.9 cm 못 미치게 움직이면 방향을 안 바꿔서, 한 화면씩 잘게 옮기는 바깥 인도에서는 몸이 끝까지 안 돌았음(광수 12/27 옆걸음)
+ // 자리에 닿은 뒤에도 그리는 몸은 조금 늦게 따라옴: 다 올 때까지는 오던 쪽을 보고 걸음(닿자마자 돌면 마지막 반걸음이 옆걸음이 됨)
+ if(!a.goal&&!(a.chair>=0)&&!a.cart7&&!a.ride6&&!(a.sit4>.01)&&a.land6!=null&&a.stamp-a.land6<6){const u=x-a.rx,v=y-a.ry;if(Math.hypot(u,v)>.05){const w=Math.atan2(u,v);if(Math.abs(arc(w-a.ra))<1.2)face=w}}
+ // 의자를 돌아 들어가고 나올 때는 그리는 길이 계산한 길과 조금 다름: 몸은 그리는 길을 봄
+ if(a.goal&&(a.chair>=0||a.exitChair>=0)&&!a.cart7&&c.tx!=null){const u=x-c.tx,v=y-c.ty;if(Math.hypot(u,v)>.012*Math.max(1,step*20)){const o=arc(Math.atan2(u,v)-face);if(Math.abs(o)<.8)c.bend6=o}else c.bend6=(c.bend6||0)*.8;face+=c.bend6||0}else c.bend6=0
+ c.tx=x;c.ty=y
  c.face=face
  for(let k=0;k<n;k++){
    const v=1/(n-k)
@@ -3886,7 +3892,7 @@ function createCarts6(o){
   k.bx=k.bpx=a.x;k.bz=k.bpz=a.y;k.yaw=k.pyaw=atan2(k.x-a.x,k.z-a.y);k.trail30=[];k.anchor30=null;k.undo30=0;k.remain31=k.phase31=0;k.ease=0;k.px=k.x;k.pz=k.z
   a.park7=null;a.cart7=k;k.by=k.own=a;a.x=a.px=k.x;a.y=a.py=k.z;a.a=a.pa=k.yaw;a.route7={move:mover};a.speed7??=a.speed;a.speed=min(a.speed7,cfg.cartSpeed);a.lane7=a.lane6;a.lane6=0;nav.insert(a);ghosts(k,a);a.own7=null;a.field=null}
  api.leave=a=>{const k=a.cart7;if(!k)return;a.cart7=null;a.park7=k;k.by=null;a.x=a.px=k.bx;a.y=a.py=k.bz;a.a=a.pa=k.yaw;a.route7=null;a.speed=a.speed7??a.speed;a.lane6=a.lane7;a.field=null;nav.insert(a);k.px=k.x;k.pz=k.z;k.pyaw=k.yaw;k.ease=now()+.6;ghosts(k,null);a.own7=null;if(a.hold6)a.hold6=null}
- const NUDGE=[[0,0],[-.055,0],[0,.055],[0,-.055],[.055,0],[-.045,.045],[-.045,-.045],[.045,.045],[.045,-.045]]
+ const NUDGE=[[0,0],[-.055,0],[.055,0],[0,.028],[0,-.028],[-.045,.028],[-.045,-.028],[.045,.028],[.045,-.028]] // 옆으로는 조금만(크면 옆걸음)
  // 카트가 22초 동안 같은 반경 안에서 재탐색만 할 때. 기존에 지나온
  // 궤도가 이미 막혔다면 손잡이도 함께 옮길 수 있는 짧은 우회로를 찾는다.
  // 여섯 방향씩 검사한다. 이동 때는 매번 현재 이웃과 다시 대조한다.
@@ -3900,8 +3906,8 @@ function createCarts6(o){
      let best=0
      const start=k.phase31||0
      k.phase31=(start+1)%4
-     for(let j=start;j<24;j+=4){
-       const angle=j*PI/12,dx=.065*sin(angle),dz=.065*cos(angle)
+     for(let j=start%2;j<24;j++){
+       const angle=k.yaw+j*PI/12,dx=.065*sin(angle),dz=.065*cos(angle);if(abs(sin(j*PI/12))>.3)continue
        for(let h=-1;h<=1;h++){
          const w=arcOf(k.yaw+h*.065)
          if(!clear31(a,k,k.x+dx/2,k.z+dz/2,k.yaw+h*.0325))continue
@@ -3916,7 +3922,7 @@ function createCarts6(o){
    }
    const x=k.x+k.dx31,z=k.z+k.dz31,w=k.w31
    if(!clear31(a,k,x,z,w)){k.remain31=0;return false}
-   k.remain31--;k.undo30=0;k.back29=0;k.spin7=0
+   k.how6='비킴31';k.remain31--;k.undo30=0;k.back29=0;k.spin7=0
    k.x=a.x=x;k.z=a.y=z;k.bx=x-sin(w)*L;k.bz=z-cos(w)*L;k.yaw=a.a=w
    nav.insert(a);ghosts(k,a);a.via=null;a.frozen=0
    stat.yield31=(stat.yield31||0)+1
@@ -3935,12 +3941,13 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
     k.undo30=path.length-j;k.back29=0
     stat.retrace=(stat.retrace||0)+1
   }
+  k.how6='앞으로'
   if((k.remain31||anchor===k.anchor30&&S.time-anchor.t>=22)&&yield31(a,k))return false
   if(k.undo30&&prev){
     const {x,z,yaw,bx,bz}=prev
     if(hypot(ox-x,oy-z)<.18&&hypot(k.bx-bx,k.bz-bz)<.21&&abs(arcOf(yaw-k.yaw))<.34&&
        nav.free(x,z,.272)&&nav.free(bx,bz,.225)&&rect(x,z,yaw)&&!mates(a,x,z,yaw,bx,bz)){
-      a.x=k.x=x;a.y=k.z=z;k.bx=bx;k.bz=bz;k.yaw=a.a=yaw;nav.insert(a);ghosts(k,a)
+      k.how6='되밟기';a.x=k.x=x;a.y=k.z=z;k.bx=bx;k.bz=bz;k.yaw=a.a=yaw;nav.insert(a);ghosts(k,a)
       path.pop();k.undo30--;a.frozen=a.blocked=0;a.via=null;k.spin7=0
       return false
     }
@@ -3961,7 +3968,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
     if(k.back29===16){
       let best=0
       for(let j=0;j<16;j++){
-        const r=k.yaw+PI+j*PI/8,dx=.065*sin(r),dz=.065*cos(r)
+        const r=k.yaw+PI+j*PI/8,dx=.065*sin(r),dz=.065*cos(r);if(abs(sin(j*PI/8))>.4)continue // 카트는 옆으로 못 밂: 앞뒤로만(22도까지)
         for(let i=1;i<=16;i++){
           const x=k.x+dx*i,z=k.z+dz*i,bx=k.bx+dx*i,bz=k.bz+dz*i
           if(!nav.free(x,z,.29)||!bodyOk(bx,bz)||!rect(x,z,k.yaw)||mates(a,x,z,k.yaw,bx,bz))break
@@ -3973,7 +3980,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
     if(k.back29>0){
       const x=k.x+k.dx29,z=k.z+k.dz29,bx=k.bx+k.dx29,bz=k.bz+k.dz29
       if(nav.free(x,z,.29)&&bodyOk(bx,bz)&&rect(x,z,k.yaw)&&!mates(a,x,z,k.yaw,bx,bz)){
-        k.back29--;step(a,k,bx,bz);a.frozen=0;a.via=null;return false
+        k.how6='비킴29';k.back29--;step(a,k,bx,bz);a.frozen=0;a.via=null;return false
       }
       k.back29=0
     }
@@ -3989,17 +3996,22 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
   if(abs(turn)>1.25&&d>.03){// 뒤쪽으로 갈 일: 사람이 거의 제자리에서 카트를 휙 돌림(1초에 60~75도)
    // 좁은 데서는 조금씩 앞뒤·옆으로 비키며 돌림. 돌 때마다 남은 각이 줄어드니 제자리에서 맴돌지 않음
    undo();stat.pivot++;const s0=sin(k.yaw),c0=cos(k.yaw)
-   for(const g of [sign(turn),-sign(turn)]){if(k.spin7&&k.spin7!==g&&S.time<k.spinT)continue
+   if(!(S.time<k.rev6))for(const g of [sign(turn),-sign(turn)]){if(k.spin7&&k.spin7!==g&&S.time<k.spinT)continue
     for(const w of [.155,.10])for(const [u,v] of NUDGE){if((u||v)&&w>.1)continue;const yaw=arcOf(k.yaw+g*w),bx=k.bx+s0*u+c0*v,bz=k.bz+c0*u-s0*v,x=bx+sin(yaw)*L,z=bz+cos(yaw)*L
      if((u||v)&&!nav.free(bx,bz,.225)||!nav.free(x,z,.285)||!rect(x,z,yaw)||mates(a,x,z,yaw,bx,bz))continue
-     k.spin7=g;k.spinT=S.time+4;set(x,z,yaw,bx,bz);a.frozen=0;a.blocked=max(0,a.blocked-.125);return false}}
+     k.how6='돌림';k.spin7=g;k.spinT=S.time+4;set(x,z,yaw,bx,bz);a.frozen=0;a.blocked=max(0,a.blocked-.125);return false}}
+   // 좁은 통로라 돌 수 없으면, 보는 쪽은 그대로 두고 천천히 뒤로 물러나 넓은 데서 돎(전에는 양쪽으로 까딱이며 묶여 있었음)
+   if(abs(turn)>1.75&&(fz>.6||S.time<k.rev6))for(const u of [0,.05,-.05,.1,-.1]){const yaw=arcOf(k.yaw+u),s=sin(yaw),c=cos(yaw),bx=k.bx-s*.062,bz=k.bz-c*.062,x=bx+s*L,z=bz+c*L
+    if(!nav.free(bx,bz,.252)||!nav.free(x,z,.271)||!rect(x,z,yaw)||mates(a,x,z,yaw,bx,bz))continue
+    k.how6='물러남';if(!(S.time<k.rev6))k.rev6=S.time+1.2;set(x,z,yaw,bx,bz);a.frozen=0;a.blocked=max(0,a.blocked-.125);return false}
    a.frozen=fz+.125;return false}
   // 앞으로: 사람은 길이 L 의 막대 끝처럼 끌려옴
   const base=atan2(a.x-k.bx,a.y-k.bz),x=a.x,z=a.y
-  for(const u of [0,.05,-.05,.1,-.1,.16,-.16,.24,-.24,.34,-.34]){const yaw=arcOf(base+u);if(abs(arcOf(yaw-k.yaw))>.30)continue;const bx=x-sin(yaw)*L,bz=z-cos(yaw)*L
-   if(bodyOk(bx,bz)&&rect(x,z,yaw)&&!mates(a,x,z,yaw,bx,bz)){set(x,z,yaw,bx,bz);return there}}
+  // 사람은 늘 카트가 보는 쪽(yaw)으로만 나아감. 전에는 비켜 돌 때 카트 앞을 그대로 두고 손잡이 쪽만 옆으로 휙 옮겨, 사람이 옆으로 미끄러졌음(광수 12/27 옆걸음)
+  for(const u of [0,.05,-.05,.1,-.1,.16,-.16,.24,-.24,.34,-.34]){const yaw=arcOf(base+u);if(abs(arcOf(yaw-k.yaw))>.30)continue;const s=sin(yaw),c=cos(yaw),oz=oy,go=u?max(0,(x-s*L-k.bx)*s+(z-c*L-k.bz)*c):0,bx=u?k.bx+s*go:x-s*L,bz=u?k.bz+c*go:z-c*L,X1=bx+s*L,Z1=bz+c*L
+   if((!u||nav.free(X1,Z1,.271)&&hypot(X1-ox,Z1-oz)<.163)&&bodyOk(bx,bz)&&rect(X1,Z1,yaw)&&!mates(a,X1,Z1,yaw,bx,bz)){set(X1,Z1,yaw,bx,bz);return there&&!u}}
   undo();a.frozen=fz+.125;stat.hit++;return false}
- function unstick(a,k){for(let q=.05;q<=.6;q+=.05)for(let i=0;i<16;i++){const x=a.x+q*sin(i*PI/8),z=a.y+q*cos(i*PI/8);if(!nav.free(x,z,.30)||nav.nearest(x,z,.6)<0)continue;const u=min(1,.05/q);step(a,k,k.bx+(x-a.x)*u,k.bz+(z-a.y)*u);return true}return false}
+ function unstick(a,k){for(let q=.05;q<=.6;q+=.05)for(let i=0;i<16;i++){const x=a.x+q*sin(i*PI/8),z=a.y+q*cos(i*PI/8);if(!nav.free(x,z,.30)||nav.nearest(x,z,.6)<0)continue;const u=min(1,.05/q);if(k)k.how6='끼임';step(a,k,k.bx+(x-a.x)*u,k.bz+(z-a.y)*u);return true}return false}
  // 그리는 몸: 사람은 손잡이 뒤, 카트는 그려진 사람 앞에 붙임(손과 안 떨어짐)
  X.walk=(a,dt,al,clock)=>{const k=a.cart7,keep=[a.x,a.y,a.px,a.py,a.a,a.pa],lp=(p,q)=>p+(q-p)*al,x=lp(k.bpx,k.bx),z=lp(k.bpz,k.bz),yaw=k.pyaw+arcOf(k.yaw-k.pyaw)*al
   a.x=k.bx;a.y=k.bz;a.px=k.bpx;a.py=k.bpz;a.a=k.yaw;a.pa=k.pyaw;const g=a.goal;if(hypot(a.x-a.px,a.y-a.py)>.049&&cos(atan2(a.x-a.px,a.y-a.py)-k.yaw)<.6)a.goal=null // 물러설 때 돌아서지 않게
@@ -4661,6 +4673,8 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
  api.hold=(a,time)=>{const t=a.tuck6
   if(t){const c=t.c,n=F.nav,face=w=>{const o=arc(w-a.a);a.a+=max(-TURN6,min(TURN6,o));return min(headStep6(o),a.seen6?headStep6(max(0,abs(arc(w-a.ra))-.35)+TURN6):1)}
    if(t.go)face(Math.atan2(c.x-a.x,c.z-a.y))
+   // 그리는 몸이 아직 뒤따라오는 중이면 다 오고 나서 의자 쪽으로 돎
+   if(!t.go&&a.seen6&&hypot(a.rx-a.x,a.ry-a.y)>.07&&time-t.t0<1.6)return true
    if(!t.go){const v=max(.52,t.from+c.d/2+.33),x=c.x+c.back[0]*v,z=c.z+c.back[1]*v,d=hypot(x-a.x,z-a.y),far=d>.17,k6=face(far?Math.atan2(x-a.x,z-a.y):Math.atan2(c.x-a.x,c.z-a.y)),h=min(d,far?.12*k6:.03) // 멀면 몸을 돌려 걸어가고, 다 와서는 의자를 보며 반걸음씩
     if(d<.02){t.go=time;return true}
     let X=a.x+(x-a.x)/d*h,Z=a.y+(z-a.y)/d*h;if(!n.free(X,Z,.256)){X=a.x+c.back[0]*.03;Z=a.y+c.back[1]*.03} // 모서리에 걸리면 먼저 뒤로 한 발
@@ -5449,11 +5463,12 @@ function routing(n){
 
    let g=a.goal,dx=g[0]-a.x,dy=g[1]-a.y,dist=Math.hypot(dx,dy),goal=anchor(g)
    let chair=a.chair,field=a.field||(a.field=n.flow(goal))
-   let c=ids[grid(a.x,a.y)]
+   let c=ids[grid(a.x,a.y)];const off6=!(c>=0)&&!(chair>=0)
    // 의자 옆 0.9 m 안에서는 몸을 틀어 좁게 지나감
    const slim=chair>=0&&(a.exitChair>=0||dist<.9||!free(a.x,a.y,.262,chair)),tight9=slim&&n.tight(a.x,a.y,chair,.5);let R1=tight9?.178:slim?.212:.265,R2=tight9?.176:slim?.21:.261
    // 물건에서 몇 mm 모자라게 선 때(의자에서 막 나옴 등): 그만큼 몸을 틀어 빠져나옴. 전에는 어느 쪽으로도 못 디뎌 그대로 굳었음
    if(!slim&&!free(a.x,a.y,.265,chair)){R1=.252;R2=.251;if(!free(a.x,a.y,.252,chair)){R1=.215;R2=.213}}
+   if(off6&&!slim&&R1>.252){R1=.254;R2=.252}
    if(slim&&!tight9&&!free(a.x,a.y,.212,chair)){const near6=n.tight(a.x,a.y,chair);R1=near6?.178:.206;R2=near6?.176:.206}
    if(!(c>=0))c=nearest(a.x,a.y,1.25,chair,slim?R2:0)
    if(c<0)for(const r of radii31)if(c<0)c=nearest(a.x,a.y,1.6,chair,r)
@@ -5487,6 +5502,8 @@ function routing(n){
         let l=field[v]+n.cost[v]+.035*Math.hypot(X[v]-g[0],Y[v]-g[1])+.2*dsq(a.x-X[v],a.y-Y[v])
         if(l<score){score=l;dest=v}
       }
+      // 걷는 칸 밖(좁은 틈)에 들어가 있으면 다음 칸이 아니라 가장 가까운 칸으로 곧게 되돌아 나옴. 전에는 비스듬히 가려다 틈 벽에 막혀 몇십 초씩 굳었음
+      if(step===0&&off6&&dest>=0&&!line(a.x,a.y,X[dest],Y[dest],R2,chair))break
       if(dest<0||step>0&&!line(a.x,a.y,X[dest],Y[dest],tight9?.18:slim?.215:.272,chair))break
       u=dest
      }
@@ -5543,7 +5560,8 @@ function routing(n){
    if(delta>1e-10){
      const to6=Math.atan2(nextX-a.x,nextY-a.y),off=arc(to6-a.a)
      // 그려진 몸이 아직 덜 돌았으면(서 있다 돌아서는 때) 그만큼 더 기다렸다 디딤
-     const k6=Math.min(headStep6(off),a.seen6&&!a.cart7?headStep6(Math.max(0,Math.abs(arc(to6-a.ra))-.75)+TURN6):1)
+     // 카트는 앞머리가 갈 곳만 정하고, 돌면서 나아가는 것은 push.js 가 맡음(여기서도 줄이면 카트가 돌 만큼 못 움직여 제자리에 묶임)
+     const k6=a.cart7?1:Math.min(headStep6(off),a.seen6?headStep6(Math.max(0,Math.abs(arc(to6-a.ra))-.75)+TURN6):1)
      if(k6<1){// 돌면서 짧게 디딤. 짧은 걸음도 남과 부딪히지 않을 때만
        const x=a.x+(nextX-a.x)*k6,y=a.y+(nextY-a.y)*k6
        if(free(x,y,standingRadius(x,y),chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,a.a+off)&&!blind31(a,x,y)){nextX=x;nextY=y}
@@ -5789,9 +5807,14 @@ function createParty29(f,count,make,seed,kids=false){
    if(a.way29&&!give&&route(a,x,y,v))return true
    let u=x-a.x,w=y-a.y,d=sqrt(u*u+w*w)
    if(d<=tol&&!give){a.need29=null;return false}
+   // 가까워지고 있나: 3초 동안 25 cm 도 안 가까워졌거나 1.5초 동안 30 cm 도 못 움직였으면 길찾기로(제자리를 왔다 갔다 하는 것도 막힌 것)
    const q=a.need29
-   if(!q||sq(q.x-a.x,q.y-a.y)>.09)a.need29={x:a.x,y:a.y,t:frame}
-   else if(!give&&frame-q.t>12&&d>.5&&begin(a,x,y)&&route(a,x,y,v))return true
+   if(!q||sq(q.gx-x,q.gy-y)>1)a.need29={x:a.x,y:a.y,t:frame,gx:x,gy:y,best:d,b:frame}
+   else{
+     if(sq(q.x-a.x,q.y-a.y)>.09){q.x=a.x;q.y=a.y;q.t=frame}
+     if(d<q.best-.25){q.best=d;q.b=frame}
+     if(!give&&d>.5&&(frame-q.t>12||frame-q.b>24)&&begin(a,x,y)&&route(a,x,y,v))return true
+   }
    let desired=atan2(u,w),stride=min(.163,v*.125,d)
    if(give){desired=a.escape29;stride=.118}
    const L=a.party29.list,last=frame-a.yawAt29<4?a.yaw29:null,C=[]
@@ -6479,7 +6502,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function holdAtGate(a){
    const f=a.f;a.door9=false;if(!f.gates.length||a.role!=='guest')return false
    for(const g of f.gates){const dx=g.x-a.x,dz=g.z-a.y,d=dx*dx+dz*dz;if(d<12)a.door9=true;if(d<5.3||d>14.4)continue
-     if(a.wait9===g){if(g.n>=GATE9&&time<a.wait9t||g.n>GATE9&&time<a.wait9t+5)return true;a.wait9=null;a.pass9=g;a.pass9t=time+5;g.n++;return false}
+     if(a.wait9===g){if(g.n>=GATE9&&time<a.wait9t||g.n>GATE9&&time<a.wait9t+5)return true;a.wait9=null;a.pass9=g;a.pass9t=time+11/* 한 번 기다린 사람은 곧바로 또 기다리지 않음 */;g.n++;return false}
      if(a.pass9===g&&time<a.pass9t)continue
      const vx=a.x-a.lx9,vz=a.y-a.ly9,v=Math.hypot(vx,vz);if(!(v>.02&&vx*dx+vz*dz>.8*v*Math.sqrt(d)))continue
      const gx=a.goal[0]-a.x,gz=a.goal[1]-a.y;if(gx*dx+gz*dz<.25*d)continue
@@ -6890,7 +6913,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      }
      // 갇힘: 갈 일이 있는데 최근 30초 동안 다닌 자리가 0.55 m 네모 안. 전에는 다시 정할 때(retry)마다 시계가 0이 되어 몇 분씩 제자리인 사람을 놓쳤음(지하 1층 일행 448초).
      // 도착해서 3초 넘게 무언가 하면(보기·앉기·줄 서기) 처음부터 다시 셈. 일행은 쉬는 시간이 7초를 안 넘으므로 자리만 봄
-     const busy6=!a.goal&&!a.party29&&!/^(returnWait|seatWait)$/.test(a.state)||a.state==='returnWait'&&a.chair>=0||a.ride6||a.wc33||a.kid6
+     const busy6=!a.goal&&!a.party29&&!/^(returnWait|seatWait)$/.test(a.state)||a.state==='returnWait'&&a.chair>=0||a.ride6||a.wc33||a.kid6||a.wait9/* 붐비는 입구 앞에서 차례를 기다리며 비켜 섬(14초까지) */
      a.did6=busy6?(a.did6||0)+STEP:0
      if(a.did6>3||a.ride6||a.wc33||a.lock&&a.lock.f!==a.f)a.lock=null
      else if(step%8===0){
