@@ -9533,7 +9533,7 @@ const B5Guide=(()=>{
   const submitted=typeof staticBatches!=='undefined'&&staticBatches?raw():null
   const cars=moving
   const errors=[],vehicles=hidden?[]:(submitted?submitted.parked.map(bodyPose):base).concat(cars)
-  if(!hidden&&(vehicles.length!==base.length+moving.length||base.length!==slots20[LEVEL].length&&demonstration1911))errors.push('차량 본체 수')
+  if(!hidden&&(vehicles.length!==base.length+moving.length||base.length!==(globalThis.Cars26?.on?valetFleet14?.spaces.size||0:slots20[LEVEL].length)&&demonstration1911))errors.push('차량 본체 수')
   const lights=[],faces=[],zones={},seen=new Set(),nums=new Set()
   const counts={red:0,blue:0,green:0}
   const matrix=new T.Matrix4(),tint=new T.Color()
@@ -9808,7 +9808,7 @@ const dims=q=>{let X=q.map(v=>v[0]),Z=q.map(v=>v[1]),a=Math.min(...X),b=Math.min
 const plan=window.DEPT_FLOORS[LEVEL]
 function addCars(){
  for(let [i,s] of MARKS.stalls.entries()){
-  if(!slots20[LEVEL].includes(s.num))continue
+  if(!slots20[LEVEL].includes(s.num)||globalThis.Cars26?.on&&!valetFleet14?.spaces.has(s.num))continue
   const [fx,fz]=s.face,r=Math.atan2(fx,fz),shift=s.type==='전기차'?.12:0
   let x=s.c[0]+fx*shift,z=s.c[1]+fz*shift;const side=plan.park.stalls[i].aisleSide20||0;x+=fz*.4*side;z-=fx*.4*side
   const special=valetFleet14?.spaces.get(s.num)
@@ -13211,7 +13211,7 @@ async function init(){
   }catch(e){lod?.dispose();throw e}
  }
  await startB5()
- if(demonstration1911)fleet20=globalThis.Cars26?.on&&LEVEL!=='B2'?await Cars26.mount({LEVEL,S,D,cam,overhead:overheadRows(),dirty:()=>{dirty=true},target:()=>target,lift:(()=>{const asked={},since={};return (want,now)=>{const at=lifts18.survey(LEVEL),h=at.heights[at.index],o={};for(const [id,c] of Object.entries(liftsActive18?.cars||{}))if(id.includes('고객')){const v=c.bays?.[h]?.open||0;if(v>.3){since[id]??=now;asked[id]=-99}else delete since[id];o[id]=now-since[id]<2.4?v:0;if(v<.02&&want?.includes(id)&&!(now-(asked[id]??-99)<60)){asked[id]=now;c.call?.(h)}}return o}})()/* 부른 승강기를 다시 부르면 처음부터 다시 움직이므로 한 번만. 닫히기 시작할 때 타지 않게 열린 뒤 2.4초까지만 태움 */,guide:(ids,occ)=>{const at=new Map(MARKS.stalls.map(q=>[q.num,q.c]));ids.forEach((id,i)=>{const c=at.get(id);if(c)DEPT_PGUIDE.park(c,!!occ[i])})}})/* ?people=1·?cars=1 : 차 25종 */:await launch20()
+ if(demonstration1911)fleet20=globalThis.Cars26?.on?await Cars26.mount({LEVEL,S,D,cam,overhead:overheadRows(),dirty:()=>{dirty=true},target:()=>target,lift:(()=>{const asked={},since={};return (want,now)=>{const at=lifts18.survey(LEVEL),h=at.heights[at.index],o={};for(const [id,c] of Object.entries(liftsActive18?.cars||{}))if(id.includes('고객')){const v=c.bays?.[h]?.open||0;if(v>.3){since[id]??=now;asked[id]=-99}else delete since[id];o[id]=now-since[id]<2.4?v:0;if(v<.02&&want?.includes(id)&&!(now-(asked[id]??-99)<60)){asked[id]=now;c.call?.(h)}}return o}})()/* 부른 승강기를 다시 부르면 처음부터 다시 움직이므로 한 번만. 닫히기 시작할 때 타지 않게 열린 뒤 2.4초까지만 태움 */,guide:(ids,occ)=>{const at=new Map(MARKS.stalls.map(q=>[q.num,q.c]));ids.forEach((id,i)=>{const c=at.get(id);if(c)DEPT_PGUIDE.park(c,!!occ[i])})}})/* ?people=1·?cars=1 : 차 25종 */:await launch20()
  await ANS_ART.fit()
  await DirectionBoards.fit()
  const q11=window.b5Quality
