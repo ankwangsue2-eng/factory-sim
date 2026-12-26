@@ -91,7 +91,10 @@ function routing(n){
    let chair=a.chair,field=a.field||(a.field=n.flow(goal))
    let c=ids[grid(a.x,a.y)]
    // 의자 옆 0.9 m 안에서는 몸을 틀어 좁게 지나감
-   const slim=chair>=0&&(a.exitChair>=0||dist<.9||!free(a.x,a.y,.262,chair)),tight9=slim&&n.tight(a.x,a.y,chair,.5),R1=tight9?.178:slim?.212:.265,R2=tight9?.176:slim?.21:.261
+   const slim=chair>=0&&(a.exitChair>=0||dist<.9||!free(a.x,a.y,.262,chair)),tight9=slim&&n.tight(a.x,a.y,chair,.5);let R1=tight9?.178:slim?.212:.265,R2=tight9?.176:slim?.21:.261
+   // 물건에서 몇 mm 모자라게 선 때(의자에서 막 나옴 등): 그만큼 몸을 틀어 빠져나옴. 전에는 어느 쪽으로도 못 디뎌 그대로 굳었음
+   if(!slim&&!free(a.x,a.y,.265,chair)){R1=.252;R2=.251;if(!free(a.x,a.y,.252,chair)){R1=.215;R2=.213}}
+   if(slim&&!tight9&&!free(a.x,a.y,.212,chair)){const near6=n.tight(a.x,a.y,chair);R1=near6?.178:.206;R2=near6?.176:.206}
    if(!(c>=0))c=nearest(a.x,a.y,1.25,chair,slim?R2:0)
    for(const r of [.16,.1,.04])if(c<0)c=nearest(a.x,a.y,1.6,chair,r)
    // 격자 밖 작은 홈에 들어가 가장 가까운 길까지 곧은 줄이 막힌 때: 걸어 들어온 쪽으로 되돌아 나옴(자리를 옮겨 놓지 않음). 전에는 여기서 멈춰 그 층 사람이 모두 꺼졌음
@@ -100,6 +103,8 @@ function routing(n){
    let d=field[c]+Math.min(1,dist)
    if(d<a.best-.30){a.best=d;a.blocked=0}
    else a.blocked+=STEP
+   // 좁은 좌석에서 나가는 한 걸음도 도착점에서 다시 설 수 있어야 한다.
+   const standingRadius=(x,y)=>R1<.2&&!n.tight(x,y,chair)?a.f.p.upper?.212:.207:R1
    let b=0,high=Math.min(dist,a.speed*STEP),doDirect=dist<1.35&&line(a.x,a.y,g[0],g[1],tight9?.177:slim?.211:.258,chair)
    if(dist<.00001)return true
    if(a.blocked>=.5&&!a.via&&a.tryAt<=0&&dist>.215){
@@ -138,7 +143,7 @@ function routing(n){
    let offsets=doDirect&&dist<.45?[0,.50,-.50]:[0,.46,-.52,.92,-.99,1.43,-1.43,1.86,-1.92,2.33,-2.35,2.83,-2.86,3.14]
    for(let i=0;i<offsets.length;i++){
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
-     if(!free(x,y,R1,chair)||!free((a.x+x)*.5,(a.y+y)*.5,R2,chair))continue
+     if(!free(x,y,standingRadius(x,y),chair)||!free((a.x+x)*.5,(a.y+y)*.5,R2,chair))continue
      let other=crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,ang)
      if(other){
        if(i===0&&!a.via){
@@ -153,7 +158,7 @@ function routing(n){
    if(nextX===a.x&&nextY===a.y&&a.frozen>.25){
      for(let i=0;i<18;i++){
        let w=b+TAU*i/18,x=a.x+.041*Math.sin(w),y=a.y+.041*Math.cos(w)
-       if(free(x,y,R1,chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,w)){nextX=x;nextY=y;break}
+       if(free(x,y,standingRadius(x,y),chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,w)){nextX=x;nextY=y;break}
      }
    }
    let delta=dsq(nextX-a.x,nextY-a.y)

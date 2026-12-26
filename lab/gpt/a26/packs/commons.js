@@ -17056,7 +17056,7 @@ function createCinema(level){
  let settled26=false
  const floor=parseInt(level),C=kit11(floor>=4?'roof':'1F'),W=S;C.floor12=floor
  let section=null,rig=new T.Group(),wasShadow=R.shadowMap.enabled
- let wall25=null,at25=0
+ let wall25=null,at25=0,replaced25=false
  let p=null,z=0,clock=0,base={},waiting=true,disposed=false,focusIndex=-1,lastView='',camera=cam
  let original=cin11.home(level)
  const first=level==='1F',quality={level,pass:false,errors:[]},fixed=new URLSearchParams(location.search),high=fixed.has('deck')?fixed.get('deck')!=='low':floor>1
@@ -17265,7 +17265,11 @@ function createCinema(level){
  function render(t,settle=false){
   let dt=z?Math.min(.2,Math.max(0,t-z)):0;z=t
   C.tickWC193?.();advance(paused?0:dt)
+  // 15·16층의 예전 그림은 새 층의 사람 준비가 끝난 뒤에만 교대한다.
+  const crowd26=(floor===15||floor===16)&&!result.referenceKey&&globalThis.People6?.live
+  const replace26=!!(crowd26&&crowd26.key===level&&crowd26.on)
   if(floor===16&&C.deck25){
+   if(replaced25!==replace26){C.deck25.hidePeople(replace26);replaced25=replace26}
    // The controls cap physics dt at .17 s. Service schedules use elapsed active
    // seconds, including the remainder of a slow phone frame. No jumps on resume.
    const now=performance.now(), elapsed=wall25===null?0:(now-wall25)*.001
@@ -17369,7 +17373,7 @@ function createCinema(level){
    settled26=true
    envCache.paint(camera,false,C.photoExterior)
   }
-  if(floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);W.background=null;base={...R.info.render}
+  if(replace26||floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);W.background=null;base={...R.info.render}
   R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height
   const shop=shared.shopBand?.value
   if(shop&&day&&!C.photoExterior&&!theatreDark){

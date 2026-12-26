@@ -2722,7 +2722,8 @@ window.Stair1910={lowWall,plan,shaft,wells,draw,rails,retail,roofPlan,openRF,lev
 /* 식탁 위 음식·깔개·잔: 손님을 넣기 전까지 전 층에서 비움. 다시 켜려면 false를 true로(시험은 주소 끝 ?food=1) */
 window.TABLE_FOOD=false||/[?&]food=1/.test(location.search)
 /* 움직이는 사람: 자리 자료(packs/people-층.js)가 있는 층. ?people=1 이 없으면 빈 목록이라 아무것도 안 받음 */
-const PEOPLE26=new Set(/[?&]people=1(&|$)/.test(location.search)?['B1','1F','7F','2F','3F','4F','5F','6F']:[])
+const PEOPLE26=new Set(/[?&]people=1(&|$)/.test(location.search)?['B1','1F','7F','2F','3F','4F','5F','6F','8F','9F','10F','13F','16F','11F','12F','17F','14F','15F','B2']:[])
+const UPPER26=new Set(['8F','9F','10F','13F','16F','11F','12F','17F','14F','15F','B2'])/* 층마다 다른 동작과 손 물건 묶음(people-upper)을 쓰는 층 */
 // 거리만 따로 켬. 주소에 cars=1 만 있으면 종전 지하 주차장만 사용한다.
 const streetOn26=/[?&]people=1(&|$)/.test(location.search)
 const Loader18=(()=>{
@@ -4200,7 +4201,7 @@ window.enterFloor=async function enterFloor(key){
    if(broad)floorPack.push('wide28')
    if(/^(?:B1|7F|1[0-7]F)$/.test(key))floorPack.push('tools26')/* 조리도구·위생도구·개수대 */
    const equip26=/^(B[1-5]|\d+F)$/.test(key);if(equip26)floorPack.push('facility_up','facility27')/* 방마다 일이 되게 채운 물건 */;if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
-   if(PEOPLE26.has(key))floorPack.push('people-body','people-props','people6',...(key==='B1'?['people-food']:[]),'people-'+key,...(/[?&]family=1(&|$)/.test(location.search)?['people-family','people-herd']:[]),...(/^(B1|[1-6]F)$/.test(key)?['people-touch-'+key]:[]))/* 움직이는 사람: 주소에 ?people=1 일 때만 */
+   if(PEOPLE26.has(key))floorPack.push('people-body','people-props',...(UPPER26.has(key)?['people-upper']:[]),'people6',...(key==='B1'?['people-food']:[]),'people-'+key,...(/[?&]family=1(&|$)/.test(location.search)?['people-family','people-herd']:[]),...(/^(B1|[1-6]F)$/.test(key)?['people-touch-'+key]:[]))/* 움직이는 사람: 주소에 ?people=1 일 때만 */
    if(/^B[2345]$/.test(key)&&/[?&](people|cars)=1(&|$)/.test(location.search))floorPack.push('cars26',...(/[?&]people=1(&|$)/.test(location.search)&&!/[?&]carmove=0(&|$)/.test(location.search)?['people-body','people-props','people6']:[]))/* 차 25종: 주소에 ?people=1·?cars=1 일 때만 */
    await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready;await globalThis.Life20.ready;globalThis.Life20.onFloor(key);await globalThis.Life20.settle?.()
    R6Health.watch('진열과 그림 준비')
