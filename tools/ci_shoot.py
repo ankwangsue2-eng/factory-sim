@@ -1,6 +1,6 @@
 """깃허브 시험 컴퓨터에서 한 층을 열어 사진과 오류를 남김.
   python3 tools/ci_shoot.py <층|밖> <나올 폴더> [주소 뒤 ?people=1]
-서버(python3 -m http.server 8977, lab/gpt 에서)가 떠 있어야 함. 층마다 전체 1장 + 가까이 8장(바둑판), 오류·메모리·층 여는 시간은 <층>.json"""
+서버(python3 -m http.server 8977, lab/gpt 에서)가 떠 있어야 함. 층마다 전체 1장 + 가까이 15장(서→동 5칸 × 북→남 3줄, 북쪽이 위), 오류·메모리·층 여는 시간은 <층>.json"""
 import sys,json,time,os
 from playwright.sync_api import sync_playwright
 fl,out=sys.argv[1:3];Q=sys.argv[3] if len(sys.argv)>3 else '?people=1';os.makedirs(out,exist_ok=True)
@@ -29,10 +29,10 @@ with sync_playwright() as w:
       p.evaluate('async()=>{for(let i=0;i<1800&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');R['층 여는 초']=round(time.time()-t)
       p.wait_for_timeout(2500);y=p.evaluate('()=>readPose()[1]')
       p.evaluate('()=>{try{for(let i=0;i<300;i++)Life20.advance(.1)}catch(e){}dirty=true}');p.wait_for_timeout(600)
-      go(290,y,0,.3,1.05,150);snap('전체')
+      go(307,y,0,0,1.2,175);snap('전체')
       n=0
-      for z in (-48,-16,16,48):
-        for x in (262,318):n+=1;go(x,y,z,.3,.95,46);snap(f'칸{n}')
+      for z in (-40,-8,24):
+        for x in (266,287,307,327,348):n+=1;go(x,y,z,0,1.0,46,1600);snap(f'칸{n:02d}')
       R['수']=p.evaluate("()=>{try{const s=Life20.stats();return {보임:s.visible,세모:s.triangles,그리기:s.calls}}catch(e){return null}}")
     R['메모리']=p.evaluate("()=>{gc?.();const i=R.info;return {MB:Math.round(performance.memory.usedJSHeapSize/1e6),geo:i.memory.geometries,tex:i.memory.textures,세모:i.render.triangles,속:(window.B5?.quality?.errors||[]).length}}")
   except Exception as e:R['오류'].append('멈춤: '+str(e)[:300])
