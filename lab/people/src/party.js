@@ -269,11 +269,13 @@ function createParty29(f,count,make,seed,kids=false){
    frame=stamp
    for(let i=0;i<members.length;i++){
      const a=members[i]
+     if(a.wc33)continue
      a.px=a.x;a.py=a.y;a.pa=a.a;a.stamp=frame;a.prevChair=-1;a.goal=null;a.look29=null;a.intent29='walk'
    }
-   for(let i=0;i<members.length;i++)giveWay(members[i])
+   for(let i=0;i<members.length;i++)if(!members[i].wc33)giveWay(members[i])
    for(let j=0;j<groups.length;j++){
      const g=groups[(frame+j)%groups.length]
+     if(g.list.some(a=>a.wc33))continue
      run(g)
      for(let i=0;i<g.list.length;i++){
        const a=g.list[i]
@@ -310,5 +312,7 @@ function createParty29(f,count,make,seed,kids=false){
    }
  }
  function visible(actors){view=1;for(let i=0;i<actors.length;i++){const g=actors[i].party29;if(g)g.seen=frame}}
- return {groups,members,stats,step,visible}
+ // 문 닫을 때: 무리를 풀어 한 사람씩 나가게
+ function release(g){const L=g.list.slice();groups.splice(groups.indexOf(g),1);for(const a of L){members.splice(members.indexOf(a),1);a.party29=null;a.look29=null;a.intent29=null}return L}
+ return {groups,members,stats,step,visible,free:release}
 }

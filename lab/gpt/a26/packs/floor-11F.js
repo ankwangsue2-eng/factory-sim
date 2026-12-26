@@ -19,7 +19,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   catalog.hook=true;
  }
  function build(C,{data,h,f,box,headroom}){
- win.ANSEsc26?.open(data.unit11);const T=win.THREE,p=data.unit11,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ win.ANSEsc26?.open(data.unit11);const T=win.THREE,p=globalThis.Restroom33?.has('11F')?{...data.unit11,items:data.unit11.items.filter(([i])=>i<244||i>261)}:data.unit11,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  const root=new T.Group();root.name='11F · v3.1 · 하늘 미술관';root.position.y=h;C.scene.add(root);
  C.peopleLimit=0;
  const U=C.unit11={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{}},bounds:{},draw:[]},log=U.report;

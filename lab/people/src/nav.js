@@ -212,7 +212,7 @@ function routeWarmup(sim){
       let node=f.route.anchor(q)
       if(!f.nav.cache.has(node))pending.add(node)
     }
-    requests.push({key:f.key,N,links,deg,cost,X,Y,nodes:[...pending]})
+    requests.push({key:f.key,N,links,deg,cost,X,Y,privy:f.nav.privy,nodes:[...pending]})
   }
   // 한 차례에 최대 두 목적지만 준비. 실제 새 목적지는 미리 읽을 목록보다 우선한다.
   function workerTask(e){
@@ -226,8 +226,8 @@ function routeWarmup(sim){
       p.pending.delete(n);urgent.push([p,n]);schedule()
     }
     function send(p,n,live){
-      const {key,N,links,deg,cost,X,Y,work}=p
-      const field=distanceMap(N,links,deg,cost,X,Y,work,n)
+      const {key,N,links,deg,cost,X,Y,work,privy}=p
+      const field=distanceMap(N,links,deg,cost,X,Y,work,n,privy)
       postMessage({key,n,field,live},[field.buffer])
     }
     function pump(){

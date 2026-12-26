@@ -242,9 +242,10 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
  X.setup=()=>{f=Object.values(S.frames)[0];X.market=names.findIndex(n=>/마켓/.test(n));X.rooms7=new Set(S.touch?S.touch.spots.map(s=>s.room):[])
   T.stock('shelf',S.touch?S.touch.spots.length:0);T.stock('store',20000);T.stock('paper',5000);T.stock('out',0)
   // 걸리는 시간(1 = 1.25초): 식당 주문 3~6초+카드 3~5초, 마켓 카드 4~8초, 그 밖 3~6초
-  for(const s of f.shops)s.times=s.food?{order:[2.4,3.4,4.6],pay:[2.4,3.2,4.2]}:s.lane!=null?{pay:[3.4,4.8,6.6]}:{pay:[2.4,3.3,4.6],bag:[1.8,2.6,3.6]}
+  for(const s of f.shops)if(!s.loan36)s.times=s.food?{order:[2.4,3.4,4.6],pay:[2.4,3.2,4.2]}:s.lane!=null?{pay:[3.4,4.8,6.6]}:{pay:[2.4,3.3,4.6],bag:[1.8,2.6,3.6]}
   for(const s of f.shops)if(s.lane!=null){s.lane=+s.lane;layLane(s);lanes.push(s)}
   for(const s of f.shops)if(!s.lane7){const [x,z,,,a]=s.counter,u=q=>cos(a)*(q[0]-x)-sin(a)*(q[1]-z);s.mid7=(u(s.queue[0])+u(s.staff))/2}
+  if(f.key==='1F')return
   if(F.retail)return retail()
   setTowers();cart=typeof createCarts6==='function'?createCarts6({S,f,T,H,X,cfg,moving,ground:G,F,run,wake,say,done,hand,rand,box,names,lanes,gone,get now(){return now}}):null
   mach=typeof createMachines6==='function'?createMachines6({S,f,T,H,X,moving,ground:G,F,run,wake,say,done,box,sideTaken,hand,get now(){return now}}):null

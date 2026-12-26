@@ -203,7 +203,7 @@ void main(){vec2 d=abs(q)-half26+.34;float e=length(max(d,0.))+min(max(d.x,d.y),
  float al=dark+glow*(1.-dark);gl_FragColor=vec4(mix(vec3(.012,.015,.020),vec3(1.,.50,.08),al>0.?glow*(1.-dark*.5)/max(al,.001):0.),al);}`
 
 // ── 한 화면(층 하나 또는 바깥)의 차 그리기 ──
-function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000,eyeOf=null}){
+function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000,detail33=false,eyeOf=null}){
  const rec=new Float32Array(MAXCAR*5*4),carT=data(rec,5,MAXCAR),cars=new Map(),free=[];for(let i=MAXCAR-1;i>=0;i--)free.push(i)
  const own={cars:{value:carT},overhead:{value:overhead},room:{value:new THREE.Vector4(...room)},outside:{value:outside?1:0},day:{value:1},sunD:{value:new THREE.Vector3(5,8.2,-4)},sunC:{value:new THREE.Vector3(.954,.80,.61)},skyC:{value:new THREE.Vector3(.507,.524,.56)},gndC:{value:new THREE.Vector3(.14,.165,.213)}}
  const mat=new THREE.ShaderMaterial({name:'cars26',uniforms:{...uni,...own},vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide})
@@ -216,7 +216,7 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000,eye
   h.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));h.setIndex([0,1,2,0,2,3]);h.setAttribute('idx',idx);h.instanceCount=0
   const s=new THREE.Mesh(h,matS);s.name=name+'.shadow';s.frustumCulled=false;s.raycast=()=>{};s.visible=false;s.renderOrder=-5;scene.add(s,m)
   return {m,s,bit,idx,cap,n:0,k:0,tri:0}}
- const still=layer(S,'cars26.still',outside?9000:300000),live=D===S?still:layer(D,'cars26.live',outside?5000:60000)
+ const still=layer(S,'cars26.still',outside?(detail33?48000:9000):300000),live=D===S?still:layer(D,'cars26.live',outside?5000:60000)
  const box=new THREE.Sphere(new THREE.Vector3(),2.9),stats={cars:0,tri:0,draws:0,level:3};let lvl=3,view={size:0,fr:null}
  function write(c){const o=c.slot*20,t=head.cars[c.type],rgb=t.rgb[c.paint];rec.set([c.x,c.y,c.z,c.yaw,c.pitch,c.steer,c.roll,c.type,rgb[0],rgb[1],rgb[2],c.lamp,...c.doors,c.trunk,t.size[0],t.size[2],0],o);carT.needsUpdate=true}
  const put=(q,c,l)=>{const v1=one&&one.view(c,eye,view.size),a=one?v1||one.near[c.type]:(l===0&&api.high?api.high[c.type]:lay[l][c.type])||lay[l=1][c.type],b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=api.high&&l===0&&a[i+1]===0?1:l}q.tri+=v1?v1.tri:head.cars[c.type].tris[l];c.lod=l;q.idx.array[q.k++]=c.slot}
@@ -241,7 +241,7 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000,eye
   // 문이나 트렁크가 열린(곧 열릴) 차는 정밀 모형으로: 트렁크와 문 안쪽은 거기에만 있음
   const wide=size<30?all.filter(c=>c.live&&(c.trunk>0||c.doors.some(d=>d>.01))).slice(0,2):[];if(size<30)for(const c of all)if(c.live&&!c.v&&nearWait.size<2)wantNear(c.type,()=>api.dirty())
   if(api.loadStreet){if(front.length)api.loadStreet()}else for(const c of front)wantNear(c.type,()=>api.dirty())
-  const L=c=>(front.includes(c)||wide.includes(c))&&(api.loadStreet?(api.high||[]):lay[0])[c.type]?0:lvl===1&&!midSet.has(c.id)?2:lvl
+  const L=c=>detail33?0:(front.includes(c)||wide.includes(c))&&(api.loadStreet?(api.high||[]):lay[0])[c.type]?0:lvl===1&&!midSet.has(c.id)?2:lvl
   if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c,L(c));if(live!==still)flush(still)}
   if(live!==still){live.n=live.k=live.tri=0}for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c,L(c));flush(live)
   stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);stats.level=lvl;return stats}
@@ -269,6 +269,7 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000,eye
 
 // ── 움직임 계산은 따로 도는 일꾼(Worker)에서. 듀투 부품을 고치지 않고 불러 씀 ──
 function brain(){
+ const rrFloors=new Map()
  let S,PK,D,fi=1,types,R,rate=620,end=0,KIND,SHARE,names
  const rng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
  const of=(list)=>{let s=0;for(const k of list)s+=SHARE[k]??1;let r=R()*s;for(const k of list){r-=SHARE[k]??1;if(r<0)return k}return list[0]}
@@ -449,7 +450,7 @@ function brain(){
    if(!road(c))return re({ok:false,why:'나갈 길 없음'})
    c.trip=2;c.give=Array.from({length:c.n},(_,i)=>+(q.bags?.[i]||0));c.evBack=q.lift||null;c.back=S.time+(q.after||0);return re({ok:true,...card(c)})}
   re({ok:false,why:'모르는 말'})}
- const go=dt=>{trips();ready();guest(dt);ride();direct(dt);find();split();valet();assign();greet();queue();S.step(dt)}
+ const go=dt=>{trips();ready();guest(dt);ride();direct(dt);find();split();valet();assign();greet();queue();S.step(dt);for(const [i,v] of rrFloors)v.step(i===fi)}
  // 로비 물건은 못 지나가게 걷는 표에서 지우고, 정산은 진짜 기계(정산대) 앞에서. 자리는 levels/1910/furniture1910.js 와 같게(바꾸면 여기도)
  function solidify(d,L){const {CG,GX,GZ,NX}=PK,w=[];for(let t=d.walk.split(' '),i=0;i<t.length;i+=2){const v=parseInt(t[i],36);for(let n=parseInt(t[i+1],36);n--;)w.push(v)}
   for(const [x0,z0,x1,z1]of L)for(let i=Math.floor((x0-GX+.03)/CG);i<=Math.floor((x1-GX-.03)/CG);i++)for(let j=Math.floor((z0-GZ+.03)/CG);j<=Math.floor((z1-GZ-.03)/CG);j++)w[i+NX*j]=0
@@ -483,13 +484,18 @@ function brain(){
   const ps=[];for(const p of S._.peds)if(p.f===f){const c=p.car,k=p.todo[0],q=c.look&&types[c.look.type],u=k&&(k.k0==='out'||k.k0==='in')?k.u||0:0;ps.push(p.id,p.x,p.z,p.yaw,p.v,['walk','out','in','pay','load'].indexOf(p.pose),p.bag?1:0,u,p.role==='발렛 직원'?p.id:c.id,p.seat,p.role==='발렛 직원'?1:p.role==='유도 직원'?2:0,
     // 열쇠 주고받기: 칸 뒤에 마주 선 손님과 기사
     c.valet&&!p.act&&c.staffAt&&!c.keyed&&p.v<.05&&!p.inside&&k&&(k.k0==='until'||k.k0==='wait')&&(p.role==='발렛 직원'||!p.seat)?(c.called?6:1):p.act?p.act:c.beep!==undefined&&!p.seat&&S.time-c.beep<(c.lost?3.2:1.8)?2:0,p.act?p.aim:Math.atan2(c.x-p.x,c.z-p.z)||0)}
-  const a=new Float64Array(L),b=new Float64Array(ps);postMessage({time:S.time,fi,cars:a,people:b,occ,lifts:[...want]},[a.buffer,b.buffer,occ.buffer])}
+  const a=new Float64Array(L),b=new Float64Array(ps);postMessage({time:S.time,fi,cars:a,people:b,occ,rr33:rrFloors.get(fi)?.snap(),lifts:[...want]},[a.buffer,b.buffer,occ.buffer])}
  onmessage=({data:m})=>{
   if(m.init){const q=m.init;types=q.types;KIND=q.KIND;SHARE=q.SHARE;names=Object.keys(KIND);PK=new Function(q.src+'\nreturn PARKING')();D=q.data;R=rng(q.seed);fi=q.fi;rate=q.rate;counters(D);S=PK.create(D,{seed:q.seed,plan:[],valet:.1,staff:POST.length});stations();if(q.fill)seed(q.fill);post();// 미리 돌리기: 조금씩 나눠 돌리다가, 층에 들어가서 기다리는 사람이 생기면(hurry) 4초 안에 마침
    end=performance.now()+q.warmMs;const done=()=>{postMessage({ready:1,time:S.time,stalls:S.floors.map(f=>f.stalls.map(s=>s.id))});snap()}
    const part=()=>{const t=performance.now();while(S.time<q.warm&&performance.now()<end&&(q.sync||performance.now()-t<120))go(.5);if(S.time<q.warm&&performance.now()<end)setTimeout(part,0);else{if(q.warm)open2();done()}};part()}
   if(m.trip){trip(m.trip);return}
   if(m.tick){for(let k=Math.min(m.tick,20);k>1e-6;k-=.5)go(Math.min(k,.5));return}
+  if(m.rr33&&!rrFloors.has(m.fi)){
+   if(!self.Restroom33)importScripts(m.rr33.url)
+   const v=self.Restroom33.parkingSim(S,PK,m.rr33.spec)
+   if(v)rrFloors.set(m.fi,v)
+  }
   if(m.hurry){end=Math.min(end,performance.now()+4000);return}
   if(m.fi!==undefined){fi=m.fi;if(!fi&&!m.plain)open2();snap()}
   if(m.guest?.floor==='B2'){order=m.guest;for(let i=0;order&&i<2400;i++)go(.25);if(order){order=null;postMessage({guest:null})}snap()}
@@ -545,7 +551,7 @@ function sit26(K,a,key,c,n=0){const s=seat26(key,n);if(!s)return false
 const bigs=new Map()
 async function bigBody(id){let q=bigs.get(id);if(!q){const n='people-near-'+id+'.js';bigs.set(id,q=fetch('packs/'+n+'?v='+(globalThis.packV26?.(n)||V)).then(r=>{if(!r.ok)throw Error('큰 몸 '+id);return r.text()}).then(t=>{const w={};new Function('window','globalThis','self',t)(w,w,w);if(!w.STAFF6_NEAR?.[id])throw Error('빈 자료 '+id);return w.STAFF6_NEAR[id]}));q.catch(()=>bigs.delete(id))}
  const v=await q;(window.STAFF6_NEAR||(window.STAFF6_NEAR={}))[id]=v}
-function folks(D,cars){
+function folks(D,cars,rr){
  const K=globalThis.People6Kit;if(!K)return null
  K.setup(false,0);const M=globalThis.STAFF6_DATA?.models||{},sex=Object.keys(M).filter(k=>M[k].sex)
  const batch=sex.length?K.staffBatch(THREE,{max:80,budget:1e9,up:[0,0,0,0],down:[0,0,0,0],keep:40,tex:512,near:bigBody,pick:a=>a.body26}):K.personBatch(THREE,64),props=globalThis.PROPS6_DATA?K.createProps6(THREE,PROPS6_DATA):null
@@ -637,16 +643,17 @@ function folks(D,cars){
    K.updateMotion(a,x,z,dt,u,clock)
    const io=a.mode26===1||a.mode26===2,k=a.u0+(a.u1-a.u0)*u,seat=io?(a.mode26===1?1-k:k):0
    a.sit4=io?min(1,max(0,(seat-.18)/.62)):0;a.pose=POSE[max(0,a.mode26)]??10;if(io){a.rx=x;a.ry=z;a.walk=0}
+   if(rr&&!rr.visible(a))continue
    a.lift6=0;s.center.set(a.rx,.9,a.ry);if(!fr||!fr.intersectsSphere(s))continue;a.tier=level;a.screenHeight=px;L.push(a)}
   riders(L,fr,s);for(const a of L){a.tier=level;a.screenHeight=px}
   const n=L.length
-  K.setup(false,0);const i=batch.update(L,n,clock,0);if(props)wands(L,batch.matrices);const q=props?.update(L,batch.matrices,clock,{hide:0,free,px:px/1.72});api.stats={people:n,tri:i.triangles+(q?.triangles||0),calls:i.calls+(q?.calls||0)}}
+  K.setup(false,0);const i=batch.update(L,n,clock,0);rr?.render(batch,L,clock);if(props)wands(L,batch.matrices);const q=props?.update(L,batch.matrices,clock,{hide:0,free,px:px/1.72});api.stats={people:n,tri:i.triangles+(q?.triangles||0),calls:i.calls+(q?.calls||0)}}
  const api={take,draw,list,loaded,get ready(){return ready},stats:{people:0},dispose(){batch.mesh.removeFromParent();props?.mesh.removeFromParent();batch.dispose?.();props?.dispose?.()}}
  return api}
 
 // ── 지하 주차층에 붙이기(packs/parking.js 의 fleet20 자리) ──
 async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
- await load();const fi=['B2','B3','B4','B5'].indexOf(LEVEL),st=stage({S,D,overhead,room:[242.5,-91.9,132.3,162.9],eyeOf:()=>{const c=typeof cam==='function'?cam():cam,e=c?.matrixWorld?.elements;if(!e)return null;const l=hypot(e[8],e[9],e[10]);return {x:e[8]/l,y:e[9]/l,z:e[10]/l}}});st.dirty=dirty;st.single(await everyNear());const crowd=move?folks(D,st.cars):null
+ await load();const fi=['B2','B3','B4','B5'].indexOf(LEVEL),st=stage({S,D,overhead,room:[242.5,-91.9,132.3,162.9],eyeOf:()=>{const c=typeof cam==='function'?cam():cam,e=c?.matrixWorld?.elements;if(!e)return null;const l=hypot(e[8],e[9],e[10]);return {x:e[8]/l,y:e[9]/l,z:e[10]/l}}});st.dirty=dirty;st.single(await everyNear());const rr=move&&globalThis.Restroom33?.parkingView(LEVEL,THREE,D,cam),crowd=move?folks(D,st.cars,rr):null
  const recs=st.cars;let calls=[],clock=0,asked=0,waiting=true,fresh=false,occ=null,people=[],lag=0,released=false
  sink=m=>{if(released||m.fi!==fi)return;waiting=false;take(m)}
  function take(m){const A=m.cars,seen=new Set();let bake=false
@@ -656,8 +663,8 @@ async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
    c.trunkTo=A[i+14];c.lampRaw=A[i+15];c.v=A[i+18];c.stall=A[i+17];c.in26=A[i+19]
    if(!!A[i+16]!==c.live){c.live=!!A[i+16];if(!c.live){Object.assign(c,now);c.from=c.to=now;c.lamp=0;st.write(c)}bake=true}}
   for(const id of [...recs.keys()])if(!seen.has(id)){if(!recs.get(id).live)bake=true;st.remove(id)}
-  people=m.people;crowd?.take(people);if(bake)dirty();occ=m.occ;calls=m.lifts;fresh=true;lag=0}
- {let ok=false;const p=mind(fi,true).then(()=>{ok=true});while(!ok){worker?.postMessage({hurry:1});await Promise.race([p,new Promise(r=>setTimeout(r,300))])}await p}inFloor=true;worker.postMessage({fi})
+  people=m.people;crowd?.take(people);if(crowd)rr?.take(m.rr33,crowd.list);if(bake)dirty();occ=m.occ;calls=m.lifts;fresh=true;lag=0}
+ {let ok=false;const p=mind(fi,true).then(()=>{ok=true});while(!ok){worker?.postMessage({hurry:1});await Promise.race([p,new Promise(r=>setTimeout(r,300))])}await p}inFloor=true;worker.postMessage({fi,rr33:rr?.config})
  await new Promise(ok=>{let n=0;const w=()=>{fresh||++n>300?ok():setTimeout(w,20)};w()})
  // 몸 그림은 화면을 그리기 전에 받는 편이 훨씬 빠름. 너무 오래 걸리면 먼저 보여 주고 뒤에 나타남
  if(crowd)await Promise.race([crowd.loaded,new Promise(r=>setTimeout(r,9000))])
@@ -678,7 +685,7 @@ async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
   select(s,f){size=s;frustum=f;f.center26=target();return st.select(s,f)},
   // 시험용: 화면을 안 거치고 계산만 앞으로
   async skip(sec){for(let k=0;k<sec;k+=1){waiting=true;worker.postMessage({step:min(1,sec-k)});while(waiting)await new Promise(r=>setTimeout(r,2))}for(const c of recs.values()){Object.assign(c,c.to);c.from=c.to;st.write(c)}dirty()},
-  release(){released=true;inFloor=false;sink=null;crowd?.dispose();st.dispose()}}
+  release(){released=true;inFloor=false;sink=null;rr?.dispose();crowd?.dispose();st.dispose()}}
  return api}
 // ── 바깥: 옥외 주차장에 세운 차 + 큰길을 달리는 차(움직임은 원래 plaza.js 의 신호·차간 계산 그대로) ──
 async function outdoor({S,D,yard,dirty,cars}){
@@ -716,5 +723,5 @@ async function work27(){
  for(const t of Object.values(h.models))t.levels=t.levels.map(i=>u.list[i])
  return {models:h.models,sheet:sheet(u),colour:data(pal,256,1),data}
 }
-return {on,load,mount,outdoor,stage,work27,trips,sit26,get head(){return head},get worker(){return worker}}
+return {on,load,mount,outdoor,stage,work27,trips,sit26,near33:i=>lay[0][i]?Promise.resolve():new Promise(ok=>wantNear(i,ok)),get head(){return head},get worker(){return worker}}
 })()

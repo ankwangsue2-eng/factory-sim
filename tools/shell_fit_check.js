@@ -1,7 +1,7 @@
 // 안팎 한 선 검사(브라우저 없음, 관문용 · 광수 12/25 14:52 "안이랑 바깥이랑 오차 없이").
 //   node tools/shell_fit_check.js [-v]
 // ① 층 바닥 높이 = 밖의 층 줄  ② 층 바닥판 선이 밖의 바깥·중정 곡선 위 0.25 m 마다 1 cm 안
-// ③ 열린 네 층(8·9·10·16)의 난간 선 = 곡선, 열린 높이가 층고 안  ④ 층 모형이 공용 함수(fitLine26·COURT26_OPEN)를 씀
+// ③ 열린 층(8·9·10·14~17)의 난간 선 = 곡선, 열린 높이가 층고 안  ④ 층 모형이 공용 함수(fitLine26·COURT26_OPEN)를 씀
 // 문·벽·유리까지 화면으로 재는 것은 tools/glass_fit_check.py.
 const fs=require('fs'),vm=require('vm'),P=__dirname+'/../lab/gpt/a26/',v=process.argv.includes('-v')
 const w={console,Math,JSON};w.window=w;vm.createContext(w)
@@ -9,6 +9,7 @@ const html=fs.readFileSync(P+'index.html','utf8'),line=html.split('\n').find(l=>
 vm.runInContext(line.replace(/<\/script>.*/,''),w)
 const B=fs.readFileSync(P+'packs/building.js','utf8'),C=fs.readFileSync(P+'packs/commons.js','utf8'),bad=[]
 const cut=(s,a,b)=>{const i=s.indexOf(a),j=s.indexOf(b,i);if(i<0||j<0)throw Error('못 찾음: '+a);return s.slice(i,j)}
+vm.runInContext(html.split('\n').find(l=>l.startsWith('window.ROOF17=')),w);vm.runInContext(cut(html,'window.ANS17=Object.freeze({','\n});')+'\n});',w)
 vm.runInContext('(()=>{const D=JYP_DATA,LV=D.levels,RIM=D.rim,AR=D.arch;'+cut(B,'const OPEN26=window',',openCourt26=[];')+'})()',w)
 vm.runInContext(cut(C,'const fitLine26=','window.fitLine26=fitLine26')+';window.fitLine26=fitLine26',w)
 if(!/fitLine26\.floor\(data\)/.test(C))bad.push('commons.js 가 fitLine26.floor 를 안 부름')

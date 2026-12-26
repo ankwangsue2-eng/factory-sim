@@ -15,7 +15,7 @@ function open(at){ // 화면 글, 묶음 글, 파일 목록
 }
 function one(s,re,what){const m=s.match(re);if(!m)throw Error('코드에서 못 찾음: '+what);return m[1]}
 function run(v,q){ // 한 주소 조건에서 부르는 것 전부
- const {html,get,list}=v,tags=[],ctx={console:{warn(){},log(){}},URL,Date:class extends Date{static now(){return 0}},location:{search:q},window:{}}
+ const {html,get,list}=v,tags=[],ctx={console:{warn(){},log(){}},URL,URLSearchParams,Date:class extends Date{static now(){return 0}},location:{search:q},window:{}}
  const push=h=>{for(const m of h.matchAll(/<script src="([^"]+)"/g)){tags.push(m[1]);if(m[1].startsWith('packs/versions.js'))vm.runInContext(get('versions.js'),ctx)}}
  ctx.document={write:push,baseURI:'http://x/'};vm.createContext(ctx)
  // 머리의 표와 첫 묶음: </style> 뒤부터 AN'S shared startup 앞까지에서 packs 를 부르는 토막만

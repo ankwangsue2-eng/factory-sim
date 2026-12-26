@@ -19,6 +19,6 @@ with sync_playwright() as w:
     if d!=day:p.evaluate('d=>setDay(d)',d);day=d;p.wait_for_timeout(1500)
     if at!='밖' and not q[1]:q[1]=base
     p.evaluate("a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}",q[:6]);p.wait_for_timeout(4500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(700)
-    p.screenshot(path=f'{out}/{n}.jpg',type='jpeg',quality=90);print(n,p.evaluate("()=>{const i=R.info.render;return '그리기 '+i.calls+' 세모 '+i.triangles}"),flush=True)
+    p.screenshot(path=f'{out}/{n}.jpg',type='jpeg',quality=90);print(n,p.evaluate("()=>[...document.querySelectorAll('output')].map(o=>o.textContent).filter(t=>/△|calls/.test(t)).join(' ')"),flush=True)
   b.close()
 print('화면 오류',err);sys.exit(1 if err else 0)

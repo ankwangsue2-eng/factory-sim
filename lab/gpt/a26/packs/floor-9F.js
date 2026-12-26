@@ -4260,6 +4260,7 @@ function bay9(entry,q,room,level,uvs,audit) {
     const angle=q.x===12.4?-PI/2:PI;
     place(q.x,q.y,angle);b(0,0,.012,.894,.052,2.202,'#768382',steel);
     b(0,0,2.2,.9,.072,.032,brass);b(.324,.034,.89,.026,.039,.194,brass);b(0,.094,2.327,.499,.019,.142,frame);
+    globalThis.Cart34?.slide(C,f,q,solid)
     board(q.to.replace(' 창고','')+' · 창고',0,.106,2.326,.463,.096,ivory,frame)
    }else if(q.typ==='bridge'){
     place(q.x,q.y,PI/2);b(0,0,2.962,q.w,.13,.238,base,steel) /* 아치 벽 면(x 32.5·47.5)에서 1.5 cm 안: 같은 면이라 톱니로 비쳤음(12/26) */;b(0,0,2.943,q.w,.073,.019,ink)

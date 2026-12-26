@@ -3092,6 +3092,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
     const angle=q.x===12.4?-PI/2:q.y===7.9?PI:q.x>72?Math.atan2(q.b[1]-q.a[1],q.b[0]-q.a[0])-PI:PI;
     place(q.x,q.y,angle);b(0,0,.012,q.w-.006,.052,2.202,'#768382',steel);
     b(0,0,2.2,q.w,.072,.032,brass);b(.324,.034,.89,.026,.039,.194,brass);b(0,.094,2.327,.499,.019,.142,frame);
+    globalThis.Cart34?.slide(C,f,q,solid)
     board(q.to.replace(' 창고','')+' · 창고',0,.106,2.326,.463,.096,ivory,frame)
    }else if(q.typ==='bridge'){
     place(q.x,q.y,PI/2);b(0,0,2.962,q.w,.13,.238,base,steel) /* 아치 벽 면(x 32.5·47.5)에서 1.5 cm 안: 같은 면이라 톱니로 비쳤음(12/26) */;b(0,0,2.943,q.w,.073,.019,ink)

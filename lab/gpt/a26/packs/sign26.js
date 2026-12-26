@@ -179,5 +179,8 @@ g.Sign26={SIGNS,log:[],
   const n=key==='B1'?0:parseInt(key),s=build(T,key,key==='B1'?g.Unit21.scene:B.C.groups.slice,key==='B1'?.022:H[n-1],undefined,()=>B.C?.section18?.uniforms?.s18On);if(!s)return
   B.sign26=s;const drop=B.dispose;B.dispose=function(...a){s.drop();delete this.sign26;return drop.apply(this,a)}
  },
+
+ // 바깥 하늘 마당 쉼터: 층 표와 상관없이 소화기만 세움(밖 보기·층 보기 같은 물건)
+ post:(T,scene,y0,list)=>build(T,'쉼터',scene,y0,list),
  mount(T,key,scene){own.forEach(s=>s.drop());own.length=0;const s=build(T,key,scene,0);if(s)own.push(s);return s}}
 })(typeof window==='undefined'?globalThis:window)

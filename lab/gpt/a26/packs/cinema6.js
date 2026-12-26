@@ -502,7 +502,7 @@ function reserved(plan,f,scene,now=125){
   if(abs(h-plan.ground)<1.42&&b.k!=='ride')lanes.push([x,y,dx,dy,1/(dx*dx+dy*dy||1)])
  }
  function free([X,Z]){
-  if(cin?X>304.8&&X<313&&Z<9.42&&Z>5.3:X>282&&X<318&&Z<8&&Z>-42)return false
+  if(cin?X>304.8&&X<313&&Z<9.42&&Z>5.3:!F.outing&&X>282&&X<318&&Z<8&&Z>-42)return false // 8층 하늘 마당·쉼터(F.outing)는 매장 손님도 걸어가 앉음: 마당 사람 길에서 0.93 m 안만 뺌
   const x=X-260,y=18-Z
   for(const [a,b,u,v,l] of lanes){
    const w=clip(((x-a)*u+(y-b)*v)*l)
@@ -675,7 +675,7 @@ function install(){
   elapsed+=dt
   if(!w)return
   linger(dt)
-  const next=w.at(elapsed),previous=new Set(items.map(o=>o.id)),active=new Set(next.map(o=>o.id))
+  const items36=w.at(elapsed),next=G.Audit36?.centerList(f,w,elapsed,items36)||items36,previous=new Set(items.map(o=>o.id)),active=new Set(next.map(o=>o.id))
   if(dt>0&&dt<1)for(const o of items){
    if((w.floor&&w.floor!==o.level)||o.r.role!=='guest'||active.has(o.id))continue
    for(const fn of listeners)fn('out',o.r.exit,o.r.id,o.r.profile,o.r.p,key)
@@ -730,6 +730,7 @@ function install(){
   const i=parseInt(s),on=/^[1-8]F$/.test(s)&&(i<=3||G.Garden6)
   const plans=G.PEOPLE_FLOOR,original=plans?.[s],reserve=on&&original&&(i===1||i>=4)
   if(on)w=i<4?create():G.Garden6.create(i)
+  if(on)G.Audit36?.center(i,w,G.Cinema6)
   if(reserve)plans[s]=reserved(original,i,w,elapsed)
   try{old.onFloor?.call(L,s)}finally{if(reserve)plans[s]=original}
   if(w?.held6){const f=G.People6?.live?.sim?.frames?.[s];if(f)for(const i of w.held6)f.rests[i].owner={id:80000,role:'ghost',state:'center6',f}}

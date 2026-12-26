@@ -69,7 +69,7 @@ window.StreetFoot=(()=>{
   // Walk behind each vestibule before releasing the exterior representation.
   function arrive(p){
    const lane=p.x<300?301.7:304.4
-   path(p,[[lane,67],[lane,49],[303.4,36],[303.4,27.6],[304.8,25.6]],'entering',()=>living.delete(p))
+   path(p,[[lane,67],[lane,49],[303.4,36],[303.4,27.6],[304.8,25.6]],'entering',()=>{window.Audit36?.entry36?.(p.actor);living.delete(p)})
   }
   function leave(z=26){
    const p=person(296.6,z,0,'leaving')
@@ -151,7 +151,7 @@ window.StreetFoot=(()=>{
   for(let j=0;j<5;j++){
    const z=34+j*8.4
    const p=person(j%2?302.83:303.72,z+2,PI,'entering')
-   path(p,[[303.4,31.8],[303.4,27.5],[305,25]],'entering',()=>living.delete(p))
+   path(p,[[303.4,31.8],[303.4,27.5],[305,25]],'entering',()=>{window.Audit36?.entry36?.(p.actor);living.delete(p)})
    const o=leave(z-6.2)
    path(o,[[296.6,70],[293,73.55],[263,73.55],[262.1,32],[261,29.5],[258,26.9]],'leaving',()=>living.delete(o))
   }

@@ -817,6 +817,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    audit.counts[k]=(audit.counts[k]||0)+1;
    audit.parts.push([i,k,...mid(o.box),o.box[2]-o.box[0],o.box[3]-o.box[1],face]);if(k==='chair'||k==='stool'&&i<138)audit.seats++;
    if(i===176||i===180)continue;   // 12/25: 휴게실 2 끝에 가로로 놓인 안마의자(동·서 1개씩)가 수납장 앞과 길을 막아 뺌. 남은 의자를 붙여 벽 쪽 길 0.9 m
+   if(i===19&&globalThis.supply33?.kitchens33?.['14F'])continue;
    if(i===34||i===150||i>=161&&i<=164)continue;
    dim=nearSleep(room)?.61:1;
    if(repeated.has(k)){
@@ -1141,6 +1142,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   for(const [i,k,ax,ay,wx,dy,face] of audit.parts){
    const b=objs[i].finished||objs[i].box,[x,y]=mid(b),vert=face==='E'||face==='W',w=vert?b[3]-b[1]:b[2]-b[0],d=vert?b[2]-b[0]:b[3]-b[1];
    if(objs[i].curve||k==="ring"||k==="table_b"||repeated.has(k)||k==='sign'||k==='hood'||k==='grab')continue;
+   if(i===19&&globalThis.supply33?.kitchens33?.['14F'])continue;
    frame(x,y,facing[face]);page=fresh();
    const m=k==='locker'?'M17':k==='sofa'?sage:k==='rail'?blue:k==='booth'?white:k==='toilet'?white:k==='screen'?white:k==='counter'||k==='vanity'?timber:metal;
    const z=k==='locker'?1.8:k==='cold'?1.9:k==='screen'?1.8:k==='toilet'?.42:k==='vanity'?.75:k==='sofa'?.55:k==='counter'?1.05:.90;

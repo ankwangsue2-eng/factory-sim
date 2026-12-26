@@ -3,7 +3,7 @@
 쓰는 법: python3 tools/facility_check.py [--표 lab/gpt/in/시설_작동표.md] [--a26 폴더]
   · 방·물건·도구 묶음은 tools/facility_dump.cjs 가 실제 만들기 코드로 뽑음(지하 2~5층 붙박이는 만들기 코드에서 옮겨 적은 facility_basement.json).
   · '전' = facility27.js(이번에 채운 물건)를 뺀 것, '후' = 넣은 것. X = 필요한 물건이 그 방 안에 없음.
-  · 새로 넣은 물건끼리·벽·문 앞 겹침도 같이 봄. 음식 매장·주방·중정 카페는 다른 표(주방)에서 봄.
+  · 새로 넣은 물건끼리·벽·문 앞 겹침도 같이 봄. 음식·주방은 주방표와 설비28에서 별도 확인. 설비28의 전은 신설 전, 후는 실제 생성 수량.
   · 끝 코드: 안 되는 단계나 겹침이 있으면 1."""
 import json,os,re,subprocess,sys,tempfile
 from collections import OrderedDict
@@ -181,9 +181,208 @@ for k in ['2F']:
         if z['t']=='jew':run(k,z,'보여 주기:상담 탁자; 앉기:의자; 걸쳐 보기:거울; 계산:tillKit','보석 매장')
 for z in N['1F']['rooms']:
     if '화장품' in z['n'] or '명품' in z['n'] and z['t']=='방':run('1F',z,'고르기:.; 계산:addPOS','매장')
+# 설비28. 렌더러의 위치표를 정답으로 쓰지 않고 아래 방별 목록과 대조한다.
+# r은 facility_dump의 층별 방 순번(0부터). 동일한 이름의 매장/창고도 구분한다.
+from collections import Counter
+NEED28 = {
+    ('10F', 1): '미용도구 살균함',
+    ('10F', 5): '사료 밀폐 보관',
+    ('11F', 8): '우유 냉장',
+    ('12F', 5): '작품 상태 기록기',
+    ('13F', 8): '실습 재료 냉장|실습 손 세정대',
+    ('14F', 4): '찬 배식 냉장|더운 배식 보온',
+    ('15F', 18): '탕비 전자레인지',
+    ('16F', 8): '접시 보온|셰프 손 세정대',
+    ('17F', 6): '바 잔 세척기',
+    ('17F', 7): '룸 식기 세척기',
+    ('1F', 3): '클렌징·일회용 도구',
+    ('1F', 4): '클렌징·일회용 도구|클렌징·일회용 도구',
+    ('1F', 5): '클렌징·일회용 도구|클렌징·일회용 도구',
+    ('1F', 7): '클렌징·일회용 도구|클렌징·일회용 도구',
+    ('1F', 8): '클렌징·일회용 도구|클렌징·일회용 도구',
+    ('1F', 31): '매점 음료 냉장·개수대',
+    ('2F', 2): '주얼리 확대경·받침',
+    ('2F', 15): '주얼리 확대경·받침',
+    ('3F', 2): '덧신·구둣주걱',
+    ('4F', 8): '테스터 거울·세정함',
+    ('4F', 14): '패치 꾸미기 작업대',
+    ('5F', 17): '유니폼 열전사대',
+    ('6F', 0): '어린이 블록 놀이판',
+    ('7F', 20): '준비대 냉동',
+    ('7F', 21): '준비대 냉동|초밥 재료 냉장',
+    ('7F', 22): '준비대 냉동|배식 보온',
+    ('7F', 23): '준비대 냉동',
+    ('7F', 24): '준비대 냉동',
+    ('7F', 25): '준비대 냉동',
+    ('7F', 26): '준비대 냉동',
+    ('7F', 27): '준비대 냉동|배식 보온',
+    ('7F', 28): '준비대 냉동|배식 보온',
+    ('7F', 29): '준비대 냉동|배식 보온',
+    ('7F', 30): '준비대 냉동',
+    ('8F', 2): '시연 전원·충전 단자',
+    ('8F', 7): '시연 전원·충전 단자|시연 전원·충전 단자',
+    ('9F', 0): '시연 전원·충전 단자',
+    ('9F', 1): '시연 전원·충전 단자',
+    ('9F', 2): '시연 전원·충전 단자',
+    ('9F', 6): '시연 전원·충전 단자',
+    ('9F', 7): '시연 전원·충전 단자',
+    ('9F', 11): '시연 전원·충전 단자',
+    ('9F', 12): '시연 전원·충전 단자',
+    ('9F', 13): '시연 전원·충전 단자',
+    ('B1', 2): '발효 시식 냉장',
+    ('B1', 4): '차 시음 냉장',
+    ('B1', 6): '수산 손질 냉장',
+    ('B1', 8): '반찬 재료 냉장|반찬 온장',
+    ('B1', 9): '냉장 보관함|냉장 보관함|냉장 보관함',
+    ('B1', 11): '정육 저울|정육 포장대|정육 도마|정육 손 세정대|절화 냉장고',
+    ('B1', 12): '손 전용 세정대',
+    ('B1', 13): '손 전용 세정대',
+    ('B1', 14): '손 전용 세정대',
+    ('B1', 15): '손 전용 세정대',
+    ('B1', 16): '손 전용 세정대',
+    ('B1', 17): '손 전용 세정대|식기 세척기',
+    ('B1', 18): '손 전용 세정대',
+    ('B1', 19): '시음 냉장',
+    ('B1', 20): '손 전용 세정대',
+    ('B1', 23): '제과 냉장',
+    ('B1', 24): '빙과 냉동',
+    ('B1', 26): '예비 냉동고',
+    ('B1', 32): '손 전용 세정대|중탕 배식대|보온 배식대',
+    ('B1', 42): '주문 보냉 서랍',
+    ('B1', 50): '닭강정 온장|군밤 온장|문어볼 온장|케밥 온장|소떡 온장|떡볶이 온장|핫도그 온장|만두 온장',
+    ('B1', 51): '지파이 온장|분짜 냉장|젤라토 냉동|츄로스 온장|닭꼬치 온장|맛탕 온장|과일컵 냉장|버블티 냉장',
+    ('밖', 0): '버스 정류장|택시 승차장',
+}
+# 방 안의 새 바닥 물건·서랍 앞에 서는 구역 검사. 추가 패키지 없이 평면 분리축으로 판정.
+import math
+def box28(x0,y0,x1,y1):
+    return [(x0,y0),(x1,y0),(x1,y1),(x0,y1)]
+def overlap28(a,b):
+    # 볼록한 사각형이 기본이다. 경계 접촉과 도면 반올림 1 mm는 허용한다.
+    for poly in (a,b):
+        for i,(x,y) in enumerate(poly):
+            u,v=poly[i-1];dx,dy=y-v,u-x
+            length=math.hypot(dx,dy)
+            if length<1e-7:continue
+            p=[dx*X+dy*Y for X,Y in a];s=[dx*X+dy*Y for X,Y in b]
+            if min(max(p),max(s))-max(min(p),min(s))<=.001*length:return False
+    return True
+def obstacles28(k):
+    for obj in N[k]['items']:
+        label=obj['label']
+        if obj.get('mark') or obj.get('h',1)==0 or re.search('유도등|간판|배기 후드|천장|바닥 표|벽걸이|걸이식|바닥 무늬|회전 공간',label):continue
+        p=obj.get('poly') or box28(*obj['b'])
+        if len(p)>=3:yield label,p
+    for (x,y),(u,v) in N[k]['walls']:
+        l=math.hypot(x-u,y-v)
+        if l<.001:continue
+        a,b=(y-v)*.08/l,(u-x)*.08/l
+        yield '벽',[(x+a,y+b),(u+a,v+b),(u-a,v-b),(x-a,y-b)]
+    for d in N[k]['doors']:
+        r=d['w']*.5+.27
+        yield '문 '+d['name'],[(d['x']+r*math.cos(j*math.pi/12),d['y']+r*math.sin(j*math.pi/12)) for j in range(24)]
+def checkspace28(data):
+    count=bad=0;cache={}
+    for q in data:
+        typ,k,f=q['type'],q['k'],q['f']
+        lo,hi=q['near']['low'],q['near']['high']
+        if k=='밖':
+            # streetFoot의 보행선 z=73.56, 울타리 z=72.6 사이는 기둥·벤치만 점유.
+            if abs(q['x']-(273.52 if typ=='bus' else 313.78))>.01 or not 73.00<=-q['y']<=73.06:
+                print('설비28 승차장 정렬',typ);bad+=1
+            continue
+        ground=typ in ('chest','floral','snack','hands')
+        if not ground and typ not in ('cold','frozen','hot','washer','locker','uvcase','drycase','power'):continue
+        if k not in cache:
+            cache[k]=[(name,p,min(x for x,y in p),min(y for x,y in p),max(x for x,y in p),max(y for x,y in p)) for name,p in obstacles28(k)]
+        a={'N':math.pi,'S':0,'W':-math.pi/2,'E':math.pi/2}.get(f,f)
+        s,c=math.sin(a),math.cos(a);x,y=q['x'],q['y']
+        w=min(.60,q['w']-.04)/2
+        if ground:
+            start=max((X-x)*s-(Y-y)*c for X,Y in box28(lo[0],lo[1],hi[0],hi[1]))
+        else:
+            start={'power':.037,'drycase':.045,'uvcase':.045,'hot':.038}.get(typ,.030)
+        def region(width,v0,v1):
+            return [(x+u*c+v*s,y+u*s-v*c) for u,v in box28(-width,v0,width,v1)]
+        tests=[('앞',region(w,start,start+.85))]
+        if ground:
+            tests.append(('몸',box28(lo[0],lo[1],hi[0],hi[1])))
+            if typ in ('floral','snack'):tests.append(('통로',region(q['w']/2,start,start+1.5)))
+        for tag,g in tests:
+            X,Y=zip(*g);L,B,R,H=min(X),min(Y),max(X),max(Y)
+            for label,p,l,b,r,h in cache[k]:
+                if l<R and r>L and b<H and h>B and overlap28(g,p):
+                    print('설비28 간섭',k,q['name'],tag,label);bad+=1
+        count+=1
+    print('설비28 전면 확인',count,'곳 · 간섭',bad)
+    return bad
+
+def verify28():
+    js="""const p=process.argv[1];for(const f of ['facility27','tools26','facility28'])require(p+'/'+f+'.js');
+    process.stdout.write(JSON.stringify(Facility28.audit()))"""
+    data=json.loads(subprocess.check_output(['node','-e',js,os.path.abspath(os.path.join(root,'packs'))]))
+    html=open(os.path.join(root,'index.html'),encoding='utf-8').read()
+    if not all(t in html for t in ["'facility28'",'Facility28.inside(','Facility28.outside(']):
+        raise SystemExit('설비28 로더 또는 설치 누락')
+    present=Counter(); totals=Counter(); bad=checkspace28(data); placed=[]
+    for q in data:
+        k,r,label=q['k'],q['r'],q['name']
+        if k!='밖':
+            z=N[k]['rooms'][r]
+            if not any(ins(q['x'],q['y'],ring) for ring in z['r']):
+                print('설비28 방 밖',k,r,z['n'],label,q['x'],q['y']);bad+=1
+        n=q['near']['tris']
+        if not 0<n<=1500 or 'far' in q:print('설비28 단일 정밀 모형 확인',k,label,n);bad+=1
+        totals[k]+=n
+        lo,hi=q['near']['low'],q['near']['high']
+        if k=='B1' and q['id']=='A01' and (hi[1]>61.05 or lo[1]<60.05 or lo[0]<33.54 or hi[0]>38.94):
+            print('정육대 경계 이탈',label);bad+=1
+        # 4F-19 계산대 왼쪽 tillKit 프린터·스캐너와 중앙 결제 화면 사이.
+        if q['type']=='tester':
+            # floor-1F의 상담 탁자 오른쪽에는 이미 병 3개가 있다.
+            def on_left(obj):
+                x,y,n,m,w,d=obj['basis'];dx,dy=q['x']-x,q['y']-y
+                u,v=-m*dx+n*dy,n*dx+m*dy
+                return -.49+q['w']/2<u<-.14 and abs(v)+q['d']/2<d/2-.02
+            if not any(on_left(o) for o in N[k]['items'] if o.get('kind')=='talk' and '거울' in o['label']):
+                print('상담 탁자 화장품 병 간섭 또는 탁자 이탈',label);bad+=1
+        if q['type']=='loupe':
+            X,Y,a=(72.062,20.949,.0655) if r==2 else (11.591,20.973,3.0591)
+            u=(q['x']-X)*math.cos(a)+(q['y']-Y)*math.sin(a)
+            v=(q['x']-X)*math.sin(a)-(q['y']-Y)*math.cos(a)
+            if abs(u)+q['w']/2>.39 or abs(v)+q['d']/2>.39 or v+q['d']/2>-.10:
+                print('주얼리 확대경과 기존 받침 간섭 또는 탁자 이탈',label);bad+=1
+        if q['type']=='mirror' and (lo[0]<38.18 or hi[0]>38.60 or lo[1]<75.88 or hi[1]>76.55):
+            print('4층 계산기 또는 스캐너 영역 침범',label);bad+=1
+        if q['type']=='oven' and (lo[0]<49.35 or hi[0]>49.95 or lo[2]<1.11 or hi[2]>1.616):
+            print('탕비실 커피·머그·상부장 간섭 가능',label);bad+=1
+        if q['type']=='play':
+            a=q['f'];u=(q['x']-54.35)*math.cos(a)+(q['y']+6.534)*math.sin(a)
+            v=(q['x']-54.35)*math.sin(a)-(q['y']+6.534)*math.cos(a)
+            if v-q['d']/2 < .18 or math.hypot(abs(u)+q['w']/2,abs(v)+q['d']/2)>.6:
+                print('놀이판 실로폰 간섭 또는 받침 이탈',label);bad+=1
+        for fk,l,h,n in placed:
+            if fk==k and all(min(h[i],hi[i])-max(l[i],lo[i])>.001 for i in range(3)):
+                print('설비28끼리 겹침',k,n,label);bad+=1
+        placed.append((k,lo,hi,label))
+        present[k,r,label]+=1
+    for k,n in totals.items():
+        if n>20000: print('설비28 층 합계 초과',k,n);bad+=1
+    for (k,r),names in NEED28.items():
+        z=N[k]['rooms'][r] if k!='밖' else {'n':'바깥 승차장','box':[0]*4}
+        out=[]
+        for label,n in Counter(names.split('|')).items():
+            v=present.pop((k,r,label),0);need=f'{label} ×{n}'
+            out.append((label,need,[need],[] if v==n else [f'{need} (현재 {v})'],[label] if v else []))
+        rows.setdefault(k,[]).append((z,'설비28',out))
+    if present:print('설비28 필요 목록 누락',dict(present));bad+=len(present)
+    print('설비28 물건',len(data),'· 최대',max(q['near']['tris'] for q in data),'· 한 층 최대',max(totals.values()),'· 모든 층',sum(totals.values()),'· 오류',bad)
+    return bad
+bad28=verify28()
+
 print('층    방    단계   안 됨(전)  안 됨(후)')
 T=[0,0,0,0]
-for k in FL:
+for k in FL+(['밖'] if '밖' in rows else []):
     R=rows.get(k,[]);n=sum(len(o) for *_,o in R);a=sum(bool(s[2]) for *_,o in R for s in o);b=sum(bool(s[3]) for *_,o in R for s in o)
     T=[T[0]+len(R),T[1]+n,T[2]+a,T[3]+b];print(f'{k:4}{len(R):5}{n:7}{a:10}{b:10}')
     for z,w,o in R:
@@ -191,7 +390,7 @@ for k in FL:
             if s[3]:print('    X',z['n'],'·',s[0],'— 없음:',' , '.join(s[3]))
 print(f'모두{T[0]:5}{T[1]:7}{T[2]:10}{T[3]:10}')
 # 새로 넣은 물건끼리·붙박이와 겹침(벽걸이·휴지걸이·위생함은 칸 안이라 뺌)
-bad=0
+bad=bad28
 for k in FL:
     M=[i for i in N[k]['items'] if i['src']=='more' and i['kind'] not in('paper','pad','dry','cooler','mop','burner')]
     O=[i for i in N[k]['items'] if not i.get('mark') and i['kind'] not in('paper','pad') and isinstance(i.get('h',1),(int,float)) and i.get('h',1)>.05 and not re.search('queue|turn|park|zone|sign|hood|rail|drain|guide|screen$|curtain',str(i['kind']))]
@@ -212,7 +411,7 @@ if '--표' in sys.argv:
     '붙박이 근거: '+' / '.join(f'{f} {p.strip("^")} = {t} ({w})' for f,p,t,w in BUILT),'',
     '|층|방|하는 일 순서와 필요한 물건|3D에 있는 것|전에 없던 것|지금|','|-|-|-|-|-|-|']
     same=OrderedDict()
-    for k in FL:
+    for k in FL+(['밖'] if '밖' in rows else []):
         for z,w,o in rows.get(k,[]):
             key=(re.sub(r'\d','#',z['n']) if k not in('B1','1F') else z['n'],w,json.dumps([(s[0],s[1],s[2],s[3]) for s in o],ensure_ascii=False));same.setdefault(key,[]).append((k,z,w,o))
     for g in same.values():
