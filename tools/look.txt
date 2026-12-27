@@ -1,5 +1,1 @@
-python3 tools/scene_sheet.py 13F 11
-python3 tools/scene_sheet.py 8F 11
-python3 tools/scene_sheet.py 9F 11
-python3 tools/scene_sheet.py 11F 11
-python3 tools/scene_sheet.py 15F 11
+python3 tools/fine_tag.py out 10F 11F
