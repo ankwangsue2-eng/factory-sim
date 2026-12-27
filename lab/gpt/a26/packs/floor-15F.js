@@ -154,7 +154,7 @@ function studio26(C,H,atlas) {
     const x=p[0],y=p[1],z=p[2];G.xyz.push(x,H+z,-y);
     G.nor.push(nx/L,nz/L,-ny/L);
     G.uv.push(uv?.[2*j]??(j===1||j===2?1:0),uv?.[2*j+1]??(j>=2?1:0));j++;
-    G.cell.push(...values.slice(0,4));G.coat.push(...values.slice(4));
+    G.cell.push(values[0],values[1],values[2],values[3]);G.coat.push(values[4],values[5],values[6],values[7]);
     run.b.expandByPoint(temp.set(x+260,H+z,18-y));
     if(!custom)note(m,p)
    }

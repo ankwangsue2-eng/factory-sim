@@ -1,4 +1,2 @@
-TIMES=900 python3 tools/time_look.py out 7F 8F B1
-python3 tools/leak_check.py 5F 6F 9F 10F 12F 13F 16F 1F
-python3 tools/home_check.py 2F 7F
-python3 tools/home_check.py 8F B1
+sh tools/load_ab.sh 432b4bc52148b9f53779f046a101f375b97299cf 11F 12F 10F
+sh tools/load_ab.sh 432b4bc52148b9f53779f046a101f375b97299cf 13F 17F 16F 14F 15F

@@ -86,8 +86,13 @@ G.Day33Boot=async function(hooks){
  if(G.Journey33)A.connect(G.Journey33.create(A,await load('journey33')))
  await Loader18.run('폐점·개점 근무',['night36-data','night36','night36Scene'])
  G.Night36?.prepare(A)
+ if(args.get('back40')!=='0'&&G.Kitchen33Connect){
+  await Loader18.run('입고와 마감',['back40'])
+  G.Back40?.prepare(A)
+ }
  const syncKitchen=G.Kitchen33Connect?.(A)
  G.Night36?.finish(A)
+ G.Back40?.bind(A)
  if(G.ANS37?.on('night362')!==false)await Loader18.run('직원 이동·영화관·문화홀',['cinema6','walk362-data','yield362','walk362','reel362','stage362'])
  G.Walk362?.bind(A,{realtime:args.get('walk36')==='real'})
  const radio36=G.Night36Scene?.sound(A)

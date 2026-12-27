@@ -1700,17 +1700,19 @@ const doorTex=cvT(160,128,(g,W,h)=>{g.fillStyle='#B89B6A';g.fillRect(128,0,32,h)
 /* 외벽 대형 광고(광수 14:15 '포스터 사실적으로' — 그림 = 광수가 받은 사진풍 향수병 assets/img/onyvere_billboard.jpg, 1층 화장품 2 가상 브랜드 ONYVÈRE): 그림 위에 캔버스로 글씨만(위계: 시즌 → 큰 캠페인 → 한 줄 → 브랜드·제품명 → 매장 안내).
    글씨는 왼쪽 빈 자리(병과 안 겹침) 폭 안에 맞춰 줄임(잘림 0). 실제 크기 31.5×23.9 m → 1024×786(약 32 px/m). */
 const PW=1024,PHh=786,posterCv=document.createElement('canvas');posterCv.width=PW;posterCv.height=PHh;const posterTex=new T.CanvasTexture(posterCv);posterTex.encoding=T.sRGBEncoding;posterTex.anisotropy=4;
-const posterText=g=>{const sp=(t,x,y,ls)=>{let xx=x;for(const ch of t){g.fillText(ch,xx,y);xx+=g.measureText(ch).width+ls}return xx-x-ls},spW=(t,ls)=>{let w=0;for(const ch of t)w+=g.measureText(ch).width+ls;return w-ls};
+/* 계절마다 다른 그림(제미나이가 그린 네 장, art/onyvere_*.jpg). 겨울 글자는 처음 판 그대로 두고 다른 철은 여기 글자로. */
+const POSTER41={봄:['spring','SPRING 2027','SPRING','벚꽃 아침, 맑은 첫 향'],여름:['summer','SUMMER 2026','SUMMER','한낮의 물결, 시원한 한 방울'],가을:['autumn','AUTUMN 2026','AUTUMN','노을빛 단풍, 깊어진 향'],겨울:['winter','HOLIDAY 2026','WINTER','겨울밤, 황금빛 한 방울']};
+const posterText=(g,q41=POSTER41.겨울,ink41=null)=>{const sp=(t,x,y,ls)=>{let xx=x;for(const ch of t){g.fillText(ch,xx,y);xx+=g.measureText(ch).width+ls}return xx-x-ls},spW=(t,ls)=>{let w=0;for(const ch of t)w+=g.measureText(ch).width+ls;return w-ls};
  const fit=(t,tpl,size,maxW,ls=0)=>{let z=size;for(;z>8;z-=2){g.font=tpl.replace('#',z);if(spW(t,ls*z)<=maxW)break}return z};const X=72,MW=470;
- g.textAlign='left';g.textBaseline='alphabetic';g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=10;
- let z=fit('HOLIDAY 2026','500 #px Georgia, serif',26,MW,.35);g.fillStyle='#D9C08E';sp('HOLIDAY 2026',X+4,170,z*.35);
- z=fit('WINTER','600 #px Georgia, "Times New Roman", serif',124,MW,.06);g.fillStyle='#F4F0E8';sp('WINTER',X,290,z*.06);
- z=fit('겨울밤, 황금빛 한 방울','500 #px sans-serif',34,MW);g.fillStyle='#EDE6DA';g.fillText('겨울밤, 황금빛 한 방울',X+4,348);
- g.shadowBlur=0;g.fillStyle='#C9AE7C';g.fillRect(X+4,384,110,3);
- {const cx=X+26,cy=560,R=22;g.strokeStyle='#C9A85E';g.lineWidth=3;g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;g.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a))}g.closePath();g.stroke();g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;g.lineTo(cx+R*.5*Math.cos(a),cy+R*.5*Math.sin(a))}g.closePath();g.stroke()}/* 육각 보석 표(브랜드 계획) */
- g.shadowBlur=8;z=fit('ONYVÈRE','700 #px Georgia, serif',66,MW-70,.12);g.fillStyle='#D2B26A';sp('ONYVÈRE',X+66,582,z*.12);
+ g.textAlign='left';g.textBaseline='alphabetic';g.shadowColor=ink41?'rgba(12,28,34,.62)':'rgba(0,0,0,.45)';g.shadowBlur=ink41?16:10;
+ let z=fit(q41[1],'500 #px Georgia, serif',26,MW,.35);g.fillStyle=(ink41||'#D9C08E');sp(q41[1],X+4,170,z*.35);
+ z=fit(q41[2],'600 #px Georgia, "Times New Roman", serif',124,MW,.06);g.fillStyle='#F4F0E8';sp(q41[2],X,290,z*.06);
+ z=fit(q41[3],'500 #px sans-serif',34,MW);g.fillStyle='#EDE6DA';g.fillText(q41[3],X+4,348);
+ g.shadowBlur=ink41?12:0;g.fillStyle=(ink41||'#C9AE7C');g.fillRect(X+4,384,110,3);
+ {const cx=X+26,cy=560,R=22;g.strokeStyle=(ink41||'#C9A85E');g.lineWidth=3;g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;g.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a))}g.closePath();g.stroke();g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;g.lineTo(cx+R*.5*Math.cos(a),cy+R*.5*Math.sin(a))}g.closePath();g.stroke()}/* 육각 보석 표(브랜드 계획) */
+ g.shadowBlur=ink41?14:8;z=fit('ONYVÈRE','700 #px Georgia, serif',66,MW-70,.12);g.fillStyle=(ink41||'#D2B26A');sp('ONYVÈRE',X+66,582,z*.12);
  z=fit('EAU DE PARFUM','500 #px sans-serif',20,MW-70,.4);g.fillStyle='#E8DFCF';sp('EAU DE PARFUM',X+70,616,z*.4);
- g.shadowBlur=0;g.fillStyle='rgba(244,240,232,.8)';z=fit("AN'S 백화점 1층 ONYVÈRE",'400 #px sans-serif',19,MW);g.fillText("AN'S 백화점 1층 ONYVÈRE",X+4,736)};
+ g.shadowBlur=ink41?12:0;g.fillStyle='rgba(244,240,232,.8)';z=fit("AN'S 백화점 1층 ONYVÈRE",'400 #px sans-serif',19,MW);g.fillText("AN'S 백화점 1층 ONYVÈRE",X+4,736)};
 // Layer the R5 sun and reflections on the current game stone and curtain wall.
 const trace={prisms:[],logos:[],windows:0,glassDoors:0,steelDoors:0,lamps:0,tables:0,benches:0};
 const fill=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
@@ -1914,6 +1916,8 @@ const FMAT={
   logo:new T.MeshBasicMaterial({map:logoTex,transparent:true,depthWrite:false,fog:false}),
   poster:L({map:posterTex,emissive:0xffffff,emissiveMap:posterTex,emissiveIntensity:.3})
 };
+/* 큰 화면은 그릴 때 지금 철을 보고 바뀐 때만 그림을 새로 얹는다(시계·되풀이 없음). */
+if(!/[?&]poster41=0(&|$)/.test(location.search)){let now41=null;FMAT.poster.onBeforeRender=()=>{const n=POSTER41[window.ANS_SEASON]?window.ANS_SEASON:'겨울';if(n===now41)return;now41=n;const im=new Image();im.onload=()=>{if(now41!==n)return;posterCtx.setTransform(1,0,0,1,0,0);posterCtx.shadowBlur=0;posterCtx.drawImage(im,0,0,PW,PHh);posterText(posterCtx,POSTER41[n],'#FFF3D6');posterCv.dataset.season=n;posterTex.needsUpdate=true;window.ANS_REDRAW41?.()};im.src='art/onyvere_'+POSTER41[n][0]+'.jpg?v=41'}}
 doorTex.wrapS=doorTex.wrapT=T.ClampToEdgeWrapping;
 FMAT.box.shadowSide=FMAT.steel.shadowSide=T.BackSide;
 // Unlit fire and service doors keep the same day colour as the lit frames, but none of their evening glow.
