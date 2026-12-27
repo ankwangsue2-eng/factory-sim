@@ -17,7 +17,9 @@
 // 126–175  B1 냉장 매대 50곳의 품명·단위·가격
 // 176–192  B1 계산대 1~17번의 합계 화면 가림 해소, 현금 수납기와 앞판
 // 193–200  B1 중앙 통로 양쪽 식료품 선반 뒤칸의 마감판 8곳과 품목 표지
-// 201      B1 냉장 진열장 73번의 비어 있던 생강차 옆 한 칸
+// 201      B1 냉장 진열장 73번의 생강차 빈칸·상자 앞턱과 가격표
+// 202      B1 와인 계산대 위 선물용 종이 쇼핑백
+// 203–214  B1 냉장 진열장 66~72·74~78번. 73번과 합쳐 가격표 145장
 // AN'S · 지하 손님 시점. 같은 층의 인쇄물과 입체 마감을 한 장에 모은다.
 // 모든 치수와 위치는 m. +x 동, +z 남. 원래 집기의 외곽과 통로는 유지한다.
 ;((g)=>{
@@ -266,7 +268,7 @@ function mount(T,scene,floor,labels,unit,walls,view){
   const goods=new Map()
   for(const [first,items] of lists)items.split(/\s+/).forEach((name,i)=>goods.set(first+i,name.split('/')))
   function ticket(i,cold,[name,unit,price]){
-   const x=6+i%8*127,y=24+Math.floor(i/8)*31,r=[x,y,120,26]
+   const x=6+i%8*127,y=24+Math.floor(i/8)*29,r=[x,y,120,26]
    rect(...r,paper)
    rect(x,y,58,26,cold?'#24515d':ink)
    word(name,x+29,y+8,12,paper,700,'center',52)
@@ -292,13 +294,77 @@ function mount(T,scene,floor,labels,unit,walls,view){
     for(let j=0;j<4;j++)panel(0,.146+.206*j,0,.551,.004,undefined,'#a87b54')
    }
   }
-  // 73번 냉장장 90 cm 단의 오른쪽 35 cm는 생강차 옆이 실제로 비어 있다.
+  // 73번 냉장 진열장 90 cm 단의 오른쪽 35 cm는 생강차 옆이 실제로 비어 있다.
+  const wrap=[776,427,64,26]
+  rect(...wrap,'#fff4d5')
+  word('생강차',808,441,16,'#784414',800,'center',55)
   face(289.625,-43.37,0,1)
   for(const v of [.365,.245,.125])for(const u of [.339,.438,.537]){
    vessel(u,.921,v,[[0,.039],[.012,.044],[.129,.044],[.15,.036],[.157,.036]],'#af6b27')
    vessel(u,.921,v,[[.027,.045],[.116,.045]],'#f8deb0')
    vessel(u,.921,v,[[.153,.041],[.174,.041],[.174,0]],'#d6a452')
    vessel(u,.921,v,[[.093,.0455],[.105,.0455]],'#946239')
+   const edge=(i,h)=>p(u+.046*Math.sin(i*Math.PI/6),.921+h,v+.046*Math.cos(i*Math.PI/6))
+   for(let i=-2;i<2;i++)
+    quad(edge(i,.044),edge(i+1,.044),edge(i+1,.086),edge(i,.086),0xffffff,[wrap[0]+16*(i+2),427,16,26])
+  }
+  // 개별 와인 계산대 끝의 빈 상판. 카드 단말기와 손잡이에 닿지 않는다.
+  face(325.85,15.6,-1,0)
+  const plum='#713444',bagU=.834,bagV=-.156,bagY=.973,lip=bagY+.358
+  box(bagU,bagY,bagV,.196,.004,.14,'#351926')
+  for(const side of [-1,1]){
+   box(bagU+side*.096,bagY+.004,bagV,.004,.354,.132,'#4e2333')
+   box(bagU,bagY+.004,bagV+side*.068,.196,.354,.004,plum)
+   const h=(i,r)=>p(bagU+(.057+r)*Math.sin(i),lip+(.094+r)*Math.cos(i),bagV+side*.068)
+   for(let j=0;j<14;j++){
+    const a=(j/14-.5)*Math.PI,b=((j+1)/14-.5)*Math.PI
+    const q=[h(a,0),h(b,0),h(b,.007),h(a,.007)]
+    quad(...q,gold);quad(...q.reverse(),bronze)
+   }
+  }
+  const seal=[856,427,152,26]
+  rect(...seal,plum)
+  word('AN’S   C E L L A R',932,440,17,'#f1cd94',700,'center',143)
+  panel(bagU,bagY+.195,bagV+.071,.169,.029,seal)
+  for(const y of [.026,.035,.334])panel(bagU,bagY+y,bagV+.071,.196,.003,undefined,gold)
+  // 냉장 다단의 하얀 가격표 위치. 상품 배치와 품목 순번은 원래 도면을 그대로 읽는다.
+  const fridgePrices=[
+   [2900,3900,1500,3500,4500],
+   [1500,5900,1500,1400,3200],
+   [3500,1100,700,1200],
+   [1200,1500,5900,1100],
+   [4800,3900,3200,2900],
+   [3900,1500,5900,3200],
+   [3500,1200,3900,1500],
+   [3500,1700,5900,1900],
+   [4500,900,5200,1500],
+   [1900,2200,3900,3200],
+   [3900,3500,4500,2900],
+   [4800,2200,3900,3500],
+   [5900,7900,6900,5200]
+  ]
+  const slips=new Map()
+  function slip(value){
+   if(slips.has(value))return slips.get(value)
+   const j=slips.size,x=j<15?24+j*66:6+(j-15)*67,y=j<15?2:431
+   const a=[x,y,61,19]
+   rect(...a,paper);rect(x,y,5,19,'#27635e')
+   word(String(value).replace(/(\d)(\d{3})$/,'$1,$2')+'원',x+33,y+10,16,ink,800,'center',51)
+   slips.set(value,a)
+   return a
+  }
+  for(const r of unit.market26.racks){
+   if(r.mode!=='냉장 다단'||!fridgePrices[r.num-66])continue
+   face(260+r.cx,18+r.cz,r.s,r.c)
+   for(const [id,,a,b,,,height] of r.plans){
+    const value=fridgePrices[r.num-66][id]
+    if(value)panel((a+b-r.W)*.5,height+.0065,r.D*.5+.0132,.121,.032,slip(value))
+   }
+   if(r.num===73){
+    // 연한 뒤판에 묻히던 생강차 상자 앞턱을 선반과 구별한다.
+    panel(-.275,1.6275,.4488,.682,.051,undefined,'#436965')
+    panel(-.275,1.644,.4495,.675,.004,undefined,gold)
+   }
   }
   const till=tillPrint()
   let i=0
