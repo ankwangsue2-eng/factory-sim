@@ -1,3 +1,2 @@
-DPR=2 Q='&carfine=1' python3 tools/calc_same.py out 7F 외부 && DPR=2 python3 tools/calc_same.py out 1F B1
-CPU=4 Q='&carfine=1' python3 tools/frame_prof.py out 7F 1F
-CPU=4 OFF=1 TAG=_끔 Q='&carfine=1' python3 tools/frame_prof.py out 7F 1F
+DPR=2 python3 tools/calc_same.py out B1 B3 14F
+python3 tools/pose_gap.py 7F B1

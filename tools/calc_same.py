@@ -19,7 +19,7 @@ with sync_playwright() as w:
     P=[('처음',None)]+([('큰길',[307,1,60,.53,.7,150]),('주차장',[350,1,-15,.9,.8,110]),('위',[306,0,3,0,1.5,263])] if f=='외부' else [('가까이',[300,q0[1],-16,.6,.9,30])])
     for n,q in P:
       S=[]
-      for on,k in ((False,2),(True,1),(True,40),(False,1)):
+      for on,k in ((False,2),(True,1),(True,7),(False,1)):
         d,s=p.evaluate(SHOT,[on,q if on is False and not S else None,k]);S.append((np.array(Image.open(io.BytesIO(base64.b64decode(d))).convert('RGB')).astype(int),s))
       A=S[0][0];df=[int((np.abs(x[0]-A).max(2)>0).sum()) for x in S[1:]];print(f,n,'다른 점: 켬 처음',df[0],'켬 멈춘 뒤',df[1],'끔 다시',df[2],'세모',[x[1] for x in S],'밝기',round(A.mean()),er[:3],flush=True)
       Image.fromarray(S[2][0].astype('uint8')).save(f'{out}/같나_{f}_{n}.jpg',quality=85)

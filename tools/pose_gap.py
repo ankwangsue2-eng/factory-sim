@@ -19,7 +19,7 @@ with sync_playwright() as w:
     if f!='외부':p.evaluate('async k=>!!(await enterFloor(k))',f)
     p.wait_for_timeout(9000)
     for h in (0,70):
-      for fps in (15,60):
+      for fps in (4,15,60):
         for on in (False,True):print(f,'켬' if on else '끔',fps,'장',p.evaluate(RUN,[on,fps,h]),flush=True)
     p.close()
   b.close()
