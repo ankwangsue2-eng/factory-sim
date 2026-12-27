@@ -129,9 +129,9 @@ function menu(g,im,W,H,t,rows,title){
  for(let j=0;j<4;j++){
   const [label,value]=rows[j],n=find(label),y=head+step*j,mid=y+step*.52
   g.fillStyle=j%2?'#f4ebdb':'#fffaf1';g.fillRect(hero,y,W-hero,step+.5)
-  const size=n&&!hero?step*.91:0,left=hero+W*.026+size
-  if(size)photo(g,im,n,W*.013,y+step*.045,size)
-  const px=Math.min(step*.55,(W-hero)*.087)
+  const size=n&&!(hero&&!j)?step*(hero?.78:.91):0,left=hero+W*(size&&hero?.018:.026)+size // 벽 판의 첫 줄은 왼쪽 큰 사진이 맡음
+  if(size)photo(g,im,n,hero+W*(hero?.007:.013),y+(step-size)/2,size)
+  const px=Math.min(step*.55,(W-hero)*(hero&&size?.076:.087))
   type(g,label,left,mid,px, W*.975-left-(W-hero)*.305,'left','#231f1a')
   type(g,value,W*.978,mid,px,(W-hero)*.291,'right','#893524')
  }
@@ -217,7 +217,7 @@ G.showMenu42=async function showMenu42(jobs,T,wake){
  if(jobs!==G.Menu42||!G.PARKING.floor)return
  if(!im){jobs.length=0;return}
  const items=surfaces(jobs),board=jobs.find(t=>t.boards),labels=jobs.find(t=>t.labels)
- const names=items.flatMap(t=>t.wall?[]:(t.rows||[]).map(r=>r[0])).concat((board?.shops||[]).flatMap(m=>[m[2],m[4],m[6],m[8]]))
+ const names=items.flatMap(t=>(t.rows||[]).map(r=>r[0])).concat((board?.shops||[]).flatMap(m=>[m[2],m[4],m[6],m[8]]))
  second=names.some(n=>!dish[n]&&more[n])?await sheet(1):null
  if(jobs!==G.Menu42||!G.PARKING.floor)return
  jobs.length=0

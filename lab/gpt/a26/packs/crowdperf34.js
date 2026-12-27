@@ -314,7 +314,7 @@ function vat(o){
   const size=px*Math.max(1,scale)*Math.max(1,b,1/b,per[k+4],per[k+5])
   // Crossing towards fewer triangles requires another 15% of headroom.
   // Zooming in always restores detail before the half-pixel boundary.
-  for(let n=3;n>0;n--)if(size*tolerance45[n]<(n<=a.level45 ? .5 : .425))return n
+  for(let n=3;n>0;n--)if(size*tolerance45[n]<(n<=a.level45 ? .25 : .21))return n // 반 점 기준은 소매 끝에 흰 틈이 보여 두 배 엄하게(12/27 거리 사람 확대 사진)
   return 0
  }
  // The three fast42_cloth cuts share the original immutable vertex attributes.
