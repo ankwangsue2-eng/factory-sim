@@ -4,6 +4,6 @@
  틀리면 끝값 1. 고치는 법은 node tools/packs_stamp.cjs (합칠 때 딸려 온 옛 번호 줄은 --정리)"""
 import os,subprocess,sys
 D=os.path.dirname(os.path.abspath(__file__));bad=0
-for c in (['node',D+'/packs_stamp.cjs','--검사'],['node',D+'/packs_addr.cjs']+[a for a in sys.argv[1:] if a]):
+for c in (['node',D+'/packs_stamp.cjs','--검사'],['node',D+'/packs_addr.cjs']+[a for a in sys.argv[1:] if a],['node',D+'/same35_check.cjs']):
     p=subprocess.run(c,capture_output=True,text=True);print((p.stdout+p.stderr[-600:]).strip());bad|=p.returncode!=0
 print('묶음 번호 '+('불합격' if bad else '합격'));sys.exit(bad)
