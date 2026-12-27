@@ -1635,7 +1635,6 @@ vec3 wall24(float room,vec2 uv){
    }
   }
   b.lots=b.rows.map(r=>arrange23(b,r))
-  if(!underground)window.Goods40A?.replenish(b,D.objs.find(o=>o.id===b.no),arrange23)
   // Decorative items are deliberately outside the sales rows and bill of goods.
   for(const [kind,x,y,W,B,bottom,gap,h,seed,cell] of b.dress||[]){
    const east=b.name==='팝업존 동',voyage=b.name==='ORLAVIN'
@@ -1649,8 +1648,7 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  function sculpt23(b,r,p,level){
-  const {key,name,kind,g,how,style:s,description:desc,colors,seed:q,aux:A,image}=r
-  const finish40=!underground&&window.Goods40A,C=finish40?finish40.hue(b,r,p):r.main
+  const {key,name,kind,g,how,style:s,description:desc,colors,seed:q,main:C,aux:A,image}=r
   const {x:X,y:Y,z:Z,h:H,w:W,d:B,ca,sa,lean,ix,alt,open}=p
   const hi=level===3,med=level>=2,N=hi?12:med?7:4,pi=PI
   const black=ink23,pearl=milk23,silver=silver23,metal=/은색|흰 금|백금|쇠|강철|은빛|크롬|알루미늄/.test(s)||q%7===2?silver:'#d8af69'
@@ -2237,8 +2235,7 @@ vec3 wall24(float room,vec2 uv){
      else if(!bulb){
       let ww=.29+.22*w
       front(0,.499,middle,ww,.12+.061*v,pale,125)
-      if(finish40)finish40.label(b,r,p,front,middle,ww,.12+.061*v,metal)
-      else front(0,.504,middle+.045,ww*.5,.016,metal,120)
+      front(0,.504,middle+.045,ww*.5,.016,metal,120)
      }
      if(glassy)oval23(0,0,.012,a+.032,a+.044,.037,C,121,shell)
     }
@@ -2341,7 +2338,6 @@ vec3 wall24(float room,vec2 uv){
     front(0,.43,.42,.94,.37,A,123)
     cube(.327,.447,.33,.168,.088,.28,C,123)
     shield(.334,.51,.465,.074,.072,metal,120)
-    if(finish40)finish40.flap(front,.42,.94,.37,pale,metal,true)
     plate(0,0,.984,.873,.483,S,123)
    }else if(pattern){plate(0,0,t+.001,.826,.687,'#ffffff',label);seen.add(name)
    }else if(scarf){
@@ -2358,7 +2354,6 @@ vec3 wall24(float room,vec2 uv){
     if(flap||back){
      front(0,.495,t*.505,.858,t*.41,A,skin,1,-.063)
      cube(0,.508,t*.435,.147,.064,.156,metal,120)
-     if(finish40)finish40.flap(front,t*.505,.858,t*.41,pale,metal,false)
     }else if(/리본|매듭|꽃|구슬/.test(s)){
      for(let i=0;i<5;i++)ball(.137*cos(i*1.256),.454,t*.49+.125*sin(i*1.256),.157,.09,.133,A,123,5)
     }else{
@@ -2412,7 +2407,6 @@ vec3 wall24(float room,vec2 uv){
     oval23(0,.018,0,.964,.963,.151,C,129,N)
     solid([[.147,.706,.716],[.728,.62,.62],[.923,.496,.463],[.99,.354,.326]],C,129,N)
     oval23(0,0,.243,.712,.704,.148,S,123,N,.965)
-    if(finish40){front(.142,.347,.264,.084,.077,metal,120);front(.142,.35,.28,.048,.046,S,123)}
    }
    printArt()
   }else if(g==='반'||g==='팔'||g==='목'||g==='귀'||g==='핀'||g==='띠'||g==='안'){
@@ -3012,12 +3006,11 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  function build23(v,b,r,level){
-  let id=r.hash+level+'/'+(!underground&&window.Goods40A?0:zoom),part=shopCache23.get(id)
+  let id=r.hash+level+'/'+zoom,part=shopCache23.get(id)
   if(!part){
    start(3,level)
    if(r.s26){const [X,Y,A,dz,cu,cv]=r.s26,c=cos(A),s=sin(A);frame(X-c*cu-s*cv,Y-s*cu+c*cv,s,-c,baseH+dz)}else address(v)
-   const saved40=Q;if(!underground&&window.Goods40A)Q=0
-   drawLot23(b,r,level);part=done();Q=saved40
+   drawLot23(b,r,level);part=done()
    shopCache23.set(id,part);tris23+=part.n
   }
   return part

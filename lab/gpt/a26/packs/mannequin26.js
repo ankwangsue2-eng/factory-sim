@@ -1059,7 +1059,6 @@ function install1(T,u){
  }
  if(!regs.length)return
  let group=root.Outfit35?.forms(T,regs,'1F')||assemble(T,regs)
- root.Goods40A?.form(T,group,'1F')
  let view=u.view,free=u.free
  u.mannequin26=group;u.scene.add(group.mesh)
  u.scene.userData.forms26=new Set(regs.map(r=>r.id))
@@ -1082,7 +1081,6 @@ function install1(T,u){
 function mount(T,parent,records,name){
  if(!records.length)return null
  const unit=(/^[2-6]F$|^street$/.test(name)&&root.Outfit35?.forms(T,records,name))||assemble(T,records),gate=new T.LOD()
- root.Goods40A?.form(T,unit,name)
  gate.name='Mannequin26 / '+name
  gate.add(unit.mesh)
  const canvas=root.R6Health?.gl?.canvas||document.querySelector('canvas')

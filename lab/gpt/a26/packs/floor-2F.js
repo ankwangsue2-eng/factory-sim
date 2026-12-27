@@ -142,8 +142,6 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   // 본떠 늘린 매대(shops26): 꼭짓점만 한 벌 더 두고 세모 번호는 같이 씀
   const more26=[];let nv26=nv;
   for(const [id,from] of win.Shops26?.data['2F']?.nw||[])for(let i=0;i<ng;i++){const rec=16+i*28;if(a.getUint16(rec,true)!==from)continue;const v=a.getUint32(rec+4,true),last=i+1===ng?nv:a.getUint32(rec+32,true);more26.push([i,id,nv26]);nv26+=last-v}
-  const details40=win.Goods40A,plan40=details40?.prepare(f,what,stock2,a,ng,nv,nv26)
-  if(plan40)nv26=plan40.end
   const xyz=new Float32Array(3*nv26),rgba=new Uint8Array(4*nv26),uv=new Uint16Array(nv26*2);
   const geo=new T.BufferGeometry(),groups=[];
   let W=0,sku=0,count=0,images=0;
@@ -185,7 +183,6 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   }
   // Do not retain the compressed stream or staging vertex buffer in a draw closure.
   const source=ix.slice(),out=new Uint32Array(min(1000000,ni));
-  details40?.finish(T,f,plan40,what,stock2,groups,xyz,rgba,uv)
   geo.setAttribute('position',new T.BufferAttribute(xyz,3));
   geo.setAttribute('paint2',new T.BufferAttribute(rgba,4));
   geo.setAttribute('uv',new T.BufferAttribute(uv,2));
@@ -202,7 +199,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    varying vec4 dye;varying vec2 st;varying vec3 pos;uniform sampler2D decal,elev;
    void main(){
     vec3 n=normalize(cross(dFdx(pos),dFdy(pos)));
-    float kind=${details40?'mod(dye.a+.01,16.)-.01':'dye.a'};
+    float kind=dye.a;
     vec3 col=dye.rgb;
     if(kind>11.5){
      vec2 u=st*vec2(4.9,5.7);
@@ -243,7 +240,6 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
      else if(kind>1.5)col=col*(.889+.324*strip)+(.156*f+.225*pow(spec,19.))*vec3(1.,.989,.953);
      else if(kind>.5)col+=vec3(grain*.044+.039*f);
     }
-    ${details40?.surface||''}
     gl_FragColor=vec4(pow(clamp(col,0.,1.),vec3(2.2)),1.);
     #include <encodings_fragment>
    }`});
