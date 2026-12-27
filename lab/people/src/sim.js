@@ -1316,6 +1316,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        }else a.pull4=null
     }
     if(a.cart7)X.walk(a,dt,alpha,clock);else updateMotion(a,x,y,dt,alpha,clock)
+    if(on9&&a.foot&&(a.seatH||0)>.58)for(const v of a.foot)v.h=(a.seatH-.45)*.35*a.sit4 // 높은 의자: 발을 발걸이에 올림(전에는 바닥까지 뻗은 허벅지가 앉는 판을 뚫음)
     globalThis.Audit38B?.checkoutPose(a,clock)
     if(a.pram6&&!a.wc33)f.family6.draw(a,alpha)
     if(f.p.retail||f.p.upper||f.key==='1F'){
