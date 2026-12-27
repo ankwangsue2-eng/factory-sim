@@ -1,1 +1,1 @@
-python3 tools/fine_tag.py out 10F 11F
+python3 tools/fine_tag.py out 10F
