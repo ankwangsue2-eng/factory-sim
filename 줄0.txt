@@ -1,0 +1,35 @@
+== 2F
+합격
+썼음 packs/people6.js 726 KB, 압축 296 KB
+     입구 11곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 6.35% · 5명 5.65% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 35.62% · 비켜 기다림 2096
+합격 (2F) · lab/people/floors/2F.json 206 KB
+썼음 lab/gpt/a26/packs/people-2F.js
+끝값 0
+== 3F
+합격
+썼음 packs/people6.js 726 KB, 압축 296 KB
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 11.18% · 5명 6.25% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 36.32% · 비켜 기다림 1919
+합격 (3F) · lab/people/floors/3F.json 204 KB
+썼음 lab/gpt/a26/packs/people-3F.js
+끝값 0
+== 4F
+합격
+썼음 packs/people6.js 726 KB, 압축 296 KB
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 1.58% · 5명 2.43% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 13.77% · 비켜 기다림 1807
+합격 (4F) · lab/people/floors/4F.json 241 KB
+썼음 lab/gpt/a26/packs/people-4F.js
+끝값 0
+== 5F
+합격
+썼음 packs/people6.js 726 KB, 압축 296 KB
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 5.89% · 5명 6.16% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 39.53% · 비켜 기다림 2149
+합격 (5F) · lab/people/floors/5F.json 209 KB
+썼음 lab/gpt/a26/packs/people-5F.js
+끝값 0
+== 6F
+합격
+썼음 packs/people6.js 726 KB, 압축 296 KB
+     입구 11곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.44% · 5명 1.26% · 가장 많이 8명 · 3.5 m 안 가장 많이 13명, 8명부터 3.86% · 비켜 기다림 868
+합격 (6F) · lab/people/floors/6F.json 237 KB
+썼음 lab/gpt/a26/packs/people-6F.js
+끝값 0
