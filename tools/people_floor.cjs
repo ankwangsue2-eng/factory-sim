@@ -439,6 +439,15 @@ if(retail)for(const room of new Set(counters.map(c=>c.room))){
   const i=near.find(i=>!walls(i))??near[0];if(i!==near[0])console.log('  안내 직원 자리 옮김',room,nav.X[near[0]].toFixed(2)+','+nav.Y[near[0]].toFixed(2),'→',nav.X[i].toFixed(2)+','+nav.Y[i].toFixed(2),walls(i)?'(그래도 막힘)':'');c.home=P([...take([nav.X[i],nav.Y[i]]),a]);c.server=true;c.patrol=true
  }
 }
+// 새 진열(shops26.js 의 staff): 순회 직원은 입구 맞이 자리에서, 시착실 앞·줄 끝 직원은 붙박이로
+if(retail)for(const [sx,sy,yaw,kind,room] of layout.Shops26?.data[FL]?.staff||[]){
+ const c=counters.find(c=>c.room===room),x=260+sx,z=18-sy;let at=null
+ for(const r of [0,.2,.4,.6,.9])for(let k=0;k<(r?8:1)&&!at;k++){const p=[x+sin(k*PI/4)*r,z+cos(k*PI/4)*r];if(nav.free(...p,.42)&&nav.nearest(...p,1.25)>=0&&clearOf(p,.6)&&leaves(...p))at=p}
+ if(!at){miss.push(['점원 자리가 막힘('+kind+')',{id:room,label:kind,x,z}]);continue}
+ if(kind==='맞이'){if(c?.server)c.home=P([...take(at),yaw]);continue}
+ let to=null;for(let k=0;k<8&&!to;k++){const a=yaw+(k&1?-1:1)*ceil(k/2)*PI/4,g=[at[0]+sin(a)*.805,at[1]+cos(a)*.805];if(clearOf(g,.7)&&nav.free(...g,.3)&&nav.nearest(...g,1.25)>=0)to=[a,g]}
+ if(!to){miss.push(['점원 앞에 손님이 못 섬('+kind+')',{id:room,label:kind,x,z}]);continue}
+ take(at);take(to[1]);hosts.push({kind:'sell',q:P([...at,to[0]]),to:P([...to[1],to[0]+PI]),room})}
 // 매장 입구: 지나는 사람 수를 셀 자리. 거닐다 서거나 이야기할 자리는 입구 2.6 m 밖
 const gates=N&&S.plan?(S.plan.doors||[]).filter(v=>v[4]==='open'&&v[3]>=1.2&&nav.nearest(v[0],v[1],1.6)>=0).map(([x,z,a,w])=>[r3(x),r3(z),round(a*1e4)/1e4,r3(w)]):[],offGate=(p,r=2.6)=>gates.every(g=>hypot(g[0]-p[0],g[1]-p[1])>=r)
 // 3-5 거닐다 설 자리 · 이야기 자리
