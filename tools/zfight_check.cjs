@@ -4,16 +4,17 @@
    덤프는 python3 tools/zfight_dump.py 가 만듦(화면이 그 자세에서 실제로 그린 세모 = 인스턴스·잘린 벽·고른 부품 그대로).
    짝 = 법선 거의 같음(0.5도), 평면 높이 차 틈 이하, 색·재료·그림이 다름, 겹친 넓이 합 0.01 m² 넘음, 위(눈 높이각 40~65도 여덟 쪽)에서 보임.
    polygonOffset·depthWrite=false·셰이더에서 깊이를 민 것은 덤프할 때 빠짐. 등지고 맞댄 두 면은 한쪽만 그려지므로 뺌.
-   틈 값 근거: 직교 눈 near .1 far 640~790, 깊이 24비트 → 한 칸 0.038~0.047 mm. 셰이더 float32 로 300 m 자리를 돌리는 셈 오차가 0.1 mm 안팎,
-   눈 높이각 40도에서 높이 틈의 0.64 만 깊이로 남음 → (0.1×2+0.047)/0.64 ≈ 0.4 mm 부터 안 싸움. 직교라 멀리 봐도 같음. 여유 10배로 새 틈은 4 mm. */
+   틈 값 근거: 직교 눈 near .1 far 640~790, 깊이 24비트 → 한 칸 0.038~0.047 mm. 셰이더 float32 로 300 m 자리를 돌리는 셈 오차 + 깊이 반올림 = 99.5%가 0.05 mm 안(가장 나쁠 때 0.09; float32 흉내 4만 번),
+   눈 높이각 40도에서 높이 틈의 0.64 만 깊이로 남음 → 0.09×2/0.64 ≈ 0.3 mm 부터 안 싸움. 직교라 멀리 봐도 같음. 여유 10배로 새 틈은 3~4 mm. */
 const fs=require('fs'),path=require('path'),{hypot,abs,min,max,floor,round,sin,cos}=Math
 const A=process.argv.slice(2),opt=(k,d)=>{const i=A.indexOf(k);return i<0?d:(+A.splice(i,2)[1])},GAP=opt('--틈',.003),AREA=opt('--넓이',.01)
 let J=A.indexOf('--json');const out=J<0?null:A.splice(J,2)[1];const all=A.includes('--모두');if(all)A.splice(A.indexOf('--모두'),1)
 // 화면 규칙(index.html FLAT26)과 똑같이: 묶음 차례 + 어두운 칠 뒤로. 그 뒤에도 남는 싸움만 '번쩍'으로 셈
 const HTML=fs.readFileSync(path.join(__dirname,'../lab/gpt/a26/index.html'),'utf8'),RAW=A.includes('--규칙없이');if(RAW)A.splice(A.indexOf('--규칙없이'),1)
-const ORDER=RAW?[]:(()=>{const m=HTML.match(/const ORDER=(\[[\s\S]*?\n ?\])\n/);return m?new Function('return '+m[1])():[]})(),STEP=+(HTML.match(/STEP=(\d+)/)||[])[1]||0,DARK=RAW?0:+(HTML.match(/DARK=([.\d]+)/)||[])[1]||0
-const rankOf=n=>{for(const [k,t]of ORDER)if(t.test(n))return k;return 0},UNIT=640/2**24,NOISE=.00012
-const push=(d,c)=>{const l=x=>x/255;return (d.rank??=rankOf(d.leaf??d.name.split(' › ').pop()))*STEP*UNIT-(d.tie?DARK*(1-Math.sqrt(Math.min(1,.3*l(c>>16)+.59*l(c>>8&255)+.11*l(c&255)))):0)}
+const ORDER=RAW?[]:(()=>{const m=HTML.match(/const ORDER=(\[[\s\S]*?\n ?\])\n/);return m?new Function('return '+m[1])():[]})(),STEP=+(HTML.match(/STEP=(\d+)/)||[])[1]||0,MIX=RAW?0:+(HTML.match(/MIX=([.\d]+)/)||[])[1]||0,DARK=RAW?0:+(HTML.match(/DARK=([.\d]+)/)||[])[1]||0
+const rankOf=n=>{for(const [k,t]of ORDER)if(t.test(n))return k;return 0},UNIT=640/2**24,NOISE=.00006
+const push=(d,c)=>{const r=c>>16,g=c>>8&255,b=c&255,l=Math.sqrt(Math.min(1,(.3*r+.59*g+.11*b)/255)),mix=d.inst?MIX*((.137*r+.377*g+.613*b)%1):0
+ return (d.rank??=rankOf(d.leaf??d.name.split(' › ').pop()))*STEP*UNIT-(d.tie?DARK*(1-l)+mix:!d.tex?2*DARK*(1-l):0)}
 const PEOPLE=/people|사람|손님|직원 몸|herd|walker|crowd/i
 function load(f){const b=fs.readFileSync(f),n=b.readUInt32LE(0),h=JSON.parse(b.subarray(4,4+n).toString()),F=new Float32Array(b.buffer.slice(b.byteOffset+4+n,b.byteOffset+b.length));return {h,F}}
 function scan(file){

@@ -44,7 +44,7 @@ async(o)=>{const T=THREE,out=[],skip={},orig=R.renderBufferDirect,H=o.org
   if(!k)return;total+=k;if(total>MAX)throw Error('너무 많음')
   let path=obj.name;for(let p=obj.parent;p&&p!==scene;p=p.parent)if(p.name)path=p.name+' › '+path
   const mk=m.uuid;if(!mats.has(mk))mats.set(mk,mats.size)
-  out.push({h:{id:obj.id,name:path,mat:mats.get(mk),mname:m.name||m.type,side:m.side,tr:m.transparent,tex:!!(m.map||m.isShaderMaterial),alphaTest:m.alphaTest,leaf:obj.name,tie:!!obj.instanceColor&&!m.isShaderMaterial||!!C&&(!!m.vertexColors||m.isShaderMaterial&&/^(tone8|tone9|tone10|tone|tint|coating|paint2|finish|enamel)$/.test(cn)),n:k,attrs:an.join(','),wide:/^Wide/.test(obj.name)},F:F.subarray(0,k*16)})
+  out.push({h:{id:obj.id,name:path,mat:mats.get(mk),mname:m.name||m.type,side:m.side,tr:m.transparent,tex:!!(m.map||m.isShaderMaterial),alphaTest:m.alphaTest,leaf:obj.name,inst:!!obj.instanceColor&&!m.isShaderMaterial,tie:!!obj.instanceColor&&!m.isShaderMaterial||!!C&&(!!m.vertexColors||m.isShaderMaterial&&/^(tone8|tone9|tone10|tone|tint|coating|paint2|finish|enamel)$/.test(cn)),n:k,attrs:an.join(','),wide:/^Wide/.test(obj.name)},F:F.subarray(0,k*16)})
  }
  try{for(const q of o.poses){seen.clear();out.length=0;total=0;finishInertia();armed=false;view=-2;setPose(q.pose);dirty=true
    if(lower){for(let i=0;i<2;i++){B5.pose(q.pose);if(i){seen.clear();out.length=0;total=0}B5.render(b5Time)}}else {dirty=true;draw(0)}

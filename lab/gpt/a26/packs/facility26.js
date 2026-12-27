@@ -1456,7 +1456,7 @@ function install(b,T){
  function toys(w,d,h,mode){
   let s=seq%5
   if(mode<2){
-   foot(0,0,0,w,d,h-.064,'7fa072')
+   shade(0,0,.02,w,d);foot(0,0,0,w,d,h-.064,'7fa072')
    box(0,0,h-.067,w,d,.067,cream,4,.045)
    if(mode===1){
     const m=w>1.32?6:4
