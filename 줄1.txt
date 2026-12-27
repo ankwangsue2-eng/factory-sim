@@ -1,0 +1,20 @@
+== 1F
+합격
+썼음 packs/people6.js 737 KB, 압축 300 KB
+     직원 뒤라 못 나오는 칸 467 · 뺀 자리 24
+     입구 24곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.16% · 5명 0.71% · 가장 많이 8명 · 3.5 m 안 가장 많이 14명, 8명부터 1.16% · 비켜 기다림 224
+불합격 (1F) · lab/people/floors/1F.json 180 KB
+끝값 1
+cp: cannot stat 'lab/gpt/a26/packs/people-touch-7F.js': No such file or directory
+== 7F
+     입구 13곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 2.74% · 5명 3.05% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 10.00% · 비켜 기다림 272
+합격 (7F) · lab/people/floors/7F.json 209 KB
+썼음 lab/gpt/a26/packs/people-7F.js
+끝값 0
+== B1
+합격
+썼음 packs/people6.js 737 KB, 압축 300 KB
+     직원 뒤라 못 나오는 칸 108 · 뺀 자리 0
+     갇힘 {"from":371,"id":196,"role":"guest","at":401,"x":305.13,"z":-18.06,"state":"xCartBack","goal":[304.55,-17.91],"chair":-1,"exit":-1,"칸":20990,"near":"카트196 -0.49,-0.65 | 카트196 0.16,0.22","sec":37}
+불합격 (B1) · lab/people/floors/B1.json 212 KB
+끝값 1
