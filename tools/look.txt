@@ -1,3 +1,2 @@
-git fetch -q --depth 1 origin 7cd20e94b510888057dd4549ad95740c8d682a63 && git checkout -q 7cd20e94b510888057dd4549ad95740c8d682a63 -- lab/gpt/a26 && python3 tools/seat_leg_look.py out/before 7F 150 .2
-python3 tools/seat_leg_look.py out/after 7F 150 .2
-python3 tools/seat_leg_look.py out/after 14F 150 .2; python3 tools/seat_leg_look.py out/after 16F 90 .2
+python3 tools/zoom_film.py out OUT 7F 1F
+B='&gpu46=1' A='&gpu46=0' python3 tools/zoom_film.py out OUT 1F

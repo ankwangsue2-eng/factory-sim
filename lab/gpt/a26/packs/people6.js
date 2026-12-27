@@ -1175,8 +1175,6 @@ function createRig(){
        if(wrist[1]>cap36)wrist[1]=cap36
      }
      if(continuing&&dt>1e-6){const b=add(hip,rot(v(old.x,old.y,old.z),0,turnBack)),g=diff(wrist,b),n=sqrt(dot(g,g))*H,lim=(exch||beforePay?1.89:cup38?2:2.6)*dt;if(n>lim)wrist=add(b,g,lim/n)}
-     // 손·짐이 1초에 갈 수 있는 거리는 몸을 기준으로 잼(세상 기준이면 빨리 걷거나 화면이 느릴 때 손과 짐이 몸 뒤에 떨어짐)
-     if(old.world37&&old.body37){old.world37[0]+=a.rx-old.body37[0];old.world37[2]+=a.ry-old.body37[1]}
      if(globalThis.Audit37)[wrist,dir]=globalThis.Audit37.wrist(a,m,wrist,dir,socket,old,dt,time,h7,exch&&m===xm&&!tray,phase,H)
      // 먹을 때는 팔꿈치를 아래로 내림(옆으로 벌리면 어깨보다 높아졌음)
      const pole=eat?v(s*(.74-.40*sit),-.65-.55*sit,-.69+.42*sit):v(s*.74,-.65,-.69)
@@ -1200,7 +1198,7 @@ function createRig(){
        }
      }
      elbow=ik(socket,wrist,.293,.256,pole,true)
-     globalThis.Audit37?.final(a,m,wrist,dir,old,dt,time);old.body37=[a.rx,a.ry]
+     globalThis.Audit37?.final(a,m,wrist,dir,old,dt,time)
      if(globalThis.ANSArm41){
        const d=Math.hypot(wrist[0]-socket[0],wrist[1]-socket[1],wrist[2]-socket[2])
        if(!(d>.04&&d<.549))wrist=add(socket,v(s*.07,-.49,.07))
@@ -1720,17 +1718,30 @@ function personBatch(T,W=CAP6){
 const ACTS={10:'idle',11:'sit',12:'give',13:'card',14:'tray',15:'talk',16:'drink',17:'work',18:'eat',19:'browse',20:'take',21:'carry',22:'inspect'}
 // 관절 계산 + 바닥 높이 + 옷 표. 그림 부품은 이 하나만 부르면 됨.
 let GROUND6=0,LINEAR6=false // LINEAR6: 위층은 장면을 빛 값으로 모은 뒤 한 번에 색을 바꾸므로 사람도 빛 값으로 냄
-// 아주 작게 보이는 사람(키 60픽셀 아래)은 한 틀 걸러 절반씩만 관절을 다시 풂. 나머지는 지난 틀 값 그대로.
+// 작게 보이는 사람(키 60픽셀 아래)은 관절을 매번 다시 풀지 않고 지난 관절을 그 사람이 옮겨 간 만큼만 옮겨 씀.
+//  · 한 틀 걸러 절반씩(전부터) · 손발이 화면에서 반 점 남짓도 못 움직일 짧은 동안(12/27): 걷는 사람은 1.5 m/s, 서 있는 사람은 0.5 m/s 로 봄
+//  · 자세·상대·동작이 바뀌면 바로 다시 풂
 let turn6=0
 const all6=a=>!!a.target||a.pose===14||a.state==='eat'
+const kind6=a=>a.pose+(a.target?64:0)+(a.play6?128:0)+(a.goal?256:0)+(a.sit4>.01&&a.sit4<.99?512:0)
 function reuse6(a,i,out,styles,time){
- const m=a.mat6;if(!m||a.cue29||a.screenHeight>=60||((a.id+turn6)&1)||!(time-m.t<.12&&time>=m.t))return false
- out.set(m.o,i*ROW);styles.set(m.s,i*20);return true
+ const m=a.mat6,h=a.screenHeight;if(!m||a.cue29||h>=60)return false
+ const past=time-m.t;if(!(past>=0&&past<.6))return false
+ const calm=globalThis.ANS_CALC46!==false,turn=(a.id+turn6)&1
+ // 전체 보기(키 16점 아래)는 느린 폰에서도 절반씩: 손발은 두어 점 안에서만 늦고 몸은 제자리로 옮겨짐
+ if(!(past<.12&&turn)){
+  if(!calm||m.kind!==kind6(a)||!(h<16&&turn)&&!(past<.25&&past<(.75+.25*(a.id*.618%1))*.9/((a.walk>.03||m.walk>.03?1.5:.5)*h)))return false
+ }
+ const at=i*ROW;out.set(m.o,at);styles.set(m.s,i*20)
+ if(calm){const x=a.rx-m.x,z=a.ry-m.z,y=(a.lift6||0)-m.y;if((x||y||z)&&Math.abs(x)+Math.abs(y)+Math.abs(z)<1)for(let k=at+3,e=at+ROW;k<e;k+=12){out[k]+=x;out[k+4]+=y;out[k+8]+=z}}
+ return true
 }
 function keep6(a,i,out,styles,time){
  if(a.screenHeight>=60)return
- const m=a.mat6||(a.mat6={o:new Float32Array(ROW),s:new Float32Array(20),t:0})
+ const m=a.mat6||(a.mat6={o:new Float32Array(ROW),s:new Float32Array(20),t:0,x:0,y:0,z:0,walk:0,kind:0})
+ globalThis.Calc46?.(a,m,out,i*ROW,time) // 재기용: 다시 풀기 바로 전의 어긋남(tools/pose_gap.py)
  m.o.set(out.subarray(i*ROW,i*ROW+ROW));m.s.set(styles.subarray(i*20,i*20+20));m.t=time
+ m.x=a.rx;m.y=a.lift6||0;m.z=a.ry;m.walk=a.walk;m.kind=kind6(a)
 }
 function createPose(){
  const rig=createRig()
@@ -1971,7 +1982,8 @@ function rows31(t,used){
     if(im.height!==h){t.dispose();im.height=h;im.data=t.full31.subarray(0,h*cols)}
     t.height31=h
   }
-  t.needsUpdate=true
+  // 한 장에 층·시간표·주차 사람이 같은 표를 차례로 씀: 이번에 쓴 줄까지만 보냄
+  if(globalThis.Rows46)globalThis.Rows46(t,used,h);else t.needsUpdate=true
 }
 function bytes31(text){
   if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(text)
@@ -5723,12 +5735,11 @@ void main(){
    if(q.fresh6){q.fresh6=false;const g=a.last8;if(g&&t-g.t<.7){q.f8={...g,t};q.station38=g.station;if(abs(atan2(sin(yaw-g.yaw),cos(yaw-g.yaw)))>PI/2){q.turn=(q.turn||0)+PI;yaw+=PI}}}
    if(q.f8){const g=q.f8,u=min(1,(t-g.t)/.72),e=u*u*(3-2*u);if(u>=1)q.f8=null;P=P.map((v,i)=>lp(g.P[i],v,e));yaw=g.yaw+atan2(sin(yaw-g.yaw),cos(yaw-g.yaw))*e} // 건네받은 자리에서 손에 걸린 자리로 이어짐
    if(m.pos36&&t>m.stamp36&&t-m.stamp36<.2){
-    if(m.sit<.5){m.pos36[0]+=a.rx-m.body36[0];m.pos36[2]+=a.ry-m.body36[1]} // 걷는 몸을 따라간 만큼은 빼고 잼
     const D=hypot(...P.map((v,i)=>v-m.pos36[i])),u=min(1,(t-m.stamp36)*1.75/(D||1))
     P=P.map((v,i)=>lp(m.pos36[i],v,u))
    }
    P=globalThis.Audit38B?.handle(a,q,m,P,g,t,sit)||P
-   m.pos36=P.slice();m.stamp36=t;m.body36=[a.rx,a.ry]
+   m.pos36=P.slice();m.stamp36=t
    const floor38=(q.floor??api.ground??0)+(a.lift6||0)
    hang(n,P,yaw,{a:[m.a[0]*o,m.a[1]*o]},lean,H,[0,0,0],q.tint)
    const station=a.s?.counter?a.s:q.station38

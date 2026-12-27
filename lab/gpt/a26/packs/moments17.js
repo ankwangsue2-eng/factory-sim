@@ -1022,7 +1022,7 @@ function path17(path,u){
 function play17(a,m,t){
  const u=clamp((t-m.start)/m.length,0,1),r=m.c.stage,D=G.Motions30,k=a.stature||1,peer=m.peer
  const follow=!!m.follow,other=follow&&r.other,rr=other||r
- let clip=follow?(other?.clip||'tablet30'):m.c.clips[0]
+ let clip=follow?(other?.clip||'clasp30'):m.c.clips[0]
  const sit=m.sit,seat=a.seatH||.45
  if(sit&&(!['shoes30','cross30','sleep30'].includes(clip)))clip='cross30'
  const info=D.info[clip]
@@ -1156,7 +1156,68 @@ function articles17(T,mats,actor,m,cue,put){
 }
 
 
-function director17(key,rows){
+// 장면이 이름대로 보이려면: 그 물건 앞에 · 그쪽을 보고 · 상대와 함께 · 끝까지. 아래 세 가지를 모든 장면이 같이 씀(27일).
+// ① 걸으며 하는 장면만 걷는 사람에게 ② 끝날 때까지 그 자리에 있음 ③ 없으면 근처를 거닐던 사람을 그 자리로 걸어오게 함
+const walkRow17=c=>c.walk17??(c.walk17=c.mode.includes('W')&&/걷|밀며|밀기|밀고|끌|산책|옮기|나르|들고 (?:가|오|나|돌)|메고|따라|달려|되돌아|도망|헤매|이사|챙겨|양보|뛰어|행진|지나/.test(c.title||''))
+const withRow17=c=>c.with17??(c.with17=!c.mode.includes('P')&&(!!c.stage?.kid||/건네|주기$|주기 |보여 주|물어|괜찮|묻|나눠|서로|커플|둘이|같이|함께|일행|추천|설명|권하|맞이|응대|부탁|상담|말다툼|화해|토론|자랑|시음|시식|혼나|깨울|부르기|불러/.test(c.title||'')))
+const still17=/^(?:look|view|sit|rest|idle|ready|famRest|applause|stockCheck)$/
+const lead17=a=>a.kid6?a.fam6?.lead:null
+function canStay17(a,t,sec){
+ if(a.goal)return false
+ const g=lead17(a);if(g&&(g.goal||!still17.test(g.state)))return false
+ return still17.test(a.state)||a.due-t>=sec+.15&&!/^(?:liftWait|liftIn|rideIn|rideOut)$/.test(a.state)
+}
+function stay17(a,until){for(const p of [a,lead17(a)])if(p&&!p.goal&&still17.test(p.state)&&p.due<until)p.due=until}
+// 물건(가운데와 반 너비)에서 몸까지의 거리와, 물건 쪽 방향
+function edge17(x,z,p){const u=clamp(x,p[0]-(p[2]||0),p[0]+(p[2]||0)),v=clamp(z,p[1]-(p[3]||0),p[1]+(p[3]||0));return {d:hypot(x-u,z-v),yaw:Math.atan2(u-x,v-z)}}
+const room17=(n,x,z,r=.275)=>n.free(x,z,r)&&!n.privyAt?.(x,z)&&!n.inWC38?.(x,z)&&n.nearest(x,z,.5)>=0
+function stands17(f,c,p){
+ const cell=c.stands17||(c.stands17=new Map()),old=cell.get(p);if(old)return old
+ const n=f.nav,out=[]
+ if(c.mode.includes('S')){for(const v of f.rests||[])if(hypot(v.q[0]-p[0],v.q[1]-p[1])<=max(.35,min(c.r,1.4)))out.push({v,q:v.q,seat:true})
+ }else{
+  const own=hypot(p[2]||0,p[3]||0)<.02&&room17(n,p[0],p[1])
+  for(const v of f.visits||[]){const q=v.q;if(q[3]>=0)continue
+   const e=edge17(q[0],q[1],p);if(e.d>(own?.3:.95)||e.d>.12&&cos(e.yaw-q[2])<.6)continue
+   out.push({v,q,d:e.d})}
+  if(!out.length&&own){// 서 있는 자리 자체: 가장 가까운 물건·벽을 봄
+   let yaw=0,best=9;for(let i=0;i<16;i++){const w=i*PI/8;let d=.3;while(d<2&&n.free(p[0]+sin(w)*d,p[1]+cos(w)*d,.05))d+=.1;if(d<best){best=d;yaw=w}}
+   out.push({v:{q:[p[0],p[1],yaw,-1],owner:null},d:0})
+  }
+  if(!out.length)for(const d of [.40,.50,.62,.78]){for(let i=0;i<20;i++){const w=i*PI/10,s=sin(w),k=cos(w)
+    const a=min((p[2]||.001)/max(.001,abs(s)),(p[3]||.001)/max(.001,abs(k)))+d,x=p[0]+s*a,z=p[1]+k*a;if(!room17(n,x,z))continue
+    const e=edge17(x,z,p);if(e.d<.3||e.d>1)continue;out.push({v:{q:[x,z,e.yaw,-1],owner:null},d:e.d})}if(out.length)break}
+  for(const o of out)o.q||(o.q=o.v.q)
+  out.sort((a,b)=>a.d-b.d)
+ }
+ out.length=min(out.length,6);cell.set(p,out);return out
+}
+// 상대가 설 자리: 옆 → 비스듬히 앞 → 계산대 건너
+function beside17(f,q,mode,other){
+ const n=f.nav,front=mode.includes('E')
+ for(const [w,d]of front?[[0,1.25],[.35,1.3],[-.35,1.3],[0,1.5],[.8,1],[-.8,1],[1.4,.8],[-1.4,.8]]:[[1.25,.76],[-1.25,.76],[.8,.85],[-.8,.85],[1.6,.9],[-1.6,.9],[0,1],[2.1,.85],[-2.1,.85]]){
+  const x=q[0]+sin(q[2]+w)*d,z=q[1]+cos(q[2]+w)*d
+  if(!room17(n,x,z)||!n.same(other.x,other.y,[x,z,0,-1])||n.near(x,z,other,.5)||!front&&!n.line(q[0],q[1],x,z,.05,-1)&&!mode.includes('S'))continue
+  return {q:[x,z,angle(q[2]+w+PI),-1],owner:null}}
+ return null
+}
+function free17(a,c,guest,kid){
+ if(!a.goal||a.state!=='stroll'&&a.state!=='browse'||a.party29||a.fam6||a.kid6||a.pair||a.pram6||a.wheel36||a.cart7||a.s||a.group29||a.owned38||a.homeBody38||a.scenePlan||a.trip?.buy&&a.hand7||a.follows||a.station||a.moment17||a.touch7||a.home36!=null||a.slot?.type||blocked17(a))return false
+ if((a.role==='guest')!==guest||a.role!=='guest'&&a.role!=='patrol'&&a.role!=='employee')return false
+ return kid==null||junior17(a)===kid
+}
+function send17(a,v,t){
+ if(a.slot)a.slot.owner=null
+ a.slot=v;v.owner=a;a.trip=null;a.moment17=true
+ const S9=G.People6?.live?.sim?.seats9,q=v.q
+ a.f.prefetch31?.(q)
+ a.state=q[3]>=0?'toBench':'browse';a.goal=q;a.due=Infinity;a.pose=a.hasBag?21:10;a.tray=false;a.target=null;a.best=Infinity;a.via=null;a.field=null
+ a.frozen=a.blocked=a.tryAt=0;a.depart=t;a.blend=1
+ if(a.chair<0&&q[3]>=0&&!(S9&&!S9.off(a)&&S9.plan(a.f,q)))a.chair=q[3]
+}
+
+function director17(key,rows,data17){
+ const plans=new Map()
  const size=rows.reduce((v,c)=>max(v,c.rank),12)
  const get=slots17(rows),live=new Map(),next=new WeakMap(),totals=new Array(size).fill(0),paired=new Array(size).fill(0)
  let prior=-1,step=-1,turn=0
@@ -1166,21 +1227,85 @@ function director17(key,rows){
    if(a.cue29?.add17)a.cue29=null;a.moment17=false;live.delete(a);next.set(a,t+2.1+(a.id%8)*.42)
    if(m.peer&&live.get(m.peer)?.peer===a)clear(m.peer,t)
  }
+ // 아직 덜 나온 장면부터 자리를 정하고, 가까이서 거닐던 사람을 걸어오게 함. 다 와서 그쪽을 보면 시작.
+ function drop(a,t){const p=plans.get(a);if(!p)return;plans.delete(a);a.moment17=false;next.set(a,t+3);if(p.peer){p.peer.moment17=false;next.set(p.peer,t+3)}stats.missed=(stats.missed||0)+1}
+ const there=(a,v)=>a.slot===v&&!a.goal&&(v.q[3]>=0?a.sit4>.95:abs(angle(v.q[2]-a.ra))<.3&&hypot(a.rx-v.q[0],a.ry-v.q[1])<.25)
+ function cast(list,t,limit){
+  if(!data17||data17.mount||/^B/.test(key))return
+  for(const [a,p]of plans){
+   // 길이 막혀 딴 데로 가려 하면 두 번까지 다시 부름
+   for(const [x,v]of p.peer?[[a,p.v],[p.peer,p.pv]]:[[a,p.v]])if(x.slot!==v&&(!v.owner||v.owner===x)&&(p.again=(p.again||0)+1)<4){x.moment17=false;if(free17(x,p.c,x.role==='guest',null))send17(x,v,t);else x.moment17=true}
+   if(!list.includes(a)||a.slot!==p.v||p.peer&&(!list.includes(p.peer)||p.peer.slot!==p.pv)||t>p.t+40){drop(a,t);continue}
+   const A=there(a,p.v),B=!p.peer||there(p.peer,p.pv);stats.waits=(stats.waits||0)+1
+   if(A)stay17(a,t+1.5);if(p.peer&&B)stay17(p.peer,t+1.5)
+   if(!A||!B||live.size>=limit||blocked17(a)||p.peer&&blocked17(p.peer))continue
+   plans.delete(a)
+   const c=p.c,length=c.stage?.seconds||5.6,found={point:p.p,d:0,yaw:a.ra},put=(x,peer,follow)=>{x.moment17=true;stay17(x,t+length+.2);live.set(x,{c,peer,follow,arc:c.style==='swing'?swingExtent17(x):0,start:t,length,walk:false,sit:x.sit4>.45,origin:{rx:x.rx,ry:x.ry},found,out:{},cast:true})}
+   if(!apparel38(a,c)||c.style==='swing'&&!swingExtent17(a)){a.moment17=false;if(p.peer)p.peer.moment17=false;continue}
+   put(a,p.peer,false);if(p.peer){put(p.peer,a,true);paired[c.rank-1]++}totals[c.rank-1]++;stats.casted=(stats.casted||0)+1
+  }
+  if(plans.size>=4||live.size+plans.size>=limit+1||turn%3)return
+  const using=new Set([...live.values(),...plans.values()].map(v=>v.c.rank))
+  const order=rows.filter(c=>!using.has(c.rank)&&!c.bld&&!c.okB1&&!walkRow17(c)&&!/[TR]/.test(c.mode)&&c.points.length&&!(c.stage&&!G.Motions30)&&!(c.wait17>t)).sort((a,b)=>totals[a.rank-1]-totals[b.rank-1]||(b.stage?.priority||0)-(a.stage?.priority||0))
+  for(const c of order.slice(0,5)){
+   const E=c.mode.includes('E'),kid=c.stage?.kid?true:c.stage?.adult?false:null,want=c.mode.includes('P')?c.stage?.partner||'손님':withRow17(c)?'함께':''
+   c.wait17=t+4
+   const who=list.filter(a=>free17(a,c,!E,kid)&&!(next.get(a)>t)&&!(c.mode.includes('M')&&a.sex17==='F')&&!occupied17(a,c));if(!who.length||want==='식탁')continue
+   let best=null
+   for(let i=0;i<5;i++){const p=c.points[(turn*7+i*13+c.rank*5)%c.points.length]
+    for(const o of stands17(who[0].f,c,p)){const v=o.v;if(v.owner||v.only||v.reserved38||v.off6||v.hall||v.courtBusy38||who[0].f.nav.near(v.q[0],v.q[1],null,.56))continue
+     for(const a of who){const d=hypot(a.x-v.q[0],a.y-v.q[1]);if(d<1||d>(E?48:12)||best&&d>=best.d||!a.f.nav.same(a.x,a.y,v.q))continue;best={a,v,p,d}}
+     break}}
+   if(!best)continue
+   const {a,v,p}=best;let b=null,pv=null
+   if(want){
+    const pk=want==='아이'?true:want==='보호자'||c.stage?.kid?false:null
+    pv=beside17(a.f,v.q,c.mode,a)
+    if(pv){let near=12;for(const q of list){if(q===a||next.get(q)>t||!free17(q,c,want!=='직원',pk)||!q.f.nav.same(q.x,q.y,pv.q))continue;const d=hypot(q.x-pv.q[0],q.y-pv.q[1]);if(d<near&&d>.8){near=d;b=q}}}
+    if(!b&&want!=='함께')continue
+   }
+   send17(a,v,t);if(b)send17(b,pv,t)
+   plans.set(a,{c,v,p,peer:b,pv,t});break
+  }
+ }
+ // 판(8~10층) 장면: 주인공이 자리에 온 뒤 상대를 옆자리로 부름. 'here' 가 되어야 시작
+ const guests=new Map(),peerRow={rank:0,title:'',mode:'',style:'flow',clips:['clasp30'],prop:'',points:[],stage:{native:true,seconds:5.7,items:[]}}
+ function dismiss(a,t){const g=guests.get(a);if(!g)return;guests.delete(a);if(!live.has(g.b))g.b.moment17=false;next.set(g.b,t+4)}
+ const met=stats.met={}
+ function invite(list,a,t,o){const r=call17(list,a,t,o);met[r]=(met[r]||0)+1;return r}
+ function call17(list,a,t,{slots=[],mode='G',kid=null,staff=false}={}){
+  let g=guests.get(a);if(g&&(g.at!==a.slot||!list.includes(g.b))){dismiss(a,t);g=null}
+  if(!g){
+   if(guests.size>=4||!a.f?.nav)return 'busy'
+   for(const v of slots){const b=v.owner;if(b&&b!==a&&b.slot===v&&there(b,v)&&!b.moment17&&!blocked17(b)&&!b.touch7&&!b.play6&&!b.carry6?.some(q=>!q.off&&/^(hand|cup|phone|umbrella)$/.test(q.how))){stay17(b,t+7);return 'here'}}
+   const pv=slots.find(v=>v&&!v.owner&&!v.reserved38&&!v.off6)||beside17(a.f,a.slot.q,mode,a);if(!pv)return met.자리없음=(met.자리없음||0)+1,'none'
+   let b=null,near=15;for(const q of list){if(q===a||next.get(q)>t||!free17(q,null,!staff,kid)||!q.f.nav.same(q.x,q.y,pv.q))continue;const d=hypot(q.x-pv.q[0],q.y-pv.q[1]);if(d<near&&d>.6){near=d;b=q}}
+   if(!b)return met.사람없음=(met.사람없음||0)+1,'none'
+   send17(b,pv,t);met.부름=(met.부름||0)+1;guests.set(a,{b,pv,t,at:a.slot,again:0,own:slots.includes(pv)});return 'coming'}
+  if(there(g.b,g.pv)){stay17(g.b,t+7);if(!g.ok){g.ok=1;met.옴=(met.옴||0)+1}return 'here'}
+  if(g.b.slot!==g.pv&&(!g.pv.owner||g.pv.owner===g.b)&&g.again++<4){g.b.moment17=false;if(free17(g.b,null,!staff,null))send17(g.b,g.pv,t);else g.b.moment17=true}
+  if(t>g.t+24||g.b.slot!==g.pv){met.못옴=(met.못옴||0)+1;dismiss(a,t);return 'none'}
+  return 'coming'}
+ // 시작할 때: 옆에 선 상대는 주인공을 보며 듣는 자세
+ function join(a,t,sec){const g=guests.get(a);if(!g)return null;const b=g.b;stay17(b,t+sec+.2)
+  if(!g.own&&!live.has(b)&&!blocked17(b)&&there(b,g.pv)&&b.sit4<.05&&G.Motions30)live.set(b,{c:peerRow,peer:a,follow:true,arc:0,start:t,length:sec,walk:false,sit:false,origin:{rx:b.rx,ry:b.ry},found:{point:g.pv.q,d:0,yaw:b.ra},out:{}})
+  return b}
  function run(list,t){
-   if(t<prior){for(const a of live.keys())clear(a,t-12);step=-1}
+   if(t<prior){for(const a of live.keys())clear(a,t-12);for(const a of plans.keys())drop(a,t-12);step=-1}
    prior=t
-   const busy=list.reduce((n,a)=>n+(occupiedCue17(a)?1:0),0),limit=Math.max(0,6-busy)
+   const limit=7 // 다른 동작이 많다고 하던 장면을 끊지 않음(전에는 층에 딴 동작이 여섯만 있어도 모든 장면이 곧바로 끊겼음)
    for(const [a,m] of live){
     if(!m.follow&&m.c.okB1&&!m.c.okB1(a,m.found.point,m.c,m.peer,true)){clear(a,t);continue}
     if(t>=m.start+m.length&&!m.follow)stats.completed[m.c.rank-1]++
     if(t>=m.start+m.length||blocked17(a)||m.c.bld&&!canBLD(a,m.c,list,m.found)||(!m.follow&&(occupied17(a,m.c)||!apparel38(a,m.c)))||!list.includes(a)||m.sit!==(a.sit4>.45)||m.peer&&pairDist(a,m.peer)>12.96||
-       pairDist(a,m.origin)>(m.walk?10:2.4)||m.c.style==='swing'&&(a.goal||swingExtent17(a)<m.arc||list.some(b=>a!==b&&pairDist(a,b)<1.44))||live.size>limit)clear(a,t)
+       pairDist(a,m.origin)>(m.walk?10:2.4)||m.c.style==='swing'&&(a.goal||swingExtent17(a)<m.arc||list.some(b=>a!==b&&pairDist(a,b)<1.44))||!m.walk&&a.goal)clear(a,t)
    }
    if(live.size<limit&&(step<0||t>=step+.36)){
      step=t;turn++
+     cast(list,t,limit)
      const offers=[],taken=new Set([...live.values()].map(v=>v.c.rank))
      for(const a of list){
-       if(live.has(a)||blocked17(a)||next.get(a)>t)continue
+       if(a.moment17||a.touch7||live.has(a)||blocked17(a)||next.get(a)>t)continue
        const cell=get(a);if(!cell)continue
        for(const [c,L]of cell){
          if(a.post41&&c.rank!==a.post41)continue
@@ -1188,7 +1313,13 @@ function director17(key,rows){
         const found=near17(a,L,c.r);if(!found||c.bld&&!canBLD(a,c,list,found))continue
         if(c.okB1&&!c.okB1(a,found.point,c,null,false))continue
         if(c.okB1&&!c.local)found.yaw=a.ra
-         const relative=abs(angle(found.yaw-a.ra)),w=c.mode.includes('W')
+         const w=walkRow17(c),fixed=c.bld||c.okB1||c.post41||data17?.mount,seat=c.mode.includes('S')||c.mode.includes('T')||c.mode.includes('R')
+         if(!fixed){
+          if(a.goal?!w:!canStay17(a,t,c.stage?.seconds||5.6))continue
+          if(found.d<.3&&!seat)found.yaw=a.ra
+          if(!seat&&!w&&(found.d>1.1||cos(found.yaw-a.ra)<.3))continue
+         }
+         const relative=abs(angle(found.yaw-a.ra))
          if(occupied17(a,c))continue
          if(c.style==='swing'&&(list.some(b=>a!==b&&pairDist(a,b)<1.44)||!swingExtent17(a)))continue
          if(c.style==='child'&&junior17(a))continue
@@ -1199,17 +1330,18 @@ function director17(key,rows){
      }
      offers.sort((a,b)=>b.score-a.score)
      for(const {a,c,found,w} of offers){
-       if(live.size>=limit)break
+       if(live.size+(data17?.mount?1:plans.size)>=limit-1)break // 걸어오는 사람 몫을 남겨 둠
        if(taken.has(c.rank)||live.has(a))continue
        const id=c.rank-1,walk=!!a.goal||w, length=c.stage?.seconds||(walk?2.9:5.6),
          add=(person,peer,follow)=>{person.moment17=true;live.set(person,{c,peer,follow,arc:c.style==='swing'?swingExtent17(person):0,start:t,length,walk:!!person.goal||walk,sit:person.sit4>.45,origin:{rx:person.rx,ry:person.ry},found,out:{}})}
        let b=null
-       if(c.mode.includes('P')&&live.size+1<limit){
+       const share=!c.mode.includes('P')&&!a.goal&&!data17?.mount&&!c.okB1&&!c.bld&&withRow17(c)
+       if((c.mode.includes('P')||share)&&live.size+1<limit){
          let cost=9
          for(const v of list){
-           if(v===a||(c.stage?.partner==='직원'?v.role==='guest':v.role!=='guest')||blocked17(v)||live.has(v)||next.get(v)>t||v.tray)continue
+           if(v===a||v.moment17||v.touch7||(c.stage?.partner==='직원'?v.role==='guest':v.role!=='guest')||blocked17(v)||live.has(v)||next.get(v)>t||v.tray)continue
            const d=pairDist(a,v)
-           if(d<.36||d>(c.stage?4.84:8.41))continue
+           if(d<.2||d>2.4||!canStay17(v,t,c.stage?.seconds||5.6)&&!a.goal)continue
            if(c.stage){
              if(c.stage.partner==='아이'&&!junior17(v))continue
              if(c.stage.partner==='보호자'&&junior17(v))continue
@@ -1225,14 +1357,16 @@ function director17(key,rows){
          }
        }
        if((c.style==='child'||c.stage?.partner)&&!b)continue
+       if(share&&!b&&(c.alone17=(c.alone17||0)+1)<9)continue // 상대가 있어야 하는 이름이면 상대가 올 때까지 미룸
        add(a,b,false);if(b){add(b,a,true);paired[id]++}
+       if(!a.goal&&!data17?.mount){stay17(a,t+length+.2);if(b)stay17(b,t+length+.2)}
        taken.add(c.rank);totals[id]++
      }
    }
    stats.samples++;stats.peak=max(stats.peak,live.size)
    return live
  }
- return {run,stats,live,clear,get}
+ return {run,stats,live,clear,get,invite,join,dismiss,stay:stay17,wants:withRow17}
 }
 // 실제 동작 묶음의 상체와 손목을 쓴다. 발과 의자는 원래 보행 엔진에 맡긴다.
 function pose17(a,m,t){
@@ -1408,7 +1542,7 @@ function attach(key,T,scene,batch,bodies){
  // 층 자료보다 나중에 도착한 동작표도 좌석·전시 이동을 반영한 뒤 공간 색인을 만든다.
  G.Shops26?.way41f?.align?.(key)
  const rows=buildingRowsBLD(key,data.rows)
- const D=director17(key,rows),stats=D.stats,props=mesh17(T,scene,data.models,stats)
+ const D=director17(key,rows,data),stats=D.stats,props=mesh17(T,scene,data.models,stats)
  const views=new Map()
  // locate() and run() only read these bins. Do not build a second
  // spatial index for the same rows on floor entry.
@@ -1431,10 +1565,10 @@ function attach(key,T,scene,batch,bodies){
  }
  function report(){
    const now=[]
-   for(const [a,m] of D.live)now.push({actor:a.id,rank:m.c.rank,style:m.c.style,prop:m.shown?m.c.prop:'',peer:m.peer?.id})
+   for(const [a,m] of D.live)now.push({actor:a.id,rank:m.c.rank,style:m.c.style,prop:m.shown?m.c.prop:'',peer:m.peer?.id,follow:!!m.follow,start:m.start,length:m.length})
    return {now,...stats}
  }
- const obj={key,report,locate}
+ const obj={key,report,locate,stage:D}
  G.Moments17.current=obj
  batch.update=function(list,high,t,medium){
    if(data.inFrameB1)list=data.inFrameB1(list,t)
@@ -1459,7 +1593,7 @@ function attach(key,T,scene,batch,bodies){
        const i=list.indexOf(a)
        if(i>=0)legacy37(G.Motions30,key,batch,i,a,m,t)
      }else if(m.c.stage){
-       const i=list.indexOf(a);if(i<0)continue
+       const i=list.indexOf(a);if(i<0||!a.cue29?.sample)continue
        place17(G.Motions30,key,batch,i,a,m,t)
        if(m.c.stage.tools&&!m.follow&&G.Props30){
          if(!views.has(a))views.set(a,G.Props30.view(scene))
