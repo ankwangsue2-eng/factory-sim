@@ -1,2 +1,1 @@
-node tools/people_floor.cjs 7F --minutes 10 --seeds 3; cp lab/people/floors/7F.json out/
-node tools/people_floor.cjs 14F --minutes 10 --seeds 3; node tools/people_floor.cjs 13F --minutes 10 --seeds 3; node tools/people_floor.cjs 16F --minutes 10 --seeds 3; cp lab/people/floors/1[346]F.json out/
+for f in 17F 14F; do python3 tools/people_look.py out tools/people_look_seat.json $f 넓게; done; python3 tools/people_airsit.py 14F 7F 17F --sec 60 --port 8977
