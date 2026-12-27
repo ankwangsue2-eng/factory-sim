@@ -185,7 +185,7 @@ const PITM=new T.MeshLambertMaterial({vertexColors:true,fog:false});
   poseNow=p.slice()
   changed=true
  }
- let retail19,unit21
+ let retail19,unit21,cars27
  function camera(){
   const [x,y,z,a,e,h]=poseNow,w=h*innerWidth/Math.max(1,innerHeight)
   const center=new T.Vector3(x,y,z)
@@ -351,6 +351,7 @@ const sectionCull195=(()=>{
   if(changed){
    globalThis.ANSsign197.apply(S,poseNow[4],section18.W,true,settle)
    camera()
+   cars27?.view(poseNow[5],clip)
    blitter.uniforms.mpp.value=poseNow[5]/rt.height
    sectionCull195.staticFloor(S,cam,poseNow[5]);R.setRenderTarget(rt);R.info.reset();R.clear();(typeof vista26==='undefined'?R.render(S,cam):vista26.paint(S,cam,R));base={...R.info.render}
    changed=false
@@ -740,6 +741,8 @@ const sectionCull195=(()=>{
   gate11.unit21=unit21
   camera()
   globalThis.Eye40B?.mount(T,S,'B1',null,unit21)
+  cars27=await globalThis.StaffCars27?.mount({S,cam,bays:unit21.data.objs.filter(o=>o.kind==='carpark'),dirty:()=>{changed=true;dirty=true}}).catch(e=>{console.warn('[지하 1층 직원 차]',e);return null})
+  if(disposed)cars27?.free()
   await Loader18.stage(S,true)
   await boot.compile(R,treadScene,cam);await boot.compile(R,bg,screen);stamp('warm')
   resize()
@@ -747,7 +750,7 @@ const sectionCull195=(()=>{
  }
  function dispose(){
   if(disposed)return
-  disposed=true;unit21?.free();game?.free?.();gate11?.unbindWC193?.();retail19?.dispose();gate11?.free()
+  disposed=true;cars27?.free();unit21?.free();game?.free?.();gate11?.unbindWC193?.();retail19?.dispose();gate11?.free()
   for(const sc of [S,bg,treadScene]){
    sc.traverse(o=>{
     if(o.isInstancedMesh)own.add(o)
