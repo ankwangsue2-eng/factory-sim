@@ -66,7 +66,14 @@ const A=G.Audit36={on,flags,convert,events:[],jobs:[],plans:[],views:[],tests:[]
    else if(key==='7F'&&minute>=1230)q.guests=Math.max(6,Math.round(q.guests*Math.min(.65,(1320-minute)/150)))
    else if(key==='B1'&&minute>=1170)q.guests=Math.max(6,Math.round(q.guests*(1200-minute)/45))
    if(f.upper?.performance&&key==='13F'){
+    // 문화홀의 별도 공연 여정이 선점한 곳에 층 손님을 또 배정하지 않는다.
+    // 층을 열 때 받은 사본에만 표시한다. 객석 배치와 앉는 동작은 그대로다.
+    const guests=G.Day33?.night362?.screen?.rows?.filter(r=>r.floor==='13F'&&r.role==='guest'&&r.chair)
     let o=f.upper.performance
+    if(guests?.length)for(const i of o.audience){
+     const p=f.rests[i]
+     if(guests.some(({chair:c})=>Math.hypot(c[1]-p[0],c[2]-p[1])<.2))p.off6=1
+    }
     const d=G.Day33,scale=d?.data?.seconds?d.data.seconds/1440:1/.12
     const windows=d?.shops?.show?.windows||[[1140,1170,1290]]
     // All times below are seconds since this floor was first opened. When a

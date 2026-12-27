@@ -379,6 +379,21 @@ function create(A,D){
    q.sitting=1-hu;q.yaw=exit?-half*(1-hu):half*hu
   }
   if(!v&&q.act==='pay'&&p.index)q.act='waitForParty'
+  if(!v&&lanes42.has(p))for(const r of lanes42.get(p)){
+   if(t<r.start||t>=r.end||q.k!==r.k)continue
+   const into=t<r.arrive,out=t>=r.leave
+   if(into||out){
+    let a=r.pos,b=r.to,u=(t-r.leave)/(r.end-r.leave)
+    if(into){
+     const d=r.dist.at(-1)*(t-r.start)/(r.arrive-r.start)
+     let i=1
+     while(i<r.dist.length-1&&r.dist[i]<d)i++
+     a=r.path[i-1];b=r.path[i];u=(d-r.dist[i-1])/(r.dist[i]-r.dist[i-1]||1)
+    }
+    q.x=mix(a[0],b[0],u);q.z=mix(a[1],b[1],u);q.yaw=angle(a,b)
+   }else [q.x,q.z]=r.pos
+   break
+  }
   const actor={...q,...p,floor:q.k,mode:g.mode,slot:g.slot,party:g.members.map(m=>m.id),minute:t}
   G.Audit38?.member(g,p,actor)
   return G.supply33?.kitchens33?.[q.k]?.trace?.(actor)||actor
@@ -465,6 +480,49 @@ function create(A,D){
   return o
  }
  for(const g of groups)g.track.list.forEach((s,i)=>s.n=i)
+ // 대기 위치는 탑승 순번과 다르다. 같은 문에 다음 회차가 먼저 줄을 설 수도 있다.
+ // 일행까지 한 명씩 예약한다. 승차 시각·문턱·차내 경로는 기존 배차 그대로다.
+ const lanes42=new Map()
+ if(L35){
+  const waits=[],occupied=[]
+  for(const g of groups)for(const s of g.track.list){
+   if(s.act!=='liftQueue'||!['12F','13F','16F'].includes(s.k))continue
+   const face=G.Lift35.survey.items[s.via]?.faces[s.k],cross=g.track.list[s.n+1]
+   if(face&&cross?.act==='liftIn')waits.push({g,s,face,cross})
+  }
+  waits.sort((a,b)=>a.s.a-b.s.a)
+  for(const {g,s,face:[x,z,sign],cross} of waits){
+   const side=s.z<z?-1:1,slots=[]
+   // 12층 양 끝 승강기에는 돌출 벽이 있어 뒤쪽에서만 두 번째 줄을 연다.
+   const edge=/^[WE]2\./.test(s.via)
+   for(const d of edge?[.85,1.53,2.21,2.89]:[.85,1.53]){
+    for(const u of [.79,1.47])for(const dir of [side,-side]){
+     if(edge&&dir>0&&(d<2.2||u>1))continue
+     slots.push([x+sign*d,z+dir*u])
+    }
+   }
+   for(const p of g.members){
+    const pos=slots.find(([X,Z])=>occupied.every(o=>o.k!==s.k||o.until<=s.a||hypot(o.x-X,o.z-Z)>=.62))
+    if(!pos)continue
+    // 이 층의 표시장·벽체 모서리를 돌아간다. 접근 구간 안에서만 경로를 나눈다.
+    const west=s.via.startsWith('W2.'),east=s.via.startsWith('B.')
+    const turns=edge?(west?[[277.48,-30.48],[276.95,-30.21],[271.02,-30.21],[271.02,-28.52],[272.28,-27.33]]:
+                           [[322.28,-30.48],[322.9,-30.21],[326.26,-30.21],[326.55,-27.02]]):
+      east?(s.k==='13F'?[[308.38,-45],[311.24,-45],[311.92,-47.04],[311.92,-48.5]]:
+                         [[311.92,-47.04],[311.92,-48.5]]):[]
+    const start=edge?g.track.list[s.n-1].a-.69:s.a-(east?(s.k==='13F'?1.78:.69):.48)
+    const end=min(cross.b+(p.index?.17:0),g.track.list[s.n+2].b-.001)
+    const a=follow(p.id,start),b=follow(p.id,end)
+    if(a?.k!==s.k||b?.k!==s.k)continue
+    occupied.push({k:s.k,x:pos[0],z:pos[1],until:s.b+.12})
+    if(!lanes42.has(p))lanes42.set(p,[])
+    if(s.k==='16F'&&s.via==='A.고객 EV 1'&&a.x>288.28&&a.z>-47.7)turns.push([288.08,-47.5])
+    const path=[[a.x,a.z],...turns,pos],dist=[0]
+    for(let i=1;i<path.length;i++)dist[i]=dist[i-1]+hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1])
+    lanes42.get(p).push({k:s.k,start,end,arrive:s.a,leave:s.b,path,dist,pos,to:[b.x,b.z]})
+   }
+  }
+ }
  const api={rainTrip,groups,cars,rides,people,sensors,featured:featured.members[0].id,lastExit,follow,carAt,ledger,liftAt,tried,
   history(id){const a=people.get(Number(id));if(!a)return null
    const {g,p}=a;return {...p,enter:g.enter,leave:g.leave,party:g.members.map(m=>m.id),mode:g.mode,slot:g.slot,visits:g.visits,steps:g.track.list,vehicle:g.vehicle?.list,drop:g.drop?.list,pickup:g.pickup?.list}},

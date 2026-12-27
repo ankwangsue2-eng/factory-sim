@@ -8,6 +8,15 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
  'use strict';
  const plan=win.sectionFloors12[3];
  if(!plan?.unit4)return;
+ // 안내도와 계산대에 적은 가상의 상호를 입구·바닥·옆 간판·포스터에도 쓴다.
+ // 도면 번호, 상품 자료, 원본 그림 파일은 유지한다.
+ if(win.Shops26?.eye40L?.('4F')){
+  const marks={'4F-02':'점','4F-19':'아치','4F-30':'바늘땀','4F-35':'마름모'}
+  for(const row of plan.retail20){
+   const name=win.Shops26.names40[row.id]
+   if(name){row.name=name;row.logo=null;row.mark=marks[row.id]}
+  }
+ }
  (win.Unit20??={})[4]=build;
  // section12 reads data.lounge24 just before calling the optional renderer. Borrow this
  // single synchronous call, restoring even the 10F late-loader descriptor verbatim.
@@ -1661,6 +1670,15 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
   accent=R?.tints?.[1]?.[1]||'#e3d5bf',dark=tex0==='M24'&&co!=='#FFFFFF',top=dark?'#b6b9b5':ivory,
   back=-d*.5,front=d*.5,half=w*.5,fl=(u,v,z,W,D,Z)=>b(u,v,z,W,D,Z,co,tex0),
   face=(z,W,Z,c,img=null,offset=.003)=>panel(0,front+offset,z,W,Z,img,c,img?2:0);
+  if(k==='shopsign'&&q.shop==='4F-30'&&win.Shops26?.eye40L?.('4F')){
+   // 짙은 천장과 글자가 겹치는 매장 한 곳. 문 위 유리에서 띄운 금속 글자 뒤를 받친다.
+   const [X,Y,Z,W]=plan.retail20.find(s=>s.id===q.shop).door
+   const back40=(X-x)*uy-(Y-y)*ux-.091,z=Z-baseZ
+   const reach=-back40-.018-.013
+   for(const i of [-1,1])b(i*.62,-.013-reach/2,z-.104,.032,reach,.208,'#957858')
+   b(0,back40+.012,z-.177,W+.12,.012,.354,'#A28862')
+   b(0,back40+.003,z-.165,W+.096,.006,.33,'#F7F2E4')
+  }
   if(k==='shopsign'||k==='toilet'||k==='basin'||k==='wcsign'&&q.y>0)return;
   if(m&&!q.ceil&&!['grab','sign','net','mesh','shutter','guide','wcsign','cbench','golf','mirror','part','swing','post'].includes(k))
    shadow(0,0,.022,w*1.17+.08,d*1.25+.15);

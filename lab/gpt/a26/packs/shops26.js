@@ -304,7 +304,8 @@ function part(T,root,F,fx,tol,thinner=true){   // thinner = 옛 층의 멀리용
  }
  log.made=made;return log
 }
-G.Shops26={enabled40,cases40,data:DATA,eye40L,apply,at,off,body,fac,twin,local,goods,reach}
+const names40={'4F-02':'AN’S BEAUTY','4F-19':'AN’S STUDIO','4F-30':'AN’S DENIM','4F-35':'AN’S BASIC'}
+G.Shops26={enabled40,cases40,data:DATA,eye40L,names40,apply,at,off,body,fac,twin,local,goods,reach}
 
 // 통로 검토 1227. 자리표는 도면 m, 사람 자료는 [260+x,18-y]. 층을 다시
 // 열 때 재사용한 표와 새로 받은 표가 섞여도 각각 한 번만 옮긴다.

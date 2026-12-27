@@ -1881,12 +1881,82 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    if(back&&d>.64)for(let s of [-1,1])cushion(s*(w-.106)/2,.027,z,.101,d-.091,.187,.044,c);
    if(back&&d>.6&&j%2)cushion(w*.201,-d*.146,.45,.26,.13,.26,.052,'#e5c097',null,{lean:.045})
  }
+ // 42 · 패밀리 라운지. 독서 매트는 실제로 엎드리는 자리라 책장과 탁자 위만 쓴다.
+ function story42(j,u,v){
+  const cover=['#557d78','#bf6d56','#526e99'][j%3],sun='#e6ad4e';
+  b(u,v,H,.416,.266,.008,cover);
+  for(let s of [-1,1]){
+   const x=u+s*.102;
+   b(x,v,H+.008,.198,.252,.019,ivory);
+   b(x,v,H+.027,.194,.25,.003,'#fff5d9');
+   if(s<0){
+    const ear=j%2?.037:.022;
+    for(let t of [-1,1])disk(x+.033*t,v-.046,H+.032,.019,ear,cover);
+    disk(x,v+.019,H+.033,.068,.061,cover,14);
+    for(let t of [-1,1])disk(x+.024*t,v+.013,H+.034,.006,.008,ink,8);
+    disk(x,v+.041,H+.034,.016,.012,ivory,8);
+   }else{
+    disk(x+.026,v-.05,H+.032,.04,.04,sun,12);
+    for(let t of [-1,1]){
+     const X=x+.032*t;
+     addFace('finish',[point(X-.056,v+.079,H+.034+t*.001),point(X+.056,v+.079,H+.034+t*.001),point(X,v-.04+t*.024,H+.034+t*.001)],t<0?sage:cover)
+    }
+   }
+  }
+  b(u,v,H+.008,.006,.251,.018,'#b19874')
+ }
+ function activity42(j){
+  const toys=['#d07b56','#e5b34b','#9eb598','#649097','#777fac'];
+  trimTop(0,0,H,.467,.34,.03,'#e6c79c',oak,.012);
+  const z=H+.03;
+  if(j===352){
+   // 낮은 구슬 셈판
+   for(const s of [-1,1])b(s*.198,0,z,.035,.285,.076,'#c3996a',oak);
+   for(let n=0;n<3;n++){
+    const y=(n-1)*.091;
+    arm(-.185,y,z+.046,.185,y,z+.046,.007,brass);
+    for(let k=0;k<5;k++)vessel(-.149+k*.062+(k>n?.05:0),y,z+.016,.03,[[0,.5],[.26,.84],[1,1],[1.74,.84],[2,.5]],toys[(n*2+k)%5],8)
+   }
+  }else{
+   // 크기가 다른 끼우기 탑
+   for(let k=0;k<3;k++){
+    const x=(k-1)*.143,n=[3,5,2][k];
+    for(let l=0;l<n;l++)disc(x,0,z+.038*l,.065-l*.007,.038,toys[(l+k)%5],12,.95);
+    disc(x,0,z+.038*n,.017,.018,'#c69e71',10,.78)
+   }
+  }
+ }
+ function familyTable42(j,q){
+  if(q.label==='아이 놀이 탁자'){activity42(j);return}
+  if(q.kind==='ltable'){story42(j,0,0);return}
+  if(q.label!=='4인 탁자')return;
+  // 두 자리 사이의 작은 위생 트레이. 휠체어 탁자는 비워 둔다.
+  const tint=j%2?'#699589':'#b77955';
+  b(0,0,H,.235,.147,.015,'#d4b88f',oak);
+  b(-.041,0,H+.015,.138,.114,.086,tint);
+  plane(-.041,0,H+.102,.097,.029,null,ink);
+  b(-.041,0,H+.101,.079,.01,.038,white);
+  disc(.074,.003,H+.015,.033,.091,ivory,10);
+  disc(.074,.003,H+.106,.016,.036,tint,8);
+  b(.085,.003,H+.142,.053,.013,.009,tint)
+ }
  function racks(j,q){
   let s=group==='mesh',n=q.kind==='book'?2:H>1.75?5:3;
   if(s){panel(0,0,H/2,w,H,null,ink,6,null,0,'glass',0,true);
    for(let l of [-1,0,1])b(l*(w/2-.023),0,0,.042,.045,H,iron,steel);
    for(let z of [.022,H-.038])b(0,0,z,w,.049,.038,iron);return}
   let book=q.kind==='book',c=book?white:'#b7bab7',tex=book?oak:steel;
+  if(book&&q.room==='6F-34'){
+   story42(j,-.17,0);
+   for(let k=0;k<2+j%2;k++){
+    const z=H+.03*k,u=.222+(k%2)*.012,cover=toneSet[(j+2*k)%8];
+    b(u,0,z,.188,.224,.004,cover);
+    b(u+.003,0,z+.004,.178,.214,.022,ivory);
+    b(u-.09,0,z+.004,.008,.224,.022,cover);
+    b(u,0,z+.026,.188,.224,.004,cover);
+    if(k===1+j%2)disk(u,0,z+.031,.058,.058,'#f6d692',12)
+   }
+  }
   b(0,-d*.47,0,w,.032,H,c,tex);
   let B=max(1,Math.ceil(w/1.45));
   for(let k=0;k<=B;k++)b((k/B-.5)*(w-.035),0,0,.035,d,H,c,tex);
@@ -1978,6 +2048,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   else {disc(0,0,.014,min(.219,d*.334),.031,frame,12,.84);disc(0,0,.042,L*.79,S-.048,frame,10,.81)}
   b(0,0,S-.032,w*.64,d*.67,.034,frame);
   trimTop(0,0,S,w,d,.033,c,oak,kid?.03:t%2?.022:.037);
+  if(f===6&&q.room==='6F-34')familyTable42(j,q);
   if(f!==7||t<0)return;
   // Table service and pendant families vary by kitchen, on a single pedestal.
   const cups=['#a6573d','#324859','#614439','#4e4641','#d5dac8','#a9c5c5','#3e3633','#c6a372','#ebe6de','#a9c9bd','#ddd3c3'];
