@@ -3865,7 +3865,9 @@ function* buildSteps(T,F,opt){opt=opt||{};for(const k in WCSTAT)delete WCSTAT[k]
   if(park)for(const p of PCS){const g=p.g;for(const e of [0,1]){if(g[2+e]||g['n'+e])continue;const S=e?1:-1,u=(e?p.h:-p.h)+(g.m[e*2]+g.m[e*2+1])/2,dx=p.d[0]*S,dz=p.d[1]*S;let far=null,inn=false;
    for(const v of [-1,0,1]){const o=v*(p.t/2-.01),x=p.c[0]+p.d[0]*u-p.d[1]*o,z=p.c[1]+p.d[1]*u+p.d[0]*o;let hit=null;
     for(const q of PCS){if(q===p||q.g[1]-q.g[0]<.03)continue;const X=x-q.c[0],Z=z-q.c[1],a=X*q.d[0]+Z*q.d[1],b=-X*q.d[1]+Z*q.d[0],da=dx*q.d[0]+dz*q.d[1],db=-dx*q.d[1]+dz*q.d[0];let t0=-1e9,t1=1e9;
-     for(const [P,D,H] of [[a,da,q.h],[b,db,q.t/2]]){if(Math.abs(D)<1e-6){if(Math.abs(P)>H)t0=1e9;continue}const r=[(-H-P)/D,(H-P)/D].sort((i,j)=>i-j);t0=Math.max(t0,r[0]);t1=Math.min(t1,r[1])}
+     /* 빠름지하 12/27: 같은 셈을 배열·정렬 없이(벽 조각 × 벽 조각마다 배열 넷과 정렬을 새로 만들어 0.35초쯤 들었음). 셈 순서·값은 그대로 */
+     {const H=q.h;if(Math.abs(da)<1e-6){if(Math.abs(a)>H)t0=1e9}else{let r0=(-H-a)/da,r1=(H-a)/da;if(r0>r1){const s_=r0;r0=r1;r1=s_}t0=Math.max(t0,r0);t1=Math.min(t1,r1)}}
+     {const H=q.t/2;if(Math.abs(db)<1e-6){if(Math.abs(b)>H)t0=1e9}else{let r0=(-H-b)/db,r1=(H-b)/db;if(r0>r1){const s_=r0;r0=r1;r1=s_}t0=Math.max(t0,r0);t1=Math.min(t1,r1)}}
      if(t0>t1||t1<.004)continue;if(t0<.003)inn=true;else if(t0<.16&&(hit===null||t0<hit))hit=t0}
     if(hit!==null&&(far===null||hit<far))far=hit}
    if(!inn&&far!==null){const k=(far+.015)*S;g.m[e*2]+=k;g.m[e*2+1]+=k}}}}

@@ -1,2 +1,2 @@
-BASE=815c5d971c801de7e8d599ad72374846a0a064a1 python3 tools/same_view3.py out B1
-BASE=815c5d971c801de7e8d599ad72374846a0a064a1 python3 tools/same_view3.py --pre x && DIR=a26pre python3 tools/load_stack.py out/pre B1 && python3 tools/load_stack.py out B1 B3 B2
+BASE=815c5d971c801de7e8d599ad72374846a0a064a1 python3 tools/same_view3.py out B3 B5 B2
+BASE=815c5d971c801de7e8d599ad72374846a0a064a1 python3 tools/same_view3.py out B4; DIR=a26pre python3 tools/load_stack.py out/pre B3 B5 B2 && python3 tools/load_stack.py out B3 B5 B2
