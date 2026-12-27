@@ -917,8 +917,10 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   b(-.14,.011,H+.123,.342,.037,.215,ink);
   panel(-.14,-.009,H+.233,.31,.178,null,'#588881',2,null,PI);
   panel(-.14,.031,H+.232,.209,.027,null,brass);
-  b(.122,.137,H,.132,.165,.063,'#333a3b',null,0,22);
-  plane(.122,.108,H+.0634,.108,.071,null,'#83b5ac',0,'finish',18);
+  const narrow40=w<1.6&&win.Shops26?.eye40L?.('2F')
+  const cx40=narrow40?-.033:.122,cy40=narrow40?.206:.137
+  b(cx40,cy40,H,.132,.165,.063,'#333a3b',null,0,22);
+  plane(cx40,narrow40?.177:.108,H+.0634,.108,.071,null,'#83b5ac',0,'finish',18);
   if(w>3.3){b(-.95,0,H,.31,.2,.026,ink);b(-.95,0,H+.026,.043,.044,.107,ink);b(-.95,0,H+.121,.32,.039,.205,ink);panel(-.95,-.021,H+.223,.28,.15,null,'#64928a',2,null,PI)}
  }
 
@@ -2758,7 +2760,9 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    const X=(l+r-w)/2,L=r-l;
    b(X,.006,bt-.025,L,d-.022,.025,o.tone,tex0);
    b(X,front-.004,bt-.025,L,.012,.0255,metal,'M23');
-   for(const [u,z]of o.tags||[])if(z===bt)panel(u,front+.007,bt-.0125,.066,.023,null,ivory,0)   // 값표는 앞턱에만(12/25). 6 mm 불빛 줄은 화면 점보다 가늘어 흰 점선으로 보여 뺌
+   if(o.tags?.length&&q.kind==='shelf'&&win.Facility26&&win.Shops26?.eye40L?.(f+'F')){
+    (U.tags40??=new Map()).set(index,{tags:o.tags,levels:o.levels})
+   }else for(const [u,z]of o.tags||[])if(z===bt)panel(u,front+.007,bt-.0125,.066,.023,null,ivory,0)   // 값표는 앞턱에만(12/25). 6 mm 불빛 줄은 화면 점보다 가늘어 흰 점선으로 보여 뺌
   }
   for(const [u,a,t]of o.posts)b(u-half,-.001,a,.012,d-.037,t-a,co,tex0);
   for(const [l,r,bt,arm]of o.rails){
@@ -2851,6 +2855,10 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
      panel(0,front-.014,z-.053,w-.126,.012,null,warm,2);
      for(let x of [-.23,.23])panel(w*x,front+.001,z-.021,.061,.023,null,ivory,0)
     }else{
+     if(s>=2&&q.staff&&q.label?.startsWith('계산대 뒤 직원 수납')&&win.Facility26&&win.Shops26?.eye40L?.(f+'F')){
+      if(s===2)(U.wrap40??=new Map()).set(index,[z,deck(q,3)])
+      continue
+     }
      const n=w>1.4?3:2;
      for(let j=0;j<n;j++){
       let a=(w-.12)/n,U=(j-(n-1)/2)*a,V=d*.036,Z=(H-.26)/count*(.59+.22*((j+s+index)%3)/2);

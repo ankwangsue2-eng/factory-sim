@@ -2504,7 +2504,9 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    const X=(l+r-w)/2,L=r-l;
    b(X,.006,bt-.025,L,d-.022,.025,o.tone,tex0);
    b(X,front-.004,bt-.025,L,.012,.0255,metal,'M23');
-   for(const [u,z]of o.tags||[])if(z===bt)panel(u,front+.007,bt-.0125,.066,.023,null,ivory,0)   // 값표는 앞턱에만(12/25). 6 mm 불빛 줄은 화면 점보다 가늘어 흰 점선으로 보여 뺌
+   if(o.tags?.length&&q.kind==='shelf'&&win.Facility26&&win.Shops26?.eye40L?.(f+'F')){
+    (U.tags40??=new Map()).set(index,{tags:o.tags,levels:o.levels})
+   }else for(const [u,z]of o.tags||[])if(z===bt)panel(u,front+.007,bt-.0125,.066,.023,null,ivory,0)   // 값표는 앞턱에만(12/25). 6 mm 불빛 줄은 화면 점보다 가늘어 흰 점선으로 보여 뺌
   }
   for(const [u,a,t]of o.posts)b(u-half,-.001,a,.012,d-.037,t-a,co,tex0);
   for(const [l,r,bt,arm]of o.rails){
@@ -2597,6 +2599,10 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
      panel(0,front-.014,z-.053,w-.126,.012,null,warm,2);
      for(let x of [-.23,.23])panel(w*x,front+.001,z-.021,.061,.023,null,ivory,0)
     }else{
+     if(s>=2&&q.staff&&q.label?.startsWith('계산대 뒤 직원 수납')&&win.Facility26&&win.Shops26?.eye40L?.(f+'F')){
+      if(s===2)(U.wrap40??=new Map()).set(index,[z,deck(q,3)])
+      continue
+     }
      const n=w>1.4?3:2;
      for(let j=0;j<n;j++){
       let a=(w-.12)/n,U=(j-(n-1)/2)*a,V=d*.036,Z=(H-.26)/count*(.59+.22*((j+s+index)%3)/2);
