@@ -15234,7 +15234,8 @@ function sectionWorld12(C,floor){
     if(k==0.||k==2.||k==4.){
      if(k==2.)s18Mask.y=h;
      // L2 12/20: 눌러 낮춘 윗면끼리 0.4 cm 안에 겹쳐 깜빡이던 줄무늬(낮은 벽 윗면 흰 점선) — 남는 높이 차를 3.4 cm로(맨 위 1.23 m)
-     if(h>1.2)transformed.y=datum+1.196+mix(.034,2.404,scale)*(min(h,3.6)-1.2)/2.4;
+     // 12/27 번쩍임: 갈색 벽 머리(위 4.6 cm)도 0.65 mm로 눌려 그 밑 크림색 벽 윗면이 각도 따라 비쳤음 → 머리만 1 cm 더 올림(화면 반의반 점)
+     if(h>1.2)transformed.y=datum+1.196+mix(.034,2.404,scale)*(min(h,3.6)-1.2)/2.4+.01*(1.-scale)*clamp((h-3.5545)/.0455,0.,1.);
     }else if(scale<.5)s18Mask.x=2.;
    }
    ${!trees&&raised26.length?'s18At=transformed;':''}
