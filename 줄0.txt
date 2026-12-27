@@ -1,0 +1,40 @@
+[["쇼핑 카트 보관대 0.95×4.0",[[true,5,11,280.6,-38]]],["쇼핑 카트 보관대 0.95×4.0",[[true,10,11,319.4,-38]]],["카트 돌려놓는 곳 2.8×0.95",[[false,2,2,295.4,-17.3],[false,2,2,294.8,-17.3],[false,1,2,294,-17.3],[false,0,2,293.3,-17.3]]],["카트 돌려놓는 곳 2.8×0.95",[[false,0,2,306.7,-17.3],[false,0,2,306,-17.3],[false,0,2,305.3,-17.3],[false,0,2,304.6,-17.3]]]]
+시작 -1
+0 None
+1 None
+2 None
+3 None
+4 None
+5 None
+6 None
+7 None
+8 None
+9 None
+10 None
+11 None
+12 None
+13 None
+14 None
+15 None
+16 None
+17 None
+18 None
+19 None
+20 None
+21 None
+22 None
+23 None
+장부 {"ok":true,"total":57083,"now":57083,"bad":0,"by":{"shelf":1993,"store":20000,"paper":4999,"out":0,"slips":9999,"cups":9999,"컵":9999,"case":36,"종이":0,"tower":36,"stand":20,"bag#64":1,"till":1}}
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/train_look.py", line 22, in <module>
+    M=Image.new('RGB',(1440,420*((len(ims)+3)//4)));[M.paste(m,(i%4*360,i//4*420)) for i,m in enumerate(ims)];M.save(out+'/23카트.jpg',quality=86);print('오류',err[:6])
+                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/Image.py", line 2712, in save
+    save_handler(self, fp, filename)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/JpegImagePlugin.py", line 871, in _save
+    ImageFile._save(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/ImageFile.py", line 671, in _save
+    _encode_tile(im, fp, tile, bufsize, fh)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/ImageFile.py", line 691, in _encode_tile
+    encoder.setimage(im.im, extents)
+ValueError: cannot write empty image
