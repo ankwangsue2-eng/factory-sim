@@ -1,0 +1,115 @@
+검사 7 장면 389 프레임 20 Hz · 보행 8 Hz 화면 보간
+경과 2 분 0 회 재탐색
+경과 4 분 0 회 재탐색
+경과 6 분 0 회 재탐색
+경과 8 분 0 회 재탐색
+67초 걸림 · 벽 0 겹침 18 순간이동 0 30초 갇힘 100 · 다시 정함 {"approach":28,"stroll":96,"browse":37,"return":143,"toSeat":9,"gate":49,"toBench":15,"home":23,"xPark":31,"xCart":6,"xTidy":2,"xWay":2,"xGate":1,"queue":1,"xMach":4,"serverWalk":2,"xServe":1,"xCartBack":21,"xBasket":1,"xBasketBack":1,"meet":1}
+     갇힘 {"from":316,"id":188,"role":"guest","at":346,"x":281.41,"z":-10.92,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12914,"near":"113 guest return -0.02,-0.72 | 244 server idle 0.79,-0.01","sec":47}
+     갇힘 {"from":328,"id":89,"role":"guest","at":358,"x":279.72,"z":-11.56,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":11887,"near":"","sec":42}
+     갇힘 {"from":334,"id":144,"role":"guest","at":364,"x":281.97,"z":-13.57,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12007,"near":"138 guest return 0.32,0.51","sec":57}
+     갇힘 {"from":334,"id":147,"role":"guest","at":364,"x":289.54,"z":-11.78,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":16769,"near":"212 guest return 0.20,-0.67","sec":52}
+     갇힘 {"from":343,"id":78,"role":"guest","at":373,"x":280.79,"z":-12.02,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12141,"near":"89 guest return -0.74,-0.10","sec":57}
+     갇힘 {"from":349,"id":113,"role":"guest","at":379,"x":281.72,"z":-12.48,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12269,"near":"138 guest returnWait 0.55,-0.57","sec":64}
+     갇힘 {"from":352,"id":72,"role":"guest","at":382,"x":283.19,"z":-11.35,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13474,"near":"","sec":73}
+     갇힘 {"from":355,"id":237,"role":"guest","at":385,"x":281.61,"z":-11.48,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12784,"near":"148 guest gate 0.65,-0.52 | 188 guest returnWait -0.60,0.53 | 244 server idle 0.59,0.55","sec":163}
+     갇힘 {"from":358,"id":138,"role":"guest","at":388,"x":282.27,"z":-13.05,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12267,"near":"144 guest return -0.55,-0.41 | 164 guest returnWait 0.60,-0.18 | 113 guest returnWait -0.55,0.57 | 183 guest returnWait 0.41,0.60","sec":81}
+     갇힘 {"from":361,"id":164,"role":"guest","at":391,"x":282.88,"z":-13.22,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12525,"near":"138 guest returnWait -0.60,0.18 | 167 guest returnWait 0.85,0.20 | 170 guest gate 0.58,-0.50 | 183 guest returnWait -0.19,0.78","sec":71}
+     갇힘 {"from":361,"id":167,"role":"guest","at":391,"x":283.73,"z":-13.02,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12906,"near":"164 guest returnWait -0.85,-0.20 | 170 guest gate -0.27,-0.70","sec":67}
+     갇힘 {"from":362,"id":183,"role":"guest","at":392,"x":282.69,"z":-12.45,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12781,"near":"164 guest returnWait 0.19,-0.78 | 138 guest returnWait -0.41,-0.60 | 133 guest return 0.57,0.28 | 148 guest gate -0.62,0.45","sec":70}
+     갇힘 {"from":362,"id":188,"role":"guest","at":392,"x":281,"z":-10.95,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12661,"near":"135 guest return -0.64,-0.23 | 237 guest returnWait 0.60,-0.53","sec":86}
+     갇힘 {"from":379,"id":212,"role":"guest","at":409,"x":281.67,"z":-14.34,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":11513,"near":"","sec":67}
+     갇힘 {"from":387,"id":89,"role":"guest","at":417,"x":278.01,"z":-12.59,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12153,"near":"","sec":73}
+     갇힘 {"from":387,"id":241,"role":"guest","at":417,"x":284.94,"z":-11.35,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":14601,"near":"133 guest returnWait -0.73,-0.01 | 227 guest return 0.67,-0.15","sec":83}
+     갇힘 {"from":396,"id":125,"role":"guest","at":426,"x":283.71,"z":-11.69,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13627,"near":"72 guest return -0.53,-0.30 | 133 guest returnWait 0.50,0.32","sec":75}
+     갇힘 {"from":397,"id":135,"role":"guest","at":427,"x":280.24,"z":-9.87,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12916,"near":"","sec":83}
+     갇힘 {"from":398,"id":102,"role":"guest","at":428,"x":278.92,"z":-9.14,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13054,"near":"","sec":77}
+     갇힘 {"from":399,"id":133,"role":"guest","at":429,"x":284.21,"z":-11.37,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":14113,"near":"125 guest returnWait -0.50,-0.32 | 241 guest returnWait 0.73,0.01","sec":83}
+     갇힘 {"from":403,"id":205,"role":"guest","at":433,"x":317.06,"z":-10.92,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":21060,"near":"240 guest return 0.38,-0.44","sec":168}
+     갇힘 {"from":405,"id":197,"role":"guest","at":435,"x":318.45,"z":-10.95,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20405,"near":"243 guest return 0.58,-0.02","sec":92}
+     갇힘 {"from":405,"id":213,"role":"guest","at":435,"x":280.8,"z":-8.59,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13793,"near":"387 guest partyWalk 0.24,-0.58","sec":85}
+     갇힘 {"from":411,"id":78,"role":"guest","at":441,"x":279.88,"z":-13.19,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":11188,"near":"","sec":84}
+     갇힘 {"from":419,"id":113,"role":"guest","at":449,"x":282.13,"z":-12.06,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12657,"near":"98 guest returnWait -0.26,-0.50 | 245 server home 0.47,-0.27 | 237 guest returnWait -0.44,0.63 | 215 guest gate 0.56,0.59","sec":84}
+     갇힘 {"from":420,"id":92,"role":"guest","at":450,"x":318.98,"z":-11.77,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":19724,"near":"157 guest returnWait -0.54,-0.27 | 130 guest return 0.61,-0.21","sec":82}
+     갇힘 {"from":423,"id":98,"role":"guest","at":453,"x":281.87,"z":-12.55,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12398,"near":"113 guest returnWait 0.26,0.50 | 188 guest return -0.51,0.56","sec":94}
+     갇힘 {"from":427,"id":177,"role":"guest","at":457,"x":286.2,"z":2.82,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":21838,"near":"","sec":76}
+     갇힘 {"from":432,"id":157,"role":"guest","at":462,"x":318.44,"z":-12.03,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":19867,"near":"95 guest returnWait -0.56,0.56 | 92 guest returnWait 0.54,0.27","sec":83}
+     갇힘 {"from":433,"id":172,"role":"guest","at":463,"x":283.57,"z":-15.68,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12000,"near":"","sec":79}
+     갇힘 {"from":434,"id":240,"role":"guest","at":464,"x":317.47,"z":-11.95,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20279,"near":"111 guest returnWait -0.45,-0.41 | 95 guest returnWait 0.41,0.48 | 76 guest return -0.26,0.51","sec":81}
+     갇힘 {"from":438,"id":144,"role":"guest","at":468,"x":278.74,"z":-11.2,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12280,"near":"89 guest return -0.37,-0.66","sec":76}
+     갇힘 {"from":439,"id":175,"role":"guest","at":469,"x":317.54,"z":-13.76,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":19454,"near":"","sec":76}
+     갇힘 {"from":441,"id":243,"role":"guest","at":471,"x":319.52,"z":-8.83,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20794,"near":"130 guest returnWait 0.46,-0.59","sec":76}
+     갇힘 {"from":443,"id":111,"role":"guest","at":473,"x":317.02,"z":-12.36,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20410,"near":"76 guest returnWait 0.04,-0.75 | 240 guest returnWait 0.45,0.41","sec":78}
+     갇힘 {"from":445,"id":138,"role":"guest","at":475,"x":284,"z":-12.78,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13179,"near":"","sec":77}
+     갇힘 {"from":452,"id":147,"role":"guest","at":482,"x":316.41,"z":-11.26,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":21196,"near":"212 guest return 0.58,-0.32 | 205 guest returnWait 0.66,0.33","sec":76}
+     갇힘 {"from":458,"id":217,"role":"guest","at":488,"x":286.44,"z":-12.04,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":15076,"near":"","sec":68}
+     갇힘 {"from":459,"id":130,"role":"guest","at":489,"x":319.98,"z":-9.42,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20272,"near":"243 guest returnWait -0.46,0.59","sec":70}
+     갇힘 {"from":462,"id":95,"role":"guest","at":492,"x":317.88,"z":-11.47,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20407,"near":"157 guest returnWait 0.56,-0.56 | 240 guest returnWait -0.41,-0.48 | 197 guest returnWait 0.57,0.52","sec":72}
+     갇힘 {"from":465,"id":227,"role":"guest","at":495,"x":280.94,"z":-11.22,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12532,"near":"274 guest partyWalk -0.72,-0.40 | 275 guest partyWalk -0.55,0.16 | 237 guest returnWait 0.76,-0.20 | 164 guest returnWait 0.13,-0.69","sec":78}
+     갇힘 {"from":466,"id":234,"role":"guest","at":496,"x":320.18,"z":-11.58,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":19308,"near":"290 guest partyWalk 0.15,-0.56 | 292 guest partyWalk 0.56,0.01 | 190 guest returnWait 0.41,0.66","sec":68}
+     갇힘 {"from":469,"id":190,"role":"guest","at":499,"x":320.59,"z":-10.92,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":19580,"near":"234 guest returnWait -0.41,-0.66 | 292 guest partyWalk 0.21,-0.67 | 120 guest returnWait -0.26,0.50","sec":66}
+     갇힘 {"from":470,"id":72,"role":"guest","at":500,"x":314.02,"z":-11.83,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":22230,"near":"","sec":65}
+     갇힘 {"from":470,"id":76,"role":"guest","at":500,"x":317.07,"z":-13.11,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20013,"near":"175 guest returnWait 0.47,-0.65 | 111 guest returnWait -0.04,0.75","sec":66}
+     갇힘 {"from":471,"id":87,"role":"guest","at":501,"x":280.88,"z":-14.07,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":11291,"near":"78 guest return -0.32,0.54","sec":66}
+     갇힘 {"from":475,"id":179,"role":"guest","at":505,"x":283.15,"z":-11.78,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13325,"near":"97 guest return -0.32,-0.62 | 113 guest return -0.53,0.26 | 188 guest returnWait 0.80,-0.11","sec":73}
+     갇힘 {"from":478,"id":120,"role":"guest","at":508,"x":320.33,"z":-10.42,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":19719,"near":"229 guest returnWait -0.81,0.04 | 190 guest returnWait 0.26,-0.50","sec":72}
+     갇힘 {"from":478,"id":167,"role":"guest","at":508,"x":279.69,"z":-10.34,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12406,"near":"140 guest returnWait 0.65,0.33","sec":70}
+     갇힘 {"from":484,"id":164,"role":"guest","at":514,"x":281.07,"z":-11.92,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12271,"near":"98 guest return 0.71,-0.25 | 227 guest returnWait -0.13,0.69 | 237 guest returnWait 0.62,0.49","sec":67}
+     갇힘 {"from":486,"id":183,"role":"guest","at":516,"x":317.66,"z":-14.46,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":19056,"near":"257 guest partyWalk -0.72,-0.45 | 125 guest return -0.58,0.61","sec":61}
+     갇힘 {"from":488,"id":229,"role":"guest","at":518,"x":319.52,"z":-10.39,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20142,"near":"120 guest returnWait 0.81,-0.04","sec":62}
+     갇힘 {"from":492,"id":192,"role":"guest","at":522,"x":317.22,"z":-11.45,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20665,"near":"147 guest returnWait -0.82,0.19 | 95 guest returnWait 0.66,-0.02 | 205 guest returnWait -0.24,0.56 | 157 guest return 0.68,0.52","sec":62}
+     갇힘 {"from":494,"id":140,"role":"guest","at":524,"x":280.34,"z":-10.02,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12788,"near":"167 guest returnWait -0.65,-0.33","sec":62}
+     갇힘 {"from":495,"id":150,"role":"guest","at":525,"x":282.42,"z":-14.37,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":11753,"near":"102 guest returnWait -0.20,0.56","sec":63}
+     갇힘 {"from":497,"id":188,"role":"guest","at":527,"x":283.95,"z":-11.89,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13787,"near":"224 guest return 0.41,-0.59 | 179 guest returnWait -0.80,0.11","sec":65}
+     갇힘 {"from":499,"id":222,"role":"guest","at":529,"x":317.29,"z":-15.3,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":18805,"near":"","sec":65}
+     갇힘 {"from":500,"id":213,"role":"guest","at":530,"x":280.01,"z":-9.09,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13189,"near":"","sec":70}
+     갇힘 {"from":503,"id":90,"role":"guest","at":533,"x":282.47,"z":-13.29,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12396,"near":"102 guest returnWait -0.26,-0.53","sec":67}
+     갇힘 {"from":504,"id":92,"role":"guest","at":534,"x":317.85,"z":-12.75,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":19728,"near":"76 guest returnWait -0.78,-0.37","sec":81}
+     갇힘 {"from":504,"id":228,"role":"guest","at":534,"x":315.51,"z":-11.16,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":21621,"near":"147 guest return 0.54,-0.24","sec":72}
+     갇힘 {"from":510,"id":102,"role":"guest","at":540,"x":282.21,"z":-13.82,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12006,"near":"150 guest returnWait 0.20,-0.56 | 90 guest returnWait 0.26,0.53","sec":75}
+     갇힘 {"from":512,"id":89,"role":"guest","at":542,"x":315.98,"z":-14.04,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20154,"near":"245 server home -0.70,-0.54 | 118 guest gate -0.55,0.01 | 95 guest return 0.72,0.36","sec":74}
+     갇힘 {"from":512,"id":189,"role":"guest","at":542,"x":283.02,"z":-12.46,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12908,"near":"244 server home -0.63,0.02 | 275 guest partyWalk -0.47,0.71 | 179 guest returnWait 0.13,0.68","sec":67}
+     갇힘 {"from":512,"id":212,"role":"guest","at":542,"x":316.38,"z":-12.11,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20801,"near":"241 guest returnWait -0.70,-0.48 | 234 guest rackWait 0.75,-0.36 | 147 guest returnWait -0.33,0.69","sec":78}
+     갇힘 {"from":513,"id":97,"role":"guest","at":543,"x":283.57,"z":-10.98,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":14115,"near":"179 guest return -0.35,-0.69 | 217 guest return 0.75,-0.01","sec":72}
+     갇힘 {"from":514,"id":241,"role":"guest","at":544,"x":315.69,"z":-12.59,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20935,"near":"212 guest returnWait 0.70,0.48","sec":79}
+     갇힘 {"from":517,"id":231,"role":"guest","at":547,"x":281.57,"z":-34.05,"state":"stroll","goal":[287.32,-42],"chair":-1,"exit":-1,"칸":4512,"near":"332 guest partyWalk -0.26,-0.55 | 카트231 0.27,-0.77 | 카트203 0.56,-0.20 | 카트231 -0.09,0.25","sec":37}
+     갇힘 {"from":518,"id":240,"role":"guest","at":548,"x":320.17,"z":-13.24,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":18558,"near":"249 guest partyWalk -0.32,-0.48","sec":75}
+     갇힘 {"from":519,"id":133,"role":"guest","at":549,"x":281.7,"z":-12.5,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12269,"near":"138 guest return 0.05,-0.67 | 164 guest returnWait -0.62,0.58 | 272 guest partyWalk -0.01,0.54","sec":81}
+     갇힘 {"from":521,"id":237,"role":"guest","at":551,"x":282.15,"z":-10.93,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13328,"near":"98 guest returnWait -0.61,0.03","sec":78}
+     갇힘 {"from":522,"id":98,"role":"guest","at":552,"x":281.55,"z":-10.9,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12914,"near":"237 guest returnWait 0.61,-0.03","sec":78}
+     갇힘 {"from":522,"id":135,"role":"guest","at":552,"x":283.97,"z":-14.3,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12521,"near":"115 guest gate -0.82,-0.27","sec":73}
+     갇힘 {"from":523,"id":157,"role":"guest","at":553,"x":318.55,"z":-11.22,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20144,"near":"243 guest returnWait -0.76,-0.15 | 158 guest return 0.74,-0.13","sec":76}
+     갇힘 {"from":529,"id":147,"role":"guest","at":559,"x":316.05,"z":-11.42,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":21197,"near":"212 guest returnWait 0.33,-0.69 | 228 guest returnWait -0.54,0.25 | 245 server home -0.65,-0.43","sec":71}
+     갇힘 {"from":532,"id":197,"role":"guest","at":562,"x":319.42,"z":-12.66,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":19049,"near":"111 guest return -0.68,-0.19","sec":68}
+     갇힘 {"from":532,"id":238,"role":"guest","at":562,"x":279.81,"z":-13.71,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":10964,"near":"167 guest return 0.14,0.70","sec":68}
+     갇힘 {"from":534,"id":68,"role":"guest","at":564,"x":280.67,"z":-13.11,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":11517,"near":"106 guest gate -0.21,-0.53 | 273 guest partyWalk 0.39,0.38","sec":66}
+     갇힘 {"from":534,"id":125,"role":"guest","at":564,"x":313.82,"z":-13.82,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":21205,"near":"248 guest partyWalk 0.32,-0.43 | 122 guest returnWait 0.79,0.38","sec":66}
+     갇힘 {"from":536,"id":177,"role":"guest","at":566,"x":279.59,"z":-11.9,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":11640,"near":"167 guest return 0.16,-0.68","sec":64}
+     갇힘 {"from":536,"id":224,"role":"guest","at":566,"x":284.8,"z":-12.72,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13784,"near":"72 guest return 0.23,0.60","sec":64}
+     갇힘 {"from":542,"id":175,"role":"guest","at":572,"x":318.4,"z":-12.21,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":19726,"near":"92 guest returnWait -0.55,-0.54 | 79 guest return 0.22,-0.64 | 192 guest returnWait -0.54,0.27 | 116 guest return 0.40,0.46","sec":58}
+     갇힘 {"from":547,"id":130,"role":"guest","at":577,"x":320.92,"z":-7.53,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":21322,"near":"","sec":53}
+     갇힘 {"from":547,"id":172,"role":"guest","at":577,"x":285.35,"z":-14.77,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12899,"near":"148 guest stroll 0.76,-0.14","sec":53}
+     갇힘 {"from":547,"id":190,"role":"guest","at":577,"x":320.84,"z":-12.01,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":19172,"near":"","sec":53}
+     갇힘 {"from":548,"id":217,"role":"guest","at":578,"x":284.63,"z":-11.2,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":14439,"near":"87 guest returnWait -0.11,-0.57","sec":52}
+     갇힘 {"from":549,"id":243,"role":"guest","at":579,"x":317.79,"z":-11.37,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20407,"near":"192 guest returnWait 0.06,-0.57 | 157 guest returnWait 0.76,0.15 | 205 guest return -0.58,0.42","sec":51}
+     갇힘 {"from":551,"id":179,"role":"guest","at":581,"x":282.64,"z":-11.74,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13044,"near":"115 guest stroll -0.25,-0.72 | 95 guest return 0.30,-0.66 | 144 guest returnWait -0.55,-0.12 | 76 guest returnWait 0.69,0.06","sec":49}
+     갇힘 {"from":552,"id":122,"role":"guest","at":582,"x":314.61,"z":-13.44,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":21069,"near":"125 guest returnWait -0.79,-0.38 | 118 guest stroll 0.13,0.55","sec":48}
+     갇힘 {"from":554,"id":120,"role":"guest","at":584,"x":317.26,"z":-6.98,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":23011,"near":"","sec":46}
+     갇힘 {"from":556,"id":87,"role":"guest","at":586,"x":284.53,"z":-11.78,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":14112,"near":"72 guest returnWait -0.59,-0.51 | 217 guest returnWait 0.11,0.57","sec":44}
+     갇힘 {"from":556,"id":144,"role":"guest","at":586,"x":282.08,"z":-11.87,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12783,"near":"133 guest returnWait -0.39,-0.63 | 183 guest return 0.16,-0.79 | 179 guest returnWait 0.55,0.12","sec":44}
+     갇힘 {"from":558,"id":239,"role":"guest","at":588,"x":315.71,"z":-13.34,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20543,"near":"241 guest returnWait -0.02,0.75","sec":42}
+     갇힘 {"from":559,"id":164,"role":"guest","at":589,"x":280.36,"z":-9.74,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12916,"near":"","sec":41}
+     갇힘 {"from":559,"id":192,"role":"guest","at":589,"x":317.85,"z":-11.94,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20147,"near":"234 guest returnWait -0.70,-0.22 | 175 guest returnWait 0.54,-0.27 | 243 guest returnWait -0.06,0.57","sec":41}
+     갇힘 {"from":560,"id":158,"role":"guest","at":590,"x":318.05,"z":-8.68,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":21616,"near":"","sec":40}
+     갇힘 {"from":563,"id":206,"role":"guest","at":593,"x":286.16,"z":-11.44,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":15235,"near":"","sec":37}
+     갇힘 {"from":566,"id":227,"role":"guest","at":596,"x":281.09,"z":-11.22,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12660,"near":"98 guest returnWait 0.45,0.32","sec":34}
+     갇힘 {"from":568,"id":234,"role":"guest","at":598,"x":317.15,"z":-12.15,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20409,"near":"245 server home 0.52,-0.53 | 192 guest returnWait 0.70,0.22","sec":32}
+     갇힘 {"from":569,"id":140,"role":"guest","at":599,"x":280.25,"z":-10.9,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12404,"near":"167 guest returnWait 0.10,-0.88","sec":31}
+장부 {"ok":true,"total":57083,"now":57083,"bad":0,"by":{"shelf":1990,"store":19954,"paper":4960,"out":55,"slips":9990,"cups":9993,"컵":9997,"case":33,"종이":0,"싼 종이":6,"버린 컵":2,"tower":35,"arm":9,"stand":13,"use":7,"pocket":9,"bag#187":2,"cart":11,"bin":2,"bag#190":1,"bag#219":1,"bag#246":2,"hand":6,"bag#238":2,"bag#245":1,"bag#251":1,"bag#257":1}} []
+판매(물건 있는 계산) 푸른장 마켓(신선·식료품) 24건 물건 1.2개 12.4초(10~15) · 물비늘(수산) 3건 물건 1.0개 9.9초(9~11) · 한결(발효식품) 3건 물건 1.0개 10.4초(9~11) · CAVELIAN(와인) 4건 물건 1.0개 10.7초(10~11)
+연 계산대 평균 4.3 최대 7 · 줄 평균 0.3 최대 2 · 결제 {"order":[63,4.5],"pay":[138,4.6],"bag":[42,3.4]}
+손 시킴 1127 못 닿음 23 {"받음":[2,0.106],"봉투":[9,0.079],"집음":[3,0.056],"담음":[3,0.073],"올림":[2,0.027],"봉투 꺼냄":[3,0.136],"카트":[1,0.064]} · 가장 오래 묶임 523 [ 206, 'return', 'B1' ]
+안전장치로 풀어 준 사람 2
+카트 {"taken":9,"back":3,"hit":2408,"pivot":6412,"stuck":0,"retry":{"approach":28,"stroll":96,"browse":37,"return":143,"toSeat":9,"gate":49,"toBench":15,"home":23,"xPark":31,"xCart":6,"queue":1,"serverWalk":2,"xCartBack":21,"meet":1},"retrace":57,"yield31":16,"기계":{"주문 기계":9,"보관함에 맡김":6,"물":5,"분리수거":4,"보관함에서 찾음":1},"문":{"유리문":6,"뚜껑":12,"못 엶":0,"막이":16},"누름":59}
+건네기 {"served":6,"filled":3,"late":0}
+새 설비에서 집음 {"아이스크림 콘":6,"아이스크림 막대":5,"아이스크림 통":1}
+음식 장부 {"kitchen":0,"plate":0,"pass":0,"hand":71,"table":42,"rack":13,"pile":0,"cart":14,"tub":0,"ordered":227,"served":71,"returned":114,"washed":87,"seeded":156,"parties":42,"in9":223,"wiped":79,"together":17,"taps":11,"tapsBack":11,"tidy":null,"out":113,"back":114,"ok":true,"chairOver":0}

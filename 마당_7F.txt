@@ -1,0 +1,16 @@
+7F 매장 371 영화관·마당(가장 많이) 11 {"만남":18892,"겹침":15,"벽":0,"단절":0,"서로":6,"매장끼리":4} 가장 가까움 0.137 서로 가장 가까움 0.096 | 매장 쪽 벽 0 스침 10 순간이동 0 갇힘 5 가장 오래 막힘 456.0
+    4 guest partyWalk × guest walk @287.9,-45.3
+    2 매장끼리 partyWalk × approach @274.0,0.0
+    2 매장끼리 return × approach @270.2,-37.4
+    2 guest partyWalk × guest walk @277.9,-38.5
+    2 guest partyWalk × guest walk @277.9,-38.3
+    1 guest partyWalk × guest walk @287.9,-45.2
+    1 guest partyWalk × guest walk @277.9,-38.4
+    1 guest partyWalk × guest walk @277.9,-38.2
+    옆걸음 {"건":10,"걸은분":33.8,"종류":{"마당 walk guest":{"건":10,"어긋난비율":"1.2%","가장길게":0.6}},"심한순간":[{"id":703,"kind":"마당 walk guest","t":154.4,"x":288.32,"z":-46.37,"deg":128,"sec":0.6},{"id":701,"kind":"마당 walk guest","t":153.7,"x":289.07,"z":-46.43,"deg":90,"sec":0.5},{"id":703,"kind":"마당 walk guest","t":95.05,"x":300.01,"z":-24.95,"deg":90,"sec":0.45},{"id":712,"kind":"마당 walk guest","t":424.55,"x":287.91,"z":-45.3,"deg":90,"sec":0.45}]}
+     갇힘 {"from":144,"id":215,"role":"guest","at":174,"x":331.92,"z":-23.26,"state":"toBench","goal":[331.91,-23.26],"chair":189,"exit":-1,"칸":-1,"near":"164 guest sit -0.51,0.01 | 86 guest approach -0.05,0.86","sec":456}
+     갇힘 {"from":222,"id":261,"role":"guest 일행","at":252,"x":271.97,"z":-36.94,"state":"partyWalk","goal":null,"chair":-1,"exit":-1,"칸":-1,"near":"22 server idle 0.23,-0.58 | 263 guest partyWalk 0.75,-0.43 | 23 server idle 0.23,0.54 | 262 guest partyWalk 0.57,0.08","sec":75}
+     갇힘 {"from":222,"id":263,"role":"guest 일행","at":252,"x":272.72,"z":-37.37,"state":"partyWalk","goal":null,"chair":-1,"exit":-1,"칸":-1,"near":"22 server idle -0.52,-0.15 | 261 guest partyWalk -0.75,0.43 | 262 guest partyWalk -0.18,0.51","sec":77}
+     갇힘 {"from":225,"id":262,"role":"guest 일행","at":255,"x":272.52,"z":-36.85,"state":"partyWalk","goal":[272.54,-36.84],"chair":-1,"exit":-1,"칸":6133,"near":"22 server idle -0.32,-0.67 | 263 guest partyWalk 0.20,-0.52 | 261 guest partyWalk -0.57,-0.11 | 23 server idle -0.32,0.45","sec":73}
+     갇힘 {"from":291,"id":164,"role":"guest","at":321,"x":331.42,"z":-23.25,"state":"toBench","goal":[319.33,-41.25],"chair":190,"exit":190,"칸":-1,"near":"215 guest toBench 0.51,-0.01","sec":309}
+불합격 7F
