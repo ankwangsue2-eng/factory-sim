@@ -1,1 +1,2 @@
-python3 tools/out45.py out
+s(){ node tools/people_floor.cjs $1 --minutes 3 --seeds 3 --make; cp lab/people/floors/$1.json lab/gpt/a26/packs/people-$1.js out/; }; for f in B1 1F 2F 3F 4F; do s $f; done
+s(){ node tools/people_floor.cjs $1 --minutes 3 --seeds 3 --make; cp lab/people/floors/$1.json lab/gpt/a26/packs/people-$1.js out/; }; for f in 5F 9F 10F 11F B2; do s $f; done
