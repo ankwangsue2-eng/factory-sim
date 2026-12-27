@@ -1,0 +1,11 @@
+맞는 사람 6 열림 58
+76 {'id': 9, 'role': 'employee', 'state': 'sit', 'body': 'desk', 'hat': '', 'hair': 'guest_13', 'face': 'guest_15', 'job': 'info', 'carry': [], 'bag': '', 'x': 316.5, 'z': -42.902}
+81 {'id': 10, 'role': 'employee', 'state': 'sit', 'body': 'brand', 'hat': '', 'hair': 'guest_15', 'face': 'guest_01', 'job': 'shop', 'carry': [], 'bag': '', 'x': 334.1, 'z': -44.325}
+88 {'id': 11, 'role': 'employee', 'state': 'sit', 'body': 'tech', 'hat': 'base34_39', 'hair': 'guest_18', 'face': 'guest_14', 'job': '', 'carry': [], 'bag': '', 'x': 265.3, 'z': -44.325}
+96 {'id': 12, 'role': 'employee', 'state': 'sit', 'body': 'office', 'hat': '', 'hair': 'guest_09', 'face': 'guest_19', 'job': '', 'carry': [], 'bag': '', 'x': 265.9, 'z': -44.325}
+102 {'id': 13, 'role': 'employee', 'state': 'sit', 'body': 'desk', 'hat': '', 'hair': 'guest_05', 'face': 'guest_03', 'job': 'info', 'carry': [], 'bag': '', 'x': 264.305, 'z': -42.5}
+109 {'id': 14, 'role': 'employee', 'state': 'sit', 'body': 'brand', 'hat': '', 'hair': 'guest_05', 'face': 'guest_17', 'job': 'shop', 'carry': [], 'bag': '', 'x': 264.305, 'z': -43.7}
+오류 []
+맞는 사람 1 열림 70
+85 {'id': 134, 'role': 'guest', 'state': 'view', 'body': 'guest_12', 'hat': '', 'hair': 'guest_18', 'face': 'guest_12', 'job': '', 'carry': [], 'bag': '', 'x': 312.24, 'z': -44.8}
+오류 []
