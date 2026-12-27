@@ -948,6 +948,7 @@ function accepts17(a,c){
  if(!apparel38(a,c))return false
  const m=c.mode,s=a.sit4>.45,staff=a.role!=='guest'
  if((m.includes('E'))!==staff)return false
+ if(staff&&/보안|순찰/.test(c.title||'')&&a.body6!=='security')return false
  if(c.stage&&!G.Motions30)return false
  if(c.stage?.kid&&!junior17(a))return false
  if(c.stage?.adult&&junior17(a))return false
@@ -955,6 +956,7 @@ function accepts17(a,c){
  if(a.tray&&!s)return false
  if(m.includes('T'))return s&&(a.state==='eat'||a.state==='menu'||a.state==='billWait')
  if(m.includes('S'))return s
+ if(!s&&/^(sleep30|sofa30|bed30|stool30|shoes30)$/.test(c.clips?.[0]))return false // 앉거나 누워야 하는 장면은 앉은 사람만
  if(s&&!m.includes('H'))return false
  if(m.includes('M')&&a.sex17==='F')return false
  if(a.goal&&!m.includes('W')&&a.state!=='partyWalk')return false
@@ -1012,6 +1014,7 @@ function play17(a,m,t){
  let clip=follow?(other?.clip||'clasp30'):m.c.clips[0]
  const sit=m.sit,seat=a.seatH||.45
  if(sit&&(!['shoes30','cross30','sleep30'].includes(clip)))clip='cross30'
+ else if(!sit&&seated17.has(clip))clip='clasp30' // 의자 없이 앉은 자세만 나오던 것
  const info=D.info[clip]
  const param={sex:a.sex17,stature:k,walk:true,seatHeight:seat,seed37:a.id,relocate37:rr.relocate37,reason37:rr.high,fit37:!!rr.R&&!r.tools}
  const strength=ease(u/.14)*ease((1-u)/.14)
@@ -1144,14 +1147,20 @@ function articles17(T,mats,actor,m,cue,put){
 // ① 걸으며 하는 장면만 걷는 사람에게 ② 끝날 때까지 그 자리에 있음 ③ 없으면 근처를 거닐던 사람을 그 자리로 걸어오게 함
 const walkRow17=c=>c.walk17??(c.walk17=c.mode.includes('W')&&/걷|밀며|밀기|밀고|끌|산책|옮기|나르|들고 (?:가|오|나|돌)|메고|따라|달려|되돌아|도망|헤매|이사|챙겨|양보|뛰어|행진|지나/.test(c.title||''))
 const withRow17=c=>c.with17??(c.with17=!c.mode.includes('P')&&(!!c.stage?.kid||/건네|주기$|주기 |보여 주|물어|괜찮|묻|나눠|서로|커플|둘이|같이|함께|일행|추천|설명|권하|맞이|응대|부탁|상담|말다툼|화해|토론|자랑|시음|시식|혼나|깨울|부르기|불러/.test(c.title||'')))
+const seated17=new Set(['shoes30','sofa30','bed30','sleep30','cross30','stool30','chairPull30'])
 const still17=/^(?:look|view|sit|rest|idle|ready|famRest|applause|stockCheck)$/
 const lead17=a=>a.kid6?a.fam6?.lead:null
+const bend17=c=>c.bend17??(c.bend17=/^(measure30|lift30)$/.test(c.clips?.[0])||/바닥|줍|쪼그|무릎 (?:굽|낮)/.test(c.title||'')) // 깊이 숙이는 동작: 앞이 비어야 함
+const ahead17=(n,x,z,w)=>[.35,.55,.72].every(d=>n.free(x+sin(w)*d,z+cos(w)*d,.12))
 function canStay17(a,t,sec){
  if(a.goal)return false
+ if(a.party29)return a.party29.rest>(a.stamp||0)+2 // 일행은 다 같이 쉬는 동안만
  const g=lead17(a);if(g&&(g.goal||!still17.test(g.state)))return false
  return still17.test(a.state)||a.due-t>=sec+.15&&!/^(?:liftWait|liftIn|rideIn|rideOut)$/.test(a.state)
 }
-function stay17(a,until){for(const p of [a,lead17(a)])if(p&&!p.goal&&still17.test(p.state)&&p.due<until)p.due=until}
+function stay17(a,until,t=G.People6?.live?.sim?.clock){
+ if(a.party29){const g=a.party29,e=(a.stamp||0)+Math.ceil((until-t)*8)+1;if(t!=null&&g.rest>(a.stamp||0)&&g.rest<e)g.rest=e;return}
+ for(const p of [a,lead17(a)])if(p&&!p.goal&&still17.test(p.state)&&p.due<until)p.due=until}
 // 물건(가운데와 반 너비)에서 몸까지의 거리와, 물건 쪽 방향
 function edge17(x,z,p){const u=clamp(x,p[0]-(p[2]||0),p[0]+(p[2]||0)),v=clamp(z,p[1]-(p[3]||0),p[1]+(p[3]||0));return {d:hypot(x-u,z-v),yaw:Math.atan2(u-x,v-z)}}
 const room17=(n,x,z,r=.275)=>n.free(x,z,r)&&!n.privyAt?.(x,z)&&!n.inWC38?.(x,z)&&n.nearest(x,z,.5)>=0
@@ -1172,6 +1181,9 @@ function stands17(f,c,p){
     const a=min((p[2]||.001)/max(.001,abs(s)),(p[3]||.001)/max(.001,abs(k)))+d,x=p[0]+s*a,z=p[1]+k*a;if(!room17(n,x,z))continue
     const e=edge17(x,z,p);if(e.d<.3||e.d>1)continue;out.push({v:{q:[x,z,e.yaw,-1],owner:null},d:e.d})}if(out.length)break}
   for(const o of out)o.q||(o.q=o.v.q)
+  // 숙이는 장면은 매대 쪽이 아니라 옆의 빈 바닥 쪽을 봄
+  if(bend17(c))for(let i=out.length;i--;){const q=out[i].q;let w=null;for(const e of [0,.8,-.8,1.4,-1.4,2,-2,2.7])if(ahead17(n,q[0],q[1],q[2]+e)){w=q[2]+e;break}
+   if(w==null)out.splice(i,1);else if(w!==q[2])out[i]={v:{q:[q[0],q[1],w,-1],owner:null},q:[q[0],q[1],w,-1],d:out[i].d,own:out[i].v}}
   out.sort((a,b)=>a.d-b.d)
  }
  out.length=min(out.length,6);cell.set(p,out);return out
@@ -1214,11 +1226,14 @@ function director17(key,rows,data17){
  // 아직 덜 나온 장면부터 자리를 정하고, 가까이서 거닐던 사람을 걸어오게 함. 다 와서 그쪽을 보면 시작.
  function drop(a,t){const p=plans.get(a);if(!p)return;plans.delete(a);a.moment17=false;next.set(a,t+3);if(p.peer){p.peer.moment17=false;next.set(p.peer,t+3)}stats.missed=(stats.missed||0)+1}
  const there=(a,v)=>a.slot===v&&!a.goal&&(v.q[3]>=0?a.sit4>.95:abs(angle(v.q[2]-a.ra))<.3&&hypot(a.rx-v.q[0],a.ry-v.q[1])<.25)
+ function peer17(list,a,pv,guest,kid,t){let b=null,near=14;for(const q of list){if(q===a||next.get(q)>t||!free17(q,null,guest,kid)||!q.f.nav.same(q.x,q.y,pv.q))continue;const d=hypot(q.x-pv.q[0],q.y-pv.q[1]);if(d<near&&d>.7){near=d;b=q}}return b}
  function cast(list,t,limit){
   if(!data17||data17.mount||/^B/.test(key))return
   for(const [a,p]of plans){
    // 길이 막혀 딴 데로 가려 하면 두 번까지 다시 부름
    for(const [x,v]of p.peer?[[a,p.v],[p.peer,p.pv]]:[[a,p.v]])if(x.slot!==v&&(!v.owner||v.owner===x)&&(p.again=(p.again||0)+1)<4){x.moment17=false;if(free17(x,p.c,x.role==='guest',null))send17(x,v,t);else x.moment17=true}
+   // 주인공은 왔는데 상대가 딴 데로 가면 다른 사람을 부름
+   if(p.peer&&a.slot===p.v&&(!list.includes(p.peer)||p.peer.slot!==p.pv)&&(p.swap=(p.swap||0)+1)<4&&!p.pv.owner){const b=peer17(list,a,p.pv,p.want!=='직원',p.pk,t);p.peer.moment17=false;next.set(p.peer,t+6);if(b){p.peer=b;p.again=0;send17(b,p.pv,t);p.t=Math.max(p.t,t-14)}}
    if(!list.includes(a)||a.slot!==p.v||p.peer&&(!list.includes(p.peer)||p.peer.slot!==p.pv)||t>p.t+40){drop(a,t);continue}
    const A=there(a,p.v),B=!p.peer||there(p.peer,p.pv);stats.waits=(stats.waits||0)+1
    if(A)stay17(a,t+1.5);if(p.peer&&B)stay17(p.peer,t+1.5)
@@ -1237,19 +1252,19 @@ function director17(key,rows,data17){
    const who=list.filter(a=>free17(a,c,!E,kid)&&!(next.get(a)>t)&&!(c.mode.includes('M')&&a.sex17==='F')&&!occupied17(a,c));if(!who.length||want==='식탁')continue
    let best=null
    for(let i=0;i<5;i++){const p=c.points[(turn*7+i*13+c.rank*5)%c.points.length]
-    for(const o of stands17(who[0].f,c,p)){const v=o.v;if(v.owner||v.only||v.reserved38||v.off6||v.hall||v.courtBusy38||who[0].f.nav.near(v.q[0],v.q[1],null,.56))continue
+    for(const o of stands17(who[0].f,c,p)){const v=o.v;if(v.owner||o.own?.owner||v.only||v.reserved38||v.off6||v.hall||v.courtBusy38||who[0].f.nav.near(v.q[0],v.q[1],null,.56))continue
      for(const a of who){const d=hypot(a.x-v.q[0],a.y-v.q[1]);if(d<1||d>(E?48:12)||best&&d>=best.d||!a.f.nav.same(a.x,a.y,v.q))continue;best={a,v,p,d}}
      break}}
    if(!best)continue
-   const {a,v,p}=best;let b=null,pv=null
+   const {a,v,p}=best;let b=null,pv=null,pk=null
    if(want){
-    const pk=want==='아이'?true:want==='보호자'||c.stage?.kid?false:null
+    pk=want==='아이'?true:want==='보호자'||c.stage?.kid?false:null
     pv=beside17(a.f,v.q,c.mode,a)
-    if(pv){let near=12;for(const q of list){if(q===a||next.get(q)>t||!free17(q,c,want!=='직원',pk)||!q.f.nav.same(q.x,q.y,pv.q))continue;const d=hypot(q.x-pv.q[0],q.y-pv.q[1]);if(d<near&&d>.8){near=d;b=q}}}
+    if(pv){b=peer17(list,a,pv,want!=='직원',pk,t)}
     if(!b&&want!=='함께')continue
    }
    send17(a,v,t);if(b)send17(b,pv,t)
-   plans.set(a,{c,v,p,peer:b,pv,t});break
+   plans.set(a,{c,v,p,peer:b,pv,t,want,pk});break
   }
  }
  // 판(8~10층) 장면: 주인공이 자리에 온 뒤 상대를 옆자리로 부름. 'here' 가 되어야 시작
@@ -1302,6 +1317,7 @@ function director17(key,rows,data17){
           if(a.goal?!w:!canStay17(a,t,c.stage?.seconds||5.6))continue
           if(found.d<.3&&!seat)found.yaw=a.ra
           if(!seat&&!w&&(found.d>1.1||cos(found.yaw-a.ra)<.3))continue
+          if(!seat&&!a.goal&&bend17(c)&&!ahead17(a.f.nav,a.rx,a.ry,a.ra))continue
          }
          const relative=abs(angle(found.yaw-a.ra))
          if(occupied17(a,c))continue

@@ -24,7 +24,7 @@ JS=r"""([key,K,N,only])=>{
  G.all=Object.entries(G.T).map(([i,t])=>({id:+i,title:t}))
  // 그리지 않고 사람 순서만 그대로 도는 가짜 그림 부품
  const rows=PEOPLE_FLOOR[key].D.items||[],tall=rows.filter(q=>q[6]>1.05)
- const fake=(px)=>new Proxy(R,{get:(o,k)=>k==='render'?()=>{}:k==='domElement'?{clientHeight:px,height:px}:k==='autoClear'?false:k==='info'?{autoReset:true}:typeof o[k]==='function'?o[k].bind(o):o[k],set:()=>true})
+ const fake=(px)=>new Proxy(R,{get:(o,k)=>k==='render'?()=>{}:k==='domElement'?{clientHeight:px,height:px}:k==='autoClear'?false:k==='info'?{autoReset:true,render:o.info.render,memory:o.info.memory}:typeof o[k]==='function'?o[k].bind(o):o[k],set:()=>true})
  const near=fake(1200),far=fake(300)
  function lens(x,z,h){const c=cam.clone();c.left=-h/2;c.right=h/2;c.top=h/2;c.bottom=-h/2;c.zoom=1;c.near=.1;c.far=900;c.position.set(x,floorY+300,z+1);c.up.set(0,1,0);c.lookAt(x,floorY,z);c.updateProjectionMatrix();c.updateMatrixWorld(true);return c}
  G.step=(dt,x,z,h,big)=>{Day33?.advance?.(dt);Life20.advance(dt);try{orig.call(e,big?near:far,lens(x,z,h),...extra)}catch(q){G.err=String(q.stack||q).slice(0,300)}}
@@ -44,7 +44,7 @@ JS=r"""([key,K,N,only])=>{
    for(const p of b?[a,b]:[a])for(const y0 of [.45,.9,1.35])for(let t=.12;t<1.6;t+=.12){const x=p.rx+si*t,z=p.ry+co*t,y=y0+t*1.4;if(y>2.5)break;let hit=false
      for(const q of tall){if(q[6]<y||Math.abs(q[1]-x)>6&&Math.abs(q[2]-z)>6)continue;const c=Math.cos(q[5]),n=Math.sin(q[5]),u=(x-q[1])*c-(z-q[2])*n,v=(x-q[1])*n+(z-q[2])*c;if(Math.abs(u)<q[3]/2+.02&&Math.abs(v)<q[4]/2+.02){hit=true;break}}
      if(hit){bad+=1.1;break}}
-   for(const p of b?[a,b]:[a])for(let t=.3;t<1.5;t+=.15)if(p.f&&!p.f.nav.free(p.rx+si*t,p.ry+co*t,.02)){bad+=.4*(1.6-t);break}
+   for(const p of b?[a,b]:[a])for(let t=.3;t<1.5;t+=.15)if(p.f&&!p.f.nav.free(p.rx+si*t,p.ry+co*t,.02)){bad+=1.3*(1.6-t);break}
    for(const p of s.active)if(p!==a&&p!==b&&p.f===a.f&&p.rx!=null){const t=(p.rx-a.rx)*si+(p.ry-a.ry)*co,l=Math.abs((p.rx-a.rx)*co-(p.ry-a.ry)*si);if(t>.2&&t<1&&l<.4)bad+=.9}
    if(!best||bad<best[0]-.01)best=[bad,w]}return best[1]}
  G.shoot=q=>{const a=who(q.actor),b=q.peer?who(q.peer):null,out=[];if(!a)return null;let ang=side(a,b),cut=null,x=a.rx,z=a.ry;const info={from:[a.rx,a.ry],walk:0}
@@ -53,7 +53,7 @@ JS=r"""([key,K,N,only])=>{
     if(cut==null&&q.id&&!live().some(v=>v.id===q.id&&v.actor===q.actor))cut=Math.round(100*(s.clock-q.start)/q.length)}
    let h=3.3,cx=x,cz=z;if(b&&b.rx!=null&&b.f===a.f){const l=hyp(b.rx-a.rx,b.ry-a.ry);info.peer=+l.toFixed(2);if(l<3){cx=(x+b.rx)/2;cz=(z+b.ry)/2;h=3.1+l*.8}}
    if(u===.2)ang=side(a,b)
-   e.control.locked=[...e.control.latest];setPose([cx,floorY-0+.8-G.dy,cz,ang,.95,h]);view=-2;drawB5(0);drawB5(0)
+   e.control.locked=[...e.control.latest];setPose([cx,floorY-0+.8-G.dy,cz,ang,.95,h]);view=-2;for(let i=0;i<(u===.2?8:2);i++)drawB5(u===.2?.12:0)
    const c=R.domElement,k=document.createElement('canvas'),w=Math.min(c.width,c.height);k.width=k.height=300;const t=k.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(c,(c.width-w)/2,(c.height-w)/2,w,w,0,0,300,300);out.push(k.toDataURL('image/jpeg',.9));e.control.locked=null}
   info.to=[a.rx,a.ry];return {out,cut,info}}
  G.dy=0
