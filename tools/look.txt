@@ -1,2 +1,2 @@
-python3 tools/sit_photo.py out 17F,13F,14F 6 60; python3 tools/body_check.py out 17F,13F .3 30
-python3 tools/body_check.py out 14F .3 30; python3 tools/body_check.py out 7F .3 30
+python3 tools/crowd_look.py 1F,2F,7F 45; python3 tools/wheel_check.py 17F,3F 25; python3 tools/look_at.py 15F 'a=>a.sit4>.9&&a.chair>=0&&/sit/.test(a.state)&&Math.abs(a.ry+42)<2.5' 5 .5 4
+python3 tools/cart_look.py 5F,6F 32; python3 tools/crowd_look.py B1,9F,6F 40
