@@ -1,1 +1,2 @@
-timeout 1350 python3 tools/fine_look.py out B1 9F; true
+DPR=1 V=전체,보통 N=1 RUN=8 timeout 1380 python3 tools/still_look.py out 2F 10F 11F 12F; true
+DPR=1 V=전체,보통 N=1 RUN=8 timeout 1380 python3 tools/still_look.py out 13F 14F 15F 16F 17F; true
