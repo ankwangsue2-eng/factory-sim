@@ -1,2 +1,2 @@
-python3 tools/zfight_who.py out 6F 300,26,-8,.4,.9,36 300,1340,470,1385
-python3 tools/zfight_look.py out/새 14F 8F 7F
+WHO=1 python3 tools/flick_sweep.py out/돌림 6F; DEG=.003 WHO=1 python3 tools/flick_sweep.py out/깊이 6F
+python3 tools/zfight_who.py out 6F 300,26,-8,.4,.9,36 300,1340,470,1385; python3 tools/zfight_look.py out/새 6F 14F 9F 2F
