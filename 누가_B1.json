@@ -1,0 +1,1255 @@
+{
+ "B1": {
+  "total": 16.189100000000007,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "B1 자료 1/15 · market-food",
+    0.53
+   ],
+   [
+    "B1 자료 2/15 · market",
+    0.88
+   ],
+   [
+    "B1 자료 3/15 · market-detail",
+    1.24
+   ],
+   [
+    "B1 자료 4/15 · retail-kit",
+    1.25
+   ],
+   [
+    "B1 자료 5/15 · retail-market",
+    1.27
+   ],
+   [
+    "B1 자료 6/15 · tools26",
+    1.57
+   ],
+   [
+    "B1 자료 7/15 · facility_up",
+    1.88
+   ],
+   [
+    "B1 자료 8/15 · boards26",
+    2.18
+   ],
+   [
+    "B1 자료 9/15 · facility26",
+    2.48
+   ],
+   [
+    "B1 자료 10/15 · people-food",
+    2.78
+   ],
+   [
+    "B1 자료 11/15 · people-B1",
+    3.03
+   ],
+   [
+    "B1 자료 12/15 · people-herd",
+    3.11
+   ],
+   [
+    "B1 자료 13/15 · people-touch-B1",
+    3.12
+   ],
+   [
+    "B1 자료 14/15 · restroom33",
+    3.14
+   ],
+   [
+    "B1 자료 15/15 · floorperf37",
+    3.16
+   ],
+   [
+    "진열과 그림 준비",
+    3.72
+   ],
+   [
+    "층 모형 조립",
+    3.82
+   ]
+  ],
+  "files": 71,
+  "kb": 13161,
+  "res": [
+   [
+    "asset-9f7f3b32cae0cd.webp",
+    676,
+    -923,
+    -906
+   ],
+   [
+    "market-food.js",
+    810,
+    528,
+    540
+   ],
+   [
+    "market.js",
+    4296,
+    562,
+    601
+   ],
+   [
+    "market-detail.js",
+    62,
+    884,
+    888
+   ],
+   [
+    "retail-kit.js",
+    19,
+    1243,
+    1248
+   ],
+   [
+    "retail-market.js",
+    55,
+    1254,
+    1259
+   ],
+   [
+    "tools26.js",
+    66,
+    1271,
+    1273
+   ],
+   [
+    "facility_up.js",
+    61,
+    1573,
+    1577
+   ],
+   [
+    "boards26.js",
+    9,
+    1876,
+    1886
+   ],
+   [
+    "facility26.js",
+    118,
+    2178,
+    2182
+   ],
+   [
+    "people-food.js",
+    300,
+    2480,
+    2484
+   ],
+   [
+    "people-B1.js",
+    164,
+    2784,
+    2790
+   ],
+   [
+    "people-herd.js",
+    491,
+    3033,
+    3037
+   ],
+   [
+    "people-touch-B1.js",
+    228,
+    3110,
+    3112
+   ],
+   [
+    "restroom33.js",
+    66,
+    3123,
+    3127
+   ],
+   [
+    "floorperf37.js",
+    25,
+    3143,
+    3146
+   ],
+   [
+    "B1.json",
+    15,
+    3185,
+    3188
+   ],
+   [
+    "r19-VM-0.js",
+    441,
+    3722,
+    3725
+   ],
+   [
+    "r19-B1-0.js",
+    653,
+    3759,
+    3761
+   ],
+   [
+    "r19-B1-1.js",
+    150,
+    3806,
+    3808
+   ],
+   [
+    "P04.jpg",
+    87,
+    3962,
+    3968
+   ],
+   [
+    "P05.jpg",
+    81,
+    3962,
+    3969
+   ],
+   [
+    "P14.jpg",
+    83,
+    3963,
+    3968
+   ],
+   [
+    "P06.jpg",
+    91,
+    3963,
+    3969
+   ],
+   [
+    "P13.jpg",
+    81,
+    3963,
+    3970
+   ],
+   [
+    "%EC%83%81%ED%92%88%EB%AC%B6%EC%9D%8C.json",
+    20,
+    3976,
+    3979
+   ],
+   [
+    "S01.jpg",
+    52,
+    3980,
+    3985
+   ],
+   [
+    "S05.jpg",
+    41,
+    3980,
+    3985
+   ],
+   [
+    "S03.jpg",
+    31,
+    3980,
+    3985
+   ],
+   [
+    "S02.jpg",
+    48,
+    3980,
+    3985
+   ],
+   [
+    "S04.jpg",
+    23,
+    3980,
+    3986
+   ],
+   [
+    "S10.jpg",
+    43,
+    3980,
+    3987
+   ],
+   [
+    "S11.jpg",
+    37,
+    3980,
+    3989
+   ],
+   [
+    "M01.jpg",
+    205,
+    3980,
+    3990
+   ],
+   [
+    "M02.jpg",
+    235,
+    3980,
+    3990
+   ],
+   [
+    "%EC%83%81%ED%92%88%EB%AC%B6%EC%9D%8C_1.webp",
+    238,
+    4005,
+    4008
+   ],
+   [
+    "%EC%83%81%ED%92%88%EB%AC%B6%EC%9D%8C_2.webp",
+    257,
+    4071,
+    4078
+   ],
+   [
+    "%EC%83%81%ED%92%88%EB%AC%B6%EC%9D%8C_3.webp",
+    238,
+    4159,
+    4162
+   ],
+   [
+    "%EC%83%81%ED%92%88%EB%AC%B6%EC%9D%8C_4.webp",
+    300,
+    4212,
+    4216
+   ],
+   [
+    "%EC%83%81%ED%92%88%EB%AC%B6%EC%9D%8C_5.webp",
+    272,
+    4273,
+    4278
+   ],
+   [
+    "%EC%83%81%ED%92%88%EB%AC%B6%EC%9D%8C_6.webp",
+    17,
+    4331,
+    4333
+   ],
+   [
+    "stock1-4e706b3ce805.webp",
+    282,
+    4352,
+    4355
+   ],
+   [
+    "stock2-5c8dc7e64b34.webp",
+    272,
+    4376,
+    4379
+   ],
+   [
+    "stock3-df5c15f19bbc.webp",
+    204,
+    4399,
+    4403
+   ],
+   [
+    "N1.webp",
+    35,
+    4840,
+    4849
+   ],
+   [
+    "N3.webp",
+    39,
+    4840,
+    4846
+   ],
+   [
+    "N2.webp",
+    37,
+    4840,
+    4846
+   ],
+   [
+    "N4.webp",
+    39,
+    4840,
+    4849
+   ],
+   [
+    "N5.webp",
+    50,
+    4840,
+    4849
+   ],
+   [
+    "N6.webp",
+    27,
+    4840,
+    4849
+   ],
+   [
+    "N7.webp",
+    45,
+    4840,
+    4850
+   ],
+   [
+    "N8.webp",
+    68,
+    4840,
+    4850
+   ],
+   [
+    "K2.webp",
+    29,
+    4840,
+    4853
+   ],
+   [
+    "K1.webp",
+    50,
+    4840,
+    4853
+   ],
+   [
+    "K3.webp",
+    38,
+    4840,
+    4854
+   ],
+   [
+    "K4.webp",
+    50,
+    4840,
+    4858
+   ],
+   [
+    "K5.webp",
+    51,
+    4841,
+    4861
+   ],
+   [
+    "K7.webp",
+    37,
+    4841,
+    4865
+   ],
+   [
+    "K6.webp",
+    53,
+    4841,
+    4862
+   ],
+   [
+    "K8.webp",
+    32,
+    4841,
+    4866
+   ],
+   [
+    "K9.webp",
+    31,
+    4841,
+    4866
+   ],
+   [
+    "L1.webp",
+    42,
+    4841,
+    4867
+   ],
+   [
+    "L2.webp",
+    75,
+    4841,
+    4870
+   ],
+   [
+    "L3.webp",
+    69,
+    4841,
+    4870
+   ],
+   [
+    "L4.webp",
+    59,
+    4841,
+    4869
+   ],
+   [
+    "L6.webp",
+    47,
+    4841,
+    4870
+   ],
+   [
+    "L5.webp",
+    53,
+    4841,
+    4871
+   ],
+   [
+    "C1.webp",
+    29,
+    10117,
+    10123
+   ],
+   [
+    "C2.webp",
+    34,
+    10118,
+    10122
+   ],
+   [
+    "C3.webp",
+    24,
+    10118,
+    10122
+   ],
+   [
+    "B01.webp",
+    72,
+    10118,
+    10122
+   ]
+  ],
+  "top": [
+   [
+    "getImageData :0",
+    3.72
+   ],
+   [
+    "(idle) :0",
+    3.19
+   ],
+   [
+    "getProgramInfoLog :0",
+    1.56
+   ],
+   [
+    "(program) :0",
+    1.02
+   ],
+   [
+    "texSubImage2D :0",
+    0.96
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244",
+    0.53
+   ],
+   [
+    "(garbage collector) :0",
+    0.32
+   ],
+   [
+    "segments crowdperf34.js:139",
+    0.25
+   ],
+   [
+    "point wardrobe34-M.js:38",
+    0.19
+   ],
+   [
+    "putExtras wardrobe34-view.js:263",
+    0.19
+   ],
+   [
+    "computeVertexNormals index.html:168",
+    0.18
+   ],
+   [
+    "pack memory39.js:8",
+    0.17
+   ],
+   [
+    "has wardrobe34-M.js:141",
+    0.17
+   ],
+   [
+    "customBlock wardrobe34-view.js:293",
+    0.16
+   ],
+   [
+    "finish wardrobe34-M.js:106",
+    0.12
+   ],
+   [
+    " wardrobe34-W.js:29",
+    0.12
+   ],
+   [
+    " wardrobe34-M.js:68",
+    0.11
+   ],
+   [
+    "bufferData :0",
+    0.11
+   ],
+   [
+    "pt wardrobe34-W.js:16",
+    0.1
+   ],
+   [
+    "getParameter :0",
+    0.1
+   ],
+   [
+    "getX index.html:168",
+    0.09
+   ],
+   [
+    "fillRect :0",
+    0.09
+   ],
+   [
+    "restore :0",
+    0.08
+   ],
+   [
+    "literals memory39.js:13",
+    0.08
+   ],
+   [
+    "execute index.html:3038",
+    0.08
+   ]
+  ],
+  "stack": [
+   [
+    "getImageData :0 < test market-detail.js:28 < signs market-detail.js:15 < install market-detail.js:117 < (root) :0",
+    3.52
+   ],
+   [
+    "(idle) :0 < (root) :0",
+    3.19
+   ],
+   [
+    "getProgramInfoLog :0 < Ms index.html:168 < acquireProgram index.html:168 < Ut index.html:168 <  index.html:168",
+    1.54
+   ],
+   [
+    "(program) :0 < (root) :0",
+    1.02
+   ],
+   [
+    "texSubImage2D :0 < texSubImage2D index.html:168 < Q index.html:168 < Y index.html:168 < Ks.initTexture index.html:168",
+    0.93
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < shape crowdperf34.js:36 < plan crowdperf34.js:44 < update crowdperf34.js:106",
+    0.49
+   ],
+   [
+    "(garbage collector) :0 < (root) :0",
+    0.32
+   ],
+   [
+    "segments crowdperf34.js:139 < update crowdperf34.js:106 < add crowdperf34.js:396 < update wardrobe34-view.js:567 < update crowdperf34.js:400",
+    0.21
+   ],
+   [
+    "putExtras wardrobe34-view.js:263 < customBlock wardrobe34-view.js:293 < shape crowdperf34.js:36 < plan crowdperf34.js:44 < update crowdperf34.js:106",
+    0.18
+   ],
+   [
+    "computeVertexNormals index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < shape crowdperf34.js:36 < plan crowdperf34.js:44",
+    0.17
+   ],
+   [
+    "pack memory39.js:8 < keep memory39.js:58 <  memory39.js:70 < traverse index.html:168 < traverse index.html:168",
+    0.17
+   ],
+   [
+    "getImageData :0 < outlineOf market.js:2747 < fitOut market.js:807 < (root) :0",
+    0.17
+   ],
+   [
+    "customBlock wardrobe34-view.js:293 < shape crowdperf34.js:36 < plan crowdperf34.js:44 < update crowdperf34.js:106 < add crowdperf34.js:396",
+    0.15
+   ],
+   [
+    "has wardrobe34-M.js:141 < pattern wardrobe34-M.js:181 <  wardrobe34-M.js:68 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66",
+    0.13
+   ],
+   [
+    "finish wardrobe34-M.js:106 < generate wardrobe34-M.js:772 <  wardrobe34-M.js:921 < assemble wardrobe34-M.js:916 < fabric wardrobe34-collections.js:56",
+    0.12
+   ],
+   [
+    "getParameter :0 < attach floorperf37.js:295 <  index.html:4296 < (root) :0",
+    0.09
+   ],
+   [
+    "getX index.html:168 < fromBufferAttribute index.html:168 < computeVertexNormals index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293",
+    0.09
+   ],
+   [
+    "fillRect :0 < block market.js:2823 < motif market.js:3072 < decorate market.js:2819 < recipe market.js:2787",
+    0.08
+   ],
+   [
+    "literals memory39.js:13 < pack memory39.js:8 < keep memory39.js:58 <  memory39.js:70 < traverse index.html:168",
+    0.08
+   ],
+   [
+    "execute index.html:3038 <  index.html:3074 < (root) :0",
+    0.08
+   ],
+   [
+    "meshData wardrobe34-view.js:285 < customBlock wardrobe34-view.js:293 < shape crowdperf34.js:36 < plan crowdperf34.js:44 < update crowdperf34.js:106",
+    0.07
+   ],
+   [
+    " wardrobe34-collections.js:78 <  wardrobe34-collections.js:77 < fabric wardrobe34-collections.js:56 < shape crowdperf34.js:36 < plan crowdperf34.js:44",
+    0.07
+   ],
+   [
+    "point wardrobe34-M.js:38 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66 < upper wardrobe34-M.js:140 < generate wardrobe34-M.js:772",
+    0.07
+   ],
+   [
+    " wardrobe34-M.js:68 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66 < upper wardrobe34-M.js:140 < generate wardrobe34-M.js:772",
+    0.06
+   ],
+   [
+    "flush39 market.js:4561 < end market.js:4604 <  market.js:6613 < view market.js:6582 < u.view market-detail.js:111",
+    0.06
+   ],
+   [
+    "bufferData :0 <  index.html:168 < update index.html:168 < update index.html:168 < update index.html:168",
+    0.06
+   ],
+   [
+    " wardrobe34-collections.js:81 < fabric wardrobe34-collections.js:56 < shape crowdperf34.js:36 < plan crowdperf34.js:44 < update crowdperf34.js:106",
+    0.06
+   ],
+   [
+    "getY index.html:168 < fromBufferAttribute index.html:168 < computeVertexNormals index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293",
+    0.06
+   ],
+   [
+    "bufferData :0 <  index.html:168 < update index.html:168 < setup index.html:168 < Ks.renderBufferDirect index.html:168",
+    0.05
+   ],
+   [
+    "hair wardrobe34-W.js:465 < model wardrobe34-W.js:525 < ensemble wardrobe34-W.js:590 < fabric wardrobe34-collections.js:56 < shape crowdperf34.js:36",
+    0.05
+   ],
+   [
+    "point wardrobe34-M.js:38 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66 < bottom wardrobe34-M.js:340 < generate wardrobe34-M.js:772",
+    0.05
+   ],
+   [
+    "restore :0 < slot market.js:2692 < fitOut market.js:807 < (root) :0",
+    0.05
+   ],
+   [
+    "getZ index.html:168 < fromBufferAttribute index.html:168 < computeVertexNormals index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293",
+    0.05
+   ],
+   [
+    "segments crowdperf34.js:139 < update crowdperf34.js:358 < update crowdperf34.js:400 < batch.update wardrobe34-view.js:672 < update shared37.js:28",
+    0.05
+   ],
+   [
+    " wardrobe34-collections.js:77 < fabric wardrobe34-collections.js:56 < shape crowdperf34.js:36 < plan crowdperf34.js:44 < update crowdperf34.js:106",
+    0.05
+   ],
+   [
+    "warp wardrobe34-M.js:199 <  wardrobe34-M.js:68 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66 < upper wardrobe34-M.js:140",
+    0.04
+   ],
+   [
+    "done market.js:4617 < emit market.js:6509 < stream market.js:6548 < view market.js:6582 < u.view market-detail.js:111",
+    0.04
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567",
+    0.04
+   ],
+   [
+    "write crowdperf34.js:87 < plan crowdperf34.js:44 < update crowdperf34.js:106 < add crowdperf34.js:396 < update wardrobe34-view.js:567",
+    0.03
+   ],
+   [
+    "clip crowdperf34.js:310 < update crowdperf34.js:358 < update crowdperf34.js:400 < batch.update wardrobe34-view.js:672 < update shared37.js:28",
+    0.03
+   ],
+   [
+    "inside people6.js:5273 < buildNav people6.js:5281 < simulation people6.js:6262 <  people6.js:7760 < (root) :0",
+    0.03
+   ],
+   [
+    "fromBufferAttribute index.html:168 < computeVertexNormals index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < shape crowdperf34.js:36",
+    0.03
+   ],
+   [
+    "pt wardrobe34-W.js:16 <  wardrobe34-W.js:29 <  wardrobe34-W.js:29 < lathe wardrobe34-W.js:28 < sleeve wardrobe34-W.js:198",
+    0.03
+   ],
+   [
+    "texSubImage2D :0 < texSubImage2D index.html:168 < Q index.html:168 < Y index.html:168 < Rr index.html:168",
+    0.03
+   ],
+   [
+    "restore :0 < slot market.js:2692 < tile market.js:4445 < fitOut market.js:807 < (root) :0",
+    0.03
+   ],
+   [
+    " wardrobe34-W.js:94 <  wardrobe34-W.js:29 <  wardrobe34-W.js:29 < lathe wardrobe34-W.js:28 < upper wardrobe34-W.js:68",
+    0.03
+   ],
+   [
+    "buildNav people6.js:5281 < simulation people6.js:6262 <  people6.js:7760 < (root) :0",
+    0.03
+   ],
+   [
+    "shape crowdperf34.js:36 < plan crowdperf34.js:44 < update crowdperf34.js:106 < add crowdperf34.js:396 < update wardrobe34-view.js:567",
+    0.03
+   ],
+   [
+    " wardrobe34-M.js:68 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66 < bottom wardrobe34-M.js:340 < generate wardrobe34-M.js:772",
+    0.03
+   ],
+   [
+    "unpack market-food.js:58 <  market-food.js:63 < (root) :0",
+    0.03
+   ],
+   [
+    "inside :5273 < privyAt :5367 <  people6.js:5951 < createParty29 people6.js:5926 < simulation people6.js:6262",
+    0.03
+   ],
+   [
+    "grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66 < upper wardrobe34-M.js:140 < generate wardrobe34-M.js:772 <  wardrobe34-M.js:921",
+    0.03
+   ],
+   [
+    "fill people6.js:4629 < unpack people6.js:1848 < (root) :0",
+    0.03
+   ],
+   [
+    "getImageData :0 < wideLogo market.js:4451 < fitOut market.js:807 < (root) :0",
+    0.03
+   ],
+   [
+    "pt wardrobe34-W.js:16 <  wardrobe34-W.js:29 <  wardrobe34-W.js:29 < lathe wardrobe34-W.js:28 < upper wardrobe34-W.js:68",
+    0.03
+   ],
+   [
+    "Ti index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < shape crowdperf34.js:36 < plan crowdperf34.js:44",
+    0.02
+   ],
+   [
+    "Si index.html:168 < setIndex index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < shape crowdperf34.js:36",
+    0.02
+   ],
+   [
+    "bufferSubData :0 <  index.html:168 < update index.html:168 < setup index.html:168 < Ks.renderBufferDirect index.html:168",
+    0.02
+   ],
+   [
+    "fitOut market.js:807 < (root) :0",
+    0.02
+   ],
+   [
+    "simulation people6.js:6262 <  people6.js:7760 < (root) :0",
+    0.02
+   ],
+   [
+    "point wardrobe34-M.js:38 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66 < shoes wardrobe34-M.js:406 < generate wardrobe34-M.js:772",
+    0.02
+   ],
+   [
+    "pack market.js:3669 < addZone market.js:3857 <  market.js:4178 < createDisplays market.js:2772 < (root) :0",
+    0.02
+   ],
+   [
+    "outlineOf market.js:2747 < fitOut market.js:807 < (root) :0",
+    0.02
+   ],
+   [
+    "tint wardrobe34-M.js:13 <  wardrobe34-M.js:68 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66 < upper wardrobe34-M.js:140",
+    0.02
+   ],
+   [
+    " market-food.js:63 < (root) :0",
+    0.02
+   ],
+   [
+    "has wardrobe34-M.js:141 < g.rings.cap wardrobe34-M.js:317 <  wardrobe34-M.js:68 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66",
+    0.02
+   ],
+   [
+    "has wardrobe34-M.js:141 < warp wardrobe34-M.js:199 <  wardrobe34-M.js:68 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66",
+    0.02
+   ],
+   [
+    "warp wardrobe34-M.js:373 <  wardrobe34-M.js:68 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66 < bottom wardrobe34-M.js:340",
+    0.02
+   ],
+   [
+    "unpack people6.js:5075 < fill people6.js:5084 < unpack people6.js:1848 < (root) :0",
+    0.02
+   ],
+   [
+    "normalizeNormals index.html:168 < computeVertexNormals index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < shape crowdperf34.js:36",
+    0.02
+   ]
+  ],
+  "incl": [
+   [
+    "(root) :0",
+    17.19
+   ],
+   [
+    " index.html:4296",
+    6.3
+   ],
+   [
+    "B.render floorperf37.js:462",
+    5.88
+   ],
+   [
+    "render market.js:309",
+    5.88
+   ],
+   [
+    "paint day33Scene.js:213",
+    4.67
+   ],
+   [
+    "life.paint people6.js:7969",
+    4.45
+   ],
+   [
+    "e.paint crowdperf34.js:14",
+    4.45
+   ],
+   [
+    "paint people6.js:7797",
+    4.45
+   ],
+   [
+    "batch.update wardrobe34-view.js:672",
+    3.89
+   ],
+   [
+    "update shared37.js:28",
+    3.89
+   ],
+   [
+    "update crowdperf34.js:400",
+    3.83
+   ],
+   [
+    "update wardrobe34-view.js:567",
+    3.73
+   ],
+   [
+    "batch.update restroom33.js:1422",
+    3.73
+   ],
+   [
+    "batch.update moments17.js:1161",
+    3.72
+   ],
+   [
+    "batch.update motions30.js:5409",
+    3.72
+   ],
+   [
+    "getImageData :0",
+    3.72
+   ],
+   [
+    "add crowdperf34.js:396",
+    3.55
+   ],
+   [
+    "update crowdperf34.js:106",
+    3.55
+   ],
+   [
+    "install market-detail.js:117",
+    3.54
+   ],
+   [
+    "signs market-detail.js:15",
+    3.52
+   ],
+   [
+    "test market-detail.js:28",
+    3.52
+   ],
+   [
+    "plan crowdperf34.js:44",
+    3.32
+   ],
+   [
+    "shape crowdperf34.js:36",
+    3.28
+   ],
+   [
+    "(idle) :0",
+    3.19
+   ],
+   [
+    "fabric wardrobe34-collections.js:56",
+    1.94
+   ],
+   [
+    "R.render floorperf37.js:467",
+    1.8
+   ],
+   [
+    "Ks.render index.html:168",
+    1.8
+   ],
+   [
+    " index.html:168",
+    1.79
+   ],
+   [
+    "Dt index.html:168",
+    1.72
+   ],
+   [
+    "Nt index.html:168",
+    1.72
+   ],
+   [
+    "zt index.html:168",
+    1.72
+   ],
+   [
+    "R.renderBufferDirect floorperf37.js:477",
+    1.72
+   ],
+   [
+    "Ks.renderBufferDirect index.html:168",
+    1.72
+   ],
+   [
+    "Ut index.html:168",
+    1.6
+   ],
+   [
+    "acquireProgram index.html:168",
+    1.59
+   ],
+   [
+    "Ms index.html:168",
+    1.59
+   ],
+   [
+    "getProgramInfoLog :0",
+    1.56
+   ],
+   [
+    "customBlock wardrobe34-view.js:293",
+    1.47
+   ],
+   [
+    "paint season38.js:151",
+    1.12
+   ],
+   [
+    "paint index.html:2050",
+    1.12
+   ],
+   [
+    "assemble wardrobe34-M.js:916",
+    1.07
+   ],
+   [
+    " wardrobe34-M.js:921",
+    1.07
+   ],
+   [
+    "generate wardrobe34-M.js:772",
+    1.07
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244",
+    1.03
+   ],
+   [
+    "(program) :0",
+    1.02
+   ],
+   [
+    "Q index.html:168",
+    0.96
+   ],
+   [
+    "Y index.html:168",
+    0.96
+   ],
+   [
+    "texSubImage2D index.html:168",
+    0.96
+   ],
+   [
+    "texSubImage2D :0",
+    0.96
+   ],
+   [
+    "stage index.html:2885",
+    0.93
+   ],
+   [
+    "Ks.initTexture index.html:168",
+    0.93
+   ],
+   [
+    "grid wardrobe34-M.js:56",
+    0.86
+   ],
+   [
+    "rings wardrobe34-M.js:66",
+    0.72
+   ],
+   [
+    "ensemble wardrobe34-W.js:590",
+    0.58
+   ],
+   [
+    "model wardrobe34-W.js:525",
+    0.57
+   ],
+   [
+    "upper wardrobe34-M.js:140",
+    0.55
+   ],
+   [
+    "fitOut market.js:807",
+    0.5
+   ],
+   [
+    " wardrobe34-M.js:68",
+    0.48
+   ],
+   [
+    "computeVertexNormals index.html:168",
+    0.43
+   ],
+   [
+    " wardrobe34-W.js:29",
+    0.36
+   ],
+   [
+    "lathe wardrobe34-W.js:28",
+    0.36
+   ],
+   [
+    "init market.js:653",
+    0.34
+   ],
+   [
+    "(garbage collector) :0",
+    0.32
+   ],
+   [
+    " people6.js:7760",
+    0.32
+   ],
+   [
+    "camera market.js:189",
+    0.31
+   ],
+   [
+    "u.view market-detail.js:111",
+    0.3
+   ],
+   [
+    "view market.js:6582",
+    0.3
+   ],
+   [
+    "traverse index.html:168",
+    0.28
+   ],
+   [
+    "simulation people6.js:6262",
+    0.27
+   ],
+   [
+    "keep memory39.js:58",
+    0.26
+   ],
+   [
+    "compact memory39.js:54",
+    0.26
+   ],
+   [
+    " memory39.js:70",
+    0.26
+   ],
+   [
+    "segments crowdperf34.js:139",
+    0.25
+   ],
+   [
+    "pack memory39.js:8",
+    0.25
+   ],
+   [
+    "createDisplays market.js:2772",
+    0.25
+   ],
+   [
+    "fromBufferAttribute index.html:168",
+    0.23
+   ],
+   [
+    "upper wardrobe34-W.js:68",
+    0.23
+   ],
+   [
+    "point wardrobe34-M.js:38",
+    0.22
+   ],
+   [
+    "stream market.js:6548",
+    0.2
+   ],
+   [
+    "emit market.js:6509",
+    0.2
+   ],
+   [
+    "bottom wardrobe34-M.js:340",
+    0.19
+   ],
+   [
+    "tick index.html:4443",
+    0.19
+   ],
+   [
+    "putExtras wardrobe34-view.js:263",
+    0.19
+   ],
+   [
+    "drawB5 index.html:4427",
+    0.19
+   ],
+   [
+    "outlineOf market.js:2747",
+    0.19
+   ],
+   [
+    "pattern wardrobe34-M.js:181",
+    0.17
+   ],
+   [
+    "has wardrobe34-M.js:141",
+    0.17
+   ],
+   [
+    "added wardrobe34-view.js:474",
+    0.17
+   ],
+   [
+    "upload wardrobe34-view.js:483",
+    0.17
+   ],
+   [
+    "update index.html:168",
+    0.15
+   ]
+  ]
+ }
+}
