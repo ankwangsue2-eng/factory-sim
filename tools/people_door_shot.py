@@ -1,11 +1,11 @@
 """문을 여닫는 순간을 연속으로 찍음: python3 tools/people_door_shot.py <나올 폴더> <층> "<이름>:<문 이름이나 card>:<꺾음>:<높이각>:<화면 높이>:<a|b|c>,..." [포트 8977]
-  a = 자동문이 막 열릴 때부터 0.3초마다 6장 · d = 같은 때부터 0.5초마다 9장(열림→지나감→닫힘) · b = 직원이 카드문 앞에 섰을 때부터 0.6초마다 9장 · c = 카드문이 다 열린 때부터 0.6초마다 9장. 크롬은 CHROME_EXE, 문 이름은 lab/people/floors/<층>.json 의 F.doors[].live(없으면 번호)"""
+  a = 자동문이 막 열릴 때부터 0.3초마다 6장 · d = 같은 때부터 0.5초마다 9장 · e = 0.5초마다 5장(열림→지나감) 뒤 사람이 다 지나가면 닫히는 4장 · b = 직원이 카드문 앞에 섰을 때부터 0.6초마다 9장 · c = 카드문이 다 열린 때부터 0.6초마다 9장. 크롬은 CHROME_EXE, 문 이름은 lab/people/floors/<층>.json 의 F.doors[].live(없으면 번호)"""
 import sys,time,os,io,json,math
 from PIL import Image
 from playwright.sync_api import sync_playwright
 out,fl,jobs=sys.argv[1:4];port=sys.argv[4] if len(sys.argv)>4 else '8977';os.makedirs(out,exist_ok=True);bad=[]
 DO=json.load(open(os.path.join(os.path.dirname(__file__),'../lab/people/floors/'+fl+'.json')))['F']['doors']
-C={'a':'q.goal&&q.v>0&&q.v<.2','d':'q.goal&&q.v>0&&q.v<.2','b':"q.user&&q.user.state==='xWay'&&q.user.hands7&&q.user.slide7!==true",'c':"q.user&&q.th.some(v=>v>1.5)&&q.user.state==='xWay'"}
+C={'a':'q.goal&&q.v>0&&q.v<.2','d':'q.goal&&q.v>0&&q.v<.2','e':'q.goal&&q.v>0&&q.v<.2','b':"q.user&&q.user.state==='xWay'&&q.user.hands7&&q.user.slide7!==true",'c':"q.user&&q.th.some(v=>v>1.5)&&q.user.state==='xWay'"}
 P=lambda *a:print(*a,flush=True)
 JS='''()=>{window.E7=()=>People6.live;paused=true;window.step7=dt=>{for(let t=0;t<dt-1e-6;t+=.05)Life20.advance(Math.min(.05,dt-t))};
 window.look7=(x,z,a,e,h)=>{const q=readPose();q[0]=x;q[2]=z;q[3]=a;q[4]=e;q[5]=h;finishInertia();armed=false;view=-2;setPose(q);dirty=true};
@@ -22,13 +22,17 @@ with sync_playwright() as w:
   for j in jobs.split(','):
     n,i,off,el,h,c=j.split(':');i=next(q['i'] for q in DO if i in(q['kind'],q.get('live'),str(q['i'])));r=p.evaluate('a=>way7(...a)',[i,C[c]]);P(n,r)
     if not r:bad.append(n);continue
-    x,z,N,_=r;p.evaluate('a=>look7(...a)',[x,z,math.atan2(N[0],N[1])+float(off),float(el),float(h)]);m=6 if c=='a' else 9;dt7=.3 if c=='a' else .5 if c=='d' else .6;S=Image.new('RGB',(1500,500*(m//3)))
+    x,z,N,_=r;p.evaluate('a=>look7(...a)',[x,z,math.atan2(N[0],N[1])+float(off),float(el),float(h)]);m=6 if c=='a' else 9;dt7=.3 if c=='a' else .5 if c in 'de' else .6;S=Image.new('RGB',(1500,500*(m//3)))
     seen=0
     for k in range(m):
       p.evaluate('()=>{dirty=true}');p.wait_for_timeout(500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(250);S.paste(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB').resize((500,500)),(k%3*500,k//3*500))
       P('  ',k,p.evaluate('()=>{const q=Q7,w=E7().sim.ways;const a=window.U7??=q.user;return [a&&[((a.rx-q.x)*q.u[0]+(a.ry-q.z)*q.u[1]).toFixed(2),((a.rx-q.x)*q.n[0]+(a.ry-q.z)*q.n[1]).toFixed(2),a.state],q.v.toFixed(2),q.th.map(v=>+v.toFixed(2)),E7().sim.clock.toFixed(1)]}'))
       seen=max(seen,p.evaluate('()=>E7().sim.ways.view?.shows(Q7)??-1'))
-      p.evaluate('d=>step7(d)',dt7)
+      if c=='e' and k>=4:
+        # 닫힘까지: 다섯 장 뒤에는 문 가까이(1.1 m) 그려진 몸이 없어질 때까지 흘려보내고(길어야 25초), 뒤에 오는 사람 때문에 다시 열리지 않게 감지만 꺼 둔 채 닫히는 것을 찍음(사람이 문턱에 오면 엔진이 스스로 다시 엶)
+        if k==4:p.evaluate('''()=>{const q=Q7,S=E7().sim,near=()=>S.active.some(a=>a.f===q.f&&Math.abs((a.rx-q.x)*q.n[0]+(a.ry-q.z)*q.n[1])<1.1&&Math.abs((a.rx-q.x)*q.u[0]+(a.ry-q.z)*q.u[1])<q.w/2+.4);for(let t=0;t<500&&near();t++)Life20.advance(.05);window.shut7=()=>{if(!near()){q.seen=-99;q.goal=0;q.goalT=0}}}''')
+        p.evaluate('''d=>{for(let t=0;t<d-1e-6;t+=.05){shut7();Life20.advance(.05)}}''',.45)
+      else:p.evaluate('d=>step7(d)',dt7)
     S.save(f'{out}/{fl}_문_{n}.jpg',quality=86)
     if seen<1:bad.append(n+' 화면에서 안 열림')
   b.close()

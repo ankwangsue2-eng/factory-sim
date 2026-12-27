@@ -2,7 +2,7 @@
 """중정 둘레 가구 검사 ①: 층을 진짜로 열어 중정 선(유리·난간·벽) 둘레 1.6 m 안에 그려지는 것을 덩어리(이어진 세모)마다 바닥 모양으로 뽑고,
 12시(북쪽) 두 모서리를 가까이 찍음. 판정은 node tools/court_furn_check.js <폴더>.  직원용 컴퓨터(tools/look.sh)에서 돌림.
   python3 tools/court_dump.py <나올 폴더> <층…>        SHOT=0 이면 사진 안 찍음, DUMP=0 이면 사진만, BOX=x0,y0,x1,y1 LOW=5 이면 그 네모 안(바닥 아래 5 m 까지)을 뽑음
-  결과 <층>.json = {lv, line:[[x,y]…](그 층 중정 선), mesh:[이름…], part:[[물건, 벌, 세모 수, 아래, 위, 선에서 가장 안(-)·밖(+), 1.2 m 아래만 본 안·밖, 바닥 모양 x,y…]…]}
+  결과 <층>.json = {lv, line:[[x,y]…](그 층 중정 선), mesh:[이름…], seat:[[x,y,방향,종류,바깥]…](카페 의자 자리표), part:[[물건, 벌, 세모 수, 아래, 위, 선에서 가장 안(-)·밖(+), 1.2 m 아래만 본 안·밖, 바닥 모양 x,y…]…]}
   <층>_모서리.jpg = 왼쪽(서) 위에서·비스듬히 | 오른쪽(동) 위에서·비스듬히"""
 import sys,json,os,io,time
 from PIL import Image
@@ -52,7 +52,9 @@ JS=r'''async ([key,BOX,LOW])=>{const T=THREE,q=window.B5,f=parseInt(key),lv=JYP_
    for(const t of g)for(let d=0;d<3;d++){const x=L[t*9+d*3],y=L[t*9+d*3+2],z=L[t*9+d*3+1]-lv;lo=Math.min(lo,z);hi=Math.max(hi,z);const s=Math.round(x*200)+','+Math.round(y*200)+(z<1.2?'a':'b');if(seen.has(s))continue;seen.add(s);const dd=dist(x,y);d0=Math.min(d0,dd);d1=Math.max(d1,dd);if(z<1.2){e0=Math.min(e0,dd);e1=Math.max(e1,dd)}P.push([x,y])}
    const H=P.length>2?hull(P):P
    part.push([m,k,g.length,r3(lo),r3(hi),r3(d0),r3(d1),e0>1e8?null:r3(e0),e1<-1e8?null:r3(e1),...H.flatMap(p=>[r3(p[0]),r3(p[1])])])}}
- return {key,lv,line:line.map(p=>[r3(p[0]),r3(p[1])]),mesh,part,tri:have.size,scenes:scenes.map(s=>s.name||s.uuid.slice(0,6))}}'''
+ // seat = 게임이 카페 의자를 놓을 때 적어 둔 자리표(commons.js addSeat): [x, y, 앉은 사람이 보는 쪽(라디안), 종류, 바깥인가] — tools/court_chair_gap.js 가 씀
+ const seat=(q.C?.cafeSeats||[]).filter(v=>v.floor===f).map(v=>[r3(v.x),r3(v.y),r3(v.heading),v.type,v.outdoor?1:0])
+ return {key,lv,line:line.map(p=>[r3(p[0]),r3(p[1])]),mesh,part,seat,tri:have.size,scenes:scenes.map(s=>s.name||s.uuid.slice(0,6))}}'''
 SET="a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}"
 # 모서리 사진 자리 [x(평면), y(평면), 방향, 내려보는 각, 넓이]
 CORNER=[[22.2,58.6,0,1.45,9],[22.6,58.2,.7,.75,8],[57.8,58.6,0,1.45,9],[57.4,58.2,-.7,.75,8]]
