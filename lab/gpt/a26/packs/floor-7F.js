@@ -3494,6 +3494,11 @@ function kitchen26(T,parent,entries,F){
      block((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2,w,Math.max(.005,b[1]-a[1]),d,c,fx,false,b[0]-a[0],b[2]-a[2])
     }
     const hw=.300,hh=hw*829/622,tw=hw+edge+.002,th=hh+edge+.002;
+    const specials40=globalThis.SeasonStore40?.sheet(root)
+    if(specials40){
+     const [,height,off]=ray(0,th+.057,.026)
+     specials40.card([4,2,7,6,4,2,4,6,7,2][j],ox+S*off,height,oz+B*off,.518,az+turn*rad,-pitch*rad)
+    }
     const wood4=[2,4,5,7,8,10].includes(i),fx=wood4?-1:-2,bg=i===3||i===9?0x211c19:0x48362b;
     // A recessed 600 by 799.7 mm visible area. The bevel never reaches over the artwork.
     plank(0,0,-.029,tw*2,th*2,.047,bg);
@@ -3662,6 +3667,10 @@ function kitchen26(T,parent,entries,F){
 
 
  U.menus4=menuBoards4();
+ if(globalThis.SeasonStore40){
+  const page40=globalThis.SeasonStore40.sheet(root)
+  page40.build();U.cleanup.push({dispose:page40.release})
+ }
  U.food26=kitchen26(T,root,p.items,7);U.cleanup.push(U.food26);
  for(const station of U.food26.stats.hoods)U.bounds[station.code]=station.bounds;
  log.inactiveHoods=[398,486];log.rows=p.items.length;

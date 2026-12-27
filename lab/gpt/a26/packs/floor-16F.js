@@ -718,6 +718,11 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  }
  function counter(o){
   let i=o.index,[x,y]=o.center,[w,d,z]=o.size
+  if(i===84&&globalThis.SeasonStore40){
+   const prints=globalThis.SeasonStore40.sheet(root)
+   prints.card(3,x,h+.505,-y+d*.5+.017,Math.min(1,w*.82),0)
+   prints.serve(x+w*.5-.14,h+1.05,-y+.008)
+  }
   if(i===44){
    // Continuous L-edge. The bin is concealed in the corner and does not extend to the service aisle.
    frame(x,y)
@@ -773,6 +778,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
     const lines=s?['등심 스테이크 코스  65,000', '도미 구이  38,000','버섯 크림 파스타  27,000','계절 샐러드  18,000']:['레몬 칵테일  16,000','무알코올 모히토  12,000','감자튀김  9,000','새우튀김  15,000']
     for(let j=0;j<4;j++)plaque(lines[j],0,-(s?w:d)/2-.008,.493-.083*j,Math.min(.55,(s?d:w)-.05),.064,'#FAE4AD',ink)
    }
+   globalThis.SeasonStore40?.sheet(root).card(s?7:3,x+(s?w*.5+.023:0),h+(globalThis.Dining40 ? .848 : .383),-y+(s?0:d*.5+.023),min(.78,(s?d:w)*.77),s?PI/2:0)
    pos(0,.054,1.1,.94,PI);plaque('안내 · 계산',0,-(s?w:d)/2-.006,s?.777:.62,.408,.136) // 바: 위 'TEA / DESSERT' 판과 안 겹치게 아래로
   }
  }
@@ -3765,6 +3771,10 @@ let root=makePerson(level)
   }
   camera25=camera;span25=span;drawPeople(service.minute*60,true);batch05()
  }
+ globalThis.SeasonStore40?.sheet(root).build()
+ // Keep the native disposer intact for Same35's close-range batching edit.
+ const release16Season40=dispose
+ dispose=function(){globalThis.SeasonStore40?.free(root);return release16Season40.apply(this,arguments)}
  function dispose(){restore05();sheet05?.geometry.dispose();sheet05?.removeFromParent();sheet05=null;portraitsClosed04=true;if(C.low25)for(let o of C.low25)o.visible=true;C.low25=null;for(let o of pool25.values())free25(o);pool25.clear();(soft25.geometry===nearSoft25?farSoft25:nearSoft25).dispose();for(let [m,o]of lod)for(let g of o.meshes)if(m.geometry!==g)g.dispose()}
  info.exits=5;info.extinguishers=5;info.hydrants=3;info.shops=3;info.fixtures=stats.placed
  C.deck25={stats,stock,cafe,glasses25,setPortrait,hidePeople,view,dispose,setDoor,clock25,setAlarm,service,safetyLog,doors:doors25,reservePeople:true,crew04:Object.keys(staff04),portraitsReady:art04,slots:D.people,barOpenMinute:D.barOpenMinute}

@@ -3961,6 +3961,7 @@ vec3 wall24(float room,vec2 uv){
   batches[2].end();batches[4].end()
  }
  function free(){
+  globalThis.SeasonStore40?.free(scene)
   for(let k of ['pointerdown','pointerup'])R.domElement.removeEventListener(k,tap)
   scene.removeFromParent();for(let r of owned)r.dispose();cache.clear();shopCache23.clear();shops23.clear()
   if(window.Unit21===api)delete window.Unit21
@@ -4021,6 +4022,7 @@ vec3 wall24(float room,vec2 uv){
    free(){scene.removeFromParent();for(const r of owned)r.dispose()}}
  }
  if(!underground&&window.Shops26){const g=new T.Group();g.name='곡선 매장 가구';g.position.y=baseH;scene.add(g);for(const m of window.Shops26.body(T,g,'1F')?.made||[])owned.push(m.geometry,m.material)}
+ globalThis.SeasonStore40?.first(scene,D.objs,baseH)
  const api={shelves23:shops23,data:D,objects:furnById,scene,allGoods,doors:leaves,lift26(i,on){const d=leaves[i];if(!!d.lift26===on)return false;d.lift26=on;doorStamp++;return true},leaf26(i,pose){const d=leaves[i],o=objects.concat(site,motors).find(o=>o.key==='door'+i);if(!o)return null;part26=2;d.pose26=pose;try{start(4,3);o.draw();return done().parts}finally{part26=0;d.pose26=null}},ink26:{solid,blend},alerts,escTop,review:()=>({mapped:[...samples.keys()],used:[...seen],spatial:typeof spatialItems==='undefined'?[]:[...spatialItems],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get wallHeight(){return hWall},get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
  window.Unit21=api
  return api

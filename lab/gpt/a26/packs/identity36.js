@@ -37,7 +37,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
   const old=records.get(id)
   if(old){if(old.source!==source)throw Error('번호 충돌 '+old.source+' / '+source+' #'+id);return old}
   const look=W?.world.person(id,desc)
-  const p={id,source,party:Object.freeze([...party]),body:body||look?.몸,look,stature,visits:[],buys:[],bags:[],receipts:new Set(),at:null}
+  const p={id,source,party:Object.freeze([...party]),body:body||look?.몸,get look(){return W?.world.person(id)},stature,visits:[],buys:[],bags:[],receipts:new Set(),at:null}
   records.set(id,p)
   return p
  }
@@ -682,7 +682,14 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
   saved39.clear();parked.clear();rooms.clear()
  }
 
- const api={calendar,cars,jobs,reserve,onTrip,start,back,pulse,journey,collect,claimed,garage,add,tag,visit,sale,records,rooms,park,take,step,register,elapsed,sampleRoom,onboard,receipt,localTime,local,events,sources,forHour,
+ function dress40(){
+  if(!W?.world)return
+  for(const room of rooms.values())for(const r of room.people){
+   const a=r.actor
+   if(a?.look34)a.look34=W.actor40(a)
+  }
+ }
+ const api={dress40,calendar,cars,jobs,reserve,onTrip,start,back,pulse,journey,collect,claimed,garage,add,tag,visit,sale,records,rooms,park,take,step,register,elapsed,sampleRoom,onboard,receipt,localTime,local,events,sources,forHour,
   warm,revive,bridge,attachBatch,pairRooms,reset,side:(h,t)=>clock=>{h?.hands(clock);t?.advance(clock)},at,ledger,history,today,dayActor,pickList,choose,follow,stop,frame,dispose,connect,get selected(){return selected},get picked(){return picks.slice()}}
  return api
 }

@@ -14069,7 +14069,10 @@ function cafe12(C,opts={}){
   }
   function pickup26(x,y){ // 픽업대: 쟁반에 나갈 잔, 뚜껑·빨대·냅킨 통
    at(x,y,half,()=>{
-    box(-.1,-.03,1.02,.42,.3,.02,'#8C6A43');for(const a of [-1,1]){turned(-.1+a*.1,-.03,1.04,.036,.11,PORC26,10,.045);turned(-.1+a*.1,-.03,1.15,.047,.014,INK26,10)}
+    box(-.1,-.03,1.02,.42,.3,.02,'#8C6A43')
+    if(active&&C.scene&&globalThis.SeasonStore40){
+     for(const a of [-1,1])globalThis.SeasonStore40.sheet(C.scene).serve(x+.03,h+1.04,-y+.1-a*.1,half)
+    }else for(const a of [-1,1]){turned(-.1+a*.1,-.03,1.04,.036,.11,PORC26,10,.045);turned(-.1+a*.1,-.03,1.15,.047,.014,INK26,10)}
     for(let j=0;j<3;j++){box(.26,-.12+j*.12,1.02,.1,.1,.1,INK26);if(j<2)for(let q=0;q<5;q++)line(.23+q*.015,-.12+j*.12,1.08,.225+q*.017,-.12+j*.12,1.22,.007,j?'#F7F3EA':'#C98B3D');else box(.26,.12,1.12,.08,.08,.03,'#FFFFFF')}
    })
   }
@@ -14111,6 +14114,10 @@ function cafe12(C,opts={}){
   function menu(id,x,y,z,w,H,bg,ink,items,face='E'){
    dp.menus.push([id,x,y,z,w,H,face])
    const a=face11[face]
+   if(active&&C.scene&&face==='E'){
+    const b=Math.min(w*.88,1.26)
+    globalThis.SeasonStore40?.sheet(C.scene).card(3,x+.014,h+z-H/2-.012-b*.125,-y,b,a)
+   }
    at(x,y,a,()=>box(0,.022,z-H/2-.029,w+.054,.04,H+.058,[oak,brass,gold,copper][i]))
    if(window.R19Art?.has(id))C.add(R19Art.plane(null,id,x,h+z,-y,w,H,a),true)
    else signFace(id,x,y,z,w,H,face,bg,ink,name,items,.17)
@@ -14569,6 +14576,7 @@ function cafe12(C,opts={}){
   }
   function lounge(){
    counter(35.40,52.2,.5,3.5,'#7A563C','#A97C52',copper)
+   if(active&&C.scene)globalThis.SeasonStore40?.sheet(C.scene).serve(35.81,h+1.02,-54.94,half)
    works26(52.88,.48,[['waste',.25],['hand',.34],['sink2',.45],['ice',.42],['fridge',.6,'bar'],['wash',.36]])
    at(35.65,52.5,-half,()=>till26(0,0,1.022))
    rail26(54.74,55.3)
@@ -17472,8 +17480,9 @@ function createCinema(level){
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)
   const theatreDark=result.referenceKey==='b'||day===2&&/^(s[123]|g)$/.test(result.referenceKey)
   if(globalThis.Cart34?.stage(C,level))waiting=true
-  let refresh=changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
-  if(waiting||lastView!==[day,result.high,result.lid].join()){
+  const climate40=globalThis.Season40?.changed(C)
+  let refresh=climate40||changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
+  if(climate40||waiting||lastView!==[day,result.high,result.lid].join()){
    updateCamera()
    // An orthographic section: when zoomed in, discard architecture between
    // the selected room and the viewer, leaving details at the focal plane.
@@ -17498,6 +17507,7 @@ function createCinema(level){
    C.env.intensity=gain*(darkHall?.08:[.655,.675,.598][day])
    C.keyLamp.color.set([0xfff0d4,0xffc485,darkHall?0x99b9ff:0xffdec1][day])
    C.keyLamp.intensity=gain*[.76,.615,darkHall?(floor>=4?.16:.45):.407][day]
+   globalThis.Season40?.inside(C,day,darkHall)
    C.fillEdge.intensity=gain*(day===2?(darkHall?.12:.218):.28)
    C.cafeLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,result.referenceKey?8:span,camera);C.yardLight?.([0,.6,1][day],time12(clock)>=1020&&time12(clock)<1320?1:0,span)
    if(C.edge25)C.edge25.visible=!result.lid&&!camera.isPerspectiveCamera
@@ -17531,6 +17541,7 @@ function createCinema(level){
    refresh=C.vip17.tick(t)||refresh
    if(shown!==(C.vip17.state.tv>=5.5))C.vip17.view(camera,span,day,p,result)
   }
+  if(floor>=4&&floor<=7)globalThis.SeasonStore40?.sheet(C.scene).build()
   refresh=window.ANSSeason34?.floor(C,camera,span,t,p,day)||refresh
   if(floor>=4&&globalThis.CourtRain38?.invalidate(C))refresh=true
   if(!(floor>=4&&globalThis.CourtRain38?.enabled())&&Rest26.rest(C,camera,span,result,refresh,settle))return {base,moving:{triangles:0,calls:0},held:true}
@@ -17555,6 +17566,8 @@ function createCinema(level){
  }
  function dispose(){
   if(disposed)return;disposed=true
+  globalThis.SeasonStore40?.free(C.scene)
+  globalThis.ANSSeason34?.drop40(C)
   globalThis.Cart34?.release(C)
   C.unbindWC193?.();C.pop195?.dispose()
   if(first)window.Show18.detach()

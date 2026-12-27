@@ -332,6 +332,7 @@ const sectionCull195=(()=>{
 
  function render(t=b5Time,settle=false){
   if(disposed)throw Error('B1 disposed')
+  if(globalThis.Season40?.changed(S))changed=true
   gate11?.tickWC193?.();game?.animate?.();if(unit21){const n=unit21.updated;unit21.animate();if(n!==unit21.updated)changed=true}
   changed=section18.update(poseNow[3],poseNow[5],settle)||changed
   draws++
@@ -7133,6 +7134,7 @@ function kitchen26(T,parent,entries,F){
  function free(){
   for(let k of ['pointerdown','pointerup'])R.domElement.removeEventListener(k,tap)
   food26?.dispose();market26.dispose();scene.removeFromParent();for(let r of owned)r.dispose();cache.clear()
+  globalThis.SeasonStore40?.free(scene)
   if(window.Unit21===api)delete window.Unit21
  }
  // Portrait menus, B1 food hall and takoyaki stall. Each shop keeps its own full-size picture (N1~N8, 3:4)
@@ -7315,6 +7317,7 @@ function kitchen26(T,parent,entries,F){
   }
  }
  const menus26b=menuBoards.size?await hangMenus():null;
+ if(underground)globalThis.SeasonStore40?.market(scene,D.objs,baseH,menuBoards)
  const food26=underground?kitchen26(T,scene,D.objs.map(v=>[v.id,v]),0):null;
  foods26=underground&&globalThis.MarketFood26?globalThis.MarketFood26.create(T,scene,D.objs,{ground:baseH}):null;await foods26?.loaded;if(foods26)owned.push(foods26);
  if(food40&&foods26)stock40(foods26)

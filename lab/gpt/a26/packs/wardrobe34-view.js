@@ -613,7 +613,7 @@ function babies(T,herd,key,book){
   for(let e of herd.list)if(e.shown){
    if(e.kind==='baby'){
     const a=e.owner
-    const p=e.look34||book.person(e.person34??['baby',a?.person34??key+'/'+a?.id,e.seed].join(':'),{누구:'아기'})
+    const p=W.current40(e.look34,book)||book.person(e.person34??['baby',a?.person34??key+'/'+a?.id,e.seed].join(':'),{누구:'아기'})
     tint(coat,n,(p.겉옷||p.윗옷).색,[156,175,170]);tint(legs,n,p.아래.색,[156,175,170]);tint(shoe,n,p.신발.색,[184,148,116])
     ir.array[n++]=row
    }
@@ -657,10 +657,13 @@ function attach(T,batch,key,opt={}){
    return all
  }
  function profile(a){
-   if(a.look34)return a.look34
+   if(a.look34)return W.actor40(a,book)
    let p=ids.get(a)
-   if(!p||p.계절!==book.season){const desc=describe(a);p=book.person(p?.seed??desc.seed,desc);ids.set(a,p)}
-   return p
+   const current=W.current40(p,book)
+   if(current===p&&p)return p
+   if(current)p=current
+   else{const desc=describe(a);p=book.person(p?.seed??desc.seed,desc)}
+   ids.set(a,p);return p
  }
  handle.ready=batch.loaded=Promise.all([task,batch.herd?.loaded]).then(async()=>{
    if(closed)return
