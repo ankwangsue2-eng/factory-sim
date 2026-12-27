@@ -1045,7 +1045,7 @@ function play17(a,m,t){
  let yaw=peer?Math.atan2(peer.rx-a.rx,peer.ry-a.ry):m.found.yaw
  let f=angle(yaw-a.ra)
  if(!peer)f=clamp(f,-.62,.62)
- if(sit)f=clamp(f,-.13,.13) // 앉은 몸은 의자와 10도 안. 나머지는 고개가 돎
+ if(sit)f=clamp(f,-.07,.07) // 앉은 몸은 의자와 10도 안. 나머지는 고개가 돎
  let turn=rr.turn&&!sit?path17(rr.turn,u)[0]:0
  if(rr.jump){const dy=rr.jump*.01*Math.sin(PI*clamp((u-.26)/.5,0,1)*2)**2;for(const j of o.joints)if(j)j.position=[j.position[0],j.position[1]+dy,j.position[2]]}
  if(peer){o.head.yaw=clamp(f,-.36,.36);o.head.pitch=.09*sin(u*PI*4)}
