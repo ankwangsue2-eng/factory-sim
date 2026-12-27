@@ -1,0 +1,19 @@
+1F 오류 [] {"calls":1,"tri":108007}
+2F 오류 [] {"calls":1,"tri":100216}
+3F 오류 [] {"calls":1,"tri":58838}
+B1 오류 [] {"calls":38}
+4F 오류 [] {"calls":1,"tri":34308}
+13F 칸 1 400 1230 층높이 56.65
+     266.27,60.7,-24.9 | AN’S · exterior>rim | MeshPhongMaterial* | #ffffff |  | 4x128 214,201,179,255 | 1 | -0.2,0.8,0.6
+     266.27,57.05,-27.24 | >R11 solid | MeshStandardMaterial* | #ffffff | 0.042,0.047,0.051 |  | 1 | 0,1,0
+     266.27,56.06,-27.88 | slice>R20 · 바깥벽 채움 | MeshLambertMaterial* | #e6e2da |  |  | 1 | 0,0,1
+     266.27,55.99,-27.92 | >R11 solid | MeshStandardMaterial* | #ffffff | 0.761,0.701,0.597 |  | 1 | 0,0,1
+     266.27,55.87,-28 | slice>R20 · 바깥벽 채움 | MeshLambertMaterial* | #e6e2da |  |  | 1 | 0,0,-1
+     266.27,55.71,-28.1 | slice>AN’S 13F · 상업층 바닥·빛 지도 | MeshStandardMaterial* | #656565 |  | 2048x2048 184,171,147,255 | 1 | 0,1,0
+13F 칸 4 520 1230 층높이 56.65
+     330.54,60.74,-24.88 | AN’S · exterior>rim | MeshPhongMaterial* | #ffffff |  | 4x128 218,206,184,255 | 1 | 0,0.8,0.6
+     330.54,57.05,-27.24 | >R11 solid | MeshStandardMaterial* | #ffffff | 0.042,0.047,0.051 |  | 1 | 0,1,0
+     330.54,56.06,-27.88 | slice>R20 · 바깥벽 채움 | MeshLambertMaterial* | #e6e2da |  |  | 1 | 0,0,1
+     330.54,55.99,-27.92 | >R11 solid | MeshStandardMaterial* | #ffffff | 0.761,0.701,0.597 |  | 1 | 0,0,1
+     330.54,55.87,-28 | slice>R20 · 바깥벽 채움 | MeshLambertMaterial* | #e6e2da |  |  | 1 | 0,0,-1
+     330.54,55.71,-28.1 | slice>AN’S 13F · 상업층 바닥·빛 지도 | MeshStandardMaterial* | #656565 |  | 2048x2048 202,192,177,255 | 1 | 0,1,0
