@@ -312,8 +312,9 @@ function apply(root){
 // All natural debris and flower beds form one static mesh, rebuilt only on
 // explicit season changes. Root positions, road paint and door clearances stay put.
 function scatter(){
- const R=rng(17034),P=[],A=[],j=s34.value,tri=(a,b,c,h,k=1)=>{
-  P.push(...a,...b,...c);const z=col(h).multiplyScalar(k)
+ // 아래 것(땅·4층 화단) 먼저, 8층 하늘 마당 것(P8)은 뒤에: 4~7층 보기에선 8층 몫을 안 그림(광수 12/27 "공중에 떠 있다")
+ const R=rng(17034),P0=[],A0=[],P8=[],A8=[],j=s34.value,tri=(a,b,c,h,k=1)=>{
+  const up=a[1]>30,P=up?P8:P0,A=up?A8:A0;P.push(...a,...b,...c);const z=col(h).multiplyScalar(k)
   for(let n=0;n<3;n++)A.push(z.r,z.g,z.b)
  }
  function blade(x,y,z,w,l,a,h,r=.006){
@@ -383,9 +384,9 @@ function scatter(){
   }
  }
  const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(A,3));g.computeVertexNormals()
+ g.setAttribute('position',new T.Float32BufferAttribute(P0.concat(P8),3));g.setAttribute('color',new T.Float32BufferAttribute(A0.concat(A8),3));g.computeVertexNormals()
  const m=new T.Mesh(g,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}))
- m.receiveShadow=true;m.name='S34 · 가로 화단과 꽃잎';return m
+ m.receiveShadow=true;m.name='S34 · 가로 화단과 꽃잎';m.userData.low=P0.length/3;return m
 }
 // One world-space point buffer. The shader moves the seeds, not a camera
 // billboard. Static stone, vehicles, people and precipitation share depth.
@@ -563,7 +564,7 @@ function frame(dt,cam,target,span){
  if(!K)return
  checkDate()
  if(oldFloor!==-1){
-  oldFloor=-1;sourceC=null;K.D.add(precip);scat.visible=true;K.redraw()
+  oldFloor=-1;sourceC=null;K.D.add(precip);scat.visible=true;scat.geometry.setDrawRange(0,Infinity);K.redraw()
  }
  if(lastDay!==K.day())light(K.day())
  if(revision!==stamp){
@@ -596,7 +597,7 @@ function floor(C,cam,span,t,p,day){
   clock+=clamp((t-floorT)||0,0,.2)
   weatherAt(K.R.domElement.height/span)
  }else precip.visible=false
- floorT=t;scat.visible=f>=4
+ floorT=t;scat.visible=f>=4;scat.geometry.setDrawRange(0,f<8?scat.userData.low:Infinity)
  return change||sky&&precip.visible
 }
 function atMinute(t){
