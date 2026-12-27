@@ -80,7 +80,7 @@ function createDoors6(C){
    const glass=pick(find(/glazing/),(x,y,z)=>{if(y<.3||y>2.3)return 0;const [k,o]=loc(x,z);return abs(k)<.03&&abs(o)<.03},(x,y,z)=>[x+q.u[0]*W,y,z+q.u[1]*W])
    if(bar?.L.length){let a=9,b=0;for(const v of bar.L){a=min(a,v[2]);b=max(b,v[2])}if(b-a>.1&&b-a<.7)q.hy=[a,b]}
    return [bar,glass]}
-  const redraw=()=>globalThis.B5?.resize?.()
+  const redraw=()=>(globalThis.B5?.inner46||globalThis.B5?.resize)?.()
   pane={recs,set(q,on){if(on){const L=made(q);recs.set(q,L);for(const r of L)put(r,4)}else{for(const r of recs.get(q)||[])if(r&&r.L.every(v=>r.A[v[0]]===Math.fround(v[4])))put(r,1);recs.delete(q)}redraw()}}
   // 화면이 움직여 배경이 새로 채워졌으면 다시 감춤
   for(const q of gates){const o=(globalThis.Unit21?.data?.objs||[]).find(v=>v.kind==='gate'&&v.basis&&hypot(v.basis[0]+260-q.cx,18-v.basis[1]-q.z)<.12);if(o){q.id=o.id;C.gone(o.id)}}
@@ -249,7 +249,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
   const pose=q=>q.kind==='card'?q.slide?[q.th[0]/cfg.turn,q.th[1]/cfg.turn].map(v=>min(1,v)):q.th.slice():q.kind==='swing'?[q.v*cfg.turn*q.dir,q.v*cfg.turn*q.dir]:[q.v,q.v]
   let top=C.scene;while(top.parent)top=top.parent;const old=top.onBeforeRender,mine=M?function(...v){old?.apply(this,v);M.flush()}:null;if(mine)top.onBeforeRender=mine
   let at=0,late=false;for(const o of list)o.v=0
-  V={stats:{calls:0,triangles:0},list,leaves:M,shows:q=>{const o=list.find(o=>o.q===q);return !o||o.r&&!o.r.parts.length?-1:+(abs(o.v)>.02)},update(){let ch=false;for(const o of list){const q=o.q,v=q.kind==='card'?max(...q.th)/(Math.PI/2):sw(q);if(abs(v-o.v)>.002||v===0&&o.v!==0||o.r&&v&&o.n!==o.r.parts.length){o.v=v;o.n=o.r?.parts.length;o.set(v,pose(q));ch=true}}if(!ch&&!late)return;const t=performance.now();late=true;if(t-at>60){at=t;late=false;M?.flush();B.resize?.()}},
+  V={stats:{calls:0,triangles:0},list,leaves:M,shows:q=>{const o=list.find(o=>o.q===q);return !o||o.r&&!o.r.parts.length?-1:+(abs(o.v)>.02)},update(){let ch=false;for(const o of list){const q=o.q,v=q.kind==='card'?max(...q.th)/(Math.PI/2):sw(q);if(abs(v-o.v)>.002||v===0&&o.v!==0||o.r&&v&&o.n!==o.r.parts.length){o.v=v;o.n=o.r?.parts.length;o.set(v,pose(q));ch=true}}if(!ch&&!late)return;const t=performance.now();late=true;if(t-at>60){at=t;late=false;M?.flush();(B.inner46||B.resize)?.()}},
    dispose(){for(const o of list){try{if(!o.r)o.set(0,[0,0])}catch(e){}if(o.d&&o.own)o.d.portal195=true;o.end?.()}try{M?.dispose()}catch(e){}if(mine&&top.onBeforeRender===mine)top.onBeforeRender=old;V=null}}
   return V}
  // 14층: 층이 스스로 가진 문짝 그림을 빌려 씀(평소엔 숨겨 두고 큰 그림에 합쳐 그리는 것 → 움직이는 동안만 제 그림으로)

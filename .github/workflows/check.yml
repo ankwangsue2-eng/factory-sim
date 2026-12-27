@@ -23,6 +23,12 @@ jobs:
       - run: |
           (cd lab/gpt && python3 -m http.server 8977 >/dev/null 2>&1 &)
           sleep 1; CHROME_EXE=$(command -v google-chrome) python3 tools/ci_shoot.py '${{ matrix.floor }}' out
+      - if: always()
+        # 사람이 셈만 되고 안 그려지나(12/27 지하 2층 로비 손님 39명이 0명 그려졌음): 엔진 사람 수 ↔ 그린 수, 70% 아래면 빨간불
+        shell: bash
+        run: |
+          (cd lab/gpt && python3 -m http.server 8977 >/dev/null 2>&1 &)
+          sleep 1; mkdir -p out; set -o pipefail; CHROME_EXE=$(command -v google-chrome) python3 tools/b2_who.py out 그림수 '${{ matrix.floor }}' | tee 'out/그림수_${{ matrix.floor }}.txt'
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'p-${{ strategy.job-index }}', path: out, retention-days: 3}
