@@ -776,15 +776,6 @@ const SURF="UklGRnhtAQBXRUJQVlA4IGxtAQAwPwWdASoABAAEPi0UiUOhoSKiIpCpWFAFiWdtxKvZ
 // [방, 가운데 x, y, 보는 쪽 x, y, 폭, 깊이, 색]. 드나드는 곳은 이미 있는 직원 막이 문 하나만 남는다.
 function closeFronts26(D){
  if(D.fronts26)return;D.fronts26=[]
- // 대여실의 유모차 줄을 안쪽으로 5 cm. 좌석과 대여대는 그대로 둔다.
- if(new URLSearchParams(globalThis.location?.search||'').get('way41b')!=='0'){
-  const rack=D.objs.find(o=>o.id===397&&o.kind==='cartb')
-  if(rack&&rack.basis[0]===69.97){
-   rack.basis[0]=70.02
-   rack.box[0]+=.05;rack.box[2]+=.05
-   for(const p of rack.poly)p[0]+=.05
-  }
- }
  const gate=D.objs.find(v=>v.id===2852) // 직원 식당 문: 통로 유효 폭 0.97 m
  if(gate){gate.box=[89.2,-8,90,-6.94];gate.poly=[[89.2,-8],[89.2,-6.94],[90,-6.94],[90,-8]];gate.basis=[89.6,-7.47,1,0,1.06,.8]}
  // 푸드홀 일곱 가게 직원 문: 옆 막음벽 자리까지 넓혀 사람 지나는 폭 0.8 m 이상. [문, 놓인 방향, 시작, 끝, 계산대, 계산대 시작, 계산대 끝]
