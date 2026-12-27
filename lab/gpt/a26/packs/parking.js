@@ -4394,11 +4394,11 @@ for(const f_ of FRTQ)f_();MK('코어');
  const txt=(t,x,z,y,w,nx=0,nz=-1,fg='#FFF0C8')=>LABELS.push({t,x,z,y,w,kind:'wall',nx,nz,fg})
  function pay(x,z,nx,nz){PK.payStation(H,{x,z,dx:nz,dz:-nx,nx,nz})}
  function seat(x,z,nx,nz){PK.bench(H,{x,z,dx:nz,dz:-nx,nx,nz})}
- const sign=(t,x,z,w=2.2,n=1)=>{
-  cub(x,z,w,.065,2.41,.41,ink)
+ const sign=(t,x,z,w=2.2,n=1,y0=2.41)=>{// y0 = 판 밑 높이
+  cub(x,z,w,.065,y0,.41,ink)
   for(const d of [-1,1]){
-   txt(t,x,z+d*.039,2.615,w-.14,0,d)
-   cylA(A.solid,[x+w*.4*d,2.82,z],[x+w*.4*d,F.h-.4,z],.015,6,metal)
+   txt(t,x,z+d*.039,y0+.205,w-.14,0,d)
+   cylA(A.solid,[x+w*.4*d,y0+.41,z],[x+w*.4*d,F.h-.4,z],.015,6,metal)
   }
  }
  // Coordinates are shared by the collision raster, fixtures and the QA sweep.
@@ -4634,16 +4634,16 @@ for(const f_ of FRTQ)f_();MK('코어');
    for(const v of [b+.05,d-.05])paintQ(x,v,1,0,5.4,.095,.021,gold)
    LABELS.push({t:'VALET 0'+(i+1),x,z,y:.025,w:3.0,h:.76,kind:'paint',rot:0,fg:'#F2F4F7'})
    const name='VALET 0'+(i+1)
-   if(i<4)sign(name,x,b+.22,1.95)
+   if(i<4)sign(name,x,b+.22,1.95,1,2.9)/* 판 밑 2.9 m: 차 지붕·사람 머리와 겹쳐 보이지 않게(눈검사 16번) */
    else{
-    cub(c-.21,z,.065,1.95,2.41,.41,ink)
-    txt(name,c-.25,z,2.615,1.79,-1,0)
-    for(const k of [-1,1])cylA(A.solid,[c-.21,2.82,z+.75*k],[c-.21,F.h-.4,z+.75*k],.015,6,metal)
+    cub(c-.21,z,.065,1.95,2.9,.41,ink)
+    txt(name,c-.25,z,3.105,1.79,-1,0)
+    for(const k of [-1,1])cylA(A.solid,[c-.21,3.31,z+.75*k],[c-.21,F.h-.4,z+.75*k],.015,6,metal)
    }
    // 빈자리 등은 간판 아래에 숨지 않게 간판 끝에 붙인다.
    {const [u,v]=i<4?[x+1.05,b+.22]:[c-.21,z+1.05]
-    cub(i<4?u-.045:u,i<4?v:v-.045,i<4?.09:.03,i<4?.03:.09,2.60,.03,metal)
-    cylA(A.glow,[u,2.52,v],[u,2.71,v],.06,8,'#40CD88',true)}
+    cub(i<4?u-.045:u,i<4?v:v-.045,i<4?.09:.03,i<4?.03:.09,3.09,.03,metal)
+    cylA(A.glow,[u,3.01,v],[u,3.20,v],.06,8,'#40CD88',true)}
   }
   for(const [x,z,nx,nz] of [[305,-37.235,0,1],[319.6,-37.235,0,1],[293.9,-9.55,-1,0],[281,-6.27,0,-1],[305,-4.24,0,-1],[319,-4.24,0,-1]])pay(x,z,nx,nz)
  }else{
@@ -5370,16 +5370,16 @@ for(const f_ of FRTQ)f_();MK('코어');
     cyl(xx,zz,.10,0,.9,'#F2C230',{seg:12})
     for(const level of [.19,.61])cylA(A.solid,[xx,level,zz],[xx,level+.115,zz],.101,12,'#212225')
   }
-  {const nx_=-1;const hx=lx0+1.0,hz=(pz0+pz1-2)/2;const hy=2.45;cylA(A.solid,[hx,hy+.35,hz],[hx,2.95,hz],.02,6,PAL.steel);plate(A.solid,hx,hy,hz,nx_,0,.66,.66,.03,PAL.charcoal);LABELS.push({t:'@noentry',x:hx+nx_*.03,z:hz,y:hy,h:.56,kind:'wall',nx:nx_,nz:0,g:1,fg:'#d32f2f'});hangRec('발렛 진입금지',hx,hy,hz,nx_,0,.66,.66);mark('발렛 진입금지 표지',hx,hy,hz,nx_,0);VALET2.noentry=[hx,hz]}
+  {const nx_=-1;const hx=lx0+1.0,hz=(pz0+pz1-2)/2;const hy=2.75;/* 판 밑 2.42 m */cylA(A.solid,[hx,hy+.33,hz],[hx,F.h-.4,hz],.02,6,PAL.steel);plate(A.solid,hx,hy,hz,nx_,0,.66,.66,.03,PAL.charcoal);LABELS.push({t:'@noentry',x:hx+nx_*.03,z:hz,y:hy,h:.56,kind:'wall',nx:nx_,nz:0,g:1,fg:'#d32f2f'});hangRec('발렛 진입금지',hx,hy,hz,nx_,0,.66,.66);mark('발렛 진입금지 표지',hx,hy,hz,nx_,0);VALET2.noentry=[hx,hz]}
 
   for(const [z0,z1] of [[dz0,dz0+.3],[pz1-.3,pz1]]){for(const [x0,x1] of z0< -20?[[lx0,313.3],[317.4,lx1]]:[[lx0,xa-1.5],[xa+1.5,lx1]])box(x0,z0,x1,z1,0,.14,COL.curb,{blk:false,top:'#DCD6CB'});for(let x=lx0+1;x<lx1-.5;x+=3.2){if(Math.abs(x-xa)<2.2)continue;const zc=(z0+z1)/2;cyl(x,zc,.08,.14,.64,CHR,{seg:7,blk:false});for(const y of [.58,.66])cylA(A.solid,[x,y,zc],[x,y+.04,zc],.084,7,'#F2F0EA');cone(A.solid,[x,.78,zc],[x,.86,zc],.08,.01,7,CHR)}}/* 받침판·반사 띠 2·둥근 머리 */
   mark('발렛맡기는줄',dx1-7,.1,dz0+5.25,1,0);mark('연석말뚝',xa+3.5,.4,dz0+.15,0,1);
   // 발렛 그림 표지(매단 판, 글자 없음): 층 색 판 + 아이보리 차 + 열쇠 — 맡기는 줄 입구·라운지 맡김 문 위·찾는 줄
-  const sign=(x,z,nx,nz)=>{const y=2.3;for(const s of [-.5,.5])cylA(A.solid,[x+(-nz)*s,y+.3,z+nx*s],[x+(-nz)*s,F.h-.2,z+nx*s],.01,4,PAL.steel);plate(A.solid,x,y,z,nx,nz,1.3,.6,.05,FLOORC[F.n]||PAL.charcoal);plate(A.solid,x,y+.31,z,nx,nz,1.34,.03,.06,PAL.champ);
+  const sign=(x,z,nx,nz)=>{const y=2.7;/* 판 밑 2.4 m */for(const s of [-.5,.5])cylA(A.solid,[x+(-nz)*s,y+.3,z+nx*s],[x+(-nz)*s,F.h-.2,z+nx*s],.01,4,PAL.steel);plate(A.solid,x,y,z,nx,nz,1.3,.6,.05,FLOORC[F.n]||PAL.charcoal);plate(A.solid,x,y+.31,z,nx,nz,1.34,.03,.06,PAL.champ);
    for(const sd of [1,-1]){const ox=nx*sd*.03,oz=nz*sd*.03;const at=(a,b)=>[x+ox+(-nz)*a*sd,y+b,z+oz+nx*a*sd];const pl=(a,b,w,h,c)=>{const q=at(a,b),ux=-nz*sd,uz=nx*sd,hw=w/2,X=q[0]+nx*sd*.005,Z=q[2]+nz*sd*.005;face(FINE(A.solid,Math.max(w,h)),[V3(X-ux*hw,q[1]-h/2,Z-uz*hw),V3(X+ux*hw,q[1]-h/2,Z+uz*hw),V3(X+ux*hw,q[1]+h/2,Z+uz*hw),V3(X-ux*hw,q[1]+h/2,Z-uz*hw)],[nx*sd,0,nz*sd],c)};/* 앞면 한 장(삼각형 아낌 12/12) */
     pl(-.25,-.05,.6,.16,PAL.ivory);pl(-.27,.07,.32,.12,PAL.ivory);const disc=(q,r,n,c,o)=>{const ux=-nz*sd,uz=nx*sd,X=q[0]+nx*sd*o,Z=q[2]+nz*sd*o;for(let i=0;i<n;i++){const t0=i/n*Math.PI*2,t1=(i+1)/n*Math.PI*2;face(A.fine,[V3(X,q[1],Z),V3(X+ux*Math.cos(t0)*r,q[1]+Math.sin(t0)*r,Z+uz*Math.cos(t0)*r),V3(X+ux*Math.cos(t1)*r,q[1]+Math.sin(t1)*r,Z+uz*Math.cos(t1)*r)],[nx*sd,0,nz*sd],c)}};/* 판 위 둥근 그림 = 평평한 원(삼각형 아낌 12/12) */for(const a of [-.45,-.07])disc(at(a,-.14),.06,7,CHR,.007)
     {const q=at(.2,0);disc(q,.085,10,PAL.ivory,.007);disc(q,.035,6,FLOORC[F.n]||PAL.charcoal,.009)}pl(.4,0,.24,.045,PAL.ivory);pl(.45,-.045,.03,.05,PAL.ivory);pl(.5,-.05,.03,.06,PAL.ivory);for(const a of [-.34,-.2])pl(a,.075,.11,.07,FLOORC[F.n]||PAL.charcoal)}};/* 열쇠 가로(머리·몸·이 2), 차 옆모습 창 2 */
-  sign(dx1-3,(dz0+dz1)/2,1,0);sign(xa,dz0+.5,0,1);sign(lx0+3,(pz0+pz1)/2,-1,0);mark('발렛표지',xa,2.3,dz0+.5,0,1)}
+  sign(dx1-3,(dz0+dz1)/2,1,0);sign(xa,dz0+.5,0,1);sign(lx0+3,(pz0+pz1)/2,-1,0);mark('발렛표지',xa,2.7,dz0+.5,0,1)}
  // ---------- 주차: 칸 선·장애인/전기차 칸·기둥·램프·보행 띠·건널목·화살표·세운 차 ----------
 ;yield;
 if(FD&&F.kind==='식품관'&&FD.shopQueues)FD.shopQueues(HX({o:{id:'corridor',n:'복도'}}));/* 가게 앞 줄서기(광수 12/13 06:47 1안) — 가게·진열장을 다 놓은 뒤 */
