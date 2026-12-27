@@ -1,2 +1,2 @@
-MIN=1350 python3 tools/cells_look.py out 1,7,14 14F 15F; for f in 14F 15F 16F; do python3 tools/load_deep.py out $f; done
-for f in 10F 11F 12F 13F 17F; do python3 tools/load_deep.py out $f; done
+TAG=새_ DIAG=1 timeout 900 python3 tools/car_photo.py out
+S=1c3e5457ddb296a95aeff72608ba4c9388203c17; git fetch -q --depth 1 origin $S; mkdir -p lab/gpt/old && git archive $S lab/gpt/a26 | tar x -C lab/gpt/old; BASE=/old/lab/gpt/a26 TAG=옛_ timeout 900 python3 tools/car_photo.py out
