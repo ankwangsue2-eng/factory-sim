@@ -1,2 +1,2 @@
-FINE=1 python3 tools/lean_look.py out 5F
-FINE=1 python3 tools/lean_look.py out 4F; mkdir -p out/겨울; FINE=1 Q='&outfitSeason=겨울' python3 tools/lean_look.py out/겨울 5F
+python3 tools/tri_names.py out 1F B1; TAG=_옷 python3 tools/tri_names.py out 5F
+python3 tools/tri_names.py out 7F 4F; Q='&fine45=0' TAG=_끔 python3 tools/tri_names.py out 1F
