@@ -1,0 +1,7 @@
+4F_5시입구 51 초
+4F_7시입구 58 초
+4F_데님 62 초
+4F_12시 69 초
+4F_6시 78 초
+4F_6시왼 88 초
+오류 ['곡선 가구 4F 0 fan Curve26: insufficient radius', '곡선 가구 4F 1 fan Curve26: insufficient radius', '곡선 가구 4F 2 fan Curve26: insufficient radius', '곡선 가구 4F 3 fan Curve26: insufficient radius', '곡선 가구 4F 4 fan Curve26: insufficient radius']

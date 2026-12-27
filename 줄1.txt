@@ -1,0 +1,6 @@
+4F_위_전체 46 초
+4F_위_왼 54 초
+4F_위_오 62 초
+4F_7시 66 초
+4F_5시 70 초
+오류 ['곡선 가구 4F 0 fan Curve26: insufficient radius', '곡선 가구 4F 1 fan Curve26: insufficient radius', '곡선 가구 4F 2 fan Curve26: insufficient radius', '곡선 가구 4F 3 fan Curve26: insufficient radius', '곡선 가구 4F 4 fan Curve26: insufficient radius']
