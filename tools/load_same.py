@@ -27,7 +27,7 @@ with sync_playwright() as w:
   for f in sys.argv[2:]:
     A,e1=run(b,f,True);B,e2=run(b,f,False);A2,_=run(b,f,True) if E('TWICE') else (A,0)
     D=lambda P,Q:[int((np.abs(np.asarray(x[2]).astype(int)-np.asarray(y[2])).max(2)>8).sum()) for x,y in zip(P,Q)]
-    print(f,'사람',[a[0] for a in A],'뼈대 같음',[int(x[1]==y[1]) for x,y in zip(A,B)],'다른 점 끔/켬',D(A,B),'끔/끔',D(A,A2) if E('TWICE') else '-',e1[:2],e2[:2],flush=True)
+    print(f,'사람',[a[0] for a in A],'뼈대 같음',[int(x[1]==y[1]) for x,y in zip(A,B)],'끔끼리',[int(x[1]==y[1]) for x,y in zip(A,A2)],'다른 점 끔/켬',D(A,B),'끔/끔',D(A,A2) if E('TWICE') else '-',e1[:2],e2[:2],flush=True)
     for k,nm in ((0,'전체'),(8,'가까이')):
       W,H=A[0][2].size;s=.45 if k==0 else .6;w0,h0=int(W*s),int(H*s);M=Image.new('RGB',(4*(w0+3),2*(h0+3)),'red')
       for r,L in enumerate((A,B)):
