@@ -16,9 +16,9 @@ with sync_playwright() as w:
     for k in ('**/a26/index.html*','**/packs/*.js*'):c.route(k,mark)
     p=c.new_page();p.set_default_timeout(560000);p.on('pageerror',lambda e:print('오류',str(e)[:300],flush=True))
     p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&at=780&seed=7',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.evaluate('async k=>!!(await enterFloor(k))',f);print(f,'열림',flush=True)
-    p.evaluate('''()=>{window.WHY={};const add=k=>WHY[k]=(WHY[k]||0)+1;window.DW=k=>add(/^dirty/.test(k)&&!/floor-/.test(k)?k+' '+new Error().stack.split('\\n').slice(3,6).map(s=>s.trim().replace(/https?:\\S*\\//,'').slice(0,60)).join(' < '):k)
+    p.evaluate('''()=>{window.WHY={};const add=k=>WHY[k]=(WHY[k]||0)+1;const near=new Set();window.DW=k=>{add(k);if(/^dirty/.test(k))near.add(k+' '+new Error().stack.split('\\n').slice(3,6).map(s=>s.trim().replace(/https?:\\S*\\//,'').slice(0,60)).join(' < '))}
       for(const n of ['pose','resize']){const o=B5[n];B5[n]=function(){add(n+' '+(new Error().stack.split('\\n').slice(2,5).map(s=>s.trim().replace(/https?:\\S*\\//,'')).join(' < ')));return o.apply(this,arguments)}}
-      const d=drawB5;drawB5=function(x){add('장');if(dirty)add('dirty');return d(x)}
+      const d=drawB5;drawB5=function(x){add('장');if(dirty){add('dirty');/* 이름이 같은 딴 변수도 섞이므로 후보만: 장이 깨어난 때 바로 앞에 불린 줄들 */for(const k of near)add('깨운 후보 '+k)}near.clear();return d(x)}
       const S=window.ANSSeason34;if(S){const q=S.floor;S.floor=function(){const r=q.apply(this,arguments);if(r)add('철 floor');return r}}
       const R0=window.CourtRain38;if(R0?.invalidate){const q=R0.invalidate;R0.invalidate=function(){const r=q.apply(this,arguments);if(r)add('비');return r}}
       const s40=window.Season40;if(s40){const q=s40.changed;s40.changed=function(){const r=q.apply(this,arguments);if(r)add('철40');return r}}
