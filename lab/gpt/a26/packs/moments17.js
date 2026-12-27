@@ -945,8 +945,20 @@ function apparel38(a,c){
  }
  return true
 }
+// 앞에 식탁이 있으면 다리를 꼬지 않음: 올린 무릎이 식탁 위로 솟음(광수 12/27 14층)
+function table17(a){
+ const L=a.f?.src?.items;if(!L)return false
+ const s=sin(a.ra),c=cos(a.ra)
+ for(const o of L){
+  if(!(o[6]>.55&&o[6]<1.2)||abs(o[1]-a.rx)>3||abs(o[2]-a.ry)>3)continue
+  const k=cos(o[5]||0),t=sin(o[5]||0)
+  for(const u of [.35,.5,.65,.8])for(const v of [-.25,0,.25]){const p=a.rx+s*u+c*v-o[1],q=a.ry+c*u-s*v-o[2];if(abs(k*p-t*q)<o[3]/2&&abs(t*p+k*q)<o[4]/2)return true}
+ }
+ return false
+}
 function accepts17(a,c){
  if(!apparel38(a,c))return false
+ if((c.clips||[]).some(k=>/^cross/.test(k))&&table17(a))return false
  const m=c.mode,s=a.sit4>.45,staff=a.role!=='guest'
  if((m.includes('E'))!==staff)return false
  if(c.stage&&!G.Motions30)return false

@@ -1,3 +1,2 @@
-python3 tools/slow_walk_look.py out 9F .28 18
-python3 tools/slow_walk_look.py out 7F .31 12
-python3 tools/slow_walk_look.py out 1F .28 12
+sed -i 's/&&table17(a))return false/\&\&0)return false/' lab/gpt/a26/packs/moments17.js && python3 tools/seat_leg_look.py out/before 14F 150
+python3 tools/seat_leg_look.py out/after 14F 150
