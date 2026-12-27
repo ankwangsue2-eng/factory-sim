@@ -37,7 +37,8 @@ function create(spec,opt={}){
  let clock=0,next=3,s=opt.seed??3307,busy=false,disposed=false
  const rand=()=>((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296)
  const count=k=>counter[k]=(counter[k]||0)+1
- const sex=a=>a.sex33||a.sex||({guest_26:'F',guest_27:'M'})[a.work6]||opt.bodies?.[a.face6]||(a.stature<.947?'F':'M')
+ const knownSex=a=>a.sex33||a.sex||opt.sexOf?.(a)||({guest_26:'F',guest_27:'M'})[a.work6]||opt.bodies?.[a.face6]
+ const sex=a=>knownSex(a)||(a.stature<.947?'F':'M')
  const emit=(j,phase)=>{j.phase=phase;j.t0=clock;count(phase)
   const e={t:+clock.toFixed(3),id:j.a.id,floor:spec.floor,room:j.r.id,phase,x:+j.a.x.toFixed(3),z:+j.a.y.toFixed(3)}
   events.push(e);if(events.length>320)events.shift();opt.onEvent?.(e,j)}
@@ -192,7 +193,7 @@ function create(spec,opt={}){
   if((nurse||change)&&!kids.length&&!o.baby&&!a.pram6&&!a.fam6?.plan?.belt&&!staff)return false
   if(!clean&&staff&&!o.break&&!(a.break33>=clock)&&!['break','break33','rest'].includes(a.state))return false
   let list=rooms.filter(r=>(r.ok||insideZone(r,a))&&(!o.room||o.room===r.id)&&!r.clean&&r.pending.size<Math.max(1,Math.min(4,r.line.length-1))&&(clean?regular(r)&&!r.pending.size&&!r.queue.length&&!r.lane&&!r.owners.size:
-    (!r.staff||staff)&&(staff||!r.staff)&&(nurse?r.type==='nurse':wheel?r.accessible:kids.length||change?r.type==='family':r.type===(o.sex||sex(a)))))
+    (!r.staff||staff)&&(staff||!r.staff)&&(nurse?r.type==='nurse':wheel?r.accessible:kids.length||change?r.type==='family':r.type===(knownSex(a)||o.sex||sex(a)))))
   if(staff&&!clean&&list.some(r=>r.staff))list=list.filter(r=>r.staff)
   if(nav&&!opt.route&&!o.room){
    const origin=nav.nearest(a.x,a.y,.75)
@@ -1411,7 +1412,7 @@ function attach(key,sim,T,scene,batch,bodies,opt={}){
  const id36=G.Identity36?.current /* identity36 */
  if(f.rr33&&!id36)return f.rr33
  if(f.rr33)f.rr33.show36(scene)
- const api=f.rr33||create(spec,{auto:true,frame:f,active:sim.active,scene,T,bodies,...opt})
+ const api=f.rr33||create(spec,{auto:true,frame:f,active:sim.active,scene,T,bodies,sexOf:sim.sexOf,...opt})
  f.rr33=API.current=api
  const before=sim.advance.bind(sim),update=batch.update.bind(batch),dispose=batch.dispose?.bind(batch)
  sim.advance=function(...args){before(...args);api.frame(sim.clock)}

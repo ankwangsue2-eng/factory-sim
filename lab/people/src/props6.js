@@ -69,6 +69,23 @@ void main(){
   for(let i=0;i<2;i++){let acc=min(6,mx(-6,(v[i]-m.v[i])/dt));m.v[i]+=(v[i]-m.v[i])*min(1,dt*14);for(let k=0;k<n;k++){m.w[i]+=(-9.8/len*m.a[i]-acc/len-damp*m.w[i])*h;m.a[i]=min(.17,mx(-.17,m.a[i]+m.w[i]*h))}}
   m.p=P.slice();m.t=t;return m}
  function hang(n,P,yaw,m,lean,H,anchor,tint){const down=nrm([m.a[0]+lean[0],-1,m.a[1]+lean[1]]),Y=[-down[0],-down[1],-down[2]];let X=[cos(yaw),0,-sin(yaw)];const d=X[0]*Y[0]+X[1]*Y[1]+X[2]*Y[2];X=nrm([X[0]-Y[0]*d,X[1]-Y[1]*d,X[2]-Y[2]*d]);write(n,X,Y,crs(X,Y),P,H,anchor,tint)}
+ function support38(n,it,floor,s){
+  const k=n*16
+  let x0=Infinity,x1=-Infinity,z0=Infinity,z1=-Infinity,y0=Infinity
+  const [x,z,w,d,r]=s?.counter||[0,0,0,0,0],c=cos(r),u=sin(r)
+  for(let i=0;i<8;i++){
+   const a=(i&1?it.max:it.min)[0],b=(i&2?it.max:it.min)[1],e=(i&4?it.max:it.min)[2]
+   const dot=j=>slots[k+j]*a+slots[k+j+1]*b+slots[k+j+2]*e+slots[k+j+3]
+   y0=min(y0,dot(4))
+   if(!w)continue
+   const l=dot(0)-x,h=dot(8)-z,q=c*l-u*h,v=u*l+c*h
+   x0=min(x0,q);x1=mx(x1,q);z0=min(z0,v);z1=mx(z1,v)
+  }
+  const over=w&&x0<w/2+.012&&x1>-w/2-.012&&z0<d/2+.012&&z1>-d/2-.012
+  const base=over?(api.ground||0)+(s.top??.95)+.014:floor+.004
+  if(base>y0)slots[k+7]+=base-y0
+  return !!over
+ }
  if(globalThis.Audit37)globalThis.Audit37.bounds38=q=>IT[q.kind]
  if(globalThis.Audit37)globalThis.Audit37.bagDepth=q=>-(IT[q.kind]?.min[1]||0)
  function place(n,q,a,M,j,t){
@@ -77,17 +94,20 @@ void main(){
   if(q.how==='give'){// 주고받는 중인 봉투: 엔진이 정한 자리(관절 16) 또는 '건네기' 동작의 자리. 계산대 위에서는 바닥이 상판에 안 묻히게 올림
    const g=a.give8?.t===t?a.give8:null,c=k0+16*12,Z=col(M,c,2),P=g?g.P.slice():col(M,c,3),yaw=g?g.yaw:atan2(Z[0],Z[2]),S=a.station?.counter?a.station:a.s,W=q.H||H
    if(S?.counter){const [bx,bz,bw,bd,ba]=S.counter,p=P[0]-bx,r=P[2]-bz,far=hypot(mx(0,abs(cos(ba)*p-sin(ba)*r)-bw/2),mx(0,abs(sin(ba)*p+cos(ba)*r)-bd/2)),k=1-min(1,mx(0,(far-.05)/.25)),up=(globalThis.Audit38?.support?.(a.f?.key||S.f?.key,S,P[0],P[2],yaw,it,W)??S.top??.95)+(api.ground||0)+.012-(P[1]+it.min[1]*W);if(up>0)P[1]+=up*k*k*(3-2*k)}
-   a.last8={t,P,yaw};hang(n,P,yaw,{a:[0,0]},[0,0],W,[0,0,0],q.tint);return}
+   hang(n,P,yaw,{a:[0,0]},[0,0],W,[0,0,0],q.tint)
+   support38(n,it,api.ground||0,S)
+   P[1]=slots[n*16+7];a.last8={t,P,yaw,station:S}
+   return}
   const s=q.side,B=s>0?12:9,hand=k0+(B+2)*12,ra=a.ra,ri=[cos(ra),0,-sin(ra)],fo=[sin(ra),0,cos(ra)],m=q.m||(q.m={}),W=a.build||1
   const wrist=col(M,hand,3),D0=nrm(col(M,hand,1)),bx=nrm(col(M,hand,0)),palm=bx.map(v=>-s*v),at=(y,p)=>wrist.map((v,i)=>v+H*(D0[i]*y+palm[i]*p))
   if(q.how==='hand'){// 손가락에 걸어 듦. 넓은 면이 옆을 보게(다리에 안 부딪힘). 앉으면 바닥에 내려놓음, 쟁반을 들면 팔꿈치 안쪽
-   const sit=a.draw?.sit||0,two=a.pose===14||a.draw?.prop===1||!!a.target&&a.xs6===s||!!a.play6&&!a.goal,F=m.t==null?1:min(1,mx(0,t-m.t)*5);m.sit=lp(m.sit??+(sit>.8),+(sit>.8),F);m.two=lp(m.two??+(two&&sit<.5),+(two&&sit<.5),F)
+   const sit=a.sit4??a.draw?.sit??0,two=a.pose===14||a.draw?.prop===1||!!a.target&&a.xs6===s||!!a.play6&&!a.goal,F=m.t==null?1:min(1,mx(0,t-m.t)*5);const rest=min(1,mx(0,(sit-.15)/.69));m.sit=rest*rest*(3-2*rest);m.two=lp(m.two??+(two&&sit<.5),+(two&&sit<.5),F)
    let P=at(.088,.016);const deep=(q.n||0)*.113;P=P.map((v,i)=>v+ri[i]*s*deep*H)
    if(m.two>.001){const e=col(M,k0+(B+1)*12,3),f=col(M,k0+(B+1)*12,1);P=P.map((v,i)=>lp(v,e[i]+f[i]*.35+ri[i]*s*.05*H-(i===1?.035*H:0),m.two))}
    swing(m,P,t,.34,4.2);// 앉으면 길을 막지 않게: 밥 먹을 때는 식탁 밑 발 옆, 쉴 때는 의자 앞면에 붙여 종아리 옆
    const eat=a.state==='eat'||a.state==='stand',gx=s*(eat?.20:.245)+(q.n||0)*s*.10,gz=eat?.42:.17,g=[a.rx+(ri[0]*gx+fo[0]*gz)*H,(q.floor||0)+(a.lift6||0)-it.min[1]*H,a.ry+(ri[2]*gx+fo[2]*gz)*H];if(m.sit>.001)P=P.map((v,i)=>lp(v,g[i],m.sit))
    const o=1-m.sit,nn=(q.n||0)*.30,lean=[(ri[0]*s*(.045+nn)+fo[0]*(q.n?.10:0))*o,(ri[2]*s*(.045+nn)+fo[2]*(q.n?.10:0))*o];let yaw=ra+PI/2*(s>0?1:-1)+(q.turn||0)
-   if(q.fresh6){q.fresh6=false;const g=a.last8;if(g&&t-g.t<.7){q.f8={...g,t};if(abs(atan2(sin(yaw-g.yaw),cos(yaw-g.yaw)))>PI/2){q.turn=(q.turn||0)+PI;yaw+=PI}}}
+   if(q.fresh6){q.fresh6=false;const g=a.last8;if(g&&t-g.t<.7){q.f8={...g,t};q.station38=g.station;if(abs(atan2(sin(yaw-g.yaw),cos(yaw-g.yaw)))>PI/2){q.turn=(q.turn||0)+PI;yaw+=PI}}}
    if(q.f8){const g=q.f8,u=min(1,(t-g.t)/.72),e=u*u*(3-2*u);if(u>=1)q.f8=null;P=P.map((v,i)=>lp(g.P[i],v,e));yaw=g.yaw+atan2(sin(yaw-g.yaw),cos(yaw-g.yaw))*e} // 건네받은 자리에서 손에 걸린 자리로 이어짐
    if(m.pos36&&t>m.stamp36&&t-m.stamp36<.2){
     const D=hypot(...P.map((v,i)=>v-m.pos36[i])),u=min(1,(t-m.stamp36)*1.75/(D||1))
@@ -95,10 +115,29 @@ void main(){
    }
    P=globalThis.Audit38B?.handle(a,q,m,P,g,t,sit)||P
    m.pos36=P.slice();m.stamp36=t
-   P[1]=mx(P[1],(q.floor||0)+(a.lift6||0)-it.min[1]*H+.01);hang(n,P,yaw,{a:[m.a[0]*o,m.a[1]*o]},lean,H,[0,0,0],q.tint);return}
-  if(q.how==='shoulder'){const c=k0+12,O=col(M,c,3),X=col(M,c,0),Y=col(M,c,1),Z=col(M,c,2),P=O.map((v,i)=>v+X[i]*s*.158*W+Y[i]*.503+Z[i]*-.015);globalThis.Audit38B?.bench?.(a,q,P,H,it.min[1],t);swing(m,P,t,.4,6)
-   const lean=[ri[0]*s*.13*W-fo[0]*.13,ri[2]*s*.13*W-fo[2]*.13];hang(n,P,ra+PI/2*(s>0?1:-1),{a:[m.a[0]*.45,m.a[1]*.45]},lean,H,[0,-.005,0],q.tint);return}
+   const floor38=(q.floor??api.ground??0)+(a.lift6||0)
+   hang(n,P,yaw,{a:[m.a[0]*o,m.a[1]*o]},lean,H,[0,0,0],q.tint)
+   const station=a.s?.counter?a.s:q.station38
+   if(!support38(n,it,floor38,station)&&!q.f8)q.station38=null
+   if(m.sit>.99)slots[n*16+7]=floor38-it.min[1]*H+.004
+   return}
+  if(q.how==='shoulder'){
+   const joint=col(M,k0+12*(s>0?23:22),3),up=nrm(col(M,k0+12,1))
+   const P=joint.map((v,i)=>v+H*(up[i]*.053-ri[i]*s*.022*W-fo[i]*.012))
+   globalThis.Audit38B?.bench?.(a,q,P,H,it.min[1],t)
+   swing(m,P,t,.4,6)
+   const lean=[ri[0]*s*.14*W-fo[0]*.095,ri[2]*s*.14*W-fo[2]*.095]
+   hang(n,P,ra+PI/2*(s>0?1:-1),{a:[m.a[0]*.26,m.a[1]*.26]},lean,H,(it.a.shoulder||[0,-.005,0]).slice(0,3),q.tint);return}
   if(q.how==='back'){const c=k0+12,O=col(M,c,3),X=nrm(col(M,c,0)),Y=nrm(col(M,c,1)),Z=nrm(col(M,c,2)),P=O.map((v,i)=>v+H*(Y[i]*.342-Z[i]*.081));globalThis.Audit38B?.bench?.(a,q,P,H,it.min[1],t);swing(m,P,t,.5,6)
+   // 착석 중에는 등받이 뒤에 배낭을 끼우지 않고 몸 옆 바닥에 놓는다.
+   const u=min(1,mx(0,((a.sit4||0)-.05)/.87)),tuck=u*u*(3-2*u)
+   if(tuck>0){
+    const r=ri,front=fo,sg=a.carry6?.some(v=>v.side===1&&v.how!=='back')?-1:1
+    const local=[a.rx+(r[0]*sg*.332+front[0]*.137)*H,(api.ground||0)+(a.lift6||0)+(-it.min[1]+(it.a.back?.[1]??-.145))*H+.004,a.ry+(r[2]*sg*.332+front[2]*.137)*H]
+    const side=min(1,tuck*2)
+    for(let i=0;i<3;i++)P[i]=lp(P[i],local[i],i===1?tuck*tuck:side)
+    if(tuck>=.999){write(n,r,[0,1,0],front,P,H,it.a.back||[0,-.145,.144],q.tint);return}
+   }
    // 등에 붙어 있되 걸을 때 아래쪽이 조금 떴다 붙음
    const f=min(.05,mx(-.015,-(m.a[0]*fo[0]+m.a[1]*fo[2])*.35)),y=nrm(Y.map((v,i)=>v+Z[i]*f)),z=nrm(crs(X,y));write(n,X,y,z,P,H,it.a.back||[0,-.145,.144],q.tint);return}
   const table=a.state==='eat',G6=q.floor??api.ground??0
@@ -126,6 +165,7 @@ void main(){
   for(const p of passes)p.list.length=0;let n=0,tri=0;if(!ready){for(const p of passes)p.mesh.visible=false;return stats}
   for(let j=0;j<people.length&&n<max;j++){const a=people[j];let L=a.carry6||NONE7;if(a.draw?.phone)L=[...L,a.phone7||(a.phone7={kind:'A09_phone',how:'phone',side:1})];if(a.new6&&(a.give8?.t===t||a.target&&a.draw?.prop===2)){const g=a.sack6||(a.sack6={how:'give'});Object.assign(g,{kind:a.new6.kind,tint:a.new6.tint,H:a.new6.H});L=[...L,g];a.got6=null}
    else if(a.new6&&a.role==='guest'&&a.state==='act'&&a.last8&&t-a.last8.t<1.6)L=[...L,a.got6||(a.got6={...a.new6,fresh6:true})] // 건네받고 동작이 끝날 때까지도 손에 있음
+   if(globalThis.Audit39?.claimItems)L=globalThis.Audit39.claimItems(a,L,j,matrices,ROW,t)
    if(!L.length)continue;const px=(a.screenHeight||100)/1.72
    for(const q of L){const it=IT[q.kind];if(!it||n>=max||q.off)continue;const see=px*it.h*a.stature;if(see<hide)continue
     let l=q.lod??2;while(l>0&&see>=UP[l-1])l--;while(l<2&&see<DOWN[l])l++;q.lod=l

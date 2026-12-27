@@ -326,7 +326,7 @@ async function buildSite(){
   const roadStart=skin.i.length;
   // jyp.js TX.road uses a 2/64-width stripe and 55% duty cycle for every
   // six metres. Subdivide the asphalt so road paint cannot depth-fight.
-  const asphalt=0x51545a, paint=0xf8f8f2;
+  const asphalt=0x5b5e63, paint=0xf2f0e8;
   const mid=(a+b)/2,half=(b-a)/64;
   for(const [l,r] of [[a,mid-half],[mid+half,b]])flat(skin,asphalt,l,r,n,end,.01);
   const paintStarts=[];
@@ -915,7 +915,12 @@ function buildRoad(){
   flat(asphalt,X0,88.5,X1,90.5,0,bitumen)
   flat(asphalt,X0,90.5,X1,103.5,0,bitumen)
   const apronStart=asphalt.p.length/3
-  for(const [a,b,y,c] of drives)sheet(asphalt,[[a,y,73],[a,0,75.5],[c,0,75.5],[b,y,73]],bitumen)
+  for(const [a,b,y,c] of drives){
+    sheet(asphalt,[[a,y,73],[a,0,75.5],[c,0,75.5],[b,y,73]],bitumen)
+    // 진입부 꼭짓점은 각각 맞닿은 길과 같은 색. 중간은 보간한다.
+    color.setHex(0x5b5e63).convertSRGBToLinear()
+    for(const j of [asphalt.c.length-12,asphalt.c.length-3])color.toArray(asphalt.c,j)
+  }
   const curb=0xc5c2b9,graphite=0x303942,alloy=0x72808a,black=0x171e24
   function kerb(a,b,za,side,pt){
     const p=pt(a,0),q=pt(b,0),s=pt(a,.19),t=pt(b,.19)

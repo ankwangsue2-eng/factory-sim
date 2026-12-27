@@ -280,12 +280,12 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000,det
   if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c,L(c));if(live!==still)flush(still)}
   if(live!==still){live.n=live.k=live.tri=0}for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c,L(c));flush(live)
   stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);stats.level=lvl;return stats}
- const api={cars,stats,own,mat,seen,pass39(cap,atlas){
+ const api={cars,stats,own,mat,seen,revision38:0,pass39(cap,atlas){
   const q=layer(D,'yard39.service',cap)
   q.m.material=new THREE.ShaderMaterial({uniforms:{...mat.uniforms,m1:{value:atlas}},vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide})
   q.upload=()=>flush(q);return q}, dirty(){},single(o){if(!one)users37++;one=o;mat.uniforms.m0={value:o.tex}},select,write,still,live,
-  add(c){const slot=free.pop();if(slot===undefined)return null;Object.assign(c,{slot,show:true,pitch:c.pitch||0,steer:c.steer||0,roll:c.roll||0,lamp:c.lamp||0,doors:c.doors||[0,0,0,0],trunk:0,y:c.y||0});cars.set(c.id,c);write(c);return c},
-  remove(id){const c=cars.get(id);if(c){free.push(c.slot);cars.delete(id)}},
+  add(c){const slot=free.pop();if(slot===undefined)return null;if(!c.live)api.revision38++;Object.assign(c,{slot,show:true,pitch:c.pitch||0,steer:c.steer||0,roll:c.roll||0,lamp:c.lamp||0,doors:c.doors||[0,0,0,0],trunk:0,y:c.y||0});cars.set(c.id,c);write(c);return c},
+  remove(id){const c=cars.get(id);if(c){if(!c.live)api.revision38++;free.push(c.slot);cars.delete(id)}},
   dispose(){for(const q of new Set([still,live]))for(const m of [q.m,q.s]){m.removeFromParent();m.geometry.dispose()}if(one){
     // Shared with the outdoor renderer. Never free another stage's atlas.
     if(!--users37&&globalThis.Memory36){one.tex.dispose();allNear=null}
@@ -307,6 +307,7 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000,det
   mat.uniforms.m0={value:sheet(u)}
   return hi
  },flush(){carT.needsUpdate=true;flush(live)}}
+ if(globalThis.ANS_ROADPERF37===true&&!(outside&&globalThis.RoadPerf36))globalThis.RoadPerf37?.bind(api,S,D)
  return api}
 
 // ── 움직임 계산은 따로 도는 일꾼(Worker)에서. 듀투 부품을 고치지 않고 불러 씀 ──
@@ -523,7 +524,14 @@ function brain(){
   re({ok:false,why:'모르는 말'})}
  const go=dt=>{trips();ready();hours();guest(dt);ride();direct(dt);find();split();valet();assign();greet();queue();S.step(dt);for(const [i,v] of rrFloors)v.step(i===fi)}
  // 로비 물건은 못 지나가게 걷는 표에서 지우고, 정산은 진짜 기계(정산대) 앞에서. 자리는 levels/1910/furniture1910.js 와 같게(바꾸면 여기도)
- function solidify(d,L){const {CG,GX,GZ,NX}=PK,w=[];for(let t=d.walk.split(' '),i=0;i<t.length;i+=2){const v=parseInt(t[i],36);for(let n=parseInt(t[i+1],36);n--;)w.push(v)}
+ function solidify(d,L){
+  d.fixed38=d.cols.concat(L)
+  for(const s of d.stalls)if(s.t==='전기차')for(const w of [0,.5,-.5]){
+   const x=s.x-s.fx*(s.d/2-(w?.42:.2))+s.fz*w,z=s.z-s.fz*(s.d/2-(w?.42:.2))-s.fx*w
+   const a=w?.075:s.fx?.14:.2,b=w?.075:s.fx?.2:.14
+   d.fixed38.push([x-a,z-b,x+a,z+b])
+  }
+  const {CG,GX,GZ,NX}=PK,w=[];for(let t=d.walk.split(' '),i=0;i<t.length;i+=2){const v=parseInt(t[i],36);for(let n=parseInt(t[i+1],36);n--;)w.push(v)}
   for(const [x0,z0,x1,z1]of L)for(let i=Math.floor((x0-GX+.03)/CG);i<=Math.floor((x1-GX-.03)/CG);i++)for(let j=Math.floor((z0-GZ+.03)/CG);j<=Math.floor((z1-GZ-.03)/CG);j++)w[i+NX*j]=0
   const o=[];for(let i=0;i<w.length;){let n=i;while(n<w.length&&w[n]===w[i])n++;o.push(w[i].toString(36),(n-i).toString(36));i=n}d.walk=o.join(' ')}
  function counters(D){const f=D.floors;solidify(f.B2,[307.45,317].map(x=>[x-2.4,-35.8,x+2.4,-35.1]));f.B2.pay=[[...DESK,0,1]]
@@ -558,7 +566,7 @@ function brain(){
   const a=new Float64Array(L),b=new Float64Array(ps);postMessage({time:S.time,fi,cars:a,people:b,occ,rr33:rrFloors.get(fi)?.snap(),lifts:[...want]},[a.buffer,b.buffer,occ.buffer])}
  onmessage=({data:m})=>{
   if(m.init){const q=m.init;types=q.types;KIND=q.KIND;SHARE=q.SHARE;names=Object.keys(KIND);PK=new Function(q.src+'\nreturn PARKING')();D=q.data;R=rng(q.seed);fi=q.fi;rate=q.rate;H=q.clock||null;counters(D);S=PK.create(D,{seed:q.seed,plan:[],valet:.1,staff:POST.length});stations();if(q.fill)seed(q.fill);post();// 미리 돌리기: 조금씩 나눠 돌리다가, 층에 들어가서 기다리는 사람이 생기면(hurry) 4초 안에 마침
-   end=performance.now()+q.warmMs;const done=()=>{postMessage({ready:1,time:S.time,stalls:S.floors.map(f=>f.stalls.map(s=>s.id))});snap()}
+   end=performance.now()+q.warmMs;const done=()=>{postMessage({ready:1,time:S.time,fixed38:Object.fromEntries(S.floors.map(f=>[f.key,f.d.fixed38])),stalls:S.floors.map(f=>f.stalls.map(s=>s.id))});snap()}
    const part=()=>{const t=performance.now();while(S.time<q.warm&&performance.now()<end&&(q.sync||performance.now()-t<120))go(.5);if(S.time<q.warm&&performance.now()<end)setTimeout(part,0);else{if(q.warm)open2();done()}};part()}
   if(m.trip){trip(m.trip);return}
   if(m.clock){H=m.clock;if(m.jump&&S){resync();snap()}return}
@@ -582,7 +590,7 @@ function brain(){
 let worker=null,sink=null,meta=null,wReady=null,reply=null
 // ── 여정 잇기: 다른 모듈(손님 여정)이 부르는 자리. 쓰는 법은 tools/cars26/여정_잇기.md ──
 const ears=new Set(),waits=new Map(),bodies=new Map();let reN=0,inFloor=false
-function heard(m){if(m.re){waits.get(m.re)?.(m);waits.delete(m.re);return}if(m.type==='left')bodies.delete(m.car);for(const f of ears)try{f(m)}catch(e){console.error('[cars26 여정] '+e.message)}}
+function heard(m){if(m.re){waits.get(m.re)?.(m);waits.delete(m.re);return}if(m.type==='left'){bodies.delete(m.car);globalThis.Audit39?.left(m.car)};for(const f of ears)try{f(m)}catch(e){console.error('[cars26 여정] '+e.message)}}
 const send=async q=>{if(!move)return{ok:false,why:'?people=1 이 아님'};await load();await mind(1);const re=++reN;return new Promise(ok=>{waits.set(re,ok);worker.postMessage({trip:{...q,re}})})}
 const trips={on(f){ears.add(f);return()=>ears.delete(f)},list:()=>send({cmd:'list'}).then(m=>m.cars||[]),
  async book(q={}){const r=await send({cmd:'book',...q,n:q.people?.length||q.n,people:undefined});if(r.ok&&q.people)bodies.set(r.car,q.people);return r},
@@ -624,14 +632,14 @@ function sit26(K,a,key,c,n=0){const s=seat26(key,n);if(!s)return false
 const bigs=new Map()
 async function bigBody(id){let q=bigs.get(id);if(!q){const n='people-near-'+id+'.js';bigs.set(id,q=fetch('packs/'+n+'?v='+(globalThis.packV26?.(n)||V)).then(r=>{if(!r.ok)throw Error('큰 몸 '+id);return r.text()}).then(t=>{const w={};new Function('window','globalThis','self',t)(w,w,w);if(!w.STAFF6_NEAR?.[id])throw Error('빈 자료 '+id);return w.STAFF6_NEAR[id]}));q.catch(()=>bigs.delete(id))}
  const v=await q;(window.STAFF6_NEAR||(window.STAFF6_NEAR={}))[id]=v}
-function folks(D,cars,rr){
+function folks(D,cars,rr,floor38){
  const K=globalThis.People6Kit;if(!K)return null
  K.setup(false,0);const M=globalThis.STAFF6_DATA?.models||{},sex=Object.keys(M).filter(k=>M[k].sex)
  const batch=sex.length?globalThis.Shared37.lease(THREE,{max:80,budget:1e9,up:[0,0,0,0],down:[0,0,0,0],keep:40,tex:512,near:globalThis.Identity36?.current&&K.nearBody||bigBody,pick:a=>a.body26},"GARAGE",K.staffBatch):K.personBatch(THREE,64),props=globalThis.PROPS6_DATA?K.createProps6(THREE,PROPS6_DATA):null
  const id36=globalThis.Identity36?.current /* identity36 */
  if(id36)id36.attachBatch(THREE,batch,"GARAGE",globalThis.STAFF6_CFG)
  D.add(batch.mesh);if(props)D.add(props.mesh);const list=new Map();let level=2,ready=false
- Promise.all([batch.loaded.then(()=>batch.prefetch?.([...sex,'valet','parking'].filter(k=>M[k]))),props?.loaded]).then(()=>{ready=true},e=>console.warn('[cars26] 사람',e)).then(()=>came())
+ Promise.all([batch.loaded.then(()=>batch.prefetch?.([...sex,'valet','parking'].filter(k=>M[k]))),props?.loaded]).then(()=>!id36&&!batch.wardrobe34&&globalThis.ANS_FACES38?.layer(THREE,batch,'garage',a=>a.body26,a=>a.dressId38)).then(()=>{ready=true},e=>console.warn('[cars26] 사람',e)).then(()=>came())
  let came;const loaded=new Promise(r=>came=r)
  const NP=13,POSE=[10,11,11,13,10]
  // 일행: 운전석·조수석은 어른 남녀, 뒷자리는 아이와 다른 가족. 같은 차는 늘 같은 얼굴
@@ -642,10 +650,11 @@ function folks(D,cars,rr){
   if(sex.length){a.body26=who(car,seat);a.face6=sex.indexOf(a.body26);a.stature=M[a.body26].sex==='M'?.965+.105*r():.895+.095*r()}
   const own=!crew&&trips.body(car,seat);if(own&&M[own.body]){a.body26=own.body;a.face6=Math.max(0,sex.indexOf(own.body));if(own.stature)a.stature=own.stature}
   if(M[CREW[crew]]){a.body26=CREW[crew];a.face6=0;a.stature=.985+.05*r()}
+  if(globalThis.ANS_FACES38)a.dressId38=crew?'garage/staff/'+crew+'/'+id:'garage/'+car+'/'+seat
   a.speed=1.3;a.carry6=null;a.r0=r;return a}
  // 짐 넣기: 트렁크가 다 열리면 한 걸음 다가서고, 손에 든 봉투를 하나씩 짐칸 바닥에 내려놓음. 봉투는 트렁크가 닫힐 때까지 거기 남음
  const RK=K.reachKit?.(),mj=u=>u<=0?0:u>=1?1:u*u*u*(10-15*u+6*u*u),ONE=3.3
- function shelve(a,car,clock){ // 이 사람이 설 자리를 몇 m 옮길지 돌려줌
+ function shelve(a,car,clock){globalThis.Audit39?.returnLoad(a,car,clock); // 이 사람이 설 자리를 몇 m 옮길지 돌려줌
   const c=head.cars[car.type],open=car.trunk>.97,seat=!car.trunk&&car.doors.some(d=>d>.3);let s=a.put26
   if(!s){if(!open&&!seat)return 0;const bags=(a.carry6||[]).filter(q=>q.how==='hand');s=a.put26={t0:clock,bags,car,seat,near:0}
    // 차 기준 앞뒤 자리에서 설 자리까지 남은 거리
@@ -694,7 +703,7 @@ function folks(D,cars,rr){
     const up=RK.unit(f.map((v,i)=>v*.86+e[i]*.5)),side=RK.unit([up[1]*n[2]-up[2]*n[1],up[2]*n[0]-up[0]*n[2],up[0]*n[1]-up[1]*n[0]])
     ;[[-.055,.13,.032],[.075,.42,.042]].forEach(([o,l,w],i)=>{const m=a.wand[s*2+i];m.tint=WAND[1-i];for(let r=0;r<3;r++){m.M[r*4]=n[r]*w;m.M[r*4+1]=up[r]*l;m.M[r*4+2]=side[r]*w;m.M[r*4+3]=C[r]+up[r]*o-n[r]*w/2}free.push(m)})}})}
  function take(P){const seen=new Set();for(let i=0;i<P.length;i+=NP){const id=P[i];seen.add(id);let a=list.get(id);const x=P[i+1],y=P[i+2],yaw=P[i+3]
-   if(!a){a=make(id,P[i+8],P[i+9],P[i+10]);list.set(id,a);Object.assign(a,{x,y,px:x,py:y,rx:x,ry:y,a:yaw,pa:yaw,ra:yaw,u0:P[i+7],u1:P[i+7]})}
+   if(!a){a=make(id,P[i+8],P[i+9],P[i+10]);globalThis.Audit39?.person(a,P[i+8],P[i+9]);list.set(id,a);Object.assign(a,{x,y,px:x,py:y,rx:x,ry:y,a:yaw,pa:yaw,ra:yaw,u0:P[i+7],u1:P[i+7]})}
    a.px=a.x;a.py=a.y;a.pa=a.a;a.x=x;a.y=y;a.a=yaw;{const u=x-a.px,v=y-a.py;if(P[i+5]===0&&P[i+4]>.05&&u*u+v*v>.0025)a.a=a.pa=Math.atan2(u,v)}/* 걸을 때는 실제로 가는 쪽을 봄 */a.v26=P[i+4];a.mode26=P[i+5];a.u0=a.u1;a.u1=P[i+7];if(a.mode26!==a.was26){a.u0=a.u1;a.was26=a.mode26}a.car26=P[i+8];if(P[i+11]!==a.act26){if(P[i+11])a.did26=P[i+11];a.act26=P[i+11]}if(P[i+11])a.aim26=P[i+12]
    const bag=!!P[i+6];if(id36&&!a.crew){a.skip36=!id36.garage(a,P[i+8],P[i+9],bag,x,y);if(a.skip36||a.identity36)continue}if(bag!==a.bag26){a.bag26=bag;if(bag)a.carry6=props?K.carry6(a,{floor:'shop',bag:true,female:a.stature<.95,ground:0}):null;else if(!a.put26)a.carry6=null}}
   for(const id of list.keys())if(!seen.has(id))list.delete(id)}
@@ -702,14 +711,25 @@ function folks(D,cars,rr){
  const inside=new Map()
  function riders(L,fr,ball){const seen=new Set()
   for(const c of cars.values()){const m=c.in26|0;if(!m)continue
-   for(let n=0;n<4;n++)if(m&(1<<n)||n===0&&m&16){const id=c.id*8+n+(m&16&&!n?4:0);seen.add(id);let a=inside.get(id);if(!a){a=make(id+30000,c.id,n,m&16&&!n?1:0);a.act7=1;inside.set(id,a)}
+   for(let n=0;n<4;n++)if(m&(1<<n)||n===0&&m&16){const id=c.id*8+n+(m&16&&!n?4:0);seen.add(id);let a=inside.get(id);if(!a){a=make(id+30000,c.id,n,m&16&&!n?1:0);globalThis.Audit39?.person(a,c.id,n,true);a.act7=1;inside.set(id,a)}
     if(!sit26(K,a,head.cars[c.type],{x:c.x,y:c.y,z:c.z,yaw:c.yaw,speed:c.v||0},n))continue
     ball.center.set(a.rx,c.y+.9,a.ry);if(fr&&fr.intersectsSphere(ball))L.push(a)}}
   for(const id of inside.keys())if(!seen.has(id))inside.delete(id)}
+ const watch38=[]
  function draw(u,dt,clock,fr,size,H,camera36,key36){if(!ready)return
   const px=1.72*H/size;level=2 // 멀든 가깝든 같은 몸 하나(광수 12/26 19:48)
   const s=new THREE.Sphere(new THREE.Vector3(),1.3),L=[]
-  for(const a of list.values()){
+  const m38=globalThis.Day33?.minute??now38?.m,night38=globalThis.Home38?.dawn?.(m38)
+  if(night38){
+   const post=globalThis.Home38.night(floor38,m38,null)
+   for(let i=0;i<post.length;i++){
+    const q=post[i],a=watch38[i]??=make(53000+i,0,0,2)
+    a.body26=q.body;a.a=a.pa=a.ra=q.yaw;a.x=a.px=a.rx=q.x;a.y=a.py=a.ry=q.z
+    a.phase=(clock*(i?.76:1.04))%1;a.goal=q.walk?[q.x+sin(q.yaw),q.z+cos(q.yaw)]:null
+    a.state='duty';a.walk=+q.walk;a.pose=i?17:10;a.lift6=0;a.tier=level;a.screenHeight=px
+    s.center.set(q.x,.9,q.z);if(!fr||fr.intersectsSphere(s))L.push(a)
+   }
+  }else for(const a of list.values()){
    if(a.skip36||rr&&!rr.visible(a))continue
    let x=a.px+(a.x-a.px)*u,z=a.py+(a.y-a.py)*u;const on=a.v26>.05&&a.mode26===0;a.goal=on?[x+1,z]:null;a.state=on?'approach':a.mode26===3?'order':'browse'
    // 짐칸 앞: 다가섬 · 넣기 · 끝나면 제자리
@@ -717,19 +737,43 @@ function folks(D,cars,rr){
    if(near){x+=sin(a.a)*near;z+=cos(a.a)*near}
    if(!a.put26)sign(a,dt,clock)
    K.updateMotion(a,x,z,dt,u,clock)
+   globalThis.Audit39?.heading([a],a.f,clock)
    const io=a.mode26===1||a.mode26===2,k=a.u0+(a.u1-a.u0)*u,seat=io?(a.mode26===1?1-k:k):0
    a.sit4=io?min(1,max(0,(seat-.18)/.62)):0;a.pose=POSE[max(0,a.mode26)]??10;if(io){a.rx=x;a.ry=z;a.walk=0}
    if(rr&&!rr.visible(a))continue
    a.lift6=0;s.center.set(a.rx,.9,a.ry);if(!fr||!fr.intersectsSphere(s))continue;a.tier=level;a.screenHeight=px;L.push(a)}
-  riders(L,fr,s);for(const a of L){a.tier=level;a.screenHeight=px}
+  if(!night38){globalThis.Home38?.spaceGarage(L,meta?.fixed38?.[floor38],dt,clock);riders(L,fr,s)}for(const a of L){a.tier=level;a.screenHeight=px}
   const n=L.length
   id36?.pickList(key36,L,camera36,0);K.setup(false,0);const i=batch.update(L,n,clock,0);rr?.render(batch,L,clock);if(props)wands(L,batch.matrices);const q=props?.update(L,batch.matrices,clock,{hide:0,free,px:px/1.72});api.stats={people:n,tri:i.triangles+(q?.triangles||0),calls:i.calls+(q?.calls||0)}}
  const api={take,draw,list,loaded,get ready(){return ready},stats:{people:0},dispose(){batch.mesh.removeFromParent();props?.mesh.removeFromParent();batch.dispose?.();props?.dispose?.()}}
  return api}
 
 // ── 지하 주차층에 붙이기(packs/parking.js 의 fleet20 자리) ──
+// 지하 정차 차량의 여닫이문. 옆 칸 차체의 앞·뒤 끝과 문이 쓸고 가는 구간을 차 좌표에서 견준다.
+function doorLimit38(c,all,models){
+ if(!c.doors.some(q=>q>.001))return
+ const m=models[c.type],cx=cos(c.yaw),sx=sin(c.yaw)
+ for(let i=0;i<4;i++){
+  const angle=c.doors[i]
+  if(!(angle>.001)||i>1&&(m.slide===3||m.slide===1&&i===3))continue
+  const [hx,,hz]=m.door[i],sign=hx>0?1:-1
+  const length=Math.max(.84,Math.min(1.34,m.door[0][2]-m.door[2][2]+(i>1?.01:.085)))
+  let open=angle
+  for(const b of all.values()){
+   if(b===c||abs(b.x-c.x)>6||abs(b.z-c.z)>6||abs(b.y-c.y)>.95)continue
+   const dx=b.x-c.x,dz=b.z-c.z,side=(dx*cx-dz*sx)*sign,along=dx*sx+dz*cx
+   if(side<.8||side>3.8)continue
+   const yaw=b.yaw-c.yaw,u=abs(cos(yaw)),v=abs(sin(yaw)),[w,,l]=models[b.type].size
+   const depth=.5*(w*v+l*u)
+   if(along-depth>hz+.06||along+depth<hz-length-.06)continue
+   const gap=side-.5*(w*u+l*v)-abs(hx)-.075
+   open=min(open,Math.asin(max(0,min(1,gap/length))))
+  }
+  c.doors[i]=open
+ }
+}
 async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
- await load();const fi=['B2','B3','B4','B5'].indexOf(LEVEL),st=stage({S,D,overhead,room:[242.5,-91.9,132.3,162.9],eyeOf:()=>{const c=typeof cam==='function'?cam():cam,e=c?.matrixWorld?.elements;if(!e)return null;const l=hypot(e[8],e[9],e[10]);return {x:e[8]/l,y:e[9]/l,z:e[10]/l}}});st.dirty=dirty;st.single(await everyNear());const rr=move&&globalThis.Restroom33?.parkingView(LEVEL,THREE,D,cam),crowd=move?folks(D,st.cars,rr):null
+ await load();const fi=['B2','B3','B4','B5'].indexOf(LEVEL),st=stage({S,D,overhead,room:[242.5,-91.9,132.3,162.9],eyeOf:()=>{const c=typeof cam==='function'?cam():cam,e=c?.matrixWorld?.elements;if(!e)return null;const l=hypot(e[8],e[9],e[10]);return {x:e[8]/l,y:e[9]/l,z:e[10]/l}}});st.dirty=dirty;st.single(await everyNear());const rr=move&&globalThis.Restroom33?.parkingView(LEVEL,THREE,D,cam),crowd=move?folks(D,st.cars,rr,LEVEL):null
  const recs=st.cars;let calls=[],clock=0,asked=0,waiting=true,fresh=false,occ=null,people=[],lag=0,released=false
  sink=m=>{if(released||m.fi!==fi)return;waiting=false;take(m)}
  function take(m){const A=m.cars,seen=new Set();let bake=false
@@ -755,7 +799,8 @@ async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
    const u=min(1,lag/H),blink=(clock*1.5)%1<.5;let moved=false
    for(const c of recs.values()){if(!c.live)continue;const a=c.from,b=c.to
     c.x=mix(a.x,b.x,u);c.y=mix(a.y,b.y,u);c.z=mix(a.z,b.z,u);c.yaw=turn(a.yaw,b.yaw,u);c.pitch=mix(a.pitch,b.pitch,u);c.steer=mix(a.steer,b.steer,u);c.roll=mix(a.roll,b.roll,u);c.doors=a.doors.map((v,i)=>mix(v,b.doors[i],u));c.trunk+=max(-dt,min(dt,(c.trunkTo||0)-c.trunk))
-    c.lamp=blink?c.lampRaw:c.lampRaw&15;st.write(c);moved=true}
+    c.lamp=blink?c.lampRaw:c.lampRaw&15;moved=true}
+   if(moved)for(const c of recs.values())if(c.live){doorLimit38(c,recs,head.cars);st.write(c)}
    if(moved&&frustum)st.select(size,frustum,'live')
    if(crowd&&frustum)crowd.draw(u,dt,clock,frustum,size,innerHeight,cam,LEVEL)
    if(occ&&guide&&occ!==doneOcc){guide(meta.stalls[fi],occ);doneOcc=occ}},
@@ -764,7 +809,8 @@ async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
   select(s,f){size=s;frustum=f;f.center26=target();return st.select(s,f)},
   // 시험용: 화면을 안 거치고 계산만 앞으로
   async skip(sec){for(let k=0;k<sec;k+=1){waiting=true;worker.postMessage({step:min(1,sec-k)});while(waiting)await new Promise(r=>setTimeout(r,2))}for(const c of recs.values()){Object.assign(c,c.to);c.from=c.to;st.write(c)}dirty()},
-  release(){released=true;inFloor=false;sink=null;rr?.dispose()
+  release(){if(globalThis.Audit39&&crowd)for(const a of crowd.list.values())globalThis.Audit39.remember(a,clock)
+   released=true;inFloor=false;sink=null;rr?.dispose?.()
    if(globalThis.Memory36&&crowd&&!crowd.ready)crowd.loaded.then(()=>crowd.dispose(),()=>crowd.dispose())
    else crowd?.dispose()
    st.dispose()}}
@@ -785,7 +831,8 @@ async function outdoor({S,D,yard,dirty,cars}){
    const key=s.t==='전기차'?'ev6':s.t==='경차'?of(['morning','spark','ray']):of(names.filter(k=>k!=='ev6'&&(KIND[k]!==0||R()<.35))),type=carsOf[key],c=head.cars[type],L=c.size[2]
    for(const m of R()<.45?[1,0]:[0,1]){ // 0 앞으로, 1 뒤로. 멈춤턱(머리에서 0.84 m)과 충전기 기둥(0.27 m)에 안 닿는 자리
     const oh=L/2-abs(m?c.rz:c.fz),gap=max(.86-(oh-c.radius),s.t==='전기차'?.31:post?.36:.07);if(gap+L>5.27)continue
-    const slack=min(.12,5.27-gap-L)*R(),o=2.65-gap-slack-L/2,yaw=m?Math.atan2(-s.hx,-s.hz):Math.atan2(s.hx,s.hz)
+    // 차종과 칸을 뽑는 순서 및 차로 쪽 3 cm 한계는 보존. 남는 깊이 안에서만 머리를 물린다.
+    const slack=min(.12,5.27-gap-L)*R(),margin38=s.cx<347?gap+slack:min(5.27-L,max(gap+slack,s.t==='전기차'?.38:0,post?.46:.18)),o=2.65-margin38-L/2,yaw=m?Math.atan2(-s.hx,-s.hz):Math.atan2(s.hx,s.hz)
     const car={id:'y'+s.i,type,paint:paint(type),x:s.cx+s.hx*o,y:Y0,z:s.cz+s.hz*o,yaw,live:false,stall:s};if(Y38){car.nose=!!m;home.push(car)}else st.add(car);put=true;break}}
   if(!put&&zone)free[zone]++}
  yard?.vac26?.([free.deck,free.east])

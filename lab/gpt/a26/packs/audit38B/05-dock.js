@@ -33,7 +33,7 @@ C.shift=(f,t)=>{
 }
 A.observers.push(()=>{
  const sim=B.sim(),f=sim?.frames?.B1
- if(!f||A.drill)return
+ if(!f||A.drill||G.Audit39?.receive39)return
  const p=C.backPose(sim.clock)
  if(!p||p.walk)return
  if(f.lastStop38!==p.label){C.log('staff-door',{label:p.label,x:p.x,z:p.z,t:sim.clock});f.lastStop38=p.label}

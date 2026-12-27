@@ -24,6 +24,7 @@ C.specs=(a,o,put,give)=>{
 B.wrap(A,'centerList',(old,f,w,t,list)=>{
  const out=old(f,w,t,list)
  if(f>3||!out?.length)return out
+ if(G.Audit39?.cinema)return G.Audit39.cinema(out,t,w,false)
  const scan=out.find(o=>o.r?.role==='usher'&&(o.r.group===2||o.g===2))
  const crowd=out.filter(o=>o.r?.role==='guest'&&(o.g===2||o.r.group===2)&&o.r.chair)
  if(!crowd.length)return out

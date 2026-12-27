@@ -1672,6 +1672,14 @@ function fit(T,show,rack,ringAt){
   async function decode(key){
    const src=originals[key]
    if(src instanceof Blob&&window.Memory36)return Memory36.photo(src)
+   if(src instanceof Blob){
+    if(typeof createImageBitmap==='function')try{
+     return await createImageBitmap(src,{imageOrientation:'flipY',premultiplyAlpha:'none'})
+    }catch{}
+    const url=URL.createObjectURL(src)
+    try{const im=new Image();im.decoding='async';im.src=url;await im.decode();return im}
+    finally{URL.revokeObjectURL(url)}
+   }
    if(typeof createImageBitmap==='function'){
     const raw=atob(src.slice(src.indexOf(',')+1)),bytes=new Uint8Array(raw.length)
     for(let j=0;j<raw.length;j++)bytes[j]=raw.charCodeAt(j)
@@ -1758,16 +1766,10 @@ function fit(T,show,rack,ringAt){
     sph.set(anchor,rad)
     if(!fr.intersectsSphere(sph))continue
     if(ortho)V.copy(look);else V.subVectors(camera.position,anchor).normalize()
-    if(V.dot(normal)<-.075&&(outside||V.y<.65))continue
+    if(V.dot(normal)<-.075&&(!ortho||V.y<.65))continue
     const ppm=ortho?scale:scale/max(.08,camera.position.distanceTo(anchor)-rad)
-    // Pixel caps are based on the projected error of both simplified meshes.
-    // Retain the profiled silhouette, openwork and dial at every distance.
-    // 아주 먼 화면(폭 126 넘게)에서는 먼 모양으로: 1층 삼각형을 30만 안으로 지킨다.
-    const veryFar=ortho&&2/abs(camera.projectionMatrix.elements[5])>126
-    let level=window.Outfit35?2:ppm>29?2:ppm>10.5&&!veryFar?1:0
-    if(level===1&&o.level===2&&ppm>26)level=2
-    if(level===0&&o.level===1&&ppm>9.5&&!veryFar)level=1
-    if(level===0&&ortho&&!b.open){o.level=level;mask|=1<<i;continue}
+    // 위층에서 내려다볼 때도 실제 진열 상품을 남긴다. 시야 밖 캐시만 해제.
+    const level=2
     if(!geos[level]){
      geos[level]=model(T,b,i,level)
      stats.built[level]++

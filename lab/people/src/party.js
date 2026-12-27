@@ -37,7 +37,7 @@ function createParty29(f,count,make,seed,kids=false){
      for(let k=0;k<size;k++){
        const d=(kind==='couple'?.61:.685)*positions[k],z=file?-.69*k:0
        const u=x+s*z+(file?0:c*d),v=y+c*z-(file?0:s*d)
-       if(!free(u,v,.323)||hush(u,v)||f.p.quiet6?.some(q=>u>q[0]-.3&&u<q[2]+.3&&v>q[1]-.3&&v<q[3]+.3)||f.p.keep6?.some(q=>sq(q[0]-u,q[1]-v)<.85)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
+       if(n.inWC38?.(u,v,.30)||!free(u,v,.323)||hush(u,v)||f.p.quiet6?.some(q=>u>q[0]-.3&&u<q[2]+.3&&v>q[1]-.3&&v<q[3]+.3)||f.p.keep6?.some(q=>sq(q[0]-u,q[1]-v)<.85)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
        points.push([u,v,yaw,-1])
      }
      if(!ok)continue

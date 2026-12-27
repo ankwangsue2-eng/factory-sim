@@ -853,6 +853,7 @@ const api=g.FacilityUp={inside(B,key,h){
  }
  for(const [k,v,n]of [['color',rgb,3],['polish',gloss,1]])geom.setAttribute(k,new T.Float32BufferAttribute(v,n));
  geom.setIndex(new T.BufferAttribute(src.slice(),1).setUsage(T.DynamicDrawUsage));geom.computeBoundingSphere();
+ if(g.ANS_MEMORY39)pos.length=rgb.length=normal.length=ix.length=gloss.length=0
  const shader=new T.ShaderMaterial({side:T.DoubleSide,vertexColors:true,vertexShader:`
  attribute float polish;
  varying vec3 tint;

@@ -5481,7 +5481,8 @@ for(let j=Math.max(0,cj(b_[1]));j<=Math.min(H-1,cj(b_[3]));j++)for(let i=Math.ma
    STALLS.push({i,c,f,depth,wid,t:tK,t0:s.t,zone:zn[1],num,front});
    if(vip)LABELS.push({t:'VIP',x:c[0]-f[0]*.9,z:c[1]-f[1]*.9,y:.017,h:.5,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#C9B27E',g:1});/* VIP 칸 바닥 글자(샴페인) */
    // 칸 번호(앞쪽, 차로에서 읽힘) · 장애인/전기차 그림
-   LABELS.push({t:num,x:front[0]-f[0]*.45,z:front[1]-f[1]*.45,y:.017,h:.36,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1,small:1});
+   // 차로 쪽 30 cm. 유도등 중심까지 65 cm, 글자 높이 36 cm.
+   LABELS.push({t:num,x:front[0]+f[0]*.30,z:front[1]+f[1]*.30,y:.017,h:.36,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1,small:1});
    if(tK==='경차')LABELS.push({t:'경차',x:c[0]-f[0]*.6,z:c[1]-f[1]*.6,y:.017,h:.45,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1});/* 빈 바닥 경차 칸(회의 12/12 ②) 바닥 글씨 */
    const side20=s.aisleSide20||0;   if(s.t==='장애인'){
     // The shared clear strip runs to the paired centreline.

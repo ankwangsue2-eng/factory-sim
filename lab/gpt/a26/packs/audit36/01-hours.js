@@ -132,7 +132,7 @@ const A=G.Audit36={on,flags,convert,events:[],jobs:[],plans:[],views:[],tests:[]
  centerList(f,w,t,list){
   if(!on)return list
   if(f<4){
-   if(minute<(A.firstFilm??600)||minute>=1541)return []
+   if(minute<(A.firstFilm??600)||minute>=(G.Home38?.movie?1550:1541))return []
    return list
   }
   return A.gardenHours&&!A.gardenHours(f)?[]:list

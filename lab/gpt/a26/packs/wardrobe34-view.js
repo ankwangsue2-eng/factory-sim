@@ -415,6 +415,13 @@ function compile(T,batch,ids,opt){
    G.ANS_FACES38?.tame(id,geo.attributes.aP.array,off,vcount,col,geo.attributes.aM.array)
    byName.set(id,bin.length)
    for(const a of buckets){geo.index.array.set(a,io);bin.push([io*4,a.length]);io+=a.length}
+   // All model-local indices stay local. Vertex attributes are read-only at this point.
+   // aC differs for certain models (colour repair above), so check before sharing it.
+   if(G.ANS_MEMORY39)for(const key of attr){
+    const src=A[key],old=src.array,index=off*src.itemSize
+    const view=geo.attributes[key].array.subarray(index,index+old.length)
+    if(old.constructor===view.constructor && (key!=='aC'||old.every((x,j)=>x===view[j])))src.array=view
+   }
    off+=A.aP.count
   }
   for(let [name,b]of extList){
@@ -624,12 +631,18 @@ function attach(T,batch,key,opt={}){
      d.얼굴=pick
      d.누구=G.STAFF6_DATA.models[pick].kid||[21,22,23,24].includes(+pick.slice(-2))?'아이':
       G.STAFF6_DATA.models[pick].sex==='F'||pick==='guest_26'?'여':'남'
-    }else d.제복=pick
+    }else{
+     d.제복=pick
+     // 주차 장면의 운전대 조작용 손님 번호 0은 직원의 얼굴 번호가 아니다.
+     if((key==='garage'||key==='GARAGE')&&a.crew&&G.ANS_FACES38){d.얼굴=null;d.누구='남'}
+    }
    }
    return d
  }
  function plan(roster){
-   const data=roster.map(describe),all=book.plan(data)
+   const data=roster.map(describe)
+   if(book===W.world)G.ANS_FACES38?.stations(data,key)
+   const all=book.plan(data)
    G.ANS_FACES38?.prepare(all)
    roster.forEach((a,i)=>ids.set(a,all[i]))
    return all
@@ -637,7 +650,7 @@ function attach(T,batch,key,opt={}){
  function profile(a){
    if(a.look34)return a.look34
    let p=ids.get(a)
-   if(!p||p.계절!==book.season){const desc=describe(a);p=book.person(desc.seed,desc);ids.set(a,p)}
+   if(!p||p.계절!==book.season){const desc=describe(a);p=book.person(p?.seed??desc.seed,desc);ids.set(a,p)}
    return p
  }
  handle.ready=batch.loaded=Promise.all([task,batch.herd?.loaded]).then(async()=>{

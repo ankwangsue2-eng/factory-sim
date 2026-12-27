@@ -441,10 +441,10 @@ function finish(A){
    C.covered.set(k,new Set(ids.values()))
    return a=>a.role==='guest'||ids.has(a)
  }
- C.locals=(k,m,out,local)=>{
+ C.locals=(k,m,out,local,walking)=>{
   const list=C.frame(m)[k]||[]
   for(let q of list){
-   if(q.owned)continue
+   if(q.owned||walking?.has(q.staffId))continue
    if(local&&q.c==='근무'&&C.covered.get(k)?.has(q.staffId))continue
    if(q.c==='조리'&&G.supply33?.kitchens33?.[k])continue
    out.push({...q})

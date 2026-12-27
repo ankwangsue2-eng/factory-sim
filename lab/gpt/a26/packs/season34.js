@@ -591,9 +591,11 @@ function frame(dt,cam,target,span){
 function floor(C,cam,span,t,p,day){
  if(!K)return false
  checkDate()
- const change=sourceC!==C.scene||oldFloor!==stamp
+ // Three r147 allocates a unique numeric id for each Object3D.
+ const sceneKey39=G.ANS_MEMORY39?C.scene.id:C.scene
+ const change=sourceC!==sceneKey39||oldFloor!==stamp
  if(change){
-  floorT=t;sourceC=C.scene;oldFloor=stamp;apply(K.S);apply(C.scene)
+  floorT=t;sourceC=sceneKey39;oldFloor=stamp;apply(K.S);apply(C.scene)
   if(precip.parent!==K.S)K.S.add(precip)
   s38?.deck(C,pot)
   if(day!==lastDay)light(day)

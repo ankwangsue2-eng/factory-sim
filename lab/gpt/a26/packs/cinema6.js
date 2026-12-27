@@ -211,6 +211,7 @@ function create(seed=121921){
  const pl=planner(600,!!H.slots?.[seed]),rand=rnd(seed),saved=H.slots?.[seed],night=shows.map((s,i)=>s+(i?rand()*3:0))
  for(const [i,[x,y]]of H.staff.entries())pl.station(100+i,'seller',[x,y,.034],W,i+1)
  for(const [j,[x,y,h,a]]of H.scan.entries())pl.station(102+j,'usher',[x,y,h],a,j+1)
+ G.Audit39?.post?.(pl)
  for(let g=1;g<=4;g++){
   const m=H.halls[g-1],show=night[g],end=show+runtime,face=g===4?N:W
   const rowSet=g===4?[2,3,4,5,6,7,8,9]:[2,2,3,3,4,4,5,5]
@@ -346,7 +347,7 @@ function fittings(T,n){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return g
  }
  const material=new T.MeshLambertMaterial({vertexColors:true})
- function place(key,M,j,m,a,ground=0,rest){
+ function place(key,M,j,m,a,ground=0,rest,actor39){
   let part=parts.get(key)
   if(!part){part=new T.InstancedMesh(geometry(key),material,n);part.count=0;part.frustumCulled=false;parts.set(key,part);root.add(part)}
   if(key==='glasses37'){
@@ -363,6 +364,7 @@ function fittings(T,n){
   if(rest)hand.set(rest.rx-.338*cos(a)+.097*sin(a),ground+rest.seatH+.285,rest.ry+.338*sin(a)+.097*cos(a))
   obj.position.copy(hand);obj.position.x+=cos(a)*d;obj.position.z-=sin(a)*d
   obj.rotation.set(key==='phone'?-.49:key==='ticket'?-.81:0,a,0,'YXZ')
+  if(key==='frames38'&&actor39?.frame39)G.Audit39?.rim(obj,actor39)
   obj.scale.set(1,key==='broom'?max(.4,(hand.y-ground)/.953):1,1)
   obj.updateMatrix();part.setMatrixAt(part.count++,obj.matrix);part.instanceMatrix.needsUpdate=true
  }
@@ -469,7 +471,7 @@ function makeView(T,K,world,level,batch=null,ground=0){
    draw.push(direct(a,o,t,ground,px))
   }
   function finish(n,l){
-   for(let j=0;j<l;j++)for(const [v,m,stow]of draw[j].assets)props.place(v,batch.matrices,j+n,m,draw[j].ra,ground+draw[j].lift6,stow&&draw[j])
+   for(let j=0;j<l;j++)for(const [v,m,stow]of draw[j].assets)props.place(v,batch.matrices,j+n,m,draw[j].ra,ground+draw[j].lift6,stow&&draw[j],draw[j])
   }
   if(own){
    base?.();if(!draw.length)return 0
@@ -531,7 +533,7 @@ function reserved(plan,f,scene,now=125){
  }
  // Staff stand on the same anchors through the whole shift. Keep them off the shop's
  // random spawn grid, including the first frame before a navigation tick is available.
- const points=cin?[...H.staff,...H.scan.filter(p=>p[2]<1)]:[]
+ const points=cin?[...H.staff,...H.scan.filter(p=>p[2]<1),...(G.Audit39?.returnPost?[G.Audit39.returnPost]:[])]:[]
  const D=points.length?{...plan.D,items:plan.D.items.concat(points.map(([x,y],j)=>['post6',260+x,18-y,.60,.60,0,0,-500-j]))}:plan.D
  // 8층부터의 장면 자료(F.upper)는 쉬는 자리를 번호로 가리킴: 빼면 번호가 밀리므로 그대로 두고, 겹치는 자리는 층을 연 뒤 임자 있는 자리로 막음
  if(F.upper)scene.held6=F.rests.map((q,i)=>free(q)?-1:i).filter(i=>i>=0)
@@ -613,7 +615,8 @@ function install(){
  const L=G.Life20,K=G.People6Kit,T=G.THREE
  if(!L||!K||!T||new URLSearchParams(G.location.search).get('people')!=='1')return false
  if(L.center6)return L.center6
- const old={...L}
+ // Save only the functions wrapped below. Reading L.roster pins the previous store and scene.
+ const old=G.ANS_MEMORY39?{onFloor:L.onFloor,outside:L.outside,advance:L.advance,paint:L.paint,settle:L.settle,stats:L.stats}:{...L}
  let unDoor=null,unDim=null,key='',w,view,items=[],f=0,elapsed=125,drawn=0,nav
  const ghosts=new Map(),listeners=new Set(),link=connections()
  // Store walkers are updated every 125 ms. Take up the last few centimetres
@@ -684,7 +687,7 @@ function install(){
    const stop=lag=>{
     const q=locate(r,elapsed-lag,600);if(!q)return false
     const X=260+q.x,Z=18-q.y,x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
-    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,.537)||shut(v.rx,v.ry,.51)))return 2
+    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,globalThis.Service38A3?.enabled===false?.537:.55)||shut(v.rx,v.ry,globalThis.Service38A3?.enabled===false?.51:.52)))return 2
     return items.some(v=>v!==o&&(v.k!=='walk'||v.r.halt||Math.cos(v.yaw-o.yaw)>.3/* 같은 쪽으로 가면 뒤가 기다림 */||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
    }
    const lag=r.lag||0
@@ -692,7 +695,7 @@ function install(){
    if(why){
     // The eight-second catch-up rule applies only to other scheduled routes.
     // Never advance into a floor visitor, including a stationary companion.
-    if(why===2||lag<8)r.lag=lag+dt
+    if(why===2||lag<8||globalThis.Service38A3?.enabled!==false)r.lag=lag+dt
    }
    else if(lag>0){const less=max(0,lag-dt*.35);if(!stop(less))r.lag=less}
   }
@@ -703,7 +706,7 @@ function install(){
   const cycle=w.halls&&G.Day33?.night362?.screen
   if(!cycle)linger(dt)
   const items36=cycle?cycle.visible(key,G.Day33.minute,G.B5?.C):w.at(elapsed)
-  const next=cycle?items36:G.Audit36?.centerList(f,w,elapsed,items36)||items36,previous=new Set(items.map(o=>o.id)),active=new Set(next.map(o=>o.id))
+  const next=cycle?(G.Audit39?.cinema?.(items36,elapsed,w,true)||items36):G.Audit36?.centerList(f,w,elapsed,items36)||items36,previous=new Set(items.map(o=>o.id)),active=new Set(next.map(o=>o.id))
   if(!cycle&&dt>0&&dt<1)for(const o of items){
    if((w.floor&&w.floor!==o.level)||o.r.role!=='guest'||active.has(o.id))continue
    for(const fn of listeners)fn('out',o.r.exit,o.r.id,o.r.profile,o.r.p,key)
@@ -767,6 +770,7 @@ function install(){
   const plans=G.PEOPLE_FLOOR,original=plans?.[s],reserve=on&&original&&(i===1||i>=4)
   if(on)w=i<4?create():G.Garden6.create(i)
   if(on)G.Audit36?.center(i,w,G.Cinema6)
+  if(on&&i<=3)G.Home38?.movie?.(w,G.Cinema6,{toSeat,out,downstairs,pinch,gate})
   if(reserve)plans[s]=reserved(original,i,w,elapsed)
   try{old.onFloor?.call(L,s)}finally{if(reserve)plans[s]=original}
   if(w?.held6){const f=G.People6?.live?.sim?.frames?.[s];if(f)for(const i of w.held6)f.rests[i].owner={id:80000,role:'ghost',state:'center6',f}}

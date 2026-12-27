@@ -2,6 +2,8 @@
 // props6 와 같은 방법: 세모 32개 조각을 표 하나에 두고 찍음 → 불투명 1번 + 비치는 것 1번. 단계는 화면에 보이는 크기로만 고름(의자·쟁반 모두 같은 잣대).
 // 먹으면 줄어드는 모습은 모양을 바꾸지 않고 점마다 적힌 차례표와 '남은 양' 하나로 셰이더가 정함.
 function createFoods6(T,D,{max=1400,linear=false}={}){
+ const chair38=new URLSearchParams(globalThis.location?.search||'').get('chair38')!=='0'
+ const contact38=chair38?'#define CONTACT38 1':''
  const CH=32,WD=20,V3=CH*3,{min,max:mx,ceil,floor}=Math,items=D.items,uni={stock:{value:null},slot:{value:null},range:{value:D.range},bowl:{value:new T.Vector3(...D.bowl)},map:{value:null}}
  const slots=new Float32Array(max*16),slotT=new T.DataTexture(slots,4,max,T.RGBAFormat,T.FloatType);slotT.magFilter=slotT.minFilter=T.NearestFilter;slotT.generateMipmaps=false;uni.slot.value=slotT
  const VS=`
@@ -26,20 +28,27 @@ void main(){
  vec3 n=vec3(e,1.-abs(e.x)-abs(e.y));float q=max(-n.z,0.);n.x+=n.x>=0.?-q:q;n.y+=n.y>=0.?-q:q;
  vN=normalize(vec3(dot(a.xyz,n),dot(b.xyz,n),dot(d.xyz,n)));
  gl_Position=gone?vec4(2.,2.,2.,1.):projectionMatrix*viewMatrix*vec4(dot(a,p),dot(b,p),dot(d,p),1.);
- // Only bias the transparent floor contact. Keep the actual chair vertices unchanged.
- if(m==6){
-  // Depth separation applies to both faces of the same contact patch.
-  gl_Position.z-=0.000002*gl_Position.w;
-  vC=vec3(.024,.018,.013);
- }
+ ${contact38}
+ #ifdef CONTACT38
+ if(m==6)gl_Position.z-=.000002*gl_Position.w;
+ #endif
 }`,OUT=linear?'c':'mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c))',FS=`
 precision highp float;uniform sampler2D map;varying vec3 vC,vN;varying vec2 vT;varying float vM;varying float vA;
 void main(){
  vec3 N=vN*inversesqrt(max(1.e-7,dot(vN,vN)));if(!gl_FrontFacing)N=-N;vec3 c=vC;float o=1.;vec3 pic=pow(texture2D(map,vT).rgb,vec3(2.2));if(vM<4.5&&vT.x<.985)c*=pic;vec3 base=c;
  if(vM>6.5&&vM<7.5){}                                  // 의자: 층 그림과 같은 밝기가 이미 들어 있음
- else if(vM>5.5&&vM<6.5){c=vec3(.024,.018,.013);vec2 b=(vT-.49949)*2.002;
-  float r=length(b);float edge=.08;
-  o=.32*(1.-smoothstep(.38,1.-edge,r))*clamp(vA,0.,1.);if(o<.002)discard;} // 바닥 그늘
+ ${contact38}
+ #ifdef CONTACT38
+ else if(vM>5.5&&vM<6.5){
+  // A radial contact has no bright diagonal, regardless of the winding of the two faces.
+  float r=length((vT-.49949)*2.002);
+  o=.32*(1.-smoothstep(.38,.92,r))*clamp(vA,0.,1.);
+  if(o<.002)discard;
+  c=vec3(.024,.018,.013);
+ }
+ #else
+ else if(vM>5.5&&vM<6.5){vec2 b=abs(vT-.5)*2.;o=.35*(1.-smoothstep(.55,1.,max(b.x,b.y)))*(1.-.37*length(b))*vA;}
+ #endif // 바닥 그늘
  else{
   vec3 li=mix(vec3(.5648,.5040,.4185),vec3(.66,.6252,.5970),.5+.5*N.y)+vec3(.6,.5684,.5270)*max(0.,dot(N,vec3(-.4649,.7597,.4847)))+vec3(.2168,.2168,.24)*max(0.,dot(N,vec3(.7120,.4691,.5251)))+vec3(.5,.4110,.3430)*max(0.,dot(N,vec3(.3821,.7393,-.5545)));
   bool clear=vM>127.5;float s=clear?.22:vM<.5?0.:vM<1.5?.03:vM<2.5?.07:vM<3.5?.14:vM<4.5?.3:.04;
@@ -62,6 +71,15 @@ void main(){
  function fill(u){const nv=D.nv,ni=D.ni,V=[];let o=0
   for(let c=0;c<11;c++){const w=c<5,lo=u.subarray(o,o+nv);o+=nv;const hi=w?u.subarray(o,o+nv):null;if(w)o+=nv;const R=new Uint16Array(nv);let p=0;for(let i=0;i<nv;i++){p=p+(lo[i]|(w?hi[i]<<8:0))&(w?65535:255);R[i]=p}V.push(R)}
   const I=new Uint32Array(ni);let p=0;for(let i=0;i<ni;i++){const z=u[o+i]|u[o+i+ni]<<8|u[o+i+2*ni]<<16;p+=(z>>>1)^-(z&1);I[i]=p}
+  // The four legs ended at 374 mm (381 on the third mesh), below the 382 mm base.
+  // Move their top ring only, in the per-load decoded copy. Never mutate packed data.
+  if(chair38)for(const level of items.chair?.l||[])for(const [a,n,pass] of level)if(pass===0){
+   for(let j=a*3;j<(a+n)*3;j++){
+    const i=I[j],y=V[1][i]*D.range/32767
+    if(V[10][i]===7&&V[5][i]<65&&(Math.abs(y-.374)<.0003||Math.abs(y-.381)<.0003))
+     V[1][i]=Math.round(.384*32767/D.range)
+   }
+  }
   let chunks=0;for(const k in items)for(const l of items[k].l)for(const r of l){r[3]=chunks;r[4]=ceil(r[1]/CH);chunks+=r[4]}
   const W=WD*V3,H=ceil(chunks/WD),B=new Uint32Array(W*H*4)
   for(const k in items)for(const l of items[k].l)for(const r of l)for(let t=0;t<r[1]*3;t++){const i=I[r[0]*3+t],c=r[3]+floor(t/V3),at=(floor(c/WD)*W+(c%WD)*V3+t%V3)*4

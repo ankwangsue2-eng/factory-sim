@@ -177,13 +177,19 @@ document.write('<script src="packs/versions.js?t='+Date.now()+'"><\/script>')</s
  // 옛 번호 줄(PACK26[...]+='...')이 합쳐져 들어와도 아무 일 없음
  globalThis.PACK26=new Proxy({},{get:(o,k)=>of(k),set:(o,k)=>(warned.has('')||(warned.add(''),console.warn('[번호표] 옛 번호 줄은 안 씀',k)),true)})
  window.ANS_PEOPLE35=/[?&]people=1(&|$)/.test(location.search)
+ window.ANS_MEMORY39=window.ANS_PEOPLE35&&new URLSearchParams(location.search).get('memory39')!=='0'
 // ci/33 첫 계절은 여름이다. 시계 창이나 season 값으로 바꾼다.
 if(window.ANS_PEOPLE35||window.ANS_SEASON38!==false)window.ANS_SEASON=(new URLSearchParams(location.search).get('season')||'여름')
  window.ANS_HIGH35=window.ANS_PEOPLE35&&window.ANS37.on('full35')
  globalThis.packPath37=name=>'packs/'+name
  const pack=(...f)=>f.map(k=>'<script src="'+packPath37(k)+'?v='+packV26(k)+'"><\/script>').join('')
  if(window.ANS_PEOPLE35)document.write(pack(...["audit36/01-hours.js", "audit36/02-family.js", "audit36/03-contact.js", "audit36/04-shifts.js", "audit36/05-details.js", "audit36/07-service.js", "audit36/08-calendar.js", "audit36/09-visits.js", "audit36/10-duties.js", "audit37/01-visits.js", "audit37/02-contact.js", "audit37/03-service.js", "audit37/04-transfer.js", "audit37/05-operations.js", "audit37/06-response.js", "audit38/01-evacuation.js", "audit38/02-safety.js", "audit38/03-transit.js", "audit38/04-desk.js", "audit38/05-packs.js", "audit38/06-shows.js", "audit38/07-approach.js", "audit38/10-crew.js", "audit38/11-stock.js", "audit38/12-service.js", "audit38B/00-sites.js", "audit38B/01-continuity.js", "audit38B/02-hands.js", "audit38B/03-stock.js", "audit38B/04-rounds.js", "audit38B/05-cinema.js", "audit38B/05-dock.js", "audit38B/06-calendar.js", "audit38B/07-entry.js", "audit38B/08-service.js", "audit38B/09-park.js", "audit38B/09-wrist.js", "audit38B/10-bench.js", "audit38B/10-drill.js", "audit38B/10-grip.js"].filter(k=>ANS37.on(k.split('/')[0]))))
- document.write(pack(...(window.ANS37.on('audit36')?['home38.js']:[]),'glass26.js','gates26.js','escalator26.js','sign26.js',...(window.ANS_SEASON38!==false&&(!window.ANS_PEOPLE35||window.ANS37.on('season34'))?['season38.js','season34.js']:window.ANS37.on('season34')?['season34.js']:[]),...(window.ANS37.on('weather35')?['weather35.js']:[]),...(window.ANS_PEOPLE35?['facility28.js']:[]),...(window.ANS_HIGH35?['same35.js']:[]))+'<script src="tone/list.js?v=8"><\/script><script src="tone/tone26.js?v=color2"><\/script>'+pack('fable26.js','rest26.js','curve26.js','curve26t.js','shops26.js'))
+ if(window.ANS_PEOPLE35)document.write(pack('service38a3-data.js','service38a3.js'))
+ if(window.ANS37.on('audit38B')&&new URLSearchParams(location.search).get('audit39')!=='0'){
+  window.Audit39={enabled:true}
+  document.write(pack('audit39/01-cabinet.js','audit39/02-direction.js','audit39/02-camera.js','audit39/03-cinema.js','audit39/03-grip.js','audit39/04-ready.js','audit39/05-card.js','audit39/06-dish.js','audit39/07-voice.js','audit39/08-gift.js','audit39/09-events.js','audit39/10-return.js','audit39/11-roster.js','audit39/12-cart.js','audit39/13-checklist.js','audit39/14-freight.js'/* next39 */))
+ }
+ document.write(pack(...(window.ANS37.on('audit36')?['home38.js']:[]),...(window.ANS_MEMORY39?['memory39.js']:[]),'glass26.js','gates26.js',...(window.ANS_ROADPERF37===true&&/[?&](?:people|cars)=1(&|$)/.test(location.search)?['roadperf37.js']:[]),'escalator26.js','sign26.js',...(window.ANS_SEASON38!==false&&(!window.ANS_PEOPLE35||window.ANS37.on('season34'))?['season38.js','season34.js']:window.ANS37.on('season34')?['season34.js']:[]),...(window.ANS37.on('weather35')?['weather35.js']:[]),...(window.ANS_PEOPLE35?['facility28.js','wallet38.js']:[]),...(window.ANS_HIGH35?['same35.js']:[]))+'<script src="tone/list.js?v=8"><\/script><script src="tone/tone26.js?v=color2"><\/script>'+pack('fable26.js','rest26.js','curve26.js','curve26t.js','shops26.js'))
 })()</script>
 <script>// AN'S shared startup. Runs before the heavy scene builders. r147 only.
 window.boot=(()=>{
@@ -2869,7 +2875,7 @@ const Loader18=(()=>{
  }
  function commit(key){
   last={...tally,key}
-  if(!window.Memory36)prepare(key)
+  if(!window.Memory36&&!window.ANS_MEMORY39)prepare(key)
  }
  // Upload at most one large sheet per batch. A task boundary lets the driver
  // consume the previous batch while the backing store of the next is prepared.
@@ -2914,7 +2920,7 @@ const Loader18=(()=>{
   if(count){R.getContext().flush();tally.groups++}
  }
  function remember(k,blob){
-  if(!(removable(k)||basement(k))||cold.has(k)||blob.size>42*1048576)return
+  if(!(removable(k)||basement(k)||window.ANS_MEMORY39&&Memory39.place(k))||cold.has(k)||blob.size>42*1048576)return
   cold.set(k,blob);coldBytes+=blob.size
   // This copy survives a browser HTTP-cache eviction. Keep it binary, compress off the critical path.
   if(globalThis.CompressionStream&&globalThis.DecompressionStream){
@@ -2944,6 +2950,15 @@ const Loader18=(()=>{
     loaded.delete(k);memo.delete(k);texts.delete(k);evictions++
     continue
    }
+   if(window.ANS_MEMORY39&&streamed){
+    const place=Memory39.place(k)
+    // 12F and 17F also install routes from separate mutable scripts.
+    if(place&&place[1]!==key&&place[1]!=='12F'&&place[1]!=='17F'){
+     if(window[place[0]])delete window[place[0]][place[1]]
+     loaded.delete(k);memo.delete(k);texts.delete(k);evictions++
+     continue
+    }
+   }
    if(basement(k)){
     if(k==='market-detail'){ // 간판은 식품관 코드 위에 얹으므로 늘 함께 내리고 함께 다시 올림
      if(key==='1F'||key==='B1'||key==='B2')continue
@@ -2951,6 +2966,7 @@ const Loader18=(()=>{
      if(key==='1F'||key==='B1'||key==='B2')continue
      window.createFoodHall=undefined
      delete window.ANSMarket21
+     if(window.ANS_MEMORY39)delete Memory39.plan
     }else{
      if(key==='B1'||key==='B2'||key==='B3')continue
      if(k==='B2')delete window.B2Art18
@@ -2967,6 +2983,7 @@ const Loader18=(()=>{
    // These fields are also read across floors. Never invoke lounge24's getter.
    const {h,rise,name,plate,cores,voids,zones}=row
    window.sectionFloors12[n-1]={h,rise,name,plate,cores,voids,zones}
+   if(window.ANS_MEMORY39)makers.delete(k)
    if(window.Unit20)delete window.Unit20[n]
    window[Symbol.for('ans.floor.additions.v1')]?.builds.delete(n)
    loaded.delete(k);memo.delete(k);texts.delete(k);evictions++
@@ -3020,6 +3037,10 @@ const Loader18=(()=>{
  function execute(k,code){
   if(window.Memory36?.readPlan(k,code))return
   if(typeof code!=='string'){mount(k,code);return}
+  if(window.ANS_MEMORY39){
+   if(Memory39.read(k,code))return
+   code=Memory39.source(k,code)
+  }
   if(/^model-[0-6]$/.test(k)){
    const n=Number(k.slice(6)),prefix='(window.valetData18??=[] )['+n+']='
    if(code.startsWith(prefix)){
@@ -3329,6 +3350,10 @@ async function loadExterior(){
  await Loader18.load('mannequin26').catch(e=>console.warn('[mannequin26] original displays',e))
  await Promise.all([plate11.ready,Loader18.run(direct?'발렛':'외부',['grounds','building','plaza','commons','people',...(streetOn26?['facility27','facility28']:[])])])
  if(streetOn26&&(!direct||window.Audit38)){
+  // 전체 정밀도에서는 시계·거리·실내 배역이 같은 옷장과 얼굴표를 사용한다.
+  if(!direct&&window.ANS_HIGH35&&new URLSearchParams(location.search).get('faces38')!=='0'){
+   await Loader18.run('얼굴과 옷차림',['people-body','wardrobe34','wardrobe34-catalog','wardrobe34-plan','wardrobe34-view','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-collections','crowdperf34','faces38'])
+  }
   await Loader18.run('거리',['cars26',...(window.ANS_HIGH35?['sameCars33']:[]),...(window.ANS_PEOPLE35?['yard38',...(/[?&](yard39|cars38)=0(&|$)/.test(location.search)?[]:[...(window.ANS_HIGH35?[]:['sameCars33']),'people-family','people-near-guest_21','people-near-guest_22','yard39'])]:[]),'street','streetView','people6','streetFoot'])
   await Street26.init(D)
  }
@@ -4276,6 +4301,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    Loader18.focus(key)
    parkOutside26(key)
    if(window.Memory36)await Memory36.enter(key)
+   if(window.ANS_MEMORY39&&key==='B1')Memory39.outside=Memory39.compact([S,D])
    if(!fromStreet)await boot.frame()
    const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[]),...(key==='2F'||key==='3F'?['floor-1F']:[])/* 뚫린 곳으로 보이는 1층 로비 */]:key==='B1'?['market-food','market','market-detail']:['parking',key]
    const retail19=cinema?(parseInt(key)<=10?'fashion':'upper'):key==='B1'?'market':key==='B2'?'lower':null
@@ -4294,7 +4320,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    const rr33=window.ANS37.on("restroom33")&&streetOn26&&(PEOPLE26.has(key)||/^B[2-5]$/.test(key))
    if(rr33)floorPack.push('restroom33')
    if(cinema||key==='B1')floorPack.push('floorperf37')
-   await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready
+   await Loader18.run(key,['people',...floorPack]);if(broad&&(!window.ANS_MEMORY39||parseInt(key)>=13))await ANSWide28.ready
    if(rr33)await Restroom33.load(key,'packs/restroom33/'+key+'.json?v='+packV26('restroom33/'+key+'.json'))
    if(window.ANS37.on('moments17')&&PEOPLE26.has(key)&&key.endsWith('F')){
     await Loader18.load('moments17-'+key)
@@ -4327,6 +4353,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
   if(cinema)document.body.dataset.sky=day
   B5.pose(readPose());B5.render(b5Time)
   programs26.sweep()
+  if(window.ANS_MEMORY39&&key==='B1')Memory39.food=Memory39.compact([B5.C?.scene?.parent||B5.C?.scene,window.Unit21?.scene])
   Loader18.commit(key);Warm26.begin()
   window.Memory36?.opened(key)
   last=0;dirty=true;statFrames=0;statStart=0

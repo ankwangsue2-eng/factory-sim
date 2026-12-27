@@ -8058,6 +8058,14 @@ function section12(C,level){
 
 
  for(const stair of stairTowers1910)for(const [X,Z,U,V] of stair.holes)bores18.push([X-260,Z-18,U-260,V-18])
+ if(f===11||f===12){
+  // 미술관은 본판과 연결판이 겹친다. 삼각분할 후 모든 판에 같은 구멍을 관통시킨다.
+  const slots=f===11?esc.map(q=>q[3]):data.voids.map(q=>q[0])
+  for(const p of slots){
+   const [x,y,u,v]=bounds(p)
+   bores18.push([x,-v,u,-y])
+  }
+ }
  lifts18.cut(T,geometry,bores18)
  const tex=new T.CanvasTexture(canvas);tex.flipY=false;tex.encoding=T.sRGBEncoding;tex.anisotropy=2
  const floorMat=new T.MeshStandardMaterial({map:tex,roughness:high?[.5,.6,.93,.58,.54][f-13]:f<3?.25:.45,metalness:0,side:T.DoubleSide})
@@ -9516,7 +9524,7 @@ function section12(C,level){
  })
  function markDoor195(x,y,a){
   const group=C.groups.slice,start=group.children.length
-  return ()=>{globalThis.Cart34?.card(C,f,x,y,a,group.children.slice(start));for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
+  return ()=>{const panels=group.children.slice(start),shared=globalThis.Cart34?.card(C,f,x,y,a,panels);globalThis.Service38A3?.card?.(C,f,x,y,a,panels,shared);for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
  }
  // 키 큰 장과 벽 사이 6~7 cm: 장 양 끝에 마감 띠(12/25 "벽마다 벌어져") [가운데X, 가운데Z, 폭, 깊이, 높이]
  for(const [X,Z,W,D,H] of ({3:[[291.635,21.312,.045,.062,2.39],[292.185,21.312,.045,.062,2.39]],5:[[291.635,21.312,.04,.06,2.37],[292.06,21.312,.04,.06,2.37]],8:[[325.605,-44.484,.045,.072,2.19],[326.052,-44.484,.045,.072,2.19]],9:[[325.605,-44.485,.045,.07,2.19],[326.05,-44.485,.045,.07,2.19]]})[f]||[])box(X-260,18-Z,0,W,D,H,'#6E5A45')
@@ -10984,11 +10992,12 @@ function route195(C,F,h,colour,info,posts){
    B(x,Z+.661,.847,.362,.07,.217,smoke,-side*.1)
    B(x,Z+.619,.857,.33,.01,.199,'#547080',-side*.1)
    B(x,Z+.478,.785,.31,.106,.015,smoke)
-   R(x,Z-.431,.002,.201,.026,steel)
-   R(x,Z-.431,.026,.034,.391,smoke)
-   R(x,Z-.431,.411,.188,.064,'#584635')
-   B(x,Z-.615,.412,.369,.054,.378,wood)
-   B(x,Z-.584,.507,.346,.036,.268,'#907058')
+   const clear38=globalThis.Home38?.stage>=5,X38=clear38?X+side*.516:x,Z38=clear38?Z+.191:Z
+   R(X38,Z38-.431,.002,clear38?.193:.201,.026,steel)
+   R(X38,Z38-.431,.026,.034,.391,smoke)
+   R(X38,Z38-.431,.411,.188,.064,'#584635')
+   B(X38,Z38-.615,.412,.369,.054,.378,wood)
+   B(X38,Z38-.584,.507,.346,.036,.268,'#907058')
   }
   info.concierge1910={center:[X,Z],diameter:2.4,staff:2,seats:2,front:'+Z'}
   // Existing inner service door now protects the enlarged family room.
@@ -12734,10 +12743,13 @@ function yard12(C,opts={}){
   mesh.userData.roof13={treeRanges,bedRanges,seatRanges,rims26}
   C.add(mesh,true)
   metrics.nearTriangles=(shared.length+near.length)/3;metrics.farTriangles=(shared.length+far.length)/3
+  const yardRanges39=[far.length,shared.length,near.length]
+  if(globalThis.ANS_MEMORY39)pos.length=color.length=props.length=uv.length=far.length=shared.length=near.length=0
   C.yardLight=(k=0,s=0,span=64)=>{
    night.value=k;show.value=s
    const fine=true // 멀리서도 같은 정원(광수 12/24)
-   geo.setDrawRange(fine?far.length:0,shared.length+(fine?near.length:far.length))
+   const [f,s0,n]=yardRanges39
+   geo.setDrawRange(fine?f:0,s0+(fine?n:f))
   }
   C.yardLight()
   return mesh
@@ -14627,6 +14639,8 @@ function cafe12(C,opts={}){
    geo.setDrawRange(0,n)
    o.userData.submitted195=n/3
   }
+  // 39 · cells and BufferGeometry now own the data. door195 is separate.
+  if(globalThis.ANS_MEMORY39){b.p.length=b.k.length=b.s.length=0;for(const a of b.i)a.length=0}
   levels.push({select})
   o.onBeforeRender=(renderer,scene,camera)=>{if(!spatial)select(focused||(!exterior&&camera.isPerspectiveCamera))}
   globalThis.CourtRain38?.cafe(o,exterior)
@@ -15652,7 +15666,22 @@ function roofs195(C){
  // A single toe closes the south arc. The north side remains open.
  // B24 · 8층 앞 지붕(광수 12/19 19:30 "평지 같아, 각져 보여야"): 7층 위 앞 지붕을 평판 대신 앞이 낮고 뒤(8층 바닥 앞끝)로 올라가는 경사로
  // B24 지붕 고침(12/20): 7층 위 앞 지붕 임시 경사판은 안 그림 — 층 보기에서도 바깥 진짜 지붕(rim)이 그대로 보임
- // top(foot,[-12,33.3,6.1,34.666],tone('#C7B79F'))
+ // 8층 단면 아래, 남쪽 외벽과 중정 외곽 사이의 짧은 연결부만 막는다.
+ // 앞쪽 실제 곡면과 중정 개구는 그대로 두고 바닥판 뒤까지 6 cm 물린다.
+ if(selected===8){
+  const sill=[...clipFront(plan.outer,6.16),...clipFront(plan.inner,6.16)]
+  const front=5.30,strip=[]
+  for(let i=0;i<sill.length;i++){
+   const a=sill[i],b=sill[(i+1)%sill.length]
+   if(a[1]>=front)strip.push(a)
+   if((a[1]>=front)!==(b[1]>=front))strip.push([a[0]+(b[0]-a[0])*(front-a[1])/(b[1]-a[1]),front])
+  }
+  // 양 날개는 가운데에서 잇지 않는다.
+  for(const left of [true,false]){
+   const ring=strip.filter(p=>(p[0]<40)===left)
+   if(ring.length>=3)top(ring,outlines[0].h-.055,stone)
+  }
+ }
  for(let k=8;k<selected;k++){
   const a=outlines[k-8],lo=a.h,hi=outlines[k-7].h-.025
   if(k===selected-1)for(const poly of a.plate){
@@ -15687,7 +15716,9 @@ function roofs195(C){
   // K24: 2개 층 통 공간(11·12층 미술관 큰 전시실·미디어아트관)의 뚫린 곳 — 회색 밑판이 덮지 않게 아래층이 보이게
   for(const [loop] of window.sectionFloors12?.[selected-1]?.voids||[]){
    const xs=loop.map(p=>p[0]),ys=loop.map(p=>p[1])
-   wells.push([Math.min(...xs),-Math.max(...ys),Math.max(...xs),-Math.min(...ys)])
+   const well=[Math.min(...xs),-Math.max(...ys),Math.max(...xs),-Math.min(...ys)]
+   wells.push(well)
+   if(selected===12)esc24.push(well) // 11층 진열대·벤치의 발밑 바닥도 4.2 m 아래로.
   }
   // A24 에스컬레이터 구멍(광수 12/20 "아래층이 보여야"): 이 층 바닥판의 에스컬 구멍(section12와 같은 lifts18.cut1910 모양, 11층까지)만
   // 회색 밑판에서도 뚫어 내려가는 에스컬·아래가 보이게. 다른 틈은 그대로 덮음. 비스듬한 교차형은 볼록 다각형(poly)으로.
@@ -15729,7 +15760,8 @@ function roofs195(C){
    for(const [i,j,k] of T.ShapeUtils.triangulateShape(pts,[]))tris.push([pts[i],pts[j],pts[k]].map(q=>[q.x,-q.y]))
   }
   for(const [x,z,u,v] of esc24)for(const t of tris){
-   const poly=clip(t,[x-4,z-4,u+4,v+4]);if(!poly)continue
+   const d=selected===12?1:4
+   const poly=clip(t,[x-d,z-d,u+d,v+d]);if(!poly)continue
    const b=P.length/3
    for(const [X,Z] of poly){P.push(X,H,Z);N.push(0,1,0);K.push(tile.r,tile.g,tile.b)}
    for(let j=1;j<poly.length-1;j++)I.push(b,b+j,b+j+1)
@@ -15990,7 +16022,7 @@ function view26(T,C){
   }
  }
 
- const keep=/^(파라솔과 비스트로|올리브 · |out$|inn$|cw$|cw17$|rim$|lin$|glass$|Ground • west road|Plinth shadow|road\/(asphalt|paving|paint)$|yard\.(asphalt|paving)$|R19.8 · sloping|B13 · sealed|하늘 마당 · 8층|전망 라운지 · 3섬|양측 화단|5F · spine|Planting shrub$|Planting upright$|Planting broad$|yard.paint$|Courtyard\.lights$)/;
+ const keep=/^(cars26[.]still|파라솔과 비스트로|올리브 · |out$|inn$|cw$|cw17$|rim$|lin$|glass$|Ground • west road|Plinth shadow|road\/(asphalt|paving|paint)$|yard\.(asphalt|paving)$|R19.8 · sloping|B13 · sealed|하늘 마당 · 8층|전망 라운지 · 3섬|양측 화단|5F · spine|Planting shrub$|Planting upright$|Planting broad$|yard.paint$|Courtyard\.lights$)/;
  return {
  draw(W,cam,R,cull195){
    if(C.floor12===15)shadowSides(cam);
@@ -16324,6 +16356,9 @@ function environmentCache12(W,C,rig){
    for(const o of hidden)o.visible=true
   }
  }
+ // 실내 창밖용 카메라. 외부 화면에서 마지막으로 선택한 차량 행을 가져오지 않는다.
+ const yardFr38=new T.Frustum(),yardVP38=new T.Matrix4(),yardEye38=new T.Vector3()
+ let yardStamp38=-1
  let cell=null,backdrop=new T.Scene(),saved=[],previous=null
  const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texelFetch(zz,ivec2(gl_FragCoord.xy),0).x;}')
  mat.depthWrite=true;mat.depthTest=true;mat.depthFunc=T.AlwaysDepth
@@ -16348,7 +16383,16 @@ function environmentCache12(W,C,rig){
    const office=!!C.office26&&C.floor12===15&&!photo,layered=two||staffOnly||office
    const build21=layered&&still21(refresh||inner!==previous)
    const bakeClip05=fn=>staffOnly?cull195(W,camera,span,fn,false,Infinity,true):fn()
-   if(refresh||previous!==inner||build21){
+   const yard38=!photo&&typeof road26!=='undefined'&&road26?.stage
+   const stamp38=yard38?(yard38.revision38||0):-1
+   if(refresh||previous!==inner||build21||stamp38!==yardStamp38){
+    yardStamp38=stamp38
+    if(yard38){
+     camera.updateMatrixWorld()
+     yardFr38.setFromProjectionMatrix(yardVP38.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+     yardEye38.set(0,0,0).unproject(camera)
+     road26.select(Number.isFinite(span)?span:40,yardFr38,yardEye38)
+    }
     previous=inner
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
@@ -16457,7 +16501,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   if(q.x<269||q.x>331||q.z< -(Math.abs(q.x-300)<19?57.8:53.4)||q.z>12)sealed199=false
  }
  function filter(o){
-  if(!o.isMesh)return
+  if(!o.isMesh||o.geometry?.isInstancedBufferGeometry&&!o.isInstancedMesh)return
   if(globalThis.ANSSeason38?.keep(o))return
   if(deck25&&upper21&&clip21===Infinity){
    const low=courtBelow26(o.name,cam)

@@ -611,7 +611,7 @@ function align(key,list,t){
    const n=a.f.nav,c=a.chair>=0?a.chair:a.pull4?.index??-1
    const x=a.rx-u,z=a.ry-v,d=Math.sqrt(x*x+z*z)
    const safe=(x,z)=>n.free(x,z,n.tight(x,z,c)?.165:.19,c)
-   if(d<.042&&safe(a.rx,a.ry))continue
+   if((d<.042||a.pull4?.stand38)&&safe(a.rx,a.ry))continue
    const r=d>.042?.042/d:1
    if(safe(u+x*r,v+z*r)){a.rx=u+x*r;a.ry=v+z*r;continue}
    // 의자 모서리의 소유권 교대 순간만 보행 선분에 더 가까운 빈 위치로 되돌린다.
@@ -677,12 +677,26 @@ function junior17(a){
 // 컵·쇼핑백이 든 손은 새 소품과 함께 쓸 수 없다. 배낭과 어깨끈은 그대로 허용한다.
 const oneHand17=new Set(['fan','read','pay','husband','wait','nap','sniff','wipe','bag'])
 function occupied17(a,c){
- if((!c.prop&&!c.stage?.items?.length)||!a.carry6?.length)return false
+ if(!a.carry6?.length)return false
+ if(a.goal&&a.carry6.some(v=>v.how==='cup'&&!v.off)&&!oneHand17.has(c.style))return true
+ if(!c.prop&&!c.stage?.items?.length)return false
  const double=c.stage?!c.stage.single:!oneHand17.has(c.style)
  return a.carry6.some(v=>!v.off&&(v.side<0||double&&v.side>0)&&
      (v.how==='cup'||v.how==='hand'||v.how==='phone'||v.how==='umbrella'||v.how==='forearm'))
 }
+function apparel38(a,c){
+ const garment=k=>['shirt','knit','dress','pants','garment'].includes(k)
+ if(!garment(c.prop)&&!c.stage?.items?.some(q=>garment(q[0])))return true
+ if(a.goal||a.sit4>.05||a.chair>=0||a.state==='line'||a.state==='queue'||a.target)return false
+ const nav=a.f?.nav,cs=cos(a.ra),sn=sin(a.ra)
+ if(nav)for(const l of [-.31,0,.31]){
+   const x=a.rx+cs*l+sn*.37,z=a.ry-sn*l+cs*.37
+   if(!nav.line(a.rx,a.ry,x,z,.058)||nav.near(x,z,a,.31))return false
+ }
+ return true
+}
 function accepts17(a,c){
+ if(!apparel38(a,c))return false
  const m=c.mode,s=a.sit4>.45,staff=a.role!=='guest'
  if((m.includes('E'))!==staff)return false
  if(c.stage&&!G.Motions30)return false
@@ -863,7 +877,7 @@ function articles17(T,mats,actor,m,cue,put){
    if(bone==='spin')ry+=u*PI*2
    if(bone==='transfer'){
      const other=m.peer?.cue29?.sample
-     if(other&&m.peer&&Number.isInteger(m.partnerRow)){
+     if(other&&m.peer&&Number.isInteger(m.partnerRow)&&m.partnerRow>=0){
        const i=m.partnerRow*288+14*12
        const B=new V(...[0,4,8].map(j=>mats[i+j+3]+mats[i+j+1]*.084/.137))
        at=R.clone().lerp(B,ease((u-.42)/.16)*ease((.91-u)/.14))
@@ -892,7 +906,7 @@ function director17(key,rows){
    const busy=list.reduce((n,a)=>n+(occupiedCue17(a)?1:0),0),limit=Math.max(0,6-busy)
    for(const [a,m] of live){
     if(t>=m.start+m.length&&!m.follow)stats.completed[m.c.rank-1]++
-    if(t>=m.start+m.length||blocked17(a)||(!m.follow&&occupied17(a,m.c))||!list.includes(a)||m.sit!==(a.sit4>.45)||m.peer&&pairDist(a,m.peer)>12.96||
+    if(t>=m.start+m.length||blocked17(a)||(!m.follow&&(occupied17(a,m.c)||!apparel38(a,m.c)))||!list.includes(a)||m.sit!==(a.sit4>.45)||m.peer&&pairDist(a,m.peer)>12.96||
        pairDist(a,m.origin)>(m.walk?10:2.4)||m.c.style==='swing'&&(a.goal||swingExtent17(a)<m.arc||list.some(b=>a!==b&&pairDist(a,b)<1.44))||live.size>limit)clear(a,t)
    }
    if(live.size<limit&&(step<0||t>=step+.36)){
@@ -1016,10 +1030,10 @@ function pose17(a,m,t){
 }
 // 층별 그림 데이터는 grip_R을 원점으로 구운 삼각형이다. 모델을 처음 손에 들 때만 푼다.
 function mesh17(T,scene,models,stats){
- const cache=new Map(),geo=new T.BufferGeometry(),P=new Float32Array(9*6*4800),C=new Float32Array(P.length/3*4),last=new Map()
+ const cache=new Map(),geo=new T.BufferGeometry(),P=new Float32Array(9*6*4800),C=new Float32Array(P.length/3*4)
  const pos=new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage),col=new T.BufferAttribute(C,4).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('position',pos);geo.setAttribute('color',col)
- const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,alphaTest:.0001}),mesh=new T.Mesh(geo,mat)
+ const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:false,depthWrite:true}),mesh=new T.Mesh(geo,mat)
  mesh.frustumCulled=false;mesh.name='moments17';mesh.visible=false;scene.add(mesh)
  function decode(name){
    if(cache.has(name))return cache.get(name)
@@ -1034,7 +1048,7 @@ function mesh17(T,scene,models,stats){
    cache.set(name,buf);return buf
  }
  const V=T.Vector3
- let n=0,fade=1,cn=0
+ let n=0,cn=0
  function emit(name,H,yaw,xr=0,zr=0,s=1,L=null,span=0,ox=0,oy=0){
    const b=decode(name),q=new T.Quaternion().setFromEuler(new T.Euler(xr,yaw,zr,'YXZ'))
    const X=new V(1,0,0).applyQuaternion(q)
@@ -1051,22 +1065,22 @@ function mesh17(T,scene,models,stats){
      const x=b[i++]+ox,y=b[i++]+oy,z=b[i++]
      P[n]=H.x+x0*x+x1*y+x2*z;C[cn++]=b[i++];n++
      P[n]=H.y+y0*x+y1*y+y2*z;C[cn++]=b[i++];n++
-     P[n]=H.z+z0*x+z1*y+z2*z;C[cn++]=b[i++];n++;C[cn++]=fade
+     P[n]=H.z+z0*x+z1*y+z2*z;C[cn++]=b[i++];n++;C[cn++]=1
    }
    stats.objects++
  }
  function draw(mats,list,live,t=0){
    n=0;cn=0
-   for(const e of last.values())e.on=false
    for(const [a,m]of live){
      const c=m.c,name=c.prop,cue=a.cue29
      m.shown=false
      if(!cue?.add17||(!cue.track&&(!name||m.follow)))continue
      // 양 끝에서도 손과 같은 행렬을 쓴다. 상체의 blend 가중치나 클립 사이 구분으로 자르지 않는다.
-     fade=ease(min(cue.u,1-cue.u)*m.length/.24)
      const begin=n
      m.shown=true
-     const at=list.indexOf(a)*288
+     const row=list.indexOf(a)
+     if(row<0||row*288+288>mats.length){m.shown=false;continue}
+     const at=row*288
      function hand(j,palm=true){
        const k=at+j*12,r=new V(mats[k+3],mats[k+7],mats[k+11])
        if(palm)for(const col of [1,0]){
@@ -1104,28 +1118,14 @@ function mesh17(T,scene,models,stats){
      else if(name==='giftBox')emit(name,R,yaw,0,0,1,L,.32)
      else if(name==='oxfords'||name==='sneakers')emit(name,R,yaw,0,0,1,L,.17)
      else emit(name,R,yaw)
-     let prev=last.get(m)
-     if(!prev||prev.p.length!==n-begin){
-       prev={p:new Float32Array(n-begin),c:new Float32Array((n-begin)/3*4)}
-       last.set(m,prev)
-     }
-     prev.p.set(P.subarray(begin,n));prev.c.set(C.subarray(begin/3*4,cn));prev.t=t;prev.on=true
-   }
-   // 자리를 떠나거나 다른 손동작이 선점한 경우 마지막 표본에서 부드럽게 마친다.
-   for(const [m,e] of last){
-     if(e.on)continue
-     const dt=t-e.t
-     if(dt>=.24||dt<0||n+e.p.length>P.length){last.delete(m);continue}
-     P.set(e.p,n);C.set(e.c,cn)
-     const k=1-ease(dt/.24)
-     for(let i=cn+3;i<cn+e.c.length;i+=4)C[i]*=k
-     n+=e.p.length;cn+=e.c.length
+     // 끝난 동작의 절대 좌표를 남기면 빈 의자와 지나가는 사람 위에 잔상이 붙는다.
+     m.shown=n>begin
    }
    mesh.visible=n>0;geo.setDrawRange(0,n/3)
    if(n)for(const attr of [pos,col]){attr.updateRange.offset=0;attr.updateRange.count=attr===pos?n:cn;attr.needsUpdate=true}
    return n/9
  }
- return {draw,dispose(){scene.remove(mesh);geo.dispose();mat.dispose();cache.clear();last.clear()}}
+ return {draw,dispose(){scene.remove(mesh);geo.dispose();mat.dispose();cache.clear()}}
 }
 function attach(key,T,scene,batch,bodies){
  const data=G.MOMENTS17_DATA?.[key]

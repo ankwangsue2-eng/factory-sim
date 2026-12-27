@@ -73,7 +73,7 @@ function create(data,{start=data.start,seed=1286}={}){
   connect(v){journey=v;last=Math.max(1470,v.lastExit);return A},
   count(k,m=A.minute){return {guests:journey?.ledger(m).floors[k]||0,staff:staff.reduce((n,a)=>n+(duty(a,m)===k),0)}},
   seek(x){elapsed=civil(x);A.sync?.(true);return A},
-  advance(dt){if(!hold&&Number.isFinite(dt)&&dt>0){const m=civil(elapsed),r=A.easy&&(m>=1188&&m<1235||m>=626&&m<640||globalThis.Home38&&(m>=600&&m<650||m>=1235&&m<1270))?Math.min(rate,.125):rate;elapsed+=dt*1440*r/data.seconds;if(Math.abs(elapsed-Math.round(elapsed))<1e-8)elapsed=Math.round(elapsed);A.sync?.(false)}return A.minute}}
+  advance(dt){if(!hold&&Number.isFinite(dt)&&dt>0){const m=civil(elapsed),r=A.easy&&(m>=1188&&m<1235||m>=626&&m<640||globalThis.Home38&&(m>=600&&m<650||m>=1235&&m<1270||globalThis.Home38.slow?.(m)))?Math.min(rate,.125):rate;elapsed+=dt*1440*(A.easy&&globalThis.Home38?.lateShift?.(m)?Math.min(r,.078):A.easy&&globalThis.Home38?.movie&&m>=1340&&m<1550?Math.min(r,m<1470?.078:.05):r)/data.seconds;if(Math.abs(elapsed-Math.round(elapsed))<1e-8)elapsed=Math.round(elapsed);A.sync?.(false)}return A.minute}}
  return A
 }
 const core={create,civil,hh}

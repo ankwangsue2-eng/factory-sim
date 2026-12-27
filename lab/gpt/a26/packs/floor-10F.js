@@ -4551,7 +4551,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   for(const [X,Y,turn,L,wide]of low26){
    place(X,Y,turn*PI/2);const G=wide?.92:L,u=(G-L)/2
    for(const s of [-1,1])b(u+s*(G/2-.02),0,.01,.04,.075,.99,'#3b3a3a',steel)
-   b(u,0,.13,G-.09,.036,.8,'#7b6047',oak);b(u,0,.94,G-.09,.046,.045,brass);b(u+G*.32,0,.83,.1,.075,.026,brass)
+   if(!globalThis.Home38?.swingDoor(T,U,'10F',260+X+u*cos(angle),18-Y-u*sin(angle),angle,G-.09)){b(u,0,.13,G-.09,.036,.8,'#7b6047',oak);b(u,0,.94,G-.09,.046,.045,brass);b(u+G*.32,0,.83,.1,.075,.026,brass)}
    if(wide){b(G/2,0,.01,L-G,.06,.94,'#d9cbb2',oak);b(G/2,0,.95,L-G,.09,.045,ivory,stone)}
   }
   const base='#797a73',frame='#534537';

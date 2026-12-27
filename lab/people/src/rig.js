@@ -279,6 +279,7 @@ function createRig(){
    const nod=(a.nod35||0)+(a.speech6?.nod||0)+.009*breath-.009*spring
    let headPitch=lerp(gaze.pitch-.62*pitch+nod,-.32,fold)
    let headYaw=clamp(gaze.aim-yaw+(gaze.kind==='path'?.24*(mc?.lead||0):0),-.68,.68)
+   if(dining)headPitch+=.19*bite // 국자 손만 올리지 않고 고개를 살짝 숙임
    headPitch=carry.hp=track(carry.hp,headPitch,1.13)
    headYaw=carry.hy=range(carry.hy,headYaw,2.13)
    const headAxis=u=>spine(rot(u,headPitch,headYaw))
@@ -324,7 +325,7 @@ function createRig(){
    const plate=onTray(.043,.011,-.012),cup=onTray(-.119,.011,.016)
    const lip=add(body(0,.517,.007),headAxis(v(0,.056,.102)))
    // Utensil hand is the one nearest the bowl. Use a small arc over the rim.
-   const serveSpoon=unit(mix(v(-.72,-.43,.54),v(-.84,.09,-.535),bite))
+   const serveSpoon=unit(mix(v(-.72,-.43,.54),v(-.49,.96,-.42),bite))
    const dip=a.mouth6?.scoop||0
    const spoonTip=mix(add(plate,v(.006,.030+.081*(1-dip),-.010)),lip,bite)
    spoonTip[1]+=.054*sin(PI*bite)
@@ -502,10 +503,21 @@ function createRig(){
        const out=Math.hypot(max(0,abs(cb*p-sb*q)-bw/2),max(0,abs(sb*p+cb*q)-bd/2)),near=1-smooth(.03,.24,out)
        if(near>0){const need=(top+.05+.03)/H;if(wrist[1]<need){lifted=1;wrist[1]=lerp(wrist[1],need,near)};const low=(top+.05-wrist[1]*H)/(H*.137);if(dir[1]<low){dir[1]=lerp(dir[1],low,near);dir=unit(dir)}}
      }
+     // Resting hands follow the lap before the elbow IK. Leave held objects,
+     // family grips, serving, eating and transaction targets to their own solver.
+     if(globalThis.ANSLap38!==false&&mode===11&&sit>.01&&!a.hold6?.[m]?.k&&!a.target&&!a.reach6?.k&&!a.tray&&!a.mouth6){
+       const weight=smooth(.06,.77,sit)
+       const shelf=hipY+.15-.030*clamp(wrist[2]/.43)
+       wrist[1]+=max(0,shelf-wrist[1])*weight
+       dir=unit(mix(dir,v(-s*.24,-.055,1),weight))
+     }
      const o7=a.hold6?a.hold6[m]:null;if(o7&&o7.k){dir=unit(mix(dir,o7.dir,o7.k));const w=o7.q?v(o7.wrist[0],o7.wrist[1]+min(0,hipY-.905),o7.wrist[2]):o7.wrist;wrist=mix(wrist,w,o7.k)} // 앉거나 숙이면 든 컵도 골반만큼 내려옴(전에는 선 높이에 남아 앉을 때 팔꿈치가 솟았음)
      const h7=k7?R7.side===s?R7:R7.other&&R7.other.k?R7.other:null:null,w7=h7?h7.k:0
      if(w7){dir=unit(mix(dir,h7.dir,w7));wrist=mix(wrist,h7.wrist,w7)}
-     // 어떤 까닭으로든 손이 한 틀에 튀지 않게(몸에서 잰 빠르기 2.6 m/s 까지)
+     // 결제·이동 시에만. 높은 선반 등 작업 지시는 원래 손 목표를 따른다.
+     const cup38=a.goal&&!a.target&&a.carry6?.some(p=>p.how==='cup'&&!p.off)
+     if(cup38&&!w7)wrist[1]=min(wrist[1],socket[1]-.125)
+     // 몸에서 잰 손목 이동 한도. 교환 중에는 양팔 길이도 함께 제한.
      if(eat&&dt>0&&dt<.2){
        const saved=a.mealWrists36??=[null,null],p=saved[m]
        if(p&&time-p.time>0&&time-p.time<.2){
@@ -518,11 +530,20 @@ function createRig(){
        const cap36=socket[1]-.025
        if(wrist[1]>cap36)wrist[1]=cap36
      }
-     if(continuing&&dt>1e-6){const b=add(hip,rot(v(old.x,old.y,old.z),0,turnBack)),g=diff(wrist,b),n=sqrt(dot(g,g))*H,lim=(exch||beforePay?1.89:2.6)*dt;if(n>lim)wrist=add(b,g,lim/n)}
+     if(continuing&&dt>1e-6){const b=add(hip,rot(v(old.x,old.y,old.z),0,turnBack)),g=diff(wrist,b),n=sqrt(dot(g,g))*H,lim=(exch||beforePay?1.89:cup38?2:2.6)*dt;if(n>lim)wrist=add(b,g,lim/n)}
      if(globalThis.Audit37)[wrist,dir]=globalThis.Audit37.wrist(a,m,wrist,dir,socket,old,dt,time,h7,exch&&m===xm&&!tray,phase,H)
      // 먹을 때는 팔꿈치를 아래로 내림(옆으로 벌리면 어깨보다 높아졌음)
      const pole=eat?v(s*(.74-.40*sit),-.65-.55*sit,-.69+.42*sit):v(s*.74,-.65,-.69)
      if(w7){pole[0]=lerp(pole[0],s*.9,w7);pole[1]=lerp(pole[1],-.72,w7);pole[2]=lerp(pole[2],-.12,w7)}
+     if((exch||cup38)&&!w7){
+       const reach=diff(wrist,socket),len=sqrt(dot(reach,reach))
+       if(len>.543)wrist=add(socket,reach,.543/len)
+     }
+     if(dining&&!w7&&!o7?.k){
+       // 손을 입 높이로 치켜들지 않는다. 식기의 끝이 입을 향하도록 손목과 자루의 각도를 나눈다.
+       wrist[1]=min(wrist[1],socket[1]+.039)
+       if(m&&bite>.05)dir=unit(mix(dir,v(-.36,.34,.86),bite))
+     }
      if(exch||beforePay||a.state==='pay')wrist[1]=min(wrist[1],socket[1]-.026)
      elbow=ik(socket,wrist,.293,.256,pole,true)
      globalThis.Audit37?.final(a,m,wrist,dir,old,dt,time)

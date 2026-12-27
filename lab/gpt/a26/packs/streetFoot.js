@@ -39,6 +39,7 @@ window.StreetFoot=(()=>{
   const skins=Object.keys(data.models);window.Yard39?.children(data)
   const people=outside6(data,cap)
   await people.batch.loaded
+  await window.ANS_FACES38?.layer(T,people.batch,'street',a=>a.skin,a=>'street/'+a.id)
   return {people,skins}
  }
  function mount(D,sim,{people,skins}){

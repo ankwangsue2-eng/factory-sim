@@ -1,4 +1,4 @@
-/* AN’S · faces38 | ci/30 · B | portrait controls in native millimetres
+/* AN’S · faces38 | ci/33 · C | portrait controls in native millimetres
    사람 번호에서 한 번 생성. 기본 얼굴·머리·옷·원본 그리기 경로는 옷장34가 결정한다. */
 ;(function(G){
 'use strict'
@@ -167,7 +167,7 @@ vec3 selectSkin38(vec3 base,int row){
 }
 vec3 age38(vec3 al,vec3 pos,int row){
  vec4 life=texelFetch(people38,ivec2(6,row),0);
- if(tag34.w>7.&&pos.y>1.595&&detail38.x>0.){
+ if(tag34.w>7.&&pos.y>1.595&&detail38.x>0.&&life.y<.01){
   vec3 hair=texelFetch(fabric34,ivec2(6,row),0).rgb;
   float v=dot(al,vec3(.3,.55,.15));
   float edge=smoothstep(1.600,1.644,pos.y+.017*smoothstep(.035,.064,abs(pos.x)));
@@ -175,17 +175,25 @@ vec3 age38(vec3 al,vec3 pos,int row){
   if(life.y<.01)al=mix(al,hair*clamp(v*22.,.43,2.1),edge*(1.-smoothstep(.085,.31,v)));
   al=mix(al,hair*clamp(v*3.6,.61,1.52),fade);
  }
- if(life.y<.01)return al;
+ bool mid=life.y<.01&&life.x>.01;
+ if(life.y<.01&&!mid)return al;
+ if(mid&&(tag34.w<7.||detail38.x<=0.))return al;
  vec3 q=pos*1000.;float x=abs(q.x),y=q.y,z=q.z;
  float fg=smoothstep(33.,79.,z);
  vec4 shade=texelFetch(people38,ivec2(8,row),0);
  float k=shade.w*93.;
  if(tag34.w<3.)return al*.83;
  // 흰머리와 이마가 만나는 원본의 어두운 잔머리만 탈색한다.
- float roots=max(smoothstep(1607.,1630.,y),smoothstep(52.,68.,x)*smoothstep(1574.,1611.,y));
- vec3 pigment=texelFetch(fabric34,ivec2(6,row),0).rgb;
- float shade38=dot(al,vec3(.3,.55,.15));
- al=mix(al,pigment*clamp(.52+shade38*7.,.52,1.68),roots*(1.-smoothstep(.055,.29,shade38))*.75);
+ // 귀 앞의 짧은 머리는 눈썹 바깥에서만, 이마는 눈썹 윗선에서부터 포함한다.
+ if(!mid&&y>1545.){
+  float temple=smoothstep(45.,62.,x)*smoothstep(1545.,1583.,y);
+  float roots=max(smoothstep(1594.,1612.,y),temple);
+  float value=dot(al,vec3(.30,.55,.15));
+  float strand=roots*(1.-smoothstep(.065,.272,value));
+  float grey=max(strand,smoothstep(1627.,1654.,y));
+  vec3 pigment=texelFetch(fabric34,ivec2(6,row),0).rgb;
+  al=mix(al,pigment*clamp(.42+value*4.1,.42,1.52),grey);
+ }
  if(detail38.x<=0.)return al;
  float cheek=texelFetch(people38,ivec2(5,row),0).w;
  float dm=y-features38.z,nose=y-features38.w;
@@ -199,6 +207,12 @@ vec3 age38(vec3 al,vec3 pos,int row){
  float lines=gauss38(ridge/1.08)+.74*gauss38((ridge-5.8)/.91);
  float bag=dy+11.-.009*e*e;
  al*=1.-fg*(.115*gauss38(x/34.)*lines+.153*gauss38(e/16.)*gauss38(bag/1.17)+.105*gauss38((x-14.)/7.)*gauss38(nose/6.));
+ if(mid){
+  float corner=dy+2.4+.22*(e-18.)+1.5*sin(k);
+  float crow=gauss38((e-22.)/7.)*(gauss38(corner/1.16)+.55*gauss38((corner+3.5)/.92));
+  float bridge=gauss38((x-12.)/6.)*gauss38((dy-22.+.3*x)/9.);
+  return al*(1.+fg*shade.y*(.14*line-.136*crow-.075*bridge));
+ }
  float cut=floor(shade.x*255.+.5);
  if(cut>.5&&dm<26.&&z>36.){
   float fuzz=grain38(floor(vec2(q.x,y)*2.+k));
@@ -212,16 +226,19 @@ vec3 age38(vec3 al,vec3 pos,int row){
 }
 vec3 scalp38(vec3 c,vec3 pos,int row){
  float loss=texelFetch(people38,ivec2(6,row),0).z;
- if(pos.y<1.604)return c;
+ if(pos.y<1.545)return c;
  if(loss<.31){
+  if(texelFetch(people38,ivec2(6,row),0).y<.01)return c;
   vec3 dye=texelFetch(fabric34,ivec2(6,row),0).rgb;
-  if(dye.g<.062||texelFetch(people38,ivec2(6,row),0).y<.01)return c;
   float x=pos.x*1000.,y=pos.y*1000.,z=pos.z*1000.;
-  float blend=smoothstep(.01,.96,tag34.z)*smoothstep(25.,56.,z)*smoothstep(1604.,1612.,y);
-  float grain=.046*sin(x*.66-(y-1642.)*sin(x*.04)*.58)+.032*sin(x*1.43-.34*y);
-  float tone=.57-.096*smoothstep(35.,63.,abs(x))-.073*x/70.+grain;
-  return mix(c,dye*tone,blend*.91);
+  float side=smoothstep(43.,61.,abs(x))*smoothstep(1545.,1584.,y);
+  float roots=max(side,smoothstep(1593.,1614.,y));
+  float blend=roots*smoothstep(.035,.94,tag34.z)*smoothstep(-7.,34.,z);
+  float grain=.037*sin(x*.66-(y-1642.)*sin(x*.04)*.58)+.025*sin(x*1.43-.34*y);
+  float tone=.58-.122*smoothstep(34.,68.,abs(x))-.063*x/70.+grain;
+  return mix(c,dye*tone,blend);
  }
+ if(pos.y<1.604)return c;
  vec3 q=pos*1000.;float x=abs(q.x),y=q.y,z=q.z;
  float k=texelFetch(people38,ivec2(8,row),0).w*93.;
  float yy=1695.-73.*loss+.0080*x*x-.23*(z-15.)+.6*sin(.63*q.x+k)+1.1*sin(.19*q.x);
@@ -297,7 +314,7 @@ function shader(v,f){
  f=change(f,'vec3 c=al*', `if(abs(tag34.w-8.)<.1)al=complexion38(al,bind34);
  if(abs(tag34.w-8.)<.1||abs(tag34.w-2.)<.1)al=age38(al,bind34,int(tag34.x+.5));
  vec3 c=al*`)
- f=change(f,'gl_FragColor=vec4(mix(c*12.92','if(abs(tag34.w-8.)<.1||abs(tag34.w-2.)<.1)c=scalp38(c,bind34,int(tag34.x+.5));\n gl_FragColor=vec4(mix(c*12.92')
+ f=change(f,'gl_FragColor=vec4(','if(abs(tag34.w-8.)<.1||abs(tag34.w-2.)<.1)c=scalp38(c,bind34,int(tag34.x+.5));\n gl_FragColor=vec4(')
  return [v,f]
 }
 
@@ -336,7 +353,7 @@ function reserve(p){
  const key=String(p.seed)
  let v=ids.get(key)
  if(v===undefined){
-   if(4*ids.size>=bank.length)return -1
+   if(4*ids.size>=bank.length&&ids.size>=(selected38[p.얼굴]?.length||0))return -1
    v=ids.size;ids.set(key,v)
  }
  return v
@@ -386,7 +403,7 @@ function code(p){
  const woman=p.누구==='여',adult=kid?1:age<20?.78:age>66?.91:1
  const glasses=/^(guest_(23)|parking|desk)$/.test(p.얼굴)
  const presetIndex=reserve(p)
- if(presetIndex>=0)return preset(p,presetIndex,rand,age,kid,woman,glasses)
+ if(presetIndex>=0&&4*presetIndex<recipes[p.얼굴].length)return preset(p,presetIndex,rand,age,kid,woman,glasses)
  // Outside the library of vetted combinations, keep the same mesh and
  // bounded controls. The numerical spacing guarantee needs a fresh audit.
  const r=()=>{const v=i%3-1;i=Math.floor(i/3);return v}
@@ -528,6 +545,30 @@ const variant38={
  "guest_07": "000000001",
  "guest_16": "000000000000000000000000000000000000000000000000000000000000004000000004"
 }
+// 정면 및 45도 명암·윤곽에서 근접한 조합만 4가지 대안을 비교했다.
+// 원형별 기존 배정 칸 순서. 얼굴에만 쓰며 나이·안경·머리의 난수 열은 고정한다.
+const selected38={
+ "guest_18": "000000000006000050008000006000000056000800000000700770008800750500000000000000000706",
+ "guest_20": "0000050000000007000600007006006",
+ "guest_04": "0000007000050700600000000000000000000000000000000050000600600007005700000000006",
+ "guest_08": "50000000000000000600000700600000000000000000000000050000060000000507",
+ "guest_13": "0000000000000007000800000000007600500080000065508060087000060000000660500500007000060000800700000050688000000085",
+ "guest_14": "080800000000000000000000000000000000700000005000005000000000707600000000000000000005000868",
+ "guest_17": "0000000000800000000000000000080000600000000800000500000000680000000000000000070600050005",
+ "guest_05": "000000000000070000000000000707000008000000500068000000000008000000000070055000000000000606008600800000000700555",
+ "guest_16": "0000000000000000000000000000600000000050000008000000000000000000000000000000580000000000006",
+ "guest_01": "06008000000080000600000050000070006800000000508080060007600000008000000000660000050000000000000006",
+ "guest_15": "000000006005600000005000000808000056070005000000000000000000000005070000000000006000080000055000000600500007000507505",
+ "guest_10": "00000000000000007000000000000000000000860000000600000008000000070000000007000000007",
+ "guest_06": "00000000000000080007556000000000000000000000000000700000000050000000070000567000807000000007",
+ "guest_07": "00000600000000000000008000000000000006000000000000055000000000000000000000000600000005",
+ "guest_02": "005500000000000000000000000000080000007060500000500000000006000008",
+ "guest_19": "00000000500000000000065000000007000000000005000000050000000000000000000000000050000050000000808",
+ "guest_09": "6000000000070070060000000000000000080700006060006000000000000070505000507500000080000000080000607",
+ "guest_03": "000080000000000500000000000000007000070000000000000000000000006500000800060000000006",
+ "guest_26": "00000000000000060000000006000000000705000000000000000080000600050000800505",
+ "guest_27": "0006000005000005000000060000000700000750000000000000000000000000000807078"
+}
 function traits(p){
  let q=identities38.get(p);if(q)return q
  let k=42968351
@@ -539,7 +580,8 @@ function traits(p){
  const choices=age<43?[1,2,3,4,6,7,8]:[1,2,3,4,5,6,7,8]
  const frame=adult&&u(4)<rate?choices[Math.floor(u(5)*choices.length)]:0
  q={frame,adult,age}
- const choice=adult?Number(variant38[p.얼굴]?.[reserve(p)]||0):0
+ const slot=adult?reserve(p):-1
+ const choice=slot<0?0:Number(selected38[p.얼굴]?.[slot]||0)||Number(variant38[p.얼굴]?.[slot]||0)
  const varied=n=>n===4||n===5||n===9||age>=60&&n===1?u(n):u(n+choice*37)
  shape38(p,q,choice?varied:u)
  identities38.set(p,q);return q
@@ -589,6 +631,28 @@ const senior38=[
  [.65,.90,-.54,.82,.29,.92,.74],[-.96,-.37,.34,.35,.70,.48,.04],
  [.14,.63,-.44,.69,.82,.72,.21],[.86,-.48,.38,.42,.48,.79,.99]
 ]
+// 40~59세. 턱 폭·길이, 볼 부피·꺼짐, 눈꺼풀·눈썹, 입꼬리·입술, 눈꼬리와 주름.
+// 원형의 눈·입은 하나씩만 고른다. 눈썹과 눈은 같은 원형을 쓰고, 주름의 깊이는 연령으로 제한한다.
+const mid38=[
+ [-.90,.78,-.47,.77,.28,.42,.67,-.58,.29,.64],
+ [.82,-.81,.75,.13,.52,-.18,.19,.69,-.45,.23],
+ [.56,.62,-.68,.79,.74,-.54,-.41,-.20,.43,.83],
+ [-.78,-.41,.64,.24,.17,.67,-.46,.52,.58,.26],
+ [-.53,.85,.31,.36,.62,.16,.14,-.44,-.78,.72],
+ [.91,.18,.25,.38,.22,-.59,.62,.56,.36,.43],
+ [.21,-.87,.76,.12,.68,.39,-.55,-.51,-.35,.55],
+ [-.87,.14,-.12,.53,.12,-.72,.34,.72,.55,.26],
+ [.63,.91,-.21,.66,.41,.61,-.19,.21,-.54,.68],
+ [-.19,-.57,-.53,.64,.43,-.65,.66,-.72,.19,.72],
+ [-.28,.26,.92,.08,.24,.07,-.54,.54,-.68,.26],
+ [.68,-.16,-.74,.88,.59,.09,.42,-.36,.72,.88],
+ [-.82,-.69,.17,.36,.43,.79,.46,-.32,-.09,.42],
+ [.33,.69,.68,.24,.81,.38,.31,.38,-.58,.64],
+ [-.32,.81,-.82,.86,.18,-.42,-.43,.46,.71,.70],
+ [.74,-.66,-.29,.54,.14,.55,.51,-.44,.59,.42],
+ [-.67,.37,.83,.16,.62,-.38,-.35,-.48,.25,.51],
+ [.11,-.24,.23,.41,.75,-.33,.51,.82,-.30,.86]
+]
 const guest38=i=>'guest_'+String(i).padStart(2,'0')
 // 눈 반간격, 눈·눈썹·입술 중심. 원본 1024 UV, 이미지의 왼쪽 위가 원점.
 const uv38={1:[81,408,371,561],2:[80,401,372,558],3:[78,420,382,562],4:[77,418,376,559],
@@ -598,14 +662,15 @@ const uv38={1:[81,408,371,561],2:[80,401,372,558],3:[78,420,382,562],4:[77,418,3
  19:[78,402,364,564],20:[75,396,358,552],26:[81,405,367,561],27:[80,400,371,557]}
 function shape38(p,q,u){
  if(!q.adult)return
- const female=p.누구==='여',senior=q.age>=60,form=Math.floor(u(1)*12)
- const pool=(senior?(female?[5,6,15,17,19]:[7,10,16,18,20]):(female?(q.age>=44?[5,15,17,19]:[1,3,9,13,26]):[2,4,8,14,27])).map(guest38).filter(k=>k!==p.얼굴)
+ const female=p.누구==='여',senior=q.age>=60,middle=female&&q.age>=40&&!senior
+ const form=Math.floor(u(1)*(middle?mid38.length:12))
+ const pool=(senior?(female?[5,6,15,17,19]:[7,10,16,18,20]):(female?(middle?[3,5,6,9,13,15,17,19]:[1,3,9,13,26]):[2,4,8,14,27])).map(guest38).filter(k=>k!==p.얼굴)
  const pick=n=>pool.splice(Math.floor(u(n)*pool.length),1)[0]
  const open=pool.filter(id=>id!=='guest_08')
  const upper=open[Math.floor(u(2)*open.length)]
  pool.splice(pool.indexOf(upper),1)
  const lower=pick(3)
- const [jaw,length,volume,hollow,lid,forehead,bald]=senior38[form]
+ const [jaw,length,volume,hollow,lid,forehead,bald]=senior38[form%12]
  const grey=senior?Math.min(1,.14+(q.age-60)*.024+.51*u(9)):0
  const hair=senior?guest38((female?[6,17,5,19,15,6,5,17,6,19,15,6]:[20,7,18,10,7,20,18,7,10,20,18,7])[form]):p.얼굴
  const beard=senior&&!female&&u(6)>.48?1+Math.floor(3*u(7)):0
@@ -615,8 +680,17 @@ function shape38(p,q,u){
   jaw:senior?jaw*(female?.88:1):.54*jaw,length:senior?length:.56*length,volume:senior?volume:.53*volume,
   hollow:senior?hollow:0,lid:senior?lid:0,forehead:senior?forehead:0,bald:senior&&!female?bald:0,
   smile:sym(10),arch:sym(11),fullness:sym(12),cut:sym(13),beardTone:u(14),shade:sym(15),mood:u(16)})
+ if(middle){
+  // 중년의 눈매, 입매와 볼에 각각 작은 개인차를 더하되 범위를 벗어나지 않는다.
+  const [w,l,v,h,d,a,m,b,c,r]=mid38[form],j=(x,i)=>.85*x+.15*sym(i)
+  const t=(q.age-40)/19
+  Object.assign(q,{middle,intensity:.92,jaw:j(w,18),length:j(l,19),volume:j(v,20),
+   hollow:h*(.39+.51*t),lid:d*(.50+.38*t),arch:j(a,21),smile:j(m,22),fullness:j(b,23),
+   cut:j(c,24),beardTone:r*(.47+.49*t)})
+ }
+
 }
-// ci/30 원형의 고리 중심만 옮긴다. 각 가닥의 원래 두께, 단면과 삼각형은 유지한다.
+// ci/33 원형의 고리 중심만 옮긴다. 각 가닥의 원래 두께, 단면과 삼각형은 유지한다.
 function tame(id,xyz,off,n,colors,material){
  // 같은 위치의 이마·머리 정점을 묶는다. 두 재질 모두 금속성이 0인 경계에만 표시한다.
  // 결합 버퍼 안에서만 쓰고, 조명 계산 직전에 금속성은 0으로 복원한다.
@@ -624,10 +698,16 @@ function tame(id,xyz,off,n,colors,material){
   const seam=new Map()
   for(let i=0;i<n;i++){
    const j=3*(off+i),zone=Math.floor(colors[i*4+3]%128/10)
-   if((zone!==8&&zone!==2)||xyz[j+1]<25584||xyz[j+2]<350)continue
+   if((zone!==8&&zone!==2)||xyz[j+1]<24800||xyz[j+2]<-120)continue
    const k=(xyz[j]*65536+xyz[j+1])*65536+xyz[j+2],a=4*(off+i)+1
-   if(zone===8)seam.set(k,a)
-   else if(seam.has(k))material[a]=material[seam.get(k)]=255
+   // 양쪽에 같은 위치의 정점이 여럿 있는 UV 경계도 처리한다.
+   const hit=seam.get(k)
+   if(!hit)seam.set(k,[zone,a])
+   else if(hit[0]===zone)hit.push(a)
+   else{
+    if(hit[0]!==0)for(let n=1;n<hit.length;n++)material[hit[n]]=255
+    hit[0]=0;material[a]=255
+   }
   }
  }
  const long=id==='guest_09',wave=id==='guest_17',short=id==='guest_06'
@@ -715,7 +795,36 @@ function tame(id,xyz,off,n,colors,material){
  }
 }
 
-const api=Object.freeze({version:38,code,create,shader,prepare,loadSkins,skin,traits,frames,look,tame})
+function crewFace(sex,age){
+ return sex==='여'?(age>=40?[5,6,13,15,17,19]:[1,3,5,9,13,15]):(age>=40?[7,10,14,16,18,20]:[2,4,8,14,16,18])
+}
+// 출근표 번호는 근무층, 식당 교대, 출입 순서가 바뀌어도 유지한다.
+const staffId=id=>'S'+String(id).padStart(4,'0')
+const sex38=job=>['brand','desk','clean','cinema'].includes(job)?'여':'남'
+function staffPlan(W,day){
+ const all=W.plan(day.staff.map(t=>({seed:staffId(t.id),제복:t.job,누구:sex38(t.job)})))
+ prepare(all)
+ return all
+}
+// 같은 층이라도 추가 배역(행사·파견·운반)은 독립된 원래 번호를 유지한다.
+function stations(data,key){
+ const day=G.Day33
+ if(!day?.staff)return
+ const available=day.staff.filter(t=>t.floor===key)
+ for(const p of data){
+  if(!p.제복||!String(p.seed).startsWith(key+'/'))continue
+  const j=available.findIndex(t=>t.job===p.제복)
+  if(j>=0)p.seed=staffId(available.splice(j,1)[0].id)
+ }
+}
+function layer(T,batch,key,pick,id,prime=false){
+ const W=G.ANS_WARDROBE
+ if(!W||!batch?.prefetch)return
+ // 각 배치가 갖고 있는 본과 원본 자료를 재사용한다. 따로 인물을 복제하지 않는다.
+ const cfg={pick}
+ return W.attach(T,batch,key,{cfg,id,prime}).ready
+}
+const api=Object.freeze({version:38,code,create,shader,prepare,loadSkins,skin,traits,frames,look,tame,crewFace,staffId,staffPlan,stations,layer})
 if(typeof module!=='undefined'&&module.exports)module.exports=api
 else G.ANS_FACES38=api
 

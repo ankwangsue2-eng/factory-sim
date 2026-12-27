@@ -87,7 +87,7 @@ B.wrap(A,'call',(old,kind,k)=>{
  if(ok&&kind==='drill'&&B.sim())B.startDrill()
  if(ok&&['lost','aid','found'].includes(kind)){
   const key=k||G.People6?.live?.key,sim=B.sim(),group=sim?.active.find(a=>a.f?.key===key&&a.fam6?.lead===a)
-  const patient=kind==='lost'?group:sim?.active.find(a=>a.f?.key===key&&a.role==='guest'&&!a.goal)
+  const patient=kind==='lost'?group:kind==='found'&&G.Audit39?.claims?sim?.active.find(a=>a.f?.key===key&&a.role==='guest'&&!a.goal&&a.carry6?.some(o=>o.how==='hand'&&!o.off)):sim?.active.find(a=>a.f?.key===key&&a.role==='guest'&&!a.goal)
   if(patient)patient.event37={kind,at:A.now,assisted:false}
  }
  return ok

@@ -41,7 +41,17 @@
    const W=G.ANS_WARDROBE
    if(G.ANS_HIGH35)W?.bind(e,key)
    else if(W?.plan)e.loaded=Promise.all([e.loaded,e.api.ready.then(()=>{
-    if(e.sim)W.plan(e.sim.roster.map(a=>W.actor(a,key)))
+    if(!e.sim)return
+    const roster=e.sim.roster,plans=W.plan(roster.map(a=>W.actor(a,key)))
+    // 기본 화면도 옷장의 고유 인물에 배정된 상·하의 색을 쓴다. 제복·가족은 보존.
+    for(let i=0;i<roster.length;i++){
+     const a=roster[i],p=plans[i]
+     if(a.role!=='guest'||a.fam6||p.직원||p.아이||p.아기)continue
+     const top=(p.상태!=='팔걸이'&&p.겉옷)||p.윗옷
+     if(!Number.isInteger(top?.색)||!Number.isInteger(p.아래?.색))continue
+     const rgb=c=>[c>>16&255,c>>8&255,c&255].map(v=>(v/255)**2.2)
+     a.ink38=[...rgb(top.색),...rgb(p.아래.색)]
+    }
    })])
   }
   G.Outfit35?.install(e,key)
@@ -59,7 +69,7 @@
  // 직원 몸은 하는 일로 고름: 조리 · 홀 · 계산/안내. 옆자리 직원끼리는 다른 얼굴이 되게 차례로 돌림
  function crew(a){
   const has=G.STAFF6_DATA?.models||{},L=(a.role==='employee'?['office','desk','brand','tech']:a.assistant?['brand','desk','office']:a.role==='chef'?['cook']:a.station?.patrol?['brand','desk','office']/* 옷 매장을 도는 안내 직원 */:a.role==='server'||a.role==='cash'&&a.station?.food?['cinema']:a.role==='cash'&&/마당|델리|오늘찬|밀결|보드레|CRÉMOLLE|물비늘|HARUBON/.test(a.station?.title||'')?['cinema','cook']/* 먹을 것을 파는 곳은 앞치마 */:a.role==='beauty'?['brand','desk']:a.role==='patrol'?[a.kind6==='보안'?'security':['배송','시설','입고'].includes(a.kind6)?'tech':'clean']:a.role==='host'?(a.kind6==='serve'?['cook','cinema']:a.kind6==='taste'?['cinema','cook']:['brand','desk']):a.f?.key==='B1'?['desk','brand','cinema','office']:['desk','brand','office']).filter(k=>has[k])
-  return L.length?L[a.id%L.length]:null
+  return a.uniform38&&has[a.uniform38]?a.uniform38:L.length?L[a.id%L.length]:null
  }
  life.engine6=true
  // 앉아서 먹는 위층(7층·11층·14층·16층)만 음식 자료를 그때 받음(지하 1층은 층 묶음에 들어 있음)

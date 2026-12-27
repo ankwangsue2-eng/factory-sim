@@ -259,6 +259,8 @@ function install(B,T,key,h){
  const all=new (n<65536?Uint16Array:Uint32Array)(m.ix),idx=new T.BufferAttribute(all.slice(),1).setUsage(T.DynamicDrawUsage);geo.setIndex(idx);geo.setDrawRange(0,0)
  const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}),mesh=new T.Mesh(geo,mat),root=new T.LOD()
  mesh.name='조리도구·위생도구 '+key;mesh.frustumCulled=false;root.name=mesh.name;root.position.y=b1?.022:unit?0:h;root.addLevel(mesh,0)
+ // No draw or bounds check uses the builder lists after typed conversion.
+ if(g.ANS_MEMORY39)m.pos.length=m.rgb.length=m.ix.length=0
  const boxes=m.blocks.map(q=>new T.Box3(new T.Vector3(...q.lo),new T.Vector3(...q.hi))),M=new T.Matrix4(),fr=new T.Frustum(),seen=new Uint8Array(boxes.length).fill(2)
  const stats={sites:rows.length,full:all.length/3,tris:0}
  // 화면에 드는 자리만 그린다. 멀어져도 모양을 바꾸거나 빼지 않는다.

@@ -581,7 +581,8 @@ function start(C){
   // vista26 caches the surface by its source geometry. Never give it
   // a temporary, camera-dependent index buffer as a new cache key.
   W.traverseVisible(o=>{
-   if(o.isMesh&&o.name!=='Ground • west road • plinth'&&!o.name.startsWith('Wide · ')&&o.material.visible)list.push(o)
+   // 차량의 position은 원점의 조각이고 실제 위치는 셰이더에서 정한다.
+   if(o.isMesh&&!o.geometry?.isInstancedBufferGeometry&&o.name!=='Ground • west road • plinth'&&!o.name.startsWith('Wide · ')&&o.material.visible)list.push(o)
   })
   try{
    if(all)common(list,W,inside)
@@ -605,7 +606,7 @@ function start(C){
   },
   site:(W,camera,span,render)=>pass(W,camera,render,false),
   floor:(W,camera,span,render)=>pass(W,camera,render,true),
-  dispose(){if(all)sheets.delete(level);for(const fn of free)fn();slots.clear();scratch.clear();free.length=0}
+  dispose(){if(all)sheets.delete(level);else if(globalThis.ANS_MEMORY39){masks=null;ready39=null}for(const fn of free)fn();slots.clear();scratch.clear();free.length=0}
  }
 }
 // In the narrow interval above the original close-up boundary, give each
@@ -644,5 +645,7 @@ function transition(T){
   dispose(){restore();for(const m of variants.values())m.dispose();variants.clear()}
  }
 }
-globalThis.ANSWide28={start,transition,see,ready:expand().catch(()=>{masks=null})}
+const load39=()=>expand().catch(()=>{masks=null})
+let ready39=globalThis.ANS_MEMORY39?null:load39()
+globalThis.ANSWide28={start,transition,see,get ready(){return ready39??=load39()}}
 })()

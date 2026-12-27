@@ -19,7 +19,7 @@ function createFamily6(f,S){
   const kids=[p.hand,...p.more].filter(Boolean);let at=null
   for(let n=0;n<4000&&!at;n++){const i=~~(S.random()*nav.N),x=nav.X[i],z=nav.Y[i],yaw=S.random()*2*PI,spot=[[x,z]];if(!nav.free(x,z,p.pram?.86:.6)||p.pram&&!wideCells()(x,z)||f.gates.some(g=>hypot(g.x-x,g.z-z)<3))continue
    kids.forEach((k,j)=>{const s=j%2?-1:1;spot.push([x+cos(yaw)*s*.6,z-sin(yaw)*s*.6])});if(p.pram)spot.push([x+sin(yaw)*.82,z+cos(yaw)*.82],[x+sin(yaw)*1.2,z+cos(yaw)*1.2])
-   if(spot.every(q=>ok(...q,.30)&&nav.line(x,z,...q,.27)&&!nav.near(...q,null,.62)&&!(f.p.keep6||[]).some(([X,Z])=>hypot(q[0]-X,q[1]-Z)<1.5)))at=[x,z,yaw]}
+   if(spot.every(q=>!nav.inWC38?.(...q,.30)&&!nav.privyAt(...q)&&ok(...q,.30)&&nav.line(x,z,...q,.27)&&!nav.near(...q,null,.62)&&!(f.p.keep6||[]).some(([X,Z])=>hypot(q[0]-X,q[1]-Z)<1.5)))at=[x,z,yaw]}
   if(!at)continue // 자리가 없으면 그 무리는 안 나옴
   const [x,z,yaw]=at,g={visit36:0,plan:p,kids:[],trail:[],side:1,wide:true,hold:0,rest:0,room:0},a=g.lead=person(p.lead,x,z,yaw);a.fam6=g;a.speed=p.speed
   kids.forEach((id,j)=>{const s=j%2?-1:1,b=person(id,x+cos(yaw)*s*.6,z-sin(yaw)*s*.6,yaw);b.fam6=g;b.kid6=true;b.jam9=0;b.slot9=[0,0,0,-1];b.speed=p.speed+.35;b.state='famKid';b.due=Infinity;g.kids.push(b)})
@@ -71,7 +71,7 @@ function createFamily6(f,S){
    b.a=arcOf(b.a+max(-.6,min(.6,arcOf(y-b.a))));b.x=X;b.y=Z;nav.insert(b);const g=b.goal=b.slot9;g[0]=x;g[1]=z;g[2]=b.a;return false}
   b.goal=null;return false}
  const line=(p,q,x,z)=>nav.line(p,q,x,z,.262)
- function follow(g,j){const b=g.kids[j],a=g.lead,yaw=a.pram6?a.pram6.yaw:a.a,s=sin(yaw),c=cos(yaw),side=(j?-1:1)*g.side,hand=!j&&g.plan.hand,gap=hand?.545:.62
+ function follow(g,j){const b=g.kids[j],a=g.lead,yaw=a.pram6?a.pram6.yaw:a.a,s=sin(yaw),c=cos(yaw),side=(j?-1:1)*g.side,hand=!j&&g.plan.hand,gap=hand?.53:.62
   b.px=b.x;b.py=b.y;b.pa=b.a;b.prevChair=-1;b.stamp=a.stamp
   const far=hypot(b.x-a.x,b.y-a.y)
   // 많이 뒤처지면 보통 손님처럼 길을 찾아 따라잡음
@@ -79,10 +79,10 @@ function createFamily6(f,S){
    try{f.route.move(b)}catch(e){b.lost9=0}return}
   b.lost9=0
   let x=a.x+c*side*gap,z=a.y-s*side*gap
-  if(b.back9){x=a.x+c*side*(gap+.06);z=a.y-s*side*(gap+.06)}
+  if(b.back9&&!hand){x=a.x+c*side*(gap+.06);z=a.y-s*side*(gap+.06)}
   const room=ok(x,z,.266)&&line(a.x,a.y,x,z);b.back9=!room
   if(!room||far>1.6){ // 옆이 좁거나 뒤처짐: 어른이 지나온 길로 따라감
-   const T=g.trail;let left=.95+j*.72,i=T.length-1,px=a.x,pz=a.y;for(;i>0&&left>0;i--){left-=hypot(T[i][0]-px,T[i][1]-pz);[px,pz]=T[i]}
+   const T=g.trail;let left=hand?.63:.95+j*.72,i=T.length-1,px=a.x,pz=a.y;for(;i>0&&left>0;i--){left-=hypot(T[i][0]-px,T[i][1]-pz);[px,pz]=T[i]}
    if(far>1.6||!line(b.x,b.y,px,pz)){let k=T.length-1;while(k>0&&!line(b.x,b.y,T[k][0],T[k][1]))k--;if(k>i||far>1.6)[px,pz]=T[k]}x=px;z=pz}
   const walking=a.goal&&!g.hold;if(!walking&&far<1.15&&hypot(b.x-a.x,b.y-a.y)>.52&&b.jam9>8&&!(b.flee>S.time)){b.goal=null;b.jam9++}
   else{b.speed=min(1.2,g.plan.speed+.12+.5*max(0,hypot(x-b.x,z-b.y)-.15));step(b,x,z)}

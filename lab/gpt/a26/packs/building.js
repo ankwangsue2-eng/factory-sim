@@ -5739,6 +5739,8 @@ function buildNotes(root){
  // out must be able to leave them out too, after the batches are joined.
  const returns26=toGeo(reveals),frames26=toGeo(trim)
  returns26.userData.court26=cellReturns26;frames26.userData.court26=[[0,trim.p.length/3]]
+ // 39 · toGeo made independent copies. Keep cellReturns26 for the live doors.
+ if(globalThis.ANS_MEMORY39)reveals.p.length=reveals.n.length=reveals.c.length=0
  mesh(returns26,MAT.vc,root)
  mesh(frames26,MAT.vc,root)
  const glass=new T.MeshStandardMaterial({
@@ -6050,7 +6052,7 @@ function drain24(vc){
       /* J24(광수 19:52 "외형 안 해치고 유려하게"): 금속 테·격자 대신 지붕과 같은 색 입술 + 가운데 6 cm 그림자 틈만 — 멀리서는 지붕 곡면에 묻힘 */
 // 안쪽 선은 바깥 선과 도는 방향이 반대라 폭 부호를 뒤집음(안 뒤집으면 가운데서 꼬여 폭이 0).
       // 띠를 24칸으로 나눠 칸마다 지붕 곡면 높이에 붙임(두 끝만 맞추면 가운데가 묻혀 점선처럼 끊겼음)
-      const N=24,on=(k,w)=>{const t=k/N,at3=w=>{const a=at(O,w),b=at(I,-w),x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;return [x,roofY(x,z)??a[1]+(b[1]-a[1])*t-.022,z]},l=at3(-.11),r=at3(.11),m=at3(0),f=(w+.11)/.22;
+      const N=48,on=(k,w)=>{const t=k/N,at3=w=>{const a=at(O,w),b=at(I,-w),x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;return [x,roofY(x,z)??a[1]+(b[1]-a[1])*t-.022,z]},l=at3(-.11),r=at3(.11),m=at3(0),f=(w+.11)/.22;
         return [l[0]+(r[0]-l[0])*f,Math.max(m[1],(l[1]+r[1])/2)+(r[1]-l[1])*(f-.5)+.022,l[2]+(r[2]-l[2])*f]};
       for(let k=0;k<N;k++)for(const [w,h,col] of [[.11,0,'#DDD4C3'],[.03,.012,'#5A544B']]){
         const q=[on(k,-w),on(k+1,-w),on(k+1,w),on(k,w)];q.forEach(p=>p[1]+=h);quad(...q,col)}
@@ -6073,8 +6075,19 @@ function drain24(vc){
       // 중정 모서리에서는 턱의 바깥면도 보임
       if(poly===D.inner&&Math.max(a[1],b[1])>50){const P0=[A3[0],za-.03,A3[2]],Q0=[B3[0],zb-.03,B3[2]],P1=[A3[0],za+.1,A3[2]],Q1=[B3[0],zb+.1,B3[2]];const out=((Q0[2]-P0[2])*nx+(Q0[0]-P0[0])*ny)<0;for(const p of out?[P0,Q1,Q0,P0,P1,Q1]:[P0,Q0,Q1,P0,Q1,P1]){vc.p.push(...p);vc.n.push(0,1,0);vc.c.push(c.r,c.g,c.b)}}
       st.curb_m+=L;
-      if(poly===D.outer&&Math.max(a[2],b[2])<38.9){/* G0 */const g=(p,d)=>W(p[0]+nx*d,p[1]+ny*d,0);
-        const a0=g(A,.21),b0=g(B,.21),a1=g(A,.27),b1=g(B,.27);quad([a0[0],za+.02,a0[2]],[b0[0],zb+.02,b0[2]],[b1[0],zb+.02,b1[2]],[a1[0],za+.02,a1[2]],'#5A544B');st.g0_m+=L}}}/* J24: 상자홈통도 6 cm 그림자 틈만(지붕 색 안에 묻힘) */
+      if(poly===D.outer&&Math.max(a[2],b[2])<38.9){
+        // G0의 두 끝을 각각 자기 꼭짓점의 법선으로 옮긴다. 인접 구간은 좌표를 공유한다.
+        // 높이도 두 점 선형 보간 대신 실제 지붕 삼각형에서 읽어 6 cm 음영 홈을 연속시킨다.
+        const next=bb[(i+1)%n],at38=(t,w)=>{
+          const x=A[0]+nx*w+t*(B[0]+next[0]*w-A[0]-nx*w),z=-(A[1]+ny*w+t*(B[1]+next[1]*w-A[1]-ny*w))
+          return [x,(roofY(x,z)??za+(zb-za)*t)+.024,z]
+        }
+        const count=Math.ceil(L/.32)
+        for(let j=0;j<count;j++){
+          const u=j/count,v=(j+1)/count
+          quad(at38(u,.21),at38(v,.21),at38(v,.27),at38(u,.27),'#948C80')
+        }
+        st.g0_m+=L}}}/* J24: 상자홈통도 6 cm 그림자 틈만(지붕 색 안에 묻힘) */
   // 3) 옥상 데크 루프드레인 D1~D4
   for(const [x,y] of [[14.5,69.5],[31,75.5],[49,75.5],[65.5,69.5]]){rring(vc,x,y,RZ+.012,.11,.17,16,'#8E9498');rring(vc,x,y,RZ+.014,0,.11,16,'#2F3336');st.drains++}
   // 4) 중정(+17.0) 홈 배수구·바닥배수구·넘침 배수구

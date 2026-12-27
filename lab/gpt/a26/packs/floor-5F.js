@@ -4187,6 +4187,7 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
    shadow(0,0,.022,w*1.17+.08,d*1.25+.15);
   if(k==='shelf'||k==='rack'){
    const staff=!tag,stock=k==='rack';
+   const j39=staff&&!stock&&win.Audit39?.cabinet(q,w,d,H);
    if(!m){fl(0,0,0,w,d,H);return}
    const count=steps(q);
    if(!l){
@@ -4199,14 +4200,14 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
     return
    }
    if(!stock){
-    b(0,back+.016,.045,w,.032,H-.055,dark?'#80848b':accent,R?.tints[1][0]||'M08');
-    for(let s of [-1,1])fl(s*(half-.02),0,.055,.04,d,H-.055)
+    b(0,back+.016,.045,j39?j39.width:w,.032,H-(j39?.085:.055),dark?'#80848b':accent,R?.tints[1][0]||'M08');
+    for(let s of [-1,1])fl(s*(half-.02),0,.055,.04,d,H-(j39?.095:.055))
    }else for(let s of [-1,1])for(let j of [-1,1])fl(s*(half-.02),j*(front-.02),.015,.04,.04,H-.015);
    b(0,0,.008,w-.06,d-.045,.08,dusk);fl(0,0,H-.04,w,d,.04);
    if(!staff){panel(0,front-.026,H-.052,w-.08,.021,null,warm,2);plane(0,0,.087,w-.085,d-.06,oak,sand)}
    for(let s=0;s<count;s++){
     let z=deck(q,s);
-    fl(0,0,z-.04,w-.045,d,.04);
+    if(j39)fl(0,.015,z-.04,j39.width,j39.depth,.04);else fl(0,0,z-.04,w-.045,d,.04);
     if(!staff){
      b(0,front-.006,z-.042,w-.08,.012,.049,dark?'#565652':champ,'M23');
      panel(0,front-.014,z-.053,w-.126,.012,null,warm,2);
@@ -4216,8 +4217,8 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
      for(let j=0;j<n;j++){
       let a=(w-.12)/n,U=(j-(n-1)/2)*a,V=d*.036,Z=(H-.26)/count*(.59+.22*((j+s+index)%3)/2);
       b(U,V,z,a-.018,d*.795,Z,(j+s)%2?'#e1c7a6':'#f1ede2',oak);
-      panel(U,V+d*.399,z+Z*.56,a-.018,.019,null,'#a28364',0);
-      panel(U+a*.19,V+d*.401,z+Z*.31,a*.264,.052,null,ivory,2)
+      panel(U,V+(j39?j39.tape:d*.399),z+Z*.56,a-.018,.019,null,'#a28364',0);
+      panel(U+a*.19,V+(j39?j39.label:d*.401),z+Z*.31,a*.264,.052,null,ivory,2)
      }
     }
    }

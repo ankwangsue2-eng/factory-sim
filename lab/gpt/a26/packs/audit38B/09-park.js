@@ -52,12 +52,15 @@ A.observers.push((m,dt)=>{
   }
   if(q.state==='back')continue
   const pose=C.drivePose(q.t+dt-5)
-  if(f&&q.t>=5&&!pose.finish&&f.nav.near(pose.x,pose.z,null,.87))continue
+  if((f||G.Audit39?.stepCart)&&q.t>=5&&!pose.finish&&(G.Audit39?.stepCart?!G.Audit39.stepCart(q,f,pose,dt):f.nav.near(pose.x,pose.z,null,.87))){
+   if(q.view)q.view.walk=false
+   continue
+  }
   q.t+=dt
   if(q.t>=5){
    if(!pose.finish){
     q.view=pose;q.state=q.loan.stage='parking'
-    if(!pose.walk&&!q.mark){q.mark=true;C.log('B2-arrive',{asset:q.asset,id:q.key,x:pose.x,z:pose.z})}
+    if(!pose.walk&&!q.mark&&(!G.Audit39||pose.x<267&&pose.z< -17)){q.mark=true;C.log('B2-arrive',{asset:q.asset,id:q.key,x:pose.x,z:pose.z})}
    }else{
     q.view=null;q.state=q.loan.stage='return'
     q.out??=q.t

@@ -681,6 +681,7 @@ void main(){int r=int(iR+.5);vec3 p=aP*(32767./16000.);vec4 x=vec4(0.),y=vec4(0.
  return api}
 // AN'S 직원 모형(p_body) × 사람 엔진 6차 관절. personBatch(T)와 같은 꼴: staffBatch(T).update(ordered,high,time,medium)
 // 필요한 것: 엔진의 createRig·floatMap·rawBody·surfaceMarks·vertexPerson·fragmentPerson·ROW·JOINTS, window.STAFF6_DATA
+globalThis.ANSLap38=new URLSearchParams(globalThis.location?.search||'').get('lap38')!=='0'
 function staffBatch(T,opt={}){
  const {sqrt,min,max,floor,abs,sin,cos}=Math,W=opt.max||120,D=window.STAFF6_DATA,cfg=Object.assign({up:[620,300,110,44],down:[560,262,95,37],guestTint:true,pick:null,lip:[.080,.082],tray:[.222,-.012,-.135],swing:.15,rest:.055,only:null,tex:1024,own:.42,hem:.8,bag:[.070,.026],wrist:35,staff:null,far:256,height:.03,near:null,nearBase:'',keep:14,spoon:.092,phone:[.80,.092,.030,.022,0],budget:180000},opt,window.STAFF6_OPT||{})
  window.STAFF6_CFG=cfg;const old=personBatch(T),solve=createRig(),matrices=new Float32Array(ROW*W),styles=new Float32Array(20*W),data=floatMap(T,matrices,JOINTS*3,W),ward=floatMap(T,styles,5,W) // 관절 계산은 엔진 createRig 그대로
@@ -692,6 +693,8 @@ function staffBatch(T,opt={}){
  const per=new Float32Array(W*24),perT=floatMap(T,per,6,W)
  const rest={value:new Float32Array(R.flat())},bones={value:data}
  const VS=`
+${globalThis.ANSLap38===false?'':'#define LAP38 1'}
+${new URLSearchParams(globalThis.location?.search||'').get('seam38')==='0'?'':'#define SEAM38 1'}
 precision highp float;precision highp int;
 uniform highp sampler2D bones;uniform vec4 rest[24];uniform vec3 ref[8];
 attribute vec3 aP,aD;attribute vec4 aJ,aW,aN,aC,aM;attribute vec2 aT;
@@ -729,6 +732,13 @@ void main(){
  {int r=int(RR+.5);iA=texelFetch(per,ivec2(0,r),0);iE=texelFetch(per,ivec2(1,r),0);iT=texelFetch(per,ivec2(2,r),0);iB=texelFetch(per,ivec2(3,r),0);iS=texelFetch(per,ivec2(4,r),0);iH=texelFetch(per,ivec2(5,r),0);}
  vec3 p=aP*(32767./16000.),n=unoct(aN.xy),d=aD*(32767./16000.);
  int cls=int(aN.w*255.+.5);
+ #ifdef SEAM38
+ // The inverted ink shell has a 54/255 expansion tag and an unlit, high-bit
+ // colour. All three vertices share the tag. Keep the underlying cloth intact.
+ if((cls==1||cls==2||cls==3)&&aN.z>.20&&aC.a>.5&&aM.z<.001){
+  gl_Position=vec4(2.,2.,2.,1.);return;
+ }
+ #endif
  float k=cls==1?iA.z:cls==4?iE.z:cls==5?iE.w:0.;
  bool tri=cls==6;if(tri){cls=4;k=iE.z;vec2 q=floor(aT*65535.+.5);float a=floor(q.x/1024.),b=floor(q.y/1024.);d=mix(d*k,(vec3(q-vec2(a,b)*1024.,a+b*64.)/1023.-.5)*.2,iH.w);k=1.;} // 오른손: 쥔 모양 ↔ 엄지·검지로 집은 모양
  p+=d*k;
@@ -751,6 +761,36 @@ void main(){
  if(aW.y>0.)bone(int(aJ.y+.5),p,n,aW.y,P,N);
  if(aW.z>0.)bone(int(aJ.z+.5),p,n,aW.z,P,N);
  if(aW.w>0.)bone(int(aJ.w+.5),p,n,aW.w,P,N);}
+ // 38A3, 동14. The sitting morph has already been skinned. Resolve just
+ // the lap panel against the current hip-to-knee axes in world space.
+ #ifdef LAP38
+ vec3 rest38=aP*(32767./16000.);
+ if(cls==1&&iA.z>.0001&&rest38.y>.280&&rest38.y<.96&&rest38.z>.012){
+  int row38=int(iA.x+.5);
+  vec3 origin38,axis38,width38;
+  float side38=clamp((rest38.x+.086)/.172,0.,1.);
+  for(int h38=0;h38<3;h38++){
+   vec4 lHip=texelFetch(bones,ivec2(9+h38,row38),0);
+   vec4 rHip=texelFetch(bones,ivec2(18+h38,row38),0);
+   vec4 track38=mix(lHip,rHip,side38);
+   width38[h38]=rHip.w-lHip.w;
+   origin38[h38]=track38.w;axis38[h38]=track38.y;
+  }
+  float l38=max(1.e-6,dot(axis38,axis38));
+  float t38=clamp(dot(P-origin38,axis38)/l38,0.,1.);
+  vec3 offset38=P-origin38-t38*axis38;
+  float d38=max(.00001,length(offset38));
+  float radius38=(.096-.019*t38)*sqrt(l38)/.432;
+  if(d38<radius38){
+   vec3 up38=cross(axis38,width38);
+   up38*=inversesqrt(max(1.e-9,dot(up38,up38)));
+   float bias38=.042*smoothstep(.035,.095,rest38.z)*(1.-smoothstep(.13,.195,abs(rest38.x)))
+              *smoothstep(.35,.68,rest38.y)*(1.-smoothstep(.25,1.,d38/radius38));
+   vec3 ray38=offset38+up38*bias38;
+   P+=(ray38*(radius38/max(.00001,length(ray38)))-offset38)*smoothstep(0.,.10,iA.z);
+  }
+ }
+ #endif
  N=N*inversesqrt(max(1.e-8,dot(N,N)));
  float shoulder=(cls==2||cls==3)?smoothstep(.82,1.26,p.y):0.;
  P+=N*(aN.z*255./60.*.001+((cls==2||cls==3)?.00065:0.)+.00044*shoulder);
@@ -1055,7 +1095,10 @@ void main(){
    if(a.play6&&a.play6.grip){goal[0]=max(a.play6.grip[0],a.play6.name==='holdHands'?goal[0]:0);goal[1]=max(a.play6.grip[1],a.play6.name==='holdHands'?goal[1]:0);if(a.play6.name!=='holdHands')goal[2]=goal[3]=0}
    const f=batch.freeze?0:min(1,max(0,time-(a.t6??-9))*9);a.t6=time;a.row6=j;for(let k=0;k<4;k++)h[k]+=(goal[k]-h[k])*f
    per[o]=j;per[o+1]=styles[s+11];per[o+2]=seated;per[o+3]=h[2];per[o+4]=0;per[o+5]=0;per[o+6]=h[0];per[o+7]=h[1]
-   let c=wear(a);if(D.models[id].paint&&a.role==='guest'&&!a.paint6){const f=D.models[id].ref,v=.90+.16*hash(a,6);c=a.wear6=c.slice();for(let i=0;i<3;i++){c[6+i]=f[1][i]*(v+(1-v)*.25*i);c[9+i]=f[2][i]*(.85+.3*hash(a,7))}a.paint6=1}for(let q=0;q<4;q++)for(let i=0;i<3;i++)per[o+8+q*4+i]=c[q*3+i];per[o+11]=a.role==='guest'&&cfg.guestTint?1:0;per[o+15]=h[3];per[o+23]=a.t7||0}
+   let c=wear(a);if(D.models[id].paint&&a.role==='guest'&&!a.paint6){const f=D.models[id].ref,v=.90+.16*hash(a,6);c=a.wear6=c.slice();for(let i=0;i<3;i++){c[6+i]=f[1][i]*(v+(1-v)*.25*i);c[9+i]=f[2][i]*(.85+.3*hash(a,7))}a.paint6=1}
+   // 바깥의 인물이 들어오거나 정렬 순서가 바뀌어도 다른 손님의 옷 색으로 채우지 않는다.
+   if(a.ink38)for(let i=0;i<6;i++)c[i]=a.ink38[i]
+   for(let q=0;q<4;q++)for(let i=0;i<3;i++)per[o+8+q*4+i]=c[q*3+i];per[o+11]=a.role==='guest'&&cfg.guestTint?1:0;per[o+15]=h[3];per[o+23]=a.t7||0}
   for(const id of IDS)M[id].tiers.forEach((t,l)=>{if(t.mesh)t.mesh.visible=t.n>0;if(!t.n)return;tris+=t.n*t.tri;if(l>2)return;t.g.instanceCount=t.n;calls+=t.calls;t.inst.updateRange.count=t.n;t.inst.needsUpdate=true})
   for(const l of [3,4]){const F=far6[l];F.mesh.visible=F.n>0;F.used=max(F.n,1);if(F.n){F.rowT.needsUpdate=true;calls+=F.many()?1:F.num.reduce((n,x)=>n+(x>0),0)}}
   for(const Z of play6props){Z.mesh.visible=Z.n>0;Z.mesh.count=Z.n;if(Z.n){Z.mesh.instanceMatrix.needsUpdate=true;calls++;tris+=Z.n*Z.tri}}
@@ -1063,6 +1106,8 @@ void main(){
   ease=tris>cfg.budget?min(3,ease*1.04):tris<cfg.budget*.6?max(1,ease/1.01):ease
   {const Z=herd.update(time,a=>a.t6===time&&ordered[a.row6]===a?a.row6:-1,matrices,ROW,hand7,batch.freeze);tris+=Z.triangles;calls+=Z.calls}
   if(n&&!batch.freeze)window.Motions30?.settle37?.(batch,ordered,n,time)
+  if(n&&!batch.freeze)globalThis.Audit39?.finish?.(ordered,time,matrices,ROW,per,hand7)
+  if(!batch.freeze)globalThis.Wallet38?.paint(T,group,ordered,time,matrices,ROW,per,hand7)
   if(n&&!batch.freeze){batch.solveCount+=n;data.needsUpdate=true}
   perT.needsUpdate=ward.needsUpdate=true
   pc[0]=high;pc[1]=medium;pc[2]=n-high-medium;props.visible=n>0;props.count=n;pm[1].uniforms.block.value=high;pm[2].uniforms.block.value=high+medium

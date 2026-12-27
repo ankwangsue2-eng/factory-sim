@@ -145,6 +145,7 @@ C.otherTouch=(a,m,t,u)=>{
 B.wrap(A,'props36',(old,a,j,M,part,g,n,t)=>{
  old(a,j,M,part,g,n,t)
  for(const s of found.values()){
+  if(G.Audit39?.claims)continue
   if(s.stage!=='desk'&&s.stage!=='handoff')continue
   const holder=s.stage==='handoff'&&t-s.t>=.825?s.a:s.staff
   if(a!==holder)continue
@@ -152,6 +153,7 @@ B.wrap(A,'props36',(old,a,j,M,part,g,n,t)=>{
   part(x,y-.19,z,.206,.256,.122,a.ra,0xaa683b)
   for(let k of [-1,1])part(x+k*.036*cos(a.ra),y-.039,z-k*.036*sin(a.ra),.009,.096,.014,a.ra,0x57382d)
  }
+ if(G.Audit39?.ribbon)return G.Audit39.ribbon(a,j,M,part,g,n,t)
  const q=a.gift38
  if(q&&q.t<=t&&t<=q.t+q.d&&a===(t<q.t+q.d*.5?q.b:q.a)){
   const v=a.contact37?.find(e=>e?.time===t&&e?.token),p=v?.tip

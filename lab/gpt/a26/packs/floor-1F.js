@@ -55,7 +55,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   }
   // 12/25 ChatGPT 검토: ESKAVÉ 계산대가 입구 바로 안쪽 가운데라 똑바로 들어가는 길이 0.87 m → 계산대와 직원 의자를 입구 옆으로 0.65 m
   for(const id of [282,283]){
-   const v=D.objs.find(t=>t.id===id),X=.513,Y=.4;if(!v||v.moved1225)continue
+   const v=D.objs.find(t=>t.id===id),shift=id===283&&globalThis.Home38?.stage>=5,X=shift?.053:.513,Y=shift?.02:.4;if(!v||v.moved1225)continue
    v.moved1225=1;v.poly=v.poly.map(([x,y])=>[x+X,y+Y]);v.box=v.box.map((q,i)=>q+(i%2?Y:X));v.basis=v.basis.map((q,i)=>i===0?q+X:i===1?q+Y:q)
   }
  }
@@ -3220,6 +3220,7 @@ vec3 wall24(float room,vec2 uv){
   if(skipKinds.has(k))return
   if(k==='stub26'){box(0,0,.002,w,d-.06,.06,jet);box(0,0,.062,w,d-.03,H-.12,walnut,5);box(0,0,H-.066,w,d,.066,white,1);return}
   if(k==='gate26'){
+   if(globalThis.Home38?.swingDoor(T,{root:scene},'1F',315.36,-5.69,Math.PI/2,.91,true))return
    for(const s of [-1,1])box(s*(w*.5-.02),0,.007,.04,.12,H,iron,9)
    box(0,0,.2,w-.09,.038,H-.27,walnut,5);box(0,0,H-.075,w-.08,.063,.062,oak,5)
    for(const s of [-1,1])box(-w*.34,s*.05,H-.2,.083,.05,.03,gold);return
