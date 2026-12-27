@@ -456,8 +456,11 @@ const COL={asph:'#5b5e63',road:'#55585d',deck:'#a6a39c',deckJ:'#7d7a73',line:'#f
 const YP=Y0+.004,YD=Y0+.008,YW=Y0+.12;
 const as=.25;
 const inDeck=r=>r.x0>=DECK.x0-.01&&r.x1<=DECK.x1+.01&&r.z0>=DECK.z0-.01&&r.z1<=DECK.z1+.01;
-for(const r of LANES)if(r.z0<73&&!inDeck(r))flat(A.asph,r.x0,r.x1,r.z0,r.z1,Y0,r.z0>=73?COL.road:COL.asph,as);
-for(const s of STALLS){if(inDeck(s))continue;flat(A.asph,s.x0,s.x1,s.z0,s.z1,Y0,COL.asph,as)}
+// 찻길과 주차 칸이 겹치는 데는 한 번만 깔기(같은 높이에 두 겹이라 알갱이 무늬가 번쩍였음, 광수 12/27): 이미 깐 네모를 뺀 나머지만
+const laid26=[],lay26=(x0,x1,z0,z1,c)=>{let L=[[x0,x1,z0,z1]];for(const [a,b,d,e] of laid26)L=L.flatMap(q=>{const [p,r,s,t]=q;if(a>=r-1e-4||b<=p+1e-4||d>=t-1e-4||e<=s+1e-4)return [q];const l=Math.max(p,a),m=Math.min(r,b);return [[p,l,s,t],[m,r,s,t],[l,m,s,Math.max(s,d)],[l,m,Math.min(t,e),t]].filter(v=>v[1]-v[0]>1e-4&&v[3]-v[2]>1e-4)});
+ for(const q of L)flat(A.asph,...q,Y0,c,as);laid26.push([x0,x1,z0,z1])}
+for(const r of LANES)if(r.z0<73&&!inDeck(r))lay26(r.x0,r.x1,r.z0,r.z1,r.z0>=73?COL.road:COL.asph);
+for(const s of STALLS){if(inDeck(s))continue;lay26(s.x0,s.x1,s.z0,s.z1,COL.asph)}
 {const d=DECK;flat(A.asph,d.x0,d.x1,d.z0,d.z1,Y0,COL.deck,as);/* 서쪽 덮개 판: 콘크리트 + 줄눈(8.1 m마다) + 신축 이음(27 m마다 철판 줄) */
  for(let z=d.z0+8.1;z<d.z1-1;z+=8.1)band(A.paint,(d.x0+d.x1)/2,z,1,0,(d.x1-d.x0)/2,.02,YP,COL.deckJ);
  for(const z of [-47,-20,7])band(A.paint,(d.x0+d.x1)/2,z,1,0,(d.x1-d.x0)/2,.16,YP,'#6d6f72');
