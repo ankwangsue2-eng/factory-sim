@@ -1,2 +1,2 @@
-python3 tools/people_door_shot.py out 15F "두짝카드문:21:2.2:1.0:5:e,외짝미는문:27:2.2:1.0:4.5:e,직원문:33:2.2:1.0:4.5:e"
-LIVE=1 python3 tools/people_door_shot.py out 15F "두짝카드문:21:2.2:1.0:5:d"; python3 tools/people_door_shot.py out 5F "테라스유리문:74:.5:.9:6:d,카페유리문:71:.5:.9:5:d"
+python3 tools/people_door_shot.py out 6F "수유실미닫이:55:.5:1.0:5:e"; python3 tools/people_door_shot.py out 1F "수유실미닫이:44:.5:1.0:5:e"
+python3 tools/people_door_shot.py out 16F "두짝입구문:14:.5:1.0:5:e,맞은편입구문:16:.5:1.0:5:e"
