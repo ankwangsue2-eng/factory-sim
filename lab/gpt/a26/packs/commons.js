@@ -16323,7 +16323,7 @@ function wallOnly26(m){
  m.needsUpdate=true
 }
 function environmentCache12(W,C,rig){
- const still46=stillCache46(W,rig)
+ const still46=stillCache46(W,rig,C.floor12)
  function throughSouth17(cam){
    let r=C.vip17.apertureCamera(cam);
    if(!cam.isPerspectiveCamera)return r;
@@ -16687,7 +16687,7 @@ function environmentCache12(W,C,rig){
    // 14·15층 층 보기: 창밖용 간추린 바깥(view26)에는 중정 정원·테라스가 없으므로 13·16·17층과 같은 길로 그림
    const court26=!photo&&(C.floor12===14||C.floor12===15)&&camera.isOrthographicCamera&&Number.isFinite(C.cutHeight)&&(far28??=globalThis.ANSWide28?.start(C))
    const staffOnly=!!C.deck25&&!photo&&camera.isOrthographicCamera&&span<16
-   const office=!!C.office26&&C.floor12===15&&!photo,plain46=Still46.on&&camera.isOrthographicCamera&&!rt.samples,layered=(two||staffOnly||office)&&!plain46/* 2·15·16층의 옛 저장은 문·의자 하나만 움직여도 바깥까지 다시 그렸음 → 저장 그림(Still46)이 대신함(12/27) */
+   const office=!!C.office26&&C.floor12===15&&!photo,plain46=Still46.at(C.floor12)&&camera.isOrthographicCamera&&!rt.samples,layered=(two||staffOnly||office)&&!plain46/* 2·15·16층의 옛 저장은 문·의자 하나만 움직여도 바깥까지 다시 그렸음 → 저장 그림(Still46)이 대신함(12/27) */
    const build21=layered&&still21(refresh||inner!==previous)
    const bakeClip05=fn=>staffOnly?cull195(W,camera,span,fn,false,Infinity,true):fn()
    const yard38=!photo&&typeof road26!=='undefined'&&road26?.stage
@@ -17566,7 +17566,7 @@ function createCinema(level){
  function home(){result.high=floor>1;result.mezzanine=false;result.setInside(false);setPose(cin11.home(level))}
  function pose(a){p=a.slice();waiting=true}
  // 상품을 집거나 문·의자가 바뀐 것뿐이면 층 안만 다시 고름: 바깥 그림(제일 무거움)은 그대로 둠
- function inner46(){soft46=true}
+ function inner46(){if(Still46.at(C.floor12))soft46=true;else waiting=true}
  function resize(){waiting=true;boot.stats.bake={width:rt.width,height:rt.height,scale:clarity.scale}}
  function tap(e){
   if(e.wc193){result.press=null;return}
@@ -17741,7 +17741,7 @@ function createCinema(level){
   }
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)
   const theatreDark=result.referenceKey==='b'||day===2&&/^(s[123]|g)$/.test(result.referenceKey)
-  const cart46=!!globalThis.Cart34?.stage(C,level);if(cart46)soft46=true // 수레가 다니는 동안: 문은 층 안에 있으므로 바깥은 그대로 둠
+  const cart46=!!globalThis.Cart34?.stage(C,level);if(cart46)inner46() // 수레가 다니는 동안: 문은 층 안에 있으므로 바깥은 그대로 둠
   const climate40=globalThis.Season40?.changed(C)
   let refresh=climate40||changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
   Still46.cause=climate40?'철':changedWalls?'벽 높이':waiting?'깨움':refresh?'불빛·층 모드':''
