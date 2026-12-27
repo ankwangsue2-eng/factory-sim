@@ -1415,7 +1415,7 @@ function attach(key,T,scene,batch,bodies){
  }
  function report(){
    const now=[]
-   for(const [a,m] of D.live)now.push({actor:a.id,rank:m.c.rank,style:m.c.style,prop:m.shown?m.c.prop:'',peer:m.peer?.id})
+   for(const [a,m] of D.live)now.push({actor:a.id,rank:m.c.rank,style:m.c.style,prop:m.shown?m.c.prop:'',peer:m.peer?.id,follow:!!m.follow,start:m.start,length:m.length})
    return {now,...stats}
  }
  const obj={key,report,locate}
