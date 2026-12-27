@@ -567,7 +567,7 @@ vec3 wall24(float room,vec2 uv){
  const color=c=>{if(codes.has(c))return codes.get(c);const x=parseInt((c||'#ece6dd').slice(1,7),16),v=[(x>>16)/255,((x>>8)&255)/255,(x&255)/255];codes.set(c,v);return v}
  // Every article is always built at its full level (L = 3). Far away only the number of
  // sides on a curve falls, and only while its outline moves less than one phone dot (Q, metres).
- // 12/27: 거리와 상관없이 늘 같은 모양 하나. Q = 겉모양이 움직여도 되는 거리(index.html Lean26, 1.5 mm)
+ // 12/27: 거리와 상관없이 늘 같은 모양 하나. Q = 겉모양이 움직여도 되는 거리(index.html Lean26, 0.6 mm)
  let Q=window.Lean26?.q||0
  const sides=(n,size)=>{if(!Q||n<4||size<=0)return n;const k=size*.5<=Q?3:Math.ceil(PI/Math.acos(1-Q/(size*.5)));return min(n,max(3,k))}
  let direct=false,L=0,ox=0,oy=0,fx=0,fy=-1,out,channel=1,h0=0

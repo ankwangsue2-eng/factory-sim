@@ -51,7 +51,7 @@ void main(){
   for(const k of kinds){let lum=0,n=0;for(const l of D.items[k].l)for(const v of l)for(const r of v.runs)for(let t=0;t<r[1]*3;t++){const i=I[r[0]*3+t],at=(floor((r[5]+floor(t/V3))/WIDE7)*W+((r[5]+floor(t/V3))%WIDE7)*V3+t%V3)*4
      B[at]=(V[0][i]|V[1][i]<<16)>>>0;B[at+1]=(V[2][i]|V[3][i]<<16)>>>0;B[at+2]=(V[4][i]|V[5][i]<<16|V[6][i]<<24)>>>0;B[at+3]=(V[7][i]|V[8][i]<<8|V[9][i]<<16|V[10][i]<<24)>>>0
      if(l===D.items[k].l[0]&&V[10][i]!==4){lum+=.3*(V[5][i]/255)**2.2+.55*(V[6][i]/255)**2.2+.15*(V[7][i]/255)**2.2;n++}}
-   const q=D.items[k];IT[k]={...q,id:k,lum:lum/mx(1,n),h:mx(q.max[1]-q.min[1],q.max[0]-q.min[0]),mid:q.max.map((v,i)=>(v+q.min[i])/2)}}
+   const q=D.items[k];IT[k]={...q,id:k,lum:q.lum??lum/mx(1,n),h:mx(q.max[1]-q.min[1],q.max[0]-q.min[0]),mid:q.max.map((v,i)=>(v+q.min[i])/2)}}
   return {B,W,H,chunks}}
  function fill(u){const s=unpack(u),t=new T.DataTexture(s.B,s.W,s.H,T.RGBAIntegerFormat,T.UnsignedIntType);t.internalFormat='RGBA32UI';t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;uni.stock.value=t;stats.bytes=s.B.byteLength;api.table=s;ready=true}
  const loaded=(typeof stock31==='function'&&typeof Image!=='undefined')?stock31(T,D,uni,fill,true):
