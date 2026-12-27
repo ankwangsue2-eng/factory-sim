@@ -65,28 +65,8 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    view?.update(held)
  }
  // 층 장면이 다 선 뒤 선반과 잇기: 집은 물건은 선반에서 하나만 사라지고 손에 보임
- // 새 접촉표는 첫 화면 이후 life.advance에서만 신청한다. 나간 층은 응답을 받더라도 연결하지 않는다.
- let binding41=0
- async function open41(unit,redraw){
-   const token=++binding41
-   try{
-     await globalThis.Loader18.load('people-touch-'+keyF)
-     if(token!==binding41||disposed31||!sim||globalThis.B5?.C?.['unit'+parseInt(keyF)]!==unit.upper)return
-     const d=globalThis.PEOPLE_TOUCH?.[keyF]
-     if(!d?.adapter41||d.floor!==keyF||d.spots.length!==d.meta?.length)return
-     if(!touch.installed41){
-       // sim, Identity36이 쥔 객체는 유지한다. 다시 들어오면 봉투와 선반 상태도 그대로다.
-       const onMove=cell36?.moved||((s,w,q)=>view?.move(s,w,q))
-       Object.assign(touch,createTouch(d,{onMove}),{installed41:true})
-     }
-     view=upperTouch41(T,unit,scene,d,touch,sim,redraw)
-     if(cell36)cell36.view=view
-     loose=()=>{if(cell36?.view===view)cell36.view=null;view?.dispose();view=null}
-   }catch(e){console.warn('손님 접촉표를 연결하지 못함',keyF,e)}
- }
  function shelves(unit,redraw){
    if(!touch||view||!unit?.scene)return
-   if(touchData?.late41){open41(unit,redraw);return}
    view=unit.upper?retailView6(T,unit.scene,scene,touchData,redraw,unit.upper):foodView(shelfView(T,{root:unit.scene,market:unit.market26||null,scene,redraw}),unit.foods26,{scene,touch,redraw})
    sim.outfit35?.attach(T,scene,batch,view)
    if(cell36)cell36.view=view
@@ -179,7 +159,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  }
  function stats(){return {...more,floor,time:sim?.clock||0,guests:P.floors[keyF].upper?.staffOnly?0:count,staff:(sim?.roles||0)+(P.floors[keyF].upper?.staffOnly?count:0),meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
  const api={store,ready,onFloor,advance,get roster(){return publicList},stats}
- const self9={api,paint,control,scene,shelves,touch,store,hall,detach36(){binding41++;loose?.();loose=null},get shelf(){return view},loaded:Promise.all([batch.loaded,family?globalThis.PETS6?.loaded:null,props?.loaded,foods?.loaded]),dispose(){disposed31=true
+ const self9={api,paint,control,scene,shelves,touch,store,hall,detach36(){loose?.();loose=null},get shelf(){return view},loaded:Promise.all([batch.loaded,family?globalThis.PETS6?.loaded:null,props?.loaded,foods?.loaded]),dispose(){disposed31=true
    // Remove only this floor's owners from the shared wardrobe and live motions.
    if(sim&&batch.shared37){
     const actors=new Set([...sim.roster,...sim.active]),list=batch.herd?.list||globalThis.PETS6?.list

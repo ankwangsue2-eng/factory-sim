@@ -1964,7 +1964,6 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   geo.setAttribute('uv',new T.Float32BufferAttribute(g.map,2));
   geo.setIndex(new T.BufferAttribute(idx.slice(),1).setUsage(T.DynamicDrawUsage));
   const indices=idx;
-  if(key==='finish')U.touch41={geo,indices}; // 매대의 원본 꼭짓점과 면 범위
   const m=new T.Mesh(geo,material('8F · '+key,key==='glass'));m.frustumCulled=false;m.name='8F · '+key;
   if(key==='glass')m.renderOrder=6;
   root.add(m);
@@ -3239,7 +3238,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   const j=r.src26??n26;index=n26;body26=!!r.shop26;   // 본뜬 것은 본의 번호로 그림, 몸통은 곡선 가구(shops26)
   group=r.kind;hidden=false;detail=0;band=0;orient(r);
   log.byType[group]=(log.byType[group]||0)+1;
-  U.bounds[n26]={v41:sets.finish.pos.length/3,i41:sets.finish.idx.length,kind:group,x,y,w,d,H,angle,poly:r.poly,z0:baseZ};
+  U.bounds[n26]={kind:group,x,y,w,d,H,angle,poly:r.poly,z0:baseZ};
   if(group==='stage')continue;
   if(!body26&&!['part','sign','fit'].includes(group))floorShadow(baseZ?.006:.036,w,d);
   if(gallery4(j,r))continue;
