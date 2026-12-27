@@ -1792,7 +1792,7 @@ function install(b,T){
   if(F<2&&(!host||expected&&host.v?.label!==expected))continue
   x0=x;y0=y;z0=offset;fx=u;fy=v;seq=n+F*13;accent=finish[seq%finish.length]
   // 실내 집기와 정밀 모형은 같은 중심을 쓴다. 향하는 방향은 장비별 원래 축을 유지한다.
-  if(F===0&&[397,1095,1099].includes(n)){x0=host.v.basis[0];y0=host.v.basis[1]}
+  if(F===0&&[397,1095,1099].includes(n)&&host.v?.basis){x0=host.v.basis[0];y0=host.v.basis[1]}
   lo=[Infinity,Infinity,Infinity];hi=[-Infinity,-Infinity,-Infinity]
   let start=arr.map(a=>a.ix.length)
   if(F>=2&&n<8000&&unit.bounds[n]==null)continue

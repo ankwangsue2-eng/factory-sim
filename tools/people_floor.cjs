@@ -34,7 +34,7 @@ function court26(){
 function source(){ // 자리를 나중에 옮기는 줄까지 얹은 값
  if(!N){
   const o=json(text,text.indexOf('{"key":"B1"')),i=text.indexOf('function closeFronts26(D){'),lines=text.slice(i).split('\n'),e=lines.findIndex((l,k)=>k&&l==='}')
-  const w41=text.indexOf('const way41b='),pre=w41<0?'':text.slice(w41,text.indexOf('\n]',w41)+2)+'\n';
+  const cut=k=>{const w=text.indexOf('const '+k+'=');if(w<0)return '';const e=text.indexOf('\n',w),l=text.slice(w,e);return (l.includes(']]')?l:text.slice(w,text.indexOf('\n]',w)+2))+'\n'},pre=['way41b','way42','drop42','apron42'].map(cut).join('');
   new Function('D','abs','hypot','min','max',pre+lines.slice(0,e+1).join('\n')+'\ncloseFronts26(D)')(o,abs,hypot,min,max)
   return {unit:o,objs:o.objs.map(v=>[v.id,v]),doors:o.doors,cores:o.core.map(([t,p,n])=>({t,n,p})),rooms:o.floor.map(([p,n])=>({n,p}))}
  }

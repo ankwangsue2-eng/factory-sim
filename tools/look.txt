@@ -1,2 +1,2 @@
-DPR=3 python3 tools/fine_look.py out B1 2F 3F 4F; for f in B1 2F 3F 4F; do python3 tools/tri_names.py out $f; done; true
-DPR=3 python3 tools/fine_look.py out 6F 7F 8F 9F; for f in 7F 8F 6F 9F; do python3 tools/tri_names.py out $f; done; true
+DPR=2 timeout 1300 python3 tools/fine_look.py out 4F 3F 7F; true
+DPR=2 timeout 1300 python3 tools/fine_look.py out B1 2F 6F 8F 9F; true

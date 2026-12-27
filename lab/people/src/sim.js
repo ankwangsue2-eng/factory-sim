@@ -680,7 +680,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      const key=worker?'assistantIndex':'customerIndex',j=f[key]||0,c=events[j]
      f[key]=(j+1)%events.length
      if(c.flags.includes('show')||!c.points.length||worker!==c.flags.includes('worker'))continue
-     const list=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k])
+     const list=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(Boolean)
      let v=freeSlot(list,f.nav,x,z,start?0:108)
      if(v)return {c,v}
    }
@@ -701,7 +701,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    inc(stats.events,'scene'+c.rank)
    if(c.flags.includes('group')&&!follow){
      // 가까운 두 번째 판매대나 같은 소파의 옆칸만 사용한다.
-     const alt=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(b=>b!==a.slot&&!b.only&&sq(b.q,a.slot.q)<(sit?1:2.9))
+     const alt=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(b=>b&&b!==a.slot&&!b.only&&sq(b.q,a.slot.q)<(sit?1:2.9))
      const v=freeSlot(alt,f.nav,a.x,a.y,.08)
      const b=v&&active.find(b=>b!==a&&b.f===f&&(b.role==='guest'||b.role==='employee')&&b.state==='stroll'&&!b.s&&!b.pair&&dsq(b.x-v.q[0],b.y-v.q[1])<12)
      if(b){release(b);b.scenePlan=c;b.follows=true;book(b,v);go(b,sit?'toBench':'browse',v.q);inc(stats.events,'group'+c.rank)}

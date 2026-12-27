@@ -23,8 +23,9 @@ with sync_playwright() as w:
     if sys.argv[2:] and name not in sys.argv[2:]:continue
     q=[*(at or home[:3]),home[3]+turn,home[4],home[5]*k];p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',q);p.wait_for_timeout(3000)
     a,s0=shot(False);a2,_=shot(False);c,s1=shot(True);L=p.evaluate('async()=>{const u=Mesh45.use(S,Mesh45.px(size)),r={...Mesh45.stats,list:{...Mesh45.stats.list}};u();const v=Mesh45.use(D,Mesh45.px(size));Object.assign(r.list,Mesh45.stats.list);r.before+=Mesh45.stats.before;r.after+=Mesh45.stats.after;v();return r}')
+    ms={k:p.evaluate('''async on=>{Mesh45.on=on;const g=R.getContext(),b=new Uint8Array(4),L=[],own=draw;for(let i=0;i<4;i++){dirty=true;const t=performance.now();draw(0);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b);L.push(performance.now()-t)}return Math.round(L.slice(1).reduce((a,b)=>a+b)/3)}''',k) for k in (False,True)}
     big=lambda x,y:round(100*sum(ImageChops.difference(x,y).convert('L').histogram()[25:])/(x.size[0]*x.size[1]),3)
-    d=ImageChops.difference(a,c).convert('L');r={'폭':round(q[5]),'세모 전':s0,'후':s1,'이 묶음 전':round(L['before']),'후 ':round(L['after']),'눈에 띄는 점 %':big(a,c),'흔들림 %':big(a,a2),'평균 차이':round(ImageStat.Stat(d).mean[0],3),'만든 벌':L['builds'],'만든 ms':round(L['ms'])};res[name]={**r,'이름':L['list']};print(name,r,flush=True)
+    d=ImageChops.difference(a,c).convert('L');r={'폭':round(q[5]),'세모 전':s0,'후':s1,'이 묶음 전':round(L['before']),'후 ':round(L['after']),'한 장 ms 전':ms[False],'한 장 ms 후':ms[True],'눈에 띄는 점 %':big(a,c),'흔들림 %':big(a,a2),'평균 차이':round(ImageStat.Stat(d).mean[0],3),'만든 벌':L['builds'],'만든 ms':round(L['ms'])};res[name]={**r,'이름':L['list']};print(name,r,flush=True)
     for n,v in sorted(L['list'].items(),key=lambda x:-x[1][0])[:40]:print('    ',n[:50],round(v[0]),'→',round(v[1]),flush=True)
     W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(d.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/바깥45_{name}.jpg',quality=88)
   print('오류',er[:4],flush=True);b.close()
