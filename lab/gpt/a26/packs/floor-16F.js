@@ -752,7 +752,13 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   }else if(zone==='C'){
    if(i===82){frame(20.15,61.45);b(0,.006,.017,3.495,.443,.115,'#927345',2);pastryCase();return}
    barTop(w,d,1.05,oak,'#F5EEE4')
-   if(i===84){pos(0,-.029,1.05,1,PI);plate25('주 문',0,-.208,.745,.219,.073)}
+   if(i===84){
+    pos(0,-.029,1.05,1,PI);plate25('주 문',0,-.208,.745,.219,.073)
+    if(globalThis.Dining40){
+     plaque('아메리카노  6,000    ·    카페 라떼  6,500',0,-d/2-.004,.53,.63,.067,'#FFE8B2',ink)
+     plaque('레몬 에이드  7,500    ·    아이스 라떼  7,000',0,-d/2-.004,.43,.63,.067,'#FFE8B2',ink)
+    }
+   }
    if(i===85)coffeeKit()
   }else if(o.station26){
     // 12/24 눈검사: 서비스 스테이션. 안내대 몸통(barTop)·단말(pos)·물잔·주전자(vessel)·접시 더미를 다시 씀. 손님 쪽(서)이 앞판, 직원은 주방 통로(동) 쪽에 섬.
@@ -763,6 +769,10 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   }else{
    let s=zone==='R'
    frame(x,y,s?PI/2:0);barTop(s?d:w,s?w:d,1.1,s?walnut:smoke,s?sand:black)
+   if(globalThis.Dining40&&(s||zone==='B')){
+    const lines=s?['등심 스테이크 코스  65,000', '도미 구이  38,000','버섯 크림 파스타  27,000','계절 샐러드  18,000']:['레몬 칵테일  16,000','무알코올 모히토  12,000','감자튀김  9,000','새우튀김  15,000']
+    for(let j=0;j<4;j++)plaque(lines[j],0,-(s?w:d)/2-.008,.493-.083*j,Math.min(.55,(s?d:w)-.05),.064,'#FAE4AD',ink)
+   }
    pos(0,.054,1.1,.94,PI);plaque('안내 · 계산',0,-(s?w:d)/2-.006,s?.777:.62,.408,.136) // 바: 위 'TEA / DESSERT' 판과 안 겹치게 아래로
   }
  }
@@ -1058,7 +1068,20 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
     }
     cyl(X,Y,Z+(j===1?.096:.077),.022,.021,k%2?'#9D3536':'#67351C',0,7,.012)
     b(X,-.18,Z+.013,.094,.008,.038,foam,0,0,.36)
-    b(X,-.185,Z+.026,.058,.006,.007,coffee)
+    if(globalThis.Dining40){
+     const top=Z+(j===1?.096:.077)
+     if(j===1){
+      for(let l=0;l<2;l++)b(X,Y,Z+.022+.043*l,.114,.092,.004,l?'#F9D9A8':'#5C291B')
+     }else{
+      cyl(X,Y,Z+.032,.065,.004,'#F6D99F',0,12,.066)
+      cyl(X,Y,Z+.073,.050,.004,'#623723',0,12)
+     }
+     for(let q=0;q<6;q++){
+      const a=q*PI/3,u=X+.034*cos(a),v=Y+.032*sin(a)
+      cyl(u,v,top,.009,.013,q%2?'#FFFAE9':k%2?'#AD2538':'#572818',0,7,.005)
+     }
+     plaque(['딸기 8,500','쇼콜라 8,000','밤 8,500','체리 8,000'][(j+k)%4],X,-.194,Z+.031,.088,.019,'#3F251C',foam)
+    }else b(X,-.185,Z+.026,.058,.006,.007,coffee)
    }
   }
   part=p
@@ -1398,6 +1421,27 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   }
  }
  function plateFood(x,y,z,i){
+  if(globalThis.Dining40){
+   // Hot pass. No dish is placed over the return shelf at the south end.
+   const fish=i%3===2
+   cyl(x-.018,y,z,.078,.002,fish?'#DBA851':'#79412A',0,20,.074)
+   for(let j=-2;j<=2;j++){
+    const X=x-.022+j*.021,D=.082-.008*Math.abs(j)
+    b(X,y,z+.002,.020,D,.018,fish?'#F0CAA2':'#B44F40',0,.13)
+    b(X,y,z+.02,.019,D-.002,.006,fish?'#C37F3E':'#773821',0,.13)
+    for(let a=-1;a<=1;a++)b(X,y+a*.016,z+.026,.016,.002,.001,fish?'#FFDA86':'#492317',0,-.43)
+   }
+   for(let a=-1;a<=1;a++){
+    b(x+.054+a*.007,y,z+.003,.006,.092,.006,a?'#759038':'#55742D',0,.22)
+    cyl(x+.046+a*.007,y+.043,z+.007,.005,.015,'#809444',0,6,.002)
+   }
+   for(let a of [-1,1]){
+    cyl(x+.074,y+a*.027,z+.002,.013,.012,'#B52D18',0,9,.016)
+    cyl(x+.074,y+a*.027,z+.014,.016,.014,'#DF4F24',0,9,.005)
+    cyl(x+.074,y+a*.027,z+.028,.006,.002,'#649239',0,7,.004)
+   }
+   return
+  }
    cyl(x-.027,y,z,.055,.026,i%3===1?'#A05431':'#D39963',0,8,.05)
    for(let k=0;k<4;k++)cyl(x+.034+.027*(k%2),y+(k-1.6)*.022,z,.018,.021,['#7B8F3C','#CC5732','#E3C978','#71803E'][k],0,6,.011)
  }

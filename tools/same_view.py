@@ -16,12 +16,12 @@ if not os.path.isdir('lab/gpt/a26pre'):
 if '--pre' in sys.argv:sys.exit(0)  # 전 판 폴더(a26pre)만 만들고 끝
 def shot(b,folder,f):
   p=b.new_page(viewport={'width':390,'height':760});p.set_default_timeout(400000);errs=[];p.on('pageerror',lambda e:errs.append(str(e)[:160]))
-  p.goto(f'http://127.0.0.1:{port}/{folder}/index.html?people=1&at=780&seed=7',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(3000)
+  p.goto(f'http://127.0.0.1:{port}/{folder}/index.html?people=1&at=780&seed=7'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(3000)
   p.evaluate('()=>{if(window.Day33)Day33.paused=true}')
   ok=p.evaluate('async k=>!!(await enterFloor(k))',f);p.wait_for_timeout(9000)
   info=p.evaluate('''async()=>{const L=window.People6?.live,n=L?.sim?.roster?.length??null,act=L?.sim?.active?.length??null;if(L?.control)L.control.hide=true
    paused=true;b5Time=9.91;dirty=true;await boot.frame();await boot.frame();b5Time=9.91;dirty=true;await boot.frame();await boot.frame()
-   const q=state.b5||{};return {people:n,active:act,tri:(q.base?.triangles||0)+(q.moving?.triangles||0),calls:(q.base?.calls||0)+(q.moving?.calls||0),geo:R.info.memory.geometries,tex:R.info.memory.textures,prog:R.info.programs.length,err:B5?.quality?.errors||null}}''')
+   const q=state.b5||{};return {people:n,active:act,tri:(q.base?.triangles||0)+(q.moving?.triangles||0),calls:(q.base?.calls||0)+(q.moving?.calls||0),geo:R.info.memory.geometries,tex:R.info.memory.textures,pre:window.Prelink26?.stats,early:Loader18.early?.().done.length,prog:R.info.programs.length,err:B5?.quality?.errors||null}}''')
   im=Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB');p.close();info['ok']=ok;info['pageerr']=errs;return im,info
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--hide-scrollbars'])

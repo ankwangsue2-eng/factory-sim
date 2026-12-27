@@ -109,7 +109,7 @@ function fit(T,U,p,f){
   box(x-.11*W,z+.11*D,B+L+.005,.019,.025,.013,trim)
  }
  function plaque(x,v,y,W,L,text,bg,fg=paper){
-  const depth=f===6?.0017:.010
+  const depth=f===6?.0017:f>=8?.012:.010
   box(x,v-.00065-depth/2,y,W,depth,L,brass)
   sign(x,v-.0003,y+.006,W-.012,L-.012,text,bg,fg)
  }
@@ -119,6 +119,13 @@ function fit(T,U,p,f){
   box(x,z+.015,B+.109,.099,.014,.003,'#132024')
   face([[x-.037,z+.015,B+.112],[x+.037,z+.015,B+.112],[x+.037,z+.037,B+.166],[x-.037,z+.037,B+.166]],paper)
   box(x+.046,z+.055,B+.109,.022,.009,.002,'#83b4ab')
+ }
+ // Clip each ticket to the front of its own shelf, below the product contact plane.
+ function ticket(id,y,price){
+  if(!use(id)||q.kind!=='shelf'||q.shop26||q.staff)return
+  const v=d/2,back=f===5?.011:.016,x=-.268*w
+  box(x,v-(back+.002)*.5,y-.063,.234,back-.002,.061,'#705c46')
+  sign(x,v-.0013,y-.059,.226,.053,'₩ '+price+',000',paper,ink,'#c18749')
  }
  // 5F. The right lowered ledge, card reader and the centre of the handover stay clear.
  if(f===5){
@@ -149,6 +156,12 @@ function fit(T,U,p,f){
     }
    }
   }
+  // Existing rail heights from rows5, including the plinth beneath each featured pair.
+  for(const [id,y,price] of [
+   [70,1.154815,179],[71,1.23794,149],[209,.919883,129],[210,1.278185,149],
+   [90,1.174177,129],[91,1.144838,179],[266,1.42086,149],[268,.966197,129],
+   [270,.985881,149],[75,.971874,219],[76,.937642,219],[240,1.075309,179]
+  ])ticket(id,y,price)
  }
  // 6F. Board on the fluted fascia. Keep the front of the reader and transfer area free.
  if(f===6){
@@ -171,6 +184,12 @@ function fit(T,U,p,f){
    }
    plaque(0,d/2,.518,.684,.155,id===23?'체험 접수':toy?'선물 포장':'계산 · 교환',tone)
   }
+  // Toy kits, junior trainers, knitwear and leggings, each clipped to its own bay.
+  for(const [id,y,price] of [
+   [44,.913908,29],[45,.980032,19],[46,.862827,29],[70,.861177,39],
+   [71,1.070407,69],[71,1.526881,79],[73,1.047343,79],[73,1.50857,39],
+   [89,.909768,59],[119,1.33948,59],[121,1.079471,29]
+  ])ticket(id,y,price)
  }
  // 7F. Each sign stays on its own door. Do not cover the two handles, join or serving area.
  if(f===7){
@@ -283,6 +302,69 @@ function fit(T,U,p,f){
     box(a,side*(v-.005),H-.132,.17,.007,.029,tone)
    }
    plaque(0,v,H-.236,.488,.119,label,tone)
+  }
+  for(const [id,tone] of [[7,'#79523c'],[20,'#3b5b56'],[30,'#684d3f'],[48,'#5f4841'],[59,'#496166'],[117,'#5f5042']]){
+   if(!use(id)||q.kind!=='count'||w<1.95||q.shop26)continue
+   carrier(-.773,-.102,H,.279,.272,paper,tone,'AN’S')
+   receipt(-.515,.073,H,tone)
+   plaque(-.22,d/2,.565,.597,.143,'주문 · 상담',tone)
+  }
+  for(const [id,tone,name] of [[155,'#4d505b','배송 접수'],[269,'#685340','선물 포장']]){
+   if(!use(id)||q.kind!=='count2'||q.shop26)continue
+   plaque(-.24,d/2,.562,.603,.144,name,tone)
+  }
+ }
+ // 9F. Rack and printer on the high end, never on the lowered ledge.
+ if(f===9){
+  for(const [id,tone] of [[8,'#37545c'],[27,'#354e67'],[44,'#3f5d58'],[65,'#46505c'],
+     [95,'#674237'],[132,'#384855'],[161,'#2c585c'],[207,'#3d435d']]){
+   if(!use(id)||q.kind!=='count'||w<1.95||q.shop26)continue
+   const x=-.764,v=-.064
+   // Slotted brochure rack. The literature sits in the channel behind the low front stop.
+   box(x,v,H,.256,.141,.019,tone)
+   box(x,v-.058,H+.019,.249,.014,.242,tone)
+   for(let k=0;k<4;k++){
+    box(x,v-.0405+k*.021,H+.019,.219,.021,.262-.024*k,k%2?'#d7cbb8':'#eaf0e8')
+   }
+   box(x,v+.0405,H+.019,.248,.014,.064,tone)
+   sign(x,v+.034,H+.139,.195,.052,'구매 안내',ink)
+   receipt(-.505,.088,H,tone)
+   plaque(-.21,d/2,.558,.615,.149,'주문 · 배송',tone)
+  }
+  const ivory='#fffcf1',blue='#264659'
+  function price(x,v,y,name,amount){
+   box(x,v-.00225,y,.246,.0045,.135,blue)
+   sign(x,v+.0005,y+.073,.239,.056,name,blue,ivory,'#80b6ac')
+   sign(x,v+.0005,y+.004,.239,.066,amount,ivory,ink,brass)
+  }
+  // Select only the closed leaves. The open model 34 takes the card on its left leaf.
+  for(const [id,x,name,value] of [
+   [32,.215,'4도어 냉장고','₩ 2,180,000'],[33,.221,'2도어 냉장고','₩ 1,390,000'],
+   [34,-.248,'양문 냉장고','₩ 1,890,000'],[35,.172,'유리문 냉장고','₩ 1,580,000'],
+   [36,.205,'복고 냉장고','₩ 1,280,000'],[78,.214,'3도어 냉장고','₩ 1,890,000'],
+   [79,.172,'슬림 냉장고','₩ 1,280,000'],
+   [81,.214,'3도어 냉장고','₩ 1,580,000'],[144,.21,'양문 냉장고','₩ 2,180,000'],
+   [145,-.213,'프렌치 도어','₩ 2,180,000'],[146,.217,'양문 냉장고','₩ 1,890,000'],
+   [147,.214,'2도어 냉장고','₩ 1,390,000'],[148,.22,'4도어 냉장고','₩ 2,180,000'],
+   [189,.172,'슬림 냉장고','₩ 1,390,000'],[190,.204,'2도어 냉장고','₩ 1,580,000'],
+   [191,.215,'양문 냉장고','₩ 2,180,000'],[192,.21,'복고 냉장고','₩ 1,280,000'],
+   [193,.21,'2도어 냉장고','₩ 1,390,000'],[194,-.214,'4도어 냉장고','₩ 2,180,000']
+  ]){
+   if(!use(id)||q.kind!=='fridge'||q.shop26)continue
+   price(x,d/2-.0015,1.554,name,value)
+  }
+  // The solid strip under the upper drum leaves the glass and the control row clear.
+  for(const id of [41,42,43,88,89,152,153,154,155,156]){
+   if(!use(id)||q.kind!=='wash'||q.shop26)continue
+   const x=.158,v=d/2-.039
+   box(x,v+.002,.969,.258,.004,.095,blue)
+   sign(x,v+.0046,1.018,.25,.042,'세탁 · 건조',blue,ivory)
+   sign(x,v+.0046,.973,.25,.043,['₩ 1,850,000','₩ 1,970,000','₩ 2,150,000'][id%3],ivory,ink)
+  }
+  for(const id of [46,94,218]){
+   if(!use(id)||q.kind!=='demo'||q.shop26)continue
+   plaque(-w*.125,d/2,.493,.428,.106,'싱크대',blue)
+   plaque(w*.375,d/2,.493,.428,.106,'인덕션 체험',blue)
   }
  }
  if(!nidx)return

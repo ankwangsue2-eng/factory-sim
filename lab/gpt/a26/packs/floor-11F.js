@@ -349,7 +349,17 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   disk(u,v,z+.002,a*1.67,a*1.67,tintCol(c,.85),10);
   lat(u,v,z+.002,[[0,a*.55],[.006,a*.53],[.022,a*.847],[H,a],[H+.002,a*.88],[H-.015,a*.885]],c,11,glaze,false);
   disk(u,v,z+H-.012,a*.87,a*.87,style%3===1?'#b38345':'#6b3c29',11);
-  if(style%2)disk(u+.006,v,z+H-.011,a*.47,a*.57,pearl,9);
+  if(globalThis.Dining40&&index===207){
+   if(style%3===0){
+    disk(u,v,z+H-.011,a*.86,a*.86,'#e3a73e',13)
+    for(let j=0;j<4;j++)disk(u+.016*cos(j*1.57),v+.016*sin(j*1.57),z+H-.010,.009,.008,'#f5dfac',5)
+    disk(u-.008,v+.008,z+H-.009,.015,.014,'#f9c425',10)
+    disk(u-.008,v+.008,z+H-.008,.012,.011,'#ffefa3',10)
+   }else if(style%3===1){
+    for(let j=0;j<4;j++)for(let q of [-1,1])disk(u+.009*q,v-.013+j*.009,z+H-.011+j*.0003,.014-.002*j,.005,pearl,9)
+    disk(u,v,z+H-.009,.0015,.021,pearl,8)
+   }else for(let j=0;j<6;j++)disk(u+a*.68*cos(.17*j),v+a*.68*sin(.17*j),z+H-.011,.0014,.0014,'#dfb66d',6)
+  }else if(style%2)disk(u+.006,v,z+H-.011,a*.47,a*.57,pearl,9);
   arch(u+a*.876,v,z+H*.57,.033*S,H*.287,.005,c,1,glaze)
  }
  function lamp(u,v,z,i,kind){
