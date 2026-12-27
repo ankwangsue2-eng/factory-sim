@@ -1,0 +1,27 @@
+6F 맞닿은 면 떼기[상자, 면, 벽면, 옮긴 면, ms] [6214, 19726, 0, 1307, 103.5]
+6F {"poses": [["z_6F_0.bin", 519885, 66], ["z_6F_1.bin", 473431, 64], ["z_6F_2.bin", 464082, 62], ["z_6F_3.bin", 543824, 59]], "skip": {"깊이안씀 World horizon 26": 16, "깊이안씀 Planting • surface contact": 15, "깊이안씀 glass": 32, "밀어둠 6F · signs 0": 12, "밀어둠 6F · signs 6": 16, "깊이안씀 ESC · laminated glass": 16, "깊이안씀 AN’S · 디테일 1224 · 6F · foot": 8, "깊이안씀 R11 glass26": 16, "깊이안씀 R11 tex8592bd30-cd11-4abe-817c-bec850a346f11": 16, "깊이안씀 시설 장비 6F · 유리와 접지 그림자": 32, "깊이안씀 6F · glass": 16, "깊이안씀 6F · 곡선 가구 유리·그늘": 32, "밀어둠 6F · signs 12": 8}}
+층	3mm안 짝	넓이합m²	번쩍 짝	번쩍 넓이m²	가려진 짝	가려진 넓이m²
+6F	4298	5925.4	136	11.4	10	0.1 
+8F 맞닿은 면 떼기[상자, 면, 벽면, 옮긴 면, ms] [3546, 11213, 0, 925, 94.2]
+8F {"poses": [["z_8F_0.bin", 381207, 81], ["z_8F_1.bin", 377716, 66], ["z_8F_2.bin", 428911, 77], ["z_8F_3.bin", 399969, 78]], "skip": {"밀어둠 yard.paint": 11, "깊이안씀 World horizon 26": 11, "깊이안씀 cw": 11, "깊이안씀 court rail 26": 11, "깊이안씀 카페 유리벽 · 바깥 맑은 유리": 11, "깊이안씀 Wide · Sky.북쪽 저철분 유리": 11, "깊이안씀 Planting • surface contact": 9, "깊이안씀 glass": 11, "깊이안씀 logo": 6, "깊이안씀 R11 glass26": 22, "밀어둠 8F · signs 0": 8, "밀어둠 8F · signs 6": 9, "깊이안씀 ESC · laminated glass": 11, "깊이안씀 R11 tex64b6b26f-44b8-4fac-bbfc-e688bc372ac01": 9, "깊이안씀 시설 장비 8F · 유리와 접지 그림자": 12, "깊이안씀 8F · glass": 11, "밀어둠 yard.labels": 3, "밀어둠 8F · signs 12": 6, "깊이안씀 8F · 곡선 가구 유리·그늘": 30}}
+층	3mm안 짝	넓이합m²	번쩍 짝	번쩍 넓이m²	가려진 짝	가려진 넓이m²
+8F	3591	6104.3	114	4.6	12	0.1 
+밖 맞닿은 면 떼기[상자, 면, 벽면, 옮긴 면, ms] None
+밖 {"poses": [["z_out_0.bin", 709019, 190], ["z_out_1.bin", 600628, 86], ["z_out_2.bin", 643313, 117], ["z_out_3.bin", 609486, 89], ["z_out_4.bin", 719822, 96], ["z_out_5.bin", 677381, 163], ["z_out_6.bin", 775663, 192], ["z_out_7.bin", 899800, 195]], "skip": {"밀어둠 road/paint": 9, "밀어둠 yard.paint": 10, "밀어둠 yard.labels": 10, "밀어둠 yard.screens": 10, "깊이안씀 World horizon 26": 10, "깊이안씀 cw": 10, "깊이안씀 court rail 26": 16, "깊이안씀 카페 유리벽 · 바깥 맑은 유리": 18, "깊이안씀 북쪽 저철분 유리": 14, "깊이안씀 지붕 안전유리": 16, "깊이안씀 회랑 · 저철분 유리": 14, "깊이안씀 계단 · 곡면 유리": 14, "깊이안씀 road/out40 / glazing": 16, "깊이안씀 B13 · G1 and 5 m sliding entry": 12, "깊이안씀 Planting • surface contact": 10, "깊이안씀 glass": 20, "깊이안씀 logo": 10, "깊이안씀 R11 glass26": 26, "깊이안씀 Sant’Agata · north entrance": 6, "깊이안씀 Sant’Agata · south portal": 6, "깊이안씀 Sant’Agata · reception wall": 6, "깊이안씀 Sant’Agata · inbound reveal": 6, "깊이안씀 B13 · portal": 6, "깊이안씀 B13 · north": 6, "깊이안씀 측문 12·13 · 자동문 유리": 16, "깊이안씀 B13 · tyre contact AO": 10, "깊이안씀 Sant’Agata · turntable inlay": 6, "깊이안씀 실내 4F · 안쪽 유리": 14, "깊이안씀 실내 7F · 안쪽 유리": 16, "깊이안씀 실내 8F · 안쪽 유리": 16, "깊이안씀 실내 9F · 안쪽 유리": 16, "깊이안씀 실내 10F · 안쪽 유리": 14, "깊이안씀 실내 11F · 안쪽 유리": 14, "깊이안씀 실내 15F · 안쪽 유리": 8, "깊이안씀 실내 16F · 안쪽 유리": 10, "깊이안씀 실내 17F · 안쪽 유리": 10, "깊이안씀 AN’S · 디테일 1224 · out · foot": 6, "깊이안씀 실내 1F · 안쪽 유리": 2, "깊이안씀 R11 glass": 6, "깊이안씀 R11 tex4b2bb3c9-0fa7-4ad4-a75d-44aca65661af1": 6, "깊이안씀 Glass": 8, "깊이안씀 Lamborghini Revuelto / 0 / glass": 2, "깊이안씀 motion · contact": 1}}
+층	3mm안 짝	넓이합m²	번쩍 짝	번쩍 넓이m²	가려진 짝	가려진 넓이m²
+out	4157	10309.7	143	11.3	15	0.5 
+14F 맞닿은 면 떼기[상자, 면, 벽면, 옮긴 면, ms] None
+14F {"poses": [["z_14F_0.bin", 426031, 124], ["z_14F_1.bin", 294374, 77], ["z_14F_2.bin", 399775, 113], ["z_14F_3.bin", 342494, 123]], "skip": {"깊이안씀 World horizon 26": 10, "깊이안씀 cw": 10, "깊이안씀 court rail 26": 20, "깊이안씀 카페 유리벽 · 바깥 맑은 유리": 20, "깊이안씀 Wide · Cove1721/1733/1742/1747/1749": 20, "깊이안씀 Planting • surface contact": 10, "깊이안씀 glass": 20, "깊이안씀 logo": 4, "깊이안씀 R11 glass26": 30, "깊이안씀 A25 · 단면 유리 14F · 유리": 4, "깊이안씀 AN’S · 디테일 1224 · 14F · foot": 4, "깊이안씀 R11 texb28fbe8e-a96c-4a0f-b60e-4fe6f9f990f91": 4}}
+층	3mm안 짝	넓이합m²	번쩍 짝	번쩍 넓이m²	가려진 짝	가려진 넓이m²
+14F	3042	6246.5	154	9.1	18	0.6 
+9F 맞닿은 면 떼기[상자, 면, 벽면, 옮긴 면, ms] [1722, 5846, 0, 967, 51.7]
+9F {"poses": [["z_9F_0.bin", 401292, 94], ["z_9F_1.bin", 331844, 83], ["z_9F_2.bin", 400522, 90], ["z_9F_3.bin", 336297, 84]], "skip": {"밀어둠 yard.paint": 9, "깊이안씀 World horizon 26": 9, "깊이안씀 cw": 18, "깊이안씀 court rail 26": 9, "깊이안씀 카페 유리벽 · 바깥 맑은 유리": 9, "깊이안씀 Wide · Sky.북쪽 저철분 유리": 9, "깊이안씀 Planting • surface contact": 9, "깊이안씀 glass": 9, "깊이안씀 logo": 4, "깊이안씀 R11 glass26": 18, "밀어둠 9F · signs 0": 5, "밀어둠 9F · signs 6": 9, "깊이안씀 ESC · laminated glass": 9, "깊이안씀 R11 tex0c8b330a-147a-4a38-839d-81b4d44b6e8e1": 6, "깊이안씀 시설 장비 9F · 유리와 접지 그림자": 8, "깊이안씀 9F · glass": 9, "깊이안씀 9F · 곡선 가구 유리·그늘": 40, "깊이안씀 게시판 26 · glow": 3, "밀어둠 yard.labels": 2, "밀어둠 9F · signs 12": 4}}
+층	3mm안 짝	넓이합m²	번쩍 짝	번쩍 넓이m²	가려진 짝	가려진 넓이m²
+9F	2769	6055.3	82	3.8	16	0.3 
+2F 맞닿은 면 떼기[상자, 면, 벽면, 옮긴 면, ms] [4558, 19118, 0, 2453, 115.1]
+2F {"poses": [["z_2F_0.bin", 474767, 69], ["z_2F_1.bin", 564944, 72], ["z_2F_2.bin", 603176, 79], ["z_2F_3.bin", 1180311, 91]], "skip": {"색안씀 2F depth AN’S 2F · 상업층 바닥·빛 지도": 14, "밀어둠 road/paint": 12, "밀어둠 yard.paint": 14, "밀어둠 yard.labels": 14, "밀어둠 yard.screens": 14, "깊이안씀 World horizon 26": 14, "깊이안씀 road/out40 / glazing": 6, "깊이안씀 Planting • surface contact": 13, "깊이안씀 glass": 28, "깊이안씀 logo": 14, "깊이안씀 시설 장비 2F · 유리와 접지 그림자": 32, "밀어둠 2F · signs 0": 6, "밀어둠 2F · signs 6": 14, "깊이안씀 House lighting 1": 27, "깊이안씀 House lighting 3": 28, "깊이안씀 ESC-20 · 유리": 14, "깊이안씀 ESC · laminated glass": 14, "깊이안씀 AN’S · 디테일 1224 · 2F · foot": 28, "깊이안씀 R11 glass26": 28, "깊이안씀 R11 tex485cc813-5d37-4749-b245-3081d51b54881": 28, "깊이안씀 2F · glass": 14, "깊이안씀 2F · 곡선 가구 유리·그늘": 28, "깊이안씀 v2.1 · glazing & contact": 14, "깊이안씀 House lighting 4": 22}}
+층	3mm안 짝	넓이합m²	번쩍 짝	번쩍 넓이m²	가려진 짝	가려진 넓이m²
+2F	5113	10431.4	83	3.1	20	0.4 
+6F 오류 0 []
+8F 오류 0 []
+밖 오류 0 []
