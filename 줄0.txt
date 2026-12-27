@@ -1,0 +1,7 @@
+바깥 33.4 []
+7F 15.7 초 {'s': None, 'heap': 610, 'fail': None} 오류 0 []
+1F 18.4 초 {'s': None, 'heap': 869, 'fail': None} 오류 0 []
+5F 15.4 초 {'s': None, 'heap': 1060, 'fail': None} 오류 0 []
+B1 13.9 초 {'s': None, 'heap': 756, 'fail': None} 오류 0 []
+14F 9.6 초 {'s': None, 'heap': 876, 'fail': None} 오류 0 []
+9F 11.7 초 {'s': None, 'heap': 1127, 'fail': None} 오류 0 []
