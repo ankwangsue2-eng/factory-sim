@@ -1,4 +1,4 @@
-python3 tools/people_on.py 1F 5F
-python3 tools/people_on.py B1 7F
-python3 tools/people_on.py 14F 17F 10F
-python3 tools/prog_err.py OUT 17F 6F
+sh tools/regen_ci.sh B1 B2 B3 1F
+sh tools/regen_ci.sh 2F 3F 4F 5F
+sh tools/regen_ci.sh 6F 7F 8F 9F 10F
+sh tools/regen_ci.sh 11F 12F 13F 14F 15F 16F 17F
