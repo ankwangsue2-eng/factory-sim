@@ -21,6 +21,12 @@ with sync_playwright() as w:
       for x in set(ch):incl[x]=incl.get(x,0)+d
       s=' < '.join(ch[:5]);stack[s]=stack.get(s,0)+d
     top=lambda m,n:[[k,round(v,2)] for k,v in sorted(m.items(),key=lambda x:-x[1])[:n]]
+    line={};dt=(sum(P['timeDeltas'])/1e6)/max(1,len(P['samples']))
+    for n in P['nodes']:
+      u=n['callFrame']['url'].split('/')[-1].split('?')[0]
+      if u in os.environ.get('LINES','parking.js,market.js,cars26.js,sameCars33.js,B2.js').split(','):
+        for t in n.get('positionTicks',[]):k=u+':'+str(t['line']);line[k]=line.get(k,0)+t['ticks']*dt
+    r['line']=top(line,60)
     r['top']=top(self,25);r['stack']=top(stack,70);r['incl']=top(incl,90);res[f]=r;print(f,round(r['total'],1),r['marks'],r['kb'],'KB',flush=True);p.close()
   b.close()
 json.dump(res,open(f"{out}/누가_{'_'.join(sys.argv[2:])}.json",'w'),ensure_ascii=False,indent=1)

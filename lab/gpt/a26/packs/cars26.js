@@ -69,7 +69,7 @@ function wantNear(i,done){const key=head.cars[i].key;if(nearBin.has(i)||nearWait
 // 닫힌 차에서 안 보이는 세모는 뺌(hide.bin = tools/cars26/hide.cjs): 묶음마다 어느 방향에서 보이는지 적혀 있어, 지금 보는 방향에 필요한 묶음만 그림. 문·트렁크가 열리면 전부 그림
 let allNear=null,users37=0
 const THIN=[0,.0045,.0065,.009,.0125,.0175,.0235,.035]
-function regroup(q,parts,counts,g,pal,baked){ // q = 풀어 놓은 한 종, g = 숨김 표. 순서만 바꿔 다시 담음: 보이는 묶음 → 나머지
+function regroup(q,parts,counts,g,pal){ // q = 풀어 놓은 한 종, g = 숨김 표. 순서만 바꿔 다시 담음: 보이는 묶음 → 나머지
  const at=[];let base=0;parts.forEach((p,k)=>{const n=counts[k][1];for(let i=0;i<n;i+=3)at.push(base*CORN+i,p);base+=ceil(n/CORN)})
  const nT=at.length/2,cor=t=>at[t*2]*2;if(nT!==g.tris)return null
  let sig=0;for(let t=0;t<nT;t+=37){const o=cor(t);sig=Math.imul(sig^q.out[o],16777619)^q.out[o+1]}if(sig>>>0!==g.sig)return null
@@ -77,70 +77,30 @@ function regroup(q,parts,counts,g,pal,baked){ // q = 풀어 놓은 한 종, g = 
  // 칠 꼭짓점의 법선: 틈 고무선이 멀리서 칠에 묻힐 때 쓸 바깥쪽 법선
  const grid=new Map(),cell=(x,y,z)=>(floor(x/.05)+40)*10000+(floor(y/.05)+4)*200+floor(z/.05)+60,put=(k,v)=>{const c=grid.get(k);if(c){c[0]+=v[0];c[1]+=v[1];c[2]+=v[2]}else grid.set(k,v)}
  const P=(a,b)=>[(a&4095)/4095*2.5-1.25,(a>>>12&4095)/4095*2.05-.05,(b&8191)/8191*5.5-2.75],nor=b=>{let x=(b>>>13&255)/127.5-1,z=(b>>>21&255)/127.5-1,y=1-abs(x)-abs(z);if(y<0){const u=(1-abs(z))*(x<0?-1:1),v=(1-abs(x))*(z<0?-1:1);x=u;z=v}const l=hypot(x,y,z)||1;return[x/l,y/l,z/l]}
- if(!baked)for(let t=0;t<nT;t++){const o=cor(t);if(pal[q.out[o]>>>24][0]===0)for(let k=0;k<3;k++){const a=q.out[o+k*2],b=q.out[o+k*2+1];put(cell(...P(a,b)),nor(b))}}
+ for(let t=0;t<nT;t++){const o=cor(t);if(pal[q.out[o]>>>24][0]===0)for(let k=0;k<3;k++){const a=q.out[o+k*2],b=q.out[o+k*2+1];put(cell(...P(a,b)),nor(b))}}
  const outer=(x,y,z)=>{const s=[0,0,0];for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(let k=-1;k<2;k++){const c=grid.get(cell(x+i*.05,y+j*.05,z+k*.05));if(c)for(let m=0;m<3;m++)s[m]+=c[m]}const l=hypot(...s);return l>.5?s.map(v=>v/l):null}
  const oct=n=>{const l=abs(n[0])+abs(n[1])+abs(n[2]);let u=n[0]/l,v=n[2]/l;if(n[1]<0){const a=(1-abs(v))*(u<0?-1:1),b=(1-abs(u))*(v<0?-1:1);u=a;v=b}return floor((u+1)*127.5+.5)<<13|floor((v+1)*127.5+.5)<<21}
  const shell=[],size=new Uint8Array(N);const plan=[]
  for(let i=0;i<N;i++){let t=0;const L=[];for(let k=0;k<TRI;k++){const e=o1+i*TRI+k,v=B[e]|B[e+N*TRI]<<8;if(v===65535)break;t=k?t+v:v;left[t]=0;L.push(t,B[o1+N*TRI*2+i*TRI+k])}size[i]=L.length/2;plan.push(L);shell.push(i,B[i])}
  for(let t=0;t<nT;t++)if(left[t])rest[at[t*2+1]].push(t,0)
  const all=shell.slice();for(let p=0;p<10;p++)for(let i=0;i<rest[p].length;i+=TRI*2){all.push(plan.length,p);plan.push(rest[p].slice(i,i+TRI*2))}
- // 원본의 위치·삼각형과 묶음 순서를 그대로 복사한다. 바뀌는 법선만 표에서 읽는다.
- const out=baked?.out||new Uint32Array(plan.length*CORN*2)
- if(out.length!==plan.length*CORN*2)throw Error('주차 조각 수')
- let j=baked?.start||0
- for(let i=0;i<plan.length;i++){
-  const L=plan[i]
-  for(let k=0;k<L.length;k+=2){
-   const o=cor(L[k]),d=(i*CORN+k/2*3)*2,c=L[k+1]
-   let normal=-1
-   if(c){
-    if(baked){
-     if(!(baked.missing[j>>3]&(1<<(j&7))))normal=(baked.bytes[j*2]|baked.bytes[j*2+1]<<8)<<13
-     j++
-    }else{
-     const n=outer(...P(q.out[o],q.out[o+1]))
-     if(n)normal=oct(n)
-    }
-   }
-   for(let e=0;e<6;e++)out[d+e]=q.out[o+e]
-   if(normal!==-1)for(let e=1;e<6;e+=2)out[d+e]=(out[d+e]&8191|normal|c<<29)>>>0
-  }
- }
- if(baked&&j!==baked.end)throw Error('주차 법선 수')
+ const out=new Uint32Array(plan.length*CORN*2);plan.forEach((L,i)=>{for(let k=0;k<L.length;k+=2){const o=cor(L[k]),d=(i*CORN+k/2*3)*2,c=L[k+1];let n=null;if(c){const p=P(q.out[o],q.out[o+1]);n=outer(...p)}
+  for(let e=0;e<6;e++)out[d+e]=q.out[o+e];if(n)for(let e=1;e<6;e+=2)out[d+e]=(out[d+e]&8191|oct(n)|c<<29)>>>0}})
  return {out,n:plan.length,all,shell,size,mask:(i,b)=>B[N+(b>>3)*N+i]>>(b&7)&1}}
-async function normals41(){
- const data=globalThis.Park41?.bake,versions=globalThis.PACKV
- if(!data||!versions||versions['cars26/base.bin']!==data.base||versions['cars26/hide.bin']!==data.hide||
-   head.cars.length!==data.rows.length||!head.cars.every(({key},i)=>key===data.rows[i][0]&&versions['cars26/near-'+key+'.bin']===data.rows[i][6]))return null
- const buf=typeof Uint8Array.fromBase64==='function'?Uint8Array.fromBase64(data.data):Uint8Array.from(atob(data.data),s=>s.charCodeAt(0))
- const bytes=new Uint8Array(await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())
- if(bytes.length!==2*data.count+ceil(data.count/8))return null
- return {rows:data.rows,bytes,missing:bytes.subarray(2*data.count)}
-}
 // Both directions consume the ci/25 visibility data. Decode one car at
 // a time when Memory36 is enabled. Only the current and next files are live.
 function everyNear(){return allNear??=loadAll37().catch(e=>{allNear=null;throw e})}
 async function loadAll37(){
   const memory=globalThis.Memory36
-  const bake41=normals41().catch(()=>null)
   const table=gz('hide').catch(e=>{console.warn('[cars26] 숨김 표 없음',e.message);return null})
   const L=memory?null:Promise.all(head.cars.map(c=>gz('near-'+c.key)))
   const hb=await table
   let hide=null;if(hb){const o=open(hb);let p=0;hide={na:o.h.na,band:o.h.band,cars:o.h.cars.map(c=>{const n=c.groups*(1+o.h.mw*4+TRI*3),b=o.b.subarray(p,p+n);p+=n;return{...c,mw:o.h.mw,b}})}}
   const qs=[],tris=[],near=[]
   let m0=0,out
-  // fast41: 고무선 법선을 미리 구운 표에서 읽음(표가 지금 파일과 다르면 원래 계산). 모형·순서는 그대로
-  let baked41=await bake41
-  if(!(baked41&&hide&&hide.cars.every((c,i)=>c.sig===baked41.rows[i][1]&&c.tris===baked41.rows[i][2])))baked41=null
   function unpack(i,b){
    const o=open(b),q=decode(o.b,0,[o.h.near],o.h.nearN)
-   let r=null
-   if(baked41){
-    const row=baked41.rows[i]
-    try{r=regroup(q,o.h.near,o.h.nearN,hide.cars[i],head.pal,{bytes:baked41.bytes,missing:baked41.missing,start:row[5],end:row[5]+row[4]});if(r&&r.n!==row[3])r=null}
-    catch(e){console.warn('[parking41] 원본 법선 계산',e.message);r=null}
-   }
-   if(!r)r=hide&&regroup(q,o.h.near,o.h.nearN,hide.cars[i],head.pal)
+   let r=hide&&regroup(q,o.h.near,o.h.nearN,hide.cars[i],head.pal)
    if(!r){
     if(hide)console.warn('[cars26] 숨김 표가 모형과 다름',head.cars[i].key)
     r={out:q.out,n:q.list[0].length/2,all:q.list[0]}
@@ -302,9 +262,7 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000,det
  function pick(n,size){for(const l of [1,2]){const cap=[0,30,115][l]*(lvl<=l?1.12:1);if(size<=cap&&(l===1||n*AVG[l]<=budget*(lvl<=l?1:1/1.15)))return l}return 3}
  let midSet=new Set(),one=null,eye=null // eye = 카메라 쪽 방향, one = 단계 없이 쓰는 정밀 모형 한 벌(지하)
  function select(size,fr,only){ // only='live' 면 움직이는 차만 다시
-  view={size,fr}
-  if(api.parkSame41)return stats // Same35가 이 호출 직후 같은 카메라로 실제 목록을 한 번만 쓴다.
-  const all=[...cars.values()].filter(seen)
+  view={size,fr};const all=[...cars.values()].filter(seen)
   if(one){eye=eyeOf?.()||null;if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c,0);if(live!==still)flush(still)}
    if(live!==still)live.n=live.k=live.tri=0;for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c,0);flush(live)
    stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);stats.level=lvl=0;return stats}
@@ -815,7 +773,7 @@ function doorLimit38(c,all,models){
  }
 }
 async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
- await load();const fi=['B2','B3','B4','B5'].indexOf(LEVEL),st=stage({S,D,overhead,room:[242.5,-91.9,132.3,162.9],eyeOf:()=>{const c=typeof cam==='function'?cam():cam,e=c?.matrixWorld?.elements;if(!e)return null;const l=hypot(e[8],e[9],e[10]);return {x:e[8]/l,y:e[9]/l,z:e[10]/l}}});st.dirty=dirty;if(sameParking41()){await SameCars33.load();st.parkSame41=true}else st.single(await everyNear());const rr=move&&globalThis.Restroom33?.parkingView(LEVEL,THREE,D,cam),crowd=move?folks(D,st.cars,rr,LEVEL):null
+ await load();const fi=['B2','B3','B4','B5'].indexOf(LEVEL),st=stage({S,D,overhead,room:[242.5,-91.9,132.3,162.9],eyeOf:()=>{const c=typeof cam==='function'?cam():cam,e=c?.matrixWorld?.elements;if(!e)return null;const l=hypot(e[8],e[9],e[10]);return {x:e[8]/l,y:e[9]/l,z:e[10]/l}}});st.dirty=dirty;st.single(await everyNear());const rr=move&&globalThis.Restroom33?.parkingView(LEVEL,THREE,D,cam),crowd=move?folks(D,st.cars,rr,LEVEL):null
  const recs=st.cars;let calls=[],clock=0,asked=0,waiting=true,fresh=false,occ=null,people=[],lag=0,released=false
  sink=m=>{if(released||m.fi!==fi)return;waiting=false;take(m)}
  function take(m){const A=m.cars,seen=new Set();let bake=false
@@ -896,13 +854,6 @@ async function work27(){
  for(const t of Object.values(h.models))t.levels=t.levels.map(i=>u.list[i])
  return {models:h.models,sheet:sheet(u),colour:data(pal,256,1),data}
 }
-const sameParking41=()=>!!(globalThis.Park41&&globalThis.ANS_HIGH35&&globalThis.SameCars33&&globalThis.Same35&&/^https?:$/.test(location.protocol))
-async function prepareParking41(){
- if(!globalThis.Park41||!on)return
- await load()
- if(sameParking41())await SameCars33.load()
- else await everyNear()
-}
-const api26={prepareParking41,on,day38,clock,hourly,onClock(f){ears38.add(f);return()=>ears38.delete(f)},load,mount,outdoor,stage,work27,trips,sit26,near33:i=>lay[0][i]?Promise.resolve():new Promise(ok=>wantNear(i,ok)),get head(){return head},get worker(){return worker}}
+const api26={on,day38,clock,hourly,onClock(f){ears38.add(f);return()=>ears38.delete(f)},load,mount,outdoor,stage,work27,trips,sit26,near33:i=>lay[0][i]?Promise.resolve():new Promise(ok=>wantNear(i,ok)),get head(){return head},get worker(){return worker}}
 return api26
 })()
