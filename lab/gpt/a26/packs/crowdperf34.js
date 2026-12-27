@@ -34,7 +34,7 @@ function vat(o){
   .replace('attribute float iR;','uniform highp sampler2D wardRow;\nattribute float iR;'),
   fragmentShader:fs,uniforms:{...U,wardRow:{value:lookup}},defines:{PACK:1,NEAR:1,TWO:1},side:T.DoubleSide,toneMapped:false})
  function shape(p){
-  let parts=p.맞춤?W.fabric(p):[]
+  let parts=p.맞춤?(W.fabric42||W.fabric)(p):[]
   if(!p.맞춤)for(const name of W.slots)if(p[name]?.parts?.length)parts.push(...p[name].parts)
   if(!parts.length)return {p,n:0,count:0}
   const t=customBlock(T,parts,slot),n=t.attributes.aP.count

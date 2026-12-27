@@ -608,12 +608,15 @@ function choose(id,나이,계절=W.season(),used=new Set(),fixed={}){
  }
  throw Error('옷 조합 소진')
 }
-function ensemble(L){
+function ensemble(L,plan42=null){
  let list=[],o=getS(L.O),b=getS(L.B),sh=getS(L.S)
  for(let k of ['T','B','O','S','G','A','H']){
    if(!L[k]||k==='T'&&L.O)continue
    const s=getS(L[k]),ctx={...L[k],계절:L.계절,나이:L.나이,상태:L[k].상태||'착용'}
    const param={이너:L.T.색,덮임:o&&o.hem<850?o.hem:0,신발:sh.kind==='부츠'?sh.hem:0}
+   if(plan42){list.push(plan42(k,s,ctx,param,make));continue}
+   list.push({k,s,g:make()})
+   function make(){
    let g=model(s,ctx,param)
    if(L.G&&(k==='T'||k==='O')){
     // 가방끈이 지나는 허리 옆에서는 옷 안쪽에 주름을 잡고 겨드랑이 쪽 소매에 여유를 준다.
@@ -643,7 +646,8 @@ function ensemble(L){
        for(let j=0;j<I.length;j+=3)if(g.J[I[j]*4+3]!==7)g.I.push(I[j],I[j+1],I[j+2])
      }
    }
-   list.push({k,s,g})
+   return g
+   }
  }
  return list
 }

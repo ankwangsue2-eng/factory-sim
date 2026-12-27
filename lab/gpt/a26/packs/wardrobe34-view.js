@@ -2,6 +2,7 @@
 ;(function(G,W){
 'use strict'
 if(W.attach)return
+const fast42=W.fast42=new URLSearchParams(G.location?.search||'').get('fast42cloth')!=='0'
 const N=6,NC=15
 const V=(n)=>'guest_'+String(n).padStart(2,'0')
 const seed=W.hash
@@ -242,6 +243,90 @@ function accessories(T){
  for(let j=0;j<3;j++)orb(13,0,.257,.838-.088*j,.13,.008,.008,.005)
  return out
 }
+// Keep r147's (C-B) x (A-B), float32 stores and normalization. Bind positions
+// for quantization below still use the author's original precision.
+function normals42(pos,ix){
+ const P=pos instanceof Float32Array?pos:new Float32Array(pos),N=new Float32Array(P.length)
+ for(let t=0;t<ix.length;t+=3){
+  const a=ix[t]*3,b=ix[t+1]*3,c=ix[t+2]*3
+  const x=P[c]-P[b],y=P[c+1]-P[b+1],z=P[c+2]-P[b+2],u=P[a]-P[b],v=P[a+1]-P[b+1],w=P[a+2]-P[b+2]
+  const r=y*w-z*v,s=z*u-x*w,h=x*v-y*u
+  N[a]+=r;N[a+1]+=s;N[a+2]+=h
+  N[b]+=r;N[b+1]+=s;N[b+2]+=h
+  N[c]+=r;N[c+1]+=s;N[c+2]+=h
+ }
+ for(let j=0;j<P.length;j+=3){
+  const x=N[j],y=N[j+1],z=N[j+2],v=1/(Math.sqrt(x*x+y*y+z*z)||1)
+  N[j]=x*v;N[j+1]=y*v;N[j+2]=z*v
+ }
+ return N
+}
+// Exact round trip through the original linear colour buffers (M uses float32).
+const dyeM42=new Uint8Array([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,176,177,178,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,230,231,232,233,234,235,236,237,238,239,240,241,242,243,244,245,246,247,248,249,250]),dyeW42=new Uint8Array([0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,112,113,114,115,116,117,118,119,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,137,138,139,140,141,142,143,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,162,163,164,165,166,167,168,169,170,171,172,173,174,175,175,176,177,178,179,180,181,182,183,184,185,186,187,188,189,190,191,192,193,194,195,196,197,198,199,200,201,202,203,204,205,206,207,207,208,209,210,211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235,236,237,238,239,239,240,241,242,243,244,245,246,247])
+function shade42(x){
+ return Number.isInteger(x)&&x>=0&&x<=255?dyeW42[x]:Math.round(255*Math.pow(Math.min(1,Math.max(0,x/263))**2.2,1/2.2))
+}
+function pack42(g,q,vo,slot,io){
+ const A=g.attributes,P=A.aP.array,C=A.aC.array,N=A.aN.array,M=A.aM.array,J=A.aJ.array,R=A.aW.array,S=A.aS.array
+ const pos=q.position,ix=q.index,norm=normals42(pos,ix),col=W.color(q.색??0xffffff),tint=10*(q.tint??0),joint=q.관절
+ const rgb=q.rgb42,packed=q.hex42,linear=q.color,out=g.index.array
+ for(let i=0,p=0;i<pos.length;i+=3,p++){
+  const j=vo+p,b=4*j,t=j*3
+  let x=norm[i],y=norm[i+1],z=norm[i+2],d=1/(Math.abs(x)+Math.abs(y)+Math.abs(z)||1)
+  x*=d;y*=d
+  if(z<0){const ox=x;x=(1-Math.abs(y))*Math.sign(x||1);y=(1-Math.abs(ox))*Math.sign(y||1)}
+  N[b]=Math.round((x+1)*127.5);N[b+1]=Math.round((y+1)*127.5)
+  P[t]=Math.round(pos[i]*16000);P[t+1]=Math.round(pos[i+1]*16000);P[t+2]=Math.round(pos[i+2]*16000)
+  if(packed){
+   const h=packed[p];C[b]=dyeM42[h>>16&255];C[b+1]=dyeM42[h>>8&255];C[b+2]=dyeM42[h&255]
+  }else if(rgb){
+   C[b]=shade42(rgb[i]);C[b+1]=shade42(rgb[i+1]);C[b+2]=shade42(rgb[i+2])
+  }else if(linear){
+   for(let a=0;a<3;a++)C[b+a]=Math.round(255*Math.pow(linear[i+a],1/2.2))
+  }else{C[b]=col>>16;C[b+1]=col>>8;C[b+2]=col}
+  C[b+3]=tint;M[b]=193;M[b+2]=255;R[b]=255;J[b]=joint;S[j]=slot
+ }
+ for(let t=0;t<ix.length;t++)out[io+t]=vo+ix[t]
+}
+// Only typed arrays are retained. Never pin an actor, an atlas, or a floor.
+// Pack local indices at 16 bits when possible, then restore the original
+// 32-bit stream (including part order) while joining pieces.
+const shared42=new Map(),limit42=7*1024*1024
+let bytes42=0,hits42=0,miss42=0
+function piece42(T,plan){
+ const key=(G.ANS_CLOTH40?'1':'0')+':'+(G.Outfit36?'1':'0')+':'+plan.key42
+ let b=shared42.get(key)
+ if(b){shared42.delete(key);shared42.set(key,b);hits42++;return b}
+ miss42++
+ const g=customBlock(T,plan.make42(),0),n=g.attributes.aP.count,ix=n<65536?new Uint16Array(g.index.array):g.index.array
+ b={n,ix,size:ix.byteLength+1024+key.length*2,data:{}}
+ for(const [id,a] of Object.entries(g.attributes))if(id!=='aS'){
+  b.data[id]=a.array;b.size+=a.array.byteLength
+ }
+ if(b.size<=limit42){
+  while(shared42.size>=384||bytes42+b.size>limit42){
+   const oldest=shared42.keys().next().value
+   bytes42-=shared42.get(oldest).size;shared42.delete(oldest)
+  }
+  bytes42+=b.size;shared42.set(key,b)
+ }
+ return b
+}
+function fitted42(T,plans,slot){
+ const pieces=plans.map(p=>piece42(T,p))
+ let n=0,k=0
+ for(const b of pieces){n+=b.n;k+=b.ix.length}
+ const g=meshData(T,n,k),A=g.attributes,I=g.index.array
+ A.aS.array.fill(slot)
+ let v=0,j=0
+ for(const b of pieces){
+  for(const id in b.data){const a=A[id];a.array.set(b.data[id],v*a.itemSize)}
+  for(let i=0;i<b.ix.length;i++)I[j++]=v+b.ix[i]
+  v+=b.n
+ }
+ return g
+}
+if(fast42)W.stats42=()=>({bytes:bytes42,entries:shared42.size,hits:hits42,misses:miss42})
 function extraBlock(T,parts){
  const x=[],ix=[],normal=[],joint=[],tint=[],rgb=[]
  for(let o of parts){
@@ -293,17 +378,20 @@ function meshData(T,n,k){
 }
 function edge(l,h,y){let v=Math.max(0,Math.min(1,(y-l)/(h-l)));return v*v*(3-2*v)}
 function customBlock(T,chunks,slot){
+ if(fast42&&chunks[0]?.make42)return fitted42(T,chunks,slot)
  const n=chunks.reduce((s,o)=>s+o.position.length/3,0),k=chunks.reduce((s,o)=>s+o.index.length,0)
  const g=meshData(T,n,k),A=g.attributes,joints=A.aJ.array,weights=A.aW.array,nrm=A.aN.array,material=A.aM.array,diff=A.aD.array,uv=A.aT.array
  let vo=0,io=0
  for(let part of chunks){
-   const block=extraBlock(T,[part]),slot40=G.ANS_CLOTH40?.slot(part)||0
-   putExtras(g,block,vo,slot,io)
+   const slot40=G.ANS_CLOTH40?.slot(part)||0
+   if(fast42)pack42(g,part,vo,slot,io)
+   else putExtras(g,extraBlock(T,[part]),vo,slot,io)
+   const pos=part.position,count=pos.length/3
    const {skinWeight,skinIndex,blend34,rough34,seat,seat34,cls,bind}=part
-   for(let i=0;i<block.joint.length;i++){
+   for(let i=0;i<count;i++){
     const p=3*i,r=4*i,j=i+vo,b=j*4
     let cl=cls?.[i]||0
-    const x=block.x[p],y=block.x[p+1],z=block.x[p+2],leg=x<0?3:6
+    const x=pos[p],y=pos[p+1],z=pos[p+2],leg=x<0?3:6
     function skin(q1,w1,q2=0,w2=0,q3=0,w3=0,q4=0,w4=0){
      joints[b]=q1;joints[b+1]=q2;joints[b+2]=q3;joints[b+3]=q4
      weights[b]=Math.round(255*w1);weights[b+1]=Math.round(255*w2);weights[b+2]=Math.round(255*w3);weights[b+3]=Math.round(255*w4)
@@ -348,7 +436,7 @@ function customBlock(T,chunks,slot){
     uv[2*j]=Math.max(0,part.pattern||part.fabric?.[0]||0)*1024+slot40
     uv[2*j+1]=Math.round((part.pitch||part.fabric?.[1]*1000||42)*64)
    }
-   vo+=block.joint.length;io+=block.ix.length
+   vo+=count;io+=part.index.length
  }
  return g
 }
@@ -495,7 +583,7 @@ function compile(T,batch,ids,opt){
   for(let row=0;row<people.length;row++){
    let p=people[row],p0=dynamicCache.get(p)
    if(p0===undefined){
-    const chunks=p.맞춤?W.fabric(p):[]
+    const chunks=p.맞춤?(W.fabric42||W.fabric)(p):[]
     if(!p.맞춤)for(const slot of W.slots){const q=p[slot];if(q?.parts?.length)chunks.push(...q.parts)}
     p0=chunks.length?customBlock(T,chunks,d*N):null
     dynamicCache.set(p,p0)

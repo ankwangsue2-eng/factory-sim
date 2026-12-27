@@ -71,9 +71,42 @@ function cut41(k){
  if(k.kind==='토트'||k.kind==='배낭'||/back/.test(type))return 4
  return 6
 }
-function fabric(p){
+// Use the same catalogue functions for unbaked sizes, fittings and new colours.
+// Keys contain the actual inputs to the cut, not identity or world coordinates.
+function plans42(p,L,A,B){
+ if(p.맞춤==='W')return A.ensemble(L,(k,s,ctx,param,make)=>{
+  const extra=k==='B'?[param.덮임,param.신발,A.getS(L.O||L.T).hem]:
+   k==='O'||k==='T'?[param.이너,!!L.G,ctx.상태]:[]
+  const key42=JSON.stringify(['W',s.id,ctx.색,ctx.계절,...extra])
+  return {key42,make42(){
+   const g=make()
+   for(let j=0;j<g.P.length;j++){g.P[j]*=.001;g.D[j]*=.001}
+   return [{panel41:cut41(s),관절:0,position:g.P,index:g.I,rgb42:g.C,slot40:s.code,blend34:g.J,seat34:g.D,
+    rough34:g.R,pattern:W.patterns.indexOf(s.pattern),pitch:s.step}]
+  }}
+ })
+ return B.assemble(L,{},(q,color,e,make)=>{
+  const extra=q.code==='B'?[e.shoe&&/boot|ankle/.test(e.shoe.kind)?e.shoe.len:0,e.outer?.len??910]:
+   q.code==='G'?[!!e.outer,!!e.outer?.kind.includes('hood')]:q.code==='H'?[e.hat]:
+   q.code==='S'?[e.bare]:q.code==='T'||q.code==='O'?[e.inner]:[]
+  const key42=JSON.stringify(['M',q.id,color,e.female,...extra])
+  return {key42,make42(){
+   const v=make()
+   return [{panel41:cut41(q),관절:0,slot40:q.code,position:v.position,index:v.index,hex42:v.color,
+    skinIndex:v.joint,skinWeight:v.weight,cls:v.cls,seat:v.seat}]
+  }}
+ })
+}
+function uniform42(p,K){
+ const d=K.resolve({...p.세트,names40:true}),M=G.STAFF6_DATA?.models?.[d.person]||G.STAFF6_FAMILY?.models?.[d.person]
+ const key42=JSON.stringify(['K',d.season,d.person,d.who,d.job,d.carrier,d.age<=10?d.age:11,!!p.아이,p.세트.state,
+  M?.h,M?.W0,!!p.겉옷,!!p.소품,...Object.entries(km).map(([j,k])=>[d[j]?.id,d[j]?.색,p[k]?.색,p[k]?.배색])])
+ return [{key42,make42:()=>fabric(p)}]
+}
+function fabric(p,fast42=false){
  const A=G.ANS_WEAR34_W,B=G.ANS_WEAR34_M,K=G.ANS_WEAR34_K
  if(p.맞춤==='K'){
+   if(fast42)return uniform42(p,K)
    const d=K.resolve(p.세트)
    for(let [j,k] of Object.entries(km))if(d[j]&&p[k]){
     d[j].색=p[k].색
@@ -97,6 +130,7 @@ function fabric(p){
   L[key]={id:p[k].id,색:p[k].색,상태:key==='O'?p.상태:'착용'}
   L.articles.push({id:p[k].id,key:p[k].id.slice(-3),slot:k,color:p[k].색})
  }
+ if(fast42)return plans42(p,L,A,B)
  if(p.맞춤==='W')return A.ensemble(L).map(({g,s})=>({
    panel41:cut41(s),관절:0,position:g.P.map(v=>v*.001),index:g.I,color:g.C.map(v=>Math.min(1,Math.max(0,v/263))**2.2),
    slot40:s.code,blend34:g.J,seat34:g.D.map(v=>v*.001),rough34:g.R,pattern:W.patterns.indexOf(s.pattern),pitch:s.step
@@ -108,4 +142,5 @@ function fabric(p){
  })
 }
 W.partner=partner;W.fabric=fabric
+W.fabric42=p=>fabric(p,!!W.fast42)
 })(window,window.ANS_WARDROBE)
