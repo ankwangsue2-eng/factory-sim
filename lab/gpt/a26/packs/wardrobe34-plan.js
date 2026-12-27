@@ -32,18 +32,18 @@ function apart27(p,q){// CIEDE2000
  const x=(M-L)/(1+.015*(Lm-50)**2/Math.sqrt(20+(Lm-50)**2)),y=(C2-C1)/(1+.045*Cm),z=dH/(1+.015*Cm*t),c7=Cm**7,rt=-Math.sin(60*Math.exp(-(((h-275)/25)**2))*R)*2*Math.sqrt(c7/(c7+25**7))
  return Math.sqrt(x*x+y*y+z*z+rt*y*z)
 }
-// 커플룩은 두 사람이 같은 색을 나눠 입으므로 모든 피부색과 견줌
+// 윗옷은 빛 받은 살이 그림보다 밝아서 제 얼굴색만 보면 놓침(지하 1층 살구색 반팔) → 모든 피부색과 견줌. 커플룩은 두 사람이 같은 색을 나눠 입으므로 역시 모두와
 function skinny27(face,ink,all=false){
  const n=all?0:+String(face).slice(-2)||0,key=n+'/'+ink
- if(!near27.has(key)){// CIEDE2000 10.5 미만, 살구·연갈색 계열(색 각도 30~78도, 채도 14 이상)은 14 미만. 18 로 하면 흰색·크림·회색 옷까지 걸려서 색 계열을 같이 봄
-  const s=skins27[n-1],e=Math.min(...(n&&s?[s]:skins27).map(v=>apart27(v,ink))),[,a,b]=toLab27(ink),h=Math.atan2(b,a)*180/Math.PI
-  near27.set(key,e<10.5||e<14&&h>30&&h<78&&Math.hypot(a,b)>14)}
+ if(!near27.has(key)){// 살구·베이지·연갈색 계열(색 각도 25~80도, 채도 11 이상)이면서 CIEDE2000 10.5 미만(더 또렷한 살구·갈색은 14 미만). 색 계열을 안 보고 18 로 하면 흰색·크림·회색 옷까지 걸림
+  const s=skins27[n-1],e=Math.min(...(n&&s?[s]:skins27).map(v=>apart27(v,ink))),[,a,b]=toLab27(ink),h=Math.atan2(b,a)*180/Math.PI,c=Math.hypot(a,b)
+  near27.set(key,h>25&&h<80&&c>11&&(e<10.5||e<14&&h>30&&h<78&&c>14))}
  return near27.get(key)
 }
 function dress27(p,tag){
  for(const slot of ['윗옷','아래','겉옷']){
-  const it=p[slot];if(!it||!skinny27(p.얼굴,it.색,p.커플룩))continue
-  const list=(W.get(it.id)?.색||[]).filter(c=>!skinny27(p.얼굴,c,p.커플룩))
+  const it=p[slot],all=slot==='윗옷'||p.커플룩;if(!it||!skinny27(p.얼굴,it.색,all))continue
+  const list=(W.get(it.id)?.색||[]).filter(c=>!skinny27(p.얼굴,c,all))
   p[slot]={...it,전27:it.색,색:draw(list.length?list:[0xd8e7ed,0xb9c9b4,0x8fa9bd],H(tag+slot+'skin27'))}
  }
 }

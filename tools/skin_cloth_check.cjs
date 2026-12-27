@@ -14,7 +14,7 @@ for(const s of W.seasons){
  for(let i=0;i<N;i++){
   let p;try{p=B.person('검사/'+i,i%8===3?{나이:3+i%12,보호자:'검사/'+(i-1)}:i%8>5?{커플:'검사커플'+(i>>3),커플룩:i%16>7,누구:i%2?'남':'여',나이:20+i%50}:{})}catch(e){fail++;continue}
   if(p.직원)continue
-  for(const k in n)if(p[k]&&!(k==='겉옷'&&p.상태==='팔걸이')&&W.skinny27(p.얼굴,p[k].색)){n[k]++;if(ex.length<4)ex.push(p.얼굴+' '+k+' '+p[k].id+' #'+p[k].색.toString(16).padStart(6,'0'))}
+  for(const k in n)if(p[k]&&!(k==='겉옷'&&p.상태==='팔걸이')&&W.skinny27(p.얼굴,p[k].색,k==='윗옷')){n[k]++;if(ex.length<4)ex.push(p.얼굴+' '+k+' '+p[k].id+' #'+p[k].색.toString(16).padStart(6,'0'))}
   if(i<900&&p.맞춤)try{for(const q of W.fabric42(p))(W.baked42.rows[q.key42]?hit:miss).add(q.key42)}catch(e){}
  }
  const t=n.윗옷+n.아래+n.겉옷;bad+=t

@@ -13,7 +13,7 @@ with sync_playwright() as w:
   p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=1);p.set_default_timeout(500000)
   p.goto('http://127.0.0.1:'+os.environ.get('PT','8977')+'/a26/index.html'+os.environ.get('Q',''),wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)')
   for f,P in json.loads(sys.argv[1]).items():
-    p.evaluate('async k=>!!(await enterFloor(k))',f);p.wait_for_timeout(4000)
+    p.evaluate('async k=>!!(await enterFloor(k))',f);p.wait_for_timeout(int(os.environ.get('WAIT','4000')));p.evaluate('q=>{finishInertia();armed=false;view=-2;setPose([q[0],readPose()[1],q[2],0,1.0,46]);dirty=true}',P[0]);p.wait_for_timeout(2500);os.makedirs('out',exist_ok=True);p.screenshot(path=f'out/{f}_전.jpg',type='jpeg')
     for r in p.evaluate(JS,[P,float(sys.argv[2]) if len(sys.argv)>2 else 46]):print(f,*r,sep='\n   ',flush=True)
-    p.screenshot(path=f'/tmp/pixel_who_{f}.png')
+    p.screenshot(path=f'out/{f}_뒤.jpg',type='jpeg')
   b.close()
