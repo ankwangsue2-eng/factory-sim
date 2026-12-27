@@ -64,7 +64,7 @@ function create(data,{start=data.start,seed=1286}={}){
  }
  function state(x=A.minute){
   const m=civil(x),retail=m>=630&&m<1200,park=m>=485&&m<last
-  return {text:hh(m),minute:m,retail,escalator:m>=620&&m<1235,nightDoor:park&&!retail,parking:park,valet:park,cleanup:m>=last||m<365,security:m>=last||m<420,sky:m<390||m>=1170?2:m<440||m>=1050?1:0,
+  return {text:hh(m),minute:m,retail,escalator:m>=620&&m<1235,nightDoor:park&&!retail,parking:park,valet:park,cleanup:m>=last||m<365,security:m>=last||m<420,sky:G.Season40?.sunlight(m)??(m<390||m>=1170?2:m<440||m>=1050?1:0),
   phase:m>=last?'야간 순찰':m>=1470?'마지막 출차':m>=1440?'심야 영화':m>=1320?'바 · 영화관':m>=1200?'야간 출입구':m>=1190?'폐점 안내':retail?'영업 중':m>=540?'영화관 개장':'영업 준비'}
  }
  const A={data,seed,easy:false,shops,staff,shop:shopState,floor,admit,state,duty,hh,

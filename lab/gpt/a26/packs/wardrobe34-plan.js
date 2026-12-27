@@ -65,6 +65,10 @@ function variant(t,season,attempt,summerId){
  const pick=(slot,nonce=0,stable=false)=>{
   let list=candidates(slot,u,p.나이,season)
   if(p.커플룩&&['윗옷','아래','겉옷','신발'].includes(slot))list=list.filter(o=>o.누구.includes('여')&&o.누구.includes('남')&&o.나이[0]<=15&&o.나이[1]>=90)
+  if(!p.직원&&slot==='신발'){
+   const best=list.filter(o=>(o.id==='base34_35')===(season==='겨울'))
+   if(best.length)list=best
+  }
   if(!list.length)return null
   const r=(stable?p.seed+'|':base)+slot+'/'+nonce
   const it=draw(list,H(r)),색=draw(it.색,H(r+'ink'))
@@ -77,8 +81,8 @@ function variant(t,season,attempt,summerId){
  if(p.아이&&[21,23].includes(Number(p.얼굴.slice(-2))))h.원형=p.얼굴
  p.머리=h
  const w=H(base+'indoors')%100
- const outer=!p.직원&&(season==='겨울'||(season==='가을'&&w<75)||(season==='봄'&&w<37))
- p.상태=outer?(p.실내&&!p.아기?(season==='겨울'?(w<25?'팔걸이':w<64?'열림':'착용'):w%3?'열림':'착용'):'착용'):'착용'
+ const outer=!p.직원&&season!=='여름'
+ p.상태=outer?(p.실내&&!p.아기?(season==='겨울'?(w<31?'열림':'착용'):w%3?'열림':'착용'):'착용'):'착용'
  if(p.직원){
   p.윗옷=p.아래=p.겉옷=p.가방=null
   p.신발=pick('신발',attempt)
@@ -97,20 +101,43 @@ function variant(t,season,attempt,summerId){
  if(p.직원&&p.소품?.형!=='안경')p.소품=null
  if(p.아이&&[21,23].includes(Number(h.원형.slice(-2)))&&p.소품?.형==='모자')p.소품=null
  if(p.아기)p.소품=null
+ if(!p.직원&&season==='겨울'){
+  const scarf=candidates('소품',u,p.나이,season).find(q=>W.shape(q.id).형==='목도리')
+  if(scarf)p.소품=W.shape(scarf.id,{...p,색:draw(scarf.색,H(base+'scarf'))})
+ }
+ const light40=!p.직원&&season==='여름'?{...p}:null
  W.partner?.(p,attempt)
+ // Do this after W/M/K have chosen the complete look, before its signature is reserved.
+ if(light40){
+  p.겉옷=null
+  p.상태='착용'
+  const winter=q=>q&&/목도리|머플러|스카프|장갑|귀마개|털모자|패딩|부츠|방한|기모/.test([q.형,q.이름].join(' '))
+  if(winter(p.신발)||winter(p.윗옷)){
+   // Fall back to the entire compatible summer set, never mix custom and base shoe meshes.
+   Object.assign(p,light40);delete p.맞춤;delete p.세트
+  }
+  if(winter(p.소품))p.소품=null
+ }
  p.시도=attempt
  return p
 }
 function book(){
- const visible38=new Set(),ids=new Map(),clothes=new Map(),face=new Map(),full=new Set(),pairs=new Map(),source=new Map()
- let season=W.season(),collision=0
+ const managed40=new WeakSet(),visible38=new Set(),ids=new Map(),clothes=new Map(),face=new Map(),full=new Set(),pairs=new Map(),source=new Map()
+ let season=W.season(),partner40=W.partner,collision=0
  function put(t){
   const old=ids.get(t.seed);if(old)return old
   if(t.커플룩&&pairs.get(t.커플)?.length>=2)throw Error('커플은 두 사람만 '+t.커플)
   const mate=t.커플룩&&pairs.get(t.커플)?.[0]
   for(let a=0;a<1536;a++){
    const p=variant(t,season,a)
-   if(mate){for(const k of ['윗옷','아래','겉옷','신발'])p[k]=mate[k];p.상태=mate.상태}
+   if(mate){
+    for(const k of ['윗옷','아래','겉옷','신발']){
+     const a=p[k],b=mate[k]
+     // Keep each tailor's own pattern and skeleton. Matching couples share the visible palette.
+     p[k]=season==='여름'&&p.맞춤!==mate.맞춤&&a&&b?{...a,색:b.색,배색:b.배색}:b
+    }
+    p.상태=mate.상태
+   }
    let sig=signature(p)
    if(face.has(sig.head)){
     const width=p.체형
@@ -129,7 +156,7 @@ function book(){
    }
    if(key38)visible38.add(key38)
    for(const k of W.slots)if(p[k])Object.freeze(p[k])
-   Object.freeze(p);ids.set(p.seed,p);source.set(p.seed,t);face.set(sig.head,p);full.add(sig.full)
+   Object.freeze(p);managed40.add(p);ids.set(p.seed,p);source.set(p.seed,t);face.set(sig.head,p);full.add(sig.full)
    if(!mate)for(const k of keys)clothes.set(k,p)
    if(p.커플룩){if(!pairs.has(p.커플))pairs.set(p.커플,[]);pairs.get(p.커플).push(p)}
    return p
@@ -139,16 +166,17 @@ function book(){
  function sorted(input){return Array.from(input).sort((a,b)=>a.seed<b.seed?-1:a.seed>b.seed?1:0)}
  function sync(){
   const next=W.season()
-  if(next!==season){const before=sorted(source.values());season=next;visible38.clear();ids.clear();clothes.clear();face.clear();full.clear();pairs.clear();collision=0;for(let t of before)put(t)}
+  // Keep only identity descriptors for people on other floors. Build clothing on next use.
+  if(next!==season||partner40!==W.partner){season=next;partner40=W.partner;visible38.clear();ids.clear();clothes.clear();face.clear();full.clear();pairs.clear();collision=0}
  }
- return {get size(){return ids.size},get season(){return season},get collisions(){return collision},
-  person(seed,arg={}){sync();if(seed==null)throw Error('사람 번호 필요');return ids.get(String(seed))||put(identity(seed,arg))},
+ return {managed40:p=>managed40.has(p),get size(){return source.size},get season(){return season},get collisions(){return collision},
+  person(seed,arg={}){sync();if(seed==null)throw Error('사람 번호 필요');return ids.get(String(seed))||put(source.get(String(seed))||identity(seed,arg))},
   plan(input){sync();const seen=new Set(),people=input.map(v=>{
     const o=typeof v==='object'?v:{seed:v},k=o.seed??o.id
     if(k==null||seen.has(String(k)))throw Error('사람 번호 누락 또는 중복 '+k)
     seen.add(String(k));return identity(k,o)
-   });for(const t of sorted(people))put(t);return people.map(p=>ids.get(p.seed))},
-  all(){sync();return Array.from(ids.values())},sync}
+   });for(const t of sorted(people))put(source.get(t.seed)||t);return people.map(p=>ids.get(p.seed))},
+  all(){sync();if(ids.size!==source.size)for(const t of sorted(source.values()))put(t);return Array.from(ids.values())},sync}
 }
 function actor(a,key,clientId){
  const uid=clientId??a.person34??a.uid34??a.globalId??(key+'/'+a.id)
@@ -163,5 +191,12 @@ function actor(a,key,clientId){
 }
 W.outfit38=outfit38;W.signature=signature;W.book=book;W.actor=actor;W.world=book()
 W.person=(seed,arg)=>W.world.person(seed,arg)
+// A fitting stays in the visitor's hands. The base garments around it change with the season.
+W.current40=(p,book=W.world)=>p&&p.seed!=null&&(book.managed40?.(p)||p.계절!==W.season())?book.person(p.seed,p):p
+W.actor40=(a,book=W.world)=>{
+ const orig=a.look34,change=a.o35,u=change?.u
+ if(u&&u.p?.계절!==W.season()&&u.a===a&&G.Outfit35?.redress40)G.Outfit35.redress40(u)
+ return W.current40(a.look34||orig,book)
+}
 W.plan=L=>W.world.plan(L)
 })(window,window.ANS_WARDROBE)

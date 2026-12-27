@@ -20,7 +20,7 @@
  }
  function kind(name){
    if(/시향|향 맡기|향수/.test(name))return 'scent'
-   if(/손등|발색|스킨 견본|메이크업|브러시|면도 솔/.test(name))return 'makeup'
+   if(/손등|발색|스킨 견본|메이크업|화장 붓|화장용 브러시/.test(name))return 'makeup'
    if(/신발|구두|운동화|부츠|깔창|러닝화|아동화/.test(name))return 'shoe'
    if(/보석|반지|목걸이|귀걸이|주얼리/.test(name))return 'jewel'
    if(/소매|겉옷|원피스|블라우스|어깨선|바람막이|치수 재기|옷감|재킷|원단|코트|셔츠|상의|패딩|니트|정장|옷$/.test(name))return 'measure'

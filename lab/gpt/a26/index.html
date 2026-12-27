@@ -26,7 +26,7 @@
   night36:'night36','night36-data':'night36',night36Scene:'night36',
   'walk362-data':'night362',walk362:'night362',yield362:'night362',reel362:'night362',stage362:'night362',
   kitchen35:'kitchen35',supply33:'kitchen35',restroom33:'restroom33',
-  crowdperf34:'crowdperf34',identity36:'identity36',roadperf36:'roadperf36'
+  crowdperf34:'crowdperf34',identity36:'identity36'
  }
  function load(name){
   if(name==='moments17')return flags.moments17||flags.kitchen35||flags.night36
@@ -36,7 +36,7 @@
  G.ANS37=Object.freeze({base:'982b4c6d',version:'38',flags:Object.freeze(flags),on:k=>flags[k]!==false,load})
  G.ANS_IDENTITY36=flags.identity36
  G.ANS_CROWDPERF34=flags.crowdperf34
- G.ANS_ROADPERF36=flags.roadperf36
+ G.ANS_ROADPERF36=q.get('roadperf36')!=='0' // 차 그리기는 늘 이 길(정밀 모형 하나). 0 이면 화면 밖 세모 빼기만 끔
 })(window)
 
 
@@ -189,6 +189,7 @@ window.ANSsign40=new URLSearchParams(location.search).get('sign40')!=='0'&&{base
  globalThis.packPath37=name=>'packs/'+name
  const pack=(...f)=>f.map(k=>'<script src="'+packPath37(k)+'?v='+packV26(k)+'"><\/script>').join('')
  document.write(pack('goods40a.js'))
+ if(new URLSearchParams(location.search).get('shelfcloth41')!=='0')document.write(pack('shelfcloth41.js'))
  if(window.ANS_PEOPLE35&&new URLSearchParams(location.search).get('cloth40')!=='0')document.write(pack('cloth40.js'))
  if(window.ANS_PEOPLE35)document.write(pack(...["audit36/01-hours.js", "audit36/02-family.js", "audit36/03-contact.js", "audit36/04-shifts.js", "audit36/05-details.js", "audit36/07-service.js", "audit36/08-calendar.js", "audit36/09-visits.js", "audit36/10-duties.js", "audit37/01-visits.js", "audit37/02-contact.js", "audit37/03-service.js", "audit37/04-transfer.js", "audit37/05-operations.js", "audit37/06-response.js", "audit38/01-evacuation.js", "audit38/02-safety.js", "audit38/03-transit.js", "audit38/04-desk.js", "audit38/05-packs.js", "audit38/06-shows.js", "audit38/07-approach.js", "audit38/10-crew.js", "audit38/11-stock.js", "audit38/12-service.js", "audit38B/00-sites.js", "audit38B/01-continuity.js", "audit38B/02-hands.js", "audit38B/03-stock.js", "audit38B/04-rounds.js", "audit38B/05-cinema.js", "audit38B/05-dock.js", "audit38B/06-calendar.js", "audit38B/07-entry.js", "audit38B/08-service.js", "audit38B/09-park.js", "audit38B/09-wrist.js", "audit38B/10-bench.js", "audit38B/10-drill.js", "audit38B/10-grip.js"].filter(k=>ANS37.on(k.split('/')[0]))))
  if(window.ANS_PEOPLE35)document.write(pack('service38a3-data.js','service38a3.js'))
@@ -196,7 +197,8 @@ window.ANSsign40=new URLSearchParams(location.search).get('sign40')!=='0'&&{base
   window.Audit39={enabled:true}
   document.write(pack('audit39/01-cabinet.js','audit39/02-direction.js','audit39/02-camera.js','audit39/03-cinema.js','audit39/03-grip.js','audit39/04-ready.js','audit39/05-card.js','audit39/06-dish.js','audit39/07-voice.js','audit39/08-gift.js','audit39/09-events.js','audit39/10-return.js','audit39/11-roster.js','audit39/12-cart.js','audit39/13-checklist.js','audit39/14-freight.js'/* next39 */))
  }
- document.write(pack(...(window.ANS37.on('audit36')?['home38.js']:[]),...(window.ANS_MEMORY39?['memory39.js']:[]),'glass26.js','gates26.js',...(window.ANS_ROADPERF37===true&&/[?&](?:people|cars)=1(&|$)/.test(location.search)?['roadperf37.js']:[]),'escalator26.js','sign26.js',...(window.ANS_SEASON38!==false&&(!window.ANS_PEOPLE35||window.ANS37.on('season34'))?['season38.js','season34.js']:window.ANS37.on('season34')?['season34.js']:[]),...(window.ANS37.on('weather35')?['weather35.js']:[]),...(window.ANS_PEOPLE35?['facility28.js','wallet38.js']:[]),...(window.ANS_HIGH35?['same35.js']:[]))+'<script src="tone/list.js?v=8"><\/script><script src="tone/tone26.js?v=color2"><\/script>'+pack('fable26.js','rest26.js','curve26.js','curve26t.js','shops26.js'))
+ document.write(pack(...(window.ANS37.on('audit36')?['home38.js']:[]),...(window.ANS_MEMORY39?['memory39.js']:[]),'glass26.js','gates26.js',...(window.ANS_ROADPERF37===true&&/[?&](?:people|cars)=1(&|$)/.test(location.search)?['roadperf37.js']:[]),'escalator26.js','sign26.js',...(window.ANS_SEASON38!==false&&(!window.ANS_PEOPLE35||window.ANS37.on('season34'))?['season40.js','store40.js','season38.js','season34.js']:window.ANS37.on('season34')?['season34.js']:[]),...(window.ANS37.on('weather35')?['weather35.js']:[]),...(window.ANS_PEOPLE35?['facility28.js','wallet38.js']:[]),...(window.ANS_HIGH35?['same35.js']:[]))+'<script src="tone/list.js?v=8"><\/script><script src="tone/tone26.js?v=color2"><\/script>'+pack('fable26.js','rest26.js','curve26.js','curve26t.js','shops26.js'))
+ if(window.ANS_PEOPLE35)document.write(pack('people40.js'))
  if(window.ANS_PEOPLE35&&!/[?&]touch40=0(?:&|$)/.test(location.search))document.write(pack('touch40.js'))
 })()</script>
 <script>// AN'S shared startup. Runs before the heavy scene builders. r147 only.
@@ -1760,9 +1762,10 @@ const FLAT26=(()=>{
  const ORDER=[
   [-5,/lift banks$|^Wide · EV$|^EV · car/],                             // 승강기 통
   [-4,/^실내 .*멀리$/],                                     // 다른 층에서 비쳐 보이는 먼 실내
-  [-3,/^(box|steel|out|wood|rim|lin|inn|cw|cw17|lamp)$/],           // 건물 겉껍질
+  [-3,/^(steel|out|wood|rim|lin|inn|cw|cw17|lamp)$/],           // 건물 겉껍질
   [-2.5,/바깥벽 채움$|^Wide · liners$/],                               // 벽 속 채움
   [-.6,/^R11 solid$|^yard\.structure$/],                                                  // 벽·기둥 몸통(바닥 마감과 벽 마감판이 이김)
+  [.7,/^box$/],                                                        // 쇼윈도 금색 틀
   [1,/Mannequin26$|^시설 장비 |^유도등 26|· hinges$|^S-LOBBY1 · 틀$|individual merchandise|책 표지$|^AN’S · 디테일|^ESC-20 · 고정판/]
  ]
  const rank=new WeakMap(),of=o=>{let r=rank.get(o);if(r===undefined){r=0;const n=o.name||'';for(const [k,t]of ORDER)if(t.test(n)){r=k;break}rank.set(o,r)}return r}
@@ -4492,7 +4495,9 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    for(const f of floorExtras26(key)){if(f.endsWith('.json'))fetch('packs/'+f+'?v='+packV26(f)).then(r=>r.arrayBuffer()).catch(()=>{});else Loader18.want(f)}
    await Loader18.run(key,['people',...floorPack]);if(broad&&(!window.ANS_MEMORY39||parseInt(key)>=13))await ANSWide28.ready
    if(/^B[1-5]$/.test(key)&&new URLSearchParams(location.search).get('eye40b')!=='0')floorPack.push('eye40_B')
+   if(key==='B1')globalThis.ANSMarket21?.way41b?.(window.PEOPLE_FLOOR?.B1)
    if(rr33)await Restroom33.load(key,'packs/restroom33/'+key+'.json?v='+packV26('restroom33/'+key+'.json'))
+   if(cinema)window.Shops26?.way41f?.open(key,window.sectionFloors12?.[parseInt(key)-1],window.PEOPLE_FLOOR?.[key])
    if(window.ANS37.on('moments17')&&PEOPLE26.has(key)&&key.endsWith('F')){
     await Loader18.load('moments17-'+key)
     if(/^[1-7]F$/.test(key))await Loader18.load('moments17-'+key+'-b')

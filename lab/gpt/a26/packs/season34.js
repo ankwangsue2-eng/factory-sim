@@ -22,7 +22,9 @@ function choose(v){
  }
  if(s34.value===N.indexOf(val))return
  s34.value=N.indexOf(val);stamp++
- if(K){light(K.day());apply(K.S);refreshScatter();K.redraw()}
+ if(K){apply(K.S);apply(K.D);refreshScatter()}
+ if(G.Season40)G.Season40.sync(true)
+ else if(K){light(K.day());K.redraw()}
 }
 Object.defineProperty(G,'ANS_SEASON',{configurable:true,get:()=>N[s34.value],set:choose})
 function ui(){
@@ -37,10 +39,10 @@ function light(j){
  if(!K||j<0||j>2)return
  lastDay=j
  const {sun,ambient,fillD,keyD,R}=K,i=s34.value,r=PI/180
- let h=[[58,75,47,29][i],[12,15,9,6][i],[38,45,48,53][i]][j],a=[[48,60,38,30][i],[-86,-102,-79,-60][i],[144,122,130,154][i]][j]
+ let h=[[58,62,56,52][i],[12,15,9,6][i],[38,45,48,53][i]][j],a=[[48,60,38,30][i],[-86,-102,-79,-60][i],[144,122,130,154][i]][j]
  if(minutes!=null&&j<2){
-  const sr=[381,318,411,465][i],ss=[1135,1197,1085,1035][i],q=clamp((minutes-sr)/(ss-sr))
-  h=max(1,[58,75,47,29][i]*sin(PI*q));a=(1-2*q)*[94,114,82,60][i]
+  const sr=(G.Season40?.rise||[381,318,411,465])[i],ss=(G.Season40?.set||[1135,1197,1085,1035])[i],q=clamp((minutes-sr)/(ss-sr))
+  h=max(1,(j?[58,75,47,29]:[58,62,56,52])[i]*min(1,sin(PI*q)*(j?1:1.6)));a=(1-2*q)*[94,114,82,60][i]
  }
  d34.value.set(sin(a*r)*cos(h*r),sin(h*r),cos(a*r)*cos(h*r))
  sun.position.copy(d34.value).multiplyScalar(264).add(sun.target.position)
@@ -49,6 +51,15 @@ function light(j){
  ambient.color.copy(col([[0xe1edff,0xc7dcff,0xd6e7ff,0xdceaff],[0xe3d7ff,0xc6cffe,0xffddcc,0xc7d6ff],[0xb3c7ff,0x91abef,0xb1bfff,0xc0d6ff]][j][i]))
  ambient.groundColor.copy(col([0x9a99aa,0x978d93,0x606080][j]))
  ambient.intensity=[[.58,.54,.57,.69],[.52,.53,.55,.63],[.24,.24,.235,.31]][j][i]
+ // 낮(j=0) 빛은 34판 값을 바탕으로(광수 12/27 "바깥벽이 회색"): 겨울 해가 29도로 낮고 파란 데다 흐린 날엔 1/3 로 줄어, 베이지 돌벽·보도·층 안이 다 회색으로 죽었음.
+ // 계절 맛은 색 1/4 만 남기고, 해 높이는 52도 위(해 뜨고 질 무렵에만 낮아짐), 세기는 34판(1.03 · 0.56). 저녁·밤은 그대로.
+ if(!j){
+  sun.color.lerp(col(0xfff5e8),.75);sun.intensity=[1.03,1.07,1.04,1.03][i]
+  ambient.color.lerp(col(0xdce8ff),.75);ambient.intensity=.56
+ }
+ const grey=G.Season40?.overcast.value||0
+ if(grey&&!j){sun.intensity*=1-.16*grey;sun.color.lerp(col(0xe9ecef),grey*.3);ambient.intensity*=1+.16*grey}
+ else if(grey){sun.intensity*=1-.67*grey;sun.color.lerp(col(0xbfcce3),grey*.63);ambient.intensity*=1+.24*grey;ambient.color.lerp(col(0xc0cddd),grey*.52)}
  fillD.copy(ambient);keyD.color.copy(sun.color);keyD.intensity=sun.intensity;keyD.position.copy(d34.value).multiplyScalar(264)
  K.roadLight?.();R.shadowMap.needsUpdate=true
 }
@@ -79,6 +90,15 @@ function vista(m){
  if(s34>2.5)land=mix(land,daylight26(vec3(.88,.914,.95),vec3(.82,.71,.756),vec3(.234,.297,.412)),(.24+.51*grass34)*smoothstep(.02,.37,land.g*2.));
  col=mix(land,fog,haze);`)
  s38?.vista(m)
+ if(G.Season40){
+  m.uniforms.cover40=G.Season40.overcast
+  m.fragmentShader='uniform float cover40;\n'+m.fragmentShader.replace('return mix(sky,cloud,alpha*',`
+  vec3 storm40=daylight26(vec3(.55,.60,.65),vec3(.45,.43,.46),vec3(.085,.112,.158));
+  storm40+=daylight26(vec3(.145),vec3(.114),vec3(.042))*(atm.g-.31-h*.57);
+  sky=mix(sky,storm40,cover40);
+  cloud=mix(cloud,storm40+.036,cover40);
+  return mix(sky,cloud,alpha*`)
+ }
 }
 // Each quarter of the 1024 atlas holds four deterministic sprays. The same
 // cutouts are sampled by the colour and shadow passes.
@@ -153,7 +173,7 @@ function plant(o){
    const [x,y,z]=o.instanceMatrix.array.subarray(j*16+12,j*16+15)
    const f=abs(Math.round(x*3.11+z*2.87))%11
    const isTree=!['shrub','flowers'].includes(kind)
-   const k=isTree?(z>32&&z<37?(x<269?1:x<275?2:x<282?1:3):kind==='upright'&&f<7?4:f<5?1:f<8?2:3):kind==='flowers'?6:5
+   const k=isTree?(z>32&&z<37?(x<269?1:x<275?2:x<282?1:x<287?3:x<293?1:3):kind==='upright'&&f<7?4:f<5?1:f<8?2:3):kind==='flowers'?6:5
    a.push(k);audit.roots.push([x,y,z,k])
   }
   g.setAttribute('spray34',new T.Float32BufferAttribute(v,1))
@@ -268,7 +288,7 @@ function autoSnow(m){
 // always derived from the original stream, even after an arbitrary switch cycle.
 function pot(o,office=false){
  const g=o.geometry,a=g.attributes[office?'coat':'color'],p=g.attributes.position
- if(!a||!p||a.isInstancedBufferAttribute)return
+ if(!a||!p||a.isInstancedBufferAttribute||g.userData?.dye40)return
  const swatches=[0x7e9270,0x638254,0x497343,0x94a960,0x7d995c,0x537345]
  const cafe=o.name.startsWith("테라스 카페"), F=g.attributes.finish12
  let rec=colorData.get(a)
@@ -279,17 +299,17 @@ function pot(o,office=false){
    if(cafe&&(!F||F.getZ(j)!==0||F.getW(j)!==0||v<r*1.21||b>=.7*v))continue
    if(office){
     const id=(Math.round(r*255)<<16)|(Math.round(v*255)<<8)|Math.round(b*255)
-    if(y>64.3&&y<67&&a.getW(j)===0&&swatches.includes(id))L.push(j,r,v,b)
+    if(y>64.3&&y<67&&a.getW(j)===0&&swatches.includes(id))L.push(j)
     continue
    }
-   if(v>r*1.045&&v>b*1.105&&v>.04)L.push(j,r,v,b)
+   if(v>r*1.045&&v>b*1.105&&v>.04)L.push(j)
   }
-  colorData.set(a,rec={L,rev:-1});if(office)audit.office+=L.length/4
-  else if(L.length)audit.deck.push([o.name,L.length/4])
+  colorData.set(a,rec={L:Uint32Array.from(L),rev:-1});if(office)audit.office+=L.length
+  else if(L.length&&audit.deck.length<96)audit.deck.push([o.name,L.length])
  }
  if(rec.rev===stamp)return
  const pine=o.name.includes('반송'),side=o.name.startsWith('양측'),L=rec.L
- for(let k=0;k<L.length;k+=4){
+ for(let k=0;k<L.length;k++){
   let i=L[k],u=p.getX(i),v=p.getZ(i),y=p.getY(i),j=s34.value
   let f=clamp(.84+.16*cos(u*4.3-v*7.8)+.14*sin(11*y),.59,1.07)
   let c=(office?[[.63,.764,.34],[.204,.443,.202],[.89,.44,.132],[.624,.53,.438]]:
@@ -304,6 +324,9 @@ function pot(o,office=false){
 function apply(root){
  root.traverse(o=>{
   if(!o.isMesh)return
+  // Swap before WebGL builds the list of geometries, including in a paused frame.
+  o.userData.refresh40?.()
+  o.geometry.userData.refresh40?.()
   if(o.isInstancedMesh&&o.name.startsWith('Planting '))plant(o)
   if(o.geometry.attributes.finishYard)court(o)
   if(/^(grass$|rim$|Ground •|vc$|yard\.paving$)/.test(o.name))pasture(o)
@@ -555,8 +578,10 @@ function start(k){
  s38?.air(precip.material)
  k.D.add(broom,precip,steam);broom.update(0);steam.visible=false
  if(k.day()>=0)light(k.day())
+ G.Season40?.sync()
 }
 function checkDate(){
+ G.Season40?.sync()
  if(!manual&&Date.now()>next){next=Date.now()+30000;choose(null)}
 }
 function weatherAt(ppm){
@@ -595,7 +620,7 @@ function floor(C,cam,span,t,p,day){
  const sceneKey39=G.ANS_MEMORY39?C.scene.id:C.scene
  const change=sourceC!==sceneKey39||oldFloor!==stamp
  if(change){
-  floorT=t;sourceC=sceneKey39;oldFloor=stamp;apply(K.S);apply(C.scene)
+  floorT=t;sourceC=sceneKey39;oldFloor=stamp;apply(K.S);apply(K.D);apply(C.scene)
   if(precip.parent!==K.S)K.S.add(precip)
   s38?.deck(C,pot)
   if(day!==lastDay)light(day)
@@ -615,7 +640,13 @@ function atMinute(t){
  const n=t==null?null:clamp(Math.floor(t/5)*5,0,1440)
  if(n!==minutes){minutes=n;if(K){light(K.day());K.redraw()}}
 }
-G.ANSSeason34={start,light,vista,calendar,frame,floor,atMinute,audit,
+function refresh40(){
+ if(!K)return
+ sourceC=null;oldFloor=-2
+ if(precip)weatherAt(K.R.domElement.height/20)
+ light(K.day());K.redraw()
+}
+G.ANSSeason34={drop40(c){if(sourceC===c?.scene||sourceC===c?.scene?.id){sourceC=null;oldFloor=-2}},refresh40,start,light,vista,calendar,frame,floor,atMinute,audit,
  get automatic(){return !manual},rain(v){if(G.Weather35){G.Weather35.set(v==null?'자동':v?'비':'맑음');return}shower=v==null?null:!!v;if(K){weatherAt(K.R.domElement.height/20);K.redraw()}},
  pauseAt(t){clock=+t;K?.redraw()}}
 })(window)

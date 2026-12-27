@@ -1,2 +1,4 @@
-BASE=3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd python3 tools/same_view.py --pre; DIR=a26pre TAG=옛_ python3 tools/load_time.py out 12F 7F; TAG=새_ python3 tools/load_time.py out 12F 7F; DIR=a26pre TAG=_옛 python3 tools/load_gl.py out 7F; TAG=_새 python3 tools/load_gl.py out 7F
-BASE=3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd python3 tools/same_view.py --pre; DIR=a26pre python3 tools/tri_names.py out 5F 12F; python3 tools/tri_names.py out 5F 12F; DIR=a26pre python3 tools/tri_names.py out 7F; python3 tools/tri_names.py out 7F
+node tools/people_floor.cjs 7F --minutes 10 --seeds 3
+node tools/people_floor.cjs 16F --minutes 10 --seeds 3
+node tools/people_floor.cjs 13F --minutes 10 --seeds 3
+node tools/people_floor.cjs 17F --minutes 10 --seeds 3

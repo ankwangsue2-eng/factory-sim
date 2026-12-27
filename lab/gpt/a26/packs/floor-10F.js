@@ -24,6 +24,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
  function build(C,{data,h,f}){
  win.ANSEsc26?.open(data.unit10);const T=win.THREE,p=data.unit10,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  if(!p.shop26){p.shop26=true;win.Shops26?.apply('10F',p.items,p.queues)}   // 곡선 매장 배치(12/26, packs/shops26.js)
+ const eye40H=!/[?&]eye40H=0(?:&|$)/.test(win.location?.search||'');
  const root=new T.Group();root.name='10F · v3 · 페이지뜰 / 반려동물';root.position.y=h;C.scene.add(root);
  C.peopleLimit=0;
  const U=C.unit10={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{}},bounds:{},draw:[]},log=U.report;
@@ -4223,6 +4224,25 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    }
   }
  }
+ function checkout40(j){
+  // 문구점은 세로 살이 있는 전면, 나머지 매장은 돌 상판 아래의 높은 칸이다.
+  const title=({16:'도서 계산',66:'문구 계산',101:'용품 계산',117:'미용 접수 · 계산',146:'수리 접수 · 계산',159:'주문 · 계산'})[j];
+  if(!title)return;
+  const cafe=j===159,V=d/2-(j===66?.033:.012),U=cafe?.78:j===66?0:-.235;
+  const W=cafe?.50:j===117||j===146?.78:.62,Z=cafe?.322:.467;
+  b(U,V+.004,Z,W,.008,.193,brass);
+  board(title,U,V+.009,Z+.097,W-.021,.17,ivory,j===66?'#7b342d':'#273f48');
+  // 단말기 옆 빈 공간. 손님 쪽의 낮은 작업대와 기존 서류·상품은 그대로 둔다.
+  // 기존 스캐너·리본 절단기·저울·라벨기와 간격을 둔다. 수리점은 접수용지도 피한다.
+  const X=j===146?-.430:.302,Y=j===146?-.199:.180;
+  b(X,Y,H,.136,.171,.014,ink);
+  b(X,Y,H+.014,.156,.198,.089,'#414b4f');
+  b(X,Y+.024,H+.103,.152,.145,.009,'#596468');
+  b(X,Y-.056,H+.103,.112,.015,.003,ink);
+  b(X,Y-.056,H+.106,.08,.001,.064,white);
+  for(let k=0;k<4;k++)b(X-.003*k,Y-.055,H+.152-.009*k,.058-.006*k,.001,.002,ink);
+  b(X+.044,Y+.100,H+.077,.022,.002,.006,'#97dac3')
+ }
  function till(j){
   const L=w-.64;
   b(0,0,0,w-.04,d-.037,.07,walnut);
@@ -4761,6 +4781,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   log.byType[group]=(log.byType[group]||0)+1;
   U.bounds[j]={kind:group,box:r.box,face:r.face,z:r.z0||0,h:H};
   if(!r.shop26&&!['gpart','sign','hangsign','hood','meshdoor','fframe'].includes(group))shadow(0,0,.036,w+.26,d+.24);
+  if(eye40H&&group==='count')checkout40(j);
   if(stationery.has(j)||four10.has(j))continue;
   switch(group){
    case 'shelf':case 'bookw':case 'slim':case 'case':case 'rack':case 'capsule':case 'cage':case 'gui':

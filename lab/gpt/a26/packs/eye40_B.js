@@ -1,3 +1,25 @@
+// AN’S  eye40_B   |   주소에 ?eye40b=0 을 붙여 다시 열면 이전 모습으로 돌아간다.
+// 번호는 고친 벽면이나 집기를 기준으로 매긴다. 같은 집기의 세부 장식은 한 번 센다.
+// 001–003  B5·B4·B3 서쪽 긴 의자 위 풍경화, 액자와 조명
+// 004–006  세 층 서쪽 쉼터 맞은편 벽의 층 안내
+// 007–009  세 층 동쪽 직원 출입문 옆 표지
+// 010–012  세 층 남서 로비 벤치 표지
+// 013–015  세 층 남동 로비 벤치 표지
+// 016–024  세 층 서쪽·남서·남동 휴지통 각각의 일반·재활용 표식
+// 025–048  세 층 주차 정산기 각 8대의 숫자판과 테두리
+// 049–054  B2 정산기 6대의 화면
+// 055–056  B2 서쪽 쉼터 좌석 위 그림과 맞은편 안내
+// 057–058  B2 발렛 접수창과 열쇠 보관창의 눈높이 위 번호
+// 059      B2 음료대 위아래 선반의 뒤판·지지대·병·찻잔·차림표
+// 060–061  B2 긴 탁자 두 곳의 충전 자리 표시
+// 062–065  B2 소파 탁자 네 곳의 책 표지와 화병 입구
+// 066–125  B1 과일·채소 매대 60곳의 품명·단위·가격
+// 126–175  B1 냉장 매대 50곳의 품명·단위·가격
+// 176–192  B1 계산대 1~17번의 합계 화면 가림 해소, 현금 수납기와 앞판
+// 193–200  B1 중앙 통로 양쪽 식료품 선반 뒤칸의 마감판 8곳과 품목 표지
+// 201      B1 냉장 진열장 73번의 생강차 빈칸·상자 앞턱과 가격표
+// 202      B1 와인 계산대 위 선물용 종이 쇼핑백
+// 203–214  B1 냉장 진열장 66~72·74~78번. 73번과 합쳐 가격표 145장
 // AN'S · 지하 손님 시점. 같은 층의 인쇄물과 입체 마감을 한 장에 모은다.
 // 모든 치수와 위치는 m. +x 동, +z 남. 원래 집기의 외곽과 통로는 유지한다.
 ;((g)=>{
@@ -208,8 +230,8 @@ function mount(T,scene,floor,labels,unit,walls,view){
   const card=[8,463,100,44]
   rect(...card,'#1f2728')
   rect(12,468,48,34,'#467b78')
-  word('카드',36,479,12,'#e2f5e9',700,'center')
-  word('결제',36,493,12,'#e2f5e9',700,'center')
+  word('현금',36,479,12,'#e2f5e9',700,'center')
+  word('수납',36,493,12,'#e2f5e9',700,'center')
   for(let i=0;i<12;i++)rect(65+i%3*13,469+Math.floor(i/3)*9,10,6,i===11?'#eabd6f':i===9?'#dd8260':'#efe4cd')
   const mark=[122,463,229,44]
   rect(...mark,ink);rect(122,463,7,44,gold)
@@ -224,8 +246,9 @@ function mount(T,scene,floor,labels,unit,walls,view){
   return (obj,w)=>{
    const h=.022+obj.h,p=w*.36
    top(p,h+.0675,.158,.198,.102,card)
-   box(p,h+.016,.216,.146,.028,.003,'#9e998e')
-   panel(p,h+.03,.219,.122,.011,undefined,'#11181c')
+   box(p,h+.008,.216,.19,.039,.003,'#514d4c')
+   panel(p,h+.03,.219,.08,.009,undefined,'#17191c')
+   panel(p+.07,h+.03,.219,.012,.012,undefined,gold)
    box(-.1,.548,.345,.712,.138,.007,bronze,obj['넓은']?lane:mark)
   }
  }
@@ -245,13 +268,103 @@ function mount(T,scene,floor,labels,unit,walls,view){
   const goods=new Map()
   for(const [first,items] of lists)items.split(/\s+/).forEach((name,i)=>goods.set(first+i,name.split('/')))
   function ticket(i,cold,[name,unit,price]){
-   const x=6+i%8*127,y=24+Math.floor(i/8)*31,r=[x,y,120,26]
+   const x=6+i%8*127,y=24+Math.floor(i/8)*29,r=[x,y,120,26]
    rect(...r,paper)
    rect(x,y,58,26,cold?'#24515d':ink)
    word(name,x+29,y+8,12,paper,700,'center',52)
    word((unit==='100g'?'':'1')+unit,x+29,y+20,9,'#f8d89e',500,'center',46)
    word(price.replace(/(\d)(\d{3})$/,'$1,$2')+'원',x+116,y+14,16,ink,800,'right',54)
    return r
+  }
+  // 통로에서 그대로 들여다보이던 양면 선반 뒤칸만 두께 5 mm의 마감판으로 닫는다.
+  const aisles=['면류','기름·장','간편식','잼·시리얼']
+  for(let k=0;k<4;k++){
+   const a=[614+102*k,463,95,44],x=a[0]
+   const hue=['#7c5237','#39594c','#7f4234','#574363'][k]
+   rect(...a,hue)
+   rect(x+5,469,1,32,gold)
+   word(String(k+1),x+21,486,23,'#f3d094',700,'center')
+   word(aisles[k],x+62,486,17,paper,700,'center',50)
+   for(const dir of [-1,1]){
+    face(306.2+3.3*k,dir>0?-34.5:-32.5,0,dir)
+    box(0,.048,-.0035,.626,1.48,.005,'#b8875d')
+    panel(0,.79,-.0005,.554,1.45,undefined,'#ceaa82')
+    panel(0,1.223,0,.508,.235,a)
+    for(const side of [-1,1])panel(side*.287,.79,0,.006,1.45,undefined,'#795130')
+    for(let j=0;j<4;j++)panel(0,.146+.206*j,0,.551,.004,undefined,'#a87b54')
+   }
+  }
+  // 73번 냉장 진열장 90 cm 단의 오른쪽 35 cm는 생강차 옆이 실제로 비어 있다.
+  const wrap=[776,427,64,26]
+  rect(...wrap,'#fff4d5')
+  word('생강차',808,441,16,'#784414',800,'center',55)
+  face(289.625,-43.37,0,1)
+  for(const v of [.365,.245,.125])for(const u of [.339,.438,.537]){
+   vessel(u,.921,v,[[0,.039],[.012,.044],[.129,.044],[.15,.036],[.157,.036]],'#af6b27')
+   vessel(u,.921,v,[[.027,.045],[.116,.045]],'#f8deb0')
+   vessel(u,.921,v,[[.153,.041],[.174,.041],[.174,0]],'#d6a452')
+   vessel(u,.921,v,[[.093,.0455],[.105,.0455]],'#946239')
+   const edge=(i,h)=>p(u+.046*Math.sin(i*Math.PI/6),.921+h,v+.046*Math.cos(i*Math.PI/6))
+   for(let i=-2;i<2;i++)
+    quad(edge(i,.044),edge(i+1,.044),edge(i+1,.086),edge(i,.086),0xffffff,[wrap[0]+16*(i+2),427,16,26])
+  }
+  // 개별 와인 계산대 끝의 빈 상판. 카드 단말기와 손잡이에 닿지 않는다.
+  face(325.85,15.6,-1,0)
+  const plum='#713444',bagU=.834,bagV=-.156,bagY=.973,lip=bagY+.358
+  box(bagU,bagY,bagV,.196,.004,.14,'#351926')
+  for(const side of [-1,1]){
+   box(bagU+side*.096,bagY+.004,bagV,.004,.354,.132,'#4e2333')
+   box(bagU,bagY+.004,bagV+side*.068,.196,.354,.004,plum)
+   const h=(i,r)=>p(bagU+(.057+r)*Math.sin(i),lip+(.094+r)*Math.cos(i),bagV+side*.068)
+   for(let j=0;j<14;j++){
+    const a=(j/14-.5)*Math.PI,b=((j+1)/14-.5)*Math.PI
+    const q=[h(a,0),h(b,0),h(b,.007),h(a,.007)]
+    quad(...q,gold);quad(...q.reverse(),bronze)
+   }
+  }
+  const seal=[856,427,152,26]
+  rect(...seal,plum)
+  word('AN’S   C E L L A R',932,440,17,'#f1cd94',700,'center',143)
+  panel(bagU,bagY+.195,bagV+.071,.169,.029,seal)
+  for(const y of [.026,.035,.334])panel(bagU,bagY+y,bagV+.071,.196,.003,undefined,gold)
+  // 냉장 다단의 하얀 가격표 위치. 상품 배치와 품목 순번은 원래 도면을 그대로 읽는다.
+  const fridgePrices=[
+   [2900,3900,1500,3500,4500],
+   [1500,5900,1500,1400,3200],
+   [3500,1100,700,1200],
+   [1200,1500,5900,1100],
+   [4800,3900,3200,2900],
+   [3900,1500,5900,3200],
+   [3500,1200,3900,1500],
+   [3500,1700,5900,1900],
+   [4500,900,5200,1500],
+   [1900,2200,3900,3200],
+   [3900,3500,4500,2900],
+   [4800,2200,3900,3500],
+   [5900,7900,6900,5200]
+  ]
+  const slips=new Map()
+  function slip(value){
+   if(slips.has(value))return slips.get(value)
+   const j=slips.size,x=j<15?24+j*66:6+(j-15)*67,y=j<15?2:431
+   const a=[x,y,61,19]
+   rect(...a,paper);rect(x,y,5,19,'#27635e')
+   word(String(value).replace(/(\d)(\d{3})$/,'$1,$2')+'원',x+33,y+10,16,ink,800,'center',51)
+   slips.set(value,a)
+   return a
+  }
+  for(const r of unit.market26.racks){
+   if(r.mode!=='냉장 다단'||!fridgePrices[r.num-66])continue
+   face(260+r.cx,18+r.cz,r.s,r.c)
+   for(const [id,,a,b,,,height] of r.plans){
+    const value=fridgePrices[r.num-66][id]
+    if(value)panel((a+b-r.W)*.5,height+.0065,r.D*.5+.0132,.121,.032,slip(value))
+   }
+   if(r.num===73){
+    // 연한 뒤판에 묻히던 생강차 상자 앞턱을 선반과 구별한다.
+    panel(-.275,1.6275,.4488,.682,.051,undefined,'#436965')
+    panel(-.275,1.644,.4495,.675,.004,undefined,gold)
+   }
   }
   const till=tillPrint()
   let i=0

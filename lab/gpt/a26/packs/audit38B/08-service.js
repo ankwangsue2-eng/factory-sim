@@ -26,7 +26,7 @@ C.tree=(T,scene,g)=>{
  o.userData.free38=()=>{for(let p of parts)p.dispose();for(let p of mats.values())p.dispose();ball.dispose();m.material.dispose();m.dispose?.();scene.remove(o)}
  return o
 }
-B.wrap(A,'dressFloor',(old,T,scene,s,g)=>{old(T,scene,s,g);if(C.winter&&s.frames['1F'])C.tree(T,scene,g)})
+B.wrap(A,'dressFloor',(old,T,scene,s,g)=>{old(T,scene,s,g);/* 안내대 위 큰 나무: 안내 직원 자리와 겹치고 여름에도 나와서 끔(12/27 눈검사). 겨울 장식은 ?tree38=1 일 때만 */if(C.winter&&(G.ANS_SEASON||'여름')==='겨울'&&/[?&]tree38=1(&|$)/.test(G.location?.search||'')&&s.frames['1F'])C.tree(T,scene,g)})
 B.wrap(A,'dispose36',(old,scene)=>{trees.get(scene)?.userData.free38();trees.delete(scene);return old(scene)})
 const speech=C.chats=new Map(),found=C.claims=new Map(),cases=new Set()
 C.resetters.push(()=>{speech.clear();cases.clear();found.clear()})

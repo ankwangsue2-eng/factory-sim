@@ -5376,6 +5376,7 @@ function write(batch,index,o,origin=O,yaw=0,a=null,weight=1,walk=false){
    ps[m+3+n*12]*=1-weight
   }ps[m+11]=0;per.needsUpdate=true}
  for(let j=0;j<2;j++)palm37(B,K+(11+j*3)*12,k)
+ globalThis.ANSArm41?.apply(B,index,a||{stature:k,walk:walk?1:0,ra:yaw})
  if(batch.data)batch.data.needsUpdate=true
  return o
 }

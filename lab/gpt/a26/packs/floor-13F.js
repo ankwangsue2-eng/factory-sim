@@ -64,8 +64,33 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
     surface=n;localPos=P.xyz;
     gl_Position=projectionMatrix*modelViewMatrix*P;
   }`;
+ // Only the title is rasterised. Sample the original gold wave artwork at its native UV.
+ const titleCanvas40=document.createElement('canvas')
+ titleCanvas40.width=768;titleCanvas40.height=192
+ const titleMap40=new T.CanvasTexture(titleCanvas40)
+ titleMap40.name='13F · 문화홀 공연 제목'
+ let current40=''
+ function concert40(){
+  const s=win.ANS_SEASON||'여름'
+  if(s===current40)return
+  const i=Math.max(0,['봄','여름','가을','겨울'].indexOf(s))
+  const ctx=titleCanvas40.getContext('2d')
+  const title=['봄밤 작은 음악회','여름밤 작은 음악회','가을밤 작은 음악회','겨울밤 작은 음악회'][i]
+  ctx.clearRect(0,0,768,192)
+  ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.fillStyle=['#ffc8d0','#a6f5ec','#ffcc88','#d8e9ff'][i]
+  ctx.font='600 22px Pretendard, sans-serif'
+  ctx.fillText('문화홀    ·    13F',384,32)
+  ctx.save();ctx.shadowColor='#090e21';ctx.shadowBlur=10
+  ctx.fillStyle='#fffbee';ctx.font='600 74px Pretendard, sans-serif'
+  ctx.fillText(title,384,108,735);ctx.restore()
+  ctx.fillRect(326,174,116,2)
+  U.report.concert40=title;current40=s;titleMap40.needsUpdate=true
+ }
+ concert40()
+ tex.addEventListener('dispose',()=>titleMap40.dispose())
  const fs=`
-  uniform sampler2D graph; varying vec2 st;varying vec4 tint;varying vec3 surface; varying vec3 localPos;
+  uniform sampler2D graph; uniform sampler2D titleMap40; varying vec2 st;varying vec4 tint;varying vec3 surface; varying vec3 localPos;
   void main(){
    vec3 N=normalize(surface);float k=tint.a;
    float fill=.893+.128*N.y+.056*dot(N,vec3(.48,.65,.56));
@@ -84,7 +109,14 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
     }else{fill=.83+.135*smoothstep(.18,.31,fract((localPos.z+localPos.x)*15.));}
     paint*=texture2D(graph,uv).rgb;
    }else if(st.x>.0001&&(k<4.5||abs(k-9.)<.01))paint*=texture2D(graph,st).rgb;
-   if(abs(k-2.)<.01)fill=1.;
+   if(abs(k-2.)<.01){
+    fill=1.;
+    vec2 q=(st-vec2(${uvFor('S03')[0]},${uvFor('S03')[1]}))/vec2(${uvFor('S03')[2]},${uvFor('S03')[3]});
+    if(q.x>=0.&&q.x<=1.&&q.y>=0.&&q.y<=1.){
+     vec4 text40=texture2D(titleMap40,(q-.5)*vec2(1.25,2.45)+.5);
+     paint=mix(paint*.77,text40.rgb,text40.a);
+    }
+   }
    if(abs(k-9.)<.01)fill=.89+.142*smoothstep(0.,2.13,localPos.y)+.024*sin(4.7*localPos.x+4.7*localPos.z);
    if(abs(k-8.)<.01){float edge=length(st-.5);if(edge>.5)discard;
       paint*=edge<.28?vec3(1.):edge<.36?vec3(.61,.58,.55):vec3(.92);fill=1.;} // artwork, no glare
@@ -145,7 +177,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
    gl_FragColor=vec4(pow(max(vec3(0.),paint*fill),vec3(2.2)),a);
    #include <encodings_fragment>
   }`;
- const material=(name,clear=false)=>{let m=new T.ShaderMaterial({name,vertexShader:vs,fragmentShader:fs,uniforms:{graph:{value:tex}},transparent:clear,depthWrite:!clear,side:T.FrontSide,polygonOffset:false});m.map=tex;return m};
+ const material=(name,clear=false)=>{let m=new T.ShaderMaterial({name,vertexShader:vs,fragmentShader:fs,uniforms:{graph:{value:tex},titleMap40:{value:titleMap40}},transparent:clear,depthWrite:!clear,side:T.FrontSide,polygonOffset:false});m.map=tex;return m};
  let group='joinery',index=-1,hidden=false,detail=0;
  const rgb26=new Map(),rgb=c=>{let v=rgb26.get(c);if(!v){const n=parseInt(c.slice(1),16);rgb26.set(c,v=[(n>>16)/255,((n>>8)&255)/255,(n&255)/255])}return v},face1=new T.Vector3(),face2=new T.Vector3();
  const solid=[],sets={};for(const k of ['finish','glass','fire'])sets[k]={pos:[],nor:[],col:[],map:[],idx:[],parts:[]};
@@ -447,7 +479,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
    log.detailCheck=[+footprint.toFixed(3),+fixtureRange.toFixed(3)];
    planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
-   log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView),0);
+   concert40();log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView),0);
   };
   const old=C.upper19View,release=C.upper19Free;
   C.upper19View=function(cam,span){
@@ -989,17 +1021,17 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   }
   if(i===275){
    if(eye40H){
-    // 안내지 꽂이. 같은 책장 사진 네 장을 강좌실별 인쇄물로 교체.
+    // 안내지 꽂이. 벤치 위 머리 공간을 위해 벽에서 18 mm만 나오게 고정한다.
     const V=.08-d/2;
-    b(0,V+.009,1.187,w,.018,.537,white,wood);
+    b(0,V+.003,1.367,w,.006,.537,white,wood);
     for(let k=0;k<4;k++){
      const u=(k-1.5)*.392,accent=[navy,'#84452e','#366956','#675785'][k];
-     b(u,V+.025,1.24,.333,.014,.441,ivory);
-     board('강좌실 '+(k+1),u,V+.033,1.588,.327,.134,white,accent);
-     board(['재료 탐구','영어 회화','만들기','독서 모임'][k],u,V+.033,1.449,.327,.107,accent,ivory);
-     for(let t=0;t<3;t++)b(u-.018*t,V+.033,1.367-.024*t,.24-.036*t,.002,.006,'#a39479');
-     b(u,V+.034,1.231,.361,.032,.009,brass);
-     b(u,V+.046,1.24,.361,.008,.064,accent)
+     b(u,V+.008,1.420,.333,.004,.441,ivory);
+     board('강좌실 '+(k+1),u,V+.011,1.768,.327,.134,white,accent);
+     board(['재료 탐구','영어 회화','만들기','독서 모임'][k],u,V+.011,1.629,.327,.107,accent,ivory);
+     for(let t=0;t<3;t++)b(u-.018*t,V+.011,1.547-.024*t,.24-.036*t,.002,.006,'#a39479');
+     b(u,V+.012,1.411,.361,.012,.009,brass);
+     b(u,V+.0165,1.420,.361,.003,.064,accent)
     }
     return
    }
@@ -1037,7 +1069,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   if(eye40H&&i>=323&&i<=329){
    const stair=i===323||i===327,id=i<327?'W2':'E2';
    // 벽 중심에서 80 mm 떨어진 마감면에 표지를 밀착한다.
-   const V=.08-d/2,W=w-.016,Z=stair?.43:.39,face=V+.016;
+   const V=.08-d/2,W=stair?min(w-.016,.378):w-.016,Z=stair?.43:.39,face=V+.016;
    const base=stair?'#205d46':navy,edge=stair?'#a5c8af':brass;
    b(0,V+.008,1.7-Z/2,W,.016,Z,edge);
    b(0,face+.001,1.707-Z/2,W-.014,.002,Z-.014,base);

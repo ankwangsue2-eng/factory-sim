@@ -124,6 +124,8 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  const paint=sheet.getContext('2d',{willReadFrequently:true})
  const loadImage=async key=>{const image=new Image();image.src=path+key;await image.decode();return image}
  const badges=underground?['S01','S02','S03','S04','S05','S10','S11']:low26?['S03']:['S01','S02','S03','S04','S10','S11','S12','S13']
+ // 12/27 아래에서 하나씩 차례로 받던 그림을 먼저 한꺼번에 받기 시작(같은 주소 — 그리는 차례·그림은 그대로)
+ const ahead27=low26?[]:[...[...badges,'M01','../../../B1/tex/t02_대리석'].map(k=>k+'.jpg'),'stone24.webp',...Array.from({length:underground?6:7},(_,k)=>k<5?'상품묶음_'+(k+1)+'.webp':'table23-'+(k-4)+'.webp')].map(k=>{const i=new Image();i.src=path+k;return i})
  const manifest=low26?{상품:{}}:await (await fetch(path+'상품묶음.json')).json()
  // bb4823af. Collate the two new sheets in the floor's existing SKU texture.
  const sheets23=[["Y03-4","노을 네 색 갑",2,[4,145,184,99]],["Y03-1","마블 볼 가루",1,[384,573,173,174]],["Y03-2","달빛 얼굴 빛 가루",1,[563,573,174,174]],["Y03-5","세 빛 줄 가루",1,[358,757,168,167]],["Y03-3","쌀가루 누름 분",1,[743,573,173,173]],["Y03-8","우유 몸 비누",2,[574,4,184,128]],["Y03-9","꽃 조각 비누",1,[194,573,184,177]],["Y03-10","붉은 진흙 비누",2,[4,4,184,135]],["Y03-16","커피 때 미는 천",1,[757,384,172,181]],["Y03-6","소용돌이 입욕 공",1,[384,384,180,181]],["Y03-13","꽃 얼린 입욕 막대",1,[795,194,76,184]],["Y03-7","라벤더 입욕 공 셋",1,[570,384,181,181]],["Y03-12","분홍 소금 덩어리",1,[174,757,178,168]],["Y01-4","누빔 화장 주머니",2,[194,4,184,130]],["Y01-1","엮은 가죽 병집",1,[4,4,87,184]],["Y01-3","깃털 저녁 가방",2,[764,4,184,127]],["Y01-2","조개 손잡이 천 가방",1,[97,4,177,184]],["Y01-5","가죽 꽃 장식",1,[4,573,184,178]],["Y01-8","접는 주말 가방",1,[532,757,184,159]],["Y01-7","도면 가죽 원통",1,[421,4,76,184]],["Y01-6","작은 한 줄 끈 배낭",1,[280,4,135,184]],["Y01-9","여행 보석 말이",1,[503,4,147,184]],["Y03-11","통나무 결 향 비누",1,[4,384,184,183]],["Y03-15","밀랍 오렌지 조각 줄",1,[722,757,184,141]],["Y03-14","옷장 밀랍 잎",1,[4,757,164,171]],["Y02-1","새 날개 비단 스카프",1,[656,4,161,184]],["Y02-2","격자 양털 숄",1,[823,4,171,184]],["Y02-3","고리 목도리",1,[4,194,182,184]],["Y02-5","비단 저녁 장갑",1,[380,194,127,184]],["Y02-4","레이스 짧은 장갑",1,[192,194,182,184]],["Y02-6","스웨이드 구멍 장갑",1,[194,384,184,182]],["Y02-7","짧은 챙 중절모",2,[384,4,184,129]],["Y02-8","양산 레이스",1,[513,194,89,184]],["Y02-9","비단 꽃 옷핀",1,[608,194,181,184]]]
@@ -193,6 +195,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    samples.set(q.이름,{code,key,ratio:q.칸[2]/q.칸[3],prof:outlineOf(x,y,w,h)})
   }
  }
+ ahead27.length=0
  const prints=new T.CanvasTexture(sheet);prints.flipY=false;prints.anisotropy=4;prints.needsUpdate=true
  for(let [key,v] of Object.entries(signs||{})){
   const [draw,bg]=v
@@ -3958,6 +3961,7 @@ vec3 wall24(float room,vec2 uv){
   batches[2].end();batches[4].end()
  }
  function free(){
+  globalThis.SeasonStore40?.free(scene)
   for(let k of ['pointerdown','pointerup'])R.domElement.removeEventListener(k,tap)
   scene.removeFromParent();for(let r of owned)r.dispose();cache.clear();shopCache23.clear();shops23.clear()
   if(window.Unit21===api)delete window.Unit21
@@ -3979,8 +3983,9 @@ vec3 wall24(float room,vec2 uv){
   const tall26=low26.flatMap(r=>r[1]===13?[[20,13,60,58.2],[22.3,58.2,57.7,61.8,1],[22.3,61.8,57.7,62,1],[20,59,22.3,62,1],[57.7,59,60,62,1]]:[[...r,r[1]<13]])
   const trim=p=>{
    if(!p)return p
-   const V=[],I=[],map=new Map(),row=k=>{   // 남겨 둔 1관 높은 벽과 딱 겹쳐 줄로 깨지던 면(안쪽·바깥쪽 모두)은 6 mm 앞으로
-    const v=Array.from(p.V.subarray(k*9,k*9+9));for(const [i,at,d]of SKIN)if(Math.abs(v[i]-at)<.002)v[i]+=d;return v
+   const V=[],I=[],map=new Map(),rows26=[],row=k=>{   // 남겨 둔 1관 높은 벽과 딱 겹쳐 줄로 깨지던 면(안쪽·바깥쪽 모두)은 6 mm 앞으로
+    let v=rows26[k];if(v)return v   // 같은 꼭짓점은 한 번만 계산(값은 같음, 아래에서 고쳐 쓰지 않음)
+    v=new Array(9);for(let n=0,o=k*9;n<9;n++)v[n]=p.V[o+n];for(const [i,at,d]of SKIN)if(Math.abs(v[i]-at)<.002)v[i]+=d;return rows26[k]=v
    }
    const put=v=>{V.push(...v);return V.length/9-1},keep=k=>{if(!map.has(k))map.set(k,put(row(k)));return map.get(k)}
    for(let k=0;k<p.I.length;k+=3){
@@ -4017,6 +4022,7 @@ vec3 wall24(float room,vec2 uv){
    free(){scene.removeFromParent();for(const r of owned)r.dispose()}}
  }
  if(!underground&&window.Shops26){const g=new T.Group();g.name='곡선 매장 가구';g.position.y=baseH;scene.add(g);for(const m of window.Shops26.body(T,g,'1F')?.made||[])owned.push(m.geometry,m.material)}
+ globalThis.SeasonStore40?.first(scene,D.objs,baseH)
  const api={shelves23:shops23,data:D,objects:furnById,scene,allGoods,doors:leaves,lift26(i,on){const d=leaves[i];if(!!d.lift26===on)return false;d.lift26=on;doorStamp++;return true},leaf26(i,pose){const d=leaves[i],o=objects.concat(site,motors).find(o=>o.key==='door'+i);if(!o)return null;part26=2;d.pose26=pose;try{start(4,3);o.draw();return done().parts}finally{part26=0;d.pose26=null}},ink26:{solid,blend},alerts,escTop,review:()=>({mapped:[...samples.keys()],used:[...seen],spatial:typeof spatialItems==='undefined'?[]:[...spatialItems],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get wallHeight(){return hWall},get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
  window.Unit21=api
  return api

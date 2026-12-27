@@ -880,7 +880,13 @@ function wardrobe({season=W.season(),seed=34,reserve=true}={}){
  function draw(age,key,code,h){
   const k=code+age
   if(!when.has(k))when.set(k,inventory.filter(q=>q.code===code&&q.age[0]<=age&&age<=q.age[1]&&q.season.includes(season)))
-  const ls=when.get(k);if(!ls.length)throw Error(k+' 의상 범위')
+  let ls=when.get(k)
+  if(!ls.length)throw Error(k+' 의상 범위')
+  const ok=ls.filter(q=>season==='여름'?
+     code==='T'?/반팔|폴로/.test(q.name):code==='S'?/샌들|슬라이드/.test(q.name):true:
+    season==='겨울'?code==='O'?q.form==='코트'||q.form==='패딩':code==='S'?q.form==='부츠':code==='A'?q.form==='목도리':true:
+    code==='O'?q.form!=='패딩'&&!/조끼/.test(q.name):code==='S'?q.form!=='부츠':true)
+  if(ok.length)ls=ok
   const j=W.hash(key+code+h)
   return item(ls[j%ls.length],Math.floor(j/ls.length))
  }
@@ -890,10 +896,10 @@ function wardrobe({season=W.season(),seed=34,reserve=true}={}){
   const key=seed+'/'+season+'/'+name+'/',h=W.hash(key),identity=seed+'/'+name+'/identity'
   for(let v=0;v<4096;v++){
    let arr=['T','B','S'].map(code=>draw(age,key,code,v));arr.push(draw(age,identity,'H',0))
-   const outer=season==='겨울'||season==='봄'&&h%4!==0||season==='가을'&&h%5!==0
+   const outer=season!=='여름'
    if(outer)arr.push(draw(age,key,'O',v))
    if(h%5<2)arr.push(draw(age,key,'G',v))
-   if(h%3===0){
+   if(season==='겨울'||h%3===0){
     const acc=draw(age,key,'A',v)
     const busy=/^A0[78]$/.test(acc.key)&&arr.some(x=>/^G0[789]$/.test(x.key))
     if(!busy)arr.push(acc)

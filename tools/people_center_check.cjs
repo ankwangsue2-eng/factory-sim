@@ -6,7 +6,7 @@ const [FL='1F',SEC='60',SEED='121921']=process.argv.slice(2),{hypot,min,max}=Mat
 G.window=G;G.location={search:'?people=1'};G.THREE=require(path.join(R,'lab/gpt/a26/B5/src/three.js'))
 const run=n=>new Function('window','globalThis',fs.readFileSync(path.join(PK,n+'.js'),'utf8'))(G,G)
 run('people-body');run('people-'+FL);if(/^[1-6]F$/.test(FL))run('people-touch-'+FL)
-const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','family6','party','sim','people'].map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
+const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','seats9','family6','party','sim','people'].map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
 const E=new Function(js+'\nreturn {simulation,createTouch,carry6}')(),M=G.STAFF6_DATA.models,folk=Object.keys(M).filter(k=>M[k].sex&&!M[k].kid).map(k=>M[k].sex)
 let s,tc
 G.People6={live:null};G.People6Kit={dress(){},setup(){}}

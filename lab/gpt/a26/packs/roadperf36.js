@@ -13,11 +13,8 @@ function attach(st,one,head){
  const ctx=st.road36={st,one,head,stat:{},park:null,parkConfig:null}
  active=ctx
  st.single(one)
- // Here wheels 1–4 are full meshes. Only StreetNear (the old hybrid atlas)
- // had left-side wheels that had to be mirrored into the other three slots.
  const mat=st.mat
- if(!mat.vertexShader.includes('lv==0&&part>1&&part<5'))throw Error('Road36: Cars26 셰이더 버전')
- mat.vertexShader=mat.vertexShader.replace('lv==0&&part>1&&part<5','false').replace('int(bit.x)*96+gl_VertexID','int(bit.x*96.+.5)+gl_VertexID')
+ mat.vertexShader=mat.vertexShader.replace('int(bit.x)*96+gl_VertexID','int(bit.x*96.+.5)+gl_VertexID')
  if(!mat.vertexShader.includes('int(bit.x*96.+.5)'))throw Error('Road36: 세모 주소')
  mat.needsUpdate=true
  sheet36(st)
@@ -26,9 +23,11 @@ function attach(st,one,head){
   const c=st.road36
   if(!c.io)return prev(size,fr,only)
   const sel=enabled(),{cam,R,rt}=c.io
-  const a=rt(),p=projection(c,a.width,a.height,!!a.samples)
+  const section41=globalThis.ANS_FIX41!==false&&fr?.section41
+  const a=rt(),p=projection(c,a.width,a.height,!!a.samples,section41||cam)
   if(only!=='live'){
-   c.frame=p;c.ztest=sel?depth(c,p):null
+   c.frame=p;c.ztest=sel&&!section41?depth(c,p):null
+   // 단면에서 실제로 남은 면만 깊이 검사한다. 실내 카메라의 가시 영역 및 세모 검사는 유지한다.
    c.stat.park=pass(c,st.still,p,fr,sel,false)
    still(c,fr,sel)
   }
@@ -48,8 +47,8 @@ function connect(st,io){
  c.trees=[];c.shadow=[]
  collect(c)
 }
-function projection(c,w,h,msaa){
- const cam=c.io.cam,m=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements
+function projection(c,w,h,msaa,cam=c.io.cam){
+ const m=new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).elements
  const x=w/2,y=h/2,e=cam.matrixWorld.elements
  const u=Math.max(Math.hypot(m[0],m[4],m[8])*x,Math.hypot(m[1],m[5],m[9])*y)
  const guard=Math.pow(2,-min(c.sp,12))+.002+.00125*u
@@ -133,7 +132,7 @@ function moving(st,items,bones,work,fr){
  flush(q,N);stat.out=q.tri
 }
 function parked(c,fr,on,stat){
- if(!c.park){
+ if(!c.park||globalThis.ANS_FIX41!==false&&c.park.revision!==c.st.revision38){
   const cells=new Map(),rows=[]
   for(const v of c.st.cars.values())if(!v.live){
    const x=floor(v.x/14),z=floor(v.z/14),id=x*10000+z
@@ -143,7 +142,7 @@ function parked(c,fr,on,stat){
    }
    t.n++;rows.push({t,v})
   }
-  c.park={cells,rows,seen:[],size:c.st.cars.size}
+  c.park={cells,rows,seen:[],size:c.st.cars.size,revision:c.st.revision38}
  }
  const {cells,rows,seen}=c.park
  seen.length=0

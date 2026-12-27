@@ -29,7 +29,7 @@ const B=G.Audit37={
   if(!g.plan.rent37||Math.hypot(a.x-281.44,a.y-15.4)>3.6||!g.kids.every(c=>Math.hypot(c.x-a.x,c.y-a.y)<1.95))return
   if(a.pram6&&a.rent37){
    if(S.time-a.rent37.at<18)return
-   const k=a.pram6;n.remove(k.head);a.master=null;a.pram6=null;g.plan.pram=false
+   const k=a.pram6;n.remove(k.head);a.master=null;a.pram6=null;if(G.People40)a.route7=null;g.plan.pram=false
    B.rentals.delete(a.rent37.no);a.rent37.back=S.time;g.plan.rent37=false;g.priority37=false
    B.visit(a,'유모차 반납');return
   }

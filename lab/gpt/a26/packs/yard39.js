@@ -821,7 +821,7 @@ function children(data){
   data.models[key]={...src,base:0,atlas:near.atlas||src.atlas,lods:[...shifted(near.lods,append(near.bin)),...shifted(src.lods,offset)]}
  }
 }
-// 옥외 기본 streetNear 표에는 9번 부위(짐칸)가 없다. 승하차 중인 차만 기존
+// 승하차 중인 차만 기존
 // SameCars33 차체/바퀴/옆문/짐칸 원본으로, 같은 슬롯에 한 번만 그린다.
 function write39(ex,st,dirty,fr){
  const T=G.THREE,C=G.SameCars33

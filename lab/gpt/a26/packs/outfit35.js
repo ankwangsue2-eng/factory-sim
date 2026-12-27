@@ -45,6 +45,7 @@ function stock(key,what,stock2,groups,geo){
  apply()
  const update=()=>refresh(key,geo,()=>{x.set(base[0]);c.set(base[1]);apply()})
  update()
+ geo.userData.refresh40=update
  return update
 }
 // 실제 착용자와 진열이 같은 옷장 ID를 고른다. 색상은 상품별로 고정한다.
@@ -65,6 +66,13 @@ function dressed(p,k,sku){
  if(['옷','신발','가방'].includes(k))q[sku.칸]=sku
  else if(slots[k]==='소품'||['시계','반지'].includes(k)&&q.소품?.형==='장갑')q.소품=null
  return q
+}
+function redress40(u){
+ const a=u.a,wear=a.look34===u.tryOn
+ u.p=W.current40(u.p)
+ u.tryOn=dressed(u.p,u.kind,u.sku)
+ if(a.o35)a.o35.save=W.current40(a.o35.save)
+ a.look34=wear?u.tryOn:u.p
 }
 function profile(seed,who='여',age=36,face){
  return W.person('outfit35:'+seed,{누구:who,나이:age,얼굴:face||(who==='여'?'guest_01':'guest_02')})
@@ -128,7 +136,7 @@ function forms(T,records,key){
   mesh.geometry.dispose();mesh.geometry=all
   stats.triangles=all.index.count/3
  }
- update();mesh.onBeforeRender=update
+ update();mesh.userData.refresh40=update;mesh.onBeforeRender=update
  return {stats,mesh,update,dispose(){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose()}}
 }
 function curtains(T,w,h){
@@ -189,13 +197,20 @@ function windowRack(T,rack,par){
   if(records.length){
    const group=forms(T,records,'street')
    par.add(group.mesh);frames35.set('street',group.stats)
+   const prints40=G.SeasonStore40?.sheet(par)
+   if(prints40){
+    for(const {at:[x,y,z],angle:a} of records){
+     prints40.card(0,x+.67*Math.sin(a),y+.154,z+.67*Math.cos(a),1.18,a)
+    }
+    prints40.build()
+   }
   }
   return value
  }
 }
 function getProfile(a,key){
  const d=W.actor(a,key)
- if(a.look34)return a.look34
+ if(a.look34)return W.actor40(a)
  const choice=G.STAFF6_CFG?.pick?.(a)
  if(choice?.startsWith('guest_')){d.얼굴=choice;d.누구=G.STAFF6_DATA.models[choice]?.sex==='F'?'여':'남'}
  return W.person(d.seed,d)
@@ -228,7 +243,7 @@ function connect({frames,active,go,stop,release,decide,touch,book,leaveChair,que
  }
  function free(a,native=false){
   const A=a?.o35;if(!A)return
-  a.look34=A.save;a.reach6=A.reach;a.nod35=0;a.lastFit35=t;a.o35=null
+  a.look34=W.current40(A.save);a.reach6=A.reach;a.nod35=0;a.lastFit35=t;a.o35=null
   if(!native&&!f.visit36?.regroup(a))decide(a,'look')
  }
  function mask(s,on){
@@ -729,7 +744,7 @@ function reskinWindows(active,nodes){
  active.length=0
 }
 
-const api={interior,refresh,reskin4,reskin6,reskinWindows,object,draw,connect,install,frames:frames35,cabin,mountRooms,curtains,forms,stock,windowRack,pick,profile,dressed,dye,ink,len,pose,merged,dispose,rows}
+const api={interior,redress40,refresh,reskin4,reskin6,reskinWindows,object,draw,connect,install,frames:frames35,cabin,mountRooms,curtains,forms,stock,windowRack,pick,profile,dressed,dye,ink,len,pose,merged,dispose,rows}
 G.Outfit35=api
 // PUBLIC35
 })(window)

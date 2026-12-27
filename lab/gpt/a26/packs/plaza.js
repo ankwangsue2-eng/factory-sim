@@ -2317,7 +2317,8 @@ function lifts18(T,level,scene,opt={}){
     const show=ascending?min(limit-.01,rise):rise
     // 줄 하나의 몸통(발판·디딤판·난간·손잡이·옆판)은 lifts18.lane 한 곳에서 만듦 — 영화관 에스컬도 같은 함수(광수 12/24 16:00 "통일").
     globalThis.Touch40?.track(level,id+'.'+lane+(ascending?'.U':'.D'),x+V*u+U*v,z-U*u+V*v,dir*V,-dir*U,flat,show,upper)
-    const {count,spacing,treads,run:roll}=lifts18.lane(step,{flat,show,upper,slope:dir*upper*PI/6,limit:ascending?limit:Infinity})
+    // At the 11F terminus the lower landing is visible across the entire opening.
+    const {count,spacing,treads,run:roll}=lifts18.lane(step,{flat,show,upper,slope:dir*upper*PI/6,limit:ascending?limit:Infinity,far:level==='11F'&&!up&&!ascending?flat:0})
     // 표시는 맨바닥이 아니라 쇠 발판(길이 flat) 위 한가운데(광수 12/25 00:34). 타는 끝 = 초록 화살표(가는 쪽), 내리는 끝 = 빨간 진입 금지.
     way1910.landing(id+'.'+lane+(ascending?'.U':'.D'),approach,ascending,
      levels[index+upper],x+V*u+U*v,0,z-U*u+V*v,-dir*V,dir*U,.64,-flat/2,.040,index===4||index===5?3.60:3.36)
@@ -2806,7 +2807,7 @@ lifts18.guard=function(C,path,h,H=1.14){
 // R19.10 · Landing, hall and cinema use the same indexed atlas. The direction
 // lamps are bound to the motion records, not to a guessed camera direction.
 lifts18.label1910=['주차장','주차장','주차장','발렛 라운지','식품관','명품 · 화장품','해외 명품','여성 패션','영패션','남성 · 스포츠','아동 · 완구','식당가','리빙','가전 · 테크','서점 · 취미','하늘 미술관','하늘 미술관','문화홀','직원 시설','사무실','전망 레스토랑','VIP 라운지']
-lifts18.directory1910=['주차장','주차장','주차장','발렛 · 주차장','식품관 · 푸드홀','명품 · 화장품 · 쇼룸','명품 · 시계 · 주얼리','여성 · 슈즈 · 핸드백','캐주얼 · 영패션','남성 · 골프 · 스포츠','아동 · 완구 · 패밀리','식당가 · 하늘 마당','가구 · 침구 · 주방','가전 · 테크','서점 · 취미 · 반려동물','하늘 미술관 · 카페 · 아트숍','하늘 미술관 위층','문화홀 · 문화센터','직원 식당 · 휴게실','사무실','전망 레스토랑','VIP · 전망 레스토랑']
+lifts18.directory1910=['주차장','주차장','주차장','발렛 · 주차장','식품관 · 푸드홀','명품 · 화장품 · 쇼룸','명품 · 시계 · 주얼리','여성 · 슈즈 · 핸드백','캐주얼 · 영패션','남성 · 골프 · 스포츠','아동 · 완구 · 패밀리','식당가 · 하늘 마당','가구 · 침구 · 주방','가전 · 테크','서점 · 취미 · 반려동물','하늘 미술관 · 카페 · 아트숍','하늘 미술관 위층','문화홀 · 문화센터','직원 식당 · 휴게실','사무실','전망 레스토랑','VIP 라운지 · 샴페인 바']
 if(globalThis.ANSsign40){
  // 아래 번호는 B5부터 시작하는 승강기 정류장 표의 순서다.
  const dir=lifts18.directory1910, short=lifts18.label1910
