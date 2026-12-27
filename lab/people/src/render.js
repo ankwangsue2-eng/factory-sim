@@ -65,6 +65,7 @@ function createPose(){
  return function(a,time,out,i,styles){
    if(a.carry6){const r=a.reach6?.k>.01?a.reach6:null,xs=xside6(a),all=!!a.target&&!xs||a.pose===14||a.state==='eat';hold6(a,time,[all||xs<0||!!r&&(r.side<0||!!r.other?.k),all||xs>0||!!a.draw?.phone||!!r&&(r.side>0||!!r.other?.k)])}else a.xs6=0
    if(a.hand7||a.cart7||a.grasp7)grasp7(a,time)
+   if(!a.homeBody38)holdFeet(a)
    rig(a,time,out,i)
    if(a.carry6?.some(q=>q.how==='hand'&&q.side<0))a.draw.tote=!all6(a)
    if(a.bed36)globalThis.Outfit36?.bedPose(a,out,i*ROW)
@@ -77,6 +78,20 @@ function createPose(){
    styles[o+18]=(w.tote?256:0)+(w.phone?512:0)+w.sit*.25+data[10]+2*w.prop+16*data[6]+64*(data[6]===0&&w.variant>.66?(w.variant>.84?2:1):0)
    styles[o+19]=w.glance
  }
+}
+// 마지막 안전줄: 어떤 까닭으로든 ① 발이 다리가 닿는 거리(키의 0.6)를 넘거나 ② 두 발의 가운데가 몸에서 키의 MID6 넘게 벗어나면(두 발이 다 뒤에 남음) 그만큼 끌어옴
+const MID6=.27
+function holdFeet(a){
+ const F=a.foot;if(!F||a.stool||a.wheel36||a.bed36)return
+ const H=a.stature,cx=(F[0].x+F[1].x)/2-a.rx,cy=(F[0].y+F[1].y)/2-a.ry,c=Math.hypot(cx,cy),k=c>MID6*H&&!(a.sit4>.02)&&!a.seat9?1-MID6*H/c:0,m=.6*H
+ for(const f of F){if(k){f.x-=cx*k;f.y-=cy*k}const p=f.x-a.rx,w=f.y-a.ry,e=Math.hypot(p,w);if(e>m){f.x=a.rx+p*m/e;f.y=a.ry+w*m/e}}
+}
+// 그림 자리만 옮길 때는 꼭 이것으로: 몸과 발을 같이 옮김(몸만 옮기면 발이 뒤에 남아 다리가 뻗음)
+function shift6(a,x,y){
+ const dx=x-a.rx,dy=y-a.ry;if(!dx&&!dy)return
+ if(a.foot)for(const f of a.foot){f.x+=dx;f.y+=dy}
+ const q=a.four;if(q){q.sx+=dx;q.tx+=dx;q.sz+=dy;q.tz+=dy}
+ a.rx=x;a.ry=y
 }
 // Contact state lives on the actor, not the visible instanced mesh. Losing a draw slot
 // must never restart a stride. Coordinates are world metres until the IK pass.
@@ -160,8 +175,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
  b.on=v<=0||u>=1;g.on=true;g.h=0
  b.swing=b.on?-1:v;g.swing=-1
  b.h=b.on?0:.0023+ease4(v/.125)*ease4((1-v)/.16)*(.0197+.017*(a.lift||1)*Math.sin(PI*v))
- // 마지막 안전줄: 어떤 까닭으로든 발이 다리가 닿는 거리(키의 0.6)를 넘으면 그만큼 끌어옴. 몸만 가고 다리가 1 m 뻗는 일이 없게
- if(!a.homeBody38)for(const f of F){const p=f.x-a.rx,w=f.y-a.ry,e=Math.hypot(p,w),m=.6*H;if(e>m){f.x=a.rx+p*m/e;f.y=a.ry+w*m/e}}
+ if(!a.homeBody38)holdFeet(a)
  a.phase=(i*.5+.5*u)%1
  if(u>=1){
    b.h=0;q.s=-1;q.next=1-i;q.carry=move?Math.min(.18,q.u-1):0
