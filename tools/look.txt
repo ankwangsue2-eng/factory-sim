@@ -1,2 +1,1 @@
-python3 tools/menu_look.py out 4F@294.12,19.2,-29.2,1.5708,.35,3.2 6F 7F
-python3 tools/menu_look.py out B1 16F 17F 5F
+python3 tools/menu_look.py out 6F; PITCH=1.1 python3 tools/menu_look.py out/위 6F

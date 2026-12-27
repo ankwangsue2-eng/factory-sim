@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""차림표 음식 그림 눈 확인: python3 tools/menu_look.py <나올 폴더> <층> … — 차림표 42 판마다 정면 사진, 읽은 그림 파일, 판·세모·재질 수를 적음. 층@x,y,z,돌림,높이각,크기 면 그 자리도 찍음."""
+"""차림표 음식 그림 눈 확인: python3 tools/menu_look.py <나올 폴더> <층> … — 차림표 42 판마다 정면 사진, 읽은 그림 파일, 판·세모·재질 수를 적음. 층@x,y,z,돌림,높이각,크기 면 그 자리도 찍음. PITCH=1.1 이면 위에서 내려다봄(벽에 가린 판)."""
 import base64,io,json,os,sys
 from PIL import Image
 from playwright.sync_api import sync_playwright
 out=sys.argv[1];os.makedirs(out,exist_ok=True)
 SHOT="q=>{paused=true;finishInertia();armed=false;view=-2;setPose(q);if(lower){for(let i=0;i<2;i++){B5.pose(q);B5.render(b5Time)}}else{dirty=true;draw(0);draw(0)}return R.domElement.toDataURL('image/png')}"
 FIND="""()=>{const L=[],V=THREE.Vector3;let n=0,mats=new Set();const root=B5.C?.scene?.parent||B5.C?.scene||B5.scene;root.traverse(o=>{if(o.name!=='차림표 42')return;n++;mats.add(o.material.uuid);o.updateWorldMatrix(true,false);const p=o.geometry.attributes.position;
- for(let i=0;i<p.count;i+=4){const q=[0,1,2,3].map(j=>new V().fromBufferAttribute(p,i+j).applyMatrix4(o.matrixWorld)),c=q[0].clone().add(q[2]).multiplyScalar(.5),N=q[1].clone().sub(q[0]).cross(q[3].clone().sub(q[0])).normalize();L.push([c.x,c.y,c.z,Math.atan2(N.x,N.z),.35,Math.max(q[0].distanceTo(q[3])*1.5,q[0].distanceTo(q[1])*2.1)])}});return {mesh:n,mats:mats.size,L}}"""
+ for(let i=0;i<p.count;i+=4){const q=[0,1,2,3].map(j=>new V().fromBufferAttribute(p,i+j).applyMatrix4(o.matrixWorld)),c=q[0].clone().add(q[2]).multiplyScalar(.5),N=q[1].clone().sub(q[0]).cross(q[3].clone().sub(q[0])).normalize();L.push([c.x,c.y,c.z,Math.atan2(N.x,N.z),PITCH,Math.max(q[0].distanceTo(q[3])*1.5,q[0].distanceTo(q[1])*2.1)])}});return {mesh:n,mats:mats.size,L}}""".replace('PITCH',os.environ.get('PITCH','.35'))
 with sync_playwright() as w:
   for a in sys.argv[2:]:
     f,_,near=a.partition('@');b=w.chromium.launch(executable_path=os.environ.get('CHROME_EXE') or None,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage'])
