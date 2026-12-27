@@ -1,2 +1,2 @@
-python3 tools/sit_photo.py out 17F,13F,14F 6 60; python3 tools/body_check.py out 17F,13F .3 30
-python3 tools/body_check.py out 14F .3 30; python3 tools/body_check.py out 7F .3 30
+python3 tools/js_look.py 15F '()=>{const L=People6.live,f=L.sim.frames[L.key],A=[...L.sim.active];return {n:A.length,desk:(f.desk15||[]).map(v=>[v.q.slice(0,2).join(),v.only||"",v.owner?.id||0,!!v.reserved38,!!v.courtBusy38,!!v.blockedExit29,f.nav.near(v.q[0],v.q[1],null,.74)?.id||0,v.owner?.state||""].join("|")),sit:A.filter(a=>a.state==="sit").map(a=>[a.id,a.x.toFixed(1),a.y.toFixed(1),a.chair,a.sit4?.toFixed(1)].join()),sealed:!!f.nav.sealed}}' 60; python3 tools/crowd_look.py B1,5F 40; python3 tools/wheel_check.py B1 20
+python3 tools/cart_look.py 5F,6F 32; python3 tools/crowd_look.py 11F,12F,13F 30
