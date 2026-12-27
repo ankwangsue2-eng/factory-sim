@@ -1,4 +1,6 @@
-sh tools/regen_ci.sh B1 B2 B3 1F
-sh tools/regen_ci.sh 2F 3F 4F 5F
-sh tools/regen_ci.sh 6F 7F 8F 9F 10F
-sh tools/regen_ci.sh 11F 12F 13F 14F 15F 16F 17F
+python3 tools/open_seq.py 1F 7F 14F
+Q="&open45=0" python3 tools/open_seq.py 1F 7F 14F
+python3 tools/open_seq.py 7F 1F 5F 7F
+python3 tools/open_seq.py B1 6F B2 2F
+python3 tools/open_seq.py 17F 13F 4F 3F
+python3 tools/open_seq.py 16F 9F 10F 8F
