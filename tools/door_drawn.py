@@ -12,14 +12,16 @@ SCAN=r'''([doors,G])=>{const T=THREE,V=new T.Vector3(),M=new T.Matrix4(),Hh=new 
  const near=(x,z)=>Hh.get(Math.floor(x/3)+','+Math.floor(z/3)),loc=(q,x,z)=>[(x-q.x)*q.u[0]+(z-q.z)*q.u[1],(x-q.x)*q.n[0]+(z-q.z)*q.n[1]]
  const add=(q,pts)=>{let a=9,b=-9,y0=9,y1=-9;for(const p of pts){const y=p[1]-G,[t,n]=loc(q,p[0],p[2]);if(Math.abs(n)>.14||Math.abs(t)>q.w/2+.06)return;a=Math.min(a,t);b=Math.max(b,t);y0=Math.min(y0,y);y1=Math.max(y1,y)}if(y1<.35||y0>1.75||y1-y0<.25&&b-a<.25)return;res[q.i].push([a,b])}
  let skipped=0
- for(const s of window.S7){if(!s.isScene)continue;s.updateMatrixWorld?.(true);const go=o=>{if(!o.visible)return;if(o.isMesh&&o.geometry?.attributes?.position){const g=o.geometry,Pp=g.attributes.position,I=g.index
+ // 지금 층을 그리는 장면만: 층 모형(B5.C.scene·unit 장면)의 맨 위 + 사람 장면('움직이는 문짝'이 든 것). 다른 뿌리(먼 모습·옛 층 사본)는 안 그려지므로 안 봄
+ const top=o=>{while(o?.parent)o=o.parent;return o},roots=new Set([top(B5.C?.scene),top(B5.C?.unit21?.scene),top(globalThis.Unit21?.scene),top(B5.C?.['unit'+parseInt(B5.level)]?.root)].filter(Boolean));for(const s of window.S7){let f=false;s.traverse?.(o=>{if(o.name==='움직이는 문짝')f=true});if(f)roots.add(s)}
+ for(const s of roots){s.updateMatrixWorld?.(true);const go=o=>{if(!o.visible)return;if(o.isMesh&&o.geometry?.attributes?.position&&typeof o.geometry.attributes.position.getX!=='function')skipped++;else if(o.isMesh&&o.geometry?.attributes?.position){const g=o.geometry,Pp=g.attributes.position,I=g.index
     if(o.isInstancedMesh){g.computeBoundingBox();const b=g.boundingBox;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);M.premultiply(o.matrixWorld);const L=near(M.elements[12],M.elements[14]);if(!L)continue;const pts=[];for(let k=0;k<8;k++){V.set(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z).applyMatrix4(M);pts.push([V.x,V.y,V.z])}for(const q of L)add(q,pts)}}
     else if(g.isInstancedBufferGeometry)skipped++
     else{const e=o.matrixWorld.elements,n=Math.min(I?I.count:Pp.count,g.drawRange.start+(g.drawRange.count===Infinity?1e12:g.drawRange.count)),W=k=>{V.fromBufferAttribute(Pp,k).applyMatrix4(o.matrixWorld);return [V.x,V.y,V.z]}
      for(let i=g.drawRange.start;i+2<n;i+=3){const a=I?I.getX(i):i;const x=Pp.getX(a),y=Pp.getY(a),z=Pp.getZ(a),wx=e[0]*x+e[4]*y+e[8]*z+e[12],wz=e[2]*x+e[6]*y+e[10]*z+e[14],L=near(wx,wz);if(!L)continue;const b=I?I.getX(i+1):i+1,c=I?I.getX(i+2):i+2;if(a===b||b===c)continue;const pts=[W(a),W(b),W(c)];for(const q of L)add(q,pts)}}}
    for(const c of o.children)go(c)};go(s)}
  const cov={};for(const q of doors){const lo=-q.w/2+.07,hi=q.w/2-.07,L=res[q.i].map(([a,b])=>[Math.max(lo,a),Math.min(hi,b)]).filter(v=>v[1]>v[0]).sort((a,b)=>a[0]-b[0]);let c=0,e=lo;for(const [a,b] of L){if(b<=e)continue;c+=b-Math.max(a,e);e=b}cov[q.i]=[+(c/(hi-lo)).toFixed(2),res[q.i].length]}
- return {cov,skipped}}'''
+ return {cov,skipped,roots:[...roots].map(r=>(r.name||r.type)+' '+r.children.length)}}'''
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':os.environ['CHROME_EXE']} if os.environ.get('CHROME_EXE') else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   p=b.new_page(viewport={'width':390,'height':600});p.set_default_timeout(400000);p.on('pageerror',lambda e:P('!! JS',str(e)[:200]))
@@ -44,7 +46,7 @@ with sync_playwright() as w:
         if v=='열어도 가림':nb+=1
         rows.append({**{k:q[k] for k in('i','kind','free','slide','pair','w','shows')},'x':round(q['x']-260,2),'y':round(18-q['z'],2),'was':round(was,2),'closed':a,'open':b_,'v':v,'name':(name.get(q['i'],{}).get('name','')+' → '+name.get(q['i'],{}).get('to',''))[:40]})
       bad+=nb;json.dump({'floor':f,'rows':rows,'skipped':c1['skipped']},open(f'{out}/그림문_{f}.json','w'),ensure_ascii=False)
-      P(f'[{f}] 움직이는 문 {len(rows)} · 열어도 가림 {nb} · 닫혀도 안 가림 {sum(r["v"]=="닫혀도 안 가림" for r in rows)} · 못 잰 그림 {c1["skipped"]}')
+      P(f'[{f}] 움직이는 문 {len(rows)} · 열어도 가림 {nb} · 닫혀도 안 가림 {sum(r["v"]=="닫혀도 안 가림" for r in rows)} · 못 잰 그림 {c1["skipped"]} · 본 장면 {c1["roots"]}')
       for r in rows:
         if r['v']!='합격':P('   ',r['v'],r['i'],r['kind']+('(미는)' if r['free'] else '')+('(미닫)' if r['slide'] else ''),'짝',r['pair'],'폭',r['w'],'이음',r['shows'],f'가림 닫힘 {r["closed"]} → 열림 {r["open"]}',f'({r["x"]},{r["y"]})',r['name'])
     except Exception as e:P(f,'오류',str(e)[:300]);bad+=1
