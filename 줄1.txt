@@ -1,0 +1,46 @@
+1F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+[B1] 움직이는 문 4 · 열어도 가림 2 · 닫혀도 안 가림 1 · 못 잰 그림 5
+    열어도 가림 36 card 짝 2 폭 1.8 이음 0 가림 닫힘 0 → 열림 0.5 (40,62) card 직원 카드문 1.8 → 손님 길
+    닫혀도 안 가림 59 slide 짝 1 폭 1 이음 0 가림 닫힘 0 → 열림 0 (26.25,-0.2) auto 자동 미닫이문 1.0 → 손님 길
+    열어도 가림 120 card 짝 2 폭 1.8 이음 0 가림 닫힘 0 → 열림 0.5 (40,65.6) card 직원 카드문 1.8 → 손님 길
+[2F] 움직이는 문 6 · 열어도 가림 4 · 닫혀도 안 가림 0 · 못 잰 그림 7
+    열어도 가림 50 card 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (68.25,62.6) card card → 
+    열어도 가림 53 card 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (11.75,62.6) card card → 
+    열어도 가림 56 slide 짝 1 폭 1.8 이음 0 가림 닫힘 1 → 열림 1 (19.3,8.13) auto 자동 미닫이 2F-36 → 
+    열어도 가림 65 card 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (8.5,65.6) card card → 
+3F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+4F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+5F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+6F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+7F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+불합격

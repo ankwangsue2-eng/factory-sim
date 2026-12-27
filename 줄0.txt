@@ -1,0 +1,74 @@
+[15F] 움직이는 문 18 · 열어도 가림 16 · 닫혀도 안 가림 0 · 못 잰 그림 2
+    열어도 가림 21 swing(미는) 짝 2 폭 1.8 이음 0 가림 닫힘 0.99 → 열림 0.99 (64.4,55.7) card card → 
+    열어도 가림 22 swing(미는) 짝 2 폭 1.8 이음 0 가림 닫힘 0.99 → 열림 0.99 (66.5,63.8) card card → 
+    열어도 가림 23 swing(미는) 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (71.55,65.6) card card → 
+    열어도 가림 25 swing(미는) 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (8.47,65.6) card card → 
+    열어도 가림 26 swing(미는) 짝 2 폭 1.8 이음 0 가림 닫힘 0.99 → 열림 0.99 (13.5,63.8) card card → 
+    열어도 가림 27 swing(미는) 짝 1 폭 1.12 이음 0 가림 닫힘 1 → 열림 1 (15.94,60.3) card card → 
+    열어도 가림 29 swing(미는) 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (8.5,62.9) card card → 
+    열어도 가림 31 swing(미는) 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (71.5,62.9) card card → 
+    열어도 가림 33 swing(미는) 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (36.4,71.65) staff staff → 
+    열어도 가림 34 swing(미는) 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (37.65,72.65) staff staff → 
+    열어도 가림 35 swing(미는) 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (45.9,72.65) staff staff → 
+    열어도 가림 36 swing(미는) 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (50.1,71.65) staff staff → 
+    열어도 가림 37 swing(미는) 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (32.8,69.95) staff staff → 
+    열어도 가림 38 swing(미는) 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (37.4,69.95) staff staff → 
+    열어도 가림 40 swing(미는) 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (45.85,69.95) staff staff → 
+    열어도 가림 41 swing(미는) 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (47,69.95) staff staff → 
+[11F] 움직이는 문 20 · 열어도 가림 7 · 닫혀도 안 가림 0 · 못 잰 그림 27
+    열어도 가림 26 slide 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (68,33.85) slide slide → 
+    열어도 가림 29 slide 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (12,33.85) slide slide → 
+    열어도 가림 42 card 짝 1 폭 1 이음 -1 가림 닫힘 1 → 열림 1 (72,61.55) card card → 
+    열어도 가림 45 slide 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (12,34.95) slide slide → 
+    열어도 가림 47 slide 짝 1 폭 0.9 이음 0 가림 닫힘 1 → 열림 1 (68,34.95) slide slide → 
+    열어도 가림 58 slide 짝 1 폭 1.46 이음 1 가림 닫힘 1 → 열림 1 (32.5,63.85) 유리 자동 미닫이문 1.46 · 11F-아치 다리-서 → 
+    열어도 가림 59 slide 짝 1 폭 1.46 이음 0 가림 닫힘 1 → 열림 1 (47.5,63.85) 유리 자동 미닫이문 1.46 · 11F-아치 다리-동 → 
+12F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+13F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+14F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+16F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+17F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+8F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+9F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+10F 오류 Page.evaluate: TypeError: Pp.getX is not a function
+    at go (eval at evaluate (:377:30), <anonymous>:10:79)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at go (eval at evaluate (:377:30), <anonymous>:11:30)
+    at eval (eval at evaluate (:377:30), <anonymous>:11:37)
+    at Utility
+불합격
