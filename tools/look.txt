@@ -1,2 +1,1 @@
 python3 tools/body_check.py out 8F,16F,5F .3 30
-python3 tools/body_check.py out 7F,9F .3 30
