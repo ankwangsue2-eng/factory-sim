@@ -168,11 +168,14 @@ function table(g,e){
   const front=kind==='bistro'?-.829:kind==='bench'?0:f===4?-.547:0
   const sx=kind==='cafe'&&f!==4?s*(f===7?.594:.511):0
   const sy=f===7?.409:kind==='bistro'?.482:.474
-  const dest=p(s*.89,kind==='bistro'?1.03:.74,.421)
+  // 8층 파라솔 수납함: 바깥쪽(난간 쪽)에 두면 맨 끝 두 조의 상자가 휜 중정 유리를 13 cm 뚫음 → 네 조 모두 가운데 쪽으로(12/27)
+  const dest=p(kind==='bistro'?-s*.89:s*.89,kind==='bistro'?1.03:.74,.421)
   const pos=V(p(sx,front,sy),dest,take)
   pos[1]+=.49*sin(PI*take)
-  g.box(pos,.422,.053,.411,f===5?0x789577:0xb77955)
+  // 12/27 눈검사: 6층 분홍 의자 위에 주황 네모, 바닥에 민 갈색 네모로 보였음(비 올 때 걷어 넣는 방석과 수납함) → 방석은 그 층 의자 방석 색, 수납함은 뚜껑 테·손잡이를 그려 상자로 읽히게
+  g.box(pos,.422,.053,.411,f===5?0x789577:f===6?0xd99aa0:0xb77955)
   g.box(up(dest,-.215),.48,.365,.46,0x806149)
+  g.box(up(dest,-.022),.5,.022,.48,0xa58462);g.box(up(dest,-.008),.2,.012,.045,0x4a3a2e)
  }
 }
 function shelterSnow(g,s){

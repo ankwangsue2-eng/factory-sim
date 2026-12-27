@@ -76,7 +76,7 @@ function regroup(q,parts,counts,g,pal,fine){ // q = 풀어 놓은 한 종, g = �
  const all=shell.slice();for(let p=0;p<10;p++)for(let i=0;i<rest[p].length;i+=TRI*2){all.push(plan.length,p);plan.push(rest[p].slice(i,i+TRI*2))}
  // 반 점보다 작은 조각을 뺀 벌들(fine.bin): 같은 꼭짓점, 세모 차례만 다름. 부위마다 32개씩
  const F=[];let tiles=plan.length;if(fine)for(const L of fine.l){if(typeof L==='number'){F.push(L<0?null:F[L]);continue}const by=Array.from({length:10},()=>[]);for(const [k,c,a]of L)for(let i=0;i<a.length;i+=3)by[parts[k]].push([fine.w[k],a[i],a[i+1],a[i+2],c]);const f={list:[],tri:0,cut:[]};by.forEach((T,p)=>{f.tri+=T.length;for(let i=0;i<T.length;i+=TRI){f.list.push(tiles++,p);f.cut.push(T.slice(i,i+TRI))}});F.push(f)}
- const out=new Uint32Array(tiles*CORN*2);new Set(F).forEach(f=>f?.cut.forEach((T,i)=>T.forEach(([w,a,b,e,c],k)=>{const d=(f.list[i*2]*CORN+k*3)*2,v=[a,b,e];let n=null;if(c)n=outer(...P(w[a*2],w[a*2+1]));for(let j=0;j<3;j++){out[d+j*2]=w[v[j]*2];const x=w[v[j]*2+1];out[d+j*2+1]=n?((x&8191|oct(n)|c<<29)>>>0):x}})))
+ const out=new Uint32Array(tiles*CORN*2);new Set(F).forEach(f=>f?.cut.forEach((T,i)=>T.forEach(([w,a,b,e,c],k)=>{const d=(f.list[i*2]*CORN+k*3)*2,v=[a,b,e];const ink=w[e*2]>>>24<<24;let n=null;if(c)n=outer(...P(w[a*2],w[a*2+1]));for(let j=0;j<3;j++){out[d+j*2]=(w[v[j]*2]&0xffffff|ink)>>>0;/* 색 번호는 셋 다 마지막 꼭짓점 것으로: 색이 다른 꼭짓점이 섞인 세모가 회색으로 번지던 얼룩(12/27) */const x=w[v[j]*2+1];out[d+j*2+1]=n?((x&8191|oct(n)|c<<29)>>>0):x}})))
  plan.forEach((L,i)=>{for(let k=0;k<L.length;k+=2){const o=cor(L[k]),d=(i*CORN+k/2*3)*2,c=L[k+1];let n=null;if(c){const p=P(q.out[o],q.out[o+1]);n=outer(...p)}
   for(let e=0;e<6;e++)out[d+e]=q.out[o+e];if(n)for(let e=1;e<6;e+=2)out[d+e]=(out[d+e]&8191|oct(n)|c<<29)>>>0}})
  for(const f of F)if(f)f.cut=null
@@ -123,8 +123,9 @@ async function loadAll37(){
    let l=memo.get(key);if(!l){l=[];l.tri=0;for(let i=0;i<r.size.length;i++)if(r.mask(i,bit)){l.push(i+r.m0,r.shell[i*2+1]);l.tri+=r.size[i]}memo.set(key,l)}return l}
   // 닫힌 차가 화면에서 1 m = px 점(CSS)일 때 쓸 벌. 겉모양 오차가 기기 점의 반보다 작은 것만, 없으면 null(온 모양)
   const err=fb?.h.err||[0];if(fb){const t=uni.types.value;fb.h.cars.forEach((c,i)=>c.back.forEach((b,l)=>t.image.data.set(b,(i*12+9+l)*4)));t.needsUpdate=true}
-  // 차 전용 스위치: 몸·유리 얼룩을 다 확인할 때까지 기본 끔(온 모양). 켜 보기 &carfine=1 또는 globalThis.CarFine=true
-  const pick=(type,px)=>{let l=globalThis.Fine45&&(globalThis.CarFine??/[?&]carfine=1/.test(location.search))?Fine45.level(err,px):0;while(l>0&&!fine[type]?.[l-1])l--;return l?fine[type][l-1]:null}
+  // 차 전용 스위치: 끄기 &carfine=0 또는 globalThis.CarFine=false
+  const FAR1=new Set(['qm6','rexton']) // 가장 가벼운 벌에서 뒤 유리 둘레가 까만 점으로 뭉치는 두 차: 한 단계 고운 벌까지만(tools/car_dark.py 로 잼)
+  const pick=(type,px)=>{let l=globalThis.Fine45&&(globalThis.CarFine??!/[?&]carfine=0/.test(location.search))?Fine45.level(err,px):0;if(l>1&&FAR1.has(head.cars[type].key))l=1;while(l>0&&!fine[type]?.[l-1])l--;return l?fine[type][l-1]:null}
   return {near,tris,fine,err,pick,view:hide&&!/[?&]carhide=0/.test(location.search)?view:()=>null,tex:sheet({out,rows})}
 }
 
@@ -1107,7 +1108,7 @@ function folks(D,cars,rr,floor38){
  const tall=x=>sex.filter(k=>M[k].sex===x&&M[k].h>=156),kids=sex.filter(k=>M[k].h<150),kin=sex.filter(k=>M[k].h>=150&&M[k].h<163)
  function who(car,seat){const r=K.rng32(car*31+7),boy=r()<.58,A=tall('M'),B=tall('F'),m=A[floor(r()*A.length)],f=B[floor(r()*B.length)],k=floor(r()*97);if(seat<2)return (seat===0)===boy?m:f;return seat===2&&kids.length?kids[k%kids.length]:kin.length?kin[(k+seat)%kin.length]:f}
  const CREW=['','valet','parking']
- function make(id,car,seat,crew=0){const r=K.rng32(id*7919),a={id:id%60000,crew,role:'guest',state:'approach',pose:10,blend:1,handover:0,walk:0,chair:-1,exitChair:-1};K.dress(a,'guest','A',r)
+ function make(id,car,seat,crew=0){const r=K.rng32(id*7919),a=K.actor46({id:id%60000,crew,role:'guest',state:'approach',pose:10,blend:1,handover:0,walk:0,chair:-1,exitChair:-1});K.dress(a,'guest','A',r)
   if(sex.length){a.body26=who(car,seat);a.face6=sex.indexOf(a.body26);a.stature=M[a.body26].sex==='M'?.965+.105*r():.895+.095*r()}
   const own=!crew&&trips.body(car,seat);if(own&&M[own.body]){a.body26=own.body;a.face6=Math.max(0,sex.indexOf(own.body));if(own.stature)a.stature=own.stature}
   if(M[CREW[crew]]){a.body26=CREW[crew];a.face6=0;a.stature=.985+.05*r()}

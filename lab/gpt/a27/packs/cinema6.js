@@ -349,7 +349,7 @@ function fittings(T,n){
  const material=new T.MeshLambertMaterial({vertexColors:true})
  function place(key,M,j,m,a,ground=0,rest,actor39){
   let part=parts.get(key)
-  if(!part){part=new T.InstancedMesh(geometry(key),material,n);part.count=0;part.frustumCulled=false;parts.set(key,part);root.add(part)}
+  if(!part){part=new T.InstancedMesh(geometry(key),material,n);part.count=0;part.name='영화관 · 손에 든 것'/* 이름 없는 묶음은 Mesh45(kw/fl-1227)가 줄여서 팝콘 알이 사라지고 빨간 통만 남음 */;part.frustumCulled=false;parts.set(key,part);root.add(part)}
   if(key==='glasses37'){
    const i=j*288+24
    const H=rest.stature||1
@@ -375,7 +375,7 @@ const visitor=r=>r.washroom==='F'?['guest_01','guest_03','guest_05','guest_09'][
 const models=[...patrons,'brand','cinema','clean','desk','tech','office']
 const staffModel={cleaner:'clean',seller:'cinema',usher:'desk',keeper:'tech',barista:'cinema'}
 function actor(K,o){
- const role=o.r.role,id=o.id+80000,a={id}
+ const role=o.r.role,id=o.id+80000,a=K.actor46({id})
  K.dress(a,role==='guest'?'guest':'server','B',rnd(id*87263))
  const body6=staffModel[role]||visitor(o.r)
  return Object.assign(a,{stature:1,build:1,role:role==='guest'?'guest':'staff',body6,hand6:[0,0,0,0],due:Infinity,side:1,hasBag:false,waitPose6:0,state:'idle',pose:10,blend:1})
@@ -383,7 +383,7 @@ function actor(K,o){
 function direct(a,o,t,ground,px){
  const {x,y,h,yaw,k,item,u,sit}=o,w=o.speed>0&&k!=='ride'&&k!=='sit'&&k!=='stand',sw=sin(PI*u),b=o.r.role,staff=b!=='guest'
  a.a=a.ra=yaw;a.x=a.rx=260+x;a.y=a.ry=18-y;a.lift6=h-ground;a.screenHeight=px
- a.walk=w?min(1,o.speed/.91):0;a.speed=o.speed;a.sit4=sit||0;a.seatH=o.seatH||.45
+ a.ride26=k==='ride';a.walk=w?min(1,o.speed/.91):0;a.speed=o.speed;a.sit4=sit||0;a.seatH=o.seatH||.45
  a.phase=(o.walk/1.225)%1;a.pose=sit>.1?11:({order:13,scan:13,receive:12,collect:12,sweep:17,serve:17,guide:15,wash:17,photo:19,lean:19,drop:12})[k]||10
  a.waitPose6=0;a.state=k==='whisper'||k==='laugh'?'chat':staff?'duty':sit>.1||item||k==='photo'?'center':'view'
  a.blend=1
@@ -418,6 +418,7 @@ function direct(a,o,t,ground,px){
   const v=k==='wash'?.895:1.092
   put(0,-.213,v,.39+.12*sin(t*2.84),.22,-.21,1)
  }
+ if((k==='serve'||k==='order')&&!a.assets.length){a.pose=10;hands[0]=null} // 든 것이 없으면 팔을 내림(5층 카페 직원이 빈손으로 두 팔 뻗고 있었음, 12/27)
  a.speech6={lift:0,intensity:0,bye:0,nod:k==='lean'?.49*sw:k==='wave'?(o.level===4?-.35:.41)*sw:k==='laugh'?.13*sin(t*13):k==='buzz'?.41*sw:k==='water'?.29*sw:0}
  if(!a.speech6.nod)a.speech6=null
  a.attention={aim:k==='whisper'?.14*sw:0,desired:0,pitch:k==='phone'?.48:k==='watch'?-.084:k==='sip'?.035:0,shoulder:0,kind:'path'}
@@ -441,7 +442,7 @@ function makeView(T,K,world,level,batch=null,ground=0){
  const sun=new T.DirectionalLight(0xffefdc,.72);sun.position.set(-2,5,3);scene.add(sun)
  const own=!batch
  if(own){
-  K.setup(true,0)
+  K.setup(true,ground) // 12/27: 전에는 0 을 넣고 사람 높이를 통째로 lift6 에 실었음 → 그 층 매장 사람 엔진이 같이 쓰는 값을 층 바닥으로 바꾸면 마당 사람이 그만큼 뜨고, 거꾸로 이쪽이 늦으면 매장 사람이 0 으로 가라앉음. 이제 층 바닥 그대로 넣어 누가 먼저든 같은 값
   batch=K.staffBatch(T,{only:models,max:80,guestTint:false,budget:100000,tex:512,near:id=>new Promise((ok,no)=>{
    const e=document.createElement('script'),url='people-near-'+id+'.js'
    e.src='packs/'+url+'?'+(G.PACKV?.[url]||'');e.onload=()=>{e.remove();ok()};e.onerror=()=>{e.remove();no(Error(url))};document.head.append(e)
@@ -468,6 +469,8 @@ function makeView(T,K,world,level,batch=null,ground=0){
      a.body6=p.body6;a.wear6=p.wear6||null;a.stature=p.stature||1;a.build=p.build||1
     }
    }
+   // ground6: 사람 엔진이 같이 쓰는 바닥 값(GROUND6)을 누가 바꾸든 이 사람은 ground + lift6 = o.h 에 그려짐(장부 20). direct 는 stage362 도 다른 뜻(층 바닥 기준 높이)으로 쓰므로 여기서만 붙임
+   a.ground6=ground
    draw.push(direct(a,o,t,ground,px))
   }
   function finish(n,l){
@@ -520,7 +523,7 @@ function reserved(plan,f,scene,now=125){
  const lanes=[]
  for(const r of scene.people)for(const b of r.steps){
   const [x,y,h]=b.p,dx=b.q[0]-x,dy=b.q[1]-y
-  if(abs(h-plan.ground)<1.42&&b.k!=='ride')lanes.push([x,y,dx,dy,1/(dx*dx+dy*dy||1)])
+  if(abs(h-plan.ground)<1.42&&b.k!=='ride'&&b.k!=='stepoff')lanes.push([x,y,dx,dy,1/(dx*dx+dy*dy||1)])
  }
  function free([X,Z]){
   if(cin?X>304.8&&X<313&&Z<9.42&&Z>5.3:!F.outing&&X>282&&X<318&&Z<8&&Z>-42)return false // 8층 하늘 마당·쉼터(F.outing)는 매장 손님도 걸어가 앉음: 마당 사람 길에서 0.93 m 안만 뺌
@@ -825,7 +828,7 @@ function install(){
     if(b>=0){a.x=a.px=a.rx=n.X[b];a.y=a.py=a.ry=n.Y[b];a.field=null;n.insert(a)}
    }}
   const live=G.People6?.live,batch=live?.batch?.models?live.batch:null
-  view=makeView(T,K,w,i,batch,batch?G.PEOPLE_FLOOR[key].ground:0)
+  view=makeView(T,K,w,i,batch,G.PEOPLE_FLOOR?.[key]?.ground||0)
   unDoor=G.AutoDoor26?.people?.(()=>items);tick(0)
  }
  L.outside=function(...args){leave();return old.outside?.apply(L,args)}

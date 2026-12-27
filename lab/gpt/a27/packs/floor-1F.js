@@ -907,7 +907,7 @@ vec3 wall24(float room,vec2 uv){
     return
    }
    if(low26&&/^영화관 EV C/.test(n)){lobbyLift26(n,dims);return}
-   poly([path],baseH-.016,k==='esc'||k==='ev'?'#333639':'#8a8274',8)
+   poly([path],baseH-.016,k==='esc'?'#333639':k==='ev'?'#f0e4d2':'#e2d8c6'/* 통로 바닥은 그늘 셈으로 0.4배 어두워짐: 새까만 네모로 보여 밝은 돌로(12/27) */,8)
    if(k==='stair'){
     const horizontal=l>w,H=horizontal?l:w,W=horizontal?w:l
     frame((x+X)/2,(Y+y)/2,horizontal?1:0,horizontal?0:-1,baseH)
@@ -1121,11 +1121,11 @@ vec3 wall24(float room,vec2 uv){
 
  // foyer.js, buildEntry. Preserve the two pavement levels, nosing, stone joints and inlay.
  area('1910-main-step',[30,-21,50,-12],()=>{
-  frame(40,-15.25);box(0,0,-.22,20,6.5,.22,'#3c3a38')
-  box(0,4.5,-.26,20,2.5,.11,'#343538')
+  frame(40,-15.25);box(0,0,-.22,20,6.5,.22,'#8a8378')
+  box(0,4.5,-.26,20,2.5,.11,'#6f6a61')
   box(0,3.23,-.15,20,.18,.153,'#827b72')
-  for(let i=-9;i<10;i++)flat(i,0,.004,.012,6.45,'#242426')
-  for(let i=0;i<8;i++)flat(0,-3+i*.8,.003,19.96,.012,'#252627')
+  for(let i=-9;i<10;i++)flat(i,0,.004,.012,6.45,'#5f5a52')
+  for(let i=0;i<8;i++)flat(0,-3+i*.8,.003,19.96,.012,'#5f5a52')
  },'ground',0,-.26,.013)
  area('1910-entrance',[34.95,-14.14,45.05,-11.77],()=>{
   frame(40,-12)
@@ -3838,14 +3838,16 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  if(!low26)for(let k of ['pointerdown','pointerup'])R.domElement.addEventListener(k,tap)
+ // 자동문·회전문: 층 안만 다시 고름. 바깥까지 매 장 다시 그리게 하던 것(옆에 사람이 서 있기만 해도)이 1층이 느린 가장 큰 까닭이었음(12/27)
+ const wake46=()=>{const f=globalThis.B5?.inner46;if(f)f();else dirty=true}
  function animate(){
   let t=performance.now(),delta=min(.08,(t-lastMove)/1000);lastMove=t
   const near26=window.AutoDoor26?.list()
   for(let d of leaves){
    if(d.rrHold33!=null){d.goal=d.rrHold33;d.until=null;if(d.open!==d.goal)d.setOpen(d.goal);continue}
-   if(near26?.length&&d.auto&&d.push&&window.AutoDoor26.near(d,near26)){d.goal=1;d.until=t+800;dirty=true}
+   if(near26?.length&&d.auto&&d.push&&window.AutoDoor26.near(d,near26)){d.goal=1;d.until=t+800;wake46()}
    if(d.goal&&d.until&&t>d.until){d.goal=0;d.until=null}
-   if(d.open!==d.goal){d.open+=Math.sign(d.goal-d.open)*min(abs(d.goal-d.open),delta*2.2);doorStamp++;dirty=true}
+   if(d.open!==d.goal){d.open+=Math.sign(d.goal-d.open)*min(abs(d.goal-d.open),delta*2.2);doorStamp++;wake46()}
   }
  }
  const dynamicKeys=new Set(['cap','wall','glass','hinge'])

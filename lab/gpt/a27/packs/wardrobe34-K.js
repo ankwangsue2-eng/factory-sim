@@ -166,7 +166,7 @@ function tailor(){
   // Hollow lining. The base and visor wrap the hair instead of closing through the head.
   if(j===2&&rows[0][1]>.075){
    const visor=rows[0][4]>.09
-   if(visor)for(const row of loops)for(const p of row)p[2]=.125+(p[2]-.048)*.56
+   if(visor)for(const row of loops)for(const p of row)p[2]=.106+(p[2]-.048)*.72/* 챙이 띠에서 떨어져 뜨지 않게 안으로 물림 */
    else{
     const inner=loops.slice().reverse().map(r=>r.map(([x,y,z])=>{
      const u=Math.max(.01,Math.hypot(x,z)),shrink=1-Math.min(.08,.0028/u)
@@ -227,14 +227,17 @@ function extras(row,ctx){
    lathe(2,c,[h(1.591,.102,.119),h(1.66,.106,.124),h(1.68,.119,.138),h(1.728,.12,.14),h(1.746,.098,.117)],32,'',1,null,(p,u,v,i)=>{let f=i>1?1+.024*cos(14*Math.atan2(u,v)):1;return [p[0]*f,p[1],p[2]*f]},true)
    lathe(2,v,[h(1.644,.107,.126),h(1.65,.107,.126)],26)
   }else if(k==='band'){
-   lathe(2,c,[h(1.589,.104,.12),h(1.63,.106,.128),h(1.644,.102,.125)],26)
-   oval(2,t,.08,1.627,-.083,.028,.016,.022)
+   // 미화 모자: 위가 뚫린 띠였던 것(광수 27일 지적)을 꼭대기까지 덮는 작업모로. 띠·짧은 챙·뒤 여밈
+   lathe(2,c,[h(1.6,.103,.121),h(1.64,.109,.13),h(1.676,.107,.129),h(1.708,.092,.113),h(1.73,.062,.078),h(1.741,.026,.033)],22,'',1,null,null,true)
+   lathe(2,v,[h(1.592,.106,.125),h(1.612,.11,.131)],22)
+   lathe(2,v,[h(1.594,.094,.058,.112),h(1.601,.098,.059,.112)],18,'',.86,null,p=>[p[0],p[1]+.13*(.18-p[2]),p[2]])
+   box(2,t,0,1.65,.128,.036,.02,.008)
   }else if(k==='beret'){
    lathe(2,c,[h(1.61,.1,.118),h(1.632,.117,.128),h(1.669,.13,.14),h(1.705,.105,.11),h(1.729,.017,.018)],24,'',1,null,p=>[p[0]+.024*(p[1]-1.62-y)*9,p[1]-.19*p[0],p[2]])
    oval(2,v,.024,1.73+y,0,.012,.012,.012)
   }else{
    const knit=k==='pom'||k==='knit',uniform=k==='guard'||k==='pilot',sun=k==='sun'||k==='bucket'
-   lathe(2,c,[h(1.598,.101,.119),h(1.622,.108,.128),h(1.661,uniform?.119:.1,.125),h(1.69,uniform?.114:.081,uniform?.132:.097),h(knit?1.753:1.723,uniform?.106:.025,uniform?.124:.034)],24)
+   lathe(2,c,[h(1.598,.101,.119),h(1.622,.108,.128),h(1.661,uniform?.119:.1,.125),h(1.69,uniform?.114:.081,uniform?.132:.097),h(knit?1.753:1.723,uniform?.106:.025,uniform?.124:.034),...(uniform?[h(1.733,.076,.09),h(1.737,.03,.036)]:[])],24,'',1,null,null,uniform/* 보안·발렛 정모도 꼭대기를 막음 */)
    lathe(2,knit?v:uniform?ink:c,[h(1.596,.107,.127),h(1.604,.111,.132),h(knit?1.645:1.625,.11,.13)],24)
    if(sun)lathe(2,c,[h(1.565,.161,.183),h(1.573,.163,.185),h(1.607,.107,.128)],28)
    if(!knit&&!sun)lathe(2,uniform?ink:v,[h(1.585,.099,.065,.113),h(1.593,.104,.066,.113)],22,'',.86,null,p=>[p[0],p[1]+.13*(.18-p[2]),p[2]])

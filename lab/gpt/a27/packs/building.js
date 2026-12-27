@@ -2089,7 +2089,9 @@ function gallery198(acc){
   const z=D.levels[f-1]
   block(40,63.7,z-.32,15,3.4,.32,oak)
   for(const y of [62.078,65.322])rail([[32.5,y],[47.5,y]],z)
-  for(let i=1;i<12;i++)block(32.5+1.25*i,63.7,z,.014,3.15,.01,edge)
+  // 12/27 장부 19: 줄눈이 1.4~1.9 cm 라 아래층 보기(8층에서 9층 다리 윗면)에서는 화면 한 점보다 가늘어 띄엄띄엄 사라지고 넓은 민무늬 띠로 보였음 → 층 모형의 다리 바닥처럼 4 cm, 길이 방향 줄눈 두 줄 더함
+  for(let i=1;i<12;i++)block(32.5+1.25*i,63.7,z,.04,3.15,.01,edge)
+  for(const y of [63.1,64.3])block(40,y,z,15,.04,.01,edge)
  }
  const bow=[[37.17,28.5],[37.35,28.91],[37.59,29.29],[37.88,29.62],[38.21,29.91],[38.59,30.15],[38.99,30.32],[39.56,30.47],[40,30.5],[40.44,30.47],[41.01,30.32],[41.41,30.15],[41.79,29.91],[42.12,29.62],[42.41,29.29],[42.65,28.91],[42.83,28.5]]
  const row=[[20,28.5],...bow,[60,28.5]]
@@ -2109,7 +2111,8 @@ function gallery198(acc){
  }
  rail([[20,23.58],[60,23.58]],38.9)
  rail(row.map(([x,y])=>[x,y-.08]),38.9)
- for(let i=1;i<32;i++)block(20+i*1.25,26,38.9,.019,4.76,.01,edge)
+ for(let i=1;i<32;i++)block(20+i*1.25,26,38.9,.04,4.76,.01,edge)
+ for(const y of [25.6,26.8])block(40,y,38.9,40,.04,.01,edge) // 층 모형(9층 보기)에서 가운데 깔개 양 끝 줄 자리
  for(const p of [...entryPorts.filter(p=>p.lo===38.9),...archPorts198]){
   const {x,lo,hi,w,nx}=p,y=-p.z,h=hi-lo
   // Carry the landing through to the corridor behind the cut. The
@@ -7766,12 +7769,13 @@ window.Showroom199=(function(T){
       lettering(fascia,'B13 · rear','LAMBORGHINI',299.73,2.636,-47.84,.246,4.42,PI,'#EACD8D')
     }
     // Backlit relief mounted on the lounge wall, with a blackened bronze reveal.
-    B(300,1.77,-40.19,5.14,3.534,.083,'#151719',0,.296,.585,3)
-    for(const x of [297.42,302.58]){
+    // 1층 보기에서는 1층 묶음(1910-reveal)이 같은 자리에 벽 높이에 맞춰 그림 → 여기 것은 밖 보기만(두 번 겹쳐 벽 윗선이 톱니로 깨졌음, 12/27)
+    if(outside)B(300,1.77,-40.19,5.14,3.534,.083,'#151719',0,.296,.585,3)
+    if(outside)for(const x of [297.42,302.58]){
       B(x,1.78,-40.219,.045,3.483,.07,'#9C784B',0,.32,.6)
       B(x+(x>300?-.039:.039),1.78,-40.257,.016,3.441,.009,'#FFDC95',0,.32,.3,1)
     }
-    for(const y of [.16,3.43])B(300,y,-40.242,5.026,.02,.04,'#AB9060',0,.32,.64)
+    if(outside)for(const y of [.16,3.43])B(300,y,-40.242,5.026,.02,.04,'#AB9060',0,.32,.64)
     relief(root,[[300,1.74,-40.253,PI,1.95]],'reception wall',badges,dark)
     // Gold reveals sit on the room side of the two 1.25 m sliding pockets.
     // The gap between the fixed jambs remains 5 m even with the plinths lit.
