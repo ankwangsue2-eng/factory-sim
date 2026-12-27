@@ -4445,7 +4445,7 @@ function floorPacks26(key){/* 층에 들어갈 때 여는 묶음 목록(차례 �
 function floorExtras26(key){
  const {rr33}=floorPacks26(key),list=[]
  if(rr33)list.push('restroom33/'+key+'.json')
- if(window.ANS37.on('moments17')&&PEOPLE26.has(key)&&(key==='B2'||key.endsWith('F'))){list.push('moments17-'+key);if(/^[1-7]F$/.test(key))list.push('moments17-'+key+'-b')}
+ if(window.ANS37.on('moments17')&&PEOPLE26.has(key)&&(key==='B1'||key==='B2'||key.endsWith('F'))){list.push('moments17-'+key);if(/^[1-7]F$/.test(key))list.push('moments17-'+key+'-b')}
  return list
 }
 // 미리 받기(Loader18.fetchAhead): 그 층을 누르면 열 파일을 브라우저 보관함에 받아만 둠
@@ -4517,7 +4517,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    if(key==='B1')globalThis.ANSMarket21?.way41b?.(window.PEOPLE_FLOOR?.B1)
    if(rr33)await Restroom33.load(key,'packs/restroom33/'+key+'.json?v='+packV26('restroom33/'+key+'.json'))
    if(cinema)window.Shops26?.way41f?.open(key,window.sectionFloors12?.[parseInt(key)-1],window.PEOPLE_FLOOR?.[key])
-   if(window.ANS37.on('moments17')&&PEOPLE26.has(key)&&(key==='B2'||key.endsWith('F'))){
+   if(window.ANS37.on('moments17')&&PEOPLE26.has(key)&&(key==='B1'||key==='B2'||key.endsWith('F'))){
     if(!floorPack.includes('moments17-'+key))await Loader18.load('moments17-'+key)
     if(/^[1-7]F$/.test(key))await Loader18.load('moments17-'+key+'-b')
    }

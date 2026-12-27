@@ -905,6 +905,7 @@ function director17(key,rows){
    prior=t
    const busy=list.reduce((n,a)=>n+(occupiedCue17(a)?1:0),0),limit=Math.max(0,6-busy)
    for(const [a,m] of live){
+    if(!m.follow&&m.c.okB1&&!m.c.okB1(a,m.found.point,m.c,m.peer,true)){clear(a,t);continue}
     if(t>=m.start+m.length&&!m.follow)stats.completed[m.c.rank-1]++
     if(t>=m.start+m.length||blocked17(a)||(!m.follow&&(occupied17(a,m.c)||!apparel38(a,m.c)))||!list.includes(a)||m.sit!==(a.sit4>.45)||m.peer&&pairDist(a,m.peer)>12.96||
        pairDist(a,m.origin)>(m.walk?10:2.4)||m.c.style==='swing'&&(a.goal||swingExtent17(a)<m.arc||list.some(b=>a!==b&&pairDist(a,b)<1.44))||live.size>limit)clear(a,t)
@@ -918,6 +919,8 @@ function director17(key,rows){
        for(const [c,L]of cell){
          if(taken.has(c.rank)||!accepts17(a,c))continue
          const found=near17(a,L,c.r);if(!found)continue
+         if(c.okB1&&!c.okB1(a,found.point,c,null,false))continue
+         if(c.okB1&&!c.local)found.yaw=a.ra
          const relative=abs(angle(found.yaw-a.ra)),w=c.mode.includes('W')
          if(occupied17(a,c))continue
          if(c.style==='swing'&&(list.some(b=>a!==b&&pairDist(a,b)<1.44)||!swingExtent17(a)))continue
@@ -949,6 +952,7 @@ function director17(key,rows){
            }
            if(c.style==='child'&&(!junior17(v)||v.sit4>.3||d>2.25))continue
            if(c.style==='share'&&v.sit4<.7)continue
+           if(c.okB1&&!c.okB1(a,found.point,c,v,false))continue
            const vCost=d-(a.party29&&a.party29===v.party29?4:0)
            if(vCost<cost){b=v;cost=vCost}
          }
@@ -1144,6 +1148,7 @@ function attach(key,T,scene,batch,bodies){
      for(const [c,L]of cell){
        if(!accepts17(a,c)||occupied17(a,c))continue
        const p=near17(b,L,c.r);if(!p)continue
+       if(c.okB1&&!c.okB1(a,p.point,c,null,false))continue
        const i=want.indexOf(c.rank),bonus=i<0?0:5-i
        const score=bonus*8+(a.goal?0:3)+(c.prop?1:0)+cos(a.ra)-p.d
        if(!best||score>best.score)best={x:a.x,z:a.y,score,bonus,rank:c.rank,id:a.id}
