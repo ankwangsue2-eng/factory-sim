@@ -1,3 +1,1 @@
-python3 tools/lost_look.py out OUT 7F 7F:zoom 1F 1F:zoom 5F
-python3 tools/lost_look.py out 5F:zoom B1 B1:zoom OUT 7F
-python3 tools/lost_look.py out 7F:open 1F:none B1:twice 1F
+DPR=3 python3 tools/gpu_mem.py 7F 7F:zoom 1F 1F:zoom 5F B1 OUT
