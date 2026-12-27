@@ -1,1 +1,2 @@
-python3 tools/tri_names.py out 1F 2F 3F 4F 5F 6F; python3 tools/tri_names.py out 7F 9F 10F 12F B1
+BASE=0d85240f2afb2382f3e9e1babc1aa7195a9a5e03 python3 tools/lean_look.py out 5F 1F 6F
+BASE=0d85240f2afb2382f3e9e1babc1aa7195a9a5e03 python3 tools/lean_look.py out 7F 2F 12F

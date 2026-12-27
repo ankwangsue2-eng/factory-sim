@@ -565,7 +565,8 @@ vec3 wall24(float room,vec2 uv){
  const color=c=>{if(codes.has(c))return codes.get(c);const x=parseInt((c||'#ece6dd').slice(1,7),16),v=[(x>>16)/255,((x>>8)&255)/255,(x&255)/255];codes.set(c,v);return v}
  // Every article is always built at its full level (L = 3). Far away only the number of
  // sides on a curve falls, and only while its outline moves less than one phone dot (Q, metres).
- let Q=0
+ // 12/27: 거리와 상관없이 늘 같은 모양 하나. Q = 겉모양이 움직여도 되는 거리(index.html Lean26, 1.5 mm)
+ let Q=window.Lean26?.q||0
  const sides=(n,size)=>{if(!Q||n<4||size<=0)return n;const k=size*.5<=Q?3:Math.ceil(PI/Math.acos(1-Q/(size*.5)));return min(n,max(3,k))}
  let direct=false,L=0,ox=0,oy=0,fx=0,fy=-1,out,channel=1,h0=0
  function frame(x=0,y=0,a=0,b=-1,h=0){direct=false;ox=x;oy=y;fx=a;fy=b;h0=h}
@@ -603,12 +604,12 @@ vec3 wall24(float room,vec2 uv){
   if(w<=0||d<=0||h<=0)return
   let a=x-w/2,b=x+w/2,l=y-d/2,r=y+d/2,t=z+h
   if(!noTop)flat(x,y,t,w,d,c,m,1.035)
-  if(!noTop&&h<Q)return
+  if(!noTop&&h<Q*.3)return
   panel(x,r,z,w,h,c,m,.92)
   face([[b,r,z],[b,l,z],[b,l,t],[b,r,t]],c,m,.79)
   panel(x,l,z,w,h,c,m,.84)
   face([[a,l,z],[a,r,z],[a,r,t],[a,l,t]],c,m,.9)
-  if(L>1&&z>.15&&!Q)flat(x,y,z,w,d,c,m,.67)
+  if(L>1&&z>.15)flat(x,y,z,w,d,c,m,.67)
  }
  function poly(points,z,c,m=0,s=1,sz=1){
   const q=points.map(r=>r.map(([x,y])=>new T.Vector2(x,y)))
@@ -622,7 +623,7 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  function outline(x,y,w,d,r,n=2){
-  let p=[];r=min(w*.49,d*.49,r);if(Q)n=Q>r*.29?1:min(n,2)
+  let p=[];r=min(w*.49,d*.49,r);if(Q)n=min(n,max(1,Math.ceil(PI/4/Math.acos(1-min(1,Q/r)))))
   for(let i=0;i<4;i++)for(let j=0;j<=n;j++){let a=PI/2*(i+j/n);p.push([x+(i===0||i===3?1:-1)*(w/2-r)+cos(a)*r,y+(i<2?1:-1)*(d/2-r)+sin(a)*r])}return p
  }
  function soft(x,y,z,w,d,h,c,m=0,r=.025){
@@ -1670,7 +1671,7 @@ vec3 wall24(float room,vec2 uv){
   function cube(x,y,z,l,d,h,c,m=0,noCap=false){
    let a=x-l/2,e=x+l/2,hz=z+h,i=y-d/2,j=y+d/2
    if(!noCap)plate(x,y,hz,l,d,c,m,1.08)
-   if(!noCap&&h*H<Q&&!lean)return
+   if(!noCap&&h*H<Q*.3&&!lean)return
    front(x,j,z,l,h,c,m,.985);front(x,i,z,l,h,c,m,.87)
    f([[a,i,z],[a,j,z],[a,j,hz],[a,i,hz]],c,m,.77)
    f([[e,j,z],[e,i,z],[e,i,hz],[e,j,hz]],c,m,.87)
@@ -1706,12 +1707,17 @@ vec3 wall24(float room,vec2 uv){
   }
   // Leave out a section when the neighbours pass within Q of it and share its colour.
   function fewer(a){
-   const out=[a[0]]
+   // 이미 뺀 줄까지 다시 재서 조금씩 밀린 것이 쌓이지 않게 함
+   const out=[a[0]];let was=0
+   const at=(v,j)=>j===2?v[2]??v[1]:v[j]||0
    for(let i=1;i<a.length-1;i++){
-    const o=out.at(-1),e=a[i],n=a[i+1],k=(e[0]-o[0])/((n[0]-o[0])||1),at=(v,j)=>j===2?v[2]??v[1]:v[j]||0
-    const far=j=>abs(at(o,j)*(1-k)+at(n,j)*k-at(e,j))
-    const skew=abs((o[5]||0)-(e[5]||0))+abs((n[5]||0)-(e[5]||0))
-    if(skew||e[6]!==n[6]||e[7]!==n[7]||max(far(1)*W*.5+far(3)*W,far(2)*B*.5+far(4)*B)>Q*.5||n[0]<=o[0])out.push(e)
+    const o=a[was],n=a[i+1];let ok=n[0]>o[0]
+    for(let q=was+1;q<=i&&ok;q++){
+     const e=a[q],next=a[q+1],k=(e[0]-o[0])/((n[0]-o[0])||1),far=j=>abs(at(o,j)*(1-k)+at(n,j)*k-at(e,j))
+     const skew=abs((o[5]||0)-(e[5]||0))+abs((n[5]||0)-(e[5]||0))
+     ok=!(skew||e[6]!==next[6]||e[7]!==next[7]||k<0||k>1||max(far(1)*W*.5+far(3)*W,far(2)*B*.5+far(4)*B)>Q*.5)
+    }
+    if(!ok){out.push(a[i]);was=i}
    }
    out.push(a.at(-1));return out
   }
@@ -3842,7 +3848,6 @@ vec3 wall24(float room,vec2 uv){
  }
  const dynamicKeys=new Set(['cap','wall','glass','hinge'])
  // 멀리서도 늘 같은 물건: 배율로만, 화면 전체가 한꺼번에, 둥근 면의 각 수만 폰 점(화면 세로 3120점) 1점보다 훨씬 작게 줄임.
- const steps26=[0,28,50,80]
  const stepAt=()=>0
  // 화면보다 조금 넓게 담아 두고, 그 안에서 밀고 돌리는 동안에는 아무것도 다시 고르지 않음.
  const held=new T.Matrix4(),wider=new T.Matrix4(),eye26=new T.Vector3()
@@ -3914,7 +3919,7 @@ vec3 wall24(float room,vec2 uv){
    if(doorSeen!==doorStamp)turnDoors()
    return
   }
-  heldKey=whole;zoom=next;Q=zoom?steps26[zoom]/3120*.55:0   // 점 하나의 반쯤: 둥근 면의 밝기 띠도 안 바뀌어 보이게
+  heldKey=whole;zoom=next;Q=window.Lean26?.q||0
   const wide=zoom>1?1.16:zoom?1.25:1.35
   heldSpan=flat?h*wide:0
   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
@@ -3936,7 +3941,7 @@ vec3 wall24(float room,vec2 uv){
  const LIMIT26=window.Warm26?.roomy?900000:350000
  if(!low26)window.Warm26?.add(function*(){
   if(!window.Warm26.roomy||underground)return
-  const at=(z,fn)=>{const a=zoom,b=Q;zoom=z;Q=z?steps26[z]/3120*.55:0;try{fn()}finally{zoom=a;Q=b}}
+  const at=(z,fn)=>{const a=zoom;zoom=z;try{fn()}finally{zoom=a}}
   for(const z of [0]){
    for(const list of [objects,goodsList,site])for(const o of list){
     if(o.v?.campaign||o.tag==='hinge'||o.v?.kind==='drum'||o.tag==='esc'||o.tag==='ceiling'||o.tag==='alarm'||list===goodsList&&shops23.has(o.v.id)||showroom&&o.v?.room?.startsWith('쇼룸 상담'))continue
@@ -3968,7 +3973,7 @@ vec3 wall24(float room,vec2 uv){
  }
  // 한 번만 만들어 그대로 두는 1층. 벽은 로비에선 2층 바닥 밑(5.97)까지, 관 쪽에선 3·4관 바닥 밑(6.72)까지 세우고, 네모 밖으로 나간 면은 잘라 냄.
  function still26(){
-  hWall=6.72;zoom=0;Q=0
+  hWall=6.72;zoom=0
   const cut=(pts,i,at,sign)=>{   // 한 변으로 자르기(꼭짓점 값 9개를 그대로 나눔)
    const out=[]
    for(let k=0;k<pts.length;k++){
