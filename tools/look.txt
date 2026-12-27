@@ -1,1 +1,2 @@
-python3 tools/cells_look.py out 1,2,4,13 1F B1 13F; python3 tools/cells_look.py out 1 12F; python3 tools/px_who.py '{"1F":[[3,536,857],[3,666,857],[4,120,859],[13,104,572],[13,162,572],[9,100,1251],[12,261,408],[3,38,838],[3,227,838],[3,133,838]]}'
+python3 tools/cells_look.py out 1 12F; python3 tools/cells_look.py out 3,13 1F; python3 tools/cells_look.py out 2,3 9F 2F; python3 tools/cells_look.py out 1 B1 13F; python3 tools/hole_check.py out 8F 9F 10F 12F
+python3 tools/cells_look.py out 0,1,2,3 3F 5F 7F 8F 4F 10F
