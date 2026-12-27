@@ -1,0 +1,7 @@
+덩어리 (707, 1241, 255, 21, 22) 멈춘 뒤 넓이 109.0 시각 874.4880000000039
+[[25, 133, "guest", "hostTo", "", "", "A11_shoulder/shoulder,A01_paper_large/hand", 274.46, 4.72, "tray"], [28, 83, "guest", "browse", "", "", "A12_backpack/back,A03_grocery/hand,A07_coffee/cup", 274.84, 6.38, "tray"], [37, 61, "guest", "consult", "", "", "A01_paper_large/hand", 275.55, 6.02, "tray"], [43, 24, "host", "ready", "", "", "", 274.16, 4.2, "tray"]]
+덩어리 (661, 1357, 190, 21, 21) 멈춘 뒤 넓이 182.0 시각 879.7129800000084
+[[34, 83, "guest", "browse", "", "", "A12_backpack/back,A03_grocery/hand,A07_coffee/cup", 274.17, 9.87, "tray"], [60, 48, "patrol", "visit36", "", "", "", 271.8, 8.68, "tray"], [76, 16, "beauty", "at_consult", "", "", "", 271.64, 10.64, "tray"], [97, 117, "guest", "hostTo", "", "", "A11_shoulder/shoulder", 274.9, 6.66, "tray"]]
+덩어리 (691, 658, 182, 20, 20) 멈춘 뒤 넓이 164.0 시각 886.7139600000146
+[[88, 202, "guest", "partyWalk", "", "", "A07_coffee/cup", 271.88, -12.65, "tray"], [112, 199, "guest", "partyWalk", "", "", "A07_coffee/cup", 271.15, -13.63, "tray"], [112, 200, "guest", "partyWalk", "", "", "A02_paper_small/hand,A08_iced/cup", 271.15, -12.95, "tray"], [117, 201, "guest", "partyWalk", "", "", "A01_paper_large/hand,A13_overcoat/forearm", 271.11, -12.4, "tray"]]
+찍은 수 72 찾은 수 3 시각 887.121960000015 오류 []
