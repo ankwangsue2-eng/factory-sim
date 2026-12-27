@@ -249,9 +249,9 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],eyeOf=null}){
   if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c);if(live!==still)flush(still)}
   if(live!==still)live.n=live.k=live.tri=0;for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c);flush(live)
   stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);return stats}
- const api={cars,stats,own,mat,seen,revision38:0,pass39(cap,atlas){
+ const api={cars,stats,own,mat,seen,revision38:0,pass39(cap){
   const q=layer(D,'yard39.service',cap)
-  q.m.material=new THREE.ShaderMaterial({uniforms:{...mat.uniforms,m1:{value:atlas}},vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide})
+  q.m.material=new THREE.ShaderMaterial({uniforms:{...mat.uniforms},vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide})
   q.upload=()=>flush(q);return q}, dirty(){},single(o){if(!one)users37++;one=o;mat.uniforms.m0={value:o.tex}},select,write,still,live,
   add(c){const slot=free.pop();if(slot===undefined)return null;if(!c.live)api.revision38++;Object.assign(c,{slot,show:true,pitch:c.pitch||0,steer:c.steer||0,roll:c.roll||0,lamp:c.lamp||0,doors:c.doors||[0,0,0,0],trunk:0,y:c.y||0});cars.set(c.id,c);write(c);return c},
   remove(id){const c=cars.get(id);if(c){if(!c.live)api.revision38++;free.push(c.slot);cars.delete(id)}},
@@ -321,7 +321,7 @@ function brain(){
    const c={id:++sid,ghost:true,slot:I.slots.length,kind:4,stall:st,mode:1,way:null,n:0,state:'show',path:null,s:0,i:0,v:0,roll:0,dist:0,wait:0,hold:0,doors:[0,0,0,0],trunk:0,people:[],away:0,lamp:{},pitch:0,k:0,gear:1,yaw,x:st.x-Math.sin(yaw)*o,z:st.z-Math.cos(yaw)*o,y:f.y,layer:0}
    I.slots.push(c);I.parked[c.slot]=1;I.cars.push(c);st.car=c;f.free--}
   for(const f of only?[only]:[...S.floors.slice(1),S.floors[0]])for(const st of only?f.stalls.slice().sort(()=>R()-.5):f.stalls){
-   if(st.car||st.bay)continue
+   if(st.car||st.bay||st.reserved41?.())continue
    if(only&&filled(only)>=upto)return
    const p=(st.t==='장애인'?.38:st.t==='임산부'?.45:st.t==='VIP'?.5:st.t==='전기차'?.62:fill)*sc;if(R()>p)continue
    const small=st.t==='경차'||st.w<2.4||st.d<4.9;let got=null
@@ -580,7 +580,7 @@ function brain(){
    if(!road(c))return re({ok:false,why:'나갈 길 없음'})
    c.trip=2;c.give=Array.from({length:c.n},(_,i)=>+(q.bags?.[i]||0));c.evBack=q.lift||null;c.back=S.time+(q.after||0);return re({ok:true,...card(c)})}
   re({ok:false,why:'모르는 말'})}
- const go=dt=>{trips();ready();hours();guest(dt);ride();direct(dt);find();split();valet();assign();greet();queue();if(fi&&shows41.size)program41(S.floors[fi]);S.step(dt);for(const [i,v] of rrFloors)v.step(i===fi)}
+ const go=dt=>{trips();ready();hours();guest(dt);ride();direct(dt);find();split();valet();assign();greet();queue();if(shows41.size)for(const f of shows41.keys())program41(f);S.step(dt);for(const [i,v] of rrFloors)v.step(i===fi)}
  // 로비 물건은 못 지나가게 걷는 표에서 지우고, 정산은 진짜 기계(정산대) 앞에서. 자리는 levels/1910/furniture1910.js 와 같게(바꾸면 여기도)
  // B2 하차 구획 01~04는 표지 전용, 05~08은 실제 승하차와 주차 경로에도 쓰인다.
  function apron41b(d){
@@ -603,7 +603,16 @@ function brain(){
   }
   d.bands.push([303.6,-45.8,309.1,-43.8])
  }
- function solidify(d,L,apron=false){
+ // 통로 42. 배정 전 원장에서 한 칸을 비운다. 옆 차와 나눠 쓰는 문 여유 폭은 배열 순번을 참조한다.
+ function solidify(d,L,apron=false,clearId){
+  const at=d.stalls.findIndex(s=>s.id===clearId),bay=d.stalls[at]
+  if(at>=0){
+   d.stalls.splice(at,1)
+   for(const s of d.stalls)for(const edge of s.side){
+    if(edge.n===at){delete edge.n;edge.free=bay.w}
+    else if(edge.n>at)edge.n--
+   }
+  }
   d.fixed38=d.cols.concat(L)
   for(const s of d.stalls)if(s.t==='전기차')for(const w of [0,.5,-.5]){
    const x=s.x-s.fx*(s.d/2-(w?.42:.2))+s.fz*w,z=s.z-s.fz*(s.d/2-(w?.42:.2))-s.fx*w
@@ -611,6 +620,14 @@ function brain(){
    d.fixed38.push([x-a,z-b,x+a,z+b])
   }
   const {CG,GX,GZ,NX}=PK,w=[];for(let t=d.walk.split(' '),i=0;i<t.length;i+=2){const v=parseInt(t[i],36);for(let n=parseInt(t[i+1],36);n--;)w.push(v)}
+  // 네 칸 모두 동향. 북·남·서 경계는 벽과 옆 차에서 띄우고 기존 동쪽 보행 띠로 잇는다.
+  if(bay){
+   const {x,z,w:width,d:depth}=bay
+   const start=c=>Math.ceil(c/CG-.5)
+   for(let j=start(z-width/2+.35-GZ);j<=Math.floor((z+width/2-.35-GZ)/CG-.5);j++)
+    for(let i=start(x-depth/2+.35-GX);i<=Math.floor((x+depth/2+CG-GX)/CG-.5);i++)
+     if(!w[i+NX*j])w[i+NX*j]=1
+  }
   if(apron){
    // 원래 보행로에서 새로 비워진 쪽만 확장한다. 기존 출입구, 벽, 횡단보도 코드는 유지한다.
    const extend=(x0,z0,x1,z1)=>{
@@ -626,7 +643,7 @@ function brain(){
   const o=[];for(let i=0;i<w.length;){let n=i;while(n<w.length&&w[n]===w[i])n++;o.push(w[i].toString(36),(n-i).toString(36));i=n}d.walk=o.join(' ')}
  function counters(D){const f=D.floors
   if(D.way41b)apron41b(f.B2)
-  solidify(f.B2,[307.45,317].map(x=>[x-2.4,-35.8,x+2.4,-35.1]),D.way41b);f.B2.pay=[[...DESK,0,1]]
+  solidify(f.B2,[307.45,317].map(x=>[x-2.4,-35.8,x+2.4,-35.1]),D.way41b,'S-17');f.B2.pay=[[...DESK,0,1]]
   const L=[],P=[],at=(x,z,a,b)=>L.push([x-a,z-b,x+a,z+b]),seat=(x,z,nx,nz)=>at(x+nx*.3,z+nz*.3,nx?.27:.95,nx?.95:.27),pay=(x,z,nx,nz)=>{at(x+nx*.26,z+nz*.26,nx?.25:.33,nx?.33:.25);P.push([x+nx*.26,z+nz*.26,nx,nz])}
   for(const s of [1,-1]){const X=x=>s>0?x:600-x;for(const z of [-41.9,-37.9,-33.9]){seat(X(269.02),z,s,0);seat(X(D.way41b&&z>-40?274.45:275.35),z,-s,0)}
    pay(X(278.58),-41.4,-s,0);pay(X(278.58),-31.4,-s,0);pay(X(272.35),-4.32,0,-1);for(const [x,z]of [[269.04,-39.96],[278.1,-39.55],[270.43,-31.3],[276.36,-7.55]])at(X(x),z,.3,.3)}
@@ -634,7 +651,7 @@ function brain(){
   for(const [x,z]of [[269.26,-44.12],[283.68,-45.12],[315.87,-45.12],[327.51,-44.99],[284.99,14.02],[313.57,14.02],[265.05,-18.12],[331.11,-31.95]])at(x,z,.22,.24)
   // The first motorcycle rack occupies this rectangle on all three plans.
   if(D.mom41)L.push([264.55,-1.20,265.30,.89],[284.744,-26.695,285.57,-25.971],[271.348,-34.636,271.952,-33.969])
-  for(const k of ['B3','B4','B5']){solidify(f[k],L);f[k].pay=P}}
+  for(const k of ['B3','B4','B5']){solidify(f[k],L,false,k==='B3'?'E-71':'E-35');f[k].pay=P}}
  function stations(){const f=S.floors[0];S._.staff.forEach((p,i)=>{[p.hx,p.hz,p.face]=POST[i];p.pace=1.55+.2*R();const t=p.todo.find(t=>t.k0==='walk');t.x=p.hx;t.z=p.hz;p.todo[0].t=.5+i*3})
   // 기다리는 손님은 출차 화면 밑, 정산대 앞
   f.spots.length=0;for(const [x,z]of [[307.5,-34.1],[306.3,-33.6],[310.4,-34.4],[305.1,-34.1],[307.2,-33.1],[310.7,-33.3],[305.2,-33.1],[315.2,-34.1],[316.4,-33.5],[317.6,-34.1],[318.8,-33.5]])f.spots.push({x,z,m:0,d:f.spots.length,by:null})
@@ -692,7 +709,12 @@ function brain(){
  }
  function cast41(jobs){
   const f=S.floors[fi]
-  if(!fi||shows41.has(f)||!jobs||jobs.floor!==f.key)return
+  if(!fi||!D.mom41||!jobs||jobs.floor!==f.key)return
+  f.watch41=true
+  if(shows41.has(f))return
+  f.test41=f.stalls.filter(s=>s.t==='경차'&&(f.fi===3?['N-27','N-28'].includes(s.id):s.id===(f.fi===1?'E-76':'E-40')))
+  for(const s of f.test41)s.reserved41=()=>S._.street.some(c=>c.cin?.probe41===s)||
+   S._.cars.some(c=>c.state==='in'&&c.path?.probe41===s&&c.i<=c.path.marks.back41)
   const cast=[]
   shows41.set(f,cast)
   bays41(f,jobs)
@@ -712,16 +734,116 @@ function brain(){
  function act41(p,id,secs,aim,target){
   return [{k0:'face',h:aim},{k0:'wait',t:secs,scene41:{id,secs,target}}]
  }
+ // Only use a straight lane already present in this customer's trip.
+ // The reverse approaches below were swept against the B3/4/5
+ // plans with the medium car envelope, not the compact car's turn radius.
+ // The driver reverses partway, retraces the curve and resumes the trip.
+ function compact41(f,lane,parts,manoeuvre,wrap){
+  for(const s of f.test41){
+   if(s.car||s.reserved41())continue
+   const w=s.way.find(a=>a[1]===1&&a[2]===(s.id[0]==='E'?4:2))
+   if(!w)continue
+   const c=manoeuvre(s,2,1,{t:0,a:0,r:4.32,lat:0},f.lines[w[2]])
+   if(!c||Math.abs(c.off)>.001)continue
+   const [x,z,h]=c.end
+   for(let j=6;j<lane.n-40;j++){
+    if(Math.abs(lane.X[j]-x)>.105||Math.abs(lane.Z[j]-z)>.105)continue
+    const dx=x-lane.X[j],dz=z-lane.Z[j]
+    if(Math.abs(wrap(h-lane.H[j]))>.0001||Math.abs(dx*Math.cos(h)-dz*Math.sin(h))>.002||
+       lane.K[j-1]||lane.K[j]||lane.K[j+1])continue
+    const segment=(q,i)=>{const u={n:q.n-i};for(const k of ['X','Z','H','S','K'])u[k]=q[k].slice(i);return u}
+    lane.X[j]=x;lane.Z[j]=z;lane.S[j]+=dx*Math.sin(h)+dz*Math.cos(h)
+    const tail=segment(lane,j),part=segment(c,s.id[0]==='E'?13:12)
+    const original=parts[1]
+    parts.splice(1,1,{...original,c:{...lane,n:j+1}},
+     {c:part,rev:1,f,v:.77,mark:'try41'},{c:part,f,v:.88,mark:'retreat41'},
+     {c:tail,f,v:original.v,mark:'back41'})
+    return s
+   }
+  }
+  return null
+ }
+ // Add five shunts on a small subset of ordinary reverse entries. Use
+ // prefixes of the exact, already surveyed stall curve. This runs BEFORE
+ // compose / finish / cover, so braking, gear stops and all ten sweeps are
+ // in the same reservation as the initial manoeuvre. Never touch B2.
+ function pathSource41(source){
+  const join='const P=compose(kind,parts);P.cost=r.cost'
+  if(!source.includes(join)||!source.includes("if(s.car||s.t==='승차'"))return source
+  return source.replace("if(s.car||s.t==='승차'","if(s.car||s.t==='승차'||s.reserved41?.()")
+  .replace(join,`
+  const retry41=!!(f.fi>0&&f.watch41&&!start&&!st.t&&m&&st.i%13===4&&c.n>10)
+  if(retry41){
+   for(const extent of [2.80,2.24,1.73,1.24,.82]){
+    let n=2
+    while(n<c.n&&c.S[n]<extent)n++
+    const prefix={...c,n}
+    for(const rev of [0,1])parts.push({c:prefix,rev,back:c.back,f,v:.83})
+   }
+  }
+  const probe41=f.watch41&&!start&&!retry41&&kind===2&&!st.t&&st.i%4===1
+    ? (${compact41.toString()})(f,lane,parts,manoeuvre,wrap) : null
+  `+join+`;P.retry41=retry41
+  if(probe41){
+   P.probe41=probe41
+   zone(P,idxAt(P,P.S[P.marks.try41]-5.6),P.marks.back41,'경차 확인')
+  }`)
+ }
+ // Only limit speed along a route that already has priority. Do not point a
+ // vehicle at a pedestrian, a locked bay, or a neighbouring drive aisle.
+ function encounter41(f){
+  const {abs,sin,cos,hypot,min,max}=Math
+  f.small41??=f.stalls.filter(s=>s.t==='경차')
+  for(const c of S._.cars){
+   if(c.stall.f!==f||c.valet||c.state!=='in'||!c.path||c.layer!==f.fi||c.gear<0||c.i>=c.path.marks.man)continue
+   const s=sin(c.yaw),z=cos(c.yaw),P=c.path
+   const parallel=(x,y)=>s*(x-c.x)+z*(y-c.z)
+   const side=(x,y)=>z*(x-c.x)-s*(y-c.z)
+   if(!c.follow41&&c.v>0){
+    const o=f.peds.find(o=>o.role==='손님'&&o.bag&&o.car.state==='return'&&o.v>.3&&!o.inside&&
+     parallel(o.x,o.z)>5&&parallel(o.x,o.z)<13&&abs(side(o.x,o.z))<5&&cos(o.yaw-c.yaw)>.42)
+    if(o)c.follow41={p:o,until:S.time+11}
+   }
+   if(!P.probe41&&!c.mini41&&c.kind>1&&c.id%29===1){
+    const b=f.small41.find(b=>!b.car&&parallel(b.x,b.z)>5&&parallel(b.x,b.z)<10&&abs(side(b.x,b.z))<8)
+    if(b)c.mini41={b,until:S.time+4}
+   }
+   const Q=c.follow41,g=c.mini41
+   let speed=0
+   if(g&&g.until>S.time&&parallel(g.b.x,g.b.z)>1&&!g.b.car){
+    speed=.62;c.notice41=[9,g.b.x,g.b.z,S.time+.42]
+   }else if(Q&&Q.p.f===f&&Q.until>S.time&&parallel(Q.p.x,Q.p.z)>3&&abs(side(Q.p.x,Q.p.z))<6){
+    speed=max(.82,Q.p.v+.1);c.notice41=[5,Q.p.x,Q.p.z,S.time+.42]
+   }
+   if(!speed||c.v<.01)continue
+   // Never raise a path limit, nor set a permanent stop.
+   for(let i=c.i+1;i<P.marks.man&&P.S[i]<c.s+6;i++){
+    const v=max(speed,Math.sqrt(max(0,c.v*c.v-2.4*(P.S[i]-c.s))))
+    P.V[i]=min(P.V[i],v)
+   }
+  }
+ }
  function program41(f){
   const cast=shows41.get(f)
   if(!cast)return
+  if(f.watch41)encounter41(f)
   for(const p of cast){
+   const {slot,body,route}=p.cast41
+   if(!f.watch41||body!=='security'&&H&&(H.m<615||H.m>=1240)){
+    if(p.f||p.todo.length)p.todo.splice(0,p.todo.length,{k0:'vanish'})
+    continue
+   }
+   if(!p.f&&!p.todo.length){
+    const [x,z,h]=route[0]
+    p.cast41.i=0;p.todo.push({k0:'emerge',e:{x,z,yaw:h+Math.PI}})
+   }
    if(!p.f||p.todo.length)continue
    const c=p.cast41,[x,z,h,secs,id,...target]=c.route[c.i]
    c.i=(c.i+1)%c.route.length
    if(Math.hypot(p.x-x,p.z-z)>.04)p.todo.push({k0:'walk',x,z,tol:.048,keep:1})
    p.todo.push(...act41(p,id,secs,h,[x,z,...target]))
   }
+  if(!f.watch41)return
   for(const p of f.peds){
    if(p.cast41||p.role!=='손님'||p.inside||p.cw||p.away_||p.act||p.car.valet)continue
    const t=p.todo[0],c=p.car
@@ -742,8 +864,19 @@ function brain(){
   }
  }
  function capture41(f){
-  if(!shows41.has(f))return
-  const a=[],events=[],rides=[]
+  if(!f.watch41)return
+  const a=[],events=[],rides=[],extras=[]
+  // Same threshold as the free-floor filter in arrive(). Only the first
+  // surveyed guide position is used. Keep all markers off crossing cells.
+  let post=null
+  if(f.free<=.06*f.room){
+   const g=guides.find(p=>p.home===f)
+   if(g?.f===f&&Math.hypot(g.x-g.hx,g.z-g.hz)<.08){
+    const r=[0,6,4,0][f.fi]*Math.PI/8
+    const cones=[-.25,0,.25].map(t=>[g.hx+.54*Math.sin(r)+Math.cos(r)*t,g.hz+.54*Math.cos(r)-Math.sin(r)*t])
+    if(cones.every(([x,z])=>walking41(f,x,z)&&!f.peds.some(p=>p!==g&&Math.hypot(p.x-x,p.z-z)<.47)))post={id:g.id,cones}
+   }
+  }
   for(const p of f.peds){
    const t=p.todo[0],q=t?.scene41,c=p.car
    if(p.cast41){
@@ -773,24 +906,32 @@ function brain(){
   }
   for(const c of S._.cars){
    if(c.stall.f!==f||c.ghost||c.valet)continue
+   // A solo occupant never has somebody in the front passenger seat.
+   if(c.n===1&&c.id%200===7&&(c.state==='start'||c.state==='out'))extras.push([43,c.id])
+   if(c.id%300===13&&(c.state==='start'||c.state==='out'))extras.push([60,c.id])
    if(c.state==='start'){
     const left=c.until-S.time
     rides.push([c.id,c.n>1&&c.id%2?62:46,left,c.n])
    }else if(c.state==='in'||c.state==='out'){
     let id=0
     if(c.state==='in'&&c.n>1&&c.gear>=0&&c.v>.2&&c.v<4.2)id=3
-    if(c.brake&&c.v<.18){
-     if(c.path?.zones?.some(z=>z.cw?.on&&z.b>=c.i&&z.a<=c.i+55))id=12
-     else if(Math.abs(c.k)>.04)id=13
+    if(c.brake&&c.v<.18&&c.hold<=0){
+     const other=c.by>0&&S._.slots[c.by],near=other&&other.layer===f.fi&&Math.hypot(c.x-other.x,c.z-other.z)<16
+     if(c.path?.zones?.some(z=>z.cw?.some(w=>w.on)&&z.b>=c.i&&z.a<=c.i+55))id=12
+     else if(near&&Math.abs(c.k)>.04)id=13
      else if(c.state==='out'&&c.up)id=49
-     else if(c.state==='out'&&c.left)id=50
-     else if(c.state==='in')id=4
+     else if(near&&c.state==='out'&&c.left)id=50
+     else if(near&&c.state==='in')id=4
     }
-    if(!id&&c.state==='out'&&!c.up)id=48
-    if(!id&&c.state==='in'&&!c.up)id=2
+    if(c.path?.retry41&&c.i>=c.path.marks.man)id=8
+    if(c.notice41&&c.notice41[3]>=S.time)id=c.notice41[0]
+    const inProbe=c.path?.probe41&&c.i>=c.path.marks.try41&&c.i<=c.path.marks.back41
+    if(inProbe)id=9
+    if(!id&&c.state==='in'&&c.i<c.path.marks.man)id=2
     if(id){
      if(id===4||id===50)c.courtesy41??=S.time
-     rides.push([c.id,id,c.s,c.n])
+     const target=inProbe?c.path.probe41:id===2||id===8?c.stall:null
+     rides.push([c.id,id,c.s,c.n,target?.x??c.notice41?.[1],target?.z??c.notice41?.[2]])
     }
    }
   }
@@ -800,7 +941,7 @@ function brain(){
    const car=s.car
    bays.push([s.x,s.z,s.fx,s.fz,s.d,car?.state==='away'?car.id:0,!!car,s.t==='전기차'])
   }
-  return {a,events,rides,bays,full:f.free<.08*f.room}
+  return {a,events,rides,bays,extras,post}
  }
 
  function snap(){const cars=S._.cars,L=[],f=S.floors[fi],mb=momentsB2&&!fi?{cars:{},actors:{}}:null,occ=new Uint8Array(f.stalls.length)
@@ -863,9 +1004,11 @@ function brain(){
     c.valet&&!p.act&&!p.playB2&&!c.compareB2&&c.staffAt&&!c.keyed&&p.v<.05&&!p.inside&&k&&(k.k0==='until'||k.k0==='wait')&&(p.role==='발렛 직원'||!p.seat)?(c.called?6:1):p.act?p.act:c.beep!==undefined&&!p.seat&&S.time-c.beep<(c.lost?3.2:1.8)?2:0,p.act?p.aim:Math.atan2(c.x-p.x,c.z-p.z)||0)}
   const a=new Float64Array(L),b=new Float64Array(ps);postMessage({time:S.time,fi,mb,cars:a,people:b,mom41:fi?capture41(f):null,bank40:f.bank40?.map(c=>[c.id,c.x,c.z,c.yaw,c.held,c.goods,c.owner?.id]),occ,rr33:rrFloors.get(fi)?.snap(),lifts:[...want]},[a.buffer,b.buffer,occ.buffer])}
  onmessage=({data:m})=>{
+  if(m.init?.data.mom41)m.init.src=pathSource41(m.init.src)
   if(m.init){const q=m.init;types=q.types;KIND=q.KIND;SHARE=q.SHARE;names=Object.keys(KIND);PK=new Function(q.src+'\nreturn PARKING')();D=q.data;R=rng(q.seed);fi=q.fi;rate=q.rate;H=q.clock||null;counters(D);S=PK.create(D,{seed:q.seed,plan:[],valet:.1,staff:POST.length});stations();if(q.fill)seed(q.fill);post();// 미리 돌리기: 조금씩 나눠 돌리다가, 층에 들어가서 기다리는 사람이 생기면(hurry) 4초 안에 마침
    end=performance.now()+q.warmMs;const done=()=>{postMessage({ready:1,time:S.time,fixed38:Object.fromEntries(S.floors.map(f=>[f.key,f.d.fixed38])),stalls:S.floors.map(f=>f.stalls.map(s=>s.id))});snap()}
    const part=()=>{const t=performance.now();while(S.time<q.warm&&performance.now()<end&&(q.sync||performance.now()-t<120))go(.5);if(S.time<q.warm&&performance.now()<end)setTimeout(part,0);else{if(q.warm)open2();done()}};part()}
+  if(m.clear41){const f=S.floors.find(o=>o.key===m.clear41);if(f?.fi)f.watch41=false;return}
   if(m.cast41){cast41(m.cast41);return}
   if(m.trip){trip(m.trip);return}
   if(m.clock){H=m.clock;if(m.jump&&S){resync();snap()}return}
@@ -1070,8 +1213,8 @@ function folks(D,cars,rr,floor38){
   if(v.hug||v.id===8&&t>=3){
    // 손으로 아이의 등과 허벅지를 받친다. 다리는 보호자의 기존 보행을 그대로 사용한다.
    const u=v.hug?1:mj((t-3)/3.4)
-   b.pitch=.23*(1-u)
-   armsB2(a,b,RK.mix([-.151,.94,.455],[-.07,.973,.269],u),[.52,.32,.41],RK.mix([.137,1,.435],[.284,1.24,.327],u),.27)
+   b.pitch=.33*(1-u);b.drop=.12*(1-u)
+   armsB2(a,b,RK.mix([-.11,.91+.07*sin(15),.53],[-.07,.973,.269],u),RK.mix([.05,-.75,.53],[.52,.32,.41],u),RK.mix([.13,.99,.4],[.284,1.24,.327],u),.27)
   }else if(v.cake){
    const d=a.sit4||0
    cakeB2(a,{pitch:-.14*d,drop:.58*d,yaw:0},d)
@@ -1098,7 +1241,7 @@ function folks(D,cars,rr,floor38){
    // V9 유모차가 차량 안쪽에서 접힌 채 나와 승하차 칸 안에서 펴진다.
    const fold=mj((t-6)*.65),pass=mj((t-8)*.53),unfold=mj((t-2.4)*.75)*(1-fold),low=mj((t-1.7)*.68)*(1-fold),out=mj((t-.3)*.55)
    b.pitch=.22*(1-out)
-   const p=armsB2(a,b,[-.13-.37*pass,1.03-.2*low,.37],[0,-.4,.86],[.13-.37*pass,1.03-.2*low,.37],.86,k)
+   const p=armsB2(a,b,[-.13-.347*pass,1.03-.2*low,.37],[0,-.4,.86],[.13-.347*pass,1.03-.2*low,.37],.86,k)
    propB2(a,'B02_stroller',[p[0]-.3*pass,.53*(1-low),p[2]+.335*unfold+.55*(1-out)],[.59+.21*unfold,.48+.32*unfold,.20+.60*unfold])
   }else if(v.id===57){
    const connect=mj((t-2)*.5)*mj((14-t)*.6)
@@ -1148,7 +1291,8 @@ function folks(D,cars,rr,floor38){
   for(const c of cars.values()){const m=c.in26|0;if(!m)continue
    for(let n=0;n<4;n++)if(m&(1<<n)||n===0&&m&16){const id=c.id*8+n+(m&16&&!n?4:0);seen.add(id);let a=inside.get(id);if(!a){a=make(id+30000,c.id,n,m&16&&!n?1:0);globalThis.Audit39?.person(a,c.id,n,true);a.act7=1;a.ride41=c.id;a.place41=n;inside.set(id,a)}
     const active=floor38==='B2'&&globalThis.MomentsB2
-    const seat=active&&n>=2&&c.kidSideB2<0?5-n:n
+    // 차 길 자료의 뒷좌석 순서는 2번 오른쪽, 3번 왼쪽. 진입 때부터 같은 자리에 둔다.
+    const seat=active&&n>=2&&(c.kidSideB2??-1)<0?5-n:n
     if(!sit26(K,a,head.cars[c.type],{x:c.x,y:c.y,z:c.z,yaw:c.yaw,speed:c.v||0},seat))continue
     if(active){
      rideB2(a,c,n,(u-1)*.25)

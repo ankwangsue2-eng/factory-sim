@@ -387,6 +387,20 @@ if(way41b&&LEVEL==='B2'){
  window.DEPT_FLOORS={...floors,B2:{...f,park:{...f.park,dropoff1910}}}
 }
 const [SPEC,MARKS,PRINT]=JSON.parse(floorSource[LEVEL]);
+// 통로 42. 서큰로비 남문과 동측 로비 모서리 앞 한 면은 주차·유도등·정차 목록에서 함께 뺀다.
+// 다른 층과 재입장이 공유하는 원본은 보존하고 이 층의 바닥 표시만 남긴다.
+{
+ const id=({B2:'S-17',B3:'E-71',B4:'E-35',B5:'E-35'})[LEVEL]
+ const floors=window.DEPT_FLOORS,f=floors[LEVEL],park=f.park
+ const bay=park.stalls.find(s=>s.posted===id)
+ if(bay){
+  const stalls=park.stalls.filter(s=>s!==bay),count=stalls.length
+  MARKS.stalls=MARKS.stalls.filter(s=>s.num!==id)
+  slots20[LEVEL]=slots20[LEVEL].filter(n=>n!==id)
+  window.DEPT_FLOORS={...floors,[LEVEL]:{...f,t:f.t.replace(park.count+'대',count+'대'),
+   park:{...park,stalls,count,apron42:bay.p}}}
+ }
+}
 // Single immutable logo sheet. Each row is 1024x256 with its original margins.
 // Both the texture and the reference come directly from this decoded PNG.
 const B5Atlas=(()=>{
@@ -5417,7 +5431,7 @@ MK('설비');
 // Preserve its outer half at each shared edge, plus 0.2 mm for float precision.
 function paintSE(pg,b){
  const [l,z0,r,z1]=b,north=Math.abs(z1-37.89)<1e-4,south=Math.abs(z0-48.11)<1e-4
- if(Math.abs(l-344.9)>.0001||Math.abs(r-350.09)>.0001||(!north&&!south))return false
+ if(pg!==P.apron42&&(Math.abs(l-344.9)>.0001||Math.abs(r-350.09)>.0001||(!north&&!south)))return false
  const step=pg[0].find(([x,z])=>x>l+.01&&x<r-.01&&z<z1-.01)
  const near=(P.stalls||[]).map(st=>bb(st.p)).filter(([x,y,u,v])=>x<r&&u>l&&y<z1+.051&&v>z0-.051)
  const z=z0+(near.some(a=>Math.abs(a[3]-z0)<.001)?.0502:0)
@@ -5454,10 +5468,15 @@ function paintSE(pg,b){
   }
   if(drawn)bars++
  }
- seIslands.push({side:north?'N':'S',bounds:[l,z,r,e],outline:outer,adjacent:near,bars,area})
+ if(pg!==P.apron42)seIslands.push({side:north?'N':'S',bounds:[l,z,r,e],outline:outer,adjacent:near,bars,area})
  return true
 }
 
+// 빗금은 도색만. 장애물인 기둥 보호 섬과 달리 문 밖 여유 공간은 걸어서 지날 수 있다.
+if(P.apron42){
+ const [x,z,u,v]=bb(P.apron42)
+ paintSE(P.apron42,[x+.16,z+.16,u-.16,v-.16])
+}
 for(const pg of (P.islands||[])){const b_=bb(pg);if(!paintSE(pg,b_)){
 paintPoly(pg,.0105,'#BDB7AC');const r0=pg[0];
    for(let k=0;k<r0.length;k++){const a_=r0[k],c_=r0[(k+1)%r0.length];const L_=Math.hypot(c_[0]-a_[0],c_[1]-a_[1]);if(L_<.2)continue;paintQ((a_[0]+c_[0])/2,(a_[1]+c_[1])/2,(c_[0]-a_[0])/L_,(c_[1]-a_[1])/L_,L_,.15,.013,PAL.yellow)}/* 노란 테두리 */
@@ -9942,7 +9961,7 @@ function review1910(model,spec,marks,stairs){
   return [x-a,z-b,x+a,z+b]
  })
  function overlap([a,b,c,d],[x,z,u,v]){return Math.min(c,u)-Math.max(a,x)>.011&&Math.min(d,v)-Math.max(b,z)>.011}
- if(stalls.length!==({B2:122,B3:344,B4:258,B5:253})[LEVEL]||n.stalls.length!==stalls.length||new Set(stalls.map(t=>t.num)).size!==stalls.length)errors.push('주차칸 원장 대조')
+ if(stalls.length!==({B2:121,B3:343,B4:257,B5:252})[LEVEL]||n.stalls.length!==stalls.length||new Set(stalls.map(t=>t.num)).size!==stalls.length)errors.push('주차칸 원장 대조')
  for(const [i,b] of boxes.entries()){
   for(let j=i+1;j<boxes.length;j++)if(overlap(b,boxes[j]))errors.push('주차 중첩 '+i+' '+j)
   for(const [id,,,,p] of spaces)if(overlap(b,p))errors.push('주차칸과 실 중첩 '+i+' '+id)

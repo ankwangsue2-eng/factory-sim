@@ -2,6 +2,7 @@
 """번쩍임(깊이 싸움) 검사용 덤프: 층마다 화면이 실제로 그린 세모를 세계 좌표로 모음(tools/zfight_dump.js) → node tools/zfight_check.cjs 가 겹친 면을 찾음.
 쓰기: python3 tools/zfight_dump.py <저장 폴더> 6F 1F B1 밖 …   (층마다 크롬을 새로 띄움 = 메모리 아낌. 층당 60~200 MB, 다 쓰면 지울 것)
       --검사 를 붙이면 층마다 바로 검사해 <폴더>/<층>.json 만 남기고 덤프는 지움
+      ZF_AREA=0.002 = 문짝 이음 줄처럼 가는 것까지 셈
       node --max-old-space-size=2500 tools/zfight_check.cjs <저장 폴더>/z_6F_*.bin --json 6F.json"""
 import glob,http.server,json,os,re,subprocess,sys,threading
 from playwright.sync_api import sync_playwright
@@ -32,5 +33,5 @@ with sync_playwright() as w:
     if f!='밖':p.evaluate("async k=>{await enterFloor(k);await new Promise(r=>setTimeout(r,2500));paused=true}",f)
     r=p.evaluate(JS,{'poses':poses(f),'org':[300,H.get(f,0),-20]});print(f,json.dumps(r,ensure_ascii=False)[:1500],flush=True);b.close()
     if CHK:
-      k='out' if f=='밖' else f;L=sorted(glob.glob(f'{OUT}/z_{k}_*.bin'));c=subprocess.run(['node','--max-old-space-size=6000',D+'/zfight_check.cjs',*L,'--json',f'{OUT}/{f}.json'],capture_output=True,text=True);print(c.stdout.strip()[-200:],c.stderr[-300:] if c.returncode>1 or not c.stdout else '',flush=True)
+      k='out' if f=='밖' else f;L=sorted(glob.glob(f'{OUT}/z_{k}_*.bin'));c=subprocess.run(['node','--max-old-space-size=6000',D+'/zfight_check.cjs',*L,*(['--넓이',os.environ['ZF_AREA']] if os.environ.get('ZF_AREA') else []),'--json',f'{OUT}/{f}.json'],capture_output=True,text=True);print(c.stdout.strip()[-200:],c.stderr[-300:] if c.returncode>1 or not c.stdout else '',flush=True)
       for q in L:os.remove(q)

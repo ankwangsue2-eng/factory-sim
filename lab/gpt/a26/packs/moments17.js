@@ -1167,6 +1167,7 @@ function director17(key,rows){
        if(live.has(a)||blocked17(a)||next.get(a)>t)continue
        const cell=get(a);if(!cell)continue
        for(const [c,L]of cell){
+         if(a.post41&&c.rank!==a.post41)continue
          if(taken.has(c.rank)||!accepts17(a,c))continue
         const found=near17(a,L,c.r);if(!found||c.bld&&!canBLD(a,c,list,found))continue
         if(c.okB1&&!c.okB1(a,found.point,c,null,false))continue
@@ -1416,6 +1417,7 @@ function attach(key,T,scene,batch,bodies){
  const obj={key,report,locate}
  G.Moments17.current=obj
  batch.update=function(list,high,t,medium){
+   if(data.inFrameB1)list=data.inFrameB1(list,t)
    align(key,list,t)
    for(const a of list)a.sex17=(bodies||[])[a.face6]||''
    const junior=[]

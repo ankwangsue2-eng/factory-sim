@@ -4259,6 +4259,18 @@ function parkOutside26(key){
 // The bundled r147 program pool counts materials. Hold one temporary reference
 // across disposal. Keep only programs that really lost their last material.
 // Textures, scene objects, VAOs and materials still take their normal exit path.
+// 거리와 상관없이 늘 같은 모양 하나를 쓰되, 그 모양의 둥근 면 각 수를 겉이 q(0.6 mm) 안에서만 움직이는 만큼 줄임(12/27). 층 파일(1F·6F)의 상품이 만들 때 읽음. 끄기: 주소에 &lean=0(숫자 = mm)
+const Lean26=window.Lean26=(()=>{
+ const v=new URLSearchParams(location.search).get('lean'),q=(v==null?.6:+v||0)/1000,memo=new Map()
+ // 지름 1 짜리 단면(pow 1 = 동그라미, 작을수록 네모)을 n각에서 k각으로 바꿀 때 겉이 가장 많이 움직이는 거리
+ function gap(n,k,pow){
+  const id=n+'/'+k+'/'+pow;if(memo.has(id))return memo.get(id)
+  const ring=n=>Array.from({length:n},(_,i)=>{const a=(i*2+1)*Math.PI/n,x=Math.sin(a),z=Math.cos(a);return [.5*Math.sign(x)*Math.abs(x)**pow,.5*Math.sign(z)*Math.abs(z)**pow]})
+  const off=(p,L)=>Math.min(...L.map((a,i)=>{const b=L[(i+1)%L.length],x=b[0]-a[0],y=b[1]-a[1],t=Math.min(1,Math.max(0,((p[0]-a[0])*x+(p[1]-a[1])*y)/(x*x+y*y||1)));return Math.hypot(p[0]-a[0]-t*x,p[1]-a[1]-t*y)}))
+  const A=ring(n),B=ring(k),g=Math.max(...A.map(p=>off(p,B)),...B.map(p=>off(p,A)));memo.set(id,g);return g
+ }
+ return {q,square(n,size,pow){if(q&&n>4&&size>0)for(let k=4;k<n;k++)if(gap(n,k,pow)*size<=q)return k;return n}}
+})()
 // 셰이더 미리 잇기: 층을 여는 동안, 그리기 한 번(R.render) 직전에 그 장면에서 처음 보는 재료의 셰이더를 한꺼번에 걸어 둠(기다리지 않음).
 // 전에는 그리다가 재료를 만날 때마다 하나씩 잇고 끝나기를 기다렸음(층마다 50~100개). 걸어 둔 것은 그래픽 장치가 함께 처리하고, 그리기는 원래 순서 그대로라 그림은 같음.
 // 이미 셰이더가 있는 재료·자르는 면을 가진 재료·양면 투명 재료는 건드리지 않음(원래 길로). 끄기: 주소에 &prelink=0
@@ -4394,6 +4406,48 @@ const Warm26=window.Warm26=(()=>{
  }
 })()
 window.dirty26=()=>{dirty=true}
+// 액자·벽 마감의 기존 묶음에 같이 넣는다. 첫 화면에는 투명한 한 점만 쓰고 원래 그림을 남긴다.
+let sourceArt42
+if(new URLSearchParams(location.search).get('art42')!=='0')window.artTile42=(C,n,w,h)=>{
+ if(!C.art42){
+  const blank=document.createElement('canvas');blank.width=blank.height=1
+  const map=new THREE.CanvasTexture(blank);map.encoding=THREE.sRGBEncoding;map.anisotropy=4
+  const mat=new THREE.MeshBasicMaterial({map,alphaTest:.5})
+  C.art42={mat,tiles:[],cols:n>24?3:5,rows:n>24?2:5}
+ }
+ // 액자 안쪽의 실측 비율대로 UV를 잡아, 정사각형 원화와 양옆/위아래 여백을 한 면에 인쇄.
+ const {tiles,cols,rows}=C.art42,i=tiles.length,W=cols*264,H=rows*264
+ const x=i%cols*264+132,y=Math.floor(i/cols)*264+132
+ const u=256*Math.min(1,w/h),v=256*Math.min(1,h/w)
+ tiles.push([n,x,y,Math.min(u,v)])
+ return [(x-u/2)/W,1-(y+v/2)/H,u/W,v/H]
+}
+function openedArt42(){
+ const q=window.B5?.C?.art42
+ if(!q||q.started)return
+ q.started=true
+ if(!sourceArt42)sourceArt42=new Promise(resolve=>{
+  const im=new Image();im.decoding='async'
+  im.onload=im.onerror=()=>{
+   im.onload=im.onerror=null
+   resolve(im.naturalWidth===1280&&im.naturalHeight===1536?im:null)
+  }
+  im.src='art/wall30.jpg'
+ })
+ sourceArt42.then(im=>{
+  if(!im||window.B5?.C?.art42!==q)return
+  const sheet=document.createElement('canvas');sheet.width=q.cols*264;sheet.height=q.rows*264
+  const g=sheet.getContext('2d');g.fillStyle='#f4eee1';g.fillRect(0,0,sheet.width,sheet.height)
+  g.imageSmoothingQuality='high'
+  for(const [n,x,y,side] of q.tiles){
+   const k=n-1,size=n>24?side-16:side
+   if(n>24){g.strokeStyle='#c39864';g.lineWidth=2;g.strokeRect(x-125,y-125,250,250)}
+   g.drawImage(im,k%5*256,Math.floor(k/5)*256,256,256,x-size/2,y-size/2,size,size)
+  }
+  q.mat.map.image=sheet;q.mat.map.needsUpdate=true
+  B5.pose(readPose(),true);dirty=true
+ }).catch(e=>console.warn('[벽 그림 42]',e))
+}
 // 사진을 기다리지 않고 먼저 원래 층을 연다. 퇴장한 층의 대기 목록은 즉시 끊는다.
 function clearMenu42(){
  const q=globalThis.Menu42
@@ -4511,7 +4565,11 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    if(!fromStreet)await boot.frame()
    const {floorPack,broad,equip26,rr33}=floorPacks26(key)
    /* 따로 여는 파일도 묶음과 함께 받기 시작(여는 차례는 그대로) */
-   for(const f of floorExtras26(key)){if(f==='moments17-B2')floorPack.push(f);if(f.endsWith('.json'))fetch('packs/'+f+'?v='+packV26(f)).then(r=>r.arrayBuffer()).catch(()=>{});else Loader18.want(f)}
+   for(const f of floorExtras26(key)){
+    if(f==='moments17-B2')Loader18.load(f) // 의존 파일 없는 B2 장면은 도면과 병렬 실행. 아래에서 같은 Promise를 기다림
+    else if(f.endsWith('.json'))fetch('packs/'+f+'?v='+packV26(f)).then(r=>r.arrayBuffer()).catch(()=>{})
+    else Loader18.want(f)
+   }
    await Loader18.run(key,['people',...floorPack]);if(broad&&(!window.ANS_MEMORY39||parseInt(key)>=13))await ANSWide28.ready
    if(/^B[1-5]$/.test(key)&&new URLSearchParams(location.search).get('eye40b')!=='0')floorPack.push('eye40_B')
    if(key==='B1')globalThis.ANSMarket21?.way41b?.(window.PEOPLE_FLOOR?.B1)
@@ -4571,7 +4629,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    R.setRenderTarget(null);R.setScissorTest(false);const stage=R6Health.phase;leaveB5();draw();R6Health.floorError(e,key,stage)
   }
   return null
- }finally{loadingFloor=null;ctl.enabled=true;R6Health.opening=false;Prelink26.arm(2500);openedMenu42()}
+ }finally{loadingFloor=null;ctl.enabled=true;R6Health.opening=false;Prelink26.arm(2500);openedMenu42();openedArt42()}
 }
 window.PARKING={
  get level(){return activeKey},get floor(){return activeKey&&!loadingFloor?window.B5:null},

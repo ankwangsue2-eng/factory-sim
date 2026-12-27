@@ -43,7 +43,7 @@ function connect(st,io){
  c.io=io;c.hasStreet=!!G.Street26?.sim
  const gl=io.R.getContext()
  c.aa=gl.getContextAttributes()?.antialias!==false
- c.sp=gl.getParameter(gl.SUBPIXEL_BITS)
+ c.sp=(gl.sub41??=gl.getParameter(gl.SUBPIXEL_BITS))
  c.trees=[];c.shadow=[]
  collect(c)
 }
@@ -105,6 +105,7 @@ function pass(ctx,q,p,fr,on,live){
  for(const c of items){
   if(!c.show||!inFrustum(c,fr,3.3)){stat.off++;continue}
   if(on&&covered(ctx,c.x,c.y+1.08,c.z,3.3)){stat.blocked++;continue}
+  if(!live&&fr?.hide41?.(c.x,c.y+1.08,c.z,3.3)){stat.blocked++;continue} // 층 바닥판 뒤(commons.js hide41)
   const o=20*c.slot
   const ref=one.near[c.type]
   issue(ctx,q,p,on,N,c.slot,buf,ref,c.type,null,stat)
@@ -512,7 +513,7 @@ function projector34(o,gl){
  const {T,batch,uniforms34:U}=o,cap=batch.cap
  let per,mat
  const rest=U.rest.value
- const m=new T.Matrix4(),vp=new T.Vector4(),sp=gl.getParameter(gl.SUBPIXEL_BITS)
+ const m=new T.Matrix4(),vp=new T.Vector4(),sp=(gl.sub41??=gl.getParameter(gl.SUBPIXEL_BITS))
  const aa=gl.getContextAttributes()?.antialias!==false
  const buf=new Float64Array(cap*24*8),ready=new Uint8Array(cap),styles=new Float64Array(cap*8)
  let W,H,X,Y,Z,O,Ux,Uy,Uz,Oy,unit,guard

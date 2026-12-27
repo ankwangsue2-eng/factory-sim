@@ -7873,7 +7873,7 @@ function section12(C,level){
   const base=f===2&&data.a20&&['jew','lux','service'].includes(type)?'#ECE8E1':upper&&type==='culture'?f===11?'#574B49':name.includes('문화홀')?'#946441':'#D0C6AE':
    upper&&type==='lobby'?'#A78155':f===15?'#ADAFB0':f===14&&type==='staff'?'#A6ABA5':
    ['dock','staff','store'].includes(type)?'#9FA19E':type==='outdoor'?'#8A6A4C':type==='fnb'?i%2?'#B08A5C':'#C9A577':bayColors[(i+f)%6]
-  const l1={'화장품 1':'#EADFD8','화장품 2':'#D8D2CA','화장품 3':'#DDE1D4','고객센터·물품보관':'#E3DDD1','유모차·휠체어 대여':'#E3DDD1','정문 로비(동)·컨시어지':'#DED4C4'}
+  const l1={'화장품 1':'#EADFD8','화장품 2':'#D8D2CA','화장품 3':'#DED9CF','고객센터·물품보관':'#E3DDD1','유모차·휠체어 대여':'#E3DDD1','정문 로비(동)·컨시어지':'#DED4C4'}
   if(!first)tint(polys,data.retail20?.find(s=>s.id===data.zoneIDs[i])?.style[2]||(first&&l1[name.replace(/-\d+$/,'')])||base,type==='shop'||type==='cos'||type==='lux'?gold:null)
  }
  if(!first)for(const [key,core,name,p] of cores)tint([p],key==='ev'?'#6E5B4A':key==='stair'?dark:key==='wc'?'#EDE6DA':'#C8BBA3')
@@ -7900,7 +7900,7 @@ function section12(C,level){
   const palette={
    B1:['#E8E3DA',1.2,1.2,.25],B3:['#E8DCC8',1.2,1.2,.25],B4:['#EFE9DE',1.2,1.2,.25],
    B5:['#EADFD8',.6,.6,.52],B6:['#D8D6D2',1.2,1.2,.25],B7:['#D8D2CA',.6,.6,.52],
-   B8:['#DDE1D4',.6,.6,.52],B9:['#D8D2CA',.6,.6,.52],B10:['#DDE1D4',.6,.6,.52],
+   B8:['#DED9CF',.6,.6,.52],B9:['#D8D2CA',.6,.6,.52],B10:['#DED9CF',.6,.6,.52],
    B11:['#E3DDD1',1.2,1.2,.48],B12:['#EFE9DE',1.2,1.2,.25],B13:['#2A2B2E',1.2,1.2,.6],
    B14:['#3A3B3F',1.2,1.2,.54],B15:['#EFE9DE',1.2,1.2,.25],B16:['#EFE9DE',1.2,1.2,.25],
    B17:['#DCD6CB',.6,1.2,.44],B18:['#DCD6CB',.6,1.2,.44],B23:['#9FA19E',0,0,.72],B24:['#9FA19E',0,0,.72]
@@ -16561,6 +16561,59 @@ function environmentCache12(W,C,rig){
  // 실내 창밖용 카메라. 외부 화면에서 마지막으로 선택한 차량 행을 가져오지 않는다.
  const yardFr38=new T.Frustum(),yardVP38=new T.Matrix4(),yardEye38=new T.Vector3()
  let yardStamp38=-1
+ // 지금 보는 층 바닥판 뒤에 통째로 숨은 바깥 물건(세워 둔 차, 1층 쇼윈도 마네킹)은 안 그림(12/27).
+ // 바닥판 윗면을 0.5 m 칸 지도로 만들고, 물건을 감싼 공을 보는 방향으로 바닥판 높이까지 밀어 올린 자리가
+ // 둘레 1 m 까지 모두 바닥판이면 = 화면에서 바닥판에 다 가림. 구멍·가장자리에 조금이라도 걸치면 그대로 그림. 끄기 ANS_HIDE41=false
+ let plate41=null,dolls41=null
+ function plateMap41(slab){
+  const p=slab.geometry.attributes.position,ix=slab.geometry.index,n=ix?ix.count:p.count,q=[];slab.updateWorldMatrix(true,false)
+  const v=new T.Vector3();let h=-Infinity,x0=1e9,z0=1e9,x1=-1e9,z1=-1e9
+  for(let i=0;i<n;i++){v.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(slab.matrixWorld);q.push(v.x,v.y,v.z);h=Math.max(h,v.y);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z)}
+  const w=Math.ceil((x1-x0)*2)+1,d=Math.ceil((z1-z0)*2)+1,on=new Uint8Array(w*d),sum=new Int32Array((w+1)*(d+1))
+  for(let i=0;i<q.length;i+=9){
+   if(Math.min(q[i+1],q[i+4],q[i+7])<h-.02)continue
+   const ax=(q[i]-x0)*2,az=(q[i+2]-z0)*2,bx=(q[i+3]-x0)*2,bz=(q[i+5]-z0)*2,cx=(q[i+6]-x0)*2,cz=(q[i+8]-z0)*2,area=(bx-ax)*(cz-az)-(bz-az)*(cx-ax);if(Math.abs(area)<1e-9)continue
+   for(let z=Math.max(0,Math.ceil(Math.min(az,bz,cz)));z<=Math.min(d-1,Math.max(az,bz,cz));z++)for(let x=Math.max(0,Math.ceil(Math.min(ax,bx,cx)));x<=Math.min(w-1,Math.max(ax,bx,cx));x++){
+    const a=((bx-ax)*(z-az)-(bz-az)*(x-ax))/area,b=((cx-bx)*(z-bz)-(cz-bz)*(x-bx))/area,c=((ax-cx)*(z-cz)-(az-cz)*(x-cx))/area
+    if(a>=0&&b>=0&&c>=0)on[z*w+x]=1
+   }
+  }
+  for(let z=0;z<d;z++)for(let x=0,r=0;x<w;x++){r+=on[z*w+x];sum[(z+1)*(w+1)+x+1]=sum[z*(w+1)+x+1]+r}
+  return {slab,h,x0,z0,w,d,sum}
+ }
+ function hide41(camera){
+  if(globalThis.ANS_HIDE41===false||!camera.isOrthographicCamera||C.floor12<3)return null
+  let slab=plate41?.slab;if(!slab?.parent){slab=null;C.scene.traverse(o=>{if(!slab&&o.isMesh&&/ · 상업층 바닥·빛 지도$/.test(o.name))slab=o});plate41=slab&&plateMap41(slab)}
+  if(!plate41||slab.material.transparent||!slab.material.depthWrite)return null
+  for(let o=slab;o&&o!==C.scene;o=o.parent)if(!o.visible)return null
+  const e=camera.matrixWorld.elements,gx=e[8],gy=e[9],gz=e[10],{h,x0,z0,w,d,sum}=plate41;if(gy<.2)return null
+  return (x,y,z,r)=>{
+   if(y+r>h-.3)return false
+   const t=(h-y)/gy,R=r/gy+1,a=Math.floor((x+gx*t-R-x0)*2),b=Math.ceil((x+gx*t+R-x0)*2),u=Math.floor((z+gz*t-R-z0)*2),v=Math.ceil((z+gz*t+R-z0)*2)
+   if(a<0||u<0||b>=w||v>=d)return false
+   return sum[(v+1)*(w+1)+b+1]-sum[u*(w+1)+b+1]-sum[(v+1)*(w+1)+a]+sum[u*(w+1)+a]===(b-a+1)*(v-u+1)
+  }
+ }
+ // 쇼윈도 마네킹 한 덩어리에서 보이는 것만 그림(이어진 것끼리 묶어서). 돌려주는 함수로 되돌림
+ const ball41=new T.Sphere()
+ function dollCut41(fr,hide){
+  if(globalThis.ANS_HIDE41===false)return null
+  if(!dolls41?.parent)dolls41=W.getObjectByName('옷장 35 · street')
+  const m=dolls41,P=m?.userData.parts35;if(!P||!m.visible)return null
+  const g=m.geometry,runs=[];let at=0;m.updateWorldMatrix(true,false)
+  if(Array.isArray(m.material)||g.groups.length||g.drawRange.start!==0||g.drawRange.count!==Infinity)return null
+  for(const {n,ball} of P){
+   ball41.copy(ball).applyMatrix4(m.matrixWorld);const c=ball41.center,last=runs[runs.length-1]
+   if(fr.intersectsSphere(ball41)&&!hide?.(c.x,c.y,c.z,ball41.radius)){if(last&&last[0]+last[1]===at)last[1]+=n;else runs.push([at,n])}
+   at+=n
+  }
+  if(at!==g.index.count)return null
+  if(!runs.length){m.visible=false;return ()=>{m.visible=true}}
+  if(runs[0][1]===at)return null
+  if(runs.length===1||C.deck25){const e=runs[runs.length-1];g.setDrawRange(runs[0][0],e[0]+e[1]-runs[0][0]);return ()=>g.setDrawRange(0,Infinity)}
+  const one=m.material;for(const [a,n] of runs)g.addGroup(a,n,0);m.material=[one]
+  return ()=>{g.clearGroups();m.material=one}
+ }
  let cell=null,backdrop=new T.Scene(),saved=[],previous=null
  const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texelFetch(zz,ivec2(gl_FragCoord.xy),0).x;}')
  mat.depthWrite=true;mat.depthTest=true;mat.depthFunc=T.AlwaysDepth
@@ -16595,9 +16648,11 @@ function environmentCache12(W,C,rig){
      yardEye38.set(0,0,0).unproject(camera)
      // FIX41: 기존 차량 인스턴스와 그림자를 층 카메라로 갱신한다.
      if(globalThis.ANS_FIX41!==false&&C.floor12>=3)yardFr38.section41=camera
+     yardFr38.hide41=photo?null:hide41(camera)
      try{road26.select(Number.isFinite(span)?span:40,yardFr38,yardEye38)}
      finally{yardFr38.section41=null}
     }
+    const undoll41=yard38&&!photo?dollCut41(yardFr38,yardFr38.hide41):null
     previous=inner
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
@@ -16622,6 +16677,7 @@ function environmentCache12(W,C,rig){
      }
      C.staticBatch={...R.info.render}
     }finally{
+     undoll41?.()
      if(rimLight26)rim26.emissive=rimLight26
      if(tilesLight26)tiles26.emissive=tilesLight26
      ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true

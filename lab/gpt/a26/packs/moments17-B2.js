@@ -113,7 +113,7 @@ function collect(A,m,out,visible){
     box([305.463,.68,-28.43],.123,.029,.315,0x54657c,.07)
    },.43,.011)
    const v=cycle(25,68),sleep=pulse(v,.025,.46,.6,.635)+pulse(v,.81,.93,.97,1)
-   V(25,310.9,-24.115,N,'guest_07',{pitch:.23*sleep,nod:.58*sleep-.2*pulse(v,.62,.64,.655,.68),yaw:.36*sin(38*v)*pulse(v,.63,.7,.77,.82),r:[-.135,.686,.306],l:[.135,.68,.313]},null,.43,.011)
+   V(25,310.9,-24.115,N,'guest_07',{pitch:.23*sleep,nod:.58*sleep-.2*pulse(v,.62,.64,.655,.68),yaw:.36*sin(38*v)*pulse(v,.63,.7,.77,.82),r:[-.135,.686,.306],l:[.135,.68,.313]},()=>bag([311.243,.301,-24.552],N,wood),.43,.011)
   }
   // V21 · 에스프레소 버튼→컵 받침→김이 오르는 잔→한 모금
   {
@@ -132,6 +132,7 @@ function collect(A,m,out,visible){
    const u=cycle(22,17),down=pulse(u,.02,.17,.4,.52)+pulse(u,.68,.79,.86,.98),slide=pulse(u,.15,.27,.82,.93),hold=pulse(u,.38,.49,.69,.81)
    V(22,319.91,-23.73,E,'guest_09',{pitch:.72*down,nod:.11,r:lerp([-.13,.674,.357],[-.16,1.155,.322],max(hold,1-down)),l:lerp([.183,1,.15],[.04+.34*slide,.745,.349],down),grip:.8},r=>{
     const p=u<.38||u>.81?[320.267,.685,-23.6]:r
+    box([320.277,.589,-23.6],.126,.022,.145,metal)
     box([320.312,.512,-23.52-.34*slide],.015,.61,.021,metal)
     box([320.265,.736,-23.77-.34*slide],.067,.137,.025,ink)
     cyl(p,.065,.17,0x648b77);cyl(p,.068,.069,milk);cyl(off(p,0,.095,0),.04,.044,brass)
@@ -162,8 +163,8 @@ function collect(A,m,out,visible){
   {
    const u=cycle(26,29),k=pulse(u,.18,.32,.73,.88),raise=pulse(u,.15,.244,.45,.525)+pulse(u,.569,.65,.84,.924)
    const extend=pulse(u,.25,.305,.392,.441)+pulse(u,.664,.72,.783,.831)
-   V(26,304.466,-10.51,W,'valet',{r:[-.16,1.08+.54*raise-.031*extend,.177+.279*extend],l:lerp([.17,1.12,.28],[-.04,1.024,.223],pulse(u,.03,.1,.13,.18)),nod:.23-.36*k},(r,l)=>{
-    const p=u>=.32&&u<=.73?[304.01,1.589,-10.67]:r
+   V(26,304.466,-10.51,W,'valet',{r:[-.16,1.08+.54*raise-.029*extend,.177+.279*extend],l:lerp([.17,1.12,.28],[-.04,1.024,.223],pulse(u,.03,.1,.13,.18)),nod:.23-.36*k},(r,l)=>{
+    const p=u>=.32&&u<=.73?[304.01,1.591,-10.67]:r
     bag(p,W,0x8c643c);box(off(p,.064,-.127,.052),.007,.063,.044,milk)
    })
   }
@@ -185,7 +186,7 @@ function collect(A,m,out,visible){
    const u=cycle(29,34),move=pulse(u,.42,.51,.73,.83),wipe=pulse(u,.16,.2,.37,.42)
    const lift=pulse(u,.09,.17,.86,.94),tap=pulse(u,.5,.56,.71,.75)
    const w=.109*sin(PI*28*u)*wipe
-   V(29,304.97+.61*move,-23.381+.294*move,N,'clean',{pitch:.79-.36*lift+.38*wipe+.21*tap,
+   V(29,304.97+.61*move,-23.381+.294*move+.78*move*(1-move),N,'clean',{pitch:.79-.36*lift+.38*wipe+.21*tap,
     r:lerp(lerp([-.26,.904,.27],[-.08+w,.574,.429+.041*sin(u*PI*14)],wipe),[-.131,.901+.033*sin(t*5),.414],tap),
     l:lerp([.17,1.044,.285],[-.08,.597,.42],1-lift),nod:.1},(r,l,q)=>{
     const c=u>.09&&u<.94?l:[305.05,.595,-23.801]
@@ -205,14 +206,20 @@ function collect(A,m,out,visible){
   // V38 · 벤치 옆에 놓는 컵라면. 휴대폰으로 뚜껑을 누르고 호출에 귀를 기울인다.
   {
    const u=cycle(38,134),ring=pulse(u,.25,.28,.63,.69),eat=pulse(u,.78,.88,.9,.98)
-   const lid=pulse(u,.09,.15,.7,.79),lift=pulse(u,.73,.8,.93,.99)
-   V(38,329.56,-33.006,N,'valet',{nod:.28*(1-ring),pitch:.11+.1*eat,
-    r:lerp(lerp([-.187,.727,.249],[-.172,1.102,.226],ring),[-.066,.988,.285],eat),l:lerp([.355,.524,.116],[.058,.824,.352],lift)},(r,l)=>{
-    const p=lift?l:[329.205,.524,-32.965],y=off(p,0,.083,0)
+   const lid=pulse(u,.045,.09,.697,.73),lift=pulse(u,.78,.84,.922,.96)
+   const cover=pulse(u,.095,.14,.195,.228),hold=pulse(u,.728,.77,.967,.996)
+   const call=lerp(lerp([.218,.803,.245],[.355,.627,.071],cover),[.182,1.1,.216],ring)
+   const bowl=lerp([.355,.524,.065],[.058,.824,.352],lift)
+   V(38,329.56,-33.017,N,'valet',{nod:.28*(1-ring),pitch:.213+.043*eat,yaw:.107*(hold+cover),
+    r:lerp([-.187,.727,.249],[-.066,.988,.285],eat),l:lerp(call,bowl,hold)},(r,l)=>{
+    const p=lift?off(l,0,0,.112*(1-lift)):[329.205,.524,-32.97],y=off(p,0,.083,0)
     cyl(p,.145,.16,red);cyl(p,.149,.055,milk);cyl(y,.14,.009,0xcba348)
     cyl(off(y,0,.064*(1-lid)+.008,.069*(1-lid)),.152,.009,milk,0,1.31*(1-lid))
-    const k=lid*(1-ring)
-    phone(lerp(r,off(y,0,.021,0),k),N,k*E)
+    if(!hold)phone(off(l,0,0,.075*cover),N,E*cover)
+    if(lid<.9)for(let j=0;j<3;j++){
+     const k=(t*.84+j/3)%1,d=.021*(1-k)*(1-lid)
+     ball(off(y,.022*sin(t*2+j),.025+.14*k,.02*j-.02),d,d*1.67,d,milk)
+    }
     for(const s of [-1,1]){
      const v=off(p,s*.012,.062+.085*eat,0)
      rod(v,lerp(off(v,.14,.123,.02),off(r,s*.009,0,0),eat),.007,brass)
@@ -223,7 +230,11 @@ function collect(A,m,out,visible){
   // V39 · 방재 수신반 앞의 회전의자. 두 화면을 따라가다가 한 화면을 지목하고 무전한다.
   {
    const u=cycle(39,22),k=pulse(u,.22,.33,.42,.53),talk=pulse(u,.51,.56,.79,.88)
-   V(39,268.232,24.15,W,'security',{r:lerp([-.2,.859,.275],[-.155,1.126,.211],talk),l:lerp([.193,.844,.236],[.244,1.002,.539],k),yaw:.29*sin(u*PI*4),nod:.07*sin(t*5)*talk,grip:.24},r=>radio(r),.52)
+   V(39,268.232,24.15,W,'security',{r:lerp([-.2,.859,.275],[-.155,1.126,.211],talk),l:lerp([.193,.844,.236],[.244,1.002,.539],k),yaw:.29*sin(u*PI*4),nod:.07*sin(t*5)*talk,grip:.24},r=>{
+    radio(r)
+    // 창 쪽 화면의 네 칸 중 왼쪽 아래 한 칸
+    if(u>.15&&u<.85)box([267.064,1.004,24.35],.005,.114,.219,red)
+   },.52)
   }
   // V40·41 · 실외 날씨와 연결. 문 중앙 및 정산 동선 밖
   if(weather?.wet||G.ANS_WEATHER==='눈'||G.ANS_WEATHER==='비'){
@@ -292,7 +303,7 @@ function collect(A,m,out,visible){
   // V48 · 대형 병 줄 맨 끝과 같은 바닥. 보호자 휴대폰의 셔터와 까치발을 동기화
   {
    const u=cycle(48,19),up=pulse(u,.16,.27,.52,.59),snap=pulse(u,.11,.24,.63,.74)
-   V(48,293.169,-34.747,0,'guest_01',{H:.653,build:.817,yaw:-.46*(1-up),nod:-.24,r:[-.157,.79+.202*up,.141],l:[.179,.724,.141]},null,0,.06)
+   V(48,293.169,-34.747,0,'guest_01',{H:.653,build:.817,toe:.34*up,yaw:-.46*(1-up),nod:-.24,r:[-.157,.79+.202*up,.141],l:[.179,.724,.141]},null,0,.06)
    V(148,292.91,-32.392,N-.109,'guest_07',{r:[-.055,1.024+.37*snap,.35],l:[.055,1.024+.37*snap,.35],nod:.15*(1-snap)},(r,l,q)=>{
     phone(mid(r,l),q.yaw,.185,u>.38&&u<.39?milk:mint)
    })
@@ -473,7 +484,12 @@ function pose(a,q,t,K){
  const H=a.stature=m.H||1,W=a.build=m.build||1,sit=a.sit4||0
  const pitch=a.walk?.033:Math.max(-.2,Math.min(.98,m.pitch||0)),yaw=a.walk?0:Math.max(-.62,Math.min(.62,m.yaw||0))
  // 의자는 배우의 x,z와 실제 방석 윗면을 기준으로 고정. 일어날 때에만 골반 높이를 섞는다.
- const drop=(1-sit)*Math.min(.49,Math.max(0,m.drop??.38*Math.max(0,pitch)**2))+sit*(.925-a.seatH/H-.069)
+ // V48은 People6 발목의 원래 발볼 회전축(0.169 m)을 지면에 고정한다.
+ const toe=m.toe||0
+ if(m.toe!=null){
+  a.foot=[-1,1].map(s=>({x:q.x+s*.089*W*H,y:q.z,h:0,roll:-toe,yaw:0,on:true,swing:-1}))
+ }
+ const drop=toe?-.139*sin(toe):(1-sit)*Math.min(.49,Math.max(0,m.drop??.38*Math.max(0,pitch)**2))+sit*(.925-a.seatH/H-.069)
  const b={pitch,yaw,drop},R=pose.rk??=K.reachKit(),dz=R.hipAt(b)[2],back=(1-sit)*dz
  a.state='duty';a.pose=sit>.5?11:10;a.nod35=m.nod||0
  // Day33에는 매장 시선 지도가 없으므로 고개는 몸이 돌아가는 쪽으로.

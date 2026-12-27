@@ -41,6 +41,7 @@ function adapter10(T,unit,root,data,scene){
    b.setAttribute(name,new T.BufferAttribute(p.slice(m.start*n,(m.start+m.count)*n),n,a.normalized))
   }
   b.translate(-c.x,-c.y,-c.z)
+  // color10.w에 든 삽화 번호와 원본 UV를 그대로 옮긴다. 삽화는 늦게 도착해도 같은 재질에 반영된다.
   const o=new T.Mesh(b,F.mesh.material)
   o.frustumCulled=false;group.add(o)
   return b
@@ -65,6 +66,7 @@ function adapter10(T,unit,root,data,scene){
   }
   return t=>{
    const u=ramp(t/.25)*ramp((1-t)/.24),k=ramp((t-.26)/.45)
+   // 앞판과 제목·삽화가 있는 인쇄면을 한 경첩에 묶는다.
    hinge(pos,0,2.15*u,0);hinge(pos,36,2.15*u,0)
    endpaper.visible=page.visible=u>.025
    if(page.visible){hinge(page.geometry.attributes.position,0,u*(.045+2.05*k),.0005)}
@@ -203,46 +205,46 @@ const data={"v":1,"floor":"10F","ground":43.1,"doors":[],"rooms":["아트박스(
 [265.371,-25.121,1.504,265.946,44.439,-25.249,0.122,0.108,0.094,-1.637,2,3,35,0,57,1,0,0.28,44.627,-1,0]
 ],
 "meta":[
-{"action":"write","src":"a","sku":"A01-2","start":326,"count":4,"qty":8,"tip":[0.017018,-0.084861,0.000247],"doc":23},
-{"action":"write","src":"a","sku":"A01-2","start":341,"count":4,"qty":8,"tip":[0.009422,-0.086095,0.001374],"doc":23},
-{"action":"write","src":"a","sku":"A01-4","start":294,"count":5,"qty":4,"tip":[0.011571,-0.082707,-0.004505],"doc":23},
-{"sku":"A05-3","src":"a","start":192,"count":2,"qty":5,"action":"inspect"},
-{"action":"inspect","src":"a","sku":"A12-1","start":384,"count":13,"qty":4},
-{"action":"doll","src":"a","sku":"A21-5","start":125,"count":4,"qty":4,"doc":1},
-{"action":"doll","src":"a","sku":"A21-5","start":120,"count":4,"qty":4,"doc":1},
-{"action":"doll","src":"a","sku":"A22-5","start":134,"count":5,"qty":3,"doc":1},
-{"action":"doll","src":"a","sku":"A22-4","start":222,"count":5,"qty":5,"doc":1},
-{"action":"doll","src":"a","sku":"B04-5","start":250,"count":17,"qty":4,"doc":1},
-{"action":"doll","src":"a","sku":"B04-5","start":232,"count":17,"qty":4,"doc":1},
-{"action":"book","src":"f","sku":"P08-6","start":59748,"count":48,"qty":1,"doc":5},
-{"action":"book","src":"f","sku":"P08-9","start":59436,"count":48,"qty":2,"doc":5},
-{"action":"book","src":"f","sku":"P08-2","start":60012,"count":48,"qty":4,"doc":5},
-{"action":"book","src":"f","sku":"P08-7","start":59796,"count":48,"qty":4,"doc":5},
-{"action":"book","src":"f","sku":"P08-4","start":59304,"count":48,"qty":2,"doc":5},
-{"action":"book","src":"f","sku":"P08-1","start":59064,"count":48,"qty":2,"doc":5},
-{"action":"book","src":"f","sku":"P09-2","start":62376,"count":48,"qty":2,"doc":5},
-{"action":"book","src":"f","sku":"P09-4","start":62652,"count":48,"qty":5,"doc":5},
-{"action":"book","src":"f","sku":"P09-8","start":62520,"count":48,"qty":3,"doc":5},
-{"action":"book","src":"f","sku":"P09-5","start":62916,"count":48,"qty":2,"doc":5},
-{"action":"book","src":"f","sku":"P09-8","start":62472,"count":48,"qty":3,"doc":5},
-{"action":"book","src":"f","sku":"P09-5","start":62964,"count":48,"qty":2,"doc":5},
-{"action":"book","src":"f","sku":"P09-1","start":62232,"count":48,"qty":3,"doc":5},
-{"action":"book","src":"f","sku":"P09-9","start":62784,"count":48,"qty":2,"doc":5},
-{"action":"book","src":"f","sku":"P09-10","start":62148,"count":48,"qty":1,"doc":5},
-{"action":"read","src":"f","sku":"B02-5","start":104706,"count":174,"qty":12},
-{"action":"read","src":"f","sku":"B05-6","start":130008,"count":174,"qty":2},
-{"action":"read","src":"f","sku":"B06-3","start":137346,"count":174,"qty":7},
-{"action":"read","src":"f","sku":"B20-2","start":265686,"count":174,"qty":2},
-{"action":"squeeze","src":"f","sku":"B24-1","start":312105,"count":522,"qty":3,"doc":31},
-{"action":"read","src":"f","sku":"B28-4","start":399207,"count":174,"qty":11},
-{"action":"read","src":"f","sku":"B28-3","start":400467,"count":174,"qty":11},
-{"action":"read","src":"f","sku":"B28-3","start":408351,"count":174,"qty":11},
-{"action":"read","src":"f","sku":"B29-6","start":409773,"count":174,"qty":11},
-{"action":"read","src":"f","sku":"B29-6","start":409317,"count":174,"qty":11},
-{"action":"read","src":"f","sku":"K03-6","start":527748,"count":174,"qty":10},
-{"action":"doll","src":"f","sku":"K15-4","start":698700,"count":438,"qty":4,"doc":1},
-{"action":"inspect","src":"f","sku":"Y07-6","start":796785,"count":174,"qty":4},
-{"action":"inspect","src":"f","sku":"Y08-2","start":811929,"count":192,"qty":12},
+{"action":"write","src":"a","sku":"A01-2","start":326,"count":4,"qty":8,"tip":[0.017018,-0.084861,0.000247],"doc":23,"pin":[[-0.01581,4e-05,-0.00102],[0.01783,0.00036,-0.00139]]},
+{"action":"write","src":"a","sku":"A01-2","start":341,"count":4,"qty":8,"tip":[0.009422,-0.086095,0.001374],"doc":23,"pin":[[-0.02828,0.00164,-0.01408],[0.02128,0.00014,0.00016]]},
+{"action":"write","src":"a","sku":"A01-4","start":294,"count":5,"qty":4,"tip":[0.011571,-0.082707,-0.004505],"doc":23,"pin":[[-0.01618,-0.00042,1e-05],[0.01667,0.00041,-0.0001]]},
+{"sku":"A05-3","src":"a","start":192,"count":2,"qty":5,"action":"inspect","pin":[[-0.07419,-0.01472,0.00559],[0.07314,-0.01395,0.00188]]},
+{"action":"inspect","src":"a","sku":"A12-1","start":384,"count":13,"qty":4,"pin":[[-0.04063,-0.00149,0.00371],[0.03787,0.00282,0.00187]]},
+{"action":"doll","src":"a","sku":"A21-5","start":125,"count":4,"qty":4,"doc":1,"pin":[[-0.0846,-0.01608,0.00284],[0.08456,-0.01608,0.00286]]},
+{"action":"doll","src":"a","sku":"A21-5","start":120,"count":4,"qty":4,"doc":1,"pin":[[-0.08684,-0.01608,-0.00237],[0.07975,-0.01608,-0.0004]]},
+{"action":"doll","src":"a","sku":"A22-5","start":134,"count":5,"qty":3,"doc":1,"pin":[[-0.07851,-0.025,-0.00789],[0.07284,-0.02532,-0.00763]]},
+{"action":"doll","src":"a","sku":"A22-4","start":222,"count":5,"qty":5,"doc":1,"pin":[[-0.0638,-0.00044,0.00292],[0.06181,-0.00065,0.00403]]},
+{"action":"doll","src":"a","sku":"B04-5","start":250,"count":17,"qty":4,"doc":1,"pin":[[-0.09003,-0.01344,-0.01041],[0.09771,-0.01344,-0.01077]]},
+{"action":"doll","src":"a","sku":"B04-5","start":232,"count":17,"qty":4,"doc":1,"pin":[[-0.09718,-0.01344,-0.00965],[0.09092,-0.01344,-0.00925]]},
+{"action":"book","src":"f","sku":"P08-6","start":59748,"count":48,"qty":1,"doc":5,"pin":[[-0.08864,-0.02089,0.0065],[0.08674,-0.02104,-0.0027]]},
+{"action":"book","src":"f","sku":"P08-9","start":59436,"count":48,"qty":2,"doc":5,"pin":[[-0.06252,-4e-05,-0.00352],[0.06251,4e-05,0.00352]]},
+{"action":"book","src":"f","sku":"P08-2","start":60012,"count":48,"qty":4,"doc":5,"pin":[[-0.09131,-0.01776,0.0047],[0.0918,-0.01776,0.0047]]},
+{"action":"book","src":"f","sku":"P08-7","start":59796,"count":48,"qty":4,"doc":5,"pin":[[-0.08668,-0.01763,0.00725],[0.08421,-0.01776,-0.00116]]},
+{"action":"book","src":"f","sku":"P08-4","start":59304,"count":48,"qty":2,"doc":5,"pin":[[-0.08804,-0.01648,0.00686],[0.08599,-0.01648,0.00194]]},
+{"action":"book","src":"f","sku":"P08-1","start":59064,"count":48,"qty":2,"doc":5,"pin":[[-0.06942,-0.01765,0.0067],[0.06618,-0.01776,-0.00104]]},
+{"action":"book","src":"f","sku":"P09-2","start":62376,"count":48,"qty":2,"doc":5,"pin":[[-0.06276,0,0.00163],[0.06276,0,-0.00163]]},
+{"action":"book","src":"f","sku":"P09-4","start":62652,"count":48,"qty":5,"doc":5,"pin":[[-0.06406,-0.01896,-0.00257],[0.06462,-0.0187,0.00556]]},
+{"action":"book","src":"f","sku":"P09-8","start":62520,"count":48,"qty":3,"doc":5,"pin":[[-0.08801,-0.01896,0.00123],[0.09064,-0.01896,0.0073]]},
+{"action":"book","src":"f","sku":"P09-5","start":62916,"count":48,"qty":2,"doc":5,"pin":[[-0.0764,-0.01898,-0.00332],[0.07676,-0.01863,0.00596]]},
+{"action":"book","src":"f","sku":"P09-8","start":62472,"count":48,"qty":3,"doc":5,"pin":[[-0.08853,-0.01776,0.00206],[0.09126,-0.01776,0.00662]]},
+{"action":"book","src":"f","sku":"P09-5","start":62964,"count":48,"qty":2,"doc":5,"pin":[[-0.07558,-0.01694,-0.00089],[0.07436,-0.01563,0.00397]]},
+{"action":"book","src":"f","sku":"P09-1","start":62232,"count":48,"qty":3,"doc":5,"pin":[[-0.09371,-0.01896,0.00501],[0.09234,-0.01896,0.0043]]},
+{"action":"book","src":"f","sku":"P09-9","start":62784,"count":48,"qty":2,"doc":5,"pin":[[-0.06583,-0.01773,0.00717],[0.06289,-0.01776,0.00073]]},
+{"action":"book","src":"f","sku":"P09-10","start":62148,"count":48,"qty":1,"doc":5,"pin":[[-0.10372,-0.01984,-0.00237],[0.10556,-0.01975,0.00722]]},
+{"action":"read","src":"f","sku":"B02-5","start":104706,"count":174,"qty":12,"pin":[[-0.07495,-0.01857,0.0055],[0.0761,-0.01844,0.00537]]},
+{"action":"read","src":"f","sku":"B05-6","start":130008,"count":174,"qty":2,"pin":[[-0.09136,-0.01455,0.00585],[0.08979,-0.01457,0.00587]]},
+{"action":"read","src":"f","sku":"B06-3","start":137346,"count":174,"qty":7,"pin":[[-0.0635,-3e-05,-0.00016],[0.0635,-3e-05,0.00016]]},
+{"action":"read","src":"f","sku":"B20-2","start":265686,"count":174,"qty":2,"pin":[[-0.07904,-0.01577,0.00853],[0.07729,-0.01539,-0.00871]]},
+{"action":"squeeze","src":"f","sku":"B24-1","start":312105,"count":522,"qty":3,"doc":31,"pin":[[-0.07328,-0.01184,0.00113],[0.06485,-0.01879,0.0137]]},
+{"action":"read","src":"f","sku":"B28-4","start":399207,"count":174,"qty":11,"pin":[[-0.09008,-0.01664,0.00505],[0.08869,-0.01666,0.00542]]},
+{"action":"read","src":"f","sku":"B28-3","start":400467,"count":174,"qty":11,"pin":[[-0.09479,-0.01669,0.00525],[0.09852,-0.01664,0.00597]]},
+{"action":"read","src":"f","sku":"B28-3","start":408351,"count":174,"qty":11,"pin":[[-0.08789,-0.01663,0.00454],[0.08732,-0.01663,0.00455]]},
+{"action":"read","src":"f","sku":"B29-6","start":409773,"count":174,"qty":11,"pin":[[-0.0952,-0.01459,0.00562],[0.09367,-0.01462,0.00611]]},
+{"action":"read","src":"f","sku":"B29-6","start":409317,"count":174,"qty":11,"pin":[[-0.09905,-0.01636,0.00796],[0.09817,-0.01637,0.00974]]},
+{"action":"read","src":"f","sku":"K03-6","start":527748,"count":174,"qty":10,"pin":[[-0.08114,-0.01521,0.00588],[0.08084,-0.01521,0.00643]]},
+{"action":"doll","src":"f","sku":"K15-4","start":698700,"count":438,"qty":4,"doc":1,"pin":[[-0.08059,-0.0128,-0.00129],[0.07869,-0.00335,-0.00195]]},
+{"action":"inspect","src":"f","sku":"Y07-6","start":796785,"count":174,"qty":4,"pin":[[-0.04367,-0.00485,-0.00067],[0.04438,-0.00469,0.00065]]},
+{"action":"inspect","src":"f","sku":"Y08-2","start":811929,"count":192,"qty":12,"pin":[[-0.06119,0,-0.00068],[0.06042,0,-0.00097]]},
 {"action":"mirror","src":"a","sku":"B03-6","start":12,"count":1,"qty":1,"doc":13}
 ],
 }
