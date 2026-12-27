@@ -6066,7 +6066,7 @@ function service12(C,terrace){
   function greenCap198(x,w,shared){
     if(shared){
       box(x,46,34.40,w,12,.10,shaftStone) // 윗면은 8층 하늘 마당의 쉼터 바닥(terrace195A roofs)
-    }else box(x,49.25,34.81,w,18.5,.19,'#7E8A5A')
+    }else box(x,49.25,34.81,w,18.5,.19,shaftStone)
   }
   function storeRacks26(h,mid){
     const steel='#7C868B',tray='#A9B2B5',kraft=['#C99F6A','#B98A54','#D6B383'],bins=['#4C7FA8','#5E8F5A','#D9A441'];
@@ -6576,7 +6576,7 @@ function terrace195A(C){
  const nightMat=duskMat.clone()
  const capH=34.81-datum-finish
  const deck=[[22.5,52],[57.5,52],[57.5,61+7/12],[55,62],[25,62],[22.5,61+7/12]]
- const caps=[[29.55,33.95,52,58.5],[46.05,50.45,52,58.5]]
+ const caps=[[29.55,33.95,52,56.9],[46.05,50.45,52,56.9]]
  // 4~7층 테라스 카페의 서·동 코어 지붕 = 하늘 마당에서 걸어 나가는 쉼터(광수 12/27 02:31). [서, 동, 남, 북]
  const roofs=[[29.55,33.95,40,52],[46.05,50.45,40,52]]
  const duo=[30.56,32.94].flatMap(x=>[42.9,45.7,48.5].map(y=>[x,y])),nook=[43.2,46.2,49.2].map(y=>[48.79,y])
@@ -6586,9 +6586,15 @@ function terrace195A(C){
  const least=(v,list)=>list.map(([x,y])=>`distance(${v},vec2(${x.toFixed(3)},${y.toFixed(3)}))`).reduce((a,b)=>`min(${a},${b})`)
  const stepX=[36.8,43.2]
  // Side approaches and the two crossways behind the riser meet the cap flush.
- const ramps=[[25.95,27.55,52.12,53.9],[27.95,29.55,55.55,57.24],[35.55,33.95,55.55,57.24]]
+ const ramps=[[24.6,26.2,52.12,53.9],[27.95,29.55,53.9,56.9],[35.55,33.95,55.55,56.9]]
  ramps.push(...ramps.map(([x,u,y,v])=>[80-x,80-u,y,v]))
  const stripe=.008
+ // 긴 테이블: 쉼터로 나가는 두 길(x 29.55~33.95 · 46.05~50.45, 폭 4.4 m) 사이만 채움(광수 12/27). 앞줄 소파와 같은 폭
+ const barW=12.1,barL=40-barW/2,barR=40+barW/2
+ // 쉼터 두 길의 북쪽 끝: 턱 대신 길 폭 전체가 완만한 경사로(1/16). [서, 동, 높은 쪽 y, 낮은 쪽 y]
+ const slopes=caps.map(([a,b,,v])=>[a,b,v,v+1.6])
+ // 앞줄 높이의 평평한 바닥. 양 끝은 휠체어 자리 2 + 동반자 의자 2(길 밖)
+ const pads=[[26.2,29.55],[barL,barR],[50.45,53.8]]
  const deckFloor=({quad,box,rod,near,pot})=>{
   const border=[[32.5,62],[47.5,62]]
   for(let j=16;j>=0;j--){const x=32.5+15*j/16;border.push([x,facade(x)])}
@@ -6633,32 +6639,34 @@ function terrace195A(C){
   for(const x of [28.75,51.25])box(x,61.99,-.24,7.5,.02,.236,'stone')
   for(const x of [32.65,47.35])box(x,71.2,.001,.30,12.46,.002,'rim')
   // The bronze threshold and aisle inlay use the slab's own pixels.
-  for(const [a,b,y,v] of caps)box((a+b)/2,(y+v)/2,capH-.19,b-a,v-y,.19,'#7E8A5A')
-  for(const [a,b] of [[27.55,29.55],[33.95,46.05],[50.45,52.45]]){
-   box((a+b)/2,52.95,0,b-a,1.90,capH,'teak')
-   if(near)for(let k=1;k<=13;k++)box((a+b)/2,52+.14*k,capH,b-a,stripe,.002,'#6E5238')
+  for(const [a,b,y,v] of caps)box((a+b)/2,(y+v)/2,capH-.19,b-a,v-y,.19,'stone')
+  for(const [a,b] of pads){
+   box((a+b)/2,52.95,0,b-a,1.90,capH,'stone')
   }
-   // 쉼터 바닥: 폭 방향 나무 널, 가장자리 청동 띠. 하늘 마당 쪽(y 52)은 턱 없이 같은 높이
+   // 쉼터 바닥: 하늘 마당과 같은 돌바닥(광수 12/27: 초록 없애고 통일), 가장자리 청동 띠. 하늘 마당 쪽(y 52)은 턱 없이 같은 높이
   for(const [a,b,y,v] of roofs){
-   quad([[a,y,capH],[b,y,capH],[b,v,capH],[a,v,capH]],'teak')
-   for(let k=1;k<(v-y)/.14;k++)quad([[a,y+.14*k-stripe/2,capH+.002],[b,y+.14*k-stripe/2,capH+.002],[b,y+.14*k+stripe/2,capH+.002],[a,y+.14*k+stripe/2,capH+.002]],'#6E5238')
+   quad([[a,y,capH],[b,y,capH],[b,v,capH],[a,v,capH]],'stone')
    for(const x of [a,b])box(x,(y+v)/2,capH-.20,.05,v-y,.196,'trim')
    box((a+b)/2,y,capH-.20,b-a+.05,.05,.196,'trim')
   }
-  for(const [a,b,y,v] of ramps){
-   quad([[a,y,.001],[b,y,capH],[b,v,capH],[a,v,.001]],'teak')
-   for(const Y of [y,v])quad([[a,Y,0],[b,Y,0],[b,Y,capH]],'trim')
+  for(const [a,b,y,v] of slopes){
+   quad([[a,y,capH],[b,y,capH],[b,v,.001],[a,v,.001]],'stone')
+   for(const x of [a,b])quad([[x,v,0],[x,y,0],[x,y,capH]],'stone')
   }
-  box(40,54.7,.002,20.5,1.6,.448,'#3A3633')
-  box(40,54.7,.450,20.5,1.6,.008,'rim')
-  box(40,53.928,.458,20.5,.055,.007,'bronze')
+  for(const [a,b,y,v] of ramps){
+   quad([[a,y,.001],[b,y,capH],[b,v,capH],[a,v,.001]],'stone')
+   for(const Y of [y,v])quad([[a,Y,0],[b,Y,0],[b,Y,capH]],'stone')
+  }
+  box(40,54.7,.002,barW,1.6,.448,'#3A3633')
+  box(40,54.7,.450,barW,1.6,.008,'rim')
+  box(40,53.928,.458,barW,.055,.007,'bronze')
   for(let i=0;i<2;i++)for(const x of stepX)box(x,56.10-i*.30,.002,1.60+i*.002,.30,.15*(i+1),'#B9B2A6')
  }
  // [x, y, X, Y, 바닥 높이]: 어디서나 밟는 바닥에서 1.2 m
  const rails=[[33.89,52.065,46.11,52.065,capH]]
  for(const s of [-1,1]){
   const u=v=>40+s*v
-  rails.push([u(17.44),52.065,u(12.45),52.065,0],[u(12.45),52.065,u(10.39),52.065,capH])
+  rails.push([u(17.44),52.065,u(13.8),52.065,0],[u(13.8),52.065,u(10.39),52.065,capH])
   rails.push([u(10.39),52.065,u(10.39),40.06,capH],[u(10.39),40.06,u(6.11),40.06,capH],[u(6.11),40.06,u(6.11),52.065,capH])
   const x=40+17.44*s,t=40+15*s
   rails.push([x,52.065,x,61.533,0],[x,61.533,t,61.94,0],[t,61.94,40+7.5*s,61.94,0])
@@ -6845,11 +6853,11 @@ function terrace195A(C){
   const u=40+(p-4)*1.77
   front.push([u-.365,53.01],[u+.365,53.01]);if(p<7)sides.push([u+.885,53.01])
  }
- for(let i=0;i<34;i++)rear.push([40+(i-16.5)*.6,54.98])
+ for(let i=0;i<20;i++)rear.push([40+(i-9.5)*.6,54.98])
  for(let s of [-1,1]){
-  for(let i=0;i<2;i++)wheel.push([40+s*(8.486+1.224*i),53.01])
+  for(let i=0;i<2;i++)wheel.push([40+s*(11.1+1.224*i),53.01])
   // Mobile buddy chairs flank the level wheelchair approach.
-  buddy.push([40+s*10.68,52.34],[40+s*10.68,53.68])
+  buddy.push([40+s*13.3,52.44],[40+s*13.3,53.58])
  }
  const bistro=[[26,59.6],[29.5,59.6],[50.5,59.6],[54,59.6]]
  const fire=[[32.75,66],[47.25,66],[22.75,57.5],[57.25,57.5]]
@@ -6860,18 +6868,18 @@ function terrace195A(C){
  const lights=[]
  for(const [x,y,X,Y,h] of rails.filter(r=>r[1]<52.07&&r[3]<52.07)){
   const l=Math.hypot(X-x,Y-y),n=Math.max(1,Math.round(l/4.3)),u=(X-x)/l,v=(Y-y)/l
-  if(l<3&&h)continue // 짧은 조각은 옆 줄이 이어서 덮음
+  if(l<3.5&&h)continue // 짧은 조각은 옆 줄이 이어서 덮음
   const cx=(x+X)/2,side=u?1:cx<40?(cx<31?1:-1):(cx>49?-1:1),nx=u?0:.089*side,ny=u?.089:0
-  const a=y>52&&Y>52&&x!==33.89?[Math.min(x,X)-(cx>40?2.06:0),Math.max(x,X)+(cx<40?2.06:0)]:null
+  const a=y>52&&Y>52&&x!==33.89?[Math.min(x,X)-(cx>40?3.41:0),Math.max(x,X)+(cx<40?3.41:0)]:null
   const m=a?2:n,L=a?a[1]-a[0]:l
-  for(let i=0;i<m;i++){const t=L*(i+.5)/m;lights.push(a?[a[0]+t,y+ny,Math.abs(a[0]+t-40)<12.45?capH:0,1,0,L/m/2]:[x+u*t+nx,y+v*t+ny,h,u,v,L/m/2])}
+  for(let i=0;i<m;i++){const t=L*(i+.5)/m;lights.push(a?[a[0]+t,y+ny,Math.abs(a[0]+t-40)<13.8?capH:0,1,0,L/m/2]:[x+u*t+nx,y+v*t+ny,h,u,v,L/m/2])}
  }
  const joins=[[32.5,62,1],[47.5,62,-1]]
  const calls=fire.slice(2),exits=[[32.5,61.8],[47.5,61.8]]
  const emergency=[24,32,40,48,56].map(x=>[x,61.6]).concat([[40,52.6]],[31.75,48.25].flatMap(x=>[41.95,46,50.9].map(y=>[x,y])))
- const hydrants=[[33.95,55.5],[46.05,55.5]]
+ const hydrants=[[barL+.6,55.5],[barR-.6,55.5]]
  const raised=points=>points.map(([x,y])=>[x,y,capH])
- Object.assign(data,{terrace:[22.5,57.5,52,62],deck,caps,roofs,capH,ramps,duo,nook,shrubs,bins,ext,armE,armW,rails,boards,calls,exits,emergency,hydrants,stair:{center:[40,69.65],shaft:4.25,radii:[2.89,4.21],steps:28,rise:.15,landing:32.6,start:[40,73.9],end:[40,65.4]},front,rear,sides,wheel,buddy,bistro,benches,fire,lanterns,lights,joins,water:[57.12,60.86],aisle:[38.8,41.2],screens:52,wheelchairs:4,doorways:[[32.5,63.7,3.4],[47.5,63.7,3.4]]})
+ Object.assign(data,{terrace:[22.5,57.5,52,62],deck,caps,pads,slopes,roofs,capH,ramps,duo,nook,shrubs,bins,ext,armE,armW,rails,boards,calls,exits,emergency,hydrants,stair:{center:[40,69.65],shaft:4.25,radii:[2.89,4.21],steps:28,rise:.15,landing:32.6,start:[40,73.9],end:[40,65.4]},front,rear,sides,wheel,buddy,bistro,benches,fire,lanterns,lights,joins,water:[57.12,60.86],aisle:[38.8,41.2],screens:52,wheelchairs:4,doorways:[[32.5,63.7,3.4],[47.5,63.7,3.4]]})
  const furniture=()=>{
   const lounge=({near,box,rod,quad})=>{
    box(0,.004,.16,.702,.812,.103,'frame')
@@ -6903,7 +6911,7 @@ function terrace195A(C){
    box(0,0,0,.24,.34,.421,'stone');box(0,0,.421,.30,.40,.029,'trim')
    if(near)box(0,0,.45,.273,.373,.006,'tile')
   })
-  attach('티크 스툴 34석',rear,({pot,near,rod,box,quad})=>{
+  attach('티크 스툴 20석',rear,({pot,near,rod,box,quad})=>{
    pot(0,0,1.148,.225,.034,'teak',14)
    pot(0,0,1.182,.211,.026,'plum',14)
    if(near){
@@ -6939,20 +6947,20 @@ function terrace195A(C){
    pot(.36,-.745,.64,.074,.022,'trim',8)
   })
   attach('테라조 선반 · 발걸이 · 수납식 차양',null,({box,rod,near,quad})=>{
-   box(40,54.132,.458,20.5,.125,.983,'#3A3633')
-   box(40,54.14,1.441,20.5,.35,.067,'#E4DDD0')
-   box(40,54.318,1.46,20.5,.009,.022,'trim')
-   rod(29.76,54.432,.696,50.24,54.432,.696,.02,'trim')
-   if(near)for(let i=-10;i<=10;i++)rod(40+i*1.01,54.16,.696,40+i*1.01,54.43,.696,.014,'frame')
-   box(40,55.451,.302,20.5,.114,.106,'frame')
-   box(40,55.512,.321,20.41,.012,.032,'shade')
+   box(40,54.132,.458,barW,.125,.983,'#3A3633')
+   box(40,54.14,1.441,barW,.35,.067,'#E4DDD0')
+   box(40,54.318,1.46,barW,.009,.022,'trim')
+   rod(barL+.01,54.432,.696,barR-.01,54.432,.696,.02,'trim')
+   if(near)for(let i=-5;i<=5;i++)rod(40+i*1.2,54.16,.696,40+i*1.2,54.43,.696,.014,'frame')
+   box(40,55.451,.302,barW,.114,.106,'frame')
+   box(40,55.512,.321,barW-.09,.012,.032,'shade')
    for(let [x,y,X,Y,h] of rails){
     const a=Math.atan2(Y-y,X-x)
     box((X+x)/2,(Y+y)/2,h+.004,Math.hypot(X-x,Y-y),.083,.096,'frame',a)
     rod(x,y,h+1.175,X,Y,h+1.175,.025,'trim')
    }
    // 난간이 꺾이거나 높이가 바뀌는 곳의 기둥
-   for(const s of [-1,1])for(const [u,v,h] of [[12.45,52.065,0],[10.39,52.065,capH],[6.11,52.065,capH],[10.39,40.06,capH],[6.11,40.06,capH]])rod(40+s*u,v,h,40+s*u,v,capH+1.198,.028,'trim')
+   for(const s of [-1,1])for(const [u,v,h] of [[13.8,52.065,0],[10.39,52.065,capH],[6.11,52.065,capH],[10.39,40.06,capH],[6.11,40.06,capH]])rod(40+s*u,v,h,40+s*u,v,capH+1.198,.028,'trim')
    for(const [x,y,h,u,v,d]of lights){
     potLight(x,y,h)
     rod(x,y,h+.594,x,y,h+1.25,.016,'frame')
@@ -7167,7 +7175,7 @@ const outdoorLight={value:0}
    'float behind195=clamp(floor((x195-40.)/4.4+.5),-1.,1.);',
    'pool195+=.19*exp(-1.1*distance(plan195,vec2(40.+4.4*behind195,76.4)));',
    'if(h195< -4.0)pool195=.04+.22*exp(-3.0*abs(w195-4.15));',
-   'float edge195=.13*exp(-5.2*abs(y195-53.9))+.12*exp(-4.2*abs(y195-77.6));',
+   'float edge195=.13*exp(-5.2*abs(y195-53.9))*(1.-smoothstep(6.05,6.5,abs(x195-40.)))+.12*exp(-4.2*abs(y195-77.6));',
    'outgoingLight+=vec3(1.,.55,.215)*(pool195*isNight195+edge195*min(1.,skyNight195*2.));',
    '}',
    '#include <output_fragment>'
@@ -7301,7 +7309,7 @@ const outdoorLight={value:0}
   }
   for(const [x,y] of emergency)pot(x,y,(y<54?capH:0)+.012,.065,.004,'#FFE2B8',10)
   for(let [x,y]of benches)rod(x-1.86,y-.274,.363,x+1.86,y-.274,.363,.01,'#FFC98A')
-  rod(29.78,54.272,1.428,50.22,54.272,1.428,.012,'#FFC98A')
+  rod(barL+.03,54.272,1.428,barR-.03,54.272,1.428,.012,'#FFC98A')
   for(let [x,y]of fire.slice(2))rod(x+(x>40?-.16:.16),y-.93,.065,x+(x>40?-.16:.16),y+.93,.065,.009,'#FFC98A')
  },nightMat)
  function lowerOnly(c){
@@ -7329,12 +7337,12 @@ const outdoorLight={value:0}
   if(joins.some(([u,v,s])=>y<62&&s*(x-u)>=0&&Math.hypot(u-x,v-y)<1.5))return false
   if(yard&&(rails.some(([a,b,c,d])=>x>=Math.min(a,c)-.05&&x<=Math.max(a,c)+.05&&y>=Math.min(b,d)-.05&&y<=Math.max(b,d)+.05)||[[bedLong,.45,1.6],[bedWide,1.6,.45],[duo,.8,2.18],[nook,2,2],[shrubs,.56,.56],[armE.concat(armW),.81,.70],[bins,.6,.4],[ext,.4,.4]].some(([p,w,d])=>p.some(([u,v])=>Math.abs(u-x)<=w/2&&Math.abs(v-y)<=d/2))))return false
   const check=(p,w,d)=>p.some(([u,v])=>Math.abs(u-x)<=w/2&&Math.abs(v-y)<=d/2)
-  return !(check(front,.72,.85)||check(sides,.30,.4)||check(rear,.45,.45)||check(benches,4,.6)||check(data.islands,2,2)||check(bistro,2.19,2.19)||check(fire,.5,2)||check(buddy,.4,.4)||check([[57.12,60.2]],.54,2.54)||check([[40,54.15]],20.5,.35)||check([[40,54.7]],20.5,1.6)||check(stepX.map(u=>[u,55.95]),1.604,.6)||check(boards,.60,.18)||check(lanterns,.30,.30)||check(exits,.4,.06)||check(lights,.15,.15))
+  return !(check(front,.72,.85)||check(sides,.30,.4)||check(rear,.45,.45)||check(benches,4,.6)||check(data.islands,2,2)||check(bistro,2.19,2.19)||check(fire,.5,2)||check(buddy,.4,.4)||check([[57.12,60.2]],.54,2.54)||check([[40,54.15]],barW,.35)||check([[40,54.7]],barW,1.6)||check(stepX.map(u=>[u,55.95]),1.604,.6)||check(boards,.60,.18)||check(lanterns,.30,.30)||check(exits,.4,.06)||check(lights,.15,.15))
  }
  data.ribbon=stairs.map(([a,b,h])=>arc((a+b)/2,3.55,datum+h))
  data.paths=[[[32.5,63.7],[40,63.7],[40,58],[40,56.61]],[[47.5,63.7],[40,63.7]],[[33.5,63.7],[33.5,75.1]],[[46.5,63.7],[46.5,75.1]]]
  data.wheelPaths=wheel.map(([x,y])=>{
-  const s=x<40?-1:1,X=40+s*15
+  const s=x<40?-1:1,X=40+s*16.4
   return [[40+s*7.5,63.7],[40,63.7],[40,56.63],[X,56.63],[X,y],[x,y]]
  })
  const clear=path=>path.every(([x,y],i)=>!i||Array.from({length:61},(_,j)=>{const [u,v]=path[i-1];return walk(u+(x-u)*j/60,v+(y-v)*j/60)}).every(Boolean))

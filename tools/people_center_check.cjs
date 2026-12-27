@@ -22,11 +22,12 @@ for(let i=0;i<+SEC*20;i++){G.Life20.advance(.05);const L=c.poses;most=max(most,L
   face.feed(o.id,i/20,x,z,o.yaw,'마당 '+o.k+' '+o.r.role,o.k==='walk')
   if(Math.abs(o.h-h)>1.2||o.k==='ride')continue
   for(const b of L)if(b.id>o.id&&Math.abs(b.h-o.h)<1.2){const d=hypot(b.x-o.x,b.y-o.y);own=min(own,d);if(d<.43)n.서로++}
-  if(o.k==='walk'&&!atDoor(x,z)&&!f.nav.free(x,z,.17)){n.벽++;near['벽 '+o.k+' '+x.toFixed(0)+','+z.toFixed(0)]=(near['벽 '+o.k+' '+x.toFixed(0)+','+z.toFixed(0)]||0)+1}
+  if(o.k==='walk'&&!atDoor(x,z)&&!f.nav.free(x,z,.17)){n.벽++;if(process.env.LOG)console.log('벽',i/20,o.id,o.r.role,x.toFixed(2),z.toFixed(2),JSON.stringify(o.r.path||'').slice(0,300));near['벽 '+o.k+' '+x.toFixed(0)+','+z.toFixed(0)]=(near['벽 '+o.k+' '+x.toFixed(0)+','+z.toFixed(0)]||0)+1}
   for(const a of s.active){if(a.f!==f)continue;const d=hypot(a.rx-x,a.ry-z);if(d<1.5)n.만남++;least=min(least,d);if(d<.43){n.겹침++;if(process.env.LOG)console.log(i/20,a.id,a.state,d.toFixed(3),a.x.toFixed(2),a.y.toFixed(2),"밀림",a.evade29-(a.stamp||0),x.toFixed(2),z.toFixed(2),o.id);const k=a.role+' '+a.state+' × '+o.r.role+' '+o.k+' @'+x.toFixed(1)+','+z.toFixed(1);near[k]=(near[k]||0)+1}}}
  if(i%5===0){const A=s.active;for(let j=0;j<A.length;j++)for(let k=0;k<j;k++)if(A[j].f===f&&A[k].f===f&&hypot(A[j].x-A[k].x,A[j].y-A[k].y)<.4995){n.매장끼리++;const q='매장끼리 '+A[j].state+' × '+A[k].state+' @'+A[j].x.toFixed(1)+','+A[j].y.toFixed(1);near[q]=(near[q]||0)+1}}}
 const r=s.report();console.log(FL,'매장',s.active.length,'영화관·마당(가장 많이)',most,JSON.stringify(n),'가장 가까움',least.toFixed(3),'서로 가장 가까움',own.toFixed(3),'| 매장 쪽 벽',r.wall,'스침',r.swept,'순간이동',r.jump,'갇힘',r.invalid,'가장 오래 막힘',r.peakWait.toFixed(1))
 for(const [k,v] of Object.entries(near).sort((a,b)=>b[1]-a[1]).slice(0,8))console.log('   ',v,k)
 console.log('    옆걸음 '+JSON.stringify(face.report(4)))
+for(const q of r.stuck)console.log('     갇힘 '+JSON.stringify(q))
 const same=before===JSON.stringify(G.PEOPLE_FLOOR[FL]),bad=n.겹침+n.벽+n.단절+n.서로+n.매장끼리+r.wall+r.swept+r.jump+r.invalid+(same?0:1);if(!same)console.log('자리표 원본이 바뀜')
 console.log(bad?'불합격':'합격',FL);process.exit(bad?1:0)

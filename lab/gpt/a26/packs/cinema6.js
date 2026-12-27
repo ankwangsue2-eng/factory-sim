@@ -203,8 +203,8 @@ function out(r,g,clean){
  if(g===3)r.go(25,41.04).go(b[0],40.88)
  if(g===4)r.go(48.06,35.65).go(48.06,32.08).go(b[0],32.08)
  r.stay(1.18,'drop',g<3?W:g===3?N:S).pick(clean?'broom':'').stay(.55,'release',g<3?W:g===3?N:S)
- if(g<=2)r.via([21.46,b[1]-.91],[21.44,14.04],[22.72,11.72],[26.02,9.11],[29.44,7.41],[34.4,6.65],[37.16,5.93])
- else{downstairs(r,g);r.via([43.36,12.02],[41.54,11.83],[41.42,7.25],[37.91,6.11])}
+ if(g<=2)r.via([21.46,b[1]-.91],[21.46,12.6],[21.9,12.2],[26.1,12.2],[26.6,11.6],[26.6,9.1],[29.44,7.41],[34.4,6.65],[37.16,5.93])
+ else{downstairs(r,g);r.via([43.36,12.02],[43.1,11.4],[43.1,7.5],[37.91,6.11])}
  r.mark('D2').via([37.25,3.42],[37.45,-3.35],[37.5,-8],[37.05,-11],[37.05,-15])
 }
 function create(seed=121921){
@@ -655,7 +655,9 @@ function install(){
    let t=min(1,dt*pace/(hypot(u-a,v-b)||1))
    if(!u&&!v&&hypot(a,b)<dt*.393){offsets.delete(o.id);continue}
    let x=lerp(a,u,t),z=lerp(b,v,t)
-   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!items.some(b=>b!==o&&!(o.r.lag||b.r.lag)&&abs(o.h-b.h)<1.79&&(o.x+x-b.x)**2+(o.y-z-b.y)**2<.531**2)
+   // 비켜 서다가 매장 손님 쪽으로 파고들지 않게(전에는 같은 편만 봐서, 선 채로 옆 손님 몸속에 들어갔음)
+   const touch=(x,z)=>{const k=nav.bin(X+x,Z+z);for(let j=k-90;j<=k+90;j+=90)for(let l=j-1;l<=j+1;l++)for(const q of nav.bins[l]||[])if(!q.ghost&&q.f){const d=(X+x-q.x)**2+(Z+z-q.y)**2;if(d<.25&&d<(X+a-q.x)**2+(Z+b-q.y)**2-1e-6)return true}return false}
+   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!touch(x,z)&&!items.some(b=>b!==o&&!(o.r.lag||b.r.lag)&&abs(o.h-b.h)<1.79&&(o.x+x-b.x)**2+(o.y-z-b.y)**2<.531**2)
    if(!clear(x,z)){
     const k=max(0,1-dt*.393/(hypot(a,b)||1))
     x=a*k;z=b*k
@@ -683,19 +685,19 @@ function install(){
   if(!nav?.bins||!(dt>0)||dt>1)return
   const h=G.PEOPLE_FLOOR[key].ground
   for(const o of items){
-   const r=o.r;if(!travels37(o)||abs(o.h-h)>1.45){r.halt=false;if(r.lag)r.lag=max(0,r.lag-dt*.5);continue}
+   const r=o.r;if(!travels37(o)||abs(o.h-h)>1.45){r.halt=r.still=false;if(r.lag)r.lag=max(0,r.lag-dt*.5);continue}
    const stop=lag=>{
     const q=locate(r,elapsed-lag,600);if(!q)return false
-    const X=260+q.x,Z=18-q.y,x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
+    const w=offsets.get(o.id),X=260+q.x+(w?w[0]:0),Z=18-q.y+(w?w[1]:0),x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
     for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,globalThis.Service38A3?.enabled===false?.537:.55)||shut(v.rx,v.ry,globalThis.Service38A3?.enabled===false?.51:.52)))return 2
     return items.some(v=>v!==o&&(v.k!=='walk'||v.r.halt||Math.cos(v.yaw-o.yaw)>.3/* 같은 쪽으로 가면 뒤가 기다림 */||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
    }
    const lag=r.lag||0
-   const why=stop(lag);r.halt=why===2// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
+   const why=stop(lag);r.still=!!why;r.halt=why===2// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
    if(why){
     // The eight-second catch-up rule applies only to other scheduled routes.
     // Never advance into a floor visitor, including a stationary companion.
-    if(why===2||lag<8||globalThis.Service38A3?.enabled!==false)r.lag=lag+dt
+    if(lag<20&&(why===2||lag<8||globalThis.Service38A3?.enabled!==false))r.lag=lag+dt
    }
    else if(lag>0){const less=max(0,lag-dt*.35);if(!stop(less))r.lag=less}
   }
@@ -735,7 +737,7 @@ function install(){
     if(abs(o.h-h)>1.45||o.k==='wc')continue
     reserveAt(o.id,o.x,o.y,o.yaw,travels37(o)&&!o.r.halt)
     if(cycle)continue
-    if(o.speed<.01&&o.q.b-o.t>1.6||o.r.halt)continue// 멈춰 기다리는 동안은 앞길을 비워 줌: 앞사람이 빠져나갈 수 있게
+    if(o.speed<.01&&o.q.b-o.t>1.6||o.r.halt||o.r.still)continue// 멈춰 기다리는 동안은 앞길을 비워 줌: 앞사람이 빠져나갈 수 있게
     let x=o.x,y=o.y
     for(let j=1;j<=5;j++){
      const p=locate(o.r,elapsed-(o.r.lag||0)+j*.32,600)

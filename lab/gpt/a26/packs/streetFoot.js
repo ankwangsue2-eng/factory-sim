@@ -27,6 +27,30 @@ window.StreetFoot=(()=>{
     a.goal=walking?[x+2*Math.sin(yaw),z+2*Math.cos(yaw)]:null
     a.state=walking?'gate':'line'
     updateMotion(a,x,z,dt,1,t)
+   },
+   // 배달: 인도 쪽으로 내림 → 짐통 옆에서 뚜껑을 열고 꺼냄 → 닫음 → 인도에서 기다리는 사람에게 건넴 → 다시 탐. t = 선 뒤 초(street.js service 와 같은 시계)
+   deliver(a,c,t,dt,time){
+    const RK=a.kit26||(a.kit26=K.reachKit()),H=a.stature,W=a.build,S0=Math.sin(c.yaw),C0=Math.cos(c.yaw),at=(l,f)=>[c.x+C0*l+S0*f,c.z-S0*l+C0*f],e=v=>v<=0?0:v>=1?1:v*v*(3-2*v)
+    const key=[[.5,0,-.33],[1.7,-.66,-.20],[2.35,-.66,-.62],[6,-.66,-.62],[7,-1.42,-.62],[8.6,-1.42,-.62],[9.9,-.66,-.20],[11.1,0,-.33]]
+    if(t<=key[0][0]||t>=11.1)return false
+    let i=0;while(t>key[i+1][0])i++
+    const A=key[i],B=key[i+1],v=(t-A[0])/(B[0]-A[0]),u=i===0||i===6?e(v):v,[x,z]=at(A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u),[ax,az]=at(A[1],A[2]),[bx,bz]=at(B[1],B[2])
+    const on=i===0?1-e(v*1.5):i===6?e(v*1.5-.5):0,face=c.yaw+Math.PI/2,go=B[1]!==A[1]||B[2]!==A[2]
+    const yaw=on>0||i===0||i===6?c.yaw:go?Math.atan2(bx-ax,bz-az):i===2?face:face+Math.PI
+    a.foot=on>0?null:a.foot;a.four=on>0?null:a.four;a.sit4=on;a.seatH=.475;a.reach6=null;a.down26=1
+    this.move(a,x,c.y+floor(z)+on*.325*(i===0||i===6?1:0),z,yaw,dt,time,go&&on<.05)
+    if(on>0)a.sit4=on
+    // 손: 왼손으로 뚜껑, 오른손으로 짐
+    const lid=c.trunk*1.75,hinge=(l,f,y)=>{const q=at(l,f);return RK.toLocal([q[0],y,q[1]],x,z,face,H)},Q=a.box26||(a.box26={shut:RK.solve({tip:hinge(-.14,-.84,1.25),hand:1,want:[-.1,.1,1],front:.36/H,top:.8,W}),open:RK.solve({tip:hinge(-.14,-.45,1.70),hand:1,want:[-.1,.7,.7],front:.36/H,top:.8,W}),deep:RK.solve({tip:hinge(-.05,-.62,1.10),hand:-1,want:[0,-.8,.6],front:.36/H,top:.8,W})})
+    const put=(q,k)=>{const b={drop:q.drop*k,pitch:q.pitch*k,yaw:q.yaw*k},s=q.side,r=RK.pose(b,s,RK.mix([s*(.205*W+.05),.652,.035],q.tip,k),RK.unit(RK.mix([0,-.995,.1],q.dir,k)),W);return {k:Math.min(1,k*4),grip:.7,side:s,...b,back:RK.hipAt(b)[2],tip:r.tip,dir:r.dir,wrist:r.wrist,elbow:r.elbow,other:null,look:null}}
+    const mix=(p,q,k)=>({side:p.side,drop:p.drop+(q.drop-p.drop)*k,pitch:p.pitch+(q.pitch-p.pitch)*k,yaw:p.yaw+(q.yaw-p.yaw)*k,tip:RK.mix(p.tip,q.tip,k),dir:RK.unit(RK.mix(p.dir,q.dir,k))})
+    if(i===2){const w=e((t-2.4)/.35),q=e(lid/1.75)
+     if(t<3.65)a.reach6=put(mix(Q.shut,Q.open,q),w*(1-e((t-3.4)/.25)))
+     else if(t<4.85)a.reach6=put(Q.deep,e((t-3.65)/.45)*(1-e((t-4.35)/.5)))
+     else a.reach6=put(mix(Q.shut,Q.open,q),e((t-4.85)/.25)*(1-e((t-5.75)/.25)))}
+    if(i===4){const w=e((t-7.2)/.45)*(1-e((t-8.1)/.4));if(w>0)a.reach6=put({side:-1,drop:0,pitch:.09,yaw:0,tip:[-.10,1.0,.44/H],dir:[.12,.05,1]},w)}
+    a.hasBag=t>4.35&&t<7.75
+    return true
    },paint(list,t){
     K.setup(false,0)
     return batch.update(list,0,t,0)
@@ -45,7 +69,7 @@ window.StreetFoot=(()=>{
  function mount(D,sim,{people,skins}){
   const batch=people.batch
   D.add(batch.mesh)
-  const living=new Set(),missed=new Set(),crossing=new Map(),line={bus:[],taxi:[]},waiting=new Map()
+  const living=new Set(),missed=new Set(),crossing=new Map(),line={bus:[],taxi:[],bike:[]},waiting=new Map()
   const totals={busOn:0,busOff:0,taxiOn:0,taxiOff:0,cross:0,in:0,out:0}
   const sphere=new T.Sphere(new T.Vector3(),1.12),cross=ANSStreet.map.cross
   let next=710000,frame=-1
@@ -80,13 +104,15 @@ window.StreetFoot=(()=>{
    return p
   }
   function seatLine(kind,i){
+   if(kind==='bike')return [354.62+.9*i,74.92] // 배달 받으러 나온 사람
    return kind==='bus'?[274.9-.84*i,74.68]:[312.14+.92*i,74.57]
   }
   function stopQueue(kind,initial=false){
-   const row=line[kind],slots=globalThis.Home38?.quiet()?0:kind==='bus'?5:4
+   const row=line[kind],slots=globalThis.Home38?.quiet()?0:kind==='bus'?5:kind==='bike'?1:4
    while(row.length<slots){
     const i=row.length,[x,z]=seatLine(kind,i)
     const p=initial?person(x,z,0,'waiting'):leave()
+    if(kind==='bike')p.actor.hasBag=false // 받으러 나온 사람은 빈손
     row.push(p)
     if(!initial){
      const west=kind==='bus'
@@ -154,7 +180,7 @@ window.StreetFoot=(()=>{
     row.push(p)
    }
   }
-  for(const key of ['bus','taxi'])stopQueue(key,true)
+  for(const key of ['bus','taxi','bike'])stopQueue(key,true)
   for(let k=0;k<3;k++)for(const s of [1,-1])restock(k,s,true)
   // Initial passengers already on the approaches when the loading screen ends.
   for(let j=0;j<5&&!globalThis.Home38?.quiet();j++){
@@ -216,7 +242,7 @@ window.StreetFoot=(()=>{
    if(p.kind==='crossing')return
    if(p.delay>0){p.delay-=dt;return}
    if(p.kind==='waiting'){
-    const kind=line.bus.includes(p)?'bus':'taxi',i=line[kind].indexOf(p)
+    const kind=line.bus.includes(p)?'bus':line.bike.includes(p)?'bike':'taxi',i=line[kind].indexOf(p)
     const pos=seatLine(kind,i)
     if(hypot(p.x-pos[0],p.z-pos[1])>.025)p.route=[pos]
    }
@@ -285,6 +311,11 @@ window.StreetFoot=(()=>{
    if(frame!==sim.frame){
     frame=sim.frame
     for(const e of sim.events)if(e.type==='board'||e.type==='alight')passenger(e)
+    for(const c of sim.cars)if(c.job==='bike'){
+     if(c.dwell>0&&c.dwell<.4&&!c.off26&&line.bike[0]?.kind==='waiting'&&!line.bike[0].route.length)c.off26=true
+     if(c.off26&&c.dwell>7.75){const p=line.bike[0];if(p&&!c.gave26){line.bike.shift();p.actor.hasBag=true;p.delay=.9;p.v=1.3;path(p,[[p.x,73.4],[306.3,73.4]],'leaving',()=>arrive(p));stopQueue('bike')}c.gave26=true}
+     else if(!c.off26)c.gave26=false
+    }
     onRoad()
     {const D=globalThis.Day33;if(D?.journey&&size<=120&&frame%3===0)out26=D.journey.visible('OUT',D.minute)}
     for(const p of living)if(!p.home38){advance(p,dt);if(!front38)dodge(p,dt)}
@@ -324,7 +355,10 @@ window.StreetFoot=(()=>{
    for(const c of sim.cars){now.add(c.id);sphere.center.set(c.x,c.y+1.2,c.z);sphere.radius=1.12+c.front;const see=fr.intersectsSphere(sphere);sphere.radius=1.12
     if(!see||actors.length>=cap||view39?.rides(c))continue
     let a=drivers.get(c.id);if(!a){a=people.make(800000+c.id*13,(c.key==='bike'?riderSkins:skins)[(c.id*7)%(c.key==='bike'?riderSkins:skins).length]);a.carry6=null;a.hasBag=false;a.helmet26=c.key==='bike';drivers.set(c.id,a)}
-    if(!people.drive(a,c))continue
+    const off=c.off26&&c.dwell>0
+    if(off&&a.moved26===sim.frame&&a.off26){}
+    else if(off&&people.deliver(a,c,c.dwell,dt||1/30,sim.time)){a.off26=true;a.moved26=sim.frame}
+    else{a.off26=a.hasBag=false;if(!people.drive(a,c))continue}
     a.tier6=tier;a.screenHeight=px*a.stature;actors.push(a)}
    for(const id of drivers.keys())if(!now.has(id))drivers.delete(id)
    color.value.set(...[[1,1,1],[1,.89,.8],[.68,.73,.84]][day])

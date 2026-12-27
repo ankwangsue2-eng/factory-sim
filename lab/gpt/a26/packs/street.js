@@ -176,7 +176,7 @@ function create(opt={}){
       if(job==='bus'){c.route=pick(2)?'207  중앙역  백화점':'503  시청  백화점'
         c.boarding=1+pick(5);c.alighting=1+pick(4);c.duration=11.5+max(c.boarding,c.alighting)*.9}
       if(job==='taxi'){c.boarding=1+pick(2);c.alighting=1+pick(2);c.duration=5.6+(c.boarding+c.alighting)*.88;c.lights.taxi=false}
-      if(job==='bike')c.duration=6+random()*4
+      if(job==='bike'){c.duration=12.4+random()*1.5;c.off26=false}
     }
     if(key==='ambulance'){c.lights.beacon=random()<.38;c.cruise=12.3}
     if(key==='wing'||key==='reefer')c.cruise=min(c.cruise,10.4)
@@ -533,7 +533,8 @@ function create(opt={}){
       c.lights.taxi=!c.pickup39&&c.exitCount===c.alighting&&c.aboard===0
       c.action=t<1.29?'open':t>u-1.33?'close':c.exitCount<c.alighting?'alight':'board'
     }else if(c.job==='bike'){
-      c.trunk=door(t,.58,.86,u-1.55);c.action='deliver'
+      // 짐통 뚜껑은 탄 사람이 내려서 짐통 옆에 섰을 때만(off26 = streetFoot.js 가 받을 사람이 있어 내린다고 알림). 전에는 앉은 채로 혼자 열리고 닫혔음
+      c.trunk=c.off26?door(t,2.75,.8,5.1):0;c.action='deliver'
     }else{
       const cold=c.key==='reefer',w=c.key==='wing'
       c.platform=cold?door(t,.4,1.47,u-1.87):0

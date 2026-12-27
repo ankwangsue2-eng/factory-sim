@@ -22,7 +22,7 @@ function create(f,seed=121921,preview=false){
  }
  function depart(r,bench=false){
   const [id,p]=m.esc.out
-  r.mark('arc').via(...(f>6?[[34.24,64.33],[30.34,64.33]]:[[34.24,64.23],[32.55,63.4],[30.34,63.32]]))
+  r.mark('arc').via(...(f===7?[[33.7,65.75],[30.6,65.75]]/* 7층은 승강기 홀 어귀 한가운데(31.9, 64.3)에 둥근 화분이 섬: 북쪽으로 돌아감 */:f>6?[[34.24,64.33],[30.34,64.33]]:[[34.24,64.23],[32.55,63.4],[30.34,63.32]]))
   if(bench&&m.hallBench.length){
     const [x,y,H0,yaw]=m.hallBench[0]
     r.go(x,63.14).go(x,y,h,'sit',.58,yaw).stay(9,'pause',yaw).go(x,63.14,h,'stand',.58,yaw)
