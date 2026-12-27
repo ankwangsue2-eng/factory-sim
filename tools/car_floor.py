@@ -4,10 +4,12 @@ import sys,os,io
 from PIL import Image,ImageChops
 from playwright.sync_api import sync_playwright
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');PORT=os.environ.get('PORT','8977');err=[]
-TRI="""async on=>{Fine45.on=on;for(const o of [globalThis.road26?.stage,globalThis.B5?.traffic?.stage])if(o&&'revision38'in o)o.revision38++;
- const o=R.renderBufferDirect,I=R.info,S={};for(let i=0;i<2;i++){dirty=true;await boot.frame()}
- R.renderBufferDirect=function(c,s,g,m,ob){const a=I.render.triangles;o.apply(this,arguments);let q=ob,n='';while(q&&!n){n=q.name||'';q=q.parent}if(/cars26|yard39|street26/.test(n))S[n]=(S[n]||0)+I.render.triangles-a};
- dirty=true;await boot.frame();R.renderBufferDirect=o;return S}"""
+# 지하 바탕은 자리가 바뀔 때만 다시 그리므로, 켬/끔을 바꾼 뒤 다른 자리로 갔다 와야 진짜로 바뀜. 세모는 차 무대가 고른 수(stats)로 셈
+TRI="""async ([on,q])=>{Fine45.on=on;globalThis.FineLow=on;const st=road26?.stage;if(st)st.revision38++;
+ setPose([q[0]+3,q[1],q[2]+3,q[3],q[4],q[5]*1.3]);for(let i=0;i<2;i++){dirty=true;await boot.frame()}
+ setPose(q);for(let i=0;i<3;i++){dirty=true;await boot.frame()}
+ const S={},b=globalThis.B5?.traffic?.stage;if(b){S.지하세운차=Math.round(b.still.tri);S.지하달리는차=Math.round(b.live===b.still?0:b.live.tri);S.차=b.stats.cars}
+ const r=st?.road36?.stat;if(r&&!b){S.밖세운차=r.park?.out;S.밖길차=r.drive?.out;S.밖타고내리는차=st.service39?.tri||0}return S}"""
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=3,has_touch=True,is_mobile=True);p.set_default_timeout(600000)
@@ -16,10 +18,10 @@ with sync_playwright() as w:
   p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
   for f in sys.argv[2:]:
     p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(9000);home=p.evaluate('()=>readPose()')
-    for n,k in (('들어간자리',1),('멀리',1.6),('가까이',.45)):
+    for n,k in (('들어간자리',1),('멀리',1.6),('중간',.45),('가까이',.2)):
       p.evaluate('q=>{finishInertia();armed=false;setPose(q);dirty=true}',[*home[:5],home[5]*k]);p.wait_for_timeout(1500);p.evaluate('()=>{if(window.Day33)Day33.paused=true;paused=true}')
       r=[];T=[]
-      for on in (False,True):T.append(p.evaluate(TRI,on));r.append(Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB'))
+      for on in (False,True):T.append(p.evaluate(TRI,[on,[*home[:5],home[5]*k]]));r.append(Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB'))
       d=ImageChops.difference(*r).convert('L').point(lambda v:255 if v>24 else 0);W,H=r[0].size;m=Image.new('RGB',(W*3,H))
       for i,v in enumerate((*r,d.convert('RGB'))):m.paste(v,(W*i,0))
       m.save(f'{out}/{f}_{n}.jpg',quality=88);print(f,n,'폭',round(home[5]*k,1),'끔',T[0],'켬',T[1],'다른 점 %',round(100*d.histogram()[255]/(W*H),3),flush=True)
