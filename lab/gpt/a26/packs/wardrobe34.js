@@ -72,5 +72,6 @@ function shape(id,arg={}){
 function surface(o){return ()=>({...o})}
 const api={version:34,add,find,get:id=>db.get(id),get list(){return Array.from(db.values())},get size(){return db.size},shape,part,surface,season,hash,color,
  slots:Object.freeze(slots),seasons:Object.freeze(seasons),patterns:Object.freeze(patterns),who:Object.freeze(who)}
+api.fast42=new URLSearchParams(G.location?.search||'').get('fast42cloth')!=='0'
 G.ANS_WARDROBE=api
 })(typeof window==='undefined'?globalThis:window)

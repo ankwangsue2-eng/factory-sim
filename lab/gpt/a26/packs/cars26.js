@@ -1213,8 +1213,8 @@ function folks(D,cars,rr,floor38){
   if(v.hug||v.id===8&&t>=3){
    // 손으로 아이의 등과 허벅지를 받친다. 다리는 보호자의 기존 보행을 그대로 사용한다.
    const u=v.hug?1:mj((t-3)/3.4)
-   b.pitch=.23*(1-u)
-   armsB2(a,b,RK.mix([-.151,.94,.455],[-.07,.973,.269],u),[.52,.32,.41],RK.mix([.137,1,.435],[.284,1.24,.327],u),.27)
+   b.pitch=.33*(1-u);b.drop=.12*(1-u)
+   armsB2(a,b,RK.mix([-.11,.91+.07*sin(15),.53],[-.07,.973,.269],u),RK.mix([.05,-.75,.53],[.52,.32,.41],u),RK.mix([.13,.99,.4],[.284,1.24,.327],u),.27)
   }else if(v.cake){
    const d=a.sit4||0
    cakeB2(a,{pitch:-.14*d,drop:.58*d,yaw:0},d)
@@ -1241,7 +1241,7 @@ function folks(D,cars,rr,floor38){
    // V9 유모차가 차량 안쪽에서 접힌 채 나와 승하차 칸 안에서 펴진다.
    const fold=mj((t-6)*.65),pass=mj((t-8)*.53),unfold=mj((t-2.4)*.75)*(1-fold),low=mj((t-1.7)*.68)*(1-fold),out=mj((t-.3)*.55)
    b.pitch=.22*(1-out)
-   const p=armsB2(a,b,[-.13-.37*pass,1.03-.2*low,.37],[0,-.4,.86],[.13-.37*pass,1.03-.2*low,.37],.86,k)
+   const p=armsB2(a,b,[-.13-.347*pass,1.03-.2*low,.37],[0,-.4,.86],[.13-.347*pass,1.03-.2*low,.37],.86,k)
    propB2(a,'B02_stroller',[p[0]-.3*pass,.53*(1-low),p[2]+.335*unfold+.55*(1-out)],[.59+.21*unfold,.48+.32*unfold,.20+.60*unfold])
   }else if(v.id===57){
    const connect=mj((t-2)*.5)*mj((14-t)*.6)
@@ -1291,7 +1291,8 @@ function folks(D,cars,rr,floor38){
   for(const c of cars.values()){const m=c.in26|0;if(!m)continue
    for(let n=0;n<4;n++)if(m&(1<<n)||n===0&&m&16){const id=c.id*8+n+(m&16&&!n?4:0);seen.add(id);let a=inside.get(id);if(!a){a=make(id+30000,c.id,n,m&16&&!n?1:0);globalThis.Audit39?.person(a,c.id,n,true);a.act7=1;a.ride41=c.id;a.place41=n;inside.set(id,a)}
     const active=floor38==='B2'&&globalThis.MomentsB2
-    const seat=active&&n>=2&&c.kidSideB2<0?5-n:n
+    // 차 길 자료의 뒷좌석 순서는 2번 오른쪽, 3번 왼쪽. 진입 때부터 같은 자리에 둔다.
+    const seat=active&&n>=2&&(c.kidSideB2??-1)<0?5-n:n
     if(!sit26(K,a,head.cars[c.type],{x:c.x,y:c.y,z:c.z,yaw:c.yaw,speed:c.v||0},seat))continue
     if(active){
      rideB2(a,c,n,(u-1)*.25)

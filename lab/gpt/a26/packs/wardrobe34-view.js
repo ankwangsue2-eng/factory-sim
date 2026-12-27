@@ -2,7 +2,7 @@
 ;(function(G,W){
 'use strict'
 if(W.attach)return
-const fast42=W.fast42=new URLSearchParams(G.location?.search||'').get('fast42cloth')!=='0'
+const fast42=W.fast42
 const N=6,NC=15
 const V=(n)=>'guest_'+String(n).padStart(2,'0')
 const seed=W.hash
@@ -291,26 +291,96 @@ function pack42(g,q,vo,slot,io){
 // Only typed arrays are retained. Never pin an actor, an atlas, or a floor.
 // Pack local indices at 16 bits when possible, then restore the original
 // 32-bit stream (including part order) while joining pieces.
-const shared42=new Map(),limit42=7*1024*1024
-let bytes42=0,hits42=0,miss42=0
+const shared42=new Map(),limit42=5*1024*1024
+let bytes42=0,hits42=0,miss42=0,baked42=0
+// Shared hot blocks. A 16-bit colour index refers to the same point for all
+// dyes of a pattern. The packed catalogue is optional and never blocks entry.
+function remember42(key,b){
+ if(b.size>limit42)return b
+ while(shared42.size>=1152||bytes42+b.size>limit42){
+  const oldest=shared42.keys().next().value
+  bytes42-=shared42.get(oldest).size;shared42.delete(oldest)
+ }
+ bytes42+=b.size;shared42.set(key,b)
+ return b
+}
+function recent42(k){
+ const a=shared42.get(k)
+ if(a){shared42.delete(k);shared42.set(k,a)}
+ return a
+}
+function bytesAt42(id){
+ const hit=recent42(id)
+ if(hit)return hit.u
+ const encoded=W.baked42.parts[id]
+ const b=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):null
+ let raw=b
+ if(!raw){
+  const str=atob(encoded);raw=new Uint8Array(str.length)
+  for(let i=0;i<raw.length;i++)raw[i]=str.charCodeAt(i)
+ }
+ const head=new DataView(raw.buffer,raw.byteOffset,raw.byteLength)
+ const stride=raw[0],mode=raw[1],n=head.getUint32(2,true),ref=head.getUint16(6,true)
+ if(!stride||stride>6||mode>2||n%stride||n>524288||ref>id)throw Error('옷본 블록 머리')
+ const tmp=new Uint8Array(n)
+ let p=8,j=0
+ function count(v){
+  if(v===15){let d;do{d=raw[p++];v+=d}while(d===255)}
+  return v
+ }
+ while(p<raw.length){
+  const tok=raw[p++],l=count(tok>>4)
+  tmp.set(raw.subarray(p,p+l),j);p+=l;j+=l
+  if(p===raw.length)break
+  const d=raw[p++]|raw[p++]<<8,end=j+4+count(tok&15)
+  if(!d||d>j||end>n)throw Error('옷본 복사 범위')
+  while(j<end){tmp[j]=tmp[j-d];j++}
+ }
+ if(j!==n||p!==raw.length)throw Error('옷본 길이')
+ let u=tmp
+ if(mode){
+  u=new Uint8Array(n)
+  let x=0,k=0
+  for(let a=0;a<stride;a++)for(let i=a;i<n;i+=stride){
+   const y=tmp[k++];u[i]=mode===2?(x+=y):y
+  }
+ }
+ if(ref){
+  const base=bytesAt42(ref-1)
+  if(base.length!==n)throw Error('옷본 바탕 길이')
+  for(let i=0;i<n;i++)u[i]^=base[i]
+ }
+ remember42(id,{u,size:n+320})
+ return u
+}
+function read42(row){
+ const get=bytesAt42,u16=i=>new Uint16Array(get(i).buffer)
+ const ix=u16(row[0]),P=new Int16Array(get(row[1]).buffer),n=P.length/3
+ const A={aP:P,aD:new Int16Array(get(row[2]).buffer),aN:get(row[3]),aW:get(G.Outfit36?row[9]:row[4]),
+  aM:get(row[5]),aJ:get(row[6]),aT:u16(row[7]),aC:get(row[8])}
+ if(!G.ANS_CLOTH40){
+  A.aT=A.aT.slice()
+  for(let i=0;i<A.aT.length;i+=2)A.aT[i]&=~1023
+ }
+ const palette=row[10]>=0?u16(row[10]):null
+ return {n,ix,data:A,palette}
+}
 function piece42(T,plan){
+ const row=W.baked42?.rows[plan.key42]
+ if(row){
+  try{const b=read42(row);baked42++;return b}
+  catch(e){W.baked42=null;console.warn('옷본 표를 읽지 못해 원래 재단을 사용합니다',e)}
+ }
  const key=(G.ANS_CLOTH40?'1':'0')+':'+(G.Outfit36?'1':'0')+':'+plan.key42
- let b=shared42.get(key)
- if(b){shared42.delete(key);shared42.set(key,b);hits42++;return b}
+ let b=recent42(key)
+ if(b){hits42++;return b}
  miss42++
  const g=customBlock(T,plan.make42(),0),n=g.attributes.aP.count,ix=n<65536?new Uint16Array(g.index.array):g.index.array
  b={n,ix,size:ix.byteLength+1024+key.length*2,data:{}}
  for(const [id,a] of Object.entries(g.attributes))if(id!=='aS'){
   b.data[id]=a.array;b.size+=a.array.byteLength
  }
- if(b.size<=limit42){
-  while(shared42.size>=384||bytes42+b.size>limit42){
-   const oldest=shared42.keys().next().value
-   bytes42-=shared42.get(oldest).size;shared42.delete(oldest)
-  }
-  bytes42+=b.size;shared42.set(key,b)
- }
- return b
+ return remember42(key,b)
 }
 function fitted42(T,plans,slot){
  const pieces=plans.map(p=>piece42(T,p))
@@ -319,15 +389,96 @@ function fitted42(T,plans,slot){
  const g=meshData(T,n,k),A=g.attributes,I=g.index.array
  A.aS.array.fill(slot)
  let v=0,j=0
- for(const b of pieces){
-  for(const id in b.data){const a=A[id];a.array.set(b.data[id],v*a.itemSize)}
+ for(let q=0;q<pieces.length;q++){
+  const b=pieces[q]
+  for(const id in b.data){
+   const a=A[id]
+   if(id==='aC'&&b.palette){
+    const dst=new Uint32Array(a.array.buffer),src=new Uint32Array(b.data.aC.buffer)
+    for(let i=0;i<b.n;i++)dst[v+i]=src[b.palette[i]]
+   }else a.array.set(b.data[id],v*a.itemSize)
+  }
   for(let i=0;i<b.ix.length;i++)I[j++]=v+b.ix[i]
+  const ink=plans[q].inks42
+  if(ink){
+   const c=A.aC.array
+   for(let a=4*v,end=4*(v+b.n);a<end;a+=4)if(c[a+3]){
+    const h=ink[c[a+3]/10]
+    c[a]=h>>16;c[a+1]=h>>8;c[a+2]=h;c[a+3]=0
+   }
+  }
   v+=b.n
  }
  return g
 }
-if(fast42)W.stats42=()=>({bytes:bytes42,entries:shared42.size,hits:hits42,misses:miss42})
+if(fast42)W.stats42=()=>({bytes:bytes42,entries:shared42.size,hits:hits42,misses:miss42,baked:baked42})
+
+// The first active list is always built synchronously. On later FLOOR updates
+// unpack only independent catalogue blocks. Never reserve a face, change a
+// wardrobe profile, or leave an incomplete character in a render stream.
+function warmer42(batch,ids,book){
+ let floor=null,roster=null,season=null,i=0,plans=null,job=0,ids42=null,k=0
+ const seen=new WeakSet()
+ let prior=-1
+ return function warm(list,frame){
+  if(batch.stream37&&batch.stream37!=='FLOOR'||!W.baked42||!W.fabric42||prior===frame)return
+  prior=frame
+  const e=G.People6?.live,people=e?.sim?.roster
+  if(!people||!people.length)return
+  for(const a of list)seen.add(a)
+  if(floor!==e||people!==roster||season!==book.season){
+   floor=e;roster=people;season=book.season;i=0;plans=ids42=null
+   return
+  }
+  const end=performance.now()+1.6
+  for(let steps=0;steps<36&&performance.now()<end;steps++){
+   if(ids42){
+    const id=ids42[k++]
+    if(id>=0&&!shared42.has(id))bytesAt42(id)
+    if(k>=ids42.length)ids42=null
+   }else if(plans){
+    const plan=plans[job++]
+    if(plan){
+     const row=W.baked42.rows[plan.key42]
+     if(row){ids42=row.slice(0,11);k=0}
+    }else plans=null
+   }else{
+    if(i>=roster.length)return
+    const a=roster[i++],p=a.look34||ids.get(a)
+    if(seen.has(a)||!p?.맞춤||p.맞춤==='K'||p.계절!==season)continue
+    plans=W.fabric42(p);job=0
+   }
+  }
+ }
+}
+// Display forms keep their original floating-point colours and vertex lighting.
+// Only the final index stream changes. The retained vertices are source vertices.
+if(fast42)W.formIndex42=function(plan){
+ const row=W.baked42?.rows[plan.key42]
+ if(!row)return null
+ const src=new Uint16Array(bytesAt42(row[0]).buffer)
+ const old=new Uint16Array(bytesAt42(row[11]).buffer)
+ const ix=new Uint16Array(src.length)
+ for(let i=0;i<src.length;i++)ix[i]=old[src[i]]
+ return ix
+}
+function staticExtras42(L){
+ let n=0,k=0
+ for(const o of L){n+=o.position.length/3;k+=o.index.length}
+ const x=new Float64Array(3*n),normal=new Float32Array(3*n),joint=new Uint8Array(n),tint=new Uint8Array(n),rgb=new Uint8Array(3*n),ix=new Uint32Array(k)
+ let v=0,j=0
+ for(const o of L){
+  const pos=o.position,c=W.color(o.색??0xffffff),l=pos.length/3
+  x.set(pos,v*3);normal.set(normals42(pos,o.index),v*3)
+  joint.fill(o.관절,v,v+l);tint.fill(o.tint??0,v,v+l)
+  for(let u=0;u<pos.length;u++)rgb[3*v+u]=o.color?Math.round(255*Math.pow(o.color[u],1/2.2)):c>>(16-8*(u%3))
+  for(const a of o.index)ix[j++]=a+v
+  v+=l
+ }
+ return {x,normal,joint,tint,rgb,ix}
+}
 function extraBlock(T,parts){
+ if(fast42)return staticExtras42(parts)
  const x=[],ix=[],normal=[],joint=[],tint=[],rgb=[]
  for(let o of parts){
   const pos=o.position,n=x.length/3
@@ -442,21 +593,82 @@ function customBlock(T,chunks,slot){
 }
 // Five bins keep connected surfaces intact: clothes, face, hair, shoes, and the fitted hairline.
 // A single combined index buffer is drawn with per-bin instance counts. A WebGL2 fallback uses identical indices.
+// Retain the full r147 cell layout. Only the cells referenced by the current
+// draw list, including portrait donors and hair, need level-zero uploads.
+// Shared37 owns the sheet across floor changes. No full-size CPU canvas.
+function atlas42(T,sources,grid,tile){
+ const side=grid*tile
+ const rt=new T.WebGLRenderTarget(side,side,{depthBuffer:false,stencilBuffer:false,
+  minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true})
+ const texture=rt.texture
+ texture.flipY=false;texture.generateMipmaps=true;texture.minFilter=T.LinearMipmapLinearFilter
+ const tileCanvas=document.createElement('canvas')
+ tileCanvas.width=tileCanvas.height=tile
+ const ctx=tileCanvas.getContext('2d',{alpha:true})
+ ctx.imageSmoothingQuality='high'
+ const src={image:tileCanvas},xy=new T.Vector2()
+ const indices=new Map(sources.map((v,i)=>[v.id,i])),need=new Set(),contexts=new WeakMap()
+ const stats={uploads:0,texels:0,active:0}
+ function select(people,num){
+  need.clear()
+  for(let i=0;i<sources.length;i++)for(let k=0;k<N;k++)if(num[N*i+k]){need.add(i);break}
+  if(G.ANS_FACES38)for(const p of people){
+   const t=G.ANS_FACES38.traits(p)
+   if(!t.adult)continue
+   if(indices.has(t.upper))need.add(indices.get(t.upper))
+   if(indices.has(t.lower))need.add(indices.get(t.lower))
+  }
+  stats.active=need.size
+ }
+ function flush(renderer){
+  if(!need.size)return
+  let entry=contexts.get(renderer)
+  const props=renderer.properties.get(texture)
+  // Renderer properties are recreated on a context restore.
+  if(!entry||entry.gl!==props.__webglTexture||!props.__webglTexture){
+   const old=renderer.getRenderTarget(),face=renderer.getActiveCubeFace?.()||0,level=renderer.getActiveMipmapLevel?.()||0
+   try{renderer.setRenderTarget(rt)}finally{renderer.setRenderTarget(old,face,level)}
+   entry={gl:renderer.properties.get(texture).__webglTexture,used:new Set()}
+   contexts.set(renderer,entry)
+  }
+  let left=0
+  for(const id of need)if(!entry.used.has(id))left++
+  if(!left)return
+  try{
+   for(const i of need){
+    if(entry.used.has(i))continue
+    const {id,m}=sources[i]
+    ctx.clearRect(0,0,tile,tile)
+    ctx.drawImage(m.u.map.value.image,0,0,tile,tile)
+    G.ANS_FACES38?.skin(ctx,id,0,0,tile)
+    texture.generateMipmaps=--left===0
+    renderer.copyTextureToTexture(xy.set(i%grid*tile,Math.floor(i/grid)*tile),src,texture)
+    entry.used.add(i);stats.uploads++;stats.texels+=tile*tile
+   }
+  }finally{texture.generateMipmaps=true}
+ }
+ function dispose(){rt.dispose();tileCanvas.width=tileCanvas.height=1;need.clear()}
+ return {texture,select,flush,dispose,stats}
+}
 function compile(T,batch,ids,opt){
  const src=batch.models
  const sources=ids.map(id=>{const m=src[id],t=m.tiers[0];if(!t?.g)throw Error('큰 원본을 읽지 못했습니다 '+id);return {id,m,t,g:t.g}})
  const d=ids.length,H=batch.cap||batch.max||400,grid=Math.ceil(Math.sqrt(d)),tile=opt.tex||512
- const map=document.createElement('canvas');map.width=map.height=grid*tile
- const ctx=map.getContext('2d',{alpha:true});ctx.imageSmoothingQuality='high'
+ const sheet=fast42&&G.ANS_FACES38?atlas42(T,sources,grid,tile):null
+ if(sheet)batch.wardrobe34.atlas42=sheet.stats
+ const map=sheet?null:document.createElement('canvas')
+ if(map)map.width=map.height=grid*tile
+ const ctx=map?.getContext('2d',{alpha:true})
+ if(ctx)ctx.imageSmoothingQuality='high'
  const ref=uniforms(T,8,d)
  let n=0,k=0
  for(let [i,{m,g}] of sources.entries()){
   n+=g.attributes.aP.count;k+=g.index.count
-  ctx.drawImage(m.u.map.value.image,i%grid*tile,Math.floor(i/grid)*tile,tile,tile)
-  G.ANS_FACES38?.skin(ctx,ids[i],i%grid*tile,Math.floor(i/grid)*tile,tile)
+  if(ctx)ctx.drawImage(m.u.map.value.image,i%grid*tile,Math.floor(i/grid)*tile,tile,tile)
+  if(ctx)G.ANS_FACES38?.skin(ctx,ids[i],i%grid*tile,Math.floor(i/grid)*tile,tile)
   m.u.ref.value.forEach((c,j)=>ref.a.set(c.toArray(),(i*8+j)*4))
  }
- const texture=new T.CanvasTexture(map);texture.flipY=false;texture.magFilter=T.LinearFilter
+ const texture=sheet?.texture||new T.CanvasTexture(map);texture.flipY=false;texture.magFilter=T.LinearFilter
  const geo=new T.InstancedBufferGeometry(),g0=sources[0].g
  const attr=['aP','aD','aT','aJ','aW','aN','aC','aM']
  let cap=n,ic=k
@@ -550,7 +762,7 @@ function compile(T,batch,ids,opt){
  }
  function restore(){if(!hooked)return;if(had)gl.drawElementsInstanced=orig;else delete gl.drawElementsInstanced;hooked=false}
  mesh.onBeforeRender=renderer=>{
-   restore()
+   restore();sheet?.flush(renderer)
    if(gl!==renderer.getContext()){
     gl=renderer.getContext();multi=opt.multi===false?null:gl.getExtension('WEBGL_multi_draw')
    }
@@ -673,14 +885,15 @@ function compile(T,batch,ids,opt){
     starts[active]=bin[j][0];lens[active]=bin[j][1];counts[active]=num[j]
     tri+=bin[j][1]*num[j];active++
   }
+  sheet?.select(people,num)
   tri/=3;mesh.visible=!!active
   if(active)rows.map.needsUpdate=dyes.map.needsUpdate=true
   const ext=batch.perf34?.active?batch.perf34.add(people):added(people)
   return {triangles:tri+ext,calls:((multi||!gl&&opt.multi!==false)&&active?1:active)+(ext?1:0),groups:active,registeredTriangles:ext}
  }
- function dispose(){face38?.dispose();restore();for(const s of streams37.values())s.dispose();streams37.clear();mesh.removeFromParent();material.dispose();geo.dispose();for(let u of [ref,rows,dyes])u.map.dispose();texture.dispose();map.width=map.height=1}
+ function dispose(){face38?.dispose();restore();for(const s of streams37.values())s.dispose();streams37.clear();mesh.removeFromParent();material.dispose();geo.dispose();for(let u of [ref,rows,dyes])u.map.dispose();if(sheet)sheet.dispose();else{texture.dispose();map.width=map.height=1}}
  const plain={update,dispose,mesh,materialize,parts:L,vertices:cap,get multi(){return !!multi},get submitted(){return submitted}}
- return G.ANS_Crowd34?.adapt(plain,{T,batch,meshData,customBlock,vs,fs,slot:d*N,uniforms34,geo,bin,num,rows,dyes,hide:()=>{for(const st of streams37.values())st.hide()}})||plain
+ return G.ANS_Crowd34?.adapt(plain,{T,batch,meshData,customBlock,sheet,vs,fs,slot:d*N,uniforms34,geo,bin,num,rows,dyes,hide:()=>{for(const st of streams37.values())st.hide()}})||plain
 }
 // 아기는 기존 HERD6의 한 벌 옷과 신발만 바꾼다. 머리와 손의 원래 픽셀은 유지한다.
 function babies(T,herd,key,book){
@@ -718,6 +931,7 @@ function attach(T,batch,key,opt={}){
  const config=opt.cfg||G.STAFF6_CFG,book=opt.book||W.world
  const previous=batch.update,release=batch.dispose,task=batch.loaded
  const ids=new WeakMap(),actors=[]
+ const warm=fast42?warmer42(batch,ids,book):null
  let view,baby,closed=false
  const handle=batch.wardrobe34={get view(){return view},key,book,profile,stats:null,plan}
  config.keep=64;config.up=[0,0,0,0];config.down=[0,0,0,0]
@@ -764,7 +978,7 @@ function attach(T,batch,key,opt={}){
    if(closed)return
    await batch.prefetch(list)
    if(closed)return
-   if(G.ANS_FACES38)await G.ANS_FACES38.loadSkins()
+   if(G.ANS_FACES38)await G.ANS_FACES38.loadSkins(fast42?list:undefined)
    if(closed)return
    view=compile(T,batch,list,opt);baby=babies(T,batch.herd,key,book)
    return handle
@@ -783,6 +997,7 @@ function attach(T,batch,key,opt={}){
    const v=view.update(actors),b=baby?.()
    stat.triangles+=v.triangles+(b?.triangles||0);stat.calls+=v.calls+(b?.calls||0)
    handle.stats={...v,people:actors.length,babies:b?.n||0}
+   warm?.(list,clock)
    return stat
  }
  batch.dispose=function(){if(closed)return;closed=true;view?.dispose();release?.call(batch)}

@@ -4565,7 +4565,11 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    if(!fromStreet)await boot.frame()
    const {floorPack,broad,equip26,rr33}=floorPacks26(key)
    /* 따로 여는 파일도 묶음과 함께 받기 시작(여는 차례는 그대로) */
-   for(const f of floorExtras26(key)){if(f==='moments17-B2')floorPack.push(f);if(f.endsWith('.json'))fetch('packs/'+f+'?v='+packV26(f)).then(r=>r.arrayBuffer()).catch(()=>{});else Loader18.want(f)}
+   for(const f of floorExtras26(key)){
+    if(f==='moments17-B2')Loader18.load(f) // 의존 파일 없는 B2 장면은 도면과 병렬 실행. 아래에서 같은 Promise를 기다림
+    else if(f.endsWith('.json'))fetch('packs/'+f+'?v='+packV26(f)).then(r=>r.arrayBuffer()).catch(()=>{})
+    else Loader18.want(f)
+   }
    await Loader18.run(key,['people',...floorPack]);if(broad&&(!window.ANS_MEMORY39||parseInt(key)>=13))await ANSWide28.ready
    if(/^B[1-5]$/.test(key)&&new URLSearchParams(location.search).get('eye40b')!=='0')floorPack.push('eye40_B')
    if(key==='B1')globalThis.ANSMarket21?.way41b?.(window.PEOPLE_FLOOR?.B1)

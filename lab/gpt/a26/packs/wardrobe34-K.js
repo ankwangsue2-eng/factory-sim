@@ -437,8 +437,8 @@ function bodice(T,set,opt){
  else if(op&&op!=='chef')for(let s of [-1,1])strip(trim,[[s*.104,hem+.142],[s*.092,hem+.111],[s*.067,hem+.058]],.009,.012)
 }
 function lower(T,set,opt){
- const {lathe,box,cord,oval}=T,g=set.bottom,F=set.shoes,c=g.색,f=F.색,a=g.배색,r=F.배색
- const end=Math.max(g.end,F.rise-.015),b=g.cuff,sole=['loafer','strap','hike'].includes(F.shoe)?mix(f,ink,.58):0xe9e5da
+ const {lathe,box,cord,oval}=T,g=set.bottom,F=set.shoes,c=g.색,f=opt.inks42?-1:F.색,a=g.배색,r=opt.inks42?-2:F.배색
+ const end=Math.max(g.end,F.rise-.015),b=g.cuff,sole=['loafer','strap','hike'].includes(F.shoe)?(opt.inks42?-3:mix(f,ink,.58)):0xe9e5da
  // One continuous trouser mesh. Above the inseam both leg loops share a single waistband.
  const pants={관절:0,position:[],index:[],색:c,bind:'tailored',fabric:[sw.indexOf(g.무늬),g.간격,g.배색]}
  const vertex=(...p)=>{pants.position.push(...p);return pants.position.length/3-1}
@@ -640,5 +640,27 @@ function roster(specs,season=W.season()){
 function chooseBody(list,id){return list[W.hash(String(id)+'-body')%list.length]}
 
 const counts=parts=>parts.reduce((n,p)=>n+p.index.length/3,0)
-G.ANS_WEAR34_K={version:34,revision:2,shoulder,babyY,roster,signature,ledger,index,jobs,resolve,cut,counts,tailor,mix,slot}
+// Separate uniform fit from the individual shoe palette. Negative markers
+// are private to this path and are consumed before any part is registered.
+function staff42(d){
+ const grade=shoulder(d),top=d.outer||d.top,shoe=d.shoes,opts={skin:0xd9ab8d,carrier:false,inks42:true}
+ const torso={key42:JSON.stringify(['KT',top.id,top.색,d.top.색,grade.base,grade.B,grade.d,d.season]),make42(){
+  const t=tailor();bodice(t,d,opts);return t.list
+ }}
+ const legs={key42:JSON.stringify(['KB',d.bottom.id,d.bottom.색,shoe.id,!!d.outer]),
+  inks42:[0,shoe.색,shoe.배색,mix(shoe.색,ink,.58)],make42(){
+   const t=tailor();lower(t,d,opts)
+   for(const p of t.list)if(p.색<0){p.tint=-p.색;p.색=0}
+   return t.list
+  }}
+ const jobs=[torso,legs]
+ if(d.hat){
+  const h=d.hat
+  jobs.push({key42:JSON.stringify(['KH',h.id,h.색]),make42(){
+   return W.shape(h.id,{seed:d.seed,나이:d.age,계절:d.season,색:h.색,상태:'착용'}).parts
+  }})
+ }
+ return jobs
+}
+G.ANS_WEAR34_K={staff42,version:34,revision:2,shoulder,babyY,roster,signature,ledger,index,jobs,resolve,cut,counts,tailor,mix,slot}
 })(typeof window==='undefined'?globalThis:window)
