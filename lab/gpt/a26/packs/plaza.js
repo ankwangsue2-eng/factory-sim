@@ -1856,7 +1856,7 @@ function checkFleet(){
 
 // 12/26 ?people=1·?cars=1 : 큰길과 옥외 주차장 차를 챗GPT 25종으로(packs/cars26.js). 첫 화면을 늦추지 않게 뒤에서 받음
 const ROAD26=/[?&](people|cars)=1(&|$)/.test(location.search);let road26=null
-async function startRoad26(){try{await Loader18.load('cars26');await Loader18.load('roadperf36');road26=await Cars26.outdoor({S,D,yard:window.Day33?.journey&&!Cars26.day38?null:window.DEPT_YARD,dirty:()=>{dirty=true},cars:streetOn26?[]:traffic.cars});if(window.RoadPerf36)RoadPerf36.connect(road26.stage,{R,cam,S,D,rt:()=>rt,dirty:()=>{dirty=true}});road26.day=day;road26.light(state.light,sun,ambient);dirty=true}catch(e){console.warn('[cars26]',e)}}
+async function startRoad26(){try{await Loader18.load('cars26');await Loader18.load('roadperf36');road26=await Cars26.outdoor({S,D,yard:window.Day33?.journey&&!Cars26.day38?null:window.DEPT_YARD,dirty:(at,from,to)=>{if(!(at&&lower&&window.B5?.patch46?.(at,from,to)))dirty=true}/* at = 바뀐 차 자리: 층 보기는 그 둘레만 다시 그림 */,cars:streetOn26?[]:traffic.cars});if(window.RoadPerf36)RoadPerf36.connect(road26.stage,{R,cam,S,D,rt:()=>rt,dirty:()=>{dirty=true}});road26.day=day;road26.light(state.light,sun,ambient);dirty=true}catch(e){console.warn('[cars26]',e)}}
 function drawActors(){
  if(streetOn26&&window.Street26?.sim===traffic){
   if(!window.Day33?.journey||Cars26.day38)Street26.draw(size,frustum,target,day,cam)

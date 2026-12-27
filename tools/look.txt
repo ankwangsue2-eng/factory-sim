@@ -1,1 +1,1 @@
-timeout 1380 python3 tools/redraw_why.py 6F 1F 2F 9F; true
+Q='&still46=all' DPR=1 N=1 RUN=6 FILM=0 V=전체,옆 TIMES=밤20시10분 timeout 1400 python3 tools/still_look.py out 1F 5F 9F 2F 12F; true
