@@ -45,6 +45,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
     sim=old36?.sim||simulation(D,P,count,seed,false,cell36?.lift||lift,bodies,{family,kids,touch,can:cell36?.can||(s=>!view||view.can(s)),food:hall,carry,ext:store?(keyF==='1F'?store.ext:serve26(store,{ground})):undefined,play:cell36?.actions||(batch.models?{start:(...v)=>(lobbyPlayer||batch.play6||globalThis.PLAY6).start(...v)}:null)})
     globalThis.Restroom33?.attach(keyF,sim,T,scene,batch,bodies,{linear})
     if(I36)await I36.revive(keyF,sim,cell36,clock=>{hall?.hands(clock);touch?.advance(clock)})
+    if(old36?.sim)globalThis.Life27?.book.delete(keyF);else globalThis.Life27?.resume(keyF,sim) // 떠나 있던 만큼 흐른 모습으로 사람을 이어 놓음(life27.js)
     publicList=sim.roster.map(a=>({id:a.id,get person34(){return a.person34},role:a.role,shop:a.shop||null,get floor(){return a.floor},get state(){return a.state},get x(){return a.f===sim.frames[floor]?a.rx:null},get z(){return a.f===sim.frames[floor]?a.ry:null}}))
     sim.advance(0)
     if(!disposed31)release31=routeWarmup(sim)
@@ -188,6 +189,6 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
     const playing=(batch?.play6||globalThis.PLAY6)?.live
     if(playing)for(const a of playing)if(owned(a))playing.delete(a)
    }
-   if(sim?.home38&&globalThis.Home38?.live===sim.home38)globalThis.Home38.live=null;if(cell36&&sim){cell36.view=cell36.play=cell36.open=null;cell36.paused=true;if(store)store.view=null;I36.park(keyF,{sim,store,touch,table,hall,cell:cell36,rr:sim.frames[keyF].rr33,clock:I36.side(hall,touch)})}globalThis.Audit36?.releaseAccess?.(scene);globalThis.Audit36?.dispose36?.(scene);sim?.frames[keyF]?.visit36?.dispose();sim?.outfit35?.close();freight34?.dispose();ops35?.dispose?.();supplyView?.dispose();release31?.();loose?.();sim?.ways?.view?.dispose();props?.dispose();foods?.dispose();batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
+   if(sim?.home38&&globalThis.Home38?.live===sim.home38)globalThis.Home38.live=null;if(cell36&&sim){cell36.view=cell36.play=cell36.open=null;cell36.paused=true;if(store)store.view=null;globalThis.Life27?.save(keyF,sim);I36.park(keyF,{sim,store,touch,table,hall,cell:cell36,rr:sim.frames[keyF].rr33,clock:I36.side(hall,touch)})}globalThis.Audit36?.releaseAccess?.(scene);globalThis.Audit36?.dispose36?.(scene);sim?.frames[keyF]?.visit36?.dispose();sim?.outfit35?.close();freight34?.dispose();ops35?.dispose?.();supplyView?.dispose();release31?.();loose?.();sim?.ways?.view?.dispose();props?.dispose();foods?.dispose();batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
  return self9
 }

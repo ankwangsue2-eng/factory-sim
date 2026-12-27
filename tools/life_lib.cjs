@@ -1,0 +1,20 @@
+// 사람 이어지기(life27) 시험 틀: 게임이 쓰는 층 자료·사람 엔진 원본으로 층 하나를 연 것과 같은 상태를 만듦. 화면·Audit·옷장은 없음
+const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..'),A26=path.join(ROOT,'lab/gpt/a26/packs'),SRC=path.join(ROOT,'lab/people/src')
+const read=f=>fs.readFileSync(path.join(A26,f+'.js'),'utf8'),win=(f,w={})=>{new Function('window',read(f))(w);return w}
+const M=win('people-body').STAFF6_DATA.models,FOLK=Object.keys(M).filter(k=>M[k].sex&&!M[k].kid).map(k=>M[k].sex)
+const PLAY={start:(w,n)=>({camera:6,wave:4,showClothes:9,tryShoes:13.2,taste:7,bow:3,giveBag:5,lowShelf:8,guide:6})[n]}
+const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','retail6','things','moving','hands','store6','push','machine','doors','foods6','foodhall','table6','props6','nav','motion','seats9','family6','party','sim','people','life27'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
+const E=new Function(js+'\nreturn {simulation,createTouch,carry6,createStore6,createFoodhall,serve26,Life27:typeof Life27==="undefined"?null:Life27}')()
+const cache={}
+function load(FL){return cache[FL]??=(()=>{const data=win('people-'+FL).PEOPLE_FLOOR[FL];let touch=null;try{touch=win('people-touch-'+FL).PEOPLE_TOUCH[FL]}catch(e){}return {data,touch}})()}
+function open(FL,{seed=121921,audit=true}={}){ // seed 는 게임과 같이 층마다 늘 같은 값
+ const {data:src,touch:TD}=load(FL),data=structuredClone(src),store=TD&&data.F.gear?E.createStore6(data.F,{ground:data.ground,floor:FL}):null
+ let tc=null;const strict=true,carry=(a,bag)=>E.carry6(a,{floor:FL,bag,ground:data.ground,female:FOLK[a.face6]==='F'})
+ const s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},data.guests,seed,audit,null,FOLK,{family:false,touch:TD?tc=E.createTouch(structuredClone(TD),{onMove:(...v)=>store?.X.moved(...v)}):null,carry,ext:store?(FL==='1F'?store.ext:E.serve26(store,{ground:data.ground})):undefined,play:PLAY,food:data.F.gear&&!data.F.retail?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>FOLK[a.face6]==='F'}):null})
+ const f=s.frames[FL];let last=0
+ const run=sec=>{for(let i=0,n=Math.round(sec*20);i<n;i++){s.advance(1/20,FL,true);if(tc){tc.advance(s.clock);for(const [id,q] of tc.acts)s.roster[id-1].reach6=q.sample(s.clock,{});if(s.clock-last>4){last=s.clock;for(const q of tc.needs(s.clock,40))tc.fill(q)}}}}
+ return {key:FL,s,f,tc,store,run,data}
+}
+// 진짜 번호 장부(identity36.js)를 옷장 없이 붙임
+function ledger(){const w={location:{search:''}};globalThis.Identity36=null;new Function('globalThis','window','module',read('identity36').replace(/\}\)\(globalThis\)\s*$/,'})(globalThis)'))(globalThis,globalThis,undefined);const I=globalThis.Identity36;I.current=I.create(null,{W:null,J:null});return I.current}
+module.exports={open,E,FOLK,ledger}
