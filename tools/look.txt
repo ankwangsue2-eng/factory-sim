@@ -1,2 +1,3 @@
-sh tools/vmd_people.sh out 1F:160 8F 9F 10F
-sh tools/vmd_people.sh out 2F 3F 4F 5F 6F 7F
+SPOTS='285.9,-43.4,벤치;287.3,-43.6,벤치2;296.1,-44.4,벤치3;314.1,-43.4,벤치4' H=4 TILT=1.45 python3 tools/near_look.py out 8 15F
+FIX=1 H=6 python3 tools/near_look.py out 10 17F 13F
+FIX=1 H=6 python3 tools/near_look.py out 12 7F 16F
