@@ -1,0 +1,37 @@
+장면별 도달 자리 10/34/34/19/10/28/12/3/5/28
+  앉는 길: 144/146 (빼서 앉는 의자 61, 옆으로 옮겨 앉음 15, 돌아앉은 벤치 0, 옆자리가 비어야 지나는 자리 0) · 길 없음 2: 의자 하늘 마당 비스트로 의자 26.0,60.4 | 의자 하늘 마당 비스트로 의자 54.0,60.4
+[8F] 걷는 칸 16748 (4566 ms) · 계산대 8곳(밥집 0) · 먹는 의자 0 · 쉬는 자리 146 · 구경 자리 111/72가구 · 드나드는 곳 28 · 퇴식 0 · 거닐기 70 · 이야기 10
+  문 open 16 · ev 16 · fire 20 · card 10 · slide 4 · held 2 · shut 4 | 움직이는 문 2(직원 카드문 0)
+  손님이 못 가는 의자 37 (직원 방) · 직원 의자 0 · 닫힌 문 34 · 열린 문 22
+  자동으로 못 뽑은 자리 6:
+   - 구경할 앞자리가 없음 6: 34·침대 1.6×2.1 — 누워 @8.9,56.1 | 150·침대 1.6×2.1 — 침실 @9.4,21.5 | 276·벽 진열장 0.9×0.4 — @73.8,12.6 | 277·벽 진열장 0.9×0.4 — @73.5,11.7 | 278·벽 진열장 0.9×0.4 — @73.2,10.9 | 279·벽 진열장 0.9×0.4 — @72.9,10.0
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1314283 | 가장 오래 막힘 10.0s · 다시 정함 {"browse":123,"queue":8,"toBench":40,"stroll":45,"approach":4,"meet":3,"gate":29}
+     진짜 겹침(그리는 몸으로 잼, 1314283번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.52 m) · 쟁반이 남의 몸에 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 4.8·4.3·4.3%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 camera 37 · wave 15
+     직원 20 + 손님 104 (층에 가장 많이 124명) · 식사 끝 0 · 계산 77 · 구경 550 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 90 주인 어긋남 0 · 나감 257 · 계산 시간 134147 ms
+     옆걸음 {"건":0,"걸은분":680.5,"종류":{},"심한순간":[]}
+     직원 뒤라 못 나오는 칸 0 · 뺀 자리 0
+CHECK {"floor":"8F","seed":121921,"seconds":600,"guests":104,"staff":20,"done":0,"peak":124,"cells":16738,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":1314283,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.5181126852632377,"wait":10,"events":{"scene1":17,"scene2":6,"scene3":9,"scene4":10,"scene5":11,"scene6":9,"scene7":12,"scene8":9,"scene9":6,"scene11":5,"scene12":5,"scene13":6,"scene14":7,"scene16":7,"scene17":5,"scene18":12,"scene19":6,"scene20":7,"scene21":8,"scene22":5,"scene23":7,"scene24":7,"scene25":14,"scene26":6,"scene30":6,"scene31":6,"scene32":9,"scene37":6,"scene38":7,"scene39":10,"look":550,"동작 camera":37,"view":494,"만짐 feel":90,"scene40":9,"sit":169,"act":52,"입구에서 비켜 기다림":402,"scene34":8,"scene35":7,"chat":32,"depart_elevator":142,"동작 wave":15,"at_pay":77,"pay":77,"scene29":7,"at_bag":76,"bag":76,"outside":265,"depart_escalator":132,"붐벼서 다른 데로":15,"waitPair":4,"scene27":4,"scene36":1,"scene41":4},"transfer":{"in elevator":109,"in escalator":148},"ownership":0,"error":null,"pass":true}
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.00% · 5명 0.20% · 가장 많이 5명 · 3.5 m 안 가장 많이 11명, 8명부터 0.81% · 비켜 기다림 402
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1317262 | 가장 오래 막힘 11.0s · 다시 정함 {"queue":7,"browse":121,"toBench":26,"stroll":46,"gate":16,"approach":5,"meet":1}
+     진짜 겹침(그리는 몸으로 잼, 1317262번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.51 m) · 쟁반이 남의 몸에 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 4.1·4.0·4.2%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 camera 23 · wave 14
+     직원 20 + 손님 104 (층에 가장 많이 124명) · 식사 끝 0 · 계산 70 · 구경 537 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 81 주인 어긋남 0 · 나감 248 · 계산 시간 129615 ms
+     옆걸음 {"건":0,"걸은분":662.7,"종류":{},"심한순간":[]}
+     직원 뒤라 못 나오는 칸 0 · 뺀 자리 0
+CHECK {"floor":"8F","seed":122898,"seconds":600,"guests":104,"staff":20,"done":0,"peak":124,"cells":16738,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":1317262,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.5140795836262833,"wait":11,"events":{"scene1":20,"scene2":7,"scene3":8,"scene4":10,"scene5":9,"scene6":8,"scene7":13,"scene8":9,"scene9":10,"scene11":5,"scene12":10,"scene13":4,"scene14":10,"scene16":5,"scene17":6,"scene18":14,"scene19":7,"scene20":5,"scene21":6,"scene22":7,"scene23":4,"scene24":7,"scene25":10,"scene26":8,"scene30":8,"scene31":6,"scene32":8,"scene37":8,"scene38":6,"scene39":11,"look":537,"동작 camera":23,"view":473,"scene40":9,"동작 wave":14,"sit":180,"scene35":6,"act":37,"at_pay":70,"pay":70,"scene34":7,"입구에서 비켜 기다림":420,"at_bag":69,"bag":69,"붐벼서 다른 데로":15,"만짐 feel":81,"chat":30,"scene29":5,"depart_elevator":135,"outside":261,"depart_escalator":134,"waitPair":8,"scene27":5,"scene41":5,"scene36":3},"transfer":{"in elevator":107,"in escalator":141},"ownership":0,"error":null,"pass":true}
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.00% · 5명 0.08% · 가장 많이 5명 · 3.5 m 안 가장 많이 10명, 8명부터 0.31% · 비켜 기다림 420
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1317884 | 가장 오래 막힘 10.0s · 다시 정함 {"queue":4,"browse":127,"stroll":47,"toBench":38,"approach":6,"gate":27,"meet":2}
+     진짜 겹침(그리는 몸으로 잼, 1317884번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.52 m) · 쟁반이 남의 몸에 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 4.4·4.6·4.8%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 camera 33 · wave 33
+     직원 20 + 손님 104 (층에 가장 많이 124명) · 식사 끝 0 · 계산 68 · 구경 515 · 물건 만짐 보고 놓음 0, 담음 0, 만지기 63 주인 어긋남 0 · 나감 254 · 계산 시간 125162 ms
+     옆걸음 {"건":0,"걸은분":677.6,"종류":{},"심한순간":[]}
+     직원 뒤라 못 나오는 칸 0 · 뺀 자리 0
+CHECK {"floor":"8F","seed":123875,"seconds":600,"guests":104,"staff":20,"done":0,"peak":124,"cells":16738,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":1317884,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.5164442467005633,"wait":10,"events":{"scene1":21,"scene2":8,"scene3":7,"scene4":10,"scene5":9,"scene6":7,"scene7":12,"scene8":10,"scene9":6,"scene11":6,"scene12":8,"scene13":4,"scene14":7,"scene16":4,"scene17":3,"scene18":12,"scene19":7,"scene20":5,"scene21":7,"scene22":5,"scene23":5,"scene24":5,"scene25":15,"scene26":5,"scene30":8,"scene31":4,"scene32":8,"scene37":7,"scene38":5,"scene39":11,"look":515,"동작 camera":33,"만짐 feel":63,"view":491,"scene40":8,"act":65,"scene34":9,"scene35":8,"sit":164,"입구에서 비켜 기다림":443,"at_pay":68,"pay":68,"at_bag":68,"bag":68,"scene29":8,"chat":18,"waitPair":7,"depart_elevator":139,"depart_escalator":123,"붐벼서 다른 데로":40,"outside":260,"동작 wave":33,"scene27":8,"scene41":4,"scene36":2},"transfer":{"in elevator":98,"in escalator":156},"ownership":0,"error":null,"pass":true}
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.03% · 5명 0.18% · 가장 많이 6명 · 3.5 m 안 가장 많이 11명, 8명부터 1.18% · 비켜 기다림 443
+합격 (8F) · lab/people/floors/8F.json 211 KB
+썼음 lab/gpt/a26/packs/people-8F.js
+끝값 0

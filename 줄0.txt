@@ -1,0 +1,29 @@
+== 1F
+합격
+썼음 packs/people6.js 702 KB, 압축 286 KB
+     입구 24곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.37% · 5명 0.75% · 가장 많이 9명 · 3.5 m 안 가장 많이 13명, 8명부터 1.28% · 비켜 기다림 251
+합격 (1F) · lab/people/floors/1F.json 179 KB
+썼음 lab/gpt/a26/packs/people-1F.js
+끝값 0
+== B1
+합격
+썼음 packs/people6.js 702 KB, 압축 286 KB
+     갇힘 {"from":548,"id":96,"role":"guest","at":578,"x":296.4,"z":-19.15,"state":"stroll","goal":[295.44,-27.44],"chair":-1,"exit":-1,"칸":-1,"near":"카트96 0.15,-0.22 | 카트96 -0.47,0.67","sec":52}
+     갇힘 {"from":562,"id":158,"role":"guest","at":592,"x":295.53,"z":-17.89,"state":"xCartBack","goal":[295.45,-17.91],"chair":-1,"exit":-1,"칸":16773,"near":"카트96 0.35,-0.51 | 카트158 0.80,-0.14 | 카트158 -0.27,0.04","sec":38}
+불합격 (B1) · lab/people/floors/B1.json 212 KB
+끝값 1
+== 8F
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.03% · 5명 0.18% · 가장 많이 6명 · 3.5 m 안 가장 많이 11명, 8명부터 1.18% · 비켜 기다림 443
+합격 (8F) · lab/people/floors/8F.json 211 KB
+썼음 lab/gpt/a26/packs/people-8F.js
+끝값 0
+== 9F
+CHECK {"floor":"9F","seed":123875,"seconds":600,"guests":119,"staff":21,"done":0,"peak":140,"cells":12017,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":1452169,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.5092092944546547,"wait":11,"events":{"scene1":15,"scene
+     입구 8곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.11% · 5명 0.20% · 가장 많이 6명 · 3.5 m 안 가장 많이 11명, 8명부터 2.62% · 비켜 기다림 716
+불합격 (9F) · lab/people/floors/9F.json 150 KB
+끝값 1
+== 10F
+     입구 3곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.71% · 5명 3.48% · 가장 많이 7명 · 3.5 m 안 가장 많이 14명, 8명부터 11.54% · 비켜 기다림 534
+합격 (10F) · lab/people/floors/10F.json 145 KB
+썼음 lab/gpt/a26/packs/people-10F.js
+끝값 0
