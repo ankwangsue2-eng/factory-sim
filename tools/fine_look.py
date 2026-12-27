@@ -7,6 +7,7 @@ from PIL import Image,ImageChops
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');D=float(os.environ.get('DPR','2'));res={}
 LV={'B1':0,**{f'{i+1}F':h for i,h in enumerate([0,6,12,17,21.5,26,30.5,34.7,38.9,43.1,47.3,51.5,55.7,59.9,64.1,68.3,72.5])}}
 V=[('전체',0,None),('넓게',.5,70),('보통',.6,34)]
+if os.environ.get('V'):V=[v for v in V if v[0] in os.environ['V']]
 SHOT='''async([on,q])=>{const FloorPerf37=window.FloorPerf37;Fine45.on=on;paused=true;b5Time=9.91;if(q){finishInertia();armed=false;view=-2;setPose(q)}
  const back=readPose(),far=[...back];far[5]*=1.9;setPose(far);dirty=true;await boot.frame();await boot.frame();setPose(back);   // 붙들고 있던 고른 것을 놓게 함
  const G=WebGL2RenderingContext.prototype;for(let i=0;i<40;i++){dirty=true;b5Time=9.91;await boot.frame();await new Promise(r=>setTimeout(r,150));if(i>4&&!Mesh45.waiting&&!FloorPerf37?.stats?.pending)break}   // 가려진 것 빼기·크기별 벌 만들기가 끝날 때까지
@@ -23,7 +24,8 @@ with sync_playwright() as w:
       q=None if h is None else [300,LV[f]+1,-16 if h>20 else -45,a,.95,h];S=[]
       for on in (True,False,True):
         i=p.evaluate(SHOT,[on,q]);S.append((Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB'),i))
-      (A,i),(B,j),(C,_)=S;noise=ImageChops.difference(A,C).convert('L').point(lambda v:255 if v else 0);d=ImageChops.subtract(ImageChops.difference(A,B).convert('L'),noise);N=d.width*d.height;hs=d.histogram()
+      (A,_),(B,j),(C,i)=S;   # 숫자는 다시 켠 뒤 것(처음 것은 가려진 것 빼기가 덜 끝났을 수 있음)
+      noise=ImageChops.difference(A,C).convert('L').point(lambda v:255 if v else 0);d=ImageChops.subtract(ImageChops.difference(A,B).convert('L'),noise);N=d.width*d.height;hs=d.histogram()
       r=dict(켬=i['tri'],끔=j['tri'],그리기=i['calls'],다른점=round(100*sum(hs[1:])/N,3),눈에띄게=round(100*sum(hs[24:])/N,3),늘움직임=round(100*noise.histogram()[255]/N,2),폭=round(i['pose'][5],1));res[f+' '+n]=r;print('  ',n,r,er[:2],flush=True)
       W=Image.new('RGB',(A.width*3,A.height));W.paste(B,(0,0));W.paste(A,(A.width,0));W.paste(Image.merge('RGB',[d.point(lambda v:min(255,v*8))]*3),(A.width*2,0));W.save(f'{out}/{f}_{n}.jpg',quality=88)
     p.close()

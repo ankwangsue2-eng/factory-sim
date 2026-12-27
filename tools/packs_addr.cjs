@@ -47,7 +47,7 @@ function run(v,q){ // 한 주소 조건에서 부르는 것 전부
  more['16층 직원 그림']=P('floor-16F.js',/book04\.src=('packs\/crew16-04[^\n]*)\n/,[{}])
  more['보이는 면 표']=P('wide28.js',/\?fetch\(('packs\/see-'[^\n]*?)\)\.then/,names(/^see-/).map(f=>({level:+f.match(/\d+/)[0]})))
  more['차 자료']=P('cars26.js',/await fetch\(('packs\/cars26\/'[^\n]*?)\);if/,names(/^cars26\//).map(f=>({n:stem(f).slice(7),V:'5'})))
- more['거리 손님']=P('streetFoot.js',/await fetch\(('packs\/streetBody[^\n]*?)\)\s*\n/,[{}])
+ more['거리 손님']=P('streetFoot.js',/(?:await fetch\(|const url=)('packs\/streetBody[^\n]*?\))\)?\s*\n/,[{}])
  // 글자로 그대로 적힌 주소(번호 없는 것 포함)
  if(!v.lit){const lit=v.lit=new Set(),from=html.indexOf("<script>// AN'S shared startup.");for(const t of [html.slice(from),...names(/\.js$/).map(get)])for(let i=t.indexOf('packs/');i>=0;i=t.indexOf('packs/',i+6)){if(!/["'`]/.test(t[i-1]))continue;const m=t.slice(i,i+160).match(/^packs\/[^"'`?\s+$]+\.(?:webp|bin|jpg|json|js|woff2)(?=["'`?])/);if(m)lit.add(m[0])}}
  more['글자로 적힌 주소']=[...v.lit].filter(x=>!/^packs\/(plates11|crew16|streetBody|versions)/.test(x)).sort()

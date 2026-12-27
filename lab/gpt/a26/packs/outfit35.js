@@ -28,7 +28,7 @@ function stock(key,what,stock2,groups,geo){
   const rail=!!g.rail||sku.kind==='봉'||kind==='H'
   if(!rail&&!['S','B','F'].includes(kind)&&!/신발|구두|가방|샌들|셔츠|니트|치마|원피스|코트|재킷|청바지|블라우스/.test(sku.sku[g.num]?.[1]))continue
   const top=g.p0.y+g.Z,tint=ink(id),summer=C()===1
-  g.original35=true
+  g.original35=true;g.active=-1
   for(let j=g.v;j<g.v+g.nv;j++){
    const i=4*j,y=j*3+1,h=(top-x[y])/(g.Z*2+.00001),l=(c[i]*.26+c[i+1]*.6+c[i+2]*.14)
    if(rail&&h<.123)continue
@@ -151,10 +151,16 @@ function forms(T,records,key){
  let windows42=null,coarse45=false
  const planes42=W.fast42?new T.Frustum():null,vp42=W.fast42?new T.Matrix4():null
  let fine45=null,level45=0
+ // 원래 차례표가 필요한 것은 아래 대조뿐이다. 병합 직후 길이와 같은 검사값만 남긴다.
+ function check44(ix){
+  let h=2166136261
+  for(let j=0;j<ix.length;j++)h=Math.imul(h^ix[j],16777619)
+  return {n:ix.length,h:h>>>0}
+ }
  function seat45(){
   const d=G.Forms45?.get(key,C())
   if(!d||d.forms.length!==windows42.length)return
-  windows42.forEach((row,i)=>{const f=d.forms[i];const all=row.all;row.all=null;if(!all||f.n!==all.length)return;let h=2166136261;for(let j=0;j<f.n;j++)h=Math.imul(h^all[j],16777619);if(h>>>0===f.h)row.fine=[null,...f.a.map(a=>a?d.ix.subarray(a[0],a[0]+a[1]):null)]})
+  windows42.forEach((row,i)=>{const f=d.forms[i],check=row.check44||(row.all&&check44(row.all));row.all=null;if(check&&f.n===check.n&&check.h===f.h)row.fine=[null,...f.a.map(a=>a?d.ix.subarray(a[0],a[0]+a[1]):null)]})
   fine45=d.err;stats.fine45=windows42.filter(r=>r.fine).length
  }
  function cull42(camera,height,width){
@@ -212,9 +218,9 @@ function forms(T,records,key){
    let v=0,low=0
    windows42=[];coarse45=false
    for(const g of geo){
-    const ix=g.userData.trim42||g.index.array
+    const ix=g.userData.trim42||g.index.array,compact=G.ANS_MEMORY39===true&&G.ANS_MEM44!==false
     windows42.push({v,box:g.boundingBox.clone().expandByScalar(.01),
-     ix:g.attributes.position.count<65536?new Uint16Array(ix):ix,original:g.userData.original45,all:g.index.array,live:true})
+     ix:g.attributes.position.count<65536?new Uint16Array(ix):ix,original:g.userData.original45,all:compact?null:g.index.array,check44:compact?check44(g.index.array):null,live:true})
     v+=g.attributes.position.count;low+=ix.length
    }
    stats.reduced45=low/3

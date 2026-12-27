@@ -26,6 +26,10 @@ window.R19Art=(()=>{
   pending.set(name,job)
   try{await job}finally{pending.delete(name)}
  }
+ function prime45(key){
+  const row=key==='street'?['1F','4F']:['VM',key]
+  for(const n of row.flatMap(k=>groups[k]||[]))if(!sources[n]&&!decoded.has(n))Loader18.want(n)
+ }
  async function open(key){
   const row=key==='street'?['1F','4F']:['VM',key]
   const wanted=new Set(row.flatMap(k=>groups[k]||[]))
@@ -36,6 +40,7 @@ window.R19Art=(()=>{
    decoded.get(name).dispose();decoded.delete(name)
   }
   active.clear()
+  if(window.Open45?.active)for(const n of wanted)if(!sources[n]&&!decoded.has(n))Loader18.want(n)
   for(let n of wanted){await ensure(n);active.add(n)}
  }
  function use(k){
@@ -64,7 +69,7 @@ window.R19Art=(()=>{
   }
   return q.clone
  }
- return {open,receive,plane,texture,use,has:k=>keys.has(clean(k)),get hits(){return Object.fromEntries(hits)},get loaded(){return [...decoded.keys()]}}
+ return {prime45,open,receive,plane,texture,use,has:k=>keys.has(clean(k)),get hits(){return Object.fromEntries(hits)},get loaded(){return [...decoded.keys()]}}
 })()
 
 ;
@@ -985,7 +990,7 @@ function buildRoad(){
     for(const s of [-1,1]){
       for(let p=a;p<b-.001;p++){
         const q=Math.min(p+1,b)
-        box((p+q)*.5,.157,89.5+s*.905,Math.max(.01,q-p-.014),.03,.19,random()<.5?curb:0xbebcb4)
+        box((p+q)*.5,.157,89.5+s*.907,Math.max(.01,q-p-.014),.03,.192,random()<.5?curb:0xbebcb4)
       }
       const xe=s<0?a+.44:b-.44
       if(xe>X0+1&&xe<X1-1){
@@ -1303,7 +1308,7 @@ function buildRoad(){
     for(const [x,w,levels,id] of terraces){
       const z=107.94,top=4.32+levels*3.05,c=[0x9a6956,0xb7ae94,0xc6b7a7,0x778e89][id]
       box(x,top/2+.075,z+2.362,w,top-.15,1.34,c)
-      box(x,.294,z+.82,w,.268,1.774,0xb4ab9c)
+      box(x,.294,z+.82,w+.008,.268,1.774,0xb4ab9c)
       box(x,top+.108,z+1.46,w+.24,.216,3.16,0xbdb7a8)
       box(x,top+.246,z+.051,w+.16,.135,.201,steel)
       box(x+w*.17,top+.619,z+1.73,2.21,.804,1.45,steel)

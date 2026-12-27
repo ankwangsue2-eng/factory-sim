@@ -18,6 +18,9 @@ E.gap=(x,z,u,v,a,b,c,d)=>{
  return min(point(x,z,a,b,c,d),point(u,v,a,b,c,d),point(a,b,x,z,u,v),point(c,d,x,z,u,v))
 }
 E.queueStep=(a,x,z)=>{
+ // 휠체어 본인은 이동 후보마다 inBounds에서 검사한다. 여기서는 다가오는 사람 차례다.
+ const room=A.wheel43?.(a.f)
+ if(room&&!a.wheel36&&G.Audit37?.wheelStep43?.(a,x,z,room)===false)return false
  // 11F café only. A tray projects 40 cm beyond its carrier while turning
  // behind a payer. Patrols can cross here even when the queue is empty.
  if(a.f?.key==='11F'&&!a.wc33&&!a.ride6&&!A?.drill&&

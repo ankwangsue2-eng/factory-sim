@@ -114,6 +114,7 @@ function stand9(a){
 // 대본 실행: sim.js 가 걸음(0.125초)마다 tick(a) 를 부르고, 참이면 그 사람은 대본대로 움직인 것
 function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
  const {sin,cos,hypot,abs,max,min,PI,atan2,sign}=Math,ez=u=>{u=u<0?0:u>1?1:u;return u*u*(3-2*u)},ln=(a,b,t)=>a+(b-a)*t,mix=(p,q,t)=>[ln(p[0],q[0],t),ln(p[1],q[1],t),ln(p[2],q[2],t)]
+ const support43=!/(?:^|[?&])people43=0(?:&|$)/.test(globalThis.location?.search||'')
  const H=createHands(ground),live=new Set(),stat={in:0,out:0,wait:0,turn:0,none:0,longest:0},Z3=[0,0,0]
  for(const f of Object.values(frames)){const C=f.src.chairs,q=[...f.p.seats||[],...f.p.rests||[],...(f.p.desks||[]).map(d=>d.seat)].filter(q=>q&&q[3]>=0)
   f.stand9=[...(f.p.counters||[]).flatMap(o=>[o.staff,o.chef,o.home,o.home2]),...(f.p.desks||[]).map(o=>o.staff),...(f.p.hosts||[]).map(o=>o.q)].filter(Boolean)
@@ -125,6 +126,15 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
   if(b&&b!==1&&hypot(...local(ch,q[0],q[1]).map((v,i)=>v-b.q[i]))<.03)p={...b}
   else if(b!==1){S.find??=planner9(f.nav,f.src.chairs,S.q,f.stand9);p=S.find(j,q,ch[6]||0,false)}
   if(p){p.j=j;p.q0=q;p.pre2=pts(ch,p.pre);p.go2=pts(ch,p.go);p.body=local(ch,q[0],q[1]);p.at=[...(p.pre2[0]||p.go2[0]),0,-1];const n=p.pre2[1]||p.go2[1]||q;p.at[2]=atan2(n[0]-p.at[0],n[1]-p.at[1])
+   // 1인용은 옆에서 접근해도 좌판이 시작되는 곳까지는 선 채로 비킨다.
+   // 이어 붙인 벤치의 옆칸은 앉은 채 이동할 수 있다. 구워 둔 경로도 같은 기준으로 읽는다.
+   if(support43&&!p.k&&p.slide&&!ch[8]){
+    const edge=(ch[4]??.43)*.5-sign(p.slide)*p.body[0]
+    if(edge>0&&edge<abs(p.slide)){
+     p.edge43=edge
+     p.walk43=ch[2]+atan2(p.body[0]+p.slide-p.go.at(-2),p.body[1]-p.go.at(-1))
+    }
+   }
    const c=p.chair&&world(ch,p.chair[0],p.chair[1]);p.zone=[...p.pre2,...p.go2,...(c?[c]:[])];p.side=[];if(abs(p.slide||0)>.13)for(let t=.2;t<1.01;t+=.2)p.side.push(world(ch,p.body[0]+p.slide*t,p.body[1]))
    for(const L of [p.pre2,p.go2])for(let i=1;i<L.length;i++){const d=hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);for(let t=.3;t<d;t+=.3)p.zone.push([ln(L[i-1][0],L[i][0],t/d),ln(L[i-1][1],L[i][1],t/d)])}}
   else stat.none++
@@ -199,14 +209,31 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
     if(!ok){s.t-=STEP;break}s.pose=P;const c=at(s,P[0]-sin(P[2])*.15,P[1]-cos(P[2])*.15);if(!p.hold)face(a,atan2(c[0]-a.x,c[1]-a.y),.5);reach(s,mix(A,B,ez((s.t+STEP)/T)),STEP*1.02)
     if(done){s.hand.to(clk,.32);s.off=clk+.32;next();if(name==='push')bare(s,false)}break}
    case 'go':if(p.go2.length<2||walk(s,p.go2))next();break
-   case 'turn':{const o=face(a,yaw);if(o<.06&&abs(arc(a.ra-yaw))<.22||(s.t+=STEP)>1.5)next();break}
+   case 'turn':{const w=p.walk43??yaw,o=face(a,w);if(o<.06&&abs(arc(a.ra-w))<.22||(s.t+=STEP)>1.5)next();break}
    case 'sit':case 'rise':{const e=name==='sit'?u:1-u,g=at(s,p.go.at(-2)+0,p.go.at(-1)),back=p.k?p.sit:0,Q=at(s,q[0]+(p.slide||0),q[1]-back)
     // 엉덩이가 먼저 뒤로 가고, 몸은 그만큼 낮아짐
     const high=p.k===2,m=high?ez((e-.06)/.9):ez((e-.02)/.80),h=high?ez(e/.7):ez((e-.06)/.94);if(!put(s,ln(g[0],Q[0],m),ln(g[1],Q[1],m))){s.t-=STEP;break}
+    if(p.edge43){
+     // 좌판 옆을 걸을 때는 진행 방향을 보고, 발을 멈추며 안쪽으로 돈다.
+     const inward=yaw-sign(p.slide)*PI/2
+     face(a,name==='rise'?p.walk43+PI:e<.78?p.walk43:inward)
+     s.sit1=0;s.fold=.28*ez(e);if(done)next();break
+    }
     face(a,yaw,.6);s.sit1=h;a.slide9=p.slide?1:0;if(p.k){const k=ez((e-.0)/.5);s.pose=mix(p.chair,[0,-p.sit-.02,0],k)}
     s.fold=ez(e/.5)*ez((1.06-e)/.5);if(done){s.sit1=name==='sit'?1:0;s.fold=0;next()}break}
    case 'scoot':case 'back':{const R=Z3,e=name==='scoot'?1-ez(u):ez(u),Q=at(s,q[0],q[1]-p.sit*e);if(!put(s,Q[0],Q[1])){s.t-=STEP;break}s.sit1=1;s.pose=mix(R,[0,-p.sit-.02,0],e);if(done)next();break}
-   case 'slide':{const L=abs(p.slide),D=max(.4,L/.32),e=ez(min(1,s.t/D)),k=s.way==='in'?1-e:e,Q=at(s,q[0]+p.slide*k,q[1]);s.sit1=1;a.slide9=1;if(tooNear(a,f.nav,Q[0],Q[1],.4998,.56)){s.t-=STEP;s.wait+=STEP;break}put(s,Q[0],Q[1],false);if(s.t>=D){next();if(s.way==='in')a.slide9=2}break}
+   case 'slide':{const L=abs(p.slide),D=max(.4,L/.32),e=ez(min(1,s.t/D)),k=s.way==='in'?1-e:e,Q=at(s,q[0]+p.slide*k,q[1])
+    if(!p.edge43){s.sit1=1;a.slide9=1}
+    if(tooNear(a,f.nav,Q[0],Q[1],.4998,.56)){s.t-=STEP;s.wait+=STEP;break}
+    put(s,Q[0],Q[1],false)
+    if(p.edge43){
+     // 들어올 때와 나갈 때 모두 실제 좌판 위에 들어온 거리로 무릎과 허리를 굽힌다.
+     const h=ez(1-L*k/p.edge43)
+     const side=(s.way==='in'?-1:1)*sign(p.slide)*PI/2
+     face(a,s.way==='out'&&k>.9?p.walk43+PI:yaw+side*(1-ez(h/.65)))
+     s.sit1=h;s.fold=(1-h)*(.28+1.6*h)
+    }
+    if(s.t>=D){next();if(s.way==='in')a.slide9=2}break}
    case 'og':{s.rev??=p.go2.slice().reverse();if(p.go2.length<2||walk(s,s.rev))next();break}
    case 'erp':{s.rep??=p.pre2.slice().reverse();if(p.pre2.length<2||walk(s,s.rep))next();break}
   }

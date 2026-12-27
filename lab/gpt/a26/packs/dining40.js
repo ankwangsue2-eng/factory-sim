@@ -446,7 +446,7 @@ function localView(T,L,k){
   const source=group.children[0],slots=source.material.uniforms.slot.value.image.data
   if(!codes.length){
    if(!Number.isFinite(D.items.dish_cake.l[0][0][3])){plate.end();return}
-   for(const name in D.items)if(name.startsWith('dish_'))for(const l of D.items[name].l)for(const r of l)
+   for(const name in D.items)if(name.startsWith('dish_'))for(const r of D.items[name].l[0])
     for(let j=0;j<r[4];j++)codes[r[3]+j]=name
   }
   near.length=0

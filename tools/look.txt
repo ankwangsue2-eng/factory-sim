@@ -1,6 +1,5 @@
-python3 tools/tri_names.py out 10F 11F 12F 13F
-python3 tools/tri_names.py out 14F 15F 16F 17F
-python3 tools/fine_look.py out 10F 16F
+python3 tools/tri_names.py out 10F 14F 16F
+python3 tools/fine_look.py out 10F 14F
+python3 tools/fine_look.py out 16F 17F
 python3 tools/fine_look.py out 12F 13F
-python3 tools/fine_look.py out 14F 17F
-python3 tools/fine_look.py out 11F 15F
+python3 tools/mesh45_look.py out 전체 중간
