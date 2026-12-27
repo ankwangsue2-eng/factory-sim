@@ -55,7 +55,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   }
   // 12/25 ChatGPT 검토: ESKAVÉ 계산대가 입구 바로 안쪽 가운데라 똑바로 들어가는 길이 0.87 m → 계산대와 직원 의자를 입구 옆으로 0.65 m
   for(const id of [282,283]){
-   const v=D.objs.find(t=>t.id===id),X=.513,Y=.4;if(!v||v.moved1225)continue
+   const v=D.objs.find(t=>t.id===id),shift=id===283&&globalThis.Home38?.stage>=5,X=shift?.053:.513,Y=shift?.02:.4;if(!v||v.moved1225)continue
    v.moved1225=1;v.poly=v.poly.map(([x,y])=>[x+X,y+Y]);v.box=v.box.map((q,i)=>q+(i%2?Y:X));v.basis=v.basis.map((q,i)=>i===0?q+X:i===1?q+Y:q)
   }
  }
@@ -1635,6 +1635,7 @@ vec3 wall24(float room,vec2 uv){
    }
   }
   b.lots=b.rows.map(r=>arrange23(b,r))
+  if(!underground)window.Goods40A?.replenish(b,D.objs.find(o=>o.id===b.no),arrange23)
   // Decorative items are deliberately outside the sales rows and bill of goods.
   for(const [kind,x,y,W,B,bottom,gap,h,seed,cell] of b.dress||[]){
    const east=b.name==='팝업존 동',voyage=b.name==='ORLAVIN'
@@ -1648,7 +1649,8 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  function sculpt23(b,r,p,level){
-  const {key,name,kind,g,how,style:s,description:desc,colors,seed:q,main:C,aux:A,image}=r
+  const {key,name,kind,g,how,style:s,description:desc,colors,seed:q,aux:A,image}=r
+  const finish40=!underground&&window.Goods40A,C=finish40?finish40.hue(b,r,p):r.main
   const {x:X,y:Y,z:Z,h:H,w:W,d:B,ca,sa,lean,ix,alt,open}=p
   const hi=level===3,med=level>=2,N=hi?12:med?7:4,pi=PI
   const black=ink23,pearl=milk23,silver=silver23,metal=/은색|흰 금|백금|쇠|강철|은빛|크롬|알루미늄/.test(s)||q%7===2?silver:'#d8af69'
@@ -2235,7 +2237,8 @@ vec3 wall24(float room,vec2 uv){
      else if(!bulb){
       let ww=.29+.22*w
       front(0,.499,middle,ww,.12+.061*v,pale,125)
-      front(0,.504,middle+.045,ww*.5,.016,metal,120)
+      if(finish40)finish40.label(b,r,p,front,middle,ww,.12+.061*v,metal)
+      else front(0,.504,middle+.045,ww*.5,.016,metal,120)
      }
      if(glassy)oval23(0,0,.012,a+.032,a+.044,.037,C,121,shell)
     }
@@ -2338,6 +2341,7 @@ vec3 wall24(float room,vec2 uv){
     front(0,.43,.42,.94,.37,A,123)
     cube(.327,.447,.33,.168,.088,.28,C,123)
     shield(.334,.51,.465,.074,.072,metal,120)
+    if(finish40)finish40.flap(front,.42,.94,.37,pale,metal,true)
     plate(0,0,.984,.873,.483,S,123)
    }else if(pattern){plate(0,0,t+.001,.826,.687,'#ffffff',label);seen.add(name)
    }else if(scarf){
@@ -2354,6 +2358,7 @@ vec3 wall24(float room,vec2 uv){
     if(flap||back){
      front(0,.495,t*.505,.858,t*.41,A,skin,1,-.063)
      cube(0,.508,t*.435,.147,.064,.156,metal,120)
+     if(finish40)finish40.flap(front,t*.505,.858,t*.41,pale,metal,false)
     }else if(/리본|매듭|꽃|구슬/.test(s)){
      for(let i=0;i<5;i++)ball(.137*cos(i*1.256),.454,t*.49+.125*sin(i*1.256),.157,.09,.133,A,123,5)
     }else{
@@ -2407,6 +2412,7 @@ vec3 wall24(float room,vec2 uv){
     oval23(0,.018,0,.964,.963,.151,C,129,N)
     solid([[.147,.706,.716],[.728,.62,.62],[.923,.496,.463],[.99,.354,.326]],C,129,N)
     oval23(0,0,.243,.712,.704,.148,S,123,N,.965)
+    if(finish40){front(.142,.347,.264,.084,.077,metal,120);front(.142,.35,.28,.048,.046,S,123)}
    }
    printArt()
   }else if(g==='반'||g==='팔'||g==='목'||g==='귀'||g==='핀'||g==='띠'||g==='안'){
@@ -3220,6 +3226,7 @@ vec3 wall24(float room,vec2 uv){
   if(skipKinds.has(k))return
   if(k==='stub26'){box(0,0,.002,w,d-.06,.06,jet);box(0,0,.062,w,d-.03,H-.12,walnut,5);box(0,0,H-.066,w,d,.066,white,1);return}
   if(k==='gate26'){
+   if(globalThis.Home38?.swingDoor(T,{root:scene},'1F',315.36,-5.69,Math.PI/2,.91,true))return
    for(const s of [-1,1])box(s*(w*.5-.02),0,.007,.04,.12,H,iron,9)
    box(0,0,.2,w-.09,.038,H-.27,walnut,5);box(0,0,H-.075,w-.08,.063,.062,oak,5)
    for(const s of [-1,1])box(-w*.34,s*.05,H-.2,.083,.05,.03,gold);return
@@ -3833,7 +3840,7 @@ vec3 wall24(float room,vec2 uv){
  const dynamicKeys=new Set(['cap','wall','glass','hinge'])
  // 멀리서도 늘 같은 물건: 배율로만, 화면 전체가 한꺼번에, 둥근 면의 각 수만 폰 점(화면 세로 3120점) 1점보다 훨씬 작게 줄임.
  const steps26=[0,28,50,80]
- const stepAt=h=>{let i=steps26.length-1;while(i&&h<steps26[i]*(zoom>=i?1:1.1))i--;return i}
+ const stepAt=()=>0
  // 화면보다 조금 넓게 담아 두고, 그 안에서 밀고 돌리는 동안에는 아무것도 다시 고르지 않음.
  const held=new T.Matrix4(),wider=new T.Matrix4(),eye26=new T.Vector3()
  let heldSpan=0,heldKey='',doorSeen=-1,doorItems=[]
@@ -3885,7 +3892,7 @@ vec3 wall24(float room,vec2 uv){
  let ceiling=false
  function view(cam,p,state={},reserve=0){
   animate();camNow=cam
-  if(!underground&&p[5]<34&&hypot(p[0]-300,p[2]-30)<p[5]+4){
+  if(!underground){
    let tick=Math.floor(performance.now()/65)
    if(lastDrum!==tick){turnAngle=(tick*.017)%TAU;lastDrum=tick;doorStamp++}
   }
@@ -3927,7 +3934,7 @@ vec3 wall24(float room,vec2 uv){
  if(!low26)window.Warm26?.add(function*(){
   if(!window.Warm26.roomy||underground)return
   const at=(z,fn)=>{const a=zoom,b=Q;zoom=z;Q=z?steps26[z]/3120*.55:0;try{fn()}finally{zoom=a;Q=b}}
-  for(const z of [2,1]){
+  for(const z of [0]){
    for(const list of [objects,goodsList,site])for(const o of list){
     if(o.v?.campaign||o.tag==='hinge'||o.v?.kind==='drum'||o.tag==='esc'||o.tag==='ceiling'||o.tag==='alarm'||list===goodsList&&shops23.has(o.v.id)||showroom&&o.v?.room?.startsWith('쇼룸 상담'))continue
     if(cacheSize>LIMIT26*.85||stopped)return
@@ -3957,7 +3964,7 @@ vec3 wall24(float room,vec2 uv){
  }
  // 한 번만 만들어 그대로 두는 1층. 벽은 로비에선 2층 바닥 밑(5.97)까지, 관 쪽에선 3·4관 바닥 밑(6.72)까지 세우고, 네모 밖으로 나간 면은 잘라 냄.
  function still26(){
-  hWall=6.72;zoom=1;Q=steps26[1]/3120*.55
+  hWall=6.72;zoom=0;Q=0
   const cut=(pts,i,at,sign)=>{   // 한 변으로 자르기(꼭짓점 값 9개를 그대로 나눔)
    const out=[]
    for(let k=0;k<pts.length;k++){

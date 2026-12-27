@@ -9,13 +9,18 @@ function createTable6({ground=0}={}){
  const bone=(M,k,p,o=new Float32Array(12))=>{for(let c=0;c<3;c++){const l=hypot(M[k+c],M[k+4+c],M[k+8+c])||1;for(let r=0;r<3;r++)o[r*4+c]=M[k+r*4+c]/l}for(let r=0;r<3;r++)o[r*4+3]=M[k+r*4+3]+o[r*4]*p[0]+o[r*4+1]*p[1]+o[r*4+2]*p[2];return o}
  const off=(M,p,o=new Float32Array(12))=>{o.set(M);for(let r=0;r<3;r++)o[r*4+3]=M[r*4+3]+M[r*4]*p[0]+M[r*4+1]*p[1]+M[r*4+2]*p[2];return o}
  const blend=(A,B,t,lift=0)=>{if(t<=0)return A;if(t>=1)return B;const o=new Float32Array(12);for(let i=0;i<12;i++)o[i]=ln(A[i],B[i],t);for(let c=0;c<3;c++){const l=hypot(o[c],o[4+c],o[8+c])||1;o[c]/=l;o[4+c]/=l;o[8+c]/=l}o[7]+=lift*sin(PI*t);return o}
- const seatAt=(q,y)=>at(q[0]+.415*sin(q[2]),y+ground,q[1]+.415*cos(q[2]),q[2]),left=new Map(),D6=[-.043,.019,.074],size=.43
+ const seatAt=(q,y)=>at(q[0]+(q.reach38??.387)*sin(q[2]),y+ground,q[1]+(q.reach38??.387)*cos(q[2]),q[2]),left=new Map(),D6=[-.043,.019,.074],size=.43
  const shopOf=a=>{if(a.slot?.shop)return a.slot.shop;const s=a.s?.food?a.s:a.eatery6;if(s)return s;let b=null,bd=1e9;for(const o of a.f?.shops||[])if(o.food){const d=hypot(o.counter[0]-a.x,o.counter[1]-a.y);if(d<bd){bd=d;b=o}}return b}
  function meal(a){const s=shopOf(a),k=TABLE6[s?.title]||['bibimbap'];return {dish:k[((a.id*48271+(stamp++)*16807)>>>4)%k.length],id:a.id,amt:1,water:1,tray:!s?.table,t0:0}}let stamp=0
  const hold=a=>a.food8||(a.food8=meal(a))
  const api={mess:left,last:null,sim:null}
  // 앉은 손님·나르는 직원의 그릇을 관절에서 읽은 자리에
  api.draw=(R,people,M,clock,ROW=288)=>{if(!R.ready)return R.end();const I=R.items;api.last=R.stats
+  const diners38=[]
+  for(const a of api.sim?.active||people)if(a.state==='eat'&&a.slot?.q&&a.chair>=0){
+    const m=hold(a);diners38.push({q:a.slot.q,id:a.id,dish:m.dish,tray:m.tray})
+  }
+  globalThis.Audit38?.arrange?.(diners38,.387)
   const DISH=(k,amt)=>{const n='dish_'+k;if(!I[n]?.stages)return n;const s=amt>.83?0:amt>.5?1:amt>.16?2:3;return s?n+'_'+s:n}
   function full(m,B,cup,spoon,extra=true){if(!R.sees(B[3],B[7],B[11]))return;const l=R.lod(m,size),n=DISH(m.dish,m.amt),d=I[n];R.put(m.tray?['tray',n]:[n],l,m.tray?B:off(B,[0,-.0175,0]),m.amt,d.deep||0,d.narrow||1,m.fin||0)
    if(extra){const c=m.tray?0:-.0175;R.put(['cup'],l,cup||off(B,[I.cup.at[0],I.cup.at[1]+c,I.cup.at[2]]),1,0,1,m.water);R.put(['spoon'],l,spoon||off(B,[I.spoon.at[0]+(m.tray?0:.085),I.spoon.at[1]+c,I.spoon.at[2]-(m.tray?0:.10)]))}
@@ -33,7 +38,7 @@ function createTable6({ground=0}={}){
     if(pr===1){const m=hold(a);full(m,bone(M,k+16*12,[0,-.008,-.086]));continue}
    }else if(a.state==='serve'&&(a.ticket||a.job)){// 식탁에 내려놓기
     const L=a.ticket?[a.ticket,...(a.ticket.more||[])].map(t=>t.a):[],h=A6(((a.handover||0)-.42)/.34);if(!L.length){const g=a.job?.seat;if(g){const m=a.food8||(a.food8=meal(a));full({...m,tray:false},blend(bone(M,k+16*12,[0,.02,-.086]),seatAt(g,.744),h),null,null,false)}continue}
-    L.forEach((g,i)=>{const q=g.slot?.q;if(!q)return;const m=hold(g);full(m,blend(bone(M,k+16*12,[i*.05,.02+i*.03,-.086]),seatAt(q,.744),h,.03))});a.food8=null;continue
+    L.forEach((g,i)=>{const q=g.slot?.q;if(!q)return;const m=hold(g);full(m,globalThis.Audit38B?.place(g,a,bone(M,k+16*12,[0,.02,-.086]),seatAt(q,.744),a.handover||0,blend)||blend(bone(M,k+16*12,[i*.05,.02+i*.03,-.086]),seatAt(q,.744),h,.03))});a.food8=null;continue
    }else if(pr===1){const g=a.ticket?.a,m=g&&g.state==='menu'?hold(g):a.food8||(a.food8=meal(a));full(m.tray?m:{...m,tray:true},bone(M,k+16*12,[0,-.008,-.086]));continue}
    if(a.food8&&eater&&a.state!=='menu'&&!a.tray){// 자리를 뜸: 그릇이 식탁에 남음
     if(a.last8q&&!a.food8.tray)left.set(a.last8q,{m:Object.assign(a.food8,{fin:1}),t:clock,f:a.f});a.food8=null;a.last8q=null}

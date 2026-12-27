@@ -1424,12 +1424,12 @@ G.Kitchen33Scene=scene33
 // the three install callbacks to its own plugin array instead of creating a second ledger.
 G.Kitchen33Connect??=function(A){
  const seed=A.seed,loaded=Object.values(G.Kitchen33Floors),host=G.supply33
- const plugins=[G.Kitchen35B1||G.Kitchen33,G.Stores33,G.Close33,G.Cart34,...loaded].filter(Boolean).map(x=>x.install)
+ const plugins=[G.Kitchen35B1||G.Kitchen33,G.Stores33,G.Close33,G.Cart34,G.Lift35&&A.lift35&&{install:G.Lift35.supply},...loaded].filter(Boolean).map(x=>x.install)
  if(host&&!loaded.every(f=>host.kitchens33?.[f.floor]))throw Error('Supply33.create plugins: add Kitchen33Floors before creating the ledger')
- const build=base=>G.Supply33.create({plugins,seed,start:base+300,simulate:false,opening:{carry:[],k35:true},kitchen33:{day:A,readClock:()=>A.now}})
+ const build=base=>G.Supply33.create({plugins,seed,start:base+240,simulate:false,opening:{carry:[],k35:true},kitchen33:{day:A,readClock:()=>A.now}})
  let ledger=host
  const sync=()=>{
-  const target=A.now,base=1440*Math.floor((target-300)/1440)
+  const target=A.now,base=1440*Math.floor((target-240)/1440)
   if(!ledger||ledger.base!==base||target<ledger.now-1e-6){
    ledger=build(base);G.supply33=ledger;G.Cart34?.use(ledger)
   }

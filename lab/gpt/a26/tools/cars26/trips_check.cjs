@@ -2,7 +2,7 @@
 // 여정 잇기(Cars26.trips) 시험: node tools/cars26/trips_check.cjs [분=25] [시작값=11] B3
 const fs=require('fs'),zlib=require('zlib'),{performance}=require('perf_hooks')
 const un=f=>zlib.gunzipSync(fs.readFileSync('packs/cars26/'+f)),b=un('base.bin'),head=JSON.parse(b.subarray(4,4+b.readUInt32LE(0))),drive=JSON.parse(un('drive.bin'))
-const code=fs.readFileSync('packs/cars26.js','utf8'),brain=code.slice(code.indexOf('function brain(){'),code.indexOf('let worker=null'))
+const code=fs.readFileSync(process.argv.includes('--merge37')?'packs/cars26.js':'packs/cars26.js','utf8'),brain=code.slice(code.indexOf('function brain(){'),code.indexOf('let worker=null'))
 const [,,MIN='30',SEED='11',FL='B3']=process.argv,fi=['B2','B3','B4','B5'].indexOf(FL),out=[]
 let h;{const g=globalThis;g.postMessage=m=>out.push(m);new Function(brain.replace("onmessage=({data:m})=>{","globalThis.SS=()=>S;onmessage=({data:m})=>{")+';brain()')();h=g.onmessage}
 const cat=c=>{const t=[[],[],[],[]];c.paints.forEach((p,k)=>{const h=parseInt(p[2].slice(1),16),q=[h>>16,h>>8&255,h&255],v=Math.max(...q),d=v-Math.min(...q);t[d>24&&!(v>225&&d<34)?3:v>218?0:v<92?2:1].push(k)});return t}   // cars26.js 의 색 갈래와 같게(같은 시작값이면 화면과 같은 하루)

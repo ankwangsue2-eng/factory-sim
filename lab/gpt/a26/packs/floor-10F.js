@@ -3823,7 +3823,10 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     folio(-.537,.031,H,.246,.168,i,i===16||i===117)
    }else{
     kettle(.773,-.118,.75,sea,i);cup(.938,.083,.75,1,.86,milk);
-    for(let k=-1;k<=1;k++)lat(-.778+.158*k,0,H+.121,[[0,.046],[.018,.043],[.024,.019]],milk,8,glaze)
+    if(globalThis.Dining40){
+     board('사람용    카페 라떼  5,500   ·   허브차  5,000',-.26,V+.004,.57,1.04,.099,'#FFEFCE','#344E47')
+     board('반려견용    단호박 케이크  6,000',-.26,V+.004,.433,1.04,.099,'#462715','#F1D5AE')
+    }else for(let k=-1;k<=1;k++)lat(-.778+.158*k,0,H+.121,[[0,.046],[.018,.043],[.024,.019]],milk,8,glaze)
    }
    if(i!==159)pens(.814,-.14,.75,.15,i,false)
   }else if(r.kind==='work'){
@@ -3949,7 +3952,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    // Orthographic views above the object cannot see the outward facing underside.
    g.setDrawRange(0,omitBottom?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);cut26.setX(j,o.fvw||0);old[j]=o;o.last=j;changed=true}j++}
+   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,globalThis.Audit37?.face(o)||o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);cut26.setX(j,o.fvw||0);old[j]=o;o.last=j;changed=true}j++}
    if(changed){cut26.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
    m.count=j;m.visible=j>0;return j*(omitBottom?6:12)
   });
@@ -4230,7 +4233,13 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   for(let q of [-1,0,1])plane(.122+q*.033,.186,H+.0635,.024,.026,null,q===1?'#abbf8d':ivory,0,'finish',14);
   if(j===159){
    b(-.777,0,H,.582,.404,.04,walnut);
-   for(const s of [-1,0,1])turned(-.778+.158*s,0,H+.04,.068,.068,.083,'#dcad76',.8,7,12);
+   if(globalThis.Dining40)for(const s of [-1,0,1]){
+    const X=-.778+.158*s
+    turned(X,0,H+.04,.072,.072,.007,white,.99,12)
+    for(let j=0;j<4;j++)turned(X,0,H+.047+j*.018,.055,.055,.018,j%2?'#fff2d6':s===0?'#c47827':'#ebad50',.99,12)
+    b(X,0,H+.119,.056,.012,.009,'#B17237')
+    for(const i of [-1,1])for(const q of [-1,1])turned(X+i*.027,q*.008,H+.119,.011,.011,.01,'#C78849',.96,8)
+   }else for(const s of [-1,0,1])turned(-.778+.158*s,0,H+.04,.068,.068,.083,'#dcad76',.8,7,12);
    glazed(-.777,.198,H+.16,.577,.268,.22);plane(-.777,0,H+.293,.58,.4,null,'#c7e4e2',-.28,'glass')
   }
  }
@@ -4551,7 +4560,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   for(const [X,Y,turn,L,wide]of low26){
    place(X,Y,turn*PI/2);const G=wide?.92:L,u=(G-L)/2
    for(const s of [-1,1])b(u+s*(G/2-.02),0,.01,.04,.075,.99,'#3b3a3a',steel)
-   b(u,0,.13,G-.09,.036,.8,'#7b6047',oak);b(u,0,.94,G-.09,.046,.045,brass);b(u+G*.32,0,.83,.1,.075,.026,brass)
+   if(!globalThis.Home38?.swingDoor(T,U,'10F',260+X+u*cos(angle),18-Y-u*sin(angle),angle,G-.09)){b(u,0,.13,G-.09,.036,.8,'#7b6047',oak);b(u,0,.94,G-.09,.046,.045,brass);b(u+G*.32,0,.83,.1,.075,.026,brass)}
    if(wide){b(G/2,0,.01,L-G,.06,.94,'#d9cbb2',oak);b(G/2,0,.95,L-G,.09,.045,ivory,stone)}
   }
   const base='#797a73',frame='#534537';

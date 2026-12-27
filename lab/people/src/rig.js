@@ -123,11 +123,11 @@ function createRig(){
    const clearing=dining?smooth(1.38,.27,remain):0
    const engaged=exch?(a.offer5??blend):0,free=a.free5||0
    const fold=a.fold5||0
-   const presenting=exch?(a.turn5??blend):0
+   const presenting=exch?Math.max((a.turn5??blend),a.target?.kind37?smooth(.08,.39,phase)*(1-smooth(.60,.84,phase)):0):0
    const sip=a.mouth6?.lift||0
    const drink=mode===16?sip*sit:0,bite=mode===18?sip*sit:0
    const drive=clamp(gait(q,0,0)*4,-1,1)*walk,pelvis=-.075*drive+.057*counter
-   let pitch=cmd(3,0)+(a.lean||0)*walk+.0075*breath+.016*abs(counter)
+   let pitch=cmd(3,0)+(a.bow36||0)+(a.lean||0)*walk+.0075*breath+.016*abs(counter)
    if(eat)pitch=lerp(pitch,.121+.078*bite-.15*drink+.044*(a.mouth6?.scoop||0),sit)
    const chestDrive=sin(TAU*(q+.221))*.060
    let yaw=lerp(cmd(3,1),chestDrive,walk)-.063*counter+gaze.shoulder
@@ -138,22 +138,24 @@ function createRig(){
    if(line)yaw=(relaxed6?.016:sign6*(.128+.16*variant))+.53*gaze.shoulder-.071*counter
    if(a.state==='chat')yaw=sign6*(.155+.145*variant)+.51*gaze.shoulder+.049*(a.speech6?.lift||0)
    if(dining)yaw=((relaxed6?.012:sign6*(.102+.124*variant))+.34*gaze.shoulder)*(1-collect)
+   if(a.bow38)pitch+=.245*a.bow38
    if(a.speech6)pitch+=a.speech6.nod*.21+.048*a.speech6.lift
    const bow=4*sit*(1-sit)
    const nextPay=a.state==='order'||a.state==='at_order'
    const beforePay=nextPay?smooth(.82,.3,a.due-time):
       a.state==='queue'&&!a.s?.food&&a.s?.fifo[0]===a&&a.goal?smooth(.73,.18,Math.hypot(a.goal[0]-a.rx,a.goal[1]-a.ry)):0
    const staff6=exch&&a.role!=='guest'
-   if(exch){pitch=.026+(staff6?.214+.041*variant:.123)*presenting;yaw=(received?.112:-.125)*presenting}
+   if(exch){pitch=.026+(staff6?.214+.041*variant:.123)*presenting+(globalThis.Audit37&&a.target?.kind37?Math.min(staff6?.30:.435,Math.max(0,(Math.hypot(a.target[0]-a.rx,a.target[1]-a.ry)/H-.48)*1.36))*Math.max(presenting,smooth(.06,.39,phase)*(1-smooth(.61,.91,phase))):0);yaw=(received?.112:-.125)*presenting}
    if(beforePay)pitch=lerp(pitch,.075,beforePay)
-   const still=follow("pitch",pitch,exch?1.71:.69)
+   pitch=globalThis.Audit38B?.bend(a,time,pitch)??pitch
+   const still=follow("pitch",pitch,exch||a.state==="serve"||a.state==="clean"?1.71:.69)
    pitch=lerp(still,.698,fold)
    yaw=follow("chest",yaw,1.07)*(1-.78*fold)
    // Stance, load transfer and swing are solved in that order. Leg lengths
    // are fixed. Breathing belongs above the hips, never in the support chain.
    const seq=a.four,u=seq?.tempo||0, power=seq?.power||0
    const hip=v(carry.shift=track(carry.shift,(counter*.090+.024*(a.sway||1)*spring)*(exch?1-blend:1),.195),0,-.091*(a.back5||0)+.053*(a.exit5||0)-.012*bow)
-   const approach6=follow("forward6",staff6?.038*presenting:0,.23)
+   const approach6=follow("forward6",(staff6?.038*presenting:0)+(a.target?.kind37?Math.min(.092,Math.max(0,(Math.hypot(a.target[0]-a.rx,a.target[1]-a.ry)/H-.53)*.47))*smooth(.04,.37,phase)*(1-smooth(.61,.93,phase)):0),.39)
    hip[2]+=approach6
    const bank=.0052*spring*power+.015*counter
    const feet=temps
@@ -260,7 +262,12 @@ function createRig(){
    carry.prevPitch=pitch
    const R7=a.reach6,k7=R7?R7.k:0
    if(k7){pitch=lerp(pitch,R7.pitch,k7);yaw=lerp(yaw,R7.yaw,k7);hipY=hip[1]=lerp(hipY,.925-R7.drop,k7);hip[0]*=1-k7;hip[2]=lerp(hip[2],R7.back,k7);carry.prevPitch=pitch;carry.vPitch=0;carry.pitch=pitch;carry.chest=yaw;carry.hip=hipY;carry.shift=hip[0]}
-   const roll=(1-k7)*follow("roll",((a.motion4?.tilt||0)-.016*spring+.050*counter)*(1-sit),.32)
+   if(globalThis.Audit38B?.waist&&a.f){
+     ;[pitch,yaw]=globalThis.Audit38B.waist(a,time,hip,pitch,yaw)
+     hipY=hip[1];carry.prevPitch=pitch
+   }
+   let roll=(1-k7)*follow("roll",((a.motion4?.tilt||0)-.016*spring+.050*counter)*(1-sit),.32)
+   if(exch)roll=globalThis.Audit38B?.bagRoll?.(a,xm,phase,roll)??roll
    function spine(u){
      let d=rot(u,pitch,0)
      return rot(v(d[0]*cos(roll)+d[1]*sin(roll),d[1]*cos(roll)-d[0]*sin(roll),d[2]),0,yaw)
@@ -269,9 +276,10 @@ function createRig(){
    const body=(x,y,z)=>add(hip,spine(v(x,y,z)))
    const focus=exch?presenting:mode===15?.81:mode===14?.55:sit>.5?.69:walk*.52
    const glance=clamp((gaze.desired-gaze.aim)*3,-1,1)
-   const nod=(a.speech6?.nod||0)+.009*breath-.009*spring
+   const nod=(a.nod35||0)+(a.speech6?.nod||0)+.009*breath-.009*spring
    let headPitch=lerp(gaze.pitch-.62*pitch+nod,-.32,fold)
    let headYaw=clamp(gaze.aim-yaw+(gaze.kind==='path'?.24*(mc?.lead||0):0),-.68,.68)
+   if(dining)headPitch+=.19*bite // 국자 손만 올리지 않고 고개를 살짝 숙임
    headPitch=carry.hp=track(carry.hp,headPitch,1.13)
    headYaw=carry.hy=range(carry.hy,headYaw,2.13)
    const headAxis=u=>spine(rot(u,headPitch,headYaw))
@@ -292,15 +300,17 @@ function createRig(){
    if(exch){
      let u=a.target[0]-a.rx,w=a.target[1]-a.ry
      let target=v((co*u-si*w)/H,(a.target[2]+(tray?.039:bag?.105:card?.030:0))/H,(si*u+co*w)/H)
-     anchor=mix(anchor,target,smooth(0,1,blend))
+     anchor=mix(anchor,target,globalThis.Audit37&&phase>=.42&&phase<=.58?1:smooth(0,1,blend))
    }
-   const owner=serving?phase<.81:received===(phase>=.5)
+   // At a deep counter the guest presents the card and withdraws it on the same side.
+   const show37=card&&Math.hypot(a.target[0]-a.x,a.target[1]-a.y)>.681
+   const owner=show37?!received:serving?phase<.81:received===(phase>=.5)
    let prop=two&&(!exch||owner)?1:mode===21||bag&&owner?2:card&&owner?3:serving&&owner?4:eat?(mode===16?5:6):mode===22?7:0
    let orientation=approach?setDown*arc((approach[2]||0)-root):plane-(received?PI*smooth(0,1,blend):0)
    // Seat-local anchor: the bowl, cup and tray never appear at separate times.
    // Move the hands in first, then lift the tray off the table after the lean.
    if(dining){
-     const u=dining[0]+.501*sin(dining[2])-a.rx,w=dining[1]+.501*cos(dining[2])-a.ry
+     const u=dining[0]+.419*sin(dining[2])-a.rx,w=dining[1]+.419*cos(dining[2])-a.ry
      const seat=v((co*u-si*w)/H,.759/H,(si*u+co*w)/H)
      anchor=mix(seat,v(.004*spring,hipY+.114+.003*breath,.371),clearing)
      anchor[1]=max(.759/H,anchor[1]+.052*sin(PI*clearing))
@@ -315,7 +325,7 @@ function createRig(){
    const plate=onTray(.043,.011,-.012),cup=onTray(-.119,.011,.016)
    const lip=add(body(0,.517,.007),headAxis(v(0,.056,.102)))
    // Utensil hand is the one nearest the bowl. Use a small arc over the rim.
-   const serveSpoon=unit(mix(v(-.72,-.43,.54),v(-.84,.09,-.535),bite))
+   const serveSpoon=unit(mix(v(-.72,-.43,.54),v(-.49,.96,-.42),bite))
    const dip=a.mouth6?.scoop||0
    const spoonTip=mix(add(plate,v(.006,.030+.081*(1-dip),-.010)),lip,bite)
    spoonTip[1]+=.054*sin(PI*bite)
@@ -391,6 +401,7 @@ function createRig(){
        else theta-=.113*e.lift*e.intensity
      }else if(mode===15&&m)phi+=blendIn*.12*sin(t*3.3)
      const socket=body(s*.169*W,.404+(1-k7)*(.0025*breath+.009*s*spring+.007*s*counter),-.004)
+     if(exch&&m===xm)globalThis.Audit38B?.upperGrip?.(a,socket,phase)
      write(22+m,socket,spine(XX),spine(YY),spine(ZZ))
      let elbow=add(socket,unit(v(s*cmd(j,2),-cos(theta),sin(theta))),.293)
      let dir=unit(v(-s*(mode===10&&walk<.01?.05:.23),-cos(phi),sin(phi)))
@@ -412,7 +423,7 @@ function createRig(){
      else if(exch&&m===xm){
        let rel=bag?v(.032,-.010,-.039):card?v(.005,-.012,-.040):v(.047,.041,-.016)
        rel[0]*=mir;goal=add(anchor,rot(rel,0,plane),1/H)
-       reach=card||bag||owner&&(received||tray)?1:engaged
+       reach=owner&&(received||tray)?1:engaged
      }else if(eat){
        if(dining){
          // The tray changes hands with a continuous blend before rising.
@@ -469,7 +480,7 @@ function createRig(){
        // A short controlled reach has a different speed limit to a resting arm.
        if(exch)old.settle=time+.29
        const quick=lower||exch||time<(old.settle||-1)
-       const speed=lower?2.3:quick?2.2:eat?1.46:free>.005?1.76:.895+1.38*walk
+       const speed=lower?2.3:quick?2.2:eat?1.25:free>.005?1.76:.895+1.38*walk
        const dv=rot(v(old.vx,old.vy,old.vz),0,turnBack)
        const mag=sqrt(dot(travel,travel))
        // Brake before reaching the target. Limit change of velocity as well
@@ -492,15 +503,50 @@ function createRig(){
        const out=Math.hypot(max(0,abs(cb*p-sb*q)-bw/2),max(0,abs(sb*p+cb*q)-bd/2)),near=1-smooth(.03,.24,out)
        if(near>0){const need=(top+.05+.03)/H;if(wrist[1]<need){lifted=1;wrist[1]=lerp(wrist[1],need,near)};const low=(top+.05-wrist[1]*H)/(H*.137);if(dir[1]<low){dir[1]=lerp(dir[1],low,near);dir=unit(dir)}}
      }
+     // Resting hands follow the lap before the elbow IK. Leave held objects,
+     // family grips, serving, eating and transaction targets to their own solver.
+     if(globalThis.ANSLap38!==false&&mode===11&&sit>.01&&!a.hold6?.[m]?.k&&!a.target&&!a.reach6?.k&&!a.tray&&!a.mouth6){
+       const weight=smooth(.06,.77,sit)
+       const shelf=hipY+.15-.030*clamp(wrist[2]/.43)
+       wrist[1]+=max(0,shelf-wrist[1])*weight
+       dir=unit(mix(dir,v(-s*.24,-.055,1),weight))
+     }
      const o7=a.hold6?a.hold6[m]:null;if(o7&&o7.k){dir=unit(mix(dir,o7.dir,o7.k));const w=o7.q?v(o7.wrist[0],o7.wrist[1]+min(0,hipY-.905),o7.wrist[2]):o7.wrist;wrist=mix(wrist,w,o7.k)} // 앉거나 숙이면 든 컵도 골반만큼 내려옴(전에는 선 높이에 남아 앉을 때 팔꿈치가 솟았음)
      const h7=k7?R7.side===s?R7:R7.other&&R7.other.k?R7.other:null:null,w7=h7?h7.k:0
      if(w7){dir=unit(mix(dir,h7.dir,w7));wrist=mix(wrist,h7.wrist,w7)}
-     // 어떤 까닭으로든 손이 한 틀에 튀지 않게(몸에서 잰 빠르기 2.6 m/s 까지)
-     if(continuing&&dt>1e-6){const b=add(hip,rot(v(old.x,old.y,old.z),0,turnBack)),g=diff(wrist,b),n=sqrt(dot(g,g))*H,lim=2.6*dt;if(n>lim)wrist=add(b,g,lim/n)}
+     // 결제·이동 시에만. 높은 선반 등 작업 지시는 원래 손 목표를 따른다.
+     const cup38=a.goal&&!a.target&&a.carry6?.some(p=>p.how==='cup'&&!p.off)
+     if(cup38&&!w7)wrist[1]=min(wrist[1],socket[1]-.125)
+     // 몸에서 잰 손목 이동 한도. 교환 중에는 양팔 길이도 함께 제한.
+     if(eat&&dt>0&&dt<.2){
+       const saved=a.mealWrists36??=[null,null],p=saved[m]
+       if(p&&time-p.time>0&&time-p.time<.2){
+        const d=diff(wrist,p.wrist),len=sqrt(dot(d,d)),maxStep=1.68*(time-p.time)/H
+        if(len>maxStep)wrist=add(p.wrist,d,maxStep/len)
+       }
+       saved[m]={time,wrist:wrist.slice()}
+     }
+     if(a.role!=='guest'&&a.f?.key==='B1'&&(a.hands7||a.reach6||a.hand8)){
+       const cap36=socket[1]-.025
+       if(wrist[1]>cap36)wrist[1]=cap36
+     }
+     if(continuing&&dt>1e-6){const b=add(hip,rot(v(old.x,old.y,old.z),0,turnBack)),g=diff(wrist,b),n=sqrt(dot(g,g))*H,lim=(exch||beforePay?1.89:cup38?2:2.6)*dt;if(n>lim)wrist=add(b,g,lim/n)}
+     if(globalThis.Audit37)[wrist,dir]=globalThis.Audit37.wrist(a,m,wrist,dir,socket,old,dt,time,h7,exch&&m===xm&&!tray,phase,H)
      // 먹을 때는 팔꿈치를 아래로 내림(옆으로 벌리면 어깨보다 높아졌음)
      const pole=eat?v(s*(.74-.40*sit),-.65-.55*sit,-.69+.42*sit):v(s*.74,-.65,-.69)
      if(w7){pole[0]=lerp(pole[0],s*.9,w7);pole[1]=lerp(pole[1],-.72,w7);pole[2]=lerp(pole[2],-.12,w7)}
+     if((exch||cup38)&&!w7){
+       const reach=diff(wrist,socket),len=sqrt(dot(reach,reach))
+       if(len>.543)wrist=add(socket,reach,.543/len)
+     }
+     if(dining&&!w7&&!o7?.k){
+       // 손을 입 높이로 치켜들지 않는다. 식기의 끝이 입을 향하도록 손목과 자루의 각도를 나눈다.
+       wrist[1]=min(wrist[1],socket[1]+.039)
+       if(m&&bite>.05)dir=unit(mix(dir,v(-.36,.34,.86),bite))
+     }
+     if(exch||beforePay||a.state==='pay')wrist[1]=min(wrist[1],socket[1]-.026)
      elbow=ik(socket,wrist,.293,.256,pole,true)
+     globalThis.Audit37?.final(a,m,wrist,dir,old,dt,time)
      if(continuing&&dt>1e-6){
         const last=rot(v(old.x,old.y,old.z),0,turnBack)
         old.vx=(wrist[0]-hip[0]-last[0])/dt;old.vy=(wrist[1]-hip[1]-last[1])/dt;old.vz=(wrist[2]-hip[2]-last[2])/dt
@@ -527,11 +573,11 @@ function createRig(){
    }
    frame(16,anchor,0,orientation,1)
    let ticket=anchor
-   if(grip){
+   if(grip&&!(globalThis.Audit37&&exch&&phase>=.42&&phase<=.58)){
       const offset=diff(anchor,grip),dist=sqrt(dot(offset,offset))
-      ticket=add(grip,offset,min(1,.027/(dist*H+1e-9)))
+      ticket=add(grip,offset,min(1,.014/(dist*H+1e-9)))
    }
-   frame(18,ticket,card?-.245:0,orientation,1)
+   frame(18,ticket,card?-.245*(a.target?.kind37?1-smooth(.23,.41,phase)*(1-smooth(.59,.77,phase)):1):0,orientation,1)
    if(phone)frame(18,add(palm,v(-.008,.035,.015)),-.846,.235,1)
    frame(19,plate,0,orientation,1)
    if(prop===5)frame(17,add(offPalm,v(.036,-.039,-.005)),-.74*drink,0,1)

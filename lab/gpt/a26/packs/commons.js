@@ -909,7 +909,7 @@ async function pack11(C,keep,exterior=false){
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
   const eye15=(C.floor12===14||C.floor12===15&&C.office26||C.floor12===17&&C.vip17)&&camera.isPerspectiveCamera?C.scene.worldToLocal(camera.position.clone()):null;
   // The plain copies are for the low-power mode only; zooming never swaps an object for one.
-  const z24=C.lite?1:0,far=!!C.lite,mm=span/Math.max(innerHeight,650)
+  const z24=0,far=false,mm=span/Math.max(innerHeight,650)
   const eye=camera.getWorldDirection(new V()).negate()
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
@@ -921,11 +921,11 @@ async function pack11(C,keep,exterior=false){
      const cx=camera.position.x-260,cy=18-camera.position.z
      // Interior eye. The rows of enclosed lift cores form an opaque occluder behind these rooms.
      if(a.r<8&&((cx<9&&cy>65.6&&a.x>13)||(cx>18.45&&cx<23.9&&cy>62.66&&cy<63.79&&a.x>26)||(cx<24&&cy<63.8&&a.x-a.r>32)||(cx>56&&cy<63.8&&a.x+a.r<48)))continue
-     if(a.small&&!a.flora&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
+     // Retain small objects inside the frustum.
     }
     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
     // mm = one CSS pixel, two dots of the phone screen. Only pieces under a dot are left out.
-    if(a.small&&!a.flora&&(a.len<mm*.55||a.thin<mm*.25&&a.len<mm*4))continue
+    // Preserve even sub-pixel parts.
     s.center.set(a.x,a.y,a.z);s.radius=a.r
     if(!inv.intersectsSphere(s)){
      // The shader presses the walls in front down by up to 2.4 m. Look for the wall top there too,
@@ -1150,7 +1150,9 @@ function time12(t){
  return window.CINEMA?.minutes??(external!==undefined&&external!==720?external:[720,1050,1260][Math.max(0,day)]+t/60)
 }
 function slot12(s,t,min){
+ const break38=globalThis.Audit38?.showSlot?.(s,min);if(break38)return break38
  const n=s.name,night=min>=1020&&min<1320,sec=(min*60+86400)%86400,ok=file=>!!cinemaAssets[file+'.mp4']
+ if(s.hall&&globalThis.Day33?.night362)return Day33.night362.screen.projector(s.id)
  if(s.hall)return {file:'hall'+s.id,play:true,pos:sec%8}
  if(min<600||min>=1320)return {file:'off'}
  let dur=8,movie=true,list
@@ -1309,7 +1311,7 @@ function project11(C,camera,center,t,stopped,active){
   if(s.cone)s.cone.visible=shining&&Math.abs(eye.dot(new V(0,0,1).applyQuaternion(oTilt12(s))))<.89&&C.mode==='1F'&&C.floor12===1
   if(s.hall){
    let step=Math.max(0,Math.min(.2,t-(s.tick||0)))*.35/4
-   s.tick=t;s.dim=Math.min(.4,Math.max(.05,s.dim+(on?-step:step)));C.hallDim?.(s.id,s.dim)
+   s.tick=t;s.dim=Math.min(.4,Math.max(.05,s.dim+(on?-step:step)));C.hallDim?.(s.id,globalThis.Day33?.night362?.screen.lamps(s.id,globalThis.Day33.minute)??s.dim)
   }
   if(!shining){s.glow.intensity=0;continue}
   if(t>=s.last&&t-s.last<.2)continue
@@ -2049,6 +2051,14 @@ function cinema199(C){
    box(57.4,y,1.801,.744,1.124,.12,'#A23836')
    box(57.017,y,1.827,.012,1.032,.026,glow('#FFE2A0',1.07))
    box(57.4,y,.944,.665,1.033,.177,'#D3AE67')
+   if(globalThis.Dining40){
+    // 밝은 팝콘의 갈라진 세 쪽과 캐러멜 심지. 유리 안에서만 갈색을 섞는다.
+    for(let i=0;i<31;i++){
+     const X=57.165+.105*(i%5),Y=y-.393+Math.floor(i/5)*.142,Z=1.089+.03*sin(i*5.22)
+     for(let j=0;j<3;j++)C.sphere(X+.025*cos(j*2.094+i),Y+.032*sin(j*2.094+i),Z+.033,.043,.05,.042,j===0?'#E9B959':'#FFF1CC',5)
+     C.sphere(X,Y,Z+.046,.019,.021,.018,i%3?'#D9903A':'#975127',5)
+    }
+   }
    cyl(57.4,y,1.51,.22,.209,steel,14)
    cyl(57.4,y,1.716,.028,.082,fin,8)
    for(let i=0;i<31;i++)C.sphere(57.165+.105*(i%5),y-.393+Math.floor(i/5)*.142,1.089+.03*sin(i*5.22),.086,.127,.085,i%3?'#F9E8BA':'#EBC064',6)
@@ -3342,6 +3352,7 @@ window.Occupied26=window.Occupied26||(()=>{
  // 여닫는 화장실 칸(restroom33): 사람이 들어가 문을 잠근 동안만 쓰는 중
  const moved=s=>{if(!s.rr)return null;const R=G.Restroom33?.current;if(!R)return null;if(s.rr33!==R){s.rr33=R;s.d33=null;for(const r of R.rooms)for(const d of r.parts||[])if(Math.hypot(d.p[0]-260-s.door[0],18-d.p[1]-s.door[1])<.3)s.d33=d}return s.d33}
  function who(s){
+  if(G.Touch40&&s.rr){const leaf=moved(s);if(leaf&&leaf.occupant40!==undefined)return leaf.occupant40}
   if(claims.has(s.id))return claims.get(s.id)
   const live=G.People6?.live,f=live?.sim?.frames?.[live.key],mid=G.Life20?.center6
   if(s.native)return s.native.occupied?true:null
@@ -6560,10 +6571,10 @@ function terrace195A(C){
   g.setIndex(idx);g.computeBoundingSphere();return g
  }
  function attach(name,list,draw,m=mat){
-  const fine=form(draw,true),coarse=form(draw,false)
+  const fine=form(draw,true),coarse=fine
   const o=list?new T.InstancedMesh(coarse,m,list.length):new T.Mesh(coarse,m)
   if(list){for(const [i,[x,y,h=0]]of list.entries())o.setMatrixAt(i,new T.Matrix4().makeTranslation(x,h,-y));o.frustumCulled=false}
-  o.name=name;o.receiveShadow=true;o.castShadow=false;root.add(o);lods.push([o,coarse,fine])
+  o.name=name;o.receiveShadow=true;o.castShadow=false;root.add(o);lods.push([o,coarse,fine]);globalThis.CourtRain38?.terrace(o,fine,list)
   data.near+=fine.index.count/3*(list?.length||1);data.far+=coarse.index.count/3*(list?.length||1)
  }
 // C #20 · windward deck and roof share the 8F threshold, with a real shaft.
@@ -7349,7 +7360,7 @@ const outdoorLight={value:0}
  const refresh=C.refresh
  C.refresh=(cam,span)=>{
   outdoorLight.value=day===2?1:day===1?.56:0
-  const fine=!C.lite
+  const fine=!!globalThis.CourtRain38?.enabled()||!C.lite
   for(const [o,coarse,detail] of lods){
    o.geometry=fine?detail:coarse
    if(o.material===nightMat)o.visible=day===2
@@ -7357,6 +7368,7 @@ const outdoorLight={value:0}
   }
   return refresh(cam,span)
  }
+ globalThis.CourtRain38?.packSky(T,root,lods,mat)
  return C.sky195={root,data,lods,datum,lowerOnly,walk}
 }
 // R19.5 C · The slot is permanent. Only its contents change on a fortnight boundary.
@@ -8063,6 +8075,14 @@ function section12(C,level){
 
 
  for(const stair of stairTowers1910)for(const [X,Z,U,V] of stair.holes)bores18.push([X-260,Z-18,U-260,V-18])
+ if(f===11||f===12){
+  // 미술관은 본판과 연결판이 겹친다. 삼각분할 후 모든 판에 같은 구멍을 관통시킨다.
+  const slots=f===11?esc.map(q=>q[3]):data.voids.map(q=>q[0])
+  for(const p of slots){
+   const [x,y,u,v]=bounds(p)
+   bores18.push([x,-v,u,-y])
+  }
+ }
  lifts18.cut(T,geometry,bores18)
  const tex=new T.CanvasTexture(canvas);tex.flipY=false;tex.encoding=T.sRGBEncoding;tex.anisotropy=2
  const floorMat=new T.MeshStandardMaterial({map:tex,roughness:high?[.5,.6,.93,.58,.54][f-13]:f<3?.25:.45,metalness:0,side:T.DoubleSide})
@@ -9521,7 +9541,7 @@ function section12(C,level){
  })
  function markDoor195(x,y,a){
   const group=C.groups.slice,start=group.children.length
-  return ()=>{globalThis.Cart34?.card(C,f,x,y,a,group.children.slice(start));for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
+  return ()=>{const panels=group.children.slice(start),shared=globalThis.Cart34?.card(C,f,x,y,a,panels);globalThis.Service38A3?.card?.(C,f,x,y,a,panels,shared);for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
  }
  // 키 큰 장과 벽 사이 6~7 cm: 장 양 끝에 마감 띠(12/25 "벽마다 벌어져") [가운데X, 가운데Z, 폭, 깊이, 높이]
  for(const [X,Z,W,D,H] of ({3:[[291.635,21.312,.045,.062,2.39],[292.185,21.312,.045,.062,2.39]],5:[[291.635,21.312,.04,.06,2.37],[292.06,21.312,.04,.06,2.37]],8:[[325.605,-44.484,.045,.072,2.19],[326.052,-44.484,.045,.072,2.19]],9:[[325.605,-44.485,.045,.07,2.19],[326.05,-44.485,.045,.07,2.19]]})[f]||[])box(X-260,18-Z,0,W,D,H,'#6E5A45')
@@ -10018,6 +10038,7 @@ function section12(C,level){
   else if(f===16&&data.deck25)window.Deck25(C,{data,h,T,headroom,info,surf})
   else if(data.units20)window.Upper20(C,{data,f,h,T,field,box,cyl,headroom})
   if(data.lounge24&&window.Lounge24)window.Lounge24(C,{data,f,h,box,cyl,occupied})/* a24 창가 라운지 — retail/lounge24.js */
+  if(f>=5&&f<=9&&C['unit'+f])window.Eye40M?.(T,C['unit'+f],data['unit'+f],f)
   // B24 · 9~17층 지붕 경사 밑(광수 12/19 19:26~19:30, 20:06): 지붕이 낮은 앞 띠는 손님 공간이 아님.
   // ① 층 보기에서도 앞 지붕 경사를 그대로 보여 줌(경사 지붕판, 바깥 지붕과 같은 돌색) — 평평한 테라스처럼 안 보이게.
   // ② 경사 지붕이 3.4 m보다 낮은 띠는 무릎벽+붙박이 수납장(창고·설비 공간)으로 막음 — 매장 쪽에서는 낮은 수납장 문·점검문.
@@ -10989,11 +11010,12 @@ function route195(C,F,h,colour,info,posts){
    B(x,Z+.661,.847,.362,.07,.217,smoke,-side*.1)
    B(x,Z+.619,.857,.33,.01,.199,'#547080',-side*.1)
    B(x,Z+.478,.785,.31,.106,.015,smoke)
-   R(x,Z-.431,.002,.201,.026,steel)
-   R(x,Z-.431,.026,.034,.391,smoke)
-   R(x,Z-.431,.411,.188,.064,'#584635')
-   B(x,Z-.615,.412,.369,.054,.378,wood)
-   B(x,Z-.584,.507,.346,.036,.268,'#907058')
+   const clear38=globalThis.Home38?.stage>=5,X38=clear38?X+side*.516:x,Z38=clear38?Z+.191:Z
+   R(X38,Z38-.431,.002,clear38?.193:.201,.026,steel)
+   R(X38,Z38-.431,.026,.034,.391,smoke)
+   R(X38,Z38-.431,.411,.188,.064,'#584635')
+   B(X38,Z38-.615,.412,.369,.054,.378,wood)
+   B(X38,Z38-.584,.507,.346,.036,.268,'#907058')
   }
   info.concierge1910={center:[X,Z],diameter:2.4,staff:2,seats:2,front:'+Z'}
   // Existing inner service door now protects the enlarged family room.
@@ -11540,7 +11562,9 @@ function route195(C,F,h,colour,info,posts){
     caption199(g,'층 안내',w*.5,t*.054,t*.059,iv199,w*.76)
     for(const v of [.103,.512,.908]){g.fillStyle=br199;g.fillRect(w*.09,t*v,w*.82,.006*t)}
     renderMap199(g,w*.11,t*.122,w*.78,t*.37,X,Z,false)
-    const tiers=[['RF','옥상 정원'],['17F','전망 레스토랑'],['13F','문화홀'],['7F','식당가'],['1F','명품 · 화장품'],['B1','식품관'],['B2–5','주차장']]
+    const tiers=globalThis.ANSsign40?
+     [['17F','VIP 라운지'],['16F','전망 레스토랑'],['13F','문화홀 · 문화센터'],['7F','하늘 정원 식당가'],['1F','명품 · 화장품 · 영화관'],['B1','식품관 · 푸드홀'],['B2–B5','주차장']]:
+     [['RF','옥상 정원'],['17F','전망 레스토랑'],['13F','문화홀'],['7F','식당가'],['1F','명품 · 화장품'],['B1','식품관'],['B2–5','주차장']]
     tiers.forEach(([id,label],n)=>{
      const Y=t*(.547+.054*n)
      if(id==='1F'){g.fillStyle=navy;g.fillRect(w*.08,Y-t*.027,w*.84,t*.054)}
@@ -12734,14 +12758,18 @@ function yard12(C,opts={}){
     .replace('#include <color_fragment>',yardSurface)
     .replace('#include <output_fragment>','outgoingLight=(totalDiffuse+totalSpecular*(.76+.24*finishY.z))*mix(vec3(1.),vec3(.33,.36,.44),yardNight)+totalEmissiveRadiance;\n#include <output_fragment>')
   }
+  globalThis.CourtRain38?.greenery(geo);
   const mesh=new T.Mesh(geo,material);mesh.name='4F · 노을 언덕';mesh.receiveShadow=true
   mesh.userData.roof13={treeRanges,bedRanges,seatRanges,rims26}
   C.add(mesh,true)
   metrics.nearTriangles=(shared.length+near.length)/3;metrics.farTriangles=(shared.length+far.length)/3
+  const yardRanges39=[far.length,shared.length,near.length]
+  if(globalThis.ANS_MEMORY39)pos.length=color.length=props.length=uv.length=far.length=shared.length=near.length=0
   C.yardLight=(k=0,s=0,span=64)=>{
    night.value=k;show.value=s
    const fine=true // 멀리서도 같은 정원(광수 12/24)
-   geo.setDrawRange(fine?far.length:0,shared.length+(fine?near.length:far.length))
+   const [f,s0,n]=yardRanges39
+   geo.setDrawRange(fine?f:0,s0+(fine?n:f))
   }
   C.yardLight()
   return mesh
@@ -13019,7 +13047,7 @@ function cafe12(C,opts={}){
   for(const plate of farFascias1971)plate.visible=true
   for(const fn of books26)fn(night)
   light.value=night;show.value=screen;entryState.night=night;entryState.span=span;entryState.update?.()
-  focused=span<11&&!exterior
+  focused=!!globalThis.CourtRain38?.enabled()||span<11&&!exterior
   for(const level of levels)level.select(focused,eye,span)
  }
  // One local light and contact map. The off-screen lower levels only need
@@ -13151,6 +13179,7 @@ function cafe12(C,opts={}){
  // level of detail 0 wide, 1 shared, 2 close
  function detail(m,fn){
   const old=mode
+  if(!active&&globalThis.CourtRain38?.enabled()){if(m===2)fn();return}
   if(old!==1&&m!==old||!active&&m===2)return
   mode=active?m:1;fn();mode=old
  }
@@ -13341,7 +13370,7 @@ function cafe12(C,opts={}){
     })
    })
   }
-  function chair(...args){return routeFurniture('chair',draw_chair,args)}
+  function chair(...args){const b=buf,i=b.p.length/3;routeFurniture('chair',draw_chair,args);if(args[3]&&globalThis.CourtRain38?.enabled())(b.chairs38??=[]).push([f,i,b.p.length/3,...args.slice(0,3)])}
   function draw_chair(x,y,a,out=false,wing=false){
    const low=f===7,seat=wing?.43:low?.38:.45,d=wing?.36:low?.32:.246
    const body=wing?'#55785A':[out?'#B8955E':rattan,out?moss:'#A87C4E',out?white:rose,hide][i]
@@ -14005,13 +14034,29 @@ function cafe12(C,opts={}){
    })
   }
   // 주문대 위 기구(손님은 동쪽, 직원은 서쪽)
+  // 음식만 공통 버퍼에 담아 배율에 따라 빠지거나 중복되지 않게 한다.
+  function edible40(level,fn){
+   if(!globalThis.Dining40)return detail(level,fn)
+   if(level===2)fn()
+  }
   function case26(x,y,w,kind){ // 유리 진열장: 받침·선반·뒤 미닫이, 안에 빵 또는 케이크
    at(x,y,half,()=>{
     box(0,0,1.02,w,.44,.05,TIN26);box(0,0,1.355,w,.44,.022,TIN26);box(0,0,1.205,w-.03,.3,.012,'#E6EEEE');panel(0,-.215,1.36,w-.03,0,.012,honey,0,1)
     for(const a of [-1,1])for(const b of [-1,1])box(a*(w/2-.01),b*.21,1.07,.02,.02,.29,brass)
     clear26(0,-.215,1.07,w-.03,.01,.285);for(const a of [-1,1])clear26(a*(w/2-.008),0,1.07,.01,.41,.285)
     for(let r=0;r<2;r++)for(let i=0;i<Math.floor(w/.15);i++){const X=-w/2+.1+i*.15,z=r?1.217:1.07,q=(i+r)%3
-     if(kind==='빵'){if(q===0){orb(X,-.04,z+.04,.05,'#D69A50',0,8)}else if(q===1){box(X,-.04,z,.09,.07,.035,'#C98238');box(X,-.04,z+.035,.075,.055,.02,'#E5B56C')}else for(let m=-2;m<=2;m++)orb(X+m*.02,-.04+m*m*.005,z+.03,.032-.004*Math.abs(m),'#DFA052',0,6)}
+     if(globalThis.Dining40&&kind==='빵'){
+      // 화이트 초콜릿, 크랜베리, 곡물 스콘. 선반 안에 머물고 옆 칸과 2cm 이상 띄움.
+      const Y=-.04
+      turned(X,Y,z,.061,.004,'#F6E6BD',10)
+      turned(X,Y,z+.004,.049,.023,'#AB5D2C',9,.054)
+      turned(X,Y,z+.027,.052,.009,'#F4C77F',9,.049)
+      turned(X,Y,z+.036,.051,.022,['#CE8239','#CD9856','#BC6830'][q],9,.044)
+      for(let m=0;m<7;m++){
+       const a=TAU*m/7,R=m%2?.035:.022
+       orb(X+R*cos(a),Y+R*sin(a),z+.059,m%2?.006:.008,['#FFDE9A','#803131','#64351B'][q],0,5)
+      }
+     }else if(kind==='빵'){if(q===0){orb(X,-.04,z+.04,.05,'#D69A50',0,8)}else if(q===1){box(X,-.04,z,.09,.07,.035,'#C98238');box(X,-.04,z+.035,.075,.055,.02,'#E5B56C')}else for(let m=-2;m<=2;m++)orb(X+m*.02,-.04+m*m*.005,z+.03,.032-.004*Math.abs(m),'#DFA052',0,6)}
      else{const c=['#F2B8BE','#C3D6A6','#F6EEDD'][q];turned(X,-.04,z,.058,.01,'#FFFFFF',12);turned(X,-.04,z+.01,.048,.03,'#F3DDB0',12);turned(X,-.04,z+.04,.048,.03,c,12);orb(X,-.04,z+.082,.018,q===1?'#7F9D4F':'#CF3E45',0,6)}}
    })
   }
@@ -14137,7 +14182,7 @@ function cafe12(C,opts={}){
      box(cx+d*.436,0,1.048,.024,.566,.024,oak,8)
      box(cx,0+d*.269,1.048,.853,.024,.024,oak,8)
     }
-    detail(2,()=>{
+    edible40(2,()=>{
      for(let k=-1;k<=1;k++)for(let r of [-1,1]){
       let X=cx+k*.261,Y=0+r*.119
       if(j<0){
@@ -14400,7 +14445,7 @@ function cafe12(C,opts={}){
     box(x,49.28,1.119,.205,.213,.014,c)
     box(x,49.28,1.133,.022,.212,.004,gold)
     C.text(name,x,49.173,h+1.075,.151,.052,'S',trim,c)
-    detail(2,()=>{for(let q=0;q<3;q++){
+    edible40(2,()=>{for(let q=0;q<3;q++){
      const X=x+(q-1)*.083
      for(let layer=0;layer<3;layer++)turned(X,49.63,1.023+.015*layer,.039,.015,layer===1?white:c,8)
     }})
@@ -14419,8 +14464,8 @@ function cafe12(C,opts={}){
      panel(X,rowY-.099,1.062+j*.118,w-.068,0,.019,gold)
      for(let k=0;k<6;k++){
       const x=a+(k+.5)*w/6,y=rowY,z=1.094+j*.118
-     detail(0,()=>turned(x,y,z,.082,.125,[rose,pist,ivory][(j+k)%3],6))
-     detail(2,()=>{
+     edible40(0,()=>turned(x,y,z,.082,.125,[rose,pist,ivory][(j+k)%3],6))
+     edible40(2,()=>{
       turned(x,y,z-.01,.096,.017,'#FAF7F2',12,.105)
       const tint=[rose,pist,ivory][(j+k)%3]
       for(let l=0;l<5;l++)turned(x,y,z+.007+.021*l,.082,.021,l%2?white:tint,12)
@@ -14529,6 +14574,15 @@ function cafe12(C,opts={}){
    rail26(54.74,55.3)
    // 바 위: 얼음판·셰이커·잔·병 = packs/facility26.js terrace(7), 탄산수 꼭지 = 뒤 냉장 작업대. 여기는 치즈 덮개 접시만
    at(35.65,55.53,half,()=>{turned(0,0,1.02,.14,.02,oak,16);box(-.04,.02,1.04,.09,.06,.045,'#F0CF6E');turned(.05,-.03,1.04,.04,.03,'#F6EED6',10);for(let j=0;j<4;j++)orb(-.05+j*.03,-.075,1.055,.014,'#6B3A5A',0,5)
+    if(globalThis.Dining40){
+     for(let i=0;i<4;i++){
+      box(-.082+.022*i,.02,1.085,.003,.06,.001,'#D89E31')
+      turned(-.073+.018*i,i%2?.027:.005,1.085,.004,.001,'#C6832A',6)
+      if(i===0)turned(.05,-.03,1.07,.033,.002,'#EFD398',14)
+      orb(.048+.022*cos(i*1.57),-.03+.022*sin(i*1.57),1.074,.004,'#669343',0,5)
+     }
+     line(-.045,-.059,1.059,.04,-.059,1.062,.003,'#6B793C')
+    }
     clear26(0,0,1.04,.24,.24,.13,.13);turned(0,0,1.17,.02,.03,copper,8)})
    counter(53.75,57.95,3.5,.55,'#7A563C','#A97C52',copper)
    box(36.04,53.95,.23,.046,3.36,.042,copper)
@@ -14593,7 +14647,7 @@ function cafe12(C,opts={}){
   const geo=new T.BufferGeometry(),[far,shared,near]=b.i.map(v=>v.length)
   geo.setAttribute('position',new T.Float32BufferAttribute(b.p,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(b.k,3))
-  geo.setAttribute('finish12',new T.Float32BufferAttribute(b.s,4))
+  geo.setAttribute('finish12',new T.Float32BufferAttribute(b.s,4));globalThis.CourtRain38?.chairs(geo,b.chairs38);globalThis.CourtRain38?.greenery(geo)
   geo.setIndex(b.i[0].concat(b.i[1],b.i[2]));geo.computeVertexNormals();geo.computeBoundingSphere()
   geo.userData.court26=true // 위에서 이미 잘랐음. 다시 자르면 번호표(spans195·cells)가 어긋남
   const o=new T.Mesh(geo,material)
@@ -14609,7 +14663,7 @@ function cafe12(C,opts={}){
     for(let q=k;q<k+3;q++){entry.list.push(indices[q]);entry.box.expandByPoint(v.fromBufferAttribute(P,indices[q]))}
    }
    const bins=[...cache.values()]
-   for(const b of bins){b.list=I.array.constructor.from(b.list);b.box.expandByScalar(.12)}
+   for(const b of bins){b.list=I.array.constructor.from(b.list);b.box.expandByScalar(globalThis.CourtRain38?.enabled()?1.12:.12)}
    return bins
   })
   let spatial=false
@@ -14630,8 +14684,11 @@ function cafe12(C,opts={}){
    geo.setDrawRange(0,n)
    o.userData.submitted195=n/3
   }
+  // 39 · cells and BufferGeometry now own the data. door195 is separate.
+  if(globalThis.ANS_MEMORY39){b.p.length=b.k.length=b.s.length=0;for(const a of b.i)a.length=0}
   levels.push({select})
   o.onBeforeRender=(renderer,scene,camera)=>{if(!spatial)select(focused||(!exterior&&camera.isPerspectiveCamera))}
+  globalThis.CourtRain38?.cafe(o,exterior)
 
   o.name='테라스 카페 '+(exterior?'4–7F':top+'F')+(layer==='roofLid'?' 천장':'')
   o.receiveShadow=true;o.castShadow=false
@@ -15654,7 +15711,22 @@ function roofs195(C){
  // A single toe closes the south arc. The north side remains open.
  // B24 · 8층 앞 지붕(광수 12/19 19:30 "평지 같아, 각져 보여야"): 7층 위 앞 지붕을 평판 대신 앞이 낮고 뒤(8층 바닥 앞끝)로 올라가는 경사로
  // B24 지붕 고침(12/20): 7층 위 앞 지붕 임시 경사판은 안 그림 — 층 보기에서도 바깥 진짜 지붕(rim)이 그대로 보임
- // top(foot,[-12,33.3,6.1,34.666],tone('#C7B79F'))
+ // 8층 단면 아래, 남쪽 외벽과 중정 외곽 사이의 짧은 연결부만 막는다.
+ // 앞쪽 실제 곡면과 중정 개구는 그대로 두고 바닥판 뒤까지 6 cm 물린다.
+ if(selected===8){
+  const sill=[...clipFront(plan.outer,6.16),...clipFront(plan.inner,6.16)]
+  const front=5.30,strip=[]
+  for(let i=0;i<sill.length;i++){
+   const a=sill[i],b=sill[(i+1)%sill.length]
+   if(a[1]>=front)strip.push(a)
+   if((a[1]>=front)!==(b[1]>=front))strip.push([a[0]+(b[0]-a[0])*(front-a[1])/(b[1]-a[1]),front])
+  }
+  // 양 날개는 가운데에서 잇지 않는다.
+  for(const left of [true,false]){
+   const ring=strip.filter(p=>(p[0]<40)===left)
+   if(ring.length>=3)top(ring,outlines[0].h-.055,stone)
+  }
+ }
  for(let k=8;k<selected;k++){
   const a=outlines[k-8],lo=a.h,hi=outlines[k-7].h-.025
   if(k===selected-1)for(const poly of a.plate){
@@ -15689,7 +15761,9 @@ function roofs195(C){
   // K24: 2개 층 통 공간(11·12층 미술관 큰 전시실·미디어아트관)의 뚫린 곳 — 회색 밑판이 덮지 않게 아래층이 보이게
   for(const [loop] of window.sectionFloors12?.[selected-1]?.voids||[]){
    const xs=loop.map(p=>p[0]),ys=loop.map(p=>p[1])
-   wells.push([Math.min(...xs),-Math.max(...ys),Math.max(...xs),-Math.min(...ys)])
+   const well=[Math.min(...xs),-Math.max(...ys),Math.max(...xs),-Math.min(...ys)]
+   wells.push(well)
+   if(selected===12)esc24.push(well) // 11층 진열대·벤치의 발밑 바닥도 4.2 m 아래로.
   }
   // A24 에스컬레이터 구멍(광수 12/20 "아래층이 보여야"): 이 층 바닥판의 에스컬 구멍(section12와 같은 lifts18.cut1910 모양, 11층까지)만
   // 회색 밑판에서도 뚫어 내려가는 에스컬·아래가 보이게. 다른 틈은 그대로 덮음. 비스듬한 교차형은 볼록 다각형(poly)으로.
@@ -15731,7 +15805,8 @@ function roofs195(C){
    for(const [i,j,k] of T.ShapeUtils.triangulateShape(pts,[]))tris.push([pts[i],pts[j],pts[k]].map(q=>[q.x,-q.y]))
   }
   for(const [x,z,u,v] of esc24)for(const t of tris){
-   const poly=clip(t,[x-4,z-4,u+4,v+4]);if(!poly)continue
+   const d=selected===12?1:4
+   const poly=clip(t,[x-d,z-d,u+d,v+d]);if(!poly)continue
    const b=P.length/3
    for(const [X,Z] of poly){P.push(X,H,Z);N.push(0,1,0);K.push(tile.r,tile.g,tile.b)}
    for(let j=1;j<poly.length-1;j++)I.push(b,b+j,b+j+1)
@@ -15992,7 +16067,7 @@ function view26(T,C){
   }
  }
 
- const keep=/^(파라솔과 비스트로|올리브 · |out$|inn$|cw$|cw17$|rim$|lin$|glass$|Ground • west road|Plinth shadow|road\/(asphalt|paving|paint)$|yard\.(asphalt|paving)$|R19.8 · sloping|B13 · sealed|하늘 마당 · 8층|전망 라운지 · 3섬|양측 화단|5F · spine|Planting shrub$|Planting upright$|Planting broad$|yard.paint$|Courtyard\.lights$)/;
+ const keep=/^(cars26[.]still|파라솔과 비스트로|올리브 · |out$|inn$|cw$|cw17$|rim$|lin$|glass$|Ground • west road|Plinth shadow|road\/(asphalt|paving|paint)$|yard\.(asphalt|paving)$|R19.8 · sloping|B13 · sealed|하늘 마당 · 8층|전망 라운지 · 3섬|양측 화단|5F · spine|Planting shrub$|Planting upright$|Planting broad$|yard.paint$|Courtyard\.lights$)/;
  return {
  draw(W,cam,R,cull195){
    if(C.floor12===15)shadowSides(cam);
@@ -16009,6 +16084,7 @@ function view26(T,C){
    }
    const hidden=[];
    W.traverseVisible(o=>{
+    if(globalThis.ANSSeason38?.keep(o))return
     if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&(!keep.test(o.name)||((/^Planting broad|^yard.paint/.test(o.name))&&cam.isOrthographicCamera)||(/^Planting/.test(o.name)&&(cam.isOrthographicCamera&&(cam.top-cam.bottom)/cam.zoom<50))||(/^전망 라운지/.test(o.name)&&cam.isPerspectiveCamera))){o.visible=false;hidden.push(o)}
    });
    try{
@@ -16325,6 +16401,9 @@ function environmentCache12(W,C,rig){
    for(const o of hidden)o.visible=true
   }
  }
+ // 실내 창밖용 카메라. 외부 화면에서 마지막으로 선택한 차량 행을 가져오지 않는다.
+ const yardFr38=new T.Frustum(),yardVP38=new T.Matrix4(),yardEye38=new T.Vector3()
+ let yardStamp38=-1
  let cell=null,backdrop=new T.Scene(),saved=[],previous=null
  const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texelFetch(zz,ivec2(gl_FragCoord.xy),0).x;}')
  mat.depthWrite=true;mat.depthTest=true;mat.depthFunc=T.AlwaysDepth
@@ -16349,11 +16428,20 @@ function environmentCache12(W,C,rig){
    const office=!!C.office26&&C.floor12===15&&!photo,layered=two||staffOnly||office
    const build21=layered&&still21(refresh||inner!==previous)
    const bakeClip05=fn=>staffOnly?cull195(W,camera,span,fn,false,Infinity,true):fn()
-   if(refresh||previous!==inner||build21){
+   const yard38=!photo&&typeof road26!=='undefined'&&road26?.stage
+   const stamp38=yard38?(yard38.revision38||0):-1
+   if(refresh||previous!==inner||build21||stamp38!==yardStamp38){
+    yardStamp38=stamp38
+    if(yard38){
+     camera.updateMatrixWorld()
+     yardFr38.setFromProjectionMatrix(yardVP38.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+     yardEye38.set(0,0,0).unproject(camera)
+     road26.select(Number.isFinite(span)?span:40,yardFr38,yardEye38)
+    }
     previous=inner
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
-    if(C.floor12>=8&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
+    if((C.floor12>=8||globalThis.ANSSeason38)&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
     // 14F/15F court daylight. Keep the real limestone and its relief on
     // both the surveyed rim and the sloping courses visible below it.
     const bounce26=!photo&&(C.floor12===14||C.floor12===15)?[1,.43,0][day]:0
@@ -16458,7 +16546,8 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   if(q.x<269||q.x>331||q.z< -(Math.abs(q.x-300)<19?57.8:53.4)||q.z>12)sealed199=false
  }
  function filter(o){
-  if(!o.isMesh)return
+  if(!o.isMesh||o.geometry?.isInstancedBufferGeometry&&!o.isInstancedMesh)return
+  if(globalThis.ANSSeason38?.keep(o))return
   if(deck25&&upper21&&clip21===Infinity){
    const low=courtBelow26(o.name,cam)
    const garden=o.parent?.name==='북쪽 아치 · 공용 라운지 8F'
@@ -17096,7 +17185,7 @@ const cin11=window.CINEMA={
   const roof=cin11.deck
   C.entryNight(state.light);C.refresh(cam,size);roof.refresh(cam,size);roof.guestView?.(cam,size,b5Time)
   roof.cafeLight?.([0,.6,1][day],day>0?1:0,size);roof.yardLight?.([0,.6,1][day],day>0?1:0,size)
-  roof.scene.visible=size<325
+  roof.scene.visible=true
   if(roof.scene.visible)project11(roof,cam,target,b5Time,paused,true)
   else stopReels12(roof)
  },
@@ -17443,8 +17532,10 @@ function createCinema(level){
    if(shown!==(C.vip17.state.tv>=5.5))C.vip17.view(camera,span,day,p,result)
   }
   refresh=window.ANSSeason34?.floor(C,camera,span,t,p,day)||refresh
-  if(Rest26.rest(C,camera,span,result,refresh,settle))return {base,moving:{triangles:0,calls:0},held:true}
+  if(floor>=4&&globalThis.CourtRain38?.invalidate(C))refresh=true
+  if(!(floor>=4&&globalThis.CourtRain38?.enabled())&&Rest26.rest(C,camera,span,result,refresh,settle))return {base,moving:{triangles:0,calls:0},held:true}
   R.info.reset();R.setRenderTarget(rt);R.clear()
+  globalThis.CourtRain38?.prepare(camera,floor)
   envCache.paint(camera,refresh,C.photoExterior)
   // The custom sixth/seventh-floor batches settle after their first pass.
   // Resolve them into the existing offscreen target before presenting once.
@@ -17452,7 +17543,7 @@ function createCinema(level){
    settled26=true
    envCache.paint(camera,false,C.photoExterior)
   }
-  if(globalThis.Day33&&!result.referenceKey)Day33.paint(level,R,camera,C);else if(replace26||floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);W.background=null;base={...R.info.render}
+  if(globalThis.Day33&&!result.referenceKey)Day33.paint(level,R,camera,C);else if(replace26||floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);if(!result.referenceKey)globalThis.CourtRain38?.paint(R,camera,floor,day);W.background=null;base={...R.info.render}
   R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height
   const shop=shared.shopBand?.value
   if(shop&&day&&!C.photoExterior&&!theatreDark){

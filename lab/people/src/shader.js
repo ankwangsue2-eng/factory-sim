@@ -83,7 +83,7 @@ void main(){
      float hem=smoothstep(.972,1.,lap);
      folded.z=mix(folded.z,max(-.041,position.z*.30+.003),hem);
      folded.y-=.024*hem;
-     p=mix(p,folded,seated);
+     p=mix(p,folded+vec3(0.,.008*lap,.014*sin(3.14159*lap)),smoothstep(.0,.88,seated));
      if(pants.w==0.&&uni==0.){
        // Reuse the unused skirt rings as a curved trouser seat. The thighs
        // rotate independently and would otherwise expose their open top.
@@ -329,7 +329,7 @@ void main(){
  }
  gl_FragColor=vec4(c*light+bounce,1.);
  #ifdef LINEAR
- gl_FragColor.rgb=pow(gl_FragColor.rgb,vec3(2.2));
+ gl_FragColor.rgb=pow(max(vec3(.001),gl_FragColor.rgb),vec3(2.2));
  #endif
 }
 `
