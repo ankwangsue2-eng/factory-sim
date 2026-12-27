@@ -1,2 +1,2 @@
-python3 tools/body_check.py out 17F,14F,7F .3 40
-python3 tools/people_drawn.py out 13F 10F 11F 12F 14F 15F 17F 1F 2F 8F 16F
+python3 tools/people_drawn.py out 7F 3F 4F 5F 6F 9F B1 B2; python3 tools/knee_shot.py out/의자 13F 326.74 -33.75 2; python3 tools/knee_shot.py out/의자 16F 307.1 -44.1 2 2; python3 tools/knee_shot.py out/의자 14F 292 -58.8 2; python3 tools/knee_shot.py out/의자 8F 264.555 -19.6 2 2.4
+python3 tools/body_check.py out 17F,13F,7F .3 40

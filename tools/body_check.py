@@ -9,17 +9,17 @@ arg=[a for a in sys.argv[1:] if not a.startswith('--')];out=arg[0];ALL='B2,B1,1F
 fl=arg[1] if len(arg)>1 else '전층';fl=(ALL if fl=='전층' else fl).split(',');dt=(arg[2] if len(arg)>2 else '.3').split('~');dt=[float(dt[0]),float(dt[-1])];sec=float(arg[3]) if len(arg)>3 else 45
 os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977')
 SET=r'''([d0,d1])=>{const L=Life20,D=window.Day33,go=L.advance.bind(L),day=D?.advance?.bind(D);L.advance=()=>{};if(D)D.advance=()=>{}
- const e=People6.live,B=e.batch,u=B.update;B.update=function(o,...r){const v=u.call(this,o,...r);window.CAP9={raw:o.slice(),n:o.length};return v}
+ const e=People6.live,B=e.batch,u=B.update;B.update=function(o,...r){const v=u.call(this,o,...r);window.CAP9={raw:o.slice(),m:B.matrices.slice(0,o.length*288),n:o.length};return v}
  let s=7;const step=()=>d1>d0?d0+(d1-d0)*((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296):d0
- // 팔 마무리(ANSArm41)까지 끝난, 화면에 나가는 값을 읽음
+ // 그리는 순간의 명단과 관절을 같이 베낌(나중에 읽으면 다른 그리기가 줄을 바꿔 놓음)
  window.S9={go(){const d=step();day?.(d);go(d);return d},paint:()=>new Promise(r=>{dirty=true;requestAnimationFrame(()=>requestAnimationFrame(r))}),last:new Map(),bad:{},who:{},why:{},n:0,walk:0,sit:0,bag:0,frames:0}
 }'''
 RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G=PEOPLE_FLOOR[e.key].ground,{hypot,sin,cos,abs,min,max,atan2,PI}=Math,shots=[]
  let live;const KEYS=['play6','cue29','act7','hands7','hand7','hand8','bag7','tuck6','wave6','target','duty36','errand36','tap7','sale7','wc33','o35','v36','moment17','crate','pose']
  const w0=a=>why(a);const why=a=>KEYS.filter(k=>k==='pose'?a.pose===14:a[k]).map(k=>k+(a[k]?.name?':'+a[k].name:a[k]?.c?.name?':'+a[k].c.name:'')).join('+')+(a.reach6?.drop>.03?'+숙여집기':'')+(live?.get(a)?`+장면${live.get(a).c.rank}(${(live.get(a).c.title||'').slice(0,24)}|${live.get(a).c.clips}${live.get(a).follow?'|상대':''})`:'')
  const top=a=>{let h=0;for(const o of f.src.items){if(!(o[6]>.55&&o[6]<1.2)||abs(o[1]-a.rx)>3||abs(o[2]-a.ry)>3)continue;const k=cos(o[5]||0),t=sin(o[5]||0);for(const u of [.35,.5,.65]){const p=a.rx+sin(a.ra)*u-o[1],q=a.ry+cos(a.ra)*u-o[2];if(abs(k*p-t*q)<o[3]/2&&abs(t*p+k*q)<o[4]/2)h=max(h,o[6])}}return h}
- for(let t=0;t<sec;){t+=S.go();await S.paint();S.frames++
-  const O=CAP9.raw,B=e.batch.matrices,now=new Set(),seated=[],stand=[];live=window.Moments17?.current?.stage?.live
+ let t=0;while(t<sec){t+=S.go();await S.paint();S.frames++
+  const O=CAP9.raw,B=CAP9.m,now=new Set(),seated=[],stand=[];live=window.Moments17?.current?.stage?.live
   for(let i=0;i<O.length;i++){const a=O[i];if(a.id==null)continue;const k=i*288,H=a.stature||1,at=(j,c)=>B[k+j*12+c*4+3],lift=a.lift6||0,base=G+lift,x=at(0,0),z=at(0,2),ank=[5,8].map(j=>[at(j,0)-x,at(j,1)-base,at(j,2)-z]),hip=(at(0,1)-base)/H,head=(at(2,1)-base)/H
    if(!isFinite(hip)){say('값이 깨짐',a,'');continue}
    S.n++;const c=cos(a.ra),n=sin(a.ra),loc=ank.map(v=>[(v[0]*c-v[2]*n)/H,(v[0]*n+v[2]*c)/H]),p=S.last.get(a.id),cur={x,z,loc,ra:a.ra,side:0};S.last.set(a.id,cur);now.add(a.id)
@@ -29,10 +29,9 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
    if(a.sit4>.05||a.seat9){if(a.sit4>.97&&!(a.seat9&&a.goal)){seated.push([a,x,z]);const C=f.src.chairs[a.chair],hi=a.seatH>.58,rest=hi?(a.seatH-.45)*.35:0,foot=[5,8].map(j=>at(j,1)-base-rest),th=[[3,4],[6,7]].map(([p,q])=>{const d=[0,1,2].map(c=>at(q,c)-at(p,c));return Math.asin(max(-1,min(1,d[1]/(hypot(...d)||1))))*180/PI}),fw=atan2(B[k+2],B[k+10]);let turn=0,side=0,deep=0
      if(C&&a.chair>=0){const m=s.seats9?.chair?.(f,a.chair)||[0,0,0],cc=cos(C[2]),ss=sin(C[2]),X=C[0]+cc*m[0]+ss*m[1],Z=C[1]-ss*m[0]+cc*m[1],w=C[2]+(m[2]||0);turn=abs(atan2(sin(fw-w),cos(fw-w)))*180/PI;const u=x-X,v=z-Z;side=abs(cos(w)*u-sin(w)*v);deep=sin(w)*u+cos(w)*v}
      const info=`의자 ${a.chair} 높이 ${(a.seatH||0).toFixed(2)} 발 ${foot.map(v=>v.toFixed(2))} 허벅지 ${th.map(v=>v|0)}도 방향 ${turn|0}도 옆 ${side.toFixed(2)} 앞 ${deep.toFixed(2)}`
-     S.feet??=[];if(S.feet.length<4e5)S.feet.push(min(...foot));const sole=.075*H
-     if(max(...foot)>sole+.05)mark('앉은 발이 뜸',info);if(max(...th)>18||min(...th)<-25&&!hi)mark('앉은 허벅지 기욺',info);if(turn>12)mark('의자와 몸 방향 다름',info);if(side>.12)mark('앉은판 가운데서 벗어남',info)}
+     S.feet??=[];if(S.feet.length<4e5)S.feet.push(min(...foot));S.lift??=0;if(max(...foot)>.05)mark('앉은 발이 뜸',info);if(max(...th)>18||min(...th)<-25&&!hi)mark('앉은 허벅지 기욺',info);if(turn>12)mark('의자와 몸 방향 다름',info);if(side>.12)mark('앉은판 가운데서 벗어남',info)}
     if(a.sit4>.9){S.sit++;const h=top(a);if(h){const y=[4,7,5,8].map(j=>at(j,1)-base);if(max(y[0],y[1])>h+.02||max(y[2],y[3])>h-.12)mark('무릎이 식탁 위','윗면 '+h+' 무릎 '+y.map(v=>v.toFixed(2)))}}continue}
-   stand.push([a,x,z,at(1,0),at(1,2),at(2,0),at(2,2)]);{const d=[0,1,2].map(c=>at(21,c)-at(0,c)),tilt=Math.acos(max(-1,min(1,d[1]/(hypot(...d)||1))))*180/PI;if(tilt>38&&!w0(a))mark('까닭 없이 숙임',(tilt|0)+'도')}
+   stand.push([a,x,z,at(1,0),at(1,2),at(2,0),at(2,2)]);{const j=k+12,tilt=Math.acos(max(-1,min(1,B[j+5]/(hypot(B[j+1],B[j+5],B[j+9])||1))))*180/PI;if(tilt>38&&!w0(a))mark('까닭 없이 숙임',(tilt|0)+'도')}
    const D=p?hypot(x-p.x,z-p.z):0,move=D>.15&&D<2;if(move)S.walk++
    const w=why(a);if(hip<.76||head<.72){if(move)mark('기어감',`한 장에 ${D.toFixed(2)} m`);else if(!w)mark('주저앉음');else S.why[w+' '+a.state]=(S.why[w+' '+a.state]||0)+1}
    const len=ank.map(v=>hypot(v[0],v[2])/H),mid=hypot(ank[0][0]+ank[1][0],ank[0][2]+ank[1][2])/2/H,wide=hypot(ank[0][0]-ank[1][0],ank[0][2]-ank[1][2])/H
@@ -42,7 +41,7 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
     const off=abs(atan2(sin(atan2(x-p.x,z-p.z)-a.ra),cos(atan2(x-p.x,z-p.z)-a.ra)));cur.side=off>PI/3&&D>.2?p.side+1:0;if(cur.side>=2&&!a.cart7&&!a.pram6)mark('옆걸음',(off*180/PI|0)+'도')}
   }
   for(let i=0;i<seated.length;i++)for(let j=0;j<i;j++){const [p,x,z]=seated[i],[q,X,Z]=seated[j];if(hypot(x-X,z-Z)<.40)say('한 자리에 둘',p,`${p.state}·${q.state} 의자 ${p.chair}·${q.chair} 사이 ${hypot(x-X,z-Z).toFixed(2)} 상대 ${q.id} 까닭[${why(p)}] 자리 ${p.rx.toFixed(1)},${p.ry.toFixed(1)}`)}
-  for(let i=0;i<stand.length;i++)for(let j=0;j<i;j++){const [p,x,z,cx,cz,hx,hz]=stand[i],[q,X,Z,CX,CZ,HX,HZ]=stand[j];if(abs(x-X)+abs(z-Z)>1.2||p.fam6||q.fam6||p.kid6||q.kid6)continue;const d=min(hypot(x-X,z-Z),hypot(cx-CX,cz-CZ),hypot(hx-CX,hz-CZ),hypot(cx-HX,cz-HZ));if(d<.27)say('서로 겹침',p,`${p.state}·${q.state} 사이 ${d.toFixed(2)} 상대 ${q.id} 까닭[${why(p)}] 상대 까닭[${why(q)}] 자리 ${p.rx.toFixed(1)},${p.ry.toFixed(1)}`)}
+  for(let i=0;i<stand.length;i++)for(let j=0;j<i;j++){const [p,x,z,cx,cz,hx,hz]=stand[i],[q,X,Z,CX,CZ,HX,HZ]=stand[j];if(abs(x-X)+abs(z-Z)>1.2||p.fam6||q.fam6||p.kid6||q.kid6)continue;const d=min(hypot(x-X,z-Z),hypot(hx-HX,hz-HZ));if(d<.27)say('서로 겹침',p,`${p.state}·${q.state} 사이 ${d.toFixed(2)} 상대 ${q.id} 까닭[${why(p)}] 상대 까닭[${why(q)}] 자리 ${p.rx.toFixed(1)},${p.ry.toFixed(1)}`)}
   for(const id of S.last.keys())if(!now.has(id))S.last.delete(id)
   if(shots.length){return {t,shots}}
  }
@@ -62,7 +61,7 @@ with sync_playwright() as w:
     while t<sec:
       r=p.evaluate(RUN,[sec-t,3]);t+=r['t']
       for kind,i,x,z,a,s in r['shots']:
-        print('  ',F,kind,i,s,flush=True);p.evaluate(VIEW,[x,y+.7,z,a+.9,.55,4.2]);p.wait_for_timeout(500);p.evaluate('()=>S9.paint()');p.screenshot(path=f'{out}/{kind}_{F}_{i}.jpg'.replace(' ','_'),type='jpeg',quality=88)
+        print('  ',F,kind,i,s,flush=True);p.evaluate(VIEW,[x,y+.7,z,a+.9,.95,4.2]);p.wait_for_timeout(500);p.evaluate('()=>S9.paint()');p.screenshot(path=f'{out}/{kind}_{F}_{i}.jpg'.replace(' ','_'),type='jpeg',quality=88)
       if r['shots']:p.evaluate(VIEW,far);p.evaluate('()=>S9.paint()')
     q=p.evaluate('()=>({n:S9.n,walk:S9.walk,sit:S9.sit,bag:S9.bag,frames:S9.frames,why:S9.why,bad:Object.fromEntries(Object.entries(S9.bad).map(([k,v])=>[k,[v.n,Object.keys(v.who).length]])),on:CAP9.n,foot:(S9.feet||[]).sort((a,b)=>a-b)[(S9.feet||[]).length>>1]})');k=sum(v[1] for v in q['bad'].values());tot+=k;err+=er
     print(f"[{F}] 한 장 {'~'.join(map(str,dt)) if dt[0]!=dt[1] else dt[0]}초 {q['frames']}장 · 한 번에 {q['on']}명 · 잰 수 {q['n']}(걷는 중 {q['walk']}, 앉음 {q['sit']}, 손 짐 {q['bag']}, 앉은 발목 가운데 {q.get('foot') or 0:.3f} m) · "+(' · '.join(f'{a} {v[0]}번({v[1]}명)' for a,v in q['bad'].items())+' → 불합격' if k else '모두 0 → 합격')+f' · {time.time()-T:.0f}초',flush=True)

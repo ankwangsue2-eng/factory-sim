@@ -8885,9 +8885,10 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     // A physical chair cannot share the standing footprint. Only the visual
     // path ducks around its edge. The booked anchor and business clock stay put.
     let j=a.chair>=0?a.chair:a.pull4?.index
-    if(on9){a.pull4=null;if(f.p.upper)a.seatH=f.p.upper.chairs[a.chair]||.45}
+    if(on9){a.pull4=null;if(f.p.upper)a.seatH=f.p.upper.chairs[a.chair]||.45;else if(f.p.seatH&&!a.stool)a.seatH=f.p.seatH[a.chair]||.451}
     else if(j>=0){
        if(f.p.upper)a.seatH=f.p.upper.chairs[j]||.45
+       else if(f.p.seatH&&!a.stool)a.seatH=f.p.seatH[j]||.451
        let q=f.src.chairs[j],si=Math.sin(q[2]),co=Math.cos(q[2])
        let dx=x-q[0],dz=y-q[1],edge=dx*co-dz*si,back=-dx*si-dz*co
        let distance=Math.hypot(dx,dz)

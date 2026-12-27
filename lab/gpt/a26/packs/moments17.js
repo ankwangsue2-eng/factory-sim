@@ -922,7 +922,8 @@ function blocked17(a){
  a.state==='act'&&!(idle17(a.play6)||idle17(a.cue29))||a.state==='outside'||a.state==='liftIn'||a.state==='gate'&&a.foot?.ride||a.slide7||a.sit4>.1&&a.sit4<.75
 }
 function junior17(a){
- return a.role==='guest'&&(a.age29>0&&a.age29<=14||a.face6===10||a.id%6===2)
+ // 6층만 여섯에 하나를 아이 몸(guest_11)으로 바꿔 그림. 다른 층에서도 아이로 쳐서 어른이 어른에게 아이 달래는 장면을 했음(12/27)
+ return a.role==='guest'&&(a.age29>0&&a.age29<=14||a.face6===10||a.f?.key==='6F'&&a.id%6===2)
 }
 // 컵·쇼핑백이 든 손은 새 소품과 함께 쓸 수 없다. 배낭과 어깨끈은 그대로 허용한다.
 const oneHand17=new Set(['fan','read','pay','husband','wait','nap','sniff','wipe','bag'])
@@ -1044,8 +1045,8 @@ function play17(a,m,t){
  let yaw=peer?Math.atan2(peer.rx-a.rx,peer.ry-a.ry):m.found.yaw
  let f=angle(yaw-a.ra)
  if(!peer)f=clamp(f,-.62,.62)
- if(sit)f=clamp(f,-.31,.31)
- let turn=rr.turn?path17(rr.turn,u)[0]:0
+ if(sit)f=clamp(f,-.13,.13) // 앉은 몸은 의자와 10도 안. 나머지는 고개가 돎
+ let turn=rr.turn&&!sit?path17(rr.turn,u)[0]:0
  if(rr.jump){const dy=rr.jump*.01*Math.sin(PI*clamp((u-.26)/.5,0,1)*2)**2;for(const j of o.joints)if(j)j.position=[j.position[0],j.position[1]+dy,j.position[2]]}
  if(peer){o.head.yaw=clamp(f,-.36,.36);o.head.pitch=.09*sin(u*PI*4)}
  // 동작이 유지되는 동안에는 같은 상대를 본다. 보행 좌표나 예약은 변경하지 않는다.
@@ -1089,8 +1090,8 @@ function place17(M,key,batch,i,a,m,t,fixed){
  const z=cue.off,origin=[a.rx+sin(ang)*z,(fixed??G.PEOPLE_FLOOR?.[key]?.ground??a.f?.ground??0)+(a.lift6||0),a.ry+cos(ang)*z]
  const B=batch.matrices
  const weight=fixed!=null?1:cue.weight
- // 식탁 앞에 앉은 사람은 어떤 동작이든 다리(관절 3~8)와 치마(15)는 앉은 그대로 둠: 꼰 무릎이 식탁 위로 솟음(광수 12/27)
- const legs=(m.sit||a.sit4>.45)&&(m.table??=table17(a))?B.slice(i*288+36,i*288+108):null,hem=legs&&B.slice(i*288+180,i*288+192)
+ // 앉은 사람은 어떤 동작이든 다리(관절 3~8)와 치마(15)는 앉은 그대로 둠: 장면의 다리는 한 가지 의자에 맞춘 것이라 식탁 앞에서는 무릎이 솟고, 안락의자·벤치에서는 무릎이 들리고 발이 떴음(광수 12/27)
+ const legs=m.sit||a.sit4>.45?B.slice(i*288+36,i*288+108):null,hem=legs&&B.slice(i*288+180,i*288+192)
  M.write(batch,i,o,origin,ang,a,weight,!!a.goal&&!m.sit)
  if(legs){B.set(legs,i*288+36);B.set(hem,i*288+180)}
  m.ori=origin;m.row=i
