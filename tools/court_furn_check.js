@@ -20,7 +20,8 @@ const axes=P=>{const A=[];if(P.length===1)return A;for(let i=0;i<P.length;i++){c
 function sat(P,Q){let best=1e9;for(const [x,y] of [...axes(P),...axes(Q)]){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of P){const t=p[0]*x+p[1]*y;a=Math.min(a,t);b=Math.max(b,t)}for(const p of Q){const t=p[0]*x+p[1]*y;c=Math.min(c,t);d=Math.max(d,t)}best=Math.min(best,Math.min(b,d)-Math.max(a,c));if(best<0)return best}return best}
 const clock=(x,y)=>{if(y>55&&(x<32.5||x>47.5))return x<40?'12시 왼쪽':'12시 오른쪽';let h=Math.round(Math.atan2(x-40,y-33)/Math.PI*6);if(h<=0)h+=12;return h+'시'}
 let total=0,structure=0;const table=[],made=[]
-for(let f=1;f<=17;f++){
+// 1층은 중정이 아니라 로비(옛 벽선·매장 진열)라 이 선으로 재면 안 됨 → 2층부터
+for(let f=2;f<=17;f++){
  if(only.length&&!only.includes(f))continue
  const file=path.join(dir,f+'F.json');if(!fs.existsSync(file)){console.log(`? ${f}층 뽑은 자료 없음`);total++;continue}
  const D=JSON.parse(fs.readFileSync(file,'utf8')),A=[],F=[]
@@ -38,7 +39,7 @@ for(let f=1;f<=17;f++){
  // 가까운 덩어리끼리 한 물건으로(같은 이름, 0.9 m 안)
  const G=[];for(const h of hits.sort((a,b)=>b.deep-a.deep)){const g=G.find(g=>g.nm===h.nm&&Math.hypot(g.cx-h.cx,g.cy-h.cy)<.9);if(g){g.n++;g.box=[Math.min(g.box[0],h.box[0]),Math.min(g.box[1],h.box[1]),Math.max(g.box[2],h.box[2]),Math.max(g.box[3],h.box[3])]}else G.push({...h,n:1})}
  for(const g of G)g.pair=G.some(o=>o!==g&&o.nm===g.nm&&Math.abs(80-o.cx-g.cx)<.25&&Math.abs(o.cy-g.cy)<.25)||Math.abs(g.cx-40)<.3
- const known=G.filter(g=>KNOWN.some(k=>k[0]===f&&g.nm.startsWith(k[1])&&Math.hypot(k[2]-g.cx,k[3]-g.cy)<.6));if(MAKE)for(const g of G)if(!known.includes(g))made.push([f,g.nm.slice(0,40),+g.cx.toFixed(2),+g.cy.toFixed(2),g.why+' '+(g.deep*100).toFixed(0)+' cm · 높이 '+g.lo.toFixed(2)+'~'+g.hi.toFixed(2)])
+ const known=G.filter(g=>KNOWN.some(k=>k[0]===f&&g.nm.startsWith(k[1])&&Math.hypot(k[2]-g.cx,k[3]-g.cy)<.6));if(MAKE)for(const g of G)if(!known.includes(g))made.push([f,g.nm.slice(0,40),+g.cx.toFixed(2),+g.cy.toFixed(2),(/cabinetry|finish|실내/.test(g.nm)?'매장·실 안 칸막이·간판이 벽에 붙음':/38 B/.test(g.nm)?'문턱을 지나는 납작한 깔개':/노을 언덕|테라스 카페|반송|쉼터/.test(g.nm)?'마당·카페 구조물(벽·문틀·인방·기둥·아치 옆)':'구조물')+' — 가구 아님으로 넘김(12/27, 하나하나 눈으로 보지는 못함) · '+g.why+' '+(g.deep*100).toFixed(0)+' cm · 높이 '+g.lo.toFixed(2)+'~'+g.hi.toFixed(2)])
  for(const g of known)G.splice(G.indexOf(g),1);structure+=known.length
  const c12=G.filter(g=>/^12시/.test(clock(g.cx,g.cy))).length
  table.push([f,G.length,c12,G.filter(g=>!g.pair).length]);total+=G.length
