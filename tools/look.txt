@@ -1,1 +1,1 @@
-python3 tools/cells_look.py out 287:-34.5:9,308.8:-28.2:8,308.8:-28.2:16,300:-58.4:10 8F 9F; python3 tools/cells_look.py out 308.8:-28.2:8,313:-34.5:9 10F 11F
+python3 tools/crowd_look.py 2F,3F,5F,7F,13F,10F 40
