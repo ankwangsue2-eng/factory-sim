@@ -3313,7 +3313,7 @@ void main(){
  for(let i=0;i<3;i++){pm[i].visible=pc[i]>0;if(pc[i]){calls++;tris+=pc[i]*pg[i][1]/3}}
   return {near:seen[0]+seen[1],mid:seen[2],far:seen[3]+seen[4],tiers:seen,triangles:tris,calls,fullCost:M[IDS[0]].tiers[1].tri,midCost:M[IDS[0]].tiers[2].tri,farCost:M[IDS[0]].tiers[3].tri}}
  function kill6(){if(window.PETS6&&window.PETS6.list===herd.list)window.PETS6=null;PLAY6.live.clear();if(window.PLAY6===PLAY6)window.PLAY6=null;if(window.STAFF6_CFG===cfg)window.STAFF6_CFG=null/* 옵션 속 함수가 엔진 전체를 붙잡고 있었음 */;old.dispose?.();const X=new Set();group.traverse(m=>{if(m.geometry)X.add(m.geometry);for(const t of [].concat(m.material||[])){X.add(t);for(const k in t.uniforms||{}){const v=t.uniforms[k].value;if(v&&v.isTexture)X.add(v)}}});for(const id in M){const m=M[id];if(m.u?.map?.value)X.add(m.u.map.value);if(m.small)X.add(m.small);delete M[id]}for(const x of X)x.dispose();group.clear()}
- const batch={dispose:kill6,herd,prefetch:ids=>{ids.forEach(i=>M[i]&&want6(i,clock6));return queue6},near:()=>IDS.filter(i=>M[i].base&&M[i].near===2),mesh:group,full:old.full,mid:old.mid,far:old.far,data,styles,matrices,solve,update,max:W,cap:W,mode:'normal',freeze:false,solveCount:0,loaded,models:M,props}
+ const batch={dispose:kill6,play6:PLAY6,herd,prefetch:ids=>{ids.forEach(i=>M[i]&&want6(i,clock6));return queue6},near:()=>IDS.filter(i=>M[i].base&&M[i].near===2),mesh:group,full:old.full,mid:old.mid,far:old.far,data,styles,matrices,solve,update,max:W,cap:W,mode:'normal',freeze:false,solveCount:0,loaded,models:M,props}
  return batch}
 
 // 손 뻗기: 두 마디 팔 + 몸통 숙임·돌림 + 무릎 굽힘으로 손끝을 목표점에 정확히 댐. 화면·three.js 없이 도는 순수 계산.
@@ -9080,17 +9080,17 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const compare31=(a,b)=>b.tier-a.tier||a.id-b.id
  // B2의 차 승하차 몸도 staffBatch를 만든다. 로비는 층을 열 때 만든 재생기를 유지한다.
  const lobbyPlayer=keyF==='B2'&&P.floors[keyF].upper&&batch.models?globalThis.PLAY6:null
- if(cell36){cell36.open=lift;cell36.store=store;cell36.play=lobbyPlayer||globalThis.PLAY6;I36.attachBatch(T,batch,keyF,globalThis.STAFF6_CFG)}
+ if(cell36){cell36.open=lift;cell36.store=store;cell36.play=lobbyPlayer||batch.play6||globalThis.PLAY6;I36.attachBatch(T,batch,keyF,globalThis.STAFF6_CFG)}
  const ready=Promise.resolve(P.floors[keyF].upper?batch.loaded:undefined).then(async()=>{
     if(disposed31){if(old36)I36.park(keyF,old36);return}
-    sim=old36?.sim||simulation(D,P,count,seed,false,cell36?.lift||lift,bodies,{family,kids,touch,can:cell36?.can||(s=>!view||view.can(s)),food:hall,carry,ext:store?(keyF==='1F'?store.ext:serve26(store,{ground})):undefined,play:cell36?.actions||(batch.models?{start:(...v)=>(lobbyPlayer||globalThis.PLAY6).start(...v)}:null)})
+    sim=old36?.sim||simulation(D,P,count,seed,false,cell36?.lift||lift,bodies,{family,kids,touch,can:cell36?.can||(s=>!view||view.can(s)),food:hall,carry,ext:store?(keyF==='1F'?store.ext:serve26(store,{ground})):undefined,play:cell36?.actions||(batch.models?{start:(...v)=>(lobbyPlayer||batch.play6||globalThis.PLAY6).start(...v)}:null)})
     globalThis.Restroom33?.attach(keyF,sim,T,scene,batch,bodies,{linear})
     if(I36)await I36.revive(keyF,sim,cell36,clock=>{hall?.hands(clock);touch?.advance(clock)})
     publicList=sim.roster.map(a=>({id:a.id,get person34(){return a.person34},role:a.role,shop:a.shop||null,get floor(){return a.floor},get state(){return a.state},get x(){return a.f===sim.frames[floor]?a.rx:null},get z(){return a.f===sim.frames[floor]?a.ry:null}}))
     sim.advance(0)
     if(!disposed31)release31=routeWarmup(sim)
     // 가족: 손잡기 · 유모차와 아기 · 아기띠는 몸 부품이 그림(몸을 다 받은 뒤에)
-    if(family)batch.loaded?.then(()=>{if(disposed31)return;for(const f of Object.values(sim.frames))for(const g of f.family6?.groups||[]){if(g.plan.hand)globalThis.PLAY6?.start([g.lead,g.kids[0]],'holdHands',sim.clock);if(g.bay38)globalThis.Audit38?.park(g);else if(g.plan.pram)globalThis.PETS6?.push(g.lead);if(g.plan.belt)globalThis.PETS6?.wear(g.lead)}})
+    if(family)batch.loaded?.then(()=>{if(disposed31)return;for(const f of Object.values(sim.frames))for(const g of f.family6?.groups||[]){if(g.plan.hand)(batch.play6||globalThis.PLAY6)?.start([g.lead,g.kids[0]],'holdHands',sim.clock);if(g.bay38)globalThis.Audit38?.park(g);else if(g.plan.pram)globalThis.PETS6?.push(g.lead);if(g.plan.belt)globalThis.PETS6?.wear(g.lead)}})
  })
  function onFloor(id=floor){floor=id==='F1'?'1F':id;if(sim)sim.advance(0,floor);return floor}
  function advance(dt){
@@ -9226,7 +9226,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
     const actors=new Set([...sim.roster,...sim.active]),list=batch.herd?.list||globalThis.PETS6?.list
     const owned=a=>a&&(actors.has(a)||a.f&&a.f===sim.frames[keyF])
     if(list)for(let i=list.length-1;i>=0;i--)if(owned(list[i].owner)||owned(list[i].on?.owner))list.splice(i,1)
-    const playing=globalThis.PLAY6?.live
+    const playing=(batch?.play6||globalThis.PLAY6)?.live
     if(playing)for(const a of playing)if(owned(a))playing.delete(a)
    }
    if(sim?.home38&&globalThis.Home38?.live===sim.home38)globalThis.Home38.live=null;if(cell36&&sim){cell36.view=cell36.play=cell36.open=null;cell36.paused=true;if(store)store.view=null;I36.park(keyF,{sim,store,touch,table,hall,cell:cell36,rr:sim.frames[keyF].rr33,clock:I36.side(hall,touch)})}globalThis.Audit36?.releaseAccess?.(scene);globalThis.Audit36?.dispose36?.(scene);sim?.frames[keyF]?.visit36?.dispose();sim?.outfit35?.close();freight34?.dispose();ops35?.dispose?.();supplyView?.dispose();release31?.();loose?.();sim?.ways?.view?.dispose();props?.dispose();foods?.dispose();batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
