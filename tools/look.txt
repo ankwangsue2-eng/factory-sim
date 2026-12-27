@@ -1,1 +1,4 @@
+python3 tools/cells_look.py out 0,1,2,4,5 12F
+python3 tools/esc_look.py 11F 10F
+python3 tools/open_seq.py 12F 11F 10F 7F 1F
 python3 tools/ray_down.py 12F 11F
