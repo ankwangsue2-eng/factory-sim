@@ -133,6 +133,13 @@ function display(T,r,key,i){
 function forms(T,records,key){
  let windows42=null
  const planes42=W.fast42?new T.Frustum():null,vp42=W.fast42?new T.Matrix4():null
+ let fine45=null,level45=0
+ function seat45(){
+  const d=G.Forms45?.get(key,C())
+  if(!d||d.forms.length!==windows42.length)return
+  windows42.forEach((row,i)=>{const f=d.forms[i];if(f.n!==row.ix.length)return;let h=2166136261;for(let j=0;j<f.n;j++)h=Math.imul(h^row.ix[j],16777619);if(h>>>0===f.h)row.fine=[null,...f.a.map(a=>a?d.ix.subarray(a[0],a[0]+a[1]):null)]})
+  fine45=d.err;stats.fine45=windows42.filter(r=>r.fine).length
+ }
  function cull42(camera){
   // Mannequin26 calls this from its LOD gate before r147 uploads the geometry.
   // No screen-size threshold. Keep each intersecting form in its original order.
@@ -140,6 +147,10 @@ function forms(T,records,key){
   vp42.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld)
   planes42.setFromProjectionMatrix(vp42)
   let dirty=false,count=0
+  // 화면에 비친 오차가 반 점보다 작은 벌만(index.html Fine45). 차례표 = packs/forms45, 없거나 안 맞으면 온 모양
+  if(!fine45&&G.Fine45?.on)seat45()
+  const lv45=fine45&&camera.isOrthographicCamera?G.Fine45.level(fine45,camera.projectionMatrix.elements[5]*innerHeight/2):0
+  if(lv45!==level45){level45=lv45;dirty=true}
   for(const row of windows42){
    const inside=planes42.intersectsBox(row.box)
    if(inside!==row.live){row.live=inside;dirty=true}
@@ -149,7 +160,7 @@ function forms(T,records,key){
   const g=mesh.geometry,idx=g.index
   let n=0
   for(const row of windows42)if(row.live){
-   const src=row.ix,v=row.v
+   const src=row.fine?.[level45]||row.ix,v=row.v
    for(let j=0;j<src.length;j++)idx.array[n++]=v+src[j]
   }
   g.setDrawRange(0,n)
@@ -161,7 +172,7 @@ function forms(T,records,key){
  const stats={count:records.length,slots:records.map(r=>r.slot||r.id),ids:[],calls:1}
  function update(camera){
   if(old===W.season())return cull42(camera)
-  windows42=null
+  windows42=null;fine45=null;level45=0;G.Fine45?.on&&G.Forms45?.load(key)
   const geo=records.map((r,i)=>display(T,r,key,i))
   stats.ids=geo.map(g=>g.userData.id);stats.season=old=W.season()
   let all=merged(T,geo.map(g=>({position:g.attributes.position.array,color:g.attributes.color.array,index:g.index.array})))
