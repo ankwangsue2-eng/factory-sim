@@ -314,6 +314,8 @@ function brain(){
   for(const o of f.d.cols){const cx=(o[0]+o[2])/2,cz=(o[1]+o[3])/2;if(Math.abs(cx-x)>4||Math.abs(cz-z)>4)continue;for(let u=0;u<=4;u++)for(let v=0;v<=4;v++)if(hit(o[0]+(o[2]-o[0])*u/4,o[1]+(o[3]-o[1])*v/4,.001))return true}
   if(st.t==='전기차')for(const g of [-.5,.5])if(hit(st.x-st.fx*(st.d/2-.42)+st.sx*g,st.z-st.fz*(st.d/2-.42)+st.sz*g,.055))return true
   return false}
+ // P30: 충전 칸에 보통 차가 가끔 섬(주차 직원이 서는 273.47 칸은 셋 중 하나, 다른 칸은 스물에 하나). 난수 차례를 안 건드리게 차 번호로 정함
+ const odd30=st=>(((sid+1)*2654435761>>>0)/65536>>>0)%100<(Math.abs(st.x-273.466)<.02?34:5)
  // 지하 2층의 고급차 8대(모형은 packs/valet.js 그대로): 계산에서는 자리만 차지하고 화면으로는 안 보냄
  const SHOW=['E-14','E-15','E-17','E-18','E-20','E-22','E-23','E-24']
  function seed(fill,only,upto){fill??=.58;const sc=only?1.3*Math.max(.05,(upto-filled(only))/Math.max(1,rooms(only).filter(s=>!s.car).length))/.5:H?H.fill:1
@@ -326,7 +328,7 @@ function brain(){
    const p=(st.t==='장애인'?.38:st.t==='임산부'?.45:st.t==='VIP'?.5:st.t==='전기차'?.62:fill)*sc;if(R()>p)continue
    const small=st.t==='경차'||st.w<2.4||st.d<4.9;let got=null
    for(let n=0;n<14&&!got;n++){
-    const key=st.t==='전기차'?'ev6':small||n>11?of(['morning','spark','ray']):n>8?of(['tivoli','seltos','bmw3']):of(names.filter(k=>k!=='ev6'&&(KIND[k]!==0||R()<.35))),q=types.find(t=>t.key===key)
+    const key=st.t==='전기차'?(n<9&&odd30(st)?of(['tivoli','seltos','bmw3']):'ev6'):small||n>11?of(['morning','spark','ray']):n>8?of(['tivoli','seltos','bmw3']):of(names.filter(k=>k!=='ev6'&&(KIND[k]!==0||R()<.35))),q=types.find(t=>t.key===key)
     if(q.size[2]>st.d-.12||q.size[0]>st.w-(q.size[0]>1.92?.74:.6))continue
     let kind=KIND[key],ways=kind<0?[]:st.way.filter(w=>w[0]===kind);if(!ways.length)continue   // 나갈 수 없는 자리에는 안 세움(모든 차가 언젠가 떠남)
     const park=false,m=park?(R()<.5?1:0):(ways=ways.filter(w=>w[1]===(R()<.5?1:0)).concat(ways))[0][1],way=park?null:ways[0]

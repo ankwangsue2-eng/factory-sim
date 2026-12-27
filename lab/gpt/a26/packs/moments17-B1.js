@@ -73,6 +73,7 @@ function safe(a,point,row,peer,live){
  if(/^(?:at_|xSale|xTake|xReturn|pay|collect|giveBack|act|gate|clean|order|return|transfer|outside|load|queue|slide|push|serve|pickup|bag|bring|fetch)/.test(st))return false
  if(phonePose(a)||a.tray&&!row.seated||a.act7||a.basket7||a.hands7||a.held||a.touch7||a.together6||a.trolley)return false
  if(row.spot==='lift'&&a.slot?.type!=='elevator')return false
+ if(a.seat65)return false
  if(row.job&&row.job!==role)return false
  if(row.kind&&row.kind!==a.kind6)return false
  if(row.only&& !row.only.includes(st))return false
@@ -495,10 +496,12 @@ function fixtures(T,scene,batch,ground){
   const pan={...boxes([[0,0,0,.17,.1,.13,'#dfe6e4'],[0,.054,0,.18,.012,.14,'#5f8a56']]),x:0,y:0,z:0}
   const set=merge('B1 · 냉장고 2643',[still,door,pan],D.x,ground+.95,D.hz,1.4),c=sites.cooler[0],n=tub.length-1
   return u=>{
-   set.put(door,D.hx,ground,D.hz,u<0?0:along41(D.open,u)*PI/180)
+   const deg=u<0?0:along41(D.open,u)
+   set.put(door,D.hx,ground,D.hz,deg*PI/180)
    // The left palm carries the tub between the two marks where it touches the shelf.
    const w=u*n>=7&&u*n<=10?u:7/n
-   set.put(pan,c[5]+along41(tub,w,0)/100-.075,ground+along41(tub,w,1)/100-.03,c[6]+along41(tub,w,2)/100+.035)
+   // 문이 15도도 안 열렸을 때는 통이 문 두께에 걸쳐 앞으로 비치므로 바닥 밑에 둠
+   set.put(pan,c[5]+along41(tub,w,0)/100-.075,ground+(deg<15?-3:along41(tub,w,1)/100-.03),c[6]+along41(tub,w,2)/100+.035)
    return set
   }
  }
@@ -547,6 +550,46 @@ function fixtures(T,scene,batch,ground){
  }
 }
 
+// #65. 손님이 없는 마켓 계산대 직원이 옆 의자(높이 0.6 m)에 앉아 쉬다가, 손님이 오면 일어나 제자리로 옴.
+// 계산·줄·예약은 원래 직원 a 가 제자리에서 그대로 하고, 그림에 넣는 몸만 b 로 바꿈(시뮬레이션 값은 안 건드림).
+// 의자를 등지고 돌기 → 뒤로 한 걸음 → 앉기 → 돌아앉기. 0.35 s 단위 시간표 하나를 앞뒤로 감음.
+function tillSeats(T,scene,batch,F){
+ const update=batch.update,dispose=batch.dispose,seats=new Map(),DOWN=3.1,smooth=u=>(u=min(1,max(0,u)),u*u*(3-2*u))
+ for(const c of F?.counters||[]){
+  if(!(c.lane>=0)||!c.staff)continue
+  const q=(G.PEOPLE_FLOOR?.B1?.D.chairs||[]).find(q=>q[6]===.6&&abs(q[0]-c.staff[0])<.12&&abs(q[1]-c.staff[1]-.81)<.05)
+  if(q)seats.set(String(c.id),{q,p:0,idle:0,b:null})
+ }
+ if(!seats.size)return
+ let last=null
+ batch.update=function(list,hi,t,mid){
+  const dt=last==null?0:min(.2,max(0,t-last));last=t
+  let out=list
+  for(let i=0;i<list.length;i++){
+   const a=list[i],o=a.station,s=o&&a.role==='staff'&&seats.get(String(o.id));if(!s)continue
+   const calm=a.state==='ready'&&!o.order&&!o.fifo?.length&&!o.approach&&!o.shut&&!a.goal&&!a.target&&!a.moment17&&!a.play6&&!a.away7&&!a.homeBody38&&!(a.sit4>0)
+   s.idle=calm?s.idle+dt:0
+   // 둘에 하나꼴로만 앉음(번호로 정함). 손님이 오면 조금 빨리 일어남
+   if(calm&&(s.p>0||s.idle>5+(a.id%5)&&(a.id*7+Math.floor(t/70))%2===0))s.p=min(1,s.p+dt/DOWN)
+   else s.p=max(0,s.p-dt/(DOWN*.72))
+   a.seat65=s.p>0
+   if(!s.p){s.b=null;continue}
+   const u=s.p*DOWN,[X,Z]=s.q,x=a.rx,z=a.ry,away=PI,sit=smooth((u-1.45)/.85)
+   const step=smooth((u-.5)/.95)*.42,slide=.39*sit // 뒤로 0.42 m 걷고, 앉으며 0.39 m
+   const b=s.b||(s.b={...a,foot:null,four:null,step4:null,cue29:null,play6:null,carry6:[]})
+   const yaw=a.ra+wrap(away-a.ra)*smooth(u/.5)
+   b.x=b.px=b.rx=x+(X-x)*smooth((u-.5)/1.6);b.y=b.py=b.ry=z+(Z-z)*(step+slide)/.81
+   b.a=b.pa=b.ra=yaw+wrap(a.ra-away)*smooth((u-2.35)/.7)
+   b.sit4=sit;b.seatH=.6;b.lift6=a.lift6;b.state='duty';b.pose=10;b.goal=b.target=b.slot=null;b.tier=a.tier;b.tier6=a.tier6;b.screenHeight=a.screenHeight
+   b.walk=u>.5&&u<1.45?1:0;b.speed=b.walk*.5;b.phase=((a.seed||0)%1+9-step/1.2)%1
+   if(out===list)out=list.slice()
+   out[i]=b
+  }
+  return update.call(this,out,hi,t,mid)
+ }
+ batch.dispose=function(){seats.clear();batch.update=update;batch.dispose=dispose;return dispose?.apply(this,arguments)}
+}
+
 // Only add approach slots. The existing engine still owns navigation, checkout,
 // reach chains, chair occupancy, contact with props and machine reservations.
 for(const r of rows)if(!data.rows.some(c=>c.rank===r.rank))data.rows.push(r)
@@ -566,6 +609,7 @@ data.mount=function(T,scene,batch,bodies,F,ground){
  install(F)
  tankLife(T,scene,batch,ground??G.PEOPLE_FLOOR?.B1?.ground??.022)
  fixtures(T,scene,batch,ground??G.PEOPLE_FLOOR?.B1?.ground??.022)
+ tillSeats(T,scene,batch,F||G.PEOPLE_FLOOR?.B1?.F)
  workrooms(T,scene,batch,ground??G.PEOPLE_FLOOR?.B1?.ground??.022)
  return false
 }

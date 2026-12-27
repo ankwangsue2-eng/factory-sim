@@ -27,10 +27,16 @@ with sync_playwright() as w:
     ok=p.evaluate("""g=>{for(let i=0;i<9000;i++){O6(.1,.05);const c=Street26.sim.cars.find(c=>c.job==='bike'&&c.dwell>0&&c.dwell<.6&&(!g||c.goalBLD));if(c){window.SB=c;return [i,c.x,c.z,c.yaw,c.goalBLD]}}return null}""",q.get('받기',True));print('오토바이',ok,flush=True);p.evaluate('()=>{window.T0=SB.dwell}')
   elif q.get('밖')=='late':p.evaluate('m=>Day33.seek(m)',q['분'])
   elif 'js' in q:print('찾음',p.evaluate("""f=>{const g=new Function('return '+f);for(let i=0;i<6000;i++){(window.G6?G6.step:()=>O6(.1,.05))();if(g())return i}return -1}""",q['js']),flush=True)
+  if '분들' in q: # 시각을 하나씩 정해 봄. "사람"= 시간표 사람 q 를 고르는 식(없으면 자리 고정)
+    T=q['분들'];p.evaluate("()=>{Day33.speed=0;window.DQ=[];const B=MomBLD}")
+    if q.get('찾기'):T=p.evaluate('f=>(new Function("return "+f))()',q['찾기']);print('시각',T,flush=True)
   rows=[[] for _ in V];now=0
   for i,t in enumerate(T):
     d=t-now;now=t
-    if q.get('밖')=='late':
+    if '분들' in q:
+      p.evaluate('m=>{Day33.seek(m);dirty=true}',t);p.wait_for_timeout(700);r=p.evaluate("""f=>{const N=Day33.night36.frame(Day33.minute),k=document.body.dataset.floor,L=(N[k]||[]).map(q=>({...q}));MomBLD.crew(k,Day33.minute,L,Day33);const g=new Function('q','return '+f);const h=L.filter(g);return h.length?[h.reduce((a,q)=>a+q.x,0)/h.length,h.reduce((a,q)=>a+q.z,0)/h.length,h.length,h[0].uBLD,h[0].walk,h[0].yaw]:null}""",q.get('사람','q.sceneBLD'));print(t,r,flush=True)
+      if r:pos=r[:2]
+    elif q.get('밖')=='late':
       p.evaluate('([m,d])=>{const n=Math.round(d*30);for(let i=n;i>=0;i--){Day33.seek(m-i/30*.3);O6(1/30)}}',[q['분']+t*.3,max(0,min(d,1.5))]);a=p.evaluate("()=>{const a=Street26.people.lates.find(Boolean);return a&&[a.x,a.y]}") or pos;pos=a
     elif fl=='OUT':
       p.evaluate('d=>O6(d)',max(0,d));
@@ -38,8 +44,11 @@ with sync_playwright() as w:
         r=p.evaluate("()=>{const a=Street26.people.drivers.get(SB.id);return [SB.dwell,a&&a.x,a&&a.y,a&&a.a,a&&a.hasBag,SB.trunk]}");print(r,flush=True)
         if q.get('따라') and r[1]:pos=[r[1],r[2]]
     else:p.evaluate('d=>G6.go(d)',max(0,d))
+    if q.get('따라식'):
+      r=p.evaluate('f=>(new Function("return "+f))()',q['따라식']);print(round(t,2),r,flush=True)
+      if r:pos=r[:2]
     for j,v in enumerate(V):
-      cam(v,pos);p.wait_for_timeout(900 if not i else 450);m=Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB').resize((360,420),Image.LANCZOS);ImageDraw.Draw(m).text((5,5),f'{t:.1f}s',fill='red');rows[j].append(m)
+      cam(v,pos);p.wait_for_timeout(900 if not i else 450);m=Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB').resize((360,420),Image.LANCZOS);ImageDraw.Draw(m).text((5,5),f'{t:.1f}',fill='red');rows[j].append(m)
   for j,R in enumerate(rows):
     c=4;M=Image.new('RGB',(360*c,420*((len(R)+c-1)//c)));[M.paste(m,(i%c*360,i//c*420)) for i,m in enumerate(R)];M.save(f'{out}/{name}_{j}.jpg',quality=86)
   if fl=='OUT':print('그리기',p.evaluate('()=>JSON.stringify(R.info.render)'))

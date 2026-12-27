@@ -188,6 +188,49 @@ function deskBLD(props,a,batch,j,m,h){
  props.add(led.list)
 }
 
+// 건물 G8 조회 · G9 켜기 · G61 깜짝. 손 자리는 몸 앞 m(오른쪽 -x), 물건은 풀린 손바닥에 놓음.
+function crewBLD(props,a,batch,j,q,h){
+ const M=G.Motions30,u=q.uBLD,k=a.stature||1,on=(l,r,w=.05)=>ease((u-l)/w)*ease((r-u)/w)
+ if(!M)return
+ let R=[-.20,.90,.13],L=[.20,.90,.13],look=[0,1.42,1.4],clip='help30',lift=0
+ const to=(r,l,w)=>{if(r)R=mix(R,r,w);if(l)L=mix(L,l,w)}
+ if(q.sceneBLD==='esc'){
+  const key=on(.08,.42,.07),see=on(.40,.70),good=on(.70,.92,.06)
+  to([-.10+.02*sin(12*PI*u),.86,.42],null,key);to([-.20,1.33,.33],null,good);to(null,[.12,1.02,.16],see)
+  look=mix(mix(look,[-.10,.84,.44],key),[-.9,1.75,1.3],see)
+ }else if(q.sceneBLD==='meet'){
+  const lead=q.mateBLD===0,talk=on(.05,.40),up=on(.86,.95,.03),hands=on(.70,.95,.05),beat=lead?.05*sin(26*PI*u):0
+  if(lead){to([-.17,1.17+beat,.34],[.10,1.08,.27],talk);look=mix(look,[0,1.10,.3],talk*(.5+.5*sin(14*PI*u)))}
+  else {to([-.05,.94,.21],[.05,.95,.21],talk);look=[0,1.42-.10*ease(sin(16*PI*u+q.mateBLD))*talk,1.4]}
+  to([-.05,1.02,.52],[.12,.92,.16],hands*(1-up));to([-.17,1.86,.20],[.13,1.05,.2],up)
+  look=mix(look,[0,1.0,.6],hands*(1-up))
+ }else{
+  const lit=1-ease((u-.30)/.02),jump=on(.24,.44,.025),sigh=on(.44,.60,.04),fix=on(.62,.92,.05)
+  to([-.17,1.12,.36],null,lit);to([-.27,1.40,.24],[.27,1.42,.24],jump);to([-.21,1.0,.26],[.02,1.24,.17],sigh)
+  to([-.15,1.36+.03*sin(18*PI*u),.50],[.15,1.36-.03*sin(18*PI*u),.50],fix)
+  look=mix(mix([0,1.62,.8],[0,1.05,.6],sigh),[0,1.40,.7],fix);lift=-.22*jump+.17*fix
+  clip='carry30'
+ }
+ const pos=[q.x+lift*sin(q.yaw),h,q.z+lift*cos(q.yaw)]
+ const o=M.sample(clip,M.info[clip].duration*(.35+.1*u),{stature:k,walk:true,seed37:q.id,targets:{R:pin(R.map(v=>v*k)),L:pin(L.map(v=>v*k)),look:look.map(v=>v*k)}})
+ // 허리 굽혀 인사하는 동안은 원래 인사 자세(salute38)가 나오게 손 자세를 놓음
+ M.write(batch,j,o,pos,q.yaw,a,ease(u*18)*ease((1-u)*18)*(q.sceneBLD==='meet'?1-on(.40,.68,.03):1),false)
+ const g=G.Supply33.shapes(),[x,y,z]=o.hands.R.contact
+ if(q.sceneBLD==='esc'){
+  // 열쇠 상자(발판 옆 기둥)와 열쇠. 불은 10:20 에 빨강에서 초록으로
+  const [X,Y,Z]=[-.10,.86,.475]
+  g.box(ink,X,Y,Z,.10,.15,.05);g.bar(metal,[X,0,Z+.01],[X,Y,Z+.01],.018);g.box(u>.31?0x78ffbb:0xe05a45,X,Y+.045,Z-.027,.05,.018,.005)
+  g.bar(metal,[x,y,z+.012],[x,y,z+.05],.006);g.box(0xe8b652,x,y,z+.006,.028,.036,.007)
+ }else if(q.sceneBLD==='scare'){
+  const [X,Y,Z]=u>.6?[-.19,.93,-.02]:[x,y,z]
+  g.bar(ink,[X,Y,Z-.08],[X,Y-.02,Z+.118],.033);g.bar(metal,[X,Y-.018,Z+.10],[X,Y-.03,Z+.155],.045);g.bar(0xffe7a8,[X,Y-.03,Z+.158],[X,Y-.031,Z+.164],.041)
+ }else if(q.mateBLD===0&&u<.42){
+  const [l,b,d]=o.hands.L.contact
+  g.box(ink,l,b+.012,d,.19,.012,.25,.35);g.box(paper,l,b+.02,d,.165,.004,.22,.35)
+ }
+ props.add(g.list,pos,q.yaw)
+}
+
 // A single phone remains in the visitor's hand, even on the approach.
 // Motions30 supplies the palm after its fixed-length arm solve.
 function photoBLD(props,a,batch,j,m,h){
@@ -221,6 +264,7 @@ function view(A,T,bodies){
    for(let j=0;j<draw.length;j++){
      const a=draw[j],q=a.trip33
      if(q?.deskBLD){deskBLD(props,a,batch,j,m,h);continue}
+     if(q?.sceneBLD){crewBLD(props,a,batch,j,q,h);continue}
      if(!q?.night36||!q.c||['식사','휴게','근무'].includes(q.c))continue
      const pos=[q.x,h+(q.lift||0),q.z],sex=G.STAFF6_DATA?.models?.[a.body6]?.sex||'M'
      const o=pose(q,(a.stature||1)*1.70,sex)

@@ -420,6 +420,7 @@ function finish(A){
   cache={};byId=new Map();stamp=m
   for(let r of C.roles){
    let q=person(A,C,r,m);if(C.move38)q=C.move38(r,m,q);if(!q)continue
+   if(q.c==='순찰'||q.c==='태그')q=G.MomBLD?.round?.(q,m)||q // 건물 G61
    byId.set(r.id,q);(cache[q.k]||=[]).push(q)
   }
   return G.Audit38?.attendance?.(C,cache,m)||cache
