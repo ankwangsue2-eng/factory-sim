@@ -1,5 +1,4 @@
-python3 tools/hidden_look.py out 10F 14F 1F
-python3 tools/hidden_look.py out 13F 15F 3F
-python3 tools/hidden_look.py out 16F 11F 4F
-python3 tools/hidden_look.py out 17F 12F 5F
-python3 tools/hidden_look.py out 8F 7F 6F
+sh tools/load_ab.sh 3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd 10F 11F
+sh tools/load_ab.sh 3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd 12F 13F
+sh tools/load_ab.sh 3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd 14F 15F
+sh tools/load_ab.sh 3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd 16F 17F
