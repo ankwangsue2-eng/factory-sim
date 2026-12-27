@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """화면 점보다 작은 조각 안 그리기(Fine45)를 켜고 끈 그림 견주기: python3 tools/fine_look.py <나올 폴더> <층…>   (PORT, DPR=2 기본, 사람 숨김·시계 멈춤)
-가려진 것 빼기(FloorPerf37)와 Mesh45 일꾼이 끝난 뒤의 값. 한 창에서 자리마다 켬→끔→켬으로 찍음. 표: 세모 켬/끔, 다른 점 %, 눈에 띄게(24/255 넘게) 다른 점 %. 그림 = 끔 | 켬 | 다른 곳(8배 진하게)"""
+가려진 것 빼기(FloorPerf37)와 Mesh45 일꾼이 끝난 뒤의 값. 한 창에서 자리마다 켬→끔→켬으로 찍음. 표: 벌 = Mesh45 [만든 수, 남은 일, 온 세모, 고른 세모](만든 수가 0이면 안 돈 것), 세모 켬/끔, 다른 점 %, 눈에 띄게(24/255 넘게) 다른 점 %. 그림 = 끔 | 켬 | 다른 곳(8배 진하게)"""
 import sys,os,io,json
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageChops
@@ -10,9 +10,9 @@ V=[('전체',0,None),('넓게',.5,70),('보통',.6,34)]
 if os.environ.get('V'):V=[v for v in V if v[0] in os.environ['V']]
 SHOT='''async([on,q])=>{const FloorPerf37=window.FloorPerf37;Fine45.on=on;paused=true;b5Time=9.91;if(q){finishInertia();armed=false;view=-2;setPose(q)}
  const back=readPose(),far=[...back];far[5]*=1.9;setPose(far);dirty=true;await boot.frame();await boot.frame();setPose(back);   // 붙들고 있던 고른 것을 놓게 함
- const G=WebGL2RenderingContext.prototype;for(let i=0;i<40;i++){dirty=true;b5Time=9.91;await boot.frame();await new Promise(r=>setTimeout(r,150));if(i>4&&!Mesh45.waiting&&!FloorPerf37?.stats?.pending)break}   // 가려진 것 빼기·크기별 벌 만들기가 끝날 때까지
+ const G=WebGL2RenderingContext.prototype;for(let i=0;i<400;i++){dirty=true;b5Time=9.91;await boot.frame();await new Promise(r=>setTimeout(r,150));if(i>4&&!Mesh45.waiting&&!FloorPerf37?.stats?.pending)break}   // 가려진 것 빼기·크기별 벌 만들기가 끝날 때까지
  
- const s=state.b5||{};return {tri:(s.base?.triangles||0)+(s.moving?.triangles||0),calls:(s.base?.calls||0)+(s.moving?.calls||0),pose:readPose()}}'''
+ const s=state.b5||{};return {tri:(s.base?.triangles||0)+(s.moving?.triangles||0),calls:(s.base?.calls||0)+(s.moving?.calls||0),pose:readPose(),m45:[Mesh45.stats.builds,Mesh45.waiting,Math.round(Mesh45.stats.before),Math.round(Mesh45.stats.after)]}}'''
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--hide-scrollbars'])
   for f in sys.argv[2:]:
@@ -26,7 +26,7 @@ with sync_playwright() as w:
         i=p.evaluate(SHOT,[on,q]);S.append((Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB'),i))
       (A,_),(B,j),(C,i)=S;   # 숫자는 다시 켠 뒤 것(처음 것은 가려진 것 빼기가 덜 끝났을 수 있음)
       noise=ImageChops.difference(A,C).convert('L').point(lambda v:255 if v else 0);d=ImageChops.subtract(ImageChops.difference(A,B).convert('L'),noise);N=d.width*d.height;hs=d.histogram()
-      r=dict(켬=i['tri'],끔=j['tri'],그리기=i['calls'],다른점=round(100*sum(hs[1:])/N,3),눈에띄게=round(100*sum(hs[24:])/N,3),늘움직임=round(100*noise.histogram()[255]/N,2),폭=round(i['pose'][5],1));res[f+' '+n]=r;print('  ',n,r,er[:2],flush=True)
+      r=dict(켬=i['tri'],끔=j['tri'],그리기=i['calls'],다른점=round(100*sum(hs[1:])/N,3),눈에띄게=round(100*sum(hs[24:])/N,3),늘움직임=round(100*noise.histogram()[255]/N,2),폭=round(i['pose'][5],1),벌=i['m45']);res[f+' '+n]=r;print('  ',n,r,er[:2],flush=True)
       W=Image.new('RGB',(A.width*3,A.height));W.paste(B,(0,0));W.paste(A,(A.width,0));W.paste(Image.merge('RGB',[d.point(lambda v:min(255,v*8))]*3),(A.width*2,0));W.save(f'{out}/{f}_{n}.jpg',quality=88)
     p.close()
   b.close()
