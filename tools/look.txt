@@ -1,4 +1,2 @@
-node tools/people_floor.cjs 7F --minutes 10 --seeds 3
-node tools/people_floor.cjs 16F --minutes 10 --seeds 3
-node tools/people_floor.cjs 13F --minutes 10 --seeds 3
-node tools/people_floor.cjs 17F --minutes 10 --seeds 3
+FROM=11F TAG=_후 python3 tools/load_gl.py out 12F; FROM=3F TAG=_후 python3 tools/load_gl.py out 2F; FROM=B4 TAG=_후 python3 tools/load_gl.py out B3
+BASE=e3dca4b973346351996afff583aa5491488d56c3 Q='&prelink=1' python3 tools/same_view.py out 12F 5F B2
