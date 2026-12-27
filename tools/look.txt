@@ -1,1 +1,3 @@
-SETTLE=1 DPR=2 timeout 500 python3 tools/tri_names.py out B1; PEOPLE=1 SPAN=200,130 timeout 700 python3 tools/fine_look.py out B1; true
+timeout 1350 python3 tools/fine_look.py out 7F; true
+timeout 1350 python3 tools/fine_look.py out 8F; true
+timeout 1350 python3 tools/fine_look.py out 9F; true
