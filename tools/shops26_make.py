@@ -420,6 +420,17 @@ class Shop:
             for i,m in C:
                 w=width((i,m))+.015
                 if w<=p[3]-.04*(len(p[2])>3):p[2].append((s.clone(i),m));p[3]-=w
+        if getattr(s,'idn2',None):   # 빈 행거 채우기(광수 12/27 5층 12시: 옷 없는 행거 틀). 같은 매장 옷을 한 벌 더, 번호는 따로
+            keep=s.idn;s.idn=s.idn2
+            for p in plan:
+                if p[0]['k']!='rail' or p[1]=='원':continue
+                n_=0
+                while p[3]>.12*p[0]['w'] and n_<14:
+                    C=[i for i in pools[p[4]] if width(i,True)+.008<=p[3]]
+                    if not C:break
+                    src=lambda i:s.src.get(i,i);last=src(p[2][-1]) if p[2] else None
+                    i=min(C,key=lambda i:(src(i)==last,sum(src(j)==src(i) for q in plan if q[0]['k']=='rail' for j in q[2]),pools[p[4]].index(i)));w=width(i,True)+.008;p[2].append(s.clone(i));p[3]-=w;n_+=1
+            s.idn=keep
         seen=set()
         for p in plan:
             for n,i in enumerate(p[2]):

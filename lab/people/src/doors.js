@@ -191,7 +191,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
   else if(pull){const p=leafAt(q,0,rh,.085,hy);h=hand(a,sideOf(p));h.to(clk,.45,{pin:.04,at:p,dir:[0,-.15,.98],grip:.9,tag:'손잡이'});yield .47;q.grab={h,rh};h.to(clk,.62,{pin:.04,at:leafAt(q,.62,rh,.085,hy),dir:[0,-.15,.98],grip:.9,tag:'당김'});yield .60;q.grab=null;q.goalT=cfg.turn;stat['당김']++;h.to(clk,.45);yield .55
    while(q.th[j]<1.2)yield .1;yield* walkTo(a,at(q,q.mid,.95),.95);yield* walkTo(a,at(q,q.mid,-.95),1.0)}
   else{const p=leafAt(q,0,rh-.06,-.045,1.02);if(full){stat['어깨']++;a.a=face+(q.leaf*sg>0?.7:-.7)}else{h=hand(a,sideOf(p));h.to(clk,.42,{at:p,dir:[0,.1,.99],grip:.15,tag:'문판'});yield .44}
-   q.push={a,sg,h:full?null:h,rh:rh-.06,reach:full?.24:.46};stat['밂']++;yield* walkTo(a,at(q,q.mid,-sg*.95),.78,full?a.a:face);q.push=null;q.goalT=cfg.turn;if(h){h.to(clk,.4);yield .1}}
+   stat['밂']++;q.goalT=cfg.turn;if(h)h.to(clk,.35,{at:leafAt(q,.45,rh-.06,-.045,1.02),dir:[0,.1,.99],grip:.15,tag:'문판'});for(let n=0;n<60&&q.th[j]<1.25;n++)yield .1;if(h)h.to(clk,.4);/* 밀어서 문이 0.8 넘게 열린 뒤에 문턱을 넘음(전에는 걸으면서 밀어, 느린 화면에서 0.33 열린 문턱을 넘었음 — 12층 29번, 12/27) */yield* walkTo(a,at(q,q.mid,-sg*.95),.78,full?a.a:face)}
   q.goalT=0;const r=readers.get(q.i+'/'+q.s);if(r&&inward)r.led.tint=[.8,.05,.04,1]}
  function* trip(a,q){if((yield* cross(a,q,true))===false){a.slide7=a.door7=a.hands7=false;a.way7=null;q.user=null;walk(a);return}yield* walkTo(a,q.far,.95);globalThis.Audit38?.logged(a,q);stop(a,'xWayIn',10);a.a=atan2(q.n[0]*-q.s,q.n[1]*-q.s);a.hands7=false;yield 9+random()*14
   yield* walkTo(a,q.inn,.9);yield* cross(a,q,false);yield* walkTo(a,q.near,1.0);let n=0;while(!clear(a,q)&&n++<40)yield .25

@@ -95,13 +95,17 @@ for r in RM:
     nr.append(r)
 s36=s36[:a]+line(nr)+s36[b:]
 open(R+'/'+A+'outfit35-lines.js','w',encoding='utf8').write(new35);open(R+'/'+A+'outfit36-lines.js','w',encoding='utf8').write(s36)
-S=old(A+'supply33.js');n=0
-for F in FL:
-    if not D1.get(F,{}).get('vmd'):continue
-    i=S.index('"%s":{"ground"'%F)+len(F)+3;d,e=json.JSONDecoder().raw_decode(S[i:])
-    for shop,v in d['counters'].items():
-        m=P1[F]['roomNames'].index(shop) if shop in P1[F]['roomNames'] else -9;c=next((c for c in P1[F]['counters'] if str(c['id'])==str(v['id'])),None) or next((c for c in P1[F]['counters'] if c['room']==m),None)
-        if c:v.update(id=str(c['id']),staff=c['staff'],counter=c['counter']);n+=1
-        else:bad.append((F,shop,'계산대 없음'))
-    S=S[:i]+json.dumps(d,ensure_ascii=False,separators=(',',':'))+S[i+e:]
-open(R+'/'+A+'supply33.js','w',encoding='utf8').write(S);print('입어 보기 줄',len(R35),'→',len(out),'· 체험',len(nr),'· 거울',len(MI),'→',len(nm),'· 계산대',n);[print('  ',b) for b in bad]
+n=0
+# 짓는 도구(people_build.cjs)가 packs/supply33.js 를 원본으로 다시 쓰므로 원본(floors/routes33.js)도 같이 고침 — 전에는 다시 지으면 옛 계산대 자리로 되돌아갔음
+for path in (A+'supply33.js','lab/people/floors/routes33.js'):
+    S=new(path)
+    for F in FL:
+        if not D1.get(F,{}).get('vmd') or '"%s":{"ground"'%F not in S:continue
+        i=S.index('"%s":{"ground"'%F)+len(F)+3;d,e=json.JSONDecoder().raw_decode(S[i:])
+        for shop,v in d['counters'].items():
+            m=P1[F]['roomNames'].index(shop) if shop in P1[F]['roomNames'] else -9;c=next((c for c in P1[F]['counters'] if str(c['id'])==str(v['id'])),None) or next((c for c in P1[F]['counters'] if c['room']==m),None)
+            if c:v.update(id=str(c['id']),staff=c['staff'],counter=c['counter']);n+=1
+            else:bad.append((F,shop,'계산대 없음'))
+        S=S[:i]+json.dumps(d,ensure_ascii=False,separators=(',',':'))+S[i+e:]
+    open(R+'/'+path,'w',encoding='utf8').write(S)
+print('입어 보기 줄',len(R35),'→',len(out),'· 체험',len(nr),'· 거울',len(MI),'→',len(nm),'· 계산대',n);[print('  ',b) for b in bad]
