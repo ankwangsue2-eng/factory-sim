@@ -3244,7 +3244,7 @@ void main(){
   if(n&&!batch.freeze){batch.solveCount+=n;rows31(data,n)}
   if(n){rows31(perT,n);rows31(ward,n)}
   pc[0]=high;pc[1]=medium;pc[2]=n-high-medium;props.visible=shade6.visible=n>0;props.count=shade6.count=n;if(n){calls++;tris+=n*si.length/3}pm[1].uniforms.block.value=high;pm[2].uniforms.block.value=high+medium
-  {const A=rowA.array;let k=0;for(let j=0;j<n;j++)if(held7(styles[j*20+18]))A[k++]=j;pc[0]=k;pc[1]=pc[2]=0 // 든 사람 모두 온 모양 하나로(줄 번호를 그대로 적으므로 묶음 밀기 없음)
+   {const A=rowA.array;let k=0;for(let j=0;j<n;j++)if(held7(styles[j*20+18]))A[k++]=j;pc[0]=k;pc[1]=pc[2]=0 // 든 사람 모두 온 모양 하나로(줄 번호를 그대로 적으므로 묶음 밀기 없음)
   rowA.updateRange.count=k;rowA.needsUpdate=true}
  for(let i=0;i<3;i++){pm[i].visible=pc[i]>0;if(pc[i]){calls++;tris+=pc[i]*pg[i][1]/3}}
   return {near:seen[0]+seen[1],mid:seen[2],far:seen[3]+seen[4],tiers:seen,triangles:tris,calls,fullCost:M[IDS[0]].tiers[1].tri,midCost:M[IDS[0]].tiers[2].tri,farCost:M[IDS[0]].tiers[3].tri}}
