@@ -1,1 +1,6 @@
-python3 tools/menu_look.py out 6F; PITCH=1.1 python3 tools/menu_look.py out/위 6F
+python3 tools/people_on.py B5 B4 B3 B2
+python3 tools/people_on.py B1 1F 2F
+python3 tools/people_on.py 3F 4F 5F
+python3 tools/people_on.py 6F 7F 8F
+python3 tools/people_on.py 9F 10F 11F 12F
+python3 tools/people_on.py 13F 14F 15F 16F 17F
