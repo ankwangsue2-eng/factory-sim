@@ -1,2 +1,2 @@
-python3 tools/sit_photo.py out 17F,13F,14F 6 60; python3 tools/body_check.py out 17F,13F .3 30
-python3 tools/body_check.py out 14F .3 30; python3 tools/body_check.py out 7F .3 30
+python3 tools/twice_who.py 2F 3F 1F 밖
+python3 tools/dark_day.py out 7F 12F; python3 tools/hole_check.py out 9F
