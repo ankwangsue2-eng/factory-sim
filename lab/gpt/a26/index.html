@@ -4448,7 +4448,12 @@ window.ANS_CLOSE195=(()=>{
     const n=new T.BufferGeometry();n.setAttribute('position',new T.BufferAttribute(cut.pos,3));n.setIndex(new T.BufferAttribute(cut.idx,1))
     n.computeBoundingSphere();o.geometry=n;g.dispose()
    }
-   if(L.court)L.floor.add(...openCeil(floors,L.h,L.id==='10F'))
+   if(L.court){
+    L.floor.add(...openCeil(floors,L.h))
+    // 10층 천장: 밖에서 볼 때만 에스컬 구멍을 마개로 덮음. 전에는 늘 막혀 있어 11층에서 에스컬 밑이 회색 판이었음(광수 12/27 15:42)
+    if(L.id==='10F'){const m=behindCourt(insideMat({color:0xffffff}));insideMats.pop();insideMats.push({color:{setRGB:(r,g,b)=>m.color.setRGB(r*.80,g*.75,b*.665)}})
+     L.plug=new T.Group();for(const f of floors)for(const q of f.poly.slice(1))L.plug.add(layFloor({...f,poly:[q],h:f.h+3.583},m,L.h));L.floor.add(L.plug)}
+   }
    L.grp.add(mesh,L.floor);L.real=mesh;if(L.ground)L.ground.visible=false;if(L.staff)window.ANS_STAFF26[L.staff]=true
    const bay=L.grp.userData.bay17;if(bay)insideMats.push(bay.material)
    sync()
@@ -4543,8 +4548,20 @@ window.ANS_CLOSE195=(()=>{
   return own.size?own:null
  }
  const wake26=()=>{if(typeof dirty!=='undefined')dirty=true;if(lower)window.B5?.pose?.(readPose())} // 층 보기는 그려 둔 그림을 다시 쓰므로, 모형이 늦게 오면 한 번 깨움
+ // 12층 통 공간(미디어아트관·큰 전시실): 바로 밑 11층 천장판이 구멍을 하얗게 막고 있었음(광수 12/27 15:44) → 12층을 볼 때만 구멍 뚫린 천장으로 바꿈
+ function ceil12(below){
+  const L=levels.get('11F'),V=window.sectionFloors12?.[11]?.voids,on=!!below&&activeKey==='12F'
+  if(!L?.cover)return
+  const lid=L.lid12??=L.grp.children.find(o=>o.material===L.cover);if(!lid)return
+  if(on&&V?.length&&!L.open12){
+   const g=lid.geometry.clone();lifts18.cut(T,g,V.map(([p])=>{const x=p.map(q=>q[0]),y=p.map(q=>q[1]);return [Math.min(...x),-Math.max(...y),Math.max(...x),-Math.min(...y)]}))
+   g.computeBoundingSphere();L.open12=new T.Mesh(g,L.cover);L.open12.name='11층 천장(통 공간 뚫림)';L.grp.add(L.open12)
+  }
+  if(L.open12){L.open12.visible=on;lid.visible=!on}
+ }
  function sync(){
   const below=below26()
+  ceil12(below);const plug=levels.get('10F')?.plug;if(plug)plug.visible=!below
   world.visible=!lower||!!below;actors.visible=!lower
   // 네 층 모두 진짜 모형(가운데 층 하나만 고르지 않음, 광수 12/24 밀고 확대해도 안 바뀌게).
   // 세로 110 m 안으로 다가오면 미리 받아 두고(처음 켤 때는 안 받음), 받은 뒤에는 어느 배율에서도 그대로. 화면 밖 층은 안 그림.
@@ -4659,6 +4676,15 @@ const Lean26=window.Lean26=(()=>{
  return {q,square(n,size,pow){if(q&&n>4&&size>0)for(let k=4;k<n;k++)if(gap(n,k,pow)*size<=q)return k;return n}}
 })()
 // 화면에서 반 점보다 작은 조각만 안 그림(광수 12/27 11:45). errs = 벌마다 겉모양 오차(m, 0번 = 온 모양), px = 1 m 가 화면 몇 점(CSS)인지. 끄기: 주소에 &fine45=0
+// 숫자 그림(DataTexture)에서 쓴 줄까지만 올림. 처음 자리를 잡을 때(그래픽이 끊겼다 살아난 뒤도)는 온 높이로
+window.Rows46=(t,used,full)=>{
+ const P=R.properties,im=t.image,first=!t.rows46
+ if(full||first)t.rows46=full||im.height
+ if(first){const back=()=>{t.image.height=t.rows46;t.wait46=0},then=t.onUpdate;t.onUpdate=function(...a){back();then?.apply(this,a)};t.addEventListener('dispose',back)}
+ used=t.wait46=Math.max(1,used,t.wait46||0) // 아직 안 올라간 줄이 있으면 그것까지
+ im.height=P.get(t).__webglInit&&P.get(t.source).__version!==undefined?Math.min(t.rows46,used):t.rows46
+ t.needsUpdate=true
+}
 const Fine45=window.Fine45={on:new URLSearchParams(location.search).get('fine45')!=='0',
  level(errs,px){if(!this.on||!errs||!(px>0))return 0;const m=px*Math.max(window.devicePixelRatio||1,R.getPixelRatio());let l=0;while(l+1<errs.length&&errs[l+1]*m<.5)l++;return l}}
 // 움직이지 않는 큰 물건(테라스 카페·작은 모형 차·쇼윈도·바깥벽 장식·가로 시설·유리 안 실내)에도 같은 규칙: 화면에 비친 오차가 반 점보다 작은 조각만 안 그림.

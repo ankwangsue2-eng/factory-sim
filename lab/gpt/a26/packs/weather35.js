@@ -240,10 +240,22 @@ function ink(T,S,name){
   const key=j+'_'+output
   if(lighting!==key){lighting=key;stamps.clear()}
   linear=output===T.sRGBEncoding;scale=linear?[1,.75,.44][j]||1:[1,.91,.76][j]||1;at=0}
+ // 매 장 새로 만들지만 거의 그대로라, 지난번에 올린 것과 달라진 토막만 올림
+ let sentP,sentC,sentG
+ function send(attr,now,old,n){
+  let a=0,b=n;while(a<b&&now[a]===old[a])a++;while(b>a&&now[b-1]===old[b-1])b--
+  if(a===b)return
+  for(let i=a;i<b;i++)old[i]=now[i]
+  const r=attr.updateRange;if(attr.wait46){if(r.count<0)return /* 온 것이 아직 안 올라감 */;const e=Math.max(b,r.offset+r.count);a=Math.min(a,r.offset);b=e} // 아직 안 올라간 토막이 있으면 합침
+  r.offset=a;r.count=b-a;attr.needsUpdate=true;attr.wait46=attr.version
+ }
  function end(){
   if(!mesh)return 0
   mesh.visible=!!at;geometry.setDrawRange(0,at)
-  if(at){pc.updateRange.count=cc.updateRange.count=at*3;pc.needsUpdate=true;cc.needsUpdate=true}
+  if(at){
+   if(sentG!==geometry||G.ANS_CALC46===false){sentG=geometry;sentP=pos.slice();sentC=colors.slice();for(const q of[pc,cc]){q.updateRange.offset=0;q.updateRange.count=-1;q.needsUpdate=true;q.wait46=1;q.onUpload(function(){this.wait46=0})}}
+   else{send(pc,pos,sentP,at*3);send(cc,colors,sentC,at*3)}
+  }
   return at/3
  }
  return {begin,end,tri,quad,rod,box,patch,stored,dispose(){stamps.clear();if(mesh){mesh.removeFromParent();geometry.dispose()}mat.dispose()}}
