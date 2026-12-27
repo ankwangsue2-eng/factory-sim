@@ -466,12 +466,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   second.transparent=true;second.depthWrite=false
   const m=C.dynamic(pic(media,12.66,49.149,1.744,5.432,2.73,PI,d.media20[0]))
   const m2=C.dynamic(pic(second,12.66,49.155,1.744,5.432,2.73,PI,d.media20[1]))
-  // 11F media wall: the cutaway exposes the south back. Keep the original
-  // 44 mm envelope and the north video faces, including the crossfade gap.
-  const case42=(x,y,z,w,d,t,c)=>{box(x,y,z,w,d,t,c).userData.keep26=true}
-  case42(12.66,49.130,.33,5.562,.026,2.842,ink)
-  case42(12.66,49.112,.38,5.462,.010,2.742,brass)
-  for(let j=-1;j<=1;j++)case42(12.66+j*1.794,49.103,.422,1.782,.008,2.658,'#928B7F')
+  box(12.66,49.121,.33,5.562,.044,2.842,ink)
   Q.media=d.media20.length;let last=-1
   C.hooks.push((dt,clock)=>{
    const time=clock/7,k=Math.floor(time)%Q.media
