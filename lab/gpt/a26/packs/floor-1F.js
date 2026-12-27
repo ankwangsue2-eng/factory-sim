@@ -3850,7 +3850,8 @@ vec3 wall24(float room,vec2 uv){
  }
  const dynamicKeys=new Set(['cap','wall','glass','hinge'])
  // 멀리서도 늘 같은 물건: 배율로만, 화면 전체가 한꺼번에, 둥근 면의 각 수만 폰 점(화면 세로 3120점) 1점보다 훨씬 작게 줄임.
- const stepAt=()=>0
+ // 화면에 비친 겉모양 오차가 반 점(기기 점)보다 작은 벌만(index.html Fine45, 광수 12/27 11:45)
+ const ERR45=[0,.004,.012,.04],stepAt=span=>window.Fine45?.level(ERR45,innerHeight/span)||0
  // 화면보다 조금 넓게 담아 두고, 그 안에서 밀고 돌리는 동안에는 아무것도 다시 고르지 않음.
  const held=new T.Matrix4(),wider=new T.Matrix4(),eye26=new T.Vector3()
  let heldSpan=0,heldKey='',doorSeen=-1,doorItems=[]
@@ -3921,7 +3922,7 @@ vec3 wall24(float room,vec2 uv){
    if(doorSeen!==doorStamp)turnDoors()
    return
   }
-  heldKey=whole;zoom=next;Q=window.Lean26?.q||0
+  heldKey=whole;zoom=next;Q=ERR45[zoom]||window.Lean26?.q||0
   const wide=zoom>1?1.16:zoom?1.25:1.35
   heldSpan=flat?h*wide:0
   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)
@@ -3943,7 +3944,7 @@ vec3 wall24(float room,vec2 uv){
  const LIMIT26=window.Warm26?.roomy?900000:350000
  if(!low26)window.Warm26?.add(function*(){
   if(!window.Warm26.roomy||underground)return
-  const at=(z,fn)=>{const a=zoom;zoom=z;try{fn()}finally{zoom=a}}
+  const at=(z,fn)=>{const a=zoom,b=Q;zoom=z;Q=ERR45[z]||window.Lean26?.q||0;try{fn()}finally{zoom=a;Q=b}}
   for(const z of [0]){
    for(const list of [objects,goodsList,site])for(const o of list){
     if(o.v?.campaign||o.tag==='hinge'||o.v?.kind==='drum'||o.tag==='esc'||o.tag==='ceiling'||o.tag==='alarm'||list===goodsList&&shops23.has(o.v.id)||showroom&&o.v?.room?.startsWith('쇼룸 상담'))continue
@@ -3975,7 +3976,7 @@ vec3 wall24(float room,vec2 uv){
  }
  // 한 번만 만들어 그대로 두는 1층. 벽은 로비에선 2층 바닥 밑(5.97)까지, 관 쪽에선 3·4관 바닥 밑(6.72)까지 세우고, 네모 밖으로 나간 면은 잘라 냄.
  function still26(){
-  hWall=6.72;zoom=0
+  hWall=6.72;zoom=0;Q=window.Lean26?.q||0
   const cut=(pts,i,at,sign)=>{   // 한 변으로 자르기(꼭짓점 값 9개를 그대로 나눔)
    const out=[]
    for(let k=0;k<pts.length;k++){

@@ -183,7 +183,7 @@ function forms(T,records,key){
   for(const row of windows42)if(row.live){
    const v=row.v
    const far=row.fine?.[level45]
-   if(far)for(let j=0;j<far.length;j++)idx.array[n++]=v+far[j]
+   if(far&&!(coarse45&&row.ix.length<=far.length))for(let j=0;j<far.length;j++)idx.array[n++]=v+far[j]
    else if(!coarse45&&row.original){
     for(const piece of row.original){
      const src=typeof piece.src==='number'?W.index45(piece.src):piece.src
