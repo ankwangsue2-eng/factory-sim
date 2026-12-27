@@ -1,6 +1,6 @@
 """낮·저녁·밤에 새까만 큰 면이 있나: python3 tools/dark_day.py <나올 폴더> <층…>   (건물을 서·동 두 장으로, 한 장 세로 92 m)
  낮: dark_scan 과 같은 셈에서 원래 까만 색(tools/dark_base.json 의 층마다 색)를 뺀 새 까만 면.
- 저녁·밤: 낮에는 밝은데(75 위) 밤에 까매진(40 아래) 실내 덩어리. 바깥 땅·길은 원래 어두워지니 건물 테두리 안만. 넓이 625점(1.9 ㎡) 이상이면 불합격(끝값 1), 그 칸 사진만 남김."""
+ 저녁·밤: 낮에는 밝은데(75 위) 밤에 까매진(40 아래) 실내 덩어리. 바깥 땅·길·마당 잔디는 원래 어두워지니 건물 테두리 안의 색기 없는 것만. 넓이 625점(1.9 ㎡) 이상이면 불합격(끝값 1), 그 칸 사진만 남김."""
 import sys,os,io,json,numpy as np
 from PIL import Image
 from scipy import ndimage as N
@@ -24,14 +24,14 @@ with sync_playwright() as w:
         p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[C[n-1][0],y,C[n-1][1],0,1.0,92]);p.wait_for_timeout(2500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(400);I[d,n]=Image.open(io.BytesIO(p.screenshot())).convert('RGB')
     for n in S:
       a0=np.asarray(I[0,n]).astype(float);Y0=a0@[.299,.587,.114];R=[]
-      for nm,z,box,col in blobs(a0,625,5):
-        if nm=='까만' and not known(f,col):R.append(('낮',z,box,col))
       m=np.ones(Y0.shape,bool)
       if ring:
         from PIL import ImageDraw
         k=1688/92;q=[(390+(X-C[n-1][0])*k,844+(Z-C[n-1][1])*k*.8415) for X,Z in ring];im=Image.new('1',(780,1688));ImageDraw.Draw(im).polygon(q,fill=1);m=np.asarray(im)
+      for nm,z,box,col in blobs(a0,625,5):
+        if nm=='까만' and not known(f,col) and m[box[2]:box[3],box[0]:box[1]].mean()>.8:R.append(('낮',z,box,col))
       for d in (1,2):
-        a=np.asarray(I[d,n]).astype(float);Y=a@[.299,.587,.114];L,c=N.label(N.binary_opening((Y<40)&(Y0>75)&m,iterations=2))
+        a=np.asarray(I[d,n]).astype(float);Y=a@[.299,.587,.114];L,c=N.label(N.binary_opening((Y<40)&(a.max(2)-a.min(2)<14)&(Y0>75)&m,iterations=2))
         for i,s in enumerate(N.find_objects(L)):
           z=int((L[s]==i+1).sum())
           if z>=625:R.append((('','저녁','밤')[d],z,(s[1].start,s[1].stop,s[0].start,s[0].stop),[int(v) for v in np.median(a[s][L[s]==i+1],0)]))
