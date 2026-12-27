@@ -5093,7 +5093,7 @@ void main(){
  const UP=[0,0],DOWN=[0,0],stats={props:0,calls:0,triangles:0};let n=0,tri=0,px=0,l45=0,E=null,mark=0
  const api={mesh:group,items,passes,slots,uniforms:uni,shaders:[VS,FS],stats,get ready(){return ready},
   // pxm = 1 m 가 화면 몇 점인지, view = 카메라 곱(화면 밖은 안 그림)
-  begin(pxm,view){n=tri=0;px=pxm;l45=globalThis.Fine45?.level(D.err,pxm)||0;   // 화면에 비친 오차가 반 점(기기 점)보다 작은 벌만(index.html Fine45, 12/27)
+  begin(pxm,view){n=tri=0;px=pxm;l45=globalThis.Fine45?.level(D.err,pxm)||0;group.userData.px45=pxm;   // 화면에 비친 오차가 반 점(기기 점)보다 작은 벌만(index.html Fine45, 12/27)
    E=view?.elements||null;for(const p of passes)p.list.length=0;return ready},
   get right(){if(!E)return 0;return Math.atan2(-E[8],E[0])}, // 화면 오른쪽을 보는 각(김을 늘 화면 쪽으로)
   sees(x,y,z,r=.6){if(!E)return true;const w=E[3]*x+E[7]*y+E[11]*z+E[15],m=1+r*(Math.hypot(E[0],E[4],E[8]))/w,q=1+r*(Math.hypot(E[1],E[5],E[9]))/w;return w>0&&Math.abs((E[0]*x+E[4]*y+E[8]*z+E[12])/w)<m&&Math.abs((E[1]*x+E[5]*y+E[9]*z+E[13])/w)<q},
