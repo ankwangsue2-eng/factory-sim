@@ -4340,7 +4340,7 @@ window.ANS_CLOSE195=(()=>{
    #endif
    court4=modelMatrix*court4;vCourt=vec3(court4.x-260.,18.-court4.z,court4.y);`)
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCourt;uniform highp sampler2D courtLine;uniform vec4 open26;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-   if(vCourt.z>open26.x&&vCourt.z<51.4&&(${OPEN26.map(([[a,b,c,d]])=>`vCourt.x>${a.toFixed(2)}&&vCourt.x<${c.toFixed(2)}&&vCourt.y>${b.toFixed(2)}&&vCourt.y<${d.toFixed(2)}`).join('||')}))discard; // 12층 통 공간 아래 11층(ceil12)
+   if(vCourt.z>open26.x&&vCourt.z<51.4&&(${OPEN26.map(([[a,b,c,d]])=>`vCourt.x>${a.toFixed(2)}&&vCourt.x<${c.toFixed(2)}&&vCourt.y>${b.toFixed(2)}&&vCourt.y<${(d+.35).toFixed(2)}`)/* 북쪽 벽 두께까지: 실내 모형의 민 벽이 문짝(3 cm 들어간 자리) 앞을 막았음 */.join('||')}))discard; // 12층 통 공간 아래 11층(ceil12)
    if(open26.y>0.&&vCourt.z>33.9&&vCourt.z<34.68&&distance(vCourt.xy,vec2(40.,69.65))<4.7)discard; // 9층 이상 보기: 8층 하늘 마당 둥근 구멍 밑을 7층 천장판이 회색 타원으로 막던 것(12/27)
    if(vCourt.x>20.6&&vCourt.x<59.4&&vCourt.y>56.&&vCourt.y<62.1){
     float cx=(vCourt.x-20.5)/39.*511.,ci=floor(cx);

@@ -9858,7 +9858,7 @@ function section12(C,level){
      if(hole.length>=3){
       p=[p[0],hole]
       const dark26=new T.ShapeGeometry(new T.Shape(pts(hole)));dark26.rotateX(-a90);dark26.translate(0,h+1.35/* 라운지 쪽 붉은 허리벽이 안으로 비치지 않게 */,0)
-      C.add(new T.Mesh(dark26,C.mtl('#3A3D40')))
+      C.add(new T.Mesh(dark26,C.mtl('#A69A88'))) // 통로 속: 새까만 네모 → 다른 층 승강기 통로 돌색(12/27)
      }
     }
    }
