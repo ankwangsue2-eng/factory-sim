@@ -1,0 +1,635 @@
+{
+"total": 3.518899999999994,
+"marks": [
+[
+"도면 준비",
+0
+],
+[
+"14F 자료 1/21 · floor-14F",
+0
+],
+[
+"14F 자료 2/21 · retail-kit",
+0.06
+],
+[
+"14F 자료 3/21 · retail-upper",
+0.13
+],
+[
+"14F 자료 4/21 · lounge24",
+0.14
+],
+[
+"14F 자료 5/21 · wide28",
+0.16
+],
+[
+"14F 자료 6/21 · tools26",
+0.18
+],
+[
+"14F 자료 7/21 · facility_up",
+0.19
+],
+[
+"14F 자료 8/21 · boards26",
+0.21
+],
+[
+"14F 자료 9/21 · people-14F",
+0.23
+],
+[
+"14F 자료 10/21 · people-family",
+0.25
+],
+[
+"14F 자료 11/21 · people-herd",
+0.26
+],
+[
+"14F 자료 12/21 · wardrobe34",
+0.28
+],
+[
+"14F 자료 13/21 · wardrobe34-catalog",
+0.3
+],
+[
+"14F 자료 14/21 · wardrobe34-plan",
+0.31
+],
+[
+"14F 자료 15/21 · wardrobe34-view",
+0.32
+],
+[
+"14F 자료 16/21 · wardrobe34-W",
+0.34
+],
+[
+"14F 자료 17/21 · wardrobe34-M",
+0.36
+],
+[
+"14F 자료 18/21 · wardrobe34-K",
+0.37
+],
+[
+"14F 자료 19/21 · wardrobe34-collections",
+0.39
+],
+[
+"14F 자료 20/21 · crowdperf34",
+0.41
+],
+[
+"14F 자료 21/21 · restroom33",
+0.42
+],
+[
+"진열과 그림 준비",
+0.8
+],
+[
+"층 모형 조립",
+0.8
+]
+],
+"own": [
+[
+"getProgramInfoLog :0",
+1.43
+],
+[
+"(program) :0",
+0.61
+],
+[
+"(idle) :0",
+0.43
+],
+[
+"texSubImage2D :0",
+0.14
+],
+[
+"Ti index.html:127",
+0.1
+],
+[
+"(garbage collector) :0",
+0.08
+],
+[
+"bufferData :0",
+0.08
+],
+[
+"trim wide28.js:97",
+0.07
+],
+[
+"poly floor-14F.js:163",
+0.05
+],
+[
+"execute index.html:2969",
+0.04
+],
+[
+" :0",
+0.04
+],
+[
+"plateSpan24 commons.js:15256",
+0.04
+],
+[
+"unpack people6.js:4909",
+0.03
+],
+[
+"inside people6.js:5059",
+0.03
+],
+[
+"site17 wide28.js:429",
+0.02
+],
+[
+"append floor-14F.js:1074",
+0.02
+],
+[
+"find commons.js:7662",
+0.02
+],
+[
+"emit commons.js:16962",
+0.02
+],
+[
+"fill people6.js:4480",
+0.02
+]
+],
+"inc": [
+[
+"(root) :0",
+4.09
+],
+[
+" index.html:4206",
+2.04
+],
+[
+"render commons.js:17342",
+2.04
+],
+[
+"Ks.render index.html:127",
+1.77
+],
+[
+" index.html:127",
+1.76
+],
+[
+"zt index.html:127",
+1.68
+],
+[
+"Nt index.html:127",
+1.68
+],
+[
+"Dt index.html:127",
+1.68
+],
+[
+"Ks.renderBufferDirect index.html:127",
+1.68
+],
+[
+"paint commons.js:16332",
+1.57
+],
+[
+"pass wide28.js:556",
+1.54
+],
+[
+"Ut index.html:127",
+1.53
+],
+[
+"acquireProgram index.html:127",
+1.47
+],
+[
+"Ms index.html:127",
+1.47
+],
+[
+"getProgramInfoLog :0",
+1.43
+],
+[
+"site wide28.js:603",
+1.2
+],
+[
+" commons.js:16366",
+1.05
+],
+[
+"paint index.html:1998",
+1.05
+],
+[
+"(program) :0",
+0.61
+],
+[
+"init commons.js:17236",
+0.45
+],
+[
+"paint day33Scene.js:194",
+0.45
+],
+[
+"(idle) :0",
+0.43
+],
+[
+"floor wide28.js:604",
+0.34
+],
+[
+" commons.js:16402",
+0.33
+],
+[
+"section12 commons.js:7733",
+0.29
+],
+[
+"value floor-14F.js:19",
+0.18
+],
+[
+"build floor-14F.js:30",
+0.18
+],
+[
+"paint people6.js:7295",
+0.17
+],
+[
+"life.paint people6.js:7424",
+0.17
+],
+[
+"site17 wide28.js:429",
+0.15
+],
+[
+"Q index.html:127",
+0.14
+],
+[
+"Y index.html:127",
+0.14
+],
+[
+"upload index.html:127",
+0.14
+],
+[
+"Rr index.html:127",
+0.14
+],
+[
+"texSubImage2D :0",
+0.14
+],
+[
+"texSubImage2D index.html:127",
+0.14
+],
+[
+"Ti index.html:127",
+0.1
+],
+[
+"g.eaveClip26 commons.js:16943",
+0.09
+],
+[
+"update index.html:127",
+0.08
+],
+[
+"It index.html:127",
+0.08
+],
+[
+"(garbage collector) :0",
+0.08
+],
+[
+"bufferData :0",
+0.08
+],
+[
+"trim wide28.js:97",
+0.07
+],
+[
+" people6.js:7263",
+0.07
+],
+[
+"simulation people6.js:6012",
+0.07
+],
+[
+"unpack people6.js:1800",
+0.07
+],
+[
+" index.html:2999",
+0.07
+],
+[
+"execute index.html:2969",
+0.06
+],
+[
+"tick index.html:4343",
+0.06
+],
+[
+"finish floor-14F.js:151",
+0.06
+],
+[
+"drawB5 index.html:4327",
+0.06
+],
+[
+"emit commons.js:16962",
+0.05
+],
+[
+"poly floor-14F.js:163",
+0.05
+],
+[
+"plateShader24 commons.js:15326",
+0.05
+],
+[
+" commons.js:15413",
+0.05
+],
+[
+"m.onBeforeCompile commons.js:15024",
+0.05
+],
+[
+" people6.js:2644",
+0.05
+],
+[
+"buildNav people6.js:5067",
+0.04
+],
+[
+"preload people6.js:2647",
+0.04
+],
+[
+"fixed wide28.js:225",
+0.04
+],
+[
+" people6.js:1784",
+0.04
+],
+[
+"blocks31 people6.js:1782",
+0.04
+],
+[
+" people6.js:2651",
+0.04
+],
+[
+"inflate people6.js:2609",
+0.04
+],
+[
+" :0",
+0.04
+],
+[
+"fill people6.js:4918",
+0.04
+],
+[
+"open people6.js:7385",
+0.04
+],
+[
+"go people6.js:7419",
+0.04
+],
+[
+" people6.js:7421",
+0.04
+],
+[
+"plateSpan24 commons.js:15256",
+0.04
+],
+[
+"pack11 commons.js:737",
+0.04
+],
+[
+"unpack people6.js:4909",
+0.03
+],
+[
+"createEngine people6.js:7225",
+0.03
+],
+[
+"box floor-14F.js:185",
+0.03
+],
+[
+"inside facility_up.js:5",
+0.03
+],
+[
+"g.wallJoin26 commons.js:16977",
+0.03
+],
+[
+"staffBatch people6.js:2493",
+0.03
+],
+[
+"createEngine.makeBatch people6.js:7395",
+0.03
+],
+[
+"append floor-14F.js:1074",
+0.03
+],
+[
+"mount facility_up.js:8",
+0.03
+],
+[
+"draw kitchen35.js:2808",
+0.03
+],
+[
+"surfaces wide28.js:356",
+0.03
+],
+[
+"inside people6.js:5059",
+0.03
+],
+[
+"append :0",
+0.02
+],
+[
+"find commons.js:7662",
+0.02
+],
+[
+"sample people-upper.js:1854",
+0.02
+],
+[
+"fill people6.js:4480",
+0.02
+],
+[
+"fit commons.js:7664",
+0.02
+]
+],
+"file": [
+[
+"index.html",
+2.03
+],
+[
+null,
+1.16
+],
+[
+"commons.js",
+0.28
+],
+[
+"people6.js",
+0.23
+],
+[
+"floor-14F.js",
+0.13
+],
+[
+"wide28.js",
+0.12
+]
+],
+"fp": {
+"n": 67,
+"tri": 177479,
+"all": "56c5014fdb432d0e",
+"set": "d4231a56b1e74f0",
+"rows": [
+"8e9f20c05e42d11 Mesh AN’S 14F · 상업층 바닥·빛 지도 251",
+"ca9f257eb2d2d655 Mesh 비탈 지붕 자른 면 26 234",
+"ee384f8cd40642cb Mesh 비탈 지붕 자른 면 26 234",
+"dfd4f56631fb308 Mesh R20 · 바깥벽 채움 214",
+"eaed420aba27ef Mesh  197",
+"720bfa5e89fca9a4 Mesh R20 · 바깥벽 채움 213",
+"b0f502a39261f2f Mesh  198",
+"14c862a85708d62a Mesh 14F · 07 double-slide 331",
+"3e06027e38fbe2a Mesh 14F · 07 double-slide 331",
+"6dc922504fd751c7 Mesh 14F · 07 slide 322",
+"d925cbf6589ffbd3 Mesh 14F · 15 swing 326",
+"49610dcfda9b1422 Mesh 14F · 15 fire 323",
+"5baeeb8147308962 Mesh 14F · 13 double-swing 331",
+"9cfd7f63be2c3bb3 Mesh 14F · 13 double-swing 331",
+"ab34043589f76139 Mesh 14F · 02 double-swing 333",
+"b821fbf6942dfe03 Mesh 14F · 02 double-swing 333",
+"a16921441f559e8 Mesh 14F · 11 slide 326",
+"a28a8ae07fce4264 Mesh 14F · 04 slide 326",
+"3b39877af262bf4a Mesh 14F · 09 swing 327",
+"7fbe38be2293573e Mesh 14F · 05 swing 326",
+"23e5dc19626dfa0d Mesh 14F · SW card 324",
+"807d6dce70defc0c Mesh 14F · SE card 324",
+"24dc6f1ab7918d17 Mesh 14F · 10 slide 326",
+"a6287006a34778f7 Mesh 14F · 03 slide 326",
+"47c5f82141e8b6dd Mesh 14F · PS1 pipe 326",
+"960a4d9711593a2c Mesh 14F · PS2 pipe 326",
+"9c47dc149d089f8d Mesh 14F · PS3 pipe 326",
+"d2d038f3f796fadf Mesh 14F · PS4 pipe 326",
+"9d6ee367edd1777 Mesh 14F · 배식 가림판 271",
+"61d95eabaad8d5cc Mesh 14F · table/2.4000/0.8000/-0.25,0.25 372",
+"f4ec877395f0f9f8 Mesh 14F · chair/0.4400/0.4400/false 369",
+"e88fb44f1f2d4bc3 Mesh 14F · chair/0.4400/0.4400/true 368",
+"96402c3f94fc1028 Mesh 14F · stool/0.3800/0.3800/true 368",
+"d227091ea13566e Mesh 14F · equip/std//true 357",
+"d4f99953b02458d8 Mesh 14F · plant/std// 351",
+"73f964dc6760fa46 Mesh 14F · bench/std// 359",
+"9d6a1ddc617a9641 Mesh 14F · table_r/0.5000/0.5000/ 364",
+"73d3d88b802a88d Mesh 14F · massage/0.7500/1.8500/ 367",
+"ae932f5632218eb7 Mesh 14F · recliner/std// 360",
+"beb32bfd8d0992a5 Mesh 14F · benchL/std// 354",
+"bde93c189dcebbe0 Mesh 14F · stool/0.3600/0.3600/false 367",
+"b626c9a1208acd1b Mesh 14F · equip/std//false 354",
+"1f0a7d41cc544baf Mesh 14F · 실내 328",
+"b3ee2bd6a2383042 Mesh Wide · 설비28 14F 238",
+"e8d51476c598938 Mesh 유도등 26 · 14F 202",
+"4bcf9a1af4278b3d Mesh Wide · Workstations 14F 302",
+"d85c0859d196a578 Mesh 게시판 26 · pic 196",
+"e4d5a09b435830cd Mesh 게시판 26 · box 204",
+"9410466b564e875d Mesh EV · active displays / ESC · signals & decals 228",
+"8e6cde4e268da6c3 Mesh EV · car and shaft / ESC · crossed flights 331",
+"8cb92f8b7dcd738 Mesh EV · car and shaft / ESC · crossed flights 330",
+"65018bbce4166e43 Mesh EV · car and shaft / ESC · crossed flights 330",
+"198bd002ec640dbb Mesh EV · car and shaft / ESC · crossed flights 330",
+"b721fdc4c2d9827 Mesh Wide · EV 298",
+"96358eaba76a5b03 Mesh A25 · 단면 유리 14F · 단부 141",
+"6cc807a8a64b7cb9 Mesh A25 · 단면 유리 14F · 유리 141",
+"fa736a9184b0ac2f Mesh  192",
+"93ef9ee5ebf67ee6 Mesh R11 glass26 274",
+"4072507115bc73f1 Mesh R11 solid 328",
+"97ae54887fc2feb1 Mesh R11 tex#1 304",
+"b49cf385be7516fd Mesh R11 tex#1 302",
+"743b8c29edfe365e Mesh R11 lamp 271",
+"231bde4c9479db2d Mesh R11 tex#1 303",
+"96b0dece9c64ddb0 Mesh 조리도구·위생도구 14F 203",
+"a1d263ffe72a5bd5 Mesh AN’S · 디테일 1224 · 14F · foot 247",
+"6cce98a5a0a9be2f Mesh AN’S · 디테일 1224 · 14F · solid 223",
+"4d70a19c6b38369c Mesh AN’S · 디테일 1224 · 14F · type 252"
+]
+},
+"err": []
+}

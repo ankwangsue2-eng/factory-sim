@@ -1,0 +1,575 @@
+{
+"total": 2.583899999999994,
+"marks": [
+[
+"도면 준비",
+0
+],
+[
+"15F 자료 1/21 · floor-15F",
+0
+],
+[
+"15F 자료 2/21 · retail-kit",
+0.06
+],
+[
+"15F 자료 3/21 · retail-upper",
+0.09
+],
+[
+"15F 자료 4/21 · lounge24",
+0.09
+],
+[
+"15F 자료 5/21 · wide28",
+0.1
+],
+[
+"15F 자료 6/21 · tools26",
+0.13
+],
+[
+"15F 자료 7/21 · facility_up",
+0.14
+],
+[
+"15F 자료 8/21 · boards26",
+0.16
+],
+[
+"15F 자료 9/21 · people-15F",
+0.17
+],
+[
+"15F 자료 10/21 · people-family",
+0.2
+],
+[
+"15F 자료 11/21 · people-herd",
+0.21
+],
+[
+"15F 자료 12/21 · wardrobe34",
+0.22
+],
+[
+"15F 자료 13/21 · wardrobe34-catalog",
+0.25
+],
+[
+"15F 자료 14/21 · wardrobe34-plan",
+0.25
+],
+[
+"15F 자료 15/21 · wardrobe34-view",
+0.27
+],
+[
+"15F 자료 16/21 · wardrobe34-W",
+0.29
+],
+[
+"15F 자료 17/21 · wardrobe34-M",
+0.3
+],
+[
+"15F 자료 18/21 · wardrobe34-K",
+0.32
+],
+[
+"15F 자료 19/21 · wardrobe34-collections",
+0.34
+],
+[
+"15F 자료 20/21 · crowdperf34",
+0.35
+],
+[
+"15F 자료 21/21 · restroom33",
+0.37
+],
+[
+"진열과 그림 준비",
+0.71
+],
+[
+"층 모형 조립",
+0.71
+]
+],
+"own": [
+[
+"getProgramInfoLog :0",
+0.86
+],
+[
+"(program) :0",
+0.61
+],
+[
+"(idle) :0",
+0.33
+],
+[
+"texSubImage2D :0",
+0.2
+],
+[
+"(garbage collector) :0",
+0.08
+],
+[
+" :0",
+0.07
+],
+[
+"trim wide28.js:97",
+0.05
+],
+[
+"poly floor-15F.js:142",
+0.05
+],
+[
+"execute index.html:2969",
+0.04
+],
+[
+"plateSpan24 commons.js:15256",
+0.03
+],
+[
+" people6.js:2428",
+0.03
+],
+[
+"Blob :0",
+0.03
+],
+[
+"unpack people6.js:4909",
+0.03
+],
+[
+"DecompressionStream :0",
+0.02
+],
+[
+"site17 wide28.js:429",
+0.02
+],
+[
+"inside people6.js:5059",
+0.02
+]
+],
+"inc": [
+[
+"(root) :0",
+3.07
+],
+[
+" index.html:4206",
+1.43
+],
+[
+"render commons.js:17342",
+1.41
+],
+[
+"paint commons.js:16332",
+1.23
+],
+[
+"pass wide28.js:556",
+1.19
+],
+[
+"Ks.render index.html:127",
+1.16
+],
+[
+" index.html:127",
+1.16
+],
+[
+"Nt index.html:127",
+1.16
+],
+[
+"Dt index.html:127",
+1.16
+],
+[
+"zt index.html:127",
+1.16
+],
+[
+"Ks.renderBufferDirect index.html:127",
+1.16
+],
+[
+"Ut index.html:127",
+0.95
+],
+[
+"Ms index.html:127",
+0.9
+],
+[
+"acquireProgram index.html:127",
+0.9
+],
+[
+"getProgramInfoLog :0",
+0.86
+],
+[
+"site wide28.js:603",
+0.86
+],
+[
+"paint index.html:1998",
+0.73
+],
+[
+" commons.js:16366",
+0.73
+],
+[
+"(program) :0",
+0.61
+],
+[
+"select21 commons.js:16306",
+0.34
+],
+[
+"floor wide28.js:604",
+0.34
+],
+[
+"(idle) :0",
+0.33
+],
+[
+"renderOffice commons.js:16125",
+0.32
+],
+[
+"init commons.js:17236",
+0.22
+],
+[
+"section12 commons.js:7733",
+0.2
+],
+[
+"upload index.html:127",
+0.2
+],
+[
+"Q index.html:127",
+0.2
+],
+[
+"Y index.html:127",
+0.2
+],
+[
+"Rr index.html:127",
+0.2
+],
+[
+"texSubImage2D :0",
+0.2
+],
+[
+"texSubImage2D index.html:127",
+0.2
+],
+[
+" commons.js:16391",
+0.19
+],
+[
+"bakeClip05 commons.js:16351",
+0.19
+],
+[
+"window.Office26 floor-15F.js:1346",
+0.19
+],
+[
+"cull195 commons.js:16444",
+0.15
+],
+[
+" commons.js:16397",
+0.15
+],
+[
+"paint day33Scene.js:194",
+0.14
+],
+[
+"paint people6.js:7295",
+0.13
+],
+[
+"life.paint people6.js:7424",
+0.13
+],
+[
+"site17 wide28.js:429",
+0.13
+],
+[
+"(garbage collector) :0",
+0.08
+],
+[
+"architecture26 floor-15F.js:265",
+0.07
+],
+[
+" people6.js:7263",
+0.07
+],
+[
+" :0",
+0.07
+],
+[
+"simulation people6.js:6012",
+0.06
+],
+[
+"furnish26 floor-15F.js:594",
+0.06
+],
+[
+"poly floor-15F.js:142",
+0.06
+],
+[
+" floor-15F.js:608",
+0.06
+],
+[
+" index.html:2999",
+0.06
+],
+[
+"execute index.html:2969",
+0.06
+],
+[
+"trim wide28.js:97",
+0.05
+],
+[
+"tick index.html:4343",
+0.05
+],
+[
+" people6.js:2428",
+0.05
+],
+[
+" people6.js:2644",
+0.05
+],
+[
+"fixed wide28.js:225",
+0.05
+],
+[
+"drawB5 index.html:4327",
+0.04
+],
+[
+"plateShader24 commons.js:15326",
+0.04
+],
+[
+" commons.js:15413",
+0.04
+],
+[
+"m.onBeforeCompile commons.js:15024",
+0.04
+],
+[
+"open people6.js:7385",
+0.04
+],
+[
+"go people6.js:7419",
+0.04
+],
+[
+"life.onFloor people6.js:7419",
+0.04
+],
+[
+"B.quad floor-15F.js:164",
+0.04
+],
+[
+"inflate people6.js:2609",
+0.04
+],
+[
+" people6.js:1784",
+0.04
+],
+[
+"blocks31 people6.js:1782",
+0.04
+],
+[
+" people6.js:2651",
+0.04
+],
+[
+"preload people6.js:2647",
+0.04
+],
+[
+"buildNav people6.js:5067",
+0.04
+],
+[
+"createEngine people6.js:7225",
+0.04
+],
+[
+"plateSpan24 commons.js:15256",
+0.03
+],
+[
+"staffBatch people6.js:2493",
+0.03
+],
+[
+"createEngine.makeBatch people6.js:7395",
+0.03
+],
+[
+"fill people6.js:4918",
+0.03
+],
+[
+"unpack people6.js:1800",
+0.03
+],
+[
+"Blob :0",
+0.03
+],
+[
+"traverse index.html:127",
+0.03
+],
+[
+"unpack people6.js:4909",
+0.03
+],
+[
+"floor season34.js:583",
+0.02
+],
+[
+" season34.js:302",
+0.02
+],
+[
+"apply season34.js:301",
+0.02
+],
+[
+"DecompressionStream :0",
+0.02
+],
+[
+"herdBatch people6.js:2409",
+0.02
+],
+[
+"inside people6.js:5059",
+0.02
+]
+],
+"file": [
+[
+"index.html",
+1.28
+],
+[
+null,
+1.09
+],
+[
+"people6.js",
+0.22
+],
+[
+"commons.js",
+0.15
+],
+[
+"floor-15F.js",
+0.12
+],
+[
+"wide28.js",
+0.11
+],
+[
+"plaza.js",
+0.02
+]
+],
+"fp": {
+"n": 31,
+"tri": 168507,
+"all": "fea61dad23ee5521",
+"set": "24323e417420aac6",
+"rows": [
+"4c04483c60feb71a Mesh 비탈 지붕 자른 면 26 235",
+"299823713d6c814 Mesh 비탈 지붕 자른 면 26 235",
+"431d161e9159e0a5 Mesh 15F · 마감 · cube 351",
+"2854ff63fc63821e Mesh 15F · 마감 · faces 326",
+"c3b851a35b0d6327 Mesh 15F · 마감 · pane 319",
+"8f4648355651f5ad Mesh 15F · 마감 · AO 315",
+"fb65208b2f924e92 Mesh 15F · 천장 · cube 348",
+"180494844710d964 Mesh 15F · 천장 · faces 328",
+"1933953ea7c34386 Mesh 15F · 근경 · cube 353",
+"67d0dfbd7339df33 Mesh 15F · 근경 · AO 320",
+"9d84b9fc2013c38d Mesh 15F · 근경 · faces 333",
+"a3118c00cffadc8f Mesh 15F · 근경 · pane 309",
+"e76d842442d7c7f9 Mesh Wide · 설비28 15F 234",
+"1d53d0a87b3e5f3a Mesh 유도등 26 · 15F 200",
+"80c8aa1c8b2794b5 Mesh Wide · Workstations 15F 299",
+"72b31542845facd2 Mesh 게시판 26 · pic 198",
+"e28a465436449411 Mesh EV · active displays / ESC · signals & decals 228",
+"a05351bf5ff636fd Mesh EV · car and shaft / ESC · crossed flights 331",
+"7ab25b838b1c7891 Mesh EV · car and shaft / ESC · crossed flights 330",
+"6b7833fe44d7c152 Mesh EV · car and shaft / ESC · crossed flights 330",
+"b902cac91089d185 Mesh EV · car and shaft / ESC · crossed flights 330",
+"969eeecf7aa91aa2 Mesh Wide · EV 299",
+"8808cad1ffeb9152 Mesh R11 solid 324",
+"a346f23f98a404c3 Mesh R11 tex#1 304",
+"cae2eb1466f05cc Mesh R11 wc193.solid 317",
+"7b300189848aa187 Mesh R11 wc193.tex#1 300",
+"b7e0e52fed05c54d Mesh R11 lamp 270",
+"eae40588d5fba3c6 Mesh R11 tex#1 304",
+"f47cabc2c264951 Mesh AN’S · 디테일 1224 · 15F · foot 249",
+"9e2943074fc1dd28 Mesh AN’S · 디테일 1224 · 15F · solid 223",
+"630d6cbc7ca93757 Mesh AN’S · 디테일 1224 · 15F · type 251"
+]
+},
+"err": []
+}
