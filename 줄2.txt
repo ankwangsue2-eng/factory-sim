@@ -1,0 +1,5 @@
+바깥 34.0 []
+B1 18.7 초 {'s': None, 'heap': 934, 'fail': None} 오류 0 []
+6F 17.5 초 {'s': None, 'heap': 852, 'fail': None} 오류 0 []
+B2 14.1 초 {'s': '1,533,576 △  ·  116 calls', 'heap': 543, 'fail': None} 오류 0 []
+2F 11.1 초 {'s': None, 'heap': 791, 'fail': None} 오류 0 []
