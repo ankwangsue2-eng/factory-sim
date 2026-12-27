@@ -1,2 +1,2 @@
-python3 tools/wheel_check.py 7F,17F,9F,3F,12F 40
-python3 tools/big_guard_test.py 1F; python3 tools/cells_look.py out 1,3,4,9 7F 1F 2F
+python3 tools/crowd_look.py 7F,1F,2F,9F
+python3 tools/crowd_look.py B1,6F,4F,14F,16F
