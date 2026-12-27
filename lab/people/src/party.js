@@ -222,9 +222,9 @@ function createParty29(f,count,make,seed,kids=false){
        const X=a.x+i*.29*u,Y=a.y+i*.29*v
        if(!surface(X,Y,.342))break
      }
-     if(f.landing7?.(a.x+(i-1)*.29*u,a.y+(i-1)*.29*v))continue
      if(i<=5)continue // 1.4 m 도 안 되는 짧은 걸음은 안 고름(30 cm 씩 옮겨 서며 한자리에 30초 넘게 있던 것). 갈 데가 없으면 아래에서 길을 찾아 나감
      let cost=.29*(i-1)+1.2*cos(q-angle)+.67*random()-1.5*packed(a.x+(i-1)*.29*u,a.y+(i-1)*.29*v,g)
+     if(f.landing7?.(a.x+(i-1)*.29*u,a.y+(i-1)*.29*v))cost-=4
      if(cost>score){score=cost;x=a.x+(i-1)*.29*u;y=a.y+(i-1)*.29*v;target=null}
    }
    if(!isFinite(score)){if(away(g))return;x=a.x-s;y=a.y-c}
@@ -301,7 +301,7 @@ function createParty29(f,count,make,seed,kids=false){
    if(g.waiting){
      if(frame-g.waiting<11)watch(a,last,'wait')
      else{drift(a,last.x,last.y,.86,.78);a.look29=last;a.intent29='wait';g.until=0}
-   }else if(g.rest>frame+3&&(frame+g.id)%8===0&&(packed(a.x,a.y,g)>2||f.landing7?.(a.x,a.y))){g.rest=0;g.until=0// 쉬는데 둘레가 붐비면 자리를 옮김
+   }else if(g.rest>frame+3&&(frame+g.id)%8===0&&frame>(g.shift7||0)&&(packed(a.x,a.y,g)>2||f.landing7?.(a.x,a.y))){g.shift7=frame+200;g.rest=0;g.until=0;if(!away(g))plan(g);return// 쉬는데 둘레가 붐비면 자리를 옮김
    }else if(g.rest>frame&&a.evade29<=frame){
      a.way29=a.need29=null;a.jam29=0
      if(g.rest-frame>31)watch(a,last,'pause')
