@@ -1167,7 +1167,7 @@ function furnish26(B,objs){
      }
      // 게이트 양옆 막이(낮은 유리 0.9 m): 도면 #145·146 자리. 게이트 바깥면에서 벽까지 막아 돌아서 못 들어감.
      for(let l of signs){
-       const u0=l*(W/2+.004),u1=l*(W/2+1.05),um=(u0+u1)/2,len=Math.abs(u1-u0);
+       const u0=l*(W/2+.004),u1=l*1.95,um=(u0+u1)/2,len=Math.abs(u1-u0);
        quad(p(u0,0,.07),p(u1,0,.07),p(u1,0,.87),p(u0,0,.87),'glass','#A9C6CE');
        b(um,0,.885,len,.034,.034,'M24',alloy);
        b(um,0,.045,len,.034,.05,'M24',steel);
@@ -1176,10 +1176,10 @@ function furnish26(B,objs){
    }
    if(kind==='partition'){
      if(leaf){
-       // Both lane centres follow gate #51. 744 mm between adjacent housings.
-       // Folding leaves project 71 mm at most when parked, leaving 602 mm free.
+       // 고정 유리 끝은 유지. 접힌 날개와 경첩을 양쪽 새 기둥까지 같이 옮긴다.
+       const shift=(gate[2]-gate[0]>2)?.15:0
        for(let q of signs){
-         const at=(t,z)=>p(q*(.36-.052*t),-.155+.326*t,z);
+         const at=(t,z)=>p(q*(.36+shift-.052*t),-.155+.326*t,z);
          const A=at(0,.237),B=at(.91,.237),C=at(.91,h),D=at(0,h),
                E=at(1,.268),F=at(1,h-.031);
          quad(A,B,C,D,'glass',col);
@@ -1192,10 +1192,10 @@ function furnish26(B,objs){
            edge(.91,.237,.244,'#7BAAB5');
            edge(1,.658,.686,'#E0F1F2');
            edge(1,.632,.64,'#E0F1F2');
-           b(q*.308,.171,.5685,.014,.014,h-.298,null,'#80BCC0');
-           if(fine)b(q*.31,.178,.569,.004,.003,h-.301,null,'#CAE8E9');
-           for(let z of [.305,.834])b(q*.36,-.155,z,.024,.049,.075,'M24',alloy);
-           b(q*.36,-.155,.568,.015,.018,.642,'M24','#758489');
+           b(q*(.308+shift),.171,.5685,.014,.014,h-.298,null,'#80BCC0');
+           if(fine)b(q*(.31+shift),.178,.569,.004,.003,h-.301,null,'#CAE8E9');
+           for(let z of [.305,.834])b(q*(.36+shift),-.155,z,.024,.049,.075,'M24',alloy);
+           b(q*(.36+shift),-.155,.568,.015,.018,.642,'M24','#758489');
          }
        }
      }else{
