@@ -1273,6 +1273,27 @@ function stopReels12(C){
  C.warmFilm?.v.pause()
 }
 function oTilt12(s){return s.o.quaternion}
+// 화면이 내는 빛의 색(16×9 평균). 그림을 되읽는 일은 그래픽이 밀린 일을 다 끝낼 때까지 화면 고리를 세움(1층, 12/27)
+// → 멈춘 그림은 바뀔 때 한 번만, 영상은 0.2초 칸마다 한 번만 일꾼에게 시키고 다음 바퀴부터는 적어 둔 값을 씀. 새 값이 올 때까지(한두 장)는 앞 색 그대로
+const lights46=new Map();let eye46,ask46=0;const wait46=new Map()
+function sum46(ctx,im){ctx.drawImage(im,0,0,16,9);const p=ctx.getImageData(0,0,16,9).data;let r=0,g=0,b=0;for(let i=0;i<p.length;i+=4){r+=p[i];g+=p[i+1];b+=p[i+2]}return [r,g,b]}
+function light46(s,on){
+ const v=s.video,key=on?s.loaded+'/'+Math.round(v.currentTime*5):s.name+'/'+s.frame,had=lights46.get(key)
+ if(had)return s.light46=had
+ if(eye46===undefined){
+  eye46=null
+  try{if(typeof OffscreenCanvas==='function'&&typeof createImageBitmap==='function'){
+   const url=URL.createObjectURL(new Blob(["const c=new OffscreenCanvas(16,9).getContext('2d',{willReadFrequently:true}),f="+sum46+";onmessage=e=>{const [n,im]=e.data;let q=null;try{q=f(c,im)}catch{}im.close();postMessage([n,q])}"],{type:'text/javascript'}))
+   eye46=new Worker(url);URL.revokeObjectURL(url)
+   eye46.onmessage=({data:[n,q]})=>{const k=wait46.get(n);wait46.delete(n);if(k&&q){if(lights46.size>4000)lights46.clear();lights46.set(k.key,q);if((k.s.at46||0)<n){k.s.at46=n;k.s.light46=q}}}
+   eye46.onerror=()=>{eye46=null;wait46.clear()}
+  }}catch{eye46=null}
+ }
+ if(!eye46||!s.light46&&!on){const q=sum46(s.ctx,on?v:s.paper.canvas);lights46.set(key,q);return s.light46=q}
+ let asked=false;for(const k of wait46.values())if(k.key===key)asked=true
+ if(!asked&&wait46.size<3){const n=++ask46;wait46.set(n,{key,s});createImageBitmap(on?v:s.paper.canvas).then(im=>eye46?eye46.postMessage([n,im],[im]):im.close()).catch(()=>wait46.delete(n))}
+ return s.light46
+}
 function project11(C,camera,center,t,stopped,active){
  const f=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
  const minutes=time12(t),eye=camera.getWorldDirection(new V()),waiting=[]
@@ -1324,10 +1345,8 @@ function project11(C,camera,center,t,stopped,active){
   if(!shining){s.glow.intensity=0;continue}
   if(t>=s.last&&t-s.last<.2)continue
   s.last=t
-  const a=s.ctx;a.drawImage(on?s.video:s.paper.canvas,0,0,16,9)
-  let pix=a.getImageData(0,0,16,9).data,r=0,g=0,b=0
-  for(let i=0;i<pix.length;i+=4){r+=pix[i];g+=pix[i+1];b+=pix[i+2]}
-  let d=255*144,l=(r*.2126+g*.7152+b*.0722)/d
+  const got=light46(s,on);if(!got)continue
+  const [r,g,b]=got;let d=255*144,l=(r*.2126+g*.7152+b*.0722)/d
   s.glow.color.setRGB(r/d,g/d,b/d);s.glow.intensity=s.hall?.6+l*1.4:.4+.5*l
   if(s.cone)s.cone.material.color.copy(s.glow.color).addScalar(.15)
  }

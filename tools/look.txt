@@ -1,4 +1,2 @@
-python3 tools/car_fine.py out 0 2; python3 tools/car_low.py out B3 B5
-python3 tools/car_fine.py out 1 2
-python3 tools/out_seen.py out car 2F 17F
-python3 tools/out_seen.py out car 3F 14F
+AB=1 CPU=4 python3 tools/frame_prof.py out 7F 1F
+AB=1 CPU=4 python3 tools/frame_prof.py out B1 외부 14F
