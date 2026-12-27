@@ -300,6 +300,7 @@ function createParty29(f,count,make,seed,kids=false){
    if(g.waiting){
      if(frame-g.waiting<11)watch(a,last,'wait')
      else{drift(a,last.x,last.y,.86,.78);a.look29=last;a.intent29='wait';g.until=0}
+   }else if(g.rest>frame+3&&(frame+g.id)%8===0&&packed(a.x,a.y,g)>3){g.rest=0;g.until=0// 쉬는데 둘레가 붐비면 자리를 옮김
    }else if(g.rest>frame&&a.evade29<=frame){
      a.way29=a.need29=null;a.jam29=0
      if(g.rest-frame>31)watch(a,last,'pause')
