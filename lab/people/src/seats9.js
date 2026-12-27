@@ -63,7 +63,7 @@ function planner9(nav,chairs,others=[],stand=[]){
   // 의자 앞에 설 자리: 식탁 쪽으로 가장 붙은 데
   let front=null;for(let v=.42;v>=-.3;v-=.03)if(open(qu,v)){front=v;break}
   if(front==null)return null
-  const R=SEAT9.body,home=flood([],null,0),pre=(()=>{const L=[];for(let i=0;i<W*W;i++)if(hypot(U(i),V(i))<1.75&&free(i)&&gap(U(i),V(i),[0,0,0],w,d)>=R&&exit(i))L.push([i,0]);return flood(L,[0,0,0],R,1.4)})()
+  const R=SEAT9.body,home=flood([],null,0),pre=(()=>{const L=[];for(let i=0;i<W*W;i++)if(hypot(U(i),V(i))<1.75&&free(i)&&gap(U(i),V(i),[0,0,0],w,d)>=.262/* 자기 의자에서도 걸을 만큼 떨어진 데서 끝남(14층 2·9번) */&&exit(i))L.push([i,0]);return flood(L,[0,0,0],R,1.4)})()
   const hold=kind===2?.02:-d/2+.03,grip=(p,x)=>{const cc=cos(p[2]),ss=sin(p[2]);return [p[0]+cc*x+ss*(-d/2+.03),p[1]-ss*x+cc*(-d/2+.03)]}
   let best=null
   for(const D of deep?[.4,.33,.45,.5,.56,.62,.7,.78,.88]:[.45,.6,.8]){
@@ -71,7 +71,7 @@ function planner9(nav,chairs,others=[],stand=[]){
    for(const yaw of deep?[0,.35,-.35,.7,-.7]:[0,.5,-.5])for(const side of yaw?[-Math.sign(yaw)*.08]:[0,.12,-.12]){
     const pose=[side,-D,yaw];if(!fits(pose)||!fits([side*.5,-D*.5,yaw*.5]))continue
     const v0=min(front,.3),dS=max(.10,d/2+.105-v0);if(dS>D+.02)continue
-    if([.35,.7,1].some(t=>{const [x,z]=at(qu,v0+(qv-dS-v0)*t);return !nav.free(x,z,.175,j)}))continue // 뺀 의자에 엉덩이를 내릴 자리(16층 170번: 뒤 물건에 몸이 닿던 것)
+    if([.35,.7,1].some(t=>{const [x,z]=at(qu,v0+(qv-dS-v0)*t);return !nav.free(x,z,.175,j)||fixed.some(o=>hypot(o[0]-x,o[1]-z)<.545)/* 바로 뒤에 늘 선 직원(16층 45번) */}))continue // 뺀 의자에 엉덩이를 내릴 자리(16층 170번: 뒤 물건에 몸이 닿던 것)
     const i0=cell(qu,v0),near=[i0,...DI.map(k=>i0+k)].filter(k=>k>=0&&k<W*W&&free(k)).map(k=>[k,hypot(U(k)-qu,V(k)-v0)])
     const F=flood(near,pose,R-.02,2.6);if(!near.length)continue
     for(let i=0;i<W*W;i++){if(!(F.D[i]<2.4))continue
@@ -155,7 +155,7 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
  const face=(a,w,k=1)=>{const o=arc(w-a.a);a.a+=clamp(o,-TURN6*k,TURN6*k);return abs(arc(w-a.a))}
  // 그 자리로 가면 너무 가까워지는 사람. 가장 가까운 한 사람만 보면, 그 사람에게서 멀어지면서 둘째 사람에게 붙는 걸음을 놓침(16층: 둘이 48 cm 로 굳어 겹침이 쌓이던 것) → 둘레 모두 봄
  function tooNear(a,n,x,z,sitR,upR){const h=n.bin(x,z);for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const L=n.bins[j];if(L)for(const o of L){if(o===a||o.master===a||o.ghost&&!o.cart7&&o.state==='chair')continue
-   const d=hypot(o.x-x,o.y-z);if(d<(o.chair>=0?sitR:upR)&&d<hypot(o.x-a.x,o.y-a.y)-1e-6)return o}}return null}
+   const d=hypot(o.x-x,o.y-z);if(d<(o.chair>=0?o.seat9?max(sitR,.5):sitR:upR)&&d<hypot(o.x-a.x,o.y-a.y)-1e-6)return o}}return null}
  // 한 걸음 디딤. 남이 앞에 있으면 기다림
  function put(s,x,z,ask=true){const a=s.a,n=s.f.nav;if(ask){if(tooNear(a,n,x,z,.4998,.54)){s.wait+=STEP;stat.wait++;stat.longest=max(stat.longest,s.wait);return false}}s.wait=0;a.x=x;a.y=z;n.insert(a);return true}
  function walk(s,L,last=null){const a=s.a,to=L[s.i];if(!to)return true
