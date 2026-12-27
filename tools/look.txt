@@ -1,2 +1,5 @@
-mkdir -p out; python3 tools/leak_check.py | tee out/leak.txt
-mkdir -p out; python3 tools/home_check.py | tee out/home.txt
+python3 tools/scene_sheet.py 2F 11
+python3 tools/scene_sheet.py 3F 11
+python3 tools/scene_sheet.py 4F 11
+python3 tools/scene_sheet.py 6F 11
+python3 tools/scene_sheet.py 12F 11
