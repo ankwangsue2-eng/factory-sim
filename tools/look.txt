@@ -1,3 +1,3 @@
+mkdir -p out; BASE=36aedd68b python3 tools/same_view.py x --pre && python3 tools/aud_look.py out/전 a26pre
+mkdir -p out; python3 tools/aud_look.py out/후 a26
 python3 tools/hop_look.py out OUT 7F 1F 5F B1 OUT
-python3 tools/hop_look.py out 6F 14F B2 16F 3F OUT
-MS=700 python3 tools/lost_look.py out 7F:open B1:twice
