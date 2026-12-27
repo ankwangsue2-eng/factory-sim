@@ -51,7 +51,7 @@ module.exports=function(A26){
  // 앉는 자리: 그리는 목록 그대로. [도면 x, y, 앉아 보는 쪽(도면), 폭, 깊이, 앉는 높이, 이름, 등받이가 있어 옆으로 앉나]
  const chairs=[],sit=(x,y,u,v,w,d,h,label)=>chairs.push({x:260+x,z:18-y,a:Math.atan2(u,-v),w,d,h,label})
  for(const [x,y] of D.duo)for(const s of [1,-1])sit(x,y+.829*s,0,-s,.50,.50,.455,'쉼터 2인 탁자 의자')
- for(const [x,y] of D.nook){for(const s of [-1,1])sit(x+.50,y+.35*s,-1,0,.70,.56,.395,'쉼터 낮은 소파');for(const s of [-1,1])sit(x-.524,y+.617*s,1,0,.56,.56,.377,'쉼터 둥근 의자')}
+ for(const [x,y] of D.nook){for(const s of [-1,1])sit(x+.50,y+.35*s,-1,0,.70,.56,.395,'쉼터 낮은 소파');for(const s of [-1,1])sit(x-.524,y+.767*s,1,0,.56,.56,.377,'쉼터 둥근 의자')}
  for(const [l,u] of [[D.armE,1],[D.armW,-1]])for(const [x,y] of l)sit(x,y,u,0,.70,.80,.38,'쉼터 자두색 라운지 의자')
  for(const [x,y] of D.bistro)for(const [u,v] of [[1,0],[0,1],[-1,0],[0,-1]])sit(x+.829*u,y+.829*v,-u,-v,.50,.50,.455,'하늘 마당 비스트로 의자')
  // 의자 자리는 엔진이 임자 있는 물건으로 따로 막음(앉는 사람만 들어감)
