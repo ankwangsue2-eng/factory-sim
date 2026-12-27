@@ -5064,7 +5064,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
  function game(key){if(V||!all.some(q=>q.live))return V;/* 지하 1층·1층은 attach 가 맡음: 여기서 빈 것을 만들면 문짝 그림이 안 붙음 */const B=globalThis.B5,C=B?.C;if(!C?.doors||B.level!==key)return null
   const unit=C['unit'+parseInt(key)],list=[];for(const q of all){if(!q.live)continue;if(q.kind==='card'){if(unit?.leaves?.has?.(q.live))list.push({q,v:0,set:v=>unit.setDoor(q.live,v)});continue}
    const d=C.doors.find(d=>d.id===q.live)||C.autoWC193?.find(d=>d.id===q.live);if(d)list.push({q,v:0,d,own:d.portal195,set:v=>d.setOpen(v)});if(d?.portal195)d.portal195=false}
-  let at=0,late=false;V={stats:{calls:0,triangles:0},list,shows:q=>{const o=list.find(o=>o.q===q);return o?+(o.v>.02):-1},update(){let ch=false;for(const o of list){const v=o.q.kind==='card'?max(...o.q.th)/(Math.PI/2):o.q.v;if(abs(v-o.v)>.002||v===0&&o.v!==0){o.v=v;o.set(v);ch=true}}if(!ch&&!late)return;const t=performance.now();late=true;if(t-at>60){at=t;late=false;B.resize?.()}},
+  let at=0,late=false;V={stats:{calls:0,triangles:0},list,shows:q=>{const o=list.find(o=>o.q===q);return o?+(o.v>.02):-1},update(){let ch=false;for(const o of list){const v=o.q.kind==='card'?max(...o.q.th)/(Math.PI/2):o.q.v;if(abs(v-o.v)>.002||v===0&&o.v!==0){o.v=v;o.set(v);ch=true}}if(!ch&&!late)return;const t=performance.now();late=true;if(t-at>60){at=t;late=false;(B.inner46||B.resize)?.()}},
    dispose(){for(const o of list){try{o.set(0)}catch(e){}if(o.d&&o.own)o.d.portal195=true}V=null}}
   return V}
  return {game,hold,tick,frame,finished,arrive,retry,attach,all,open,stat,moving,hands:H,get view(){return V}}

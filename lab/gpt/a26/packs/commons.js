@@ -16335,8 +16335,20 @@ function stillCache46(W,rig){
   looks.set(m,q=[h,film]);return q
  }
  function solid(m){return !m.transparent&&m.depthWrite&&m.depthTest&&m.colorWrite&&!m.stencilWrite&&m.blending===T.NormalBlending}
- const lamps=[];let lamps0=[]
+ const lamps=[],meshes46=[],spotted=[];let lamps0=[]
  const rows=[],free=[] // rows = [물건, 지문, 구울 수 있나], free = 늘 매 장 그릴 것(선·점·표지, 딸린 물건이 있는 것)
+ // 거리가 있는 등(영화 화면 빛처럼 깜박이는 것)은 그 거리 안에 걸친 물건에만 듦. 빛을 받는 재질만 봄
+ const lit=m=>m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshToonMaterial||m.isShaderMaterial&&m.lights
+ const spans=new WeakMap(),ball=new T.Sphere(),M4=new T.Matrix4()
+ function near(o,q){
+  const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere()
+  if(o.isInstancedMesh){
+   let s=spans.get(o);const v=o.instanceMatrix.version
+   if(!s||s.v!==v||s.n!==o.count){const b=new T.Box3(),c=new T.Vector3();for(let i=0;i<o.count;i++){M4.fromArray(o.instanceMatrix.array,i*16);ball.copy(g.boundingSphere).applyMatrix4(M4);b.expandByPoint(c.copy(ball.center).addScalar(ball.radius)).expandByPoint(c.copy(ball.center).subScalar(ball.radius))}spans.set(o,s={v,n:o.count,s:b.getBoundingSphere(new T.Sphere())})}
+   ball.copy(s.s)
+  }else ball.copy(g.boundingSphere)
+  ball.applyMatrix4(o.matrixWorld);return !(ball.center.distanceTo(q.at)>ball.radius+q.far+2.5) // 앞벽은 셰이더가 2.4 m까지 낮춤
+ }
  function print(o){
   const g=o.geometry,r=g.drawRange;let h=many(mix(mix(23,o.renderOrder),g.id),o.matrixWorld.elements),ok=!o.isSkinnedMesh&&!o.isBatchedMesh&&!o.morphTargetInfluences?.length&&!o.userData.isAnimated&&!o.name.startsWith('EV ·')&&o.onBeforeRender===NOOP&&o.onAfterRender===NOOP2
   h=mix(mix(h,r.start),Math.min(r.count,1e9));if(g.index)h=mix(mix(h,g.index.version),g.index.count)
@@ -16344,19 +16356,20 @@ function stillCache46(W,rig){
   if(o.isInstancedMesh)h=mix(mix(mix(h,o.count),o.instanceMatrix.version),o.instanceColor?.version||0)
   if(g.isInstancedBufferGeometry)h=mix(h,Math.min(g.instanceCount,1e9))
   if(g.groups.length)for(const q of g.groups)h=mix(mix(mix(h,q.start),q.count),q.materialIndex)
-  for(const m of Array.isArray(o.material)?o.material:[o.material]){const [v,f]=look(m);h=Math.imul(h^v,16777619);if(f||!solid(m))ok=false}
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){const [v,f]=look(m);h=Math.imul(h^v,16777619);if(f||!solid(m))ok=false;if(spotted.length&&lit(m))for(const q of spotted)if(near(o,q))h=Math.imul(h^q.h,16777619)}
   return [o,h,ok]
  }
  function walk(o){
   if(!o.visible)return
-  if(o.isLight){let h=many(mix(mix(lamp,o.id),o.intensity),o.matrixWorld.elements);h=value(h,o.color);if(o.groundColor)h=value(h,o.groundColor);if(o.distance!==undefined)h=mix(h,o.distance);lamp=h;lamps.push((o.name||o.type)+' '+o.intensity.toFixed(3))}
-  if(o.isMesh){if(o.children.length){free.push(o);return}rows.push(print(o));return}
+  if(o.isLight){const own=o.distance>0&&(o.isSpotLight||o.isPointLight)&&!o.castShadow;let h=many(mix(mix(own?9:lamp,o.id),o.intensity),o.matrixWorld.elements);h=value(h,o.color);if(o.groundColor)h=value(h,o.groundColor);if(o.target)h=many(h,o.target.matrixWorld.elements);if(o.distance!==undefined)h=mix(h,o.distance);if(own){if(o.intensity)spotted.push({h,far:o.distance,at:new T.Vector3().setFromMatrixPosition(o.matrixWorld)});return}lamp=h;lamps.push((o.name||o.type)+' '+o.intensity.toFixed(3))}
+  if(o.isMesh){if(o.children.length){free.push(o);return}meshes46.push(o);return}
   if(o.isLine||o.isPoints||o.isSprite){free.push(o);return}
   for(const c of o.children)walk(c)
  }
  function scan(inner){
-  rows.length=free.length=0;looks.clear();lamp=5;lamps.length=0;inner.updateMatrixWorld();rig.updateMatrixWorld()
+  rows.length=free.length=meshes46.length=spotted.length=0;looks.clear();lamp=5;lamps.length=0;inner.updateMatrixWorld();rig.updateMatrixWorld()
   walk(inner);for(const c of W.children)if(c.isLight||c===rig)walk(c)
+  for(const o of meshes46)rows.push(print(o))
   if(W.environment)lamp=value(lamp,W.environment);lamp=mix(lamp,R.toneMappingExposure);if(W.fog)lamp=value(value(lamp,W.fog.color),W.fog.far)
  }
  function without(list,fn){const off=[];for(const o of list)if(o.visible){o.visible=false;off.push(o)}try{return fn()}finally{for(const o of off)o.visible=true}}
@@ -17828,7 +17841,7 @@ function createCinema(level){
   const cart46=!!globalThis.Cart34?.stage(C,level);if(cart46)soft46=true // 수레가 다니는 동안: 문은 층 안에 있으므로 바깥은 그대로 둠
   const climate40=globalThis.Season40?.changed(C)
   let refresh=climate40||changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
-  Still46.cause=climate40?'철':changedWalls?'벽 높이':waiting?'깨움':'불빛·층 모드'
+  Still46.cause=climate40?'철':changedWalls?'벽 높이':waiting?'깨움':refresh?'불빛·층 모드':''
   const softly=soft46;if(softly&&(C.photoExterior||result.referenceKey))refresh=true
   soft46=false
   if(climate40||waiting||softly||lastView!==[day,result.high,result.lid].join()){
