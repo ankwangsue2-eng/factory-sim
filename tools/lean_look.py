@@ -18,9 +18,10 @@ with sync_playwright() as w:
   for f in sys.argv[2:]:
     spots=held=None;pic={};r={}
     for d in ('a26pre','a26'):
-      p=b.new_page(viewport={'width':390,'height':760},device_scale_factor=float(os.environ.get('DPR','2')));p.set_default_timeout(400000);errs=[];p.on('pageerror',lambda e:errs.append(str(e)[:200]))
+      p=b.new_page(viewport={'width':390,'height':760},device_scale_factor=float(os.environ.get('DPR','2')));p.set_default_timeout(400000);errs=[];p.on('pageerror',lambda e:errs.append((str(e)+' '+str(getattr(e,'stack','')))[:700]))
       p.goto(f'http://127.0.0.1:{port}/{"a26" if FINE else d}/index.html?people=1&at=780&seed=7'+('&fine45=0' if FINE and d=='a26pre' else '')+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(3000)
       p.evaluate('()=>{if(window.Day33)Day33.paused=true}');t=time.time();ok=p.evaluate('async k=>!!(await enterFloor(k))',f);sec=round(time.time()-t,1);p.wait_for_timeout(9000)
+      print('   여는 동안 맞닿은 면 떼기(FLUSH26) [상자, 옮긴 면, ms]',p.evaluate('()=>JSON.stringify(globalThis.FLUSH26?.log??null)'),flush=True)
       T=p.evaluate(TRI);r[d]={'초':sec,'열림':ok,'세모':T['sum'],'상태줄':T['status'],'사람':T['people'],'오류':errs,'이름':T['rows'][:60]};print(f,d,{k:r[d][k] for k in ('초','열림','세모','상태줄','사람','오류')},flush=True)
       for x in T['rows'][:14]:print('   ',x[1],x[2],x[0],flush=True)
       if spots is None:spots=p.evaluate(SPOT,os.environ.get('MESH','individual merchandise|stock|진열')+('|^$' if f=='1F' else ''));print('   진열',spots['names'][:8],spots['r'],flush=True)

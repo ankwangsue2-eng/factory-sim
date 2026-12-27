@@ -1,2 +1,2 @@
 DPR=3 FINE=1 python3 tools/lean_look.py out 7F
-FINE=1 python3 tools/lean_look.py out 5F; BASE=a60333c6b~1 python3 tools/same_view.py x --pre; TAG=전_ DIR=a26pre Q='&fine45=0' python3 tools/load_time.py out 5F; TAG=후_ python3 tools/load_time.py out 5F 7F B1
+FINE=1 python3 tools/lean_look.py out 5F; python3 tools/tri_names.py out B1 1F
