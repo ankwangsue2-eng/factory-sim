@@ -2807,6 +2807,18 @@ lifts18.guard=function(C,path,h,H=1.14){
 // lamps are bound to the motion records, not to a guessed camera direction.
 lifts18.label1910=['주차장','주차장','주차장','발렛 라운지','식품관','명품 · 화장품','해외 명품','여성 패션','영패션','남성 · 스포츠','아동 · 완구','식당가','리빙','가전 · 테크','서점 · 취미','하늘 미술관','하늘 미술관','문화홀','직원 시설','사무실','전망 레스토랑','VIP 라운지']
 lifts18.directory1910=['주차장','주차장','주차장','발렛 · 주차장','식품관 · 푸드홀','명품 · 화장품 · 쇼룸','명품 · 시계 · 주얼리','여성 · 슈즈 · 핸드백','캐주얼 · 영패션','남성 · 골프 · 스포츠','아동 · 완구 · 패밀리','식당가 · 하늘 마당','가구 · 침구 · 주방','가전 · 테크','서점 · 취미 · 반려동물','하늘 미술관 · 카페 · 아트숍','하늘 미술관 위층','문화홀 · 문화센터','직원 식당 · 휴게실','사무실','전망 레스토랑','VIP · 전망 레스토랑']
+if(globalThis.ANSsign40){
+ // 아래 번호는 B5부터 시작하는 승강기 정류장 표의 순서다.
+ const dir=lifts18.directory1910, short=lifts18.label1910
+ dir[5]='명품·화장품·쇼룸·영화관'
+ dir[8]='캐주얼 · 영패션 · 란제리'
+ dir[10]='아동·완구·가족 휴게실'
+ dir[11]='식당가 · 하늘 정원'
+ dir[12]='가구·침구·주방·하늘 마당'
+ dir[20]='전망 레스토랑 · 카페 · 바'
+ dir[21]='VIP 라운지 · 샴페인 바'
+ short[12]='리빙 · 하늘 마당'
+}
 // Keep the real terrazzo/paving over both existing landings. Only the void
 // under the moving flights is cut out. Authoring coordinates, y points north.
 lifts18.cut1910=function(item){
