@@ -6781,6 +6781,28 @@ function terrace195A(C){
    quad([[x,y,.058],[u,v,.058],[u,v,1.16],[x,y,1.16]],'glass')
   }
  },rimGlass)
+ // Twelve raised ribs, with a sagging cloth pocket and a bound hem between each pair.
+ // Reuse the terrace material and the same vertices in all views.
+ function canopy42(quad,rod,pot,R,top,edge,hub){
+  const peak=[0,0,top],mid=[],rim=[],hem=[],fold=[0,.63,1,.63]
+  for(let j=0;j<48;j++){
+   const a=j*PI/24,x=R*cos(a),y=R*sin(a),drop=fold[j%4],z=edge-.054*drop
+   mid.push([x*.427,y*.427,top-(top-edge)*.31-.024*drop])
+   rim.push([x,y,z])
+   hem.push([x,y,z-.032])
+  }
+  const light=[.99,.82,.75,.93]
+  for(let j=0;j<48;j++){
+   const k=(j+1)%48,s=light[j%4]*(.96+.04*cos((j+.5)*PI/24))
+   quad([peak,mid[j],mid[k]],'shade',s)
+   quad([mid[j],rim[j],rim[k],mid[k]],'shade',.96*s)
+   quad([rim[j],hem[j],hem[k],rim[k]],'shade',.72*s)
+   if(j%4===0){
+    rod(0,0,hub,...rim[j],pot ? .012 : .011,'trim')
+    if(pot)pot(rim[j][0],rim[j][1],edge-.013,.019,.031,'trim',5)
+   }
+  }
+ }
  // One instanced lounge prototype. The sofa looks to the north.
  function island({near,box,pot,rod,quad},arms=true,shade=1.5){
   box(0,0,0,2,2,.009,'rim');if(near)box(0,0,.009,1.919,1.919,.005,'rug')
@@ -6816,22 +6838,7 @@ function terrace195A(C){
    pot(.16,.26,.57,.065,.098,'#F4EFEA',8,.047);pot(.16,.26,.668,.046,.012,'trim')
   }
   if(!shade)return
-  const n=near?24:12
-  function canvas(a,k){
-   const r=k===0?0:k===1?.427*shade:shade,t=2*PI*a/n
-   const z=[2.56,2.425,2.125][k]-(near&&a%2?.021*k:0)
-   return [cos(t)*r,sin(t)*r,z]
-  }
-  for(let k=0;k<n;k++){
-   const shade=1+.027*cos(k*PI)
-   const top=canvas(k,0),v=canvas(k,2),w=canvas(k+1,2)
-   if(near){
-    quad([top,canvas(k,1),canvas(k+1,1)],'shade',shade)
-    quad([canvas(k,1),v,w,canvas(k+1,1)],'shade',shade)
-    quad([v,[v[0],v[1],v[2]-.04],[w[0],w[1],w[2]-.04],w],'shade',.89)
-    if(k%2===0)rod(0,0,2.424,...v,.011,'trim')
-   }else quad([top,v,w],'shade')
-  }
+  canopy42(quad,rod,null,shade,2.56,2.125,2.424)
  }
  attach('전망 라운지 · 3섬',data.islands,island)
  attach('양측 화단 · 8개',data.planters,({box,leaf,near,quad})=>{
@@ -7081,12 +7088,7 @@ function terrace195A(C){
    box(0,0,0,.6,.6,.108,'stone')
    pot(0,0,.108,.11,.567,'frame',8,.064)
    pot(0,0,.74,.028,1.855,'trim',9)
-   for(let j=0;j<12;j++){
-    const v=j*PI/6,w=v+PI/6
-    const p=[R*cos(v),R*sin(v),2.1],q=[R*cos(w),R*sin(w),2.1]
-    quad([[0,0,2.59],p,q],'shade',1+.03*cos(j*PI))
-    if(near){rod(0,0,2.53,...p,.012,'trim');pot(p[0],p[1],2.087,.019,.031,'trim',5)}
-   }
+   canopy42(quad,rod,pot,R,2.59,2.1,2.53)
    pot(.2,.154,.74,.064,.049,'trim',8)
    rod(.2,.154,.785,.2,.154,.946,.014,'frame')
    pot(.2,.154,.946,.065,.094,'#F4EFEA',9,.045)
@@ -7800,9 +7802,12 @@ function section12(C,level){
   ?cores.filter(([k,,,ring])=>['ev','stair','vest','shaft'].includes(k)&&ring.some(p=>p[1]>65))
    .map(([,,,ring])=>bounds(ring)):[]
  const coreWall41=(x,y)=>north41.some(([l,b,r,t])=>x>=l-.18&&x<=r+.18&&y>=b-.18&&y<=t+.18)
+ // Six long returns at the north toilets and gallery café fall outside the shaft boxes.
+ const returns42=f===11?[29.3,67.6]:[9,12.4,67.6,71]
  function markWall18(x,y,a,outer=false,len=0){
   const group=C.groups.slice,start=group.children.length,tag={x,y,a,outer}
-  if(coreWall41(x,y))tag.north41=true
+  const side42=north41.length&&!outer&&len>6&&y>68&&y<73&&abs(cos(a))<.001&&returns42.some(u=>abs(x-u)<.075)
+  if(coreWall41(x,y)||side42)tag.north41=true
   if(!outer){
    // Two sides may have rooms. Pick the smaller as in the parking model.
    const samples=[at(x,y,a,0,.21),at(x,y,a,0,-.21)]
@@ -15911,6 +15916,30 @@ function roofs195(C){
  }
  geo.computeBoundingSphere()
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,fog:false})
+ // Only the broad horizontal infill on the two wings. The sloped roof,
+ // its trim and joints, the underlay and all of 8F retain their materials.
+ if(finish41&&selected>=9&&selected<=12){
+  m.customProgramCacheKey=()=> 'wing-stone42'
+  m.onBeforeCompile=sh=>{
+   sh.uniforms.topY42={value:outlines[selected-8].h-.042}
+   sh.vertexShader='uniform float topY42;varying vec3 stone42;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    stone42=vec3(position.xz,abs(position.y-topY42)<.001&&normal.y>.999?1.:0.);
+   `)
+   sh.fragmentShader='varying vec3 stone42;\n'+sh.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    if(stone42.z>.99){
+     vec2 p=stone42.xy;
+     vec2 u=p/vec2(1.6,.8);
+     u.x+=.5*mod(floor(u.y),2.);
+     float tone42=fract(dot(floor(u),vec2(.38197,.75488)));
+     float band42=p.y*6.3+p.x*1.4+1.2*sin(p.x*2.1+p.y*.75)+tone42*4.;
+     float vein42=smoothstep(.74,1.,cos(band42+.32*sin(3.1*band42)));
+     diffuseColor.rgb*=.91+.12*tone42-.09*vein42;
+    }
+   `)
+  }
+ }
  const o=new T.Mesh(geo,m);o.name='R19.8 · sloping eaves and links'
  o.position.copy(building.root.position)
  S.add(o)

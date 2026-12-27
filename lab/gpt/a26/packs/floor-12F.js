@@ -3,6 +3,12 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
    The shared gallery owns the artwork, provenance, treads and ticket desks.
    Install just once, independent of the order of late loading and re-entry. */
 ;(function(win){
+ // Hang the two transfer signs on the wall lines off the door axes. Keep
+ // their full 2.60 m clearance, but clear the seated and passing sightlines.
+ for(const [id,r] of win.sectionFloors12[11].unit12.items){
+  if(r.kind!=='hang'||(id!==196&&id!==197))continue
+  r.box=id===196?[29.39,61.70,29.51,63.30]:[50.49,61.70,50.61,63.30]
+ }
  const catalog=win.Unit20??={};
  catalog[12]={hide:[[70.2,51.3,1],[69.4,53.6,1],[69.4,56.4,1],[68,58,1],[9.665,61.3],[29.665,68.2],[50.335,68.2]],draw:build};
  if(!catalog.hook){
