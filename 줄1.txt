@@ -1,0 +1,94 @@
+10F {"층높이": 44.050000000000004, "물체": 270, "장면": 2, "esc24": null}
+   에스컬서 가운데 277 -20.5
+         > EV · ESC 10F > ESC · well lining and reversible guides -5.17
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights -5.21
+         >  > 실내 바닥 -13.53
+         >  > Ground • west road • plinth -44.10
+         >  > Plinth shadow -48.73
+   에스컬서 왼줄 276.1 -20.5
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights 0.85
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights 0.57
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -3.36
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights -3.41
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -3.44
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -3.63
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights -3.63
+         > EV · ESC 10F > ESC · well lining and reversible guides -5.17
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights -5.21
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -7.63
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -7.65
+   에스컬서 오른줄 277.9 -20.5
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights 1.76
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights 1.49
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -2.43
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights -2.46
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -2.53
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -2.71
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights -2.71
+         > EV · ESC 10F > ESC · well lining and reversible guides -5.17
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights -5.21
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -6.73
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -6.91
+   에스컬동 왼줄 322.1 -20.5
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights 1.76
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights 1.49
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -2.43
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights -2.46
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -2.53
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -2.71
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights -2.71
+         > EV · ESC 10F > ESC · well lining and reversible guides -5.17
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         > EV · ESC 10F > EV · car and shaft / ESC · crossed flights -5.21
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -6.73
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -6.91
+9F {"층높이": 39.85, "물체": 267, "장면": 2, "esc24": null}
+   에스컬서 가운데 277 -20.5
+         > EV · ESC 9F > ESC · well lining and reversible guides -5.17
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights -5.21
+         >  > 실내 바닥 -9.33
+         >  > Ground • west road • plinth -39.90
+         >  > Plinth shadow -44.52
+   에스컬서 왼줄 276.1 -20.5
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights 0.84
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights 0.57
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights -3.37
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -3.43
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -3.45
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -3.63
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights -3.63
+         > EV · ESC 9F > ESC · well lining and reversible guides -5.17
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights -5.21
+        R20 · 실제 실내 >  > 실내 7F · 가까이 -7.83
+         >  > 실내 바닥 -9.33
+   에스컬서 오른줄 277.9 -20.5
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights 1.77
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights 1.49
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights -2.50
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -2.53
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -2.71
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights -2.71
+         > EV · ESC 9F > ESC · well lining and reversible guides -5.17
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights -5.21
+         >  > 실내 바닥 -9.33
+         >  > Ground • west road • plinth -39.90
+         >  > Plinth shadow -44.52
+   에스컬동 왼줄 322.1 -20.5
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights 1.77
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights 1.49
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights -2.50
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -2.53
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -2.71
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights -2.71
+         > EV · ESC 9F > ESC · well lining and reversible guides -5.17
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         > EV · ESC 9F > EV · car and shaft / ESC · crossed flights -5.21
+         >  > 실내 바닥 -9.33
+         >  > Ground • west road • plinth -39.90
+         >  > Plinth shadow -44.52
