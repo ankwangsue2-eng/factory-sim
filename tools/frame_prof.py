@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """한 장 그리는 데 드는 계산 시간: python3 tools/frame_prof.py <나올 폴더> <층|외부…>   (PORT·Q='&a=1'·SEC=12·H=가까이 폭 m)
-그리기 명령(drawElements 등)만 빈 것으로 바꿔 놓고 화면 고리를 그대로 돌림 → 그래픽카드가 아무리 빨라도 걸리는 시간. 함수별(혼자·부른 것까지), 그래픽 명령 부르는 시간과 계산 시간을 나눔, 버퍼·그림에 올린 양과 누구 것인지, 쓰레기 만든 양."""
+그리기·지우기 명령(drawElements·clear 등)만 빈 것으로 바꿔 놓고 화면 고리를 그대로 돌림 → 그래픽카드가 아무리 빨라도 걸리는 시간. 함수별(혼자·부른 것까지), 그래픽 명령 부르는 시간과 계산 시간을 나눔, 버퍼·그림에 올린 양과 누구 것인지, 쓰레기 만든 양."""
 import sys,os,json,collections
 from playwright.sync_api import sync_playwright
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');SEC=float(os.environ.get('SEC','12'));res={}
-STUB='''()=>{const G=WebGL2RenderingContext.prototype;window.__real={};for(const n of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced']){__real[n]=G[n];G[n]=function(){}}
+STUB='''()=>{const G=WebGL2RenderingContext.prototype;window.__real={};for(const n of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','clear','clearBufferfv','clearBufferfi','blitFramebuffer','generateMipmap']){__real[n]=G[n];G[n]=function(){}}
  // 화면 고리 한 번의 시간
  window.__fr=[];const Q=window.requestAnimationFrame;window.requestAnimationFrame=f=>Q(t=>{const a=performance.now();f(t);const d=performance.now()-a;if(f.name==='tick')__fr.push([a,d])})}'''
 COUNT='''async sec=>{const G=WebGL2RenderingContext.prototype,S={},old={};for(const n of Object.getOwnPropertyNames(G)){const d=Object.getOwnPropertyDescriptor(G,n);if(typeof d.value!=='function')continue;const f=old[n]=d.value;G[n]=function(...a){const s=S[n]??=[0,0];s[0]++;if(n==='bufferSubData')s[1]+=a[4]?a[4]*a[2].BYTES_PER_ELEMENT:a[2]?.byteLength||0;else if(n==='bufferData')s[1]+=a[1]?.byteLength||0;else if(n==='texSubImage2D'&&a.length>8)s[1]+=a[4]*a[5]*4*(a[7]===5126?4:1);else if(n==='texImage2D'&&a.length>8)s[1]+=a[3]*a[4]*4*(a[7]===5126?4:1);return f.apply(this,a)}}
@@ -43,7 +43,8 @@ with sync_playwright() as w:
     p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&at=780&seed=7'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
     WGL=set(p.evaluate('Object.getOwnPropertyNames(WebGL2RenderingContext.prototype)'))
     if f!='외부':p.evaluate('async k=>!!(await enterFloor(k))',f)
-    p.wait_for_timeout(3000);p.evaluate(STUB);p.wait_for_timeout(15000)
+    p.wait_for_timeout(3000);p.evaluate(STUB);p.wait_for_timeout(8000)
+    p.evaluate('async()=>{for(let i=0;i<120&&(window.FloorPerf37?.stats?.pending||Mesh45.waiting);i++)await new Promise(r=>setTimeout(r,250))}')   # 가려진 것 빼기·벌 만들기가 끝난 뒤부터 잼
     if os.environ.get('H'):p.evaluate('h=>{const q=readPose();finishInertia();armed=false;view=-2;q[5]=h;setPose(q);dirty=true}',float(os.environ['H']));p.wait_for_timeout(5000)
     c=p.context.new_cdp_session(p);c.send('Profiler.enable');c.send('Profiler.setSamplingInterval',{'interval':200})
     a=p.evaluate('__fr.length');c.send('Profiler.start');p.wait_for_timeout(int(SEC*1000));P=c.send('Profiler.stop')['profile'];fr=p.evaluate('a=>__fr.slice(a)',a)
