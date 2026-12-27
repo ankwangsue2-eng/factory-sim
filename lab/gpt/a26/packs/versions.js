@@ -290,6 +290,8 @@ globalThis.PACKV={
 "inside-10F.webp":"41160008",
 "inside-11F-art.webp":"844c0e8e",
 "inside-11F-far.bin":"679a4d26",
+"inside-11F-open.bin":"78584ddb",
+"inside-11F-open.webp":"ab79f765",
 "inside-11F.bin":"b2d40bbe",
 "inside-11F.webp":"a062d539",
 "inside-14F-art.webp":"8aca22ce",
