@@ -6852,8 +6852,9 @@ function terrace195A(C){
     for(const y of [-.9,-.263])box(.54*s,y,.014,.078,.078,.078,'frame')
    }
   }
+  // 12/27 장부 38: 소파 앞끝(-0.175)과 돌 탁자 사이 4 cm, 둥근 의자는 탁자 모서리와 5 cm 겹쳐 앉은 사람 다리가 탁자·서로와 겹쳤음 → 탁자를 지름 0.4 m 로 줄여 소파에서 0.45 m 떼고(가운데 y 0.475), 둥근 의자는 0.15 m 씩 바깥으로. 파라솔 기둥·등도 새 탁자 위로
   for(const s of [-1,1]){
-   const x=.617*s,y=.524
+   const x=.767*s,y=.524
    pot(x,y,.014,.259,.212,'frame',10,.318)
    pot(x,y,.226,.37,.151,'fabric',12)
    const n=near?8:4
@@ -6863,16 +6864,17 @@ function terrace195A(C){
     if(near)box(x+s*.344*cos(a),y+.344*sin(a),.686,.057,.827/n,.014,'#DBCEB3',s*a)
    }
   }
-  box(0,.168,.014,.6,.6,.118,'stone')
-  pot(0,.120,.132,.135,.192,'frame',9,.115)
-  pot(0,.120,.324,.30,.056,'stone',16)
-  if(shade)pot(0,0,.38,.025,2.22,'trim',7)
+  pot(0,.475,.014,.16,.03,'stone',12)
+  pot(0,.475,.044,.06,.28,'frame',9)
+  pot(0,.475,.324,.20,.056,'stone',16)
+  if(shade)pot(0,.475,.38,.025,2.22,'trim',7)
   if(near){
-   pot(.16,.26,.38,.064,.034,'trim');pot(.16,.26,.414,.033,.156,'frame')
-   pot(.16,.26,.57,.065,.098,'#F4EFEA',8,.047);pot(.16,.26,.668,.046,.012,'trim')
+   pot(.09,.56,.38,.064,.034,'trim');pot(.09,.56,.414,.033,.156,'frame')
+   pot(.09,.56,.57,.065,.098,'#F4EFEA',8,.047);pot(.09,.56,.668,.046,.012,'trim')
   }
   if(!shade)return
-  canopy42(quad,rod,null,shade,2.56,2.125,2.424)
+  // 파라솔 갓도 기둥(새 탁자 가운데)을 따라 0.475 m 같이 옮김
+  canopy42((p,...r)=>quad(p.map(([x,y,h])=>[x,y+.475,h]),...r),(x,y,h,X,Y,H,...r)=>rod(x,y+.475,h,X,Y+.475,H,...r),null,shade,2.56,2.125,2.424)
  }
  attach('전망 라운지 · 3섬',data.islands,island)
  attach('양측 화단 · 8개',data.planters,({box,leaf,near,quad})=>{
@@ -6912,8 +6914,8 @@ function terrace195A(C){
  for(let s of [-1,1]){
   for(let i=0;i<2;i++)wheel.push([40+s*(11.1+1.224*i),53.01])
   // Mobile buddy chairs flank the level wheelchair approach.
-  // 12/27 장부 30: 남쪽 의자(y 52.44)가 난간(y 52.065)에서 0.17 m 라 8~11층 보기에서 난간에 겹쳐 보였음 → 0.28 m 안쪽(난간에서 0.45 m)
-  buddy.push([40+s*13.3,52.72],[40+s*13.3,53.6])
+  // 12/27 장부 30: 남쪽 의자(y 52.44)가 난간(y 52.065)에서 0.17 m 라 8~11층 보기에서 난간에 겹쳐 보였음. 0.45 m 로 떼어도 비스듬한 화면에서는 1.2 m 난간 손잡이 줄이 의자 위로 겹침(court-17) → 난간에서 0.7 m 넘게
+  buddy.push([40+s*13.3,52.98],[40+s*13.3,53.62])
  }
  const bistro=[[26,59.6],[29.5,59.6],[50.5,59.6],[54,59.6]]
  // 12/27: 물 마시는 곳·분리수거함이 휜 유리를 1.2 m 뚫고 나가 있어 남쪽으로 1.3 m, 그 자리의 소화기함은 0.85 m 남쪽으로(양쪽 같이)
@@ -7348,9 +7350,9 @@ const outdoorLight={value:0}
   }
   for(let i=-3;i<=3;i++)pot(40+2.05*i,76.57,-.493,.076,.011,'#FFD6A5',10)
   for(let [x,y] of bistro)pot(x+.2,y+.154,.948,.067,.091,'#FFE2B8',9,.046)
-  for(let [x,y] of data.islands)pot(x+.16,y+.26,.569,.068,.098,'#FFE2B8',9,.049)
+  for(let [x,y] of data.islands)pot(x+.09,y+.56,.569,.068,.098,'#FFE2B8',9,.049)
   for(let [x,y] of duo)pot(x+.2,y+.154,capH+.948,.067,.091,'#FFE2B8',9,.046)
-  for(let [x,y] of nook)pot(x-.26,y+.16,capH+.569,.068,.098,'#FFE2B8',9,.049)
+  for(let [x,y] of nook)pot(x-.56,y+.09,capH+.569,.068,.098,'#FFE2B8',9,.049)
   for(const [x,y,h] of lanterns)box(x,y,h+.062,.25,.25,.328,'#FFB46B')
   for(const [x,y,H,u,v,L] of lights){
    pot(x,y,H+.514,.071,.048,'#FFB46B',8)
