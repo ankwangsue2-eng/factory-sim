@@ -1,0 +1,51 @@
+1F 칸 2 310 410 층높이 0.95
+     284.82,0.31,-54.47 | EV · ESC 1F>EV · car and shaft / ESC · crossed flights | MeshLambertMaterial | #ffffff |  i#4c555c |  | 1 | 0,0,1
+     284.82,0.11,-54.6 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     284.82,0.1,-54.6 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     284.82,0.02,-54.65 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,1,0
+     284.82,0,-54.67 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     284.82,0,-54.67 | EV · ESC 1F>EV · car and shaft / ESC · crossed flights | MeshLambertMaterial | #ffffff |  i#101114 |  | 1 | 0,1,0
+1F 칸 2 310 560 층높이 0.95
+     284.82,0.02,-49.79 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,1,0
+     284.82,-0.34,-50.03 | >Ground • west road • plinth | MeshLambertMaterial* | #ffffff | 0.227,0.347,0.122 | 256x256 ? | 1 | 0,1,0
+     284.82,-1.73,-50.92 | EV · ESC 1F>EV · car and shaft / ESC · crossed flights | MeshLambertMaterial | #ffffff |  i#4c555c |  | 1 | 0,0,1
+     284.82,-1.9,-51.03 | EV · ESC 1F>EV · car and shaft / ESC · crossed flights | MeshLambertMaterial | #ffffff |  i#101114 |  | 1 | 0,0,1
+     284.82,-2.09,-51.15 | EV · ESC 1F>EV · car and shaft / ESC · crossed flights | MeshLambertMaterial | #ffffff |  i#101114 |  | 1 | 0,0,1
+     284.82,-2.38,-51.33 | EV · ESC 1F>EV · car and shaft / ESC · crossed flights | MeshLambertMaterial | #ffffff |  i#4c555c |  | 1 | 0,0,1
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/px_who.py", line 20, in <module>
+    for r in p.evaluate(JS,[q[1:] for q in P if q[0]==n]):print(f,'칸',n,r[0],r[1],'층높이',round(y,2));[print('    ',x) for x in r[2:]]
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 17106, in evaluate
+    self._sync(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of undefined (reading 'count')
+    at R.renderBufferDirect (eval at evaluate (:377:30), <anonymous>:1:227)
+    at R.renderBufferDirect (packs/floorperf37.js:484:93)
+    at zt (http://127.0.0.1:8977/a26/index.html?people=1:168:396671)
+    at Nt (http://127.0.0.1:8977/a26/index.html?people=1:168:396284)
+    at Dt (http://127.0.0.1:8977/a26/index.html?people=1:168:395929)
+    at Ks.render (http://127.0.0.1:8977/a26/index.html?people=1:168:400463)
+    at R.render (packs/floorperf37.js:468:49)
+    at Object.paint (http://127.0.0.1:8977/a26/packs/season38.js?v=354748db:198:12)
+    at Object.paint (http://127.0.0.1:8977/a26/index.html?people=1:2197:52)
+    at packs/commons.js:16720:81
