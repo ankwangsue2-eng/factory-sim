@@ -1792,7 +1792,9 @@ function createPose(){
    rig(a,time,out,i)
    if(a.carry6?.some(q=>q.how==='hand'&&q.side<0))a.draw.tote=!all6(a)
    if(a.bed36)globalThis.Outfit36?.bedPose(a,out,i*ROW)
-   const up=GROUND6+(a.lift6||0);if(up)for(let k=i*ROW+7,e=k+ROW;k<e;k+=12)out[k]+=up
+   // 바닥 높이: 그 사람이 자기 바닥(a.ground6)을 들고 있으면 그것을 씀. GROUND6 는 묶음 전체가 같이 쓰는 값이라(People6Kit.setup 을 부르는 곳이 여럿) 다른 쪽이 바꾸면 그만큼 뜨거나 가라앉음
+   //  12/27 장부 20: 영화관·마당 사람(cinema6)이 0 으로 맞춰 두고 높이를 통째로 lift6 에 넣었는데, 뒤이어 그 층 매장 사람이 GROUND6 를 층 바닥으로 바꿔 7층 마당 사람 전부가 30.5 m 떠 그려짐
+   const up=(a.ground6??GROUND6)+(a.lift6||0);if(up)for(let k=i*ROW+7,e=k+ROW;k<e;k+=12)out[k]+=up
    a.act=a.walk>.3?'walk':ACTS[a.pose]||'idle'
    if(!styles)return
    const o=20*i,data=a.look,w=a.draw
