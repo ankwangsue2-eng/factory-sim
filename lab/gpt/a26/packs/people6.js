@@ -6411,7 +6411,8 @@ function seated9(a){
 }
 // 의자 자리에 있을 때만 앉은 자세, 아니면 무조건 선 자세(손님·직원·가족 모두). 고친 횟수는 a.f.air9 에 세어 시험에서 0 이어야 함
 function stand9(a){
- if(!(a.sit4>.02)||seated9(a))return false
+ // 대본대로 막 앉기 시작하거나 거의 다 일어난 때(12 % 까지, 엉덩이 몇 cm)는 아직 의자 앞에 선 몸이라 그대로 둠: 여기서 0 으로 고치면 오히려 몸이 튐(14층 11번)
+ if(!(a.sit4>(a.seat9?.12:.02))||seated9(a))return false
  a.sit4=0;a.fold5=a.free5=a.back5=a.exit5=0;a.lift5=false;if(a.pose===11)a.pose=10;if(a.f)a.f.air9=(a.f.air9||0)+1
  return true
 }
@@ -6465,7 +6466,7 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
  function walk(s,L,last=null){const a=s.a,to=L[s.i];if(!to)return true
   // 나가는 길에 누가 막고 섰는데 여기서도 걷는 길로 나갈 수 있으면 대본을 끝내고 돌아서 감
   if(s.wait>1.5&&s.list[s.n]==='erp'&&s.f.nav.free(a.x,a.y,.272,-1)&&s.f.nav.nearest(a.x,a.y,1.25)>=0){s.n=s.list.length;return false}
- const d=hypot(to[0]-a.x,to[1]-a.y);if(s.wait>1.5&&d<.13&&s.i===L.length-1&&s.list[s.n]==='og'){s.wait=0;return true}
+ const d=hypot(to[0]-a.x,to[1]-a.y);if(s.wait>1.5&&d<.13&&s.i===L.length-1&&s.list[s.n]==='og'&&s.f.nav.free(a.x,a.y,.262,-1)&&s.f.nav.nearest(a.x,a.y,1.25)>=0){s.wait=0;return true}
   if(d<.004){s.i++;return s.i>=L.length}
   const w=atan2(to[0]-a.x,to[1]-a.y),off=arc(w-a.a),end=s.i===L.length-1,short=d<.10&&abs(off)>1.2;if(!short){a.a+=clamp(off,-TURN6,TURN6)}
   const lag=a.seen6?headStep6(max(0,abs(arc(w-a.ra))-.75)+TURN6):1,h=min(d,short?.028:min(a.speed,.92)*STEP*min(headStep6(off),lag)*(end?max(.35,min(1,d/.22)):1))
