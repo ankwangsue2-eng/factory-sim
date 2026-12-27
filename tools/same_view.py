@@ -11,7 +11,7 @@ if not os.path.isdir('lab/gpt/a26pre'):
     if not f.strip():continue
     st,path=f.split('\t')[0],f.split('\t')[-1];dst=path.replace('lab/gpt/a26/','lab/gpt/a26pre/',1)
     if st=='A':os.remove(dst)
-    else:open(dst,'wb').write(subprocess.run(['git','show',base+':'+path],capture_output=True,check=True).stdout)
+    else:os.makedirs(os.path.dirname(dst),exist_ok=True);open(dst,'wb').write(subprocess.run(['git','show',base+':'+path],capture_output=True,check=True).stdout)
     print('전 판으로 되돌린 파일',st,path,flush=True)
 if '--pre' in sys.argv:sys.exit(0)  # 전 판 폴더(a26pre)만 만들고 끝
 def shot(b,folder,f):
