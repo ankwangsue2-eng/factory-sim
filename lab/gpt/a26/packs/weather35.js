@@ -236,14 +236,26 @@ function ink(T,S,name){
   }
   at+=u.n
  }
+ // 날씨만 그대로면 늘 똑같은 것(문 앞 매트·우산꽂이·다리)은 처음 만든 점을 베껴 씀(12/27). 이름(key)에 모양을 바꾸는 값을 모두 넣을 것
+ let row46='',last46='',skip46=0
+ function keep(key,draw){
+  if(G.ANS_BAKE46===false)return draw()
+  let u=stamps.get(key);row46+=key+'|'
+  if(!u){const start=at;draw();if(stamps.size>240)stamps.clear();stamps.set(key,{p:pos.slice(start*3,at*3),c:colors.slice(start*3,at*3),n:at-start});return}
+  while(at+u.n>cap)grow()
+  pos.set(u.p,at*3);colors.set(u.c,at*3);at+=u.n
+ }
+ // 여기까지 지난 장과 같은 것을 같은 차례로 놓았으면 그 앞은 견주지도 올리지도 않음
+ function settled(){skip46=row46&&row46===last46?at*3:0;last46=row46}
  function begin(j,output){
+  row46='';skip46=0
   const key=j+'_'+output
-  if(lighting!==key){lighting=key;stamps.clear()}
+  if(lighting!==key){lighting=key;stamps.clear();last46=''}
   linear=output===T.sRGBEncoding;scale=linear?[1,.75,.44][j]||1:[1,.91,.76][j]||1;at=0}
  // 매 장 새로 만들지만 거의 그대로라, 지난번에 올린 것과 달라진 토막만 올림
  let sentP,sentC,sentG
  function send(attr,now,old,n){
-  let a=0,b=n;while(a<b&&now[a]===old[a])a++;while(b>a&&now[b-1]===old[b-1])b--
+  let a=skip46,b=n;while(a<b&&now[a]===old[a])a++;while(b>a&&now[b-1]===old[b-1])b--
   if(a===b)return
   for(let i=a;i<b;i++)old[i]=now[i]
   const r=attr.updateRange;if(attr.wait46){if(r.count<0)return /* 온 것이 아직 안 올라감 */;const e=Math.max(b,r.offset+r.count);a=Math.min(a,r.offset);b=e} // 아직 안 올라간 토막이 있으면 합침
@@ -258,7 +270,7 @@ function ink(T,S,name){
   }
   return at/3
  }
- return {begin,end,tri,quad,rod,box,patch,stored,dispose(){stamps.clear();if(mesh){mesh.removeFromParent();geometry.dispose()}mat.dispose()}}
+ return {begin,end,keep,settled,tri,quad,rod,box,patch,stored,dispose(){stamps.clear();if(mesh){mesh.removeFromParent();geometry.dispose()}mat.dispose()}}
 }
 // Right hand 11, left hand 14. Keep shoulder origins, measured bone lengths,
 // original elbow pole side and grip convention of staff6. Matrices are 3x4.

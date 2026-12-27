@@ -11,6 +11,7 @@ UP='''async([n,dt])=>{const G=WebGL2RenderingContext.prototype;let b=0,t=0,tri=0
  G.bufferSubData=function(...a){b+=a[4]?a[4]*a[2].BYTES_PER_ELEMENT:a[2]?.byteLength||0;return f.apply(this,a)};G.texSubImage2D=function(...a){if(a.length>8)t+=a[4]*a[5]*4*(a[7]===5126?4:1);return x.apply(this,a)}
  for(const [m,i] of [['drawElements',1],['drawArrays',2],['drawElementsInstanced',1],['drawArraysInstanced',2]]){o[m]=G[m];G[m]=function(...a){k++;tri+=a[i]/3*(m.endsWith('Instanced')?a[a.length-1]:1);return o[m].apply(this,a)}}
  for(let i=0;i<n;i++)(lower?drawB5:draw)(dt);G.bufferSubData=f;G.texSubImage2D=x;for(const m in o)G[m]=o[m];return [b/n/1e6,t/n/1e6,tri/n/1e6,k/n].map(v=>+v.toFixed(2))}'''
+BAD=[]
 def main():
  with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':E('CHROME_EXE')} if E('CHROME_EXE') else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--no-proxy-server','--disable-background-networking'])
@@ -34,6 +35,7 @@ def main():
  def tot(i):
   n=M[i];n['t']=S[i]+sum(tot(c) for c in n.get('children',[]));return n['t']
  sys.setrecursionlimit(9999);root=P['nodes'][0]['id'];tot(root)
+ if E('LIMIT') and up[0]>float(E('LIMIT')):print('실패: 가만히 있는 화면인데 한 장에 점 자료를',up[0],'MB 올림(기준',E('LIMIT'),')');BAD.append(f)
  T.sort();print(f,'가운데',round(T[len(T)//2],1),'평균',round(sum(T)/len(T),1),'사람',H[0][0],H[-1][0],'올림 MB 점/그림·세모 백만·번',up,'지문',H[0][1],H[N//2][1],H[-1][1],er[:2])
  th=float(E('TH','.6'))
  def show(i,d):
@@ -48,4 +50,4 @@ def main():
  for i in S:s[name(M[i])]+=S[i]
  json.dump(dict(T=T,H=H,self=s.most_common(300)),open(out,'w'),ensure_ascii=False)
  print(' | '.join(f'{v:.2f} {k}' for k,v in s.most_common(int(E('TOP','50')))))
-main()
+main();sys.exit(1 if BAD else 0)

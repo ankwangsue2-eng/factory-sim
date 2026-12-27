@@ -1,2 +1,2 @@
-FLAG=ANS_BAKE46 python3 tools/load_same.py out 2F 7F 11F
-for f in 10F 11F 12F 13F 15F 16F 17F 2F 5F; do TOP=12 python3 tools/frame_det.py $f out/켬_$f.json; done
+FLAG=ANS_BAKE46 python3 tools/load_same.py out 7F 2F 11F 1F && INIT="globalThis.ANS_WEATHER='비'" FLAG=ANS_BAKE46 python3 tools/load_same.py out 8F
+FLAG=ANS_BAKE46 SKIP=12 SHOTS=6 python3 tools/load_same.py out 5F B1; for f in 7F 12F; do NOBAKE=1 TOP=1 python3 tools/frame_det.py $f out/a.json; LIMIT=4 TOP=9 python3 tools/frame_det.py $f out/켬_$f.json; done
