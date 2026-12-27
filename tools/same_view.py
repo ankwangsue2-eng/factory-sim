@@ -7,7 +7,7 @@ out=sys.argv[1];'--pre' in sys.argv or os.makedirs(out,exist_ok=True);exe=os.env
 if not os.path.isdir('lab/gpt/a26pre'):
   subprocess.run(['git','fetch','-q','--depth','1','origin',base],check=False)
   subprocess.run(['cp','-r','lab/gpt/a26','lab/gpt/a26pre'],check=True)
-  for f in subprocess.run(['git','diff','--name-status',base,'HEAD','--','lab/gpt/a26'],capture_output=True,text=True,check=True).stdout.split('\n'):
+  for f in subprocess.run(['git','-c','core.quotepath=off','diff','--name-status',base,'HEAD','--','lab/gpt/a26'],capture_output=True,text=True,check=True).stdout.split('\n'):
     if not f.strip():continue
     st,path=f.split('\t')[0],f.split('\t')[-1];dst=path.replace('lab/gpt/a26/','lab/gpt/a26pre/',1)
     if st=='A':os.remove(dst)
