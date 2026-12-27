@@ -1,1 +1,1 @@
-N=6 timeout 1300 python3 tools/rest_look.py out 1F 7F; true
+python3 tools/ray_down.py 12F 11F
