@@ -2,6 +2,7 @@
 """뜬 물건 검사 ①: 층을 진짜로 열어 화면에 그려지는 세모를 모두 세계 좌표로 뽑음 (판정은 tools/float_check.cjs)
   python3 tools/float_dump.py <나올 폴더> <층…>      서버 = lab/gpt 를 여는 FLOAT_URL(기본 http://127.0.0.1:8985)
   층 이름 = B5 … B1, 1F … 17F, 바깥(옥상·중정·하늘 마당·건물 둘레). 사람은 끔.
+  벽은 보는 쪽에 따라 뒷면을 안 그리므로 네 방향에서 모음(한 방향만 보면 벽걸이가 11 cm 뜬 것처럼 나옴, 12/27)
   결과 <층>.P 세모(9칸씩), .M 물건 번호, .I 겹쳐 그리기 벌 번호, .json: 물건 이름·재질·층 바닥 높이
   셰이더가 자리를 정하는 묶음(4층 '진열 …' 등, json 의 shader:true)은 여기서 못 봄 → tools/float_lots.py 가 자리 자료로 봄"""
 import sys,json,os,time,threading,http.server
@@ -34,7 +35,7 @@ JS=r'''async([key,PORT])=>{const T=THREE,q=window.B5,out=key==='바깥',num=/F$/
     if(!ok||hi<Y0||lo>Y1||w[0]===w[3]&&w[1]===w[4]&&w[2]===w[5])continue
     let h1=m*7+k*31|0,h2=17;for(let d=0;d<9;d++){const c=Math.round(w[d]*2000);h1=Math.imul(h1^c,16777619);h2=Math.imul(h2+c,2654435761)^h2>>>13}const hh=(h1>>>0)*2097152+((h2>>>0)&2097151);if(have.has(hh))continue;have.add(hh)
     if(n>=cap)grow();P.set(w,n*9);M[n]=m;I[n]=o.isInstancedMesh?k:0;mesh[m].tri++;n++}}})
- if(num){for(const y of [2,33,64]){q.pose([300,lv+1,18-y,0,1.2,33]);for(let i=0;i<2;i++){q.render(9.91,true);await wait(500)}q.C.scene.updateMatrixWorld(true);take(q.C.scene)}}
+ if(num){for(const a of [0,Math.PI,Math.PI/2,-Math.PI/2])for(const y of [2,33,64]){q.pose([300,lv+1,18-y,a,1.2,33]);for(let i=0;i<2;i++){q.render(9.91,true);await wait(250)}q.C.scene.updateMatrixWorld(true);take(q.C.scene)}}
  else{const got=new Set(),own=R.render;R.render=function(s,c){got.add(s);return own.call(this,s,c)};for(let i=0;i<4;i++){window.B5?.resize?.();dirty=true;await wait(900)}delete R.render;if(R.render!==own)R.render=own;for(const s of got.size?got:[S])take(s)}
  const post=(n,b)=>fetch(PORT+'/'+n,{method:'POST',mode:'no-cors',body:b});await post('P',P.subarray(0,n*9));await post('M',M.subarray(0,n));await post('I',I.subarray(0,n))
  return {n,mesh,lv,key}}'''

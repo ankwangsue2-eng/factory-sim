@@ -75,7 +75,7 @@ if __name__=='__main__':
         if only and F not in only:continue
         A,B=scan(F,d)
         for turn in range(6 if fixing else 0):
-            n=0;done=set();lost=[]
+            n=0;done=set();lost=[];ill={(b[1]['i'],b[1]['n']) for b in B if b[0]!='파묻힘'}
             for b in sorted(B,key=lambda b:-b[1]['z']):   # 위에 있는 것부터
                 q=b[1]
                 if b[0]=='파묻힘' and len(b)>3 and b[3]['p'].area<q['p'].area and b[3]['n']!='*':q=b[3]
@@ -83,11 +83,15 @@ if __name__=='__main__':
                 if k in done:continue
                 f0=d['fx'][d['it'][q['i']][6]];grp=pile(A,k);ks={(o['i'],o['n']) for o in grp}
                 if f0['k'] in HANG and q['n']!='*' and .03<q['z']<.12 and q['h']<.6:q['v'][3]=round(q['v'][3]+.12-q['z'],4);done.add(k);n+=1;A=lots(F,d);continue   # 발판 속에 묻힌 것은 발판 위로
-                if q['n']=='*' or f0['k'] not in OPEN:lost.append(b);continue
+                own=f0['k'] in('cosm','gond2')   # 화장품대·곤도라는 같은 윗면 안에서만 비켜 놓음
+                if q['n']=='*' or f0['k'] not in OPEN and not own:lost.append(b);continue
                 v=q['v'];o0=(v[0],v[1]);G0=[affinity.translate(o['p'],-v[0],-v[1]) for o in grp];zlo=min(o['z'] for o in grp);H=max(o['z']+o['h'] for o in grp)-zlo;best=None
-                for f in sorted((f for f in d['fx'] if f['s']==f0['s'] and f['k'] in OPEN and (f['k']!='win' or f is f0) and math.dist((f['x'],f['y']),o0)<10),key=lambda f:(f is not f0 and math.dist((f['x'],f['y']),o0)>.9,math.dist((f['x'],f['y']),o0))):
+                for f in [f0] if own else sorted((f for f in d['fx'] if f['s']==f0['s'] and f['k'] in OPEN and (f['k']!='win' or f is f0) and math.dist((f['x'],f['y']),o0)<10),key=lambda f:(f is not f0 and math.dist((f['x'],f['y']),o0)>.9,math.dist((f['x'],f['y']),o0))):
                     if best:break
-                    for z,p in decks(f,.004):
+                    D0=[(z,p) for z,p in decks(f,.004) if not own or abs(z-zlo)<.03]
+                    # 자리가 없으면 납작한 것(상자·쟁반·접은 옷) 위에 제대로 얹음
+                    if f is f0 and turn>0:D0+=[(o['z']+o['h'],o['p'].buffer(.03,join_style=2)) for o in A if (o['i'],o['n']) not in ks and o['h']<.3 and o['p'].distance(q['p'])<1.2 and o['p'].area>=.7*q['p'].area and (o['i'],o['n']) not in ill]
+                    for z,p in D0:
                         W=[o['p'].buffer(.003) for o in A if (o['i'],o['n']) not in ks and o['z']<z+H-.005 and o['z']+o['h']>z+.005 and o['p'].distance(p)<.01]
                         up=[pp for zz,pp in decks(f) if z+.02<zz<z+H]   # 위 단이 있으면 그 밑은 못 씀
                         W=unary_union(W+up) if W+up else Polygon();x0,y0,x1,y1=p.bounds
@@ -110,7 +114,7 @@ if __name__=='__main__':
                     w=d['gr'][kk[0]][kk[1]];X,Y=w[0]-o0[0],w[1]-o0[1];w[0],w[1],w[2],w[3]=round(x+c_*X-s_*Y,3),round(y+s_*X+c_*Y,3),round(w[2]+t,4),round(w[3]+z-zlo,4);done.add(kk)
                 print('   옮김',F,f0['s'],b[0],'집기',*k,f"{e:.2f} m",f['k'],'' if f is f0 else '다른 매대로');A=lots(F,d)
             A,B=scan(F,d)
-            if not n:break
+            if not n and turn:break
         c=collections.Counter(b[0] for b in B);T+=len(B);print(F,'묶음',len(A),dict(c))
         if '--표' in sys.argv:
             for b in B:
