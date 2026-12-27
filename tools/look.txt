@@ -1,2 +1,5 @@
-sed -i 's/&&table17(a))return false/\&\&0)return false/' lab/gpt/a26/packs/moments17.js && python3 tools/seat_leg_look.py out/before 14F 150
-python3 tools/seat_leg_look.py out/after 14F 150
+python3 tools/slow_walk_look.py out/after 9F .17 18
+python3 tools/slow_walk_look.py out/after 6F .28 12
+sed -i 's/&&table17(a))return false/\&\&0)return false/' lab/gpt/a26/packs/moments17.js && python3 tools/seat_leg_look.py out/before 14F 60
+python3 tools/seat_leg_look.py out/after 14F 60
+git fetch -q --depth 1 origin 7cd20e94b510888057dd4549ad95740c8d682a63 && git checkout -q 7cd20e94b510888057dd4549ad95740c8d682a63 -- lab/gpt/a26 && python3 tools/slow_walk_look.py out/before 9F .17 18

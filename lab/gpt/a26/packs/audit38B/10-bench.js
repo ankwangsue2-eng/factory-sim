@@ -29,11 +29,13 @@ C.bench=(a,q,P,H,base,t)=>{
  let v=C.mix(P,C.mix(chair,feet,floor),set*(1-get))
  v[1]+=.089*sin(Math.PI*set)+.111*sin(Math.PI*floor)+.082*sin(Math.PI*get)
  if(g.last&&t>=g.time&&t-g.time<.23){
-  const l=hypot(...v.map((x,j)=>x-g.last[j]))
+  const near=[g.last[0]+a.rx-g.body[0],g.last[1],g.last[2]+a.ry-g.body[1]],far=p=>hypot(...v.map((x,j)=>x-p[j]))
+  if(far(near)<far(g.last))g.last=near // 걷는 몸을 따라간 만큼은 빼고 잼
+  const l=far(g.last)
   if(l>(t-g.time)*1.72)v=C.mix(g.last,v,1.72*(t-g.time)/l)
  }
  const err=hypot(...v.map((x,j)=>x-P[j]))
- g.time=t;g.last=v
+ g.time=t;g.last=v;g.body=[a.rx,a.ry]
  if(get>=1&&err<.006){
   held.delete(q)
   C.log('worn-again',{id:q.id37,kind:q.kind,by:g.by,t})

@@ -56,10 +56,13 @@ C.handle=(a,q,m,p,floor,t,sit)=>{
   if(v>=1||dist>1)q.rest38=null
  }
  if(prev&&t>prev.t&&t-prev.t<.32){
-  const l=hypot(...target.map((x,j)=>x-prev.p[j]))
+  // 든 짐은 걷는 몸을 따라간 만큼은 빼고 잼. 바닥에 내려놓은 짐은 그대로(둘 중 가까운 쪽)
+  const with38=[prev.p[0]+a.rx-prev.b[0],prev.p[1],prev.p[2]+a.ry-prev.b[1]],far=p=>hypot(...target.map((x,j)=>x-p[j]))
+  if(far(with38)<far(prev.p))prev.p=with38
+  const l=far(prev.p)
   if(l>(t-prev.t)*1.68)target=C.mix(prev.p,target,(t-prev.t)*1.68/l)
  }
- C.handles.set(id,{key:B.key(a),t,p:target.slice(),mode:q.rest38?'chair':'hand',floor:a.f?.key})
+ C.handles.set(id,{key:B.key(a),t,p:target.slice(),b:[a.rx,a.ry],mode:q.rest38?'chair':'hand',floor:a.f?.key})
  if(C.handles.size>8192)C.handles.delete(C.handles.keys().next().value)
  return target
 }

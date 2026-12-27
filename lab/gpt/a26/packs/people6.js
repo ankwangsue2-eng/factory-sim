@@ -1175,6 +1175,8 @@ function createRig(){
        if(wrist[1]>cap36)wrist[1]=cap36
      }
      if(continuing&&dt>1e-6){const b=add(hip,rot(v(old.x,old.y,old.z),0,turnBack)),g=diff(wrist,b),n=sqrt(dot(g,g))*H,lim=(exch||beforePay?1.89:cup38?2:2.6)*dt;if(n>lim)wrist=add(b,g,lim/n)}
+     // 손·짐이 1초에 갈 수 있는 거리는 몸을 기준으로 잼(세상 기준이면 빨리 걷거나 화면이 느릴 때 손과 짐이 몸 뒤에 떨어짐)
+     if(old.world37&&old.body37){old.world37[0]+=a.rx-old.body37[0];old.world37[2]+=a.ry-old.body37[1]}
      if(globalThis.Audit37)[wrist,dir]=globalThis.Audit37.wrist(a,m,wrist,dir,socket,old,dt,time,h7,exch&&m===xm&&!tray,phase,H)
      // 먹을 때는 팔꿈치를 아래로 내림(옆으로 벌리면 어깨보다 높아졌음)
      const pole=eat?v(s*(.74-.40*sit),-.65-.55*sit,-.69+.42*sit):v(s*.74,-.65,-.69)
@@ -1198,7 +1200,7 @@ function createRig(){
        }
      }
      elbow=ik(socket,wrist,.293,.256,pole,true)
-     globalThis.Audit37?.final(a,m,wrist,dir,old,dt,time)
+     globalThis.Audit37?.final(a,m,wrist,dir,old,dt,time);old.body37=[a.rx,a.ry]
      if(globalThis.ANSArm41){
        const d=Math.hypot(wrist[0]-socket[0],wrist[1]-socket[1],wrist[2]-socket[2])
        if(!(d>.04&&d<.549))wrist=add(socket,v(s*.07,-.49,.07))
@@ -5721,11 +5723,12 @@ void main(){
    if(q.fresh6){q.fresh6=false;const g=a.last8;if(g&&t-g.t<.7){q.f8={...g,t};q.station38=g.station;if(abs(atan2(sin(yaw-g.yaw),cos(yaw-g.yaw)))>PI/2){q.turn=(q.turn||0)+PI;yaw+=PI}}}
    if(q.f8){const g=q.f8,u=min(1,(t-g.t)/.72),e=u*u*(3-2*u);if(u>=1)q.f8=null;P=P.map((v,i)=>lp(g.P[i],v,e));yaw=g.yaw+atan2(sin(yaw-g.yaw),cos(yaw-g.yaw))*e} // 건네받은 자리에서 손에 걸린 자리로 이어짐
    if(m.pos36&&t>m.stamp36&&t-m.stamp36<.2){
+    if(m.sit<.5){m.pos36[0]+=a.rx-m.body36[0];m.pos36[2]+=a.ry-m.body36[1]} // 걷는 몸을 따라간 만큼은 빼고 잼
     const D=hypot(...P.map((v,i)=>v-m.pos36[i])),u=min(1,(t-m.stamp36)*1.75/(D||1))
     P=P.map((v,i)=>lp(m.pos36[i],v,u))
    }
    P=globalThis.Audit38B?.handle(a,q,m,P,g,t,sit)||P
-   m.pos36=P.slice();m.stamp36=t
+   m.pos36=P.slice();m.stamp36=t;m.body36=[a.rx,a.ry]
    const floor38=(q.floor??api.ground??0)+(a.lift6||0)
    hang(n,P,yaw,{a:[m.a[0]*o,m.a[1]*o]},lean,H,[0,0,0],q.tint)
    const station=a.s?.counter?a.s:q.station38
