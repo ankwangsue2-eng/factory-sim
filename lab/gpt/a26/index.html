@@ -1768,7 +1768,10 @@ const FLAT26=(()=>{
    const m=/\bvColor\b/.test(src)?null:src.match(own),push=' gl_Position.z-=projectionMatrix[2][2]*back26;'
    const body=m?'{vec3 c26='+m[2]+'.rgb;'+RULE26.glsl(m[1]==='4'?m[2]+'.a':'0.')+push+'}\n'
     :'\n#if defined(USE_COLOR)||defined(USE_COLOR_ALPHA)||defined(USE_INSTANCING_COLOR)\n{vec3 c26=vec3(1.);\n#if defined(USE_COLOR)||defined(USE_COLOR_ALPHA)\nc26*=color.rgb;\n#endif\n#ifdef USE_INSTANCING_COLOR\nc26*=instanceColor;\n#endif\n'+RULE26.glsl('0.')+push+'}\n#endif\n'
-   src=src.slice(0,end)+body+src.slice(end)
+   // 칠 자료가 조건(#if) 안에서만 있는 재료는 같은 조건 안에서만 씀(17층에서 이 줄 때문에 물건이 안 그려졌음)
+   let open='',shut='';if(m){const st=[];for(const l of src.slice(0,m.index).split('\n')){const t=l.trim();if(/^#\s*if/.test(t))st.push([t]);else if(/^#\s*(else|elif)/.test(t))st[st.length-1]?.push(t);else if(/^#\s*endif/.test(t))st.pop()}
+    for(const q of st){open+='\n'+q.join('\n')+'\n';shut+='\n#endif\n'}}
+   src=src.slice(0,end)+open+body+shut+src.slice(end)
   }
   return source(sh,src)
  }
