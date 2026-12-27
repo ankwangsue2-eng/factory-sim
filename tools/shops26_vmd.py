@@ -48,6 +48,8 @@ class Store:
         s.hole=[m(q) for q in inner];s.room=big(s.full.difference(unary_union(s.hole)).buffer(0)) if inner else s.full
         s.near=[m(R[n]) for n in R if n!=zone and R[n].distance(R[zone])<.5 and R[n] not in inner]
         s.own={i:q for i,q in s.items.items() if q.get('zone')==zone and 'w' in q and q.get('x') is not None}
+        for i,q in s.own.items():
+            if q['kind']=='shelf' and '계산대 뒤' in q['label'] and not q.get('staff'):s.own[i]=dict(q,staff=True)
         s.fix=[(i,m(Polygon(q['poly']) if q.get('poly') else rect(q['x'],q['y'],q.get('a') or 0,q['w'],q['d'])),q) for i,q in s.items.items() if q['kind'] in FIX and 'w' in q and q.get('x') is not None and R[zone].buffer(.3).contains(Point(q['x'],q['y']))]
         s.doors=[]
         for d in MAP[F]['doors']:
@@ -112,7 +114,7 @@ def pick_till(C,R_,gate,W,D,bad,small):
                 v=-ang/6-(20 if ang>35 else 0)-(15 if dep(ex,ey)<.5*far or dep(x,y)<.6*far else 0)-abs((ex-g[0])*gate['tx']+(ey-g[1])*gate['ty'])*3.+L*.35-6*(q.intersection(bad).area>.2)
                 if v>best[0]:best=(v,(x,y,a,W,D))
     return best[1]
-def lay_rows(fr,U,small,area,d,fast=False,wide=0):
+def lay_rows(fr,U,small,area,d,fast=False,wide=0,Ls=None):
     """편 자리에서 줄·칸 깔기. 끝선은 벽에 직각인 한 선, 줄 사이 1.0. → [(줄,s0,s1,q0,q1)]"""
     if U.is_empty:return -99,[]
     x0,q0,x1,q1=U.bounds;best=(-1e9,[])
@@ -128,7 +130,7 @@ def lay_rows(fr,U,small,area,d,fast=False,wide=0):
                     x=max(x,b)
                 if x<x1+1:iv.append((x,x1+1))
                 rows.append((q,iv));q+=d+A
-            for Lb in (RULE['bay_s']+RULE['bay'] if small else RULE['bay']):
+            for Lb in Ls or (RULE['bay_s']+RULE['bay'] if small else RULE['bay']):
                 pitch=(Lb+RULE['cross'])/per((q0+q1)/2);mm=per((q0+q1)/2)
                 for ph in ([-1,-2,-3] if small else [])+[k/8*pitch for k in range(8)][::2 if fast else 1]:
                     out=[];tot=0;pen=0;W=[]
@@ -140,6 +142,7 @@ def lay_rows(fr,U,small,area,d,fast=False,wide=0):
                             if small and (L<=Lb+1.2+RULE['cross'] or ph<0):
                                 n=1 if L<Lb+1.2+RULE['cross'] else max(1,round((L+RULE['cross'])/(Lb+RULE['cross'])));w=(b-a-(n-1)*RULE['cross']/m)/n
                                 w=min(w,Lb/m)
+                                if Ls and small:w=(math.floor((w*m-.045)/1.232)*1.235+.05)/m   # 8~10층 상품은 1.2 m 칸이 통째
                                 if w*m<1.2:continue
                                 gap_=0 if n==1 else (b-a-n*w)/(n-1);s0=b-w if ph==-2 and n==1 else (a+b-w)/2 if ph==-3 and n==1 else a
                                 for k in range(n):t0=s0+k*(w+gap_);out.append((r,t0,t0+w,q,q+d));tot+=w*m*d;n0+=1;W.append(w*m)
@@ -157,21 +160,29 @@ def lay_rows(fr,U,small,area,d,fast=False,wide=0):
                     if v>best[0]:best=(v,out)
     return best
 def tills_of(s):
-    """계산대 묶음(계산대+직원문+뒤 수납, 통째로 옮김)과 기계(셀프·포장대)"""
-    G=[];C=[(i,q) for i,q in s.own.items() if q['kind'] in('counter','count','count2')]
-    rest=[(i,q) for i,q in s.own.items() if q.get('staff') or q['kind'] in('swing','sgate','stool','wicket') or q['kind']=='chair' and '상담' not in q['label']]
-    for i,q in C:G.append([(i,q)])
-    for i,q in rest:
-        o=[(math.dist((q['x'],q['y']),(c[0][1]['x'],c[0][1]['y'])),n) for n,c in enumerate(G)]
-        if o and min(o)[0]<2.6:G[min(o)[1]].append((i,q))
-    return G,[(i,q) for i,q in s.own.items() if q['kind'] in('self','pack')]
+    """계산대 묶음 [(번호, 집기, (옆, 앞, 돌림), 새 폭)] … 통째로 옮김. 기계(셀프·포장대)는 따로. 남는 직원 것은 셋째로"""
+    C=[(i,q) for i,q in s.own.items() if q['kind'] in('counter','count','count2')];G=[[(i,q,(0,0,0),None)] for i,q in C];spare=[]
+    for i,q in s.own.items():
+        if not(q.get('staff') or q['kind'] in('swing','sgate','stool','wicket') or q['kind']=='chair' and '상담' not in q['label']):continue
+        o=[(math.dist((q['x'],q['y']),(c[1]['x'],c[1]['y'])),n) for n,c in enumerate(C)]
+        if o and min(o)[0]<2.6:n=min(o)[1];G[n].append((i,q,local(C[n][1],q),None))
+        else:spare.append(i)
+    if s.F=='6F':
+        for n,g in enumerate(G):
+            c=g[0][1];gt=[t for t in g if t[1]['kind']=='sgate'];sf=[t for t in g if t[1]['kind']=='shelf'][:2];rest=[t for t in g[1:] if t[1]['kind'] not in('sgate','shelf')]
+            spare+=[t[0] for t in gt[2:]]+[t[0] for t in g if t[1]['kind']=='shelf'][2:]
+            two=gt[:2] or [];W_=sum(t[1]['w'] for t in sf);u=-W_/2;N=[(i,q,(e*(c['w']/2-.035),-c['d']/2-.5,math.pi/2),1.) for (i,q,_,_),e in zip(two,(1,-1))]
+            if len(two)==1:N.append((two[0][0],two[0][1],(-(c['w']/2-.035),-c['d']/2-.5,math.pi/2),'본뜸'))
+            for i,q,_,_ in sf:N.append((i,q,(u+q['w']/2,-c['d']/2-1.-q['d']/2-.02,0),None));u+=q['w']
+            G[n]=[g[0]]+N+rest
+    return G,[(i,q) for i,q in s.own.items() if q['kind'] in('self','pack')],spare
 def local(c,q):
     a=c.get('a') or 0;X,Y=q['x']-c['x'],q['y']-c['y'];return X*math.cos(a)+Y*math.sin(a),X*math.sin(a)-Y*math.cos(a),(q.get('a') or 0)-a
 def back_of(g):
     """계산대 가운데에서 묶음 뒤끝까지, 묶음 반폭"""
     c=g[0][1];b=c['d']/2;w=c['w']/2
-    for i,q in g[1:]:
-        u,v,a=local(c,q);h=abs(math.cos(a))*q['d']/2+abs(math.sin(a))*q['w']/2;W=abs(math.cos(a))*q['w']/2+abs(math.sin(a))*q['d']/2;b=max(b,-v+h);w=max(w,abs(u)+W)
+    for i,q,(u,v,a),nw_ in g[1:]:
+        wd=nw_ if isinstance(nw_,float) else 1. if nw_ else q['w'];h=abs(math.cos(a))*q['d']/2+abs(math.sin(a))*wd/2;W=abs(math.cos(a))*wd/2+abs(math.sin(a))*q['d']/2;b=max(b,-v+h);w=max(w,abs(u)+W)
     return b,w
 WALLU=('work2','tailor','locker','sink','sorting','stroller2')
 def units(s):
@@ -314,7 +325,7 @@ def build(F,names,R):
         else:L['wk'].append(None);L['note'].append('벽 자리 없음(%.1f m)'%w)
     # ④ 벽장: 남은 안쪽 벽 전부, 같은 폭으로 틈 없이
     flex=F in('4F','5F','6F');sd=.5 if F not in('2F','3F') else .6;bb=unary_union([bad,lane.buffer(-.32),tillz.buffer(-.4)]+[p.buffer(.01) for p in solid])
-    tot=sum(u1-u0 for k,l in RN if k=='back' for u0,u1 in free_runs(l,bb,sd) if u1-u0>.6);most=max(sum(q['kind']=='shelf' and not q.get('staff') and not (low(q) and '유리 쪽' in q['label']) for q in s.own.values()) for s in S);w0=min(1.2,max(.92,tot/max(1,most)))   # 벽장이 많은 매장은 칸을 조금 좁게
+    tot=sum(u1-u0 for k,l in RN if k=='back' for u0,u1 in free_runs(l,bb,sd) if u1-u0>.6);most=max(sum(q['kind']=='shelf' and not q.get('staff') and not (low(q) and '유리 쪽' in q['label']) for q in s.own.values()) for s in S);w0=min(1.27,max(.92,tot/max(1,most)))   # 벽장이 많은 매장은 칸을 조금 좁게
     order=sorted([(l.length,k,l) for k,l in RN if k=='back'],key=lambda t:-t[0]);
     for _,k,l in order:
         bb=unary_union([bad,lane.buffer(-.32),tillz.buffer(-.4)]+[p.buffer(.01) for p in solid])
@@ -323,7 +334,7 @@ def build(F,names,R):
             if Len<.6:continue
             if flex:
                 n=max(1,round(Len/w0));w=Len/n
-                if w>1.3:n+=1;w=Len/n
+                if w>1.31:n+=1;w=Len/n
                 ws=[w]*n
             else:
                 ws=[];r=Len
@@ -354,7 +365,7 @@ def build(F,names,R):
     if mid:
         cand=[];wb=unary_union([bb]+[p.buffer(.85) for p in solid if p.area<.7])
         for l in fronts:
-            for Lw in (2.4,2.1,1.8,1.5):
+            for Lw in (2.4,2.1,1.8,1.5,1.2):
                 for u in [k*.1 for k in range(int(max(0,l.length-Lw)*10)+1)]:
                     x,y,a=spot(l,u,u+Lw,.6,gap=.3);z=rect(x,y,a,Lw,.62)
                     if x<ax and not z.intersects(wb) and not flip(z).intersects(wb) and C.contains(z) and C.contains(flip(z)):cand.append((l,u,Lw))
@@ -363,13 +374,14 @@ def build(F,names,R):
     cand.sort(key=lambda c:math.dist((c[0].interpolate(c[1]).x,c[0].interpolate(c[1]).y),(gate['x'],gate['y'])) if gate else 0)
     for l,u,w in cand[:1 if mid else nw]:
         x,y,a=spot(l,u,u+w,.6,gap=.3);z=fr.poly(fr.inv(x,y)[0]-w/2*fr.R/(fr.R-fr.inv(x,y)[1]),fr.inv(x,y)[0]+w/2*fr.R/(fr.R-fr.inv(x,y)[1]),fr.inv(x,y)[1]-.3,fr.inv(x,y)[1]+.3) if fr is not WEST else rect(x,y,a,w,.6)
+        if z.difference(C.buffer(.08)).area>.02:continue
         L['win'].append((x,y,w,z));solid.append(z)
     if mid:L['win']+=[(2*ax-x,y,w,flip(z)) for x,y,w,z in L['win']];solid+=[w[3] for w in L['win'][len(L['win'])//2:]]
     # ⑥ 둥근 진열대(입구 비움 바로 뒤, 큰길 옆)와 ⑦ 줄: 둥근 자리 후보마다 줄을 깔아 보고 가장 잘 차는 것
     nd=2 if area>150 or mid else 1;wallz=unary_union([p.buffer(.9) for p in solid]);R0=C.buffer(-.6-.9);sets=[[]]
     dz2=unary_union(dz+[lane,tillz]+([zone_of(gate,RULE['door'],.3)] if gate else []))
     fitz=[o[7] for own in L['own'] for o in own if o[0]=='fit']
-    F0=C.difference(C.exterior.buffer(.9)).difference(unary_union([p.buffer(.9,join_style=2) for p in solid+holes+fitz])).difference(dz2)
+    F0=C.difference(C.exterior.buffer(.9)).difference(unary_union([p.buffer(.9,join_style=2) for p in solid+holes+fitz]+[p.buffer(.9 if p.area>1 else .6) for p in fix])).difference(dz2)
     if mid:F0=F0.intersection(flip(F0)).intersection(box(-9,-99,ax,199))
     U0=fr.flat(F0)
     if gate:
@@ -429,9 +441,12 @@ def build(F,names,R):
         v,rr=lay_rows(fr,fr.flat(z),1,area,RULE['d']);k=max([r[0] for r in L['rows']] or [0])+1;L['ownrows'][n]=[(k+r,fr.poly(s0,s1,q0,q1),s0,s1,q0,q1) for r,s0,s1,q0,q1 in rr]
     # ⑧ 점원 자리: 입구 맞이(안 2 m, 큰길 옆 1.4 m) · 시착실 앞 · 줄 끝에서 도는 사람. 계산대 안은 사람 자료가 계산대에서 뽑음
     U_=unary_union(solid+[r[1] for r in L['rows']]);ok_=lambda x,y,g=.42:C.contains(Point(x,y).buffer(g)) and U_.distance(Point(x,y))>=g;L['staff']=[]
+    walk=C.buffer(-.27).difference(U_.buffer(.27));main_=max(geoms(walk),key=lambda g:g.area) if geoms(walk) else walk
+    def stay(q):   # 사람이 서 있어도 옆으로 지나갈 길이 남나
+        z=main_.difference(Point(q).buffer(.56));a=[g.area for g in geoms(z)];return bool(a) and sum(a)-max(a)<.25
     if gate:
         c_=[(gate['x']+gate['tx']*u*sg+gate['n'][0]*v,gate['y']+gate['ty']*u*sg+gate['n'][1]*v) for v in (2.,1.8,2.2,2.5,1.6) for u in (1.4,1.6,1.2,1.8) for sg in (1,-1)]
-        z=next((q for q in c_ if ok_(*q)),None)
+        z=next((q for q in c_ if ok_(*q) and stay(q)),None)
         if z:L['staff'].append((*z,-gate['n'][0],-gate['n'][1],'맞이'))
         far=lambda q:all(math.dist(q,t[:2])>3.5 for t in L['staff'])
         if area>=100:
@@ -439,14 +454,14 @@ def build(F,names,R):
             for q in grid:
                 if F_ and ok_(*q) and far(q):
                     v=abs(unary_union(F_).distance(Point(q))-.75)+.02*math.dist(q,g if pos else q)
-                    if v<best[0]:best=(v,q)
+                    if v<best[0] and stay(q):best=(v,q)
             if best[1]:c0=unary_union(F_).centroid;d_=math.dist(best[1],(c0.x,c0.y)) or 1;L['staff'].append((*best[1],(best[1][0]-c0.x)/d_,(best[1][1]-c0.y)/d_,'시착실'))
             for k in range(1 if 150<=area<250 else 2 if area>=250 else 0):   # 줄 끝 통로가 만나는 넓은 곳
                 best=(-1,None)
                 for q in grid:
                     if ok_(*q,.45) and far(q) and not lane.contains(Point(q)):
                         v=min(U_.distance(Point(q)),.8)*3+min(2.5,min(math.dist(q,t[:2]) for t in L['staff'])*.25)
-                        if v>best[0]:best=(v,q)
+                        if v>best[0] and stay(q):best=(v,q)
                 if best[1]:L['staff'].append((*best[1],-gate['n'][0],-gate['n'][1],'순회'))
     L['solid']=solid;isl=sum(p[1].area for p in L['rows'])+sum(q[2].area for q in L['disc']);back=sum(l.length for k,l in RN if k=='back')
     L['num']=dict(넓이=round(area),줄=len({r[0] for r in L['rows']}),매대=len(L['rows']),둥근=len(L['disc']),덮음=round(100*isl/C.area,1),벽장=len(L['wall']),시착=len(L['fit']),단=len(L['win']),낮은장=len(L['lowf']),계산대=[t[5] for t in L['till']],큰길어긋=round(L.get('off',9),1))
@@ -517,8 +532,10 @@ def put(D,L,n,idn):
         seq=[];c=0
         for r in rows:
             c+=(r[3]-r[2])/2;seq.append(ks[min(len(ks)-1,next((j for j,v in enumerate(lim) if c<=v+1e-6),len(ks)-1))]) if ks else seq.append(None);c+=(r[3]-r[2])/2
-        for j in {r[0] for r in rows}:   # 한 줄은 한 종류
+        ln=lambda t:rows[t][3]-rows[t][2]
+        for j in sorted({r[0] for r in rows}):   # 한 줄은 한 종류(그 종류 자리가 크게 줄면 섞어 둠)
             ix=[t for t,r in enumerate(rows) if r[0]==j];maj=collections.Counter(seq[t] for t in ix).most_common(1)[0][0]
+            if any(k!=maj and sum(ln(t) for t in ix if seq[t]==k)>.4*sum(ln(t) for t in range(len(rows)) if seq[t]==k) for k in {seq[t] for t in ix}):continue
             for t in ix:
                 if len({seq[u] for u in range(len(rows)) if u not in ix}|{maj})>=len(ks):seq[t]=maj
         for t,k in enumerate(ks):
@@ -570,15 +587,17 @@ def put(D,L,n,idn):
         idn[0]+=1;sh.nw.append([idn[0],int(i),int(near or sh.near)]);return idn[0]
     WU_,IU_=units(s)
     # 계산대 묶음
-    TG,MC=tills_of(s)
+    TG,MC,SP=tills_of(s);rm+=[int(i) for i in SP if i.isdigit()]
     for k,t in enumerate(L['till']):
         x,y,a,w,Dp,_=t;fx,fy=math.sin(a),-math.cos(a);src=TG[k] if k<len(TG) else None;cp=src is None
         if cp:src=TG[0] if TG else None
         if not src:rep.append('계산대 없음');continue
         bk=back_of(src)[0];cx,cy=x+fx*(bk-Dp/2),y+fy*(bk-Dp/2);X,Y,A=m(cx,cy,a);c0=src[0][1]
-        for i,q in src:
-            u,v,da=local(c0,q);j=dup(i) if cp else int(i);sh.it[j]=[round(X+u*math.cos(A)+v*math.sin(A),3),round(Y+u*math.sin(A)-v*math.cos(A),3),round((A+da)%(2*math.pi),4)]
-    for g in TG[len(L['till']):]:rm+=[int(i) for i,q in g]
+        for i,q,(u,v,da),nw_ in src:
+            j=dup(i) if cp or nw_=='본뜸' else int(i)
+            if nw_:W[j]=1.
+            sh.it[j]=[round(X+u*math.cos(A)+v*math.sin(A),3),round(Y+u*math.sin(A)-v*math.cos(A),3),round((A+da)%(2*math.pi),4)]
+    for g in TG[len(L['till']):]:rm+=[int(t[0]) for t in g]
     for x,y,a,w,Dp in L['mach'][:1]:
         MM=MC or next((tills_of(o)[1] for o in L['S'] if tills_of(o)[1]),[])
         for k,(i,q) in enumerate(MM):
@@ -606,18 +625,22 @@ def put(D,L,n,idn):
     c=s.full.centroid;ang=lambda x,y:math.atan2(y-c.y,x-c.x);sd=.6 if F in('2F','3F') else .5
     mx=lambda q:2*AX-q['x'] if s.e else q['x'];SH=sorted([(ang(mx(q),q['y']),i,q) for i,q in own.items() if q['kind']=='shelf' and not q.get('staff') and not (low(q) and '유리 쪽' in q['label'])],key=lambda t:t[:1]+(int(t[1]),))
     LW=[i for i,q in own.items() if q['kind']=='shelf' and not q.get('staff') and low(q) and '유리 쪽' in q['label']]
-    gap=[]
-    for o in L['own'][n]:
-        if o[0]!='gap':continue
-        l,u,e=o[1:];block=unary_union([p.buffer(.05) for i,p,q in s.fix]+[z[7].buffer(.01) for z in L['own'][n] if z[0]=='fit']+[zone_of(d,.95,.12) for d in s.doors]+[h.buffer(.02) for h in s.hole]+[p.buffer(.01) for p in L['solid']]+[L['lane'].buffer(-.32)])
-        for a0,a1 in free_runs(l,block,sd):
-            a0,a1=max(a0,u-.3),min(a1,e+.3);Len=a1-a0
-            if Len<.6:continue
-            if F in('4F','5F','6F'):k=max(1,round(Len/1.2));k+=Len/k>1.3;ws=[Len/k]*k
-            else:
-                ws=[]
-                while Len>=.6:ws.append(1.2 if Len>=1.2 else .9 if Len>=.9 else .6);Len-=ws[-1]
-            for w in ws:gap.append((*spot(l,a0,a0+w,sd),w));a0+=w
+    flex=F in('4F','5F','6F');gap=[];short=len(SH)-len(L['wall'])
+    if short>0:
+        isl_=unary_union([r[1] for r in L['rows']+L['ownrows'][n]]+[q[2] for q in L['disc']]+[w[3] for w in L['win']]);block=unary_union([p.buffer(.05) for i,p,q in s.fix]+[z[7].buffer(.01) for z in L['own'][n] if z[0]=='fit']+[zone_of(d,1.5 if d['open'] else .95,.12) for d in s.doors]+[h.buffer(.02) for h in s.hole]+[p.buffer(.01) for p in L['solid']]+[L['lane'].buffer(-.32)]+[isl_.buffer(.84)])
+        for k_,l in sorted(runs(s.room,[s]),key=lambda t:-t[1].length):
+            if k_!='back':continue
+            for a0,a1 in free_runs(l,block,sd):
+                Len=a1-a0
+                if Len<.6 or short<=0:continue
+                if flex:k=max(1,round(Len/1.1));ws=[min(1.3,Len/k)]*k
+                else:
+                    ws=[]
+                    while Len>=.6:ws.append(1.2 if Len>=1.2 else .9 if Len>=.9 else .6);Len-=ws[-1]
+                for w in ws:
+                    if short<=0:break
+                    x,y,a_=spot(l,a0,a0+w,sd);a0+=w;z=rect(x,y,a_,w-.01,sd-.02)
+                    if s.room.buffer(.05).contains(z):gap.append((x,y,a_,w));short-=1;block=block.union(z)
     slot=sorted([(ang(x,y),x,y,a,w) for x,y,a,w,*_ in L['wall']]+[(ang(x,y),x,y,a,w) for x,y,a,w in gap]);flex=F in('4F','5F','6F')
     for k,z in enumerate(L['wk']):
         U_=WU_[k] if k<len(WU_) else None
@@ -691,6 +714,88 @@ def sketch(F,LL,R,out,S=26):
             for i,p,q in s.fix:f(m(p),'#ff4040')
             for d in s.doors:g.line([T(m(Point(d['x']+d['tx']*d['w']*k,d['y']+d['ty']*d['w']*k)).coords[0]) for k in(-.5,.5)],fill='#119933' if d['open'] else '#cc6600',width=4)
     im.save(out)
+def upper_pools():
+    """8~10층 섬 상품 모음: 앞 도구(shops26_plan.py)의 L_·M_ 줄에서 그대로 읽음"""
+    t=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'shops26_plan.py')).read();o={}
+    t=re.sub(r"(?m)^(def [LM]_\(F,zone,name,pools,[^\n]*:)\n",r"\1\n    POOLS[(F,zone)]=(name,pools);return\n",t);g=dict(mk.__dict__,POOLS=o,SHOPS=[]);exec(t,g);return o
+def upper(F,names,R,PO,D,idn):
+    """8~10층: 벽장·계산대·가구 장면은 그대로 두고 섬만 바깥벽과 나란한 줄로(네모 방은 곧은 매대). 짝은 거울 자리에서 앞에서부터"""
+    has=[n for n in names if (F,n) in PO]
+    if not has:print(F,names,'섬 상품 없음 — 그대로');return
+    if any(R[n].area>250 for n in names):names=has=[n for n in has if R[n].centroid.x>44 or len(names)<2] or has[:1]
+    S=[Store(F,n,R,R[n].centroid.x>44) for n in names];C=S[0].full
+    for s in S[1:]:C=C.intersection(s.full.buffer(.03))
+    holes=[h for s in S for h in s.hole if h.area>.5];C=big(big(C).difference(unary_union(holes)).buffer(0)) if holes else big(C);fr=frame_of(C);area=C.area;ob=[];lane=[]
+    for s in S:
+        ids={str(i) for v in PO.get((F,s.zone),('',{}))[1].values() for i in v}
+        ob+=[s.m(Polygon(q['poly'])).buffer(.9,join_style=2) for i,q in s.own.items() if i not in ids and q.get('poly') and isinstance(q['kind'],str) and q['kind'] not in mk.SOFT and q['kind'] not in('exitsign','plant')]
+        c=next((q for q in s.own.values() if q['kind'] in('count','count2')),None)
+        if c and s.gate:p=s.m(Point(c['x'],c['y']));lane.append(LineString([(s.gate[0]['x']+s.gate[0]['n'][0]*.3,s.gate[0]['y']+s.gate[0]['n'][1]*.3),p]).buffer(.6,cap_style=2))
+    dz=[zone_of(d,RULE['door'] if d['open'] else .95,.12) for s in S for d in s.doors];U=fr.flat(C.difference(C.exterior.buffer(.9)).difference(unary_union(ob+[h.buffer(.9,join_style=2) for h in holes]+dz+lane)))
+    import itertools
+    cand=[]
+    for dp in ((.8,.75,.65) if area<150 else (.8,)):
+        for Ls in ((3.72,2.54,1.32),(3.72,2.54),(2.54,1.32),(2.54,),(1.32,)) if area<150 else ((3.72,),(2.54,),(3.72,2.54)):
+            v,rows=lay_rows(fr,U,area<150,area*3,dp,Ls=Ls)
+            if rows:cand.append((sorted(rows,key=lambda r:(r[0],r[1])),dp))
+    LEN=lambda r:(r[2]-r[1])/fr.R*(fr.R-(r[3]+r[4])/2);cand.sort(key=lambda c:-sum(LEN(r) for r in c[0]));best=(-1,{})
+    def fit(n,rows,commit=False):
+        name,pools=PO[(F,n)];st=next(s for s in S if s.zone==n);m=(lambda x,y,a:(round(2*AX-x,3),round(y,3),round(-a%(2*math.pi),4))) if st.e else (lambda x,y,a:(round(x,3),round(y,3),round(a%(2*math.pi),4)))
+        need={k:sum(mk.MAP[F]['items'][str(i)]['w']+.03 for i in v) for k,v in pools.items()};k0=idn[0]
+        for slack in (1.,1.08,1.2,1.4,1.7):
+            for od in itertools.permutations(need):
+                ks=[];z=0;it=iter(od);k=next(it)
+                for r in rows:
+                    if z>=need[k]*slack-.02:
+                        z=0;k=next(it,None)
+                        if k is None:break
+                    ks.append(k);z+=LEN(r)
+                if set(ks)!=set(need) or ks and k and z<need[k]-.02:continue
+                sh=mk.Shop(F,n,name,take=[i for v in pools.values() for i in v]);sh.r=[];sh.A=0;idn[0]=k0
+                for (r,s0,s1,q0,q1),k in zip(rows,ks):
+                    K,h,d=mk.KIND[k][:3];d=min(d,q1-q0+.1);q=(q0+q1)/2;rr=fr.R-q;x,y=fr.P((s0+s1)/2,q);a=math.atan2(fr.O[0]-x,-(fr.O[1]-y));w=(s1-s0)/fr.R*(rr-d/2);X,Y,A=m(x,y,a);sh.add(K,X,Y,A,round(w,3),d,h,round(rr+d/2,3),None,pool=k)
+                sh.fill({k:list(v) for k,v in pools.items()},idn,True)
+                if not sh.left:return sh
+        idn[0]=k0;return None
+    for rows,dp in cand:
+        o={n:fit(n,rows) for n in has};c=sum(v is not None for v in o.values())
+        if c>best[0]:best=(c,o,rows)
+        if c==len(has):break
+    if best[0]<len(has) and len(names)>1:   # 짝이 같이 못 놓이면(가구·체험대가 달라서) 매장마다 따로, 방향만 같게
+        print('   ',names,'거울 자리에 같이 못 놓음 → 따로');[upper(F,[n],R,PO,D,idn) for n in has];return
+    for n in has:
+        ok=best[1].get(n)
+        if not ok:print('   ',n,'못 올림 — 옛 자리 그대로 둠',[[round(LEN(r),2) for r in c[0]] for c in cand[:3]]);D.setdefault('old',[]).append(n);continue
+        n0=len(D['fx']);ok.data(D);[f.pop('R') for f in D['fx'][n0:] if f.get('R',0)>500];print('   ',n,'매대',len(ok.fx),[(f['k'],f['w']) for f in ok.fx])
+PANEL={'ONYVÈRE(화장품 2)':99,'FERNOLÉ(화장품 3)':166,'QUIVELLE(화장품 2-2)':253,'TALVÉO(화장품 3-2)':281}   # 그림 칸막이: 가장 가까운 매대 끝에 이어 세움
+def first(F,names,R,D,idn):
+    """1층 화장품: 기준 층이라 벽·계산대·상담은 그대로, 섬 줄만 바깥벽과 같은 중심의 호로(전에는 매대마다 15 m 로 더 휘어 줄 끝이 10~19도 틀어짐)"""
+    S=[Store(F,n,R,R[n].centroid.x>44) for n in names];C=big(S[0].full.intersection(S[1].full.buffer(.03)));fr=SOUTH;isl=[{i for i,q in s.own.items() if q['kind']=='island'} for s in S];ob=[]
+    for s,z in zip(S,isl):ob+=[s.m(Polygon(q['poly'])).buffer(.9,join_style=2) for i,q in s.own.items() if i not in z and q.get('poly') and q['kind'] not in mk.SOFT and q['kind'] not in('exitsign','plant') and int(i)!=PANEL[s.zone]]
+    dz=[zone_of(d,RULE['door'],.1) for s in S for d in s.doors];U=fr.flat(C.difference(C.exterior.buffer(.9)).difference(unary_union(ob+dz)));area=C.area;best=(-9,None)
+    for Ls in ((2.4,),(2.7,),(3.,),(3.3,),(2.,)):
+        for d in (1.3,):
+            v,rows=lay_rows(fr,U,0 if area>120 and len(isl[0])>3 else 1,area*3,d,Ls=Ls if len(isl[0])>3 else None)
+            if v>best[0]:best=(v,sorted(rows))
+    rows=best[1]
+    while len(rows)>8 and len({r[0] for r in rows})>3:rows=[r for r in rows if r[0]!=max(q[0] for q in rows)]   # 세모가 늘지 않게 전과 같은 8개까지(옆문 앞도 비움)
+    for s,z in zip(S,isl):
+        n=s.zone;m=(lambda x,y,a:(round(2*AX-x,3),round(y,3),round(-a%(2*math.pi),4))) if s.e else (lambda x,y,a:(round(x,3),round(y,3),round(a%(2*math.pi),4)));k0=idn[0];ids=[int(i) for i in z]
+        for nb in range(len(rows) if len(ids)>3 else 1,0,-1):
+            for once in (False,True):
+                sh=mk.Shop(F,n,n.split('(')[0],take=ids+[PANEL[n]]);sh.r=[];sh.A=0;idn[0]=k0
+                for r,s0,s1,q0,q1 in (rows[:nb] if len(ids)>3 else sorted(rows,key=lambda r:r[1]-r[2])[:nb]):
+                    q=(q0+q1)/2;rr=fr.R-q;x,y=fr.P((s0+s1)/2,q);a=math.atan2(fr.O[0]-x,-(fr.O[1]-y));d=q1-q0;w=(s1-s0)/fr.R*(rr-d/2);X,Y,A=m(x,y,a);sh.add('cosm',X,Y,A,round(w,3),round(d,3),1.05,round(rr+d/2,3),None,pool='화장품')
+                sh.fill({'화장품':list(ids)},idn,once)
+                if not sh.left:break
+            if not sh.left:break
+        q=s.items[str(PANEL[n])];old=(q['x'],q['y']);c=[]
+        for f in sh.fx:
+            for e in(1,-1):x,y,fi=mk.frame(f['x'],f['y'],f['a'],f['d'],f['R'],e*(f['w']/2+(max(q['w'],q['d'])/2+.012)*(f['R']-f['d'])/(f['R']-f['d']/2)),0);c.append((math.hypot(x-old[0],y-old[1]),x,y,f['a']+fi))
+        c.sort();solid=unary_union([Polygon(o['poly']) for i,o in s.own.items() if i not in z and o.get('poly') and int(i)!=PANEL[n] and o['kind'] not in mk.SOFT])
+        for _,x,y,a in c:
+            if rect(x,y,a,1.24,.1).distance(solid)>.85 and s.room.buffer(-.8).contains(Point(x,y) if not s.e else mirror(Point(x,y))):break
+        sh.it[PANEL[n]]=[round(x,3),round(y,3),round(a%(2*math.pi),4)];print('   ',n,'매대',len(sh.fx),[f['w'] for f in sh.fx],'남은 상품',sh.left);n0=len(D['fx']);sh.data(D)
 def write(DATA):
     f=mk.A+'shops26.js';t=open(f).read();old=json.JSONDecoder().raw_decode(t[t.index('const DATA=')+11:])[0];old.update(DATA)
     line='const DATA='+json.dumps(old,ensure_ascii=False,separators=(',',':'))+' //@자료 tools/shops26_vmd.py·shops26_make.py 가 만듦';open(f,'w').write(re.sub(r'(?m)^const DATA=.*//@자료.*$',lambda m:line,t));print('shops26.js 자료',len(line)//1024,'KB')
@@ -700,6 +805,19 @@ if __name__=='__main__':
     DATA={}
     for F in [a for a in sys.argv[1:] if not a.startswith('--') and '/' not in a]:
         R,P=pairs(F);LL=[];D=DATA[F]=dict(vmd=1,fx=[],it={},gr={},nw=[],w={},rm=[]);idn=[2600]
+        if F=='1F':
+            D.pop('w');D.pop('rm');D.pop('vmd')
+            for n in P:
+                if n[0] in PANEL:first(F,n,R,D,idn)
+            if os.path.isdir('/tmp/v17/vmd'):json.dump(D,open('/tmp/v17/vmd/D_%s.json'%F,'w'))
+            continue
+        if F in('8F','9F','10F'):
+            PO=upper_pools();Z=[n for f,n in PO if f==F];seen=set();D.pop('w');D.pop('rm');D.pop('vmd')
+            for n in Z:
+                if n in seen:continue
+                t=mirror(R[n]);k=next((z for z in Z if z not in seen and z!=n and t.intersection(R[z]).area>.8*t.union(R[z]).area),None);seen|={n,k};upper(F,sorted([z for z in(n,k) if z],key=lambda z:R[z].centroid.x),R,PO,D,idn)
+            if os.path.isdir('/tmp/v17/vmd'):json.dump(D,open('/tmp/v17/vmd/D_%s.json'%F,'w'))
+            continue
         for n in P:
             if R[n[0]].area<40:print(F,n,'작은 칸 — 그대로');continue
             L=build(F,n,R);LL.append(L);print(F,n,json.dumps(L['num'],ensure_ascii=False),L['note'],flush=True)
