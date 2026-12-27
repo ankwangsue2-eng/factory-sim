@@ -1807,6 +1807,8 @@ const MID6=.27
 function holdFeet(a){
  const F=a.foot;if(!F||a.stool||a.wheel36||a.bed36)return
  const H=a.stature,cx=(F[0].x+F[1].x)/2-a.rx,cy=(F[0].y+F[1].y)/2-a.ry,c=Math.hypot(cx,cy),k=c>MID6*H&&!(a.sit4>.02)&&!a.seat9?1-MID6*H/c:0,m=.6*H
+ // 두 발 사이가 가장 큰 보통 걸음(키의 0.74)을 넘으면 가운데로 모음: 느린 화면에서 서둘러 걷는 아이가 다리를 찢은 모양이 됐음(12/27 5층)
+ const wx=F[1].x-F[0].x,wy=F[1].y-F[0].y,W=Math.hypot(wx,wy);if(W>.74*H&&!(a.sit4>.02)){const q=(1-.74*H/W)/2;F[0].x+=wx*q;F[0].y+=wy*q;F[1].x-=wx*q;F[1].y-=wy*q}
  for(const f of F){if(k){f.x-=cx*k;f.y-=cy*k}const p=f.x-a.rx,w=f.y-a.ry,e=Math.hypot(p,w);if(e>m){f.x=a.rx+p*m/e;f.y=a.ry+w*m/e}}
 }
 // 그림 자리만 옮길 때는 꼭 이것으로: 몸과 발을 같이 옮김(몸만 옮기면 발이 뒤에 남아 다리가 뻗음)
@@ -1915,7 +1917,6 @@ function standTurn(a){
    const list=a.pair?.list,lead=list?.[0]||a,q=Math.round((lead.since||0)*8),side=sense6(lead,q,167)<.5?-1:1
    return side*(15+11*sense6(a,key,168))*deg
  }
- if(a.pose===17)return sign*(4+5*u)*deg // 일하는 자세: 대에서 몸을 멀리 안 틂(두 손이 허공에 뜸)
  if(a.target||k==='order'||k==='pay'||k==='bag'||k==='pickup'||k.startsWith('at_'))return sign*(4+5*u)*deg
  if(k==='look')return sign*(8+14*u)*deg
  return sign*(10+20*u)*deg
@@ -7005,6 +7006,16 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
    a.hold9=(a.hold9||0)+STEP;a.frozen=0;face(a,p.at[2]);if(a.hold9>9){a.hold9=0;retry(a)}return true}
   return false}
  // 앉아 있는 사람의 의자 번호를 다른 부품이 지웠으면 되돌림(일어나는 대본을 거쳐야 의자를 떠남). 멀리 옮겨졌으면 앉은 표시를 지움
+ // 벤치에 앉은 사람의 발 앞(의자 가운데에서 0.38 m)에 점 하나를 둠: 지나거나 기다리는 사람이 무릎에 붙어 서지 않게(광수 12/27 7층 벤치). 앞이 1 m 넘게 트인 벤치만
+ const toes=new Map(),footOff=a=>{const k=toes.get(a);if(k){k.f.nav.remove(k);toes.delete(a)}}
+ function feet(){
+  for(const [a,k] of toes)if(!(a.sat9>=0)||a.seat9||a.goal||a.f!==k.f||a.rising9||a.state!=='sit')footOff(a)
+  for(const a of active){if(!(a.sat9>=0)||a.seat9||a.goal||toes.has(a)||a.state!=='sit'||!a.f)continue
+   const f=a.f,c=f.src.chairs[a.sat9];if(!c||!c[8]||c[6]||c[7]>=.6&&!f.p.toe9)continue
+   if(c.toe9===undefined){c.toe9=[.75,1.05,1.35].every(v=>{const q=world(c,0,v);return f.nav.free(q[0],q[1],.25)})?world(c,0,.38):null}
+   if(!c.toe9||f.nav.near(c.toe9[0],c.toe9[1],a,.56))continue
+   const k=ghost(a,...c.toe9);k.f=f;toes.set(a,k)}
+ }
  const keep=()=>{for(const a of active)if(a.sat9>=0&&a.f&&!a.seat9){if(off(a)){a.sat9=-1;continue}const c=a.f.src.chairs[a.sat9];if(!c||hypot(c[0]-a.x,c[1]-a.y)>1.1)a.sat9=-1;else if(a.chair<0)a.chair=a.sat9}}
  // 걷는 계산이 갈 곳: 의자가 아니라 의자 앞 첫 자리
  const target=a=>{const p=a.goal&&a.goal[3]>=0&&!off(a)&&plan(a.f,a.goal);return p&&!(a.chair>=0)?p.at:null}
@@ -7014,7 +7025,7 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
  function drop(a){const s=a.seat9;if(s){bare(s,false);live.delete(s);s.f.seat9.user.delete(s.p.j);s.f.seat9.pose.delete(s.p.j);a.seat9=null}a.sat9=-1;a.hand10=null;a.rising9=0;leaving.delete(a)}
  // 앉은 채 더 있기: 나갈 길에 앉아 있는 사람이 비킬 때까지(길어도 40초 더)
  const stay=a=>{if(!(a.sat9>=0)||a.seat9||a.chair!==a.sat9||!/^(sit|eat|consult)$/.test(a.state)||a.showEnd)return false;const f=a.f,q=f.seat9.q.find(q=>q[3]===a.chair&&hypot(q[0]-a.x,q[1]-a.y)<.12),p=q&&plan(f,q);if(!p||clear(a,p,f,.47)){a.stay9=0;return false}return (a.stay9=(a.stay9||0)+1)<(p.soft||p.side.length?600:40)}
- const api={alpha:1,keep,off,stay,tick,plan,target,frame,chair,stat,live,drop,seat(a){if(a.chair>=0&&a.f&&!off(a)&&plan(a.f,[a.x,a.y,a.a,a.chair])){a.f.seat9.user.set(a.chair,a);a.sat9=a.chair}}}
+ const api={alpha:1,keep,feet,off,stay,tick,plan,target,frame,chair,stat,live,drop,seat(a){if(a.chair>=0&&a.f&&!off(a)&&plan(a.f,[a.x,a.y,a.a,a.chair])){a.f.seat9.user.set(a.chair,a);a.sat9=a.chair}}}
  for(const f of Object.values(frames))f.nine9=api
  return api
 }
@@ -7849,15 +7860,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    a.frozen=a.blocked=a.tryAt=0;a.depart=time;a.blend=1
    if(a.chair<0&&p[3]>=0&&!(S9&&!S9.off(a)&&S9.plan(a.f,p)))a.chair=p[3] // 의자 앞에 설 때까지는 그 의자도 막힌 물건(seats9.js)
  }
- // 앞 0.35~0.75 m 에 손 놓을 대(계산대·작업대·식탁)가 있나. 일하는 자세(17: 두 손을 앞에 내밂)는 그럴 때만: 식당 가운데서 빈손으로 두 팔 뻗고 서 있었음(광수 12/27 11·14·16층)
- function bench6(a){
-   const L=a.f?.src?.items;if(!L)return true;const s=Math.sin(a.a),c=Math.cos(a.a)
-   for(const o of L){if(!(o[6]>.6&&o[6]<1.35)||Math.abs(o[1]-a.x)>4||Math.abs(o[2]-a.y)>4)continue
-     const k=Math.cos(o[5]||0),t=Math.sin(o[5]||0);for(const u of [.35,.45,.55,.65,.75]){const p=a.x+s*u-o[1],q=a.y+c*u-o[2];if(Math.abs(k*p-t*q)<o[3]/2&&Math.abs(t*p+k*q)<o[4]/2)return true}}
-   return false
- }
  function stop(a,k,pose=10,dt=null){
-   if(pose===17&&!bench6(a))pose=10
+   if(pose===17)pose=10 // 일하는 자세(두 팔 앞으로)는 손에 든 것이 그려질 때만: 조리·서빙 물건은 주방 부품이 손을 따로 맡음(hold6). 빈손으로 두 팔 뻗고 서 있었음(광수 12/27)
    a.state=k;a.pose=pose;a.tray=pose===14;a.target=null;a.blend=1;a.goal=null;a.field=null;a.since=time
    a.due=dt===null?Infinity:time+dt
  }
@@ -8850,7 +8854,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    X?.tick(time);outfit35?.tick(time);for(const f of Object.values(frames))f.visit36?.tick(time)
    W6?.tick(time)
    food?.tick(time)
-   S9?.keep()
+   S9?.keep();S9?.feet()
    if(audit)check()
  }
  function check(){

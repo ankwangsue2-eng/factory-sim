@@ -261,6 +261,16 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
    a.hold9=(a.hold9||0)+STEP;a.frozen=0;face(a,p.at[2]);if(a.hold9>9){a.hold9=0;retry(a)}return true}
   return false}
  // 앉아 있는 사람의 의자 번호를 다른 부품이 지웠으면 되돌림(일어나는 대본을 거쳐야 의자를 떠남). 멀리 옮겨졌으면 앉은 표시를 지움
+ // 벤치에 앉은 사람의 발 앞(의자 가운데에서 0.38 m)에 점 하나를 둠: 지나거나 기다리는 사람이 무릎에 붙어 서지 않게(광수 12/27 7층 벤치). 앞이 1 m 넘게 트인 벤치만
+ const toes=new Map(),footOff=a=>{const k=toes.get(a);if(k){k.f.nav.remove(k);toes.delete(a)}}
+ function feet(){
+  for(const [a,k] of toes)if(!(a.sat9>=0)||a.seat9||a.goal||a.f!==k.f||a.rising9||a.state!=='sit')footOff(a)
+  for(const a of active){if(!(a.sat9>=0)||a.seat9||a.goal||toes.has(a)||a.state!=='sit'||!a.f)continue
+   const f=a.f,c=f.src.chairs[a.sat9];if(!c||!c[8]||c[6]||c[7]>=.6&&!f.p.toe9)continue
+   if(c.toe9===undefined){c.toe9=[.75,1.05,1.35].every(v=>{const q=world(c,0,v);return f.nav.free(q[0],q[1],.25)})?world(c,0,.38):null}
+   if(!c.toe9||f.nav.near(c.toe9[0],c.toe9[1],a,.56))continue
+   const k=ghost(a,...c.toe9);k.f=f;toes.set(a,k)}
+ }
  const keep=()=>{for(const a of active)if(a.sat9>=0&&a.f&&!a.seat9){if(off(a)){a.sat9=-1;continue}const c=a.f.src.chairs[a.sat9];if(!c||hypot(c[0]-a.x,c[1]-a.y)>1.1)a.sat9=-1;else if(a.chair<0)a.chair=a.sat9}}
  // 걷는 계산이 갈 곳: 의자가 아니라 의자 앞 첫 자리
  const target=a=>{const p=a.goal&&a.goal[3]>=0&&!off(a)&&plan(a.f,a.goal);return p&&!(a.chair>=0)?p.at:null}
@@ -270,7 +280,7 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
  function drop(a){const s=a.seat9;if(s){bare(s,false);live.delete(s);s.f.seat9.user.delete(s.p.j);s.f.seat9.pose.delete(s.p.j);a.seat9=null}a.sat9=-1;a.hand10=null;a.rising9=0;leaving.delete(a)}
  // 앉은 채 더 있기: 나갈 길에 앉아 있는 사람이 비킬 때까지(길어도 40초 더)
  const stay=a=>{if(!(a.sat9>=0)||a.seat9||a.chair!==a.sat9||!/^(sit|eat|consult)$/.test(a.state)||a.showEnd)return false;const f=a.f,q=f.seat9.q.find(q=>q[3]===a.chair&&hypot(q[0]-a.x,q[1]-a.y)<.12),p=q&&plan(f,q);if(!p||clear(a,p,f,.47)){a.stay9=0;return false}return (a.stay9=(a.stay9||0)+1)<(p.soft||p.side.length?600:40)}
- const api={alpha:1,keep,off,stay,tick,plan,target,frame,chair,stat,live,drop,seat(a){if(a.chair>=0&&a.f&&!off(a)&&plan(a.f,[a.x,a.y,a.a,a.chair])){a.f.seat9.user.set(a.chair,a);a.sat9=a.chair}}}
+ const api={alpha:1,keep,feet,off,stay,tick,plan,target,frame,chair,stat,live,drop,seat(a){if(a.chair>=0&&a.f&&!off(a)&&plan(a.f,[a.x,a.y,a.a,a.chair])){a.f.seat9.user.set(a.chair,a);a.sat9=a.chair}}}
  for(const f of Object.values(frames))f.nine9=api
  return api
 }

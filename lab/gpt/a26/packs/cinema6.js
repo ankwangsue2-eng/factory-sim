@@ -418,6 +418,7 @@ function direct(a,o,t,ground,px){
   const v=k==='wash'?.895:1.092
   put(0,-.213,v,.39+.12*sin(t*2.84),.22,-.21,1)
  }
+ if((k==='serve'||k==='order')&&!a.assets.length){a.pose=10;hands[0]=null} // 든 것이 없으면 팔을 내림(5층 카페 직원이 빈손으로 두 팔 뻗고 있었음, 12/27)
  a.speech6={lift:0,intensity:0,bye:0,nod:k==='lean'?.49*sw:k==='wave'?(o.level===4?-.35:.41)*sw:k==='laugh'?.13*sin(t*13):k==='buzz'?.41*sw:k==='water'?.29*sw:0}
  if(!a.speech6.nod)a.speech6=null
  a.attention={aim:k==='whisper'?.14*sw:0,desired:0,pitch:k==='phone'?.48:k==='watch'?-.084:k==='sip'?.035:0,shoulder:0,kind:'path'}

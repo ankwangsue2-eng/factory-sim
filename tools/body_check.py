@@ -35,11 +35,11 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
     if(a.sit4>.9){S.sit++;const h=top(a);if(h){const y=[4,7,5,8].map(j=>at(j,1)-base);if(max(y[0],y[1])>h+.02||max(y[2],y[3])>h-.12)mark('무릎이 식탁 위','윗면 '+h+' 무릎 '+y.map(v=>v.toFixed(2)))}}continue}
    stand.push([a,x,z,at(1,0),at(1,2),at(2,0),at(2,2)]);{const j=k+12,tilt=Math.acos(max(-1,min(1,B[j+5]/(hypot(B[j+1],B[j+5],B[j+9])||1))))*180/PI;if(tilt>38){const w=w0(a);if(!w)mark('까닭 없이 숙임',(tilt|0)+'도');else{const q='숙임 '+w+' '+a.state;S.why[q]=(S.why[q]||0)+1}}}
    {const m=live?.get(a),hold=a.tray||a.tray6||a.cart7||a.pram6||a.hands7||a.hand7||a.bag7||a.hand8||a.crate||a.act7||a.reach6?.k>.05||a.target||a.play6||a.wc33||a.sale7||a.tap7||a.duty36||m&&(m.c.prop||m.c.stage?.items?.length)
-    const arm=[11,14].map(j=>[((at(j,0)-x)*n+(at(j,2)-z)*c)/H,(at(j,1)-base)/H]);cur.arm=!hold&&!desk(a)&&arm.every(v=>v[0]>.36&&v[1]>.8&&v[1]<1.45)?(p?.arm||0)+1:0;if(cur.arm===3)mark('빈손으로 두 팔 뻗음',arm.map(v=>v.map(q=>q.toFixed(2)).join('/'))+' '+Object.keys(a).filter(k=>a[k]&&typeof a[k]==='object'&&!/^(f|foot|four|actor4|motion4|draw|look|field|attention|record|goal|slot)$/.test(k)).join())}
+    const arm=[11,14].map(j=>[((at(j,0)-x)*n+(at(j,2)-z)*c)/H,(at(j,1)-base)/H]);cur.arm=!hold&&!a.assets?.length&&arm.every(v=>v[0]>.36&&v[1]>.8&&v[1]<1.45)?(p?.arm||0)+1:0;if(cur.arm===3)mark('빈손으로 두 팔 뻗음',(desk(a)?'앞에 대 있음 ':'')+arm.map(v=>v.map(q=>q.toFixed(2)).join('/'))+' '+Object.keys(a).filter(k=>a[k]&&typeof a[k]==='object'&&!/^(f|foot|four|actor4|motion4|draw|look|field|attention|record|goal|slot)$/.test(k)).join())}
    const D=p?hypot(x-p.x,z-p.z):0,move=D>.15&&D<2;if(move)S.walk++
-   const w=why(a);const kid=H<.86;if(hip<(kid?.72:.76)||head<.72){if(move)mark('기어감',`한 장에 ${D.toFixed(2)} m`);else if(!w)mark('주저앉음');else S.why[w+' '+a.state]=(S.why[w+' '+a.state]||0)+1}
+   const w=why(a);if(hip<.76||head<.72){if(move)mark('기어감',`한 장에 ${D.toFixed(2)} m`);else if(!w)mark('주저앉음');else S.why[w+' '+a.state]=(S.why[w+' '+a.state]||0)+1}
    const len=ank.map(v=>hypot(v[0],v[2])/H),mid=hypot(ank[0][0]+ank[1][0],ank[0][2]+ank[1][2])/2/H,wide=hypot(ank[0][0]-ank[1][0],ank[0][2]-ank[1][2])/H
-   if(max(...len)>.68||mid>.36||wide>1)mark('발 남음')
+   if(max(...len)>.68||mid>.36||wide>.88)mark('발 남음','두 발 사이 '+wide.toFixed(2))
    const low=min(ank[0][1],ank[1][1]);if(low>.24*H)mark('떠 있음');if(low<-.01)mark('바닥에 묻힘')
    if(move){const same=max(...[0,1].map(j=>hypot(loc[j][0]-p.loc[j][0],loc[j][1]-p.loc[j][1])));cur.slip=same<.03&&D>.22&&!a.foot?.ride?(p.slip||0)+1:0;if(cur.slip===1)S.slip1=(S.slip1||0)+1;if(cur.slip>=2)mark('미끄러짐',`한 장에 ${D.toFixed(2)} m, 다리 ${same.toFixed(3)} ${keys(a)}`)
     const gd=hypot(a.rx-p.gx,a.ry-p.gz),gw=atan2(a.rx-p.gx,a.ry-p.gz),off=abs(atan2(sin(gw-a.ra),cos(gw-a.ra)));cur.side=off>PI/3&&gd>.2?p.side+1:0 /* 몸이 간 자리로 잼: 엉덩이는 걸을 때 좌우로 흔들려 느린 걸음에서 30도쯤 틀리게 나왔음 */;if(cur.side>=2&&!a.cart7&&!a.pram6)mark('옆걸음',(off*180/PI|0)+'도 '+keys(a))}
