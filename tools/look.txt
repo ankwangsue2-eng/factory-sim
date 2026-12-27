@@ -1,2 +1,2 @@
-timeout 1350 python3 tools/cpu_prof.py out 1F 7F; true
-timeout 1350 python3 tools/cpu_prof.py out B1 5F; true
+timeout 1400 python3 tools/still_look.py out 1F; true
+timeout 1400 python3 tools/still_look.py out 7F; true
