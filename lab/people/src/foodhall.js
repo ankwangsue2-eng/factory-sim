@@ -23,6 +23,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
  const blend=(A,B,t,lift=0)=>{if(t<=0)return A;if(t>=1)return B;const o=new Float32Array(12);for(let i=0;i<12;i++)o[i]=ln(A[i],B[i],t);for(let c=0;c<3;c++){const l=hypot(o[c],o[4+c],o[8+c])||1;o[c]/=l;o[4+c]/=l;o[8+c]/=l}o[7]+=lift*sin(PI*t);return o}
  const api={mess,crew,ledger:L,meals,chairs,racks,shops,tubs,events,trace:false}
  // ───── 처음 한 번: sim 의 층·사람을 받음
+ api.rest9=(f,j)=>{const c=chairs.get(j);return c?[0,-c.rest,0]:null}
  api.start=o=>{S=o;F=Object.values(o.frames).find(f=>f.shops.some(s=>s.food));if(!F)return
   const G=ground
   for(const s of F.shops)if(s.food){const [x,z,,,a]=s.counter,r=[cos(a),-sin(a)],f=[sin(a),cos(a)],key=Object.keys(HALL6.menu).find(k=>s.title.includes(k)),p=(u,v)=>[x+r[0]*u+f[0]*v,z+r[1]*u+f[1]*v]
@@ -46,7 +47,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
   // 의자: 좌석표에 있는 것만. 처음에는 누군가 넣어 둔 모습 그대로 섞음
   const obj=new Map();for(const k of F.nav.objects)if(k.type==='chair')obj.set(k.id,k)
   for(const {q} of F.open){const i=q[3],[x,z,a,,w=.43,d=.44]=F.src.chairs[i],u=rnd(),c={i,x,z,a,w,d,k:obj.get(i),rest:0,shift:0,cx:0,cz:0,yaw:0,ty:0,user:null,cap:HALL6.pull[1],mode:'rest',since:0}
-   c.rest=u<.35?HALL6.full+.05*rnd():u<.86?ln(...HALL6.part,rnd()):.02;c.back=[-sin(a),-cos(a)];chairs.set(i,c)}
+   c.rest=S.nine?-.02-.08*u:u<.35?HALL6.full+.05*rnd():u<.86?ln(...HALL6.part,rnd()):.02;c.back=[-sin(a),-cos(a)];chairs.set(i,c)}
   F.jobs.push=function(j){const q=j.q;if(q&&q.node===undefined){const k=F.nav.ids[F.nav.grid(q[0],q[1])];if(k>=0)q.node=k}return Array.prototype.push.call(this,j)}
   room()
   // 갈 곳의 길 칸은 의자가 움직이기 전에 정해 둠(나온 의자에 가려 못 찾는 일 막기)
@@ -153,6 +154,13 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
   const t=q.tub;if(t.list.length>=8||t.list.length&&now-t.t>70){for(const m of t.list){m.loc='washed';meals.delete(m);L.washed++}t.list=[]}}
  // ───── 의자: 앉을 때 빠지고, 일어나면 넣는 사람·덜 넣는 사람·그냥 가는 사람
  function chair(a){const i=a.chair;let c=a.chair6
+  if(S.nine){// 의자는 앉고 일어나는 대본(seats9.js)이 움직임. 여기는 누가 쓰는지만 적음
+   if(i>=0&&chairs.has(i)&&(!c||c.i!==i)){if(c){c.user=null;c.mode='rest';place(c)}c=a.chair6=chairs.get(i);c.user=a;c.mode='in'}
+   if(!c)return
+   if((a.state==='eat'||a.state==='sit')&&c.mode==='in'&&!a.seat9)seat(a)
+   if(a.seat9?.way==='out'&&c.mode!=='out'){c.mode='out';c.rest=-.02-.08*rnd()}
+   if(a.chair<0){a.chair6=null;c.user=null;c.mode='rest';c.since=now;place(c);L.in9=(L.in9||0)+1}
+   return}
   if(i>=0&&chairs.has(i)&&(!c||c.i!==i)){c=a.chair6=chairs.get(i);c.user=a;c.mode='in';c.was=c.rest;c.pull=min(c.cap+.02,ln(...HALL6.pull,rnd()))}
   if(!c)return
   if((a.state==='eat'||a.state==='sit')&&c.mode!=='seat')seat(a)
@@ -185,7 +193,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
  function server(a){if(a.hall)return;const j=a.job
   // 닦기: 의자를 두 손으로 넣으며 다가섬 → 몸을 숙여 행주로 식탁을 문지름(휴지는 행주와 함께 쥐어 감)
   if(a.state==='clean'&&j&&j.chair){const c=j.chair,o=[...mess.values()].find(o=>o.v.q===j.seat)
-   if(!j.on){j.on=now;a.due=now+30;j.push=!c.user&&c.rest>-.1;if(!c.user&&hypot(a.x-c.x-c.back[0]*max(0,c.rest),a.y-c.z-c.back[1]*max(0,c.rest))<.95){const from=j.push?max(c.rest,.02):c.rest;c.rest=from;c.next=j.push?ln(HALL6.full,HALL6.part[1],rnd()):from;a.tuck6=c.tk={c,k:'tidy',t0:now,from,done:1};if(j.push)L.tidy=(L.tidy||0)+1}else{j.wipe=now;a.due=now+4.4}}
+   if(!j.on){j.on=now;a.due=now+30;j.push=!c.user&&c.rest>(S.nine?.03:-.1);if(!c.user&&hypot(a.x-c.x-c.back[0]*max(0,c.rest),a.y-c.z-c.back[1]*max(0,c.rest))<.95){const from=j.push?max(c.rest,.02):c.rest;c.rest=from;c.next=j.push?ln(HALL6.full,HALL6.part[1],rnd()):from;a.tuck6=c.tk={c,k:'tidy',t0:now,from,done:1};if(j.push)L.tidy=(L.tidy||0)+1}else{j.wipe=now;a.due=now+4.4}}
    else if(!a.tuck6&&!j.wipe){j.wipe=now;a.due=now+4.4}
    if(j.wipe||a.tuck6)a.a+=max(-.4,min(.4,arc(j.seat[2]-a.a)))
    if(j.wipe&&o){o.by=a;o.job=j;o.wipe=min(1,max(.001,(now-j.wipe-.5)/3.2));if(now>=a.due-.3)o.wipe=1}
@@ -268,7 +276,8 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
   for(const a of people)if(a.role==='server'&&!a.hall&&(a.state==='clean'||a.state==='serverWalk'&&a.job?.kind==='clean')){const h=idx.get(a)*ROW6+11*12,f=a.state==='clean'?(a.wipe8||0):0;if(!R.sees(M[h+3],M[h+7],M[h+11]))continue;R.put(['cloth'],R.lod(a,.19,'lodW'),blend(at(M[h+3]+M[h+1]*.72,M[h+7]+M[h+5]*.72-.03,M[h+11]+M[h+9]*.72,a.ra),at(M[h+3]+M[h+1]*.9,max(.7425+G,M[h+7]+M[h+5]*.95-.028),M[h+11]+M[h+9]*.9,a.ra),f))}
   tools(R,people,M,ROW6)
   // 의자 312개: 앉고 서는 만큼 앞뒤로
-  for(const c of chairs.values()){const a=c.user;let v=c.rest,y=c.ty
+  if(S.nine)for(const c of chairs.values()){const P=S.nine.chair(F,c.i),k=cos(c.a),n=sin(c.a),x=c.x+k*P[0]+n*P[1],z=c.z-n*P[0]+k*P[1];c.off=-P[1];c.yaw=P[2];if(R.sees(x,.5,z))R.put(['chair'],R.lod(c,.85),at(x,0,z,c.a+P[2]))}
+  else for(const c of chairs.values()){const a=c.user;let v=c.rest,y=c.ty
    if(a){const s=a.sit4||0,d=hypot((a.rx??a.x)-c.x,(a.ry??a.y)-c.z);if(c.mode==='in')v=ln(max(c.was,ln(c.was,c.pull,A6((1.05-d)/.4))),.02,A6(s/.8));else if(c.mode==='seat')v=.02+(c.pull??.28)*(1-A6((s-.1)/.75));else v=c.rest;y=0;a.seatPull6=v}
    if(c.tk){if(c.tk.go){v=slide(c.tk,clock);c.off=v;if(clock>c.tk.go+1.6)c.tk=null}else if(clock>c.tk.t0+3)c.tk=null}
    if(c.off==null)c.off=v;const w=a?2.2:9;c.off+=max(-w*dt,min(w*dt,v-c.off));c.yaw+=max(-.6*dt,min(.6*dt,y-c.yaw))
@@ -287,6 +296,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
     const r=K.pose(P.b,-1,tip,P.d,a.build||1),o=K.pose(P.b,1,[.17,.875,.36],[0,-.4,.9],a.build||1);a.wipe8=f;a.cut8=r.cut;a.reach6=Object.assign(a.reach6||{},{k:f,grip:.2,side:-1,...P.b,back:K.hipAt(P.b)[2],tip:r.tip,dir:r.dir,wrist:r.wrist,elbow:r.elbow,cut:r.cut,bend:r.bend,other:{k:f,side:1,grip:.3,tip:o.tip,dir:o.dir,wrist:o.wrist,elbow:o.elbow},look:[s[0]+fx*.45,.76,s[1]+fz*.45]});continue}
    const W7=a.tap7&&(a.state==='browse'||a.state==='look'||a.state==='toSeat');if((a.state==='bell'||a.state==='passWait'||W7)&&a.meal6){const f=s=>!a.carry6?.some(q=>!q.off&&q.side===s&&(q.how==='hand'||q.how==='cup'||q.how==='forearm')),s=W7?1:f(-1)?-1:f(1)?1:0;if(s){const e=a.hold7||(a.hold7={t:clock}),b={drop:0,pitch:.03,yaw:0},r=K.pose(b,s,[s*.05,1.04+.006*sin(clock*1.3),.36],[-s*.42,.10,.9],a.build||1);a.bellSide=s
      a.reach6=Object.assign(a.reach6||{},{k:A6((clock-e.t)/.6),grip:.25,side:s,...b,back:K.hipAt(b)[2],tip:r.tip,dir:r.dir,wrist:r.wrist,elbow:r.elbow,cut:0,bend:r.bend,other:{k:0},look:a.state==='passWait'||(clock+a.id)%7<2?K.toWorld(r.tip,a.rx,a.ry,a.ra,a.stature):null});a.push6={bell:1};continue}}else a.hold7=null
+   if(a.seat9?.tray&&a.meal6?.loc==='hand'&&a.reach6?.k>.01){const w=a.seat9.tray,t=K.toWorld([-w*.30,1.0,.33],a.rx,a.ry,a.ra,a.stature);a.tray8={k:a.reach6.k,M:off(at(t[0],t[1]+ground+.022,t[2],a.ra),[0,0,-.086])};continue}
    if(!c||k<=.01){a.tray8=null;if(a.push6){a.push6=null;a.reach6=null}continue}
    const H=a.stature,v=slide(a.tuck6,clock),P=a.push6||(a.push6={}),bx=c.x+c.back[0]*(v+.165),bz=c.z+c.back[1]*(v+.165),rx=cos(c.a),rz=-sin(c.a),two=!a.meal6||a.meal6.loc!=='hand',w=a.push6?.s||-1,tilt=cos(a.ra-c.a)<0?-1:1,T=s=>K.toLocal([bx+rx*s*.15*tilt,.853,bz+rz*s*.15*tilt],a.rx,a.ry,a.ra,H),tip=T(w)
    if(!P.b||clock-P.t>.04){const r=K.solve({tip,hand:w,W:a.build||1,want:[0,-.35,.94],two:two?T(-w):null});P.b={drop:min(.05,r.drop),pitch:min(two?.44:.40,r.pitch),yaw:two?0:max(-.3,min(.3,r.yaw))};P.s=r.side;P.d=r.dir;P.t=clock}
