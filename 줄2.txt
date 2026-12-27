@@ -1,0 +1,15 @@
+  말 [사람] 껐습니다: TypeError: 옷장34 · 없는 옷 O35_옷
+    at check (packs/wardrobe34.js:8:33)
+    at Object.shape (packs/wardrobe34.js:58:24)
+    at Object.object (packs/outfit35.js:576:17)
+    at packs/outfit36-view.js:22:50
+    at add (packs/outfit36-view.js:17:29)
+    at goods (packs/outfit36-view.js:22:11)
+    at shelf (packs/outfit36-view.js:43:13)
+    at Object.paint (packs/outfit36-view.js:152:36)
+    at Object.paint (packs/outfit36.js:373:89)
+    at Object.paint (packs/people6.js:8700:19)
+불합격 2F {'켜짐': False, '사람': 0, '손님': 0, '10초뒤': 0, '걷는중': 0}
+합격 3F {'켜짐': True, '사람': 359, '손님': 326, '10초뒤': 359, '걷는중': 190}
+합격 4F {'켜짐': True, '사람': 359, '손님': 326, '10초뒤': 359, '걷는중': 202}
+오류 []
