@@ -409,7 +409,7 @@ function work(key,t,opt={}){
 // One reusable instance buffer per shape, three draw calls even for a bank of stations.
 function view(T,scene){
  let pools={},root=new T.Group;scene.add(root)
- // 원기둥 16각의 점은 그대로 두고 차례만 네 벌(16각 64·8각 32·4각 16·세모기둥 6). 이 벌 모두에서 가장 굵은 것의 오차가 반 점 아래일 때만 고름.
+ // 원기둥 16각의 점은 그대로 두고 차례만 네 벌(16각 64·8각 32·4각 16·세모기둥 6). 이 벌 모두에서 가장 굵은 것의 오차가 반의반 점 아래일 때만 고름.
  // 가는 획(반지름 6 mm 까지: '품절' 표 글씨)은 따로 모아 굵은 바퀴에 끌려가지 않게 함. 끄기 &fine45=0
  const cut=[[0,192,0],[192,96,.0762],[288,48,.293],[336,18,1]]
  function tube45(){
@@ -421,7 +421,7 @@ function view(T,scene){
  }
  function fit45(renderer,scene,camera){
   let k=0;const px=camera.isOrthographicCamera&&G.Fine45?.on&&G.innerHeight?Math.abs(camera.projectionMatrix.elements[5])*.5*G.innerHeight*Math.max(G.devicePixelRatio||1,renderer.getPixelRatio()):0
-  if(px)while(k<3&&cut[k+1][2]*this.r45*px<.5)k++
+  if(px)while(k<3&&cut[k+1][2]*this.r45*px<.25/* 글씨 획이라 두 배 엄하게 */)k++
   this.geometry.setDrawRange(cut[k][0],cut[k][1])
  }
  const O=new T.Object3D,up=new T.Vector3(0,1,0),v=new T.Vector3,A=new T.Matrix4,B=new T.Matrix4,col=new T.Color
