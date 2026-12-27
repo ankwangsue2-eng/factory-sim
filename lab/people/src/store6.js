@@ -64,7 +64,7 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   if(a.hasBag&&!freeSide(a))return false
   const wt=q=>Math.sqrt(q.n)*(isMarket(q.room)?cfg.pull:1);let sum=f.rooms.reduce((n,q)=>n+wt(q),0)*S.random(),room=f.rooms.at(-1);for(const q of f.rooms)if((sum-=wt(q))<0){room=q;break}
   a.trip={room:room.room,tills:room.tills,left:1+~~(S.random()*4),buy:S.random()<.72}
-  if(isMarket(room.room)&&a.trip.buy){const e=empty(a);if((!e||S.random()<cfg.cart)&&cartable(a)&&cart?.fetch(a)){a.trip.left=3+~~(S.random()*4);return true}
+  if(isMarket(room.room)&&a.trip.buy&&!globalThis.Home38?.shortTrip(a)){const e=empty(a);if((!e||S.random()<cfg.cart)&&cartable(a)&&cart?.fetch(a)){a.trip.left=3+~~(S.random()*4);return true}
    if(e&&fetchBasket(a)){a.trip.left=2+~~(S.random()*3);return true}}
   if(S.look(a,room.room))return true;a.trip=null;return false}
  X.plan=(a,why)=>{
@@ -74,13 +74,17 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   if(F.retail&&!a.hand7&&a.trip?.buy&&a.trip.left<=0&&a.trip.tills.length&&itemized(a.trip.room)&&!sideTaken(a,1)&&(a.trip.more=(a.trip.more||0)+1)<4){must=true;const ok=S.look(a,a.trip.room);must=false;if(ok)return true}
   const b=box(a);if(!b){if(a.hand7)return buyOne(a);return why!=='arrive'&&S.random()<.06&&!!door?.seek(a)}
   const t=a.trip;if(!t){if(b.items.length)a.trip={room:X.market,tills:lanes,left:0,buy:true};else return giveBack(a)}
+  if(globalThis.Audit37?.wantsReturn(a,b)){a.trip=null;return giveBack(a)}
   const n=b.items.length
-  if(a.trip.left-->0&&n<b.cap)for(let i=0;i<3;i++){if(S.look(a,a.trip.room)){if(b.kind!=='cart')return true;if(a.touch7){cart.park(a);return true}S.release(a)}}
+  if(!globalThis.Home38?.shortTrip(a)&&a.trip.left-->0&&n<b.cap)for(let i=0;i<3;i++){if(S.look(a,a.trip.room)){if(b.kind!=='cart')return true;if(a.touch7){cart.park(a);return true}S.release(a)}}
   if(!n){a.trip=null;return giveBack(a)}
   if(S.queue(a,null,lanes))return true
   a.wait7=(a.wait7||0)+1;if(a.wait7%3===0)a.trip.left=1;X.roam(a);return true}
  function buyOne(a){const tills=(f.rooms.find(r=>r.room===a.trip?.room)?.tills||lanes),list=isMarket(a.trip?.room)?lanes:tills
-  if(list.length&&S.queue(a,null,list)){return true}X.roam(a);return true}
+  if(list.length&&S.queue(a,null,list)){return true}
+  // 마감할 때 구매할 물건이 남았으면 같은 층의 문을 연 계산대에서 마지막 결제를 한다.
+  if(globalThis.Home38?.finalSale(a,{food:false})&&S.queue(a,null,f.stalls.filter(s=>!s.food&&s.sequence.includes('pay'))))return true
+  X.roam(a);return true}
  const giveBack=a=>a.cart7?cart.giveBack(a):toTower(a)
  // 늘어뜨린 손을 상판 위로 뻗거나 거둘 때: 먼저 몸 앞에서 들어 올림(상판·바구니 옆면을 뚫지 않게)
  const lift=(a,h,s,up=.14)=>({at:H.world(a,[h.side*.20,min((s.top+up)/a.stature,1.17),up>.2?.21:.26]),dir:[-h.side*.1,-.1,.99],grip:.2})
@@ -134,11 +138,11 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
    g.hold=null;g.pos=p;T.move(g,'hand:'+a.id,'belt:'+s.id);q.belt.push({g,u:bu,v:.10,ready:true})}
   h.to(now,.45);yield null}
  // 직원 쪽: 봉투를 펴 놓고, 하나씩 집어 찍고 담음
- function* scan(s,a){const c=s.cash,q=a.sale7,sd=s.bagU>0?1:-1,h=hand(c,sd),kind=cfg.bag[names[s.room]]||(F.retail?'A02_paper_small':'A03_grocery'),low=X.bagLow(kind),wide=!!s.lane7,bu=wide?.31:s.bagU??-.30,bf=wide?-.08:s.bagU!=null?-.10:0,bagAt=P(s,bu,bf,low+.004)
+ function* scan(s,a){const c=s.cash,q=a.sale7,sd=s.bagU>0?1:-1,h=hand(c,sd),kind=cfg.bag[names[s.room]]||(F.retail?'A02_paper_small':'A03_grocery'),low=X.bagLow(kind),wide=!!s.lane7,bu=wide?.31:s.bagU??-.30,bf=wide?-.08:s.bagU!=null?-.10:0,bagAt=P(s,bu,bf,low+.014)
   const bag=T.take('paper','bag','till:'+s.id,{prop:kind});yield .25
-  const st=P(s,wide?-.20:sd*.20,-.38,low-.24);h.to(now,.42,{pin:.049,at:st,...ahead,tag:'봉투'});yield .43
+  const st=P(s,wide?-.20:sd*.20,-.38,low+.014);h.to(now,.42,{pin:.049,at:st,...ahead,tag:'봉투'});yield .43
   const o=bag.obj=moving.add(kind,{x:st[0],y:st[1],z:st[2],yaw:s.counter[4]+PI/2*0,size:[1,1,.1]});if(wide)o.yaw=s.counter[4]
-  o.hold={h,a:c,open:now};h.to(now,.6,{pin:.049,at:add(bagAt,[0,.03,0]),...ahead,front:.31,top:s.top,tag:'봉투'});yield .62;o.hold=null;o.size=null;[o.x,o.y,o.z]=bagAt
+  o.till38=s;o.low38=low;o.hold={h,a:c,open:now};h.to(now,.6,{pin:.049,at:add(bagAt,[0,.03,0]),...ahead,front:.31,top:s.top,tag:'봉투'});yield .62;o.hold=null;o.size=null;[o.x,o.y,o.z]=bagAt
   while(!q.ready)yield .1
   for(let i=0;i<q.total;i++){let g,at
    if(q.from){g=q.from.items.at(-1);at=spotOf(q.from.obj,...g.slot)}else{while(!q.belt[0]||q.belt[0].u<-.21&&!q.belt[0].fixed)yield .1;g=q.belt[0].g;at=g.pos}
@@ -153,14 +157,15 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   a.hands7=c.hands7=false;q.bag=bag;stopRun(a);face(a,s);q.t0=now;S.timed(a,'pay',13,c)}
  function* takeBag(a,s){const q=a.sale7,b=q.b,bag=q.bag,o=bag.obj;say(a,'xSale');say(s.cash,'at_xSale');a.a=s.queue[0][2];yield .3
   // 직원이 봉투를 손님 앞으로 밀어 줌
-  {const c=s.cash,hc=hand(c,s.bagU>0?1:-1),to=P(s,s.lane7?.22:s.bagU!=null?s.bagU*.5:-.22,s.bagU!=null?.04:.14,o.y-G-s.top);yield* over(c,hc,s,.6,{pin:.049,at:[o.x,o.y,o.z],...ahead,front:.31,top:s.top,tag:'봉투'},.34);o.hold={h:hc,a:c};hc.to(now,.45,{pin:.049,at:to,...ahead,front:.31,top:s.top,tag:'봉투'});yield .47;o.hold=null;[o.x,o.y,o.z]=to;q.back=[hc,c]}
+  {const c=s.cash,hc=hand(c,s.bagU>0?1:-1),to=P(s,s.lane7?.22:s.bagU!=null?s.bagU*.5:-.22,s.bagU!=null?.04:c.stature<.95?-.013:.14,o.y-G-s.top);yield* over(c,hc,s,.6,{pin:.049,at:[o.x,o.y,o.z],...ahead,front:.31,top:s.top,tag:'봉투'},.34);o.hold={h:hc,a:c};hc.to(now,.45,{pin:.049,at:to,...ahead,front:.31,top:s.top,tag:'봉투'});yield .47;o.hold=null;[o.x,o.y,o.z]=to;q.back=[hc,c]}
   // 빈 바구니를 먼저 오른손에(바구니 든 손님), 봉투는 다른 손에
   let sd=freeSide(a)||-1
   if(b?.kind==='basket'){const h=hand(a,-1),p=[b.obj.x,b.obj.y,b.obj.z];if(q.back){const [v,c]=q.back;v.to(now,.25,lift(c,v,s,.34));q.back=[v,c,1]}yield* over(a,h,s,.7,{pin:.049,at:p,...ahead,front:.31,top:s.top,tag:'바구니'},.40);moving.drop(b.obj);b.obj=null;a.carry6=(a.carry6||[]).concat(b.prop);if(q.back?.[2]){q.back[0].to(now,.3);q.back=null}yield* away(a,h,s,.55,.40);yield .3;a.hand8=null;sd=1}
   const h=hand(a,sd),p=[o.x,o.y,o.z];if(q.back)q.back[0].to(now,.45);yield* over(a,h,s,.65,{pin:.049,at:p,...ahead,front:.31,top:s.top,tag:'받음'},.34)
   if(b?.kind==='cart'){// 봉투를 카트에 실음
    T.move(bag,'till:'+s.id,'arm:'+a.id);bag.obj=null;const p={kind:bag.prop,how:'hand',side:-1,floor:G,turn:0,thing:bag},w=spotOf(b.obj,0,1.10,0);o.hold={h,a};h.to(now,.55,{pin:.049,at:w,...ahead,tag:'봉투 실음'});yield .56;o.hold=null;cart.loadBag(b,p,false,o);h.to(now,.45);yield .4}
-  else{moving.drop(o);bag.obj=null;T.move(bag,'till:'+s.id,'arm:'+a.id);a.carry6=(a.carry6||[]).concat({kind:bag.prop,how:'hand',side:sd,floor:G,turn:0,thing:bag});yield* away(a,h,s,.6,.34);yield .33}
+  else{a.last8={P:[o.x,o.y,o.z],yaw:o.yaw,t:now,station:s}
+   moving.drop(o);bag.obj=null;T.move(bag,'till:'+s.id,'arm:'+a.id);a.carry6=(a.carry6||[]).concat({kind:bag.prop,how:'hand',side:sd,floor:G,turn:0,thing:bag,fresh6:true});yield* away(a,h,s,.6,.34);yield .33}
   done(a);a.sale7=null;s.cash.hands7=false;S.idleStaff(s.cash);s.order=null;s.fifo.shift();S.nextInLine(s);a.s=null;a.chain=0;a.hasBag=true;a.trip=null;S.stats.sales++
   X.log?.push(['판매',names[s.room],q.goods.length,now-q.start]);X.sold=(X.sold||0)+q.goods.length
   if(b?.kind==='basket'){toTower(a);return}
@@ -176,7 +181,7 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   for(const s of on)if(s.fifo.length||s.approach)s.last7=t}
  function tidy(c){// 매대 앞줄 맞추기
   const s=c.station;if(s.coming7)return door?door.enter(c):S.go(c,'xTill',s.staff)
-  c.touch7&&S.untouch(c);const q=S.touch?.pick(c.x,c.y,{range:16,room:names[s.room],rnd:S.random,ok:q=>!c.f.nav.privyAt(q.x,q.z)&&q.lift&&q.level>0&&!(c.flee7&&hypot(q.x-c.flee7[0],q.z-c.flee7[1])<3)&&f.nav.free(q.x,q.z,.27)&&!f.nav.near(q.x,q.z,c,.7)&&f.nav.nearest(q.x,q.z,1.25)>=0})
+  c.touch7&&S.untouch(c);const q=S.touch?.pick(c.x,c.y,{range:16,room:names[s.room],rnd:S.random,ok:q=>!c.f.nav.privyAt(q.x,q.z)&&q.lift&&q.level>0&&globalThis.Audit38B?.frontRow?.(c,q,ground)!==false&&!(c.flee7&&hypot(q.x-c.flee7[0],q.z-c.flee7[1])<3)&&f.nav.free(q.x,q.z,.27)&&!f.nav.near(q.x,q.z,c,.7)&&f.nav.nearest(q.x,q.z,1.25)>=0})
   if(q&&S.touch.reserve(q,c.id)){c.touch7=q;c.flee7=null;S.go(c,'xTidy',[q.x,q.z,q.a,-1]);return}
   S.stop(c,'xRest',10,2)}
  // ───── sim 이 물어보는 곳
@@ -221,7 +226,14 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   // 손 자세를 관절 계산에 넘김
   for(const a of S.active)if(a.hand8){if(a.act7)continue;const r=a.hand8.sample(now);if(r.k>.002)a.reach6=r;else{if(a.reach6===r)a.reach6=null;if(!a.hands7)a.hand8=null}}
   cart?.frame(t);mach?.frame(t);door?.frame(t)
-  for(const q of moving.all)if(q.hold){const h=q.hold,p=h.h.tip(h.cup?.055:h.pin??.049);if(p){[q.x,q.y,q.z]=p;if(h.cup){const d=h.h.out.dir,l=hypot(d[0],d[2])||1,s=h.h.side,u=-s*d[2]/l*.044,w=s*d[0]/l*.044,c=cos(h.a.ra),n=sin(h.a.ra);q.x+=c*u+n*w;q.z+=c*w-n*u;q.yaw=h.a.ra}}if(h.yaw!=null){q.yaw=h.a.ra+h.yaw;q.pitch=h.pitch||0;if(h.up&&p)q.y+=h.up}if(h.open!=null)q.size=[1,1,min(1,.1+(now-h.open)*2.2)]}}
+  for(const q of moving.all)if(q.hold){const h=q.hold,p=h.h.tip(h.cup?.055:h.pin??.049);if(p){[q.x,q.y,q.z]=p
+   if(q.till38){
+    const st=q.till38,[x,z,w,d,a]=st.counter,l=q.x-x,r=q.z-z
+    if(abs(cos(a)*l-sin(a)*r)<w*.5+.20&&abs(sin(a)*l+cos(a)*r)<d*.5+.11)
+      q.y=max(q.y,G+st.top+q.low38+.014)
+    else if(!h.open&&h.a!==st.cash)q.till38=null
+   }
+   if(h.cup){const d=h.h.out.dir,l=hypot(d[0],d[2])||1,s=h.h.side,u=-s*d[2]/l*.044,w=s*d[0]/l*.044,c=cos(h.a.ra),n=sin(h.a.ra);q.x+=c*u+n*w;q.z+=c*w-n*u;q.yaw=h.a.ra}}if(h.yaw!=null){q.yaw=h.a.ra+h.yaw;q.pitch=h.pitch||0;if(h.up&&p)q.y+=h.up}if(h.open!=null)q.size=[1,1,min(1,.1+(now-h.open)*2.2)]}}
  // 그릴 상품들: [열쇠, 자리, 방향]. slots = 드는 물건의 자리 행렬(손에 든 바구니 안)
  X.goods=(slots,latest)=>{const out=[],mine=latest&&new Set(latest)
   for(const g of T.items.values()){if(g.kind!=='goods'||!g.seen)continue;const k=g.where.split(':')[0];let p=null,yaw=g.key.yaw
@@ -244,6 +256,7 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
   // 걸리는 시간(1 = 1.25초): 식당 주문 3~6초+카드 3~5초, 마켓 카드 4~8초, 그 밖 3~6초
   for(const s of f.shops)if(!s.loan36)s.times=s.food?{order:[2.4,3.4,4.6],pay:[2.4,3.2,4.2]}:s.lane!=null?{pay:[3.4,4.8,6.6]}:{pay:[2.4,3.3,4.6],bag:[1.8,2.6,3.6]}
   for(const s of f.shops)if(s.lane!=null){s.lane=+s.lane;layLane(s);lanes.push(s)}
+  if(f.key==='1F')return
   for(const s of f.shops)if(!s.lane7){const [x,z,,,a]=s.counter,u=q=>cos(a)*(q[0]-x)-sin(a)*(q[1]-z);s.mid7=(u(s.queue[0])+u(s.staff))/2}
   if(f.key==='1F')return
   if(F.retail)return retail()

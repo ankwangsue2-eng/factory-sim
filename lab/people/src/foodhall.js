@@ -82,7 +82,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
    if(!m&&a.state==='findBell'&&shops.has(a.s)){m=make(a,a.s);log('주문',[m.id,a.id,m.dish])}
    if(m){
     if(a.state==='pickup'){const q=m.shop
-     if(m.loc==='kitchen'||m.loc==='plate'||m.loc==='pass'&&!m.t1){if(m.loc==='pass'&&now-m.set>.35){m.t1=now;const k=q.s.cook;a.since=k.since=now;a.due=k.due=now+2.0;a.target=k.target=q.passAt.slice()}else{a.due=q.s.cook.due=now+.6}}
+     if(m.loc==='kitchen'||m.loc==='plate'||m.loc==='pass'&&!m.t1){if(m.loc==='pass'&&now-m.set>.35){m.t1=now;const k=q.s.cook;a.since=k.since=now;a.due=k.due=now+2.0;if(globalThis.Audit38B)globalThis.Audit38B.release(a,k,m,now,q.passAt);else a.target=k.target=q.passAt.slice()}else{a.due=q.s.cook.due=now+.6}}
      else if(m.t1&&m.loc==='pass'&&now>=m.t1+1.0){m.loc='hand';q.pass=null;L.served++;log('내줌',[m.id])}
     }else if(m.loc==='pass'&&m.t1&&a.state!=='pickup'){m.loc='hand';m.shop.pass=null;L.served++}
     if(a.state==='eat'){if(m.loc==='hand'||m.back){m.loc='table';m.back=0;m.start=now;m.from=m.amt;m.w0=m.water;m.seat=a.slot.q;a.due+=40+90*rnd();log('앉음',[m.id])}
@@ -120,7 +120,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
  // 둘이 옴: 하나(b)는 자리를 맡고 외투를 옆 의자에 걸어 둠, 하나(a)는 주문. a 가 오면 손을 흔들고, 이어서 b 가 주문하러 감. 먼저 받은 사람은 기다렸다 같이 먹음
  const bagOf=b=>b.carry6?.find(q=>q.kind==='A11_shoulder'||q.kind==='A12_backpack')
  const bags=new Set() // 의자에 올려 둔 가방: 그 사람 어깨에서 내려 빈 의자 → 일행이 오면 바닥으로 → 일어날 때 다시 멤
- function bagTick(){for(const g of bags){const b=g.b;if(b.f!==F||!(b.state==='sit'||b.state==='eat'||b.party&&b.party===g.P)){g.q.off=false;bags.delete(g);continue}if(!g.t1&&(g.P.a.state==='toSeat'&&hypot(g.P.a.x-g.c.x,g.P.a.y-g.c.z)<1.9||g.P.a.state==='eat'&&g.P.a.slot===g.P.va||b.party!==g.P))g.t1=now}}
+ function bagTick(){for(const g of bags){const b=g.b;if(b.f!==F||!(b.state==='sit'||b.state==='eat'||b.party&&b.party===g.P)){globalThis.Audit38B?.collectBag?.(g,now);g.q.off=false;bags.delete(g);continue}if(!g.t1&&(g.P.a.state==='toSeat'&&hypot(g.P.a.x-g.c.x,g.P.a.y-g.c.z)<1.9||g.P.a.state==='eat'&&g.P.a.slot===g.P.va||b.party!==g.P))g.t1=now}}
  function party(a){const P=a.party
   if(!P){if(a.asked6===a.s&&now-a.askT<30)return;a.asked6=a.s;a.askT=now;if(rnd()>HALL6.party)return
    const b=S.active.filter(b=>b.f===F&&b!==a&&b.role==='guest'&&!b.party&&!b.party29&&!b.hands7&&!b.sale7&&!b.slide7&&!b.row7&&!b.meal6&&!b.pair&&!(b.cart7||b.park7||b.basket7||b.hand7||b.mach7||b.lock7?.c.busy)&&(b.state==='stroll'||b.state==='view'||b.state==='browse'&&!b.touch7)&&b.face6!==a.face6&&hypot(b.x-a.x,b.y-a.y)<22).sort((p,q)=>hypot(p.x-a.x,p.y-a.y)-hypot(q.x-a.x,q.y-a.y)+(bagOf(q)?9:0)-(bagOf(p)?9:0))[0];if(!b)return
@@ -132,7 +132,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
   if(a.state==='toSeat'&&m&&a.slot!==P.va&&!a.tap7){if(a.slot)a.slot.owner=null;P.va.owner=a;a.slot=P.va;a.chair=a.exitChair=-1;a.chair6&&(a.chair6.user=null,a.chair6=null);S.go(a,'toSeat',P.va.q,14)}
   if(!m&&P.phase!=='hold'&&a.state!=='eat')split6(P)}
  function partner(P,b){const a=P.a
-  if(P.phase==='hold'){if(b.state==='sit'){b.due=now+30;if(!P.sat){P.sat=now;const q=bagOf(b),c=chairs.get(P.va.q[3]);if(q&&c&&!c.user){q.off=true;c.rest=max(c.rest,.0);bags.add({b,P,q,c,t0:now+.9,own:chairs.get(P.vb.q[3])})}}if(a.state==='eat'&&a.party===P&&now-a.since>2.5&&!b.meal6){ // 이제 내 차례
+  if(P.phase==='hold'){if(b.state==='sit'){b.due=now+30;if(!P.sat){P.sat=now;const q=bagOf(b),c=chairs.get(P.va.q[3]);if(q&&c&&!c.user){const entry38={b,P,q,c,t0:now+.9,own:chairs.get(P.vb.q[3])};q.off=!globalThis.Audit38B?.reserve?.(entry38);c.rest=max(c.rest,.0);bags.add(entry38)}}if(a.state==='eat'&&a.party===P&&now-a.since>2.5&&!b.meal6){ // 이제 내 차례
       const v=b.slot;S.leaveChair(b);b.slot=null;v.owner=P;P.phase='order';if(!S.queue(b,null,F.shops.filter(s=>shops.has(s)))){b.slot=v;v.owner=b;P.phase='hold';b.exitChair=-1;return split6(P)}}}
    else if(b.state!=='toBench'){return split6(P)}}
   else if(P.phase==='order'){const m=b.meal6;if(!m&&b.s==null)return split6(P)
@@ -225,6 +225,9 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
  // ───── 그리기: 엔진이 관절을 푼 뒤 부름. R = createFoods6, people = 그린 사람 차례, M = 그 관절 행렬
  let stock=null;const DISH=(k,amt=1)=>{const n='dish_'+k;if(!stock[n].stages)return n;const s=amt>.83?0:amt>.5?1:amt>.16?2:3;return s?n+'_'+s:n},D6=[-.043,.019,.074]
  api.draw=(R,people,M,clock,ROW6=288)=>{if(!F||!R.ready)return R.end();api.last=R.stats;stock=R.items;const G=ground,I=R.items,dt=last==null?0:min(.2,max(0,clock-last));last=clock
+  const diners38=[]
+  for(const m of meals)if(m.seat&&m.loc==='table')diners38.push({q:m.seat,id:m.id,tray:true})
+  globalThis.Audit38?.arrange?.(diners38,.415)
   const idx=new Map();for(let j=0;j<people.length;j++)idx.set(people[j],j)
   const size=.43
   function full(m,B,cup=null,spoon=null){const l=R.lod(m,size),d=I[DISH(m.dish)];R.put(['tray',DISH(m.dish,m.amt)],l,B,m.amt,d.deep||0,d.narrow||1,m.fin);R.put(['cup'],l,cup||off(B,I.cup.at),1,0,1,m.water);R.put(['spoon'],l,spoon||off(B,I.spoon.at))
@@ -235,10 +238,10 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
    else if(m.loc==='pass')B=blend(q.plateM,q.passM,A6((clock-m.set)/.4))
    if(m.loc==='rack'||m.pile&&m.loc==='hand'){const r=racks.find(r=>r.piles.includes(m.pile)),p=m.pile;B=at(p.x,r.y+m.level*.113,r.z+.086,PI)}
    if(m.loc==='hand'||m.loc==='table'||m.loc==='pass'&&m.t1){
-    if(j==null){if(m.loc==='pass'){}else if(m.loc==='rack'){}else if(m.seat&&m.loc==='table'){const s=m.seat,x=s[0]+.415*sin(s[2]),z=s[1]+.415*cos(s[2]);B=at(x,.762+G+.004-.002,z,s[2])}else continue}
+    if(j==null){if(m.loc==='pass'){}else if(m.loc==='rack'){}else if(m.seat&&m.loc==='table'){const s=m.seat,x=s[0]+(s.reach38??.415)*sin(s[2]),z=s[1]+(s.reach38??.415)*cos(s[2]);B=at(x,.762+G+.004-.002,z,s[2])}else continue}
     else{const k=j*ROW6;let H=bone(M,k+16*12,[0,-.008,-.086]);if(a.tray8)H=blend(H,a.tray8.M,a.tray8.k);let E=H
-     if(m.loc==='table'&&(a.state!=='eat'||m.back)){const s=m.seat,x=s[0]+.415*sin(s[2]),z=s[1]+.415*cos(s[2]);E=at(x,.740+G+.004,z,s[2]);if(a.tap7){const h=k+14*12,D0=[M[h+1],M[h+5],M[h+9]],l=hypot(...D0),bx=[M[h],M[h+4],M[h+8]],n=hypot(...bx);cup=blend(off(E,I.cup.at),at(M[h+3]+D0[0]/l*.085-bx[0]/n*.045,M[h+7]+D0[1]/l*.085-.045,M[h+11]+D0[2]/l*.085-bx[2]/n*.045,a.ra),A6((clock-a.tap7.t0)/.5))}}
-     if(m.loc==='table'&&a.state==='eat'&&!m.back){const s=m.seat;if(s){const x=s[0]+.415*sin(s[2]),z=s[1]+.415*cos(s[2]),W=at(x,.740+G+.004,z,s[2]);E=blend(H,W,A6((clock-m.start)/.35)*(a.due-clock<1.9?A6((a.due-clock-1.2)/.6):1))}
+     if(m.loc==='table'&&(a.state!=='eat'||m.back)){const s=m.seat,x=s[0]+(s.reach38??.415)*sin(s[2]),z=s[1]+(s.reach38??.415)*cos(s[2]);E=at(x,.740+G+.004,z,s[2]);if(a.tap7){const h=k+14*12,D0=[M[h+1],M[h+5],M[h+9]],l=hypot(...D0),bx=[M[h],M[h+4],M[h+8]],n=hypot(...bx);cup=blend(off(E,I.cup.at),at(M[h+3]+D0[0]/l*.085-bx[0]/n*.045,M[h+7]+D0[1]/l*.085-.045,M[h+11]+D0[2]/l*.085-bx[2]/n*.045,a.ra),A6((clock-a.tap7.t0)/.5))}}
+     if(m.loc==='table'&&a.state==='eat'&&!m.back){const s=m.seat;if(s){const x=s[0]+(s.reach38??.415)*sin(s[2]),z=s[1]+(s.reach38??.415)*cos(s[2]),W=at(x,.740+G+.004,z,s[2]);E=blend(H,W,A6((clock-m.start)/.35)*(a.due-clock<1.9?A6((a.due-clock-1.2)/.6):1))}
       const pr=a.draw?.prop;if(pr===5||pr===6){const w=A6((clock-(m.pt??(m.pt=clock)))/.3);cup=bone(M,k+17*12,[0,0,0]);const rest=off(E,I.cup.at);cup=pr===5?cup:blend(rest,cup,0);if(pr===6){const u=bone(M,k+18*12,[0,0,0]),o=new Float32Array(12);for(let r=0;r<3;r++){o[r*4]=u[r*4+2];o[r*4+1]=u[r*4+1];o[r*4+2]=-u[r*4];o[r*4+3]=u[r*4+3]-u[r*4+2]*.144}spoon=o}}else m.pt=null}
      if(m.loc==='pass')B=blend(B,E,A6((clock-m.t1-.62)/.38));else if(m.pile)B=blend(E,B,A6((clock-m.t2-.15)/.6),.05);else{B=E;if(m.t1&&clock-m.t1<1.02)B=blend(q.passM,E,A6((clock-m.t1-.62)/.38))}}}
    if(m.loc==='pile'){const h=m.h,s=idx.get(h.a);if(s==null)continue;const p=m.pile,r=racks.find(r=>r.piles.includes(p)),A=at(p.x,r.y+m.level*.113,r.z+.086,PI),T=bone(M,s*ROW6+16*12,[0,-.008,-.086]);stack(m,A6((clock-m.t3)/.55),A,T,m.k,h.hold.length,1);continue}
@@ -250,7 +253,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
   function stack(m,u,A,T,k,N,cols){const l=R.lod(m,size),d=I[DISH(m.dish)],lift=.18*(u<1);R.put(['board'],l,blend(A,off(T,[0,k*.0135,0]),u,lift));const c=k%cols,h=floor(k/cols),X=off(T,[cols>1?c*.215-.065:0,N*.0135-.0135+h*.030,0])
    R.put([DISH(m.dish,0)],l,blend(A,X,u,lift),min(m.amt,.04),d.deep||0,d.narrow||1,0);R.put(['cup'],l,blend(off(A,I.cup.at),off(T,[I.cup.at[0]-c*.0,N*.0135-.0135+.019+k*.026,c*.09]),u,lift),1,0,1,0)}
   for(const q of shops.values()){const t=q.stack;if(!R.sees(t.x,.9,t.z))continue;const l=R.lod(t,size),B=off(at(t.x,.822+G,t.z,t.a),[0,0,-.086]);R.put(['stand'],l,at(t.x,G,t.z,t.a));for(let i=l===2?t.n-1:0;i<t.n;i++)R.put(['board'],l,off(B,[0,i*.0135,0]))}
-  for(const g of bags){const c=g.c,o=g.own,A=at(c.x+c.back[0]*(c.off??0),G-.022+(1-A6((clock-g.t0)/.6))*.35,c.z+c.back[1]*(c.off??0),c.a+c.yaw),s=(c.x-o.x)*cos(o.a)-(c.z-o.z)*sin(o.a)>.1?-1:1,B=at(o.x+cos(o.a)*s*.30-o.back[0]*.16,G-.43,o.z-sin(o.a)*s*.30-o.back[1]*.16,o.a);if(clock<g.t0||!R.sees(A[3],.6,A[11]))continue
+  for(const g of bags){if(g.stable38)continue;const c=g.c,o=g.own,A=at(c.x+c.back[0]*(c.off??0),G-.022+(1-A6((clock-g.t0)/.6))*.35,c.z+c.back[1]*(c.off??0),c.a+c.yaw),s=(c.x-o.x)*cos(o.a)-(c.z-o.z)*sin(o.a)>.1?-1:1,B=at(o.x+cos(o.a)*s*.30-o.back[0]*.16,G-.43,o.z-sin(o.a)*s*.30-o.back[1]*.16,o.a);if(clock<g.t0||!R.sees(A[3],.6,A[11]))continue
    const t=g.q.tint||[.2,.15,.12];R.put([g.q.kind==='A12_backpack'?'pack':'bag'],R.lod(g,.4),g.t1?blend(A,B,A6((clock-g.t1)/.9),.10):A,t[0]*1.6,t[1]*1.6,t[2]*1.6)}
   // 진동벨: 계산하고 받아 손에 쥠 → 울리면 빨간 불이 깜빡임 → 받을 때 카운터에 돌려놓음
   for(const m of meals)if(m.a&&(m.loc==='kitchen'||m.loc==='plate'||m.loc==='pass')){const a=m.a,j=idx.get(a);if(j==null)continue;const r=a.bellSide===1?14:11,h=j*ROW6+r*12,D0=[M[h+1],M[h+5],M[h+9]],n=hypot(...D0),bx=[M[h],M[h+4],M[h+8]],e=hypot(...bx),w=r===11?1:-1,ring=a.state==='passWait'||a.state==='collect',f=ring&&(clock*3+m.id)%1<.55?1:0
@@ -265,7 +268,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
   // 번호판: 다 된 음식이 앞에 나오면 그 번호가 켜짐. 정리 중 표지: 닦는 동안만 식탁에 세움
   for(const q of shops.values()){const b=q.board,m=q.pass;if(!R.sees(b.x,1.1,b.z))continue;const l=R.lod(b,.33),B=at(b.x,b.y,b.z,b.a);R.put(['call'],l,B);if(m){const n=m.id%100;R.put(['nt'+floor(n/10),'no'+n%10],l,B)}}
   for(const o of mess.values())if(o.by&&o.wipe>0&&o.wipe<1&&R.sees(o.x,.8,o.z)){const s=o.v.q,f=o.wipe<.5?A6(o.wipe/.15):A6((1-o.wipe)/.12),j=idx.get(o.by),T=at(s[0]+cos(s[2])*.20+sin(s[2])*.36,.7425+G+.002,s[1]-sin(s[2])*.20+cos(s[2])*.36,s[2]+PI);let B=T;if(j!=null){const h=j*ROW6+14*12;B=blend(at(M[h+3]+M[h+1]*.9,M[h+7]+M[h+5]*.9-.08,M[h+11]+M[h+9]*.9,s[2]+PI),T,f,.06)}R.put(['sign'],R.lod(o,.16,'lodS'),B)}
-  for(const a of people)if(a.role==='server'&&!a.hall&&(a.state==='clean'||a.state==='serverWalk'&&a.job?.kind==='clean')){const h=idx.get(a)*ROW6+11*12,f=a.state==='clean'?(a.wipe8||0):0;if(!R.sees(M[h+3],M[h+7],M[h+11]))continue;R.put(['cloth'],R.lod(a,.19,'lodW'),blend(at(M[h+3]+M[h+1]*.72,M[h+7]+M[h+5]*.72-.03,M[h+11]+M[h+9]*.72,a.ra),at(M[h+3]+M[h+1]*.9,max(.7425+G,M[h+7]+M[h+5]*.95-.028),M[h+11]+M[h+9]*.9,a.ra),f))}
+  for(const a of people)if(a.role==='server'&&!a.hall&&(a.state==='clean'||a.state==='serverWalk'&&a.job?.kind==='clean')){const h=idx.get(a)*ROW6+11*12,f=a.state==='clean'?(a.wipe8||0):0;if(!R.sees(M[h+3],M[h+7],M[h+11]))continue;if(a.state!=='clean'||!globalThis.Audit38B)R.put(['cloth'],R.lod(a,.19,'lodW'),blend(at(M[h+3]+M[h+1]*.72,M[h+7]+M[h+5]*.72-.03,M[h+11]+M[h+9]*.72,a.ra),at(M[h+3]+M[h+1]*.9,max(.7425+G,M[h+7]+M[h+5]*.95-.028),M[h+11]+M[h+9]*.9,a.ra),f))}
   tools(R,people,M,ROW6)
   // 의자 312개: 앉고 서는 만큼 앞뒤로
   for(const c of chairs.values()){const a=c.user;let v=c.rest,y=c.ty

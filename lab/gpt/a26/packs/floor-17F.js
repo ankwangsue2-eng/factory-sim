@@ -662,7 +662,12 @@ window.Vip17=function(C,d,info){
  }
  function cup(x,y,z){
   cyl(x,y,z,.074,.009,porcelain,12);cyl(x,y,z+.009,.037,.057,porcelain,10,.047);cyl(x,y,z+.066,.039,.002,'#532c1c',10);
-  box(x+.054,y,z+.03,.024,.017,.022,porcelain)
+  if(globalThis.Dining40){
+   for(const r of [.018,.029])for(const a of [-1,1])cyl(x+a*.01,y+.017-r,z+.068,.009,.001,'#E7C195',9)
+   rail([x+.037,y,z+.055],[x+.061,y,z+.05],.005,porcelain,6)
+   rail([x+.061,y,z+.05],[x+.061,y,z+.028],.005,porcelain,6)
+   rail([x+.061,y,z+.028],[x+.037,y,z+.024],.005,porcelain,6)
+  }else box(x+.054,y,z+.03,.024,.017,.022,porcelain)
  }
  function flower(x,y,z){
   lathe(x,y,[[z,.044],[z+.047,.066],[z+.106,.036],[z+.132,.031]],brass,10);
@@ -1012,6 +1017,21 @@ window.Vip17=function(C,d,info){
    for(let L of [.45,.6,.45,.45]){frame(u+L/2,68.668,0,()=>service(0,0,L,.612,.861,ink));u+=L}
    box(6.73,68.35,.162,.475,.012,.532,'#36403a');
    for(let j=0;j<4;j++)box(6.73,68.343,.201+.124*j,.432,.024,.016,oak);
+   if(globalThis.Dining40){
+    for(let s of [-1,1])box(6.28+s*.286,68.57,.903,.027,.435,.413,brass)
+    box(6.28,68.569,1.302,.60,.45,.032,brass);box(6.28,68.345,.901,.555,.009,.4,glass)
+    for(const z of [.927,1.109]){
+     box(6.28,68.555,z,.563,.376,.015,cream)
+     for(let j=-1;j<=1;j++){
+      const X=6.28+j*.165,y=68.49
+      cyl(X,y,z+.015,.072,.006,porcelain,14)
+      for(let a=0;a<5;a++)cyl(X,y,z+.021+a*.014,.059,.014,a%2?cream:['#80482F','#AF5260','#78844B'][j+1],14)
+      cyl(X,y,z+.091,.061,.008,z<1?porcelain:'#56362a',14)
+      for(let a=0;a<6;a++)cyl(X+.037*cos(a*PI/3),y+.037*sin(a*PI/3),z+.099,.012,.016,a%2?cream:j?'#B63345':'#61361A',8,.006)
+      cyl(X,y,z+.099,.018,.022,j===1?'#916337':'#B4353B',8,.01)
+     }
+    }
+   }
    near(()=>{
     for(let j=0;j<13;j++)bottle(6.084+.143*j,68.77,2.099,.267+.026*(j%4),scheme[j%6]);
     for(let j=0;j<15;j++){
@@ -1019,9 +1039,11 @@ window.Vip17=function(C,d,info){
      else glassware(6.08+.127*j,68.77,1.83,.182);
      glassware(6.08+.126*j,68.762,1.518,.157)
     }
+    if(!globalThis.Dining40){
     for(let s of [-1,1])box(6.28+s*.286,68.57,.903,.027,.435,.413,brass);
     box(6.28,68.569,1.302,.60,.45,.032,brass);box(6.28,68.345,.901,.555,.009,.4,glass);
     for(let z of [.927,1.109]){box(6.28,68.555,z,.563,.376,.015,cream);for(let s of [-1,0,1]){cyl(6.28+.15*s,68.49,z+.015,.063,.06,'#aa673b');cyl(6.28+.15*s,68.49,z+.075,.064,.023,porcelain)}}
+    }
     cyl(6.735,68.557,.90,.10,.383,steel);cyl(6.735,68.557,1.283,.105,.024,ink);box(6.735,68.441,1.091,.031,.11,.023,ink);
     cyl(6.98,68.551,.90,.096,.247,ink);cyl(6.98,68.551,1.147,.064,.161,bronze,10,.094);cyl(6.98,68.551,1.308,.10,.016,ink);
     machine(7.475,68.632,.9,.71,.381,.451);

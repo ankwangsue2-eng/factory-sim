@@ -366,7 +366,7 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
   const bt=baseT+deltaY,tp=topT+deltaY;
   const [sku,name,form,fam,colors,style,art,raw,pose]=list[key],word=name+' '+style,model=hash(word),hue=hash(name);
   const sw=right-left,sd=far-near,anchorX=(right+left-W)/2,anchorZ=(D-near-far)/2;
-  const colour=colors.length?clr(colors[0]):shade(trim,[wood,iron,cream,0xa7523c,0x557b7b,0x7d7150][model%6],.83);
+  const colour=win.Outfit35&&(stand==='봉'||['신','가','갠','옷','모'].includes(fam))?win.Outfit35.ink(sku):colors.length?clr(colors[0]):shade(trim,[wood,iron,cream,0xa7523c,0x557b7b,0x7d7150][model%6],.83);
   const edge=colors[1]?clr(colors[1]):shade(colour,((colour>>8)&255)>155?dark:cream,.51),light=shade(colour,cream,.37),deep=shade(colour,dark,.47);
   const hang=stand==='봉', stripe=hash(sku+'-'+method),standShade=/나무/.test(stand)?wood:/투명|유리/.test(stand)?0xbbd2d6:/거울/.test(stand)?0xe2e5e5:/천|스웨/.test(stand)?shade(tone,cream,.62):/돌/.test(stand)?0xded7ce:shade(cream,rear,.24);
   const w0=max(.006,min(sw-.002,W-2*abs(anchorX)-.001)),dep=max(.005,min(sd-.001,D-2*abs(anchorZ)-.001));
@@ -836,7 +836,7 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
     const dx=straight?clothW:side?min(.088,width):min(.11,thick);
     const onPeg=end5&&a===last5&&lane===0&&layer===0;
     if(onPeg)peg5(Y,V,c0);
-    else sew(ax,az,Y,V,dx,zD,c0,ang*rad,a,lane);
+    else sew(ax,az,V-(V-Y)*(win.Outfit35?.len()??1),V,dx,zD,c0,ang*rad,a,lane);
     if(audit){
      let b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
      for(let i=begin;i<geo.length;i+=9)for(let j=0;j<3;j++){b[j]=min(b[j],geo[i+j]);b[j+3]=max(b[j+3],geo[i+j])}
@@ -1607,34 +1607,19 @@ if(fam==='연'){
   }
   // While a finger moves nothing is built. A display shows the form it already has (same goods, outline
   // within a dot or two) and the exact one for this zoom follows in idle slices, all at once.
-  const Warm=win.Warm26,lock=!Warm||/[?&](pose|settle)=/.test(win.location.search),SPINE=2;
-  let shown=[],seen=false;
-  function form(b,step){
-   const l=b.levels;if(l[step]||lock||!seen)return prepare(b,step);
-   for(let i=step-1;i>=0;i--)if(l[i])return l[i];
-   for(let i=step+1;i<steps26.length;i++)if(l[i])return l[i];
-   return prepare(b,step)
-  }
-  function* settle(step){
-   for(const b of shown)if(!b.levels[step]){prepare(b,step);yield}
-   api.settled?.()
-  }
-  Warm?.add(function*(){
-   seen=true;if(!Warm.roomy)return;
-   for(const b of all)if(!b.levels[SPINE]){prepare(b,SPINE);yield}
-  });
+  const SPINE=0
+  function form(b){return prepare(b,0)}
   // Clipping uses the entire display volume of the held field. No ranking, no allowance.
   function render(cam,fr,step){
+   if(win.Outfit35){step=0;win.Outfit35.refresh("5F",all,()=>{for(let b of all)b.levels.length=0})}
    frame++;
-   const items=[];let v=0,k=0,late=false;
-   for(const b of all)if(fr.intersectsSphere(b.sphere)){b.last=frame;const g=form(b,step);late||=g!==b.levels[step];items.push([b,g]);v+=g.V.length/8;k+=g.I.length}
+   const items=[];let v=0,k=0;
+   for(const b of all)if(fr.intersectsSphere(b.sphere)){b.last=frame;const g=form(b,step);items.push([b,g]);v+=g.V.length/8;k+=g.I.length}
    room5(v,k);v=k=0;
    for(const [,g] of items){raw.set(g.V,v*8);const I=g.I;for(let i=0;i<I.length;i++)list[k++]=I[i]+v;v+=g.V.length/8}
    buffer.setDrawRange(0,k);mesh.visible=k>0;
    if(k){str.updateRange.count=v*8;str.needsUpdate=true;buffer.index.updateRange.count=k;buffer.index.needsUpdate=true}
-   shown=items.map(x=>x[0]);if(late)Warm.now(settle(step));
-   // Over the limit let go of what was seen longest ago. The middle form of every display stays when there is room.
-   const cap=Warm?.roomy?110e6:48e6;
+   const Warm=win.Warm26,cap=Warm?.roomy?110e6:48e6;
    if(bytes>cap)for(const b of all.slice().sort((a,b)=>a.last-b.last))for(let i=0;i<4&&bytes>cap;i++){
     const g=b.levels[i];if(!g||i===step&&b.last===frame||i===SPINE&&Warm?.roomy)continue;
     bytes-=g.V.byteLength+g.I.byteLength;b.levels[i]=null
@@ -2585,7 +2570,7 @@ function levelsOf(g,overview){
  for(let f of tri)if(!labels.has(f[3]))labels.set(f[3],label++)
  // The largest upstairs collection is only 12–15 pixels tall in a floor view.
  // Keep its last contraction below one pixel, even on the return trip.
- const scales=overview?[0,.015,.039,.085,.106]:[0,.015,.039,.085]
+ const scales=[0]
  return scales.map(e=>{
   const link=new Int32Array(pos.length).fill(-1)
   let dev=0
@@ -2695,11 +2680,6 @@ function assemble(T,records){
    let n=-1
    if(fr.intersectsBox(r.box)){
     n=0
-    if(!force)for(let i=1;i<r.group.length;i++){
-     // Hysteresis to avoid toggling at the zoom boundary.
-     const limit=i===4?(r.lod===4?.98:.9):(i<=r.lod?1.78:1.53)
-     if(scale*r.group[i].d<limit)n=i
-    }
    }
    if(n!==r.lod)change=true
    r.lod=n
@@ -2846,7 +2826,7 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
  const forms26=(win.Mannequin26?.atlas?win.Mannequin26:local5()).atlas(T,U,5);
  function place(X,Y,A=0){x=X;y=Y;angle=A;ux=cos(A);uy=sin(A)}
  function point(u,v,z){return V(x+u*ux+v*uy,y+u*uy-v*ux,z+baseZ)}
- function clip(ctr,r,limit=detail){return {merchandisingRow,ctr,r,limit,band,kind:group,row:index,top:hidden}}
+ let fitting35=-1; function clip(ctr,r,limit=detail){return {fitting35,merchandisingRow,ctr,r,limit,band,kind:group,row:index,top:hidden}}
  function putBox(u,v,z,W,D,Z,c,id=null,r=0,limit=detail,fx=0){
   if(selling){garmentBox(u,v,z,W,D,Z,c,id,r,fx);return}
   if(W<=0||D<=0||Z<=0)throw Error('5F '+index+' non-positive block '+[W,D,Z]);
@@ -2903,11 +2883,11 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
   g.index.array.set(original.subarray(24,36),18);g.index.array.set(original.subarray(18,24),30);
   const colors=new T.InstancedBufferAttribute(new Float32Array(solid.length*4),4),tile=colors.clone();
   g.setAttribute('panel8',tile);g.setAttribute('tone8',colors);
-  m.frustumCulled=false;m.name='5F · cabinetry · instances';root.add(m);
+  m.material.polygonOffset=true;m.material.polygonOffsetFactor=-.45;m.material.polygonOffsetUnits=-1;m.frustumCulled=false;m.name='5F · cabinetry · instances';root.add(m);
   U.draw.push((show,down)=>{
    g.setDrawRange(0,down?30:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
+   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,globalThis.Audit37?.face(o)||o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
    if(changed){tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
    m.count=j;m.visible=j>0;return j*(down?10:12)
   });
@@ -2989,8 +2969,8 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
    return true
   }
   // Whole-screen level by zoom only; it lets go a little lower than it takes hold.
-  const pick=span=>{let i=steps26.length-1;while(i&&span<steps26[i]*(level>=i?1:1.1))i--;return i};
-  const show=r=>{if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
+  const pick=()=>0;
+  const show=r=>{if(r.fitting35>=0&&!win.Outfit35?.interior("5F",r.fitting35))return false; if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)
@@ -2999,6 +2979,7 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
    eye26=cam.isOrthographicCamera?[sin(pose[3]),cos(pose[3])]:null;
    const lid=!!C.groups.sliceLid?.visible,flat=cam.isOrthographicCamera,low=flat&&pose[4]>.00001;
    const next=flat?pick(pose[5]):0;
+   win.Outfit35?.refresh("5F",U,()=>{heldSpan=0})
    if(lid===top&&low===down&&next===level&&covered(cam,pose[5]))return;
    top=lid;down=low;level=next;wide=level>1?1.16:level?1.25:1.35;heldSpan=flat?pose[5]*wide:0;field.makeScale(1/wide,1/wide,.2);
    hold.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(flat)hold.premultiply(field);
@@ -4206,6 +4187,7 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
    shadow(0,0,.022,w*1.17+.08,d*1.25+.15);
   if(k==='shelf'||k==='rack'){
    const staff=!tag,stock=k==='rack';
+   const j39=staff&&!stock&&win.Audit39?.cabinet(q,w,d,H);
    if(!m){fl(0,0,0,w,d,H);return}
    const count=steps(q);
    if(!l){
@@ -4218,14 +4200,14 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
     return
    }
    if(!stock){
-    b(0,back+.016,.045,w,.032,H-.055,dark?'#80848b':accent,R?.tints[1][0]||'M08');
-    for(let s of [-1,1])fl(s*(half-.02),0,.055,.04,d,H-.055)
+    b(0,back+.016,.045,j39?j39.width:w,.032,H-(j39?.085:.055),dark?'#80848b':accent,R?.tints[1][0]||'M08');
+    for(let s of [-1,1])fl(s*(half-.02),0,.055,.04,d,H-(j39?.095:.055))
    }else for(let s of [-1,1])for(let j of [-1,1])fl(s*(half-.02),j*(front-.02),.015,.04,.04,H-.015);
    b(0,0,.008,w-.06,d-.045,.08,dusk);fl(0,0,H-.04,w,d,.04);
    if(!staff){panel(0,front-.026,H-.052,w-.08,.021,null,warm,2);plane(0,0,.087,w-.085,d-.06,oak,sand)}
    for(let s=0;s<count;s++){
     let z=deck(q,s);
-    fl(0,0,z-.04,w-.045,d,.04);
+    if(j39)fl(0,.015,z-.04,j39.width,j39.depth,.04);else fl(0,0,z-.04,w-.045,d,.04);
     if(!staff){
      b(0,front-.006,z-.042,w-.08,.012,.049,dark?'#565652':champ,'M23');
      panel(0,front-.014,z-.053,w-.126,.012,null,warm,2);
@@ -4235,8 +4217,8 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
      for(let j=0;j<n;j++){
       let a=(w-.12)/n,U=(j-(n-1)/2)*a,V=d*.036,Z=(H-.26)/count*(.59+.22*((j+s+index)%3)/2);
       b(U,V,z,a-.018,d*.795,Z,(j+s)%2?'#e1c7a6':'#f1ede2',oak);
-      panel(U,V+d*.399,z+Z*.56,a-.018,.019,null,'#a28364',0);
-      panel(U+a*.19,V+d*.401,z+Z*.31,a*.264,.052,null,ivory,2)
+      panel(U,V+(j39?j39.tape:d*.399),z+Z*.56,a-.018,.019,null,'#a28364',0);
+      panel(U+a*.19,V+(j39?j39.label:d*.401),z+Z*.31,a*.264,.052,null,ivory,2)
      }
     }
    }
@@ -4286,18 +4268,20 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
   }
   if(k==='fit'){
    const wide=w>1.45;
-   if(!m){fl(0,back+.03,0,w,.06,H);for(const s of [-1,1])fl(s*(half-.025),0,0,.05,d,H);face(H/2,w-.08,H-.12,accent);return}
+   if(!m){fl(0,back+.03,0,w,.06,H);for(const s of [-1,1])fl(s*(half-.025),0,0,.05,d,H);if(!win.Outfit35?.cabin('5F',index))face(H/2,w-.08,H-.12,accent);return}
    for(let s of [-1,1])b(s*(half-.024),0,.023,.048,d,H-.023,accent,'M08');
    b(0,back+.027,.023,w,.054,H-.023,accent,'M08');
    b(0,front-.035,H-.055,w,.055,.055,co,tex0);
-   curtain(w-.096,H-.141,f===4?'#b3928c':dark?'#5e6c72':'#aa9b85',.087,l?22:8);
+   if(!win.Outfit35?.cabin('5F',index))curtain(w-.096,H-.141,f===4?'#b3928c':dark?'#5e6c72':'#aa9b85',.087,l?22:8);
    if(l){
+    if(win.Outfit35?.cabin("5F",index))fitting35=index;
     panel(0,back+.06,1.145,.617,1.764,null,champ,3);
     panel(0,back+.063,1.145,.575,1.707,null,'#acc2c7',3.5);
     b(-half+.22,back+.365,.36,.333,.413,.078,gun);
     cushion(-half+.22,back+.36,.438,.35,.43,.051,.044,ivory,'M21',{simple:true,n:1});
     b(half-.126,0,.77,.036,d*.561,.037,ivory,'M23');
     b(half-.063,.29,.926,.046,.116,.114,'#b54c36');
+    fitting35=-1;
     for(let i=0;i<8;i++)b((i-3.5)*(w-.15)/8,front-.044,H-.102,.015,.046,.077,champ)
    }return
   }
@@ -4569,10 +4553,10 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
   if(q.상품){orient(q);stock(q)}
  }
  merchandisingRow=false;
- band=0;baseZ=0;group='markings';index=-1;details();baseZ=0;finalize();sales5=mountSales5();movingParts();forms26?.finish();log.shop26=win.Shops26?.body(T,root,'5F');
+ band=0;baseZ=0;group='markings';index=-1;details();baseZ=0;finalize();sales5=mountSales5();movingParts();forms26?.finish();win.Outfit35?.mountRooms(T,U,root,'5F');log.shop26=win.Shops26?.body(T,root,'5F');
  // Print in the mannequin's local textile coordinates. Skin, hands and plinths
  // have no pattern. The same UV field follows the common part at all five LODs.
- if(U.mannequin26){
+ if(U.mannequin26?.catalogue){
   const {mesh,catalogue}=U.mannequin26, g=mesh.geometry, m=mesh.material;
   const attr=g.attributes,style=new Float32Array(attr.position.count);
   const patterns={'19-D15-1':1,'33-D12-1':2,'33-D12-2':3,'10-D07-2':4,'10-D07-1':5,

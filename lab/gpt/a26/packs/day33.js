@@ -73,7 +73,7 @@ function create(data,{start=data.start,seed=1286}={}){
   connect(v){journey=v;last=Math.max(1470,v.lastExit);return A},
   count(k,m=A.minute){return {guests:journey?.ledger(m).floors[k]||0,staff:staff.reduce((n,a)=>n+(duty(a,m)===k),0)}},
   seek(x){elapsed=civil(x);A.sync?.(true);return A},
-  advance(dt){if(!hold&&Number.isFinite(dt)&&dt>0){const m=civil(elapsed),r=A.easy&&(m>=1188&&m<1235||m>=626&&m<640)?Math.min(rate,.125):rate;elapsed+=dt*1440*r/data.seconds;if(Math.abs(elapsed-Math.round(elapsed))<1e-8)elapsed=Math.round(elapsed);A.sync?.(false)}return A.minute}}
+  advance(dt){if(!hold&&Number.isFinite(dt)&&dt>0){const m=civil(elapsed),r=A.easy&&(m>=1188&&m<1235||m>=626&&m<640||globalThis.Home38&&(m>=600&&m<650||m>=1235&&m<1270||globalThis.Home38.slow?.(m)))?Math.min(rate,.125):rate;elapsed+=dt*1440*(A.easy&&globalThis.Home38?.lateShift?.(m)?Math.min(r,.078):A.easy&&globalThis.Home38?.movie&&m>=1340&&m<1550?Math.min(r,m<1470?.078:.05):r)/data.seconds;if(Math.abs(elapsed-Math.round(elapsed))<1e-8)elapsed=Math.round(elapsed);A.sync?.(false)}return A.minute}}
  return A
 }
 const core={create,civil,hh}
@@ -84,12 +84,20 @@ G.Day33Boot=async function(hooks){
  const load=async n=>{const f=n+'.json',r=await fetch('packs/'+f+'?v='+G.packV26(f));if(!r.ok)throw Error(f+' '+r.status);return r.json()}
  const d=await load('day33'),A=G.Day33=create(d,{start:args.get('at')||d.start,seed:Number(args.get('seed'))||1286})
  if(G.Journey33)A.connect(G.Journey33.create(A,await load('journey33')))
+ await Loader18.run('폐점·개점 근무',['night36-data','night36','night36Scene'])
+ G.Night36?.prepare(A)
  const syncKitchen=G.Kitchen33Connect?.(A)
+ G.Night36?.finish(A)
+ if(G.ANS37?.on('night362')!==false)await Loader18.run('직원 이동·영화관·문화홀',['cinema6','walk362-data','yield362','walk362','reel362','stage362'])
+ G.Walk362?.bind(A,{realtime:args.get('walk36')==='real'})
+ const radio36=G.Night36Scene?.sound(A)
  G.supply33Active=!!syncKitchen
+ const id36=G.Identity36?.prepare(A) /* identity36 */
  const view=await G.Day33Scene(A,hooks)
+ if(id36)G.Identity36.boot(A)
  A.paint=view.paint;A.outside=view.outside;A.drop=view.drop
  let sky=-1
- A.sync=force=>{syncKitchen?.();let s=A.state();G.Audit36?.seek(s.minute,false);G.Cars26?.clock(s.minute,!!force);G.ANSSeason34?.atMinute(s.minute);G.ANS_WARDROBE?.world?.sync();if(G.CINEMA)G.CINEMA.minutes=s.minute;if(force||sky!==s.sky){sky=s.sky;hooks.sky(s.sky)}if(force)hooks.redraw()}
+ A.sync=force=>{if(force)A.lift35?.resetLocal();syncKitchen?.();G.Audit36?.clock(0);radio36?.sync();let s=A.state();G.Cars26?.clock(s.minute,!!force);G.ANSSeason34?.atMinute(s.minute);G.ANS_WARDROBE?.world?.sync();if(G.CINEMA)G.CINEMA.minutes=s.minute;if(force||sky!==s.sky){sky=s.sky;hooks.sky(s.sky)}if(force)hooks.redraw()}
  A.sync(true)
  return A
 }

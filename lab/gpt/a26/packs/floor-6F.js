@@ -207,7 +207,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
  const forms26=win.Mannequin26?.atlas?.(T,U,6);
  function place(X,Y,A=0){x=X;y=Y;angle=A;ux=cos(A);uy=sin(A)}
  function point(u,v,z){return V(x+u*ux+v*uy,y+u*uy-v*ux,z+baseZ)}
- function clip(ctr,r,limit=detail){return {ctr,r,limit,band,kind:group,item:active,row:index,top:hidden}}
+ let fitting35=-1; function clip(ctr,r,limit=detail){return {fitting35,ctr,r,limit,band,kind:group,item:active,row:index,top:hidden}}
  function putBox(u,v,z,W,D,Z,c,id=null,r=0,limit=detail,fx=0){
   if(band>1)return;   // flat stand-ins for far views are no longer built
   if(W<=0||D<=0||Z<=0)throw Error('6F '+index+' non-positive block '+[W,D,Z]);
@@ -515,6 +515,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    const opaque=[],trees=[];
    for(let o of list){
     const k=o.name;
+    if(globalThis.ANSSeason38?.keep(o))continue;
     if(k==='World horizon 26')continue;
     if(/^Planting /.test(k)&&o.isInstancedMesh){trees.push(o);continue}
     trim(o);
@@ -601,7 +602,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   U.draw.push((show,down)=>{
    g.setDrawRange(0,down?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.item) tally(o,down?6:12);if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
+   if(o.item) tally(o,down?6:12);if(o.last!==j||old[j]!==o){m.setMatrixAt(j,globalThis.Audit37?.face(o)||o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
    if(changed){tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
    m.count=j;m.visible=j>0;return j*(down?6:12)
   });
@@ -653,8 +654,8 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    return true
   }
   // Whole-screen level by zoom only; it lets go a little lower than it takes hold.
-  const pick=span=>{let i=steps26.length-1;while(i&&span<steps26[i]*(level>=i?1:1.1))i--;return i};
-  const show=r=>{if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
+  const pick=()=>0;
+  const show=r=>{if(r.fitting35>=0&&!win.Outfit35?.interior("6F",r.fitting35))return false; if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)
@@ -665,6 +666,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    const flat=cam.isOrthographicCamera,lid=!flat||!!C.groups.sliceLid?.visible,low=flat&&pose[4]>.00001;
    if(low)cam.getWorldDirection(U.facing).negate();else U.facing.set(0,0,0);
    const next=flat?pick(pose[5]):0;
+   win.Outfit35?.refresh("6F",U,()=>{heldSpan=0})
    if(lid===top&&low===down&&next===level&&covered(cam,pose[5]))return;
    top=lid;down=low;level=next;wide=level>1?1.16:level?1.25:1.35;heldSpan=flat?pose[5]*wide:0;field.makeScale(1/wide,1/wide,.2);
    hold.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(flat)hold.premultiply(field);
@@ -2012,12 +2014,14 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    for(let s of [-1,1])b(s*(w/2-.027),0,0,.053,d,H,ivory,'M08');
    b(0,-d*.5+.026,0,w-.016,.052,H,white,oak);
    b(0,d*.5-.043,H-.090,w,.086,.09,c,oak);
-   for(let i=0;i<22;i++)b(w*((i+.5)/22-.5),d*.5-.065+.009*(i%2),.092,w/21,.021,H-.148,i%2?'#a19c97':'#d3cfc2','M08');
+   if(!win.Outfit35?.cabin('6F',j))for(let i=0;i<22;i++)b(w*((i+.5)/22-.5),d*.5-.065+.009*(i%2),.092,w/21,.021,H-.148,i%2?'#a19c97':'#d3cfc2','M08');
+   if(win.Outfit35?.cabin("6F",j))fitting35=j;
    b(w*.5-.072,-d*.084,.245,.028,d*.526,1.596,steelC,steel);
    panel(0,-d*.5+.060,1.074,w*.627,1.579,'M24','#c9d7e1',3);
    trimTop(-w*.31,-d*.27,.382,.342,.349,.064,sage,'M15');
    disc(-w*.31,-d*.27,0,.071,.384,iron);
    if(acc)arm(-w*.45,-d*.39,.83,-w*.45,d*.22,.83,.019,brass);
+   fitting35=-1;
    for(let s of [-1,1])disc(s*w*.418,d*.5-.038,H-.094,.021,.095,brass);
    return
   }
@@ -3000,9 +3004,9 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    const [key,how,stand,x,y,l,d,z,t,col,row,layer,angle,deck,side,cn,rn]=r
    const [name,kind,desc,dim,colors,tile,image,seed]=e.sku[key]
    const style=name+' '+desc,hang=rn!==-1
-   const main=colors[0]||[tan,pink,aqua,sand,'#83b2ac'][seed%5],aux=colors[1]||mix(main,seed%2?navy:yellow,.53)
+   const main=win.Outfit35&&(hang||/옷|모자|신발|가방|운동화|구두|원피스|티셔츠|바지|샌들|부츠|장화|코트|블라우스|재킷|조끼|백팩/.test(kind+' '+name))?win.Outfit35.dye(key,'#ffffff'):colors[0]||[tan,pink,aqua,sand,'#83b2ac'][seed%5],aux=colors[1]||mix(main,seed%2?navy:yellow,.53)
    const [mode,featured,tint=seed,lotNo]=r[17]||[];
-   const obj={e,key,how,kind,style,name,main,aux,tile,image,seed,stand,x,y,l,d,z,t,deck,side,cn,rn,mode,featured:!!featured||e.lead===key,tint,lotNo,col,layer,parts:[],id:lots.length}
+   const obj={look35:(hang||/옷|모자|신발|가방|운동화|구두|원피스|티셔츠|바지|샌들|부츠|장화|코트|블라우스|재킷|조끼|백팩/.test(kind+" "+name))&&win.Outfit35?.len(),e,key,how,kind,style,name,main,aux,tile,image,seed,stand,x,y,l,d,z,t,deck,side,cn,rn,mode,featured:!!featured||e.lead===key,tint,lotNo,col,layer,parts:[],id:lots.length}
    let gw=l/col,gd=d/row,gh=(t-z)/layer
    for(let h=0;h<layer;h++)for(let b=0;b<row;b++)for(let a=0;a<col;a++){
     let i=a+b*col+h*row*col,alt=(a+b+h)%2?-1:1
@@ -3013,7 +3017,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
      const sz=rn===-2?1:.884+.116*(a/(col-1)),w=sz*min(rn===-2?l*.955:1,dim[0]*(.91+(seed%19)*.009),rn===-2?l*.96:e.D-.101),D=rn===-2?dim[1]:gw*(.975+(cloth?.02:((seed>>6)%9)*.002))
      L=gh*(.923+(seed%17)*.0048)
      if(/긴|롱/.test(style))L=gh
-     L*=sz;obj.parts.push({x:X,y:0,z:t-L,w,d:D,h:L,ca:rn===-2?1:0,sa:rn===-2?0:1,lean:0,i,alt,lift:0})
+     L*=sz*(win.Outfit35?.len()??1);obj.parts.push({x:X,y:0,z:t-L,w,d:D,h:L,ca:rn===-2?1:0,sa:rn===-2?0:1,lean:0,i,alt,lift:0})
      continue
     }
     let sign=side==='뒤'?-1:1,delta=angle-(sign<0?180:0)
@@ -4739,6 +4743,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   // Every display inside the held field, whole and in its one authored form. No ranking
   // by distance or size and no triangle allowance.
   function draw(fr,step){
+   if(win.Outfit35){step=0;win.Outfit35.refresh("6F",lots,()=>{memo.clear();memory=0;win.Outfit35.reskin6(lots)})}
    const open=[];let sum=0,m=0,units=0
    for(const o of lots){
     if(!fr.intersectsSphere(o.sphere))continue
@@ -4760,7 +4765,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   }
   // 손이 쉴 때 다른 배율에서 쓸 모양을 미리 담아 둠. 모양은 그때 만들 것과 똑같음.
   window.Warm26?.add(function*(){
-   if(window.Warm26.roomy)for(const step of [2,3,1])for(const o of lots){if(memory>LIMIT26*.9)return;make(o,step);yield}
+   if(window.Warm26.roomy)for(const step of [0])for(const o of lots){if(memory>LIMIT26*.9)return;make(o,step);yield}
   });
   return {has:id=>byId.has(id),rack,draw,dispose(){
    memo.clear();palette.clear();print.dispose();print.image=null;lots.length=fixtures.length=0;byId.clear()
@@ -4791,7 +4796,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   U.bounds[j]=[B.min.x,-B.max.z,B.max.x,-B.min.z,B.min.y,B.max.y].map(v=>+v.toFixed(5));
  }
  band=0;index=-1;group='shell';finalize();
- forms26?.finish();log.curve26=win.Shops26?.body(T,root,'6F');
+ forms26?.finish();win.Outfit35?.mountRooms(T,U,root,'6F');log.curve26=win.Shops26?.body(T,root,'6F');
  root.userData.inventory=log.goods.map(o=>o.key);
  for(let obj of root.children)if(obj.isInstancedMesh||obj.name.endsWith('finish'))obj.userData.inventory=root.userData.inventory;
  }
