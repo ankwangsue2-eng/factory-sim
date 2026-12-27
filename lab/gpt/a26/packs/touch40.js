@@ -79,6 +79,14 @@ function solve(batch,row,m,goal,weight,pin=.116,tag=''){
  if(!(A>.09&&F>.09&&L>.02&&R<.88))return
  const target=V(...goal),base=P.distanceTo(target)
  if(!Number.isFinite(base))return
+ if(G.ANSArm41){
+  // A contact cannot create extra reach. Leave the unmodified walk
+  // palette intact when the moving rail cannot be held comfortably.
+  const reach=S.distanceTo(target),cosine=tag==='rail'?.84:.994
+  const span=Math.sqrt(A*A+F*F+2*A*F*cosine)
+  if(!Number.isFinite(weight)||reach>span+L||reach<abs(A-F)+.002||
+     tag==='rail'&&(target.y>S.y-.085||abs(A/.293-F/.256)>.025))return
+ }
  if(base>.002){
   const t=clamp(weight),aim=P.clone().lerp(target,t),r=aim.clone().sub(S),d=r.length()
   if(d<.001)return
@@ -89,6 +97,20 @@ function solve(batch,row,m,goal,weight,pin=.116,tag=''){
    tip.addScaledVector(axis,-along)
    if(tip.lengthSq()<1e-10)tip.set(0,1,0).cross(axis)
    tip.normalize().multiplyScalar(Math.sqrt(max(0,1-bound*bound))).addScaledVector(axis,bound).normalize()
+  }
+  if(G.ANSArm41&&tag==='rail'){
+   const elbowReach=Math.sqrt(A*A+F*F+2*A*F*.84)
+   // Aim with the fingers first. The elbow must still be bent at contact.
+   const t=aim.clone().sub(S),e=t.length()
+   if(!(e>.001))return
+   const n=t.multiplyScalar(1/e),limit=(e*e+L*L-elbowReach*elbowReach)/(2*e*L)
+   if(limit>1)return
+   const p=tip.dot(n)
+   if(p<limit){
+    tip.addScaledVector(n,-p)
+    if(tip.lengthSq()<1e-10)return
+    tip.normalize().multiplyScalar(Math.sqrt(1-limit*limit)).addScaledVector(n,limit)
+   }
   }
   const dir=aim.sub(S).addScaledVector(tip,-L)
   const l=max(abs(A-F)+.0001,min(R,dir.length()))
@@ -154,6 +176,7 @@ api.apply=(batch,row,a,t,ground,key)=>{
  const m=p.s===1?1:0,origin=info.base
  const goal=[p.g[0],origin+p.g[1],p.g[2]]
  solve(batch,row,m,goal,p.w,.116,p.tag)
+ G.ANSArm41?.apply(batch.matrices,row,a)
 }
 
 })(globalThis)
