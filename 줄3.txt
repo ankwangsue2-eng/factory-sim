@@ -1,0 +1,121 @@
+12F {"층높이": 52.45, "물체": 242, "장면": 2, "esc24": null}
+   에스컬서 가운데 277 -20.5
+         > AN’S · exterior > rim 5.04
+         > slice > AN’S 12F · 상업층 바닥·빛 지도 -0.94
+         >  > R19.8 · sloping eaves and links -0.98
+         >  > 실내 바닥 -5.14
+         >  > 실내 바닥 -21.93
+         >  > Ground • west road • plinth -52.50
+         >  > Plinth shadow -57.13
+   에스컬서 왼줄 276.1 -20.5
+         > AN’S · exterior > rim 5.04
+         > slice > AN’S 12F · 상업층 바닥·빛 지도 -0.94
+         >  > R19.8 · sloping eaves and links -0.98
+         >  > 실내 바닥 -5.14
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -7.61
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -7.67
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -7.83
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -11.76
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -11.84
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -12.03
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -16.03
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -16.05
+   에스컬서 오른줄 277.9 -20.5
+         > AN’S · exterior > rim 5.05
+         > slice > AN’S 12F · 상업층 바닥·빛 지도 -0.94
+         >  > R19.8 · sloping eaves and links -0.98
+         >  > 실내 바닥 -5.14
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -6.91
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -10.83
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -10.93
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -11.11
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -15.13
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -15.31
+         >  > 실내 바닥 -21.93
+         >  > Ground • west road • plinth -52.50
+   에스컬동 왼줄 322.1 -20.5
+         > AN’S · exterior > rim 5.04
+         > slice > AN’S 12F · 상업층 바닥·빛 지도 -0.94
+         >  > R19.8 · sloping eaves and links -0.98
+         >  > 실내 바닥 -5.13
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -6.91
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -10.83
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -10.93
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -11.11
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -15.13
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -15.31
+         >  > 실내 바닥 -21.93
+         >  > Ground • west road • plinth -52.50
+   통공간 272.5 -36.8
+         >  > R11 solid -5.13
+         >  > 실내 바닥 -5.14
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         >  > 실내 바닥 -5.75
+         >  > 실내 바닥 -9.34
+         >  > 실내 바닥 -9.95
+         >  > 실내 바닥 -13.54
+         >  > 실내 바닥 -14.15
+         >  > 실내 바닥 -17.74
+        R20 · 실제 실내 >  > Mesh -18.43
+         >  > 실내 바닥 -21.93
+         >  > Ground • west road • plinth -52.50
+   통공간 327.5 -36.8
+         >  > R11 solid -3.03
+         >  > R11 solid -5.13
+         >  > 실내 바닥 -5.13
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         >  > 실내 바닥 -5.75
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -8.10
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -8.70
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -9.20
+         >  > 실내 바닥 -9.33
+         >  > 실내 바닥 -9.95
+         >  > 실내 바닥 -13.53
+         >  > 실내 바닥 -14.15
+11F {"층높이": 48.25, "물체": 252, "장면": 2, "esc24": null}
+   에스컬서 가운데 277 -20.5
+         > EV · ESC 11F > ESC · well lining and reversible guides -5.17
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         > EV · ESC 11F > EV · car and shaft / ESC · crossed flights -5.21
+         >  > 실내 바닥 -17.73
+         >  > Ground • west road • plinth -48.30
+         >  > Plinth shadow -52.92
+   에스컬서 왼줄 276.1 -20.5
+         > EV · ESC 11F > EV · car and shaft / ESC · crossed flights -3.33
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -3.41
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -3.47
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -3.63
+         > EV · ESC 11F > EV · car and shaft / ESC · crossed flights -3.63
+         > EV · ESC 11F > ESC · well lining and reversible guides -5.17
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         > EV · ESC 11F > EV · car and shaft / ESC · crossed flights -5.21
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -7.56
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -7.64
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -7.83
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -11.83
+   에스컬서 오른줄 277.9 -20.5
+         > EV · ESC 11F > EV · car and shaft / ESC · crossed flights -2.54
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -2.71
+         > EV · ESC 11F > EV · car and shaft / ESC · crossed flights -2.71
+         > EV · ESC 11F > ESC · well lining and reversible guides -5.17
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         > EV · ESC 11F > EV · car and shaft / ESC · crossed flights -5.21
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -6.63
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -6.73
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -6.91
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -10.93
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -11.11
+         >  > 실내 바닥 -17.73
+   에스컬동 왼줄 322.1 -20.5
+         > EV · ESC 11F > EV · car and shaft / ESC · crossed flights -2.54
+        R20 · 실제 실내 >  > 실내 10F · 가까이 -2.71
+         > EV · ESC 11F > EV · car and shaft / ESC · crossed flights -2.71
+         > EV · ESC 11F > ESC · well lining and reversible guides -5.17
+         > R19.8 · sloping eaves and links > A24 · floor below escalator wells -5.18
+         > EV · ESC 11F > EV · car and shaft / ESC · crossed flights -5.21
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -6.63
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -6.73
+        R20 · 실제 실내 >  > 실내 9F · 가까이 -6.91
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -10.93
+        R20 · 실제 실내 >  > 실내 8F · 가까이 -11.11
+         >  > 실내 바닥 -17.73
