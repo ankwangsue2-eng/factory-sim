@@ -135,7 +135,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    const oldGround=GROUND6
    let info
    if(lobbyPlayer)GROUND6=ground
-   try{info=batch.update(ordered,tiers[0],sim.clock+(cast38?globalThis.Audit37.evac.reportTime():0),tiers[1]);globalThis.CourtRain38?.hands?.(batch,ordered,floor,sim.clock);globalThis.ANSArm41?.finish(batch,ordered)}
+   try{info=batch.update(ordered,tiers[0],sim.clock+(cast38?globalThis.Audit37.evac.reportTime():0),tiers[1]);globalThis.CourtRain38?.hands?.(batch,ordered,floor,sim.clock)}
    finally{if(lobbyPlayer)GROUND6=oldGround}
    if(props){const px=ortho?focal:(ordered[0]?.screenHeight||100)/1.72,seen6=(x,y,z,r)=>{test.center.set(x,y,z);const k=test.radius;test.radius=r;const v=frustum.intersectsSphere(test);test.radius=k;return v},free=store||sim.ways?.moving?[...(store?.moving.list(seen6)||[]),...(sim.ways?.moving?.list(seen6)||[])]:null
      const q=props.update(ordered,batch.matrices,sim.clock,{hide:0,free,px});view?.doors?.();{const w=sim.ways?.view||sim.ways?.game(floor);if(w){w.update();info.calls+=w.stats.calls;info.triangles+=w.stats.triangles}}view?.px?.(px);if(store){store.X.palms(ordered,batch.matrices);view?.update(px<18?store.held||[]:(store.held||[]).concat(store.X.goods(props.slots,ordered)))}if(view?.stats){info.triangles+=view.stats.triangles;info.calls+=view.stats.calls}info.triangles+=q.triangles;info.calls+=q.calls;info.props=q.props}
@@ -147,7 +147,6 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    globalThis.Audit36?.detail?.(T,scene,ordered,batch.matrices,sim.clock,ground,ROW)
    sim.outfit35?.paint(ordered,batch.matrices)
    here?.visit36?.paint({T,scene,batch,view,renderer,camera},ordered,sim.clock)
-   globalThis.ANSArm41?.finish(batch,ordered)
    if(self9.chair9&&!control.hide){self9.chair9.update();info.calls+=self9.chair9.stats.calls;info.triangles+=self9.chair9.stats.triangles}
    const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset
    renderer.autoClear=false;renderer.info.autoReset=false

@@ -9584,13 +9584,7 @@ function section12(C,level){
  })
  function markDoor195(x,y,a){
   const group=C.groups.slice,start=group.children.length
-  return ()=>{const panels=group.children.slice(start),shared=globalThis.Cart34?.card(C,f,x,y,a,panels);globalThis.Service38A3?.card?.(C,f,x,y,a,panels,shared);
-   if(f===12&&globalThis.ANSArm41){
-    const X=Math.round((260+x)*100)/100,Z=Math.round((18-y)*100)/100
-    const map=globalThis.ANSArm41.leaves??=new Map(),key='12F|'+X+'|'+Z
-    const leaf=C.doors?.find(d=>d.kind==='fire'&&typeof d.setOpen==='function'&&Math.hypot(d.x-x,d.y-y)<.015)
-    if(leaf)map.set(key,leaf);else map.delete(key)
-   }for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
+  return ()=>{const panels=group.children.slice(start),shared=globalThis.Cart34?.card(C,f,x,y,a,panels);globalThis.Service38A3?.card?.(C,f,x,y,a,panels,shared);for(let i=start;i<group.children.length;i++)if(!group.children[i].userData.header195)group.children[i].userData.door195=true}
  }
  // 키 큰 장과 벽 사이 6~7 cm: 장 양 끝에 마감 띠(12/25 "벽마다 벌어져") [가운데X, 가운데Z, 폭, 깊이, 높이]
  for(const [X,Z,W,D,H] of ({3:[[291.635,21.312,.045,.062,2.39],[292.185,21.312,.045,.062,2.39]],5:[[291.635,21.312,.04,.06,2.37],[292.06,21.312,.04,.06,2.37]],8:[[325.605,-44.484,.045,.072,2.19],[326.052,-44.484,.045,.072,2.19]],9:[[325.605,-44.485,.045,.07,2.19],[326.05,-44.485,.045,.07,2.19]]})[f]||[])box(X-260,18-Z,0,W,D,H,'#6E5A45')

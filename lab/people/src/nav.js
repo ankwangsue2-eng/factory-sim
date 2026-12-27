@@ -23,28 +23,7 @@ function buildNav(d,key){
  // 12층 북쪽은 2개 동 사이에 보행판이 없다. 바깥 윤곽은 양쪽을 한꺼번에 감싼다.
  // floor-12F.plate의 안쪽 끝은 x=33.28 / 46.72, 북측 시작은 y=61.75(세계 좌표 260+x,18-y).
  if(key==='12F')add(300,-52.875,13.44,18.25,0,'court38',-1)
- // Retain the 12F fire leaves in both the public and the staff graph.
- // The latter is rebuilt from a list that drops generic door records.
- // No leaf controller means the pictured slab stays shut.
- const lock41=globalThis.ANSArm41&&key==='12F'
- const fire41=lock41?[
-  [281.2,-49.8,0],[318.8,-49.8,0],[277.2,-47.6,0],[322.8,-47.6,0],
-  [281.2,-47.6,0],[318.8,-47.6,0],[266,-31,0],[334,-31,0],
-  [268,-29.5,Math.PI/2],[332,-29.5,Math.PI/2]
- ]:[]
- const isFire=(x,z)=>fire41.some(p=>Math.abs(x-p[0])<.015&&Math.abs(z-p[1])<.015)
- for(let [k,x,y,w,h,a,,id]of d.items){
-  if(k==='door'&&lock41&&isFire(x,y))continue
-  add(x,y,w,h,a,k,id)
- }
- for(const [x,z,a] of fire41){
-  add(x,z,1.4,.14,a,'fire41',-1)
-  const p=objects.at(-1)
-  p.open41=()=>{
-   const h=globalThis.ANSArm41?.leaves?.get(key+'|'+x+'|'+z)
-   return !!h&&h.open>=.985
-  }
- }
+ for(let [k,x,y,w,h,a,,id]of d.items)add(x,y,w,h,a,k,id)
  for(const p of d.cores)for(let j=0;j<p.length;j++){
    let [x,y]=p[j],[a,b]=p[(j+1)%p.length]
    add((x+a)/2,(y+b)/2,Math.hypot(x-a,y-b),.025,Math.atan2(y-b,a-x),'core',null)
@@ -62,8 +41,7 @@ function buildNav(d,key){
    const cell=bin(x,y);if(zone[cell]&&(zone[cell]===2||!inside(B,x,y)))return false
    let row=boxes[cell]
    for(let i=0;i<row.length;i++){
-    const k=row[i];if(k.type==='fire41'&&k.open41())continue
-    if(k.type==='chair'&&(k.id===owner||bench&&owner>=0&&d.chairs[k.id][8]&&d.chairs[owner][8]&&dsq(k.x-x,k.y-y)<1.3))continue
+    const k=row[i];if(k.type==='chair'&&(k.id===owner||bench&&owner>=0&&d.chairs[k.id][8]&&d.chairs[owner][8]&&dsq(k.x-x,k.y-y)<1.3))continue
     const a=x-k.x,b=y-k.y,l=Math.abs(k.c*a-k.s*b)-k.u,t=Math.abs(k.s*a+k.c*b)-k.v
     if(l>=r||t>=r)continue
     if(l<=0||t<=0||l*l+t*t<r*r)return false
