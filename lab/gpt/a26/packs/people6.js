@@ -1718,17 +1718,30 @@ function personBatch(T,W=CAP6){
 const ACTS={10:'idle',11:'sit',12:'give',13:'card',14:'tray',15:'talk',16:'drink',17:'work',18:'eat',19:'browse',20:'take',21:'carry',22:'inspect'}
 // 관절 계산 + 바닥 높이 + 옷 표. 그림 부품은 이 하나만 부르면 됨.
 let GROUND6=0,LINEAR6=false // LINEAR6: 위층은 장면을 빛 값으로 모은 뒤 한 번에 색을 바꾸므로 사람도 빛 값으로 냄
-// 아주 작게 보이는 사람(키 60픽셀 아래)은 한 틀 걸러 절반씩만 관절을 다시 풂. 나머지는 지난 틀 값 그대로.
+// 작게 보이는 사람(키 60픽셀 아래)은 관절을 매번 다시 풀지 않고 지난 관절을 그 사람이 옮겨 간 만큼만 옮겨 씀.
+//  · 한 틀 걸러 절반씩(전부터) · 손발이 화면에서 반 점 남짓도 못 움직일 짧은 동안(12/27): 걷는 사람은 1.5 m/s, 서 있는 사람은 0.5 m/s 로 봄
+//  · 자세·상대·동작이 바뀌면 바로 다시 풂
 let turn6=0
 const all6=a=>!!a.target||a.pose===14||a.state==='eat'
+const kind6=a=>a.pose+(a.target?64:0)+(a.play6?128:0)+(a.goal?256:0)+(a.sit4>.01&&a.sit4<.99?512:0)
 function reuse6(a,i,out,styles,time){
- const m=a.mat6;if(!m||a.cue29||a.screenHeight>=60||((a.id+turn6)&1)||!(time-m.t<.12&&time>=m.t))return false
- out.set(m.o,i*ROW);styles.set(m.s,i*20);return true
+ const m=a.mat6,h=a.screenHeight;if(!m||a.cue29||h>=60)return false
+ const past=time-m.t;if(!(past>=0&&past<.6))return false
+ const calm=globalThis.ANS_CALC46!==false,turn=(a.id+turn6)&1
+ // 전체 보기(키 16점 아래)는 느린 폰에서도 절반씩: 손발은 두어 점 안에서만 늦고 몸은 제자리로 옮겨짐
+ if(!(past<.12&&turn)){
+  if(!calm||m.kind!==kind6(a)||!(h<16&&turn)&&!(past<.25&&past<(.75+.25*(a.id*.618%1))*.9/((a.walk>.03||m.walk>.03?1.5:.5)*h)))return false
+ }
+ const at=i*ROW;out.set(m.o,at);styles.set(m.s,i*20)
+ if(calm){const x=a.rx-m.x,z=a.ry-m.z,y=(a.lift6||0)-m.y;if((x||y||z)&&Math.abs(x)+Math.abs(y)+Math.abs(z)<1)for(let k=at+3,e=at+ROW;k<e;k+=12){out[k]+=x;out[k+4]+=y;out[k+8]+=z}}
+ return true
 }
 function keep6(a,i,out,styles,time){
  if(a.screenHeight>=60)return
- const m=a.mat6||(a.mat6={o:new Float32Array(ROW),s:new Float32Array(20),t:0})
+ const m=a.mat6||(a.mat6={o:new Float32Array(ROW),s:new Float32Array(20),t:0,x:0,y:0,z:0,walk:0,kind:0})
+ globalThis.Calc46?.(a,m,out,i*ROW,time) // 재기용: 다시 풀기 바로 전의 어긋남(tools/pose_gap.py)
  m.o.set(out.subarray(i*ROW,i*ROW+ROW));m.s.set(styles.subarray(i*20,i*20+20));m.t=time
+ m.x=a.rx;m.y=a.lift6||0;m.z=a.ry;m.walk=a.walk;m.kind=kind6(a)
 }
 function createPose(){
  const rig=createRig()
@@ -1736,6 +1749,7 @@ function createPose(){
  return function(a,time,out,i,styles){
    if(a.carry6){const r=a.reach6?.k>.01?a.reach6:null,xs=xside6(a),all=!!a.target&&!xs||a.pose===14||a.state==='eat';hold6(a,time,[all||xs<0||!!r&&(r.side<0||!!r.other?.k),all||xs>0||!!a.draw?.phone||!!r&&(r.side>0||!!r.other?.k)])}else a.xs6=0
    if(a.hand7||a.cart7||a.grasp7)grasp7(a,time)
+   if(!a.homeBody38)holdFeet(a)
    rig(a,time,out,i)
    if(a.carry6?.some(q=>q.how==='hand'&&q.side<0))a.draw.tote=!all6(a)
    if(a.bed36)globalThis.Outfit36?.bedPose(a,out,i*ROW)
@@ -1748,6 +1762,20 @@ function createPose(){
    styles[o+18]=(w.tote?256:0)+(w.phone?512:0)+w.sit*.25+data[10]+2*w.prop+16*data[6]+64*(data[6]===0&&w.variant>.66?(w.variant>.84?2:1):0)
    styles[o+19]=w.glance
  }
+}
+// 마지막 안전줄: 어떤 까닭으로든 ① 발이 다리가 닿는 거리(키의 0.6)를 넘거나 ② 두 발의 가운데가 몸에서 키의 MID6 넘게 벗어나면(두 발이 다 뒤에 남음) 그만큼 끌어옴
+const MID6=.27
+function holdFeet(a){
+ const F=a.foot;if(!F||a.stool||a.wheel36||a.bed36)return
+ const H=a.stature,cx=(F[0].x+F[1].x)/2-a.rx,cy=(F[0].y+F[1].y)/2-a.ry,c=Math.hypot(cx,cy),k=c>MID6*H&&!(a.sit4>.02)&&!a.seat9?1-MID6*H/c:0,m=.6*H
+ for(const f of F){if(k){f.x-=cx*k;f.y-=cy*k}const p=f.x-a.rx,w=f.y-a.ry,e=Math.hypot(p,w);if(e>m){f.x=a.rx+p*m/e;f.y=a.ry+w*m/e}}
+}
+// 그림 자리만 옮길 때는 꼭 이것으로: 몸과 발을 같이 옮김(몸만 옮기면 발이 뒤에 남아 다리가 뻗음)
+function shift6(a,x,y){
+ const dx=x-a.rx,dy=y-a.ry;if(!dx&&!dy)return
+ if(a.foot)for(const f of a.foot){f.x+=dx;f.y+=dy}
+ const q=a.four;if(q){q.sx+=dx;q.tx+=dx;q.sz+=dy;q.tz+=dy}
+ a.rx=x;a.ry=y
 }
 // Contact state lives on the actor, not the visible instanced mesh. Losing a draw slot
 // must never restart a stride. Coordinates are world metres until the IK pass.
@@ -1831,8 +1859,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
  b.on=v<=0||u>=1;g.on=true;g.h=0
  b.swing=b.on?-1:v;g.swing=-1
  b.h=b.on?0:.0023+ease4(v/.125)*ease4((1-v)/.16)*(.0197+.017*(a.lift||1)*Math.sin(PI*v))
- // 마지막 안전줄: 어떤 까닭으로든 발이 다리가 닿는 거리(키의 0.6)를 넘으면 그만큼 끌어옴. 몸만 가고 다리가 1 m 뻗는 일이 없게
- if(!a.homeBody38)for(const f of F){const p=f.x-a.rx,w=f.y-a.ry,e=Math.hypot(p,w),m=.6*H;if(e>m){f.x=a.rx+p*m/e;f.y=a.ry+w*m/e}}
+ if(!a.homeBody38)holdFeet(a)
  a.phase=(i*.5+.5*u)%1
  if(u>=1){
    b.h=0;q.s=-1;q.next=1-i;q.carry=move?Math.min(.18,q.u-1):0
@@ -1858,15 +1885,17 @@ function standTurn(a){
 // 몸을 돌리는 만큼만 나아감: 가려는 쪽이 몸과 어긋나면 걸음을 줄여 먼저 돎(옆걸음 막기). 1 = 그대로
 const TURN6=.52 // 한 걸음(0.125초)에 돌 수 있는 각: 240도/초
 function headStep6(off){off=Math.max(0,Math.abs(off)-TURN6);return off<.02?1:off<.42?1-(off-.02)*2.25:.1}
+// 이만큼까지 비어도 걸음을 이어 감(초당 2장). 전에는 0.32초만 넘으면 발을 모은 선 자세로 되돌려, 아주 느린 화면에서 선 채 미끄러졌음
+const GAP6=.65
 function updateMotion(a,x,y,dt,alpha,clock){
  const grip42=a.cart7?.steer42
  const seg=Math.hypot(a.x-a.px,a.y-a.py),small=seg>1e-6&&seg<.049
- const fresh=!a.motion4||Math.hypot(x-a.rx,y-a.ry)>.55||clock-a.motion4.t>.32
+ const fresh=!a.motion4||clock-a.motion4.t>GAP6||Math.hypot(x-a.rx,y-a.ry)>.55+1.7*Math.max(0,clock-a.motion4.t-.3)
  if(fresh){
   a.motion4={t:clock,face:a.a,run:0,tilt:0,lead:0}
   a.foot=a.four=a.actor4=null;a.walk=0;a.rx=x;a.ry=y;a.ra=a.a
  }
- const c=a.motion4,step=Math.min(.33,dt),n=Math.max(1,Math.ceil(step*30-.00001)),h=step/n
+ const c=a.motion4,step=Math.min(GAP6,dt),n=Math.max(1,Math.ceil(step*30-.00001)),h=step/n
  // 느린 화면: 지난 장의 자리에서 이번 자리까지를 1/30초 걸음으로 나눠 따라감(전에는 끝 자리만 좇다 6~10 cm 모자란 채 끝나고, 모자란 만큼 몸만 옮겨져 발이 남음)
  const ox=n>1?c.tx??x:x,oy=n>1?c.ty??y:y
  c.t=clock
@@ -1953,7 +1982,8 @@ function rows31(t,used){
     if(im.height!==h){t.dispose();im.height=h;im.data=t.full31.subarray(0,h*cols)}
     t.height31=h
   }
-  t.needsUpdate=true
+  // 한 장에 층·시간표·주차 사람이 같은 표를 차례로 씀: 이번에 쓴 줄까지만 보냄
+  if(globalThis.Rows46)globalThis.Rows46(t,used,h);else t.needsUpdate=true
 }
 function bytes31(text){
   if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(text)
@@ -8989,7 +9019,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     a.exit5=seated?foldUp:0
     a.back5=seated?foldDown:0
     if(on9){const k=s9?.fold||0,up9=s9?.way==='out';a.fold5=k*.8;a.free5=s9?1:Math.max(0,1-(clock-(a.freeAt9??-9))/.4);if(s9)a.freeAt9=clock;a.lift5=false;a.left6=99;a.exit5=up9?k:0;a.back5=0}
-    if(on9||!a.motion4||dt>.32||clock-a.motion4.t>.32)a.sit4=sit
+    if(on9||!a.motion4||dt>GAP6||clock-a.motion4.t>GAP6)a.sit4=sit
     else a.sit4+=clamp(sit-a.sit4,-1.14*dt,1.10*dt)
     if(a.wheel36){a.sit4=1;a.pose=11;a.walk=0;a.seatH=.47}
     if(a.state==='returnWait'&&a.sit4<.01)a.pose=14
@@ -9074,6 +9104,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
         }
       }
     }
+    if(a.foot&&!a.homeBody38)holdFeet(a) // 자리를 고쳐 잡은 뒤에도
     // 바닥이 조금 높은 곳(8층 하늘 마당의 비탈·쉼터): 선 자리의 바닥 높이만큼 몸을 올림. 비탈은 서쪽·동쪽 높이 사이를 고르게
     if(f.p.rise){a.lift6=0;for(const [x0,z0,x1,z1,h0,h1] of f.p.rise)if(a.rx>=x0&&a.rx<=x1&&a.ry>=z0&&a.ry<=z1){a.lift6=lerp(h0,h1,(a.rx-x0)/(x1-x0));break}}
     const c=a.motion4
@@ -9138,7 +9169,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    S9?.frame(clock)
    X?.frame(clock)
    W6?.frame(clock);outfit35?.frame(clock);for(const f of Object.values(frames))f.visit36?.frame(clock)
-   home38?.face(active,false,dt)
+   home38?.face(active,false,dt,draw?drawn:dt)
    if(draw&&frames[key]){globalThis.People40?.finish(active,frames[key],clock,drawn)}
  }
  function report(){
@@ -9391,7 +9422,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
 // packs/people.js 의 빈 Life20 자리에 들어가고, 주차장 차가 쓰는 adapter·garage 는 그대로 둔다.
 ;(function(G,T){
  // 주차장처럼 움직임을 밖에서 계산하는 곳이 몸 그림만 빌려 쓰는 문(packs/cars26.js)
- G.People6Kit={nav38:buildNav,dress,updateMotion,staffBatch,personBatch,createProps6,carry6,rng32,reachKit,setup(linear,ground){LINEAR6=linear;GROUND6=ground}}
+ G.People6Kit={nav38:buildNav,dress,updateMotion,shift6,staffBatch,personBatch,createProps6,carry6,rng32,reachKit,setup(linear,ground){LINEAR6=linear;GROUND6=ground}}
  const life=G.Life20,flags=new URLSearchParams(location.search)
  if(!life||life.engine6||flags.get('people')!=='1')return
  const rooms=new Map(),CAP=CAP6

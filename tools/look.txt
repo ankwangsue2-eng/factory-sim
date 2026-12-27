@@ -1,2 +1,2 @@
-NAT2=0 python3 tools/door_live.py 2F 3F 5F 7F 8F 12F
-NAT2=0 python3 tools/door_live.py 13F 15F 17F 11F 1F
+python3 tools/zoom_film.py out OUT 7F 1F
+B='&gpu46=1' A='&gpu46=0' python3 tools/zoom_film.py out OUT 1F
