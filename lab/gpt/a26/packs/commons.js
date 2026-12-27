@@ -13730,7 +13730,8 @@ function cafe12(C,opts={}){
     }
     for(const x of [36.5,43.5])set(x,49.4,2,true)
    }else{
-    const xs=f===6?[36.04,37.78,42.22,43.96]:[35.54,37.78,42.22,44.46]
+    // 12/27 장부 30: 6층만 바깥 줄이 0.5 m 안쪽(36.04·43.96)이라 등진 조개 의자 등 사이가 10 cm 였음 → 5층과 같은 자리(등 사이 0.6 m). 좌석 수 그대로, 마당 사람 자리표(garden6.js D[6].seats)도 같이 옮김
+    const xs=[35.54,37.78,42.22,44.46]
     for(const x of xs)for(const y of f===5?[41.51,43.24]:[41.6,43.4,45.2,47.0]){
      if(x===xs[3]&&y===(f===5?43.24:47))continue // clear turning bay
      set(x,y,2,true)
@@ -14368,10 +14369,11 @@ function cafe12(C,opts={}){
    // 광수 12/25 "왜 이렇게 어둡고": 거의 검은 갈색(#4A3020) 가구 → 밝은 참나무. 책장도 같은 나무
    const nut=OAK26
    // Reading rooms flank the garden entrances. Keep both bridge approaches clear.
-   for(const x of [23.94,28.1])for(const y of [45.5,47.39,49.63,51.52])four(x,y)
+   // 12/27 장부 30: 4인 식탁 줄 간격 1.89~1.93 m 라 등진 의자 등 사이가 15~19 cm 였음 → 서쪽 방은 4줄 → 3줄(3.01 m), 동쪽·가운데는 줄 수 그대로 고르게 벌림(2.21~2.23 m, 등 사이 0.48 m 남짓). 좌석 8석 줄어듦(실내 112 → 104)
+   for(const x of [23.94,28.1])for(const y of [45.5,48.51,51.52])four(x,y)
    for(let j=0;j<4;j++)chair(25.96,47.54+j*1.23,-half,false,true)
-   for(const x of [52.04,54.35])for(const y of [46.7,48.62,51.15])four(x,y)
-   for(const x of [42.46,44.81])for(const y of [47.22,49.15,51.92])four(x,y)
+   for(const x of [52.04,54.35])for(const y of [46.7,48.925,51.15])four(x,y)
+   for(const x of [42.46,44.81])for(const y of [47.22,49.43,51.64])four(x,y)
    four(42.46,53.85)
    const tx=38.0,ty=51.7 // 주문대 뒤에 조리대 한 줄이 들어가 줄 자리를 비켜 줌
    box(tx,ty,.69,.9,7.16,.086,nut,8);report.tables++
@@ -14552,7 +14554,8 @@ function cafe12(C,opts={}){
   }
   function dessert(){
    let seq=0
-   for(const x of [38.42,42.53,44.81])for(const y of [49.32,51.26,53.36,55.27]){ // 38.42: 줄 봉과 의자 사이 0.6 m (38.8 넘으면 가운데 큰 길)
+   // 12/27 장부 30(광수 "의자나 이런 게 겹치는 게 다 있어"): 줄 간격 1.91~2.10 m 에 조개 의자(등 끝이 가운데에서 0.31 m)를 등지게 놓아 등과 등 사이가 9~28 cm 뿐이었음 → 팀장 결정으로 4줄 → 3줄(간격 2.975 m, 등 사이 1.16 m). 좌석 12석 줄어듦(아래 실내 좌석 수 68 → 56)
+   for(const x of [38.42,42.53,44.81])for(const y of [49.32,52.295,55.27]){ // 38.42: 줄 봉과 의자 사이 0.6 m (38.8 넘으면 가운데 큰 길)
     four(x,y)
     if(seq++%5===0)orchid(x,y,.744)
    }
@@ -14769,7 +14772,7 @@ function cafe12(C,opts={}){
    ;[market,library,dessert,lounge][i]()
    if(f>4)poster(46.48,58.548,'N')
    if(report.seats.some(v=>v.y>=58.5||v.x>=38.8&&v.x<=41.2||v.x>=29.55&&v.x<=33.95&&v.y>=40||v.x>=46.05&&v.x<=50.45&&v.y>=40||v.y>=52.5&&v.y<=55.5&&(v.x<29.55||v.x>50.45)))throw Error(f+'F 카페 통로 좌석 간섭')
-   if(report.indoor!==[125,112,68,34][i])throw Error(f+'F 실내 좌석 '+report.indoor)
+   if(report.indoor!==[125,104,56,34][i])throw Error(f+'F 실내 좌석 '+report.indoor) // 12/27: 5층 112 → 104(서쪽 방 4인 식탁 2개), 6층 68 → 56(4인 식탁 3개) — 등진 의자 사이를 0.45 m 넘게 벌리느라 줄을 줄임(장부 30)
   }
   if(report.outdoor!==[20,30,30,28][i])throw Error(f+'F 정원 좌석 '+report.outdoor)
  }
