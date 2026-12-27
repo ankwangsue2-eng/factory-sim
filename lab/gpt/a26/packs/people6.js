@@ -932,7 +932,7 @@ function createRig(){
    }
    const onTray=(x,y,z)=>add(anchor,rot(v(x,y,z),0,orientation),1/H)
    if(phone)prop=3
-   if(globalThis.ANSArm41&&(a.ride6||a.state==='gate'||a.state==='waitRide')&&!a.tray&&!a.hand7&&!a.target&&!phone)prop=0
+   if(globalThis.ANSArm41&&(a.ride6||a.state==='gate'||a.state==='liftWait'||a.state==='liftIn')&&!a.tray&&!a.hand7&&!a.target&&!phone)prop=0
    if(tote&&prop===2)prop=0
    const plate=onTray(.043,.011,-.012),cup=onTray(-.119,.011,.016)
    const lip=add(body(0,.517,.007),headAxis(v(0,.056,.102)))
@@ -1248,7 +1248,8 @@ function createRig(){
   if(!B||!a||j*288+288>B.length)return
   const H=a.stature||1,L=.293*H,F=.256*H,T=.137*H
   const heading=a.ra||0,si=sin(heading),co=cos(heading)
-  const moving=a.walk>.035||a.ride6||a.goal||a.act==='walk'||a.act==='staffWalk'
+  const cabin=a.ride6?.port?.type==='elevator'||a.state==='liftWait'||a.state==='liftIn'||a.state==='gate'&&a.slot?.type==='elevator'
+  const moving=cabin||a.walk>.035||a.ride6||a.goal||a.act==='walk'||a.act==='staffWalk'
   const push=a.cart7||a.pram6||a.tray||a.hands7||a.bag7||a.hand9||a.wc33||a.tray6||a.crate||a.play6
   for(let m=0;m<2;m++){
    const s=m?1:-1,k=j*288+108+36*m,h=k+24
@@ -1259,15 +1260,16 @@ function createRig(){
    const up=moving&&v>-.012*H&&!a.wc33&&!a.play6
    const stiff=moving&&free&&v>-.265*H&&d>.453*H&&!a.target
    const far=!(d<=L+F+.00001)
-   const lower=up||stiff||!Number.isFinite(d)||far&&free&&moving||d<.00001
+   const occupied=cabin&&(a.hold6?.[m]?.k||a.carry6?.some(o=>o.side===s&&!o.off&&/^(cup|umbrella|hand|forearm)$/.test(o.how)))
+   const lower=occupied&&v>-.225*H||up||stiff||!Number.isFinite(d)||far&&free&&moving||d<.00001
    const hand=length(B,h)
    audit.count++
    if(far)audit.tooLong++
    if(!lower&&!far&&d>=abs(L-F)&&abs(length(B,k)-L)<.00004&&abs(length(B,k+12)-F)<.00004&&
     abs(hand-T)<.00004&&gap(B,k)<.00005&&gap(B,k+12)<.00005)continue
    if(lower){
-    const swing=.045+s*.108*min(1,a.walk||0)*sin((a.phase||0)*Math.PI*2)
-    u=(co*s*.072+si*swing)*H;v=-.493*H;w=(co*swing-si*s*.072)*H
+    const swing=occupied?.265:.045+s*.108*min(1,a.walk||0)*sin((a.phase||0)*Math.PI*2)
+    u=(co*s*.072+si*swing)*H;v=(occupied?-.34:-.493)*H;w=(co*swing-si*s*.072)*H
     d=hypot(u,v,w);audit.lowered++
    }
    const D=min(L+F-.002*H,max(abs(L-F)+.003*H,d)),ax=u/d,ay=v/d,az=w/d
@@ -1283,7 +1285,7 @@ function createRig(){
    const dx=D*ax,dy=D*ay,dz=D*az,width=H*(1+.6*((a.build||1)-1))
    set(B,k,x,y,z,ex,ey,ez,width)
    set(B,k+12,x+ex,y+ey,z+ez,dx-ex,dy-ey,dz-ez,width)
-   const down=lower||!(hand>1e-5),b=T/(down?F:hand)
+   const down=lower&&!occupied||!(hand>1e-5),b=T/(down?F:hand)
    set(B,h,x+dx,y+dy,z+dz,b*(down?dx-ex:B[h+1]),b*(down?dy-ey:B[h+5]),b*(down?dz-ez:B[h+9]),H)
    audit.repaired++
    if(!(hypot(B[h+3]-x,B[h+7]-y,B[h+11]-z)<=L+F+.00002))audit.failed++
