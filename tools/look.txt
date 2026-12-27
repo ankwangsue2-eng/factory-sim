@@ -1,2 +1,1 @@
-V=전체,보통 N=1 RUN=12 timeout 1350 python3 tools/still_look.py out 1F; true
-V=전체,보통 N=1 RUN=12 timeout 1350 python3 tools/still_look.py out 7F; true
+timeout 1300 python3 tools/redraw_why.py 7F 1F 3F; true

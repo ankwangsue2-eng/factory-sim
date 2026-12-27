@@ -16366,7 +16366,7 @@ function stillCache46(W,rig){
  }
  const drop=()=>{valid=false;held.clear()}
  return {
-  stale(){stale=true},
+  stale(why){stale=why||true},
   // back = 바깥 그림 깔기, draw = 층 안 그리기, ghost = 굽지 않을 딴 물건
   draw(camera,inner,back,draw,ghost){
    const full=()=>{stats.full++;R.setRenderTarget(rt);R.clear();R.info.reset();back();draw()}
@@ -16374,6 +16374,7 @@ function stillCache46(W,rig){
    const at=[rt.width,rt.height,rt.texture.id,...camera.projectionMatrix.elements,...camera.matrixWorld.elements].join()
    if(stale||at!==view||epoch!==Still46.epoch){
     if(epoch!==Still46.epoch){target?.dispose();target=null}
+    const k=stale===true||!stale?at!==view?'화면 움직임':'처음':stale;stats.why[k]=(stats.why[k]||0)+1
     stale=false;view=at;epoch=Still46.epoch;calm=0;last.clear();drop();return full()
    }
    const t0=performance.now(),lamp0=lamp;scan(inner)
@@ -16787,7 +16788,7 @@ function environmentCache12(W,C,rig){
      finally{yardFr38.section41=null}
     }
     const undoll41=yard38&&!photo?dollCut41(yardFr38,hide41(camera)):null
-    previous=inner;still46.stale()
+    still46.stale(refresh?'바깥 다시: '+Still46.cause:previous!==inner?'바깥: 다른 곳':build21?'바깥: 굽기':'바깥: 세워 둔 차');previous=inner
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
     if((C.floor12>=8||globalThis.ANSSeason38)&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
@@ -16823,7 +16824,7 @@ function environmentCache12(W,C,rig){
    try{
     if(layered){
      if(build21){
-      still46.stale()
+      still46.stale('층 안 굽기')
       R.setRenderTarget(cell)
       if(office)R.info.reset()
       select21(inner,true,()=>bakeClip05(()=>office?(wide?wide.floor(W,camera,span,()=>renderOffice(camera,false)):renderOffice(camera,false)):R.render(W,camera)))
@@ -17827,6 +17828,7 @@ function createCinema(level){
   const cart46=!!globalThis.Cart34?.stage(C,level);if(cart46)soft46=true // 수레가 다니는 동안: 문은 층 안에 있으므로 바깥은 그대로 둠
   const climate40=globalThis.Season40?.changed(C)
   let refresh=climate40||changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
+  Still46.cause=climate40?'철':changedWalls?'벽 높이':waiting?'깨움':'불빛·층 모드'
   const softly=soft46;if(softly&&(C.photoExterior||result.referenceKey))refresh=true
   soft46=false
   if(climate40||waiting||softly||lastView!==[day,result.high,result.lid].join()){
@@ -17891,6 +17893,7 @@ function createCinema(level){
   if(floor>=4&&floor<=7)globalThis.SeasonStore40?.sheet(C.scene).build()
   refresh=window.ANSSeason34?.floor(C,camera,span,t,p,day)||refresh
   if(floor>=4&&globalThis.CourtRain38?.invalidate(C))refresh=true
+  if(refresh&&!Still46.cause)Still46.cause='간판·비'
   if(!(floor>=4&&globalThis.CourtRain38?.enabled())&&Rest26.rest(C,camera,span,result,refresh||softly,settle))return {base,moving:{triangles:0,calls:0},held:true}
   R.info.reset();R.setRenderTarget(rt);R.clear()
   globalThis.CourtRain38?.prepare(camera,floor)
