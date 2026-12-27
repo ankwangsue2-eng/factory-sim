@@ -404,7 +404,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  function dayActor(k,q,a){
   const uid=q.person34||((q.id===909000||q.id===909001)?920000+(Object.keys(A.data.floors).indexOf(k)+1)*2+q.id-909000:q.id)
   if(!Number.isSafeInteger(uid)||uid<=0)return a
-  const r=records.get(uid)||add(uid,'aux/'+k,[uid],q.staff?{제복:q.body}:{얼굴:q.body},q.body)
+  const r=records.get(uid)||add(uid,'aux/'+(q.tale41?'건물':k),[uid],q.staff?{제복:q.body}:q.kid41?{얼굴:q.body,누구:'아이',나이:q.kid41>.75?10:7}:{얼굴:q.body},q.body,q.kid41||1) // 건물 장면(tales41) 사람은 층을 옮겨도 같은 사람
   r.lastSeen={...q,id:uid,k,floor:k,minute:now()}
   if(!r.g&&!r.shift)visit(r,k,now())
   a.stature=r.stature

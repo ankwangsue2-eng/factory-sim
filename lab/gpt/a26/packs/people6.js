@@ -4433,7 +4433,7 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
    tidy(c)})}
  X.cartStat=()=>({...cart?.stat,기계:mach?.use,문:door?.use,누름:mach?.touched})
  const ext=s=>{S=s;return X}
- return {ext,X,things:T,hands:H,moving,lanes,towers,set view(v){view=v;if(v&&globalThis.Unit21?.scene)door?.attach(v,globalThis.Unit21.scene)},get view(){return view},get gone(){return X.gone||[]}}
+ return {ext,X,things:T,hands:H,moving,lanes,towers,get cart(){return cart},set view(v){view=v;if(v&&globalThis.Unit21?.scene)door?.attach(v,globalThis.Unit21.scene)},get view(){return view},get gone(){return X.gone||[]}}
 }
 
 

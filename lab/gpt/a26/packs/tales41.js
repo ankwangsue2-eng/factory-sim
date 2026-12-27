@@ -216,9 +216,9 @@ function famHome(k){
   }
  }
  // 엄마는 3층에서 먼저, 아빠는 9층에서 늦게 뛰어옴
- const mom=new Actor(FAM[1][0]+10,FAM[1][1],[0,0,0],0).ride(inn,false).path([[inn.into[0],inn.into[1]],ring[1]],1.1);shiftTo(mom,BACK[1])
+ const mom=new Actor(FAM[1][0],FAM[1][1],[0,0,0],0).ride(inn,false).path([[inn.into[0],inn.into[1]],ring[1]],1.1);shiftTo(mom,BACK[1])
  mom.till(290,yaw(ring[1])).till(300,yaw(ring[1]),'watch').till(312,yaw(ring[1]),'lookFar').till(338,yaw(ring[1]),'watch').till(346,yaw(ring[1]),'cross').till(353.5,yaw(ring[1]),'laugh').go(k,down.out.slice(0,2),1.1).ride(down,true)
- const dad=new Actor(FAM[0][0]+10,FAM[0][1],[0,0,0],0).ride(fromUp,false);dad.go(k,ring[0],2,{act:'run'});shiftTo(dad,BACK[0])
+ const dad=new Actor(FAM[0][0],FAM[0][1],[0,0,0],0).ride(fromUp,false);dad.go(k,ring[0],2,{act:'run'});shiftTo(dad,BACK[0])
  dad.till(347,yaw(ring[0]),'sorry').till(355,yaw(ring[0]),'laugh').go(k,down.out.slice(0,2),1.1).ride(down,true)
  L.push(mom.end(),dad.end())
  return {L}
@@ -235,7 +235,102 @@ const fixed=[]
 for(let i=1;i<9;i++)for(const d of[0,250]){const t=676+((i*53)%240)+d;fixed.push({id:22,k:FL[i],t,make:betGo,from:-40,to:110},{id:22,k:FL[i+1],t,make:betCome,from:0,to:170})}
 for(const t of[690,850,1010])fixed.push({id:39,k:'6F',t,make:famHome,from:-40,to:420},{id:39,k:'3F',t,make:famAway(1,false),from:60,to:260},{id:39,k:'9F',t,make:famAway(0,true),from:40,to:330})
 
+// ── 지하 1층 23번. 직원이 돌려놓은 카트를 겹쳐 밀어 입구 보관대로 ──────────────
+// 카트·보관대는 손님이 쓰는 그것(store.cart). 겹친 길이 전체가 길을 따라 돌고, 앞에 사람이 있으면 섬. 0.8 m/s
+const runs=new WeakMap(),PITCH=.30,RAIL=.815,STAFFWAY=[[268.2,-44.4],[331.8,-44.4]]
+const smooth2=P=>{for(let n=0;n<2;n++){const o=[P[0]];for(let i=0;i<P.length-1;i++){const [a,b]=[P[i],P[i+1]],L=hypot(b[0]-a[0],b[1]-a[1]),e=min(.25,.7/max(.01,L));o.push([a[0]+(b[0]-a[0])*e,a[1]+(b[1]-a[1])*e],[b[0]+(a[0]-b[0])*e,b[1]+(a[1]-b[1])*e])}o.push(P.at(-1));P=o}return P}
+function trainPlan(S,f,C,T){
+ const n=f.nav,cand=C.yards.map(y=>({y,rows:y.rows.filter(r=>!r.in&&!r.busy&&r.list.length&&r.list.every(k=>!k.items.length&&!k.load.length))})).filter(v=>v.rows.length)
+  .map(v=>({...v,total:v.rows.reduce((a,r)=>a+r.list.length,0)})).filter(v=>v.total>=3).sort((a,b)=>b.total-a.total)[0]
+ if(!cand)return null
+ const dst=C.yards.flatMap(y=>y.rows).filter(r=>r.in&&r.cap-r.list.length>=2).sort((a,b)=>hypot(a.edge[0]-cand.y.x,a.edge[1]-cand.y.z)-hypot(b.edge[0]-cand.y.x,b.edge[1]-cand.y.z))[0]
+ if(!dst)return null
+ const N=min(5,cand.total,dst.cap-dst.list.length),u=cand.rows[0].u,side=cand.y.x<300?0:1
+ // 줄 앞 1.75 m 통로에 겹쳐 세울 자리. 가는 쪽으로 머리를 둠
+ const mouth=[dst.edge[0]+dst.u[0]*1.6,dst.edge[1]+dst.u[1]*1.6],h=[u[1],-u[0]],sg=((mouth[0]-cand.y.x)*h[0]+(mouth[1]-cand.y.z)*h[1])>0?1:-1;h[0]*=sg;h[1]*=sg
+ let S0=null;for(const o of[1.75,1.55,2,2.3])for(const e of[.9,.3,1.5,-.3]){const p=[cand.y.x+u[0]*(.475+o)+h[0]*e,cand.y.z+u[1]*(.475+o)+h[1]*e],q=[p[0]-h[0]*(PITCH*(N-1)+RAIL),p[1]-h[1]*(PITCH*(N-1)+RAIL)];if(!S0&&n.free(p[0],p[1],.33)&&n.free(q[0],q[1],.27)&&n.line(q[0],q[1],p[0],p[1],.29))S0=p}
+ if(!S0)return null
+ let way=null;for(const r of[.42,.36,.31]){const p=G.Audit38.trace(n,[S0[0]+h[0]*.5,S0[1]+h[1]*.5],[mouth[0],0,mouth[1]],-1,r);if(p?.length){way=p.map(v=>[v[0],v[2]]);break}}
+ if(!way)return null
+ const back=PITCH*(N-1)+RAIL+.3,root=dst.root,pts=smooth2([S0,...way,mouth]);pts.unshift([S0[0]-h[0]*back,S0[1]-h[1]*back]);pts.push([root[0],root[1]])
+ const l=line(pts),W={pts,l},d0=back
+ // 집을 차례: 바깥 카트부터
+ const picks=[];for(const r of cand.rows)for(let i=r.list.length-1;i>=0;i--)if(picks.length<N)picks.push([r,r.list[i],i])
+ const start=near2(n,STAFFWAY[side])
+ return {S,f,C,T,phase:'come',t:0,N,h:atan2(h[0],h[1]),W,d:d0,d0,dst,picks,carts:[],i:0,w:null,start,rows:[...new Set(picks.map(p=>p[0]))],v:0,g:[],wait:0,token:{id:-41,stamp:0},walker:null}
+}
+const near2=(n,p)=>{const i=n.nearest(p[0],p[1],6,-1,.24);return i<0?p:[n.X[i],n.Y[i]]}
+const setCart=(k,x,z,yaw)=>{k.x=k.px=x;k.z=k.pz=z;k.yaw=k.pyaw=yaw;k.ease=0;k.obj.x=x;k.obj.z=z;k.obj.yaw=yaw}
+const chord=(W,d)=>{const L=W.l.at(-1),a=at(W,max(0,d-.38)),b=at(W,min(L,d+.38)),p=at(W,d);return [p[0],p[1],atan2(b[0]-a[0],b[1]-a[1])]}
+function goTo(R,p,v=1.15,o){const a=R.w||[...R.start,0],P=G.Audit38.crewPath('B1',a.slice(0,2),p)||[a.slice(0,2),p];R.walker={pts:P,l:line(P),d:0,v,o}}
+function trainStep(R,dt){
+ const n=R.f.nav,busyAhead=(x,z,yaw,d)=>{const o=n.near(x+sin(yaw)*d,z+cos(yaw)*d,R.token,.58);return o&&o.master!==R.token&&!o.still7?o:null}
+ R.t+=dt;R.act=null;R.moving=false
+ const W=R.walker
+ if(W){ // 걸어서 가는 중
+  const L=W.l.at(-1),p=at(W,W.d),y=face(W,W.d),v=busyAhead(p[0],p[1],y,.55)&&R.wait<4?0:W.v;R.wait=v?0:R.wait+dt
+  W.d=min(L,W.d+v*dt);const q=at(W,W.d);R.w=[q[0],q[1],L>.05?face(W,W.d):R.w?.[2]||0];R.dist=(R.dist||0)+v*dt;R.moving=v>0;R.v2=v
+  if(W.d>=L-1e-3){R.walker=null;R.t=0}else return
+ }
+ const cart=R.picks[R.i],slot=i=>{const q=chord(R.W,R.d0-PITCH*i);return q}
+ const behind=(q,e=0)=>[q[0]-sin(q[2])*(RAIL+e),q[1]-cos(q[2])*(RAIL+e),q[2]]
+ if(R.phase==='come'){
+  if(!R.w){R.w=[...R.start,0];if(R.rows.some(r=>r.busy))return void(R.phase='off');for(const r of R.rows)r.busy=R.token;goTo(R,behind([cart[1].x,cart[1].z,cart[1].yaw]).slice(0,2));return}
+  R.phase='grab';R.t=0;return
+ }
+ if(R.phase==='grab'){ // 손잡이를 잡고 돌아섬 0.7초
+  const k=cart[1];R.w[2]=turn(R.w[2],k.yaw,R.t/.5);R.act='cartPush'
+  if(R.t>.7){const r=cart[0],j=r.list.indexOf(k);if(j<0){R.phase='off';return}r.list.splice(j,1);if(r.g[0]&&r.list.length<2)n.remove(r.g[0]);R.T.move(k.q,r.yard.where,'use:직원');k.own=R.token
+   R.from=[k.x,k.z,k.yaw];const o=r.u,e=1.5;R.mid=[k.x+o[0]*e,k.z+o[1]*e,k.yaw];const s=slot(R.i);R.pre=[s[0]-sin(s[2])*.95,s[1]-cos(s[2])*.95,s[2]];R.end=s;R.phase='pull';R.t=0;R.dist=0}
+  return
+ }
+ if(R.phase==='pull'){ // 뒤로 빼기 1.9초 → 돌리며 줄 뒤로 2.6초 → 밀어 겹치기 1.2초
+  const k=cart[1],mixP=(a,b,u)=>[a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u,turn(a[2],b[2],u)];let q
+  if(R.t<1.9)q=mixP(R.from,R.mid,ease(R.t/1.9));else if(R.t<4.7)q=mixP(R.mid,R.pre,ease((R.t-1.9)/2.8));else q=mixP(R.pre,R.end,ease((R.t-4.7)/1.2))
+  setCart(k,...q);const w=behind(q),d=hypot(w[0]-R.w[0],w[1]-R.w[1]);R.w=w;R.dist+=d;R.moving=d>.002;R.v2=d/max(.001,dt);R.act='cartPush'
+  if(R.t>=5.9){R.carts.push(k);R.i++;R.t=0
+   if(R.i<R.N){const c=R.picks[R.i][1];R.phase='grab';goTo(R,behind([c.x,c.z,c.yaw]).slice(0,2))}
+   else{for(const r of R.rows)if(r.busy===R.token)r.busy=null;R.phase='push';R.d=R.d0;R.dist=0}}
+  return
+ }
+ if(R.phase==='push'){
+  const end=R.W.l.at(-1)-PITCH*R.dst.list.length,gate=R.W.l.at(-1)-hypot(R.dst.edge[0]-R.dst.root[0],R.dst.edge[1]-R.dst.root[1])-1.5
+  const f0=chord(R.W,R.d),stuck=R.wait>9;let goal=.8
+  if(R.d<gate+.6&&(busyAhead(f0[0],f0[1],f0[2],.85)||busyAhead(f0[0],f0[1],f0[2],1.25))&&!stuck)goal=0
+  if(!R.in&&R.d>gate-.5){if(R.dst.busy&&R.dst.busy!==R.token)goal=0;else{R.dst.busy=R.token;R.in=true}}
+  goal=min(goal,sqrt2(end-R.d));R.wait=R.v<.02&&goal===0?R.wait+dt:R.wait>9&&R.wait<11?R.wait+dt:0
+  R.v+=max(-1.6*dt,min(.7*dt,goal-R.v));const ds=min(R.v*dt,max(0,end-R.d));R.d+=ds;R.dist+=ds;R.moving=ds>1e-4;R.v2=R.v;R.act='cartPush'
+  R.carts.forEach((k,i)=>setCart(k,...chord(R.W,R.d-PITCH*i)))
+  const last=chord(R.W,R.d-PITCH*(R.N-1));R.w=behind(last)
+  if(end-R.d<.004){for(const k of R.carts){R.T.move(k.q,'use:직원',R.dst.yard.where);k.own=null;setCart(k,R.dst.root[0]+R.dst.u[0]*PITCH*R.dst.list.length,R.dst.root[1]+R.dst.u[1]*PITCH*R.dst.list.length,R.dst.yaw);R.dst.list.push(k)}
+   if(R.dst.busy===R.token)R.dst.busy=null;B.done23=(B.done23||0)+R.N;R.phase='leave';R.t=0;R.moving=false}
+  return
+ }
+ if(R.phase==='leave'){if(R.t<1.4){R.act=R.t<.5?'cartPush':null;return}R.phase='bye';goTo(R,R.start);return}
+ R.phase='off'
+}
+const sqrt2=d=>Math.sqrt(max(0,2*.5*d))+(d>.001?.03:0)
+function train(k,m,list){
+ const L=G.People6?.live,st=L?.store,S=L?.sim,f=S?.frames?.B1,C=st?.cart;if(!C||!f||!S)return
+ let r=runs.get(st);if(!r)runs.set(st,r={next:S.clock+6,last:S.clock,R:null})
+ const dt=min(.2,max(0,S.clock-r.last));r.last=S.clock
+ if(!r.R){if(m<640||m>1190||S.clock<r.next||G.Audit38?.run)return;r.next=S.clock+5;r.R=trainPlan(S,f,C,st.things);if(!r.R)return}
+ const R=r.R;B.run23=R;for(let left=dt;left>1e-6;left-=.05)trainStep(R,min(.05,left))
+ // 남이 피해 갈 자리: 카트마다 한 점 + 직원 + 가는 쪽 앞 1.1 m
+ const pts=[];if(R.w)pts.push([R.w[0],R.w[1],R.w[2]]);for(const c of R.carts)pts.push([c.x,c.z,c.yaw]);if(R.phase==='pull')pts.push([R.picks[R.i][1].x,R.picks[R.i][1].z,0])
+ if(R.phase==='push'&&R.d<R.W.l.at(-1)-3){const q=chord(R.W,R.d+.75),p=chord(R.W,R.d+1.3);pts.push([...q],[...p])}
+ pts.forEach((p,i)=>{const g=R.g[i]||(R.g[i]={ghost:1,path6:1,still7:false,role:'ghost',tray:false,bin:-1,park:null,born:-1,stamp:0,master:R.token,id:-41});g.px=g.x??p[0];g.py=g.y??p[1];g.x=p[0];g.y=p[1];g.a=p[2];g.way6=R.moving;f.nav.path6=true;f.nav.insert(g)})
+ while(R.g.length>pts.length)f.nav.remove(R.g.pop())
+ if(R.phase==='off'){for(const g of R.g)f.nav.remove(g);for(const q of R.rows)if(q.busy===R.token)q.busy=null;if(R.dst.busy===R.token)R.dst.busy=null;r.R=null;r.next=S.clock+45;return}
+ if(R.w){
+  const p={x:R.w[0],z:R.w[1],yaw:R.w[2],lift:0,walk:R.moving,dist:R.dist||0,v:R.v2||0,act:R.act,u:.5,d:R.act?1:0,left:1}
+  list.push({id:928600,staff:true,body:'parking',act:'work',x:p.x,z:p.z,yaw:p.yaw,lift:0,walk:p.walk,move362:true,path362:p.dist,speed362:p.v,tale41:p,t41:R.t,troupe41:null,rank41:23})
+  B.now41.push([23,928600,R.phase+(R.act||''),+p.x.toFixed(2),+p.z.toFixed(2),R.i,+R.d.toFixed(1)])
+ }
+}
+
 // ── 층 보기에 얹기 ────────────────────────────────────────
+const KID={guest_22:.72,guest_23:.80}
 const made=new Map(),ghosts=new Map();let made4=null
 function troupe(r,k){ // 층 자료(길)가 있어야 만듦. 한 번 만들면 그 층을 보는 동안 그대로
  const nav=live(k)?.nav;if(!nav)return null
@@ -253,7 +348,8 @@ const old=B.crew
 B.now41=[]
 B.crew=(k,m,list,A,C)=>{
  old?.(k,m,list,A)
- const f=live(k),now=new Set(),ports=new Set();B.now41.length=0
+ const f=live(k),now=new Set(),ports=new Set();B.now41.length=0;B.at41=m
+ if(k==='B1')train(k,m,list)
  if(f&&m>=640&&m<1215&&FL.includes(k)&&!G.Audit38?.run){
   for(const r of [...cabs(A).rows,...fixed]){
    const t=secs(r,m);if(r.k!==k)continue
@@ -264,7 +360,7 @@ B.crew=(k,m,list,A,C)=>{
     for(const [q,s]of a.lock||[])if(t>s-2.2&&t<s+3.4)ports.add(q)
     const p=a.at(t);if(!p)continue
     if(r.stops&&p.x>313.8&&p.x<316.9&&p.z<-51.1){const s=r.stops.find(([a,L])=>t>=a-RISE&&t<=a+L+.3);if(!s)continue;p.lift=sink(t,s[0])}
-    const q={id:a.id,staff:false,body:a.body,act:'view',x:p.x,z:p.z,yaw:p.yaw,lift:p.lift||0,walk:p.walk,move362:true,path362:p.dist||0,speed362:p.v||0,tale41:p,t41:t,troupe41:T,rank41:r.id}
+    const q={id:a.id,kid41:KID[a.body],staff:false,body:a.body,act:'view',x:p.x,z:p.z,yaw:p.yaw,lift:p.lift||0,walk:p.walk,move362:true,path362:p.dist||0,speed362:p.v||0,tale41:p,t41:t,troupe41:T,rank41:r.id}
     if(p.act==='pant'||p.act==='sorry')q.salute38=p.act==='pant'?.9:.55*(ease(p.d/.5)*ease((2.2-p.d)/.5))
     if(p.o?.door)door(C,k,p.x,p.z<-49?-49.8:-47.6,1)
     list.push(q);B.now41.push([r.id,a.id,p.act||(p.walk?'걷기':'탐'),+p.x.toFixed(2),+p.z.toFixed(2)])
@@ -322,6 +418,7 @@ const POSE={
  toy:t=>[[-.12,1.02,.30],[.12,1.02,.30],[0,1.1,.5]],
  toyWalk:t=>[[-.12,1.02,.30],[.12,1.02,.30],[0,1.4,1]],
  toyHop:t=>[[-.13,1.45+.05*S(t,8),.30],[.13,1.45+.05*S(t,8),.30],[0,1.7,.8]],
+ cartPush:()=>[[-.17,.985,.36],[.17,.985,.36],[0,1.35,1]],
  pram:()=>[[-.17,.95,.36],[.17,.95,.36],[0,1.3,1]],
  pramNo:t=>[[-.17+.08*S(t,7),1.22,.40],[.17,.95,.36],[.75*S(t,5),1.42,1]],
  pramThanks:t=>[[-.17,.95,.36],[.17,.95,.36],[0,1.2,1],.18*abs(S(t,1.1))]
@@ -351,7 +448,9 @@ B.tale=(props,a,batch,j,q,h)=>{
   const [R,L,look,pitch=0]=P(t+(q.id%7)*.9),w=ease(p.d/.28)*ease(p.left/.28),s=world||act==='call'?1:k
   const hand=(v,r)=>pin(mix(r.map(x=>x*k),v?v.map(x=>x*(s===1?1:k)):r.map(x=>x*k),1))
   const o=M.sample('help30',M.info.help30.duration*.4,{stature:k,walk:true,seed37:q.id,adapt37:{pitch,yaw:0},targets:{R:hand(R,REST[0]),L:hand(L,REST[1]),look:(look||REST[2]).map(v=>v*(s===1?1:k))}})
-  const hold=/^(toy|pram)/.test(act)?1:w
+  // 안 쓰는 팔은 원래 자세 그대로 둠(머리와 쓰는 팔만 바꿈)
+  if(!R||!L){o.joints=o.joints.slice();if(!R)for(const i of[9,10,11,22])o.joints[i]=null;if(!L)for(const i of[12,13,14,23])o.joints[i]=null}
+  const hold=/^(toy|pram|cart)/.test(act)?1:w
   M.write(batch,j,o,[base[0],base[1]+tip,base[2]],q.yaw,a,hold,!!q.walk||act==='pant'||act==='sorry')
  }
  if(/^pram/.test(act)){const g=G.Supply33.shapes();pram(g);props.add(g.list,base,q.yaw)}

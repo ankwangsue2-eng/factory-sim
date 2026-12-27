@@ -19,7 +19,7 @@ with sync_playwright() as w:
     if not R:continue
     base=R[q.get('n',0)][0];V=q.get('보기') or [[.9,.75,5]];pos=q.get('자리') or [313,-52.9];rows=[[] for _ in V]
     for i,t in enumerate(q['t']):
-      p.evaluate('m=>{Day33.seek(m);dirty=true}',base+t*.3);p.wait_for_timeout(500)
+      p.evaluate('async m=>{Day33.seek(m);for(let i=0;i<200&&Math.abs((MomBLD.at41??0)-m)>.05;i++){dirty=true;await new Promise(r=>setTimeout(r,50))}}',base+t*.3);p.wait_for_timeout(200)
       L=p.evaluate('()=>MomBLD.now41.map(v=>v.slice())')
       if q.get('따라'):
         F=[v for v in L if v[1] in q['따라']]
