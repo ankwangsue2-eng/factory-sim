@@ -616,8 +616,8 @@ const atlas=cvT(1024,1024,(g)=>{
  cell('P',g=>{rr(4,4,248,248,26,'#1f4fa3');rr(14,14,228,228,18,'#2a62c4');txt('P',128,124,210,'#fff')});
  cell('입구',g=>{rr(2,64,252,128,10,'#1f4fa3');txt('주차장 입구',128,128,62,'#fff',800)});
  cell('요금',g=>{rr(10,2,236,252,10,'#1f3550');rr(18,10,220,236,6,'#f4f0e8');g.fillStyle='#1f3550';g.fillRect(18,10,220,44);txt('주차 요금 안내',128,33,30,'#fff',800,200);
-  const L=[['최초 30분','무료'],['10분당','1,000원'],['구매 고객','2시간 무료'],['1일 최대','30,000원']];L.forEach(([a,b],i)=>{const y=82+i*44;g.fillStyle='#2b2a28';g.font='700 21px "Noto Sans KR","Pretendard",sans-serif';g.textAlign='left';g.fillText(a,30,y);g.textAlign='right';g.fillStyle=i===2?'#b0751f':'#1f3550';g.font='800 24px "Noto Sans KR","Pretendard",sans-serif';g.fillText(b,226,y);g.fillStyle='#d6cfc2';g.fillRect(30,y+20,196,1.5)});
-  txt('출구에서 차량번호로 자동 정산',128,240,15,'#5d5a54',600,210)});
+  const L=[['최초 30분','무료'],['10분당','1,000원'],['구매 고객','2시간 무료'],['1일 최대','30,000원']];L.forEach(([a,b],i)=>{const y=76+i*41;g.fillStyle='#2b2a28';g.font='700 21px "Noto Sans KR","Pretendard",sans-serif';g.textAlign='left';g.fillText(a,30,y);g.textAlign='right';g.fillStyle=i===2?'#b0751f':'#1f3550';g.font='800 24px "Noto Sans KR","Pretendard",sans-serif';g.fillText(b,226,y);g.fillStyle='#d6cfc2';g.fillRect(30,y+19,196,1.5)});
+  txt('출구에서 차량번호로 자동 정산',128,232,15,'#5d5a54',600,210)});
  cell('속도10',g=>{g.fillStyle='#fff';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.strokeStyle='#d0261c';g.lineWidth=26;g.beginPath();g.arc(128,128,108,0,7);g.stroke();txt('10',128,134,120,'#111')});
  cell('직원',g=>{rr(2,70,252,116,10,'#2f6a4a');txt('직원 전용',128,128,64,'#fff',800)});
  cell('장애판',g=>{rr(20,4,216,248,12,'#ffffff');rr(30,14,196,150,8,'#1f4fa3');wheel(g,128,92,1.05,'#fff');txt('장애인 전용',128,206,40,'#1f4fa3',900)});

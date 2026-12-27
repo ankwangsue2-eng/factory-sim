@@ -28,11 +28,11 @@ const reel12={
  "titles":{"hall1":"1관 · 헤일로의 끝 · 12","hall2":"2관 4D · 바람의 협곡 · ALL","hall3":"3관 · 첫눈이 오는 시간 · 12","hall4":"4관 · 불의 능선 · 12"},
  "overlay":[
  {"file":"ident_cinema","t0":4.5,"t1":8,"logo":true,"text":"AN’S 백화점 4층 마당 · 영화관 1~3층","pos":"center","size":30},
- {"file":"ad_winter_2","t0":6,"t1":8,"text":"겨울 선물 · 1층 ~ 3층","pos":"right","size":28},
- {"file":"ad_winter_3","t0":3.5,"t1":8,"logo":true,"text":"이번 겨울, 4층 마당에서\n매일 17:00 ~ 22:00 야외 상영","pos":"center","size":32},
+ {"file":"ad_winter_2","t0":6,"t1":8,"text":"여름 선물 · 1층 ~ 3층","pos":"right","size":28},
+ {"file":"ad_winter_3","t0":3.5,"t1":8,"logo":true,"text":"이번 여름, 4층 마당에서\n매일 17:00 ~ 22:00 야외 상영","pos":"center","size":32},
  {"file":"ad_cafe","t0":4,"t1":8,"text":"마당 커피 바\n4층 마당 카페 · 10:00 ~ 22:00","pos":"left","size":46},
- {"file":"trailer_up02","t0":5,"t1":8,"text":"꼬마 등대지기 루미\n2027년 1월 20일 개봉","rating":"ALL","pos":"left","size":42},
- {"file":"trailer_up07","t0":5,"t1":8,"text":"잃어버린 지도의 섬\n2027년 3월 17일 개봉","rating":"12","pos":"left","size":42},
+ {"file":"trailer_up02","t0":5,"t1":8,"text":"꼬마 등대지기 루미\n2026년 8월 19일 개봉","rating":"ALL","pos":"left","size":42},
+ {"file":"trailer_up07","t0":5,"t1":8,"text":"잃어버린 지도의 섬\n2026년 10월 14일 개봉","rating":"12","pos":"left","size":42},
  {"file":"schedule","t0":0,"t1":8,"text":"오늘 밤 상영 시간표","pos":"center","size":48},
  {"file":"performance","t0":0,"t1":8,"text":"주말 저녁 마당 공연","pos":"center","size":56}
  ]}
@@ -1182,7 +1182,7 @@ function paint12(s,q){
   if((s.yard||s.hall||s.name==='S-LOBBY1')&&iw<ih){ // 세로 포스터는 양옆을 같은 그림으로 옅게 채움(로비 전광판도 12/25)
    g.save();g.globalAlpha*=s.yard?.22:.38;let r=w/iw;g.drawImage(im,0,(h-ih*r)/2,w,ih*r);g.restore()
    if(s.yard&&(k==='upcoming_02'||k==='upcoming_07')){
-    g.textAlign='center';g.font='600 38px Pretendard';g.fillStyle='#F4F1EA';g.fillText(k==='upcoming_02'?'1월 20일 개봉':'3월 17일 개봉',w*.19,h*.52)
+    g.textAlign='center';g.font='600 38px Pretendard';g.fillStyle='#F4F1EA';g.fillText(k==='upcoming_02'?'8월 19일 개봉':'10월 14일 개봉',w*.19,h*.52)
    }
   }
   g.drawImage(im,(w-iw*f)/2,(h-ih*f)/2,iw*f,ih*f)
@@ -11564,7 +11564,7 @@ function route195(C,F,h,colour,info,posts){
     renderMap199(g,w*.11,t*.122,w*.78,t*.37,X,Z,false)
     const tiers=globalThis.ANSsign40?
      [['17F','VIP 라운지'],['16F','전망 레스토랑'],['13F','문화홀 · 문화센터'],['7F','하늘 정원 식당가'],['1F','명품 · 화장품 · 영화관'],['B1','식품관 · 푸드홀'],['B2–B5','주차장']]:
-     [['RF','옥상 정원'],['17F','전망 레스토랑'],['13F','문화홀'],['7F','식당가'],['1F','명품 · 화장품'],['B1','식품관'],['B2–5','주차장']]
+     [['RF','옥상 정원'],['16F','전망 레스토랑'],['13F','문화홀'],['7F','식당가'],['1F','명품 · 화장품'],['B1','식품관'],['B2–5','주차장']]
     tiers.forEach(([id,label],n)=>{
      const Y=t*(.547+.054*n)
      if(id==='1F'){g.fillStyle=navy;g.fillRect(w*.08,Y-t*.027,w*.84,t*.054)}
@@ -14221,9 +14221,9 @@ function cafe12(C,opts={}){
    for(const y of [56.6,58.1])plant(56.85,y,0,.235,2.24,olive,true)
    plant(56.1,57.35,0,.22,.7,olive)
    plant(53.2,55.95,0,.2,.6,olive)
-   menu('4F_마당라운지_메뉴판',34.098,47.2,2.2,2.4,.6,'#2B2E2A',cream,['아메리카노 4,500  ·  라떼 5,000  ·  플랫화이트 5,500','유자차 5,000  ·  보리차 4,000  ·  크루아상 3,800  ·  과일 타르트 6,500'])
+   menu('4F_마당라운지_메뉴판',34.098,47.2,2.2,2.4,.6,'#2B2E2A',cream,['아메리카노 4,500  ·  라테 5,000  ·  플랫화이트 5,500','유자차 5,000  ·  보리차 4,000  ·  크루아상 3,800  ·  과일 타르트 6,500'])
    // 12/24 눈검사 4층 4번: 직원 자리가 없는 남동 창가에 붙어 있던 '테이크아웃' 표지·메뉴판을 바 남쪽 끝 앞 유리(데크 문 바로 서쪽)로 옮김
-   menu('4F_마당라운지_테이크아웃',34.75,39.862,1.86,1.2,.512,clay,cream,['아메리카노 4,500  ·  라떼 5,000','유자차 5,000  ·  보리차 4,000'],'S')
+   menu('4F_마당라운지_테이크아웃',34.75,39.862,1.86,1.2,.512,clay,cream,['아메리카노 4,500  ·  라테 5,000','유자차 5,000  ·  보리차 4,000'],'S')
    signFace('takeout',36.25,39.835,2.46,1.2,.4,'S',clay,cream,'테이크아웃')
    signFace('main',40,39.834,2.69,2.4,.48,'S',cream,clay,name)
    poster(50.557,52,'E')
