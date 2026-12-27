@@ -1,2 +1,1 @@
-sh tools/vmd_people.sh out 1F:160 8F 9F 10F
-sh tools/vmd_people.sh out 2F 3F 4F 5F 6F 7F
+H=4 TILT=1.45 python3 tools/near_look.py out 10 15F 17F
