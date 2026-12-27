@@ -2051,6 +2051,14 @@ function cinema199(C){
    box(57.4,y,1.801,.744,1.124,.12,'#A23836')
    box(57.017,y,1.827,.012,1.032,.026,glow('#FFE2A0',1.07))
    box(57.4,y,.944,.665,1.033,.177,'#D3AE67')
+   if(globalThis.Dining40){
+    // 밝은 팝콘의 갈라진 세 쪽과 캐러멜 심지. 유리 안에서만 갈색을 섞는다.
+    for(let i=0;i<31;i++){
+     const X=57.165+.105*(i%5),Y=y-.393+Math.floor(i/5)*.142,Z=1.089+.03*sin(i*5.22)
+     for(let j=0;j<3;j++)C.sphere(X+.025*cos(j*2.094+i),Y+.032*sin(j*2.094+i),Z+.033,.043,.05,.042,j===0?'#E9B959':'#FFF1CC',5)
+     C.sphere(X,Y,Z+.046,.019,.021,.018,i%3?'#D9903A':'#975127',5)
+    }
+   }
    cyl(57.4,y,1.51,.22,.209,steel,14)
    cyl(57.4,y,1.716,.028,.082,fin,8)
    for(let i=0;i<31;i++)C.sphere(57.165+.105*(i%5),y-.393+Math.floor(i/5)*.142,1.089+.03*sin(i*5.22),.086,.127,.085,i%3?'#F9E8BA':'#EBC064',6)
@@ -14024,13 +14032,29 @@ function cafe12(C,opts={}){
    })
   }
   // 주문대 위 기구(손님은 동쪽, 직원은 서쪽)
+  // 음식만 공통 버퍼에 담아 배율에 따라 빠지거나 중복되지 않게 한다.
+  function edible40(level,fn){
+   if(!globalThis.Dining40)return detail(level,fn)
+   if(level===2)fn()
+  }
   function case26(x,y,w,kind){ // 유리 진열장: 받침·선반·뒤 미닫이, 안에 빵 또는 케이크
    at(x,y,half,()=>{
     box(0,0,1.02,w,.44,.05,TIN26);box(0,0,1.355,w,.44,.022,TIN26);box(0,0,1.205,w-.03,.3,.012,'#E6EEEE');panel(0,-.215,1.36,w-.03,0,.012,honey,0,1)
     for(const a of [-1,1])for(const b of [-1,1])box(a*(w/2-.01),b*.21,1.07,.02,.02,.29,brass)
     clear26(0,-.215,1.07,w-.03,.01,.285);for(const a of [-1,1])clear26(a*(w/2-.008),0,1.07,.01,.41,.285)
     for(let r=0;r<2;r++)for(let i=0;i<Math.floor(w/.15);i++){const X=-w/2+.1+i*.15,z=r?1.217:1.07,q=(i+r)%3
-     if(kind==='빵'){if(q===0){orb(X,-.04,z+.04,.05,'#D69A50',0,8)}else if(q===1){box(X,-.04,z,.09,.07,.035,'#C98238');box(X,-.04,z+.035,.075,.055,.02,'#E5B56C')}else for(let m=-2;m<=2;m++)orb(X+m*.02,-.04+m*m*.005,z+.03,.032-.004*Math.abs(m),'#DFA052',0,6)}
+     if(globalThis.Dining40&&kind==='빵'){
+      // 화이트 초콜릿, 크랜베리, 곡물 스콘. 선반 안에 머물고 옆 칸과 2cm 이상 띄움.
+      const Y=-.04
+      turned(X,Y,z,.061,.004,'#F6E6BD',10)
+      turned(X,Y,z+.004,.049,.023,'#AB5D2C',9,.054)
+      turned(X,Y,z+.027,.052,.009,'#F4C77F',9,.049)
+      turned(X,Y,z+.036,.051,.022,['#CE8239','#CD9856','#BC6830'][q],9,.044)
+      for(let m=0;m<7;m++){
+       const a=TAU*m/7,R=m%2?.035:.022
+       orb(X+R*cos(a),Y+R*sin(a),z+.059,m%2?.006:.008,['#FFDE9A','#803131','#64351B'][q],0,5)
+      }
+     }else if(kind==='빵'){if(q===0){orb(X,-.04,z+.04,.05,'#D69A50',0,8)}else if(q===1){box(X,-.04,z,.09,.07,.035,'#C98238');box(X,-.04,z+.035,.075,.055,.02,'#E5B56C')}else for(let m=-2;m<=2;m++)orb(X+m*.02,-.04+m*m*.005,z+.03,.032-.004*Math.abs(m),'#DFA052',0,6)}
      else{const c=['#F2B8BE','#C3D6A6','#F6EEDD'][q];turned(X,-.04,z,.058,.01,'#FFFFFF',12);turned(X,-.04,z+.01,.048,.03,'#F3DDB0',12);turned(X,-.04,z+.04,.048,.03,c,12);orb(X,-.04,z+.082,.018,q===1?'#7F9D4F':'#CF3E45',0,6)}}
    })
   }
@@ -14156,7 +14180,7 @@ function cafe12(C,opts={}){
      box(cx+d*.436,0,1.048,.024,.566,.024,oak,8)
      box(cx,0+d*.269,1.048,.853,.024,.024,oak,8)
     }
-    detail(2,()=>{
+    edible40(2,()=>{
      for(let k=-1;k<=1;k++)for(let r of [-1,1]){
       let X=cx+k*.261,Y=0+r*.119
       if(j<0){
@@ -14419,7 +14443,7 @@ function cafe12(C,opts={}){
     box(x,49.28,1.119,.205,.213,.014,c)
     box(x,49.28,1.133,.022,.212,.004,gold)
     C.text(name,x,49.173,h+1.075,.151,.052,'S',trim,c)
-    detail(2,()=>{for(let q=0;q<3;q++){
+    edible40(2,()=>{for(let q=0;q<3;q++){
      const X=x+(q-1)*.083
      for(let layer=0;layer<3;layer++)turned(X,49.63,1.023+.015*layer,.039,.015,layer===1?white:c,8)
     }})
@@ -14438,8 +14462,8 @@ function cafe12(C,opts={}){
      panel(X,rowY-.099,1.062+j*.118,w-.068,0,.019,gold)
      for(let k=0;k<6;k++){
       const x=a+(k+.5)*w/6,y=rowY,z=1.094+j*.118
-     detail(0,()=>turned(x,y,z,.082,.125,[rose,pist,ivory][(j+k)%3],6))
-     detail(2,()=>{
+     edible40(0,()=>turned(x,y,z,.082,.125,[rose,pist,ivory][(j+k)%3],6))
+     edible40(2,()=>{
       turned(x,y,z-.01,.096,.017,'#FAF7F2',12,.105)
       const tint=[rose,pist,ivory][(j+k)%3]
       for(let l=0;l<5;l++)turned(x,y,z+.007+.021*l,.082,.021,l%2?white:tint,12)
@@ -14548,6 +14572,15 @@ function cafe12(C,opts={}){
    rail26(54.74,55.3)
    // 바 위: 얼음판·셰이커·잔·병 = packs/facility26.js terrace(7), 탄산수 꼭지 = 뒤 냉장 작업대. 여기는 치즈 덮개 접시만
    at(35.65,55.53,half,()=>{turned(0,0,1.02,.14,.02,oak,16);box(-.04,.02,1.04,.09,.06,.045,'#F0CF6E');turned(.05,-.03,1.04,.04,.03,'#F6EED6',10);for(let j=0;j<4;j++)orb(-.05+j*.03,-.075,1.055,.014,'#6B3A5A',0,5)
+    if(globalThis.Dining40){
+     for(let i=0;i<4;i++){
+      box(-.082+.022*i,.02,1.085,.003,.06,.001,'#D89E31')
+      turned(-.073+.018*i,i%2?.027:.005,1.085,.004,.001,'#C6832A',6)
+      if(i===0)turned(.05,-.03,1.07,.033,.002,'#EFD398',14)
+      orb(.048+.022*cos(i*1.57),-.03+.022*sin(i*1.57),1.074,.004,'#669343',0,5)
+     }
+     line(-.045,-.059,1.059,.04,-.059,1.062,.003,'#6B793C')
+    }
     clear26(0,0,1.04,.24,.24,.13,.13);turned(0,0,1.17,.02,.03,copper,8)})
    counter(53.75,57.95,3.5,.55,'#7A563C','#A97C52',copper)
    box(36.04,53.95,.23,.046,3.36,.042,copper)

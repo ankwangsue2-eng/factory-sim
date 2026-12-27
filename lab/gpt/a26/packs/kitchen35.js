@@ -928,6 +928,10 @@ function sample(frame,height=1.70,sex='M',show=true){
   const px=lerp(-.169,-.105+.169*k+.04*put,a),py=y+.067+f*(.031+.026*cos(k*PI*10)+.03*sin(PI*put)),pz=z-.069
   // The two boards are separate even when the same employee cleans the sink later.
   box(raw,0,y+.013,z,.40,.025,.188);box(0xd0ab78,-.034,y+.029,z,.267,.008,.155)
+  if(G.Dining40){
+   for(let j=0;j<8;j++)box(j%2?0xa47148:0xc48b5a,-.034,y+.0331,z-.064+.018*j,.259,.0002,.002+j%3*.0005)
+   for(let j of [-1,1])box(steel,-.169,y+.034,z+.06*j,.008,.003,.01)
+  }
   plate(.135,y+.026,z,.076)
   const handle=[px,py,pz]
   box(dark,...handle,.026,.027,.092)
@@ -940,6 +944,10 @@ function sample(frame,height=1.70,sex='M',show=true){
    let h=y+.052+.034*f0+.039*sin(PI*f0)
    box(piece,x,h,d,.031-.004*split,.033,.071-.039*f0,0,.13*split*(i%2?1:-1))
    box(0xfbe7be,x,h+.017,d,.012,.002,.058-.035*f0)
+   if(G.Dining40){
+    box(protein?0xb44434:0x61843a,x-.01,h+.017,d,.004,.002,.055-.031*f0,0,-.06)
+    for(const j of [-1,1])box(protein?0xffcaa6:0xe6d196,x+.006,h+.018,d+j*.008,.013,.001,.002,0,j*.45)
+   }
   }
   // Opaque slide covers the feed and removal during each change of batch.
   box(steel,0,y+.097,z+.203*lid,.394,.012,.183)
@@ -967,14 +975,17 @@ function sample(frame,height=1.70,sex='M',show=true){
   const flame=is('oven','heat')||/밥|찜|찌기/.test(tag)?0xf59f37:0x3ea9ff
   for(let i=0;i<10;i++){
    const b=i*PI/5,ca=cos(b),sa=sin(b)
-   ball(flame,.113*ca,y+.032,z+.113*sa,.018*v,v*(.019+.009*sin(27*u+i)),.017*v)
+   if(!G.Dining40)ball(flame,.113*ca,y+.032,z+.113*sa,.018*v,v*(.019+.009*sin(27*u+i)),.017*v)
    const f=(w*1.87+.41*i)%1,bub=sin(PI*f)*v
    ball(0xdfe5dd,.058*sa+.019*f,y+.166+f*.183,z+.056*ca,.011*bub,.024*bub,.011*bub)
   }
+  if(G.Dining40)G.Dining40.burner(g,y,z,u,v,owner.m.id,tag,is('oven','heat'))
+  else {
   tube(color,0,y+.089,z,.121,.103);tube(steel,0,y+.14,z,.125,.009)
   tube(0xb6723b,0,y+.145,z,.112,.006)
   for(let i=0;i<6;i++)ball(i%2?0x729647:0xf1cf84,.068*sin(i*1.047),y+.15,z+.072*cos(i*1.047),.022,.009,.015)
   bar(dark,[.096,y+.106,z],[.185,y+.124,z-.045],.014)
+  }
   const a0=[-.134+(a?.043*s:0),y+.191+.055*v,z-.073+(a?.04*c:0)]
   const tip=[-.027+(a?.047*s:0),y+.153,z+(a?.05*c:0)]
   bar(wood,a0,tip,.009);ball(wood,...tip,.028,.008,.02)
@@ -1005,11 +1016,12 @@ function sample(frame,height=1.70,sex='M',show=true){
   const D=wide?z+.055:z,h=y+(wide?.137:.019)+.064*v
   const x=0,d=D+(a?.043*sin(w*PI*2)*v:0)
   if(!wide)box(blue,0,y+.009,z,.368,.018,.234)
-  box(0x906441,x,h+.007,d,.324,.014,.178);plate(x,h+.016,d,.088)
+  box(0x906441,x,h+.007,d,.324,.014,.178);if(!G.Dining40)plate(x,h+.016,d,.088)
   const id=owner.m.id,menu=job?.dish||frame.prev?.dish||owner.m.dishes[0].name
   const cafe=['7F-39','7F-40','C','B'].includes(id),tall=cafe?.126:id==='7F-01'?.114:.084
   const service=id==='직원식당',H=h+.062
-  if(/튀김|가라아게|스콘|케이크|티라미수/.test(menu)){
+  if(G.Dining40)dynamics.meal40={id,menu,x,h:h+.014,d}
+  else if(/튀김|가라아게|스콘|케이크|티라미수/.test(menu)){
    const fried=/튀김|가라아게/.test(menu)
    box(0xf7e4bd,0,H-.012,d,.135,.016,.106)
    for(let i=0;i<5;i++)box(fried?0xdd923c:0xb98b59,-.05+i*.025,H+.008,d+.011*sin(i*PI/2),.021,fried?.025:.046,.073,0,fried?.12:0)
@@ -1193,7 +1205,7 @@ function transfer(v,t){
   q=v.post.at(t-v.end)
   const lay=smooth((t-v.done+v.settle)/(v.settle*.60))
   grip=1-smooth((t-v.done+v.settle*.4)/(v.settle*.4))
-  pos=[0,lerp(h,.814,lay),.27+.094*lay]
+  pos=[0,lerp(h,G.Dining40?G.Dining40.top(v.shop)+.028:.814,lay),.27+.094*lay]
  }
  const receiver={pose:q,pins:hands33(pos,grip,.143),grip}
  // Exactly one transform owns the tray, even when both pairs of hands are gripping.
@@ -1277,6 +1289,7 @@ function uniform33(g,pose,height){
 function mount(state,T,scene){
  register()
  const props=G.Supply33.view(T,scene),bodyIds=976000+parseInt(floor)*100
+ const dishes=G.Dining40?.service(T,scene,ground)
  const work=new Map,objects=[],openLast=new Map
  let conflicts=0
  const add=(parts,pos,yaw)=>objects.push({parts,pos,yaw})
@@ -1292,13 +1305,24 @@ function mount(state,T,scene){
  })
  const frameAt=(q,y=ground)=>[q.x,y,q.z]
  function collect(list,visible=()=>true,C){
-  state.sync();work.clear();objects.length=0
+  state.sync();work.clear();objects.length=0;dishes?.begin()
   const t=state.now,actors=new Map(list.map(q=>[q.id,q])),active=new Map,opening=new Map
   for(const {p,parts}of stands)if(visible(...p.a,ground)||visible(...p.b,ground))add(parts,[p.a[0],ground,p.a[1]],p.yaw)
   const done=new Map()
   for(const v of state.links.meets){
    if(t<v.t)continue
-   if(t>=v.leave){done.set(v.path.chair,v);continue}
+   if(t>=v.leave){
+    if(!dishes)done.set(v.path.chair,v)
+    else if(t<v.leave+2.1){
+     const r=actors.get(v.id),p=transfer(v,v.done).plate
+     if(visible(p.x,p.z,ground)||r&&visible(r.x,r.z,ground))dishes.tray(v,t,p,r)
+     if(r&&hypot(r.x-v.path.end[0],r.z-v.path.end[1])<3){
+      const grip=1-smooth((t-v.leave-.8)/1.3)
+      work.set(r.id,{paired:{pose:r,pins:hands33([0,.985,.248],grip,.143),grip},employee:false})
+     }
+    }
+    continue
+   }
    if(t>=v.done-.5)done.delete(v.path.chair)
    const x=transfer(v,t),r=actors.get(v.id)
    if(r&&t<v.done){
@@ -1313,7 +1337,8 @@ function mount(state,T,scene){
     const b=x.plate
     // The pass drawer rises to its stop before the serving hands engage.
     if(t<v.start)b.y-=.188*(1-smooth((t-v.start+1.5)/1.5))
-    add(v.parts||=tray33(v),[b.x,ground+b.y,b.z],b.yaw)
+    if(dishes)dishes.tray(v,t,b,r)
+    else add(v.parts||=tray33(v),[b.x,ground+b.y,b.z],b.yaw)
    }
   }
   for(const v of done.values()){
@@ -1350,7 +1375,7 @@ function mount(state,T,scene){
    if(visible(p.x,p.z,ground)){
     // Off-screen bodies need only the stationary props when the pass itself is visible.
     if(carrying||giver||!visible(q.x,q.z,ground)){
-     fixed||=sample(f,1.70,'M',false);add(fixed.parts,fixed.origin,fixed.yaw)
+     fixed||=sample(f,1.70,'M',false);add(fixed.parts,fixed.origin,fixed.yaw);dishes?.prep(fixed)
     }
    }
    if(!visible(q.x,q.z,ground))continue
@@ -1359,7 +1384,7 @@ function mount(state,T,scene){
    const clash=alive&&list.some(a=>hypot(q.x-a.x,q.z-a.z)<.561)
    if(!alive||clash&&!carrying&&!giver&&!f.job){
     if(clash)conflicts++
-    if(!carrying&&!giver){fixed||=sample(f,1.70,'M',false);add(fixed.parts,fixed.origin,fixed.yaw)}
+    if(!carrying&&!giver){fixed||=sample(f,1.70,'M',false);add(fixed.parts,fixed.origin,fixed.yaw);dishes?.prep(fixed)}
     continue
    }
    const a={id,staff:true,body:'cook',act:q.walk?'walk':'work',walk:!!q.walk,x:q.x,z:q.z,yaw:q.yaw,kitchen33:w.i}
@@ -1398,9 +1423,9 @@ function mount(state,T,scene){
     o=w.idle.o
    }
    G.Motions30.write(batch,j,o.pose,o.origin,o.yaw,a,1,!!o.walk)
-   props.add(o.parts,o.origin,o.yaw)
+   props.add(o.parts,o.origin,o.yaw);dishes?.prep(o)
   }
-  props.end()
+  props.end();dishes?.end()
   for(const mesh of props.root.children)if(!mesh.material.isMeshBasicMaterial){
    const old=mesh.material;mesh.material=new T.MeshBasicMaterial({toneMapped:false});old.dispose()
    const geo=mesh.geometry
@@ -1409,7 +1434,7 @@ function mount(state,T,scene){
    if(geo!==mesh.geometry)geo.dispose()
   }
  }
- const api={collect,draw,root:props.root,dispose:props.dispose,get conflicts(){return conflicts},work,objects}
+ const api={collect,draw,root:props.root,dispose(){dishes?.dispose();props.dispose()},get conflicts(){return conflicts},work,objects}
  return api
 }
 function scene33(s,k,T,scene,list,visible,C){
@@ -3629,6 +3654,10 @@ function sample(frame,height=1.70,sex='M',show=true){
   const px=lerp(-.169,-.105+.169*k+.04*put,a),py=y+.067+f*(.031+.026*cos(k*PI*10)+.03*sin(PI*put)),pz=z-.069
   // The two boards are separate even when the same employee cleans the sink later.
   box(raw,0,y+.013,z,.40,.025,.188);box(0xd0ab78,-.034,y+.029,z,.267,.008,.155)
+  if(G.Dining40){
+   for(let j=0;j<8;j++)box(j%2?0xa47148:0xc48b5a,-.034,y+.0331,z-.064+.018*j,.259,.0002,.002+j%3*.0005)
+   for(let j of [-1,1])box(steel,-.169,y+.034,z+.06*j,.008,.003,.01)
+  }
   plate(.135,y+.026,z,.076)
   const handle=[px,py,pz]
   box(dark,...handle,.026,.027,.092)
@@ -3641,6 +3670,10 @@ function sample(frame,height=1.70,sex='M',show=true){
    let h=y+.052+.034*f0+.039*sin(PI*f0)
    box(piece,x,h,d,.031-.004*split,.033,.071-.039*f0,0,.13*split*(i%2?1:-1))
    box(0xfbe7be,x,h+.017,d,.012,.002,.058-.035*f0)
+   if(G.Dining40){
+    box(protein?0xb44434:0x61843a,x-.01,h+.017,d,.004,.002,.055-.031*f0,0,-.06)
+    for(const j of [-1,1])box(protein?0xffcaa6:0xe6d196,x+.006,h+.018,d+j*.008,.013,.001,.002,0,j*.45)
+   }
   }
   // Opaque slide covers the feed and removal during each change of batch.
   box(steel,0,y+.097,z+.203*lid,.394,.012,.183)
@@ -3668,14 +3701,17 @@ function sample(frame,height=1.70,sex='M',show=true){
   const flame=is('oven','heat')||/밥|찜|찌기/.test(tag)?0xf59f37:0x3ea9ff
   for(let i=0;i<10;i++){
    const b=i*PI/5,ca=cos(b),sa=sin(b)
-   ball(flame,.113*ca,y+.032,z+.113*sa,.018*v,v*(.019+.009*sin(27*u+i)),.017*v)
+   if(!G.Dining40)ball(flame,.113*ca,y+.032,z+.113*sa,.018*v,v*(.019+.009*sin(27*u+i)),.017*v)
    const f=(w*1.87+.41*i)%1,bub=sin(PI*f)*v
    ball(0xdfe5dd,.058*sa+.019*f,y+.166+f*.183,z+.056*ca,.011*bub,.024*bub,.011*bub)
   }
+  if(G.Dining40)G.Dining40.burner(g,y,z,u,v,owner.m.id,tag,is('oven','heat'))
+  else {
   tube(color,0,y+.089,z,.121,.103);tube(steel,0,y+.14,z,.125,.009)
   tube(0xb6723b,0,y+.145,z,.112,.006)
   for(let i=0;i<6;i++)ball(i%2?0x729647:0xf1cf84,.068*sin(i*1.047),y+.15,z+.072*cos(i*1.047),.022,.009,.015)
   bar(dark,[.096,y+.106,z],[.185,y+.124,z-.045],.014)
+  }
   const a0=[-.134+(a?.043*s:0),y+.191+.055*v,z-.073+(a?.04*c:0)]
   const tip=[-.027+(a?.047*s:0),y+.153,z+(a?.05*c:0)]
   bar(wood,a0,tip,.009);ball(wood,...tip,.028,.008,.02)
@@ -3706,11 +3742,12 @@ function sample(frame,height=1.70,sex='M',show=true){
   const D=wide?z+.055:z,h=y+(wide?.137:.019)+.064*v
   const x=0,d=D+(a?.043*sin(w*PI*2)*v:0)
   if(!wide)box(blue,0,y+.009,z,.368,.018,.234)
-  box(0x906441,x,h+.007,d,.324,.014,.178);plate(x,h+.016,d,.088)
+  box(0x906441,x,h+.007,d,.324,.014,.178);if(!G.Dining40)plate(x,h+.016,d,.088)
   const id=owner.m.id,menu=job?.dish||frame.prev?.dish||owner.m.dishes[0].name
   const cafe=['7F-39','7F-40','C','B'].includes(id),tall=cafe?.126:id==='7F-01'?.114:.084
   const service=id==='직원식당',H=h+.062
-  if(/튀김|가라아게|스콘|케이크|티라미수/.test(menu)){
+  if(G.Dining40)dynamics.meal40={id,menu,x,h:h+.014,d}
+  else if(/튀김|가라아게|스콘|케이크|티라미수/.test(menu)){
    const fried=/튀김|가라아게/.test(menu)
    box(0xf7e4bd,0,H-.012,d,.135,.016,.106)
    for(let i=0;i<5;i++)box(fried?0xdd923c:0xb98b59,-.05+i*.025,H+.008,d+.011*sin(i*PI/2),.021,fried?.025:.046,.073,0,fried?.12:0)
@@ -3894,7 +3931,7 @@ function transfer(v,t){
   q=v.post.at(t-v.end)
   const lay=smooth((t-v.done+v.settle)/(v.settle*.60))
   grip=1-smooth((t-v.done+v.settle*.4)/(v.settle*.4))
-  pos=[0,lerp(h,.814,lay),.27+.094*lay]
+  pos=[0,lerp(h,G.Dining40?G.Dining40.top(v.shop)+.028:.814,lay),.27+.094*lay]
  }
  const receiver={pose:q,pins:hands33(pos,grip,.143),grip}
  // Exactly one transform owns the tray, even when both pairs of hands are gripping.
@@ -3978,6 +4015,7 @@ function uniform33(g,pose,height){
 function mount(state,T,scene){
  register()
  const props=G.Supply33.view(T,scene),bodyIds=976000+parseInt(floor)*100
+ const dishes=G.Dining40?.service(T,scene,ground)
  const work=new Map,objects=[],openLast=new Map
  let conflicts=0
  const add=(parts,pos,yaw)=>objects.push({parts,pos,yaw})
@@ -3993,13 +4031,24 @@ function mount(state,T,scene){
  })
  const frameAt=(q,y=ground)=>[q.x,y,q.z]
  function collect(list,visible=()=>true,C){
-  state.sync();work.clear();objects.length=0
+  state.sync();work.clear();objects.length=0;dishes?.begin()
   const t=state.now,actors=new Map(list.map(q=>[q.id,q])),active=new Map,opening=new Map
   for(const {p,parts}of stands)if(visible(...p.a,ground)||visible(...p.b,ground))add(parts,[p.a[0],ground,p.a[1]],p.yaw)
   const done=new Map()
   for(const v of state.links.meets){
    if(t<v.t)continue
-   if(t>=v.leave){done.set(v.path.chair,v);continue}
+   if(t>=v.leave){
+    if(!dishes)done.set(v.path.chair,v)
+    else if(t<v.leave+2.1){
+     const r=actors.get(v.id),p=transfer(v,v.done).plate
+     if(visible(p.x,p.z,ground)||r&&visible(r.x,r.z,ground))dishes.tray(v,t,p,r)
+     if(r&&hypot(r.x-v.path.end[0],r.z-v.path.end[1])<3){
+      const grip=1-smooth((t-v.leave-.8)/1.3)
+      work.set(r.id,{paired:{pose:r,pins:hands33([0,.985,.248],grip,.143),grip},employee:false})
+     }
+    }
+    continue
+   }
    if(t>=v.done-.5)done.delete(v.path.chair)
    const x=transfer(v,t),r=actors.get(v.id)
    if(r&&t<v.done){
@@ -4014,7 +4063,8 @@ function mount(state,T,scene){
     const b=x.plate
     // The pass drawer rises to its stop before the serving hands engage.
     if(t<v.start)b.y-=.188*(1-smooth((t-v.start+1.5)/1.5))
-    add(v.parts||=tray33(v),[b.x,ground+b.y,b.z],b.yaw)
+    if(dishes)dishes.tray(v,t,b,r)
+    else add(v.parts||=tray33(v),[b.x,ground+b.y,b.z],b.yaw)
    }
   }
   for(const v of done.values()){
@@ -4051,7 +4101,7 @@ function mount(state,T,scene){
    if(visible(p.x,p.z,ground)){
     // Off-screen bodies need only the stationary props when the pass itself is visible.
     if(carrying||giver||!visible(q.x,q.z,ground)){
-     fixed||=sample(f,1.70,'M',false);add(fixed.parts,fixed.origin,fixed.yaw)
+     fixed||=sample(f,1.70,'M',false);add(fixed.parts,fixed.origin,fixed.yaw);dishes?.prep(fixed)
     }
    }
    if(!visible(q.x,q.z,ground))continue
@@ -4060,7 +4110,7 @@ function mount(state,T,scene){
    const clash=alive&&list.some(a=>hypot(q.x-a.x,q.z-a.z)<.561)
    if(!alive||clash&&!carrying&&!giver&&!f.job){
     if(clash)conflicts++
-    if(!carrying&&!giver){fixed||=sample(f,1.70,'M',false);add(fixed.parts,fixed.origin,fixed.yaw)}
+    if(!carrying&&!giver){fixed||=sample(f,1.70,'M',false);add(fixed.parts,fixed.origin,fixed.yaw);dishes?.prep(fixed)}
     continue
    }
    const a={id,staff:true,body:'cook',act:q.walk?'walk':'work',walk:!!q.walk,x:q.x,z:q.z,yaw:q.yaw,kitchen33:w.i}
@@ -4099,9 +4149,9 @@ function mount(state,T,scene){
     o=w.idle.o
    }
    G.Motions30.write(batch,j,o.pose,o.origin,o.yaw,a,1,!!o.walk)
-   props.add(o.parts,o.origin,o.yaw)
+   props.add(o.parts,o.origin,o.yaw);dishes?.prep(o)
   }
-  props.end()
+  props.end();dishes?.end()
   for(const mesh of props.root.children)if(!mesh.material.isMeshBasicMaterial){
    const old=mesh.material;mesh.material=new T.MeshBasicMaterial({toneMapped:false});old.dispose()
    const geo=mesh.geometry
@@ -4110,7 +4160,7 @@ function mount(state,T,scene){
    if(geo!==mesh.geometry)geo.dispose()
   }
  }
- const api={collect,draw,root:props.root,dispose:props.dispose,get conflicts(){return conflicts},work,objects}
+ const api={collect,draw,root:props.root,dispose(){dishes?.dispose();props.dispose()},get conflicts(){return conflicts},work,objects}
  return api
 }
 function scene33(s,k,T,scene,list,visible,C){

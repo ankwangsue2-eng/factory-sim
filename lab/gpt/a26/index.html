@@ -3350,7 +3350,7 @@ async function loadExterior(){
   return {ready:img.decode(),lookup,floor,print}
  })()
  await Loader18.load('mannequin26').catch(e=>console.warn('[mannequin26] original displays',e))
- await Promise.all([plate11.ready,Loader18.run(direct?'발렛':'외부',['grounds','building','plaza','commons','people',...(streetOn26?['facility27','facility28']:[])])])
+ await Promise.all([plate11.ready,Loader18.run(direct?'발렛':'외부',['grounds','building','plaza','commons','people',...(/[?&]food40=0(?:&|$)/.test(location.search)?[]:['dining40']),...(streetOn26?['facility27','facility28']:[])])])
  if(streetOn26&&(!direct||window.Audit38)){
   // 전체 정밀도에서는 시계·거리·실내 배역이 같은 옷장과 얼굴표를 사용한다.
   if(!direct&&window.ANS_HIGH35&&new URLSearchParams(location.search).get('faces38')!=='0'){
