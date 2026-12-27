@@ -1,0 +1,1 @@
+{"all": 44, "fix": 1, "spots": [{"x": 307, "z": -34, "why": "정한 곳: 발렛 접수대", "n": 0, "states": []}, {"x": 279, "z": -24, "why": "정한 곳: 서쪽 로비", "n": 0, "states": []}, {"x": 270, "z": -20.1, "why": "줄 waitPair", "n": 4, "states": ["waitPair", "meet", "stroll", "partyWalk"]}]}
