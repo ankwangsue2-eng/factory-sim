@@ -1,2 +1,2 @@
-python3 tools/twice_who.py 2F 3F 1F 밖
-KEEP=1 python3 tools/dark_day.py out 7F 1F 3F 12F B1 9F 5F 13F
+python3 tools/twice_who.py 밖 1F 3F; python3 tools/pose_look.py out '{"1F":{"회전문_비스듬":[300,3,30,0.5,0.95,12],"회전문_위":[300,3,30,0,1.4,10]},"밖":{"회전문_밖":[300,3,30,0.3,0.8,14],"회전문_밖멀리":[300,3,34,0,0.6,40]}}'
+python3 tools/pose_look.py out '{"16F":{"바":[320.4,1,-43,0.5,0.95,12],"바_전체":[325,1,-43,0,1.0,30]}}'; MIN=960 python3 tools/pose_look.py out '{"7F":{"식당16시":[330,1,10,0,1.0,46]}}'; KEEP=1 python3 tools/dark_day.py out 16F 8F 12F 2F
