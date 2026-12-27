@@ -57,6 +57,36 @@ const clothes=[
  0x97ad92,0xe2c8a2,0x263a47,0x7c4743,0xecd8b8,0x264943,0xf4eada,0x563f34,
  0xf0bea0,0xe1ab88,0xc78a66,0xf4c5a6,0xd09270,0x9e684b,0xf1b48e,0xb77b5a,
  0x2c201e,0x45302a,0x211e22,0x332323,0x694437,0x362d2a,0x463531,0x292529]
+// 사람 물체의 꼴을 하나로(12/27): 속성이 사람마다 다른 차례로 붙으면 브라우저가 사람마다 다른 꼴로 보아 사람 계산이 모두 느린 길로 감(7층에서 98가지).
+// 태어날 때 모든 이름을 같은 차례로 비워 둠. 새 속성을 많이 쓰게 되면 여기에 이름을 더함(검사 tools/actor_shape.py). 값은 전과 똑같이 undefined 에서 시작함
+function Actor46(){
+ this.id=this.todo=this.role=this.shop=this.station=this.pose=this.blend=this.state=this.due=this.side=this.target=this.goal=this.task=this.seatH=this.look=undefined
+ this.stature=this.build=this.stride=this.swing=this.speed=this.phase=this.seed=this.lift=this.sway=this.bob=this.lean=this.elbow=this.span=this.asym=this.sat9=undefined
+ this.hand10=this.rising9=this.floor=this.f=this.ra=this.pa=this.a=this.rx=this.px=this.x=this.ry=this.py=this.y=this.born=this.chair=this.exitChair=this.foot=undefined
+ this.four=this.lock=this.pull4=this.motion4=this.actor4=this.blocked=this.frozen=this.walk=this.bin=this.park=this.tray=this.field=this.since=this.fold5=undefined
+ this.free5=this.left6=this.lift5=this.exit5=this.back5=this.sit4=this.speech6=this.mouth6=this.look6=this.offer5=this.turn5=this.handover=this.prevChair=undefined
+ this.stamp=this.seen6=this.rackWatch36=this.lx9=this.ly9=this.wqx=this.wqz=this.xs6=this.waitPose6=this.draw=this.act=this.best=this.via=this.tryAt=this.depart=undefined
+ this.door9=this.wait9w=this.pivotX=this.pivotY=this.jam=this.yielding=this.edge29=this.wx=this.wz=this.detour31=this.slot=this.face6=this.lane6=this.reach6=undefined
+ this.trip=this.lift6=this.carry6=this.xk6=this.hold6=this.hasBag=this.at7=this.body6=this.tier6=this.screenHeight=this.stride6=this.c6=this.k6=this.y6=undefined
+ this.z6=this.t7=this.u7=this.g6=this.f6=this.hand6=this.t6=this.row6=this.wear6=this.work7=this.mat6=this.paint6=this.identity36=this.person34=this.look34=undefined
+ this.party36=this.tier=this.tile38=this.sex17=this.focus29=this.chest38=this.stall37=this.wait9=this.gesture=this.act7=this.skin=this.avoid29=this.evade29=undefined
+ this.idle29=this.intent29=this.jam29=this.look29=this.need29=this.ox29=this.oy29=this.party29=this.partyIndex29=this.path29=this.travel29=this.way29=this.yawAt29=undefined
+ this.yaw29=this.cold29=this.coldStep31=this.aisle42=this.ate=this.scenePlan=this.land6=this.bend29=this.play6=this.contact37=this.attention=this.bearing=undefined
+ this.record=this.homeBody38=this.stroll40=this.lastShop36=this.staff38=this.touch7=this.hand7=this.own7=this.body26=this.bow38=this.crew=this.down26=this.dressId38=undefined
+ this.r0=this.trip33=this.post37=this.chain=this.s=this.moment17=this.got26=this.wait7=this.seat39=this.carKey39=this.assistant=this.follows=this.kind6=undefined
+ this.night36=this.food8=this.last8q=this.wcExpiry33=this.wcNeed33=this.cue29=this.pair=this.act26=this.bag26=this.car26=this.hold26=this.k26=this.mode26=undefined
+ this.momB2=this.pad38=this.pid41=this.q26=this.u0=this.u1=this.v26=this.was26=this.freeAt9=this.hold9=this.seat9=this.slide9=this.locale36=this.pass9=this.pass9t=undefined
+ this.tour36=this.place41=this.preseated=this.ride41=this.sat6=this.skip36=this.stay9=this.fam6=this.work6=this.helmet26=this.momPose41=this.off26=this.play41=undefined
+ this.job38=this.wc33=this.propB2=this.back9=this.drift40=this.jam9=this.kid6=this.lost9=this.slot9=this.board36=this.nod35=this.buys6=this.g7=this.grip7=undefined
+ this.new6=this.store36=this.wait9t=this.mealWrists36=this.bow36=this.v36=this.coldGoal31=this.coldSeat31=this.round37=this.still40=this.phaseJob=this.assets=undefined
+ this.clean33=this.frame39=this.duty36=this.dutyAt36=this.flee=this.plan9=this.returning=this.way=this.after6=this.cane36=this.palm7=this.senior37=this.washroom36=undefined
+ this.center6Id=this.gave29=this.master=this.phone7=this.profile6=this.waitingFor42=this.escape29=this.o35=this.wheel36=this.wheelchair=this.bed36=this.home7=undefined
+ this.pram6=this.route7=this.wand=this.job=this.heldB2=this.lastB2=this.put26=this.toolB2=this.turn9=this.away7=this.both5=this.cup6=this.door7=this.flee7=undefined
+ this.give6=this.hand8=this.hand9=this.hands7=this.job7=this.mach7=this.parcel5=this.rack=this.rackAt36=this.release5=this.ride6=this.sale7=this.serve26=undefined
+ this.serve43=this.sex33=this.since7=this.slide7=this.ticket=this.transit=this.uniform38=this.way7=this.wayAt=undefined
+ this.host6=this.gave6=this.security37=this.watch37=this.desk36=this.errand36=this.origin38=this.origin37=this.name36=this.seat65=this.toolK=this.hold7=this.tray8=this.tool6=this.lodT=this.staffPlaces37=this.wc38=this.meal6=this.chair6=this.coat6=this.asked6=this.askT=this.party=this.hall=this.stash34=this.post41=this.lastFit35=undefined
+}
+const actor46=o=>globalThis.ANS_SHAPE46===false?o:Object.assign(new Actor46,o)
 function dress(a,role,shop,rng){
  const uni=role!=='guest',sid=shop==='C'?0:shop==='B'?1:2
  a.look=[uni?[24,30,28][sid]:~~(rng()*16),uni?[23,19,16][sid]:16+~~(rng()*8),
