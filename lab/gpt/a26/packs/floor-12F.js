@@ -19,6 +19,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
  }
  function build(C,{data,h,f,box,headroom}){
  const T=win.THREE,p=data.unit12,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
+ const eye40H=!/[?&]eye40H=0(?:&|$)/.test(win.location?.search||'');
  const root=new T.Group();root.name='12F · v3.1 · 하늘 미술관';root.position.y=h;C.scene.add(root);
  const U=C.unit12={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{}},bounds:{},draw:[]},log=U.report;
  const tiles={"D13": [5, 5, 125, 375], "G09": [5, 390, 219, 512], "M05": [140, 5, 310, 310], "M24": [5, 912, 310, 310], "M19": [234, 325, 310, 310], "M18": [460, 5, 310, 310], "M17": [5, 1232, 310, 310], "M15": [5, 1552, 310, 310], "M12": [780, 5, 310, 310], "M11": [1100, 5, 310, 310], "M10": [1420, 5, 310, 310], "M08": [325, 645, 310, 310], "M07": [554, 325, 310, 310], "M21": [325, 965, 310, 310], "S01": [325, 1285, 512, 256], "S26": [1740, 5, 300, 150], "S23": [1740, 165, 300, 150], "S22": [5, 1872, 300, 150], "S21": [315, 1872, 300, 150], "S20": [325, 1551, 300, 100]};
@@ -1346,6 +1347,19 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
     board(hangWords(i,r,t),0,t*(d/2+.001),Z+.236,w-.084,.232,ivory,navy,t===1?0:PI,true)
    }mark('rig');return
   }
+  if(eye40H&&(i===161||i===163||i===164||i===200||i===201)){
+   // 출입구가 좁아도 발권 위치와 11층 환승 안내를 빼지 않는다.
+   const arch=i===163||i===164;
+   const lines=i===161?['작은 전시실 2','붓질과 색채','안에서 발권']:
+    arch?['빛 전시실 '+(i===163?'서':'동'),i===163?'꽃과 과일':'꽃과 정물','안에서 발권']:
+    ['맞은편 전시실','11층 다리로','승강기 이용'];
+   const W=w-.012,V=arch?.049:.08-d/2,Z=.50;
+   if(arch)b(0,.008,1.36,W-.021,.082,.48,bronze);
+   b(0,V+.009,1.60-Z/2,W,.018,Z,navy);
+   b(0,V+.019,1.816,W-.036,.002,.009,brass);
+   lines.forEach((s,k)=>board(s,0,V+.019,1.724-.137*k,W-.032,k===2?.102:.123,k===1?'#f4d7a1':ivory,navy));
+   return
+  }
   const lines=plaque(i,r),t=lines.length===3?.485:.36;
   const depth=d/2+.010;
   b(0,.017,1.60-t/2,w,depth*2,t,navy);b(0,depth+.017,1.60-t/2+.01,w-.018,.004,.012,brass);
@@ -1672,6 +1686,25 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
    pencils(-.542,-.154,.763,alloy,4)
   }else if(i===185||i===186){
    const west=i===185;
+   if(eye40H){
+    // 책 사이의 빈칸에 안내를 놓고 양 끝에 독서등을 둔다. 책과 의자의 좌표는 유지.
+    const level=detail,v=-.074,u=west?.267:.117,base=west?walnut:navy;
+    detail=0;
+    b(u,v,.74,.148,.114,.013,brass);
+    b(u,v,.753,.026,.019,.076,brass);
+    b(u,v,.829,.433,.019,.201,base);
+    board('도록 열람',u,v-.011,.976,.409,.085,ivory,base,PI);
+    board('열람 후 제자리에',u,v-.011,.884,.409,.077,'#f5d49b',base,PI);
+    for(const s of [-1,1]){
+     const x=s*1.181;
+     b(x,v,.74,.126,.086,.016,base);
+     b(x,v,.756,.023,.023,.333,brass);
+     b(x-s*.109,v,1.089,.243,.025,.021,brass);
+     b(x-s*.219,v,1.11,.29,.115,.044,base);
+     b(x-s*.298,v,1.106,.11,.082,.004,'#ffe6a8')
+    }
+    detail=level
+   }
    accent(0,0,.665,w-.013,d-.013,.029,west?walnut:bronze,west?21:22);
    if(west){
     folio(-.147,-.01,.74,.609,.393,i);
