@@ -367,7 +367,7 @@ window.StreetFoot=(()=>{
   // 지하층 보기(B1~B5): 땅을 걷어 낸 자리(지하 판 둘레 = index.html FV.rect) 위의 거리 사람은 안 그림. 큰길 보도·건널목 사람과 1층·바깥 보기는 그대로.
   const pit26=[240.5,-93.9,376.8,73],under26={fr:null,intersectsSphere(s){const c=s.center;return !(c.x>pit26[0]&&c.x<pit26[2]&&c.z>pit26[1]&&c.z<pit26[3])&&this.fr.intersectsSphere(s)}}
   // 건물 G4. 지각할 뻔한 직원 셋(09:26·09:38·09:49). 동쪽 주차장 앞 통로를 곧게 뛰어 동쪽 직원 출입구로 들어감.
-  // 길 = yard39.js approach 의 직원 길. 빠르기는 '보통'(1초 = 0.3분)에서 2.5 m/s, 모퉁이는 반지름 1.2 m 로 돎.
+  // 길 = yard39.js approach 의 직원 길. 빠르기는 '보통'(1초 = 0.3분)에서 1.95 m/s(발이 따라오는 가장 빠른 걸음, 정문 달리기와 같음), 모퉁이는 반지름 1.2 m 로 돎.
   const lates=[],lateAt=[566,578,589]
   function latePath(d){
    const x=344.38,z=37.57,q=43.87,r=1.2,arc=r*PI/2 // 북으로 43.87 m → 왼쪽으로 돎 → 서쪽 문 안까지 8.88 m
@@ -380,11 +380,11 @@ window.StreetFoot=(()=>{
    const m=window.MomBLD&&window.Day33?.minute
    if(!(m>=lateAt[0]&&m<600))return
    for(let i=0;i<3;i++){
-    const d=(m-lateAt[i])/.3*2.5,q=d>=0&&latePath(d)
+    const d=(m-lateAt[i])/.3*1.95,q=d>=0&&latePath(d)
     if(!q||actors.length>=cap)continue
     sphere.center.set(q[0],1.1,q[1]);if(!fr.intersectsSphere(sphere))continue
     let a=lates[i]
-    if(!a){a=lates[i]=people.make(927020+i,skins[(5+i*7)%skins.length]);a.carry6=null;a.hasBag=false;a.speed=2.45}
+    if(!a){a=lates[i]=people.make(927020+i,skins[(5+i*7)%skins.length]);a.carry6=null;a.hasBag=false;a.speed=1.95}
     a.tier6=0;a.screenHeight=px*a.stature
     if(a.movedBLD!==sim.frame){people.move(a,q[0],.29,q[1],q[2],dt||1/30,sim.time,true);a.movedBLD=sim.frame}
     actors.push(a)

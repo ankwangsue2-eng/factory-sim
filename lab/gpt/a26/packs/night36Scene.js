@@ -219,8 +219,6 @@ function crewBLD(props,a,batch,j,q,h){
  const g=G.Supply33.shapes(),[x,y,z]=o.hands.R.contact
  if(q.sceneBLD==='esc'){
   // 열쇠 상자(발판 옆 기둥)와 열쇠. 불은 10:20 에 빨강에서 초록으로
-  const [X,Y,Z]=[-.10,.86,.475]
-  g.box(ink,X,Y,Z,.10,.15,.05);g.bar(metal,[X,0,Z+.01],[X,Y,Z+.01],.018);g.box(u>.31?0x78ffbb:0xe05a45,X,Y+.045,Z-.027,.05,.018,.005)
   g.bar(metal,[x,y,z+.012],[x,y,z+.05],.006);g.box(0xe8b652,x,y,z+.006,.028,.036,.007)
  }else if(q.sceneBLD==='scare'){
   const [X,Y,Z]=u>.6?[-.19,.93,-.02]:[x,y,z]
@@ -265,6 +263,11 @@ function view(A,T,bodies){
    for(let j=0;j<draw.length;j++){
      const a=draw[j],q=a.trip33
      if(q?.deskBLD){deskBLD(props,a,batch,j,m,h);continue}
+     if(q?.poleBLD){ // 켜기 열쇠함: 직원이 걸어오는 동안부터 돌아갈 때까지 줄 옆에 서 있음
+      const g=shapes(),[x,z,r]=q.poleBLD
+      g.box(ink,-.10,.86,.45,.10,.15,.05);g.bar(metal,[-.10,0,.46],[-.10,.86,.46],.018);g.box(ink,-.10,.012,.46,.2,.024,.2);g.box(m>=620?0x78ffbb:0xe05a45,-.10,.905,.423,.05,.018,.005)
+      if(visible(x,z))props.add(g.list,[x,h,z],r)
+     }
      if(q?.sceneBLD){crewBLD(props,a,batch,j,q,h);continue}
      if(!q?.night36||!q.c||['식사','휴게','근무'].includes(q.c))continue
      const pos=[q.x,h+(q.lift||0),q.z],sex=G.STAFF6_DATA?.models?.[a.body6]?.sex||'M'

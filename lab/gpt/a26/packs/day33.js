@@ -222,7 +222,7 @@ if(G.MomBLD){
    const from=ev.reduce((a,b)=>Math.hypot(b[0]-p[0],b[1]-p[1])<Math.hypot(a[0]-p[0],a[1]-p[1])?b:a)
    const w=way('켜기'+k,k,[from[0],from[1]],p);if(!w)return
    const q=trip(w,p[2],m,618.4,623.6)
-   if(!q.home)list.push({id:927200+parseInt(k),staff:true,body:'tech',act:'work',x:q.x,z:q.z,yaw:q.yaw,walk:q.walk,sceneBLD:q.u==null?null:'esc',uBLD:q.u})
+   if(!q.home)list.push({id:927200+parseInt(k),staff:true,body:'tech',act:'work',x:q.x,z:q.z,yaw:q.yaw,walk:q.walk,sceneBLD:q.u==null?null:'esc',uBLD:q.u,poleBLD:p})
   }
  }
  // G43 저녁(17:00~19:30) 손님 물결. 위층은 볼일이 끝난 손님이 2초에 한 명꼴로 더 나서고 내려가는 에스컬레이터를 먼저 고름,

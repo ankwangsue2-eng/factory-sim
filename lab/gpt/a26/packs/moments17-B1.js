@@ -557,7 +557,7 @@ function tillSeats(T,scene,batch,F){
  const update=batch.update,dispose=batch.dispose,seats=new Map(),DOWN=3.1,smooth=u=>(u=min(1,max(0,u)),u*u*(3-2*u))
  for(const c of F?.counters||[]){
   if(!(c.lane>=0)||!c.staff)continue
-  const q=(G.PEOPLE_FLOOR?.B1?.D.chairs||[]).find(q=>q[6]===.6&&abs(q[0]-c.staff[0])<.12&&abs(q[1]-c.staff[1]-.81)<.05)
+  const q=(G.PEOPLE_FLOOR?.B1?.D.chairs||[]).find(q=>q[7]===.6&&abs(q[0]-c.staff[0])<.12&&abs(q[1]-c.staff[1]-.81)<.05)
   if(q)seats.set(String(c.id),{q,p:0,idle:0,b:null})
  }
  if(!seats.size)return
@@ -581,7 +581,7 @@ function tillSeats(T,scene,batch,F){
    b.x=b.px=b.rx=x+(X-x)*smooth((u-.5)/1.6);b.y=b.py=b.ry=z+(Z-z)*(step+slide)/.81
    b.a=b.pa=b.ra=yaw+wrap(a.ra-away)*smooth((u-2.35)/.7)
    b.sit4=sit;b.seatH=.6;b.lift6=a.lift6;b.state='duty';b.pose=10;b.goal=b.target=b.slot=null;b.tier=a.tier;b.tier6=a.tier6;b.screenHeight=a.screenHeight
-   b.walk=u>.5&&u<1.45?1:0;b.speed=b.walk*.5;b.phase=((a.seed||0)%1+9-step/1.2)%1
+   b.walk=u>.5&&u<1.45?1:0;b.speed=b.walk*.5;b.stride=(a.stride||1.3)*.42;b.phase=((a.seed||0)%1+9-step/.6)%1
    if(out===list)out=list.slice()
    out[i]=b
   }
