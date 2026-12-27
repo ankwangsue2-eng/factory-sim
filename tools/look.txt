@@ -1,3 +1,2 @@
-python3 tools/open_seq.py 1F 7F 9F 5F B1
-python3 tools/open_seq.py 17F 13F 4F 3F 2F
-python3 tools/people_on.py 6F 8F 12F 15F 16F B2
+python3 tools/tri_names.py out 1F 2F 3F 5F
+python3 tools/tri_names.py out 6F 8F 9F 10F
