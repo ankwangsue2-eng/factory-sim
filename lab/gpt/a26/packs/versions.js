@@ -431,7 +431,7 @@ globalThis.PACKV={
 "people-upper.js":"8a308c59",
 "people.js":"851806c2",
 "people40.js":"a6636bc9",
-"people6.js":"282c9925",
+"people6.js":"83f63396",
 "plates11.webp":"780f7cfa",
 "plaza.js":"b7be9fad",
 "r19-1F-0.js":"3254d288",
