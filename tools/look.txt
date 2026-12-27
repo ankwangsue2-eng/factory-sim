@@ -1,3 +1,2 @@
-python3 tools/fine_look.py out 17F 16F 10F
-SETTLE=1 python3 tools/tri_names.py out 10F 14F 16F 17F
-python3 tools/fine_who.py out 16F:넓게 17F:넓게
+python3 tools/fine_look.py out 11F 12F 13F
+python3 tools/fine_look.py out 14F 15F 16F
