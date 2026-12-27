@@ -1,0 +1,714 @@
+{
+ "3F": {
+  "people": 359,
+  "frames": 4,
+  "status": {
+   "tri": 5513627,
+   "calls": 165
+  },
+  "sum": 6148382,
+  "draws": 358,
+  "geo": 332,
+  "tex": 116,
+  "rows": [
+   [
+    "AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]",
+    3775297,
+    143
+   ],
+   [
+    "AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]",
+    582153,
+    2
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > Wide · 3F · individual merch [ShaderMaterial]",
+    527866,
+    1
+   ],
+   [
+    "cars26.still [cars26]",
+    325336,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > Mannequin26 / 3F > 옷장 35 · 3F [MeshBasicMaterial]",
+    167079,
+    1
+   ],
+   [
+    "AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]",
+    116746,
+    1
+   ],
+   [
+    "R11 solid [MeshStandardMaterial]",
+    92386,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > v2.1 · fittings [ShaderMaterial]",
+    79634,
+    1
+   ],
+   [
+    "AN’S · exterior > vc [MeshLambertMaterial]",
+    70446,
+    1
+   ],
+   [
+    "AN’S • 손에 든 것 [ShaderMaterial]",
+    65536,
+    3
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 3F · 곡선 가구 [3F · 곡선 가구]",
+    40326,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 3F · cabinetry · instances [3F · laminated finishes ×3752]",
+    37520,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 시설 장비 3F > 시설 장비 3F · 기구 [ShaderMaterial]",
+    22922,
+    1
+   ],
+   [
+    "high [MeshPhongMaterial ×96]",
+    20160,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]",
+    16526,
+    1
+   ],
+   [
+    "high [MeshPhongMaterial ×56]",
+    13888,
+    1
+   ],
+   [
+    "dept_yard > yard.structure [MeshLambertMaterial]",
+    13056,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 3F · finish [3F · finish]",
+    10430,
+    1
+   ],
+   [
+    "Planting flowers [MeshLambertMaterial ×56]",
+    10080,
+    1
+   ],
+   [
+    "slice > 업무 설비 · 3F > Wide · Workstations 3F [ShaderMaterial]",
+    9508,
+    1
+   ],
+   [
+    "AN’S · exterior > box [MeshPhongMaterial]",
+    9464,
+    1
+   ],
+   [
+    "road/street furniture [MeshPhongMaterial]",
+    9120,
+    1
+   ],
+   [
+    "(이름 없음) [MeshLambertMaterial ×12]",
+    8160,
+    2
+   ],
+   [
+    "Planting upright [MeshLambertMaterial ×5]",
+    8030,
+    1
+   ],
+   [
+    "slice > 유도등 26 · 3F [MeshBasicMaterial]",
+    7164,
+    1
+   ],
+   [
+    "Planting broad [MeshLambertMaterial ×4]",
+    6424,
+    1
+   ],
+   [
+    "Planting spreading [MeshLambertMaterial ×4]",
+    6424,
+    1
+   ],
+   [
+    "Restroom33 3F > Restroom33 묶음 원통 [MeshBasicMaterial ×80]",
+    5760,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 3F · 곡선 가구 유리·그늘 [3F · 곡선 가구 유리·그늘]",
+    4536,
+    2
+   ],
+   [
+    "EV · ESC 3F > EV · car and shaft / ESC · c [MeshLambertMaterial ×736]",
+    4416,
+    1
+   ],
+   [
+    "AN’S • retail 3F > AN’s · 금속 글자 옆면 [MeshStandardMaterial]",
+    4220,
+    1
+   ],
+   [
+    "R11 glass26 [GLASS26]",
+    3752,
+    2
+   ],
+   [
+    "S34 · 가로 화단과 꽃잎 [MeshLambertMaterial]",
+    3732,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > v2.1 · shell [ShaderMaterial]",
+    3480,
+    1
+   ],
+   [
+    "Restroom33 3F > Restroom33 묶음 상자 [MeshBasicMaterial ×272]",
+    3264,
+    1
+   ],
+   [
+    "AN’S · exterior > steel [MeshPhongMaterial]",
+    3216,
+    1
+   ],
+   [
+    "main > Coupled escalators · main [MeshLambertMaterial]",
+    3216,
+    1
+   ],
+   [
+    "AN’S · exterior > out [MeshPhongMaterial]",
+    2938,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 3F · glass [3F · glass]",
+    2786,
+    1
+   ],
+   [
+    "수동 휠체어 [MeshStandardMaterial]",
+    2712,
+    36
+   ],
+   [
+    "EV · ESC 3F > EV · car and shaft / ESC · c [MeshLambertMaterial ×427]",
+    2562,
+    1
+   ],
+   [
+    "Planting shrub [MeshLambertMaterial ×26]",
+    2392,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > v2.1 · hinges [ShaderMaterial]",
+    2384,
+    1
+   ],
+   [
+    "main > Coupled escalators · main > ESC-20 · 고정판 [MeshLambertMaterial]",
+    2352,
+    1
+   ],
+   [
+    "road/out40 / glazing [MeshPhongMaterial]",
+    2280,
+    2
+   ],
+   [
+    "slice > R20 · 바깥벽 채움 [MeshLambertMaterial]",
+    1766,
+    1
+   ],
+   [
+    "R11 tex1e42be4e-62be-49b3-b7 [MeshBasicMaterial]",
+    1714,
+    2
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · soli [MeshBasicMaterial]",
+    1696,
+    1
+   ],
+   [
+    "dept_yard > yard.paving [MeshLambertMaterial]",
+    1542,
+    1
+   ],
+   [
+    "EV · ESC 3F > EV · car and shaft / ESC · c [MeshLambertMaterial ×232]",
+    1392,
+    1
+   ],
+   [
+    "main > House lighting 1 [MeshBasicMaterial]",
+    1352,
+    2
+   ],
+   [
+    "slice > AN’S 3F · 상업층 바닥·빛 지도 [MeshStandardMaterial]",
+    1325,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > v2.1 · glazing & contact [ShaderMaterial]",
+    1254,
+    1
+   ],
+   [
+    "dept_yard > yard.paint [MeshLambertMaterial]",
+    1249,
+    1
+   ],
+   [
+    "high > House lighting 4 [MeshBasicMaterial]",
+    1248,
+    2
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 겹 커튼 · 3F / 0 [MeshBasicMaterial]",
+    1120,
+    2
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 겹 커튼 · 3F / 6 [MeshBasicMaterial]",
+    1120,
+    2
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 겹 커튼 · 3F / 9 [MeshBasicMaterial]",
+    1120,
+    2
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 겹 커튼 · 3F / 12 [MeshBasicMaterial]",
+    1120,
+    2
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 겹 커튼 · 3F / 16 [MeshBasicMaterial]",
+    1120,
+    2
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 겹 커튼 · 3F / 18 [MeshBasicMaterial]",
+    1120,
+    2
+   ],
+   [
+    "R11 lamp [MeshBasicMaterial]",
+    1102,
+    1
+   ],
+   [
+    "Wide · 설비28 밖 > Wide · 설비28 밖 [MeshBasicMaterial]",
+    996,
+    1
+   ],
+   [
+    "high > House lighting 3 [MeshBasicMaterial]",
+    744,
+    2
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×359]",
+    718,
+    1
+   ],
+   [
+    "AN’S · exterior > glass [GLASS26]",
+    608,
+    2
+   ],
+   [
+    "EV · ESC 3F > EV · car and shaft / ESC · c [MeshLambertMaterial ×100]",
+    600,
+    1
+   ],
+   [
+    "road/paving [MeshLambertMaterial]",
+    584,
+    1
+   ],
+   [
+    "AN’S · exterior > door [MeshLambertMaterial]",
+    572,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×45]",
+    540,
+    1
+   ],
+   [
+    "R11 texc2d7a3d9-e6c4-4790-af [MeshBasicMaterial]",
+    502,
+    1
+   ],
+   [
+    "EV · ESC 3F > EV · car and shaft / ESC · c [MeshLambertMaterial ×40]",
+    480,
+    1
+   ],
+   [
+    "R11 wc193.solid [MeshStandardMaterial]",
+    480,
+    1
+   ],
+   [
+    "road/paint [MeshLambertMaterial]",
+    456,
+    1
+   ],
+   [
+    "slice [MeshLambertMaterial]",
+    443,
+    3
+   ],
+   [
+    "EV · ESC 3F > ESC · laminated glass [GLASS26 ×36]",
+    432,
+    1
+   ],
+   [
+    "road/out40 / lamps [MeshBasicMaterial]",
+    420,
+    1
+   ],
+   [
+    "AN’S · exterior > logo [MeshBasicMaterial]",
+    402,
+    1
+   ],
+   [
+    "Planting • surface contact [MeshLambertMaterial]",
+    379,
+    1
+   ],
+   [
+    "B13 · sealed high-section si [MeshLambertMaterial]",
+    372,
+    1
+   ],
+   [
+    "dept_yard > yard.asphalt [MeshLambertMaterial]",
+    368,
+    1
+   ],
+   [
+    "AN’S · exterior > lamp [MeshBasicMaterial]",
+    312,
+    1
+   ],
+   [
+    "audit36 / service equipment [MeshStandardMaterial ×26]",
+    312,
+    1
+   ],
+   [
+    "AN’S • retail 3F > R19 box:paint0 [p80_satin| ×24]",
+    288,
+    1
+   ],
+   [
+    "main > Coupled escalators · main > ESC-20 · 유리 [GLASS26]",
+    288,
+    1
+   ],
+   [
+    "AN’S • retail 3F > R19 box:metal0 [p80_metal| ×22]",
+    264,
+    1
+   ],
+   [
+    "Ground • west road • plinth [MeshLambertMaterial]",
+    212,
+    1
+   ],
+   [
+    "moments17 [MeshBasicMaterial]",
+    200,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 1F · 가까이 > 실내 1F · 안쪽 유리 [MeshBasicMaterial]",
+    192,
+    2
+   ],
+   [
+    "dept_yard > yard.labels [MeshLambertMaterial]",
+    170,
+    1
+   ],
+   [
+    "EV · ESC 3F > EV · active displays / ESC · [MeshBasicMaterial]",
+    146,
+    1
+   ],
+   [
+    "entry [MeshStandardMaterial]",
+    128,
+    1
+   ],
+   [
+    "(이름 없음) [MeshLambertMaterial ×2]",
+    128,
+    1
+   ],
+   [
+    "AN’S · exterior > poster [MeshLambertMaterial]",
+    126,
+    1
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial]",
+    120,
+    10
+   ],
+   [
+    "dept_yard > yard.lamps [MeshLambertMaterial]",
+    116,
+    1
+   ],
+   [
+    "AN’S · exterior > 철문 벽등 [MeshLambertMaterial]",
+    96,
+    1
+   ],
+   [
+    "AN’S · exterior > wood [MeshLambertMaterial]",
+    80,
+    1
+   ],
+   [
+    "cars26.still.shadow [cars26.shadow]",
+    80,
+    1
+   ],
+   [
+    "high > S-HALL4 [MeshBasicMaterial]",
+    72,
+    1
+   ],
+   [
+    "high > S-HALL4 · 뒷면 [MeshBasicMaterial]",
+    72,
+    1
+   ],
+   [
+    "slice > Wide · 설비28 3F > Wide · 설비28 3F [MeshBasicMaterial]",
+    72,
+    1
+   ],
+   [
+    "EV · ESC 3F > ESC · well lining and revers [MeshBasicMaterial]",
+    70,
+    1
+   ],
+   [
+    "AN’S · exterior > grass [MeshLambertMaterial]",
+    68,
+    1
+   ],
+   [
+    "R11 tex0fba8ff9-6ad2-47a7-83 [MeshLambertMaterial]",
+    54,
+    1
+   ],
+   [
+    "main > Coupled escalators · main > EV · active displays / ESC · [MeshBasicMaterial]",
+    48,
+    1
+   ],
+   [
+    "main > S-LOBBY1 · 틀 [MeshBasicMaterial]",
+    48,
+    4
+   ],
+   [
+    "main > S-HALL1 · 틀 [MeshBasicMaterial]",
+    48,
+    4
+   ],
+   [
+    "R11 glass [MeshLambertMaterial]",
+    48,
+    2
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial]",
+    48,
+    4
+   ],
+   [
+    "road/out40 / enamel [MeshBasicMaterial]",
+    44,
+    1
+   ],
+   [
+    "AN’S • retail 3F > AN’s · 옆 간판 [MeshBasicMaterial]",
+    40,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > 1F · 남쪽 방 천장판(위층에서 볼 때) [MeshBasicMaterial]",
+    32,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×16]",
+    32,
+    1
+   ],
+   [
+    "AN’S • retail 3F > 3F · signs 0 [MeshBasicMaterial ×12]",
+    24,
+    1
+   ],
+   [
+    "AN’S • retail 3F > 3F · signs 6 [MeshBasicMaterial ×12]",
+    24,
+    1
+   ],
+   [
+    "AN’S · exterior > 계절 40 · 진열과 차림표 [MeshBasicMaterial]",
+    22,
+    1
+   ],
+   [
+    "dept_yard > yard.screens [MeshBasicMaterial]",
+    20,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 바닥 [MeshBasicMaterial]",
+    19,
+    1
+   ],
+   [
+    "road/asphalt [MeshLambertMaterial]",
+    16,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > 1F · 광고판과 안내판 [MeshBasicMaterial]",
+    12,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 1F · 가까이 > 실내 1F · 그림 [MeshBasicMaterial]",
+    8,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · foot [MeshBasicMaterial]",
+    8,
+    2
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 시설 장비 3F > 시설 장비 3F · 유리와 접지 그림자 [ShaderMaterial]",
+    8,
+    2
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · type [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "(이름 없음) [ShaderMaterial]",
+    4,
+    2
+   ],
+   [
+    "R11 wc193.texc2d7a3d9-e6c4-4 [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "World horizon 26 [a26-world]",
+    2,
+    1
+   ],
+   [
+    "main > S-HALL1 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "main > S-HALL1 · 뒷면 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "high > S-HALL3 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "high > S-HALL3 · 뒷면 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "high > S-LOBBY7 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "high > S-LOBBY7 · 뒷면 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "main > S-LOBBY1 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "main > S-LOBBY1 · 뒷면 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "R11 texcff97c65-0bff-4881-81 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "EV · ESC 3F > ESC · suspended destinations [MeshBasicMaterial]",
+    0,
+    1
+   ]
+  ],
+  "pose": [
+   300,
+   12.95,
+   -15,
+   0.13999999999999993,
+   0.9075712110370515,
+   171.48717948717947
+  ]
+ }
+}

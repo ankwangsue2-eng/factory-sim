@@ -1,0 +1,604 @@
+{
+ "2F": {
+  "people": 348,
+  "frames": 2,
+  "status": {
+   "tri": 562032,
+   "calls": 432
+  },
+  "sum": 742454,
+  "draws": 510,
+  "geo": 310,
+  "tex": 139,
+  "rows": [
+   [
+    "AN’S • Staff 6 > far4 [ShaderMaterial]",
+    249216,
+    33
+   ],
+   [
+    "cars26.still [cars26]",
+    71040,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > v2.1 · fittings [ShaderMaterial]",
+    64793,
+    1
+   ],
+   [
+    "2F · 해외 명품 · 시계 · 주얼리 · VIP  > 2F · cabinetry · instances [2F · laminated finishes ×3723]",
+    37230,
+    1
+   ],
+   [
+    "R11 solid [MeshStandardMaterial]",
+    30679,
+    1
+   ],
+   [
+    "2F · 해외 명품 · 시계 · 주얼리 · VIP  > 2F · individual merchandise  [ShaderMaterial]",
+    29169,
+    1
+   ],
+   [
+    "high [MeshPhongMaterial ×96]",
+    20160,
+    1
+   ],
+   [
+    "2F · 해외 명품 · 시계 · 주얼리 · VIP  > 2F · 곡선 가구 [2F · 곡선 가구]",
+    19273,
+    1
+   ],
+   [
+    "2F · 해외 명품 · 시계 · 주얼리 · VIP  > 2F · finish [2F · finish]",
+    18764,
+    1
+   ],
+   [
+    "high [MeshPhongMaterial ×56]",
+    13888,
+    1
+   ],
+   [
+    "Planting flowers [MeshLambertMaterial ×64]",
+    11520,
+    1
+   ],
+   [
+    "2F · 해외 명품 · 시계 · 주얼리 · VIP  > 2F · 곡선 가구 유리·그늘 [2F · 곡선 가구 유리·그늘]",
+    11276,
+    2
+   ],
+   [
+    "2F · 해외 명품 · 시계 · 주얼리 · VIP  > 시설 장비 2F > 시설 장비 2F · 기구 [ShaderMaterial]",
+    10304,
+    1
+   ],
+   [
+    "slice > 업무 설비 · 2F > Wide · Workstations 2F [ShaderMaterial]",
+    9500,
+    1
+   ],
+   [
+    "EV · ESC 2F > 2F · lift banks [MeshLambertMaterial ×1531]",
+    9186,
+    1
+   ],
+   [
+    "Restroom33 2F [MeshBasicMaterial]",
+    8808,
+    334
+   ],
+   [
+    "AN’S · exterior > box [MeshPhongMaterial]",
+    8332,
+    1
+   ],
+   [
+    "Planting broad [MeshLambertMaterial ×5]",
+    8030,
+    1
+   ],
+   [
+    "Planting upright [MeshLambertMaterial ×5]",
+    8030,
+    1
+   ],
+   [
+    "dept_yard > yard.structure [MeshLambertMaterial]",
+    7624,
+    1
+   ],
+   [
+    "slice > 유도등 26 · 2F [MeshBasicMaterial]",
+    7488,
+    1
+   ],
+   [
+    "2F · 해외 명품 · 시계 · 주얼리 · VIP  > AN’S · 디테일 1224 · 2F > AN’S · 디테일 1224 · 2F · solid [MeshBasicMaterial]",
+    7200,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×400]",
+    6800,
+    1
+   ],
+   [
+    "Planting spreading [MeshLambertMaterial ×4]",
+    6424,
+    1
+   ],
+   [
+    "AN’S • retail 2F > AN’s · 금속 글자 옆면 [MeshStandardMaterial]",
+    5064,
+    1
+   ],
+   [
+    "2F · 해외 명품 · 시계 · 주얼리 · VIP  > Mannequin26 / 2F > ANS · Mannequin26 [ShaderMaterial]",
+    4817,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > v2.1 · shell [ShaderMaterial]",
+    3693,
+    1
+   ],
+   [
+    "2F · 해외 명품 · 시계 · 주얼리 · VIP  > 2F · glass [2F · glass]",
+    3532,
+    1
+   ],
+   [
+    "AN’S · exterior > steel [MeshPhongMaterial]",
+    3216,
+    1
+   ],
+   [
+    "main > Coupled escalators · main [MeshLambertMaterial]",
+    3216,
+    1
+   ],
+   [
+    "R11 glass26 [GLASS26]",
+    2810,
+    2
+   ],
+   [
+    "Planting shrub [MeshLambertMaterial ×28]",
+    2576,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > v2.1 · hinges [ShaderMaterial]",
+    2384,
+    1
+   ],
+   [
+    "main > Coupled escalators · main > ESC-20 · 고정판 [MeshLambertMaterial]",
+    2352,
+    1
+   ],
+   [
+    "slice > R20 · 바깥벽 채움 [MeshLambertMaterial]",
+    1766,
+    1
+   ],
+   [
+    "R11 tex2574a7bc-4bb0-4664-ac [MeshBasicMaterial]",
+    1726,
+    2
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · soli [MeshBasicMaterial]",
+    1696,
+    1
+   ],
+   [
+    "moments17 [MeshBasicMaterial]",
+    1616,
+    2
+   ],
+   [
+    "dept_yard > yard.paving [MeshLambertMaterial]",
+    1542,
+    1
+   ],
+   [
+    "main > House lighting 1 [MeshBasicMaterial]",
+    1352,
+    2
+   ],
+   [
+    "2F depth AN’S 2F · 상업층 바닥·빛  [MeshBasicMaterial]",
+    1325,
+    1
+   ],
+   [
+    "slice > AN’S 2F · 상업층 바닥·빛 지도 [MeshStandardMaterial]",
+    1325,
+    1
+   ],
+   [
+    "slice > AN’S 2F · 상업층 바닥·빛 지도 [ShaderMaterial]",
+    1325,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×2]",
+    1268,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > v2.1 · glazing & contact [ShaderMaterial]",
+    1258,
+    1
+   ],
+   [
+    "high > House lighting 4 [MeshBasicMaterial]",
+    1248,
+    2
+   ],
+   [
+    "dept_yard > yard.paint [MeshLambertMaterial]",
+    1197,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > AN’S • 떼 > baby2 [ShaderMaterial]",
+    1020,
+    1
+   ],
+   [
+    "Wide · 설비28 밖 > Wide · 설비28 밖 [MeshBasicMaterial]",
+    996,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×400]",
+    800,
+    1
+   ],
+   [
+    "high > House lighting 3 [MeshBasicMaterial]",
+    744,
+    2
+   ],
+   [
+    "road/paint [MeshLambertMaterial]",
+    666,
+    1
+   ],
+   [
+    "R11 lamp [MeshBasicMaterial]",
+    662,
+    1
+   ],
+   [
+    "AN’S · exterior > glass [GLASS26]",
+    608,
+    2
+   ],
+   [
+    "road/paving [MeshLambertMaterial]",
+    604,
+    1
+   ],
+   [
+    "Planting • surface contact [MeshLambertMaterial]",
+    595,
+    1
+   ],
+   [
+    "AN’S · exterior > out [MeshPhongMaterial]",
+    572,
+    1
+   ],
+   [
+    "AN’S · exterior > door [MeshLambertMaterial]",
+    572,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×45]",
+    540,
+    1
+   ],
+   [
+    "R11 texc1adf763-d019-4f1f-be [MeshBasicMaterial]",
+    502,
+    1
+   ],
+   [
+    "R11 wc193.solid [MeshStandardMaterial]",
+    480,
+    1
+   ],
+   [
+    "EV · ESC 2F > ESC · laminated glass [GLASS26 ×36]",
+    432,
+    1
+   ],
+   [
+    "slice [MeshLambertMaterial]",
+    431,
+    2
+   ],
+   [
+    "AN’S · exterior > logo [MeshBasicMaterial]",
+    402,
+    1
+   ],
+   [
+    "B13 · sealed high-section si [MeshLambertMaterial]",
+    372,
+    1
+   ],
+   [
+    "cars26.still.shadow [cars26.shadow]",
+    370,
+    1
+   ],
+   [
+    "dept_yard > yard.asphalt [MeshLambertMaterial]",
+    368,
+    1
+   ],
+   [
+    "AN’S · exterior > lamp [MeshBasicMaterial]",
+    312,
+    1
+   ],
+   [
+    "AN’S • retail 2F > R19 box:paint0 [p80_satin| ×26]",
+    312,
+    1
+   ],
+   [
+    "AN’S · exterior > vc [MeshLambertMaterial]",
+    288,
+    1
+   ],
+   [
+    "main > Coupled escalators · main > ESC-20 · 유리 [GLASS26]",
+    288,
+    1
+   ],
+   [
+    "slice > Wide · 설비28 2F > Wide · 설비28 2F [MeshBasicMaterial]",
+    240,
+    1
+   ],
+   [
+    "Ground • west road • plinth [MeshLambertMaterial]",
+    212,
+    1
+   ],
+   [
+    "AN’S • 손에 든 것 [ShaderMaterial]",
+    192,
+    1
+   ],
+   [
+    "dept_yard > yard.labels [MeshLambertMaterial]",
+    170,
+    1
+   ],
+   [
+    "entry [MeshStandardMaterial]",
+    128,
+    1
+   ],
+   [
+    "AN’S · exterior > poster [MeshLambertMaterial]",
+    126,
+    1
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial]",
+    120,
+    10
+   ],
+   [
+    "dept_yard > yard.lamps [MeshLambertMaterial]",
+    116,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > AN’S • 떼 > stroller2 [ShaderMaterial]",
+    104,
+    1
+   ],
+   [
+    "AN’S · exterior > 철문 벽등 [MeshLambertMaterial]",
+    96,
+    1
+   ],
+   [
+    "AN’S · exterior > wood [MeshLambertMaterial]",
+    80,
+    1
+   ],
+   [
+    "2F · 해외 명품 · 시계 · 주얼리 · VIP  > AN’S · 디테일 1224 · 2F > AN’S · 디테일 1224 · 2F · foot [MeshBasicMaterial]",
+    80,
+    2
+   ],
+   [
+    "high > S-HALL4 [MeshBasicMaterial]",
+    72,
+    1
+   ],
+   [
+    "high > S-HALL4 · 뒷면 [MeshBasicMaterial]",
+    72,
+    1
+   ],
+   [
+    "EV · ESC 2F > ESC · well lining and revers [MeshBasicMaterial]",
+    70,
+    1
+   ],
+   [
+    "AN’S · exterior > grass [MeshLambertMaterial]",
+    68,
+    1
+   ],
+   [
+    "(이름 없음) [MeshLambertMaterial ×1]",
+    64,
+    1
+   ],
+   [
+    "2F · 해외 명품 · 시계 · 주얼리 · VIP  > AN’S · 디테일 1224 · 2F > AN’S · 디테일 1224 · 2F · type [MeshBasicMaterial]",
+    60,
+    1
+   ],
+   [
+    "R11 texe9b36b9f-fde9-4056-93 [MeshLambertMaterial]",
+    54,
+    1
+   ],
+   [
+    "main > Coupled escalators · main > EV · active displays / ESC · [MeshBasicMaterial]",
+    48,
+    1
+   ],
+   [
+    "main > S-LOBBY1 · 틀 [MeshBasicMaterial]",
+    48,
+    4
+   ],
+   [
+    "main > S-HALL1 · 틀 [MeshBasicMaterial]",
+    48,
+    4
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > 1F · 남쪽 방 천장판(위층에서 볼 때) [MeshBasicMaterial]",
+    32,
+    1
+   ],
+   [
+    "R11 glass [MeshLambertMaterial]",
+    32,
+    2
+   ],
+   [
+    "AN’S • retail 2F > 2F · signs 0 [MeshBasicMaterial ×12]",
+    24,
+    1
+   ],
+   [
+    "AN’S • retail 2F > 2F · signs 6 [MeshBasicMaterial ×12]",
+    24,
+    1
+   ],
+   [
+    "dept_yard > yard.screens [MeshBasicMaterial]",
+    20,
+    1
+   ],
+   [
+    "road/asphalt [MeshLambertMaterial]",
+    16,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > 1F · 광고판과 안내판 [MeshBasicMaterial]",
+    12,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · foot [MeshBasicMaterial]",
+    8,
+    2
+   ],
+   [
+    "2F · 해외 명품 · 시계 · 주얼리 · VIP  > 시설 장비 2F > 시설 장비 2F · 유리와 접지 그림자 [ShaderMaterial]",
+    8,
+    2
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · type [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "(이름 없음) [ShaderMaterial]",
+    4,
+    2
+   ],
+   [
+    "R11 wc193.texc1adf763-d019-4 [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×2]",
+    4,
+    1
+   ],
+   [
+    "World horizon 26 [a26-world]",
+    2,
+    1
+   ],
+   [
+    "main > S-HALL1 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "main > S-HALL1 · 뒷면 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "high > S-HALL3 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "high > S-HALL3 · 뒷면 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "high > S-LOBBY7 · 뒷면 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "main > S-LOBBY1 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "main > S-LOBBY1 · 뒷면 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "R11 tex6f9a0993-06f3-4090-b6 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > AN’S • 떼 > 떼 그림자 [ShaderMaterial]",
+    2,
+    1
+   ]
+  ],
+  "pose": [
+   300,
+   6.95,
+   -15,
+   0.13999999999999993,
+   0.9075712110370515,
+   171.48717948717947
+  ]
+ }
+}

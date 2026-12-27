@@ -1,0 +1,434 @@
+{
+ "7F": {
+  "people": 377,
+  "frames": 1,
+  "status": {
+   "tri": 850134,
+   "calls": 632
+  },
+  "sum": 922902,
+  "draws": 703,
+  "geo": 330,
+  "tex": 152,
+  "rows": [
+   [
+    "AN’S • Staff 6 > far4 [ShaderMaterial]",
+    294552,
+    43
+   ],
+   [
+    "7F · 하늘 정원 v2.1 > 7F · finish [7F · finish]",
+    98296,
+    1
+   ],
+   [
+    "7F · 하늘 정원 v2.1 > AN’S · 새 식탁과 조리대 [MeshBasicMaterial]",
+    57679,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×88]",
+    55792,
+    1
+   ],
+   [
+    "R11 solid [MeshStandardMaterial]",
+    45728,
+    1
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial ×762]",
+    42672,
+    1
+   ],
+   [
+    "roof > 테라스 카페 7F [MeshStandardMaterial]",
+    38636,
+    1
+   ],
+   [
+    "Wide · Trees [MeshLambertMaterial]",
+    32947,
+    1
+   ],
+   [
+    "AN’S • 푸드홀 [ShaderMaterial]",
+    32128,
+    1
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial ×773]",
+    27828,
+    1
+   ],
+   [
+    "7F · 하늘 정원 v2.1 > 7F · cabinetry · instances [7F · laminated finishes ×3012]",
+    18072,
+    1
+   ],
+   [
+    "roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]",
+    17428,
+    1
+   ],
+   [
+    "조리도구·위생도구 7F > 조리도구·위생도구 7F [MeshBasicMaterial]",
+    16948,
+    1
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial ×1163]",
+    13956,
+    1
+   ],
+   [
+    "7F · 하늘 정원 v2.1 > 시설 장비 7F > 시설 장비 7F · 기구 [ShaderMaterial]",
+    11776,
+    1
+   ],
+   [
+    "slice > 유도등 26 · 7F [MeshBasicMaterial]",
+    9660,
+    1
+   ],
+   [
+    "AN’S · exterior > box [MeshPhongMaterial]",
+    9464,
+    1
+   ],
+   [
+    "Wide · finishes [MeshLambertMaterial]",
+    9151,
+    1
+   ],
+   [
+    "Restroom33 7F [MeshBasicMaterial]",
+    8832,
+    336
+   ],
+   [
+    "AN’S · exterior > vc [MeshLambertMaterial]",
+    7059,
+    1
+   ],
+   [
+    "moments17 [MeshBasicMaterial]",
+    6654,
+    2
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×377]",
+    6409,
+    1
+   ],
+   [
+    "slice > 업무 설비 · 7F > Wide · Workstations 7F [ShaderMaterial]",
+    6392,
+    1
+   ],
+   [
+    "AN’S • retail 7F > AN’s · 금속 글자 옆면 [MeshStandardMaterial]",
+    6284,
+    1
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial]",
+    5256,
+    231
+   ],
+   [
+    "EV · ESC 7F > Wide · EV [MeshLambertMaterial ×703]",
+    4218,
+    1
+   ],
+   [
+    "S34 · 가로 화단과 꽃잎 [MeshLambertMaterial]",
+    3732,
+    1
+   ],
+   [
+    "AN’S · exterior > steel [MeshPhongMaterial]",
+    3216,
+    1
+   ],
+   [
+    "slice > Wide · 설비28 7F > Wide · 설비28 7F [MeshBasicMaterial]",
+    2912,
+    1
+   ],
+   [
+    "7F · 하늘 정원 v2.1 > 7F · glass [7F · glass]",
+    2628,
+    1
+   ],
+   [
+    "계단 · 7층 → 8층 7F [MeshStandardMaterial]",
+    2486,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · soli [MeshBasicMaterial]",
+    1696,
+    1
+   ],
+   [
+    "slice > R20 · 바깥벽 채움 [MeshLambertMaterial]",
+    1690,
+    1
+   ],
+   [
+    "Wide · indicators [MeshBasicMaterial]",
+    1688,
+    1
+   ],
+   [
+    "R11 glass26 [GLASS26]",
+    1556,
+    1
+   ],
+   [
+    "slice > AN’S 7F · 상업층 바닥·빛 지도 [MeshStandardMaterial]",
+    1504,
+    1
+   ],
+   [
+    "7F · 하늘 정원 v2.1 > 7F · menu 6 [ShaderMaterial]",
+    1282,
+    1
+   ],
+   [
+    "7F · 하늘 정원 v2.1 > 7F · menu 1 [ShaderMaterial]",
+    1210,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > AN’S • 떼 > baby2 [ShaderMaterial]",
+    1020,
+    1
+   ],
+   [
+    "AN’S · exterior > rim [MeshPhongMaterial]",
+    997,
+    1
+   ],
+   [
+    "Wide · 설비28 밖 > Wide · 설비28 밖 [MeshBasicMaterial]",
+    996,
+    1
+   ],
+   [
+    "A25 · 단면 유리 7F > A25 · 단면 유리 7F · 유리 [GLASS26]",
+    848,
+    2
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×377]",
+    754,
+    1
+   ],
+   [
+    "(이름 없음) [MeshLambertMaterial ×1]",
+    708,
+    4
+   ],
+   [
+    "7F · 하늘 정원 v2.1 > 7F · fire [7F · fire]",
+    610,
+    1
+   ],
+   [
+    "AN’S · exterior > glass [GLASS26]",
+    608,
+    2
+   ],
+   [
+    "AN’S • retail 7F > R19 box:paint0 [p80_satin| ×50]",
+    600,
+    1
+   ],
+   [
+    "AN’S · exterior > out [MeshPhongMaterial]",
+    572,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×45]",
+    540,
+    1
+   ],
+   [
+    "AN’S · exterior > inn [MeshStandardMaterial]",
+    462,
+    1
+   ],
+   [
+    "7F · 하늘 정원 v2.1 > 시설 장비 7F > 시설 장비 7F · 유리와 접지 그림자 [ShaderMaterial]",
+    448,
+    2
+   ],
+   [
+    "EV · ESC 7F > ESC · laminated glass [GLASS26 ×36]",
+    432,
+    1
+   ],
+   [
+    "slice [MeshLambertMaterial]",
+    414,
+    2
+   ],
+   [
+    "AN’S · exterior > cw [MeshPhongMaterial]",
+    406,
+    1
+   ],
+   [
+    "회랑 · 7층 통로 7F [MeshStandardMaterial]",
+    352,
+    1
+   ],
+   [
+    "AN’S · exterior > lamp [MeshBasicMaterial]",
+    312,
+    1
+   ],
+   [
+    "계단 · 곡면 유리 7F [GLASS26]",
+    310,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 천장등 [MeshBasicMaterial ×24]",
+    288,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 4F · 멀리 [MeshBasicMaterial]",
+    272,
+    1
+   ],
+   [
+    "Planting • surface contact [MeshLambertMaterial]",
+    260,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > AN’S • 떼 > carrier2 [ShaderMaterial]",
+    204,
+    1
+   ],
+   [
+    "R11 wc193.solid [MeshStandardMaterial]",
+    192,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×88]",
+    176,
+    1
+   ],
+   [
+    "R11 tex52b91293-46f6-4c3c-a4 [MeshBasicMaterial]",
+    120,
+    1
+   ],
+   [
+    "AN’S · exterior > 철문 벽등 [MeshLambertMaterial]",
+    96,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 바닥 [MeshBasicMaterial]",
+    86,
+    4
+   ],
+   [
+    "7F · 하늘 정원 v2.1 > 냉장 진열장 · 유리 [GLASS26]",
+    84,
+    1
+   ],
+   [
+    "AN’S · exterior > logo [MeshBasicMaterial]",
+    82,
+    1
+   ],
+   [
+    "EV · ESC 7F > ESC · well lining and revers [MeshBasicMaterial]",
+    52,
+    1
+   ],
+   [
+    "AN’S • retail 7F > AN’s · 옆 간판 [MeshBasicMaterial]",
+    44,
+    1
+   ],
+   [
+    "AN’S · exterior > court rail 26 [GLASS26]",
+    32,
+    2
+   ],
+   [
+    "AN’S • retail 7F > 7F · signs 6 [MeshBasicMaterial ×13]",
+    26,
+    1
+   ],
+   [
+    "AN’S • retail 7F > 7F · signs 0 [MeshBasicMaterial ×12]",
+    24,
+    1
+   ],
+   [
+    "AN’S · exterior > lin [MeshLambertMaterial]",
+    20,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×7]",
+    14,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · foot [MeshBasicMaterial]",
+    8,
+    2
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · type [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "(이름 없음) [ShaderMaterial]",
+    4,
+    2
+   ],
+   [
+    "World horizon 26 [a26-world]",
+    2,
+    1
+   ],
+   [
+    "roof > 7F_노을바_메뉴판 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "roof > 7F_테라스카페_포스터 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "AN’S • retail 7F > 7F · signs 12 [MeshBasicMaterial ×1]",
+    2,
+    1
+   ]
+  ],
+  "pose": [
+   300,
+   31.45,
+   -15,
+   0.13999999999999993,
+   0.9075712110370515,
+   171.48717948717947
+  ]
+ }
+}

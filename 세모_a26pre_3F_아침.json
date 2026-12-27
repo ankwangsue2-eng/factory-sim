@@ -1,0 +1,454 @@
+{
+ "3F": {
+  "people": 348,
+  "frames": 2,
+  "status": {
+   "tri": 586531,
+   "calls": 414
+  },
+  "sum": 648905,
+  "draws": 468,
+  "geo": 309,
+  "tex": 135,
+  "rows": [
+   [
+    "AN’S • Staff 6 > far4 [ShaderMaterial]",
+    249424,
+    33
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > v2.1 · fittings [ShaderMaterial]",
+    64793,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 3F · cabinetry · instances [3F · laminated finishes ×4370]",
+    43700,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > Wide · 3F · individual merch [ShaderMaterial]",
+    35991,
+    1
+   ],
+   [
+    "R11 solid [MeshStandardMaterial]",
+    32273,
+    1
+   ],
+   [
+    "Wide · Trees.Planting broad [MeshLambertMaterial]",
+    23265,
+    1
+   ],
+   [
+    "high [MeshPhongMaterial ×96]",
+    20160,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 3F · 곡선 가구 [3F · 곡선 가구]",
+    17039,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 3F · finish [3F · finish]",
+    15435,
+    1
+   ],
+   [
+    "high [MeshPhongMaterial ×56]",
+    13888,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 시설 장비 3F > 시설 장비 3F · 기구 [ShaderMaterial]",
+    12436,
+    1
+   ],
+   [
+    "Planting flowers [MeshLambertMaterial ×65]",
+    11700,
+    1
+   ],
+   [
+    "Wide · finishes [MeshLambertMaterial]",
+    9943,
+    1
+   ],
+   [
+    "slice > 업무 설비 · 3F > Wide · Workstations 3F [ShaderMaterial]",
+    9508,
+    1
+   ],
+   [
+    "Restroom33 3F [MeshBasicMaterial]",
+    8808,
+    334
+   ],
+   [
+    "AN’S · exterior > box [MeshPhongMaterial]",
+    8332,
+    1
+   ],
+   [
+    "EV · ESC 3F > Wide · EV [MeshLambertMaterial ×1357]",
+    8142,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > Mannequin26 / 3F > ANS · Mannequin26 [ShaderMaterial]",
+    7319,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×400]",
+    6800,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 3F · 곡선 가구 유리·그늘 [3F · 곡선 가구 유리·그늘]",
+    4536,
+    2
+   ],
+   [
+    "AN’S • retail 3F > AN’s · 금속 글자 옆면 [MeshStandardMaterial]",
+    4220,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > v2.1 · shell [ShaderMaterial]",
+    3480,
+    1
+   ],
+   [
+    "slice > 유도등 26 · 3F [MeshBasicMaterial]",
+    3376,
+    1
+   ],
+   [
+    "AN’S · exterior > steel [MeshPhongMaterial]",
+    3216,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 3F · glass [3F · glass]",
+    2808,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > v2.1 · hinges [ShaderMaterial]",
+    2384,
+    1
+   ],
+   [
+    "Wide · liners [MeshLambertMaterial]",
+    2191,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · soli [MeshBasicMaterial]",
+    1696,
+    1
+   ],
+   [
+    "main > Coupled escalators · main [MeshLambertMaterial]",
+    1608,
+    1
+   ],
+   [
+    "R11 glass26 [GLASS26]",
+    1424,
+    1
+   ],
+   [
+    "slice > AN’S 3F · 상업층 바닥·빛 지도 [MeshStandardMaterial]",
+    1325,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×2]",
+    1268,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > v2.1 · glazing & contact [ShaderMaterial]",
+    1258,
+    1
+   ],
+   [
+    "main > Coupled escalators · main > ESC-20 · 고정판 [MeshLambertMaterial]",
+    1176,
+    1
+   ],
+   [
+    "moments17 [MeshBasicMaterial]",
+    1124,
+    2
+   ],
+   [
+    "AN’S • Staff 6 > AN’S • 떼 > baby2 [ShaderMaterial]",
+    1020,
+    1
+   ],
+   [
+    "Wide · 설비28 밖 > Wide · 설비28 밖 [MeshBasicMaterial]",
+    996,
+    1
+   ],
+   [
+    "dept_yard > yard.paint [MeshLambertMaterial]",
+    895,
+    1
+   ],
+   [
+    "R11 texe6ba20ca-71f6-4ce9-a4 [MeshBasicMaterial]",
+    857,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×400]",
+    800,
+    1
+   ],
+   [
+    "main > House lighting 1 [MeshBasicMaterial]",
+    676,
+    1
+   ],
+   [
+    "R11 lamp [MeshBasicMaterial]",
+    662,
+    1
+   ],
+   [
+    "high > House lighting 4 [MeshBasicMaterial]",
+    624,
+    1
+   ],
+   [
+    "AN’S · exterior > out [MeshPhongMaterial]",
+    572,
+    1
+   ],
+   [
+    "AN’S • retail 3F > R19 box:paint0 [p80_satin| ×46]",
+    552,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×45]",
+    540,
+    1
+   ],
+   [
+    "R11 wc193.solid [MeshStandardMaterial]",
+    480,
+    1
+   ],
+   [
+    "EV · ESC 3F > ESC · laminated glass [GLASS26 ×36]",
+    432,
+    1
+   ],
+   [
+    "3F · joined signs [MeshBasicMaterial]",
+    418,
+    1
+   ],
+   [
+    "high > House lighting 3 [MeshBasicMaterial]",
+    372,
+    1
+   ],
+   [
+    "AN’S · exterior > lamp [MeshBasicMaterial]",
+    312,
+    1
+   ],
+   [
+    "AN’S · exterior > glass [GLASS26]",
+    304,
+    1
+   ],
+   [
+    "Planting • surface contact [MeshLambertMaterial]",
+    277,
+    1
+   ],
+   [
+    "AN’S · exterior > vc [MeshLambertMaterial]",
+    232,
+    1
+   ],
+   [
+    "Ground • west road • plinth [MeshLambertMaterial]",
+    212,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > AN’S • 떼 > carrier2 [ShaderMaterial]",
+    204,
+    1
+   ],
+   [
+    "main > Coupled escalators · main > ESC-20 · 유리 [GLASS26]",
+    144,
+    1
+   ],
+   [
+    "entry [MeshStandardMaterial]",
+    128,
+    1
+   ],
+   [
+    "AN’S • 손에 든 것 [ShaderMaterial]",
+    128,
+    1
+   ],
+   [
+    "AN’S · exterior > poster [MeshLambertMaterial]",
+    126,
+    1
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial]",
+    120,
+    10
+   ],
+   [
+    "AN’S · exterior > 철문 벽등 [MeshLambertMaterial]",
+    96,
+    1
+   ],
+   [
+    "AN’S · exterior > logo [MeshBasicMaterial]",
+    82,
+    1
+   ],
+   [
+    "dept_yard > yard.labels [MeshLambertMaterial]",
+    80,
+    1
+   ],
+   [
+    "slice > Wide · 설비28 3F > Wide · 설비28 3F [MeshBasicMaterial]",
+    72,
+    1
+   ],
+   [
+    "EV · ESC 3F > ESC · well lining and revers [MeshBasicMaterial]",
+    70,
+    1
+   ],
+   [
+    "(이름 없음) [MeshLambertMaterial ×1]",
+    64,
+    1
+   ],
+   [
+    "R11 texb1e9b5f8-89b3-4a13-87 [MeshLambertMaterial]",
+    54,
+    1
+   ],
+   [
+    "main > Coupled escalators · main > EV · active displays / ESC · [MeshBasicMaterial]",
+    32,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > 1F · 남쪽 방 천장판(위층에서 볼 때) [MeshBasicMaterial]",
+    32,
+    1
+   ],
+   [
+    "R11 glass [MeshLambertMaterial]",
+    32,
+    2
+   ],
+   [
+    "AN’S · exterior > wood [MeshLambertMaterial]",
+    26,
+    1
+   ],
+   [
+    "AN’S • retail 3F > 3F · signs 0 [MeshBasicMaterial ×12]",
+    24,
+    1
+   ],
+   [
+    "AN’S • retail 3F > 3F · signs 6 [MeshBasicMaterial ×12]",
+    24,
+    1
+   ],
+   [
+    "main > S-LOBBY1 · 틀 [MeshBasicMaterial]",
+    24,
+    4
+   ],
+   [
+    "AN’S • retail 3F > AN’s · 옆 간판 [MeshBasicMaterial]",
+    20,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 · 로비 > 1F · 광고판과 안내판 [MeshBasicMaterial]",
+    12,
+    1
+   ],
+   [
+    "3F · 여성 컨템포러리 · 슈즈 · 핸드백 v2. > 시설 장비 3F > 시설 장비 3F · 유리와 접지 그림자 [ShaderMaterial]",
+    8,
+    2
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · type [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · foot [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "(이름 없음) [ShaderMaterial]",
+    4,
+    2
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×2]",
+    4,
+    1
+   ],
+   [
+    "dept_yard > yard.screens [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "World horizon 26 [a26-world]",
+    2,
+    1
+   ],
+   [
+    "high > S-LOBBY7 · 뒷면 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "main > S-LOBBY1 [MeshBasicMaterial]",
+    2,
+    1
+   ]
+  ],
+  "pose": [
+   300,
+   12.95,
+   -15,
+   0.13999999999999993,
+   0.9075712110370515,
+   171.48717948717947
+  ]
+ }
+}

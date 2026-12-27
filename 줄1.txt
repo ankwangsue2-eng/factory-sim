@@ -1,0 +1,24 @@
+lab/gpt/a26pre
+B1 a26 사람 398 세모(상태줄) {'tri': 7348997, 'calls': 261} 센 세모 7348997 그리기 397
+B1 a26pre 사람 395 세모(상태줄) {'tri': 1712793, 'calls': 1048} 센 세모 431242 그리기 1007
+7F a26 사람 378 세모(상태줄) {'tri': 0, 'calls': 0} 센 세모 0 그리기 0
+7F a26pre 사람 377 세모(상태줄) {'tri': 850134, 'calls': 632} 센 세모 922902 그리기 703
+4F a26 사람 359 세모(상태줄) {'tri': 5217871, 'calls': 178} 센 세모 5724052 그리기 342
+4F a26pre 사람 348 세모(상태줄) {'tri': 1088308, 'calls': 694} 센 세모 1160900 그리기 750
+3F a26 사람 359 세모(상태줄) {'tri': 5513627, 'calls': 165} 센 세모 6148382 그리기 358
+3F a26pre 사람 348 세모(상태줄) {'tri': 586531, 'calls': 414} 센 세모 648905 그리기 468
+2F a26 사람 359 세모(상태줄) {'tri': 5335787, 'calls': 154} 센 세모 6031705 그리기 359
+2F a26pre 사람 348 세모(상태줄) {'tri': 562032, 'calls': 432} 센 세모 742454 그리기 510
+6F a26 사람 210 세모(상태줄) {'tri': 3197551, 'calls': 133} 센 세모 3720604 그리기 298
+6F a26pre 사람 199 세모(상태줄) {'tri': 802690, 'calls': 619} 센 세모 873822 그리기 679
+8F a26 사람 141 세모(상태줄) {'tri': 2064923, 'calls': 134} 센 세모 2957303 그리기 398
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/tri_names.py", line 32, in <module>
+    for row in r['rows'][:40 if out_ else 25]:print('   ',row[1],row[2],row[0],flush=True)
+                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+BrokenPipeError: [Errno 32] Broken pipe
+Exception ignored in: <_io.TextIOWrapper name='<stdout>' mode='w' encoding='utf-8'>
+BrokenPipeError: [Errno 32] Broken pipe
+8F a26pre 사람 130 세모(상태줄) {'tri': 284291, 'calls': 397} 센 세모 572035 그리기 503
+9F a26 사람 155 세모(상태줄) {'tri': 2051080, 'calls': 174} 센 세모 2902847 그리기 458
+9F a26pre 사람 146 세모(상태줄) {'tri': 264070, 'calls': 406} 센 세모 608235 그리기 525

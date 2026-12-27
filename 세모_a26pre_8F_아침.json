@@ -1,0 +1,509 @@
+{
+ "8F": {
+  "people": 130,
+  "frames": 1,
+  "status": {
+   "tri": 284291,
+   "calls": 397
+  },
+  "sum": 572035,
+  "draws": 503,
+  "geo": 306,
+  "tex": 124,
+  "rows": [
+   [
+    "AN’S • Staff 6 > far4 [ShaderMaterial]",
+    85742,
+    35
+   ],
+   [
+    "roof > 테라스 카페 4–7F [MeshStandardMaterial]",
+    71349,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > Wide · Sky.전망 라운지 · 3섬 [MeshStandardMaterial]",
+    60074,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · finish [8F · finish]",
+    54527,
+    1
+   ],
+   [
+    "AN’S · exterior > vc [MeshLambertMaterial]",
+    40421,
+    1
+   ],
+   [
+    "R11 solid [MeshStandardMaterial]",
+    34051,
+    2
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · cabinetry · instances [8F · laminated finishes ×2619]",
+    26190,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > guest_080 [ShaderMaterial]",
+    26158,
+    2
+   ],
+   [
+    "Wide · Trees.Planting broad [MeshLambertMaterial]",
+    22706,
+    1
+   ],
+   [
+    "roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]",
+    15700,
+    1
+   ],
+   [
+    "Planting flowers [MeshLambertMaterial ×65]",
+    11700,
+    1
+   ],
+   [
+    "AN’S · exterior > rim [MeshPhongMaterial]",
+    9786,
+    1
+   ],
+   [
+    "AN’S · exterior > box [MeshPhongMaterial]",
+    9464,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 시설 장비 8F > 시설 장비 8F · 기구 [ShaderMaterial]",
+    8876,
+    1
+   ],
+   [
+    "Restroom33 8F [MeshBasicMaterial]",
+    8808,
+    334
+   ],
+   [
+    "slice > 업무 설비 · 8F > Wide · Workstations 8F [ShaderMaterial]",
+    7936,
+    1
+   ],
+   [
+    "Wide · finishes [MeshLambertMaterial]",
+    7843,
+    1
+   ],
+   [
+    "AN’S • retail 8F > AN’s · 금속 글자 옆면 [MeshStandardMaterial]",
+    7624,
+    1
+   ],
+   [
+    "EV · ESC 8F > Wide · EV [MeshLambertMaterial ×1028]",
+    6168,
+    1
+   ],
+   [
+    "AN’S · 8F · 체험 물품 [MeshBasicMaterial]",
+    4412,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > Wide · 8F · retained cabinet [ShaderMaterial]",
+    4318,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · 곡선 가구 [8F · 곡선 가구]",
+    4088,
+    3
+   ],
+   [
+    "S34 · 가로 화단과 꽃잎 [MeshLambertMaterial]",
+    3732,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > Wide · Sky.하늘 마당 · 8층 다리와 데크 [MeshStandardMaterial]",
+    3656,
+    1
+   ],
+   [
+    "Wide · liners [MeshLambertMaterial]",
+    3274,
+    1
+   ],
+   [
+    "AN’S · exterior > steel [MeshPhongMaterial]",
+    3216,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×5]",
+    3170,
+    1
+   ],
+   [
+    "slice > 유도등 26 · 8F [MeshBasicMaterial]",
+    2316,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×135]",
+    2295,
+    1
+   ],
+   [
+    "AN’S · exterior > inn [MeshStandardMaterial]",
+    2228,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · soli [MeshBasicMaterial]",
+    1696,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · glass [8F · glass]",
+    1478,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · 곡선 가구 유리·그늘 [8F · 곡선 가구 유리·그늘]",
+    1440,
+    6
+   ],
+   [
+    "slice > AN’S 8F · 상업층 바닥·빛 지도 [MeshStandardMaterial]",
+    1214,
+    1
+   ],
+   [
+    "R11 glass26 [GLASS26]",
+    1020,
+    2
+   ],
+   [
+    "AN’S • Staff 6 > AN’S • 떼 > baby2 [ShaderMaterial]",
+    1020,
+    1
+   ],
+   [
+    "Wide · 설비28 밖 > Wide · 설비28 밖 [MeshBasicMaterial]",
+    996,
+    1
+   ],
+   [
+    "AN’S · exterior > out [MeshPhongMaterial]",
+    984,
+    1
+   ],
+   [
+    "dept_yard > yard.paint [MeshLambertMaterial]",
+    870,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · fire [8F · fire]",
+    828,
+    1
+   ],
+   [
+    "AN’S · exterior > Courtyard.lights [MeshStandardMaterial]",
+    700,
+    1
+   ],
+   [
+    "AN’S · exterior > cw [MeshPhongMaterial]",
+    611,
+    1
+   ],
+   [
+    "AN’S • retail 8F > R19 box:paint0 [p80_satin| ×50]",
+    600,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > Wide · Sky.북쪽 저철분 유리 [GLASS26]",
+    556,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×45]",
+    540,
+    1
+   ],
+   [
+    "AN’S · exterior > court rail 26 [GLASS26]",
+    434,
+    1
+   ],
+   [
+    "EV · ESC 8F > ESC · laminated glass [GLASS26 ×36]",
+    432,
+    1
+   ],
+   [
+    "slice > Wide · 설비28 8F > Wide · 설비28 8F [MeshBasicMaterial]",
+    352,
+    1
+   ],
+   [
+    "Wide · indicators [MeshBasicMaterial]",
+    340,
+    1
+   ],
+   [
+    "AN’S · exterior > glass [GLASS26]",
+    304,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 천장등 [MeshBasicMaterial ×24]",
+    288,
+    1
+   ],
+   [
+    "(이름 없음) [MeshLambertMaterial ×1]",
+    276,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 4F · 멀리 [MeshBasicMaterial]",
+    272,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×135]",
+    270,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 유도등 26 · 쉼터 [MeshBasicMaterial]",
+    264,
+    1
+   ],
+   [
+    "Planting • surface contact [MeshLambertMaterial]",
+    256,
+    1
+   ],
+   [
+    "Ground • west road • plinth [MeshLambertMaterial]",
+    212,
+    1
+   ],
+   [
+    "AN’S · exterior > logo [MeshBasicMaterial]",
+    198,
+    1
+   ],
+   [
+    "R11 wc193.solid [MeshStandardMaterial]",
+    192,
+    1
+   ],
+   [
+    "R11 tex8e4b49b9-53a7-4cb6-9e [MeshBasicMaterial]",
+    172,
+    1
+   ],
+   [
+    "R11 tex66acdf1b-e65b-45ac-ba [MeshBasicMaterial]",
+    120,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 시설 장비 8F > 시설 장비 8F · 유리와 접지 그림자 [ShaderMaterial]",
+    120,
+    2
+   ],
+   [
+    "R11 tex16d518c4-8614-4b92-ae [MeshBasicMaterial]",
+    104,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > AN’S • 떼 > stroller2 [ShaderMaterial]",
+    104,
+    1
+   ],
+   [
+    "AN’S · exterior > 철문 벽등 [MeshLambertMaterial]",
+    96,
+    1
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial]",
+    96,
+    8
+   ],
+   [
+    "R20 · 실제 실내 > 실내 바닥 [MeshBasicMaterial]",
+    86,
+    4
+   ],
+   [
+    "R11 lamp [MeshBasicMaterial]",
+    76,
+    1
+   ],
+   [
+    "dept_yard > yard.labels [MeshLambertMaterial]",
+    68,
+    1
+   ],
+   [
+    "EV · ESC 8F > EV · active displays / ESC · [MeshBasicMaterial]",
+    54,
+    1
+   ],
+   [
+    "EV · ESC 8F > ESC · well lining and revers [MeshBasicMaterial]",
+    52,
+    1
+   ],
+   [
+    "roof > 테라스 · 노을 바 [MeshLambertMaterial]",
+    48,
+    4
+   ],
+   [
+    "roof > 테라스 · 디저트 바 [MeshLambertMaterial]",
+    48,
+    4
+   ],
+   [
+    "roof > 테라스 · 책 정원 [MeshLambertMaterial]",
+    48,
+    4
+   ],
+   [
+    "roof > 테라스 · 마당 라운지 [MeshLambertMaterial]",
+    48,
+    4
+   ],
+   [
+    "roof > 카페 유리벽 · 바깥 맑은 유리 [GLASS26]",
+    42,
+    1
+   ],
+   [
+    "AN’S · exterior > lin [MeshLambertMaterial]",
+    32,
+    1
+   ],
+   [
+    "AN’S • retail 8F > 8F · signs 6 [MeshBasicMaterial ×13]",
+    26,
+    1
+   ],
+   [
+    "EV · ESC 8F > ESC · suspended destinations [MeshBasicMaterial]",
+    24,
+    1
+   ],
+   [
+    "AN’S • retail 8F > 8F · signs 0 [MeshBasicMaterial ×12]",
+    24,
+    1
+   ],
+   [
+    "AN’S • retail 8F > AN’s · 옆 간판 [MeshBasicMaterial]",
+    16,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×5]",
+    10,
+    1
+   ],
+   [
+    "roof > 테라스 · 노을 바 [MeshBasicMaterial]",
+    4,
+    2
+   ],
+   [
+    "roof [MeshBasicMaterial]",
+    4,
+    2
+   ],
+   [
+    "roof > 테라스 · 디저트 바 [MeshBasicMaterial]",
+    4,
+    2
+   ],
+   [
+    "roof > 테라스 · 책 정원 [MeshBasicMaterial]",
+    4,
+    2
+   ],
+   [
+    "roof > 테라스 · 마당 라운지 [MeshBasicMaterial]",
+    4,
+    2
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 8F_하늘마당_안내판 [MeshBasicMaterial ×2]",
+    4,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · type [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · foot [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "(이름 없음) [ShaderMaterial]",
+    4,
+    2
+   ],
+   [
+    "AN’S • retail 8F > 8F · signs 12 [MeshBasicMaterial ×2]",
+    4,
+    1
+   ],
+   [
+    "roof > 7F_노을바_메뉴판 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "roof > 6F_디저트바_메뉴판 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "roof > 5F_책정원_메뉴판 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "World horizon 26 [a26-world]",
+    2,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > AN’S • 떼 > 떼 그림자 [ShaderMaterial]",
+    2,
+    1
+   ]
+  ],
+  "pose": [
+   300,
+   35.650000000000006,
+   -15,
+   0.13999999999999993,
+   0.9075712110370516,
+   171.48717948717947
+  ]
+ }
+}

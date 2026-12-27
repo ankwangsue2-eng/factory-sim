@@ -1,0 +1,169 @@
+{
+ "B1": {
+  "people": 395,
+  "frames": 4,
+  "status": {
+   "tri": 1712793,
+   "calls": 1048
+  },
+  "sum": 431242,
+  "draws": 1007,
+  "geo": 347,
+  "tex": 135,
+  "rows": [
+   [
+    "AN’S • Staff 6 > far4 [ShaderMaterial]",
+    259538,
+    40
+   ],
+   [
+    "AN’S • 푸드홀 [ShaderMaterial]",
+    81856,
+    3
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×85]",
+    24480,
+    1
+   ],
+   [
+    "Restroom33 B1 [MeshBasicMaterial]",
+    19896,
+    773
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×22]",
+    13948,
+    1
+   ],
+   [
+    "AN’S • 손에 든 것 [ShaderMaterial]",
+    10944,
+    3
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×396]",
+    6732,
+    1
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial]",
+    2868,
+    164
+   ],
+   [
+    "EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×286]",
+    1716,
+    1
+   ],
+   [
+    "EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×234]",
+    1404,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×101]",
+    1212,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > AN’S • 떼 > baby2 [ShaderMaterial]",
+    1020,
+    1
+   ],
+   [
+    "Coupled escalators · gate [MeshLambertMaterial]",
+    960,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×396]",
+    792,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×12]",
+    768,
+    1
+   ],
+   [
+    "Coupled escalators · gate > ESC-20 · 고정판 [MeshLambertMaterial]",
+    648,
+    1
+   ],
+   [
+    "EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×100]",
+    600,
+    1
+   ],
+   [
+    "EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×40]",
+    480,
+    1
+   ],
+   [
+    "EV · ESC B1 > ESC · laminated glass [GLASS26 ×36]",
+    432,
+    1
+   ],
+   [
+    "EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×39]",
+    234,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > AN’S • 떼 > carrier2 [ShaderMaterial]",
+    204,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×14]",
+    168,
+    1
+   ],
+   [
+    "EV · ESC B1 > EV · active displays / ESC · [MeshBasicMaterial]",
+    102,
+    1
+   ],
+   [
+    "Coupled escalators · gate > ESC-20 · 유리 [GLASS26]",
+    96,
+    1
+   ],
+   [
+    "움직이는 문짝 [ShaderMaterial]",
+    86,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×22]",
+    44,
+    1
+   ],
+   [
+    "Coupled escalators · gate > EV · active displays / ESC · [MeshBasicMaterial]",
+    12,
+    1
+   ],
+   [
+    "(이름 없음) [ShaderMaterial]",
+    2,
+    1
+   ],
+   [
+    "EV · ESC B1 > ESC · suspended destinations [MeshBasicMaterial]",
+    0,
+    1
+   ]
+  ],
+  "pose": [
+   308.65,
+   1,
+   -10.45,
+   0.17999999999999985,
+   1.0499999999999998,
+   331.28205128205127
+  ]
+ }
+}
