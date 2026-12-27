@@ -1278,7 +1278,7 @@ function director17(key,rows,data17){
    if(guests.size>=4||!a.f?.nav)return 'busy'
    for(const v of slots){const b=v.owner;if(b&&b!==a&&b.slot===v&&there(b,v)&&!b.moment17&&!blocked17(b)&&!b.touch7&&!b.play6&&!b.carry6?.some(q=>!q.off&&/^(hand|cup|phone|umbrella)$/.test(q.how))){stay17(b,t+7);return 'here'}}
    const pv=slots.find(v=>v&&!v.owner&&!v.reserved38&&!v.off6)||beside17(a.f,a.slot.q,mode,a);if(!pv)return met.자리없음=(met.자리없음||0)+1,'none'
-   let b=null,near=15;for(const q of list){if(q===a||next.get(q)>t||!free17(q,null,!staff,kid)||!q.f.nav.same(q.x,q.y,pv.q))continue;const d=hypot(q.x-pv.q[0],q.y-pv.q[1]);if(d<near&&d>.6){near=d;b=q}}
+   let b=null,near=15;for(const q of list){if(q===a||next.get(q)>t||!free17(q,null,!staff,kid)||slots.length&&q.carry6?.some(o=>!o.off&&/^(hand|cup|phone|umbrella)$/.test(o.how))||!q.f.nav.same(q.x,q.y,pv.q))continue;const d=hypot(q.x-pv.q[0],q.y-pv.q[1]);if(d<near&&d>.6){near=d;b=q}}
    if(!b)return met.사람없음=(met.사람없음||0)+1,'none'
    send17(b,pv,t);met.부름=(met.부름||0)+1;guests.set(a,{b,pv,t,at:a.slot,again:0,own:slots.includes(pv)});return 'coming'}
   if(there(g.b,g.pv)){stay17(g.b,t+7);if(!g.ok){g.ok=1;met.옴=(met.옴||0)+1}return 'here'}

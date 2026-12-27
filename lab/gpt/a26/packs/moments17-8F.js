@@ -17,6 +17,8 @@ for(const s of slots)for(const p of s.places){
  // 보행 경로가 없는 원본 위치는 재생성한 자리표에서 대응 지점이 확인될 때만 사용한다.
  if(needSpot38.has(p.i))p.new=false
 }
+// '잠든 손님' 장면은 바로 옆 침대에 진짜로 누운 손님이 있어야 시작
+{const s=slots.find(s=>s.id===34),n=slots.find(s=>s.id===31);if(s&&n){s.bed17=n.places[0];s.mode='EP'}}
 const points=new Map()
 for(const s of slots)for(const p of s.places)points.set(p.i,{p,s})
 // 06 실행기는 각 행동을 독립 집계한다.
@@ -296,7 +298,7 @@ function mount(T,scene,batch,bodies,f,ground){
     const companions=[]
     if(s.mode.includes('P'))for(const b of list){
      const r=byQ.get(b.slot?.q)
-     if(b!==a&&r?.s===s&&b.slot.owner===b&&!b.goal&&!b.play6&&!b.cue29&&!b.target&&!b.act7&&
+     if(b!==a&&(r?.s===s||s.bed17&&r?.p===s.bed17)&&b.slot.owner===b&&!b.goal&&!b.play6&&!b.cue29&&!b.target&&!b.act7&&
       (b.state==='sit'||b.state==='look')&&b.due-t>(1-cue.u)*5.6+.12&&t-b.since>.3&&
       (!b.sit4||b.sit4>.95)&&!b.carry6?.some(o=>!o.off&&['hand','phone','cup','umbrella'].includes(o.how)))companions.push([b,r.p])
     }
@@ -340,7 +342,7 @@ function mount(T,scene,batch,bodies,f,ground){
      pose.chest.yaw=min(.34,max(-.34,aim*.38))*k
      pose.head.yaw=min(.65,max(-.65,aim*.57))*k
      for(const m of [0,1]){let h=m?pose.hands.L:pose.hands.R;h.wrist=[m?.21:-.21,p.i<0?p.h+.21:.855,p.i<0?.275:.099];h.direction=[0,p.i<0?-.22:-.9,p.i<0?1:.34];h.grip=.18}
-     v.style=s.style;v.stage=action(v);v.yaw=a.ra
+     v.style=follow&&s.bed17?'nap':s.style;v.stage=action(v);v.yaw=a.ra
      pose.chest.pitch+=v.stage.bend||0;pose.head.pitch+=v.stage.nod||0;pose.head.yaw+=v.stage.look||0
     }
     info=base.call(batch,list,hi,t,mid)
@@ -364,9 +366,9 @@ function mount(T,scene,batch,bodies,f,ground){
     const v=byQ.get(a.slot?.q)
     if(a.play6?.p?.flags?.startsWith('m17 '))G.PLAY6?.stop(a)
     if(v&&v.p===v.s.places[0]&&!reserved.has(a)&&!(cool.get(a)>t)&&(v.s.mode.includes('P')||S.wants(v.s))&&a.slot.owner===a&&!a.goal&&!a.play6&&!a.cue29&&!a.touch7&&(a.state==='look'||a.state==='sit'&&a.sit4>.97)&&abs(delta(a.ra-v.p.r))<.38&&!a.party29&&!a.tray&&!a.hands7&&!a.carry6?.some(q=>!q.off&&['hand','cup','phone','umbrella'].includes(q.how))&&!(alone.get(v.s)>t)){
-     const seats=v.s.places.slice(1).map(p=>slotAt.get(p)).filter(Boolean),r=S.invite(list,a,t,{slots:v.s.mode.includes('P')?seats:[],mode:v.s.mode.includes('E')||v.p.k==='count'?'E':'G'})
+     const seats=[...v.s.places.slice(1),...v.s.bed17?[v.s.bed17]:[]].map(p=>slotAt.get(p)).filter(Boolean),r=S.invite(list,a,t,{slots:v.s.mode.includes('P')?seats:[],mode:v.s.mode.includes('E')||v.p.k==='count'?'E':'G',staff:v.s.mode.includes('E')&&/둘이서|교대|동료/.test(v.s.title)})
      if(r==='here')S.stay(a,t+6.4)
-     else if(r==='none')alone.set(v.s,t+9)
+     else if(r==='none'){const n=v.s.miss17=(v.s.miss17||0)+1;if(n%4===0&&!v.s.bed17)alone.set(v.s,t+9);else{alone.set(v.s,t+1.5);cool.set(a,t+3)};guard.push([a,a.act7]);a.act7=true;continue}
      else{if(r==='coming')S.stay(a,t+7);guard.push([a,a.act7]);a.act7=true;continue}
     }
     const continuing=reserved.has(a)&&t<reserved.get(a).start+5.6
@@ -391,6 +393,7 @@ function choreography(A,v){
  const f=s.style,he=p.h||.45
  const item=s.items[0]
  const push=(x0,x1)=>mix(x0,x1,l),c=.915
+ if(follow&&s.bed17)return
  if(follow&&!['family','night','mugs','fight','argue','coffee'].includes(f)){
    if(f==='hat'){g.high=true;together(.085,1.12*H+.30*l,.32);g.look=-.2*l}
    else if(f==='bat')hand(0,-.25*l,y,.28+.10*l)
