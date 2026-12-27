@@ -1,0 +1,519 @@
+{
+ "OUT": {
+  "people": null,
+  "frames": 4,
+  "status": {
+   "tri": 553517,
+   "calls": 169
+  },
+  "sum": 495581,
+  "draws": 167,
+  "geo": 230,
+  "tex": 96,
+  "rows": [
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · overview [Baked street vitrines · wide]",
+    75455,
+    1
+   ],
+   [
+    "AN’S · exterior > vc [MeshLambertMaterial]",
+    71388,
+    1
+   ],
+   [
+    "cars26.still [cars26]",
+    71040,
+    1
+   ],
+   [
+    "dept_yard > yard.structure [MeshLambertMaterial]",
+    32038,
+    1
+   ],
+   [
+    "road/street furniture [MeshPhongMaterial]",
+    31520,
+    1
+   ],
+   [
+    "AN’S · exterior > rim [MeshPhongMaterial]",
+    14874,
+    1
+   ],
+   [
+    "Planting broad [MeshLambertMaterial ×8]",
+    12848,
+    1
+   ],
+   [
+    "Planting spreading [MeshLambertMaterial ×8]",
+    12848,
+    1
+   ],
+   [
+    "cars26.live [cars26]",
+    12256,
+    1
+   ],
+   [
+    "Planting flowers [MeshLambertMaterial ×65]",
+    11700,
+    1
+   ],
+   [
+    "Planting upright [MeshLambertMaterial ×7]",
+    11242,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×15]",
+    9510,
+    1
+   ],
+   [
+    "AN’S · exterior > box [MeshPhongMaterial]",
+    9464,
+    1
+   ],
+   [
+    "Planting shrub [MeshLambertMaterial ×92]",
+    8464,
+    1
+   ],
+   [
+    "R20 · 실제 실내 [MeshBasicMaterial]",
+    7492,
+    6
+   ],
+   [
+    "R20 · 실제 실내 > 실내 14F · 멀리 [MeshBasicMaterial]",
+    6465,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · 5 exhibition plinths a [MeshStandardMaterial]",
+    6422,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · roof > AN’S · 디테일 1224 · roof · sol [MeshBasicMaterial]",
+    5740,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 7F · 멀리 [MeshBasicMaterial]",
+    4605,
+    1
+   ],
+   [
+    "road/signals [MeshBasicMaterial]",
+    4368,
+    1
+   ],
+   [
+    "Mannequin26 / street > ANS · Mannequin26 [ShaderMaterial]",
+    4067,
+    1
+   ],
+   [
+    "S34 · 가로 화단과 꽃잎 [MeshLambertMaterial]",
+    3732,
+    1
+   ],
+   [
+    "AN’S · exterior > court rail 26 [GLASS26]",
+    3444,
+    2
+   ],
+   [
+    "AN’S · exterior > inn [MeshStandardMaterial]",
+    3400,
+    1
+   ],
+   [
+    "dept_yard > yard.paint [MeshLambertMaterial]",
+    3217,
+    1
+   ],
+   [
+    "AN’S · exterior > steel [MeshPhongMaterial]",
+    3216,
+    1
+   ],
+   [
+    "쇼윈도 · 진열품 및 가림막 [MeshLambertMaterial]",
+    3104,
+    1
+   ],
+   [
+    "AN’S · exterior > out [MeshPhongMaterial]",
+    2938,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 천장등 [MeshBasicMaterial ×211]",
+    2532,
+    1
+   ],
+   [
+    "AN’S · exterior > cw [MeshPhongMaterial]",
+    2452,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 16F · 멀리 [MeshBasicMaterial]",
+    2232,
+    1
+   ],
+   [
+    "R11 solid [MeshStandardMaterial]",
+    2152,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 17F · 멀리 [MeshBasicMaterial]",
+    2147,
+    1
+   ],
+   [
+    "road/paving [MeshLambertMaterial]",
+    2144,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 천장등 [MeshBasicMaterial ×174]",
+    2088,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 11F · 멀리 [MeshBasicMaterial]",
+    1937,
+    1
+   ],
+   [
+    "AN’S · exterior > Courtyard.lights [MeshStandardMaterial]",
+    1828,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 8F · 멀리 [MeshBasicMaterial]",
+    1792,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 천장등 [MeshBasicMaterial ×147]",
+    1764,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · soli [MeshBasicMaterial]",
+    1696,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 9F · 멀리 [MeshBasicMaterial]",
+    1682,
+    1
+   ],
+   [
+    "dept_yard > yard.paving [MeshLambertMaterial]",
+    1542,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 10F · 멀리 [MeshBasicMaterial]",
+    1516,
+    1
+   ],
+   [
+    "측문 안쪽 3D 통로 [MeshLambertMaterial]",
+    1512,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 15F · 멀리 [MeshBasicMaterial]",
+    1459,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · recessed spots 3500 K > B13 · ceiling 4 lines 20 spo [MeshStandardMaterial]",
+    1458,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 바닥 [MeshBasicMaterial]",
+    1427,
+    30
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×77]",
+    1309,
+    1
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial]",
+    1260,
+    27
+   ],
+   [
+    "Wide · 설비28 밖 > Wide · 설비28 밖 [MeshBasicMaterial]",
+    996,
+    1
+   ],
+   [
+    "R11 glass26 [GLASS26]",
+    720,
+    2
+   ],
+   [
+    "측문 12·13 · 자동문 틀 [MeshPhongMaterial]",
+    720,
+    1
+   ],
+   [
+    "road/paint [MeshLambertMaterial]",
+    666,
+    1
+   ],
+   [
+    "AN’S · exterior > glass [GLASS26]",
+    608,
+    2
+   ],
+   [
+    "Planting • surface contact [MeshLambertMaterial]",
+    595,
+    1
+   ],
+   [
+    "AN’S · exterior > door [MeshLambertMaterial]",
+    572,
+    1
+   ],
+   [
+    "안전모 [MeshLambertMaterial ×1]",
+    482,
+    1
+   ],
+   [
+    "14F·15F staff offices · wind > a26 · fitted rooms [MeshBasicMaterial]",
+    476,
+    1
+   ],
+   [
+    "AN’S · exterior > lin [MeshLambertMaterial]",
+    448,
+    1
+   ],
+   [
+    "AN’S · exterior > logo [MeshBasicMaterial]",
+    402,
+    1
+   ],
+   [
+    "cars26.still.shadow [cars26.shadow]",
+    370,
+    1
+   ],
+   [
+    "dept_yard > yard.asphalt [MeshLambertMaterial]",
+    368,
+    1
+   ],
+   [
+    "yard38.arms [MeshLambertMaterial ×30]",
+    360,
+    1
+   ],
+   [
+    "AN’S · exterior > lamp [MeshBasicMaterial]",
+    312,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 4F · 멀리 [MeshBasicMaterial]",
+    294,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 천장등 [MeshBasicMaterial ×24]",
+    288,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · G1 and 5 m sliding ent [GLASS26]",
+    264,
+    2
+   ],
+   [
+    "14F·15F staff offices · wind > a26 · M26 spandrel returns [MeshBasicMaterial]",
+    224,
+    1
+   ],
+   [
+    "Ground • west road • plinth [MeshLambertMaterial]",
+    212,
+    1
+   ],
+   [
+    "dept_yard > yard.labels [MeshLambertMaterial]",
+    170,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×77]",
+    154,
+    1
+   ],
+   [
+    "entry [MeshStandardMaterial]",
+    128,
+    1
+   ],
+   [
+    "AN’S · exterior > poster [MeshLambertMaterial]",
+    126,
+    1
+   ],
+   [
+    "dept_yard > yard.lamps [MeshLambertMaterial]",
+    116,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 17F · 곡선 복도 끝 [MeshBasicMaterial]",
+    100,
+    1
+   ],
+   [
+    "AN’S · exterior > 철문 벽등 [MeshLambertMaterial]",
+    96,
+    1
+   ],
+   [
+    "측문 12·13 · 자동문 유리 [GLASS26]",
+    96,
+    2
+   ],
+   [
+    "AN’S · exterior > wood [MeshLambertMaterial]",
+    80,
+    1
+   ],
+   [
+    "AN’S · exterior > grass [MeshLambertMaterial]",
+    68,
+    1
+   ],
+   [
+    "cars26.live.shadow [cars26.shadow]",
+    66,
+    1
+   ],
+   [
+    "AN’S · exterior > avl [MeshLambertMaterial]",
+    48,
+    1
+   ],
+   [
+    "R11 glass [MeshLambertMaterial]",
+    48,
+    2
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×15]",
+    30,
+    1
+   ],
+   [
+    "dept_yard > yard.screens [MeshBasicMaterial]",
+    20,
+    1
+   ],
+   [
+    "road/asphalt [MeshLambertMaterial]",
+    16,
+    1
+   ],
+   [
+    "R11 tex2511f39b-1e3d-4955-85 [MeshBasicMaterial]",
+    8,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · foot [MeshBasicMaterial]",
+    8,
+    2
+   ],
+   [
+    "R11 texa4062282-f1c0-4072-8f [MeshBasicMaterial]",
+    8,
+    2
+   ],
+   [
+    "1F · B13 B14 > Sant’Agata · inbound reveal [MeshBasicMaterial]",
+    8,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · type [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "B13 · Ø6m rotating platform > Sant’Agata · turntable inlay [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "World horizon 26 [a26-world]",
+    2,
+    1
+   ],
+   [
+    "1F · B13 B14 > Sant’Agata · north entrance [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "1F · B13 B14 > Sant’Agata · south portal [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "1F · B13 B14 > Sant’Agata · reception wall [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · north [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · portal [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "(이름 없음) [ShaderMaterial]",
+    2,
+    1
+   ],
+   [
+    "B13 · Ø6m rotating platform > B13 · tyre contact AO [MeshBasicMaterial]",
+    2,
+    1
+   ]
+  ],
+  "pose": [
+   307,
+   9.5,
+   3,
+   0.53,
+   0.589,
+   557.3333333333333
+  ]
+ }
+}
