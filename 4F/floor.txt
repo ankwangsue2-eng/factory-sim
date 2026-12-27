@@ -1,0 +1,36 @@
+  앉는 길: 93/93 (빼서 앉는 의자 0, 옆으로 옮겨 앉음 1, 돌아앉은 벤치 0, 옆자리가 비어야 지나는 자리 0)
+[4F] 걷는 칸 30589 (317 ms) · 계산대 10곳(밥집 0) · 먹는 의자 0 · 쉬는 자리 93 · 구경 자리 424/347가구 · 드나드는 곳 34 · 퇴식 0 · 거닐기 70 · 이야기 10
+  문 open 14 · ev 18 · fire 25 · slide 16 · card 13 | 움직이는 문 16(직원 카드문 0)
+  손님이 못 가는 의자 12 (직원 방) · 직원 의자 0 · 닫힌 문 38 · 열린 문 30
+  자동으로 못 뽑은 자리 20:
+   - 구경할 앞자리가 없음 20: 197·벽행거@60.1,6.5 | 205·벽행거@74.8,35.3 | 210·벽행거@69.2,31.8 | 232·벽선반@5.2,35.3 | 237·벽행거@10.8,31.8 | 238·벽행거@9.1,32.6 | 250·벽선반@31.9,-3.8 | 256·벽행거@44.6,-11.1 …
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/3893669 | 가장 오래 막힘 19.0s · 다시 정함 {"meet":31,"browse":852,"stroll":305,"inspect":37,"toBench":39,"hostTo":23,"approach":36,"gate":117,"home":25,"queue":12}
+     진짜 겹침(그리는 몸으로 잼, 3893669번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.51 m) · 쟁반이 남의 몸에 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 4.2·4.3·4.5%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 showClothes 76 · camera 55 · bow 77 · guide 114 · wave 52 · lowShelf 11
+     직원 32 + 손님 310 (층에 가장 많이 342명) · 식사 끝 0 · 계산 249 · 구경 2312 · 물건 만짐 보고 놓음 354, 담음 0, 만지기 343 주인 어긋남 0 · 나감 277 · 계산 시간 135550 ms
+     옆걸음 {"건":0,"걸은분":2183.7,"종류":{},"심한순간":[]}
+     직원 뒤라 못 나오는 칸 110 · 뺀 자리 4
+CHECK {"floor":"4F","seed":121921,"seconds":600,"guests":310,"staff":32,"done":0,"peak":342,"cells":30589,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":3893669,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.5118565956826969,"wait":19,"events":{"look":2312,"입구에서 비켜 기다림":1759,"idle":245,"동작 showClothes":76,"만짐 back":354,"만짐 carry":284,"만짐 feel":343,"동작 camera":55,"ready":1876,"view":662,"동작 bow":77,"stockCheck":229,"act":384,"붐벼서 다른 데로":509,"depart_escalator":179,"동작 guide":114,"at_pay":249,"pay":249,"rest":1405,"chat":134,"sit":158,"동작 wave":52,"depart_elevator":115,"outside":292,"동작 lowShelf":11,"waitPair":2},"transfer":{"in escalator":258,"in elevator":19},"ownership":0,"error":null,"pass":true}
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 1.06% · 5명 2.85% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 13.72% · 비켜 기다림 1759
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/3898606 | 가장 오래 막힘 16.0s · 다시 정함 {"browse":857,"toBench":36,"stroll":334,"inspect":49,"meet":20,"approach":33,"gate":136,"hostTo":24,"queue":16,"home":22}
+     진짜 겹침(그리는 몸으로 잼, 3898606번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.51 m) · 쟁반이 남의 몸에 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 4.2·4.4·4.6%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 showClothes 87 · wave 50 · bow 61 · guide 107 · camera 60 · lowShelf 5
+     직원 32 + 손님 310 (층에 가장 많이 342명) · 식사 끝 0 · 계산 227 · 구경 2428 · 물건 만짐 보고 놓음 377, 담음 0, 만지기 338 주인 어긋남 0 · 나감 270 · 계산 시간 139419 ms
+     옆걸음 {"건":0,"걸은분":2173.1,"종류":{},"심한순간":[]}
+     직원 뒤라 못 나오는 칸 110 · 뺀 자리 4
+CHECK {"floor":"4F","seed":122898,"seconds":600,"guests":310,"staff":32,"done":0,"peak":342,"cells":30589,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":3898606,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.5061364354120198,"wait":16,"events":{"look":2428,"입구에서 비켜 기다림":1795,"만짐 feel":338,"동작 showClothes":87,"만짐 carry":266,"idle":247,"ready":1735,"동작 wave":50,"만짐 back":377,"동작 bow":61,"view":638,"act":368,"동작 guide":107,"동작 camera":60,"동작 lowShelf":5,"stockCheck":213,"depart_elevator":115,"붐벼서 다른 데로":515,"chat":148,"at_pay":227,"pay":227,"rest":1610,"outside":301,"sit":140,"depart_escalator":172,"waitPair":2},"transfer":{"in elevator":16,"in escalator":254},"ownership":0,"error":null,"pass":true}
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 1.47% · 5명 2.64% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 13.01% · 비켜 기다림 1795
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/3896597 | 가장 오래 막힘 14.0s · 다시 정함 {"browse":918,"toBench":41,"stroll":343,"meet":33,"inspect":40,"approach":35,"queue":25,"home":25,"gate":119,"hostTo":16}
+     진짜 겹침(그리는 몸으로 잼, 3896597번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.51 m) · 쟁반이 남의 몸에 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 4.5·4.4·4.5%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 camera 46 · bow 64 · lowShelf 11 · showClothes 66 · wave 50 · guide 109
+     직원 32 + 손님 310 (층에 가장 많이 342명) · 식사 끝 0 · 계산 234 · 구경 2304 · 물건 만짐 보고 놓음 357, 담음 0, 만지기 321 주인 어긋남 0 · 나감 273 · 계산 시간 138393 ms
+     옆걸음 {"건":0,"걸은분":2177,"종류":{},"심한순간":[]}
+     직원 뒤라 못 나오는 칸 110 · 뺀 자리 4
+CHECK {"floor":"4F","seed":123875,"seconds":600,"guests":310,"staff":32,"done":0,"peak":342,"cells":30589,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":3896597,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.5081422921627209,"wait":14,"events":{"look":2304,"입구에서 비켜 기다림":1672,"idle":246,"만짐 back":357,"ready":1615,"만짐 carry":269,"만짐 feel":321,"동작 camera":46,"동작 bow":64,"view":646,"동작 lowShelf":11,"동작 showClothes":66,"act":340,"붐벼서 다른 데로":567,"동작 wave":50,"stockCheck":227,"rest":1690,"depart_elevator":128,"sit":160,"chat":106,"at_pay":234,"pay":234,"depart_escalator":168,"동작 guide":109,"outside":296,"waitPair":4},"transfer":{"in escalator":258,"in elevator":15},"ownership":0,"error":null,"pass":true}
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 2.34% · 5명 3.26% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 17.29% · 비켜 기다림 1672
+합격 (4F) · lab/people/floors/4F.json 238 KB
+썼음 lab/gpt/a26/packs/people-4F.js
+끝값 0

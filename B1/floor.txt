@@ -1,0 +1,66 @@
+  앉는 길: 325/325 (빼서 앉는 의자 318, 옆으로 옮겨 앉음 1, 돌아앉은 벤치 0, 옆자리가 비어야 지나는 자리 0)
+[B1] 걷는 칸 34588 (10951 ms) · 계산대 42곳(밥집 7) · 먹는 의자 312 · 쉬는 자리 13 · 구경 자리 434/436가구 · 드나드는 곳 38 · 퇴식 4 · 거닐기 70 · 이야기 10
+  문 ev 20 · fire 28 · card 51 · open 30 · slide 2 · held 4 | 움직이는 문 8(직원 카드문 2)
+  손님이 못 가는 의자 531 (직원 방) · 직원 의자 27 · 닫힌 문 79 · 열린 문 36
+  자동으로 못 뽑은 자리 16:
+   - 계산대 뒤에 직원이 못 섬 1: 2740·계산대 1.8×0.7@66.0,49.6
+   - 구경할 앞자리가 없음 15: 6·계산대 앞 낮은 진열대 2.0@23.1,40.8 | 12·계산대 앞 낮은 진열대 2.0@27.2,40.8 | 15·계산대 앞 낮은 진열대 2.0@29.3,40.8 | 21·계산대 앞 낮은 진열대 2.0@33.4,40.8 | 24·계산대 앞 낮은 진열대 2.0@35.4,40.8 | 30·계산대 앞 낮은 진열대 2.0@39.5,40.8 | 36·계산대 앞 낮은 진열대 2.0@43.6,40.8 | 39·계산대 앞 낮은 진열대 2.0@45.7,40.8 …
+  시작값 1: 불합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 32 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 66/453769{"xPass":66} | 가장 오래 막힘 97.0s · 다시 정함 {"browse":69,"meet":5,"queue":9,"xWay":9,"gate":40,"return":79,"xPark":29,"approach":26,"stroll":73,"toSeat":12,"toBench":15,"home":18,"xTidy":6,"xBasket":1,"hostTo":5,"xCart":6,"xGate":3,"serverWalk":2,"xGateOut":1,"xServe":1,"xCartBack":6,"xBasketBack":2}
+     진짜 겹침(그리는 몸으로 잼, 453769번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.49 m) · 쟁반이 남의 몸에 닿음 197 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 1.7·2.8·3.5%
+     앉아 먹는 사람 처음 156 가운데 58 끝 42 / 의자 312
+     동작 wave 6 · guide 9 · taste 14 · bow 52 · camera 7 · lowShelf 4
+     직원 66 + 손님 320 (층에 가장 많이 388명) · 식사 끝 173 · 계산 153 · 구경 480 · 물건 만짐 보고 놓음 111, 담음 26, 만지기 0 주인 어긋남 0 · 나감 192 · 계산 시간 280644 ms
+     옆걸음 {"건":0,"카트물러난초":230,"걸은분":1669.2,"종류":{},"심한순간":[]}
+     직원 뒤라 못 나오는 칸 108 · 뺀 자리 0
+     갇힘 {"from":284,"id":71,"role":"guest","at":314,"x":282.91,"z":-10.89,"state":"return","goal":[282.87,-10.95],"chair":-1,"exit":-1,"칸":13769,"near":"151 guest returnWait -0.05,-0.82 | 222 guest returnWait -0.60,-0.38 | 187 guest returnWait 0.61,-0.34","sec":33}
+     갇힘 {"from":301,"id":151,"role":"guest","at":331,"x":282.87,"z":-11.7,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13322,"near":"215 guest return 0.16,-0.84 | 234 guest gate -0.57,0.58 | 113 guest return -0.83,0.04 | 222 guest giveBack -0.00,0.75","sec":31}
+     갇힘 {"from":315,"id":107,"role":"guest","at":345,"x":284.33,"z":-11.79,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":14089,"near":"113 guest browse -0.54,0.52 | 110 guest gate 0.04,0.70","sec":42}
+     갇힘 {"from":316,"id":182,"role":"guest","at":346,"x":315.09,"z":-13.05,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":21097,"near":"201 guest returnWait 0.76,-0.09","sec":45}
+     갇힘 {"from":320,"id":130,"role":"guest","at":350,"x":282.87,"z":-13.29,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12661,"near":"176 guest return -0.17,0.87 | 77 guest stroll 0.47,0.76","sec":48}
+     갇힘 {"from":325,"id":240,"role":"guest","at":355,"x":281.19,"z":-12.65,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12128,"near":"216 guest return -0.02,0.65","sec":49}
+     갇힘 {"from":326,"id":201,"role":"guest","at":356,"x":315.85,"z":-13.14,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20707,"near":"182 guest returnWait -0.76,0.09 | 94 guest return -0.07,-0.80 | 106 guest return 0.70,-0.34 | 181 guest returnWait 0.38,0.49","sec":48}
+     갇힘 {"from":340,"id":181,"role":"guest","at":370,"x":316.23,"z":-12.65,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20834,"near":"201 guest returnWait -0.38,-0.49 | 101 guest gate -0.80,0.32","sec":38}
+     갇힘 {"from":344,"id":151,"role":"guest","at":374,"x":280.32,"z":-10.19,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12927,"near":"","sec":34}
+     갇힘 {"from":386,"id":151,"role":"guest","at":416,"x":280.01,"z":-11.94,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":11868,"near":"172 guest returnWait 0.53,-0.30","sec":40}
+     갇힘 {"from":387,"id":172,"role":"guest","at":417,"x":280.53,"z":-12.23,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":11996,"near":"151 guest returnWait -0.53,0.30","sec":38}
+     갇힘 {"from":394,"id":240,"role":"guest","at":424,"x":283.19,"z":-11.05,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13929,"near":"74 guest return -0.42,-0.61","sec":97}
+     갇힘 {"from":398,"id":145,"role":"guest","at":428,"x":283.69,"z":-13.77,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12789,"near":"244 server home 0.65,-0.45","sec":38}
+     갇힘 {"from":413,"id":182,"role":"guest","at":443,"x":282.07,"z":-11.87,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12922,"near":"145 guest rackWait -0.53,-0.60 | 117 guest return 0.78,-0.35 | 90 guest approach -0.30,0.50 | 72 guest returnWait 0.61,0.35","sec":33}
+     갇힘 {"from":418,"id":227,"role":"guest","at":448,"x":285.34,"z":-14.36,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13313,"near":"279 guest partyWalk -0.39,-0.47","sec":35}
+     갇힘 {"from":425,"id":74,"role":"guest","at":455,"x":283.45,"z":-11.94,"state":"return","goal":[281.54,-13.23],"chair":-1,"exit":-1,"칸":13463,"near":"117 guest return -0.62,-0.40 | 90 guest approach 0.28,-0.55 | 72 guest returnWait -0.76,0.42 | 240 guest returnWait -0.19,0.81","sec":31}
+     갇힘 {"from":429,"id":72,"role":"guest","at":459,"x":282.68,"z":-11.52,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13323,"near":"230 guest return -0.69,-0.34 | 240 guest returnWait 0.57,0.39 | 243 server clean -0.48,0.59","sec":32}
+     갇힘 {"from":438,"id":156,"role":"guest","at":468,"x":317.13,"z":-10.95,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":21216,"near":"241 guest return -0.68,-0.45 | 168 guest rackWait 0.00,-0.76","sec":44}
+     갇힘 {"from":443,"id":189,"role":"guest","at":473,"x":284.06,"z":-11.13,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":14253,"near":"240 guest returnWait -0.80,0.00","sec":33}
+     갇힘 {"from":448,"id":70,"role":"guest","at":478,"x":280.63,"z":-12.98,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":11738,"near":"280 guest partyWalk 0.51,-0.19","sec":40}
+     갇힘 {"from":451,"id":142,"role":"guest","at":481,"x":284.01,"z":-13.17,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13178,"near":"172 guest return 0.07,0.61","sec":36}
+     갇힘 {"from":453,"id":118,"role":"guest","at":483,"x":282.49,"z":-13.1,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12529,"near":"279 guest partyWalk -0.79,-0.05 | 278 guest partyWalk -0.37,-0.65 | 189 guest rackWait 0.37,0.63 | 280 guest partyWalk -0.24,0.50","sec":41}
+     갇힘 {"from":459,"id":139,"role":"guest","at":489,"x":318.14,"z":-15.38,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":18608,"near":"190 guest stroll -0.25,0.69 | 130 guest rackWait 0.33,0.63","sec":35}
+     갇힘 {"from":463,"id":117,"role":"guest","at":493,"x":285.49,"z":-11.76,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":14739,"near":"","sec":32}
+     갇힘 {"from":464,"id":226,"role":"guest","at":494,"x":317.06,"z":-13.14,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":20184,"near":"190 guest stroll -0.77,-0.36 | 160 guest rackWait 0.08,0.67","sec":38}
+     갇힘 {"from":480,"id":200,"role":"guest","at":510,"x":297.84,"z":-18.28,"state":"xCartBack","goal":[295.45,-17.91],"chair":-1,"exit":-1,"칸":17675,"near":"카트200 -0.16,0.22 | 카트200 0.49,-0.65","sec":47}
+     갇힘 {"from":497,"id":160,"role":"guest","at":527,"x":317.57,"z":-11.98,"state":"return","goal":[281.54,-14.75],"chair":-1,"exit":-1,"칸":20445,"near":"99 guest returnWait 0.28,-0.71 | 182 guest rackWait -0.44,-0.49 | 72 guest return -0.63,0.24","sec":30}
+     갇힘 {"from":506,"id":142,"role":"guest","at":536,"x":283.3,"z":-11.16,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13928,"near":"232 guest returnWait -0.06,-0.64 | 230 guest return 0.53,-0.65","sec":39}
+     갇힘 {"from":518,"id":242,"role":"guest","at":548,"x":282.83,"z":-14.79,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":11857,"near":"","sec":31}
+     갇힘 {"from":522,"id":232,"role":"guest","at":552,"x":283.25,"z":-11.8,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13464,"near":"103 guest rackWait -0.38,-0.67","sec":31}
+     갇힘 {"from":524,"id":72,"role":"guest","at":554,"x":316.63,"z":-12.04,"state":"return","goal":[317.13,-13.23],"chair":-1,"exit":-1,"칸":20832,"near":"70 guest return 0.82,0.02 | 238 guest return 0.53,-0.61 | 182 guest return 0.52,0.54","sec":30}
+     갇힘 {"from":525,"id":232,"role":"guest","at":555,"x":283.07,"z":-11.95,"state":"return","goal":[282.87,-11.71],"chair":-1,"exit":-1,"칸":13321,"near":"118 guest return -0.38,-0.68 | 230 guest return 0.13,-0.87","sec":31}
+  시작값 2: 불합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 4 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 44/454130{"xPass":44} | 가장 오래 막힘 39.0s · 다시 정함 {"stroll":73,"serverWalk":2,"return":57,"toBench":18,"xTidy":5,"browse":48,"toSeat":8,"xPark":29,"xCart":6,"gate":25,"approach":12,"queue":9,"findBell":1,"xMach":3,"home":13,"hostTo":3,"xLock":1,"xGrab":2,"xBasketBack":1,"meet":1,"xCartBack":6,"xWay":1}
+     진짜 겹침(그리는 몸으로 잼, 454130번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.48 m) · 쟁반이 남의 몸에 닿음 141 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 1.7·2.6·3.2%
+     앉아 먹는 사람 처음 156 가운데 54 끝 48 / 의자 312
+     동작 bow 66 · guide 6 · taste 19 · lowShelf 5 · camera 5 · wave 3
+     직원 66 + 손님 320 (층에 가장 많이 388명) · 식사 끝 182 · 계산 150 · 구경 413 · 물건 만짐 보고 놓음 102, 담음 27, 만지기 0 주인 어긋남 0 · 나감 178 · 계산 시간 118151 ms
+     옆걸음 {"건":0,"카트물러난초":239,"걸은분":1652.1,"종류":{},"심한순간":[]}
+     직원 뒤라 못 나오는 칸 108 · 뺀 자리 0
+     갇힘 {"from":299,"id":195,"role":"guest","at":329,"x":280.45,"z":-10.93,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":12537,"near":"168 guest return -0.70,0.28","sec":34}
+     갇힘 {"from":309,"id":165,"role":"guest","at":339,"x":283.66,"z":-11.49,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13927,"near":"208 guest returnWait -0.67,0.57","sec":39}
+     갇힘 {"from":314,"id":131,"role":"guest","at":344,"x":320.35,"z":-9.47,"state":"return","goal":[318.46,-14.75],"chair":-1,"exit":-1,"칸":20307,"near":"","sec":30}
+     갇힘 {"from":317,"id":208,"role":"guest","at":347,"x":282.99,"z":-10.92,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13929,"near":"144 guest return -0.20,-0.60 | 243 server idle -0.79,-0.01","sec":39}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 47/451775{"xPass":47} | 가장 오래 막힘 29.0s · 다시 정함 {"approach":20,"return":46,"xBasket":3,"browse":48,"toSeat":19,"gate":32,"xCart":9,"stroll":51,"findBell":1,"xPark":22,"toBench":17,"xTidy":5,"home":9,"serverWalk":6,"hostTo":4,"meet":2,"xBasketBack":1,"xCartBack":8,"xWay":2,"queue":6,"xGrab":1,"xGate":1,"xMach":1}
+     진짜 겹침(그리는 몸으로 잼, 451775번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.49 m) · 쟁반이 남의 몸에 닿음 107 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 1.5·2.5·3.3%
+     앉아 먹는 사람 처음 156 가운데 63 끝 47 / 의자 312
+     동작 camera 11 · guide 6 · taste 15 · wave 3 · bow 68 · lowShelf 2
+     직원 66 + 손님 320 (층에 가장 많이 388명) · 식사 끝 185 · 계산 162 · 구경 437 · 물건 만짐 보고 놓음 117, 담음 25, 만지기 0 주인 어긋남 0 · 나감 211 · 계산 시간 84020 ms
+     옆걸음 {"건":0,"카트물러난초":192,"걸은분":1667.9,"종류":{},"심한순간":[]}
+     직원 뒤라 못 나오는 칸 108 · 뺀 자리 0
+불합격 (B1) · lab/people/floors/B1.json 212 KB
+끝값 1
