@@ -1263,6 +1263,7 @@ void main(){
   if(n&&!batch.freeze)window.Motions30?.settle37?.(batch,ordered,n,time)
   if(n&&!batch.freeze)globalThis.Audit39?.finish?.(ordered,time,matrices,ROW,per,hand7)
   if(!batch.freeze)globalThis.Wallet38?.paint(T,group,ordered,time,matrices,ROW,per,hand7)
+  if(n&&!batch.freeze)globalThis.ANSArm41?.finish(batch,ordered,n)
   if(n&&!batch.freeze){batch.solveCount+=n;data.needsUpdate=true}
   perT.needsUpdate=ward.needsUpdate=true
   pc[0]=high;pc[1]=medium;pc[2]=n-high-medium;props.visible=n>0;props.count=n;pm[1].uniforms.block.value=high;pm[2].uniforms.block.value=high+medium
