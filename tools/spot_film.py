@@ -1,5 +1,5 @@
 """한 자리를 느린 화면 그대로 이어 찍어 한 줄로 붙임: python3 tools/spot_film.py <나올 폴더> <층> <x> <z> [장=8] [한 장 초=.3] [미리 보낼 초=20]
-환경 YAW=.6 TILT=.95 H=5(보이는 높이 m) EVERY=1(몇 장마다 찍나) WHEN=자바스크립트 조건(a, X, Z 를 씀) FOLLOW=1(찾은 사람을 따라가며 찍음)"""
+환경 YAW=.6 TILT=.95 H=5(보이는 높이 m) EVERY=1(몇 장마다 찍나) WHEN=자바스크립트 조건(a, X, Z 를 씀) FOLLOW=1(찾은 사람을 따라가며 찍음) WHO=1(첫 장에 화면 안 사람들의 상태·장면·든 것을 적음)"""
 import sys,os,io
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw
@@ -11,7 +11,7 @@ with sync_playwright() as w:
   p=b.new_page(viewport={'width':300,'height':400},device_scale_factor=1.25);p.set_default_timeout(900000)
   p.add_init_script('{const s=window.setTimeout;window.setTimeout=(f,ms,...a)=>s(f,ms>=8000?ms*12:ms,...a)}')
   p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
-  p.evaluate('async k=>{for(let i=0;i<8;i++)try{await enterFloor(k);return}catch(e){if(i>6)throw e;await new Promise(r=>setTimeout(r,2500))}}',F);p.evaluate('async()=>{for(let i=0;i<1800&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2000)
+  p.evaluate('async k=>{for(let i=0;i<8;i++)try{await enterFloor(k);return}catch(e){if(i>6)throw e;await new Promise(r=>setTimeout(r,2500))}}',F);p.evaluate('async()=>{for(let i=0;i<1800&&!(window.People6?.live?.batch&&People6.live.on);i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2000)
   y=p.evaluate('''()=>{const L=Life20,D=window.Day33,go=L.advance.bind(L),day=D?.advance?.bind(D);L.advance=()=>{};if(D)D.advance=()=>{};const B=People6.live.batch,u=B.update;B.update=function(o,...r){window.O9=o.slice();return u.call(this,o,...r)};window.S9={go:d=>{day?.(d);go(d)},paint:()=>new Promise(r=>{dirty=true;requestAnimationFrame(()=>requestAnimationFrame(r))})};return readPose()[1]}''')
   look=lambda X,Z:p.evaluate("q=>{finishInertia();armed=false;view=-2;setPose(q);dirty=true}",[X,y+.6,Z,yaw,tilt,H])
   look(x,z);p.wait_for_timeout(500);p.evaluate('async([s,d])=>{for(let t=0;t<s;t+=d){S9.go(d);if(t%1.5<d)await S9.paint()}}',[pre,dt])
@@ -26,6 +26,8 @@ with sync_playwright() as w:
     if who is not None:
       q=p.evaluate('i=>{const a=(window.O9||[]).find(a=>a.id===i);return a&&[a.rx,a.ry]}',who)
       if q:look(*q);p.evaluate('()=>S9.paint()')
+    if E.get('WHO') and k in (0,n-1):
+      print(k,'\n   '.join(['화면 안']+p.evaluate('''async([x,z,h])=>{const M=window.Moments17?.current?.stage?.live;return (window.O9||[]).filter(a=>Math.hypot(a.rx-x,a.ry-z)<h).map(a=>{const m=M?.get?.(a);return [a.id,a.role,a.state,a.rx.toFixed(2)+','+a.ry.toFixed(2),'장면 '+(m?.c?.title||'-')+(m?.follow?'(상대)':''),(a.carry6||[]).map(c=>c.kind+'/'+c.how+(c.off?'/없음':'')).join(' '),Object.keys(a).filter(k=>a[k]&&/^(tray|cart7|pram6|hands7|hand7|hand8|act7|play6|crate|sale7|hold6|assets|bag7|duty36|cue29)$/.test(k)).join()+' '+(a.assets||[]).map(q=>q?.kind||q?.name||q).join()].join(' | ')})}''',[x,z,H*.6])),flush=True)
     p.wait_for_timeout(250);S.append(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB'))
   W=Image.new('RGB',(S[0].width*n,S[0].height+16),'white')
   for i,m in enumerate(S):W.paste(m,(m.width*i,0))

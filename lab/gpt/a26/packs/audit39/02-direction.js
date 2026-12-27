@@ -5,6 +5,7 @@ if(!Q?.enabled||!C)return
 const {sin,cos,abs,hypot,min,max,sqrt,atan2,PI}=Math
 
 const tracks=new WeakMap()
+Q.track=a=>tracks.get(a)
 // Correct rendered heading only after the simulation has selected a safe position.
 Q.heading=(list,f,t)=>{
  for(const a of list){
@@ -20,7 +21,7 @@ Q.heading=(list,f,t)=>{
    }
   }
   if(!v)tracks.set(a,v={})
-  v.x=a.rx;v.z=a.ry;v.f=f;v.t=t
+  v.dt=t-v.t;v.d=hypot(a.rx-v.x,a.ry-v.z);v.x=a.rx;v.z=a.ry;v.f=f;v.t=t;v.r=a.ra
  }
 }
 

@@ -34,9 +34,14 @@ with sync_playwright() as w:
       p.evaluate('async()=>{for(let i=0;i<900&&!(People6?.live?.on&&People6.live.sim.ways&&People6.live.sim.ways.view);i++){dirty=true;await new Promise(r=>setTimeout(r,100))}}');p.wait_for_timeout(1500)
       ways=p.evaluate('k=>{const s=People6.live.sim,W=s.ways;if(!W)return [];const V=W.view;return W.all.filter(q=>q.f===s.frames[k]&&q.kind!=="held").map(q=>({i:q.i,x:q.x,z:q.z,u:q.u,n:q.n,w:q.w,kind:q.kind,free:q.free||0,slide:q.slide||0,pair:q.pair,v:q.kind==="card"?Math.max(...q.th)/1.534:q.v,shows:V?V.shows(q):-9}))}',f)
       if not ways:P(f'[{f}] 움직이는 문 없음');continue
-      c0=p.evaluate(SCAN,[ways,G])
+      # 그리는 바로 그 순간(장면이 그려지기 직전, 다른 부품들이 그림을 다 고친 뒤)에 잼: 그릴 때만 장면에 들어오는 묶음 그림(15층)·그때 숨는 원본을 화면과 똑같이 보려고(12/27: 따로 재니 15층이 거짓 합격)
+      p.evaluate('''src=>{window.scan7=eval('('+src+')');const top=o=>{while(o?.parent)o=o.parent;return o},R=top(B5.C?.scene)||top(globalThis.Unit21?.scene);if(R&&!R.hook7){R.hook7=1;const prev=R.onBeforeRender;R.onBeforeRender=function(...v){prev?.apply(this,v);if(window.REQ7){const a=window.REQ7;window.REQ7=null;try{window.OUT7=scan7(a)}catch(e){window.OUT7={err:String(e)}}}}}}''',SCAN)
+      def scan():
+        r=p.evaluate(SCAN,[ways,G]) # 그리는 순간에 재 봤더니 층 묶음이 차례(index)를 그 뒤에 채워 거의 안 잡혔음 → 장 사이에 잼(15층은 이제 원본 상자를 고치므로 장 사이에도 맞음)
+        return r
+      c0=scan()
       p.evaluate('''k=>{const s=People6.live.sim,W=s.ways;window.H7=setInterval(()=>{for(const q of W.all){if(q.f!==s.frames[k]||q.kind==='held')continue;if(q.kind==='card'){const j=q.leaf>0?1:0;q.th[j]=1.534;if(q.slide)q.th=[1.534,1.534];q.goalT=1.534}else{q.v=1;q.goal=1;q.seen=1e12;q.rev7=null}}dirty=true},40)}''',f)
-      fr=p.evaluate('''async n=>{let k=0;const t0=performance.now();await new Promise(done=>{const tick=()=>{k++;dirty=true;if(k>=n||performance.now()-t0>90000)done();else requestAnimationFrame(tick)};requestAnimationFrame(tick)});await new Promise(r=>setTimeout(r,300));return [k,Math.round(performance.now()-t0)]}''',int(os.environ.get('FRAMES','14')));c1=p.evaluate(SCAN,[ways,G])
+      fr=p.evaluate('''async n=>{let k=0;const t0=performance.now();await new Promise(done=>{const tick=()=>{k++;dirty=true;if(k>=n||performance.now()-t0>90000)done();else requestAnimationFrame(tick)};requestAnimationFrame(tick)});await new Promise(r=>setTimeout(r,300));return [k,Math.round(performance.now()-t0)]}''',int(os.environ.get('FRAMES','14')));c1=scan()
       if os.environ.get('SHOT'):p.screenshot(path=f'{out}/그림문_{f}_다연.jpg',type='jpeg',quality=80)
       p.evaluate('''k=>{clearInterval(H7);const s=People6.live.sim;for(const q of s.ways.all){q.seen=0;q.goalT=0}}''',f)
       parts=p.evaluate('''k=>{const s=People6.live.sim,V=s.ways.view,o={};for(const e of V?.list||[]){const q=e.q||e;if(!q||q.i==null)continue;o[q.i]=e.r?e.r.parts.map(p=>[p.ids?p.ids.length:'통',...p.b.map(v=>+v.toFixed(2)),p.mesh?.name||p.bank?.mesh?.name||'']).slice(0,12):e.d?['게임문',e.d.id]:['다른 방식']}return o}''',f)
