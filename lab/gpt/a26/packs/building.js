@@ -616,8 +616,8 @@ const atlas=cvT(1024,1024,(g)=>{
  cell('P',g=>{rr(4,4,248,248,26,'#1f4fa3');rr(14,14,228,228,18,'#2a62c4');txt('P',128,124,210,'#fff')});
  cell('입구',g=>{rr(2,64,252,128,10,'#1f4fa3');txt('주차장 입구',128,128,62,'#fff',800)});
  cell('요금',g=>{rr(10,2,236,252,10,'#1f3550');rr(18,10,220,236,6,'#f4f0e8');g.fillStyle='#1f3550';g.fillRect(18,10,220,44);txt('주차 요금 안내',128,33,30,'#fff',800,200);
-  const L=[['최초 30분','무료'],['10분당','1,000원'],['구매 고객','2시간 무료'],['1일 최대','30,000원']];L.forEach(([a,b],i)=>{const y=82+i*44;g.fillStyle='#2b2a28';g.font='700 21px "Noto Sans KR","Pretendard",sans-serif';g.textAlign='left';g.fillText(a,30,y);g.textAlign='right';g.fillStyle=i===2?'#b0751f':'#1f3550';g.font='800 24px "Noto Sans KR","Pretendard",sans-serif';g.fillText(b,226,y);g.fillStyle='#d6cfc2';g.fillRect(30,y+20,196,1.5)});
-  txt('출구에서 차량번호로 자동 정산',128,240,15,'#5d5a54',600,210)});
+  const L=[['최초 30분','무료'],['10분당','1,000원'],['구매 고객','2시간 무료'],['1일 최대','30,000원']];L.forEach(([a,b],i)=>{const y=76+i*41;g.fillStyle='#2b2a28';g.font='700 21px "Noto Sans KR","Pretendard",sans-serif';g.textAlign='left';g.fillText(a,30,y);g.textAlign='right';g.fillStyle=i===2?'#b0751f':'#1f3550';g.font='800 24px "Noto Sans KR","Pretendard",sans-serif';g.fillText(b,226,y);g.fillStyle='#d6cfc2';g.fillRect(30,y+19,196,1.5)});
+  txt('출구에서 차량번호로 자동 정산',128,232,15,'#5d5a54',600,210)});
  cell('속도10',g=>{g.fillStyle='#fff';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.strokeStyle='#d0261c';g.lineWidth=26;g.beginPath();g.arc(128,128,108,0,7);g.stroke();txt('10',128,134,120,'#111')});
  cell('직원',g=>{rr(2,70,252,116,10,'#2f6a4a');txt('직원 전용',128,128,64,'#fff',800)});
  cell('장애판',g=>{rr(20,4,216,248,12,'#ffffff');rr(30,14,196,150,8,'#1f4fa3');wheel(g,128,92,1.05,'#fff');txt('장애인 전용',128,206,40,'#1f4fa3',900)});
@@ -1703,9 +1703,9 @@ const PW=1024,PHh=786,posterCv=document.createElement('canvas');posterCv.width=P
 const posterText=g=>{const sp=(t,x,y,ls)=>{let xx=x;for(const ch of t){g.fillText(ch,xx,y);xx+=g.measureText(ch).width+ls}return xx-x-ls},spW=(t,ls)=>{let w=0;for(const ch of t)w+=g.measureText(ch).width+ls;return w-ls};
  const fit=(t,tpl,size,maxW,ls=0)=>{let z=size;for(;z>8;z-=2){g.font=tpl.replace('#',z);if(spW(t,ls*z)<=maxW)break}return z};const X=72,MW=470;
  g.textAlign='left';g.textBaseline='alphabetic';g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=10;
- let z=fit('HOLIDAY 2026','500 #px Georgia, serif',26,MW,.35);g.fillStyle='#D9C08E';sp('HOLIDAY 2026',X+4,170,z*.35);
- z=fit('WINTER','600 #px Georgia, "Times New Roman", serif',124,MW,.06);g.fillStyle='#F4F0E8';sp('WINTER',X,290,z*.06);
- z=fit('겨울밤, 황금빛 한 방울','500 #px sans-serif',34,MW);g.fillStyle='#EDE6DA';g.fillText('겨울밤, 황금빛 한 방울',X+4,348);
+ let z=fit('COLLECTION 2026','500 #px Georgia, serif',26,MW,.35);g.fillStyle='#D9C08E';sp('COLLECTION 2026',X+4,170,z*.35);
+ z=fit('SUMMER','600 #px Georgia, "Times New Roman", serif',124,MW,.06);g.fillStyle='#F4F0E8';sp('SUMMER',X,290,z*.06);
+ z=fit('여름밤, 황금빛 한 방울','500 #px sans-serif',34,MW);g.fillStyle='#EDE6DA';g.fillText('여름밤, 황금빛 한 방울',X+4,348);
  g.shadowBlur=0;g.fillStyle='#C9AE7C';g.fillRect(X+4,384,110,3);
  {const cx=X+26,cy=560,R=22;g.strokeStyle='#C9A85E';g.lineWidth=3;g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;g.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a))}g.closePath();g.stroke();g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;g.lineTo(cx+R*.5*Math.cos(a),cy+R*.5*Math.sin(a))}g.closePath();g.stroke()}/* 육각 보석 표(브랜드 계획) */
  g.shadowBlur=8;z=fit('ONYVÈRE','700 #px Georgia, serif',66,MW-70,.12);g.fillStyle='#D2B26A';sp('ONYVÈRE',X+66,582,z*.12);
