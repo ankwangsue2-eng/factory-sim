@@ -2,7 +2,8 @@
 """뜬 물건 검사 ①: 층을 진짜로 열어 화면에 그려지는 세모를 모두 세계 좌표로 뽑음 (판정은 tools/float_check.cjs)
   python3 tools/float_dump.py <나올 폴더> <층…>      서버 = lab/gpt 를 여는 FLOAT_URL(기본 http://127.0.0.1:8985)
   층 이름 = B5 … B1, 1F … 17F, 바깥(옥상·중정·하늘 마당·건물 둘레). 사람은 끔.
-  결과 <층>.P 세모(9칸씩), .M 물건 번호, .I 겹쳐 그리기 벌 번호, .json: 물건 이름·재질·층 바닥 높이"""
+  결과 <층>.P 세모(9칸씩), .M 물건 번호, .I 겹쳐 그리기 벌 번호, .json: 물건 이름·재질·층 바닥 높이
+  셰이더가 자리를 정하는 묶음(4층 '진열 …' 등, json 의 shader:true)은 여기서 못 봄 → tools/float_lots.py 가 자리 자료로 봄"""
 import sys,json,os,time,threading,http.server
 from playwright.sync_api import sync_playwright
 out=sys.argv[1];os.makedirs(out,exist_ok=True);URL=os.environ.get('FLOAT_URL','http://127.0.0.1:8985');box={}
@@ -24,7 +25,7 @@ JS=r'''async([key,PORT])=>{const T=THREE,q=window.B5,out=key==='바깥',num=/F$/
   const nm=o.name||mats[0]?.name||'';if(/하늘|sky|rain|snow|비 |눈 /i.test(nm))return
   let path='';for(let p=o;p;p=p.parent)path+=(p.name||p.type)+'<';if(num&&/exterior/.test(path))return
   o.updateMatrixWorld();const ix=g.index,L=ix?ix.count:a.count,s=Math.max(0,g.drawRange.start),e=Math.min(L,s+g.drawRange.count),K=o.isInstancedMesh?o.count:1
-  if(!id.has(o)){id.set(o,mesh.length);mesh.push({name:nm.slice(0,80),path:path.slice(0,160),inst:!!o.isInstancedMesh,clear:mats.every(m=>m.transparent),tri:0})}
+  if(!id.has(o)){id.set(o,mesh.length);mesh.push({shader:!!g.isInstancedBufferGeometry,name:nm.slice(0,80),path:path.slice(0,160),inst:!!o.isInstancedMesh,clear:mats.every(m=>m.transparent),tri:0})}
   const m=id.get(o);if(!g.boundingBox)g.computeBoundingBox()
   for(let k=0;k<K;k++){A.copy(o.matrixWorld);if(o.isInstancedMesh){o.getMatrixAt(k,B);A.multiply(B)}
    if(o.isInstancedMesh&&g.boundingBox){bb.copy(g.boundingBox).applyMatrix4(A);if(bb.max.x<X0||bb.min.x>X1||bb.max.z<Z0||bb.min.z>Z1||bb.max.y<Y0||bb.min.y>Y1)continue}
