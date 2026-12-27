@@ -14,7 +14,9 @@ let n=0,walk=0,sat=0,far=0,low=9;const [d0,d1]=String(DT).split('~').map(Number)
 // 앉은 사람 앞 식탁: 의자 앞 0.35~0.75 m 에 걸친 높이 0.6~1.15 m 물건
 const tops=new Map(),table=j=>{if(tops.has(j))return tops.get(j);const c=d.D.chairs[j];let h=null,o9=null;for(const u of [.45,.6,.75]){const x=c[0]+sin(c[2])*u,z=c[1]+cos(c[2])*u;for(const o of d.D.items){const a=o[5]||0,p=x-o[1],q=z-o[2],k=cos(a),t=sin(a);if(o[6]>.6&&o[6]<1.15&&Math.abs(k*p-t*q)<o[3]/2&&Math.abs(t*p+k*q)<o[4]/2&&!(h>o[6])){h=o[6];o9=o}}}const r=h&&{h,o:o9};tops.set(j,r);return r}
 const say=(k,a,extra)=>{const b=bad[k]||(bad[k]={n:0,who:new Map()});b.n++;if(!b.who.has(a.id)){b.who.set(a.id,1);if(b.who.size<=+(process.env.SHOW||4))console.log('  ',k,s.clock.toFixed(2),a.id,a.role,a.state,a.rx.toFixed(2),a.ry.toFixed(2),'의자',a.chair,'앉은 값',(a.sit4||0).toFixed(2),extra)}}
-for(let i=0;s.clock<+SEC;i++){s.advance(step(),F,true)
+// 게임과 같이(packs/identity36.js step): 한 장이 0.25초를 넘으면 0.25초씩 나누고 마지막 조각만 그림
+const game=t=>{do{const u=min(t,.25);s.advance(u,F,t<=.25);t-=u}while(t>1e-7)}
+for(let i=0;s.clock<+SEC;i++){game(step())
  if(tc){tc.advance(s.clock);for(const [id,q] of tc.acts)s.roster[id-1].reach6=q.sample(s.clock,s.roster[id-1].reach6||{});if(i%200===0)for(const q of tc.needs(s.clock,45))tc.fill(q)}
  for(const a of s.active){if(a.f!==f||a.wheel36||a.ride6)continue;solve(a,s.clock,m,0,st);const H=a.stature,up=a.lift6||0,hip=(m[7]-base-up)/H,moving=hypot(a.x-a.px,a.y-a.py)>.02;n++;if(moving)walk++;if(!(a.sit4>.02)&&a.foot){far=max(far,...a.foot.map(v=>hypot(v.x-a.rx,v.y-a.ry)/H));if(!a.seat9&&!(a.reach6?.k>.02))low=min(low,hip)}
   const kn=[0,1].map(k=>m[(4+k*3)*12+7]-base-up),an=[0,1].map(k=>m[(5+k*3)*12+7]-base-up),drop=a.reach6?.k>.02?a.reach6.drop||0:0
