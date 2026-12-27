@@ -1,4 +1,4 @@
-sh tools/load_ab.sh 5f40fb5eff70c1ca05bbf994a1b08e77a0d26682 16F 12F
-sh tools/load_ab.sh 5f40fb5eff70c1ca05bbf994a1b08e77a0d26682 10F 13F
-CUT=1 python3 tools/hidden_look.py out 12F 16F
-CUT=1 python3 tools/hidden_look.py out 10F 5F
+sh tools/load_ab.sh 3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd 14F
+sh tools/load_ab.sh 3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd 13F
+CUT=1 python3 tools/hidden_look.py out 14F 16F
+CUT=1 python3 tools/hidden_look.py out 13F 5F
