@@ -110,12 +110,11 @@ void main(){
    if(q.fresh6){q.fresh6=false;const g=a.last8;if(g&&t-g.t<.7){q.f8={...g,t};q.station38=g.station;if(abs(atan2(sin(yaw-g.yaw),cos(yaw-g.yaw)))>PI/2){q.turn=(q.turn||0)+PI;yaw+=PI}}}
    if(q.f8){const g=q.f8,u=min(1,(t-g.t)/.72),e=u*u*(3-2*u);if(u>=1)q.f8=null;P=P.map((v,i)=>lp(g.P[i],v,e));yaw=g.yaw+atan2(sin(yaw-g.yaw),cos(yaw-g.yaw))*e} // 건네받은 자리에서 손에 걸린 자리로 이어짐
    if(m.pos36&&t>m.stamp36&&t-m.stamp36<.2){
-    if(m.sit<.5){m.pos36[0]+=a.rx-m.body36[0];m.pos36[2]+=a.ry-m.body36[1]} // 걷는 몸을 따라간 만큼은 빼고 잼
     const D=hypot(...P.map((v,i)=>v-m.pos36[i])),u=min(1,(t-m.stamp36)*1.75/(D||1))
     P=P.map((v,i)=>lp(m.pos36[i],v,u))
    }
    P=globalThis.Audit38B?.handle(a,q,m,P,g,t,sit)||P
-   m.pos36=P.slice();m.stamp36=t;m.body36=[a.rx,a.ry]
+   m.pos36=P.slice();m.stamp36=t
    const floor38=(q.floor??api.ground??0)+(a.lift6||0)
    hang(n,P,yaw,{a:[m.a[0]*o,m.a[1]*o]},lean,H,[0,0,0],q.tint)
    const station=a.s?.counter?a.s:q.station38

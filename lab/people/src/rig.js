@@ -564,8 +564,6 @@ function createRig(){
        if(wrist[1]>cap36)wrist[1]=cap36
      }
      if(continuing&&dt>1e-6){const b=add(hip,rot(v(old.x,old.y,old.z),0,turnBack)),g=diff(wrist,b),n=sqrt(dot(g,g))*H,lim=(exch||beforePay?1.89:cup38?2:2.6)*dt;if(n>lim)wrist=add(b,g,lim/n)}
-     // 손·짐이 1초에 갈 수 있는 거리는 몸을 기준으로 잼(세상 기준이면 빨리 걷거나 화면이 느릴 때 손과 짐이 몸 뒤에 떨어짐)
-     if(old.world37&&old.body37){old.world37[0]+=a.rx-old.body37[0];old.world37[2]+=a.ry-old.body37[1]}
      if(globalThis.Audit37)[wrist,dir]=globalThis.Audit37.wrist(a,m,wrist,dir,socket,old,dt,time,h7,exch&&m===xm&&!tray,phase,H)
      // 먹을 때는 팔꿈치를 아래로 내림(옆으로 벌리면 어깨보다 높아졌음)
      const pole=eat?v(s*(.74-.40*sit),-.65-.55*sit,-.69+.42*sit):v(s*.74,-.65,-.69)
@@ -589,7 +587,7 @@ function createRig(){
        }
      }
      elbow=ik(socket,wrist,.293,.256,pole,true)
-     globalThis.Audit37?.final(a,m,wrist,dir,old,dt,time);old.body37=[a.rx,a.ry]
+     globalThis.Audit37?.final(a,m,wrist,dir,old,dt,time)
      if(globalThis.ANSArm41){
        const d=Math.hypot(wrist[0]-socket[0],wrist[1]-socket[1],wrist[2]-socket[2])
        if(!(d>.04&&d<.549))wrist=add(socket,v(s*.07,-.49,.07))
