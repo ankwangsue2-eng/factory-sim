@@ -1,3 +1,1 @@
-python3 tools/hop_look.py out OUT 7F 1F 5F B1 OUT
-DPR=3 WAIT=30000 python3 tools/gpu_mem.py 7F 7F:zoom 1F 1F:zoom 5F B1 OUT
-python3 tools/lost_look.py out OUT 7F 1F:zoom 5F B1
+# 비움
