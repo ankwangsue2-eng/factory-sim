@@ -1,1 +1,1 @@
-cd lab/gpt/a26 && python3 tools/void26_dump.py ../../../out
+python3 tools/cells_look.py out 1,2,4,5 12F 11F
