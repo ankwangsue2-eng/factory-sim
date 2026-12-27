@@ -611,7 +611,7 @@ function align(key,list,t){
    const n=a.f.nav,c=a.chair>=0?a.chair:a.pull4?.index??-1
    const x=a.rx-u,z=a.ry-v,d=Math.sqrt(x*x+z*z)
    const safe=(x,z)=>n.free(x,z,n.tight(x,z,c)?.165:.19,c)
-   if((d<.042||a.pull4?.stand38)&&safe(a.rx,a.ry))continue
+   if(d<.042&&safe(a.rx,a.ry))continue
    const r=d>.042?.042/d:1
    if(safe(u+x*r,v+z*r)){a.rx=u+x*r;a.ry=v+z*r;continue}
    // 의자 모서리의 소유권 교대 순간만 보행 선분에 더 가까운 빈 위치로 되돌린다.
@@ -631,255 +631,6 @@ const PI=Math.PI, {sin,cos,hypot,abs,min,max}=Math
 const ease=x=>{x=min(1,max(0,x));return x*x*(3-2*x)}
 const clamp=(x,a,b)=>min(b,max(a,x)), angle=x=>Math.atan2(sin(x),cos(x))
 const pairDist=(a,b)=>(a.rx-b.rx)**2+(a.ry-b.ry)**2
-// Building events supplement the floor's rows. No additional spawn or
-// navigation request. Keep real reservations, carriers and seats in charge.
-function buildingRowsBLD(key,old){
- if(!G.MomBLD||!(key==='1F'||key==='9F'))return old
- const rows=old.slice()
- function add(id,title,points,r,mode,clip,R,L,items,opt={}){
-  rows.push({rank:100+id,title,points,r,mode,clips:[clip],style:'flow',prop:'',bld:id,
-   stage:{seconds:4.2,priority:5,R,L,items,adult:true,...opt}})
- }
- if(key==='1F'){
-  // F.hosts.info (q and to) at the two sides of the real curved desk.
-  const host=[[299.619,15.627,.16,.12],[300.381,15.627,.16,.12]]
-  const guest=[[299.66,17.014,.18,.18],[300.34,17.014,.18,.18]]
-  const service=guest.concat([[283.95,19.585,.45,.275],[283.88,15.55,.52,.30]])
-  const left=[[14,102,20],[11,109,26],[12,112,29],[15,102,20]]
-  // R01's open lobby, outside the privacy door. Check the bottle at the wrist.
-  add(27,'수유실 앞에서 분유 온도 확인',[[281.16,14.28,.31,.16],[282,13.72,.31,.21]],1.3,'W','tray30',
-   [[-16,104,22],[-13,114,26],[-6,115,26],[-5,115,26],[-15,103,21]],
-   [[16,101,18],[12,103,24],[6,103,28],[6,103,28],[14,102,19]],
-   [['BLDmilk','R']],{seconds:3.3})
-  add(32,'분실물 장갑을 한 짝씩 대조',service,1.52,'W','exchange30',
-   [[-17,103,21],[-10,117,23],[-12,111,25],[-17,106,22]],
-   [[16,105,20],[13,110,26],[9,119,26],[17,105,22]],
-   [['BLDglove','R'],['BLDpair','L']],{seconds:4.6})
-  // Lost-wallet ownership and serial numbers are already handled by Audit38.
-  add(50,'북측 직원 출입구에서 따뜻한 캔으로 손 녹이기',
-   [[266.29,-50.98,1.03,.82],[333.69,-51.01,1.02,.86],[268.5,-48.15,.37,.53],[331.5,-48.15,.37,.53]],
-   1.78,'E','tray30',[[-10,104,21],[-4,116,25],[-4,124,22],[-4,112,25],[-10,104,21]],
-   [[12,104,21],[4,116,25],[4,124,22],[4,112,25],[12,104,21]],[['BLDcan','R']],{seconds:5.3})
-  add(34,'상품권 확인 후 달력에 도장 찍어 건네기',host,.39,'E','sign30',
-   [[-11,113,19],[-5,124,22],[0,116,23],[-5,124,22],[-10,112,28],[-10,112,23]],
-   [[12,111,21],[11,111,22],[11,111,22],[11,111,22],[11,112,28],[11,112,23]],
-   [['BLDstamp','R'],['BLDcalendar','L']],{seconds:5.1})
-  add(35,'번역 화면과 안내지로 길 설명',host,.44,'E','tablet30',
-   [[-13,110,22],[-12,123,23],[-7,118,27],[-15,117,26],[-12,109,21]],left,
-   [['BLDphone','R'],['BLDmap','L']],{seconds:5.4})
-  add(21,'유모차를 보고 승강기 방향 안내',host,.48,'E','help30',
-   [[-14,109,22],[-19,121,23],[-21,119,27],[-15,111,22]],left,
-   [['BLDmap','L']],{open:true,priority:20})
-  add(36,'보호자 안내 무전',host,.46,'E','radio30',
-   [[-14,103,19],[-12,128,17],[-12,129,17],[-15,108,19]],left,
-   [['BLDradio','R']],{seconds:3,priority:200})
- }
- // The actual bridge's south rail is the 39.90 x .15 solid at z = -5.575.
- if(key==='9F')add(40,'중정 다리에서 내려다보다 일행에게 손인사',[[300,-5.575,13.85,.075]],1.31,'W','help30',
-  [[-16,108,24],[-16,103,31],[-13,129,23],[-23,128,24],[-13,130,25],[-16,106,22]],
-  [[15,109,24],[15,105,30],[15,105,30],[15,104,24]],[],{open:true,seconds:4.1})
- return rows
-}
-function canBLD(a,c,list,found){
- const m=G.Day33?.minute
- if(!(m>=630&&m<1200)||a.ride6||a.wc33||a.sit4>.05||a.tray||a.carry6?.some(p=>!p.off&&/^(hand|phone|cup|umbrella|forearm)$/.test(p.how)))return false
- if(a.recover38||a.wallet38||a.station?.busy36||a.host6||a.sale7||a.f?.incident38&&c.bld===32)return false
- if(c.bld===36&&(m<899||m>=910))return false
- if(c.bld===21&&!list.some(v=>(v.pram6||v.fam6?.plan?.belt)&&pairDist(a,v)<25))return false
- if(c.bld===40&&(a.ry> -5.99||cos(a.ra)<.45))return false
- if(c.bld===27&&a.pram6)return false
- const nav=a.f?.nav,amt=(a.stature||1),s=sin(a.ra),d=cos(a.ra)
- if(!nav?.line||!nav.near)return false
- // Check the hand envelope repeatedly, including while the visitor is moving.
- // On the desk side the 97 cm countertop is below the hand-held documents.
- const fixed=c.mode==='E'&&abs(a.rx-300)<.7&&abs(a.ry-15.607)<.38
- if(fixed&&(a.ry>15.665||abs(a.rx-300)>.414||d<.90))return false
- const forward=fixed?.114:.427*amt
- for(let l=-1;l<=1;l++){
-  const side=l*(fixed?.103:.173*amt)
-  const x=a.rx+d*side+s*forward,z=a.ry-s*side+d*forward
-  if(!nav.line(a.rx,a.ry,x,z,.073,-1)||nav.near(x,z,a,.302)||fixed&&nav.near(x+.16*s,z+.16*d,a,.308))return false
- }
- if(found&&(fixed||a.goal))found.yaw=a.ra
- return true
-}
-
-// Home38 moves the crew to a separate list after the last sale. Decorate
-// a stationary member only, without reserving a seat, a path, or a doorway.
-function closingBLD(key,list,t,live){
- const H=G.Home38?.live,A=G.Day33
- if(!A||H?.key!==key||!key.endsWith('F')||H.last==null||!H.snav||live.size>=5)return
- const elapsed=G.Home38.localTime(key,A.minute)-H.last
- if(elapsed<.1||elapsed>18)return
- const f=G.PEOPLE_FLOOR?.[key]?.F
- if(!f)return
- let added
- for(const a of list){
-  if(a.state!=='tidy38'||a.homeBody38!==key||!a.staff38||a.goal||a.tray||a.hands7||a.sit4>.05||a.reach6?.k>.08||a.wc33||a.seat9||occupiedCue17(a)||live.has(a))continue
-  const shift=(a.id%4)*.23,v=elapsed-shift
-  const cash=f.counters.some(q=>q.staff&&hypot(q.staff[0]-a.rx,q.staff[1]-a.ry)<.79)
-  const cloth=/^[345]F$/.test(key)
-  const food=/^(7|14|16)F$/.test(key)
-  const g=cloth&&v>=.2&&v<4.5?54:cash&&v>=4.6&&v<10.6?55:food&&v>=11&&v<16.4?58:0
-  if(!g||added?.some(v=>live.get(v).c.bld===g))continue
-  const cs=cos(a.ra),sn=sin(a.ra)
-  let free=true
-  for(const d of [-.155,0,.155]){
-   const x=a.rx+cs*d+sn*.186,z=a.ry-sn*d+cs*.186
-   if(!H.snav.line(a.rx,a.ry,x,z,.052,-1)||list.some(p=>p!==a&&hypot(p.rx-x,p.ry-z)<.37)){free=false;break}
-  }
-  if(!free)continue
-  const c=closingRowsBLD[g]
-  if(occupied17(a,c))continue
-  const u=(g===54?(v-.2)/4.3:g===55?(v-4.6)/6:(v-11)/5.4)
-  live.set(a,{start:t-u*c.stage.seconds,length:c.stage.seconds,c,found:{yaw:a.ra},sit:false,walk:false})
-  ;(added??=[]).push(a)
-  if(live.size>=6)break
- }
- return added
-}
-const closingRowsBLD={
- 54:{rank:154,style:'flow',bld:54,clips:['fold30'],stage:{seconds:4.3,
-   R:[[-12,112,17],[-16,118,18],[-12,118,18],[-8,118,18],[-12,112,17]],
-   L:[[12,112,17],[16,118,18],[12,118,18],[8,118,18],[12,112,17]],
-   items:[['BLDhanger','R'],['BLDhanger','L']]}},
- 55:{rank:155,style:'flow',bld:55,clips:['drawer30'],stage:{seconds:6,
-   R:[[-14,109,24],[-5,114,28],[-12,112,22],[-4,114,28],[-15,102,22],[-12,119,23],[-7,114,26]],
-   L:[[12,108,23],[10,108,26],[12,108,23],[10,108,26],[12,108,23],[11,108,25],[9,108,26]],
-   items:[['BLDcoin','R'],['BLDnotes','L']]}},
- 58:{rank:158,style:'flow',bld:58,clips:['offer30'],stage:{seconds:5.4,
-   R:[[-12,108,19],[-15,112,21],[-17,117,22],[-18,117,21],[-15,122,21]],
-   L:[[11,108,19],[13,112,21],[15,117,22],[16,109,21],[16,109,21]],
-   items:[['BLDroll','R'],['BLDroll','L']]}}
-}
-
-// Small hand props, in metres from the contact point. Decode once, only on
-// the first actual gesture. Use the resident Moments17 colour/position batch.
-function articleBLD(name){
- const out=[],paper=0xf9f1db,navy=0x263a50,rose=0xaf4e40,teal=0x367d76,metal=0xe8c37d
- function box(c,x,y,z,w,h,d){
-  const rgb=[16,8,0].map(n=>((c>>n&255)/255)**2)
-  for(const i of [0,2,1,1,2,3,4,5,6,6,5,7,0,4,6,0,6,2,1,3,7,7,5,1,0,1,4,4,1,5,2,6,3,3,6,7])
-   out.push(x+(i&1?.5:-.5)*w,y+(i&2?.5:-.5)*h,z+(i&4?.5:-.5)*d,...rgb)
- }
- function disc(c,x,y,z,r,h){
-  const rgb=[16,8,0].map(n=>((c>>n&255)/255)**2)
-  for(let i=0;i<16;i++){
-   const p=PI*i/8,q=p+PI/8
-   for(const [a,l,t]of [[p,-1,1],[q,-1,1],[q,1,1],[q,1,1],[p,1,1],[p,-1,1],[p,1,0],[p,1,1],[q,1,1],[p,-1,0],[q,-1,1],[p,-1,1]])
-    out.push(x+t*r*cos(a),y+l*h/2,z+t*r*sin(a),...rgb)
-  }
- }
- switch(name){
-  case 'BLDmilk':
-   disc(paper,0,0,0,.032,.114);disc(teal,0,.057,0,.035,.019)
-   disc(metal,0,.074,0,.016,.017);disc(0xe8c69a,0,.088,0,.008,.014)
-   for(let i=0;i<5;i++)box(teal,.003,i*.013-.03,.032,i%2?.009:.018,.002,.002)
-   break
-  case 'BLDglove':case 'BLDpair':{
-   const s=name==='BLDpair'?-1:1
-   box(0x28242a,0,.036,0,.077,.093,.023);box(navy,0,-.011,0,.072,.025,.026)
-   for(let j=0;j<4;j++)box(0x28242a,s*(j-1.5)*.019,.096,0,.016,.048-.006*abs(j-1),.018)
-   box(0x30292a,s*.046,.052,0,.019,.05,.02);box(s<0?metal:paper,0,.003,.013,.056,.004,.002)
-   break
-  }
-  case 'BLDcan':
-   disc(teal,.033,0,0,.033,.105);disc(metal,.033,.055,0,.032,.005)
-   disc(paper,.033,.007,0,.0335,.035);disc(navy,.033,.058,.009,.009,.002)
-   break
-  case 'BLDhanger':
-   // Hangers face the same way. The long axis runs along the employee's depth.
-   box(metal,0,-.033,0,.008,.071,.008)
-   for(let i=0;i<8;i++){
-    const a=PI*i/7
-    box(metal,0,.022*sin(a),.022-.022*cos(a),.009,.011,.011)
-    for(const side of [-1,1])box(0x99683b,0,-.062-i*.008,side*(i+.5)*.013,.016,.018,.021)
-   }
-   box(0x885837,0,-.12,0,.012,.009,.207)
-   break
-  case 'BLDcoin':
-   disc(metal,.006,0,0,.018,.006);disc(paper,.006,.003,0,.011,.002);break
-  case 'BLDnotes':
-   for(let i=0;i<4;i++){
-    box(i%2?0x547779:teal,.022,.003*i,i*.006,.121,.003,.056)
-    box(paper,.061,.003*i+.002,i*.006,.023,.002,.046)
-   }
-   box(metal,0,.007,.009,.018,.016,.078);break
-  case 'BLDroll':
-   box(0xb17a4c,0,-.097,0,.144,.156,.103)
-   for(const side of [-1,1])box(0xdca671,.04*side,-.017,0,.01,.055,.012)
-   box(metal,0,.004,0,.083,.009,.012);box(paper,0,-.096,.053,.104,.053,.004)
-   for(let i=0;i<12;i++)disc(0xd59149,.041*sin(PI*i/6),-.027,.041*cos(PI*i/6),.018,.035)
-   break
-  case 'BLDstamp':
-   disc(rose,0,0,0,.015,.057);disc(navy,0,-.027,0,.022,.014);break
-  case 'BLDcalendar':
-   box(paper,-.084,.008,0,.195,.018,.137);box(rose,-.084,.019,.057,.193,.004,.02)
-   for(let i=0;i<7;i++){
-    box(navy,-.158+i*.025,.018,-.061,.005,.017,.018)
-    for(let j=0;j<5;j++)box(i===0?rose:teal,-.151+i*.023,.018,-.038+j*.018,.012,.002,.009)
-   }
-   break
-  case 'BLDphone':case 'BLDradio':{
-   const radio=name==='BLDradio'
-   box(navy,0,.031,0,.069,.142,radio?.038:.012)
-   for(const s of [-1,1]){
-    const z=s*(radio?.021:.007)
-    box(teal,0,.036,z,.059,radio?.033:.108,.002)
-    for(let k=0;k<3;k++)box(paper,0,.055-k*.014,z*1.22,.045-k*.008,.005,.002)
-   }
-   if(radio)disc(navy,-.022,.129,0,.004,.072)
-   break
-  }
-  case 'BLDmap':
-   box(paper,0,.017,0,.137,.159,.008)
-   for(const s of [-1,1]){
-    for(let i=0;i<4;i++)for(let j=0;j<2;j++)box(i===1&&j?rose:teal,j*.063-.031,.062-i*.033,.005*s,.048,.022,.002)
-    box(metal,0,.014,.006*s,.009,.15,.002)
-   }
-   break
- }
- return new Float32Array(out)
-}
-
-// Only rotate the existing head frame about its own origin. Leave the
-// pelvis, lift reservation, stair spacing, contact points and gait intact.
-function lookBLD(batch,list,live,t){
- const B=batch.matrices,m=G.Day33?.minute
- if(!(m>=620&&m<1460))return
- for(let j=0;j<list.length;j++){
-  const a=list[j],i=j*288+24
-  if(i+12>B.length||live.has(a)||a.sit4>.1||a.target||a.hands7||a.reach6?.k>.08||a.play6||a.cue29)continue
-  const r=a.ride6,s=a.slot,id=a.id|0
-  let yaw=0,pitch=0
-  if(m>=902&&m<906&&!r&&!a.wc33){
-   const k=G.MomBLD.wave(m-902-(id%7)*.16,1.35)
-   pitch=-.258*k;yaw=.23*k*(id%2?1:-1)
-  }else if(a.state==='liftWait'&&s?.type==='elevator'){
-   // G14. Follow the indicator on the actual landing during a call.
-   const u=.5-.5*cos((t-(a.since||0))*2.3)
-   pitch=-.29*u;yaw=(id%2?.31:-.31)*(1-u)
-  }else if(r?.port?.type==='escalator'&&/^ESC/.test(r.port.id)){
-   const f=r.q/max(.01,r.l.at(-1)),g=ease((f-.18)/.19)*ease((.82-f)/.19)
-   if(g&&list.some(v=>v!==a&&v.ride6?.port?.id===r.port.id&&v.ride6.q<r.q&&pairDist(a,v)<2.89)){
-    yaw=(id%2?1:-1)*.97*g;pitch=.08*sin(4*PI*f)*g
-   }
-  }else if(s?.type==='escalator'&&s.out&&/^ESC/.test(s.id)&&a.goal&&id%4===1){
-   const d=hypot(a.rx-s.out[0],a.ry-s.out[1])
-   if(d<2.45)pitch=.27*ease(d/.35)*ease((2.45-d)/.35)*(.68-.32*cos(PI*d*2.5))
-  }else if(a.wc33?.role==='waiter'&&!a.goal&&a.wc33.wait==='bag'){
-   const k=G.MomBLD.wave((t+id)%8,.83);pitch=.16*k;yaw=.33*k
-  }
-  if(!(abs(pitch)+abs(yaw)>.0001))continue
-  const c=cos(pitch),s1=sin(pitch),d=cos(yaw),v=sin(yaw)
-  for(let l=i;l<i+12;l+=4){
-   const x=B[l],y=B[l+1],z=B[l+2]
-   B[l]=x*d-z*v;B[l+1]=y*c+(x*v+z*d)*s1;B[l+2]=(x*v+z*d)*c-y*s1
-  }
-  if(batch.data)batch.data.needsUpdate=true
- }
-}
-
 function slots17(rows){
  const bins=new Map(),id=(x,z)=>Math.floor(x/4)*1000+Math.floor(z/4)
  for(const c of rows)for(const p of c.points){
@@ -917,7 +668,7 @@ function occupiedCue17(a){
  return a.play6&&!idle17(a.play6)||a.cue29&&!a.cue29.add17&&!idle17(a.cue29)
 }
 function blocked17(a){
- return !a.f||a.wc33||a.o35||a.v36||a.errand36||a.duty36||a.ride6||occupiedCue17(a)||a.act7||a.reach6?.k>.08||a.hands7||a.target||a.tap7||a.wave6||a.cart7||a.grasp7||a.hand7||a.sale7||
+ return !a.f||a.ride6||occupiedCue17(a)||a.act7||a.reach6?.k>.08||a.hands7||a.target||a.tap7||a.wave6||a.cart7||a.grasp7||a.hand7||a.sale7||
  a.state==='act'&&!(idle17(a.play6)||idle17(a.cue29))||a.state==='outside'||a.state==='liftIn'||a.state==='gate'&&a.foot?.ride||a.slide7||a.sit4>.1&&a.sit4<.75
 }
 function junior17(a){
@@ -926,26 +677,12 @@ function junior17(a){
 // 컵·쇼핑백이 든 손은 새 소품과 함께 쓸 수 없다. 배낭과 어깨끈은 그대로 허용한다.
 const oneHand17=new Set(['fan','read','pay','husband','wait','nap','sniff','wipe','bag'])
 function occupied17(a,c){
- if(!a.carry6?.length)return false
- if(a.goal&&a.carry6.some(v=>v.how==='cup'&&!v.off)&&!oneHand17.has(c.style))return true
- if(!c.prop&&!c.stage?.items?.length)return false
+ if((!c.prop&&!c.stage?.items?.length)||!a.carry6?.length)return false
  const double=c.stage?!c.stage.single:!oneHand17.has(c.style)
  return a.carry6.some(v=>!v.off&&(v.side<0||double&&v.side>0)&&
      (v.how==='cup'||v.how==='hand'||v.how==='phone'||v.how==='umbrella'||v.how==='forearm'))
 }
-function apparel38(a,c){
- const garment=k=>['shirt','knit','dress','pants','garment'].includes(k)
- if(!garment(c.prop)&&!c.stage?.items?.some(q=>garment(q[0])))return true
- if(a.goal||a.sit4>.05||a.chair>=0||a.state==='line'||a.state==='queue'||a.target)return false
- const nav=a.f?.nav,cs=cos(a.ra),sn=sin(a.ra)
- if(nav)for(const l of [-.31,0,.31]){
-   const x=a.rx+cs*l+sn*.37,z=a.ry-sn*l+cs*.37
-   if(!nav.line(a.rx,a.ry,x,z,.058)||nav.near(x,z,a,.31))return false
- }
- return true
-}
 function accepts17(a,c){
- if(!apparel38(a,c))return false
  const m=c.mode,s=a.sit4>.45,staff=a.role!=='guest'
  if((m.includes('E'))!==staff)return false
  if(c.stage&&!G.Motions30)return false
@@ -1013,7 +750,7 @@ function play17(a,m,t){
  const sit=m.sit,seat=a.seatH||.45
  if(sit&&(!['shoes30','cross30','sleep30'].includes(clip)))clip='cross30'
  const info=D.info[clip]
- const param={sex:a.sex17,stature:k,walk:true,seatHeight:seat,seed37:a.id,relocate37:rr.relocate37,reason37:rr.high,fit37:!!rr.R&&!r.tools}
+ const param={sex:a.sex17,stature:k,walk:true,seatHeight:seat}
  const strength=ease(u/.14)*ease((1-u)/.14)
  const w=follow&&r.native&&!other?0:1
  if(rr.R&&w){
@@ -1047,30 +784,6 @@ function play17(a,m,t){
  }
  return {add17:true,track:true,sample:o,weight:strength,peer,face:f,name:'acts17',start:m.start,u,yaw:ori,off,clip,high,seconds:m.length}
 }
-// Adapt the pre-30 clips to staffBatch. Keep the engine's foot and seat constraints.
-function legacy37(M,key,batch,i,a,m,t){
- const cue=a.cue29,src=cue?.sample
- if(!src?.hands)return
- const k=a.stature||1,s=m.sit,held=!!m.c.prop&&!m.follow
- const which=m.c.style,high=/^(hat|helm|photo|mirror|scarf|keeper|swing|wave|sniff)$/.test(which)
- const angle0=a.ra+clamp(cue.face||0,-.55,.55)*cue.weight
- const target=(n,h)=>{
-  const d=h.direction,z=h.wrist,q=.084/(hypot(...d)||1)
-  const at=z.map((v,j)=>(v+q*d[j])*k)
-  if(!high)at[1]=min(at[1],(s?.90:1.29)*k)
-  return {at,weight:1,reach:.084,grip:held&&(n===0||!oneHand17.has(which))?max(.66,h.grip||0):h.grip??.18}
- }
- let R=target(0,src.hands.R),L=target(1,src.hands.L)
- const face=m.peer?[0,(s?1.04:1.38)*k,1.04]:held?R.at:[0,1.22*k,1.1]
- const o=M.sample('tablet30',2.85,{sex:a.sex17,stature:k,targets:{R,L,look:face},
-  adapt37:{pitch:src.chest?.pitch,yaw:src.chest?.yaw,head:src.head,reason:high?which:'',seat:s?a.seatH||.45:0},seed37:a.id})
- const origin=[a.rx,(G.PEOPLE_FLOOR?.[key]?.ground??a.f?.ground??0)+(a.lift6||0),a.ry]
- M.write(batch,i,o,origin,angle0,a,cue.weight,true)
- const prev=m.previous||(m.previous=[]),dt=t-m.last
- for(let j=0;j<2;j++)prev[j]=M.palm37(batch.matrices,i*288+(11+j*3)*12,k,prev[j],dt)
- m.last=t
-}
-
 function place17(M,key,batch,i,a,m,t,fixed){
  const cue=a.cue29,o=cue.sample,k=a.stature||1,ang=cue.yaw
  const z=cue.off,origin=[a.rx+sin(ang)*z,(fixed??G.PEOPLE_FLOOR?.[key]?.ground??a.f?.ground??0)+(a.lift6||0),a.ry+cos(ang)*z]
@@ -1081,9 +794,27 @@ function place17(M,key,batch,i,a,m,t,fixed){
  // 시작, 끝, 방향 전환에서 두 표본 사이 실제 손바닥 이동량을 제한한다.
  const prev=m.previous||(m.previous=[]),dt=t-m.last
  for(let j=0;j<2;j++){
-   const off=i*288+(11+j*3)*12
-   if(!cue.high)B[off+7]=min(B[off+7],B[off-24+7]-.004)
-   prev[j]=M.palm37(B,off,k,prev[j],dt)
+   const off=i*288+(11+j*3)*12,reach=.084/.137
+   const w=[0,4,8].map(c=>B[off+3+c]),d=[0,4,8].map(c=>B[off+1+c]*reach)
+   const palm=w.map((x,c)=>x+d[c]),old=prev[j]
+   if(old&&dt>0&&dt<.51){
+    const N=(x,y)=>hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])
+    const f=min(1,1.955*dt/max(.0001,N(palm,old.p),N(w,old.w)))
+    if(f<1){
+      for(let h=0;h<3;h++){
+       const at=off+h*4,sub=(old.w[h]-w[h])*(1-f)
+       w[h]+=sub;palm[h]=old.p[h]+(palm[h]-old.p[h])*f
+       B[at+3]=w[h];B[at+1]=(palm[h]-w[h])/reach
+       B[at-12+1]=w[h]-B[at-12+3]
+      }
+    }
+   }
+   // 단순한 손짓을 하늘로 들지 않도록 어깨 높이를 그리는 좌표에서도 확인한다.
+   if(!cue.high){
+    const excess=w[1]-B[off-24+7]+.002
+    if(excess>0){w[1]-=excess;palm[1]-=excess;B[off+7]-=excess;B[off-12+5]-=excess}
+   }
+   prev[j]={p:palm,w}
  }
  m.last=t
  return o
@@ -1126,13 +857,12 @@ function articles17(T,mats,actor,m,cue,put){
    if(bone==='spin')ry+=u*PI*2
    if(bone==='transfer'){
      const other=m.peer?.cue29?.sample
-     if(other&&m.peer&&Number.isInteger(m.partnerRow)&&m.partnerRow>=0){
+     if(other&&m.peer&&Number.isInteger(m.partnerRow)){
        const i=m.partnerRow*288+14*12
        const B=new V(...[0,4,8].map(j=>mats[i+j+3]+mats[i+j+1]*.084/.137))
        at=R.clone().lerp(B,ease((u-.42)/.16)*ease((.91-u)/.14))
      }
    }
-   if(name==='BLDmilk')roll+=2.28*ease((u-.16)/.33)*ease((.91-u)/.32)
    const pivot=contact?at:null
    if(pivot)m.pins.push({name,bone,hand:pivot.toArray(),second:aim?.toArray()})
    put(name,at,ry,rx,roll,scale,aim,aim?path:0)
@@ -1147,7 +877,7 @@ function director17(key,rows){
  const stats={totals,paired,completed:totals.slice(),peak:0,samples:0,objects:0,errors:0,grip:0}
  function clear(a,t){
    const m=live.get(a);if(!m)return
-   if(a.cue29?.add17)a.cue29=null;a.moment17=false;live.delete(a);next.set(a,t+2.1+(a.id%8)*.42)
+   if(a.cue29?.add17)a.cue29=null;live.delete(a);next.set(a,t+2.1+(a.id%8)*.42)
    if(m.peer&&live.get(m.peer)?.peer===a)clear(m.peer,t)
  }
  function run(list,t){
@@ -1155,9 +885,8 @@ function director17(key,rows){
    prior=t
    const busy=list.reduce((n,a)=>n+(occupiedCue17(a)?1:0),0),limit=Math.max(0,6-busy)
    for(const [a,m] of live){
-    if(!m.follow&&m.c.okB1&&!m.c.okB1(a,m.found.point,m.c,m.peer,true)){clear(a,t);continue}
     if(t>=m.start+m.length&&!m.follow)stats.completed[m.c.rank-1]++
-    if(t>=m.start+m.length||blocked17(a)||m.c.bld&&!canBLD(a,m.c,list,m.found)||(!m.follow&&(occupied17(a,m.c)||!apparel38(a,m.c)))||!list.includes(a)||m.sit!==(a.sit4>.45)||m.peer&&pairDist(a,m.peer)>12.96||
+    if(t>=m.start+m.length||blocked17(a)||(!m.follow&&occupied17(a,m.c))||!list.includes(a)||m.sit!==(a.sit4>.45)||m.peer&&pairDist(a,m.peer)>12.96||
        pairDist(a,m.origin)>(m.walk?10:2.4)||m.c.style==='swing'&&(a.goal||swingExtent17(a)<m.arc||list.some(b=>a!==b&&pairDist(a,b)<1.44))||live.size>limit)clear(a,t)
    }
    if(live.size<limit&&(step<0||t>=step+.36)){
@@ -1167,11 +896,8 @@ function director17(key,rows){
        if(live.has(a)||blocked17(a)||next.get(a)>t)continue
        const cell=get(a);if(!cell)continue
        for(const [c,L]of cell){
-         if(a.post41&&c.rank!==a.post41)continue
          if(taken.has(c.rank)||!accepts17(a,c))continue
-        const found=near17(a,L,c.r);if(!found||c.bld&&!canBLD(a,c,list,found))continue
-        if(c.okB1&&!c.okB1(a,found.point,c,null,false))continue
-        if(c.okB1&&!c.local)found.yaw=a.ra
+         const found=near17(a,L,c.r);if(!found)continue
          const relative=abs(angle(found.yaw-a.ra)),w=c.mode.includes('W')
          if(occupied17(a,c))continue
          if(c.style==='swing'&&(list.some(b=>a!==b&&pairDist(a,b)<1.44)||!swingExtent17(a)))continue
@@ -1186,7 +912,7 @@ function director17(key,rows){
        if(live.size>=limit)break
        if(taken.has(c.rank)||live.has(a))continue
        const id=c.rank-1,walk=!!a.goal||w, length=c.stage?.seconds||(walk?2.9:5.6),
-         add=(person,peer,follow)=>{person.moment17=true;live.set(person,{c,peer,follow,arc:c.style==='swing'?swingExtent17(person):0,start:t,length,walk:!!person.goal||walk,sit:person.sit4>.45,origin:{rx:person.rx,ry:person.ry},found,out:{}})}
+         add=(person,peer,follow)=>live.set(person,{c,peer,follow,arc:c.style==='swing'?swingExtent17(person):0,start:t,length,walk:!!person.goal||walk,sit:person.sit4>.45,origin:{rx:person.rx,ry:person.ry},found,out:{}})
        let b=null
        if(c.mode.includes('P')&&live.size+1<limit){
          let cost=9
@@ -1203,7 +929,6 @@ function director17(key,rows){
            }
            if(c.style==='child'&&(!junior17(v)||v.sit4>.3||d>2.25))continue
            if(c.style==='share'&&v.sit4<.7)continue
-           if(c.okB1&&!c.okB1(a,found.point,c,v,false))continue
            const vCost=d-(a.party29&&a.party29===v.party29?4:0)
            if(vCost<cost){b=v;cost=vCost}
          }
@@ -1216,7 +941,7 @@ function director17(key,rows){
    stats.samples++;stats.peak=max(stats.peak,live.size)
    return live
  }
- return {run,stats,live,clear,get}
+ return {run,stats,live,clear}
 }
 // 실제 동작 묶음의 상체와 손목을 쓴다. 발과 의자는 원래 보행 엔진에 맡긴다.
 function pose17(a,m,t){
@@ -1285,14 +1010,13 @@ function pose17(a,m,t){
 }
 // 층별 그림 데이터는 grip_R을 원점으로 구운 삼각형이다. 모델을 처음 손에 들 때만 푼다.
 function mesh17(T,scene,models,stats){
- const cache=new Map(),geo=new T.BufferGeometry(),P=new Float32Array(9*6*4800),C=new Float32Array(P.length/3*4)
+ const cache=new Map(),geo=new T.BufferGeometry(),P=new Float32Array(9*6*4800),C=new Float32Array(P.length/3*4),last=new Map()
  const pos=new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage),col=new T.BufferAttribute(C,4).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('position',pos);geo.setAttribute('color',col)
- const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:false,depthWrite:true}),mesh=new T.Mesh(geo,mat)
+ const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,alphaTest:.0001}),mesh=new T.Mesh(geo,mat)
  mesh.frustumCulled=false;mesh.name='moments17';mesh.visible=false;scene.add(mesh)
  function decode(name){
    if(cache.has(name))return cache.get(name)
-   if(name.startsWith('BLD')){const buf=articleBLD(name);cache.set(name,buf);return buf}
    const [count,code]=models[name],v=new DataView(Uint8Array.from(atob(code),c=>c.charCodeAt(0)).buffer)
    const buf=new Float32Array((v.byteLength-count*9)*3)
    let w=0
@@ -1304,7 +1028,7 @@ function mesh17(T,scene,models,stats){
    cache.set(name,buf);return buf
  }
  const V=T.Vector3
- let n=0,cn=0
+ let n=0,fade=1,cn=0
  function emit(name,H,yaw,xr=0,zr=0,s=1,L=null,span=0,ox=0,oy=0){
    const b=decode(name),q=new T.Quaternion().setFromEuler(new T.Euler(xr,yaw,zr,'YXZ'))
    const X=new V(1,0,0).applyQuaternion(q)
@@ -1321,22 +1045,22 @@ function mesh17(T,scene,models,stats){
      const x=b[i++]+ox,y=b[i++]+oy,z=b[i++]
      P[n]=H.x+x0*x+x1*y+x2*z;C[cn++]=b[i++];n++
      P[n]=H.y+y0*x+y1*y+y2*z;C[cn++]=b[i++];n++
-     P[n]=H.z+z0*x+z1*y+z2*z;C[cn++]=b[i++];n++;C[cn++]=1
+     P[n]=H.z+z0*x+z1*y+z2*z;C[cn++]=b[i++];n++;C[cn++]=fade
    }
    stats.objects++
  }
  function draw(mats,list,live,t=0){
    n=0;cn=0
+   for(const e of last.values())e.on=false
    for(const [a,m]of live){
      const c=m.c,name=c.prop,cue=a.cue29
      m.shown=false
      if(!cue?.add17||(!cue.track&&(!name||m.follow)))continue
      // 양 끝에서도 손과 같은 행렬을 쓴다. 상체의 blend 가중치나 클립 사이 구분으로 자르지 않는다.
+     fade=ease(min(cue.u,1-cue.u)*m.length/.24)
      const begin=n
      m.shown=true
-     const row=list.indexOf(a)
-     if(row<0||row*288+288>mats.length){m.shown=false;continue}
-     const at=row*288
+     const at=list.indexOf(a)*288
      function hand(j,palm=true){
        const k=at+j*12,r=new V(mats[k+3],mats[k+7],mats[k+11])
        if(palm)for(const col of [1,0]){
@@ -1374,14 +1098,28 @@ function mesh17(T,scene,models,stats){
      else if(name==='giftBox')emit(name,R,yaw,0,0,1,L,.32)
      else if(name==='oxfords'||name==='sneakers')emit(name,R,yaw,0,0,1,L,.17)
      else emit(name,R,yaw)
-     // 끝난 동작의 절대 좌표를 남기면 빈 의자와 지나가는 사람 위에 잔상이 붙는다.
-     m.shown=n>begin
+     let prev=last.get(m)
+     if(!prev||prev.p.length!==n-begin){
+       prev={p:new Float32Array(n-begin),c:new Float32Array((n-begin)/3*4)}
+       last.set(m,prev)
+     }
+     prev.p.set(P.subarray(begin,n));prev.c.set(C.subarray(begin/3*4,cn));prev.t=t;prev.on=true
+   }
+   // 자리를 떠나거나 다른 손동작이 선점한 경우 마지막 표본에서 부드럽게 마친다.
+   for(const [m,e] of last){
+     if(e.on)continue
+     const dt=t-e.t
+     if(dt>=.24||dt<0||n+e.p.length>P.length){last.delete(m);continue}
+     P.set(e.p,n);C.set(e.c,cn)
+     const k=1-ease(dt/.24)
+     for(let i=cn+3;i<cn+e.c.length;i+=4)C[i]*=k
+     n+=e.p.length;cn+=e.c.length
    }
    mesh.visible=n>0;geo.setDrawRange(0,n/3)
    if(n)for(const attr of [pos,col]){attr.updateRange.offset=0;attr.updateRange.count=attr===pos?n:cn;attr.needsUpdate=true}
    return n/9
  }
- return {draw,dispose(){scene.remove(mesh);geo.dispose();mat.dispose();cache.clear()}}
+ return {draw,dispose(){scene.remove(mesh);geo.dispose();mat.dispose();cache.clear();last.clear()}}
 }
 function attach(key,T,scene,batch,bodies){
  const data=G.MOMENTS17_DATA?.[key]
@@ -1389,14 +1127,9 @@ function attach(key,T,scene,batch,bodies){
  for(const lib of [G.Motions26,G.Motions27,G.Motions28,G.Motions29||extra.Motions29,G.Motions30]){
    if(lib?.list)for(const clip of lib.list)motions.set(clip.name,{lib,sec:clip.duration})
  }
- // 층 자료보다 나중에 도착한 동작표도 좌석·전시 이동을 반영한 뒤 공간 색인을 만든다.
- G.Shops26?.way41f?.align?.(key)
- const rows=buildingRowsBLD(key,data.rows)
- const D=director17(key,rows),stats=D.stats,props=mesh17(T,scene,data.models,stats)
+ const D=director17(key,data.rows),stats=D.stats,props=mesh17(T,scene,data.models,stats)
  const views=new Map()
- // locate() and run() only read these bins. Do not build a second
- // spatial index for the same rows on floor entry.
- const base=batch.update,dispose=batch.dispose,get=G.MomBLD&&key.endsWith('F')?D.get:slots17(rows)
+ const base=batch.update,dispose=batch.dispose,get=slots17(data.rows)
  function locate(list,want=[]){
    let best=null
    for(const a of list){
@@ -1405,7 +1138,6 @@ function attach(key,T,scene,batch,bodies){
      for(const [c,L]of cell){
        if(!accepts17(a,c)||occupied17(a,c))continue
        const p=near17(b,L,c.r);if(!p)continue
-       if(c.okB1&&!c.okB1(a,p.point,c,null,false))continue
        const i=want.indexOf(c.rank),bonus=i<0?0:5-i
        const score=bonus*8+(a.goal?0:3)+(c.prop?1:0)+cos(a.ra)-p.d
        if(!best||score>best.score)best={x:a.x,z:a.y,score,bonus,rank:c.rank,id:a.id}
@@ -1421,7 +1153,6 @@ function attach(key,T,scene,batch,bodies){
  const obj={key,report,locate}
  G.Moments17.current=obj
  batch.update=function(list,high,t,medium){
-   if(data.inFrameB1)list=data.inFrameB1(list,t)
    align(key,list,t)
    for(const a of list)a.sex17=(bodies||[])[a.face6]||''
    const junior=[]
@@ -1430,7 +1161,6 @@ function attach(key,T,scene,batch,bodies){
      if(!a.work6&&junior17(a)){junior.push([a,a.work6]);a.work6='guest_11'}
    }
    const live=D.run(list,t),saved=[]
-   const shift=G.MomBLD&&G.Motions30&&closingBLD(key,list,t,live)
    try{
      for(const [a,m]of live){
        saved.push([a,a.play6,a.cue29])
@@ -1439,10 +1169,7 @@ function attach(key,T,scene,batch,bodies){
      }
      const info=base.call(this,list,high,t,medium)
      for(const [a,v] of views)if(!live.has(a)||!live.get(a).c.stage?.tools){v.dispose();views.delete(a)}
-     for(const [a,m]of live)if(!m.c.stage&&!data.mount&&G.Motions30?.palm37){
-       const i=list.indexOf(a)
-       if(i>=0)legacy37(G.Motions30,key,batch,i,a,m,t)
-     }else if(m.c.stage){
+     for(const [a,m]of live)if(m.c.stage){
        const i=list.indexOf(a);if(i<0)continue
        place17(G.Motions30,key,batch,i,a,m,t)
        if(m.c.stage.tools&&!m.follow&&G.Props30){
@@ -1450,18 +1177,16 @@ function attach(key,T,scene,batch,bodies){
          views.get(a).update(a.cue29.sample.tools.filter(e=>e.kind===m.c.stage.prop),m.ori,a.cue29.yaw)
        }
      }
-     if(G.MomBLD&&key.endsWith('F'))lookBLD(batch,list,live,t)
      const tris=props.draw(batch.matrices,list,live,t)
      if(tris){info.calls++;info.triangles+=tris}
      return info
    }finally{
-     if(shift)for(const a of shift)live.delete(a)
      for(const [a,work]of junior)a.work6=work
      for(const [a,p,q]of saved){if(!a.play6&&p)a.play6=p;if(a.cue29?.add17)a.cue29=q}}
  }
  batch.update.moments17=true
  batch.dispose=function(){
-   for(const v of views.values())v.dispose();views.clear();props.dispose();for(const a of D.live.keys())a.moment17=false;D.live.clear()
+   for(const v of views.values())v.dispose();views.clear();props.dispose();D.live.clear()
    if(G.Moments17.current===obj)G.Moments17.current=null
    batch.update=base;batch.dispose=dispose
    return dispose?.call(this)

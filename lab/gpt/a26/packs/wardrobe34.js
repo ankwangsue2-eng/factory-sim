@@ -16,7 +16,7 @@ function one(x,valid,label){
  check(a.length&&a.every(v=>valid.includes(v)),label+' '+a)
  return Object.freeze(Array.from(new Set(a)))
 }
-function season(){const v=G.ANS_SEASON??'여름';check(seasons.includes(v),'계절 '+v);return v}
+function season(){const v=G.ANS_SEASON??'겨울';check(seasons.includes(v),'계절 '+v);return v}
 function hash(s){
  let a=2166136261
  for(let c of String(s))a=Math.imul(a^c.charCodeAt(0),16777619)
@@ -72,6 +72,5 @@ function shape(id,arg={}){
 function surface(o){return ()=>({...o})}
 const api={version:34,add,find,get:id=>db.get(id),get list(){return Array.from(db.values())},get size(){return db.size},shape,part,surface,season,hash,color,
  slots:Object.freeze(slots),seasons:Object.freeze(seasons),patterns:Object.freeze(patterns),who:Object.freeze(who)}
-api.fast42=new URLSearchParams(G.location?.search||'').get('fine45')!=='0'
 G.ANS_WARDROBE=api
 })(typeof window==='undefined'?globalThis:window)

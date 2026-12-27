@@ -387,10 +387,33 @@ function installMarket19({scene,T,stat,quality}){
  function update(cam,h,clip){
   cam.getWorldDirection(fw);center.copy(cam.position).addScaledVector(fw,250)
   qa.calls=0;qa.triangles=0
-  uniform197.value.set(0,0)
+  const smooth=t=>{t=max(0,min(1,t));return t*t*(3-2*t)}
+  uniform197.value.set(smooth((h-7.8)/1.4),smooth((h-(stat.r1910?19.6:29.5))/2))
+  const nearby=[]
+  let capacity197=stat.r1910?71100:95100
   for(const b of blocks){
-   b.level=+clip.intersectsBox(b.box)
-   b.mix197=0
+   const dist=Math.hypot(b.cx-center.x,b.cz-center.z)
+   const rear=b.readSide&&b.readSide*(fw.x*b.az-fw.z*b.ax)<-.08
+   b.level=b.headerB197&&globalThis.ANSsign197?.show?.value<.5?0:+clip.intersectsBox(b.box)
+   if(!b.level)continue
+   b.mix197=1
+   capacity197-=2*(b.n197||0)
+   if(uniform197.value.x<1){
+    // Keep the full retail mesh on the foreground faces. If an almost horizontal
+    // view crosses several aisles, the back rows still have one 3D proxy per unit.
+    b.sort197=dist+(rear?4.7:0); nearby.push(b)
+   }
+  }
+  nearby.sort((a,b)=>a.sort197-b.sort197)
+  for(const b of nearby){
+   const cost=b.cost197||0
+   if(cost>capacity197)continue
+   const blend=max(uniform197.value.x,smooth((b.sort197-4.6)/2.2),smooth(1-(capacity197-cost)/9000))
+   if(blend<1){
+    b.mix197=blend
+    capacity197-=cost
+    if(!blend)capacity197+=2*(b.n197||0)
+   }
   }
   for(const s of streams.values())s.update?.()
   update197(h)

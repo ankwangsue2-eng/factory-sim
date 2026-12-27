@@ -22,7 +22,7 @@ function create(f,seed=121921,preview=false){
  }
  function depart(r,bench=false){
   const [id,p]=m.esc.out
-  r.mark('arc').via(...(f===7?[[33.7,65.75],[30.6,65.75]]/* 7층은 승강기 홀 어귀 한가운데(31.9, 64.3)에 둥근 화분이 섬: 북쪽으로 돌아감 */:f>6?[[34.24,64.33],[30.34,64.33]]:[[34.24,64.23],[32.55,63.4],[30.34,63.32]]))
+  r.mark('arc').via(...(f>6?[[34.24,64.33],[30.34,64.33]]:[[34.24,64.23],[32.55,63.4],[30.34,63.32]]))
   if(bench&&m.hallBench.length){
     const [x,y,H0,yaw]=m.hallBench[0]
     r.go(x,63.14).go(x,y,h,'sit',.58,yaw).stay(9,'pause',yaw).go(x,63.14,h,'stand',.58,yaw)
@@ -80,7 +80,7 @@ function create(f,seed=121921,preview=false){
   r.mark('path').via([38.5,38.22],[38.5,37.06],[30.17,36.71],[27.66,34.23],[25.51,31.7])
   r.stay(2.8,'photo',E).go(25.39,21.18).go(25.57,14.46)
   const [x,y,top,a]=m.bench[i%2]
-  r.go(x,13.29).go(x,y,h,'sit',.64,a).stay(globalThis.Audit36?.screening?.()?39:14+R()*13,globalThis.Audit36?.screening?.()?'watch':'pause',a)
+  r.go(x,13.29).go(x,y,h,'sit',.64,a).stay(14+R()*13,'pause',a)
   r.go(x,13.29,h,'stand',.64,a).via([28.84,14.6],[28.9,23.25],[28.83,33.29],[28.83,35.6],[29.52,36.5],[38.48,36.46],[38.48,38.15],[40.28,38.84])
  }
  function garden(r,i,R){
@@ -155,7 +155,7 @@ function create(f,seed=121921,preview=false){
  }
  const engine=make(plan,seed,'garden',(o,t)=>{
   const a=o.k
-  o.sit=a==='sit'?ease(o.u):a==='stand'?1-ease(o.u):['pause','buzz','sip','watch'].includes(a)?1:0
+  o.sit=a==='sit'?ease(o.u):a==='stand'?1-ease(o.u):['pause','buzz','sip'].includes(a)?1:0
   o.seatH=o.r.chair?o.r.chair[3]-H:.45
   if(a==='duty')o.k='serve'
   o.level=f

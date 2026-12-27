@@ -186,9 +186,7 @@ const api=g.FacilityUp={inside(B,key,h){
   rect(0,-.023,1.45,.53,.488,.151,iron);frame(0,-.023,1.60,.48,.415,.018,steel);
   for(let i=-4;i<=4;i++)rect(.048*i,-.022,1.601,.02,.357,.014,ink);
   dial(-.124,.224,1.521,.059);screen(.082,.223,1.484,.161,.079,1);
-  const drying14=g.sectionFloors12?.[13]?.staff14?.objs?.[15],rack14=drying14?.box;
-  hob(15,'건조대 · 접시 받침 레일',rack14?(rack14[0]+rack14[2])/2:50.35,
-      rack14?(rack14[1]+rack14[3])/2:67.6,.901,drying14?.face||'W');
+  hob(15,'건조대 · 접시 받침 레일',50.35,67.6,.901,'W');
   for(let s of [-1,1])rect(0,s*.182,0,.467,.022,.074,teal)
   hob(21,'전처리 · 채망과 그릇 세척제',47.05,69.9,.90,'N');pumpBottle(.68,-.213,0,0xcb9736);frame(-.224,.028,.022,.38,.341,.064,steel,.014);for(let i=-4;i<=4;i++)rect(-.224+i*.042,.025,.022,.009,.34,.009,chrome)
   hob(22,'작업대 · 저울 / 반죽기 / 칼꽂이 / 채소',47.05,71.825,.90);
@@ -229,13 +227,10 @@ const api=g.FacilityUp={inside(B,key,h){
   const terminals=val?[['발렛정산',305,-36.975,'S'],['발렛정산',319.6,-36.975,'S'],['서큰로비남동',293.64,-9.55,'W'],['서큰로비남',281,-6.53,'N'],['발렛라운지',305,-4.5,'N'],['발렛라운지',319,-4.5,'N']]:[['서큰로비북',278.32,-41.4,'W'],['서큰로비북',278.32,-31.4,'W'],['서큰로비남',272.35,-4.58,'N'],['동큰로비북',321.68,-41.4,'E'],['동큰로비북',321.68,-31.4,'E'],['동큰로비남',327.65,-4.58,'N'],['S.로비',289.1,13.72,'S'],['S동.로비',309.6,13.72,'S']/* 남쪽 작은 로비 정산기(parking.js와 같은 자리, 12/24) */];
   for(const [i,[room,X,Z,d]] of terminals.entries()){
    site(room,'정산기 '+(i+1)+' · 차번 입력 / 카드 삽입구 / 영수증 배출구',X,Z,0,d,'pay'+i);
-   panel(0,.146,1.258,.441,.329,glass);
-   if(!g.Eye40B){
-    panel(-.073,.153,1.50,.235,.027,white);
-    for(let j=0;j<4;j++)panel(-.153+j*.068,.153,1.427,.056,.042,j===(n+i)%4?gold:blue);
-    for(let j=0;j<3;j++)panel(-.092,.153,1.297+j*.036,.181-j*.027,.013,steel);
-    for(let j=0;j<9;j++)panel(.107+(j%3)*.036,.153,1.332+Math.floor(j/3)*.059,.031,.047,j===2?gold:aqua);
-   }
+   panel(0,.146,1.258,.441,.329,glass);panel(-.073,.153,1.50,.235,.027,white);
+   for(let j=0;j<4;j++)panel(-.153+j*.068,.153,1.427,.056,.042,j===(n+i)%4?gold:blue);
+   for(let j=0;j<3;j++)panel(-.092,.153,1.297+j*.036,.181-j*.027,.013,steel);
+   for(let j=0;j<9;j++)panel(.107+(j%3)*.036,.153,1.332+Math.floor(j/3)*.059,.031,.047,j===2?gold:aqua);
    rect(-.12,.239,1.023,.16,.027,.067,ink);panel(-.12,.255,1.045,.103,.014,aqua);
    rect(0,.242,.831,.208,.03,.03,iron);panel(-.005,.257,.798,.111,.054,white)
   }
@@ -858,7 +853,6 @@ const api=g.FacilityUp={inside(B,key,h){
  }
  for(const [k,v,n]of [['color',rgb,3],['polish',gloss,1]])geom.setAttribute(k,new T.Float32BufferAttribute(v,n));
  geom.setIndex(new T.BufferAttribute(src.slice(),1).setUsage(T.DynamicDrawUsage));geom.computeBoundingSphere();
- if(g.ANS_MEMORY39)pos.length=rgb.length=normal.length=ix.length=gloss.length=0
  const shader=new T.ShaderMaterial({side:T.DoubleSide,vertexColors:true,vertexShader:`
  attribute float polish;
  varying vec3 tint;

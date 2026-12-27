@@ -33,8 +33,6 @@ const list={
   {file:'B19',x:48.63,y:72.043,z:1.4,w:1.406,h:.806,face:'N'},{file:'B20',x:33.723,y:67.75,z:1.35,w:1.206,h:.676,face:'E'}],
  '16F':[{file:'A07',x:22.2,y:62.262,z:1.13,w:.38,face:'S'}]
 }
-// T01 · 배식구 S02의 기존 틀에 A11을 맞춘다. 아래로 겹치던 두 번째 몸체와 봉은 생략한다.
-if(g.Fable24?.eye40T)list['14F']=[{file:'A11',x:43.557,y:72,z:2.65,w:1.202,h:.682,face:'W'}]
 function drawTill(i){
  const m=shops[i-1],c=document.createElement('canvas'),W=c.width=396,H=c.height=244,k=c.getContext('2d')
  const put=(t,x,y,px,al,wide,col)=>{k.font='700 '+px+'px Pretendard, "Malgun Gothic", sans-serif';k.textAlign=al;k.textBaseline='middle';k.fillStyle=col;k.fillText(t,x,y,wide)}
@@ -42,57 +40,6 @@ function drawTill(i){
  for(let j=0;j<4;j++){const x=j%2?202:10,y=j>1?122:62;k.fillStyle='#fff';k.fillRect(x,y,184,54);k.strokeStyle='#cfc4ae';k.strokeRect(x+.5,y+.5,183,53);put(m[2+j*2],x+92,y+17,20,'center',172,'#2b2723');put(m[3+j*2],x+92,y+40,19,'center',160,'#a5401f')}
  put('낼 돈  0원',14,212,23,'left',190,'#2b2723');k.fillStyle=m[1];k.fillRect(236,190,150,44);put('결제하기',311,213,23,'center',136,'#fff')
  return c
-}
-// B13의 왼쪽 '숲 수채화 교실' 문구는 그대로 두고 오른쪽 설경만 계절에 맞춘다.
-// 원본과 같은 게시판 한 장을 쓰며 계절을 바꿀 때만 다시 그린다.
-function forest42(c,tex,src,[x,y,w,h],pad){
- let last='겨울'
- return ()=>{
-  const season=g.ANS_SEASON||'여름'
-  if(season===last)return
-  if(season==='겨울'){
-   c.drawImage(src,x-pad,y-pad,w+2*pad,h+2*pad);c.drawImage(src,x,y,w,h)
-  }else{
-   const spring=season==='봄',fall=season==='가을'
-   let seed=1326
-   const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296)
-   c.save();c.translate(x,y);c.scale(w/770,h/431)
-   c.beginPath();c.rect(360,-pad*431/h,410+pad*770/w,431+2*pad*431/h);c.clip()
-   c.fillStyle='#fff';c.fillRect(360,-20,440,480)
-   const wash=c.createRadialGradient(618,216,30,618,216,203)
-   wash.addColorStop(0,fall?'#fff0ca':'#c4e6ed');wash.addColorStop(1,'#fff')
-   c.fillStyle=wash;c.fillRect(360,0,430,431)
-   // 물감이 겹친 산자락과 전나무. 획 위치를 고정해 계절을 돌려도 흔들리지 않는다.
-   for(let i=0;i<3;i++){
-    c.fillStyle=['#87bdbd','#598c88','#508068'][i];c.globalAlpha=.28
-    c.beginPath();c.moveTo(377,329)
-    for(let u=377;u<=782;u+=3)c.lineTo(u,Math.min(323,212+i*38+33*Math.sin(u*.018+i*2)+rand()*12+Math.max(0,500-u)*.56))
-    for(let u=782;u>=377;u-=6)c.lineTo(u,326+rand()*9)
-    c.closePath();c.fill()
-   }
-   function fir(u,v,H,ink){
-    c.fillStyle=ink;c.globalAlpha=.48;c.fillRect(u-1,v-H,2,H)
-    for(let j=1;j<=28;j++)for(let sign of [-1,1]){
-     const t=j/31,z=v-H*(1-t),length=H*(.012+t*.218)*(.72+rand()*.38)
-     c.globalAlpha=.42+rand()*.32;c.beginPath();c.moveTo(u,z-H*.067)
-     for(let k=1;k<=12;k++)c.lineTo(u+sign*k*length/12,z+length*(k*.044+rand()*.21-.21))
-     c.lineTo(u,z+H*.018);c.closePath();c.fill()
-    }
-   }
-   for(let j=0;j<20;j++)fir(428+j*18,306+rand()*18,52+rand()*86,'#79a095')
-   for(const p of [[466,326,104,'#628d76'],[530,330,208,'#366958'],[584,322,146,'#599079'],[663,331,258,'#275c50'],[733,323,177,'#508571']])fir(...p)
-   const leaves=spring?['#9cbe61','#e99494']:fall?['#db8739','#bd4838']:['#8fb84e','#418964']
-   for(let j=0;j<320;j++){
-    const u=410+rand()*380,v=322+Math.sin(u*.033)*10+rand()*32
-    c.fillStyle=leaves[j%2];c.globalAlpha=.14+rand()*.27
-    c.beginPath();c.ellipse(u,v,2+rand()*15,2+rand()*7,rand()-.5,0,PI*2);c.fill()
-   }
-   const fade=c.createLinearGradient(368,0,436,0)
-   fade.addColorStop(0,'#fff');fade.addColorStop(1,'rgba(255,255,255,0)')
-   c.fillStyle=fade;c.globalAlpha=1;c.fillRect(360,0,76,431);c.restore()
-  }
-  last=season;tex.needsUpdate=true
- }
 }
 // Shelf packing on the smallest page that holds every picture at its own size.
 function pack(items,pad){
@@ -151,13 +98,8 @@ const api=g.Boards26={list,async install(B,key,h){
   }
  }
  const trash=[],tex=new T.CanvasTexture(can);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;trash.push(tex)
- if(key==='B1')g.Menu42?.push({boards:tex,slots:page.at,shops})
  const mats={pic:new T.MeshBasicMaterial({map:tex,toneMapped:false,side:T.FrontSide}),box:new T.MeshBasicMaterial({vertexColors:true}),
   glow:new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false})}
- if(key==='13F'&&img.B13){
-  mats.pic.onBeforeRender=forest42(c,tex,img.B13,page.at.B13,pad)
-  mats.pic.onBeforeRender()
- }
  for(const k in sets){const s=sets[k];trash.push(mats[k]);if(!s.i.length)continue
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(s.p,3));if(s.u)q.setAttribute('uv',new T.Float32BufferAttribute(s.u,2));if(s.c)q.setAttribute('color',new T.Float32BufferAttribute(s.c,3));q.setIndex(s.i)
   const m=new T.Mesh(q,mats[k]);m.name='게시판 26 · '+k;m.renderOrder=k==='glow'?2:0;root.add(m);trash.push(q)}

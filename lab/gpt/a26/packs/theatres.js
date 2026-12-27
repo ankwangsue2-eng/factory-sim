@@ -364,7 +364,7 @@ function buildHalls(C) {
           text('출구 · EV',...xy(.70,-.148),h+2.48,.91,.18,inner,'#FFFFFF','#009A44');
           C.light(...xy(0,-.54),h,1.36,1.22,'#009A44',.08);
         }else{
-          text('4관 뒷문',...xy(0,.165),h+2.352,.55,.13,face,'#FFFFFF',navy); // 문 위는 앞 천장에 가려 위 절반이 잘려 보였음(글씨 점검 12/27)
+          text('4관 뒷문',...xy(0,.121),h+2.44,.72,.17,face,'#FFFFFF',navy);
           text('EV',...xy(0,-.125),h+2.46,.46,.18,inner,'#FFFFFF',navy);
         }
         // Flat +10.75 landing. The return is beyond the east jamb.

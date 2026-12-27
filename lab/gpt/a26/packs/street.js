@@ -123,7 +123,7 @@ function create(opt={}){
   for(let i=0;i<16;i++){pending[i]=random()*.9;targets[i]=1}
   const curbJobs=['through','guest','employee','bus','taxi','bike']
   const byJob=['curb','guestIn','staff','bus','taxi','bike','freight','guestOut']
-  let taxiPair=0,cursor=0,curb39=0
+  let taxiPair=0,cursor=0
   function post(type,c,extra){
     const e={type,time,hour:hour24(origin+time/3600),id:c.id,key:c.key,paint:c.paint,
       token:c.token,x:c.x,y:c.y,z:c.z,yaw:c.yaw,pitch:c.pitch,speed:c.speed,dist:c.dist}
@@ -176,7 +176,7 @@ function create(opt={}){
       if(job==='bus'){c.route=pick(2)?'207  중앙역  백화점':'503  시청  백화점'
         c.boarding=1+pick(5);c.alighting=1+pick(4);c.duration=11.5+max(c.boarding,c.alighting)*.9}
       if(job==='taxi'){c.boarding=1+pick(2);c.alighting=1+pick(2);c.duration=5.6+(c.boarding+c.alighting)*.88;c.lights.taxi=false}
-      if(job==='bike'){c.duration=12.4+random()*1.5;c.off26=false}
+      if(job==='bike')c.duration=6+random()*4
     }
     if(key==='ambulance'){c.lights.beacon=random()<.38;c.cruise=12.3}
     if(key==='wing'||key==='reefer')c.cruise=min(c.cruise,10.4)
@@ -266,9 +266,7 @@ function create(opt={}){
         const job=curbJobs[best-8]
         let key=best<11?model():job
         if(best===8&&random()<.23)key=special[pick(special.length)]
-        const pickup=!!globalThis.Yard39&&best===12&&++curb39%2===0
-        const c=vehicle(pickup?(curb39%4?'sorento':'sonata'):key,job,0,0,7.8)
-        if(pickup){c.pickup39=true;c.boarding=1;c.alighting=0;c.duration=7.5}
+        const c=vehicle(key,job,0,0,7.8)
         if(best===12)taxiPair=taxiPair?0:(random()<.49?time+2.8:0)
         insert(0,c)
         if(c.branch)insert(c.branch+7,c)
@@ -287,7 +285,7 @@ function create(opt={}){
   const yieldS=X1-262.0
   // 옥외 주차장에서 나가는 차(중심 x = q.ex, z = 68.5 에 서 있음)를 맨 바깥 차로에 끼움. 자리가 없으면 null
   function yardExit(q){
-    if(cars.length>=full||mergeLock&&(!globalThis.Yard39||q.ex<300)||!fleet[q.key])return null
+    if(cars.length>=full||mergeLock||!fleet[q.key])return null
     const end=X1-q.ex+exitR,s=end-exitR*H-(exitB-q.z),a=fleet[q.key]
     for(const c of cars){
       if(c.lane!==0&&c.to!==0||c.branch&&c.s>=c.branchS+8.7)continue
@@ -302,91 +300,8 @@ function create(opt={}){
   const yardIn=q=>{yardQueue.push(q)}
   // 시계로 시각을 건너뛰면 큰길도 그 시각만큼만 남김. 지나가는 차만 덜어 냄
   function thin(){
-    if(out40)return // Let through traffic drain at the road ends after a clock change.
     const goal=max(5,floor(44*demand.lane/225))
     for(let i=cars.length-1;i>=0&&cars.length>goal;i--)if(cars[i].job==='through'&&cars[i].to<0&&cars[i].committed<0){cars.splice(i,1);history.left++}
-  }
-  // Driveways cross the pavement before joining the carriageway. The kerb
-  // queue belongs to StreetFoot, separately from the signal's walkers.
-  const out40=!/[?&]out40=0(?:&|$)/.test(globalThis.location?.search||'')
-  const pedestrians40=()=>globalThis.Street26?.sim===api&&globalThis.Street26.people?.living
-  // G49. The same conflict area controls both sides of each pavement.
-  // People already inside ALWAYS drain first. A waiting driver requests a
-  // short gap from new arrivals, never from someone already crossing.
-  const bld=out40&&!/[?&]momBLD=0(?:&|$)/.test(globalThis.location?.search||'')
-  const aprons=[[240.8,249.4],[228.8,235.32],[373.6,381.8]]
-  const grants=[false,false,false],onRoad=[]
-  function scanBLD(){
-    grants.fill(false);onRoad.length=0
-    const people=pedestrians40()
-    if(!people)return
-    const canGo=stage===0&&stageTime<=(hold()-7)*Hz
-    const soon=stage>=3&&(stage===4||seconds[3]-stageTime*dt<6)
-    for(const c of cars){
-      const exit=c.zone==='exit'&&!c.mEnd
-      if(!exit&&c.branch!==1&&c.branch!==2)continue
-      if(!exit&&c.z+c.rear<69.5)continue
-      const west=c.branch===1
-      const d=exit?mergeHold-c.s:(west?stopPoints[0][2]-5.22:c.branchS-.85)-c.front-c.s
-      if(d<0||d<max(3,c.speed*2.2)&&(!west&&!exit||canGo||soon))grants[exit?0:c.branch]=true
-    }
-    // StreetFoot may still be clearing the kerb after the 25 s walk phase.
-    // Include the corrected, drawn position rather than the nominal waypoint.
-    for(const p of people){
-      const q=p.actual38||p
-      if(q.z<=75.46||q.z>=103.56||p.kind==='alighting'||p.kind==='boarding')continue
-      onRoad.push(q)
-    }
-  }
-  function clearBLD(){
-    for(const p of onRoad)for(const x of cross)if(abs(p.x-x)<3.1)return false
-    return true
-  }
-  function holdBLD(x,nx){
-    for(let i=0;i<3;i++)if(grants[i]){
-      const [lo,hi]=aprons[i]
-      if(x<=lo&&nx>lo||x>=hi&&nx<hi)return true
-    }
-    return false
-  }
-  function occupied40(x0,x1){
-    const people=pedestrians40()
-    if(people)for(const p of people){
-      const x=p.actual38?.x??p.x+(p.ox||0),z=p.actual38?.z??p.z+(p.oz||0)
-      if(z>70.4&&z<75.92&&x>x0&&x<x1)return true
-    }
-    return false
-  }
-  function limit40(c){
-    if(c.zone==='exit'&&!c.mEnd){
-      if(c.s<mergeHold+.8&&occupied40(240.8,249.4))
-        return max(0,mergeHold-c.s)
-    }else if(c.branch===1||c.branch===2){
-      // Hold turning traffic upstream. Do not stop on the west zebra.
-      const west=c.branch===1,stop=west?stopPoints[0][2]-5.22:c.branchS-.85
-      const d=stop-c.front-c.s
-      if(d>=-1e-6&&d<36&&occupied40(west?228.8:373.6,west?235.32:381.8))return max(0,d)
-    }
-    return Infinity
-  }
-  function wait40(p,x,z,u){
-    if(!out40||p.z<69||p.z>75.65||p.kind==='boarding'||p.kind==='alighting')return false
-    const nx=p.x+(x-p.x)*u,nz=p.z+(z-p.z)*u
-    if(bld)return holdBLD(p.x,nx)
-    for(const c of cars){
-      if(c.z<63||c.z>78.9||abs(c.x-nx)>17)continue
-      const west=c.branch===1,staff=c.branch===2,leaving=c.zone==='exit'&&!c.mEnd
-      if(!west&&!staff&&!leaving)continue
-      // A driver already in the turn must be able to clear the path.
-      const start=leaving?mergeHold:west?stopPoints[0][2]-5.22-c.front:c.branchS-.85-c.front
-      const centre=leaving?exitX:west?232.55:377.25
-      if(c.s>start+.001&&(leaving||c.z+c.rear>nz-.45)&&nx>centre-(leaving?3.75:1.93)&&nx<centre+(leaving?1.83:3.3)
-        &&(nx-p.x)*(centre-p.x)>0&&abs(p.x-centre)>1.78)return true
-      const dx=nx-c.x,dz=nz-c.z,a=sin(c.yaw),b=cos(c.yaw),along=dx*a+dz*b
-      if(abs(dx*b-dz*a)<c.width*.5+.41&&along> -c.rear-.41&&along<c.front+.41
-        &&(p.x-nx)*dx+(p.z-nz)*dz>0)return true
-    }
-    return false
   }
   function allowMerge(){
     const c=releaseCar
@@ -399,7 +314,6 @@ function create(opt={}){
       }
     }
     if(c.s<mergeHold-1e-6||stage!==0||stageTime>(hold()-7)*Hz)return
-    if(out40&&occupied40(240.8,249.4))return
     // The exit has priority after a full stop. Drain vehicles already past
     // the upstream yield point before inserting a reservation into lane 0.
     for(let i=0;i<lengths[0];i++){
@@ -481,7 +395,7 @@ function create(opt={}){
     if(stage===1){
       for(let i=0;i<cars.length;i++)if(cars[i].committed>=0)return
     }
-    if(stage===2&&crossBusy()||stage===4&&(time<holdUntil||bld&&!clearBLD()))return
+    if(stage===2&&crossBusy()||stage===4&&time<holdUntil)return
     stageTime=0;stage=(stage+1)%5
     if(stage===1){
       for(let i=0;i<cars.length;i++){
@@ -568,23 +482,6 @@ function create(opt={}){
       if(safe<want){want=safe;reason='queue'}
       hard=min(hard,d)
     }
-    if(out40&&(c.branch||c.zone==='exit')){
-      const clear=limit40(c)
-      if(clear<hard){hard=clear;want=min(want,braking(clear));reason='pedestrian'}
-    }
-    if(bld&&c.zone==='avenue'&&onRoad.length){
-      for(const p of onRoad){
-        const gap=c.dir*(p.x-c.x)-c.front-.62
-        if(gap<-.61||gap>=hard||gap>38)continue
-        const side=abs(p.z-c.z)
-        if(side>c.width*.5+.55)continue
-        hard=max(0,gap);want=min(want,braking(hard));reason='pedestrian'
-      }
-    }
-    if(globalThis.Yard39){
-     const next=globalThis.Yard39.streetStop(c,hard)
-     if(next<hard){hard=next;want=min(want,braking(hard));reason='yield'}
-    }
     advance(c,want,min(hard,c.branch?c.fitEnd-c.s:endS-c.s),reason)
     if(!c.served&&c.stopS-c.s<1e-6){
       c.dwell=0;c.speed=0;c.servedAt=time;c.served=true
@@ -609,7 +506,7 @@ function create(opt={}){
     else c.exitCount++
     // The renderer may refine this curb point using the moving GLB step node.
     const dx=c.job==='bus'?(boarding?4.098:.107):-.874509
-    post(type,c,{pickup39:c.pickup39,station:c.job,door:doorKey,step:'step_'+doorKey,person:++pid,
+    post(type,c,{station:c.job,door:doorKey,step:'step_'+doorKey,person:++pid,
       stepXYZ:[c.x-dx,0,c.z-(c.job==='bus'?1.642:1.3485)],
       curb:[c.x-dx,.135,74.32],number:boarding?c.aboard:c.exitCount})
   }
@@ -627,11 +524,10 @@ function create(opt={}){
       d.RR=door(t,.22,1.07,u-1.33)
       if(c.exitCount<c.alighting&&t>=1.52+c.exitCount*1.08)passenger(c,false,'RR')
       if(c.aboard<c.boarding&&t>=2.15+(c.alighting+c.aboard)*1.08)passenger(c,true,'RR')
-      c.lights.taxi=!c.pickup39&&c.exitCount===c.alighting&&c.aboard===0
+      c.lights.taxi=c.exitCount===c.alighting&&c.aboard===0
       c.action=t<1.29?'open':t>u-1.33?'close':c.exitCount<c.alighting?'alight':'board'
     }else if(c.job==='bike'){
-      // 짐통 뚜껑은 탄 사람이 내려서 짐통 옆에 섰을 때만(off26 = streetFoot.js 가 받을 사람이 있어 내린다고 알림). 전에는 앉은 채로 혼자 열리고 닫혔음
-      c.trunk=c.off26?door(t,2.75,.8,5.1):0;c.action='deliver'
+      c.trunk=door(t,.58,.86,u-1.55);c.action='deliver'
     }else{
       const cold=c.key==='reefer',w=c.key==='wing'
       c.platform=cold?door(t,.4,1.47,u-1.87):0
@@ -790,7 +686,7 @@ function create(opt={}){
   function one(){
     time=(++tick)/Hz
     if(tick%Hz===0)refresh()
-    order();arrivals();if(bld)scanBLD();allowMerge();link()
+    order();arrivals();allowMerge();link()
     // Leader speed and distance were captured before any vehicle was advanced.
     for(let i=0;i<cars.length;i++){
       const c=cars[i]
@@ -828,7 +724,7 @@ function create(opt={}){
     for(const c of cars)if(!Number.isFinite(c.x+c.y+c.z+c.yaw+c.steer+c.roll))errors.push('pose '+c.id)
     return {errors,vehicles:cars.length,walkers:walkers.length,phase:phases[stage],...history}
   }
-  const api={step,wait40,holdBLD:bld?holdBLD:null,tick:step,setHour,signals,enqueueExit,yardExit,yardIn,thin,reserve(n){capacity=max(1,full-n)},extendWalk,events,handoffs,cars,
+  const api={step,tick:step,setHour,signals,enqueueExit,yardExit,yardIn,thin,reserve(n){capacity=max(1,full-n)},extendWalk,events,handoffs,cars,
     vehicles:()=>cars,getCar:id=>cars.find(c=>c.id===id),walkers,stats:history,audit,
     get phase(){return phases[stage]},get hour(){return hour24(origin+time/3600)},
     get time(){return time},get frame(){return tick},get pendingExits(){return requested.length}}

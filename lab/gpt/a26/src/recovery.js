@@ -4,25 +4,7 @@ window.R6Health=(()=>{
  const safe=location.hash==='#r6-safe',box=document.getElementById('recover')
  const title=document.getElementById('recoveryTitle'),detail=document.getElementById('recoveryDetail')
  const retry=document.getElementById('retry'),back=document.getElementById('keepSurface')
- const ctx={safe,lost:false,stopped:false,stage:'시작',onRestored:null,gl:null,spot:null,again:null}
- // 그래픽이 끊겨 스스로 새로고침할 때 지금 층·보는 자리·시각을 적어 두고, 다시 열리면 그대로 이어감(12/27).
- // 3분 안에 또 끊기면 되풀이하지 않고 안내를 보임(&again45=0 이면 새로고침 안 함)
- const keep45='ans45:again:'+location.pathname,off45=/[?&]again45=0(&|$)/.test(location.search)
- let last45=null,mend45=0
- try{last45=JSON.parse(sessionStorage.getItem(keep45))}catch{}
- if(last45?.open){ctx.again=last45.spot;last45.open=0;try{sessionStorage.setItem(keep45,JSON.stringify(last45))}catch{}}
- function again45(why){
-  if(off45||ctx.reloading)return !!ctx.reloading
-  if(last45&&Date.now()-last45.at<180000)return false
-  let spot=null
-  try{spot=ctx.spot?.()||ctx.again}catch{}
-  try{sessionStorage.setItem(keep45,JSON.stringify({at:Date.now(),open:1,why:String(why).slice(0,200),spot}))}catch{return false}
-  ctx.reloading=true;ctx.stopped=true;disarm();clearTimeout(timer)
-  boot.stats.reload45=String(why)
-  show('화면을 다시 여는 중','보던 층과 시각을 기억해 두었습니다. 잠시만 기다려 주세요.');retry.hidden=true
-  setTimeout(()=>location.reload(),60)
-  return true
- }
+ const ctx={safe,lost:false,stopped:false,stage:'시작',onRestored:null,gl:null}
  function show(head,text,allowBack=false){
   title.textContent=head;detail.textContent=text;box.hidden=false
   back.hidden=!allowBack
@@ -70,14 +52,12 @@ window.R6Health=(()=>{
   u.hash='r6-safe'
   if(u.search===location.search){location.hash=u.hash;location.reload()}else location.replace(u.href)
  }
- function recover(why){
-  if(ctx.stopped||again45(why?.message||why||'그래픽 연결 끊김'))return
+ function recover(){
+  if(ctx.stopped)return
   ctx.failure(Error('그래픽 연결이 끊겼습니다. 다른 3D 탭을 닫은 뒤 다시 시도해 주세요.'))
  }
  ctx.failure=(e,name)=>{
   if(ctx.stopped)return
-  // 끊긴 동안이나 막 되살린 뒤에 난 오류는 그래픽 탓이므로 한 번 새로 엶
-  if((ctx.lost||performance.now()<mend45)&&again45(e?.message||e))return
   const raw=String(e?.message||e||'알 수 없는 오류').slice(0,230)
   const msg=/WebGL context lost/i.test(raw)?'그래픽 연결이 끊겼습니다. 다른 3D 탭을 닫고 다시 시도하면 그래픽 메모리 사용량을 줄여 엽니다.':/out of memory/i.test(raw)?'그래픽 메모리가 부족합니다. 다른 탭을 닫고 다시 시도해 주세요.':raw
   const step=info();ctx.stopped=true;disarm();status.textContent='열기 중단'
@@ -114,23 +94,18 @@ window.R6Health=(()=>{
  canvas.addEventListener('webglcontextlost',e=>{
   e.preventDefault()
   if(ctx.stopped)return
-  const soon=performance.now()<mend45
   ctx.lost=true
-  // 여는 도중이면 돌아올 때까지 기다렸다 새로 엶(그래픽카드가 막 멈춘 때 바로 새로고침하면 3D 를 못 얻음)
+  if(ctx.opening||!ctx.onRestored){recover();return}
   show('그래픽 연결 복구 중','3D 그래픽 연결이 끊겨 화면을 복원하고 있습니다.')
-  if(soon)ctx.onRestored=null
-  // 그래픽카드가 다시 켜지는 데 4초 넘게 걸리는 기기가 있음(3초만 기다리다 영영 멈추던 것)
-  clearTimeout(timer);timer=setTimeout(recover,15000,'되살아나지 않음')
+  clearTimeout(timer);timer=setTimeout(recover,3000)
  })
  canvas.addEventListener('webglcontextrestored',()=>{
   clearTimeout(timer)
   if(ctx.stopped)return
   requestAnimationFrame(()=>{
-   try{if(ctx.opening||!ctx.onRestored)return recover(ctx.opening?'여는 도중 끊김':'되살린 뒤 또 끊김')
-    if(ctx.gl.isContextLost())return
-    ctx.onRestored();ctx.lost=false;box.hidden=true;mend45=performance.now()+20000
-    boot.stats.restored45=(boot.stats.restored45||0)+1
-   }catch(e){recover(e)}
+   try{if(ctx.opening||!ctx.onRestored)return recover()
+    ctx.onRestored();ctx.lost=false;box.hidden=true
+   }catch(e){recover()}
   })
  })
  window.addEventListener('error',e=>{if(e.error&&!ctx.stopped&&!ctx.lost)ctx.failure(e.error)})

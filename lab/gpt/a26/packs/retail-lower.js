@@ -291,7 +291,10 @@ window.Popup19=function(S){
  S.userData.showPopup19=(size,frustum)=>{
   for(const b of stores){
    b.root.visible=frustum.intersectsBox(b.bounds)
-   b.fade.value=0;b.fine.visible=true;b.low.visible=false
+   const k=Math.max(0,Math.min(1,(size-8)*.5))
+   b.fade.value=k*k*(3-2*k)
+   b.fine.visible=k<1
+   b.low.visible=k>0
   }
  }
  return stats

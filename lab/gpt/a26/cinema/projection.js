@@ -92,12 +92,11 @@ function time12(t){
 }
 function slot12(s,t,min){
  const n=s.name,night=min>=1020&&min<1320,sec=(min*60+86400)%86400,ok=file=>!!cinemaAssets[file+'.mp4']
- if(s.hall&&globalThis.Day33?.night362)return Day33.night362.screen.projector(s.id)
  if(s.hall)return {file:'hall'+s.id,play:true,pos:sec%8}
  if(min<600||min>=1320)return {file:'off'}
  let dur=8,movie=true,list
  if(s.yard){
-  if(night)list=reel12.night.map(k=>k==='ad_winter_1'&&window.ANS_SEASON!=='겨울'?'ad_summer_1':k).filter(k=>ok(k)||['schedule','performance'].includes(k))
+  if(night)list=reel12.night.filter(k=>ok(k)||['schedule','performance'].includes(k))
   else {movie=false;list=reel12.day;dur=10}
  }else if(n==='S-CAFE4')list=reel12.cafe
  else if(n==='S-LOBBY1'){
@@ -252,7 +251,7 @@ function project11(C,camera,center,t,stopped,active){
   if(s.cone)s.cone.visible=shining&&Math.abs(eye.dot(new V(0,0,1).applyQuaternion(oTilt12(s))))<.89&&C.mode==='1F'&&C.floor12===1
   if(s.hall){
    let step=Math.max(0,Math.min(.2,t-(s.tick||0)))*.35/4
-   s.tick=t;s.dim=Math.min(.4,Math.max(.05,s.dim+(on?-step:step)));C.hallDim?.(s.id,globalThis.Day33?.night362?.screen.lamps(s.id,globalThis.Day33.minute)??s.dim)
+   s.tick=t;s.dim=Math.min(.4,Math.max(.05,s.dim+(on?-step:step)));C.hallDim?.(s.id,s.dim)
   }
   if(!shining){s.glow.intensity=0;continue}
   if(t>=s.last&&t-s.last<.2)continue

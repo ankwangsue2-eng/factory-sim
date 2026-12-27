@@ -158,7 +158,7 @@ function tailor(){
   if(fabric)q.fabric=[sw.indexOf(fabric.무늬),fabric.간격,fabric.배색]
   list.push(q);return q
  }
- function lathe(j,c,rows,n=16,bind='',exp=1,fabric=null,warp=null,closeTop=false){
+ function lathe(j,c,rows,n=16,bind='',exp=1,fabric=null,warp=null){
   const loops=rows.map(([y,w,d,x=0,z=0],i)=>Array.from({length:n},(_,k)=>{
    const a=tau*k/n,u=pow(sin(a),exp),v=pow(cos(a),exp),p=[x+w*u,y,z+d*v]
    return warp?warp(p,u,v,i):p
@@ -173,7 +173,7 @@ function tailor(){
      return [x*shrink,y,z*shrink]
     }))
     let l=loops.concat(inner)
-    if(closeTop||rows.at(-1)[1]<.077){
+    if(rows.at(-1)[1]<.077){
      // The solid crown terminates well above the forehead.
 
      for(const p of inner[0])p[1]-=.0014
@@ -223,8 +223,7 @@ function extras(row,ctx){
  if(g.형==='모자'){
   const h=(a,w,d,z=0)=>[a+y,w*scale*(ctx.나이<8?1.071:1.029),d*scale*(ctx.나이<8?1.125:1.056),0,z]
   if(k==='chef'){
-   // 넓은 조리모도 챙과 띠는 그대로 두고 꼭대기만 겉감·안감으로 닫는다.
-   lathe(2,c,[h(1.591,.102,.119),h(1.66,.106,.124),h(1.68,.119,.138),h(1.728,.12,.14),h(1.746,.098,.117)],32,'',1,null,(p,u,v,i)=>{let f=i>1?1+.024*cos(14*Math.atan2(u,v)):1;return [p[0]*f,p[1],p[2]*f]},true)
+   lathe(2,c,[h(1.591,.102,.119),h(1.66,.106,.124),h(1.68,.119,.138),h(1.728,.12,.14),h(1.746,.098,.117)],32,'',1,null,(p,u,v,i)=>{let f=i>1?1+.024*cos(14*Math.atan2(u,v)):1;return [p[0]*f,p[1],p[2]*f]})
    lathe(2,v,[h(1.644,.107,.126),h(1.65,.107,.126)],26)
   }else if(k==='band'){
    lathe(2,c,[h(1.589,.104,.12),h(1.63,.106,.128),h(1.644,.102,.125)],26)
@@ -437,8 +436,8 @@ function bodice(T,set,opt){
  else if(op&&op!=='chef')for(let s of [-1,1])strip(trim,[[s*.104,hem+.142],[s*.092,hem+.111],[s*.067,hem+.058]],.009,.012)
 }
 function lower(T,set,opt){
- const {lathe,box,cord,oval}=T,g=set.bottom,F=set.shoes,c=g.색,f=opt.inks42?-1:F.색,a=g.배색,r=opt.inks42?-2:F.배색
- const end=Math.max(g.end,F.rise-.015),b=g.cuff,sole=['loafer','strap','hike'].includes(F.shoe)?(opt.inks42?-3:mix(f,ink,.58)):0xe9e5da
+ const {lathe,box,cord,oval}=T,g=set.bottom,F=set.shoes,c=g.색,f=F.색,a=g.배색,r=F.배색
+ const end=Math.max(g.end,F.rise-.015),b=g.cuff,sole=['loafer','strap','hike'].includes(F.shoe)?mix(f,ink,.58):0xe9e5da
  // One continuous trouser mesh. Above the inseam both leg loops share a single waistband.
  const pants={관절:0,position:[],index:[],색:c,bind:'tailored',fabric:[sw.indexOf(g.무늬),g.간격,g.배색]}
  const vertex=(...p)=>{pants.position.push(...p);return pants.position.length/3-1}
@@ -543,10 +542,7 @@ function resolve(spec={}){
   const p=spec.pick||[],group=age<=8?'t':'y'
   for(let n=0;n<7;n++){
    let options=ledger.filter(row=>row.which===n&&[group,'c'].includes(row.who)&&row.계절.includes(season)&&age>=row.item.나이[0]&&age<=row.item.나이[1])
-   const best=options.filter(q=>n===3?i===3?q.desc.형==='부츠':q.desc.형!=='부츠':
-    n===2&&i!==3?q.desc.형!=='패딩':n===0&&i===1?q.desc.형==='반팔':n===6&&i===3?q.desc.형==='목도리':true)
-   if(best.length)options=best
-   if(n===2&&i===1||n===5&&W.hash('bag'+seed)%3===1||n===6&&i!==3&&W.hash('cap'+seed)%2)options=[]
+   if(n===2&&i===1||n===5&&W.hash('bag'+seed)%3===1||n===6&&W.hash('cap'+seed)%2)options=[]
    keys.push(n in p?p[n]:choose(options,'item'+n)?.key)
   }
   if(!p[4]){
@@ -567,8 +563,7 @@ function resolve(spec={}){
   const row=index[key]
   if(!row||row.which!==j||!row.계절.includes(season))throw Error('K34 '+season+' '+key)
   const 색=spec.colors?.[j]??choose(row.색,'dye'+j)
-  const form=spec.names40?{...row.desc,id:row.id,색,칸:W.get(row.id).칸,parts:[]}:
-   W.shape(row.id,{seed,나이:age,계절:season,색,상태:spec.state||'착용'})
+  const form=W.shape(row.id,{seed,나이:age,계절:season,색,상태:spec.state||'착용'})
   out[['top','bottom','outer','shoes','hair','bag','hat'][j]]=form
   out.ids.push(row.id)
  })
@@ -640,27 +635,5 @@ function roster(specs,season=W.season()){
 function chooseBody(list,id){return list[W.hash(String(id)+'-body')%list.length]}
 
 const counts=parts=>parts.reduce((n,p)=>n+p.index.length/3,0)
-// Separate uniform fit from the individual shoe palette. Negative markers
-// are private to this path and are consumed before any part is registered.
-function staff42(d){
- const grade=shoulder(d),top=d.outer||d.top,shoe=d.shoes,opts={skin:0xd9ab8d,carrier:false,inks42:true}
- const torso={key42:JSON.stringify(['KT',top.id,top.색,d.top.색,grade.base,grade.B,grade.d,d.season]),make42(){
-  const t=tailor();bodice(t,d,opts);return t.list
- }}
- const legs={key42:JSON.stringify(['KB',d.bottom.id,d.bottom.색,shoe.id,!!d.outer]),
-  inks42:[0,shoe.색,shoe.배색,mix(shoe.색,ink,.58)],make42(){
-   const t=tailor();lower(t,d,opts)
-   for(const p of t.list)if(p.색<0){p.tint=-p.색;p.색=0}
-   return t.list
-  }}
- const jobs=[torso,legs]
- if(d.hat){
-  const h=d.hat
-  jobs.push({key42:JSON.stringify(['KH',h.id,h.색]),make42(){
-   return W.shape(h.id,{seed:d.seed,나이:d.age,계절:d.season,색:h.색,상태:'착용'}).parts
-  }})
- }
- return jobs
-}
-G.ANS_WEAR34_K={staff42,version:34,revision:2,shoulder,babyY,roster,signature,ledger,index,jobs,resolve,cut,counts,tailor,mix,slot}
+G.ANS_WEAR34_K={version:34,revision:2,shoulder,babyY,roster,signature,ledger,index,jobs,resolve,cut,counts,tailor,mix,slot}
 })(typeof window==='undefined'?globalThis:window)

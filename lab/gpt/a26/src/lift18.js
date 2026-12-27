@@ -292,7 +292,6 @@ function lifts18(T,level,scene,opt={}){
     car.h=travel(trip.from,trip.to,u-dwell,trip.time)
     car.open=doorEase(u)
    }
-   globalThis.Home38?.car(car,id,level,floor)
    const h=car.h-base,open=abs(car.h-floor)<.001?car.open:0
    if(car.bays[floor])car.bays[floor].open=open
    const landing=h41912&&car.rear1912,high=landing&&landing.shown()

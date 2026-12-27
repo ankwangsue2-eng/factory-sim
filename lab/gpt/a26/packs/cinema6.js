@@ -203,15 +203,14 @@ function out(r,g,clean){
  if(g===3)r.go(25,41.04).go(b[0],40.88)
  if(g===4)r.go(48.06,35.65).go(48.06,32.08).go(b[0],32.08)
  r.stay(1.18,'drop',g<3?W:g===3?N:S).pick(clean?'broom':'').stay(.55,'release',g<3?W:g===3?N:S)
- if(g<=2)r.via([21.46,b[1]-.91],[21.46,12.6],[21.9,12.2],[26.1,12.2],[26.6,11.6],[26.6,9.1],[29.44,7.41],[34.4,6.65],[37.16,5.93])
- else{downstairs(r,g);r.via([43.36,12.02],[43.1,11.4],[43.1,7.5],[37.91,6.11])}
+ if(g<=2)r.via([21.46,b[1]-.91],[21.44,14.04],[22.72,11.72],[26.02,9.11],[29.44,7.41],[34.4,6.65],[37.16,5.93])
+ else{downstairs(r,g);r.via([43.36,12.02],[41.54,11.83],[41.42,7.25],[37.91,6.11])}
  r.mark('D2').via([37.25,3.42],[37.45,-3.35],[37.5,-8],[37.05,-11],[37.05,-15])
 }
 function create(seed=121921){
  const pl=planner(600,!!H.slots?.[seed]),rand=rnd(seed),saved=H.slots?.[seed],night=shows.map((s,i)=>s+(i?rand()*3:0))
  for(const [i,[x,y]]of H.staff.entries())pl.station(100+i,'seller',[x,y,.034],W,i+1)
  for(const [j,[x,y,h,a]]of H.scan.entries())pl.station(102+j,'usher',[x,y,h],a,j+1)
- G.Audit39?.post?.(pl)
  for(let g=1;g<=4;g++){
   const m=H.halls[g-1],show=night[g],end=show+runtime,face=g===4?N:W
   const rowSet=g===4?[2,3,4,5,6,7,8,9]:[2,2,3,3,4,4,5,5]
@@ -301,16 +300,7 @@ function fittings(T,n){
   const box=(k,x,y,z,w,h,d,a,b,f)=>add(new T.BoxGeometry(w,h,d),k,x,y,z,a,b,f)
   const cup=(k,x,y,z,r,h,bot=r,a=0,b=0,f=0)=>add(new T.CylinderGeometry(r,bot,h,10),k,x,y,z,a,b,f)
   const cream=0xffefd5,blue=0x214152,gold=0xf8ac42,red=0xaf3434
-  if(key==='glasses37'||key==='frames38'){
-   const rim=0x192125
-   for(const side of [-1,1]){
-    box(side<0?0x23404e:0x392f43,side*.034,0,.001,.061,.033,.004)
-    for(const y of [-.018,.018])box(rim,side*.034,y,0,.067,.005,.007)
-    for(const x of [-.031,.031])box(rim,side*.034+x,0,0,.004,.037,.007)
-    box(rim,side*.068,.009,-.058,.005,.006,.121)
-   }
-   box(rim,0,.007,.002,.018,.006,.006)
-  }else if(key==='pop'){
+  if(key==='pop'){
    cup(cream,0,0,0,.088,.158,.062)
    for(let j=0;j<10;j++){const a=.628319*j+.31416;box(red,.0715*sin(a),0,.0715*cos(a),.023,.159,.004,.16,a)}
    cup(red,0,.078,0,.09,.01)
@@ -347,24 +337,15 @@ function fittings(T,n){
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.computeVertexNormals();return g
  }
  const material=new T.MeshLambertMaterial({vertexColors:true})
- function place(key,M,j,m,a,ground=0,rest,actor39){
+ function place(key,M,j,m,a,ground=0,rest){
   let part=parts.get(key)
   if(!part){part=new T.InstancedMesh(geometry(key),material,n);part.count=0;part.frustumCulled=false;parts.set(key,part);root.add(part)}
-  if(key==='glasses37'){
-   const i=j*288+24
-   const H=rest.stature||1
-   const M4=obj.matrix
-   M4.set(M[i],M[i+1],M[i+2],M[i+3],M[i+4],M[i+5],M[i+6],M[i+7],M[i+8],M[i+9],M[i+10],M[i+11],0,0,0,1)
-   M4.multiply(new T.Matrix4().makeTranslation(0,.104,.106))
-   part.setMatrixAt(part.count++,M4);part.instanceMatrix.needsUpdate=true;return
-  }
   const i=j*288+(m?14:11)*12
   for(let axis=0;axis<3;axis++){const k=i+4*axis;hand.setComponent(axis,M[k+3]+M[k+1]*.614)}
   const d=key==='pop'?-.068:key==='camera'?.101:key==='soda'?.023:key==='cup'?-.023:0
   if(rest)hand.set(rest.rx-.338*cos(a)+.097*sin(a),ground+rest.seatH+.285,rest.ry+.338*sin(a)+.097*cos(a))
   obj.position.copy(hand);obj.position.x+=cos(a)*d;obj.position.z-=sin(a)*d
   obj.rotation.set(key==='phone'?-.49:key==='ticket'?-.81:0,a,0,'YXZ')
-  if(key==='frames38'&&actor39?.frame39)G.Audit39?.rim(obj,actor39)
   obj.scale.set(1,key==='broom'?max(.4,(hand.y-ground)/.953):1,1)
   obj.updateMatrix();part.setMatrixAt(part.count++,obj.matrix);part.instanceMatrix.needsUpdate=true
  }
@@ -421,8 +402,6 @@ function direct(a,o,t,ground,px){
  a.speech6={lift:0,intensity:0,bye:0,nod:k==='lean'?.49*sw:k==='wave'?(o.level===4?-.35:.41)*sw:k==='laugh'?.13*sin(t*13):k==='buzz'?.41*sw:k==='water'?.29*sw:0}
  if(!a.speech6.nod)a.speech6=null
  a.attention={aim:k==='whisper'?.14*sw:0,desired:0,pitch:k==='phone'?.48:k==='watch'?-.084:k==='sip'?.035:0,shoulder:0,kind:'path'}
- G.Audit38B?.specs(a,o,put,give)
- if(o.glasses37&&sit>.3)a.assets.push(["glasses37",0,true])
  a.hold6=hands;a.foot=null
  if(w){
   const dx=o.q.q[0]-o.q.p[0],dy=o.q.p[1]-o.q.q[1],d=hypot(dx,dy)
@@ -471,7 +450,7 @@ function makeView(T,K,world,level,batch=null,ground=0){
    draw.push(direct(a,o,t,ground,px))
   }
   function finish(n,l){
-   for(let j=0;j<l;j++)for(const [v,m,stow]of draw[j].assets)props.place(v,batch.matrices,j+n,m,draw[j].ra,ground+draw[j].lift6,stow&&draw[j],draw[j])
+   for(let j=0;j<l;j++)for(const [v,m,stow]of draw[j].assets)props.place(v,batch.matrices,j+n,m,draw[j].ra,ground+draw[j].lift6,stow&&draw[j])
   }
   if(own){
    base?.();if(!draw.length)return 0
@@ -533,7 +512,7 @@ function reserved(plan,f,scene,now=125){
  }
  // Staff stand on the same anchors through the whole shift. Keep them off the shop's
  // random spawn grid, including the first frame before a navigation tick is available.
- const points=cin?[...H.staff,...H.scan.filter(p=>p[2]<1),...(G.Audit39?.returnPost?[G.Audit39.returnPost]:[])]:[]
+ const points=cin?[...H.staff,...H.scan.filter(p=>p[2]<1)]:[]
  const D=points.length?{...plan.D,items:plan.D.items.concat(points.map(([x,y],j)=>['post6',260+x,18-y,.60,.60,0,0,-500-j]))}:plan.D
  // 8층부터의 장면 자료(F.upper)는 쉬는 자리를 번호로 가리킴: 빼면 번호가 밀리므로 그대로 두고, 겹치는 자리는 층을 연 뒤 임자 있는 자리로 막음
  if(F.upper)scene.held6=F.rests.map((q,i)=>free(q)?-1:i).filter(i=>i>=0)
@@ -615,16 +594,12 @@ function install(){
  const L=G.Life20,K=G.People6Kit,T=G.THREE
  if(!L||!K||!T||new URLSearchParams(G.location.search).get('people')!=='1')return false
  if(L.center6)return L.center6
- // Save only the functions wrapped below. Reading L.roster pins the previous store and scene.
- const old=G.ANS_MEMORY39?{onFloor:L.onFloor,outside:L.outside,advance:L.advance,paint:L.paint,settle:L.settle,stats:L.stats}:{...L}
+ const old={...L}
  let unDoor=null,unDim=null,key='',w,view,items=[],f=0,elapsed=125,drawn=0,nav
  const ghosts=new Map(),listeners=new Set(),link=connections()
  // Store walkers are updated every 125 ms. Take up the last few centimetres
  // of lateral clearance continuously, only in the shared corridors.
  const offsets=new Map()
- const flags42=new URLSearchParams(G.location?.search||'')
- const guard42=G.People40?.on42??(flags42.get('people40')!=='0'&&flags42.get('people42')!=='0')
- const garden42=()=>guard42&&f>=4&&f<=8
  function yieldLane(dt){
   if(!nav?.bins||!dt)return
   const h=G.PEOPLE_FLOOR[key].ground
@@ -649,7 +624,7 @@ function install(){
    // 늦어진 사람은 시간표에서 어긋나 같은 편과 마주칠 수 있음: 서로 오른쪽으로 비켜 지나감
    let pace=.393
    if(near)for(const w of items){
-    if(garden42()&&(o.r.yield42||w.r.yield42)||w===o||w.k!=='walk'||!(o.r.lag||w.r.lag)||abs(w.h-o.h)>1.2)continue
+    if(w===o||w.k!=='walk'||!(o.r.lag||w.r.lag)||abs(w.h-o.h)>1.2)continue
     const p=w.x-o.x,q=w.y-o.y,ahead=p*sin(o.yaw)-q*cos(o.yaw),side=-p*cos(o.yaw)-q*sin(o.yaw)
     if(ahead<-.2||ahead>1.3||abs(side)>.6)continue
     const go=min(.34,.58-abs(side))*(side>.05?-1:1);pace=.9
@@ -658,19 +633,13 @@ function install(){
    let t=min(1,dt*pace/(hypot(u-a,v-b)||1))
    if(!u&&!v&&hypot(a,b)<dt*.393){offsets.delete(o.id);continue}
    let x=lerp(a,u,t),z=lerp(b,v,t)
-   // 비켜 서다가 매장 손님 쪽으로 파고들지 않게(전에는 같은 편만 봐서, 선 채로 옆 손님 몸속에 들어갔음)
-   const touch=(x,z)=>{const k=nav.bin(X+x,Z+z);for(let j=k-90;j<=k+90;j+=90)for(let l=j-1;l<=j+1;l++)for(const q of nav.bins[l]||[])if(!q.ghost&&q.f){const d=(X+x-q.x)**2+(Z+z-q.y)**2;if(d<.25&&d<(X+a-q.x)**2+(Z+b-q.y)**2-1e-6)return true}return false}
-   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!touch(x,z)&&!items.some(b=>b!==o&&!(o.r.lag||b.r.lag)&&abs(o.h-b.h)<1.79&&(o.x+x-b.x)**2+(o.y-z-b.y)**2<.531**2)
+   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!items.some(b=>b!==o&&!(o.r.lag||b.r.lag)&&abs(o.h-b.h)<1.79&&(o.x+x-b.x)**2+(o.y-z-b.y)**2<.531**2)
    if(!clear(x,z)){
     const k=max(0,1-dt*.393/(hypot(a,b)||1))
     x=a*k;z=b*k
     if(!clear(x,z)&&hypot(a,b)<.12){x=z=0}
    }
-   o.x+=x;o.y-=z;G.People40?.center(nav,o,ghosts.get(o.id),dt,true);offsets.set(o.id,[x,z])
-   if(garden42()){
-    const g=ghosts.get(o.id)
-    if(g){g.x=260+o.x;g.y=18-o.y;nav.insert(g)}
-   }
+   o.x+=x;o.y-=z;offsets.set(o.id,[x,z])
   }
  }
 
@@ -685,73 +654,34 @@ function install(){
   return o.h<5?C?.groups?.low?.visible!==false:(f>1&&C?.groups?.high?.visible!==false)
  }
  // 바로 앞에 남이 서 있으면(비켜 줄 데가 없을 때) 뚫고 가지 않고 잠깐 멈췄다가, 길이 비면 조금 빨리 걸어 시간표를 따라잡음
- // The last metre on the moving walk is tagged 'stand'. Its ground
- // velocity still closes the gap to walkers waiting at the landing.
- const travels37=o=>o.k==='walk'||o.speed>.01
- // Look far enough past the next corner to let one walker clear the
- // crossing while the other still has a safe place to wait.
- function crossings42(h){
-  const active=items.filter(o=>travels37(o)&&abs(o.h-h)<1.2)
-  const ahead=new Map()
-  function path(o){
-   let steps=ahead.get(o)
-   if(steps)return steps
-   steps=[]
-   for(let j=1;j<=10;j++)steps.push(locate(o.r,o.t+j*.12,600))
-   ahead.set(o,steps);return steps
-  }
-  for(const a of items)a.r.yield42=false
-  for(let i=1;i<active.length;i++)for(let j=0;j<i;j++){
-   const a=active[i],b=active[j],dist=(u,v)=>(u.x-v.x)**2+(u.y-v.y)**2
-   if(dist(a,b)>4.2**2||abs(a.h-b.h)>1.2)continue
-   const A=path(a),B=path(b)
-   let p=Infinity,q=Infinity,conflict=false
-   for(let k=0;k<A.length;k++){
-    const u=A[k],v=B[k]
-    if(!u||!v||abs(u.h-v.h)>1.2)break
-    p=min(p,dist(u,b));q=min(q,dist(v,a))
-    if(dist(u,v)<.56**2)conflict=true
-   }
-   if(!conflict||max(p,q)<.57**2)continue
-   const wait=a.k!=='walk'&&q>.57**2?b:b.k!=='walk'&&p>.57**2?a:p<q?a:b
-   wait.r.yield42=true
-  }
- }
  function linger(dt){
   if(!nav?.bins||!(dt>0)||dt>1)return
   const h=G.PEOPLE_FLOOR[key].ground
-  if(garden42())crossings42(h)
   for(const o of items){
-   const r=o.r;if(!travels37(o)||abs(o.h-h)>1.45){r.halt=r.still=false;if(r.lag)r.lag=max(0,r.lag-dt*.5);continue}
+   const r=o.r;if(o.k!=='walk'||abs(o.h-h)>.6){r.halt=false;if(r.lag)r.lag=max(0,r.lag-dt*.5);continue}
    const stop=lag=>{
     const q=locate(r,elapsed-lag,600);if(!q)return false
-    const w=offsets.get(o.id),X=260+q.x+(w?w[0]:0),Z=18-q.y+(w?w[1]:0),x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
-    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,globalThis.Service38A3?.enabled===false?.537:.55)||shut(v.rx,v.ry,globalThis.Service38A3?.enabled===false?.51:.52)))return 2
+    const X=260+q.x,Z=18-q.y,x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
+    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,.5)||shut(v.rx,v.ry,.48)))return 2
     return items.some(v=>v!==o&&(v.k!=='walk'||v.r.halt||Math.cos(v.yaw-o.yaw)>.3/* 같은 쪽으로 가면 뒤가 기다림 */||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
    }
    const lag=r.lag||0
-   const why=garden42()&&r.yield42?3:stop(lag);r.still=!!why;r.halt=why===2// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
-   if(why){
-    // The eight-second catch-up rule applies only to other scheduled routes.
-    // Never advance into a floor visitor, including a stationary companion.
-    if(garden42()&&why>=2||lag<20&&(why===2||lag<8||globalThis.Service38A3?.enabled!==false))r.lag=lag+dt
-   }
+   const why=stop(lag);r.halt=why===2// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
+   if(why){if(lag<8)r.lag=lag+dt}
    else if(lag>0){const less=max(0,lag-dt*.35);if(!stop(less))r.lag=less}
   }
  }
  function tick(dt){
   elapsed+=dt
   if(!w)return
-  const cycle=w.halls&&G.Day33?.night362?.screen
-  if(!cycle)linger(dt)
-  const items36=cycle?cycle.visible(key,G.Day33.minute,G.B5?.C):w.at(elapsed)
-  const next=cycle?(G.Audit39?.cinema?.(items36,elapsed,w,true)||items36):G.Audit36?.centerList(f,w,elapsed,items36)||items36,previous=new Set(items.map(o=>o.id)),active=new Set(next.map(o=>o.id))
-  if(!cycle&&dt>0&&dt<1)for(const o of items){
+  linger(dt)
+  const items36=w.at(elapsed),next=G.Audit36?.centerList(f,w,elapsed,items36)||items36,previous=new Set(items.map(o=>o.id)),active=new Set(next.map(o=>o.id))
+  if(dt>0&&dt<1)for(const o of items){
    if((w.floor&&w.floor!==o.level)||o.r.role!=='guest'||active.has(o.id))continue
    for(const fn of listeners)fn('out',o.r.exit,o.r.id,o.r.profile,o.r.p,key)
    link.put(f,o.r.exit,view.actors.get(o.id)||o.r.profile,elapsed,'fromCenter')
   }
-  if(!cycle)for(const o of next){
+  for(const o of next){
    if(o.r.role!=='guest')continue
    if(!previous.has(o.id))link.arrive(o.level,o,elapsed,!dt||w.floor&&w.floor!==o.level,()=>{
     for(const fn of listeners){const profile=fn('in',o.r.spawn,o.r.id,null,o.r.start,key);if(profile)return profile}
@@ -772,27 +702,18 @@ function install(){
    }
    for(const o of items){
     if(abs(o.h-h)>1.45||o.k==='wc')continue
-    G.People40?.center(nav,o,ghosts.get(o.id),dt)
-    reserveAt(o.id,o.x,o.y,o.yaw,travels37(o)&&!o.r.halt)
-    if(cycle)continue
-    if(o.speed<.01&&o.q.b-o.t>1.6||o.r.halt||o.r.still)continue// 멈춰 기다리는 동안은 앞길을 비워 줌: 앞사람이 빠져나갈 수 있게
+    reserveAt(o.id,o.x,o.y,o.yaw,o.k==='walk'&&!o.r.halt)
+    if(o.speed<.01&&o.q.b-o.t>1.6||o.r.halt)continue// 멈춰 기다리는 동안은 앞길을 비워 줌: 앞사람이 빠져나갈 수 있게
     let x=o.x,y=o.y
     for(let j=1;j<=5;j++){
      const p=locate(o.r,elapsed-(o.r.lag||0)+j*.32,600)
      if(!p||abs(p.h-h)>1.45)break
      if((x-p.x)**2+(y-p.y)**2<.07)continue
-     const X=260+p.x,Z=18-p.y,k=nav.bin(X,Z)
-     let blocked36=false
-     for(let u=k-90;u<=k+90&&!blocked36;u+=90)for(let m=u-1;m<=u+1;m++){
-      if(nav.bins[m]?.some(v=>!v.path6&&((v.x-X)**2+(v.y-Z)**2<.60**2||(v.rx-X)**2+(v.ry-Z)**2<.53**2))){blocked36=true;break}
-     }
-     if(blocked36)break
-     reserveAt(o.id+j*100000,p.x,p.y,p.yaw);x=p.x;y=p.y
+     reserveAt(o.id+j*1000,p.x,p.y,p.yaw);x=p.x;y=p.y
     }
    }
    for(const [id,a]of ghosts)if(!now.has(id)){nav.remove(a);ghosts.delete(id)}
   }
-  if(cycle)return
   if(G.B5?.level===key){
    const C=G.B5.C
    // commons' poster player also sends its own dim level after advance().
@@ -810,7 +731,6 @@ function install(){
   const plans=G.PEOPLE_FLOOR,original=plans?.[s],reserve=on&&original&&(i===1||i>=4)
   if(on)w=i<4?create():G.Garden6.create(i)
   if(on)G.Audit36?.center(i,w,G.Cinema6)
-  if(on&&i<=3)G.Home38?.movie?.(w,G.Cinema6,{toSeat,out,downstairs,pinch,gate})
   if(reserve)plans[s]=reserved(original,i,w,elapsed)
   try{old.onFloor?.call(L,s)}finally{if(reserve)plans[s]=original}
   if(w?.held6){const f=G.People6?.live?.sim?.frames?.[s];if(f)for(const i of w.held6)f.rests[i].owner={id:80000,role:'ghost',state:'center6',f}}
@@ -832,12 +752,11 @@ function install(){
  L.advance=function(dt,...args){
   if(dt>0)tick(dt)
   const result=old.advance?.call(L,dt,...args)
-  if(w&&dt>0&&!(w.halls&&G.Day33?.night362)){link.shop(f,G.People6?.live,elapsed);yieldLane(dt)}
+  if(w&&dt>0){link.shop(f,G.People6?.live,elapsed);yieldLane(dt)}
   return result
  }
  L.paint=function(s,R,cam,C){
   const base=()=>old.paint?.call(L,s,R,cam,C)
-  if(w?.halls&&G.Day33?.night362)return base()
   if(!view||key!==s||C?.photoExterior)return base()
   drawn=view.paint(R,cam,items.filter(o=>inCut(o,C)),elapsed,base)
  }
@@ -846,5 +765,5 @@ function install(){
  return L.center6={transfers:link.stats,get world(){return w},get time(){return elapsed},get view(){return view},get poses(){return items},handoff(fn){listeners.add(fn);return ()=>listeners.delete(fn)}}
 }
 
-const api={direct,fittings,create,H,makeView,install,sync,closest,Route,make,locate,shift,planner,at,pos,rnd,heading,dist,ease,clip,N,E,W,S};G.Cinema6=api;if(typeof module!=="undefined")module.exports=api
+const api={create,H,makeView,install,sync,closest,Route,make,locate,shift,planner,at,pos,rnd,heading,dist,ease,clip,N,E,W,S};G.Cinema6=api;if(typeof module!=="undefined")module.exports=api
 })(globalThis)

@@ -71,6 +71,5 @@ if(!G.Moments17?.append)throw Error('Moments17 06 먼저 로드 '+key)
 Object.assign(d.models||(d.models={}),models)
 G.Moments17.append(key,lines,{...settings,places})
 d.actsCi15=lines.trim()
-G.Shops26?.way41f?.align?.(key)
 
 })(window)

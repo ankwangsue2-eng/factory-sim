@@ -1,5 +1,5 @@
 /* a26 exterior, classic r147 script. Source models: trunk25 (cars26) & Work27.
-   One full model per vehicle at every zoom (no LOD). Shares the existing Cars26 pass.
+   All geometry including the immediate LOD shares the existing Cars26 pass.
    No independent animation loop. Floor entry stops both the sim and uploads. */
 window.Street26=(()=>{
  'use strict'
@@ -7,19 +7,16 @@ window.Street26=(()=>{
  const cars=new Map(),bones=new Float32Array(MAX*12*16),box=new T.Sphere(new T.Vector3())
  const {min,max,hypot,sin,cos,PI}=Math,rad=PI/180
  const stats={visible:0,near:0,mid:0,tiny:0,tri:0,calls:0,lights:0,seen:{},batches:0}
- let st,sim,work,tx,beam,foot,last=-1
+ let st,sim,work,tx,beam,foot,high=null,getting=false,last=-1
  let moving=[]
- let wipers35
  const timer=()=>new Promise(resolve=>setTimeout(resolve,0))
  async function start(){
   sim=ANSStreet.create({seed:1286,hour:18,rate:1.2,maxCars:MAX})
   // Start with an occupied road. Give the loader time between small fixed-tick batches.
   while(sim.frame<79*30){
-   const fast=window.Open45?.active,stop=performance.now()+(fast?6:1.8)
+   const stop=performance.now()+1.8
    do{sim.step(1/3)}while(sim.frame<79*30&&performance.now()<stop)
-   stats.batches++
-   if(fast&&globalThis.scheduler?.yield)await globalThis.scheduler.yield()
-   else await timer()
+   stats.batches++;await timer()
   }
  }
  async function init(D){
@@ -31,7 +28,6 @@ window.Street26=(()=>{
    t.rgb=new T.Color(hex).convertSRGBToLinear().toArray()
   }
   beam=lights(D)
-  wipers35?.dispose();wipers35=window.Weather35?.street(T,D)
   if(window.StreetFoot)foot=StreetFoot.mount(D,sim,q[3])
   last=sim.time
  }
@@ -43,6 +39,11 @@ window.Street26=(()=>{
   tx=work.data(bones,4,MAX*12)
   Object.assign(st.mat.uniforms,{workSheet:{value:work.sheet},workColour:{value:work.colour},workBones:{value:tx}})
   st.mat.defines.STREET26=1
+  st.loadStreet=()=>{
+   if(high||getting)return
+   getting=true
+   st.stream.high().then(q=>{st.high=high=q;dirty=true},e=>{console.warn('[street26]',e.message)})
+  }
  }
  function pivot(out,R,x,y,z){out.makeTranslation(x,y,z).multiply(R).multiply(b.makeTranslation(-x,-y,-z))}
  function articulate(slot,c,t){
@@ -111,35 +112,49 @@ window.Street26=(()=>{
   if(window.Yard38?.live){Yard38.live.tick(dt,fr);moving=[...sim.cars,...Yard38.live.moving]}else moving=sim.cars // 옥외에서 움직이는 차도 같은 그림으로
   const fp=foot?.update(dt,fr,size,target,day,cam)||{calls:0,tri:0,n:0}
   const q=st.live,stream=st.stream,all=[]
+  let budget=120000-fp.tri
   for(const c of moving){
    const t=work.models[c.key],v=cars.get(c.key),w=!!t
    box.center.set(c.x,c.y+(w?1.55:.8),c.z);box.radius=c.length*.6+1
    if(!fr.intersectsSphere(box))continue
-   all.push({c,t,v,w,lod:w?t.levels[0]:st.road36.one.near[v.i],lv:0,r:hypot(c.x-target.x,c.z-target.z)})
+   const lod=w?t.levels[2]:stream.lay[3][v.i]
+   budget-=lod.length*16+2+16
+   all.push({c,t,v,w,lod,lv:2,r:hypot(c.x-target.x,c.z-target.z)})
   }
   all.sort((a,b)=>a.r-b.r)
+  const first=all[0],closest=first&&first.r<(first.w?8:4.4)&&size<(first.w?30:14)?first.c.id:null
+  if(closest!==null&&!first.w)st.loadStreet()
   q.n=q.k=q.tri=0;beam.begin()
   stats.near=stats.mid=stats.tiny=stats.lights=0
   const blink=(sim.time%.78)<.39,flash=(sim.time%.4)<.2
   for(const item of all){
-   const {c,v,t,w}=item,slot=q.k+452,l=c.lights
-   stats.near++
-   const lights=(day||l.run||c.y<-.15||c.key==='bike'||window.Weather35?.now().wet?3:0)|(l.brake?4:0)|(l.reverse?8:0)|
+   const {c,v,t,w,r}=item,slot=q.k+452,l=c.lights
+   if(size<90&&r<max(19,size*.94)){
+    for(let lv=c.id===closest?0:1;lv<2;lv++){
+     const level=w?t.levels[lv]:lv===0?high?.[v.i]:stream.lay[1][v.i]
+     if(!level)continue
+     const more=(level.length-item.lod.length)*16
+     if(more>budget)continue
+     budget-=more;item.lod=level;item.lv=lv;break
+    }
+   }
+   const {lv,lod}=item
+   stats[['near','mid','tiny'][lv]]++
+   const lights=(day||c.y<-.15||c.key==='bike'?3:0)|(l.brake?4:0)|(l.reverse?8:0)|
     (blink&&(l.left||l.hazard)?16:0)|(blink&&(l.right||l.hazard)?32:0)|(l.taxi?64:0)|(l.beacon?(flash?128:256):0)
    if(lights&1)stats.lights++
    const rgb=w?t.rgb:v.paint.get(c.paint)||v.t.rgb[0],sz=w?t.size:v.t.size
    if(w)articulate(q.k,c,t)
    stream.rec.set([c.x,c.y+.012,c.z,c.yaw,c.pitch,c.steer,c.roll,w?25:v.i,
-    rgb[0],rgb[1],rgb[2],lights,0,0,0,c.pickup39?c.doors.RR:0,c.trunk,sz[0],sz[w?1:2],0],slot*20)
-   q.idx.setX(q.k++,slot);beam.add(c,0,day||((window.Weather35?.now().wet&&c.state!=='bay'&&c.y>=-.15)?1:0))
+    rgb[0],rgb[1],rgb[2],lights,0,0,0,0,c.trunk,sz[0],sz[w?1:2],0],slot*20)
+   for(let i=0;i<lod.length;i+=2)q.bit.setXYZW(q.n++,lod[i],slot,lod[i+1],w?4:lv===2?3:lod[i+1]===0?1:lv)
+   q.idx.setX(q.k++,slot);beam.add(c,lv,day)
    stats.seen[c.key]=1
   }
   const extra=beam.end()
-  RoadPerf36.moving(st,all,bones,work,fr)
-  tx.needsUpdate=true;stream.flush();q.s.visible=q.k>0
+  tx.needsUpdate=true;stream.flush()
   stats.visible=q.k;stats.people=fp.n;stats.phase=sim.phase
-  stats.tri=q.tri+q.k*2+extra+fp.tri;stats.calls=(q.n?2:0)+(extra?1:0)+fp.calls
-  const blades=wipers35?.draw(all,day,sim.time)||0;if(blades){stats.tri+=blades;stats.calls++}
+  stats.tri=q.n*32+q.k*2+extra+fp.tri;stats.calls=(q.n?2:0)+(extra?1:0)+fp.calls
  }
- return {ready37:()=>!!(st&&foot&&work),init,connect,draw,stats,get sim(){return sim},get people(){return foot}}
+ return {init,connect,draw,stats,get sim(){return sim},get people(){return foot}}
 })()

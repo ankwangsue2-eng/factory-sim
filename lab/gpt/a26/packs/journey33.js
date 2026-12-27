@@ -63,8 +63,6 @@ function conflict(v,w,margin=.09){
  }return false
 }
 function create(A,D){
- const rainTrip=globalThis.Weather35?.diary()
- const L35=globalThis.Lift35?.setup(A,D)
  let seed=A.seed>>>0
  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  const pick=a=>a[floor(a.length*rnd())]
@@ -134,7 +132,6 @@ function create(A,D){
   r.stops.push({floor:key,id,a:at-.8,b:r.t+.8})
  }
  function transfer(r,to,options={}){
-  if(L35)return L35.pass(r,to,options,r.purpose35)
   const key=r.k
   lift(r,key,false,options)
   let p=(to!=='B2'&&gov[to]?.cabin?.at(-1))||[285.25,-49.075]
@@ -214,13 +211,12 @@ function create(A,D){
   const curb=mode==='bus'?279:311
   const P=motor?mode==='B2'?[306.9,-45.55]:[slot[1]-1.21,slot[2]+.49,mode==='OUT'?.17:0]:bus?[curb,74.94,.29]:[rnd()<.5?218:397,74.25,.29]
   const r=new Track(start,P,motor?mode:'OUT');Object.assign(r,{visits:[],stops:[],chairs:[],mode})
-  L35?.begin(r,group,qty)
   if(motor||bus)r.wait(1.65,bus?'stepOff':mode==='B2'?'handKey':'stepOut',0,{car:local[0].id})
   const front=!motor||mode==='OUT',link=[]
   if(front){
    if(mode==='OUT')link.push([P[0],38.9,.29],[335,38.9,.29],[335,35.6,.29],[310,35.6,.29],[310,32,.29])
    else link.push([302.95,74.25,.29],[302.95,48,.29])
-   link.push([302.95,33,.29]);if(rainTrip){if(mode==='OUT')link.splice(-2,1);rainTrip.enter(r,id,qty,link)}else r.path(link,5.6)
+   link.push([302.95,33,.29]);r.path(link,5.6)
   }else{
    if(mode==='B2')link.push([305.4,-44.2],[299,-44.2],[288,-45.5])
    else link.push([P[0],-73.4],[287.5,-73.4],[287.5,-59.8],[287.5,-52])
@@ -240,10 +236,8 @@ function create(A,D){
   }else{
    if(front){r.k='1F';r.path([[303.4,30,.03],...D.entry[0]],5.8,'entry',{area:'transit',via:r.t<630||r.t>=1200?'N1':'D3'})}
    function next(name,dur){
-    r.purpose35=name
     const s=A.shops[name]
     if(s.floor!==r.k)transfer(r,s.floor,{area:'transit'})
-    if(r.no35)return false
     if(opts.turn)return rejected(r,s)
     return visit(r,name,dur,id,opts.hero?s.routes[name===first?2:0]:null)
    }
@@ -251,7 +245,6 @@ function create(A,D){
    if(second&&second!==first&&!next(second,opts.more||46+rnd()*24))return
    const dest=front?'1F':mode
    if(r.k!==dest)transfer(r,dest,{area:'transit'})
-   if(r.no35)return
    if(front){
     // Keep the vestibule clear before the last door closes, including
     // the link from the lift, the sill and the companion's walking delay.
@@ -262,7 +255,6 @@ function create(A,D){
     r.k='OUT'
    }
   }
-  if(front&&rainTrip&&!rainTrip.exit(r))return
   if(motor){
    const x=slot[1],z=slot[2],top=mode==='OUT'?.17:0
    r.path([...link].reverse().slice(1),5.6,'returnCar')
@@ -305,8 +297,6 @@ function create(A,D){
    const p={id:id*10+j,group,body:opts.hero?bodies[j?6:1]:pick(bodies),index:j,carId:vehicle?.id||null,wear:id*10+j}
    g.members.push(p);people.set(p.id,{g,p})
   }
-  L35?.finish(r)
-  rainTrip?.commit(r,g)
   groups.push(g);cars.push(...local);rides.push(...r.stops)
   return g
  }
@@ -379,23 +369,7 @@ function create(A,D){
    q.sitting=1-hu;q.yaw=exit?-half*(1-hu):half*hu
   }
   if(!v&&q.act==='pay'&&p.index)q.act='waitForParty'
-  if(!v&&lanes42.has(p))for(const r of lanes42.get(p)){
-   if(t<r.start||t>=r.end||q.k!==r.k)continue
-   const into=t<r.arrive,out=t>=r.leave
-   if(into||out){
-    let a=r.pos,b=r.to,u=(t-r.leave)/(r.end-r.leave)
-    if(into){
-     const d=r.dist.at(-1)*(t-r.start)/(r.arrive-r.start)
-     let i=1
-     while(i<r.dist.length-1&&r.dist[i]<d)i++
-     a=r.path[i-1];b=r.path[i];u=(d-r.dist[i-1])/(r.dist[i]-r.dist[i-1]||1)
-    }
-    q.x=mix(a[0],b[0],u);q.z=mix(a[1],b[1],u);q.yaw=angle(a,b)
-   }else [q.x,q.z]=r.pos
-   break
-  }
   const actor={...q,...p,floor:q.k,mode:g.mode,slot:g.slot,party:g.members.map(m=>m.id),minute:t}
-  G.Audit38?.member(g,p,actor)
   return G.supply33?.kitchens33?.[q.k]?.trace?.(actor)||actor
  }
  function carAt(c,x=A.minute){
@@ -429,7 +403,6 @@ function create(A,D){
   return v
  }
  function liftAt(k,id,t){
-  if(L35)return L35.door(k,id,t)
   if(id!==ev)return null
   let v=0
   for(const s of rides)if(s.id===id&&s.floor===k&&t>=s.a&&t<=s.b)v=max(v,unit(min(t-s.a,s.b-t)*2))
@@ -480,50 +453,7 @@ function create(A,D){
   return o
  }
  for(const g of groups)g.track.list.forEach((s,i)=>s.n=i)
- // 대기 위치는 탑승 순번과 다르다. 같은 문에 다음 회차가 먼저 줄을 설 수도 있다.
- // 일행까지 한 명씩 예약한다. 승차 시각·문턱·차내 경로는 기존 배차 그대로다.
- const lanes42=new Map()
- if(L35){
-  const waits=[],occupied=[]
-  for(const g of groups)for(const s of g.track.list){
-   if(s.act!=='liftQueue'||!['12F','13F','16F'].includes(s.k))continue
-   const face=G.Lift35.survey.items[s.via]?.faces[s.k],cross=g.track.list[s.n+1]
-   if(face&&cross?.act==='liftIn')waits.push({g,s,face,cross})
-  }
-  waits.sort((a,b)=>a.s.a-b.s.a)
-  for(const {g,s,face:[x,z,sign],cross} of waits){
-   const side=s.z<z?-1:1,slots=[]
-   // 12층 양 끝 승강기에는 돌출 벽이 있어 뒤쪽에서만 두 번째 줄을 연다.
-   const edge=/^[WE]2\./.test(s.via)
-   for(const d of edge?[.85,1.53,2.21,2.89]:[.85,1.53]){
-    for(const u of [.79,1.47])for(const dir of [side,-side]){
-     if(edge&&dir>0&&(d<2.2||u>1))continue
-     slots.push([x+sign*d,z+dir*u])
-    }
-   }
-   for(const p of g.members){
-    const pos=slots.find(([X,Z])=>occupied.every(o=>o.k!==s.k||o.until<=s.a||hypot(o.x-X,o.z-Z)>=.62))
-    if(!pos)continue
-    // 이 층의 표시장·벽체 모서리를 돌아간다. 접근 구간 안에서만 경로를 나눈다.
-    const west=s.via.startsWith('W2.'),east=s.via.startsWith('B.')
-    const turns=edge?(west?[[277.48,-30.48],[276.95,-30.21],[271.02,-30.21],[271.02,-28.52],[272.28,-27.33]]:
-                           [[322.28,-30.48],[322.9,-30.21],[326.26,-30.21],[326.55,-27.02]]):
-      east?(s.k==='13F'?[[308.38,-45],[311.24,-45],[311.92,-47.04],[311.92,-48.5]]:
-                         [[311.92,-47.04],[311.92,-48.5]]):[]
-    const start=edge?g.track.list[s.n-1].a-.69:s.a-(east?(s.k==='13F'?1.78:.69):.48)
-    const end=min(cross.b+(p.index?.17:0),g.track.list[s.n+2].b-.001)
-    const a=follow(p.id,start),b=follow(p.id,end)
-    if(a?.k!==s.k||b?.k!==s.k)continue
-    occupied.push({k:s.k,x:pos[0],z:pos[1],until:s.b+.12})
-    if(!lanes42.has(p))lanes42.set(p,[])
-    if(s.k==='16F'&&s.via==='A.고객 EV 1'&&a.x>288.28&&a.z>-47.7)turns.push([288.08,-47.5])
-    const path=[[a.x,a.z],...turns,pos],dist=[0]
-    for(let i=1;i<path.length;i++)dist[i]=dist[i-1]+hypot(path[i][0]-path[i-1][0],path[i][1]-path[i-1][1])
-    lanes42.get(p).push({k:s.k,start,end,arrive:s.a,leave:s.b,path,dist,pos,to:[b.x,b.z]})
-   }
-  }
- }
- const api={rainTrip,groups,cars,rides,people,sensors,featured:featured.members[0].id,lastExit,follow,carAt,ledger,liftAt,tried,
+ const api={groups,cars,rides,people,sensors,featured:featured.members[0].id,lastExit,follow,carAt,ledger,liftAt,tried,
   history(id){const a=people.get(Number(id));if(!a)return null
    const {g,p}=a;return {...p,enter:g.enter,leave:g.leave,party:g.members.map(m=>m.id),mode:g.mode,slot:g.slot,visits:g.visits,steps:g.track.list,vehicle:g.vehicle?.list,drop:g.drop?.list,pickup:g.pickup?.list}},
   visible(k,t=A.minute){t=timeValue(t);const out=[];for(const g of cells.get(floor(t/10))||[])for(const p of g.members){const q=follow(p.id,t);if(q&&!q.inside&&q.k===k)out.push(q)}return out}}
