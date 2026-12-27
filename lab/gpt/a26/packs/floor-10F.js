@@ -4031,6 +4031,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
 
  let omitBottom=false;
  function batchBoxes(){
+  globalThis.FLUSH26?.(solid,C,root); // 맞닿은 면 떼기(index.html)
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('10F · laminated finishes'),solid.length);
   const colors=new T.InstancedBufferAttribute(new Float32Array(solid.length*4),4),tile=colors.clone();
   g.setAttribute('panel10',tile);g.setAttribute('tone10',colors);

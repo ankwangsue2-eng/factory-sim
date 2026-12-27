@@ -1,2 +1,2 @@
-python3 tools/flick_sweep.py out/새 밖 1F 9F 6F
-git fetch -q --depth 1 origin main && mkdir -p live && git archive FETCH_HEAD lab/gpt/a26 | tar x -C live && (cd live/lab/gpt && python3 -m http.server 8978 >/dev/null 2>&1 &) ; sleep 2; PORT=8978 python3 tools/flick_sweep.py out/옛 밖 1F 9F 6F
+ZF_AREA=.002 python3 tools/zfight_dump.py out --검사 6F 8F 2F 9F 5F 3F 12F 13F; python3 tools/zfight_look.py out/새 6F
+ZF_AREA=.002 python3 tools/zfight_dump.py out --검사 밖 14F 7F 4F 10F 11F; python3 tools/zfight_look.py out/새 8F 2F 밖
