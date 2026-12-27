@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""한 장 그리는 데 드는 계산 시간: python3 tools/frame_prof.py <나올 폴더> <층|외부…>   (PORT·Q='&a=1'·SEC=12·H=가까이 폭 m·OFF=1 계산 줄이기 끔)
+"""한 장 그리는 데 드는 계산 시간: python3 tools/frame_prof.py <나올 폴더> <층|외부…>   (PORT·Q='&a=1'·SEC=12·H=가까이 폭 m·OFF=1 계산 줄이기 끔·CPU=4 네 배 느린 컴퓨터)
 그리기·지우기 명령(drawElements·clear 등)만 빈 것으로 바꿔 놓고 화면 고리를 그대로 돌림 → 그래픽카드가 아무리 빨라도 걸리는 시간. 함수별(혼자·부른 것까지), 그래픽 명령 부르는 시간과 계산 시간을 나눔, 버퍼·그림에 올린 양과 누구 것인지, 쓰레기 만든 양."""
 import sys,os,json,collections
 from playwright.sync_api import sync_playwright
@@ -48,7 +48,9 @@ with sync_playwright() as w:
     p.wait_for_timeout(3000);p.evaluate(STUB);p.wait_for_timeout(8000)
     p.evaluate('async()=>{for(let i=0;i<120&&(window.FloorPerf37?.stats?.pending||Mesh45.waiting);i++)await new Promise(r=>setTimeout(r,250))}')   # 가려진 것 빼기·벌 만들기가 끝난 뒤부터 잼
     if os.environ.get('H'):p.evaluate('h=>{const q=readPose();finishInertia();armed=false;view=-2;q[5]=h;setPose(q);dirty=true}',float(os.environ['H']));p.wait_for_timeout(5000)
-    c=p.context.new_cdp_session(p);c.send('Profiler.enable');c.send('Profiler.setSamplingInterval',{'interval':200})
+    c=p.context.new_cdp_session(p)
+    if os.environ.get('CPU'):c.send('Emulation.setCPUThrottlingRate',{'rate':float(os.environ['CPU'])})
+    c.send('Profiler.enable');c.send('Profiler.setSamplingInterval',{'interval':200})
     a=p.evaluate('__fr.length');c.send('Profiler.start');p.wait_for_timeout(int(SEC*1000));P=c.send('Profiler.stop')['profile'];fr=p.evaluate('a=>__fr.slice(a)',a)
     t=table(P,len(fr));d=sorted(x[1] for x in fr);t['장수']=len(fr);t['초당']=round(len(fr)/SEC,1);t['한장ms_가운데_90']=[round(d[len(d)//2],1),round(d[int(len(d)*.9)],1)] if d else None
     c.send('HeapProfiler.enable');c.send('HeapProfiler.startSampling',{'samplingInterval':16384,'includeObjectsCollectedByMajorGC':True,'includeObjectsCollectedByMinorGC':True})
