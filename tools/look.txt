@@ -1,2 +1,5 @@
-MIN=1350 python3 tools/cells_look.py out 1,7,14 14F 15F; for f in 14F 15F 16F; do python3 tools/load_deep.py out $f; done
-for f in 10F 11F 12F 13F 17F; do python3 tools/load_deep.py out $f; done
+python3 tools/hidden_look.py out 10F 14F 1F
+python3 tools/hidden_look.py out 13F 15F 3F
+python3 tools/hidden_look.py out 16F 11F 4F
+python3 tools/hidden_look.py out 17F 12F 5F
+python3 tools/hidden_look.py out 8F 7F 6F
