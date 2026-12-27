@@ -15,6 +15,7 @@ function touch(a,b){const dx=b[0]-a[0],dz=b[1]-a[1];if(hypot(dx,dz)>a[3]+b[3]+a[
  for(const [u,v]of [[s,c],[c,-s],[S,C],[C,-S]])if(abs(dx*u+dz*v)>a[3]*abs(s*u+c*v)+a[4]*abs(c*u-s*v)+b[3]*abs(S*u+C*v)+b[4]*abs(C*u-S*v))return false
  return true}
 function create({L,home,size,street,seed=1227,walkers=()=>[]}){
+ let ext=null
  const R=()=>{seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
  const parked=new Map(),moving=[],rank=new Map(),stats={out:0,in:0,blocked:0}
  // 층수처럼 늘 같은 차례로 채움: 같은 시각이면 같은 차가 서 있음
@@ -52,7 +53,7 @@ function create({L,home,size,street,seed=1227,walkers=()=>[]}){
  function route(c,st,plan,g){const s=size[c.type],x=c.x-sin(c.yaw)*s.a,z=c.z-cos(c.yaw)*s.a,list=[]
   for(const th of g>0?[PI/2]:[PI/2,1.25,1.05,.85,.65])for(const r of [4.45,5,5.6])for(let d=.2;d<5.4;d+=.3){const M=leaveStall(x,z,c.yaw,g,plan.t,d,r,th),e=M.at(-1),off=plan.x!==undefined?e[0]-plan.x:e[1]-plan.z;if(abs(off)<3.2)list.push([abs(off)+(r-4.5)*.1+(PI/2-th)*.6,M])}
   list.sort((a,b)=>a[0]-b[0]);for(const [,M]of list)if(clear(M,c,c.id))return M;return null}
- function goOut(c){pool=standing();const st=c.stall,plan=OUT[row(st)],g=c.nose?1:-1,M=route(c,st,plan,g);if(!M)return null;const e=M.at(-1),s=size[c.type],a=plan.x!==undefined?[plan.x,e[1]+.5]:[e[0]+.5,plan.z]
+ function goOut(c){if(ext?.has(c))return ext.out(c);pool=standing();const st=c.stall,plan=OUT[row(st)],g=c.nose?1:-1,M=route(c,st,plan,g);if(!M)return null;const e=M.at(-1),s=size[c.type],a=plan.x!==undefined?[plan.x,e[1]+.5]:[e[0]+.5,plan.z]
   const F=follow(e,[a,...plan.p],(x,z)=>z+s.a>=(plan.hold||HOLD));if(!F||!clear(F,c,c.id))return null;return {P:M.concat(F),man:M.length}}
  function goIn(c){pool=standing();const st=c.stall,plan=IN[row(st)],M=route(c,st,plan,1);if(!M)return null;const e=M.at(-1),a=plan.p[0],last=plan.x!==undefined?[plan.x,e[1]]:[e[0],plan.z],s=size[c.type]
   const F=follow([a[0],a[1]+s.a,PI],[[a[0],a[1]+s.a],...plan.p.slice(1),last],(x,z)=>plan.x!==undefined?z<=e[1]:x>=e[0]);if(!F)return null
@@ -70,18 +71,19 @@ function create({L,home,size,street,seed=1227,walkers=()=>[]}){
  const held=[null,null,null]
  const front=q=>q.g
  function step(q,dt){
+  if(q.skip39>0){const n=min(q.skip39,dt);q.skip39-=n;dt-=n;if(dt<1e-8)return}
   if(q.wait>0){q.wait-=dt;q.v=0;return}
   const n=q.P.length,sw=q.i<n-1&&q.P[min(n-1,q.i+1)][4]!==q.g0;if(sw){q.g0=q.P[min(n-1,q.i+1)][4];if(q.s>.3){q.wait=.9;q.v=0;return}}
   // 다음에 앞뒤를 바꾸는 곳 또는 길 끝까지
-  if(q.i>=q.cut)q.cut=q.P.findIndex((p,i)=>i>q.i+1&&p[4]!==q.g0),q.cut=q.cut<0?n-1:q.cut
-  if(q.S[q.cut]-q.s<.03&&q.cut<n-1){q.s=q.S[q.cut]+1e-4;q.v=0;pose(q);return}
+  if(ext){if(q.i>=q.cut){let i=q.i+1;while(i<n&&q.P[i][4]===q.g0)i++;q.cut=i-1}}else if(q.i>=q.cut)q.cut=q.P.findIndex((p,i)=>i>q.i+1&&p[4]!==q.g0),q.cut=q.cut<0?n-1:q.cut
+  if(q.S[q.cut]-q.s<.03&&q.cut<n-1){q.s=q.S[q.cut]+1e-4;q.v=0;pose(q);q.b=body(q);return}
   let stop=q.S[q.cut]-q.s,why=''
   const back=q.P[min(n-1,q.i+1)][4]<0,top=back?.95:abs(q.k)>.1?2.2:3.1,look=q.v*q.v/3+q.v*.5+1.9
-  const others=moving.filter(o=>o!==q&&hypot(o.x-q.x,o.z-q.z)<24),folk=walkers()
+  const others=moving.filter(o=>o!==q&&hypot(o.x-q.x,o.z-q.z)<24),folk=ext?ext.near(q):walkers()
   for(let i=q.i+1;i<n&&q.S[i]-q.s<look;i+=2){const b=boxAt(q,i,.24),d=max(0,q.S[i]-q.s-.55);if(d>=stop)break;let bad=''
    for(const o of others)if(touch(b,o.b)||(o.inMan&&!(q.inMan&&q.n<o.n)||!o.out&&o.n<q.n)&&o.sweep.some(w=>touch(b,w))&&!o.sweep.some(w=>touch(q.b,w))){bad='차';q.by=o.id;break}
    if(!bad)for(const p of folk)if(abs(p.x-b[0])<5&&abs(p.z-b[1])<5&&[0,.7,1.4].some(t=>touch(b,[p.x+p.vx*t,p.z+p.vz*t,0,.3,.3]))){bad='사람';break}
-   if(bad){stop=d;why=bad;break}
+   if(bad){if(ext&&bad==='사람')ext.yieldTo(q);stop=d;why=bad;break}
    // 나가는 차가 들어오는 줄을 가로지를 때는 건너편 자리까지 함께 비어야 들어섬
    const z=zoneOf(b);if(z[1]&&q.out&&held[1]!==q&&q.c.stall.z0>32)z[0]=true
    if(z.some((v,j)=>v&&held[j]&&held[j]!==q)){stop=d;why='차례';break}
@@ -100,11 +102,13 @@ function create({L,home,size,street,seed=1227,walkers=()=>[]}){
  function take(c){parked.delete(c.id);events.push(['remove',c])}
  function jump(m){minute=m;for(const q of moving)events.push(['gone',q]);moving.length=0;held.fill(null);tried.clear();entering.length=0
   for(const c of [...parked.values()])if(!base.has(c.id)||rank.get(c.id)>at(c.stall.who==='손님'?GUEST:STAFF,m))take(c)
-  for(const c of home)if(!parked.has(c.id)&&rank.get(c.id)<=at(c.stall.who==='손님'?GUEST:STAFF,m))put(c)}
+  for(const c of home)if(!parked.has(c.id)&&rank.get(c.id)<=at(c.stall.who==='손님'?GUEST:STAFF,m))put(c)
+  ext?.reset(m)}
  const base=new Map(home.map(c=>[c.id,c])),entering=[]
  const room=()=>60-street.cars.length-moving.length
  const shut=m=>m>=1200&&m<1250||m>=1425||m<480
  function manage(hidden){
+  if(ext)return ext.schedule(minute)
   for(const who of ['손님','직원']){const over=count(who)-goal(who,minute),mine=moving.filter(q=>q.out&&q.c.stall.who===who).length
    const list=[...parked.values()].filter(c=>c.stall.who===who&&!((tried.get(c.id)||0)>clock))
    if(over>0){const rush=over>5;if(mine<(rush?6:2)&&room()>3)for(let n=0;n<1&&list.length;n++){const c=list.splice(floor(R()*list.length),1)[0],r=goOut(c);if(!r){tried.set(c.id,clock+40);stats.blocked++;continue}if(!free(r,c)){tried.set(c.id,clock+3);continue}
@@ -119,13 +123,14 @@ function create({L,home,size,street,seed=1227,walkers=()=>[]}){
  let serial=0,dress=()=>null
  const open=s=>{for(const c of parked.values())if(c.stall===s)return false;for(const q of moving)if(q.c.stall===s)return false;return !entering.some(e=>e.c.stall===s)}
  function tick(dt,hidden){clock+=dt
-  for(const e of street.handoffs)if(e.type==='yardIn'){const i=entering.findIndex(v=>v.token===e.token);if(i<0)continue;const [v]=entering.splice(i,1),r=goIn(v.c)||v.r;launch(v.c,r,{v:e.speed||2.4,dist:e.dist||0})}
+  for(const e of street.handoffs)if(e.type==='yardIn'){const i=entering.findIndex(v=>v.token===e.token);if(i<0)continue;const [v]=entering.splice(i,1),r=ext?v.r:goIn(v.c)||v.r;const q=launch(v.c,r,{v:e.speed||2.4,dist:e.dist||0});ext?.receive(q,v,e,dt)}
   if(clock>next){next=clock+.3;manage(hidden)}
-  const n=max(1,Math.ceil(dt/.05));for(let k=0;k<n;k++)for(const q of moving.slice()){step(q,dt/n)
-   if(q.out&&q.s>=q.S.at(-1)-.06){const P=walkers().some(p=>p.z>70.5&&p.z<76.4&&abs(p.x-(q.x-1.6))<4.6);if(!P&&street.yardExit({ex:q.x,key:q.c.key,paint:q.c.code,dist:q.dist,z:q.z})){moving.splice(moving.indexOf(q),1);held.forEach((h,j)=>{if(h===q)held[j]=null});stats.out++}}
-   else if(!q.out&&q.s>=q.S.at(-1)-.02){moving.splice(moving.indexOf(q),1);held.forEach((h,j)=>{if(h===q)held[j]=null});put(q.c);stats.in++}}
+  const n=max(1,Math.ceil(dt/.05));for(let k=0;k<n;k++){ext?.walk(dt/n);for(const q of moving.slice()){step(q,dt/n)
+   if(q.out&&q.s>=q.S.at(-1)-.06){const P=walkers().some(p=>p.z>70.5&&p.z<76.4&&abs(p.x-(q.x-1.6))<4.6);const road=!P&&street.yardExit({ex:q.x,key:q.c.key,paint:q.c.code,dist:q.dist,z:q.z});if(road){ext?.send(q,road);moving.splice(moving.indexOf(q),1);held.forEach((h,j)=>{if(h===q)held[j]=null});stats.out++}}
+   else if(!q.out&&q.s>=q.S.at(-1)-.02){moving.splice(moving.indexOf(q),1);held.forEach((h,j)=>{if(h===q)held[j]=null});put(q.c);ext?.arrive(q);stats.in++}}}
   street.reserve?.(moving.length)}
  const api={clear,route,follow,leaveStall,OUT,row,parked,moving,stats,events,tick,jump,goOut,goIn,touch,body,goal,count,total,held,entering,set minute(m){minute=m},get minute(){return minute},set dress(f){dress=f}}
+ if(G.Yard39)api.yard39=ext=G.Yard39.attach({A:api,L,home,size,street,walkers,free,launch,take,pose,open,room,rank})
  return api}
 const core={create,touch,at,GUEST,STAFF,Y}
 if(typeof module==='object'&&module.exports)module.exports=core
@@ -152,13 +157,13 @@ G.Yard38={core,
    if(hit){dirty();const f=[0,0];for(const s of L.STALLS)if(s.who==='손님')f[s.x1<260?0:1]++;for(const c of Y1.parked.values())if(c.stall.who==='손님')f[c.stall.x1<260?0:1]--;const k=f.join();if(k!==last){last=k;vac?.(f)}}}
   // 큰길 차와 같은 틀로 건넴
   const view=q=>{const f=ANSStreet.fleet[q.c.key],o=q.seen38??={id:'y'+q.id,key:q.c.key,paint:q.c.code,front:f[0],rear:f[1],length:f[0]+f[1],width:f[2],trunk:0,pitch:0,doors:{},lights:{}},blink=q.wait>0&&q.s<.3
-   Object.assign(o,{x:q.x,y:Y,z:q.z,yaw:q.yaw,steer:Math.atan((q.k||0)*f[3]),roll:q.dist/f[4]});Object.assign(o.lights,{brake:q.brake,reverse:q.g0<0&&q.v>0,left:blink||q.k>.12,right:blink||q.k<-.12||q.out&&q.z>60,hazard:false});return o}
+   Object.assign(o,{x:q.x,y:Y,z:q.z,yaw:q.yaw,steer:Math.atan((q.k||0)*f[3]),roll:q.dist/f[4]});Object.assign(o.lights,{run:!!Y1.yard39,brake:q.brake,reverse:q.g0<0&&q.v>0,left:blink||q.k>.12,right:blink||q.k<-.12||q.out&&q.z>60,hazard:false});return o}
   const api={core:Y1,get moving(){return Y1.moving.map(view)},
-   tick(dt,fr){const m=G.Day33?.minute??900,now=performance.now();if(now-lastDraw>15000&&lastDraw)api.jump(m);lastDraw=now;Y1.minute=m
+   tick(dt,fr){const m=G.Day33?.minute??900,now=performance.now();if(!Y1.yard39&&now-lastDraw>15000&&lastDraw)api.jump(m);lastDraw=now;Y1.minute=m
     const S=fr&&(c=>c.x!==undefined&&!fr.intersectsSphere(new T.Sphere(new T.Vector3(c.x,1,c.z),3.4)))
-    if(dt>0)Y1.tick(min(dt,.4),S);flush()
+    if(dt>0)Y1.tick(min(dt,.4),S);flush();Y1.yard39?.write(st,dirty,fr)
     let moved=false;for(const a of arms){const near=[...Y1.moving,...street.cars].some(q=>{const dx=q.x-a.cx,dz=q.z-a.cz,u=dx*a.hx+dz*a.hz,v=abs(dx*a.hz-dz*a.hx);return v<1.6&&u>-7.5&&u<3.4}),u=max(0,min(1,a.u+(near?dt/.9:-dt/1.2)));if(u!==a.u){a.u=u;moved=true}}if(moved)armDraw()},
    jump(m){Y1.jump(m);flush()}}
-  st.home38=home;Y1.jump(G.Day33?.minute??900);flush();G.Cars26.onClock((h,j)=>{if(j)api.jump(h.m)})
+  st.home38=home;Y1.jump(G.Day33?.minute??900);flush();G.Cars26.onClock((h,j)=>{if(j)api.jump(h.m)});Y1.yard39?.write(st,dirty)
   G.Yard38.live=api;return api}}
 })(typeof window==='object'?window:globalThis)

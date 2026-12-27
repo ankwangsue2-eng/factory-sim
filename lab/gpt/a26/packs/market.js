@@ -106,7 +106,8 @@ async function unpackFood(T, base64, options={}) {
     return out.buffer
   }
   let packed
-  if(typeof Uint8Array.fromBase64==='function')packed=Uint8Array.fromBase64(base64)
+  if(base64 instanceof Blob)packed=new Uint8Array(await base64.arrayBuffer())
+  else if(typeof Uint8Array.fromBase64==='function')packed=Uint8Array.fromBase64(base64)
   else {
     const s=atob(base64)
     packed=new Uint8Array(s.length)
@@ -180,7 +181,7 @@ const PITM=new T.MeshLambertMaterial({vertexColors:true,fog:false});
  const clip=new T.Frustum(),pr=new T.Matrix4()
  function pose(p){
   if(p.length!==6||p.some(x=>!Number.isFinite(x))||p[5]<=0)throw Error('B1 시점값')
-  if(p.every((x,i)=>x===poseNow[i]))return
+  if(arguments[1]!==true&&p.every((x,i)=>x===poseNow[i]))return
   poseNow=p.slice()
   changed=true
  }
@@ -383,7 +384,7 @@ const sectionCull195=(()=>{
  }
  async function imageFile(raw,linear=false){
   const img=new Image()
-  img.src='data:image/'+(linear?'png':'jpeg')+';base64,'+raw
+  img.src=raw instanceof Blob&&globalThis.Memory36?await globalThis.Memory36.url(raw):'data:image/'+(linear?'png':'jpeg')+';base64,'+raw
   await img.decode()
   if(Math.max(img.width,img.height)>2048)throw Error('B1 텍스처 크기')
   const tex=new T.Texture(img)
@@ -679,8 +680,11 @@ const sectionCull195=(()=>{
   // Preserve the last real scene. Do not show an empty slab while fitting out B1.
   camera();boot.stats.basementPreview=performance.now()
   const compressed=unpackFood(T,data.pack)
-  const atlases=Promise.all(data.plates.map(k=>imageFile(k)))
-  const floor=Promise.all(Object.entries(data.floors).map(async([k,f])=>[k,await imageFile(f)]))
+  const mem=globalThis.Memory36
+  const atlases=mem?mem.series(data.plates,k=>imageFile(k)):Promise.all(data.plates.map(k=>imageFile(k)))
+  const decode36=async([k,f])=>[k,await imageFile(f)]
+  const floor=mem?atlases.then(()=>mem.series(Object.entries(data.floors),decode36)):Promise.all(Object.entries(data.floors).map(decode36))
+  if(mem){atlases.catch(()=>{});floor.catch(()=>{})}
   await document.fonts.load('600 68px Pretendard','식품관')
   const model=await compressed;stamp('geometry')
   makePit(-5,-1.20);pit.position.y=5;pit.updateMatrix()
@@ -2699,7 +2703,7 @@ function kitchen26(T,parent,entries,F){
 
  globalThis.ANSEsc26?.open(D)
  const underground=D.key==='B1', PI=Math.PI, TAU=PI*2,{sin,cos,max,min,abs,hypot,round,sqrt}=Math
- if(underground)closeFronts26(D)
+ if(underground){closeFronts26(D);globalThis.Home38?.stools(D)}
  const scene=new T.Group();scene.name='AN’S '+D.key+' · v2.1';parent.add(scene)
  if(underground)scene.position.set(260,0,18)
  const materials=new Image();materials.src='data:image/webp;base64,'+SURF;await materials.decode()
@@ -4560,7 +4564,13 @@ function kitchen26(T,parent,entries,F){
   m.name=['v2.1 · shell','v2.1 · fittings','v2.1 · glazing & contact','v2.1 · merchandise','v2.1 · hinges'][i]
   m.renderOrder=i===2?22:0;m.frustumCulled=false;m.visible=false;scene.add(m);owned.push(g)
   let nv=0,ni=0
-  return {m,reset(){nv=ni=0},add(p){
+  return {m,reset(){nv=ni=0},reserve(vs,ix){
+   if(nv+vs<=n&&ni+ix<=index.length)return
+   const size=Math.max(nv+vs,n),length=Math.max(ni+ix,index.length)
+   const v=new Float32Array(size*9),x=new Uint32Array(length)
+   v.set(buf.subarray(0,nv*9));x.set(index.subarray(0,ni))
+   g.dispose();buf=v;index=x;n=size;bind()
+  },add(p){
    if(!p||!p.I.length)return
    if(nv+p.V.length/9>n||ni+p.I.length>index.length){
     // Room grows with the view, so an object is never traded for a cheaper one.
@@ -6513,9 +6523,9 @@ function kitchen26(T,parent,entries,F){
   }
   return active.sort((a,b)=>a.score-b.score)
  }
- const TU=h=>h>10?2:3
+ const TU=()=>3
  function stream(list,mode,h){
-  fine26=true;speck=h<45?0:h<64?.013:h<90?.019:.027
+  fine26=true;speck=0
   // Zoom alone picks the finish, for every object alike: no nearest-first order, no shared allowance.
   let n=0,t=[]
   for(let a of list){
@@ -6524,6 +6534,14 @@ function kitchen26(T,parent,entries,F){
    n+=item.n;t.push({a,item})
   }
   speck=0
+  if(globalThis.Memory36){
+   // Exactly the same item order and bytes. Reserve both streams just once.
+   for(let i=0;i<batches.length;i++){
+    let vs=0,ix=0
+    for(const v of t){const p=v.item.parts[i];if(p?.I.length){vs+=p.V.length/9;ix+=p.I.length}}
+    if(ix)batches[i].reserve(vs,ix)
+   }
+  }
   for(let v of t)push(v.item)
   return n
  }
@@ -6532,9 +6550,9 @@ function kitchen26(T,parent,entries,F){
    if(mode===0&&['hanger','alarm','ceiling','stair'].includes(a.tag))l=1
    if(mode===1&&['sign','hang','recy','shopsign','guide','ext','fire','exitsign','wcsign','panic','grab','drum','escv','plant','car','cbench'].includes(a.v.kind))l=1
    let U=min(a.maxL,TU(h))
-   if(a.tag==='goods')U=h<10?3:2
+   if(a.tag==='goods')U=3
    if(a.tag==='hinge')U=1
-   if(a.tag==='wall')U=h<14?2:1
+   if(a.tag==='wall')U=2
    return max(l,U)
  }
  let ceiling=false,overview=false,room26=1.014,held26=null,heldKey26=''
@@ -6579,11 +6597,11 @@ function kitchen26(T,parent,entries,F){
  }
  // 손이 쉴 때 다른 배율에서 쓸 모양을 미리 담아 둠. 모양·개수는 그때 만들 것과 똑같음.
  window.Warm26?.add(function*(){
-  if(!window.Warm26.roomy||!underground)return
+  if(globalThis.Memory36||!window.Warm26.roomy||!underground)return
   for(const h of [70,50,100])for(const [list,mode] of [[objects,1],[goodsList,3],[site,0]])for(const a of list){
    if(foods26&&a.v?.food26||(a.v?.kind==='case'||a.v?.kind==='count')&&cookMap26[a.v.id]&&a.tag==='goods'||a.v&&market26.ids.has(a.v.id)&&(a.tag==='object'&&a.v.kind!=='count'||a.tag==='goods')||a.tag==='ceiling'||a.tag==='alarm'||a.tag==='esc')continue
    if(cacheSize>760000)return
-   fine26=true;speck=h<45?0:h<64?.013:h<90?.019:.027
+   fine26=true;speck=0
    try{emit(a,tier26(a,mode,h))}finally{speck=0}
    yield
   }

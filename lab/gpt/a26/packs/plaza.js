@@ -5,13 +5,14 @@ window.R19Art=(()=>{
  const materials=new Map(),pinned=new Set()
  const clean=k=>String(k).normalize('NFC').replace(/\.png$/i,'')
  const receive=(name,manifest,url)=>{sources[name]={manifest,url}}
+ if(window.Memory36)Memory36.artEnabled=true
  async function ensure(name){
   if(decoded.has(name))return
   if(pending.has(name))return pending.get(name)
   let job=(async()=>{
    if(!sources[name])await Loader18.load(name)
    const {manifest,url}=sources[name],img=new Image()
-   img.src=url;await img.decode()
+   img.src=url instanceof Blob&&window.Memory36?await Memory36.url(url):url;await img.decode()
    if(img.width!==manifest.width||img.height!==manifest.height)throw Error('R19 art '+name)
    let texture=new T.Texture(img)
    texture.encoding=T.sRGBEncoding;texture.needsUpdate=true;texture.anisotropy=4
@@ -1606,7 +1607,7 @@ function checkFleet(){
 
 // 12/26 ?people=1·?cars=1 : 큰길과 옥외 주차장 차를 챗GPT 25종으로(packs/cars26.js). 첫 화면을 늦추지 않게 뒤에서 받음
 const ROAD26=/[?&](people|cars)=1(&|$)/.test(location.search);let road26=null
-async function startRoad26(){try{await Loader18.load('cars26');road26=await Cars26.outdoor({S,D,yard:window.Day33?.journey&&!Cars26.day38?null:window.DEPT_YARD,dirty:()=>{dirty=true},cars:streetOn26?[]:traffic.cars});road26.day=day;road26.light(state.light,sun,ambient);dirty=true}catch(e){console.warn('[cars26]',e)}}
+async function startRoad26(){try{await Loader18.load('cars26');await Loader18.load('roadperf36');road26=await Cars26.outdoor({S,D,yard:window.Day33?.journey&&!Cars26.day38?null:window.DEPT_YARD,dirty:()=>{dirty=true},cars:streetOn26?[]:traffic.cars});if(window.RoadPerf36)RoadPerf36.connect(road26.stage,{R,cam,S,D,rt:()=>rt,dirty:()=>{dirty=true}});road26.day=day;road26.light(state.light,sun,ambient);dirty=true}catch(e){console.warn('[cars26]',e)}}
 function drawActors(){
  if(streetOn26&&window.Street26?.sim===traffic){
   if(!window.Day33?.journey||Cars26.day38)Street26.draw(size,frustum,target,day,cam)
@@ -1776,7 +1777,7 @@ function lifts18(T,level,scene,opt={}){
    box(X,prev,Z+k*(depth/2-.063),width-.24,head-prev,.124,0x474b50)
    // The 16F and 17F passenger landings open on the X axis.
    // Guide rails and shoes belong in the two lateral 290 mm voids.
-   if((index===20||index===21)&&/^[AB]\.고객 EV [12]$/.test(id)){
+   if((index===20||index===21)&&/^[AB]\.고객 EV [12]$/.test(id)||globalThis.Day33?.lift35&&faces.some(f=>f.nx)&&!faces.some(f=>f.nz)){
     const zGuide=Z+k*(depth/2-.208)
     box(X,prev,zGuide,.14,top-prev,.051,steel)
     box(X,prev,zGuide-k*.032,.064,top-prev,.026,0xe2dbc8)
@@ -2030,7 +2031,7 @@ function lifts18(T,level,scene,opt={}){
    for(const {row,dx,dz,riding} of slides)place193(row,dx*(riding?open+topOpen:open),riding?h:0,dz*(riding?open+topOpen:open),!riding||car.visible)
    const at=st.reduce((j,x,k)=>abs(car.h-x)<abs(car.h-st[j])?k:j,0)
    car.display=names[at]
-   for(const apply of indicators)apply(car.display,direction)
+   for(const apply of indicators)apply(car.label35||car.display,car.direction35||direction,car.light35)
   }
   car.count=objects.length-saved;records.push(tick)
  }
@@ -2643,13 +2644,15 @@ lifts18.way1910=function(T,parent,level,levels,compact=false){
  }
  function ev(id,x,y,z,nx,nz,board){
   const set=face(levels.includes(level)?level+'+':'1F+',x,y,z,nx,nz,.62,.257)
+  const glow35=globalThis.Day33?.lift35?face('metal',x+.377*nz,y,z-.377*nx,nx,nz,.092,.092):null
   const row={id,x,y,z,nx,nz}
   stats.ev.push(row)
   let old=''
-  return function(name,dir){
+  return function(name,dir,lit){
+   if(glow35&&row.arrive35!==!!lit){row.arrive35=!!lit;glow35(lit?'p1':'metal')}
    // Read the landing, including the B level. Keep the moving car position separately.
    row.carFloor=/^\d+$/.test(name)?name+'F':name
-   let label=levels.includes(level)?level:row.carFloor
+   let label=lit==null&&levels.includes(level)?level:row.carFloor
    if(!key[label+'+'])label='M'
    const widget=label+(dir>0?'+':'-')
    row.floor=label;row.arrow=dir>0?'↑':'↓'

@@ -855,6 +855,7 @@ function model(T,b,i,level){
   for(let j=0;j<4;j++)ball(x+r*.94*cos(j*1.571),y+r*.94*sin(j*1.571),z+.009,r*.12,r*.125,r*.121,m,1,5)
  }
  function bag(x,y,z,w,c){
+  if(window.Outfit35)c=window.Outfit35.dye("1F"+i+"_"+x,c)
   const H=.611*w,R=w*.213,h=y+H
   const base=dim(c,.54)
   const N=full?40:mid?16:9
@@ -1282,6 +1283,7 @@ function model(T,b,i,level){
   line(x+.02,Y,f+.002,x+.0221,Y,f+.002,.002,m)
  }
  function clutch(x,y,z,w,c){
+  if(window.Outfit35)c=window.Outfit35.dye("1F"+i+"_"+x,c)
   const R=w*.105,H=w*.492
   profile(x,y,z,[[0,w*.488,R*.844],[.009,w/2,R],[H-.009,w*.481,R*.92],[H,w*.467,R*.81]],c,HIDE,12,6)
   const v=z+R
@@ -1294,6 +1296,7 @@ function model(T,b,i,level){
   label(x,y+H*.713,v+.005,w*.317,.014)
  }
  function shoe(x,y,z,mm,col,yaw){
+  if(window.Outfit35)col=window.Outfit35.dye("1F"+i+"_"+x,col)
   mount(x,y,z,0,.001*mm,()=>heel(0,0,0,1.388,col),yaw)
  }
  function shave(x,y,z,c){
@@ -1320,6 +1323,7 @@ function model(T,b,i,level){
   for(let j=0;j<7;j++)lens(x+.337*r*sin(j*2.65),y+(.76+.43*cos(j*2.65))*r,z+1.02*r,.0014,.002,.0018,d,SILK,4)
  }
  function travel(x,y,z,w,c){
+  if(window.Outfit35)c=window.Outfit35.dye("1F"+i+"_"+x,c)
   const h=.108,D=.192
   pill(x,y,z,w,h,D,c,HIDE,6,12)
   pill(x,y+.075,z,w+.001,.004,D+.002,dim(c,.41),HIDE,6,12)
@@ -1667,6 +1671,7 @@ function fit(T,show,rack,ringAt){
   }
   async function decode(key){
    const src=originals[key]
+   if(src instanceof Blob&&window.Memory36)return Memory36.photo(src)
    if(typeof createImageBitmap==='function'){
     const raw=atob(src.slice(src.indexOf(',')+1)),bytes=new Uint8Array(raw.length)
     for(let j=0;j<raw.length;j++)bytes[j]=raw.charCodeAt(j)
@@ -1735,6 +1740,7 @@ function fit(T,show,rack,ringAt){
   // Three.js invokes LOD.update during traversal, prior to building a render list.
   // Culling the complete bounding volume keeps partial products at frame edges.
   root.update=function(camera){
+   window.Outfit35?.refresh('1F',nodes,()=>window.Outfit35.reskinWindows(active,nodes))
    const outside=live.parent===street,top=outside?5.2:show.state.top||2.66
    const ortho=camera.isOrthographicCamera
    vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
@@ -1758,7 +1764,7 @@ function fit(T,show,rack,ringAt){
     // Retain the profiled silhouette, openwork and dial at every distance.
     // 아주 먼 화면(폭 126 넘게)에서는 먼 모양으로: 1층 삼각형을 30만 안으로 지킨다.
     const veryFar=ortho&&2/abs(camera.projectionMatrix.elements[5])>126
-    let level=ppm>29?2:ppm>10.5&&!veryFar?1:0
+    let level=window.Outfit35?2:ppm>29?2:ppm>10.5&&!veryFar?1:0
     if(level===1&&o.level===2&&ppm>26)level=2
     if(level===0&&o.level===1&&ppm>9.5&&!veryFar)level=1
     if(level===0&&ortho&&!b.open){o.level=level;mask|=1<<i;continue}

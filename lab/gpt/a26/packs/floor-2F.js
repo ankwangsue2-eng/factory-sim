@@ -246,9 +246,10 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   const mesh=new T.Mesh(geo,mat);mesh.name='2F · individual merchandise / projected stock';mesh.frustumCulled=false;
   mesh.userData.pass='merchandise';mesh.userData.goods=log.slots;root.add(mesh);
   log.stock2={fixtures:Object.keys(stock2).length,sku,count,images,groups:ng,detail:W,bytes:xyz.byteLength+rgba.byteLength+uv.byteLength+out.byteLength+source.byteLength};
-  return makePicker(groups,geo,mesh,source,out)
+  const refresh35=win.Outfit35?.stock('2F',what,stock2,groups,geo)
+  return makePicker(groups,geo,mesh,source,out,refresh35)
  }
- function makePicker(groups,geo,mesh,source,out){
+ function makePicker(groups,geo,mesh,source,out,refresh35){
   // A cluster only merges vertices of one real product. The parent of a
   // fine cell contains all of its children. No alternate picture, count or palette.
   const pos=geo.attributes.position.array, N=pos.length/3, step=mesh.material.uniforms.cell26;
@@ -288,6 +289,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    }
   }
   function set(g,lv){
+   if(g.original35){g.indices=null;return}
    if(g.active===lv)return;
    g.active=lv;
    const a=unit[lv],b=unit[lv+1];
@@ -321,15 +323,10 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    minV=min(minV,g.v);maxV=max(maxV,g.v+g.nv)
   }
   return function(span,fr,pr,used,ortho){
+   refresh35?.()
    const height=max(700,min(940,window.innerHeight||900)),ppm=height/span;
-   const radius=ortho?span/height*(1.72+.2*max(0,min(1,(span-45)/10)))*max(0,min(1,(span-7)/10)):0;
-   let lv=0;
-   while(lv<unit.length-2&&unit[lv+1]<=radius)lv++;
-   const a=unit[lv],b=unit[lv+1];
-   let mix0=ortho?max(0,min(1,(radius-a)/(b-a))):0;
-   if(lv===0)mix0=max(0,(mix0-.83)/.17);
-   const blend=mix0*mix0*(3-2*mix0);
-   step.value.set(a*(1-blend)/78,b*blend/78);
+   const lv=0
+   step.value.set(0,0)
    let n=0,rich=0,moved=lastLevel!==lv,error=0,original=0;
    seen.length=0;
    outer:for(const g of groups){
@@ -344,13 +341,13 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    if(!moved&&previous.length===seen.length)return geo.drawRange.count/3;
    minV=N;maxV=0;let empty=0;
    for(const g of seen){
-    set(g,lv);original+=g.len;
+    if(lv===0&&step.value.x===0&&step.value.y===0&&globalThis.FloorPerf37?.enabled()){g.active=-37;g.indices=null}else set(g,lv);original+=g.len;
     if(g.indices?.length===0)empty++;
     n+=g.indices?g.indices.length:g.len;
    }
    if(n>out.length){out=new Uint32Array(max(n,Math.ceil(out.length*1.4)));geo.dispose();geo.setIndex(new T.BufferAttribute(out,1).setUsage(T.DynamicDrawUsage))}
    let w=0;
-   for(const g of seen){
+   if(!(lv===0&&step.value.x===0&&step.value.y===0&&globalThis.FloorPerf37?.stock37(groups,seen,source,out)))for(const g of seen){
     const ar=g.indices||source,end=g.indices?ar.length:g.off+g.len;
     for(let j=g.indices?0:g.off;j<end;j++)out[w++]=g.v+ar[j]
    }
@@ -394,7 +391,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
  let useFacing=false;
  const eye=new T.Vector3(),objSphere=new T.Sphere();
  function shopsAt(range,cam,fr){
-  viewDistance.value=range;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
+  viewDistance.value=0;useFacing=cam.isOrthographicCamera;cam.getWorldDirection(eye).negate();
   let full=0,tiny=0;
   
   for(let node of facets){
@@ -402,8 +399,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    objSphere.center.copy(node.c);objSphere.radius=node.radius;
    if(!fr.intersectsSphere(objSphere)){viewMode[i]=0;continue}
    
-   if(range<cuts[i]+4){viewMode[i]=range<=cuts[i]-4?1:2;full++}
-   else{viewMode[i]=3;tiny++}
+   viewMode[i]=1;full++
   }
   log.inView=[full,tiny];
  }
@@ -567,7 +563,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
  const forms26=win.Mannequin26?.atlas?.(T,U,2);
  function place(X,Y,A=0){x=X;y=Y;angle=A;ux=cos(A);uy=sin(A)}
  function point(u,v,z){return V(x+u*ux+v*uy,y+u*uy-v*ux,z+baseZ)}
- function clip(ctr,r,limit=detail){return {merchandisingRow,ctr,r,limit,band,kind:group,row:index,top:hidden}}
+ let fitting35=-1; function clip(ctr,r,limit=detail){return {fitting35,merchandisingRow,ctr,r,limit,band,kind:group,row:index,top:hidden}}
  function putBox(u,v,z,W,D,Z,c,id=null,r=0,limit=detail,fx=0){
   if(selling){garmentBox(u,v,z,W,D,Z,c,id,r,fx);return}
   if(W<=0||D<=0||Z<=0)throw Error('2F '+index+' non-positive block '+[W,D,Z]);
@@ -849,7 +845,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    // Use the +Y pair from THREE r147 BoxGeometry. Restore all faces on tilt or zoom.
    g.setDrawRange(planView?12:0,planView?6:down?30:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);edge.setX(j,o.merchandisingRow?-128*cuts[o.row]||0:0);old[j]=o;o.last=j;changed=true}j++}
+   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,globalThis.Audit37?.face(o)||o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);edge.setX(j,o.merchandisingRow?-128*cuts[o.row]||0:0);old[j]=o;o.last=j;changed=true}j++}
    if(changed){edge.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
    m.count=j;m.visible=j>0;return j*(planView?2:down?10:12)
   });
@@ -885,7 +881,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    for(const r of g.parts)if(show(r)){
     if(r.ambient)contacts+=r.len/3;
     const arr=geo.index.array;
-    if(useFacing&&span>=9&&(r.merchandisingRow||r.tile||key==='goods')){
+    if(useFacing&&(r.merchandisingRow||r.tile||key==='goods')){
      for(let k=r.start,last=k+r.len;k<last;k+=3){
       const i=6*idx[k],a=6*idx[k+1],b=6*idx[k+2];
       const x=xyz[a]-xyz[i],y=xyz[a+1]-xyz[i+1],z=xyz[a+2]-xyz[i+2],
@@ -940,7 +936,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
   let span=0,top=false,wide=false,planView=false;
   let mid=false;
-  const show=r=>{if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
+  const show=r=>{if(r.fitting35>=0&&!win.Outfit35?.interior("2F",r.fitting35))return false; if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.tile)return (viewMode[r.row]===3||viewMode[r.row]===2)&&(!ortho||r.tile.dot(eye)>.00001);
    if(r.merchandisingRow&&stock2[r.row]){if(r.band>1||r.top&&!top)return false}
    else if(r.merchandisingRow&&cuts[r.row]){
@@ -955,8 +951,8 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   let ortho=false;
   const sync=(pose,cam)=>{
    eye26=cam.isOrthographicCamera?[sin(pose[3]),cos(pose[3])]:null;
-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=span>30;
-   mid=!wide&&span>12.5;planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=false;
+   mid=false;planView=false;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);
    log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(span,show,planView,cam.isOrthographicCamera&&pose[4]>.00001),0);
@@ -2927,22 +2923,24 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   }
   if(k==='fit'){
    const wide=w>1.45;
-   if(!m){fl(0,back+.03,0,w,.06,H);for(const s of [-1,1])fl(s*(half-.025),0,0,.05,d,H);face(H/2,w-.08,H-.12,accent);return}
+   if(!m){fl(0,back+.03,0,w,.06,H);for(const s of [-1,1])fl(s*(half-.025),0,0,.05,d,H);if(!win.Outfit35?.cabin('2F',index))face(H/2,w-.08,H-.12,accent);return}
    for(let s of [-1,1])b(s*(half-.024),0,.023,.048,d,H-.023,accent,'M08');
    b(0,back+.027,.023,w,.054,H-.023,accent,'M08');
    b(0,front-.035,H-.055,w,.055,.055,co,tex0);
-   curtain(w-.096,H-.141,f===3?'#b3928c':dark?'#5e6c72':'#aa9b85',.087,l?22:8);
+   if(!win.Outfit35?.cabin('2F',index))curtain(w-.096,H-.141,f===3?'#b3928c':dark?'#5e6c72':'#aa9b85',.087,l?22:8);
    if(l){
-    for(let a=0;a<4;a++){
+    if(!win.Outfit35?.cabin('2F',index))for(let a=0;a<4;a++){
      const v=front-.013-.013*(a%2),u=(a-1.5)*.035;
      panel(u,v,H*.5,.037,H-.16,null,a%2?'#b6a392':'#a28d7e',2.75,null,0,'finish',0,true)
     }
+    if(win.Outfit35?.cabin("2F",index))fitting35=index;
     panel(0,back+.06,1.145,.617,1.764,null,champ,3);
     panel(0,back+.063,1.145,.575,1.707,null,'#acc2c7',3.5);
     b(-half+.22,back+.365,.36,.333,.413,.078,gun);
     cushion(-half+.22,back+.36,.438,.35,.43,.051,.044,ivory,'M21',{simple:true,n:1});
     b(half-.126,0,.77,.036,d*.561,.037,ivory,'M23');
     b(half-.063,.29,.926,.046,.116,.114,'#b54c36');
+    fitting35=-1;
     for(let i=0;i<8;i++)b((i-3.5)*(w-.15)/8,front-.044,H-.102,.015,.046,.077,champ)
    }return
   }
@@ -3415,7 +3413,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   C.fashion19.update=function(){
    dirty=true;
    const range=arguments[0][5];
-   for(let o of cafe)for(let c of o.children)c.visible=range<26;
+   for(let o of cafe)for(let c of o.children)c.visible=true;
    for(let {g,idx,start,count}of backups){g.index.array.set(idx,start);g.setDrawRange(start,count);g.index.needsUpdate=true}
    backups.length=0;
    return update.apply(this,arguments)
@@ -3470,7 +3468,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   }
   function overview(cam,span){
    cam.getWorldDirection(toward).negate();
-   const wide=span>58;
+   const wide=false;
    // During orthographic travel the back and front of a flat screen are mutually exclusive.
    // Retain both sides around a curved screen when the view crosses a tangent.
    for(const g of [C.groups.main,C.groups.high,C.groups.low])if(g?.visible)for(const o of g.children){
@@ -3519,19 +3517,10 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    if(f===3&&log.railStrips?.length===0)joinFixedRails();
    old?.call(this,cam,span,t);
    perspectiveReset();if(!cam.isOrthographicCamera)return;
-   if(dirty&&span>=22){
-    cam.getWorldDirection(view);const px=span/844;
-    for(let {mesh} of C.packed||[])if(mesh.name==='R11 solid')simplify(mesh,px);
-    for(let m of C.groups.roof?.children||[]){
-     if(!m.geometry||!m.isMesh)continue;
-     if(m.name.includes('테라스 카페'))simplify(m,px);
-     if(m.name.includes('노을 언덕'))simplify(m,px)
-    }
-   }
    dirty=false;
    lifts.updateWorldMatrix(true,false);
    fr.setFromProjectionMatrix(matrix.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(lifts.matrixWorld));
-   const limit=(span/1688)**2; // one screen dot
+   const limit=0;
    let size=0;
    for(let {m,src,col,count,mat,paint}of dynamic){
     const a=src.array;let dest=0;
@@ -3548,7 +3537,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
     mat.needsUpdate=true;m.instanceMatrix=mat;if(paint){paint.needsUpdate=true;m.instanceColor=paint}
     m.count=dest;size+=dest
    }
-   overview(cam,span);log.movingBoxes=size
+   log.movingBoxes=size
   }
  }
 
@@ -3569,6 +3558,6 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    if(forms26&&stock2[i]?.sku.every(k=>k[2]==='한벌'))q.상품.forEach((v,n)=>forms26.pair(i,q,v,n,point((n-.5)*w*.439,0,H),1.786+.012*(v.style%5)))}
  }
  merchandisingRow=false;
- band=0;baseZ=0;group='markings';index=-1;details();baseZ=0;entryLeaves();baseZ=0;finalize();log.shop26=win.Shops26?.body(T,root,'2F');projectedLOD();forms26?.finish()
+ band=0;baseZ=0;group='markings';index=-1;details();baseZ=0;entryLeaves();baseZ=0;finalize();log.shop26=win.Shops26?.body(T,root,'2F');projectedLOD();forms26?.finish();win.Outfit35?.mountRooms(T,U,root,'2F')
  }
 })(window);

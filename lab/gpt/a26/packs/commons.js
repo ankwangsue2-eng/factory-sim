@@ -909,7 +909,7 @@ async function pack11(C,keep,exterior=false){
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
   const eye15=(C.floor12===14||C.floor12===15&&C.office26||C.floor12===17&&C.vip17)&&camera.isPerspectiveCamera?C.scene.worldToLocal(camera.position.clone()):null;
   // The plain copies are for the low-power mode only; zooming never swaps an object for one.
-  const z24=C.lite?1:0,far=!!C.lite,mm=span/Math.max(innerHeight,650)
+  const z24=0,far=false,mm=span/Math.max(innerHeight,650)
   const eye=camera.getWorldDirection(new V()).negate()
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
@@ -921,11 +921,11 @@ async function pack11(C,keep,exterior=false){
      const cx=camera.position.x-260,cy=18-camera.position.z
      // Interior eye. The rows of enclosed lift cores form an opaque occluder behind these rooms.
      if(a.r<8&&((cx<9&&cy>65.6&&a.x>13)||(cx>18.45&&cx<23.9&&cy>62.66&&cy<63.79&&a.x>26)||(cx<24&&cy<63.8&&a.x-a.r>32)||(cx>56&&cy<63.8&&a.x+a.r<48)))continue
-     if(a.small&&!a.flora&&a.r<5&&a.len<.5&&Math.hypot(a.x-cx,-a.z-cy)>15)continue
+     // Retain small objects inside the frustum.
     }
     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
     // mm = one CSS pixel, two dots of the phone screen. Only pieces under a dot are left out.
-    if(a.small&&!a.flora&&(a.len<mm*.55||a.thin<mm*.25&&a.len<mm*4))continue
+    // Preserve even sub-pixel parts.
     s.center.set(a.x,a.y,a.z);s.radius=a.r
     if(!inv.intersectsSphere(s)){
      // The shader presses the walls in front down by up to 2.4 m. Look for the wall top there too,
@@ -1150,7 +1150,9 @@ function time12(t){
  return window.CINEMA?.minutes??(external!==undefined&&external!==720?external:[720,1050,1260][Math.max(0,day)]+t/60)
 }
 function slot12(s,t,min){
+ const break38=globalThis.Audit38?.showSlot?.(s,min);if(break38)return break38
  const n=s.name,night=min>=1020&&min<1320,sec=(min*60+86400)%86400,ok=file=>!!cinemaAssets[file+'.mp4']
+ if(s.hall&&globalThis.Day33?.night362)return Day33.night362.screen.projector(s.id)
  if(s.hall)return {file:'hall'+s.id,play:true,pos:sec%8}
  if(min<600||min>=1320)return {file:'off'}
  let dur=8,movie=true,list
@@ -1309,7 +1311,7 @@ function project11(C,camera,center,t,stopped,active){
   if(s.cone)s.cone.visible=shining&&Math.abs(eye.dot(new V(0,0,1).applyQuaternion(oTilt12(s))))<.89&&C.mode==='1F'&&C.floor12===1
   if(s.hall){
    let step=Math.max(0,Math.min(.2,t-(s.tick||0)))*.35/4
-   s.tick=t;s.dim=Math.min(.4,Math.max(.05,s.dim+(on?-step:step)));C.hallDim?.(s.id,s.dim)
+   s.tick=t;s.dim=Math.min(.4,Math.max(.05,s.dim+(on?-step:step)));C.hallDim?.(s.id,globalThis.Day33?.night362?.screen.lamps(s.id,globalThis.Day33.minute)??s.dim)
   }
   if(!shining){s.glow.intensity=0;continue}
   if(t>=s.last&&t-s.last<.2)continue
@@ -6560,10 +6562,10 @@ function terrace195A(C){
   g.setIndex(idx);g.computeBoundingSphere();return g
  }
  function attach(name,list,draw,m=mat){
-  const fine=form(draw,true),coarse=form(draw,false)
+  const fine=form(draw,true),coarse=fine
   const o=list?new T.InstancedMesh(coarse,m,list.length):new T.Mesh(coarse,m)
   if(list){for(const [i,[x,y,h=0]]of list.entries())o.setMatrixAt(i,new T.Matrix4().makeTranslation(x,h,-y));o.frustumCulled=false}
-  o.name=name;o.receiveShadow=true;o.castShadow=false;root.add(o);lods.push([o,coarse,fine])
+  o.name=name;o.receiveShadow=true;o.castShadow=false;root.add(o);lods.push([o,coarse,fine]);globalThis.CourtRain38?.terrace(o,fine,list)
   data.near+=fine.index.count/3*(list?.length||1);data.far+=coarse.index.count/3*(list?.length||1)
  }
 // C #20 · windward deck and roof share the 8F threshold, with a real shaft.
@@ -7341,7 +7343,7 @@ const outdoorLight={value:0}
  const refresh=C.refresh
  C.refresh=(cam,span)=>{
   outdoorLight.value=day===2?1:day===1?.56:0
-  const fine=!C.lite
+  const fine=!!globalThis.CourtRain38?.enabled()||!C.lite
   for(const [o,coarse,detail] of lods){
    o.geometry=fine?detail:coarse
    if(o.material===nightMat)o.visible=day===2
@@ -7349,6 +7351,7 @@ const outdoorLight={value:0}
   }
   return refresh(cam,span)
  }
+ globalThis.CourtRain38?.packSky(T,root,lods,mat)
  return C.sky195={root,data,lods,datum,lowerOnly,walk}
 }
 // R19.5 C · The slot is permanent. Only its contents change on a fortnight boundary.
@@ -12726,6 +12729,7 @@ function yard12(C,opts={}){
     .replace('#include <color_fragment>',yardSurface)
     .replace('#include <output_fragment>','outgoingLight=(totalDiffuse+totalSpecular*(.76+.24*finishY.z))*mix(vec3(1.),vec3(.33,.36,.44),yardNight)+totalEmissiveRadiance;\n#include <output_fragment>')
   }
+  globalThis.CourtRain38?.greenery(geo);
   const mesh=new T.Mesh(geo,material);mesh.name='4F · 노을 언덕';mesh.receiveShadow=true
   mesh.userData.roof13={treeRanges,bedRanges,seatRanges,rims26}
   C.add(mesh,true)
@@ -13011,7 +13015,7 @@ function cafe12(C,opts={}){
   for(const plate of farFascias1971)plate.visible=true
   for(const fn of books26)fn(night)
   light.value=night;show.value=screen;entryState.night=night;entryState.span=span;entryState.update?.()
-  focused=span<11&&!exterior
+  focused=!!globalThis.CourtRain38?.enabled()||span<11&&!exterior
   for(const level of levels)level.select(focused,eye,span)
  }
  // One local light and contact map. The off-screen lower levels only need
@@ -13143,6 +13147,7 @@ function cafe12(C,opts={}){
  // level of detail 0 wide, 1 shared, 2 close
  function detail(m,fn){
   const old=mode
+  if(!active&&globalThis.CourtRain38?.enabled()){if(m===2)fn();return}
   if(old!==1&&m!==old||!active&&m===2)return
   mode=active?m:1;fn();mode=old
  }
@@ -13333,7 +13338,7 @@ function cafe12(C,opts={}){
     })
    })
   }
-  function chair(...args){return routeFurniture('chair',draw_chair,args)}
+  function chair(...args){const b=buf,i=b.p.length/3;routeFurniture('chair',draw_chair,args);if(args[3]&&globalThis.CourtRain38?.enabled())(b.chairs38??=[]).push([f,i,b.p.length/3,...args.slice(0,3)])}
   function draw_chair(x,y,a,out=false,wing=false){
    const low=f===7,seat=wing?.43:low?.38:.45,d=wing?.36:low?.32:.246
    const body=wing?'#55785A':[out?'#B8955E':rattan,out?moss:'#A87C4E',out?white:rose,hide][i]
@@ -14585,7 +14590,7 @@ function cafe12(C,opts={}){
   const geo=new T.BufferGeometry(),[far,shared,near]=b.i.map(v=>v.length)
   geo.setAttribute('position',new T.Float32BufferAttribute(b.p,3))
   geo.setAttribute('color',new T.Float32BufferAttribute(b.k,3))
-  geo.setAttribute('finish12',new T.Float32BufferAttribute(b.s,4))
+  geo.setAttribute('finish12',new T.Float32BufferAttribute(b.s,4));globalThis.CourtRain38?.chairs(geo,b.chairs38);globalThis.CourtRain38?.greenery(geo)
   geo.setIndex(b.i[0].concat(b.i[1],b.i[2]));geo.computeVertexNormals();geo.computeBoundingSphere()
   geo.userData.court26=true // 위에서 이미 잘랐음. 다시 자르면 번호표(spans195·cells)가 어긋남
   const o=new T.Mesh(geo,material)
@@ -14601,7 +14606,7 @@ function cafe12(C,opts={}){
     for(let q=k;q<k+3;q++){entry.list.push(indices[q]);entry.box.expandByPoint(v.fromBufferAttribute(P,indices[q]))}
    }
    const bins=[...cache.values()]
-   for(const b of bins){b.list=I.array.constructor.from(b.list);b.box.expandByScalar(.12)}
+   for(const b of bins){b.list=I.array.constructor.from(b.list);b.box.expandByScalar(globalThis.CourtRain38?.enabled()?1.12:.12)}
    return bins
   })
   let spatial=false
@@ -14624,6 +14629,7 @@ function cafe12(C,opts={}){
   }
   levels.push({select})
   o.onBeforeRender=(renderer,scene,camera)=>{if(!spatial)select(focused||(!exterior&&camera.isPerspectiveCamera))}
+  globalThis.CourtRain38?.cafe(o,exterior)
 
   o.name='테라스 카페 '+(exterior?'4–7F':top+'F')+(layer==='roofLid'?' 천장':'')
   o.receiveShadow=true;o.castShadow=false
@@ -16001,6 +16007,7 @@ function view26(T,C){
    }
    const hidden=[];
    W.traverseVisible(o=>{
+    if(globalThis.ANSSeason38?.keep(o))return
     if((o.isMesh||o.isPoints||o.isLine||o.isSprite)&&(!keep.test(o.name)||((/^Planting broad|^yard.paint/.test(o.name))&&cam.isOrthographicCamera)||(/^Planting/.test(o.name)&&(cam.isOrthographicCamera&&(cam.top-cam.bottom)/cam.zoom<50))||(/^전망 라운지/.test(o.name)&&cam.isPerspectiveCamera))){o.visible=false;hidden.push(o)}
    });
    try{
@@ -16345,7 +16352,7 @@ function environmentCache12(W,C,rig){
     previous=inner
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
-    if(C.floor12>=8&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
+    if((C.floor12>=8||globalThis.ANSSeason38)&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
     // 14F/15F court daylight. Keep the real limestone and its relief on
     // both the surveyed rim and the sloping courses visible below it.
     const bounce26=!photo&&(C.floor12===14||C.floor12===15)?[1,.43,0][day]:0
@@ -16451,6 +16458,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
  }
  function filter(o){
   if(!o.isMesh)return
+  if(globalThis.ANSSeason38?.keep(o))return
   if(deck25&&upper21&&clip21===Infinity){
    const low=courtBelow26(o.name,cam)
    const garden=o.parent?.name==='북쪽 아치 · 공용 라운지 8F'
@@ -17088,7 +17096,7 @@ const cin11=window.CINEMA={
   const roof=cin11.deck
   C.entryNight(state.light);C.refresh(cam,size);roof.refresh(cam,size);roof.guestView?.(cam,size,b5Time)
   roof.cafeLight?.([0,.6,1][day],day>0?1:0,size);roof.yardLight?.([0,.6,1][day],day>0?1:0,size)
-  roof.scene.visible=size<325
+  roof.scene.visible=true
   if(roof.scene.visible)project11(roof,cam,target,b5Time,paused,true)
   else stopReels12(roof)
  },
@@ -17435,8 +17443,10 @@ function createCinema(level){
    if(shown!==(C.vip17.state.tv>=5.5))C.vip17.view(camera,span,day,p,result)
   }
   refresh=window.ANSSeason34?.floor(C,camera,span,t,p,day)||refresh
-  if(Rest26.rest(C,camera,span,result,refresh,settle))return {base,moving:{triangles:0,calls:0},held:true}
+  if(floor>=4&&globalThis.CourtRain38?.invalidate(C))refresh=true
+  if(!(floor>=4&&globalThis.CourtRain38?.enabled())&&Rest26.rest(C,camera,span,result,refresh,settle))return {base,moving:{triangles:0,calls:0},held:true}
   R.info.reset();R.setRenderTarget(rt);R.clear()
+  globalThis.CourtRain38?.prepare(camera,floor)
   envCache.paint(camera,refresh,C.photoExterior)
   // The custom sixth/seventh-floor batches settle after their first pass.
   // Resolve them into the existing offscreen target before presenting once.
@@ -17444,7 +17454,7 @@ function createCinema(level){
    settled26=true
    envCache.paint(camera,false,C.photoExterior)
   }
-  if(globalThis.Day33&&!result.referenceKey)Day33.paint(level,R,camera,C);else if(replace26||floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);W.background=null;base={...R.info.render}
+  if(globalThis.Day33&&!result.referenceKey)Day33.paint(level,R,camera,C);else if(replace26||floor!==15&&!result.referenceKey&&!C.deck25?.reservePeople)globalThis.Life20?.paint(level,R,camera,C);if(!result.referenceKey)globalThis.CourtRain38?.paint(R,camera,floor,day);W.background=null;base={...R.info.render}
   R.info.reset();R.setRenderTarget(null);R.clear();shared.mpp.value=span/rt.height
   const shop=shared.shopBand?.value
   if(shop&&day&&!C.photoExterior&&!theatreDark){

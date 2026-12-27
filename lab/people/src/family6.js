@@ -14,22 +14,23 @@ function createFamily6(f,S){
  function wideCells(){if(broad)return broad;const id=new Int32Array(nav.N).fill(-1),ok=Uint8Array.from({length:nav.N},(_,i)=>nav.free(nav.X[i],nav.Y[i],.76)?1:0);let best=-1,top=0
   for(let s=0;s<nav.N;s++){if(!ok[s]||id[s]>=0)continue;const q=[s];id[s]=s;for(let h=0;h<q.length;h++){const u=q[h];for(let i=u*8,e=i+nav.deg[u];i<e;i++){const v=nav.links[i];if(ok[v]&&id[v]<0){id[v]=s;q.push(v)}}}if(q.length>top){top=q.length;best=s}}
   return broad=(x,z)=>{const c=nav.ids[nav.grid(x,z)];return c>=0&&id[c]===best}}
+ globalThis.Audit37?.families(f,plans)
  for(const p of plans){
   const kids=[p.hand,...p.more].filter(Boolean);let at=null
   for(let n=0;n<4000&&!at;n++){const i=~~(S.random()*nav.N),x=nav.X[i],z=nav.Y[i],yaw=S.random()*2*PI,spot=[[x,z]];if(!nav.free(x,z,p.pram?.86:.6)||p.pram&&!wideCells()(x,z)||f.gates.some(g=>hypot(g.x-x,g.z-z)<3))continue
    kids.forEach((k,j)=>{const s=j%2?-1:1;spot.push([x+cos(yaw)*s*.6,z-sin(yaw)*s*.6])});if(p.pram)spot.push([x+sin(yaw)*.82,z+cos(yaw)*.82],[x+sin(yaw)*1.2,z+cos(yaw)*1.2])
-   if(spot.every(q=>ok(...q,.30)&&nav.line(x,z,...q,.27)&&!nav.near(...q,null,.62)))at=[x,z,yaw]}
+   if(spot.every(q=>ok(...q,.30)&&nav.line(x,z,...q,.27)&&!nav.near(...q,null,.62)&&!(f.p.keep6||[]).some(([X,Z])=>hypot(q[0]-X,q[1]-Z)<1.5)))at=[x,z,yaw]}
   if(!at)continue // 자리가 없으면 그 무리는 안 나옴
   const [x,z,yaw]=at,g={visit36:0,plan:p,kids:[],trail:[],side:1,wide:true,hold:0,rest:0,room:0},a=g.lead=person(p.lead,x,z,yaw);a.fam6=g;a.speed=p.speed
   kids.forEach((id,j)=>{const s=j%2?-1:1,b=person(id,x+cos(yaw)*s*.6,z-sin(yaw)*s*.6,yaw);b.fam6=g;b.kid6=true;b.jam9=0;b.slot9=[0,0,0,-1];b.speed=p.speed+.35;b.state='famKid';b.due=Infinity;g.kids.push(b)})
   g.trail.push([x,z]);if(p.pram)harness(a,yaw)
-  groups.push(g);next(g)}
+  g.next38=()=>next(g);groups.push(g);next(g)}
  // ───── 어른: 갈 곳 고르기. 둘째 무리는 첫째 무리가 가는 곳 가까이로
- function next(g){const a=g.lead,o=groups[0]!==g&&groups[0]?.lead.slot,target36=globalThis.Audit36?.familySpot?.(f,g)||[],W=target36.length&&!(g.visit36++%3)?target36:f.p.walk;S.release(a)
-  let best=null,sc=1e9;for(const v of W){if(v.owner||g.last===v)continue;const d=hypot(v[0]-a.x,v[1]-a.y);if(d<3||g.plan.pram&&!wideCells()(v[0],v[1]))continue;const s=(o?hypot(v[0]-o[0],v[1]-o[1])*1.5:d*.6)+S.random()*(o?5:22);if(s<sc){sc=s;best=v}}
+ function next(g){const a=g.lead,o=groups[0]!==g&&groups[0]?.lead.slot,target36=globalThis.Audit36?.familySpot?.(f,g,wideCells)||[],W=target36.length&&(g.priority37||!(g.visit36++%3))?target36:f.p.walk;S.release(a)
+  let best=null,sc=1e9;for(const v of W){if(v.owner||g.last===v&&!g.bay38)continue;const d=hypot(v[0]-a.x,v[1]-a.y);if(d<((globalThis.Audit36?.drill||g.bay38)&&g.priority37 ? .28 : 3)||g.plan.pram&&!wideCells()(v[0],v[1]))continue;const s=(o?hypot(v[0]-o[0],v[1]-o[1])*1.5:d*.6)+S.random()*(o?5:22);if(s<sc){sc=s;best=v}}
   if(!best){S.stop(a,'famRest',10,2+S.random());return}g.last=best;S.book(a,best);S.go(a,'famWalk',best,10)}
- api.arrive=a=>{globalThis.Audit36?.atFamily?.(a,f);S.stop(a,'famRest',10,5+8*S.random())}
- api.finished=a=>next(a.fam6)
+ api.arrive=a=>{globalThis.Audit36?.atFamily?.(a,f,S,harness,wideCells);S.stop(a,'famRest',10,5+8*S.random())}
+ api.finished=a=>{if(a.fam6?.bay38&&a.fam6.plan.rent37&&a.fam6.priority37)globalThis.Audit37.loan(a,a.fam6,S,harness,wideCells);next(a.fam6)}
  api.retry=a=>{api.stat.again++;next(a.fam6)}
  // 아이가 많이 떨어지면 어른이 기다림(길어도 20초)
  api.wait=a=>{const g=a.fam6;let far=0;for(const b of g.kids)far=max(far,hypot(b.x-a.x,b.y-a.y));if(g.hold){if(far>1.6&&S.time<g.hold)return true;g.hold=0;g.room=S.time+6}else if(far>2.8&&S.time>g.room){g.hold=S.time+20;api.stat.wait++;return true}return false}
@@ -90,7 +91,8 @@ function createFamily6(f,S){
   // 막히면 트인 쪽으로 몇 걸음 비킴. 어른이 꼼짝 못 하고 있으면(아이가 둘러싼 때) 바로 비켜 줌
   const boxed=a.goal&&!a.wait9&&!g.hold&&a.frozen>1&&far<.9
   if((b.jam9>14&&(walking||far>1.3)||boxed)&&!(b.flee>S.time)){let top=0;for(let k=0;k<16;k++){const w=k*PI/8+.1*b.id;if(boxed&&cos(w-atan2(b.x-a.x,b.y-a.y))<.3)continue;const q=[1,2,3,4,5,6].findIndex(n=>!nav.free(b.x+sin(w)*.12*n,b.y+cos(w)*.12*n,.27)||nav.near(b.x+sin(w)*.12*n,b.y+cos(w)*.12*n,b,.53)),n=(q<0?6:q)+S.random();if(n>top){top=n;b.way=w}}if(top>1)b.flee=S.time+.5+S.random()*.5;b.side=S.random()<.5?1:-1;b.jam9=4}}
- api.step=()=>{for(const g of groups){if(g.lead.wc33)continue;const a=g.lead,T=g.trail,l=T[T.length-1],k=a.pram6;if(k){if(k.head.stamp!==a.stamp)k.still();k.was=k.now??k.yaw;k.now=k.yaw}if(hypot(l[0]-a.x,l[1]-a.y)>.22){T.push([a.x,a.y]);if(T.length>140)T.shift()}
+ api.follow37=follow
+ api.step=()=>{for(const g of groups){if(g.lead.wc33||g.lead.owned38)continue;const a=g.lead,T=g.trail,l=T[T.length-1],k=a.pram6;if(k){if(k.head.stamp!==a.stamp)k.still();k.was=k.now??k.yaw;k.now=k.yaw}if(hypot(l[0]-a.x,l[1]-a.y)>.22){T.push([a.x,a.y]);if(T.length>140)T.shift()}
   // 손잡은 아이는 자리가 더 넓은 쪽에
   if(S.time>(g.look||0)){g.look=S.time+1.5;const yaw=a.a,w=s=>{let n=0;for(const d of [.55,.75,.95])n+=ok(a.x+cos(yaw)*s*d,a.y-sin(yaw)*s*d,.27)?1:0;return n},l=w(1),r=w(-1);if(l<1&&r>2&&g.side>0)g.side=-1;else if(r<1&&l>2&&g.side<0)g.side=1}
   g.kids.forEach((b,j)=>{follow(g,j);const d=hypot(b.x-a.x,b.y-a.y);api.stat.far=max(api.stat.far||0,d);if(d>3)api.stat.apart=(api.stat.apart||0)+.125})}}

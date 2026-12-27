@@ -7,9 +7,9 @@ const routes=G.Routes33
 if(!routes)throw Error('load floors/routes33.js before supply33')
 const slots={freeze:1986,cold:2023,dry:2149,market:1940,waste:977}
 const runs=[
- ['F',300,'냉동탑차','freeze',-19,0x386fa5],['C',327,'냉장차','cold',3,0x328879],
- ['A',354,'상온차','dry',18,0xb17540],['G',381,'의류 납품','dry',19,0x454763],['B',408,'화장품 납품','dry',18,0x995864],
- ['P',435,'생활·매장 납품','dry',18,0x61645a],
+ ['F',300,'냉동탑차','freeze',-19,0x386fa5],['A',327,'상온차','dry',18,0xb17540],
+ ['C',360,'냉장차','cold',3,0x328879],['G',387,'의류 납품','dry',19,0x454763],['B',414,'화장품 납품','dry',18,0x995864],
+ ['P',441,'생활·매장 납품','dry',18,0x61645a],
  ['R',1320,'빈 상자 수거','returns',null,0x2a7989],['W',1350,'폐지 수거','returns',null,0x926647],
  ['X',1494,'음식물 수거','waste',3,0x4b765a]]
 const bay=[296.5,-72.8],gate=[300.1,-71.5],slot=routes.paths.dock[0]
@@ -125,8 +125,8 @@ function front(api){
 
 function create(opt={}){
  let seed=opt.seed??1286,rand=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
- const start=opt.start??300,base=1440*floor((start-300)/1440)
- let now=base+300,idx=0,serial=0,events=[],started=false
+ const start=opt.start??300,base=1440*floor((start-240)/1440)
+ let now=base+240,idx=0,serial=0,events=[],started=false
  const jobs=[],log=[],book=new Book,manifest=[],tours=[],trips=[],consumed=new Set,errors=[]
  function at(t,kind,fn){if(t<now-1e-7)throw Error('past event '+kind)
   const a={t,kind,fn,n:serial++};if(!started||!events.length||events.at(-1).t<=t)events.push(a)
@@ -138,7 +138,7 @@ function create(opt={}){
   manifest.push({tr,site,level,sku,n})
  }
  const api={opt,book,jobs,tours,trips,events:log,errors,rand,at,emit,reserve,job,manifest,base,
-  get now(){return now},get seconds(){return (now-base-300)/2.4},advance(dt){return seek(now+dt*2.4)},sync:seek,frame}
+  get now(){return now},get seconds(){return (now-base-240)/2.4},advance(dt){return seek(now+dt*2.4)},sync:seek,frame}
  function run(fn,e){if(fn)fn(api,e)}
  function seek(m){
   if(!Number.isFinite(m)||m<now-1e-6)throw Error('forward absolute minutes only')
@@ -203,7 +203,7 @@ function create(opt={}){
  let packages=0
  for(const [key,t,title,store,temp,colour] of runs){
   const rows=manifest.filter(a=>a.tr===key),id=key+'-'+(1+floor(base/1440)),collect=t>=1320
-  let m=base+t+(key==='F'?0:rand()*1.6),qty=rows.reduce((n,a)=>n+a.n,0)
+  let m=base+t+(key==='F'?0:rand()*1.6*(key==='C'?0:1)),qty=rows.reduce((n,a)=>n+a.n,0)
   if(!collect&&!qty)continue
   const r={key,id,time:m,title,store,temp:temp==null?null:Math.round((temp+rand()-.5)*10)/10,colour,qty,rows,collect,cartons:Math.ceil(qty/24)}
   trips.push(r)

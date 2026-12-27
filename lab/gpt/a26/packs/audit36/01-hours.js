@@ -11,6 +11,7 @@ const A=G.Audit36={on,flags,convert,events:[],jobs:[],plans:[],views:[],tests:[]
   let m=typeof t==='string'?convert(t):t
   if(!Number.isFinite(m)||m<0||m>=1680)return false
   if(m<240)m+=1440
+  if(reset&&G.Day33?.seek&&Math.abs(G.Day33.minute-m)>1e-7){G.Day33.seek(m);return true}
   minute=m
   if(reset&&on&&G.People6?.live){const key=G.People6.live.key;G.Life20.onFloor(key)}
   return true
@@ -21,9 +22,19 @@ const A=G.Audit36={on,flags,convert,events:[],jobs:[],plans:[],views:[],tests:[]
   const d=G.Day33?.minute,rate=Number(flags.get('clock36')||.12)
   const next=Number.isFinite(d)?d:minute+dt*(Number.isFinite(rate)?Math.max(0,rate):.12)
   minute=next>=1680?next-1440:next<240?next+1440:next
-  for(const cb of A.observers)cb(minute,dt)
+  if(dt>0)for(const cb of A.observers)cb(minute,dt)
  },
  hours(k,s){
+  const day=G.Day33,section=day?.data?.floors[k]
+  if(section?.shops.length&&!/^B[2-5]$/.test(k)){
+   const keys=day.shops[k]?[k]:section.shops
+   const rows=keys.flatMap(id=>day.shops[id]?.windows||[])
+   if(rows.length){
+    const start=Math.min(...rows.map(r=>r[0])),end=Math.max(...rows.map(r=>r[2]))
+    const sale=Math.max(...rows.map(r=>r[1]))
+    return [start,k==='B1'&&s?.food?Math.min(1170,sale):k==='11F'||k==='12F'?Math.min(end-30,sale):sale,end]
+   }
+  }
   const close=A.close?.(k)??1200
   const special=A.special?.(k,s);if(special)return special
   if(k==='B1')return [630,s?.food?1170:1200,1200]
@@ -34,14 +45,19 @@ const A=G.Audit36={on,flags,convert,events:[],jobs:[],plans:[],views:[],tests:[]
   return [630,close,close]
  },
  order(f,s){
+  const day=G.Day33,key=f.key==='16F'?'16'+s?.title:s?.title
+  if(day?.shops?.[key]&&day.shops[key].floor===f.key)
+   return day.shop(key,minute).order
   const [start,last]=A.hours(f.key,s)
   return minute>=start&&minute<last
  },
  entry(key,q){
   const f=q.F,h=A.hours(key),late=key==='16F'&&minute>=1320&&minute<1380
   if(on){
-   // 문 닫은 뒤 30분은 나가는 손님이 남아 있음(시각만큼 줄어든 수)
-   const out=minute>=h[2]&&minute<h[2]+24&&!late,closed=!(minute>=h[0]&&minute<h[2]||late||out)
+   // Only the night schedule is painted before opening. Preload the roster
+   // for the day without exposing it, even if the floor is parked until noon.
+   const waiting=!!G.Day33?.night36&&minute<630
+   const out=minute>=h[2]&&minute<h[2]+24&&!late,closed=!waiting&&!(minute>=h[0]&&minute<h[2]||late||out)
    if(closed)q.guests=0
    else if(out)q.guests=Math.round(q.guests*(h[2]+24-minute)/52)
    else if(minute>=h[2]-50)q.guests=Math.round(q.guests*(.5+.5*(h[2]-minute)/50))
@@ -51,8 +67,16 @@ const A=G.Audit36={on,flags,convert,events:[],jobs:[],plans:[],views:[],tests:[]
    else if(key==='B1'&&minute>=1170)q.guests=Math.max(6,Math.round(q.guests*(1200-minute)/45))
    if(f.upper?.performance&&key==='13F'){
     let o=f.upper.performance
-    o.begin=(1170-minute)/.12;o.end=(1290-minute)/.12;o.period=14400
-    o.live=minute>=1140&&minute<1290
+    const d=G.Day33,scale=d?.data?.seconds?d.data.seconds/1440:1/.12
+    const windows=d?.shops?.show?.windows||[[1140,1170,1290]]
+    // All times below are seconds since this floor was first opened. When a
+    // parked simulation catches up, both matinee and evening sessions survive.
+    const origin=waiting?630:minute
+    o.schedule37=windows.map(([entry,b,end])=>({entry:(entry-origin)*scale,begin:(b-origin)*scale,end:(end-origin)*scale}))
+    const live=o.schedule37.find(v=>v.entry<=0&&v.end>0)
+    const slot=live||o.schedule37.find(v=>v.entry>0)||o.schedule37.at(-1)
+    o.begin=slot.begin;o.end=slot.end;o.period=1440*scale
+    o.live=!!live
    }
    if(closed)f.closed36=true
    for(const fn of A.plans)fn(key,q)

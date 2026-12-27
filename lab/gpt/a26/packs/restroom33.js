@@ -109,7 +109,26 @@ function create(spec,opt={}){
   r.ok=!r.overlap&&(r.approach==='nav'||!!r.connector||!!opt.canUse?.(r))
   if(r.ok&&nav&&!opt.route&&nav.nearest(...(r.connector?.nodes[0]||r.line[0]),.64)<0)r.ok=false
  }
- const draw=opt.scene&&opt.T?visuals(opt.T,opt.scene,spec,rooms,doors,opt):null
+ // 37. Keep the egress & its approach empty. Neighbouring queues sometimes
+ // share a polyline. Give the closer entrance first choice, then skip occupied slots.
+ if(nav&&!opt.route){
+  const used=rooms.filter(r=>r.ok).flatMap(r=>[r.line[0],at(r.entry,.53,-.29)])
+  const slots=new Map(rooms.map(r=>[r,[r.line[0]]]))
+  for(let i=1;i<Math.max(...rooms.map(r=>r.line.length));i++)for(const r of rooms){
+   if(!r.ok||!r.line[i])continue
+   const p=r.line[i]
+   if(used.some(q=>dist(q,p)<.65)||!nav.free(...p,.265)||nav.nearest(...p,.7)<0)continue
+   slots.get(r).push(p);used.push(p)
+  }
+  for(const r of rooms)if(r.ok&&slots.get(r).length>=2){
+   r.line=slots.get(r);r.offset37=1
+   // Some public floor graphs contain the inside of a family room. Do
+   // not move the next family up while that interior is occupied.
+   r.gap37=r.type==='family'&&r.line.length>=3&&r.sinks.some(p=>
+    p[2]*r.entry[2]+p[3]*r.entry[3]>.9)&&nav.free(...at(r.entry,-.95),.26)?1:0
+  }
+ }
+ let draw=opt.scene&&opt.T?visuals(opt.T,opt.scene,spec,rooms,doors,opt):null
  function set(d,v){
   if(d.mode==='open')return
   if(d.locked&&v>0)return
@@ -133,8 +152,8 @@ function create(spec,opt={}){
   const snap=Object.fromEntries(save.map(k=>[k,a[k]]))
   let o=a.wc33={role,j,snap,begin:clock,home:P(a),path:null,hide:false,leg:'rest',yaw:a.a}
   a.state='wc33';a.goal=a.field=a.via=a.target=null;a.due=Infinity;a.pose=10;a.chair=a.exitChair=-1;a.blend=1;a.reach6=null
-  a.speed=role==='child'?1.66:j.kids.length?1.52:j.wheel?.9:max(.9,min(1.43,a.speed||1.2))
-  if(role==='child')a.master=j.a
+  a.speed=role==='child'?1.28:j.kids.length?1.13:j.wheel?.9:max(1.12,min(1.28,a.speed||1.24))
+  if(role==='child')a.master=null // The child has a body of its own, unlike a stroller marker.
   j.members.push(a);return o
  }
  function restore(j){
@@ -166,23 +185,37 @@ function create(spec,opt={}){
   if(event==='clean')a.clean33=true
  }
  function request(a,o={}){
-  if(!a||a.wc33||a.kid6||a.age29<18||a.party29?.child===a||a.ride6||a.f&&a.f!==f||a.hands7||a.touch7||a.sale7||a.tray||a.meal6||a.cart7||a.row7||a.reach6)return false
+  if(!a||a.o35||a.v36||a.errand36||a.moment17||a.dutyCall36&&a.state==="inspect36"||a.wc33||a.kid6||a.age29<18||a.party29?.child===a||a.ride6||a.f&&a.f!==f||a.hands7||a.touch7||a.sale7||a.tray||a.meal6||a.cart7||a.row7||a.reach6)return false
   const kids=[...new Set([...(o.kids||[]),...(a.fam6?.kids||[]),...(a.party29?.child?[a.party29.child]:[])])],party=a.party29?.list||[],wheel=o.wheel??!!(a.wheelchair||a.wheel33||a.wheel29),clean=!!o.clean
   if(kids.length&&kids.some(b=>!b||b===a||b.wc33||b.f!==a.f||dist(P(a),P(b))>2.25))return false
   const staff=!!(o.staff??(a.role&&a.role!=='guest')),nurse=!!o.nurse,change=!!o.change
   if((nurse||change)&&!kids.length&&!o.baby&&!a.pram6&&!a.fam6?.plan?.belt&&!staff)return false
   if(!clean&&staff&&!o.break&&!(a.break33>=clock)&&!['break','break33','rest'].includes(a.state))return false
-  let list=rooms.filter(r=>(r.ok||insideZone(r,a))&&(!o.room||o.room===r.id)&&!r.clean&&r.pending.size<r.line.length-1&&(clean?regular(r)&&!r.pending.size&&!r.queue.length&&!r.lane&&!r.owners.size:
+  let list=rooms.filter(r=>(r.ok||insideZone(r,a))&&(!o.room||o.room===r.id)&&!r.clean&&r.pending.size<Math.max(1,Math.min(4,r.line.length-1))&&(clean?regular(r)&&!r.pending.size&&!r.queue.length&&!r.lane&&!r.owners.size:
     (!r.staff||staff)&&(staff||!r.staff)&&(nurse?r.type==='nurse':wheel?r.accessible:kids.length||change?r.type==='family':r.type===(o.sex||sex(a)))))
   if(staff&&!clean&&list.some(r=>r.staff))list=list.filter(r=>r.staff)
+  if(nav&&!opt.route&&!o.room){
+   const origin=nav.nearest(a.x,a.y,.75)
+   list=list.filter(r=>{
+    if(insideZone(r,a))return true
+    const n=nav.nearest(...r.line[0],.85)
+    if(origin<0||n<0)return false
+    const walk=nav.flow(n)[origin]*.14
+    // Prefer callers on this side of the floor. Do not send someone to the
+    // far wing if the return trip + people in line will outlast closing.
+    const now=G.Day33?.minute
+    return walk<=(o.break?54:43)&&(!Number.isFinite(now)||now<630||now>=1200||
+      2*walk/1.28+45+r.pending.size*27<(1200-now)/2.4+118)
+   })
+  }
   if(!list.length)return false
-  list.sort((l,r)=>dist(P(a),l.entry)-dist(P(a),r.entry))
+  list.sort((l,r)=>dist(P(a),l.entry)-dist(P(a),r.entry)+16*(l.pending.size-r.pending.size))
   const r=list[0]
   if(staff&&!clean&&!r.staff&&!o.allowShared&&!opt.staffShared)return false
   if(nav&&!opt.route&&!insideZone(r,a)&&nav.nearest(a.x,a.y,.75)<0)return false
   let waiting=o.waiter||party.find(b=>b!==a&&!b.kid6&&!kids.includes(b)&&sex(b)==='M')||party.find(b=>b!==a&&!b.kid6&&!kids.includes(b))
   const extra=[...new Set([...party,...(o.group||[]),waiting].filter(b=>b&&b!==a&&!kids.includes(b)))]
-  if(extra.some(b=>b.wc33||b.f!==a.f||b.ride6||b.kid6||b.meal6||b.reach6||b.hands7||b.chair>=0)||waiting&&dist(P(a),P(waiting))>4)return false
+  if(extra.some(b=>b.o35||b.v36||b.errand36||b.moment17||b.wc33||b.f!==a.f||b.ride6||b.kid6||b.meal6||b.reach6||b.hands7||b.chair>=0)||waiting&&dist(P(a),P(waiting))>4)return false
   let long=!!(o.long??(rand()<(a.wcNeed33===2.1?.52:.245))),minutes=long?4+4*rand():1+rand()
   if(insideZone(r,a)&&extra.some(b=>!insideZone(r,b)))return false
   const j={local:!!insideZone(r,a),dt:.125,a,kids,waiter:waiting,extra,r,wheel,staff,clean,nurse,change,members:[],long,minutes,ask:o.ask??rand()<.18,phone:o.phone??rand()<.5,
@@ -209,8 +242,28 @@ function create(spec,opt={}){
   if(hypot(a.x-a.px,a.y-a.py)>.0001)return false
   let d=dist(P(a),p)
   if(d<.001){a.goal=null;return true}
-  const t=min(1,dt*speed/d),x=a.x+(p[0]-a.x)*t,z=a.y+(p[1]-a.y)*t
-  if(!inside&&nav&&nav.near(x,z,a,.48)&&!a.wc33.j.members.includes(nav.near(x,z,a,.48)))return false
+  const t=min(1,min(.16,dt*speed)/d),x=a.x+(p[0]-a.x)*t,z=a.y+(p[1]-a.y)*t
+  const v=a.wc33
+  if(nav&&!v.j.local&&!v.j.off){
+   // A hand-authored segment and a public waypoint share the same entrance.
+   // Test relative motion over the entire tick, including somebody already
+   // heading for the other side of the threshold.
+   const h=nav.bin(x,z),stamp=a.stamp
+   for(let k=h-90;k<=h+90;k+=90)for(let u=k-1;u<=k+1;u++){
+    for(const b of nav.bins[u]||[]){
+     if(b===a||b.master===a||b.wc33?.hide||v.hide)continue
+     const updated=b.stamp===stamp&&Number.isFinite(b.px)&&Number.isFinite(b.py),bx=updated?b.px:b.x,by=updated?b.py:b.y
+     const dx=a.x-bx,dy=a.y-by,du=x-b.x-dx,dv=z-b.y-dy
+     const t=cap(-(dx*du+dy*dv)/max(1e-10,du*du+dv*dv)),limit=b.ghost?.49:.523
+     if((dx+du*t)**2+(dy+dv*t)**2>=limit*limit)continue
+     // Allow an existing pair to separate, never to close the gap.
+     if(dx*du+dy*dv>=0&&(x-b.x)**2+(z-b.y)**2>dx*dx+dy*dy+1e-7)continue
+     v.yield37=true
+     return false
+    }
+   }
+   v.yield37=false
+  }
   face(a,angle(P(a),p),dt);a.goal=[p[0],p[1],a.a,-1];a.x=x;a.y=z
   if(nav&&!a.wc33.j.local&&!a.wc33.j.off)nav.insert(a)
   if(t===1){a.goal=null;return true}
@@ -221,12 +274,52 @@ function create(spec,opt={}){
   if(a.wc33.j.local||a.wc33.j.off&&a===a.wc33.j.a)return move(a,p,dt,a.speed,true)
   if(opt.route)return opt.route(a,p,dt)
   if(!nav)return move(a,p,dt,a.speed,false)
+  const home=p===a.wc33.home
   if(dist(P(a),p)<.015){a.goal=null;return true}
+  if(home&&a.wc33.return37)p=a.wc33.return37
+  if(home&&dist(P(a),p)<.34&&dist(P(a),a.wc33.home)<.92&&clock-a.wc33.j.t0>3&&nav.free(a.x,a.y,.26)&&nav.line(...P(a),...p,.19)){
+   a.goal=null;a.wc33.return37=P(a);return true
+  }
+  if(home&&a.blocked>2&&dist(P(a),p)<2.65&&nav.near(...p,a,.55)){
+   // A shopper can take a vacated spot during a visit. Pick a genuinely free
+   // position next to it, then walk the remaining distance through normal routing.
+   let best=Infinity,to=null
+   for(let i=0;i<32;i++){
+    let d=i<16?.62:.91,theta=i*PI/8,q=[a.wc33.home[0]+d*cos(theta),a.wc33.home[1]+d*sin(theta)]
+    if(!nav.free(...q,.27)||nav.near(...q,a,.56)||!nav.line(...a.wc33.home,...q,.24)||nav.nearest(...q,.55)<0)continue
+    let v=dist(P(a),q)+d;if(v<best){best=v;to=q}
+   }
+   if(to){a.wc33.return37=p=to;count('adjacentHome')}
+  }
   let o=a.wc33
   if(o.dest!==p||!a.goal){
    const node=nav.nearest(p[0],p[1],.85)
    if(node<0)return false
    o.dest=p;a.goal=[p[0],p[1],angle(P(a),p),-1];a.goal.node=node;a.via=a.field=null;a.blocked=a.frozen=a.tryAt=0;a.best=Infinity
+  }
+  // At the boundary between a private door path and the public graph,
+  // a pedestrian can already be within the route solver's preferred buffer.
+  // Step outward. A moving group may take several steps to clear.
+  // Check the full segment. Never move closer to an overlapping party.
+  if(home&&a.wc33.j.left&&a.frozen>1.5&&a.blocked>1.5&&nav.near(a.x,a.y,a,.538)){
+   const r=Math.min(.138,dt*a.speed),x=a.x,y=a.y
+   let best=-Infinity,to=null
+   for(let i=0;i<32;i++){
+    const t=i*Math.PI/16,dx=r*Math.cos(t),dy=r*Math.sin(t),u=x+dx,v=y+dy
+    if(!nav.free(u,v,.265)||!nav.line(x,y,u,v,.265))continue
+    let gain=0
+    if(all.some(b=>{
+     if(b===a||b.master===a||b.f!==a.f)return false
+     const X=x-b.x,Y=y-b.y,w=X*dx+Y*dy
+     if(X*X+Y*Y<.538*.538){gain+=w;return w<0}
+     const t=Math.max(0,Math.min(1,-w/(r*r)))
+     return (X+t*dx)**2+(Y+t*dy)**2<.52*.52
+    }))continue
+    const score=(nav.near(u,v,a,.54)?-4:0)+gain*5-hypot(u-p[0],v-p[1])
+    if(score>best){best=score;to=[u,v]}
+   }
+   if(to){face(a,angle([x,y],to),dt);a.x=to[0];a.y=to[1];nav.insert(a)
+    if(!nav.near(a.x,a.y,a,.54))a.blocked=a.frozen=0;a.tryAt=0;a.best=Infinity;a.via=null;count('exitStep');return false}
   }
   if(f.route.move(a)){a.goal=null;return true}
   return false
@@ -240,7 +333,80 @@ function create(spec,opt={}){
   }
  }
  function* follow(j,pts,name='inside',actor=j.a){
-  emit(j,name);for(const p of pts){while(!move(actor,p,j.dt,min(actor.speed,1.13)))yield;yield}
+  emit(j,name)
+  for(const p of pts){
+   // If somebody is already at the threshold, start choosing a side
+   // inside the door, before taking the step to its midpoint.
+   if(name==='exit'&&p===pts.at(-2)&&nav&&!opt.route&&!j.local&&pts.at(-1)===j.r.line[0]&&
+    dist(p,j.r.entry)<.03&&dist(P(actor),p)<.8&&nav.near(...p,actor,.57)&&nav.free(actor.x,actor.y,.26))continue
+   if(name==='exit'&&nav&&!opt.route&&!j.local&&p===j.r.line[0]){
+    // Where a private path meets the public graph, never advance onto
+    // an occupied exit point. Pick the first usable line through this
+    // opening, rechecking the sweep whenever the traffic changes.
+    const e=j.r.entry,half=Math.max(.04,e[4]/2-.27)
+    let to=p
+    for(;;){
+     const x=actor.x,y=actor.y
+     const clear=q=>{
+      const dx=q[0]-x,dy=q[1]-y,d=Math.max(.000001,dx*dx+dy*dy)
+      if(!nav.free(...q,.265)||nav.nearest(...q,.85)<0||nav.near(...q,actor,.548))return false
+      for(const b of all){
+       if(b.f!==actor.f||b.master===actor||j.members.includes(b)||b.wc33?.hide)continue
+       const u=x-b.x,v=y-b.y
+       if(Math.abs(u)>2.5||Math.abs(v)>2.5)continue
+       const s=u*dx+v*dy
+       if(s>=0)continue
+       const t=Math.min(1,-s/d)
+       if((u+t*dx)**2+(v+t*dy)**2<.52*.52)return false
+      }
+      return true
+     }
+     if(!clear(to)){
+      let q=null
+      for(const off of [half,-half,0,half*.5,-half*.5]){
+       for(const z of [.65,.84,.52,1.09]){
+        const v=at(e,z,off)
+        if(!clear(v)||!nav.line(x,y,...v,.261))continue
+        q=v;break
+       }
+       if(q)break
+      }
+      if(!q){
+       // Narrow exit with a pedestrian standing across its centre.
+       // A bounded search is used only after straight exits fail.
+       // One real step per tick. Moving traffic invalidates the plan.
+       const near=all.filter(b=>b.f===actor.f&&b.master!==actor&&!j.members.includes(b)&&!b.wc33?.hide&&dist(P(b),e)<2.65)
+       const h=.102,seen=new Set([0]),queue=[[0,0,null]]
+       let first=null
+       for(let l=0;l<queue.length&&l<520&&!first;l++){
+        const [i,k,start]=queue[l],u=x+h*i,v=y+h*k
+        for(const [di,dk] of [[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){
+         const ii=i+di,kk=k+dk,code=ii*100+kk
+         if(seen.has(code))continue
+         const X=x+h*ii,Y=y+h*kk,L=(X-e[0])*e[2]+(Y-e[1])*e[3],side=(X-e[0])*e[3]-(Y-e[1])*e[2]
+         if(L<-.66||L>1.34||Math.abs(side)>half+.73||!nav.line(u,v,X,Y,.265))continue
+         if(near.some(b=>{
+          const dx=u-b.x,dy=v-b.y,t=dx*di+dy*dk
+          return t<0&&((dx+di*h)**2+(dy+dk*h)**2<.54*.54||dx*dx+dy*dy<.525*.525)
+         }))continue
+         seen.add(code)
+         const step=start||[X,Y]
+         if(L>=.68&&nav.nearest(X,Y,.74)>=0&&!nav.near(X,Y,actor,.55)){first=step;break}
+         queue.push([ii,kk,step])
+        }
+       }
+       if(first){move(actor,first,j.dt,min(actor.speed,1.13));count('doorBypassStep')}
+       else if(clock-j.t0>2&&!actor.wc33.yield37){actor.wc33.yield37=true;count('askExitSpace')}
+       yield;continue
+      }
+      to=q;count('yieldExit')
+     }
+     if(move(actor,to,j.dt,min(actor.speed,1.13))){actor.wc33.yield37=false;break}
+     yield
+    }
+   }else while(!move(actor,p,j.dt,min(actor.speed,1.13)))yield
+   yield
+  }
  }
  function* across(j,d,pts,name){
   if(!passable(d)){count('blockedCrossing');while(!passable(d)){set(d,1);yield}}
@@ -278,14 +444,27 @@ function create(spec,opt={}){
   r.queue.push(j);emit(j,'queue')
   let arrived=0
   for(;;){
-   let i=r.queue.indexOf(j),p=r.line[i]
+   // Keep a family-sized space until the preceding group, including its
+   // last child, has cleared the entrance. The public route solver may
+   // otherwise try to reach the first queue cell through the private room.
+   const margin=r.gap37&&(r.owners.size||r.lane)?1:0
+   let i=r.queue.indexOf(j),p=r.line[i+(r.offset37||0)+margin]
+   if(!p){yield;continue}
    if(seek(a,p,j.dt)){
     face(a,aim(r.entry),j.dt)
     if(!arrived)arrived=clock
     const choice=available(j)
-    if(i===0&&choice&&!r.lane&&clock-arrived>(r.type==='F'?1.55:.52)){
+    if(i===0&&choice&&!r.lane&&(!r.offset37||!nav.near(...r.line[0],a,.6))&&clock-arrived>(r.type==='F'?1.55:.52)){
      r.queue.shift();r.lane=j;[j.kind,j.idx]=choice
-     r.owners.set(j.kind+j.idx,j);return
+     r.owners.set(j.kind+j.idx,j)
+     if(r.offset37){
+      emit(j,'approachDoor')
+      // Both queue slots belong to the public mesh. A newly arrived party
+      // may now be standing between them. Use the ordinary route solver.
+      while(!seek(a,r.line[0],j.dt))yield
+      yield
+     }
+     return
     }
    }
    yield
@@ -301,8 +480,18 @@ function create(spec,opt={}){
    yield* wait(j,'ask',1.6,angle(P(a),guide?P(guide):r.entry));a.pose=10}
   emit(j,j.kids.length?'hurry':'walk')
   if(j.links)yield* connector(j,false)
-  const dest=r.line[min(r.line.length-1,1+r.queue.length)]
-  while(!seek(a,dest,j.dt))yield
+  if(r.offset37&&!j.clean){
+   // Join in order of physical approach. Do not target a slot already filled by
+   // somebody who arrived while this visitor was walking from the other wing.
+   while(dist(P(a),r.line[0])>3.6){
+    const dest=r.line[min(r.line.length-1,1+r.queue.length)]
+    if(seek(a,dest,j.dt))break
+    yield
+   }
+  }else{
+   const dest=r.line[min(r.line.length-1,1+r.queue.length)]
+   while(!seek(a,dest,j.dt))yield
+  }
   if(j.pram){
    j.pram33.park=true;opt.pram?.(j,'park')
    yield* wait(j,'park',1.1,aim(r.entry))
@@ -326,7 +515,7 @@ function create(spec,opt={}){
   if(r.booths){
    yield* across(j,g,[at(g.p),at(g.p,.58)],'exitBooth');yield* swing(j,g,0,'shutExit')
    yield* follow(j,[[332.69,-22.5],[331.83,-19.45],at(e,-1.88),at(e),r.line[0]],'exit')
-  }else yield* across(j,g,[at(e),at(e,.53,-.29)],'exit')
+  }else yield* across(j,g,r.offset37?[at(e),r.line[0]]:[at(e),at(e,.53,-.29)],'exit')
   g.refs.delete(j);if(!g.refs.size)yield* swing(j,g,0,'shutExit')
   if(j.kids.length){j.trace=[P(j.a)];for(let k of j.kids)k.wc33.placed=false}
   r.lane=null
@@ -337,7 +526,21 @@ function create(spec,opt={}){
   yield* follow(j,path.slice(1),'toFixture')
   if(isU){
    yield* wait(j,'turnBack',.74,aim(p))
-   j.backOnly=true;r.lane=null
+   // If the standing place shares an aisle with an approach, a second
+   // visitor could take that aisle and wait for the first to relinquish it.
+   // Hold the lane over the short use only for these routes (stalls keep
+   // releasing it once closed). Never let both visitors wait on each other.
+   const crosses=way=>{
+    if(!way||way===path)return false
+    for(let n=1;n<way.length;n++){
+     const [x,y]=way[n-1],dx=way[n][0]-x,dy=way[n][1]-y
+     const t=cap(((a.x-x)*dx+(a.y-y)*dy)/max(1e-9,dx*dx+dy*dy))
+     if(hypot(a.x-x-dx*t,a.y-y-dy*t)<.56)return true
+    }
+    return false
+   }
+   j.backOnly=true
+   if(!['urinals','stalls','sinks','dryers'].some(k=>r.paths[k]?.some(crosses)))r.lane=null
    yield* wait(j,'urinal',j.duration,aim(p))
    yield* wait(j,'flush',.65,aim(p));yield* lane(j);j.backOnly=false
   }else{
@@ -391,11 +594,32 @@ function create(spec,opt={}){
  function* privateVisit(j){
   const {r,gate:g,a}=j,p=g.p
   // Keep the family together until every child has cleared the closing edge.
-  const inside=at(p,-(j.wheel?1.03:.88))
+  // Leave a clear entrance for the trailing child. A parent at .88 m
+  // blocked the segment from the threshold to either child's standing spot.
+  const together=j.kids.length&&r.type==='family'
+  const inside=at(p,-(together?1.57:j.wheel?1.03:.88))
   yield* follow(j,[inside],'familyIn')
-  for(let [i,k] of j.kids.entries()){
-   const spot=at(p,-1.09,(i%2?-1:1)*(.5+.05*Math.floor(i/2)))
+  // Siblings may reach the opening in the opposite order. Process
+  // whichever is at the door first, retaining each child's assigned side.
+  const order=[...j.kids.entries()]
+  if(together&&order.length>1){
+   const lead=at(p,.40)
+   order.sort((a,b)=>dist(P(a[1]),lead)-dist(P(b[1]),lead))
+  }
+  for(let [i,k] of order){
+   const side=(i%2?-1:1)
+   const spot=together?at(p,-.965,side*.35):at(p,-1.09,side*(.5+.05*Math.floor(i/2)))
    if((k.x-p[0])*p[2]+(k.y-p[1])*p[3]>-.18){
+    // A child joining from the side must clear the outer jamb before
+    // crossing the threshold. Test the inwards segment at body clearance.
+    const front=(k.x-p[0])*p[2]+(k.y-p[1])*p[3],sideways=abs((k.x-p[0])*p[3]-(k.y-p[1])*p[2])
+    const clear=max(.04,p[4]*.5-.25)
+    if(together&&front>.25&&sideways*.60>clear*(front+.35)){
+     const align=at(p,.54)
+     if(nav&&!opt.route&&!j.local&&!j.off&&dist(P(k),align)>1.45&&nav.nearest(...align,.75)>=0&&nav.free(...align,.26)){
+      while(!seek(k,align,j.dt))yield
+     }else while(!move(k,align,j.dt,1.13))yield
+    }
     while(!move(k,at(p,-.35),j.dt,1.13))yield
    }
    while(!move(k,spot,j.dt,1.22))yield
@@ -417,17 +641,30 @@ function create(spec,opt={}){
   yield* swing(j,g,1,'familyOpen')
   a.a=aim(p)+PI;for(let b of j.kids)b.a=a.a
   hide(j,false)
-  for(let k of j.kids)k.wc33.placed=false
+  // Keep siblings at their assigned places until the sink is clear.
+  // Their ordinary follow trail can cut across the way back to the door.
+  for(let k of j.kids)k.wc33.placed=true
   // A short hand-washing lesson at the open threshold takes place only after use.
   if(j.kids.length&&r.sinks[0]&&!j.nurse&&!j.change){
-   const sink=j.sink,child=j.kids[0],pos=at(sink,max(.37,sink[5]*.5+.14))
+   const sink=j.sink,pos=at(sink,max(.39,sink[5]*.5+.18))
+   const child=j.kids.reduce((u,b)=>dist(P(u),pos)<=dist(P(b),pos)?u:b)
    j.lesson=child;child.wc33.placed=true
    const sign=(a.x-pos[0])*sink[3]-(a.y-pos[1])*sink[2]>0?1:-1
-   const post=at(sink,max(.37,sink[5]*.5+.14)+.45,sign*.47)
+   let post=at(sink,max(.39,sink[5]*.5+.18)+.45,sign*.47)
    const inBounds=([x,z])=>x>r.bounds[0]+.21&&x<r.bounds[2]-.21&&z>r.bounds[1]+.21&&z<r.bounds[3]-.21
+   // If the default supervising position stays directly on the child's
+   // approach, the adult moves beside the basin, away from the sibling.
+   if(dist(P(a),post)<.26){
+    const aside=at(sink,max(.39,sink[5]*.5+.18)+.2,sign*.88)
+    if(inBounds(aside)&&!j.kids.some(k=>k!==child&&dist(P(k),aside)<.58))post=aside
+   }
    const here=P(a),withParent=inBounds(post)&&dist(post,here)<2.45
+   const reverse=[]
    emit(j,'toStep')
-   for(;;){const b0=move(child,pos,j.dt,1.19),b1=!withParent||move(a,post,j.dt,1.13)
+   for(;;){
+    const pair=[P(a),P(child)]
+    const b0=move(child,pos,j.dt,1.19),b1=!withParent||move(a,post,j.dt,1.13)
+    if(dist(pair[0],P(a))>.0001||dist(pair[1],P(child))>.0001)reverse.push(pair)
     if(b0&&b1)break
     yield
    }
@@ -436,11 +673,20 @@ function create(spec,opt={}){
    yield* wait(j,'stepUp',.72,null,u=>{child.lift6=(child.wc33.snap.lift6||0)+.17*ease(u)})
    yield* wait(j,'childWash',2.85)
    yield* wait(j,'stepDown',.72,null,u=>{child.lift6=(child.wc33.snap.lift6||0)+.17*(1-ease(u))})
-   j.lesson=null;child.wc33.placed=false
-   if(withParent)yield* follow(j,[here],'backToDoor')
+   j.lesson=null
+   // Retrace each short, previously clear segment in reverse order.
+   emit(j,'backToDoor')
+   for(const [u,v] of reverse.reverse()){
+    for(;;){
+     const okA=!withParent||move(a,u,j.dt,1.13),okB=move(child,v,j.dt,1.19)
+     if(okA&&okB)break
+     yield
+    }
+    yield
+   }
   }
   for(let k of j.kids){k.wc33.placed=true
-   yield* follow(j,[at(p,-.28),at(p,.5),at(p,.87,j.kids.indexOf(k)%2?.57:-.57)],'familyOut',k)}
+   yield* follow(j,[at(p,-.28),at(p,.5),at(p,.56,j.kids.indexOf(k)%2?.68:-.68)],'familyOut',k)}
   yield* follow(j,[at(p,-.42)],'returnDoor')
   r.owners.delete('private0')
  }
@@ -478,7 +724,16 @@ function create(spec,opt={}){
    else yield* privateVisit(j)
    yield* exit(j)
   }
-  if(j.pram){yield* follow(j,[at([...j.pram33.p,sin(j.pram33.a),cos(j.pram33.a)],-.75)],'pramBack');yield* wait(j,'unpark',.95);j.pram33.park=false;opt.pram?.(j,'resume')}
+  if(j.pram){
+   const handle=at([...j.pram33.p,sin(j.pram33.a),cos(j.pram33.a)],-.75)
+   if(nav&&!opt.route&&!j.local&&!j.off&&nav.nearest(...handle,.85)>=0){
+    emit(j,'pramBack')
+    // The pram is in the public aisle. Leave the private path at the
+    // doorway and let the children yield to a parent returning to it.
+    while(!seek(a,handle,j.dt))yield
+   }else yield* follow(j,[handle],'pramBack')
+   yield* wait(j,'unpark',.95);j.pram33.park=false;opt.pram?.(j,'resume')
+  }
   if(j.waiter){emit(j,'rejoin');while(dist(P(j.waiter),P(a))>1.32&&clock-j.t0<3)yield}
   r.pending.delete(j);j.left=true
   for(const k of j.kids)k.wc33.placed=false
@@ -486,9 +741,84 @@ function create(spec,opt={}){
   emit(j,'return')
   while(!seek(a,a.wc33.home,j.dt))yield
   emit(j,'arrive')
-  while(j.members.some(b=>b!==a&&dist(P(b),b.wc33.home)>.06))yield
+  while(j.members.some(b=>b!==a&&dist(P(b),b.wc33.return37||b.wc33.home)>.06))yield
   yield* wait(j,'resume',.62,a.wc33.snap.a)
   r.used++;count('complete');restore(j)
+ }
+ // The waiting companion never owns a place in the toilet queue, even
+ // where a neighbouring doorway leaves only one usable line position.
+ const queueSpace37=rooms.filter(r=>r.ok).flatMap(r=>[...r.line,at(r.entry,.53,-.29)])
+ function companion37(j,b){
+  if(!nav||!j.r.offset37)return j.r.line.at(-1)
+  if(j.stop37)return j.stop37
+  const door=j.r.line[0],tail=j.r.line.at(-1),from=P(b)
+  let best=Infinity,spot=null
+  const node=nav.nearest(...from,.85)
+  if(node>=0){
+   const costs=nav.flow(node)
+   for(let i=0;i<48;i++){
+    const t=PI*(i%16)/8,d=1.1+.52*Math.floor(i/16),q=[tail[0]+d*cos(t),tail[1]+d*sin(t)]
+    if(dist(q,door)<1.45||queueSpace37.some(v=>dist(v,q)<.88))continue
+    if(!nav.free(...q,.31)||nav.near(...q,b,.67)||!nav.line(...tail,...q,.26))continue
+    if([...jobs].some(x=>x!==j&&x.stop37&&dist(x.stop37,q)<.85))continue
+    const to=nav.nearest(...q,.55)
+    if(to<0||!Number.isFinite(costs[to])||costs[to]>500)continue
+    const score=dist(q,door)+costs[to]*.038
+    if(score<best){best=score;spot=q}
+   }
+  }
+  // If there is no safe alcove, stay with the rest of the party.
+  if(spot)count('companionBay')
+  return j.stop37=spot||from
+ }
+ function holdChild37(j,a,b,i,t){
+  const yaw=a.a,dir=i%2?-1:1,d=.68+.16*i
+  let x=a.x+cos(yaw)*dir*d,z=a.y-sin(yaw)*dir*d
+  if(!nav.free(x,z,.268)||!nav.line(a.x,a.y,x,z,.26)||dist(P(a),P(b))>1.8){
+    let n=t.length-1
+    while(n&&dist(t[n],P(a))<.9+i*.68)n--
+    x=t[n][0];z=t[n][1]
+  }
+  const D=hypot(b.x-x,b.y-z)
+  if(D>.07){
+   if(D>1.45&&nav.nearest(x,z,.65)>=0){seek(b,[x,z],j.dt);return true}
+   const aim=angle(P(b),[x,z]),r=min(D,.154)
+   for(const off of [0,.48,-.48,1,-1,1.57,-1.57,2.2,-2.2]){
+    const q=[b.x+sin(aim+off)*r,b.y+cos(aim+off)*r]
+    if(!nav.free(...q,.266)||!nav.line(...P(b),...q,.26))continue
+    move(b,q,j.dt)
+    if(dist(P(b),[b.px,b.py])>.001)break
+   }
+  }
+  b.goal=null;return true
+ }
+ // A parent can oscillate between two consecutive nav cells with a
+ // child on each side. When progress stalls, give the children room on
+ // the sides and leave a clear strip in the direction of the next cell.
+ function yieldChild(j,a,b,i,k){
+  if(!a.goal||dist(P(a),P(b))>1.65)return false
+  if(a.blocked>1.25)k.yieldUntil=clock+1.5
+  if(!(clock<k.yieldUntil))return false
+  const dx=a.goal[0]-a.x,dz=a.goal[1]-a.y,r=hypot(dx,dz)
+  if(r<.35)return false
+  const f=dx/r,g=dz/r,h=min(.142,b.speed*j.dt)
+  const score=(x,z)=>{
+   const u=x-a.x,v=z-a.y,s=u*f+v*g,l=u*g-v*f
+   return abs(l)*.38-min(.7,max(-.2,s))*.85-abs(hypot(u,v)-1.04)+.07*(i%2?1:-1)*l
+  }
+  const here=score(b.x,b.y),candidates=[]
+  for(let n=0;n<16;n++){
+   const t=PI*n/8,x=b.x+h*sin(t),z=b.y+h*cos(t),gain=score(x,z)-here
+   if(gain<.005||!nav.line(b.x,b.y,x,z,.266)||!nav.free(x,z,.266))continue
+   candidates.push({at:[x,z],gain})
+  }
+  const start=P(b)
+  for(const v of candidates.sort((a,b)=>b.gain-a.gain)){
+   move(b,v.at,j.dt)
+   if(dist(start,P(b))>.001)break
+  }
+  b.goal=null
+  return true
  }
  function group(j){
   const a=j.a,p=P(a),o=a.wc33
@@ -497,7 +827,22 @@ function create(spec,opt={}){
   if(dist(t.at(-1),p)>.075){t.push(p);if(t.length>55)t.shift()}
   for(const [i,b]of j.kids.entries()){
    let k=b.wc33;if(!k||k.placed||k.hide||j.phase==='familyIn'||j.phase==='familyOut'||j.phase==='returnDoor'||j.phase==='familyClose')continue
-   if(j.phase==='arrive'||j.phase==='resume'){move(b,k.home,j.dt,b.speed);continue}
+   if(j.phase==='arrive'||j.phase==='resume'){
+    // A reserved alternative is a destination, not proof of arrival.
+    if(!k.return37||dist(P(b),k.return37)>.06)seek(b,k.home,j.dt)
+    continue
+   }
+   if(nav&&!j.local&&!j.off&&['tell','ask','hurry','walk','queue','return','rejoin','park','pramBack','unpark'].includes(j.phase)){
+    // Keep the child's normal path and clearance on the public floor.
+    // The guide path inside the room starts only on reaching the door.
+    if(yieldChild(j,a,b,i,k))continue
+    if(a.fam6&&a.fam6.lead===a&&f.family6?.follow37&&a.fam6.kids.includes(b)){
+     if(!i)a.fam6.trail=t
+     f.family6.follow37(a.fam6,a.fam6.kids.indexOf(b))
+     continue
+    }
+    if(holdChild37(j,a,b,i,t))continue
+   }
    let wanted=.53+.46*i,q=t.at(-1)
    for(let n=t.length-2;n>=0;n--){if((wanted-=dist(q,t[n]))<=0){q=t[n];break}q=t[n]}
    if(t.length>3&&dist(P(b),q)>.035)move(b,q,j.dt,b.speed);else{b.goal=null;face(b,a.a,j.dt)}
@@ -508,13 +853,27 @@ function create(spec,opt={}){
    if(j.left){seek(b,k.home,j.dt);continue}
    if(b===j.waiter){
     if(j.phase==='tell'){face(b,angle(P(b),p),j.dt);continue}
-    const q=j.links?j.r.connector.nodes[0]:j.r.line.at(-1)
+    const q=j.links?j.r.connector.nodes[0]:companion37(j,b)
     if(seek(b,q,j.dt)){face(b,angle(P(b),j.r.entry),j.dt);k.wait=j.phone?'phone':'bag'}
-   }else{face(b,angle(P(b),p),j.dt);b.goal=null}
+   }else{
+    // A public spawn can lie in the bounds of a different washroom.
+    // Its washbasin or route to the cubicle is never a waiting bay.
+    if(!k.bayChecked37&&nav&&!opt.route&&!j.local&&!j.off){
+     k.bayChecked37=true
+     const room=rooms.find(r=>r.ok&&b.x>r.bounds[0]&&b.x<r.bounds[2]&&b.y>r.bounds[1]&&b.y<r.bounds[3])
+     if(room){
+      const q=companion37({r:room},b)
+      if(dist(q,P(b))>.3)k.bay37=q
+     }
+    }
+    if(k.bay37&&!seek(b,k.bay37,j.dt))continue
+    face(b,angle(P(b),p),j.dt);b.goal=null
+   }
   }
  }
  function auto(){
   if(!opt.auto||!f||clock<next||f.home36)return
+  if(G.Day33?.state&&!G.Day33.state().retail)return
   next=clock+4+rand()*5
   let pool=[],total=0,busy=0,here=0
   for(const a of all)if(a.f===f){here++;if(a.wc33)busy++}
@@ -577,7 +936,8 @@ function create(spec,opt={}){
   if(spec.floor==='6F')doorList.clear()
   draw?.dispose();if(API.current===api)API.current=null
  }
- const api={access,rooms,jobs,doors,request,notify,tick,frame,visible,dispose,get clock(){return clock},
+ const api={access,rooms,jobs,doors,request,notify,tick,frame,visible,dispose,
+  hide36(){draw?.dispose();draw=null;opt.scene=null},show36(scene){opt.scene=scene;draw=visuals(opt.T,scene,spec,rooms,doors,opt)},get clock(){return clock},
   report:()=>({floor:spec.floor,clock,events:[...events],counts:{...counter},active:[...jobs].map(j=>[j.a.id,j.r.id,j.phase,+(clock-j.t0).toFixed(1)])}),
   pose(batch,actors,t){for(let i=0;i<actors.length;i++){let a=actors[i];if(a.wc33&&!a.wc33.hide){a.wc33.row=i;pose33(a,batch,t,spec.ground,counter,opt)}}}}
  return api
@@ -1036,7 +1396,7 @@ function parkingView(key,T,scene,cam){
   }
   run.jobs.add(job)
  }
- return {take,run,config:{url:new URL('../restroom33.js?v=33.18',bases).href,spec},
+ return {take,run,config:{url:new URL('../restroom33.js?v='+(G.packV26?.('restroom33.js')||'37'),bases).href,spec},
   visible:a=>run.visible(a,cam)&&(!a.wc33||a.wc33.j.kids.length===a.wc33.j.expected),
   render(batch,L,t){run.frame(t);run.pose(batch,L,t)},
   dispose(){take(null);run.dispose()}}
@@ -1048,13 +1408,15 @@ function parkGate33(d){
 function attach(key,sim,T,scene,batch,bodies,opt={}){
  const spec=data.get(key);if(!spec||!sim.frames[key]||spec.rooms.every(r=>r.approach==='parking'))return null
  let f=sim.frames[key]
- if(f.rr33)return f.rr33
- const api=create(spec,{auto:true,frame:f,active:sim.active,scene,T,bodies,...opt})
+ const id36=G.Identity36?.current /* identity36 */
+ if(f.rr33&&!id36)return f.rr33
+ if(f.rr33)f.rr33.show36(scene)
+ const api=f.rr33||create(spec,{auto:true,frame:f,active:sim.active,scene,T,bodies,...opt})
  f.rr33=API.current=api
  const before=sim.advance.bind(sim),update=batch.update.bind(batch),dispose=batch.dispose?.bind(batch)
  sim.advance=function(...args){before(...args);api.frame(sim.clock)}
  batch.update=function(ordered,...args){const report=update(ordered,...args);api.pose(batch,ordered,sim.clock);return report}
- batch.dispose=function(){api.dispose();delete f.rr33;return dispose?.()}
+ batch.dispose=function(){sim.advance=before;if(id36)api.hide36();else{api.dispose();delete f.rr33}return dispose?.()}
  return api
 }
 function replace(k,x,y){

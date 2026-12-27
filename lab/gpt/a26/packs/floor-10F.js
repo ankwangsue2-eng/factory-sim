@@ -3949,7 +3949,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    // Orthographic views above the object cannot see the outward facing underside.
    g.setDrawRange(0,omitBottom?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);cut26.setX(j,o.fvw||0);old[j]=o;o.last=j;changed=true}j++}
+   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,globalThis.Audit37?.face(o)||o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);cut26.setX(j,o.fvw||0);old[j]=o;o.last=j;changed=true}j++}
    if(changed){cut26.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
    m.count=j;m.visible=j>0;return j*(omitBottom?6:12)
   });

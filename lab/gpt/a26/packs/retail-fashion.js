@@ -745,15 +745,11 @@ window.createFashion19=function(C,env){
   const id=(insideCore199?'cinema/':'')+p.join(',')+camera.near+':'+camera.right+':'+camera.zoom
   if(id===previous)return
   previous=id
-  const span=p[5],near=span<9,mid=span<34
+  const span=p[5],near=true,mid=false
   frustum.setFromProjectionMatrix(proj.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
   focus.set(p[0]-260,p[1],p[2]-18)
   camera.getWorldDirection(eye).negate()
-  const ease=t=>{const x=max(0,min(1,t));return x*x*(3-2*x)}
-  // a24 확대·축소 일관: 바뀌는 거리 한 벌(정밀→중간 7.85~9 m, 중간→사진상자 12~16 m), 모든 층 같은 거리, 모두 겹쳐 서서히.
-  const a=ease((span-7.85)/1.15),z=ease((span-12)/4)
-  transition197.s0.value=1-a;transition197.s1.value=a<1?-a:1-z;transition197.s3.value=-z
-  if(z>0)bake197()
+  transition197.s0.value=1;transition197.s1.value=transition197.s3.value=0
   frame24++
   const bins=new Map(),stock=[]
   function stamp197(it,name,L,kind){
@@ -762,9 +758,8 @@ window.createFashion19=function(C,env){
    if(!bin){bin={name,L,kind,parts:[]};bins.set(k,bin)}
    bin.parts.push(it)
   }
-  const rooms197={},uu=report.focus197=[];let closeBudget20=env.retail20?67000:Infinity
-  const pool20=env.retail20&&span<15?groups.slice().sort((a,b)=>a.s.center.distanceToSquared(focus)-b.s.center.distanceToSquared(focus)):groups
-  for(const g of pool20){
+  const rooms197={},uu=report.focus197=[]
+  for(const g of groups){
    if(insideCore199||!frustum.intersectsSphere(g.s))continue
    // a24: 먼 대역 모양(far199: 유리·테·조명 없음, 상품 줄임, 마네킹 덩어리)으로 통째 바꾸지 않음.
    // 같은 집기·같은 상품 개수를 그대로 두고, 멀어지면 아주 작은 장식만 뺌(유리·상품·마네킹은 유지).
@@ -777,14 +772,7 @@ window.createFashion19=function(C,env){
      stock.push(i);count++
      continue
     }
-    if(i.lim===0&&span>15&&i.kind!=='glass')continue
-    if(span>15&&i.minor&&i.kind!=='glass'&&i.kind!=='light')continue
-    if(span>24&&i.small&&i.kind!=='glass')continue
-    if(span>50&&i.part&&i.kind!=='glass')continue
-    if(i.kind==='label'&&i.lim===1&&span>26)continue
-    if(i.kind!=='label'&&i.lim===1&&span>34&&i.minor)continue
-    const name=i.name,L=name==='box'||name==='panel'?0:near?0:1
-    const kind=span>20&&i.kind==='metal'&&name==='box'?'paint':i.kind
+    const name=i.name,L=0,kind=i.kind
     stamp197(i,name,L,kind)
    }
    if(count){
@@ -792,48 +780,7 @@ window.createFashion19=function(C,env){
     uu.push([g.rec.shop,g.rec.x,g.rec.y,count])
    }
   }
-  // Reserve detail first for visible colour samples, never by discarding
-  // a whole fixture. The fallback changes only topology, not stock.
-  let remaining=f===1?78000:env.retail20?86000:111000
-  const triangles=(name,L)=>{
-   const g=shape(name,L)
-   return (g.index?g.index.count:g.attributes.position.count)/3
-  }
-  if(a<1){
-   for(const bin of bins.values())remaining-=triangles(bin.name,bin.L)*bin.parts.length
-   for(const it of stock)remaining-=it.name==='box'?12:triangles(it.name,1)
-  }
-  let limited=0,mid24=env.retail20?70000:1e9
-  const heavy=stock.length>130
-  if(heavy)stock.sort((l,r)=>l.bounds.center.distanceToSquared(focus)-r.bounds.center.distanceToSquared(focus))
-  for(const it of stock){
-   const name=it.name
-   if(name==='box'){stamp197(it,'box',0,'paint');continue}
-   if(z<1){const m1=triangles(name,1);if(mid24<m1){if(!stockTex197)bake197();if(it.imprint){stamp197(it.imprint,'stock197',0,'s4');limited++;continue}};mid24-=m1}
-   if(a<1){
-    const tr=triangles(name,0),delta=tr-(a===0?triangles(name,1):0)
-    if(remaining<delta){stamp197(it,name,1,'paint');limited++;continue}
-    remaining-=delta;stamp197(it,name,0,'s0')
-   }
-   if(a>0&&z<1)stamp197(it,name,1,'s1')
-   if(z>0){if(f===1){if(!stockTex197)bake197()}
-    const R=it.run24
-    if(!it.imprint){if(z>=1)stamp197(it,name,1,'paint')}
-    else if(!R)stamp197(it.imprint,'stock197',0,'s3')
-    else if(R.frame!==frame24){R.frame=frame24;stamp197(R.imprint,'stock197',0,'s3')}}
-  }
-  // If one model has both a fine and a medium instance pool on screen,
-  // merge the least-used fine pools first. Preserve every instance transform.
-  if(env.retail20 && a===0 && bins.size>(f===5?14:17)){
-   const mixed=Array.from(bins).filter(([id,q])=>q.kind==='s0'&&bins.has(q.name+':paint1'))
-   mixed.sort((a,b)=>a[1].parts.length-b[1].parts.length)
-   for(const [key,q] of mixed){
-    if(bins.size<=(f===5?14:17))break
-    const to=bins.get(q.name+':paint1')
-    for(const instance of q.parts)to.parts.push(instance)
-    limited+=q.parts.length;bins.delete(key)
-   }
-  }
+  for(const it of stock)stamp197(it,it.name,0,it.name==='box'?'paint':'s0')
   // a24 D9: 상자(box)는 직교 카메라에서 보이는 면이 정해져 있음(앞면만 그리는 재질이라 뒤쪽 3면은 원래 안 그려짐).
   // 상자마다 카메라 쪽 3면(위/아래 1 + 좌우 1 + 앞뒤 1)만 남긴 모양으로 나눠 그림 → 삼각형 12 → 6, 화면은 똑같음.
   // 뒤집힌(거울) 상자·양면 재질·원근 카메라는 그대로 12.
@@ -882,7 +829,7 @@ window.createFashion19=function(C,env){
    mesh.count=parts.length;mesh.visible=true
    report.triangles+=q.tri*parts.length;report.visible+=parts.length;report.calls++
   }
-  report.lod={near,mid,span,stock:stock.length,blend:[1-a,a-z,z],limited,byStore:rooms197}
+  report.lod={near,mid,span,stock:stock.length,blend:[1,0,0],limited:0,byStore:rooms197}
   report.pool=pool.size
  }
 

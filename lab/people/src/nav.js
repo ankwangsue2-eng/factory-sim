@@ -209,8 +209,13 @@ function routeWarmup(sim){
     let pending=new Set()
     for(let q of points){
       if(!q||q.off6)continue
-      let node=f.route.anchor(q)
-      if(!f.nav.cache.has(node))pending.add(node)
+      // Only prime graph targets. Child, fitting and WC curves may carry a
+      // temporary goal outside the public graph when a parked floor resumes.
+      // Do not stamp the point with a failed lookup. Real route requests
+      // still go through the strict anchor() check in motion.js.
+      let node=q.node
+      if(node===undefined)node=f.nav.nearest(q[0],q[1],1.25,q[3],q[3]>=0?.18:0)
+      if(node>=0&&!f.nav.cache.has(node))pending.add(node)
     }
     requests.push({key:f.key,N,links,deg,cost,X,Y,privy:f.nav.privy,nodes:[...pending]})
   }

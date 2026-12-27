@@ -80,7 +80,7 @@ function create(f,seed=121921,preview=false){
   r.mark('path').via([38.5,38.22],[38.5,37.06],[30.17,36.71],[27.66,34.23],[25.51,31.7])
   r.stay(2.8,'photo',E).go(25.39,21.18).go(25.57,14.46)
   const [x,y,top,a]=m.bench[i%2]
-  r.go(x,13.29).go(x,y,h,'sit',.64,a).stay(14+R()*13,'pause',a)
+  r.go(x,13.29).go(x,y,h,'sit',.64,a).stay(globalThis.Audit36?.screening?.()?39:14+R()*13,globalThis.Audit36?.screening?.()?'watch':'pause',a)
   r.go(x,13.29,h,'stand',.64,a).via([28.84,14.6],[28.9,23.25],[28.83,33.29],[28.83,35.6],[29.52,36.5],[38.48,36.46],[38.48,38.15],[40.28,38.84])
  }
  function garden(r,i,R){
@@ -155,7 +155,7 @@ function create(f,seed=121921,preview=false){
  }
  const engine=make(plan,seed,'garden',(o,t)=>{
   const a=o.k
-  o.sit=a==='sit'?ease(o.u):a==='stand'?1-ease(o.u):['pause','buzz','sip'].includes(a)?1:0
+  o.sit=a==='sit'?ease(o.u):a==='stand'?1-ease(o.u):['pause','buzz','sip','watch'].includes(a)?1:0
   o.seatH=o.r.chair?o.r.chair[3]-H:.45
   if(a==='duty')o.k='serve'
   o.level=f

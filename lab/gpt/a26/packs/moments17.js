@@ -668,7 +668,7 @@ function occupiedCue17(a){
  return a.play6&&!idle17(a.play6)||a.cue29&&!a.cue29.add17&&!idle17(a.cue29)
 }
 function blocked17(a){
- return !a.f||a.ride6||occupiedCue17(a)||a.act7||a.reach6?.k>.08||a.hands7||a.target||a.tap7||a.wave6||a.cart7||a.grasp7||a.hand7||a.sale7||
+ return !a.f||a.wc33||a.o35||a.v36||a.errand36||a.duty36||a.ride6||occupiedCue17(a)||a.act7||a.reach6?.k>.08||a.hands7||a.target||a.tap7||a.wave6||a.cart7||a.grasp7||a.hand7||a.sale7||
  a.state==='act'&&!(idle17(a.play6)||idle17(a.cue29))||a.state==='outside'||a.state==='liftIn'||a.state==='gate'&&a.foot?.ride||a.slide7||a.sit4>.1&&a.sit4<.75
 }
 function junior17(a){
@@ -750,7 +750,7 @@ function play17(a,m,t){
  const sit=m.sit,seat=a.seatH||.45
  if(sit&&(!['shoes30','cross30','sleep30'].includes(clip)))clip='cross30'
  const info=D.info[clip]
- const param={sex:a.sex17,stature:k,walk:true,seatHeight:seat}
+ const param={sex:a.sex17,stature:k,walk:true,seatHeight:seat,seed37:a.id,relocate37:rr.relocate37,reason37:rr.high,fit37:!!rr.R&&!r.tools}
  const strength=ease(u/.14)*ease((1-u)/.14)
  const w=follow&&r.native&&!other?0:1
  if(rr.R&&w){
@@ -784,6 +784,30 @@ function play17(a,m,t){
  }
  return {add17:true,track:true,sample:o,weight:strength,peer,face:f,name:'acts17',start:m.start,u,yaw:ori,off,clip,high,seconds:m.length}
 }
+// Adapt the pre-30 clips to staffBatch. Keep the engine's foot and seat constraints.
+function legacy37(M,key,batch,i,a,m,t){
+ const cue=a.cue29,src=cue?.sample
+ if(!src?.hands)return
+ const k=a.stature||1,s=m.sit,held=!!m.c.prop&&!m.follow
+ const which=m.c.style,high=/^(hat|helm|photo|mirror|scarf|keeper|swing|wave|sniff)$/.test(which)
+ const angle0=a.ra+clamp(cue.face||0,-.55,.55)*cue.weight
+ const target=(n,h)=>{
+  const d=h.direction,z=h.wrist,q=.084/(hypot(...d)||1)
+  const at=z.map((v,j)=>(v+q*d[j])*k)
+  if(!high)at[1]=min(at[1],(s?.90:1.29)*k)
+  return {at,weight:1,reach:.084,grip:held&&(n===0||!oneHand17.has(which))?max(.66,h.grip||0):h.grip??.18}
+ }
+ let R=target(0,src.hands.R),L=target(1,src.hands.L)
+ const face=m.peer?[0,(s?1.04:1.38)*k,1.04]:held?R.at:[0,1.22*k,1.1]
+ const o=M.sample('tablet30',2.85,{sex:a.sex17,stature:k,targets:{R,L,look:face},
+  adapt37:{pitch:src.chest?.pitch,yaw:src.chest?.yaw,head:src.head,reason:high?which:'',seat:s?a.seatH||.45:0},seed37:a.id})
+ const origin=[a.rx,(G.PEOPLE_FLOOR?.[key]?.ground??a.f?.ground??0)+(a.lift6||0),a.ry]
+ M.write(batch,i,o,origin,angle0,a,cue.weight,true)
+ const prev=m.previous||(m.previous=[]),dt=t-m.last
+ for(let j=0;j<2;j++)prev[j]=M.palm37(batch.matrices,i*288+(11+j*3)*12,k,prev[j],dt)
+ m.last=t
+}
+
 function place17(M,key,batch,i,a,m,t,fixed){
  const cue=a.cue29,o=cue.sample,k=a.stature||1,ang=cue.yaw
  const z=cue.off,origin=[a.rx+sin(ang)*z,(fixed??G.PEOPLE_FLOOR?.[key]?.ground??a.f?.ground??0)+(a.lift6||0),a.ry+cos(ang)*z]
@@ -794,27 +818,9 @@ function place17(M,key,batch,i,a,m,t,fixed){
  // 시작, 끝, 방향 전환에서 두 표본 사이 실제 손바닥 이동량을 제한한다.
  const prev=m.previous||(m.previous=[]),dt=t-m.last
  for(let j=0;j<2;j++){
-   const off=i*288+(11+j*3)*12,reach=.084/.137
-   const w=[0,4,8].map(c=>B[off+3+c]),d=[0,4,8].map(c=>B[off+1+c]*reach)
-   const palm=w.map((x,c)=>x+d[c]),old=prev[j]
-   if(old&&dt>0&&dt<.51){
-    const N=(x,y)=>hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])
-    const f=min(1,1.955*dt/max(.0001,N(palm,old.p),N(w,old.w)))
-    if(f<1){
-      for(let h=0;h<3;h++){
-       const at=off+h*4,sub=(old.w[h]-w[h])*(1-f)
-       w[h]+=sub;palm[h]=old.p[h]+(palm[h]-old.p[h])*f
-       B[at+3]=w[h];B[at+1]=(palm[h]-w[h])/reach
-       B[at-12+1]=w[h]-B[at-12+3]
-      }
-    }
-   }
-   // 단순한 손짓을 하늘로 들지 않도록 어깨 높이를 그리는 좌표에서도 확인한다.
-   if(!cue.high){
-    const excess=w[1]-B[off-24+7]+.002
-    if(excess>0){w[1]-=excess;palm[1]-=excess;B[off+7]-=excess;B[off-12+5]-=excess}
-   }
-   prev[j]={p:palm,w}
+   const off=i*288+(11+j*3)*12
+   if(!cue.high)B[off+7]=min(B[off+7],B[off-24+7]-.004)
+   prev[j]=M.palm37(B,off,k,prev[j],dt)
  }
  m.last=t
  return o
@@ -877,7 +883,7 @@ function director17(key,rows){
  const stats={totals,paired,completed:totals.slice(),peak:0,samples:0,objects:0,errors:0,grip:0}
  function clear(a,t){
    const m=live.get(a);if(!m)return
-   if(a.cue29?.add17)a.cue29=null;live.delete(a);next.set(a,t+2.1+(a.id%8)*.42)
+   if(a.cue29?.add17)a.cue29=null;a.moment17=false;live.delete(a);next.set(a,t+2.1+(a.id%8)*.42)
    if(m.peer&&live.get(m.peer)?.peer===a)clear(m.peer,t)
  }
  function run(list,t){
@@ -912,7 +918,7 @@ function director17(key,rows){
        if(live.size>=limit)break
        if(taken.has(c.rank)||live.has(a))continue
        const id=c.rank-1,walk=!!a.goal||w, length=c.stage?.seconds||(walk?2.9:5.6),
-         add=(person,peer,follow)=>live.set(person,{c,peer,follow,arc:c.style==='swing'?swingExtent17(person):0,start:t,length,walk:!!person.goal||walk,sit:person.sit4>.45,origin:{rx:person.rx,ry:person.ry},found,out:{}})
+         add=(person,peer,follow)=>{person.moment17=true;live.set(person,{c,peer,follow,arc:c.style==='swing'?swingExtent17(person):0,start:t,length,walk:!!person.goal||walk,sit:person.sit4>.45,origin:{rx:person.rx,ry:person.ry},found,out:{}})}
        let b=null
        if(c.mode.includes('P')&&live.size+1<limit){
          let cost=9
@@ -1169,7 +1175,10 @@ function attach(key,T,scene,batch,bodies){
      }
      const info=base.call(this,list,high,t,medium)
      for(const [a,v] of views)if(!live.has(a)||!live.get(a).c.stage?.tools){v.dispose();views.delete(a)}
-     for(const [a,m]of live)if(m.c.stage){
+     for(const [a,m]of live)if(!m.c.stage&&!data.mount&&G.Motions30?.palm37){
+       const i=list.indexOf(a)
+       if(i>=0)legacy37(G.Motions30,key,batch,i,a,m,t)
+     }else if(m.c.stage){
        const i=list.indexOf(a);if(i<0)continue
        place17(G.Motions30,key,batch,i,a,m,t)
        if(m.c.stage.tools&&!m.follow&&G.Props30){
@@ -1186,7 +1195,7 @@ function attach(key,T,scene,batch,bodies){
  }
  batch.update.moments17=true
  batch.dispose=function(){
-   for(const v of views.values())v.dispose();views.clear();props.dispose();D.live.clear()
+   for(const v of views.values())v.dispose();views.clear();props.dispose();for(const a of D.live.keys())a.moment17=false;D.live.clear()
    if(G.Moments17.current===obj)G.Moments17.current=null
    batch.update=base;batch.dispose=dispose
    return dispose?.call(this)

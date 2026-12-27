@@ -318,10 +318,13 @@ def checkspace28(data):
     return bad
 
 def verify28():
-    js="""const p=process.argv[1];for(const f of ['facility27','tools26','facility28'])require(p+'/'+f+'.js');
+    js="""const p=process.argv[1];for(const f of ['facility27','tools26','facility28']){
+      const local=p+'37/'+f+'.js';require(require('fs').existsSync(local)?local:p+'/'+f+'.js')
+    }
     process.stdout.write(JSON.stringify(Facility28.audit()))"""
     data=json.loads(subprocess.check_output(['node','-e',js,os.path.abspath(os.path.join(root,'packs'))]))
-    html=open(os.path.join(root,'index.html'),encoding='utf-8').read()
+    page='people37.html' if os.path.isfile(os.path.join(root,'people37.html')) else 'index.html'
+    html=open(os.path.join(root,page),encoding='utf-8').read()
     if not all(t in html for t in ["'facility28'",'Facility28.inside(','Facility28.outside(']):
         raise SystemExit('설비28 로더 또는 설치 누락')
     present=Counter(); totals=Counter(); bad=checkspace28(data); placed=[]

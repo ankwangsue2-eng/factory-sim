@@ -732,8 +732,18 @@ void main(){
  float k=cls==1?iA.z:cls==4?iE.z:cls==5?iE.w:0.;
  bool tri=cls==6;if(tri){cls=4;k=iE.z;vec2 q=floor(aT*65535.+.5);float a=floor(q.x/1024.),b=floor(q.y/1024.);d=mix(d*k,(vec3(q-vec2(a,b)*1024.,a+b*64.)/1023.-.5)*.2,iH.w);k=1.;} // 오른손: 쥔 모양 ↔ 엄지·검지로 집은 모양
  p+=d*k;
+ // Coat hem only. Apply the seated bend gradually under the lap.
+ if(cls==1&&iA.z>0.){
+  float bend=smoothstep(.02,.88,clamp(iA.z,0.,1.));
+  float hem=(1.-smoothstep(.62,.875,p.y))*smoothstep(.24,.41,p.y)*bend;
+  float front=smoothstep(-.08,.02,p.z);
+  float lap=hem*front;
+  float drop=max(0.,.665-p.y);
+  p.y+=hem*(.032+.070*front)+lap*drop*.46;
+  p.z+=hem*(.012+.043*front)+lap*drop*.38;
+ }
  if(cls>=2){ // 아래팔이 도는 만큼 소매와 손을 비틂(손바닥 방향)
-  bool R=cls==2||cls==4;float t=(R?iA.w:iB.w)*smoothstep(1.02,.80,aP.y*2.0479);if(cls<4)t=clamp(t,-1.2,1.2);
+  bool R=cls==2||cls==4;float t=(R?iA.w:iB.w)*(1.-smoothstep(.80,1.02,aP.y*2.0479));if(cls<4)t=clamp(t,-1.2,1.2);
   if(abs(t)>.001){float s=sin(t),c=cos(t),ox=(R?-.169:.169);vec2 q=vec2((p.x-ox)*iA.y,p.z+.004);q=vec2(q.x*c+q.y*s,q.y*c-q.x*s);p.x=ox+q.x/iA.y;p.z=q.y-.004;n.xz=vec2(n.x*c+n.z*s,n.z*c-n.x*s);}}
  vec3 P=vec3(0.),N=vec3(0.);
  if(cls==2||cls==3){arm(cls==2?9:12,p,n,aW.y,P,N);if(aW.x>0.)bone(int(aJ.x+.5),p,n,aW.x,P,N);}else{
@@ -741,7 +751,9 @@ void main(){
  if(aW.y>0.)bone(int(aJ.y+.5),p,n,aW.y,P,N);
  if(aW.z>0.)bone(int(aJ.z+.5),p,n,aW.z,P,N);
  if(aW.w>0.)bone(int(aJ.w+.5),p,n,aW.w,P,N);}
- N=normalize(N);P+=N*(aN.z*255./60.*.001);
+ N=N*inversesqrt(max(1.e-8,dot(N,N)));
+ float shoulder=(cls==2||cls==3)?smoothstep(.82,1.26,p.y):0.;
+ P+=N*(aN.z*255./60.*.001+((cls==2||cls==3)?.00065:0.)+.00044*shoulder);
  vN=N;vX=P;vM=aM;
  vec3 c=pow(aC.rgb,vec3(2.2))*1.3;int z=int(aC.a*255.+.5);if(z>127)z-=128;int zone=z/10;
  if(iT.w>.5&&zone>0&&zone<6){vec3 to=zone==1?iS.rgb:zone==2?iH.rgb:zone==3||zone==4?iT.rgb:iB.rgb;vec3 f=REF(zone);float lum=dot(c,vec3(.3,.55,.15))/max(.004,dot(f,vec3(.3,.55,.15)));c=to*clamp(lum,.25,1.7);}
@@ -766,8 +778,9 @@ void main(){
  vec3 li=mix(${gr},${sk},.5+.5*N.y)+${l1.c}*max(0.,dot(N,${l1.d}))+${l2.c}*max(0.,dot(N,${l2.d}))+${l3.c}*max(0.,dot(N,${l3.d}));
  vec3 c=al*(vM.z*li+vM.w);
  #ifdef NEAR
- vec3 V=normalize(cameraPosition-vX),h=normalize(V+${l1.d});float r=max(.2,vM.x),e=2./(r*r*r*r);
- c+=vM.z*mix(vec3(.04),al,vM.y)*${l1.c}*(e+2.)*.125*pow(max(0.,dot(N,h)),e)*max(0.,dot(N,${l1.d}));
+ vec3 V=normalize(cameraPosition-vX),hv=V+${l1.d};
+ vec3 h=hv*inversesqrt(max(1.e-7,dot(hv,hv)));float r=max(.2,vM.x),e=2./(r*r*r*r);
+ c+=vM.z*mix(vec3(.04),al,vM.y)*${l1.c}*(e+2.)*.125*pow(clamp(dot(N,h),0.,1.),max(.001,e))*max(0.,dot(N,${l1.d}));
  #endif
  gl_FragColor=vec4(mix(c*12.92,1.055*pow(max(c,vec3(1e-5)),vec3(1./2.4))-.055,step(.0031308,c)),1.);
 }`
@@ -826,10 +839,10 @@ void main(){
  const script6=id=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=(cfg.nearBase||'near/')+'people-near-'+id+'.js';e.onload=ok;e.onerror=()=>no(Error('못 받음 '+id));document.head.append(e)})
  let queue6=Promise.resolve(),clock6=0
  function want6(id,time){const m=M[id];m.use=time;if(m.near===2)return true;if(m.near===1||m.retry>time)return false;m.near=1
-  queue6=queue6.then(async()=>{try{if(!window.STAFF6_NEAR?.[id])await (cfg.near||script6)(id);const N=window.STAFF6_NEAR&&window.STAFF6_NEAR[id];if(!N)throw Error('빈 자료 '+id);const im=new Image;im.src=N.atlas;await im.decode();const map=picture(im),old=m.u.map.value;await build(id,N.lods,0,Uint8Array.from(atob(N.bin),c=>c.charCodeAt(0)));delete window.STAFF6_NEAR[id];m.small=old;m.u.map.value=map;m.near=2;batch.bytes=bytes;tidy6()}catch(e){m.near=0;m.retry=clock6+30;console.info('가까운 몸을 못 받아 중간 몸으로 그림',id)}})
+  queue6=queue6.then(async()=>{try{if(!window.STAFF6_NEAR?.[id])await (cfg.near||globalThis.People6Kit?.nearBody||script6)(id);const N=window.STAFF6_NEAR&&window.STAFF6_NEAR[id];if(!N)throw Error('빈 자료 '+id);const im=new Image;im.src=N.atlas;await im.decode();const map=picture(im),old=m.u.map.value;await build(id,N.lods,0,Uint8Array.from(atob(N.bin),c=>c.charCodeAt(0)));delete window.STAFF6_NEAR[id];m.small=old;m.u.map.value=map;m.near=2;batch.bytes=bytes;tidy6()}catch(e){m.near=0;m.retry=clock6+30;console.info('가까운 몸을 못 받아 중간 몸으로 그림',id)}})
   return false}
  // 가까운 몸을 너무 많이 쥐고 있지 않게: 오래 안 쓴 것부터 버림(다시 필요하면 다시 받음)
- function tidy6(){const L=IDS.filter(i=>M[i].base&&M[i].near===2&&!M[i].tiers[0].n&&!M[i].tiers[1].n).sort((a,b)=>M[a].use-M[b].use);let n=IDS.filter(i=>M[i].base&&M[i].near===2).length;while(n>cfg.keep&&L.length){const m=M[L.shift()];if(clock6-m.use<10)break;for(const l of [0,1]){const t=m.tiers[l];group.remove(t.mesh);t.g.dispose();t.mesh.material.forEach(x=>x.dispose());bytes-=t.b6;m.tiers[l]={n:0,tri:12000,calls:0}}bytes-=m.u.map.value.b6;m.u.map.value.dispose();m.u.map.value=m.small;m.near=0;n--}batch.bytes=bytes}
+ function tidy6(){if(globalThis.Audit36?.on)return;const L=IDS.filter(i=>M[i].base&&M[i].near===2&&!M[i].tiers[0].n&&!M[i].tiers[1].n).sort((a,b)=>M[a].use-M[b].use);let n=IDS.filter(i=>M[i].base&&M[i].near===2).length;while(n>cfg.keep&&L.length){const m=M[L.shift()];if(clock6-m.use<10)break;for(const l of [0,1]){const t=m.tiers[l];group.remove(t.mesh);t.g.dispose();t.mesh.material.forEach(x=>x.dispose());bytes-=t.b6;m.tiers[l]={n:0,tri:12000,calls:0}}bytes-=m.u.map.value.b6;m.u.map.value.dispose();m.u.map.value=m.small;m.near=0;n--}batch.bytes=bytes}
  const loaded=(async()=>{const bin=Uint8Array.from(atob(D.bin),c=>c.charCodeAt(0))
   for(const id of IDS){const src=D.models[id],im=new Image;im.src=src.atlas;await im.decode();const u={bones,rest,per:{value:perT},map:{value:picture(im)},ref:{value:src.ref.map(c=>new T.Vector3(...c))}},Q=IDS.indexOf(id),base=src.base||0
    M[id]={W0:src.W0,wide:src.wide||0,slim:src.slim||0,Q,u,base,near:base?0:2,tiers:Array.from({length:base},()=>({n:0,tri:12000,calls:0}))}
@@ -843,6 +856,10 @@ void main(){
     g.setIndex(new T.BufferAttribute(I,1));g.setAttribute('aS',new T.BufferAttribute(slot,1));g.setAttribute('position',g.attributes.aP);g.setAttribute('iR',new T.InstancedBufferAttribute(Float32Array.from({length:W},(_,i)=>i),1));bytes+=I.byteLength+N
     F.S=S;F.H=min(W,160);F.rows=new Float32Array(S*F.H*4).fill(-1);F.rowT=floatMap(T,F.rows,S,F.H);F.used=F.H
     F.g=g;F.mesh=new T.Mesh(g,mk({bones,rest,per:{value:perT},map:{value:map},ref:{value:Array.from({length:8},()=>new T.Vector3)},rowT:{value:F.rowT},refT:{value:refT},grid:{value:new T.Vector2(6,far6.canvas.height/cfg.far)}},true,l,true));F.mesh.frustumCulled=false;F.mesh.visible=false;F.mesh.name='far'+l;group.add(F.mesh);F.parts=null;g.instanceCount=1;pack6(F,K)}}
+  if(globalThis.Audit36?.on&&typeof document!=='undefined'&&document.head){
+   for(const id of IDS)if(M[id].base)want6(id,0)
+   await queue6
+  }
   ready=true;batch.bytes=bytes})()
  // 누구에게 어떤 몸: 직원 = 매장별, 손님 = 옷 색을 바꾼 몸 (cfg.pick으로 바꿀 수 있음)
  const JOB={판매:'brand',안내:'desk',보안:'security',미화:'clean',시설:'tech',발렛:'valet',주차:'parking',조리:'cook',매점:'cinema',사무:'office'} // a.work6='보안'처럼 적으면 그 옷
@@ -947,7 +964,7 @@ void main(){
    const w=1+(W1-1)*.6;limb6(j,A,S,E,X,w,H);limb6(j,A+1,E,Wr,X,w,H)
    // 쉬는 손은 아래팔과 한 줄
    if(lw>0){const kh=k0+(A+2)*12,fx=Wr[0]-E[0],fy=Wr[1]-E[1],fz=Wr[2]-E[2],n=.137/.256,u=lw*.92;B[0]=Wr[0]+matrices[kh+1]*(1-u)+fx*n*u;B[1]=Wr[1]+matrices[kh+5]*(1-u)+fy*n*u;B[2]=Wr[2]+matrices[kh+9]*(1-u)+fz*n*u;limb6(j,A+2,Wr,B,X,1,H)}
-   wrist6(j,m,cfg.wrist*.01745)}}
+   if(!globalThis.Audit37?.pinned(a,m,time))wrist6(j,m,cfg.wrist*.01745)}}
   if(on7){const kh=k0+132,ks=k0+216,h=1/H;get(j,11,Wr);const L=(x,y,z,i)=>(matrices[kh+4*i]*x-matrices[kh+1+4*i]*(y/.137)+matrices[kh+2+4*i]*z);for(let i=0;i<3;i++){B[i]=L(gr[3],gr[4],gr[5],i)*h;E[i]=Wr[i]+L(gr[0],gr[1],gr[2],i)}
    // 뜨는 쪽이 하늘을 봄
    let q=B[1],x=-B[0]*q,y=1-q*q,z=-B[2]*q;const n=sqrt(x*x+y*y+z*z)+1e-6;x/=n;y/=n;z/=n;const U=[x,y,z],V=[y*B[2]-z*B[1],z*B[0]-x*B[2],x*B[1]-y*B[0]];for(let i=0;i<3;i++){matrices[ks+4*i]=V[i];matrices[ks+4*i+1]=U[i];matrices[ks+4*i+2]=B[i];matrices[ks+4*i+3]=E[i]+B[i]*cfg.spoon-U[i]*.005}}
@@ -1027,12 +1044,13 @@ void main(){
   let tris=0,calls=0;const seen=[0,0,0,0,0]
   for(let j=0;j<n;j++){const a=ordered[j],id=model(a)
    if(!batch.freeze){carry(a,time);solve(a,time,matrices,j,styles);tune(a,j,time)}if(a.play6&&!batch.freeze)play(a,j,time)
-   const px=(a.screenHeight||0)/ease;let l=a.tier6??4;while(l>0&&px>=cfg.up[l-1])l--;while(l<4&&px<cfg.down[l])l++;a.tier6=l;if(l<2&&M[id].near!==2){want6(id,time);l=2}else if(l<2)M[id].use=time;seen[l]++ // 화면 키만 보고 정함. 오를 때와 내릴 때 문턱이 달라 깜빡이지 않음
+   const px=(a.screenHeight||0)/ease;let l=0;a.tier6=l;if(l<2&&M[id].near!==2){want6(id,time);l=2}else if(l<2)M[id].use=time;seen[l]++ // 화면 키만 보고 정함. 오를 때와 내릴 때 문턱이 달라 깜빡이지 않음
    const t=M[id].tiers[l];if(l>2){const F=far6[l];if(t.n<F.H){F.rows[(t.n*F.S+M[id].Q)*4]=j;F.num[M[id].Q]=++t.n;F.tris+=t.tri;if(t.n>F.n)F.n=t.n}}else t.inst.array[t.n++]=j;const o=j*24,s=j*20,g=styles[s+18],prop=floor(g/2)%8,seated=a.play6?max((g%1)*4,a.play6.seat||0):(g%1)*4,tote=floor(g/256)%2,phone=g>=512
    const two6=a.z6||0;const clasp=!a.goal&&!tote&&(a.waitPose6===2||a.waitPose6===3||a.waitPose6===4)&&!a.target;const h=a.hand6||(a.hand6=[0,0,0,0]),ex=a.target?1:0,both=prop===1&&!(seated>.6&&a.state==='eat')
    const P2=!!(a.state==='eat'&&!both),sp=P2&&(prop===6),cp=P2&&prop===5,arms6=clasp&&a.waitPose6===2 // [오른손 쥠, 왼손 쥠, 오른손 비틂, 왼손 비틂] 비틂 + = 오른손 손등 위
    const goal=[tote?1:sp?1:cp?.3:prop===7?.35:two6>.5?.85:both?.3:0,phone?.15:cp?1:sp?.35:prop===7?.85:two6>.5?.85:both?.3:0,
     two6>.5?-.25:both||ex?-1.15:prop===3?-.7:sp?0:cp?.45:arms6?0:clasp||a.state==='cook'?1.2:.12,two6>.5?.25:both||ex?1.15:phone?0:prop===3?.7:cp?0:sp?-.6:arms6?0:clasp||a.state==='cook'?-1.2:-.12]
+   if(a.target&&[12,13,20].includes(a.pose)){const hand=a.xs6?(a.xs6>0?1:0):a.pose===20?0:1;goal[hand]=Math.max(goal[hand],.67);goal[hand+2]*=.36}
    if(a.grip7&&time-a.g7<.3)for(let q=0;q<2;q++)if(a.grip7[q]){goal[q]=a.grip7[q];goal[q+2]=0}
    if(a.play6&&a.play6.grip){goal[0]=max(a.play6.grip[0],a.play6.name==='holdHands'?goal[0]:0);goal[1]=max(a.play6.grip[1],a.play6.name==='holdHands'?goal[1]:0);if(a.play6.name!=='holdHands')goal[2]=goal[3]=0}
    const f=batch.freeze?0:min(1,max(0,time-(a.t6??-9))*9);a.t6=time;a.row6=j;for(let k=0;k<4;k++)h[k]+=(goal[k]-h[k])*f
@@ -1044,6 +1062,7 @@ void main(){
   // 세모가 몫을 넘으면 문턱 전체를 천천히 올림(누구를 고를지 순위를 매기지 않음 → 화면을 밀어도 사람이 안 바뀜)
   ease=tris>cfg.budget?min(3,ease*1.04):tris<cfg.budget*.6?max(1,ease/1.01):ease
   {const Z=herd.update(time,a=>a.t6===time&&ordered[a.row6]===a?a.row6:-1,matrices,ROW,hand7,batch.freeze);tris+=Z.triangles;calls+=Z.calls}
+  if(n&&!batch.freeze)window.Motions30?.settle37?.(batch,ordered,n,time)
   if(n&&!batch.freeze){batch.solveCount+=n;data.needsUpdate=true}
   perT.needsUpdate=ward.needsUpdate=true
   pc[0]=high;pc[1]=medium;pc[2]=n-high-medium;props.visible=n>0;props.count=n;pm[1].uniforms.block.value=high;pm[2].uniforms.block.value=high+medium

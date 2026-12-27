@@ -67,6 +67,7 @@ function createPose(){
    if(a.hand7||a.cart7||a.grasp7)grasp7(a,time)
    rig(a,time,out,i)
    if(a.carry6?.some(q=>q.how==='hand'&&q.side<0))a.draw.tote=!all6(a)
+   if(a.bed36)globalThis.Outfit36?.bedPose(a,out,i*ROW)
    const up=GROUND6+(a.lift6||0);if(up)for(let k=i*ROW+7,e=k+ROW;k<e;k+=12)out[k]+=up
    a.act=a.walk>.3?'walk':ACTS[a.pose]||'idle'
    if(!styles)return
@@ -94,7 +95,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
    a.phase=a.four.next*.5
  }
  const q=a.four,F=a.foot, off=i=>Math.hypot(F[i].x-tx(i),F[i].y-tz(i))
- const l=Math.min(.712*H,H*a.stride*.5)*Math.sqrt(speed)
+ const l=Math.min((a.homeBody38?.458:.712)*H,H*a.stride*.5)*Math.sqrt(speed)
  const strideGain=move?straight*ease4((speed-.15)/.73):0
  if(q.s<0){
     const d0=off(0),d1=off(1),r0=Math.abs(arc(a.ra-F[0].angle)),r1=Math.abs(arc(a.ra-F[1].angle))
@@ -119,7 +120,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
  const i=q.s,s=i?1:-1,b=F[i],g=F[1-i]
  const inc=move?Math.max(dt*1.36,dist/q.length):dt*(seat>.01?4.25:4.5)
  let rate=Math.max(inc,Math.abs(turn)/.92)
- if(off(1-i)>.39*H&&(!q.cruise||straight<.7))rate=Math.max(rate,Math.min(dt*5.2,dist/Math.max(.03*H,.48*H-off(1-i))*(1-q.u)))
+ if(off(1-i)>.39*H&&(a.homeBody38||!q.cruise||straight<.7))rate=Math.max(rate,Math.min(dt*5.2,dist/Math.max(.03*H,.48*H-off(1-i))*(1-q.u)))
  q.u+=rate
  const u=Math.min(1,q.u)
  if(!move||straight<.3){q.ds=Math.min(q.ds,Math.max(0,u-.06));q.cruise=false}
@@ -200,7 +201,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
  for(let k=0;k<n;k++){
    const v=1/(n-k)
    const mu=1-Math.exp(-h*(small&&a.goal?5.5:23))
-   let dx=(x-a.rx)*mu*v,dz=(y-a.ry)*mu*v
+   let dx=(x-a.rx)*(a.homeBody38?1:mu)*v,dz=(y-a.ry)*(a.homeBody38?1:mu)*v
    // Damp the translation when sharply reversing. The simulation body still
    // owns the lane. Limit lag and pay it back over the next recovery step.
    let d=Math.hypot(dx,dz)
@@ -220,6 +221,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
        gain=Math.min(gain,Math.max(spare,h*.11/d))
      }
      if(d>.001){c.dx=dx/d;c.dz=dz/d}
+     if(a.homeBody38)gain=1 // 8Hz 보행로에서 속도와 제동을 이미 적용함
      d*=gain;dx*=gain;dz*=gain
    }
    a.rx+=dx;a.ry+=dz
@@ -227,7 +229,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
    c.run=clamp(c.run+h*(speed>.26?1/.34:-1/.30))
    // Match the v5 world position and steering exactly. The gait envelope
    // anticipates the final planted step and eases the arms and spine first.
-   const stopping=a.goal&&a.state!=='approach'&&a.state!=='gate'
+   const stopping=a.goal&&!a.homeBody38&&a.state!=='approach'&&a.state!=='gate'
    const remain=stopping?Math.hypot(a.goal[0]-a.rx,a.goal[1]-a.ry):4
    const desired=speed>.26?(stopping?.26+.74*ease4(remain/(.73*a.speed)):1):0
    const strength=c.strength6||0

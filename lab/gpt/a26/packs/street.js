@@ -123,7 +123,7 @@ function create(opt={}){
   for(let i=0;i<16;i++){pending[i]=random()*.9;targets[i]=1}
   const curbJobs=['through','guest','employee','bus','taxi','bike']
   const byJob=['curb','guestIn','staff','bus','taxi','bike','freight','guestOut']
-  let taxiPair=0,cursor=0
+  let taxiPair=0,cursor=0,curb39=0
   function post(type,c,extra){
     const e={type,time,hour:hour24(origin+time/3600),id:c.id,key:c.key,paint:c.paint,
       token:c.token,x:c.x,y:c.y,z:c.z,yaw:c.yaw,pitch:c.pitch,speed:c.speed,dist:c.dist}
@@ -266,7 +266,9 @@ function create(opt={}){
         const job=curbJobs[best-8]
         let key=best<11?model():job
         if(best===8&&random()<.23)key=special[pick(special.length)]
-        const c=vehicle(key,job,0,0,7.8)
+        const pickup=!!globalThis.Yard39&&best===12&&++curb39%2===0
+        const c=vehicle(pickup?(curb39%4?'sorento':'sonata'):key,job,0,0,7.8)
+        if(pickup){c.pickup39=true;c.boarding=1;c.alighting=0;c.duration=7.5}
         if(best===12)taxiPair=taxiPair?0:(random()<.49?time+2.8:0)
         insert(0,c)
         if(c.branch)insert(c.branch+7,c)
@@ -285,7 +287,7 @@ function create(opt={}){
   const yieldS=X1-262.0
   // 옥외 주차장에서 나가는 차(중심 x = q.ex, z = 68.5 에 서 있음)를 맨 바깥 차로에 끼움. 자리가 없으면 null
   function yardExit(q){
-    if(cars.length>=full||mergeLock||!fleet[q.key])return null
+    if(cars.length>=full||mergeLock&&(!globalThis.Yard39||q.ex<300)||!fleet[q.key])return null
     const end=X1-q.ex+exitR,s=end-exitR*H-(exitB-q.z),a=fleet[q.key]
     for(const c of cars){
       if(c.lane!==0&&c.to!==0||c.branch&&c.s>=c.branchS+8.7)continue
@@ -482,6 +484,10 @@ function create(opt={}){
       if(safe<want){want=safe;reason='queue'}
       hard=min(hard,d)
     }
+    if(globalThis.Yard39){
+     const next=globalThis.Yard39.streetStop(c,hard)
+     if(next<hard){hard=next;want=min(want,braking(hard));reason='yield'}
+    }
     advance(c,want,min(hard,c.branch?c.fitEnd-c.s:endS-c.s),reason)
     if(!c.served&&c.stopS-c.s<1e-6){
       c.dwell=0;c.speed=0;c.servedAt=time;c.served=true
@@ -506,7 +512,7 @@ function create(opt={}){
     else c.exitCount++
     // The renderer may refine this curb point using the moving GLB step node.
     const dx=c.job==='bus'?(boarding?4.098:.107):-.874509
-    post(type,c,{station:c.job,door:doorKey,step:'step_'+doorKey,person:++pid,
+    post(type,c,{pickup39:c.pickup39,station:c.job,door:doorKey,step:'step_'+doorKey,person:++pid,
       stepXYZ:[c.x-dx,0,c.z-(c.job==='bus'?1.642:1.3485)],
       curb:[c.x-dx,.135,74.32],number:boarding?c.aboard:c.exitCount})
   }
@@ -524,7 +530,7 @@ function create(opt={}){
       d.RR=door(t,.22,1.07,u-1.33)
       if(c.exitCount<c.alighting&&t>=1.52+c.exitCount*1.08)passenger(c,false,'RR')
       if(c.aboard<c.boarding&&t>=2.15+(c.alighting+c.aboard)*1.08)passenger(c,true,'RR')
-      c.lights.taxi=c.exitCount===c.alighting&&c.aboard===0
+      c.lights.taxi=!c.pickup39&&c.exitCount===c.alighting&&c.aboard===0
       c.action=t<1.29?'open':t>u-1.33?'close':c.exitCount<c.alighting?'alight':'board'
     }else if(c.job==='bike'){
       c.trunk=door(t,.58,.86,u-1.55);c.action='deliver'

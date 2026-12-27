@@ -314,6 +314,7 @@ function start(C){
  // The 14F exterior is already restricted by view26. Only remove
  // offscreen planting and gather the remaining sky-court instances.
  function site14(list){
+  if(globalThis.ANSSeason38)list=list.filter(o=>!globalThis.ANSSeason38.keep(o))
   const sky=[]
   for(const o of list){
    if((level===15||level===13)&&span>=54&&o.isInstancedMesh&&/^Planting /.test(o.name)){
@@ -427,6 +428,7 @@ function start(C){
   update(g,n);batch.visible=n>0;undo.push(()=>batch.visible=false)
  }
  function site17(list,W){
+  if(globalThis.ANSSeason38)list=list.filter(o=>!globalThis.ANSSeason38.keep(o))
   const finishes=list.filter(o=>o.material.isMeshLambertMaterial&&(o.material.map||!o.material.emissive?.getHex())/* 스스로 밝힌 처마 돌(14·15층)은 합치면 어두워짐 */&&/^(wood$|grass$|door$|poster$|yard\.(asphalt|paving|structure)$|B13 · sealed|R19\.8 · sloping|road\/(asphalt|paving)$)/.test(o.name))
   if(!vip)for(const o of list){
    if(o.material.isMeshLambertMaterial&&/^(5F · spine ribbons|yard[.](labels|paint)$)/.test(o.name))finishes.push(o)
@@ -529,6 +531,7 @@ function start(C){
   return box.copy(g.boundingBox).applyMatrix4(o.matrixWorld).max.y<=low
  }
  function common(list,W,inside){
+  if(globalThis.ANSSeason38)list=list.filter(o=>!globalThis.ANSSeason38.keep(o))
   const boxes=[]
   list=family(list,W,inside).filter(o=>{
    if(inside&&o.isInstancedMesh&&o.name.startsWith('EV · car')&&o.geometry.type==='BoxGeometry'){boxes.push(o);return false}

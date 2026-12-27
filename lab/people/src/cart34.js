@@ -466,6 +466,7 @@ function slide(C,f,q,solid){
 // Before lift18 computes its existing bay/rig/slides. Use the existing E2 car.
 // Fade from/to its unloaded timetable while its landing doors are closed.
 function freight(f,id,car,h){
+ if(G.Day33?.lift35?.deliveries&&id==='E2.화물 EV'){const ctx=levels.get(f)||rec(null,f);if(ctx)ctx.car=car;return}
  if(!enabled()||id!=='E2.화물 EV'||!spec[f]||f==='B1')return
  const r=active.cart34.rows.find(q=>q.level===f)
  if(!r)return

@@ -37,6 +37,17 @@ G.Clock38=function(A,hooks={}){
  // 계절도 이 창에서 고름(따로 떠 있던 계절 단추가 발렛·영화관 단추를 가려서 여기로 옮김)
  const w=$('.w');let season=G.ANS_SEASON||'자동'
  if('ANS_SEASON' in G)for(const n of ['자동','봄','여름','가을','겨울']){const b=document.createElement('button');b.textContent=n;b.dataset.n=n;b.onclick=()=>{season=n;G.ANS_SEASON=n;show(true)};w.append(b)}
+ if(G.ANS_COURTRAIN38!==false&&G.Weather35){
+  const row=document.createElement('div')
+  row.className='row weather38';row.setAttribute('role','group');row.setAttribute('aria-label','날씨')
+  row.style.gridTemplateColumns='repeat(3,1fr)';s.after(row)
+  for(const mode of ['맑음','비','눈']){
+   const b=document.createElement('button')
+   b.type='button';b.textContent=mode
+   b.onclick=()=>{G.Weather35.set(mode);G.CourtRain38?.tick(0);show(true)}
+   row.append(b)
+  }
+ }
  let drag=false,wait=0
  function go(m){A.seek(m);G.Audit36?.seek(m,true);hooks.after?.(m);show(true)}
  bar.oninput=()=>{drag=true;const m=+bar.value;$('.big b').textContent=A.hh(m);$('.big span').textContent=A.state(m).phase;clearTimeout(wait);wait=setTimeout(()=>{drag=false;go(m)},260)}
@@ -44,9 +55,11 @@ G.Clock38=function(A,hooks={}){
  for(const e of ['pointerdown','touchstart','wheel'])root.addEventListener(e,v=>v.stopPropagation(),{passive:true})
  let last=''
  function show(force){
-  const t=A.state(),k=t.text+t.phase;if(!force&&k===last)return;last=k
+  const t=A.state(),k=t.text+t.phase+(G.ANS_COURTRAIN38===false?"":G.Weather35?.now().kind||"");if(!force&&k===last)return;last=k
   now.children[0].textContent=t.text
   if(panel.hidden)return
+  const weather38=$('.weather38')
+  if(weather38)for(const b of weather38.children)b.setAttribute('aria-pressed',G.Weather35.now().kind===b.textContent)
   if(!drag){$('.big b').textContent=t.text;$('.big span').textContent=t.phase;bar.value=t.minute}
   for(const b of s.children)b.setAttribute('aria-pressed',A.paused?b.dataset.r==='0':+b.dataset.r===A.speed)
   for(const b of w.children)b.setAttribute('aria-pressed',b.dataset.n===season)

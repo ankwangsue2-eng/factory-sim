@@ -8628,7 +8628,7 @@ function showStructure(){
  // raising the sectioned walls and blocking the directions below them.
  // 12/25 F1(광수·부장 "차 위에 회색 긴 막대, 건널목 위 흰 막대, 빨간 관이 떠 보이고 멀리서는 없다가 생김"): 천장에 매단 줄 조명·소방 관은 위에서 내려다보는 보통 보기에서는 안 그림.
  // 천장을 켰을 때, 또는 눈이 천장 밑에 있을 때(지하 1층·위층 commons 와 같은 값: 기울기 0.188 미만 + 크기 15 m 미만)만. 전에는 크기 32 m 이하로 가까이 가면 생겼음. 바닥 빛(lightField)·매단 안내판·높이 제한 봉은 그대로.
- for(let o of structure.services)o.visible=ceiling||(pitch<.188&&size<15)
+ for(let o of structure.services)o.visible=ceiling||pitch<.188||!!globalThis.Audit36?.flags?.has("ceiling37")
  // 방·계단·로비·화장실 천장등은 천장을 볼 때만: 천장을 걷고 가까이 보면 검은 판이 계단·바닥 위에 떠 보였음(12/25 눈검사 I2)
  for(let o of structure.lids)o.visible=ceiling
  if(ceiling===structure.shown)return
@@ -10130,15 +10130,8 @@ function trimParkedFleet(q){
 function submit(q,total){
  let o=q.o
  if(hideCars&&(q.m===carFinish||['carFine','tires','contact'].includes(q.layer))){o.visible=false;return}
- if((q.layer==='services'&&!ceiling)||(q.layer==='fine'&&size>65)||(q.layer==='tiny'&&size>32)||(q.layer==='carFine'&&size>52)){o.visible=false;return}
- o.geometry=size>17?(reductions.get(q.g)||q.g):q.g
- if(size>42){
-  if(size>78){if(q.g===tireMesh)o.geometry=tireMap195;else if(q.m===carFinish&&carShells.includes(q.g))o.geometry=carMap195[carShells.indexOf(q.g)]}
-  if(q.g===orb)o.geometry=micro
-  if(q.g===cyl)o.geometry=smallTube
-  if(q.g===limb)o.geometry=coarseLeg
-  if(q.g===coat)o.geometry=coarseCoat
- }else if(size>7&&size<=17&&q.g===orb)o.geometry=medium
+ if(q.layer==='services'&&!ceiling){o.visible=false;return}
+ o.geometry=q.g
  if(!q.g.boundingSphere)q.g.computeBoundingSphere()
  let n=0
  let ids=null
@@ -10148,7 +10141,7 @@ function submit(q,total){
  }
  for(let j=0;j<(ids?ids.length:total);j++){
  let i=ids?ids[j]:j
- if(size>42&&q.ms[i].getMaxScaleOnAxis()*innerHeight/size<.89&&q.layer!=='walls')continue
+ // Frustum culling only. Keep the mesh and its details independent of span.
  sphere.copy(q.g.boundingSphere).applyMatrix4(q.ms[i])
  if(!frustum.intersectsSphere(sphere))continue
  if(ceiling&&q.layer==='walls'&&q.ms[i].elements[5]===1.2){
@@ -12084,7 +12077,7 @@ function profileLOD(rings,verts,index){
 function adjustCeramics(){
  if(!ceramicLOD)return
  const {g,full,far}=ceramicLOD
- const coarse=R.domElement.height/size<=10
+ const coarse=false
  if(coarse!==ceramicLOD.active){
   const data=coarse?far:full
   g.index.array.set(data)
@@ -13244,7 +13237,7 @@ function render(t){
  liftsActive18?.tick(t)
  stepWalls()
  if(LEVEL==="B2"&&globalThis.ANSsign197.apply(S,pitch,view18.W,true,false,D)){shadowFocus=null;dirty=true}
- for(const m of stairModel1910.high){const visible=pitch<.79&&size<32;if(visible!==m.visible){m.visible=visible;dirty=true}}
+ for(const m of stairModel1910.high){const visible=true;if(visible!==m.visible){m.visible=visible;dirty=true}}
  if(dirty)bake()
  doorStep=Math.min(.16,Math.max(0,t-tPrev))*1.8;tPrev=t
  animate(t);sectionCull195.lifts(liftsActive18,cam,size);R.info.reset();R.setRenderTarget(null);R.clear();R.render(bg,screen);R.render(D,cam);(globalThis.Day33||globalThis.Life20)?.paint(LEVEL,R,cam)

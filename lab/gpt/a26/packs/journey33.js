@@ -63,6 +63,8 @@ function conflict(v,w,margin=.09){
  }return false
 }
 function create(A,D){
+ const rainTrip=globalThis.Weather35?.diary()
+ const L35=globalThis.Lift35?.setup(A,D)
  let seed=A.seed>>>0
  const rnd=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296)
  const pick=a=>a[floor(a.length*rnd())]
@@ -132,6 +134,7 @@ function create(A,D){
   r.stops.push({floor:key,id,a:at-.8,b:r.t+.8})
  }
  function transfer(r,to,options={}){
+  if(L35)return L35.pass(r,to,options,r.purpose35)
   const key=r.k
   lift(r,key,false,options)
   let p=(to!=='B2'&&gov[to]?.cabin?.at(-1))||[285.25,-49.075]
@@ -211,12 +214,13 @@ function create(A,D){
   const curb=mode==='bus'?279:311
   const P=motor?mode==='B2'?[306.9,-45.55]:[slot[1]-1.21,slot[2]+.49,mode==='OUT'?.17:0]:bus?[curb,74.94,.29]:[rnd()<.5?218:397,74.25,.29]
   const r=new Track(start,P,motor?mode:'OUT');Object.assign(r,{visits:[],stops:[],chairs:[],mode})
+  L35?.begin(r,group,qty)
   if(motor||bus)r.wait(1.65,bus?'stepOff':mode==='B2'?'handKey':'stepOut',0,{car:local[0].id})
   const front=!motor||mode==='OUT',link=[]
   if(front){
    if(mode==='OUT')link.push([P[0],38.9,.29],[335,38.9,.29],[335,35.6,.29],[310,35.6,.29],[310,32,.29])
    else link.push([302.95,74.25,.29],[302.95,48,.29])
-   link.push([302.95,33,.29]);r.path(link,5.6)
+   link.push([302.95,33,.29]);if(rainTrip){if(mode==='OUT')link.splice(-2,1);rainTrip.enter(r,id,qty,link)}else r.path(link,5.6)
   }else{
    if(mode==='B2')link.push([305.4,-44.2],[299,-44.2],[288,-45.5])
    else link.push([P[0],-73.4],[287.5,-73.4],[287.5,-59.8],[287.5,-52])
@@ -236,8 +240,10 @@ function create(A,D){
   }else{
    if(front){r.k='1F';r.path([[303.4,30,.03],...D.entry[0]],5.8,'entry',{area:'transit',via:r.t<630||r.t>=1200?'N1':'D3'})}
    function next(name,dur){
+    r.purpose35=name
     const s=A.shops[name]
     if(s.floor!==r.k)transfer(r,s.floor,{area:'transit'})
+    if(r.no35)return false
     if(opts.turn)return rejected(r,s)
     return visit(r,name,dur,id,opts.hero?s.routes[name===first?2:0]:null)
    }
@@ -245,6 +251,7 @@ function create(A,D){
    if(second&&second!==first&&!next(second,opts.more||46+rnd()*24))return
    const dest=front?'1F':mode
    if(r.k!==dest)transfer(r,dest,{area:'transit'})
+   if(r.no35)return
    if(front){
     // Keep the vestibule clear before the last door closes, including
     // the link from the lift, the sill and the companion's walking delay.
@@ -255,6 +262,7 @@ function create(A,D){
     r.k='OUT'
    }
   }
+  if(front&&rainTrip&&!rainTrip.exit(r))return
   if(motor){
    const x=slot[1],z=slot[2],top=mode==='OUT'?.17:0
    r.path([...link].reverse().slice(1),5.6,'returnCar')
@@ -297,6 +305,8 @@ function create(A,D){
    const p={id:id*10+j,group,body:opts.hero?bodies[j?6:1]:pick(bodies),index:j,carId:vehicle?.id||null,wear:id*10+j}
    g.members.push(p);people.set(p.id,{g,p})
   }
+  L35?.finish(r)
+  rainTrip?.commit(r,g)
   groups.push(g);cars.push(...local);rides.push(...r.stops)
   return g
  }
@@ -370,6 +380,7 @@ function create(A,D){
   }
   if(!v&&q.act==='pay'&&p.index)q.act='waitForParty'
   const actor={...q,...p,floor:q.k,mode:g.mode,slot:g.slot,party:g.members.map(m=>m.id),minute:t}
+  G.Audit38?.member(g,p,actor)
   return G.supply33?.kitchens33?.[q.k]?.trace?.(actor)||actor
  }
  function carAt(c,x=A.minute){
@@ -403,6 +414,7 @@ function create(A,D){
   return v
  }
  function liftAt(k,id,t){
+  if(L35)return L35.door(k,id,t)
   if(id!==ev)return null
   let v=0
   for(const s of rides)if(s.id===id&&s.floor===k&&t>=s.a&&t<=s.b)v=max(v,unit(min(t-s.a,s.b-t)*2))
@@ -453,7 +465,7 @@ function create(A,D){
   return o
  }
  for(const g of groups)g.track.list.forEach((s,i)=>s.n=i)
- const api={groups,cars,rides,people,sensors,featured:featured.members[0].id,lastExit,follow,carAt,ledger,liftAt,tried,
+ const api={rainTrip,groups,cars,rides,people,sensors,featured:featured.members[0].id,lastExit,follow,carAt,ledger,liftAt,tried,
   history(id){const a=people.get(Number(id));if(!a)return null
    const {g,p}=a;return {...p,enter:g.enter,leave:g.leave,party:g.members.map(m=>m.id),mode:g.mode,slot:g.slot,visits:g.visits,steps:g.track.list,vehicle:g.vehicle?.list,drop:g.drop?.list,pickup:g.pickup?.list}},
   visible(k,t=A.minute){t=timeValue(t);const out=[];for(const g of cells.get(floor(t/10))||[])for(const p of g.members){const q=follow(p.id,t);if(q&&!q.inside&&q.k===k)out.push(q)}return out}}
