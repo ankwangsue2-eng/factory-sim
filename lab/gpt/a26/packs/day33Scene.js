@@ -55,7 +55,7 @@ G.Day33Scene=async function(A,hooks){
  const mesh=(parent,geo,m,x,y,z,w,u,d)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,u,d);parent.add(o);return o}
  const box=(p,m,...a)=>mesh(p,cube,m,...a)
  let delivery,freight34,ledger35
- function drop(){G.People40?.cancel40();G.Service38A3?.release?.();delivery?.dispose();freight34?.dispose();freight34=delivery=ledger35=null;scene.clear();for(const x of pool)x.dispose();pool.clear();items=[];crew=[];clean=[];lamps=[];ropes=[];cover=[];door=[];key='';veil=null}
+ function drop(){G.MomentsB2?.release();G.People40?.cancel40();G.Service38A3?.release?.();delivery?.dispose();freight34?.dispose();freight34=delivery=ledger35=null;scene.clear();for(const x of pool)x.dispose();pool.clear();items=[];crew=[];clean=[];lamps=[];ropes=[];cover=[];door=[];key='';veil=null}
  function board(s,at){
   const [x,z,a]=at,food=s.kind==='food',dir=food?1:-1,dx=food?1.07:1.41
   const b=grp(scene,x+dx*cos(a)+dir*.43*sin(a),h,z-dx*sin(a)+dir*.43*cos(a),a+PI)
@@ -228,13 +228,23 @@ G.Day33Scene=async function(A,hooks){
  function paint(k,R,camera,C){
   if(k!==key)init(k)
   if(garage(k)){
-   const m=A.minute,staff=[]
+   const m=A.minute,staff=[],mom=k==='B2'&&G.MomentsB2
    G.Service38A3?.collect?.(k,m,staff,C)
    G.People40?.round(k,m,staff,C)
+   if(mom){
+    camera.updateMatrixWorld();fr.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    mom.collect(A,m,staff,frVisible)
+   }
    A.picking=[];A.lastFrame={floor:k,m,draw:staff.length,people:staff.length,cars26:true}
-   if(!staff.length)return
+   if(!staff.length&&!mom?.hasProps)return
    const draw=staff.map(q=>actor(q,m/2.4,full?1050:420)),clear=R.autoClear
-   try{R.autoClear=false;K.setup(false,h);batch.mesh.visible=true;batch.update(draw,draw.length,m/2.4);R.render(bodies,camera)}
+   try{
+    R.autoClear=false;K.setup(false,h)
+    if(mom)for(const a of draw)if(a.trip33.mom)mom.pose(a,a.trip33,m/2.4,K)
+    batch.mesh.visible=!!draw.length;if(draw.length)batch.update(draw,draw.length,m/2.4)
+    if(mom)mom.draw(T,bodies,batch,draw,h)
+    R.render(bodies,camera)
+   }
    finally{R.autoClear=clear}
    return
   }
