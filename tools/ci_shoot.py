@@ -158,8 +158,8 @@ with sync_playwright() as w:
               if not i:
                 base=v['yaw']
                 if who['gate'] and len(who['gate'])>1:
-                  a,b=who['gate'][0],who['gate'][-1]
-                  base=math.atan2(a[0]-b[0],a[1]-b[1])
+                  a,b_=who['gate'][0],who['gate'][-1]
+                  base=math.atan2(a[0]-b_[0],a[1]-b_[1])
                 angles={'':base+(.93 if name in ['계산','포장','주문'] else .46),'_왼쪽':base-1.34,'_오른쪽':base+1.34}
               for label,images in views.items():
                 h=(v['h'] if v['h'] is not None else y)+.92+v['dy']

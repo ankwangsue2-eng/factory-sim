@@ -4,11 +4,17 @@
    덤프는 python3 tools/zfight_dump.py 가 만듦(화면이 그 자세에서 실제로 그린 세모 = 인스턴스·잘린 벽·고른 부품 그대로).
    짝 = 법선 거의 같음(0.5도), 평면 높이 차 틈 이하, 색·재료·그림이 다름, 겹친 넓이 합 0.01 m² 넘음, 위(눈 높이각 40~65도 여덟 쪽)에서 보임.
    polygonOffset·depthWrite=false·셰이더에서 깊이를 민 것은 덤프할 때 빠짐. 등지고 맞댄 두 면은 한쪽만 그려지므로 뺌.
-   틈 값 근거: 직교 눈 near .1 far 640~790, 깊이 24비트 → 한 칸 0.038~0.047 mm. 셰이더 float32 로 300 m 자리를 돌리는 셈 오차가 0.1 mm 안팎,
-   눈 높이각 40도에서 높이 틈의 0.64 만 깊이로 남음 → (0.1×2+0.047)/0.64 ≈ 0.4 mm 부터 안 싸움. 직교라 멀리 봐도 같음. 여유 10배로 새 틈은 4 mm. */
+   틈 값 근거: 직교 눈 near .1 far 640~790, 깊이 24비트 → 한 칸 0.038~0.047 mm. 셰이더 float32 로 300 m 자리를 돌리는 셈 오차 + 깊이 반올림 = 99.5%가 0.05 mm 안(가장 나쁠 때 0.09; float32 흉내 4만 번),
+   눈 높이각 40도에서 높이 틈의 0.64 만 깊이로 남음 → 0.09×2/0.64 ≈ 0.3 mm 부터 안 싸움. 직교라 멀리 봐도 같음. 여유 10배로 새 틈은 3~4 mm. */
 const fs=require('fs'),path=require('path'),{hypot,abs,min,max,floor,round,sin,cos}=Math
 const A=process.argv.slice(2),opt=(k,d)=>{const i=A.indexOf(k);return i<0?d:(+A.splice(i,2)[1])},GAP=opt('--틈',.003),AREA=opt('--넓이',.01)
 let J=A.indexOf('--json');const out=J<0?null:A.splice(J,2)[1];const all=A.includes('--모두');if(all)A.splice(A.indexOf('--모두'),1)
+// 화면 규칙(index.html FLAT26)과 똑같이: 묶음 차례 + 어두운 칠 뒤로. 그 뒤에도 남는 싸움만 '번쩍'으로 셈
+const HTML=fs.readFileSync(path.join(__dirname,'../lab/gpt/a26/index.html'),'utf8'),RAW=A.includes('--규칙없이');if(RAW)A.splice(A.indexOf('--규칙없이'),1)
+const ORDER=RAW?[]:(()=>{const m=HTML.match(/const ORDER=(\[[\s\S]*?\n ?\])\n/);return m?new Function('return '+m[1])():[]})(),STEP=+(HTML.match(/STEP=(\d+)/)||[])[1]||0,MIX=RAW?0:+(HTML.match(/MIX=([.\d]+)/)||[])[1]||0,DARK=RAW?0:+(HTML.match(/DARK=([.\d]+)/)||[])[1]||0
+const rankOf=n=>{for(const [k,t]of ORDER)if(t.test(n))return k;return 0},UNIT=640/2**24,NOISE=.00006
+const push=(d,c)=>{const r=c>>16,g=c>>8&255,b=c&255,l=Math.sqrt(Math.min(1,(.3*r+.59*g+.11*b)/255)),mix=d.inst?MIX*((.137*r+.377*g+.613*b)%1):0
+ return (d.rank??=rankOf(d.leaf??d.name.split(' › ').pop()))*STEP*UNIT-(d.tie?DARK*(1-l)+mix:!d.tex?2*DARK*(1-l):0)}
 const PEOPLE=/people|사람|손님|직원 몸|herd|walker|crowd/i
 function load(f){const b=fs.readFileSync(f),n=b.readUInt32LE(0),h=JSON.parse(b.subarray(4,4+n).toString()),F=new Float32Array(b.buffer.slice(b.byteOffset+4+n,b.byteOffset+b.length));return {h,F}}
 function scan(file){
@@ -73,14 +79,16 @@ function scan(file){
     const col=e=>'#'+F[e*16+9].toString(16).padStart(6,'0')+'/'+F[e*16+10].toFixed(2)
     const id=[A1.name+' '+col(i),A2.name+' '+col(j)].sort().join(' ⇄ ')+'|'+a+(na>0?'+':'-')+'|'+round(c[a]*20)+'|'+floor(cx/1.5)+'|'+floor(cy/1.5)
     let r=pairs.get(id);if(!r)pairs.set(id,r={a:A1.name,b:A2.name,ma:A1.mname,mb:A2.mname,ca:col(i),cb:col(j),area:0,gap:0,gmin:9,pts:[],n:[nx[i],ny[i],nz[i]].map(v=>+v.toFixed(2)),up:abs(ny[i])>.9,two:dot<0})
+    {const f1=push(A1,F[k+9]),f2=push(A2,F[m+9]),lift=(h1-h2)*sign(na)*(dot<0?1:1)*.64*abs(na),sep=lift+f1-f2 // 40도 눈에서 깊이 차
+     if(abs(sep)<NOISE)r.fight=(r.fight||0)+ar;else if(abs(h1-h2)*abs(na)>.0004&&sep*lift<0)r.flip=(r.flip||0)+ar}
     r.area+=ar;r.gap=max(r.gap,gap);r.gmin=min(r.gmin,gap);r.pts.push([ar,...c]);
    }}}
  const res=[];for(const r of pairs.values()){if(r.area<AREA)continue
   r.pts.sort((x,y)=>y[0]-x[0]);let see=0,tot=0;for(const [ar,x,y,z] of r.pts.slice(0,12)){tot+=ar;let n=r.n,ok=0;for(const e of eyes){let d=n[0]*e[0]+n[1]*e[1]+n[2]*e[2];if(abs(d)<.12)continue;if(d<0&&!r.two&&!/2/.test(''))continue;if(!blocked(x+e[0]*1e-3,y+e[1]*1e-3,z+e[2]*1e-3,...e)){ok=1;break}}if(ok)see+=ar}
-  r.seen=+(see/tot).toFixed(2);r.area=+r.area.toFixed(4);r.gap=+(r.gap*1000).toFixed(2);r.gmin=+(r.gmin*1000).toFixed(2);const c=r.pts[0];r.at=[c[1]+h.org[0],c[2]+h.org[1],c[3]+h.org[2]].map(v=>+v.toFixed(3));r.people=PEOPLE.test(r.a)||PEOPLE.test(r.b);delete r.pts;if(all||r.seen>.05)res.push(r)}
+  r.seen=+(see/tot).toFixed(2);r.fight=+(r.fight||0).toFixed(4);r.flip=+(r.flip||0).toFixed(4);r.area=+r.area.toFixed(4);r.gap=+(r.gap*1000).toFixed(2);r.gmin=+(r.gmin*1000).toFixed(2);const c=r.pts[0];r.at=[c[1]+h.org[0],c[2]+h.org[1],c[3]+h.org[2]].map(v=>+v.toFixed(3));r.people=PEOPLE.test(r.a)||PEOPLE.test(r.b);delete r.pts;if(all||r.seen>.05)res.push(r)}
  return res}
 const sign=v=>v<0?-1:1
 const byFloor={};for(const f of A){const m=path.basename(f).match(/_([^_]+)_\d+\.bin$/),k=m?m[1]:f,t=Date.now(),r=scan(f);const L=byFloor[k]??=[];for(const x of r){const e=L.find(y=>y.ca===x.ca&&y.cb===x.cb&&y.a===x.a&&hypot(y.at[0]-x.at[0],y.at[1]-x.at[1],y.at[2]-x.at[2])<.8);if(!e)L.push(x);else if(e.area<x.area)Object.assign(e,x)}console.error(path.basename(f),r.length,(Date.now()-t)/1000+'초')}
-let bad=0;console.log('층\t짝\t넓이합m²\t0.4mm안(번쩍)\t0.4~3mm');for(const [k,L] of Object.entries(byFloor)){L.sort((a,b)=>b.area-a.area);const s=L.filter(r=>r.gmin<=.4);bad+=L.length;console.log([k,L.length,L.reduce((s,r)=>s+r.area,0).toFixed(2),s.length,L.length-s.length].join('\t'))}
+let bad=0;console.log('층\t3mm안 짝\t넓이합m²\t번쩍 짝\t번쩍 넓이m²\t차례 뒤집힘');for(const [k,L] of Object.entries(byFloor)){L.sort((a,b)=>b.area-a.area);const s=L.filter(r=>!r.people&&r.fight>=AREA),q=L.filter(r=>!r.people&&r.flip>=AREA);bad+=s.length;console.log([k,L.length,L.reduce((s,r)=>s+r.area,0).toFixed(1),s.length,s.reduce((s,r)=>s+r.fight,0).toFixed(1),q.length].join('\t'))}
 if(out)fs.writeFileSync(out,JSON.stringify(byFloor,null,1))
 process.exitCode=bad?1:0
