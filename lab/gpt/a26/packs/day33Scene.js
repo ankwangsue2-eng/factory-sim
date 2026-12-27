@@ -293,8 +293,8 @@ G.Day33Scene=async function(A,hooks){
    }
   }
   // One continuous security post, independent of the mobile patrol.
-  if(G.MomBLD&&k==='1F'&&A.night36&&G.Supply33&&frVisible(267.65,-49.73))
-   list.push({id:927100,x:267.65,z:-49.73,yaw:Math.PI/2,body:'security',staff:true,act:'work',deskBLD:true})
+  if(G.MomBLD&&k==='1F'&&A.night36&&G.Supply33&&frVisible(267.725,-51.01))
+   list.push({id:927100,x:267.725,z:-51.01,yaw:Math.PI/2,body:'security',staff:true,act:'work',deskBLD:true})
   if(!dawn)stage362?.collect(k,m,list,h,C)
   weather35?.before(k,m,list)
   const kitchen=dawn?null:G.Kitchen33Scene?.(G.supply33,k,T,bodies,list,frVisible,C)

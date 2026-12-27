@@ -18,7 +18,7 @@ def face(f,w,d,v=0,m=0):
     return Polygon([q(-w+2*w*i/n,a) for i in range(n+1)]+[q(w-2*w*i/n,b) for i in range(n+1)])
 def decks(f,m=0):
     k=f['k'];L=f.get('L') or [];o=[]
-    if k=='discRail':o=[(.12,face(f,f['w']/2,0,0,m))]
+    if k=='discRail':o=[(.12,face(f,f['L'][0][1]+.015,0,0,m))]   # 바닥 원판은 봉 원만큼(자료의 w 보다 작게 그려짐)
     elif re.match('disc|podium',k):o=[(l[2],face(f,l[1],0,0,m)) for l in L] or [(f['h'],face(f,f['w']/2,0,0,m))]
     else:
         o=[(l[2],face(f,l[1],l[3] if len(l)>3 else f['d'],l[4] if len(l)>4 else 0,m)) for l in L]
@@ -60,7 +60,9 @@ def scan(F,d):
         near=[pz for g_,D_ in K if abs(g_['x']-q['p'].centroid.x)<4 and abs(g_['y']-q['p'].centroid.y)<4 for pz in D_ if -.03<=q['z']-pz[0]<=.03]
         S=[p.buffer(.01) for z,p in near]+[o['p'].buffer(.012) for o in A if o is not q and -.02<=q['z']-(o['z']+o['h'])<=.03 and abs(o['p'].centroid.x-q['p'].centroid.x)<1.5]
         fr=1-(unary_union(S).intersection(q['p']).area/q['p'].area if S else 0)
-        if q['z']<.03:continue
+        if q['z']<.03:   # 바닥에 놓인 것이 행거 발판에 반쯤 박힘
+            if f['k'] in HANG and decks(f)[-1][1].intersection(q['p']).area>.1*q['p'].area:bad.append(('파묻힘',q,.12))
+            continue
         if fr>.3 and any(o is not q and o['i']==q['i'] and o['z']<q['z']<o['z']+o['h'] and o['p'].buffer(.012).intersection(q['p']).area>.9*q['p'].area for o in A):continue   # 상자·쟁반 안에 담긴 것
         if fr>.3:bad.append(('뜸' if fr>.97 else '걸침',q,round(fr,2)))
     for a in range(len(A)):
@@ -89,8 +91,8 @@ if __name__=='__main__':
                 if b[0]=='봉밑뜸':q['v'][3]=round(q['v'][3]+b[2]-.01,4);done.add(k);n+=1;A=lots(F,d);continue
                 f0=d['fx'][d['it'][q['i']][6]];grp=pile(A,k);ks={(o['i'],o['n']) for o in grp}
                 if f0['k'] in HANG and q['n']!='*' and .03<q['z']<.12 and q['h']<.6:q['v'][3]=round(q['v'][3]+.12-q['z'],4);done.add(k);n+=1;A=lots(F,d);continue   # 발판 속에 묻힌 것은 발판 위로
-                own=f0['k'] in('cosm','gond2')   # 화장품대·곤도라는 같은 윗면 안에서만 비켜 놓음
-                if b[0]!='파묻힘' and f0['k'] in HANG and q['n']!='*':   # 행거 발판 위 상품: 그 자리에서 발판까지 내림
+                own=f0['k'] in('cosm','gond2','discRail')   # 화장품대·곤도라는 같은 윗면 안에서만 비켜 놓음
+                if (b[0]=='뜸' or b[0]=='파묻힘' and q['z']<.03) and f0['k'] in HANG and q['n']!='*':   # 행거 발판 위 상품: 그 자리에서 발판까지 내림
                     zlo=min(o['z'] for o in grp);dk=next((z for z,p in decks(f0) if z<.2 and p.buffer(.01).intersection(q['p']).area>.7*q['p'].area),None)
                     if dk is not None and not any((o['i'],o['n']) not in ks and o['z']<dk+q['h']-.005 and o['z']+o['h']>dk+.012 and o['p'].intersection(q['p']).area>.03*q['p'].area for o in A):
                         for kk in ks:w=d['gr'][kk[0]][kk[1]];w[3]=round(w[3]+dk-zlo,4);done.add(kk)

@@ -16561,7 +16561,7 @@ function environmentCache12(W,C,rig){
  // 실내 창밖용 카메라. 외부 화면에서 마지막으로 선택한 차량 행을 가져오지 않는다.
  const yardFr38=new T.Frustum(),yardVP38=new T.Matrix4(),yardEye38=new T.Vector3()
  let yardStamp38=-1
- // 지금 보는 층 바닥판 뒤에 통째로 숨은 바깥 물건(세워 둔 차, 1층 쇼윈도 마네킹)은 안 그림(12/27).
+ // 지금 보는 층 바닥판 뒤에 통째로 숨은 1층 쇼윈도 마네킹은 안 그림(12/27). 세워 둔 차에도 걸어 봤으나 빠지는 차가 없어(247각도에서 2대) 뺌.
  // 바닥판 윗면을 0.5 m 칸 지도로 만들고, 물건을 감싼 공을 보는 방향으로 바닥판 높이까지 밀어 올린 자리가
  // 둘레 1 m 까지 모두 바닥판이면 = 화면에서 바닥판에 다 가림. 구멍·가장자리에 조금이라도 걸치면 그대로 그림. 끄기 ANS_HIDE41=false
  let plate41=null,dolls41=null
@@ -16648,11 +16648,10 @@ function environmentCache12(W,C,rig){
      yardEye38.set(0,0,0).unproject(camera)
      // FIX41: 기존 차량 인스턴스와 그림자를 층 카메라로 갱신한다.
      if(globalThis.ANS_FIX41!==false&&C.floor12>=3)yardFr38.section41=camera
-     yardFr38.hide41=photo?null:hide41(camera)
      try{road26.select(Number.isFinite(span)?span:40,yardFr38,yardEye38)}
      finally{yardFr38.section41=null}
     }
-    const undoll41=yard38&&!photo?dollCut41(yardFr38,yardFr38.hide41):null
+    const undoll41=yard38&&!photo?dollCut41(yardFr38,hide41(camera)):null
     previous=inner
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible

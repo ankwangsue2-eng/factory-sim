@@ -890,7 +890,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   }
   for(let i=0;i<objs.length;i++){
    if(i>=230&&i<304||i===320||i===324)continue;
-   const o=objs[i];if(o.curve||i>=310&&i<=312||i>=314&&i<=316)continue;
+   const o=objs[i];if(o.retired42||o.curve||i>=310&&i<=312||i>=314&&i<=316)continue;
    if([23,24,25,26,114,115,222,228].includes(i))continue;
    const {kind:k,face}=o,b=o.finished||o.box,[x,y]=mid(b),a=facing[face],eastwest=face==='E'||face==='W',w=eastwest?b[3]-b[1]:b[2]-b[0],d=eastwest?b[2]-b[0]:b[3]-b[1],room=labelRoom(i);
    audit.counts[k]=(audit.counts[k]||0)+1;
@@ -1114,7 +1114,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    g.fillStyle='#f5f4f1';g.fillRect(2,44,79,36);
    for(let i=0;i<objs.length;i++){
    if(i===176||i===180||i>=230&&i<304||i===320||i===324)continue;
-    if(objs[i].curve||objs[i].kind==="table_b")continue;
+    if(objs[i].retired42||objs[i].curve||objs[i].kind==="table_b")continue;
     const {box:b,kind:k}=objs[i];if(['hood','turn','ext','sign','wheel','grab'].includes(k))continue;
     const [x,y]=mid(b),w=b[2]-b[0],d=b[3]-b[1],deep=['locker','cold','vanity','serve','counter','equip','sofa','steel','bench','recliner','booth'].includes(k);
     g.save();g.translate(x+.012,y-.042);g.scale(.51*w+.22,.52*d+.21);

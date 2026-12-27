@@ -1,2 +1,2 @@
 FINE=1 python3 tools/lean_look.py out 5F
-python3 tools/forms_dump.py out 5F 2F 3F 4F 6F 1F; FINE=1 python3 tools/lean_look.py out 12F
+FINE=1 python3 tools/lean_look.py out 4F; mkdir -p out/겨울; FINE=1 Q='&outfitSeason=겨울' python3 tools/lean_look.py out/겨울 5F

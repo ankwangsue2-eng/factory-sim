@@ -962,7 +962,8 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   }
  }
  function signage25(){
-  frame(57.2,62.756)
+  const desk=F.find(o=>o.index===8)
+  frame(desk.center[0],desk.box[1]+.006)
   for(let s of ['TEA   /   DESSERT','COCKTAILS','CLOSED']){
    const m=plaque(s,0,-.023,.842,.71,.113,edge,velvet)
    m.userData.live11=true;barSigns.push(m)
@@ -1616,8 +1617,9 @@ function Dining25({D,walkLegs25,Person,agents,log,free,reserve,options,stains,ma
  const topLine=[40,64.67],eastHall=[54.82,64.72],bHall=[54.83,61.82],gateR=[lift,topLine,ri,rh],gateB=[lift,eastHall,bHall,bi,bh]
  const kOut=[[49.33,66.82],kdoor,[49.45,64.68]],bOut=[[68.44,61.146],[68.44,62.684],bk,[70.95,63.817],bRear],rOut=[[40,67.25],ri,topLine],frontB=[bh,bi,bHall,eastHall]
  const lPath=[east,[71.49,65.6],lounge,locker],stockPath=[east,[71.49,65.6],lounge,[72.10,66.13],[72.529,66.164],[72.82,66.69],stock]
+ const podium=D.furniture.find(o=>o.index===8),[bx]=podium.center,byFront=podium.box[1]
  const homes={
- B:[[57.13,62.42],[67.35,61.12],[70.12,61.134],[63.648,61.64],[59.93,61.45],[69.54,62.682],[72.458,61.051]],
+ B:[[bx-.07,byFront-.33],[67.35,61.12],[70.12,61.134],[63.648,61.64],[59.93,61.45],[69.54,62.682],[72.458,61.051]],
  K1:[[46.11,70.877],[48.989,74.57],[46.213,69.204],[49.06,69.62],[46.102,72.922],[49.135,72.515],[49.539,67.395],[49.485,68.475]],
  R:[[37.56,66.924],[43.954,69.69],[32.19,69.66],host,[31.31,72.47],[36.43,75.57],[41.55,72.464],[35.24,69.73],[43.96,67.02],[44.474,70.449],[44.489,74.039]],
  }
@@ -1696,7 +1698,7 @@ function Dining25({D,walkLegs25,Person,agents,log,free,reserve,options,stains,ma
    if(g!=='COMMON'){
     let d=bar?S:k?(m.home[0]<47?E:W):N
     job([m],start+53,299,'B1 위생·오픈 준비',[],'stock','cloth',d)
-    if(bar&&n<=3)job([m],61109,171,'B2 17시 교대·메뉴 전환',n===1?[[57.62,62.385]]:[[68.15+n*.52,61.16]],'guide','note',n===2?E:W)
+    if(bar&&n<=3)job([m],61109,171,'B2 17시 교대·메뉴 전환',n===1?[[bx+min(.42,podium.size[0]*.40),byFront-.365]]:[[68.15+n*.52,61.16]],'guide','note',n===2?E:W)
     if(r||k){
       if(start<53100)job([m],52200+19*n,150,'B2 인수인계',[],'guide','note',E)
       if(start<53100)job([m],54004+n*9,270,'F11 브레이크 정비',[],'stock','cloth',d)

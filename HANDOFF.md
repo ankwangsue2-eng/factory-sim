@@ -73,6 +73,7 @@
 > ★ 2026-12-14 20:36 광수: **규칙 정리판** — 규칙은 `RULES.md` 하나(맨 위 요약 한 화면부터), 물어볼 충돌 `docs/규칙/충돌_광수확인.md`, 넣은 뒤 `python3 tools/규칙정리.py`. 아래 글의 "RULES n장"은 옛 번호(바뀐 표는 RULES 0장).
 
 ## ★ 먼저 읽기 — 지금 하는 일: 이웃 사옥 = 백화점 내부 (본계정·부계정·Duet 공통)
+- 12/27 12:06 뜬물건(가지 kw/fl-1227): 곡선 매대·행거 상품은 `python3 tools/float_lots.py`(0건이어야 함, shops26_make→tills→rest→이것 `--고침`→`node tools/people_touch.cjs <층>` 차례), 층 옮겨 다니기는 `tools/floor_walk.py`. `float_check.cjs`(세모로 재기)는 헛것이 많아 합격 기준으로 쓰지 말고 볼 자리 고르기에만.
 
 ### 지금 상태 (2026-12-11 13:20, 부계정이 적음)
 - 12/19 22:3x 부계정 에이전트 J(a24 배수): E의 drain24 위에서 — 지붕 홈통 G0~G5를 지붕 색 입술+6 cm 그림자 틈으로(격자·금속 테 뺌, 멀리 실루엣 전후 같음), 카페 차양 앞 홈통+빗물 체인 2줄(cinema/cafe12.js, 고리 사슬 멀리·가까이 같음), 중정 벽 수직관 점검구 8, 넘침 토출구 4(1층 서·동 y 33.5·56 빈 돌벽). 원본 src/facade_details.js = packs/building.js drain24 둘 다 같이 고칠 것. 검사값 window.drain24QA. 사진 /home/claude/review/a24_J/. 안 함: 옥상 난간 넘침구 4(둥근 어깨 면이라 외형 해침 — 광수 확인 뒤), 바닥 1/100 기울기(눈에 안 보임).

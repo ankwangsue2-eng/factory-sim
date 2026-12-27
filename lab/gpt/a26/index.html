@@ -1743,12 +1743,12 @@ const ortho=new T.OrthographicCamera(-1,1,1,-1,.1,790),el=R.domElement
 let cam=ortho
 /* 같은 높이에 겹친 두 면이 각도마다 번쩍이지 않게, 이기는 쪽을 늘 정해 둠(광수 12/27 "각도에 따라서 계속 번쩍번쩍"). 전 층·바깥 공통
    ① 물건 묶음끼리: 이름으로 정한 차례 ② 한 묶음 안: 칠(색·재료 번호)마다 정해진 만큼 0~0.9 mm 뒤로.
-   값은 전 층 덤프(겹친 짝 4만 9천)로 맞춘 것(차례는 -.8~.6 안: 더 벌리면 3 mm 넘게 띄운 것이 뒤집힘): '일부러 1 mm 넘게 띄운 앞뒤가 안 뒤집히기'가 먼저, 번쩍임 줄이기가 다음. 고치면 tools/zfight_check.cjs 로 다시 셀 것(이 덩어리를 그대로 읽어 셈).
+   값은 전 층 덤프(겹친 짝 4만 9천)로 맞춘 것(지붕 rim 을 낮추면 지붕 줄 가장자리에 검은 점이 비침. 차례는 -.8~.6 안: 더 벌리면 3 mm 넘게 띄운 것이 뒤집힘): '일부러 1 mm 넘게 띄운 앞뒤가 안 뒤집히기'가 먼저, 번쩍임 줄이기가 다음. 고치면 tools/zfight_check.cjs 로 다시 셀 것(이 덩어리를 그대로 읽어 셈).
    깊이 한 칸 = (640~790 m)/2^24 = 0.04~0.05 mm, 셈 오차 0.05 mm(가장 나쁠 때 0.09, 4만 번 셈) */
 const RULE26=(()=>{
  const UNIT=.0425,STEP=18,DARK=.2,MIX=.7,ONE=1.6,K=[.051,.635,.3],KA=.553 // UNIT·DARK·MIX·ONE 은 mm
  const ORDER=[
-  [.6,/^$/],[-.6,/^Wide · EV$/],[-.4,/lift banks$|^EV · car/],[-.6,/^wood$/],[-.1,/^(rim|inn)$/],[-.3,/^(out|cw|cw17|lamp)$/],[-.45,/^lin$/],[.35,/fitted rooms$/],[-.8,/바깥벽 채움$|^B1 box$|^yard\.structure$/],[.2,/^Wide · liners$/],
+  [.6,/^$/],[-.6,/^Wide · EV$/],[-.4,/lift banks$|^EV · car/],[-.6,/^wood$/],[.5,/^rim$/],[-.1,/^inn$/],[-.3,/^(out|cw|cw17|lamp)$/],[-.45,/^lin$/],[.35,/fitted rooms$/],[-.8,/바깥벽 채움$|^B1 box$|^yard\.structure$/],[.2,/^Wide · liners$/],
   [0,/^R11 solid$/],[.4,/^box$|· workshop$/],[-.6,/^v2\.1 · shell$/],[-.4,/^vc$/],[-.5,/^Wide · Secondary/],[-.8,/테라스 카페/],[.2,/노을 언덕/],[-.1,/^Wide · Sky$/],[.2,/^Wide · Deck$/],[-.3,/^Wide · (Sky|Deck)/],[.1,/^S-HALL1 · 틀/],[-.6,/^S-(LOBBY|HALL)\d/],
   [-.1,/cabinetry/],[.2,/· finish$/],[-.4,/^쇼윈도 · 진열품/],[.4,/Mannequin26$|^시설 장비 |· hinges$|individual merchandise|^ESC-20 · 고정판|^B13 /],[-.5,/^유도등 26|^AN’S · 디테일.* solid$|책 표지$|^R11 tex/],[-.4,/^AN’S · 디테일.* type$/],
   [-.8,/^실내 바닥/],[.1,/상업층 바닥/],[-.5,/^steel$/]]
@@ -4415,21 +4415,23 @@ const Warm26=window.Warm26=(()=>{
  }
 })()
 window.dirty26=()=>{dirty=true}
-// 액자·벽 마감의 기존 묶음에 같이 넣는다. 첫 화면에는 투명한 한 점만 쓰고 원래 그림을 남긴다.
+// r147은 아직 올리지 않은 Texture에 투명 한 점을 쓴다. 원화가 올 때 딱 한 번 제 크기로 올린다.
 let sourceArt42
 if(new URLSearchParams(location.search).get('art42')!=='0')window.artTile42=(C,n,w,h)=>{
  if(!C.art42){
-  const blank=document.createElement('canvas');blank.width=blank.height=1
-  const map=new THREE.CanvasTexture(blank);map.encoding=THREE.sRGBEncoding;map.anisotropy=4
+  const map=new THREE.Texture();map.encoding=THREE.sRGBEncoding;map.anisotropy=4
   const mat=new THREE.MeshBasicMaterial({map,alphaTest:.5})
-  C.art42={mat,tiles:[],cols:n>24?3:5,rows:n>24?2:5}
+  C.art42={mat,tiles:[],width:n>24?792:1536,x:0,y:0,bottom:0}
  }
- // 액자 안쪽의 실측 비율대로 UV를 잡아, 정사각형 원화와 양옆/위아래 여백을 한 면에 인쇄.
- const {tiles,cols,rows}=C.art42,i=tiles.length,W=cols*264,H=rows*264
- const x=i%cols*264+132,y=Math.floor(i/cols)*264+132
- const u=256*Math.min(1,w/h),v=256*Math.min(1,h/w)
- tiles.push([n,x,y,Math.min(u,v)])
- return [(x-u/2)/W,1-(y+v/2)/H,u/W,v/H]
+ // 긴 변은 최소 256점, 짧은 변은 원화의 256점까지. 큰 액자도 그림은 정사각형 그대로, 남는 폭은 종이.
+ const q=C.art42,k=256/Math.max(Math.min(w,h),Math.min(1,Math.max(w,h)))
+ const u=w*k,v=h*k,dx=Math.ceil(u)+8,dy=Math.ceil(v)+8
+ if(q.x+dx>q.width){q.x=0;q.y=q.bottom}
+ const x=q.x+dx/2,y=q.y+dy/2
+ q.tiles.push([n,x,y,Math.min(u,v)])
+ q.x+=dx;q.bottom=Math.max(q.bottom,q.y+dy)
+ // 묶기 전에는 화소 좌표로 두고, 다 채운 판의 실측 크기로 한 번에 정규화한다.
+ return [x-u/2,-y-v/2,u,v]
 }
 function openedArt42(){
  const q=window.B5?.C?.art42
@@ -4445,7 +4447,7 @@ function openedArt42(){
  })
  sourceArt42.then(im=>{
   if(!im||window.B5?.C?.art42!==q)return
-  const sheet=document.createElement('canvas');sheet.width=q.cols*264;sheet.height=q.rows*264
+  const sheet=document.createElement('canvas');sheet.width=q.width;sheet.height=q.bottom
   const g=sheet.getContext('2d');g.fillStyle='#f4eee1';g.fillRect(0,0,sheet.width,sheet.height)
   g.imageSmoothingQuality='high'
   for(const [n,x,y,side] of q.tiles){
@@ -4453,7 +4455,9 @@ function openedArt42(){
    if(n>24){g.strokeStyle='#c39864';g.lineWidth=2;g.strokeRect(x-125,y-125,250,250)}
    g.drawImage(im,k%5*256,Math.floor(k/5)*256,256,256,x-size/2,y-size/2,size,size)
   }
-  q.mat.map.image=sheet;q.mat.map.needsUpdate=true
+  const map=q.mat.map
+  map.repeat.set(1/sheet.width,1/sheet.height);map.offset.y=1
+  map.image=sheet;map.needsUpdate=true
   B5.pose(readPose(),true);dirty=true
  }).catch(e=>console.warn('[벽 그림 42]',e))
 }

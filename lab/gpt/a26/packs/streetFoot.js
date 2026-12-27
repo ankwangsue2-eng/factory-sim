@@ -324,6 +324,30 @@ window.StreetFoot=(()=>{
     targets:{R:{at:R,weight:1,reach:.1},look:[.46,1.33,.86]}})
    M.write(batch,j,o,[a.rx,a.lift6,a.ry],a.ra,a,s,true)
   }
+  // G49. Only the last walker on each real crossing signals to the
+  // stopped drivers. Leave the 25 s walk phase and the footsteps untouched.
+  function lastBLD(actors){
+   const M=window.Motions30
+   if(!M||!crossing.size)return
+   for(const p of crossing.values()){
+    const r=p.u,d=r.dist
+    if(d<=24.9||d>=29.14||p.kind!=='crossing'||!p.moving)continue
+    const a=p.actor,i=actors.indexOf(a)
+    if(i<0||a.hasBag||a.carry6?.some(o=>!o.off))continue
+    const end=r.delay+30.56/r.pace
+    let clear=true
+    for(const v of crossing.values())if(v!==p&&v.u.k===r.k&&
+     (v.u.delay+30.56/v.u.pace>end||hypot(v.actor.rx-a.rx,v.actor.ry-a.ry)<.73)){
+     clear=false;break
+    }
+    if(!clear||actors.some(o=>o!==a&&hypot(o.rx-a.rx,o.ry-a.ry)<.71))continue
+    const u=MomBLD.smooth((d-24.9)/1.08)*MomBLD.smooth((29.14-d)/1.05),k=a.stature||1
+    const o=M.sample('help30',.51*M.info.help30.duration,{walk:true,stature:k,
+     targets:{R:{at:[-.235*k,1.622*k,.18*k],weight:1,reach:.1},look:[-.32,1.33,.93]}})
+    M.write(batch,i,o,[a.rx,a.lift6,a.ry],a.ra,a,u,true)
+   }
+  }
+
   // G51. Follow the survey tangent, 66 cm from W4 and W12. The line
   // starts at the animated palm, never at a fixed point in space.
   let petsBLD
@@ -425,7 +449,7 @@ window.StreetFoot=(()=>{
    for(const id of drivers.keys())if(!now.has(id))drivers.delete(id)
    color.value.set(...[[1,1,1],[1,.89,.8],[.68,.73,.84]][day])
    const q=people.paint(actors,sim.time)
-   if(window.MomBLD){hailBLD(actors);dogsBLD(actors,list)}
+   if(window.MomBLD){lastBLD(actors);hailBLD(actors);dogsBLD(actors,list)}
    if(window.RoadPerf36)RoadPerf36.pedestrians(batch,actors,q)
    const hat=wear(actors);view39?.paint(actors,batch.matrices)
    return {calls:q.calls+(hat?1:0),tri:q.triangles+hat*hats.geometry.index.count/3,n:actors.length}

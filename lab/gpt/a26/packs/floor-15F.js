@@ -606,6 +606,7 @@ function furnish26(B,objs){
   // 중회의실: 화면을 등지던 끝 의자를 옆줄로(12/25)
  let mon=0;
  objs.forEach((o,i)=>{
+   if(o.retired42)return; // 북쪽 문 앞 비운 자리
    if(i===211||i===215)return; // reserved for C01
    B.begin(i);
    const {box:bounds,h,kind,col}=o,[x1,y1,x2,y2]=bounds,

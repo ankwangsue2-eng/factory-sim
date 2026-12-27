@@ -105,7 +105,6 @@ function pass(ctx,q,p,fr,on,live){
  for(const c of items){
   if(!c.show||!inFrustum(c,fr,3.3)){stat.off++;continue}
   if(on&&covered(ctx,c.x,c.y+1.08,c.z,3.3)){stat.blocked++;continue}
-  if(!live&&fr?.hide41?.(c.x,c.y+1.08,c.z,3.3)){stat.blocked++;continue} // 층 바닥판 뒤(commons.js hide41)
   const o=20*c.slot
   const ref=one.near[c.type]
   issue(ctx,q,p,on,N,c.slot,buf,ref,c.type,null,stat)

@@ -7,7 +7,7 @@ function retailView6(T,root,scene,data,redraw,unit){
     data.floor==='5F'||data.floor==='6F'?retailStream6(T,root,data):retailStock6(T,root,data)
  let dirty=false
  function move(s,where){
-  if(where==='hand'&&!held.has(s)){
+  if(where==='hand'&&!held.has(s)&&stock.can(s)){
    const piece=stock.take(s)
    if(!piece)return
    piece.mesh.frustumCulled=false
