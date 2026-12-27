@@ -1,6 +1,2 @@
-python3 tools/gpu_mem.py 7F 1F 5F
-python3 tools/open_seq.py 1F 7F 14F 5F B1
-python3 tools/open_seq.py 17F 13F 4F 3F 2F
-python3 tools/open_seq.py 16F 9F 10F 8F 6F
-python3 tools/open_seq.py 15F 12F 11F B2 B3 B4 B5
-python3 tools/tri_names.py out OUT 7F
+mkdir -p out; python3 tools/leak_check.py | tee out/leak.txt
+mkdir -p out; python3 tools/home_check.py | tee out/home.txt
