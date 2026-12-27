@@ -1,0 +1,17 @@
+검사 7 장면 388 프레임 20 Hz · 보행 8 Hz 화면 보간
+경과 2 분 0 회 재탐색
+경과 4 분 1 회 재탐색
+경과 6 분 1 회 재탐색
+경과 8 분 1 회 재탐색
+53초 걸림 · 벽 0 겹침 0 순간이동 0 30초 갇힘 2 · 다시 정함 {"stroll":87,"meet":5,"return":34,"approach":19,"browse":53,"gate":27,"toSeat":14,"xTidy":4,"xGrab":2,"xPark":30,"toBench":9,"home":20,"serverWalk":3,"xMach":2,"xWay":3,"xCart":4,"queue":10,"xCartBack":21,"xBasketBack":1,"xBasket":2,"collect":1}
+     갇힘 {"from":364,"id":136,"role":"guest","at":394,"x":280.71,"z":-13.61,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":11379,"near":"140 guest approach -0.72,-0.28","sec":35}
+     갇힘 {"from":418,"id":162,"role":"guest","at":448,"x":281.49,"z":-10.94,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":13053,"near":"98 guest return -0.56,-0.57 | 164 guest return 0.03,-0.76 | 243 server idle 0.71,0.01","sec":36}
+장부 {"ok":true,"total":57083,"now":57083,"bad":0,"by":{"shelf":1990,"store":19930,"paper":4943,"out":70,"slips":9990,"cups":9993,"컵":9998,"case":34,"종이":0,"싼 종이":11,"버린 컵":1,"tower":34,"arm":16,"stand":7,"use":13,"cart":18,"pocket":8,"bag#219":3,"bag#156":2,"bin":3,"bag#203":1,"bag#209":1,"bag#250":1,"bag#274":1,"bag#278":1,"bag#317":3,"bag#289":1,"bag#290":1,"bag#297":1,"hand":5,"bag#300":1,"bag#320":1,"bag#305":1}} []
+판매(물건 있는 계산) 푸른장 마켓(신선·식료품) 28건 물건 1.3개 12.8초(11~18) · 물비늘(수산) 4건 물건 1.0개 10.9초(10~11) · 한결(발효식품) 1건 물건 1.0개 10.6초(11~11) · CAVELIAN(와인) 12건 물건 1.0개 10.1초(10~11)
+연 계산대 평균 5.0 최대 9 · 줄 평균 0.5 최대 3 · 결제 {"order":[85,4.4],"pay":[162,4.6],"bag":[31,3.4]}
+손 시킴 1498 못 닿음 17 {"봉투":[8,0.079],"집음":[1,0.055],"담음":[1,0.073],"올림":[3,0.028],"받음":[2,0.065],"카트":[2,0.217]} · 가장 오래 묶임 530 [ 91, 'return', 'B1' ]
+안전장치로 풀어 준 사람 1
+카트 {"taken":13,"back":0,"hit":2312,"pivot":11943,"stuck":0,"retry":{"stroll":87,"meet":5,"return":34,"approach":19,"browse":53,"gate":27,"toSeat":14,"xGrab":2,"xPark":30,"toBench":9,"home":20,"serverWalk":3,"xCart":4,"queue":10,"xCartBack":21,"collect":1},"retrace":4,"기계":{"주문 기계":9,"보관함에 맡김":6,"물":6,"보관함에서 찾음":3,"분리수거":4},"문":{"유리문":10,"뚜껑":8,"못 엶":0,"막이":22},"누름":66}
+건네기 {"served":11,"filled":9,"late":0}
+새 설비에서 집음 {"아이스크림 막대":3,"오징어 봉지":2,"아이스크림 통":1,"아이스크림 콘":4,"키친타월 두 롤":1}
+음식 장부 {"kitchen":2,"plate":1,"pass":0,"hand":17,"table":54,"rack":12,"pile":1,"cart":19,"tub":0,"ordered":250,"served":91,"returned":176,"washed":144,"seeded":156,"parties":40,"in9":236,"wiped":90,"taps":23,"tapsBack":21,"together":16,"out":71,"back":176,"ok":true,"chairOver":0}
