@@ -17,7 +17,7 @@ function sandbox(){
  e.window=e.globalThis=e.self=e;e.sectionFloors12=[]
  const deep26=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:k==='then'?undefined:deep26(),apply:()=>deep26()});for(const k of ['cinemaAssets18','R19Art'])e[k]=deep26() // 그림 창고: 자리 계산에는 안 쓰임
  e.fetch=async u=>{const b=fs.readFileSync(path.join(A26,String(u).split('?')[0]));return {ok:true,json:async()=>JSON.parse(b),arrayBuffer:async()=>b.buffer.slice(b.byteOffset,b.byteOffset+b.length)}}
- const el=()=>{const c=px();return {getContext:()=>c,width:0,height:0,style:{},addEventListener(){},removeEventListener(){}}};e.document={createElement:el,createElementNS:el,fonts:{load:async()=>{}},addEventListener(){}}
+ const el=()=>{const c=px();return {getContext:()=>c,width:0,height:0,style:{},addEventListener(){},removeEventListener(){},remove(){}}};e.document={head:{append(){},appendChild(){},querySelector(){return null}},body:{append(){}},querySelector(){return null},createElement:el,createElementNS:el,fonts:{load:async()=>{}},addEventListener(){}}
  e.Image=class{constructor(){this.width=this.naturalWidth=640;this.height=this.naturalHeight=180}set src(v){this.s=v;setTimeout(()=>this.onload?.(),0)}get src(){return this.s}async decode(){}}
  e.R={domElement:{addEventListener(){},removeEventListener(){},height:1688,width:780},capabilities:{getMaxAnisotropy:()=>4}}
  vm.createContext(e);vm.runInContext('var module,exports,define;'+fs.readFileSync(path.join(A26,'B5/src/three.js'),'utf8'),e)
