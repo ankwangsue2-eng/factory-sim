@@ -1,0 +1,84 @@
+판 d1696e5f8
+0 화면 안
+   208 | guest | meet | 322.50,-44.38 | 장면 - | A11_shoulder/shoulder A13_overcoat/forearm | hold6 
+   283 | guest | partyWalk | 322.55,-43.59 | 장면 - | A11_shoulder/shoulder | hold6 
+   284 | guest | partyWalk | 321.86,-44.01 | 장면 - | A02_paper_small/hand | hold6 
+   285 | guest | partyWalk | 322.12,-43.05 | 장면 물·수저·앞접시 챙겨 오기 |  |  
+   286 | guest | partyWalk | 321.34,-44.18 | 장면 - | A11_shoulder/shoulder A01_paper_large/hand A02_paper_small/hand | hold6 
+   320 | guest | partyWalk | 320.68,-44.94 | 장면 - | A02_paper_small/hand | hold6 
+   321 | guest | partyWalk | 321.51,-44.80 | 장면 - |  |  
+   323 | guest | partyWalk | 322.12,-44.80 | 장면 - | A11_shoulder/shoulder A01_paper_large/hand A08_iced/cup | hold6 
+   327 | guest | partyWalk | 322.96,-44.08 | 장면 포기하고 옆집으로 옮기기 | A11_shoulder/shoulder | hold6 
+3 화면 안
+   323 | guest | partyWalk | 320.44,-43.91 | 장면 - | A11_shoulder/shoulder A01_paper_large/hand A08_iced/cup | hold6 
+판 d1696e5f8
+0 화면 안
+2 화면 안
+판 d1696e5f8
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/spot_film.py", line 15, in <module>
+    y=p.evaluate('''()=>{const L=Life20,D=window.Day33,go=L.advance.bind(L),day=D?.advance?.bind(D);L.advance=()=>{};if(D)D.advance=()=>{};const B=People6.live.batch,u=B.update;B.update=function(o,...r){window.O9=o.slice();return u.call(this,o,...r)};window.S9={go:d=>{day?.(d);go(d)},paint:()=>new Promise(r=>{dirty=true;requestAnimationFrame(()=>requestAnimationFrame(r))})};return readPose()[1]}''')
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 17106, in evaluate
+    self._sync(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'batch')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:141)
+    at UtilityScript.evaluate (<anonymous>:384:18)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+판 d1696e5f8
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/spot_film.py", line 15, in <module>
+    y=p.evaluate('''()=>{const L=Life20,D=window.Day33,go=L.advance.bind(L),day=D?.advance?.bind(D);L.advance=()=>{};if(D)D.advance=()=>{};const B=People6.live.batch,u=B.update;B.update=function(o,...r){window.O9=o.slice();return u.call(this,o,...r)};window.S9={go:d=>{day?.(d);go(d)},paint:()=>new Promise(r=>{dirty=true;requestAnimationFrame(()=>requestAnimationFrame(r))})};return readPose()[1]}''')
+      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 17106, in evaluate
+    self._sync(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'batch')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:141)
+    at UtilityScript.evaluate (<anonymous>:384:18)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
+판 d1696e5f8
+   7F 옆걸음 296 guest partyWalk 골반 0.89 머리 1.40 발 0.18,0.49 발높이 0.00,0.18 까닭[] 자리 299.2,22.5 84도 몸돌림 뒤 자리 0.03 m·방향 -79도 바뀜, 그때 0.26 m/0.30초 goal0 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,look29,jam29,intent29,aisle42,yaw29
+[7F] 한 장 0.3초 100장 · 한 번에 378명 · 잰 수 37782(걷는 중 11880, 앉음 9495, 손 짐 12367, 앉은 발목 가운데 0.000 m) · 옆걸음 1번(1명) → 불합격 · 194초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 1번 · 짐 0.15 m 넘음 5번
+    정한 동작으로 낮춘 것(세지 않음) {"팔  eat": 153, "팔 moment17+장면18(휜 긴 의자에 앉아 중정 내려다보기|cross30) sit": 1, "팔 target at_pay": 5, "팔 target pay": 4}
+전체 1 층 걸린 사람 1 화면 오류 0
