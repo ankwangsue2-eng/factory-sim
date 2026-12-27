@@ -20,8 +20,8 @@ const axes=P=>{const A=[];if(P.length===1)return A;for(let i=0;i<P.length;i++){c
 function sat(P,Q){let best=1e9;for(const [x,y] of [...axes(P),...axes(Q)]){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of P){const t=p[0]*x+p[1]*y;a=Math.min(a,t);b=Math.max(b,t)}for(const p of Q){const t=p[0]*x+p[1]*y;c=Math.min(c,t);d=Math.max(d,t)}best=Math.min(best,Math.min(b,d)-Math.max(a,c));if(best<0)return best}return best}
 const clock=(x,y)=>{if(y>55&&(x<32.5||x>47.5))return x<40?'12시 왼쪽':'12시 오른쪽';let h=Math.round(Math.atan2(x-40,y-33)/Math.PI*6);if(h<=0)h+=12;return h+'시'}
 let total=0,structure=0;const table=[],made=[]
-// 1층은 중정이 아니라 로비(옛 벽선·매장 진열)라 이 선으로 재면 안 됨 → 2층부터
-for(let f=2;f<=17;f++){
+// 1층은 로비 벽선(court_dump.py 가 그 층 선으로 뽑음)
+for(let f=1;f<=17;f++){
  if(only.length&&!only.includes(f))continue
  const file=path.join(dir,f+'F.json');if(!fs.existsSync(file)){console.log(`? ${f}층 뽑은 자료 없음`);total++;continue}
  const D=JSON.parse(fs.readFileSync(file,'utf8')),A=[],F=[]
