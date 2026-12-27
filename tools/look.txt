@@ -1,2 +1,2 @@
-python3 tools/cells_look.py out 1,2,3,13 1F 2F 3F B1 4F; python3 tools/px_who.py '{"13F":[[1,400,1230],[4,520,1230]]}'
-python3 tools/cells_look.py out 1,2,3,8 12F 9F 10F 6F B2 13F
+python3 tools/hole_check.py out 8F 9F 10F 11F 12F 3F
+python3 tools/car_fine.py out 14 25; python3 tools/car_fine.py out 16 25
