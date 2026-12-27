@@ -1,0 +1,40 @@
+2F
+   [291.76,1.8,5.16] 색 94,74,58 물건 136
+   64 → 39,45,53 | 실내 1F · 가까이 < Group < R20 · 실제 실내 < Scene | MeshBasicMaterial | position,color | 21223 | {"tris24":16526}
+   65 → 39,45,53 | Mesh < Scene | ShaderMaterial | position,normal,uv | 4 | {}
+   169 → 173,201,223 | Mesh < Scene | ShaderMaterial | position,normal,uv | 4 | {}
+2F
+   [290.3,1.8,5.16] 색 25,24,22 물건 221
+   75 → 99,79,71 | 실내 1F · 가까이 < Group < R20 · 실제 실내 < Scene | MeshBasicMaterial | position,color | 21223 | {"tris24":16526}
+   75 → 99,79,71 | Mesh < Scene | ShaderMaterial | position,normal,uv | 4 | {}
+   201 → 173,201,223 | Mesh < Scene | ShaderMaterial | position,normal,uv | 4 | {}
+2F
+   [291.76,1.8,5.16] 색 39,45,53 물건 92
+   31 → 33,29,24 | v2.1 · shell < AN’S 1F · v2.1 · 로비 < Group < Scene | ShaderMaterial | position,uv,finish | 11323 | {}
+   181 → 173,201,223 | Mesh < Scene | ShaderMaterial | position,normal,uv | 4 | {}
+맞는 사람 28 열림 70
+90 {'id': 80, 'role': 'guest', 'state': 'eat', 'body': 'guest_12', 'hat': 'wm34_A03', 'hair': 'guest_02', 'face': 'guest_12', 'job': '', 'carry': ['A12_backpack/back', 'A04_fold_tote/hand', 'A13_overcoat/forearm'], 'bag': 'wm34_G03', 'x': 292.7, 'z': 12.317}
+98 {'id': 105, 'role': 'guest', 'state': 'eat', 'body': 'guest_02', 'hat': 'wm34_A01', 'hair': 'guest_02', 'face': 'guest_02', 'job': '', 'carry': ['A04_fold_tote/hand'], 'bag': '', 'x': 307.24, 'z': 26.26}
+111 {'id': 146, 'role': 'guest', 'state': 'eat', 'body': 'guest_19', 'hat': 'W34_A01', 'hair': 'guest_01', 'face': 'guest_19', 'job': '', 'carry': [], 'bag': 'W34_G10', 'x': 287.3, 'z': 0.017}
+119 {'id': 153, 'role': 'guest', 'state': 'eat', 'body': 'guest_06', 'hat': '', 'hair': 'guest_17', 'face': 'guest_06', 'job': '', 'carry': ['A12_backpack/back'], 'bag': 'W34_G12', 'x': 304.9, 'z': 12.317}
+130 {'id': 164, 'role': 'guest', 'state': 'eat', 'body': 'guest_08', 'hat': '', 'hair': 'guest_08', 'face': 'guest_08', 'job': '', 'carry': ['A03_grocery/hand', 'A02_paper_small/hand'], 'bag': '', 'x': 292.1, 'z': 12.317}
+오류 []
+맞는 사람 34 열림 70
+90 {'id': 80, 'role': 'guest', 'state': 'eat', 'body': 'guest_12', 'hat': 'wm34_A03', 'hair': 'guest_02', 'face': 'guest_12', 'job': '', 'carry': ['A12_backpack/back', 'A04_fold_tote/hand', 'A13_overcoat/forearm'], 'bag': 'wm34_G03', 'x': 292.7, 'z': 12.317}
+97 {'id': 105, 'role': 'guest', 'state': 'eat', 'body': 'guest_02', 'hat': 'wm34_A01', 'hair': 'guest_02', 'face': 'guest_02', 'job': '', 'carry': ['A04_fold_tote/hand'], 'bag': '', 'x': 307.24, 'z': 26.26}
+112 {'id': 121, 'role': 'guest', 'state': 'return', 'body': 'guest_03', 'hat': '', 'hair': 'guest_01', 'face': 'guest_03', 'job': '', 'carry': ['A11_shoulder/shoulder', 'A03_grocery/hand', 'A08_iced/cup'], 'bag': 'W34_G12', 'x': 293.9636681223356, 'z': -4.883231237732319}
+125 {'id': 122, 'role': 'guest', 'state': 'eat', 'body': 'guest_17', 'hat': '', 'hair': 'guest_13', 'face': 'guest_17', 'job': '', 'carry': ['A12_backpack/back', 'A04_fold_tote/hand'], 'bag': 'W34_G08', 'x': 304.9, 'z': 1.383}
+137 {'id': 146, 'role': 'guest', 'state': 'eat', 'body': 'guest_19', 'hat': 'W34_A01', 'hair': 'guest_01', 'face': 'guest_19', 'job': '', 'carry': [], 'bag': 'W34_G10', 'x': 287.3, 'z': 0.017}
+오류 []
+맞는 사람 33 열림 73
+92 {'id': 51, 'role': 'guest', 'state': 'approach', 'body': 'guest_03', 'hat': '', 'hair': 'guest_01', 'face': 'guest_03', 'job': '', 'carry': ['A11_shoulder/shoulder', 'A01_paper_large/hand', 'A02_paper_small/hand'], 'bag': 'W34_G12', 'x': 326.8024865417503, 'z': -35.117002198850265}
+102 {'id': 62, 'role': 'guest', 'state': 'stroll', 'body': 'guest_05', 'hat': 'W34_A01', 'hair': 'guest_01', 'face': 'guest_05', 'job': '', 'carry': ['A11_shoulder/shoulder', 'A02_paper_small/hand'], 'bag': 'W34_G11', 'x': 325.268473505109, 'z': 1.3960387713276543}
+112 {'id': 90, 'role': 'guest', 'state': 'look', 'body': 'guest_10', 'hat': 'wm34_A01', 'hair': 'guest_07', 'face': 'guest_10', 'job': '', 'carry': ['A12_backpack/back'], 'bag': '', 'x': 329.256, 'z': -38.51}
+123 {'id': 110, 'role': 'guest', 'state': 'stroll', 'body': 'guest_07', 'hat': 'wm34_A09', 'hair': 'guest_10', 'face': 'guest_07', 'job': '', 'carry': [], 'bag': '', 'x': 275.87379796936, 'z': 6.655190111960178}
+133 {'id': 119, 'role': 'guest', 'state': 'browse', 'body': 'guest_12', 'hat': '', 'hair': 'guest_10', 'face': 'guest_12', 'job': '', 'carry': ['A07_coffee/cup'], 'bag': '', 'x': 275.68540729789896, 'z': 6.54621843364376}
+오류 []
+맞는 사람 39 열림 74
+90 {'id': 62, 'role': 'guest', 'state': 'stroll', 'body': 'guest_05', 'hat': 'W34_A01', 'hair': 'guest_01', 'face': 'guest_05', 'job': '', 'carry': ['A11_shoulder/shoulder', 'A02_paper_small/hand'], 'bag': 'W34_G11', 'x': 326.3943923649972, 'z': -1.2875223471235}
+98 {'id': 75, 'role': 'guest', 'state': 'browse', 'body': 'guest_13', 'hat': '', 'hair': 'guest_13', 'face': 'guest_13', 'job': '', 'carry': ['A11_shoulder/shoulder', 'A04_fold_tote/hand', 'A13_overcoat/forearm'], 'bag': 'W34_G08', 'x': 276.70676535531857, 'z': -31.760193651033607}
+108 {'id': 90, 'role': 'guest', 'state': 'look', 'body': 'guest_10', 'hat': 'wm34_A01', 'hair': 'guest_07', 'face': 'guest_10', 'job': '', 'carry': ['A12_backpack/back'], 'bag': '', 'x': 329.256, 'z': -38.51}
+119 {'id': 110, 'role': 'guest', 'state': 'rest', 'body': 'guest_07', 'hat': 'wm34_A09', 'hair': 'guest_10', 'face': 'guest_07', 'job': '', 'carry': [], 'bag': '', 'x': 275.822708057851, 'z': 6.141175198653048}
