@@ -1,0 +1,100 @@
+58.88 (0.00) (root) :0
+ 39.45 (0.00)  :1
+  39.45 (0.01) evaluate :373
+   39.42 (0.11)  :1
+    39.31 (0.05) drawB5 index.html:5267
+     31.96 (0.03) B.render floorperf37.js:462
+      31.92 (0.09) render commons.js:17734
+       22.03 (0.05) paint day33Scene.js:231
+        20.57 (0.00) life.paint people6.js:9403
+         20.57 (0.02) e.paint crowdperf34.js:14
+          20.54 (0.14) paint people6.js:9224
+           7.41 (0.02) obj.<computed> 01-visits.js:11
+            7.38 (0.03)  02-contact.js:110
+             6.55 (0.05) draw streetView.js:109
+              5.33 (0.11) update streetFoot.js:476
+               2.98 (0.00) around crowdperf34.js:900
+                2.98 (0.00) paint streetFoot.js:533
+                 2.98 (0.00) paint streetFoot.js:75
+                  2.98 (0.01) batch.update wardrobe34-view.js:1110
+                   2.46 (0.13) update people6.js:3345
+                    1.87 (0.19)  people6.js:1788
+                     1.64 (0.61) solve people6.js:709
+               0.71 (0.06) visible journey33.js:529
+                0.65 (0.39) follow journey33.js:355
+              1.00 (0.01) tick yard38.js:162
+               0.74 (0.03) tick yard38.js:125
+           5.02 (0.01) batch.update restroom33.js:1469
+            4.92 (0.07) visible moments17-10F.js:363
+             4.84 (0.03) batch.update moments17.js:1558
+              4.63 (0.02) update moments17-10F.js:291
+               4.46 (0.00) update shared37.js:28
+                4.46 (0.07) batch.update wardrobe34-view.js:1110
+                 3.99 (0.28) update people6.js:3345
+                  2.72 (0.27)  people6.js:1788
+                   2.29 (1.09) solve people6.js:709
+           4.90 (0.03) draw supply33.js:1669
+            4.83 (0.03) render supply33.js:440
+             4.61 (0.29) display supply33.js:882
+              3.09 (2.09) add supply33.js:428
+              1.21 (1.21) tag supply33.js:865
+           1.67 (0.00) R.render floorperf37.js:467
+            1.67 (0.01) Ks.render index.html:168
+             1.01 (0.00) Dt index.html:168
+              1.01 (0.02) Nt index.html:168
+               0.98 (0.01) zt index.html:168
+                0.94 (0.04) R.renderBufferDirect floorperf37.js:477
+                 0.84 (0.01) R.renderBufferDirect index.html:1866
+                  0.80 (0.04) Ks.renderBufferDirect index.html:168
+           0.64 (0.12) update people6.js:5828
+       4.17 (0.06) paint courtrain38View.js:426
+        2.29 (0.19) entrance courtrain38View.js:307
+         1.32 (0.88) box weather35.js:198
+         0.74 (0.47) rod weather35.js:205
+        0.95 (0.00) end weather35.js:252
+         0.95 (0.95) send weather35.js:245
+        0.64 (0.07) bridge courtrain38View.js:344
+       4.09 (0.02) paint commons.js:16684
+        3.58 (0.00) cull195 commons.js:16827
+         1.93 (0.00)  commons.js:16771
+          1.93 (0.00) R.render floorperf37.js:467
+           1.93 (0.00) Ks.render index.html:168
+            1.31 (0.00) Dt index.html:168
+             1.30 (0.02) Nt index.html:168
+              1.28 (0.02) zt index.html:168
+               1.25 (0.02) R.renderBufferDirect floorperf37.js:477
+                1.10 (0.02) R.renderBufferDirect index.html:1866
+                 1.06 (0.10) Ks.renderBufferDirect index.html:168
+                  0.68 (0.11)  index.html:168
+         1.00 (0.01)  commons.js:16736
+          1.00 (0.00) paint index.html:2189
+           0.98 (0.00) paint season38.js:151
+            0.98 (0.00) R.render floorperf37.js:467
+             0.98 (0.00) Ks.render index.html:168
+              0.82 (0.00) Dt index.html:168
+               0.82 (0.02) Nt index.html:168
+                0.79 (0.00) zt index.html:168
+                 0.75 (0.03) R.renderBufferDirect floorperf37.js:477
+                  0.68 (0.01) R.renderBufferDirect index.html:1866
+                   0.66 (0.02) Ks.renderBufferDirect index.html:168
+       0.60 (0.00) kit.update floor-10F.js:4179
+        0.60 (0.04) sync floor-10F.js:4088
+     7.28 (0.01) life.advance people6.js:9401
+      7.17 (0.00) advance people6.js:9179
+       7.17 (0.00) elapsed identity36.js:181
+        7.17 (0.00) step identity36.js:163
+         7.14 (0.01) sim.advance restroom33.js:1468
+          6.91 (0.11) advance people6.js:9058
+           3.69 (0.22) tick people6.js:8621
+            1.42 (0.32) move people6.js:6405
+            0.65 (0.06) step people6.js:7503
+           2.47 (0.07) interpolate people6.js:8849
+            2.39 (0.26) interpolatePerson people6.js:8898
+             1.92 (0.55) updateMotion people6.js:1929
+              1.21 (0.72) strideFoot people6.js:1823
+ 17.20 (17.20) (program) :0
+ 0.87 (0.00) step memory36.js:334
+  0.87 (0.00) stash memory36.js:309
+   0.86 (0.86) compress memory36.js:268
+ 0.66 (0.66) (garbage collector) :0
+ 0.61 (0.01) tick index.html:5283
