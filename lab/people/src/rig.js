@@ -321,7 +321,6 @@ function createRig(){
    }
    const onTray=(x,y,z)=>add(anchor,rot(v(x,y,z),0,orientation),1/H)
    if(phone)prop=3
-   if(globalThis.ANSArm41&&(a.ride6||a.state==='gate'||a.state==='waitRide')&&!a.tray&&!a.hand7&&!a.target&&!phone)prop=0
    if(tote&&prop===2)prop=0
    const plate=onTray(.043,.011,-.012),cup=onTray(-.119,.011,.016)
    const lip=add(body(0,.517,.007),headAxis(v(0,.056,.102)))
@@ -546,21 +545,8 @@ function createRig(){
        if(m&&bite>.05)dir=unit(mix(dir,v(-.36,.34,.86),bite))
      }
      if(exch||beforePay||a.state==='pay')wrist[1]=min(wrist[1],socket[1]-.026)
-     if(globalThis.ANSArm41){
-       const d=Math.hypot(wrist[0]-socket[0],wrist[1]-socket[1],wrist[2]-socket[2])
-       if(!Number.isFinite(d)||d<1e-6||((walk>.035||a.ride6)&&!a.hands7&&!a.play6&&!a.wc33&&
-          (wrist[1]>=socket[1]||d>.549&&!o7?.k&&!w7&&!a.target&&!a.cart7&&!a.pram6))){
-         const z=.04+s*.102*walk*sin(2*Math.PI*q)
-         wrist=add(socket,v(s*.068,-.492,z));dir=unit(v(s*.055,-.92,.31))
-       }
-     }
      elbow=ik(socket,wrist,.293,.256,pole,true)
      globalThis.Audit37?.final(a,m,wrist,dir,old,dt,time)
-     if(globalThis.ANSArm41){
-       const d=Math.hypot(wrist[0]-socket[0],wrist[1]-socket[1],wrist[2]-socket[2])
-       if(!(d>.04&&d<.549))wrist=add(socket,v(s*.07,-.49,.07))
-       elbow=ik(socket,wrist,.293,.256,pole,true)
-     }
      if(continuing&&dt>1e-6){
         const last=rot(v(old.x,old.y,old.z),0,turnBack)
         old.vx=(wrist[0]-hip[0]-last[0])/dt;old.vy=(wrist[1]-hip[1]-last[1])/dt;old.vz=(wrist[2]-hip[2]-last[2])/dt
@@ -606,84 +592,6 @@ function createRig(){
    const blink=smooth(.002,.024,abs((time*(.208+.135*variant)+.4*a.seed+.194)%1-.44))
    // 그리는 쪽(batch)이 옷·손에 든 것을 고를 때 쓰는 값. 관절 행렬(out)과 이것만 넘어간다.
    const w=a.draw||(a.draw={});w.sit=sit;w.blink=blink;w.tote=tote;w.phone=phone;w.prop=prop;w.variant=variant;w.glance=.0036*glance
-   globalThis.ANSArm41?.apply(out,i,a)
  }
  return solve
 }
-
-// Final palette pass. Joints 9..14 store world-space start points and
-// length-bearing Y columns. Never infer bone lengths from a displaced grip.
-;(function(G){
- 'use strict'
- if(/[?&]arm41=0(?:&|$)/.test(G.location?.search||''))return
- const {sin,cos,sqrt,abs,min,max,hypot}=Math
- const audit=G.ANSArm41={count:0,lowered:0,repaired:0,tooLong:0,checked:0,failed:0}
- // Rebuild orthogonal bases using the previous sleeve/palm roll.
- function set(B,k,x,y,z,u,v,w,r){
-  const d=hypot(u,v,w),a=u/d,b=v/d,c=w/d
-  let l=B[k],m=B[k+4],n=B[k+8],p=l*a+m*b+n*c
-  l-=p*a;m-=p*b;n-=p*c
-  let s=hypot(l,m,n)
-  if(!(s>1e-6)){l=abs(a)<.85?1:0;m=1-l;n=0;p=l*a+m*b;l-=a*p;m-=b*p;n-=c*p;s=hypot(l,m,n)}
-  l*=r/s;m*=r/s;n*=r/s
-  B[k]=l;B[k+4]=m;B[k+8]=n
-  B[k+1]=u;B[k+5]=v;B[k+9]=w
-  B[k+2]=b*n-c*m;B[k+6]=c*l-a*n;B[k+10]=a*m-b*l
-  B[k+3]=x;B[k+7]=y;B[k+11]=z
- }
- function length(B,k){return hypot(B[k+1],B[k+5],B[k+9])}
- function gap(B,k){return hypot(B[k+3]+B[k+1]-B[k+15],B[k+7]+B[k+5]-B[k+19],B[k+11]+B[k+9]-B[k+23])}
- function apply(B,j,a){
-  if(!B||!a||j*288+288>B.length)return
-  const H=a.stature||1,L=.293*H,F=.256*H,T=.137*H
-  const heading=a.ra||0,si=sin(heading),co=cos(heading)
-  const moving=a.walk>.035||a.ride6||a.goal||a.act==='walk'||a.act==='staffWalk'
-  const push=a.cart7||a.pram6||a.tray||a.hands7||a.bag7||a.hand9||a.wc33||a.tray6||a.crate||a.play6
-  for(let m=0;m<2;m++){
-   const s=m?1:-1,k=j*288+108+36*m,h=k+24
-   const x=B[k+3],y=B[k+7],z=B[k+11]
-   if(!Number.isFinite(x+y+z)||length(B,k)===0&&length(B,h)===0)continue
-   let u=B[h+3]-x,v=B[h+7]-y,w=B[h+11]-z,d=hypot(u,v,w)
-   const free=!push&&!a.hold6?.[m]?.k&&!a.carry6?.some(o=>o.side===s&&!o.off&&/^(hand|cup|umbrella|forearm)$/.test(o.how))
-   const up=moving&&v>-.012*H&&!a.wc33&&!a.play6
-   const stiff=moving&&free&&v>-.265*H&&d>.453*H&&!a.target
-   const far=!(d<=L+F+.00001)
-   const lower=up||stiff||!Number.isFinite(d)||far&&free&&moving||d<.00001
-   const hand=length(B,h)
-   audit.count++
-   if(far)audit.tooLong++
-   if(!lower&&!far&&d>=abs(L-F)&&abs(length(B,k)-L)<.00004&&abs(length(B,k+12)-F)<.00004&&
-    abs(hand-T)<.00004&&gap(B,k)<.00005&&gap(B,k+12)<.00005)continue
-   if(lower){
-    const swing=.045+s*.108*min(1,a.walk||0)*sin((a.phase||0)*Math.PI*2)
-    u=(co*s*.072+si*swing)*H;v=-.493*H;w=(co*swing-si*s*.072)*H
-    d=hypot(u,v,w);audit.lowered++
-   }
-   const D=min(L+F-.002*H,max(abs(L-F)+.003*H,d)),ax=u/d,ay=v/d,az=w/d
-   const f=(D*D+L*L-F*F)/(2*D),r=sqrt(max(0,L*L-f*f))
-   let px=B[k+15]-x,py=B[k+19]-y,pz=B[k+23]-z,t=px*ax+py*ay+pz*az
-   px-=ax*t;py-=ay*t;pz-=az*t
-   if(lower||!(hypot(px,py,pz)>1e-5)){
-    px=s*.47*co-.84*si;py=-.66;pz=-s*.47*si-.84*co
-    t=px*ax+py*ay+pz*az;px-=ax*t;py-=ay*t;pz-=az*t
-    if(hypot(px,py,pz)<1e-6){px=0;py=-az;pz=ay}
-   }
-   const q=r/hypot(px,py,pz),ex=f*ax+px*q,ey=f*ay+py*q,ez=f*az+pz*q
-   const dx=D*ax,dy=D*ay,dz=D*az,width=H*(1+.6*((a.build||1)-1))
-   set(B,k,x,y,z,ex,ey,ez,width)
-   set(B,k+12,x+ex,y+ey,z+ez,dx-ex,dy-ey,dz-ez,width)
-   const down=lower||!(hand>1e-5),b=T/(down?F:hand)
-   set(B,h,x+dx,y+dy,z+dz,b*(down?dx-ex:B[h+1]),b*(down?dy-ey:B[h+5]),b*(down?dz-ez:B[h+9]),H)
-   audit.repaired++
-   if(!(hypot(B[h+3]-x,B[h+7]-y,B[h+11]-z)<=L+F+.00002))audit.failed++
-  }
- }
- audit.apply=apply
- audit.finish=(batch,list,n=list.length)=>{
-  const B=batch?.matrices
-  if(!B||batch.freeze)return
-  const r=audit.repaired
-  for(let j=0;j<n;j++)apply(B,j,list[j])
-  if(audit.repaired!==r&&batch.data)batch.data.needsUpdate=true
- }
-})(globalThis)
