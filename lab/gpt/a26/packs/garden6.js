@@ -165,7 +165,8 @@ function create(f,seed=121921,preview=false){
  if(f>=5&&f<=7&&!preview&&table){
   const below=create(4,seed),local=engine.at.bind(engine)
   engine.local=local
-  engine.at=t=>local(t).concat(below.at(t).filter(o=>o.y<39.55&&o.x>22.5&&o.x<57.5))
+  // 12/27: 위층 보기에서 4층 정원사(490, 물뿌리개)가 제자리(나무 밑 x 24.5·y 19~31, 높이 17)가 아니라 그 층 바닥 높이만큼 더 뜬 곳에 그려져 7층 테라스 화분 턱 위에 선 것처럼 보였음(자료 자리는 맞음, 그리는 쪽 높이가 어긋남) → 그리는 쪽을 고칠 때까지 위층 보기에서는 이 한 명을 뺌
+  engine.at=t=>local(t).concat(below.at(t).filter(o=>o.y<39.55&&o.x>22.5&&o.x<57.5&&o.id!==490))
  }
  return engine
 }
