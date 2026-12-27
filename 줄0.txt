@@ -1,0 +1,7 @@
+OUT 되살아남 다른 점 0.002 % {"lost": false, "stopped": false, "stage": "지상", "floor": "OUT", "minute": 780.4, "pose": [307, 9.5, 3, 0.53, 0.59, 557.33], "restored": 1, "box": "", "fail": null} []
+7F 잘못됨 다른 점 0.992 % {"lost": false, "stopped": false, "stage": "7F", "floor": "7F", "minute": 780.4, "pose": [300, 31.45, -15, 0.14, 0.91, 171.49], "restored": 2, "box": "", "fail": null} []
+7F:zoom 되살아남 다른 점 0.0 % {"lost": false, "stopped": false, "stage": "7F", "floor": "7F", "minute": 780.5, "pose": [300, 31.45, -15, 0.14, 0.91, 20.58], "restored": 3, "box": "", "fail": null} []
+1F 잘못됨 다른 점 1.003 % {"lost": false, "stopped": false, "stage": "1F", "floor": "1F", "minute": 780.6, "pose": [300, 0.95, -4, 0.14, 0.91, 171.49], "restored": 4, "box": "", "fail": null} []
+1F:zoom 되살아남 다른 점 0.0 % {"lost": false, "stopped": false, "stage": "1F", "floor": "1F", "minute": 780.7, "pose": [300, 0.95, -4, 0.14, 0.91, 20.58], "restored": 5, "box": "", "fail": null} []
+5F 잘못됨 다른 점 0.885 % {"lost": false, "stopped": false, "stage": "5F", "floor": "5F", "minute": 780.7, "pose": [300, 22.45, -15, 0.14, 0.91, 171.49], "restored": 6, "box": "", "fail": null} []
+잘못 3

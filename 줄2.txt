@@ -1,0 +1,10 @@
+7F:open 새로고침 안 됨 {'lost': False, 'stopped': False, 'stage': '7F', 'floor': '7F', 'minute': 781, 'pose': [300, 31.45, -15, 0.14, 0.91, 171.49], 'restored': 1, 'box': '', 'fail': None}
+1F:none 새로고침 뒤 이어짐 120.2 초 {"lost": false, "stopped": false, "stage": "1F", "floor": "1F", "minute": 781.1, "pose": [300, 0.95, -4, 0.14, 0.91, 171.49], "restored": 0, "box": "", "fail": null} []
+   끊기기 전 {"lost": false, "stopped": false, "stage": "1F", "floor": "1F", "minute": 781.1, "pose": [300, 0.95, -4, 0.14, 0.91, 171.49], "restored": 1, "box": "", "fail": null}
+B1:twice 새로고침 안 됨 {'lost': True, 'stopped': True, 'stage': '지하1', 'floor': 'B1', 'minute': 781.1, 'pose': [300, 1.15, 9.5, 0.24, 1.06, 30], 'restored': 1, 'box': '모형을 열지 못했습니다 / 지하1 · 층 모형 조립 (39초)\n그래픽 연결이 끊겼습니다. 다른 3D 탭을 닫은 뒤 다시 시도해 주세요.', 'fail': {'step': '지하1 · 층 모형 조립 (39초)', 'msg': '그래픽 연결이 끊겼습니다. 다른 3D 탭을 닫은 뒤 다시 시도해 주세요.'}}
+1F 시험 오류 Page.evaluate: Error: 열기 중단
+    at window.R6Health.ctx.watch (http://127.0.0.1:8977/a26/index.html?people=1&at=780&seed=7:386:24)
+    at enterFloor (http://127.0.0.1:8977/a26/index.html?people=1&at=780&seed=7:5056:96)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:72)
+    at UtilityScript.ev
+잘못 3
