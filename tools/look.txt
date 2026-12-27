@@ -1,2 +1,1 @@
-ZF_AREA=.002 python3 tools/zfight_dump.py out --검사 6F 8F 2F 9F 5F 3F 12F 13F; python3 tools/zfight_look.py out/새 6F
-ZF_AREA=.002 python3 tools/zfight_dump.py out --검사 밖 14F 7F 4F 10F 11F; python3 tools/zfight_look.py out/새 8F 2F 밖
+ZF_AREA=.002 python3 tools/zfight_dump.py out --검사 6F 8F 밖 14F 9F 2F; python3 tools/zfight_look.py out/새 6F 8F 밖
