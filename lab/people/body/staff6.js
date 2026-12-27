@@ -882,8 +882,9 @@ void main(){
  p+=d*k;
  vec2 flat41=p.xz;
  // Coat hem only. Apply the seated bend gradually under the lap.
+ // 웃옷(30)·겉옷(40)만. 바지(50)에도 걸려 앉으면 정강이가 0.155 m 앞으로 밀려 허벅지가 1.4배 길어 보였음(광수 12/27 22:00 15층 벤치)
  q41.xz+=p.xz-flat41;
- if(cls==1&&iA.z>0.){
+ if(cls==1&&iA.z>0.&&(zone41==3||zone41==4)){
   float bend=smoothstep(.02,.88,clamp(iA.z,0.,1.));
   float hem=(1.-smoothstep(.62,.875,p.y))*smoothstep(.24,.41,p.y)*bend;
   float front=smoothstep(-.08,.02,p.z);
