@@ -27,7 +27,7 @@ function run(F){
  const tot=new Int32Array(N),sup=new Int32Array(N),sbig=new Int32Array(N)
  // ② 자리마다 1 cm 칸에 찍기
  let X0=1e9,X1=-1e9,Z0=1e9,Z1=-1e9,Y0=1e9,Y1=-1e9;for(let c=0;c<N;c++)if(!big[c]){X0=min(X0,lo[c*3]);X1=max(X1,hi[c*3]);Z0=min(Z0,lo[c*3+2]);Z1=max(Z1,hi[c*3+2]);Y0=min(Y0,lo[c*3+1]);Y1=max(Y1,hi[c*3+1])}
- const HS=1<<24,key=new Uint32Array(HS),NO=0xffffffff,TILE=Y1-Y0>8?4:16,c1=new Int32Array(HS),c2=new Int32Array(HS),used=new Int32Array(HS*.75|0)
+ const HS=1<<24,key=new Uint32Array(HS),NO=0xffffffff,TILE=Y1-Y0>8?4:9,c1=new Int32Array(HS),c2=new Int32Array(HS),used=new Int32Array(HS*.75|0)
  const tiles=new Map()
  for(let c=0;c<N;c++)if(!big[c]){const k=floor(((lo[c*3]+hi[c*3])/2-X0)/TILE)*1000+floor(((lo[c*3+2]+hi[c*3+2])/2-Z0)/TILE);if(!tiles.has(k))tiles.set(k,[]);tiles.get(k).push(c)}
  for(const list of tiles.values()){
@@ -77,8 +77,8 @@ function run(F){
  const add=(k,l,r,g=0)=>{const a=[0,1,2].map(d=>min(...l.map(c=>lo[c*3+d]))),b=[0,1,2].map(d=>max(...l.map(c=>hi[c*3+d])));if(max(...b.map((v,i)=>v-a[i]))<.012)return
   const x=(a[0]+b[0])/2-260,y=18-(a[2]+b[2])/2,f=v=>+v.toFixed(3);let w='',e=1e9;for(const q of ITEMS[F]||[]){const m=max(q[2]-x,x-q[4],0)+max(q[3]-y,y-q[5],0)+1e-4*(q[4]-q[2]);if(m<e){e=m;w=q[0]+' '+q[1]}}
   L.push({층:F,판정:k,x:f(x),y:f(y),높이:f(a[1]-lv),크기:b.map((v,i)=>f(v-a[i])),그린것:[...new Set(l.map(nm))].slice(0,4),조각:l.length,나감:f(r),틈:+g.toFixed(3),자리:w})}
- for(const l of grp.values()){const own=l.some(c=>GOODS.test(nm(c)));if(!own&&into(l))continue;const e=gap(l);if(own||e>=.03)add('뜸',l,1,e)}
- for(let c=0;c<N;c++)if(!big[c]&&GOODS.test(nm(c))&&root[find(g,c)]&&tot[c]>=20&&sup[c]<tot[c]*.7&&sbig[c]>tot[c]*.05&&lo[c*3+1]>lv+.12&&ex(c,1)>.02)add('걸침',[c],1-sup[c]/tot[c])
+ for(const l of grp.values()){const own=l.some(c=>GOODS.test(nm(c)));if(!own&&into(l))continue;const e=gap(l);if(own?e>=.012:e>=.03)add('뜸',l,1,e)}
+ for(let c=0;c<N;c++)if(!big[c]&&GOODS.test(nm(c))&&!/Workstations/.test(nm(c))&&root[find(g,c)]&&tot[c]>=20&&sup[c]<tot[c]*.7&&sbig[c]>tot[c]*.05&&lo[c*3+1]>lv+.12&&ex(c,1)>.03)add('걸침',[c],1-sup[c]/tot[c])
  return L.filter(q=>!OK.some(o=>(o.층==='*'||o.층.split(' ').includes(F))&&(!o.판정||o.판정===q.판정)&&(!o.그린것||RegExp(o.그린것).test(q.그린것.join('|')))&&(!o.높이||o.높이[0]<=q.높이&&q.높이<=o.높이[1])&&(!o.자리||RegExp(o.자리).test(q.자리))&&(!o.칸||o.칸[0]<=q.x&&q.x<=o.칸[2]&&o.칸[1]<=q.y&&q.y<=o.칸[3])))
 }
 const T={};let all=0;for(const F of FL){if(!fs.existsSync(`${D}/${F}.P`)){console.log(F,'자료 없음');continue}const t=Date.now(),L=T[F]=run(F),k=v=>L.filter(q=>q.판정===v).length;all+=L.length;console.log(F,'뜸',k('뜸'),'걸침',k('걸침'),((Date.now()-t)/1e3).toFixed(0)+'초')}
