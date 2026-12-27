@@ -37,8 +37,7 @@ with sync_playwright() as w:
       # 그리는 바로 그 순간(장면이 그려지기 직전, 다른 부품들이 그림을 다 고친 뒤)에 잼: 그릴 때만 장면에 들어오는 묶음 그림(15층)·그때 숨는 원본을 화면과 똑같이 보려고(12/27: 따로 재니 15층이 거짓 합격)
       p.evaluate('''src=>{window.scan7=eval('('+src+')');const top=o=>{while(o?.parent)o=o.parent;return o},R=top(B5.C?.scene)||top(globalThis.Unit21?.scene);if(R&&!R.hook7){R.hook7=1;const prev=R.onBeforeRender;R.onBeforeRender=function(...v){prev?.apply(this,v);if(window.REQ7){const a=window.REQ7;window.REQ7=null;try{window.OUT7=scan7(a)}catch(e){window.OUT7={err:String(e)}}}}}}''',SCAN)
       def scan():
-        r=p.evaluate('''async a=>{window.OUT7=null;window.REQ7=a;for(let i=0;i<600&&!window.OUT7;i++){dirty=true;await new Promise(r=>setTimeout(r,100))}return window.OUT7||{err:'60초 안에 안 그려짐'}}''',[ways,G])
-        if r.get('err'):raise Exception(r['err'])
+        r=p.evaluate(SCAN,[ways,G]) # 그리는 순간에 재 봤더니 층 묶음이 차례(index)를 그 뒤에 채워 거의 안 잡혔음 → 장 사이에 잼(15층은 이제 원본 상자를 고치므로 장 사이에도 맞음)
         return r
       c0=scan()
       p.evaluate('''k=>{const s=People6.live.sim,W=s.ways;window.H7=setInterval(()=>{for(const q of W.all){if(q.f!==s.frames[k]||q.kind==='held')continue;if(q.kind==='card'){const j=q.leaf>0?1:0;q.th[j]=1.534;if(q.slide)q.th=[1.534,1.534];q.goalT=1.534}else{q.v=1;q.goal=1;q.seen=1e12;q.rev7=null}}dirty=true},40)}''',f)

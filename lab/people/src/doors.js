@@ -191,7 +191,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
   else if(pull){const p=leafAt(q,0,rh,.085,hy);h=hand(a,sideOf(p));h.to(clk,.45,{pin:.04,at:p,dir:[0,-.15,.98],grip:.9,tag:'손잡이'});yield .47;q.grab={h,rh};h.to(clk,.62,{pin:.04,at:leafAt(q,.62,rh,.085,hy),dir:[0,-.15,.98],grip:.9,tag:'당김'});yield .60;q.grab=null;q.goalT=cfg.turn;stat['당김']++;h.to(clk,.45);yield .55
    while(q.th[j]<1.2)yield .1;yield* walkTo(a,at(q,q.mid,.95),.95);yield* walkTo(a,at(q,q.mid,-.95),1.0)}
   else{const p=leafAt(q,0,rh-.06,-.045,1.02);if(full){stat['어깨']++;a.a=face+(q.leaf*sg>0?.7:-.7)}else{h=hand(a,sideOf(p));h.to(clk,.42,{at:p,dir:[0,.1,.99],grip:.15,tag:'문판'});yield .44}
-   q.push={a,sg,h:full?null:h,rh:rh-.06,reach:full?.24:.46};stat['밂']++;yield* walkTo(a,at(q,q.mid,-sg*.95),.78,full?a.a:face);q.push=null;q.goalT=cfg.turn;if(h){h.to(clk,.4);yield .1}}
+   stat['밂']++;q.goalT=cfg.turn;if(h)h.to(clk,.35,{at:leafAt(q,.45,rh-.06,-.045,1.02),dir:[0,.1,.99],grip:.15,tag:'문판'});for(let n=0;n<60&&q.th[j]<1.25;n++)yield .1;if(h)h.to(clk,.4);/* 밀어서 문이 0.8 넘게 열린 뒤에 문턱을 넘음(전에는 걸으면서 밀어, 느린 화면에서 0.33 열린 문턱을 넘었음 — 12층 29번, 12/27) */yield* walkTo(a,at(q,q.mid,-sg*.95),.78,full?a.a:face)}
   q.goalT=0;const r=readers.get(q.i+'/'+q.s);if(r&&inward)r.led.tint=[.8,.05,.04,1]}
  function* trip(a,q){if((yield* cross(a,q,true))===false){a.slide7=a.door7=a.hands7=false;a.way7=null;q.user=null;walk(a);return}yield* walkTo(a,q.far,.95);globalThis.Audit38?.logged(a,q);stop(a,'xWayIn',10);a.a=atan2(q.n[0]*-q.s,q.n[1]*-q.s);a.hands7=false;yield 9+random()*14
   yield* walkTo(a,q.inn,.9);yield* cross(a,q,false);yield* walkTo(a,q.near,1.0);let n=0;while(!clear(a,q)&&n++<40)yield .25
@@ -248,7 +248,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
    rest.push(q)}
   const M=rest.length?createLeaves6(globalThis.THREE,C,rest,G):null;for(const q of rest){const r=M.of(q);list.push({q,r,set:(v,th)=>M.set(r,th)})}
   const pose=q=>q.kind==='card'?q.slide?[q.th[0]/cfg.turn,q.th[1]/cfg.turn].map(v=>min(1,v)):q.th.slice():q.kind==='swing'?[q.v*cfg.turn*q.dir,q.v*cfg.turn*q.dir]:[q.v,q.v]
-  let top=C.scene;while(top.parent)top=top.parent;const old=top.onBeforeRender,mine=M?function(...v){old?.apply(this,v);M.flush(v[2])}:null;if(mine)top.onBeforeRender=mine
+  let top=C.scene;while(top.parent)top=top.parent;const old=top.onBeforeRender,mine=M?function(...v){old?.apply(this,v);M.flush()}:null;if(mine)top.onBeforeRender=mine
   let at=0,late=false;for(const o of list)o.v=0
   V={stats:{calls:0,triangles:0},list,leaves:M,shows:q=>{const o=list.find(o=>o.q===q);return !o||o.r&&!o.r.parts.length?-1:+(abs(o.v)>.02)},update(){let ch=false;for(const o of list){const q=o.q,v=q.kind==='card'?max(...q.th)/(Math.PI/2):sw(q);if(abs(v-o.v)>.002||v===0&&o.v!==0||o.r&&v&&o.n!==o.r.parts.length){o.v=v;o.n=o.r?.parts.length;o.set(v,pose(q));ch=true}}if(!ch&&!late)return;const t=performance.now();late=true;if(t-at>60){at=t;late=false;M?.flush();B.resize?.()}},
    dispose(){for(const o of list){try{if(!o.r)o.set(0,[0,0])}catch(e){}if(o.d&&o.own)o.d.portal195=true;o.end?.()}try{M?.dispose()}catch(e){}if(mine&&top.onBeforeRender===mine)top.onBeforeRender=old;V=null}}

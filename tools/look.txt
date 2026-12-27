@@ -1,2 +1,2 @@
-LIVE=1 python3 tools/people_door_shot.py out 15F "두짝카드문:21:2.2:1.0:5:d,외짝미는문:27:2.2:1.0:4.5:d"
-LIVE=1 python3 tools/people_door_shot.py out 13F "미닫이:25:.6:.85:5:d"; LIVE=1 python3 tools/people_door_shot.py out 11F "두짝여닫이:35:.6:.85:5:d"
+python3 tools/people_door_shot.py out 15F "두짝카드문:21:2.2:1.0:5:e,외짝미는문:27:2.2:1.0:4.5:e,직원문:33:2.2:1.0:4.5:e"
+FRAMES=6 python3 tools/door_drawn.py 15F 11F 12F 13F 14F 16F 17F 10F 2F

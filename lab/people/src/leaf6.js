@@ -38,7 +38,7 @@ function createLeaves6(T,C,L,G){
   k.look=(a,i)=>{const H=near(a[i+12]+W.elements[12],a[i+14]+W.elements[14]);if(!H)return null;const id=key(a,i);let p=k.by.get(id);if(p)return p;if(k.no.has(id))return null
    M.fromArray(a,i).premultiply(W);const pts=[];for(let c=0;c<8;c++){V.set(c&1?B.max.x:B.min.x,c&2?B.max.y:B.min.y,c&4?B.max.z:B.min.z).applyMatrix4(M);pts.push([V.x,V.y,V.z])}
    for(const r of H){const b=boxOf(r.q,pts);if(!isLeaf(r.q,b))continue;p={bank:k,b,C:Float32Array.from(a.subarray?a.subarray(i,i+16):a.slice(i,i+16)),now:null,W,iv};p.now=p.C;r.parts.push(p);r.fit=null;k.by.set(id,p);return p}k.no.add(id);return null}
-  for(let j=0;j<mesh.count;j++)k.look(A,j*16)
+  const boxes=mesh.userData.boxes27;if(boxes){for(const b of boxes){const p=k.look(b.arr,0);if(p&&!p.box){p.box=b;p.v0=b.v.clone()}}}else for(let j=0;j<mesh.count;j++)k.look(A,j*16)
   mesh.setMatrixAt=function(j,m){const p=k.look(m.elements,0);if(!p||p.now===p.C)return k.old.call(this,j,m);M.fromArray(p.now);k.old.call(this,j,M)};banks.push(k)}
  C.scene.traverse(o=>{if(!o.isMesh||packed.has(o))return;if(o.isInstancedMesh){if(/cabinetry|cube|finishes/.test(o.name))bank(o)}else if(/^\d+F · (glass|finish|pane)/.test(o.name)&&o.geometry.attributes.position)soup(o,0,o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)})
  // ── 짝 나누기·미닫이 거리
@@ -57,7 +57,8 @@ function createLeaves6(T,C,L,G){
     const [t,n]=loc(q,p.p[k]+o[12],p.p[k+2]+o[14]),[x,z]=wld(q,...F(t,n));P.setXYZ(id,x-o[12],p.p[k+1],z-o[14])
     if(p.m&&R){const a=p.m[k]*q.u[0]+p.m[k+2]*q.u[1],b=p.m[k]*q.n[0]+p.m[k+2]*q.n[1],[c,d]=R(a,b);N.setXYZ(id,c*q.u[0]+d*q.n[0],p.m[k+1],c*q.u[1]+d*q.n[1])}}
    dirty.add(P);if(p.m&&R)dirty.add(N)}
-  else{const was=p.now;if(zero)live.delete(p);else live.add(p);if(zero)p.now=p.C;else{const O=wld(q,...F(...loc(q,0,0))),X=wld(q,...F(...loc(q,1,0))),Z=wld(q,...F(...loc(q,0,1)));M.set(X[0]-O[0],0,Z[0]-O[0],O[0],0,1,0,0,X[1]-O[1],0,Z[1]-O[1],O[1],0,0,0,1);const c=new T.Matrix4().fromArray(p.C).premultiply(p.W).premultiply(M).premultiply(p.iv);p.now=Float32Array.from(c.elements)}
+  else{const was=p.now;if(zero)p.now=p.C;else{const O=wld(q,...F(...loc(q,0,0))),X=wld(q,...F(...loc(q,1,0))),Z=wld(q,...F(...loc(q,0,1)));M.set(X[0]-O[0],0,Z[0]-O[0],O[0],0,1,0,0,X[1]-O[1],0,Z[1]-O[1],O[1],0,0,0,1);const c=new T.Matrix4().fromArray(p.C).premultiply(p.W).premultiply(M).premultiply(p.iv);p.now=Float32Array.from(c.elements)}
+   if(p.box){const b=p.box,N=p.now;for(let i=0;i<16;i++)b.arr[i]=N[i];b.v.set(p.v0.x+N[12]-p.C[12],p.v0.y+N[13]-p.C[13],p.v0.z+N[14]-p.C[14]);return} // 층이 장마다 자리표를 새로 쓰는 상자(15층): 원본 자리와 가려 빼기용 가운데를 고침 → 앞면 고르기·칸 바꾸기는 층의 같은 코드가 함
    const A=p.bank.mesh.instanceMatrix.array,n=p.bank.mesh.count,hit=i=>abs(A[i+12]-was[12])<2e-4&&abs(A[i+13]-was[13])<2e-4&&abs(A[i+14]-was[14])<2e-4&&abs(A[i+5]-was[5])<2e-4&&abs(A[i]-was[0])<2e-4;let j=p.at??-1;if(!(j>=0&&j<n&&hit(j*16))){j=-1;for(let i=0;i<n;i++)if(hit(i*16)){j=i;break}}p.at=j;if(j>=0){A.set(p.now,j*16);dirty.add(p.bank.mesh.instanceMatrix)}}}
  // 두 짝이 한 판으로 그려진 카드문: 가운데 줄 조각을 여는 짝으로 쓰고, 큰 판은 남은 반쪽으로 줄임
  function halves(r,j,v){const {slab:s,line:l,q}=r;if(!s||!l)return;const g=s.mesh.geometry,at=g.attributes,cp=['color','finish'].map(k=>at[k]).filter(Boolean);l.keep??=cp.map(a=>l.ids.map(i=>Array.from({length:a.itemSize},(_,c)=>a.array[i*a.itemSize+c])))
@@ -71,19 +72,5 @@ function createLeaves6(T,C,L,G){
   for(const p of r.parts){if(p===r.slab||p===r.line)continue;const j=p.j,v=r.two?th[j>0?1:0]:max(th[0],th[1])||min(th[0],th[1]);place(p,q,j,v)}
   if(r.slab)halves(r,abs(th[1])>abs(th[0])?1:-1,abs(th[1])>abs(th[0])?th[1]:th[0])
   return true}
- // 상자 자리를 장마다 원본에서 새로 쓰는 층(15층: 보이는 상자만 골라 다시 채움)에서는, 문짝이 움직이는 동안만 열려 보이고 다 열려 멈추면 다음 장에 닫힌 자리로 되돌아가 사람이 닫힌 문짝을 뚫었음(12/27 15층 21번).
- // → 그리기 바로 앞(flush)마다 열린 문짝 상자가 제자리에 있나 보고, 닫힌 자리로 돌아가 있으면 다시 옮김. 앞면만 그리려고 축 부호를 뒤집어 둔 상자(half)는 같은 규칙(눈 쪽을 보게)으로 부호를 맞춤
- const live=new Set(),E3=new T.Vector3(),C3=new T.Vector3()
- // 15층은 그릴 때 상자 그림 여럿을 한 묶음('15F · 묶음 · cube')으로 베껴 그 묶음을 그림(원본은 그 동안 숨김) → 원본만 고치면 화면은 닫힌 그대로였음(12/27 광수·팀장 사진). 그리기 직전에 장면에 들어와 있는 묶음도 같이 고침
- function again(cam){for(const p of live){const src=p.bank.mesh,twin=src.parent?.children.filter(o=>o!==src&&o.isInstancedMesh&&/묶음/.test(o.name)&&o.material===src.material)||[];for(const m of [src,...twin])again1(p,m,cam,m===src)}}
- function again1(p,m,cam,own){{const A=m.instanceMatrix.array,n=m.count,N=p.now,Cl=p.C,same=(i,B,ab)=>abs(A[i+12]-B[12])<2e-4&&abs(A[i+13]-B[13])<2e-4&&abs(A[i+14]-B[14])<2e-4&&abs((ab?abs(A[i+5]):A[i+5])-(ab?abs(B[5]):B[5]))<2e-4&&abs((ab?abs(A[i]):A[i])-(ab?abs(B[0]):B[0]))<2e-4&&abs((ab?abs(A[i+2]):A[i+2])-(ab?abs(B[2]):B[2]))<2e-4
-   if(own&&p.at>=0&&p.at<n&&same(p.at*16,N,true)&&!same(p.at*16,Cl,true))return
-   let j=-1;for(let i=0;i<n;i++)if(same(i*16,Cl,true)){j=i;break}if(j<0)return;if(own)p.at=j;const k=j*16,flip=[0,5,8].map((c,a)=>{const v=a===1?A[k+5]*Cl[5]:A[k+c]*Cl[c]+A[k+c+2]*Cl[c+2];return v<0})
-   A.set(N,k)
-   if(flip.some(Boolean)&&cam){// 닫힌 자리에서 어느 축이 뒤집혀 있었나로 눈 쪽(가는 쪽이 +인지 −인지)을 맞춘 뒤, 돌아간 축에 같은 규칙을 씀
-    m.updateWorldMatrix(true,false);if(cam.isPerspectiveCamera)E3.setFromMatrixPosition(cam.matrixWorld).sub(C3.set(N[12],N[13],N[14]).applyMatrix4(m.matrixWorld));else cam.getWorldDirection(E3).negate()
-    const d=(B,c)=>c===5?B[5]*E3.y:B[c]*E3.x+B[c+2]*E3.z;let sg=0;[0,5,8].forEach((c,a)=>{const v=d(Cl,c);if(!sg&&abs(v)>1e-3)sg=(v<0)===flip[a]?1:-1});sg=sg||1
-    for(const c of [0,5,8]){if(d(N,c)*sg<0){if(c===5)A[k+5]=-N[5];else{A[k+c]=-N[c];A[k+c+2]=-N[c+2]}}}}
-   const u=m.instanceMatrix.updateRange;if(u&&u.count>=0&&u.count<(k+16-(u.offset||0)))u.count=-1;m.instanceMatrix.needsUpdate=true}}
- const flush=cam=>{if(live.size)again(cam);for(const a of dirty)a.needsUpdate=true;dirty.clear()}
+ const flush=()=>{for(const a of dirty)a.needsUpdate=true;dirty.clear()}
  return {rows,set,flush,has:q=>{const r=rows.find(r=>r.q===q);return !!r&&r.parts.length>0},of:q=>rows.find(r=>r.q===q),dispose(){for(const r of rows)if(r.th){r.key='';set(r,[0,0])}flush();for(const k of banks)k.mesh.setMatrixAt=k.old}}}
