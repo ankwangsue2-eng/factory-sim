@@ -4636,6 +4636,9 @@ const Fine45=window.Fine45={on:new URLSearchParams(location.search).get('fine45'
 window.ANS_RENDERER45=()=>R // 옷장(crowdperf34.js)이 바깥 사람을 그릴 때 화면 배율을 봄
 const Mesh45=window.Mesh45=(()=>{
  const NAME=/테라스 카페 4–7F|^B13 · (three Revuelto|miniature|5 exhibition)|옷장 35 · street|^(vc|rim|box|out|inn|lin|R11 solid)$|road\/street furniture|^yard\.structure$|^실내 .+ · 가까이$|진열품 W26|^쉼터 · |^4F · 노을 언덕$|^AN’S · 디테일 1224/
+ // 10~17층 안: 움직이지 않는 것만. 물건 하나씩 켬/끔으로 뭉쳐 달라진 곳을 재어(tools/fine_who.py) 얻는 것보다 눈에 띄는 것
+ // (노을 언덕·쉼터·티크 스툴·파라솔·마감·조리도구·바깥 표지·실내 14F)은 뺌. 1~9층은 아직 온 모양. 자리·차례가 자꾸 바뀌는 것은 네 번 만에 그만둠
+ const HIGH=/테라스 카페|옷장 35 · street|^(vc|rim|box|out|inn|lin)$|^yard\.structure$|^실내 (?!14F).+ · 가까이$|진열품 W26|^AN’S · 디테일 1224 · (1\dF|yard)|^v2\.1 · fittings$|^AN’s · 금속 글자|· workshop$|^14F · 실내$|^17F · |^15F · 묶음 · |^A25 · |^38 B · 현장$|^10F · ARTBOX(?! · rolled)|^R20 · 바깥벽 채움$|^현장 소품 ball$/,turns=new WeakMap()
  const E=[.007,.01,.0142,.02,.0283,.04,.0566,.08,.113,.16],book=new WeakMap(),jobs=new Map(),stats={builds:0,ms:0,before:0,after:0,list:{}};let timer=0
  const range=g=>{const n=g.index?g.index.count:g.attributes.position.count,a=g.drawRange.start;return [a,Math.max(0,Math.min(n-a,g.drawRange.count))]}
  const state=g=>g.attributes.position.version+'/'+(g.index?.version??'-')+'/'+range(g)
@@ -4656,9 +4659,10 @@ const Mesh45=window.Mesh45=(()=>{
     const {g,b,l}=q;stats.builds++;stats.ms+=performance.now()-q.at
     if(d.error)console.warn('[mesh45]',d.error)
     b.sets[l]=null
-    if(d.out&&b.state===state(g)&&d.out.length<q.len*.9){
+    if(!g.boundingSphere)g.computeBoundingSphere()
+    if(d.out&&b.state===state(g)&&d.out.length<q.len*.9&&(d.out.length||g.boundingSphere.radius<q.s)){ // 통째로 없어지는 것은 전체가 반 점보다 작을 때만
      const t=new THREE.BufferGeometry(),n=g.attributes.position.count;for(const id in g.attributes)t.setAttribute(id,g.attributes[id])
-     t.setIndex(new THREE.BufferAttribute(n<65536?Uint16Array.from(d.out):d.out,1));if(!d.out.length)t.setDrawRange(0,0)
+     t.userData.whole45=g;t.setIndex(new THREE.BufferAttribute(n<65536?Uint16Array.from(d.out):d.out,1));if(!d.out.length)t.setDrawRange(0,0)
      if(!g.boundingSphere)g.computeBoundingSphere();t.boundingSphere=g.boundingSphere;t.boundingBox=g.boundingBox;b.sets[l]=t
     }
    }
@@ -4670,7 +4674,7 @@ const Mesh45=window.Mesh45=(()=>{
  let slice=null
  function pause45(){slice=null;jobs.clear()}
  function slice45(end){
-  if(!Open45.active||broken||lower||busy)return
+  if(!Open45.active||broken||busy)return // 층 안(lower)에서도 만듦: 막아 두면 층 안 물건이 늘 온 모양으로 남음
   if(!slice&&!jobs.size)return
   try{
    boot45()
@@ -4697,7 +4701,7 @@ const Mesh45=window.Mesh45=(()=>{
    }
    for(let i=0;i<n;i++){if(chunk&&i%2048===0)yield;pos[i*3]=p.getX(i);pos[i*3+1]=p.getY(i);pos[i*3+2]=p.getZ(i)}
    // 방향·빛깔·그림 자리가 많이 달라지는 합치기는 자리 오차만큼 비싸게, 그 밖의 표시(벽 낮추기 등)는 더 비싸게
-   const list=Object.keys(g.attributes).filter(k=>k!=='position'),size=3+list.reduce((a,k)=>a+g.attributes[k].itemSize,0),attr=new Float32Array(n*size),weights=[];let o=0
+   const list=Object.keys(g.attributes).filter(k=>k!=='position'&&!g.attributes[k].isInstancedBufferAttribute/* 벌마다 하나인 값(17층 의자 천)은 점의 값이 아님: 넣으면 숫자가 깨져 통째로 사라졌음 */),size=3+list.reduce((a,k)=>a+g.attributes[k].itemSize,0),attr=new Float32Array(n*size),weights=[];let o=0
    for(const k of list){const a=g.attributes[k];for(let c=0;c<a.itemSize;c++,o++){weights.push(s*(k==='normal'?1:k==='color'||k==='enamel'?4:/^uv/.test(k)?8:20));for(let i=0;i<n;i++){if(chunk&&i%2048===0)yield;attr[i*size+o]=a[get[c]](i)}}}
    // 넓은 판(바닥에 얇게 얹힌 길·벽에 붙은 판)은 앞뒤로 5 mm 도 못 움직이게: 얇은 판이 납작해지면 밑의 잔디·벽에 묻혀 통째로 안 보임(12/27 경사로 구멍)
    const wide=(3*s)**2
@@ -4713,23 +4717,34 @@ const Mesh45=window.Mesh45=(()=>{
   }
   idle44()
  }
- function use(scene,px){ // px = 1 m 가 화면 몇 점(기기 점)인지. 돌려주는 함수로 되돌림
+ // 여러 벌 찍는 물건: 가장 크게 찍은 벌의 배율(벌 자리가 바뀔 때만 다시 셈)
+ const sizes=new WeakMap()
+ function big45(o){
+  const a=o.instanceMatrix,h=sizes.get(o);if(h&&h.v===a.version&&h.n===o.count)return h.s
+  let s=0;const m=a.array;for(let i=0;i<o.count*16;i+=16)for(let k=0;k<12;k+=4)s=Math.max(s,m[i+k]**2+m[i+k+1]**2+m[i+k+2]**2)
+  s=Math.sqrt(s)||1;sizes.set(o,{v:a.version,n:o.count,s});return s
+ }
+ // 줄인 벌은 꼭짓점을 온 모양과 같이 쓰므로, 버릴 때 차례만 버림. 온 모양이 버려지면 줄인 벌도 버림
+ const free=t=>{if(!t)return;for(const k in t.attributes)t.deleteAttribute(k);t.dispose()}
+ function owned(g){if(g.userData.mesh45)return;g.userData.mesh45=true;g.addEventListener('dispose',()=>{const b=book.get(g);if(b)for(const t of Object.values(b.sets))free(t);book.delete(g)})}
+ function use(scene,px,inner=null){ // px = 1 m 가 화면 몇 점(기기 점)인지. 돌려주는 함수로 되돌림
   if(!Fine45.on||!api.on||!(px>0))return ()=>{}
   const undo=[];stats.before=stats.after=0;stats.list={}
   scene.traverseVisible(o=>{
-   if(!o.isMesh||!NAME.test(o.name)||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||o.material.transparent)return
+   if(!o.isMesh||api.skip?.test(o.name)||!(inner||NAME).test(o.name)&&!(inner&&o.isInstancedMesh&&!o.name)||o.isInstancedMesh&&!inner||o.isSkinnedMesh||Array.isArray(o.material)||o.material.transparent)return
    const now=o.geometry,g=now.userData.full45||now
-   if(!g.attributes.position||g.isInstancedBufferGeometry||g.groups.length||g.morphAttributes?.position)return
-   const n=range(g)[1]/3;if(n<400)return
-   const shown=range(now)[1]/3,e=o.matrixWorld.elements,scale=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10])),v=state(g)
-   let b=book.get(g);if(!b||b.state!==v){for(const t of Object.values(b?.sets||{}))t?.dispose();const old=b?.state?.split('/')[0]===v.split('/')[0]?b.kinds:null;book.set(g,b={state:v,sets:{},kinds:old})}
-   const limit=/^쉼터 · /.test(o.name)?.25:.5/* 8층 마당 파라솔·탁자가 촘촘해 반 점만 줄어도 사이가 벌어져 보임 */;let l=-1;while(l+1<E.length&&E[l+1]*px<limit)l++
+   if(!g.attributes.position||inner&&(!g.attributes.position.array?.length||g.index&&!g.index.array?.length||o.isInstancedMesh&&!o.instanceMatrix.array?.length)/* 올린 뒤 배열을 놓은 것 */||g.isInstancedBufferGeometry||g.groups.length||g.morphAttributes?.position)return
+   const many=o.isInstancedMesh?o.count:1,n=range(g)[1]/3*many;if(n<(o.isInstancedMesh?1500:400)||n/many<16)return
+   const shown=range(now)[1]/3*many,e=o.matrixWorld.elements,scale=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10]))*(o.isInstancedMesh?big45(o):1),v=state(g)
+   let b=book.get(g);if(inner){const t=turns.get(g)||0;if(t>4)return;if(b&&b.state!==v)turns.set(g,t+1)}
+   if(!b||b.state!==v){owned(g);for(const t of Object.values(b?.sets||{}))free(t);const old=b?.state?.split('/')[0]===v.split('/')[0]?b.kinds:null;book.set(g,b={state:v,sets:{},kinds:old})}
+   const limit=inner||/^쉼터 · /.test(o.name)?.25:.5/* 8층 마당 파라솔·탁자가 촘촘해 반 점만 줄어도 사이가 벌어져 보임. 층 안은 난간 기둥·매대 틈처럼 가는 것이 많아 모두 두 배 엄하게 */;let l=-1;while(l+1<E.length&&E[l+1]*scale*px<limit)l++ // 벌은 모양 제 크기로 잰 값이라 같은 모양을 다른 배율로 써도 맞음
    let pick=null
    if(l>=0){
-    if(b.sets[l]===undefined){const id=g.uuid+l;if(busy?.id!==id)jobs.set(id,{g,b,l,s:E[l]/scale})}
+    if(b.sets[l]===undefined){const id=g.uuid+l;if(busy?.id!==id)jobs.set(id,{g,b,l,s:E[l]})}
     for(let k=l;k>=0&&!pick;k--)pick=b.sets[k]||null
    }
-   const count=pick?pick.index.count/3:Infinity,swap=count<shown
+   const count=pick?pick.index.count/3*many:Infinity,swap=count<shown
    stats.before+=shown;stats.after+=swap?count:shown;const r=stats.list[o.name]??=[0,0];r[0]+=shown;r[1]+=swap?count:shown
    if(swap){o.geometry=pick;undo.push(()=>{o.geometry=now})}
   })
@@ -4737,7 +4752,23 @@ const Mesh45=window.Mesh45=(()=>{
   return ()=>{for(let i=undo.length-1;i>=0;i--)undo[i]()}
  }
  const px=span=>innerHeight/span*Math.max(window.devicePixelRatio||1,R.getPixelRatio())
- const api={use,px,stats,on:true,pause45,slice45,get waiting(){return jobs.size+(busy||slice?1:0)}}
+ const of=cam=>Math.abs(cam.projectionMatrix.elements[5])*.5*innerHeight*Math.max(window.devicePixelRatio||1,R.getPixelRatio())
+ // 층 화면: 그리는 동안만 R.render 를 감싸 카메라에서 바로 배율을 읽음(안쪽 눈높이 보기는 온 모양)
+ function floor(B,key){
+  if(!/^1\dF$/.test(key))return
+  const own=B.render
+  B.render=function(){
+   if(!Fine45.on||!api.on)return own.apply(this,arguments)
+   const rr=R.render
+   R.render=function(sc,cam){
+    if(api.hold||!cam?.isOrthographicCamera||sc.children.length<2)return rr.apply(this,arguments)
+    const back=use(sc,of(cam),HIGH)
+    try{return rr.apply(this,arguments)}finally{back()}
+   }
+   try{return own.apply(this,arguments)}finally{R.render=rr}
+  }
+ }
+ const api={use,floor,HIGH,px,of,stats,on:true,hold:false,skip:null/* 재기용: 이 이름은 온 모양 */,pause45,slice45,get waiting(){return jobs.size+(busy||slice?1:0)}}
  return api
 })()
 // 마네킹 옷의 차례표(tools/forms_fine.cjs 가 구움): 층·계절마다 하나. 늦게 와도 그림은 같음(그때까지 온 모양)
@@ -5112,7 +5143,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    if(floorPack.includes('tools26'))window.Tools26.install(B5,THREE,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    if(cinema||key==='B1')Fable24.install(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    await window.TONE26?.ready?.()
-   if(cinema||key==='B1'){const own=B5;globalThis.FloorPerf37?.attach(THREE,R,B5,key,()=>{if(B5===own){B5.pose(readPose(),true);dirty=true}})}
+   if(cinema||key==='B1'){const own=B5;Mesh45.floor(own,key);globalThis.FloorPerf37?.attach(THREE,R,B5,key,()=>{if(B5===own){B5.pose(readPose(),true);dirty=true}})}
    window.b5Quality=B5.quality
    seenFloors[key]=B5.quality
    state.b5Startup={preview:(boot.stats.basementPreview-entry)/1000,full:(boot.stats.basementFull-entry)/1000}

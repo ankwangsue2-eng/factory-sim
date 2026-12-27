@@ -1227,7 +1227,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   }
   const shapes=[unit,bevel(),new T.CylinderGeometry(.5,.5,1,8,1),
    new T.SphereGeometry(.5,8,5),new T.PlaneGeometry(),new T.PlaneGeometry().rotateX(-PI/2),
-   new T.SphereGeometry(.5,8,5),new T.PlaneGeometry(1,1,2,2)];
+   new T.SphereGeometry(.5,8,5),new T.PlaneGeometry(1,1,2,2),new T.CylinderGeometry(.5,.5,1,8,1),new T.SphereGeometry(.5,8,5)];
 
   const all=records.flatMap(r=>r.parts);
   for(let it of all){
@@ -1238,6 +1238,8 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     it.page=n;
    }
    it.radius=it.dim*.91;
+   // 병·공 가운데 12 cm 까지는 따로 모음: 큰 것 하나에 끌려 모두가 온 각으로 남지 않게(반 점 규칙이 가장 큰 벌로 고름)
+   it.bin=(it.type===2||it.type===3)&&Math.max(Math.hypot(it.mat[0],it.mat[1],it.mat[2]),Math.hypot(it.mat[4],it.mat[5],it.mat[6]),Math.hypot(it.mat[8],it.mat[9],it.mat[10]))<=.12?it.type+6:it.type;
    it.center=new T.Vector3().setFromMatrixPosition(out.fromArray(it.mat));
   }
   for(const r of records){
@@ -1260,12 +1262,12 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    }
   }
   const bins=shapes.map((geom,i)=>{
-   const cap=all.reduce((n,e)=>n+(e.type===i),0),trans=i>=4&&i<=7;
+   const cap=all.reduce((n,e)=>n+(e.bin===i),0),trans=i>=4&&i<=7;
    geom.clearGroups();
-   const material=new T.ShaderMaterial({name:title+i,vertexShader:vs,fragmentShader:fs,uniforms,defines:{SHAPE:i},transparent:trans,depthWrite:!trans||i===7,side:i===0||i===4||i===5?T.DoubleSide:T.FrontSide});
+   const material=new T.ShaderMaterial({name:title+i,vertexShader:vs,fragmentShader:fs,uniforms,defines:{SHAPE:i>7?i-6:i},transparent:trans,depthWrite:!trans||i===7,side:i===0||i===4||i===5?T.DoubleSide:T.FrontSide});
    material.forceSinglePass=true;
    const mesh=new T.InstancedMesh(geom,material,Math.max(cap,1));mesh.frustumCulled=false;
-   mesh.name=title+['sides','rolled steel','turned','stuffed','panes','contact','globe','prints'][i];
+   mesh.name=title+['sides','rolled steel','turned','stuffed','panes','contact','globe','prints','turned small','stuffed small'][i];
    if(trans)mesh.renderOrder=i===5?1:i===7?0:3;
    material.extensions.derivatives=true;
    mesh.count=0;mesh.visible=false;root.add(mesh);
@@ -1385,7 +1387,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
       if(!fr.intersectsSphere(pieceBounds))continue
      }
      if(it.solid){shells.append(it,s,ortho,dx,dy,dz);continue}
-     const bin=bins[it.type],j=bin.n++;
+     const bin=bins[it.bin],j=bin.n++;
      const page=it.page||0;
      if(bin.prev[j]===it&&bin.pages[j]===page)continue;
      bin.pages[j]=page;
