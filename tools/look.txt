@@ -1,2 +1,6 @@
-python3 tools/tri_names.py out OUT OUT:0.45
-BASE=3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd python3 tools/same_view.py x --pre && DIR=a26pre python3 tools/tri_names.py out OUT OUT:0.45
+python3 tools/people_on.py out B5 B4 B3 B2
+python3 tools/people_on.py out B1 1F 2F
+python3 tools/people_on.py out 3F 4F 5F
+python3 tools/people_on.py out 6F 7F 8F
+python3 tools/people_on.py out 9F 10F 11F 12F
+python3 tools/people_on.py out 13F 14F 15F 16F
