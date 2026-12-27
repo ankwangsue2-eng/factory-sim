@@ -221,7 +221,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
  function addFace(key,pts,color,img=null,fx=0,crop=null,limit=detail,rev=false){
   if(band>1)return;
   let g=sets[key],k=g.pos.length/3;
-  const uv=fx>=5&&fx<=8||fx===10?[0,0,1,1]:uvFor(img,crop||undefined);
+  const uv=key==='art42'?crop:fx>=5&&fx<=8||fx===10?[0,0,1,1]:uvFor(img,crop||undefined);
   let n=pts[1].clone().sub(pts[0]).cross(pts[2].clone().sub(pts[0])).normalize(),ctr=new T.Vector3();
   for(const p of pts)ctr.add(p);ctr.multiplyScalar(1/pts.length);
   const start=g.idx.length;
@@ -615,7 +615,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   geo.setIndex(new T.BufferAttribute(idx.slice(),1));
   // Draw callbacks still need the ranges and the immutable index, not the five build arrays.
   g.pos=g.nor=g.map=g.col=g.idx=null;
-  const m=new T.Mesh(geo,material('6F · '+key,key==='glass'));m.frustumCulled=false;m.name='6F · '+key;
+  const m=new T.Mesh(geo,key==='art42'?C.art42.mat:material('6F · '+key,key==='glass'));m.frustumCulled=false;m.name='6F · '+key;
   if(key==='glass')m.renderOrder=6;
   root.add(m);
   const old=[];U.draw.push(show=>{let n=0,dirty=false,j=0;
@@ -1666,6 +1666,12 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   }
  }
 
+ // 매장별 [마감판 번호, 벽을 따른 위치, 중심 높이, 한 변, 그림 번호]. 18은 계산대 뒤 낮은 수납장 위.
+ const prints42=win.artTile42&&{
+  '6F-03':[358,-3.09,2.01,1.10,28], '6F-06':[192,-1.325,2.01,.86,29],
+  '6F-09':[630,.57,2.01,1.02,27], '6F-18':[457,-4.00,2.31,.64,25],
+  '6F-29':[148,-.77,2.01,1.04,26], '6F-32':[168,-.59,2.01,1.06,30]
+ }
  function finishRooms(){let surfaces=0;
   for(const [id,name,ring] of p.rooms){
    group='lining';
@@ -1715,6 +1721,19 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
      };
      // 가구 뒤를 도려내지 않음(12/25): 비스듬한 벽·뒤가 트인 선반에서 도려낸 자리가 벽 구멍으로 보였음
      finish((l+r)/2,r-l,0,3.2);
+     const art=prints42?.[id]
+     if(art&&art[0]===j26*2+(s>0?1:0)){
+      const [,u,z,size,n]=art
+      if(u-size/2>l+.12&&u+size/2<r-.12){
+       const uv=win.artTile42(C,n,size,size)
+       if(!sets.art42){
+        sets.art42={pos:[],nor:stream(),col:stream(),map:stream(),idx:stream(Uint32Array),parts:[]}
+        U.cleanup.push(C.art42.mat.map)
+       }
+       // 마감면 앞 20 mm. 벽과 같은 방향 판정·화면 범위·해제 절차를 쓴다.
+       panel(u,.020,z,size,size,null,white,0,uv,0,'art42')
+      }
+     }
      if(shop&&r-l>.45&&inside(m+.105*u+(l+r)*ux/2,n+.105*v+(l+r)*uy/2)){
       // Slim recessed ceiling reveal; a warm gradient is baked on the lit side.
       hidden=true;

@@ -45,7 +45,7 @@ function read(k,q,clock){
  }
  seq=q;ids.clear();inCar.clear()
  for(const v of q.events)ids.set(v.key,v)
- for(const [id,n,t] of q.rides)inCar.set(id,[n,t])
+ for(const [id,n,t,count,x,z] of q.rides)inCar.set(id,[n,t,count,x,z])
 }
 // The same three instance buffers are reused until this garage is released.
 // Shapes use local metres along +Z or a segment between two attachment points.
@@ -106,6 +106,7 @@ function pose(a,tip,other=null,pitch=0,drop=0,dir=[0,0,1],dir2=dir,yaw=0){
  }
  const l=arm(1,tip,dir),r=other?arm(-1,other,dir2):null
  const next={...l.joint,...b,back:K.hipAt(b)[2],other:r?.joint||null}
+ if(!a.play6){a.play6=1;a.play41=true}
  a.reach6=next;a.momPose41=next
  return [l.world,r?.world]
 }
@@ -347,9 +348,9 @@ function depot(out,k,t){
    show41:{slot:45,event:45,t,secs:1,reverse:v>.5,travel:d*(Z-z-4.93)}})
  }
  const u=t%64,n=u%32
- if(clear(cx-.04,z+.14,cx+1.43,Z-.14)){
+ if(clear(cx-.31,z+.14,cx+1.394,Z-.14)){
   const along=n<28?n/28:1,turn=smooth((n-28)/4),r=u<32?0:1
-  out.push({staff:true,id:7460000+100*(+k[1])+52,x:cx+.73,z:z+1.4+(r?1-along:along)*(Z-z-2.8),yaw:(r+turn)*PI,body:'clean',act:'sit',lift:.221,seat35:.455,
+  out.push({staff:true,id:7460000+100*(+k[1])+52,x:cx+.54,z:z+1.4+(r?1-along:along)*(Z-z-2.8),yaw:(r+turn)*PI,body:'clean',act:'sit',lift:.221,seat35:.455,
    show41:{slot:52,event:52,t,secs:1,trail:n>3&&n<27}})
  }
 }
@@ -376,9 +377,9 @@ function scrubber(a,b){
  box(pt(0,.325,-.17),.49,.21,.52,blue,A)
  box(pt(0,.638,0),.476,.076,.453,ink,A)
  box(pt(0,.827,-.231),.48,.357,.082,ink,A)
- box(pt(0,.48,.668),.697,.622,.273,0x3a8087,A)
+ box(pt(0,.48,.579),.647,.622,.227,0x3a8087,A)
  for(const s of [1,-1]){
-  rod(pt(.196*s,.025,.78),pt(.196*s,.154,.78),.377,blue)
+  rod(pt(.171*s,.025,.64),pt(.171*s,.154,.64),.339,blue)
   for(const d of [-.333,.53])dot(pt(.309*s,.12,d),.219,ink)
  }
  rod(pt(0,.74,.574),pt(0,.998,.386),.048,metal)
@@ -540,28 +541,123 @@ function forecourt(a,b,t,u){
  return true
 }
 
+// Keep both people on their original paths. Only join when the two
+// independent arm solutions meet between them. Bags have priority.
+function together(a,b,id,t){
+ if(a.bag26||b.bag26||a.carry6||b.carry6||cos(b.ra-a.ra)<.78)return false
+ const dx=b.rx-a.rx,dz=b.ry-a.ry,wide=dx*cos(a.ra)-dz*sin(a.ra)
+ if(abs(wide)<.54||abs(wide)>(id===22?1.04:.84)||abs(dx*sin(a.ra)+dz*cos(a.ra))>.31)return false
+ const y=(id===22?1.01:1.18)*min(a.stature,b.stature)+.026*sin(t*4)
+ const mid=[(a.rx+b.rx)*.5+.152*sin(a.ra),y,(a.ry+b.ry)*.5+.152*cos(a.ra)]
+ function pair(o,s){
+  const v=kit.toLocal(mid,o.rx,o.ry,o.ra,o.stature)
+  if(v[0]*s<.229||v[2]<-.014)return null
+  const socket=kit.socketAt({drop:0,pitch:.031,yaw:0},s,o.build)
+  const d=kit.arm(socket,v,s,kit.sub(v,socket)).dir,idle=id===22?[.21,.94,.18]:[.074,1.203,.174]
+  const both=pose(o,s>0?v:idle,s<0?v:[-idle[0],idle[1],idle[2]],.031,0,s>0?d:[0,-.52,.6],s<0?d:[0,-.52,.6])
+  return both[s>0?0:1]
+ }
+ const s=wide>0?1:-1,p=pair(a,s),q=pair(b,-s)
+ if(!p||!q||kit.len(kit.sub(p,q))>.032)return false
+ return true
+}
+function cones41(post){
+ for(const [x,z] of post.cones){
+  box([x,.024,z],.202,.04,.202,ink,0)
+  for(let i=0;i<6;i++){
+   const h=.044+.044*i
+   rod([x,h,z],[x,h+.044,z],.143-i*.021,i===3?white:0xf57729)
+  }
+ }
+}
+// Seat datum matches seat26. The toy is not another simulated passenger.
+// Roof skin at (+.089, -.095), maximum of centre and four rim samples.
+// Values match the 25 car meshes in the same order as Cars26.head.cars.
+const roof41=[1.4182,1.4504,1.7522,1.6928,1.4797,1.6666,1.612,1.7224,1.5166,1.436,1.4616,1.6947,1.5707,1.4532,1.6339,1.5816,1.7731,1.4813,1.4656,1.4239,1.4569,1.4007,1.4257,1.4086,1.4274]
+function rideProps(){
+ const cars=pack.car.stage.cars
+ for(const [id,key] of seq.extras||[]){
+  const c=cars.get(key)
+  if(!c||!c.live||abs(c.y)>.05||abs(c.pitch||0)>.015)continue
+  const type=G.Cars26.head.cars[c.type],A=c.yaw,[w,h]=type.size
+  if(id===43){
+   if(c.in26!==1)continue
+   const C=rel([c.x,c.y,c.z],A,-.195*w,max(.40,min(.82,h-1.02)),type.door[2][2]+.10)
+   const P=(x,y,z)=>rel(C,A,x,y,z),tan=0xbb7946,cream=0xf1d5a4
+   props.push([1,P(0,.195,.057),.31,.39,.26,tan,A])
+   dot(P(0,.46,.041),.346,tan);dot(P(0,.429,.187),.14,cream)
+   dot(P(0,.457,.258),.042,ink)
+   for(const s of [-1,1]){
+    dot(P(.071*s,.498,.191),.026,ink)
+    dot(P(.125*s,.591,.043),.114,tan)
+    dot(P(.125*s,.591,.078),.073,cream)
+    dot(P(.176*s,.242,.119),.117,tan)
+    dot(P(.103*s,.077,.206),.15,tan)
+   }
+   const strap=[P(-.216,.516,-.035),P(-.147,.383,.149),P(.108,.113,.232),P(.21,.05,.057)]
+   for(let j=1;j<strap.length;j++)rod(strap[j-1],strap[j],.034,ink)
+   box(strap.at(-1),.047,.062,.04,red,A)
+  }else if(id===60){
+   cup(rel([c.x,c.y,c.z],A,.089,(roof41[c.type]??h)+.06,-.095),A)
+  }
+  seen.add(id)
+ }
+}
 // Existing customers and seated occupants stay in the Cars26 batch.
 // Never submit them a second time to Service38A3.
 function native(k,L,cars,t){
  if(k!==lastFloor||!kit)return
  props=nativeProps;nativeProps.length=0
+ const pairs=[]
  for(const a of L){
+  if(a.play41){a.play6=0;a.play41=false}
   if(a.momPose41&&a.reach6===a.momPose41)a.reach6=null
-  if(a.crew||a.put26||a.wc33)continue
+  if(a.crew===2&&seq?.post?.id===a.pid41){
+   cones41(seq.post)
+   if(!a.act26&&!(a.k26>.05)){
+    const j=t%7,g=smooth((j-.6)*2)*(1-smooth((j-3)*2))
+    pose(a,[.12+.426*g,1.37-.18*g,.31],[-.175,1.37,.308],j>4?.23*sin((j-4)*PI/3):0,0,[.8,-.2,.18],[0,1,.1])
+   }
+   seen.add(11)
+  }
+  if(a.crew||a.put26||a.wc33||a.k26>.05)continue
   const q=ids.get(a.pid41)
   if(q&&!a.sit4&&a.lift6===0&&!a.act26){
    if(![12,16,19,20,21,22,23,24,36,37,58].includes(q.id))continue
    if((q.id===36||q.id===37)&&hypot(q.x-a.rx,q.z-a.ry)>.82)continue
+   if(q.id===22||q.id===23)pairs.push([a,q])
    gesture(a,q.id,t,q.u,q);seen.add(q.id)
   }else if(a.state==='ride26'&&a.sit4===1&&a.place41<2){
    const q=inCar.get(a.ride41)
    if(!q)continue
-   const [id,v]=q,c=cars.get(a.ride41)
-   if(!c||id!==3&&abs(c.v)>.1)continue
+   const [id,v,count,x,z]=q,c=cars.get(a.ride41)
+   if(!c)continue
+   if(id===2||id===5||id===8||id===9){
+    if(!a.place41&&a.reach6&&Number.isFinite(x)&&Number.isFinite(z)){
+     a.reach6.look=[x,id===5?1.07:.79,z]
+     seen.add(id)
+    }else if(a.place41&&id===8&&count>1){
+     const f=.057+.094*(.5+.5*sin(t*7))
+     pose(a,[f,1.135,.278],[-f,1.135,.278],0,0,[-1,0,.25],[1,0,.25])
+     seen.add(8)
+    }
+    continue
+   }
+   if(id!==3&&abs(c.v)>.1)continue
    if(id===3&&!a.place41||id!==3&&id!==46&&id!==62&&a.place41)continue
    if([3,4,12,13,46,50,62].includes(id)){cabin(a,id,t,v);seen.add(id)}
   }
  }
+ for(const [a,q] of pairs){
+  if(q.seat!==0&&!(q.id===22&&q.seat===1))continue
+  for(const [b,r] of pairs){
+   if(b===a||q.id!==r.id||q.car!==r.car||r.seat!==(q.id===22?2:1)||r.joined)continue
+   const l=a.reach6,h=b.reach6
+   if(together(a,b,q.id,t)){r.joined=true;break}
+   a.reach6=a.momPose41=l;b.reach6=b.momPose41=h
+  }
+ }
+ for(const [,q] of pairs)q.joined=false
  props=allProps
 }
 function frame(k,m,out,parent){
@@ -597,11 +693,11 @@ function frame(k,m,out,parent){
 function finish(draw){
  props=allProps
  const {clock}=pack
- bike(clock);plugs()
+ bike(clock);plugs();rideProps()
  for(const a of draw){
   const b=a.trip33?.show41
   if(!b)continue
-  a.reach6=null
+  a.reach6=null;a.play6=0
   const kid=G.STAFF6_DATA?.models?.[b.body]?.h<150
   if(kid)a.stature=.81
   a.phase=(clock*(kid?1.22:1)+b.slot*.27)%1
@@ -623,6 +719,7 @@ function finish(draw){
 }
 function leave(k){
  if(k!==lastFloor)return
+ G.Cars26?.worker?.postMessage({clear41:k})
  stage?.dispose();stage=seq=pack=sent=null;lastFloor=''
  ids.clear();inCar.clear();nativeProps.length=allProps.length=0
 }

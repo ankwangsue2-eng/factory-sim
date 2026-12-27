@@ -22,7 +22,6 @@ window.Street26=(()=>{
  }
  async function init(D){
   const q=await Promise.all([start(),Cars26.load(),Cars26.work27(),window.StreetFoot?.load()])
-  if(window.Yard39)await SameCars33.load()
   work=q[2]
   for(const [i,t] of Cars26.head.cars.entries())cars.set(t.key,{i,t,paint:new Map(t.paints.map((p,j)=>[p[1],t.rgb[j]]))})
   for(const [key,t]of Object.entries(work.models)){

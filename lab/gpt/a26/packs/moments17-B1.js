@@ -23,7 +23,24 @@ const plan={
   pack:[[284.48,-16.36,0,0,56,284.48,-15.99,3.142],[315.52,-16.36,0,0,57,315.52,-15.99,3.142],[286.48,-16.36,0,0,58,286.48,-15.99,3.142],[313.52,-16.36,0,0,59,313.52,-15.99,3.142],[288.48,-16.36,0,0,60,288.48,-15.99,3.142]],
   bread:[[321.049,20.005,0,0,2761,321.389,20.005,-1.571],[321.049,21.014,0,0,2762,321.389,21.014,-1.571],[323.201,20.147,0,0,2763,322.968,19.899,0.755]],
   fruit:[[283.13,-39.9,0,0,80,282.79,-39.9,1.571],[284.67,-39.9,0,0,81,285.01,-39.9,-1.571],[283.13,-38.7,0,0,82,282.79,-38.7,1.571],[284.67,-38.7,0,0,83,285.01,-38.7,-1.571],[283.13,-37.5,0,0,84,282.79,-37.5,1.571],[284.67,-37.5,0,0,85,285.01,-37.5,-1.571],[283.13,-36.3,0,0,86,282.79,-36.3,1.571],[284.67,-36.3,0,0,87,285.01,-36.3,-1.571],[283.13,-35.1,0,0,88,282.79,-35.1,1.571],[284.67,-35.1,0,0,89,285.01,-35.1,-1.571]],
-  audit:[[283.313,-19.76,0,0,4,283.608,-19.76,-1.571],[287.413,-19.76,0,0,10,287.708,-19.76,-1.571],[289.463,-19.76,0,0,13,289.758,-19.76,-1.571],[293.563,-19.924,0,0,19,293.858,-19.924,-1.571],[295.613,-19.924,0,0,22,295.908,-19.924,-1.571],[299.713,-19.924,0,0,28,300.008,-19.924,-1.571],[303.813,-19.924,0,0,34,304.108,-19.924,-1.571],[305.863,-19.924,0,0,37,306.158,-19.924,-1.571],[309.963,-19.76,0,0,43,310.258,-19.76,-1.571],[312.013,-19.76,0,0,46,312.308,-19.76,-1.571],[316.313,-19.76,0,0,52,316.608,-19.76,-1.571]]
+  gift:[[296.098,-49.495,0,0,402,296.408,-49.495,-1.571],[303.902,-50.475,0,0,434,303.592,-50.475,1.571],[298.658,24.14,0,0,2767,298.968,24.14,-1.571]],
+  plant:[[288.854,-49.63,0,0,3220,288.854,-49.29,3.142],[288.854,-53.17,0,0,3221,288.854,-53.51,0],[311.146,-49.63,0,0,3226,311.146,-49.29,3.142],[311.146,-53.17,0,0,3227,311.146,-53.51,0],[280.78,-29.9,0,0,3552,281.12,-29.9,-1.571],[280.78,-28.2,0,0,3553,281.12,-28.2,-1.571]],
+  fire:[[318.85,1.05,0,0,"ext",317.56,1.12,-1.88486],[305.373,-44.205,0,0,"ext",305.24,-45.64,-0.75462],[286.505,-55.397,0,0,"ext",287.32,-56,-0.16117],[287.955,18.649,0,0,"ext",287.6,15.96,2.22137],[281.049,-44.205,0,0,"ext",283.12,-45.64,-0.35921]],
+  audit:[[283.313,-19.76,0,0,4,283.608,-19.76,-1.571],[287.413,-19.76,0,0,10,287.708,-19.76,-1.571],[289.463,-19.76,0,0,13,289.758,-19.76,-1.571],[293.563,-19.924,0,0,19,293.858,-19.924,-1.571],[295.613,-19.924,0,0,22,295.908,-19.924,-1.571],[299.713,-19.924,0,0,28,300.008,-19.924,-1.571],[303.813,-19.924,0,0,34,304.108,-19.924,-1.571],[305.863,-19.924,0,0,37,306.158,-19.924,-1.571],[309.963,-19.76,0,0,43,310.258,-19.76,-1.571],[312.013,-19.76,0,0,46,312.308,-19.76,-1.571],[316.313,-19.76,0,0,52,316.608,-19.76,-1.571]],
+  wash:[[293.124,-64.705,0,0,"131hands",293.124,-65.077,0]],
+  kettle:[[352.17,25.513,0,0,2792,352.17,25.885,3.1416]],
+  vend:[[343.5,-19.077,0,0,1009,343.5,-18.705,3.1416]],
+  desk:[[286.5,-66.703,0,0,555,286.5,-67.075,0]],
+  mealLine:[[349.167,31.9,0,0,624,348.795,31.9,1.5708]],
+  coldRack:[[310.813,-77.94,0,0,1955,311.185,-77.94,-1.5708]],
+  sugar:[[296.98,28.058,0,0,1946,296.98,28.43,3.1416]],
+  sort:[[345,-40.967,0,0,970,345,-40.595,3.1416]],
+  washroom:[[373.805,-38.92,0,0,"149foldtable",373.433,-38.92,1.5708]],
+  cubby:[[341.443,-30.84,0,0,1615,341.815,-30.84,-1.5708]],
+  inspect:[[295.2,-66.567,0,0,583,295.2,-66.195,3.1416]],
+  despatch:[[360.73,16.03,0,0,"144scan",361.102,16.03,-1.5708]],
+  pick:[[360.843,-26.4,0,0,"140pick",361.215,-26.4,-1.5708]],
+  bulk:[[344.314,-51.2,0,0,"138jack",343.992,-51.2,1.5708]]
  },
  L:[[284.48,-15.99,3.142,-1,0],[315.52,-15.99,3.142,-1,0],[321.389,20.005,-1.571,-1,6],[321.389,21.014,-1.571,-1,6],[287.34,-51.15,-1.571,-1,0],[312.66,-51.15,1.571,-1,0]],
  pay:[["pay0",278.237,-41.4,-1.571],["pay1",278.237,-31.4,-1.571],["pay3",321.763,-41.4,1.571],["pay4",321.763,-31.4,1.571],["pay6",289.1,13.803,0],["pay7",309.6,13.803,0]],
@@ -41,6 +58,10 @@ function seat(a) {
 }
 const wrap=a=>atan2(sin(a),cos(a))
 function safe(a,point,row,peer,live){
+ if(row.post||a.post41){
+  return !!row.post&&a.role==='staff'&&a.post41===row.rank&&a.state==='duty'&&a.sit4===0&&
+   !a.goal&&!a.target&&a.chair<0&&!a.carry6?.length&&hypot(a.rx-point[5],a.ry-point[6])<.012&&abs(wrap(a.ra-point[7]))<.02
+ }
  if(!a.f||!isFinite(a.rx+a.ry+a.ra)||a.goal||a.ride6||a.cart7||a.pram6||a.wave6||a.seat9||a.blend6?.busy)return false
  if(row.seated){
   if(!seat(a))return false
@@ -54,6 +75,10 @@ function safe(a,point,row,peer,live){
  if(row.kind&&row.kind!==a.kind6)return false
  if(row.only&& !row.only.includes(st))return false
  if(row.cash&&(!a.station||String(a.station.id)!==String(point[4])||a.station.order||a.station.fifo?.length||a.station.approach||a.away7||a.station.shut))return false
+ if(row.local&&row.spot!=='map'&&row.spot!=='taste'){
+  const d=(point[0]-a.rx)*sin(point[7])+(point[1]-a.ry)*cos(point[7])
+  if(d<(row.cash ? .29 : .332)||d>.48)return false
+ }
  if(row.local&&hypot(a.rx-point[5],a.ry-point[6])>row.local)return false
  if(row.local&&abs(wrap(point[7]-a.ra))>.66)return false
  if(peer){
@@ -126,7 +151,7 @@ function action(rank,spot,clip,what,peer,config){
   stage,...rest,okB1:safe})
 }
 const C={job:'cash',cash:true,local:.14,only:['ready'],depth:.226,width:.19}
-const V={local:.16,only:['view','look','waitPair'],depth:.225,width:.19}
+const V={local:.16,only:['view','look','waitPair','partyWalk'],depth:.225,width:.19}
 const hand=[[-19,98,15],[-17,104,24],[-15,108,27],[-20,99,18]]
 const rest=[[17,97,13],[17,98,15],[18,99,13]]
 const tap=[[-16,99,16],[-11,115,24],[-4,121,31],[-10,117,27],[-5,121,31],[-16,99,16]]
@@ -161,15 +186,15 @@ action(36,'deli','pack30','반찬 통을 정돈하고 뚜껑을 눌러 건네기
  ...C,seconds:4.2,R:[[-15,110,14],[-11,113,24],[-9,112,28],[-6,111,33],[-12,111,26],[-16,103,16]],
  L:[[14,111,16],[10,117,23],[0,118,27],[9,110,33],[11,110,25],[13,97,16]],items:[['deliBox','R',.92]]})
 action(38,'stalls','help30','팝업에서 받은 꼬치를 서서 한입 먹기','',{
- only:['view','waitPair','look'],seconds:4,r:2.45,depth:.35,
+ only:['view','waitPair','look','partyWalk'],seconds:3.5,r:2.45,depth:.35,
  R:[[-17,104,22],[-11,120,25],[-7,128,21],[-6,129,20],[-13,113,23],[-17,101,19]],L:read,
  items:[['skewer','R',.78,-.83]]})
 action(40,'clean','mop30','미화 담당자가 멈춘 자리에서 밀대로 바닥 닦기','',{
- job:'patrol',kind:'미화',only:['view','idle'],r:4.2,depth:.93,width:.46,seconds:4.2,tools:'mop'})
+ job:'patrol',kind:'미화',only:['view','idle'],r:4.2,depth:1.06,width:.55,seconds:2.05,tools:'mop'})
 // #42 runs in sim.touchTick as lowShelf.
 action(43,'wine','tablet30','와인 라벨을 돌려 읽고 직원 쪽에 보여 주기','',{
  ...V,seconds:5,items:[['wineBottle','R',.88,-.08]],
- R:[[-15,112,23],[-12,119,25],[-8,119,29],[-10,117,31],[-16,118,24],[-16,108,19]],L:read,turn:[[0],[0],[6],[-8],[0]]})
+ R:[[-15,112,20],[-12,119,22],[-8,119,24],[-10,117,25],[-16,118,22],[-16,108,17]],L:read,turn:[[0],[0],[6],[-8],[0]]})
 action(44,'taste','exchange30','와인·차 시음 잔을 받아 맛본 뒤 돌려주기','손님',{
  job:'host',only:['ready'],local:.12,close:.9,seconds:6.3,
  R:[[-16,108,17],[-11,108,29],[-6,108,39],[-12,107,30],[-12,107,31],[-6,108,39],[-14,108,21]],
@@ -181,17 +206,136 @@ action(46,'pack','pack30','포장대에서 장본 물건 나누어 담기','',{
  L:[[16,115,22],[11,117,25],[10,118,24],[9,114,24],[10,116,23],[10,116,24],[18,115,17]]})
 action(47,'coffee','offer30','밀결에서 커피 잔을 받고 뚜껑을 얹어 내기','',{
  ...C,seconds:4.4,items:[['steelCup','R',.82]],
- R:[[-16,110,16],[-17,111,24],[-11,110,25],[-5,111,35],[-11,110,24],[-15,103,17]],
+ R:[[-16,115,16],[-17,118,21],[-11,121,23],[-5,126,26],[-11,120,23],[-15,111,17]],
  L:[[17,108,17],[12,119,24],[-5,119,25],[6,115,33],[10,110,22],[17,100,13]]})
 action(56,'bread','shelf30','밀결에서 쟁반을 받쳐 집게로 빵 고르기','',{
- ...V,seconds:5,items:[['tongs','R',.85,.36],['breadTray@L','L',.71,0,PI/2]],
- R:[[-16,115,16],[-13,124,24],[-10,126,27],[-6,119,21],[3,116,17],[-12,118,15]],
+ ...V,seconds:5,items:[['tongs','R',.68,.48],['breadTray@L','L',.71]],
+ R:[[-16,115,14],[-13,124,15],[-10,126,15],[-6,119,15],[3,116,14],[-12,118,14]],
  L:[[19,103,13],[18,105,13],[18,107,14],[18,106,13],[18,106,13],[18,101,12]]})
 action(60,'fruit','pack30','과일을 살펴 비닐 봉지에 두 번 나눠 담기','',{
  ...V,seconds:5.4,items:[['fruitBag','L',.74]],
  R:[[-16,103,16],[-15,106,36],[-7,118,29],[2,117,25],[-15,108,35],[-5,119,27],[3,117,24],[-18,106,14]],
  L:[[17,110,16],[15,112,23],[11,113,23],[10,113,23],[13,113,23],[12,113,23],[10,113,23],[15,110,17]]})
 
+action(61,'gift','tie30','차·과자 선물 상자의 리본을 매고 내밀기','',{
+ ...C,seconds:5.6,items:[['giftBox','R',.72]],
+ R:[[-16,114,15],[-13,120,17],[-13,120,17],[-13,120,17],[-11,124,19],[-15,113,15]],
+ L:[[14,110,18],[-6,117,24],[7,117,25],[-2,118,24],[10,111,32],[13,108,17]]})
+action(70,'fire','radio30','순찰 중 소화기함 점검 결과 무전','',{
+ job:'patrol',kind:'보안',only:['idle','view'],r:3.1,depth:.23,seconds:2.35,tools:'radio'})
+action(85,'plant','help30','승강장 화분과 꽃대에 물 주기','',{
+ job:'patrol',kind:'미화',r:.65,local:.24,depth:.25,width:.18,seconds:4.2,
+ R:[[-15,108,17],[-15,120,23],[-9,124,26],[0,124,26],[-12,120,23],[-17,107,19]],L:read,
+ items:[['steelCup','R',.95,.79]]})
+// These worktops are in staff rooms, outside the shopper graph. Distances
+// come from the front faces of the fixtures, rather than a shop centroid.
+// There is no call to walk(), chair booking, payment, inventory or spawn.
+function post(rank,spot,body,clip,title,config){
+ action(rank,spot,clip,title,'',{job:'dutyB1',post:body,r:.52,priority:-3,seconds:5.6,...config})
+}
+const hold=[[15,103,17],[14,103,21],[16,104,19]]
+const clothR=[[-14,110,16],[-10,105,26],[1,105,32],[-11,105,35],[3,105,31],[-11,105,35],[-17,108,18]]
+const cartonR=[[-14,103,16],[-13,106,20],[-12,114,24],[-12,112,23],[-14,102,18]]
+const cartonL=cartonR.map(([x,y,z])=>[-x,y,z])
+post(34,'wash','cook','glass30','검수장 개수대에서 손바닥과 손등 씻기',{
+ seconds:10.6,R:[[-14,103,18],[-4,105,33],[-1,104,39],[3,102,35],[-5,105,32],[-2,104,38],[1,102,34],[-4,103,38],[-15,101,18]],
+ L:[[14,103,18],[2,102,35],[4,101,36],[5,105,34],[0,103,35],[3,101,38],[-2,106,35],[4,104,38],[15,101,18]]})
+post(68,'mealLine','office','tray30','든든 배식대에서 양손으로 식판을 받아 받치기',{
+ R:[[-17,103,18],[-16,111,24],[-16,110,30],[-16,102,21],[-16,101,17]],
+ L:[[17,103,18],[16,111,24],[16,110,30],[16,102,21],[16,101,17]],items:[['mealTray','both',.83,0,0,.38]]})
+post(69,'vend','brand','tap30','휴게실 자판기 버튼을 누르고 컵을 들어 마시기',{
+ seconds:6.8,R:[[-17,105,18],[-9,121,35],[-5,124,39],[-10,110,24],[-17,99,15],[-17,97,13],[-16,98,13]],
+ L:[[16,102,16],[16,100,16],[18,101,16],[12,104,24],[6,126,20],[5,130,19],[16,101,14]],items:[['steelCup','L',.92]]})
+post(71,'bulk','tech','pushPlate30','상온 창고에서 손 팔레트 트럭 손잡이를 잡아 손잡이와 브레이크 점검',{
+ R:[[-16,107,16],[-9,119,30],[-10,124,37],[-10,124,37],[-10,124,37],[-9,120,30],[-16,103,17]],
+ L:[[17,106,17],[9,120,30],[10,124,37],[10,124,37],[10,124,37],[9,120,30],[14,107,17]]})
+post(76,'sugar','brand','carry30','보드레 창고 선반에서 과자 상자를 양손으로 꺼내 확인',{
+ R:cartonR,L:cartonL,items:[['carton','both',.68,0,0,.4]]})
+post(77,'inspect','tech','barcode30','검품대에서 라벨을 스캔하고 기록지 대조',{
+ R:[[-13,110,18],[-13,115,23],[-13,119,27],[-1,114,25],[-2,111,26],[-13,109,15]],L:read,
+ items:[['scanner','R',.84,.28],['printSheet@L','L',.62,-.15]]})
+post(78,'despatch','tech','barcode30','출고 대기대에서 운송장과 바코드 대조',{
+ R:[[-16,106,16],[-12,114,21],[-7,121,31],[4,120,27],[-10,117,30],[-16,105,17]],L:hold,
+ items:[['scanner','R',.87,.22]]})
+post(79,'sort','clean','tap30','분리수거장 압축기 앞에서 투입구와 조작 버튼 확인',{
+ R:[[-18,101,19],[-12,109,31],[-10,118,37],[-10,118,32],[-10,118,37],[-18,103,17]],L:hold})
+post(80,'cubby','office','locker30','직원 탈의실에서 사물함 잠금 확인 후 카드 수납',{
+ R:[[-16,95,18],[-13,106,25],[-9,117,37],[-12,117,34],[-14,99,18],[-16,95,16]],L:rest,
+ items:[['card','R',.86,1.43]]})
+post(81,'coldRack','tech','shelf30','저온 식자재 선반에서 냉장 상자를 양손으로 받쳐 내리기',{
+ R:[[-14,103,16],[-13,117,21],[-13,124,24],[-12,105,20],[-12,100,16]],
+ L:[[14,103,16],[13,117,21],[13,124,24],[12,105,20],[12,100,16]],items:[['carton','both',.68,0,0,.40]]})
+post(82,'pick','brand','pack30','온라인 주문지와 피킹 카트의 칸을 대조해 분류',{
+ seconds:6.2,items:[['printSheet@L','L',.67]],R:[[-16,101,16],[-10,112,24],[-2,113,26],[-10,108,32],[-12,93,36],[-12,109,28],[-16,100,17]],L:read})
+post(86,'desk','security','tablet30','관제 데스크에서 입력하고 관제 화면 확인',{
+ R:[[-17,102,16],[-14,89,28],[-10,87,33],[-15,91,32],[-17,87,34],[-11,113,31],[-18,102,18]],
+ L:[[17,102,16],[9,89,32],[8,91,32],[9,88,34],[9,91,33],[9,91,27],[17,102,18]]})
+post(87,'kettle','cook','glass30','직원 식당 회전솥을 국자로 저어 한 국자 뜨기',{
+ seconds:6.1,
+ R:[[-13,124,16],[-12,121,24],[6,117,25],[8,118,16],[-10,118,18],[-12,121,24],[6,116,23],[5,125,20],[-14,124,18]],
+ L:hold,items:[['ladle','R',.77,-.18]]})
+post(88,'washroom','clean','fold30','세탁실 접이대에서 마른 수건을 펴서 접기',{
+ R:[[-15,122,17],[-16,125,28],[-4,125,29],[-5,125,34],[-12,125,30],[-14,121,22]],
+ L:[[14,122,17],[16,125,28],[5,125,29],[4,125,34],[10,125,30],[14,121,22]],items:[['dishcloth','R',.81]]})
+// Only the rear workstations use these fixed workers. Reuse the live body
+// batch and its clock. No walking, customer collision cells or chair claims.
+// No model is allocated on floor open. The shared render frustum also culls
+// the counter behind the camera. Never evict a shopper to fit a worker.
+function workrooms(T,scene,batch,h){
+ const K=G.People6Kit
+ if(!K?.dress||!K.rng32||!batch.matrices||!T?.Frustum)return
+ const jobs=rows.filter(row=>row.post),crew=new Map()
+ const vp=new T.Matrix4(),fr=new T.Frustum(),sphere=new T.Sphere(new T.Vector3(),1.26)
+ const old=scene.onBeforeRender,dispose=batch.dispose
+ let camera=null
+ function capture(renderer,s,c){
+  old?.apply(this,arguments)
+  if(c?.isCamera)camera=c
+ }
+ scene.onBeforeRender=capture
+ function make(c){
+  const q=c.points[0],id=941000+c.rank
+  const a={id,role:'staff',f:{key:'B1',ground:h},post41:c.rank,side:1,todo:1,born:-100,
+   due:Infinity,state:'duty',pose:10,blend:1,walk:0,frozen:0,blocked:0,
+   chair:-1,exitChair:-1,sit4:0,lift6:0,seatH:.45,waitPose6:0,
+   x:q[5],px:q[5],rx:q[5],y:q[6],py:q[6],ry:q[6],a:q[7],pa:q[7],ra:q[7],
+   goal:null,target:null,slot:null,foot:null,carry6:[],hand6:[0,0,0,0],
+   pull4:null,actor4:null,motion4:null}
+  K.dress(a,'staff','A',K.rng32(id))
+  a.work7=a.work6=a.body6=c.post
+  a.stature=1;a.screenHeight=1050;a.tier=2
+  return a
+ }
+ function collect(L,t){
+  const live=G.People6?.live,ctl=live?.control
+  if(!camera||G.People6?.off||ctl?.hide||ctl?.locked||G.Audit36?.drill||G.Day33?.state?.()?.retail===false)return L
+  const cap=min(batch.cap||Infinity,batch.max||Infinity,Math.floor(batch.matrices.length/288))
+  if(L.length>=cap)return L
+  fr.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+  let out=L
+  for(const c of jobs){
+   const p=c.points[0],x=p[5],z=p[6]
+   sphere.center.set(x,h+.88,z)
+   if(!fr.intersectsSphere(sphere)||batch.models&&!batch.models[c.post])continue
+   if(out.some(a=>a.id===941000+c.rank||hypot(a.rx-x,a.ry-z)<.96))continue
+   let a=crew.get(c.rank)
+   if(!a){a=make(c);crew.set(c.rank,a)}
+   if(out===L)out=L.slice()
+   a.phase=(t*.83+a.seed)%1
+   out.push(a)
+   if(out.length===cap)break
+  }
+  return out
+ }
+ data.inFrameB1=collect
+ batch.dispose=function(){
+  if(data.inFrameB1===collect)delete data.inFrameB1
+  if(scene.onBeforeRender===capture)scene.onBeforeRender=old
+  crew.clear();camera=null
+  batch.dispose=dispose
+  return dispose?.apply(this,arguments)
+ }
+}
 // #45. Inside water volumes 2720/2721. One indexed buffer, two fish per tank.
 // The two depth bands and the aerator column are disjoint. Use the floor clock.
 function tankLife(T,scene,batch,ground){
@@ -284,6 +428,7 @@ data.b1v41=true
 data.mount=function(T,scene,batch,bodies,F,ground){
  install(F)
  tankLife(T,scene,batch,ground??G.PEOPLE_FLOOR?.B1?.ground??.022)
+ workrooms(T,scene,batch,ground??G.PEOPLE_FLOOR?.B1?.ground??.022)
  return false
 }
 install(G.PEOPLE_FLOOR?.B1?.F)
