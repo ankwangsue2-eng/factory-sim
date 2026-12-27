@@ -1,0 +1,10 @@
+9F 사람 155 None 
+9F 곳 7 오류 []
+10F 사람 152 None 
+10F 곳 7 오류 []
+11F 사람 102 None 
+11F 곳 7 오류 []
+12F 사람 82 None 
+12F 곳 7 오류 []
+B2 사람 44 {'browse': 4, 'meet': 1, 'view': 2, 'waitPair': 1, 'chat': 14, 'partyWalk': 5} 
+B2 곳 10 오류 []
