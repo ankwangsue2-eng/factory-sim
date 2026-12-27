@@ -2583,6 +2583,133 @@ void arm(int j,vec3 p,vec3 n,float w,inout vec3 P,inout vec3 N){
  if(s<=-R)C=E+U*s*h;else if(s>=R)C=E+F*s*h;else C=E+h*R*(t*t*F-(1.-t)*(1.-t)*U);
  T=normalize(mix(U,F,t));vec3 L=mix(normalize(vec3(a.x,b.x,c.x)),normalize(vec3(d.x,e.x,f.x)),t);L=normalize(L-T*dot(L,T));vec3 Z=cross(T,L);
  P+=w*(C+h*(L*((p.x-o.x)*iA.y)+Z*(p.z-o.z)));N+=w*(L*n.x+Z*n.z-T*n.y);}
+// Long41. Use posed landmarks in the very same bones texture as the body.
+// Everything below is relative to the pelvis in metres, never screen space.
+vec3 anchor41(int joint){
+ int k=joint*3,r=int(iA.x+.5);
+ return vec3(texelFetch(bones,ivec2(k,r),0).w,texelFetch(bones,ivec2(k+1,r),0).w,texelFetch(bones,ivec2(k+2,r),0).w);
+}
+vec3 unit41(vec3 a){return a*inversesqrt(max(.0000001,dot(a,a)));}
+void follow41(int part,vec3 q,vec3 normal,inout vec3 P,inout vec3 N){
+ int r=int(iA.x+.5);
+ vec4 ax=texelFetch(bones,ivec2(0,r),0),ay=texelFetch(bones,ivec2(1,r),0),az=texelFetch(bones,ivec2(2,r),0);
+ vec3 o=vec3(ax.w,ay.w,az.w);
+ vec3 f=vec3(ax.z,ay.z,az.z);
+ float h=length(f); if(h<.05)return;
+ vec3 U=vec3(0.,1.,0.),X=unit41(vec3(f.z,0.,-f.x)),Z=cross(X,U);
+ mat3 world=mat3(X,U,Z);
+ vec3 before=(P-o)*world/h,local=before,n=unit41(N)*world;
+ float sit=smoothstep(.025,.975,iA.z),width=iA.y;
+ if(part==1||part==2||part==8){
+   // A soft across-body blend keeps the centre line joined even at full stride.
+   bool coat=part!=1;
+   float side=smoothstep(-.088,.088,q.x),around=smoothstep(-.091,.091,q.z);
+   float depth=.925-q.y;
+   vec3 kR=(anchor41(4)-o)*world/h,kL=(anchor41(7)-o)*world/h;
+   vec3 aR=(anchor41(5)-o)*world/h,aL=(anchor41(8)-o)*world/h;
+   vec3 knee=mix(kR,kL,side),ankle=mix(aR,aL,side);
+   float low=clamp((depth-.432)/.493,0.,1.);
+   float left=mix(kR.z,aR.z,low),right=mix(kL.z,aL.z,low);
+   float envelope=mix(min(left,right),max(left,right),around);
+   float sail=mix(mix(left,right,side),envelope,1.-smoothstep(.022,.143,abs(q.x)));
+   float x=q.x*width,drift=clamp(mix(knee.x,ankle.x,low)-mix(-.086,.086,side)*width,-.09,.09);
+   float span=smoothstep(.018,.41,depth);
+   float fan=abs(left-right)*span;
+   vec3 walk=vec3(x+drift*span+clamp(x*8.,-1.,1.)*.046*fan,
+     -depth+min(.10,fan*.096)*(.56+.44*around),
+     q.z+mix(0.,sail,clamp(depth/.432,0.,1.))+.020*fan*(around-.6));
+   // Move the fabric with the thighs, then roll the cross-section into
+   // a downward curtain around the knees. A rim on the underside clears the seat.
+   float bend=clamp(knee.z,.27,.463);
+   // On knee-length shells the front starts at the waist, ahead of the hip.
+   // Feed this allowance round the knee without extending the standing hem.
+   float ease=part==8?.123*smoothstep(.022,.32,depth)*(.79+.21*around):0.;
+   float d=max(0.,depth)+ease+.027*around*smoothstep(.02,.235,depth);
+   float backTurn=.082*(1.-smoothstep(-.091,.003,q.z));
+   float turn=smoothstep(bend-.100-backTurn,bend+.068-backTurn,d);
+   float s=clamp(d/bend,0.,1.);
+   float hLap=clamp(q.z*(coat?1.06:1.02),-.068,coat?.155:.139);
+   float ridge=smoothstep(.035,.12,q.z)*(.014+.005*cos(q.x*46.));
+   float seatFloor=coat?-.060:-.063;
+   float surface=max(seatFloor,knee.y*s+hLap+ridge);
+   float drop=max(0.,d-bend);
+   float shin=clamp(drop/.472,0.,1.);
+   float apron=mix(knee.z,ankle.z,shin*.60);
+   // Clear the back of the calf and never press the inside panel into the seat rim.
+   float target=max(.312,apron+clamp(q.z,-.096,.151));
+   vec3 lap=vec3(x*(1.+.056*span)+drift*.56*span,
+     mix(surface,knee.y-(d-bend)-backTurn*(1.-smoothstep(bend-.015,bend+.128,d)),turn),
+     mix(d,target,turn));
+   lap.y=max(lap.y,mix(seatFloor,-.590,smoothstep(.289,.320,lap.z)));
+   // A back seam can span a long triangle between waist and knee. Hold
+   // the inner fold up until BOTH ends have reached the front of the seat.
+   float release=max(smoothstep(-.118,-.025,q.z),smoothstep(.394,.478,d));
+   lap.y=max(lap.y,mix(seatFloor,-.590,release));
+   if(depth<.15){
+     float t=smoothstep(-.002,.146,depth);
+     lap=mix(vec3(x,-depth,q.z),lap,t);
+     lap.y=max(lap.y,seatFloor);
+   }
+   vec3 normalLap=vec3(normal.x,mix(normal.z,normal.y,turn),mix(-normal.y,normal.z,turn));
+   float weight=smoothstep(-.052,.085,depth);
+   local=mix(before,mix(walk,lap,sit),weight);
+   n=unit41(mix(n,mix(normal,normalLap,sit),weight));
+ }
+ else if(part==5){
+   // Keep only the hanging locks outside the coat. Root, fringe, face and crown stay rigid.
+   float tip=1.-smoothstep(1.342,1.515,q.y);
+   if(tip>0.){
+     vec3 neck=(anchor41(2)-o)*world/h;
+     float t=clamp(local.y/.517,0.,1.);
+     float centre=neck.z*t;
+     float along=local.x-neck.x*t;
+     float back=1.-smoothstep(-.045,.025,q.z);
+     float band=1.-smoothstep(.095,.176,abs(along));
+     float d=.107+.041*smoothstep(.247,.53,local.y);
+     float rear=centre-d+.34*abs(along)-.18*abs(q.z);
+     float clearBack=mix(-.203,-.161,sit);
+     float z=back>.5?max(clearBack,min(local.z,rear)):max(local.z,centre+.105-.22*abs(along));
+     local.z=mix(local.z,z,tip*band);
+   }
+ }else if(part==4){
+   // A two-strap bag rides round the outside shoulder before settling on the lap.
+   // Rotate the pack as one, taking in the slack in its two fabric straps.
+   float t=smoothstep(.035,.935,sit),ang=3.14159265*t;
+   float ca=cos(ang),sa=sin(ang);
+   float strap=smoothstep(-.161,-.067,q.z);
+   vec3 rel=vec3(q.x*width,q.y-1.141,q.z+.196);
+   rel.z-=t*strap*max(0.,rel.z-.086);
+   rel.y*=1.-t*.23*strap;
+   vec3 base=vec3(sa*.389,.22+.098*t+.14*sa,-ca*mix(.218,.296,t));
+   vec3 rotated=vec3(ca*rel.x-sa*rel.z,rel.y,sa*rel.x+ca*rel.z);
+   vec3 worn=before;
+   worn.z-=.026*(1.-strap);
+   local=mix(worn,base+rotated,smoothstep(.0,.25,t));
+   n=vec3(ca*n.x-sa*n.z,n.y,sa*n.x+ca*n.z);
+ }else if(part==3){
+   // Side tote. Let its strap move continuously from the shoulder.
+   float slack=1.-smoothstep(.963,1.365,q.y);
+   local.x+=slack*(.029+sit*.043);
+   local.z+=slack*.202*sit;
+   local.z=max(local.z,-.152);
+ }else if(part==6){
+   // Front satchel: lift the pouch, leaving its strap on the shoulder.
+   float pouch=smoothstep(.035,.127,q.z)*(1.-smoothstep(1.15,1.325,q.y));
+   local.z+=pouch*(.019+.088*sit);
+   local.y+=pouch*sit*max(0.,.134-(q.y-.925))*.92;
+   local.z=max(local.z,-.153);
+ }else if(part==7){
+   // Keep the rigid handle attached at the outside of the carrying hand.
+   vec3 hand=(anchor41(14)-o)*world/h;
+   vec3 hang=vec3(max(.258,hand.x),hand.y-.055,max(.01,hand.z));
+   hang.x=max(hang.x,.285+.014*sit);
+   hang.z=max(hang.z,.081*sit);
+   local=hang+q-vec3(.142,.712,.004);
+   n=normal;
+ }
+ P=o+world*local*h;
+ N=world*n;
+}
 void main(){
  float RR=iR;
  #ifdef PACK
@@ -2591,6 +2718,16 @@ void main(){
  {int r=int(RR+.5);iA=texelFetch(per,ivec2(0,r),0);iE=texelFetch(per,ivec2(1,r),0);iT=texelFetch(per,ivec2(2,r),0);iB=texelFetch(per,ivec2(3,r),0);iS=texelFetch(per,ivec2(4,r),0);iH=texelFetch(per,ivec2(5,r),0);}
  vec3 p=aP*(32767./16000.),n=unoct(aN.xy),d=aD*(32767./16000.);
  int cls=int(aN.w*255.+.5);
+ // Wardrobe uses the unused high nibble only on flexible pieces. The other
+ // four bits keep the original skinning and sitting blend of the artist.
+ int panel41=cls/16;cls-=16*panel41;
+ vec3 q41=p;
+ int zone41=(int(aC.a*255.+.5)%128)/10;
+ if(panel41==0){
+   if(cls==7)panel41=1;
+   if(zone41==2&&int(aJ.x+.5)==2&&q41.y<1.515&&q41.z<-.023)panel41=5;
+   if((zone41==3||zone41==4)&&cls==1&&q41.y<.966&&abs(q41.x)<.26)panel41=2;
+ }
  #ifdef SEAM38
  // The inverted ink shell has a 54/255 expansion tag and an unlit, high-bit
  // colour. All three vertices share the tag. Keep the underlying cloth intact.
@@ -2601,7 +2738,9 @@ void main(){
  float k=cls==1?iA.z:cls==4?iE.z:cls==5?iE.w:0.;
  bool tri=cls==6;if(tri){cls=4;k=iE.z;vec2 q=floor(aT*65535.+.5);float a=floor(q.x/1024.),b=floor(q.y/1024.);d=mix(d*k,(vec3(q-vec2(a,b)*1024.,a+b*64.)/1023.-.5)*.2,iH.w);k=1.;} // 오른손: 쥔 모양 ↔ 엄지·검지로 집은 모양
  p+=d*k;
+ vec2 flat41=p.xz;
  // Coat hem only. Apply the seated bend gradually under the lap.
+ q41.xz+=p.xz-flat41;
  if(cls==1&&iA.z>0.){
   float bend=smoothstep(.02,.88,clamp(iA.z,0.,1.));
   float hem=(1.-smoothstep(.62,.875,p.y))*smoothstep(.24,.41,p.y)*bend;
@@ -2650,6 +2789,8 @@ void main(){
   }
  }
  #endif
+ if((panel41>2&&panel41<=7)||(panel41>0&&q41.y<.977))
+   follow41(panel41,q41,n,P,N);
  N=N*inversesqrt(max(1.e-8,dot(N,N)));
  float shoulder=(cls==2||cls==3)?smoothstep(.82,1.26,p.y):0.;
  P+=N*(aN.z*255./60.*.001+((cls==2||cls==3)?.00065:0.)+.00044*shoulder);
@@ -2728,6 +2869,19 @@ void main(){
    for(let i=0;i<lods.length;i++){const l=i+base,s=lods[i],B=await (prepared31?prepared31[i]:blocks31(s,bin,inflate))
     const n=B.I.length/3,I=s.nv>65535?new Uint32Array(n):new Uint16Array(n);let p=0;for(let i=0;i<n;i++){const z=B.I[i]|B.I[i+n]<<8|B.I[i+2*n]<<16;p+=(z>>>1)^-(z&1);I[i]=p}
     const A=s.ref===0?near0:{aP:[un16(B.P,3),3,true],aD:[un16(B.D,3),3,true],aT:[new Uint16Array(un16(B.UV,2).buffer),2,true],aJ:[un8(B.J,4),4,false],aW:[un8(B.W,4),4,true],aN:[un8(B.N,4),4,true],aC:[un8(B.C,4),4,true],aM:[un8(B.MT,4),4,true]}
+    // Original people-near skirts use class 1, just like trousers. Mark only
+    // their lower fabric, never the actor's legs. Ref LODs reuse the same bytes.
+    if(s.ref!==0){
+     const skirt41=id==='guest_03'||id==='guest_05'||id==='guest_11'
+     const knee41=id==='guest_07'||id==='guest_14'
+     if(skirt41||knee41){
+      const skin=A.aN[0],colour=A.aC[0],pos=A.aP[0],region=skirt41?5:4,flag=skirt41?16:128
+      for(let v=0;v<s.nv;v++){
+       const b=v*4+3
+       if(skin[b]===1&&pos[3*v+1]<15632&&Math.floor((colour[b]%128)/10)===region)skin[b]|=flag
+      }
+     }
+    }
     const t={n:0,tri:(s.front+s.dbl)/3};M[id].tiers[l]=t
     if(l>2){far6[l].parts.push({A,I,Q:M[id].Q,nv:s.nv});continue} // 먼 단계는 모아서 한 덩어리로
     const g=new T.InstancedBufferGeometry;let b6=I.byteLength;g.setIndex(new T.BufferAttribute(I,1))

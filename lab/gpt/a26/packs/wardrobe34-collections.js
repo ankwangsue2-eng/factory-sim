@@ -59,6 +59,18 @@ function partner(p,n){
  if(p.상태==='팔걸이')p.가방=null
  p.맞춤=female?'W':'M'
 }
+// A garment's panel belongs to its geometry, not to the actor's floor or camera.
+function cut41(k){
+ if(!k)return 0
+ const type=k.style||k.kind||''
+ if(k.code==='O'&&(k.hem??k.len)<775)return k.len>540&&k.len<590?8:2
+ if(k.code==='H')return 5
+ if(k.code==='B'&&k.kind==='치마')return 1
+ if(k.code!=='G')return 0
+ if(type.startsWith('hand'))return 7
+ if(k.kind==='토트'||k.kind==='배낭'||/back/.test(type))return 4
+ return 6
+}
 function fabric(p){
  const A=G.ANS_WEAR34_W,B=G.ANS_WEAR34_M,K=G.ANS_WEAR34_K
  if(p.맞춤==='K'){
@@ -72,7 +84,10 @@ function fabric(p){
    else if(p.아이&&d.hat?.형==='모자')for(const part of d.hat.parts){
      if(part.관절===2)for(let j=1;j<part.position.length;j+=3)part.position[j]+=.022
    }
-   return K.cut(d)
+   const suit=K.cut(d)
+   if(d.bag&&!d.carrier)for(const piece of suit)if(d.bag.parts.includes(piece))
+    piece.panel41=d.bag.형==='배낭'?4:6
+   return suit
  }
  const sizeAge=p.계절==='여름'?Math.min(79,Math.max(20,p.나이)):p.나이
  let L={id:p.seed,나이:sizeAge,계절:p.계절,articles:[],age:sizeAge,sex:p.누구,base:p.얼굴,season:p.계절}
@@ -83,13 +98,13 @@ function fabric(p){
   L.articles.push({id:p[k].id,key:p[k].id.slice(-3),slot:k,color:p[k].색})
  }
  if(p.맞춤==='W')return A.ensemble(L).map(({g,s})=>({
-   관절:0,position:g.P.map(v=>v*.001),index:g.I,color:g.C.map(v=>Math.min(1,Math.max(0,v/263))**2.2),
+   panel41:cut41(s),관절:0,position:g.P.map(v=>v*.001),index:g.I,color:g.C.map(v=>Math.min(1,Math.max(0,v/263))**2.2),
    slot40:s.code,blend34:g.J,seat34:g.D.map(v=>v*.001),rough34:g.R,pattern:W.patterns.indexOf(s.pattern),pitch:s.step
  }))
  return B.assemble(L).map(v=>{
    const color=new Float32Array(v.color.length*3)
    for(let j=0;j<v.color.length;j++)for(let i=0;i<3;i++)color[j*3+i]=((v.color[j]>>(16-i*8)&255)/260)**2.2
-   return {관절:0,slot40:v.id.slice(-3)[0],position:v.position,index:v.index,color,skinIndex:v.joint,skinWeight:v.weight,cls:v.cls,seat:v.seat}
+   return {panel41:cut41(B.lookup[v.id.slice(-3)]),관절:0,slot40:v.id.slice(-3)[0],position:v.position,index:v.index,color,skinIndex:v.joint,skinWeight:v.weight,cls:v.cls,seat:v.seat}
  })
 }
 W.partner=partner;W.fabric=fabric
