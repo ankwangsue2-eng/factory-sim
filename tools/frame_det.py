@@ -11,6 +11,7 @@ def main():
   b=w.chromium.launch(**({'executable_path':E('CHROME_EXE')} if E('CHROME_EXE') else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--no-proxy-server','--disable-background-networking'])
   p=b.new_page(viewport={'width':412,'height':915},device_scale_factor=1);p.set_default_timeout(400000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:300]))
   p.add_init_script("{let s=7;Math.random=()=>{s=(s+0x6d2b79f5)|0;let n=Math.imul(s^s>>>15,1|s);n^=n+Math.imul(n^n>>>7,61|n);return((n^n>>>14)>>>0)/4294967296}}")
+  if E('NOSHAPE'):p.add_init_script('globalThis.ANS_SHAPE46=false')
   if E('OFF'):p.add_init_script('globalThis.ANS_CALC46=false')
   p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&at=780&seed=7'+E('Q',''),wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)')
   p.evaluate('async k=>{const r=k==="외부"||await enterFloor(k);paused=true;return !!r}',f);p.wait_for_timeout(6000)
