@@ -143,6 +143,7 @@ function kitchen26(T,parent,entries,F){
   });
   box(x,y,z,w+.014,.039,.012,col);box(x,y,z+.012,w+.008,.01,h+.008,gold);
   face(x,y+.0058,z+.016,w,h,'ffffff',label,true)
+  if(menuCard26[label])globalThis.Menu42?.push({root:parent,card:menuCard26[label],corners:pos.slice(-12),w,h,tone:'#'+col})
  }
 
 
@@ -1249,6 +1250,7 @@ function kitchen26(T,parent,entries,F){
  meshData.setAttribute('position',new T.Float32BufferAttribute(pos,3));
  meshData.setAttribute('color',new T.Uint8BufferAttribute(rgb,3,true));
  meshData.setAttribute('uv',new T.Uint16BufferAttribute(uv,2,true));
+ globalThis.Menu42?.push({catalog7:menuCard26})
  const atlas=new T.CanvasTexture(A);atlas.encoding=T.sRGBEncoding;atlas.anisotropy=2;
  const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,map:atlas,toneMapped:false});
  const mesh=new T.Mesh(meshData,mat);mesh.name='AN’S · 새 식탁과 조리대';mesh.frustumCulled=false;parent.add(mesh);
@@ -3036,6 +3038,7 @@ function kitchen26(T,parent,entries,F){
   let a=q.상품?-.49:-.172;
   b(a,0,H,.24,.183,.03,iron);b(a,0,H+.02,.06,.07,.108,iron);b(a,0,H+.123,.305,.044,.206,iron);
   panel(a,-.023,H+.226,.277,.17,null,'#78a7a7',2,null,PI);panel(a,.023,H+.23,.137,.02,null,brass);
+  globalThis.Menu42?.push({root,room:q.room,xyz:point(a,-.023,H+.226).toArray(),w:.277,h:.17,yaw:angle+PI});
   b(a+.226,.126,H,.106,.143,.051,ink);plane(a+.226,.114,H+.052,.084,.062,null,'#91c2bb')
  }
  function dining(j,q){
@@ -3512,6 +3515,7 @@ function kitchen26(T,parent,entries,F){
     strip(hw+.008,hh+.008,.007,.002,.008,accent,i===9||i===3?-4:-2);
     // Top and bottom retain the source orientation.
     face(ray(-hw,-hh,0),ray(hw,-hh,0),ray(hw,hh,0),ray(-hw,hh,0),0xffffff,k+1);
+    globalThis.Menu42?.push({root,stand:room,xyz:[ox,y,oz],w:2*hw,h:2*hh,yaw:az+turn*rad,pitch:-pitch*rad});
     if(i===1||i===9){
      // A pair of stand-offs at the glazing. The black ramen lightbox has a copper fascia.
      for(let s of [-1,1]){

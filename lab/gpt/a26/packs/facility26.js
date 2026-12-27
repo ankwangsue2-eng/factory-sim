@@ -1106,7 +1106,7 @@ function install(b,T){
  const unit40=eye&&F>1?window.sectionFloors12?.[F-1]?.['unit'+F]:null
  const marks40=new Map(),more40=[],shops40=new Map(),guides40=[]
  if(unit40){
-  const local={'4F-02':'AN’S BEAUTY','4F-19':'AN’S STUDIO','4F-30':'AN’S DENIM','4F-35':'AN’S BASIC'}
+  const local=window.Shops26.names40
   const tones=['244749','513540','394760','604333','4f5336','343136','304967','613448','403442']
   const styles=new Map()
   for(const [i,q] of unit40.items){

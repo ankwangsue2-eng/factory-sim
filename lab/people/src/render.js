@@ -186,6 +186,7 @@ function standTurn(a){
 const TURN6=.52 // 한 걸음(0.125초)에 돌 수 있는 각: 240도/초
 function headStep6(off){off=Math.max(0,Math.abs(off)-TURN6);return off<.02?1:off<.42?1-(off-.02)*2.25:.1}
 function updateMotion(a,x,y,dt,alpha,clock){
+ const grip42=a.cart7?.steer42
  const seg=Math.hypot(a.x-a.px,a.y-a.py),small=seg>1e-6&&seg<.049
  const fresh=!a.motion4||Math.hypot(x-a.rx,y-a.ry)>.55||clock-a.motion4.t>.32
  if(fresh){
@@ -203,11 +204,14 @@ function updateMotion(a,x,y,dt,alpha,clock){
  // 의자를 돌아 들어가고 나올 때는 그리는 길이 계산한 길과 조금 다름: 몸은 그리는 길을 봄
  if(a.goal&&(a.chair>=0||a.exitChair>=0)&&!a.cart7&&!a.seat9&&c.tx!=null){const u=x-c.tx,v=y-c.ty;if(Math.hypot(u,v)>.012*Math.max(1,step*20)){const o=arc(Math.atan2(u,v)-face);if(Math.abs(o)<.8)c.bend6=o}else c.bend6=(c.bend6||0)*.8;face+=c.bend6||0}else c.bend6=0
  c.tx=x;c.ty=y
+ // The cart solver already limits speed and swivel. During a straight
+ // pull, drive the feet from that same displacement instead of braking.
+ if(grip42)face=a.pa+arc(a.a-a.pa)*alpha
  c.face=face
  for(let k=0;k<n;k++){
    const v=1/(n-k)
    const mu=1-Math.exp(-h*(small&&a.goal?5.5:23))
-   let dx=(x-a.rx)*(a.homeBody38?1:mu)*v,dz=(y-a.ry)*(a.homeBody38?1:mu)*v
+   let dx=(x-a.rx)*(a.homeBody38||grip42?1:mu)*v,dz=(y-a.ry)*(a.homeBody38||grip42?1:mu)*v
    // Damp the translation when sharply reversing. The simulation body still
    // owns the lane. Limit lag and pay it back over the next recovery step.
    if(a.seat9){dx=(x-a.rx)*v;dz=(y-a.ry)*v} // 의자 대본: 정한 자리를 그대로 밟음
@@ -228,7 +232,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
        gain=Math.min(gain,Math.max(spare,h*.11/d))
      }
      if(d>.001){c.dx=dx/d;c.dz=dz/d}
-     if(a.homeBody38)gain=1 // 8Hz 보행로에서 속도와 제동을 이미 적용함
+     if(a.homeBody38||grip42)gain=1 // 8Hz 보행로에서 속도와 제동을 이미 적용함
      d*=gain;dx*=gain;dz*=gain
    }
    a.rx+=dx;a.ry+=dz
@@ -243,7 +247,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
    c.strength6=strength+clamp(desired-strength,-h/.52,h/.85)
    a.walk=ease4(c.strength6)
    const want=arc(c.face-a.ra),rate=(330+50*ease4(c.run))*PI/180
-   const yaw=clamp(want*(1-Math.exp(-h*20)),-h*rate,h*rate)
+   const yaw=grip42?want*v:clamp(want*(1-Math.exp(-h*20)),-h*rate,h*rate)
    a.ra+=yaw
    const lead=clamp(want*.83,-.31,.31)
    c.lead+=(lead-c.lead)*(1-Math.exp(-h*(Math.abs(lead)>.089?21:7)))

@@ -3,7 +3,7 @@
 'use strict'
 const opt=new URLSearchParams(G.location?.search||'')
 if(opt.get('people40')==='0'||opt.get('people')!=='1')return
-const W=G.People40={}, {sin,cos,atan2,hypot,PI,max,min,abs,sqrt}=Math
+const W=G.People40={on42:opt.get('people42')!=='0'}, {sin,cos,atan2,hypot,PI,max,min,abs,sqrt}=Math
 const arc=d=>atan2(sin(d),cos(d))
 // Keep both planted feet at a real stop. Never change the logical position, queue, motion timer or goal.
 const planted=new WeakMap()
@@ -334,6 +334,147 @@ W.drive=src=>src
     if(point){p.todo.unshift(task("wander",point));return false}
    }
    if(p.stuck>9&&time>(p.rest||0))`)
+// 주차 보행 42. 기존 계산기에서만 적용. 끄면 기존 작업 목록과 배차가 그대로 돌아간다.
+if(W.on42){
+ const drive40=W.drive
+ W.drive=src=>drive40(src)
+ .replace('arrive,floors:F,_:{','arrive,floors:F,_:{seat42:true,')
+ .replace('   const z=p.pin40',`   // 일행이 정산기 출구를 막으면 옆 대기점으로 걸어가 통로를 비워 준다.
+   if(p.stuck>3&&p.car.haul42?.owner===p){
+    for(const a of p.car.people)if(a!==p&&a.f===p.f&&a.todo[0]?.k0==='until'&&!a.yield42&&hypot(a.x-p.x,a.z-p.z)<.7){
+     const s=a.f.spots.find(r=>!r.by&&hypot(a.x-r.x,a.z-r.z)<1.6&&hypot(p.x-r.x,p.z-r.z)>1.15&&!crowdAt(a.f,r.x,r.z,a,.85))
+     if(s){
+      s.by=a;a.yield42=true
+      a.todo.splice(1,0,task('call',{f:()=>{s.by=null}}))
+      a.todo.unshift(task('walk',{x:s.x,z:s.z}))
+     }
+    }
+   }
+   const z=p.pin40`)
+ // 손잡이를 놓은 직후에도 운전자가 카트에서 멀어지는 발걸음은 허용한다.
+ .replace('if(c.owner===p)continue',`if(c.owner===p&&c.held)continue
+  if(c.owner===p||c.releasedBy===p){
+   const d=hypot(c.x-x,c.z-z),before=hypot(c.x-p.x,c.z-p.z)
+   if(before<.72&&d>before)continue
+   if(c.owner===p&&((x-c.x)*sin(c.yaw)+(z-c.z)*cos(c.yaw))<-.45)continue
+  }`)
+ .replace('c.owner=null;c.cycles=', 'c.releasedBy=p;c.owner=null;c.cycles=')
+ // 차를 피할 때도 대피 경로와 최종 위치 양쪽에서 카트를 장애물로 처리한다.
+ .replace('const taken=k=>{const x=cx(k),z=cz(k);for(const o of still)', 'const taken=k=>{const x=cx(k),z=cz(k);if(blocked40(f,x,z,p))return true;for(const o of still)')
+ .replace('if(ok&&hypot(cx(k)-p.x,cz(k)-p.z)>=deep', 'if(ok&&!blocked40(f,cx(k),cz(k),p)&&hypot(cx(k)-p.x,cz(k)-p.z)>=deep')
+ // 다른 차량의 전체 예약이 아니라 내 자리에 걸친 예약이 끝났을 때 복귀한다.
+ .replace('if(resv.length&&slots[e.r]', 'if(blocking(p)===e.r&&resv.length&&slots[e.r]')
+ .replace('if(f.E[k]&&f.walk[k]!==2&&hypot(x-t.x,z-t.z)>1.12','if(f.E[k]&&f.walk[k]!==2&&hypot(x-p.x,z-p.z)>.95&&!blocked40(f,x,z,p)&&hypot(x-t.x,z-t.z)>1.12')
+ // 같은 틈으로 타는 가족은 앞사람이 문을 닫은 뒤 정산대 옆 대기 자리에서 출발한다.
+ .replace('const s=free[i-1];s.by=p;',`const s=free[i-1],gap=spot(car,p.seat).gap
+    const previous=car.people.slice(0,i).filter(a=>spot(car,a.seat).gap===gap)
+    s.by=p;`)
+ .replace('return car.paid}}','return car.paid&&car.haul42?.owner?.car!==car&&!locks.has(gap)&&!previous.some(a=>a.todo.some(t=>t.k0==="unlock"&&t.k===gap))}}')
+ // 후진 주차한 차는 뒷문으로 적재한다. 카트의 실제 반회전과 옆 통행로를 모두 검사한다.
+ .replace(/function trip40\(car,p,q\)\{[\s\S]*?(?=function attach40)/, `// 주차칸 사이 문 열고 타는 자리는 다른 차가 들어와도 계속 비워 둔다.
+function berth42(f,x,z){
+ for(const s of f.stalls){
+  const X=x-s.px,Z=z-s.pz
+  if(abs(X)>3||abs(Z)>3)continue
+  const normal=X*s.fx+Z*s.fz
+  if(normal<-.95||normal>.78)continue
+  const u=abs(X*s.sx+Z*s.sz-s.lat)
+  if(u>.23&&u<2.22)return false
+ }
+ return true
+}
+// 거점은 원래의 층당 10개 한도. 적재점과 반납점 옆에 비켜 걷는 길을 확보한다.
+function trip40(car,p,q,front=false){
+ const f=car.stall.f
+ if(!f||f.key==='B2'||!f.walk[cell(q.x,q.z)])return
+ const bank=bank40(f)
+ for(const side of [-1,1]){
+  const yaw=car.yaw+(front?PI:0),h=wrap(yaw+side*PI/2),dx=sin(h),dz=cos(h)
+  // 범퍼와 나란히 밀고 양 끝에서 통로 쪽으로만 돌아 나온다.
+  for(const away of [-.2,-.12,0,.25,.5,.85,1.25])for(const offset of [.85,.62,1.10,1.35]){
+   const ex=q.x-sin(yaw)*away+dx*offset,ez=q.z-cos(yaw)*away+dz*offset
+   if(!berth42(f,ex+dx*.484,ez+dz*.484)||!valid40(f,p,ex,ez,h)||!valid40(f,p,ex,ez,h+PI))continue
+   for(const length of [4.2,3.2,2.7,2.35,3.6,2.05,2.5,3.0,3.85]){
+    const x=ex-dx*length,z=ez-dz*length
+    let c=bank.find(a=>!a.owner&&hypot(a.ox-x,a.oz-z)<.01&&abs(wrap(a.h-h))<.01)
+    if(!c&&(bank.length>=10||bank.some(r=>hypot(r.ox-x,r.oz-z)<8)))continue
+    if(!berth42(f,x+dx*.484,z+dz*.484))continue
+    const ux=-sin(yaw),uz=-cos(yaw)
+    if(![-.5,.0,.5,1,1.5].every(t=>f.E[cell(x+t*dx+.9*ux,z+t*dz+.9*uz)]&&f.E[cell(ex+t*dx+.9*ux,ez+t*dz+.9*uz)]))continue
+    p.cart40=c
+    let ok=true
+    for(let i=0;i<=32&&ok;i++){
+     const a=x+(ex-x)*i/32,b=z+(ez-z)*i/32
+     ok=valid40(f,p,a,b,h)&&valid40(f,p,a,b,h+PI)
+    }
+    for(let j=0;j<=32&&ok;j++){
+     const a=h+side*j*PI/32
+     ok=valid40(f,p,x,z,a)&&valid40(f,p,ex,ez,a)
+    }
+    p.cart40=null
+    if(!ok)continue
+    if(!c){
+     c={id:bank.length,ox:x,oz:z,h,x:x+.484*dx,z:z+.484*dz,yaw:h}
+     bank.push(c)
+    }
+    c.turn=side;c.ex=ex;c.ez=ez;c.owner=p;c.releasedBy=null;car.haul42=c;c.stage='reserved'
+    return c
+   }
+  }
+ }
+}
+`)
+ .replace('turn=wrap(t.h-p.yaw)','turn0=wrap(t.h-p.yaw),turn=abs(turn0)>PI-.0001?t.phase40==="atRack"?c.turn*PI:-c.turn*PI:turn0')
+ .replace("   board.push(task('walk',{x:o.fx,z:o.fz,k:o.gap,n:i})",`   const sideCart=!i&&bagged&&!rear&&trip40(car,p,{x:o.fx,z:o.fz},true)
+   if(sideCart)cartsBefore40(board,p,sideCart)
+   board.push(task('walk',{x:o.fx,z:o.fz,k:o.gap,n:i})`)
+ .replace("   }\n   board.push(task('line',{x:o.ox,z:o.oz,...",`    if(sideCart){
+     board.push(task('line',{x:o.fx,z:o.fz,out:1}),task('unlock',{k:o.gap}))
+     cartsAfter40(board,p,sideCart)
+     board.push(task('walk',{x:o.fx,z:o.fz,k:o.gap,n:i}),task('lock',{k:o.gap}))
+    }
+   }
+   board.push(task('line',{x:o.ox,z:o.oz,...`)
+ .replace('  const bagged=car.give?',`  if(f.fi&&need){
+   const occupied=f.spots.filter(s=>s.by)
+   for(let i=0;i<need;i++){
+    const j=free.findIndex((s,j)=>j>=i&&occupied.every(r=>hypot(r.x-s.x,r.z-s.z)>1.25)&&!crowdAt(f,s.x,s.z,null,.8))
+    if(j>=0)free.splice(i,0,...free.splice(j,1))
+    occupied.push(free[i])
+   }
+  }
+  const bagged=car.give?`)
+ // 주차된 카트의 벽 쪽이 아니라 미리 확보한 통행로 쪽으로 안내한다.
+ .replace('  const want=atan2(tx-p.x,tz-p.z),near=[]',`  for(const c of f.bank40||[]){
+   if(c.held&&c.owner!==p){
+    const o=c.owner
+    // 카트가 돌아설 때 이미 들어온 보행자는 바구니가 지나가는 반원 밖으로 비킨다.
+    if(!o.v&&hypot(p.x-o.x,p.z-o.z)<1.34&&(p.stuck>1.5||p.clear42===c)){
+     const dx=sin(c.h),dz=cos(c.h),t=(p.x-o.x)*dx+(p.z-o.z)*dz<0?-1.35:1.35
+     const x=o.x+dx*t+dz*c.turn*.9,z=o.z+dz*t-dx*c.turn*.9
+     if(f.walk[cell(x,z)]&&!carHere(f,x,z,p)){
+      p.clear42=c;tx=x;tz=z
+     }
+    }else if(p.clear42===c)p.clear42=null
+   }
+   if(c.held||c.owner===p||hypot(c.x-p.x,c.z-p.z)>1.8||hypot(gx-c.x,gz-c.z)<.79)continue
+   const dx=sin(c.h),dz=cos(c.h),ux=dz*c.turn,uz=-dx*c.turn
+   const s=(p.x-c.x)*dx+(p.z-c.z)*dz,k=(p.x-c.x)*ux+(p.z-c.z)*uz
+   // 차 문이 카트 옆에 있으면 앞뒤로 비켜 지나간 다음 차 쪽으로 돌아선다.
+   const along=(gx-c.x)*dx+(gz-c.z)*dz,across=(gx-c.x)*ux+(gz-c.z)*uz
+   if(c.releasedBy===p&&abs(along)<.78&&across<-.73&&k>-.8){
+    const t=s<0?-.94:.94,b=abs(s)<.78?k:-.9
+    tx=c.x+dx*t+ux*b;tz=c.z+dz*t+uz*b
+    continue
+   }
+   const e=(tx-c.x)*dx+(tz-c.z)*dz,u=e>s?1:-1
+   if(s*u>.31||e*u<-.68||k>1.14||k<-.76)continue
+   const t=k<.8?-.83*u:.8*u
+   tx=c.x+dx*t+ux*.92;tz=c.z+dz*t+uz*.92
+  }
+  const want=atan2(tx-p.x,tz-p.z),near=[]`)
+ .replace('if(!w||carHere(f,x,z,p)||crowdAt(f,x,z,p,WIDE))break','if(!w||blocked40(f,x,z,p)||carHere(f,x,z,p)||crowdAt(f,x,z,p,WIDE))break')
+}
 if(G.Audit37?.walkSource){
  const prior=G.Audit37.walkSource
  G.Audit37.walkSource=s=>W.drive(prior(s))
@@ -547,17 +688,20 @@ W.follow=(a,b,x,z,free,apart,nav,cap)=>{
  const dx=x-b.x,dz=z-b.z,g=hypot(dx,dz),L=c.length
  let w=c.w
  const prev=c.visible??w
- if(abs(arc(w-prev))<.24&&W.axial(dx,dz,w)&&hypot(b.rx-x,b.rz-z)<.015){c.visible=w;return [x,z]}
+ const straight=h=>W.axial(dx,dz,h)&&(!W.on42||abs(dx*cos(h)-dz*sin(h))<=.02)
+ if(abs(arc(w-prev))<.24&&straight(w)&&hypot(b.rx-x,b.rz-z)<(W.on42?1e-7:.015)){c.visible=w;return [x,z]}
  const fit=(X,Z,t)=>{
   if(!free(X,Z)||!apart(X,Z))return false
   const s=sin(t),d=cos(t)
   for(const l of [L-.25,L,L+.25]){
    const ox=X+s*l,oz=Z+d*l
-   if(!nav.free(ox,oz,.236)||!apart(ox,oz))return false
+   if(!nav.free(ox,oz,W.on42?.272:.236)&&!(W.on42&&a.slide7&&free(ox,oz))||!apart(ox,oz))return false
   }
+  if(W.on42&&!a.slide7)for(const l of [L-.475,L+.475])for(const v of [-.26,.26])
+   if(!nav.free(X+s*l+d*v,Z+d*l-s*v,.02))return false
   return true
  }
- if(g>.000001&&!W.axial(dx,dz,w)){
+ if(g>.000001&&!straight(w)){
   const theta=atan2(dx,dz),turn=arc(theta-w)
   w=arc(theta+(abs(turn)>PI*.5?PI:0))
  }
@@ -567,7 +711,16 @@ W.follow=(a,b,x,z,free,apart,nav,cap)=>{
  else c.w=prev
  c.visible=c.w
  if(g<=.000001)return [b.x,b.z]
- if(!W.axial(dx,dz,c.w))return [b.x,b.z]
+ if(!straight(c.w)){
+  // A sideways correction from the crowd solver cannot drag a held
+  // trolley. Let the nose lead and accept only the axial component.
+  if(W.on42){
+   const s=sin(c.w),d=cos(c.w),q=dx*s+dz*d
+   const step=Math.sign(q)*min(abs(q),cap||g,.115)
+   if(abs(step)>.001&&fit(b.x+s*step,b.z+d*step,c.w))return [b.x+s*step,b.z+d*step]
+  }
+  return [b.x,b.z]
+ }
  if(fit(x,z,c.w))return [x,z]
  for(const f of [.67,.35,.13]){
   const X=b.x+dx*f,Z=b.z+dz*f

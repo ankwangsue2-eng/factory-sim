@@ -33,7 +33,9 @@ function createFamily6(f,S){
  api.finished=a=>{if(a.fam6?.bay38&&a.fam6.plan.rent37&&a.fam6.priority37)globalThis.Audit37.loan(a,a.fam6,S,harness,wideCells);next(a.fam6)}
  api.retry=a=>{api.stat.again++;next(a.fam6)}
  // 아이가 많이 떨어지면 어른이 기다림(길어도 20초)
- api.wait=a=>{const g=a.fam6;globalThis.People40?.familyTurn(a,g,S);let far=0;for(const b of g.kids)far=max(far,hypot(b.x-a.x,b.y-a.y));if(g.hold){if(far>1.6&&S.time<g.hold)return true;g.hold=0;g.room=S.time+6}else if(far>2.8&&S.time>g.room){g.hold=S.time+20;api.stat.wait++;return true}return false}
+ api.wait=a=>{const g=a.fam6;if(recover42&&!a.pram6&&nav.ids[nav.grid(a.x,a.y)]<0&&a.state==='famWalk'&&
+    (g.path42?.length||g.depart42||nav.nearest(a.x,a.y,1.25)<0)&&!(S.time<g.retry42))return true
+  if(!g.mouth42)globalThis.People40?.familyTurn(a,g,S);let far=0;for(const b of g.kids)far=max(far,hypot(b.x-a.x,b.y-a.y));if(g.hold){if(far>1.6&&S.time<g.hold)return true;g.hold=0;g.room=S.time+6}else if(far>2.8&&S.time>g.room){g.hold=S.time+20;api.stat.wait++;return true}return false}
  // ───── 유모차. 길은 넓은 데를 고름(좁은 데는 비싸게)
  let wideRoute=null
  function routeWide(){if(wideRoute)return wideRoute;const cost=new Uint8Array(nav.N),cache=new Map(),buckets=Array.from({length:32},()=>[]);for(let i=0;i<nav.N;i++){const x=nav.X[i],z=nav.Y[i];cost[i]=nav.free(x,z,.95)?0:nav.free(x,z,.75)?3:nav.free(x,z,.6)?9:nav.free(x,z,.45)?18:28}
@@ -59,9 +61,104 @@ function createFamily6(f,S){
    const base=atan2(x-a.x,z-a.y);for(const u of [0,.05,-.05,.1,-.1,.16,-.16,.24,-.24]){const y=arcOf(base+u);if(abs(arcOf(y-k.yaw))>.30)continue;const bx=x-sin(y)*L,bz=z-cos(y)*L;if(hypot(bx-a.x,bz-a.y)>.16||!nav.free(bx,bz,.262)||!nav.free((bx+a.x)/2,(bz+a.y)/2,.258)||!rect(x,z,y)||crowd(x,z,y,bx,bz))continue;set(x,z,y,bx,bz);h.frozen=a.frozen=0;a.blocked=h.blocked;k.turns=max(0,(k.turns||0)-.5);return there}
    return stay()}}}
  api.draw=(a,u)=>{const k=a.pram6;if(k)k.ry=k.was+arcOf(k.yaw-k.was)*u} // 그려지는 유모차 방향
+ const recover42=globalThis.People40?.on42??!/(?:^|[?&])people(?:40|42)=0(?:&|$)/.test(globalThis.location?.search||'')
+ // An old route can end just beyond the grid around a curved wall.
+ // Search short physical steps back to a public cell; never substitute
+ // a nearest cell on the other side of a wall for the person's position.
+ function rejoin42(g,a){
+  if(a.pram6||!['famWalk','famRest'].includes(a.state)||a.ride6||a.stamp===g.joinStamp42||
+     a.px!==a.x||a.py!==a.y||nav.ids[nav.grid(a.x,a.y)]>=0||S.time<g.retry42)return
+  if(!g.path42?.length){
+   if(!g.depart42&&!g.mouth42&&nav.nearest(a.x,a.y,1.25)>=0)return
+   const queue=[{u:0,v:0,x:a.x,z:a.y}],seen=new Set([0])
+   for(let i=0;i<queue.length&&i<900;i++){
+    const p=queue[i],j=nav.ids[nav.grid(p.x,p.z)]
+    if(j>=0&&nav.deg[j]&&!nav.privy[j]&&!nav.shut?.[j]&&nav.line(p.x,p.z,nav.X[j],nav.Y[j],.265)){
+     const path=[]
+     for(let b=p;b.prev;b=b.prev)path.push([b.x,b.z])
+     g.path42=path
+     // Children already at the mouth move into the public aisle in
+     // their current order. Each uses the regular guarded follow step.
+     const order=g.kids.slice().sort((b,c)=>hypot(b.x-a.x,b.y-a.y)-hypot(c.x-a.x,c.y-a.y))
+     const entrance=[nav.X[j],nav.Y[j]],spots=[],used=new Set([j]),cells=[j]
+     for(let h=0;h<cells.length&&h<160;h++){
+      const k=cells[h],x=nav.X[k],z=nav.Y[k]
+      if(nav.line(...entrance,x,z,.265)&&nav.free(x,z,.272)&&hypot(x-a.x,z-a.y)<3.08){
+       const d=hypot(x-entrance[0],z-entrance[1])
+       if(d>.70&&d<2.25)spots.push({x,z,d})
+      }
+      for(let i=8*k;i<8*k+nav.deg[k];i++){
+       const m=nav.links[i]
+       if(used.has(m)||nav.privy[m]||nav.shut?.[m]||nav.inWC38?.(nav.X[m],nav.Y[m],.27))continue
+       used.add(m);cells.push(m)
+      }
+     }
+     for(const b of order){
+      let winner,top=-Infinity
+      for(const q of spots){
+       const score=q.d-.36*hypot(q.x-b.x,q.z-b.y)
+       if(score>top&&nav.line(b.x,b.y,q.x,q.z,.264)){top=score;winner=q}
+      }
+      if(winner){
+       b.aside42=winner
+       for(let i=spots.length-1;i>=0;i--)if(hypot(spots[i].x-winner.x,spots[i].z-winner.z)<.64)spots.splice(i,1)
+      }
+     }
+     g.mouth42=entrance;break
+    }
+    for(let u=p.u-1;u<=p.u+1;u++)for(let v=p.v-1;v<=p.v+1;v++){
+     const id=u*128+v
+     if(abs(u)>49||abs(v)>49||seen.has(id))continue
+     const x=a.x+u*.05,z=a.y+v*.05
+     if(!nav.free(x,z,.265)||!nav.free((x+p.x)/2,(z+p.z)/2,.265)||nav.privyAt(x,z)||
+        nav.inWC38?.(x,z,.27))continue
+     seen.add(id);queue.push({u,v,x,z,prev:p})
+    }
+   }
+   if(!g.path42?.length){g.retry42=S.time+.75;return}
+  }
+  const [x,z]=g.path42.at(-1),dx=x-a.x,dz=z-a.y
+  if(nav.near(x,z,a,.53)?.fam6===g)return
+  if(f.wayHold?.(a)||hypot(dx,dz)>.071||!nav.free(x,z,.265)||!nav.free(x-dx/2,z-dz/2,.265)||
+     nav.shut?.[nav.ids[nav.grid(x,z)]]||nav.near(x,z,a,.53)||!clearStep42(a,x,z)){
+   g.path42=null;g.retry42=S.time+.375;return
+  }
+  const turn=arcOf(atan2(dx,dz)-a.a)
+  a.a=arcOf(a.a+max(-.48,min(.48,turn)))
+  g.joinStamp42=a.stamp
+  if(abs(turn)>.63)return
+  a.x=x;a.y=z;nav.insert(a);g.path42.pop()
+ }
+ // Stay in single file until the adult has also cleared the narrow part.
+ function file42(g,a){
+  const k=nav.nearest(a.goal[0],a.goal[1],1.25)
+  if(k<0||nav.privy[k])return
+  const field=nav.flow(k)
+  let i=nav.ids[nav.grid(a.x,a.y)]
+  if(!(i>=0)||field[i]===65535)return
+  if(!g.order42)g.order42=g.kids.slice().sort((u,v)=>field[nav.nearest(u.x,u.y)]-field[nav.nearest(v.x,v.y)])
+  const points=[]
+  for(let j=0;j<8;j++){
+   let next=i
+   for(let p=8*i;p<8*i+nav.deg[i];p++){
+    const m=nav.links[p]
+    if(field[m]<field[next]&&!nav.privy[m]&&!nav.shut?.[m]&&nav.free(nav.X[m],nav.Y[m],.265))next=m
+   }
+   if(next===i)break
+   i=next;points.push({x:nav.X[i],z:nav.Y[i]})
+  }
+  g.order42.forEach((b,j)=>{
+   for(let p=points.length-1-j*3;p>=0;p--){
+    const q=points[p]
+    if(nav.line(b.x,b.y,q.x,q.z,.265)){b.aside42=q;break}
+   }
+  })
+ }
  // ───── 아이 한 걸음
  const TRY=[0,.4,-.4,.82,-.82,1.27,-1.27,1.7,-1.7,2.2,-2.2,2.7,-2.7,PI]
  function safe(b,x,z){const dx=x-b.x,dz=z-b.y;if(!nav.free(x,z,.264)||!nav.free(x-dx/2,z-dz/2,.259)||!(nav.ids[nav.grid(x,z)]>=0))return false
+  return clearStep42(b,x,z)}
+ function clearStep42(b,x,z){const dx=x-b.x,dz=z-b.y
   const h=nav.bin(x,z);for(let q=h-90;q<=h+90;q+=90)for(let j=q-1;j<=q+1;j++){const B=nav.bins[j];if(B)for(const o of B){if(o===b)continue;const u=x-o.x,v=z-o.y,d=u*u+v*v;if(d>1.2)continue
    const same=o.stamp===b.stamp,rx=same?dx-(o.x-o.px):dx,rz=same?dz-(o.y-o.py):dz,s=u*rx+v*rz,t=s>0?min(1,s/(rx*rx+rz*rz)):0,r=o.ghost||o.cart7?.556:.522
    if(hypot(u-t*rx,v-t*rz)<r&&!(d>(dx-u)**2+(dz-v)**2+1e-5&&d>.255))return false
@@ -74,6 +171,9 @@ function createFamily6(f,S){
  const line=(p,q,x,z)=>nav.line(p,q,x,z,.262)
  function follow(g,j){const b=g.kids[j],a=g.lead,yaw=a.pram6?a.pram6.yaw:a.a,s=sin(yaw),c=cos(yaw),side=(j?-1:1)*g.side,hand=!j&&g.plan.hand,gap=hand?.53:.62
   b.px=b.x;b.py=b.y;b.pa=b.a;b.prevChair=-1;b.stamp=a.stamp
+  if(g.mouth42&&b.aside42&&hypot(b.x-a.x,b.y-a.y)<3.2){
+   step(b,b.aside42.x,b.aside42.z);return
+  }
   if(globalThis.People40?.releaseChild(b,g,S.time,step))return
   const far=hypot(b.x-a.x,b.y-a.y)
   // 많이 뒤처지면 보통 손님처럼 길을 찾아 따라잡음
@@ -94,7 +194,16 @@ function createFamily6(f,S){
   const boxed=a.goal&&!a.wait9&&!g.hold&&a.frozen>1&&far<.9
   if((b.jam9>14&&(walking||far>1.3)||boxed)&&!(b.flee>S.time)){let top=0;for(let k=0;k<16;k++){const w=k*PI/8+.1*b.id;if(boxed&&cos(w-atan2(b.x-a.x,b.y-a.y))<.3)continue;const q=[1,2,3,4,5,6].findIndex(n=>!nav.free(b.x+sin(w)*.12*n,b.y+cos(w)*.12*n,.27)||nav.near(b.x+sin(w)*.12*n,b.y+cos(w)*.12*n,b,.53)),n=(q<0?6:q)+S.random();if(n>top){top=n;b.way=w}}if(top>1)b.flee=S.time+.5+S.random()*.5;b.side=S.random()<.5?1:-1;b.jam9=4}}
  api.follow37=follow
- api.step=()=>{for(const g of groups){if(g.lead.wc33||g.lead.owned38)continue;const a=g.lead,T=g.trail,l=T[T.length-1],k=a.pram6;if(k){if(k.head.stamp!==a.stamp)k.still();k.was=k.now??k.yaw;k.now=k.yaw}if(hypot(l[0]-a.x,l[1]-a.y)>.22){T.push([a.x,a.y]);if(T.length>140)T.shift()}
+ api.step=()=>{for(const g of groups){if(g.lead.wc33||g.lead.owned38)continue;const a=g.lead;if(recover42){
+   if(g.mouth42&&nav.ids[nav.grid(a.x,a.y)]>=0){
+    g.path42=null
+    if(hypot(a.x-g.mouth42[0],a.y-g.mouth42[1])>2.35&&nav.free(a.x,a.y,.74)&&(!g.depart42||a.goal&&hypot(a.x-a.goal[0],a.y-a.goal[1])<3.2)){
+     g.mouth42=null;g.order42=null;for(const b of g.kids)b.aside42=null
+    }else if(a.goal)file42(g,a)
+   }
+   rejoin42(g,a)
+  }
+  const T=g.trail,l=T[T.length-1],k=a.pram6;if(k){if(k.head.stamp!==a.stamp)k.still();k.was=k.now??k.yaw;k.now=k.yaw}if(hypot(l[0]-a.x,l[1]-a.y)>.22){T.push([a.x,a.y]);if(T.length>140)T.shift()}
   // 손잡은 아이는 자리가 더 넓은 쪽에
   if(S.time>(g.look||0)){g.look=S.time+1.5;const yaw=a.a,w=s=>{let n=0;for(const d of [.55,.75,.95])n+=ok(a.x+cos(yaw)*s*d,a.y-sin(yaw)*s*d,.27)?1:0;return n},l=w(1),r=w(-1);if(l<1&&r>2&&g.side>0)g.side=-1;else if(r<1&&l>2&&g.side<0)g.side=1}
   g.kids.forEach((b,j)=>{follow(g,j);const d=hypot(b.x-a.x,b.y-a.y);api.stat.far=max(api.stat.far||0,d);if(d>3)api.stat.apart=(api.stat.apart||0)+.125})}}

@@ -1861,11 +1861,14 @@ const wall195=window.ANS_WINDOWS195=(()=>{
     '#include <output_fragment>'
   ].join('\n')
   MAT.cw.depthWrite=false;MAT.cw.transparent=true;MAT.cw.side=T.FrontSide
-  MAT.cw.customProgramCacheKey=()=> 'ans-facade-26'
+  if(window.MomBLD)MomBLD.repaint=()=>{if(!lower)dirty=true}
+  MAT.cw.customProgramCacheKey=()=> window.MomBLD?'ans-facade-bld':'ans-facade-26'
   MAT.cw.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,{uDusk:dark,uGlass:{value:TX.cwM},uSec195:section,uLive195:live,uAtlas195:atlas,uReady195:ready,uLen195:{value:meter},uSite195:site195,uBlock17:{value:new T.Vector2(window.ANS17.privateX,window.ANS17.pipeX)}})
     sh.vertexShader='varying vec2 wallUV195,ground195;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwallUV195=vec2(uv.x*24.,position.y);ground195=position.xz-vec2(40.,-33.);')
     sh.fragmentShader='varying vec2 wallUV195,ground195;\nuniform float uDusk,uSec195,uLive195,uLen195,uReady195;\nuniform sampler2D uGlass,uAtlas195,uSite195;uniform vec2 uBlock17;\n'+sh.fragmentShader.replace('#include <output_fragment>',code)
+    // Faint light from behind the opening, without changing the clear glass or its opacity.
+    window.MomBLD?.lamps(sh,LV,'if(uSec195==0.)outgoingLight+=opening195*bldV*vec3(.32,.19,.067)*(.35+.65*uDusk);')
   }
   return {ready:Promise.resolve(true), setLive(f){live.value=+f||0},setSection(f){section.value=+f||0;staff26.visible=!section.value;
    if(section.value&&pending14)detach14();
@@ -5798,6 +5801,7 @@ function buildNotes(root){
    'if(vOpal.w<-2.)outgoingLight*=mix(vec3(.66,.58,.42),vec3(1.),smoothstep(.007,.018,m9));',
    '#include <output_fragment>'
   ].join('\n'))
+  window.MomBLD?.lamps(sh,LV,'outgoingLight*=mix(.14,1.,bldV);')
  }
  const faces=toGeo(light)
  faces.setAttribute('notePower',new T.Float32BufferAttribute(values,1))

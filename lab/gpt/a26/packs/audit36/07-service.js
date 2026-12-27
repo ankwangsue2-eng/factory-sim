@@ -4,9 +4,48 @@ const A=G.Audit36;if(!A?.on)return
 A.generation=0
 const seek=A.seek
 A.seek=(t,reset=true)=>{if(reset)A.generation++;return seek(t,reset)}
+// 상층 승강기 문 한가운데의 구경·산책 지점을 비운다. 행동이 참조하는 자리 번호는 유지한다.
+function clearLanding42(key,f){
+ for(const door of f.portals){
+  if(door.type!=='elevator'||!door.into)continue
+  const [x,z]=door.into
+  for(const p of f.look){
+   if(f.roomNames[p[4]]!=='EV'||Math.hypot(x-p[0],z-p[1])>.8)continue
+   // 두 문이 만나는 중간은 피하고 양 끝으로. 12층 W2·E2는 통로가 넓은 쪽만 쓴다.
+   p[1]=z+(door.id.endsWith(' 1')?2.24:-2.24)
+   p[2]=Math.atan2(door.path[0][0]-p[0],z-p[1])
+  }
+ }
+ // 대기 줄과 겹치던 지점만 층별로 확인한 빈 격자로 이동. 대화하는 두 명은 함께 옮긴다.
+ const move=(points,x,z,u,v)=>{
+  if(points?.[0]?.[0]!==x||points[0][1]!==z)return
+  for(const p of points){p[0]+=u-x;p[1]+=v-z}
+ }
+ const walk=(i,...xy)=>move([f.walk[i]],...xy)
+ if(key==='12F'){
+  move(f.pairs[6],287.88,-51.8,288.16,-55.16)
+  walk(12,287.88,-51.8,288.72,-49.84)
+  walk(34,311.96,-49.56,311.4,-49.56)
+  walk(41,328.76,-26.88,327.08,-26.88)
+ }else if(key==='13F'){
+  walk(13,287.32,-54.6,287.32,-55.16)
+  walk(16,287.6,-51.24,288.72,-50.4)
+  walk(17,312.24,-49.56,311.4,-49.28)
+  walk(51,312.8,-52.92,311.4,-52.92)
+ }else{
+  move(f.pairs[1],312.24,-53.2,311.96,-55.16)
+  move(f.pairs[6],287.6,-55.72,287.88,-56.28)
+  move([f.patrol?.[0]?.q],312.24,-53.2,311.68,-52.64)
+  walk(4,312.24,-53.2,312.8,-56.56)
+  walk(8,287.88,-51.8,288.44,-47.32)
+  walk(15,312.52,-47.6,311.96,-46.76)
+  walk(24,287.6,-47.88,287.6,-46.76)
+ }
+}
 A.plans.push((key,q)=>{
  if(q.F.closed36)return
  let f=q.F,hosts=f.hosts??=[]
+ if(key==='12F'||key==='13F'||key==='16F')clearLanding42(key,f)
  const pick=(x,z,duty,kind='guide')=>{
    const v=f.walk.filter(v=>![...hosts,...(f.patrol||[])].some(h=>Math.hypot(h.q[0]-v[0],h.q[1]-v[1])<1.2)&&!(f.keep6||[]).some(h=>Math.hypot(h[0]-v[0],h[1]-v[1])<1.25))
    v.sort((a,b)=>Math.hypot(a[0]-x,a[1]-z)-Math.hypot(b[0]-x,b[1]-z))

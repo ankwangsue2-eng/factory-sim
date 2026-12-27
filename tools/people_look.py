@@ -25,11 +25,12 @@ if 1:
     who=p.evaluate('''([f,d])=>{const s=People6.live.sim,g=new Function('a','s','return '+f),h=d&&new Function('a','s',d);for(let i=0;i<2400;i++){const l=s.active.filter(a=>a.f&&a.rx!=null&&g(a,s));if(l.length){const a=l[0];h&&h(a,s);return a.id}G6.fast(.1)}return null}''',[q['고름'],q.get('준비')])
     if who is None:err.append(q['이름']+' 못 찾음 '+p.evaluate('()=>{const n={};for(const a of People6.live.sim.active){const k=a.role+" "+a.state;n[k]=(n[k]||0)+1}return JSON.stringify(n)}')[:700]);continue
    ims=[];pose=None
+   if who:print(q['이름'],p.evaluate('k=>{const a=People6.live.sim.roster[k-1],j=a.chair>=0?a.chair:a.exitChair;return JSON.stringify({id:a.id,state:a.state,x:+(a.rx-260).toFixed(2),y:+(18-a.ry).toFixed(2),chair:j,c:a.f.src.chairs[j],play:a.play6?.name||null})}',who),flush=True)
    for i in range(6):
     if who and (pose is None or q.get('따라',1)):pos=p.evaluate('k=>{const a=People6.live.sim.roster[k-1];return [a.rx,a.ry]}',who)
     pose=[pos[0],y+q.get('눈',.6),pos[1],q.get('각',.35),q.get('높',.95),q.get('폭',4.2)]
     if i==0:p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',pose);p.wait_for_timeout(2600)
-    else:p.evaluate('()=>G6.go(.4)');
+    else:p.evaluate('g=>G6.go(g)',q.get('간격',.4));
     if who and q.get('따라',1):pos=p.evaluate('k=>{const a=People6.live.sim.roster[k-1];return [a.rx,a.ry]}',who);pose[0],pose[2]=pos
     p.evaluate('a=>{setPose(a);dirty=true}',pose);p.wait_for_timeout(500)
     ims.append(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB').resize((390,844),Image.LANCZOS).crop((0,150,390,700)))

@@ -491,6 +491,40 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    q[2]=Math.atan2(seat[0]-q[0],seat[1]-q[1])
    if(f.jobs.length<24)f.jobs.push({q,seat,kind,for:a.id,deadline:time+(kind==='clean'?66:32)})
  }
+ // A waiter returning to a station beside an aisle must not keep a
+ // departing guest boxed in. Keep the order and the station unchanged.
+ const flags42=new URLSearchParams(globalThis.location?.search||'')
+ const flow42=globalThis.People40?.on42??(flags42.get('people40')!=='0'&&flags42.get('people42')!=='0')
+ function yieldStation42(a,home){
+   const f=a.f,n=f.nav,[x,z]=home,i=n.bin(x,z)
+   let b=a.waitingFor42
+   if(!b||b.f!==f||!b.goal||dsq(b.x-x,b.y-z)>1.35**2){
+     a.waitingFor42=null
+     if(dsq(a.x-x,a.y-z)>.15)return false
+     b=null
+     for(let v=i-90;v<=i+90;v+=90)for(let j=v-1;j<=v+1;j++)for(const o of n.bins[j]||[]){
+       if(o.role==='guest'&&o.goal&&!o.ghost&&o.f===f&&dsq(o.x-x,o.y-z)<.82**2&&
+           time-o.depart>2&&!(o.wait9||o.owned38||o.wc33||o.ride6))b=o
+     }
+     if(!b)return false
+     a.waitingFor42=b
+   }
+   if(dsq(a.x-x,a.y-z)>.35&&dsq(a.x-b.x,a.y-b.y)>1.1**2){
+     stop(a,'idle',17,1+random()*2);return true
+   }
+   const heading=Math.atan2(x-b.x,z-b.y)
+   let best,score=0
+   for(const offset of [0,.48,-.48,.95,-.95,1.41,-1.41])for(const r of [.86,1.16]){
+     const w=heading+offset,X=x+r*Math.sin(w),Z=z+r*Math.cos(w)
+     if(dsq(X-b.x,Z-b.y)<1.1**2||n.near(X,Z,a,.66)||!n.free(X,Z,.33)||!n.line(a.x,a.y,X,Z,.27)||
+        n.privyAt(X,Z)||n.inWC38?.(X,Z,.28)||n.nearest(X,Z,.54)<0||f.gates.some(q=>dsq(q.x-X,q.z-Z)<1.21)||
+        a.station.queue?.some(q=>dsq(q[0]-X,q[1]-Z)<.49)||globalThis.Audit37?.clearQueue(f,X,Z)===false)continue
+     const value=2+Math.cos(offset)-r*.31+(n.free(X,Z,.48)?.35:0)
+     if(value>score){score=value;best=[X,Z,home[2],-1]}
+   }
+   if(!best)return false
+   go(a,'home',best);return true
+ }
  function serverTick(a){
    let f=a.f,s=a.station
    if(s.patrol){
@@ -511,7 +545,9 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      if(f.nav.near(j.q[0],j.q[1],a,.55)||globalThis.Audit37?.clearQueue(f,j.q[0],j.q[1])===false)continue
      a.job=j;go(a,'serverWalk',j.q,j.kind==='serve'?14:10);return
    }
-   const home=a.home7||s.home;if(dsq(a.x-home[0],a.y-home[1])>.1)go(a,'home',home)
+   const home=a.home7||s.home
+   if(flow42&&s.table&&yieldStation42(a,home))return
+   if(dsq(a.x-home[0],a.y-home[1])>.1)go(a,'home',home)
    else stop(a,'idle',17,1+random()*2)
  }
  // 문 닫는 때(광수 12/27 "일정 시간이 되면 사람들이 나가는 거, 귀가하는 것까지 다"): 둘러보던 손님부터 한 사람씩 하던 일을 놓고 내려가는 에스컬레이터·승강기로. 계산·식사 중이면 끝내고 나감
@@ -975,6 +1011,37 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    walk(a)
  }
  const outfit35=globalThis.Outfit35?.connect({frames,active,go,stop,release,decide,touch,book,leaveChair,queue,nextInLine,hands:createHands(GROUND6)})
+ // Let a member clear the mouth of a narrow passage first. Request
+ // a bearing only. The group's usual step checks neighbours and doors.
+ function openPath42(f){
+   const n=f.nav
+   for(const g of f.party29.groups){
+     if(g.home36||g.rest>step||step<g.clearUntil42||g.list.some(a=>a.wc33||a.ride6||a.o35||a.v36||a.owned38))continue
+     // Changing leaders clears jam29. Track travel independently of rank.
+     let pinned=false
+     for(const a of g.list){
+       const q=a.aisle42
+       if(!q||dsq(a.x-q.x,a.y-q.y)>.16)a.aisle42={x:a.x,y:a.y,t:step}
+       else if(step-q.t>=88)pinned=true
+     }
+     if(!pinned)continue
+     g.clearUntil42=step+12
+     let best=0,who,yaw
+     for(const a of g.list){
+       if(step-a.aisle42.t<20||n.ids[n.grid(a.x,a.y)]<0||a.evade29>step)continue
+       for(let j=0;j<24;j++){
+         const w=j*Math.PI/12,u=Math.sin(w),v=Math.cos(w)
+         for(let i=1;i<=13;i++){
+           const x=a.x+u*i*.118,y=a.y+v*i*.118
+           if(!(n.ids[n.grid(x,y)]>=0)||!n.free(x,y,.275)||n.privyAt(x,y)||n.near(x,y,a,.54)||n.inWC38?.(x,y,.27))break
+           const score=i+(n.free(x,y,.46)?1:0)+(a.goal?0:1)
+           if(i>=5&&score>best&&n.line(a.x,a.y,x,y,.268)){best=score;who=a;yaw=w}
+         }
+       }
+     }
+     if(who){who.escape29=yaw;who.evade29=step+12}
+   }
+ }
  function tick(){
    time=(++step)*STEP
    globalThis.Audit39?.service?.(frames,time)
@@ -984,7 +1051,11 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const f of Object.values(frames))countGates(f)
    if(A36&&step%12===0)for(const f of Object.values(frames))goHome(f)
    if(step%8===0)for(const f of Object.values(frames))if(f.wait38?.count)f.wait38.feed()
-   for(const f of Object.values(frames)){globalThis.People40?.yieldGroup(f,step);f.party29?.step(step)}
+   for(const f of Object.values(frames)){
+     globalThis.People40?.yieldGroup(f,step)
+     if(flow42&&f.party29&&step%4===0)openPath42(f)
+     f.party29?.step(step)
+   }
    for(let a of active){
     if(a.owned38||a.wc33||a.ride6||a.kid6||a.party29&&!a.o35&&!a.v36)continue
     a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step;who6=a;a.seen6=!!a.motion4&&clock-a.motion4.t<.3// 화면에 그려지고 있는 사람

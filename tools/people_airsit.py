@@ -1,7 +1,7 @@
 """의자 밖에서 앉은 자세 세기(게임 화면 그대로, 놀이 동작·직원 동작·가족까지 얹은 채): python3 tools/people_airsit.py [층…] [--sec 60] [--port 8986]
 그 층에 있는 모든 사람의 몸 관절을 0.25초마다 풀어, 엉덩이가 선 키의 3/4 아래로 내려가고 두 허벅지가 앞으로 뻗었는데(쪼그림·숙임은 뺌)
 그 밑에 자기 의자·휠체어·침대가 없으면 한 건. 그리기 직전에 선 자세로 고친 횟수(air9)도 같이 적음. 합격 = 둘 다 0. 크롬 하나만 띄우니 flock /tmp/chrome1227.lock 안에서 돌릴 것"""
-import sys,json,time
+import sys,json,time,os
 from playwright.sync_api import sync_playwright
 A=sys.argv[1:];opt=lambda k,d:A[A.index('--'+k)+1] if '--'+k in A else d
 sec=float(opt('sec','60'));port=opt('port','8986');F=[a for a in A if a.endswith('F') and a[:-1].isdigit() or a in('B1','B2')] or ['B1']+[f'{i}F' for i in range(1,18)]
@@ -14,7 +14,7 @@ JS=r'''async ([sec])=>{const L=Life20,go=L.advance.bind(L);L.advance=()=>{};cons
  return {n,sat,air9:f.air9||0,bad:[...bad.values()]}}'''
 fail=0
 with sync_playwright() as w:
- b=w.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
+ b=w.chromium.launch(executable_path=os.environ.get('CHROME_EXE') or None,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
  for fl in F:
   t=time.time();p=b.new_page(viewport={'width':200,'height':300},user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(600000);err=[];p.on('pageerror',lambda e:err.append(str(e)[:200]))
   p.add_init_script('{const s=window.setTimeout;window.setTimeout=(f,ms,...a)=>s(f,ms>=8000?ms*12:ms,...a)}') # 느린 컴퓨터에서 20초 멈춤 감시에 걸리지 않게

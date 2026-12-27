@@ -3345,14 +3345,14 @@ window.Show18=(()=>{
    active=bays[state.night++%bays.length]
    state.bay=active.id
   }
-  const u=t-night
+  const dressing=window.MomBLD?.display(),u=t-night
   if(active&&u>=87)reset(active,true)
   if(!active||u<25||u>=33)move(towel,0,0,0,true)
   for(const b of bays){
    const d=b.door,index=window.FLOORVIEW.wallGroup(sin(d.angle),cos(d.angle))-1
    const height=scene&&state.top?(state.top-1.2)/3.98:scales?scales[index]:1
    const rot=active===b?ease((u-2)/2)-ease((u-54)/2):0
-   const cover=active===b?ease(u/2.5)-ease((u-56)/3):0
+   const cover=active===b?ease(u/2.5)-ease((u-56)/3):b.id===22?dressing?.cover||0:0
    turn(b,b.permit?b.manual:rot,height)
    shade(b,cover,height)
   }
@@ -3360,7 +3360,7 @@ window.Show18=(()=>{
   if(active)work(active,u)
   else{
    for(let p of crew)p.visible=false
-   state.phase=dark?'완료':'영업';state.removed=0
+   state.phase=dressing?.cover?'22번 진열창 교체':dark?'완료':'영업';state.removed=0
   }
   for(const gate of openForCrew){
    gate.setOpen(gate.open)
@@ -3368,7 +3368,7 @@ window.Show18=(()=>{
   }
   state.staff=active?2:0;if(!active&&globalThis.shift21)globalThis.shift21.length=0
   const span=scene&&typeof cam!=='undefined'&&cam?.isOrthographicCamera?(cam.top-cam.bottom)/cam.zoom:0
-  const far=!active&&span>(batch.geometry===coarseGeometry?29:30)
+  const far=!window.MomBLD&&!active&&span>(batch.geometry===coarseGeometry?29:30)
   batch.geometry=far?coarseGeometry:geom
   state.lod=far?'overview':'detail' 
  }

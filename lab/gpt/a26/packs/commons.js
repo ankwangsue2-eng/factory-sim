@@ -2,7 +2,7 @@
 ;
 const offline18=location.protocol==='file:',videoCache18=window.videoCache18={},asked18=new Set()
 const sectionFloors12=window.sectionFloors12=[{"h":0,"rise":6},{"h":6,"rise":6},{"h":12,"rise":5},{"h":17,"rise":4.5},{"h":21.5,"rise":4.5},{"h":26,"rise":4.5},{"h":30.5,"rise":4.2},{"h":34.7,"rise":4.2},{"h":38.9,"rise":4.2},{"h":43.1,"rise":4.2},{"h":47.3,"rise":4.2},{"h":51.5,"rise":4.2},{"h":55.7,"rise":4.2},{"h":59.9,"rise":4.2},{"h":64.1,"rise":4.2},{"h":68.3,"rise":4.2},{"h":72.5,"rise":4.2}]
-const cinemaAssets=window.cinemaAssets18={"logo_1.jpg":"packs/asset-8ff1eb7d2d99b3.webp","관사인_01.png":"packs/asset-8fb1539381f073.webp","관사인_02.png":"packs/asset-4162cf2402e2a8.webp","관사인_03.png":"packs/asset-a11a1c925785c6.webp","관사인_04.png":"packs/asset-c6bedabef216d4.webp","로고_01.png":"packs/asset-2f1ee0b239d4b3.webp","로고_01_dark.png":"packs/asset-a585b3cf9d38b4.webp","메뉴판_01.png":"packs/asset-89dad22a14d72f.webp","메뉴판_02.png":"packs/asset-01b3779f839b9d.webp","시간표_01.png":"packs/asset-3cc41f2361193c.webp","시간표_02.png":"packs/asset-291336706797b1.webp","ad_winter_1.mp4":"cinema/video/ad_winter_1.mp4","hall1.mp4":"cinema/video/hall1.mp4","hall2.mp4":"cinema/video/hall2.mp4","hall3.mp4":"cinema/video/hall3.mp4","hall4.mp4":"cinema/video/hall4.mp4","ident_cinema.mp4":"cinema/video/ident_cinema.mp4","trailer_up02.mp4":"cinema/video/trailer_up02.mp4","trailer_up07.mp4":"cinema/video/trailer_up07.mp4","hall1_poster.jpg":"packs/asset-e7fed74533a190.webp","hall2_poster.jpg":"packs/asset-3487246eb7ab98.webp","hall3_poster.jpg":"packs/asset-f9bcf21c81b3d5.webp","hall4_poster.jpg":"packs/asset-9f7f3b32cae0cd.webp","upcoming_01.jpg":"packs/asset-5d70bdda472738.webp","upcoming_02.jpg":"packs/asset-62aa149cf0fb55.webp","upcoming_03.jpg":"packs/asset-59f923830f16fa.webp","upcoming_04.jpg":"packs/asset-df9dd509d6b3c0.webp","upcoming_06.jpg":"packs/asset-2bd2f450eb6831.webp","upcoming_07.jpg":"packs/asset-7507cb132ea187.webp","upcoming_08.jpg":"packs/asset-64e3b483a69f44.webp"}
+const cinemaAssets=window.cinemaAssets18={"logo_1.jpg":"packs/asset-8ff1eb7d2d99b3.webp","관사인_01.png":"packs/asset-8fb1539381f073.webp","관사인_02.png":"packs/asset-4162cf2402e2a8.webp","관사인_03.png":"packs/asset-a11a1c925785c6.webp","관사인_04.png":"packs/asset-c6bedabef216d4.webp","로고_01.png":"packs/asset-2f1ee0b239d4b3.webp","로고_01_dark.png":"packs/asset-a585b3cf9d38b4.webp","메뉴판_01.png":"packs/asset-89dad22a14d72f.webp","메뉴판_02.png":"packs/asset-01b3779f839b9d.webp","시간표_01.png":"packs/asset-3cc41f2361193c.webp","시간표_02.png":"packs/asset-291336706797b1.webp","ad_winter_1.mp4":"cinema/video/ad_winter_1.mp4","ad_summer_1.mp4":"cinema/video/ad_summer_1.mp4","hall1.mp4":"cinema/video/hall1.mp4","hall2.mp4":"cinema/video/hall2.mp4","hall3.mp4":"cinema/video/hall3.mp4","hall4.mp4":"cinema/video/hall4.mp4","ident_cinema.mp4":"cinema/video/ident_cinema.mp4","trailer_up02.mp4":"cinema/video/trailer_up02.mp4","trailer_up07.mp4":"cinema/video/trailer_up07.mp4","hall1_poster.jpg":"packs/asset-e7fed74533a190.webp","hall2_poster.jpg":"packs/asset-3487246eb7ab98.webp","hall3_poster.jpg":"packs/asset-f9bcf21c81b3d5.webp","hall4_poster.jpg":"packs/asset-9f7f3b32cae0cd.webp","upcoming_01.jpg":"packs/asset-5d70bdda472738.webp","upcoming_02.jpg":"packs/asset-62aa149cf0fb55.webp","upcoming_03.jpg":"packs/asset-59f923830f16fa.webp","upcoming_04.jpg":"packs/asset-df9dd509d6b3c0.webp","upcoming_06.jpg":"packs/asset-2bd2f450eb6831.webp","upcoming_07.jpg":"packs/asset-7507cb132ea187.webp","upcoming_08.jpg":"packs/asset-64e3b483a69f44.webp"}
 // 자동 유리문 공용 (광수 12/25): 평소 닫힘, 사람이 1.8 m 안에 오면 열리고 지나가면 0.8초 뒤 닫힘.
 // 사람 시스템은 AutoDoor26.people(()=>[{x,y,h}]) 한 줄로 이어 붙임(평면 좌표 m, h = 발 높이). 사람이 없으면 아무 일도 안 함.
 const AutoDoor26=window.AutoDoor26={range:1.8,hold:.8,sources:[],
@@ -24,7 +24,7 @@ const reel12={
  "cafe":["ident_cinema","ad_cafe","trailer_up02","ad_winter_2","trailer_up07","ad_cafe"],
  "square":["hall1","hall2","hall3","hall4","trailer_up02","trailer_up07"],
  "gate":["upcoming_01","upcoming_02","upcoming_03","upcoming_04","upcoming_06","upcoming_07","upcoming_08","시각1"],
- "posters":{"ident_cinema":"시간표_01","ad_winter_1":"upcoming_02","ad_winter_2":"upcoming_03","ad_winter_3":"upcoming_08","ad_cafe":"upcoming_06","trailer_up02":"upcoming_02","trailer_up07":"upcoming_07","schedule":"시간표_01","시각1":"시간표_01","시각2":"시간표_02","menu":"메뉴판_01"},
+ "posters":{"ident_cinema":"시간표_01","ad_winter_1":"upcoming_02","ad_summer_1":"upcoming_02","ad_winter_2":"upcoming_03","ad_winter_3":"upcoming_08","ad_cafe":"upcoming_06","trailer_up02":"upcoming_02","trailer_up07":"upcoming_07","schedule":"시간표_01","시각1":"시간표_01","시각2":"시간표_02","menu":"메뉴판_01"},
  "titles":{"hall1":"1관 · 헤일로의 끝 · 12","hall2":"2관 4D · 바람의 협곡 · ALL","hall3":"3관 · 첫눈이 오는 시간 · 12","hall4":"4관 · 불의 능선 · 12"},
  "overlay":[
  {"file":"ident_cinema","t0":4.5,"t1":8,"logo":true,"text":"AN’S 백화점 4층 마당 · 영화관 1~3층","pos":"center","size":30},
@@ -1162,7 +1162,7 @@ function slot12(s,t,min){
  if(min<600||min>=1320)return {file:'off'}
  let dur=8,movie=true,list
  if(s.yard){
-  if(night)list=reel12.night.filter(k=>ok(k)||['schedule','performance'].includes(k))
+  if(night)/* 눈 내리는 거리 영상은 겨울에만 */list=reel12.night.map(k=>k==='ad_winter_1'&&window.ANS_SEASON!=='겨울'?'ad_summer_1':k).filter(k=>ok(k)||['schedule','performance'].includes(k))
   else {movie=false;list=reel12.day;dur=10}
  }else if(n==='S-CAFE4')list=reel12.cafe
  else if(n==='S-LOBBY1'){
@@ -7873,7 +7873,7 @@ function section12(C,level){
   const base=f===2&&data.a20&&['jew','lux','service'].includes(type)?'#ECE8E1':upper&&type==='culture'?f===11?'#574B49':name.includes('문화홀')?'#946441':'#D0C6AE':
    upper&&type==='lobby'?'#A78155':f===15?'#ADAFB0':f===14&&type==='staff'?'#A6ABA5':
    ['dock','staff','store'].includes(type)?'#9FA19E':type==='outdoor'?'#8A6A4C':type==='fnb'?i%2?'#B08A5C':'#C9A577':bayColors[(i+f)%6]
-  const l1={'화장품 1':'#EADFD8','화장품 2':'#D8D2CA','화장품 3':'#DDE1D4','고객센터·물품보관':'#E3DDD1','유모차·휠체어 대여':'#E3DDD1','정문 로비(동)·컨시어지':'#DED4C4'}
+  const l1={'화장품 1':'#EADFD8','화장품 2':'#D8D2CA','화장품 3':'#DED9CF','고객센터·물품보관':'#E3DDD1','유모차·휠체어 대여':'#E3DDD1','정문 로비(동)·컨시어지':'#DED4C4'}
   if(!first)tint(polys,data.retail20?.find(s=>s.id===data.zoneIDs[i])?.style[2]||(first&&l1[name.replace(/-\d+$/,'')])||base,type==='shop'||type==='cos'||type==='lux'?gold:null)
  }
  if(!first)for(const [key,core,name,p] of cores)tint([p],key==='ev'?'#6E5B4A':key==='stair'?dark:key==='wc'?'#EDE6DA':'#C8BBA3')
@@ -7900,7 +7900,7 @@ function section12(C,level){
   const palette={
    B1:['#E8E3DA',1.2,1.2,.25],B3:['#E8DCC8',1.2,1.2,.25],B4:['#EFE9DE',1.2,1.2,.25],
    B5:['#EADFD8',.6,.6,.52],B6:['#D8D6D2',1.2,1.2,.25],B7:['#D8D2CA',.6,.6,.52],
-   B8:['#DDE1D4',.6,.6,.52],B9:['#D8D2CA',.6,.6,.52],B10:['#DDE1D4',.6,.6,.52],
+   B8:['#DED9CF',.6,.6,.52],B9:['#D8D2CA',.6,.6,.52],B10:['#DED9CF',.6,.6,.52],
    B11:['#E3DDD1',1.2,1.2,.48],B12:['#EFE9DE',1.2,1.2,.25],B13:['#2A2B2E',1.2,1.2,.6],
    B14:['#3A3B3F',1.2,1.2,.54],B15:['#EFE9DE',1.2,1.2,.25],B16:['#EFE9DE',1.2,1.2,.25],
    B17:['#DCD6CB',.6,1.2,.44],B18:['#DCD6CB',.6,1.2,.44],B23:['#9FA19E',0,0,.72],B24:['#9FA19E',0,0,.72]
@@ -13966,11 +13966,14 @@ function cafe12(C,opts={}){
    box(x,y+.079,z+.197,.106,.114,.072,steel)
    detail(2,()=>{turned(x,y+.109,z+.136,.026,.065,'#C6D4D5',8,.037);box(x,y+.089,z+.086,.094,.028,.015,steel)})
   }
+  let dessertScreen42
   function till26(x,y,z){
    const ink='#2B2D30'
    box(x,y,z,.328,.23,.022,ink);box(x,y+.016,z+.022,.052,.06,.105,ink)
    box(x,y+.011,z+.123,.342,.037,.215,ink)
    panel(x,y-.009,z+.144,-.31,0,.178,'#588881',0,1)
+   if(active&&f===6&&globalThis.Menu42)dessertScreen42={w:.31,h:.178,yaw:Math.atan2(sn,cs),
+    xyz:[ox+x*cs-(y-.009)*sn,h+z+.233,-oy-x*sn-(y-.009)*cs]}
    panel(x,y+.031,z+.2185,.209,0,.027,brass)
    box(x+.262,y+.137,z,.132,.165,.063,'#333A3B')
    flat(x+.262,y+.108,z+.0634,.108,.071,'#83B5AC',0,1)
@@ -14174,6 +14177,11 @@ function cafe12(C,opts={}){
   function menu(id,x,y,z,w,H,bg,ink,items,face='E'){
    dp.menus.push([id,x,y,z,w,H,face])
    const a=face11[face]
+   if(active&&id==='6F_디저트바_메뉴판'&&globalThis.Menu42){
+    const menu={root:C.scene,lines:items,title:name,tone:'#773a44'}
+    globalThis.Menu42.push({...menu,xyz:[x,h+z,-y],w,h:H,yaw:a,wall:true})
+    if(dessertScreen42)globalThis.Menu42.push({...menu,...dessertScreen42})
+   }
    if(active&&C.scene&&face==='E'){
     const b=Math.min(w*.88,1.26)
     globalThis.SeasonStore40?.sheet(C.scene).card(3,x+.014,h+z-H/2-.012-b*.125,-y,b,a)
@@ -15908,6 +15916,30 @@ function roofs195(C){
  }
  geo.computeBoundingSphere()
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,fog:false})
+ // Only the broad horizontal infill on the two wings. The sloped roof,
+ // its trim and joints, the underlay and all of 8F retain their materials.
+ if(finish41&&selected>=9&&selected<=12){
+  m.customProgramCacheKey=()=> 'wing-stone42'
+  m.onBeforeCompile=sh=>{
+   sh.uniforms.topY42={value:outlines[selected-8].h-.042}
+   sh.vertexShader='uniform float topY42;varying vec3 stone42;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    stone42=vec3(position.xz,abs(position.y-topY42)<.001&&normal.y>.999?1.:0.);
+   `)
+   sh.fragmentShader='varying vec3 stone42;\n'+sh.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    if(stone42.z>.99){
+     vec2 p=stone42.xy;
+     vec2 u=p/vec2(1.6,.8);
+     u.x+=.5*mod(floor(u.y),2.);
+     float tone42=fract(dot(floor(u),vec2(.38197,.75488)));
+     float band42=p.y*6.3+p.x*1.4+1.2*sin(p.x*2.1+p.y*.75)+tone42*4.;
+     float vein42=smoothstep(.74,1.,cos(band42+.32*sin(3.1*band42)));
+     diffuseColor.rgb*=.91+.12*tone42-.09*vein42;
+    }
+   `)
+  }
+ }
  const o=new T.Mesh(geo,m);o.name='R19.8 · sloping eaves and links'
  o.position.copy(building.root.position)
  S.add(o)
@@ -16529,6 +16561,59 @@ function environmentCache12(W,C,rig){
  // 실내 창밖용 카메라. 외부 화면에서 마지막으로 선택한 차량 행을 가져오지 않는다.
  const yardFr38=new T.Frustum(),yardVP38=new T.Matrix4(),yardEye38=new T.Vector3()
  let yardStamp38=-1
+ // 지금 보는 층 바닥판 뒤에 통째로 숨은 1층 쇼윈도 마네킹은 안 그림(12/27). 세워 둔 차에도 걸어 봤으나 빠지는 차가 없어(247각도에서 2대) 뺌.
+ // 바닥판 윗면을 0.5 m 칸 지도로 만들고, 물건을 감싼 공을 보는 방향으로 바닥판 높이까지 밀어 올린 자리가
+ // 둘레 1 m 까지 모두 바닥판이면 = 화면에서 바닥판에 다 가림. 구멍·가장자리에 조금이라도 걸치면 그대로 그림. 끄기 ANS_HIDE41=false
+ let plate41=null,dolls41=null
+ function plateMap41(slab){
+  const p=slab.geometry.attributes.position,ix=slab.geometry.index,n=ix?ix.count:p.count,q=[];slab.updateWorldMatrix(true,false)
+  const v=new T.Vector3();let h=-Infinity,x0=1e9,z0=1e9,x1=-1e9,z1=-1e9
+  for(let i=0;i<n;i++){v.fromBufferAttribute(p,ix?ix.getX(i):i).applyMatrix4(slab.matrixWorld);q.push(v.x,v.y,v.z);h=Math.max(h,v.y);x0=Math.min(x0,v.x);x1=Math.max(x1,v.x);z0=Math.min(z0,v.z);z1=Math.max(z1,v.z)}
+  const w=Math.ceil((x1-x0)*2)+1,d=Math.ceil((z1-z0)*2)+1,on=new Uint8Array(w*d),sum=new Int32Array((w+1)*(d+1))
+  for(let i=0;i<q.length;i+=9){
+   if(Math.min(q[i+1],q[i+4],q[i+7])<h-.02)continue
+   const ax=(q[i]-x0)*2,az=(q[i+2]-z0)*2,bx=(q[i+3]-x0)*2,bz=(q[i+5]-z0)*2,cx=(q[i+6]-x0)*2,cz=(q[i+8]-z0)*2,area=(bx-ax)*(cz-az)-(bz-az)*(cx-ax);if(Math.abs(area)<1e-9)continue
+   for(let z=Math.max(0,Math.ceil(Math.min(az,bz,cz)));z<=Math.min(d-1,Math.max(az,bz,cz));z++)for(let x=Math.max(0,Math.ceil(Math.min(ax,bx,cx)));x<=Math.min(w-1,Math.max(ax,bx,cx));x++){
+    const a=((bx-ax)*(z-az)-(bz-az)*(x-ax))/area,b=((cx-bx)*(z-bz)-(cz-bz)*(x-bx))/area,c=((ax-cx)*(z-cz)-(az-cz)*(x-cx))/area
+    if(a>=0&&b>=0&&c>=0)on[z*w+x]=1
+   }
+  }
+  for(let z=0;z<d;z++)for(let x=0,r=0;x<w;x++){r+=on[z*w+x];sum[(z+1)*(w+1)+x+1]=sum[z*(w+1)+x+1]+r}
+  return {slab,h,x0,z0,w,d,sum}
+ }
+ function hide41(camera){
+  if(globalThis.ANS_HIDE41===false||!camera.isOrthographicCamera||C.floor12<3)return null
+  let slab=plate41?.slab;if(!slab?.parent){slab=null;C.scene.traverse(o=>{if(!slab&&o.isMesh&&/ · 상업층 바닥·빛 지도$/.test(o.name))slab=o});plate41=slab&&plateMap41(slab)}
+  if(!plate41||slab.material.transparent||!slab.material.depthWrite)return null
+  for(let o=slab;o&&o!==C.scene;o=o.parent)if(!o.visible)return null
+  const e=camera.matrixWorld.elements,gx=e[8],gy=e[9],gz=e[10],{h,x0,z0,w,d,sum}=plate41;if(gy<.2)return null
+  return (x,y,z,r)=>{
+   if(y+r>h-.3)return false
+   const t=(h-y)/gy,R=r/gy+1,a=Math.floor((x+gx*t-R-x0)*2),b=Math.ceil((x+gx*t+R-x0)*2),u=Math.floor((z+gz*t-R-z0)*2),v=Math.ceil((z+gz*t+R-z0)*2)
+   if(a<0||u<0||b>=w||v>=d)return false
+   return sum[(v+1)*(w+1)+b+1]-sum[u*(w+1)+b+1]-sum[(v+1)*(w+1)+a]+sum[u*(w+1)+a]===(b-a+1)*(v-u+1)
+  }
+ }
+ // 쇼윈도 마네킹 한 덩어리에서 보이는 것만 그림(이어진 것끼리 묶어서). 돌려주는 함수로 되돌림
+ const ball41=new T.Sphere()
+ function dollCut41(fr,hide){
+  if(globalThis.ANS_HIDE41===false)return null
+  if(!dolls41?.parent)dolls41=W.getObjectByName('옷장 35 · street')
+  const m=dolls41,P=m?.userData.parts35;if(!P||!m.visible)return null
+  const g=m.geometry,runs=[];let at=0;m.updateWorldMatrix(true,false)
+  if(Array.isArray(m.material)||g.groups.length||g.drawRange.start!==0||g.drawRange.count!==Infinity)return null
+  for(const {n,ball} of P){
+   ball41.copy(ball).applyMatrix4(m.matrixWorld);const c=ball41.center,last=runs[runs.length-1]
+   if(fr.intersectsSphere(ball41)&&!hide?.(c.x,c.y,c.z,ball41.radius)){if(last&&last[0]+last[1]===at)last[1]+=n;else runs.push([at,n])}
+   at+=n
+  }
+  if(at!==g.index.count)return null
+  if(!runs.length){m.visible=false;return ()=>{m.visible=true}}
+  if(runs[0][1]===at)return null
+  if(runs.length===1||C.deck25){const e=runs[runs.length-1];g.setDrawRange(runs[0][0],e[0]+e[1]-runs[0][0]);return ()=>g.setDrawRange(0,Infinity)}
+  const one=m.material;for(const [a,n] of runs)g.addGroup(a,n,0);m.material=[one]
+  return ()=>{g.clearGroups();m.material=one}
+ }
  let cell=null,backdrop=new T.Scene(),saved=[],previous=null
  const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texelFetch(zz,ivec2(gl_FragCoord.xy),0).x;}')
  mat.depthWrite=true;mat.depthTest=true;mat.depthFunc=T.AlwaysDepth
@@ -16566,6 +16651,7 @@ function environmentCache12(W,C,rig){
      try{road26.select(Number.isFinite(span)?span:40,yardFr38,yardEye38)}
      finally{yardFr38.section41=null}
     }
+    const undoll41=yard38&&!photo?dollCut41(yardFr38,hide41(camera)):null
     previous=inner
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
@@ -16590,6 +16676,7 @@ function environmentCache12(W,C,rig){
      }
      C.staticBatch={...R.info.render}
     }finally{
+     undoll41?.()
      if(rimLight26)rim26.emissive=rimLight26
      if(tilesLight26)tiles26.emissive=tilesLight26
      ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true

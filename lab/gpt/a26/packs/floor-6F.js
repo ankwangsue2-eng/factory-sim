@@ -221,7 +221,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
  function addFace(key,pts,color,img=null,fx=0,crop=null,limit=detail,rev=false){
   if(band>1)return;
   let g=sets[key],k=g.pos.length/3;
-  const uv=fx>=5&&fx<=8||fx===10?[0,0,1,1]:uvFor(img,crop||undefined);
+  const uv=key==='art42'?crop:fx>=5&&fx<=8||fx===10?[0,0,1,1]:uvFor(img,crop||undefined);
   let n=pts[1].clone().sub(pts[0]).cross(pts[2].clone().sub(pts[0])).normalize(),ctr=new T.Vector3();
   for(const p of pts)ctr.add(p);ctr.multiplyScalar(1/pts.length);
   const start=g.idx.length;
@@ -615,7 +615,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   geo.setIndex(new T.BufferAttribute(idx.slice(),1));
   // Draw callbacks still need the ranges and the immutable index, not the five build arrays.
   g.pos=g.nor=g.map=g.col=g.idx=null;
-  const m=new T.Mesh(geo,material('6F · '+key,key==='glass'));m.frustumCulled=false;m.name='6F · '+key;
+  const m=new T.Mesh(geo,key==='art42'?C.art42.mat:material('6F · '+key,key==='glass'));m.frustumCulled=false;m.name='6F · '+key;
   if(key==='glass')m.renderOrder=6;
   root.add(m);
   const old=[];U.draw.push(show=>{let n=0,dirty=false,j=0;
@@ -1666,6 +1666,12 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   }
  }
 
+ // 매장별 [마감판 번호, 벽을 따른 위치, 중심 높이, 한 변, 그림 번호]. 18은 계산대 뒤 낮은 수납장 위.
+ const prints42=win.artTile42&&{
+  '6F-03':[358,-3.09,2.01,1.10,28], '6F-06':[192,-1.325,2.01,.86,29],
+  '6F-09':[630,.57,2.01,1.02,27], '6F-18':[457,-4.00,2.31,.64,25],
+  '6F-29':[148,-.77,2.01,1.04,26], '6F-32':[168,-.59,2.01,1.06,30]
+ }
  function finishRooms(){let surfaces=0;
   for(const [id,name,ring] of p.rooms){
    group='lining';
@@ -1715,6 +1721,19 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
      };
      // 가구 뒤를 도려내지 않음(12/25): 비스듬한 벽·뒤가 트인 선반에서 도려낸 자리가 벽 구멍으로 보였음
      finish((l+r)/2,r-l,0,3.2);
+     const art=prints42?.[id]
+     if(art&&art[0]===j26*2+(s>0?1:0)){
+      const [,u,z,size,n]=art
+      if(u-size/2>l+.12&&u+size/2<r-.12){
+       const uv=win.artTile42(C,n,size,size)
+       if(!sets.art42){
+        sets.art42={pos:[],nor:stream(),col:stream(),map:stream(),idx:stream(Uint32Array),parts:[]}
+        U.cleanup.push(C.art42.mat.map)
+       }
+       // 마감면 앞 20 mm. 벽과 같은 방향 판정·화면 범위·해제 절차를 쓴다.
+       panel(u,.020,z,size,size,null,white,0,uv,0,'art42')
+      }
+     }
      if(shop&&r-l>.45&&inside(m+.105*u+(l+r)*ux/2,n+.105*v+(l+r)*uy/2)){
       // Slim recessed ceiling reveal; a warm gradient is baked on the lit side.
       hidden=true;
@@ -1881,12 +1900,82 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    if(back&&d>.64)for(let s of [-1,1])cushion(s*(w-.106)/2,.027,z,.101,d-.091,.187,.044,c);
    if(back&&d>.6&&j%2)cushion(w*.201,-d*.146,.45,.26,.13,.26,.052,'#e5c097',null,{lean:.045})
  }
+ // 42 · 패밀리 라운지. 독서 매트는 실제로 엎드리는 자리라 책장과 탁자 위만 쓴다.
+ function story42(j,u,v){
+  const cover=['#557d78','#bf6d56','#526e99'][j%3],sun='#e6ad4e';
+  b(u,v,H,.416,.266,.008,cover);
+  for(let s of [-1,1]){
+   const x=u+s*.102;
+   b(x,v,H+.008,.198,.252,.019,ivory);
+   b(x,v,H+.027,.194,.25,.003,'#fff5d9');
+   if(s<0){
+    const ear=j%2?.037:.022;
+    for(let t of [-1,1])disk(x+.033*t,v-.046,H+.032,.019,ear,cover);
+    disk(x,v+.019,H+.033,.068,.061,cover,14);
+    for(let t of [-1,1])disk(x+.024*t,v+.013,H+.034,.006,.008,ink,8);
+    disk(x,v+.041,H+.034,.016,.012,ivory,8);
+   }else{
+    disk(x+.026,v-.05,H+.032,.04,.04,sun,12);
+    for(let t of [-1,1]){
+     const X=x+.032*t;
+     addFace('finish',[point(X-.056,v+.079,H+.034+t*.001),point(X+.056,v+.079,H+.034+t*.001),point(X,v-.04+t*.024,H+.034+t*.001)],t<0?sage:cover)
+    }
+   }
+  }
+  b(u,v,H+.008,.006,.251,.018,'#b19874')
+ }
+ function activity42(j){
+  const toys=['#d07b56','#e5b34b','#9eb598','#649097','#777fac'];
+  trimTop(0,0,H,.467,.34,.03,'#e6c79c',oak,.012);
+  const z=H+.03;
+  if(j===352){
+   // 낮은 구슬 셈판
+   for(const s of [-1,1])b(s*.198,0,z,.035,.285,.076,'#c3996a',oak);
+   for(let n=0;n<3;n++){
+    const y=(n-1)*.091;
+    arm(-.185,y,z+.046,.185,y,z+.046,.007,brass);
+    for(let k=0;k<5;k++)vessel(-.149+k*.062+(k>n?.05:0),y,z+.016,.03,[[0,.5],[.26,.84],[1,1],[1.74,.84],[2,.5]],toys[(n*2+k)%5],8)
+   }
+  }else{
+   // 크기가 다른 끼우기 탑
+   for(let k=0;k<3;k++){
+    const x=(k-1)*.143,n=[3,5,2][k];
+    for(let l=0;l<n;l++)disc(x,0,z+.038*l,.065-l*.007,.038,toys[(l+k)%5],12,.95);
+    disc(x,0,z+.038*n,.017,.018,'#c69e71',10,.78)
+   }
+  }
+ }
+ function familyTable42(j,q){
+  if(q.label==='아이 놀이 탁자'){activity42(j);return}
+  if(q.kind==='ltable'){story42(j,0,0);return}
+  if(q.label!=='4인 탁자')return;
+  // 두 자리 사이의 작은 위생 트레이. 휠체어 탁자는 비워 둔다.
+  const tint=j%2?'#699589':'#b77955';
+  b(0,0,H,.235,.147,.015,'#d4b88f',oak);
+  b(-.041,0,H+.015,.138,.114,.086,tint);
+  plane(-.041,0,H+.102,.097,.029,null,ink);
+  b(-.041,0,H+.101,.079,.01,.038,white);
+  disc(.074,.003,H+.015,.033,.091,ivory,10);
+  disc(.074,.003,H+.106,.016,.036,tint,8);
+  b(.085,.003,H+.142,.053,.013,.009,tint)
+ }
  function racks(j,q){
   let s=group==='mesh',n=q.kind==='book'?2:H>1.75?5:3;
   if(s){panel(0,0,H/2,w,H,null,ink,6,null,0,'glass',0,true);
    for(let l of [-1,0,1])b(l*(w/2-.023),0,0,.042,.045,H,iron,steel);
    for(let z of [.022,H-.038])b(0,0,z,w,.049,.038,iron);return}
   let book=q.kind==='book',c=book?white:'#b7bab7',tex=book?oak:steel;
+  if(book&&q.room==='6F-34'){
+   story42(j,-.17,0);
+   for(let k=0;k<2+j%2;k++){
+    const z=H+.03*k,u=.222+(k%2)*.012,cover=toneSet[(j+2*k)%8];
+    b(u,0,z,.188,.224,.004,cover);
+    b(u+.003,0,z+.004,.178,.214,.022,ivory);
+    b(u-.09,0,z+.004,.008,.224,.022,cover);
+    b(u,0,z+.026,.188,.224,.004,cover);
+    if(k===1+j%2)disk(u,0,z+.031,.058,.058,'#f6d692',12)
+   }
+  }
   b(0,-d*.47,0,w,.032,H,c,tex);
   let B=max(1,Math.ceil(w/1.45));
   for(let k=0;k<=B;k++)b((k/B-.5)*(w-.035),0,0,.035,d,H,c,tex);
@@ -1978,6 +2067,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   else {disc(0,0,.014,min(.219,d*.334),.031,frame,12,.84);disc(0,0,.042,L*.79,S-.048,frame,10,.81)}
   b(0,0,S-.032,w*.64,d*.67,.034,frame);
   trimTop(0,0,S,w,d,.033,c,oak,kid?.03:t%2?.022:.037);
+  if(f===6&&q.room==='6F-34')familyTable42(j,q);
   if(f!==7||t<0)return;
   // Table service and pendant families vary by kitchen, on a single pedestal.
   const cups=['#a6573d','#324859','#614439','#4e4641','#d5dac8','#a9c5c5','#3e3633','#c6a372','#ebe6de','#a9c9bd','#ddd3c3'];
@@ -2819,15 +2909,20 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   let V,I,axis,memory=0
   // Far away only the number of sides on a curve falls, while the outline moves less than
   // half a phone dot (Q, metres). Articles, counts, colours and heights stay as authored.
-  let Q=0
+  let Q=window.Lean26?.q||0   // 12/27: 거리와 상관없이 늘 한 모양. 겉모양이 움직여도 되는 거리(0.6 mm)
   const sides=(n,size,low=3)=>{if(!Q||size<=0||n<=low)return n;return max(low,min(n,size*.5<=Q?low:Math.ceil(PI/Math.acos(1-Q/(size*.5)))))}
   // Leave out a section its neighbours pass within Q of, unless its band has its own colour.
   function fewer(a,wx,wy,wz,look){
    if(a.length<3)return a
-   const out=[a[0]],at=(e,j)=>j===2?e[2]??e[1]:e[j]||0
+   // 이미 뺀 줄까지 다시 재서 조금씩 밀린 것이 쌓이지 않게 함. 색이 바뀌는 줄은 늘 둠.
+   const out=[a[0]],at=(e,j)=>j===2?e[2]??e[1]:e[j]||0;let was=0
    for(let i=1;i<a.length-1;i++){
-    const o=out.at(-1),e=a[i],n=a[i+1],k=(e[0]-o[0])/((n[0]-o[0])||1),far=j=>abs(at(o,j)*(1-k)+at(n,j)*k-at(e,j))
-    if(look.some(j=>e[j]!==n[j])&&(e[0]-o[0])*wz>Q||k<0||k>1||max((far(1)*.5+far(3))*wx,(far(2)*.5+far(4))*wy)>Q*.6)out.push(e)
+    const o=a[was],n=a[i+1];let ok=true
+    for(let q=was+1;q<=i&&ok;q++){
+     const e=a[q],k=(e[0]-o[0])/((n[0]-o[0])||1),far=j=>abs(at(o,j)*(1-k)+at(n,j)*k-at(e,j))
+     ok=!(look.some(j=>e[j]!==a[q+1][j])||k<0||k>1||max((far(1)*.5+far(3))*wx,(far(2)*.5+far(4))*wy)>Q*.6)
+    }
+    if(!ok){out.push(a[i]);was=i}
    }
    out.push(a.at(-1));return out
   }
@@ -2846,7 +2941,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   }
   function pane(x,y,z,l,h,c,m=0){face([[x-l/2,y,z],[x+l/2,y,z],[x+l/2,y,z+h],[x-l/2,y,z+h]],c,m)}
   function block(x,y,z,l,d,h,c,m=0,lite=false){
-   slab(x,y,z+h,l,d,c,m);if(h<Q)return
+   slab(x,y,z+h,l,d,c,m);if(h<Q*.3)return
    pane(x,y+d/2,z,l,h,mix(c,navy,.12),m)
    if(!lite)pane(x,y-d/2,z,l,h,mix(c,navy,.17),m)
    for(let a of lite?[1]:[-1,1])face([[x+a*l/2,y-d/2,z],[x+a*l/2,y+d/2,z],[x+a*l/2,y+d/2,z+h],[x+a*l/2,y-d/2,z+h]],c,m,.81)
@@ -3116,7 +3211,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   function cube(x,y,z,l,d,h,c,m=0,noCap=false){
    let a=x-l/2,e=x+l/2,hz=z+h,i=y-d/2,j=y+d/2
    if(!noCap)plate(x,y,hz,l,d,c,m,1.08)
-   if(!noCap&&h*H<Q&&!lean)return
+   if(!noCap&&h*H<Q*.3&&!lean)return
    front(x,j,z,l,h,c,m,.985);front(x,i,z,l,h,c,m,.87)
    f([[a,i,z],[a,j,z],[a,j,hz],[a,i,hz]],c,m,.77)
    f([[e,j,z],[e,i,z],[e,i,hz],[e,j,hz]],c,m,.87)
@@ -3876,7 +3971,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    function ao(x,y,w,d,z=0){if(clear)top(x,y,z+1.2,w,d,'#b08b75',5)}
    function box(x,y,z,w,d,h,c,m=0,cap=0){
     const p=x-w/2,q=x+w/2,b=y+d/2,g=y-d/2,H=z+h
-    top(x,y,H,w,d,c,cap);if(h*mm()<Q)return
+    top(x,y,H,w,d,c,cap);if(h*mm()<Q*.3)return
     front(x,b,z,w,h,c,m);front(x,g,z,w,h,c)
     for(let u of [p,q])f([[u,b,z],[u,g,z],[u,g,H],[u,b,H]],c,0,.91)
    }
@@ -3886,7 +3981,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    }
    function loft(x,y,z,rows,c,N=n,bend=1,cap=true){
     let last
-    if(Q){let s=0;for(const [,w,d=w]of rows)s=max(s,w,d);N=sides(N,s*mm(),bend===1?3:4);rows=fewer(rows,mm(),mm(),mm(),[5])}
+    if(Q){let s=0;for(const [,w,d=w]of rows)s=max(s,w,d);N=bend===1?sides(N,s*mm()):window.Lean26.square(N,s*mm(),bend);rows=fewer(rows,mm(),mm(),mm(),[5])}
     const soften=t=>bend===1?t:Math.sign(t)*Math.pow(Math.abs(t),bend)
     for(let [h,w,d=w,u=0,v=0,b=c]of rows){
      let r=loop(N,t=>{let i=t+(bend===1?0:Math.PI/N)
@@ -4698,7 +4793,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    const level=3
    let k=o.id*4+step,item=memo.get(k)
    if(item)return item
-   Q=step?steps26[step]/3120*.55*(step>1?1.6:1):0
+   Q=window.Lean26?.q||0
    axis=o.e
    V=[];I=[]
    let {x,y,l,d,z,t,main:C,stand,side,deck,rn,parts}=o

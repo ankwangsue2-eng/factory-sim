@@ -97,7 +97,7 @@ function slot12(s,t,min){
  if(min<600||min>=1320)return {file:'off'}
  let dur=8,movie=true,list
  if(s.yard){
-  if(night)list=reel12.night.filter(k=>ok(k)||['schedule','performance'].includes(k))
+  if(night)list=reel12.night.map(k=>k==='ad_winter_1'&&window.ANS_SEASON!=='겨울'?'ad_summer_1':k).filter(k=>ok(k)||['schedule','performance'].includes(k))
   else {movie=false;list=reel12.day;dur=10}
  }else if(n==='S-CAFE4')list=reel12.cafe
  else if(n==='S-LOBBY1'){

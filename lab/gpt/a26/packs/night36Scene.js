@@ -133,21 +133,94 @@ function veil(T){
     U.boxes.value[i].set(260+x,18-Y,260+X,18-y);U.power.value[i]=power
    }
   }
+  // The surveyed 11F A.고객 EV 1 entrance faces east at (286.3, -49.375).
+  // This is the last region so neighbouring closed shops stay dark.
+  if(L.deskBLD&&U.n.value<32){
+   const i=U.n.value++
+   U.boxes.value[i].set(266.42,-51.68,268.93,-48.93);U.power.value[i]=.68
+  }
+  if(L.lobbyBLD&&U.n.value<32){
+   const i=U.n.value++
+   U.boxes.value[i].set(286.31,-50.77,290.36,-47.92);U.power.value[i]=L.lobbyBLD
+  }
   const g=guards.find(q=>q.c==='순찰'||q.c==='태그')
   if(g)U.torch.value.set(g.x,g.z,sin(g.yaw),cos(g.yaw));else U.torch.value.set(0,0,0,0)
   if(g||L.base<.999||L.zones.some(x=>x.v<.999))R.render(scene,camera)
  }
  return {paint,dispose(){mat.dispose();geom.dispose()},uniform}
 }
+// G62. West security room B23, directly opposite the south screen of
+// the three at 268.58. Stand beside the existing chair, not on its seat.
+function deskBLD(props,a,batch,j,m,h){
+ const g=G.Supply33.shapes(),{tube,box,bar}=g,M=G.Motions30
+ const q=a.trip33,pos=[q.x,h,q.z],u=cap((m-1508)/8),k=a.stature||1
+ const rise=ease(u*7)*ease((1-u)*7)
+ const watch=ease((u-.40)*18)*ease((.60-u)*18)
+ const sip=(.5-.5*cos(PI*6*u))**2*(1-watch)
+ const rest=[-.116,.838-h+.064,.46]
+ let p=rest
+ if(u>0&&u<1&&M){
+  const lift=mix(rest,[-.075,(1.126+.187*sip)*k,(.273-.100*sip)*k],rise)
+  const R=[lift[0]-.057,lift[1],lift[2]],L=[.15,(1.014+.08*watch)*k,.244]
+  const o=M.sample('tray30',M.info.tray30.duration*u,{stature:k,walk:true,seed37:q.id,
+    targets:{R:pin(R),L:pin(L),look:mix(lift,[0,1.22,.9],watch)}})
+  M.write(batch,j,o,pos,q.yaw,a,ease(15*u)*ease((1-u)*15),false)
+  // Anchor the sleeve to the solved palm. The rim cannot sink into the desk.
+  const H=o.hands.R.contact
+  p=mix(rest,[H[0]+.057,max(rest[1],H[1]),H[2]],rise)
+ }
+ const [x,y,z]=p
+ tube(paper,x,y-.052,z,.046,.024)
+ tube(0xba542e,x,y-.004,z,.055,.081)
+ tube(ink,x,y+.01,z,.0555,.012)
+ tube(paper,x,y+.043,z,.059,.015)
+ tube(0x763b23,x,y+.052,z,.052,.005)
+ // A small portion and the chopsticks follow the actual cup.
+ const left=1-u
+ for(let r=0;r<5;r++){
+  const d=(r-2)*.012
+  bar(0xe7bc65,[x+d,y+.054,z-.022],[x+d*.7,y+.054+.012*left,z+.022],.001+.003*left)
+ }
+ for(const v of [-1,1])bar(wood,[x+.035+v*.004,y+.055,z+.014],[x+.065+v*.005,y+.172,z+.046],.0025)
+ props.add(g.list,pos,q.yaw)
+ const led=G.Supply33.shapes()
+ led.box(watch>.12?0xf6bd60:0x67a990,268.525,1.293,-49.925,.004,.008,.062)
+ props.add(led.list)
+}
+
+// A single phone remains in the visitor's hand, even on the approach.
+// Motions30 supplies the palm after its fixed-length arm solve.
+function photoBLD(props,a,batch,j,m,h){
+ const q=a.trip33,M=G.Motions30
+ if(!q?.cameraBLD||!M)return
+ const pose=ease((m-891)/3)*ease((899-m)/2.7),click=G.MomBLD.wave(m-895,1.6)
+ const R=mix([-.21,.893,.157],[-.068,1.338-.047*click,.345],pose)
+ const L=mix([.2,.911,.127],[.068,1.338-.047*click,.345],pose)
+ const o=M.sample('tablet30',.4*M.info.tablet30.duration,{walk:true,stature:a.stature||1,
+  targets:{R:pin(R),L:pin(L),look:[0,1.372-.22*(q.salute38||0),.76]}})
+ const origin=[q.x,h+q.lift,q.z]
+ M.write(batch,j,o,origin,q.yaw,a,1,true)
+ const g=G.Supply33.shapes(),[x,y,z]=o.hands.R.contact
+ g.box(ink,x+.068,y,z,.145,.075,.012)
+ g.box(0x607889,x+.068,y,z-.007,.126,.064,.002)
+ g.box(click>.55?0xe8d29b:metal,x+.113,y+.018,z+.008,.015,.015,.005)
+ props.add(g.list,origin,q.yaw)
+}
+
 function view(A,T,bodies){
  const N=A.night36,props=G.Supply33.view(T,bodies),shade=veil(T)
  const {shapes}=G.Supply33,tag=(p,a,c)=>{let g=shapes();g.box(ink,.17,1.085,.474,.121,.146,.042);g.box(c,.17,1.10,.451,.073,.046,.006);g.bar(metal,[.17,.02,.485],[.17,1.07,.485],.017);return g.list}
  function draw(k,m,batch,draw,h,visible){
    props.start()
+   if(k==='OUT'&&G.MomBLD){
+    for(let j=0;j<draw.length;j++)photoBLD(props,draw[j],batch,j,m,h)
+    props.end();return
+   }
    const f=N.F[k]
    if(!f){props.end();return}
    for(let j=0;j<draw.length;j++){
      const a=draw[j],q=a.trip33
+     if(q?.deskBLD){deskBLD(props,a,batch,j,m,h);continue}
      if(!q?.night36||!q.c||['식사','휴게','근무'].includes(q.c))continue
      const pos=[q.x,h+(q.lift||0),q.z],sex=G.STAFF6_DATA?.models?.[a.body6]?.sex||'M'
      const o=pose(q,(a.stature||1)*1.70,sex)
@@ -199,7 +272,17 @@ function view(A,T,bodies){
    props.end()
  }
  function light(k,m,R,camera,h){
-   if(k!=='OUT'&&N.F[k])shade.paint(R,camera,h,N.lights(k,m),N.F[k],N.frame(m)[k]||[])
+   if(k!=='OUT'&&N.F[k]){
+    const v=N.lights(k,m)
+    if(G.MomBLD&&k.endsWith('F')){
+     const i=parseInt(k),w=G.MomBLD.light(i,m)
+     if(m>=555&&m<620)v.base=.35+.55*w
+     if(m>=1200&&m<1325&&!v.zones.some(z=>z.v===1))v.base=Math.max(.12,.58*w)
+     if(i===1&&(m>=1270||m<540))v.deskBLD=true
+     if(i===11&&m>=1200&&m<1459)v.lobbyBLD=w
+    }
+    shade.paint(R,camera,h,v,N.F[k],N.frame(m)[k]||[])
+   }
  }
  return {draw,light,props,shade,dispose(){props.dispose();shade.dispose()}}
 }
@@ -219,7 +302,9 @@ function sound(A){
  function hush(){audio.pause();if(speech&&G.speechSynthesis?.speaking)G.speechSynthesis.cancel();speech=null}
  function sync(){
    const m=A.minute,id=Math.floor((A.now-240)/1440),now=m>=1200&&m<1236
-   if(inWindow!==now){inWindow=now;notice.textContent=now?txt:'';notice.hidden=!now}
+   const message=now?(G.MomBLD?'♫  영업 마감  ·  ':'')+txt:G.MomBLD?.notice(m)||''
+   inWindow=now
+   if(notice.textContent!==message){notice.textContent=message;notice.hidden=!message}
    if(!now){if(played!==-1){hush();played=-1}return}
    if(!on||A.paused||document.hidden){if(!audio.paused)audio.pause();return}
    if(played!==id){

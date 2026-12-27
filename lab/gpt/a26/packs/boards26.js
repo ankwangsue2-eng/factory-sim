@@ -151,6 +151,7 @@ const api=g.Boards26={list,async install(B,key,h){
   }
  }
  const trash=[],tex=new T.CanvasTexture(can);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;trash.push(tex)
+ if(key==='B1')g.Menu42?.push({boards:tex,slots:page.at,shops})
  const mats={pic:new T.MeshBasicMaterial({map:tex,toneMapped:false,side:T.FrontSide}),box:new T.MeshBasicMaterial({vertexColors:true}),
   glow:new T.MeshBasicMaterial({vertexColors:true,transparent:true,blending:T.AdditiveBlending,depthWrite:false,toneMapped:false})}
  if(key==='13F'&&img.B13){

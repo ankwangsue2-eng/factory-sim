@@ -103,17 +103,17 @@ class Mesh{
    return [vadd(P,vadd(mul(L,s*sin(a)),mul(R,s*cos(a)))),c,r,mat]
   },true)
  }
- finish(){
-  let v=this.p.length/3,N=new Float32Array(v*3),P=new Float32Array(this.p),ii=[]
+ finish(packed42=false){
+  let v=this.p.length/3,N=packed42?null:new Float32Array(v*3),P=new Float32Array(this.p),ii=[]
   for(let i=0;i<this.i.length;i+=3){
    const a=this.i[i]*3,b=this.i[i+1]*3,c=this.i[i+2]*3
    let x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2],u=P[c]-P[a],w=P[c+1]-P[a+1],l=P[c+2]-P[a+2]
    let X=y*l-z*w,Y=z*u-x*l,Z=x*w-y*u
    if(X*X+Y*Y+Z*Z<1e-22)continue
    ii.push(a/3,b/3,c/3)
-   for(let k of [a,b,c]){N[k]+=X;N[k+1]+=Y;N[k+2]+=Z}
+   if(N)for(let k of [a,b,c]){N[k]+=X;N[k+1]+=Y;N[k+2]+=Z}
   }
-  for(let k=0;k<N.length;k+=3){
+  if(N)for(let k=0;k<N.length;k+=3){
    const l=Math.hypot(N[k],N[k+1],N[k+2]);if(l){N[k]/=l;N[k+1]/=l;N[k+2]/=l}else N[k+1]=1
   }
   return {id:this.id,position:P,normal:N,index:Uint32Array.from(ii),color:Uint32Array.from(this.c),joint:Uint8Array.from(this.j),weight:Float32Array.from(this.w),cls:Uint8Array.from(this.a),seat:Float32Array.from(this.d),material:Uint8Array.from(this.m),tri:ii.length/3}
@@ -769,10 +769,10 @@ function toParts(V){
  return Array.from(groups.values(),p=>{delete p.used;return p})
 }
 const build={T:upper,B:bottom,O:upper,S:shoes,G:bag,H:hair,A:accessory}
-function generate(q,color,args={}){
+function generate(q,color,args={},packed42=false){
  const g=new Mesh(q.id),env=Object.assign({skin:0xe9b89d,female:false,accent:q.accent,inner:offwhite,bare:false},args)
  build[q.code](g,q,hex(color??q.pal[0]),env)
- return g.finish()
+ return g.finish(packed42)
 }
 function meta(q){
  const kind=q.kind
@@ -919,14 +919,15 @@ function wardrobe({season=W.season(),seed=34,reserve=true}={}){
  }
  return {guest,pair,get:id=>cache.get(String(id)),get size(){return cache.size},season}
 }
-function assemble(person,args={}){
+function assemble(person,args={},plan42=null){
  const first=slot=>person.articles.find(o=>o.key[0]===slot)
  const outer=first('O'),shirt=first('T'),shoe=first('S')
  // 겉옷 안은 드러나는 앞목과 조끼 소매만 만든다.
  const pieces=person.articles.filter(v=>!(outer&&v.key[0]==='T'))
  return pieces.map(v=>{
   let q=lookup[v.key]
-  return generate(q,v.color,{hat:person.articles.some(x=>lookup[x.key].form==='모자'),shoe:shoe&&lookup[shoe.key],outer:outer&&lookup[outer.key],female:person.sex==='여',accent:q.accent,inner:shirt?.color,bare:!!shoe&&lookup[shoe.key].kind.includes('sand'),...args})
+  const env={hat:person.articles.some(x=>lookup[x.key].form==='모자'),shoe:shoe&&lookup[shoe.key],outer:outer&&lookup[outer.key],female:person.sex==='여',accent:q.accent,inner:shirt?.color,bare:!!shoe&&lookup[shoe.key].kind.includes('sand'),...args}
+  return plan42?plan42(q,v.color,env,()=>generate(q,v.color,env,true)):generate(q,v.color,env)
  })
 }
 // 건물 하나에 하나만 만든다. 층이 바뀌어도 같은 손님은 같은 옷을 입는다.

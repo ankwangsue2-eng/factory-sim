@@ -50,6 +50,11 @@ function routing(n){
    for(let ix=0;ix<q.length;ix++){const o=q[ix]
    if(o===a||o.master===a||dsq(o.x-x,o.y-y)>1)continue
    const now=o.stamp===a.stamp,u=a.x-(now?o.px:o.x),v=a.y-(now?o.py:o.y),dx=x-o.x-u,dy=y-o.y-v,t=clamp(-(u*dx+v*dy)/Math.max(1e-9,dx*dx+dy*dy))
+   // Only an outward step from an already narrow gap. The derivative
+   // of squared separation is nonnegative for the entire swept segment.
+   // Begin outside 50 cm and end outside the normal 53.7 cm envelope.
+   if(route42&&(a.frozen>.25||a.blocked>1)&&!o.ghost&&!a.cart7&&!o.cart7&&dsq(u,v)>=.25&&dsq(u,v)<.2626&&
+      u*dx+v*dy>=0&&dsq(x-o.x,y-o.y)>=bufferRadius*bufferRadius)continue
    if(dsq(u+t*dx,v+t*dy)<.2626&&!((o.ghost||o.cart7||a.cart7)&&dsq(o.x-x,o.y-y)>dsq(u,v)))return o
   }}
   return null
@@ -74,7 +79,11 @@ function routing(n){
  }
  // 일어서서 옆 의자 뒤의 막힌 홈에 들어가면 같은 길을 계속 다시 찾게 된다.
  // 출발 의자 80 cm 밖에서, 통로까지 닿던 선이 끊기는 한 걸음만 막는다.
+ const route42=globalThis.People40?.on42??!/(?:^|[?&])people(?:40|42)=0(?:&|$)/.test(globalThis.location?.search||'')
  function blind31(a,x,y){
+   // Family routes need a visible connection to the grid. Use that
+   // boundary on detours to keep the way back accessible.
+   if(route42&&a.fam6&&a.chair<0&&!(ids[grid(x,y)]>=0)&&nearest(x,y,1.25)<0&&nearest(a.x,a.y,1.25)>=0)return true
    const seat=a.exitChair
    if(!(seat>=0)||n.tight(x,y,seat,.8)||ids[grid(x,y)]>=0||free(x,y,.265))return false
    return nearest(x,y,1.25,seat,.21)<0&&nearest(a.x,a.y,1.25,seat,.21)>=0

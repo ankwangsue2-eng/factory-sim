@@ -34,7 +34,7 @@ function vat(o){
   .replace('attribute float iR;','uniform highp sampler2D wardRow;\nattribute float iR;'),
   fragmentShader:fs,uniforms:{...U,wardRow:{value:lookup}},defines:{PACK:1,NEAR:1,TWO:1},side:T.DoubleSide,toneMapped:false})
  function shape(p){
-  let parts=p.맞춤?W.fabric(p):[]
+  let parts=p.맞춤?(W.fabric42||W.fabric)(p):[]
   if(!p.맞춤)for(const name of W.slots)if(p[name]?.parts?.length)parts.push(...p[name].parts)
   if(!parts.length)return {p,n:0,count:0}
   const t=customBlock(T,parts,slot),n=t.attributes.aP.count
@@ -195,17 +195,18 @@ function projector34(o,gl){
  const {T,batch,uniforms34:U,dyes}=o,cap=batch.cap
  let per,mat
  const rest=U.rest.value
- const m=new T.Matrix4(),vp=new T.Vector4(),sp=gl.getParameter(gl.SUBPIXEL_BITS)
+ const m=new T.Matrix4(),vp=new T.Vector4(),sp=(gl.sub41??=gl.getParameter(gl.SUBPIXEL_BITS))
  const aa=gl.getContextAttributes()?.antialias!==false
  const buf=new Float64Array(cap*24*8),ready=new Uint8Array(cap),styles=new Float64Array(cap*8)
- let W,H,X,Y,Z,O,Ux,Uy,Uz,Oy,unit,guard
+ let W,H,X,Y,Z,O,Ux,Uy,Uz,Oy,unit,guard,ms42
  const dyn={clip,skip:0,blocks:0}
  function frame(r,c){
   // rows31 replaces image.data with a growing subarray at 16, 32, 64, ... actors.
   per=U.per.value.full31||U.per.value.image.data;mat=U.bones.value.full31||U.bones.value.image.data
   if(!c.isOrthographicCamera||r.xr?.isPresenting||!sp||r.getContext()!==gl||!r.getCurrentViewport)return null
   const target=r.getRenderTarget()
-  if((!target&&aa)||target?.samples>0||target?.isWebGLMultisampleRenderTarget)return null
+  ms42=(!target&&aa)||target?.samples>0||target?.isWebGLMultisampleRenderTarget
+  if(ms42&&!G.ANS_WARDROBE?.fast42)return null
   r.getCurrentViewport(vp)
   W=vp.z;H=vp.w
   if(W<=0||H<=0||!Number.isInteger(W)||!Number.isInteger(H)||vp.x%1||vp.y%1)return null
@@ -219,7 +220,7 @@ function projector34(o,gl){
   const world=Math.max(Math.abs(c.position.x),Math.abs(c.position.y),Math.abs(c.position.z),512)
   if(world>2048||!Number.isFinite(unit)||unit<.00001)return null
   guard=Math.pow(2,-Math.min(12,sp))+.0006+unit*(.00075+world*0.0000018)
-  ready.fill(0);dyn.skip=0;dyn.blocks=0
+  ready.fill(0);dyn.ms42=ms42;dyn.skip=0;dyn.blocks=0
   return dyn
  }
  function prepare(row){
@@ -303,6 +304,9 @@ function projector34(o,gl){
     t=Math.min(t,f+Math.min(0,y0,y1)-add);v=Math.max(v,f+Math.max(0,y0,y1)+add)
   }
   const safety=guard+unit*b[i+10]
+  // Under MSAA any point in the pixel might belong to the primitive.
+  // Only reject clothing blocks entirely off the viewport.
+  if(ms42)return h+safety<-.5||l-safety>W-.5||v+safety<-.5||t-safety>H-.5
   // Exclude only when no physical sample centre is in the dilated rectangle.
   return h+safety<0||l-safety>W-1||v+safety<0||t-safety>H-1||
     Math.ceil(l-safety)>h+safety||Math.ceil(t-safety)>v+safety
@@ -345,8 +349,8 @@ function body34(plain,o,gl,ext){
    ext.multiDrawElementsWEBGL(mode,counts,0,type,offsets,0,calls)
    sent=1
  }
- function before(){
-   reset();sent=0;prior=gl.drawElements
+ function before(renderer){
+   reset();o.sheet?.flush(renderer);sent=0;prior=gl.drawElements
    had=Object.prototype.hasOwnProperty.call(gl,'drawElements')
    gl.drawElements=issue;armed=true
  }
@@ -411,7 +415,7 @@ function adapt(plain,o){
    self.active=true;o.hide()
    const q=oldUpdate(actors)
    stats.unfiltered=q.triangles-q.registeredTriangles
-   if(project&&ext&&stage!=='cloth'&&stats.unfiltered){
+   if(project&&!project.ms42&&ext&&stage!=='cloth'&&stats.unfiltered){
       if(!body)body=body34(plain,o,gl,ext)
       const t=body.update(project,actors.length)
       if(t!=null){
