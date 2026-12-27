@@ -1,1 +1,1 @@
-python3 tools/cells_look.py out 300:-62:70,282:-40:60 7F; python3 tools/cells_look.py out 300:10:26,282:0:60 4F; python3 tools/cells_look.py out 287:-34.5:9,313:-34.5:9 8F 9F 11F; python3 tools/cells_look.py out 297:-28:8 6F; python3 tools/people_drawn.py out 8F; python3 tools/yard_people_height.py 7F
+python3 tools/crowd_look.py 7F,B1,5F,13F,17F 40; python3 tools/slow_walk_look.py out 7F .31 6

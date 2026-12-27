@@ -183,11 +183,12 @@ function createParty29(f,count,make,seed,kids=false){
    // 갈 쪽에 가깝고, 지금 몸이 보는 쪽·방금 고른 쪽에 가까운 걸음부터. 걸음마다 다른 쪽을 고르면 몸만 뱅뱅 돎
    for(let j=0;j<(give?14:9);j++){const yaw=desired+a.avoid29*angles[j];C.push([abs(angles[j])+(j&&!(j%2)?.03:0)+.3*abs(arc(yaw-a.a))-(last!=null&&abs(arc(yaw-last))<.3?.4:0),yaw,stride*(j<3?1:j<7?.88:.63)])}
    C.sort((p,q)=>p[0]-q[0])
-   for(const [,yaw,full] of C){
+   for(let near7=give||a.jam29>6?1:0;near7<2;near7++)for(const [,yaw,full] of C){
+     if(!near7&&abs(arc(yaw-desired))>1.45)continue// 첫 바퀴: 모르는 사람에게서 0.74 m 떨어지는 걸음만
      const r=full*headStep6(arc(yaw-a.a)),dx=r*sin(yaw),dy=r*cos(yaw),X=a.x+dx,Y=a.y+dy
      let close=true
      for(let q=0;q<L.length;q++)if(L[q]!==a&&sq(X-L[q].x,Y-L[q].y)>max(5.46**2,sq(a.x-L[q].x,a.y-L[q].y))){close=false;break}
-     if(!close||!safe(a,X,Y,dx,dy)||f.visit36?.leash?.(a,X,Y)||f.wheelLeash38?.(a,X,Y)||r<full*.5&&!safe(a,a.x+full*sin(yaw),a.y+full*cos(yaw),full*sin(yaw),full*cos(yaw)))continue// 몸을 돌리는 동안에도 다 돌고 나서 디딜 자리가 있는 쪽만
+     if(!close||!near7&&n.snug(X,Y,a)||!safe(a,X,Y,dx,dy)||f.visit36?.leash?.(a,X,Y)||f.wheelLeash38?.(a,X,Y)||r<full*.5&&!safe(a,a.x+full*sin(yaw),a.y+full*cos(yaw),full*sin(yaw),full*cos(yaw)))continue// 몸을 돌리는 동안에도 다 돌고 나서 디딜 자리가 있는 쪽만
      a.yaw29=yaw;a.yawAt29=frame
      turn(a,yaw);a.x=X;a.y=Y;insert(a);a.travel29+=r;a.speed=v
      const goal=a.goal=a.path29;goal[0]=X+dx*3;goal[1]=Y+dy*3;goal[2]=a.a
@@ -209,7 +210,7 @@ function createParty29(f,count,make,seed,kids=false){
    g.wayX=best[0];g.wayY=best[1];g.aim=null;g.until=frame+240;return true
  }
  // 그 둘레 3 m 에 걷거나 선 사람 수(자기 일행·앉은 사람 빼고). 많은 데는 덜 고름: 식당 안·매장 입구에 몰리던 것
- function packed(x,y,g){let m=0;const h=bin(x,y);for(let k=h-270;k<=h+270;k+=90)for(let b=k-3;b<=k+3;b++){const row=bins[b];if(row)for(const o of row)if(o.party29!==g&&!o.ghost&&!(o.chair>=0)&&sq(o.x-x,o.y-y)<9)m++}return max(0,m-3)}
+ function packed(x,y,g){let m=0;const h=bin(x,y);for(let k=h-270;k<=h+270;k+=90)for(let b=k-3;b<=k+3;b++){const row=bins[b];if(row)for(const o of row)if(o.party29!==g&&!o.ghost&&!(o.chair>=0)&&sq(o.x-x,o.y-y)<9)m++}return max(0,m-1)}
  // 매장 입구 앞뒤가 이미 찼으면(셋 넘음) 그 문으로는 안 가고 돌아섬. 사람 수는 sim.js countGates 가 셈
  function full(g){if(g.away>frame)return false;const a=g.lead;for(const q of f.gates||[]){if(q.n<3)continue;const u=q.x-a.x,v=q.z-a.y,d=sq(u,v);if(d<5.3||d>16)continue;const x=g.wayX-a.x,y=g.wayY-a.y,l=sqrt(sq(x,y));if(l>.3&&u*x+v*y>.75*l*sqrt(d)&&u*x+v*y>.4*d){g.shut=q;return true}}return false}
  function plan(g){
@@ -219,8 +220,8 @@ function createParty29(f,count,make,seed,kids=false){
    // 통로를 따라 시야에 들어온 매대 / 보행 지점과 짧은 우회 후보를 비교한다.
    for(let i=0;i<min(16,choose.length);i++){
      const p=choose[floor(random()*choose.length)],u=p[0]-a.x,v=p[1]-a.y,d=sq(u,v)
-     if(d>81||d<3.4||!surface(p[0],p[1],.277))continue
-     const cost=4.8+.29*sqrt(d)+.37*(s*u+c*v)-1.3*packed(p[0],p[1],g)
+     if(d>81||d<3.4||f.landing7?.(p[0],p[1])||!surface(p[0],p[1],.277))continue
+     const cost=4.8+.29*sqrt(d)+.37*(s*u+c*v)-1.7*packed(p[0],p[1],g)
      if(cost>score&&line(a.x,a.y,p[0],p[1],.298)){score=cost;x=p[0];y=p[1];target=p}
    }
    const angle=g.heading
@@ -232,7 +233,8 @@ function createParty29(f,count,make,seed,kids=false){
        if(!surface(X,Y,.342))break
      }
      if(i<=5)continue // 1.4 m 도 안 되는 짧은 걸음은 안 고름(30 cm 씩 옮겨 서며 한자리에 30초 넘게 있던 것). 갈 데가 없으면 아래에서 길을 찾아 나감
-     let cost=.29*(i-1)+1.2*cos(q-angle)+.67*random()-.9*packed(a.x+(i-1)*.29*u,a.y+(i-1)*.29*v,g)
+     let cost=.29*(i-1)+1.2*cos(q-angle)+.67*random()-1.5*packed(a.x+(i-1)*.29*u,a.y+(i-1)*.29*v,g)
+     if(f.landing7?.(a.x+(i-1)*.29*u,a.y+(i-1)*.29*v))cost-=4
      if(cost>score){score=cost;x=a.x+(i-1)*.29*u;y=a.y+(i-1)*.29*v;target=null}
    }
    if(!isFinite(score)){if(away(g))return;x=a.x-s;y=a.y-c}
@@ -309,6 +311,7 @@ function createParty29(f,count,make,seed,kids=false){
    if(g.waiting){
      if(frame-g.waiting<11)watch(a,last,'wait')
      else{drift(a,last.x,last.y,.86,.78);a.look29=last;a.intent29='wait';g.until=0}
+   }else if(g.rest>frame+3&&(frame+g.id)%8===0&&frame>(g.shift7||0)&&(packed(a.x,a.y,g)>2||f.landing7?.(a.x,a.y))){g.shift7=frame+200;g.rest=0;g.until=0;if(!away(g))plan(g);return// 쉬는데 둘레가 붐비면 자리를 옮김
    }else if(g.rest>frame&&a.evade29<=frame){
      a.way29=a.need29=null;a.jam29=0
      if(g.rest-frame>31)watch(a,last,'pause')
