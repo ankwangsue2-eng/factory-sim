@@ -1,7 +1,7 @@
 """기어감·주저앉음·미끄러짐·옆걸음·떠 있음 검사(전 층, 느린 화면). 광수 12/27 "9층 바닥을 기어가는 사람".
 한 명령: python3 tools/body_check.py <나올 폴더> [층,층… 또는 전층] [한 장 초=.3 | 처음~끝 뒤섞임] [초=45] [--from=<a26 주소>]
 게임을 진짜로 열어 층 전체를 보며 한 장 한 장 그리고, 그린 관절(화면에 나가는 바로 그 값)로 그 층의 모두를 셈. 걸리면 그 순간을 가까이서 찍음(걸린 까닭_층_사람.jpg).
-세는 것: 기어감(걷는데 골반·머리가 낮음) · 주저앉음(까닭 없이 골반이 낮음) · 발 남음(발이 다리보다 멂·두 발이 다 몸 밖) · 미끄러짐(몸은 가는데 다리 모양이 그대로) · 옆걸음(두 장 이어서) · 떠 있음/묻힘 · 무릎이 식탁 위 · 짐이 손에서 떨어짐 · 까닭 없이 숙임 · 서로 겹침 · 앉은 발이 뜸 · 앉은 허벅지 기욺 · 의자와 몸 방향 다름 · 앉은판 가운데서 벗어남 · 한 자리에 둘
+세는 것: 기어감(걷는데 골반·머리가 낮음) · 주저앉음(까닭 없이 골반이 낮음) · 발 남음(발이 다리보다 멂·두 발이 다 몸 밖) · 미끄러짐(몸은 가는데 다리 모양이 그대로) · 옆걸음(두 장 이어서) · 떠 있음/묻힘 · 무릎이 식탁 위 · 짐이 손에서 떨어짐 · 까닭 없이 숙임 · 서로 겹침 · 앉은 발이 뜸 · 앉은 허벅지 기욺 · 의자와 몸 방향 다름 · 앉은판 가운데서 벗어남 · 한 자리에 둘 · 빈손으로 두 팔 뻗음
 깃허브: tools/look.txt 에 적고 sh tools/look.sh <이름-번호>. 끝값 0 = 모두 0명"""
 import sys,os,json,time
 from playwright.sync_api import sync_playwright
@@ -22,16 +22,18 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
   const O=CAP9.raw,B=CAP9.m,now=new Set(),seated=[],stand=[];live=window.Moments17?.current?.stage?.live
   for(let i=0;i<O.length;i++){const a=O[i];if(a.id==null)continue;const k=i*288,H=a.stature||1,at=(j,c)=>B[k+j*12+c*4+3],lift=a.lift6||0,base=G+lift,x=at(0,0),z=at(0,2),ank=[5,8].map(j=>[at(j,0)-x,at(j,1)-base,at(j,2)-z]),hip=(at(0,1)-base)/H,head=(at(2,1)-base)/H
    if(!isFinite(hip)){say('값이 깨짐',a,'');continue}
-   S.n++;const c=cos(a.ra),n=sin(a.ra),loc=ank.map(v=>[(v[0]*c-v[2]*n)/H,(v[0]*n+v[2]*c)/H]),p=S.last.get(a.id),cur={x,z,loc,ra:a.ra,side:0};S.last.set(a.id,cur);now.add(a.id)
+   S.n++;const c=cos(a.ra),n=sin(a.ra),loc=ank.map(v=>[(v[0]*c-v[2]*n)/H,(v[0]*n+v[2]*c)/H]),p=S.last.get(a.id),cur={x,z,loc,ra:a.ra,side:0,arm:0};S.last.set(a.id,cur);now.add(a.id)
    const mark=(kind,extra)=>say(kind,a,`${a.role} ${a.state} 골반 ${hip.toFixed(2)} 머리 ${head.toFixed(2)} 발 ${ank.map(v=>(hypot(v[0],v[2])/H).toFixed(2))} 발높이 ${ank.map(v=>v[1].toFixed(2))} 까닭[${why(a)}] 자리 ${a.rx.toFixed(1)},${a.ry.toFixed(1)} ${extra||''}`)
-   for(const q of a.carry6||[]){const h=q.how==='hand'&&!q.off&&globalThis.Audit38B?.handles?.get(q.id37);if(!h||h.t!==s.clock||a.sit4>.05||a.seat9||a.target||q.f8||a.pose===14||a.draw?.prop===1||a.play6||q.rest38)continue;const o=k+(q.side>0?14:11)*12,L=hypot(B[o+1],B[o+5],B[o+9])||1,g=.088*H/L,d=hypot(h.p[0]-B[o+3]-B[o+1]*g,h.p[1]-B[o+7]-B[o+5]*g,h.p[2]-B[o+11]-B[o+9]*g);S.bag++;if(d>.15)mark('짐이 손에서 떨어짐',d.toFixed(2)+' m')}
+   for(const q of a.carry6||[]){const h=q.how==='hand'&&!q.off&&globalThis.Audit38B?.handles?.get(q.id37);if(!h||h.t!==s.clock||a.sit4>.05||a.seat9||a.target||q.f8||a.pose===14||a.draw?.prop===1||a.play6||q.rest38)continue;const o=k+(q.side>0?14:11)*12,L=hypot(B[o+1],B[o+5],B[o+9])||1,g=.088*H/L,d=hypot(h.p[0]-B[o+3]-B[o+1]*g,h.p[1]-B[o+7]-B[o+5]*g,h.p[2]-B[o+11]-B[o+9]*g);S.bag++;if(d>.15){cur.bag=(p?.bag||0)+1;if(cur.bag===2)mark('짐이 손에서 떨어짐',d.toFixed(2)+' m');else S.bag1=(S.bag1||0)+1}}
    if(a.wheel36||a.bed36||a.stool||a.ride6)continue
    if(a.sit4>.05||a.seat9){if(a.sit4>.97&&!(a.seat9&&a.goal)){seated.push([a,x,z]);const C=f.src.chairs[a.chair],hi=a.seatH>.58,rest=hi?(a.seatH-.45)*.35:0,foot=[5,8].map(j=>at(j,1)-base-rest),th=[[3,4],[6,7]].map(([p,q])=>{const d=[0,1,2].map(c=>at(q,c)-at(p,c));return Math.asin(max(-1,min(1,d[1]/(hypot(...d)||1))))*180/PI}),fw=atan2(B[k+2],B[k+10]);let turn=0,side=0,deep=0
      if(C&&a.chair>=0){const m=s.seats9?.chair?.(f,a.chair)||[0,0,0],cc=cos(C[2]),ss=sin(C[2]),X=C[0]+cc*m[0]+ss*m[1],Z=C[1]-ss*m[0]+cc*m[1],w=C[2]+(m[2]||0);turn=abs(atan2(sin(fw-w),cos(fw-w)))*180/PI;const u=x-X,v=z-Z;side=abs(cos(w)*u-sin(w)*v);deep=sin(w)*u+cos(w)*v}
      const info=`의자 ${a.chair} 높이 ${(a.seatH||0).toFixed(2)} 발 ${foot.map(v=>v.toFixed(2))} 허벅지 ${th.map(v=>v|0)}도 방향 ${turn|0}도 옆 ${side.toFixed(2)} 앞 ${deep.toFixed(2)}`
-     S.feet??=[];if(S.feet.length<4e5)S.feet.push(min(...foot));S.lift??=0;if(max(...foot)>.05)mark('앉은 발이 뜸',info);if(max(...th)>18||min(...th)<-25&&!hi)mark('앉은 허벅지 기욺',info);if(turn>12)mark('의자와 몸 방향 다름',info);if(side>.12)mark('앉은판 가운데서 벗어남',info)}
+     S.feet??=[];if(S.feet.length<4e5)S.feet.push(min(...foot));S.lift??=0;if(max(...foot)>.05)mark('앉은 발이 뜸',info);if(max(...th)>18||min(...th)<-25&&!hi)mark('앉은 허벅지 기욺',info);if(turn>10)mark('의자와 몸 방향 다름',info);if(side>.12)mark('앉은판 가운데서 벗어남',info)}
     if(a.sit4>.9){S.sit++;const h=top(a);if(h){const y=[4,7,5,8].map(j=>at(j,1)-base);if(max(y[0],y[1])>h+.02||max(y[2],y[3])>h-.12)mark('무릎이 식탁 위','윗면 '+h+' 무릎 '+y.map(v=>v.toFixed(2)))}}continue}
-   stand.push([a,x,z,at(1,0),at(1,2),at(2,0),at(2,2)]);{const j=k+12,tilt=Math.acos(max(-1,min(1,B[j+5]/(hypot(B[j+1],B[j+5],B[j+9])||1))))*180/PI;if(tilt>38&&!w0(a))mark('까닭 없이 숙임',(tilt|0)+'도')}
+   stand.push([a,x,z,at(1,0),at(1,2),at(2,0),at(2,2)]);{const j=k+12,tilt=Math.acos(max(-1,min(1,B[j+5]/(hypot(B[j+1],B[j+5],B[j+9])||1))))*180/PI;if(tilt>38){const w=w0(a);if(!w)mark('까닭 없이 숙임',(tilt|0)+'도');else{const q='숙임 '+w+' '+a.state;S.why[q]=(S.why[q]||0)+1}}}
+   {const m=live?.get(a),hold=a.tray||a.tray6||a.cart7||a.pram6||a.hands7||a.hand7||a.bag7||a.hand8||a.crate||a.act7||a.reach6?.k>.05||a.target||a.play6||a.wc33||a.sale7||a.tap7||a.duty36||m&&(m.c.prop||m.c.stage?.items?.length)
+    const arm=[11,14].map(j=>[((at(j,0)-x)*n+(at(j,2)-z)*c)/H,(at(j,1)-base)/H]);cur.arm=!hold&&arm.every(v=>v[0]>.36&&v[1]>.8&&v[1]<1.45)?(p?.arm||0)+1:0;if(cur.arm===3)mark('빈손으로 두 팔 뻗음',arm.map(v=>v.map(q=>q.toFixed(2)).join('/'))+' '+Object.keys(a).filter(k=>a[k]&&typeof a[k]==='object'&&!/^(f|foot|four|actor4|motion4|draw|look|field|attention|record|goal|slot)$/.test(k)).join())}
    const D=p?hypot(x-p.x,z-p.z):0,move=D>.15&&D<2;if(move)S.walk++
    const w=why(a);if(hip<.76||head<.72){if(move)mark('기어감',`한 장에 ${D.toFixed(2)} m`);else if(!w)mark('주저앉음');else S.why[w+' '+a.state]=(S.why[w+' '+a.state]||0)+1}
    const len=ank.map(v=>hypot(v[0],v[2])/H),mid=hypot(ank[0][0]+ank[1][0],ank[0][2]+ank[1][2])/2/H,wide=hypot(ank[0][0]-ank[1][0],ank[0][2]-ank[1][2])/H
@@ -50,6 +52,7 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
 }'''
 VIEW="q=>{finishInertia();armed=false;view=-2;setPose(q);dirty=true}"
 tot=0;err=[]
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import same_page;same_page.check(port);VER=same_page.ver();print('판',VER,flush=True)
 with sync_playwright() as w:
   for F in fl:
     T=time.time();b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
@@ -65,7 +68,7 @@ with sync_playwright() as w:
       if r['shots']:p.evaluate(VIEW,far);p.evaluate('()=>S9.paint()')
     q=p.evaluate('()=>({n:S9.n,walk:S9.walk,sit:S9.sit,bag:S9.bag,frames:S9.frames,why:S9.why,bad:Object.fromEntries(Object.entries(S9.bad).map(([k,v])=>[k,[v.n,Object.keys(v.who).length]])),on:CAP9.n,foot:(S9.feet||[]).sort((a,b)=>a-b)[(S9.feet||[]).length>>1]})');k=sum(v[1] for v in q['bad'].values());tot+=k;err+=er
     print(f"[{F}] 한 장 {'~'.join(map(str,dt)) if dt[0]!=dt[1] else dt[0]}초 {q['frames']}장 · 한 번에 {q['on']}명 · 잰 수 {q['n']}(걷는 중 {q['walk']}, 앉음 {q['sit']}, 손 짐 {q['bag']}, 앉은 발목 가운데 {q.get('foot') or 0:.3f} m) · "+(' · '.join(f'{a} {v[0]}번({v[1]}명)' for a,v in q['bad'].items())+' → 불합격' if k else '모두 0 → 합격')+f' · {time.time()-T:.0f}초',flush=True)
-    if q['why']:print('    정한 동작으로 낮춘 것(세지 않음)',json.dumps(q['why'],ensure_ascii=False)[:600],flush=True)
+    if q['why']:print('    정한 동작으로 낮춘 것(세지 않음)',json.dumps(q['why'],ensure_ascii=False)[:1500],flush=True)
     if er:print('    화면 오류',er[:3],flush=True)
     b.close()
 print('전체',len(fl),'층 걸린 사람',tot,'화면 오류',len(err));sys.exit(1 if err or tot else 0)

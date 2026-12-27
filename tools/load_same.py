@@ -1,0 +1,36 @@
+#!/usr/bin/env python3
+"""따로 연 두 판(끔·켬)을 같은 시계로 걷게 하고 그림과 뼈대를 견줌: python3 tools/load_same.py <나올 폴더> <층|외부…>  (PORT, FLAG=ANS_SHAPE46 끌 이름, DT=.3)
+느린 화면(한 장 0.3초)으로 전체 보기 8장 → 가까이(폭 26 m) 8장. 위 줄 끔·아래 줄 켬 사진과 다른 점 수를 냄."""
+import sys,os,io,base64
+import numpy as np
+from PIL import Image
+from playwright.sync_api import sync_playwright
+out=sys.argv[1];os.makedirs(out,exist_ok=True);E=os.environ.get;port=E('PORT','8977');FLAG=E('FLAG','ANS_SHAPE46');DT=float(E('DT','.3'))
+STEP='''([dt,cap])=>{(lower?drawB5:draw)(dt);const L=window.People6?.live;let h=0,n=0;if(L?.batch){const l=L.control.latest;n=l.length;const u=new Uint32Array(L.batch.matrices.buffer,L.batch.matrices.byteOffset,n*288);for(let k=0;k<u.length;k++)h=(Math.imul(h,31)+u[k])|0}return [n,h,cap?R.domElement.toDataURL('image/png').split(',')[1]:null]}'''
+NEAR='''h=>{const q=readPose(),l=window.People6?.live?.control?.latest?.filter(a=>a.walk>.5);if(l?.length){let b=l[0],m=-1;for(const a of l){const n=l.filter(c=>Math.hypot(c.rx-a.rx,c.ry-a.ry)<8).length;if(n>m){m=n;b=a}}q[0]=b.rx;q[2]=b.ry}finishInertia();armed=false;view=-2;q[5]=h;setPose(q);dirty=true}'''
+def run(b,f,off):
+  p=b.new_page(viewport={'width':360,'height':780},device_scale_factor=2);p.set_default_timeout(600000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:200]))
+  p.add_init_script("{let s=7;Math.random=()=>{s=(s+0x6d2b79f5)|0;let n=Math.imul(s^s>>>15,1|s);n^=n+Math.imul(n^n>>>7,61|n);return((n^n>>>14)>>>0)/4294967296}}")
+  if off:p.add_init_script(f'globalThis.{FLAG}=false')
+  p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&at=780&seed=7'+E('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
+  p.evaluate('async k=>{const r=k==="외부"||await enterFloor(k);paused=true;return !!r}',f);p.wait_for_timeout(15000)
+  p.evaluate('async()=>{for(let i=0;i<160&&(window.FloorPerf37?.stats?.pending||window.Mesh45?.waiting);i++)await new Promise(r=>setTimeout(r,250))}')
+  S=[]
+  for near in (0,1):
+    if near:p.evaluate(NEAR,26 if f!='외부' else 60)
+    for i in range(12):
+      n,h,d=p.evaluate(STEP,[DT,i>=4]);p.wait_for_timeout(150)
+      if d:S.append((n,h,Image.open(io.BytesIO(base64.b64decode(d))).convert('RGB')))
+  p.close();return S,er
+with sync_playwright() as w:
+  b=w.chromium.launch(**({'executable_path':E('CHROME_EXE')} if E('CHROME_EXE') else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
+  for f in sys.argv[2:]:
+    A,e1=run(b,f,True);B,e2=run(b,f,False);A2,_=run(b,f,True) if E('TWICE') else (A,0)
+    D=lambda P,Q:[int((np.abs(np.asarray(x[2]).astype(int)-np.asarray(y[2])).max(2)>8).sum()) for x,y in zip(P,Q)]
+    print(f,'사람',[a[0] for a in A],'뼈대 같음',[int(x[1]==y[1]) for x,y in zip(A,B)],'다른 점 끔/켬',D(A,B),'끔/끔',D(A,A2) if E('TWICE') else '-',e1[:2],e2[:2],flush=True)
+    for k,nm in ((0,'전체'),(8,'가까이')):
+      W,H=A[0][2].size;s=.45 if k==0 else .6;w0,h0=int(W*s),int(H*s);M=Image.new('RGB',(4*(w0+3),2*(h0+3)),'red')
+      for r,L in enumerate((A,B)):
+        for i in range(4):M.paste(L[k+i*2][2].resize((w0,h0)),(i*(w0+3),r*(h0+3)))
+      M.save(f'{out}/끔켬_{f}_{nm}.jpg',quality=88)
+  b.close()

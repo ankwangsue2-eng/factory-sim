@@ -323,12 +323,12 @@ function workrooms(T,scene,batch,h){
  scene.onBeforeRender=capture
  function make(c){
   const q=c.points[0],id=941000+c.rank
-  const a={id,role:'staff',f:{key:'B1',ground:h},post41:c.rank,side:1,todo:1,born:-100,
+  const a=K.actor46({id,role:'staff',f:{key:'B1',ground:h},post41:c.rank,side:1,todo:1,born:-100,
    due:Infinity,state:'duty',pose:10,blend:1,walk:0,frozen:0,blocked:0,
    chair:-1,exitChair:-1,sit4:0,lift6:0,seatH:.45,waitPose6:0,
    x:q[5],px:q[5],rx:q[5],y:q[6],py:q[6],ry:q[6],a:q[7],pa:q[7],ra:q[7],
    goal:null,target:null,slot:null,foot:null,carry6:[],hand6:[0,0,0,0],
-   pull4:null,actor4:null,motion4:null}
+   pull4:null,actor4:null,motion4:null})
   K.dress(a,'staff','A',K.rng32(id))
   a.work7=a.work6=a.body6=c.post
   a.stature=1;a.screenHeight=1050;a.tier=2;a.lift6=c.lift||0

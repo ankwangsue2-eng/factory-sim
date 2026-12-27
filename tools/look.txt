@@ -1,2 +1,2 @@
-export FLOAT_URL=http://127.0.0.1:8977; python3 tools/vmd_look.py out 4F 2F 3F & python3 tools/vmd_look.py out 5F 6F & wait
-export FLOAT_URL=http://127.0.0.1:8977; python3 tools/vmd_look.py out 1F 8F & python3 tools/vmd_look.py out 9F 10F; python3 tools/tri_names.py out 1F 8F 9F 10F; wait
+python3 tools/sit_photo.py out 17F,13F,14F 6 60; python3 tools/body_check.py out 17F,13F .3 30
+python3 tools/body_check.py out 14F .3 30; python3 tools/body_check.py out 7F .3 30

@@ -60,6 +60,36 @@ const clothes=[
  0x97ad92,0xe2c8a2,0x263a47,0x7c4743,0xecd8b8,0x264943,0xf4eada,0x563f34,
  0xf0bea0,0xe1ab88,0xc78a66,0xf4c5a6,0xd09270,0x9e684b,0xf1b48e,0xb77b5a,
  0x2c201e,0x45302a,0x211e22,0x332323,0x694437,0x362d2a,0x463531,0x292529]
+// 사람 물체의 꼴을 하나로(12/27): 속성이 사람마다 다른 차례로 붙으면 브라우저가 사람마다 다른 꼴로 보아 사람 계산이 모두 느린 길로 감(7층에서 98가지).
+// 태어날 때 모든 이름을 같은 차례로 비워 둠. 새 속성을 많이 쓰게 되면 여기에 이름을 더함(검사 tools/actor_shape.py). 값은 전과 똑같이 undefined 에서 시작함
+function Actor46(){
+ this.id=this.todo=this.role=this.shop=this.station=this.pose=this.blend=this.state=this.due=this.side=this.target=this.goal=this.task=this.seatH=this.look=undefined
+ this.stature=this.build=this.stride=this.swing=this.speed=this.phase=this.seed=this.lift=this.sway=this.bob=this.lean=this.elbow=this.span=this.asym=this.sat9=undefined
+ this.hand10=this.rising9=this.floor=this.f=this.ra=this.pa=this.a=this.rx=this.px=this.x=this.ry=this.py=this.y=this.born=this.chair=this.exitChair=this.foot=undefined
+ this.four=this.lock=this.pull4=this.motion4=this.actor4=this.blocked=this.frozen=this.walk=this.bin=this.park=this.tray=this.field=this.since=this.fold5=undefined
+ this.free5=this.left6=this.lift5=this.exit5=this.back5=this.sit4=this.speech6=this.mouth6=this.look6=this.offer5=this.turn5=this.handover=this.prevChair=undefined
+ this.stamp=this.seen6=this.rackWatch36=this.lx9=this.ly9=this.wqx=this.wqz=this.xs6=this.waitPose6=this.draw=this.act=this.best=this.via=this.tryAt=this.depart=undefined
+ this.door9=this.wait9w=this.pivotX=this.pivotY=this.jam=this.yielding=this.edge29=this.wx=this.wz=this.detour31=this.slot=this.face6=this.lane6=this.reach6=undefined
+ this.trip=this.lift6=this.carry6=this.xk6=this.hold6=this.hasBag=this.at7=this.body6=this.tier6=this.screenHeight=this.stride6=this.c6=this.k6=this.y6=undefined
+ this.z6=this.t7=this.u7=this.g6=this.f6=this.hand6=this.t6=this.row6=this.wear6=this.work7=this.mat6=this.paint6=this.identity36=this.person34=this.look34=undefined
+ this.party36=this.tier=this.tile38=this.sex17=this.focus29=this.chest38=this.stall37=this.wait9=this.gesture=this.act7=this.skin=this.avoid29=this.evade29=undefined
+ this.idle29=this.intent29=this.jam29=this.look29=this.need29=this.ox29=this.oy29=this.party29=this.partyIndex29=this.path29=this.travel29=this.way29=this.yawAt29=undefined
+ this.yaw29=this.cold29=this.coldStep31=this.aisle42=this.ate=this.scenePlan=this.land6=this.bend29=this.play6=this.contact37=this.attention=this.bearing=undefined
+ this.record=this.homeBody38=this.stroll40=this.lastShop36=this.staff38=this.touch7=this.hand7=this.own7=this.body26=this.bow38=this.crew=this.down26=this.dressId38=undefined
+ this.r0=this.trip33=this.post37=this.chain=this.s=this.moment17=this.got26=this.wait7=this.seat39=this.carKey39=this.assistant=this.follows=this.kind6=undefined
+ this.night36=this.food8=this.last8q=this.wcExpiry33=this.wcNeed33=this.cue29=this.pair=this.act26=this.bag26=this.car26=this.hold26=this.k26=this.mode26=undefined
+ this.momB2=this.pad38=this.pid41=this.q26=this.u0=this.u1=this.v26=this.was26=this.freeAt9=this.hold9=this.seat9=this.slide9=this.locale36=this.pass9=this.pass9t=undefined
+ this.tour36=this.place41=this.preseated=this.ride41=this.sat6=this.skip36=this.stay9=this.fam6=this.work6=this.helmet26=this.momPose41=this.off26=this.play41=undefined
+ this.job38=this.wc33=this.propB2=this.back9=this.drift40=this.jam9=this.kid6=this.lost9=this.slot9=this.board36=this.nod35=this.buys6=this.g7=this.grip7=undefined
+ this.new6=this.store36=this.wait9t=this.mealWrists36=this.bow36=this.v36=this.coldGoal31=this.coldSeat31=this.round37=this.still40=this.phaseJob=this.assets=undefined
+ this.clean33=this.frame39=this.duty36=this.dutyAt36=this.flee=this.plan9=this.returning=this.way=this.after6=this.cane36=this.palm7=this.senior37=this.washroom36=undefined
+ this.center6Id=this.gave29=this.master=this.phone7=this.profile6=this.waitingFor42=this.escape29=this.o35=this.wheel36=this.wheelchair=this.bed36=this.home7=undefined
+ this.pram6=this.route7=this.wand=this.job=this.heldB2=this.lastB2=this.put26=this.toolB2=this.turn9=this.away7=this.both5=this.cup6=this.door7=this.flee7=undefined
+ this.give6=this.hand8=this.hand9=this.hands7=this.job7=this.mach7=this.parcel5=this.rack=this.rackAt36=this.release5=this.ride6=this.sale7=this.serve26=undefined
+ this.serve43=this.sex33=this.since7=this.slide7=this.ticket=this.transit=this.uniform38=this.way7=this.wayAt=undefined
+ this.host6=this.gave6=this.security37=this.watch37=this.desk36=this.errand36=this.origin38=this.origin37=this.name36=this.seat65=this.toolK=this.hold7=this.tray8=this.tool6=this.lodT=this.staffPlaces37=this.wc38=this.meal6=this.chair6=this.coat6=this.asked6=this.askT=this.party=this.hall=this.stash34=this.post41=this.lastFit35=undefined
+}
+const actor46=o=>globalThis.ANS_SHAPE46===false?o:Object.assign(new Actor46,o)
 function dress(a,role,shop,rng){
  const uni=role!=='guest',sid=shop==='C'?0:shop==='B'?1:2
  a.look=[uni?[24,30,28][sid]:~~(rng()*16),uni?[23,19,16][sid]:16+~~(rng()*8),
@@ -1328,7 +1358,16 @@ function createRig(){
   const B=batch?.matrices
   if(!B||batch.freeze)return
   const r=audit.repaired
-  for(let j=0;j<n;j++)apply(B,j,list[j])
+  // 한 장에 서너 번 불림: 바로 앞에 본 뒤로 팔 여섯 뼈(9~14)가 그대로면 다시 재지 않음(12/27)
+  if(!(batch.arms46?.length>=n*72))batch.arms46=new Float32Array(72*Math.max(n,batch.cap||n))
+  const S=batch.arms46,W=batch.whose46??=[],now=typeof turn6==='undefined'?0:turn6
+  for(let j=0;j<n;j++){
+   const a=list[j],k=j*288+108,q=j*72
+   if(W[j]===a&&batch.turn46===now&&G.ANS_CALC46!==false){let i=0;while(i<72&&S[q+i]===B[k+i])i++;if(i===72)continue}
+   apply(B,j,a);W[j]=a
+   for(let i=0;i<72;i++)S[q+i]=B[k+i]
+  }
+  batch.turn46=now;W.length=n
   if(audit.repaired!==r&&batch.data)batch.data.needsUpdate=true
  }
 })(globalThis)
@@ -1790,7 +1829,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
  const tx=i=>a.rx+(i?1:-1)*side*co+si*forward,tz=i=>a.ry-(i?1:-1)*side*si+co*forward
  if(!a.foot||!a.four){
    a.foot=[0,1].map(i=>({x:tx(i),y:tz(i),angle:a.ra,on:true,yaw:0,roll:0,h:0}))
-   a.four={s:-1,u:0,next:a.phase>.5?1:0,rolling:false,carry:0}
+   a.four={s:-1,u:0,next:a.phase>.5?1:0,rolling:false,carry:0,power:undefined,sx:undefined,sz:undefined,tx:undefined,tz:undefined,sa:undefined,ta:undefined,sp:undefined,px:undefined,cruise:undefined,length:undefined,ds:undefined,fw:undefined,left:undefined,tempo:undefined,leader:undefined}
    a.phase=a.four.next*.5
  }
  const q=a.four,F=a.foot, off=i=>Math.hypot(F[i].x-tx(i),F[i].y-tz(i))
@@ -1892,7 +1931,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
  const seg=Math.hypot(a.x-a.px,a.y-a.py),small=seg>1e-6&&seg<.049
  const fresh=!a.motion4||clock-a.motion4.t>GAP6||Math.hypot(x-a.rx,y-a.ry)>.55+1.7*Math.max(0,clock-a.motion4.t-.3)
  if(fresh){
-  a.motion4={t:clock,face:a.a,run:0,tilt:0,lead:0}
+  a.motion4={t:clock,face:a.a,run:0,tilt:0,lead:0,bend6:0,tx:undefined,ty:undefined,strength6:0,armPhase:undefined,poseStart:undefined,duration:undefined,channels:undefined,from:undefined,mode:undefined,lastMix:undefined,dx:undefined,dz:undefined,brake:undefined,attention:undefined}
   a.foot=a.four=a.actor4=null;a.walk=0;a.rx=x;a.ry=y;a.ra=a.a
  }
  const c=a.motion4,step=Math.min(GAP6,dt),n=Math.max(1,Math.ceil(step*30-.00001)),h=step/n
@@ -5110,7 +5149,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
  function hold(a){const R=a.ride6;if(R?.out&&R.port.type==='elevator'&&R.q>R.l[1]-.25&&R.q<R.l[1]+.12&&lift.open(R.port.id)<.75){lift.call(R.port.id);if(!R.shut7){R.shut7=1;stat['닫힌 승강기 앞 기다림']=(stat['닫힌 승강기 앞 기다림']||0)+1}return true} // 타기 전에 문이 닫혔으면 다시 부르고 문 앞에서 기다림
   const f=frameOf(a);if(!f?.ways.length||a.way7&&a.slide7)return false
   // 열려 나와 선 문짝 쪽으로 걷는 중이면 문짝이 비킬 때까지 잠깐 섬(길면 5초)
-  if(a.wx||a.wz)for(const q of f.ways){if(q.kind!=='card'&&!q.free||q.slide||abs(q.x-a.x)+abs(q.z-a.y)>3.4||a===q.user)continue;for(const [h,j,th,dir] of leaves(q)){const [T,N]=loc(q,a.x,a.y),d=toLeaf(q,h,j,th,dir,T,N),x=loc(q,a.x+a.wx*.3,a.y+a.wz*.3),e=toLeaf(q,h,j,th,dir,...x);if(e<(q.hit7?.23:.32)&&e<d-.02&&(a.leaf9=(now-(a.leafAt??-99)>12?0:a.leaf9||0)+.125)<(q.hit7?12:5)){a.leafAt=now;if(q.hit7)back7(a,q,N);return true}}}
+  if(a.wx||a.wz)for(const q of f.ways){if(q.kind!=='card'&&!q.free||q.slide||abs(q.x-a.x)+abs(q.z-a.y)>3.4||a===q.user)continue;for(const [h,j,th,dir] of leaves(q)){if(th>1.45&&!q.hit7)continue;/* 다 열려 벽 쪽에 붙어 선 문짝 옆은 그냥 지나감: 문짝 가까이(0.3 m)로 지나는 사람이 5초씩 되풀이해 서서 30초 갇힘이 됐음(12층 40·41번, 12/27) */const [T,N]=loc(q,a.x,a.y),d=toLeaf(q,h,j,th,dir,T,N),x=loc(q,a.x+a.wx*.3,a.y+a.wz*.3),e=toLeaf(q,h,j,th,dir,...x);if(e<(q.hit7?.23:.32)&&e<d-.02&&(a.leaf9=(now-(a.leafAt??-99)>12?0:a.leaf9||0)+.125)<(q.hit7?12:5)){a.leafAt=now;if(q.hit7)back7(a,q,N);return true}}}
   if(!f.autos.length)return false
   // 미는 문이 다 열리기 전에는 맡은 사람만 다가가고, 나머지는 문짝이 도는 자리 밖에서 기다림
   if(a.wx||a.wz)for(const q of f.autos){if(!q.free||q.v>.96||a===q.claim?.a||a===q.opener?.a)continue;const [T,N]=loc(q,a.x,a.y);if(abs(N)>2||abs(T)>q.w+.3)continue;const sg=N>0?1:-1,v=a.wx*q.n[0]+a.wz*q.n[1],to=N*v<-.25*abs(N)&&abs(T+(a.wx*q.u[0]+a.wz*q.u[1])*abs(N)/abs(v))<q.w/2+.4
@@ -5119,7 +5158,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
    const h=a.wx||a.wz?[a.wx,a.wz]:[sin(a.a),cos(a.a)],v=h[0]*q.n[0]+h[1]*q.n[1];if(N*v>-.2*out)continue
    const L=q.kind==='swing'&&N*q.dir>0?q.w/q.pair+.33:q.free?.58:.52;if(out>L||out<.12)continue
    const cross=T+(h[0]*q.u[0]+h[1]*q.u[1])*out/abs(v);if(abs(cross)>q.w/2+.2)continue
-   if(a.wait9w!==q){a.wait9w=q;stat['문 앞 기다림']++}q.seen=now;if(q.free&&q.v<.05&&!q.goal)knock(a,q,N);else if(!q.rev7)q.goal=1;if(q.free&&(q.hit7&&q.jam>.3||(q.claim||q.opener)&&q.claim?.a!==a&&q.opener?.a!==a&&inArc(q,a.x,a.y,q.dir,.3)))back7(a,q,N);return true}
+   if(a.wait9w!==q){a.wait9w=q;stat['문 앞 기다림']++}q.seen=now;if(q.free&&q.v<.05&&!q.goal)knock(a,q,N);else if(!q.rev7)q.goal=1;if(q.free&&(q.hit7&&q.jam>.3||(q.claim||q.opener)&&q.claim?.a!==a&&q.opener?.a!==a&&(inArc(q,a.x,a.y,q.dir,.3)||N*q.dir>.05&&out<q.w/q.pair+.3/* 감지기가 '문짝 자리에 사람 있음'으로 보는 띠(sense 의 block)와 같은 넓이: 띠 끝에 선 사람이 안 물러나 양쪽이 30초 마주 서 있던 것(12층 41번, 12/27) */)))back7(a,q,N);return true}
   // 어느 쪽에서 오든 다음 걸음이 덜 열린 문턱에 닿으면 멈춤(비스듬히 오거나 문 옆을 따라 걷다 드는 사람이 위 조건을 비켜 가던 것, 12/27)
   for(const q of f.autos){if(q.v>.84)continue;const [T,N]=loc(q,a.x,a.y),out=abs(N);if(out>.8||out<.1||abs(T)>q.w/2+.7)continue
    const h=a.wx||a.wz?[a.wx,a.wz]:[sin(a.a),cos(a.a)],[T2,N2]=loc(q,a.x+h[0]*.34,a.y+h[1]*.34);if(!(N*N2<=0||abs(N2)<.24&&abs(N2)<out-.02))continue
@@ -5768,13 +5807,17 @@ function createTable6({ground=0}={}){
 // 그리기: 모든 물건·모든 단계를 세모 32개짜리 조각으로 잘라 표(텍스처) 하나에 두고 조각을 찍음 → 불투명 1번 + 비치는 것 1번. 품질은 화면에 보이는 크기로만 고름.
 // 관절 행렬은 엔진이 푼 것(matrices, 24관절 3×4)을 그대로 읽음. 필요한 것: ROW(=288), sense6(a,n,salt).
 const CHUNK7=32,WIDE7=20,NONE7=[]
+// 지나치게 큰 물건을 안 그린 기록. 이름마다 한 번만 콘솔에 남김: window.Big6.list
+const Big6=globalThis.Big6||(globalThis.Big6={list:[],n:0,seen:new Set()})
+function big6(name,size,at,a){Big6.n++;if(Big6.seen.has(name))return;Big6.seen.add(name);const r={name,크기:size.map(v=>+(+v).toFixed(2)),자리:at.map(v=>+(+v).toFixed(2)),사람:a?[a.id,a.role,a.state,a.cue29?.name||'']:null,층:globalThis.People6?.live?.key,시각:globalThis.Day33?.minute};Big6.list.push(r);console.warn('[큰 물건 막음]',JSON.stringify(r))}
+Big6.log=big6
 function createProps6(T,D,{max=960}={}){
  const {sin,cos,min,max:mx,hypot,sqrt,PI,atan2,exp,floor,ceil,abs}=Math,V3=CHUNK7*3
  const api={},group=new T.Group();group.name='AN’S • 손에 든 것';const kinds=Object.keys(D.items),IT={};let ready=false,stats={props:0,calls:0,triangles:0}
  const slots=new Float32Array(max*16),slotT=new T.DataTexture(slots,4,max,T.RGBAFormat,T.FloatType);slotT.magFilter=slotT.minFilter=T.NearestFilter;slotT.generateMipmaps=false
- const uni={stock:{value:null},slot:{value:slotT},map:{value:null},range:{value:D.range}},VS=`
+ const uni={stock:{value:null},slot:{value:slotT},map:{value:null},range:{value:D.range},slab:{value:new T.Vector2(-1,-1)}},VS=`
 precision highp float;precision highp int;precision highp usampler2D;
-uniform highp usampler2D stock;uniform highp sampler2D slot;uniform float range;
+uniform highp usampler2D stock;uniform highp sampler2D slot;uniform float range;uniform vec2 slab;
 attribute vec2 aI;varying vec3 vC,vN;varying vec2 vT;varying float vM;
 int s16(uint v){return int(v<<16u)>>16;}
 void main(){
@@ -5787,6 +5830,8 @@ void main(){
  vec2 e=vec2(float(t.w>>8u&255u),float(t.w>>16u&255u))/255.*2.-1.;vM=float(t.w>>24u);
  vec3 n=vec3(e,1.-abs(e.x)-abs(e.y));float q=max(-n.z,0.);n.x+=n.x>=0.?-q:q;n.y+=n.y>=0.?-q:q;
  if(k.w>0.&&abs(vM-4.)>.5)g=mix(g,k.rgb*clamp(dot(g,vec3(.3,.55,.15))/k.w,.3,1.8),1.); // 색 바꾸기(쇠붙이는 그대로)
+ // 본디 1 m 짜리 단위 판(M07_slab)이 줄여지지 않은 채(세 변 모두 0.45 m 넘게) 그려지는 장은 버림: 복도의 새하얀 큰 상자(12/27)
+ if(aI.x>slab.x-.5&&aI.x<slab.y+.5&&min(length(vec3(a.x,b.x,d.x)),min(length(vec3(a.y,b.y,d.y)),length(vec3(a.z,b.z,d.z))))>.45){gl_Position=vec4(2.,2.,2.,1.);return;}
  vC=g;vN=normalize(vec3(dot(a.xyz,n),dot(b.xyz,n),dot(d.xyz,n)));
  gl_Position=projectionMatrix*viewMatrix*vec4(dot(a,p),dot(b,p),dot(d,p),1.);
 }`,FS=`
@@ -5920,8 +5965,15 @@ void main(){
  const UP=[0,0],DOWN=[0,0],UPF=[0,0],DOWNF=[0,0]
  /* people = 이번에 그리는 사람(엔진이 관절을 푼 차례 그대로), matrices = 그 행렬. a.carry6 = carry6(a,…) 결과 */
  // free = 사람 몸에 안 붙은 것(moving.js): 자리 행렬 M 을 그대로 씀. 바퀴(wheel_*)는 roll 만큼 따로 돌림. px = 1 m 가 몇 점인가
+ // 큰 물건 막기: 그리기 직전 줄(slots)에서 실제 크기를 재서, 그 종류의 본디 크기보다 1.35배 넘게 커졌거나(손에 든 단위 판은 0.6 m) 숫자가 깨졌으면 그 장은 안 그리고 이름을 남김(Big6.list)
+ const UNIT=/^M0[5-9]_/
+ function tooBig(n,q,it,held,a){const o=n*16,e=[0,1,2].map(c=>hypot(slots[o+c],slots[o+4+c],slots[o+8+c])),d=e.map((v,c)=>v*(it.max[c]-it.min[c]))
+  const ok=UNIT.test(q.kind)?held?mx(...d)<=.6:!(q.kind==='M07_slab'&&min(...d)>.45)&&mx(...d)<4:mx(...e)<=1.35
+  if(ok&&Number.isFinite(slots[o+3]+slots[o+7]+slots[o+11]))return false
+  big6('손에 든 것/'+q.kind+'/'+(q.how||(q.free?'묶음':'놓임')),d,[slots[o+3],slots[o+7],slots[o+11]],a);return true}
  function loose(q,n,px){const it=IT[q.kind];if(!it)return 0;const M=q.M,o=n*16,big=px*it.h*(q.size?mx(...q.size):1);let l=q.lod??2;while(l>0&&big>=UPF[l-1])l--;while(l<2&&big<DOWNF[l])l++;q.lod=l
-  slots.set(M,o);const c=q.tint;if(c){slots[o+12]=c[0];slots[o+13]=c[1];slots[o+14]=c[2];slots[o+15]=c[3]||.6}else slots[o+15]=0
+  slots.set(M,o);if(tooBig(n,q,it,false))return 0
+  const c=q.tint;if(c){slots[o+12]=c[0];slots[o+13]=c[1];slots[o+14]=c[2];slots[o+15]=c[3]||.6}else slots[o+15]=0
   const f45=globalThis.Fine45?.level(D.err,px*(q.size?mx(...q.size):1))||0,v=it.l[f45].find(v=>v.variant===(q.variant||''))||it.l[f45][0];let used=1,tri=0
   for(const r of v.runs){let k=n;if(r[3]&&q.roll&&n+used<max){k=n+used++;const w=k*16,p=r[4],cs=cos(q.roll),sn=sin(q.roll);// 축(+x) 둘레로 돌림
     for(let i=0;i<3;i++){const a=M[i*4],b=M[i*4+1],d=M[i*4+2];slots[w+i*4]=a;slots[w+i*4+1]=b*cs+d*sn;slots[w+i*4+2]=d*cs-b*sn;slots[w+i*4+3]=M[i*4+3]+a*p[0]+b*p[1]+d*p[2]-(a*p[0]+(b*cs+d*sn)*p[1]+(d*cs-b*sn)*p[2])}slots[w+15]=0}
@@ -5935,10 +5987,11 @@ void main(){
    if(!L.length)continue;const px=(a.screenHeight||100)/1.72
    for(const q of L){const it=IT[q.kind];if(!it||n>=max||q.off)continue;const see=px*it.h*a.stature;if(see<hide)continue
     let l=q.lod??2;while(l>0&&see>=UP[l-1])l--;while(l<2&&see<DOWN[l])l++;q.lod=l
-    const f45=globalThis.Fine45?.level(D.err,px*(q.how==='give'&&q.H||a.stature))||0/* 화면에 비친 오차가 반 점(기기 점)보다 작은 벌만 고름(index.html Fine45) */;place(n,q,a,matrices,j,t);if(q.tint&&!q.tint[3])slots[n*16+15]=it.lum||.6/* 물건 원래 밝기: 0 이면 색 바꾸기가 꺼져 가방이 모두 한 색이었음 */;const v=it.l[f45].find(v=>v.variant===(q.variant||''))||it.l[f45][0];for(const r of v.runs){const p=passes[r[2]];for(let c=0;c<r[6];c++)p.list.push(r[5]+c,n);tri+=r[1]}
+    const f45=globalThis.Fine45?.level(D.err,px*(q.how==='give'&&q.H||a.stature))||0/* 화면에 비친 오차가 반 점(기기 점)보다 작은 벌만 고름(index.html Fine45) */;slots.fill(0,n*16,n*16+16);place(n,q,a,matrices,j,t);if(tooBig(n,q,it,true,a)){q.slot=null;continue}if(q.tint&&!q.tint[3])slots[n*16+15]=it.lum||.6/* 물건 원래 밝기: 0 이면 색 바꾸기가 꺼져 가방이 모두 한 색이었음 */;const v=it.l[f45].find(v=>v.variant===(q.variant||''))||it.l[f45][0];for(const r of v.runs){const p=passes[r[2]];for(let c=0;c<r[6];c++)p.list.push(r[5]+c,n);tri+=r[1]}
     q.slot=n;n++}}
   stats.free=0;if(free)for(const q of free){if(n>=max)break;const k=loose(q,n,px);if(k){n+=k;tri+=loose.tri;stats.free++}}
   if(n){if(typeof rows31==='function')rows31(slotT,n);else slotT.needsUpdate=true}let calls=0;for(const p of passes)if(commit(p))calls++;stats.props=n;stats.calls=calls;stats.triangles=tri;return stats}
+ loaded.then(()=>{const r=(D.items.M07_slab?.l||[]).flat().flatMap(v=>v.runs);if(r.length&&r[0][6])uni.slab.value.set(min(...r.map(v=>v[5])),mx(...r.map(v=>v[5]+v[6]-1)))})
  Object.assign(api,{mesh:group,update,loaded,stats,items:IT,passes,slots,uniforms:uni,shaders:[VS,FS],dispose(){for(const p of passes){p.g.dispose();p.mesh.material.dispose()}slotT.dispose();uni.stock.value?.dispose();uni.map.value?.dispose()}})
  return api
 }
@@ -7794,7 +7847,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    f.nav.insert(a);S9?.seat(a)
  }
  function make(f,role,q,s){
-   let a={id:roster.length+1,todo:1,role,shop:s?.id,station:s,pose:10,blend:1,state:'idle',due:Infinity,side:1,target:null,goal:null,task:null,seatH:.451}
+   let a=actor46({id:roster.length+1,todo:1,role,shop:s?.id,station:s,pose:10,blend:1,state:'idle',due:Infinity,side:1,target:null,goal:null,task:null,seatH:.451})
    dress(a,role,role==='chef'?'C':role==='server'?'B':'A',random);if(role==='guest'){person(a,f,q[0],q[1]);if(carry)a.carry6=carry(a,false)}
    if(role==='employee'){
      a.uniform38=['office','desk','brand','tech'][a.id%4]
@@ -9236,7 +9289,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(!f||!src||!Number.isFinite(x+z+p.angle)||!f.nav.free(x,z,.25)||f.nav.near(x,z,null,.57)||f.nav.nearest(x,z,.45)<0)return null
    if(roster.filter(a=>a.origin38).length>=32)return null
    const a=make(f,'guest',[x,z,p.angle,-1])
-   for(const k of 'face6 sex stature seed build stride speed skin coat top bottom hair tint wear6 carry6 hasBag style work6 look34'.split(' '))if(k in src)a[k]=src[k]
+   for(const k of 'face6 sex stature seed build stride speed skin coat top bottom hair tint wear6 carry6 hasBag style work6 look34'.split(' '))if(src[k]!==undefined)a[k]=src[k]
    a.body6=src.body6||src.skin;a.origin38=p.id;a.origin37='street-'+p.id;a.name36=a.origin37
    a.hand6=null;a.k6=0;walk(a)
    return a
@@ -9443,7 +9496,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
 // packs/people.js 의 빈 Life20 자리에 들어가고, 주차장 차가 쓰는 adapter·garage 는 그대로 둔다.
 ;(function(G,T){
  // 주차장처럼 움직임을 밖에서 계산하는 곳이 몸 그림만 빌려 쓰는 문(packs/cars26.js)
- G.People6Kit={nav38:buildNav,dress,updateMotion,shift6,staffBatch,personBatch,createProps6,carry6,rng32,reachKit,setup(linear,ground){LINEAR6=linear;GROUND6=ground}}
+ G.People6Kit={nav38:buildNav,dress,actor46,updateMotion,shift6,staffBatch,personBatch,createProps6,carry6,rng32,reachKit,setup(linear,ground){LINEAR6=linear;GROUND6=ground}}
  const life=G.Life20,flags=new URLSearchParams(location.search)
  if(!life||life.engine6||flags.get('people')!=='1')return
  const rooms=new Map(),CAP=CAP6

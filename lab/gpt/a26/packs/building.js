@@ -7766,12 +7766,13 @@ window.Showroom199=(function(T){
       lettering(fascia,'B13 · rear','LAMBORGHINI',299.73,2.636,-47.84,.246,4.42,PI,'#EACD8D')
     }
     // Backlit relief mounted on the lounge wall, with a blackened bronze reveal.
-    B(300,1.77,-40.19,5.14,3.534,.083,'#151719',0,.296,.585,3)
-    for(const x of [297.42,302.58]){
+    // 1층 보기에서는 1층 묶음(1910-reveal)이 같은 자리에 벽 높이에 맞춰 그림 → 여기 것은 밖 보기만(두 번 겹쳐 벽 윗선이 톱니로 깨졌음, 12/27)
+    if(outside)B(300,1.77,-40.19,5.14,3.534,.083,'#151719',0,.296,.585,3)
+    if(outside)for(const x of [297.42,302.58]){
       B(x,1.78,-40.219,.045,3.483,.07,'#9C784B',0,.32,.6)
       B(x+(x>300?-.039:.039),1.78,-40.257,.016,3.441,.009,'#FFDC95',0,.32,.3,1)
     }
-    for(const y of [.16,3.43])B(300,y,-40.242,5.026,.02,.04,'#AB9060',0,.32,.64)
+    if(outside)for(const y of [.16,3.43])B(300,y,-40.242,5.026,.02,.04,'#AB9060',0,.32,.64)
     relief(root,[[300,1.74,-40.253,PI,1.95]],'reception wall',badges,dark)
     // Gold reveals sit on the room side of the two 1.25 m sliding pockets.
     // The gap between the fixed jambs remains 5 m even with the plinths lit.
