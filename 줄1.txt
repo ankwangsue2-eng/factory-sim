@@ -1,0 +1,17 @@
+   여는 동안 맞닿은 면 떼기(FLUSH26) [상자, 옮긴 면, ms] null
+1F a26pre {'초': 14.4, '열림': True, '세모': 7998108, '상태줄': {'tri': 7158565, 'calls': 1022}, '사람': 221, '오류': []}
+    3045733 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    2785706 163 AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]
+    561992 1 cars26.still [cars26]
+    398112 3 AN’S • 손에 든 것 [ShaderMaterial]
+    138334 1 AN’S 1F · v2.1 > 옷장 35 · 1F [MeshBasicMaterial]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    111532 1 AN’S 1F · v2.1 > v2.1 · merchandise [ShaderMaterial]
+    78571 1 AN’S 1F · v2.1 > v2.1 · fittings [ShaderMaterial]
+    66966 1 AN’S · exterior > vc [MeshLambertMaterial]
+    47049 1 1F · B13 B14 > B13 · Urus > Bodywork [opaqueBatch]
+    46453 1 1F · B13 B14 > B13 · Aventador SVJ > Bodywork [opaqueBatch]
+    46350 1 1F · B13 B14 > B13 · Centenario > Bodywork [opaqueBatch]
+    46005 1 1F · B13 B14 > B13 · Huracán EVO > Bodywork [opaqueBatch]
+    45642 1 B13 · Ø6m rotating platform > B13 · Revuelto > Lamborghini Revuelto / 0 / b [ShaderMaterial]
+   진열 [] []
