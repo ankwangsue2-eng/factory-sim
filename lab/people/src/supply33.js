@@ -409,9 +409,25 @@ function work(key,t,opt={}){
 // One reusable instance buffer per shape, three draw calls even for a bank of stations.
 function view(T,scene){
  let pools={},root=new T.Group;scene.add(root)
+ // 원기둥 16각의 점은 그대로 두고 차례만 네 벌(16각 64·8각 32·4각 16·세모기둥 6). 이 벌 모두에서 가장 굵은 것의 오차가 반 점 아래일 때만 고름.
+ // 가는 획(반지름 6 mm 까지: '품절' 표 글씨)은 따로 모아 굵은 바퀴에 끌려가지 않게 함. 끄기 &fine45=0
+ const cut=[[0,192,0],[192,96,.0762],[288,48,.293],[336,18,1]]
+ function tube45(){
+  const g=new T.CylinderGeometry(1,1,1,16),side=(a,b)=>[a,a+17,b,a+17,b+17,b],ix=Array.from(g.index.array)
+  for(const step of [2,4]){for(let i=0;i<16;i+=step)ix.push(...side(i,i+step))
+   for(let i=0;i<16;i+=step)ix.push(50+i,50+i+step,34+i,83+i+step,83+i,67+i)}
+  for(const [a,b] of [[0,5],[5,11],[11,16]])ix.push(...side(a,b))
+  g.setIndex(ix);g.clearGroups();g.setDrawRange(0,192);return g
+ }
+ function fit45(renderer,scene,camera){
+  let k=0;const px=camera.isOrthographicCamera&&G.Fine45?.on&&G.innerHeight?Math.abs(camera.projectionMatrix.elements[5])*.5*G.innerHeight*Math.max(G.devicePixelRatio||1,renderer.getPixelRatio()):0
+  if(px)while(k<3&&cut[k+1][2]*this.r45*px<.5)k++
+  this.geometry.setDrawRange(cut[k][0],cut[k][1])
+ }
  const O=new T.Object3D,up=new T.Vector3(0,1,0),v=new T.Vector3,A=new T.Matrix4,B=new T.Matrix4,col=new T.Color
  function pool(k,n=128){
-  const old=pools[k],m=new T.InstancedMesh(old?.geometry||(k==='tube'?new T.CylinderGeometry(1,1,1,16):k==='ball'?new T.SphereGeometry(1,16,10):new T.BoxGeometry),old?.material||new T.MeshStandardMaterial({roughness:.64}),n)
+  const old=pools[k],m=new T.InstancedMesh(old?.geometry||(k==='tube'||k==='line'?tube45():k==='ball'?new T.SphereGeometry(1,16,10):new T.BoxGeometry),old?.material||new T.MeshStandardMaterial({roughness:.64}),n)
+  m.name='현장 소품 '+k;m.r45=old?.r45||0;if(k==='tube'||k==='line')m.onBeforeRender=fit45
   m.frustumCulled=false;m.count=0;m.instanceMatrix.setUsage(T.DynamicDrawUsage)
   if(old){for(let i=0;i<old.count;i++){old.getMatrixAt(i,B);old.getColorAt(i,col);m.setMatrixAt(i,B);m.setColorAt(i,col)}m.count=old.count;root.remove(old);old.dispose?.()}
   root.add(m);pools[k]=m;return m
@@ -419,14 +435,16 @@ function view(T,scene){
  function add(parts,pos=[0,0,0],yaw=0,pitch=0){
   A.makeRotationFromEuler(new T.Euler(pitch,yaw,0,'YXZ'));A.setPosition(...pos)
   for(let a of parts){
-   let m=pools[a.type]||pool(a.type);if(m.count>=m.instanceMatrix.count)m=pool(a.type,m.count*2)
+   const thick=a.type==='tube'?max(a.s[0],a.s[2]):0,type=a.type==='tube'&&thick<=.006?'line':a.type
+   let m=pools[type]||pool(type);if(m.count>=m.instanceMatrix.count)m=pool(type,m.count*2)
+   if(thick>m.r45)m.r45=thick
    O.position.set(...a.p);O.scale.set(...a.s)
    if(a.ends){let [x,y]=a.ends;O.quaternion.setFromUnitVectors(up,v.set(y[0]-x[0],y[1]-x[1],y[2]-x[2]).normalize())}
    else O.rotation.set(...a.rot,'YXZ')
    O.updateMatrix();B.multiplyMatrices(A,O.matrix);m.setMatrixAt(m.count,B);m.setColorAt(m.count++,col.set(a.c))
   }
  }
- const start=()=>{for(let m of Object.values(pools))m.count=0}
+ const start=()=>{for(let m of Object.values(pools))m.count=m.r45=0}
  const end=()=>{for(let m of Object.values(pools)){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
  function render(api,f,hooks={}){
   start();let b=api.frame(f),floor=routes.floors[f]?.ground||0

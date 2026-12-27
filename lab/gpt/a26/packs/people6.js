@@ -6804,14 +6804,14 @@ function chairView9(T,root,f,seats,{ground=0,scene,redraw=()=>{},skip=null}={}){
  const E=new Map(),tops=new Map(),was=new Map();let next=0,changed=false
  const shown=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true}
  // 한 그림 덩어리에서 의자에 드는 점을 한 번만 찾음
- function first(o){const g=o.geometry,p=g.attributes.position,W=o.matrixWorld,e=W.elements,q={o,g,p,mesh:null,ver:-1,tris:new Map(),span:new Map(),zero:false};E.set(o,q)
+ function first(o){const g=o.geometry.userData.whole45||o.geometry/* 반 점 벌(Mesh45)로 잠깐 바뀐 동안에도 온 모양에서 떼어 냄 */,p=g.attributes.position,W=o.matrixWorld,e=W.elements,q={o,g,p,mesh:null,ver:-1,tris:new Map(),span:new Map(),zero:false};E.set(o,q)
   if(o.isInstancedMesh){q.inst=true;q.kept=new Map();g.boundingBox||g.computeBoundingBox();return q}
   if(o.isSkinnedMesh||abs(e[1])+abs(e[4])+abs(e[6])+abs(e[9])>1e-4)return q
   const n=p.count,own=new Int16Array(n).fill(-1);let any=false
   for(let i=0;i<n;i++){v.fromBufferAttribute(p,i).applyMatrix4(W);const j=wide(v.x,v.y-ground,v.z);if(j>=0){own[i]=j;any=true}}
   if(any){q.own=own;q.at=[e[12],e[14]];q.sy=e[5];q.ty=e[13];q.wait=new Set(ids.filter(j=>own.includes(j)))}return q}
  // 번호 목록에 담긴 의자를 거둠. 거둔 의자의 점은 원래 그림에서 한 점으로 모아 안 보이게 함
- function harvest(q){const {o,p,own}=q,g=o.geometry,I=g.index,m=I?I.count:p.count,D=g.drawRange,end=min(m,D.start+(D.count===Infinity?m:D.count)),groups=Array.isArray(o.material)?g.groups:[{start:0,count:m,materialIndex:-1}],got=new Map(),cand=[]
+ function harvest(q){const {o,p,own}=q,g=o.geometry.userData.whole45||o.geometry,I=g.index,m=I?I.count:p.count,D=g.drawRange,end=min(m,D.start+(D.count===Infinity?m:D.count)),groups=Array.isArray(o.material)?g.groups:[{start:0,count:m,materialIndex:-1}],got=new Map(),cand=[]
   for(const G of groups)for(let k=max(G.start,D.start),K=min(end,G.start+G.count);k+2<K;k+=3){const a=I?I.array[k]:k;if(own[a]<0&&own[I?I.array[k+1]:k+1]<0&&own[I?I.array[k+2]:k+2]<0)continue;const b=I?I.array[k+1]:k+1,c=I?I.array[k+2]:k+2;if(a===b&&b===c)continue;cand.push(a,b,c,G.materialIndex)}
   const key=new Map(),up=[],bad=[],B6=[],id=i=>{const k=round(p.getX(i)*5e3)+','+round(p.getY(i)*5e3)+','+round(p.getZ(i)*5e3);let n=key.get(k);if(n===undefined){key.set(k,n=up.length);up.push(n);const x=p.getX(i)+q.at[0],y=p.getY(i)*q.sy+q.ty-ground,z=p.getZ(i)+q.at[1];bad.push(own[i]);B6.push([x,y,z,x,y,z])}return n},root9=n=>{while(up[n]!==n)n=up[n]=up[up[n]];return n}
   const join=(a,b)=>{a=root9(a);b=root9(b);if(a===b)return;up[b]=a;if(bad[a]!==bad[b])bad[a]=-1;const A=B6[a],C=B6[b];for(let t=0;t<3;t++){A[t]=min(A[t],C[t]);A[t+3]=max(A[t+3],C[t+3])}}
@@ -6846,7 +6846,7 @@ function chairView9(T,root,f,seats,{ground=0,scene,redraw=()=>{},skip=null}={}){
    const mesh=new T.InstancedMesh(G,o.material,L.length);mesh.name='의자 '+o.name;mesh.frustumCulled=false;mesh.renderOrder=o.renderOrder;L.forEach((k,i)=>{mesh.setMatrixAt(i,k.m);if(k.c)mesh.setColorAt(i,new T.Color(...k.c))});group.add(mesh);q.parts=[{mesh,inst:L}];was.clear();changed=true}}
  // 배경을 그리기 바로 전: 새로 담긴 것만 봄
  function scan(){const t=performance.now();root.traverse(o=>{if(!o.isMesh||!o.geometry?.attributes?.position)return;let q=E.get(o)
-   if(!q){if(!shown(o))return;q=first(o)}const G=o.geometry;if(q.g!==G&&(q.inst||G.attributes.position!==q.p))return
+   if(!q){if(!shown(o))return;q=first(o)}const G=o.geometry.userData.whole45||o.geometry;if(q.g!==G&&(q.inst||G.attributes.position!==q.p))return
    if(q.inst){const n=o.instanceMatrix.version+o.count*1e7;if(n===q.ver||!shown(o))return;pick(q);q.ver=o.instanceMatrix.version+o.count*1e7;return}
    if(!q.own||!q.wait.size)return;const n=(G.index?.version||0)+(G.drawRange.count===Infinity?0:G.drawRange.count)*1e5+G.id*1e13;if(n===q.ver||!shown(o))return;q.ver=n;harvest(q)})
   stats.scans++;stats.ms=max(stats.ms,performance.now()-t)}
