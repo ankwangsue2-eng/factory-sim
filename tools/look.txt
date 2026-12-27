@@ -1,2 +1,2 @@
-python3 tools/ray_down.py 12F 11F 10F 9F
-python3 tools/esc_look.py 12F 11F 10F 9F
+python3 tools/ray_down.py 12F 11F
+python3 tools/ray_down.py 10F 9F
