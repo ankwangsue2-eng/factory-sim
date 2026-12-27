@@ -5284,7 +5284,7 @@ for(const f_ of FRTQ)f_();MK('코어');
   {const ix=xa,iz=lz0+13.7;
    for(const [a,b] of [[lz0+1.37,iz-.92],[iz+.92,lz1-1.37]]/* 깔개를 둥근 화단 밑까지(앞뒤 22 cm 끊겨 보이던 것, 12/25) */){
      for(const s of [-1,1])flat(A.glow,xa+.98*s-.010,a,xa+.98*s+.010,b,.011,PAL.warm19);
-     weave19(xa-.97,a,xa+.97,b,.011,PAL.runner19)
+     weave19(xa-.97,a,xa+.97,b,.011,'#8A7E6E'/* 새까만 긴 띠로 보이던 깔개 → 둘레 러그보다 조금 밝은 갈색(12/27) */)
    }
    cyl(ix,iz,1.354,.068,.032,PAL.warm19,{acc:A.glow,blk:false,seg:16});
 

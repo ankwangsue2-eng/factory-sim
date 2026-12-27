@@ -1,6 +1,6 @@
 ;(function(G){
 const A=G.Audit36;if(!A?.on)return
-const layers=new WeakMap()
+const layers=new WeakMap();let now36=null
 A.detail=(T,scene,list,M,time,ground,ROW)=>{
  if(!M)return
  let q=layers.get(scene)
@@ -13,6 +13,7 @@ A.detail=(T,scene,list,M,time,ground,ROW)=>{
  const {mesh,ob,color}=q;mesh.count=0
  function part(x,y,z,w,h,d,yaw,c,tilt=0){
   if(mesh.count===96||!Number.isFinite(x+y+z))return
+  if(!(Math.min(w,h,d)<.45&&Math.max(w,h,d)<1.6)){G.Big6?.log('덧그린 상자/'+c.toString(16),[w,h,d],[x,y,z],now36);return}
   ob.position.set(x,y,z);ob.scale.set(w,h,d);ob.rotation.set(0,yaw,tilt,'YXZ');ob.updateMatrix()
   mesh.setMatrixAt(mesh.count,ob.matrix);mesh.setColorAt(mesh.count++,color.setHex(c))
  }
@@ -26,6 +27,7 @@ A.detail=(T,scene,list,M,time,ground,ROW)=>{
    mesh.setMatrixAt(mesh.count,ob.matrix);mesh.setColorAt(mesh.count++,color.setHex(c))
  }
  for(const [j,a] of list.entries()){
+  now36=a
   const w=j*ROW+11*12,x=M[w+3],y=M[w+7],z=M[w+11],b=a.ra,s=Math.sin(b),c=Math.cos(b)
   if(a.state==='clean'&&!G.Audit38B||a.state==='inspect36'&&a.duty36==='mop'){
     const X=x+M[w+1]*.076,Z=z+M[w+9]*.076,Y=y+M[w+5]*.076

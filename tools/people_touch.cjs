@@ -9,6 +9,7 @@ const {reachKit,gripOf}=require(path.join(SRC,'reach.js')),K=reachKit(),{abs,min
 const args=process.argv.slice(2),opt=(k,d)=>{const i=args.indexOf('--'+k);return i<0?d:args[i+1]},FL=args[0],PER=+opt('per',1),EACH=+opt('each',6)
 if(require.main===module&&!/^(all|B1|1F|2F|3F|4F|5F|6F|10F)$/.test(FL||'')){console.log('쓰기: node tools/people_touch.cjs <all|B1|1F|2F|3F|4F|5F|6F|10F> [--out 폴더]');process.exit(2)}
 const OUT=opt('out','/home/claude/k6/r26/H'),read=f=>fs.readFileSync(path.join(A26,'packs',f+'.js'),'utf8'),r3=v=>round(v*1000)/1000
+const shop26=F=>read('shops26').replace(/const DATA=.*/,m=>{const w={};new Function('window',read('shops26'))(w);return JSON.stringify(w.Shops26.data[F])})/* 다른 층 진열이 바뀌어도 이 층 표시는 그대로 */
 const T0=Date.now()
 // ───────────── 1. 화면 없는 브라우저 흉내
 function sandbox(){
@@ -20,7 +21,7 @@ function sandbox(){
  const el=()=>{const c=px();return {getContext:()=>c,width:0,height:0,style:{},addEventListener(){},removeEventListener(){},remove(){}}};e.document={head:{append(){},appendChild(){},querySelector(){return null}},body:{append(){}},querySelector(){return null},createElement:el,createElementNS:el,fonts:{load:async()=>{}},addEventListener(){}}
  e.Image=class{constructor(){this.width=this.naturalWidth=640;this.height=this.naturalHeight=180}set src(v){this.s=v;setTimeout(()=>this.onload?.(),0)}get src(){return this.s}async decode(){}}
  e.R={domElement:{addEventListener(){},removeEventListener(){},height:1688,width:780},capabilities:{getMaxAnisotropy:()=>4}}
- vm.createContext(e);vm.runInContext('var module,exports,define;'+fs.readFileSync(path.join(A26,'B5/src/three.js'),'utf8'),e)
+ e.URLSearchParams=URLSearchParams;vm.createContext(e);vm.runInContext('var module,exports,define;'+fs.readFileSync(path.join(A26,'B5/src/three.js'),'utf8'),e)
  const pz=read('plaza');vm.runInContext(read('glass26'),e);vm.runInContext(pz.slice(pz.indexOf('function lifts18('),pz.indexOf('window.Show18=(()=>{')),e)
  vm.runInContext(fs.readFileSync(path.join(A26,'src/stair1910.js'),'utf8'),e);(e.Stair1910||={}).rails=()=>{}
  return e
@@ -39,7 +40,7 @@ function solids(parts){// 집기 자체의 세모(유리는 따로 표시, 그�
 const planBox=v=>{const [x,y,X,Y,w,d]=v.basis;return {x:260+x,z:18-y,a:atan2(X,-Y),w,d}}
 async function market(){
  const e=sandbox(),s=patch(read('market'),[
-  HOOK,BOX,['const api={market26,','const api={'+RAW+'market26,'],
+  HOOK,BOX,['market26,food26,foods26,menus26b,',RAW+'market26,food26,foods26,menus26b,'],
   ['     const idx=i+k*n*m+l*n,ri=','     ITEM26={row:l,layer:k};const idx=i+k*n*m+l*n,ri='],
   ['    const generic=(x,dep,cy,D,L,tilt)=>{\n     put(fine,2,x,dep,cy,D,D,L,c,5,sc,0,tilt,o);\n     row.exposed++\n    };','    const generic=(x,dep,cy,D,L,tilt)=>{\n     ITEM26={row:0,layer:0,lie:tilt};put(fine,2,x,dep,cy,D,D,L,c,5,sc,0,tilt,o);\n     ITEM26=null;row.exposed++\n    };'],
   ['   for(const a of [fine,extras,deco,deck])pack(a);row.far=row.skin=null;\n   row.near=heightCost(row)\n  }\n  function heightCost','   ITEM26=null;for(const a of [fine,extras,deco,deck])pack(a);row.far=row.skin=null;\n   row.near=heightCost(row)\n  }\n  function heightCost'],
@@ -250,7 +251,7 @@ async function tenth(){// 10층: 문구(ARTBOX, 낱개 = 조각 여러 개의 �
 // ───────────── 3. 사람 층 자료(걷는 격자): 다른 사람이 쓰는 floors/*.json 은 안 건드리고, 없으면 임시 폴더에서 뽑음
 function people(){
  let f=path.join(ROOT,'lab/people/floors',FL+'.json')
- const pack=FL==='B1'?'market':'floor-'+FL,now=require('crypto').createHash('sha1').update(read(pack)+(/^[2-6]F$/.test(FL)?read('shops26')+read('escalator26')+read('commons'):'')).digest('hex').slice(0,12)
+ const pack=FL==='B1'?'market':'floor-'+FL,now=require('crypto').createHash('sha1').update(read(pack)+(/^[2-6]F$/.test(FL)?shop26(FL)+read('escalator26')+read('commons'):'')).digest('hex').slice(0,12)
  if(!fs.existsSync(f)||JSON.parse(fs.readFileSync(f)).hash!==now){// 층 배치가 바뀌었으면 걷는 격자도 새로
   const t=fs.mkdtempSync(path.join(os.tmpdir(),'touch_'));fs.mkdirSync(path.join(t,'tools'));fs.mkdirSync(path.join(t,'lab/people/floors'),{recursive:true});fs.mkdirSync(path.join(t,'lab/gpt'),{recursive:true})
   for(const n of fs.readdirSync(path.join(ROOT,'tools')))if(!/^people_floor/.test(n))fs.symlinkSync(path.join(ROOT,'tools',n),path.join(t,'tools',n));fs.copyFileSync(path.join(ROOT,'tools/people_floor.cjs'),path.join(t,'tools/people_floor.cjs'))

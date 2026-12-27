@@ -4306,7 +4306,7 @@ window.ANS_CLOSE195=(()=>{
  // 겉에서 보이는 실내 모형이 중정 곡면 벽을 뚫고 하얀 조각·갈색 판으로 비치던 것(모형 벽은 곧은 선, 진짜 벽은 곡선):
  // 중정 안쪽 곡선보다 앞으로 나온 화소는 안 그림. 곡선 = x 20.5~59.5 의 y, 512칸 표.
  // 같은 표의 둘째 칸 = 지붕 바깥 테 높이(y −12~78). 비스듬한 지붕 위로 나온 천장·벽 조각도 안 그림(남쪽 다리 11층 끝, 앞쪽 7층).
- var courtLine
+ var courtLine,open26={value:new T.Vector4(99,0,0,0)},OPEN26=[[[8,49,17,60.5],[0,0,.68181818,1]],[[65.4,51.4,69.6,58.1],[.68181818,.41739130,1,1]]]
  behindCourt.done=new WeakSet()
  function behindCourt(m){
   if(behindCourt.done.has(m))return m // 여러 메시가 같이 쓰는 재질은 한 번만
@@ -4332,14 +4332,16 @@ window.ANS_CLOSE195=(()=>{
   }
   const before=m.onBeforeCompile,key=m.customProgramCacheKey
   m.onBeforeCompile=function(s,r){
-   before.call(this,s,r);s.uniforms.courtLine=courtLine
+   before.call(this,s,r);s.uniforms.courtLine=courtLine;s.uniforms.open26=open26
    s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vCourt;').replace('#include <project_vertex>',`#include <project_vertex>
    vec4 court4=vec4(transformed,1.);
    #ifdef USE_INSTANCING
    court4=instanceMatrix*court4;
    #endif
    court4=modelMatrix*court4;vCourt=vec3(court4.x-260.,18.-court4.z,court4.y);`)
-   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCourt;uniform highp sampler2D courtLine;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+   s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCourt;uniform highp sampler2D courtLine;uniform vec4 open26;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
+   if(vCourt.z>open26.x&&vCourt.z<51.4&&(${OPEN26.map(([[a,b,c,d]])=>`vCourt.x>${a.toFixed(2)}&&vCourt.x<${c.toFixed(2)}&&vCourt.y>${b.toFixed(2)}&&vCourt.y<${(d+.35).toFixed(2)}`)/* 북쪽 벽 두께까지: 실내 모형의 민 벽이 문짝(3 cm 들어간 자리) 앞을 막았음 */.join('||')}))discard; // 12층 통 공간 아래 11층(ceil12)
+   if(open26.y>0.&&vCourt.z>33.9&&vCourt.z<34.68&&distance(vCourt.xy,vec2(40.,69.65))<4.7)discard; // 9층 이상 보기: 8층 하늘 마당 둥근 구멍 밑을 7층 천장판이 회색 타원으로 막던 것(12/27)
    if(vCourt.x>20.6&&vCourt.x<59.4&&vCourt.y>56.&&vCourt.y<62.1){
     float cx=(vCourt.x-20.5)/39.*511.,ci=floor(cx);
     if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,cx-ci)+.03)discard;
@@ -4384,7 +4386,7 @@ window.ANS_CLOSE195=(()=>{
    const {floors,art,glass,side}=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,buf.byteLength-n,n)))
    let o=i+F*3*(V<65536?2:4)+3&~3
    if(side){ // 방향 표(45도 8칸): 지금 보는 쪽에서 한 번도 안 보인 세모는 안 그림. 칸이 바뀔 때만 번호를 다시 담음
-    const see=new Uint8Array(buf,o,F),all=cut.idx,part=new Uint32Array(all.length);let now=-1;o=o+F+3&~3
+    const see=new Uint8Array(buf,o,F),all=mesh.userData.all27=cut.idx,part=new Uint32Array(all.length);let now=-1;o=o+F+3&~3
     g.setIndex(new T.BufferAttribute(part,1))
     mesh.userData.side=()=>{
      const q=(Math.round(angle/(Math.PI/4))%8+8)%8;if(q===now)return
@@ -4522,6 +4524,35 @@ window.ANS_CLOSE195=(()=>{
   p2.set(pos);p2.set(P,pos.length);c2.set(col);c2.set(C,col.length)
   return {pos:p2,col:c2,idx:new Uint32Array(keep)}
  }
+ // 2·3층을 볼 때 1층은 두 벌이었음: 뚫린 곳으로 내려다보는 진짜 로비(floor-1F.js Lobby26)와 정문 유리 뒤 안 모형. 같은 자리·같은 깊이라 서로 뚫고 나와
+ // 영화관 포스터 줄이 흐릿한 검은 얼룩 판으로 보였음(장부 35) → 로비가 있는 네모만 안 모형에서 오려 냄. 네모 밖(정문 방풍실·양옆)은 그대로. 검사 tools/lobby_twice_check.cjs
+ /*@apart27*/
+ function apart27(pos,list,idx,rects){ // list = 꼭짓점마다 딸린 값 [배열, 개수]. 네모(도면 x·y, y = -z) 안에 든 부분을 잘라 버림
+  const W=3+list.reduce((n,[,k])=>n+k,0),at=k=>{const v=[pos[k*3],pos[k*3+1],pos[k*3+2]];for(const [a,n]of list)for(let j=0;j<n;j++)v.push(a[k*n+j]);return v},out=[]
+  const split=(P,f)=>{const a=[],b=[];for(let i=0;i<P.length;i++){const u=P[i],v=P[(i+1)%P.length],A=f(u),B=f(v);(A<0?a:b).push(u);if((A<0)!==(B<0)&&A!==B){const m=u.map((q,k)=>q+(v[k]-q)*A/(A-B));a.push(m);b.push(m)}}return [a,b]}
+  for(let i=0;i<idx.length;i+=3){
+   let polys=[[at(idx[i]),at(idx[i+1]),at(idx[i+2])]]
+   for(const [x,y,X,Y]of rects){const next=[];for(let P of polys){for(const f of [p=>p[0]-x,p=>X-p[0],p=>-p[2]-y,p=>Y+p[2]]){const [o,n]=split(P,f);if(o.length>2)next.push(o);P=n;if(P.length<3)break}}polys=next}
+   for(const P of polys)for(let k=1;k+1<P.length;k++)out.push(P[0],P[k],P[k+1])
+  }
+  let o=3;return {pos:Float32Array.from({length:out.length*3},(_,i)=>out[i/3|0][i%3]),list:list.map(([a,n])=>{const from=o;o+=n;return a.constructor.from({length:out.length*n},(_,i)=>out[i/n|0][from+i%n])}),W}
+ }
+ /*@apart27 끝*/
+ function lobbyOnce(L,on){
+  const R=window.Lobby26?.rects;if(!R)on=false
+  L.grp.traverse(o=>{
+   const g=o.geometry;if(!o.isMesh||o.isInstancedMesh||!g?.attributes.position)return
+   if(on){
+    if(o.userData.part27===g)return
+    if(o.userData.whole27!==g){o.userData.part27?.dispose()
+     const names=Object.keys(g.attributes).filter(k=>k!=='position'),ix=o.userData.all27||g.index?.array||Array.from({length:g.attributes.position.count},(_,i)=>i)
+     const q=apart27(g.attributes.position.array,names.map(k=>[g.attributes[k].array,g.attributes[k].itemSize]),ix,R.map(([x,y,X,Y])=>[x-.03,y-.03,X+.03,Y+.03])),n=new T.BufferGeometry()
+     n.setAttribute('position',new T.BufferAttribute(q.pos,3));names.forEach((k,i)=>n.setAttribute(k,new T.BufferAttribute(q.list[i],g.attributes[k].itemSize,g.attributes[k].normalized)));n.computeBoundingSphere()
+     o.userData.whole27=g;o.userData.part27=n}
+    o.geometry=o.userData.part27
+   }else if(o.userData.part27===g)o.geometry=o.userData.whole27
+  })
+ }
  // 가까운 층 = 전부 든 모형. 받은 뒤에는 어느 배율에서도 그대로, 멀리용은 숨김.
  function nearModel(L){
   if(window.ANS_HIGH35||L.near||!L.real||L.real==='loading')return
@@ -4548,16 +4579,43 @@ window.ANS_CLOSE195=(()=>{
   return own.size?own:null
  }
  const wake26=()=>{if(typeof dirty!=='undefined')dirty=true;if(lower)window.B5?.pose?.(readPose())} // 층 보기는 그려 둔 그림을 다시 쓰므로, 모형이 늦게 오면 한 번 깨움
- // 12층 통 공간(미디어아트관·큰 전시실): 바로 밑 11층 천장판이 구멍을 하얗게 막고 있었음(광수 12/27 15:44) → 12층을 볼 때만 구멍 뚫린 천장으로 바꿈
+ // 12층 통 공간(미디어아트관·큰 전시실): 12층을 볼 때만 바로 밑 11층 실내 모형의 그 자리를 비우고(천장판·떠 있는 천장등·하얗게 구운 바닥, behindCourt 의 open26)
+ // 11층을 직접 볼 때와 같은 색으로 뽑아 둔 속(packs/inside-11F-open, tools/void26.py)을 넣음(광수 12/27 15:44 '그냥 하얗고'). 오기 전에는 천장만 비움
  function ceil12(below){
-  const L=levels.get('11F'),V=window.sectionFloors12?.[11]?.voids,on=!!below&&activeKey==='12F'
-  if(!L?.cover)return
-  const lid=L.lid12??=L.grp.children.find(o=>o.material===L.cover);if(!lid)return
-  if(on&&V?.length&&!L.open12){
-   const g=lid.geometry.clone();lifts18.cut(T,g,V.map(([p])=>{const x=p.map(q=>q[0]),y=p.map(q=>q[1]);return [Math.min(...x),-Math.max(...y),Math.max(...x),-Math.min(...y)]}))
-   g.computeBoundingSphere();L.open12=new T.Mesh(g,L.cover);L.open12.name='11층 천장(통 공간 뚫림)';L.grp.add(L.open12)
+  const L=levels.get('11F'),on=!!below&&activeKey==='12F';open26.value.x=on?(L?.open12?.isGroup?46.9:50.2):99;open26.value.y=below&&parseInt(activeKey)>8?1:0
+  if(!L||!on&&!L.open12)return
+  if(!L.open12){
+   L.open12='loading'
+   Promise.all([fetch('packs/inside-11F-open.bin?v='+packV26('inside-11F-open.bin')).then(r=>{if(!r.ok)throw Error('11F-open');return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}),insideFloor('11F-open')]).then(([b,tex])=>{
+    const [id,V,F]=new Uint32Array(b,0,3);if(id!==0x36324e4f)throw Error('형식 11F-open')
+    const c=12+(V*6+3&~3),g=new T.BufferGeometry(),G=new T.Group(),own=[],mat=o=>{const m=insideMat(o);insideMats.pop();own.push(m);return m}
+    g.setAttribute('position',new T.BufferAttribute(Float32Array.from(new Int16Array(b,12,V*3),v=>v/300),3));g.setAttribute('color',new T.BufferAttribute(new Uint8Array(b,c,V*3),3,true));g.setIndex(new T.BufferAttribute(new Uint32Array(b,c+(V*3+3&~3),F*3),1));g.computeBoundingSphere()
+    const o=new T.Mesh(g,mat({vertexColors:true}));o.material.defines={INSIDE26:0};o.name='11층 속(12층 통 공간 아래)';G.add(o)
+    const f=mat({map:tex});for(const [[x0,y0,x1,y1],uv]of OPEN26)G.add(layFloor({h:0,poly:[[[x0,y0],[x1,y0],[x1,y1],[x0,y1]]],rect:[x0,y0,x1,y1],uv},f,L.h))
+    insideMats.push({color:{setRGB:(r,g,b)=>{for(const m of own)m.color.setRGB(r/TINT26[0][0],g/TINT26[0][1],b/TINT26[0][2])}}})
+    L.grp.add(G);L.open12=G;sync();wake26()
+   }).catch(e=>{console.warn('11층 속 없음',e);L.open12='none'})
   }
-  if(L.open12){L.open12.visible=on;lid.visible=!on}
+  if(L.open12.isGroup){L.open12.visible=on;if(on)clear12()}
+ }
+ // 12층 장면이 스스로 그려 둔 '아래 방'(흰 바닥·벽·의자 벌)은 접음 — 11층 속(open12)과 두 벌이 겹쳐 흰 바닥이 이기고 있었음. 유리 난간은 그대로 둠
+ const cleared12=new WeakSet()
+ function clear12(){
+  const s=window.B5?.C?.scene;if(!s||cleared12.has(s)||B5.C.floor12!==12)return
+  const v=new T.Vector3(),M=new T.Matrix4(),q=new T.Matrix4(),low=levels.get('12F')?.h??JYP_DATA.levels[11],deep=(t=-.35)=>v.y<low+t&&v.y>low-4.4&&OPEN26.some(([[a,b,c,d]])=>v.x>a+259.7&&v.x<c+260.3&&v.z>18-d-.3&&v.z<18-b+.3)
+  let n=0
+  s.traverse(o=>{
+   const g=o.geometry,P=g?.attributes?.position;if(!o.isMesh||!P||!/^(R11 solid|12F · (finish|cabinetry · instances|workshop))$/.test(o.name))return
+   o.updateWorldMatrix(true,false)
+   if(o.isInstancedMesh){let c=0;g.boundingBox||g.computeBoundingBox();const m=g.boundingBox.getCenter(new T.Vector3());for(let k=0;k<o.count;k++){o.getMatrixAt(k,q);v.copy(m).applyMatrix4(M.multiplyMatrices(o.matrixWorld,q));if(deep()){q.elements.fill(0,0,12);o.setMatrixAt(k,q);c++}}if(c){o.instanceMatrix.needsUpdate=true;n+=c}return}
+   const I=g.index,N=I?I.count:P.count,under=new Uint8Array(P.count),keep=new Uint8Array(P.count),at=i=>I?I.getX(i):i
+   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(deep())under[i]=2;else if(deep(.03))under[i]=1/* 바닥까지 통째로 올라온 아래 방 벽의 윗점: 아래 점과 이어진 세모만 뺌(북쪽 민 벽이 갈색 문 앞을 막았음) */}
+   for(let i=0;i<N;i+=3){const a=at(i),b=at(i+1),c=at(i+2);if(!(under[a]&&under[b]&&under[c]&&under[a]+under[b]+under[c]>3))keep[a]=keep[b]=keep[c]=1}
+   let p=-1,c=0;for(let i=0;i<P.count;i++)if(under[i]&&!keep[i]){if(p<0)p=i;P.setXYZ(i,P.getX(p),P.getY(p),P.getZ(p));c++}
+   if(c){P.needsUpdate=true;n+=c}
+  })
+  if(n)cleared12.add(s)
+  ANS_CLOSE195.cleared12=n
  }
  function sync(){
   const below=below26()
@@ -4575,7 +4633,7 @@ window.ANS_CLOSE195=(()=>{
    if(below&&!visible){L.grp.visible=false;continue}
    if(!(L.lobby||L.court||L.staff))L.grp.visible=!below||inView(h)
    if(visible&&!L.real)realStrip(L)
-   if(L.lobby){lobbySync(L);continue}
+   if(L.lobby){lobbySync(L);if(L.grp.visible)lobbyOnce(L,!!below&&/^[23]F$/.test(activeKey));continue}
    if(L.court){ // 중정 안쪽이 보이는 각도에서만(북쪽에서 볼 때는 높은 지붕이 가림)
     const near=L.near&&typeof L.near==='object',c=Math.cos(angle)
     L.grp.visible=inView(h)&&(!!below||pitch>(c>.5?-1:c>-.5?.15:.4))
@@ -5052,6 +5110,7 @@ function floorPacks26(key){/* 층에 들어갈 때 여는 묶음 목록(차례 �
  const equip26=/^(B[1-5]|\d+F)$/.test(key);if(equip26)floorPack.push('facility_up','facility27')/* 방마다 일이 되게 채운 물건 */;if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
  if(PEOPLE26.has(key))floorPack.push('people-body','people-props',...(UPPER26.has(key)?['people-upper']:[]),'people6',...(key==='B1'?['people-food']:[]),'people-'+key,...(!/[?&]family=0(&|$)/.test(location.search)?['people-family','people-herd']:[]),...(/^(B1|[1-6]F)$/.test(key)?['people-touch-'+key]:[]))/* 움직이는 사람: 주소에 ?people=1 일 때만 */
  if(/^B[2345]$/.test(key)&&/[?&](people|cars)=1(&|$)/.test(location.search))floorPack.push('cars26',...(/[?&]people=1(&|$)/.test(location.search)&&!/[?&]carmove=0(&|$)/.test(location.search)?['people-body','people-props','people6']:[]))/* 차 25종: 주소에 ?people=1·?cars=1 일 때만 */
+ if(key==='B1'&&/[?&](people|cars)=1(&|$)/.test(location.search))floorPack.push('cars26','staffcars27')/* 직원 주차장에 세워 둔 차 */
  if(streetOn26&&/^[1-8]F$/.test(key))for(const p of ['people-body','people6','cinema6',...(parseInt(key)>=4?['garden6']:[])])if(!floorPack.includes(p))floorPack.push(p)/* 영화관·가운데 마당 사람: ?people=1 일 때만 */
  if(PEOPLE26.has(key))floorPack.push(...['people-family','wardrobe34','wardrobe34-catalog','wardrobe34-plan','wardrobe34-view','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-collections','crowdperf34'].filter(p=>!floorPack.includes(p)))
  if(PEOPLE26.has(key)&&window.ANS_HIGH35&&new URLSearchParams(location.search).get('faces38')!=='0'&&!floorPack.includes('faces38'))floorPack.push('faces38')

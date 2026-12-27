@@ -1383,12 +1383,12 @@ function buildEntry(C,street=false){
  const bronze='#8c6a43',buff='#cbab74',dark='#6e5233',ash='#392d28',lit=glow('#ffd8a5',1.25)
  const warm=[],night=[],shade=[],pads=[]
  const m=new T.MeshStandardMaterial({color:linear11('#e8c58f'),emissive:linear11('#f2c27e'),emissiveIntensity:.15,roughness:.32})
- const granite='#3c3a38'
+ const granite='#8a8378' /* 정문 앞 돌바닥: 새까만 네모로 보이던 것(12/27) → 따뜻한 회색 돌 */
  box(40,-15.25,-.22,20,6.5,.22,granite)
- box(40,-19.75,-.26,20,2.5,.11,'#343538')
+ box(40,-19.75,-.26,20,2.5,.11,'#6f6a61')
  box(40,-18.48,-.15,20,.18,.153,'#827b72')
- for(let i=-9;i<10;i++)box(40+i,-15.25,.001,.012,6.45,.003,'#242426')
- for(let i=0;i<8;i++)box(40,-12.25-i*.8,.001,19.96,.012,.002,'#252627')
+ for(let i=-9;i<10;i++)box(40+i,-15.25,.001,.012,6.45,.003,'#5f5a52')
+ for(let i=0;i<8;i++)box(40,-12.25-i*.8,.001,19.96,.012,.002,'#5f5a52')
  const L=35,R=45
  if(!clear){
  function slab(x,y,u,v){
@@ -3461,9 +3461,9 @@ function wc13(C,key,hOverride){
   const banks=rooms.filter(r=>r.num===num),zone=retail?(under?'gate':'slice'):key!=='cinema'?'roof':num===3?'high':num===4?'main':'low'
   const H=num===3?7:levelHeight,roof=zone==='roof',up=roof||num===3
   const h=H+(roof?.043:.018),cap=retail?2.82:3
-  const tile199=key==='1F',floor=tile199||movieBanks?'#CFC8BC':retail?'#CFC6B6':up?'#4E4A47':'#8E8A84',grout=tile199||movieBanks?'#BDB5A9':retail?'#B8AE9C':up?'#3E3B38':'#7A7670',
+  const tile199=key==='1F',floor=tile199||movieBanks?'#CFC8BC':retail?'#CFC6B6':up?'#CFC6B6':'#8E8A84',grout=tile199||movieBanks?'#BDB5A9':retail?'#B8AE9C':up?'#B8AE9C':'#7A7670',
         stone=tile199?'#D9D1C3':retail?'#E4DCCD':up?'#E9E4DA':'#CFC6B8',seam=retail?'#B8AE9C':up?'#D6D0C4':'#BDB3A4',
-        doorColor=tile199?'#5B4636':retail?'#E4DCCD':up?'#4A4F57':navy,marble=up?'#EDEAE3':'#EDE6DA'
+        doorColor=tile199?'#5B4636':retail?'#E4DCCD':up?'#E4DCCD':navy,marble=up?'#EDEAE3':'#EDE6DA'
   const footprints=num==='E197'?[east197.room]:num==='S197'?[south197.room]:!revised&&key==='12F'?[[15.55,36.94,18.09,39.48]]:retail?banks.map(r=>r.bounds):annex[num]
   const a17=[71,65.6,73.2,67.8]
   const data={key,num,level:H,bounds:union(!revised&&key==='17F'?[...footprints,a17,[73.2,62.6,75.99,67.8]]:footprints),rooms:banks,
@@ -6194,17 +6194,22 @@ function service12(C,terrace){
     // by the room-specific cafe12 lining. Joints stop at each reveal.
     for(const [x,v,f,L] of [[a-.051,y,'W',d],[mid,s-.001,'S',w+.1],[mid,n+.001,'N',w+.1],...(level===4||level===6?[[(22.5+a-.05)/2,s-.001,'S',a-.05-22.5]]:[])]){
       const {q}=onWall(x,v,h,f);
-      for(let i=0;i<4;i++){
+      // 12/27: 줄눈이 1 cm 라 위층에서 내려다보면 안 보여 탑이 민 판 같았음 → 4 cm·조금 짙게. 남쪽 면은 층 사이 띠(3~4.5 m)까지 같은 켜로 이어 9·11층 보기에서도 보이게
+      for(let i=0;i<(f==='S'&&x===mid?6:4);i++){
         const z=i*.75,cut=f==='W',centre=y-54.2;
         for(const [u,U] of cut?[[-L/2,centre-.97],[centre+.97,L/2]]:[[-L/2,L/2]]){
-          if(i)q((u+U)/2,.001,z,U-u,.01,'#C8BBA3');
-          for(let j=-L/2+(i%2?.75:1.5);j<U-.01;j+=1.5)if(j>u+.01)q(j,.001,z,.01,.75,'#C8BBA3')
+          if(i)q((u+U)/2,.001,z-.02,U-u,.04,'#A99C86');
+          for(let j=-L/2+(i%2?.75:1.5);j<U-.01;j+=1.5)if(j>u+.01)q(j,.001,z,.04,.75,'#A99C86')
         }
       }
     }
     // Sections above level 4 still see the lower tower from the courtyard.
     const lower=!exterior&&C.mode!=='all'&&level>4;
-    if(lower)box(mid,y,17,w+.1,d,h-17,shaftStone);
+    if(lower){box(mid,y,17,w+.1,d,h-17,shaftStone);
+      // 12/27: 5~7층에서 내려다보면 이 탑의 남쪽 면(4층 바닥까지 4.5~13.5 m)이 무늬 없는 민 판으로 보였음 → 위 3 m 와 같은 돌 켜(0.75 m)·세로 줄눈(1.5 m)
+      const {q}=onWall(mid,s-.002,17,'S'),L=w+.1;
+      for(let i=1;i*.75<h-17+.01;i++){const z=i*.75;q(0,.001,z-.02,L,.04,'#A99C86');for(let j=-L/2+(i%2?.75:1.5);j<L/2-.01;j+=1.5)q(j,.001,z-.75,.04,.75,'#A99C86')}
+    }
     if(level===4||lower)box(mid,41,16.4,w+.124,2,.6,'#3A3F44');
     const belt=z=>{
       for(const x of [a-.05,b+.05])box(x,y,z,.018,d,.107,slab);
@@ -6792,7 +6797,7 @@ function terrace195A(C){
   quad([arc(a,2.89,.06),arc(a,4.273,.06),arc(a,4.273,1.17),arc(a,2.89,1.17)],'glass')
  }
  const terraceStone=skyPBR()
- terraceStone.customProgramCacheKey=()=> '8F-north-porcelain-v2'
+ terraceStone.customProgramCacheKey=()=> '8F-north-porcelain-v3'
  terraceStone.onBeforeCompile=sh=>{
   skyFinish(sh)
   sh.fragmentShader=sh.fragmentShader.replace('float roughnessFactor=surfaceSky198.x;', 'float roughnessFactor=mix(mix(surfaceSky198.x,.45,stripSky198),.4,trimSky198);')
@@ -6808,7 +6813,7 @@ function terrace195A(C){
    'float fleck198=fract(sin(dot(floor(q198*110.),vec2(1.38,3.23)))*126.4);'+
    'diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(.693872,.597202,.450786)*(.94+.12*fleck198),stripSky198);'+
    'diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(.262251,.144128,.056128),trimSky198);'+
-   'if(abs(skyUV195.y)<.0005 || abs(skyUV195.y+4.177)<.0005){vec2 line=1.-smoothstep(vec2(0.),width,edge);'+
+   'if(abs(skyUV195.y)<.0005 || abs(skyUV195.y+4.177)<.0005 || abs(skyUV195.y-'+capH.toFixed(4)+')<.004){vec2 line=1.-smoothstep(vec2(0.),width,edge);'+
    'vec2 fine=line*min(vec2(1.),vec2(.0033,.00166)/width);float hash=fract(sin(dot(floor(t),vec2(1.62,4.73)))*178.63);float seed=uv.x*16.+sin(uv.x*23.)*.65+cos(uv.y*4.+uv.x*3.)*.44;float veins=sin(seed)*sin(uv.y*3.1+uv.x*4.6)+.44*cos(seed*1.7-uv.y);'+
    'float terraceShade=1.-.16*step(62.,-skyUV195.z)*(1.-smoothstep(.17,1.35,7.5-abs(skyUV195.x-40.)))-.17*(1.-smoothstep(.0,.45,abs(uv.y-16.)));'+
    'float ix=clamp(floor((skyUV195.x-40.)/4.40+.5),-1.,1.);vec2 d=vec2(skyUV195.x-40.-ix*4.4,uv.y-14.4);'+
@@ -6928,7 +6933,7 @@ function terrace195A(C){
  const bistro=[[26,59.6],[29.5,59.6],[50.5,59.6],[54,59.6]]
  // 12/27: 물 마시는 곳·분리수거함이 휜 유리를 1.2 m 뚫고 나가 있어 남쪽으로 1.3 m, 그 자리의 소화기함은 0.85 m 남쪽으로(양쪽 같이)
  const fire=[[32.75,66],[47.25,66],[22.75,56.65],[57.25,56.65]]
- const lanterns=[[34.34,61.68,0],[45.66,61.68,0],[23.25,58.6,0],[56.75,58.6,0]].concat([[30.4,44.3],[33.1,44.3],[30.4,47.1],[33.1,47.1]].map(p=>[...p,capH]))
+ const lanterns=[[34.34,61.68,0],[45.66,61.68,0],[23.5,58.6,0],[56.5,58.6,0]] /* 분리수거함에서 0.26 m 뗌 */.concat([[30.4,44.3],[33.1,44.3],[30.4,47.1],[33.1,47.1]].map(p=>[...p,capH]))
  const benches=[[36.8,58.21],[43.2,58.21]] // 무대 계단과 사이 1.65 m: 쉼터 두 곳으로 가는 하나뿐인 길이라 0.65 m 북쪽으로(12/27)
  const boards=[[34.6,61.3],[45.4,61.3]]
  // [x, y, 바닥, 줄 방향, 줄 반 길이]
@@ -7226,7 +7231,7 @@ const outdoorLight={value:0}
    'float duo27='+least('plan195',duo)+',lan27='+least('plan195',lanterns.slice(4))+',sofa27='+least('plan195',nook)+';',
    'float entry195=min(distance(plan195,vec2(34.34,61.68)),distance(plan195,vec2(45.66,61.68)));',
    'float b195='+least('plan195',lights)+';',
-   'float flower195=min(distance(plan195,vec2(23.25,58.6)),distance(plan195,vec2(56.75,58.6)));',
+   'float flower195=min(distance(plan195,vec2(23.5,58.6)),distance(plan195,vec2(56.5,58.6)));',
    'vec2 parasol195=vec2(abs(x195-40.),y195-59.6);float lamp195=min(length(parasol195-vec2(14.,0.)),length(parasol195-vec2(10.5,0.)));',
    'float w195=length(plan195-vec2(40.,69.65));',
    'float dark195=min(abs(x195-32.5),abs(x195-47.5));',
@@ -9874,7 +9879,7 @@ function section12(C,level){
      if(hole.length>=3){
       p=[p[0],hole]
       const dark26=new T.ShapeGeometry(new T.Shape(pts(hole)));dark26.rotateX(-a90);dark26.translate(0,h+1.35/* 라운지 쪽 붉은 허리벽이 안으로 비치지 않게 */,0)
-      C.add(new T.Mesh(dark26,C.mtl('#3A3D40')))
+      C.add(new T.Mesh(dark26,C.mtl('#A69A88'))) // 통로 속: 새까만 네모 → 다른 층 승강기 통로 돌색(12/27)
      }
     }
    }
@@ -12867,13 +12872,13 @@ function yard12(C,opts={}){
    vertexColors:true,side:T.DoubleSide,roughness:.82,metalness:0,envMapIntensity:.3,map:atlas
   })
   material.name='노을 언덕 · 석재 / 목재 / 잔디 / 청동'
-  material.customProgramCacheKey=()=> 'roof13-pbr-1'
+  material.customProgramCacheKey=()=> 'roof13-pbr-2'
   material.onBeforeCompile=shader=>{
-   shader.uniforms.yardNight=night;shader.uniforms.yardShow=show;shader.uniforms.yardCut26=globalThis.yardCut26||(globalThis.yardCut26={value:0})
+   shader.uniforms.yardNight=night;shader.uniforms.yardShow=show;shader.uniforms.yardCut26=globalThis.yardCut26||(globalThis.yardCut26={value:0});shader.uniforms.yardDim26=globalThis.yardDim26||(globalThis.yardDim26={value:0})
    const v='varying vec3 planYard;\nvarying vec4 finishY;\n'
    shader.vertexShader=v+'attribute vec4 finishYard;\n'+shader.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\nplanYard=vec3(position.x,-position.z,position.y-17.);finishY=finishYard;')
-   shader.fragmentShader=v+'uniform float yardNight;\nuniform float yardShow;\nuniform float yardCut26;\n'+shader.fragmentShader
+   shader.fragmentShader=v+'uniform float yardNight;\nuniform float yardShow;\nuniform float yardCut26;\nuniform float yardDim26;\n'+shader.fragmentShader
     .replace('#include <map_fragment>','')
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=finishY.x;')
     .replace('#include <metalnessmap_fragment>','float metalnessFactor=finishY.y;')
@@ -12914,7 +12919,7 @@ function yard12(C,opts={}){
   vec2 atlasY=tileY+vec2(.0078125)+fract(coordY)*.484375;
   float grainY=texture2D(map,atlasY).r*2.;
   float kY=yardNight*(1.-.7*yardShow); vec2 dd193=fwidth(pY);
-  if(ch==1.||ch==6.)diffuseColor.rgb*=1.-.3*yardCut26; // 9~17층을 자른 화면: 중정 돌바닥이 햇빛에 하얗게 날아가던 것(데크와 같은 .7)
+  if(ch==1.||ch==6.)diffuseColor.rgb*=1.-.3*yardDim26; // 층을 자른 화면(4층부터 — 12/27 광수: 4·5·6층 보기만 돌바닥이 하얗게 날아가 7층 보기와 색이 달랐음): 데크와 같은 .7
   if(ch>=1.&&ch<=6.&&hY<1.21){
    float contactY=texture2D(map,(pY-vec2(20.,0.))*vec2(6.4,4.5)/256.).g;
    diffuseColor.rgb*=.13+.87*contactY;
@@ -13700,10 +13705,11 @@ function cafe12(C,opts={}){
     const keep=buf
     if(active)buf=getBuffer('roofLid')
     box(40,38.8,2.88,35,2.4,.096,stone)
-    box(40,38.8,2.976,35,2.4,.024,sage,14)
-    box(40,37.608,2.88,35,.018,.12,sage,14)
-    box(40,37.55,2.84,35,.1,.07,sage,14) // J24 차양 앞 끝 작은 홈통(배수설계 3-2)
-    for(let j=-29;j<=29;j++)flat(40+j*.6,38.8,3.001,.02,2.4,'#6A7C5E',14)
+    // 12/27 광수 "초록 두 줄 바닥 없애 통일": 5·6·7층에서 내려다보면 차양 윗면(연두 sage)이 중정을 가로지르는 초록 띠로 보였음 → 건물 바깥 돌과 같은 베이지(돌바닥이 층 보기에서 0.7 로 그려지므로 그 0.7), 줄눈은 옅게
+    box(40,38.8,2.976,35,2.4,.024,'#ACA499',14)
+    box(40,37.608,2.88,35,.018,.12,'#ACA499',14)
+    box(40,37.55,2.84,35,.1,.07,'#ACA499',14) // J24 차양 앞 끝 작은 홈통(배수설계 3-2)
+    for(let j=-29;j<=29;j++)flat(40+j*.6,38.8,3.001,.02,2.4,'#A99E8B',14)
     for(const side of [-1,1])for(let j=0;j<6;j++)face(ring(40+side*(1.5+j*3),38.8,2.878,.06,10),milk,0,1)
     for(const y of [38.2,39.4]){
      const point=j=>[22.5+.5*j,y,2.875-.34*abs(sin(PI*j/10))]
@@ -13939,7 +13945,7 @@ function cafe12(C,opts={}){
     })
     flat(40,58.75,3.597,5.2,.5,c)
     wedge(3.6,c)
-    if(f===7){wedge(3.96,stone);box(24,58.7,3.615,3,6.4,exterior?.052:.345,stone)}
+    if(f===7){wedge(exterior?3.667:3.96,stone);/* 밖에서 볼 때 지붕 판(3.615+0.052)보다 0.29 m 높아 8층 바닥 위로 세모가 솟던 것(12/27) */box(24,58.7,3.615,3,6.4,exterior?.052:.345,stone)}
     buf=keep
    }
   }
@@ -15639,7 +15645,7 @@ function sectionWorld12(C,floor){
   if(floor===17)frontClip29.value=!outdoor&&!result.inside&&!result.lid?front24:-1e4
   C.photoExterior=outdoor;C.scene.visible=!outdoor;cin11.deck.scene.visible=outdoor||floor>7;C.cameraRef=result.referenceKey
   const cutAway=!result.inside&&!result.lid
-  globalThis.yardCut26=globalThis.yardCut26||{value:0};globalThis.yardCut26.value=!outdoor&&floor>=7?1:0;deckTone26(!outdoor&&floor>=8)/* 9~17층에서 내려다볼 때도 8층과 같은 밝기 */
+  globalThis.yardCut26=globalThis.yardCut26||{value:0};globalThis.yardCut26.value=!outdoor&&floor>=7?1:0;(globalThis.yardDim26=globalThis.yardDim26||{value:0}).value=!outdoor&&floor>=4?1:0;deckTone26(!outdoor&&floor>=8)/* 9~17층에서 내려다볼 때도 8층과 같은 밝기 */
   enabled.value=cutAway?1:0
   C.cutHeight=cutAway?height:Infinity
   for(let m of surfaces)switchMat(m,cutAway?cut:null)
@@ -15691,7 +15697,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=true
  }
  function free(){
-  deckTone26(false);if(globalThis.yardCut26)globalThis.yardCut26.value=0
+  deckTone26(false);if(globalThis.yardCut26)globalThis.yardCut26.value=0;if(globalThis.yardDim26)globalThis.yardDim26.value=0
   grid22?.tex.dispose();register1910(true)
   window.ANS_WINDOWS195?.setSection(0)
   span193?.dispose()
