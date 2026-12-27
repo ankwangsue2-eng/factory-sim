@@ -6680,7 +6680,9 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
  const face=(a,w,k=1)=>{const o=arc(w-a.a);a.a+=clamp(o,-TURN6*k,TURN6*k);return abs(arc(w-a.a))}
  // 그 자리로 가면 너무 가까워지는 사람. 가장 가까운 한 사람만 보면, 그 사람에게서 멀어지면서 둘째 사람에게 붙는 걸음을 놓침(16층: 둘이 48 cm 로 굳어 겹침이 쌓이던 것) → 둘레 모두 봄
  function tooNear(a,n,x,z,sitR,upR){const h=n.bin(x,z);for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const L=n.bins[j];if(L)for(const o of L){if(o===a||o.master===a||o.ghost&&!o.cart7&&o.state==='chair')continue
-   const d=hypot(o.x-x,o.y-z);if(d<(o.chair>=0?o.seat9?max(sitR,.5):sitR:upR)&&d<hypot(o.x-a.x,o.y-a.y)-1e-6)return o}}return null}
+   const d=hypot(o.x-x,o.y-z);if(d<(o.chair>=0?o.seat9?max(sitR,.5):sitR:upR)&&d<hypot(o.x-a.x,o.y-a.y)-1e-6)return o
+   // 끝 자리만 보면 같은 걸음에 엇갈리는 도중 0.5 m 안으로 스침(13층 객석) → 지나는 선 전체로도 봄
+   const now=o.stamp===a.stamp,u=a.x-(now?o.px:o.x),v=a.y-(now?o.py:o.y),dx=x-o.x-u,dz=z-o.y-v,t=clamp(-(u*dx+v*dz)/max(1e-9,dx*dx+dz*dz));if(t>0&&!o.ghost&&hypot(u+t*dx,v+t*dz)<min(.4998,hypot(u,v)-1e-6))return o}}return null}
  // 한 걸음 디딤. 남이 앞에 있으면 기다림
  function put(s,x,z,ask=true){const a=s.a,n=s.f.nav;if(ask){if(tooNear(a,n,x,z,.4998,.54)){s.wait+=STEP;stat.wait++;stat.longest=max(stat.longest,s.wait);return false}}s.wait=0;a.x=x;a.y=z;n.insert(a);return true}
  function walk(s,L,last=null){const a=s.a,to=L[s.i];if(!to)return true
@@ -7129,6 +7131,9 @@ function createParty29(f,count,make,seed,kids=false){
    if(lobby6[k]&&!lobby6[n.ids[n.grid(a.x,a.y)]])return false
    return !hush(x,y)||hush(a.x,a.y)&&(!n.privy[k]||n.privyAt(a.x,a.y))
  }
+ // passage43 이 안 들여보내는 외길로 길찾기가 이끌면 그 어귀에서 40초씩 서 있었음(7층 북쪽 외길) → 일행의 길은 처음부터 그 칸들을 지나지 않게 셈. 안에 있는 사람은 나올 수 있음
+ const bar43=aisle43?Uint8Array.from({length:N},(_,i)=>hush(X[i],Y[i])?9:0):null,work43={},maps43=new Map()
+ function map43(k){let q=maps43.get(k);if(!q){if(maps43.size>23)maps43.delete(maps43.keys().next().value);maps43.set(k,q=distanceMap(N,n.links,n.deg,n.cost,X,Y,work43,k,bar43))}return q}
  // 전원이 한쪽 벽에 몰리지 않게 최대 4자리의 가로와 세로를 모두 시도한다.
  function spawn(size,kind){
    const id=groups.length+1
@@ -7177,7 +7182,7 @@ function createParty29(f,count,make,seed,kids=false){
  function surface(x,y,r){return !hush(x,y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,r)}
  function safe(a,x,y,dx,dy){
    // 이미 좁은 틈·문턱에 들어선 사람은 거기서 걸어 나올 수 있음
-   if(!surface(x,y,.264)&&!(hush(a.x,a.y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,.264)&&(!n.privy[n.ids[n.grid(x,y)]]||n.privyAt(a.x,a.y)))||!free(x-.5*dx,y-.5*dy,.259))return false
+   if(!surface(x,y,.264)&&!(hush(a.x,a.y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,.264)&&(!n.privy[n.ids[n.grid(x,y)]]&&!n.privyAt(x,y)||n.privyAt(a.x,a.y)))||!free(x-.5*dx,y-.5*dy,.259))return false
    if(aisle43){
      const k=n.ids[n.grid(x,y)]
      if((n.shut?.[k]||lobby6[k])&&!passage43(a,x,y))return false
@@ -7217,8 +7222,9 @@ function createParty29(f,count,make,seed,kids=false){
  function begin(a,x,y,long=0){
    const k=n.nearest(x,y,1.25);a.need29=null
    if(k<0||n.privy[k]||n.part&&!n.same(a.x,a.y,[X[k],Y[k],0,-1]))return a.way29=null
+   let map=null;if(bar43){const c=n.nearest(a.x,a.y,1.25);if(bar43[k]||c<0||(map=map43(k))[c]===65535)return a.way29=null}
    const q=[X[k],Y[k],0,-1];q.node=k
-   a.best=Infinity;a.blocked=a.frozen=a.tryAt=a.jam=a.yielding=0;a.via=a.field=a.pivotX=null;a.bend29=null
+   a.best=Infinity;a.blocked=a.frozen=a.tryAt=a.jam=a.yielding=0;a.via=a.pivotX=null;a.field=map;a.bend29=null
    stats.routes=(stats.routes||0)+1
    return a.way29={q,x,y,long,until:frame+(long?240:96)}
  }
@@ -7229,7 +7235,11 @@ function createParty29(f,count,make,seed,kids=false){
    const joined=!aisle43||n.ids[n.grid(a.x,a.y)]>=0
    if(frame>w.until||a.blocked>5||joined&&(d<.09||!w.long&&d<1.7&&line(a.x,a.y,x,y,.29)&&!near((a.x+x)/2,(a.y+y)/2,a,.5))){a.way29=null;return false}
    a.goal=w.q;a.speed=v
-   if(f.route.move(a))a.way29=null
+   // 길찾기 걸음은 좁은 데 서 있으면 몸을 틀어 더 좁은 데도 디딤 → 비스듬한 두 벽 사이 25 cm 틈으로 한 걸음씩 파고들어 굳었음(7층 북쪽 79초). 일행은 온몸이 서는 데서 못 서는 데로는 안 디딤
+   const ox=a.x,oy=a.y,room=free(ox,oy,.255)
+   const done=f.route.move(a)
+   if(room&&!free(a.x,a.y,.255)){a.x=ox;a.y=oy;insert(a);a.way29=null;return false}
+   if(done)a.way29=null
    return true
  }
  function drift(a,x,y,v,tol){
