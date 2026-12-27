@@ -1,2 +1,2 @@
-python3 tools/hole_check.py out 8F 9F 10F 11F 12F 3F
+python3 tools/pose_look.py out '{"12F":{"계단_남에서":[270,0.5,-42,0,0.75,14],"계단_동에서":[270,0.5,-42,1.57,0.75,14],"계단_서에서":[270,0.5,-42,-1.57,0.75,14],"계단_북에서":[270,0.5,-42,3.14,0.75,14],"통공간_남에서":[272.5,0,-36,0,0.8,26]}}'; python3 tools/hole_check.py out 12F 9F 10F 8F
 python3 tools/car_fine.py out 14 25; python3 tools/car_fine.py out 16 25

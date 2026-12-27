@@ -6912,7 +6912,7 @@ function terrace195A(C){
  const bistro=[[26,59.6],[29.5,59.6],[50.5,59.6],[54,59.6]]
  // 12/27: 물 마시는 곳·분리수거함이 휜 유리를 1.2 m 뚫고 나가 있어 남쪽으로 1.3 m, 그 자리의 소화기함은 0.85 m 남쪽으로(양쪽 같이)
  const fire=[[32.75,66],[47.25,66],[22.75,56.65],[57.25,56.65]]
- const lanterns=[[34.34,61.68,0],[45.66,61.68,0],[23.25,58.6,0],[56.75,58.6,0]].concat([[30.4,44.3],[33.1,44.3],[30.4,47.1],[33.1,47.1]].map(p=>[...p,capH]))
+ const lanterns=[[34.34,61.68,0],[45.66,61.68,0],[23.5,58.6,0],[56.5,58.6,0]] /* 분리수거함에서 0.26 m 뗌 */.concat([[30.4,44.3],[33.1,44.3],[30.4,47.1],[33.1,47.1]].map(p=>[...p,capH]))
  const benches=[[36.8,58.21],[43.2,58.21]] // 무대 계단과 사이 1.65 m: 쉼터 두 곳으로 가는 하나뿐인 길이라 0.65 m 북쪽으로(12/27)
  const boards=[[34.6,61.3],[45.4,61.3]]
  // [x, y, 바닥, 줄 방향, 줄 반 길이]
@@ -7210,7 +7210,7 @@ const outdoorLight={value:0}
    'float duo27='+least('plan195',duo)+',lan27='+least('plan195',lanterns.slice(4))+',sofa27='+least('plan195',nook)+';',
    'float entry195=min(distance(plan195,vec2(34.34,61.68)),distance(plan195,vec2(45.66,61.68)));',
    'float b195='+least('plan195',lights)+';',
-   'float flower195=min(distance(plan195,vec2(23.25,58.6)),distance(plan195,vec2(56.75,58.6)));',
+   'float flower195=min(distance(plan195,vec2(23.5,58.6)),distance(plan195,vec2(56.5,58.6)));',
    'vec2 parasol195=vec2(abs(x195-40.),y195-59.6);float lamp195=min(length(parasol195-vec2(14.,0.)),length(parasol195-vec2(10.5,0.)));',
    'float w195=length(plan195-vec2(40.,69.65));',
    'float dark195=min(abs(x195-32.5),abs(x195-47.5));',
@@ -13684,10 +13684,11 @@ function cafe12(C,opts={}){
     const keep=buf
     if(active)buf=getBuffer('roofLid')
     box(40,38.8,2.88,35,2.4,.096,stone)
-    box(40,38.8,2.976,35,2.4,.024,sage,14)
-    box(40,37.608,2.88,35,.018,.12,sage,14)
-    box(40,37.55,2.84,35,.1,.07,sage,14) // J24 차양 앞 끝 작은 홈통(배수설계 3-2)
-    for(let j=-29;j<=29;j++)flat(40+j*.6,38.8,3.001,.02,2.4,'#6A7C5E',14)
+    // 12/27 광수 "초록 두 줄 바닥 없애 통일": 5·6·7층에서 내려다보면 차양 윗면(연두 sage)이 중정을 가로지르는 초록 띠로 보였음 → 건물 바깥 돌과 같은 베이지, 줄눈은 옅게
+    box(40,38.8,2.976,35,2.4,.024,'#D8CBB4',14)
+    box(40,37.608,2.88,35,.018,.12,'#D8CBB4',14)
+    box(40,37.55,2.84,35,.1,.07,'#D8CBB4',14) // J24 차양 앞 끝 작은 홈통(배수설계 3-2)
+    for(let j=-29;j<=29;j++)flat(40+j*.6,38.8,3.001,.02,2.4,'#CBBDA4',14)
     for(const side of [-1,1])for(let j=0;j<6;j++)face(ring(40+side*(1.5+j*3),38.8,2.878,.06,10),milk,0,1)
     for(const y of [38.2,39.4]){
      const point=j=>[22.5+.5*j,y,2.875-.34*abs(sin(PI*j/10))]
@@ -13923,7 +13924,7 @@ function cafe12(C,opts={}){
     })
     flat(40,58.75,3.597,5.2,.5,c)
     wedge(3.6,c)
-    if(f===7){wedge(3.96,stone);box(24,58.7,3.615,3,6.4,exterior?.052:.345,stone)}
+    if(f===7){wedge(exterior?3.667:3.96,stone);/* 밖에서 볼 때 지붕 판(3.615+0.052)보다 0.29 m 높아 8층 바닥 위로 세모가 솟던 것(12/27) */box(24,58.7,3.615,3,6.4,exterior?.052:.345,stone)}
     buf=keep
    }
   }
