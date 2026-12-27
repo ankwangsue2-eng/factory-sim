@@ -14369,12 +14369,13 @@ function cafe12(C,opts={}){
    // 광수 12/25 "왜 이렇게 어둡고": 거의 검은 갈색(#4A3020) 가구 → 밝은 참나무. 책장도 같은 나무
    const nut=OAK26
    // Reading rooms flank the garden entrances. Keep both bridge approaches clear.
-   // 12/27 장부 30: 4인 식탁 줄 간격 1.89~1.93 m 라 등진 의자 등 사이가 15~19 cm 였음 → 서쪽 방은 4줄 → 3줄(3.01 m), 동쪽·가운데는 줄 수 그대로 고르게 벌림(2.21~2.23 m, 등 사이 0.48 m 남짓). 좌석 8석 줄어듦(실내 112 → 104)
+   // 12/27 장부 30: 4인 식탁 줄 간격 1.89~1.93 m 라 등진 의자 등 사이가 15~19 cm 였음 → 서쪽 방은 4줄 → 3줄(3.01 m). 동쪽·가운데는 아래 줄 참고
    for(const x of [23.94,28.1])for(const y of [45.5,48.51,51.52])four(x,y)
    for(let j=0;j<4;j++)chair(25.96,47.54+j*1.23,-half,false,true)
-   for(const x of [52.04,54.35])for(const y of [46.7,48.925,51.15])four(x,y)
-   for(const x of [42.46,44.81])for(const y of [47.22,49.43,51.64])four(x,y)
-   four(42.46,53.85)
+   // 12/27 19:2x 팀장: 등 사이 0.46 m 로는 비스듬히 본 화면에서 높은 등받이(0.95 m)가 뒷줄 의자를 덮어 아직 닿아 보임 → 동쪽 3줄 → 2줄, 가운데 4·3줄 → 3·2줄(줄 간격 3.3~4.5 m). 실내 좌석 104 → 88
+   for(const x of [52.04,54.35])for(const y of [46.7,51.15])four(x,y)
+   for(const x of [42.46,44.81])for(const y of [47.2,50.545])four(x,y)
+   four(42.46,53.89)
    const tx=38.0,ty=51.7 // 주문대 뒤에 조리대 한 줄이 들어가 줄 자리를 비켜 줌
    box(tx,ty,.69,.9,7.16,.086,nut,8);report.tables++
    dp.tables.push([tx,ty,.9,7.16])
@@ -14772,7 +14773,7 @@ function cafe12(C,opts={}){
    ;[market,library,dessert,lounge][i]()
    if(f>4)poster(46.48,58.548,'N')
    if(report.seats.some(v=>v.y>=58.5||v.x>=38.8&&v.x<=41.2||v.x>=29.55&&v.x<=33.95&&v.y>=40||v.x>=46.05&&v.x<=50.45&&v.y>=40||v.y>=52.5&&v.y<=55.5&&(v.x<29.55||v.x>50.45)))throw Error(f+'F 카페 통로 좌석 간섭')
-   if(report.indoor!==[125,104,56,34][i])throw Error(f+'F 실내 좌석 '+report.indoor) // 12/27: 5층 112 → 104(서쪽 방 4인 식탁 2개), 6층 68 → 56(4인 식탁 3개) — 등진 의자 사이를 0.45 m 넘게 벌리느라 줄을 줄임(장부 30)
+   if(report.indoor!==[125,88,56,34][i])throw Error(f+'F 실내 좌석 '+report.indoor) // 12/27: 5층 112 → 88(4인 식탁 6개: 서쪽 방 2·가운데 2·동쪽 2), 6층 68 → 56(4인 식탁 3개) — 등진 의자 사이를 0.45 m 넘게 벌리느라 줄을 줄임(장부 30)
   }
   if(report.outdoor!==[20,30,30,28][i])throw Error(f+'F 정원 좌석 '+report.outdoor)
  }
