@@ -566,7 +566,7 @@ function tillSeats(T,scene,batch,F){
   const dt=last==null?0:min(.2,max(0,t-last));last=t
   let out=list
   for(let i=0;i<list.length;i++){
-   const a=list[i],o=a.station,s=o&&a.role==='staff'&&seats.get(String(o.id));if(!s)continue
+   const a=list[i],o=a.station,s=o&&(a.role==='cash'||a.role==='staff')&&seats.get(String(o.id));if(!s)continue
    const calm=a.state==='ready'&&!o.order&&!o.fifo?.length&&!o.approach&&!o.shut&&!a.goal&&!a.target&&!a.moment17&&!a.play6&&!a.away7&&!a.homeBody38&&!(a.sit4>0)
    s.idle=calm?s.idle+dt:0
    // 둘에 하나꼴로만 앉음(번호로 정함). 손님이 오면 조금 빨리 일어남
