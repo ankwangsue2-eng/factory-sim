@@ -1,0 +1,15 @@
+8변기 86 초
+8소파 93 초
+8승강기벤치 103 초
+8작업대위 110 초
+9벽장 132 초
+9벽장2 139 초
+12빌리는곳 167 초
+10계산대 202 초
+14소파 217 초
+B3창고 228 초
+B3선반 232 초
+B3로비 237 초
+B2짐 251 초
+B2선반 254 초
+오류 ["TypeError: Cannot read properties of undefined (reading 'dispose')\n    at kit.dispose (packs/floor-8F.js:2063:45)\n    at Object.dispose (packs/commons.js:17689:121)\n    at b.dispose (packs/facility26.", "TypeError: Cannot read properties of undefined (reading 'dispose')\n    at kit.dispose (packs/floor-10F.js:4015:45)\n    at Object.dispose (packs/commons.js:17689:121)\n    at b.dispose (http://127.0.0.1"]
