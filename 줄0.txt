@@ -1,0 +1,74 @@
+1F 오류 [] {"calls":1,"tri":108007}
+B1 오류 [] {"calls":38}
+13F 오류 [] {"calls":1,"tri":379675}
+12F 오류 [] {"calls":1,"tri":334578}
+1F 칸 3 536 857 층높이 0.95
+     310.98,1.76,-39.06 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,1
+     310.98,1.71,-39.09 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     310.98,1.71,-39.09 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,1
+     310.98,1.66,-39.12 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     310.98,0.43,-39.91 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     310.98,0.34,-39.97 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,1
+1F 칸 3 666 857 층높이 0.95
+     314.52,1.76,-39.06 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,1
+     314.52,1.71,-39.09 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     314.52,1.71,-39.09 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,1
+     314.52,1.66,-39.12 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     314.52,0.43,-39.91 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     314.52,0.34,-39.97 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,1
+1F 칸 3 38 838 층높이 0.95
+     297.41,1.36,-39.93 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     297.41,1.11,-40.09 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,1
+     297.41,1.1,-40.1 | 1F · B13 B14>B13 · 5 exhibition plinths and finishes | MeshStandardMaterial* | #ffffff | 0.008,0.009,0.01 |  | 1 | 0,0,1
+     297.41,0.97,-40.18 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     297.41,0.97,-40.18 | 1F · B13 B14>B13 · 5 exhibition plinths and finishes | MeshStandardMaterial* | #ffffff | 0.332,0.188,0.07 |  | 1 | 0,0,1
+     297.41,0.86,-40.25 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+1F 칸 3 227 838 층높이 0.95
+     302.56,1.39,-39.91 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     302.56,1.11,-40.09 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,1
+     302.56,1.1,-40.1 | 1F · B13 B14>B13 · 5 exhibition plinths and finishes | MeshStandardMaterial* | #ffffff | 0.008,0.009,0.01 |  | 1 | 0,0,1
+     302.56,1.02,-40.15 | 1F · B13 B14>B13 · 5 exhibition plinths and finishes | MeshStandardMaterial* | #ffffff | 0.007,0.009,0.01 |  | 1 | 0,0,1
+     302.56,1.02,-40.15 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     302.56,0.97,-40.18 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+1F 칸 3 133 838 층높이 0.95
+     300,1.82,-39.63 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,1,0
+     300,1.11,-40.09 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,1
+     300,1.1,-40.1 | 1F · B13 B14>B13 · 5 exhibition plinths and finishes | MeshStandardMaterial* | #ffffff | 0.008,0.009,0.01 |  | 1 | 0,0,1
+     300,1.02,-40.15 | 1F · B13 B14>B13 · 5 exhibition plinths and finishes | MeshStandardMaterial* | #ffffff | 0.007,0.009,0.01 |  | 1 | 0,0,1
+     300,1.02,-40.15 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     300,0.89,-40.23 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+1F 칸 4 120 859 층높이 0.95
+     319.64,1.89,-38.91 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,1
+     319.64,1.84,-38.94 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     319.64,1.84,-38.94 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,1
+     319.64,1.79,-38.97 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     319.64,0.83,-39.59 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,1,0
+     319.64,0.74,-39.65 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+1F 칸 13 104 572 층높이 0.95
+     299.21,23.98,29.98 | AN’S · exterior>out | MeshPhongMaterial* | #ffffff |  | 256x2048 215,203,182,255 | 1 | 0,0,1
+     299.21,5.71,18.25 | AN’S · exterior>wood | MeshLambertMaterial* | #ffffff |  | 256x256 117,81,56,255 | 1 | 0,1,0
+     299.21,1.04,15.25 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,1,0
+     299.21,0.03,14.6 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,1,0
+     299.21,0.03,14.6 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,1,0
+     299.21,-0.34,14.36 | >Ground • west road • plinth | MeshLambertMaterial* | #ffffff | 0.227,0.347,0.122 | 256x256 ? | 1 | 0,1,0
+1F 칸 13 162 572 층높이 0.95
+     300.79,23.98,29.98 | AN’S · exterior>out | MeshPhongMaterial* | #ffffff |  | 256x2048 219,207,183,255 | 1 | 0,0,1
+     300.79,5.71,18.25 | AN’S · exterior>wood | MeshLambertMaterial* | #ffffff |  | 256x256 121,86,60,255 | 1 | 0,1,0
+     300.79,1.04,15.25 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,1,0
+     300.79,0.03,14.6 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,1,0
+     300.79,0.03,14.6 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,1,0
+     300.79,-0.34,14.36 | >Ground • west road • plinth | MeshLambertMaterial* | #ffffff | 0.227,0.347,0.122 | 256x256 ? | 1 | 0,1,0
+1F 칸 9 100 1251 층높이 0.95
+     319.1,0.98,5.2 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,1
+     319.1,0.93,5.17 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0,0,-1
+     319.1,0.31,4.77 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0.9,0.1,-0.4
+     319.1,0.14,4.66 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | 0.9,0.1,0.4
+     319.1,0.03,4.59 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,1,0
+     319.1,0.03,4.59 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0,1,0
+1F 칸 12 261 408 층높이 0.95
+     283.48,26.01,25.97 | AN’S · exterior>out | MeshPhongMaterial* | #ffffff |  | 256x2048 215,202,180,255 | 1 | -0.5,0,0.9
+     283.48,1.15,10.01 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | -0.6,0,0.8
+     283.48,1.15,10.01 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | -0.6,0,0.8
+     283.48,0.76,9.76 | AN’S 1F · v2.1>v2.1 · fittings | ShaderMaterial | #undefined |  |  | 1 | -0.6,0,0.8
+     283.48,0.71,9.73 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | 0.6,0,-0.8
+     283.48,0.4,9.53 | AN’S 1F · v2.1>v2.1 · shell | ShaderMaterial | #undefined |  |  | 1 | -0.6,0,0.8
