@@ -6,7 +6,7 @@ from PIL import Image,ImageDraw
 fl,what=sys.argv[1:3];n=int(sys.argv[3]) if len(sys.argv)>3 else 6;ang=sys.argv[4] if len(sys.argv)>4 else '';wide=float(sys.argv[5]) if len(sys.argv)>5 else 2.2;os.makedirs('out',exist_ok=True);exe=os.environ.get('CHROME_EXE');t0=time.time()
 cond={'모자':"a=>/care|guard|valet|chef|ship/.test(a.look34?.세트?.job||'')||/Hat|cap|hat|bucket|beanie/.test(a.look34?.소품?.id||'')||a.look34?.소품?.형==='모자'",'휠체어':'a=>a.wheel36'}.get(what,what)
 JS=r"""([cond,wide,ang,n,GAP,WAIT])=>{window.requestAnimationFrame=()=>0;const e=People6.live,s=e.sim,orig=e.paint;let cam=null,extra=[];e.paint=function(r,c,...x){cam=c;extra=x;return orig.call(this,r,c,...x)};finishInertia();armed=false;view=-2;dirty=true;drawB5(0)
- const ok=eval(cond),wait=WAIT&&eval(WAIT),floorY=readPose()[1];const fake=new Proxy(R,{get:(o,k)=>k==='render'?()=>{}:k==='domElement'?{clientHeight:1200,height:1200}:k==='autoClear'?false:k==='info'?{autoReset:true}:typeof o[k]==='function'?o[k].bind(o):o[k],set:()=>true})
+ const ok=eval(cond),wait=WAIT&&eval(WAIT),floorY=readPose()[1];const fake=new Proxy(R,{get:(o,k)=>k==='render'?()=>{}:k==='domElement'?{clientHeight:1200,height:1200}:k==='autoClear'?false:k==='info'?{autoReset:true,render:o.info.render,memory:o.info.memory}:typeof o[k]==='function'?o[k].bind(o):o[k],set:()=>true})
  function lens(x,z,h){const c=cam.clone();c.left=-h/2;c.right=h/2;c.top=h/2;c.bottom=-h/2;c.zoom=1;c.near=.1;c.far=900;c.position.set(x,floorY+300,z+1);c.up.set(0,1,0);c.lookAt(x,floorY,z);c.updateProjectionMatrix();c.updateMatrixWorld(true);return c}
  const G=window.LK={seen:new Set,step:(dt,x,z,h)=>{Day33?.advance?.(dt);Life20.advance(dt);orig.call(e,fake,lens(x,z,h),...extra)}}
  for(let i=0;i<240;i++)G.step(1/15,300,-14,150)
@@ -14,7 +14,7 @@ JS=r"""([cond,wide,ang,n,GAP,WAIT])=>{window.requestAnimationFrame=()=>0;const e
  G.next=()=>{const kinds=a=>(a.look34?.소품?.id||'')+a.body6;const L=list().filter(a=>!G.seen.has(a.id));L.sort((a,b)=>(G.k?.has(kinds(a))?1:0)-(G.k?.has(kinds(b))?1:0));const a=L[0];if(!a)return null;G.seen.add(a.id);(G.k||=new Set).add(kinds(a));const out=[]
   for(let u=0;u<4;u++){for(let i=0;i<GAP&&a.f;i++)G.step(1/30,a.rx,a.ry,12);for(let i=0;i<1800&&a.f&&wait&&!wait(a);i++)G.step(1/30,a.rx,a.ry,12);if(!a.f)break;const w=ang===''?a.ra+.6:ang[0]==='r'?a.ra+(+ang.slice(1)):+ang;e.control.locked=[...e.control.latest];setPose([a.rx,floorY+.1,a.ry,w,.95,wide]);view=-2;drawB5(0);drawB5(0)
    const c=R.domElement,k=document.createElement('canvas'),m=Math.min(c.width,c.height);k.width=k.height=460;const t=k.getContext('2d');t.imageSmoothingQuality='high';t.drawImage(c,(c.width-m)/2,(c.height-m)/2,m,m,0,0,460,460);out.push(k.toDataURL('image/jpeg',.92));e.control.locked=null}
-  return {out,id:a.id,role:a.role,state:a.state,body:a.body6,hat:a.look34?.소품?.id||'',job:a.look34?.세트?.job||'',carry:(a.carry6||[]).map(q=>q.kind+'/'+q.how),bag:a.look34?.가방?.id||'',x:a.rx,z:a.ry}}
+  return {out,id:a.id,role:a.role,state:a.state,body:a.body6,hat:a.look34?.소품?.id||'',hair:a.look34?.머리?.원형||'',face:a.look34?.얼굴||'',job:a.look34?.세트?.job||'',carry:(a.carry6||[]).map(q=>q.kind+'/'+q.how),bag:a.look34?.가방?.id||'',x:a.rx,z:a.ry}}
  return list().length}"""
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage'])
