@@ -1,3 +1,2 @@
-WHO=1 python3 tools/flick_sweep.py out/돌림 6F 밖; DEG=.003 WHO=1 python3 tools/flick_sweep.py out/깊이 6F 14F
-python3 tools/zfight_dump.py out --검사 밖 14F 6F 8F 9F
-python3 tools/zfight_look.py out/새 6F 14F 9F 밖 1F; SKIP26=1 python3 tools/zfight_look.py out/전 6F 14F 9F 밖 1F
+python3 tools/zfight_dump.py out --검사 4F 1F 7F 3F 14F 10F 5F
+python3 tools/zfight_dump.py out --검사 B1 15F 13F 17F 16F 12F 11F 2F

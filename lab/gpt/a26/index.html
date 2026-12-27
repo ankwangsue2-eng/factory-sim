@@ -1754,13 +1754,13 @@ const RULE26=(()=>{
   [0,/^R11 solid$/],[.4,/^box$|· workshop$/],[-.6,/^v2\.1 · shell$/],[-.45,/^vc$/],[-.5,/^Wide · Secondary/],[-.8,/테라스 카페/],[.2,/노을 언덕/],[-.1,/^Wide · Sky$/],[.2,/^Wide · Deck$/],[-.3,/^Wide · (Sky|Deck)/],[.1,/^S-HALL1 · 틀/],[-.6,/^S-(LOBBY|HALL)\d/],
   [-.1,/cabinetry/],[.2,/· finish$/],[-.4,/^쇼윈도 · 진열품/],[.4,/Mannequin26$|^시설 장비 |· hinges$|individual merchandise|^ESC-20 · 고정판|^B13 /],[-.5,/^유도등 26|^AN’S · 디테일.* solid$|책 표지$|^R11 tex/],[-.4,/^AN’S · 디테일.* type$/],
   [-.8,/^실내 바닥/],[.1,/상업층 바닥/],[-.5,/^steel$/]]
- const rank=n=>{const f=/^실내 (\d+)F · (멀리|가까이)$/.exec(n);if(f)return .12-.12*(f[1]%3);for(const [k,t]of ORDER)if(t.test(n))return k;return 0}
+ const rank=n=>{const f=/^실내 (\d+)F · (멀리|가까이)$/.exec(n);if(f)return .12-.12*(f[1]%3);for(const [k,t]of ORDER)if(t.test(n))return k;return 0},OUT14=.12 // 14층에서만 바깥벽(out)을 이만큼 앞으로: 층 벽과 같은 자리 3.4 m²
  const lum=(r,g,b)=>Math.sqrt(Math.min(1,Math.max(0,.3*r+.59*g+.11*b)))
  const paint=(r,g,b,a=0)=>DARK*(1-lum(r,g,b))+MIX*((Math.floor(r*255+.5)*K[0]+Math.floor(g*255+.5)*K[1]+Math.floor(b*255+.5)*K[2]+Math.max(0,a)*KA)%1)+(move.get(Math.floor(r*255+.5)*65536+Math.floor(g*255+.5)*256+Math.floor(b*255+.5))||0) // mm, 뒤로
  const one=(r,g,b)=>ONE*(1-lum(r,g,b))
  const V4=(k,f)=>'vec4('+[0,1,2,3].map(i=>f(MOVE[k*4+i])).join()+')',shift=Array.from({length:MOVE.length/4},(_,k)=>'+dot(vec4(equal(vec4(n26),'+V4(k,m=>m[0]+'.')+')),'+V4(k,m=>(m[1]/1e3).toFixed(6))+')').join('')
  const glsl=a=>'vec3 q26=floor(c26*255.+.5);float n26=dot(q26,vec3(65536.,256.,1.)),back26='+(DARK/1e3).toFixed(6)+'*(1.-sqrt(clamp(dot(c26,vec3(.3,.59,.11)),0.,1.)))+'+(MIX/1e3).toFixed(6)+'*fract(dot(q26,vec3('+K.map(v=>v.toFixed(3))+'))+max(0.,'+a+')*'+KA.toFixed(3)+')'+shift+';'
- return {rank,paint,one,glsl,UNIT,STEP}
+ return {rank,paint,one,glsl,UNIT,STEP,OUT14}
 })()/*끝 RULE26*/
 /* 매장 가구 상자(2~13층 batchBoxes)끼리, 또 벽(R11 solid)과 같은 높이로 맞닿은 면을 1.6 mm씩 떼어 놓음 — 차례 값만으로는 못 가르는 같은 묶음 안 겹침(광수 12/27 "번쩍이는 것 전부").
    작은 면이 앞, 큰 면이 뒤. 벽과 맞닿은 면은 벽 앞으로. 세모 수·재질 그대로, 상자 길이만 조금(최대 5 mm) 바뀜. globalThis.FLUSH26.log 에 [상자, 옮긴 면, ms] */
@@ -1834,7 +1834,7 @@ const FLAT26=(()=>{
   }
   return source(sh,src)
  }
- const rank=new WeakMap(),of=o=>{let r=rank.get(o);if(r===undefined)rank.set(o,r=RULE26.rank(o.name||''));return r}
+ const rank=new WeakMap(),of=o=>{let r=rank.get(o);if(r===undefined)rank.set(o,r=o.name==='out'?NaN:RULE26.rank(o.name||''));return r===r?r:OUT+(window.B5?.C?.floor12===14?RULE26.OUT14:0)},OUT=RULE26.rank('out')
  // 묶음 전체가 한 색인 것(칠을 재료 색으로 줌)
  const flat=(o,m)=>{if(o.instanceColor||m.vertexColors||m.isShaderMaterial||m.map||!m.color)return 0;return RULE26.one(m.color.r,m.color.g,m.color.b)/RULE26.UNIT}
  const draw=R.renderBufferDirect
