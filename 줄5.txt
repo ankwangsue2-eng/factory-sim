@@ -1,0 +1,1 @@
+python3: can't open file '/home/runner/work/factory-sim/factory-sim/tools/same_view.py': [Errno 2] No such file or directory
