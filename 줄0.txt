@@ -1,0 +1,45 @@
+B1 [336.7,-28] 
+     336.7,0.026,-28 | AN’S B1 · v2.1>v2.1 · shell | ShaderMaterial |  |  |  |  | 63.917,-38.333 | 
+     336.7,0.017,-28 | AN’S B1 · v2.1>v2.1 · shell | ShaderMaterial |  |  |  |  | 66.696,-40 | 
+     336.7,0.008,-28 | AN’S B1 · v2.1>v2.1 · shell | ShaderMaterial |  |  |  |  | 63.917,-38.333 | 
+     336.7,0,-28 | B1 · 식품관 19.13>B1 foundation | MeshLambertMaterial | ffffff | 0.184,0.181,0.171 |  |  | 280.583,-23.333 | 512x512
+     336.7,-1.25,-28 | >dept_pit | MeshLambertMaterial | ffffff | 0.032,0.04,0.054 |  |  |  | 
+     336.7,-1.27,-28 | >dept_pit | MeshLambertMaterial | ffffff | 0.07,0.087,0.117 |  |  |  | 
+B1 [336.9,-20] 
+     336.9,0.026,-20 | AN’S B1 · v2.1>v2.1 · shell | ShaderMaterial |  |  |  |  | 64.083,-31.667 | 
+     336.9,0.017,-20 | AN’S B1 · v2.1>v2.1 · shell | ShaderMaterial |  |  |  |  | 66.87,-33.043 | 
+     336.9,0.008,-20 | AN’S B1 · v2.1>v2.1 · shell | ShaderMaterial |  |  |  |  | 64.083,-31.667 | 
+     336.9,0,-20 | B1 · 식품관 19.13>B1 foundation | MeshLambertMaterial | ffffff | 0.184,0.181,0.171 |  |  | 280.75,-16.667 | 512x512
+     336.9,-1.25,-20 | >dept_pit | MeshLambertMaterial | ffffff | 0.032,0.04,0.054 |  |  |  | 
+     336.9,-1.27,-20 | >dept_pit | MeshLambertMaterial | ffffff | 0.07,0.087,0.117 |  |  |  | 
+B1 [336.9,-45] 
+     336.9,0.017,-45 | AN’S B1 · v2.1>v2.1 · shell | ShaderMaterial |  |  |  |  | 66.87,-54.783 | 
+     336.9,0.008,-45 | AN’S B1 · v2.1>v2.1 · shell | ShaderMaterial |  |  |  |  | 64.083,-52.5 | 
+     336.9,0,-45 | B1 · 식품관 19.13>B1 foundation | MeshLambertMaterial | ffffff | 0.184,0.181,0.171 |  |  | 280.75,-37.5 | 512x512
+     336.9,-1.25,-45 | >dept_pit | MeshLambertMaterial | ffffff | 0.032,0.04,0.054 |  |  |  | 
+     336.9,-1.27,-45 | >dept_pit | MeshLambertMaterial | ffffff | 0.07,0.087,0.117 |  |  |  | 
+B1 [260,31.2] 
+     260,0.002,31.2 | B1 · 식품관 19.13>B1 epoxy | MeshLambertMaterial | ffffff | 0.347,0.356,0.342 |  |  | 86.667,10.4 | 512x512
+     260,0,31.2 | B1 · 식품관 19.13>B1 foundation | MeshLambertMaterial | ffffff | 0.184,0.181,0.171 |  |  | 216.667,26 | 512x512
+     260,-1.25,31.2 | >dept_pit | MeshLambertMaterial | ffffff | 0.032,0.04,0.054 |  |  |  | 
+     260,-1.27,31.2 | >dept_pit | MeshLambertMaterial | ffffff | 0.07,0.087,0.117 |  |  |  | 
+B1 [260,38] 
+     260,0.002,38 | B1 · 식품관 19.13>B1 epoxy | MeshLambertMaterial | ffffff | 0.347,0.356,0.342 |  |  | 86.667,12.667 | 512x512
+     260,0,38 | B1 · 식품관 19.13>B1 foundation | MeshLambertMaterial | ffffff | 0.184,0.181,0.171 |  |  | 216.667,31.667 | 512x512
+     260,-1.25,38 | >dept_pit | MeshLambertMaterial | ffffff | 0.032,0.04,0.054 |  |  |  | 
+     260,-1.27,38 | >dept_pit | MeshLambertMaterial | ffffff | 0.07,0.087,0.117 |  |  |  | 
+B1 [258,36.2] 
+     258,0.002,36.2 | B1 · 식품관 19.13>B1 epoxy | MeshLambertMaterial | ffffff | 0.347,0.356,0.342 |  |  | 86,12.067 | 512x512
+     258,0,36.2 | B1 · 식품관 19.13>B1 foundation | MeshLambertMaterial | ffffff | 0.184,0.181,0.171 |  |  | 215,30.167 | 512x512
+     258,-1.25,36.2 | >dept_pit | MeshLambertMaterial | ffffff | 0.032,0.04,0.054 |  |  |  | 
+     258,-1.27,36.2 | >dept_pit | MeshLambertMaterial | ffffff | 0.07,0.087,0.117 |  |  |  | 
+B1 [262,36] 
+     262,0.002,36 | B1 · 식품관 19.13>B1 epoxy | MeshLambertMaterial | ffffff | 0.347,0.356,0.342 |  |  | 87.333,12 | 512x512
+     262,0,36 | B1 · 식품관 19.13>B1 foundation | MeshLambertMaterial | ffffff | 0.184,0.181,0.171 |  |  | 218.333,30 | 512x512
+     262,-1.25,36 | >dept_pit | MeshLambertMaterial | ffffff | 0.032,0.04,0.054 |  |  |  | 
+     262,-1.27,36 | >dept_pit | MeshLambertMaterial | ffffff | 0.07,0.087,0.117 |  |  |  | 
+B1 [258,38.9] 
+     258,0.002,38.9 | B1 · 식품관 19.13>B1 epoxy | MeshLambertMaterial | ffffff | 0.347,0.356,0.342 |  |  | 86,12.967 | 512x512
+     258,0,38.9 | B1 · 식품관 19.13>B1 foundation | MeshLambertMaterial | ffffff | 0.184,0.181,0.171 |  |  | 215,32.417 | 512x512
+     258,-1.25,38.9 | >dept_pit | MeshLambertMaterial | ffffff | 0.032,0.04,0.054 |  |  |  | 
+     258,-1.27,38.9 | >dept_pit | MeshLambertMaterial | ffffff | 0.07,0.087,0.117 |  |  |  | 
