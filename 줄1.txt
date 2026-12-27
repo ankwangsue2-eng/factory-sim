@@ -1,0 +1,66 @@
+5F a26pre {'초': 21.9, '열림': True, '세모': 8090509, '상태줄': {'tri': 11203126, 'calls': 522}, '사람': 361, '오류': []}
+    4285080 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    1295865 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · individual merchandise [5F individual garments, footwear & golf]
+    816352 3 AN’S • 손에 든 것 [ShaderMaterial]
+    569392 1 cars26.still [cars26]
+    556842 1 5F · 남성 · 골프 · 스포츠 v2.1 > Mannequin26 / 5F > 옷장 35 · 5F [MeshBasicMaterial]
+    95782 1 R11 solid [MeshStandardMaterial]
+    70446 1 AN’S · exterior > vc [MeshLambertMaterial]
+    57927 1 roof > 테라스 카페 5F [MeshStandardMaterial]
+    25088 1 roof > 5F · 책 표지 [MeshBasicMaterial ×3136]
+    21690 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · cabinetry · instances [5F · laminated finishes ×2169]
+    20484 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · finish [5F · finish]
+    19630 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · 곡선 가구 [5F · 곡선 가구]
+    17846 1 5F · 남성 · 골프 · 스포츠 v2.1 > 시설 장비 5F > 시설 장비 5F · 기구 [ShaderMaterial]
+    17070 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+   진열 [] []
+5F a26 {'초': 15.2, '열림': True, '세모': 1869640, '상태줄': {'tri': 4985931, 'calls': 522}, '사람': 361, '오류': []}
+    569392 1 cars26.still [cars26]
+    522652 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    183850 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · individual merchandise [5F individual garments, footwear & golf]
+    95782 1 R11 solid [MeshStandardMaterial]
+    70446 1 AN’S · exterior > vc [MeshLambertMaterial]
+    60768 3 AN’S • 손에 든 것 [ShaderMaterial]
+    57927 1 roof > 테라스 카페 5F [MeshStandardMaterial]
+    29239 1 5F · 남성 · 골프 · 스포츠 v2.1 > Mannequin26 / 5F > 옷장 35 · 5F [MeshBasicMaterial]
+    25088 1 roof > 5F · 책 표지 [MeshBasicMaterial ×3136]
+    21690 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · cabinetry · instances [5F · laminated finishes ×2169]
+    17070 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    16526 1 R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]
+    15718 1 roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]
+    13462 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · 곡선 가구 [5F · 곡선 가구]
+/home/runner/work/factory-sim/factory-sim/tools/lean_look.py:44: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)
+   사진 5F_전체 눈에 띄게(24/255 넘게) 다른 점 0.21 %
+   사진 5F_중간 눈에 띄게(24/255 넘게) 다른 점 0.17 %
+   사진 5F_조금가까이 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 5F_든것_A01_paper_large 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 5F_든것_A07_coffee 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 5F_든것_A11_shoulder 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 5F_든것_A12_backpack 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+2F a26 사람 359 세모(상태줄) {'tri': 6352026, 'calls': 506} 센 세모 3438058 그리기 566
+    1443274 1 2F · 해외 명품 · 시계 · 주얼리 · VIP  > 2F · individual merchandise  [ShaderMaterial]
+    620924 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    327332 1 cars26.still [cars26]
+    119214 1 2F depth R11 solid [MeshBasicMaterial]
+    119214 1 R11 solid [MeshStandardMaterial]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    98905 1 2F · 해외 명품 · 시계 · 주얼리 · VIP  > Mannequin26 / 2F > 옷장 35 · 2F [MeshBasicMaterial]
+    79634 1 AN’S 1F · v2.1 · 로비 > v2.1 · fittings [ShaderMaterial]
+    70446 1 AN’S · exterior > vc [MeshLambertMaterial]
+    63776 3 AN’S • 손에 든 것 [ShaderMaterial]
+    44460 1 2F · 해외 명품 · 시계 · 주얼리 · VIP  > 2F · cabinetry · instances [2F · laminated finishes ×4446]
+    42211 1 2F · 해외 명품 · 시계 · 주얼리 · VIP  > 2F · 곡선 가구 [2F · 곡선 가구]
+    20160 1 high [MeshPhongMaterial ×96]
+    20094 1 2F · 해외 명품 · 시계 · 주얼리 · VIP  > 시설 장비 2F > 시설 장비 2F · 기구 [ShaderMaterial]
+    16526 1 R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]
+    15764 1 2F · 해외 명품 · 시계 · 주얼리 · VIP  > 2F · finish [2F · finish]
+    13888 1 high [MeshPhongMaterial ×56]
+    13056 1 dept_yard > yard.structure [MeshLambertMaterial]
+    12336 2 2F · 해외 명품 · 시계 · 주얼리 · VIP  > 2F · 곡선 가구 유리·그늘 [2F · 곡선 가구 유리·그늘]
+    10824 1 road/street furniture [MeshPhongMaterial]
+    10080 1 Planting flowers [MeshLambertMaterial ×56]
+    9500 1 slice > 업무 설비 · 2F > Wide · Workstations 2F [ShaderMaterial]
+    9464 1 AN’S · exterior > box [MeshPhongMaterial]
+    9024 352 Restroom33 2F [MeshBasicMaterial]
+    8160 2 (이름 없음) [MeshLambertMaterial ×12]
