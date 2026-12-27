@@ -734,6 +734,7 @@ const sectionCull195=(()=>{
   quality.retail19={fixtures:unit21.data.objs.filter(o=>o['상품']).length,goods:unit21.allGoods.length}
   gate11.unit21=unit21
   camera()
+  globalThis.Eye40B?.mount(T,S,'B1',null,unit21)
   await Loader18.stage(S,true)
   await boot.compile(R,treadScene,cam);await boot.compile(R,bg,screen);stamp('warm')
   resize()

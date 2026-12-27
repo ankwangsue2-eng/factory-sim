@@ -4330,6 +4330,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    if(rr33)floorPack.push('restroom33')
    if(cinema||key==='B1')floorPack.push('floorperf37')
    await Loader18.run(key,['people',...floorPack]);if(broad&&(!window.ANS_MEMORY39||parseInt(key)>=13))await ANSWide28.ready
+   if(/^B[1-5]$/.test(key)&&new URLSearchParams(location.search).get('eye40b')!=='0')floorPack.push('eye40_B')
    if(rr33)await Restroom33.load(key,'packs/restroom33/'+key+'.json?v='+packV26('restroom33/'+key+'.json'))
    if(window.ANS37.on('moments17')&&PEOPLE26.has(key)&&key.endsWith('F')){
     await Loader18.load('moments17-'+key)
