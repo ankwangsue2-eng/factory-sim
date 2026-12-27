@@ -1,0 +1,6 @@
+장면 목록 31 열림 53
+73 장면19 도록 보며 진짜 색이 다르다고 토론
+90 directory·sketchbook 기본 동작 안내판 보기
+110 checkPocket·glasses 기본 동작 checkPocket
+126 장면17 붓 자국 보려고 옆에서 비스듬히 보기
+144 holdHands 기본 동작 손잡고 걷기
