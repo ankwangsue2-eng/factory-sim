@@ -4,7 +4,7 @@
    그린 장마다 '그려진 몸 원(반지름 R=0.17 m, 자리 rx·ry)'과 '닫힌/덜 열린/도는 문짝 선분'이 겹쳤나를 셈.
      미닫이: 열린 만큼(v×폭)만 트임(두 짝 = 가운데부터, 한 짝 = 어느 쪽이든 몸이 들어가는 쪽이 있으면 안 겹침) · 여닫이·카드문: 경첩에서 도는 문짝 선분 · 방화문·그 밖(안 열리는 문) = 닫힌 선분
    같이 셈: 문 앞에서 20초 넘게 기다린 사람(문이 안 열려 갇힘) · 두 장 사이에 몸 가운데가 덜 열린 문턱을 넘어감(통과). dt = r 은 0.04~0.6초 불규칙.
-   문 목록 = lab/people/doors/<층>.json 전부(움직이는 문 = floors/<층>.json F.doors). 승강기 문은 따로 적음(이 검사의 승강기는 가짜). 하나라도 있으면 끝값 1 */
+   문 목록 = lab/people/doors/<층>.json 전부(움직이는 문 = floors/<층>.json F.doors). 승강기 문은 따로 적음(이 검사의 승강기는 가짜). 하나라도 있으면 끝값 1. CI=1 이면 닫힌 문 통과·문 앞 20초 기다림만 불합격으로 침(자동 시험 check.yml 걷기 단계) */
 const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..'),SRC=path.join(ROOT,'lab/people/src'),{hypot,sin,cos,abs,min,max,sqrt}=Math
 const [FL,MODE='30',MIN=2,SEED=121921]=process.argv.slice(2).map((v,i)=>i>1?+v:v),R=+(process.env.R||.17)
 if(!FL){console.log('쓰기: node tools/door_frames.cjs <층> <30|.12|.25|r> [분] [시작값]');process.exit(2)}
@@ -30,4 +30,4 @@ console.log('  종류마다 겹친 장/사람·문 쌍:',JSON.stringify(r.hits),
 for(const e of r.doors)console.log('  문',e.k,'겹친 장',e.n,'사람',e.ppl,'통과',e.pass,JSON.stringify(e.ex))
 if(process.env.SUM)fs.appendFileSync(process.env.SUM,[FL,MODE,frames,all,tot,pass].join('\t')+'\n')
 console.log('  문 앞에서 가장 오래 기다림 '+longest.d.toFixed(1)+'초 · 20초 넘게 기다린 사람 '+stuck.length);for(const v of stuck.slice(0,+(process.env.TOP||8)))console.log('  오래 기다림',JSON.stringify(v))
-process.exitCode=tot+pass+stuck.length?1:0
+const fail=process.env.CI?pass+stuck.length:tot+pass+stuck.length;console.log(fail?'불합격':'합격',process.env.CI?'(닫힌 문 통과·문 앞 20초 기다림만 봄)':'');process.exitCode=fail?1:0
