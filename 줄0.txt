@@ -1,0 +1,8 @@
+합격 15F [모두, 앉은, 책상] [[52, 14, 14], [55, 15, 14], [55, 15, 14], [55, 15, 14], [55, 15, 14], [55, 15, 14], [55, 16, 14], [55, 16, 14], [55, 17, 14], [55, 17, 14], [55, 16, 13], [55, 16, 13], [55, 16, 11]] 오류 []
+맞는 사람 12 열림 34
+45 {'id': 8, 'role': 'employee', 'state': 'sit', 'body': 'office', 'hat': '', 'hair': 'guest_11', 'face': 'guest_13', 'job': '', 'carry': [], 'bag': '', 'x': 271.5, 'z': -40.708}
+51 {'id': 9, 'role': 'employee', 'state': 'sit', 'body': 'desk', 'hat': '', 'hair': 'guest_13', 'face': 'guest_15', 'job': 'info', 'carry': [], 'bag': '', 'x': 272.9, 'z': -40.708}
+56 {'id': 11, 'role': 'employee', 'state': 'sit', 'body': 'tech', 'hat': 'base34_39', 'hair': 'guest_18', 'face': 'guest_14', 'job': '', 'carry': [], 'bag': '', 'x': 274.3, 'z': -40.708}
+63 {'id': 14, 'role': 'employee', 'state': 'sit', 'body': 'brand', 'hat': '', 'hair': 'guest_05', 'face': 'guest_17', 'job': 'shop', 'carry': [], 'bag': '', 'x': 328.9, 'z': -40.708}
+오류 []
+15F 오류 [] {"calls":1,"tri":405369}
