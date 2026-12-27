@@ -1,2 +1,2 @@
+python3 /dev/stdin <<<"$(sed "s/viewport=.*457}/viewport={'width':412,'height':915},device_scale_factor=3,is_mobile=True,has_touch=True/" tools/out_tri.py)"
 python3 tools/out_tri.py
-Q="&full35=0" python3 tools/out_tri.py
