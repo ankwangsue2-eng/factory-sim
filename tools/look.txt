@@ -1,2 +1,2 @@
-SHOT=1 python3 tools/door_drawn.py 15F 11F 12F 13F 14F 16F 17F 8F 9F 10F
-SHOT=1 python3 tools/door_drawn.py 1F B1 2F 3F 4F 5F 6F 7F
+FRAMES=8 python3 tools/door_drawn.py 15F 11F 12F 16F 10F 9F
+FRAMES=8 python3 tools/door_drawn.py 1F B1 4F 5F 7F
