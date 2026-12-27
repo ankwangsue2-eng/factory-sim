@@ -1,1 +1,1 @@
-python3 tools/cells_look.py out 7 5F 6F 7F 9F
+FIX=1 python3 tools/near_look.py out 16 B2 13F 14F
