@@ -1,0 +1,4 @@
+7F:open 새로고침 안 됨 {'lost': False, 'stopped': False, 'stage': '7F', 'floor': '7F', 'minute': 781.2, 'pose': [300, 31.45, -15, 0.14, 0.91, 171.49], 'restored': 1, 'box': '', 'fail': None}
+1F:twice 새로고침 뒤 이어짐 105.1 초 {"lost": false, "stopped": false, "stage": "1F", "floor": "1F", "minute": 781.3, "pose": [300, 0.95, -4, 0.14, 0.91, 171.49], "restored": 0, "box": "", "fail": null} []
+   끊기기 전 {"lost": false, "stopped": false, "stage": "1F", "floor": "1F", "minute": 781.3, "pose": [300, 0.95, -4, 0.14, 0.91, 171.49], "restored": 1, "box": "", "fail": null}
+잘못 1
