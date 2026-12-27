@@ -2882,6 +2882,7 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
 
  function orient(q){baseZ=q.z0||0;place(q.x,q.y,q.a);w=q.w;d=q.d;H=q.h}
  function batchBoxes(){
+  globalThis.FLUSH26?.(solid,C,root); // 맞닿은 면 떼기(index.html)
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('5F · laminated finishes'),solid.length);
   // Move the downward face to the end. In a downward orthographic view it never faces the camera.
   let original=g.index.array.slice();

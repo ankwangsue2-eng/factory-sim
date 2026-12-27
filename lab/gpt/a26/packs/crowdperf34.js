@@ -142,6 +142,16 @@ const attributes=['aP','aD','aN','aC','aW','aM','aJ','aT','aS']
 function vat(o){
  const {T,batch,meshData,customBlock,vs,fs,slot,uniforms34:U}=o
  const pages=new Set(),cache=new Map(),free=[],draws=[],seen=[],pending=[]
+ const mem44=G.ANS_MEMORY39===true&&G.ANS_MEM44!==false
+ // 실내·시간표·주차는 같은 옷장을 차례로 쓴다. 다른 경로의 장면은 건드리지 않는다.
+ const channel44=()=>batch.stream37||'FLOOR'
+ function leave44(channel){
+  if(!mem44)return false
+  let changed=false
+  for(const page of pages)if(page.owner44===channel){drop(page);changed=true}
+  if(changed){seen.length=pending.length=0;free.sort((a,b)=>b-a)}
+  return changed
+ }
  const max=Math.min(2048,Math.max(2*batch.cap,batch.cap+32))
  for(let i=max-1;i>=0;i--)free.push(i)
  const table=new Float32Array(4*max)
@@ -156,12 +166,23 @@ function vat(o){
   if(!parts.length)return {p,n:0,count:0}
   const t=customBlock(T,parts,slot),n=t.attributes.aP.count
   const parts45=t.userData.parts45
-  const keys45=parts45?parts.map(b=>W.baked42?.rows[b.key42]?.[0]??-1):null
-  return {p,n,tmp:t,parts45,keys45,ranges45:[],level45:0}
+  const delay=parts45&&globalThis.Open45?.active&&!Open45.painted
+  const keys45=parts45?parts.map(b=>delay?b.key42:(W.baked42?.rows[b.key42]?.[0]??-1)):null
+  const a={p,n,tmp:t,parts45,keys45,deferred45:!!delay,ranges45:[],level45:0}
+  if(delay)Open45.later(()=>resolve45(a))
+  return a
+ }
+ function resolve45(a){
+  if(!a.deferred45)return
+  for(let i=0;i<a.keys45.length;i++)a.keys45[i]=W.baked42?.rows[a.keys45[i]]?.[0]??-1
+  a.deferred45=false
  }
  let tick=0,vertices=0,undo,gl,ext,canvas,invalid=false
  const empty=new T.BufferGeometry()
- function reset(){
+ function reset(event){
+  // 실제 복구 이벤트라면 이전 GL 버퍼와 VAO는 이미 소실됐다.
+  // 다른 캔버스로 넘기는 경우와 보통 퇴출에서는 계속 dispose한다.
+  if(mem44&&event?.type==='webglcontextrestored')for(const page of pages)page.lost44=true
   invalid=true;gl=ext=null
  }
  function watch(renderer){
@@ -195,9 +216,10 @@ function vat(o){
   }
   for(const d of draws)if(d.page?.owner===page){d.page=null;d.mesh.geometry=empty}
   vertices-=page.n
+  pages.delete(page)
+  if(page.lost44)return
   for(const v of page.views)v.g.dispose()
   if(!page.views.length)page.g.dispose()
-  pages.delete(page)
  }
  function pack(n,stats){
   const g=meshData(T,n,0)
@@ -205,7 +227,9 @@ function vat(o){
   g.setAttribute('position',g.attributes.aP)
   g.boundingSphere=new T.Sphere(new T.Vector3(),Infinity)
   for(const id of [...attributes,'iR'])g.attributes[id].onUpload(uploaded)
-  const page={g,n,views:[],wait:[],list:pending.slice(),last:tick}
+  const page={g,n,views:[],wait:[],list:pending.slice(),last:tick,owner44:channel44()}
+  // GPU에만 있는 자료가 외부에서 폐기되면 명세로 다시 만든다.
+  if(mem44)g.addEventListener('dispose',()=>{if(pages.has(page))reset()})
   pages.add(page);vertices+=n
   let v=0
   for(const a of pending){
@@ -220,16 +244,217 @@ function vat(o){
   }
   for(const id of [...attributes,'iR'])stats.newBytes+=g.attributes[id].array.byteLength
  }
+ // 거리 옷: 지금 보이는 사람만 한 벌의 점 버퍼에 둔다. 순서만 바뀌면
+ // 점 버퍼는 유지하고 제출 순서의 색인 한 벌만 교체한다.
+ let streetRenderer44=null
+ const street44=()=>mem44&&channel44()==='STREET'
+ function streetLayout44(){
+  const page=pages.values().next().value
+  if(!seen.length){
+   if(page)drop(page)
+   return null
+  }
+  if(page&&!pending.length&&page.list.length===seen.length)return page
+  const keep=new Set(seen),ordered=[]
+  if(page)for(const a of page.list){
+   if(keep.has(a)){ordered.push(a);continue}
+   const q=cache.get(a.p)
+   q[a.copy]=null
+   if(!q.some(Boolean))cache.delete(a.p)
+   free.push(a.id)
+  }
+  for(const a of pending){a.id=free.pop();ordered.push(a)}
+  const n=ordered.reduce((x,a)=>x+a.n,0)
+  const g=new T.BufferGeometry()
+  g.boundingSphere=new T.Sphere(new T.Vector3(),Infinity)
+  const next={g,n,views:[],list:ordered,last:tick,owner44:'STREET'}
+  watchStreet44(next)
+  // 기존 사람이 연속된 구간은 GPU에서 바로 복사한다. 새 옷만 JS에서 보낸다.
+  const runs=[]
+  let v=0
+  for(const a of ordered){
+   const last=runs[runs.length-1]
+   if(a.page&&last&&!last.item&&last.src+last.n===a.v)last.n+=a.n
+   else runs.push({src:a.v,dst:v,n:a.n,item:a.page?null:a})
+   a.v=v;v+=a.n
+  }
+  if(!copyStreet44(page,g,n,runs)){
+   // 일반 Three 빌드와 최초 표시: 원본 명세를 차례대로 한 번만 재생한다.
+   const data=meshData(T,n,0)
+   for(const k of attributes)g.setAttribute(k,data.attributes[k].onUpload(uploaded))
+   g.setAttribute('iR',new T.BufferAttribute(new Uint16Array(n),1).onUpload(uploaded))
+   for(const a of ordered){
+    const t=a.tmp||shape(a.p).tmp
+    for(const k of attributes){
+     const b=g.attributes[k]
+     b.array.set(t.attributes[k].array,a.v*b.itemSize)
+    }
+    g.attributes.iR.array.fill(a.id,a.v,a.v+a.n)
+   }
+   next.sent44=n*40
+  }else next.sent44=pending.reduce((x,a)=>x+40*a.n,0)
+  g.setAttribute('position',g.attributes.aP)
+  if(page){
+   pages.delete(page)
+   page.g.dispose()
+  }
+  for(const a of ordered){a.page=next;a.ranges45=[]}
+  pages.add(next);vertices=n
+  return next
+ }
+ // 첫 draw 전에 교체되면 Three의 dispose 리스너가 아직 없다.
+ function watchStreet44(page){
+  page.g.addEventListener('dispose',()=>{
+   if(pages.has(page))reset()
+   if(page.lost44)return
+   const gpu=streetRenderer44?.attributes26
+   for(const k of attributes.concat('iR')){
+    const b=page.g.attributes[k]
+    if(b?.isGLBufferAttribute)gpu?.remove(b)
+   }
+  })
+ }
+ function copyStreet44(page,g,n,runs){
+  if(!page||!runs.some(q=>!q.item))return false
+  const r=streetRenderer44,z=r?.getContext(),gpu=r?.attributes26
+  if(!gpu?.update||!gpu.remove||!T.GLBufferAttribute||!z?.copyBufferSubData||z.isContextLost())return false
+  const ids=attributes.concat('iR'),src=page.g.attributes
+  if(ids.some(k=>!gpu.get(src[k])?.buffer))return false
+  const read=z.COPY_READ_BUFFER,write=z.COPY_WRITE_BUFFER
+  const before=z.getParameter(z.COPY_READ_BUFFER_BINDING),after=z.getParameter(z.COPY_WRITE_BUFFER_BINDING)
+  try{
+   for(const k of ids){
+    const a=src[k],x=gpu.get(a),stride=a.itemSize*x.bytesPerElement
+    const out=z.createBuffer()
+    if(!out)throw Error('거리 옷 GPU 버퍼')
+    const b=new T.GLBufferAttribute(out,x.type,a.itemSize,x.bytesPerElement,n)
+    b.normalized=a.normalized
+    b.array=new a.array.constructor(0)
+    g.setAttribute(k,b);gpu.update(b,z.ARRAY_BUFFER)
+    z.bindBuffer(read,x.buffer);z.bindBuffer(write,out)
+    z.bufferData(write,n*stride,z.STATIC_DRAW)
+    for(const q of runs){
+     if(!q.item)z.copyBufferSubData(read,write,q.src*stride,q.dst*stride,q.n*stride)
+     else{
+      const u=k==='iR'?new Uint16Array(q.n).fill(q.item.id):q.item.tmp.attributes[k].array
+      z.bufferSubData(write,q.dst*stride,u)
+     }
+    }
+   }
+  }catch{
+   for(const b of Object.values(g.attributes))gpu.remove(b)
+   return false
+  }finally{z.bindBuffer(read,before);z.bindBuffer(write,after)}
+  return true
+ }
+ // 같은 명단의 순서만 바뀌면 이미 올라간 색인에서 움직인 구간만 모은다.
+ // WebGL2의 요소 버퍼끼리만 복사하고 임시 버퍼는 즉시 반환한다.
+ function reorderStreet44(g){
+  const r=streetRenderer44,z=r?.getContext(),src=r?.attributes26?.get(g.index)?.buffer
+  if(!src||!z?.copyBufferSubData||z.isContextLost())return false
+  const b=g.index.array.BYTES_PER_ELEMENT,moves=[]
+  let start=0,bytes=0
+  for(const a of seen){
+   const n=a.length44*b,prev=moves[moves.length-1]
+   if(start!==a.start44&&n){
+    if(prev&&prev.from+prev.n===a.start44*b&&prev.to+prev.n===start*b)prev.n+=n
+    else moves.push({from:a.start44*b,to:start*b,n,at:bytes})
+    bytes+=n
+   }
+   start+=a.length44
+  }
+  if(start!==g.index.count)return false
+  if(bytes){
+   const read=z.COPY_READ_BUFFER,write=z.COPY_WRITE_BUFFER,el=z.ELEMENT_ARRAY_BUFFER
+   const old=z.getParameter(z.ELEMENT_ARRAY_BUFFER_BINDING)
+   const from=z.getParameter(z.COPY_READ_BUFFER_BINDING),to=z.getParameter(z.COPY_WRITE_BUFFER_BINDING)
+   const tmp=z.createBuffer()
+   if(!tmp)return false
+   try{
+    z.bindBuffer(el,tmp);z.bufferData(el,bytes,z.STREAM_COPY);z.bindBuffer(el,old)
+    z.bindBuffer(read,src);z.bindBuffer(write,tmp)
+    for(const m of moves)z.copyBufferSubData(read,write,m.from,m.at,m.n)
+    z.bindBuffer(read,tmp);z.bindBuffer(write,src)
+    for(const m of moves)z.copyBufferSubData(read,write,m.at,m.to,m.n)
+   }catch{return false}
+   finally{z.bindBuffer(el,old);z.bindBuffer(read,from);z.bindBuffer(write,to);z.deleteBuffer(tmp)}
+  }
+  start=0
+  for(let i=0;i<seen.length;i++){
+   const a=seen[i]
+   a.ord44=i;a.start44=start;start+=a.length44
+  }
+  return true
+ }
+ function selectStreet44(s,force){
+  const page=pages.values().next().value,px=density45(),hist=s.levels45=[0,0,0,0]
+  let changed=false,order=false,rebuild=!page?.g.index
+  for(let i=0;i<seen.length;i++){
+   const a=seen[i],l=detail45(a,px)
+   hist[l]++
+   if(table[4*a.id]!==a.row){table[4*a.id]=a.row;changed=true}
+   if(a.level45!==l)rebuild=true
+   if(a.ord44!==i)order=true
+   a.level45=l
+  }
+  if(changed)lookup.needsUpdate=true
+  if(!force&&!order&&!rebuild)return s.costume
+  hide()
+  if(!page){
+   s.costume=s.retained=s.vertices=s.pages=s.ranges=s.draws=0
+   return 0
+  }
+  const g=page.g
+  if(!rebuild&&(!order||reorderStreet44(g)))return submitStreet44(s,page,g.index.count)
+  let count=0
+  page.wait=[]
+  for(let i=0;i<seen.length;i++){
+   const a=seen[i]
+   a.ord44=i;a.start44=count;a.ranges45=[]
+   queue45(a,a.level45)
+   a.length44=page.wait[i].count;count+=a.length44
+  }
+  // 순번이 섞여도 한 drawElements가 같은 순서로 같은 세모를 그린다.
+  const index=page.n<65536?new Uint16Array(count):new Uint32Array(count)
+  let j=0
+  for(const {a,blocks} of page.wait)for(const [src,k] of blocks){
+   const base=a.v+k
+   for(let i=0;i<src.length;i++)index[j++]=base+src[i]
+  }
+  page.wait.length=0
+  if(g.index){
+   // r147은 geometry 폐기 때 등록된 모든 속성을 지운다. 재사용할 점은 분리한다.
+   const keep=g.attributes
+   pages.delete(page);g.attributes={}
+   try{g.dispose()}finally{g.attributes=keep;pages.add(page)}
+  }
+  g.setIndex(new T.BufferAttribute(index,1).onUpload(uploaded))
+  g.setDrawRange(0,count)
+  page.views[0]={g,owner:page}
+  s.newBytes+=index.byteLength+page.sent44;page.sent44=0
+  return submitStreet44(s,page,count)
+ }
+ function submitStreet44(s,page,count){
+  if(count){
+   const d=run(0,page.views[0])
+   d.runs=1;d.lens[0]=d.total=count;d.offs[0]=0
+  }
+  s.retained=cache.size;s.vertices=vertices;s.pages=1
+  s.ranges=s.draws=+!!count
+  s.costume=count/3
+  return s.costume
+ }
  function restore(){if(undo){undo();undo=null}}
  function run(i,page){
   let d=draws[i]
   if(!d){
    const mesh=new T.Mesh(page.g,mat)
-   mesh.frustumCulled=false;mesh.renderOrder=1;mesh.name='AN’S · 군중34 옷'
+   mesh.frustumCulled=false;mesh.renderOrder=mem44&&channel44()==='STREET'?0:1;mesh.name='AN’S · 군중34 옷'
    d={mesh,lens:new Int32Array(batch.cap),offs:new Int32Array(batch.cap)}
    draws.push(d);batch.mesh.add(mesh)
    mesh.onBeforeRender=r=>{
     watch(r)
+    if(street44())streetRenderer44=r
     restore()
     const g=mesh.geometry,bytes=g.index.array.BYTES_PER_ELEMENT
     if(d.runs===1){g.setDrawRange(d.offs[0]/bytes,d.total);return}
@@ -273,11 +498,18 @@ function vat(o){
     if(!a.n){if(!list.length)cache.delete(p);continue}
     list[copy]=a;a.copy=copy;pending.push(a);nv+=a.n
    }
-   if(a.page)a.page.last=tick
+   if(a.page){a.page.last=tick;a.page.owner44=channel44()}
    a.row=row;seen.push(a)
   }
+  if(street44()){
+   streetLayout44()
+   pending.length=0
+   return selectStreet44(s,true)
+  }
   // Evict unreferenced pages first, then recycle a fragmented full cache.
-  for(const page of pages)if(page.last!==tick&&(free.length<pending.length||tick-page.last>90))drop(page)
+  for(const page of pages)if(page.last!==tick&&(
+   free.length<pending.length||tick-page.last>90
+  ))drop(page)
   if(pending.length>free.length){
    // When the slot budget is exhausted, rebuild from profiles, not GPU data.
    for(const page of pages)drop(page)
@@ -294,6 +526,7 @@ function vat(o){
  const tolerance45=[0,.004,.012,.040]
  function density45(){
   const ctx=batch.perf34?.context,c=ctx?.camera,r=ctx?.renderer
+  if(ctx?.px45>0)return ctx.px45
   if(!W.fast42||!c?.isOrthographicCamera||!r||r.xr?.isPresenting||c.isArrayCamera)return Infinity
   r.getCurrentViewport(viewport45)
   let w=viewport45.z,h=viewport45.w
@@ -323,6 +556,8 @@ function vat(o){
  function queue45(a,l){
   const parts=a.parts45,range=a.ranges45,ids=a.keys45
   if(range[l])return
+  // The initial full indices are in tmp. A zoom can race the idle work.
+  if(!a.tmp&&a.deferred45)resolve45(a)
   if(parts){
    for(let v=0;v<4;v++)if(range[v]){
     let same=true
@@ -336,6 +571,7 @@ function vat(o){
   let count=0,src=a.tmp?.index.array
   const blocks=[]
   if(!parts){
+   if(!src)src=shape(a.p).tmp.index.array
    blocks.push([src,0]);count=src.length
   }else for(let j=0;j<parts.length;j+=6){
    const cut=l?parts[j+2+l]:-1
@@ -378,6 +614,7 @@ function vat(o){
   wait.length=0;s.newBytes+=ix.byteLength
  }
  function select45(s,force=false){
+  if(street44())return selectStreet44(s,force)
   const px=density45(),hist=s.levels45=[0,0,0,0]
   for(const a of seen){
    const l=detail45(a,px)
@@ -414,7 +651,7 @@ function vat(o){
   canvas?.removeEventListener('webglcontextrestored',reset)
   seen.length=pending.length=draws.length=0;empty.dispose();lookup.dispose();mat.dispose();cache.clear()
  }
- return {update,hide,release,restore,check,select45}
+ return {update,hide,release,restore,check,select45,density45,leave44}
 }
 // The base prop pass and the floor shadow share rid, not the wardrobe row
 // texture. Keep a separate selection for FLOOR, so DAY in the same renderer
@@ -512,7 +749,10 @@ function adapt(plain,o){
  const self=batch.perf34={
   context:null,active:false,stats:null,
   add(people){return clothes.update(people,self.stats)},
-  restore:clothes.restore
+  restore:clothes.restore,
+  leave44(channel){
+   if(clothes.leave44(channel)){live=false;last.length=dense.length=0}
+  }
  }
  // Keep the same atlas neighbourhood as the uncropped batch. r147 builds
  // mip levels over the entire sheet, so an adjacent cell affects edge colours.
@@ -571,6 +811,11 @@ function adapt(plain,o){
   // The original view already instances immutable body part ranges, with
   // its own WEBGL_multi_draw and ordinary drawElementsInstanced fallback.
   // Keep its atlas instead of expanding a fresh 32-bit index list per pose.
+  // 몸도 옷과 같은 규칙(tools/body_fine.cjs). 화면 배율은 모두에게 같으므로 한 장에 한 벌: 가장 큰 사람(1.2배)의 오차가 화면에서 반의 반 점보다 작을 때만. 지금은 바깥(px45)만: 층 안쪽은 화면을 견준 뒤에
+  const px=clothes.density45()*1.2,was=self.body45||0;let grade=0
+  if(W.fast42&&ctx?.px45&&Number.isFinite(px))for(let n=3;n>0;n--)if(px*[0,.004,.012,.040][n]<(n<=was?.25:.21)){grade=n;break}
+  if(grade!==was)live=false
+  self.body45=s.body45=grade
   if(live&&n===last.length&&dense.every((p,i)=>p===last[i])){
    atlas43(actors,false)
    Object.assign(s,previous)
@@ -595,10 +840,19 @@ function adapt(plain,o){
   held?.release();clothes.release();small?.dispose();delete batch.perf34
   last.length=dense.length=0;oldRelease()
  }
- return {update,dispose,mesh:plain.mesh,materialize:plain.materialize,parts:plain.parts,vertices:plain.vertices,
+ return {update,dispose,mesh:plain.mesh,materialize:plain.materialize,list45:()=>plain.list45(self.body45||0),parts:plain.parts,vertices:plain.vertices,
    get multi(){return plain.multi},get submitted(){return plain.submitted}}
 }
 const baseBind=W.bind
 W.bind=function(e,...opts){const res=baseBind.call(W,e,...opts);bind(e);return res}
-G.ANS_Crowd34={bind,adapt,version:34}
+// 엔진 없이 batch 만 쓰는 곳(바깥 거리·시간표 사람): 화면 1 m 가 기기 점 몇 개인지만 넘겨 같은 벌 고르기를 씀. 잘라 내기(뷰포트를 봐야 함)는 안 씀
+function around(batch,camera,draw){
+ const m=batch.perf34,e=camera?.projectionMatrix?.elements
+ if(!m||!W.fast42||!on()||!camera.isOrthographicCamera||!e)return draw()
+ const r=G.ANS_RENDERER45?.();if(!r)return draw()
+ const dpr=Math.max(G.devicePixelRatio||1,r.getPixelRatio()),px45=Math.max(Math.abs(e[0])*G.innerWidth,Math.abs(e[5])*G.innerHeight)*.5*dpr
+ m.context=px45>0?{renderer:r,camera,px45}:null
+ try{return draw()}finally{m.context=null}
+}
+G.ANS_Crowd34={bind,adapt,around,version:34}
 })(window,window.ANS_WARDROBE)

@@ -3,6 +3,7 @@
 'use strict'
 if(W.attach)return
 const fast42=W.fast42
+const mem44=()=>G.ANS_MEMORY39===true&&G.ANS_MEM44!==false
 const N=6,NC=15
 const V=(n)=>'guest_'+String(n).padStart(2,'0')
 const seed=W.hash
@@ -313,7 +314,7 @@ function bytesAt42(id){
  const hit=recent42(id)
  if(hit)return hit.u
  const encoded=W.baked42.parts[id]
- const b=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):null
+ const b=encoded instanceof Uint8Array?encoded:Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):null
  let raw=b
  if(!raw){
   const str=atob(encoded);raw=new Uint8Array(str.length)
@@ -350,6 +351,8 @@ function bytesAt42(id){
   if(base.length!==n)throw Error('옷본 바탕 길이')
   for(let i=0;i<n;i++)u[i]^=base[i]
  }
+ // LRU 퇴출 뒤에도 같은 압축 원본으로 복원한다. 쓴 조각만 문자열을 버린다.
+ if(mem44()&&typeof encoded==='string')W.baked42.parts[id]=raw
  remember42(id,{u,size:n+320})
  return u
 }
@@ -601,6 +604,16 @@ function customBlock(T,chunks,slot){
  }
  return g
 }
+// 몸(얼굴·머리·신발·원래 옷)의 '반 점보다 작은 조각만 뺀' 세모 차례(tools/body_fine.cjs 가 구움). 꼭짓점은 그대로 함께 씀. 못 받으면 온 모양으로 그림
+let fineBody45
+function loadFine45(){
+ return fineBody45||=!fast42?Promise.resolve(null):(async()=>{
+  const v=G.packV26?.('bodyfine45.bin')||'1',r=await fetch('packs/bodyfine45.bin?v='+v);if(!r.ok)throw Error('몸 차례 '+r.status)
+  const u=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),n=new DataView(u.buffer).getUint32(0,true)
+  return {...JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),u,at:4+n,all:(u.length-4-n)/2}
+ })().catch(e=>{console.warn('[옷장] 몸 차례를 못 받아 온 모양으로 그림',e);return null})
+}
+function readFine45(f,at,n,off,out,to){let p=0;for(let i=0;i<n;i++){const w=f.u[f.at+at+i]|f.u[f.at+f.all+at+i]<<8;p+=(w>>>1)^-(w&1);out[to+i]=p+off}}
 // Five bins keep connected surfaces intact: clothes, face, hair, shoes, and the fitted hairline.
 // A single combined index buffer is drawn with per-bin instance counts. A WebGL2 fallback uses identical indices.
 // Retain the full r147 cell layout. Only the cells referenced by the current
@@ -660,7 +673,7 @@ function atlas42(T,sources,grid,tile){
  function dispose(){rt.dispose();tileCanvas.width=tileCanvas.height=1;need.clear()}
  return {texture,select,flush,dispose,stats}
 }
-function compile(T,batch,ids,opt){
+function compile(T,batch,ids,opt,fine){
  const src=batch.models
  const sources=ids.map(id=>{const m=src[id],t=m.tiers[0];if(!t?.g)throw Error('큰 원본을 읽지 못했습니다 '+id);return {id,m,t,g:t.g}})
  const d=ids.length,H=batch.cap||batch.max||400,grid=Math.ceil(Math.sqrt(d)),tile=opt.tex||512
@@ -682,9 +695,11 @@ function compile(T,batch,ids,opt){
  const geo=new T.InstancedBufferGeometry(),g0=sources[0].g
  const attr=['aP','aD','aT','aJ','aW','aN','aC','aM']
  let cap=n,ic=k
- const bin=[],byName=new Map(),extList=new Map()
+ const bin=[],byName=new Map(),extList=new Map(),cut45=[]
+ for(const {id,g} of sources){const r=fine?.models[id+'/'+g.attributes.aP.count+'/'+g.index.count];if(r)for(const q of r)for(let l=0;l<3;l++)if(q[1+2*l]>=0)ic+=q[2+2*l]}
  const parts38=accessories(T);G.ANS_FACES38?.frames(T,W,parts38)
- for(const [name,L]of Object.entries(parts38))extList.set(name,extraBlock(T,L))
+ const extraFine=(name,b)=>fine?.models['+'+name+'/'+b.joint.length+'/'+b.ix.length]
+ for(const [name,L]of Object.entries(parts38)){const b=extraBlock(T,L),r=extraFine(name,b);extList.set(name,b);if(r)for(let l=0;l<3;l++)if(r[1+2*l]>=0)ic+=r[2+2*l]}
  function rebuild(){
   const bCount=cap,iCount=ic
   for(let x of extList.values()){cap+=x.joint.length;ic+=x.ix.length}
@@ -731,7 +746,11 @@ function compile(T,batch,ids,opt){
    }
    G.ANS_FACES38?.tame(id,geo.attributes.aP.array,off,vcount,col,geo.attributes.aM.array)
    byName.set(id,bin.length)
-   for(const a of buckets){geo.index.array.set(a,io);bin.push([io*4,a.length]);io+=a.length}
+   const fr=fine?.models[id+'/'+vcount+'/'+F.length]
+   if(fr&&fr.some((q,z)=>q[0]!==buckets[z].length))throw Error('몸 차례가 몸과 다름(tools/body_fine.cjs 다시) '+id)
+   buckets.forEach((a,z)=>{geo.index.array.set(a,io);const own=[io*4,a.length],lv=[own,own,own,own];bin.push(own);io+=a.length
+    if(fr)for(let l=0;l<3;l++){const at=fr[z][1+2*l],n=fr[z][2+2*l];if(at<0){lv[l+1]=lv[l];continue}readFine45(fine,at,n,off,geo.index.array,io);lv[l+1]=[io*4,n];io+=n}
+    cut45.push(lv)})
    // All model-local indices stay local. Vertex attributes are read-only at this point.
    // aC differs for certain models (colour repair above), so check before sharing it.
    if(G.ANS_MEMORY39)for(const key of attr){
@@ -744,12 +763,52 @@ function compile(T,batch,ids,opt){
   for(let [name,b]of extList){
    byName.set(name,bin.length)
    const panel41=name==='배낭'?4:name==='토트'?3:name==='크로스'?6:0
-   putExtras(geo,b,off,bin.length,io,panel41);bin.push([io*4,b.ix.length]);io+=b.ix.length;off+=b.joint.length
+   putExtras(geo,b,off,bin.length,io,panel41);{const own=[io*4,b.ix.length],lv=[own,own,own,own],r=extraFine(name,b);bin.push(own);io+=b.ix.length
+     if(r)for(let l=0;l<3;l++){const at=r[1+2*l],n=r[2+2*l];if(at<0){lv[l+1]=lv[l];continue}readFine45(fine,at,n,off,geo.index.array,io);lv[l+1]=[io*4,n];io+=n}
+     cut45.push(lv)}off+=b.joint.length
   }
   if(off!==cap||io!==ic||!bCount||!iCount)throw Error('옷장 결합 길이 오류')
  }
 
  rebuild()
+ // 32비트로 합친 몸 번호표는 GPU 전송 후 사본을 보유하지 않는다.
+ // 다시 읽을 때만 기존의 모델별 색인과 슬롯을 원래 순서로 합친다.
+ function restoreIndex44(){
+  const out=new Uint32Array(ic),next=Uint32Array.from(bin,b=>b[0]/4)
+  const slot=geo.attributes.aS.array
+  let off=0
+  // 기존 몸과 같은 순서로 fine45의 추가 색인도 원본 바이트에서 복원한다.
+  function cuts(q,j,off){
+   if(!q)return
+   for(let l=0;l<3;l++)if(q[1+2*l]>=0)readFine45(fine,q[1+2*l],q[2+2*l],off,out,cut45[j][l+1][0]/4)
+  }
+  for(const {id,g} of sources){
+   const f=g.index.array
+   for(let t=0;t<f.length;t++){
+    const v=off+f[t]
+    out[next[slot[v]]++]=v
+   }
+   const fr=fine?.models[id+'/'+g.attributes.aP.count+'/'+f.length]
+   if(fr)for(let z=0;z<fr.length;z++)cuts(fr[z],byName.get(id)+z,off)
+   off+=g.attributes.aP.count
+  }
+  for(const [name,b] of extList){
+   const start=bin[byName.get(name)][0]/4
+   for(let j=0;j<b.ix.length;j++)out[start+j]=off+b.ix[j]
+   cuts(extraFine(name,b),byName.get(name),off)
+   off+=b.joint.length
+  }
+  return out
+ }
+ function dropIndex44(){
+  const set=value=>Object.defineProperty(this,'array',{value,configurable:true,writable:true,enumerable:true})
+  Object.defineProperty(this,'array',{enumerable:true,configurable:true,set,
+   get(){const value=restoreIndex44();set(value);return value}})
+ }
+ if(mem44()){
+  G.Memory39?.body44?.(geo,sources,attr)
+  geo.index.onUpload(dropIndex44)
+ }
  const L=bin.length,rows=uniforms(T,L,H),dyes=uniforms(T,NC,H),uniforms0=sources[0].m.u
  const face38=G.ANS_FACES38?.create(T,H,ids),base38=shader(sources[0].t.mesh.material[0],d)
  const skin38=face38?face38.shader(...base38):base38
@@ -771,9 +830,12 @@ function compile(T,batch,ids,opt){
    submitted=multi?1:active
  }
  function restore(){if(!hooked)return;if(had)gl.drawElementsInstanced=orig;else delete gl.drawElementsInstanced;hooked=false}
+ // r147은 복구할 때 같은 gl 객체의 확장과 renderer.properties를 다시 만든다.
+ let properties44
  mesh.onBeforeRender=renderer=>{
    restore();sheet?.flush(renderer)
-   if(gl!==renderer.getContext()){
+   if(gl!==renderer.getContext()||mem44()&&properties44!==renderer.properties){
+    properties44=renderer.properties
     gl=renderer.getContext();multi=opt.multi===false?null:gl.getExtension('WEBGL_multi_draw')
    }
    had=Object.hasOwnProperty.call(gl,'drawElementsInstanced');orig=gl.drawElementsInstanced
@@ -885,15 +947,16 @@ function compile(T,batch,ids,opt){
  }
  function update(people){
   if(face38)people=face38.update(people)
-  num.fill(0);active=tri=0
+  num.fill(0);active=tri=0;const l45=batch.perf34?.active?batch.perf34.body45||0:0
   for(let i=0;i<people.length;i++){
    const a=materialize(people[i])
    dyes.a.set(a.ink,NC*4*i)
    for(let ix of a.list)rows.a[(L*(num[ix]++)+ix)*4]=i
   }
   for(let j=0;j<L;j++)if(num[j]&&bin[j][1]){
-    starts[active]=bin[j][0];lens[active]=bin[j][1];counts[active]=num[j]
-    tri+=bin[j][1]*num[j];active++
+    const b=l45&&cut45[j]?cut45[j][l45]:bin[j];if(!b[1])continue
+    starts[active]=b[0];lens[active]=b[1];counts[active]=num[j]
+    tri+=b[1]*num[j];active++
   }
   sheet?.select(people,num)
   tri/=3;mesh.visible=!!active
@@ -902,7 +965,9 @@ function compile(T,batch,ids,opt){
   return {triangles:tri+ext,calls:((multi||!gl&&opt.multi!==false)&&active?1:active)+(ext?1:0),groups:active,registeredTriangles:ext}
  }
  function dispose(){face38?.dispose();restore();for(const s of streams37.values())s.dispose();streams37.clear();mesh.removeFromParent();material.dispose();geo.dispose();for(let u of [ref,rows,dyes])u.map.dispose();if(sheet)sheet.dispose();else{texture.dispose();map.width=map.height=1}}
- const plain={update,dispose,mesh,materialize,parts:L,vertices:cap,get multi(){return !!multi},get submitted(){return submitted}}
+ // 재기용: 지금 어느 묶음이 세모를 얼마나 쓰나
+ const list45=l=>bin.map((b,j)=>[[...byName].filter(v=>v[1]<=j).at(-1)?.[0]+'+'+(j%N),num[j],(l&&cut45[j]?cut45[j][l]:b)[1]/3]).filter(v=>v[1]).sort((a,b)=>b[1]*b[2]-a[1]*a[2]).slice(0,12)
+ const plain={update,dispose,mesh,materialize,list45,parts:L,vertices:cap,get multi(){return !!multi},get submitted(){return submitted}}
  return G.ANS_Crowd34?.adapt(plain,{T,batch,meshData,customBlock,sheet,vs,fs,slot:d*N,uniforms34,geo,bin,num,rows,dyes,hide:()=>{for(const st of streams37.values())st.hide()}})||plain
 }
 // 아기는 기존 HERD6의 한 벌 옷과 신발만 바꾼다. 머리와 손의 원래 픽셀은 유지한다.
@@ -941,7 +1006,8 @@ function attach(T,batch,key,opt={}){
  const config=opt.cfg||G.STAFF6_CFG,book=opt.book||W.world
  const previous=batch.update,release=batch.dispose,task=batch.loaded
  const ids=new WeakMap(),actors=[]
- const warm=fast42?warmer42(batch,ids,book):null
+ // 층 명부만 보고 옷을 미리 풀지 않는다. 실제 선택된 옷만 piece42에서 푼다.
+ const warm=fast42&&!mem44()?warmer42(batch,ids,book):null
  let view,baby,closed=false
  const handle=batch.wardrobe34={get view(){return view},key,book,profile,stats:null,plan}
  config.keep=64;config.up=[0,0,0,0];config.down=[0,0,0,0]
@@ -990,7 +1056,10 @@ function attach(T,batch,key,opt={}){
    if(closed)return
    if(G.ANS_FACES38)await G.ANS_FACES38.loadSkins(fast42?list:undefined)
    if(closed)return
-   view=compile(T,batch,list,opt);baby=babies(T,batch.herd,key,book)
+   const fine45=await loadFine45();if(closed)return
+   view=compile(T,batch,list,opt,fine45);baby=babies(T,batch.herd,key,book)
+   // fast43의 정적 페이지가 있으면 거리도 같은 방식으로 원본 옷을 한 번만 보낸다.
+   if(mem44()&&key==='street'&&batch.perf34?.restore&&!batch.stream37)batch.stream37='STREET'
    return handle
  })
  batch.update=function(list,high,clock,mid){

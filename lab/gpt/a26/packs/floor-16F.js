@@ -511,6 +511,15 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
    const panel=clearDoor?M.glass:B?velvet:west?oak:id==='K1-OUT'?iron:'#DDDAD1'
    stats.doors.push(id)
    if(!lo){
+    // 유도등이 문 위 유리 안에 묻히거나 뜨지 않게 뒷면을 49 mm 유리에 맞춘다.
+    // 피난 방향과 실측 기준점은 유지한다. 층을 다시 열어도 같은 거리로 계산한다.
+    const lamp43=clearDoor&&window.Sign26?.SIGNS?.['16F']?.find(q=>
+     q[0]==='D'&&hypot(q[1]-cx,q[2]-cy)<.10)
+    if(lamp43){
+     const n=Math.round(lamp43[4]/(PI/2))*(PI/2)
+     lamp43[4]=n
+     lamp43[7]=lamp43[8]+.049/2+(cx-lamp43[1])*cos(n)+(cy-lamp43[2])*sin(n)
+    }
     b(0,0,height+.055,L,.049,Z-height-.055,clearDoor?M.glass:B?velvet:west?sand:zone==='K1'?charcoal:'#E9E4DB',clearDoor?9:4)
     b(0,0,height,L+.042,.081,.055,brass,2)
    }

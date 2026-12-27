@@ -714,16 +714,60 @@ function sheets45(index,pos){
  }
  return keep
 }
+// 전달된 Float32 좌표가 같은 점만 묶고, 반대 방향 변을 표 안에서 연결한다.
+// 해시는 찾을 칸만 고른다. 좌표 세 개와 변 양 끝은 항상 원래 값으로 확인한다.
+function sheets44(index,pos){
+ const nv=pos.length/3,n=index.length/3
+ // 기존 변 번호(u*4194304+v)가 겹칠 수 있는 크기나 비정상 자료는 원래 계산으로.
+ if(nv>4194304||index.length%3)return sheets45(index,pos)
+ for(let i=0;i<index.length;i++)if(index[i]>=nv)return sheets45(index,pos)
+ for(let i=0;i<pos.length;i++)if(!Number.isFinite(pos[i]))return sheets45(index,pos)
+ const bits=new Uint32Array(pos.buffer,pos.byteOffset,pos.length)
+ const id=new Uint32Array(nv),slot=new Uint32Array(nv*2+1)
+ const head=new Uint32Array(index.length),next=new Uint32Array(index.length)
+ const N=new Float32Array(index.length),keep=new Uint8Array(n)
+ const word=i=>pos[i]===0?0:bits[i] // -0과 +0은 같은 점
+ function point(v){
+  if(id[v])return id[v]
+  const a=v*3,h=Math.imul(word(a),73856093)^Math.imul(word(a+1),19349663)^Math.imul(word(a+2),83492791)
+  let j=((h^(h>>>16))>>>0)%slot.length
+  while(slot[j]){
+   const b=(slot[j]-1)*3
+   if(pos[a]===pos[b]&&pos[a+1]===pos[b+1]&&pos[a+2]===pos[b+2])return id[v]=slot[j]
+   if(++j===slot.length)j=0
+  }
+  return id[v]=slot[j]=v+1
+ }
+ const hash=(u,v)=>((Math.imul(u,73856093)^Math.imul(v,19349663))>>>0)%head.length
+ for(let t=0;t<n;t++){
+  const a=index[t*3]*3,b=index[t*3+1]*3,c=index[t*3+2]*3,ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx,l=Math.hypot(x,y,z)||1
+  N[t*3]=x/l;N[t*3+1]=y/l;N[t*3+2]=z/l
+  for(let e=0;e<3;e++){
+   const i=t*3+e,u=point(index[i]),v=point(index[t*3+(e+1)%3])
+   if(u===v)continue
+   // 뒤쪽 세모를 만날 때 한 번 비교하고 양쪽을 함께 표시한다.
+   for(let j=head[hash(v,u)]-1;j>=0;j=next[j]-1){
+    if(id[index[j]]!==v||id[index[j%3===2?j-2:j+1]]!==u)continue
+    const o=Math.floor(j/3)
+    if(N[t*3]*N[o*3]+N[t*3+1]*N[o*3+1]+N[t*3+2]*N[o*3+2]<-.99)keep[t]=keep[o]=1
+   }
+   const h=hash(u,v);next[i]=head[h];head[h]=i+1
+  }
+ }
+ return keep
+}
 MeshoptSimplifier.ready.then(()=>{
  MeshoptSimplifier.useExperimentalFeatures=true
- onmessage=({data:{id,index,pos,attr,size,weights,e}})=>{
+ onmessage=({data:{id,index,pos,attr,size,weights,e,mem44}})=>{
   let out=null
   try{
-   const keep=sheets45(index,pos);let k=0,m=0;for(const v of keep)k+=v
-   const free=new Uint32Array(index.length-k*3),flat=new Uint32Array(k*3);k=0
+   const keep=mem44?sheets44(index,pos):sheets45(index,pos);let k=0,m=0;for(const v of keep)k+=v
+   // index는 이 작업에 양도된 사본이다. 읽은 자리까지만 앞으로 당긴다.
+   const free=mem44?index.subarray(0,index.length-k*3):new Uint32Array(index.length-k*3),flat=new Uint32Array(k*3);k=0
    for(let t=0;t<keep.length;t++)for(let c=0;c<3;c++)if(keep[t])flat[k++]=index[t*3+c];else free[m++]=index[t*3+c]
    const r=m?MeshoptSimplifier.simplifyWithAttributes(free,pos,3,attr,size,weights,null,0,e,['ErrorAbsolute','Permissive','Prune'])[0]:free
-   out=new Uint32Array(r.length+k);out.set(r);out.set(flat,r.length)
+   if(mem44&&!k)out=r
+   else{out=new Uint32Array(r.length+k);out.set(r);out.set(flat,r.length)}
   }catch(x){postMessage({id,error:String(x)});return}
   postMessage({id,out},[out.buffer])
  }

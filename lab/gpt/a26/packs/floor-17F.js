@@ -514,7 +514,7 @@ window.Vip17=function(C,d,info){
   for(let i=0;i<6;i++)wall(bands[i],bands[i+1],m,false);
   for(let j of [0,n])for(let i=1;i<6;i++)face(bands[0][j],bands[i][j],bands[i+1][j],null,m)
  }
- const indices=k=>obs.map((o,i)=>o.kind===k?i:-1).filter(i=>i>=0);
+ const indices=k=>obs.map((o,i)=>o.kind===k&&!o.retired42?i:-1).filter(i=>i>=0);
  const pose=(i,o={})=>({i,x:sizes[i].x,y:sizes[i].y,a:turn[obs[i].face]||0,...o});
  function repeated(){
   repeat('벤치',()=>{
@@ -1379,4 +1379,10 @@ window.Vip17=function(C,d,info){
  Object.assign(C.stats,{vipSeats:67,people:0});info.fixtures=byId.size;
 }
 
+// 룸 A 도면의 상시 휠체어 배치. 식탁 6자리는 의자 다섯과 휠체어 한 자리.
+// 배열 번호는 다른 집기와 조명이 참조하므로 유지한다.
+const room43=window.sectionFloors12[16].vip17,chairs43=room43['룸A_휠체어때']['의자'];
+room43.objs[103].pts=chairs43[2];
+room43.objs[105].pts=chairs43[3];
+Object.assign(room43.objs[104],{seat:0,retired42:true});
 })();

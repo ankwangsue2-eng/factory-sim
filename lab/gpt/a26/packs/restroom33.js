@@ -12,9 +12,15 @@ async function load(key,url){
  if(!/^(B[1-5]|[1-9]F|1[0-7]F)$/.test(key))throw Error('층 '+key)
  if(data.has(key))return data.get(key)
  if(!cache.has(key))cache.set(key,(async()=>{
-  const resp=await fetch(url||bases+key+'.json?v=33.18')
-  if(!resp.ok)throw Error('화장실 '+key+' '+resp.status)
-  const d=await resp.json();if(d.schema!==33||d.floor!==key)throw Error('화장실 층 자료 '+key)
+  const path=url||bases+key+'.json?v=33.18'
+  let d
+  if(G.Open45?.active)d=await G.Open45.json(key,path)
+  else{
+   const resp=await fetch(path)
+   if(!resp.ok)throw Error('화장실 '+key+' '+resp.status)
+   d=await resp.json()
+  }
+  if(d.schema!==33||d.floor!==key)throw Error('화장실 층 자료 '+key)
   data.set(key,d);return d
  })().finally(()=>cache.delete(key)))
  return cache.get(key)
@@ -1466,6 +1472,6 @@ function replace(k,x,y){
  if(k==='terrace4'||k==='terrace6')k=k.slice(-1)+'F'
  return !!data.get(k)?.rooms.some(r=>!r.overlap&&r.stalls.some(p=>hypot(p[0]-x-260,p[1]+y-18)<.095))
 }
-const API=G.Restroom33={register,parkingSim,parkingView,replace,load,create,attach,data,current:null,has:k=>data.has(k),put:d=>data.set(d.floor,d),notify:(a,k)=>API.current?.notify(a,k),request:(a,q)=>API.current?.request(a,q)}
+const API=G.Restroom33={known45:k=>data.has(k)||cache.has(k),register,parkingSim,parkingView,replace,load,create,attach,data,current:null,has:k=>data.has(k),put:d=>data.set(d.floor,d),notify:(a,k)=>API.current?.notify(a,k),request:(a,q)=>API.current?.request(a,q)}
 if(typeof module!=='undefined'&&module.exports)module.exports=API
 })(globalThis)

@@ -78,5 +78,6 @@ d.route=function(f){
 }
 
 if(G.PEOPLE_FLOOR?.[key]?.F)d.route(G.PEOPLE_FLOOR[key].F)
+G.Shops26?.way41f?.align?.(key)
 
 })(window)
