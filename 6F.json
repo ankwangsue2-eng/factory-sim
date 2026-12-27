@@ -1,0 +1,39 @@
+{
+ "층": "6F",
+ "오류": [],
+ "경고": [
+  "[사람] 껐습니다: TypeError: 옷장34 · 없는 옷 O35_가방\n    at check (packs/wardrobe34.js:8:33)\n    at Object.shape (packs/wardrobe34.js:58:24)\n    at Object.object (packs/outfit35.js:576:17)\n    at packs/outfit36-view.js:22:50\n    at add (packs/outfit36-view.js:17:29)\n    at goods (packs/outfit36-view.js:22:11)\n "
+ ],
+ "사진": [
+  "전체",
+  "칸01",
+  "칸02",
+  "칸03",
+  "칸04",
+  "칸05",
+  "칸06",
+  "칸07",
+  "칸08",
+  "칸09",
+  "칸10",
+  "칸11",
+  "칸12",
+  "칸13",
+  "칸14",
+  "칸15"
+ ],
+ "처음 여는 초": 50,
+ "층 여는 초": 28,
+ "수": {
+  "보임": 7,
+  "세모": null,
+  "그리기": null
+ },
+ "메모리": {
+  "MB": 1100,
+  "geo": 305,
+  "tex": 108,
+  "세모": 2,
+  "속": 0
+ }
+}

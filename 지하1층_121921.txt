@@ -1,0 +1,18 @@
+검사 121921 장면 389 프레임 20 Hz · 보행 8 Hz 화면 보간
+경과 2 분 2 회 재탐색
+경과 4 분 2 회 재탐색
+경과 6 분 2 회 재탐색
+경과 8 분 2 회 재탐색
+50초 걸림 · 벽 0 겹침 0 순간이동 0 30초 갇힘 3 · 다시 정함 {"browse":94,"stroll":81,"approach":26,"serverWalk":7,"return":38,"toSeat":15,"xMach":3,"gate":29,"xPark":22,"xCart":5,"toBench":3,"xServe":3,"xTidy":4,"home":7,"xBasketBack":3,"xBasket":1,"xWay":1,"xCartBack":8,"queue":11,"meet":2}
+     갇힘 {"from":57,"id":213,"role":"guest","at":87,"x":284.27,"z":4.28,"state":"return","goal":[282.87,-12.47],"chair":572,"exit":572,"칸":-1,"near":"241 guest sit -0.57,0.00 | 240 guest toSeat 0.23,0.52","sec":51}
+     갇힘 {"from":58,"id":240,"role":"guest","at":88,"x":284.5,"z":4.8,"state":"toSeat","goal":[284.9,4.28],"chair":-1,"exit":-1,"칸":21990,"near":"213 guest return -0.23,-0.52","sec":47}
+     갇힘 {"from":498,"id":240,"role":"guest","at":528,"x":282.55,"z":4.48,"state":"toSeat","goal":[284.9,4.28],"chair":-1,"exit":-1,"칸":20869,"near":"208 guest browse 0.43,-0.53 | 81 guest toSeat -0.12,0.81","sec":46}
+장부 {"ok":true,"total":57083,"now":57083,"bad":0,"by":{"shelf":1982,"store":19940,"paper":4943,"out":91,"slips":9994,"cups":9991,"컵":9997,"case":31,"종이":0,"싼 종이":8,"버린 컵":2,"tower":36,"stand":11,"use":9,"pocket":5,"bag#317":2,"bin":1,"hand":12,"cart":12,"bag#274":1,"arm":8,"bag#331":2,"bag#332":1,"bag#346":1,"bag#334":1,"bag#355":1,"bag#353":1}} []
+판매(물건 있는 계산) 푸른장 마켓(신선·식료품) 31건 물건 1.3개 12.8초(11~18) · CAVELIAN(와인) 12건 물건 1.0개 10.0초(9~11) · 물비늘(수산) 2건 물건 1.0개 10.7초(10~11) · 한결(발효식품) 4건 물건 1.0개 10.2초(10~11)
+연 계산대 평균 4.9 최대 11 · 줄 평균 0.4 최대 4 · 결제 {"order":[76,4.4],"pay":[178,4.6],"bag":[52,3.4]}
+손 시킴 1396 못 닿음 45 {"집음":[8,0.066],"봉투":[25,0.085],"담음":[4,0.083],"올림":[3,0.04],"저울":[1,0.027],"카트":[2,0.183],"봉투 꺼냄":[2,0.131]} · 가장 오래 묶임 583 [ 241, 'sit', 'B1' ]
+안전장치로 풀어 준 사람 3
+카트 {"taken":12,"back":3,"hit":2143,"pivot":7298,"stuck":0,"retry":{"browse":94,"stroll":81,"approach":26,"serverWalk":7,"return":38,"toSeat":15,"gate":29,"xPark":22,"xCart":5,"toBench":3,"home":7,"xCartBack":8,"queue":11,"meet":2},"retrace":2,"기계":{"주문 기계":5,"보관함에 맡김":6,"물":8,"보관함에서 찾음":2,"분리수거":3},"문":{"유리문":6,"뚜껑":6,"못 엶":0,"막이":24},"누름":46}
+건네기 {"served":8,"filled":3,"late":0}
+새 설비에서 집음 {"비닐 랩 상자":1,"아이스크림 막대":3,"키친타월 두 롤":2,"아이스크림 콘":3}
+음식 장부 {"kitchen":1,"plate":1,"pass":0,"hand":14,"table":48,"rack":4,"pile":0,"cart":22,"tub":0,"ordered":236,"served":78,"returned":172,"washed":146,"seeded":156,"parties":53,"in9":222,"wiped":81,"together":18,"lost":776,"taps":15,"tapsBack":15,"out":62,"back":172,"ok":false,"chairOver":0}
