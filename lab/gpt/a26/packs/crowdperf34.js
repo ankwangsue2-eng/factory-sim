@@ -109,6 +109,7 @@ function vat(o){
  const tolerance45=[0,.004,.012,.040]
  function density45(){
   const ctx=batch.perf34?.context,c=ctx?.camera,r=ctx?.renderer
+  if(ctx?.px45>0)return ctx.px45
   if(!W.fast42||!c?.isOrthographicCamera||!r||r.xr?.isPresenting||c.isArrayCamera)return Infinity
   r.getCurrentViewport(viewport45)
   let w=viewport45.z,h=viewport45.w
@@ -179,7 +180,7 @@ function vat(o){
  function release(){
   if(draw)draw.removeFromParent();g?.dispose();lookup.dispose();mat.dispose();cache.clear()
  }
- return {update,hide,release}
+ return {update,hide,release,density45}
 }
 // A run is always part of the source index order. Never move vertices, change normals
 // or retriangulate a surface. Reject a whole run only if a conservative envelope is empty.
@@ -458,12 +459,15 @@ function adapt(plain,o){
      projector=projector34(o,gl)
    }
    const stage=G.ANS_CROWDPERF34
-   project=stage==='pool'?null:projector.frame(r,c)
-   const stats=self.stats={costume:0,active:actors.length}
+   project=stage==='pool'||ctx.px45?null:projector.frame(r,c)
+   // 몸도 옷과 같은 규칙. 화면 배율은 모두에게 같으므로 한 장에 한 벌: 가장 큰 사람(1.35배)의 오차가 반 점보다 작을 때만
+   const px=clothes.density45()*1.35,was=self.body45||0;self.body45=0
+   if(W.fast42&&Number.isFinite(px))for(let n=3;n>0;n--)if(px*[0,.004,.012,.040][n]<(n<=was?.5:.425)){self.body45=n;break}
+   const stats=self.stats={costume:0,active:actors.length,body45:self.body45}
    self.active=true;o.hide()
    const q=oldUpdate(actors)
    stats.unfiltered=q.triangles-q.registeredTriangles
-   if(project&&!project.ms42&&ext&&stage!=='cloth'&&stats.unfiltered){
+   if(project&&!project.ms42&&!self.body45&&ext&&stage!=='cloth'&&stats.unfiltered){
       if(!body)body=body34(plain,o,gl,ext)
       const t=body.update(project,actors.length)
       if(t!=null){
@@ -481,5 +485,14 @@ function adapt(plain,o){
 }
 const baseBind=W.bind
 W.bind=function(e,...opts){const res=baseBind.call(W,e,...opts);bind(e);return res}
-G.ANS_Crowd34={bind,adapt,version:34}
+// 엔진 없이 batch 만 쓰는 곳(바깥 거리·시간표 사람): 화면 1 m 가 기기 점 몇 개인지만 넘겨 같은 벌 고르기를 씀. 잘라 내기(뷰포트를 봐야 함)는 안 씀
+function around(batch,camera,draw){
+ const m=batch.perf34,e=camera?.projectionMatrix?.elements
+ if(!m||!W.fast42||!on()||!camera.isOrthographicCamera||!e)return draw()
+ const r=G.ANS_RENDERER45?.();if(!r)return draw()
+ const dpr=Math.max(G.devicePixelRatio||1,r.getPixelRatio()),px45=Math.max(Math.abs(e[0])*G.innerWidth,Math.abs(e[5])*G.innerHeight)*.5*dpr
+ m.context=px45>0?{renderer:r,camera,px45}:null
+ try{return draw()}finally{m.context=null}
+}
+G.ANS_Crowd34={bind,adapt,around,version:34}
 })(window,window.ANS_WARDROBE)
