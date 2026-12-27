@@ -3376,6 +3376,7 @@ async function loadExterior(){
   await Loader18.run('직원 동작과 물류',['people-props','people-upper','motions30','moments17','supply33','kitchen35'])
   await Loader18.run('계절별 진열',['wardrobe34','wardrobe34-catalog','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-K-fit','wardrobe34-collections','wardrobe34-plan','wardrobe34-view','crowdperf34','outfit35-lines','outfit35','outfit36-lines','outfit36','outfit36-view','shared37'])
   await Props30.ready()
+  if(window.ANS37.on('audit38B')&&new URLSearchParams(location.search).get('staff40')!=='0')await Loader18.run('직원 응대',['staff40-actions','staff40'])
   if(window.ANS_IDENTITY36!==false)await Loader18.run('동행',['wardrobe34','wardrobe34-catalog','wardrobe34-plan','wardrobe34-view','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-collections','identity36']) /* identity36 */
   if(window.ANS37.on('day33'))await Day33Boot({sky:i=>{if(building){setDay(i);dirty=true;if(lower)window.B5?.resize?.()}},redraw:()=>{dirty=true;if(lower)window.B5?.resize?.()}})
   if(window.Day33)window.Clock38?.(Day33)
