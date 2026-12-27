@@ -80,7 +80,7 @@ function createDoors6(C){
    const glass=pick(find(/glazing/),(x,y,z)=>{if(y<.3||y>2.3)return 0;const [k,o]=loc(x,z);return abs(k)<.03&&abs(o)<.03},(x,y,z)=>[x+q.u[0]*W,y,z+q.u[1]*W])
    if(bar?.L.length){let a=9,b=0;for(const v of bar.L){a=min(a,v[2]);b=max(b,v[2])}if(b-a>.1&&b-a<.7)q.hy=[a,b]}
    return [bar,glass]}
-  const redraw=()=>globalThis.B5?.resize?.()
+  const redraw=()=>(globalThis.B5?.inner46||globalThis.B5?.resize)?.()
   pane={recs,set(q,on){if(on){const L=made(q);recs.set(q,L);for(const r of L)put(r,4)}else{for(const r of recs.get(q)||[])if(r&&r.L.every(v=>r.A[v[0]]===Math.fround(v[4])))put(r,1);recs.delete(q)}redraw()}}
   // 화면이 움직여 배경이 새로 채워졌으면 다시 감춤
   for(const q of gates){const o=(globalThis.Unit21?.data?.objs||[]).find(v=>v.kind==='gate'&&v.basis&&hypot(v.basis[0]+260-q.cx,18-v.basis[1]-q.z)<.12);if(o){q.id=o.id;C.gone(o.id)}}

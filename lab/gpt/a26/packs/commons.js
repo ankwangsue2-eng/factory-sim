@@ -16294,13 +16294,13 @@ function wallOnly26(m){
  m.needsUpdate=true
 }
 // 안 움직이는 것은 한 번 그린 그림(색+깊이)을 두고, 화면이 그대로인 동안 매 장 움직이는 것과 유리만 그림(광수 12/27 '그림은 그대로, 최대한 빨리').
-// 모양·거리 단계는 안 건드림. 물건마다 자리·점·차례·재질 값·그림 판 번호를 매 장 견줘, 하나라도 바뀌면 그 물건을 빼고 그 장에서 바로 다시 구움(8초 가만있으면 다시 넣음).
+// 모양·거리 단계는 안 건드림. 물건마다 자리·점·차례·재질 값·그림 판 번호를 매 장 견줘, 하나라도 바뀌면 그 물건을 빼고 그 장에서 바로 다시 구움(0.4초 가만있으면 다시 넣음, 자꾸 바뀌는 것은 8초).
 // 돌리기·확대, 불빛·시간대·철, 바깥 그림, 화면 크기, 그래픽 끊김 뒤에는 통째로 버림. 그림은 화면 크기 한 벌, 층을 떠나면 놓음. 끄기 &still46=0, 재기 Still46.stats
 const Still46=globalThis.Still46??={on:!/[?&]still46=0(&|$)/.test(location.search),epoch:0,stats:{}}
 if(!Still46.wired){Still46.wired=true;for(const n of ['webglcontextlost','webglcontextrestored'])addEventListener(n,()=>Still46.epoch++,true)}
 function stillCache46(W,rig){
  const gl=R.getContext(),f32=new Float32Array(1),i32=new Int32Array(f32.buffer),NOOP=T.Object3D.prototype.onBeforeRender,NOOP2=T.Object3D.prototype.onAfterRender
- const REST=8000,LIGHTS=/^(ambientLightColor|lightProbe|(directional|spot|point|hemisphere|rectArea)Light|(directional|spot|point)Shadow|ltc_|spotLightMa)/
+ const LIGHTS=/^(ambientLightColor|lightProbe|(directional|spot|point|hemisphere|rectArea)Light|(directional|spot|point)Shadow|ltc_|spotLightMa)/
  const stats=Still46.stats={full:0,held:0,bakes:0,still:0,live:0,ms:0,why:{}}
  let target=null,valid=false,stale=true,calm=0,view='',epoch=-1,lamp=0,last=new Map(),held=new Set(),bakedAt=0
  const moved=new WeakMap(),looks=new Map()
@@ -16380,13 +16380,13 @@ function stillCache46(W,rig){
    const next=new Map();let gone=0
    for(const [o,h] of rows){
     next.set(o,h);const p=last.get(o)
-    if(calm&&p!==h){moved.set(o,t0);if(held.has(o)){gone++;stats.why[o.name||'(이름 없음)']=(stats.why[o.name||'(이름 없음)']||0)+1}}
+    if(calm&&p!==h){const q=moved.get(o);moved.set(o,{t:t0,n:q&&t0-q.t<2000?q.n+1:1});if(held.has(o)){gone++;stats.why[o.name||'(이름 없음)']=(stats.why[o.name||'(이름 없음)']||0)+1}}
    }
    if(valid)for(const o of held)if(!next.has(o)){gone++;break}
    last=next;calm++;if(gone)valid=false
    if(calm<3){stats.ms=performance.now()-t0;return full()}
-   const rest=o=>!(t0-(moved.get(o)??-1e9)<REST)
-   if(valid&&t0-bakedAt>REST&&rows.some(([o,h,ok])=>ok&&!held.has(o)&&rest(o)))valid=false
+   const rest=o=>{const q=moved.get(o);return !q||t0-q.t>(q.n>4?8000:400)}
+   if(valid&&t0-bakedAt>400&&rows.some(([o,h,ok])=>ok&&!held.has(o)&&rest(o)))valid=false
    stats.ms=performance.now()-t0;R.info.reset()
    if(!valid){
     held.clear();const live=[...free];if(ghost)live.push(ghost)
@@ -17571,11 +17571,11 @@ function createCinema(level){
  const floor=parseInt(level),C=kit11(floor>=4?'roof':'1F'),W=S;C.floor12=floor
  let section=null,rig=new T.Group(),wasShadow=R.shadowMap.enabled
  let wall25=null,at25=0,replaced25=false
- let p=null,z=0,clock=0,base={},waiting=true,disposed=false,focusIndex=-1,lastView='',camera=cam
+ let p=null,z=0,clock=0,base={},waiting=true,soft46=false,disposed=false,focusIndex=-1,lastView='',camera=cam
  let original=cin11.home(level)
  const first=level==='1F',quality={level,pass:false,errors:[]},fixed=new URLSearchParams(location.search),high=fixed.has('deck')?fixed.get('deck')!=='low':floor>1
  const envCache=environmentCache12(W,C,rig)
- const result={level,get lifts18(){return C.lifts18},depth:0,capacity:0,free:0,quality,init,dispose,render,pose,resize,high,lid:fixed.get('lid')==='1',shot(p){pose(p);return render(b5Time,true)},C,world:W,home,inside:fixed.get('mode')==='inside'||fixed.get('lid')==='1',lite:fixed.has('lite'),
+ const result={level,get lifts18(){return C.lifts18},depth:0,capacity:0,free:0,quality,init,dispose,render,pose,resize,inner46,high,lid:fixed.get('lid')==='1',shot(p){pose(p);return render(b5Time,true)},C,world:W,home,inside:fixed.get('mode')==='inside'||fixed.get('lid')==='1',lite:fixed.has('lite'),
   get wallBusy(){return !!section?.busy()},wallInfo(){return section?.info()||null},
   reference(k){result.referenceKey=k;result.inside=true;result.lid=!!k&&!['a','b','d','s1','s2','s3','g'].includes(k);sync()},
   setInside(b){result.referenceKey=null;result.inside=b;result.lid=false;sync()},
@@ -17646,6 +17646,8 @@ function createCinema(level){
  }
  function home(){result.high=floor>1;result.mezzanine=false;result.setInside(false);setPose(cin11.home(level))}
  function pose(a){p=a.slice();waiting=true}
+ // 상품을 집거나 문·의자가 바뀐 것뿐이면 층 안만 다시 고름: 바깥 그림(제일 무거움)은 그대로 둠
+ function inner46(){soft46=true}
  function resize(){waiting=true;boot.stats.bake={width:rt.width,height:rt.height,scale:clarity.scale}}
  function tap(e){
   if(e.wc193){result.press=null;return}
@@ -17823,7 +17825,9 @@ function createCinema(level){
   if(globalThis.Cart34?.stage(C,level))waiting=true
   const climate40=globalThis.Season40?.changed(C)
   let refresh=climate40||changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
-  if(climate40||waiting||lastView!==[day,result.high,result.lid].join()){
+  const softly=soft46;if(softly&&(C.photoExterior||result.referenceKey))refresh=true
+  soft46=false
+  if(climate40||waiting||softly||lastView!==[day,result.high,result.lid].join()){
    updateCamera()
    // An orthographic section: when zoomed in, discard architecture between
    // the selected room and the viewer, leaving details at the focal plane.
@@ -17885,7 +17889,7 @@ function createCinema(level){
   if(floor>=4&&floor<=7)globalThis.SeasonStore40?.sheet(C.scene).build()
   refresh=window.ANSSeason34?.floor(C,camera,span,t,p,day)||refresh
   if(floor>=4&&globalThis.CourtRain38?.invalidate(C))refresh=true
-  if(!(floor>=4&&globalThis.CourtRain38?.enabled())&&Rest26.rest(C,camera,span,result,refresh,settle))return {base,moving:{triangles:0,calls:0},held:true}
+  if(!(floor>=4&&globalThis.CourtRain38?.enabled())&&Rest26.rest(C,camera,span,result,refresh||softly,settle))return {base,moving:{triangles:0,calls:0},held:true}
   R.info.reset();R.setRenderTarget(rt);R.clear()
   globalThis.CourtRain38?.prepare(camera,floor)
   envCache.paint(camera,refresh,C.photoExterior)
