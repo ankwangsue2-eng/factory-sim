@@ -302,8 +302,51 @@ function create(opt={}){
   const yardIn=q=>{yardQueue.push(q)}
   // 시계로 시각을 건너뛰면 큰길도 그 시각만큼만 남김. 지나가는 차만 덜어 냄
   function thin(){
+    if(out40)return // Let through traffic drain at the road ends after a clock change.
     const goal=max(5,floor(44*demand.lane/225))
     for(let i=cars.length-1;i>=0&&cars.length>goal;i--)if(cars[i].job==='through'&&cars[i].to<0&&cars[i].committed<0){cars.splice(i,1);history.left++}
+  }
+  // Driveways cross the pavement before joining the carriageway. The kerb
+  // queue belongs to StreetFoot, separately from the signal's walkers.
+  const out40=!/[?&]out40=0(?:&|$)/.test(globalThis.location?.search||'')
+  const pedestrians40=()=>globalThis.Street26?.sim===api&&globalThis.Street26.people?.living
+  function occupied40(x0,x1){
+    const people=pedestrians40()
+    if(people)for(const p of people){
+      const x=p.actual38?.x??p.x+(p.ox||0),z=p.actual38?.z??p.z+(p.oz||0)
+      if(z>70.4&&z<75.92&&x>x0&&x<x1)return true
+    }
+    return false
+  }
+  function limit40(c){
+    if(c.zone==='exit'&&!c.mEnd){
+      if(c.s<mergeHold+.8&&occupied40(240.8,249.4))
+        return max(0,mergeHold-c.s)
+    }else if(c.branch===1||c.branch===2){
+      // Hold turning traffic upstream. Do not stop on the west zebra.
+      const west=c.branch===1,stop=west?stopPoints[0][2]-5.22:c.branchS-.85
+      const d=stop-c.front-c.s
+      if(d>=-1e-6&&d<36&&occupied40(west?228.8:373.6,west?235.32:381.8))return max(0,d)
+    }
+    return Infinity
+  }
+  function wait40(p,x,z,u){
+    if(!out40||p.z<69||p.z>75.65||p.kind==='boarding'||p.kind==='alighting')return false
+    const nx=p.x+(x-p.x)*u,nz=p.z+(z-p.z)*u
+    for(const c of cars){
+      if(c.z<63||c.z>78.9||abs(c.x-nx)>17)continue
+      const west=c.branch===1,staff=c.branch===2,leaving=c.zone==='exit'&&!c.mEnd
+      if(!west&&!staff&&!leaving)continue
+      // A driver already in the turn must be able to clear the path.
+      const start=leaving?mergeHold:west?stopPoints[0][2]-5.22-c.front:c.branchS-.85-c.front
+      const centre=leaving?exitX:west?232.55:377.25
+      if(c.s>start+.001&&(leaving||c.z+c.rear>nz-.45)&&nx>centre-(leaving?3.75:1.93)&&nx<centre+(leaving?1.83:3.3)
+        &&(nx-p.x)*(centre-p.x)>0&&abs(p.x-centre)>1.78)return true
+      const dx=nx-c.x,dz=nz-c.z,a=sin(c.yaw),b=cos(c.yaw),along=dx*a+dz*b
+      if(abs(dx*b-dz*a)<c.width*.5+.41&&along> -c.rear-.41&&along<c.front+.41
+        &&(p.x-nx)*dx+(p.z-nz)*dz>0)return true
+    }
+    return false
   }
   function allowMerge(){
     const c=releaseCar
@@ -316,6 +359,7 @@ function create(opt={}){
       }
     }
     if(c.s<mergeHold-1e-6||stage!==0||stageTime>(hold()-7)*Hz)return
+    if(out40&&occupied40(240.8,249.4))return
     // The exit has priority after a full stop. Drain vehicles already past
     // the upstream yield point before inserting a reservation into lane 0.
     for(let i=0;i<lengths[0];i++){
@@ -483,6 +527,10 @@ function create(opt={}){
       const safe=sqrt(t*t+c.refSpeed*c.refSpeed+2*b*d)-t
       if(safe<want){want=safe;reason='queue'}
       hard=min(hard,d)
+    }
+    if(out40&&(c.branch||c.zone==='exit')){
+      const clear=limit40(c)
+      if(clear<hard){hard=clear;want=min(want,braking(clear));reason='pedestrian'}
     }
     if(globalThis.Yard39){
      const next=globalThis.Yard39.streetStop(c,hard)
@@ -731,7 +779,7 @@ function create(opt={}){
     for(const c of cars)if(!Number.isFinite(c.x+c.y+c.z+c.yaw+c.steer+c.roll))errors.push('pose '+c.id)
     return {errors,vehicles:cars.length,walkers:walkers.length,phase:phases[stage],...history}
   }
-  const api={step,tick:step,setHour,signals,enqueueExit,yardExit,yardIn,thin,reserve(n){capacity=max(1,full-n)},extendWalk,events,handoffs,cars,
+  const api={step,wait40,tick:step,setHour,signals,enqueueExit,yardExit,yardIn,thin,reserve(n){capacity=max(1,full-n)},extendWalk,events,handoffs,cars,
     vehicles:()=>cars,getCar:id=>cars.find(c=>c.id===id),walkers,stats:history,audit,
     get phase(){return phases[stage]},get hour(){return hour24(origin+time/3600)},
     get time(){return time},get frame(){return tick},get pendingExits(){return requested.length}}

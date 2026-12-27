@@ -257,7 +257,7 @@ window.StreetFoot=(()=>{
    if(l>.02)p.angle=atan2(x-p.x,z-p.z)
    // 꺾는 곳에서는 몸을 먼저 돌리고 그만큼 걸음을 줄임(옆걸음 막기)
    const off=abs(atan2(sin(p.angle-(p.actor.ra??p.angle)),cos(p.angle-(p.actor.ra??p.angle)))),s=min(1,dt*p.v*(off<.3?1:off<.8?1-(off-.3)*1.7:.15)/max(.001,l))
-   if(window.Yard39?.waitAtKerb(p,x,z,s,sim)){p.moving=false;return}
+   if(sim.wait40?.(p,x,z,s)||window.Yard39?.waitAtKerb(p,x,z,s,sim)){p.moving=false;return}
    p.x+=(x-p.x)*s;p.z+=(z-p.z)*s
    p.y=y==null?floor(p.z):p.y+(y-p.y)*s
    if(old>=30&&p.z<30&&abs(p.x-303.4)<.65)totals.in++
