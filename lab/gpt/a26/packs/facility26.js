@@ -1775,7 +1775,11 @@ function install(b,T){
   utility,snack,ticket,candy,speaker,glasses,addPOS,info,sample,keybox,sink,water,waterBar,vend,washer,press,probe,wheelrack,
   changing,recline,booth,soap,payment,guard,office,locker,pack,scale,trolley,clean,supply,
   buggy(w,d,h,mode){
-   if(mode===2)for(let i=0;i<6;i++)pram((i-2.5)*.598,0,.55,.898,i===5,finish[(i+3)%12])
+   if(mode===2){
+    // 대여실 벽의 소파 앞을 비우되 개별 유모차 실물 크기는 유지한다.
+    const count=F===0&&seq===397?4:6
+    for(let i=0;i<count;i++)pram((i-(count-1)/2)*.598,0,.55,.898,i===count-1,finish[(i+3)%12])
+   }
    else pram(0,0,w,d,mode,mode?navy:accent)
   },
   pantry,deskTools,tillKit,wrap40,ticket40,guide40,fitKit,vip,sewing,makeup,basket,runner,rangeKit,safeKit,restTop,nursing,diaper,toys,terrace,demoKit,consult,
@@ -1787,6 +1791,8 @@ function install(b,T){
   const host=F<2?unit.objects?.get(n):null
   if(F<2&&(!host||expected&&host.v?.label!==expected))continue
   x0=x;y0=y;z0=offset;fx=u;fy=v;seq=n+F*13;accent=finish[seq%finish.length]
+  // 실내 집기와 정밀 모형은 같은 중심을 쓴다. 향하는 방향은 장비별 원래 축을 유지한다.
+  if(F===0&&[397,1095,1099].includes(n)&&host.v?.basis){x0=host.v.basis[0];y0=host.v.basis[1]}
   lo=[Infinity,Infinity,Infinity];hi=[-Infinity,-Infinity,-Infinity]
   let start=arr.map(a=>a.ix.length)
   if(F>=2&&n<8000&&unit.bounds[n]==null)continue

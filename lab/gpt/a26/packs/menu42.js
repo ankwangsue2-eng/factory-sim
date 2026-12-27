@@ -2,18 +2,17 @@
 'use strict'
 if(G.showMenu42)return
 // Loaded after enterFloor. One decoded source survives floor changes, no scene does.
-let shared
-function picture(){
- if(!shared)shared=new Promise(resolve=>{
+const shared=[]
+function sheet(k){
+ return shared[k]||(shared[k]=new Promise(resolve=>{
   const im=new Image()
   im.decoding='async'
   im.onload=im.onerror=()=>{
    im.onload=im.onerror=null
    resolve(im.naturalWidth===1250&&im.naturalHeight===1500?im:null)
   }
-  im.src='art/menu30.jpg'
- })
- return shared
+  im.src=k?'art/menu30b.jpg':'art/menu30.jpg'
+ }))
 }
 
 // Exact menu labels only. The assorted dim sum is a shop illustration, not a single dumpling.
@@ -22,6 +21,14 @@ const dish={
  '딸기 생크림 케이크':27,'평양 물냉면':2,'마르게리타 피자':21,'오마카세 첫 판':14,
  '보리밥 비빔':1,'등심 스테이크 코스':22,'버섯 크림 파스타':20,'아이스 라떼':29
 }
+// 둘째 그림 art/menu30b.jpg = 31~60번. 이 표에만 있는 차림표에는 새 판을 만들지 않고(세모 0), 이미 그리던 차림표의 빈 줄만 채움.
+// 그 화면에 쓰는 음식이 있을 때만 읽음. 4층 마당 라운지 판은 tools/menu4f_bake.py 가 한 장 그림 안에 그려 둠.
+const more={}
+;['따뜻한 아메리카노','따뜻한 라테','플랫화이트','핸드드립 커피','유자차','보리차','허브차','밀크티','크루아상','스콘과 잼','피스타치오 무스','마카롱','치즈 플레이트','노을 하이볼','자두 사워',
+ '오미자 스프리츠','소금빵','생크림 롤케이크','티라미수','과일 타르트','바닐라 아이스크림','에스프레소','콜드브루','레몬에이드','한우 구이','전복죽','해물파전','잡채','들기름 막국수','인절미'
+].forEach((name,i)=>more[name]=31+i)
+let second=null
+const find=name=>dish[name]||(second?more[name]:0)
 const rooms={'7F-29':'하늘결','7F-35':'루첼로','7F-02':'우미카제','7F-03':'운해루','7F-08':'들녘'}
 // Centres and sizes in the 622 × 829 originals. Keep the type, prices and all other pictures.
 const windows42={
@@ -32,6 +39,7 @@ const windows42={
  '7F-08':[[1,102,444,111]]
 }
 function photo(g,im,n,x,y,w,h=w,round=false){
+ if(n>30){im=second;n-=30}
  const i=n-1,u=i%5*250+2,v=Math.floor(i/5)*250+2
  const sw=246*Math.min(1,w/h),sh=246*Math.min(1,h/w)
  g.save()
@@ -53,7 +61,7 @@ function tills(im,{boards,slots,shops}){
   const box=slots['T'+(i+1)],m=shops[i]
   if(!box)continue
   for(let j=0;j<4;j++){
-   const name=m[2+2*j],n=dish[name]
+   const name=m[2+2*j],n=find(name)
    if(!n)continue
    const x=box[0]+(j%2?202:10),y=box[1]+(j>1?122:62)
    g.fillStyle='#fff';g.fillRect(x+1,y+1,182,52)
@@ -98,7 +106,7 @@ function cafeStrip(g,im,W,H,rows,r){
  }
  g.fillStyle='#fbf4df';g.fillRect(0,top,W,cell)
  for(let j=0;j<2;j++){
-  const x=j*W/2,n=dish[rows[j+2][0]],left=n?cell:cell*.12
+  const x=j*W/2,n=find(rows[j+2][0]),left=n?cell:cell*.12
   if(n)photo(g,im,n,x,top,cell)
   type(g,rows[j+2][0],x+left+3,top+cell*.52,cell*.48,W*.295-left,'left','#182e28')
   type(g,rows[j+2][1],x+W*.487,top+cell*.52,cell*.48,W*.175,'right','#85341d')
@@ -119,11 +127,11 @@ function menu(g,im,W,H,t,rows,title){
   photo(g,im,dish[rows[0][0]],W*.012,(H+head-W*.31)/2,W*.31,W*.31,true)
  }
  for(let j=0;j<4;j++){
-  const [label,value]=rows[j],n=dish[label],y=head+step*j,mid=y+step*.52
+  const [label,value]=rows[j],n=find(label),y=head+step*j,mid=y+step*.52
   g.fillStyle=j%2?'#f4ebdb':'#fffaf1';g.fillRect(hero,y,W-hero,step+.5)
-  const size=n&&!hero?step*.91:0,left=hero+W*.026+size
-  if(size)photo(g,im,n,W*.013,y+step*.045,size)
-  const px=Math.min(step*.55,(W-hero)*.087)
+  const size=n&&!(hero&&!j)?step*(hero?.78:.91):0,left=hero+W*(size&&hero?.018:.026)+size // 벽 판의 첫 줄은 왼쪽 큰 사진이 맡음
+  if(size)photo(g,im,n,hero+W*(hero?.007:.013),y+(step-size)/2,size)
+  const px=Math.min(step*.55,(W-hero)*(hero&&size?.076:.087))
   type(g,label,left,mid,px, W*.975-left-(W-hero)*.305,'left','#231f1a')
   type(g,value,W*.978,mid,px,(W-hero)*.291,'right','#893524')
  }
@@ -205,10 +213,13 @@ function batch(T,im,items){
 }
 G.showMenu42=async function showMenu42(jobs,T,wake){
  if(jobs!==G.Menu42||!G.PARKING.floor)return
- const im=await picture()
+ const im=await sheet(0)
  if(jobs!==G.Menu42||!G.PARKING.floor)return
  if(!im){jobs.length=0;return}
  const items=surfaces(jobs),board=jobs.find(t=>t.boards),labels=jobs.find(t=>t.labels)
+ const names=items.flatMap(t=>(t.rows||[]).map(r=>r[0])).concat((board?.shops||[]).flatMap(m=>[m[2],m[4],m[6],m[8]]))
+ second=names.some(n=>!dish[n]&&more[n])?await sheet(1):null
+ if(jobs!==G.Menu42||!G.PARKING.floor)return
  jobs.length=0
  if(items.length)jobs.dispose=batch(T,im,items)
  if(board)tills(im,board)

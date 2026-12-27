@@ -1,4 +1,4 @@
-"""물건 이름별 세모 수: [DIR=a26pre] python3 tools/tri_names.py <나올 폴더> <층…>   층을 열고 한 장을 그리는 동안 그래픽 명령을 세어, 물건(이름·윗 이름·재료)마다 세모·그리기 수를 적음. 전 판과 견주기: BASE=<커밋> python3 tools/same_view.py --pre 뒤 DIR=a26pre"""
+"""물건 이름별 세모 수: [DIR=a26pre] python3 tools/tri_names.py <나올 폴더> <층…>   층을 열고 한 장을 그리는 동안 그래픽 명령을 세어, 물건(이름·윗 이름·재료)마다 세모·그리기 수를 적음. 층 자리에 OUT 을 쓰면 층에 들어가지 않은 첫 바깥 화면(OUT:0.4 = 그 0.4배 폭으로 다가간 화면)을 셈. 전 판과 견주기: BASE=<커밋> python3 tools/same_view.py --pre 뒤 DIR=a26pre"""
 import sys,os,json
 from playwright.sync_api import sync_playwright
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');d=os.environ.get('DIR','a26');res={}
@@ -19,9 +19,14 @@ with sync_playwright() as w:
   for f in sys.argv[2:]:
     p=b.new_page(viewport={'width':390,'height':760});p.set_default_timeout(400000)
     p.goto(f'http://127.0.0.1:{port}/{d}/index.html?people=1&at=780&seed=7'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(3000)
-    p.evaluate('()=>{if(window.Day33)Day33.paused=true}');p.evaluate('async k=>!!(await enterFloor(k))',f);p.wait_for_timeout(9000)
-    r=p.evaluate(JS);res[f]=r;print(f,d,'사람',r['people'],'세모(상태줄)',r['status'],'센 세모',r['sum'],'그리기',r['draws'],flush=True)
-    for row in r['rows'][:25]:print('   ',row[1],row[2],row[0],flush=True)
+    out_=f.startswith('OUT');p.evaluate('()=>{if(window.Day33)Day33.paused=true}')
+    if out_:
+      p.wait_for_timeout(9000);k=float(f.split(':')[1]) if ':' in f else 1
+      if k!=1:p.evaluate('k=>{finishInertia();armed=false;view=-2;const a=readPose();a[5]*=k;setPose(a);dirty=true}',k);p.wait_for_timeout(4000)
+      js=JS.replace("drawB5","draw").replace("const q=state.b5||{}","const q={base:state.base?.calls?state.base:state.refresh,moving:state.moving}")
+    else:p.evaluate('async k=>!!(await enterFloor(k))',f);p.wait_for_timeout(9000);js=JS
+    r=p.evaluate(js);r['pose']=p.evaluate('()=>readPose()');res[f]=r;print(f,d,'사람',r['people'],'세모(상태줄)',r['status'],'센 세모',r['sum'],'그리기',r['draws'],flush=True)
+    for row in r['rows'][:40 if out_ else 25]:print('   ',row[1],row[2],row[0],flush=True)
     p.close()
   b.close()
-json.dump(res,open(f"{out}/세모_{d}_{'_'.join(sys.argv[2:])}{os.environ.get('TAG','')}.json",'w'),ensure_ascii=False,indent=1)
+json.dump(res,open(f"{out}/세모_{d}_{'_'.join(sys.argv[2:]).replace(':','x')}{os.environ.get('TAG','')}.json",'w'),ensure_ascii=False,indent=1)

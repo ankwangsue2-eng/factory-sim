@@ -56,7 +56,14 @@ function pick(p,k,key,alt=0){
  const own41=W.find({칸:slot,누구:p.누구,나이:p.나이,계절:p.계절})
  let candidates=own41.filter(o=>o.id.startsWith(p.누구==='남'?'wm34_':'W34_'))
  // 아이처럼 어른 옷본이 없는 손님: 그 사람 옷장에서, 그것도 없으면 같은 칸 아무 옷에서 고름. 전에는 없는 옷(O35_옷)을 불러 2·6층 사람이 통째로 꺼졌음(12/27 눈검사)
- if(!candidates.length&&slot!=='소품')candidates=own41.length?own41:W.find({칸:slot,누구:'여'})
+ if(!candidates.length&&slot!=='소품'){
+  // 맞춤 옷본(W·M)을 입은 사람은 맞춤 옷만 입을 수 있음: 나이를 옷본 나이 안으로 넣어 다시 찾고, 없으면 입던 옷 그대로
+  if(p.맞춤==='W'||p.맞춤==='M'){
+   const pre=p.맞춤==='M'?'wm34_':'W34_'
+   for(const age of [Math.min(79,Math.max(20,p.나이)),36])if(!candidates.length)candidates=W.find({칸:slot,누구:p.누구,나이:age,계절:p.계절}).filter(o=>o.id.startsWith(pre))
+   if(!candidates.length&&p[slot])return {...p[slot],색:ink(key,alt)}
+  }else candidates=own41.length?own41:W.find({칸:slot,누구:'여'})
+ }
  if(slot==='소품')candidates=candidates.filter(o=>W.shape(o.id).형===k)
  if(!candidates.length)return {id:'O35_'+k,형:k,색:ink(key,alt),칸:slot}
  const n=H(key),o=candidates[n%candidates.length]
