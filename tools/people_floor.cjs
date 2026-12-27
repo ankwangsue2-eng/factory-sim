@@ -135,11 +135,14 @@ const doors=[];for(const d of [...S.doors.map(d=>({x:(d.a[0]+d.b[0])/2,y:(d.a[1]
 // 위층: 도면에 없거나 '늘 열린 입구'로만 적힌 자동 유리문·미닫이(화면에서 뽑은 lab/people/doors/게임문.json). 도면 문과 25 cm 안이면 그 문, 아니면 새 문
 if(N>1){let L={};try{L=JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/doors/게임문.json')))}catch(e){}
  for(const g of L[FL]||[]){const x=260+g.x,z=18-g.y,o=doors.find(q=>!q.live&&hypot(q.x-x,q.z-z)<.25);if(g.card){if(o){o.live=g.id;o.card=g}continue}if(o){o.name='auto 자동 미닫이 '+g.id;o.live=g.id;o.pass=true}else{const a=g.a??0;doors.push({x,z,tx:cos(a),tz:-sin(a),w:g.w,name:'auto 자동 유리문 '+g.id,raw:null,live:g.id,pass:true,extra:true})}}}
+// 4~17층: 화면에 닫힌 문짝이 서 있는 문(tools/people_leaf_table.cjs 가 화면에서 뽑음). n 짝 수 · h 경첩 쪽 · go 미는 쪽 · s 미닫이
+const LEAF=(()=>{try{return JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/doors/문짝.json')))[FL]||{}}catch(e){return {}}})()
+for(const d of doors){const e=LEAF[(d.x-260).toFixed(2)+','+(18-d.z).toFixed(2)];if(e&&!d.ev&&!d.live)d.leaf=e}
 // 다리·하늘 마당 유리 자동문(packs/gates26.js 한 곳에서 정함): 열리는 폭만 지나다니고 양옆 고정 유리는 막음
 const gates26=(()=>{const w={};new Function('window',read('gates26'))(w);return N>=2&&N<18?w.Gate26.of(N):[]})()
 for(const g of gates26)doors.push({x:260+g.x,z:18-g.y,tx:cos(g.a),tz:-sin(g.a),w:g.clear,name:'유리 자동 미닫이문 '+g.clear+' · '+g.id,raw:null,ev:false,pass:true,gate26:true})
 // 문 종류: slide 자동 미닫이 · swing 자동 여닫이(감지기로 열림) · card 직원 카드문 · fire 계단·샤프트 방화문(평소 닫힘) · exit 피난·반입 바깥문 · held 평소 열어 두는 방화문 · open 늘 트임 · ev 승강기
-const doorKind=q=>{const n=q.name;return q.ev?'ev':q.pass&&/평소 열림/.test(n)?'held':/자동 여닫이/.test(n)?'swing':/^auto|자동 ?미닫이|자동문|^slide/.test(n)?'slide':/^card|카드/.test(n)?'card':/^(fire|shaft|wicket)|방화문|점검문/.test(n)?'fire':/^out/.test(n)?'exit':q.pass?'open':'shut'}
+const doorKind=q=>{const n=q.name,e=q.leaf;return q.ev?'ev':N>=8&&N<18&&q.pass&&!e&&/^(slide|card)/.test(n)?'open'/* 문짝이 벽 속에 들어가 늘 열려 있는 것으로 그려짐 */:e&&(q.pass||!/card|카드/.test(n))?(e.s?'slide':'swing'):q.pass&&/평소 열림/.test(n)?'held':/자동 여닫이/.test(n)?'swing':/^auto|자동 ?미닫이|자동문|^slide/.test(n)?'slide':/^card|카드/.test(n)?'card':/^(fire|shaft|wicket)|방화문|점검문/.test(n)?'fire':/^out/.test(n)?'exit':q.pass?'open':'shut'}
 const seg=(x,z,X,Z,t,kind)=>[kind,r3((x+X)/2),r3((z+Z)/2),r3(hypot(X-x,Z-z)),t,atan2(-(Z-z),X-x),2.4,'']
 const solid=[]
 if(N===16)for(const q of S.unit.deck.furniture)if(q.kind==='ledge'){
@@ -175,9 +178,9 @@ if(strict){
 for(const g of gates26)for(const [l,w,go] of g.panels)if(!go){const at=l=>[260+g.x+cos(g.a)*l,18-g.y-sin(g.a)*l];solid.push(seg(...at(l),...at(l+w),.06,'wall'))}
 for(const d of doors)if(!d.pass&&!(retail&&/에스컬.*옆 방/.test(d.name)))solid.push(seg(d.x-d.tx*d.w/2,d.z-d.tz*d.w/2,d.x+d.tx*d.w/2,d.z+d.tz*d.w/2,.14,'door'))
 const doorRow=(d,i)=>{const s=d.raw?.sv,a=d.raw?.a,b=d.raw?.b;let ux,uz,nx,nz;if(a){const L=hypot(b[0]-a[0],b[1]-a[1])||1;let px=(b[1]-a[1])/L,py=(a[0]-b[0])/L;if(s&&px*s[0]+py*s[1]<0){px=-px;py=-py}nx=px;nz=-py;ux=-py;uz=-px}else{ux=d.tx;uz=d.tz;nx=-uz;nz=ux}
- return {i,x:r3(d.x),z:r3(d.z),u:[r3(ux),r3(uz)],n:[r3(nx),r3(nz)],w:r3(d.w),kind:doorKind(d),pair:d.raw?.double||d.extra?2:1,...(d.live?{live:d.live}:{})}}
+ return {i,x:r3(d.x),z:r3(d.z),u:[r3(ux),r3(uz)],n:[r3(nx),r3(nz)],w:r3(d.w),kind:doorKind(d),pair:d.leaf?.n||(d.raw?.double||d.extra?2:1),...(d.live?{live:d.live}:{})}}
 // 자동 여닫이는 열리면 문짝이 길 쪽으로 나와 섬: 그 자리를 비켜 걷게 얇게 막음
-doors.forEach((d,i)=>{if(doorKind(d)!=='swing')return;const q=doorRow(d,i),l=(q.w-.084)/q.pair;for(const s of q.pair===2?[1,-1]:[-1]){const x=q.x+q.u[0]*s*(q.w/2-.02),z=q.z+q.u[1]*s*(q.w/2-.02);solid.push(seg(x+q.n[0]*.1,z+q.n[1]*.1,x+q.n[0]*l,z+q.n[1]*l,.05,'solid'))}})
+doors.forEach((d,i)=>{if(doorKind(d)!=='swing'&&!(N===16&&d.leaf&&!d.leaf.s&&doorKind(d)==='card'))return;const q=doorRow(d,i),l=(q.w-.084)/q.pair,free=d.leaf&&N<16;for(const e of free?[1,-1]:[1])for(const s of q.pair===2?[1,-1]:[d.leaf?.h||-1]){const x=q.x+q.u[0]*s*(q.w/2-.02),z=q.z+q.u[1]*s*(q.w/2-.02);solid.push(seg(x+q.n[0]*.1*e,z+q.n[1]*.1*e,x+q.n[0]*l*e,z+q.n[1]*l*e,.05,'solid'))}})
 const cores=S.cores.map(c=>({t:c.t,n:c.n,p:c.p.map(([x,y])=>[260+x,18-y])}))
 // 방화셔터가 둘러싼 에스컬레이터(영화관 가는 것 등)는 손님이 가로질러 걷지 않음: 둘레 전체를 막고 표시 앞에서만 탐
 for(const q of S.unit.safety?.['셔터']||[]){const l=q.line,e=/에스컬/.test(q['이름']||'')&&l&&hypot(l[0][0]-l.at(-1)[0],l[0][1]-l.at(-1)[1])<.05;if(!e)continue
@@ -499,13 +502,15 @@ if(outer)for(const d of doors)if(d.pass&&d.w>=1.2)for(const s of [1,-1]){const n
  portals.push({id:'문 '+r3(d.x-260)+','+r3(18-d.z),type:'escalator',door:1,out:P([...at(k,q),a+PI]),path:[[...rp(at(k,q)),0],[...rp(at(0,q)),0],[...rp(at(-3,q)),0]]},{id:'문들 '+r3(d.x-260)+','+r3(18-d.z),type:'escalator',door:1,into:P([...at(k,-q),a]),path:[[...rp(at(-3,-q)),0],[...rp(at(0,-q)),0],[...rp(at(k,-q)),0]]})}
 // 3-9 문: 사람이 다가오면 열리는 자동문과, 직원이 카드를 대고 드나드는 문(서는 자리·안쪽 자리까지 곧은 길이 비었을 때만)
 const allDoors=doors.map((d,i)=>({...doorRow(d,i),name:d.name,frm:d.raw?.frm||'',to:d.raw?.to||''})),ways=[]
-for(const q of allDoors){if(N>1&&!q.live&&!doors[q.i].gate26)continue;if(q.kind==='slide'||q.kind==='swing'||q.kind==='held'){const {name,frm,to,...o}=q;ways.push(o);continue}
+for(const q of allDoors){const E=doors[q.i].leaf;if(N>1&&!q.live&&!E&&!doors[q.i].gate26)continue;if(q.kind==='slide'||q.kind==='swing'||q.kind==='held'){const {name,frm,to,...o}=q
+  if(E){for(const k of ['h','go','half'])if(E[k])o[k]=E[k];if(q.kind==='swing'){if(N<16)o.free=1/* 다가온 사람 반대쪽으로 열림 */;if(/^card|카드/.test(name)){const rd=[1,-1].map(k=>k*(q.w/2+.16)).filter(t=>[1,-1].every(s=>nav.free(q.x+q.u[0]*t+q.n[0]*s*.17,q.z+q.u[1]*t+q.n[1]*s*.17,.03)));o.badge=1;o.rd=r3(rd[0]??q.w/2+.16)}}}
+  ways.push(o);continue}
  const C=doors[q.i].card;if(q.kind!=='card'||!doors[q.i].raw&&!C||/^shaft/.test(q.name))continue
  if(C){q.u=[r3(cos(C.a)),r3(-sin(C.a))];q.n=C.n;q.pair=1}
  const lw=(q.w-.084)/q.pair;if(lw<.7||q.pair===2&&lw<.75)continue
  const at=(u,o)=>[q.x+q.u[0]*u+q.n[0]*o,q.z+q.u[1]*u+q.n[1]*o];let got=null
- for(const s of [1,-1])for(const leaf of q.pair===2?[1,-1]:[C?Math.sign(C.hu):-1])if(!got){// s = 손님 길이 있는 쪽(+1 이면 문이 그쪽으로 열림). leaf = 여는 문짝(경첩이 +u 쪽이면 1)
-  const mid=q.pair===2?leaf*(q.w/2-.042-lw/2):0,hu=C?C.hu:leaf*(q.w/2-.042),stand=s>0?at(hu-leaf*(lw+.34),.52):at(mid-leaf*.12,-.62)
+ for(const s of [1,-1])for(const leaf of q.pair===2?[1,-1]:[C?Math.sign(C.hu):E?.h||-1])if(!got){// s = 손님 길이 있는 쪽(+1 이면 문이 그쪽으로 열림). leaf = 여는 문짝(경첩이 +u 쪽이면 1)
+  const mid=q.pair===2?leaf*(q.w/2-.042-lw/2):0,hu=C?C.hu:leaf*(q.w/2-.042),stand=E?.s?at(0,s*.6):s>0?at(hu-leaf*(lw+.34),.52):at(mid-leaf*.12,-.62)
   const far=[1.35,1.6,1.9,2.2,1.15].map(o=>at(mid,-s*o)).find(p=>nav.free(p[0],p[1],.3)),near2=at(mid,s*1.25)
   if(!far||!nav.free(...stand,.27)||nav.nearest(...stand,1.25)<0||!nav.free(...near2,.27)||nav.nearest(...near2,1.25)<0)continue
   // 카드 대는 곳: 문틀 옆 벽. 막이·선반에 가리지 않고 선 자리에서 손이 닿는 쪽
@@ -514,10 +519,10 @@ for(const q of allDoors){if(N>1&&!q.live&&!doors[q.i].gate26)continue;if(q.kind=
   let ok=true;for(let o=.42;o<1.36;o+=.08)for(const k of [1,-1])if(o<hypot(far[0]-at(mid,0)[0],far[1]-at(mid,0)[1])&&!nav.free(...at(mid,o*k),.24))ok=false
   if(s>0)for(let t=0;t<=1;t+=.1)if(!nav.free(stand[0]+(near2[0]-stand[0])*t,stand[1]+(near2[1]-stand[1])*t,.25))ok=false
   // 안에서 나올 때 서는 자리(안쪽이 당기는 쪽이면 문짝이 도는 자리 밖)
-  const inn=s>0?at(mid-leaf*.12,-.62):at(hu-leaf*(lw+.34),.52);if(!nav.free(...inn,.25))ok=false
+  const inn=E?.s?at(0,-s*.6):s>0?at(mid-leaf*.12,-.62):at(hu-leaf*(lw+.34),.52);if(!nav.free(...inn,.25))ok=false
   if(s<0)for(let t=0;t<=1;t+=.1)if(!nav.free(inn[0]+(at(mid,1.25)[0]-inn[0])*t,inn[1]+(at(mid,1.25)[1]-inn[1])*t,.24))ok=false
   if(ok)got={s,leaf,lw:r3(lw),mid:r3(mid),rd:r3(rd),stand:rp(stand),near:rp(near2),far:rp(far),inn:rp(inn)}}
- if(got){const {name,frm,to,...o}=q;ways.push({...o,...got,...(C?{hu:C.hu,rh:r3(C.w-.10),hy:1.03}:{})})}}
+ if(got){const {name,frm,to,...o}=q;ways.push({...o,...got,...(C?{hu:C.hu,rh:r3(C.w-.10),hy:1.03}:{}),...(E?.half?{half:1}:{}),...(E?.s?{slide:1,go:E.go}:{})})}}
 fs.mkdirSync(path.join(ROOT,'lab/people/doors'),{recursive:true});fs.writeFileSync(path.join(ROOT,'lab/people/doors',FL+'.json'),JSON.stringify(allDoors).replace(/\},\{/g,'},\n{')+'\n')
 if(!portals.some(p=>p.out)||!portals.some(p=>p.into))miss.push(['드나드는 곳이 없음',{id:'',x:0,z:0,label:'',room:''}])
 // ───────────────────────── 4. 검사

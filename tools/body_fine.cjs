@@ -28,7 +28,7 @@ function extras(){const vm=require('vm'),g={console,URLSearchParams,location:{se
   // 셰이더가 화면 밖으로 버리는 뒤집힌 먹선 껍질(SEAM38): 한 점이라도 보이는 겉과 합쳐지면 하늘까지 뻗은 줄이 됨 → 줄인 벌에서는 통째로 뺌
   const ink=i=>{const c=m.N[i*4+3]%16;return c>=1&&c<=3&&m.N[i*4+2]>51&&m.C[i*4+3]>127&&m.M[i*4+2]===0}
   const B=buckets(id,m),rows=[];B.forEach((b0,k)=>{const b=b0.filter((v,j)=>!(ink(b0[j-j%3])&&ink(b0[j-j%3+1])&&ink(b0[j-j%3+2])));let prev=b0;const row=[b0.length];T[0]+=b0.length/3;per[k][0]+=b0.length/3
-   ERR.forEach((e,l)=>{let q=prev;if(b.length&&(l||k)/* 원래 옷은 몇 사람(아이·운전하는 사람)만 입어 4 mm 벌은 안 구움(파일 크기) */){const w=e;q=Array.from(S.simplifyWithAttributes(Uint32Array.from(b),pos,3,A,K,[w*CW,w*CW,w*CW,w*1.5,w*1.5,w*1.5,w*4,w*4,w*4,w*4],null,0,e,e>.02||k===0||k===3?['ErrorAbsolute','Permissive','Prune']:['ErrorAbsolute','Prune'])[0]);if(q.length>=prev.length*.93)q=prev}
+   ERR.forEach((e,l)=>{let q=prev;if(b.length){const w=e;q=Array.from(S.simplifyWithAttributes(Uint32Array.from(b),pos,3,A,K,[w*CW,w*CW,w*CW,w*1.5,w*1.5,w*1.5,w*4,w*4,w*4,w*4],null,0,e,e>.02||k===0||k===3?['ErrorAbsolute','Permissive','Prune']:['ErrorAbsolute','Prune'])[0]);if(q.length>=prev.length*.93)q=prev}
     if(q===prev&&l)row.push(-1,0);else if(q===prev)row.push(-1,0);else{row.push(at,q.length);out.push(q);at+=q.length}prev=q;T[l+1]+=q.length/3;per[k][l+1]+=q.length/3});rows.push(row)})
   head.models[key]=rows}
  // 가방·모자·안경 같은 덧붙임(코드가 만드는 모양): 이름/꼭짓점 수/차례 수로 찾음
