@@ -35,8 +35,12 @@ def main():
  def tot(i):
   n=M[i];n['t']=S[i]+sum(tot(c) for c in n.get('children',[]));return n['t']
  sys.setrecursionlimit(9999);root=P['nodes'][0]['id'];tot(root)
+ # 사람 계산 = 걷기(life.advance)+그리기 준비(life.paint). 겹쳐 세지 않게 가장 위 것만
+ def folk(i):
+  n=M[i];return n['t'] if n['callFrame']['functionName'] in('life.advance','life.paint') else sum(folk(c) for c in n.get('children',[]))
+ who=folk(root)
  if E('LIMIT') and up[0]>float(E('LIMIT')):print('실패: 가만히 있는 화면인데 한 장에 점 자료를',up[0],'MB 올림(기준',E('LIMIT'),')');BAD.append(f)
- T.sort();print(f,'가운데',round(T[len(T)//2],1),'평균',round(sum(T)/len(T),1),'사람',H[0][0],H[-1][0],'올림 MB 점/그림·세모 백만·번',up,'지문',H[0][1],H[N//2][1],H[-1][1],er[:2])
+ T.sort();print(f,'가운데',round(T[len(T)//2],1),'평균',round(sum(T)/len(T),1),'사람 계산',round(who,1),'사람',H[0][0],H[-1][0],'올림 MB 점/그림·세모 백만·번',up,'지문',H[0][1],H[N//2][1],H[-1][1],er[:2])
  th=float(E('TH','.6'))
  def show(i,d):
   n=M[i]
