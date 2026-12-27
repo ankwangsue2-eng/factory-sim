@@ -1,0 +1,40 @@
+2F [291.76,1.4,5.16] 
+     291.76,1.4,29.038 | >AN’S · exterior>out#BufferGeometry | MeshPhongMaterial | ffffff |  |  |  | 5.429,0.017 | 256x2048
+     291.76,1.4,13.377 | >>R11 solid#BufferGeometry | MeshStandardMaterial | ffffff | 0.687,0.597,0.456 |  |  |  | 
+     291.76,1.4,5.158 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.531,0.285 | 
+     291.76,1.4,5.155 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.5,0.489 | 
+     291.76,1.4,5.085 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.5,0.489 | 
+     291.76,1.4,5.076 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 6.215,2.236 | 
+     291.76,1.4,4.924 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 3.991,2.312 | 
+2F [291.76,2,5.16] 
+     291.76,2,29.038 | >AN’S · exterior>out#BufferGeometry | MeshPhongMaterial | ffffff |  |  |  | 5.429,0.025 | 256x2048
+     291.76,2,13.377 | >>R11 solid#BufferGeometry | MeshStandardMaterial | ffffff | 0.687,0.597,0.456 |  |  |  | 
+     291.76,2,5.158 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.531,0.224 | 
+     291.76,2,5.155 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.5,0.202 | 
+     291.76,2,5.085 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.5,0.202 | 
+     291.76,2,5.076 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 6.215,1.943 | 
+     291.76,2,4.924 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 3.991,2.052 | 
+2F [291.76,0.6,5.16] 
+     291.76,0.6,29.038 | >AN’S · exterior>out#BufferGeometry | MeshPhongMaterial | ffffff |  |  |  | 5.429,0.007 | 256x2048
+     291.76,0.6,13.377 | >>R11 solid#BufferGeometry | MeshStandardMaterial | ffffff | 0.687,0.597,0.456 |  |  |  | 
+     291.76,0.6,9.97 | >AN’S 1F · v2.1 · 로비>v2.1 · glazing & contact#BufferGeometry | ShaderMaterial |  |  |  |  | 0.031,0.504 | 
+     291.76,0.6,9.769 | main>Coupled escalators · main>ESC-20 · 유리#BufferGeometrystair18/live11 | MeshBasicMaterial | e4e4e4 | 1,1,1 |  |  |  | 
+     291.76,0.6,8.639 | main>Coupled escalators · main>ESC-20 · 유리#BufferGeometrystair18/live11 | MeshBasicMaterial | e4e4e4 | 1,1,1 |  |  |  | 
+     291.76,0.6,6.87 | >AN’S 1F · v2.1 · 로비>v2.1 · glazing & contact#BufferGeometry | ShaderMaterial |  |  |  |  | 0.044,0.504 | 
+     291.76,0.6,5.158 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.531,0.367 | 
+2F [293.7,1.4,5.16] 
+     293.7,1.4,29.431 | >AN’S · exterior>out#BufferGeometry | MeshPhongMaterial | ffffff |  |  |  | 5.511,0.017 | 256x2048
+     293.7,1.4,13.754 | >>R11 solid#BufferGeometry | MeshStandardMaterial | ffffff | 0.687,0.597,0.456 |  |  |  | 
+     293.7,1.4,5.158 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.674,0.285 | 
+     293.7,1.4,5.155 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.468,0.489 | 
+     293.7,1.4,5.085 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.468,0.489 | 
+     293.7,1.4,5.076 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 5.373,2.236 | 
+     293.7,1.4,4.924 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 4.834,2.312 | 
+2F [288.8,1.4,5.16] 
+     288.8,1.4,28.203 | >AN’S · exterior>out#BufferGeometry | MeshPhongMaterial | ffffff |  |  |  | 5.301,0.017 | 256x2048
+     288.8,1.4,26.315 | >>R11 solid#BufferGeometry | MeshStandardMaterial | ffffff | 0.497,0.423,0.301 |  |  |  | 
+     288.8,1.4,26.295 | >>R11 solid#BufferGeometry | MeshStandardMaterial | ffffff | 0.716,0.651,0.552 |  |  |  | 
+     288.8,1.4,20.725 | >>R11 solid#BufferGeometry | MeshStandardMaterial | ffffff | 0.497,0.423,0.301 |  |  |  | 
+     288.8,1.4,5.158 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.38,0.285 | 
+     288.8,1.4,5.155 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.475,0.489 | 
+     288.8,1.4,5.085 | >AN’S 1F · v2.1 · 로비>v2.1 · shell#BufferGeometry | ShaderMaterial |  |  |  |  | 0.475,0.489 | 
