@@ -10,8 +10,8 @@ with sync_playwright() as w:
   p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
   for f in sys.argv[1:]:
     t=time.time();p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(9000);y=p.evaluate('()=>readPose()[1]');ims=[]
-    for x in (17,63):
+    for x in (277,323):
       for v in ([.35,.95,24],[0,1.5,24]):
-        p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[x,y,38.5]+v);p.wait_for_timeout(6000);ims.append(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=88))).convert('RGB'))
+        p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[x,y,-20.5]+v);p.wait_for_timeout(6000);ims.append(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=88))).convert('RGB'))
     M=Image.new('RGB',(2400,840));[M.paste(m,(i*600,0)) for i,m in enumerate(ims)];M.save(f'out/에스컬_{f}.jpg',quality=85);print(f,round(time.time()-t),'초',err[-2:],flush=True)
   b.close()
