@@ -1,0 +1,52 @@
+   여는 동안 맞닿은 면 떼기(FLUSH26) [상자, 옮긴 면, ms] [2349,9917,0,701,55.6]
+5F a26pre {'초': 26.0, '열림': True, '세모': 11933868, '상태줄': {'tri': 11176739, 'calls': 522}, '사람': 361, '오류': []}
+    4269339 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    3867188 125 AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]
+    1295865 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · individual merchandise [5F individual garments, footwear & golf]
+    811808 3 AN’S • 손에 든 것 [ShaderMaterial]
+    569392 1 cars26.still [cars26]
+    556966 1 5F · 남성 · 골프 · 스포츠 v2.1 > Mannequin26 / 5F > 옷장 35 · 5F [MeshBasicMaterial]
+    95782 1 R11 solid [MeshStandardMaterial]
+    70446 1 AN’S · exterior > vc [MeshLambertMaterial]
+    57927 1 roof > 테라스 카페 5F [MeshStandardMaterial]
+    25088 1 roof > 5F · 책 표지 [MeshBasicMaterial ×3136]
+    21690 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · cabinetry · instances [5F · laminated finishes ×2169]
+    20484 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · finish [5F · finish]
+    19636 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · 곡선 가구 [5F · 곡선 가구]
+    17846 1 5F · 남성 · 골프 · 스포츠 v2.1 > 시설 장비 5F > 시설 장비 5F · 기구 [ShaderMaterial]
+   진열 [] []
+   여는 동안 맞닿은 면 떼기(FLUSH26) [상자, 옮긴 면, ms] [2349,9917,0,701,59.3]
+5F a26 {'초': 13.6, '열림': True, '세모': 1835026, '상태줄': {'tri': 1547047, 'calls': 522}, '사람': 361, '오류': []}
+    556778 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    308241 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · individual merchandise [5F individual garments, footwear & golf]
+    254338 116 AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]
+    100242 1 cars26.still [cars26]
+    95782 1 R11 solid [MeshStandardMaterial]
+    81888 3 AN’S • 손에 든 것 [ShaderMaterial]
+    70446 1 AN’S · exterior > vc [MeshLambertMaterial]
+    57927 1 roof > 테라스 카페 5F [MeshStandardMaterial]
+    29807 1 5F · 남성 · 골프 · 스포츠 v2.1 > Mannequin26 / 5F > 옷장 35 · 5F [MeshBasicMaterial]
+    25088 1 roof > 5F · 책 표지 [MeshBasicMaterial ×3136]
+    21690 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · cabinetry · instances [5F · laminated finishes ×2169]
+    17070 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    16526 1 R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]
+    15718 1 roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]
+   확대 확대_5F_앉은_50 다른 점 0.15 %
+   확대 확대_5F_앉은_29 다른 점 0.29 %
+   확대 확대_5F_앉은_17 다른 점 0.26 %
+   확대 확대_5F_앉은_10 다른 점 0.58 %
+   확대 확대_5F_앉은둘_50 다른 점 0.15 %
+   확대 확대_5F_선_50 다른 점 0.27 %
+   확대 확대_5F_선_29 다른 점 0.91 %
+   확대 확대_5F_선_17 다른 점 0.94 %
+   확대 확대_5F_선_10 다른 점 0.94 %
+   확대 확대_5F_선둘_50 다른 점 0.16 %
+/home/runner/work/factory-sim/factory-sim/tools/lean_look.py:53: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)
+   사진 5F_전체 눈에 띄게(24/255 넘게) 다른 점 0.16 %
+   사진 5F_중간 눈에 띄게(24/255 넘게) 다른 점 0.15 %
+   사진 5F_조금가까이 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 5F_든것_A01_paper_large 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 5F_든것_A07_coffee 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 5F_든것_A11_shoulder 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 5F_든것_A12_backpack 눈에 띄게(24/255 넘게) 다른 점 0.0 %
