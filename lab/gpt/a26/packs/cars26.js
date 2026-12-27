@@ -123,8 +123,8 @@ async function loadAll37(){
    let l=memo.get(key);if(!l){l=[];l.tri=0;for(let i=0;i<r.size.length;i++)if(r.mask(i,bit)){l.push(i+r.m0,r.shell[i*2+1]);l.tri+=r.size[i]}memo.set(key,l)}return l}
   // 닫힌 차가 화면에서 1 m = px 점(CSS)일 때 쓸 벌. 겉모양 오차가 기기 점의 반보다 작은 것만, 없으면 null(온 모양)
   const err=fb?.h.err||[0];if(fb){const t=uni.types.value;fb.h.cars.forEach((c,i)=>c.back.forEach((b,l)=>t.image.data.set(b,(i*12+9+l)*4)));t.needsUpdate=true}
-  // 차 전용 스위치: 얼룩을 고친 차례표를 확인할 때까지 기본 끔(온 모양). 켜 보기 &carfine=1 또는 globalThis.CarFine=true
-  const pick=(type,px)=>{let l=globalThis.Fine45&&(globalThis.CarFine??/[?&]carfine=1/.test(location.search))?Fine45.level(err,px):0;while(l>0&&!fine[type]?.[l-1])l--;return l?fine[type][l-1]:null}
+  // 차 전용 스위치: 끄기 &carfine=0 또는 globalThis.CarFine=false
+  const pick=(type,px)=>{let l=globalThis.Fine45&&(globalThis.CarFine??!/[?&]carfine=0/.test(location.search))?Fine45.level(err,px):0;while(l>0&&!fine[type]?.[l-1])l--;return l?fine[type][l-1]:null}
   return {near,tris,fine,err,pick,view:hide&&!/[?&]carhide=0/.test(location.search)?view:()=>null,tex:sheet({out,rows})}
 }
 
@@ -256,7 +256,7 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],eyeOf=null}){
  const box=new THREE.Sphere(new THREE.Vector3(),2.9),stats={cars:0,tri:0,draws:0,level:0};let view={size:0,fr:null}
  function write(c){const o=c.slot*20,t=head.cars[c.type],rgb=t.rgb[c.paint];rec.set([c.x,c.y,c.z,c.yaw,c.pitch,c.steer,c.roll,c.type,rgb[0],rgb[1],rgb[2],c.lamp,...c.doors,c.trunk,t.size[0],t.size[2],c.windowB2||0],o);carT.needsUpdate=true}
  const shut=c=>!(c.trunk>0||c.windowB2||c.doors.some(v=>v>0))
- const put=(q,c)=>{const v1=outside||!globalThis.FineLow||!shut(c)||!one.pick?null:/* 지하는 켬/끔 사진 확인 뒤에 켬(FineLow) */one.pick(c.type,innerHeight/view.size),v2=v1||one.view(c,eye,view.size),a=v2||one.near[c.type],lv=v1?.lv||0,b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=lv}q.tri+=v2?v2.tri:head.cars[c.type].tris[0];c.lod=0;q.idx.array[q.k++]=c.slot}
+ const put=(q,c)=>{const v1=outside||!shut(c)||!one.pick?null:one.pick(c.type,innerHeight/view.size),v2=v1||one.view(c,eye,view.size),a=v2||one.near[c.type],lv=v1?.lv||0,b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=lv}q.tri+=v2?v2.tri:head.cars[c.type].tris[0];c.lod=0;q.idx.array[q.k++]=c.slot}
  function flush(q){q.m.geometry.instanceCount=q.n;q.s.geometry.instanceCount=q.k;q.m.visible=q.s.visible=q.n>0;if(q.n){q.bit.updateRange.count=q.n*4;q.bit.needsUpdate=true;q.idx.updateRange.count=q.k;q.idx.needsUpdate=true}}
  const seen=c=>c.show&&(!view.fr||view.fr.intersectsSphere((box.center.set(c.x,c.y+.8,c.z),box)))
  let one=null,eye=null // eye = 카메라 쪽 방향, one = 정밀 모형 한 벌. 확대 단계에 따라 모형을 바꾸는 곳은 없음

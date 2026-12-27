@@ -5,7 +5,7 @@ import sys,os,io,base64
 from PIL import Image,ImageChops
 from playwright.sync_api import sync_playwright
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');PORT=os.environ.get('PORT','8977');err=[];bad=0
-SHOT="""async([q,on])=>{paused=true;finishInertia();armed=false;view=-2;Fine45.on=on;globalThis.FineLow=true;setPose(q);
+SHOT="""async([q,on])=>{paused=true;finishInertia();armed=false;view=-2;Fine45.on=on;setPose(q);
  B5.pose([q[0]+4,q[1],q[2]+4,q[3],q[4],q[5]*1.2]);B5.render(b5Time);for(let i=0;i<2;i++){B5.pose(q);B5.render(b5Time)}
  const s=B5.traffic.stage,n=[Math.round(s.still.tri),Math.round(s.live===s.still?0:s.live.tri),s.stats.cars],c=R.domElement;
  return [n,await new Promise(r=>c.toBlob(b=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)},'image/png'))]}"""
