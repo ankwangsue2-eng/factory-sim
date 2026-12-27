@@ -39,6 +39,7 @@ function palette(p){
  fill(out?.색||0,o,44,(!coat&&top?.형==='반팔')?1:0)
  fill(p.가방?.배색||0,o,48,p.계절==='겨울'?1:0)
  fill(out?.배색||0,o,52,coat?1:0)
+ G.ANS_CLOTH40?.palette(p,o)
  return o
 }
 function uniforms(T,w,h){
@@ -295,7 +296,7 @@ function customBlock(T,chunks,slot){
  const g=meshData(T,n,k),A=g.attributes,joints=A.aJ.array,weights=A.aW.array,nrm=A.aN.array,material=A.aM.array,diff=A.aD.array,uv=A.aT.array
  let vo=0,io=0
  for(let part of chunks){
-   const block=extraBlock(T,[part])
+   const block=extraBlock(T,[part]),slot40=G.ANS_CLOTH40?.slot(part)||0
    putExtras(g,block,vo,slot,io)
    const {skinWeight,skinIndex,blend34,rough34,seat,seat34,cls,bind}=part
    for(let i=0;i<block.joint.length;i++){
@@ -338,7 +339,7 @@ function customBlock(T,chunks,slot){
       }
     }
     nrm[b+3]=cl
-    uv[2*j]=Math.max(0,part.pattern||part.fabric?.[0]||0)*1024
+    uv[2*j]=Math.max(0,part.pattern||part.fabric?.[0]||0)*1024+slot40
     uv[2*j+1]=Math.round((part.pitch||part.fabric?.[1]*1000||42)*64)
    }
    vo+=block.joint.length;io+=block.ix.length
@@ -434,7 +435,8 @@ function compile(T,batch,ids,opt){
  rebuild()
  const L=bin.length,rows=uniforms(T,L,H),dyes=uniforms(T,NC,H),uniforms0=sources[0].m.u
  const face38=G.ANS_FACES38?.create(T,H,ids),base38=shader(sources[0].t.mesh.material[0],d)
- const [vs,fs]=face38?face38.shader(...base38):base38
+ const skin38=face38?face38.shader(...base38):base38
+ const [vs,fs]=G.ANS_CLOTH40?.shader(...skin38,true)||skin38
  const uniforms34={bones:uniforms0.bones,per:uniforms0.per,rest:uniforms0.rest,
    map:{value:texture},rowT:{value:rows.map},refT:{value:ref.map},fabric34:{value:dyes.map},grid:{value:new T.Vector2(grid,grid)}}
  if(face38)Object.assign(uniforms34,face38.uniforms)
