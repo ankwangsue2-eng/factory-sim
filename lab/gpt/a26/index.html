@@ -4242,9 +4242,11 @@ const Prelink26=window.Prelink26=(()=>{
    if(take)items.push(o)
   })
   if(!items.length)return
-  const t=performance.now(),n=R.info.programs.length
+  const t=performance.now(),n=R.info.programs.length,own=new Set(items)
+  // 고른 물건 밑에 달린 등은 그 물건과 함께 세어지므로 따로 넣지 않음(등 수가 그릴 때와 같아야 같은 셰이더가 됨)
+  const free=lights.filter(l=>{for(let q=l.parent;q;q=q.parent)if(own.has(q))return false;return true})
   real.call(R,blank,camera)/* 자르는 면 수를 그리기 시작 때와 같게 맞춤(빈 장면) */
-  sub.environment=scene.environment;sub.fog=scene.fog;sub.children=lights.concat(items)
+  sub.environment=scene.environment;sub.fog=scene.fog;sub.children=free.concat(items)
   R.__prelink=true
   try{R.compile(sub,camera)}finally{R.__prelink=false;sub.children=[]}
   gl.flush()
