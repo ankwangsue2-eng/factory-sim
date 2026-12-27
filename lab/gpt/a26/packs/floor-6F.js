@@ -2890,15 +2890,20 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   let V,I,axis,memory=0
   // Far away only the number of sides on a curve falls, while the outline moves less than
   // half a phone dot (Q, metres). Articles, counts, colours and heights stay as authored.
-  let Q=0
+  let Q=window.Lean26?.q||0   // 12/27: 거리와 상관없이 늘 한 모양. 겉모양이 움직여도 되는 거리(1.5 mm)
   const sides=(n,size,low=3)=>{if(!Q||size<=0||n<=low)return n;return max(low,min(n,size*.5<=Q?low:Math.ceil(PI/Math.acos(1-Q/(size*.5)))))}
   // Leave out a section its neighbours pass within Q of, unless its band has its own colour.
   function fewer(a,wx,wy,wz,look){
    if(a.length<3)return a
-   const out=[a[0]],at=(e,j)=>j===2?e[2]??e[1]:e[j]||0
+   // 이미 뺀 줄까지 다시 재서 조금씩 밀린 것이 쌓이지 않게 함. 색이 바뀌는 줄은 늘 둠.
+   const out=[a[0]],at=(e,j)=>j===2?e[2]??e[1]:e[j]||0;let was=0
    for(let i=1;i<a.length-1;i++){
-    const o=out.at(-1),e=a[i],n=a[i+1],k=(e[0]-o[0])/((n[0]-o[0])||1),far=j=>abs(at(o,j)*(1-k)+at(n,j)*k-at(e,j))
-    if(look.some(j=>e[j]!==n[j])&&(e[0]-o[0])*wz>Q||k<0||k>1||max((far(1)*.5+far(3))*wx,(far(2)*.5+far(4))*wy)>Q*.6)out.push(e)
+    const o=a[was],n=a[i+1];let ok=true
+    for(let q=was+1;q<=i&&ok;q++){
+     const e=a[q],k=(e[0]-o[0])/((n[0]-o[0])||1),far=j=>abs(at(o,j)*(1-k)+at(n,j)*k-at(e,j))
+     ok=!(look.some(j=>e[j]!==a[q+1][j])||k<0||k>1||max((far(1)*.5+far(3))*wx,(far(2)*.5+far(4))*wy)>Q*.6)
+    }
+    if(!ok){out.push(a[i]);was=i}
    }
    out.push(a.at(-1));return out
   }
@@ -2917,7 +2922,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   }
   function pane(x,y,z,l,h,c,m=0){face([[x-l/2,y,z],[x+l/2,y,z],[x+l/2,y,z+h],[x-l/2,y,z+h]],c,m)}
   function block(x,y,z,l,d,h,c,m=0,lite=false){
-   slab(x,y,z+h,l,d,c,m);if(h<Q)return
+   slab(x,y,z+h,l,d,c,m);if(h<Q*.3)return
    pane(x,y+d/2,z,l,h,mix(c,navy,.12),m)
    if(!lite)pane(x,y-d/2,z,l,h,mix(c,navy,.17),m)
    for(let a of lite?[1]:[-1,1])face([[x+a*l/2,y-d/2,z],[x+a*l/2,y+d/2,z],[x+a*l/2,y+d/2,z+h],[x+a*l/2,y-d/2,z+h]],c,m,.81)
@@ -3187,7 +3192,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   function cube(x,y,z,l,d,h,c,m=0,noCap=false){
    let a=x-l/2,e=x+l/2,hz=z+h,i=y-d/2,j=y+d/2
    if(!noCap)plate(x,y,hz,l,d,c,m,1.08)
-   if(!noCap&&h*H<Q&&!lean)return
+   if(!noCap&&h*H<Q*.3&&!lean)return
    front(x,j,z,l,h,c,m,.985);front(x,i,z,l,h,c,m,.87)
    f([[a,i,z],[a,j,z],[a,j,hz],[a,i,hz]],c,m,.77)
    f([[e,j,z],[e,i,z],[e,i,hz],[e,j,hz]],c,m,.87)
@@ -3947,7 +3952,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    function ao(x,y,w,d,z=0){if(clear)top(x,y,z+1.2,w,d,'#b08b75',5)}
    function box(x,y,z,w,d,h,c,m=0,cap=0){
     const p=x-w/2,q=x+w/2,b=y+d/2,g=y-d/2,H=z+h
-    top(x,y,H,w,d,c,cap);if(h*mm()<Q)return
+    top(x,y,H,w,d,c,cap);if(h*mm()<Q*.3)return
     front(x,b,z,w,h,c,m);front(x,g,z,w,h,c)
     for(let u of [p,q])f([[u,b,z],[u,g,z],[u,g,H],[u,b,H]],c,0,.91)
    }
@@ -3957,7 +3962,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    }
    function loft(x,y,z,rows,c,N=n,bend=1,cap=true){
     let last
-    if(Q){let s=0;for(const [,w,d=w]of rows)s=max(s,w,d);N=sides(N,s*mm(),bend===1?3:4);rows=fewer(rows,mm(),mm(),mm(),[5])}
+    if(Q){let s=0;for(const [,w,d=w]of rows)s=max(s,w,d);N=bend===1?sides(N,s*mm()):window.Lean26.square(N,s*mm(),bend);rows=fewer(rows,mm(),mm(),mm(),[5])}
     const soften=t=>bend===1?t:Math.sign(t)*Math.pow(Math.abs(t),bend)
     for(let [h,w,d=w,u=0,v=0,b=c]of rows){
      let r=loop(N,t=>{let i=t+(bend===1?0:Math.PI/N)
@@ -4769,7 +4774,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    const level=3
    let k=o.id*4+step,item=memo.get(k)
    if(item)return item
-   Q=step?steps26[step]/3120*.55*(step>1?1.6:1):0
+   Q=window.Lean26?.q||0
    axis=o.e
    V=[];I=[]
    let {x,y,l,d,z,t,main:C,stand,side,deck,rn,parts}=o
