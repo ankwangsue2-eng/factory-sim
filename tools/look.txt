@@ -1,2 +1,2 @@
-WALL=120 python3 tools/big_prop_check.py 1F 20
-WALL=1000 python3 tools/big_prop_check.py 1F 1500
+python3 tools/big_guard_test.py 1F
+WALL=900 python3 tools/big_prop_check.py 1F 1500 868

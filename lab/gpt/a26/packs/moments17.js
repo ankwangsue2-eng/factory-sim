@@ -1465,6 +1465,7 @@ function mesh17(T,scene,models,stats){
    }
    const M=new T.Matrix4().makeRotationFromQuaternion(q).elements
    const x0=M[0]*sx,y0=M[1]*sx,z0=M[2]*sx,x1=M[4]*s,y1=M[5]*s,z1=M[6]*s,x2=M[8]*s,y2=M[9]*s,z2=M[10]*s
+   if(!(min(sx,s)<=1.7&&max(sx,s)<=3)){G.Big6?.log('장면 소품/'+name,[sx,s,s],[H.x,H.y,H.z]);stats.errors++;return}
    if(n+b.length/2>P.length||![H.x,H.y,H.z,x0,y0,z0,x1,y1,z1,x2,y2,z2].every(Number.isFinite)){stats.errors++;return}
    if(L)stats.grip=max(stats.grip,hypot(H.x+span*x0-L.x,H.y+span*y0-L.y,H.z+span*z0-L.z))
    for(let i=0;i<b.length;){
