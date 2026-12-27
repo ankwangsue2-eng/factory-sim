@@ -1,0 +1,914 @@
+{
+"total": 5.521699999999997,
+"marks": [
+[
+"도면 준비",
+0
+],
+[
+"7F 자료 1/22 · floor-7F",
+0
+],
+[
+"7F 자료 2/22 · retail-kit",
+0.08
+],
+[
+"7F 자료 3/22 · retail-fashion",
+0.13
+],
+[
+"7F 자료 4/22 · wide28",
+0.15
+],
+[
+"7F 자료 5/22 · tools26",
+0.2
+],
+[
+"7F 자료 6/22 · facility_up",
+0.27
+],
+[
+"7F 자료 7/22 · facility26",
+0.27
+],
+[
+"7F 자료 8/22 · people-7F",
+0.29
+],
+[
+"7F 자료 9/22 · people-family",
+0.3
+],
+[
+"7F 자료 10/22 · people-herd",
+0.32
+],
+[
+"7F 자료 11/22 · cinema6",
+0.34
+],
+[
+"7F 자료 12/22 · garden6",
+0.35
+],
+[
+"7F 자료 13/22 · wardrobe34",
+0.37
+],
+[
+"7F 자료 14/22 · wardrobe34-catalog",
+0.38
+],
+[
+"7F 자료 15/22 · wardrobe34-plan",
+0.42
+],
+[
+"7F 자료 16/22 · wardrobe34-view",
+0.42
+],
+[
+"7F 자료 17/22 · wardrobe34-W",
+0.44
+],
+[
+"7F 자료 18/22 · wardrobe34-M",
+0.45
+],
+[
+"7F 자료 19/22 · wardrobe34-K",
+0.47
+],
+[
+"7F 자료 20/22 · wardrobe34-collections",
+0.48
+],
+[
+"7F 자료 21/22 · crowdperf34",
+0.5
+],
+[
+"7F 자료 22/22 · restroom33",
+0.52
+],
+[
+"진열과 그림 준비",
+1.61
+],
+[
+"층 모형 조립",
+1.61
+]
+],
+"own": [
+[
+"getProgramInfoLog :0",
+1.24
+],
+[
+"texSubImage2D :0",
+0.98
+],
+[
+"(program) :0",
+0.82
+],
+[
+"(idle) :0",
+0.44
+],
+[
+" :0",
+0.23
+],
+[
+"inside people6.js:5059",
+0.19
+],
+[
+"(garbage collector) :0",
+0.12
+],
+[
+"trim floor-7F.js:1825",
+0.06
+],
+[
+"Blob :0",
+0.06
+],
+[
+"fillText :0",
+0.05
+],
+[
+" people6.js:2428",
+0.05
+],
+[
+"execute index.html:2969",
+0.04
+],
+[
+"DecompressionStream :0",
+0.04
+],
+[
+"build floor-7F.js:37",
+0.04
+],
+[
+"find :7662",
+0.04
+],
+[
+"recess8 floor-7F.js:2276",
+0.03
+],
+[
+"buildNav people6.js:5067",
+0.03
+],
+[
+"pack11 commons.js:737",
+0.02
+],
+[
+"inside floor-7F.js:2769",
+0.02
+],
+[
+"push floor-7F.js:1523",
+0.02
+],
+[
+"addFace floor-7F.js:1559",
+0.02
+],
+[
+"init commons.js:17236",
+0.02
+],
+[
+"getShaderInfoLog :0",
+0.02
+],
+[
+"free people6.js:5089",
+0.02
+],
+[
+" wardrobe34-M.js:852",
+0.02
+],
+[
+"g.wallJoin26 commons.js:16977",
+0.02
+]
+],
+"inc": [
+[
+"(root) :0",
+6.05
+],
+[
+" index.html:4206",
+1.79
+],
+[
+"render commons.js:17342",
+1.77
+],
+[
+"Ks.render index.html:127",
+1.61
+],
+[
+" index.html:127",
+1.48
+],
+[
+"zt index.html:127",
+1.47
+],
+[
+"Nt index.html:127",
+1.47
+],
+[
+"Dt index.html:127",
+1.47
+],
+[
+"Ks.renderBufferDirect index.html:127",
+1.46
+],
+[
+"Ut index.html:127",
+1.31
+],
+[
+"acquireProgram index.html:127",
+1.3
+],
+[
+"Ms index.html:127",
+1.29
+],
+[
+"getProgramInfoLog :0",
+1.24
+],
+[
+"paint commons.js:16332",
+1.14
+],
+[
+"cull195 commons.js:16444",
+1.14
+],
+[
+"Y index.html:127",
+0.99
+],
+[
+"Q index.html:127",
+0.98
+],
+[
+"texSubImage2D :0",
+0.98
+],
+[
+"texSubImage2D index.html:127",
+0.98
+],
+[
+"init commons.js:17236",
+0.87
+],
+[
+"stage index.html:2833",
+0.85
+],
+[
+"Ks.initTexture index.html:127",
+0.85
+],
+[
+" commons.js:16407",
+0.85
+],
+[
+"(program) :0",
+0.82
+],
+[
+"paint day33Scene.js:194",
+0.59
+],
+[
+"section12 commons.js:7733",
+0.53
+],
+[
+"(idle) :0",
+0.44
+],
+[
+"entry floor-7F.js:19",
+0.35
+],
+[
+"build floor-7F.js:37",
+0.35
+],
+[
+"paint cinema6.js:432",
+0.33
+],
+[
+"L.paint cinema6.js:760",
+0.33
+],
+[
+" people6.js:7263",
+0.3
+],
+[
+"simulation people6.js:6012",
+0.29
+],
+[
+"paint index.html:1998",
+0.29
+],
+[
+" commons.js:16373",
+0.29
+],
+[
+"buildNav people6.js:5067",
+0.24
+],
+[
+"life.paint people6.js:7424",
+0.23
+],
+[
+"base cinema6.js:761",
+0.23
+],
+[
+"paint people6.js:7295",
+0.23
+],
+[
+" :0",
+0.23
+],
+[
+"inside people6.js:5059",
+0.19
+],
+[
+"buildRoof commons.js:303",
+0.17
+],
+[
+"buildRoofYard commons.js:278",
+0.16
+],
+[
+"upload index.html:127",
+0.13
+],
+[
+"Rr index.html:127",
+0.13
+],
+[
+"start floor-7F.js:1949",
+0.13
+],
+[
+"(garbage collector) :0",
+0.12
+],
+[
+" people6.js:2644",
+0.1
+],
+[
+"preload people6.js:2647",
+0.09
+],
+[
+"inflate people6.js:2609",
+0.09
+],
+[
+"execute index.html:2969",
+0.09
+],
+[
+" index.html:2999",
+0.09
+],
+[
+" people6.js:1784",
+0.09
+],
+[
+"blocks31 people6.js:1782",
+0.09
+],
+[
+" people6.js:2651",
+0.09
+],
+[
+"tick index.html:4343",
+0.09
+],
+[
+"g.wallJoin26 commons.js:16977",
+0.08
+],
+[
+" people6.js:2428",
+0.08
+],
+[
+"drawB5 index.html:4327",
+0.08
+],
+[
+"cafe12 commons.js:12851",
+0.08
+],
+[
+"finishRooms floor-7F.js:2756",
+0.07
+],
+[
+"interior floor-7F.js:1908",
+0.07
+],
+[
+"yard12 commons.js:12016",
+0.06
+],
+[
+"outer floor-7F.js:1875",
+0.06
+],
+[
+" people6.js:7399",
+0.06
+],
+[
+"plan wardrobe34-plan.js:122",
+0.06
+],
+[
+"W.plan wardrobe34-plan.js:141",
+0.06
+],
+[
+"put wardrobe34-plan.js:89",
+0.06
+],
+[
+"trim floor-7F.js:1825",
+0.06
+],
+[
+"Blob :0",
+0.06
+],
+[
+"batch.update moments17.js:1155",
+0.06
+],
+[
+"batch.update restroom33.js:1056",
+0.06
+],
+[
+"variant wardrobe34-plan.js:45",
+0.05
+],
+[
+"staffBatch people6.js:2493",
+0.05
+],
+[
+"pack11 commons.js:737",
+0.05
+],
+[
+"finishBlades20 retail-fashion.js:2657",
+0.05
+],
+[
+"domestic floor-7F.js:2999",
+0.05
+],
+[
+"L.onFloor cinema6.js:730",
+0.05
+],
+[
+"fillText :0",
+0.05
+],
+[
+"g.skinEnds26 commons.js:16894",
+0.05
+],
+[
+"addFace floor-7F.js:1559",
+0.05
+],
+[
+"partner wardrobe34-collections.js:9",
+0.05
+],
+[
+"finish commons.js:12711",
+0.05
+],
+[
+"blade20 retail-fashion.js:2611",
+0.04
+],
+[
+"unpack people6.js:1800",
+0.04
+],
+[
+"append :0",
+0.04
+],
+[
+"open people6.js:7385",
+0.04
+],
+[
+"go people6.js:7419",
+0.04
+],
+[
+" people6.js:7421",
+0.04
+],
+[
+"fit.out commons.js:7703",
+0.04
+],
+[
+"trimIds commons.js:263",
+0.04
+],
+[
+"DecompressionStream :0",
+0.04
+],
+[
+"outBy :7702",
+0.04
+],
+[
+"recess8 floor-7F.js:2276",
+0.04
+],
+[
+"menu floor-7F.js:3345",
+0.04
+],
+[
+"kitchen26 floor-7F.js:42",
+0.04
+],
+[
+"update people6.js:2846",
+0.04
+],
+[
+"createEngine people6.js:7225",
+0.04
+],
+[
+"find :7662",
+0.04
+],
+[
+" retail-fashion.js:2697",
+0.04
+],
+[
+"batch.update motions30.js:756",
+0.03
+],
+[
+"merch floor-7F.js:2425",
+0.03
+],
+[
+"makeView cinema6.js:417",
+0.03
+],
+[
+" index.html:2935",
+0.03
+],
+[
+"herdBatch people6.js:2409",
+0.03
+],
+[
+"seats floor-7F.js:2924",
+0.03
+],
+[
+" commons.js:16896",
+0.03
+],
+[
+"free people6.js:5089",
+0.03
+],
+[
+"label commons.js:414",
+0.03
+],
+[
+"draw kitchen35.js:1383",
+0.03
+],
+[
+"install20 retail-fashion.js:2314",
+0.03
+],
+[
+"fromBufferAttribute index.html:127",
+0.03
+],
+[
+"signage retail-fashion.js:2681",
+0.03
+],
+[
+"createParty29 people6.js:5682",
+0.03
+],
+[
+"surfaces floor-7F.js:1747",
+0.03
+],
+[
+" floor-7F.js:3353",
+0.03
+],
+[
+"tri commons.js:198",
+0.03
+],
+[
+"common floor-7F.js:2529",
+0.02
+],
+[
+"face commons.js:16903",
+0.02
+],
+[
+"plated floor-7F.js:3126",
+0.02
+],
+[
+"kit.update floor-7F.js:2200",
+0.02
+],
+[
+"fill people6.js:4918",
+0.02
+],
+[
+"createEngine.makeBatch people6.js:7395",
+0.02
+],
+[
+"inside floor-7F.js:2769",
+0.02
+],
+[
+"guest wardrobe34-M.js:887",
+0.02
+],
+[
+" retail-fashion.js:2639",
+0.02
+],
+[
+"push floor-7F.js:1523",
+0.02
+],
+[
+"getShaderInfoLog :0",
+0.02
+],
+[
+"inflate people6.js:2415",
+0.02
+],
+[
+"get people6.js:2428",
+0.02
+],
+[
+"sample motions30.js:686",
+0.02
+],
+[
+"find wardrobe34.js:39",
+0.02
+],
+[
+" commons.js:14592",
+0.02
+],
+[
+"arc floor-7F.js:2597",
+0.02
+],
+[
+" wardrobe34-M.js:852",
+0.02
+],
+[
+"outfit wardrobe34-M.js:851",
+0.02
+],
+[
+"place floor-7F.js:1016",
+0.02
+],
+[
+"wallEnds26 commons.js:16780",
+0.02
+],
+[
+"lifts18 plaza.js:1717",
+0.02
+]
+],
+"file": [
+[
+"index.html",
+2.63
+],
+[
+null,
+1.61
+],
+[
+"people6.js",
+0.6
+],
+[
+"commons.js",
+0.45
+],
+[
+"floor-7F.js",
+0.4
+],
+[
+"retail-fashion.js",
+0.09
+],
+[
+"wardrobe34.js",
+0.04
+],
+[
+"wardrobe34-M.js",
+0.03
+],
+[
+"moments17.js",
+0.03
+],
+[
+"cinema6.js",
+0.02
+],
+[
+"plaza.js",
+0.02
+]
+],
+"fp": {
+"n": 90,
+"tri": 598040,
+"all": "828b1290dc67d1a9",
+"set": "454c365e6857c2da",
+"rows": [
+"20c76f9d972a6d53 Mesh S-OUT 226",
+"58c35eda2ca6f017 Mesh S-OUT · 뒷면 234",
+"74bed734db1411e6 LPointLight16767141 19",
+"a5f4d71ae47f14e2 LSpotLight16755551 18",
+"a5f4d71ae47f14e2 LSpotLight16755551 18",
+"1a28de8f46e1342a Mesh 4F · 노을 언덕 414",
+"57b9e0fe2ddf8488 Mesh 7F_노을바_메뉴판 239",
+"c955294a407468e7 Mesh 7F_테라스카페_포스터 245",
+"2cd89d7eccba02cf Mesh 테라스 카페 7F 330",
+"1be5203ef703e72c Mesh  245",
+"dff6b9966c9374eb Mesh  234",
+"c2f03bc533ae7da1 Mesh  245",
+"9f82509de53c6ff5 Mesh  234",
+"e3097145e546b5 Mesh  246",
+"ff94d1fbda021e2b Mesh  234",
+"9a29a7bd65c46471 Mesh  244",
+"3421d3347b5a9467 Mesh  232",
+"86156d09ff088d40 Mesh AN’S 7F · 상업층 바닥·빛 지도 252",
+"a2009b2153c5e1bb Mesh R20 · 바깥벽 채움 213",
+"78d795e0f78db241 Mesh  198",
+"166e5b36dd14fe24 Mesh  263",
+"3ea1a9231cb3e55 Mesh Wide · 설비28 7F 240",
+"43a1a409b8322979 Mesh 유도등 26 · 7F 203",
+"55a2818ebf0d68e2 Mesh Wide · Workstations 7F 300",
+"38ed3d39bae0ee52 Mesh 테라스 카페 7F 천장 317",
+"c9806403da550b0f Mesh EV · active displays / ESC · signals & decals 231",
+"442f62c342c770 Mesh ESC · suspended destinations 208",
+"c727cda98b821154 Mesh EV · car and shaft / ESC · crossed flights 330",
+"3e9c4982bbdd7065 Mesh EV · car and shaft / ESC · crossed flights 330",
+"8efe74d68299f581 Mesh EV · car and shaft / ESC · crossed flights 331",
+"d9aca619fb56147 Mesh EV · car and shaft / ESC · crossed flights 328",
+"76a98bd614be8fb Mesh EV · car and shaft / ESC · crossed flights 328",
+"d6bcc0b758d5e6f5 Mesh ESC · laminated glass 276",
+"adb880b747984aab Mesh ESC · well lining and reversible guides 258",
+"828cf26e9bd64a46 Mesh Wide · EV 298",
+"d90c38353cc8ff2a Mesh A25 · 단면 유리 7F · 단부 141",
+"c4c43d2c4abe5685 Mesh A25 · 단면 유리 7F · 유리 139",
+"d99b0aa211fe8831 Mesh  193",
+"4f965a8b121b338 Mesh 7F · cabinetry · instances 405",
+"5462839717b1e415 Mesh 7F · finish 333",
+"bb3f65058bf80490 Mesh 7F · glass 326",
+"15ffd03625655eb8 Mesh 7F · fire 324",
+"ea27d3d54e4652a6 Mesh 7F · menu 1 274",
+"9647d6ea820454a6 Mesh 7F · menu 6 274",
+"d8376e67b910d9d6 Mesh AN’S · 새 식탁과 조리대 251",
+"32829b97accdc5d4 Mesh 냉장 진열장 · 유리 163",
+"3477e34076e1703a Mesh 시설 장비 7F · 기구 245",
+"7f42bc05ed2bb4a3 Mesh 시설 장비 7F · 유리와 접지 그림자 246",
+"91b93f50b1afc111 Mesh R11 solid 330",
+"dfd549a9724de0a2 Mesh R11 tex#1 310",
+"307317987d6c9e1f Mesh R11 glass26 278",
+"5fb7e2f265755e8c Mesh R11 lamp 277",
+"23e37c4d8dffb60a Mesh R11 tex#1 304",
+"c982ee2ae41de023 Mesh R11 wc193.solid 317",
+"593770a53f97e5ea Mesh 회랑 · 7층 통로 7F 294",
+"9e71efe5225db96e Mesh 계단 · 7층 → 8층 7F 304",
+"d1c7698fa50aad03 Mesh 계단 · 곡면 유리 7F 297",
+"908ead3548e899c0 Mesh R20 · 표식 269",
+"abc151b391966801 Mesh R20 · 문턱 269",
+"9c9b1dc2de2f8155 Mesh R20 · 표식 266",
+"2309b2caf6e738d4 Mesh R20 · 문턱 266",
+"c0aa35029dfb2826 Mesh R20 · 표식 268",
+"4577221df3c8d835 Mesh R20 · 문턱 267",
+"3b41b1b21310cc41 Mesh R20 · 표식 242",
+"f6d9bd5b3a29551b Mesh R20 · 문턱 242",
+"b38dab6c556852b9 Mesh R20 · 표식 239",
+"910a234442b43210 Mesh R20 · 문턱 241",
+"33329b772e274afc Mesh R20 · 표식 269",
+"d37926d81b947622 Mesh R20 · 문턱 271",
+"5397e6784608d0b6 Mesh R20 · 표식 267",
+"505707be4e8f52a0 Mesh R20 · 문턱 269",
+"b9316eb6d18cf0bd Mesh R20 · 표식 268",
+"b0f4f1c453699ed4 Mesh R20 · 문턱 269",
+"24c7006524fea0b8 Mesh R20 · 표식 268",
+"921aa98dfaa87db6 Mesh R20 · 문턱 270",
+"119a1dc73575a3b7 Mesh R20 · 표식 236",
+"6dbad27d5e367c58 Mesh R20 · 문턱 236",
+"b199107ae9d4ac6f Mesh R20 · 표식 255",
+"1e21104a45cc219c Mesh R20 · 표식 236",
+"49e8d2aa436a24a6 Mesh R20 · 문턱 238",
+"85fbff3e6f942d3f Mesh R20 · 표식 253",
+"a731967a14c43a26 Mesh R20 · 표식 259",
+"a6ab1455a9c78dd Mesh R20 · 표식 260",
+"e8f1f78df485213c Mesh AN’s · 금속 글자 옆면 178",
+"f8b4a29f4e153fc8 Mesh AN’s · 옆 간판 237",
+"3c05b8336e6464e6 Mesh 7F · signs 0 304",
+"186b624878bbbe9c Mesh 7F · signs 6 303",
+"b829ee9557e68d70 Mesh 7F · signs 12 301",
+"ffae2e773c2f8d26 Mesh R19 box:paint0 300",
+"6cc977177e8a0674 Mesh 조리도구·위생도구 7F 206"
+]
+},
+"err": []
+}
