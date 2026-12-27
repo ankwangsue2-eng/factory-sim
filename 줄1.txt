@@ -1,0 +1,47 @@
+2F 세모 1504839 묶음 98 [['Group', 24], ['Scene', 32]] 칸 89 오류 [] 36 초
+3F 세모 1407642 묶음 96 [['Group', 24], ['Scene', 35]] 칸 89 오류 [] 29 초
+4F 세모 356071 묶음 94 [['Group', 18], ['Scene', 34]] 칸 38 오류 [] 27 초
+5F 세모 815585 묶음 87 [['Group', 17], ['Scene', 34]] 칸 22 오류 [] 28 초
+6F 세모 1102507 묶음 87 [['Group', 19], ['Scene', 34]] 칸 37 오류 [] 26 초
+7F 세모 369316 묶음 89 [['Group', 19], ['Scene', 34]] 칸 22 오류 [] 25 초
+== 2F
+합격
+썼음 packs/people6.js 743 KB, 압축 303 KB
+CHECK {"floor":"2F","seed":123875,"seconds":600,"guests":310,"staff":30,"done":0,"peak":340,"cells":19820,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":3960694,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.4957866872601233,"wait":22,"events":{"look":2213,"입구에서 
+     입구 11곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 14.03% · 5명 4.91% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 34.67% · 비켜 기다림 1906
+불합격 (2F) · lab/people/floors/2F.json 202 KB
+끝값 1
+== 3F
+합격
+썼음 packs/people6.js 743 KB, 압축 303 KB
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 10.45% · 5명 4.51% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 34.97% · 비켜 기다림 1820
+합격 (3F) · lab/people/floors/3F.json 202 KB
+썼음 lab/gpt/a26/packs/people-3F.js
+끝값 0
+== 4F
+합격
+썼음 packs/people6.js 743 KB, 압축 303 KB
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 1.94% · 5명 3.67% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 17.54% · 비켜 기다림 1682
+합격 (4F) · lab/people/floors/4F.json 241 KB
+썼음 lab/gpt/a26/packs/people-4F.js
+끝값 0
+== 5F
+합격
+썼음 packs/people6.js 743 KB, 압축 303 KB
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 3.70% · 5명 4.52% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 30.86% · 비켜 기다림 2086
+합격 (5F) · lab/people/floors/5F.json 206 KB
+썼음 lab/gpt/a26/packs/people-5F.js
+끝값 0
+== 6F
+합격
+썼음 packs/people6.js 743 KB, 압축 303 KB
+     입구 11곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.16% · 5명 0.64% · 가장 많이 9명 · 3.5 m 안 가장 많이 12명, 8명부터 2.77% · 비켜 기다림 767
+합격 (6F) · lab/people/floors/6F.json 233 KB
+썼음 lab/gpt/a26/packs/people-6F.js
+끝값 0
+cp: cannot stat 'lab/gpt/a26/packs/people-touch-7F.js': No such file or directory
+== 7F
+     입구 13곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 3.09% · 5명 3.35% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 8.99% · 비켜 기다림 286
+합격 (7F) · lab/people/floors/7F.json 211 KB
+썼음 lab/gpt/a26/packs/people-7F.js
+끝값 0
