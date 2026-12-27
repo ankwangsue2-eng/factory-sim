@@ -1,0 +1,75 @@
+1F a26pre {'초': 15.1, '열림': True, '세모': 6183883, '상태줄': {'tri': 7951512, 'calls': 1024}, '사람': 221, '오류': []}
+    2288918 1 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    743048 1 AN’S 1F · v2.1 > v2.1 · merchandise [ShaderMaterial]
+    590218 1 AN’S • Staff 6 > AN’S · 등록 부품 [ShaderMaterial]
+    561992 1 cars26.still [cars26]
+    469056 3 AN’S • 손에 든 것 [ShaderMaterial]
+    142824 1 1F · B13 B14 > B13 · swatches and boutique > B13 · three Revuelto 1/18 mi [MeshStandardMaterial]
+    141584 1 AN’S 1F · v2.1 > v2.1 · fittings [ShaderMaterial]
+    140114 1 AN’S • Staff 6 > props [ShaderMaterial ×221]
+    138334 1 AN’S 1F · v2.1 > 옷장 35 · 1F [MeshBasicMaterial]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    66966 1 AN’S · exterior > vc [MeshLambertMaterial]
+    65356 1 AN’S 1F · v2.1 > 시설 장비 1F > 시설 장비 1F · 기구 [ShaderMaterial]
+    47049 1 1F · B13 B14 > B13 · Urus > Bodywork [opaqueBatch]
+    46453 1 1F · B13 B14 > B13 · Aventador SVJ > Bodywork [opaqueBatch]
+   진열 ['계절 40 · 진열과 차림표', '', '쇼윈도 · 진열품 및 가림막', '계절 40 · 진열과 차림표', '쇼윈도 · 진열품 W26 · 2 · HALVIQUE', '쇼윈도 · 진열품 W26 · 22 · HALVIQUE', '쇼윈도 · 진열품 W26 · 4 · FERNOLÉ', '쇼윈도 · 진열품 W26 · 5 · TALVÉO'] [[335.20000000000005, 0.8, -23.200000000000003, 4312], [264.8, 0.8, -4, 2864], [268.8, 0.8, 11.200000000000001, 2610]]
+1F a26 {'초': 14.7, '열림': True, '세모': 5893320, '상태줄': {'tri': 7660949, 'calls': 1022}, '사람': 221, '오류': []}
+    2288918 1 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    704839 1 AN’S 1F · v2.1 > v2.1 · merchandise [ShaderMaterial]
+    590218 1 AN’S • Staff 6 > AN’S · 등록 부품 [ShaderMaterial]
+    561992 1 cars26.still [cars26]
+    391008 3 AN’S • 손에 든 것 [ShaderMaterial]
+    142824 1 1F · B13 B14 > B13 · swatches and boutique > B13 · three Revuelto 1/18 mi [MeshStandardMaterial]
+    141114 1 AN’S 1F · v2.1 > v2.1 · fittings [ShaderMaterial]
+    138334 1 AN’S 1F · v2.1 > 옷장 35 · 1F [MeshBasicMaterial]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    66966 1 AN’S · exterior > vc [MeshLambertMaterial]
+    65356 1 AN’S 1F · v2.1 > 시설 장비 1F > 시설 장비 1F · 기구 [ShaderMaterial]
+    47049 1 1F · B13 B14 > B13 · Urus > Bodywork [opaqueBatch]
+    46453 1 1F · B13 B14 > B13 · Aventador SVJ > Bodywork [opaqueBatch]
+    46350 1 1F · B13 B14 > B13 · Centenario > Bodywork [opaqueBatch]
+/home/runner/work/factory-sim/factory-sim/tools/lean_look.py:37: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)
+   사진 1F_진열1 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 1F_진열2 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 1F_진열3 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 1F_든것_A01_paper_large 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 1F_든것_A07_coffee 눈에 띄게(24/255 넘게) 다른 점 0.02 %
+   사진 1F_든것_A11_shoulder 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 1F_든것_A12_backpack 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+6F a26pre {'초': 12.9, '열림': True, '세모': 4144737, '상태줄': {'tri': 5603833, 'calls': 710}, '사람': 210, '오류': []}
+    2220948 1 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    565900 1 cars26.still [cars26]
+    540992 3 AN’S • 손에 든 것 [ShaderMaterial]
+    141332 1 6F · 아이와 가족 v2.1 > 6F · stock · local section [6F · fitted stock]
+    133140 1 AN’S • Staff 6 > props [ShaderMaterial ×210]
+    108547 1 R11 solid [MeshStandardMaterial]
+    72465 1 roof > 테라스 카페 6F [MeshStandardMaterial]
+    53521 1 6F · 아이와 가족 v2.1 > 6F · finish [6F · finish]
+    34632 1 AN’S • Staff 6 > AN’S · 등록 부품 [ShaderMaterial]
+    34296 1 6F · 아이와 가족 v2.1 > 6F · cabinetry · instances [6F · laminated finishes ×5716]
+    17888 1 움직이는 의자 > 의자 6F · finish [6F · finish]
+    17760 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    16526 1 R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]
+    15554 1 roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]
+   진열 [] []
+6F a26 {'초': 12.6, '열림': True, '세모': 4726629, '상태줄': {'tri': 6085063, 'calls': 709}, '사람': 210, '오류': []}
+    2220948 1 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    588859 1 6F · 아이와 가족 v2.1 > 6F · stock · local section [6F · fitted stock]
+    565900 1 cars26.still [cars26]
+    456256 3 AN’S • 손에 든 것 [ShaderMaterial]
+    133140 1 AN’S • Staff 6 > props [ShaderMaterial ×210]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    108547 1 R11 solid [MeshStandardMaterial]
+    78530 1 6F · 아이와 가족 v2.1 > Mannequin26 / 6F > 옷장 35 · 6F [MeshBasicMaterial]
+    72465 1 roof > 테라스 카페 6F [MeshStandardMaterial]
+    53521 1 6F · 아이와 가족 v2.1 > 6F · finish [6F · finish]
+    36652 1 6F · 아이와 가족 v2.1 > 시설 장비 6F > 시설 장비 6F · 기구 [ShaderMaterial]
+    34632 1 AN’S • Staff 6 > AN’S · 등록 부품 [ShaderMaterial]
+    34296 1 6F · 아이와 가족 v2.1 > 6F · cabinetry · instances [6F · laminated finishes ×5716]
+    17888 1 움직이는 의자 > 의자 6F · finish [6F · finish]
+   사진 6F_든것_A01_paper_large 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 6F_든것_A07_coffee 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 6F_든것_A11_shoulder 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 6F_든것_A12_backpack 눈에 띄게(24/255 넘게) 다른 점 0.0 %

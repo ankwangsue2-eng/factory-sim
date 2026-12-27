@@ -1,0 +1,72 @@
+5F a26pre {'초': 22.7, '열림': True, '세모': 8372957, '상태줄': {'tri': 11072887, 'calls': 525}, '사람': 361, '오류': []}
+    3949632 1 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    1295865 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · individual merchandise [5F individual garments, footwear & golf]
+    1022720 3 AN’S • 손에 든 것 [ShaderMaterial]
+    569392 1 cars26.still [cars26]
+    556966 1 5F · 남성 · 골프 · 스포츠 v2.1 > Mannequin26 / 5F > 옷장 35 · 5F [MeshBasicMaterial]
+    228874 1 AN’S • Staff 6 > props [ShaderMaterial ×361]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    95782 1 R11 solid [MeshStandardMaterial]
+    78237 1 AN’S • Staff 6 > AN’S · 등록 부품 [ShaderMaterial]
+    70446 1 AN’S · exterior > vc [MeshLambertMaterial]
+    57927 1 roof > 테라스 카페 5F [MeshStandardMaterial]
+    25088 1 roof > 5F · 책 표지 [MeshBasicMaterial ×3136]
+    21690 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · cabinetry · instances [5F · laminated finishes ×2169]
+    20484 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · finish [5F · finish]
+   진열 [] []
+5F a26 {'초': 22.2, '열림': True, '세모': 8199319, '상태줄': {'tri': 10899573, 'calls': 524}, '사람': 361, '오류': []}
+    3949584 1 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    1295865 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · individual merchandise [5F individual garments, footwear & golf]
+    853568 3 AN’S • 손에 든 것 [ShaderMaterial]
+    569392 1 cars26.still [cars26]
+    556966 1 5F · 남성 · 골프 · 스포츠 v2.1 > Mannequin26 / 5F > 옷장 35 · 5F [MeshBasicMaterial]
+    228874 1 AN’S • Staff 6 > props [ShaderMaterial ×361]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    95782 1 R11 solid [MeshStandardMaterial]
+    78237 1 AN’S • Staff 6 > AN’S · 등록 부품 [ShaderMaterial]
+    70446 1 AN’S · exterior > vc [MeshLambertMaterial]
+    57927 1 roof > 테라스 카페 5F [MeshStandardMaterial]
+    25088 1 roof > 5F · 책 표지 [MeshBasicMaterial ×3136]
+    21690 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · cabinetry · instances [5F · laminated finishes ×2169]
+    20484 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · finish [5F · finish]
+/home/runner/work/factory-sim/factory-sim/tools/lean_look.py:37: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)
+   사진 5F_든것_A01_paper_large 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 5F_든것_A07_coffee 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 5F_든것_A11_shoulder 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 5F_든것_A12_backpack 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+12F a26pre {'초': 15.9, '열림': True, '세모': 2299421, '상태줄': {'tri': 1984845, 'calls': 436}, '사람': 82, '오류': []}
+    871275 1 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    395172 1 cars26.still [cars26]
+    182428 1 roof > 테라스 카페 4–7F [MeshStandardMaterial]
+    172960 3 AN’S • 손에 든 것 [ShaderMaterial]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    72738 2 R11 solid [MeshStandardMaterial]
+    72388 1 AN’S · exterior > vc [MeshLambertMaterial]
+    51988 1 AN’S • Staff 6 > props [ShaderMaterial ×82]
+    22671 1 R20 · 실제 실내 > 실내 7F · 가까이 [MeshBasicMaterial]
+    20680 1 북쪽 아치 · 공용 라운지 8F > 쉼터 · 고정 가구와 화단 [MeshStandardMaterial]
+    16526 1 R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]
+    16020 1 중정 38 B · 기존 인물용 소품과 날씨 > 38 B · 현장 [MeshBasicMaterial]
+    15704 1 roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]
+    14874 1 AN’S · exterior > rim [MeshPhongMaterial]
+   진열 [] []
+12F a26 {'초': 15.7, '열림': True, '세모': 2216617, '상태줄': {'tri': 1902041, 'calls': 435}, '사람': 82, '오류': []}
+    871275 1 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    395172 1 cars26.still [cars26]
+    182428 1 roof > 테라스 카페 4–7F [MeshStandardMaterial]
+    142144 3 AN’S • 손에 든 것 [ShaderMaterial]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    72738 2 R11 solid [MeshStandardMaterial]
+    72388 1 AN’S · exterior > vc [MeshLambertMaterial]
+    22671 1 R20 · 실제 실내 > 실내 7F · 가까이 [MeshBasicMaterial]
+    20680 1 북쪽 아치 · 공용 라운지 8F > 쉼터 · 고정 가구와 화단 [MeshStandardMaterial]
+    16526 1 R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]
+    16020 1 중정 38 B · 기존 인물용 소품과 날씨 > 38 B · 현장 [MeshBasicMaterial]
+    15704 1 roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]
+    14874 1 AN’S · exterior > rim [MeshPhongMaterial]
+    13836 1 12F · v3.1 · 하늘 미술관 > 12F · cabinetry · instances [12F · laminated finishes ×2306]
+   사진 12F_든것_A01_paper_large 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 12F_든것_A07_coffee 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 12F_든것_A11_shoulder 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 12F_든것_A12_backpack 눈에 띄게(24/255 넘게) 다른 점 0.01 %
