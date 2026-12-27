@@ -1,3 +1,1 @@
 python3 tools/mesh45_look.py out 전체 중간
-python3 tools/mesh45_look.py out 돌려 카페
-python3 tools/tri_names.py out OUT
