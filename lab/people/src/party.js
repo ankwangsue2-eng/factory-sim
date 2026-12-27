@@ -187,7 +187,7 @@ function createParty29(f,count,make,seed,kids=false){
      const r=full*headStep6(arc(yaw-a.a)),dx=r*sin(yaw),dy=r*cos(yaw),X=a.x+dx,Y=a.y+dy
      let close=true
      for(let q=0;q<L.length;q++)if(L[q]!==a&&sq(X-L[q].x,Y-L[q].y)>max(5.46**2,sq(a.x-L[q].x,a.y-L[q].y))){close=false;break}
-     if(!close||!safe(a,X,Y,dx,dy)||f.visit36?.leash(a,X,Y)||r<full*.5&&!safe(a,a.x+full*sin(yaw),a.y+full*cos(yaw),full*sin(yaw),full*cos(yaw)))continue// 몸을 돌리는 동안에도 다 돌고 나서 디딜 자리가 있는 쪽만
+     if(!close||!safe(a,X,Y,dx,dy)||f.visit36?.leash?.(a,X,Y)||f.wheelLeash38?.(a,X,Y)||r<full*.5&&!safe(a,a.x+full*sin(yaw),a.y+full*cos(yaw),full*sin(yaw),full*cos(yaw)))continue// 몸을 돌리는 동안에도 다 돌고 나서 디딜 자리가 있는 쪽만
      a.yaw29=yaw;a.yawAt29=frame
      turn(a,yaw);a.x=X;a.y=Y;insert(a);a.travel29+=r;a.speed=v
      const goal=a.goal=a.path29;goal[0]=X+dx*3;goal[1]=Y+dy*3;goal[2]=a.a
@@ -316,7 +316,7 @@ function createParty29(f,count,make,seed,kids=false){
    }
    else{
      // 3초 동안 0.4 m 도 못 갔으면 눈앞 자리 말고 길을 찾아 딴 데로
-     if((!a.way29||a.jam29>48/* 길은 있는데 6초째 제자리: 뒤따르는 제 일행이 나갈 쪽을 막은 것 → 돌아서서 맨 뒷사람부터 나감(7층 211초) */)&&a.jam29>24&&frame-(g.away29??-99)>32){g.away29=frame;if(!away(g))plan(g);return}
+     if((!a.way29||aisle43&&a.jam29>48/* 길은 있는데 6초째 제자리: 뒤따르는 제 일행이 나갈 쪽을 막은 것 → 돌아서서 맨 뒷사람부터 나감(7층 211초) */)&&a.jam29>24&&frame-(g.away29??-99)>32){g.away29=frame;if(!away(g))plan(g);return}
      else if(!a.way29&&(!g.until||g.until<=frame))plan(g)
      if(g.lead!==a)return // 방금 앞사람이 바뀜: 이번 걸음은 돌아서기만
      if(sq(g.wayX-a.x,g.wayY-a.y)<.16){

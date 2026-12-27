@@ -383,7 +383,7 @@ function actor(K,o){
 function direct(a,o,t,ground,px){
  const {x,y,h,yaw,k,item,u,sit}=o,w=o.speed>0&&k!=='ride'&&k!=='sit'&&k!=='stand',sw=sin(PI*u),b=o.r.role,staff=b!=='guest'
  a.a=a.ra=yaw;a.x=a.rx=260+x;a.y=a.ry=18-y;a.lift6=h-ground;a.screenHeight=px
- a.walk=w?min(1,o.speed/.91):0;a.speed=o.speed;a.sit4=sit||0;a.seatH=o.seatH||.45
+ a.ride26=k==='ride';a.walk=w?min(1,o.speed/.91):0;a.speed=o.speed;a.sit4=sit||0;a.seatH=o.seatH||.45
  a.phase=(o.walk/1.225)%1;a.pose=sit>.1?11:({order:13,scan:13,receive:12,collect:12,sweep:17,serve:17,guide:15,wash:17,photo:19,lean:19,drop:12})[k]||10
  a.waitPose6=0;a.state=k==='whisper'||k==='laugh'?'chat':staff?'duty':sit>.1||item||k==='photo'?'center':'view'
  a.blend=1
@@ -418,6 +418,7 @@ function direct(a,o,t,ground,px){
   const v=k==='wash'?.895:1.092
   put(0,-.213,v,.39+.12*sin(t*2.84),.22,-.21,1)
  }
+ if((k==='serve'||k==='order')&&!a.assets.length){a.pose=10;hands[0]=null} // 든 것이 없으면 팔을 내림(5층 카페 직원이 빈손으로 두 팔 뻗고 있었음, 12/27)
  a.speech6={lift:0,intensity:0,bye:0,nod:k==='lean'?.49*sw:k==='wave'?(o.level===4?-.35:.41)*sw:k==='laugh'?.13*sin(t*13):k==='buzz'?.41*sw:k==='water'?.29*sw:0}
  if(!a.speech6.nod)a.speech6=null
  a.attention={aim:k==='whisper'?.14*sw:0,desired:0,pitch:k==='phone'?.48:k==='watch'?-.084:k==='sip'?.035:0,shoulder:0,kind:'path'}
@@ -522,7 +523,7 @@ function reserved(plan,f,scene,now=125){
  const lanes=[]
  for(const r of scene.people)for(const b of r.steps){
   const [x,y,h]=b.p,dx=b.q[0]-x,dy=b.q[1]-y
-  if(abs(h-plan.ground)<1.42&&b.k!=='ride')lanes.push([x,y,dx,dy,1/(dx*dx+dy*dy||1)])
+  if(abs(h-plan.ground)<1.42&&b.k!=='ride'&&b.k!=='stepoff')lanes.push([x,y,dx,dy,1/(dx*dx+dy*dy||1)])
  }
  function free([X,Z]){
   if(cin?X>304.8&&X<313&&Z<9.42&&Z>5.3:!F.outing&&X>282&&X<318&&Z<8&&Z>-42)return false // 8층 하늘 마당·쉼터(F.outing)는 매장 손님도 걸어가 앉음: 마당 사람 길에서 0.93 m 안만 뺌
