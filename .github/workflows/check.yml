@@ -93,8 +93,7 @@ jobs:
         if: always()
         with: {name: 'b-${{ strategy.job-index }}', path: out, retention-days: 3}
   court:
-    # 가운데 마당: ① 마당·카페 사람(다른 층 사람 포함)이 4~8층 보기에서 자료 높이에 그려지나(5 cm) ② 5~7층 카페 의자끼리 겹침·등진 의자 사이 0.45 m (12/27 장부 20·30)
-    #  4층 카페 식탁은 아직 등 사이 0.16 m(60쌍)라 ②에서 뺌 — 고치면 층 목록에 4 를 더할 것
+    # 가운데 마당: ① 마당·카페 사람(다른 층 사람 포함)이 4~8층 보기에서 자료 높이에 그려지나(5 cm) ② 4~7층 카페 의자끼리 겹침·등진 의자 사이 0.45 m (12/27 장부 20·30)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -107,13 +106,54 @@ jobs:
           pip install -q playwright pillow; (cd lab/gpt && python3 -m http.server 8977 >/dev/null 2>&1 &) ; sleep 1; export CHROME_EXE=$(command -v google-chrome)
           mkdir out; bad=0; set -o pipefail
           python3 tools/yard_people_height.py 4F 5F 6F 7F 8F | tee out/마당사람높이.txt || bad=1
-          SHOT=0 BOX=22,37,58,59 python3 tools/court_dump.py /tmp/cafe 5F 6F 7F | cut -c1-300 && node tools/court_chair_gap.js /tmp/cafe 5 6 7 | tee out/카페의자틈.txt || bad=1
+          SHOT=0 BOX=22,37,58,59 python3 tools/court_dump.py /tmp/cafe 4F 5F 6F 7F | cut -c1-300 && node tools/court_chair_gap.js /tmp/cafe 4 5 6 7 | tee out/카페의자틈.txt || bad=1
           exit $bad
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'c-court', path: out, retention-days: 3}
+  holes:
+    # 층 구멍 아래가 민 판에 막혔나·새까만 큰 면이 생겼나, 낮·저녁·밤(tools/hole_check.py · dark_day.py). 원래 까만 자리는 tools/dark_base.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: {floor: ['B1 1F', '2F 3F', '4F 5F 6F', '7F 8F', '9F 10F', '11F 12F', '13F 14F 15F', '16F 17F']}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - shell: bash
+        run: |
+          pip install -q playwright pillow numpy scipy; (cd lab/gpt && python3 -m http.server 8977 >/dev/null 2>&1 &) ; sleep 1; export CHROME_EXE=$(command -v google-chrome)
+          set -o pipefail; mkdir out; bad=0; N="$(echo ${{ matrix.floor }} | tr ' ' _)"; H="$(for f in ${{ matrix.floor }}; do case $f in ?F|10F|11F|12F) echo $f;; esac; done)"
+          python3 tools/dark_day.py out ${{ matrix.floor }} | tee "out/까만면_$N.txt" || bad=1
+          [ -z "$H" ] || python3 tools/hole_check.py out $H | tee "out/구멍_$N.txt" || bad=1
+          node tools/lights_open_check.cjs || bad=1; exit $bad
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'h-${{ strategy.job-index }}', path: out, retention-days: 3}
+  cars:
+    # 멀리서 가벼운 벌로 바뀐 차에 까만 점이 뭉치나, 25종 × 낮·밤(tools/car_dark.py)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: {part: [0, 1, 2], day: [0, 2]}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - shell: bash
+        run: |
+          pip install -q playwright pillow numpy scipy; (cd lab/gpt && python3 -m http.server 8977 >/dev/null 2>&1 &) ; sleep 1; export CHROME_EXE=$(command -v google-chrome)
+          set -o pipefail; D="out/차_${{ matrix.day }}"; mkdir -p "$D"; DAY=${{ matrix.day }} python3 tools/car_fine.py "$D" ${{ matrix.part }} 3 && python3 tools/car_dark.py "$D" | tee "$D/까만점_${{ matrix.part }}.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'c-${{ strategy.job-index }}', path: out, retention-days: 3}
   gather:
-    needs: [photo, walk, floors, body, court]
+    needs: [photo, walk, floors, body, court, holes, cars]
     if: always()
     runs-on: ubuntu-latest
     permissions:

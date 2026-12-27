@@ -1,2 +1,1 @@
-python3 tools/hop_many.py out 7F 1F B1 12F 2F B3 9F 5F 16F 3F B2 8F 13F 4F OUT 7F
-WAIT=0 python3 tools/hop_many.py out/빨리 1F 7F B1 2F 10F B4 3F 14F 1F 6F 17F B1 7F; python3 tools/cells_look.py out 300:28:30:.35,300:28:60:.5 2F 3F
+python3 tools/cells_look.py out 287:-34.5:9,308.8:-28.2:8,308.8:-28.2:16,300:-58.4:10 8F 9F; python3 tools/cells_look.py out 308.8:-28.2:8,313:-34.5:9 10F 11F

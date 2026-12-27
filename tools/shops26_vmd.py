@@ -493,7 +493,7 @@ def windows(P,F,n):
                 c=[i for a in('평대','낮은평대','큰평대') for i in P[a]] or L
                 if c:w[k]=[-min(c,key=lambda i:len(mk.clusters(F,i)))]
     return w
-WANT={'2F':.57,'3F':.68,'4F':.58,'5F':.75,'6F':.38};IDN2={}   # 매대 윗면이 상품으로 덮이는 몫(고치기 전 층마다 잰 값에 맞춤)
+WANT={'2F':.57,'3F':.68,'4F':.58,'5F':.75,'6F':.5};IDN2={}   # 매대 윗면이 상품으로 덮이는 몫(고치기 전 층마다 잰 값에 맞춤)
 KEEP={('2F',223),('3F',317)}   # 상품 그림 본보기로 쓰는 칸(goods40A)
 def put(D,L,n,idn):
     """매장 하나: 지금 상품을 새 자리에. L = 왼쪽 자리의 놓을 곳, n = 짝의 몇째(1 = 오른쪽, 거울)"""
@@ -554,9 +554,9 @@ def put(D,L,n,idn):
         dense_=sh.dense
         def dense(ids,**k):   # 성긴 매대 채우기(12/27: 4층 3D 사진에서 상품이 듬성듬성). 번호는 4000번대 따로 = 다른 본뜬 집기 번호가 안 밀림
             keep=sh.idn;sh.idn=idn2
-            try:dense_(ids,WANT.get(F,.5))
+            try:dense_(ids,WANT.get(F,.5),most=8)
             finally:sh.idn=keep
-        idn2[0]=k2_;sh.dense=dense
+        idn2[0]=k2_;sh.dense=dense;sh.idn2=idn2
         sh.fill(G,idn,once)
         for r,got in talk:
             qm=(r[4]+r[5])/2;W0=sum(g[1]+.12 for g in got)-.12;u=-W0/2;mid_=(r[2]+r[3])/2
