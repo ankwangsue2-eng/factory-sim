@@ -127,7 +127,6 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
  // unit: metres in one local unit, set before each article.
  let unit=1;
  const sides=(n,size,low=3)=>{size*=unit;if(!Q||size<=0||n<=low)return n;return max(low,min(n,size*.5<=Q?low:Math.ceil(PI/Math.acos(1-Q/(size*.5)))))};
- const square5=(n,size,pow)=>Q&&size>0?win.Lean26.square(n,size*unit,pow):n;
  function face(a,b,c,d,t,k=material,uv=null){
    let f=clr(t),u=0,v=0,U=0,V=0;if(uv){u=uv[0];v=uv[1];U=u+uv[2];V=v+uv[3]}
    const A=b[0]-a[0],B=b[1]-a[1],C=b[2]-a[2],E=c[0]-a[0],F=c[1]-a[1],G=c[2]-a[2];
@@ -141,8 +140,8 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
   if(w<=0||h<=0||d<=0)return;
   const a=x-w/2,b=x+w/2,z0=z-d/2,z1=z+d/2,m=y+h;
   const A=[a,y,z1],B=[b,y,z1],C=[b,m,z1],E=[a,m,z1],F=[a,y,z0],G=[b,y,z0],I=[b,m,z0],J=[a,m,z0];
-  if(Q&&h*unit<Q*.3){face(E,C,I,J,t,k);return}
-  face(A,B,C,E,t,k);face(G,F,J,I,t,k);face(B,G,I,C,t,k);face(F,A,E,J,t,k);face(E,C,I,J,t,k);face(F,G,B,A,t,k)
+  if(Q&&h*unit<Q){face(E,C,I,J,t,k);return}
+  face(A,B,C,E,t,k);face(G,F,J,I,t,k);face(B,G,I,C,t,k);face(F,A,E,J,t,k);face(E,C,I,J,t,k);if(!Q)face(F,G,B,A,t,k)
  }
  function pad(x,y,z,w,d,t,k=0){face([x-w/2,y,z+d/2],[x+w/2,y,z+d/2],[x+w/2,y,z-d/2],[x-w/2,y,z-d/2],t,k)}
  function front(x,y,z,w,h,t,k=0){face([x-w/2,y,z],[x+w/2,y,z],[x+w/2,y+h,z],[x-w/2,y+h,z],t,k)}
@@ -156,26 +155,21 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
  // stays unless the band itself is lower than one dot.
  function fewer(loops){
   if(loops.length<3)return loops;
-  // 빼려는 줄까지 이미 뺀 줄을 모두 다시 재서, 조금씩 밀린 것이 쌓이지 않게 함. 색이 바뀌는 줄은 늘 둠.
-  const keep=[loops[0]];let at=0;
+  const keep=[loops[0]];
   for(let i=1;i<loops.length-1;i++){
-   const o=loops[at],n=loops[i+1];let ok=true;
-   for(let q=at+1;q<=i&&ok;q++){
-    const e=loops[q],f=(e[0]-o[0])/((n[0]-o[0])||1),far=j=>abs((o[j]||0)*(1-f)+(n[j]||0)*f-(e[j]||0));
-    ok=!(e[5]!==loops[q+1][5]||f<0||f>1||max(far(1)*.5+far(3),far(2)*.5+far(4))*unit>Q*.6)
-   }
-   if(!ok){keep.push(loops[i]);at=i}
+   const o=keep.at(-1),e=loops[i],n=loops[i+1],f=(e[0]-o[0])/((n[0]-o[0])||1),far=j=>abs((o[j]||0)*(1-f)+(n[j]||0)*f-(e[j]||0));
+   if(e[5]!==n[5]&&(e[0]-o[0])*unit>Q||f<0||f>1||max(far(1)*.5+far(3),far(2)*.5+far(4))*unit>Q*.6)keep.push(e)
   }
   keep.push(loops.at(-1));return keep
  }
  function loft(loops,n,t,pow=1,k=material,close=true){
    if(Q){
-    let s=0;for(const [,w,d] of loops)s=max(s,w,d);n=pow===1?sides(n,s,3):square5(n,s,pow);
+    let s=0;for(const [,w,d] of loops)s=max(s,w,d);n=sides(n,s,pow<.9?4:3);
     loops=fewer(loops)
    }
    let prev;for(const [y,w,d,x=0,z=0,c=t] of loops){
     let r=ring(x,y,z,w,d,n,PI/n,pow);
-    if(prev)connect(prev,r,c,k);else cap(r,c,false,k);
+    if(prev)connect(prev,r,c,k);else if(!Q)cap(r,c,false,k);
     prev=r
    }if(close)cap(prev,t,true,k);return prev
  }
@@ -548,10 +542,10 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
    const line=(x1,y1,z1,x2,y2,z2,w,c,k=1)=>face([x1-w,y1,z1],[x1+w,y1,z1],[x2+w,y2,z2],[x2-w,y2,z2],c,k);
    const tor=(rows,n,col,ex=.57,k=pat)=>{
     let prev;
-    if(Q){let s=0;for(const [,w,d] of rows)s=max(s,w,d);n=square5(n,s,ex);rows=fewer(rows)}
+    if(Q){let s=0;for(const [,w,d] of rows)s=max(s,w,d);n=sides(n,s,4);rows=fewer(rows)}
     for(const [ay,w,d,ax=0,az=0,tone=col]of rows){
      const r=ring(ax,ay,az,w,d,n,PI/n,ex);
-     if(prev)connect(prev,r,tone,k);else cap(r,tone,false,k);
+     if(prev)connect(prev,r,tone,k);else if(!Q)cap(r,tone,false,k);
      prev=r
     }
     cap(prev,col,true,k)
@@ -1133,7 +1127,7 @@ if(fam==='연'){
     if(!paired)rotate+=theta*rad;else theta=rotate/rad;
     const slip=has(/샌들|슬리퍼|덧신|욕실|쪼리/),strap=has(/찍찍이|버클|고무 띠|끈 없|실내화/);
     const stud=has(/징|잔디|돌기|못 신발|축구화/),mesh=has(/그물|뜨개|구멍|송송/);
-    let path=leather5?(detail?[-.5,-.471,-.401,-.27,-.078,.09,.213,.316,.393,.449,.481,.5]:[-.5,-.41,-.18,.152,.341,.455,.5]):detail?[-.5,-.434,-.24,-.06,.131,.285,.42,.487,.5]:[-.5,-.215,.289,.5];
+    let path=leather5?(detail&&!Q?[-.5,-.471,-.401,-.27,-.078,.09,.213,.316,.393,.449,.481,.5]:[-.5,-.41,-.18,.152,.341,.455,.5]):detail?Q?[-.5,-.434,-.06,.285,.42,.5]:[-.5,-.434,-.24,-.06,.131,.285,.42,.487,.5]:[-.5,-.215,.289,.5];
     const ankle=boot?.49+.15*u:.89+.09*u;
     let back=0;
     function layer5(Y,h,start,end,scale,t,upper){
@@ -1588,7 +1582,7 @@ if(fam==='연'){
   // One authored form per fixture. step only trims curve sides under one dot (see bay5).
   function prepare(b,step){
     if(b.levels[step])return b.levels[step];
-    const {r,q}=b,a=win.Shops26?.goods('5F',q,r[0],bay5(r,q,p.rooms[q.room],2,uvs,null,win.Lean26?.q||0))||[];
+    const {r,q}=b,a=win.Shops26?.goods('5F',q,r[0],bay5(r,q,p.rooms[q.room],2,uvs,null,steps26[step]/3120*.55*(step>1?1.6:1)))||[];
     const c=cos(q.a),s=sin(q.a),L=a.length;
     if(L/9*8>sV.length){sV=new Float32Array(Math.ceil(L/9*12));sI=new Uint32Array(Math.ceil(L/9*1.5))}   // 장마다 큰 빈 판을 새로 잡지 않고 한 판을 돌려 씀(값은 같음)
     const V=sV,I=sI;

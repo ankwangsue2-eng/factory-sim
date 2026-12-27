@@ -4259,7 +4259,7 @@ function parkOutside26(key){
 // The bundled r147 program pool counts materials. Hold one temporary reference
 // across disposal. Keep only programs that really lost their last material.
 // Textures, scene objects, VAOs and materials still take their normal exit path.
-// 거리와 상관없이 늘 같은 모양 하나를 쓰되, 그 모양의 둥근 면 각 수를 겉이 q(1.5 mm) 안에서만 움직이는 만큼 줄임(12/27). 층 파일(1F·4F·5F·6F)의 상품이 만들 때 읽음. 끄기: 주소에 &lean=0
+// 거리와 상관없이 늘 같은 모양 하나를 쓰되, 그 모양의 둥근 면 각 수를 겉이 q(1.5 mm) 안에서만 움직이는 만큼 줄임(12/27). 층 파일(1F·6F)의 상품이 만들 때 읽음. 끄기: 주소에 &lean=0
 const Lean26=window.Lean26=(()=>{
  const q=new URLSearchParams(location.search).get('lean')==='0'?0:.0015,memo=new Map()
  // 지름 1 짜리 단면(pow 1 = 동그라미, 작을수록 네모)을 n각에서 k각으로 바꿀 때 겉이 가장 많이 움직이는 거리
