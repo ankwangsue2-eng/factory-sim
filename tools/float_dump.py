@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """뜬 물건 검사 ①: 층을 진짜로 열어 화면에 그려지는 세모를 모두 세계 좌표로 뽑음 (판정은 tools/float_check.cjs)
   python3 tools/float_dump.py <나올 폴더> <층…>      서버 = lab/gpt 를 여는 FLOAT_URL(기본 http://127.0.0.1:8985)
+  화면이 작아(320×240) 반 점 규칙(Fine45)이 받침까지 빼면 헛것이 늘므로 끄고 뽑음(켜고 뽑기 FINE45=1)
   층 이름 = B5 … B1, 1F … 17F, 바깥(옥상·중정·하늘 마당·건물 둘레). 사람은 끔.
   벽은 보는 쪽에 따라 뒷면을 안 그리므로 네 방향에서 모음(한 방향만 보면 벽걸이가 11 cm 뜬 것처럼 나옴, 12/27)
   결과 <층>.P 세모(9칸씩), .M 물건 번호, .I 겹쳐 그리기 벌 번호, .json: 물건 이름·재질·층 바닥 높이
@@ -44,7 +45,7 @@ with sync_playwright() as w:
   for fl in sys.argv[2:]:
     t=time.time();err=[];p=b.new_page(viewport={'width':320,'height':240});p.set_default_timeout(500000);p.on('pageerror',lambda e:err.append(str(e)[:200]))
     try:
-      p.goto(URL+'/a26/index.html',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
+      p.goto(URL+'/a26/index.html?fine45='+os.environ.get('FINE45','0'),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
       if fl!='바깥':p.evaluate('async k=>{await enterFloor(k)}',fl)
       p.wait_for_timeout(2500);r=p.evaluate(JS,[fl,PORT]);[open(f'{out}/{fl}.{k}','wb').write(box[k]) for k in 'PMI'];json.dump(r,open(f'{out}/{fl}.json','w'),ensure_ascii=False);print(fl,'세모',r['n'],'물건',len(r['mesh']),'바닥',r['lv'],'오류',err[:3],round(time.time()-t),'초',flush=True)
     except Exception as e:print(fl,'실패',str(e)[:500],err[:3],flush=True)

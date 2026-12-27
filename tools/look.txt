@@ -1,1 +1,2 @@
-timeout 700 python3 tools/fine_look.py out B1; SETTLE=1 DPR=2 timeout 600 python3 tools/tri_names.py out B1; true
+mkdir -p /tmp/f; FLOAT_URL=http://127.0.0.1:8977 python3 tools/float_dump.py /tmp/f 1F 2F 6F 7F && node tools/float_check.cjs /tmp/f 1F 2F 6F 7F --표 out/뜬물건a.json; true
+mkdir -p /tmp/f; FLOAT_URL=http://127.0.0.1:8977 python3 tools/float_dump.py /tmp/f 3F 4F 5F && node tools/float_check.cjs /tmp/f 3F 4F 5F --표 out/뜬물건b.json; true
