@@ -387,7 +387,7 @@ function vat(o){
   return true
  }
  function selectStreet44(s,force){
-  const page=pages.values().next().value,px=density45(),hist=s.levels45=[0,0,0,0]
+  const page=pages.values().next().value,px=density45(),hist=s.levels45=tolerance45.map(()=>0)
   let changed=false,order=false,rebuild=!page?.g.index
   for(let i=0;i<seen.length;i++){
    const a=seen[i],l=detail45(a,px)
@@ -523,7 +523,7 @@ function vat(o){
  // One wardrobe vertex allocation. Only local triangle lists change. The
  // viewport is already in physical pixels in r147, including DPR and RT scale.
  const viewport45=new T.Vector4(),buffer45=new T.Vector2()
- const tolerance45=[0,.004,.012,.040]
+ const tolerance45=W.levels45||[0,.004,.012,.040],width45=2+tolerance45.length // 옷본의 벌마다 겉모양 오차(m), tools/cloth_fine.cjs 가 구움
  function density45(){
   const ctx=batch.perf34?.context,c=ctx?.camera,r=ctx?.renderer
   if(ctx?.px45>0)return ctx.px45
@@ -547,7 +547,7 @@ function vat(o){
   const size=px*Math.max(1,scale)*Math.max(1,b,1/b,per[k+4],per[k+5])
   // Crossing towards fewer triangles requires another 15% of headroom.
   // Zooming in always restores detail before the half-pixel boundary.
-  for(let n=3;n>0;n--)if(size*tolerance45[n]<(n<=a.level45 ? .25 : .21))return n // 반 점 기준은 소매 끝에 흰 틈이 보여 두 배 엄하게(12/27 거리 사람 확대 사진)
+  for(let n=tolerance45.length-1;n>0;n--)if(size*tolerance45[n]<(n<=a.level45 ? .25 : .21))return n // 반 점 기준은 소매 끝에 흰 틈이 보여 두 배 엄하게(12/27 거리 사람 확대 사진)
   return 0
  }
  // The three fast42_cloth cuts share the original immutable vertex attributes.
@@ -559,11 +559,11 @@ function vat(o){
   // The initial full indices are in tmp. A zoom can race the idle work.
   if(!a.tmp&&a.deferred45)resolve45(a)
   if(parts){
-   for(let v=0;v<4;v++)if(range[v]){
+   for(let v=0;v<tolerance45.length;v++)if(range[v]){
     let same=true
-    for(let j=0;j<parts.length;j+=6){
+    for(let j=0;j<parts.length;j+=width45){
      const old=v?parts[j+2+v]:-1,now=l?parts[j+2+l]:-1
-     if((old<0?ids[j/6]:old)!==(now<0?ids[j/6]:now)){same=false;break}
+     if((old<0?ids[j/width45]:old)!==(now<0?ids[j/width45]:now)){same=false;break}
     }
     if(same){range[l]=range[v];return}
    }
@@ -573,13 +573,13 @@ function vat(o){
   if(!parts){
    if(!src)src=shape(a.p).tmp.index.array
    blocks.push([src,0]);count=src.length
-  }else for(let j=0;j<parts.length;j+=6){
+  }else for(let j=0;j<parts.length;j+=width45){
    const cut=l?parts[j+2+l]:-1
    if(cut>=0){
     const ix=W.index45(cut)
     blocks.push([ix,parts[j]]);count+=ix.length
-   }else if(!src&&ids[j/6]>=0&&W.baked42){
-    const ix=W.index45(ids[j/6])
+   }else if(!src&&ids[j/width45]>=0&&W.baked42){
+    const ix=W.index45(ids[j/width45])
     blocks.push([ix,parts[j]]);count+=ix.length
    }else{
     // Unbaked pieces have no catalogue ID. Rebuild only on their first
@@ -615,7 +615,7 @@ function vat(o){
  }
  function select45(s,force=false){
   if(street44())return selectStreet44(s,force)
-  const px=density45(),hist=s.levels45=[0,0,0,0]
+  const px=density45(),hist=s.levels45=tolerance45.map(()=>0)
   for(const a of seen){
    const l=detail45(a,px)
    hist[l]++

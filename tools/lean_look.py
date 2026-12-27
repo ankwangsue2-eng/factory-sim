@@ -33,11 +33,11 @@ with sync_playwright() as w:
       home=p.evaluate('()=>readPose()')
       if FINE:
         for nm,k in (('전체',1),('중간',.45),('조금가까이',.2)):snap(f'{f}_{nm}',home[:5]+[home[5]*k],False)
-      if FINE:  # 벌이 바뀌는 바로 그 배율(1 m = 41 기기 점: 4 mm 벌이 막 켜지는 곳)에서 앉은 사람·선 사람을 가운데로
-        span=760*float(os.environ.get('DPR','2'))/41
-        if d=='a26pre':sit=p.evaluate('()=>{const L=People6.live.control.latest||[],f=(q,n)=>{const l=L.filter(q);return l.length?[l[Math.floor(l.length*n)].rx,l[Math.floor(l.length*n)].ry]:null};return {앉은:f(a=>(a.sit4||a.draw?.sit||0)>.6,.3),앉은둘:f(a=>(a.sit4||a.draw?.sit||0)>.6,.75),선:f(a=>a.role==="guest"&&!(a.sit4>.1),.5)}}')
+      if FINE:  # 옷·몸 벌(4·7·12·20 mm)이 막 켜지는 배율(1 m = 50·29·17·10 기기 점)에서 앉은 사람·선 사람을 가운데로 → 가운데만 잘라 크게 붙인 '확대_*.png'
+        if d=='a26pre':sit=p.evaluate('()=>{const L=People6.live.control.latest||[],f=(q,n)=>{const l=L.filter(q);return l.length?[l[Math.floor(l.length*n)].rx,l[Math.floor(l.length*n)].ry]:null};return {앉은:f(a=>(a.sit4||a.draw?.sit||0)>.6,.3),앉은둘:f(a=>(a.sit4||a.draw?.sit||0)>.6,.75),선:f(a=>a.role==="guest"&&!(a.sit4>.1),.5),선둘:f(a=>a.role==="guest"&&!(a.sit4>.1),.2)}}')
         for nm,c in sit.items():
-          if c:snap(f'{f}_경계_{nm}',[c[0],y+.8,c[1],home[3],.8,span],False)
+          for px in (50,29,17,10):
+            if c and (px==50 or nm in ('앉은','선')):snap(f'확대_{f}_{nm}_{px}',[c[0],y+.8,c[1],home[3],.8,760*float(os.environ.get('DPR','2'))/px],False)
       for i,s in enumerate(spots['r']):snap(f'{f}_진열{i+1}',[s[0],s[1],s[2],.35,.62,.8],True)
       for k in ('A01','A07','A09','A11','A12'):
         h=next((q for q in held if q[1].startswith(k)),None)
@@ -46,6 +46,9 @@ with sync_playwright() as w:
           if c:snap(f'{f}_든것_{h[1]}',[c[0],y+(.95 if h[4]=='hand' else 1.2),c[1],.35 if h[4]!='back' else 3.4,.5,2.2],False)
           else:print('   못 찾음',h,flush=True)
       p.close()
+    for n in [n for n in pic if n.startswith('확대_')]:
+      a,c=pic.pop(n);W,H=a.size;px=int(n.split('_')[-1]);k=int(min(W/2,max(110,px*4.5)));t=[i.crop((W//2-k,H//2-k,W//2+k,H//2+k)) for i in (a,c)];z=[i.resize((760,760),Image.NEAREST) for i in t]
+      m=Image.new('RGB',(1528,760),'red');m.paste(z[0],(0,0));m.paste(z[1],(768,0));m.save(f'{out}/{n}.png');q=ImageChops.difference(*t).convert('L');print('   확대',n,'다른 점',round(100*sum(1 for v in q.tobytes() if v>24)/(4*k*k),2),'%',flush=True)
     for n,(a,c) in pic.items():
       df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)
     res[f]=r;json.dump(res,open(f"{out}/세모전후_{'_'.join(sys.argv[2:])}.json",'w'),ensure_ascii=False,indent=1)

@@ -399,12 +399,12 @@ function fitted42(T,plans,slot){
  for(const b of pieces){n+=b.n;k+=b.ix.length}
  const g=meshData(T,n,k),A=g.attributes,I=g.index.array
  A.aS.array.fill(slot)
- const parts45=g.userData.parts45=new Int32Array(6*pieces.length)
+ const wide45=2+(W.levels45?.length||4),parts45=g.userData.parts45=new Int32Array(wide45*pieces.length)
  let v=0,j=0
  for(let q=0;q<pieces.length;q++){
-  const b=pieces[q],r=b.levels45,t=6*q
+  const b=pieces[q],r=b.levels45,t=wide45*q
   parts45[t]=v;parts45[t+1]=j;parts45[t+2]=j+b.ix.length
-  for(let l=1;l<=3;l++)parts45[t+2+l]=r?r[12+l]:-1
+  for(let l=1;l<wide45-2;l++)parts45[t+2+l]=r?r[12+l]??-1:-1
   for(const id in b.data){
    const a=A[id]
    if(id==='aC'&&b.palette){
