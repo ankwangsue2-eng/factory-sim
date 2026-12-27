@@ -12,8 +12,9 @@ with sync_playwright() as w:
     def mark(route):
       r=route.fetch();n=route.request.url.split('/')[-1].split('?')[0] or 'index.html';L=r.text().split('\n')
       L=[re.sub(r'(?<![\w.$])(?:let |var |const )?(dirty|waiting|changed)=true(?![\w=])',lambda m:m.group(0) if m.group(0).startswith(('let','var','const')) else f"{m.group(1)}=(globalThis.DW&&DW('{m.group(1)} {n}:{i+1}'),true)",l) if len(l)<20000 else l for i,l in enumerate(L)]
+      if n[:4] in('yard','road','cars'):L=[re.sub(r'(?<![\w])((?:\w+\.)*)dirty\(\)(?!\{)',lambda m:f"(globalThis.DW&&DW('dirty() {n}:{i+1}'),{m.group(1)}dirty())",l) for i,l in enumerate(L)]
       route.fulfill(response=r,body='\n'.join(L))
-    for k in ('**/a26/index.html*','**/packs/*.js*'):c.route(k,mark)
+    for k in ['**/a26/index.html*']+['**/packs/'+n+'.js*' for n in ('commons','market','plaza','streetFoot','crowdperf34','gpu46','roadperf36','roadperf37','yard38','yard39','cars26','facility26')]+['**/packs/floor-*F.js*']:c.route(k,mark)   # same35 가 줄째 견주는 묶음은 dirty 줄이 겹치지 않는 것만
     p=c.new_page();p.set_default_timeout(560000);p.on('pageerror',lambda e:print('오류',str(e)[:300],flush=True))
     p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&at=780&seed=7',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.evaluate('async k=>!!(await enterFloor(k))',f);print(f,'열림',flush=True)
     p.evaluate('''()=>{window.WHY={};const add=k=>WHY[k]=(WHY[k]||0)+1;const near=new Set();window.DW=k=>{add(k);if(/^dirty/.test(k))near.add(k+' '+new Error().stack.split('\\n').slice(3,6).map(s=>s.trim().replace(/https?:\\S*\\//,'').slice(0,60)).join(' < '))}
