@@ -10,7 +10,7 @@ out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');
 LV={'B1':0,**{f'{i+1}F':h for i,h in enumerate([0,6,12,17,21.5,26,30.5,34.7,38.9,43.1,47.3,51.5,55.7,59.9,64.1,68.3,72.5])}}
 V=[('전체',0,None),('넓게',.5,70),('보통',.6,34),('가까이',2.2,14)]
 if os.environ.get('V'):V=[v for v in V if v[0] in os.environ['V']]
-FRAME='''async n=>{let s=0;for(let i=0;i<n;i++){dirty=false;const t=performance.now();drawB5(0);s+=performance.now()-t;await new Promise(q=>setTimeout(q,0))}return s/n}'''
+FRAME='''async n=>{let s=0;for(let i=0;i<n;i++){dirty=false;if(activeKey==='B1')B5.pose(readPose(),true);const t=performance.now();drawB5(0);s+=performance.now()-t;await new Promise(q=>setTimeout(q,0))}return s/n}'''
 ST='()=>({...Still46.stats,why:{...Still46.stats.why},tri:(state.b5?.base?.triangles||0),calls:(state.b5?.base?.calls||0)})'
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--hide-scrollbars'])
