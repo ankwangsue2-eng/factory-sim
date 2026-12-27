@@ -1646,12 +1646,16 @@ function install(b,T){
   for(let i=0;i<unit.draw.length;i++){
    const draw=unit.draw[i]
    let previous,filter
-   const wrap=(span,show,...rest)=>{
+   // 층마다 부르는 차례가 다름: (배율,보임,…) 또는 4·5·6층 (보임,아래면). '보임'은 자리가 아니라 함수인 것으로 찾음.
+   // 자리로 찾던 때에는 4·5·6층에서 옛 몸통이 안 숨어 새 기구와 같은 높이로 겹쳐 번쩍였음(놀이탁자, 광수 12/27)
+   const wrap=(...args)=>{
+    const at=args.findIndex(v=>typeof v==='function'),show=args[at]
+    if(at<0)return draw(...args)
     if(previous!==show){
      previous=show
      filter=r=>blocked.get(r.row)!==r.kind||r.kind===undefined?show(r):false
     }
-    return draw(span,filter,...rest)
+    args[at]=filter;return draw(...args)
    }
    delegates.push([i,draw,wrap]);unit.draw[i]=wrap
   }
