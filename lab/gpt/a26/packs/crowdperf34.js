@@ -148,7 +148,8 @@ function vat(o){
  function leave44(channel){
   if(!mem44)return false
   let changed=false
-  for(const page of pages)if(page.owner44===channel){drop(page);changed=true}
+  // 층 사람의 옷 묶음에 '낮 장면' 사람이 하나만 섞여도 이름표가 DAY 로 바뀌어 층을 떠난 뒤 30 MB 가 남던 것: 층을 떠나면 거리 것 말고는 모두 내림(다시 필요하면 명세로 만듦)
+  for(const page of pages)if(page.owner44===channel||channel==='FLOOR'&&page.owner44!=='STREET'){drop(page);changed=true}
   if(changed){seen.length=pending.length=0;free.sort((a,b)=>b-a)}
   return changed
  }
@@ -160,15 +161,17 @@ function vat(o){
  const mat=new T.ShaderMaterial({vertexShader:vs.replace(/RR=texelFetch\(rowT,.*?\.x;/,'RR=texelFetch(wardRow,ivec2(int(iR+.5),0),0).x;')
   .replace('attribute float iR;','uniform highp sampler2D wardRow;\nattribute float iR;'),
   fragmentShader:fs,uniforms:{...U,wardRow:{value:lookup}},defines:{PACK:1,NEAR:1,TWO:1},side:T.DoubleSide,toneMapped:false})
- function shape(p){
+ function shape(p,base=0){
   let parts=p.맞춤?(W.fabric42||W.fabric)(p):[]
   if(!p.맞춤)for(const name of W.slots)if(p[name]?.parts?.length)parts.push(...p[name].parts)
   if(!parts.length)return {p,n:0,count:0}
-  const t=customBlock(T,parts,slot),n=t.attributes.aP.count
+  const t=customBlock(T,parts,slot,base),n=t.attributes.aP.count
   const parts45=t.userData.parts45
   const delay=parts45&&globalThis.Open45?.active&&!Open45.painted
   const keys45=parts45?parts.map(b=>delay?b.key42:(W.baked42?.rows[b.key42]?.[0]??-1)):null
-  const a={p,n,tmp:t,parts45,keys45,deferred45:!!delay,ranges45:[],level45:0}
+  // base45 = 올린 꼭짓점으로 그릴 수 있는 가장 촘촘한 벌(0 = 온 모양). 옷본 표에 벌이 없는 옷은 늘 온 모양
+  const cuts45=t.userData.cuts45||null
+  const a={p,n,tmp:t,parts45,keys45,cuts45,deferred45:!!delay,ranges45:[],level45:cuts45?base:0,base45:cuts45?base:0,fixed45:!parts45||base>0&&!cuts45}
   if(delay)Open45.later(()=>resolve45(a))
   return a
  }
@@ -210,8 +213,10 @@ function vat(o){
  function drop(page){
   for(const a of page.list){
    const list=cache.get(a.p)
-   list[a.copy]=null
-   if(!list.some(Boolean))cache.delete(a.p)
+   if(list?.[a.copy]===a){
+    list[a.copy]=null
+    if(!list.some(Boolean))cache.delete(a.p)
+   }
    free.push(a.id)
   }
   for(const d of draws)if(d.page?.owner===page){d.page=null;d.mesh.geometry=empty}
@@ -227,7 +232,7 @@ function vat(o){
   g.setAttribute('position',g.attributes.aP)
   g.boundingSphere=new T.Sphere(new T.Vector3(),Infinity)
   for(const id of [...attributes,'iR'])g.attributes[id].onUpload(uploaded)
-  const page={g,n,views:[],wait:[],list:pending.slice(),last:tick,owner44:channel44()}
+  const page={g,n,views:[],wait:[],list:pending.slice(),live45:pending.length,last:tick,owner44:channel44()}
   // GPU에만 있는 자료가 외부에서 폐기되면 명세로 다시 만든다.
   if(mem44)g.addEventListener('dispose',()=>{if(pages.has(page))reset()})
   pages.add(page);vertices+=n
@@ -259,8 +264,10 @@ function vat(o){
   if(page)for(const a of page.list){
    if(keep.has(a)){ordered.push(a);continue}
    const q=cache.get(a.p)
-   q[a.copy]=null
-   if(!q.some(Boolean))cache.delete(a.p)
+   if(q?.[a.copy]===a){
+    q[a.copy]=null
+    if(!q.some(Boolean))cache.delete(a.p)
+   }
    free.push(a.id)
   }
   for(const a of pending){a.id=free.pop();ordered.push(a)}
@@ -284,7 +291,7 @@ function vat(o){
    for(const k of attributes)g.setAttribute(k,data.attributes[k].onUpload(uploaded))
    g.setAttribute('iR',new T.BufferAttribute(new Uint16Array(n),1).onUpload(uploaded))
    for(const a of ordered){
-    const t=a.tmp||shape(a.p).tmp
+    const t=a.tmp||shape(a.p,a.base45).tmp
     for(const k of attributes){
      const b=g.attributes[k]
      b.array.set(t.attributes[k].array,a.v*b.itemSize)
@@ -387,10 +394,13 @@ function vat(o){
   return true
  }
  function selectStreet44(s,force){
+  const fresh=regrade45(s,density45())
+  if(fresh===crowd45&&fresh)return update(crowd45,s)
+  if(fresh)force=true
   const page=pages.values().next().value,px=density45(),hist=s.levels45=tolerance45.map(()=>0)
   let changed=false,order=false,rebuild=!page?.g.index
   for(let i=0;i<seen.length;i++){
-   const a=seen[i],l=detail45(a,px)
+   const a=seen[i],l=Math.max(detail45(a,px),a.base45)
    hist[l]++
    if(table[4*a.id]!==a.row){table[4*a.id]=a.row;changed=true}
    if(a.level45!==l)rebuild=true
@@ -483,8 +493,9 @@ function vat(o){
  }
  function hide(){restore();for(const d of draws)d.mesh.visible=false}
  function update(people,s){
-  tick++;hide()
+  tick++;hide();crowd45=people
   let nv=0
+  const px45=density45()
   pending.length=seen.length=0
   for(let row=0;row<people.length;row++){
    const p=people[row]
@@ -494,7 +505,7 @@ function vat(o){
    const copy=list.next++
    let a=list[copy]
    if(!a){
-    a=shape(p)
+    a=shape(p,base45(detail45({row,parts45:true,level45:0},px45)))
     if(!a.n){if(!list.length)cache.delete(p);continue}
     list[copy]=a;a.copy=copy;pending.push(a);nv+=a.n
    }
@@ -543,12 +554,50 @@ function vat(o){
   // Per rows are compacted. Bone offsets still refer to the original actor.
   const k=24*a.row,bone=o.sourceRows[a.row],t=288*bone,b=per[k+1]*o.dyes.a[60*a.row+27]
   const scale=Math.hypot(m[t+2],m[t+6],m[t+10])
-  if(!(scale>0&&b>0&&per[k]===bone))return 0
-  const size=px*Math.max(1,scale)*Math.max(1,b,1/b,per[k+4],per[k+5])
+  // 관절이 아직 안 풀린 사람은 가장 큰 사람(1.3배)으로 침
+  const size=scale>0&&b>0&&per[k]===bone?px*Math.max(1,scale)*Math.max(1,b,1/b,per[k+4],per[k+5]):px*1.3
   // Crossing towards fewer triangles requires another 15% of headroom.
   // Zooming in always restores detail before the half-pixel boundary.
   for(let n=tolerance45.length-1;n>0;n--)if(size*tolerance45[n]<(n<=a.level45 ? .25 : .21))return n // 반 점 기준은 소매 끝에 흰 틈이 보여 두 배 엄하게(12/27 거리 사람 확대 사진)
   return 0
+ }
+ // 그릴 벌보다 한 벌 촘촘한 것까지 쓸 수 있게 꼭짓점을 올림(조금 다가가도 다시 안 올리게). 온 모양은 벌 0 을 그릴 때만.
+ const base45=l=>l>1?l-1:l
+ let crowd45=null,calm45=0
+ // 다가가서 더 촘촘한 벌이 필요한 사람은 옷을 다시 올림. 오차가 진짜 반 점을 넘기 전(.25~.5 점)에는 한 장에 48명씩, 넘으면 한꺼번에.
+ // 멀어져서 남는 점이 많아진 사람은 배율이 60장 동안 가만있을 때 48명씩 성긴 것으로 바꿈.
+ function regrade45(s,px){
+  const swap=[]
+  let idle=0
+  for(let i=0;i<seen.length;i++){
+   const a=seen[i]
+   if(a.fixed45)continue
+   const l=detail45(a,px)
+   if(l<a.base45){
+    if(swap.length<48||!(px*1.3*tolerance45[a.base45]<.5))swap.push([i,l])
+   }else if(a.base45<base45(l))idle++
+  }
+  calm45=!swap.length&&idle&&px===regrade45.px?calm45+1:0;regrade45.px=px
+  if(calm45>60)for(let i=0;i<seen.length&&swap.length<48;i++){const a=seen[i],l=detail45(a,px);if(!a.fixed45&&a.base45<base45(l))swap.push([i,l])}
+  if(!swap.length)return false
+  if(swap.length>=48&&typeof dirty!=='undefined')dirty=true // 멈춘 화면에서도 나머지를 이어서 올림
+  if(swap.length>free.length){
+   // 번호가 모자라면 명세에서 처음부터 다시 올림
+   for(const page of pages)drop(page)
+   cache.clear();seen.length=pending.length=0
+   return crowd45
+  }
+  hide();pending.length=0
+  let nv=0
+  for(const [i,l] of swap){
+   const old=seen[i],a=shape(old.p,base45(l))
+   a.copy=old.copy;a.row=old.row;seen[i]=a;cache.get(old.p)[a.copy]=a;pending.push(a);nv+=a.n
+   if(!street44()&&!--old.page.live45)drop(old.page)
+  }
+  if(street44())streetLayout44()
+  else pack(nv,s)
+  pending.length=0
+  return true
  }
  // The three fast42_cloth cuts share the original immutable vertex attributes.
  // Allocate a compact index buffer only for previously unseen selections.
@@ -576,7 +625,7 @@ function vat(o){
   }else for(let j=0;j<parts.length;j+=width45){
    const cut=l?parts[j+2+l]:-1
    if(cut>=0){
-    const ix=W.index45(cut)
+    const ix=a.cuts45?.[j/width45]?.ix.get(cut)||W.index45(cut)
     blocks.push([ix,parts[j]]);count+=ix.length
    }else if(!src&&ids[j/width45]>=0&&W.baked42){
     const ix=W.index45(ids[j/width45])
@@ -584,7 +633,7 @@ function vat(o){
    }else{
     // Unbaked pieces have no catalogue ID. Rebuild only on their first
     // switch, then keep the resulting GPU range without holding CPU indices.
-    if(!src)src=shape(a.p).tmp.index.array
+    if(!src)src=shape(a.p,a.base45).tmp.index.array
     const ix=src.subarray(parts[j+1],parts[j+2])
     blocks.push([ix,0]);count+=ix.length
    }
@@ -615,9 +664,11 @@ function vat(o){
  }
  function select45(s,force=false){
   if(street44())return selectStreet44(s,force)
-  const px=density45(),hist=s.levels45=tolerance45.map(()=>0)
+  const px=density45(),hist=s.levels45=tolerance45.map(()=>0),fresh=regrade45(s,px)
+  if(fresh===crowd45&&fresh)return update(crowd45,s)
+  if(fresh)force=true
   for(const a of seen){
-   const l=detail45(a,px)
+   const l=Math.max(detail45(a,px),a.base45)
    hist[l]++
    if(l!==a.level45||!a.ranges45[l]){
     a.level45=l;force=true

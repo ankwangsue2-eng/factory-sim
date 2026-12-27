@@ -340,17 +340,72 @@ function layer(T,scene){
   const s=new T.Shape();s.moveTo(0,0);s.absarc(0,0,1,-.508,.508,false);s.lineTo(0,0)
   return new T.ExtrudeGeometry(s,{depth:1,steps:1,curveSegments:3,bevelEnabled:false}).rotateX(-PI/2).translate(0,-.5,0)
  }
- function make(t){
-  const proto=shape(t),geo=new T.InstancedBufferGeometry()
-  geo.setIndex(proto.index)
+ // 화면에서 반 점보다 작은 조각만 안 그림(fine45): 꼭짓점은 그대로, 세모 차례만 몇 벌을 한 줄로 이어 두고 그리기 직전에 쓸 토막만 고름.
+ // cuts = 벌마다 [둘레 건너뛰기, 남길 줄들]. 오차 = 온 모양의 꼭짓점이 줄인 겉에서 가장 먼 거리(크기 1 기준, 실제로 잼). flat = 높이가 폭의 1/4 도 안 되는 것(접시 테·잎)은 높이를 1/4 로 눌러 잼.
+ const cuts45={oval:[12,7,[2,[0,1,2,3,4,5,6,7]],[2,[0,2,3,4,5,7]],[2,[0,2,5,7]],[3,[0,3,7]]],ring:[20,5,[2,[0,1,2,3,4,5],1],[2,[0,2,3,5],1],[4,[0,2,3,5],1]],shell:[20,8,[2,[0,1,3,5,7,8],1],[4,[0,1,4,7,8],1]]}
+ function levels45(t,proto,flat){
+  const ix=Array.from(proto.index?.array||[]),P=proto.attributes.position,n=P.count,out=[[0,0,ix.length]],c=cuts45[t]
+  if(!ix.length||!G.Fine45?.on)return {ix,out}
+  const lists=[]
+  if(c){
+   const [cols,rows]=c
+   for(const [step,keep,lathe] of c.slice(2)){
+    // SphereGeometry 는 줄마다, LatheGeometry 는 둘레마다 꼭짓점이 놓임
+    const at=lathe?(i,j)=>i*(rows+1)+j:(i,j)=>j*(cols+1)+i,L=[]
+    if(n!==(cols+1)*(rows+1))break
+    for(let i=0;i<cols;i+=step)for(let k=1;k<keep.length;k++){
+     const a=at(i,keep[k-1]),b=at(i+step,keep[k-1]),d=at(i,keep[k]),e=at(i+step,keep[k])
+     for(const f of [[a,b,d],[b,e,d]]){const [x,y,z]=f.map(v=>new T.Vector3().fromBufferAttribute(P,v));if(y.sub(x).cross(z.sub(x)).lengthSq()>1e-9)L.push(...f)}
+    }
+    lists.push(L)
+   }
+  }else if(t==='disc'){
+   // CylinderGeometry(18): 옆면 19×2, 위·아래 뚜껑은 가운데 18 + 둘레 19
+   for(const step of [3]){
+    const L=[],N=18
+    if(n!==2*(N+1)+2*(2*N+1))break
+    for(let i=0;i<N;i+=step){const a=i,b=i+step,d=i+N+1,e=b+N+1;L.push(a,d,b,d,e,b)}
+    for(let cap=0;cap<2;cap++){const o=2*(N+1)+cap*(2*N+1);for(let i=0;i<N;i+=step)L.push(o+i,o+N+i,o+N+i+step)}
+    lists.push(L)
+   }
+  }
+  const tri=new T.Triangle(),v=new T.Vector3(),q=new T.Vector3(),N=proto.attributes.normal
+  // 셰이더가 앞뒤 면을 보고 빛 방향을 뒤집으므로, 감는 방향을 원래 세모와 같게
+  const facing=(L,f)=>{tri.a.fromBufferAttribute(P,L[f]);tri.b.fromBufferAttribute(P,L[f+1]);tri.c.fromBufferAttribute(P,L[f+2]);if(tri.getArea()<1e-6)return 0;tri.getNormal(v);let d=0;for(let k=0;k<3;k++)d+=v.dot(q.fromBufferAttribute(N,L[f+k]));return Math.sign(d)}
+  let way=0;for(let f=0;f<ix.length;f+=3)way+=facing(ix,f)
+  for(const L of lists){
+   for(let f=0;f<L.length;f+=3)if(facing(L,f)*way<0){const k=L[f];L[f]=L[f+1];L[f+1]=k}
+   let e=0;const lay=x=>{if(flat)x.y*=.25;return x}
+   for(let i=0;i<n;i++){
+    lay(v.fromBufferAttribute(P,i));let best=9
+    for(let f=0;f<L.length;f+=3){lay(tri.a.fromBufferAttribute(P,L[f]));lay(tri.b.fromBufferAttribute(P,L[f+1]));lay(tri.c.fromBufferAttribute(P,L[f+2]));tri.closestPointToPoint(v,q);best=min(best,q.distanceTo(v))}
+    e=max(e,best)
+   }
+   if(e<=out[out.length-1][0])continue
+   out.push([e,ix.length,L.length]);for(const i of L)ix.push(i)
+  }
+  return {ix,out}
+ }
+ const view45=new T.Vector4()
+ function density45(renderer,camera){
+  const e=camera.projectionMatrix.elements;if(!camera.isOrthographicCamera)return Infinity
+  renderer.getCurrentViewport(view45);const v=Math.max(Math.abs(e[0])*view45.z,Math.abs(e[5])*view45.w)*.5
+  return v>0?v:Infinity
+ }
+ const protos=new Map()
+ function make(t,size,key,flat){
+  const id=t+flat;if(!protos.has(id)){const g=shape(t);protos.set(id,[g,levels45(t,g,flat)])}
+  const [proto,fine]=protos.get(id),geo=new T.InstancedBufferGeometry()
+  if(proto.index)geo.setIndex(protos.get(id)[2]||(protos.get(id)[2]=new T.BufferAttribute(new Uint16Array(fine.ix),1)))
   for(const a of ['position','normal'])geo.setAttribute(a,proto.attributes[a])
   const mesh=new T.Mesh(geo,material);mesh.frustumCulled=false;mesh.name='상차림 '+t
-  mesh.onBeforeRender=renderer=>{
+  mesh.onBeforeRender=(renderer,_,camera)=>{
+   if(fine.out.length>1){const px=density45(renderer,camera)*size;let l=0;while(l+1<fine.out.length&&px*fine.out[l+1][0]<.25)l++;geo.setDrawRange(fine.out[l][1],fine.out[l][2])}
    const encoding=renderer.getRenderTarget()?.texture.encoding??renderer.outputEncoding
    material.uniforms.encode.value=encoding===T.sRGBEncoding?0:1
   }
   root.add(mesh)
-  return bins[t]={geo,mesh,n:0,size:0,array:null}
+  return bins[key]={geo,mesh,n:0,size:0,array:null}
  }
  function grow(b){
   b.size=b.size?b.size*2:64
@@ -379,7 +434,8 @@ function layer(T,scene){
     if(i>=0&&p.sink){Y-=(1-remain)*p.sink*r;X*=.8+.2*remain;Z*=.8+.2*remain}
     w*=rx;d*=rx;h*=ry
    }
-   const b=bins[p.t]||make(p.t)
+   // 크기가 비슷한 것끼리(두 배 칸) 묶어, 묶음마다 가장 큰 것의 오차로 벌을 고름
+   const plain=p.t==='box'||p.t==='wedge',z=plain?0:Math.ceil(Math.log2(max(w,h,d,1e-4)*scale)),flat=!plain&&h*4<=max(w,d)?1:0,key=p.t+z+'/'+flat,b=bins[key]||make(p.t,2**z,key,flat)
    if(b.n===b.size)grow(b)
    const A=b.array,i=16*b.n++,B=axis.elements
    matrix.makeRotationFromEuler(euler.set(p.rx,p.ry,p.rz,'YXZ')).premultiply(axis)
@@ -404,7 +460,7 @@ function layer(T,scene){
    const b=bins[k];b.mesh.visible=b.n>0;b.geo.instanceCount=b.n;bytes+=b.array.byteLength
    if(!b.n)continue
    b.buffer.updateRange.count=b.n*16;b.buffer.needsUpdate=true
-   count+=b.n;tri+=b.n*(b.geo.index||b.geo.attributes.position).count/3
+   count+=b.n;tri+=b.n*(b.geo.index?Math.min(b.geo.drawRange.count,b.geo.index.count):b.geo.attributes.position.count)/3
   }
   root.userData.food40={count,bytes,tri,recipes:cache.size}
  }

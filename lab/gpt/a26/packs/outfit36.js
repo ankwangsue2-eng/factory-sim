@@ -344,7 +344,7 @@ function makeFloor({f,make,active,go,stop,decide,release,book,leaveChair,touch,o
    for(const [u,v] of [[a,b],[b,a]]){
     const d=hypot(u.rx-v.rx,u.ry-v.ry),k=min(.065,max(0,d-1.6))/d
     const x=lerp(u.rx,v.rx,k),y=lerp(u.ry,v.ry,k)
-    if(k>0&&nav.line(u.rx,u.ry,x,y,.205)&&!nav.near(x,y,u,.411)){u.rx=x;u.ry=y}
+    if(k>0&&nav.line(u.rx,u.ry,x,y,.205)&&!nav.near(x,y,u,.411)){const put=globalThis.People6Kit?.shift6;if(put)put(u,x,y);else{u.rx=x;u.ry=y}}
    }
   }
   for(const a of jobs){
