@@ -25,15 +25,14 @@ def film(p,f,pic,trio):
     for _ in range(12):p.evaluate('async()=>{drawB5(.05);await new Promise(r=>setTimeout(r,60))}')
     bad=big=held=moved=0;prev=None;worst=None;doors=0
     for i in range(36):
-      if i==2:doors=p.evaluate('()=>{const L=[...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])].filter(d=>d.setOpen);for(const d of L)try{d.setOpen(.7)}catch(e){};return L.length}')
-      if i==8:p.evaluate('()=>{for(const d of [...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])])if(d.setOpen)try{d.setOpen(0)}catch(e){}}')
+      if i in (2,10,18,24):doors=p.evaluate('v=>DOORS(v)',{2:.35,10:.8,18:.5,24:0}[i])   # 게임이 연 문 + 사람 엔진이 배경에서 떼어 움직이는 문짝(leaf6) 모두
       z=p.evaluate('()=>{TICK(120);const h=Still46.stats.held;drawB5(.1);const u=Still46.stats.held>h,A=GRAB();Still46.peek=true;TICK(1);drawB5(1e-4);/* dt 0 이면 바깥 사람·차를 안 그림 */const B=GRAB();TICK(1);drawB5(1e-4);const B2=GRAB();Still46.peek=false;return [u,A,B,B2]}');last,A,B=z[0],pic(z[1]),pic(z[2]);people=ndimage.binary_dilation(np.abs(B-pic(z[3])).max(2)>0,iterations=4)
       held+=last;d=np.abs(A-B).max(2)*~people;b=int((d>12).sum())
       if last:bad+=int((d>0).sum());big+=b   # 저장 그림으로 그린 장만 셈
       if prev is not None:moved+=int((np.abs(A-prev).max(2)>12).sum())
       if last and (worst is None or b>worst[0]):worst=(b,A,B,d)
       prev=A
-    p.evaluate('()=>{CLK=null;for(const d of [...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])])if(d.setOpen)try{d.setOpen(.6)}catch(e){}}');trio('문연채 '+name);p.evaluate('()=>{loadingFloor=true}')
+    p.evaluate('()=>{CLK=null;DOORS(.6)}');trio('문연채 '+name);p.evaluate('()=>{loadingFloor=true;DOORS(0)}')
     worst=worst or (0,A,B,d);r=dict(장=36,저장으로=held,다른점=bad,크게=big,한장최대=worst[0],움직인점=moved,문=doors);res[f'{f} 이어찍기 {name}']=r;print('   이어찍기',name,json.dumps(r,ensure_ascii=False),flush=True)
     Image.fromarray(np.concatenate([worst[2],worst[1],np.stack([(worst[3]>12)*255]*3,2)],1).astype('uint8')).save(f'{out}/{f}_이어찍기_{name}.jpg',quality=88)
   h=p.evaluate('''async()=>{const root=B5.C.scene,L=[];root.traverseVisible(o=>{if(o.isMesh&&o.geometry&&!o.isSkinnedMesh)L.push(o)});let hit=0,late=[];
@@ -49,7 +48,9 @@ with sync_playwright() as w:
     p.evaluate('async k=>!!(await enterFloor(k))',f);p.wait_for_timeout(4000);print(f,'정밀',p.evaluate('[window.ANS_HIGH35,rt.samples,rt.width,rt.height,devicePixelRatio]'),er[:2],flush=True)
     p.evaluate('async()=>{for(let i=0,ok=0;i<120&&ok<3;i++){dirty=true;await new Promise(q=>setTimeout(q,800));ok=!Mesh45.waiting&&!window.FloorPerf37?.stats?.pending?ok+1:0}}')
     # 시계를 멈추고 그린 바로 그 자리에서 점을 읽음(회전문처럼 시계로 도는 것이 두 장 사이에 돌아 헛 차이가 나던 것 막음, 12/27)
-    p.evaluate('''()=>{const pn=performance.now.bind(performance);window.CLK=null;performance.now=()=>window.CLK??pn();window.TICK=ms=>{window.CLK=(window.CLK??pn())+ms};
+    p.evaluate('''()=>{const pn=performance.now.bind(performance);window.CLK=null;performance.now=()=>window.CLK??pn();window.DOORS=v=>{const L=[...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])].filter(d=>d.setOpen),V=window.People6?.live?.sim?.ways?.view;for(const d of L)try{d.setOpen(v)}catch(e){}
+      for(const o of V?.list||[])try{o.set(v*(o.q.kind==='swing'?o.q.dir||1:1),[v*1.4,v*1.4])}catch(e){}V?.leaves?.flush?.();(B5.inner46||B5.resize)?.();return [L.length,V?.list?.length||0]};
+     window.TICK=ms=>{window.CLK=(window.CLK??pn())+ms};
      window.GRAB=()=>{const g=R.getContext(),w=g.drawingBufferWidth,h=g.drawingBufferHeight,b=new Uint8Array(w*h*4),f=g.getParameter(g.FRAMEBUFFER_BINDING);g.bindFramebuffer(g.FRAMEBUFFER,null);g.readPixels(0,0,w,h,g.RGBA,g.UNSIGNED_BYTE,b);g.bindFramebuffer(g.FRAMEBUFFER,f);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode.apply(null,b.subarray(i,i+32768));return [w,h,btoa(s)]}}''')
     def pic(q):
       w0,h0,b=q;return np.frombuffer(base64.b64decode(b),np.uint8).reshape(h0,w0,4)[::-1,:,:3].astype(int)
