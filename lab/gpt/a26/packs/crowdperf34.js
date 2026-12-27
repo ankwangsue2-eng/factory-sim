@@ -294,6 +294,7 @@ function vat(o){
  const tolerance45=[0,.004,.012,.040]
  function density45(){
   const ctx=batch.perf34?.context,c=ctx?.camera,r=ctx?.renderer
+  if(ctx?.px45>0)return ctx.px45
   if(!W.fast42||!c?.isOrthographicCamera||!r||r.xr?.isPresenting||c.isArrayCamera)return Infinity
   r.getCurrentViewport(viewport45)
   let w=viewport45.z,h=viewport45.w
@@ -414,7 +415,7 @@ function vat(o){
   canvas?.removeEventListener('webglcontextrestored',reset)
   seen.length=pending.length=draws.length=0;empty.dispose();lookup.dispose();mat.dispose();cache.clear()
  }
- return {update,hide,release,restore,check,select45}
+ return {update,hide,release,restore,check,select45,density45}
 }
 // The base prop pass and the floor shadow share rid, not the wardrobe row
 // texture. Keep a separate selection for FLOOR, so DAY in the same renderer
@@ -571,6 +572,11 @@ function adapt(plain,o){
   // The original view already instances immutable body part ranges, with
   // its own WEBGL_multi_draw and ordinary drawElementsInstanced fallback.
   // Keep its atlas instead of expanding a fresh 32-bit index list per pose.
+  // 몸도 옷과 같은 규칙(tools/body_fine.cjs). 화면 배율은 모두에게 같으므로 한 장에 한 벌: 가장 큰 사람(1.2배)의 오차가 화면에서 반의 반 점보다 작을 때만. 지금은 바깥(px45)만: 층 안쪽은 화면을 견준 뒤에
+  const px=clothes.density45()*1.2,was=self.body45||0;let grade=0
+  if(W.fast42&&ctx?.px45&&Number.isFinite(px))for(let n=3;n>0;n--)if(px*[0,.004,.012,.040][n]<(n<=was?.25:.21)){grade=n;break}
+  if(grade!==was)live=false
+  self.body45=s.body45=grade
   if(live&&n===last.length&&dense.every((p,i)=>p===last[i])){
    atlas43(actors,false)
    Object.assign(s,previous)
@@ -595,10 +601,19 @@ function adapt(plain,o){
   held?.release();clothes.release();small?.dispose();delete batch.perf34
   last.length=dense.length=0;oldRelease()
  }
- return {update,dispose,mesh:plain.mesh,materialize:plain.materialize,parts:plain.parts,vertices:plain.vertices,
+ return {update,dispose,mesh:plain.mesh,materialize:plain.materialize,list45:()=>plain.list45(self.body45||0),parts:plain.parts,vertices:plain.vertices,
    get multi(){return plain.multi},get submitted(){return plain.submitted}}
 }
 const baseBind=W.bind
 W.bind=function(e,...opts){const res=baseBind.call(W,e,...opts);bind(e);return res}
-G.ANS_Crowd34={bind,adapt,version:34}
+// 엔진 없이 batch 만 쓰는 곳(바깥 거리·시간표 사람): 화면 1 m 가 기기 점 몇 개인지만 넘겨 같은 벌 고르기를 씀. 잘라 내기(뷰포트를 봐야 함)는 안 씀
+function around(batch,camera,draw){
+ const m=batch.perf34,e=camera?.projectionMatrix?.elements
+ if(!m||!W.fast42||!on()||!camera.isOrthographicCamera||!e)return draw()
+ const r=G.ANS_RENDERER45?.();if(!r)return draw()
+ const dpr=Math.max(G.devicePixelRatio||1,r.getPixelRatio()),px45=Math.max(Math.abs(e[0])*G.innerWidth,Math.abs(e[5])*G.innerHeight)*.5*dpr
+ m.context=px45>0?{renderer:r,camera,px45}:null
+ try{return draw()}finally{m.context=null}
+}
+G.ANS_Crowd34={bind,adapt,around,version:34}
 })(window,window.ANS_WARDROBE)

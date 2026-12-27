@@ -4359,6 +4359,7 @@ const Forms45=window.Forms45={bag:new Map(),wait:new Map(),
  load(k){const s=['봄','여름','가을','겨울'].indexOf(window.ANS_WARDROBE?.season?.()),id=k+'-'+s,f='forms45/'+id+'.bin';if(!Fine45.on||s<0||!globalThis.PACKV?.[f])return null;if(this.wait.has(id))return this.wait.get(id)
   const p=fetch('packs/'+f+'?v='+packV26(f)).then(async r=>{if(!r.ok)throw Error(r.status);const u=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),n=new DataView(u.buffer).getUint32(0,true),d=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),o=4+n,m=(u.length-o)/3,ix=new Uint32Array(m);let q=0;for(let i=0;i<m;i++){const z=u[o+i]|u[o+m+i]<<8|u[o+2*m+i]<<16;q+=(z>>>1)^-(z&1);ix[i]=q}
    d.ix=ix;if(this.bag.size>5)this.bag.delete(this.bag.keys().next().value);this.bag.set(id,d);dirty=true}).catch(e=>{console.warn('[마네킹 차례표]',id,e);this.wait.delete(id)});this.wait.set(id,p);return p}}
+window.ANS_RENDERER45=()=>R // 옷장(crowdperf34.js)이 바깥 사람을 그릴 때 화면 배율을 봄
 // 셰이더 미리 잇기: 층을 여는 동안, 그리기 한 번(R.render) 직전에 그 장면에서 처음 보는 재료의 셰이더를 한꺼번에 걸어 둠(기다리지 않음).
 // 전에는 그리다가 재료를 만날 때마다 하나씩 잇고 끝나기를 기다렸음(층마다 50~100개). 걸어 둔 것은 그래픽 장치가 함께 처리하고, 그리기는 원래 순서 그대로라 그림은 같음.
 // 이미 셰이더가 있는 재료·자르는 면을 가진 재료·양면 투명 재료는 건드리지 않음(원래 길로). 끄기: 주소에 &prelink=0
