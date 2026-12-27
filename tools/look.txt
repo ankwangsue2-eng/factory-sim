@@ -1,3 +1,2 @@
-python3 tools/people_on.py 2F 6F
-python3 tools/people_on.py 17F 4F
-python3 tools/ab45.py
+python3 tools/out_tri.py
+Q="&full35=0" python3 tools/out_tri.py
