@@ -1467,6 +1467,11 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     for(let i=j;i<j+27;i+=9){
      const v=fn(geo[i],geo[i+1],geo[i+2]);geo[i]=v[0];geo[i+1]=v[1];geo[i+2]=v[2]
     }
+   }
+   renormal(begin)
+ }
+ function renormal(begin){
+   for(let j=begin;j<geo.length;j+=27){
     const A=geo[j+9]-geo[j],B=geo[j+10]-geo[j+1],C=geo[j+11]-geo[j+2],E=geo[j+18]-geo[j],F=geo[j+19]-geo[j+1],G=geo[j+20]-geo[j+2];
     let x=B*G-C*F,y=C*E-A*G,z=A*F-B*E,l=hypot(x,y,z)||1;
     geo[j+4]=geo[j+13]=geo[j+22]=((127*x/l+128.5|0)<<16)|((127*y/l+128.5|0)<<8)|(127*z/l+128.5|0)
@@ -1483,7 +1488,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    if(pic<0)pad(x,y,z,w,d,col,6);
    else face([x-w/2,y,z+d/2],[x+w/2,y,z+d/2],[x+w/2,y,z-d/2],[x-w/2,y,z-d/2],paper,5,[(pic%7*146+5.3)/1022,1-((pic/7|0)*146+140.7)/1022,135.4/1022,135.4/1022])
  }
- function turn(j,t,ox=0,oz=0){let a=cos(t),b=sin(t);adjust(j,(x,y,z)=>[ox+a*(x-ox)+b*(z-oz),y,oz+a*(z-oz)-b*(x-ox)])}
+ function turn(j,t,ox=0,oz=0){let a=cos(t),b=sin(t);for(let i=j;i<geo.length;i+=9){const x=geo[i],z=geo[i+2];geo[i]=ox+a*(x-ox)+b*(z-oz);geo[i+2]=oz+a*(z-oz)-b*(x-ox)}renormal(j)}
  function ball(x,y,z,w,h,d,c,n=6,m=3){
   loft([[y,.38*w,.38*d,x,z],[y+h*.37,w,d,x,z],[y+h*.68,.93*w,.93*d,x,z],[y+h,.37*w,.37*d,x,z]],n,c,1,m)
  }
@@ -2207,7 +2212,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    }
    const X=w/(R-L),Y=h/(U-E),Z=d/(F-B);
    if(max(abs(L),abs(R),abs(B),abs(F),abs(U),abs(E))>7||!isFinite(X+Y+Z)||X<=0||Y<=0||Z<=0)throw Error(code+' invalid facing');
-   adjust(0,(u,v,j)=>[x+(u-L)*X-w*.5,y+(v-E)*Y,z+(j-B)*Z-d*.5]);
+   for(let i=0;i<geo.length;i+=9){geo[i]=x+(geo[i]-L)*X-w*.5;geo[i+1]=y+(geo[i+1]-E)*Y;geo[i+2]=z+(geo[i+2]-B)*Z-d*.5}renormal(0);
  }
  function supports(s,m,hook){
    const [ix,x,y,z,w,d,h,n,rows,l,deg,by,sl,way,style,gap,sw,sd]=s,[sku,name,f]=m;
