@@ -3,7 +3,7 @@
 import sys,os,json,subprocess,io
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageChops
-out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');base=os.environ['BASE'];res={};bad=0
+out=sys.argv[1];'--pre' in sys.argv or os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');base=os.environ['BASE'];res={};bad=0
 if not os.path.isdir('lab/gpt/a26pre'):
   subprocess.run(['git','fetch','-q','--depth','1','origin',base],check=False)
   subprocess.run(['cp','-r','lab/gpt/a26','lab/gpt/a26pre'],check=True)
@@ -13,6 +13,7 @@ if not os.path.isdir('lab/gpt/a26pre'):
     if st=='A':os.remove(dst)
     else:open(dst,'wb').write(subprocess.run(['git','show',base+':'+path],capture_output=True,check=True).stdout)
     print('전 판으로 되돌린 파일',st,path,flush=True)
+if '--pre' in sys.argv:sys.exit(0)  # 전 판 폴더(a26pre)만 만들고 끝
 def shot(b,folder,f):
   p=b.new_page(viewport={'width':390,'height':760});p.set_default_timeout(400000);errs=[];p.on('pageerror',lambda e:errs.append(str(e)[:160]))
   p.goto(f'http://127.0.0.1:{port}/{folder}/index.html?people=1&at=780&seed=7',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(3000)

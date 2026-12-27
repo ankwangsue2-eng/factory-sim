@@ -19,7 +19,7 @@ G.Journey33View=async function(A,T){
  const bags=new T.Scene(),bagList=[],gold=new T.MeshBasicMaterial({color:0xd0ae74}),cream=new T.MeshBasicMaterial({color:0xe7cd9b,side:T.DoubleSide}),ink=new T.MeshBasicMaterial({color:0x0f4136}),box=new T.BoxGeometry(1,1,1)
  function parcel(){
   const bag=new T.Group(),make=(m,w,h,d,x,y,z)=>{const q=new T.Mesh(box,m);q.scale.set(w,h,d);q.position.set(x,y,z);bag.add(q)}
-  make(ink,.141,.302,.374,0,-.271,0)
+  make(ink.clone(),.141,.302,.374,0,-.271,0)
   for(let x of [-1,1]){
    const curve=new T.CatmullRomCurve3([[0,-.14,-.104],[0,-.02,-.055],[0,0,0],[0,-.02,.055],[0,-.14,.104]].map(([i,y,z])=>new T.Vector3(x*.04,y,z)))
    bag.add(new T.Mesh(new T.TubeGeometry(curve,14,.0065,6,false),cream))
@@ -43,7 +43,7 @@ G.Journey33View=async function(A,T){
     M.makeTranslation(x,y,z).multiply(U['makeRotation'+(name.startsWith('roll_')?'X':axis)](a)).multiply(V.makeTranslation(-x,-y,-z))}
    M.toArray(bones,(j*12+i+1)*16)
   }
-  fleet.stream.rec.set([q.x,q.lift+.012,q.z,q.yaw,0,0,q.dist/.48,25,.09,.34,.51,A.state().sky?3:0,0,0,0,0,0,bus.size[0],bus.size[1],0],slot*20)
+  fleet.stream.rec.set([q.x,q.lift+.012,q.z,q.yaw,0,0,q.dist/.48,25,.09,.34,.51,A.state().sky||G.Weather35?.now().wet?3:0,0,0,0,0,0,bus.size[0],bus.size[1],0],slot*20)
   for(let i=0;i<lod.length;i+=2)l.bit.setXYZW(l.n++,lod[i],slot,lod[i+1],4)
   l.idx.setX(l.k++,slot);boneTex.needsUpdate=true
  }
@@ -53,6 +53,7 @@ G.Journey33View=async function(A,T){
   fr.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   const coaches=[],seen=new Set()
   for(const c of J.cars){
+   if(G.Identity36?.current?.claimed(c))continue /* identity36 */
    const q=J.carAt(c,t);if(q?.k!==k)continue
    sphere.center.set(q.x,q.lift+.9,q.z)
    if(!fr.intersectsSphere(sphere))continue
@@ -61,7 +62,7 @@ G.Journey33View=async function(A,T){
    if(!v)v=fleet.add({id:c.id,type:q.type,paint:q.paint,x:q.x,z:q.z,y:q.lift,yaw:q.yaw,live:true})
    seen.add(c.id)
    Object.assign(v,{x:q.x,z:q.z,y:q.lift+.012,yaw:q.yaw,trunk:q.trunk,roll:q.dist/.327,pitch:0,steer:0,
-    lamp:(k!=='OUT'||A.state().sky?3:0)|(q.act==='park'?8:0)|(q.act==='queue'?4:0)|(c.public==='taxi'?64:0)})
+    lamp:(k!=='OUT'||A.state().sky||G.Weather35?.now().wet&&!q.parked?3:0)|(q.act==='park'?8:0)|(q.act==='queue'?4:0)|(c.public==='taxi'?64:0)})
    const privateBay=!c.public&&c.floor!=='B2'
    v.doors[0]=privateBay?0:q.door;v.doors[1]=privateBay?q.door:0
    v.doors[2]=c.public==='taxi'?q.door:0
@@ -82,9 +83,9 @@ G.Journey33View=async function(A,T){
   let n=0
   for(let i=0;i<draw.length;i++){
    const a=draw[i],q=a.trip33
-   // 직원과 대차도 같은 뼈 행렬을 쓴다. 여정이 없는 행은 건너뛰고 원래 행 번호를 유지한다.
    if(!q?.bag)continue
-   const obj=bagList[n]??=parcel();n++
+   for(const [b36,v36] of (q.bags36||[null]).entries()){
+   const obj=bagList[n]??=parcel();n++;obj.children[0].material.color.setHex(v36?.color??0x0f4136)
    const j=i*288+11*12
    const palm=i*288+16*12
    if(q.act!=='load'&&q.act!=='eat'&&Math.abs(b[palm+3]-q.x)<1.2&&Math.abs(b[palm+11]-q.z)<1.2)obj.position.set(b[palm+3],b[palm+7],b[palm+11])
@@ -101,13 +102,14 @@ G.Journey33View=async function(A,T){
     }
    }
    if(q.tray33)obj.position.set(q.x+.292*cos(q.yaw),h+.86,q.z-.292*sin(q.yaw))
-   obj.rotation.y=q.yaw;obj.visible=true
+   obj.position.x+=b36*.145*cos(q.yaw);obj.position.z-=b36*.145*sin(q.yaw)
+   obj.rotation.y=q.yaw;obj.visible=true}
   }
   for(let j=n;j<bagList.length;j++)bagList[j].visible=false
   if(n)R.render(bags,camera)
  }
  function collect(k,t,out,camera,C){
-  let list=J.visible(k,t);out.push(...list)
+  let list=G.Identity36?.current?.collect(k,t)??J.visible(k,t);if(k==='OUT')G.Home38?.street?.correct(list,t);out.push(...list)
   if(k==='B2'){
    for(const c of J.cars)if(c.floor==='B2'){
     const q=J.carAt(c,t);if(!q||q.k!==k)continue
@@ -124,7 +126,8 @@ G.Journey33View=async function(A,T){
     if(!['D2','D3','D40','D41','D42'].includes(d.id)||!d.setOpen)continue
     const open=A.state().retail||(['D3','D42'].includes(d.id)&&A.state().nightDoor)
     const distance=points.reduce((m,q)=>min(m,hypot(q.x-d.x,q.y-d.y)),Infinity)
-    const u=open?max(0,min(1,(2.32-distance)/.97)):0
+    const first36=t>=630&&t<634&&['D2','D3','D40','D41','D42'].includes(d.id)?min(1,(t-630)*1.6,(634-t)*1.6):0
+    const u=open?max(first36,max(0,min(1,(2.32-distance)/.97))):0
     if(abs(d.open-u)>.001){d.setOpen(u);if(k==='OUT')A.redraw?.()}
    }
   }

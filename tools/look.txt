@@ -1,6 +1,6 @@
-python3 tools/load_time.py out B1 B2 B3 B4 B5
-python3 tools/load_time.py out 1F 2F 3F 4F 5F 6F 7F 8F
-python3 tools/load_time.py out 9F 10F 11F 12F 13F 14F 15F 16F 17F
-BASE=62461a7b59dba1e34a614a949ffbc9d494befcb4 python3 tools/same_view.py out B3 B1 B2
-BASE=62461a7b59dba1e34a614a949ffbc9d494befcb4 python3 tools/same_view.py out 2F 7F 5F
-BASE=62461a7b59dba1e34a614a949ffbc9d494befcb4 python3 tools/same_view.py out 12F 16F 9F
+BASE=bbd9fd27439cb58fa206ee18724bcd1cff1fcb76 python3 tools/same_view.py --pre && DIR=a26pre TAG=전_ python3 tools/load_time.py out B1 B2 B3 B5 && TAG=후_ python3 tools/load_time.py out B1 B2 B3 B5
+BASE=bbd9fd27439cb58fa206ee18724bcd1cff1fcb76 python3 tools/same_view.py --pre && DIR=a26pre TAG=전_ python3 tools/load_time.py out 1F 2F 5F 7F && TAG=후_ python3 tools/load_time.py out 1F 2F 5F 7F
+BASE=bbd9fd27439cb58fa206ee18724bcd1cff1fcb76 python3 tools/same_view.py --pre && DIR=a26pre TAG=전_ python3 tools/load_time.py out 9F 12F 14F 16F && TAG=후_ python3 tools/load_time.py out 9F 12F 14F 16F
+BASE=bbd9fd27439cb58fa206ee18724bcd1cff1fcb76 python3 tools/same_view.py out B3 B1 B2
+BASE=bbd9fd27439cb58fa206ee18724bcd1cff1fcb76 python3 tools/same_view.py out 2F 7F 5F
+BASE=bbd9fd27439cb58fa206ee18724bcd1cff1fcb76 python3 tools/same_view.py out 12F 16F 9F

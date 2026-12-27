@@ -314,6 +314,7 @@ function start(C){
  // The 14F exterior is already restricted by view26. Only remove
  // offscreen planting and gather the remaining sky-court instances.
  function site14(list){
+  if(globalThis.ANSSeason38)list=list.filter(o=>!globalThis.ANSSeason38.keep(o))
   const sky=[]
   for(const o of list){
    if((level===15||level===13)&&span>=54&&o.isInstancedMesh&&/^Planting /.test(o.name)){
@@ -427,6 +428,7 @@ function start(C){
   update(g,n);batch.visible=n>0;undo.push(()=>batch.visible=false)
  }
  function site17(list,W){
+  if(globalThis.ANSSeason38)list=list.filter(o=>!globalThis.ANSSeason38.keep(o))
   const finishes=list.filter(o=>o.material.isMeshLambertMaterial&&(o.material.map||!o.material.emissive?.getHex())/* 스스로 밝힌 처마 돌(14·15층)은 합치면 어두워짐 */&&/^(wood$|grass$|door$|poster$|yard\.(asphalt|paving|structure)$|B13 · sealed|R19\.8 · sloping|road\/(asphalt|paving)$)/.test(o.name))
   if(!vip)for(const o of list){
    if(o.material.isMeshLambertMaterial&&/^(5F · spine ribbons|yard[.](labels|paint)$)/.test(o.name))finishes.push(o)
@@ -529,6 +531,7 @@ function start(C){
   return box.copy(g.boundingBox).applyMatrix4(o.matrixWorld).max.y<=low
  }
  function common(list,W,inside){
+  if(globalThis.ANSSeason38)list=list.filter(o=>!globalThis.ANSSeason38.keep(o))
   const boxes=[]
   list=family(list,W,inside).filter(o=>{
    if(inside&&o.isInstancedMesh&&o.name.startsWith('EV · car')&&o.geometry.type==='BoxGeometry'){boxes.push(o);return false}
@@ -578,7 +581,8 @@ function start(C){
   // vista26 caches the surface by its source geometry. Never give it
   // a temporary, camera-dependent index buffer as a new cache key.
   W.traverseVisible(o=>{
-   if(o.isMesh&&o.name!=='Ground • west road • plinth'&&!o.name.startsWith('Wide · ')&&o.material.visible)list.push(o)
+   // 차량의 position은 원점의 조각이고 실제 위치는 셰이더에서 정한다.
+   if(o.isMesh&&!o.geometry?.isInstancedBufferGeometry&&o.name!=='Ground • west road • plinth'&&!o.name.startsWith('Wide · ')&&o.material.visible)list.push(o)
   })
   try{
    if(all)common(list,W,inside)
@@ -602,7 +606,7 @@ function start(C){
   },
   site:(W,camera,span,render)=>pass(W,camera,render,false),
   floor:(W,camera,span,render)=>pass(W,camera,render,true),
-  dispose(){if(all)sheets.delete(level);for(const fn of free)fn();slots.clear();scratch.clear();free.length=0}
+  dispose(){if(all)sheets.delete(level);else if(globalThis.ANS_MEMORY39){masks=null;ready39=null}for(const fn of free)fn();slots.clear();scratch.clear();free.length=0}
  }
 }
 // In the narrow interval above the original close-up boundary, give each
@@ -641,5 +645,7 @@ function transition(T){
   dispose(){restore();for(const m of variants.values())m.dispose();variants.clear()}
  }
 }
-globalThis.ANSWide28={start,transition,see,ready:expand().catch(()=>{masks=null})}
+const load39=()=>expand().catch(()=>{masks=null})
+let ready39=globalThis.ANS_MEMORY39?null:load39()
+globalThis.ANSWide28={start,transition,see,get ready(){return ready39??=load39()}}
 })()

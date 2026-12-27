@@ -20,12 +20,13 @@ function run(v,q){ // 한 주소 조건에서 부르는 것 전부
  ctx.document={write:push,baseURI:'http://x/'};vm.createContext(ctx)
  // 머리의 표와 첫 묶음: </style> 뒤부터 AN'S shared startup 앞까지에서 packs 를 부르는 토막만
  const end=html.indexOf("<script>// AN'S shared startup."),i=html.lastIndexOf('</script>',html.search(/<script[^>]*>[^<]*(?:묶음 번호표)|<script src="packs\//))
+ {const j=html.indexOf('ANS37=Object'),q=html.lastIndexOf('<script>',j);if(j>0&&q>=0&&q<i){ctx.localStorage={getItem(){return null},setItem(){}};ctx.window.ANS37??=undefined;vm.runInContext('window.location=location;globalThis.window=globalThis',ctx);vm.runInContext(html.slice(q+8,html.indexOf('</script>',j)),ctx)}}/* 기능 켜고 끄는 표(12/27) */
  for(const m of html.slice(i,end).matchAll(/<script(?: src="[^"]+")?>([\s\S]*?)<\/script>/g)){if(m[0].startsWith('<script src='))push(m[0]);else if(/packs/.test(m[1]))vm.runInContext(m[1],ctx)}
  // 옛 번호 줄이 있으면 그것도(옛 판, 또는 합쳐져 들어온 줄)
  const L=html.split('\n'),a=L.findIndex(l=>/^const PEOPLE26=|^const PACK26=/.test(l)),b=L.findIndex(l=>l.startsWith('const Loader18='))
  vm.runInContext(L.slice(a,b).join('\n').replace(/^const /gm,'var '),ctx)
  const E=(code,o={})=>{Object.assign(ctx,o);return vm.runInContext(code,ctx)}
- const js=one(html,/await fetch\(('packs\/'\+k\+'\.js\?v='\+packV26\([^)]*\))/,'묶음 받기'),js2=one(html,/node\.src=('packs\/'\+k\+'\.js\?v='\+packV26\([^)]*\))/,'묶음 받기 2')
+ const js=one(html,/await fetch\(((?:'packs\/'\+k\+'\.js|packPath37\(k\+'\.js'\)\+')\?v='\+packV26\([^)]*\))/,'묶음 받기'),js2=one(html,/node\.src=((?:'packs\/'\+k\+'\.js|packPath37\(k\+'\.js'\)\+')\?v='\+packV26\([^)]*\))/,'묶음 받기 2')
  const J=k=>{const x=E(js,{k});if(E(js2,{k})!==x)throw Error('두 받기 주소가 다름 '+k);return x}
  // 층마다 받는 묶음과 순서
  const p=html.indexOf('const floorPack=cinema?'),r0=html.indexOf('\n return {floorPack,',p),r=r0>0?r0:html.indexOf("await Loader18.run(key,['people'",p),floors={}/* 목록이 floorPacks26 함수로 빠진 판도 읽음 */

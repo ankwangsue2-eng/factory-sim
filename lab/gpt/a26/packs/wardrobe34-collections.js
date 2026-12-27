@@ -69,6 +69,7 @@ function fabric(p){
  }
  let L={id:p.seed,나이:p.나이,계절:p.계절,articles:[],age:p.나이,sex:p.누구,base:p.얼굴,season:p.계절}
  for(let [key,k] of Object.entries(cols)){
+  if(key==='H'&&p.native38)continue
   if(!p[k]||key==='O'&&p.상태==='팔걸이')continue
   L[key]={id:p[k].id,색:p[k].색,상태:key==='O'?p.상태:'착용'}
   L.articles.push({id:p[k].id,key:p[k].id.slice(-3),slot:k,color:p[k].색})

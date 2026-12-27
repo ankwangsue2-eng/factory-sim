@@ -21,7 +21,7 @@ with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for f in sys.argv[2:]:
     p=b.new_page(viewport={'width':200,'height':300});p.set_default_timeout(400000);errs=[];p.on('pageerror',lambda e:errs.append(str(e)[:200]))
-    p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(int(os.environ.get('REST','5000')))
+    p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/'+os.environ.get('DIR','a26')+'/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(int(os.environ.get('REST','5000')))
     if frm:p.evaluate('async k=>{await enterFloor(k)}',frm);p.wait_for_timeout(3000)
     p.evaluate(HOOK);p.evaluate('v=>{window.__progDump=v;window.__p0=R.info.programs.length}',bool(os.environ.get('PROG')));r=p.evaluate(RUN,f);r['err']=errs;res[f]=r;print(f,r['total'],r['marks'],r['wait'],flush=True);p.close()
   b.close()

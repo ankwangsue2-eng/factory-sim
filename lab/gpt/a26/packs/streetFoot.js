@@ -2,7 +2,7 @@
    One clock only: passengers are triggered by the road solver, never a timeout. */
 window.StreetFoot=(()=>{
  'use strict'
- const T=THREE,{sin,cos,PI,hypot,min,max,atan2,abs}=Math,cap=132
+ const T=THREE,{sin,cos,PI,hypot,min,max,atan2,abs}=Math,cap=globalThis.Home38?284:240
  const floor=z=>z<30?.3:z<72.96?.29:z<75.45?.15:z<103.5?0:.15
  function outside6(bodyData,cap){
   const G=window,K=G.People6Kit,{staffBatch,dress,rng32,updateMotion}=K
@@ -60,9 +60,11 @@ window.StreetFoot=(()=>{
   const req=await fetch('packs/streetBody.bin?v='+(globalThis.packV26?.('streetBody.bin')||'27b'))
   if(!req.ok)throw Error('거리 손님 '+req.status)
   const data=await new Response(req.body.pipeThrough(new DecompressionStream('gzip'))).json()
+  const skins=Object.keys(data.models);window.Yard39?.children(data)
   const people=outside6(data,cap)
   await people.batch.loaded
-  return {people,skins:Object.keys(data.models)}
+  await window.ANS_FACES38?.layer(T,people.batch,'street',a=>a.skin,a=>'street/'+a.id)
+  return {people,skins}
  }
  function mount(D,sim,{people,skins}){
   const batch=people.batch
@@ -93,7 +95,7 @@ window.StreetFoot=(()=>{
   // Walk behind each vestibule before releasing the exterior representation.
   function arrive(p){
    const lane=p.x<300?301.7:304.4
-   path(p,[[lane,67],[lane,49],[303.4,36],[303.4,27.6],[304.8,25.6]],'entering',()=>{window.Audit36?.entry36?.(p.actor);living.delete(p)})
+   path(p,[[lane,67],[lane,49],[303.4,36],[303.4,27.5]],'entering',()=>{if(window.Audit38?.front){if(!window.Audit38.front(p)){p.route=[[p.x,p.z]];return}}else window.Audit36?.entry36?.(p.actor);living.delete(p)})
   }
   const night38=()=>!!window.Cars26?.day38&&!!window.Day33&&!Day33.state().retail
   function leave(z=26){
@@ -106,7 +108,7 @@ window.StreetFoot=(()=>{
    return kind==='bus'?[274.9-.84*i,74.68]:[312.14+.92*i,74.57]
   }
   function stopQueue(kind,initial=false){
-   const row=line[kind],slots=kind==='bus'?5:kind==='bike'?1:4
+   const row=line[kind],slots=globalThis.Home38?.quiet()?0:kind==='bus'?5:kind==='bike'?1:4
    while(row.length<slots){
     const i=row.length,[x,z]=seatLine(kind,i)
     const p=initial?person(x,z,0,'waiting'):leave()
@@ -120,6 +122,7 @@ window.StreetFoot=(()=>{
    }
   }
   function passenger(e){
+   if(globalThis.Home38?.quiet()&&e.type!=='board')return
    const on=e.type==='board',bus=e.station==='bus',kind=e.station,[x,,z]=e.curb
    const sill=bus?75.91:76.23,inside=bus?76.46:76.55,deck=bus?.28:.23
    if(on&&!line[kind].length)return
@@ -127,12 +130,16 @@ window.StreetFoot=(()=>{
    if(on){
     const row=line[kind]
     const p=row.shift()
+    if(e.pickup39)totals.pickup39=(totals.pickup39||0)+1
+    if(window.Yard39)p.board39=e.id
     p.delay=0;p.v=bus?1.56:1.64
     // Enter on the rear side of the open taxi leaf. Disappear inside the cabin.
-    path(p,[[x,75.25,.15],[x,sill,deck],[x,inside,deck]],'boarding',()=>living.delete(p))
+    path(p,[[x,75.25,.15],[x,sill,deck],[x,inside,deck]],'boarding',()=>{
+     if(window.Yard39&&!bus)Yard39.seatPassenger(sim,p)
+     living.delete(p)})
     stopQueue(kind)
    }else{
-    const p=person(x,inside,PI,'alighting')
+    const p=person(x,inside,PI,'alighting');if(window.Yard39)p.board39=e.id
     p.v=1.4
     path(p,[[x,sill,deck],[x,75.30,.15],[x,73.59],[bus?293:306.3,73.59]],'alighting',()=>arrive(p))
    }
@@ -146,7 +153,7 @@ window.StreetFoot=(()=>{
   const [west,east]=ANSStreet.map.ends // 차가 들고 나는 길 끝과 같은 곳
   const edge=(k,id)=>k===2?east:k===0?west:id%2?east:west
   // 이 횡단보도 쪽에 둘 사람 수: 가운데 건너편은 끝까지 멀어서 오는 중인 사람을 더 둠
-  const want=(k,dir)=>k===1&&dir<0?5:3
+  const want=(k,dir)=>globalThis.Home38?.quiet()?0:k===1&&dir<0?5:3
   function settle(p,row,k,dir){// 다 와서 줄 자리에 섬
    const taken=new Set(row.filter(q=>q.kind==='signal').map(q=>q.spot));let i=0;while(taken.has(i))i++
    p.spot=i;p.kind='signal';p.end=null;const [x,z]=kerb(k,dir,i);if(hypot(p.x-x,p.z-z)>.05)p.route=[[x,z]]
@@ -176,14 +183,29 @@ window.StreetFoot=(()=>{
   for(const key of ['bus','taxi','bike'])stopQueue(key,true)
   for(let k=0;k<3;k++)for(const s of [1,-1])restock(k,s,true)
   // Initial passengers already on the approaches when the loading screen ends.
-  for(let j=0;j<5;j++){
+  for(let j=0;j<5&&!globalThis.Home38?.quiet();j++){
    const z=34+j*8.4
    const p=person(j%2?302.83:303.72,z+2,PI,'entering')
-   path(p,[[303.4,31.8],[303.4,27.5],[305,25]],'entering',()=>{window.Audit36?.entry36?.(p.actor);living.delete(p)})
+   path(p,[[303.4,31.8],[303.4,27.5]],'entering',()=>{if(window.Audit38?.front){if(!window.Audit38.front(p)){p.route=[[p.x,p.z]];return}}else window.Audit36?.entry36?.(p.actor);living.delete(p)})
    const o=leave(z-6.2)
    path(o,[[296.6,70],[293,73.55],[263,73.55],[262.1,32],[261,29.5],[258,26.9]],'leaving',()=>living.delete(o))
   }
+  const front38=globalThis.Home38?.front(living,person,floor,[west,east],people)
+  let quiet38=globalThis.Home38?.quiet()
   function onRoad(){
+   if(front38&&quiet38!==globalThis.Home38.quiet()){
+    quiet38=globalThis.Home38.quiet()
+    if(quiet38){
+     for(const r of [...waiting.values(),line.taxi,line.bus])r.length=0
+     for(const p of living)if(!p.home38&&!['crossing','boarding','alighting'].includes(p.kind)){
+      const z=p.z>90?105.42:73.26
+      path(p,[[p.x,z],[p.x>300?east:west,z]],'pavement',()=>living.delete(p))
+     }
+    }else{
+     for(const k of ['bus','taxi'])stopQueue(k)
+     for(let k=0;k<3;k++)for(const s of [1,-1])restock(k,s,false)
+    }
+   }
    for(const u of sim.walkers){
     if(missed.has(u.id))continue
     let p=crossing.get(u.id)
@@ -214,7 +236,9 @@ window.StreetFoot=(()=>{
     for(let k=0;k<3;k++)for(const s of [1,-1])restock(k,s,false)
    }
   }
+  window.Outfit36?.windows(person)
   function advance(p,dt){
+   if(p.window36)return window.Outfit36.advanceWindow(p,dt,living)
    if(p.kind==='crossing')return
    if(p.delay>0){p.delay-=dt;return}
    if(p.kind==='waiting'){
@@ -233,6 +257,7 @@ window.StreetFoot=(()=>{
    if(l>.02)p.angle=atan2(x-p.x,z-p.z)
    // 꺾는 곳에서는 몸을 먼저 돌리고 그만큼 걸음을 줄임(옆걸음 막기)
    const off=abs(atan2(sin(p.angle-(p.actor.ra??p.angle)),cos(p.angle-(p.actor.ra??p.angle)))),s=min(1,dt*p.v*(off<.3?1:off<.8?1-(off-.3)*1.7:.15)/max(.001,l))
+   if(sim.wait40?.(p,x,z,s)||window.Yard39?.waitAtKerb(p,x,z,s,sim)){p.moving=false;return}
    p.x+=(x-p.x)*s;p.z+=(z-p.z)*s
    p.y=y==null?floor(p.z):p.y+(y-p.y)*s
    if(old>=30&&p.z<30&&abs(p.x-303.4)<.65)totals.in++
@@ -258,9 +283,12 @@ window.StreetFoot=(()=>{
     if(size>120||!fr.intersectsSphere(sphere))continue
     let dist=4
     for(const p of guests)dist=min(dist,hypot(p.x-d.x,p.y-d.y))
-    for(const p of living)if(abs(p.x-x)<1.24)dist=min(dist,abs(p.z-z))
+    if(window.Yard39)for(const g of window.Yard38?.live?.core.yard39?.pending.values()||[])for(const p of g.people)
+     if(!p.inside&&abs(p.x-x)<1.26)dist=min(dist,abs(p.z-z))
+    for(const p of living)if(!(p.in38&&globalThis.Day33?.minute<630)&&abs((p.actual38?.x??p.x)-x)<1.24)dist=min(dist,abs((p.actual38?.z??p.z)-z))
     const open=Math.round(6*max(0,min(1,(2.68-dist)/1.62)))/6
-    if(open!==d.open){d.setOpen(open);dirty=true}
+    const target38=max(open,window.Audit38?.doorDemand?.(d.id,window.Life20?.center6?.poses||[])||0)
+    if(target38!==d.open){d.setOpen(target38);dirty=true}
    }
   }
   // 모는 사람: 도로의 차·버스·트럭·택시·오토바이마다 한 명. 오토바이는 안전모
@@ -273,6 +301,7 @@ window.StreetFoot=(()=>{
    for(let i=0;i<n+m;i++)col.set(i<n?[.86,.86,.84]:[.03,.035,.045],i*3)
    const q=new T.BufferGeometry();q.setAttribute('position',new T.BufferAttribute(pos,3));q.setAttribute('normal',new T.BufferAttribute(nor,3));q.setAttribute('color',new T.BufferAttribute(col,3));q.setIndex(ix)
    const o=new T.InstancedMesh(q,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),24);o.count=0;o.frustumCulled=false;o.name='안전모';return o}
+  const view39=window.Yard39?.display(T,D,people,skins)
   const M4=new T.Matrix4()
   function wear(actors){let n=0;const X=batch.matrices
    if(X)actors.forEach((a,j)=>{if(!a.helmet26||n>=24)return;const h=j*288+24,s=a.stature/ (hypot(X[h+1],X[h+5],X[h+9])||1),e=X.subarray(h,h+12),u=.105*a.stature,k=hypot(e[1],e[5],e[9])||1,w=-.002
@@ -289,13 +318,14 @@ window.StreetFoot=(()=>{
     }
     onRoad()
     {const D=globalThis.Day33;if(D?.journey&&size<=120&&frame%3===0)out26=D.journey.visible('OUT',D.minute)}
-    for(const p of living){advance(p,dt);dodge(p,dt)}
+    for(const p of living)if(!p.home38){advance(p,dt);if(!front38)dodge(p,dt)}
+    if(front38&&globalThis.Day33)front38.space(Day33.minute,dt||1/30,Day33.journey?.visible('OUT',Day33.minute)||[])
    }
    doors(size,fr)
    const list=[]
    for(const p of living){
-    sphere.center.set(p.x,p.y+.85,p.z)
-    if(!fr.intersectsSphere(sphere))continue
+    sphere.center.set(p.actual38?.x??p.x,p.y+.85,p.actual38?.z??p.z)
+    if(!fr.intersectsSphere(sphere)||window.RoadPerf36?.personHidden(p))continue
     p.r=hypot(p.x-target.x,p.z-target.z);list.push(p)
    }
    list.sort((a,b)=>a.r-b.r)
@@ -303,20 +333,27 @@ window.StreetFoot=(()=>{
    const n=list.length,px=1.7*innerHeight/size
    // One tier per view avoids multiple draws for a single body. Reserve space
    // for every car plus contact geometry. No dependence on measured frame time.
-   const tier=px>550&&n<=1?0:px>210&&n<=4?1:px>93&&n<=13?2:px>38&&n<=44?3:4
+   const tier=0
    const actors=[]
    for(const p of list){
-    const a=p.actor;a.tier6=tier;a.screenHeight=px*a.stature
+    const a=p.actor;a.tier6=p.window36||window.RoadPerf36?0:tier;a.screenHeight=px*a.stature
     if(p.moved!==sim.frame){
      // 비키는 만큼 몸도 그쪽으로 조금 돎(옆으로 미끄러지지 않게)
      const face=p.moving&&p.sx!=null?atan2(p.v*sin(p.angle)+p.sx,p.v*Math.cos(p.angle)+p.sz):p.angle
-     people.move(a,p.x+(p.ox||0),p.y,p.z+(p.oz||0),face,dt||1/30,sim.time,p.moving);p.moved=sim.frame
+     const m=p.actual38
+    if(m){
+     a.homeBody38='OUT'
+     people.move(a,m.x,p.y,m.z,m.face,dt||1/30,sim.time,m.walk)
+     a.rx=m.x;a.ry=m.z;a.ra=m.face
+    }else people.move(a,p.x+(p.ox||0),p.y,p.z+(p.oz||0),face,dt||1/30,sim.time,p.moving)
+    p.moved=sim.frame
     }
     actors.push(a)
    }
+   view39?.add(actors,fr,px,dt,sim,cap)
    const now=new Set()
    for(const c of sim.cars){now.add(c.id);sphere.center.set(c.x,c.y+1.2,c.z);sphere.radius=1.12+c.front;const see=fr.intersectsSphere(sphere);sphere.radius=1.12
-    if(!see||actors.length>=cap)continue
+    if(!see||actors.length>=cap||view39?.rides(c))continue
     let a=drivers.get(c.id);if(!a){a=people.make(800000+c.id*13,(c.key==='bike'?riderSkins:skins)[(c.id*7)%(c.key==='bike'?riderSkins:skins).length]);a.carry6=null;a.hasBag=false;a.helmet26=c.key==='bike';drivers.set(c.id,a)}
     const off=c.off26&&c.dwell>0
     if(off&&a.moved26===sim.frame&&a.off26){}
@@ -326,7 +363,8 @@ window.StreetFoot=(()=>{
    for(const id of drivers.keys())if(!now.has(id))drivers.delete(id)
    color.value.set(...[[1,1,1],[1,.89,.8],[.68,.73,.84]][day])
    const q=people.paint(actors,sim.time)
-   const hat=wear(actors)
+   if(window.RoadPerf36)RoadPerf36.pedestrians(batch,actors,q)
+   const hat=wear(actors);view39?.paint(actors,batch.matrices)
    return {calls:q.calls+(hat?1:0),tri:q.triangles+hat*hats.geometry.index.count/3,n:actors.length}
   }
   return {update,totals,living,actors:batch}

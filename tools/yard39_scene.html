@@ -1,0 +1,72 @@
+<!doctype html><meta charset=utf-8><base href="/lab/gpt/a26/">
+<style>body{margin:0;background:#24303d}canvas{display:block}</style>
+<script src="B5/src/three.js"></script>
+<script>
+const args=new URLSearchParams(location.search),minute=+(args.get('min')||900)
+var {sin,cos,abs,round,min,max,PI,sqrt,hypot,atan2,floor}=Math,H=PI/2,pi=PI
+if(!Array.prototype.findLast)Array.prototype.findLast=function(fn){return this.slice().reverse().find(fn)}
+var dirty=true,debugMode=true,checkpoint=async()=>{},yardAtlas=null
+const T=THREE,S=new T.Scene(),D=new T.Scene(),night=minute>1100,day=night?2:0
+window.Day33={minute,state(){return{retail:this.minute>=630&&this.minute<1200}}}
+window.ANS_PEOPLE35=true
+</script>
+<script src="packs/cars26.js"></script>
+<script src="packs/sameCars33.js"></script>
+<script src="packs/yard38.js"></script>
+<script src="packs/people-family.js"></script>
+<script src="packs/people-near-guest_21.js"></script>
+<script src="packs/people-near-guest_22.js"></script>
+<script src="packs/yard39.js"></script>
+<script src="packs/street.js"></script>
+<script src="packs/streetView.js"></script>
+<script src="packs/people6.js"></script>
+<script src="packs/streetFoot.js"></script>
+<script>
+async function main(){
+ const bld=await(await fetch('packs/building.js')).text()
+ const code=bld.slice(0,bld.indexOf('async function buildYard()'))
+ const yard=Function(code+';return prepareYard()')()
+ await Street26.init(D)
+ await yard.build({scene:S,THREE:T})
+ const plaza=await(await fetch('packs/plaza.js')).text()
+ const roadBed=Function('T','S','D',plaza.slice(plaza.indexOf('function buildRoad()'),plaza.indexOf('function buildTraffic()'))+';return buildRoad()')(T,S,D);roadBed.night(night?1:0)
+ yard.night(night?1:0)
+ const sun=new T.DirectionalLight(night?0xb3ceff:0xffefda,night?.72:1.25),amb=new T.HemisphereLight(night?0xbdd6ff:0xf5f7ff,night?0x8ca0af:0xdfdbd5,night?.83:1.33)
+ sun.position.set(-5,8,3)
+ S.add(sun,amb);D.add(sun.clone(),amb.clone())
+ const road=await Cars26.outdoor({S,D,yard,dirty(){dirty=true},cars:[]})
+ Street26.connect(road.stage);road.light(night?1:0,sun,amb)
+ const sim=Street26.sim;sim.setHour(minute/60)
+ const a=Yard38.live.core,ex=a.yard39
+ const R=new T.WebGLRenderer({preserveDrawingBuffer:true,antialias:true})
+ R.outputEncoding=T.sRGBEncoding;R.setSize(960,640);R.setClearColor(0x64707d);R.autoClear=false;R.info.autoReset=false;document.body.append(R.domElement)
+ const fr=new T.Frustum(),C=new T.OrthographicCamera(-6,6,4,-4,.1,120)
+ let t=0
+ const set=(x,z,w,yaw,tilt)=>{
+  let target=new T.Vector3(x,.85,z)
+  C.position.set(x+50*Math.cos(tilt)*Math.sin(yaw),.85+50*Math.sin(tilt),z+50*Math.cos(tilt)*Math.cos(yaw))
+  Object.assign(C,{left:-w/2,right:w/2,top:w/3,bottom:-w/3})
+  C.lookAt(target);C.updateProjectionMatrix();C.updateMatrixWorld()
+  fr.setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(C.projectionMatrix,C.matrixWorldInverse))
+  return target
+ }
+ let view=[251,2.95,8,-1.9,.78],target=set(...view)
+ function frame(v=view){
+  view=v;target=set(...v);roadBed.signals(sim.phase)
+  road.select(v[2],fr,target);Street26.draw(v[2],fr,target,day,C)
+  R.info.reset();R.clear();R.render(S,C);R.render(D,C)
+  return {n:R.info.render.triangles,calls:R.info.render.calls,error:R.getContext().getError(),trafficInstances:road.stage.live.m.geometry.instanceCount,street:Street26.stats.tri,cars:road.stage.stats.tri,served:road.stage.service39?.tri,walking:Street26.stats.people}
+ }
+ function next(){
+  t++
+  Day33.minute=minute+t*.3/20
+  if(t%10===0)sim.setHour(Day33.minute/60)
+  sim.step(.06)
+  Street26.draw(view[2],fr,target,day,C)
+ }
+ window.test39={S,D,C,sim,road,yard,a,ex,frame,get time(){return t/20},next,advance(to){while(t<Math.round(20*to))next()}}
+ frame()
+ window.ready=true
+}
+main().catch(e=>window.bad=e.stack)
+</script>
