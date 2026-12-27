@@ -1216,7 +1216,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      }
      a.rx=lerp(a.px,a.x,alpha);a.ry=lerp(a.py,a.y,alpha);a.ra=a.a
      a.cold29=true;a.coldStep31=step;a.coldGoal31=a.goal;a.coldSeat31=a.chair
-     a.sit4=a.chair>=0&&(!a.goal||a.sat9===a.chair)?1:0
+     a.sit4=a.chair>=0&&(!a.goal||a.sat9===a.chair)?1:0;stand9(a)
      a.walk=a.goal?1:0
    }
    // 보간 중 운반자의 몸만 늦게 돌면 쟁반이 옆 사람을 스친다.
@@ -1401,6 +1401,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        a.turn5=a.offer5=0
        a.handover=0;a.blend=seated?a.sit4*(1-a.free5):1
     }
+    stand9(a) // 의자 밖에서는 무조건 선 자세(seats9.js)
  }
  function advance(dt,key='B1',draw=true){
    if(!(dt>=0)||!isFinite(dt))return

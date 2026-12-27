@@ -6007,15 +6007,16 @@ function planner9(nav,chairs,others=[],stand=[]){
   const cell=(u,v)=>{const a=Math.round(u/S)+M,b=Math.round(v/S)+M;return a>=0&&b>=0&&a<W&&b<W?b*W+a:-1}
   const r3=v=>Math.round(v*1000)/1000,out=(o)=>{for(const k of ['pre','go'])o[k]=o[k].flatMap(p=>p.map(r3));o.q=[r3(qu),r3(qv)];return o}
   // 앉은 채 옮길 때 엉덩이 밑에 이어진 의자가 있나(줄 끝 통로 위 허공에 앉지 않게)
-  const over=(x,z)=>{if(gap(c*(x-X)-s*(z-Z),s*(x-X)+c*(z-Z),[0,0,0],w,d)<.18)return true;if(ch[8])for(const b of chairs)if(b[8]&&abs(b[0]-x)<1&&abs(b[1]-z)<1){const k=cos(b[2]),n=sin(b[2]);if(gap(k*(x-b[0])-n*(z-b[1]),n*(x-b[0])+k*(z-b[1]),[0,0,0],b[4],b[5])<.18)return true}return false}
+  const over=(x,z)=>{if(gap(c*(x-X)-s*(z-Z),s*(x-X)+c*(z-Z),[0,0,0],max(w,ch[8]||0),d)<.18)return true;if(ch[8])for(const b of chairs)if(b[8]&&abs(b[0]-x)<1&&abs(b[1]-z)<1){const k=cos(b[2]),n=sin(b[2]);if(gap(k*(x-b[0])-n*(z-b[1]),n*(x-b[0])+k*(z-b[1]),[0,0,0],max(b[4],b[8]),b[5])<.18)return true}return false}
   if(!kind){ // 붙박이: 앞에 서서 돌아 앉음. 앞이 막혔으면 옆칸 앞에서 앉아 미끄러져 옴
-   const front=[];for(const u of [0,...(deep?[.12,-.12,.25,-.25,.34,-.34,.4,-.4,.6,-.6,.8,-.8,1.05,-1.05,1.3,-1.3,1.6,-1.6]:[])])for(const g of [.23,.2,.17,.14,.12,.105])front.push([qu+u,d/2+g])
+   const front=[];for(const u of [0,...(deep?[.12,-.12,.25,-.25,.34,-.34,.4,-.4,.5,-.5,.6,-.6,.8,-.8,1.05,-1.05,1.3,-1.3,1.37,-1.37,1.6,-1.6]:[])])for(const g of [.23,.2,.17,.14,.12,.105])front.push([qu+u,d/2+g])
    let best=null
    for(const [u,v] of front){if(abs(u-qu)>far+.01)break;if(best&&(best.slide===0||abs(u-qu)>abs(best.slide)+.13))break;if(!open(u,v))continue
-    if(u!==qu){let ok=true;for(let t=0;t<=1.001;t+=.1){const [x,z]=at(qu+(u-qu)*t,qv);if(!nav.free(x,z,.178,j,true)||!over(x,z)){ok=false;break}}if(!ok)continue}
+    // 앞이 막힌 부스: 의자 끝에 서서 비스듬히 엉덩이를 걸치고(sl) 앉은 채 제자리로 옮김
+    let sl=u-qu;if(sl){let t=0,m=0;for(t=.05;t<=abs(sl)+1e-6;t+=.05){const [x,z]=at(qu+Math.sign(sl)*t,qv);if(!nav.free(x,z,.178,j,true)||!over(x,z))break;m=t}if(abs(sl)-m>.24)continue;sl=Math.sign(sl)*min(abs(sl),m)}
     const i=cell(u,v),near=[i,...DI.map(k=>i+k)].filter(k=>k>=0&&k<W*W&&free(k)&&gap(U(k),V(k),[0,0,0],w,d)>=SEAT9.edge-.02).map(k=>[k,hypot(U(k)-u,V(k)-v)]);if(!near.length)continue
     const F=flood(near,[0,0,0],SEAT9.edge-.02,9,exit),e=F.hit??-1
-    if(e<0)continue;const L=trail(F,e).map(k=>[U(k),V(k)]);L.push([u,v]);const score=F.D[e]+(abs(u-qu)>.13?3:0)+abs(u-qu)*2.5;if(!best||score<best.score)best={score,slide:u-qu,k:0,pre:[],go:pull(L,[0,0,0],SEAT9.edge-.025)}}
+    if(e<0)continue;const L=trail(F,e).map(k=>[U(k),V(k)]);L.push([u,v]);const score=F.D[e]+(abs(u-qu)>.13?3:0)+abs(u-qu)*2.5;if(!best||score<best.score)best={score,slide:sl,k:0,pre:[],go:pull(L,[0,0,0],SEAT9.edge-.025)}}
    if(!best)return null;delete best.score;best.slide=r3(best.slide);return out(best)}
   // 움직이는 의자
   const objects=nav.objects,fits=p=>{const cc=cos(p[2]),ss=sin(p[2]);for(let a=0;a<=4;a++)for(let b=0;b<=4;b++){if(a&&b&&a<4&&b<4&&(a+b)%2)continue;const x=(a/4-.5)*(w-.03),z=(b/4-.5)*(d-.03),[u,v]=at(p[0]+cc*x+ss*z,p[1]-ss*x+cc*z);if(!nav.free(u,v,.012,j))return false}return true}
@@ -6051,6 +6052,22 @@ function planner9(nav,chairs,others=[],stand=[]){
   const e=best.e??i,L=trail(pre,e).map(k=>[U(k),V(k)]).reverse();L[L.length-1]=P0
   return out({k:kind,pre:pull(L,[0,0,0],R-.02),go:pull(go,pose,R-.035),chair:pose.map(r3),sit:r3(dS),hold:best.back?1:0})
  }
+}
+// 엉덩이 밑에 정말 자기 의자가 있나(그려진 의자 자리로 봄: 뒤로 뺀 만큼·돈 만큼 포함). 휠체어·계산대 붙박이 의자·침대·화장실은 다른 부품이 받침을 그림
+function seated9(a){
+ if(a.wheel36||a.stool||a.bed36||a.wc33)return true
+ const f=a.f,j=a.chair>=0?a.chair:a.exitChair??-1;if(!f||!(j>=0))return false
+ const C=f.src.chairs,x=a.rx,z=a.ry,gap=(c,p)=>{const k=Math.cos(c[2]),n=Math.sin(c[2]),w=c[2]+p[2],u=x-c[0]-k*p[0]-n*p[1],v=z-c[1]+n*p[0]-k*p[1],q=Math.cos(w),s=Math.sin(w);return Math.hypot(Math.max(0,Math.abs(q*u-s*v)-Math.max(c[4]??.43,c[8]||0)/2),Math.max(0,Math.abs(s*u+q*v)-(c[5]??.44)/2))}
+ if(!C[j])return false
+ if(gap(C[j],f.nine9?f.nine9.chair(f,j):[0,0,0])<=.35)return true
+ if(a.slide9&&C[j][8])for(const c of C)if(c[8]&&Math.abs(c[0]-x)<1.2&&Math.abs(c[1]-z)<1.2&&gap(c,[0,0,0])<=.35)return true
+ return false
+}
+// 의자 자리에 있을 때만 앉은 자세, 아니면 무조건 선 자세(손님·직원·가족 모두). 고친 횟수는 a.f.air9 에 세어 시험에서 0 이어야 함
+function stand9(a){
+ if(!(a.sit4>.02)||seated9(a))return false
+ a.sit4=0;a.fold5=a.free5=a.back5=a.exit5=0;a.lift5=false;if(a.pose===11)a.pose=10;if(a.f)a.f.air9=(a.f.air9||0)+1
+ return true
 }
 // 대본 실행: sim.js 가 걸음(0.125초)마다 tick(a) 를 부르고, 참이면 그 사람은 대본대로 움직인 것
 function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
@@ -6171,6 +6188,7 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
  // 앉은 채 더 있기: 나갈 길에 앉아 있는 사람이 비킬 때까지(길어도 40초 더)
  const stay=a=>{if(!(a.sat9>=0)||a.seat9||a.chair!==a.sat9||!/^(sit|eat|consult)$/.test(a.state)||a.showEnd)return false;const f=a.f,q=f.seat9.q.find(q=>q[3]===a.chair&&hypot(q[0]-a.x,q[1]-a.y)<.12),p=q&&plan(f,q);if(!p||clear(a,p,f,.47)){a.stay9=0;return false}return (a.stay9=(a.stay9||0)+1)<(p.soft||p.side.length?120:40)}
  const api={alpha:1,keep,off,stay,tick,plan,target,frame,chair,stat,live,drop,seat(a){if(a.chair>=0&&a.f&&!off(a)&&plan(a.f,[a.x,a.y,a.a,a.chair])){a.f.seat9.user.set(a.chair,a);a.sat9=a.chair}}}
+ for(const f of Object.values(frames))f.nine9=api
  return api
 }
 if(typeof module!=='undefined')module.exports={planner9,createSeats9}
@@ -7905,7 +7923,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      }
      a.rx=lerp(a.px,a.x,alpha);a.ry=lerp(a.py,a.y,alpha);a.ra=a.a
      a.cold29=true;a.coldStep31=step;a.coldGoal31=a.goal;a.coldSeat31=a.chair
-     a.sit4=a.chair>=0&&(!a.goal||a.sat9===a.chair)?1:0
+     a.sit4=a.chair>=0&&(!a.goal||a.sat9===a.chair)?1:0;stand9(a)
      a.walk=a.goal?1:0
    }
    // 보간 중 운반자의 몸만 늦게 돌면 쟁반이 옆 사람을 스친다.
@@ -8090,6 +8108,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        a.turn5=a.offer5=0
        a.handover=0;a.blend=seated?a.sit4*(1-a.free5):1
     }
+    stand9(a) // 의자 밖에서는 무조건 선 자세(seats9.js)
  }
  function advance(dt,key='B1',draw=true){
    if(!(dt>=0)||!isFinite(dt))return
@@ -8287,7 +8306,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    ops35?.before()
    control.latest=ordered
    if(!cast38)I36?.pickList(floor,ordered,camera,ground)
-   if(here&&!cast38)sim.focus29(here,ordered)
+   if(here&&!cast38){sim.focus29(here,ordered);for(const a of ordered)stand9(a)}
    moments?.paint(ordered,sim.clock)
    turn6++
    const oldGround=GROUND6

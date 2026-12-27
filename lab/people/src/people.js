@@ -129,7 +129,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    ops35?.before()
    control.latest=ordered
    if(!cast38)I36?.pickList(floor,ordered,camera,ground)
-   if(here&&!cast38)sim.focus29(here,ordered)
+   if(here&&!cast38){sim.focus29(here,ordered);for(const a of ordered)stand9(a)}
    moments?.paint(ordered,sim.clock)
    turn6++
    const oldGround=GROUND6

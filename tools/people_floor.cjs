@@ -202,14 +202,14 @@ for(const b of benches){// 휘어진 긴 의자: 곧은 부분에만 앉음(곡�
   const m=o.poly.length/2|0,p=Array.from({length:m},(_,r)=>[...o.poly.slice(r),...o.poly.slice(0,r)]).sort((a,b)=>end(a)-end(b))[0];function end(p){const e=min(b.w,b.d);return abs(hypot(p[0][0]-p.at(-1)[0],p[0][1]-p.at(-1)[1])-e)+abs(hypot(p[m-1][0]-p[m][0],p[m-1][1]-p[m][1])-e)}
   const mid=Array.from({length:m},(_,i)=>{const u=p[i],v=p[p.length-1-i];return [260+(u[0]+v[0])/2,18-(u[1]+v[1])/2]}),c=[0];for(let i=1;i<m;i++)c.push(c[i-1]+hypot(mid[i][0]-mid[i-1][0],mid[i][1]-mid[i-1][1]))
   const len=c.at(-1),n=max(1,round(len/.62));for(let i=0;i<n;i++){const t=(i+.5)/n*len;let k=1;while(k<m-1&&c[k]<t)k++;const f=(t-c[k-1])/(c[k]-c[k-1]),u=mid[k-1],v=mid[k];let a=atan2(-(v[1]-u[1]),v[0]-u[0]);if(cos(a-b.a)<0)a+=PI
-   seats0.push({...b,x:u[0]+f*(v[0]-u[0]),z:u[1]+f*(v[1]-u[1]),a,w:min(.44,len/n),bench:true})}
+   seats0.push({...b,x:u[0]+f*(v[0]-u[0]),z:u[1]+f*(v[1]-u[1]),a,w:min(.44,len/n),pitch:len/n,bench:true})}
   continue}
- const n=max(1,round(b.w/.62));for(let i=0;i<n;i++){const u=(i+.5)/n*b.w-b.w/2;seats0.push({...b,x:b.x+u*cos(b.a),z:b.z-u*sin(b.a),w:min(.44,b.w/n),bench:true})}}
+ const n=max(1,round(b.w/.62));for(let i=0;i<n;i++){const u=(i+.5)/n*b.w-b.w/2;seats0.push({...b,x:b.x+u*cos(b.a),z:b.z-u*sin(b.a),w:min(.44,b.w/n),pitch:b.w/n,bench:true})}}
 if(opt('seats'))fs.writeFileSync(opt('seats'),JSON.stringify(seats0))
 // 의자 종류(seats9.js): 0 붙박이·소파·객석(앞에서 돌아 앉음) · 1 빼서 앉는 의자 · 2 등 없는 높은 의자 · 3 바퀴 의자. 옆에 손이 갈 등받이 높이
 const seatKind=c=>c.bench||/^(arm|bed1?|sofa.?|bench.?|seat)$/.test(c.kind)||/소파|라운지|둥근 의자|벤치/.test(c.label||'')?0:c.kind==='stool'||/높은 의자|바 의자/.test(c.label||'')?2:c.w>=.59?3:1
 const seatTop=c=>c.bench&&c.h<.56?c.h:c.kind==='stool'?(c.actual||(c.h<.9?c.h:.45)):c.h>.55&&c.h<.98?c.h:c.h<.4?.55:.85
-const chairRows=seats0.map(c=>[r3(c.x),r3(c.z),c.a,c.room,r3(max(.34,c.w)),r3(max(.34,c.d)),seatKind(c),r3(seatTop(c)),+(!!c.bench||/^(seat|bench|sofa)/.test(c.kind))])
+const chairRows=seats0.map(c=>[r3(c.x),r3(c.z),c.a,c.room,r3(max(.34,c.w)),r3(max(.34,c.d)),seatKind(c),r3(seatTop(c)),c.bench?r3(c.pitch||c.w):/^(seat|bench|sofa)/.test(c.kind)?r3(max(.34,c.w)):0])
 // 손님이 다니는 덩어리를 고를 기준점: 계산대 앞 · 승강기/에스컬레이터 앞
 const front=(q,off,u=0)=>[q.x+sin(q.a)*off+cos(q.a)*u,q.z+cos(q.a)*off-sin(q.a)*u]
 const isTill=q=>!/^(serve|ret)$/.test(q.kind)&&/count|till|cash/.test(q.kind)&&!/counterw/.test(q.kind)&&/계산|주문|배식|판매대|시음|안내|데스크|카운터/.test(q.label)||/^(계산대|주문·배식)/.test(q.label)
@@ -506,15 +506,15 @@ const outItems=dn.items.filter(q=>strict&&q[8]!=='yard'?near(q):keep(q)).map(q=>
 const GEAR=[['cart',/카트 보관|카트 돌려/],['basket',/장바구니 탑/],['pram',/유모차 보관/],['kiosk',/^주문 기계/],['water',/정수/],['locker',/^물품 보관함/],['bin',/분리수거함/],['lockpay',/보관함 여는/]]
 const gear=N?[]:[...items,...S.objs.filter(v=>v[1].kind==='recy').map(([id,o])=>({id,x:260+o.basis[0],z:18-o.basis[1],w:o.basis[4],d:o.basis[5],a:atan2(o.basis[2],-o.basis[3]),h:o.h,label:'분리수거함',room:o.room}))].flatMap(q=>{const k=GEAR.find(([,r])=>r.test(q.label));if(!k||k[0]==='bin'&&q.kind)return [];if(q.x>400)q={...q,x:q.x-260,z:q.z-18};/* 덧댄 시설 파일은 게임 좌표를 그대로 씀 */return [{kind:k[0],id:q.id,label:q.label,x:r3(q.x),z:r3(q.z),w:r3(q.w),d:r3(q.d),a:round(q.a*1e4)/1e4,h:r3(q.h)}]})
 // 의자마다 앉고 일어나는 길(seats9.js). 1 = 의자를 빼고 앉을 길이 없는 자리
-const sit9={},sitMiss=[]
+const sit9={},sitMiss=[],eating=new Set(seats.map(q=>q[3]))
 {const Q=[...seats,...rests,...desks.map(d=>d.seat)].filter(q=>q[3]>=0),find=E.planner9(nav,chairRows,Q,[...counters.flatMap(o=>[o.staff,o.chef,o.home,o.home2]),...desks.map(o=>o.staff),...hosts.map(o=>o.q)].filter(Boolean));let n=0,k=0,turned=0
  for(const q of Q){let row=chairRows[q[3]],p=find(q[3],q,row[6]);const c=seats0[q[3]]
   // 앞이 창·탁자에 바짝 붙은 등받이 없는 벤치: 반대쪽으로 돌아앉음(앞으로는 다리가 들어갈 틈이 없음)
-  if(!p&&(c.bench||c.kind==='bench')&&(c.h<.56||N===14&&/벤치/.test(c.label))){const back=[...row],u=[q[0]-row[0],q[1]-row[1]];row[2]=arc(row[2]+PI);const v=[r3(row[0]-u[0]),r3(row[1]-u[1]),round(arc(q[2]+PI)*1e5)/1e5,q[3]];p=nav.free(v[0],v[1],.18,q[3])&&find(q[3],v,0);if(p){q[0]=v[0];q[1]=v[1];q[2]=v[2];turned++}else chairRows[q[3]]=back}
+  if(!p&&!eating.has(q[3])&&(c.bench||c.kind==='bench')&&(c.h<.56||N===14&&/벤치/.test(c.label))){const back=[...row],u=[q[0]-row[0],q[1]-row[1]];row[2]=arc(row[2]+PI);const v=[r3(row[0]-u[0]),r3(row[1]-u[1]),round(arc(q[2]+PI)*1e5)/1e5,q[3]];p=nav.free(v[0],v[1],.18,q[3])&&find(q[3],v,0);if(p){q[0]=v[0];q[1]=v[1];q[2]=v[2];turned++}else chairRows[q[3]]=back}
   if(p)chairRows[q[3]][6]=p.k;sit9[q[3]]=p||1;if(p)n++,k+=!!p.k;else{const c=seats0[q[3]];sitMiss.push([['붙박이','의자','높은 의자','바퀴 의자'][seatKind(c)],c.label||c.kind,(c.x-260).toFixed(1)+','+(18-c.z).toFixed(1)].join(' '))}}
  console.log(`  앉는 길: ${n}/${Q.length} (빼서 앉는 의자 ${k}, 옆으로 옮겨 앉음 ${Object.values(sit9).filter(p=>p.slide).length}, 돌아앉은 벤치 ${turned}, 옆자리가 비어야 지나는 자리 ${Object.values(sit9).filter(p=>p.soft).length})${sitMiss.length?' · 길 없음 '+sitMiss.length+': '+sitMiss.slice(0,has('all')?999:5).join(' | '):''}`)}
 const data={v:1,floor:FL,guests:GUESTS,hash:signature,ground:N===0?.022:N===1?.036:S.plan.h,
- D:{limits,...(dn.halves?{halves:1}:{}),boundary:dn.boundary,items:outItems,cores:dn.cores.map(p=>p.map(v=>v.map(r3))),chairs:chairRows.map(c=>[c[0],c[1],round(c[2]*1e4)/1e4,-1,c[4],c[5],c[6],c[7],...(c[8]?[1]:[])]),privy:dn.privy.filter(r=>r.p.some(near6)),anchors:dn.anchors.map(p=>p.map(r3))},
+ D:{limits,...(dn.halves?{halves:1}:{}),boundary:dn.boundary,items:outItems,cores:dn.cores.map(p=>p.map(v=>v.map(r3))),chairs:chairRows.map(c=>[c[0],c[1],round(c[2]*1e4)/1e4,-1,c[4],c[5],c[6],c[7],...(c[8]?[c[8]]:[])]),privy:dn.privy.filter(r=>r.p.some(near6)),anchors:dn.anchors.map(p=>p.map(r3))},
  rooms:roomNo,
  F:{auto:1,sit9,...(sky?{rise:sky.rise,outing:rests.flatMap((q,i)=>q[3]>=0&&seats0[q[3]].room==='하늘 마당'?[i]:[])}:{}),only:Object.fromEntries(Object.entries({look,rests}).map(([k,l])=>[k,Object.fromEntries(l.map((q,i)=>[i,k==='rests'&&sit9[q[3]]===1?'A'/* 물건을 안 뚫고는 앉을 수 없는 자리는 안 씀 */:sexAt(q)]).filter(v=>v[1]).map(v=>[v[0],v[1]==='A'?'X':v[1]]))])),...(scenes?{upper:scenes}:{}),...(retail?{retail:true}:{}),...(strict?{entrance:roomNo.map(id=>widths[id]||1)}:{}),roomNames:roomNo,counters:counters.map(c=>({...c,room:rn(c.room)})),seats,rests,desks:desks.map(d=>({...d,room:rn(d.room)})),look:look.map(l=>[...l.slice(0,4),rn(l[4])]),pairs,walk,portals,returns,...(gates.length?{gates}:{}),...(gear.length||retail?{gear}:{}),...(hosts.length?{hosts:hosts.map(h=>({...h,room:rn(h.room)}))}:{}),patrol,...(ways.length?{doors:ways}:{})}}
 data.P={minutesPerSecond:.8,open:630,last:1170,close:1200,schedule:'continuous',returnCapacity:6,
