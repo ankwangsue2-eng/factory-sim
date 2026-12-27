@@ -39,7 +39,9 @@ with sync_playwright() as w:
         for i in range(120):
           if nav[0]>n0:break
           p.wait_for_timeout(500)
-        if nav[0]==n0:print(a,'새로고침 안 됨',p.evaluate(STATE),flush=True);bad+=1;continue
+        if nav[0]==n0:
+          s=p.evaluate(STATE);good=how=='open' and s['floor']==f and not s['stopped'] and not s['lost'];shot().save(f"{out}/{a.replace(':','_')}.jpg",quality=88)
+          print(a,'새로고침 없이 이어서 열림' if good else '새로고침 안 됨',json.dumps(s,ensure_ascii=False),err[:5],flush=True);bad+=not good;continue
         ready();p.add_style_tag(content='.ui,.fv,output,nav,#clock38{display:none!important}')
         for i in range(120):
           if p.evaluate('k=>lower&&activeKey===k&&!loadingFloor',f):break

@@ -25,8 +25,7 @@ function kept(a){
  return !!d&&(!!d.get||!!d.value?.length||!a.count)
 }
 const lone=o=>(o._listeners?.dispose?.length||0)<=1/* 우리 말고 '버릴 때' 를 기다리는 곳이 있으면 안 건드림 */
-function can(g){
- if(!lone(g))return false
+function can(g){/* 'dispose' 를 알리지 않고 그래픽카드 것만 내리므로 듣는 곳(비 자국·가림 계산)이 있어도 됨 */
  if(g.index&&!kept(g.index))return false
  for(const k in g.attributes)if(!kept(g.attributes[k]))return false
  for(const k in g.morphAttributes)if(g.morphAttributes[k]?.length)return false
