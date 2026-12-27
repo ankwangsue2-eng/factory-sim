@@ -177,10 +177,14 @@ function moving(st,items,bones,work,fr){
 // 타고 내리는 차(yard39): 같은 재료·같은 고르기. 닫힌 차는 줄인 벌, 문 열린 차는 온 모양에서 화소에 안 걸리는 조각만 뺌
 function service(st,q,cars){
  const c=st.road36;if(!c?.io)return false
- const on=enabled(),R=c.io.R,p=projection(c,R.domElement.width,R.domElement.height,c.aa),px=cssPx(c,p),N=step(p,on,!!c.one.pick?.(0,px)),buf=st.stream.rec,stat=detailStats()
+ const on=enabled(),R=c.io.R,p=projection(c,R.domElement.width,R.domElement.height,c.aa),px=cssPx(c,p),buf=st.stream.rec,stat=detailStats()
+ let N=step(p,on,!!c.one.pick?.(0,px))
  if(!q.ready36){q.m.material=st.mat;sheetLayer(st,q);q.ready36=true}
  q.n=q.k=0
- for(const v of cars){issue(c,q,p,on,N,v.slot,buf,fineRef(c.one,v.type,buf,20*v.slot,px)||c.one.near[v.type],v.type,null,stat);q.idx.setX(q.k++,v.slot)}
+ const go=cars.map(v=>[v,fineRef(c.one,v.type,buf,20*v.slot,px)||c.one.near[v.type]])
+ if(calm46()&&go.reduce((n,[,ref])=>n+ref.length*16,0)<=WHOLE)N=32
+ const key=N===32?'':keyOf(p)
+ for(const [v,ref] of go){if(N===32)issue(c,q,p,on,N,v.slot,buf,ref,v.type,null,stat);else kept(c,q,p,on,N,v.slot,buf,ref,v.type,stat,v,key);q.idx.setX(q.k++,v.slot)}
  flush(q,N);return true
 }
 function parked(c,fr,on,stat){

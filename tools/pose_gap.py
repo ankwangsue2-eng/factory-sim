@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');FPS=float(os.environ.get('FPS','30'))
 RUN='''async([on,fps,h])=>{globalThis.ANS_CALC46=on;paused=true;if(h){const q=readPose();finishInertia();armed=false;view=-2;q[5]=h;setPose(q);dirty=true}
  const E=[[],[]],G=WebGL2RenderingContext.prototype,old={};for(const n of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','clear','blitFramebuffer']){old[n]=G[n];G[n]=function(){}}
+ {const e=R.getContext().getExtension('WEBGL_multi_draw');if(e)for(const n of ['multiDrawArraysWEBGL','multiDrawElementsWEBGL','multiDrawArraysInstancedWEBGL','multiDrawElementsInstancedWEBGL'])e[n]=function(){}}
  let solve=0;globalThis.Calc46=(a,m,out,at,t)=>{solve++;if(!m.t||t-m.t>.26||t<=m.t)return;const x=on?a.rx-m.x:0,y=on?(a.lift6||0)-m.y:0,z=on?a.ry-m.z:0;let e=0;for(const j of [1,2,4,5,7,8,10,11,13,14]){const k=j*12;e=Math.max(e,Math.hypot(m.o[k+3]+x-out[at+k+3],m.o[k+7]+y-out[at+k+7],m.o[k+11]+z-out[at+k+11]))}E[a.walk>.05?0:1].push(e*a.screenHeight/1.72)}
  let n=0;const T=1/fps,L=()=>People6.live;for(let i=0;i<90;i++){if(!lower){draw(T)}else{b5Time+=T;Life20.advance(T);B5.pose(readPose());B5.render(b5Time)}if(i===20){solve=0;E[0].length=E[1].length=0}if(i>=20)n+=lower?L().control.latest.length:0;if(i%5===0)await new Promise(r=>setTimeout(r,0))}
  globalThis.Calc46=null;for(const k in old)G[k]=old[k];const q=(v,p)=>v.length?+v.sort((a,b)=>a-b)[Math.min(v.length-1,Math.floor(v.length*p))].toFixed(2):null
