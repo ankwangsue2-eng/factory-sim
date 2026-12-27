@@ -6178,11 +6178,12 @@ function service12(C,terrace){
     // by the room-specific cafe12 lining. Joints stop at each reveal.
     for(const [x,v,f,L] of [[a-.051,y,'W',d],[mid,s-.001,'S',w+.1],[mid,n+.001,'N',w+.1],...(level===4||level===6?[[(22.5+a-.05)/2,s-.001,'S',a-.05-22.5]]:[])]){
       const {q}=onWall(x,v,h,f);
-      for(let i=0;i<4;i++){
+      // 12/27: 줄눈이 1 cm 라 위층에서 내려다보면 안 보여 탑이 민 판 같았음 → 4 cm·조금 짙게. 남쪽 면은 층 사이 띠(3~4.5 m)까지 같은 켜로 이어 9·11층 보기에서도 보이게
+      for(let i=0;i<(f==='S'&&x===mid?6:4);i++){
         const z=i*.75,cut=f==='W',centre=y-54.2;
         for(const [u,U] of cut?[[-L/2,centre-.97],[centre+.97,L/2]]:[[-L/2,L/2]]){
-          if(i)q((u+U)/2,.001,z,U-u,.01,'#C8BBA3');
-          for(let j=-L/2+(i%2?.75:1.5);j<U-.01;j+=1.5)if(j>u+.01)q(j,.001,z,.01,.75,'#C8BBA3')
+          if(i)q((u+U)/2,.001,z-.02,U-u,.04,'#A99C86');
+          for(let j=-L/2+(i%2?.75:1.5);j<U-.01;j+=1.5)if(j>u+.01)q(j,.001,z,.04,.75,'#A99C86')
         }
       }
     }
