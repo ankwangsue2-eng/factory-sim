@@ -1,0 +1,2 @@
+그리기 {"frame":220,"calls":11,"triangles":42154,"points":0,"lines":0}
+오류 [] 걸림 112
