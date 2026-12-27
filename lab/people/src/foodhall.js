@@ -38,7 +38,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
   // 반납대마다 미화 직원 한 명과 바퀴 달린 통 하나. 통이 차면 가까운 주방으로 밀고 가서 비움
   for(const cx of new Set(racks.map(r=>r.cx))){const R=racks.filter(r=>r.cx===cx),z=R[0].o.q[1],base=[cx,z+.02,PI,-1]
    // 문 열기 전(첫 화면 전)에 그 자리에 서 있던 손님은 빈 데로 옮겨 세움
-   for(const [px,pz] of [[cx,z],[cx,z+.95]])for(const b of S.active)if(b.f===F&&b.role==='guest'&&b.chair<0&&hypot(b.x-px,b.y-pz)<.85)for(let i=0;i<400;i++){const k=floor(rnd()*F.nav.N),x=F.nav.X[k],y=F.nav.Y[k];if(hypot(x-b.x,y-b.y)>9||hypot(x-px,y-pz)<1.6||!F.nav.free(x,y,.39)||F.nav.near(x,y,b,.8))continue;b.x=b.px=b.rx=x;b.y=b.py=b.ry=y;b.field=null;F.nav.insert(b);break}
+   for(const [px,pz] of [[cx,z],[cx,z+.95]])for(const b of S.active)if(b.f===F&&(b.role==='guest'||b.role==='patrol')&&b.chair<0&&hypot(b.x-px,b.y-pz)<.85)for(let i=0;i<400;i++){const k=floor(rnd()*F.nav.N),x=F.nav.X[k],y=F.nav.Y[k];if(hypot(x-b.x,y-b.y)>9||hypot(x-px,y-pz)<1.6||!F.nav.free(x,y,.39)||F.nav.near(x,y,b,.8))continue;b.x=b.px=b.rx=x;b.y=b.py=b.ry=y;b.field=null;F.nav.insert(b);break}
    const a=S.make(F,'server',base,{id:'미화',home:base});a.hall=1;S.stop(a,'idle',10)
    const door=[...shops.values()].map(q=>q.tub).filter(t=>F.nav.free(t.door[0],t.door[1],.27)&&F.nav.nearest(t.door[0],t.door[1],1.25)>=0).sort((p,q)=>hypot(p.door[0]-cx,p.door[1]-z)-hypot(q.door[0]-cx,q.door[1]-z))[0]
    const b2=[cx+(cx<300?3:-3),z+4.5];{const k=F.nav.nearest(b2[0],b2[1],1.6);if(k>=0){const q=[F.nav.X[k],F.nav.Y[k],0,-1];if(!F.nav.near(q[0],q[1],null,.7)){const h2=S.make(F,'server',q,{id:'홀',home:q});h2.due=1+2*rnd()}}} // 식탁 닦고 의자 넣는 직원 한 명 더
@@ -98,7 +98,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
    chair(a)
   }
   for(const q of shops.values())kitchen(q)
-  for(const r of racks){const f=r.o.fifo;let any=false;for(let i=1;i<f.length;i++){const a=f[i-1],b=f[i],d=v=>hypot(v.x-r.o.q[0],v.y-r.o.q[1]);if(a.state==='return'&&b.state!=='giveBack'&&d(a)>d(b)+1.2){f[i-1]=b;f[i]=a;any=true}}if(any)S.rackLine(r.o)}
+  for(const r of racks){const f=r.o.fifo;let any=false;for(let i=1;i<f.length;i++){const a=f[i-1],b=f[i],d=v=>hypot(v.x-r.o.q[0],v.y-r.o.q[1]);if(a.state==='return'&&b.state!=='giveBack'&&d(a)>d(b)+.6){f[i-1]=b;f[i]=a;any=true}}if(any)S.rackLine(r.o)}
   for(const h of crew)hall(h)
   for(const c of late)place(c)
   bagTick();grill()

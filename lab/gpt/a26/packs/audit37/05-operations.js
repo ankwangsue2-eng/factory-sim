@@ -174,6 +174,10 @@ B.wheelStep43=(a,x,z,room)=>{
    const u=a.x-(now?b.px:b.x),v=a.y-(now?b.py:b.y),dx=x-b.x-u,dz=z-b.y-v
    const t=Math.min(1,Math.max(0,-(u*dx+v*dz)/(dx*dx+dz*dz||1)))
    if((u+t*dx)**2+(v+t*dz)**2+1e-7<Math.min(limit,u*u+v*v))return false
+   // 휠체어 앞머리(발판·앞바퀴, 가운데에서 앞으로 0.42 m)에도 0.68 m: 둥근 간격만으로는 발판 앞에 서던 것
+   const w=a.wheel36?a:b,h=a.wheel36&&Math.hypot(dx,dz)>.02?Math.atan2(x-a.x,z-a.y):w.a,fx=.42*Math.sin(h),fz=.42*Math.cos(h)
+   const now2=a.wheel36?[a.x+.42*Math.sin(a.a)-b.x,a.y+.42*Math.cos(a.a)-b.y]:[a.x-b.x-fx,a.y-b.y-fz],next=a.wheel36?[x+fx-b.x,z+fz-b.y]:[x-b.x-fx,z-b.y-fz]
+   if(next[0]**2+next[1]**2+1e-7<Math.min(.4624,now2[0]**2+now2[1]**2))return false
   }
  }
  return true
@@ -182,7 +186,7 @@ B.inBounds=(a,x,z)=>{
  if(!a.wheel36)return true
  const n=a.f.nav,room=A.wheel43?.(a.f)
  if(room){
-   if(!n.line(a.x,a.y,x,z,room.radius)||!B.wheelStep43(a,x,z,room))return false
+   if(!n.line(a.x,a.y,x,z,n.free(a.x,a.y,room.radius)?room.radius:.34)||!B.wheelStep43(a,x,z,room))return false
    // 출입구에서 새로 들어오는 사람과 의자에서 일어나는 사람은 일반 보행 검사를 거치지 않는다.
    // 다음 사람이 나올 좌표를 비워 둔다. 이미 그곳에 있으면 멀어지는 쪽을 허용한다.
    const blocks=q=>q&&(q[0]-x)**2+(q[1]-z)**2+1e-7<Math.min(room.gap**2,(q[0]-a.x)**2+(q[1]-a.y)**2)
