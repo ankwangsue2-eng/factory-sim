@@ -1,0 +1,12 @@
+연 시간 42
+183 대
+0 avante 172
+3 sorento 240
+6 tucson 308
+9 k5 376
+12 seltos 444
+15 tivoli 512
+18 malibu 580
+21 bmw3 648
+24 a6 716
+오류·경고 0 []
