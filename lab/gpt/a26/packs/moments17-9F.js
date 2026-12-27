@@ -10,6 +10,9 @@ const rotate=(a,t)=>[a[0]*cos(t)+a[2]*sin(t),a[1],a[2]*cos(t)-a[0]*sin(t)]
 const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],O=[0,0,0],delta=t=>atan2(sin(t),cos(t))
 // ci/30에서 가구와 겹치지 않고 통행 격자까지 닿는 체험 위치. 좌석은 그대로 쓴다.
 const approaches38=new Map([[20179,[266.86,-4.2]],[20180,[266.86,-3.2]],[20181,[333.14,-3.2]],[20182,[333.14,-4.2]],[48,[265.47,-22.07]]])
+// 90번 의류관리기 체험점도 새 열을 따른다.
+const wash42=G.sectionFloors12?.[8]?.unit9?.items.find(([id])=>id===90)?.[1]?.box
+if(wash42)approaches38.set(10197,[260+wash42[0]-.46,18-(wash42[1]+wash42[3])/2])
 const needSpot38=new Set([10191])
 for(const s of slots)for(const p of s.places){
  const q=approaches38.get(p.i)

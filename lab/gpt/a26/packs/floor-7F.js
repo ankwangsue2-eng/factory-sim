@@ -3465,7 +3465,8 @@ function kitchen26(T,parent,entries,F){
    for(let k=0;k<5;k++){
     const j=k+base,i=j+1,[room,u,v,y,pitch,turn,edge,rim,accent]=boards[j];
     const a=data.retail20.find(e=>e.id===room).door,[X,Y,,,az]=a;
-    const ox=X+cos(az)*u+sin(az)*v,oz=-Y-sin(az)*u+cos(az)*v;
+    const [dx,dy]=win.Shops26?.menuStand42?.[room]||[0,0]
+    const ox=X+cos(az)*u+sin(az)*v+dx,oz=-Y-sin(az)*u+cos(az)*v-dy;
     const S=sin(az+turn*rad),B=cos(az+turn*rad),ct=cos(pitch*rad),st=sin(pitch*rad);
     const pic=new Image(),tex4=new T.Texture();tex4.anisotropy=4;tex4.name='7F · M'+i;
     uniforms['map'+k]={value:tex4};U.cleanup.push(tex4);

@@ -603,7 +603,16 @@ function brain(){
   }
   d.bands.push([303.6,-45.8,309.1,-43.8])
  }
- function solidify(d,L,apron=false){
+ // 통로 42. 배정 전 원장에서 한 칸을 비운다. 옆 차와 나눠 쓰는 문 여유 폭은 배열 순번을 참조한다.
+ function solidify(d,L,apron=false,clearId){
+  const at=d.stalls.findIndex(s=>s.id===clearId),bay=d.stalls[at]
+  if(at>=0){
+   d.stalls.splice(at,1)
+   for(const s of d.stalls)for(const edge of s.side){
+    if(edge.n===at){delete edge.n;edge.free=bay.w}
+    else if(edge.n>at)edge.n--
+   }
+  }
   d.fixed38=d.cols.concat(L)
   for(const s of d.stalls)if(s.t==='전기차')for(const w of [0,.5,-.5]){
    const x=s.x-s.fx*(s.d/2-(w?.42:.2))+s.fz*w,z=s.z-s.fz*(s.d/2-(w?.42:.2))-s.fx*w
@@ -611,6 +620,14 @@ function brain(){
    d.fixed38.push([x-a,z-b,x+a,z+b])
   }
   const {CG,GX,GZ,NX}=PK,w=[];for(let t=d.walk.split(' '),i=0;i<t.length;i+=2){const v=parseInt(t[i],36);for(let n=parseInt(t[i+1],36);n--;)w.push(v)}
+  // 네 칸 모두 동향. 북·남·서 경계는 벽과 옆 차에서 띄우고 기존 동쪽 보행 띠로 잇는다.
+  if(bay){
+   const {x,z,w:width,d:depth}=bay
+   const start=c=>Math.ceil(c/CG-.5)
+   for(let j=start(z-width/2+.35-GZ);j<=Math.floor((z+width/2-.35-GZ)/CG-.5);j++)
+    for(let i=start(x-depth/2+.35-GX);i<=Math.floor((x+depth/2+CG-GX)/CG-.5);i++)
+     if(!w[i+NX*j])w[i+NX*j]=1
+  }
   if(apron){
    // 원래 보행로에서 새로 비워진 쪽만 확장한다. 기존 출입구, 벽, 횡단보도 코드는 유지한다.
    const extend=(x0,z0,x1,z1)=>{
@@ -626,7 +643,7 @@ function brain(){
   const o=[];for(let i=0;i<w.length;){let n=i;while(n<w.length&&w[n]===w[i])n++;o.push(w[i].toString(36),(n-i).toString(36));i=n}d.walk=o.join(' ')}
  function counters(D){const f=D.floors
   if(D.way41b)apron41b(f.B2)
-  solidify(f.B2,[307.45,317].map(x=>[x-2.4,-35.8,x+2.4,-35.1]),D.way41b);f.B2.pay=[[...DESK,0,1]]
+  solidify(f.B2,[307.45,317].map(x=>[x-2.4,-35.8,x+2.4,-35.1]),D.way41b,'S-17');f.B2.pay=[[...DESK,0,1]]
   const L=[],P=[],at=(x,z,a,b)=>L.push([x-a,z-b,x+a,z+b]),seat=(x,z,nx,nz)=>at(x+nx*.3,z+nz*.3,nx?.27:.95,nx?.95:.27),pay=(x,z,nx,nz)=>{at(x+nx*.26,z+nz*.26,nx?.25:.33,nx?.33:.25);P.push([x+nx*.26,z+nz*.26,nx,nz])}
   for(const s of [1,-1]){const X=x=>s>0?x:600-x;for(const z of [-41.9,-37.9,-33.9]){seat(X(269.02),z,s,0);seat(X(D.way41b&&z>-40?274.45:275.35),z,-s,0)}
    pay(X(278.58),-41.4,-s,0);pay(X(278.58),-31.4,-s,0);pay(X(272.35),-4.32,0,-1);for(const [x,z]of [[269.04,-39.96],[278.1,-39.55],[270.43,-31.3],[276.36,-7.55]])at(X(x),z,.3,.3)}
@@ -634,7 +651,7 @@ function brain(){
   for(const [x,z]of [[269.26,-44.12],[283.68,-45.12],[315.87,-45.12],[327.51,-44.99],[284.99,14.02],[313.57,14.02],[265.05,-18.12],[331.11,-31.95]])at(x,z,.22,.24)
   // The first motorcycle rack occupies this rectangle on all three plans.
   if(D.mom41)L.push([264.55,-1.20,265.30,.89],[284.744,-26.695,285.57,-25.971],[271.348,-34.636,271.952,-33.969])
-  for(const k of ['B3','B4','B5']){solidify(f[k],L);f[k].pay=P}}
+  for(const k of ['B3','B4','B5']){solidify(f[k],L,false,k==='B3'?'E-71':'E-35');f[k].pay=P}}
  function stations(){const f=S.floors[0];S._.staff.forEach((p,i)=>{[p.hx,p.hz,p.face]=POST[i];p.pace=1.55+.2*R();const t=p.todo.find(t=>t.k0==='walk');t.x=p.hx;t.z=p.hz;p.todo[0].t=.5+i*3})
   // 기다리는 손님은 출차 화면 밑, 정산대 앞
   f.spots.length=0;for(const [x,z]of [[307.5,-34.1],[306.3,-33.6],[310.4,-34.4],[305.1,-34.1],[307.2,-33.1],[310.7,-33.3],[305.2,-33.1],[315.2,-34.1],[316.4,-33.5],[317.6,-34.1],[318.8,-33.5]])f.spots.push({x,z,m:0,d:f.spots.length,by:null})
