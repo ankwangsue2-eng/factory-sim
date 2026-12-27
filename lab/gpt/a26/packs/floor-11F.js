@@ -1354,7 +1354,8 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   for(const [name,kind,ring,holes,paint,parquet]of p.finishes){
    const store=kind==='store',bath=kind==='bath',media=kind==='media',gallery=kind==='gal',wood=kind==='oak',base=kind==='base';
    let ceil=base?3.55:media?7.4:3.20;
-   const map=bath?'M05':wood?oak:null,col=bath?white:store?'#9C9A95':wood?'#ECDDC3':media?(globalThis.ANS_FIX41!==false&&f===11?'#BBAF9C':'#EEEBE5'):parquet||'#cfc8bc';
+   const stone41=f===11&&media;
+   const map=stone41?stone:bath?'M05':wood?oak:null,col=stone41?'#CFD4DF':bath?white:store?'#9C9A95':wood?'#ECDDC3':media?'#EEEBE5':parquet||'#cfc8bc';
    
    const points=r=>r.map(([a,b])=>new T.Vector2(a,b));
    const loops=[ring,...(kind==='gal'&&f===12?[]:holes)].map(points);
@@ -1364,7 +1365,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    for(const abc of triangles){
     let tri=abc.map(n=>V(ps[n].x,ps[n].y,.0202));
     if(!base && (!gallery||name.includes("빛 전시실"))){
-     addFace('finish',tri,col,map,wood?11:bath?12:2,null,0,true)
+     addFace('finish',tri,col,map,wood?11:(stone41||bath)?12:2,null,0,true)
     }
     hidden=true;
     addFace('finish',tri.slice().reverse().map(e=>e.clone().setY(ceil)),media?'#26282c':'#f4f3ef',store?'M10':null,store?14:0,null,0,true);

@@ -5511,9 +5511,15 @@ function kitchen26(T,parent,entries,F){
  function support(w,d,h,rad,c){
   for(let i of [-1,1])for(let j of [-1,1])box(i*(w/2-rad*1.12),j*(d/2-rad*1.12),0,rad,rad,h,c,9)
  }
+ // Atlas 5 is matte wood. Only change the slab, in both drawing paths.
+ function diningOak41(v){
+  if(v.room==='든든 직원식당·주방')return '#a1886e'
+  if(v.room==='노을 마당(좌석 서)'||v.room==='해돋이 마당(좌석 동)')return '#ad9273'
+  return cream
+ }
  function desk(v,w,d,H){
   const rt=v.kind==='table_r',isChair=v.kind==='talk',normal=v.kind==='table'
-  let c=normal?cream:'#f1e6d9',h=max(.56,min(H,.81))
+  let c=normal?diningOak41(v):'#f1e6d9',h=max(.56,min(H,.81))
   if(L)shadow(0,0,.002,w+.15,d+.15)
   if(rt){
    oval(0,0,0,w*.56,d*.56,.044,dark);oval(0,0,.035,.077,.077,h-.084,gold,9)
@@ -5857,7 +5863,7 @@ function kitchen26(T,parent,entries,F){
   const h=max(.56,min(H,.81))
   if(w>1.21)for(let i of [-1,1])for(let j of [-1,1])near3(i*(w*.5-.079),j*(d*.5-.079),0,.044,.044,h-.06,iron,9,false)
   else{flat(0,0,.04,w*.48,d*.42,jet);near3(0,0,.04,.076,.076,h-.09,gold,9,false)}
-  near3(0,0,h-.061,w,d,.061,cream,5)
+  near3(0,0,h-.061,w,d,.061,diningOak41(v),5)
  }
  function detail(v){
   let k=v.kind,[w,d]=address(v),H=max(.038,v.h),c=v.col||cream,name=v.label

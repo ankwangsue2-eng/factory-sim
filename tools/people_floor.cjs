@@ -190,7 +190,12 @@ if(N>=8&&N<18&&IMG){GONE=[];for(const q of items)if(q.src==='plan'&&require('./p
 if(!has('nodrawn'))for(const [id,x,z] of GONE){const i=items.findIndex(q=>String(q.id)===id&&r3(q.x)===x&&r3(q.z)===z);if(i>=0)items.splice(i,1)}
 const rows=items.filter(q=>!q.fx&&!ringed(q)).map(q=>[/count|till|cash|desk/.test(q.kind)?'counter':q.goods?'display':'solid',r3(q.x),r3(q.z),r3(q.w),r3(q.d),q.a,q.h,q.room,q.id])
 // 앉는 칸(의자 + 긴 의자 칸)
-const seats0=[]
+const seats0=[],shift41=new Map()
+if(N===14){
+ const line=text.split('const seatDX41=')[1]
+ const dx=line?JSON.parse(line.split(';')[0]):{}
+ chairs.forEach((c,i)=>{if(dx[c.id]&&c.kind==='chair'&&cos(c.a)<-.99)shift41.set(i,[dx[c.id],0])})
+}
 for(const c of chairs)seats0.push({...c,bench:false})
 for(const b of benches){// 휘어진 긴 의자: 곧은 부분에만 앉음(곡선 부분은 물건으로만 막음)
  const o=S.objs.find(v=>v[0]===b.id)?.[1],k=o?.['무릎']
@@ -204,7 +209,16 @@ for(const b of benches){// 휘어진 긴 의자: 곧은 부분에만 앉음(곡�
   const len=c.at(-1),n=max(1,round(len/.62));for(let i=0;i<n;i++){const t=(i+.5)/n*len;let k=1;while(k<m-1&&c[k]<t)k++;const f=(t-c[k-1])/(c[k]-c[k-1]),u=mid[k-1],v=mid[k];let a=atan2(-(v[1]-u[1]),v[0]-u[0]);if(cos(a-b.a)<0)a+=PI
    seats0.push({...b,x:u[0]+f*(v[0]-u[0]),z:u[1]+f*(v[1]-u[1]),a,w:min(.44,len/n),pitch:len/n,bench:true})}
   continue}
- const n=max(1,round(b.w/.62));for(let i=0;i<n;i++){const u=(i+.5)/n*b.w-b.w/2;seats0.push({...b,x:b.x+u*cos(b.a),z:b.z-u*sin(b.a),w:min(.44,b.w/n),pitch:b.w/n,bench:true})}}
+ const n=max(1,round(b.w/.62))
+ for(let i=0;i<n;i++){
+  const u=(i+.5)/n*b.w-b.w/2
+  if(N===8&&n>1){
+   // The outermost centre must stay on the cushion, with 19 cm to the end.
+   const pitch=min((b.w-.38)/(n-1),max(b.w/n,b.kind==='bench3' ? .68 : .60))
+   const delta=(i-(n-1)/2)*pitch-u
+   if(abs(delta)>.0001)shift41.set(seats0.length,[delta*cos(b.a),-delta*sin(b.a)])
+  }
+  seats0.push({...b,x:b.x+u*cos(b.a),z:b.z-u*sin(b.a),w:min(.44,b.w/n),pitch:b.w/n,bench:true})}}
 if(opt('seats'))fs.writeFileSync(opt('seats'),JSON.stringify(seats0))
 // 의자 종류(seats9.js): 0 붙박이·소파·객석(앞에서 돌아 앉음) · 1 빼서 앉는 의자 · 2 등 없는 높은 의자 · 3 바퀴 의자. 옆에 손이 갈 등받이 높이
 const seatKind=c=>c.bench||/^(arm|bed1?|sofa.?|bench.?|seat)$/.test(c.kind)||/소파|라운지|둥근 의자|벤치/.test(c.label||'')?0:c.kind==='stool'||/높은 의자|바 의자/.test(c.label||'')?2:c.w>=.59?3:1
@@ -494,7 +508,35 @@ for(const q of allDoors){if(N>1&&!q.live&&!doors[q.i].gate26)continue;if(q.kind=
 fs.mkdirSync(path.join(ROOT,'lab/people/doors'),{recursive:true});fs.writeFileSync(path.join(ROOT,'lab/people/doors',FL+'.json'),JSON.stringify(allDoors).replace(/\},\{/g,'},\n{')+'\n')
 if(!portals.some(p=>p.out)||!portals.some(p=>p.into))miss.push(['드나드는 곳이 없음',{id:'',x:0,z:0,label:'',room:''}])
 // ───────────────────────── 4. 검사
+// Move both references after sampling the aisle. Re-sampling every patrol and
+// conversation because one chair moved would move unrelated people on the floor.
+for(const [i,[dx,dz]] of shift41){
+ const move=q=>{q[0]=r3(q[0]+dx);q[1]=r3(q[1]+dz)}
+ move(chairRows[i])
+ for(const q of [...rests,...seats])if(q[3]===i)move(q)
+}
 const scenes=upper&&UPPER.places({FL,N,S,wide,items,nav,seats0,rests,seats,look,clearOf,take,P,reach,patrol,walk,counters,doors})
+// 14F: reserve the east side of the rail for the timed kitchen line.
+// Watchers and the hand-off wait west of it. The opening stays clear.
+if(N===14){
+ const c=counters.find(v=>v.id==='28-직원 식당')
+ if(c?.queue.length===3){
+  const [x,z]=c.counter
+  for(const q of look)if(q[4]===c.room&&q[0]>x-1.35&&q[0]<x&&Math.abs(q[1]-z)<3)q[0]=r3(x-1.955)
+  c.queue[0][0]=r3(x-.785)
+  c.queue[1][0]=r3(x-2.055)
+  c.queue[2][0]=r3(x-2.875)
+  for(const q of c.queue)q[1]=r3(z-3.02)
+  c.home[1]=r3(z-3.79)
+  c.pickup[0]=r3(x-1.945)
+  c.pickup[1]=r3(z-1.44)
+  // Keep the two-person stop outside the line leading out to the tables.
+  for(const [a,b] of pairs)if(a[0]>x-3.85&&a[0]<x-3&&a[1]>z&&a[1]<z+4){
+   a[0]=r3(x-2.89)
+   a[2]=atan2(b[0]-a[0],b[1]-a[1]);b[2]=atan2(a[0]-b[0],a[1]-b[1])
+  }
+ }
+}
 const used=new Set([...look.map(l=>l[4]),...counters.map(c=>c.room)]),roomNo=[...used],rn=r=>roomNo.indexOf(r)
 const near6=p=>p[0]>limits[0]-2&&p[0]<limits[2]+2&&p[1]>limits[1]-2&&p[1]<limits[3]+2
 const near=q=>q[1]>limits[0]-2&&q[1]<limits[2]+2&&q[2]>limits[1]-2&&q[2]<limits[3]+2

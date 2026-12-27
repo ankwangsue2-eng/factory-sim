@@ -7,6 +7,13 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
  if (!D || D.h!==59.9 || !D.staff14 || D.__staff14) return;
  Object.defineProperty(D,'__staff14',{value:true});
  const plan=D.staff14;
+ // Same seat offsets are read by people_floor.cjs before exporting the chairs.
+ // The middle chair and the two wheelchair bays do not move.
+ const seatDX41={"36":-0.10,"38":0.10,"44":-0.10,"46":0.10};
+ for(const [i,dx] of Object.entries(seatDX41)){
+  const o=plan.objs[i];
+  if(o?.kind==='chair'&&o.face==='N')o.box=o.box.map((x,j)=>j%2?x:x+dx);
+ }
  // This 14F-only view lets the original loader instantiate the core doors.
  const factory=D.doors.slice(0,plan.coreCount);
  const schedule=D.doors;
