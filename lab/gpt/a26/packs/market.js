@@ -737,6 +737,7 @@ const sectionCull195=(()=>{
   quality.retail19={fixtures:unit21.data.objs.filter(o=>o['상품']).length,goods:unit21.allGoods.length}
   gate11.unit21=unit21
   camera()
+  globalThis.Eye40B?.mount(T,S,'B1',null,unit21)
   await Loader18.stage(S,true)
   await boot.compile(R,treadScene,cam);await boot.compile(R,bg,screen);stamp('warm')
   resize()
@@ -6668,8 +6669,12 @@ function kitchen26(T,parent,entries,F){
   for(let s of [-1,1])box(-w*.117,s*(d*.5-.039),h,w*.677,.039,.029,iron,9)
   box(.11,0,h+.011,.274,.29,.016,navy)
   flat(.11,0,h+.029,.186,.196,'#a4c7c6',-3)
-  box(p,-.08,h,.055,.065,.286,dark);box(p,-.08,h+.284,.334,.053,.214,jet)
-  panel(p,-.051,h+.294,.31,.19,'#ffffff','POS')
+  // 번호 기둥이 합계를 가리지 않도록 받침은 두고 화면만 저울 위로 보낸다.
+  const displayX=globalThis.Eye40B?p-.232:p
+  box(p,-.08,h,.055,.065,.286,dark)
+  if(displayX!==p)box((p+displayX)*.5,-.08,h+.254,p-displayX,.044,.03,dark)
+  box(displayX,-.08,h+.284,.334,.053,.214,jet)
+  panel(displayX,-.051,h+.294,.31,.19,'#ffffff','POS')
   box(p,.158,h,.209,.113,.066,dark)
   const X=w*.393,Y=0
   box(X,Y,h,.037,.035,1.344,iron)
