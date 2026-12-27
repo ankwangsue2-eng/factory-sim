@@ -13,7 +13,7 @@ let J=A.indexOf('--json');const out=J<0?null:A.splice(J,2)[1];const all=A.includ
 const HTML=fs.readFileSync(path.join(__dirname,'../lab/gpt/a26/index.html'),'utf8'),RAW=A.includes('--규칙없이');if(RAW)A.splice(A.indexOf('--규칙없이'),1)
 const RULE=RAW?null:new Function(HTML.slice(HTML.indexOf('const RULE26='),HTML.indexOf('/*끝 RULE26*/'))+';return RULE26')(),NOISE=.00006
 let F14=0;const rankOf=n=>RULE?RULE.rank(n)+(F14&&n==='out'?RULE.OUT14||0:0):0
-const push=(d,c,a,e)=>{if(!RULE)return 0;const r=(c>>16)/255,g=(c>>8&255)/255,b=(c&255)/255
+const push=(d,c,a,e)=>{if(!RULE)return 0;if(/^실내 \d+F · (멀리|가까이|그림)$/.test(d.leaf))return (d.rank??=rankOf(d.leaf))*RULE.STEP*640/2**24/1e0-(/그림$/.test(d.leaf)?0:a*RULE.LAYER/1e3);const r=(c>>16)/255,g=(c>>8&255)/255,b=(c&255)/255
  return (d.rank??=rankOf(d.leaf??d.name.split(' › ').pop()))*RULE.STEP*640/2**24-(d.tie?RULE.paint(r,g,b,/^Mesh/.test(d.mname)?0:a,e):!d.tex?RULE.one(r,g,b):0)/1e3}
 const PEOPLE=/people|사람|손님|직원 몸|herd|walker|crowd/i
 function load(f){const b=fs.readFileSync(f),n=b.readUInt32LE(0),h=JSON.parse(b.subarray(4,4+n).toString()),F=new Float32Array(b.buffer.slice(b.byteOffset+4+n,b.byteOffset+b.length));return {h,F}}
