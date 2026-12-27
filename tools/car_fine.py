@@ -5,7 +5,7 @@ from PIL import Image,ImageDraw,ImageChops
 from playwright.sync_api import sync_playwright
 out,part,parts=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);os.makedirs(out,exist_ok=True);PORT=os.environ.get('PORT','8977');exe=os.environ.get('CHROME_EXE')
 V=[(2.5,.85,30),(2.5,.85,60),(2.5,.85,110),(3.6,1.1,110),(.9,1.2,110),(2.5,.85,180),(2.5,.85,286),(3.6,1.1,286)]
-SHOT="""async([q,on,low])=>{paused=true;finishInertia();armed=false;view=-2;Fine45.on=on;setPose(q);
+SHOT="""async([q,on,low])=>{paused=true;finishInertia();armed=false;view=-2;Fine45.on=on;globalThis.CarFine=on;setPose(q);
  if(low){for(let i=0;i<2;i++){B5.pose(q);B5.render(b5Time)}}else for(let i=0;i<2;i++){dirty=true;draw(0)}
  const c=R.domElement;return await new Promise(r=>c.toBlob(b=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)},'image/png'))}"""
 with sync_playwright() as w:

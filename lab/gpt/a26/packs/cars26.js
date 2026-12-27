@@ -123,8 +123,8 @@ async function loadAll37(){
    let l=memo.get(key);if(!l){l=[];l.tri=0;for(let i=0;i<r.size.length;i++)if(r.mask(i,bit)){l.push(i+r.m0,r.shell[i*2+1]);l.tri+=r.size[i]}memo.set(key,l)}return l}
   // 닫힌 차가 화면에서 1 m = px 점(CSS)일 때 쓸 벌. 겉모양 오차가 기기 점의 반보다 작은 것만, 없으면 null(온 모양)
   const err=fb?.h.err||[0];if(fb){const t=uni.types.value;fb.h.cars.forEach((c,i)=>c.back.forEach((b,l)=>t.image.data.set(b,(i*12+9+l)*4)));t.needsUpdate=true}
-  // 차 전용 스위치: 끄기 &carfine=0 또는 globalThis.CarFine=false
-  const pick=(type,px)=>{let l=globalThis.Fine45&&(globalThis.CarFine??!/[?&]carfine=0/.test(location.search))?Fine45.level(err,px):0;while(l>0&&!fine[type]?.[l-1])l--;return l?fine[type][l-1]:null}
+  // 차 전용 스위치: 몸·유리 얼룩을 다 확인할 때까지 기본 끔(온 모양). 켜 보기 &carfine=1 또는 globalThis.CarFine=true
+  const pick=(type,px)=>{let l=globalThis.Fine45&&(globalThis.CarFine??/[?&]carfine=1/.test(location.search))?Fine45.level(err,px):0;while(l>0&&!fine[type]?.[l-1])l--;return l?fine[type][l-1]:null}
   return {near,tris,fine,err,pick,view:hide&&!/[?&]carhide=0/.test(location.search)?view:()=>null,tex:sheet({out,rows})}
 }
 
