@@ -486,7 +486,7 @@ globalThis.PACKV={
 "service38a3-data.js":"0bf03dcc",
 "service38a3.js":"c68ae921",
 "shared37.js":"297c2325",
-"shops26.js":"784fc696",
+"shops26.js":"f112551a",
 "shopview/f1-boards-0274f40f9bbc.webp":"e5b0160c",
 "shopview/f2-3594006c20fc.webp":"8ece5fc0",
 "shopview/f2-details-353709b819c2.webp":"b6edfdff",
