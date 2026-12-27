@@ -1,2 +1,2 @@
-python3 tools/out_tri.py
-Q="&full35=0" python3 tools/out_tri.py
+python3 tools/tri_names.py out OUT OUT:0.45
+BASE=3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd python3 tools/same_view.py x --pre && DIR=a26pre python3 tools/tri_names.py out OUT OUT:0.45
