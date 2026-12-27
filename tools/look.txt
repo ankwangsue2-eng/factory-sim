@@ -1,2 +1,3 @@
-mkdir -p /tmp/f; FLOAT_URL=http://127.0.0.1:8977 python3 tools/float_dump.py /tmp/f 1F 2F 6F 7F && node tools/float_check.cjs /tmp/f 1F 2F 6F 7F --표 out/뜬물건a.json; true
-mkdir -p /tmp/f; FLOAT_URL=http://127.0.0.1:8977 python3 tools/float_dump.py /tmp/f 3F 4F 5F && node tools/float_check.cjs /tmp/f 3F 4F 5F --표 out/뜬물건b.json; true
+timeout 1350 python3 tools/fine_look.py out B1 2F 3F; true
+timeout 1350 python3 tools/fine_look.py out 4F 6F 7F; true
+timeout 650 python3 tools/fine_look.py out 8F 9F; FLOAT_URL=http://127.0.0.1:8977 timeout 700 python3 tools/floor_walk.py 8F 5F 4F , 9F 3F , 10F 7F , B1 8F B3 , 2F 6F 1F; true
