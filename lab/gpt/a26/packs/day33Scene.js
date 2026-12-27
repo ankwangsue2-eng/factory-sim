@@ -286,6 +286,7 @@ G.Day33Scene=async function(A,hooks){
    else locals(k,m,list,local,G.Service38A3?.collect?.(k,m,list,C))
    G.People40?.round(k,m,list,C)
   }
+  if(!dawn&&k!=='OUT')G.MomBLD?.crew?.(k,m,list,A) // 건물 G8·G9
   if(journey&&!dawn)journey.collect(k,m,list,camera,C)
   if(k==='OUT'&&G.MomBLD?.atFront(m)){
    const doorStaff=G.MomBLD.front(m)
