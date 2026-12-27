@@ -1,7 +1,7 @@
 """기어감·주저앉음·미끄러짐·옆걸음·떠 있음 검사(전 층, 느린 화면). 광수 12/27 "9층 바닥을 기어가는 사람".
 한 명령: python3 tools/body_check.py <나올 폴더> [층,층… 또는 전층] [한 장 초=.3 | 처음~끝 뒤섞임] [초=45] [--from=<a26 주소>]
 게임을 진짜로 열어 층 전체를 보며 한 장 한 장 그리고, 그린 관절(화면에 나가는 바로 그 값)로 그 층의 모두를 셈. 걸리면 그 순간을 가까이서 찍음(걸린 까닭_층_사람.jpg).
-세는 것: 기어감(걷는데 골반·머리가 낮음) · 주저앉음(까닭 없이 골반이 낮음) · 발 남음(발이 다리보다 멂·두 발이 다 몸 밖) · 미끄러짐(몸은 가는데 다리 모양이 그대로) · 옆걸음(두 장 이어서) · 떠 있음/묻힘 · 무릎이 식탁 위 · 짐이 손에서 떨어짐
+세는 것: 기어감(걷는데 골반·머리가 낮음) · 주저앉음(까닭 없이 골반이 낮음) · 발 남음(발이 다리보다 멂·두 발이 다 몸 밖) · 미끄러짐(몸은 가는데 다리 모양이 그대로) · 옆걸음(두 장 이어서) · 떠 있음/묻힘 · 무릎이 식탁 위 · 짐이 손에서 떨어짐 · 까닭 없이 숙임 · 서로 겹침 · 앉은 발이 뜸 · 앉은 허벅지 기욺 · 의자와 몸 방향 다름 · 앉은판 가운데서 벗어남 · 한 자리에 둘
 깃허브: tools/look.txt 에 적고 sh tools/look.sh <이름-번호>. 끝값 0 = 모두 0명"""
 import sys,os,json,time
 from playwright.sync_api import sync_playwright
@@ -15,18 +15,24 @@ SET=r'''([d0,d1])=>{const L=Life20,D=window.Day33,go=L.advance.bind(L),day=D?.ad
  window.S9={go(){const d=step();day?.(d);go(d);return d},paint:()=>new Promise(r=>{dirty=true;requestAnimationFrame(()=>requestAnimationFrame(r))}),last:new Map(),bad:{},who:{},why:{},n:0,walk:0,sit:0,bag:0,frames:0}
 }'''
 RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G=PEOPLE_FLOOR[e.key].ground,{hypot,sin,cos,abs,min,max,atan2,PI}=Math,shots=[]
- const KEYS=['play6','cue29','act7','hands7','hand7','hand8','bag7','tuck6','wave6','target','duty36','errand36','tap7','sale7','wc33','o35','v36','moment17','crate','pose']
- const why=a=>KEYS.filter(k=>k==='pose'?a.pose===14:a[k]).map(k=>k+(a[k]?.name?':'+a[k].name:a[k]?.c?.name?':'+a[k].c.name:'')).join('+')+(a.reach6?.drop>.03?'+숙여집기':'')
+ let live;const KEYS=['play6','cue29','act7','hands7','hand7','hand8','bag7','tuck6','wave6','target','duty36','errand36','tap7','sale7','wc33','o35','v36','moment17','crate','pose']
+ const w0=a=>why(a);const why=a=>KEYS.filter(k=>k==='pose'?a.pose===14:a[k]).map(k=>k+(a[k]?.name?':'+a[k].name:a[k]?.c?.name?':'+a[k].c.name:'')).join('+')+(a.reach6?.drop>.03?'+숙여집기':'')+(live?.get(a)?`+장면${live.get(a).c.rank}(${(live.get(a).c.title||'').slice(0,24)}|${live.get(a).c.clips}${live.get(a).follow?'|상대':''})`:'')
  const top=a=>{let h=0;for(const o of f.src.items){if(!(o[6]>.55&&o[6]<1.2)||abs(o[1]-a.rx)>3||abs(o[2]-a.ry)>3)continue;const k=cos(o[5]||0),t=sin(o[5]||0);for(const u of [.35,.5,.65]){const p=a.rx+sin(a.ra)*u-o[1],q=a.ry+cos(a.ra)*u-o[2];if(abs(k*p-t*q)<o[3]/2&&abs(t*p+k*q)<o[4]/2)h=max(h,o[6])}}return h}
  for(let t=0;t<sec;){t+=S.go();await S.paint();S.frames++
-  const O=CAP9.raw,B=e.batch.matrices,now=new Set()
+  const O=CAP9.raw,B=e.batch.matrices,now=new Set(),seated=[],stand=[];live=window.Moments17?.current?.stage?.live
   for(let i=0;i<O.length;i++){const a=O[i];if(a.id==null)continue;const k=i*288,H=a.stature||1,at=(j,c)=>B[k+j*12+c*4+3],lift=a.lift6||0,base=G+lift,x=at(0,0),z=at(0,2),ank=[5,8].map(j=>[at(j,0)-x,at(j,1)-base,at(j,2)-z]),hip=(at(0,1)-base)/H,head=(at(2,1)-base)/H
    if(!isFinite(hip)){say('값이 깨짐',a,'');continue}
    S.n++;const c=cos(a.ra),n=sin(a.ra),loc=ank.map(v=>[(v[0]*c-v[2]*n)/H,(v[0]*n+v[2]*c)/H]),p=S.last.get(a.id),cur={x,z,loc,ra:a.ra,side:0};S.last.set(a.id,cur);now.add(a.id)
    const mark=(kind,extra)=>say(kind,a,`${a.role} ${a.state} 골반 ${hip.toFixed(2)} 머리 ${head.toFixed(2)} 발 ${ank.map(v=>(hypot(v[0],v[2])/H).toFixed(2))} 발높이 ${ank.map(v=>v[1].toFixed(2))} 까닭[${why(a)}] 자리 ${a.rx.toFixed(1)},${a.ry.toFixed(1)} ${extra||''}`)
    for(const q of a.carry6||[]){const h=q.how==='hand'&&!q.off&&globalThis.Audit38B?.handles?.get(q.id37);if(!h||h.t!==s.clock||a.sit4>.05||a.seat9||a.target||q.f8||a.pose===14||a.draw?.prop===1||a.play6||q.rest38)continue;const o=k+(q.side>0?14:11)*12,L=hypot(B[o+1],B[o+5],B[o+9])||1,g=.088*H/L,d=hypot(h.p[0]-B[o+3]-B[o+1]*g,h.p[1]-B[o+7]-B[o+5]*g,h.p[2]-B[o+11]-B[o+9]*g);S.bag++;if(d>.15)mark('짐이 손에서 떨어짐',d.toFixed(2)+' m')}
    if(a.wheel36||a.bed36||a.stool||a.ride6)continue
-   if(a.sit4>.05||a.seat9){if(a.sit4>.9){S.sit++;const h=top(a);if(h){const y=[4,7,5,8].map(j=>at(j,1)-base);if(max(y[0],y[1])>h+.02||max(y[2],y[3])>h-.12)mark('무릎이 식탁 위','윗면 '+h+' 무릎 '+y.map(v=>v.toFixed(2)))}}continue}
+   if(a.sit4>.05||a.seat9){if(a.sit4>.97&&!(a.seat9&&a.goal)){seated.push([a,x,z]);const C=f.src.chairs[a.chair],hi=a.seatH>.58,rest=hi?(a.seatH-.45)*.35:0,foot=[5,8].map(j=>at(j,1)-base-rest),th=[[3,4],[6,7]].map(([p,q])=>{const d=[0,1,2].map(c=>at(q,c)-at(p,c));return Math.asin(max(-1,min(1,d[1]/(hypot(...d)||1))))*180/PI}),fw=atan2(B[k+2],B[k+10]);let turn=0,side=0,deep=0
+     if(C&&a.chair>=0){const m=s.seats9?.chair?.(f,a.chair)||[0,0,0],cc=cos(C[2]),ss=sin(C[2]),X=C[0]+cc*m[0]+ss*m[1],Z=C[1]-ss*m[0]+cc*m[1],w=C[2]+(m[2]||0);turn=abs(atan2(sin(fw-w),cos(fw-w)))*180/PI;const u=x-X,v=z-Z;side=abs(cos(w)*u-sin(w)*v);deep=sin(w)*u+cos(w)*v}
+     const info=`의자 ${a.chair} 높이 ${(a.seatH||0).toFixed(2)} 발 ${foot.map(v=>v.toFixed(2))} 허벅지 ${th.map(v=>v|0)}도 방향 ${turn|0}도 옆 ${side.toFixed(2)} 앞 ${deep.toFixed(2)}`
+     S.feet??=[];if(S.feet.length<4e5)S.feet.push(min(...foot));const sole=.075*H
+     if(max(...foot)>sole+.05)mark('앉은 발이 뜸',info);if(max(...th)>18||min(...th)<-25&&!hi)mark('앉은 허벅지 기욺',info);if(turn>12)mark('의자와 몸 방향 다름',info);if(side>.12)mark('앉은판 가운데서 벗어남',info)}
+    if(a.sit4>.9){S.sit++;const h=top(a);if(h){const y=[4,7,5,8].map(j=>at(j,1)-base);if(max(y[0],y[1])>h+.02||max(y[2],y[3])>h-.12)mark('무릎이 식탁 위','윗면 '+h+' 무릎 '+y.map(v=>v.toFixed(2)))}}continue}
+   stand.push([a,x,z,at(1,0),at(1,2),at(2,0),at(2,2)]);{const d=[0,1,2].map(c=>at(21,c)-at(0,c)),tilt=Math.acos(max(-1,min(1,d[1]/(hypot(...d)||1))))*180/PI;if(tilt>38&&!w0(a))mark('까닭 없이 숙임',(tilt|0)+'도')}
    const D=p?hypot(x-p.x,z-p.z):0,move=D>.15&&D<2;if(move)S.walk++
    const w=why(a);if(hip<.76||head<.72){if(move)mark('기어감',`한 장에 ${D.toFixed(2)} m`);else if(!w)mark('주저앉음');else S.why[w+' '+a.state]=(S.why[w+' '+a.state]||0)+1}
    const len=ank.map(v=>hypot(v[0],v[2])/H),mid=hypot(ank[0][0]+ank[1][0],ank[0][2]+ank[1][2])/2/H,wide=hypot(ank[0][0]-ank[1][0],ank[0][2]-ank[1][2])/H
@@ -35,6 +41,8 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
    if(move){const same=max(...[0,1].map(j=>hypot(loc[j][0]-p.loc[j][0],loc[j][1]-p.loc[j][1])));if(same<.03&&D>.22&&!a.foot?.ride)mark('미끄러짐',`한 장에 ${D.toFixed(2)} m, 다리 ${same.toFixed(3)}`)
     const off=abs(atan2(sin(atan2(x-p.x,z-p.z)-a.ra),cos(atan2(x-p.x,z-p.z)-a.ra)));cur.side=off>PI/3&&D>.2?p.side+1:0;if(cur.side>=2&&!a.cart7&&!a.pram6)mark('옆걸음',(off*180/PI|0)+'도')}
   }
+  for(let i=0;i<seated.length;i++)for(let j=0;j<i;j++){const [p,x,z]=seated[i],[q,X,Z]=seated[j];if(hypot(x-X,z-Z)<.40)say('한 자리에 둘',p,`${p.state}·${q.state} 의자 ${p.chair}·${q.chair} 사이 ${hypot(x-X,z-Z).toFixed(2)} 상대 ${q.id} 까닭[${why(p)}] 자리 ${p.rx.toFixed(1)},${p.ry.toFixed(1)}`)}
+  for(let i=0;i<stand.length;i++)for(let j=0;j<i;j++){const [p,x,z,cx,cz,hx,hz]=stand[i],[q,X,Z,CX,CZ,HX,HZ]=stand[j];if(abs(x-X)+abs(z-Z)>1.2||p.fam6||q.fam6||p.kid6||q.kid6)continue;const d=min(hypot(x-X,z-Z),hypot(cx-CX,cz-CZ),hypot(hx-CX,hz-CZ),hypot(cx-HX,cz-HZ));if(d<.27)say('서로 겹침',p,`${p.state}·${q.state} 사이 ${d.toFixed(2)} 상대 ${q.id} 까닭[${why(p)}] 상대 까닭[${why(q)}] 자리 ${p.rx.toFixed(1)},${p.ry.toFixed(1)}`)}
   for(const id of S.last.keys())if(!now.has(id))S.last.delete(id)
   if(shots.length){return {t,shots}}
  }
@@ -56,8 +64,8 @@ with sync_playwright() as w:
       for kind,i,x,z,a,s in r['shots']:
         print('  ',F,kind,i,s,flush=True);p.evaluate(VIEW,[x,y+.7,z,a+.9,.55,4.2]);p.wait_for_timeout(500);p.evaluate('()=>S9.paint()');p.screenshot(path=f'{out}/{kind}_{F}_{i}.jpg'.replace(' ','_'),type='jpeg',quality=88)
       if r['shots']:p.evaluate(VIEW,far);p.evaluate('()=>S9.paint()')
-    q=p.evaluate('()=>({n:S9.n,walk:S9.walk,sit:S9.sit,bag:S9.bag,frames:S9.frames,why:S9.why,bad:Object.fromEntries(Object.entries(S9.bad).map(([k,v])=>[k,[v.n,Object.keys(v.who).length]])),on:CAP9.n})');k=sum(v[1] for v in q['bad'].values());tot+=k;err+=er
-    print(f"[{F}] 한 장 {'~'.join(map(str,dt)) if dt[0]!=dt[1] else dt[0]}초 {q['frames']}장 · 한 번에 {q['on']}명 · 잰 수 {q['n']}(걷는 중 {q['walk']}, 앉음 {q['sit']}, 손 짐 {q['bag']}) · "+(' · '.join(f'{a} {v[0]}번({v[1]}명)' for a,v in q['bad'].items())+' → 불합격' if k else '모두 0 → 합격')+f' · {time.time()-T:.0f}초',flush=True)
+    q=p.evaluate('()=>({n:S9.n,walk:S9.walk,sit:S9.sit,bag:S9.bag,frames:S9.frames,why:S9.why,bad:Object.fromEntries(Object.entries(S9.bad).map(([k,v])=>[k,[v.n,Object.keys(v.who).length]])),on:CAP9.n,foot:(S9.feet||[]).sort((a,b)=>a-b)[(S9.feet||[]).length>>1]})');k=sum(v[1] for v in q['bad'].values());tot+=k;err+=er
+    print(f"[{F}] 한 장 {'~'.join(map(str,dt)) if dt[0]!=dt[1] else dt[0]}초 {q['frames']}장 · 한 번에 {q['on']}명 · 잰 수 {q['n']}(걷는 중 {q['walk']}, 앉음 {q['sit']}, 손 짐 {q['bag']}, 앉은 발목 가운데 {q.get('foot') or 0:.3f} m) · "+(' · '.join(f'{a} {v[0]}번({v[1]}명)' for a,v in q['bad'].items())+' → 불합격' if k else '모두 0 → 합격')+f' · {time.time()-T:.0f}초',flush=True)
     if q['why']:print('    정한 동작으로 낮춘 것(세지 않음)',json.dumps(q['why'],ensure_ascii=False)[:600],flush=True)
     if er:print('    화면 오류',er[:3],flush=True)
     b.close()
