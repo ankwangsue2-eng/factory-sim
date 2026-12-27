@@ -128,6 +128,131 @@ function thin(P,I,e){
 }
 // 1~4층은 매대의 테두리와 유리를 첫 거리의 원본 그대로 그린다.
 const eye40L=F=>/^[1-4]F$/.test(F)&&!/[?&]eye40L=0(&|$)/.test(G.location?.search||"")
+// 광수 12/26 곡선 매대 '나'. 기존 매대의 점을 움직이지 않고 유리, 선반, 걸레받이를 한 중심에서 새로 만든다.
+// x는 진열장 가로, v는 손님 쪽이다. 양 끝을 수직으로 재단해 상품 쟁반과 기존 통로를 보존한다.
+const enabled40=!/(?:^|[?&])curve40=0(?:&|$)/.test(G.location?.search||'')
+function section40(w,d,sag){
+ const half=w*.5,R=(half*half+sag*sag)/(2*sag),inner=Math.hypot(R-d,half)
+ const radius=t=>inner+(R-inner)*t
+ const z=(x,t)=>d*.5-R+Math.sqrt(radius(t)**2-x*x)
+ const slope=(x,t)=>Math.asin(x/radius(t))
+ return {half,z,slope,inner,D:R-inner}
+}
+function cabinet40(q){
+ const {w,d,h,style,levels,arc}=q,{half,z,D,slope,inner}=arc
+ const parts=[],by={},edge=.005
+ let tri=0
+ // 단면 사이의 띠는 꼭짓점을 공유한다. 가장 안쪽 호의 현 오차도 2 mm 이내.
+ function strip(mat,L,U,v0,v1,y0,y1,n,side=0){
+  let p=by[mat]
+  if(!p){p=by[mat]={mat,position:[],normal:[],uv:[],index:[]};parts.push(p)}
+  function vertex(x,v,y){
+   const t=slope(x,v),a=side>0?1:-1
+   p.position.push(x,y,z(x,v))
+   p.normal.push(side?sin(t)*a:0,side?0:(v0<v1?1:-1),side?cos(t)*a:0)
+   p.uv.push(x,side?y:z(x,v))
+  }
+  for(let i=0;i<=n;i++){
+   const x=L+(U-L)*i/n,j=p.position.length/3
+   vertex(x,v0,y0);vertex(x,v1,y1)
+   if(i){p.index.push(j-2,j-1,j,j,j-1,j+1);tri+=2}
+  }
+ }
+ function panel(mat,l,r,V,B,Y,T,ends=true){
+  const n=Math.max(1,Math.ceil((r-l)/Math.sqrt(.014*inner*cos(slope(half,0))**3)))
+  if(B>V){strip(mat,l,r,V,B,T,T,n);strip(mat,l,r,B,V,Y,Y,n)}
+  strip(mat,l,r,B,B,Y,T,n,1)
+  if(B===V)return
+  strip(mat,l,r,V,V,T,Y,n,-1)
+  if(ends)for(const x of [l,r]){
+   const p=by[mat],j=p.position.length/3
+   for(const y of [Y,T])for(const v of [V,B]){
+    p.position.push(x,y,z(x,v));p.normal.push(x===l?-1:1,0,0);p.uv.push(z(x,v),y)
+   }
+   p.index.push(j,j+2,j+1,j+1,j+2,j+3);tri+=2
+  }
+ }
+ const band=(m,y,t,x=edge,inset=.002)=>panel(m,-half+x,half-x,inset/D,1-inset/D,y,y+t)
+ const lip=(m,y,t,v=1,x=.008)=>panel(m,-half+x,half-x,v,v,y,y+t)
+ const gallery=style==='folio'
+ const base=levels[0]-(gallery?.021:.041)
+ band('dark',.001,.066,.037,.032)
+ band('metal',.067,.011,.023,.019)
+ band('wood',.078,base-.078,.015,.012)
+ if(base>.19){
+  const N=Math.max(2,Math.round(w/.48))
+  for(let j=0;j<N;j++){
+   const b=(w-.044)/N,l=-half+.022+j*b,r=l+b-.006
+   for(const back of [false]){
+    const v=back?.009/D:1-.009/D
+    panel('paint',l,r,v,v,.095,base-.016)
+    const c=(l+r)/2,a=back?.005/D:1-.005/D
+    panel('metal',c-.053,c+.053,a,a,base-.074,base-.063)
+   }
+  }
+  lip('metal',base-.021,.009,1-.01/D,.014)
+ }
+ if(gallery){
+  panel('wood',-half+.008,half-.008,0,.013/D,base,h)
+  for(const e of [-1,1])panel('wood',e*half-(e>0?.018:0),e*half+(e<0?.018:0),0,1,base,h)
+ }
+ for(const [j,y] of levels.entries()){
+  const thick=j||gallery?.021:.041
+  band(j?'stone':gallery?'wood':'stone',y-thick,thick,gallery?.018:.003,.001)
+  lip('metal',y-thick+.002,.008)
+  if(j)lip('light',y-thick-.006,.006,1-.012/D,.025)
+  if(gallery){
+   panel('wood',-half+.02,half-.02,1-.014/D,1-.002/D,y,y+.031)
+   lip('metal',y+.017,.005,1,.022)
+  }
+ }
+ if(gallery)band('wood',h-.021,.021,.018,.001)
+ if(!gallery){
+  const lo=levels[0]
+  for(const e of [-1,1]){
+   const x=e*(half-.013)
+   for(const v of [.014/D,1-.014/D])panel('metal',x-.008,x+.008,v-.008/D,v+.008/D,lo,h-.012)
+   const l=e<0?-half:half-.004
+   panel('glass',l,l+.004,.018/D,1-.018/D,lo,h-.012)
+  }
+  lip('glass',lo,h-lo-.012,1-.01/D,.014)
+  if(style==='art')lip('glass',lo,h-lo-.012,.01/D,.014)
+  band('glass',h-.012,.011,.013,.013)
+  for(const v of [0,1-.022/D])panel('metal',-half+.004,half-.004,v,v+.022/D,h-.019,h)
+  lip('light',h-.027,.008,1-.019/D,.025)
+ }
+ return {tri,parts}
+}
+
+// id는 원본 집기 번호. 이 표의 매대만 교체한다. 선반 높이는 원래 상품의 바닥 높이와 일치한다.
+function cases40(T,root,F,items,stock,offset=0,owned){
+ if(!enabled40)return
+ const map=new Map(),fx=[],src=new Map()
+ each(items,(i,q)=>src.set(i,q))
+ function add(ids,style,x,y,a,w,d,h,sag,levels,wood,paint,metal='#bd9356',stone='#f6ecd8'){
+  const q={k:'arc40',style,x,y,a,w,d,h,levels,arc:section40(w,d,sag),palette:{wood,paint,metal,stone}}
+  fx.push(q)
+  for(const i of ids)map.set(i,q)
+  return q
+ }
+ if(F==='11F'){
+  for(const [i,r] of src){
+   if(i!==174&&(i<231||i>236))continue
+   const [x,y,X,Y]=r.box,art=i===174
+   const n=[4,3,5,4,3,4][i-231]
+   const tiers=art?[.82]:Array.from({length:n},(_,j)=>.114+j*(r.h-.114)/n)
+   add([i],art?'art':'folio',(x+X)/2+(art?0:.05),(y+Y)/2,art?PI/2:-PI/2,Y-y,art?.8:.26,r.h,art?.105:.048,tiers,'#915f41','#b7845f','#ba9356','#f1e6d2')
+  }
+ }
+ if(!fx.length)return
+ const log=part(T,root,F,fx,undefined,false)
+ for(const mesh of log.made){
+  mesh.position.y=offset
+  mesh.userData.curve40=true
+  if(owned)owned.push(mesh.geometry,mesh.material)
+ }
+ return map
+}
 function body(T,root,F){
  const D=DATA[F];if(!D||!G.Curve26T)return null
  if(+F.slice(0,-1)>7){   // 8층부터: 매장마다 따로(안 보이는 매장은 안 그림)
@@ -138,9 +263,9 @@ function body(T,root,F){
 function part(T,root,F,fx,tol,thinner=true){   // thinner = 옛 층의 멀리용 솎기. 10층부터는 없음(광수 12/26 19:48: 멀리서도 똑같이)
  const mk=()=>({pos:[],nor:[],uv:[],tone:[],idx:[]}),solid=mk(),clear=mk(),log={fx:[],tri:0}
  fx.forEach((q,no)=>{
-  const pal={...base,...PAL[q.s]},c=cos(q.a),s=sin(q.a),R=q.R||0
+  const pal={...base,...PAL[q.s],...q.palette},c=cos(q.a),s=sin(q.a),R=q.R||0
   const o={R,w:q.w,d:q.d,h:q.h,levels:q.k==='discRail'?undefined:q.L?.map(l=>[-l[1]/2,l[1]/2,l[2]]),lv:q.L,tol,...pal,...(q.o||{})}
-  let b;try{b=make(q.k,o)}catch(e){console.error('곡선 가구',F,no,q.k,e.message);return}
+  let b;try{b=q.arc?cabinet40(q):make(q.k,o)}catch(e){console.error('곡선 가구',F,no,q.k,e.message);return}
   // 안쪽 좌표 (X,위,Z) → 도면 → 층 모형 (X,위,-Y)
   const put=(g,p,X,Y,Z)=>g.push(q.x+X*c+Z*s,Y,-(q.y+X*s-Z*c))
   for(const p of b.parts){
@@ -154,7 +279,7 @@ function part(T,root,F,fx,tol,thinner=true){   // thinner = 옛 층의 멀리용
   }
   // 바닥 그늘: 가구 바닥 모양 그대로 + 0.14 m 번짐
   const disc=!R&&/^(disc|podium|ring)/.test(q.k),ring=[],M=disc?28:Math.max(4,Math.ceil(q.w/.5)),z=.021
-  const P=(u,v)=>{if(!R)return [u,v];const d=q.d;if(R>0){const f=u/(R-d),r=R-(v+d/2);return [r*sin(f),R-d/2-r*cos(f)]}const f=u/-R,r=-R+v+d/2;return [r*sin(f),R-d/2+r*cos(f)]}
+  const P=(u,v)=>{if(q.arc){const t=v<0?0:1;return [u,q.arc.z(Math.max(-q.w/2,Math.min(q.w/2,u)),t)+v-(t-.5)*q.d]}if(!R)return [u,v];const d=q.d;if(R>0){const f=u/(R-d),r=R-(v+d/2);return [r*sin(f),R-d/2-r*cos(f)]}const f=u/-R,r=-R+v+d/2;return [r*sin(f),R-d/2+r*cos(f)]}
   const rim=m=>{const o=[];if(disc){for(let i=0;i<M;i++){const t=i/M*2*PI;o.push([(q.w/2+m)*sin(t),(q.w/2+m)*cos(t)])}return o}
    const W=q.w/2+m,L=q.d/2+m;for(let i=0;i<=M;i++)o.push(P(-W+2*W*i/M,L));for(let i=M;i>=0;i--)o.push(P(-W+2*W*i/M,-L));return o}
   if(q.k!=='part'){const A=rim(-.03),B=rim(.14),n=clear.pos.length/3,N=A.length
@@ -179,5 +304,5 @@ function part(T,root,F,fx,tol,thinner=true){   // thinner = 옛 층의 멀리용
  }
  log.made=made;return log
 }
-G.Shops26={data:DATA,eye40L,apply,at,off,body,fac,twin,local,goods,reach}
+G.Shops26={enabled40,cases40,data:DATA,eye40L,apply,at,off,body,fac,twin,local,goods,reach}
 })(typeof window==='undefined'?globalThis:window)
