@@ -1,2 +1,2 @@
-python3 tools/out_tri.py
-Q="&full35=0" python3 tools/out_tri.py
+export BASE=3a9167c4; python3 tools/same_view.py --pre >/dev/null; for f in B1 1F 2F 3F 4F; do python3 tools/tri_names.py out $f; DIR=a26pre python3 tools/tri_names.py out $f; done; python3 tools/load_time.py out B1 1F 2F 3F 4F; DIR=a26pre python3 tools/load_time.py out B1 1F 2F 3F 4F; true
+export BASE=3a9167c4; python3 tools/same_view.py --pre >/dev/null; for f in 5F 6F 7F 8F 9F; do python3 tools/tri_names.py out $f; DIR=a26pre python3 tools/tri_names.py out $f; done; python3 tools/load_time.py out 5F 6F 7F 8F 9F; DIR=a26pre python3 tools/load_time.py out 5F 6F 7F 8F 9F; true
