@@ -167,6 +167,7 @@ function create(spec,opt={}){
   for(const a of j.members){
    let o=a.wc33
    if(!o)continue
+   if(!a.f){a.wc33=null;if(a.party29?.wc33===j){a.party29.waiting=0;delete a.party29.wc33}continue} // 이미 층을 떠난 사람
    const dt=clock-o.begin,angle=a.a
    Object.assign(a,o.snap)
    if(Number.isFinite(a.due))a.due+=dt
@@ -906,6 +907,7 @@ function create(spec,opt={}){
   let dt=t-clock;clock=t
   doorsStep(min(.125,dt));auto()
   for(let j of jobs){
+   if(j.members.some(b=>!b.f)){count('gone');restore(j);continue} // 문 닫을 때 층을 바꾸면 떠난 사람이 줄에 남던 것
    j.dt=min(.125,dt);for(let b of j.members){b.px=b.x;b.py=b.y;b.pa=b.a;b.stamp=stamp;b.prevChair=-1}
    if(j.cross&&!passable(j.cross)){count('doorStopped');set(j.cross,1);continue}
    j.it.next();if(!jobs.has(j))continue

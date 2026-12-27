@@ -138,6 +138,7 @@ function bind(A,options={}){
    if(last===m)return cache
    last=m;cache={};byId.clear()
    for(let p of plans){let q=sample(p,m);if(!q)continue
+    if(q.meta362?.tags)G.MomBLD?.round?.(q) // 건물 G61
     byId.set(q.staffId,q);(cache[q.k]??=[]).push(q)}
    room(cache["1F"]);room(cache["14F"])
    return cache
