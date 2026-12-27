@@ -1,6 +1,2 @@
-<<<<<<< HEAD
 sh tools/vmd_people.sh out 1F:160 8F 9F 10F
 sh tools/vmd_people.sh out 2F 3F 4F 5F 6F 7F
-=======
-python3 tools/cells_look.py out 300:-62:70,282:-40:60 7F; python3 tools/cells_look.py out 300:10:26,282:0:60 4F; python3 tools/cells_look.py out 287:-34.5:9,313:-34.5:9 8F 9F 11F; python3 tools/cells_look.py out 297:-28:8 6F; python3 tools/people_drawn.py out 8F; python3 tools/yard_people_height.py 7F
->>>>>>> origin/kw/gpt41
