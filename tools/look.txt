@@ -1,1 +1,1 @@
-python3 tools/dirty_who.py 1F 7F 14F 5F
+python3 tools/walk_strip.py out 7F
