@@ -3,7 +3,7 @@
    꼭짓점은 그대로, 세모 차례만 ERR(m) 마다 한 벌. 색(줄무늬·배색)·앉은 모양·뼈 무게가 다른 점끼리 합치는 것도 그만큼 어긋난 것으로 침(12/27 빨강·흰 줄무늬가 뭉개져서 새로 구움).
    rows[열쇠][13…] = 벌 번호(-1 = 온 모양, 앞 벌과 같으면 같은 번호), W.levels45 = [0,…ERR]. crowdperf34.js detail45 가 고름. --look = 벌마다 그 벌이 막 켜지는 배율로 앞뒤를 그려 색이 다른 점을 셈.
    옷본을 새로 받으면 다시 돌림. MESHOPT = meshoptimizer 를 npm 으로 받은 폴더 */
-const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),F=path.join(__dirname,'../lab/gpt/a26/packs/wardrobe34-collections.js'),ERR=(process.env.ERR||'.004,.007,.012,.02,.04').split(',').map(Number)
+const fs=require('fs'),path=require('path'),{pathToFileURL}=require('url'),F=path.join(__dirname,'../lab/gpt/a26/packs/wardrobe34-collections.js'),ERR=(process.env.ERR||'.004,.0055,.0075,.012,.02,.04').split(',').map(Number)
 const s=fs.readFileSync(F,'utf8'),i0=s.lastIndexOf('\nconst rows={'),i1=s.indexOf('\nconst parts=[',i0),i2=s.indexOf('\nW.baked42={rows,parts',i1),i3=s.indexOf('}',i2)+1,rows=JSON.parse(s.slice(i0+12,i1)),parts=JSON.parse(s.slice(i1+13,i2)),memo=new Map()
 function dec(id){if(memo.has(id))return memo.get(id);const raw=Buffer.from(parts[id],'base64'),stride=raw[0],mode=raw[1],n=raw.readUInt32LE(2),ref=raw.readUInt16LE(6),t=new Uint8Array(n);let p=8,j=0;const c=v=>{if(v===15){let d;do{d=raw[p++];v+=d}while(d===255)}return v}
  while(p<raw.length){const k=raw[p++],l=c(k>>4);t.set(raw.subarray(p,p+l),j);p+=l;j+=l;if(p===raw.length)break;const d=raw[p++]|raw[p++]<<8,e=j+4+c(k&15);while(j<e){t[j]=t[j-d];j++}}
@@ -36,9 +36,9 @@ function look(P,C,a,b,px){const X=[],Y=[];for(let i=0;i<P.length;i+=3){X.push(P[
   let prev=ix;T0+=ix.length/3;const ids=[]
   ERR.forEach((e,l)=>{let q=prev
    if(OLD){if(r[13+l]>=0)q=u16(r[13+l]);ids.push(r[13+l])}
-   // 색 무게를 올려 가며, 켜지는 배율로 그린 앞뒤 그림이 온 모양과 거의 같을 때(색이 24 넘게 다른 점이 옷의 3.5 % 아래이거나 두 점 이하) 받음. 끝까지 안 되면 앞 벌을 그대로 씀
-   else{let ok=false,least=null;for(const cw of [50,100,200,400,800,1600,3200]){const c=cw*e/Math.sqrt(C.length),w=[...C.flatMap(()=>[c,c,c]),e*1.5,e*1.5,e*1.5,1,1,1,...js.map(()=>.15),e*3],t=Uint16Array.from(S.simplifyWithAttributes(Uint32Array.from(ix),pos,3,A,K,w,null,0,e,['ErrorAbsolute','Permissive','Prune'])[0]);if(t.length>=prev.length*.93)break
-     const b=C.slice(0,2).map(c=>look(P,c,ix,t,.25/e));if(b.every(v=>v[0]<LIM||v[2]<3&&v[1]<60)){q=t;ok=true;break}}
+   // 색 무게와 허락하는 오차(e 의 1~0.35 배)를 바꿔 가며 줄인 것 가운데, 켜지는 배율로 그린 앞뒤 그림이 온 모양과 거의 같을 때(색이 24 넘게 다른 점이 옷의 3.5 % 아래이거나 두 점 이하) 가장 적은 것을 받음. 끝까지 안 되면 앞 벌을 그대로 씀
+   else{const got=[];for(const part of [1,.7,.5,.35]){for(const cw of [50,100,200,400,800,1600]){const c=cw*e/Math.sqrt(C.length),w=[...C.flatMap(()=>[c,c,c]),e*1.5,e*1.5,e*1.5,1,1,1,...js.map(()=>.15),e*3],t=Uint16Array.from(S.simplifyWithAttributes(Uint32Array.from(ix),pos,3,A,K,w,null,0,e*part,['ErrorAbsolute','Permissive','Prune'])[0]);if(t.length<prev.length*.93)got.push(t)}}
+    let ok=false;got.sort((a,b)=>a.length-b.length);for(const t of got)if(C.slice(0,2).every(c=>{const v=look(P,c,ix,t,.25/e);return v[0]<LIM||v[2]<3&&v[1]<60})){q=t;ok=true;break}
     tally[l][ok?0:1]++;if(!ok)fail[l].push(L[0].slice(0,14))
     if(q===prev)ids.push(l?ids[l-1]:-1);else{const key=Buffer.from(q.buffer).toString('latin1');if(!have.has(key)){have.set(key,news.length);news.push(q)}ids.push(have.get(key))}}
    prev=q;T[l]+=q.length/3
