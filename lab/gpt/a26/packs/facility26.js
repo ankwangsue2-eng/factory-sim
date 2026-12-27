@@ -148,6 +148,7 @@ function atlas(T){
   }else word(s,49,fg,mode==='led'?47:34)
   c.restore();return slots.get(name)
  }
+ tile.mapRoom40=()=>slots.size<=36
  return {tex,tile}
 }
 function install(b,T){
@@ -776,19 +777,19 @@ function install(b,T){
   }
   // Reuse just the wordmark on the upper half of the POS tile.
   const [u,v,du,dv]=set.tile(brand+'|boutique40|'+col,1.68)
-  const X=w*.4,Y=b+.0015,Z=z+H*.39,A=Z+w*.194
+  const X=w*.4,Y=b+.0015,Z=z+H*(F===1?.67:.39),A=Z+w*.194
   face([[x-X,Y,Z],[x+X,Y,Z],[x+X,Y,A],[x-X,Y,A]],white,print,[u,v+dv*.102,du,dv*.438])
  }
  function addPOS(w,d,h,mode){
   if(eye&&F===1&&!mode){
    const q=unit.objects.get(seq-F*13)?.v
    if(q?.kind==='count'&&/^계산대/.test(q.label)){
-    // The existing POS face is 23 mm forward of the centre of its post.
+    // The original stand reaches 25 mm. Keep the display face just ahead of it.
     const name=q.room.startsWith('팝업존')?'AN’S POP-UP':q.room.split('(')[0],tone=/잡화|가방/.test(q.room)?'45342b':/팝업/.test(q.room)?'273e43':'643f45'
     const faceW=min(.37,w*.34)
-    label(-w*.17,.0245,h+.157,faceW,.21,name+'|boutique40|'+tone)
+    label(-w*.17,.0258,h+.157,faceW,.21,name+'|boutique40|'+tone)
     const small=w<.98
-    bag40(small?.199:w*.294,-.187,h,small?.209:.269,.127,small?.223:.284,tone,'efdab0',name)
+    bag40(small?.199:w*.294,-.187,h+.001,small?.209:.269,.127,small?.223:.284,tone,'efdab0',name)
     if(small)printer(-.067,-.19,h+.001)
    }
   }
@@ -1103,38 +1104,96 @@ function install(b,T){
  }
  // 기존 계산대와 수납장만 사용한다. 상품이 올라가는 매대와 통로는 건드리지 않는다.
  const unit40=eye&&F>1?window.sectionFloors12?.[F-1]?.['unit'+F]:null
- const marks40=new Map(),more40=[]
+ const marks40=new Map(),more40=[],shops40=new Map(),guides40=[]
  if(unit40){
   const local={'4F-02':'AN’S BEAUTY','4F-19':'AN’S STUDIO','4F-30':'AN’S DENIM','4F-35':'AN’S BASIC'}
   const tones=['244749','513540','394760','604333','4f5336','343136','304967','613448','403442']
   const styles=new Map()
   for(const [i,q] of unit40.items){
+   if(q.kind==='sign'&&q.label?.startsWith('층 안내판')&&unit.bounds[i]){
+    const [x,y,a,w,d,h,z]=unit.bounds[i]
+    guides40.push([i,'guide40',x,y,sin(a),-cos(a),w,d,z||0,x<40?0:1,0])
+   }
    const tags=unit.tags40?.get(i)
    if(tags){
     const [x,y,a,w,d,h,z]=unit.bounds[i]
-    more40.push([i,'ticket40',x,y,sin(a),-cos(a),w,d,z||0,tags,0])
+    const spec=F<4&&q.label?.includes('유리')?{...tags,glass:true}:tags
+    more40.push([i,'ticket40',x,y,sin(a),-cos(a),w,d,z||0,spec,0])
    }
    if(q.kind!=='counter'&&!unit.wrap40?.has(i))continue
    const brand=local[q.room]||unit40.rooms[q.room]?.name?.split(' (')[0]||'AN’S'
    if(!styles.has(brand))styles.set(brand,tones[(styles.size+F*3)%tones.length])
    marks40.set(i,[brand,styles.get(brand)])
+   if(q.kind==='counter')shops40.set(q.room,[brand,unit40.rooms[q.room].rings])
    const levels=unit.wrap40?.get(i)
    if(levels){
     const [x,y,a,w,d,h,z]=unit.bounds[i]
     more40.push([i,'wrap40',x,y,sin(a),-cos(a),w,d,z||0,levels,0])
    }
   }
+  if(shops40.size)more40.push(...guides40)
+ }
+ // 승강기 홀 안내판의 비어 있던 하단. 매장 외곽과 현 위치는 현재 층 도면에서 읽는다.
+ // 위쪽 여섯 줄은 기존 표식용이다. 마지막에 그리는 두 장은 그림판 아래쪽만 쓴다.
+ function guide40(w,d,z,side){
+  const c=set.tex.image.getContext('2d'),u=6+512*side,v=634
+  const X=x=>133+(x-40)*2.86,Y=y=>205-(y-33)*2.86
+  function text40(t,x,y,sz,width,color,align='center'){
+   c.fillStyle=color;c.textAlign=align;c.font='bold '+sz+'px Pretendard,sans-serif';c.fillText(t,x,y,width)
+  }
+  function mark(x,y,r,color){c.beginPath();c.arc(x,y,r,0,tau);c.fillStyle=color;c.fill()}
+  const dark=['#284859','#64384c','#2c4b44'][F-2],paper='#faf7ee',pin='#b73924'
+  c.save();c.translate(u,v);c.textBaseline='middle'
+  c.fillStyle=paper;c.fillRect(-3,-3,506,384)
+  c.fillStyle=dark;c.fillRect(0,0,500,50)
+  text40('매장 위치',15,26,26,174,paper,'left')
+  text40(side?'동쪽 승강기':'서쪽 승강기',484,26,21,205,paper,'right')
+  c.fillStyle='#e2daca';c.fillRect(265,62,2,304)
+  let j=0
+  for(const [name,rings] of shops40.values()){
+   let l=Infinity,r=-Infinity,b=Infinity,t=-Infinity
+   c.beginPath()
+   for(const shape of rings)for(const ring of shape){
+    for(let i=0;i<ring.length;i++){
+     const [x,y]=ring[i]
+     l=min(l,x);r=max(r,x);b=min(b,y);t=max(t,y)
+     if(i)c.lineTo(X(x),Y(y));else c.moveTo(X(x),Y(y))
+    }
+    c.closePath()
+   }
+   c.fillStyle=j%2?'#e5cfaf':'#d7ded5';c.fill('evenodd');c.lineWidth=1.2;c.strokeStyle='#988568';c.stroke()
+   const x=X((l+r)/2),y=Y((b+t)/2),row=72+31.4*j,no=String(++j)
+   mark(x,y,12,dark);text40(no,x,y+1,17,21,paper)
+   text40(no,290,row,18,25,dark)
+   text40(name+(j===10?' 서쪽':''),312,row,19,178,'#1c292a','left')
+  }
+  mark(X(x0),Y(y0),11,'#ffffff');mark(X(x0),Y(y0),8,pin)
+  mark(73,354,8,pin);text40('현 위치',140,354,20,110,pin)
+  c.restore()
+  const a=w*.47,y=d*.5+.0055,h=z+.078
+  face([[-a,y,h],[a,y,h],[a,y,h+.854],[-a,y,h+.854]],white,print,[u/1024,v/1024,500/1024,378/1024])
  }
  // 층별 가격대는 retail-fashion의 price24와 같다. 매대와 칸 번호로 정한 게임용 표시가.
  function ticket40(w,d,z,spec){
   const span={2:[89,590],3:[19,89],4:[29,159]}[F],byHeight=new Map()
+  const price=k=>'₩'+(Math.round(span[0]+(span[1]-span[0])*(k%16)/15)*(F===4?1000:10000)).toLocaleString('en-US')+'|tag40'
+  if(F===4){
+   spec.tags.forEach(([x,h,lip],j)=>label(x,d/2-lip+.0018,z+h-.016,.086,.019,price(seq*7+j*3)))
+   return
+  }
   for(const [x,h] of spec.tags){
    if(!byHeight.has(h))byHeight.set(h,[])
    if(!byHeight.get(h).includes(x))byHeight.get(h).push(x)
   }
   for(const [h,X] of byHeight){
    // 같은 높이에 칸이 나뉜 경우 가장 가까운 앞턱에 한 번씩만 넣는다.
-   const parts=spec.levels.filter(e=>e[2]===h).map(([l,r])=>({l:l-w/2,r:r-w/2,at:[]}))
+   // 유리문 가운데 9 mm 세로대의 양옆은 비워 비스듬히 봐도 숫자를 가리지 않게 한다.
+   const parts=[]
+   for(const [a,b,H] of spec.levels)if(H===h){
+    const l=a-w/2,r=b-w/2
+    if(spec.glass&&l<-.014&&r>.014)parts.push({l,r:-.014,at:[]},{l:.014,r,at:[]})
+    else parts.push({l,r,at:[]})
+   }
    if(!parts.length)continue
    for(const x of X.sort((a,b)=>a-b)){
     const gap=p=>max(0,p.l-x,x-p.r)
@@ -1149,9 +1208,7 @@ function install(b,T){
      const u=max(end,min(at[j],r-.002-dx/2-step*(at.length-1-j)))
      end=u+step
      const k=(seq*7+j*3+Math.round(h*100)+Math.round((l+w/2)*100))%16
-     const value=Math.round(span[0]+(span[1]-span[0])*k/15)*(F===4?1000:10000)
-     const str='₩'+value.toLocaleString('en-US')+'|tag40'
-     label(u,d/2+(F===4?.001:.0028),z+h-(F===4?.0325:.024),dx,.023,str)
+     label(u,d/2+.0028,z+h-.024,dx,.023,price(k))
     }
    }
   }
@@ -1185,6 +1242,11 @@ function install(b,T){
    const [name,tone]=mark
    label(-.14,.0325,h+.141,.31,.178,name+'|boutique40|'+tone)
    const x=w<1.6?-.033:.122,y=w<1.6?.206:.137
+   // 3층 가구의 깊이 보정으로 키가 가려지지 않게 본체와 키를 같은 재질로 그린다.
+   if(F===3){
+    box(x,y,h,.132,.165,.063,'333a3b',0,.007)
+    top(x,y-.029,h+.0635,.108,.071,'83b5ac')
+   }
    for(let j=0;j<3;j++)for(let i=0;i<4;i++)
     top(x+(i-1.5)*.026,y+.023+.019*j,h+.064,.02,.013,i<3?'c7d1d0':j===0?'b55140':j===1?'deb55e':'6caa8e')
    // 전면의 얇은 명판은 낮은 상판과 왼쪽 세로 홈 사이에만 둔다.
@@ -1716,7 +1778,7 @@ function install(b,T){
    if(mode===2)for(let i=0;i<6;i++)pram((i-2.5)*.598,0,.55,.898,i===5,finish[(i+3)%12])
    else pram(0,0,w,d,mode,mode?navy:accent)
   },
-  pantry,deskTools,tillKit,wrap40,ticket40,fitKit,vip,sewing,makeup,basket,runner,rangeKit,safeKit,restTop,nursing,diaper,toys,terrace,demoKit,consult,
+  pantry,deskTools,tillKit,wrap40,ticket40,guide40,fitKit,vip,sewing,makeup,basket,runner,rangeKit,safeKit,restTop,nursing,diaper,toys,terrace,demoKit,consult,
 
  }
  const replaced=[],boxes=[],blocked=new Map()
@@ -1729,7 +1791,7 @@ function install(b,T){
   let start=arr.map(a=>a.ix.length)
   if(F>=2&&n<8000&&unit.bounds[n]==null)continue
   // 상품이나 상차림이 이미 놓인 상판(그 층이 busy26으로 알려 줌)에는 소품을 겹쳐 놓지 않는다.
-  if(unit.busy26?.has(n))continue
+  if(unit.busy26?.has(n)||kind==='guide40'&&!set.tile.mapRoom40())continue
   if(F===0&&kind==='addPOS'&&host.v?.kind==='count'&&host.v.lane)laneTools(w,d,h)
   else make[kind](w,d,h,mode)
   if(!isFinite(lo[0]+lo[1]+lo[2]+hi[0]+hi[1]+hi[2]))throw Error('Equipment #'+n)
@@ -1793,16 +1855,12 @@ function install(b,T){
   for(let i=0;i<unit.draw.length;i++){
    const draw=unit.draw[i]
    let previous,filter
-   // 층마다 부르는 차례가 다름: (배율,보임,…) 또는 4·5·6층 (보임,아래면). '보임'은 자리가 아니라 함수인 것으로 찾음.
-   // 자리로 찾던 때에는 4·5·6층에서 옛 몸통이 안 숨어 새 기구와 같은 높이로 겹쳐 번쩍였음(놀이탁자, 광수 12/27)
-   const wrap=(...args)=>{
-    const at=args.findIndex(v=>typeof v==='function'),show=args[at]
-    if(at<0)return draw(...args)
+   const wrap=(span,show,...rest)=>{
     if(previous!==show){
      previous=show
      filter=r=>blocked.get(r.row)!==r.kind||r.kind===undefined?show(r):false
     }
-    args[at]=filter;return draw(...args)
+    return draw(span,filter,...rest)
    }
    delegates.push([i,draw,wrap]);unit.draw[i]=wrap
   }
