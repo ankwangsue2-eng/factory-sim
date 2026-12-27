@@ -39,10 +39,10 @@ function light(j){
  if(!K||j<0||j>2)return
  lastDay=j
  const {sun,ambient,fillD,keyD,R}=K,i=s34.value,r=PI/180
- let h=[[58,75,47,29][i],[12,15,9,6][i],[38,45,48,53][i]][j],a=[[48,60,38,30][i],[-86,-102,-79,-60][i],[144,122,130,154][i]][j]
+ let h=[[58,62,56,52][i],[12,15,9,6][i],[38,45,48,53][i]][j],a=[[48,60,38,30][i],[-86,-102,-79,-60][i],[144,122,130,154][i]][j]
  if(minutes!=null&&j<2){
   const sr=(G.Season40?.rise||[381,318,411,465])[i],ss=(G.Season40?.set||[1135,1197,1085,1035])[i],q=clamp((minutes-sr)/(ss-sr))
-  h=max(1,[58,75,47,29][i]*sin(PI*q));a=(1-2*q)*[94,114,82,60][i]
+  h=max(1,(j?[58,75,47,29]:[58,62,56,52])[i]*min(1,sin(PI*q)*(j?1:1.6)));a=(1-2*q)*[94,114,82,60][i]
  }
  d34.value.set(sin(a*r)*cos(h*r),sin(h*r),cos(a*r)*cos(h*r))
  sun.position.copy(d34.value).multiplyScalar(264).add(sun.target.position)
@@ -51,8 +51,15 @@ function light(j){
  ambient.color.copy(col([[0xe1edff,0xc7dcff,0xd6e7ff,0xdceaff],[0xe3d7ff,0xc6cffe,0xffddcc,0xc7d6ff],[0xb3c7ff,0x91abef,0xb1bfff,0xc0d6ff]][j][i]))
  ambient.groundColor.copy(col([0x9a99aa,0x978d93,0x606080][j]))
  ambient.intensity=[[.58,.54,.57,.69],[.52,.53,.55,.63],[.24,.24,.235,.31]][j][i]
+ // 낮(j=0) 빛은 34판 값을 바탕으로(광수 12/27 "바깥벽이 회색"): 겨울 해가 29도로 낮고 파란 데다 흐린 날엔 1/3 로 줄어, 베이지 돌벽·보도·층 안이 다 회색으로 죽었음.
+ // 계절 맛은 색 1/4 만 남기고, 해 높이는 52도 위(해 뜨고 질 무렵에만 낮아짐), 세기는 34판(1.03 · 0.56). 저녁·밤은 그대로.
+ if(!j){
+  sun.color.lerp(col(0xfff5e8),.75);sun.intensity=[1.03,1.07,1.04,1.03][i]
+  ambient.color.lerp(col(0xdce8ff),.75);ambient.intensity=.56
+ }
  const grey=G.Season40?.overcast.value||0
- if(grey){sun.intensity*=1-.67*grey;sun.color.lerp(col(0xbfcce3),grey*.63);ambient.intensity*=1+.24*grey;ambient.color.lerp(col(0xc0cddd),grey*.52)}
+ if(grey&&!j){sun.intensity*=1-.16*grey;sun.color.lerp(col(0xe9ecef),grey*.3);ambient.intensity*=1+.16*grey}
+ else if(grey){sun.intensity*=1-.67*grey;sun.color.lerp(col(0xbfcce3),grey*.63);ambient.intensity*=1+.24*grey;ambient.color.lerp(col(0xc0cddd),grey*.52)}
  fillD.copy(ambient);keyD.color.copy(sun.color);keyD.intensity=sun.intensity;keyD.position.copy(d34.value).multiplyScalar(264)
  K.roadLight?.();R.shadowMap.needsUpdate=true
 }
