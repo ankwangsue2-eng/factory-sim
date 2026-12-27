@@ -130,6 +130,139 @@ if(G.MomBLD){
   return {cover,motif,light:1-.66*(smooth((m-1460)/4)+1-smooth((m-500)/4))+.84*cover}
  }
  B.display=()=>G.Day33?B.windowAt(G.Day33.now,G.Day33.minute):null
+
+ // G8 아침 조회 · G9 에스컬레이터 켜기 · G61 순찰하다 마네킹에 깜짝.
+ // 사람과 자리는 시간표(Night36) 그대로, 걷는 길은 층 사람 길(Audit38.crewPath)로만 냄. 1분 = 4 m(걸음 1.2 m/s, '보통' 빠르기).
+ // 정한 시각 밖에서는 첫 줄에서 바로 끝남. 안 연 층은 길 자료가 없어 원래 시간표대로 둠.
+ const ways=new Map(),teams=new Map(),PACE=4
+ const navOf=k=>G.People6?.live?.sim?.frames?.[k]?.nav
+ function way(id,k,a,b){
+  let p=ways.get(id)
+  if(p===undefined){
+   const pts=navOf(k)&&G.Audit38?.crewPath?.(k,a,b)
+   if(pts==null)return null
+   p=pts?{pts,L:pts.reduce((n,q,i)=>i?n+Math.hypot(q[0]-pts[i-1][0],q[1]-pts[i-1][1]):0,0)}:false
+   ways.set(id,p)
+  }
+  return p||null
+ }
+ function along(w,d){
+  const P=w.pts;d=Math.max(0,Math.min(w.L,d))
+  for(let i=1;i<P.length;i++){
+   const [x,z]=P[i-1],[X,Z]=P[i],l=Math.hypot(X-x,Z-z)
+   if(d<=l&&l>1e-6||i===P.length-1){const u=l?Math.min(1,d/l):1;return [x+(X-x)*u,z+(Z-z)*u,Math.atan2(X-x,Z-z)]}
+   d-=l
+  }
+ }
+ const turn=(a,b,u)=>a+Math.atan2(Math.sin(b-a),Math.cos(b-a))*smooth(u)
+ // 가서(길 w) → at 부터 till 까지 머묾 → 돌아옴. 도는 데 0.35분(약 1초).
+ function trip(w,yaw,m,at,till,v=PACE){
+  const go=w.L/v
+  if(m<at){const q=along(w,w.L-(at-m)*v);return {x:q[0],z:q[1],yaw:q[2],walk:m>at-go,home:m<=at-go,d:Math.max(0,w.L-(at-m)*v)}}
+  if(m<till){const q=along(w,w.L);return {x:q[0],z:q[1],yaw:turn(turn(q[2],yaw,(m-at)/.35),q[2]+PI,(m-till+.35)/.35),walk:false,u:(m-at)/(till-at)}}
+  const q=along(w,w.L-(m-till)*v);return {x:q[0],z:q[1],yaw:q[2]+PI,walk:m<till+go,home:m>=till+go,d:(m-till)*v}
+ }
+ const PI=Math.PI
+ const FREE=new Set(['근무','진열','가격','시식']) // 하던 진열·가격표 일을 두고 모였다가 제자리로 돌아감
+ function team(k,N,n){
+  let T=teams.get(k);if(T!==undefined)return T
+  T=null;teams.set(k,null)
+  const post=(N.frame(567)[k]||[]).filter(q=>FREE.has(q.c)&&!q.owned&&!q.walk&&q.body!=='security')
+  const end=new Map((N.frame(599)[k]||[]).map(q=>[q.id,q]))
+  const L=post.filter(q=>{const e=end.get(q.id);return e&&FREE.has(e.c)&&Math.hypot(e.x-q.x,e.z-q.z)<.05})
+  // 둥글게 설 빈 자리: 서는 자리와 가운데가 다 비고 막힌 것이 없는 곳 가운데, 모일 사람(가까운 넷)의 걸음이 가장 적은 곳
+  const ring=(x,z,c)=>{const o=[];for(let j=0;j<c;j++){const t=2*PI*j/c,p=[x+1.05*Math.sin(t),z+1.05*Math.cos(t),t+PI];if(!n.free(p[0],p[1],.33,-1)||!n.line(x,z,p[0],p[1],.25,-1))return null;o.push(p)}return o}
+  let best=null
+  if(L.length>=3)for(let i=0;i<n.N;i+=5){
+   const x=n.X[i],z=n.Y[i],near=L.map(q=>[Math.hypot(q.x-x,q.z-z),q]).sort((a,b)=>a[0]-b[0]).slice(0,5)
+   const cost=near[0][0]+near[1][0]+near[2][0]*1.5
+   if(best&&cost>=best.cost||!n.free(x,z,.6,-1)||!ring(x,z,3)||!ring(x,z,4))continue
+   if(post.some(q=>Math.hypot(q.x-x,q.z-z)<1.75))continue
+   best={cost,x,z,near:near.map(v=>v[1])}
+  }
+  if(!best)return null
+  // 13분(52 m) 안에 걸어올 수 있는 사람만
+  const come=best.near.filter(q=>{const w=way('조회전'+k+q.id,k,[q.x,q.z],[best.x,best.z]);return w&&w.L<52}).slice(0,5)
+  const left=come.length>=3&&(ring(best.x,best.z,come.length)||come.pop()&&ring(best.x,best.z,come.length)),mates=[]
+  if(left)for(const q of come){
+   left.sort((a,b)=>Math.hypot(a[0]-q.x,a[1]-q.z)-Math.hypot(b[0]-q.x,b[1]-q.z))
+   const p=left.shift(),w=p&&way('조회'+k+q.id,k,[q.x,q.z],p)
+   if(w)mates.push([q.id,w,p[2],mates.length])
+  }
+  if(mates.length>=3)T={x:best.x,z:best.z,n:mates.length,by:new Map(mates.map(v=>[v[0],v]))}
+  teams.set(k,T);return T
+ }
+ // 층 보기의 시간표 사람 목록을 다듬음
+ B.crew=(k,m,list,A)=>{
+  if(m>=567&&m<600){
+   const N=A.night36,n=N&&k!=='14F'&&k!=='15F'&&navOf(k)
+   const T=n&&team(k,N,n)
+   if(T)for(const q of list){
+    const v=T.by.get(q.staffId?q.id:-1)
+    if(!v||!FREE.has(q.c))continue
+    const p=trip(v[1],v[2],m,582,590.4)
+    if(p.home)continue
+    q.c='근무';q.night36=null
+    q.x=p.x;q.z=p.z;q.yaw=p.yaw;q.walk=p.walk;if(p.walk){q.path362=p.d;q.speed362=1.2}
+    if(p.u!=null){
+     const f=.33*smooth((p.u-.70)/.05)*smooth((.95-p.u)/.05) // 손 모을 때 한 발 안으로
+     q.x+=f*Math.sin(v[2]);q.z+=f*Math.cos(v[2]);q.sceneBLD='meet';q.uBLD=p.u;q.mateBLD=v[3]
+     q.salute38=2.1*(wave(p.u-.42,.06)+wave(p.u-.55,.06));if(p.u>.40&&p.u<.68)q.act='farewell' // 두 번 허리 굽혀 인사(약 30도)
+    }
+   }
+  }
+  if(m>=608&&m<632){
+   const e=A.night36?.F[k]?.esc,ev=A.data.floors[k]?.ev,E=A.data.floors[k]?.esc
+   if(!e||!ev?.length||!E?.length||!navOf(k))return
+   // 여는 줄(벨벳 줄)이 아직 걸려 있으므로 줄 바깥 0.75 m 에 섬. 에스컬레이터 쪽을 봄
+   const g=E.reduce((a,b)=>Math.hypot(b[0]-e[0],b[1]-e[1])<Math.hypot(a[0]-e[0],a[1]-e[1])?b:a),out=g[2]?1:-1
+   const side=Math.sign(e[0]-g[0])||1,x=[.3,-.3,.55,-.55,0].find(d=>navOf(k).free(g[0]+d*side,g[1]+out*.75,.25,-1))
+   if(x==null)return
+   const p=[g[0]+x*side,g[1]+out*.75,out>0?PI:0]
+   const from=ev.reduce((a,b)=>Math.hypot(b[0]-p[0],b[1]-p[1])<Math.hypot(a[0]-p[0],a[1]-p[1])?b:a)
+   const w=way('켜기'+k,k,[from[0],from[1]],p);if(!w)return
+   const q=trip(w,p[2],m,618.4,623.6)
+   if(!q.home)list.push({id:927200+parseInt(k),staff:true,body:'tech',act:'work',x:q.x,z:q.z,yaw:q.yaw,walk:q.walk,move362:true,path362:q.d,speed362:1.2,sceneBLD:q.u==null?null:'esc',uBLD:q.u,poleBLD:p})
+  }
+ }
+ // G43 저녁(17:00~19:30) 손님 물결. 위층은 볼일이 끝난 손님이 2초에 한 명꼴로 더 나서고 내려가는 에스컬레이터를 먼저 고름,
+ // 지하 1층은 내려오는 에스컬레이터로 들어옴. 길·줄·탈 자리는 원래 규칙(todo·load·port)이 그대로 함.
+ let flowAt=-1,flowOn=false,portBLD=null
+ B.flow=m=>{
+  const S=G.People6?.live?.sim,k=G.People6?.live?.key,on=m>=1020&&m<1170
+  if(!S||!on&&!flowOn)return
+  if(on&&!portBLD&&G.Audit38?.port){
+   const old=portBLD=G.Audit38.port
+   G.Audit38.port=(a,list,f)=>{
+    const d=flowOn&&f.key==='B1'&&a.id%3?list.filter(q=>q.type==='escalator'&&/\.U$/.test(q.id)):[]
+    return old(a,d.length?d:list,f)
+   }
+  }
+  if(on===flowOn&&S.clock-flowAt>=0&&S.clock-flowAt<2)return
+  flowOn=on;flowAt=S.clock
+  for(const f of Object.values(S.frames))if(!/^B/.test(f.key))for(const q of f.moves||[]){
+   if(q.type!=='escalator'||!q.out||!/\.D$/.test(q.id))continue
+   const d=on?-2:0;q.load=(q.load||0)+d-(q.flowBLD||0);q.flowBLD=d
+  }
+  const f=S.frames[k]
+  if(!on||!f||!/^([2-9]|10)F$/.test(k)||f.p.upper?.staffOnly)return
+  for(const a of S.active){
+   if(a.f!==f||a.role!=='guest'||a.state!=='stroll'||!a.goal||!(a.todo>0)||(a.id+Math.floor(S.clock/2))%7)continue
+   if(a.s||a.fam6||a.pram6||a.group29||a.party||a.pair||a.party29||a.master||a.ride6||a.wc33||a.wheel6||a.wheel36||a.seat9||a.chair>=0||a.tray||a.cart7||a.basket7||a.hand7||a.sale7||a.owned38||a.moment17||a.errand36)continue
+   a.todo=0;break
+  }
+ }
+ // G61. 4층 자정 순찰 한 번(24:03~24:37)은 에스컬레이터 앞을 도는 대신 동쪽 마네킹까지 갔다 옴(편도 69 m, 1.4 m/s).
+ // 시간표 자료(walk362)의 그 구간 안에서 떠나고 돌아오므로 앞뒤 순찰·승강기 시각은 그대로. 손전등 불빛도 이 자리를 따라감
+ B.round=q=>{
+  const F=G.Night36Data?.[q.k],now=q.phase36,s0=now-q.age362/60,s1=now+q.remaining362/60
+  if(!F?.model||s0<1400||s1>1550||!navOf(q.k))return
+  const w=way('순찰'+q.k,q.k,F.patrol[0],F.model),v=w&&2*w.L/(s1-s0-4.7)
+  if(!w||v>4.9)return
+  const p=trip(w,F.model[2],now,s0+w.L/v+.05,s1-w.L/v-.05,v)
+  q.x=p.x;q.z=p.z;q.yaw=p.yaw;q.walk=p.walk;q.c='순찰';q.tag=null;q.speed362=p.walk?1.4:0;if(p.walk)q.path362=p.d
+  if(p.u!=null){q.sceneBLD='scare';q.uBLD=p.u}
+ }
 }
 
 function parse(x){if(typeof x==='string'&&x.includes(':')){let [h,m]=x.split(':').map(Number);x=h*60+m}
@@ -236,7 +369,7 @@ G.Day33Boot=async function(hooks){
  if(id36)G.Identity36.boot(A)
  A.paint=view.paint;A.outside=view.outside;A.drop=view.drop
  let sky=-1
- A.sync=force=>{G.MomBLD?.sync(A.minute);if(force)A.lift35?.resetLocal();syncKitchen?.();G.Audit36?.clock(0);radio36?.sync();let s=A.state();G.Cars26?.clock(s.minute,!!force);G.ANSSeason34?.atMinute(s.minute);G.ANS_WARDROBE?.world?.sync();if(G.CINEMA)G.CINEMA.minutes=s.minute;if(force||sky!==s.sky){sky=s.sky;hooks.sky(s.sky)}if(force)hooks.redraw()}
+ A.sync=force=>{G.MomBLD?.sync(A.minute);G.MomBLD?.flow?.(A.minute);if(force)A.lift35?.resetLocal();syncKitchen?.();G.Audit36?.clock(0);radio36?.sync();let s=A.state();G.Cars26?.clock(s.minute,!!force);G.ANSSeason34?.atMinute(s.minute);G.ANS_WARDROBE?.world?.sync();if(G.CINEMA)G.CINEMA.minutes=s.minute;if(force||sky!==s.sky){sky=s.sky;hooks.sky(s.sky)}if(force)hooks.redraw()}
  A.sync(true)
  return A
 }

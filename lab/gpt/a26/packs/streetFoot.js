@@ -29,22 +29,42 @@ window.StreetFoot=(()=>{
     a.state=walking?'gate':'line'
     updateMotion(a,x,z,dt,1,t)
    },
+   // 건물 G42. 점심·저녁에는 거꾸로: 내림 → 인도의 직원에게 빠른 걸음 → 봉투를 받음 → 뛰어 돌아옴 → 짐통에 넣고 닫음 → 다시 탐. goal = 기사가 설 자리(직원 앞 0.8 m)
+   takeBLD(a,c,t,dt,time,goal){
+    const e=v=>v<=0?0:v>=1?1:v*v*(3-2*v)
+    c.trunk=e((t-6.75)/.55)*(1-e((t-8.35)/.65))
+    const S0=Math.sin(c.yaw),C0=Math.cos(c.yaw),dx=goal[0]-c.x,dz=goal[1]-c.z,L=C0*dx-S0*dz,F=S0*dx+C0*dz
+    const key=[[.5,0,-.33],[1.6,-.66,-.20],[1.9,-.66,-.62],[3.8,L,F],[4.95,L,F],[6.55,-.66,-.62],[9.1,-.66,-.62],[9.6,-.66,-.20],[10.8,0,-.33]]
+    const on=this.deliver(a,c,t,dt,time,key)
+    a.speed=on&&t>4.95&&t<6.55?2.45:on&&t>1.9&&t<3.8?2.05:1.53
+    return on
+   },
    // 배달: 인도 쪽으로 내림 → 짐통 옆에서 뚜껑을 열고 꺼냄 → 닫음 → 인도에서 기다리는 사람에게 건넴 → 다시 탐. t = 선 뒤 초(street.js service 와 같은 시계)
-   deliver(a,c,t,dt,time){
+   deliver(a,c,t,dt,time,way){
     const RK=a.kit26||(a.kit26=K.reachKit()),H=a.stature,W=a.build,S0=Math.sin(c.yaw),C0=Math.cos(c.yaw),at=(l,f)=>[c.x+C0*l+S0*f,c.z-S0*l+C0*f],e=v=>v<=0?0:v>=1?1:v*v*(3-2*v)
-    const key=[[.5,0,-.33],[1.7,-.66,-.20],[2.35,-.66,-.62],[6,-.66,-.62],[7,-1.42,-.62],[8.6,-1.42,-.62],[9.9,-.66,-.20],[11.1,0,-.33]]
-    if(t<=key[0][0]||t>=11.1)return false
+    const key=way||[[.5,0,-.33],[1.7,-.66,-.20],[2.35,-.66,-.62],[6,-.66,-.62],[7,-1.42,-.62],[8.6,-1.42,-.62],[9.9,-.66,-.20],[11.1,0,-.33]]
+    if(t<=key[0][0]||t>=key.at(-1)[0])return false
     let i=0;while(t>key[i+1][0])i++
-    const A=key[i],B=key[i+1],v=(t-A[0])/(B[0]-A[0]),u=i===0||i===6?e(v):v,[x,z]=at(A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u),[ax,az]=at(A[1],A[2]),[bx,bz]=at(B[1],B[2])
-    const on=i===0?1-e(v*1.5):i===6?e(v*1.5-.5):0,face=c.yaw+Math.PI/2,go=B[1]!==A[1]||B[2]!==A[2]
-    const yaw=on>0||i===0||i===6?c.yaw:go?Math.atan2(bx-ax,bz-az):i===2?face:face+Math.PI
+    const A=key[i],B=key[i+1],v=(t-A[0])/(B[0]-A[0]),z6=key.length-2,u=i===0||i===z6?e(v):v,[x,z]=at(A[1]+(B[1]-A[1])*u,A[2]+(B[2]-A[2])*u),[ax,az]=at(A[1],A[2]),[bx,bz]=at(B[1],B[2])
+    const on=i===0?1-e(v*1.5):i===z6?e(v*1.5-.5):0,face=c.yaw+Math.PI/2,go=B[1]!==A[1]||B[2]!==A[2]
+    const back=()=>{const q=at(key[5][1],key[5][2]);return Math.atan2(q[0]-x,q[1]-z)},out=()=>{const p=at(key[2][1],key[2][2]);return Math.atan2(x-p[0],z-p[1])}
+    const yaw=on>0||i===0||i===z6?c.yaw:go?Math.atan2(bx-ax,bz-az):way?i===3?t<4.5?out():back():face:i===2?face:face+Math.PI
     a.foot=on>0?null:a.foot;a.four=on>0?null:a.four;a.sit4=on;a.seatH=.475;a.reach6=null;a.down26=1
-    this.move(a,x,c.y+floor(z)+on*.325*(i===0||i===6?1:0),z,yaw,dt,time,go&&on<.05)
+    this.move(a,x,c.y+floor(z)+on*.325*(i===0||i===z6?1:0),z,yaw,dt,time,go&&on<.05)
     if(on>0)a.sit4=on
     // 손: 왼손으로 뚜껑, 오른손으로 짐
     const lid=c.trunk*1.75,hinge=(l,f,y)=>{const q=at(l,f);return RK.toLocal([q[0],y,q[1]],x,z,face,H)},Q=a.box26||(a.box26={shut:RK.solve({tip:hinge(-.14,-.84,1.25),hand:1,want:[-.1,.1,1],front:.36/H,top:.8,W}),open:RK.solve({tip:hinge(-.14,-.45,1.70),hand:1,want:[-.1,.7,.7],front:.36/H,top:.8,W}),deep:RK.solve({tip:hinge(-.05,-.62,1.10),hand:-1,want:[0,-.8,.6],front:.36/H,top:.8,W})})
     const put=(q,k)=>{const b={drop:q.drop*k,pitch:q.pitch*k,yaw:q.yaw*k},s=q.side,r=RK.pose(b,s,RK.mix([s*(.205*W+.05),.652,.035],q.tip,k),RK.unit(RK.mix([0,-.995,.1],q.dir,k)),W);return {k:Math.min(1,k*4),grip:.7,side:s,...b,back:RK.hipAt(b)[2],tip:r.tip,dir:r.dir,wrist:r.wrist,elbow:r.elbow,other:null,look:null}}
     const mix=(p,q,k)=>({side:p.side,drop:p.drop+(q.drop-p.drop)*k,pitch:p.pitch+(q.pitch-p.pitch)*k,yaw:p.yaw+(q.yaw-p.yaw)*k,tip:RK.mix(p.tip,q.tip,k),dir:RK.unit(RK.mix(p.dir,q.dir,k))})
+    if(way){
+     if(i===3){const w=e((t-3.75)/.4)*(1-e((t-4.2)/.3));if(w>0)a.reach6=put({side:-1,drop:0,pitch:.09,yaw:0,tip:[-.10,1.0,.46/H],dir:[.12,.05,1]},w)}
+     if(i===5){const w=e((t-6.65)/.3),q=e(lid/1.75)
+      if(t<7.45)a.reach6=put(mix(Q.shut,Q.open,q),w*(1-e((t-7.25)/.2)))
+      else if(t<8.3)a.reach6=put(Q.deep,e((t-7.45)/.35)*(1-e((t-7.95)/.35)))
+      else a.reach6=put(mix(Q.shut,Q.open,q),e((t-8.3)/.15)*(1-e((t-8.9)/.2)))}
+     a.hasBag=t>4.2&&t<7.85
+     return true
+    }
     if(i===2){const w=e((t-2.4)/.35),q=e(lid/1.75)
      if(t<3.65)a.reach6=put(mix(Q.shut,Q.open,q),w*(1-e((t-3.4)/.25)))
      else if(t<4.85)a.reach6=put(Q.deep,e((t-3.65)/.45)*(1-e((t-4.35)/.5)))
@@ -76,6 +96,8 @@ window.StreetFoot=(()=>{
   const batch=people.batch
   D.add(batch.mesh)
   const living=new Set(),missed=new Set(),crossing=new Map(),line={bus:[],taxi:[],bike:[]},waiting=new Map()
+  // 건물 G42. 점심(11:30~13:30)·저녁(17:30~19:50)의 배달 오토바이는 식당 직원이 들고 나온 봉투를 받아 감
+  const mealBLD=()=>{const m=window.MomBLD&&window.Day33?.minute;return m>=690&&m<810||m>=1050&&m<1190}
   const totals={busOn:0,busOff:0,taxiOn:0,taxiOff:0,cross:0,in:0,out:0}
   const sphere=new T.Sphere(new T.Vector3(),1.12),cross=ANSStreet.map.cross
   let next=710000,frame=-1
@@ -124,12 +146,14 @@ window.StreetFoot=(()=>{
    if(kind==='bike')return [354.62+.9*i,74.92] // 배달 받으러 나온 사람
    return kind==='bus'?[274.9-.84*i,74.68]:[312.14+.92*i,74.57]
   }
+  const TAKE=[358.1,74.05] // 오토바이 뒤 인도, 짐통에서 4 m
   function stopQueue(kind,initial=false){
    const row=line[kind],slots=globalThis.Home38?.quiet()?0:kind==='bus'?5:kind==='bike'?1:4
    while(row.length<slots){
-    const i=row.length,[x,z]=seatLine(kind,i)
+    const i=row.length;let [x,z]=seatLine(kind,i)
     const p=initial?person(x,z,0,'waiting'):leave()
-    if(kind==='bike')p.actor.hasBag=false // 받으러 나온 사람은 빈손
+    if(kind==='bike'){p.takeBLD=mealBLD();p.actor.hasBag=!!p.takeBLD} // 받으러 나온 사람은 빈손, 봉투를 내줄 사람은 봉투를 듦
+    if(p.takeBLD){x=TAKE[0];z=TAKE[1];if(initial){p.x=x;p.z=z}}
     row.push(p)
     if(!initial){
      const west=kind==='bus'
@@ -260,13 +284,13 @@ window.StreetFoot=(()=>{
    if(p.delay>0){p.delay-=dt;return}
    if(p.kind==='waiting'){
     const kind=line.bus.includes(p)?'bus':line.bike.includes(p)?'bike':'taxi',i=line[kind].indexOf(p)
-    const pos=seatLine(kind,i)
+    const pos=p.takeBLD?TAKE:seatLine(kind,i)
     if(hypot(p.x-pos[0],p.z-pos[1])>.025)p.route=[pos]
    }
    const goal=p.route[0]
    p.moving=!!goal
    if(!goal){
-    if(p.kind==='waiting')p.angle=.1*sin(p.id)-.11
+    if(p.kind==='waiting')p.angle=p.faceBLD??(.1*sin(p.id)-.11)
     if(p.kind==='signal')p.angle=p.z<90?0:PI
     return
    }
@@ -342,6 +366,30 @@ window.StreetFoot=(()=>{
    hats.count=n;hats.visible=n>0;if(n)hats.instanceMatrix.needsUpdate=true;return n}
   // 지하층 보기(B1~B5): 땅을 걷어 낸 자리(지하 판 둘레 = index.html FV.rect) 위의 거리 사람은 안 그림. 큰길 보도·건널목 사람과 1층·바깥 보기는 그대로.
   const pit26=[240.5,-93.9,376.8,73],under26={fr:null,intersectsSphere(s){const c=s.center;return !(c.x>pit26[0]&&c.x<pit26[2]&&c.z>pit26[1]&&c.z<pit26[3])&&this.fr.intersectsSphere(s)}}
+  // 건물 G4. 지각할 뻔한 직원 셋(09:26·09:38·09:49). 동쪽 주차장 앞 통로를 곧게 뛰어 동쪽 직원 출입구로 들어감.
+  // 길 = yard39.js approach 의 직원 길. 빠르기는 '보통'(1초 = 0.3분)에서 1.95 m/s(발이 따라오는 가장 빠른 걸음, 정문 달리기와 같음), 모퉁이는 반지름 1.2 m 로 돎.
+  const lates=[],lateAt=[566,578,589]
+  function latePath(d){
+   const x=344.38,z=37.57,q=43.87,r=1.2,arc=r*PI/2 // 북으로 43.87 m → 왼쪽으로 돎 → 서쪽 문 안까지 8.88 m
+   if(d<q)return [x,z-d,PI]
+   if(d<q+arc){const u=(d-q)/r;return [x-r+r*Math.cos(u),z-q-r*sin(u),PI+u]}
+   d-=q+arc
+   return d<8.88?[x-r-d,z-q-r,-PI/2]:null
+  }
+  function lateBLD(actors,fr,px,dt){
+   const m=window.MomBLD&&window.Day33?.minute
+   if(!(m>=lateAt[0]&&m<600))return
+   for(let i=0;i<3;i++){
+    const d=(m-lateAt[i])/.3*1.95,q=d>=0&&latePath(d)
+    if(!q||actors.length>=cap)continue
+    sphere.center.set(q[0],1.1,q[1]);if(!fr.intersectsSphere(sphere))continue
+    let a=lates[i]
+    if(!a){a=lates[i]=people.make(927020+i,skins[(5+i*7)%skins.length]);a.carry6=null;a.hasBag=false;a.speed=1.95}
+    a.tier6=0;a.screenHeight=px*a.stature
+    if(a.movedBLD!==sim.frame){people.move(a,q[0],.29,q[1],q[2],dt||1/30,sim.time,true);a.movedBLD=sim.frame}
+    actors.push(a)
+   }
+  }
   // G47. Only the second passenger at the real taxi bay hails the car.
   // The boarding solver keeps priority and owns the first passenger's bags.
   function hailBLD(actors){
@@ -431,8 +479,9 @@ window.StreetFoot=(()=>{
     frame=sim.frame
     for(const e of sim.events)if(e.type==='board'||e.type==='alight')passenger(e)
     for(const c of sim.cars)if(c.job==='bike'){
-     if(c.dwell>0&&c.dwell<.4&&!c.off26&&line.bike[0]?.kind==='waiting'&&!line.bike[0].route.length)c.off26=true
-     if(c.off26&&c.dwell>7.75){const p=line.bike[0];if(p&&!c.gave26){line.bike.shift();p.actor.hasBag=true;p.delay=.9;p.v=1.3;path(p,[[p.x,73.4],[306.3,73.4]],'leaving',()=>arrive(p));stopQueue('bike')}c.gave26=true}
+     if(c.dwell>0&&c.dwell<.4&&!c.off26&&line.bike[0]?.kind==='waiting'&&!line.bike[0].route.length){c.off26=true;const p=line.bike[0];c.goalBLD=null;if(p.takeBLD){const X=p.actual38?.x??p.x,Z=p.actual38?.z??p.z,dx=X-c.x+Math.sin(c.yaw)*.62-Math.cos(c.yaw)*-.66,dz=Z-c.z+Math.cos(c.yaw)*.62+Math.sin(c.yaw)*-.66,l=hypot(dx,dz);c.goalBLD=[X-dx/l*.8,Z-dz/l*.8];p.faceBLD=atan2(-dx,-dz)}}
+     if(c.off26&&c.goalBLD&&c.dwell>4.2&&line.bike[0]?.takeBLD&&!c.gave26)line.bike[0].actor.hasBag=false
+     if(c.off26&&c.dwell>(c.goalBLD?5.4:7.75)){const p=line.bike[0];if(p&&!c.gave26){line.bike.shift();p.actor.hasBag=!c.goalBLD;p.delay=.9;p.v=1.3;path(p,[[p.x,73.4],[306.3,73.4]],'leaving',()=>arrive(p));stopQueue('bike')}c.gave26=true}
      else if(!c.off26)c.gave26=false
     }
     onRoad()
@@ -470,13 +519,14 @@ window.StreetFoot=(()=>{
     actors.push(a)
    }
    view39?.add(actors,fr,px,dt,sim,cap)
+   lateBLD(actors,fr,px,dt)
    const now=new Set()
-   for(const c of sim.cars){now.add(c.id);sphere.center.set(c.x,c.y+1.2,c.z);sphere.radius=1.12+c.front;const see=fr.intersectsSphere(sphere);sphere.radius=1.12
+   for(const c of sim.cars){now.add(c.id);sphere.center.set(c.x,c.y+1.2,c.z);sphere.radius=1.12+c.front+(c.off26&&c.dwell>0?4.6:0)/* 내려서 4 m 걸어간 기사도 보이게 */;const see=fr.intersectsSphere(sphere);sphere.radius=1.12
     if(!see||actors.length>=cap||view39?.rides(c))continue
     const a=driver45(c)
     const off=c.off26&&c.dwell>0
     if(off&&a.moved26===sim.frame&&a.off26){}
-    else if(off&&people.deliver(a,c,c.dwell,dt||1/30,sim.time)){a.off26=true;a.moved26=sim.frame}
+    else if(off&&(c.goalBLD?people.takeBLD(a,c,c.dwell,dt||1/30,sim.time,c.goalBLD):people.deliver(a,c,c.dwell,dt||1/30,sim.time))){a.off26=true;a.moved26=sim.frame}
     else{a.off26=a.hasBag=false;if(!people.drive(a,c))continue}
     a.tier6=tier;a.screenHeight=px*a.stature;actors.push(a)}
    for(const id of drivers.keys())if(!now.has(id))drivers.delete(id)
@@ -487,7 +537,7 @@ window.StreetFoot=(()=>{
    const hat=wear(actors);view39?.paint(actors,batch.matrices)
    return {calls:q.calls+(hat?1:0),tri:q.triangles+hat*hats.geometry.index.count/3,n:actors.length}
   }
-  return {update,totals,living,actors:batch}
+  return {update,totals,living,lates,drivers,actors:batch}
  }
  return {mount,load}
 })()

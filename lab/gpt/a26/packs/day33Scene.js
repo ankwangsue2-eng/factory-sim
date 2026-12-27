@@ -246,7 +246,7 @@ G.Day33Scene=async function(A,hooks){
    try{
     R.autoClear=false;K.setup(false,h)
     if(mom)for(const a of draw)if(a.trip33.mom)mom.pose(a,a.trip33,m/2.4,K)
-    batch.mesh.visible=!!draw.length;if(draw.length){const put=()=>batch.update(draw,draw.length,m/2.4);put()}
+    batch.mesh.visible=!!draw.length;if(draw.length){const put=()=>batch.update(draw,draw.length,m/2.4);G.ANS_Crowd34?.around?G.ANS_Crowd34.around(batch,camera,put):put()}
     if(mom)mom.draw(T,bodies,batch,draw,h)
     R.render(bodies,camera)
    }
@@ -286,6 +286,7 @@ G.Day33Scene=async function(A,hooks){
    else locals(k,m,list,local,G.Service38A3?.collect?.(k,m,list,C))
    G.People40?.round(k,m,list,C)
   }
+  if(!dawn&&k!=='OUT')G.MomBLD?.crew?.(k,m,list,A) // 건물 G8·G9
   if(journey&&!dawn)journey.collect(k,m,list,camera,C)
   if(k==='OUT'&&G.MomBLD?.atFront(m)){
    const doorStaff=G.MomBLD.front(m)
@@ -338,7 +339,7 @@ G.Day33Scene=async function(A,hooks){
     K.setup(!/^B/.test(k)&&k!=='OUT',h)
     batch.mesh.visible=draw.length>0
     id36?.pickList(k,draw,camera,h)
-    if(draw.length){const put=()=>batch.update(draw,draw.length,m/2.4);k==='OUT'&&G.ANS_Crowd34?.around?G.ANS_Crowd34.around(batch,camera,put):put()}
+    if(draw.length){const put=()=>batch.update(draw,draw.length,m/2.4);/* 층 안에 겹쳐 그리는 시간표 사람도 반 점 규칙(12/27: 여기만 빠져 7F 193만·1F 114만 세모가 늘 온 모양이었음) */G.ANS_Crowd34?.around?G.ANS_Crowd34.around(batch,camera,put):put()}
     if(draw.length)weather35?.build(k,m,draw,batch,camera,R.outputEncoding)
     if(cargo){cargo.draw(batch,draw);R.render(scene,camera)}
     kitchen?.draw(batch,draw)

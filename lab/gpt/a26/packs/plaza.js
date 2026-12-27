@@ -1372,6 +1372,7 @@ function buildRoad(){
   const pavement=join(asphalt,'asphalt',lambert({map:grain}))
   join(sidewalk,'paving',lambert({map:surface(true)}))
   const marking=join(paint,'paint',lambert({map:grain,polygonOffset:true,polygonOffsetFactor:0,polygonOffsetUnits:-2}))
+  window.ThinLine46?.apply(marking)
   join(hard,'street furniture',new T.MeshPhongMaterial({vertexColors:true,shininess:19,specular:0x090909}),true)
   const lampsMesh=join(changing,'signals',new T.MeshBasicMaterial({vertexColors:true,toneMapped:false}),false,true)
   const attr=lampsMesh.geometry.attributes.color
