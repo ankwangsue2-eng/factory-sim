@@ -40,8 +40,8 @@ function maps(m,fn){
 }
 // ---- 그림 크기 맞추기: 지금 배율에서 그래픽카드가 읽지도 않는 큰 단(밉 0…k-1)은 버리고 읽는 단만 남김.
 // 남긴 단은 그래픽카드가 만든 것을 그대로 옮기므로(다시 줄이지 않음) 읽는 값이 똑같음. 반듯한 카메라라 1 m = 몇 점인지가 화면 어디서나 같아서 셈이 됨.
-// three 기본 재료가 'texture2D( 이름, vUv )' 로만 읽는 그림에만 씀. 다가가면 필요해지기 한 배 전에 원본에서 다시 올림. 끄기 &fit46=0
-const fitOn=on&&new URLSearchParams(location.search).get('fit46')!=='0'
+// three 기본 재료가 'texture2D( 이름, vUv )' 로만 읽는 그림에만 씀. 다가가면 필요해지기 한 배 전에 원본에서 다시 올림. 켜기 &fit46=1(기본 끔)
+const fitOn=on&&new URLSearchParams(location.search).get('fit46')==='1'/* 기본 끔(12/27): 빠르게 확대할 때 큰 단이 돌아오기 전 몇 장이 흐릴 수 있음 — 한 장도 안 흐린 것이 확인될 때까지 */
 const names=new WeakMap(),dense=new WeakMap(),fitted=new Set()
 let fb=null
 const fit={shrunk:0,back:0,survey:0}
