@@ -1,6 +1,4 @@
-sh tools/regen_ci.sh B1 B2 1F
-sh tools/regen_ci.sh 2F 3F 14F
-sh tools/regen_ci.sh 4F 5F 15F
-sh tools/regen_ci.sh 6F 7F 17F
-sh tools/regen_ci.sh 8F 9F 10F
-sh tools/regen_ci.sh 11F 12F 13F 16F
+node tools/people_floor.cjs 7F --minutes 10 --seeds 3
+node tools/people_floor.cjs 16F --minutes 10 --seeds 3
+node tools/people_floor.cjs 13F --minutes 10 --seeds 3
+node tools/people_floor.cjs 17F --minutes 10 --seeds 3
