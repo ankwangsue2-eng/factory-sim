@@ -303,11 +303,6 @@ function routing(n){
        }
      }
    }
-   // 좁은 문에서 마주 막힘: 뒤가 비어 있는 쪽이 한 걸음 반 물러나 길을 냄(12/27: 12층 1 m 문에서 셋과 하나가 31초)
-   if(a.blocked>3&&a.yielding<=0&&!a.cart7&&!a.party29&&!a.fam6&&chair<0){
-     const o=near(a.x+.3*Math.sin(b),a.y+.3*Math.cos(b),a,.62),room=(p,w)=>{for(const s of [.3,.6,.9]){const x=p.x-s*Math.sin(w),y=p.y-s*Math.cos(w);if(!free(x,y,.265)||near(x,y,p,s>.5?bufferRadius:.40))return false}return true}
-     if(o&&(o.goal||o.party29)&&!o.ghost&&Math.cos(arc(o.a-b))<-.2&&room(a,b)&&(o.party29/* 일행은 뒤가 제 식구로 막혀 못 물러남 */||o.id<a.id||!room(o,o.a))){a.yielding=9;a.bearing=b+Math.PI+.25;a.blocked=0;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}
-   }
    const offsets=doDirect&&dist<.45?small31:wide31
    for(let i=0;i<offsets.length;i++){
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
