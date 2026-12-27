@@ -55,9 +55,9 @@ const all6=a=>!!a.target||a.pose===14||a.state==='eat'
 const kind6=a=>a.pose+(a.target?64:0)+(a.play6?128:0)+(a.goal?256:0)+(a.sit4>.01&&a.sit4<.99?512:0)
 function reuse6(a,i,out,styles,time){
  const m=a.mat6,h=a.screenHeight;if(!m||a.cue29||h>=60)return false
- const past=time-m.t;if(!(past>=0&&past<.25))return false
+ const past=time-m.t;if(!(past>=0&&past<.3))return false
  const calm=globalThis.ANS_CALC46!==false
- if(!(past<.12&&((a.id+turn6)&1))){
+ if(!(past<(calm&&h<16?.3:.12)&&((a.id+turn6)&1))){ // 키 16점 아래(전체 보기)는 느린 폰에서도 절반씩: 손발은 두어 점 안에서만 늦고 몸은 제자리로 옮겨짐
   if(!calm||m.kind!==kind6(a)||!(past<(.75+.25*(a.id*.618%1))*1.2/((a.walk>.03||m.walk>.03?1.5:.5)*h)))return false
  }
  const at=i*ROW;out.set(m.o,at);styles.set(m.s,i*20)
