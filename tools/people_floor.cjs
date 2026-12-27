@@ -18,12 +18,12 @@ const read=f=>fs.readFileSync(path.join(A26,'packs',f+'.js'),'utf8')
 const r3=v=>round(v*1000)/1000
 // ───────────────────────── 1. 게임 자료 읽기
 function json(s,i){let d=0,q=false,j=i;for(;;j++){const c=s[j];if(q){if(c==='\\')j++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{'||c==='[')d++;else if((c==='}'||c===']')&&!--d)break}return JSON.parse(s.slice(i,j+1))}
-const text=read(pack),retail=N>=2&&N<=6,upper=!!UPPER.plans[FL],strict=upper||retail
+const text=read(pack),retail=N>=2&&N<=6,upper=!!UPPER.plans[FL],strict=upper||retail,laid=retail||N>=8&&N<=10/* 곡선 가구(shops26)를 놓는 층 */
 // 실제 매장과 같은 순서로, 에스컬레이터 문 제거 → 집기 이동 → 곡선 가구 배치.
 const layout={}
-if(retail)for(const file of ['escalator26','shops26'])new Function('window',read(file))(layout)
+if(laid)for(const file of ['escalator26','shops26'])new Function('window',read(file))(layout)
 const fx=layout.Shops26?.data[FL]?.fx||[]
-const signature=crypto.createHash('sha1').update(text+(retail?read('shops26')+read('escalator26')+read('commons'):'')).digest('hex').slice(0,12)
+const signature=crypto.createHash('sha1').update(text+(retail?read('shops26')+read('escalator26')+read('commons'):laid?read('shops26'):'')).digest('hex').slice(0,12)
 // 게임이 층을 만들 때 쓰는 COURT26.fit 을 공통 묶음에서 그대로 꺼내 씀(베끼지 않음)
 function court26(){
  const L=read('commons').split('\n'),i=L.findIndex(l=>l.startsWith('const PLAN = window.CINEMA_PLAN')),j=L.findIndex(l=>l.startsWith('const COURT26=')),e=L.findIndex((l,k)=>k>j&&l.startsWith('})()'))
@@ -50,7 +50,7 @@ function source(){ // 자리를 나중에 옮기는 줄까지 얹은 값
    for(let k=0;k<L.length;k++)if(/^ if\(!p\.(bench26|eye26|fit1224|gates26|line1225)\)\{/.test(L[k]))for(;;k++){code+=L[k]+'\n';if(L[k]===' }')break}
    const i=text.indexOf(' for(let i=p.items.length;i--;)if(/피팅 가림판');if(i>0)code+=text.slice(i,text.indexOf('\n',i))+'\n'
    new Function('p',code)(u)}
-  if(retail)layout.Shops26.apply(FL,u.items,u.queues)
+  if(laid)layout.Shops26.apply(FL,u.items,u.queues)
   objs=[...u.items||[]]
   for(const c of ['staff14','office26','vip17'])(o[c]?.objs||[]).forEach((q,i)=>objs.push([q.id??i,q]))
   if(N===16){
@@ -101,8 +101,8 @@ function put(id,o,src){
  }
  if(!Number.isFinite(x+y)||!w||!d)return
  const q={id,x:260+x,z:18-y,w,d,a:atan2(f[0],-f[1]),h:o.h??1,room:o.room||o.shop||'',label:o.label||o.what||'',kind:o.kind||'',goods:!!(o['상품']?.length||o.goods||goodsKinds.test(o.kind||'')),seat:o.seat||0,src}
+ if(laid&&src==='plan')q.fx=o.shop26||0
  if(retail&&src==='plan'){
-  q.fx=o.shop26||0
   q.goods=!o.staff&&/^(isle|shelf|stage|win|show|display|low|island|nest|hangr|gond)$/.test(q.kind)&&!(/직원 수납|보관함/.test(q.label))
  }
  ;(upper&&/^(stool|arm|seat)$/.test(q.kind)||q.kind==='chair'||/^(스툴|의자|직원 의자)/.test(q.label)&&q.w<.75?chairs:items).push(q)

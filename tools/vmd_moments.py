@@ -7,9 +7,46 @@ R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');BASE='190d43333'
 old=lambda f:subprocess.run(['git','show',BASE+':'+f],cwd=R,capture_output=True,check=True).stdout.decode()
 dat=lambda t:json.JSONDecoder().raw_decode(t[t.index('const DATA=')+11:])[0]
 D0=dat(old(A+'shops26.js'));D1=dat(open(R+'/'+A+'shops26.js',encoding='utf8').read());M0=json.loads(old('tools/shops26_items.json'));M1=json.load(open(R+'/tools/shops26_items.json'))
+def pose(D,M,F,i):
+    d=D.get(F,{});q=M[F]['items'].get(str(i));r=d.get('it',{}).get(str(i))
+    return tuple(r[:3]) if r else (q['x'],q['y'],q.get('a') or 0) if q and q.get('x') is not None else None
+def carry(F,i,x,z,yaw=0):
+    """집기 i 에 붙은 점을 집기와 함께 통째로 옮김"""
+    a,b=pose(D0,M0,F,i),pose(D1,M1,F,i)
+    if not a or not b or max(abs(u-v) for u,v in zip(a,b))<1e-6:return None
+    t=b[2]-a[2];c,s=math.cos(t),math.sin(t);X,Y=x-260-a[0],18-z-a[1];return round(260+b[0]+X*c-Y*s,3),round(18-(b[1]+X*s+Y*c),3),round((yaw+t+math.pi)%(2*math.pi)-math.pi,4)
+def upper(F,f,t):   # 8~10층: 자리마다 집기 번호가 있음
+    i=t.index('const D=')+8;d,e=json.JSONDecoder().raw_decode(t[i:]);n=0;ids={}
+    for s in d['slots']:
+        for p in s['places']:
+            ids[p['i']]=p['id'];q=carry(F,p['id'],p['x'],p['z'],p['r'])
+            if q:p['x'],p['z'],p['r']=q;n+=1
+    t=t[:i]+json.dumps(d,ensure_ascii=False,separators=(',',':'))+t[i+e:]
+    def ap(m):
+        q=carry(F,ids.get(int(m[1]),-1),float(m[2]),float(m[3]));return '[%s,[%s,%s]]'%(m[1],q[0],q[1]) if q else m[0]
+    j=t.index('const approaches38=');k=t.index('\n',j);t=t[:j]+re.sub(r'\[(\d+),\[([\d.-]+),([\d.-]+)\]\]',ap,t[j:k])+t[k:];open(R+'/'+A+f,'w',encoding='utf8').write(t);print(F,'자리',sum(len(s['places']) for s in d['slots']),'옮김',n)
+def touch(F):   # 8~10층 손 닿는 자리(손으로 적은 표): 상품이 놓인 자리(gr '*')와 함께
+    f=f'people-touch-{F}.js';t=old(A+f);i=t.index('"spots":')+8;d,e=json.JSONDecoder().raw_decode(t[i:]);n=0
+    at=lambda D,M,k:(D[F]['gr'].get(k) or {}).get('*') or [*(pose(D,M,F,k) or (0,0,0)),0]
+    for s in d:
+        k=str(s[14]);a,b=at(D0,M0,k),at(D1,M1,k)
+        if max(abs(u-v) for u,v in zip(a[:4],b[:4]))<1e-6:continue
+        r=b[2]-a[2];c,z=math.cos(r),math.sin(r);n+=1
+        def g(x,y,yaw):X,Y=x-260-a[0],18-y-a[1];return [round(260+b[0]+X*c-Y*z,5),round(18-(b[1]+X*z+Y*c),5),round((yaw+r+math.pi)%(2*math.pi)-math.pi,5)]
+        s[0:3]=g(*s[:3]);q=g(s[3],s[5],s[9]);s[3],s[5],s[9]=q;h=b[3]-a[3]
+        if h:s[4]=round(s[4]+h,5)
+    open(R+'/'+A+f,'w',encoding='utf8').write(t[:i]+'[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in d)+'\n]'+t[i+e:]);print(F,'손 자리',len(d),'옮김',n)
+def wine(f,t):
+    n=0
+    def g(m):
+        nonlocal n
+        q=carry('B1',m[4],float(m[1]),float(m[2]));r=carry('B1',m[4],float(m[5]),float(m[6]),float(m[7]))
+        if not q:return m[0]
+        n+=1;return '[%s,%s,%s,%s,%s,%s,%s]'%(q[0],q[1],m[3],m[4],r[0],r[1],r[2])
+    t=re.sub(r'\[([\d.]+),(-?[\d.]+),(0,0),(\d+),([\d.]+),(-?[\d.]+),(-?[\d.]+)\]',g,t);open(R+'/'+A+f,'w',encoding='utf8').write(t);print('B1 옮김',n)
 for F in sys.argv[1:]:
-    if not D1.get(F,{}).get('vmd'):print(F,'새 배치 아님');continue
-    I0,I1=M0[F]['items'],M1[F]['items'];o,n=D0.get(F,{'it':{}}),D1[F];gone={str(i) for i in n['rm']};src={str(a):str(b) for a,b,_ in n['nw']};P0=[];P1={}
+    if F in('8F','9F','10F'):touch(F)
+    I0,I1=M0[F]['items'],M1[F]['items'];o,n=D0.get(F,{'it':{}}),{'rm':[],'it':{},'nw':[],**D1.get(F,{})};gone={str(i) for i in n['rm']};src={str(a):str(b) for a,b,_ in n['nw']};P0=[];P1={}
     for k,q in I0.items():
         if q.get('x') is None:continue
         P0.append((q['x'],q['y'],k))
@@ -32,12 +69,15 @@ for F in sys.argv[1:]:
         moved+=1;return [round(260+X,3),round(18-Y,3),*p[2:]]
     for f in (f'moments17-{F}.js',f'moments17-{F}-b.js'):
         if not os.path.exists(f'{R}/{A}{f}'):continue
-        t=old(A+f);i=t.index('`,{')+2 if '-b' in f else t.index('=',t.index('"%s"'%F))+1;d,e=json.JSONDecoder().raw_decode(t[i:])
+        t=old(A+f)
+        if F in('8F','9F','10F'):upper(F,f,t);continue
+        if F=='B1':wine(f,t);continue
+        i=(t.index('`,{')+2 if '`,{' in t else t.index('const places=')+13) if '-b' in f else t.index('=',t.index('"%s"'%F))+1;d,e=json.JSONDecoder().raw_decode(t[i:])
         def walk(v):
             for k,q in (v.items() if isinstance(v,dict) else enumerate(v)):
                 if k=='points':v[k]=[go(p) for p in q]
                 elif k=='places' and isinstance(q,dict):
                     for s in q:q[s]=[go(p) for p in q[s]]
                 elif isinstance(q,(dict,list)) and k not in('models','stage'):walk(q)
-        walk(d);open(f'{R}/{A}{f}','w',encoding='utf8').write(t[:i]+json.dumps(d,ensure_ascii=False,separators=(',',':'))+t[i+e:])
+        walk(d if 'const places=' not in t else {'places':d});open(f'{R}/{A}{f}','w',encoding='utf8').write(t[:i]+json.dumps(d,ensure_ascii=False,separators=(',',':'))+t[i+e:])
     print(F,'점',tot,'옮김',moved,'집기에서 먼 점(그대로)',far)

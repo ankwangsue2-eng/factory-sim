@@ -1,1 +1,3 @@
-pip install -q shapely; mkdir -p /tmp/v17/vmd; for F in 2F 3F 4F "1F 6F 8F 9F 10F"; do (LIMIT=4 python3 -W ignore tools/shops26_vmd.py $F --보기 > "out/$F.txt" 2>&1) & done; wait; LIMIT=4 python3 -W ignore tools/shops26_vmd.py 5F --보기 > out/5F.txt 2>&1; cp /tmp/v17/vmd/D_* out/
+sh tools/vmd_people.sh out 4F:310 2F:310
+sh tools/vmd_people.sh out 3F:310 5F:310
+sh tools/vmd_people.sh out 6F:170 1F B1 8F 9F 10F
