@@ -20,13 +20,13 @@ function clock(m,jump){if(!day38)return;now38=hourly(m);if(!jump&&abs(m-sent38)<
 let head=null,loading=null,carsOf={}
 const gz=async n=>{const r=await fetch('packs/cars26/'+n+'.bin?v='+(globalThis.packV26?.('cars26/'+n+'.bin')||V));if(!r.ok)throw Error('차 자료 '+n);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 // 묶음 풀기: 자리별 차이값 → 꼭짓점 낱말 두 개 → 세모 조각(빈 자리는 0 = 넓이 없는 세모)
-function decode(buf,at,parts,counts,start){
+function decode(buf,at,parts,counts,words){
  let total=0;for(const [,i]of counts)total+=ceil(i/CORN)
  const rows=ceil(total*CORN/TW),out=new Uint32Array(rows*TW*2),list=[];let k=0,meshlet=0
  for(const ps of parts){const mine=[]
   for(const part of ps){const [n,ni]=counts[k++],v=new Uint8Array(n*8)
    for(let b=0;b<8;b++){let p=0;for(let i=0;i<n;i++){p=p+buf[at+b*n+i]&255;v[i*8+b]=p}}
-   at+=n*8;const w=new Uint32Array(v.buffer);let p=0,o=meshlet*CORN*2
+   at+=n*8;const w=new Uint32Array(v.buffer);words?.push(w);let p=0,o=meshlet*CORN*2
    for(let i=0;i<ni;i++){const z=buf[at+i]|buf[at+ni+i]<<8;p+=(z>>>1)^-(z&1);out[o++]=w[p*2];out[o++]=w[p*2+1]}
    at+=ni*2;const m=ceil(ni/CORN);for(let i=0;i<m;i++)mine.push(meshlet+i,part);meshlet+=m}
   list.push(mine)}
@@ -59,7 +59,7 @@ let allNear=null,users37=0
 const THIN=[0,.0045,.0065,.009,.0125,.0175,.0235,.035]
 // 보임 표만 남기는 작은 함수. regroup 안에서 만들면 풀어 놓은 한 벌(q)·다시 담은 한 벌(out)·법선 격자까지 같이 붙잡혀 44 MB 가 안 놓였음
 const seenBits=(b,N)=>(i,k)=>b[N+(k>>3)*N+i]>>(k&7)&1
-function regroup(q,parts,counts,g,pal){ // q = 풀어 놓은 한 종, g = 숨김 표. 순서만 바꿔 다시 담음: 보이는 묶음 → 나머지
+function regroup(q,parts,counts,g,pal,fine){ // q = 풀어 놓은 한 종, g = 숨김 표. 순서만 바꿔 다시 담음: 보이는 묶음 → 나머지
  const at=[];let base=0;parts.forEach((p,k)=>{const n=counts[k][1];for(let i=0;i<n;i+=3)at.push(base*CORN+i,p);base+=ceil(n/CORN)})
  const nT=at.length/2,cor=t=>at[t*2]*2;if(nT!==g.tris)return null
  let sig=0;for(let t=0;t<nT;t+=37){const o=cor(t);sig=Math.imul(sig^q.out[o],16777619)^q.out[o+1]}if(sig>>>0!==g.sig)return null
@@ -74,9 +74,13 @@ function regroup(q,parts,counts,g,pal){ // q = 풀어 놓은 한 종, g = 숨김
  for(let i=0;i<N;i++){let t=0;const L=[];for(let k=0;k<TRI;k++){const e=o1+i*TRI+k,v=B[e]|B[e+N*TRI]<<8;if(v===65535)break;t=k?t+v:v;left[t]=0;L.push(t,B[o1+N*TRI*2+i*TRI+k])}size[i]=L.length/2;plan.push(L);shell.push(i,B[i])}
  for(let t=0;t<nT;t++)if(left[t])rest[at[t*2+1]].push(t,0)
  const all=shell.slice();for(let p=0;p<10;p++)for(let i=0;i<rest[p].length;i+=TRI*2){all.push(plan.length,p);plan.push(rest[p].slice(i,i+TRI*2))}
- const out=new Uint32Array(plan.length*CORN*2);plan.forEach((L,i)=>{for(let k=0;k<L.length;k+=2){const o=cor(L[k]),d=(i*CORN+k/2*3)*2,c=L[k+1];let n=null;if(c){const p=P(q.out[o],q.out[o+1]);n=outer(...p)}
+ // 반 점보다 작은 조각을 뺀 벌들(fine.bin): 같은 꼭짓점, 세모 차례만 다름. 부위마다 32개씩
+ const F=[];let tiles=plan.length;if(fine)for(const L of fine.l){if(typeof L==='number'){F.push(L<0?null:F[L]);continue}const by=Array.from({length:10},()=>[]);for(const [k,c,a]of L)for(let i=0;i<a.length;i+=3)by[parts[k]].push([fine.w[k],a[i],a[i+1],a[i+2],c]);const f={list:[],tri:0,cut:[]};by.forEach((T,p)=>{f.tri+=T.length;for(let i=0;i<T.length;i+=TRI){f.list.push(tiles++,p);f.cut.push(T.slice(i,i+TRI))}});F.push(f)}
+ const out=new Uint32Array(tiles*CORN*2);new Set(F).forEach(f=>f?.cut.forEach((T,i)=>T.forEach(([w,a,b,e,c],k)=>{const d=(f.list[i*2]*CORN+k*3)*2,v=[a,b,e];let n=null;if(c)n=outer(...P(w[a*2],w[a*2+1]));for(let j=0;j<3;j++){out[d+j*2]=w[v[j]*2];const x=w[v[j]*2+1];out[d+j*2+1]=n?((x&8191|oct(n)|c<<29)>>>0):x}})))
+ plan.forEach((L,i)=>{for(let k=0;k<L.length;k+=2){const o=cor(L[k]),d=(i*CORN+k/2*3)*2,c=L[k+1];let n=null;if(c){const p=P(q.out[o],q.out[o+1]);n=outer(...p)}
   for(let e=0;e<6;e++)out[d+e]=q.out[o+e];if(n)for(let e=1;e<6;e+=2)out[d+e]=(out[d+e]&8191|oct(n)|c<<29)>>>0}})
- return {out,n:plan.length,all,shell,size,mask:seenBits(B.slice(0,o1),N)}}
+ for(const f of F)if(f)f.cut=null
+ return {out,n:tiles,fine:F,all,shell,size,mask:seenBits(B.slice(0,o1),N)}}
 // Both directions consume the ci/25 visibility data. Decode one car at
 // a time when Memory36 is enabled. Only the current and next files are live.
 function everyNear(){return allNear??=loadAll37().catch(e=>{allNear=null;throw e})}
@@ -86,16 +90,19 @@ async function loadAll37(){
   const L=memory?null:Promise.all(head.cars.map(c=>gz('near-'+c.key)))
   const hb=await table
   let hide=null;if(hb){const o=open(hb);let p=0;hide={na:o.h.na,band:o.h.band,cars:o.h.cars.map(c=>{const n=c.groups*(1+o.h.mw*4+TRI*3),b=o.b.subarray(p,p+n);p+=n;return{...c,mw:o.h.mw,b}})}}
-  const qs=[],tris=[],near=[]
+  // 반 점보다 작은 조각만 뺀 벌(tools/cars26/fine.cjs). err = 벌마다 겉모양 오차(m)
+  const fb=globalThis.Fine45?.on===false?null:await gz('fine').then(open).catch(e=>{console.warn('[cars26] 줄인 차례표 없음',e.message);return null});let fp=0
+  const fineOf=i=>{if(!fb)return null;const h=fb.h.cars[i],b=fb.b,at=fp,n=h.n;fp+=n*2;if(h.key!==head.cars[i].key||!hide||h.sig!==hide.cars[i].sig)return null;let p=0,o=0;const next=()=>{const z=b[at+o]|b[at+n+o]<<8;o++;return p+=(z>>>1)^-(z&1)};return {l:h.l.map(L=>typeof L==='number'?L:L.map(([k,c,m])=>[k,c,Array.from({length:m*3},next)]))}}
+  const qs=[],tris=[],near=[],fine=[]
   let m0=0,out
   function unpack(i,b){
-   const o=open(b),q=decode(o.b,0,[o.h.near],o.h.nearN)
-   let r=hide&&regroup(q,o.h.near,o.h.nearN,hide.cars[i],head.pal)
+   const f=fineOf(i),words=f&&(f.w=[]),o=open(b),q=decode(o.b,0,[o.h.near],o.h.nearN,words)
+   let r=hide&&regroup(q,o.h.near,o.h.nearN,hide.cars[i],head.pal,f)
    if(!r){
     if(hide)console.warn('[cars26] 숨김 표가 모형과 다름',head.cars[i].key)
     r={out:q.out,n:q.list[0].length/2,all:q.list[0]}
    }
-   r.m0=m0;m0+=r.n;qs.push(r)
+   r.m0=m0;m0+=r.n;qs.push(r);fine[i]=(r.fine||[]).map((f,l)=>{if(!f)return null;const a=f.list.map((v,j)=>j%2?v:v+r.m0);a.tri=f.tri;a.lv=5+l;return a});r.fine=null
    near[i]=r.all.map((v,j)=>j%2?v:v+r.m0);tris[i]=head.cars[i].tris[0]
    return r
   }
@@ -114,9 +121,13 @@ async function loadAll37(){
   const view=(c,d,size)=>{const r=qs[c.type];if(!r.shell||!d||globalThis.CARS26_ALL||c.trunk>0||c.doors.some(v=>v>0))return null;if(abs(c.pitch)>.012||size<50)return r.whole??=(()=>{const a=r.shell.map((v,j)=>j%2?v:v+r.m0);a.tri=r.size.reduce((x,y)=>x+y,0);return a})()
    const s=sin(c.yaw),k=cos(c.yaw),x=d.x*k-d.z*s,z=d.z*k+d.x*s,e=Math.asin(min(1,max(0,d.y)))*D;let b=0;while(b<hide.band.length-2&&e>=hide.band[b+1])b++;const a=((Math.atan2(x,z)*D%360)+360)%360,bit=b*hide.na+min(hide.na-1,floor(a/(360/hide.na))),key=c.type*1000+bit
    let l=memo.get(key);if(!l){l=[];l.tri=0;for(let i=0;i<r.size.length;i++)if(r.mask(i,bit)){l.push(i+r.m0,r.shell[i*2+1]);l.tri+=r.size[i]}memo.set(key,l)}return l}
-  return {near,tris,view:hide&&!/[?&]carhide=0/.test(location.search)?view:()=>null,tex:sheet({out,rows})}
+  // 닫힌 차가 화면에서 1 m = px 점(CSS)일 때 쓸 벌. 겉모양 오차가 기기 점의 반보다 작은 것만, 없으면 null(온 모양)
+  const err=fb?.h.err||[0];if(fb&&err.slice(1).some((e,i)=>abs(e*.6-FB[i])>1e-6))console.error('[cars26] fine.bin 오차와 FB 가 다름')
+  const pick=(type,px)=>{let l=globalThis.Fine45?Fine45.level(err,px):0;while(l>0&&!fine[type]?.[l-1])l--;return l?fine[type][l-1]:null}
+  return {near,tris,fine,err,pick,view:hide&&!/[?&]carhide=0/.test(location.search)?view:()=>null,tex:sheet({out,rows})}
 }
 
+const FB=['.0072','.024','.048'] // fine.bin 벌마다 오차 × 0.6 (m)
 const VS=`
 precision highp int;
 #ifdef STREET26
@@ -134,14 +145,14 @@ void main(){
  #ifdef STREET26
  lv==4?texelFetch(workSheet,at,0).rg:
  #endif
- lv==0?texelFetch(m0,at,0).rg:texelFetch(m1,at,0).rg;
+ lv==1?texelFetch(m1,at,0).rg:texelFetch(m0,at,0).rg; // 5~7 = 줄인 벌도 m0
  vec4 A=texelFetch(cars,ivec2(0,ci),0),B=texelFetch(cars,ivec2(1,ci),0),C=texelFetch(cars,ivec2(2,ci),0),D=texelFetch(cars,ivec2(3,ci),0),E=texelFetch(cars,ivec2(4,ci),0);
  vec3 p=vec3(float(w.x&4095u)/4095.*2.5-1.25,float(w.x>>12&4095u)/4095.*2.05-.05,float(w.y&8191u)/8191.*5.5-2.75);
  vec2 o=vec2(float(w.y>>13&255u),float(w.y>>21&255u))/127.5-1.;
  vec3 n=vec3(o.x,1.-abs(o.x)-abs(o.y),o.y);if(n.y<0.)n.xz=(1.-abs(n.zx))*vec2(n.x<0.?-1.:1.,n.z<0.?-1.:1.);n=normalize(n);
  int ty=int(B.w);oP=p;
  // 열린 문·트렁크 둘레는 고무선이 넓게 드러나므로 거기만 뺌
- thin26=lv==0&&!(E.x>0.&&p.z<-1.)&&!(D.x+D.y+D.z+D.w>0.&&p.z>-1.5&&p.z<1.2)?float(w.y>>29):0.;
+ thin26=lv!=1&&lv!=4&&!(E.x>0.&&p.z<-1.)&&!(D.x+D.y+D.z+D.w>0.&&p.z>-1.5&&p.z<1.2)?float(w.y>>29):0.;
  #ifdef STREET26
  if(lv==4){
   p=(p+vec3(1.25,.05,2.75))*vec3(4./2.5,5./2.05,12./5.5)-vec3(2.,.5,6.);
@@ -164,6 +175,8 @@ void main(){
  texelFetch(pal,ivec2(int(w.x>>24),0),0);kind=vec4(tint.a,E.y,E.z,part==5?E.w:0.);
  if(tint.a<.5)tint.rgb=C.rgb;lamp=vec4(C.w,C.rgb);
  if(k<0||w==uvec2(0u))gl_Position=vec4(0.,0.,2.,1.);else gl_Position=projectionMatrix*viewMatrix*vec4(wP,1.);
+ // 줄인 벌에서는 칠과 그 위에 얹힌 유리·테가 서로 뚫지 않게 칠만 조금 뒤로(오차의 0.6배)
+ if(lv>4&&(tint.a<.5||thin26>.5))gl_Position.z+=(lv==5?${FB[0]}:lv==6?${FB[1]}:${FB[2]})*abs(projectionMatrix[2][2])*gl_Position.w;
 }`
 // 빛: 지하는 천장 등줄이 차에 비침(overhead), 밖은 하늘이 비침
 const FS=`
@@ -242,7 +255,8 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],eyeOf=null}){
  const still=layer(S,'cars26.still',outside?48000:300000),live=D===S?still:layer(D,'cars26.live',60000)
  const box=new THREE.Sphere(new THREE.Vector3(),2.9),stats={cars:0,tri:0,draws:0,level:0};let view={size:0,fr:null}
  function write(c){const o=c.slot*20,t=head.cars[c.type],rgb=t.rgb[c.paint];rec.set([c.x,c.y,c.z,c.yaw,c.pitch,c.steer,c.roll,c.type,rgb[0],rgb[1],rgb[2],c.lamp,...c.doors,c.trunk,t.size[0],t.size[2],c.windowB2||0],o);carT.needsUpdate=true}
- const put=(q,c)=>{const v1=one.view(c,eye,view.size),a=v1||one.near[c.type],b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=0}q.tri+=v1?v1.tri:head.cars[c.type].tris[0];c.lod=0;q.idx.array[q.k++]=c.slot}
+ const shut=c=>!(c.trunk>0||c.windowB2||c.doors.some(v=>v>0))
+ const put=(q,c)=>{const v1=outside||!shut(c)||!one.pick?null:one.pick(c.type,innerHeight/view.size),v2=v1||one.view(c,eye,view.size),a=v2||one.near[c.type],lv=v1?.lv||0,b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=lv}q.tri+=v2?v2.tri:head.cars[c.type].tris[0];c.lod=0;q.idx.array[q.k++]=c.slot}
  function flush(q){q.m.geometry.instanceCount=q.n;q.s.geometry.instanceCount=q.k;q.m.visible=q.s.visible=q.n>0;if(q.n){q.bit.updateRange.count=q.n*4;q.bit.needsUpdate=true;q.idx.updateRange.count=q.k;q.idx.needsUpdate=true}}
  const seen=c=>c.show&&(!view.fr||view.fr.intersectsSphere((box.center.set(c.x,c.y+.8,c.z),box)))
  let one=null,eye=null // eye = 카메라 쪽 방향, one = 정밀 모형 한 벌. 확대 단계에 따라 모형을 바꾸는 곳은 없음
@@ -252,10 +266,7 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],eyeOf=null}){
   if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c);if(live!==still)flush(still)}
   if(live!==still)live.n=live.k=live.tri=0;for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c);flush(live)
   stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);return stats}
- const api={cars,stats,own,mat,seen,revision38:0,pass39(cap){
-  const q=layer(D,'yard39.service',cap)
-  q.m.material=new THREE.ShaderMaterial({uniforms:{...mat.uniforms},vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide})
-  q.upload=()=>flush(q);return q}, dirty(){},single(o){if(!one)users37++;one=o;mat.uniforms.m0={value:o.tex}},select,write,still,live,
+ const api={cars,stats,own,mat,seen,revision38:0,pass39(){return layer(D,'yard39.service',1)}, dirty(){},single(o){if(!one)users37++;one=o;mat.uniforms.m0={value:o.tex}},select,write,still,live,
   add(c){const slot=free.pop();if(slot===undefined)return null;if(!c.live)api.revision38++;Object.assign(c,{slot,show:true,pitch:c.pitch||0,steer:c.steer||0,roll:c.roll||0,lamp:c.lamp||0,doors:c.doors||[0,0,0,0],trunk:0,y:c.y||0});cars.set(c.id,c);write(c);return c},
   remove(id){const c=cars.get(id);if(c){if(!c.live)api.revision38++;free.push(c.slot);cars.delete(id)}},
   dispose(){for(const q of new Set([still,live]))for(const m of [q.m,q.s]){m.removeFromParent();m.geometry.dispose()}if(one){
