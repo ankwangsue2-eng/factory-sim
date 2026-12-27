@@ -17,6 +17,8 @@ SET=r'''([d0,d1])=>{const L=Life20,D=window.Day33,go=L.advance.bind(L),day=D?.ad
 RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G=PEOPLE_FLOOR[e.key].ground,{hypot,sin,cos,abs,min,max,atan2,PI}=Math,shots=[]
  let live;const KEYS=['play6','cue29','act7','hands7','hand7','hand8','bag7','tuck6','wave6','target','duty36','errand36','tap7','sale7','wc33','o35','v36','moment17','crate','pose']
  const w0=a=>why(a);const why=a=>KEYS.filter(k=>k==='pose'?a.pose===14:a[k]).map(k=>k+(a[k]?.name?':'+a[k].name:a[k]?.c?.name?':'+a[k].c.name:'')).join('+')+(a.reach6?.drop>.03?'+숙여집기':'')+(live?.get(a)?`+장면${live.get(a).c.rank}(${(live.get(a).c.title||'').slice(0,24)}|${live.get(a).c.clips}${live.get(a).follow?'|상대':''})`:'')
+ const keys=a=>Object.keys(a).filter(k=>a[k]!=null&&a[k]!==false&&a[k]!==0&&/\d\d$|^(floor|kind|ride|step|slide|via|jam|yield|evade)/.test(k)).slice(0,26).join()
+ const desk=a=>f.src.items.some(o=>o[6]>.6&&o[6]<1.35&&abs(o[1]-a.rx)<4&&abs(o[2]-a.ry)<4&&[.35,.45,.55,.65,.75].some(u=>{const k=cos(o[5]||0),t=sin(o[5]||0),p=a.rx+sin(a.ra)*u-o[1],q=a.ry+cos(a.ra)*u-o[2];return abs(k*p-t*q)<o[3]/2&&abs(t*p+k*q)<o[4]/2}))
  const top=a=>{let h=0;for(const o of f.src.items){if(!(o[6]>.55&&o[6]<1.2)||abs(o[1]-a.rx)>3||abs(o[2]-a.ry)>3)continue;const k=cos(o[5]||0),t=sin(o[5]||0);for(const u of [.35,.5,.65]){const p=a.rx+sin(a.ra)*u-o[1],q=a.ry+cos(a.ra)*u-o[2];if(abs(k*p-t*q)<o[3]/2&&abs(t*p+k*q)<o[4]/2)h=max(h,o[6])}}return h}
  let t=0;while(t<sec){t+=S.go();await S.paint();S.frames++
   const O=CAP9.raw,B=CAP9.m,now=new Set(),seated=[],stand=[];live=window.Moments17?.current?.stage?.live
@@ -33,14 +35,14 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
     if(a.sit4>.9){S.sit++;const h=top(a);if(h){const y=[4,7,5,8].map(j=>at(j,1)-base);if(max(y[0],y[1])>h+.02||max(y[2],y[3])>h-.12)mark('무릎이 식탁 위','윗면 '+h+' 무릎 '+y.map(v=>v.toFixed(2)))}}continue}
    stand.push([a,x,z,at(1,0),at(1,2),at(2,0),at(2,2)]);{const j=k+12,tilt=Math.acos(max(-1,min(1,B[j+5]/(hypot(B[j+1],B[j+5],B[j+9])||1))))*180/PI;if(tilt>38){const w=w0(a);if(!w)mark('까닭 없이 숙임',(tilt|0)+'도');else{const q='숙임 '+w+' '+a.state;S.why[q]=(S.why[q]||0)+1}}}
    {const m=live?.get(a),hold=a.tray||a.tray6||a.cart7||a.pram6||a.hands7||a.hand7||a.bag7||a.hand8||a.crate||a.act7||a.reach6?.k>.05||a.target||a.play6||a.wc33||a.sale7||a.tap7||a.duty36||m&&(m.c.prop||m.c.stage?.items?.length)
-    const arm=[11,14].map(j=>[((at(j,0)-x)*n+(at(j,2)-z)*c)/H,(at(j,1)-base)/H]);cur.arm=!hold&&arm.every(v=>v[0]>.36&&v[1]>.8&&v[1]<1.45)?(p?.arm||0)+1:0;if(cur.arm===3)mark('빈손으로 두 팔 뻗음',arm.map(v=>v.map(q=>q.toFixed(2)).join('/'))+' '+Object.keys(a).filter(k=>a[k]&&typeof a[k]==='object'&&!/^(f|foot|four|actor4|motion4|draw|look|field|attention|record|goal|slot)$/.test(k)).join())}
+    const arm=[11,14].map(j=>[((at(j,0)-x)*n+(at(j,2)-z)*c)/H,(at(j,1)-base)/H]);cur.arm=!hold&&!desk(a)&&arm.every(v=>v[0]>.36&&v[1]>.8&&v[1]<1.45)?(p?.arm||0)+1:0;if(cur.arm===3)mark('빈손으로 두 팔 뻗음',arm.map(v=>v.map(q=>q.toFixed(2)).join('/'))+' '+Object.keys(a).filter(k=>a[k]&&typeof a[k]==='object'&&!/^(f|foot|four|actor4|motion4|draw|look|field|attention|record|goal|slot)$/.test(k)).join())}
    const D=p?hypot(x-p.x,z-p.z):0,move=D>.15&&D<2;if(move)S.walk++
    const w=why(a);if(hip<.76||head<.72){if(move)mark('기어감',`한 장에 ${D.toFixed(2)} m`);else if(!w)mark('주저앉음');else S.why[w+' '+a.state]=(S.why[w+' '+a.state]||0)+1}
    const len=ank.map(v=>hypot(v[0],v[2])/H),mid=hypot(ank[0][0]+ank[1][0],ank[0][2]+ank[1][2])/2/H,wide=hypot(ank[0][0]-ank[1][0],ank[0][2]-ank[1][2])/H
    if(max(...len)>.68||mid>.36||wide>1)mark('발 남음')
    const low=min(ank[0][1],ank[1][1]);if(low>.24*H)mark('떠 있음');if(low<-.01)mark('바닥에 묻힘')
-   if(move){const same=max(...[0,1].map(j=>hypot(loc[j][0]-p.loc[j][0],loc[j][1]-p.loc[j][1])));if(same<.03&&D>.22&&!a.foot?.ride)mark('미끄러짐',`한 장에 ${D.toFixed(2)} m, 다리 ${same.toFixed(3)}`)
-    const off=abs(atan2(sin(atan2(x-p.x,z-p.z)-a.ra),cos(atan2(x-p.x,z-p.z)-a.ra)));cur.side=off>PI/3&&D>.2?p.side+1:0;if(cur.side>=2&&!a.cart7&&!a.pram6)mark('옆걸음',(off*180/PI|0)+'도')}
+   if(move){const same=max(...[0,1].map(j=>hypot(loc[j][0]-p.loc[j][0],loc[j][1]-p.loc[j][1])));if(same<.03&&D>.22&&!a.foot?.ride)mark('미끄러짐',`한 장에 ${D.toFixed(2)} m, 다리 ${same.toFixed(3)} ${keys(a)}`)
+    const off=abs(atan2(sin(atan2(x-p.x,z-p.z)-a.ra),cos(atan2(x-p.x,z-p.z)-a.ra)));cur.side=off>PI/3&&D>.2?p.side+1:0;if(cur.side>=2&&!a.cart7&&!a.pram6)mark('옆걸음',(off*180/PI|0)+'도 '+keys(a))}
   }
   for(let i=0;i<seated.length;i++)for(let j=0;j<i;j++){const [p,x,z]=seated[i],[q,X,Z]=seated[j];if(hypot(x-X,z-Z)<.40)say('한 자리에 둘',p,`${p.state}·${q.state} 의자 ${p.chair}·${q.chair} 사이 ${hypot(x-X,z-Z).toFixed(2)} 상대 ${q.id} 까닭[${why(p)}] 자리 ${p.rx.toFixed(1)},${p.ry.toFixed(1)}`)}
   for(let i=0;i<stand.length;i++)for(let j=0;j<i;j++){const [p,x,z,cx,cz,hx,hz]=stand[i],[q,X,Z,CX,CZ,HX,HZ]=stand[j];if(abs(x-X)+abs(z-Z)>1.2||p.fam6||q.fam6||p.kid6||q.kid6)continue;const d=min(hypot(x-X,z-Z),hypot(hx-HX,hz-HZ));if(d<.27)say('서로 겹침',p,`${p.state}·${q.state} 사이 ${d.toFixed(2)} 상대 ${q.id} 까닭[${why(p)}] 상대 까닭[${why(q)}] 자리 ${p.rx.toFixed(1)},${p.ry.toFixed(1)}`)}

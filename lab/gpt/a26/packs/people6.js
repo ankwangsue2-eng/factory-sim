@@ -7809,7 +7809,15 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    a.frozen=a.blocked=a.tryAt=0;a.depart=time;a.blend=1
    if(a.chair<0&&p[3]>=0&&!(S9&&!S9.off(a)&&S9.plan(a.f,p)))a.chair=p[3] // 의자 앞에 설 때까지는 그 의자도 막힌 물건(seats9.js)
  }
+ // 앞 0.35~0.75 m 에 손 놓을 대(계산대·작업대·식탁)가 있나. 일하는 자세(17: 두 손을 앞에 내밂)는 그럴 때만: 식당 가운데서 빈손으로 두 팔 뻗고 서 있었음(광수 12/27 11·14·16층)
+ function bench6(a){
+   const L=a.f?.src?.items;if(!L)return true;const s=Math.sin(a.a),c=Math.cos(a.a)
+   for(const o of L){if(!(o[6]>.6&&o[6]<1.35)||Math.abs(o[1]-a.x)>4||Math.abs(o[2]-a.y)>4)continue
+     const k=Math.cos(o[5]||0),t=Math.sin(o[5]||0);for(const u of [.35,.45,.55,.65,.75]){const p=a.x+s*u-o[1],q=a.y+c*u-o[2];if(Math.abs(k*p-t*q)<o[3]/2&&Math.abs(t*p+k*q)<o[4]/2)return true}}
+   return false
+ }
  function stop(a,k,pose=10,dt=null){
+   if(pose===17&&!bench6(a))pose=10
    a.state=k;a.pose=pose;a.tray=pose===14;a.target=null;a.blend=1;a.goal=null;a.field=null;a.since=time
    a.due=dt===null?Infinity:time+dt
  }
