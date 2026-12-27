@@ -1,2 +1,2 @@
-python3 tools/cells_look.py out 7,12,291.76:5:14 2F; python3 tools/cells_look.py out 7,8,13 3F; python3 tools/staff_cars_look.py out
-A='&fit46=0' B='&fit46=1' python3 tools/zoom_film.py out 1F OUT
+STEPS=24 LAG=5 A='&fit46=0' B='&fit46=1' python3 tools/zoom_film.py out 7F
+STEPS=4 LAG=1 A='&fit46=0' B='&fit46=1' python3 tools/zoom_film.py out 7F 1F

@@ -23,9 +23,12 @@ with sync_playwright() as w:
           p.evaluate('async()=>{for(let i=0;i<3;i++){b5Time=9.91;dirty=true;await boot.frame()}}')
           if i>12 and not p.evaluate('()=>!!(GPU46.busy||GPU46.waiting||Mesh45.waiting)'):break
         k0=p.evaluate('()=>GPU46.fit.shrunk||0');p.evaluate('()=>{window.__slow=true}')
-        for i in range(N+9):  # 뒤 8장 = 멈춘 뒤
-          s=home[5]*TO**(min(i,N)/N);p.evaluate('async q=>{b5Time=9.91;setPose(q);dirty=true;await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)))}',far[:5]+[s])
-          im=Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB');key=(f,nm,i)
+        # 장 사이에 쉬는 틈이 없게: 이어진 화면 장마다 자리를 옮기고, 그 장이 그려진 직후에 캔버스를 떠 둠. 사진으로 바꾸는 일은 다 끝난 뒤.
+        # (12/27 전에는 장마다 화면 사진을 찍어서 그 사이 수십 장이 지나 그림이 다 돌아왔음 → 늘 0.000 %)
+        film=p.evaluate("""async([q,home,TO,N])=>{const keep=[],raf=()=>new Promise(r=>requestAnimationFrame(r));let first=__f;for(let i=0;i<N+9;i++){b5Time=9.91;setPose([...q.slice(0,5),home*TO**(Math.min(i,N)/N)]);dirty=true;const c=R.domElement,k=document.createElement('canvas');k.width=c.width;k.height=c.height;if(lower)drawB5(9.91);else draw(0);k.getContext('2d').drawImage(c,0,0);keep.push(k);await raf()}const n=__f-first,out=[];for(const k of keep)out.push(await new Promise(r=>k.toBlob(b=>{const f=new FileReader;f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)},'image/png')));return [n,out]}""",[far,home[5],TO,N])
+        print(f,nm,side,'지난 화면 장',film[0],'/',N+9,flush=True)
+        for i,raw in enumerate(film[1]):
+          s=home[5]*TO**(min(i,N)/N);im=Image.open(io.BytesIO(__import__('base64').b64decode(raw))).convert('RGB');key=(f,nm,i)
           if side=='A':shots[key]=im;continue
           A=shots.pop(key);d=np.asarray(ImageChops.difference(A,im).convert('L'));v=100*(d>24).mean();ea,eb=edge(A),edge(im);m=ea>40;r=eb[m].sum()/max(1,ea[m].sum())
           print(f'{f} {nm} {i:2d}장 폭 {s:6.1f} 다른 점 {v:.3f} % 가장자리 {r:.3f}',flush=True);bad+=v>.3 or r<.98
