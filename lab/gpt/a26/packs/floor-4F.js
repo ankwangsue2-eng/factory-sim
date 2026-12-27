@@ -3675,12 +3675,12 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
   // Every bay in the field is sent whole: rack, trim, shelf, dressing and each article in
   // its full form. No ranking, no triangle allowance.
   function render(cam,vp,level){
-   if(win.Goods40A)level=0
-   if(win.Outfit35){level=0;win.Outfit35.refresh("4F",racks,()=>win.Outfit35.reskin4(racks))}
+   if(!win.Fine45?.on)level=0
+   if(win.Outfit35)win.Outfit35.refresh("4F",racks,()=>{win.Outfit35.reskin4(racks);for(const r of racks)for(const z of r.zones)if(z.fine)z.fine.length=1})   // 철이 바뀌면 가벼운 벌도 다시
     fr26.setFromProjectionMatrix(local26.copy(vp));
     for(const b of bins){b.blocks.length=0;b.n=0}
     function send(a){
-     a=a[level];for(let i=0;i<a.parts.length;i++){const block=a.parts[i];if(!block)continue;
+     a=a[level]??=slim(a[0],level);for(let i=0;i<a.parts.length;i++){const block=a.parts[i];if(!block)continue;
        bins[i].n+=block.length/28;bins[i].blocks.push(block)}
     }
     let bays=0,items=0;
@@ -3693,12 +3693,15 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
     for(const b of bins){const cost=b.commit(!cam.isOrthographicCamera);if(cost)calls++;tri+=cost}
     return Object.assign(stats,{bays,tri,calls,items,level})
   }
-  function dispose(){
+  // 손이 쉴 때 멀리서 쓸 벌을 미리 만들어 둠
+  let gone45=false;
+  win.Warm26?.add(function*(){if(!win.Fine45?.on)return;for(const i of [3,2,1])for(const r of racks)for(const own of [r,...r.zones]){for(const k of ['base','trim','trim2','deck','deco','fine','extras'])if(own[k]){if(gone45)return;own[k][i]??=slim(own[k][0],i)}yield}});
+  function dispose(){gone45=true;
     for(let b of bins){b.mesh.removeFromParent();b.mesh.geometry.dispose();b.blocks.length=b.old.length=0}
     for(let item of [...materials,...geos,...prints])item.dispose();
     racks.length=catalog.length=0
   }
-  return {ids,racks,catalog,render,stats,dispose,meshes:bins.map(b=>b.mesh)}
+  return {ids,racks,catalog,render,stats,dispose,get meshes(){return bins.map(b=>b.mesh)}}
  }
 
 

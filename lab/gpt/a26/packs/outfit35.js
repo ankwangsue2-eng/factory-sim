@@ -28,7 +28,7 @@ function stock(key,what,stock2,groups,geo){
   const rail=!!g.rail||sku.kind==='봉'||kind==='H'
   if(!rail&&!['S','B','F'].includes(kind)&&!/신발|구두|가방|샌들|셔츠|니트|치마|원피스|코트|재킷|청바지|블라우스/.test(sku.sku[g.num]?.[1]))continue
   const top=g.p0.y+g.Z,tint=ink(id),summer=C()===1
-  g.original35=true
+  g.original35=true;g.active=-1
   for(let j=g.v;j<g.v+g.nv;j++){
    const i=4*j,y=j*3+1,h=(top-x[y])/(g.Z*2+.00001),l=(c[i]*.26+c[i+1]*.6+c[i+2]*.14)
    if(rail&&h<.123)continue
