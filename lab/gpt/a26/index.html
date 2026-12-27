@@ -4611,7 +4611,8 @@ window.ANS_CLOSE195=(()=>{
    const I=g.index,N=I?I.count:P.count,under=new Uint8Array(P.count),keep=new Uint8Array(P.count),at=i=>I?I.getX(i):i
    for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(deep())under[i]=2;else if(deep(.03))under[i]=1/* 바닥까지 통째로 올라온 아래 방 벽의 윗점: 아래 점과 이어진 세모만 뺌(북쪽 민 벽이 갈색 문 앞을 막았음) */}
    for(let i=0;i<N;i+=3){const a=at(i),b=at(i+1),c=at(i+2);if(!(under[a]&&under[b]&&under[c]&&under[a]+under[b]+under[c]>3))keep[a]=keep[b]=keep[c]=1}
-   let p=-1,c=0;for(let i=0;i<P.count;i++)if(under[i]&&!keep[i]){if(p<0)p=i;P.setXYZ(i,P.getX(p),P.getY(p),P.getZ(p));c++}
+   let c=0;const back=M.copy(o.matrixWorld).invert() // 한 점으로 모으지 않고 제자리에서 11층 바닥 밑으로 내림: 멀리서 쓰는 줄인 벌(Mesh45)은 세모 짝이 달라, 모은 점까지 건물을 가로지르는 갈색 긴 세모가 생겼음(12/27 팀장, 12층 중정)
+   for(let i=0;i<P.count;i++)if(under[i]&&!keep[i]){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);v.y=low-4.3;v.applyMatrix4(back);P.setXYZ(i,v.x,v.y,v.z);c++}
    if(c){P.needsUpdate=true;n+=c}
   })
   if(n)cleared12.add(s)

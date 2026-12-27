@@ -1,2 +1,2 @@
-KEEP=1 python3 tools/dark_day.py out 16F 11F 2F 1F 14F
-python3 tools/pose_look.py out '{"16F":{"바1431":[325,1,-43,0,1.0,30],"식당1431":[297,1,-52,0,1.0,30]},"7F":{"식당1431":[330,1,10,0,1.0,46]}}'; MIN=960 python3 tools/pose_look.py out '{"7F":{"식당1600":[330,1,10,0,1.0,46]},"16F":{"식당1600":[297,1,-52,0,1.0,30]}}'; MIN=1060 python3 tools/pose_look.py out '{"16F":{"바1740":[325,1,-43,0,1.0,30]}}'
+python3 tools/long_tri.py out 12F 8F 11F 14F 16F 9F; KEEP=1 python3 tools/dark_day.py out 12F
+MIN=960 ADV=150 python3 tools/pose_look.py out '{"16F":{"식당1600_150초":[297,1,-52,0,1.0,30]},"7F":{"식당1600_150초":[330,1,10,0,1.0,46]}}'; KEEP=1 python3 tools/dark_day.py out 13F 17F 15F 10F
