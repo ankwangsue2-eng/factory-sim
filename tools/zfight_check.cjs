@@ -34,7 +34,7 @@ function scan(file){
  function blocked(px,py,pz,dx,dy,dz){ // 0.5칸씩 걸어가며
   let x=floor(px/G),y=floor(py/G),z=floor(pz/G);const s=[dx,dy,dz].map(v=>v>0?1:-1),p=[px,py,pz],d=[dx,dy,dz],c=[x,y,z],t=[0,1,2].map(a=>abs(d[a])<1e-9?1e9:((c[a]+(s[a]>0?1:0))*G-p[a])/d[a]),dt=d.map(v=>abs(v)<1e-9?1e9:G/abs(v))
   for(let g=0;g<200;g++){const a=grid.get(gk(c[0],c[1],c[2]));if(a)for(const i of a){const den=nx[i]*dx+ny[i]*dy+nz[i]*dz;if(h.draws[D[i]].side!==2&&den>=0)continue;if(abs(den)<1e-6)continue
-     const T=(pd[i]-nx[i]*px-ny[i]*py-nz[i]*pz)/den;if(T<.006)continue;const X=px+dx*T,Y=py+dy*T,Z=pz+dz*T,k=i*16;let ok=1
+     const T=(pd[i]-nx[i]*px-ny[i]*py-nz[i]*pz)/den;if(T<.0022)continue;const X=px+dx*T,Y=py+dy*T,Z=pz+dz*T,k=i*16;let ok=1
      for(let j=0;j<3&&ok;j++){const u=k+j*3,v=k+((j+1)%3)*3,ex=F[v]-F[u],ey=F[v+1]-F[u+1],ez=F[v+2]-F[u+2],wx=X-F[u],wy=Y-F[u+1],wz=Z-F[u+2],cr=(ey*wz-ez*wy)*nx[i]+(ez*wx-ex*wz)*ny[i]+(ex*wy-ey*wx)*nz[i];if((h.draws[D[i]].side===1?-cr:cr)<0)ok=0}
      if(ok)return true}
    const m=t[0]<t[1]?(t[0]<t[2]?0:2):(t[1]<t[2]?1:2);c[m]+=s[m];t[m]+=dt[m];if(c[m]*G<lo[m]-1||c[m]*G>hi[m]+1)return false}
