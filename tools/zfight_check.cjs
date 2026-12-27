@@ -80,6 +80,7 @@ function scan(file){
     const id=[A1.name+' '+col(i),A2.name+' '+col(j)].sort().join(' ⇄ ')+'|'+a+(na>0?'+':'-')+'|'+round(c[a]*20)+'|'+floor(cx/1.5)+'|'+floor(cy/1.5)
     let r=pairs.get(id);if(!r)pairs.set(id,r={a:A1.name,b:A2.name,ma:A1.mname,mb:A2.mname,ca:col(i),cb:col(j),area:0,gap:0,gmin:9,pts:[],n:[nx[i],ny[i],nz[i]].map(v=>+v.toFixed(2)),up:abs(ny[i])>.9,two:dot<0})
     {const f1=push(A1,F[k+9]),f2=push(A2,F[m+9]),lift=(h1-h2)*sign(na)*(dot<0?1:1)*.64*abs(na),sep=lift+f1-f2 // 40도 눈에서 깊이 차
+     if(ar>(r.big||0)){r.big=ar;r.lift=+(lift*1000).toFixed(3);r.sep=+(sep*1000).toFixed(3);r.cls=[A1,A2].map(d=>[d.tie?d.inst?'낱개':'칠':d.tex?'그림':'한색',rankOf(d.leaf??d.name.split(' › ').pop()),d.mname]);r.cc=[F[k+9],F[m+9]]}
      if(abs(sep)<NOISE)r.fight=(r.fight||0)+ar;else if(abs(h1-h2)*abs(na)>.0004&&sep*lift<0)r.flip=(r.flip||0)+ar}
     r.area+=ar;r.gap=max(r.gap,gap);r.gmin=min(r.gmin,gap);r.pts.push([ar,...c]);
    }}}

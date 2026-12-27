@@ -1760,9 +1760,10 @@ const FLAT26=(()=>{
  const ORDER=[
   [-5,/lift banks$|^Wide · EV$|^EV · car/],                             // 승강기 통
   [-4,/^실내 .*멀리$/],                                     // 다른 층에서 비쳐 보이는 먼 실내
-  [-3,/^(box|steel|out|wood|rim|lin|inn|cw|cw17|lamp)$/],           // 건물 겉껍질
+  [-3,/^(steel|out|wood|rim|lin|inn|cw|cw17|lamp)$/],           // 건물 겉껍질
   [-2.5,/바깥벽 채움$|^Wide · liners$/],                               // 벽 속 채움
   [-.6,/^R11 solid$|^yard\.structure$/],                                                  // 벽·기둥 몸통(바닥 마감과 벽 마감판이 이김)
+  [.7,/^box$/],                                                        // 쇼윈도 금색 틀
   [1,/Mannequin26$|^시설 장비 |^유도등 26|· hinges$|^S-LOBBY1 · 틀$|individual merchandise|책 표지$|^AN’S · 디테일|^ESC-20 · 고정판/]
  ]
  const rank=new WeakMap(),of=o=>{let r=rank.get(o);if(r===undefined){r=0;const n=o.name||'';for(const [k,t]of ORDER)if(t.test(n)){r=k;break}rank.set(o,r)}return r}
