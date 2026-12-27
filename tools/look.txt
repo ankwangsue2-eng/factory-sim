@@ -1,3 +1,2 @@
-timeout 1350 python3 tools/fine_look.py out B1 1F; true
-timeout 1350 python3 tools/fine_look.py out 2F 3F 4F 5F; true
-timeout 1350 python3 tools/fine_look.py out 7F 6F 8F 9F; true
+timeout 1350 python3 tools/cpu_prof.py out 1F 7F; true
+timeout 1350 python3 tools/cpu_prof.py out B1 5F; true
