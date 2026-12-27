@@ -20,7 +20,6 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
  }
  function build(C,{data,h,f,box,headroom}){
  win.ANSEsc26?.open(data.unit11);const T=win.THREE,p=globalThis.Restroom33?.has('11F')?{...data.unit11,items:data.unit11.items.filter(([i])=>i<244||i>261)}:data.unit11,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
- const eye40H=!/[?&]eye40H=0(?:&|$)/.test(win.location?.search||'');
  const root=new T.Group();root.name='11F · v3.1 · 하늘 미술관';root.position.y=h;C.scene.add(root);
  C.peopleLimit=0;
  const U=C.unit11={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{}},bounds:{},draw:[]},log=U.report;
@@ -909,11 +908,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
     bezel(X,.079,1.022,.009,ice,.004,7);
     topInk(X,.021,1.044,.043,.027,alloy);
    }
-   if(eye40H){
-    // 높은 칸은 u=.10부터. 책과 받침을 세 안내기 왼쪽의 상판 안에 둔다.
-    b(.18,-.041,1,.146,.109,.011,brass);
-    upright(.18,-.041,1.011,.125,.201,7)
-   }else upright(.033,-.041,1,.159,.211,7);
+   upright(.033,-.041,1,.159,.211,7);
    folio(-.52,.031,.75,.208,.176,36,true)
   }else if(i===207){
    lamp(-1.21,-.069,1.001,i,1);
@@ -1770,17 +1765,6 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
     board(hangWords(i,t),0,t*(d/2+.001),Z+.236,w-.084,.232,ivory,navy,t===1?0:PI)
    }mark('rig');return
   }
-  // 동쪽 종합 안내의 하단과 소화전 상단이 겹쳤다. 같은 벽의 비어 있는 구간으로 옮긴다.
-  if(eye40H&&i===200)place(x+.99,y,angle);
-  if(eye40H&&(i===179||i===180)){
-   const W=w-.016,V=.08-d/2;
-   b(0,V+.009,1.345,W,.018,.51,navy);
-   b(0,V+.019,1.817,W-.04,.002,.007,brass);
-   board(i===179?'작은 전시실 1':'작은 전시실 3',0,V+.019,1.73,W-.05,.13,ivory,navy);
-   board(i===179?'조선의 하루':'물과 풍경',0,V+.019,1.59,W-.05,.113,'#ebcd94',navy);
-   board('전시실 안에서 발권',0,V+.019,1.448,W-.05,.102,ivory,navy);
-   return
-  }
   const lines=plaque(i,r),t=lines.length===6?.84:lines.length===3?.485:.36;
   const depth=d/2+.010;
   b(0,.017,1.60-t/2,w,depth*2,t,navy);b(0,depth+.017,1.60-t/2+.01,w-.018,.004,.012,brass);
@@ -1789,7 +1773,6 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
  function orientation(i,r){
   if(i===181||i===201||i===170||i===171)return 'E';
   if(i===182||i===202)return 'W';if(i===247||i===251)return 'E';if(i===256||i===260)return 'W';
-  if(eye40H&&(i===179||i===180))return 'N';
   if(i>=179&&i<=180||i>=199&&i<=200)return 'S';
   if(i>=334)return 'E';return null
  }
@@ -1872,16 +1855,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
     b(0,0,0,w,d-.013,H,'#d8d5cf');
     for(let a=0;a<4;a++)for(let j=0;j<3;j++){
      const u=(a-1.5)*.3,z=.322+.583*j;
-     if(eye40H&&(i===193||i===194)){
-      // 한 잠금장치에 문 하나. 모형 안에 여러 문이 그려진 사진이 반복되지 않게 한다.
-      const no=(i===193?'W':'E')+String(1+(2-j)*4+a).padStart(2,'0'),v=d/2;
-      b(u,v-.0035,z-.286,.294,.006,.572,i===193?'#e4ded0':'#d8e0dd');
-      board(no,u-.066,v+.0005,z+.175,.113,.058,ivory,navy);
-      for(let t=0;t<3;t++)b(u,v+.0005,z-.216+t*.019,.142,.002,.006,'#7d827e');
-      b(u+.076,v+.0005,z-.04,.071,.002,.09,bronze)
-     }else{
-      art(u,d/2-.004,z,.295,.574,'D01');panel(u+.084,d/2-.002,z,.044,.059,null,ink)
-     }
+     art(u,d/2-.004,z,.295,.574,'D01');panel(u+.084,d/2-.002,z,.044,.059,null,ink)
     }break}
    case 'counter':case 'desk':island(i);break;
    case 'equip':{

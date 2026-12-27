@@ -20,7 +20,6 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
  link.builds.set(13,build);
  function build(C,{data,h,f}){
  const T=win.THREE,p=data.unit13,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
- const eye40H=!/[?&]eye40H=0(?:&|$)/.test(win.location?.search||'');
  const root=new T.Group();root.name='13F · v2.1 · 문화홀 / 문화센터';root.position.y=h;C.scene.add(root);
  const U=C.unit13={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{}},bounds:{},draw:[]},log=U.report;
  const tiles={"D13": [5, 5, 100, 300], "G02": [5, 315, 216, 504], "G01": [5, 829, 216, 504], "G10": [5, 1343, 252, 504], "M03": [231, 5, 340, 340], "M24": [231, 355, 340, 340], "M19": [231, 705, 340, 340], "M18": [267, 1055, 340, 340], "M17": [267, 1405, 340, 340], "M15": [581, 5, 340, 340], "M12": [581, 355, 340, 340], "M11": [581, 705, 340, 340], "M10": [617, 1055, 340, 340], "M08": [617, 1405, 340, 340], "M07": [931, 5, 340, 340], "M06": [931, 355, 504, 504], "M21": [1281, 5, 340, 340], "S02": [267, 1755, 504, 284], "S03": [967, 869, 1024, 576], "P04": [781, 1755, 504, 283], "S01": [967, 1455, 504, 252], "S26": [1631, 5, 300, 150], "S23": [1631, 165, 300, 150], "S22": [1631, 325, 300, 150], "S21": [1295, 1717, 300, 150], "S20": [1295, 1877, 300, 100]};
@@ -511,8 +510,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   }
   log.retiredGeometry=[oldFire.reduce((a,o)=>{let key=o.scale.y.toFixed(3);a[key]=(a[key]||0)+1;return a},{}),detectors.reduce((a,o)=>{let key=o.scale.y.toFixed(3);a[key]=(a[key]||0)+1;return a},{})];
   log.replaced=[oldFire.length,detectors.length];
-  // 부착물 뒤 벽을 바닥부터 천장까지 파내지 않는다.
-  const boxes=p.items.filter(([i,v])=>![2,3].includes(i)&&!(eye40H&&(i===264||i===275||i>=323&&i<=329&&i!==326)));
+  const boxes=p.items.filter(([i,v])=>![2,3].includes(i));
   // A shallow rebate only in the facing leaf behind the built-in; leave the centre line,
   // back face, upper wall, cut tags, room and nominal wall thickness untouched elsewhere.
   for(const o of parts){
@@ -992,26 +990,6 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
  }
  function signage(i,r){
   if(i===264){
-   if(eye40H){
-    // 조리실. 옷걸이 봉을 벽에 고정하고 실제 끈, 여밈띠와 덧주머니를 단다.
-    const v=.08-d/2;
-    for(const s of [-1,1])b(s*(w/2-.025),v+.012,1.627,.035,.024,.034,walnut);
-    b(0,v+.036,1.63,w,.024,.028,brass);
-    for(let n=0;n<6;n++){
-     const u=((n+.5)/6-.5)*w,t=v+.048,z=.756+.009*(n%3);
-     const cloth=['#48726b','#d6bb95','#536573'][n%3];
-     for(const s of [-1,1])beam(point(u+s*.047,t,1.463),point(u+s*.009,t,1.644),.013,cloth);
-     b(u,t,1.321,.112,.01,.145,cloth);
-     addFace('finish',[point(u-.098,t+.005,1.2),point(u+.098,t+.005,1.2),
-      point(u+.056,t+.005,1.321),point(u-.056,t+.005,1.321)],cloth,null,0,null,0,true);
-     b(u,t,z,.196,.01,1.2-z,cloth);
-     b(u,t+.0065,1.196,.196,.003,.019,ivory);
-     b(u,t+.0065,z+.237,.124,.003,.111,n%3===1?'#b59469':'#344d51');
-     b(u,t+.009,z+.343,.124,.002,.006,ivory);
-     b(u,t+.006,z+.019,.19,.002,.004,ivory)
-    }
-    return
-   }
    b(0,0,1.63,w,.085,.028,brass);
    for(let n=0;n<6;n++){
     const u=((n+.5)/6-.5)*w;
@@ -1020,41 +998,11 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
    }return
   }
   if(i===275){
-   if(eye40H){
-    // 안내지 꽂이. 같은 책장 사진 네 장을 강좌실별 인쇄물로 교체.
-    const V=.08-d/2;
-    b(0,V+.009,1.187,w,.018,.537,white,wood);
-    for(let k=0;k<4;k++){
-     const u=(k-1.5)*.392,accent=[navy,'#84452e','#366956','#675785'][k];
-     b(u,V+.025,1.24,.333,.014,.441,ivory);
-     board('강좌실 '+(k+1),u,V+.033,1.588,.327,.134,white,accent);
-     board(['재료 탐구','영어 회화','만들기','독서 모임'][k],u,V+.033,1.449,.327,.107,accent,ivory);
-     for(let t=0;t<3;t++)b(u-.018*t,V+.033,1.367-.024*t,.24-.036*t,.002,.006,'#a39479');
-     b(u,V+.034,1.231,.361,.032,.009,brass);
-     b(u,V+.046,1.24,.361,.008,.064,accent)
-    }
-    return
-   }
    b(0,-.002,1.205,w,d-.004,.498,white,wood);
    for(let n=0;n<4;n++)art((n-1.5)*.392,.014,1.446,.378,.421,'G10',[0,.698,1,1]);return
   }
   if(i>=176&&i<=179){b(0,0,1.38,w,d,.94,ink);art(0,d/2+.001,1.85,w-.04,.9,'M06');return}
-  if(i===180||i===207){
-   b(0,0,1.0,w,d,1.20,'#a6a6a2');art(0,d/2+.002,1.60,w-.05,1.155,'M17');
-   b(0,d/2,.993,w,.066,.029,brass);
-   if(eye40H){
-    // 강좌실 2·3. 가로로 눕힌 펜과 지우개는 기존 분필받이 위에 붙인다.
-    const X=i===180?.98:.74,V=d/2+.017,Z=.993+.029;
-    for(let k=0;k<3;k++){
-     const u=X+(k-1)*.161,c=['#325370','#ad5038','#2c393d'][k];
-     b(u,V,Z,.109,.016,.016,'#f8f3e8');
-     b(u-.0645,V,Z,.020,.016,.016,c);b(u+.0595,V,Z,.01,.016,.016,c)
-    }
-    b(X+.384,V,Z,.143,.03,.012,'#3d403f');
-    b(X+.384,V,Z+.012,.135,.028,.025,i===180?'#375977':'#538372');
-   }
-   return
-  }
+  if(i===180||i===207){b(0,0,1.0,w,d,1.20,'#a6a6a2');art(0,d/2+.002,1.60,w-.05,1.155,'M17');b(0,d/2,.993,w,.066,.029,brass);return}
   if(i===231||i===242){
    const H=i===231?.93:.84;
    b(0,0,1.6-H/2,w,d,H,ink);art(0,d/2+.002,1.6,w-.016,H-.016,'P04');log.signs.push([i,'P04',r.face]);return
@@ -1065,17 +1013,6 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   }
   if(i===322||i===326){
    b(0,0,1.192,1.4,d,.821,ink);art(0,d/2+.002,1.6,1.4,.79,'S02');log.signs.push([i,'S02',angle]);return
-  }
-  if(eye40H&&i>=323&&i<=329){
-   const stair=i===323||i===327,id=i<327?'W2':'E2';
-   // 벽 중심에서 80 mm 떨어진 마감면에 표지를 밀착한다.
-   const V=.08-d/2,W=stair?min(w-.016,.378):w-.016,Z=stair?.43:.39,face=V+.016;
-   const base=stair?'#205d46':navy,edge=stair?'#a5c8af':brass;
-   b(0,V+.008,1.7-Z/2,W,.016,Z,edge);
-   b(0,face+.001,1.707-Z/2,W-.014,.002,Z-.014,base);
-   const lines=stair?[id+' 계단','↓ 피난','위로 14층까지']:['고객 승강기 A · B','중앙 승강장',id+'는 12층까지'];
-   lines.forEach((s,k)=>board(s,0,face+.003,1.7+(1-k)*Z*.295,W-.038,Z*.263,k===2?'#f2d9a9':white,base));
-   log.signs.push([i,lines.join(' '),angle]);return
   }
   const text=r.label.split('"')[1]||r.label;
   b(0,0,1.562,w,d,.276,r.col);board(text,0,max(.095,d/2+.009),1.7,w-.005,.269,white,r.col);
@@ -1192,10 +1129,6 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   b(-.45,-d/2+.066,0,.90,.126,.711,lectern,oak);
   b(-.45,0,.711,.90,d,.039,white,stone);
   panel(.45,d/2-.011,.81,.876,.011,null,brass);
-  if(eye40H){
-   b(.45,d/2-.008,.50,.61,.008,.205,brass);
-   board('강좌 접수',.45,d/2-.003,.603,.59,.181,ivory,navy)
-  }
   b(.36,-.064,1.05,.202,.175,.019,ink);b(.36,-.064,1.069,.053,.038,.086,ink);
   b(.36,-.064,1.155,.364,.043,.257,ink);panel(.36,-.087,1.283,.342,.23,null,'#536876',2,null,PI);
  }
