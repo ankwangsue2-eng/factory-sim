@@ -232,6 +232,8 @@ G.Day33Scene=async function(A,hooks){
   if(k!==key)init(k)
   if(garage(k)){
    const m=A.minute,staff=[],mom=k==='B2'&&G.MomentsB2
+   /* 지하 2층 로비 손님(People6): 차고 갈래가 먼저 돌아 나가 12/27 04:12 부터 셈만 하고 안 그려졌음 — 다른 층과 같은 조건으로 먼저 그림(끄기 &b2crowd=0) */
+   if(k==='B2'&&!G.Home38?.dawn?.(m)&&A.crowd(k,m)&&G.People6?.live?.key===k&&G.People6.live.on&&!/[?&]b2crowd=0(&|$)/.test(location.search))G.Life20.paint(k,R,camera,C)
    G.Service38A3?.collect?.(k,m,staff,C)
    G.People40?.round(k,m,staff,C)
    if(mom){
