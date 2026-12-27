@@ -458,7 +458,30 @@ function attach(S){
    const enter=P.start<630&&g.in38==null
    if(enter?m<start+.6+index*2.3:m<1192+index*3)return
    if(!init){
-    if(!trip&&!pick(false))return
+    if(!enter&&globalThis.People40?.on42)g.depart42=true
+    if(!trip&&!pick(false)){
+     // Another family may still have the only public lift. Approach
+     // a free waiting point without taking its lift or entrance lane.
+     if(!enter&&globalThis.People40?.on42&&!ph&&a.f===f&&!a.owned38&&!a.wc33){
+      if(!g.foyer42){
+       let best=Infinity
+       for(const q of f.moves){
+        if(!q.reserve38||!q.out||q.type!=='elevator'||!q.id.includes('고객'))continue
+        for(const p of f.p.walk){
+         const d=dist(p,q.path[1])
+         if(d<4||d>9||d>=best||p.owner||!free(p,.65)||!People40.same(f,a,p[0],p[1]))continue
+         g.foyer42=p;best=d
+        }
+       }
+      }
+      const p=g.foyer42
+      if(p&&dist(pos(a),p)>1.1&&(!a.goal||dist(a.goal,p)>.05)){
+       S.release(a);S.go(a,'famWalk',[p[0],p[1],p[2],-1],10)
+      }
+     }
+     return
+    }
+    g.foyer42=null
     if(!enter){
      const target=min(2.1,trip.reach-1.24),dest=trip.T(target)
      if(dist(pos(a),dest)>1.30||!n.line(a.x,a.y,...dest,.25)||who.some(b=>dist(pos(a),pos(b))>1.95)){
@@ -475,15 +498,34 @@ function attach(S){
     init=true
    }
    if(guide){
-    let ready=true
+    let ready=true,progress=false
     for(const [b,d] of guide){
      const len=dist(pos(b),d),p=gather(b,d)
+     if(dist(pos(b),p)>.0001)progress=true
      if(len>.001)ready=false
      point(b,p,trip.yaw+PI)
      const cell=b.cell38??={lane38:g,role:b.role,id:b.id,state:b.state}
      Object.assign(cell,{x:b.x,y:b.y,px:b.px,py:b.py,stamp:b.stamp});n.insert(cell)
     }
-    if(!ready)return
+    if(!ready){
+     // After rounding a corner a child may now be ahead of the adult.
+     // Reassign the three queue places if nobody can take the next step.
+     // Body positions and the existing lift booking remain untouched.
+     if(!progress&&!ph&&who.length===3&&globalThis.People40?.on42){
+      People40.lineUp(who,lane,s,trip,false)
+      if(guide.every(([b],i)=>b===who[i])){
+       const missing=[]
+       guide.forEach(([b,d],i)=>{if(dist(pos(b),d)>.001)missing.push(i)})
+       if(missing.length>1){
+        const [i,j]=missing
+        ;[who[i],who[j]]=[who[j],who[i]]
+        lane[i]=who[i];lane[j]=who[j]
+       }
+      }
+      guide=who.map((b,i)=>[b,trip.T(s+i*.6)])
+     }
+     return
+    }
     guide=null;who.forEach(b=>n.remove(b));place(s,true,false)
    }
    const id=trip.q.id
