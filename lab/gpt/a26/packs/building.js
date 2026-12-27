@@ -6056,7 +6056,7 @@ function drain24(vc){
   const cross=(poly,hc)=>{const r=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if((a[2]-hc)*(b[2]-hc)<0||(a[2]===hc&&b[2]!==hc)){const t=(hc-a[2])/(b[2]-a[2]);r.push({i,t,x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,tx:b[0]-a[0],ty:b[1]-a[1],th:b[2]-a[2]})}}return r};
   const bO=band(D.outer),bI=band(D.inner);
   const join41=globalThis.ANS_FIX41!==false
-  // 돌 마감에 매립된 같은 색 홈. 빗물 좌표와 배수 폭은 유지한다.
+  // G1~G5 양측의 6 cm 골. 높이·폭과 빗물 좌표는 유지하고 지붕 돌색에 맞춘다.
   const onTop=(c,bb,R)=>{const n0=bb[c.i],n1=bb[(c.i+1)%bb.length],nx=n0[0]+(n1[0]-n0[0])*c.t,ny=n0[1]+(n1[1]-n0[1])*c.t,l=Math.hypot(nx,ny)||1,L=Math.hypot(c.tx,c.ty)||1;
     return {x:c.x+nx/l*R,y:c.y+ny/l*R,ux:c.tx/L,uy:c.ty/L,sl:c.th/L}};
   // 다섯 줄을 같은 간격으로. 맨 위 줄은 옛 자리(72.5)에서는 17층 모서리 곡면을 타서 휘고, 그 자리 지붕이 두 배로 가팔라 굵게 보였음(광수 12/23)
@@ -6073,7 +6073,7 @@ function drain24(vc){
       // 띠를 24칸으로 나눠 칸마다 지붕 곡면 높이에 붙임(두 끝만 맞추면 가운데가 묻혀 점선처럼 끊겼음)
       const N=48,on=(k,w)=>{const t=k/N,at3=w=>{const a=at(O,w),b=at(I,-w),x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;return [x,roofY(x,z)??a[1]+(b[1]-a[1])*t-.022,z]},l=at3(-.11),r=at3(.11),m=at3(0),f=(w+.11)/.22;
         return [l[0]+(r[0]-l[0])*f,Math.max(m[1],(l[1]+r[1])/2)+(r[1]-l[1])*(f-.5)+.022,l[2]+(r[2]-l[2])*f]};
-      for(let k=0;k<N;k++)for(const [w,h,col] of (join41?[[.11,0,'#DAD0BA'],[.03,.008,'#CFC5B1']]:[[.11,0,'#DDD4C3'],[.03,.012,'#5A544B']])){
+      for(let k=0;k<N;k++)for(const [w,h,col] of (join41?[[.11,0,'#DAD0BA'],[.03,.012,'#D5CAB5']]:[[.11,0,'#DDD4C3'],[.03,.012,'#5A544B']])){
         const q=[on(k,-w),on(k+1,-w),on(k+1,w),on(k,w)];q.forEach(p=>p[1]+=h);quad(...q,col)}
       const L=Math.hypot(I.x-O.x,I.y-O.y);if(!(L>1&&L<30))continue;st.gutter_m=(st.gutter_m||0)+L;
       globalThis.CourtRain38?.gutter(Array.from({length:N+1},(_,i)=>on(i,0)));

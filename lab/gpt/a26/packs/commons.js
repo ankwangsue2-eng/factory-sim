@@ -15465,6 +15465,7 @@ function sectionWorld12(C,floor){
    #include <clipping_planes_fragment>
    if(plateOn24>.5){
     vec2 q=vec2(p24.x-root24.x,root24.z-p24.z);float past24=q.y-tail24.x;
+    ${globalThis.ANS_FIX41!==false&&floor===8?'if(s18On>.5&&q.y<=6.101&&p24.y-root24.y>s18Base+.001)discard;':''}
     if(past24>0.&&q.y<front24&&abs(q.x-40.)>30.&&p24.y-root24.y>tail24.y+past24*(tail24.z+past24*tail24.w)-4.25)discard;
    }
    if(plateOn24>.5&&p24.y-root24.y>s18Base-low24){
@@ -15778,11 +15779,13 @@ function roofs195(C){
  if(finish41){
   // FIX41 ①② 실제 처마가 층 단면과 만나는 선. 양쪽 원호는 서로 반대 방향이다.
   // 어깨의 원호 안으로 물려, 경사면이 낮은 곳에서 수평 마감이 밖으로 나오지 않게 한다.
-  const H=outlines[selected-8].h-.042, end=run198[selected-8]+.066
+  const H=outlines[selected-8].h-.042, end=run198[selected-8]+(selected===8?0:.066)
   const cut=(loop,R)=>clipFront(loop.map((p,i)=>{
    const a=loop[(i+loop.length-1)%loop.length],b=loop[(i+1)%loop.length]
    const dx=b[0]-a[0],dy=b[1]-a[1], t=Math.min(R,Math.max(0,H-p[2]+R))
-   const d=(.018+R-Math.sqrt(Math.max(0,R*R-t*t)))/Math.hypot(dx,dy)
+   // 8층 남쪽은 마당을 향한 벽선에서 정확히 멈춘다. 잔디 위로 판을 연장하지 않는다.
+   if(selected===8&&loop===plan.inner)return [p[0],p[1]]
+   const d=((selected===8?.002:.018)+R-Math.sqrt(Math.max(0,R*R-t*t)))/Math.hypot(dx,dy)
    return [p[0]-dy*d,p[1]+dx*d]
   }),end)
   const outer=cut(plan.outer,plan.rimR||2.5),inner=cut(plan.inner,1)
@@ -15794,7 +15797,10 @@ function roofs195(C){
    top(path,H,tone('#D5C8B3'))
    for(let i=0;i<path.length;i++)side(path[i],path[(i+1)%path.length],H-.19,H,band)
   }
-  if(selected===8)close(contour)
+  if(selected===8){
+   // 분리된 두 띠를 닫으면서 생겼던 사선 쐐기 대신, 안쪽 원호의 모든 표본을 따라 한 번만 막는다.
+   close(contour)
+  }
   else{
    // 경사 지붕보다 높은 판이 남지 않도록 해당 층을 지나는 구간만 남긴다.
    const y0=run198[selected-9]+1.45
@@ -15812,7 +15818,7 @@ function roofs195(C){
    }
   }
   // 앞쪽 단면에 돌 마구리와 안쪽 줄눈. 중정 양 날개 사이에는 만들지 않는다.
-  for(const [A,B] of [[outer.at(-1),inner[0]],[inner.at(-1),outer[0]]]){
+  if(selected!==8)for(const [A,B] of [[outer.at(-1),inner[0]],[inner.at(-1),outer[0]]]){
    const x=Math.min(A[0],B[0])+.10,u=Math.max(A[0],B[0])-.10
    if(u-x<.5)continue
    const line=(a,b,r,t,Q,col)=>top([[a,r],[b,r],[b,t],[a,t]],Q,col)

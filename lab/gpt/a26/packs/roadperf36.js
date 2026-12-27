@@ -27,8 +27,8 @@ function attach(st,one,head){
   const a=rt(),p=projection(c,a.width,a.height,!!a.samples,section41||cam)
   if(only!=='live'){
    c.frame=p;c.ztest=sel&&!section41?depth(c,p):null
-   // 단면에서 실제로 남은 면만 깊이 검사한다. 원본 차종·색·바퀴를 한 묶음으로 유지한다.
-   c.stat.park=pass(c,st.still,p,fr,sel&&!section41,false)
+   // 단면에서 실제로 남은 면만 깊이 검사한다. 실내 카메라의 가시 영역 및 세모 검사는 유지한다.
+   c.stat.park=pass(c,st.still,p,fr,sel,false)
    still(c,fr,sel)
   }
   // The optional cars=1 route has no Street26 controller.
