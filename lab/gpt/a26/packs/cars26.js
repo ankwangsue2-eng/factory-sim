@@ -249,9 +249,9 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],eyeOf=null}){
   if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c);if(live!==still)flush(still)}
   if(live!==still)live.n=live.k=live.tri=0;for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c);flush(live)
   stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);return stats}
- const api={cars,stats,own,mat,seen,revision38:0,pass39(cap,atlas){
+ const api={cars,stats,own,mat,seen,revision38:0,pass39(cap){
   const q=layer(D,'yard39.service',cap)
-  q.m.material=new THREE.ShaderMaterial({uniforms:{...mat.uniforms,m1:{value:atlas}},vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide})
+  q.m.material=new THREE.ShaderMaterial({uniforms:{...mat.uniforms},vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide})
   q.upload=()=>flush(q);return q}, dirty(){},single(o){if(!one)users37++;one=o;mat.uniforms.m0={value:o.tex}},select,write,still,live,
   add(c){const slot=free.pop();if(slot===undefined)return null;if(!c.live)api.revision38++;Object.assign(c,{slot,show:true,pitch:c.pitch||0,steer:c.steer||0,roll:c.roll||0,lamp:c.lamp||0,doors:c.doors||[0,0,0,0],trunk:0,y:c.y||0});cars.set(c.id,c);write(c);return c},
   remove(id){const c=cars.get(id);if(c){if(!c.live)api.revision38++;free.push(c.slot);cars.delete(id)}},
