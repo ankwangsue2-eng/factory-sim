@@ -13,7 +13,7 @@ if os.environ.get('V'):V=[v for v in V if v[0] in os.environ['V']]
 SHOT='''async([on,q])=>{const FloorPerf37=window.FloorPerf37;Fine45.on=on;paused=true;b5Time=9.91;if(q){finishInertia();armed=false;view=-2;setPose(q)}
  const back=readPose(),far=[...back];far[5]*=1.9;setPose(far);dirty=true;await boot.frame();await boot.frame();setPose(back);   // 붙들고 있던 고른 것을 놓게 함
  let calm=0;for(let i=0;i<400;i++){dirty=true;b5Time=9.91;await boot.frame();await new Promise(r=>setTimeout(r,150));if(i>4&&!Mesh45.waiting&&!FloorPerf37?.stats?.pending){   // 가려진 것 빼기·크기별 벌 만들기가 끝날 때까지
-   // 붙박이 그림은 자리가 바뀔 때만 다시 그리므로, 벌이 다 된 뒤 꼭 새로 그림(12/27 14:45: 이것이 없어 온 모양인 첫 그림을 '켬'으로 찍고 있었음). 새로 그리다 더 가벼운 벌을 찾으면 또 기다림
+   // 붙박이 그림은 자리가 바뀔 때만 다시 그리므로, 벌이 다 된 뒤 꼭 새로 그림(12/27: 이것이 없어 온 모양인 첫 그림을 '켬'으로 찍고 있었음). 새로 그리다 더 가벼운 벌을 찾으면 또 기다림
    window.B5?.pose?.(readPose(),true);dirty=true;await boot.frame();await boot.frame();if(!Mesh45.waiting&&!FloorPerf37?.stats?.pending&&++calm>2)break}}
  
  const s=state.b5||{};return {tri:(s.base?.triangles||0)+(s.moving?.triangles||0),calls:(s.base?.calls||0)+(s.moving?.calls||0),pose:readPose(),m45:[Mesh45.stats.builds,Mesh45.waiting,Math.round(Mesh45.stats.before),Math.round(Mesh45.stats.after),calm]}}'''
