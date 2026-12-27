@@ -16335,6 +16335,7 @@ function stillCache46(W,rig){
   looks.set(m,q=[h,film]);return q
  }
  function solid(m){return !m.transparent&&m.depthWrite&&m.depthTest&&m.colorWrite&&!m.stencilWrite&&m.blending===T.NormalBlending}
+ const lamps=[];let lamps0=[]
  const rows=[],free=[] // rows = [물건, 지문, 구울 수 있나], free = 늘 매 장 그릴 것(선·점·표지, 딸린 물건이 있는 것)
  function print(o){
   const g=o.geometry,r=g.drawRange;let h=many(mix(mix(23,o.renderOrder),g.id),o.matrixWorld.elements),ok=!o.isSkinnedMesh&&!o.isBatchedMesh&&!o.morphTargetInfluences?.length&&!o.userData.isAnimated&&!o.name.startsWith('EV ·')&&o.onBeforeRender===NOOP&&o.onAfterRender===NOOP2
@@ -16348,13 +16349,13 @@ function stillCache46(W,rig){
  }
  function walk(o){
   if(!o.visible)return
-  if(o.isLight){let h=many(mix(mix(lamp,o.id),o.intensity),o.matrixWorld.elements);h=value(h,o.color);if(o.groundColor)h=value(h,o.groundColor);if(o.distance!==undefined)h=mix(h,o.distance);lamp=h}
+  if(o.isLight){let h=many(mix(mix(lamp,o.id),o.intensity),o.matrixWorld.elements);h=value(h,o.color);if(o.groundColor)h=value(h,o.groundColor);if(o.distance!==undefined)h=mix(h,o.distance);lamp=h;lamps.push((o.name||o.type)+' '+o.intensity.toFixed(3))}
   if(o.isMesh){if(o.children.length){free.push(o);return}rows.push(print(o));return}
   if(o.isLine||o.isPoints||o.isSprite){free.push(o);return}
   for(const c of o.children)walk(c)
  }
  function scan(inner){
-  rows.length=free.length=0;looks.clear();lamp=5;inner.updateMatrixWorld();rig.updateMatrixWorld()
+  rows.length=free.length=0;looks.clear();lamp=5;lamps.length=0;inner.updateMatrixWorld();rig.updateMatrixWorld()
   walk(inner);for(const c of W.children)if(c.isLight||c===rig)walk(c)
   if(W.environment)lamp=value(lamp,W.environment);lamp=mix(lamp,R.toneMappingExposure);if(W.fog)lamp=value(value(lamp,W.fog.color),W.fog.far)
  }
@@ -16376,7 +16377,8 @@ function stillCache46(W,rig){
     stale=false;view=at;epoch=Still46.epoch;calm=0;last.clear();drop();return full()
    }
    const t0=performance.now(),lamp0=lamp;scan(inner)
-   if(calm&&lamp!==lamp0){calm=0;drop();last.clear();stats.why['불빛']=(stats.why['불빛']||0)+1}
+   if(calm&&lamp!==lamp0){calm=0;drop();last.clear();const k='불빛 '+lamps.filter(x=>!lamps0.includes(x)).slice(0,3).join(',');stats.why[k]=(stats.why[k]||0)+1}
+   lamps0=lamps.slice()
    const next=new Map();let gone=0
    for(const [o,h] of rows){
     next.set(o,h);const p=last.get(o)
@@ -17822,7 +17824,7 @@ function createCinema(level){
   }
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)
   const theatreDark=result.referenceKey==='b'||day===2&&/^(s[123]|g)$/.test(result.referenceKey)
-  if(globalThis.Cart34?.stage(C,level))waiting=true
+  const cart46=!!globalThis.Cart34?.stage(C,level);if(cart46)soft46=true // 수레가 다니는 동안: 문은 층 안에 있으므로 바깥은 그대로 둠
   const climate40=globalThis.Season40?.changed(C)
   let refresh=climate40||changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
   const softly=soft46;if(softly&&(C.photoExterior||result.referenceKey))refresh=true

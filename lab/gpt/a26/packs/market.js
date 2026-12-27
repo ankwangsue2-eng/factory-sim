@@ -7053,7 +7053,7 @@ function kitchen26(T,parent,entries,F){
   const near26=window.AutoDoor26?.list()
   for(let d of leaves){
    if(d.rrHold33!=null){d.goal=d.rrHold33;d.until=null;if(d.open!==d.goal)d.setOpen(d.goal);continue}
-   if(near26?.length&&d.auto&&d.push&&window.AutoDoor26.near(d,near26)){d.goal=1;d.until=t+800;dirty=true}
+   if(near26?.length&&d.auto&&d.push&&window.AutoDoor26.near(d,near26)){if(d.open!==1)dirty=true;d.goal=1;d.until=t+800}/* 다 열린 문 옆에 사람이 서 있는 동안 지하 1층 바탕을 매 장 다시 그리던 것 고침(12/27) */
    if(d.goal&&d.until&&t>d.until){d.goal=0;d.until=null}
    if(d.open!==d.goal){d.open+=Math.sign(d.goal-d.open)*min(abs(d.goal-d.open),delta*2.2);doorStamp++;dirty=true}
   }

@@ -16,7 +16,7 @@ with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--hide-scrollbars'])
   for f in sys.argv[2:]:
     # 폰과 같은 길(정밀 모드·표본 1)로: 폰으로 알림
-    c=b.new_context(viewport={'width':390,'height':760},device_scale_factor=D,is_mobile=True,has_touch=True,user_agent='Mozilla/5.0 (Linux; Android 15; SM-S938N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
+    c=b.new_context(viewport={'width':390,'height':760},device_scale_factor=D,is_mobile=True,has_touch=True,user_agent='Mozilla/5.0 (Linux; Android 15; SM-S906N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
     p=c.new_page();p.set_default_timeout(500000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:300]))
     p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&at={at}&seed=7'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
     p.evaluate('async k=>!!(await enterFloor(k))',f);p.wait_for_timeout(4000);print(f,'정밀',p.evaluate('[window.ANS_HIGH35,rt.samples,rt.width,rt.height,devicePixelRatio]'),er[:2],flush=True)

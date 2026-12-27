@@ -7,7 +7,7 @@ port=os.environ.get('PORT','8977');exe=os.environ.get('CHROME_EXE')
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for f in sys.argv[1:]:
-    c=b.new_context(viewport={'width':195,'height':380},device_scale_factor=1,is_mobile=True,has_touch=True,user_agent='Mozilla/5.0 (Linux; Android 15; SM-S938N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
+    c=b.new_context(viewport={'width':195,'height':380},device_scale_factor=1,is_mobile=True,has_touch=True,user_agent='Mozilla/5.0 (Linux; Android 15; SM-S906N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36')
     p=c.new_page();p.set_default_timeout(560000);p.on('pageerror',lambda e:print('오류',str(e)[:300],flush=True))
     p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&at=780&seed=7',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.evaluate('async k=>!!(await enterFloor(k))',f);print(f,'열림',flush=True)
     p.evaluate('''()=>{window.WHY={};const add=k=>WHY[k]=(WHY[k]||0)+1
