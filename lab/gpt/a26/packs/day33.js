@@ -349,7 +349,7 @@ G.Day33Boot=async function(hooks){
   const r=await fetch(url);if(!r.ok)throw Error(f+' '+r.status)
   return r.json()
  }
- const d=await load('day33'),A=G.Day33=create(d,{start:args.get('at')||d.start,seed:Number(args.get('seed'))||1286})
+ const d=await load('day33'),A=G.Day33=create(d,{start:G.R6Health?.again?.minute??(args.get('at')||d.start),seed:Number(args.get('seed'))||1286})
  if(G.Journey33)A.connect(G.Journey33.create(A,await load('journey33')))
  await Loader18.run('폐점·개점 근무',['night36-data','night36','night36Scene'])
  G.Night36?.prepare(A)
