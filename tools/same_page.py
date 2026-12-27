@@ -6,3 +6,8 @@ def check(port):
     try:got=urllib.request.build_opener(urllib.request.ProxyHandler({})).open(f'http://127.0.0.1:{port}/a26/{f}',timeout=20).read()
     except Exception as e:sys.exit(f'서버 {port} 안 열림: {e}')
     if got!=open(os.path.join(A,f),'rb').read():sys.exit(f'멈춤: {port}번 서버의 {f} 이 이 폴더({A})와 다름. 자기 폴더에서 연 서버의 번호를 PORT 로 줄 것')
+def ver():
+  """찍은 판의 커밋 번호. 안 올린 고침이 있으면 +"""
+  import subprocess
+  g=lambda *a:subprocess.run(['git','-C',A,*a],capture_output=True,text=True).stdout.strip()
+  return g('rev-parse','--short=9','HEAD')+('+' if g('status','--porcelain','--','.') else '')
