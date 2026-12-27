@@ -1,0 +1,211 @@
+{
+ "B1": {
+  "people": 398,
+  "frames": 1,
+  "status": {
+   "tri": 6483065,
+   "calls": 262
+  },
+  "sum": 5357659,
+  "draws": 307,
+  "geo": 249,
+  "tex": 89,
+  "rows": [
+   [
+    "AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]",
+    4302171,
+    138
+   ],
+   [
+    "AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]",
+    662511,
+    3
+   ],
+   [
+    "AN’S • 푸드홀 [ShaderMaterial]",
+    134144,
+    3
+   ],
+   [
+    "AN’S • 손에 든 것 [ShaderMaterial]",
+    122016,
+    3
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×156]",
+    98904,
+    1
+   ],
+   [
+    "Restroom33 B1 > Restroom33 묶음 원통 [MeshBasicMaterial ×177]",
+    12744,
+    1
+   ],
+   [
+    "Restroom33 B1 > Restroom33 묶음 상자 [MeshBasicMaterial ×659]",
+    7908,
+    1
+   ],
+   [
+    "EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×642]",
+    3852,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > props [ShaderMaterial ×4]",
+    2536,
+    1
+   ],
+   [
+    "EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×393]",
+    2358,
+    1
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial]",
+    1636,
+    96
+   ],
+   [
+    "EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×155]",
+    930,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×400]",
+    800,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×12]",
+    768,
+    1
+   ],
+   [
+    "Coupled escalators · gate [MeshLambertMaterial]",
+    621,
+    1
+   ],
+   [
+    "수동 휠체어 [MeshStandardMaterial]",
+    533,
+    35
+   ],
+   [
+    "EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×40]",
+    480,
+    1
+   ],
+   [
+    "moments17 [MeshBasicMaterial]",
+    468,
+    1
+   ],
+   [
+    "EV · ESC B1 > ESC · laminated glass [GLASS26 ×36]",
+    432,
+    1
+   ],
+   [
+    "Coupled escalators · gate > ESC-20 · 고정판 [MeshLambertMaterial]",
+    387,
+    1
+   ],
+   [
+    "EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×61]",
+    366,
+    1
+   ],
+   [
+    "audit36 / service equipment [MeshStandardMaterial ×23]",
+    276,
+    1
+   ],
+   [
+    "움직이는 의자 > 의자 v2.1 · fittings [ShaderMaterial]",
+    222,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×14]",
+    168,
+    1
+   ],
+   [
+    "EV · ESC B1 > EV · active displays / ESC · [MeshBasicMaterial]",
+    142,
+    1
+   ],
+   [
+    "Coupled escalators · gate > ESC-20 · 유리 [GLASS26]",
+    96,
+    1
+   ],
+   [
+    "B1 · 물비늘 2720/2721 [MeshBasicMaterial]",
+    96,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial]",
+    48,
+    4
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×16]",
+    32,
+    1
+   ],
+   [
+    "Coupled escalators · gate > EV · active displays / ESC · [MeshBasicMaterial]",
+    12,
+    1
+   ],
+   [
+    "(이름 없음) [ShaderMaterial]",
+    2,
+    1
+   ],
+   [
+    "EV · ESC B1 > ESC · suspended destinations [MeshBasicMaterial]",
+    0,
+    1
+   ]
+  ],
+  "mesh45": {
+   "builds": 0,
+   "ms": 0,
+   "before": 0,
+   "after": 0,
+   "list": {}
+  },
+  "perf": {
+   "pending": true,
+   "key": "B1",
+   "frames": 16,
+   "ready": 11929022,
+   "stale": 0,
+   "prepared": 58,
+   "error": "",
+   "last": {
+    "ms": 0,
+    "skip": 4381,
+    "cover": 0,
+    "back": 228,
+    "exact": 10,
+    "motion": 0,
+    "changed": true,
+    "tested": 6348
+   },
+   "peakMs": 2.3999999999068677
+  },
+  "pose": [
+   308.65,
+   1,
+   -10.45,
+   0.17999999999999985,
+   1.0499999999999998,
+   331.28205128205127
+  ]
+ }
+}
