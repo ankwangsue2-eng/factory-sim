@@ -940,8 +940,7 @@ function create(spec,opt={}){
  const api={access,rooms,jobs,doors,request,notify,tick,frame,visible,dispose,
   hide36(){draw?.dispose();draw=null;opt.scene=null},show36(scene){opt.scene=scene;draw=visuals(opt.T,scene,spec,rooms,doors,opt)},get clock(){return clock},
   report:()=>({floor:spec.floor,clock,events:[...events],counts:{...counter},active:[...jobs].map(j=>[j.a.id,j.r.id,j.phase,+(clock-j.t0).toFixed(1)])}),
-  pose(batch,actors,t){for(let i=0;i<actors.length;i++){let a=actors[i];if(a.wc33&&!a.wc33.hide){a.wc33.row=i;pose33(a,batch,t,spec.ground,counter,opt)}
-   else if(!a.wc33&&a.ride6)G.Touch40?.apply(batch,i,a,t,spec.ground,spec.floor)}}}
+  pose(batch,actors,t){for(let i=0;i<actors.length;i++){let a=actors[i];if(a.wc33&&!a.wc33.hide){a.wc33.row=i;pose33(a,batch,t,spec.ground,counter,opt)}}}}
  return api
 }
 // Local palm targets. Use the stock rig and the same visible row, including after a camera cut.
@@ -949,8 +948,6 @@ const clips={mirror:'mirror30',mop:'mop30',tell:'whisper30',ask:'help30',push:'p
 function bindings(a,t){
  const o=a.wc33,j=o.j,h=a.stature||1,u=j.u||0,m=o.role==='waiter'&&!j.left&&!a.goal?o.wait:o.role==='child'&&j.lesson===a?j.phase:o.role==='guest'?j.phase:''
  if(m==='childWash'&&j.lesson!==a)return null
- const moving40=G.Touch40?.bindDoor(a,j,m,u)
- if(moving40)return moving40
  let A,B,clip=clips[m],tool=null
  const local=(x,y,z)=>[x*h,y*h,z*h],target=(p,d,s,y)=>{let [x,z]=at(p,d,s),dx=x-a.rx,dz=z-a.ry;return [cos(a.ra)*dx-sin(a.ra)*dz,y-(a.lift6||0),sin(a.ra)*dx+cos(a.ra)*dz]}
  const s=j.sink
@@ -1174,8 +1171,7 @@ function visuals(T,scene,spec,rooms,doors,opt){
    leaf.visible=!d.native
    if(['swing','push','card'].includes(d.mode))leaf.rotation.y=v*1.546
    else leaf.position.x=v*(p[4]+.053)
-   const active40=G.Touch40?G.Touch40.light(d,jobs):d.locked||d.on26
-   d.lamp.material=mat(active40?red:mint)
+   d.lamp.material=mat(d.locked||d.on26?red:mint)
    if(d.roof){
     const use=d.locked||d.main&&d.refs.size>0&&v>0&&[...d.refs].some(j=>j.phase==='familyClose'||j.phase==='familyOpen')||
      !d.main&&[...jobs].some(j=>j.d===d&&(j.phase==='shutStall'||j.phase==='unlock'))
