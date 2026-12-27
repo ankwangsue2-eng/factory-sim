@@ -1,5 +1,5 @@
-python3 tools/hidden_look.py out 10F 14F 1F
-python3 tools/hidden_look.py out 13F 15F 3F
-python3 tools/hidden_look.py out 16F 11F 4F
-python3 tools/hidden_look.py out 17F 12F 5F
-python3 tools/hidden_look.py out 8F 7F 6F
+CUT=1 python3 tools/hidden_look.py out 10F 3F 4F
+CUT=1 python3 tools/hidden_look.py out 13F 14F 5F
+CUT=1 python3 tools/hidden_look.py out 16F 11F 6F
+CUT=1 python3 tools/hidden_look.py out 17F 12F 7F
+CUT=1 python3 tools/hidden_look.py out 15F 8F 9F

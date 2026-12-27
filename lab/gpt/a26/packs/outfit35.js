@@ -127,6 +127,7 @@ function forms(T,records,key){
   const geo=records.map((r,i)=>display(T,r,key,i))
   stats.ids=geo.map(g=>g.userData.id);stats.season=old=W.season()
   let all=merged(T,geo.map(g=>({position:g.attributes.position.array,color:g.attributes.color.array,index:g.index.array})))
+  mesh.userData.parts35=geo.map(g=>{g.computeBoundingSphere();return {n:g.index.count,ball:g.boundingSphere.clone()}}) // 마네킹마다 세모 수와 감싼 공(층 보기에서 가린 것 빼기)
   geo.forEach(g=>g.dispose())
   const a=all.attributes,c=a.color,n=a.normal
   for(let j=0;j<c.count;j++){
