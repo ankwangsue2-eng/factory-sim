@@ -1,3 +1,4 @@
-s(){ node tools/people_floor.cjs $1 --minutes 3 --seeds 3 --make; echo "끝난 때 $1 $(date +%T)"; cp lab/people/floors/$1.json lab/gpt/a26/packs/people-$1.js out/; }; for f in 7F 2F 14F 15F 1F B2; do s $f; done
-s(){ node tools/people_floor.cjs $1 --minutes 3 --seeds 3 --make; echo "끝난 때 $1 $(date +%T)"; cp lab/people/floors/$1.json lab/gpt/a26/packs/people-$1.js out/; }; for f in 4F 5F 13F 8F 11F 9F 17F; do s $f; done
-s(){ node tools/people_floor.cjs $1 --minutes 3 --seeds 3 --make; echo "끝난 때 $1 $(date +%T)"; cp lab/people/floors/$1.json lab/gpt/a26/packs/people-$1.js out/; }; for f in 6F 3F B1 10F 12F 16F; do s $f; done
+python3 tools/home_check.py 4F 1F 11F
+python3 tools/home_check.py 6F 7F 14F
+python3 tools/home_check.py 8F 9F 15F
+python3 tools/home_check.py 12F 13F 16F 17F
