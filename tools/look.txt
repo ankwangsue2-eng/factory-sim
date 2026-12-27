@@ -1,2 +1,2 @@
-DPR=1 V=전체,보통 N=1 RUN=8 timeout 1440 python3 tools/still_look.py out 2F 3F 4F 6F; true
-DPR=1 V=전체,보통 N=1 RUN=8 timeout 1440 python3 tools/still_look.py out 7F 9F 10F 11F; true
+DPR=1 V=옆,앞 N=1 RUN=8 LIVE=0 timeout 1380 python3 tools/still_look.py out 1F B1 3F; true
+DPR=1 V=옆,앞 N=1 RUN=8 LIVE=0 timeout 1380 python3 tools/still_look.py out 5F 2F 8F; true

@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');D=float(os.environ.get('DPR','2'));at=os.environ.get('AT','780');run=float(os.environ.get('RUN','6'));N=int(os.environ.get('N','2'));res={}
 LV={'B1':0,**{f'{i+1}F':h for i,h in enumerate([0,6,12,17,21.5,26,30.5,34.7,38.9,43.1,47.3,51.5,55.7,59.9,64.1,68.3,72.5])}}
-V=[('전체',0,None),('넓게',.5,70),('보통',.6,34),('가까이',2.2,14)]
+V=[('전체',0,None),('넓게',.5,70),('보통',.6,34),('가까이',2.2,14),('옆',.5,30,250,-20),('앞',.5,30,300,42)]   # 옆 = 에스컬레이터·승강기 쪽 매장, 앞 = 정문 쪽 매장
 if os.environ.get('V'):V=[v for v in V if v[0] in os.environ['V']]
 FRAME='''async n=>{let s=0;for(let i=0;i<n;i++){dirty=false;if(activeKey==='B1')B5.pose(readPose(),true);const t=performance.now();drawB5(0);s+=performance.now()-t;await new Promise(q=>setTimeout(q,0))}return s/n}'''
 # 실제로 움직이는 동안 한 장에 드는 때(그리기가 끝날 때까지 기다림 = 점 하나 읽기). 켬/끔을 번갈아 재서 컴퓨터가 느려지는 것이 한쪽에 몰리지 않게
@@ -44,17 +44,18 @@ with sync_playwright() as w:
       if 1:
         m=np.stack([bad*255]*3,2).astype('uint8');Image.fromarray(np.concatenate([B.astype('uint8'),A.astype('uint8'),m],1)).save(f'{out}/{f}_{name}.jpg',quality=88)
       return st1
-    for i,(n,a,h) in enumerate(V):
-      if h is not None:p.evaluate('q=>{finishInertia();armed=false;view=-2;setPose(q);dirty=true}',[300,LV[f]+1,-16 if h>20 else -45,a,.95,h])
+    for i,(n,a,h,*xz) in enumerate(V):
+      if h is not None:p.evaluate('q=>{finishInertia();armed=false;view=-2;setPose(q);dirty=true}',[xz[0] if xz else 300,LV[f]+1,xz[1] if xz else -16 if h>20 else -45,a,.95,h])
       for k in range(N):
         p.evaluate('()=>{paused=false}');p.wait_for_timeout(int(run*1000));p.evaluate('()=>{paused=true}');p.wait_for_timeout(700);st=trio(f'{n}{k}')
       if os.environ.get('LIVE','1')!='0':
         p.evaluate('()=>{loadingFloor=true}');L=p.evaluate(LIVE,8);p.evaluate('()=>{loadingFloor=null}');res[f'{f} {n} 움직일 때']=L;print('   움직일 때',n,json.dumps(L,ensure_ascii=False),flush=True)
       if i==0:print('   매 장 그리는 것',st.get('names'),flush=True)
     # 바뀌는 순간: 철·불빛·시각을 바꾸고 바로 다음 장
-    for nm,js in [('시각20시','()=>{if(window.Day33){Day33.minute=1200.5}dirty=true}'),('밤21시','()=>{if(window.Day33){Day33.minute=1262}dirty=true}')]:
-      try:p.evaluate(js);p.evaluate('()=>{paused=false}');p.wait_for_timeout(2500);p.evaluate('()=>{paused=true}');p.wait_for_timeout(500);trio(nm)
+    # (12/27 까지는 Day33.minute 에 적기만 해 시각이 안 바뀌었음: 밤 검사가 헛것 → seek 로)
+    for nm,m in [('저녁18시반',1110),('밤20시10분',1210),('밤21시',1262),('다시낮',900)]:
+      js=f'()=>{{Day33.seek({m});dirty=true;window.B5?.resize?.()}}'
+      try:p.evaluate(js);p.evaluate('()=>{paused=false}');p.wait_for_timeout(2500);p.evaluate('()=>{paused=true}');p.wait_for_timeout(500);trio(nm,str(p.evaluate('[Math.round(Day33.state().minute??Day33.minute),day]')))
       except Exception as e:print('   ',nm,'못 함',str(e)[:200],flush=True)
-    c.close()
+    c.close();json.dump(res,open(f"{out}/저장그림_{'_'.join(sys.argv[2:])}.json",'w'),ensure_ascii=False,indent=1)   # 층마다 적음(시간이 다 되어 끊겨도 남게)
   b.close()
-json.dump(res,open(f"{out}/저장그림_{'_'.join(sys.argv[2:])}.json",'w'),ensure_ascii=False,indent=1)
