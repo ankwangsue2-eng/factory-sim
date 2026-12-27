@@ -10029,7 +10029,6 @@ function section12(C,level){
   else if(f===16&&data.deck25)window.Deck25(C,{data,h,T,headroom,info,surf})
   else if(data.units20)window.Upper20(C,{data,f,h,T,field,box,cyl,headroom})
   if(data.lounge24&&window.Lounge24)window.Lounge24(C,{data,f,h,box,cyl,occupied})/* a24 창가 라운지 — retail/lounge24.js */
-  if(f>=5&&f<=9&&C['unit'+f])window.Eye40M?.(T,C['unit'+f],data['unit'+f],f)
   // B24 · 9~17층 지붕 경사 밑(광수 12/19 19:26~19:30, 20:06): 지붕이 낮은 앞 띠는 손님 공간이 아님.
   // ① 층 보기에서도 앞 지붕 경사를 그대로 보여 줌(경사 지붕판, 바깥 지붕과 같은 돌색) — 평평한 테라스처럼 안 보이게.
   // ② 경사 지붕이 3.4 m보다 낮은 띠는 무릎벽+붙박이 수납장(창고·설비 공간)으로 막음 — 매장 쪽에서는 낮은 수납장 문·점검문.
