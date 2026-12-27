@@ -7,14 +7,10 @@ const {min,max,abs,PI,sin,cos,hypot}=Math
 G.Journey33View=async function(A,T){
  const J=A.journey,C=G.Cars26
  await C.load()
- for(const id of [0,4,9])await C.near33(id)
- const scene=new T.Scene(),fleet=C.stage({S:scene,D:scene,outside:true,detail33:true})
+ const scene=new T.Scene(),fleet=C.stage({S:scene,D:scene,outside:true});fleet.single(await C.everyNear())
  const work=await C.work27(),bus=work.models.bus
  const bones=new Float32Array(12*16*60),boneTex=work.data(bones,4,60*12),M=new T.Matrix4(),U=new T.Matrix4(),V=new T.Matrix4()
  Object.assign(fleet.mat.uniforms,{workSheet:{value:work.sheet},workColour:{value:work.colour},workBones:{value:boneTex}})
- // Full near meshes already contain four wheel centres. Only the street
- // atlas built from one wheel should replicate that wheel to the other axles.
- fleet.mat.vertexShader=fleet.mat.vertexShader.replace('if(lv==0&&part>1&&part<5){','if(false){')
  fleet.mat.defines.STREET26=1
  const bags=new T.Scene(),bagList=[],gold=new T.MeshBasicMaterial({color:0xd0ae74}),cream=new T.MeshBasicMaterial({color:0xe7cd9b,side:T.DoubleSide}),ink=new T.MeshBasicMaterial({color:0x0f4136}),box=new T.BoxGeometry(1,1,1)
  function parcel(){

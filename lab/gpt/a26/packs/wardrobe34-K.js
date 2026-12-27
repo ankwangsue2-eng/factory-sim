@@ -542,7 +542,10 @@ function resolve(spec={}){
   const p=spec.pick||[],group=age<=8?'t':'y'
   for(let n=0;n<7;n++){
    let options=ledger.filter(row=>row.which===n&&[group,'c'].includes(row.who)&&row.계절.includes(season)&&age>=row.item.나이[0]&&age<=row.item.나이[1])
-   if(n===2&&i===1||n===5&&W.hash('bag'+seed)%3===1||n===6&&W.hash('cap'+seed)%2)options=[]
+   const best=options.filter(q=>n===3?i===3?q.desc.형==='부츠':q.desc.형!=='부츠':
+    n===2&&i!==3?q.desc.형!=='패딩':n===0&&i===1?q.desc.형==='반팔':n===6&&i===3?q.desc.형==='목도리':true)
+   if(best.length)options=best
+   if(n===2&&i===1||n===5&&W.hash('bag'+seed)%3===1||n===6&&i!==3&&W.hash('cap'+seed)%2)options=[]
    keys.push(n in p?p[n]:choose(options,'item'+n)?.key)
   }
   if(!p[4]){
@@ -563,7 +566,8 @@ function resolve(spec={}){
   const row=index[key]
   if(!row||row.which!==j||!row.계절.includes(season))throw Error('K34 '+season+' '+key)
   const 색=spec.colors?.[j]??choose(row.색,'dye'+j)
-  const form=W.shape(row.id,{seed,나이:age,계절:season,색,상태:spec.state||'착용'})
+  const form=spec.names40?{...row.desc,id:row.id,색,칸:W.get(row.id).칸,parts:[]}:
+   W.shape(row.id,{seed,나이:age,계절:season,색,상태:spec.state||'착용'})
   out[['top','bottom','outer','shoes','hair','bag','hat'][j]]=form
   out.ids.push(row.id)
  })

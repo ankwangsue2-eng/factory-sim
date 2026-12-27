@@ -201,7 +201,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
  // 자리에 닿은 뒤에도 그리는 몸은 조금 늦게 따라옴: 다 올 때까지는 오던 쪽을 보고 걸음(닿자마자 돌면 마지막 반걸음이 옆걸음이 됨)
  if(!a.goal&&!(a.chair>=0)&&!a.cart7&&!a.ride6&&!(a.sit4>.01)&&a.land6!=null&&a.stamp-a.land6<6){const u=x-a.rx,v=y-a.ry;if(Math.hypot(u,v)>.05){const w=Math.atan2(u,v);if(Math.abs(arc(w-a.ra))<1.2)face=w}}
  // 의자를 돌아 들어가고 나올 때는 그리는 길이 계산한 길과 조금 다름: 몸은 그리는 길을 봄
- if(a.goal&&(a.chair>=0||a.exitChair>=0)&&!a.cart7&&c.tx!=null){const u=x-c.tx,v=y-c.ty;if(Math.hypot(u,v)>.012*Math.max(1,step*20)){const o=arc(Math.atan2(u,v)-face);if(Math.abs(o)<.8)c.bend6=o}else c.bend6=(c.bend6||0)*.8;face+=c.bend6||0}else c.bend6=0
+ if(a.goal&&(a.chair>=0||a.exitChair>=0)&&!a.cart7&&!a.seat9&&c.tx!=null){const u=x-c.tx,v=y-c.ty;if(Math.hypot(u,v)>.012*Math.max(1,step*20)){const o=arc(Math.atan2(u,v)-face);if(Math.abs(o)<.8)c.bend6=o}else c.bend6=(c.bend6||0)*.8;face+=c.bend6||0}else c.bend6=0
  c.tx=x;c.ty=y
  c.face=face
  for(let k=0;k<n;k++){
@@ -210,8 +210,9 @@ function updateMotion(a,x,y,dt,alpha,clock){
    let dx=(x-a.rx)*(a.homeBody38?1:mu)*v,dz=(y-a.ry)*(a.homeBody38?1:mu)*v
    // Damp the translation when sharply reversing. The simulation body still
    // owns the lane. Limit lag and pay it back over the next recovery step.
+   if(a.seat9){dx=(x-a.rx)*v;dz=(y-a.ry)*v} // 의자 대본: 정한 자리를 그대로 밟음
    let d=Math.hypot(dx,dz)
-   if(d>0){
+   if(d>0&&!a.seat9){
      const cap=(a.speed+.255)*h
      let gain=Math.min(1,cap/d)
      if(c.dx!=null&&seg>.049){

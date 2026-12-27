@@ -64,7 +64,7 @@ function create(data,{start=data.start,seed=1286}={}){
  }
  function state(x=A.minute){
   const m=civil(x),retail=m>=630&&m<1200,park=m>=485&&m<last
-  return {text:hh(m),minute:m,retail,escalator:m>=620&&m<1235,nightDoor:park&&!retail,parking:park,valet:park,cleanup:m>=last||m<365,security:m>=last||m<420,sky:m<390||m>=1170?2:m<440||m>=1050?1:0,
+  return {text:hh(m),minute:m,retail,escalator:m>=620&&m<1235,nightDoor:park&&!retail,parking:park,valet:park,cleanup:m>=last||m<365,security:m>=last||m<420,sky:G.Season40?.sunlight(m)??(m<390||m>=1170?2:m<440||m>=1050?1:0),
   phase:m>=last?'야간 순찰':m>=1470?'마지막 출차':m>=1440?'심야 영화':m>=1320?'바 · 영화관':m>=1200?'야간 출입구':m>=1190?'폐점 안내':retail?'영업 중':m>=540?'영화관 개장':'영업 준비'}
  }
  const A={data,seed,easy:false,shops,staff,shop:shopState,floor,admit,state,duty,hh,
@@ -86,8 +86,13 @@ G.Day33Boot=async function(hooks){
  if(G.Journey33)A.connect(G.Journey33.create(A,await load('journey33')))
  await Loader18.run('폐점·개점 근무',['night36-data','night36','night36Scene'])
  G.Night36?.prepare(A)
+ if(args.get('back40')!=='0'&&G.Kitchen33Connect){
+  await Loader18.run('입고와 마감',['back40'])
+  G.Back40?.prepare(A)
+ }
  const syncKitchen=G.Kitchen33Connect?.(A)
  G.Night36?.finish(A)
+ G.Back40?.bind(A)
  if(G.ANS37?.on('night362')!==false)await Loader18.run('직원 이동·영화관·문화홀',['cinema6','walk362-data','yield362','walk362','reel362','stage362'])
  G.Walk362?.bind(A,{realtime:args.get('walk36')==='real'})
  const radio36=G.Night36Scene?.sound(A)

@@ -129,7 +129,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    ops35?.before()
    control.latest=ordered
    if(!cast38)I36?.pickList(floor,ordered,camera,ground)
-   if(here&&!cast38)sim.focus29(here,ordered)
+   if(here&&!cast38){sim.focus29(here,ordered);for(const a of ordered)stand9(a)}
    moments?.paint(ordered,sim.clock)
    turn6++
    const oldGround=GROUND6
@@ -147,6 +147,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    globalThis.Audit36?.detail?.(T,scene,ordered,batch.matrices,sim.clock,ground,ROW)
    sim.outfit35?.paint(ordered,batch.matrices)
    here?.visit36?.paint({T,scene,batch,view,renderer,camera},ordered,sim.clock)
+   if(self9.chair9&&!control.hide){self9.chair9.update();info.calls+=self9.chair9.stats.calls;info.triangles+=self9.chair9.stats.triangles}
    const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset
    renderer.autoClear=false;renderer.info.autoReset=false
    renderer.render(scene,camera)
@@ -157,7 +158,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  }
  function stats(){return {...more,floor,time:sim?.clock||0,guests:P.floors[keyF].upper?.staffOnly?0:count,staff:(sim?.roles||0)+(P.floors[keyF].upper?.staffOnly?count:0),meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
  const api={store,ready,onFloor,advance,get roster(){return publicList},stats}
- return {api,paint,control,scene,shelves,touch,store,hall,detach36(){loose?.();loose=null},get shelf(){return view},loaded:Promise.all([batch.loaded,family?globalThis.PETS6?.loaded:null,props?.loaded,foods?.loaded]),dispose(){disposed31=true
+ const self9={api,paint,control,scene,shelves,touch,store,hall,detach36(){loose?.();loose=null},get shelf(){return view},loaded:Promise.all([batch.loaded,family?globalThis.PETS6?.loaded:null,props?.loaded,foods?.loaded]),dispose(){disposed31=true
    // Remove only this floor's owners from the shared wardrobe and live motions.
    if(sim&&batch.shared37){
     const actors=new Set([...sim.roster,...sim.active]),list=batch.herd?.list||globalThis.PETS6?.list
@@ -167,4 +168,5 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
     if(playing)for(const a of playing)if(owned(a))playing.delete(a)
    }
    if(sim?.home38&&globalThis.Home38?.live===sim.home38)globalThis.Home38.live=null;if(cell36&&sim){cell36.view=cell36.play=cell36.open=null;cell36.paused=true;if(store)store.view=null;I36.park(keyF,{sim,store,touch,table,hall,cell:cell36,rr:sim.frames[keyF].rr33,clock:I36.side(hall,touch)})}globalThis.Audit36?.releaseAccess?.(scene);globalThis.Audit36?.dispose36?.(scene);sim?.frames[keyF]?.visit36?.dispose();sim?.outfit35?.close();freight34?.dispose();ops35?.dispose?.();supplyView?.dispose();release31?.();loose?.();sim?.ways?.view?.dispose();props?.dispose();foods?.dispose();batch.dispose?.()},resetLOD(){lod.clear()},get sim(){return sim},batch}
+ return self9
 }

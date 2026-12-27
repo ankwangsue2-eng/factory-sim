@@ -170,7 +170,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
     uv=[[.001,.001],[U,.001],[U,V],[.001,V]]
    }
    for(let i=0;i<pts.length;i++){
-    page.p.push(...point(...pts[i]));page.t.push(...rect);page.uv.push(...uv[i]);page.c.push(r*scale,g*scale,b*scale,fx+8*cut14)
+    const [u,v,z]=pts[i],q=uv[i];page.p.push(xf[0]+u*xf[2]+v*xf[3],z,xf[1]-u*xf[3]+v*xf[2]);page.t.push(rect[0],rect[1],rect[2],rect[3]);page.uv.push(q[0],q[1]);page.c.push(r*scale,g*scale,b*scale,fx+8*cut14)
    }
    for(let i=2;i<pts.length;i++)page.ix.push(off,off+i-1,off+i)
   }

@@ -90,6 +90,9 @@ function install(b,T,sections) {
  function text(value,x,y,h,max,ink,alignment='left'){
   pen.textAlign=alignment;pen.textBaseline='middle'
   pen.font='bold '+h+'px '+font;pen.fillStyle=ink
+  // 긴 매장 줄은 옆으로 누르기 전에 글자 크기부터 줄임(글씨 점검 12/27)
+  const wide=pen.measureText(value).width
+  if(wide>max)pen.font='bold '+Math.max(h*.78,h*max/wide)+'px '+font
   pen.fillText(value,x,y,max)
  }
  function arrow(x,y,d,r,color){

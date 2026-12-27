@@ -78,7 +78,7 @@ function fire(k,cell){
   k.fillStyle='#c3221c';k.fillRect(5,5,w-10,h-10)
   k.fillStyle='#e9e5da';k.fillRect(10,10,w-20,46)
   k.strokeStyle='#7d1713';k.lineWidth=2.5;k.strokeRect(10,62,w-20,112);k.strokeRect(10,180,w-20,h-192)
-  k.fillStyle='#fff';font(k,40);k.fillText('소화전',w/2,112);font(k,13);k.fillText('불이 나면 문을 열고 호스를 펴세요',w/2,150)
+  k.fillStyle='#fff';font(k,40);k.fillText('소화전',w/2,112);font(k,13);k.fillText('불이 나면 문을 열고',w/2,143);k.fillText('호스를 펴세요',w/2,160)
   font(k,27);k.fillText('소화기',w/2,211);k.fillStyle='#4a4d50';font(k,11);k.fillText('비상벨',w*.72,51)
  })
 }

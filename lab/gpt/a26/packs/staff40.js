@@ -9,7 +9,7 @@ const add=(p,q,r=1)=>[p[0]+q[0]*r,p[1]+q[1]*r,p[2]+q[2]*r]
 const sub=(p,q)=>add(p,q,-1),dot=(p,q)=>p[0]*q[0]+p[1]*q[1]+p[2]*q[2]
 const mul=(p,r)=>[p[0]*r,p[1]*r,p[2]*r],length=p=>hypot(...p),dist=(p,q)=>length(sub(p,q))
 const unit=p=>mul(p,1/(length(p)||1)),cross=(p,q)=>[p[1]*q[2]-p[2]*q[1],p[2]*q[0]-p[0]*q[2],p[0]*q[1]-p[1]*q[0]]
-const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],lerp=(x,y,t)=>x+(y-x)*t,mix=(p,q,t)=>add(p,sub(q,p),t)
+const X=[1,0,0],Y=[0,1,0],Z=[0,0,1],mix=(p,q,t)=>add(p,sub(q,p),t)
 const clamp=(t,l=0,h=1)=>min(h,max(l,t)),ease=x=>(x=clamp(x),x*x*(3-2*x))
 const step=(t,a,b)=>ease((t-a)/(b-a)),span=(t,a,b,c,d)=>step(t,a,b)*step(t,d,c)
 function path(t,...keys){
@@ -28,9 +28,10 @@ const offset=(p,axes,x=0,y=0,z=0)=>add(add(add(p,axes[0],x),axes[1],y),axes[2],z
 // One fixed, reusable vertex store per active floor, independent of the camera.
 // Flat faces and tapered cylinders share a normal and colour stream.
 function surface(T,scene){
- const cap=36864,vertices=new Float32Array(cap*3),normals=new Float32Array(cap*3),tints=new Uint8Array(cap*4)
- const g=new T.BufferGeometry(),mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.51,metalness:.12,transparent:true,side:T.DoubleSide})
+ const cap=49152,vertices=new Float32Array(cap*3),normals=new Float32Array(cap*3),tints=new Uint8Array(cap*4)
+ const g=new T.BufferGeometry(),mat=new T.MeshStandardMaterial({vertexColors:true,roughness:.51,metalness:.12,transparent:true,alphaTest:1/255,side:T.DoubleSide})
  const mesh=new T.Mesh(g,mat),colors=new Map()
+ mat.forceSinglePass=true
  for(const [name,buffer,size] of [['position',vertices,3],['normal',normals,3],['color',tints,4]]){
    const a=new T.BufferAttribute(buffer,size,size===4)
    a.setUsage(T.DynamicDrawUsage);g.setAttribute(name,a)
@@ -120,6 +121,9 @@ function actor(a,M,i,stride){
  }
  const tip=(side,reach=.137)=>{const j=11+side*3;return add(col(j),unit(col(j,1)),reach*h)}
  function hand(side,at,w=1,pin=.137,orient){
+   // Closed hands curve across the palm. The handle sits at the
+   // second finger joint, not beyond the extended fingertip.
+   pin=min(pin,.086)
    if(w<=0)return tip(side,pin)
    const j=9+side*3,p=col(j),m=col(j+1),e=col(j+2),axis=unit(col(j+2,1))
    const line=unit(sub(at,p)),range=dist(p,m)+dist(m,e),offset=pin*h
@@ -133,8 +137,8 @@ function actor(a,M,i,stride){
    aim(j+2,center,add(center,d))
    return tip(side,pin)
  }
- function crouch(w){
-   const drop=add(mul(Y,-.495*h*w),forward,-.056*h*w)
+ function crouch(w,shift=0){
+   const drop=add(mul(Y,-.495*h*w),forward,(-.056*h+shift)*w)
 
    for(const j of [0,1,2,9,10,11,12,13,14,15,20,21,22,23])set(j,3,add(col(j),drop))
    for(const j of [3,6]){
@@ -169,16 +173,22 @@ function valid(s,t){
    t>=s.t&&t<s.t+s.seconds&&(s.visit?b.v36===s.visit&&!s.visit.u.done&&s.visit.u.phase===s.phase:
      a.state===s.state&&b.state==='at_'+s.state&&a.target===s.token&&b.target===s.token)
 }
-const hasLoad=a=>a.cart7||a.hands7||a.hand7||a.ride6||a.wc33||a.errand36||a.moment17||a.sale7||a.carry6?.some(q=>!q.off&&['hand','cup','forearm','umbrella'].includes(q.how))
+const busy=a=>a.cart7||a.hands7||a.hand7||a.ride6||a.wc33||a.errand36||a.moment17||a.sale7
+const occupied=(a,sign)=>a.carry6?.some(q=>!q.off&&['hand','cup','forearm','umbrella'].includes(q.how)&&(!q.side||q.side===sign))
 const route=G.Outfit36
 // The visit scheduler already holds both reservations. Extend their stationary
 // waits together before the first pick. Never redirect a path or recruit a bystander.
 function visit(f,room,t){
  const u=room.open,b=room.staff,a=u?.a,v=b?.v36
  if(!u||!a||!b||handled.has(u)||u.done||u.observed||u.native||u.held||u.worn||u.b||!v||v.u!==u||!v.employee||
-    a.f!==f||b.f!==f||a.kid6||a.age29&&a.age29<15||a.fam6||a.party29?.child||hasLoad(a)||hasLoad(b))return
+    a.f!==f||b.f!==f||a.kid6||a.age29&&a.age29<15||a.fam6||a.party29?.child||busy(a)||busy(b)||occupied(b,-1)||occupied(b,1))return
  const k=data.kind(u.kind)||data.kind(room.r[2])
  if(!k||!['인사하러','인사'].includes(v.task)||!['체험하러','체험','고르러','고르기'].includes(u.phase))return
+ // Hair, clothes, existing bags and their owners stay on their original rigs.
+ // Mirror the service if a handbag occupies the usual receiving hand.
+ const left=occupied(a,1),right=occupied(a,-1)
+ if(left&&right||a.carry6?.some(q=>!q.off&&q.how==='umbrella'))return
+ if(k==='shoe'&&a.carry6?.some(q=>!q.off&&['hand','cup'].includes(q.how)))return
  const g=a.v36?.u===u?a.v36:u
  if(g===u&&a.o35?.u!==u||g!==u&&room.r[3]!=='touch')return
  const stillA=!a.goal&&['체험','고르기'].includes(u.phase),stillB=!b.goal&&v.task==='인사'
@@ -186,19 +196,19 @@ function visit(f,room,t){
  const l=hypot(a.x-b.x,a.y-b.y)
  let start=pending.get(u)
  if(start==null){pending.set(u,t);start=t}
- if(t-start>6.5||l>6.2)return
+ if(t-start>10.3||l>12.2)return
  // Only the early partner waits, and only for this reservation.
  if(!stillA||!stillB){
    if(stillA)g.until=max(g.until,t+.42)
    if(stillB)v.until=max(v.until,t+.42)
    return
  }
- if(l<(k==='shoe'?.955:.75)||l>(k==='shoe'?1.065:1.16)||!f.nav.line(a.x,a.y,b.x,b.y,.158))return
+ if(l<(k==='shoe'?.955:.75)||l>(k==='shoe'?1.26:1.16)||!f.nav.line(a.x,a.y,b.x,b.y,.158))return
  if(a.sit4>.1||b.sit4>.1||a.play6||b.play6)return
  const seconds=data.routines[k].seconds
  g.until=max(g.until,t+seconds+.62);v.until=max(v.until,t+seconds+.09)
  handled.add(u)
- open(k,a,b,t,seconds,{visit:v,phase:u.phase})
+ open(k,a,b,t,seconds,{visit:v,phase:u.phase,loaded:!!(left||right),mirror:!!left&&k!=='jewel'&&k!=='shoe',other:!!right})
 }
 if(route){
  const make=route.make
@@ -217,8 +227,15 @@ if(route){
          const a=m.open?.a,b=m.staff,s=a&&pairs.get(a)
          if(!b||!s?.visit||s.b!==b||!valid(s,t))continue
          const w=span((t-s.t)/s.seconds,.025,.18,.82,.99)
+         // Face the partner before the actor's carried items are placed.
+         const rotateTo=(q,r)=>{
+           const d=Math.atan2(r.rx-q.rx,r.ry-q.ry)-q.ra
+           q.ra+=Math.atan2(sin(d),cos(d))*w
+         }
+         rotateTo(a,b);rotateTo(b,a);s.facing=t
          if(a.reach6)a.reach6.k*=1-w
          if(b.reach6)b.reach6.k*=1-w
+         if(b.bow36)b.bow36*=1-w
        }
      }
    }
@@ -244,20 +261,22 @@ const gold=0xe8b954,teal=0x145e59,cream=0xffefcf,wine=0x9d2941,black=0x29313d
 function contact(s,u,key,p,q){
  if(api.sample)api.sample({kind:s.kind,key,u,p,q,error:dist(p,q),guest:s.a.id,staff:s.b.id,floor:s.a.f.key})
 }
-function demo(s,u,a,b,g,draw){
+function demo(s,u,a,b,g,draw,t){
  const z=unit([a.a.rx-b.a.rx,0,a.a.ry-b.a.ry]),basis0=basis(z),[x]=basis0
+ const receiver=s.mirror?0:1,giver=1-receiver,side=s.mirror?-1:1
  const root=[b.a.rx,g,b.a.ry],l=hypot(a.a.rx-b.a.rx,a.a.ry-b.a.ry)
- const at=(r,h,d)=>offset(root,basis0,r,h,d),w=span(u,.02,.20,.82,.995)
- a.face(mul(z,-1),w);b.face(z,w)
+ const at=(r,h,d)=>offset(root,basis0,side*r,h,d),w=span(u,.02,.20,.82,.995)
+ if(t==null||s.facing!==t){a.face(mul(z,-1),w);b.face(z,w)}
  const nod=span(u,.005,.069,.082,.156),ans=span(u,.045,.103,.115,.18)
  const bow=span(u,.835,.899,.915,.985)
  const lean=span(u,.18,.35,.70,.85)
  const mid=l*.5+.095*(b.h-a.h),y=1.215*min(a.h,b.h)
  const show=span(u,.11,.24,.80,.96)
- b.lean(.14*nod+.22*bow+(s.kind==='shoe'?0:.22*lean),.10*lean)
- a.lean(.092*ans+.09*bow+.095*lean,.16*lean)
+ b.lean(.14*nod+.22*bow+(s.kind==='shoe'?0:(s.kind==='measure'?.29:.22)*lean),.10*lean)
+ if(s.loaded)a.lean(0,.11*ans+.10*bow+.25*lean)
+ else a.lean(.092*ans+.09*bow+.095*lean,.16*lean)
  const ink=(k,p,q)=>contact(s,u,k,p,q)
- const {rod,box,tape,face}=draw
+ const {rod,box,tape}=draw
  draw.opacity(span(u,.151,.23,.80,.909))
  if(s.kind==='scent'){
    const pin=at(-.092,y,mid),back=at(-.168,1.00*b.h,.215),n=a.col(2)
@@ -266,28 +285,30 @@ function demo(s,u,a,b,g,draw){
    const axis=unit(mix(z,unit(add(Y,z,-.34)),lift))
    const origin=path(u,.15,back,.38,pin,.49,pin,.645,add(nose,axis,-.079),.721,add(nose,axis,-.079),.864,at(-.148,.99*a.h,l-.21))
    const tB=add(origin,axis,-.055),tA=add(origin,axis,.055)
-   const give=b.hand(0,u<.49?tB:add(pin,z,-.056),span(u,.085,.24,.474,.62),.124)
-   const take=a.hand(1,u<.38?add(pin,z,.055):tA,span(u,.218,.38,.842,.964),.124)
+   const give=b.hand(giver,u<.49?tB:add(pin,z,-.056),span(u,.085,.24,.474,.62),.124)
+   const take=a.hand(receiver,u<.38?add(pin,z,.055):tA,span(u,.218,.38,.842,.964),.124)
    const alpha=step(u,.393,.464)
    const center=mix(add(give,axis,.055),add(take,axis,-.055),alpha)
-   const F=[x,cross(axis,x),axis]
+   const edge=rotate(x,axis,-.74),F=[edge,cross(axis,edge),axis]
    box(center,F,.022,.0016,data.routines.scent.length,cream)
+   box(add(center,edge,.009),F,.003,.0019,.151,teal)
+   box(add(center,axis,-.009),F,.011,.002,.014,0xb57c35)
    for(const d of [-.069,-.060,.066])box(add(center,axis,d),F,.0225,.0022,.0035,d<0?teal:gold)
    if(u>=.232&&u<=.467)ink('시향지·직원',give,add(center,axis,-.055))
    if(u>=.39&&u<=.84)ink('시향지·손님',take,add(center,axis,.055))
    if(lift>.22)a.lean(0,-.14*lift)
  }else if(s.kind==='makeup'){
    const c=at(-.08,y-.018,mid+.039),roll=span(u,.61,.718,.784,.88)
-   const pad=a.hand(1,add(c,Y,.07*roll),span(u,.12,.32,.79,.94),.090,add(mul(z,-1),Y,.06+.2*roll))
+   const pad=a.hand(receiver,add(c,Y,.07*roll),span(u,.12,.32,.79,.94),.090,add(mul(z,-1),Y,.06+.2*roll))
    const stroke=span(u,.317,.405,.617,.705)
-   const axis=unit(add(add(z,Y,-.52),x,.25)),target=add(add(pad,Y,.022),x,.014*sin(u*69))
+   const axis=unit(add(add(z,Y,-.52),x,side*.25)),target=add(add(pad,Y,.022),x,.014*sin(u*69))
    const goal=add(target,axis,-.102),reach=path(u,.15,at(-.194,.98*b.h,.23),.37,add(goal,Y,.065),.41,goal,.61,goal,.72,add(goal,Y,.086),.862,at(-.18,1.04*b.h,.20))
-   const grip=b.hand(0,mix(reach,goal,stroke),span(u,.105,.24,.835,.941),.111)
+   const grip=b.hand(giver,mix(reach,goal,stroke),span(u,.105,.24,.835,.941),.111)
    const end=add(grip,axis,.102)
    rod(add(grip,axis,-.041),add(grip,axis,.055),.0075,black,.0055)
    rod(add(grip,axis,.052),add(grip,axis,.081),.006,gold,.0085)
    rod(add(grip,axis,.081),end,.0085,0xc66069,.013)
-   const palm=b.hand(1,at(.159,y-.131,.289),show,.093)
+   const palm=b.hand(receiver,at(.159,y-.131,.289),show,.093)
    rod(add(palm,Y,-.011),add(palm,Y,.008),.043,black,.043,14)
    rod(add(palm,Y,.008),add(palm,Y,.011),.037,0xc45465,.037,14)
    if(u>=.232&&u<.81){ink('붓 손잡이',grip,add(end,axis,-.102));ink('팔레트',palm,add(palm,Y,.008))}
@@ -300,14 +321,13 @@ function demo(s,u,a,b,g,draw){
    // Lay the tape along the presented sleeve. Only the side facing the
    // assistant is used. Measure the forearm from cuff to elbow seam.
    const lift=span(u,.121,.29,.767,.918)
-   a.hand(1,at(-.145,y-.074,mid+.012),lift,.107,unit(sub(mul(z,-1),mul(Y,.174))))
-   const cuff=add(add(a.col(14),Y,.035*a.h),z,.006)
-   const elbow=add(add(a.col(13),Y,.047*a.h),z,-.036*a.h)
+   a.hand(receiver,at(-.125,y-.055,mid-.043),lift,.107,unit(sub(mul(z,-1),mul(Y,.174))))
+   const cuff=add(add(a.col(11+receiver*3),Y,.035*a.h),z,.006)
+   const elbow=add(add(a.col(10+receiver*3),Y,.047*a.h),z,-.036*a.h)
    const sweep=span(u,.302,.532,.67,.823)
-   const base=add(cuff,x,.034)
-   const far=add(mix(cuff,elbow,sweep),x,.044+.041*(1-sweep))
-   const end=b.hand(0,add(cuff,x,-.019),span(u,.149,.311,.784,.903),.127)
-   const reel=b.hand(1,far,span(u,.169,.311,.806,.931),.124)
+   const far=add(mix(cuff,elbow,sweep),x,side*(.051+.043*(1-sweep)))
+   const end=b.hand(giver,add(cuff,x,-.019*side),span(u,.149,.311,.784,.903),.127)
+   const reel=b.hand(receiver,far,span(u,.169,.311,.806,.931),.124)
    const v=sub(reel,end),len=length(v),dir=unit(v),across=unit(cross(Y,dir))
    const start=add(end,Y,.004)
    tape(start,add(reel,Y,.004),.016,.0028,0xffdf84)
@@ -318,7 +338,7 @@ function demo(s,u,a,b,g,draw){
    rod(add(reel,Y,-.011),add(reel,Y,.015),.025,teal,.025,12)
    rod(add(reel,Y,.015),add(reel,Y,.017),.017,gold,.017,12)
    if(lift>.99&&u>.325&&u<.76){ink('줄자·고정',end,start);ink('줄자·감개',reel,add(start,v))}
-   if(sweep>.99)ink('소맷단',end,add(cuff,x,-.019))
+   if(sweep>.99)ink('소맷단',end,add(cuff,x,-.019*side))
 
  }else if(s.kind==='jewel'){
    const point=at(.108,y-.074,mid-.13),exhibit=span(u,.388,.567,.708,.798)
@@ -334,13 +354,17 @@ function demo(s,u,a,b,g,draw){
      const [sideAxis,d,normal]=b.axes(j),p=b.col(j),h=b.h
      const extent=step(u,side?.082:.046,side?.201:.158)
      const pt=(l,r=0,n=0)=>add(add(add(p,d,l*h),sideAxis,r*h),normal,n*h)
-     rod(pt(-.019),pt(.013),.033*h,0xe5eceb,.035*h)
-     rod(pt(.013),pt(.078*extent),.034*h,0xfffbec,.039*h)
+     const dir=side?-1:1
+     rod(pt(-.018),pt(.014),.033*h,0xdce8e8,.031*h)
+     rod(pt(.005),pt(.069*extent,.011*dir),.029*h,0xfffbef,.041*h,10)
      for(let i=0;i<4;i++){
-       const r=(i-1.5)*.018
-       rod(pt(.058*extent,r),pt((.137-.008*abs(i-1))*extent,r,.003),.011*h,0xfffbef,.008*h,6)
+       const n=(i-1.5)*.0185
+       const base=pt(.052*extent,.010*dir,n),bend=pt((.095-.004*abs(i-1))*extent,.019*dir,n)
+       const end=pt((.129-.007*abs(i-1))*extent,.044*dir,n*.70)
+       rod(base,bend,.014*h,0xfffbef,.0125*h,7)
+       rod(bend,end,.0126*h,0xfaf8f1,.010*h,7)
      }
-     rod(pt(.039*extent,(side?1:-1)*.026),pt(.092*extent,(side?1:-1)*.041,.009),.014*h,0xf5f4e9,.011*h)
+     rod(pt(.024*extent,.023*dir,.012),pt(.079*extent,.036*dir,.021),.017*h,0xf2f5f0,.013*h)
    }
    draw.opacity(span(u,.233,.311,.828,.944))
    box(add(hand,Y,.021),basis0,.108,.042,.088,0x122e3a)
@@ -356,21 +380,23 @@ function demo(s,u,a,b,g,draw){
    const gem=add(ring,Y,.014)
    rod(gem,add(gem,Y,.01),.003,0x56e1d1,.009,6)
    rod(add(gem,Y,.01),add(gem,Y,.014),.009,0xabfff6,.005,6)
-   a.hand(0,at(.164,y-.04,mid+.101),exhibit,.118)
+   a.hand(s.other?1:0,at(s.other?-.164:.164,y-.04,mid+.101),exhibit,.118)
    if(u>.312&&u<.817)ink('보석함',hand,add(seat,Y,-.049))
    if(exhibit>.99)ink('반지·장갑',finger,add(ring,z,-.018))
  }else if(s.kind==='shoe'){
    const kneel=span(u,.096,.377,.71,.951)
-   b.crouch(kneel)
-   a.lean(.13*kneel,.21*kneel)
+   const extra=max(0,l-1.05),short=clamp((.984-b.h)/.074)
+   b.crouch(kneel,.035*short+.16*extra)
+   a.lean(s.loaded?0:.13*kneel,s.loaded?.34*kneel:.21*kneel)
    const rise=span(u,.216,.409,.661,.803),fit=span(u,.376,.495,.612,.728)
-   const j=6,foot=a.col(j+2)
-   const support=a.chain(j,add(add(foot,z,-.324*rise),Y,.158*rise),add(mul(z,-1),x,-.16))
+   const j=6,foot=a.col(j+2),extension=clamp(.356+(l-1.05)*.84+.018*short,.284,.553)
+   const raised=.169+.024*short+.47*extra
+   const support=a.chain(j,add(add(foot,z,-extension*rise),Y,raised*rise),add(mul(z,-1),x,-.59))
    a.turn(j+2,support,x,-.116*rise)
-   const ankle=add(support,Y,.042),toe=add(add(ankle,z,-.155),Y,.001)
-   const heel=add(ankle,z,.044)
+   const ankle=add(support,Y,.042),toe=add(add(ankle,z,-.149),Y,.001)
+   const heel=add(ankle,z,.038)
    const hold=span(u,.19,.408,.675,.851)
-   const toePin=add(add(toe,x,-.036),Y,.018),back=add(add(heel,x,.043),Y,.01)
+   const toePin=add(add(toe,x,-.029),Y,.009),back=add(add(heel,x,.038),Y,.006)
    const p=b.hand(0,toePin,hold,.127)
    const slide=add(add(back,x,.032*(1-fit)),Y,.085*(1-fit))
    const r=b.hand(1,slide,hold,.131)
@@ -392,7 +418,7 @@ function demo(s,u,a,b,g,draw){
 
 function sale(s,u,a,b,g,D,t){
  const n=unit([a.a.rx-b.a.rx,0,a.a.ry-b.a.ry]),F=basis(n),[x]=F
- const [cx,cz,h]=s.token,top=g+(s.a.s.top||.95)
+ const [cx,cz,h]=s.token,top=g+(s.a.s?.top||.95)
  const p=[cx,g+h,cz],at=(r,y,d)=>offset(p,F,r,y-g-h,d)
  const {rod,box,tape}=D,ink=(k,p,q)=>contact(s,u,k,p,q)
  const free=(a,m)=>!a.carry6?.some(q=>!q.off&&q.side===(m?1:-1)&&['hand','cup','forearm','umbrella'].includes(q.how))
@@ -434,7 +460,8 @@ function sale(s,u,a,b,g,D,t){
  // Do the wrapping on the staff's side, next to the purchased item.
  if(u<.391){
    const v=clamp(u/.391),fold=step(v,.13,.46),knot=step(v,.48,.79)
-   const c=at(.025,top+.047,-.234),[w,h,d]=data.routines.wrap.size
+   const reach=hypot(b.a.rx-cx,b.a.ry-cz)
+   const c=at(.025,top+.047,-.134-.64*max(0,reach-.661)),[w,h,d]=data.routines.wrap.size
    const lid=add(c,Y,.043+.053*(1-fold))
    const pack=span(v,.005,.219,.811,1)
    D.opacity(span(v,0,.133,.849,1))
@@ -446,7 +473,7 @@ function sale(s,u,a,b,g,D,t){
      box(add(center,Y,.001),F,.179*draw,.003,.013,ribbon)
      for(const y of [-1,1])box(add(c,n,y*.057),F,.018,.084*draw,.003,ribbon)
    }
-   b.lean(.237*pack,.117*pack);a.lean(0,.152*pack)
+   b.lean(-.093*pack,.217*pack);a.lean(0,.128*pack)
    for(const side of [0,1]){
      const dir=side?1:-1
      const edge=add(lid,x,dir*.085)
@@ -483,6 +510,24 @@ function sale(s,u,a,b,g,D,t){
    const height=max(top+.145,g+1.127)
    const start=at(dx,height-.064,-.233),middle=at(dx,height,0),finish=at(dx,height-.037,.231)
    const center=path(v,0,start,.188,start,.435,middle,.60,middle,.88,finish)
+   // The original card pose is retracting. Only lean into the remaining
+   // gap, so a short cashier and a tall visitor meet on the very same slip.
+   const share=span(v,.146,.417,.61,.88)
+   function present(q,arm,at){
+     if(!share)return
+     const j=9+3*arm,base=q.col(1),shoulder=q.col(j),elbow=q.col(j+1)
+     const range=dist(shoulder,elbow)+dist(elbow,q.col(j+2))+.076*q.h
+     if(dist(shoulder,at)<=range)return
+     const ray=sub(shoulder,base)
+     let low=0,high=.635
+     for(let r=0;r<7;r++){
+       const angle=(low+high)/2
+       if(dist(add(base,rotate(ray,q.right,angle)),at)>range)low=angle
+       else high=angle
+     }
+     q.lean(high*share,-.35*high*share)
+   }
+   present(a,loose,add(middle,n,.051));present(b,side,add(middle,n,-.051))
    const take=a.hand(loose,add(v<.435?middle:center,n,.051),span(v,.118,.43,.849,1),.130)
    const give=b.hand(side,add(v>.6?middle:center,n,-.051),span(v,0,.21,.60,.925),.130)
    const change=step(v,.465,.57),line=mix(add(give,n,.051),add(take,n,-.051),change)
@@ -501,12 +546,31 @@ function sale(s,u,a,b,g,D,t){
 
 // This callback runs after the real props have published their matrices,
 // before the renderer uploads the bone texture. Never store a batch or scene on a visitor.
+// A shop-floor seller can hand over the same purchase away from the desk.
+// Let its paired clip keep the bag. Bow only in the recovery after transfer.
+function farewell(q,list,i,M,stride,t){
+ if(q.role!=='guest'||q.after6!=='giveBag'||q.state!=='act'||q.goal||!q.host6)return
+ const seller=q.host6.agent
+ if(!seller||seller.state!=='act'||seller.after6!=='giveBag'||seller.goal||q.f!==seller.f)return
+ const left=min(seller.due,q.due)-t
+ if(!(left>0&&left<1.12)||q.last8?.t===t||seller.last8?.t===t)return
+ const j=list.indexOf(seller)
+ if(j<0)return
+ const since=max(q.last8?.t??-Infinity,seller.last8?.t??-Infinity)
+ const length=min(1.12,min(seller.due,q.due)-since)
+ if(length<.26||left>length)return
+ const u=1-left/length,offer=span(u,.01,.34,.54,.92),answer=span(u,.19,.5,.63,.996)
+ actor(seller,M,j,stride).lean(.23*offer,.111*offer)
+ // The guest is holding an actual purchase. Keep both arms on the original bag.
+ actor(q,M,i,stride).lean(0,.16*answer)
+}
 function paint(T,scene,list,M,t,g,stride){
  let d=buffers.get(scene)
  if(d)d.start()
  if(M&&!A.drill&&!G.Audit38B.evacuating?.()){
    for(let i=0;i<list.length;i++){
      const guest=list[i],s=pairs.get(guest)
+     if(guest.after6==='giveBag'){farewell(guest,list,i,M,stride,t);continue}
      if(!s||s.a!==guest||!valid(s,t))continue
      const j=list.indexOf(s.b)
      if(j<0)continue
@@ -515,7 +579,7 @@ function paint(T,scene,list,M,t,g,stride){
        api.stats.bytes+=d.bytes
      }
      const u=(t-s.t)/s.seconds,a=actor(guest,M,i,stride),b=actor(s.b,M,j,stride)
-     if(s.visit)demo(s,u,a,b,g,d)
+     if(s.visit)demo(s,u,a,b,g,d,t)
      else sale(s,u,a,b,g,d,t)
      api.draw?.(s,u,a,b)
    }

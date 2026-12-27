@@ -251,6 +251,8 @@ function attach(S){
   for(const b of actors){
    const a=b.a,first=!b.live
    let x=b.rx=a.rx,z=b.rz=a.ry,y=a.lift6||0
+   // 의자를 빼고 앉고 일어나는 대본(seats9.js)과 앉아 있는 사람: 자리와 몸 방향을 그대로 둠(움직인 쪽으로 몸을 돌리면 등받이를 보고 앉음)
+   if(a.seat9||a.sat9>=0&&a.chair===a.sat9){if(first||code(x,z)!==code(b.x,b.z)){b.x=x;b.z=z;keep(b)}b.x=x;b.z=z;b.y=y;b.seat=a.chair;b.angle=null;b.live=true;continue}
    const nav=a.homeBody38&&a.role!=='guest'?v.snav:n
    let chair=a.chair>=0?a.chair:a.prevChair
    // 앉았던 자리는 골반이 의자 밖에 나간 뒤에만 반납한다.

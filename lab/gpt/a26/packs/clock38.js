@@ -55,11 +55,16 @@ G.Clock38=function(A,hooks={}){
  for(const e of ['pointerdown','touchstart','wheel'])root.addEventListener(e,v=>v.stopPropagation(),{passive:true})
  let last=''
  function show(force){
-  const t=A.state(),k=t.text+t.phase+(G.ANS_COURTRAIN38===false?"":G.Weather35?.now().kind||"");if(!force&&k===last)return;last=k
+  season=G.ANSSeason34?.automatic?'자동':G.ANS_SEASON||season
+  const t=A.state(),k=t.text+t.phase+season+(G.ANS_COURTRAIN38===false?"":G.Weather35?.now().kind||"");if(!force&&k===last)return;last=k
   now.children[0].textContent=t.text
   if(panel.hidden)return
   const weather38=$('.weather38')
-  if(weather38)for(const b of weather38.children)b.setAttribute('aria-pressed',G.Weather35.now().kind===b.textContent)
+  if(weather38)for(const b of weather38.children){
+   b.disabled=b.textContent==='눈'&&G.ANS_SEASON!=='겨울'
+   b.style.opacity=b.disabled?'.35':'1'
+   b.setAttribute('aria-pressed',G.Weather35.now().kind===b.textContent)
+  }
   if(!drag){$('.big b').textContent=t.text;$('.big span').textContent=t.phase;bar.value=t.minute}
   for(const b of s.children)b.setAttribute('aria-pressed',A.paused?b.dataset.r==='0':+b.dataset.r===A.speed)
   for(const b of w.children)b.setAttribute('aria-pressed',b.dataset.n===season)

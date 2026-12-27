@@ -135,7 +135,13 @@ function create(opts={}){
  bridges.push({f:9,id:'cross',y:26.11,a:20,b:60})
  function tick(dt,kind){
   if(!live)return api
-  if(typeof kind==='object')kind=kind.kind
+  if(kind&&typeof kind==='object'){
+   if(kind.season&&kind.season!=='겨울'){
+    snow=0
+    if(kind.kind==='눈')kind={...kind,kind:'맑음'}
+   }
+   kind=kind.kind
+  }
   mode=kind||G.Weather35?.now().kind||G.ANS_WEATHER||'맑음'
   if(!Number.isFinite(dt)||dt<0)throw RangeError('dt')
   const rain=mode==='비',winter=mode==='눈',falling=rain||winter
@@ -149,7 +155,7 @@ function create(opts={}){
    if(dry>3.25&&snow<.035){p=max(0,p-dt);phase='복구'}
    else phase='물기 제거'
   }
-  drops=move(drops,rain?1:0,dt*1.7)
+  drops=rain?move(drops,1,dt*1.7):0
   snow=move(snow,winter?1:0,dt/(winter?14:rain?7:12))
   wet=move(wet,rain&&clockWet>.42?1:snow>.03?.48:0,dt/(rain?5.4:13))
   if(!falling&&p<=.00001&&snow===0&&wet===0){phase='맑음';clockWet=0}

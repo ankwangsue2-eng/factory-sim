@@ -97,13 +97,18 @@ function greenery(g){
  const c=g?.attributes?.color
  if(!c)return
  const id=[],a=c.array
- for(let i=0;i<a.length;i+=3)if(a[i+1]>a[i]*1.04&&a[i+1]>a[i+2]*1.14)id.push(i)
+ const F=g.attributes.finish12
+ for(let i=0;i<a.length;i+=3){
+  if(F&&G.Season40&&(F.getZ(i/3)!==0||F.getW(i/3)!==0||a[i+1]<a[i]*1.21||a[i+2]>=.7*a[i+1]))continue
+  if(a[i+1]>a[i]*1.04&&a[i+1]>a[i+2]*1.14)id.push(i)
+ }
+ if(id.length&&g.attributes.finish12&&G.Season40&&on())g.userData.dye40=true
  if(id.length)register(plants,g,{id:Uint32Array.from(id),rgb:Float32Array.from(id.flatMap(k=>[a[k],a[k+1],a[k+2]]))})
 }
 function align(reset=false){
  const {wet,snow}=sim.status,site=sim.sites.find(e=>e.kind==='bistro')
  const fold=reset?0:site.fold,t=reset?0:site.stack,q=reset?0:max(wet,snow*.65)
- const key=[fold,t,q].join('/')
+ const key=[fold,t,q,G.Season40?.idx()].join('/')
  if(key===stamp)return
  stamp=key;rev++
  for(const {g,p,n} of sky){
@@ -133,6 +138,10 @@ function align(reset=false){
   pos.needsUpdate=true
  }
  for(const {g,id,rgb} of plants){
+  if(g.userData.dye40&&G.Season40){
+   G.Season40.garden40(g,id,rgb,q,reset)
+   continue
+  }
   const c=g.attributes.color
   for(let l=0;l<id.length;l++)for(let b=0;b<3;b++)c.array[id[l]+b]=rgb[l*3+b]*(1-q*[.46,.36,.29][b])
   c.needsUpdate=true

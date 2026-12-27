@@ -16,7 +16,8 @@ function hourly(m){let i=1;while(i<FILL.length-1&&FILL[i][0]<m)i++;const [a,p]=F
 let now38=null,sent38=-9;const ears38=new Set()
 // day33 시계가 부름. jump = 시계로 시각을 건너뜀 → 그 시각 모습으로 바로. 흐를 때는 차가 몰고 나가고 들어와서만 바뀜
 function clock(m,jump){if(!day38)return;now38=hourly(m);if(!jump&&abs(m-sent38)<.5)return;sent38=m;if(worker)worker.postMessage({clock:now38,jump:!!jump});const road=window.Street26?.sim;if(road?.setHour){road.setHour(m/60);if(jump)road.thin()}for(const f of ears38)f(now38,!!jump)}
-let head=null,tex={},lay=[],loading=null,carsOf={}
+// 차 모형은 정밀 한 가지뿐(광수 12/27 10:23 '깨져서 보이고 확대 구간별로 일정하지 않음'). 줄인 모형 셋(mid·far·tiny)은 지붕 유리와 앞 범퍼가 찢어져 있어 없앰
+let head=null,loading=null,carsOf={}
 const gz=async n=>{const r=await fetch('packs/cars26/'+n+'.bin?v='+(globalThis.packV26?.('cars26/'+n+'.bin')||V));if(!r.ok)throw Error('차 자료 '+n);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
 // 묶음 풀기: 자리별 차이값 → 꼭짓점 낱말 두 개 → 세모 조각(빈 자리는 0 = 넓이 없는 세모)
 function decode(buf,at,parts,counts,start){
@@ -37,9 +38,7 @@ const data=(a,w,h)=>{const t=new THREE.DataTexture(a,w,h,THREE.RGBAFormat,THREE.
 const lin=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}
 let uni=null
 async function base(){
- const [b,m]=await Promise.all([gz('base'),gz('mid')]),q=open(b),w=open(m);head=q.h
- const far=decode(q.b,0,head.far,head.farN),tiny=decode(q.b,far.at,head.tiny,head.tinyN),mid=decode(w.b,0,w.h.mid,w.h.midN)
- lay=[head.cars.map(()=>null),mid.list,far.list,tiny.list]
+ head=open(await gz('base')).h
  const pal=new Float32Array(256*4);head.pal.forEach(([c,r,g,b],i)=>pal.set([r/255,g/255,b/255,c],i*4))
  // 차종 표 9칸: 바퀴 축 넷 · 문 축 넷(w = 다 열린 각, 미닫이는 음수) · 트렁크 축(w = 다 열린 각)
  const ty=new Float32Array(25*9*4);head.cars.forEach((c,i)=>{for(let k=0;k<4;k++){ty.set([...c.wheel[k],0],(i*9+k)*4);const rear=k>1,sl=rear&&(c.slide===3||c.slide===1&&k===3);ty.set([...c.door[k],sl?-1:(rear?c.rd:c.fd)*PI/180],(i*9+4+k)*4)}
@@ -50,22 +49,11 @@ async function base(){
   // 색 갈래: 흰 · 회색은색 · 검정(어두운 회색 포함) · 색깔
   c.cat=[[],[],[],[]];c.paints.forEach((p,k)=>{const h=parseInt(p[2].slice(1),16),q=[h>>16,h>>8&255,h&255],v=max(...q),d=v-min(...q);c.cat[d>24&&!(v>225&&d<34)?3:v>218?0:v<92?2:1].push(k)})
   c.tri=c.tris;carsOf[c.key]=i})
- uni={m1:{value:sheet(mid)},m2:{value:sheet(far)},m3:{value:sheet(tiny)},m0:{value:null},pal:{value:data(pal,256,1)},types:{value:data(ty,9,25)}}
- uni.m0.value=uni.m3.value
+ const none=()=>({value:sheet({out:new Uint32Array(TW*2),rows:1})}) // 진짜 모형은 everyNear 가 넣음(m0), m1 은 SameCars33 자리
+ uni={m0:none(),m1:none(),pal:{value:data(pal,256,1)},types:{value:data(ty,9,25)}}
 }
 const load=()=>loading??=base().catch(e=>{loading=null;throw e})
-// ── 바로 앞 차(정밀 모형)는 필요할 때 한 종씩. 세 종까지 들고 있음 ──
-const nearBin=new Map(),nearWait=new Set();let nearKeys=[]
-function wantNear(i,done){const key=head.cars[i].key;if(nearBin.has(i)||nearWait.has(i))return;nearWait.add(i)
- gz('near-'+key).then(b=>{nearWait.delete(i);nearBin.set(i,open(b));nearKeys.push(i);if(nearKeys.length>4)nearBin.delete(nearKeys.shift())
-  // 들고 있는 종을 한 장으로 다시 모음
-  let rows=0;const qs=nearKeys.map(k=>{const o=nearBin.get(k),q=decode(o.b,0,[o.h.near],o.h.nearN);q.k=k;q.r0=rows;rows+=q.rows;return q}),out=new Uint32Array(rows*TW*2);lay[0].fill(null)
-  // 조각 번호는 줄 경계와 무관하게 셈: 시작 꼭짓점 = 번호*96 이라 줄 수를 96으로 맞춰 띄움
-  let m0=0,all=[];for(const q of qs){const n=q.list[0].length/2;all.push([q,m0]);m0+=n}
-  const o2=new Uint32Array(ceil(m0*CORN/TW)*TW*2);for(const [q,m]of all){o2.set(q.out.subarray(0,q.list[0].length/2*CORN*2),m*CORN*2);lay[0][q.k]=q.list[0].map((v,j)=>j%2?v:v+m)}
-  const old=uni.m0.value;uni.m0.value=sheet({out:o2,rows:o2.length/TW/2});if(old!==uni.m3.value)old.dispose();done()}).catch(e=>{nearWait.delete(i);console.warn('[cars26]',e.message)})}
-
-// 지하: 25종 정밀 모형을 한 장에 다 올려 두고 멀든 가깝든 늘 그것 하나만 씀(광수 12/26 19:48 '멀리서부터 다 똑같이'). 바꿔치기가 없으니 문을 열 때도 모양이 안 바뀜
+// 지하·바깥·길: 25종 정밀 모형을 한 장에 다 올려 두고 멀든 가깝든 늘 그것 하나만 씀(광수 12/26 19:48 '멀리서부터 다 똑같이'). 바꿔치기가 없으니 문을 열 때도 모양이 안 바뀜
 // 닫힌 차에서 안 보이는 세모는 뺌(hide.bin = tools/cars26/hide.cjs): 묶음마다 어느 방향에서 보이는지 적혀 있어, 지금 보는 방향에 필요한 묶음만 그림. 문·트렁크가 열리면 전부 그림
 let allNear=null,users37=0
 const THIN=[0,.0045,.0065,.009,.0125,.0175,.0235,.035]
@@ -132,7 +120,7 @@ precision highp int;
 uniform highp usampler2D workSheet;
 uniform highp sampler2D workColour,workBones;
 #endif
-uniform highp usampler2D m0,m1,m2,m3;uniform highp sampler2D pal,types,cars;
+uniform highp usampler2D m0,m1;uniform highp sampler2D pal,types,cars;
 attribute vec4 bit;                       // 조각 번호, 차 번호, 부위, 단계
 varying vec3 wP,wN,oP;varying vec4 tint;flat varying vec4 kind;flat varying vec4 lamp;flat varying float thin26;
 vec3 turnY(vec3 p,float a){float s=sin(a),c=cos(a);return vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);}
@@ -143,7 +131,7 @@ void main(){
  #ifdef STREET26
  lv==4?texelFetch(workSheet,at,0).rg:
  #endif
- lv==0?texelFetch(m0,at,0).rg:lv==1?texelFetch(m1,at,0).rg:lv==2?texelFetch(m2,at,0).rg:texelFetch(m3,at,0).rg;
+ lv==0?texelFetch(m0,at,0).rg:texelFetch(m1,at,0).rg;
  vec4 A=texelFetch(cars,ivec2(0,ci),0),B=texelFetch(cars,ivec2(1,ci),0),C=texelFetch(cars,ivec2(2,ci),0),D=texelFetch(cars,ivec2(3,ci),0),E=texelFetch(cars,ivec2(4,ci),0);
  vec3 p=vec3(float(w.x&4095u)/4095.*2.5-1.25,float(w.x>>12&4095u)/4095.*2.05-.05,float(w.y&8191u)/8191.*5.5-2.75);
  vec2 o=vec2(float(w.y>>13&255u),float(w.y>>21&255u))/127.5-1.;
@@ -152,11 +140,6 @@ void main(){
  // 열린 문·트렁크 둘레는 고무선이 넓게 드러나므로 거기만 뺌
  thin26=lv==0&&!(E.x>0.&&p.z<-1.)&&!(D.x+D.y+D.z+D.w>0.&&p.z>-1.5&&p.z<1.2)?float(w.y>>29):0.;
  #ifdef STREET26
- if(lv==0&&part>1&&part<5){
-  vec3 src=texelFetch(types,ivec2(0,ty),0).xyz,dst=texelFetch(types,ivec2(part-1,ty),0).xyz;
-  float mirror=dst.x*src.x<0.?-1.:1.;
-  p=(p-src)*vec3(mirror,1.,1.)+dst;n.x*=mirror;oP=p;
- }
  if(lv==4){
   p=(p+vec3(1.25,.05,2.75))*vec3(4./2.5,5./2.05,12./5.5)-vec3(2.,.5,6.);
   oP=p;
@@ -238,7 +221,7 @@ void main(){vec2 d=abs(q)-half26+.34;float e=length(max(d,0.))+min(max(d.x,d.y),
  float al=dark+glow*(1.-dark);gl_FragColor=vec4(mix(vec3(.012,.015,.020),vec3(1.,.50,.08),al>0.?glow*(1.-dark*.5)/max(al,.001):0.),al);}`
 
 // ── 한 화면(층 하나 또는 바깥)의 차 그리기 ──
-function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000,detail33=false,eyeOf=null}){
+function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],eyeOf=null}){
  const rec=new Float32Array(MAXCAR*5*4),carT=data(rec,5,MAXCAR),cars=new Map(),free=[];for(let i=MAXCAR-1;i>=0;i--)free.push(i)
  const own={cars:{value:carT},overhead:{value:overhead},room:{value:new THREE.Vector4(...room)},outside:{value:outside?1:0},day:{value:1},sunD:{value:new THREE.Vector3(5,8.2,-4)},sunC:{value:new THREE.Vector3(.954,.80,.61)},skyC:{value:new THREE.Vector3(.507,.524,.56)},gndC:{value:new THREE.Vector3(.14,.165,.213)}}
  const mat=new THREE.ShaderMaterial({name:'cars26',uniforms:{...uni,...own},vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide})
@@ -251,35 +234,19 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000,det
   h.setAttribute('position',new THREE.BufferAttribute(new Float32Array([-1,-1,0,1,-1,0,1,1,0,-1,1,0]),3));h.setIndex([0,1,2,0,2,3]);h.setAttribute('idx',idx);h.instanceCount=0
   const s=new THREE.Mesh(h,matS);s.name=name+'.shadow';s.frustumCulled=false;s.raycast=()=>{};s.visible=false;s.renderOrder=-5;scene.add(s,m)
   return {m,s,bit,idx,cap,n:0,k:0,tri:0}}
- const still=layer(S,'cars26.still',outside?(detail33?48000:9000):300000),live=D===S?still:layer(D,'cars26.live',outside&& !globalThis.Weather35?5000:60000)
- const box=new THREE.Sphere(new THREE.Vector3(),2.9),stats={cars:0,tri:0,draws:0,level:3};let lvl=3,view={size:0,fr:null}
+ const still=layer(S,'cars26.still',outside?48000:300000),live=D===S?still:layer(D,'cars26.live',60000)
+ const box=new THREE.Sphere(new THREE.Vector3(),2.9),stats={cars:0,tri:0,draws:0,level:0};let view={size:0,fr:null}
  function write(c){const o=c.slot*20,t=head.cars[c.type],rgb=t.rgb[c.paint];rec.set([c.x,c.y,c.z,c.yaw,c.pitch,c.steer,c.roll,c.type,rgb[0],rgb[1],rgb[2],c.lamp,...c.doors,c.trunk,t.size[0],t.size[2],0],o);carT.needsUpdate=true}
- const put=(q,c,l)=>{const v1=one&&one.view(c,eye,view.size),a=one?v1||one.near[c.type]:(l===0&&api.high?api.high[c.type]:lay[l][c.type])||lay[l=1][c.type],b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=api.high&&l===0&&a[i+1]===0?1:l}q.tri+=v1?v1.tri:head.cars[c.type].tris[l];c.lod=l;q.idx.array[q.k++]=c.slot}
+ const put=(q,c)=>{const v1=one.view(c,eye,view.size),a=v1||one.near[c.type],b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=0}q.tri+=v1?v1.tri:head.cars[c.type].tris[0];c.lod=0;q.idx.array[q.k++]=c.slot}
  function flush(q){q.m.geometry.instanceCount=q.n;q.s.geometry.instanceCount=q.k;q.m.visible=q.s.visible=q.n>0;if(q.n){q.bit.updateRange.count=q.n*4;q.bit.needsUpdate=true;q.idx.updateRange.count=q.k;q.idx.needsUpdate=true}}
  const seen=c=>c.show&&(!view.fr||view.fr.intersectsSphere((box.center.set(c.x,c.y+.8,c.z),box)))
- // 화면에 든 차 수와 보는 폭으로 단계 하나를 고름. 바꾸는 선에 15% 여유를 두어 왔다 갔다 하지 않음
- const AVG=[0,7100,2080,380]
- function pick(n,size){for(const l of [1,2]){const cap=[0,30,115][l]*(lvl<=l?1.12:1);if(size<=cap&&(l===1||n*AVG[l]<=budget*(lvl<=l?1:1/1.15)))return l}return 3}
- let midSet=new Set(),one=null,eye=null // eye = 카메라 쪽 방향, one = 단계 없이 쓰는 정밀 모형 한 벌(지하)
+ let one=null,eye=null // eye = 카메라 쪽 방향, one = 정밀 모형 한 벌. 확대 단계에 따라 모형을 바꾸는 곳은 없음
  function select(size,fr,only){ // only='live' 면 움직이는 차만 다시
-  view={size,fr};const all=[...cars.values()].filter(seen)
-  if(one){eye=eyeOf?.()||null;if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c,0);if(live!==still)flush(still)}
-   if(live!==still)live.n=live.k=live.tri=0;for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c,0);flush(live)
-   stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);stats.level=lvl=0;return stats}
-  if(only!=='live'){lvl=pick(all.length,size)
-   // 가까이 볼 때: 화면 가운데에서 가까운 차부터 중간 모형을 예산만큼. 이미 중간이던 차는 조금 우대해 왔다 갔다 하지 않음
-   const next=new Set();if(lvl===1){const c0=fr.center26,far=c=>hypot(c.x-c0.x,c.z-c0.z)*(midSet.has(c.id)?.85:1);let left=budget-all.length*AVG[2];for(const c of all.slice().sort((a,b)=>far(a)-far(b))){left-=AVG[1]-AVG[2];if(left<0)break;next.add(c.id)}}midSet=next}
-  else if(lvl===1)for(const c of all)if(c.live&&!midSet.has(c.id)&&midSet.size<15)midSet.add(c.id)
-  // 바로 앞 한 대만 정밀 모형
-  const c0=fr.center26,d0=c=>hypot(c.x-c0.x,c.z-c0.z)-(c.live?6:0),spare=floor((budget-all.reduce((n,c)=>n+AVG[midSet.has(c.id)?1:2],0))/38000)
-  const front=lvl===1&&size<19&&spare>0?all.slice().sort((a,b)=>d0(a)-d0(b)).slice(0,min(2,spare)):[]
-  // 문이나 트렁크가 열린(곧 열릴) 차는 정밀 모형으로: 트렁크와 문 안쪽은 거기에만 있음
-  const wide=size<30?all.filter(c=>c.live&&(c.trunk>0||c.doors.some(d=>d>.01))).slice(0,2):[];if(size<30)for(const c of all)if(c.live&&!c.v&&nearWait.size<2)wantNear(c.type,()=>api.dirty())
-  if(api.loadStreet){if(front.length)api.loadStreet()}else for(const c of front)wantNear(c.type,()=>api.dirty())
-  const L=c=>detail33?0:(front.includes(c)||wide.includes(c))&&(api.loadStreet?(api.high||[]):lay[0])[c.type]?0:lvl===1&&!midSet.has(c.id)?2:lvl
-  if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c,L(c));if(live!==still)flush(still)}
-  if(live!==still){live.n=live.k=live.tri=0}for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c,L(c));flush(live)
-  stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);stats.level=lvl;return stats}
+  if(!one)throw Error('차 정밀 모형 준비 전')
+  view={size,fr};const all=[...cars.values()].filter(seen);eye=eyeOf?.()||null
+  if(only!=='live'){still.n=still.k=still.tri=0;for(const c of all)if(!c.live)put(still,c);if(live!==still)flush(still)}
+  if(live!==still)live.n=live.k=live.tri=0;for(const c of all)if(c.live&&(live!==still||only!=='live'))put(live,c);flush(live)
+  stats.cars=all.length;stats.tri=still.tri+(live===still?0:live.tri);stats.draws=(still.n?2:0)+(live!==still&&live.n?2:0);return stats}
  const api={cars,stats,own,mat,seen,revision38:0,pass39(cap,atlas){
   const q=layer(D,'yard39.service',cap)
   q.m.material=new THREE.ShaderMaterial({uniforms:{...mat.uniforms,m1:{value:atlas}},vertexShader:VS,fragmentShader:FS,side:THREE.DoubleSide})
@@ -290,23 +257,8 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],budget=112000,det
     // Shared with the outdoor renderer. Never free another stage's atlas.
     if(!--users37&&globalThis.Memory36){one.tex.dispose();allNear=null}
     one=null
-   }else if(outside&&!api.road36&&mat.uniforms.m0!==uni.m0)mat.uniforms.m0.value.dispose();mat.dispose();matS.dispose();carT.dispose();cars.clear()}}
- // 지상은 같은 묶음·그림자·셰이더로 32종을 한꺼번에 그린다. 지하의 select와 별개.
- if(outside)api.stream={rec,lay,async high(){
-  // 거리 전용 근접 단계. 각 차의 mid 고정 차체에 near 문 넷과 정밀 휠을 합친다.
-  // 동일 휠은 좌우 반사 후 앞뒤 축에 복제. 지하의 m0와 세 차종 캐시는 그대로 둔다.
-  const q=open(await gz('streetNear')),u=decode(q.b,0,q.h.parts,q.h.counts)
-  const hi=u.list.map((a,i)=>{
-   const m=lay[1][i],parts=[]
-   for(let k=0;k<m.length;k+=2)if(!m[k+1])parts.push(m[k],0)
-   for(let k=0;k<a.length;k+=2)if(a[k+1]===1){
-    for(let j=1;j<=4;j++)parts.push(a[k],j)
-   }else parts.push(a[k],a[k+1])
-   return parts
-  })
-  mat.uniforms.m0={value:sheet(u)}
-  return hi
- },flush(){carT.needsUpdate=true;flush(live)}}
+   }mat.dispose();matS.dispose();carT.dispose();cars.clear()}}
+ if(outside)api.stream={rec,flush(){carT.needsUpdate=true;flush(live)}}
  if(globalThis.ANS_ROADPERF37===true&&!(outside&&globalThis.RoadPerf36))globalThis.RoadPerf37?.bind(api,S,D)
  return api}
 
@@ -817,8 +769,8 @@ async function mount({LEVEL,S,D,cam,overhead,dirty,guide,target,lift}){
  return api}
 // ── 바깥: 옥외 주차장에 세운 차 + 큰길을 달리는 차(움직임은 원래 plaza.js 의 신호·차간 계산 그대로) ──
 async function outdoor({S,D,yard,dirty,cars}){
- await load();const st=stage({S,D,outside:true,budget:100000});st.dirty=dirty
- if(globalThis.RoadPerf36)RoadPerf36.attach(st,await everyNear(),head)
+ await load();const st=stage({S,D,outside:true});st.dirty=dirty
+ RoadPerf36.attach(st,await everyNear(),head)
  let q=1226;const R=()=>{q=q+0x6D2B79F5|0;let t=Math.imul(q^q>>>15,1|q);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
  const names=Object.keys(KIND),of=l=>{let n=0;for(const k of l)n+=SHARE[k]??1;let r=R()*n;for(const k of l){r-=SHARE[k]??1;if(r<0)return k}return l[0]}
  const WANT=[35,30,25,10],have=[1,1,1,1],paint=t=>{const c=head.cars[t].cat,n=have.reduce((a,b)=>a+b);let b=-1,bs=-1e9;c.forEach((p,k)=>{if(!p.length)return;const v=WANT[k]/100-have[k]/n+(R()-.5)*.06;if(v>bs){bs=v;b=k}});have[b]++;return c[b][floor(R()*c[b].length)]}
@@ -854,6 +806,6 @@ async function work27(){
  for(const t of Object.values(h.models))t.levels=t.levels.map(i=>u.list[i])
  return {models:h.models,sheet:sheet(u),colour:data(pal,256,1),data}
 }
-const api26={on,day38,clock,hourly,onClock(f){ears38.add(f);return()=>ears38.delete(f)},load,mount,outdoor,stage,work27,trips,sit26,near33:i=>lay[0][i]?Promise.resolve():new Promise(ok=>wantNear(i,ok)),get head(){return head},get worker(){return worker}}
+const api26={on,day38,clock,hourly,onClock(f){ears38.add(f);return()=>ears38.delete(f)},load,mount,outdoor,stage,work27,trips,sit26,everyNear,get head(){return head},get worker(){return worker}}
 return api26
 })()

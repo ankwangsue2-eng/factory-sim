@@ -24,6 +24,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
  function build(C,{data,h,f}){
  win.ANSEsc26?.open(data.unit10);const T=win.THREE,p=data.unit10,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  if(!p.shop26){p.shop26=true;win.Shops26?.apply('10F',p.items,p.queues)}   // 곡선 매장 배치(12/26, packs/shops26.js)
+ const eye40H=!/[?&]eye40H=0(?:&|$)/.test(win.location?.search||'');
  const root=new T.Group();root.name='10F · v3 · 페이지뜰 / 반려동물';root.position.y=h;C.scene.add(root);
  C.peopleLimit=0;
  const U=C.unit10={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{}},bounds:{},draw:[]},log=U.report;
@@ -1467,6 +1468,11 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     for(let i=j;i<j+27;i+=9){
      const v=fn(geo[i],geo[i+1],geo[i+2]);geo[i]=v[0];geo[i+1]=v[1];geo[i+2]=v[2]
     }
+   }
+   renormal(begin)
+ }
+ function renormal(begin){
+   for(let j=begin;j<geo.length;j+=27){
     const A=geo[j+9]-geo[j],B=geo[j+10]-geo[j+1],C=geo[j+11]-geo[j+2],E=geo[j+18]-geo[j],F=geo[j+19]-geo[j+1],G=geo[j+20]-geo[j+2];
     let x=B*G-C*F,y=C*E-A*G,z=A*F-B*E,l=hypot(x,y,z)||1;
     geo[j+4]=geo[j+13]=geo[j+22]=((127*x/l+128.5|0)<<16)|((127*y/l+128.5|0)<<8)|(127*z/l+128.5|0)
@@ -1483,7 +1489,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    if(pic<0)pad(x,y,z,w,d,col,6);
    else face([x-w/2,y,z+d/2],[x+w/2,y,z+d/2],[x+w/2,y,z-d/2],[x-w/2,y,z-d/2],paper,5,[(pic%7*146+5.3)/1022,1-((pic/7|0)*146+140.7)/1022,135.4/1022,135.4/1022])
  }
- function turn(j,t,ox=0,oz=0){let a=cos(t),b=sin(t);adjust(j,(x,y,z)=>[ox+a*(x-ox)+b*(z-oz),y,oz+a*(z-oz)-b*(x-ox)])}
+ function turn(j,t,ox=0,oz=0){let a=cos(t),b=sin(t);for(let i=j;i<geo.length;i+=9){const x=geo[i],z=geo[i+2];geo[i]=ox+a*(x-ox)+b*(z-oz);geo[i+2]=oz+a*(z-oz)-b*(x-ox)}renormal(j)}
  function ball(x,y,z,w,h,d,c,n=6,m=3){
   loft([[y,.38*w,.38*d,x,z],[y+h*.37,w,d,x,z],[y+h*.68,.93*w,.93*d,x,z],[y+h,.37*w,.37*d,x,z]],n,c,1,m)
  }
@@ -2207,7 +2213,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    }
    const X=w/(R-L),Y=h/(U-E),Z=d/(F-B);
    if(max(abs(L),abs(R),abs(B),abs(F),abs(U),abs(E))>7||!isFinite(X+Y+Z)||X<=0||Y<=0||Z<=0)throw Error(code+' invalid facing');
-   adjust(0,(u,v,j)=>[x+(u-L)*X-w*.5,y+(v-E)*Y,z+(j-B)*Z-d*.5]);
+   for(let i=0;i<geo.length;i+=9){geo[i]=x+(geo[i]-L)*X-w*.5;geo[i+1]=y+(geo[i+1]-E)*Y;geo[i+2]=z+(geo[i+2]-B)*Z-d*.5}renormal(0);
  }
  function supports(s,m,hook){
    const [ix,x,y,z,w,d,h,n,rows,l,deg,by,sl,way,style,gap,sw,sd]=s,[sku,name,f]=m;
@@ -2706,7 +2712,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
  const material=(name,clear=false)=>{let m=new T.ShaderMaterial({name,vertexShader:vs,fragmentShader:fs,uniforms:{graph:{value:tex}},transparent:clear,depthWrite:!clear,side:T.FrontSide,polygonOffset:false});m.map=tex;return m};
  let edition=0;
  let group='joinery',index=-1,hidden=false,detail=0;
- const rgb=c=>{const n=parseInt(c.slice(1),16);return [(n>>16)/255,((n>>8)&255)/255,(n&255)/255]};
+ const rgb26=new Map(),rgb=c=>{let v=rgb26.get(c);if(!v){const n=parseInt(c.slice(1),16);rgb26.set(c,v=[(n>>16)/255,((n>>8)&255)/255,(n&255)/255])}return v},face1=new T.Vector3(),face2=new T.Vector3();
  const solid=[],sets={};for(const k of ['finish','glass','fire'])sets[k]={pos:[],nor:[],col:[],map:[],idx:[],parts:[]};
  const V=(x,y,z)=>new T.Vector3(x,z,-y);
  let x,y,w,d,H,angle,ux,uy;
@@ -2724,17 +2730,19 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
  function addFace(key,pts,color,img=null,fx=0,crop=null,limit=detail,rev=false){
   let g=sets[key],k=g.pos.length/3;
   const uv=fx>=5&&fx<=8||fx===10?[0,0,1,1]:uvFor(img,crop||undefined);
-  let n=pts[1].clone().sub(pts[0]).cross(pts[2].clone().sub(pts[0])).normalize(),ctr=new T.Vector3();
+  let n=face1.copy(pts[1]).sub(pts[0]).cross(face2.copy(pts[2]).sub(pts[0])).normalize(),ctr=new T.Vector3();
   for(const p of pts)ctr.add(p);ctr.multiplyScalar(1/pts.length);
   const start=g.idx.length;
   const co=rgb(color);
   for(let j=0;j<pts.length;j++){
-   g.pos.push(...pts[j].toArray());g.col.push(...co,fx);g.nor.push(...n.toArray());
-   if(fx>=11&&fx<=14){g.nor.splice(-3,3,uv[2],uv[3],1);g.map.push(uv[0],uv[1]);continue}
+   const q=pts[j];g.pos.push(q.x,q.y,q.z);g.col.push(co[0],co[1],co[2],fx);
+   if(fx>=11&&fx<=14){g.nor.push(uv[2],uv[3],1);g.map.push(uv[0],uv[1]);continue}
+   g.nor.push(n.x,n.y,n.z);
    g.map.push(uv[0]+(j===1||j===2?uv[2]:0),uv[1]+(j>1?uv[3]:0));
   }
   for(let j=1;j<pts.length-1;j++){g.idx.push(k,k+j,k+j+1);if(rev)g.idx.push(k,k+j+1,k+j)}
-  g.parts.push({...clip(ctr,max(...pts.map(v=>v.distanceTo(ctr)))+.01,limit),upright:abs(n.y)<1e-5,skin26:skin26&&abs(n.y)<1e-5?[n.x,n.z]:null,start,len:g.idx.length-start});
+  let far=-Infinity;for(const q of pts)far=max(far,q.distanceTo(ctr));
+  g.parts.push({...clip(ctr,far+.01,limit),upright:abs(n.y)<1e-5,skin26:skin26&&abs(n.y)<1e-5?[n.x,n.z]:null,start,len:g.idx.length-start});
  }
  function panel(u,v,z,W,Z,img,c=white,fx=2,crop=null,r=0,key='finish',limit=detail,rev=false){
   let ll=cos(r)*W*.5,dd=sin(r)*W*.5;
@@ -4216,6 +4224,25 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    }
   }
  }
+ function checkout40(j){
+  // 문구점은 세로 살이 있는 전면, 나머지 매장은 돌 상판 아래의 높은 칸이다.
+  const title=({16:'도서 계산',66:'문구 계산',101:'용품 계산',117:'미용 접수 · 계산',146:'수리 접수 · 계산',159:'주문 · 계산'})[j];
+  if(!title)return;
+  const cafe=j===159,V=d/2-(j===66?.033:.012),U=cafe?.78:j===66?0:-.235;
+  const W=cafe?.50:j===117||j===146?.78:.62,Z=cafe?.322:.467;
+  b(U,V+.004,Z,W,.008,.193,brass);
+  board(title,U,V+.009,Z+.097,W-.021,.17,ivory,j===66?'#7b342d':'#273f48');
+  // 단말기 옆 빈 공간. 손님 쪽의 낮은 작업대와 기존 서류·상품은 그대로 둔다.
+  // 기존 스캐너·리본 절단기·저울·라벨기와 간격을 둔다. 수리점은 접수용지도 피한다.
+  const X=j===146?-.430:.302,Y=j===146?-.199:.180;
+  b(X,Y,H,.136,.171,.014,ink);
+  b(X,Y,H+.014,.156,.198,.089,'#414b4f');
+  b(X,Y+.024,H+.103,.152,.145,.009,'#596468');
+  b(X,Y-.056,H+.103,.112,.015,.003,ink);
+  b(X,Y-.056,H+.106,.08,.001,.064,white);
+  for(let k=0;k<4;k++)b(X-.003*k,Y-.055,H+.152-.009*k,.058-.006*k,.001,.002,ink);
+  b(X+.044,Y+.100,H+.077,.022,.002,.006,'#97dac3')
+ }
  function till(j){
   const L=w-.64;
   b(0,0,0,w-.04,d-.037,.07,walnut);
@@ -4754,6 +4781,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   log.byType[group]=(log.byType[group]||0)+1;
   U.bounds[j]={kind:group,box:r.box,face:r.face,z:r.z0||0,h:H};
   if(!r.shop26&&!['gpart','sign','hangsign','hood','meshdoor','fframe'].includes(group))shadow(0,0,.036,w+.26,d+.24);
+  if(eye40H&&group==='count')checkout40(j);
   if(stationery.has(j)||four10.has(j))continue;
   switch(group){
    case 'shelf':case 'bookw':case 'slim':case 'case':case 'rack':case 'capsule':case 'cage':case 'gui':

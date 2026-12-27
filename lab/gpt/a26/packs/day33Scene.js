@@ -121,9 +121,9 @@ G.Day33Scene=async function(A,hooks){
   const white=mat(0xe2ded3),edge=mat(0xac967a),light=mat(0xffe5a6)
   for(const [id,x,z,w,d,a,top] of g.counters){
    const r=grp(scene,x,h+top+.076,z,a),blanket=grp(r,0,0,0)
-   box(blanket,white,0,.04,0,w+.038,.175,d+.04)
+   box(blanket,white,0,.026,0,w+.038,.203,d+.04)
    for(let dx of [-1,1])box(blanket,edge,dx*w*.44,.132,0,.022,.011,d+.04)
-   const lamp=box(r,light,0,.014,d/2+.014,w,.035,.025)
+   const lamp=box(r,light,0,-.148,d/2-.004,w-.05,.02,.02)   // 영업 중 불: 상판 턱 바로 밑 앞면에 붙임(전에는 상판 위 9 cm 공중에 떠서 손님 몸을 가로질렀음, 12/27)
    if(id)items.push(m=>{const v={...A.shop(id,m)};v.cover=G.Home38?.cover(k,x,z,m)??A.night36?.cover(id,m)??v.cover??(v.open?0:1);blanket.visible=v.cover>.001;blanket.scale.x=max(.001,v.cover);blanket.position.x=(1-v.cover)*w/2;lamp.visible=v.open})
   }
   for(const p of g.esc)rope([p[0],p[1],0],1.44)

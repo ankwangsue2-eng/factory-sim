@@ -332,6 +332,7 @@ const sectionCull195=(()=>{
 
  function render(t=b5Time,settle=false){
   if(disposed)throw Error('B1 disposed')
+  if(globalThis.Season40?.changed(S))changed=true
   gate11?.tickWC193?.();game?.animate?.();if(unit21){const n=unit21.updated;unit21.animate();if(n!==unit21.updated)changed=true}
   changed=section18.update(poseNow[3],poseNow[5],settle)||changed
   draws++
@@ -441,7 +442,9 @@ const sectionCull195=(()=>{
    for(let [p,q,r,n,k] of tri){
     const dx=q[0]-p[0],dy=q[1]-p[1],dz=q[2]-p[2],tx=r[0]-p[0],ty=r[1]-p[1],tz=r[2]-p[2]
     const inv=(dy*tz-dz*ty)*n[0]+(dz*tx-dx*tz)*n[1]+(dx*ty-dy*tx)*n[2]<0
-    const c=material(k);append(p,n,c);append(inv?r:q,n,c);append(inv?q:r,n,c)
+    const walk41=globalThis.ANS_FIX41!==false&&key==='prop'&&k===0xA9CBE3&&
+      Math.max(p[1],q[1],r[1])<.22&&(p[2]+q[2]+r[2])>90
+    const c=material(walk41?0x9AD9F6:k);append(p,n,c);append(inv?r:q,n,c);append(inv?q:r,n,c)
    }
    for(const [k,list,size] of [['position',P,3],['normal',N,3],['color',C,3],['uv',UV,2],['uv2',UV2,2]])if(list.length)g.setAttribute(k,new T.Float32BufferAttribute(list,size))
    const mat=new (key==='litFaces'?T.MeshBasicMaterial:T.MeshLambertMaterial)({vertexColors:true,side:(M||key==='soffit')?T.FrontSide:T.DoubleSide})
@@ -6666,8 +6669,12 @@ function kitchen26(T,parent,entries,F){
   for(let s of [-1,1])box(-w*.117,s*(d*.5-.039),h,w*.677,.039,.029,iron,9)
   box(.11,0,h+.011,.274,.29,.016,navy)
   flat(.11,0,h+.029,.186,.196,'#a4c7c6',-3)
-  box(p,-.08,h,.055,.065,.286,dark);box(p,-.08,h+.284,.334,.053,.214,jet)
-  panel(p,-.051,h+.294,.31,.19,'#ffffff','POS')
+  // 번호 기둥이 합계를 가리지 않도록 받침은 두고 화면만 저울 위로 보낸다.
+  const displayX=globalThis.Eye40B?p-.232:p
+  box(p,-.08,h,.055,.065,.286,dark)
+  if(displayX!==p)box((p+displayX)*.5,-.08,h+.254,p-displayX,.044,.03,dark)
+  box(displayX,-.08,h+.284,.334,.053,.214,jet)
+  panel(displayX,-.051,h+.294,.31,.19,'#ffffff','POS')
   box(p,.158,h,.209,.113,.066,dark)
   const X=w*.393,Y=0
   box(X,Y,h,.037,.035,1.344,iron)
@@ -7133,6 +7140,7 @@ function kitchen26(T,parent,entries,F){
  function free(){
   for(let k of ['pointerdown','pointerup'])R.domElement.removeEventListener(k,tap)
   food26?.dispose();market26.dispose();scene.removeFromParent();for(let r of owned)r.dispose();cache.clear()
+  globalThis.SeasonStore40?.free(scene)
   if(window.Unit21===api)delete window.Unit21
  }
  // Portrait menus, B1 food hall and takoyaki stall. Each shop keeps its own full-size picture (N1~N8, 3:4)
@@ -7315,10 +7323,11 @@ function kitchen26(T,parent,entries,F){
   }
  }
  const menus26b=menuBoards.size?await hangMenus():null;
+ if(underground)globalThis.SeasonStore40?.market(scene,D.objs,baseH,menuBoards)
  const food26=underground?kitchen26(T,scene,D.objs.map(v=>[v.id,v]),0):null;
  foods26=underground&&globalThis.MarketFood26?globalThis.MarketFood26.create(T,scene,D.objs,{ground:baseH}):null;await foods26?.loaded;if(foods26)owned.push(foods26);
  if(food40&&foods26)stock40(foods26)
- const api={market26,food26,foods26,menus26b,artKeys:Object.keys(slots).filter(k=>marketArt?.anchors[k]),data:D,objects:furnById,scene,allGoods,doors:leaves,lift26(i,on){const d=leaves[i];if(!!d.lift26===on)return false;d.lift26=on;doorStamp++;return true},leaf26(i,pose){const d=leaves[i],o=objects.concat(site,motors).find(o=>o.key==='door'+i);if(!o)return null;part26=2;d.pose26=pose;try{start(4,3);o.draw();return done().parts}finally{part26=0;d.pose26=null}},ink26:{solid,blend},alerts,review:()=>({mapped:[...samples.keys()],used:[...seen],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
+ const api={slotRect26:k=>slots[k]?slots[k].slice():null/* 빠름지하 12/27: 그림판 칸 자리(그림판을 되읽지 않고 확인하게) */,market26,food26,foods26,menus26b,artKeys:Object.keys(slots).filter(k=>marketArt?.anchors[k]),data:D,objects:furnById,scene,allGoods,doors:leaves,lift26(i,on){const d=leaves[i];if(!!d.lift26===on)return false;d.lift26=on;doorStamp++;return true},leaf26(i,pose){const d=leaves[i],o=objects.concat(site,motors).find(o=>o.key==='door'+i);if(!o)return null;part26=2;d.pose26=pose;try{start(4,3);o.draw();return done().parts}finally{part26=0;d.pose26=null}},ink26:{solid,blend},alerts,review:()=>({mapped:[...samples.keys()],used:[...seen],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
  window.Unit21=api
  return api
 }
