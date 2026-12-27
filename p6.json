@@ -1,0 +1,2103 @@
+{
+"total": 7.159899999999994,
+"marks": [
+[
+"도면 준비",
+0
+],
+[
+"진열과 그림 준비",
+1.8
+],
+[
+"층 모형 조립",
+1.8
+]
+],
+"tx": [
+[
+"texSubImage2D",
+"72x128",
+0
+],
+[
+"texSubImage2D",
+"5x128",
+0
+],
+[
+"texSubImage2D",
+"4x32",
+0
+],
+[
+"texSubImage2D",
+"6x128",
+0
+],
+[
+"texSubImage2D",
+"4x720",
+0
+],
+[
+"texSubImage2D",
+"5x512",
+0.1
+],
+[
+"texSubImage2D",
+"72x32",
+0
+],
+[
+"texSubImage2D",
+"5x32",
+0
+],
+[
+"texSubImage2D",
+"17x16",
+0
+],
+[
+"texSubImage2D",
+"6x32",
+0
+],
+[
+"texStorage2D",
+"2048x2048",
+0
+],
+[
+"texSubImage2D",
+"2048x2048",
+88
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"2048x2048",
+0
+],
+[
+"texSubImage2D",
+"2048x2048",
+189
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texImage2D",
+"300x0",
+0
+],
+[
+"texStorage2D",
+"200x300",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0.1
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"852x568",
+0
+],
+[
+"texSubImage2D",
+"852x568",
+7.1
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"1112x361",
+0
+],
+[
+"texSubImage2D",
+"1112x361",
+4.5
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"256x256",
+0
+],
+[
+"texSubImage2D",
+"256x256",
+0.1
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"512x512",
+0
+],
+[
+"texSubImage2D",
+"512x512",
+1.8
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"1024x1024",
+0
+],
+[
+"texSubImage2D",
+"1024x1024",
+5.6
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0.1
+],
+[
+"linkProgram",
+0,
+0.1
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"2048x2048",
+0
+],
+[
+"texSubImage2D",
+"2048x2048",
+187.2
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0.1
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"2048x1024",
+0.1
+],
+[
+"texSubImage2D",
+"2048x1024",
+14.2
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"850x210",
+0
+],
+[
+"texSubImage2D",
+"850x210",
+2.8
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"896x136",
+0
+],
+[
+"texSubImage2D",
+"896x136",
+1
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"896x136",
+0
+],
+[
+"texSubImage2D",
+"896x136",
+0.1
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"305x210",
+0
+],
+[
+"texSubImage2D",
+"305x210",
+0.9
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"400x600",
+0
+],
+[
+"texSubImage2D",
+"400x600",
+1.7
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"400x600",
+0
+],
+[
+"texSubImage2D",
+"400x600",
+0.4
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"896x136",
+0
+],
+[
+"texSubImage2D",
+"896x136",
+0.3
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"896x136",
+0
+],
+[
+"texSubImage2D",
+"896x136",
+0.2
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"896x136",
+0
+],
+[
+"texSubImage2D",
+"896x136",
+0.3
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"896x136",
+0
+],
+[
+"texSubImage2D",
+"896x136",
+0.3
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"896x136",
+0
+],
+[
+"texSubImage2D",
+"896x136",
+0.3
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"400x600",
+0
+],
+[
+"texSubImage2D",
+"400x600",
+0.5
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"896x136",
+0
+],
+[
+"texSubImage2D",
+"896x136",
+0.3
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"850x210",
+0
+],
+[
+"texSubImage2D",
+"850x210",
+1
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"400x600",
+0
+],
+[
+"texSubImage2D",
+"400x600",
+0.5
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"400x600",
+0
+],
+[
+"texSubImage2D",
+"400x600",
+0.5
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"400x600",
+0
+],
+[
+"texSubImage2D",
+"400x600",
+0.4
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"850x210",
+0
+],
+[
+"texSubImage2D",
+"850x210",
+0.9
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"1024x1024",
+0
+],
+[
+"texSubImage2D",
+"1024x1024",
+2.1
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"1024x1024",
+0
+],
+[
+"texSubImage2D",
+"1024x1024",
+5.7
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"1024x512",
+0
+],
+[
+"texSubImage2D",
+"1024x512",
+0.2
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"1024x1024",
+0
+],
+[
+"texSubImage2D",
+"1024x1024",
+1.3
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"1024x1024",
+0
+],
+[
+"texSubImage2D",
+"1024x1024",
+0
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"2048x2048",
+0
+],
+[
+"texSubImage2D",
+"2048x2048",
+55.8
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"64x64",
+0
+],
+[
+"texSubImage2D",
+"64x64",
+0.1
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"96x96",
+0
+],
+[
+"texSubImage2D",
+"96x96",
+0.1
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0.1
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"72x256",
+0.1
+],
+[
+"texSubImage2D",
+"72x256",
+0
+],
+[
+"texStorage2D",
+"5x256",
+0
+],
+[
+"texSubImage2D",
+"5x256",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"36x64",
+0
+],
+[
+"texSubImage2D",
+"36x64",
+0.1
+],
+[
+"texStorage2D",
+"8x36",
+0
+],
+[
+"texSubImage2D",
+"8x36",
+0
+],
+[
+"texStorage2D",
+"6x256",
+0
+],
+[
+"texSubImage2D",
+"6x256",
+0
+],
+[
+"texStorage2D",
+"1536x1536",
+0
+],
+[
+"texSubImage2D",
+"1536x1536",
+0.1
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texStorage2D",
+"78x48",
+0
+],
+[
+"texSubImage2D",
+"78x48",
+0
+],
+[
+"texStorage2D",
+"512x512",
+0
+],
+[
+"texSubImage2D",
+"512x512",
+5.9
+],
+[
+"generateMipmap",
+"undefinedxundefined",
+0
+],
+[
+"texStorage2D",
+"1x1",
+0
+],
+[
+"texSubImage2D",
+"1x1",
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texSubImage2D",
+"72x32",
+0
+],
+[
+"texSubImage2D",
+"5x32",
+0.1
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"linkProgram",
+0,
+0
+],
+[
+"texSubImage2D",
+"17x16",
+0.1
+],
+[
+"texSubImage2D",
+"6x32",
+0
+],
+[
+"linkProgram",
+0,
+0
+]
+],
+"res": [
+[
+"floor-6F.js",
+2600,
+0,
+0.04
+],
+[
+"retail-kit.js",
+20,
+0.11,
+0.11
+],
+[
+"retail-fashion.js",
+619,
+0.13,
+0.13
+],
+[
+"wide28.js",
+712,
+0.25,
+0.25
+],
+[
+"facility_up.js",
+61,
+0.28,
+0.28
+],
+[
+"facility26.js",
+116,
+0.31,
+0.32
+],
+[
+"people-6F.js",
+213,
+0.33,
+0.33
+],
+[
+"people-family.js",
+319,
+0.34,
+0.35
+],
+[
+"people-herd.js",
+491,
+0.36,
+0.37
+],
+[
+"people-touch-6F.js",
+112,
+0.38,
+0.38
+],
+[
+"cinema6.js",
+51,
+0.4,
+0.4
+],
+[
+"garden6.js",
+19,
+0.41,
+0.41
+],
+[
+"wardrobe34.js",
+4,
+0.43,
+0.44
+],
+[
+"wardrobe34-catalog.js",
+4,
+0.45,
+0.45
+],
+[
+"wardrobe34-plan.js",
+8,
+0.46,
+0.47
+],
+[
+"wardrobe34-view.js",
+31,
+0.48,
+0.48
+],
+[
+"wardrobe34-W.js",
+383,
+0.5,
+0.5
+],
+[
+"wardrobe34-M.js",
+55,
+0.52,
+0.52
+],
+[
+"wardrobe34-K.js",
+39,
+0.54,
+0.54
+],
+[
+"wardrobe34-collections.js",
+4,
+0.6,
+0.6
+],
+[
+"crowdperf34.js",
+18,
+0.62,
+0.62
+],
+[
+"restroom33.js",
+50,
+0.64,
+0.64
+],
+[
+"6F.json",
+15,
+0.67,
+0.68
+],
+[
+"moments17-6F.js",
+66,
+0.68,
+0.68
+],
+[
+"moments17-6F-b.js",
+422,
+0.69,
+0.69
+],
+[
+"ans-06f-newbalancekids.png",
+32,
+3.17,
+3.18
+],
+[
+"ans-06f-monggeuljadu.png",
+14,
+3.17,
+3.18
+],
+[
+"ans-06f-lego.png",
+18,
+3.17,
+3.18
+],
+[
+"ans-06f-sombisup.png",
+11,
+3.17,
+3.18
+],
+[
+"loom26.webp",
+1470,
+3.18,
+3.19
+],
+[
+"ans-06f-lego-0.webp",
+23,
+3.35,
+3.36
+],
+[
+"ans-06f-newbalancekids-0.webp",
+12,
+3.36,
+3.37
+],
+[
+"ans-06f-monggeuljadu-0.webp",
+22,
+3.36,
+3.37
+],
+[
+"ans-06f-sombisup-0.webp",
+25,
+3.36,
+3.37
+],
+[
+"ans-06f-lego-1.webp",
+23,
+3.51,
+3.51
+],
+[
+"ans-06f-newbalancekids-1.webp",
+10,
+3.52,
+3.52
+]
+],
+"self": [
+[
+"getProgramInfoLog :0",
+1.6313700000000024
+],
+[
+"(program) :0",
+1.1366230000000017
+],
+[
+"texSubImage2D :0",
+0.5817320000000009
+],
+[
+"(idle) :0",
+0.5385969999999995
+],
+[
+"(garbage collector) :0",
+0.23783299999999952
+],
+[
+"inside people6.js:5059",
+0.22260300000000088
+],
+[
+" :0",
+0.16381399999999985
+],
+[
+"trim floor-6F.js:481",
+0.08241500000000003
+],
+[
+"blade20 retail-fashion.js:2611",
+0.08124700000000008
+],
+[
+"face floor-6F.js:2831",
+0.07685999999999994
+],
+[
+"recess8 floor-6F.js:860",
+0.07011700000000003
+],
+[
+"execute index.html:2969",
+0.069388
+],
+[
+"bufferData :0",
+0.06444000000000003
+],
+[
+"find :7662",
+0.06004499999999999
+],
+[
+"pack11 commons.js:737",
+0.05782100000000001
+],
+[
+"build floor-6F.js:37",
+0.057435
+],
+[
+"fillText :0",
+0.05453899999999999
+],
+[
+"make floor-6F.js:4693",
+0.045739999999999996
+],
+[
+"DecompressionStream :0",
+0.04359300000000001
+],
+[
+"unpack people6.js:4909",
+0.040296
+],
+[
+"Blob :0",
+0.03940200000000003
+],
+[
+"face commons.js:13157",
+0.034104999999999996
+],
+[
+"inside :5059",
+0.03385899999999999
+],
+[
+" people6.js:2428",
+0.032111000000000015
+],
+[
+"split commons.js:188",
+0.032057999999999996
+],
+[
+"init commons.js:17236",
+0.031874999999999994
+],
+[
+" shops26.js:138",
+0.028367
+],
+[
+"inside floor-6F.js:1680",
+0.0269
+],
+[
+"solid floor-6F.js:3120",
+0.026672000000000005
+],
+[
+"find commons.js:7662",
+0.026577999999999997
+],
+[
+" floor-6F.js:3105",
+0.026422
+],
+[
+"buildNav people6.js:5067",
+0.025607999999999995
+],
+[
+"free cinema6.js:504",
+0.025484
+],
+[
+"find commons.js:89",
+0.024726
+],
+[
+"free people6.js:5089",
+0.024421000000000005
+],
+[
+"g.wallJoin26 commons.js:16977",
+0.02433899999999998
+],
+[
+"thin shops26.js:120",
+0.023674000000000004
+],
+[
+"toArray index.html:127",
+0.023243999999999994
+],
+[
+"getX index.html:127",
+0.022713999999999998
+],
+[
+"si index.html:127",
+0.022673000000000002
+]
+],
+"inc": [
+[
+"(root) :0",
+7.962501000000043
+],
+[
+" index.html:4206",
+2.5655880000000044
+],
+[
+"render commons.js:17342",
+2.440776000000002
+],
+[
+"Ks.render index.html:127",
+2.310311000000004
+],
+[
+" index.html:127",
+2.101529000000001
+],
+[
+"Nt index.html:127",
+2.0471720000000038
+],
+[
+"Dt index.html:127",
+2.0471720000000038
+],
+[
+"zt index.html:127",
+2.046594000000004
+],
+[
+"Ks.renderBufferDirect index.html:127",
+2.0443030000000033
+],
+[
+"init commons.js:17236",
+1.8525140000000075
+],
+[
+"paint commons.js:16332",
+1.766332000000003
+],
+[
+"cull195 commons.js:16444",
+1.757130000000003
+],
+[
+"Ut index.html:127",
+1.7016970000000038
+],
+[
+"acquireProgram index.html:127",
+1.692456000000004
+],
+[
+"Ms index.html:127",
+1.6910430000000036
+],
+[
+"getProgramInfoLog :0",
+1.6313700000000024
+],
+[
+" commons.js:16407",
+1.4157580000000007
+],
+[
+"(program) :0",
+1.1366230000000017
+],
+[
+"section12 commons.js:7733",
+0.9351560000000013
+],
+[
+"entry floor-6F.js:19",
+0.700692
+],
+[
+"build floor-6F.js:37",
+0.6841649999999999
+],
+[
+"paint day33Scene.js:194",
+0.5896720000000005
+],
+[
+"G.<computed> :1",
+0.584053000000001
+],
+[
+"Q index.html:127",
+0.584046000000001
+],
+[
+"Y index.html:127",
+0.584046000000001
+],
+[
+"texSubImage2D index.html:127",
+0.5828950000000009
+],
+[
+"texSubImage2D :0",
+0.5817320000000009
+],
+[
+"(idle) :0",
+0.5385969999999995
+],
+[
+" people6.js:7263",
+0.37940300000000116
+],
+[
+"simulation people6.js:6012",
+0.3690240000000012
+],
+[
+"buildRoof commons.js:303",
+0.3517789999999999
+],
+[
+"buildRoofYard commons.js:278",
+0.34711399999999987
+],
+[
+"kit.update floor-6F.js:784",
+0.34612199999999943
+],
+[
+"sync floor-6F.js:663",
+0.34139299999999956
+],
+[
+"paint index.html:1998",
+0.3413719999999995
+],
+[
+" commons.js:16373",
+0.3413719999999995
+],
+[
+"draw floor-6F.js:4742",
+0.3307649999999997
+],
+[
+"paint cinema6.js:432",
+0.32210000000000005
+],
+[
+"L.paint cinema6.js:760",
+0.32210000000000005
+],
+[
+"paint people6.js:7295",
+0.312157
+],
+[
+"life.paint people6.js:7424",
+0.312157
+],
+[
+"base cinema6.js:761",
+0.312157
+],
+[
+"make floor-6F.js:4693",
+0.3080619999999996
+],
+[
+"upload index.html:127",
+0.30799699999999985
+],
+[
+"Rr index.html:127",
+0.3066609999999999
+],
+[
+"stage index.html:2833",
+0.27797099999999997
+],
+[
+"Ks.initTexture index.html:127",
+0.27738499999999994
+],
+[
+"buildNav people6.js:5067",
+0.2759230000000011
+],
+[
+"(garbage collector) :0",
+0.23783299999999952
+],
+[
+"inside people6.js:5059",
+0.22260300000000088
+],
+[
+"sculpt floor-6F.js:3097",
+0.2176040000000003
+],
+[
+"cafe12 commons.js:12851",
+0.2032810000000001
+],
+[
+"start floor-6F.js:574",
+0.19143999999999967
+],
+[
+" :0",
+0.16381399999999985
+],
+[
+"L.onFloor cinema6.js:730",
+0.13834099999999974
+],
+[
+"finishBlades20 retail-fashion.js:2657",
+0.13398399999999994
+],
+[
+"blade20 retail-fashion.js:2611",
+0.125993
+],
+[
+"pack11 commons.js:737",
+0.12487199999999998
+],
+[
+" index.html:2999",
+0.121483
+],
+[
+"execute index.html:2969",
+0.120904
+],
+[
+"body shops26.js:129",
+0.11845999999999991
+],
+[
+"part shops26.js:136",
+0.11793599999999989
+],
+[
+"trimIds commons.js:263",
+0.113037
+],
+[
+"f floor-6F.js:3105",
+0.11183699999999983
+],
+[
+"g.wallJoin26 commons.js:16977",
+0.10724200000000007
+],
+[
+"mount mannequin26.js:1086",
+0.10676099999999993
+],
+[
+"finish mannequin26.js:1362",
+0.10676099999999993
+],
+[
+"assemble mannequin26.js:993",
+0.10506499999999995
+],
+[
+"tri commons.js:198",
+0.10466200000000002
+],
+[
+"tick index.html:4343",
+0.10318900000000004
+],
+[
+"go people6.js:7419",
+0.10143600000000007
+],
+[
+"life.onFloor people6.js:7419",
+0.10143600000000007
+],
+[
+"open people6.js:7385",
+0.10109800000000008
+],
+[
+"outer floor-6F.js:515",
+0.09904099999999998
+],
+[
+" people6.js:2644",
+0.09815599999999998
+],
+[
+"yard12 commons.js:12016",
+0.09750200000000007
+],
+[
+"createEngine people6.js:7225",
+0.09593800000000008
+],
+[
+" commons.js:14592",
+0.09568499999999998
+],
+[
+"drawB5 index.html:4327",
+0.09336200000000006
+],
+[
+"interior floor-6F.js:537",
+0.090154
+],
+[
+"preload people6.js:2647",
+0.08886400000000001
+],
+[
+" people6.js:1784",
+0.08773100000000002
+],
+[
+"blocks31 people6.js:1782",
+0.08773100000000002
+],
+[
+" people6.js:2651",
+0.08773100000000002
+],
+[
+"inflate people6.js:2609",
+0.08599300000000003
+],
+[
+"face floor-6F.js:2831",
+0.0859509999999999
+],
+[
+"trim floor-6F.js:481",
+0.08357300000000002
+],
+[
+"batch.update cinema6.js:461",
+0.08334900000000002
+],
+[
+" shops26.js:138",
+0.08330800000000001
+],
+[
+"finishRooms floor-6F.js:1667",
+0.08235100000000004
+],
+[
+"solid floor-6F.js:3120",
+0.07951099999999994
+],
+[
+"batch.update moments17.js:1155",
+0.07801100000000002
+],
+[
+"batch.update restroom33.js:1056",
+0.07801100000000002
+],
+[
+"recess8 floor-6F.js:860",
+0.076452
+],
+[
+"update index.html:127",
+0.06982400000000001
+],
+[
+"finish commons.js:12711",
+0.069394
+],
+[
+"It index.html:127",
+0.06921000000000001
+],
+[
+"fit.out commons.js:7703",
+0.066922
+],
+[
+"bufferData :0",
+0.06444000000000003
+],
+[
+"outBy :7702",
+0.06349699999999998
+],
+[
+"find :7662",
+0.06004499999999999
+],
+[
+"g.skinEnds26 commons.js:16894",
+0.05759900000000001
+],
+[
+"split commons.js:188",
+0.057385999999999986
+],
+[
+"fillText :0",
+0.05453899999999999
+],
+[
+" people6.js:2428",
+0.05396600000000003
+],
+[
+"unpack people6.js:1800",
+0.05058500000000001
+],
+[
+"fill people6.js:4918",
+0.05002100000000001
+],
+[
+"build1 shops26.js:17",
+0.04866699999999998
+],
+[
+"make shops26.js:13",
+0.04866699999999998
+],
+[
+"rack floor-6F.js:2852",
+0.048656
+],
+[
+"common floor-6F.js:1443",
+0.04828600000000001
+],
+[
+" index.html:2935",
+0.04801700000000002
+],
+[
+"fromBufferAttribute index.html:127",
+0.047785
+],
+[
+" retail-fashion.js:2697",
+0.047490999999999985
+],
+[
+"domestic floor-6F.js:1910",
+0.047242000000000006
+],
+[
+"service12 commons.js:5398",
+0.04692500000000001
+],
+[
+"pattern mannequin26.js:47",
+0.04685
+],
+[
+"terraceService12 commons.js:6496",
+0.04633100000000001
+],
+[
+"terraceSystem commons.js:6160",
+0.04605500000000001
+],
+[
+"build curve26.js:88",
+0.045798999999999986
+]
+],
+"native": [
+[
+"(program) <- None",
+1.1366230000000017
+],
+[
+"getProgramInfoLog <-  commons.js:16407",
+0.9255850000000021
+],
+[
+"(idle) <- None",
+0.5385969999999995
+],
+[
+"texSubImage2D <-  commons.js:16407",
+0.28663400000000006
+],
+[
+"texSubImage2D <- stage index.html:2833",
+0.27738499999999994
+],
+[
+"getProgramInfoLog <- paint day33Scene.js:194",
+0.2393879999999995
+],
+[
+"(garbage <- None",
+0.23783299999999952
+],
+[
+"getProgramInfoLog <- paint index.html:1998",
+0.1974529999999998
+],
+[
+"getProgramInfoLog <- paint people6.js:7295",
+0.19512600000000002
+],
+[
+" <- None",
+0.16575699999999985
+],
+[
+"bufferData <-  commons.js:16407",
+0.06264700000000002
+],
+[
+"find <- fit.out commons.js:7703",
+0.06004499999999999
+],
+[
+"getProgramInfoLog <- render commons.js:17342",
+0.05919999999999999
+],
+[
+"DecompressionStream <- inflate people6.js:2609",
+0.040666
+],
+[
+"inside <-  people6.js:5707",
+0.033498999999999994
+],
+[
+"Blob <- inflate people6.js:2609",
+0.022056999999999993
+],
+[
+"fillText <- nameplate retail-fashion.js:2581",
+0.012499000000000001
+],
+[
+"Blob <-  index.html:2935",
+0.011947000000000001
+],
+[
+"texSubImage2D <- paint index.html:1998",
+0.011565
+],
+[
+"fillText <- line plaza.js:2592",
+0.011268
+],
+[
+"getImageData <- crop20 retail-fashion.js:2605",
+0.01036
+],
+[
+"append <- execute index.html:2969",
+0.009084999999999998
+],
+[
+"measureText <-  commons.js:448",
+0.008614
+],
+[
+"save <- label commons.js:414",
+0.007955
+],
+[
+"getShaderInfoLog <-  commons.js:16407",
+0.007869
+],
+[
+"getProgramInfoLog <- paint commons.js:16332",
+0.0075780000000000005
+],
+[
+"RegExp: <- split index.html:2768",
+0.007422000000000001
+],
+[
+"fillText <-  retail-fashion.js:2639",
+0.007416
+],
+[
+"fetch <-  index.html:2935",
+0.007353
+],
+[
+"getProgramInfoLog <- paint cinema6.js:432",
+0.007039999999999999
+],
+[
+"turn <-  floor-6F.js:3105",
+0.006855999999999998
+],
+[
+"getShaderInfoLog <- paint index.html:1998",
+0.006409
+],
+[
+"texSubImage2D <- paint people6.js:7295",
+0.006147999999999999
+],
+[
+"getImageData <- raised retail-fashion.js:2543",
+0.006010000000000001
+],
+[
+"fillText <- text escalator26.js:90",
+0.005778
+],
+[
+"drawImage <- raised retail-fashion.js:2543",
+0.005763
+],
+[
+"Blob <- inflate people6.js:2415",
+0.0053549999999999995
+],
+[
+"fillText <-  commons.js:451",
+0.00512
+],
+[
+"fillText <- print fable26.js:73",
+0.005071000000000001
+],
+[
+"getProgramParameter <- paint index.html:1998",
+0.0046689999999999995
+],
+[
+"Response <- inflate people6.js:2609",
+0.004598
+],
+[
+"read <-  index.html:2935",
+0.004371
+],
+[
+"fillRect <- blade20 retail-fashion.js:2611",
+0.0042710000000000005
+],
+[
+"drawImage <-  retail-fashion.js:2697",
+0.004148000000000001
+],
+[
+"color <- face floor-6F.js:2831",
+0.003971
+],
+[
+"drawImage <-  commons.js:12857",
+0.003764
+],
+[
+"addFace <- strip floor-6F.js:1549",
+0.0037390000000000006
+],
+[
+"getProgramParameter <-  commons.js:16407",
+0.0036750000000000003
+],
+[
+"innerSerialize <- None",
+0.003514
+],
+[
+"pipeThrough <- inflate people6.js:2609",
+0.0035050000000000003
+]
+]
+}
