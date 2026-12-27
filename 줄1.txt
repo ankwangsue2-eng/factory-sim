@@ -1,0 +1,446 @@
+7F 초당 3.8 한 장 [273.1, 306.3] 계산 256.27 그래픽명령 5.92 쓰레기 4.21 쓰레기KB 22139 7F  ·  3 FPS  ·  2,292,831 △  ·  770 calls []
+  혼자
+     78.63 (program)
+     14.652 solve people6.js:679:15
+     11.556 apply people6.js:1279:15
+     7.505 updateMotion people6.js:1873:21
+     6.808 update people6.js:3289:16
+     6.203 strideFoot people6.js:1768:19
+     4.367 move people6.js:6349:14
+     4.214 (garbage collector)
+     4.196 distanceMap people6.js:6048:20
+     4.169 interpolatePerson people6.js:8842:27
+     4.076 tick people6.js:8565:14
+     3.805 filter facility26.js:1867:12
+     3.726 add supply33.js:428:13
+     3.513 free people6.js:5908:14
+     3.219 settle37 motions30.js:5494:17
+     3.038 traverseVisible index.html:168:73278
+     2.767 paint people6.js:9167:15
+     2.504 tune people6.js:3166:14
+     2.502 write motions30.js:5357:14
+     2.458 updateMatrix index.html:168:73488
+     2.344  people6.js:1748:16
+     2.276 It index.html:168:394121
+     2.095 interpolate people6.js:8793:21
+     2.06 arc people6.js:7:10
+     1.998 updateMatrixWorld index.html:168:73601
+     1.956 bufferSubData
+     1.95 place people6.js:5699:15
+     1.94 C.refresh commons.js:915:11
+     1.918 tick people6.js:5005:14
+     1.869 reuse6 people6.js:1727:15
+     1.865 box weather35.js:198:13
+     1.835 multiplyMatrices index.html:168:60199
+     1.819  index.html:168:388338
+     1.812  06-response.js:170:17
+     1.773 collect home38.js:250:17
+     1.718 draw dining40.js:422:14
+     1.675 setup index.html:168:255871
+     1.66 encounter6 people6.js:413:19
+     1.66 update people6.js:5772:16
+     1.652 follow journey33.js:355:16
+     1.604 spine people6.js:914:17
+     1.599 selectStreet44 crowdperf34.js:396:24
+     1.441 sample walk362.js:69:16
+     1.439 update wardrobe34-view.js:989:16
+     1.36 sample journey33.js:37:15
+  부른것까지
+     262.198 (root)
+     261.97 
+     261.846 tick index.html:5255:13
+     259.939 drawB5 index.html:5239:15
+     191.25 B.render floorperf37.js:462:18
+     191.039 render commons.js:17679:16
+     150.83 paint day33Scene.js:231:15
+     121.339 L.paint cinema6.js:838:17
+     121.313 paint cinema6.js:453:15
+     118.383 e.paint crowdperf34.js:14:17
+     118.383 life.paint people6.js:9346:12
+     118.383 base cinema6.js:839:13
+     118.044 paint people6.js:9167:15
+     68.577 L.advance cinema6.js:832:19
+     67.788 life.advance people6.js:9344:14
+     67.684 batch.update wardrobe34-view.js:1109:22
+     65.67 elapsed identity36.js:181:17
+     65.669 advance people6.js:9122:17
+     65.661 step identity36.js:163:14
+     64.121 advance people6.js:9001:17
+     59.257 update people6.js:3289:16
+     50.343 batch.update restroom33.js:1431:22
+     49.172 batch.update moments17.js:1423:22
+     43.909 batch.update motions30.js:5410:22
+     36.328  people6.js:1748:16
+     36.31 R.render floorperf37.js:467:19
+     36.206 Ks.render index.html:168:399148
+     33.81 tick people6.js:8565:14
+     33.068 solve people6.js:679:15
+     30.939 obj.<computed> 01-visits.js:11:60
+     28.159  02-contact.js:110:20
+     24.987 draw streetView.js:109:14
+     24.077 around crowdperf34.js:900:15
+     22.191 interpolate people6.js:8793:21
+     21.699 update streetFoot.js:476:17
+     21.138 Dt index.html:168:395056
+     21.049 Nt index.html:168:395811
+     20.261 zt index.html:168:396022
+     20.108 interpolatePerson people6.js:8842:27
+     19.544 paint commons.js:16656:7
+     19.003 R.renderBufferDirect floorperf37.js:477:31
+     17.763 cull195 commons.js:16780:16
+     17.646 R.renderBufferDirect index.html:1866:30
+     17.341 updateMotion people6.js:1873:21
+     17.187 Ks.renderBufferDirect index.html:168:388250
+     14.136 paint streetFoot.js:75:10
+     11.842 apply people6.js:1279:15
+     11.513  index.html:168:388338
+     10.961 move people6.js:6349:14
+     10.09 audit.finish people6.js:1327:14
+     9.927 update shared37.js:28:8
+     9.407 draw kitchen35.js:1383:14
+     9.348 strideFoot people6.js:1768:19
+     8.419 step people6.js:7447:14
+     7.653 update crowdperf34.js:840:16
+     7.456 run people6.js:7390:13
+     6.473 update wardrobe34-view.js:989:16
+     6.206 paint courtrain38View.js:425:14
+     6.114 update people6.js:5772:16
+     5.808  commons.js:16708:68
+     5.791 paint index.html:2189:15
+     5.635 paint season38.js:151:14
+     5.561 updateMatrixWorld index.html:168:73601
+     5.537 It index.html:168:394121
+     4.893 drift people6.js:7262:15
+     4.87 settle37 motions30.js:5494:17
+     4.815 kit.update floor-7F.js:2207:21
+     4.772 B.wrist 10-grip.js:45:8
+     4.719 add supply33.js:428:13
+     4.717 sync floor-7F.js:2077:13
+     4.705 upload index.html:168:290653
+     4.338 entrance courtrain38View.js:306:17
+     4.327 B.wrist 09-wrist.js:21:8
+     4.196 distanceMap people6.js:6048:20
+     4.192 face home38.js:318:14
+     4.168 place people6.js:5699:15
+     4.151 scene.onBeforeRender crowdperf34.js:20:40
+     4.089 update crowdperf34.js:495:16
+     3.918 B.wrist 07-entry.js:68:8
+     3.897 advance commons.js:17667:17
+     3.805 filter facility26.js:1867:12
+     3.778  floor-7F.js:2014:27
+     3.74 step commons.js:12:5
+     3.684 visible journey33.js:529:9
+     3.529 L.scene.onBeforeRender day33Scene.js:279:35
+     3.513 free people6.js:5908:14
+     3.474 before dining40.js:482:16
+     3.362 follow people6.js:7357:16
+     3.338 follow journey33.js:355:16
+     3.291 glance6 people6.js:449:16
+  내장
+     1.915 bufferSubData ←  index.html:168:124546
+     1.159 texSubImage2D ← texSubImage2D index.html:168:336020
+     0.823 bindVertexArray ← setup index.html:168:255871
+     0.517 off ← strideFoot people6.js:1768:19
+     0.426 uniformMatrix4fv ← Mr index.html:168:284793
+     0.225 append ← select commons.js:14784:15
+     0.218 bindBuffer ←  index.html:168:124546
+     0.206 bindTexture ← Rr index.html:168:286423
+     0.17 useProgram ← useProgram index.html:168:333731
+     0.155 tz ← strideFoot people6.js:1768:19
+     0.152 uniform4fv ← Ur index.html:168:287139
+     0.143 URLSearchParams ← enabled supply33.js:1726:16
+     0.128 hush ← surface people6.js:7199:17
+     0.115  ← None
+     0.112 col ← place people6.js:5699:15
+     0.107 nrm ← place people6.js:5699:15
+     0.101 polygonOffset ← setMaterial index.html:168:333809
+     0.1 postMessage ← f.prefetch31 people6.js:6160:19
+     0.091 arc ← solve people6.js:679:15
+     0.083 grid ← surface people6.js:7199:17
+     0.082 uniform3fv ← zr index.html:168:287070
+     0.082 clearTimeout ← B.render floorperf37.js:462:18
+     0.081 pixelStorei ← Q index.html:168:344011
+     0.081 tx ← strideFoot people6.js:1768:19
+     0.08 bindFramebuffer ← bindFramebuffer index.html:168:333202
+  쓰레기KB
+     1486.3 strideFoot
+     1046.9 apply
+     1005.4 add
+     998.6 hypot
+     947.5 solve
+     891.9 updateMotion
+     882.7 write
+     849.6 arm
+     531.8 elbowAt
+     491.0 
+     467.5 subarray
+     439.7 palm37
+     395.5 box weather35.js:198:13
+     371.1 kneeAt
+     359.4 B.final 02-contact.js:86:8
+     344.4 place
+     303.3 B.wrist 02-hands.js:77:8
+     299.7 sense
+     291.2 update
+     288.0 entrance
+     275.7 draw
+     274.0 B.wrist 02-contact.js:59:8
+     244.2 rod weather35.js:205:13
+     232.1 move
+     219.7 unit
+  명령(한 장: 번, KB) [['drawElements', 697.8, 0], ['uniformMatrix4fv', 551.1, 0], ['bindVertexArray', 418, 0], ['bindTexture', 199.6, 0], ['useProgram', 187.6, 0], ['bindBuffer', 140.4, 0], ['activeTexture', 137, 0], ['bufferSubData', 116.7, 11497], ['pixelStorei', 100.8, 0], ['texParameteri', 100.8, 0], ['polygonOffset', 100, 0], ['drawElementsInstanced', 85.7, 0], ['uniform3fv', 73, 0], ['uniform4fv', 71, 0], ['enable', 67.6, 0], ['disable', 67.6, 0], ['uniform3f', 53, 0], ['uniformMatrix3fv', 52.8, 0], ['drawArrays', 34, 0], ['frontFace', 30, 0], ['texSubImage2D', 25.2, 2465], ['vertexAttribPointer', 18.7, 0], ['depthMask', 18, 0], ['drawArraysInstanced', 10, 0], ['uniform1f', 8.2, 0], ['copyBufferSubData', 7.1, 0], ['blendFuncSeparate', 7, 0], ['createBuffer', 4.7, 0], ['bufferData', 4.7, 347], ['enableVertexAttribArray', 4.2, 0]]
+  올린 것(한 장: 번, KB)
+     ['장면 › AN’S · 옷장 34 ~rowT', 2.37, 2906.8]
+     ['장면 › R11 solid .position', 0.95, 2877.5]
+     ['장면 › R11 solid .normal', 0.95, 2877.5]
+     ['장면 › cars26.live ~atlas36', 0.95, 1894.7]
+     ['장면 › R11 solid .index', 0.95, 1621.5]
+     ['장면 › cars26.still ~atlas36', 0.95, 1227.8]
+     ['장면 › props ~bones', 2.89, 1012.7]
+     ['장면 › vc .index', 0.95, 784.1]
+     ['장면 › 테라스 카페 7F .index', 0.95, 631.3]
+     ['장면 › road/street furniture .index', 0.95, 493.9]
+     ['장면 › yard.structure .index', 0.95, 355.7]
+     ['장면 › Mesh .instanceMatrix', 5.68, 259.6]
+     ['장면 › AN’S · 옷장 34 ~fabric34', 2.37, 210.6]
+     ['장면 › EV · car and shaft / ESC · crossed flights .instanceMatrix', 4.74, 156.5]
+     ['장면 › 상차림 oval .ax', 15.79, 131.4]
+     ['장면 › 의자 7F · finish .position', 0.89, 108]
+     ['장면 › 의자 7F · finish .normal', 0.89, 108]
+     ['장면 › AN’S · 옷장 34 ~per', 2.53, 88.4]
+     ['장면 › props ~wear', 2.37, 65.1]
+     ['장면 › 상차림 ring .ax', 6.89, 61.7]
+     ['장면 › 상차림 box .ax', 0.95, 60.6]
+     ['장면 › 상차림 disc .ax', 12.58, 57.9]
+     ['장면 › Mesh .instanceColor', 3.79, 46.9]
+     ['장면 › AN’S • 푸드홀 .aI', 1.89, 45.9]
+     ['장면 › moments17 .color', 0.95, 45.8]
+     ['장면 › cars26.live ~workBones', 1, 45]
+     ['장면 › R11 glass26 .position', 0.95, 43.2]
+     ['장면 › R11 glass26 .normal', 0.95, 43.2]
+     ['장면 › cars26.live.shadow ~cars', 1, 40]
+     ['장면 › moments17 .position', 0.95, 34.4]
+  장면 [{'n': 2, 'name': '', 'obj': 138, 'vis': 72}, {'n': 1, 'name': '', 'obj': 2, 'vis': 1}, {'n': 1, 'name': '', 'obj': 10, 'vis': 6}, {'n': 1, 'name': '', 'obj': 662, 'vis': 570}, {'n': 1, 'name': '', 'obj': 19, 'vis': 13}, {'n': 1, 'name': '', 'obj': 101, 'vis': 65}, {'n': 1, 'name': '', 'obj': 26, 'vis': 15}, {'n': 1, 'name': '', 'obj': 21, 'vis': 18}, {'n': 1, 'name': '중정 38 B · 기존 인물용 소품과 날씨', 'obj': 2, 'vis': 1}, {'n': 1, 'name': '', 'obj': 2, 'vis': 1}]
+1F 초당 3.5 한 장 [296.1, 333.2] 계산 270.86 그래픽명령 8.75 쓰레기 4.4 쓰레기KB 25114 1F  ·  3 FPS  ·  2,142,961 △  ·  1166 calls []
+  혼자
+     84.46 (program)
+     9.557 C.refresh commons.js:915:11
+     8.42 solve people6.js:679:15
+     8.02 apply people6.js:1279:15
+     6.7 strideFoot people6.js:1768:19
+     6.414 updateMatrix index.html:168:73488
+     6.005 update people6.js:3289:16
+     5.569 updateMotion people6.js:1873:21
+     4.976 face floor-1F.js:584:14
+     4.598 tick people6.js:8565:14
+     4.397 (garbage collector)
+     3.99 updateMatrixWorld index.html:168:73601
+     3.9 interpolatePerson people6.js:8842:27
+     3.899 selectStreet44 crowdperf34.js:396:24
+     3.724 move people6.js:6349:14
+     3.692 filter commons.js:16796:16
+     3.608 It index.html:168:394121
+     3.439 multiplyMatrices index.html:168:60199
+     3.294  index.html:168:388338
+     3.141 distanceMap people6.js:6048:20
+     2.917 free people6.js:5908:14
+     2.684 write plaza.js:2466:15
+     2.674 texImage2D
+     2.622 paint people6.js:9167:15
+     2.459 follow journey33.js:355:16
+     2.348 arm people6.js:3369:13
+     2.337 setup index.html:168:255871
+     2.295 settle37 motions30.js:5494:17
+     2.26 Ks.renderBufferDirect index.html:168:388250
+     2.099 sensors journey33.js:462:17
+     2.039 tune people6.js:3166:14
+     1.775 batch.update wardrobe34-view.js:1109:22
+     1.74 spine people6.js:914:17
+     1.674 collect home38.js:250:17
+     1.663  people6.js:1748:16
+     1.589 B.wrist 02-hands.js:77:8
+     1.568 sample walk362.js:69:16
+     1.567 Mr index.html:168:284793
+     1.527 cssPx roadperf36.js:242:12
+     1.475 B.final 02-contact.js:86:8
+     1.452 reuse6 people6.js:1727:15
+     1.421 place people6.js:5699:15
+     1.366 tick people6.js:5005:14
+     1.356 align moments17.js:605:14
+     1.336 B.wrist 02-contact.js:59:8
+  부른것까지
+     279.611 (root)
+     279.351 
+     279.209 tick index.html:5255:13
+     278.301 drawB5 index.html:5239:15
+     214.583 B.render floorperf37.js:462:18
+     214.514 render commons.js:17679:16
+     145.922 paint day33Scene.js:231:15
+     127.999 base cinema6.js:839:13
+     127.999 L.paint cinema6.js:838:17
+     127.991 e.paint crowdperf34.js:14:17
+     127.991 life.paint people6.js:9346:12
+     127.372 paint people6.js:9167:15
+     63.543 L.advance cinema6.js:832:19
+     63.194 batch.update wardrobe34-view.js:1109:22
+     62.893 life.advance people6.js:9344:14
+     60.619 advance people6.js:9122:17
+     59.893 elapsed identity36.js:181:17
+     59.887 step identity36.js:163:14
+     59.04 sim.advance restroom33.js:1430:21
+     58.486 advance people6.js:9001:17
+     55.186 R.render floorperf37.js:467:19
+     54.957 Ks.render index.html:168:399148
+     50.831 update people6.js:3289:16
+     42.418 obj.<computed> 01-visits.js:11:60
+     40.691 batch.update restroom33.js:1431:22
+     40.023  02-contact.js:110:20
+     39.821 batch.update moments17.js:1423:22
+     36.621 draw streetView.js:109:14
+     35.068 batch.update motions30.js:5410:22
+     34.677 Dt index.html:168:395056
+     34.525 Nt index.html:168:395811
+     33.475 zt index.html:168:396022
+     32.986 paint commons.js:16656:7
+     32.352  people6.js:1748:16
+     31.857 R.renderBufferDirect floorperf37.js:477:31
+     31.242 tick people6.js:8565:14
+     31.155 update streetFoot.js:476:17
+     30.165 cull195 commons.js:16780:16
+     29.789 solve people6.js:679:15
+     29.073 R.renderBufferDirect index.html:1866:30
+     28.469 around crowdperf34.js:900:15
+     28.278 Ks.renderBufferDirect index.html:168:388250
+     20.864 paint streetFoot.js:533:15
+     19.99  index.html:168:388338
+     17.864 interpolate people6.js:8793:21
+     17.158 interpolatePerson people6.js:8842:27
+     13.677 updateMotion people6.js:1873:21
+     13.27  commons.js:16743:31
+     13.119 updateMatrixWorld index.html:168:73601
+     12.877 paint outfit36.js:373:7
+     12.811 paint outfit36-view.js:148:15
+     12.181 reflect outfit36-view.js:67:17
+     11.848 C.staffView floor-1F.js:4166:22
+     11.451 u.view mannequin26.js:1067:16
+     11.347 view floor-1F.js:3904:14
+     11.055 C.refresh commons.js:915:11
+     10.738 move people6.js:6349:14
+     10.106 update crowdperf34.js:840:16
+     9.573 turnDoors floor-1F.js:3965:19
+     9.513 paint index.html:2189:15
+     9.513  commons.js:16708:68
+     9.408 paint season38.js:151:14
+     9.212 upload index.html:168:290653
+     9.085 apply people6.js:1279:15
+     9.072 update wardrobe34-view.js:989:16
+     7.877 audit.finish people6.js:1327:14
+     7.645  floor-1F.js:1044:22
+     7.488 update shared37.js:28:8
+     7.488 put day33Scene.js:342:30
+     7.486 advance commons.js:17667:17
+     7.203 It index.html:168:394121
+     7.116 update crowdperf34.js:495:16
+     6.721 strideFoot people6.js:1768:19
+     6.414 updateMatrix index.html:168:73488
+     6.119 Rr index.html:168:286423
+     6.054 B.wrist 10-grip.js:45:8
+     5.342 B.wrist 09-wrist.js:21:8
+     5.098 Q index.html:168:344011
+     4.976 face floor-1F.js:584:14
+     4.941 selectStreet44 crowdperf34.js:396:24
+     4.937 solve people6.js:3391:15
+     4.854 test people6.js:3394:13
+     4.825 step people6.js:7447:14
+     4.732 box floor-1F.js:605:13
+     4.725 B.wrist 07-entry.js:68:8
+     4.434 setup index.html:168:255871
+     4.372 visible journey33.js:529:9
+     4.252 update people6.js:5772:16
+     4.116 follow journey33.js:355:16
+     4.093 run people6.js:7390:13
+  내장
+     2.674 texImage2D ← texImage2D index.html:168:335289
+     1.195 bindVertexArray ← setup index.html:168:255871
+     1.154 bufferSubData ←  index.html:168:124546
+     0.744 arc ← updateMotion people6.js:1873:21
+     0.612 texSubImage2D ← texSubImage2D index.html:168:336020
+     0.561 uniformMatrix4fv ← Mr index.html:168:284793
+     0.433 length ← apply people6.js:1279:15
+     0.278 bindTexture ← Rr index.html:168:286423
+     0.241 passing6 ← countGates people6.js:8104:20
+     0.228 useProgram ← useProgram index.html:168:333731
+     0.196 move ← run plaza.js:2433:13
+     0.189 uniform3fv ← zr index.html:168:287070
+     0.179 activeTexture ← Rr index.html:168:286423
+     0.156 texParameteri ← K index.html:168:342026
+     0.152 bindBuffer ←  index.html:168:124546
+     0.147 bufferData ← update index.html:168:123496
+     0.144 hold ← drift people6.js:7262:15
+     0.139 now ← R.renderBufferDirect floorperf37.js:477:31
+     0.128 off ← tick people6.js:6776:14
+     0.125 filter ← glance6 people6.js:449:16
+     0.122 URLSearchParams ← enabled supply33.js:1726:16
+     0.114 uniform3f ← vr index.html:168:283821
+     0.106 polygonOffset ← setMaterial index.html:168:333809
+     0.102 pixelStorei ← Q index.html:168:344011
+     0.101  ← None
+  쓰레기KB
+     4049.5 push
+     1743.7 face
+     1145.4 arm
+     893.1 strideFoot
+     853.7 hypot
+     816.6 
+     808.4 box
+     788.4 elbowAt
+     650.1 solve
+     615.4 subarray
+     613.7 apply
+     601.3 score
+     590.4 updateMotion
+     550.4 kneeAt
+     508.7 B
+     343.9 test
+     319.2 write
+     305.6 add
+     267.7 move
+     258.9 B.wrist 02-contact.js:59:8
+     231.3 B.wrist 02-hands.js:77:8
+     229.5 unit
+     221.5 at26
+     220.6 place
+     219.7 B.final 02-contact.js:86:8
+  명령(한 장: 번, KB) [['drawElements', 1153.1, 0], ['uniformMatrix4fv', 988.1, 0], ['bindVertexArray', 396.6, 0], ['bindTexture', 179.5, 0], ['useProgram', 146.9, 0], ['activeTexture', 122.4, 0], ['polygonOffset', 116, 0], ['uniform3f', 106.6, 0], ['pixelStorei', 102.8, 0], ['texParameteri', 98.1, 0], ['bindBuffer', 85.5, 0], ['uniform3fv', 64.5, 0], ['enable', 59.9, 0], ['disable', 59.9, 0], ['bufferSubData', 58.2, 3120], ['uniformMatrix3fv', 51.4, 0], ['uniform1f', 47.2, 0], ['uniform4fv', 43, 0], ['frontFace', 36.2, 0], ['texSubImage2D', 24.2, 1833], ['drawElementsInstanced', 23.1, 0], ['drawArrays', 21.4, 0], ['depthMask', 16, 0], ['uniform4f', 13, 0], ['copyBufferSubData', 11.4, 0], ['vertexAttribPointer', 11.3, 0], ['createBuffer', 9.4, 0], ['bufferData', 9.4, 516], ['blendFuncSeparate', 8, 0], ['enableVertexAttribArray', 7.9, 0]]
+  올린 것(한 장: 번, KB)
+     ['장면 › R11 solid .position', 0.94, 5740]
+     ['장면 › R11 solid .normal', 0.94, 5740]
+     ['장면 › R11 solid .index', 0.94, 3340.2]
+     ['장면 › AN’S · 옷장 34 ~rowT', 2.41, 2909.1]
+     ['장면 › cars26.live ~atlas36', 0.94, 1882.4]
+     ['장면 › cars26.still ~atlas36', 0.94, 1219.8]
+     ['장면 › vc .index', 0.94, 779]
+     ['장면 › props ~bones', 2.88, 694.6]
+     ['장면 › v2.1 · hinges .position', 0.94, 544.6]
+     ['장면 › road/street furniture .index', 0.94, 490.6]
+     ['장면 › yard.structure .index', 0.94, 353.4]
+     ['장면 › AN’S · 옷장 34 ~fabric34', 2.41, 213.3]
+     ['장면 › EV · car and shaft / ESC · crossed flights .instanceMatrix', 4.71, 202.5]
+     ['장면 › v2.1 · glazing & contact .position', 0.94, 105.2]
+     ['장면 › v2.1 · hinges .index', 0.94, 90.8]
+     ['장면 › R11 lamp .index', 0.94, 88.4]
+     ['장면 › Coupled escalators · main .position', 0.94, 70.9]
+     ['장면 › AN’S · 옷장 34 ~per', 2.82, 70.1]
+     ['장면 › 움직이는 문짝 .position', 1.88, 55.1]
+     ['장면 › props ~wear', 2.65, 45.9]
+     ['장면 › cars26.live ~workBones', 1, 45]
+     ['장면 › Mesh .instanceMatrix', 5.65, 43.8]
+     ['장면 › R11 glass26 .position', 0.94, 43.4]
+     ['장면 › R11 glass26 .normal', 0.94, 43.4]
+     ['장면 › R11 lamp .color', 0.12, 41.5]
+     ['장면 › cars26.live.shadow ~cars', 1, 40]
+     ['장면 › EV · car and shaft / ESC · crossed flights .instanceColor', 3.76, 37.5]
+     ['장면 › v2.1 · glazing & contact .index', 0.94, 34.5]
+     ['장면 › AN’S · 옷장 34 ~people38', 2.41, 32]
+     ['장면 › Planting shrub .instanceMatrix', 0.94, 18.4]
+  장면 [{'n': 2, 'name': '', 'obj': 1282, 'vis': 128}, {'n': 1, 'name': '', 'obj': 2, 'vis': 1}, {'n': 1, 'name': '', 'obj': 10, 'vis': 6}, {'n': 1, 'name': '', 'obj': 1158, 'vis': 996}, {'n': 1, 'name': '', 'obj': 28, 'vis': 12}, {'n': 1, 'name': '', 'obj': 33, 'vis': 23}, {'n': 1, 'name': '', 'obj': 31, 'vis': 27}, {'n': 1, 'name': '', 'obj': 2, 'vis': 1}]

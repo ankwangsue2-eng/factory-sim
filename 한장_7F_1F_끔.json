@@ -1,0 +1,3385 @@
+{
+ "7F": {
+  "한장계산ms": 401.38,
+  "한장그래픽명령ms": 9.05,
+  "한장쓰레기ms": 5.18,
+  "쉼ms": 0.04,
+  "혼자": [
+   [
+    "(program)",
+    159.868
+   ],
+   [
+    "touch36 roadperf36.js:217:16",
+    25.775
+   ],
+   [
+    "solve people6.js:679:15",
+    25.7
+   ],
+   [
+    "apply people6.js:1279:15",
+    16.738
+   ],
+   [
+    "strideFoot people6.js:1768:19",
+    12.228
+   ],
+   [
+    "updateMotion people6.js:1873:21",
+    9.915
+   ],
+   [
+    "update people6.js:3289:16",
+    9.06
+   ],
+   [
+    "issue roadperf36.js:284:14",
+    9.03
+   ],
+   [
+    "interpolatePerson people6.js:8842:27",
+    6.366
+   ],
+   [
+    "tick people6.js:8565:14",
+    6.058
+   ],
+   [
+    "tune people6.js:3166:14",
+    5.65
+   ],
+   [
+    "(garbage collector)",
+    5.182
+   ],
+   [
+    "free people6.js:5908:14",
+    4.652
+   ],
+   [
+    "move people6.js:6349:14",
+    4.581
+   ],
+   [
+    "filter facility26.js:1867:12",
+    4.476
+   ],
+   [
+    "add supply33.js:428:13",
+    4.416
+   ],
+   [
+    " people6.js:1748:16",
+    4.189
+   ],
+   [
+    "distanceMap people6.js:6048:20",
+    3.926
+   ],
+   [
+    "spine people6.js:914:17",
+    3.855
+   ],
+   [
+    "settle37 motions30.js:5494:17",
+    3.83
+   ],
+   [
+    "rot people6.js:643:13",
+    3.434
+   ],
+   [
+    "B.final 02-contact.js:86:8",
+    3.385
+   ],
+   [
+    "encounter6 people6.js:413:19",
+    3.291
+   ],
+   [
+    "write motions30.js:5357:14",
+    3.22
+   ],
+   [
+    "bufferSubData",
+    3.06
+   ],
+   [
+    "paint people6.js:9167:15",
+    2.961
+   ],
+   [
+    "updateMatrix index.html:168:73488",
+    2.855
+   ],
+   [
+    "write people6.js:695:17",
+    2.805
+   ],
+   [
+    "B.wrist 02-contact.js:59:8",
+    2.773
+   ],
+   [
+    "interpolate people6.js:8793:21",
+    2.661
+   ],
+   [
+    "multiplyMatrices index.html:168:60199",
+    2.655
+   ],
+   [
+    "selectStreet44 crowdperf34.js:396:24",
+    2.625
+   ],
+   [
+    " index.html:168:388338",
+    2.503
+   ],
+   [
+    "follow journey33.js:355:16",
+    2.458
+   ],
+   [
+    "texSubImage2D",
+    2.434
+   ],
+   [
+    "B.wrist 02-hands.js:77:8",
+    2.383
+   ],
+   [
+    "traverseVisible index.html:168:73278",
+    2.361
+   ],
+   [
+    "box weather35.js:198:13",
+    2.305
+   ],
+   [
+    "tick people6.js:5005:14",
+    2.277
+   ],
+   [
+    "collect home38.js:250:17",
+    2.267
+   ],
+   [
+    "B.wrist 10-grip.js:45:8",
+    2.24
+   ],
+   [
+    "B.wrist 07-entry.js:68:8",
+    2.187
+   ],
+   [
+    "place people6.js:5699:15",
+    2.187
+   ],
+   [
+    "glance6 people6.js:449:16",
+    2.132
+   ],
+   [
+    "C.refresh commons.js:915:11",
+    2.126
+   ],
+   [
+    "kept roadperf36.js:114:13",
+    2.122
+   ],
+   [
+    "setup index.html:168:255871",
+    2.071
+   ],
+   [
+    "segment people6.js:706:19",
+    2.07
+   ],
+   [
+    "hold6 people6.js:5838:14",
+    2.013
+   ],
+   [
+    "It index.html:168:394121",
+    1.971
+   ],
+   [
+    "batch.update moments17.js:1423:22",
+    1.938
+   ],
+   [
+    "C.waist 09-wrist.js:41:8",
+    1.922
+   ],
+   [
+    "arm people6.js:3369:13",
+    1.877
+   ],
+   [
+    "cmd people6.js:723:15",
+    1.843
+   ],
+   [
+    "model people6.js:3120:15",
+    1.804
+   ],
+   [
+    "updateMatrixWorld index.html:168:73601",
+    1.774
+   ],
+   [
+    "update people6.js:5772:16",
+    1.773
+   ],
+   [
+    "frame people6.js:705:17",
+    1.703
+   ],
+   [
+    " 06-response.js:170:17",
+    1.651
+   ],
+   [
+    "sample journey33.js:37:15",
+    1.637
+   ],
+   [
+    "before dining40.js:482:16",
+    1.633
+   ],
+   [
+    "hands courtrain38View.js:17:14",
+    1.599
+   ],
+   [
+    "draw dining40.js:422:14",
+    1.595
+   ],
+   [
+    "B.wrist 09-wrist.js:21:8",
+    1.585
+   ],
+   [
+    "drift people6.js:7262:15",
+    1.566
+   ],
+   [
+    "sample walk362.js:69:16",
+    1.552
+   ],
+   [
+    "Ks.renderBufferDirect index.html:168:388250",
+    1.522
+   ],
+   [
+    "batch.update wardrobe34-view.js:1109:22",
+    1.507
+   ],
+   [
+    "palm37 motions30.js:5445:15",
+    1.488
+   ],
+   [
+    "rod weather35.js:205:13",
+    1.479
+   ]
+  ],
+  "부른것까지": [
+   [
+    "(root)",
+    410.431
+   ],
+   [
+    "",
+    410.18
+   ],
+   [
+    "tick index.html:5255:13",
+    410.051
+   ],
+   [
+    "drawB5 index.html:5239:15",
+    409.669
+   ],
+   [
+    "B.render floorperf37.js:462:18",
+    322.004
+   ],
+   [
+    "render commons.js:17679:16",
+    321.748
+   ],
+   [
+    "paint day33Scene.js:231:15",
+    277.13
+   ],
+   [
+    "L.paint cinema6.js:838:17",
+    237.733
+   ],
+   [
+    "paint cinema6.js:453:15",
+    237.717
+   ],
+   [
+    "e.paint crowdperf34.js:14:17",
+    233.655
+   ],
+   [
+    "life.paint people6.js:9346:12",
+    233.655
+   ],
+   [
+    "base cinema6.js:839:13",
+    233.655
+   ],
+   [
+    "paint people6.js:9167:15",
+    233.136
+   ],
+   [
+    "batch.update wardrobe34-view.js:1109:22",
+    130.711
+   ],
+   [
+    "update people6.js:3289:16",
+    120.609
+   ],
+   [
+    "batch.update restroom33.js:1431:22",
+    108.226
+   ],
+   [
+    "batch.update moments17.js:1423:22",
+    106.623
+   ],
+   [
+    "batch.update motions30.js:5410:22",
+    98.362
+   ],
+   [
+    " people6.js:1748:16",
+    88.786
+   ],
+   [
+    "L.advance cinema6.js:832:19",
+    87.592
+   ],
+   [
+    "life.advance people6.js:9344:14",
+    86.784
+   ],
+   [
+    "elapsed identity36.js:181:17",
+    84.727
+   ],
+   [
+    "advance people6.js:9122:17",
+    84.727
+   ],
+   [
+    "step identity36.js:163:14",
+    84.724
+   ],
+   [
+    "advance people6.js:9001:17",
+    82.863
+   ],
+   [
+    "solve people6.js:679:15",
+    82.111
+   ],
+   [
+    "obj.<computed> 01-visits.js:11:60",
+    80.96
+   ],
+   [
+    " 02-contact.js:110:20",
+    76.862
+   ],
+   [
+    "draw streetView.js:109:14",
+    72.579
+   ],
+   [
+    "R.render floorperf37.js:467:19",
+    44.715
+   ],
+   [
+    "Ks.render index.html:168:399148",
+    44.551
+   ],
+   [
+    "tick people6.js:8565:14",
+    43.204
+   ],
+   [
+    "issue roadperf36.js:284:14",
+    34.617
+   ],
+   [
+    "around crowdperf34.js:900:15",
+    32.642
+   ],
+   [
+    "kept roadperf36.js:114:13",
+    31.984
+   ],
+   [
+    "update streetFoot.js:476:17",
+    30.565
+   ],
+   [
+    "interpolate people6.js:8793:21",
+    29.429
+   ],
+   [
+    "interpolatePerson people6.js:8842:27",
+    26.736
+   ],
+   [
+    "moving roadperf36.js:155:15",
+    26.646
+   ],
+   [
+    "Dt index.html:168:395056",
+    26.54
+   ],
+   [
+    "Nt index.html:168:395811",
+    26.406
+   ],
+   [
+    "touch36 roadperf36.js:217:16",
+    25.775
+   ],
+   [
+    "zt index.html:168:396022",
+    25.497
+   ],
+   [
+    "R.renderBufferDirect floorperf37.js:477:31",
+    24.224
+   ],
+   [
+    "R.renderBufferDirect index.html:1866:30",
+    22.875
+   ],
+   [
+    "updateMotion people6.js:1873:21",
+    22.143
+   ],
+   [
+    "Ks.renderBufferDirect index.html:168:388250",
+    22.059
+   ],
+   [
+    "paint commons.js:16656:7",
+    20.604
+   ],
+   [
+    "cull195 commons.js:16780:16",
+    19.171
+   ],
+   [
+    "apply people6.js:1279:15",
+    16.989
+   ],
+   [
+    "B.wrist 10-grip.js:45:8",
+    15.529
+   ],
+   [
+    "tick yard38.js:162:7",
+    14.806
+   ],
+   [
+    " index.html:168:388338",
+    14.725
+   ],
+   [
+    "update shared37.js:28:8",
+    13.556
+   ],
+   [
+    "put day33Scene.js:342:30",
+    13.556
+   ],
+   [
+    "B.wrist 09-wrist.js:21:8",
+    13.263
+   ],
+   [
+    "audit.finish people6.js:1327:14",
+    13.068
+   ],
+   [
+    "draw kitchen35.js:1383:14",
+    13.005
+   ],
+   [
+    "step people6.js:7447:14",
+    12.431
+   ],
+   [
+    "move people6.js:6349:14",
+    12.334
+   ],
+   [
+    "strideFoot people6.js:1768:19",
+    12.228
+   ],
+   [
+    "B.wrist 07-entry.js:68:8",
+    11.679
+   ],
+   [
+    "run people6.js:7390:13",
+    10.782
+   ],
+   [
+    "write yard39.js:797:7",
+    10.75
+   ],
+   [
+    "write39 yard39.js:826:16",
+    10.736
+   ],
+   [
+    "service roadperf36.js:178:16",
+    10.469
+   ],
+   [
+    "update crowdperf34.js:840:16",
+    9.599
+   ],
+   [
+    "B.wrist 02-hands.js:77:8",
+    9.471
+   ],
+   [
+    "drift people6.js:7262:15",
+    8.08
+   ],
+   [
+    "update wardrobe34-view.js:989:16",
+    8.04
+   ],
+   [
+    "paint courtrain38View.js:425:14",
+    7.929
+   ],
+   [
+    "glance6 people6.js:449:16",
+    7.787
+   ],
+   [
+    "It index.html:168:394121",
+    6.878
+   ],
+   [
+    "tune people6.js:3166:14",
+    6.816
+   ],
+   [
+    "update people6.js:5772:16",
+    6.717
+   ],
+   [
+    "upload index.html:168:290653",
+    6.643
+   ],
+   [
+    "entrance courtrain38View.js:306:17",
+    6.073
+   ],
+   [
+    "updateMatrixWorld index.html:168:73601",
+    5.942
+   ],
+   [
+    "add supply33.js:428:13",
+    5.893
+   ],
+   [
+    "settle37 motions30.js:5494:17",
+    5.811
+   ],
+   [
+    "update crowdperf34.js:495:16",
+    5.78
+   ],
+   [
+    " commons.js:16708:68",
+    5.642
+   ],
+   [
+    "paint index.html:2189:15",
+    5.618
+   ],
+   [
+    "paint season38.js:151:14",
+    5.574
+   ],
+   [
+    "kit.update floor-7F.js:2207:21",
+    5.341
+   ],
+   [
+    "sync floor-7F.js:2077:13",
+    5.272
+   ],
+   [
+    "face home38.js:318:14",
+    5.196
+   ],
+   [
+    "update index.html:168:123496",
+    5.12
+   ],
+   [
+    "scene.onBeforeRender crowdperf34.js:20:40",
+    5.066
+   ],
+   [
+    "follow people6.js:7357:16",
+    4.95
+   ],
+   [
+    "B.final 02-hands.js:118:8",
+    4.855
+   ],
+   [
+    "visible journey33.js:529:9",
+    4.794
+   ],
+   [
+    "add yard39.js:922:33",
+    4.682
+   ],
+   [
+    "free people6.js:5908:14",
+    4.652
+   ],
+   [
+    "place people6.js:5699:15",
+    4.639
+   ],
+   [
+    "Rr index.html:168:286423",
+    4.604
+   ],
+   [
+    "follow journey33.js:355:16",
+    4.525
+   ],
+   [
+    " floor-7F.js:2014:27",
+    4.484
+   ],
+   [
+    "filter facility26.js:1867:12",
+    4.476
+   ],
+   [
+    "solve people6.js:3391:15",
+    4.466
+   ],
+   [
+    "advance commons.js:17667:17",
+    4.328
+   ],
+   [
+    "write motions30.js:5357:14",
+    4.316
+   ],
+   [
+    "setup index.html:168:255871",
+    4.246
+   ],
+   [
+    "B.wrist 03-service.js:30:8",
+    4.183
+   ],
+   [
+    "L.scene.onBeforeRender day33Scene.js:279:35",
+    4.163
+   ],
+   [
+    "step commons.js:12:5",
+    4.122
+   ],
+   [
+    "A.detail staff40.js:590:17",
+    4.111
+   ],
+   [
+    "before dining40.js:482:16",
+    4.028
+   ],
+   [
+    "collect home38.js:250:17",
+    3.965
+   ],
+   [
+    "distanceMap people6.js:6048:20",
+    3.926
+   ],
+   [
+    "update index.html:168:278301",
+    3.907
+   ],
+   [
+    " 05-operations.js:140:18",
+    3.893
+   ],
+   [
+    "Q index.html:168:344011",
+    3.883
+   ],
+   [
+    " index.html:168:124546",
+    3.882
+   ],
+   [
+    "spine people6.js:914:17",
+    3.855
+   ],
+   [
+    "tick yard38.js:125:14",
+    3.777
+   ],
+   [
+    "segment people6.js:706:19",
+    3.696
+   ],
+   [
+    "tick people6.js:6776:14",
+    3.621
+   ],
+   [
+    "B.wrist 02-contact.js:59:8",
+    3.603
+   ],
+   [
+    "A.detail 05-details.js:4:9",
+    3.551
+   ],
+   [
+    " walk362.js:168:36",
+    3.477
+   ],
+   [
+    "encounter6 people6.js:413:19",
+    3.449
+   ],
+   [
+    "selectStreet44 crowdperf34.js:396:24",
+    3.443
+   ],
+   [
+    "rot people6.js:643:13",
+    3.434
+   ],
+   [
+    "B.final 02-contact.js:86:8",
+    3.417
+   ],
+   [
+    "box weather35.js:198:13",
+    3.338
+   ],
+   [
+    "C.frame walk362.js:137:9",
+    3.269
+   ],
+   [
+    "tick people6.js:5005:14",
+    3.167
+   ],
+   [
+    "bufferSubData",
+    3.06
+   ],
+   [
+    "begin people6.js:7239:15",
+    3.042
+   ],
+   [
+    "map43 people6.js:7153:15",
+    3.038
+   ],
+   [
+    "arm people6.js:3369:13",
+    2.935
+   ],
+   [
+    "sample walk362.js:69:16",
+    2.882
+   ],
+   [
+    "updateMatrix index.html:168:73488",
+    2.855
+   ],
+   [
+    " 09-park.js:89:19",
+    2.829
+   ],
+   [
+    "write people6.js:695:17",
+    2.805
+   ],
+   [
+    "multiplyMatrices index.html:168:60199",
+    2.655
+   ],
+   [
+    " 08-service.js:145:19",
+    2.634
+   ],
+   [
+    "api.draw people6.js:5573:10",
+    2.6
+   ],
+   [
+    "frame people6.js:705:17",
+    2.562
+   ]
+  ],
+  "내장": [
+   [
+    "bufferSubData ←  index.html:168:124546",
+    3.051
+   ],
+   [
+    "texSubImage2D ← texSubImage2D index.html:168:336020",
+    2.434
+   ],
+   [
+    "bindVertexArray ← setup index.html:168:255871",
+    1.045
+   ],
+   [
+    "bindBuffer ←  index.html:168:124546",
+    0.525
+   ],
+   [
+    "uniformMatrix4fv ← Mr index.html:168:284793",
+    0.365
+   ],
+   [
+    "bufferData ← update index.html:168:123496",
+    0.175
+   ],
+   [
+    "bindTexture ← Rr index.html:168:286423",
+    0.174
+   ],
+   [
+    "useProgram ← useProgram index.html:168:333731",
+    0.17
+   ],
+   [
+    " ← None",
+    0.16
+   ],
+   [
+    "uniform3f ← vr index.html:168:283821",
+    0.127
+   ],
+   [
+    "uniform4fv ← Ur index.html:168:287139",
+    0.118
+   ],
+   [
+    "enable ← setMaterial index.html:168:333809",
+    0.106
+   ],
+   [
+    "texParameteri ← K index.html:168:342026",
+    0.103
+   ],
+   [
+    "createBuffer ← copyStreet44 crowdperf34.js:324:22",
+    0.103
+   ],
+   [
+    "activeTexture ← Rr index.html:168:286423",
+    0.089
+   ],
+   [
+    "drawImage ← paint commons.js:1186:15",
+    0.082
+   ],
+   [
+    "URLSearchParams ← enabled supply33.js:1726:16",
+    0.082
+   ],
+   [
+    "arc ← glance6 people6.js:449:16",
+    0.078
+   ],
+   [
+    "postMessage ← f.prefetch31 people6.js:6160:19",
+    0.067
+   ],
+   [
+    "hold ← api.draw people6.js:5573:10",
+    0.065
+   ],
+   [
+    "setTimeout ← B.render floorperf37.js:462:18",
+    0.062
+   ],
+   [
+    "now ← R.renderBufferDirect floorperf37.js:477:31",
+    0.057
+   ],
+   [
+    "polygonOffset ← setMaterial index.html:168:333809",
+    0.053
+   ],
+   [
+    "cssPx ← moving roadperf36.js:155:15",
+    0.053
+   ],
+   [
+    "uniform3fv ← zr index.html:168:287070",
+    0.048
+   ],
+   [
+    "target ← tick people6.js:8565:14",
+    0.046
+   ],
+   [
+    "deleteVertexArray ← d index.html:168:254590",
+    0.038
+   ],
+   [
+    "bindFramebuffer ← bindFramebuffer index.html:168:333202",
+    0.038
+   ],
+   [
+    "get ← enabled supply33.js:1726:16",
+    0.037
+   ],
+   [
+    " ← update people6.js:5772:16",
+    0.036
+   ],
+   [
+    "enableVertexAttribArray ← g index.html:168:254981",
+    0.03
+   ],
+   [
+    "uniform1f ← fr index.html:168:283556",
+    0.029
+   ],
+   [
+    "blendFuncSeparate ← j index.html:168:332003",
+    0.029
+   ],
+   [
+    "bindTexture ← bindTexture index.html:168:334674",
+    0.028
+   ],
+   [
+    "bindBuffer ← setup index.html:168:255871",
+    0.026
+   ],
+   [
+    "createBuffer ← update index.html:168:123496",
+    0.025
+   ],
+   [
+    "copyBufferSubData ← copyStreet44 crowdperf34.js:324:22",
+    0.024
+   ],
+   [
+    "clearTimeout ← B.render floorperf37.js:462:18",
+    0.023
+   ],
+   [
+    "fillText ← paint commons.js:1186:15",
+    0.023
+   ],
+   [
+    "getElementById ← $ index.html:1764:8",
+    0.02
+   ]
+  ],
+  "장수": 29,
+  "초당": 2.4,
+  "한장ms_가운데_90": [
+   439.3,
+   499.4
+  ],
+  "쓰레기KB": [
+   [
+    "strideFoot",
+    1509.1
+   ],
+   [
+    "solve",
+    1396.8
+   ],
+   [
+    "hypot",
+    1201.8
+   ],
+   [
+    "apply",
+    1115.4
+   ],
+   [
+    "arm",
+    1080.6
+   ],
+   [
+    "write",
+    1023.6
+   ],
+   [
+    "add",
+    978.6
+   ],
+   [
+    "updateMotion",
+    916.4
+   ],
+   [
+    "elbowAt",
+    777.8
+   ],
+   [
+    "B.final 02-contact.js:86:8",
+    703.2
+   ],
+   [
+    "B.wrist 02-contact.js:59:8",
+    656.6
+   ],
+   [
+    "B.wrist 02-hands.js:77:8",
+    589.8
+   ],
+   [
+    "",
+    543.0
+   ],
+   [
+    "kneeAt",
+    497.8
+   ],
+   [
+    "B.wrist 09-wrist.js:21:8",
+    415.0
+   ],
+   [
+    "palm37",
+    406.6
+   ],
+   [
+    "box weather35.js:198:13",
+    390.1
+   ],
+   [
+    "issue",
+    357.5
+   ],
+   [
+    "place",
+    340.4
+   ],
+   [
+    "subarray",
+    332.6
+   ],
+   [
+    "sense",
+    325.5
+   ],
+   [
+    "B.final 02-hands.js:118:8",
+    304.2
+   ],
+   [
+    "B.wrist 07-entry.js:68:8",
+    289.5
+   ],
+   [
+    "tune",
+    284.2
+   ],
+   [
+    "entrance",
+    271.5
+   ],
+   [
+    "update",
+    271.5
+   ],
+   [
+    "B.wrist 10-grip.js:45:8",
+    265.5
+   ],
+   [
+    "draw",
+    260.2
+   ],
+   [
+    "rod weather35.js:205:13",
+    240.6
+   ],
+   [
+    "unit",
+    237.5
+   ],
+   [
+    "test",
+    227.5
+   ],
+   [
+    "add weather35.js:160:10",
+    213.6
+   ],
+   [
+    "sample",
+    204.9
+   ],
+   [
+    "interpolate",
+    194.8
+   ],
+   [
+    "hold",
+    189.4
+   ],
+   [
+    "move",
+    182.7
+   ],
+   [
+    "map",
+    177.5
+   ],
+   [
+    "next",
+    177.4
+   ],
+   [
+    "hold6",
+    175.0
+   ],
+   [
+    "at",
+    173.6
+   ]
+  ],
+  "쓰레기합KB": 26550,
+  "명령": {
+   "N": 14,
+   "gl": [
+    [
+     "drawElements",
+     585.5,
+     0
+    ],
+    [
+     "uniformMatrix4fv",
+     536.9,
+     0
+    ],
+    [
+     "bindVertexArray",
+     290.6,
+     0
+    ],
+    [
+     "bindTexture",
+     171.5,
+     0
+    ],
+    [
+     "useProgram",
+     159,
+     0
+    ],
+    [
+     "bindBuffer",
+     125.9,
+     0
+    ],
+    [
+     "activeTexture",
+     121,
+     0
+    ],
+    [
+     "bufferSubData",
+     100.2,
+     5102
+    ],
+    [
+     "pixelStorei",
+     100,
+     0
+    ],
+    [
+     "texParameteri",
+     100,
+     0
+    ],
+    [
+     "polygonOffset",
+     87,
+     0
+    ],
+    [
+     "drawElementsInstanced",
+     81.9,
+     0
+    ],
+    [
+     "uniform4fv",
+     66,
+     0
+    ],
+    [
+     "enable",
+     58.5,
+     0
+    ],
+    [
+     "disable",
+     58.5,
+     0
+    ],
+    [
+     "uniform3fv",
+     58.5,
+     0
+    ],
+    [
+     "uniform3f",
+     52,
+     0
+    ],
+    [
+     "uniformMatrix3fv",
+     48.8,
+     0
+    ],
+    [
+     "texSubImage2D",
+     25,
+     5393
+    ],
+    [
+     "frontFace",
+     24,
+     0
+    ],
+    [
+     "drawArrays",
+     21.5,
+     0
+    ],
+    [
+     "vertexAttribPointer",
+     19.7,
+     0
+    ],
+    [
+     "depthMask",
+     16,
+     0
+    ],
+    [
+     "drawArraysInstanced",
+     10,
+     0
+    ],
+    [
+     "uniform1f",
+     8.3,
+     0
+    ],
+    [
+     "copyBufferSubData",
+     7.1,
+     0
+    ],
+    [
+     "blendFuncSeparate",
+     6.5,
+     0
+    ],
+    [
+     "createBuffer",
+     5.7,
+     0
+    ],
+    [
+     "bufferData",
+     5.7,
+     415
+    ],
+    [
+     "deleteBuffer",
+     5.1,
+     0
+    ],
+    [
+     "enableVertexAttribArray",
+     5,
+     0
+    ],
+    [
+     "clear",
+     3.5,
+     0
+    ],
+    [
+     "bindFramebuffer",
+     3,
+     0
+    ],
+    [
+     "scissor",
+     2,
+     0
+    ],
+    [
+     "depthFunc",
+     2,
+     0
+    ],
+    [
+     "getParameter",
+     0.9,
+     0
+    ],
+    [
+     "deleteVertexArray",
+     0.6,
+     0
+    ],
+    [
+     "createVertexArray",
+     0.5,
+     0
+    ],
+    [
+     "uniform1fv",
+     0.5,
+     0
+    ],
+    [
+     "generateMipmap",
+     0.4,
+     0
+    ]
+   ],
+   "up": [
+    [
+     "장면 › AN’S · 옷장 34 ~rowT",
+     2.36,
+     2881.4
+    ],
+    [
+     "장면 › cars26.live ~atlas36",
+     0.86,
+     1412.6
+    ],
+    [
+     "장면 › props ~bones",
+     2.86,
+     1001.6
+    ],
+    [
+     "장면 › R11 solid .index",
+     0.5,
+     855.8
+    ],
+    [
+     "중정 38 B · 기존 인물용 소품과 날씨 › 38 B · 현장 .position",
+     0.93,
+     534.9
+    ],
+    [
+     "중정 38 B · 기존 인물용 소품과 날씨 › 38 B · 현장 .color",
+     0.93,
+     534.9
+    ],
+    [
+     "장면 › R11 solid .position",
+     0.14,
+     433.9
+    ],
+    [
+     "장면 › R11 solid .normal",
+     0.14,
+     433.9
+    ],
+    [
+     "장면 › cars26.still ~atlas36",
+     0.29,
+     370.3
+    ],
+    [
+     "장면 › vc .index",
+     0.43,
+     354.7
+    ],
+    [
+     "장면 › 테라스 카페 7F .index",
+     0.5,
+     333.2
+    ],
+    [
+     "장면 › Mesh .instanceMatrix",
+     5.57,
+     254.4
+    ],
+    [
+     "장면 › road/street furniture .index",
+     0.43,
+     223.4
+    ],
+    [
+     "장면 › AN’S · 옷장 34 ~fabric34",
+     2.36,
+     209.3
+    ],
+    [
+     "장면 › yard.structure .index",
+     0.43,
+     160.9
+    ],
+    [
+     "장면 › EV · car and shaft / ESC · crossed flights .instanceMatrix",
+     4.64,
+     153.4
+    ],
+    [
+     "장면 › 상차림 oval .ax",
+     15.79,
+     130
+    ],
+    [
+     "장면 › AN’S · 옷장 34 ~per",
+     2.64,
+     91.3
+    ],
+    [
+     "장면 › 의자 7F · finish .position",
+     0.93,
+     67.9
+    ],
+    [
+     "장면 › 의자 7F · finish .normal",
+     0.93,
+     67.9
+    ],
+    [
+     "장면 › props ~wear",
+     2.5,
+     66
+    ],
+    [
+     "장면 › 상차림 ring .ax",
+     6.86,
+     60.9
+    ],
+    [
+     "장면 › 상차림 box .ax",
+     0.93,
+     59.4
+    ],
+    [
+     "장면 › 상차림 disc .ax",
+     11.86,
+     54.9
+    ],
+    [
+     "장면 › Mesh .instanceColor",
+     3.71,
+     46
+    ],
+    [
+     "장면 › AN’S • 푸드홀 .aI",
+     1.86,
+     44.8
+    ],
+    [
+     "장면 › cars26.live ~workBones",
+     0.93,
+     41.8
+    ],
+    [
+     "장면 › cars26.live.shadow ~cars",
+     0.93,
+     37.1
+    ],
+    [
+     "장면 › moments17 .color",
+     0.93,
+     34.4
+    ],
+    [
+     "장면 › AN’S · 옷장 34 ~people38",
+     2.21,
+     30
+    ],
+    [
+     "장면 › AN’S • 손에 든 것 ~slot",
+     0.93,
+     29.7
+    ],
+    [
+     "장면 › AN’S • 푸드홀 ~slot",
+     0.93,
+     29.7
+    ],
+    [
+     "장면 › EV · car and shaft / ESC · crossed flights .instanceColor",
+     3.71,
+     28.3
+    ],
+    [
+     "장면 › moments17 .position",
+     0.93,
+     25.8
+    ],
+    [
+     "장면 › 의자 7F · cabinetry · instances .instanceMatrix",
+     0.93,
+     25.1
+    ],
+    [
+     "장면 › R11 lamp .index",
+     0.5,
+     17.6
+    ],
+    [
+     "장면 › 발밑 그림자 ~bones",
+     0.93,
+     16.7
+    ],
+    [
+     "장면 › Planting shrub .instanceMatrix",
+     0.43,
+     8.4
+    ],
+    [
+     "장면 › yard.paint .index",
+     0.43,
+     8.1
+    ],
+    [
+     "장면 › 상차림 shell .ax",
+     1.86,
+     7.4
+    ]
+   ],
+   "scenes": [
+    {
+     "n": 1,
+     "name": "",
+     "obj": 2,
+     "vis": 1
+    },
+    {
+     "n": 1.5,
+     "name": "",
+     "obj": 138,
+     "vis": 72
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 10,
+     "vis": 6
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 554,
+     "vis": 465
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 19,
+     "vis": 13
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 101,
+     "vis": 65
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 26,
+     "vis": 15
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 21,
+     "vis": 18
+    },
+    {
+     "n": 1,
+     "name": "중정 38 B · 기존 인물용 소품과 날씨",
+     "obj": 2,
+     "vis": 1
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 2,
+     "vis": 1
+    }
+   ]
+  },
+  "사람": {
+   "n": null,
+   "keys": [
+    "api",
+    "paint",
+    "control",
+    "scene",
+    "shelves",
+    "touch",
+    "store",
+    "hall",
+    "detach36",
+    "shelf",
+    "loaded",
+    "dispose",
+    "resetLOD",
+    "sim",
+    "batch",
+    "key",
+    "on",
+    "chair9",
+    "dt36",
+    "occ26"
+   ],
+   "perf": {
+    "pending": true,
+    "key": "7F",
+    "frames": 606,
+    "ready": 1375632,
+    "stale": 0,
+    "prepared": 9,
+    "error": "",
+    "last": {
+     "ms": 0.6999999999534339,
+     "skip": 74373,
+     "cover": 35,
+     "back": 533,
+     "exact": 6,
+     "motion": 0,
+     "changed": true,
+     "tested": 139871
+    },
+    "peakMs": 2.700000000069849
+   },
+   "status": "7F  ·  2 FPS  ·  2,236,988 △  ·  668 calls"
+  },
+  "오류": []
+ },
+ "1F": {
+  "한장계산ms": 524.1,
+  "한장그래픽명령ms": 11.91,
+  "한장쓰레기ms": 6.4,
+  "쉼ms": 0.39,
+  "혼자": [
+   [
+    "(program)",
+    218.027
+   ],
+   [
+    "touch36 roadperf36.js:217:16",
+    48.024
+   ],
+   [
+    "solve people6.js:679:15",
+    25.93
+   ],
+   [
+    "issue roadperf36.js:284:14",
+    15.005
+   ],
+   [
+    "apply people6.js:1279:15",
+    11.565
+   ],
+   [
+    "updateMotion people6.js:1873:21",
+    9.584
+   ],
+   [
+    "update people6.js:3289:16",
+    8.888
+   ],
+   [
+    "C.refresh commons.js:915:11",
+    7.883
+   ],
+   [
+    "face floor-1F.js:584:14",
+    7.601
+   ],
+   [
+    "updateMatrix index.html:168:73488",
+    6.879
+   ],
+   [
+    "tick people6.js:8565:14",
+    6.731
+   ],
+   [
+    "strideFoot people6.js:1768:19",
+    6.645
+   ],
+   [
+    "updateMatrixWorld index.html:168:73601",
+    6.577
+   ],
+   [
+    "(garbage collector)",
+    6.401
+   ],
+   [
+    "interpolatePerson people6.js:8842:27",
+    6.396
+   ],
+   [
+    "selectStreet44 crowdperf34.js:396:24",
+    6.36
+   ],
+   [
+    "tune people6.js:3166:14",
+    6.308
+   ],
+   [
+    " people6.js:1748:16",
+    5.864
+   ],
+   [
+    "traverseVisible index.html:168:73278",
+    5.853
+   ],
+   [
+    "multiplyMatrices index.html:168:60199",
+    5.702
+   ],
+   [
+    "move people6.js:6349:14",
+    5.688
+   ],
+   [
+    "distanceMap people6.js:6048:20",
+    5.596
+   ],
+   [
+    " index.html:168:388338",
+    5.181
+   ],
+   [
+    "It index.html:168:394121",
+    5.162
+   ],
+   [
+    "arm people6.js:3369:13",
+    4.822
+   ],
+   [
+    "kept roadperf36.js:114:13",
+    4.753
+   ],
+   [
+    "free people6.js:5908:14",
+    4.752
+   ],
+   [
+    "B.wrist 02-contact.js:59:8",
+    4.488
+   ],
+   [
+    "arc people6.js:7:10",
+    4.132
+   ],
+   [
+    "write plaza.js:2466:15",
+    3.934
+   ],
+   [
+    "B.wrist 02-hands.js:77:8",
+    3.595
+   ],
+   [
+    "B.final 02-contact.js:86:8",
+    3.375
+   ],
+   [
+    "paint people6.js:9167:15",
+    3.323
+   ],
+   [
+    " 06-response.js:170:17",
+    3.286
+   ],
+   [
+    "settle37 motions30.js:5494:17",
+    3.164
+   ],
+   [
+    "setup index.html:168:255871",
+    3.095
+   ],
+   [
+    "Ks.renderBufferDirect index.html:168:388250",
+    2.863
+   ],
+   [
+    "collect home38.js:250:17",
+    2.826
+   ],
+   [
+    "follow journey33.js:355:16",
+    2.655
+   ],
+   [
+    "rot people6.js:643:13",
+    2.618
+   ],
+   [
+    "glance6 people6.js:449:16",
+    2.564
+   ],
+   [
+    "B.wrist 07-entry.js:68:8",
+    2.392
+   ],
+   [
+    "tick people6.js:5005:14",
+    2.351
+   ],
+   [
+    "texSubImage2D",
+    2.331
+   ],
+   [
+    "countGates people6.js:8104:20",
+    2.326
+   ],
+   [
+    "B.wrist 09-wrist.js:21:8",
+    2.321
+   ],
+   [
+    "spine people6.js:914:17",
+    2.307
+   ],
+   [
+    "traverse index.html:168:73181",
+    2.283
+   ],
+   [
+    "at26 floor-1F.js:751:14",
+    2.245
+   ],
+   [
+    "encounter6 people6.js:413:19",
+    2.234
+   ],
+   [
+    "hold6 people6.js:5838:14",
+    2.223
+   ],
+   [
+    "sensors journey33.js:462:17",
+    2.184
+   ],
+   [
+    "frame people6.js:705:17",
+    2.143
+   ],
+   [
+    "segment people6.js:706:19",
+    2.099
+   ],
+   [
+    "elbowAt people6.js:3360:17",
+    2.085
+   ],
+   [
+    "update people6.js:5772:16",
+    2.005
+   ],
+   [
+    "write people6.js:695:17",
+    2.001
+   ],
+   [
+    "place people6.js:5699:15",
+    1.954
+   ],
+   [
+    "model people6.js:3120:15",
+    1.897
+   ],
+   [
+    "sample journey33.js:37:15",
+    1.825
+   ],
+   [
+    "batch.update moments17.js:1423:22",
+    1.808
+   ],
+   [
+    "texImage2D",
+    1.781
+   ],
+   [
+    "Nt index.html:168:395811",
+    1.762
+   ],
+   [
+    "bytesAt42 wardrobe34-view.js:313:18",
+    1.743
+   ],
+   [
+    "bindVertexArray",
+    1.736
+   ],
+   [
+    "turnDoors floor-1F.js:3965:19",
+    1.725
+   ],
+   [
+    "at cinema6.js:87:41",
+    1.716
+   ],
+   [
+    "sample walk362.js:69:16",
+    1.682
+   ],
+   [
+    "bufferSubData",
+    1.668
+   ],
+   [
+    "zt index.html:168:396022",
+    1.661
+   ]
+  ],
+  "부른것까지": [
+   [
+    "(root)",
+    536.001
+   ],
+   [
+    "",
+    530.863
+   ],
+   [
+    "tick index.html:5255:13",
+    530.65
+   ],
+   [
+    "drawB5 index.html:5239:15",
+    528.712
+   ],
+   [
+    "B.render floorperf37.js:462:18",
+    420.259
+   ],
+   [
+    "render commons.js:17679:16",
+    419.88
+   ],
+   [
+    "paint day33Scene.js:231:15",
+    329.121
+   ],
+   [
+    "life.paint people6.js:9346:12",
+    304.522
+   ],
+   [
+    "base cinema6.js:839:13",
+    304.522
+   ],
+   [
+    "L.paint cinema6.js:838:17",
+    304.522
+   ],
+   [
+    "e.paint crowdperf34.js:14:17",
+    304.481
+   ],
+   [
+    "paint people6.js:9167:15",
+    303.96
+   ],
+   [
+    "obj.<computed> 01-visits.js:11:60",
+    142.303
+   ],
+   [
+    "batch.update wardrobe34-view.js:1109:22",
+    138.692
+   ],
+   [
+    " 02-contact.js:110:20",
+    137.903
+   ],
+   [
+    "draw streetView.js:109:14",
+    131.596
+   ],
+   [
+    "update people6.js:3289:16",
+    120.445
+   ],
+   [
+    "L.advance cinema6.js:832:19",
+    108.129
+   ],
+   [
+    "life.advance people6.js:9344:14",
+    104.847
+   ],
+   [
+    "advance people6.js:9122:17",
+    100.236
+   ],
+   [
+    "batch.update restroom33.js:1431:22",
+    99.608
+   ],
+   [
+    "elapsed identity36.js:181:17",
+    99.585
+   ],
+   [
+    "step identity36.js:163:14",
+    99.545
+   ],
+   [
+    "batch.update moments17.js:1423:22",
+    98.301
+   ],
+   [
+    "sim.advance restroom33.js:1430:21",
+    98.297
+   ],
+   [
+    "advance people6.js:9001:17",
+    97.519
+   ],
+   [
+    " people6.js:1748:16",
+    90.145
+   ],
+   [
+    "batch.update motions30.js:5410:22",
+    89.588
+   ],
+   [
+    "solve people6.js:679:15",
+    80.526
+   ],
+   [
+    "R.render floorperf37.js:467:19",
+    75.214
+   ],
+   [
+    "Ks.render index.html:168:399148",
+    75.053
+   ],
+   [
+    "issue roadperf36.js:284:14",
+    62.745
+   ],
+   [
+    "kept roadperf36.js:114:13",
+    61.185
+   ],
+   [
+    "moving roadperf36.js:155:15",
+    55.76
+   ],
+   [
+    "update streetFoot.js:476:17",
+    54.563
+   ],
+   [
+    "around crowdperf34.js:900:15",
+    49.559
+   ],
+   [
+    "Dt index.html:168:395056",
+    49.154
+   ],
+   [
+    "Nt index.html:168:395811",
+    49.096
+   ],
+   [
+    "tick people6.js:8565:14",
+    48.885
+   ],
+   [
+    "touch36 roadperf36.js:217:16",
+    48.024
+   ],
+   [
+    "zt index.html:168:396022",
+    47.144
+   ],
+   [
+    "paint commons.js:16656:7",
+    45.404
+   ],
+   [
+    "R.renderBufferDirect floorperf37.js:477:31",
+    44.6
+   ],
+   [
+    "cull195 commons.js:16780:16",
+    42.518
+   ],
+   [
+    "R.renderBufferDirect index.html:1866:30",
+    41.186
+   ],
+   [
+    "Ks.renderBufferDirect index.html:168:388250",
+    39.973
+   ],
+   [
+    "paint streetFoot.js:533:15",
+    38.086
+   ],
+   [
+    "paint streetFoot.js:75:10",
+    38.033
+   ],
+   [
+    "interpolate people6.js:8793:21",
+    28.882
+   ],
+   [
+    " index.html:168:388338",
+    28.32
+   ],
+   [
+    "interpolatePerson people6.js:8842:27",
+    27.468
+   ],
+   [
+    "updateMotion people6.js:1873:21",
+    22.449
+   ],
+   [
+    "tick yard38.js:162:7",
+    20.302
+   ],
+   [
+    "C.staffView escalator26.js:217:30",
+    18.159
+   ],
+   [
+    "C.staffView floor-1F.js:4166:22",
+    18.127
+   ],
+   [
+    "updateMatrixWorld index.html:168:73601",
+    18.058
+   ],
+   [
+    " commons.js:16743:31",
+    17.48
+   ],
+   [
+    "u.view mannequin26.js:1067:16",
+    17.417
+   ],
+   [
+    "move people6.js:6349:14",
+    17.362
+   ],
+   [
+    "view floor-1F.js:3904:14",
+    17.265
+   ],
+   [
+    "B.wrist 10-grip.js:45:8",
+    17.003
+   ],
+   [
+    "update crowdperf34.js:840:16",
+    15.265
+   ],
+   [
+    "turnDoors floor-1F.js:3965:19",
+    15.088
+   ],
+   [
+    "B.wrist 09-wrist.js:21:8",
+    15.018
+   ],
+   [
+    "update wardrobe34-view.js:989:16",
+    14.29
+   ],
+   [
+    "apply people6.js:1279:15",
+    14.28
+   ],
+   [
+    " commons.js:16708:68",
+    13.839
+   ],
+   [
+    "paint index.html:2189:15",
+    13.821
+   ],
+   [
+    "paint season38.js:151:14",
+    13.601
+   ],
+   [
+    "write39 yard39.js:826:16",
+    12.855
+   ],
+   [
+    "write yard39.js:797:7",
+    12.855
+   ],
+   [
+    "B.wrist 07-entry.js:68:8",
+    12.735
+   ],
+   [
+    "update crowdperf34.js:495:16",
+    12.564
+   ],
+   [
+    "service roadperf36.js:178:16",
+    12.356
+   ],
+   [
+    "paint outfit36.js:373:7",
+    12.21
+   ],
+   [
+    "paint outfit36-view.js:148:15",
+    12.201
+   ],
+   [
+    " floor-1F.js:1044:22",
+    12.111
+   ],
+   [
+    "upload index.html:168:290653",
+    11.874
+   ],
+   [
+    "audit.finish people6.js:1327:14",
+    11.781
+   ],
+   [
+    "update shared37.js:28:8",
+    11.41
+   ],
+   [
+    "put day33Scene.js:342:30",
+    11.41
+   ],
+   [
+    "reflect outfit36-view.js:67:17",
+    11.248
+   ],
+   [
+    "strideFoot people6.js:1768:19",
+    11.043
+   ],
+   [
+    "solve people6.js:3391:15",
+    10.329
+   ],
+   [
+    "B.wrist 02-hands.js:77:8",
+    10.296
+   ],
+   [
+    "C.refresh commons.js:915:11",
+    10.094
+   ],
+   [
+    "test people6.js:3394:13",
+    10.006
+   ],
+   [
+    "advance commons.js:17667:17",
+    9.734
+   ],
+   [
+    "It index.html:168:394121",
+    9.366
+   ],
+   [
+    "glance6 people6.js:449:16",
+    7.978
+   ],
+   [
+    "selectStreet44 crowdperf34.js:396:24",
+    7.839
+   ],
+   [
+    "face floor-1F.js:584:14",
+    7.601
+   ],
+   [
+    "to people6.js:4146:13",
+    7.559
+   ],
+   [
+    "tune people6.js:3166:14",
+    7.481
+   ],
+   [
+    "Rr index.html:168:286423",
+    7.394
+   ],
+   [
+    "arm people6.js:3369:13",
+    6.964
+   ],
+   [
+    "updateMatrix index.html:168:73488",
+    6.937
+   ],
+   [
+    "step people6.js:7447:14",
+    6.85
+   ],
+   [
+    "tick yard38.js:125:14",
+    6.712
+   ],
+   [
+    "add yard39.js:922:33",
+    6.315
+   ],
+   [
+    "update people6.js:5772:16",
+    6.313
+   ],
+   [
+    "setup index.html:168:255871",
+    6.269
+   ],
+   [
+    "box floor-1F.js:605:13",
+    6.203
+   ],
+   [
+    "Q index.html:168:344011",
+    6.2
+   ],
+   [
+    "traverseVisible index.html:168:73278",
+    6.144
+   ],
+   [
+    "add yard39.js:925:14",
+    6.0
+   ],
+   [
+    "face home38.js:318:14",
+    5.985
+   ],
+   [
+    "X.frame people6.js:4398:9",
+    5.866
+   ],
+   [
+    "multiplyMatrices index.html:168:60199",
+    5.702
+   ],
+   [
+    "flow people6.js:6002:14",
+    5.674
+   ],
+   [
+    "distanceMap people6.js:6048:20",
+    5.596
+   ],
+   [
+    "visible journey33.js:529:9",
+    5.467
+   ],
+   [
+    "run people6.js:7390:13",
+    5.424
+   ],
+   [
+    "B.wrist 03-service.js:30:8",
+    5.352
+   ],
+   [
+    "follow journey33.js:355:16",
+    5.198
+   ],
+   [
+    "step index.html:4922:14",
+    5.001
+   ],
+   [
+    " index.html:4929:22",
+    5.001
+   ],
+   [
+    "step people6.js:4191:14",
+    4.978
+   ],
+   [
+    "all index.html:4932:14",
+    4.936
+   ],
+   [
+    "collect home38.js:250:17",
+    4.914
+   ],
+   [
+    "A.detail staff40.js:590:17",
+    4.892
+   ],
+   [
+    " floor-1F.js:3945:39",
+    4.86
+   ],
+   [
+    "build23 floor-1F.js:3025:17",
+    4.848
+   ],
+   [
+    " floor-1F.js:3958:31",
+    4.848
+   ],
+   [
+    "at floor-1F.js:3947:11",
+    4.848
+   ],
+   [
+    "sideGate26 floor-1F.js:992:20",
+    4.794
+   ],
+   [
+    "free people6.js:5908:14",
+    4.752
+   ],
+   [
+    "B.final 02-hands.js:118:8",
+    4.685
+   ],
+   [
+    "step commons.js:12:5",
+    4.66
+   ],
+   [
+    "settle37 motions30.js:5494:17",
+    4.625
+   ],
+   [
+    "B.wrist 02-contact.js:59:8",
+    4.617
+   ],
+   [
+    "drift people6.js:7262:15",
+    4.448
+   ],
+   [
+    " commons.js:5858:17",
+    4.404
+   ],
+   [
+    "tick plaza.js:2491:14",
+    4.399
+   ],
+   [
+    "drawLot23 floor-1F.js:2936:19",
+    4.315
+   ],
+   [
+    "Ut index.html:168:396453",
+    4.265
+   ],
+   [
+    " 05-operations.js:140:18",
+    4.236
+   ],
+   [
+    "write plaza.js:2466:15",
+    4.18
+   ],
+   [
+    "arc people6.js:7:10",
+    4.156
+   ],
+   [
+    "shape crowdperf34.js:164:15",
+    4.151
+   ]
+  ],
+  "내장": [
+   [
+    "texSubImage2D ← texSubImage2D index.html:168:336020",
+    2.331
+   ],
+   [
+    "texImage2D ← texImage2D index.html:168:335289",
+    1.781
+   ],
+   [
+    "bindVertexArray ← setup index.html:168:255871",
+    1.736
+   ],
+   [
+    "bufferSubData ←  index.html:168:124546",
+    1.618
+   ],
+   [
+    "uniformMatrix4fv ← Mr index.html:168:284793",
+    1.357
+   ],
+   [
+    "length ← apply people6.js:1279:15",
+    1.212
+   ],
+   [
+    "off ← strideFoot people6.js:1768:19",
+    0.433
+   ],
+   [
+    "uniformMatrix3fv ← yr index.html:168:284590",
+    0.332
+   ],
+   [
+    "bindTexture ← Rr index.html:168:286423",
+    0.33
+   ],
+   [
+    "postMessage ← frame identity36.js:655:15",
+    0.321
+   ],
+   [
+    "rot ← spine people6.js:914:17",
+    0.312
+   ],
+   [
+    "URLSearchParams ← tick plaza.js:2241:15",
+    0.293
+   ],
+   [
+    "bindBuffer ←  index.html:168:124546",
+    0.281
+   ],
+   [
+    "gap ← apply people6.js:1279:15",
+    0.256
+   ],
+   [
+    "now ← R.renderBufferDirect floorperf37.js:477:31",
+    0.236
+   ],
+   [
+    "texParameteri ← K index.html:168:342026",
+    0.227
+   ],
+   [
+    "activeTexture ← bindTexture index.html:168:334674",
+    0.21
+   ],
+   [
+    "tz ← strideFoot people6.js:1768:19",
+    0.199
+   ],
+   [
+    "bufferData ← update index.html:168:123496",
+    0.193
+   ],
+   [
+    "uniform3fv ← zr index.html:168:287070",
+    0.167
+   ],
+   [
+    "bindFramebuffer ← bindFramebuffer index.html:168:333202",
+    0.162
+   ],
+   [
+    "uniform3f ← vr index.html:168:283821",
+    0.155
+   ],
+   [
+    " ← None",
+    0.145
+   ],
+   [
+    "setTimeout ← schedule floorperf37.js:383:18",
+    0.144
+   ],
+   [
+    "v ← spine people6.js:914:17",
+    0.141
+   ],
+   [
+    "useProgram ← useProgram index.html:168:333731",
+    0.138
+   ],
+   [
+    "v ← ankleAt people6.js:791:19",
+    0.13
+   ],
+   [
+    "arc ← updateMotion people6.js:1873:21",
+    0.128
+   ],
+   [
+    "uniform4fv ← Ur index.html:168:287139",
+    0.127
+   ],
+   [
+    "track ← solve people6.js:679:15",
+    0.126
+   ],
+   [
+    "pixelStorei ← Q index.html:168:344011",
+    0.115
+   ],
+   [
+    "rot ← solve people6.js:679:15",
+    0.098
+   ],
+   [
+    "enabled ← tick plaza.js:2241:15",
+    0.097
+   ],
+   [
+    "v ← body people6.js:919:14",
+    0.093
+   ],
+   [
+    "spine ← solve people6.js:679:15",
+    0.092
+   ],
+   [
+    "tx ← strideFoot people6.js:1768:19",
+    0.089
+   ],
+   [
+    "postMessage ← f.prefetch31 people6.js:6160:19",
+    0.087
+   ],
+   [
+    "polygonOffset ← setMaterial index.html:168:333809",
+    0.084
+   ],
+   [
+    "useProgram ←  index.html:168:388338",
+    0.084
+   ],
+   [
+    "pulse ← frame identity36.js:655:15",
+    0.084
+   ]
+  ],
+  "장수": 23,
+  "초당": 1.9,
+  "한장ms_가운데_90": [
+   561.2,
+   670.7
+  ],
+  "쓰레기KB": [
+   [
+    "push",
+    4025.6
+   ],
+   [
+    "face",
+    1885.3
+   ],
+   [
+    "arm",
+    1221.5
+   ],
+   [
+    "hypot",
+    1011.6
+   ],
+   [
+    "elbowAt",
+    941.4
+   ],
+   [
+    "",
+    880.8
+   ],
+   [
+    "strideFoot",
+    880.6
+   ],
+   [
+    "solve",
+    868.6
+   ],
+   [
+    "box",
+    813.7
+   ],
+   [
+    "kneeAt",
+    714.6
+   ],
+   [
+    "apply",
+    640.4
+   ],
+   [
+    "updateMotion",
+    621.0
+   ],
+   [
+    "subarray",
+    620.3
+   ],
+   [
+    "B",
+    568.7
+   ],
+   [
+    "B.wrist 02-contact.js:59:8",
+    538.0
+   ],
+   [
+    "B.final 02-contact.js:86:8",
+    472.3
+   ],
+   [
+    "write",
+    441.8
+   ],
+   [
+    "test",
+    419.5
+   ],
+   [
+    "add",
+    415.1
+   ],
+   [
+    "B.wrist 02-hands.js:77:8",
+    414.7
+   ],
+   [
+    "issue",
+    403.3
+   ],
+   [
+    "B.wrist 09-wrist.js:21:8",
+    256.2
+   ],
+   [
+    "at26",
+    246.6
+   ],
+   [
+    "hold",
+    235.3
+   ],
+   [
+    "unit",
+    230.6
+   ],
+   [
+    "B.final 02-hands.js:118:8",
+    219.3
+   ],
+   [
+    "solid",
+    205.5
+   ],
+   [
+    "B.wrist 07-entry.js:68:8",
+    198.5
+   ],
+   [
+    "touch",
+    193.8
+   ],
+   [
+    "update",
+    192.3
+   ],
+   [
+    "sense",
+    176.1
+   ],
+   [
+    "boxAt",
+    174.7
+   ],
+   [
+    "place",
+    171.4
+   ],
+   [
+    "palm37",
+    162.0
+   ],
+   [
+    "next",
+    155.3
+   ],
+   [
+    "follow",
+    153.8
+   ],
+   [
+    "who",
+    153.7
+   ],
+   [
+    "map",
+    152.2
+   ],
+   [
+    "Mr index.html:168:284793",
+    152.1
+   ],
+   [
+    "at",
+    149.1
+   ]
+  ],
+  "쓰레기합KB": 28291,
+  "명령": {
+   "N": 10,
+   "gl": [
+    [
+     "drawElements",
+     1155.2,
+     0
+    ],
+    [
+     "uniformMatrix4fv",
+     992.6,
+     0
+    ],
+    [
+     "bindVertexArray",
+     397,
+     0
+    ],
+    [
+     "bindTexture",
+     176.8,
+     0
+    ],
+    [
+     "useProgram",
+     150.8,
+     0
+    ],
+    [
+     "activeTexture",
+     124,
+     0
+    ],
+    [
+     "polygonOffset",
+     115,
+     0
+    ],
+    [
+     "uniform3f",
+     107.2,
+     0
+    ],
+    [
+     "pixelStorei",
+     98.8,
+     0
+    ],
+    [
+     "texParameteri",
+     98.8,
+     0
+    ],
+    [
+     "bindBuffer",
+     90.5,
+     0
+    ],
+    [
+     "uniform3fv",
+     66,
+     0
+    ],
+    [
+     "bufferSubData",
+     62.7,
+     3174
+    ],
+    [
+     "enable",
+     60.8,
+     0
+    ],
+    [
+     "disable",
+     60.8,
+     0
+    ],
+    [
+     "uniformMatrix3fv",
+     51,
+     0
+    ],
+    [
+     "uniform1f",
+     47.2,
+     0
+    ],
+    [
+     "uniform4fv",
+     43,
+     0
+    ],
+    [
+     "frontFace",
+     38,
+     0
+    ],
+    [
+     "drawElementsInstanced",
+     24,
+     0
+    ],
+    [
+     "drawArrays",
+     23,
+     0
+    ],
+    [
+     "texSubImage2D",
+     22.9,
+     5783
+    ],
+    [
+     "depthMask",
+     16,
+     0
+    ],
+    [
+     "uniform4f",
+     13,
+     0
+    ],
+    [
+     "copyBufferSubData",
+     12,
+     0
+    ],
+    [
+     "vertexAttribPointer",
+     11.5,
+     0
+    ],
+    [
+     "createBuffer",
+     9.3,
+     0
+    ],
+    [
+     "bufferData",
+     9.3,
+     637
+    ],
+    [
+     "deleteBuffer",
+     8.9,
+     0
+    ],
+    [
+     "enableVertexAttribArray",
+     8.1,
+     0
+    ],
+    [
+     "blendFuncSeparate",
+     8,
+     0
+    ],
+    [
+     "drawArraysInstanced",
+     6,
+     0
+    ],
+    [
+     "bindFramebuffer",
+     4,
+     0
+    ],
+    [
+     "clear",
+     4,
+     0
+    ],
+    [
+     "viewport",
+     2,
+     0
+    ],
+    [
+     "scissor",
+     2,
+     0
+    ],
+    [
+     "depthFunc",
+     2,
+     0
+    ],
+    [
+     "texImage2D",
+     1.8,
+     0
+    ],
+    [
+     "getParameter",
+     1.2,
+     0
+    ],
+    [
+     "createVertexArray",
+     1.1,
+     0
+    ]
+   ],
+   "up": [
+    [
+     "장면 › R11 solid .position",
+     0.9,
+     5488.8
+    ],
+    [
+     "장면 › R11 solid .normal",
+     0.9,
+     5488.8
+    ],
+    [
+     "장면 › R11 solid .index",
+     0.9,
+     3194.1
+    ],
+    [
+     "장면 › AN’S · 옷장 34 ~rowT",
+     2.5,
+     2878.9
+    ],
+    [
+     "장면 › cars26.live ~atlas36",
+     0.9,
+     1800
+    ],
+    [
+     "장면 › cars26.still ~atlas36",
+     0.9,
+     1612.8
+    ],
+    [
+     "장면 › vc .index",
+     0.9,
+     744.9
+    ],
+    [
+     "장면 › props ~bones",
+     2.8,
+     676.8
+    ],
+    [
+     "장면 › v2.1 · hinges .position",
+     0.9,
+     498.8
+    ],
+    [
+     "장면 › road/street furniture .index",
+     0.9,
+     469.2
+    ],
+    [
+     "장면 › yard.structure .index",
+     0.9,
+     337.9
+    ],
+    [
+     "장면 › AN’S · 옷장 34 ~fabric34",
+     2.5,
+     218.1
+    ],
+    [
+     "장면 › EV · car and shaft / ESC · crossed flights .instanceMatrix",
+     4.5,
+     193.7
+    ],
+    [
+     "장면 › v2.1 · glazing & contact .position",
+     0.9,
+     99.4
+    ],
+    [
+     "장면 › R11 lamp .index",
+     0.9,
+     84.5
+    ],
+    [
+     "장면 › v2.1 · hinges .index",
+     0.9,
+     83.2
+    ],
+    [
+     "장면 › 움직이는 문짝 .position",
+     1.8,
+     72.8
+    ],
+    [
+     "장면 › Coupled escalators · main .position",
+     0.9,
+     67.8
+    ],
+    [
+     "장면 › AN’S · 옷장 34 ~per",
+     2.7,
+     66.9
+    ],
+    [
+     "장면 › props ~wear",
+     2.8,
+     47
+    ],
+    [
+     "장면 › cars26.live ~workBones",
+     1,
+     45
+    ],
+    [
+     "장면 › Mesh .instanceMatrix",
+     5.4,
+     41.9
+    ],
+    [
+     "장면 › R11 glass26 .position",
+     0.9,
+     41.5
+    ],
+    [
+     "장면 › R11 glass26 .normal",
+     0.9,
+     41.5
+    ],
+    [
+     "장면 › cars26.live.shadow ~cars",
+     1,
+     40
+    ],
+    [
+     "장면 › EV · car and shaft / ESC · crossed flights .instanceColor",
+     3.6,
+     35.9
+    ],
+    [
+     "장면 › AN’S · 옷장 34 ~people38",
+     2.5,
+     32.7
+    ],
+    [
+     "장면 › v2.1 · glazing & contact .index",
+     0.9,
+     32.6
+    ],
+    [
+     "장면 › moments17 .color",
+     0.9,
+     32.2
+    ],
+    [
+     "장면 › moments17 .position",
+     0.9,
+     24.1
+    ],
+    [
+     "장면 › Planting shrub .instanceMatrix",
+     0.9,
+     17.6
+    ],
+    [
+     "장면 › yard.paint .index",
+     0.9,
+     17
+    ],
+    [
+     "장면 › AN’S • 손에 든 것 ~slot",
+     0.9,
+     14.4
+    ],
+    [
+     "장면 › 움직이는 문짝 .index",
+     1.8,
+     12.7
+    ],
+    [
+     "장면 › road/paving .index",
+     0.9,
+     11.3
+    ],
+    [
+     "장면 › R11 glass26 .index",
+     0.9,
+     10.4
+    ],
+    [
+     "장면 › road/out40 / lamps .index",
+     0.9,
+     9.5
+    ],
+    [
+     "장면 › AN’S · 군중34 옷 ~wardRow",
+     0.8,
+     7.8
+    ],
+    [
+     "장면 › R11 tex3dfbc820-65f0-44cf-9228-d20f528e1b2d1 .index",
+     0.9,
+     7.4
+    ],
+    [
+     "장면 › 직원 응대 · 실물 소품 40 .position",
+     0.9,
+     7
+    ]
+   ],
+   "scenes": [
+    {
+     "n": 2,
+     "name": "",
+     "obj": 1282,
+     "vis": 128
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 2,
+     "vis": 1
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 10,
+     "vis": 6
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 1166,
+     "vis": 1000
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 28,
+     "vis": 12
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 32,
+     "vis": 22
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 31,
+     "vis": 27
+    },
+    {
+     "n": 1,
+     "name": "",
+     "obj": 2,
+     "vis": 1
+    }
+   ]
+  },
+  "사람": {
+   "n": null,
+   "keys": [
+    "api",
+    "paint",
+    "control",
+    "scene",
+    "shelves",
+    "touch",
+    "store",
+    "hall",
+    "detach36",
+    "shelf",
+    "loaded",
+    "dispose",
+    "resetLOD",
+    "sim",
+    "batch",
+    "key",
+    "on",
+    "chair9",
+    "dt36",
+    "wired",
+    "occ26"
+   ],
+   "perf": {
+    "pending": true,
+    "key": "1F",
+    "frames": 364,
+    "ready": 0,
+    "stale": 1,
+    "prepared": 0,
+    "error": "",
+    "last": {
+     "ms": 2.700000000069849,
+     "skip": 0,
+     "cover": 0,
+     "back": 0,
+     "exact": 0,
+     "motion": 0,
+     "changed": true,
+     "tested": 761533
+    },
+    "peakMs": 8.29999999993015
+   },
+   "status": "1F  ·  2 FPS  ·  2,094,527 △  ·  1172 calls"
+  },
+  "오류": []
+ }
+}
