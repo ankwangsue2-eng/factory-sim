@@ -1,0 +1,28 @@
+== 1F
+합격
+썼음 packs/people6.js 739 KB, 압축 301 KB
+     입구 24곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.36% · 5명 0.88% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 1.57% · 비켜 기다림 254
+합격 (1F) · lab/people/floors/1F.json 179 KB
+썼음 lab/gpt/a26/packs/people-1F.js
+끝값 0
+cp: cannot stat 'lab/gpt/a26/packs/people-touch-7F.js': No such file or directory
+== 7F
+     갇힘 {"from":156,"id":235,"role":"guest 일행","at":186,"x":326.92,"z":12.47,"state":"partyWalk","goal":[328.2,11.2],"chair":-1,"exit":-1,"칸":16732,"near":"66 guest eat -0.61,-0.28 | 234 guest partyWalk -0.18,0.50","sec":98}
+     입구 13곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 2.25% · 5명 3.09% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 10.26% · 비켜 기다림 235
+불합격 (7F) · lab/people/floors/7F.json 209 KB
+끝값 1
+== 8F
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.03% · 5명 0.23% · 가장 많이 6명 · 3.5 m 안 가장 많이 12명, 8명부터 1.34% · 비켜 기다림 470
+합격 (8F) · lab/people/floors/8F.json 212 KB
+썼음 lab/gpt/a26/packs/people-8F.js
+끝값 0
+== 9F
+     입구 8곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.00% · 5명 0.31% · 가장 많이 5명 · 3.5 m 안 가장 많이 13명, 8명부터 1.74% · 비켜 기다림 723
+합격 (9F) · lab/people/floors/9F.json 151 KB
+썼음 lab/gpt/a26/packs/people-9F.js
+끝값 0
+== 10F
+     입구 3곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 2.49% · 5명 3.42% · 가장 많이 8명 · 3.5 m 안 가장 많이 14명, 8명부터 15.47% · 비켜 기다림 518
+합격 (10F) · lab/people/floors/10F.json 146 KB
+썼음 lab/gpt/a26/packs/people-10F.js
+끝값 0
