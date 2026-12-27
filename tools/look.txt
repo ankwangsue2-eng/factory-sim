@@ -1,3 +1,1 @@
-V=전체,넓게 timeout 1380 python3 tools/fine_look.py out 2F 3F 4F 5F; true
-timeout 1380 python3 tools/fine_look.py out 6F 7F; true
-timeout 1380 python3 tools/fine_look.py out 8F 9F; true
+SETTLE=1 DPR=2 timeout 500 python3 tools/tri_names.py out B1; timeout 850 python3 tools/fine_look.py out B1; true
