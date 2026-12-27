@@ -33,7 +33,17 @@ G.Day33Scene=async function(A,hooks){
   // Keep the built-in grip. A single transferable bag follows the same hand.
   m.vertexShader=m.vertexShader.replace(/bool tote=prop==2\.;/g,'bool tote=false;').replace(/bool tote=prop==2\.\|\|mod\(floor\(garment\.z\/256\.\),2\.\)==1\.;/g,'bool tote=false;')
  }
- bodies.add(batch.mesh)
+ // 시간표의 전시 옷과 운반 물품은 매장·현장 인물과 별도 장면이다.
+ // Supply33의 표준 재질에 현장 소품과 같은 빛을 준다. 얼굴 셰이더는 그대로 둔다.
+ function workLights41(){
+  const rig=new T.Group(),sun=new T.DirectionalLight(0xfff4d9,.59)
+  sun.position.set(4,8,3)
+  rig.name='시간표 · 소품 조명'
+  rig.add(new T.HemisphereLight(0xfff6e9,0xdbe4ef,.64),sun)
+  return rig
+ }
+ const freightLights41=workLights41()
+ bodies.add(batch.mesh,workLights41())
  const stage362=G.Stage362?.view(A,T,bodies)
  const night=G.Night36Scene?.view(A,T,bodies)
  const pool=new Set(),keep=x=>(pool.add(x),x)
@@ -114,6 +124,8 @@ G.Day33Scene=async function(A,hooks){
  function init(k){
   plates40?.dispose();plates40=null
   drop();key=k;g=A.data.floors[k]||{h:0};h=g.h
+  // 층을 바꾸면 drop()에서 물류 장면만 비워지므로 같은 조명을 다시 붙인다.
+  scene.add(freightLights41)
   cube=keep(new T.BoxGeometry(1,1,1));cyl=keep(new T.CylinderGeometry(1,1,1,16))
   if(k==='OUT'||/^B[2345]$/.test(k))return
   const list=g.shops.map(id=>A.shops[id])
