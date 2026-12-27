@@ -4558,6 +4558,8 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
   last=0;dirty=true;statFrames=0;statStart=0
   if(boot.stats.directValet)boot.done(R)
   R6Health.done();R6Health.failedFloor=null
+  if(/^B[345]$/.test(key)&&window.Cars26?.day38&&ANS37.on('moments17')&&!/[?&]momB3B5=0(?:&|$)/.test(location.search))
+   void Loader18.load('moments17-B3B5').catch(e=>console.warn('[B3~B5]',e))
   return B5
  })()
  try{return await loadingFloor}

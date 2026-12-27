@@ -235,9 +235,11 @@ G.Day33Scene=async function(A,hooks){
     camera.updateMatrixWorld();fr.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
     mom.collect(A,m,staff,frVisible)
    }
+   const garage41=/^B[345]$/.test(k)&&G.MomB3B5?.frame(k,m,staff,bodies)
    A.picking=[];A.lastFrame={floor:k,m,draw:staff.length,people:staff.length,cars26:true}
-   if(!staff.length&&!mom?.hasProps)return
+   if(!staff.length&&!mom?.hasProps&&!garage41)return
    const draw=staff.map(q=>actor(q,m/2.4,full?1050:420)),clear=R.autoClear
+  if(garage41)G.MomB3B5.finish(draw)
    try{
     R.autoClear=false;K.setup(false,h)
     if(mom)for(const a of draw)if(a.trip33.mom)mom.pose(a,a.trip33,m/2.4,K)

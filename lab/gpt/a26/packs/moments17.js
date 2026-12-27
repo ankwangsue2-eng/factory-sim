@@ -1168,13 +1168,9 @@ function director17(key,rows){
        const cell=get(a);if(!cell)continue
        for(const [c,L]of cell){
          if(taken.has(c.rank)||!accepts17(a,c))continue
-<<<<<<< ours
-         const found=near17(a,L,c.r);if(!found)continue
-         if(c.okB1&&!c.okB1(a,found.point,c,null,false))continue
-         if(c.okB1&&!c.local)found.yaw=a.ra
-=======
-         const found=near17(a,L,c.r);if(!found||c.bld&&!canBLD(a,c,list,found))continue
->>>>>>> theirs
+        const found=near17(a,L,c.r);if(!found||c.bld&&!canBLD(a,c,list,found))continue
+        if(c.okB1&&!c.okB1(a,found.point,c,null,false))continue
+        if(c.okB1&&!c.local)found.yaw=a.ra
          const relative=abs(angle(found.yaw-a.ra)),w=c.mode.includes('W')
          if(occupied17(a,c))continue
          if(c.style==='swing'&&(list.some(b=>a!==b&&pairDist(a,b)<1.44)||!swingExtent17(a)))continue
