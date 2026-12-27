@@ -13,11 +13,8 @@ function attach(st,one,head){
  const ctx=st.road36={st,one,head,stat:{},park:null,parkConfig:null}
  active=ctx
  st.single(one)
- // Here wheels 1–4 are full meshes. Only StreetNear (the old hybrid atlas)
- // had left-side wheels that had to be mirrored into the other three slots.
  const mat=st.mat
- if(!mat.vertexShader.includes('lv==0&&part>1&&part<5'))throw Error('Road36: Cars26 셰이더 버전')
- mat.vertexShader=mat.vertexShader.replace('lv==0&&part>1&&part<5','false').replace('int(bit.x)*96+gl_VertexID','int(bit.x*96.+.5)+gl_VertexID')
+ mat.vertexShader=mat.vertexShader.replace('int(bit.x)*96+gl_VertexID','int(bit.x*96.+.5)+gl_VertexID')
  if(!mat.vertexShader.includes('int(bit.x*96.+.5)'))throw Error('Road36: 세모 주소')
  mat.needsUpdate=true
  sheet36(st)
