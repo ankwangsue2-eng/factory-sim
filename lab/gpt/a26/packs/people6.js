@@ -6246,6 +6246,29 @@ function routing(n){
    let nextX=a.x,nextY=a.y,scale=high
    let side=a.side;{const o=arc(a.a-b);if(Math.abs(o)>.3&&Math.abs(o)<2.6)side=o<0?-1:1}// 이미 튼 쪽으로 마저 비켜 감(좌우로 까딱거리지 않게)
    if(a.yielding>0){a.yielding--;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}
+   // While stepping out of an unmapped recess, follow the first visible
+   // bend of the family's shared route instead of turning back into it.
+   const guide42=a.fam6?.ahead42
+   if(guide42&&a===a.fam6.lead&&a.state==='famWalk'&&line(a.x,a.y,guide42.x,guide42.z,.265)){
+     b=Math.atan2(guide42.x-a.x,guide42.z-a.y);doDirect=false
+   }
+   // 직원층 좁은 카드문에서 정면이 막히면 비켜 설 수 있는 통로 쪽으로 먼저 향한다.
+   if(n.key==='14F'&&route42&&a.role==='employee'&&chair<0&&
+      !a.cart7&&!a.party29&&!a.door7&&a.jam>10&&dist>1.2&&Math.abs(a.x-268.47)<.65&&Math.abs(a.y+47.60)<.68){
+     let best=-1,heading
+     for(let i=0;i<32;i++){
+       const w=i*TAU/32,vx=Math.sin(w),vy=Math.cos(w)
+       let score=0
+       for(let j=1;j<=16;j++){
+         const x=a.x+j*.075*vx,y=a.y+j*.075*vy
+         if(!free(x,y,.265)||shy6(x,y)||near(x,y,a,bufferRadius))break
+         const k=ids[grid(x,y)]
+         if(k>=0&&field[k]<field[c])score=j+Math.min(8,.45*(field[c]-field[k]))
+       }
+       if(score>best){best=score;heading=w}
+     }
+     if(best>3){b=heading;a.yielding=0}
+   }
    const offsets=doDirect&&dist<.45?small31:wide31
    for(let i=0;i<offsets.length;i++){
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
@@ -6787,6 +6810,10 @@ function createFamily6(f,S){
    if(next===i)break
    i=next;points.push({x:nav.X[i],z:nav.Y[i]})
   }
+  for(let j=min(3,points.length-1);j>=0;j--){
+   const p=points[j]
+   if(nav.line(a.x,a.y,p.x,p.z,.265)){g.ahead42=p;break}
+  }
   g.order42.forEach((b,j)=>{
    for(let p=points.length-1-j*3;p>=0;p--){
     const q=points[p]
@@ -6835,6 +6862,7 @@ function createFamily6(f,S){
   if((b.jam9>14&&(walking||far>1.3)||boxed)&&!(b.flee>S.time)){let top=0;for(let k=0;k<16;k++){const w=k*PI/8+.1*b.id;if(boxed&&cos(w-atan2(b.x-a.x,b.y-a.y))<.3)continue;const q=[1,2,3,4,5,6].findIndex(n=>!nav.free(b.x+sin(w)*.12*n,b.y+cos(w)*.12*n,.27)||nav.near(b.x+sin(w)*.12*n,b.y+cos(w)*.12*n,b,.53)),n=(q<0?6:q)+S.random();if(n>top){top=n;b.way=w}}if(top>1)b.flee=S.time+.5+S.random()*.5;b.side=S.random()<.5?1:-1;b.jam9=4}}
  api.follow37=follow
  api.step=()=>{for(const g of groups){if(g.lead.wc33||g.lead.owned38)continue;const a=g.lead;if(recover42){
+   g.ahead42=null
    if(g.mouth42&&nav.ids[nav.grid(a.x,a.y)]>=0){
     g.path42=null
     if(hypot(a.x-g.mouth42[0],a.y-g.mouth42[1])>2.35&&nav.free(a.x,a.y,.74)&&(!g.depart42||a.goal&&hypot(a.x-a.goal[0],a.y-a.goal[1])<3.2)){
@@ -8199,6 +8227,42 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    walk(a)
  }
  const outfit35=globalThis.Outfit35?.connect({frames,active,go,stop,release,decide,touch,book,leaveChair,queue,nextInLine,hands:createHands(GROUND6)})
+ // An ordinary party step must end on the grid. At a recess, ask
+ // the existing route solver for a short path to a visible public cell.
+ // The front member changes only in the walking order, never in position.
+ function leadOut42(g,n){
+   let best=0,who,goal
+   for(const a of g.list){
+     if(a===g.child||step-a.aisle42.t<20||a.evade29>step)continue
+     const edge=n.ids[n.grid(a.x,a.y)]<0
+     for(let j=0;j<32;j++){
+       const w=j*Math.PI/16,u=Math.sin(w),v=Math.cos(w)
+       for(let i=1;i<=16;i++){
+         const x=a.x+u*i*.11,y=a.y+v*i*.11,k=n.ids[n.grid(x,y)]
+         if(!n.free(x,y,.266)||n.privyAt(x,y)||n.near(x,y,a,.53)||n.inWC38?.(x,y,.27)||n.shut?.[k])break
+         if(!(k>=0)||i<6||n.privy[k]||n.sealed?.[k])continue
+         const X=n.X[k],Y=n.Y[k],score=i+(n.free(X,Y,.46)?2:0)+(edge?5:0)
+         if(score<=best||n.near(X,Y,a,.55)||n.inWC38?.(X,Y,.27)||!n.line(a.x,a.y,X,Y,.265))continue
+         best=score;who=a;goal=[X,Y,0,-1];goal.node=k
+       }
+     }
+   }
+   if(!who)return false
+   // Change walking order only. Keep the same people and reservations.
+   if(g.lead!==who){
+     const j=g.list.indexOf(who)
+     g.list[j]=g.lead;g.lead.partyIndex29=j
+     g.list[0]=g.lead=who;who.partyIndex29=0
+     g.tail=0;g.length=1;g.hx[0]=who.x;g.hy[0]=who.y
+     g.spread=0;g.next=step+10
+     for(const b of g.list)b.way29=b.bend29=b.need29=null
+   }
+   g.wayX=goal[0];g.wayY=goal[1];g.until=step+32
+   who.way29={q:goal,x:goal[0],y:goal[1],long:1,until:step+32}
+   who.field=who.via=who.pivotX=null;who.best=Infinity
+   who.blocked=who.yielding=0
+   return true
+ }
  // Let a member clear the mouth of a narrow passage first. Request
  // a bearing only. The group's usual step checks neighbours and doors.
  function openPath42(f){
@@ -8206,12 +8270,16 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const g of f.party29.groups){
      if(g.home36||g.rest>step||step<g.clearUntil42||g.list.some(a=>a.wc33||a.ride6||a.o35||a.v36||a.owned38))continue
      // Changing leaders clears jam29. Track travel independently of rank.
-     let pinned=false
+     let pinned=false,edge=false
      for(const a of g.list){
        const q=a.aisle42
        if(!q||dsq(a.x-q.x,a.y-q.y)>.16)a.aisle42={x:a.x,y:a.y,t:step}
-       else if(step-q.t>=88)pinned=true
+       else{
+         if(step-q.t>=88)pinned=true
+         if(f.key==='7F'&&step-q.t>=36&&n.ids[n.grid(a.x,a.y)]<0)edge=true
+       }
      }
+     if(edge&&leadOut42(g,n)){g.clearUntil42=step+12;continue}
      if(!pinned)continue
      g.clearUntil42=step+12
      let best=0,who,yaw
