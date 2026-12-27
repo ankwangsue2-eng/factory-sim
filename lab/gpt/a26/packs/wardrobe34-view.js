@@ -399,12 +399,12 @@ function fitted42(T,plans,slot){
  for(const b of pieces){n+=b.n;k+=b.ix.length}
  const g=meshData(T,n,k),A=g.attributes,I=g.index.array
  A.aS.array.fill(slot)
- const parts45=g.userData.parts45=new Int32Array(6*pieces.length)
+ const wide45=2+(W.levels45?.length||4),parts45=g.userData.parts45=new Int32Array(wide45*pieces.length)
  let v=0,j=0
  for(let q=0;q<pieces.length;q++){
-  const b=pieces[q],r=b.levels45,t=6*q
+  const b=pieces[q],r=b.levels45,t=wide45*q
   parts45[t]=v;parts45[t+1]=j;parts45[t+2]=j+b.ix.length
-  for(let l=1;l<=3;l++)parts45[t+2+l]=r?r[12+l]:-1
+  for(let l=1;l<wide45-2;l++)parts45[t+2+l]=r?r[12+l]??-1:-1
   for(const id in b.data){
    const a=A[id]
    if(id==='aC'&&b.palette){
@@ -696,10 +696,10 @@ function compile(T,batch,ids,opt,fine){
  const attr=['aP','aD','aT','aJ','aW','aN','aC','aM']
  let cap=n,ic=k
  const bin=[],byName=new Map(),extList=new Map(),cut45=[]
- for(const {id,g} of sources){const r=fine?.models[id+'/'+g.attributes.aP.count+'/'+g.index.count];if(r)for(const q of r)for(let l=0;l<3;l++)if(q[1+2*l]>=0)ic+=q[2+2*l]}
+ for(const {id,g} of sources){const r=fine?.models[id+'/'+g.attributes.aP.count+'/'+g.index.count];if(r)for(const q of r)for(let l=0;l<4;l++)if(q[1+2*l]>=0)ic+=q[2+2*l]}
  const parts38=accessories(T);G.ANS_FACES38?.frames(T,W,parts38)
  const extraFine=(name,b)=>fine?.models['+'+name+'/'+b.joint.length+'/'+b.ix.length]
- for(const [name,L]of Object.entries(parts38)){const b=extraBlock(T,L),r=extraFine(name,b);extList.set(name,b);if(r)for(let l=0;l<3;l++)if(r[1+2*l]>=0)ic+=r[2+2*l]}
+ for(const [name,L]of Object.entries(parts38)){const b=extraBlock(T,L),r=extraFine(name,b);extList.set(name,b);if(r)for(let l=0;l<4;l++)if(r[1+2*l]>=0)ic+=r[2+2*l]}
  function rebuild(){
   const bCount=cap,iCount=ic
   for(let x of extList.values()){cap+=x.joint.length;ic+=x.ix.length}
@@ -748,8 +748,8 @@ function compile(T,batch,ids,opt,fine){
    byName.set(id,bin.length)
    const fr=fine?.models[id+'/'+vcount+'/'+F.length]
    if(fr&&fr.some((q,z)=>q[0]!==buckets[z].length))throw Error('몸 차례가 몸과 다름(tools/body_fine.cjs 다시) '+id)
-   buckets.forEach((a,z)=>{geo.index.array.set(a,io);const own=[io*4,a.length],lv=[own,own,own,own];bin.push(own);io+=a.length
-    if(fr)for(let l=0;l<3;l++){const at=fr[z][1+2*l],n=fr[z][2+2*l];if(at<0){lv[l+1]=lv[l];continue}readFine45(fine,at,n,off,geo.index.array,io);lv[l+1]=[io*4,n];io+=n}
+   buckets.forEach((a,z)=>{geo.index.array.set(a,io);const own=[io*4,a.length],lv=[own,own,own,own,own];bin.push(own);io+=a.length
+    if(fr)for(let l=0;l<4;l++){const at=fr[z][1+2*l],n=fr[z][2+2*l];if(at<0){lv[l+1]=lv[l];continue}readFine45(fine,at,n,off,geo.index.array,io);lv[l+1]=[io*4,n];io+=n}
     cut45.push(lv)})
    // All model-local indices stay local. Vertex attributes are read-only at this point.
    // aC differs for certain models (colour repair above), so check before sharing it.
@@ -763,8 +763,8 @@ function compile(T,batch,ids,opt,fine){
   for(let [name,b]of extList){
    byName.set(name,bin.length)
    const panel41=name==='배낭'?4:name==='토트'?3:name==='크로스'?6:0
-   putExtras(geo,b,off,bin.length,io,panel41);{const own=[io*4,b.ix.length],lv=[own,own,own,own],r=extraFine(name,b);bin.push(own);io+=b.ix.length
-     if(r)for(let l=0;l<3;l++){const at=r[1+2*l],n=r[2+2*l];if(at<0){lv[l+1]=lv[l];continue}readFine45(fine,at,n,off,geo.index.array,io);lv[l+1]=[io*4,n];io+=n}
+   putExtras(geo,b,off,bin.length,io,panel41);{const own=[io*4,b.ix.length],lv=[own,own,own,own,own],r=extraFine(name,b);bin.push(own);io+=b.ix.length
+     if(r)for(let l=0;l<4;l++){const at=r[1+2*l],n=r[2+2*l];if(at<0){lv[l+1]=lv[l];continue}readFine45(fine,at,n,off,geo.index.array,io);lv[l+1]=[io*4,n];io+=n}
      cut45.push(lv)}off+=b.joint.length
   }
   if(off!==cap||io!==ic||!bCount||!iCount)throw Error('옷장 결합 길이 오류')
@@ -780,7 +780,7 @@ function compile(T,batch,ids,opt,fine){
   // 기존 몸과 같은 순서로 fine45의 추가 색인도 원본 바이트에서 복원한다.
   function cuts(q,j,off){
    if(!q)return
-   for(let l=0;l<3;l++)if(q[1+2*l]>=0)readFine45(fine,q[1+2*l],q[2+2*l],off,out,cut45[j][l+1][0]/4)
+   for(let l=0;l<4;l++)if(q[1+2*l]>=0)readFine45(fine,q[1+2*l],q[2+2*l],off,out,cut45[j][l+1][0]/4)
   }
   for(const {id,g} of sources){
    const f=g.index.array

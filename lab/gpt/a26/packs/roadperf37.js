@@ -113,7 +113,7 @@ function submit(c,q,p,s){
  const wheels=Cars26.head.cars,hidden=trafficDepth(c,q,p,rec,uni)
  for(let i=0;i<n*4;){
   const id=t[i+1],m=id*20,lv=t[i+3],wk=lv===4
-  if(lv!==0&&lv!==1&&!wk||outside&&lv===0)return false
+  if(lv!==0&&lv!==1&&!wk&&lv<5||outside&&(lv===0||lv>4))return false
   if(lv!==prev){
    send()
    const tex=wk?uni.workSheet.value:lv===1?uni.m1.value:uni.m0.value
