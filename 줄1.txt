@@ -1,0 +1,16 @@
+맞는 사람 7 열림 67
+106 {'id': 27, 'role': 'guest', 'state': 'sit', 'body': 'guest_01', 'hat': '', 'hair': 'guest_17', 'face': 'guest_13', 'job': '', 'carry': ['A02_paper_small/hand'], 'bag': 'W34_G03', 'x': 295.84, 'z': -53.322}
+147 {'id': 29, 'role': 'guest', 'state': 'sit', 'body': 'guest_20', 'hat': '', 'hair': 'guest_07', 'face': 'guest_20', 'job': '', 'carry': ['A01_paper_large/hand'], 'bag': 'wm34_G01', 'x': 297.935, 'z': -54.272}
+175 {'id': 50, 'role': 'guest', 'state': 'applause', 'body': 'guest_17', 'hat': '', 'hair': 'guest_01', 'face': 'guest_17', 'job': '', 'carry': ['A03_grocery/hand', 'A01_paper_large/hand', 'A07_coffee/cup'], 'bag': 'W34_G13', 'x': 304.44, 'z': -49.522}
+194 {'id': 82, 'role': 'guest', 'state': 'sit', 'body': 'guest_19', 'hat': '', 'hair': 'guest_05', 'face': 'guest_01', 'job': '', 'carry': ['A11_shoulder/shoulder'], 'bag': 'W34_G11', 'x': 329.4, 'z': -40.073}
+210 {'id': 85, 'role': 'guest', 'state': 'browse', 'body': 'guest_11', 'hat': 'wm34_A09', 'hair': 'guest_20', 'face': 'guest_12', 'job': '', 'carry': [], 'bag': '', 'x': 269.7545252949708, 'z': -36.32535572928605}
+오류 []
+맞는 사람 7 열림 64
+107 {'id': 27, 'role': 'guest', 'state': 'sit', 'body': 'guest_01', 'hat': '', 'hair': 'guest_17', 'face': 'guest_13', 'job': '', 'carry': ['A02_paper_small/hand'], 'bag': 'W34_G03', 'x': 295.84, 'z': -53.322}
+152 {'id': 29, 'role': 'guest', 'state': 'sit', 'body': 'guest_20', 'hat': '', 'hair': 'guest_07', 'face': 'guest_20', 'job': '', 'carry': ['A01_paper_large/hand'], 'bag': 'wm34_G01', 'x': 297.935, 'z': -54.272}
+185 {'id': 50, 'role': 'guest', 'state': 'applause', 'body': 'guest_17', 'hat': '', 'hair': 'guest_01', 'face': 'guest_17', 'job': '', 'carry': ['A03_grocery/hand', 'A01_paper_large/hand', 'A07_coffee/cup'], 'bag': 'W34_G13', 'x': 304.44, 'z': -49.522}
+205 {'id': 82, 'role': 'guest', 'state': 'sit', 'body': 'guest_19', 'hat': '', 'hair': 'guest_05', 'face': 'guest_01', 'job': '', 'carry': ['A11_shoulder/shoulder'], 'bag': 'W34_G11', 'x': 329.4, 'z': -40.073}
+221 {'id': 85, 'role': 'guest', 'state': 'browse', 'body': 'guest_11', 'hat': 'wm34_A09', 'hair': 'guest_20', 'face': 'guest_12', 'job': '', 'carry': [], 'bag': '', 'x': 269.7545252949708, 'z': -36.32535572928605}
+오류 []
+맞는 사람 0 열림 68
+오류 []
