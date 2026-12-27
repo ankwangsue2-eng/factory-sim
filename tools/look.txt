@@ -1,1 +1,2 @@
-python3 tools/cells_look.py out 7 7F
+python3 tools/yard_people_height.py 4F 5F 6F 7F 8F
+SHOT=0 BOX=33,40,58,58 python3 tools/court_dump.py out 6F 5F 4F
