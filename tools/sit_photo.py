@@ -7,6 +7,7 @@ A=[a for a in sys.argv[1:] if not a.startswith('--')];out=A[0];fl=A[1].split(','
 near=next((list(map(float,a[5:].split(','))) for a in sys.argv if a.startswith('--at=')),None);os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977')
 PICK=r'''([n,near])=>{const e=People6.live,s=e.sim,f=s.frames[e.key],C=f.src.chairs,live=window.Moments17?.current?.stage?.live,L=[...s.active].filter(a=>a.f===f&&a.sit4>.97&&a.chair>=0&&!a.wheel36&&!a.seat9).map(a=>{const c=C[a.chair],m=live?.get(a);return {id:a.id,x:a.rx,z:a.ry,a:a.ra,chair:a.chair,kind:c[6],h:+(a.seatH||0).toFixed(2),role:a.role,scene:m?m.c.rank+' '+m.c.clips.join():'' ,d:near?Math.hypot(a.rx-near[0],a.ry-near[1]):0}})
  L.sort((p,q)=>p.d-q.d||(q.scene?1:0)-(p.scene?1:0));const seen={},o=[];for(let r=0;r<9&&o.length<n;r++)for(const v of L){const k=near?'':v.kind+'/'+v.h;if(o.includes(v)||(seen[k]||0)>r&&!near||o.length>=n)continue;seen[k]=(seen[k]||0)+1;o.push(v)}return [L.length,o]}'''
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import same_page;same_page.check(port)
 with sync_playwright() as w:
   for F in fl:
     b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])

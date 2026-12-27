@@ -52,6 +52,7 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
 }'''
 VIEW="q=>{finishInertia();armed=false;view=-2;setPose(q);dirty=true}"
 tot=0;err=[]
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import same_page;same_page.check(port)
 with sync_playwright() as w:
   for F in fl:
     T=time.time();b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])

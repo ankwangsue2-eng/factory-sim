@@ -1321,6 +1321,8 @@ function director17(key,rows,data17){
           if(!seat&&!w&&(found.d>1.1||cos(found.yaw-a.ra)<.3))continue
          }
          const relative=abs(angle(found.yaw-a.ra))
+         // 서서 몸을 앞으로 내미는 장면은 앞 0.95 m 에 사람이 없을 때만(7층: 젖병 데우는 장면이 줄 앞사람 몸 위로 숙여 겹쳤음, 12/27)
+         if(!seat&&!c.mode.includes('P')&&!c.stage?.partner&&/^(whisper30|measure30|lift30|shelf30|glass30)$/.test(c.clips?.[0])&&list.some(b=>b!==a&&pairDist(a,b)<.9025&&cos(Math.atan2(b.rx-a.rx,b.ry-a.ry)-found.yaw)>.2))continue
          if(occupied17(a,c))continue
          if(c.style==='swing'&&(list.some(b=>a!==b&&pairDist(a,b)<1.44)||!swingExtent17(a)))continue
          if(c.style==='child'&&junior17(a))continue
