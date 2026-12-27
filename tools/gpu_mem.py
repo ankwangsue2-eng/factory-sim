@@ -27,5 +27,5 @@ with sync_playwright() as w:
   p.goto('http://127.0.0.1:'+os.environ.get('PT','8977')+'/'+os.environ.get('D','a26')+'/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(15000)
   for f in ['OUT']+sys.argv[1:]:
     if f!='OUT':p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(12000)
-    r=p.evaluate('()=>GPUM.sum()');print(f,json.dumps({k:v for k,v in r.items() if not k.startswith('top')}),'JS',p.evaluate('()=>Math.round(performance.memory.usedJSHeapSize/1e6)'));[print('   ',t,x) for t,k in (('버퍼','topbuf'),('그림','toptex'),('화면판','toprb')) for x in r[k]];sys.stdout.flush()
+    r=p.evaluate('()=>GPUM.sum()');print(f,"쪽 크기",p.evaluate("()=>[(innerHeight*devicePixelRatio/readPose()[5]).toFixed(1)+chr]".replace("chr","\" 점/m\"")),json.dumps({k:v for k,v in r.items() if not k.startswith('top')}),'JS',p.evaluate('()=>Math.round(performance.memory.usedJSHeapSize/1e6)'));[print('   ',t,x) for t,k in (('버퍼','topbuf'),('그림','toptex'),('화면판','toprb')) for x in r[k]];sys.stdout.flush()
   b.close()

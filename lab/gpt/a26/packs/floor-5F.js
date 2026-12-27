@@ -1561,7 +1561,7 @@ if(fam==='연'){
    uniforms:{oldPaper:{value:sheet},newPaper:{value:fresh},farPages:{value:rack},finishes:{value:tex},veneer:{value:new T.Vector4(...uvFor('M12'))},steelMap:{value:new T.Vector4(...uvFor('M24'))},alum:{value:new T.Vector4(...uvFor('M23'))}}});
   const buffer=new T.BufferGeometry();let str,raw,list,capV=0,capI=0;
   function room5(v,k){
-   if(v<=capV&&k<=capI)return;
+   if(v<=capV&&k<=capI&&(v*3>capV||capV<4e5))return;   // 세 배 넘게 남으면 줄여 다시 잡음(온 모양으로 한 번 그린 뒤 그래픽카드에 빈 자리가 계속 남던 것)
    if(capV)buffer.dispose();
    capV=Math.ceil(max(v*1.2,9000));capI=Math.ceil(max(k*1.2,15000));raw=new Float32Array(capV*8);list=new Uint32Array(capI);
    str=new T.InterleavedBuffer(raw,8).setUsage(T.DynamicDrawUsage);

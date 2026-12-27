@@ -1704,7 +1704,18 @@ function fit(T,show,rack,ringAt){
    try{
     const img=await decode(o.b.id)
     if(o.rank<=0){img.close?.();return}
-    const tex=new T.Texture(img)
+    // 화면에 1 m 가 ppm 점으로 보이는데 원본은 1 m 가 수백 점: 두 배 넘게 남으면 절반씩 줄여 올림(어차피 읽히는 밉이 같음, 그래픽카드 한 장 20 MB → 5·1 MB, 12/27)
+    let cut=1;const wide=span45(o)
+    while(cut<4&&img.width/(cut*2)/wide>(o.ppm||1e9)*2)cut*=2
+    o.cut=cut
+    let pic=img
+    if(cut>1){
+     let w=img.width,h=img.height
+     for(let k=1;k<cut;k*=2){const c=document.createElement('canvas');c.width=w=Math.ceil(w/2);c.height=h=Math.ceil(h/2);c.getContext('2d').drawImage(pic,0,0,w,h);if(pic!==img)pic.width=pic.height=1;pic=c}
+     img.close?.()
+    }
+    const tex=new T.Texture(pic)
+    if(pic!==img&&img.tagName!=='IMG')tex.flipY=false
     tex.name='W26 · original '+o.b.id;tex.encoding=o.atlas.encoding;tex.anisotropy=2
     if(typeof R!=='undefined'&&!R.capabilities.isWebGL2){tex.minFilter=T.LinearFilter;tex.generateMipmaps=false}
     tex.needsUpdate=true;o.print=tex;o.U[o.key].value=tex;o.U.printUV.value.copy(o.rectUV)
@@ -1718,8 +1729,11 @@ function fit(T,show,rack,ringAt){
     delay=setTimeout(loadOne,65);stats.pending=true
    }
   }
+  function span45(o){return 2*Math.min(o.b.w*.46,2.38)} // 그림이 걸린 폭(m)
   function trackPrint(o,ppm,top){
    if(!o.key||ppm<(o.print?72:92))return
+   o.ppm=ppm
+   if(o.cut>1&&o.print&&o.print.image.width/span45(o)<ppm*1.4){release(o);o.last=-1} // 다가가서 모자라면 더 큰 것으로 다시
    viewM.multiplyMatrices(vp,o.mesh.matrixWorld)
    const x=campaigns[o.b.id][2],w=Math.min(o.b.w*.46,2.38),h=top>4?4.414:Math.min(1.82,top-.53)
    if(h<.29)return
