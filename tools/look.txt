@@ -1,2 +1,2 @@
-Q='?people=1' python3 tools/pixel_who.py '{"2F":[[291.76,1.8,5.16],[290.3,1.8,5.16]]}'; mv out/2F_전.jpg out/2F_사람켬.jpg; python3 tools/pixel_who.py '{"2F":[[291.76,1.8,5.16]]}'; X="a=>a.look34&&['윗옷','아래'].some(k=>a.look34[k]&&ANS_WARDROBE.skinny27(a.look34.얼굴,a.look34[k].색,k==='윗옷'))"; for f in B1 4F; do NAME=뒤 python3 tools/look_at.py $f "a=>a.look34?.윗옷?.전27!=null" 5; Q='&skin27=0' NAME=앞 python3 tools/look_at.py $f "$X" 5; done
-A='&fit46=0' B='&fit46=1' python3 tools/zoom_film.py out 7F
+python3 tools/cells_look.py out 7,12,291.76:5:14 2F; python3 tools/cells_look.py out 7,8,13 3F; python3 tools/staff_cars_look.py out
+A='&fit46=0' B='&fit46=1' python3 tools/zoom_film.py out 1F OUT

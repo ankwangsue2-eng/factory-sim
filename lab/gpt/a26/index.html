@@ -4384,7 +4384,7 @@ window.ANS_CLOSE195=(()=>{
    const {floors,art,glass,side}=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,buf.byteLength-n,n)))
    let o=i+F*3*(V<65536?2:4)+3&~3
    if(side){ // 방향 표(45도 8칸): 지금 보는 쪽에서 한 번도 안 보인 세모는 안 그림. 칸이 바뀔 때만 번호를 다시 담음
-    const see=new Uint8Array(buf,o,F),all=cut.idx,part=new Uint32Array(all.length);let now=-1;o=o+F+3&~3
+    const see=new Uint8Array(buf,o,F),all=mesh.userData.all27=cut.idx,part=new Uint32Array(all.length);let now=-1;o=o+F+3&~3
     g.setIndex(new T.BufferAttribute(part,1))
     mesh.userData.side=()=>{
      const q=(Math.round(angle/(Math.PI/4))%8+8)%8;if(q===now)return
@@ -4522,6 +4522,35 @@ window.ANS_CLOSE195=(()=>{
   p2.set(pos);p2.set(P,pos.length);c2.set(col);c2.set(C,col.length)
   return {pos:p2,col:c2,idx:new Uint32Array(keep)}
  }
+ // 2·3층을 볼 때 1층은 두 벌이었음: 뚫린 곳으로 내려다보는 진짜 로비(floor-1F.js Lobby26)와 정문 유리 뒤 안 모형. 같은 자리·같은 깊이라 서로 뚫고 나와
+ // 영화관 포스터 줄이 흐릿한 검은 얼룩 판으로 보였음(장부 35) → 로비가 있는 네모만 안 모형에서 오려 냄. 네모 밖(정문 방풍실·양옆)은 그대로. 검사 tools/lobby_twice_check.cjs
+ /*@apart27*/
+ function apart27(pos,list,idx,rects){ // list = 꼭짓점마다 딸린 값 [배열, 개수]. 네모(도면 x·y, y = -z) 안에 든 부분을 잘라 버림
+  const W=3+list.reduce((n,[,k])=>n+k,0),at=k=>{const v=[pos[k*3],pos[k*3+1],pos[k*3+2]];for(const [a,n]of list)for(let j=0;j<n;j++)v.push(a[k*n+j]);return v},out=[]
+  const split=(P,f)=>{const a=[],b=[];for(let i=0;i<P.length;i++){const u=P[i],v=P[(i+1)%P.length],A=f(u),B=f(v);(A<0?a:b).push(u);if((A<0)!==(B<0)&&A!==B){const m=u.map((q,k)=>q+(v[k]-q)*A/(A-B));a.push(m);b.push(m)}}return [a,b]}
+  for(let i=0;i<idx.length;i+=3){
+   let polys=[[at(idx[i]),at(idx[i+1]),at(idx[i+2])]]
+   for(const [x,y,X,Y]of rects){const next=[];for(let P of polys){for(const f of [p=>p[0]-x,p=>X-p[0],p=>-p[2]-y,p=>Y+p[2]]){const [o,n]=split(P,f);if(o.length>2)next.push(o);P=n;if(P.length<3)break}}polys=next}
+   for(const P of polys)for(let k=1;k+1<P.length;k++)out.push(P[0],P[k],P[k+1])
+  }
+  let o=3;return {pos:Float32Array.from({length:out.length*3},(_,i)=>out[i/3|0][i%3]),list:list.map(([a,n])=>{const from=o;o+=n;return a.constructor.from({length:out.length*n},(_,i)=>out[i/n|0][from+i%n])}),W}
+ }
+ /*@apart27 끝*/
+ function lobbyOnce(L,on){
+  const R=window.Lobby26?.rects;if(!R)on=false
+  L.grp.traverse(o=>{
+   const g=o.geometry;if(!o.isMesh||o.isInstancedMesh||!g?.attributes.position)return
+   if(on){
+    if(o.userData.part27===g)return
+    if(o.userData.whole27!==g){o.userData.part27?.dispose()
+     const names=Object.keys(g.attributes).filter(k=>k!=='position'),ix=o.userData.all27||g.index?.array||Array.from({length:g.attributes.position.count},(_,i)=>i)
+     const q=apart27(g.attributes.position.array,names.map(k=>[g.attributes[k].array,g.attributes[k].itemSize]),ix,R.map(([x,y,X,Y])=>[x-.03,y-.03,X+.03,Y+.03])),n=new T.BufferGeometry()
+     n.setAttribute('position',new T.BufferAttribute(q.pos,3));names.forEach((k,i)=>n.setAttribute(k,new T.BufferAttribute(q.list[i],g.attributes[k].itemSize,g.attributes[k].normalized)));n.computeBoundingSphere()
+     o.userData.whole27=g;o.userData.part27=n}
+    o.geometry=o.userData.part27
+   }else if(o.userData.part27===g)o.geometry=o.userData.whole27
+  })
+ }
  // 가까운 층 = 전부 든 모형. 받은 뒤에는 어느 배율에서도 그대로, 멀리용은 숨김.
  function nearModel(L){
   if(window.ANS_HIGH35||L.near||!L.real||L.real==='loading')return
@@ -4575,7 +4604,7 @@ window.ANS_CLOSE195=(()=>{
    if(below&&!visible){L.grp.visible=false;continue}
    if(!(L.lobby||L.court||L.staff))L.grp.visible=!below||inView(h)
    if(visible&&!L.real)realStrip(L)
-   if(L.lobby){lobbySync(L);continue}
+   if(L.lobby){lobbySync(L);if(L.grp.visible)lobbyOnce(L,!!below&&/^[23]F$/.test(activeKey));continue}
    if(L.court){ // 중정 안쪽이 보이는 각도에서만(북쪽에서 볼 때는 높은 지붕이 가림)
     const near=L.near&&typeof L.near==='object',c=Math.cos(angle)
     L.grp.visible=inView(h)&&(!!below||pitch>(c>.5?-1:c>-.5?.15:.4))
