@@ -10,7 +10,7 @@ JS=r'''()=>{const T=THREE,D=new Map,own=R.renderBufferDirect,cut=[];R.renderBuff
   const X=(v[0].x+v[1].x+v[2].x)/3-260,Y=18-(v[0].z+v[1].z+v[2].z)/3,H=(v[0].y+v[1].y+v[2].y)/3;if(X<22||X>58||Y<-4||Y>58||H<35.7)continue;if(Math.abs(a.y-b.y)<.4||Math.abs(a.x-b.x)<.5)continue;
   const area=v[1].clone().sub(v[0]).cross(v[2].clone().sub(v[0])).length()/2;if(area<.05)continue;let q=o,N='';while(q&&!N){N=q.name;q=q.parent}(out[N||'이름 없음']??=[]).push([+l.toFixed(1),a.toArray().map(x=>+x.toFixed(1)),b.toArray().map(x=>+x.toFixed(1))])}}}
  return out}'''
-OK=('R19.8 · sloping','cw','rim','out','inn','lin','vc','box','wood')
+OK=('테라조 선반', 'R19.8 · sloping','cw','rim','out','inn','lin','vc','box','wood')
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for f in sys.argv[2:]:
