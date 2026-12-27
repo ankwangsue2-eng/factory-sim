@@ -1,1 +1,2 @@
-python3 tools/cells_look.py out 287:-34.5:9,308.8:-28.2:8,308.8:-28.2:16,300:-58.4:10 8F 9F; python3 tools/cells_look.py out 308.8:-28.2:8,313:-34.5:9 10F 11F
+SPOTS='282.2,-11,퇴식_서;317.8,-11,퇴식_동;281.4,4.8,물대_서' python3 tools/near_look.py out 16 B1
+python3 tools/cells_look.py out 282.2:-11:4,317.8:-11:4,282.2:-11:8 B1
