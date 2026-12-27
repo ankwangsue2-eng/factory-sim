@@ -1,1 +1,2 @@
-python3 tools/cells_look.py out 7 7F
+python3 tools/cells_look.py out 2,3,4 7F; python3 tools/hole_check.py out 12F 9F 1F
+python3 tools/dark_day.py out 1F 13F B1

@@ -441,7 +441,7 @@ function makeView(T,K,world,level,batch=null,ground=0){
  const sun=new T.DirectionalLight(0xffefdc,.72);sun.position.set(-2,5,3);scene.add(sun)
  const own=!batch
  if(own){
-  K.setup(true,0)
+  K.setup(true,ground) // 12/27: 전에는 0 을 넣고 사람 높이를 통째로 lift6 에 실었음 → 그 층 매장 사람 엔진이 같이 쓰는 값을 층 바닥으로 바꾸면 마당 사람이 그만큼 뜨고, 거꾸로 이쪽이 늦으면 매장 사람이 0 으로 가라앉음. 이제 층 바닥 그대로 넣어 누가 먼저든 같은 값
   batch=K.staffBatch(T,{only:models,max:80,guestTint:false,budget:100000,tex:512,near:id=>new Promise((ok,no)=>{
    const e=document.createElement('script'),url='people-near-'+id+'.js'
    e.src='packs/'+url+'?'+(G.PACKV?.[url]||'');e.onload=()=>{e.remove();ok()};e.onerror=()=>{e.remove();no(Error(url))};document.head.append(e)
@@ -468,6 +468,8 @@ function makeView(T,K,world,level,batch=null,ground=0){
      a.body6=p.body6;a.wear6=p.wear6||null;a.stature=p.stature||1;a.build=p.build||1
     }
    }
+   // ground6: 사람 엔진이 같이 쓰는 바닥 값(GROUND6)을 누가 바꾸든 이 사람은 ground + lift6 = o.h 에 그려짐(장부 20). direct 는 stage362 도 다른 뜻(층 바닥 기준 높이)으로 쓰므로 여기서만 붙임
+   a.ground6=ground
    draw.push(direct(a,o,t,ground,px))
   }
   function finish(n,l){
@@ -825,7 +827,7 @@ function install(){
     if(b>=0){a.x=a.px=a.rx=n.X[b];a.y=a.py=a.ry=n.Y[b];a.field=null;n.insert(a)}
    }}
   const live=G.People6?.live,batch=live?.batch?.models?live.batch:null
-  view=makeView(T,K,w,i,batch,batch?G.PEOPLE_FLOOR[key].ground:0)
+  view=makeView(T,K,w,i,batch,G.PEOPLE_FLOOR?.[key]?.ground||0)
   unDoor=G.AutoDoor26?.people?.(()=>items);tick(0)
  }
  L.outside=function(...args){leave();return old.outside?.apply(L,args)}
