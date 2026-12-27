@@ -1,0 +1,4 @@
+ReferenceError: drop42 is not defined
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/43529 | 가장 오래 막힘 6.0s · 다시 정함 {"meet":3,"stroll":3,"browse":2,"gate":2}
+합격 (B2) · lab/people/floors/B2.json 16 KB
+lab
