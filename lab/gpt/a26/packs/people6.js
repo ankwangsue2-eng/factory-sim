@@ -6323,6 +6323,8 @@ function chairView9(T,root,f,seats,{ground=0,scene,redraw=()=>{},skip=null}={}){
  for(const j of ids){const c=C[j];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const k=(floor(c[0])+a)*4096+floor(c[1])+b;let L=grid.get(k);if(!L)grid.set(k,L=[]);L.push(j)}}
  const box=C.map(c=>[c[0],c[1],cos(c[2]),sin(c[2]),(c[4]??.43)/2+.035,(c[5]??.44)/2+.045,(c[7]??.85)+.12])
  const of=(x,y,z)=>{const L=grid.get(floor(x)*4096+floor(z));if(!L||y<-.01||y>1.25)return -1;for(const j of L){const b=box[j],p=x-b[0],q=z-b[1],u=b[2]*p-b[3]*q,w=b[3]*p+b[2]*q;if(abs(u)<b[4]&&abs(w)<b[5]&&y<b[6]&&!(w>.02&&y>.70&&b[6]<1.1))return j}return -1}
+ // 벌어진 다리 끝까지 드는 넉넉한 네모(가장 가까운 의자). 이어진 조각이 통째로 이 안에 있고 가운데가 of 안일 때만 의자로 봄 → 식탁 받침은 안 딸려 옴
+ const wide=(x,y,z)=>{if(y<-.02||y>1.3)return -1;const L=grid.get(floor(x)*4096+floor(z));if(!L)return -1;let e=.15,r=-1;for(const j of L){const b=box[j],p=x-b[0],q=z-b[1],k=max(abs(b[2]*p-b[3]*q)-b[4]+.035,abs(b[3]*p+b[2]*q)-b[5]+.045);if(k<e&&y<b[6]){e=k;r=j}}return r}
  const E=new Map(),tops=new Map(),was=new Map();let next=0,changed=false
  const shown=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true}
  // 한 그림 덩어리에서 의자에 드는 점을 한 번만 찾음
@@ -6330,12 +6332,16 @@ function chairView9(T,root,f,seats,{ground=0,scene,redraw=()=>{},skip=null}={}){
   if(o.isInstancedMesh){q.inst=true;q.kept=new Map();g.boundingBox||g.computeBoundingBox();return q}
   if(o.isSkinnedMesh||abs(e[1])+abs(e[4])+abs(e[6])+abs(e[9])>1e-4)return q
   const n=p.count,own=new Int16Array(n).fill(-1);let any=false
-  for(let i=0;i<n;i++){v.fromBufferAttribute(p,i).applyMatrix4(W);if(v.y-ground<.016)continue;const j=of(v.x,v.y-ground,v.z);if(j>=0){own[i]=j;any=true}}
-  if(any){q.own=own;q.at=[e[12],e[14]];q.wait=new Set(ids.filter(j=>own.includes(j)))}return q}
+  for(let i=0;i<n;i++){v.fromBufferAttribute(p,i).applyMatrix4(W);const j=wide(v.x,v.y-ground,v.z);if(j>=0){own[i]=j;any=true}}
+  if(any){q.own=own;q.at=[e[12],e[14]];q.sy=e[5];q.ty=e[13];q.wait=new Set(ids.filter(j=>own.includes(j)))}return q}
  // 번호 목록에 담긴 의자를 거둠. 거둔 의자의 점은 원래 그림에서 한 점으로 모아 안 보이게 함
- function harvest(q){const {o,p,own}=q,g=o.geometry,I=g.index,m=I?I.count:p.count,D=g.drawRange,end=min(m,D.start+(D.count===Infinity?m:D.count)),groups=Array.isArray(o.material)?g.groups:[{start:0,count:m,materialIndex:-1}],got=new Map()
-  for(const G of groups)for(let k=max(G.start,D.start),K=min(end,G.start+G.count);k+2<K;k+=3){const a=I?I.array[k]:k,j=own[a];if(j<0||q.tris.has(j))continue;const b=I?I.array[k+1]:k+1,c=I?I.array[k+2]:k+2;if(own[b]!==j||own[c]!==j||a===b&&b===c)continue
-   let L=got.get(j);if(!L)got.set(j,L=new Map());let P=L.get(G.materialIndex);if(!P)L.set(G.materialIndex,P=[]);P.push(a,b,c)}
+ function harvest(q){const {o,p,own}=q,g=o.geometry,I=g.index,m=I?I.count:p.count,D=g.drawRange,end=min(m,D.start+(D.count===Infinity?m:D.count)),groups=Array.isArray(o.material)?g.groups:[{start:0,count:m,materialIndex:-1}],got=new Map(),cand=[]
+  for(const G of groups)for(let k=max(G.start,D.start),K=min(end,G.start+G.count);k+2<K;k+=3){const a=I?I.array[k]:k;if(own[a]<0&&own[I?I.array[k+1]:k+1]<0&&own[I?I.array[k+2]:k+2]<0)continue;const b=I?I.array[k+1]:k+1,c=I?I.array[k+2]:k+2;if(a===b&&b===c)continue;cand.push(a,b,c,G.materialIndex)}
+  const key=new Map(),up=[],bad=[],B6=[],id=i=>{const k=round(p.getX(i)*5e3)+','+round(p.getY(i)*5e3)+','+round(p.getZ(i)*5e3);let n=key.get(k);if(n===undefined){key.set(k,n=up.length);up.push(n);const x=p.getX(i)+q.at[0],y=p.getY(i)*q.sy+q.ty-ground,z=p.getZ(i)+q.at[1];bad.push(own[i]);B6.push([x,y,z,x,y,z])}return n},root9=n=>{while(up[n]!==n)n=up[n]=up[up[n]];return n}
+  const join=(a,b)=>{a=root9(a);b=root9(b);if(a===b)return;up[b]=a;if(bad[a]!==bad[b])bad[a]=-1;const A=B6[a],C=B6[b];for(let t=0;t<3;t++){A[t]=min(A[t],C[t]);A[t+3]=max(A[t+3],C[t+3])}}
+  for(let i=0;i<cand.length;i+=4){const a=id(cand[i]);join(a,id(cand[i+1]));join(a,id(cand[i+2]))}
+  const fine=new Map();for(let i=0;i<cand.length;i+=4){const n=root9(id(cand[i]));let j=fine.get(n);if(j===undefined){const b=B6[n];j=bad[n];if(j>=0&&(b[4]<.016||of((b[0]+b[3])/2,min(.69,(b[1]+b[4])/2),(b[2]+b[5])/2)!==j))j=-1;fine.set(n,j)}if(j<0||q.tris.has(j))continue
+   let L=got.get(j);if(!L)got.set(j,L=new Map());let P=L.get(cand[i+3]);if(!P)L.set(cand[i+3],P=[]);P.push(cand[i],cand[i+1],cand[i+2])}
   if(!got.size)return false
   q.src??={P:p.clone?new Float32Array(p.count*3):null};const S=q.src.P,done=new Set()
   for(const [j,L] of got){q.tris.set(j,L);q.wait.delete(j);for(const P of L.values())for(const i of P)if(!done.has(i)){done.add(i);S[i*3]=p.getX(i);S[i*3+1]=p.getY(i);S[i*3+2]=p.getZ(i)}}
@@ -6355,7 +6361,7 @@ function chairView9(T,root,f,seats,{ground=0,scene,redraw=()=>{},skip=null}={}){
   stats.chairs=max(stats.chairs,q.tris.size);was.clear();changed=true}
  // 낱개 목록: 목록이 새로 담길 때마다 의자에 드는 낱개를 안 보이게 하고, 처음 본 것은 거둠
  function pick(q){const {o,g}=q,B=g.boundingBox,W=o.matrixWorld;let hit=false,fresh=false;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);const e=M.elements;if(!e[0]&&!e[5]&&!e[10]&&!e[1]&&!e[2])continue;M.premultiply(W);const cx=e[12],cy=e[13]-ground,cz=e[14];if(cy<-.3||cy>1.4||!grid.has(floor(cx)*4096+floor(cz)))continue
-    let j=-2;for(let k=0;k<8&&j!==-1;k++){v.set(k&1?B.max.x:B.min.x,k&2?B.max.y:B.min.y,k&4?B.max.z:B.min.z).applyMatrix4(M);const n=of(v.x,v.y-ground,v.z);j=j===-2||j===n?n:-1}if(j<0||v.set(0,B.max.y,0).applyMatrix4(M).y-ground<.016)continue
+    let j=-2;for(let k=0;k<8&&j!==-1;k++){v.set(k&1?B.max.x:B.min.x,k&2?B.max.y:B.min.y,k&4?B.max.z:B.min.z).applyMatrix4(M);const n=wide(v.x,v.y-ground,v.z);j=j===-2||j===n?n:-1}if(j<0||of(e[12],min(.69,max(0,cy)),e[14])!==j||v.set(0,B.max.y,0).applyMatrix4(M).y-ground<.016)continue
     const key=j+':'+[e[12],e[13],e[14],e[0],e[5],e[10]].map(x=>round(x*2e3)).join();if(!q.kept.has(key)){const a={};for(const [n,A] of Object.entries(g.attributes))if(A.isInstancedBufferAttribute)a[n]=Array.from({length:A.itemSize},(_,t)=>A.array[i*A.itemSize+t]);const c=o.instanceColor?[0,1,2].map(t=>o.instanceColor.array[i*3+t]):null;q.kept.set(key,{i,j,m:M.clone(),a,c});fresh=true}
     o.instanceMatrix.array.fill(0,i*16,i*16+15);hit=true}
   if(hit){const r=o.instanceMatrix.updateRange;if(r)r.count=-1;o.instanceMatrix.needsUpdate=true}
