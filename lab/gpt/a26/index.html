@@ -1935,7 +1935,7 @@ const copy=fullPlane(blit,{dep:shared.dep,col:{value:null},light:shared.light},`
   if(pixel.a>0.&&pixel.a<1.)pixel=vec4(min(vec3(1.),pixel.rgb+(1.-pixel.a)*sky21()),1.);
   gl_FragColor=pixel;gl_FragDepth=texture2D(dep,v).x;
  }`)
-let rt,output,dirty=true;window.ANS_REDRAW41=()=>{dirty=true};let ans41_
+let rt,output,dirty=true;window.ANS_REDRAW41=()=>{dirty=true}
 // Keep the canvas and all animated geometry at native DPR (up to 2 on mobile).
 // Only consecutive frames that really updated the camera count as pressure.
 const clarity={
