@@ -1,0 +1,2 @@
+void_11F {'raw': 220506, 'n': 19364, 'dup': 10, 'meshes': 41, 'bad': []}
+['cell_0.bin', 'cell_10.bin', 'cell_11.bin', 'cell_12.bin', 'cell_14.bin', 'cell_17.bin', 'cell_25.bin', 'cell_26.bin', 'cell_27.bin', 'cell_28.bin', 'cell_29.bin', 'cell_30.bin'] 106815 KB
