@@ -1,2 +1,1 @@
-AB=1 CPU=4 python3 tools/frame_prof.py out 7F 1F
-AB=1 CPU=4 python3 tools/frame_prof.py out B1 외부 14F
+python3 tools/dirty_who.py 1F 7F 14F 5F
