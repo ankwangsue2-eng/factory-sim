@@ -276,7 +276,14 @@ const COURT26=(()=>{
  }
  // 옛 옆벽(x 20·60)에 붙던 것을 휜 벽으로: x를 벽이 들어온 만큼 옮김
  const wallX=(x,y)=>y>62||y<4?x:x<40?x+max(0,cross(1,y,false)-20):x-max(0,60-cross(1,y,true))
- return window.COURT26={trim,trimIds,wallX,poly,path,line,NICHE,cross,yard,fit,port,clip,inner,find:B.find,at:B.at,old:A,arcs}
+ // ── 12/27 광수 "중정 라인 12시 방향에서 꺾이는 부분 … 의자나 이런 게 겹치는 게 다 있어": 옛 곧은 북쪽 선(y 62·깎은 모서리)에 맞춰 놓던 마당·카페·데크 물건을 휜 선에 맞춰 놓는 공용 함수.
+ // 선 자체가 좌우로 2 cm쯤 다르므로(밖의 벽선 그대로) 물건 x 는 거울로 주고, y 는 저마다 제 쪽 선에서 잼.
+ // edge(x, 들임): 북쪽(12시) 선에서 안으로 '들임'만큼 들어온 y.  north(x0, x1, 들임): 그 사이 선을 따라가는 점들(x 커지는 차례).
+ // clear(x, y, 반지름, 틈, 쪽): 물건이 선에서 '틈' 넘게 떨어지게 옮긴 자리. 쪽 −1 = 중정 안(마당·데크·카페), +1 = 복도. 이미 떨어져 있으면 그대로.
+ function edge(x,inset=0){let hi=cross(0,x,true),lo=hi-inset-1.5;if(!inset)return hi;for(let i=0;i<40;i++){const m=(lo+hi)/2;if(B.find(x,m)[1]<=-inset)lo=m;else hi=m}return lo}
+ function north(x0,x1,inset=0){const xs=[x0,...poly.filter(q=>q[1]>55&&q[0]>x0+.05&&q[0]<x1-.05).map(q=>q[0]).sort((a,b)=>a-b),x1];return xs.map(x=>[x,edge(x,inset)])}
+ function clear(x,y,r=0,gap=.05,side=-1){const [k,d]=B.find(x,y),need=r+gap;if(side*d>=need)return [x,y];const p=B.at(k,side*need);return [p[0],p[1]]}
+ return window.COURT26={trim,trimIds,wallX,poly,path,line,NICHE,cross,yard,fit,port,clip,inner,edge,north,clear,find:B.find,at:B.at,old:A,arcs}
 })()
 function buildRoofYard(scene,opts){
  const {C,exterior=false,floor=4}=opts
@@ -6611,7 +6618,8 @@ function terrace195A(C){
  const duskMat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
  const nightMat=duskMat.clone()
  const capH=34.81-datum-finish
- const deck=[[22.5,52],[57.5,52],[57.5,61+7/12],[55,62],[25,62],[22.5,61+7/12]]
+ // 12/27: 북쪽 끝은 옛 깎은 모서리(61.58 → 62)가 아니라 중정 통유리가 서는 휜 선(안쪽 4 cm). 아치(x 32.5~47.5)만 y 62 까지 나가 북쪽 라운지와 만남
+ const deck=[[22.5,52],[57.5,52],...COURT26.north(47.5,57.5,.04).reverse(),[47.5,62],[32.5,62],...COURT26.north(22.5,32.5,.04).reverse()]
  const caps=[[29.55,33.95,52,56.9],[46.05,50.45,52,56.9]]
  // 4~7층 테라스 카페의 서·동 코어 지붕 = 하늘 마당에서 걸어 나가는 쉼터(광수 12/27 02:31). [서, 동, 남, 북]
  const roofs=[[29.55,33.95,40,52],[46.05,50.45,40,52]]
@@ -6670,9 +6678,8 @@ function terrace195A(C){
   }
   for(let j=0;j<deck.length;j++){
    const p=deck[j],q=deck[(j+1)%deck.length]
-   if(j!==3)quad([[...p,0],[...q,0],[...q,-.24],[...p,-.24]],'stone')
+   if(!(p[1]===62&&q[1]===62))quad([[...p,0],[...q,0],[...q,-.24],[...p,-.24]],'stone')
   }
-  for(const x of [28.75,51.25])box(x,61.99,-.24,7.5,.02,.236,'stone')
   for(const x of [32.65,47.35])box(x,71.2,.001,.30,12.46,.002,'rim')
   // The bronze threshold and aisle inlay use the slab's own pixels.
   for(const [a,b,y,v] of caps)box((a+b)/2,(y+v)/2,capH-.19,b-a,v-y,.19,'stone')
@@ -6705,7 +6712,7 @@ function terrace195A(C){
   rails.push([u(17.44),52.065,u(13.8),52.065,0],[u(13.8),52.065,u(10.39),52.065,capH])
   rails.push([u(10.39),52.065,u(10.39),40.06,capH],[u(10.39),40.06,u(6.11),40.06,capH],[u(6.11),40.06,u(6.11),52.065,capH])
   const x=40+17.44*s,t=40+15*s
-  rails.push([x,52.065,x,61.533,0],[x,61.533,t,61.94,0],[t,61.94,40+7.5*s,61.94,0])
+  rails.push([x,52.065,x,COURT26.edge(x,.07),0]) // 북쪽은 중정 통유리가 막음: 옛 난간(61.53 → 61.94)은 유리 밖 실내로 1.2 m 나가 있었음(12/27)
  }
  const halfGap=.217,step=(PI-2*halfGap)/28
  const stairs=Array.from({length:28},(_,i)=>{const a=PI*.5-step*i-(i>=14?2*halfGap:0);return [a,a-step,(i-27)*.15]})
@@ -6903,8 +6910,9 @@ function terrace195A(C){
   buddy.push([40+s*13.3,52.44],[40+s*13.3,53.58])
  }
  const bistro=[[26,59.6],[29.5,59.6],[50.5,59.6],[54,59.6]]
- const fire=[[32.75,66],[47.25,66],[22.75,57.5],[57.25,57.5]]
- const lanterns=[[34.34,61.68,0],[45.66,61.68,0],[23.25,58.9,0],[56.75,58.9,0]].concat([[30.4,44.3],[33.1,44.3],[30.4,47.1],[33.1,47.1]].map(p=>[...p,capH]))
+ // 12/27: 물 마시는 곳·분리수거함이 휜 유리를 1.2 m 뚫고 나가 있어 남쪽으로 1.3 m, 그 자리의 소화기함은 0.85 m 남쪽으로(양쪽 같이)
+ const fire=[[32.75,66],[47.25,66],[22.75,56.65],[57.25,56.65]]
+ const lanterns=[[34.34,61.68,0],[45.66,61.68,0],[23.25,58.6,0],[56.75,58.6,0]].concat([[30.4,44.3],[33.1,44.3],[30.4,47.1],[33.1,47.1]].map(p=>[...p,capH]))
  const benches=[[36.8,58.21],[43.2,58.21]] // 무대 계단과 사이 1.65 m: 쉼터 두 곳으로 가는 하나뿐인 길이라 0.65 m 북쪽으로(12/27)
  const boards=[[34.6,61.3],[45.4,61.3]]
  // [x, y, 바닥, 줄 방향, 줄 반 길이]
@@ -6919,10 +6927,10 @@ function terrace195A(C){
  }
  const joins=[[32.5,62,1],[47.5,62,-1]]
  const calls=fire.slice(2),exits=[[32.5,61.8],[47.5,61.8]]
- const emergency=[24,32,40,48,56].map(x=>[x,61.6]).concat([[40,52.6]],[31.75,48.25].flatMap(x=>[41.95,46,50.9].map(y=>[x,y])))
+ const emergency=[24,32,40,48,56].map(x=>[x,x===40?61.6:Math.min(61.6,COURT26.edge(x,.35))]).concat([[40,52.6]],[31.75,48.25].flatMap(x=>[41.95,46,50.9].map(y=>[x,y])))
  const hydrants=[[barL+.6,55.5],[barR-.6,55.5]]
  const raised=points=>points.map(([x,y])=>[x,y,capH])
- Object.assign(data,{terrace:[22.5,57.5,52,62],deck,caps,pads,slopes,roofs,capH,ramps,duo,nook,shrubs,bins,ext,armE,armW,rails,boards,calls,exits,emergency,hydrants,stair:{center:[40,69.65],shaft:4.25,radii:[2.89,4.21],steps:28,rise:.15,landing:32.6,start:[40,73.9],end:[40,65.4]},front,rear,sides,wheel,buddy,bistro,benches,fire,lanterns,lights,joins,water:[57.12,60.86],aisle:[38.8,41.2],screens:52,wheelchairs:4,doorways:[[32.5,63.7,3.4],[47.5,63.7,3.4]]})
+ Object.assign(data,{terrace:[22.5,57.5,52,62],deck,caps,pads,slopes,roofs,capH,ramps,duo,nook,shrubs,bins,ext,armE,armW,rails,boards,calls,exits,emergency,hydrants,stair:{center:[40,69.65],shaft:4.25,radii:[2.89,4.21],steps:28,rise:.15,landing:32.6,start:[40,73.9],end:[40,65.4]},front,rear,sides,wheel,buddy,bistro,benches,fire,lanterns,lights,joins,water:[57.12,59.55],aisle:[38.8,41.2],screens:52,wheelchairs:4,doorways:[[32.5,63.7,3.4],[47.5,63.7,3.4]]})
  const furniture=()=>{
   const lounge=({near,box,rod,quad})=>{
    box(0,.004,.16,.702,.812,.103,'frame')
@@ -7092,10 +7100,10 @@ function terrace195A(C){
     rod(x-.115,y+j,1.392,x-.115,y+j,1.315,.016,'trim')
     pot(x-.085,y+j,1.05,.121,.016,'frame',9)
    }
-   box(x,59.54,0,.424,1.20,.95,'frame')
+   box(x,y-1.2,0,.424,1.20,.95,'frame')
    for(let j of [-.4,0,.4]){
-    pot(x,59.54+j,.95,.141,.016,'trim',10);pot(x,59.54+j,.966,.116,.002,'#211D17',10)
-    box(x-.213,59.54+j,.61,.012,.084,.08,'rug')
+    pot(x,y-1.2+j,.95,.141,.016,'trim',10);pot(x,y-1.2+j,.966,.116,.002,'#211D17',10)
+    box(x-.213,y-1.2+j,.61,.012,.084,.08,'rug')
    }
    for(let X of [33.88,46.12]){
     pot(X,76.94,0,.249,.14,'frame')
@@ -7202,7 +7210,7 @@ const outdoorLight={value:0}
    'float duo27='+least('plan195',duo)+',lan27='+least('plan195',lanterns.slice(4))+',sofa27='+least('plan195',nook)+';',
    'float entry195=min(distance(plan195,vec2(34.34,61.68)),distance(plan195,vec2(45.66,61.68)));',
    'float b195='+least('plan195',lights)+';',
-   'float flower195=min(distance(plan195,vec2(23.25,58.9)),distance(plan195,vec2(56.75,58.9)));',
+   'float flower195=min(distance(plan195,vec2(23.25,58.6)),distance(plan195,vec2(56.75,58.6)));',
    'vec2 parasol195=vec2(abs(x195-40.),y195-59.6);float lamp195=min(length(parasol195-vec2(14.,0.)),length(parasol195-vec2(10.5,0.)));',
    'float w195=length(plan195-vec2(40.,69.65));',
    'float dark195=min(abs(x195-32.5),abs(x195-47.5));',
@@ -7367,7 +7375,7 @@ const outdoorLight={value:0}
  // Survey data for walking. Positions are in plan metres, use the same cut as the visible landing.
  function walk(x,y){
   const upper=x>=32.5&&x<=47.5&&y>=62&&y<=facade(x)
-  const roof=x>=22.5&&x<=57.5&&y>=52&&y<=62-Math.max(0,Math.abs(40-x)-15)/6
+  const roof=x>=22.5&&x<=57.5&&y>=52&&y<=(x<32.5||x>47.5?COURT26.edge(x,.3):62)
   const yard=roofs.some(([a,b,s,n])=>x>=a&&x<=b&&y>=s&&y<=n)
   if(!upper&&!roof&&!yard)return false
   if(upper&&Math.hypot(x-40,y-69.65)<4.25)return false
@@ -7375,7 +7383,7 @@ const outdoorLight={value:0}
   if(joins.some(([u,v,s])=>y<62&&s*(x-u)>=0&&Math.hypot(u-x,v-y)<1.5))return false
   if(yard&&(rails.some(([a,b,c,d])=>x>=Math.min(a,c)-.05&&x<=Math.max(a,c)+.05&&y>=Math.min(b,d)-.05&&y<=Math.max(b,d)+.05)||[[bedLong,.45,1.6],[bedWide,1.6,.45],[duo,.8,2.18],[nook,2,2],[shrubs,.56,.56],[armE.concat(armW),.81,.70],[bins,.6,.4],[ext,.4,.4]].some(([p,w,d])=>p.some(([u,v])=>Math.abs(u-x)<=w/2&&Math.abs(v-y)<=d/2))))return false
   const check=(p,w,d)=>p.some(([u,v])=>Math.abs(u-x)<=w/2&&Math.abs(v-y)<=d/2)
-  return !(check(front,.72,.85)||check(sides,.30,.4)||check(rear,.45,.45)||check(benches,4,.6)||check(data.islands,2,2)||check(bistro,2.19,2.19)||check(fire,.5,2)||check(buddy,.4,.4)||check([[57.12,60.2]],.54,2.54)||check([[40,54.15]],barW,.35)||check([[40,54.7]],barW,1.6)||check(stepX.map(u=>[u,55.95]),1.604,.6)||check(boards,.60,.18)||check(lanterns,.30,.30)||check(exits,.4,.06)||check(lights,.15,.15))
+  return !(check(front,.72,.85)||check(sides,.30,.4)||check(rear,.45,.45)||check(benches,4,.6)||check(data.islands,2,2)||check(bistro,2.19,2.19)||check(fire,.5,2)||check(buddy,.4,.4)||check([[data.water[0],data.water[1]-.6]],.54,2.54)||check([[40,54.15]],barW,.35)||check([[40,54.7]],barW,1.6)||check(stepX.map(u=>[u,55.95]),1.604,.6)||check(boards,.60,.18)||check(lanterns,.30,.30)||check(exits,.4,.06)||check(lights,.15,.15))
  }
  data.ribbon=stairs.map(([a,b,h])=>arc((a+b)/2,3.55,datum+h))
  data.paths=[[[32.5,63.7],[40,63.7],[40,58],[40,56.61]],[[47.5,63.7],[40,63.7]],[[33.5,63.7],[33.5,75.1]],[[46.5,63.7],[46.5,75.1]]]
@@ -14234,6 +14242,8 @@ function cafe12(C,opts={}){
    if(window.R19Art?.has(id))C.add(R19Art.plane(null,id,x,h+1.952,-y,.727,1.302,a),true)
    else C.media?.('S-CAFE'+f,x,y,h+1.952,.727,1.302,face)
   }
+  // 휜 북쪽 벽(12시)을 따라 놓기: 벽선에서 안으로 d 들어온 y, 그 자리 벽의 기울기
+  const northIn=(x,d)=>COURT26.edge(x,d),northTilt=x=>Math.atan2(COURT26.edge(x+.3)-COURT26.edge(x-.3),.6)
   function niche(x,y,a){
    at(x,y,a,()=>{
     const pts=[[.3,-.014,.87]]
@@ -14341,10 +14351,11 @@ function cafe12(C,opts={}){
    signFace('main',40,39.834,2.69,2.4,.48,'S',cream,clay,name)
    poster(50.557,52,'E')
    // 12/24 눈검사 4층 3번: 북쪽 입구 안 빈 띠(지나는 길이라 자리는 못 둠) — 입구 양옆 큰 화분, 북쪽 벽에 벽감·낮은 화분(길 2.8 m 넘게 남김)
-   for(const x of [37.7,42.3])plant(x,61.42,0,.235,2.24,olive,true)
-   for(const x of [31.5,34.5,45.5,48.5])niche(x,61.925,0)
-   for(const x of [30,33,36,44,47,50])plant(x,61.5,0,.2,.62,olive)
-   plant(28.2,61.42,0,.235,2.24,olive,true)
+   // 12/27: 옛 곧은 벽(y 62)에 맞춘 자리라 휜 벽에 화분 넷·벽감 넷이 반쯤 묻혀 잘렸음 → 벽을 따라(COURT26.edge) 큰 화분 0.8 m(잎이 벽에 안 닿게), 낮은 화분 0.43 m 안, 벽감은 벽면에 붙여 벽 기울기만큼 돌림
+   for(const x of [37.7,42.3])plant(x,northIn(x,.8),0,.235,2.24,olive,true)
+   for(const x of [31.5,34.5,45.5,48.5])niche(x,northIn(x,.02),northTilt(x))
+   for(const x of [30,33,36,44,47,50])plant(x,northIn(x,.43),0,.2,.62,olive)
+   plant(28.2,northIn(28.2,.8),0,.235,2.24,olive,true)
    views[f]=[...PLAN.world(38,46,h+1.4),-.41,.314,8.8]
   }
   function library(){
@@ -14667,10 +14678,11 @@ function cafe12(C,opts={}){
      })
      detail(0,()=>{for(const v of [-.2,.2])for(const u of [.3,-.24])panel(u,v,0,.16,0,.18,black)})
     })
-    plant(25.95,61.35,0,.24,1.7,'#A7A266',true)
+    // 12/27: 세 화분 모두 휜 북쪽 벽 속·밖에 있었음(옛 곧은 벽 자리) → 벽 안쪽으로(큰 화분 0.8 m(잎이 벽에 안 닿게), 낮은 화분 0.43 m)
+    plant(25.95,northIn(25.95,.8),0,.24,1.7,'#A7A266',true)
     // 카페 앞 복도 동쪽 끝 모서리: 화분 둘(화장실 문 앞·소화기 앞은 비움)
-    plant(56.3,61.2,0,.26,1.8,'#A7A266',true)
-    plant(55.45,61.5,0,.2,.62,'#A7A266')
+    plant(56.3,northIn(56.3,.8),0,.26,1.8,'#A7A266',true)
+    plant(55.45,northIn(55.45,.43),0,.2,.62,'#A7A266')
    }
    // 12/24 눈검사: 주문 → 픽업 → 반납. 쇼케이스 쪽 = 주문·계산, 커피 기계 쪽 = 픽업, 덱 문으로 나가는 길 서쪽 벽 = 반납 선반(기존 counter 부품)
    C.text('주문 · 계산',34.09,55.0,h+2.42,1.0,.2,'E','#F4F2EE','#1F2A44')

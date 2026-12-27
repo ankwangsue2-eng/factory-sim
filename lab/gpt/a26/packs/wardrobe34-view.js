@@ -25,7 +25,8 @@ function sourceFor(p,has){
  if(p.커플룩)shoe=choose(isBoot?[1,6]:isRun?[9,12]:[4,10],seed(p.커플+' shared shoes'))
  if(!has(shoe))shoe=body
  const face=has(p.얼굴)?p.얼굴:body
- const hair=has(p.머리.원형)?p.머리.원형:face
+ // 옷에 캡이 붙어 있는 매점·식당 직원은 그 캡에 맞는 제 머리를 씀(남의 머리를 씌우면 캡을 뚫고 나왔음)
+ const hair=body==='cinema'?body:has(p.머리.원형)?p.머리.원형:face
  return [body,face,hair,shoe]
 }
 const linear=i=>Math.pow(i/255,2.2)
@@ -971,7 +972,7 @@ function compile(T,batch,ids,opt,fine){
    if(p.상태==='팔걸이'&&p.겉옷)list.push(byName.get('팔걸이'))
   }else{
    list.push(byName.get(selected[0])+5,p.native38?face+4:hair+4)
-   if(face!==hair&&!p.native38)list.push(face+4)
+   if(face!==hair&&!p.native38&&selected[0]!=='cinema')list.push(face+4) // 캡 쓴 매점 직원은 얼굴 주인의 머리카락도 안 겹침
   }
   const hasExtra=new Set()
   const frame38=G.ANS_FACES38?.traits(p).frame
