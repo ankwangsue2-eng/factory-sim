@@ -178,6 +178,7 @@ W.lineUp=(who,travellers,d,trip,hasPram)=>{
 // A child follows the same collision-tested step as in ordinary play.
 // When a whole group is pinned, clear the children's side before the next adult step.
 W.releaseChild=(a,g,t,step)=>{
+ if(!a.f)return false
  if(!a.goal&&!(['1F','16F'].includes(a.f.key)&&g.lead.goal&&t-g.keep40?.t>=6)||a.flee>t||a.wc33||a.owned38||g.lead.owned38)return false
  let q=a.drift40
  if(!q||t<q.t||hypot(q.x-a.x,q.y-a.y)>.40){a.drift40={x:a.x,y:a.y,t};return false}
