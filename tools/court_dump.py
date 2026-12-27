@@ -13,7 +13,7 @@ UA='Mozilla/5.0 (Linux; Android 16; SM-S938N) AppleWebKit/537.36 (KHTML, like Ge
 JS=r'''async ([key,BOX,LOW])=>{const T=THREE,q=window.B5,f=parseInt(key),lv=JYP_DATA.levels[f-1],D=1.6
  for(const n of ['intersectsSphere','intersectsBox','intersectsObject','intersectsSprite','containsPoint'])T.Frustum.prototype[n]=()=>true
  const wait=t=>new Promise(r=>setTimeout(r,t)),vis=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true}
- const ring=JYP_DATA.inner.map(p=>[p[0],p[1]]),line=f>=2&&f<=7?COURT26.line(f).map(p=>[p[0],p[1]]):ring
+ const ring=JYP_DATA.inner.map(p=>[p[0],p[1]]),line=f>=2&&f<=7?COURT26.line(f).map(p=>[p[0],p[1]]):f===1&&window.CINEMA_PLAN?.boundary?[...CINEMA_PLAN.boundary.slice(0,81).map(p=>[p[0],p[1]]),[60,58],[22.5,58],[22.5,62],[20,62]]:ring /* 1층 = 로비 벽선(commons.js 층 바닥과 같은 식) */
  const inside=(x,y)=>{let c=false;for(let i=0,j=line.length-1;i<line.length;j=i++){const a=line[i],b=line[j];if((a[1]>y)!==(b[1]>y)&&x<(b[0]-a[0])*(y-a[1])/(b[1]-a[1])+a[0])c=!c}return c}
  const dist=(x,y)=>{let e=1e9;for(let i=0;i<line.length;i++){const a=line[i],b=line[(i+1)%line.length],u=b[0]-a[0],v=b[1]-a[1],l=u*u+v*v;if(l<1e-12)continue;const t=Math.max(0,Math.min(1,((x-a[0])*u+(y-a[1])*v)/l)),d=Math.hypot(x-a[0]-t*u,y-a[1]-t*v);if(d<e)e=d}return inside(x,y)?-e:e}
  // 빨리 거르는 눈금(0.25 m)
