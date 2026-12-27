@@ -65,7 +65,7 @@ D.ready=ready
 // 층에서 빌리는 물건은 진열 중에도 같은 정점과 같은 소유 번호를 유지한다.
 const B=[0,0,0],white=0xe9eceb,wood=0x956a44,ink=0x273244,navy=0x234768,brass=0xc9a255,rose=0xbd5355,sky=0x66b9c8
 function layout(v){
- const {s,p,follow,peer,u}=v,H=(v.a?.stature||1),h=p.h>0?p.h+.30:max(.94,min(1.04,p.H+.055))
+ const {s,p,follow,peer,u}=v,H=(v.a?.stature||1),h=p.h>0?p.h+.30:p.H>=.7&&p.H<=1.25?p.H+.012/* 진짜 상판 위 */:max(.94,min(1.04,p.H+.055))
  const phase=(u-.5)*2*PI,k=sin(phase),w=cos(phase)
  const ramp=(a,b)=>smooth((u-a)/(b-a)),pulse=(a,b,c,d)=>ramp(a,b)*(1-ramp(c,d))
  const lift=pulse(.17,.39,.61,.83),grip=pulse(.015,.162,.838,.985),beat=sin(phase*2)*lift
@@ -80,7 +80,8 @@ function layout(v){
  }
  const sit=p.i<0,side=follow?1:-1,Y0=sit?p.h+.224:.91,level=sit?p.h+.39:1.12*H
  const hold=(m,x,y,z,b=false)=>hand(m,x,y,z,b)
- const pad=(y=h,span=.34,d=.435,z=.182,x=0)=>{
+ // 공중에 뜬 나무 받침은 없앰(물건은 진짜 상판이나 손에서). 짐승이 올라앉는 받침만 남김
+ const pad=(y=h,span=.34,d=.435,z=.182,x=0,keep=false)=>{if(!keep)return
    cube([x,y-.012,d],[span,.024,z],0xd6be96)
    cube([x,y-.029,d-.004],[span*.97,.012,z*.9],0x634422)
    if(!sit&&p.H<y-.034)cube([x,(p.H+y-.034)/2,d+.064],[span*.86,y-p.H-.034,.061],wood)
@@ -110,6 +111,8 @@ function transform(o,local){
 }
 function action(v){const L=layout(v);choreography(L,v);return L._o}
 D.action=action
+// 아무도 없을 때도 놓여 있는 것(상판·바닥에 진짜로 놓일 수 있는 것)만 늘 보임
+const stay17=new Set('steam,laptop,wipe,greet,stop,chase,vacuum,crumbs,trolley,lamp'.split(',')),stays=(s,p)=>stay17.has(s.style)&&!(p.H>1.25&&!/^(greet|stop|chase|trolley|cat|again|lucky|glass|hide)$/.test(s.style))
 function renderer(T,scene,ground){
  const pool=new Map(),geo=new T.BufferGeometry(),mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide}),mesh=new T.Mesh(geo,mat)
  mesh.name='AN’S · '+D.key+' · 체험 물품';mesh.frustumCulled=false;scene.add(mesh)
@@ -146,11 +149,11 @@ function renderer(T,scene,ground){
  for(const s of slots)for(const [k,p]of s.places.entries()){
     let v={s,p,follow:k!==0,peer:null,u:0,style:s.style,a:{stature:1}}
     let R=action(v)
-    fixed.push([p,R.props])
+    fixed.push([p,stays(s,p)?R.props:[]])
  }
  let maxFloats=0
  for(const [,items]of fixed)for(const o of items)maxFloats+=vertex(o.name).length/2
- maxFloats+=9*4800
+ maxFloats+=9*9000
  let pos=new Float32Array(maxFloats),col=new Float32Array(maxFloats)
  const P=new T.BufferAttribute(pos,3).setUsage(T.DynamicDrawUsage),C=new T.BufferAttribute(col,3).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('position',P);geo.setAttribute('color',C)
@@ -186,7 +189,7 @@ function renderer(T,scene,ground){
    for(const v of acts){
     const {p,a,j,stage}=v
     dirty.add(p);const {start,end}=rest.get(p);pos.fill(0,start,end)
-    for(const e of stage.props)emit(p,e)
+    if(stays(v.s,p)||stage.grip>.42)for(const e of stage.props)emit(p,e) // 손이 닿은 뒤에만 보임
     polish(v,M,j*288,ground,prev,t,counts)
    }
    geo.setDrawRange(0,n/3)
@@ -282,7 +285,8 @@ D.polish=polish
 function mount(T,scene,batch,bodies,f,ground){
  if(!G.Moments17||!batch?.matrices||!f?.upper||batch.update.moments17)return false
  const byQ=prepare(f),base=batch.update,clean=batch.dispose
- const board=renderer(T,scene,ground),cool=new WeakMap(),last=new Map(),reserved=new Map(),guard=[]
+ const board=renderer(T,scene,ground),cool=new WeakMap(),last=new Map(),reserved=new Map(),guard=[],alone=new Map(),slotAt=new Map()
+ for(const [q,v]of byQ){const o=(f.visits||[]).find(x=>x.q===q)||(G.People6?.live?.sim?.frames?.[D.key]?.visits||[]).find(x=>x.q===q)||(G.People6?.live?.sim?.frames?.[D.key]?.rests||[]).find(x=>x.q===q);if(o)slotAt.set(v.p,o)}
  const stats={starts:{},pair:{},complete:{},dropped:{},four:0,peak:0,miss:0}
  let now=[],stamp=-1
  const count=(m,k)=>m[k]=(m[k]||0)+1
@@ -306,7 +310,7 @@ function mount(T,scene,batch,bodies,f,ground){
     let rec=reserved.get(a)
     if(!rec||rec.start!==cue.start){
       rec={start:cue.start,s,p,companions,actor:a.id,t,done:false}
-      reserved.set(a,rec);count(stats.starts,s.id)
+      reserved.set(a,rec);count(stats.starts,s.id);G.Moments17.current?.stage?.join(a,cue.start,5.6)
       if(companions.length)count(stats.pair,s.id)
       if(s.style==='family'&&companions.length===3)stats.four++
     }
@@ -321,7 +325,7 @@ function mount(T,scene,batch,bodies,f,ground){
      acts.push(h);cool.set(b,cue.start+5.63)
     }
    }
-   for(const [a,r]of reserved)if(t>r.t+.00001){if(!r.done)count(stats.dropped,r.s.id);reserved.delete(a)}
+   for(const [a,r]of reserved)if(t>r.t+.00001){if(!r.done)count(stats.dropped,r.s.id);reserved.delete(a);G.Moments17.current?.stage?.dismiss(a,t)}
    stats.peak=max(stats.peak,acts.length)
    now=heads
    let info
@@ -362,9 +366,16 @@ function mount(T,scene,batch,bodies,f,ground){
  function visible(list,hi,t,mid){
    if(t<stamp){reserved.clear()}
    stamp=t
+   const S=obj.stage
    for(const a of list){
     const v=byQ.get(a.slot?.q)
     if(a.play6?.p?.flags?.startsWith('m17 '))G.PLAY6?.stop(a)
+    if(v&&v.p===v.s.places[0]&&!reserved.has(a)&&!(cool.get(a)>t)&&(v.s.mode.includes('P')||S.wants(v.s))&&a.slot.owner===a&&!a.goal&&!a.play6&&!a.cue29&&!a.touch7&&(a.state==='look'||a.state==='sit'&&a.sit4>.97)&&abs(delta(a.ra-v.p.r))<.38&&!a.party29&&!a.tray&&!a.hands7&&!a.carry6?.some(q=>!q.off&&['hand','cup','phone','umbrella'].includes(q.how))&&!(alone.get(v.s)>t)){
+     const seats=v.s.places.slice(1).map(p=>slotAt.get(p)).filter(Boolean),r=S.invite(list,a,t,{slots:v.s.mode.includes('P')?seats:[],mode:v.s.mode.includes('E')||v.p.k==='count'?'E':'G'})
+     if(r==='here')S.stay(a,t+6.4)
+     else if(r==='none')alone.set(v.s,t+9)
+     else{if(r==='coming')S.stay(a,t+7);guard.push([a,a.act7]);a.act7=true;continue}
+    }
     const continuing=reserved.has(a)&&t<reserved.get(a).start+5.6
     if(!continuing&&(!ready(a,v,t)||cool.get(a)>t)&&!a.cue29){guard.push([a,a.act7]);a.act7=true}
    }
