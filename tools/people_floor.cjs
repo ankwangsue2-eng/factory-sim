@@ -434,7 +434,9 @@ if(retail)for(const room of new Set(counters.map(c=>c.room))){
   return hypot(dx,dz)<3.25&&dx*sin(a)+dz*cos(a)>.65&&abs(dx*cos(a)-dz*sin(a))<w/2+.55&&nav.free(nav.X[i],nav.Y[i],.39)&&clearOf([nav.X[i],nav.Y[i]],.8)})
  near.sort((i,j)=>hypot(nav.X[i]-x,nav.Y[i]-z)-hypot(nav.X[j]-x,nav.Y[j]-z))
  if(near.length&&look.some(l=>l[4]===room)){
-  const i=near[0];c.home=P([...take([nav.X[i],nav.Y[i]]),a]);c.server=true;c.patrol=true
+  // 안내 직원이 서 있기만 해도 안쪽이 막히는 외길 어귀에는 안 세움(2층 48번 계산대: 뒤쪽 구경 자리 손님이 40초 못 나옴)
+  const walls=i=>{const shut=k=>hypot(nav.X[k]-nav.X[i],nav.Y[k]-nav.Y[i])<.537,seen=new Uint8Array(nav.N),q=[];let s=0,off=0;for(let k=0;k<nav.N;k++)if(shut(k)){seen[k]=1;off++}while(seen[s])s++;q.push(s);seen[s]=1;for(let h=0;h<q.length;h++)for(let e=q[h]*8;e<q[h]*8+nav.deg[q[h]];e++){const v=nav.links[e];if(!seen[v]){seen[v]=1;q.push(v)}}const lost=nav.N-off-q.length;return min(lost,q.length)>3}
+  const i=near.find(i=>!walls(i))??near[0];if(i!==near[0])console.log('  안내 직원 자리 옮김',room,nav.X[near[0]].toFixed(2)+','+nav.Y[near[0]].toFixed(2),'→',nav.X[i].toFixed(2)+','+nav.Y[i].toFixed(2),walls(i)?'(그래도 막힘)':'');c.home=P([...take([nav.X[i],nav.Y[i]]),a]);c.server=true;c.patrol=true
  }
 }
 // 매장 입구: 지나는 사람 수를 셀 자리. 거닐다 서거나 이야기할 자리는 입구 2.6 m 밖
@@ -572,11 +574,13 @@ const out=path.join(ROOT,'lab/people/floors',FL+'.json')
 const write=(file,body)=>{const temp=file+'.'+process.pid+'.tmp';fs.writeFileSync(temp,body);fs.renameSync(temp,file)}
 write(out,JSON.stringify(data))
 // 게임 10분 × 시작값
-let bad=0,tc=null,F17=null;const all=[],TD=(()=>{try{const w={};new Function('window',read('people-touch-'+FL))(w);return w.PEOPLE_TOUCH[FL]}catch(e){return null}})()
+let bad=0,tc=null,F17=null,D17k=null;const all=[],TD=(()=>{try{const w={};new Function('window',read('people-touch-'+FL))(w);return w.PEOPLE_TOUCH[FL]}catch(e){return null}})()
 if(has('make')&&(MIN<=0||SEEDS<=+(opt('from')||0)||retail&&!TD))throw Error('검사 시간·시작값 또는 people-touch-'+FL+' 자료가 없습니다')
 for(let k=+(opt("from")||0);k<SEEDS;k++){
  // 게임이 8~10층에 넣는 놀이 자리(moments17)까지 얹어서 시험(12/27: 이걸 빼고 시험해서 게임에서만 사람이 꺼졌음)
- if(/^(8|9|10)F$/.test(FL)){globalThis.window=globalThis;let D17=null;const q=read('moments17-'+FL).replace('\nD.prepare=prepare','\nD.prepare=prepare;globalThis.D17=D');vm.runInThisContext(q);F17=F17||data.F;data.F=JSON.parse(JSON.stringify(F17));globalThis.D17.prepare(data.F)}
+ // 게임(game.js open)처럼 자리표를 시작값마다 새로 베껴 씀: 엔진이 자리마다 임자를 적어 두어, 같은 자료를 이어 쓰면 두 번째 판부터 거닐 자리가 모두 '찬 것'이 되어 순찰 직원이 의자 앞에 3분 내내 서 있었음(16층 57초 갇힘)
+ F17=F17||data.F;D17k=D17k||data.D;data.F=structuredClone(F17);data.D=structuredClone(D17k)
+ if(/^(8|9|10)F$/.test(FL)){globalThis.window=globalThis;let D17=null;const q=read('moments17-'+FL).replace('\nD.prepare=prepare','\nD.prepare=prepare;globalThis.D17=D');vm.runInThisContext(q);globalThis.D17.prepare(data.F)}
  const store=TD&&data.F.gear?E.createStore6(data.F,{ground:data.ground,floor:FL}):null,s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},GUESTS,121921+k*977,has('log')?2:true,null,FOLK,TD?{family:has('family'),touch:tc=E.createTouch(JSON.parse(JSON.stringify(TD)),{onMove:(...v)=>store?.X.moved(...v)}),carry:(a,bag)=>E.carry6(a,strict?{floor:FL,bag,ground:data.ground,female:(FOLK||[])[a.face6]==='F'}:{floor:FL,bag}),ext:store?E.serve26(store,{ground:data.ground}):undefined,play:PLAY,food:data.F.gear&&!data.F.retail?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>(FOLK||[])[a.face6]==='F'}):null}:{family:has('family'),play:PLAY}),f=s.frames[FL],T0=Date.now(),v={n:0,cut:0,states:{}},unreach=new Set()
  for(const [n,list] of Object.entries({계산줄:f.shops.flatMap(o=>[...o.queue,...o.wait,o.pickup]),의자:data.F.seats,쉼:data.F.rests,구경:data.F.look,나감:data.F.portals.map(p=>p.out)}))for(const q of list)if(q&&!q.off6&&f.nav.nearest(q[0],q[1],1.25,q[3],q[3]>=0?.18:0)<0)unreach.add(n+' '+q.slice(0,2))
  let mx=0,err=null,satMid=0;const crowd=Array(10).fill(0),crowd3=Array(15).fill(0);const face=FACING.tracker(),wrong={},judge=opt('against')?(Q=>Q.judge(Q.load(path.join(opt('against'),FL+'_자국.bin.gz')),dn,doors))(require('./people_drawn.cjs')):null,sunk={n:0,all:0,at:{}};const real={n:0,body:0,tray:0,squat:0,twin:[0,0,0],near:[0,0,0],worst:9};const sat0=f.open.filter(v=>v.owner).length
@@ -612,7 +616,7 @@ if(judge)console.log(`     그려진 물건에 파묻힘(화면 자국으로 잼
  if(unreach.size)console.log('     '+[...unreach].slice(0,6).join(' | '))
 }
 // 게임에 든 묶음(packs/people-층.js)이 이 자료와 같은가. --ci 면 다를 때 불합격
-if(F17)data.F=F17
+if(F17){data.F=F17;data.D=D17k}
 if(!has('make')){let old=null;try{const w={};new Function('window',read('people-'+FL))(w);old=w.PEOPLE_FLOOR[FL]}catch(e){}const k=old&&['D','F','P','rooms'].filter(k=>JSON.stringify(old[k])!==JSON.stringify(JSON.parse(JSON.stringify(data))[k]));if(!old||k.length){console.log('  !! 게임에 든 people-'+FL+'.js 가 지금 자료와 다름: '+(k||['없음']).join(', ')+' → --make 로 다시');if(has('ci'))bad++}}
 console.log(!SEEDS?'추출만 (검사 전)':bad?`불합격 (${FL})`:`합격 (${FL})`,'·',path.relative(ROOT,out),(fs.statSync(out).size/1024).toFixed(0)+' KB')
 if(has('make')&&!bad&&MIN>0&&SEEDS>0){const f=path.join(A26,'packs/people-'+FL+'.js');write(f,`/* 사람 자리 자료 — tools/people_floor.cjs 가 만듦(손으로 고치지 않음). 원본 ${pack}.js 지문 ${data.hash} */\n(window.PEOPLE_FLOOR||={})["${FL}"]=${JSON.stringify(data)};\n`);console.log('썼음',path.relative(ROOT,f))}

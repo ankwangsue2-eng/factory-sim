@@ -12,12 +12,13 @@ let J=A.indexOf('--json');const out=J<0?null:A.splice(J,2)[1];const all=A.includ
 // 화면 규칙(index.html FLAT26)과 똑같이: 묶음 차례 + 어두운 칠 뒤로. 그 뒤에도 남는 싸움만 '번쩍'으로 셈
 const HTML=fs.readFileSync(path.join(__dirname,'../lab/gpt/a26/index.html'),'utf8'),RAW=A.includes('--규칙없이');if(RAW)A.splice(A.indexOf('--규칙없이'),1)
 const RULE=RAW?null:new Function(HTML.slice(HTML.indexOf('const RULE26='),HTML.indexOf('/*끝 RULE26*/'))+';return RULE26')(),NOISE=.00006
-const rankOf=n=>RULE?RULE.rank(n):0
-const push=(d,c,a,e)=>{if(!RULE)return 0;const r=(c>>16)/255,g=(c>>8&255)/255,b=(c&255)/255
+let F14=0;const rankOf=n=>RULE?RULE.rank(n)+(F14&&n==='out'?RULE.OUT14||0:0):0
+const push=(d,c,a,e)=>{if(!RULE)return 0;if(/^실내 \d+F · (멀리|가까이|그림)$/.test(d.leaf))return (d.rank??=rankOf(d.leaf))*RULE.STEP*640/2**24/1e0-(/그림$/.test(d.leaf)?0:a*RULE.LAYER/1e3);const r=(c>>16)/255,g=(c>>8&255)/255,b=(c&255)/255
  return (d.rank??=rankOf(d.leaf??d.name.split(' › ').pop()))*RULE.STEP*640/2**24-(d.tie?RULE.paint(r,g,b,/^Mesh/.test(d.mname)?0:a,e):!d.tex?RULE.one(r,g,b):0)/1e3}
+const IN26=/^실내 \d+F · (멀리|가까이)$/
 const PEOPLE=/people|사람|손님|직원 몸|herd|walker|crowd/i
 function load(f){const b=fs.readFileSync(f),n=b.readUInt32LE(0),h=JSON.parse(b.subarray(4,4+n).toString()),F=new Float32Array(b.buffer.slice(b.byteOffset+4+n,b.byteOffset+b.length));return {h,F}}
-function scan(file){
+function scan(file){F14=/_14F_/.test(file)
  const {h,F}=load(file),N=F.length/16,D=new Int32Array(N);let o=0;h.draws.forEach((d,i)=>{D.fill(i,o,o+d.n);o+=d.n})
  const nx=new Float32Array(N),ny=new Float32Array(N),nz=new Float32Array(N),pd=new Float64Array(N)
  for(let i=0;i<N;i++){const k=i*16,ax=F[k+3]-F[k],ay=F[k+4]-F[k+1],az=F[k+5]-F[k+2],bx=F[k+6]-F[k],by=F[k+7]-F[k+1],bz=F[k+8]-F[k+2];let x=ay*bz-az*by,y=az*bx-ax*bz,z=ax*by-ay*bx,l=hypot(x,y,z)||1;x/=l;y/=l;z/=l
@@ -76,6 +77,7 @@ function scan(file){
     if(!diff&&A1.tex){ // 그림 자리가 다르면 다른 그림
      const u=e=>[F[e*16+11],F[e*16+12],F[e*16+13],F[e*16+14]],U=u(i),W=u(j);if(hypot(U[0]-W[0],U[1]-W[1])>.06)diff=true}
     if(!diff)continue
+    if(IN26.test(A1.leaf)&&IN26.test(A2.leaf)&&F[k+10]===F[m+10])continue // 유리 안 실내끼리 층수가 같으면 겹친 자리의 칠도 같음(tools/zfight_inside.cjs 가 센 나머지 0.3 m²)
     const c=[0,0,0];c[p]=cx;c[q]=cy;c[a]=max(h1*sign(na),h2*sign(na))*sign(na)
     const col=e=>'#'+F[e*16+9].toString(16).padStart(6,'0')+'/'+F[e*16+10].toFixed(2)
     const id=[A1.name+' '+col(i),A2.name+' '+col(j)].sort().join(' ⇄ ')+'|'+a+(na>0?'+':'-')+'|'+round(c[a]*20)+'|'+floor(cx/1.5)+'|'+floor(cy/1.5)
