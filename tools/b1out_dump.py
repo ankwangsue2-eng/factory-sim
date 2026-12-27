@@ -5,7 +5,7 @@ exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977')
 JS=r"""async k=>{
  await enterFloor(k);Day33.seek(874);await new Promise(r=>setTimeout(r,6000))
  const out={k,minute:Day33.minute,frame:Day33.lastFrame,src:{}}
- const rec=(name,a)=>{out.src[name]=(a||[]).map(q=>({x:+(q.x??q.q?.[0]??0).toFixed?.(1),z:+(q.z??q.q?.[1]??0).toFixed?.(1),k:q.k??q.floor,act:q.act,role:q.role,staff:q.staff,id:q.id,mode:q.mode,keys:Object.keys(q).slice(0,14).join(',')}))}
+ const rec=(name,a)=>{out.src[name]=(a||[]).map(q=>({x:+(q.x??q.q?.[0]??0).toFixed?.(1),z:+(q.z??q.q?.[1]??0).toFixed?.(1),k:q.k??q.floor,act:q.act,role:q.role,staff:q.staff,id:q.id,mode:q.mode,keys:q.keys||Object.keys(q).slice(0,14).join(',')}))}
  const S=window.Service38A3
  if(S?.collect){const f=S.collect;S.collect=function(kk,m,list,C){const n=list.length;const r=f.apply(this,arguments);rec('service38',list.slice(n));return r}}
  const A39=window.Audit39
@@ -19,6 +19,9 @@ JS=r"""async k=>{
  const L=window.People6?.live
  out.local={key:L?.key,on:L?.on,n:L?.sim?.active?.length}
  try{rec('people6',(L?.sim?.active||[]).map(a=>({x:a.x??a.p?.[0],z:a.y??a.z??a.p?.[1],role:a.role,act:a.act||a.state,id:a.id,keys:Object.keys(a).slice(0,14).join(',')})))}catch(e){out.err=String(e)}
+ rec('lastPeople',(Day33.lastPeople||[]).map(q=>({...q,keys:Object.keys(q).join(',')})))
+ try{const w=window.B5?.traffic;rec('b5crowd',Array.from(w?.crowd?.list?.values?.()||[]).map(b=>({x:b.rx??b.x,z:b.ry??b.z,act:b.mode26,id:b.id})))}catch(e){out.err2=String(e)}
+ try{rec('streetLiving',(window.Street26?.people?.living||[]).map(b=>({x:b.x,z:b.z,act:b.kind,id:b.id})))}catch(e){out.err3=String(e)}
  out.frame2=Day33.lastFrame
  try{out.walkers=(window.traffic?.walkers||[]).length}catch(e){}
  out.globals=Object.keys(window).filter(n=>/Street|Yard|Foot|Walk|Plaza|Commut/i.test(n))
@@ -34,7 +37,7 @@ with sync_playwright() as w:
     for name,a in src.items():
       xs=[q['x'] for q in a if isinstance(q['x'],(int,float))];zs=[q['z'] for q in a if isinstance(q['z'],(int,float))]
       print('==',name,len(a),'x',min(xs,default=0),max(xs,default=0),'z',min(zs,default=0),max(zs,default=0),flush=True)
-      far=[q for q in a if isinstance(q['x'],(int,float)) and (q['x']<262 or q['x']>338 or q['z']>30 or q['z']<-82)]
+      far=[q for q in a if isinstance(q['x'],(int,float)) and (q['x']<262 or q['x']>336 or q['z']>29.5 or q['z']<-82)]
       print('   밖으로 보이는 것',len(far));[print('   ',json.dumps(q,ensure_ascii=False)) for q in far[:25]]
       if a:print('   예',json.dumps(a[0],ensure_ascii=False))
     p.screenshot(path=f'out/b1out_{k}.jpg',type='jpeg',quality=80)
