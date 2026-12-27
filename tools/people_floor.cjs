@@ -226,7 +226,7 @@ for(const b of benches){// 휘어진 긴 의자: 곧은 부분에만 앉음(곡�
   seats0.push({...b,x:b.x+u*cos(b.a),z:b.z-u*sin(b.a),w:min(.44,b.w/n),pitch:b.w/n,bench:true})}}
 // 의자가 보는 쪽·앉는 면 높이는 화면에 그려진 의자에서 읽은 값(tools/chair_face.cjs --쓰기). 도면에 방향이 안 적힌 의자는 전에는 모두 북쪽·서쪽으로 쳐서 몸이 의자와 90도 틀어졌음(광수 12/27 13층 교실)
 {let L=[];try{L=JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/drawn/의자.json')))[FL]||[]}catch(e){}
- let turned=0,high=0;for(const [x,z,a,h] of L){const c=seats0.find(c=>hypot(c.x-x,c.z-z)<.06);if(!c)continue;if(a!=null&&abs(atan2(sin(a-c.a),cos(a-c.a)))>.03){const k=abs(sin(a-c.a))>.7;c.a=a;if(k)[c.w,c.d]=[c.d,c.w];turned++}if(h!=null){c.seen=h;high++}}
+ let turned=0,high=0;for(const [x,z,a,h,back] of L){const c=seats0.find(c=>hypot(c.x-x,c.z-z)<.06);if(!c)continue;if(a!=null&&abs(atan2(sin(a-c.a),cos(a-c.a)))>.03){const k=abs(sin(a-c.a))>.7;c.a=a;if(k)[c.w,c.d]=[c.d,c.w];turned++}if(h!=null){c.seen=h;high++}if(back)c.back=1}
  if(L.length)console.log('  그려진 의자에서 읽음: 방향 고친 것',turned,'· 높이',high)}
 if(opt('seats'))fs.writeFileSync(opt('seats'),JSON.stringify(seats0))
 // 의자 종류(seats9.js): 0 붙박이·소파·객석(앞에서 돌아 앉음) · 1 빼서 앉는 의자 · 2 등 없는 높은 의자 · 3 바퀴 의자. 옆에 손이 갈 등받이 높이
@@ -574,7 +574,7 @@ const sit9={},sitMiss=[],eating=new Set(seats.map(q=>q[3]))
 {const Q=[...seats,...rests,...desks.map(d=>d.seat)].filter(q=>q[3]>=0),find=E.planner9(nav,chairRows,Q,[...counters.flatMap(o=>[o.staff,o.chef,o.home,o.home2]),...desks.map(o=>o.staff),...hosts.map(o=>o.q)].filter(Boolean));let n=0,k=0,turned=0
  for(const q of Q){let row=chairRows[q[3]],p=find(q[3],q,row[6]);const c=seats0[q[3]]
   // 앞이 창·탁자에 바짝 붙은 등받이 없는 벤치: 반대쪽으로 돌아앉음(앞으로는 다리가 들어갈 틈이 없음)
-  if(!p&&!eating.has(q[3])&&(c.bench||c.kind==='bench')&&(c.h<.56||N===14&&/벤치/.test(c.label))){const back=[...row],u=[q[0]-row[0],q[1]-row[1]];row[2]=arc(row[2]+PI);const v=[r3(row[0]-u[0]),r3(row[1]-u[1]),round(arc(q[2]+PI)*1e5)/1e5,q[3]];p=nav.free(v[0],v[1],.18,q[3])&&find(q[3],v,0);if(p){q[0]=v[0];q[1]=v[1];q[2]=v[2];turned++}else chairRows[q[3]]=back}
+  if(!p&&!c.back&&!eating.has(q[3])&&(c.bench||c.kind==='bench')&&(c.h<.56||N===14&&/벤치/.test(c.label))){const back=[...row],u=[q[0]-row[0],q[1]-row[1]];row[2]=arc(row[2]+PI);const v=[r3(row[0]-u[0]),r3(row[1]-u[1]),round(arc(q[2]+PI)*1e5)/1e5,q[3]];p=nav.free(v[0],v[1],.18,q[3])&&find(q[3],v,0);if(p){q[0]=v[0];q[1]=v[1];q[2]=v[2];turned++}else chairRows[q[3]]=back}
   if(p)chairRows[q[3]][6]=p.k;sit9[q[3]]=p||1;if(p)n++,k+=!!p.k;else{const c=seats0[q[3]];sitMiss.push([['붙박이','의자','높은 의자','바퀴 의자'][seatKind(c)],c.label||c.kind,(c.x-260).toFixed(1)+','+(18-c.z).toFixed(1)].join(' '))}}
  console.log(`  앉는 길: ${n}/${Q.length} (빼서 앉는 의자 ${k}, 옆으로 옮겨 앉음 ${Object.values(sit9).filter(p=>p.slide).length}, 돌아앉은 벤치 ${turned}, 옆자리가 비어야 지나는 자리 ${Object.values(sit9).filter(p=>p.soft).length})${sitMiss.length?' · 길 없음 '+sitMiss.length+': '+sitMiss.slice(0,has('all')?999:5).join(' | '):''}`)}
 const data={v:1,floor:FL,guests:GUESTS,hash:signature,ground:N===0?.022:N===1?.036:S.plan.h,
