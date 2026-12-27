@@ -2,7 +2,7 @@
 // 화면에서 반 점보다 작은 조각만 빼는 차례표 굽기(광수 12/27 11:45): node tools/cars26/fine.cjs <나올 폴더> <차…>   ·  node tools/cars26/fine.cjs --묶기 <폴더> → packs/cars26/fine.bin
 //  꼭짓점은 near-*.bin 그대로, 세모 차례만 더 구움(겉모양이 err 안에서만 움직임). 칠·유리·검은 테 경계는 보호하고 이음 고무선 표시도 그대로 옮김. 숨김 표(hide.bin)의 '한 번이라도 보이는' 세모에서 시작.
 //  벌마다 그 벌을 쓰는 가장 가까운 거리(오차 = 0.5 점)의 그림을 온 모양과 견줘 다르면 덜 줄인 것을 씀. near-*.bin·hide.bin 이 바뀌면 다시. MESHOPT = meshoptimizer 를 npm 으로 받은 폴더
-const fs=require('fs'),path=require('path'),zlib=require('zlib'),D=path.join(__dirname,'../../packs/cars26/'),ERR=(process.env.ERR||'.012,.04,.08').split(',').map(Number),TRI=32,LIM=+(process.env.LIM||1),BACK=.6,TRY=[[1,.5,3],[.8,.5,4],[.6,.7,5],[.45,.8,6],[.35,1,6],[.25,1,8],[.15,1,10]]
+const fs=require('fs'),path=require('path'),zlib=require('zlib'),D=path.join(__dirname,'../../packs/cars26/'),ERR=(process.env.ERR||'.012,.04,.08').split(',').map(Number),TRI=32,LIM=+(process.env.LIM||1),BACK=[.6,.3,.12,0],TRY=[[1,.5,3],[1,.7,6],[.8,.5,4],[.6,.7,5],[.45,.8,6],[.35,1,6],[.25,1,8],[.15,1,10],[.08,1,10]]
 const open=b=>{const n=b.readUInt32LE(0);return{h:JSON.parse(b.subarray(4,4+n)),b:b.subarray(4+n)}},un=f=>zlib.gunzipSync(fs.readFileSync(D+f)),head=open(un('base.bin')).h
 // 부위 p 의 꼭짓점 번호는 부위 안에서 셈(near-*.bin 의 묶음 k 그대로)
 function near(key){const q=open(un('near-'+key+'.bin')),V=[],T=[],base=[],buf=q.b;let at=0
@@ -43,14 +43,14 @@ async function make(key,out){const {MeshoptSimplifier:S}=require(path.join(proce
   return {part,k,src,mat,I:Uint32Array.from(I),pos,nn,lock}})
  // 세모마다 마지막 꼭짓점의 재료가 그 세모 재료(같은 재료끼리만 이어지므로 셋 다 같음)
  const tri=L=>{const o=[];L.forEach((I,r)=>{const q=runs[r];for(let i=0;i<I.length;i+=3)o.push([q.src[I[i]],q.src[I[i+1]],q.src[I[i+2]],q.mat[I[i+2]]&7])});return o}
- const full=runs.map(q=>q.I),cnt=L=>L.reduce((a,v)=>a+v.length/3,0),lv=[],info=[],FT=tri(full);let prev=full
+ const full=runs.map(q=>q.I),cnt=L=>L.reduce((a,v)=>a+v.length/3,0),lv=[],info=[],bks=[],FT=tri(full);let prev=full
  for(const e of ERR){const px=2*e,A=VIEWS.map(v=>img(m,FT,v,px)),F=ALL.map(v=>img(m,FT,v,px,0,1)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length,base=mean(ALL.map((v,i)=>odd(F[i],img(m,FT,v,px,0,1,.5))[0]));let got=null,last
   for(const [f,nw,wc] of TRY){const L=runs.map(q=>{if(!q.I.length)return q.I;const w=e*nw,c=e*wc,[I]=S.simplifyWithAttributes(q.I,q.pos,3,q.nn,6,[w,w,w,c,c,c],null,0,e*f,['ErrorAbsolute','Permissive','Prune']);for(let i=0;i<I.length;i+=3)last3(q,I,i);return I});if(cnt(L)>=cnt(prev)*.95)continue
-   const B=tri(L),w=mean(ALL.map((v,i)=>odd(F[i],img(m,B,v,px,e*BACK,1))[0]))/base,cl=w>LIM?-1:Math.max(...VIEWS.map((v,i)=>odd(A[i],img(m,B,v,px,e*BACK))[1]));last=[[f,nw,wc].join('/'),cnt(L),+w.toFixed(2),cl];if(process.env.V)console.log(' ',key,e,...last,'반 점 밀면',base.toFixed(3));if(w<=LIM&&!cl){got=L;break}}
-  if(got)prev=got;lv.push(got||(lv.length?lv[lv.length-1]:null));info.push(got?last:['못 씀',...(last||[])])}
+   const B=tri(L);for(const bk of BACK){let cl=-1,w=9;cl=0;for(let i=0;i<VIEWS.length&&!cl;i++)cl=odd(A[i],img(m,B,VIEWS[i],px,e*bk))[1];if(!cl)w=mean(ALL.map((v,i)=>odd(F[i],img(m,B,v,px,e*bk,1))[0]))/base;const z=[[f,nw,wc,bk].join('/'),cnt(L),+w.toFixed(2),cl];if(!last||w<last[2])last=z;if(process.env.V)console.log(' ',key,e,...z,'반 점 밀면',base.toFixed(3));if(w<=LIM&&!cl){got=L;last=z;break}}if(got)break}
+  if(got)prev=got;lv.push(got||(lv.length?lv[lv.length-1]:null));info.push(got?last:['못 씀',...(last||[])]);bks.push(got?+(e*last[0].split('/')[3]).toFixed(5):bks[bks.length-1]||0)}
  // 담기: 벌·부위·이음 굵기마다 [부위 묶음 k, 굵기, 세모 수], 꼭짓점 번호(부위 안) 차이값
  const H=[],I=[];lv.forEach((L,l)=>{const g=[];if(L&&(!l||L!==lv[l-1]))L.forEach((ix,r)=>{const q=runs[r];for(let cd=0;cd<8;cd++){let n=0;for(let i=0;i<ix.length;i+=3)if((q.mat[ix[i+2]]&7)===cd){n++;for(let e=0;e<3;e++)I.push(q.src[ix[i+e]]-m.base[r])}if(n)g.push([r,cd,n])}});H.push(L?(l&&L===lv[l-1]?l-1:g):-1)})
- const b=Buffer.alloc(I.length*2);let p=0;I.forEach((v,i)=>{const d=v-p;p=v;const z=(d<<1)^(d>>31);if(z>65535)throw Error('차이값 넘침');b[i]=z&255;b[i+I.length]=z>>>8});fs.mkdirSync(out,{recursive:true});const j=Buffer.from(JSON.stringify({key,tris:nT,sig:c.sig,l:H,n:I.length})),l=Buffer.alloc(4);l.writeUInt32LE(j.length);fs.writeFileSync(path.join(out,key+'.fine'),Buffer.concat([l,j,b]))
+ const b=Buffer.alloc(I.length*2);let p=0;I.forEach((v,i)=>{const d=v-p;p=v;const z=(d<<1)^(d>>31);if(z>65535)throw Error('차이값 넘침');b[i]=z&255;b[i+I.length]=z>>>8});fs.mkdirSync(out,{recursive:true});const j=Buffer.from(JSON.stringify({key,tris:nT,sig:c.sig,back:bks,l:H,n:I.length})),l=Buffer.alloc(4);l.writeUInt32LE(j.length);fs.writeFileSync(path.join(out,key+'.fine'),Buffer.concat([l,j,b]))
  console.log(key,cnt(full),'→',lv.map(L=>L?cnt(L):'없음').join(' / '),JSON.stringify(info),((Date.now()-t0)/1000).toFixed(0)+'초')}
 const A=process.argv.slice(2)
 if(A[0]==='--묶기'){const L=head.cars.map(c=>open(fs.readFileSync(path.join(A[1],c.key+'.fine')))),H=Buffer.from(JSON.stringify({err:[0,...ERR],cars:L.map(q=>q.h)})),l=Buffer.alloc(4);l.writeUInt32LE(H.length);const z=zlib.gzipSync(Buffer.concat([l,H,...L.map(q=>q.b)]),{level:9});fs.writeFileSync(D+'fine.bin',z);console.log('fine.bin',(z.length/1024).toFixed(0)+' KB')}
