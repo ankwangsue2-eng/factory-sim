@@ -8280,6 +8280,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    inc(stats.transfer,'in '+q.type);a.transit=null;decide(a,'arrive')
  }
  function decide(a,why){
+   if(!a.f)return // 이미 이 층을 떠난 사람
    if(a.party29&&a.f.visit36?.regroup(a))return
    release(a)
    if(A36?.nextDuty?.(a,time,go))return
