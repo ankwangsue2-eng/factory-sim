@@ -1,10 +1,10 @@
 """줄인 벌(fine45) 켜고 끈 차를 같은 순간·같은 자리에서 견줌: python3 tools/car_fine.py <나올 폴더> <몫> <몫 수>
-25종 × 다섯 확대 × 두 각도. 위 줄 = 끔(온 모양), 아래 줄 = 켬. 몫 0/1 은 바깥 전체 사진과 차 세모 수, 지하 3층만. 차종 견줌은 작은 창(300 점)에 같은 배율로."""
+25종 × 세 확대(벌이 바뀌는 곳) × 두 각도. 위 줄 = 끔(온 모양), 아래 줄 = 켬. 몫 0/1 은 바깥 전체 사진과 차 세모 수, 지하 3층만. 차종 견줌은 작은 창(300 점)에 같은 배율로."""
 import sys,os,io,json,base64
 from PIL import Image,ImageDraw,ImageChops
 from playwright.sync_api import sync_playwright
 out,part,parts=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]);os.makedirs(out,exist_ok=True);PORT=os.environ.get('PORT','8977');exe=os.environ.get('CHROME_EXE')
-H=[28,50,95,180,286]
+H=[110,180,286];AZ=((2.5,.85),(3.6,1.1))
 SHOT="""async([q,on,low])=>{paused=true;finishInertia();armed=false;view=-2;Fine45.on=on;setPose(q);
  if(low){for(let i=0;i<2;i++){B5.pose(q);B5.render(b5Time)}}else for(let i=0;i<2;i++){dirty=true;draw(0)}
  const c=R.domElement;return await new Promise(r=>c.toBlob(b=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)},'image/png'))}"""
@@ -27,8 +27,8 @@ with sync_playwright() as w:
   SET="([id,t])=>{const st=road26.stage,c=st.cars.get(id);c.type=t;c.paint=0;c.show=true;c.service39=false;st.write(c);st.revision38++;for(const o of st.cars.values())if(!o.live&&o!==c&&Math.hypot(o.x-c.x,o.z-c.z)<9)o.show=false;return [c.x,c.y,c.z,c.yaw]}"
   C=200
   for i in range(part,0 if parts==1 else 25,parts):
-    x,y,z,a=p.evaluate(SET,[SID,i]);key=p.evaluate('i=>Cars26.head.cars[i].key',i);S=Image.new('RGB',(C*10,C*2));L=[];k=0
-    for az,el in ((.5,.62),(2.5,.85)):
+    x,y,z,a=p.evaluate(SET,[SID,i]);key=p.evaluate('i=>Cars26.head.cars[i].key',i);S=Image.new('RGB',(C*len(H)*len(AZ),C*2));L=[];k=0
+    for az,el in AZ:
       for h in H:
         r=[shot([x,y+.8,z,a+az,el,h*300/915],on) for on in (False,True)]
         w2=r[0].height/(h*300/915)*3.2;cx,cy=r[0].width/2,r[0].height/2;m=[v.crop((round(cx-w2),round(cy-w2),round(cx+w2),round(cy+w2))) for v in r];L.append(diff(*m))
