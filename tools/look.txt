@@ -1,2 +1,2 @@
-python3 tools/sit_photo.py out 17F,13F,14F 6 60; python3 tools/body_check.py out 17F,13F .3 30
-python3 tools/body_check.py out 14F .3 30; python3 tools/body_check.py out 7F .3 30
+sh tools/vmd_people.sh out 2F 3F 4F 5F 6F
+sh tools/vmd_people.sh out 1F:160 7F B1:320
