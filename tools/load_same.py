@@ -47,6 +47,6 @@ with sync_playwright() as w:
     for k,nm in ((0,'전체'),(SHOTS,'가까이')):
       W,H=A[0][2].size;s=.45 if k==0 else .6;w0,h0=int(W*s),int(H*s);M=Image.new('RGB',(4*(w0+3),2*(h0+3)),'red')
       for r,L in enumerate((A,B)):
-        for i in range(4):M.paste(L[k+i*2][2].resize((w0,h0)),(i*(w0+3),r*(h0+3)))
+        for i in range(4):M.paste(L[k+i*(SHOTS-1)//3][2].resize((w0,h0)),(i*(w0+3),r*(h0+3)))
       M.save(f'{out}/끔켬_{f}_{nm}.jpg',quality=88)
   b.close()
