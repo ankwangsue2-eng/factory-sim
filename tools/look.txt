@@ -1,2 +1,2 @@
 python3 tools/twice_who.py 2F 3F 1F 밖
-python3 tools/dark_day.py out 7F 12F; python3 tools/hole_check.py out 9F
+KEEP=1 python3 tools/dark_day.py out 7F 1F 3F 12F B1 9F 5F 13F
