@@ -1,2 +1,2 @@
-python3 tools/slow_walk_look.py out 9F .28 18; python3 tools/slow_walk_look.py out 2F .28 9
-python3 tools/slow_walk_look.py out 13F .28 9; python3 tools/slow_walk_look.py out B1 .28 9; python3 tools/seat_leg_look.py out 7F 60 .2
+python3 tools/body_check.py out 9F,14F,7F .3 40
+python3 tools/body_check.py out 6F,1F,11F .3 40
