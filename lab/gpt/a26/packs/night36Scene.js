@@ -329,6 +329,8 @@ function view(A,T,bodies){
      if(i===1&&(m>=1270||m<540))v.deskBLD=true
      if(i===11&&m>=1200&&m<1459)v.lobbyBLD=w
     }
+    // 영업시간(10:30~20:00)에 손님이 층에 있으면 가게 불을 안 끔: 16층 바(15:30 문 엶)·식당 오후 쉬는 시간에 손님이 앉은 채 남색 어둠막이 덮여 안개 낀 듯 뿌옜음(12/27 장부 37). 가게 자체의 어두운 마감색은 그대로. 검사 tools/lights_open_check.cjs
+    if(m>=630&&m<1200&&G.Day33?.crowd?.(k,m)){v.base=Math.max(v.base,v.halls);for(const z of v.zones)z.v=1}
     shade.paint(R,camera,h,v,N.F[k],N.frame(m)[k]||[])
    }
  }
