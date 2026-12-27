@@ -5,9 +5,9 @@ import sys,os,json
 from playwright.sync_api import sync_playwright
 out=sys.argv[1];os.makedirs(out,exist_ok=True);E=os.environ.get;port=E('PORT','8977');ALL={};bad=0
 RUN='''async n=>{const A=new Map(),fin=ANSArm41.finish;ANSArm41.finish=function(b,l,...v){for(const a of l||[])if(a)A.set(a,b.mesh?.name||'?');return fin.call(this,b,l,...v)}
- for(let i=0;i<n;i++){drawB5(.2);if(i%10===9)await new Promise(r=>setTimeout(r,30))}ANSArm41.finish=fin;for(const a of window.People6?.live?.sim?.roster||[])if(!A.has(a))A.set(a,'층 명단')
+ for(let i=0;i<n;i++){(lower?drawB5:draw)(.2);if(i%10===9)await new Promise(r=>setTimeout(r,30))}ANSArm41.finish=fin;for(const a of window.People6?.live?.sim?.roster||[])if(!A.has(a))A.set(a,'층 명단')
  const K={},S={};for(const [a,w] of A){const k=Object.keys(a);for(const x of k)K[x]=(K[x]||0)+1;const s=k.join();(S[s]??=[0,w,a.id])[0]++}
- return {people:A.size,keys:K,shapes:Object.entries(S).map(([k,v])=>[...v,k.split(',').length]).sort((a,b)=>b[0]-a[0])}}'''
+ return {people:A.size,keys:K,shapes:Object.entries(S).map(([k,v])=>[...v,k.split(',').length,k.startsWith('id,todo,role')&&k.includes(',mat6,')?'':k.slice(0,60)]).sort((a,b)=>b[0]-a[0])}}'''
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':E('CHROME_EXE')} if E('CHROME_EXE') else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for f in sys.argv[2:]:

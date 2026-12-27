@@ -5,7 +5,7 @@ from playwright.sync_api import sync_playwright
 f,out=sys.argv[1:3];E=os.environ.get;port=E('PORT','8977');N=int(E('N','60'));DT=float(E('DT','.2'))
 STUB='''()=>{const G=WebGL2RenderingContext.prototype;for(const n of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','clear','clearBufferfv','clearBufferfi','blitFramebuffer','generateMipmap'])G[n]=function(){}
  const e=R.getContext().getExtension('WEBGL_multi_draw');if(e){const P=Object.getPrototypeOf(e);for(const n of Object.getOwnPropertyNames(P))if(/^multiDraw/.test(n)){P[n]=function(){};e[n]=function(){}}}}'''
-RUN='''([n,dt])=>{const T=[],H=[];for(let i=0;i<n;i++){const a=performance.now();drawB5(dt);T.push(performance.now()-a);const L=People6.live,b=L.batch,l=L.control.latest;let h=0;const u=new Uint32Array(b.matrices.buffer,b.matrices.byteOffset,l.length*288);for(let k=0;k<u.length;k++)h=(Math.imul(h,31)+u[k])|0;H.push([l.length,h])}return [T,H]}'''
+RUN='''([n,dt])=>{const T=[],H=[];for(let i=0;i<n;i++){const a=performance.now();(lower?drawB5:draw)(dt);T.push(performance.now()-a);const L=window.People6?.live;if(!L?.batch){H.push([0,0]);continue}const b=L.batch,l=L.control.latest;let h=0;const u=new Uint32Array(b.matrices.buffer,b.matrices.byteOffset,l.length*288);for(let k=0;k<u.length;k++)h=(Math.imul(h,31)+u[k])|0;H.push([l.length,h])}return [T,H]}'''
 def main():
  with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':E('CHROME_EXE')} if E('CHROME_EXE') else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--no-proxy-server','--disable-background-networking'])

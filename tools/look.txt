@@ -1,2 +1,2 @@
-SOFT=1 python3 tools/actor_shape.py out 외부 7F 1F B1 14F 2F
-SOFT=1 python3 tools/actor_shape.py out 12F 17F B2 B4 5F 10F 16F
+for f in 7F 1F; do NOSHAPE=1 TOP=1 python3 tools/frame_det.py $f out/끔_$f.json; TOP=60 python3 tools/frame_det.py $f out/켬_$f.json; NOSHAPE=1 TOP=1 python3 tools/frame_det.py $f out/끔2_$f.json; TOP=1 python3 tools/frame_det.py $f out/켬2_$f.json; done
+SOFT=1 python3 tools/actor_shape.py out 외부 7F 1F B1 14F 2F 5F 12F B2
