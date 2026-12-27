@@ -822,11 +822,11 @@ function children(data){
  }
 }
 // 승하차 중인 차만 기존
-// SameCars33 차체/바퀴/옆문/짐칸 원본으로, 같은 슬롯에 한 번만 그린다.
+// 세워 둔 차와 똑같은 모형 한 벌(road36.one)로, 같은 슬롯에 한 번만 그린다. 예전엔 여기만 SameCars33 표를 따로 써서 문 여닫는 차만 이음 줄이 검은 점으로 튀었음(광수 12/27)
 function write39(ex,st,dirty,fr){
- const T=G.THREE,C=G.SameCars33
- if(!C?.atlas39)return
- const pass=st.service39??=st.pass39(64*C.largest,C.atlas39)
+ const T=G.THREE,one=st.road36?.one
+ if(!one)return
+ const pass=st.service39??=st.pass39(64*Math.max(...one.near.map(a=>a.length/2)))
  const box=ex.box??=new T.Sphere(new T.Vector3(),4)
  pass.n=pass.k=0
  for(const c of ex.A.parked.values()){
@@ -842,8 +842,8 @@ function write39(ex,st,dirty,fr){
   if(show){c.trunk=g.trunk;c.doors=g.doors;c.lamp=g.lamp;st.write(c)}
   box.center.set(c.x,c.y+.85,c.z)
   if(fr&&!fr.intersectsSphere(box))continue
-  const list=C.lists[c.type]
-  for(let i=0;i<list.length;i+=2)pass.bit.setXYZW(pass.n++,list[i],c.slot,list[i+1],1)
+  const list=one.near[c.type]
+  for(let i=0;i<list.length;i+=2)pass.bit.setXYZW(pass.n++,list[i],c.slot,list[i+1],0)
   pass.idx.setX(pass.k++,c.slot)
  }
  pass.tri=pass.n*32+pass.k*2;pass.upload()
