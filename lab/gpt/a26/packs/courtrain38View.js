@@ -433,10 +433,12 @@ function paint(R,camera,f=0,day=0){
  const visible=(x,y,h,r=3.2)=>{bound.center.set(260+x,h+.85,18-y);bound.radius=r;return CR.reference||frustum.intersectsSphere(bound)}
  wetLayer.update(f,day,st)
  g.begin(day,R.getRenderTarget()?.texture.encoding||R.outputEncoding)
+ const wet46=st.wet>.003||st.snow>.002||st.p>.008
+ sim.map.doors.forEach((d,i)=>{if(d.f<=L&&visible(d.x,d.y,d.h))g.keep('문'+i+(wet46?'w':''),()=>entrance(g,d,st))})
+ sim.bridges.forEach((b,i)=>{if(b.f<=L&&visible((b.a+b.b)/2,b.y,H[b.f],(b.b-b.a)*.5+2.5))g.keep('다리'+i+'/'+st.snow,()=>bridge(g,b,st))})
+ if(L>=8)g.keep('눈'+st.snow,()=>shelterSnow(g,st.snow))
+ g.settled()
  for(const e of sim.sites)if(e.f<=L&&visible(e.x,e.y,H[e.f]))table(g,e)
- for(const d of sim.map.doors)if(d.f<=L&&visible(d.x,d.y,d.h))entrance(g,d,st)
- for(const b of sim.bridges)if(b.f<=L&&visible((b.a+b.b)/2,b.y,H[b.f],(b.b-b.a)*.5+2.5))bridge(g,b,st)
- if(L>=8)shelterSnow(g,st.snow)
  rainEffects(g,L,st);handProps(g,f)
  CR.cost={ownBodies:0,weather:g.end(),...CR.batchInfo()}
  const save=R.autoClear,reset=R.info.autoReset

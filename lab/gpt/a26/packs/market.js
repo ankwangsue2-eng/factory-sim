@@ -7055,7 +7055,7 @@ function kitchen26(T,parent,entries,F){
   const near26=window.AutoDoor26?.list()
   for(let d of leaves){
    if(d.rrHold33!=null){d.goal=d.rrHold33;d.until=null;if(d.open!==d.goal)d.setOpen(d.goal);continue}
-   if(near26?.length&&d.auto&&d.push&&window.AutoDoor26.near(d,near26)){d.goal=1;d.until=t+800;dirty=true}
+   if(near26?.length&&d.auto&&d.push&&window.AutoDoor26.near(d,near26)){d.goal=1;d.until=t+800} // 열려 있는 문 곁에 서 있기만 해도 매 장 층 전체를 다시 굽던 것(12/27). 움직일 때는 아래 줄이 알림
    if(d.goal&&d.until&&t>d.until){d.goal=0;d.until=null}
    if(d.open!==d.goal){d.open+=Math.sign(d.goal-d.open)*min(abs(d.goal-d.open),delta*2.2);doorStamp++;dirty=true}
   }

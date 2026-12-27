@@ -1,1 +1,2 @@
-python3 tools/cells_look.py out 287:-34.5:9,308.8:-28.2:8,308.8:-28.2:16,300:-58.4:10 8F 9F; python3 tools/cells_look.py out 308.8:-28.2:8,313:-34.5:9 10F 11F
+FLAG=ANS_BAKE46 python3 tools/load_same.py out 7F 2F 11F 1F 3F
+FLAG=ANS_BAKE46 SKIP=12 SHOTS=6 python3 tools/load_same.py out 5F B1; Q='&weather=비' FLAG=ANS_BAKE46 python3 tools/load_same.py out 8F 14F

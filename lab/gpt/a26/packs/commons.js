@@ -5,6 +5,16 @@ const sectionFloors12=window.sectionFloors12=[{"h":0,"rise":6},{"h":6,"rise":6},
 const cinemaAssets=window.cinemaAssets18={"logo_1.jpg":"packs/asset-8ff1eb7d2d99b3.webp","관사인_01.png":"packs/asset-8fb1539381f073.webp","관사인_02.png":"packs/asset-4162cf2402e2a8.webp","관사인_03.png":"packs/asset-a11a1c925785c6.webp","관사인_04.png":"packs/asset-c6bedabef216d4.webp","로고_01.png":"packs/asset-2f1ee0b239d4b3.webp","로고_01_dark.png":"packs/asset-a585b3cf9d38b4.webp","메뉴판_01.png":"packs/asset-89dad22a14d72f.webp","메뉴판_02.png":"packs/asset-01b3779f839b9d.webp","시간표_01.png":"packs/asset-3cc41f2361193c.webp","시간표_02.png":"packs/asset-291336706797b1.webp","ad_winter_1.mp4":"cinema/video/ad_winter_1.mp4","ad_summer_1.mp4":"cinema/video/ad_summer_1.mp4","hall1.mp4":"cinema/video/hall1.mp4","hall2.mp4":"cinema/video/hall2.mp4","hall3.mp4":"cinema/video/hall3.mp4","hall4.mp4":"cinema/video/hall4.mp4","ident_cinema.mp4":"cinema/video/ident_cinema.mp4","trailer_up02.mp4":"cinema/video/trailer_up02.mp4","trailer_up07.mp4":"cinema/video/trailer_up07.mp4","hall1_poster.jpg":"packs/asset-e7fed74533a190.webp","hall2_poster.jpg":"packs/asset-3487246eb7ab98.webp","hall3_poster.jpg":"packs/asset-f9bcf21c81b3d5.webp","hall4_poster.jpg":"packs/asset-9f7f3b32cae0cd.webp","upcoming_01.jpg":"packs/asset-5d70bdda472738.webp","upcoming_02.jpg":"packs/asset-62aa149cf0fb55.webp","upcoming_03.jpg":"packs/asset-59f923830f16fa.webp","upcoming_04.jpg":"packs/asset-df9dd509d6b3c0.webp","upcoming_06.jpg":"packs/asset-2bd2f450eb6831.webp","upcoming_07.jpg":"packs/asset-7507cb132ea187.webp","upcoming_08.jpg":"packs/asset-64e3b483a69f44.webp"}
 // 자동 유리문 공용 (광수 12/25): 평소 닫힘, 사람이 1.8 m 안에 오면 열리고 지나가면 0.8초 뒤 닫힘.
 // 사람 시스템은 AutoDoor26.people(()=>[{x,y,h}]) 한 줄로 이어 붙임(평면 좌표 m, h = 발 높이). 사람이 없으면 아무 일도 안 함.
+// 큰 점 표에서 바뀐 토막(from~to, 숫자 칸)만 올림(12/27). 문 한 짝이 움직일 때 층 전체의 점 표(1층 5.8 MB)를 매 장 다시 올리던 것. 아직 안 올라간 것이 있으면 합침
+window.Patch46=(a,from,to)=>{
+ if(globalThis.ANS_BAKE46===false){a.updateRange.offset=0;a.updateRange.count=-1;a.needsUpdate=true;a.log46=null;return}
+ if(!a.hook46){a.hook46=true;a.seen46=-1;const f=a.onUploadCallback;a.onUploadCallback=function(){this.seen46=this.version;f?.call(this)}}
+ const r=a.updateRange,wait=a.version!==a.seen46
+ if(!wait){r.offset=from;r.count=to-from}
+ else if(r.count>=0){const e=Math.max(to,r.offset+r.count);r.offset=Math.min(from,r.offset);r.count=e-r.offset}
+ a.needsUpdate=true
+ const L=a.log46||(a.log46=[]);L.push(a.version,from,to);if(L.length>192)L.splice(0,96)
+}
 const AutoDoor26=window.AutoDoor26={range:1.8,hold:.8,sources:[],
  people(fn){this.sources.push(fn);return()=>{const i=this.sources.indexOf(fn);if(i>=0)this.sources.splice(i,1)}},
  list(){return this.sources.flatMap(f=>f()||[])},
@@ -871,7 +881,7 @@ async function pack11(C,keep,exterior=false){
     }
     locate()
     if(o.userData.lamp26&&pass===0)o.userData.tint26=q=>{const A=g.attributes.color,Z=alpha?4:3;for(let j=0;j<L;j++){const i=(first+j)*Z;colors[i]=q.r;colors[i+1]=q.g;colors[i+2]=q.b}A.needsUpdate=true}
-    if(moving.has(o))o.userData.rewrite=()=>{locate();pAtt.needsUpdate=true;nAtt.needsUpdate=true}
+    if(moving.has(o))o.userData.rewrite=()=>{locate();Patch46(pAtt,3*first,3*(first+L));Patch46(nAtt,3*first,3*(first+L))}
     if(!source.boundingBox)source.computeBoundingBox()
     if(pass===0){
      b.copy(source.boundingBox).applyMatrix4(o.matrix);b.getSize(dims);b.getCenter(center)
@@ -919,6 +929,7 @@ async function pack11(C,keep,exterior=false){
  }
  const inv=new T.Frustum(),mat=new T.Matrix4(),s=new T.Sphere()
  C.packed=detail
+ const layers46=[...new Set(detail.flatMap(d=>d.ranges.map(a=>a.layer)))]
  C.refresh=(camera,span)=>{
   C.scene.updateMatrixWorld(true)
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
@@ -928,7 +939,11 @@ async function pack11(C,keep,exterior=false){
   const eye=camera.getWorldDirection(new V()).negate()
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
-  for(let {mesh,g,indices,ranges} of detail){
+  // 카메라·보이는 층 겹·밤낮이 그대로이고 그 뒤로 아무도 차례표를 안 건드렸으면 다시 고르지 않음(12/27). 고르면 차례표 1~3 MB를 다시 올리게 됨
+  const seen46=globalThis.ANS_BAKE46!==false&&camera.isOrthographicCamera&&C.floor12!==2?[...inv.planes.flatMap(p=>[p.normal.x,p.normal.y,p.normal.z,p.constant]),eye.x,eye.y,eye.z,span,innerHeight,C.night<.15,!!C.deck25,!!(C.ground199||C.section12?.schedule20),...layers46.map(k=>C.groups[k].visible)]:null
+  const hold46=seen46&&C.pick46&&seen46.every((v,i)=>v===C.pick46.key[i])&&detail.every((d,i)=>{const q=C.pick46.at[i];return d.g.index.version===q[0]&&d.g.drawRange.count===q[1]&&d.g.drawRange.start===0&&d.mesh.visible===q[2]})
+  if(hold46)faces=C.pick46.faces
+  else for(let {mesh,g,indices,ranges} of detail){
    let cursor=0,dst=g.index.array
    for(let a of ranges){
     if(C.floor12===17&&camera.isPerspectiveCamera&&C.vip17?.hiddenCore(a,camera))continue;
@@ -1028,6 +1043,7 @@ async function pack11(C,keep,exterior=false){
    }
    mesh.visible=cursor>0;g.setDrawRange(0,cursor);g.index.needsUpdate=true;faces+=originalFaces22
   }
+  C.pick46=seen46&&{key:seen46,faces,at:detail.map(d=>[d.g.index.version,d.g.drawRange.count,d.mesh.visible])}
   for(const a of C.chairBatches){
    let mesh=a.mesh,k=0,fm=a.farMesh,q=0
    if(!fm)mesh.geometry=far?a.far:a.near
@@ -16697,7 +16713,7 @@ function environmentCache12(W,C,rig){
  const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texelFetch(zz,ivec2(gl_FragCoord.xy),0).x;}')
  mat.depthWrite=true;mat.depthTest=true;mat.depthFunc=T.AlwaysDepth
  return {
-  paint(camera,refresh,photo){
+  paint(camera,refresh,photo,inside46=false){ // inside46 = 층 안만 바뀜
    if(!cell||cell.width!==rt.width||cell.height!==rt.height){
     cell?.dispose();cell=new T.WebGLRenderTarget(rt.width,rt.height,{depthTexture:new T.DepthTexture(rt.width,rt.height)})
     cell.texture.encoding=T.sRGBEncoding
@@ -16715,7 +16731,7 @@ function environmentCache12(W,C,rig){
    const court26=!photo&&(C.floor12===14||C.floor12===15)&&camera.isOrthographicCamera&&Number.isFinite(C.cutHeight)&&(far28??=globalThis.ANSWide28?.start(C))
    const staffOnly=!!C.deck25&&!photo&&camera.isOrthographicCamera&&span<16
    const office=!!C.office26&&C.floor12===15&&!photo,plain46=Still46.at(C.floor12)&&camera.isOrthographicCamera&&!rt.samples,layered=(two||staffOnly||office)&&!plain46/* 2·15·16층의 옛 저장은 문·의자 하나만 움직여도 바깥까지 다시 그렸음 → 저장 그림(Still46)이 대신함(12/27) */
-   const build21=layered&&still21(refresh||inner!==previous)
+   const build21=layered&&still21(refresh||inside46||inner!==previous)
    const bakeClip05=fn=>staffOnly?cull195(W,camera,span,fn,false,Infinity,true):fn()
    const yard38=!photo&&typeof road26!=='undefined'&&road26?.stage
    const stamp38=yard38?(yard38.revision38||0):-1
@@ -16823,6 +16839,25 @@ globalThis.benchTop26=poly=>{
  return out
 }
 globalThis.courtBelow26=(name,cam)=>cam.isPerspectiveCamera&&/^(테라스 카페 4–7F|4F · 노을 언덕|티크 스툴|파라솔과 비스트로|테라조 선반 · 발걸이|자두색 라운지 18석|전망 라운지 · 3섬|계단 · 7층 → 8층)/.test(name)
+// 문처럼 작은 토막만 움직였으면 그 점이 든 칸의 상자만 다시 잼(12/27)
+function box46(h,p,g,j){
+ const orig=h.orig,b=new THREE.Box3(),V=new THREE.Vector3(),low=g.attributes.treeY18,wall=g.attributes.fvw
+ for(let l=j*60,end=Math.min(l+60,orig.length);l<end;l++){
+  b.expandByPoint(V.fromArray(p.array,orig[l]*3))
+  if(low&&low.getX(orig[l])>0){V.y=low.getX(orig[l]);b.expandByPoint(V)}
+  else if(wall&&wall.getX(orig[l])>.5&&wall.getX(orig[l])<20.5){V.y-=2.4;b.expandByPoint(V)}
+ }
+ return b.expandByScalar(.12)
+}
+function patchGrid46(h,p,g){
+ const L=p.log46;if(globalThis.ANS_BAKE46===false||!L)return
+ let n=0,from=1/0,to=-1;for(let i=0;i<L.length;i+=3)if(L[i]>h.rev){n++;from=Math.min(from,L[i+1]);to=Math.max(to,L[i+2])}
+ if(n!==p.version-h.rev)return // 기록에 없는 바뀜이 있으면 전부 다시 잼
+ if(!h.span46){const m=h.span46=new Uint32Array(h.grid.length*2);for(let j=0;j<h.grid.length;j++){let a=4294967295,b=0;for(let l=j*60,e=Math.min(l+60,h.orig.length);l<e;l++){const v=h.orig[l];if(v<a)a=v;if(v>b)b=v}m[2*j]=a;m[2*j+1]=b}}
+ const a=Math.floor(from/3),b=Math.ceil(to/3)
+ for(let j=0;j<h.grid.length;j++)if(h.span46[2*j]<b&&h.span46[2*j+1]>=a)h.grid[j]=box46(h,p,g,j)
+ h.rev=p.version
+}
 function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site26=false){
  const precise15=site26===3||site26===14,lens26=site26===2||precise15,upper21=clip21!==null
  if(upper21)atrium199=true
@@ -16962,6 +16997,7 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
   const a=g.index,D=g.drawRange,s=D.start,n=Math.min(D.count,(a?a.count:p.count)-s)
   if(n<(atrium199&&span<30?24:600)||s%3||n%3)return
   let h=memo.get(g)
+  if(h&&h.rev!==p.version&&h.a===a&&h.version===a?.version&&h.p===p)patchGrid46(h,p,g)
   if(!h||h.a!==a||h.version!==a?.version||h.p!==p||h.rev!==p.version){
    const orig=a?.array||((p.count>65534?new Uint32Array(p.count):new Uint16Array(p.count)).map((_,i)=>i))
    const temp=new T.BufferAttribute(new orig.constructor(orig.length),1).setUsage(T.DynamicDrawUsage)
@@ -16998,7 +17034,10 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    return false
   }
   let k=0
-  for(let j=Math.floor(s/60);j<h.grid.length&&j*60<s+n;j++){
+  const key46=globalThis.ANS_BAKE46===false?null:[...local.elements,...o.matrixWorld.elements,eye.x,eye.y,eye.z,s,n,cull,shell,one,precise15,deck25&&span<16,upper21?clip21:-1,h.rev,h.version]
+  const same46=key46&&h.key46&&key46.every((v,i)=>v===h.key46[i])
+  if(same46)k=h.k46
+  else for(let j=Math.floor(s/60);j<h.grid.length&&j*60<s+n;j++){
    if(!fr.intersectsBox(h.grid[j]))continue
    const l=Math.max(s,60*j),u=Math.min(s+n,60*j+60)
    if(!precise15&&!(deck25&&span<16)&&!cull){h.temp.array.set(h.orig.subarray(l,u),k);k+=u-l;continue}
@@ -17025,9 +17064,10 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     h.temp.array[k++]=ai;h.temp.array[k++]=bi;h.temp.array[k++]=ci
    }
   }
+  if(!same46){h.key46=key46;h.k46=k;if(k&&k!==n){const u=h.temp.updateRange;u.offset=0;u.count=key46?k:-1;h.temp.needsUpdate=true}}
   if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
   if(k===n)return
-  const count=D.count;g.index=h.temp;g.index.needsUpdate=true;g.setDrawRange(0,k)
+  const count=D.count;g.index=h.temp;g.setDrawRange(0,k)
   undo.push(()=>{g.index=a;g.setDrawRange(s,count)})
  }
  try{W.traverseVisible(filter);return render()}finally{for(let i=undo.length-1;i>=0;i--)undo[i]()}
@@ -17593,7 +17633,7 @@ function createCinema(level){
  function home(){result.high=floor>1;result.mezzanine=false;result.setInside(false);setPose(cin11.home(level))}
  function pose(a){p=a.slice();waiting=true}
  // 상품을 집거나 문·의자가 바뀐 것뿐이면 층 안만 다시 고름: 바깥 그림(제일 무거움)은 그대로 둠
- function inner46(){if(Still46.at(C.floor12))soft46=true;else waiting=true}
+ function inner46(){if(Still46.at(C.floor12)||globalThis.ANS_BAKE46!==false)soft46=true;else waiting=true} // 저장 그림을 안 켠 층도 바깥은 그대로 둠(끄기 ANS_BAKE46=false)
  function resize(){waiting=true;boot.stats.bake={width:rt.width,height:rt.height,scale:clarity.scale}}
  function tap(e){
   if(e.wc193){result.press=null;return}
@@ -17819,7 +17859,7 @@ function createCinema(level){
    }
    shared.light.value=state.light
    if(result.lite)C.peopleLimit=0
-   lastView=[day,result.high,result.lid].join();waiting=false
+   lastView=[day,result.high,result.lid].join();waiting=inner46=false
   }
   C.nav?.cull?.(camera);C.staffView?.(camera,span,clock)
   if(C.photoExterior){
@@ -17841,7 +17881,7 @@ function createCinema(level){
   if(!(floor>=4&&globalThis.CourtRain38?.enabled())&&Rest26.rest(C,camera,span,result,refresh||softly,settle))return {base,moving:{triangles:0,calls:0},held:true}
   R.info.reset();R.setRenderTarget(rt);R.clear()
   globalThis.CourtRain38?.prepare(camera,floor)
-  envCache.paint(camera,refresh,C.photoExterior)
+  envCache.paint(camera,refresh,C.photoExterior,softly)
   // The custom sixth/seventh-floor batches settle after their first pass.
   // Resolve them into the existing offscreen target before presenting once.
   if((floor===6||floor===7)&&!settled26){

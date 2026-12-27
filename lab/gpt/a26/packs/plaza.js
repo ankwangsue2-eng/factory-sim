@@ -3171,7 +3171,7 @@ window.Show18=(()=>{
   const a=geom.attributes.position
   for(let i=b.shade.start+1;i<b.shade.end;i+=3)
    a.array[i]=amount===0?.5:1.2+3.98*scale-amount*(5.18-positions[i])*(.69+3.98*scale)/4.67
-  b.cloth=amount;b.low=scale;a.needsUpdate=true
+  b.cloth=amount;b.low=scale;Patch46(a,b.shade.start,b.shade.end)
  }
  // Translate in the local frame and clip the portion inside the pocket.
  // Rebuild the visible rectangle only, including its low LoD and printed front.
@@ -3199,9 +3199,9 @@ window.Show18=(()=>{
   for(const k of ['position','normal']){
    const dst=coarseGeometry.attributes[k]
    dst.array.set(a[k].array.subarray(start,end),b.leaf.coarse)
-   dst.needsUpdate=true
+   Patch46(dst,b.leaf.coarse,b.leaf.coarse+end-start)
   }
-  a.normal.needsUpdate=a.position.needsUpdate=true;b.rot=amount;b.height=scale
+  Patch46(a.normal,start,end);Patch46(a.position,start,end);b.rot=amount;b.height=scale
  }
  function move(item,x,y,h,hide,changed,tilt=0){
   const a=geom.attributes
@@ -3228,8 +3228,8 @@ window.Show18=(()=>{
     a.normal.array[i+1]=normals[i+1]*c+s*o
    }
   }
-  if(item.dress)a.normal.needsUpdate=true
-  a.position.needsUpdate=true
+  if(item.dress)Patch46(a.normal,item.start,item.end)
+  Patch46(a.position,item.start,item.end)
   Object.assign(item,{X:x,Y:y,h,hide,tilt})
  }
  const step=u=>max(0,min(1,u)),ease=u=>step(u)**2*(3-2*step(u))

@@ -4735,10 +4735,21 @@ const Lean26=window.Lean26=(()=>{
 })()
 // 화면에서 반 점보다 작은 조각만 안 그림(광수 12/27 11:45). errs = 벌마다 겉모양 오차(m, 0번 = 온 모양), px = 1 m 가 화면 몇 점(CSS)인지. 끄기: 주소에 &fine45=0
 // 숫자 그림(DataTexture)에서 쓴 줄까지만 올림. 처음 자리를 잡을 때(그래픽이 끊겼다 살아난 뒤도)는 온 높이로
+// 표가 지난번 올린 것과 다른가. 늘 바뀌는 표(뼈대)는 열 번 내리 다르면 한동안 안 견줌
+const fresh46=(t,used)=>{
+ if(t.skip46>0){t.skip46--;t.old46=null;return true}
+ const d=t.image.data,n=Math.min(d.length,Math.max(1,used)*t.image.width*4),o=t.old46
+ let i=0;if(o&&t.used46===n&&!t.wait46)while(i<n&&o[i]===d[i])i++
+ if(o&&i===n&&t.used46===n&&!t.wait46){t.miss46=0;return false}
+ if((t.miss46=(t.miss46||0)+1)>10){t.miss46=0;t.skip46=60;t.old46=null;return true}
+ if(!o||o.length<n)t.old46=d.slice(0,n);else o.set(d.subarray(0,n))
+ t.used46=n;return true
+}
 window.Rows46=(t,used,full)=>{
  const P=R.properties,im=t.image,first=!t.rows46
  if(full||first)t.rows46=full||im.height
  if(first){const back=()=>{t.image.height=t.rows46;t.wait46=0},then=t.onUpdate;t.onUpdate=function(...a){back();then?.apply(this,a)};t.addEventListener('dispose',back)}
+ if(globalThis.ANS_BAKE46!==false&&!first&&!full&&!fresh46(t,used))return // 지난번에 올린 것과 똑같으면 안 올림
  used=t.wait46=Math.max(1,used,t.wait46||0) // 아직 안 올라간 줄이 있으면 그것까지
  im.height=P.get(t).__webglInit&&P.get(t.source).__version!==undefined?Math.min(t.rows46,used):t.rows46
  t.needsUpdate=true

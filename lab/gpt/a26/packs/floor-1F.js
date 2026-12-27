@@ -3850,7 +3850,7 @@ vec3 wall24(float room,vec2 uv){
   const near26=window.AutoDoor26?.list()
   for(let d of leaves){
    if(d.rrHold33!=null){d.goal=d.rrHold33;d.until=null;if(d.open!==d.goal)d.setOpen(d.goal);continue}
-   if(near26?.length&&d.auto&&d.push&&window.AutoDoor26.near(d,near26)){d.goal=1;d.until=t+800;wake46()}
+   if(near26?.length&&d.auto&&d.push&&window.AutoDoor26.near(d,near26)){d.goal=1;d.until=t+800}
    if(d.goal&&d.until&&t>d.until){d.goal=0;d.until=null}
    if(d.open!==d.goal){d.open+=Math.sign(d.goal-d.open)*min(abs(d.goal-d.open),delta*2.2);doorStamp++;wake46()}
   }
