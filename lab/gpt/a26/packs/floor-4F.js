@@ -2352,6 +2352,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
       }
      }
     }
+    ${win.Goods40A?.shader4||''}
     gl_FragColor=vec4(pow(max(vec3(0.),col*light),vec3(2.2)),alpha);
     #include <encodings_fragment>
    }`;
@@ -3550,6 +3551,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
      item.dyed=win.Outfit35.dye(s.번호,item.dyed,shoes?Math.floor(i/2):i)
      if(bar){let d=item.h*(1-win.Outfit35.len());item.y+=d;item.h-=d}
     }
+    win.Goods40A?.item4(q,s,e,item,G)
     parts.push(item);
     if(forms26&&G==='한'&&s.form==='한벌'){
      forms26.rack(s,item,world(item.x,item.d,item.y),q.look??r.a)/* 한 무리는 한 방향: 상품표의 '돌림'은 마네킹에 안 씀 */
@@ -3651,6 +3653,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
   // Every bay in the field is sent whole: rack, trim, shelf, dressing and each article in
   // its full form. No ranking, no triangle allowance.
   function render(cam,vp,level){
+   if(win.Goods40A)level=0
    if(win.Outfit35){level=0;win.Outfit35.refresh("4F",racks,()=>win.Outfit35.reskin4(racks))}
     fr26.setFromProjectionMatrix(local26.copy(vp));
     for(const b of bins){b.blocks.length=0;b.n=0}

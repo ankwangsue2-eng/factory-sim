@@ -181,6 +181,11 @@ document.write('<script src="packs/versions.js?t='+Date.now()+'"><\/script>')</s
 // ci/33 첫 계절은 여름이다. 시계 창이나 season 값으로 바꾼다.
 if(window.ANS_PEOPLE35||window.ANS_SEASON38!==false)window.ANS_SEASON=(new URLSearchParams(location.search).get('season')||'여름')
  window.ANS_HIGH35=window.ANS_PEOPLE35&&window.ANS37.on('full35')
+// sign40 · 한 번 정한 표기를 안내판과 간판 양쪽에서 사용한다.
+window.ANSsign40=new URLSearchParams(location.search).get('sign40')!=='0'&&{basement:[
+  ['16F','전망 레스토랑'],['13F','문화홀'],['7F','하늘 정원 식당가'],
+  ['1F','명품·화장품·영화관'],['B1','식품관·푸드홀'],[null,'주차장']
+]}
  globalThis.packPath37=name=>'packs/'+name
  const pack=(...f)=>f.map(k=>'<script src="'+packPath37(k)+'?v='+packV26(k)+'"><\/script>').join('')
  document.write(pack('goods40a.js'))

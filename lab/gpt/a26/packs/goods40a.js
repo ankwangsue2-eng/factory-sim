@@ -84,9 +84,10 @@ const colours={
  '팝업존 서':[0x566d63,0xb59a6f,0x47778a,0xd2847e],
  '팝업존 동':[0x9b543d,0x516d71,0xcc8990,0xa48743]
 }
+const tinted=new Set('병 막 단 가 지 모 갑 덩 판 천'.split(' '))
 function hue(b,r,p){
  const tones=colours[b.name]
- if(!tones||!('병 막 단 가 지 모 갑 덩 판 천'.split(' ').includes(r.g))||r.image)return r.main
+ if(!tones||!tinted.has(r.g)||r.image)return r.main
  const index=(r.seed+p.i+(p.k||0))&3
  return tint(r.main,tones[index],(p.i||p.k) ? .32 : .14)
 }
@@ -257,7 +258,7 @@ function finish(T,f,plan,what,stock,groups,xyz,rgba,uv){
   const y0=g.p0.y-g.Z,invH=.5/g.Z,invW=.5/g.A
   for(let j=g.v;j<g.v+g.nv;j++){
    const i=j*4,k=rgba[i+3]
-   if(k>9||k===7)continue
+   if(k>9||k===7||((k===4||k===5)&&cls>2))continue
    const x=xyz[j*3]-g.p0.x,z=xyz[j*3+2]-g.p0.z
    const y=(xyz[j*3+1]-y0)*invH
    if(rail&&y>.86)continue
@@ -315,5 +316,55 @@ const surface=`
      }
     }`
 
-G.Goods40A={stats,hue,label,flap,form,replenish,prepare,finish,surface}
+// A bay shares one colour story. Match both shoes of a pair and keep a single
+// shade for the full depth of each facing. Seasonal dyes still provide the base.
+const palette4={
+ '4F-02':[0xadcfc5,0xde9879,0x9a7fa7,0xe1b369],
+ '4F-04':[0x714a58,0xbf9285,0xc397aa,0x6b5668],
+ '4F-07':[0x3e625d,0xa48353,0x5a4152,0x9a9591],
+ '4F-10':[0x658c9a,0x46546b,0xe7c8ae,0x8289a5],
+ '4F-19':[0x554744,0x40414b,0x676858,0x888d94],
+ '4F-30':[0x254367,0x778798,0x826550,0x253444],
+ '4F-33':[0x9e7051,0x454439,0xd2a04a,0x977f56],
+ '4F-35':[0x7d3339,0x444c79,0x76877a,0xa19b82],
+ '4F-38':[0x926749,0x976380,0x615286,0xc37464],
+ '4F-39':[0x59718a,0x325260,0x846b42,0x926957]
+}
+function item4(q,s,e,item,G){
+ const palette=palette4[q.room]
+ if(!palette||!/^#[\da-f]{6}$/i.test(item.dyed)||G==='한')return
+ const pair=G==='신'||e.정돈==='pair',i=pair?item.position>>1:item.position
+ const c=palette[(hash(s.번호)+i+(item.layer||0))&3]
+ if(G==='병'||G==='단'||G==='막'||G==='판'){
+  item.dyed=tint(item.dyed,c,.17)
+ }else if(['신','가','갠','옷','모','천','지'].includes(G)){
+  item.dyed=tint(item.dyed,c,G==='갠'?.29:.23)
+ }
+}
+const shader4=`
+    float aa40=max(fwidth(uv.x),fwidth(uv.y));
+    float close40=1.-smoothstep(.009,.056,aa40);
+    if(code==7.||code==8.){
+     float y40=p.y;
+     float rim40=1.-smoothstep(.005,.016+aa40,abs(y40-.07));
+     float mark40=1.-smoothstep(.002,.014+aa40,abs(y40-.323));
+     float foil40=1.-smoothstep(.003,.012+aa40,abs(y40-.645));
+     if(abs(face.y)<.66){
+      float catch40=pow(.5+.5*cos(13.*N.x-2.6*N.z),8.);
+      light+=.118*catch40+.09*rim40;
+      col=mix(col,accent*.49,mark40*close40*.76);
+      col=mix(col,vec3(.94,.78,.49),foil40*.78*close40);
+     }
+    }else if(code==28.){
+     float piping40=1.-smoothstep(.003,.015+aa40,abs(p.y-.208));
+     light+=close40*piping40*(.29*step(.02,cos(142.*uv.x))-.12);
+    }else if(code==1.||code==2.||code==3.||code==4.||code==20.){
+     float rib40=sin(91.*uv.x+1.7*sin(uv.y*8.+seed*4.));
+     float fibre40=sin(447.*uv.y)*sin(512.*uv.x+.45*rib40);
+     float thread40=1.-smoothstep(.003,.012+aa40,abs(min(uv.y,1.-uv.y)-.048));
+     light+=.031*rib40*close40+.063*fibre40*(1.-smoothstep(.002,.011,aa40));
+     if(code!=20.)light+=close40*thread40*(.137*step(-.35,cos(149.*uv.x))-.077);
+    }`
+
+G.Goods40A={stats,hue,label,flap,form,replenish,prepare,finish,surface,item4,shader4}
 })(window)
