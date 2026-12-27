@@ -312,11 +312,6 @@ function buildRoof(C,opts={}){
  for(const [x,y,w] of p.liftDoors)C.box(x,y+.015,k-.085,w,.08,.085,'#a98b62')
  for(const [x,y,w] of [p.coreDoor,...p.ports])C.box(x,y,k-.11,.19,w,.11,'#b29874')
  window.buildRoofYard(C.scene,{C,...opts})
- // T28–30 · 옥외 상영관의 바닥과 같은 그룹에서만 그린다.
- if(window.Fable24?.eye40T){
-  const trim=window.Fable24.make(C.THREE,C.groups.roof,'yard',k)
-  trim.root.traverse(o=>{o.userData.live11=true})
- }
 }
 function outline11(C,k){
  const p=PLAN,h=k==='2F'?p.second:p.third

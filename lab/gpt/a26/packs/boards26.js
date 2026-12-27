@@ -33,8 +33,6 @@ const list={
   {file:'B19',x:48.63,y:72.043,z:1.4,w:1.406,h:.806,face:'N'},{file:'B20',x:33.723,y:67.75,z:1.35,w:1.206,h:.676,face:'E'}],
  '16F':[{file:'A07',x:22.2,y:62.262,z:1.13,w:.38,face:'S'}]
 }
-// T01 · 배식구 S02의 기존 틀에 A11을 맞춘다. 아래로 겹치던 두 번째 몸체와 봉은 생략한다.
-if(g.Fable24?.eye40T)list['14F']=[{file:'A11',x:43.557,y:72,z:2.65,w:1.202,h:.682,face:'W'}]
 function drawTill(i){
  const m=shops[i-1],c=document.createElement('canvas'),W=c.width=396,H=c.height=244,k=c.getContext('2d')
  const put=(t,x,y,px,al,wide,col)=>{k.font='700 '+px+'px Pretendard, "Malgun Gothic", sans-serif';k.textAlign=al;k.textBaseline='middle';k.fillStyle=col;k.fillText(t,x,y,wide)}
