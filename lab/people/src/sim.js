@@ -1543,6 +1543,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    W6?.frame(clock);outfit35?.frame(clock);for(const f of Object.values(frames))f.visit36?.frame(clock)
    home38?.face(active,false,dt,draw?drawn:dt)
    if(draw&&frames[key]){globalThis.People40?.finish(active,frames[key],clock,drawn)}
+   if(draw)W6?.drawn() // 문이 '그려진 몸'을 보게(doors.js)
  }
  function report(){
    return {...stats,customers:stats.customers.size,clock:time,roles,count,ledger,all:roster.length,distinct:new Set(roster.map(a=>a.id)).size}
