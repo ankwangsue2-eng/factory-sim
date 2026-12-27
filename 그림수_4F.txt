@@ -1,0 +1,6 @@
+그림수 실패 Page.evaluate: Error: 열기 중단
+    at window.R6Health.ctx.watch (http://127.0.0.1:8977/a26/index.html?people=1:386:24)
+    at enterFloor (http://127.0.0.1:8977/a26/index.html?people=1:5277:96)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:4)
+    at UtilityScript.evaluate (<anonymous>:384:18)
+    at UtilityScript.<anonymous> (<anonymous>:1:47) []
