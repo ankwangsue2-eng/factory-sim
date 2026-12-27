@@ -201,7 +201,7 @@ function studio26(C,H,atlas) {
   }
   B.close=()=>{
    if(boxList.length){
-    const geom=new T.BoxGeometry(),N=boxList.length,obj=add(new T.InstancedMesh(geom,material('cube'),N),'cube');
+    const geom=new T.BoxGeometry(),N=boxList.length,obj=add(new T.InstancedMesh(geom,material('cube'),N),'cube');obj.userData.boxes27=boxList;/* 문짝 떼기(leaf6)가 문짝 상자의 원본 자리(arr·v)를 직접 고치게 내줌: 그림 자리표는 장마다 이 목록에서 새로 씀(12/27) */
     // For each box, send only its three camera-facing sides. Axis swaps
     // preserve winding, UV projection is in storey coordinates.
     const half=!C.exterior26;
