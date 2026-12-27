@@ -4,7 +4,7 @@
   --보기                                        계산하고 숫자만(안 씀)
 집기 번호표 = tools/shops26_items.json, 상품 크기·올리는 법 = tools/shops26_make.py(Shop.fill/place). 이 뒤에 tools/shops26_rest.py
 매장마다 손으로 적는 자리 0. 치수는 아래 RULE 하나."""
-import subprocess,sys,os,math,json,re,collections,random
+import subprocess,sys,os,math,json,re,collections,random,itertools
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import shops26_make as mk
 from shapely.geometry import Polygon,Point,LineString,box,MultiPolygon
@@ -751,13 +751,38 @@ def upper(F,names,R,PO,D,idn,lv=0):
         if c and s.gate:p=s.m(Point(c['x'],c['y']));lane.append(LineString([(s.gate[0]['x']+s.gate[0]['n'][0]*.3,s.gate[0]['y']+s.gate[0]['n'][1]*.3),p]).buffer(.6,cap_style=2))
     SK={str(i) for z in {n for n in names} for v in PO.get((F,z),('',{}))[1].values() for i in v};ob+=[s.m(p) for s in S for p in (stands(F,SK,(.52,.42)[lv]) if lv<2 else []) if s.full.buffer(.1).intersects(s.m(p))]
     dz=[zone_of(d,RULE['door'] if d['open'] else .95,.12) for s in S for d in s.doors];U=fr.flat(C.difference(C.exterior.buffer(.9)).difference(unary_union(ob+[h.buffer(.9,join_style=2) for h in holes]+dz+lane)))
-    import itertools
+
     cand=[]
     for dp in ((.8,.75,.65) if area<150 else (.8,)):
         for Ls in ((3.72,2.54,1.32),(3.72,2.54),(2.54,1.32),(2.54,),(1.32,)) if area<150 else ((3.72,),(2.54,),(3.72,2.54)):
             v,rows=lay_rows(fr,U,area<150,area*3,dp,Ls=Ls)
             if rows:cand.append((sorted(rows,key=lambda r:(r[0],r[1])),dp))
     LEN=lambda r:(r[2]-r[1])/fr.R*(fr.R-(r[3]+r[4])/2);cand.sort(key=lambda c:-sum(LEN(r) for r in c[0]));best=(-1,{})
+    def fit2(n,rows):
+        """짝과 똑같은 줄(자리·개수)을 전부 씀. 종류를 줄마다 나누고, 상품 칸이 짝보다 적으면 그 줄 가운데에 짧은 매대로"""
+        name,pools=PO[(F,n)];st=next(s for s in S if s.zone==n);m=(lambda x,y,a:(round(2*AX-x,3),round(y,3),round(-a%(2*math.pi),4))) if st.e else (lambda x,y,a:(round(x,3),round(y,3),round(a%(2*math.pi),4)))
+        W={k:sorted([mk.MAP[F]['items'][str(i)]['w']+.024 for i in v],reverse=True) for k,v in pools.items()};k0=idn[0];C_=[];N=len(rows)
+        if N<len(W) or N>min(8,sum(map(len,W.values()))):return None
+        for ks in itertools.product(W,repeat=N):
+            if len(set(ks))<len(W):continue
+            w=[0]*N
+            for k,L_ in W.items():
+                ix=[t for t in range(N) if ks[t]==k]
+                for v in L_:
+                    e=[t for t in ix if w[t]+v<=LEN(rows[t])-.045]
+                    if not e:break
+                    q=min(e,key=lambda t:(w[t]/LEN(rows[t]),t));w[q]+=v
+                else:continue
+                break
+            else:
+                if min(w)>0:C_.append((sum((1-a/LEN(r))**2 for a,r in zip(w,rows))+.1*sum(a!=b for a,b in zip(ks,ks[1:])),ks,w))
+        for _,ks,w_ in sorted(C_,key=lambda c:c[0])[:12]:
+            sh=mk.Shop(F,n,name,take=[i for v in pools.values() for i in v]);sh.r=[];sh.A=0;idn[0]=k0
+            for (r,s0,s1,q0,q1),k,wn in zip(rows,ks,w_):
+                K,h,d=mk.KIND[k][:3];d=min(d,q1-q0+.1);q=(q0+q1)/2;rr=fr.R-q;x,y=fr.P((s0+s1)/2,q);a=math.atan2(fr.O[0]-x,-(fr.O[1]-y));w=min((s1-s0)/fr.R*(rr-d/2),wn+.06);X,Y,A=m(x,y,a);sh.add(K,X,Y,A,round(w,3),d,h,round(rr+d/2,3),None,pool=k)
+            sh.fill({k:list(v) for k,v in pools.items()},idn,True);on={r[6] for r in sh.it.values() if len(r)>6}
+            if not sh.left and all(k in on for k in range(N)):return sh
+        idn[0]=k0;return None
     def fit(n,rows,commit=False):
         name,pools=PO[(F,n)];st=next(s for s in S if s.zone==n);m=(lambda x,y,a:(round(2*AX-x,3),round(y,3),round(-a%(2*math.pi),4))) if st.e else (lambda x,y,a:(round(x,3),round(y,3),round(a%(2*math.pi),4)))
         need={k:sum(mk.MAP[F]['items'][str(i)]['w']+.03 for i in v) for k,v in pools.items()};k0=idn[0]
@@ -776,7 +801,43 @@ def upper(F,names,R,PO,D,idn,lv=0):
                 sh.fill({k:list(v) for k,v in pools.items()},idn,True)
                 if not sh.left:return sh
         idn[0]=k0;return None
-    for rows,dp in cand:
+    if len(has)==2:   # 짝: 줄 자리·개수까지 똑같이
+        k0=idn[0];more=[]
+        if area<150:
+            for dp in (.8,.75,.65):
+                for Ls in ((2.85,),(2.85,1.32),(1.32,),(2.54,1.32)):
+                    v,rows=lay_rows(fr,U,1,area*3,dp,Ls=Ls)
+                    if rows:more.append((sorted(rows,key=lambda r:(r[0],r[1])),dp))
+        # 매장마다 저만의 빈자리(짝의 가구가 안 막는 곳): 상품이 짝보다 많으면 남는 칸만 여기에
+        def own(n):
+            s=next(s for s in S if s.zone==n);ids={str(i) for v in PO[(F,n)][1].values() for i in v};h=[q for q in s.hole if q.area>.5]
+            o=[s.m(Polygon(q['poly'])).buffer(.9,join_style=2) for i,q in s.own.items() if i not in ids and q.get('poly') and isinstance(q['kind'],str) and q['kind'] not in mk.SOFT and q['kind'] not in('exitsign','plant')]+[s.m(p) for p in tills8(F) if s.full.buffer(.1).intersects(s.m(p))]
+            if lv<2:o+=[s.m(p) for p in stands(F,{str(i) for v in PO[(F,n)][1].values() for i in v},(.52,.42)[lv]) if s.full.buffer(.1).intersects(s.m(p))]
+            c=big(s.full.difference(unary_union(h)).buffer(0)) if h else s.full
+            return fr.flat(c.difference(c.exterior.buffer(.9)).difference(unary_union(o+[q.buffer(.9,join_style=2) for q in h]+dz+lane)))
+        OWN={n:own(n) for n in has};T_=[];nl=min(len([i for v in PO[(F,n)][1].values() for i in v]) for n in has)
+        for rows,dp in cand+more:
+            for k in range(1,min(len(rows),6)+1):
+                for sub in itertools.combinations(rows,k):
+                    bay=sum(int((LEN(r)-.03)/1.22) for r in sub)
+                    if bay<=nl:T_.append((-bay,k,0 if dp>.7 else 1,len(T_),list(sub)))
+        T_.sort(key=lambda c:c[:4])
+        for *_,rows in T_[:900]:
+            idn[0]=k0;o={}
+            for n in has:
+                o[n]=fit2(n,rows)
+                if not o[n]:
+                    dq=rows[0][4]-rows[0][3];u=OWN[n].difference(unary_union([box(r[1]-1.05,r[3]-.95,r[2]+1.05,r[4]+.95) for r in rows]));X=[]
+                    for Ls in ((2.54,),(1.32,),(2.85,),(1.62,),(3.72,)):
+                        v,e=lay_rows(fr,u,1,area*3,dq,Ls=Ls)
+                        X+=[(sum(LEN(r) for r in s),len(X)+z,list(s)) for k in range(1,4) for z,s in enumerate(itertools.combinations(e[:8],k))]
+                    for _,_,e in sorted(X,key=lambda c:(len(c[2]),c[0],c[1]))[:40]:
+                        o[n]=fit2(n,rows+[(90+r[0],)+tuple(r[1:]) for r in e])
+                        if o[n]:break
+                if not o[n]:break
+            if len(o)==2 and all(o.values()):best=(2,o,rows);print('   ',names,'거울 줄',[round(LEN(r),2) for r in rows]);break
+        else:idn[0]=k0
+    for rows,dp in cand if best[0]<len(has) else []:
         o={n:fit(n,rows) for n in has};c=sum(v is not None for v in o.values())
         if c>best[0]:best=(c,o,rows)
         if c==len(has):break

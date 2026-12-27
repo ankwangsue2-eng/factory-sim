@@ -3,7 +3,7 @@
 점마다 가장 가까운 집기를 찾아(고치기 전 판의 처음 자리·놓인 자리 모두 봄) 그 집기의 새 자리로. 없어진 집기는 같은 매장 같은 종류의 가장 가까운 것으로.
 늘 고치기 전 판(BASE)에서 다시 계산하므로 몇 번 돌려도 같음. shops26_vmd.py 다음에"""
 import json,math,os,re,subprocess,sys
-R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');BASE='190d43333';A='lab/gpt/a26/packs/'
+R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');BASE='3608530af';A='lab/gpt/a26/packs/'
 old=lambda f:subprocess.run(['git','show',BASE+':'+f],cwd=R,capture_output=True,check=True).stdout.decode()
 dat=lambda t:json.JSONDecoder().raw_decode(t[t.index('const DATA=')+11:])[0]
 D0=dat(old(A+'shops26.js'));D1=dat(open(R+'/'+A+'shops26.js',encoding='utf8').read());M0=json.loads(old('tools/shops26_items.json'));M1=json.load(open(R+'/tools/shops26_items.json'))
