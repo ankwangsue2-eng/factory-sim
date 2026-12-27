@@ -1089,7 +1089,10 @@ function place17(M,key,batch,i,a,m,t,fixed){
  const z=cue.off,origin=[a.rx+sin(ang)*z,(fixed??G.PEOPLE_FLOOR?.[key]?.ground??a.f?.ground??0)+(a.lift6||0),a.ry+cos(ang)*z]
  const B=batch.matrices
  const weight=fixed!=null?1:cue.weight
+ // 식탁 앞에 앉은 사람은 어떤 동작이든 다리(관절 3~8)와 치마(15)는 앉은 그대로 둠: 꼰 무릎이 식탁 위로 솟음(광수 12/27)
+ const legs=(m.sit||a.sit4>.45)&&(m.table??=table17(a))?B.slice(i*288+36,i*288+108):null,hem=legs&&B.slice(i*288+180,i*288+192)
  M.write(batch,i,o,origin,ang,a,weight,!!a.goal&&!m.sit)
+ if(legs){B.set(legs,i*288+36);B.set(hem,i*288+180)}
  m.ori=origin;m.row=i
  // 시작, 끝, 방향 전환에서 두 표본 사이 실제 손바닥 이동량을 제한한다.
  const prev=m.previous||(m.previous=[]),dt=t-m.last
