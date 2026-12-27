@@ -2792,6 +2792,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    const c=cos(A),a=sin(A),side=[-1,1],cover=art&&!s.sw;
    const ink={key,feature:s.feature,uv:G==='옷'&&!s.sw?s.uv:undefined},pattern=art&&s.sw?s:ink;
    function shape(g,i,j,k,W,L,H,col=co,code=5,turn=0,pitch=0,obj=ink,acc=sec,grid=blank){
+    if(u.cloth41&&code>=1&&code<=4)grid=[grid[0],40+u.cloth41,grid[2]]
     put(o,g,x+i*c-a*j,d+i*a+c*j,y+k,W,L,H,col,code,acc,A+turn,pitch,obj,grid)
    }
    function beam(X,Y,Z,I,J,K,w,col=gold,tag=15,g=0,diam=w){
@@ -3562,20 +3563,20 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
     if(pile){
      if(k===Z-1){
       const bottom=parts[n-k],towerWidth=wall?(e.진열폭-.018)*wx:.935*wx,fh=baseY+hh-lo;
-      put(z.cheap,0,u,v,lo+fh/2,towerWidth,length,fh,bottom.dyed,20,dyed,0,0,null,[1,Z,1]);
+      put(z.cheap,0,u,v,lo+fh/2,towerWidth,length,fh,bottom.dyed,20,dyed,0,0,null,[1,Z,item.cloth41?40+item.cloth41:1]);
       if(front&&s.uv&&!s.sw&&!reserve){
        let a=min(width*.91,length*.935*s.aspect),b=min(length*.935,width*.91/s.aspect);
        put(z.cheap,13,u,v,lo+fh+.001,a,.001,b,dyed,12,s.sec,A,PI/2,s)
       }
       if(reserve){
        const h0=baseY-lo;
-       if(h0>.001)put(z.fine,0,u,v,lo+h0*.5,towerWidth,length,h0,bottom.dyed,20,dyed,A,0,null,[1,Z-1,1]);
+       if(h0>.001)put(z.fine,0,u,v,lo+h0*.5,towerWidth,length,h0,bottom.dyed,20,dyed,A,0,null,[1,Z-1,item.cloth41?40+item.cloth41:1]);
        const foldedLeg=s.has(/바지|치마|데님/);
-       put(z.fine,7,u,v,baseY+.477*hh,width,length,.938*hh,dyed,2,s.sec,A,0,{key:s.key,feature:s.feature},[0,0,foldedLeg?1:0]);
+       put(z.fine,7,u,v,baseY+.477*hh,width,length,.938*hh,dyed,2,s.sec,A,0,{key:s.key,feature:s.feature},[0,item.cloth41?40+item.cloth41:0,foldedLeg?1:0]);
        if(foldedLeg)put(z.fine,0,u,v+.243*length,baseY+.963*hh,width*.816,length*.151,.064*hh,mix(dyed,dark,.222),4,dyed,A);
        else put(z.fine,0,u,v-.468*length,baseY+.421*hh,width*.801,.003,.107*hh,mix(dyed,dark,.309),4,dyed,A)
       }else dress(z,item,z.fine,true)
-     }else if(!reserve)put(z.fine,0,u,v,baseY+hh*.499,width,length,hh*.99,dyed,20,dyed,A,0,null,[1,1,1])
+     }else if(!reserve)put(z.fine,0,u,v,baseY+hh*.499,width,length,hh*.99,dyed,20,dyed,A,0,null,[1,1,item.cloth41?40+item.cloth41:1])
     }else{
      if(special){
       showPiece(z,item,z.cheap,1);showPiece(z,item,z.fine,2)
