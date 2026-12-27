@@ -7430,7 +7430,8 @@ function createParty29(f,count,make,seed,kids=false){
  function surface(x,y,r){return !hush(x,y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,r)}
  function safe(a,x,y,dx,dy){
    // 이미 좁은 틈·문턱에 들어선 사람은 거기서 걸어 나올 수 있음
-   if(!surface(x,y,.264)&&!(hush(a.x,a.y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,.264)&&(!n.privy[n.ids[n.grid(x,y)]]&&!n.privyAt(x,y)||n.privyAt(a.x,a.y)))||!free(x-.5*dx,y-.5*dy,.259))return false
+   // 앞사람이 좁은 길목(dead)을 지나가 버렸으면 뒤처진 사람도 그 길목을 지나 따라감: 전에는 길목 앞에서 혼자 30초 넘게 서 있었음(지하 1층 와인 줄 34초, 1층 31초)
+   if(!surface(x,y,.264)&&!(!aisle43&&a!==a.party29?.lead&&a.party29?.waiting&&n.ids[n.grid(x,y)]>=0&&!lobby6[n.ids[n.grid(x,y)]]&&free(x,y,.264))&&!(hush(a.x,a.y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,.264)&&(!n.privy[n.ids[n.grid(x,y)]]&&!n.privyAt(x,y)||n.privyAt(a.x,a.y)))||!free(x-.5*dx,y-.5*dy,.259))return false
    if(aisle43){
      const k=n.ids[n.grid(x,y)]
      if((n.shut?.[k]||lobby6[k])&&!passage43(a,x,y))return false
