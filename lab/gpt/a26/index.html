@@ -26,7 +26,7 @@
   night36:'night36','night36-data':'night36',night36Scene:'night36',
   'walk362-data':'night362',walk362:'night362',yield362:'night362',reel362:'night362',stage362:'night362',
   kitchen35:'kitchen35',supply33:'kitchen35',restroom33:'restroom33',
-  crowdperf34:'crowdperf34',identity36:'identity36',roadperf36:'roadperf36'
+  crowdperf34:'crowdperf34',identity36:'identity36'
  }
  function load(name){
   if(name==='moments17')return flags.moments17||flags.kitchen35||flags.night36
@@ -36,7 +36,7 @@
  G.ANS37=Object.freeze({base:'982b4c6d',version:'38',flags:Object.freeze(flags),on:k=>flags[k]!==false,load})
  G.ANS_IDENTITY36=flags.identity36
  G.ANS_CROWDPERF34=flags.crowdperf34
- G.ANS_ROADPERF36=flags.roadperf36
+ G.ANS_ROADPERF36=q.get('roadperf36')!=='0' // 차 그리기는 늘 이 길(정밀 모형 하나). 0 이면 화면 밖 세모 빼기만 끔
 })(window)
 
 

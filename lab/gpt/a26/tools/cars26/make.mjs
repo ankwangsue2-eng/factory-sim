@@ -1,4 +1,4 @@
-// 챗GPT 차 25종(lab/gpt/cars25)을 폰용 묶음으로 바꿈: packs/cars26/{base,mid}.bin · near-<차>.bin
+// 챗GPT 차 25종(lab/gpt/cars25)을 폰용 묶음으로 바꿈: packs/cars26/base.bin · near-<차>.bin
 //  node tools/cars26/make.mjs <meshoptimizer 폴더>      (a26 폴더에서. npm i meshoptimizer 1.3.0)
 // 단계: 0 near(원본 그대로) · 1 mid(원본) · 2 far(원본) · 3 tiny(far를 줄임, 위에서 층 전체를 볼 때)
 // 꼭짓점 8바이트: a = x12 | y12<<12 | 색번호8<<24,  b = z13 | 법선x8<<13 | 법선y8<<21
@@ -111,8 +111,8 @@ for(const c of cat){
  cars.push({key:c.key,name:c.name,kind:c.kind,size:[fit.width,fit.height,fit.length],wheel:w,door:d,fd:fit.frontDoor,rd:fit.rearDoor,rz:fit.rearZ,fz:fit.frontZ,radius:fit.radius,paints:c.paints,tris:lv.map(ps=>ps.reduce((s,q)=>s+q.I.length/3,0)),trunk:hinge||0,load:fit.anchors?.trunk_load||0,step:fit.anchors?.trunk_step||0,doors:mid.slice(5,9).some(q=>q.I.length)?1:0,slide:fit.key==='carnival'?3:fit.key==='ray'?1:0})
  console.log(c.key,'near/mid/far/tiny',cars.at(-1).tris.join('/'),'보이는 far',tn.vis,'색',pal.length)
 }
-const lay=l=>all[l].map(ps=>ps.map(q=>q.part)),flat=l=>all[l].flat()
-const b2=stream(flat(2)),b3=stream(flat(3)),b1=stream(flat(1)),KB=n=>(n/1024).toFixed(0)+' KB'
-let sum=save('base.bin',{pal,cars,far:lay(2),tiny:lay(3),farN:b2.head,tinyN:b3.head},Buffer.concat([b2.data,b3.data]));console.log('base.bin',KB(sum))
-let s=save('mid.bin',{mid:lay(1),midN:b1.head},b1.data);console.log('mid.bin',KB(s));let t=0
+// 줄인 모형(mid·far·tiny)은 면이 찢어져 있어 싣지 않음(광수 12/27): 정밀 near 하나만
+const KB=n=>(n/1024).toFixed(0)+' KB'
+console.log('base.bin',KB(save('base.bin',{pal,cars},Buffer.alloc(0))))
+let t=0
 all[0].forEach((ps,i)=>{const q=stream(ps),z=save('near-'+cars[i].key+'.bin',{near:ps.map(p=>p.part),nearN:q.head},q.data);t+=z});console.log('near 25종 합',KB(t),'한 종 평균',KB(t/25),'색 오차',worst.toFixed(1))

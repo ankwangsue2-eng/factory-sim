@@ -1,2 +1,4 @@
-for q in "" "&wardrobe34=0" "&crowdperf34=0" "&outfit35=0" "&memory39=0" "&cloth40=0&staff40=0" "&touch40=0&food40=0"; do Q="$q" TAG="끔${q}_" timeout 200 python3 tools/load_time.py out 12F 7F; done; true
-for q in "&faces38=0" "&eye40b=0&eye40L=0" "&identity36=0&night36=0&kitchen35=0" "&memory36=0&roadperf36=0" "&audit36=0" "&prelink=0" ""; do Q="$q" TAG="끔2${q}_" timeout 200 python3 tools/load_time.py out 12F 7F; done; true
+SAME=1 PAINT=2 TAG=새_ timeout 1300 python3 tools/car_look.py out 0 3
+TAG=새_ timeout 1300 python3 tools/car_look.py out 1 3
+TAG=새_ timeout 1300 python3 tools/car_look.py out 2 3
+S=1c3e5457ddb296a95aeff72608ba4c9388203c17; git fetch -q --depth 1 origin $S; mkdir -p lab/gpt/old && git archive $S lab/gpt/a26 | tar x -C lab/gpt/old; BASE=/old/lab/gpt/a26 SAME=1 PAINT=2 TAG=옛_ timeout 1300 python3 tools/car_look.py out 0 6
