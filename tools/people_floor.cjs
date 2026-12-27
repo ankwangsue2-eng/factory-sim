@@ -18,12 +18,13 @@ const read=f=>fs.readFileSync(path.join(A26,'packs',f+'.js'),'utf8')
 const r3=v=>round(v*1000)/1000
 // ───────────────────────── 1. 게임 자료 읽기
 function json(s,i){let d=0,q=false,j=i;for(;;j++){const c=s[j];if(q){if(c==='\\')j++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{'||c==='[')d++;else if((c==='}'||c===']')&&!--d)break}return JSON.parse(s.slice(i,j+1))}
-const text=read(pack),retail=N>=2&&N<=6,upper=!!UPPER.plans[FL],strict=upper||retail
+const text=read(pack),retail=N>=2&&N<=6,upper=!!UPPER.plans[FL],strict=upper||retail,laid=retail||N>=8&&N<=10/* 곡선 가구(shops26)를 놓는 층 */
 // 실제 매장과 같은 순서로, 에스컬레이터 문 제거 → 집기 이동 → 곡선 가구 배치.
 const layout={}
-if(retail)for(const file of ['escalator26','shops26'])new Function('window',read(file))(layout)
+if(laid)for(const file of ['escalator26','shops26'])new Function('window',read(file))(layout)
 const fx=layout.Shops26?.data[FL]?.fx||[]
-const signature=crypto.createHash('sha1').update(text+(retail?read('shops26')+read('escalator26')+read('commons'):'')).digest('hex').slice(0,12)
+const shop26=F=>read('shops26').replace(/const DATA=.*/,m=>{const w={};new Function('window',read('shops26'))(w);return JSON.stringify(w.Shops26.data[F])})/* 다른 층 진열이 바뀌어도 이 층 표시는 그대로 */
+const signature=crypto.createHash('sha1').update(text+(retail?shop26(FL)+read('escalator26')+read('commons'):laid?shop26(FL):'')).digest('hex').slice(0,12)
 // 게임이 층을 만들 때 쓰는 COURT26.fit 을 공통 묶음에서 그대로 꺼내 씀(베끼지 않음)
 function court26(){
  const L=read('commons').split('\n'),i=L.findIndex(l=>l.startsWith('const PLAN = window.CINEMA_PLAN')),j=L.findIndex(l=>l.startsWith('const COURT26=')),e=L.findIndex((l,k)=>k>j&&l.startsWith('})()'))
@@ -50,7 +51,7 @@ function source(){ // 자리를 나중에 옮기는 줄까지 얹은 값
    for(let k=0;k<L.length;k++)if(/^ if\(!p\.(bench26|eye26|fit1224|gates26|line1225)\)\{/.test(L[k]))for(;;k++){code+=L[k]+'\n';if(L[k]===' }')break}
    const i=text.indexOf(' for(let i=p.items.length;i--;)if(/피팅 가림판');if(i>0)code+=text.slice(i,text.indexOf('\n',i))+'\n'
    new Function('p',code)(u)}
-  if(retail)layout.Shops26.apply(FL,u.items,u.queues)
+  if(laid)layout.Shops26.apply(FL,u.items,u.queues)
   objs=[...u.items||[]]
   for(const c of ['staff14','office26','vip17'])(o[c]?.objs||[]).forEach((q,i)=>objs.push([q.id??i,q]))
   if(N===16){
@@ -101,8 +102,8 @@ function put(id,o,src){
  }
  if(!Number.isFinite(x+y)||!w||!d)return
  const q={id,x:260+x,z:18-y,w,d,a:atan2(f[0],-f[1]),h:o.h??1,room:o.room||o.shop||'',label:o.label||o.what||'',kind:o.kind||'',goods:!!(o['상품']?.length||o.goods||goodsKinds.test(o.kind||'')),seat:o.seat||0,src}
+ if(laid&&src==='plan')q.fx=o.shop26||0
  if(retail&&src==='plan'){
-  q.fx=o.shop26||0
   q.goods=!o.staff&&/^(isle|shelf|stage|win|show|display|low|island|nest|hangr|gond)$/.test(q.kind)&&!(/직원 수납|보관함/.test(q.label))
  }
  ;(upper&&/^(stool|arm|seat)$/.test(q.kind)||q.kind==='chair'||/^(스툴|의자|직원 의자)/.test(q.label)&&q.w<.75?chairs:items).push(q)
@@ -446,6 +447,15 @@ if(retail)for(const room of new Set(counters.map(c=>c.room))){
   const i=near.find(i=>!walls(i))??near[0];if(i!==near[0])console.log('  안내 직원 자리 옮김',room,nav.X[near[0]].toFixed(2)+','+nav.Y[near[0]].toFixed(2),'→',nav.X[i].toFixed(2)+','+nav.Y[i].toFixed(2),walls(i)?'(그래도 막힘)':'');c.home=P([...take([nav.X[i],nav.Y[i]]),a]);c.server=true;c.patrol=true
  }
 }
+// 새 진열(shops26.js 의 staff): 순회 직원은 입구 맞이 자리에서, 시착실 앞·줄 끝 직원은 붙박이로
+if(retail)for(const [sx,sy,yaw,kind,room] of layout.Shops26?.data[FL]?.staff||[]){
+ const c=counters.find(c=>c.room===room),x=260+sx,z=18-sy;let at=null
+ for(const r of [0,.2,.4,.6,.9])for(let k=0;k<(r?8:1)&&!at;k++){const p=[x+sin(k*PI/4)*r,z+cos(k*PI/4)*r];if(nav.free(...p,.42)&&nav.nearest(...p,1.25)>=0&&clearOf(p,.6)&&leaves(...p))at=p}
+ if(!at){miss.push(['점원 자리가 막힘('+kind+')',{id:room,label:kind,x,z}]);continue}
+ if(kind==='맞이'){if(c?.server)c.home=P([...take(at),yaw]);continue}
+ let to=null;for(let k=0;k<8&&!to;k++){const a=yaw+(k&1?-1:1)*ceil(k/2)*PI/4,g=[at[0]+sin(a)*.805,at[1]+cos(a)*.805];if(clearOf(g,.7)&&nav.free(...g,.3)&&nav.nearest(...g,1.25)>=0)to=[a,g]}
+ if(!to){miss.push(['점원 앞에 손님이 못 섬('+kind+')',{id:room,label:kind,x,z}]);continue}
+ take(at);take(to[1]);hosts.push({kind:'sell',q:P([...at,to[0]]),to:P([...to[1],to[0]+PI]),room})}
 // 매장 입구: 지나는 사람 수를 셀 자리. 거닐다 서거나 이야기할 자리는 입구 2.6 m 밖
 const gates=N&&S.plan?(S.plan.doors||[]).filter(v=>v[4]==='open'&&v[3]>=1.2&&nav.nearest(v[0],v[1],1.6)>=0).map(([x,z,a,w])=>[r3(x),r3(z),round(a*1e4)/1e4,r3(w)]):[],offGate=(p,r=2.6)=>gates.every(g=>hypot(g[0]-p[0],g[1]-p[1])>=r)
 // 3-5 거닐다 설 자리 · 이야기 자리
