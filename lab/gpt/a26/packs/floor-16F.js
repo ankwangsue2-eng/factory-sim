@@ -1698,7 +1698,7 @@ function Dining25({D,walkLegs25,Person,agents,log,free,reserve,options,stains,ma
    if(g!=='COMMON'){
     let d=bar?S:k?(m.home[0]<47?E:W):N
     job([m],start+53,299,'B1 위생·오픈 준비',[],'stock','cloth',d)
-    if(bar&&n<=3)job([m],61109,171,'B2 17시 교대·메뉴 전환',n===1?[[bx+min(.42,podium.size[0]*.38),byFront-.365]]:[[68.15+n*.52,61.16]],'guide','note',n===2?E:W)
+    if(bar&&n<=3)job([m],61109,171,'B2 17시 교대·메뉴 전환',n===1?[[bx+min(.42,podium.size[0]*.40),byFront-.365]]:[[68.15+n*.52,61.16]],'guide','note',n===2?E:W)
     if(r||k){
       if(start<53100)job([m],52200+19*n,150,'B2 인수인계',[],'guide','note',E)
       if(start<53100)job([m],54004+n*9,270,'F11 브레이크 정비',[],'stock','cloth',d)

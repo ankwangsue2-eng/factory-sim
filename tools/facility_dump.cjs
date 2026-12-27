@@ -60,7 +60,7 @@ for(const f of ['facility26','facility_up','facility27'])if(fs.existsSync(path.j
 const T=ctx.THREE;ctx.TABLE_FOOD=0
 for(const k in N){const f=k[0]==='B'?+(k!=='B1')*99:parseInt(k),I=N[k].items,byId=new Map(I.filter(i=>i.src==='deck'||i.src==='unit').map(i=>[String(i.id),i]))
  N[k].tri={base:0,more:0}
- if(f<10){const s=new T.Group(),unit=f<2?{scene:s,objects:new Map(I.filter(i=>i.src==='deck').map(i=>[i.id,{v:{label:i.label,kind:i.kind},key:'',draw(){}}]))}:{root:s,bounds:new Proxy({},{get:()=>1}),draw:[]}
+ if(f<10){const s=new T.Group(),unit=f<2?{scene:s,objects:new Map(I.filter(i=>i.src==='deck').map(i=>[i.id,{v:{label:i.label,kind:i.kind,basis:[i.x,i.y,1,0]},key:'',draw(){}}]))}:{root:s,bounds:new Proxy({},{get:()=>1}),draw:[]}
   const b={level:k,C:{[f<2?'unit21':'unit'+f]:unit}};ctx.Facility26.install(b,T)
   for(const r of b.facility26?.reports||[]){N[k].tri.base+=r[8];const h=r[0]<8000&&byId.get(String(r[0]));if(h)(h.fac||=[]).push(r[1]);else I.push({id:r[0],room:'',label:r[1],kind:r[1],x:(r[2]+r[5])/2,y:(r[3]+r[6])/2,b:[r[2],r[3],r[5],r[6]],z:[r[4],r[7]],src:'fac26'})}}
  const r=ctx.FacilityUp.mount(T,k,new T.Group(),0);if(!r)continue

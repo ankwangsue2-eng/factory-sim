@@ -2089,7 +2089,7 @@ function gallery198(acc){
   for(const s of [-1,1]){
    const Y=y+s*(w/2+.069)
    block(x-nx*.20,Y,lo,.4,.135,h,edge)
-   block(x+nx*.055,Y,lo,.165,.137,h,metal)
+   block(x+nx*.055,Y,lo,.165,.142,h,metal)
    block(x+nx*.142,Y,lo,.02,.064,h,gold)
   }
   block(x-nx*.20,y,hi,.4,w+.28,.14,edge)
@@ -6096,9 +6096,9 @@ function drain24(vc){
       /* 턱: 얇은 세운 판 두 면 + 윗면 */
       const A3=W(A[0],A[1],za),B3=W(B[0],B[1],zb),A4=W(A[0]+nx*.06,A[1]+ny*.06,za),B4=join41?
         W(B[0]+bb[(i+1)%n][0]*.06,B[1]+bb[(i+1)%n][1]*.06,zb):W(B[0]+nx*.06,B[1]+ny*.06,zb);
-      const c=C('#D6CCBA'),pts=[[A4,B4,za,zb]];
+      /* 칠 번호가 겹침 차례(index.html RULE26)를 정함: 턱 윗면이 옆면보다 앞이어야 모서리에 검은 점이 안 비침(12/27) → 두 칠을 1/255씩만 옮김 */const c=C('#D6CCBB'),pts=[[A4,B4,za,zb]];
       for(const [P,Q] of [[A4,B4]]){const P0=[P[0],za,P[2]],Q0=[Q[0],zb,Q[2]],P1=[P[0],za+.1,P[2]],Q1=[Q[0],zb+.1,Q[2]];for(const p of [P0,Q0,Q1,P0,Q1,P1]){vc.p.push(...p);vc.n.push(nx,0,-ny);vc.c.push(c.r,c.g,c.b)}}
-      quad([A3[0],za+.1,A3[2]],[B3[0],zb+.1,B3[2]],[B4[0],zb+.1,B4[2]],[A4[0],za+.1,A4[2]],'#DDD4C3');
+      quad([A3[0],za+.1,A3[2]],[B3[0],zb+.1,B3[2]],[B4[0],zb+.1,B4[2]],[A4[0],za+.1,A4[2]],'#DDD4C4');
       // 중정 모서리에서는 턱의 바깥면도 보임
       if(poly===D.inner&&Math.max(a[1],b[1])>50){const P0=[A3[0],za-.03,A3[2]],Q0=[B3[0],zb-.03,B3[2]],P1=[A3[0],za+.1,A3[2]],Q1=[B3[0],zb+.1,B3[2]];const out=((Q0[2]-P0[2])*nx+(Q0[0]-P0[0])*ny)<0;for(const p of out?[P0,Q1,Q0,P0,P1,Q1]:[P0,Q0,Q1,P0,Q1,P1]){vc.p.push(...p);vc.n.push(0,1,0);vc.c.push(c.r,c.g,c.b)}}
       st.curb_m+=L;
@@ -6452,7 +6452,7 @@ function facadeSigns(par){/* 모든 단계(멀리서도 보임): 남동 곡면 2
  const Pg=Acc(),Lg=Acc(),Fb=Acc();
  if(a0!==null){const Y0=6.3,Y1=30.2,FW=.45,FD=.5;ringStrip(Pg,a0,a1,Y0,Y1,.32,0,1,0,1);JYP.stat.media={range:[a0,a1],frame:[FW,FD],angles:[angOf(a0),angOf(a1)],elevations:[Y0,Y1],w:+(a1-a0).toFixed(1),h:23.9};
   /* 광고 틀(짙은 샴페인 금속 0.45 m 테, 벽에서 0.5 m — 그림은 테 안 0.18 m 들어감) + 틀 옆면 */const FR='#4a4640',FRi='#6d675e',n=Math.ceil((a1-a0)/1);
-  for(let k=0;k<n;k++){const sa=a0+(a1-a0)*k/n,sb=a0+(a1-a0)*(k+1)/n;sbox(Fb,sa,sb,-FD,-.02,Y1,Y1+FW,FR);sbox(Fb,sa,sb,-FD,-.02,Y0-FW,Y0,FR);sbox(Fb,sa,sb,-FD,-.3,Y1-.08,Y1,FRi);sbox(Fb,sa,sb,-FD,-.3,Y0,Y0+.08,FRi)}
+  for(let k=0;k<n;k++){const sa=a0+(a1-a0)*k/n,sb=a0+(a1-a0)*(k+1)/n;sbox(Fb,sa,sb,-FD,-.02,Y1,Y1+FW,FR);sbox(Fb,sa,sb,-FD,-.02,Y0-FW,Y0,FR);sbox(Fb,sa,sb,-FD,-.3,Y1-.08,Y1-.003,FRi)/* 3 mm: 층 보기에서 이 높이로 자르면 두 면이 번쩍였음 */;sbox(Fb,sa,sb,-FD,-.3,Y0+.003,Y0+.08,FRi)}
   sbox(Fb,a0-FW,a0,-FD,-.02,Y0-FW,Y1+FW,FR);sbox(Fb,a1,a1+FW,-FD,-.02,Y0-FW,Y1+FW,FR);
   /* 투광등(실제 대형 광고처럼 위에서 내려 비춤): 3 m마다 팔 1.6 m + 등기구 */for(let s=a0+1.5;s<a1-1;s+=3){sbox(Fb,s-.05,s+.05,-1.75,-FD,Y1+FW+.18,Y1+FW+.28,'#3a3733');sbox(Fb,s-.22,s+.22,-2.05,-1.6,Y1+FW+.02,Y1+FW+.3,'#2e2c29');sbox(Fb,s-.18,s+.18,-2.0,-1.65,Y1+FW,Y1+FW+.02,'#fff3d8')}}
  const put=(X,Z,y,w)=>{const [x,yy]=SIM2D(X,Z),s=ringS(x,yy),hh=w*.125;trace.logos.push({X,Z,y,w,s});ringStrip(Lg,s-w/2+.08,s+w/2+.08,y-hh-.12,y+hh-.12,.03,0,1,0,.5);ringStrip(Lg,s-w/2,s+w/2,y-hh,y+hh,.06,0,1,.5,1)};/* 벽에서 6 cm(옛 33 cm는 층 보기에서 굽은 벽 밖 허공에 떠 보임) *//* 그림자 먼저(아래 반), 앞면(위 반) */

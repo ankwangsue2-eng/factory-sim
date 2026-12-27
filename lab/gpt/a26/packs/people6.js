@@ -3800,7 +3800,7 @@ function retailView6(T,root,scene,data,redraw,unit){
     data.floor==='5F'||data.floor==='6F'?retailStream6(T,root,data):retailStock6(T,root,data)
  let dirty=false
  function move(s,where){
-  if(where==='hand'&&!held.has(s)){
+  if(where==='hand'&&!held.has(s)&&stock.can(s)){
    const piece=stock.take(s)
    if(!piece)return
    piece.mesh.frustumCulled=false
@@ -7439,7 +7439,10 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  }
  // 에스컬레이터는 여럿이 줄지어 타므로 임자 대신 가는 사람 수(load)만 셈
  function book(a,v){a.slot=v;if(v.type==='escalator')v.load=(v.load||0)+1;else if(v.type==='elevator'&&a.home36!=null&&A36?.leave(a.f)){v.load=(v.load||0)+1;a.car36=true}else v.owner=a}
- function release(a){const v=a.slot;if(v){if(v.type==='escalator')v.load--;else if(a.car36){v.load--;a.car36=false}else v.owner=null;a.slot=null}}
+ function release(a){const v=a.slot;if(v){
+   // 체험 자리 예약을 풀면 그 자리의 동작과 동행 약속도 함께 끝낸다.
+   if(flow42&&a.scenePlan){a.scenePlan=null;a.follows=false}
+   if(v.type==='escalator')v.load--;else if(a.car36){v.load--;a.car36=false}else v.owner=null;a.slot=null}}
  function leaveChair(a){
    a.sat6=null;if(a.chair>=0){a.exitChair=a.chair}
  }
@@ -7893,7 +7896,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      const key=worker?'assistantIndex':'customerIndex',j=f[key]||0,c=events[j]
      f[key]=(j+1)%events.length
      if(c.flags.includes('show')||!c.points.length||worker!==c.flags.includes('worker'))continue
-     const list=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k])
+     const list=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(Boolean)
      let v=freeSlot(list,f.nav,x,z,start?0:108)
      if(v)return {c,v}
    }
@@ -7914,7 +7917,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    inc(stats.events,'scene'+c.rank)
    if(c.flags.includes('group')&&!follow){
      // 가까운 두 번째 판매대나 같은 소파의 옆칸만 사용한다.
-     const alt=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(b=>b!==a.slot&&!b.only&&sq(b.q,a.slot.q)<(sit?1:2.9))
+     const alt=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(b=>b&&b!==a.slot&&!b.only&&sq(b.q,a.slot.q)<(sit?1:2.9))
      const v=freeSlot(alt,f.nav,a.x,a.y,.08)
      const b=v&&active.find(b=>b!==a&&b.f===f&&(b.role==='guest'||b.role==='employee')&&b.state==='stroll'&&!b.s&&!b.pair&&dsq(b.x-v.q[0],b.y-v.q[1])<12)
      if(b){release(b);b.scenePlan=c;b.follows=true;book(b,v);go(b,sit?'toBench':'browse',v.q);inc(stats.events,'group'+c.rank)}
@@ -8276,7 +8279,9 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        if(!q||dsq(a.x-q.x,a.y-q.y)>.16)a.aisle42={x:a.x,y:a.y,t:step}
        else{
          if(step-q.t>=88)pinned=true
-         if(f.key==='7F'&&step-q.t>=36&&n.ids[n.grid(a.x,a.y)]<0)edge=true
+         // 격자 밖에서 4.5초, 폭이 좁은 칸에서 16초 넘게 막힌 일행만 길을 다시 찾는다.
+         if(f.key==='7F'&&step-q.t>=36&&
+            (n.ids[n.grid(a.x,a.y)]<0||step-q.t>=128&&!n.free(a.x,a.y,.46)))edge=true
        }
      }
      if(edge&&leadOut42(g,n)){g.clearUntil42=step+12;continue}

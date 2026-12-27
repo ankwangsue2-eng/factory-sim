@@ -1743,12 +1743,12 @@ const ortho=new T.OrthographicCamera(-1,1,1,-1,.1,790),el=R.domElement
 let cam=ortho
 /* 같은 높이에 겹친 두 면이 각도마다 번쩍이지 않게, 이기는 쪽을 늘 정해 둠(광수 12/27 "각도에 따라서 계속 번쩍번쩍"). 전 층·바깥 공통
    ① 물건 묶음끼리: 이름으로 정한 차례 ② 한 묶음 안: 칠(색·재료 번호)마다 정해진 만큼 0~0.9 mm 뒤로.
-   값은 전 층 덤프(겹친 짝 4만 9천)로 맞춘 것(차례는 -.8~.6 안: 더 벌리면 3 mm 넘게 띄운 것이 뒤집힘): '일부러 1 mm 넘게 띄운 앞뒤가 안 뒤집히기'가 먼저, 번쩍임 줄이기가 다음. 고치면 tools/zfight_check.cjs 로 다시 셀 것(이 덩어리를 그대로 읽어 셈).
+   값은 전 층 덤프(겹친 짝 4만 9천)로 맞춘 것(한 상자의 윗면 칠이 옆면 칠보다 뒤로 밀리면 모서리에 검은 점이 비침 — tools/zfight_probe.py 로 찾아 칠을 1/255 옮김. 차례는 -.8~.6 안: 더 벌리면 3 mm 넘게 띄운 것이 뒤집힘): '일부러 1 mm 넘게 띄운 앞뒤가 안 뒤집히기'가 먼저, 번쩍임 줄이기가 다음. 고치면 tools/zfight_check.cjs 로 다시 셀 것(이 덩어리를 그대로 읽어 셈).
    깊이 한 칸 = (640~790 m)/2^24 = 0.04~0.05 mm, 셈 오차 0.05 mm(가장 나쁠 때 0.09, 4만 번 셈) */
 const RULE26=(()=>{
  const UNIT=.0425,STEP=18,DARK=.2,MIX=.7,ONE=1.6,K=[.051,.635,.3],KA=.553 // UNIT·DARK·MIX·ONE 은 mm
  const ORDER=[
-  [.6,/^$/],[-.6,/^Wide · EV$/],[-.4,/lift banks$|^EV · car/],[-.6,/^wood$/],[-.1,/^(rim|inn)$/],[-.3,/^(out|cw|cw17|lamp)$/],[-.45,/^lin$/],[.35,/fitted rooms$/],[-.8,/바깥벽 채움$|^B1 box$|^yard\.structure$/],[.2,/^Wide · liners$/],
+  [.6,/^$/],[-.6,/^Wide · EV$/],[-.4,/lift banks$|^EV · car/],[-.6,/^wood$/],[.5,/^rim$/],[-.1,/^inn$/],[-.3,/^(out|cw|cw17|lamp)$/],[-.45,/^lin$/],[.35,/fitted rooms$/],[-.8,/바깥벽 채움$|^B1 box$|^yard\.structure$/],[.2,/^Wide · liners$/],
   [0,/^R11 solid$/],[.4,/^box$|· workshop$/],[-.6,/^v2\.1 · shell$/],[-.4,/^vc$/],[-.5,/^Wide · Secondary/],[-.8,/테라스 카페/],[.2,/노을 언덕/],[-.1,/^Wide · Sky$/],[.2,/^Wide · Deck$/],[-.3,/^Wide · (Sky|Deck)/],[.1,/^S-HALL1 · 틀/],[-.6,/^S-(LOBBY|HALL)\d/],
   [-.1,/cabinetry/],[.2,/· finish$/],[-.4,/^쇼윈도 · 진열품/],[.4,/Mannequin26$|^시설 장비 |· hinges$|individual merchandise|^ESC-20 · 고정판|^B13 /],[-.5,/^유도등 26|^AN’S · 디테일.* solid$|책 표지$|^R11 tex/],[-.4,/^AN’S · 디테일.* type$/],
   [-.8,/^실내 바닥/],[.1,/상업층 바닥/],[-.5,/^steel$/]]
@@ -1759,6 +1759,62 @@ const RULE26=(()=>{
  const glsl=a=>'float back26='+(DARK/1e3).toFixed(6)+'*(1.-sqrt(clamp(dot(c26,vec3(.3,.59,.11)),0.,1.)))+'+(MIX/1e3).toFixed(6)+'*fract(dot(floor(c26*255.+.5),vec3('+K.map(v=>v.toFixed(3))+'))+max(0.,'+a+')*'+KA.toFixed(3)+');'
  return {rank,paint,one,glsl,UNIT,STEP}
 })()/*끝 RULE26*/
+/* 매장 가구 상자(2~13층 batchBoxes)끼리, 또 벽(R11 solid)과 같은 높이로 맞닿은 면을 1.6 mm씩 떼어 놓음 — 차례 값만으로는 못 가르는 같은 묶음 안 겹침(광수 12/27 "번쩍이는 것 전부").
+   작은 면이 앞, 큰 면이 뒤. 벽과 맞닿은 면은 벽 앞으로. 세모 수·재질 그대로, 상자 길이만 조금(최대 5 mm) 바뀜. globalThis.FLUSH26.log 에 [상자, 옮긴 면, ms] */
+globalThis.FLUSH26=(solid,C,root)=>{
+ const t0=performance.now(),STEP=.0016,F=[],box=[],put=(key,f)=>{let a=G.get(key);if(!a)G.set(key,a=[]);a.push(f)},G=new Map(),up=1e-5
+ const key=(n,d)=>(n[1]>.5?'u':n[1]<-.5?'v':Math.round(Math.atan2(n[2],n[0])*360/Math.PI))+'|'+d
+ for(const o of solid){
+  const e=o.m.elements;if(Math.abs(e[1])+Math.abs(e[4])+Math.abs(e[6])+Math.abs(e[9])>up){box.push(null);continue}
+  const L=[Math.hypot(e[0],e[2]),e[5],Math.hypot(e[8],e[10])],A=[[e[0]/L[0],0,e[2]/L[0]],[0,1,0],[e[8]/L[2],0,e[10]/L[2]]],b={o,L,A,move:[0,0,0,0,0,0]},i=box.push(b)-1
+  for(let k=0;k<6;k++){
+   const ax=k>>1,g=k&1?-1:1;if(k===3)continue // 바닥 쪽은 안 보임
+   const a=(ax+1)%3,c=(ax+2)%3,area=L[a]*L[c];if(area<.003||L[a]<.006||L[c]<.006)continue
+   const n=A[ax].map(v=>v*g),d=n[0]*e[12]+n[1]*e[13]+n[2]*e[14]+L[ax]/2,f={i,k,n,d,area,fix:0,out:0}
+   if(ax===1)Object.assign(f,{x:e[12],z:e[14],a:A[2],ha:L[2]/2,c:A[0],hc:L[0]/2})
+   else{const t=-n[2]*e[12]+n[0]*e[14],w=(ax===0?L[2]:L[0])/2;Object.assign(f,{t0:t-w,t1:t+w,y0:e[13]-L[1]/2,y1:e[13]+L[1]/2})}
+   F.push(f)
+  }
+ }
+ // 벽: 세워진 면만, 네모(세모 두 개)의 둘레로
+ let walls=0
+ try{
+  const mesh=C?.scene?.children.find(o=>o.name==='R11 solid');if(mesh&&root){
+   root.updateWorldMatrix(true,false);mesh.updateWorldMatrix(true,false)
+   const M=new THREE.Matrix4().copy(root.matrixWorld).invert().multiply(mesh.matrixWorld),P=mesh.geometry.attributes.position,I=mesh.geometry.index,q=[0,1,2].map(()=>new THREE.Vector3()),u=new THREE.Vector3(),v=new THREE.Vector3(),W=new Map()
+   for(let j=0;j+2<I.count;j+=3){for(let r=0;r<3;r++)q[r].fromBufferAttribute(P,I.getX(j+r)).applyMatrix4(M)
+    u.subVectors(q[1],q[0]);v.subVectors(q[2],q[0]);u.cross(v);const l=u.length();if(l<.02||Math.abs(u.y)/l>.001)continue
+    const n=[u.x/l,0,u.z/l],T=q.map(p=>-n[2]*p.x+n[0]*p.z),Y=q.map(p=>p.y),t0=Math.min(...T),t1=Math.max(...T),y0=Math.min(...Y),y1=Math.max(...Y)
+    if((t1-t0)*(y1-y0)>l*1.02)continue // 네모의 반쪽이 아닌 세모
+    const d=n[0]*q[0].x+n[2]*q[0].z,id=[Math.round(d*1e4),Math.round(t0*1e3),Math.round(t1*1e3),Math.round(y0*1e3),Math.round(y1*1e3),Math.round(n[0]*50)].join();if(W.has(id))continue
+    W.set(id,1);walls++;F.push({i:-1,n,d,area:0,fix:1,t0,t1,y0,y1})}
+  }
+ }catch(e){console.warn('[FLUSH26]',e)}
+ const hit=(a,b)=>{
+  if(a.t0!==undefined)return Math.min(a.t1,b.t1)-Math.max(a.t0,b.t0)>.004&&Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0)>.004
+  const x=b.x-a.x,z=b.z-a.z;for(const s of [a.a,a.c,b.a,b.c]){const r=f=>f.ha*Math.abs(f.a[0]*s[0]+f.a[2]*s[2])+f.hc*Math.abs(f.c[0]*s[0]+f.c[2]*s[2]);if(Math.abs(x*s[0]+z*s[2])>r(a)+r(b)-.004)return false}
+  return true}
+ const plain=(a,b)=>{const p=solid[a.i],q=solid[b.i];return p.rgba[3]===0&&q.rgba[3]===0&&p.uv===q.uv&&p.rgba[0]===q.rgba[0]&&p.rgba[1]===q.rgba[1]&&p.rgba[2]===q.rgba[2]}
+ F.sort((a,b)=>b.fix-a.fix||Math.round(b.d/3e-4)-Math.round(a.d/3e-4)||a.area-b.area)
+ let moved=0
+ for(const f of F){
+  f.now=f.d;const h=Math.floor(f.d/.004)
+  if(!f.fix){
+   let lo=0,hi=0;for(let s=-1;s<2;s++)for(const g of G.get(key(f.n,h+s))||[]){
+    if(g.i===f.i||Math.abs(g.d-f.d)>=STEP||f.n[0]*g.n[0]+f.n[1]*g.n[1]+f.n[2]*g.n[2]<.99996||!hit(f,g))continue
+    if(g.fix){if(f.d>g.d-2e-4)hi=Math.max(hi,g.d+STEP-f.d);else lo=Math.max(lo,f.d-g.d+STEP)}
+    else if(!plain(f,g))lo=Math.max(lo,f.d-g.now+STEP)}
+   let s=hi>0?hi:-Math.min(lo,.005);const b=box[f.i];if(s<0&&b.L[f.k>>1]<.012)s=0
+   if(s){f.now=f.d+s;b.move[f.k]=s;moved++}
+  }
+  put(key(f.n,h),f)
+ }
+ for(const b of box)if(b&&b.move.some(Boolean)){
+  const m=b.o.m=b.o.m.clone(),e=m.elements
+  for(let ax=0;ax<3;ax++){const p=b.move[2*ax],q=b.move[2*ax+1];if(!p&&!q)continue;const r=(b.L[ax]+p+q)/b.L[ax];for(let j=0;j<3;j++){e[4*ax+j]*=r;e[12+j]+=b.A[ax][j]*(p-q)/2}}
+ }
+ FLUSH26.log=[solid.length,F.length-walls,walls,moved,+(performance.now()-t0).toFixed(1)]
+}
 const FLAT26=(()=>{
  const gl=R.getContext(),source=gl.shaderSource.bind(gl)
  const own=/attribute\s+(?:(?:high|medium|low)p\s+)?vec([34])\s+(tone8|tone9|tone10|tone|tint|coating|paint2|finish|enamel)\s*;/
@@ -1768,7 +1824,10 @@ const FLAT26=(()=>{
    const m=/\bvColor\b/.test(src)?null:src.match(own),push=' gl_Position.z-=projectionMatrix[2][2]*back26;'
    const body=m?'{vec3 c26='+m[2]+'.rgb;'+RULE26.glsl(m[1]==='4'?m[2]+'.a':'0.')+push+'}\n'
     :'\n#if defined(USE_COLOR)||defined(USE_COLOR_ALPHA)||defined(USE_INSTANCING_COLOR)\n{vec3 c26=vec3(1.);\n#if defined(USE_COLOR)||defined(USE_COLOR_ALPHA)\nc26*=color.rgb;\n#endif\n#ifdef USE_INSTANCING_COLOR\nc26*=instanceColor;\n#endif\n'+RULE26.glsl('0.')+push+'}\n#endif\n'
-   src=src.slice(0,end)+body+src.slice(end)
+   // 칠 자료가 조건(#if) 안에서만 있는 재료는 같은 조건 안에서만 씀(17층에서 이 줄 때문에 물건이 안 그려졌음)
+   let open='',shut='';if(m){const st=[];for(const l of src.slice(0,m.index).split('\n')){const t=l.trim();if(/^#\s*if/.test(t))st.push([t]);else if(/^#\s*(else|elif)/.test(t))st[st.length-1]?.push(t);else if(/^#\s*endif/.test(t))st.pop()}
+    for(const q of st){open+='\n'+q.join('\n')+'\n';shut+='\n#endif\n'}}
+   src=src.slice(0,end)+open+body+shut+src.slice(end)
   }
   return source(sh,src)
  }
@@ -2121,7 +2180,7 @@ function drawStage(){
   road26.day=day;road26.light(state.light,sun,ambient)
  }
  if(typeof road26!=='undefined'&&road26?.select)road26.select(size,frustum,target)
- window.CourtRain38?.prepare(cam,0);R.setRenderTarget(rt);R.clear();vista26.paint(S,cam,R)
+ window.CourtRain38?.prepare(cam,0);R.setRenderTarget(rt);R.clear();{const back=Mesh45.use(S,Mesh45.px(size));try{vista26.paint(S,cam,R)}finally{back?.()}}
  shared.mpp.value=size/rt.height;shared.light.value=state.light
  if(output){R.setRenderTarget(output);R.clear();R.render(post,screen)}
  R.setRenderTarget(null)
@@ -2140,7 +2199,7 @@ function draw(dt=0){
  if((size<121||window.ANS_HIGH35)&&window.Life20&&!window.loadingPeople20)window.loadingPeople20=Life20.ready.then(()=>{dirty=true;if(!lower&&!loadingFloor&&R6Health.stage==='지상'&&/인물 얼굴/.test(R6Health.phase||''))R6Health.done()},e=>{console.warn(e);window.loadingPeople20=null;if(!lower&&!loadingFloor&&R6Health.stage==='지상')R6Health.done()})/* a23: 거리에서 얼굴 자료를 받은 뒤 감시를 끔(끄지 않으면 30초 뒤 '모형을 열지 못했습니다') */
  window.Life20?.advance(dt)
  window.ANS_CLOSE195?.tick(dt);window.ANS17Walk?.tick(dt,day,angle,pitch,size)
- R.info.reset();R.clear();R.render(blit,screen);R.render(D,cam);window.CourtRain38?.paint(R,cam,0,day);window.Life20?.outside(R,cam,traffic.walkers,window.CINEMA?.deck,!window.ANS_HIGH35&&size>=121);window.Day33?.outside(R,cam)
+ R.info.reset();R.clear();R.render(blit,screen);{const back=Mesh45.use(D,Mesh45.px(size));try{R.render(D,cam)}finally{back?.()}}window.CourtRain38?.paint(R,cam,0,day);window.Life20?.outside(R,cam,traffic.walkers,window.CINEMA?.deck,!window.ANS_HIGH35&&size>=121);window.Day33?.outside(R,cam)
  state.moving={...R.info.render};state.fr++
  if(state.fr<5||state.fr%15===0||changed){
   const a=state.base.calls?state.base:state.refresh,b=state.moving
@@ -4274,6 +4333,89 @@ const Lean26=window.Lean26=(()=>{
 // 화면에서 반 점보다 작은 조각만 안 그림(광수 12/27 11:45). errs = 벌마다 겉모양 오차(m, 0번 = 온 모양), px = 1 m 가 화면 몇 점(CSS)인지. 끄기: 주소에 &fine45=0
 const Fine45=window.Fine45={on:new URLSearchParams(location.search).get('fine45')!=='0',
  level(errs,px){if(!this.on||!errs||!(px>0))return 0;const m=px*Math.max(window.devicePixelRatio||1,R.getPixelRatio());let l=0;while(l+1<errs.length&&errs[l+1]*m<.5)l++;return l}}
+// 움직이지 않는 큰 물건(테라스 카페·작은 모형 차·쇼윈도·바깥벽 장식·가로 시설·유리 안 실내)에도 같은 규칙: 화면에 비친 오차가 반 점보다 작은 조각만 안 그림.
+// 꼭짓점은 그대로 두고 세모 차례만 크기별로 한 벌씩(만들기 전에는 온 모양). meshoptimizer 로 겉모양이 e 넘게 안 움직이는 만큼만 줄임(packs/mesh45-worker.js, 따로 도는 일꾼이라 화면이 안 멈춤).
+// 그리기 직전에 갈아 끼우고 바로 되돌림 — 다가가면 온 모양. 끄기 &fine45=0, 재기 Mesh45.stats
+const Mesh45=window.Mesh45=(()=>{
+ const NAME=/테라스 카페 4–7F|^B13 · (three Revuelto|miniature|5 exhibition)|옷장 35 · street|^(vc|rim|box|out|inn|lin|R11 solid)$|road\/street furniture|^yard\.structure$|^실내 .+ · 가까이$|진열품 W26|^쉼터 · |^4F · 노을 언덕$|^AN’S · 디테일 1224/
+ const E=[.007,.01,.0142,.02,.0283,.04,.0566,.08,.113,.16],book=new WeakMap(),jobs=new Map(),stats={builds:0,ms:0,before:0,after:0,list:{}};let timer=0
+ const range=g=>{const n=g.index?g.index.count:g.attributes.position.count,a=g.drawRange.start;return [a,Math.max(0,Math.min(n-a,g.drawRange.count))]}
+ const state=g=>g.attributes.position.version+'/'+(g.index?.version??'-')+'/'+range(g)
+ let worker=null,busy=null,broken=false
+ function boot45(){
+  if(worker||broken)return
+  worker=new Worker('packs/mesh45-worker.js?v='+packV26('mesh45-worker.js'))
+  worker.onerror=e=>{broken=true;jobs.clear();busy=null;console.warn('[mesh45] 온 모양으로 그림',e.message)}
+  worker.onmessage=({data:d})=>{
+   if(d.ready){worker.on=true;work();return}
+   const q=busy;busy=null
+   if(q&&q.id===d.id){
+    const {g,b,l}=q;stats.builds++;stats.ms+=performance.now()-q.at
+    if(d.error)console.warn('[mesh45]',d.error)
+    b.sets[l]=null
+    if(d.out&&b.state===state(g)&&d.out.length<q.len*.9){
+     const t=new THREE.BufferGeometry(),n=g.attributes.position.count;for(const id in g.attributes)t.setAttribute(id,g.attributes[id])
+     t.setIndex(new THREE.BufferAttribute(n<65536?Uint16Array.from(d.out):d.out,1));if(!d.out.length)t.setDrawRange(0,0)
+     if(!g.boundingSphere)g.computeBoundingSphere();t.boundingSphere=g.boundingSphere;t.boundingBox=g.boundingBox;b.sets[l]=t
+    }
+   }
+   if(jobs.size)timer||=setTimeout(work,0);else dirty=true
+  }
+ }
+ function work(){
+  timer=0;if(!worker?.on||busy||broken)return
+  for(const [id,q] of jobs){
+   jobs.delete(id);const {g,b,s}=q;if(b.state!==state(g)||b.sets[q.l]!==undefined)continue
+   const n=g.attributes.position.count,[from,len]=range(g),ix=g.index?.array,index=ix?Uint32Array.from(ix.subarray(from,from+len)):Uint32Array.from({length:len},(_,i)=>from+i),get=['getX','getY','getZ','getW'],p=g.attributes.position,pos=new Float32Array(n*3)
+   for(let i=0;i<n;i++){pos[i*3]=p.getX(i);pos[i*3+1]=p.getY(i);pos[i*3+2]=p.getZ(i)}
+   // 방향·빛깔·그림 자리가 많이 달라지는 합치기는 자리 오차만큼 비싸게, 그 밖의 표시(벽 낮추기 등)는 더 비싸게
+   const list=Object.keys(g.attributes).filter(k=>k!=='position'),size=3+list.reduce((a,k)=>a+g.attributes[k].itemSize,0),attr=new Float32Array(n*size),weights=[];let o=0
+   for(const k of list){const a=g.attributes[k];for(let c=0;c<a.itemSize;c++,o++){weights.push(s*(k==='normal'?1:k==='color'||k==='enamel'?4:/^uv/.test(k)?8:20));for(let i=0;i<n;i++)attr[i*size+o]=a[get[c]](i)}}
+   // 넓은 판(바닥에 얇게 얹힌 길·벽에 붙은 판)은 앞뒤로 5 mm 도 못 움직이게: 얇은 판이 납작해지면 밑의 잔디·벽에 묻혀 통째로 안 보임(12/27 경사로 구멍)
+   const wide=(3*s)**2
+   for(let j=0;j<index.length;j+=3){
+    const a=index[j]*3,b=index[j+1]*3,c=index[j+2]*3,ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2],N=[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx],L=Math.hypot(...N)
+    if(L<wide)continue
+    for(let d=0;d<3;d++)if(Math.abs(N[d])>L*.97)for(const v of [a,b,c])attr[v/3*size+o+d]=pos[v+d]+1000
+   }
+   weights.push(s/.005,s/.005,s/.005)
+   busy=q;q.id=id;q.len=len;q.at=performance.now();worker.postMessage({id,index,pos,attr,size,weights,e:s},[index.buffer,pos.buffer,attr.buffer]);return
+  }
+ }
+ function use(scene,px){ // px = 1 m 가 화면 몇 점(기기 점)인지. 돌려주는 함수로 되돌림
+  if(!Fine45.on||!api.on||!(px>0))return ()=>{}
+  const undo=[];stats.before=stats.after=0;stats.list={}
+  scene.traverseVisible(o=>{
+   if(!o.isMesh||!NAME.test(o.name)||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||o.material.transparent)return
+   const now=o.geometry,g=now.userData.full45||now
+   if(!g.attributes.position||g.isInstancedBufferGeometry||g.groups.length||g.morphAttributes?.position)return
+   const n=range(g)[1]/3;if(n<400)return
+   const shown=range(now)[1]/3,e=o.matrixWorld.elements,scale=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10])),v=state(g)
+   let b=book.get(g);if(!b||b.state!==v){for(const t of Object.values(b?.sets||{}))t?.dispose();const old=b?.state?.split('/')[0]===v.split('/')[0]?b.kinds:null;book.set(g,b={state:v,sets:{},kinds:old})}
+   const limit=/^쉼터 · /.test(o.name)?.25:.5/* 8층 마당 파라솔·탁자가 촘촘해 반 점만 줄어도 사이가 벌어져 보임 */;let l=-1;while(l+1<E.length&&E[l+1]*px<limit)l++
+   let pick=null
+   if(l>=0){
+    if(b.sets[l]===undefined){const id=g.uuid+l;if(busy?.id!==id)jobs.set(id,{g,b,l,s:E[l]/scale})}
+    for(let k=l;k>=0&&!pick;k--)pick=b.sets[k]||null
+   }
+   const count=pick?pick.index.count/3:Infinity,swap=count<shown
+   stats.before+=shown;stats.after+=swap?count:shown;const r=stats.list[o.name]??=[0,0];r[0]+=shown;r[1]+=swap?count:shown
+   if(swap){o.geometry=pick;undo.push(()=>{o.geometry=now})}
+  })
+  if(jobs.size){boot45();if(!timer)timer=setTimeout(work,30)}
+  return ()=>{for(let i=undo.length-1;i>=0;i--)undo[i]()}
+ }
+ const px=span=>innerHeight/span*Math.max(window.devicePixelRatio||1,R.getPixelRatio())
+ const api={use,px,stats,on:true,get waiting(){return jobs.size+(busy?1:0)}}
+ return api
+})()
+// 마네킹 옷의 차례표(tools/forms_fine.cjs 가 구움): 층·계절마다 하나. 늦게 와도 그림은 같음(그때까지 온 모양)
+const Forms45=window.Forms45={bag:new Map(),wait:new Map(),
+ get(k,s){return this.bag.get(k+'-'+s)},
+ load(k){const s=['봄','여름','가을','겨울'].indexOf(window.ANS_WARDROBE?.season?.()),id=k+'-'+s,f='forms45/'+id+'.bin';if(!Fine45.on||s<0||!globalThis.PACKV?.[f])return null;if(this.wait.has(id))return this.wait.get(id)
+  const p=fetch('packs/'+f+'?v='+packV26(f)).then(async r=>{if(!r.ok)throw Error(r.status);const u=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),n=new DataView(u.buffer).getUint32(0,true),d=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),o=4+n,m=(u.length-o)/3,ix=new Uint32Array(m);let q=0;for(let i=0;i<m;i++){const z=u[o+i]|u[o+m+i]<<8|u[o+2*m+i]<<16;q+=(z>>>1)^-(z&1);ix[i]=q}
+   d.ix=ix;if(this.bag.size>5)this.bag.delete(this.bag.keys().next().value);this.bag.set(id,d);dirty=true}).catch(e=>{console.warn('[마네킹 차례표]',id,e);this.wait.delete(id)});this.wait.set(id,p);return p}}
+window.ANS_RENDERER45=()=>R // 옷장(crowdperf34.js)이 바깥 사람을 그릴 때 화면 배율을 봄
 // 셰이더 미리 잇기: 층을 여는 동안, 그리기 한 번(R.render) 직전에 그 장면에서 처음 보는 재료의 셰이더를 한꺼번에 걸어 둠(기다리지 않음).
 // 전에는 그리다가 재료를 만날 때마다 하나씩 잇고 끝나기를 기다렸음(층마다 50~100개). 걸어 둔 것은 그래픽 장치가 함께 처리하고, 그리기는 원래 순서 그대로라 그림은 같음.
 // 이미 셰이더가 있는 재료·자르는 면을 가진 재료·양면 투명 재료는 건드리지 않음(원래 길로). 끄기: 주소에 &prelink=0
@@ -4594,10 +4736,11 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    else if(window.R19Art?.loaded.some(n=>/^r19-(VM|B)/.test(n)))await R19Art.open('street')
    if(key==='B1'||cinema&&parseInt(key)<4)await loadArt18('cinema')
    R6Health.watch('층 모형 조립')
+   Forms45.load(key)
    Prelink26.arm(60000)/* 여는 동안과 뜬 직후 처음 보는 재료만 */
    window.B5=cinema?createCinema(key):key==='B1'?createFoodHall():createParking(key);B5.pose(readPose())
    await B5.init()
-   await people26
+   await people26;await Forms45.load(key)/* 조립하는 동안 받아 둔 마네킹 차례표(없는 층은 바로 지나감) */
    if(window.Memory36)await Memory36.finishPeople()
    if(floorPack.includes('facility26'))window.Facility26.install(B5,THREE)
    window.ANSEsc26.install(B5,THREE,window.sectionFloors12)
