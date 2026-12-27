@@ -166,8 +166,16 @@ function vat(o){
   if(!parts.length)return {p,n:0,count:0}
   const t=customBlock(T,parts,slot),n=t.attributes.aP.count
   const parts45=t.userData.parts45
-  const keys45=parts45?parts.map(b=>W.baked42?.rows[b.key42]?.[0]??-1):null
-  return {p,n,tmp:t,parts45,keys45,ranges45:[],level45:0}
+  const delay=parts45&&globalThis.Open45?.active&&!Open45.painted
+  const keys45=parts45?parts.map(b=>delay?b.key42:(W.baked42?.rows[b.key42]?.[0]??-1)):null
+  const a={p,n,tmp:t,parts45,keys45,deferred45:!!delay,ranges45:[],level45:0}
+  if(delay)Open45.later(()=>resolve45(a))
+  return a
+ }
+ function resolve45(a){
+  if(!a.deferred45)return
+  for(let i=0;i<a.keys45.length;i++)a.keys45[i]=W.baked42?.rows[a.keys45[i]]?.[0]??-1
+  a.deferred45=false
  }
  let tick=0,vertices=0,undo,gl,ext,canvas,invalid=false
  const empty=new T.BufferGeometry()
@@ -548,6 +556,8 @@ function vat(o){
  function queue45(a,l){
   const parts=a.parts45,range=a.ranges45,ids=a.keys45
   if(range[l])return
+  // The initial full indices are in tmp. A zoom can race the idle work.
+  if(!a.tmp&&a.deferred45)resolve45(a)
   if(parts){
    for(let v=0;v<4;v++)if(range[v]){
     let same=true

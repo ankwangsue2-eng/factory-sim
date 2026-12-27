@@ -16,6 +16,9 @@ G.Day33Scene=async function(A,hooks){
  const batch=G.Shared37.lease(T,{only:id36?undefined:ids,max:320,tex:512,near:K.nearBody,
   ...(full?{keep:ids.length,up:[0,0,0,0],down:[0,0,0,0],budget:Infinity}:{budget:15e4})},"DAY",K.staffBatch)
  if(id36)id36.attachBatch(T,batch,"DAY",G.STAFF6_CFG)
+ // This same promise is joined by Journey33View before the first street draw.
+ if(G.Open45?.active&&A.journey&&G.Journey33View&&G.Cars26)
+  G.Cars26.load().then(()=>G.Cars26.everyNear()).catch(()=>{})
  await batch.loaded
  if(full&&!id36){
   await Promise.all(ids.filter(id=>batch.models[id].base).map(K.nearBody))

@@ -3292,8 +3292,16 @@ function kitchen26(T,parent,entries,F){
   return profile
  }
  paint.imageSmoothingQuality='high'
- for(let k=1;k<=(underground?6:5);k++){
-  const im=await loadImage('상품묶음_'+k+'.webp')
+ const count45=underground?6:5
+ const image45=k=>loadImage('상품묶음_'+k+'.webp')
+ let next45
+ for(let k=1;k<=count45;k++){
+  const ready=next45||image45(k)
+  if(globalThis.Open45?.active&&k<count45){
+   next45=image45(k+1)
+   next45.catch(()=>{})
+  }
+  const im=await ready
   for(const [i,[code,q]]of entries.entries())if(q.묶음===k){
    const [x,y,w,h]=place[i],key='@'+code
    paint.drawImage(im,...q.칸,x,y,w,h)
