@@ -111,6 +111,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
   for(const a of L){const [T,N]=loc(q,a.x,a.y),out=abs(N);if(out>2.7||abs(T)>q.w/2+.45)continue
    const v=(a.wx||0)*q.n[0]+(a.wz||0)*q.n[1],to=N*v<-.25*out&&out<(q.free?(q.v>.05&&N*q.dir>0?reach+.8:.75):cfg.near+(N*q.dir>0?reach:0)+.15)&&abs(T+((a.wx||0)*q.u[0]+(a.wz||0)*q.u[1])*out/abs(v))<q.w/2+.5
    if(out<.55||to)need=true
+   if(a.wrx!=null&&!need){const [T2,N2]=loc(q,a.wrx,a.wry);if(abs(N2)<.9&&abs(T2)<q.w/2+.2&&hypot(a.wrx-a.x,a.wry-a.y)>.35)need=true} // 그려진 몸이 계산 자리와 떨어져 걷는 사람(옷 갈아입으러 가는 대본 등: 계산 자리는 이미 건너가 있어 감지기가 못 보고 문이 몸 위로 닫혔음 — 1층 54번, 12/27)
    if(reach&&N*q.dir>.05&&N*q.dir<reach+.22){if(q.v>.05)need=true;if(!to&&out<reach+.2)block=true}}
   q.block7=block
   if(need&&block&&q.v<.05&&q.stuck<3){q.stuck+=.125;need=false}else if(!block)q.stuck=0 // 문짝이 나올 자리에 서 있는 사람이 비킬 때까지
@@ -122,7 +123,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
  // 열리는 문짝에 닿을 자리에 선 사람은 한두 걸음 물러섬
  const back7=(a,q,N)=>{const sg=N>0?1:-1;if(sg!==q.dir)return;for(const [u,n] of [[0,1],[.6,.8],[-.6,.8],[.95,.3],[-.95,.3]]){const x=a.x+(q.u[0]*u+q.n[0]*sg*n)*.055,z=a.y+(q.u[1]*u+q.n[1]*sg*n)*.055;if(a.f&&a.f.nav.free(x,z,.26)&&!a.f.nav.near(x,z,a,.5)){a.x=a.wqx=x;a.y=a.wqz=z;a.f.nav.insert(a);stat['물러섬']=(stat['물러섬']||0)+.125;return}}}
  // 그려진 몸(rx,ry)이 문턱 위에 있나: 닫히는 문이 몸을 훑지 않게
- const inDoor7=q=>{for(const a of active)if(a.f===q.f){const [T,N]=loc(q,a.rx??a.x,a.ry??a.y);if(abs(N)<.3&&abs(T)<q.w/2+.05)return true}for(const a of riders)if(a.ride6?.key===q.f.key){const [T,N]=loc(q,a.rx??a.x,a.ry??a.y);if(abs(N)<.3&&abs(T)<q.w/2+.05)return true}return false}
+ const inDoor7=q=>{for(const a of active)if(a.f===q.f){const [T,N]=loc(q,a.wrx??a.rx??a.x,a.wry??a.ry??a.y);if(abs(N)<.3&&abs(T)<q.w/2+.05)return true}for(const a of riders)if(a.ride6?.key===q.f.key){const [T,N]=loc(q,a.rx??a.x,a.ry??a.y);if(abs(N)<.3&&abs(T)<q.w/2+.05)return true}return false}
  const inArcAny=(q,me,sg)=>active.some(o=>o!==me&&o.f===q.f&&inArc(q,o.x,o.y,sg,.24))
  // 문짝이 돌 자리에 다른 사람이 있나
  const arcBusy=(q,me)=>{const j=q.leaf,h=q.hu??j*(q.w/2-.042),lw=(q.w-.084)/q.pair;for(const a of active)if(a.f===q.f&&a!==me){const [T,N]=loc(q,a.rx,a.ry);if(N>-.05&&hypot(T-h,N)<lw+.26&&(T-h)*-j>-.2)return true}return false}
@@ -190,7 +191,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
   else if(pull){const p=leafAt(q,0,rh,.085,hy);h=hand(a,sideOf(p));h.to(clk,.45,{pin:.04,at:p,dir:[0,-.15,.98],grip:.9,tag:'손잡이'});yield .47;q.grab={h,rh};h.to(clk,.62,{pin:.04,at:leafAt(q,.62,rh,.085,hy),dir:[0,-.15,.98],grip:.9,tag:'당김'});yield .60;q.grab=null;q.goalT=cfg.turn;stat['당김']++;h.to(clk,.45);yield .55
    while(q.th[j]<1.2)yield .1;yield* walkTo(a,at(q,q.mid,.95),.95);yield* walkTo(a,at(q,q.mid,-.95),1.0)}
   else{const p=leafAt(q,0,rh-.06,-.045,1.02);if(full){stat['어깨']++;a.a=face+(q.leaf*sg>0?.7:-.7)}else{h=hand(a,sideOf(p));h.to(clk,.42,{at:p,dir:[0,.1,.99],grip:.15,tag:'문판'});yield .44}
-   q.push={a,sg,h:full?null:h,rh:rh-.06,reach:full?.24:.46};stat['밂']++;yield* walkTo(a,at(q,q.mid,-sg*.95),.78,full?a.a:face);q.push=null;q.goalT=cfg.turn;if(h){h.to(clk,.4);yield .1}}
+   stat['밂']++;q.goalT=cfg.turn;if(h)h.to(clk,.35,{at:leafAt(q,.45,rh-.06,-.045,1.02),dir:[0,.1,.99],grip:.15,tag:'문판'});for(let n=0;n<60&&q.th[j]<1.25;n++)yield .1;if(h)h.to(clk,.4);/* 밀어서 문이 0.8 넘게 열린 뒤에 문턱을 넘음(전에는 걸으면서 밀어, 느린 화면에서 0.33 열린 문턱을 넘었음 — 12층 29번, 12/27) */yield* walkTo(a,at(q,q.mid,-sg*.95),.78,full?a.a:face)}
   q.goalT=0;const r=readers.get(q.i+'/'+q.s);if(r&&inward)r.led.tint=[.8,.05,.04,1]}
  function* trip(a,q){if((yield* cross(a,q,true))===false){a.slide7=a.door7=a.hands7=false;a.way7=null;q.user=null;walk(a);return}yield* walkTo(a,q.far,.95);globalThis.Audit38?.logged(a,q);stop(a,'xWayIn',10);a.a=atan2(q.n[0]*-q.s,q.n[1]*-q.s);a.hands7=false;yield 9+random()*14
   yield* walkTo(a,q.inn,.9);yield* cross(a,q,false);yield* walkTo(a,q.near,1.0);let n=0;while(!clear(a,q)&&n++<40)yield .25
@@ -258,6 +259,8 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
     m.matrixAutoUpdate=true;m.updateMatrix=function(){const v=o.v7||0;if(abs(v)>.001){if(t.sliding){this.position.x=t.P[0]+t.sign*v*t.W*cos(t.a);this.position.z=t.P[1]-t.sign*v*t.W*sin(t.a)}else{const lu=[cos(t.a)*t.sign,-sin(t.a)*t.sign],n=[q.n[0],q.n[1]];/* 경첩에서 문짝 끝으로 가는 쪽이 n 쪽으로 돎 */const d=-lu[0],e=-lu[1],s=(e*n[0]-d*n[1])>0?1:-1;this.rotation.y=t.a+s*v*cfg.turn}}U.call(this)}
     const p=o.end;o.end=()=>{p?.();delete m.updateMatrix;Object.defineProperty(m,'visible',{configurable:true,writable:true,enumerable:true,value:vis});m.matrixAutoUpdate=auto}}
   return o}
- return {game,hold,tick,frame,finished,arrive,retry,attach,all,open,stat,moving,hands:H,get view(){return V}}
+ // 한 장을 다 그린 뒤의 몸 자리를 적어 둠(sim.advance 끝에서 부름): 문 계산(frame)은 대본들이 몸 자리를 고치기 전에 돌아서 rx·ry 를 그대로 보면 옛 자리임
+ const drawn=()=>{for(const a of active){a.wrx=a.rx;a.wry=a.ry}}
+ return {drawn,game,hold,tick,frame,finished,arrive,retry,attach,all,open,stat,moving,hands:H,get view(){return V}}
 }
 if(typeof module!=='undefined')module.exports={createDoors6,createDoorways6}

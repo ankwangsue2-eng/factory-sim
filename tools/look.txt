@@ -1,1 +1,2 @@
 timeout 1380 python3 tools/redraw_why.py 6F 1F 3F; true
+DPR=1 N=1 RUN=4 V=보통 LIVE=0 timeout 1380 python3 tools/still_look.py out 4F 3F 1F; true
