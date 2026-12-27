@@ -22,21 +22,28 @@ with sync_playwright() as w:
    window.SC={all:[],seen:{},key(a){const q=a.play6;return q.name+(q.p?.item?'·'+(q.p.item.name||q.p.item):'')}}
    const f=People6.live.sim.frames[0]||Object.values(People6.live.sim.frames)[0],E=f?.p?.upper?.choices||[];SC.all=E.map(c=>({name:c.name,title:c.title||c.say||'',item:c.item?.name||c.item||''}))
    if(E.length&&f){f.customerIndex=Math.floor(E.length*(k-1)/n);f.assistantIndex=Math.floor(E.length*(k-1)/n)}}''',[K,N])
+  # 장면(moments17)은 그리는 순간에만 고름 → 화면 없이도 돌게 사람 묶음의 update 를 직접 부름
+  p.evaluate("""k=>{const d=(window.MOMENTS17_DATA||{})[k]||{},R=[].concat(d.rows||[],d.slots||[],d.scenes||[]);SC.T={};for(const r of R){const id=r.rank??r.id;if(id!=null&&!SC.T[id])SC.T[id]=r.title||r.name||r.t||String(id)}
+   SC.all=Object.entries(SC.T).map(([i,t])=>({id:+i,title:t}));
+   SC.step=()=>{const e=People6.live,L=[...e.sim.active].filter(a=>a.f&&a.f.key===e.key&&a.rx!=null);G6.fast(.2);try{e.batch.update(L,L.length,e.sim.clock,0)}catch(x){SC.err=String(x).slice(0,200)}}}""",fl)
   allq=p.evaluate('()=>SC.all');print('장면 목록',len(allq),'열림',round(time.time()-t0),flush=True);p.evaluate('()=>G6.fast(15)')
   rows=[];names=[]
-  while time.time()-t0<lim*60:
-    q=p.evaluate('''()=>{const s=People6.live.sim,T=performance.now();for(let i=0;i<400&&performance.now()-T<9000;i++){for(const a of s.active){const q=a.play6;if(!q||a.f==null||a.rx==null||!q.name)continue;const k=SC.key(a);if(SC.seen[k]||!(s.clock-q.t0>.5)||s.clock-q.t0>q.T*.6)continue;SC.seen[k]=1;const c=SC.all.find(c=>c.name===q.name&&(!c.item||c.item===(q.p?.item?.name||q.p?.item)));return {id:a.id,k,title:c?.title||'',role:a.role,x:a.rx,z:a.ry,ra:a.ra||0,with:q.with?.id||0}}G6.fast(.3)}return null}''')
-    if not q:
-      if time.time()-t0>lim*60:break
-      continue
+  while time.time()-t0<lim*60 and (len(names)<len(allq)+20):
+    q=p.evaluate("""()=>{const s=People6.live.sim,T=performance.now();for(let i=0;i<3000&&performance.now()-T<9000;i++){
+     const r=window.Moments17?.current?.report?.()||{},L=[].concat((r.now||[]).map(v=>({id:v.rank,actor:v.actor,peer:v.peer})),(Array.isArray(r.rows)?r.rows:[]).map(v=>({id:v.id,actor:v.actor,peer:(v.party||[])[1]})))
+     for(const v of L){const k='장면'+v.id;if(SC.seen[k])continue;const a=[...s.active].find(a=>a.id===v.actor);if(!a||a.rx==null)continue;SC.seen[k]=1;return {id:a.id,k,title:SC.T[v.id]||'',role:a.role,x:a.rx,z:a.ry,with:v.peer||0}}
+     for(const a of s.active){const q=a.play6;if(!q||a.f==null||a.rx==null||!q.name||q.p?.flags?.startsWith?.('m17 '))continue;const k=SC.key(a);if(SC.seen[k]||!(s.clock-q.t0>.5)||s.clock-q.t0>q.T*.6)continue;SC.seen[k]=1;return {id:a.id,k,title:'기본 동작 '+(window.PLAY6?.names?.[q.name]||q.name),role:a.role,x:a.rx,z:a.ry,with:q.with?.id||0}}
+     SC.step()}return null}""")
+    if not q:continue
     ims=[]
     for i in range(4):
-      if i:p.evaluate('()=>G6.go(.7)')
-      pos=p.evaluate('k=>{const a=People6.live.sim.active.find(a=>a.id===k);return a?[a.rx,a.ry]:null}',q['id']) or [q['x'],q['z']]
-      p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[pos[0],y+.75,pos[1],.35,.95,3.4]);p.wait_for_timeout(1500 if not i else 450)
+      if i:p.evaluate('()=>G6.go(.9)')
+      pos=p.evaluate('k=>{const a=[...People6.live.sim.active].find(a=>a.id===k);return a?[a.rx,a.ry]:null}',q['id']) or [q['x'],q['z']]
+      p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[pos[0],y+.75,pos[1],.35,.95,3.4]);p.wait_for_timeout(1300 if not i else 450)
       ims.append(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=88))).convert('RGB').crop((0,90,450,540)).resize((300,300),Image.LANCZOS))
     M=Image.new('RGB',(1200,324),'white');[M.paste(m,(i*300,24)) for i,m in enumerate(ims)]
     ImageDraw.Draw(M).text((6,2),f"{fl} {len(rows)+1}. {q['title'] or q['k']} [{q['k']}] {q['role']} #{q['id']}"+(f" + #{q['with']}" if q['with'] else ''),fill='black',font=ft);rows.append(M);names.append([q['k'],q['title']]);print(round(time.time()-t0),q['k'],q['title'],flush=True)
+  print('도구 오류',p.evaluate('()=>SC.err||null'),flush=True)
   b.close()
 tag=f"{fl}"+(f"_{K}" if N>1 else '')
 for i in range(0,len(rows),6):
