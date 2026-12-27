@@ -1,2 +1,1 @@
-python3 tools/zoom_film.py out OUT 7F 1F
-B='&gpu46=1' A='&gpu46=0' python3 tools/zoom_film.py out OUT 1F
+python3 tools/court_dump.py out 8F 7F
