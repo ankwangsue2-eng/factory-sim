@@ -1,0 +1,38 @@
+{"k": "B1", "minute": 874.1019999999999, "frame": {"floor": "B1", "m": 874.1019999999999, "draw": 22, "people": 22, "precision": ["guest_01", "guest_02", "guest_03", "guest_04", "guest_05", "guest_06", "guest_07", "guest_08", "guest_09", "guest_10", "guest_11", "guest_12", "guest_13", "guest_14", "guest_15", "guest_16", "guest_17", "guest_18", "guest_19", "guest_20", "brand", "desk", "security", "cook", "clean", "tech", "valet", "parking", "cinema", "office", "guest_26", "guest_27", "guest_21", "guest_22", "guest_23", "guest_24"], "lights": 1, "rope": false, "shops": ["B1", "hall12", "hall13", "hall14", "hall15", "hall16", "hall17", "hall18"]}, "local": {"key": "B1", "on": true, "n": 399}, "err3": "TypeError: ((intermediate value) || []).map is not a function", "frame2": {"floor": "B1", "m": 874.2040000000002, "draw": 22, "people": 22, "precision": ["guest_01", "guest_02", "guest_03", "guest_04", "guest_05", "guest_06", "guest_07", "guest_08", "guest_09", "guest_10", "guest_11", "guest_12", "guest_13", "guest_14", "guest_15", "guest_16", "guest_17", "guest_18", "guest_19", "guest_20", "brand", "desk", "security", "cook", "clean", "tech", "valet", "parking", "cinema", "office", "guest_26", "guest_27", "guest_21", "guest_22", "guest_23", "guest_24"], "lights": 1, "rope": false, "shops": ["B1", "hall12", "hall13", "hall14", "hall15", "hall16", "hall17", "hall18"]}, "walkers": 0, "globals": ["YARD_JSON", "ANS17Walk", "walkColor", "walkCircle", "prepareYard", "buildYard", "drawWal
+== journey.visible 8 x 280.4 285.5 z -44.7 14.3
+   밖으로 보이는 것 0
+   예 {"x": 284.1, "z": 14.3, "k": "B1", "act": "toLift", "role": null, "staff": null, "id": 680, "mode": "B2", "keys": "x,z,lift,k,act,walk,bag,yaw,u,dist,shop,via,inside,area"}
+== service38 3 x 290.8 336.8 z -21.3 29.2
+   밖으로 보이는 것 1
+    {"x": 336.8, "z": -21.3, "k": "B1", "act": "staffWalk", "role": null, "staff": true, "id": 900046, "mode": null, "keys": "k,x,z,yaw,lift,walk,act,staff,body,id,staffTrip"}
+   예 {"x": 319.6, "z": -0.5, "k": "B1", "act": "staffWalk", "role": null, "staff": true, "id": 900022, "mode": null, "keys": "k,x,z,yaw,lift,walk,act,staff,body,id,staffTrip"}
+== onShift(locals+service) 3 x 290.8 336.8 z -21.3 29.2
+   밖으로 보이는 것 1
+    {"x": 336.8, "z": -21.3, "k": "B1", "act": "staffWalk", "role": null, "staff": true, "id": 900046, "mode": null, "keys": "k,x,z,yaw,lift,walk,act,staff,body,id,staffTrip"}
+   예 {"x": 319.6, "z": -0.5, "k": "B1", "act": "staffWalk", "role": null, "staff": true, "id": 900022, "mode": null, "keys": "k,x,z,yaw,lift,walk,act,staff,body,id,staffTrip"}
+== identity36 8 x 280.4 285.5 z -44.7 14.3
+   밖으로 보이는 것 0
+   예 {"x": 284.1, "z": 14.3, "k": "B1", "act": "toLift", "role": null, "staff": null, "id": 680, "mode": "B2", "keys": "x,z,lift,k,act,walk,bag,yaw,u,dist,shop,via,inside,area"}
+== people6 399 x 270.9 332.7 z -58.6 26.3
+   밖으로 보이는 것 0
+   예 {"x": 283.6, "z": -19.8, "k": null, "act": "idle", "role": "cash", "staff": null, "id": 1, "mode": null, "keys": "id,todo,role,shop,station,pose,blend,state,due,side,target,goal,task,seatH"}
+== lastPeople 22 x 264.9 336.8 z -44.7 29.2
+   밖으로 보이는 것 1
+    {"x": 336.8, "z": -21.3, "k": "B1", "act": "staffWalk", "role": null, "staff": true, "id": 900046, "mode": null, "keys": "k,x,z,yaw,lift,walk,act,staff,body,id,staffTrip"}
+   예 {"x": 319.6, "z": -0.5, "k": "B1", "act": "staffWalk", "role": null, "staff": true, "id": 900022, "mode": null, "keys": "k,x,z,yaw,lift,walk,act,staff,body,id,staffTrip"}
+== b5crowd 0 x 0 0 z 0 0
+   밖으로 보이는 것 0
+{"k": "B2", "minute": 874.4630200000001, "frame": {"floor": "B2", "m": 874.4630200000001, "draw": 0, "people": 0, "cars26": true}, "local": {"key": "B2", "on": true, "n": 44}, "err3": "TypeError: ((intermediate value) || []).map is not a function", "frame2": {"floor": "B2", "m": 874.7180200000007, "draw": 0, "people": 0, "cars26": true}, "walkers": 0, "globals": ["YARD_JSON", "ANS17Walk", "walkColor", "walkCircle", "prepareYard", "buildYard", "drawWalkers", "buildRoofYard", "Yard38", "Yard39", "ANSStreet", "Street26", "StreetFoot", "Walk362Data", "Walk362", "DEPT_YARD", "yardCut26", "walk21", "__ansWalk"]}
+== service38 0 x 0 0 z 0 0
+   밖으로 보이는 것 0
+== people6 44 x 265.3 280.2 z -40.6 -6.7
+   밖으로 보이는 것 0
+   예 {"x": 270.5, "z": -21, "k": null, "act": "browse", "role": "patrol", "staff": null, "id": 1, "mode": null, "keys": "id,todo,role,shop,station,pose,blend,state,due,side,target,goal,task,seatH"}
+== lastPeople 22 x 264.9 336.8 z -45.4 29.4
+   밖으로 보이는 것 1
+    {"x": 336.8, "z": -19.6, "k": "B1", "act": "staffWalk", "role": null, "staff": true, "id": 900046, "mode": null, "keys": "k,x,z,yaw,lift,walk,act,staff,body,id,staffTrip"}
+   예 {"x": 317.8, "z": -2.2, "k": "B1", "act": "staffWalk", "role": null, "staff": true, "id": 900022, "mode": null, "keys": "k,x,z,yaw,lift,walk,act,staff,body,id,staffTrip"}
+== b5crowd 17 x 293.9 318 z -56.6 16.2
+   밖으로 보이는 것 0
+   예 {"x": 307.6, "z": -56.6, "k": null, "act": 0, "role": null, "staff": null, "id": 1, "mode": null, "keys": "x,z,act,id"}
+오류 []
