@@ -2019,12 +2019,12 @@ function lifts18(T,level,scene,opt={}){
   }
   // Concrete liner below this cut joins the storey's original door wall.
   // The guide shoes travel in the 290 mm side gaps, clear of the car.
-  const shaft=0x3e4248,head=floor-base
-  box(X,prev-.12,Z,width,.12,depth,0x262b30)
+  const shaft=0xa89d8c,head=floor-base   // 통로 벽·밑바닥: 진회색이라 위에서 새까만 빈 네모로 보였음(지하 1층~9층, 12/27). 10층 위에서 보이던 돌색으로 전 층 같게
+  box(X,prev-.12,Z,width,.12,depth,0x928777)
   for(const k of [-1,1]){
    const rail=X+k*(width/2-.208)
    box(X+k*(width/2-.063),prev,Z,.124,head-prev,depth,shaft)
-   box(X,prev,Z+k*(depth/2-.063),width-.24,head-prev,.124,0x474b50)
+   box(X,prev,Z+k*(depth/2-.063),width-.24,head-prev,.124,shaft)
    // The 16F and 17F passenger landings open on the X axis.
    // Guide rails and shoes belong in the two lateral 290 mm voids.
    if((index===20||index===21)&&/^[AB]\.고객 EV [12]$/.test(id)||globalThis.Day33?.lift35&&faces.some(f=>f.nx)&&!faces.some(f=>f.nz)){

@@ -5387,7 +5387,7 @@ function kitchen26(T,parent,entries,F){
     poly([path,...st26.cut],baseH+.002,'#cec6b6',1)
     return
    }
-   poly([path],baseH-.016,k==='esc'||k==='ev'?'#333639':'#8a8274',8)
+   poly([path],baseH-.016,k==='esc'?'#333639':k==='ev'?'#f0e4d2':'#e2d8c6'/* 통로 바닥은 그늘 셈으로 0.4배 어두워짐: 새까만 네모로 보여 밝은 돌로(12/27) */,8)
    if(k==='stair'){
     const horizontal=l>w,H=horizontal?l:w,W=horizontal?w:l
     frame((x+X)/2,(Y+y)/2,horizontal?1:0,horizontal?0:-1,baseH)

@@ -4340,7 +4340,8 @@ window.ANS_CLOSE195=(()=>{
    #endif
    court4=modelMatrix*court4;vCourt=vec3(court4.x-260.,18.-court4.z,court4.y);`)
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCourt;uniform highp sampler2D courtLine;uniform vec4 open26;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
-   if(vCourt.z>open26.x&&vCourt.z<51.4&&(${OPEN26.map(([[a,b,c,d]])=>`vCourt.x>${a.toFixed(2)}&&vCourt.x<${c.toFixed(2)}&&vCourt.y>${b.toFixed(2)}&&vCourt.y<${d.toFixed(2)}`).join('||')}))discard; // 12층 통 공간 아래 11층(ceil12)
+   if(vCourt.z>open26.x&&vCourt.z<51.4&&(${OPEN26.map(([[a,b,c,d]])=>`vCourt.x>${a.toFixed(2)}&&vCourt.x<${c.toFixed(2)}&&vCourt.y>${b.toFixed(2)}&&vCourt.y<${(d+.35).toFixed(2)}`)/* 북쪽 벽 두께까지: 실내 모형의 민 벽이 문짝(3 cm 들어간 자리) 앞을 막았음 */.join('||')}))discard; // 12층 통 공간 아래 11층(ceil12)
+   if(open26.y>0.&&vCourt.z>33.9&&vCourt.z<34.68&&distance(vCourt.xy,vec2(40.,69.65))<4.7)discard; // 9층 이상 보기: 8층 하늘 마당 둥근 구멍 밑을 7층 천장판이 회색 타원으로 막던 것(12/27)
    if(vCourt.x>20.6&&vCourt.x<59.4&&vCourt.y>56.&&vCourt.y<62.1){
     float cx=(vCourt.x-20.5)/39.*511.,ci=floor(cx);
     if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,cx-ci)+.03)discard;
@@ -4552,7 +4553,7 @@ window.ANS_CLOSE195=(()=>{
  // 12층 통 공간(미디어아트관·큰 전시실): 12층을 볼 때만 바로 밑 11층 실내 모형의 그 자리를 비우고(천장판·떠 있는 천장등·하얗게 구운 바닥, behindCourt 의 open26)
  // 11층을 직접 볼 때와 같은 색으로 뽑아 둔 속(packs/inside-11F-open, tools/void26.py)을 넣음(광수 12/27 15:44 '그냥 하얗고'). 오기 전에는 천장만 비움
  function ceil12(below){
-  const L=levels.get('11F'),on=!!below&&activeKey==='12F';open26.value.x=on?(L?.open12?.isGroup?46.9:50.2):99
+  const L=levels.get('11F'),on=!!below&&activeKey==='12F';open26.value.x=on?(L?.open12?.isGroup?46.9:50.2):99;open26.value.y=below&&parseInt(activeKey)>8?1:0
   if(!L||!on&&!L.open12)return
   if(!L.open12){
    L.open12='loading'
@@ -4572,15 +4573,15 @@ window.ANS_CLOSE195=(()=>{
  const cleared12=new WeakSet()
  function clear12(){
   const s=window.B5?.C?.scene;if(!s||cleared12.has(s)||B5.C.floor12!==12)return
-  const v=new T.Vector3(),M=new T.Matrix4(),q=new T.Matrix4(),low=levels.get('12F')?.h??JYP_DATA.levels[11],deep=()=>v.y<low-.35&&v.y>low-4.4&&OPEN26.some(([[a,b,c,d]])=>v.x>a+259.7&&v.x<c+260.3&&v.z>18-d-.3&&v.z<18-b+.3)
+  const v=new T.Vector3(),M=new T.Matrix4(),q=new T.Matrix4(),low=levels.get('12F')?.h??JYP_DATA.levels[11],deep=(t=-.35)=>v.y<low+t&&v.y>low-4.4&&OPEN26.some(([[a,b,c,d]])=>v.x>a+259.7&&v.x<c+260.3&&v.z>18-d-.3&&v.z<18-b+.3)
   let n=0
   s.traverse(o=>{
    const g=o.geometry,P=g?.attributes?.position;if(!o.isMesh||!P||!/^(R11 solid|12F · (finish|cabinetry · instances|workshop))$/.test(o.name))return
    o.updateWorldMatrix(true,false)
    if(o.isInstancedMesh){let c=0;g.boundingBox||g.computeBoundingBox();const m=g.boundingBox.getCenter(new T.Vector3());for(let k=0;k<o.count;k++){o.getMatrixAt(k,q);v.copy(m).applyMatrix4(M.multiplyMatrices(o.matrixWorld,q));if(deep()){q.elements.fill(0,0,12);o.setMatrixAt(k,q);c++}}if(c){o.instanceMatrix.needsUpdate=true;n+=c}return}
    const I=g.index,N=I?I.count:P.count,under=new Uint8Array(P.count),keep=new Uint8Array(P.count),at=i=>I?I.getX(i):i
-   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(deep())under[i]=1}
-   for(let i=0;i<N;i+=3){const a=at(i),b=at(i+1),c=at(i+2);if(!(under[a]&&under[b]&&under[c]))keep[a]=keep[b]=keep[c]=1}
+   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(deep())under[i]=2;else if(deep(.03))under[i]=1/* 바닥까지 통째로 올라온 아래 방 벽의 윗점: 아래 점과 이어진 세모만 뺌(북쪽 민 벽이 갈색 문 앞을 막았음) */}
+   for(let i=0;i<N;i+=3){const a=at(i),b=at(i+1),c=at(i+2);if(!(under[a]&&under[b]&&under[c]&&under[a]+under[b]+under[c]>3))keep[a]=keep[b]=keep[c]=1}
    let p=-1,c=0;for(let i=0;i<P.count;i++)if(under[i]&&!keep[i]){if(p<0)p=i;P.setXYZ(i,P.getX(p),P.getY(p),P.getZ(p));c++}
    if(c){P.needsUpdate=true;n+=c}
   })
