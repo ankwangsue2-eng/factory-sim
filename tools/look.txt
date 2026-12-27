@@ -1,2 +1,2 @@
-python3 tools/crowd_look.py 7F,1F,2F,9F
-python3 tools/crowd_look.py B1,6F,4F,14F,16F
+python3 tools/wheel_check.py 7F,17F,9F,3F 30
+python3 tools/crowd_look.py 5F,3F 60

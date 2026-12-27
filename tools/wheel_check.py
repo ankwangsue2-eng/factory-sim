@@ -34,7 +34,7 @@ with sync_playwright() as w:
     th=[max(deg(o['hip'][i],o['knee'][i]) for i in(0,1)) for o,*_ in A];tl=[min(deg(o['hip'][i],o['knee'][i]) for i in(0,1)) for o,*_ in A];back=[90-deg(o['pel'],o['neck']) for o,*_ in A]
     behind=sum(any(o['wr'][i][2]<o['sh'][i][2]-.22 or o['wr'][i][1]>o['sh'][i][1]-.05 for i in(0,1)) for o,*_ in A)
     import math
-    rim=[max(min(abs(math.hypot(o['wr'][i][1]-.31,o['wr'][i][2]+.062)-.3),abs(o['wr'][i][1]-.68)) for i in(0,1)) for o,*_ in A];near=sorted((n,w) for _,n,w,*_ in A)
+    rim=[max(min(abs(math.hypot(o['wr'][i][1]-.31,o['wr'][i][2]+.062)-.3),abs(o["wr"][i][1]-.68)) for i in(0,1)) for o,*_ in A];near=sorted((n,w) for _,n,w,*_ in A)
     ok=max(th)<=12 and min(tl)>=-12 and max(back)<=15 and not behind and near[0][0]>.78;bad+=not ok;q=lambda v:[round(x,2) for x in v]
     m=A[len(A)//2][0];print('합격' if ok else '불합격',f,'장',len(A),'허벅지 도',round(min(tl),1),round(max(th),1),'등 도',round(max(back),1),'손이 어깨 뒤·위',behind,'손~바퀴 벗어남',round(max(rim),2),'가장 가까운 사람',near[0],'키',A[0][4],'오류',er[:2]);print('  엉덩이',q(m['hip'][0]),'무릎',q(m['knee'][0]),'발목',q(m['ank'][0]),'골반',q(m['pel']),'가슴',q(m['chest']),'목',q(m['neck']),'어깨',q(m['sh'][0]),q(m['sh'][1]),'손목',q(m['wr'][0]),q(m['wr'][1]),flush=True);p.close()
   b.close()
