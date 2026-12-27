@@ -1,0 +1,142 @@
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+17F [484,"여름",{"여윗옷":24,"여신발":21,"여가방":15,"남윗옷":23,"남신발":19,"남가방":12,"아이윗옷":12,"아이신발":10,"아이가방":8,"아기윗옷":6,"아기신발":3,"아기가방":0}]
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+17F {"on":true,"n":47}
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+C WebGL: INVALID_OPERATION: useProgram: program not valid
+4F [484,"여름",{"여윗옷":24,"여신발":21,"여가방":15,"남윗옷":23,"남신발":19,"남가방":12,"아이윗옷":12,"아이신발":10,"아이가방":8,"아기윗옷":6,"아기신발":3,"아기가방":0}]
+C [사람] 껐습니다: TypeError: object null is not iterable (cannot read property Symbol(Symbol.iterator))
+    at select (packs/people6.js:3882:20)
+    at Object.take (packs/people6.js:3924:38)
+    at Object.move (packs/people6.js:3804:22)
+    at shelf (packs/outfit36-view.js:36:10)
+    at Object.paint (packs/outfit36-view.js:152:36)
+    at Object.paint (packs/outfit36.js:373:89)
+    at Object.paint (packs/people6.js:8902:19)
+    at e.paint (packs/crowdperf34.js:18:20)
+    at life.paint (packs/people6.js:
+4F {"n":0}

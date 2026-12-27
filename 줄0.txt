@@ -1,0 +1,14 @@
+2F [484,"여름",{"여윗옷":24,"여신발":21,"여가방":15,"남윗옷":23,"남신발":19,"남가방":12,"아이윗옷":12,"아이신발":10,"아이가방":8,"아기윗옷":6,"아기신발":3,"아기가방":0}]
+C [사람] 껐습니다: TypeError: Cannot read properties of undefined (reading 'id')
+    at packs/wardrobe34-collections.js:80:37
+    at Object.ensemble (packs/wardrobe34-W.js:617:25)
+    at plans42 (packs/wardrobe34-collections.js:77:25)
+    at fabric (packs/wardrobe34-collections.js:144:19)
+    at W.fabric42 (packs/wardrobe34-collections.js:156:15)
+    at shape (packs/crowdperf34.js:37:40)
+    at plan (packs/crowdperf34.js:50:9)
+    at Object.update (packs/crowdperf34.js:107:3)
+    at Object.add (packs/cr
+2F {"n":0}
+6F [484,"여름",{"여윗옷":24,"여신발":21,"여가방":15,"남윗옷":23,"남신발":19,"남가방":12,"아이윗옷":12,"아이신발":10,"아이가방":8,"아기윗옷":6,"아기신발":3,"아기가방":0}]
+6F {"n":0}
