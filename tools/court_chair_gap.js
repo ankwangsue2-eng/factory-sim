@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // 중정 카페(4~7층 테라스 카페 안팎) 의자끼리 겹침·등과 등 사이 틈 — 숫자 검사.
-//  쓰기: BOX=22,40,58,59 SHOT=0 python3 tools/court_dump.py <폴더> 4F 5F 6F 7F  →  node tools/court_chair_gap.js <폴더> [-v] [층…]     끝값 = 걸린 쌍 수
+//  쓰기: BOX=22,37,58,59 SHOT=0 python3 tools/court_dump.py <폴더> 4F 5F 6F 7F  →  node tools/court_chair_gap.js <폴더> [-v] [층…]     끝값 = 걸린 쌍 수
 //  재는 것: 진짜 화면에서 뽑은 덩어리(court_dump.py part) 가운데 '테라스 카페' 가구를, 게임이 의자를 놓으며 적은 자리표(seat)마다 0.40 m 안의 것끼리 모아 의자 바닥 모양(볼록 껍질)을 만듦
 //   ① 겹침 = 두 의자 모양이 0.5 cm 넘게 겹침      ② 등-등 = 서로 등진 두 의자(등 쪽에 상대가 있음)의 모양 사이가 BACK(기본 0.45 m) 아래
 //   등 쪽 = 그 의자 덩어리 중 앉는 면보다 높은 것(바닥에서 0.62 m 위)이 몰린 쪽(그려진 모양에서 읽음, 자리표 방향은 안 씀)

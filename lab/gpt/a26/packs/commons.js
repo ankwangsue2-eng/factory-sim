@@ -14369,12 +14369,13 @@ function cafe12(C,opts={}){
    // 광수 12/25 "왜 이렇게 어둡고": 거의 검은 갈색(#4A3020) 가구 → 밝은 참나무. 책장도 같은 나무
    const nut=OAK26
    // Reading rooms flank the garden entrances. Keep both bridge approaches clear.
-   // 12/27 장부 30: 4인 식탁 줄 간격 1.89~1.93 m 라 등진 의자 등 사이가 15~19 cm 였음 → 서쪽 방은 4줄 → 3줄(3.01 m), 동쪽·가운데는 줄 수 그대로 고르게 벌림(2.21~2.23 m, 등 사이 0.48 m 남짓). 좌석 8석 줄어듦(실내 112 → 104)
+   // 12/27 장부 30: 4인 식탁 줄 간격 1.89~1.93 m 라 등진 의자 등 사이가 15~19 cm 였음 → 서쪽 방은 4줄 → 3줄(3.01 m). 동쪽·가운데는 아래 줄 참고
    for(const x of [23.94,28.1])for(const y of [45.5,48.51,51.52])four(x,y)
    for(let j=0;j<4;j++)chair(25.96,47.54+j*1.23,-half,false,true)
-   for(const x of [52.04,54.35])for(const y of [46.7,48.925,51.15])four(x,y)
-   for(const x of [42.46,44.81])for(const y of [47.22,49.43,51.64])four(x,y)
-   four(42.46,53.85)
+   // 12/27 19:2x 팀장: 등 사이 0.46 m 로는 비스듬히 본 화면에서 높은 등받이(0.95 m)가 뒷줄 의자를 덮어 아직 닿아 보임 → 동쪽 3줄 → 2줄, 가운데 4·3줄 → 3·2줄(줄 간격 3.3~4.5 m). 실내 좌석 104 → 88
+   for(const x of [52.04,54.35])for(const y of [46.7,51.15])four(x,y)
+   for(const x of [42.46,44.81])for(const y of [47.2,50.545])four(x,y)
+   four(42.46,53.89)
    const tx=38.0,ty=51.7 // 주문대 뒤에 조리대 한 줄이 들어가 줄 자리를 비켜 줌
    box(tx,ty,.69,.9,7.16,.086,nut,8);report.tables++
    dp.tables.push([tx,ty,.9,7.16])
@@ -14772,7 +14773,7 @@ function cafe12(C,opts={}){
    ;[market,library,dessert,lounge][i]()
    if(f>4)poster(46.48,58.548,'N')
    if(report.seats.some(v=>v.y>=58.5||v.x>=38.8&&v.x<=41.2||v.x>=29.55&&v.x<=33.95&&v.y>=40||v.x>=46.05&&v.x<=50.45&&v.y>=40||v.y>=52.5&&v.y<=55.5&&(v.x<29.55||v.x>50.45)))throw Error(f+'F 카페 통로 좌석 간섭')
-   if(report.indoor!==[125,104,56,34][i])throw Error(f+'F 실내 좌석 '+report.indoor) // 12/27: 5층 112 → 104(서쪽 방 4인 식탁 2개), 6층 68 → 56(4인 식탁 3개) — 등진 의자 사이를 0.45 m 넘게 벌리느라 줄을 줄임(장부 30)
+   if(report.indoor!==[125,88,56,34][i])throw Error(f+'F 실내 좌석 '+report.indoor) // 12/27: 5층 112 → 88(4인 식탁 6개: 서쪽 방 2·가운데 2·동쪽 2), 6층 68 → 56(4인 식탁 3개) — 등진 의자 사이를 0.45 m 넘게 벌리느라 줄을 줄임(장부 30)
   }
   if(report.outdoor!==[20,30,30,28][i])throw Error(f+'F 정원 좌석 '+report.outdoor)
  }
@@ -16332,6 +16333,7 @@ function wallOnly26(m){
  m.needsUpdate=true
 }
 function environmentCache12(W,C,rig){
+ const still46=stillCache46(W,rig,C.floor12)
  function throughSouth17(cam){
    let r=C.vip17.apertureCamera(cam);
    if(!cam.isPerspectiveCamera)return r;
@@ -16695,7 +16697,7 @@ function environmentCache12(W,C,rig){
    // 14·15층 층 보기: 창밖용 간추린 바깥(view26)에는 중정 정원·테라스가 없으므로 13·16·17층과 같은 길로 그림
    const court26=!photo&&(C.floor12===14||C.floor12===15)&&camera.isOrthographicCamera&&Number.isFinite(C.cutHeight)&&(far28??=globalThis.ANSWide28?.start(C))
    const staffOnly=!!C.deck25&&!photo&&camera.isOrthographicCamera&&span<16
-   const office=!!C.office26&&C.floor12===15&&!photo,layered=two||staffOnly||office
+   const office=!!C.office26&&C.floor12===15&&!photo,plain46=Still46.at(C.floor12)&&camera.isOrthographicCamera&&!rt.samples,layered=(two||staffOnly||office)&&!plain46/* 2·15·16층의 옛 저장은 문·의자 하나만 움직여도 바깥까지 다시 그렸음 → 저장 그림(Still46)이 대신함(12/27) */
    const build21=layered&&still21(refresh||inner!==previous)
    const bakeClip05=fn=>staffOnly?cull195(W,camera,span,fn,false,Infinity,true):fn()
    const yard38=!photo&&typeof road26!=='undefined'&&road26?.stage
@@ -16712,7 +16714,7 @@ function environmentCache12(W,C,rig){
      finally{yardFr38.section41=null}
     }
     const undoll41=yard38&&!photo?dollCut41(yardFr38,hide41(camera)):null
-    previous=inner
+    still46.stale(refresh?'바깥 다시: '+Still46.cause:previous!==inner?'바깥: 다른 곳':build21?'바깥: 굽기':'바깥: 세워 둔 차');previous=inner
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
     if((C.floor12>=8||globalThis.ANSSeason38)&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
@@ -16725,7 +16727,7 @@ function environmentCache12(W,C,rig){
     if(rimLight26)rim26.emissive=new T.Color(.362,.305,.212).multiplyScalar(bounce26)
     if(tilesLight26)tiles26.emissive=new T.Color(.323,.273,.193).multiplyScalar(bounce26)
     try{
-     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);if(court26)court26.site(W,camera,span,()=>vista26.paint(W,camera,R));else if((C.floor12===13&&!wide||C.floor12===14||C.floor12===15||C.floor12===16&&camera.isPerspectiveCamera)&&!photo&&!(globalThis.ANS_HIGH35&&camera.isOrthographicCamera)/* 정밀 모드(same35)는 wide·court26 을 안 쓰므로 층 보기에서 간추린 바깥(view26: 큰 화면·램프·파라솔·다리가 없음)으로 떨어졌음 → 16·17층처럼 바깥 전부 그림(12/27) */)(site26??=view26(T,C)).draw(W,camera,R,wide?wide.site:cull195);
+     R.setRenderTarget(cell);R.info.reset();R.clear();if(two&&layered)prepass(camera);if(court26)court26.site(W,camera,span,()=>vista26.paint(W,camera,R));else if((C.floor12===13&&!wide||C.floor12===14||C.floor12===15||C.floor12===16&&camera.isPerspectiveCamera)&&!photo&&!(globalThis.ANS_HIGH35&&camera.isOrthographicCamera)/* 정밀 모드(same35)는 wide·court26 을 안 쓰므로 층 보기에서 간추린 바깥(view26: 큰 화면·램프·파라솔·다리가 없음)으로 떨어졌음 → 16·17층처럼 바깥 전부 그림(12/27) */)(site26??=view26(T,C)).draw(W,camera,R,wide?wide.site:cull195);
      else if(wide)wide.site(W,camera,span,()=>vista26.paint(W,camera,R))
      else if(!(!photo&&C.sealed29?.(camera))&&!(staffOnly&&C.covered05(camera))&&!(C.floor12===17&&!photo&&C.vip17?.covered(camera))){
       if(camera.isPerspectiveCamera&&!photo&&(C.floor12===7||C.floor12>=10)){
@@ -16742,32 +16744,32 @@ function environmentCache12(W,C,rig){
      ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true
     }
    }
-   if(!layered){R.setRenderTarget(rt);R.clear();R.info.reset();R.render(backdrop,screen)}
    if(lower195)lower195.ghost.show(camera,photo,cell.texture)
    for(let child of W.children)if(child!==inner&&child!==rig&&child!==lower195?.ghost.obj&&child.visible){saved.push(child);child.visible=false}
    const color=W.background;W.background=null
    try{
     if(layered){
      if(build21){
+      still46.stale('층 안 굽기')
       R.setRenderTarget(cell)
       if(office)R.info.reset()
       select21(inner,true,()=>bakeClip05(()=>office?(wide?wide.floor(W,camera,span,()=>renderOffice(camera,false)):renderOffice(camera,false)):R.render(W,camera)))
       if(office)C.office26.baked={...R.info.render}
      }
      if(two){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
-     R.setRenderTarget(rt);R.clear();R.info.reset()
-     R.render(backdrop,screen)
-     select21(inner,false,()=>cull195(W,camera,span,()=>office?(wide?wide.floor(W,camera,span,()=>renderOffice(camera,true)):renderOffice(camera,true)):R.render(W,camera),false,Infinity,staffOnly,office))
+     still46.draw(camera,inner,()=>R.render(backdrop,screen),()=>select21(inner,false,()=>cull195(W,camera,span,()=>office?(wide?wide.floor(W,camera,span,()=>renderOffice(camera,true)):renderOffice(camera,true)):R.render(W,camera),false,Infinity,staffOnly,office)),lower195?.ghost.obj)
      if(office&&build21){
       for(const k of ['calls','triangles','lines','points'])R.info.render[k]+=C.office26.baked[k]
      }
-    }else if(wide&&C.floor12===16)cull195(W,camera,span,()=>wide.floor(W,camera,span,()=>drawWide26(camera)),false,Infinity,true)
+    }else still46.draw(camera,inner,()=>R.render(backdrop,screen),()=>{
+    if(wide&&C.floor12===16)cull195(W,camera,span,()=>wide.floor(W,camera,span,()=>drawWide26(camera)),false,Infinity,true)
     else if(wide)wide.floor(W,camera,span,()=>R.render(W,camera))
     else if(C.floor12===16&&!photo&&camera.isPerspectiveCamera){
      const pack=far28??=globalThis.ANSWide28.start(C)
      cull195(W,camera,span,()=>pack.close16(()=>R.render(W,camera)),false,Infinity,true)
     }
     else cull195(W,camera,span,()=>C.floor12===16&&!photo&&camera.isOrthographicCamera&&span>=16?drawWide26(camera):camera.isPerspectiveCamera&&!photo&&C.wallParts26?drawNear26(camera):R.render(W,camera),C.floor12===1&&!photo,(C.deck25||C.floor12===14&&camera.isPerspectiveCamera)&&!photo?Infinity:null,!!C.deck25,C.floor12===14&&!photo&&camera.isPerspectiveCamera?3:C.floor12===14&&!photo)
+    },lower195?.ghost.obj)
    }finally{
     if(two){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
     if(lower195)lower195.ghost.obj.visible=false
@@ -16776,7 +16778,7 @@ function environmentCache12(W,C,rig){
     saved.length=0
    }
   },
-  dispose(){far28?.dispose();for(const q of officeGroups.values())q.free();officeGroups.clear();bench26?.geometry.dispose();bench26?.material.dispose();bench26?.removeFromParent();bench26=null;site26?.dispose();C.plate22?.dispose();slabDepth?.dispose();C.wallDepth22?.dispose();solids22.clear();zScene.clear();lower195?.free();cell?.dispose();mat.dispose();backdrop.children[0].geometry.dispose()}
+  dispose(){still46.dispose();far28?.dispose();for(const q of officeGroups.values())q.free();officeGroups.clear();bench26?.geometry.dispose();bench26?.material.dispose();bench26?.removeFromParent();bench26=null;site26?.dispose();C.plate22?.dispose();slabDepth?.dispose();C.wallDepth22?.dispose();solids22.clear();zScene.clear();lower195?.free();cell?.dispose();mat.dispose();backdrop.children[0].geometry.dispose()}
  }
 }
 
@@ -17498,11 +17500,11 @@ function createCinema(level){
  const floor=parseInt(level),C=kit11(floor>=4?'roof':'1F'),W=S;C.floor12=floor
  let section=null,rig=new T.Group(),wasShadow=R.shadowMap.enabled
  let wall25=null,at25=0,replaced25=false
- let p=null,z=0,clock=0,base={},waiting=true,disposed=false,focusIndex=-1,lastView='',camera=cam
+ let p=null,z=0,clock=0,base={},waiting=true,soft46=false,seen46='',disposed=false,focusIndex=-1,lastView='',camera=cam
  let original=cin11.home(level)
  const first=level==='1F',quality={level,pass:false,errors:[]},fixed=new URLSearchParams(location.search),high=fixed.has('deck')?fixed.get('deck')!=='low':floor>1
  const envCache=environmentCache12(W,C,rig)
- const result={level,get lifts18(){return C.lifts18},depth:0,capacity:0,free:0,quality,init,dispose,render,pose,resize,high,lid:fixed.get('lid')==='1',shot(p){pose(p);return render(b5Time,true)},C,world:W,home,inside:fixed.get('mode')==='inside'||fixed.get('lid')==='1',lite:fixed.has('lite'),
+ const result={level,get lifts18(){return C.lifts18},depth:0,capacity:0,free:0,quality,init,dispose,render,pose,resize,inner46,high,lid:fixed.get('lid')==='1',shot(p){pose(p);return render(b5Time,true)},C,world:W,home,inside:fixed.get('mode')==='inside'||fixed.get('lid')==='1',lite:fixed.has('lite'),
   get wallBusy(){return !!section?.busy()},wallInfo(){return section?.info()||null},
   reference(k){result.referenceKey=k;result.inside=true;result.lid=!!k&&!['a','b','d','s1','s2','s3','g'].includes(k);sync()},
   setInside(b){result.referenceKey=null;result.inside=b;result.lid=false;sync()},
@@ -17573,6 +17575,8 @@ function createCinema(level){
  }
  function home(){result.high=floor>1;result.mezzanine=false;result.setInside(false);setPose(cin11.home(level))}
  function pose(a){p=a.slice();waiting=true}
+ // 상품을 집거나 문·의자가 바뀐 것뿐이면 층 안만 다시 고름: 바깥 그림(제일 무거움)은 그대로 둠
+ function inner46(){if(Still46.at(C.floor12))soft46=true;else waiting=true}
  function resize(){waiting=true;boot.stats.bake={width:rt.width,height:rt.height,scale:clarity.scale}}
  function tap(e){
   if(e.wc193){result.press=null;return}
@@ -17747,10 +17751,13 @@ function createCinema(level){
   }
   if(first)window.Show18.tick(C.scene,t,day===2,result.inside||result.lid?null:section.info().scale)
   const theatreDark=result.referenceKey==='b'||day===2&&/^(s[123]|g)$/.test(result.referenceKey)
-  if(globalThis.Cart34?.stage(C,level))waiting=true
+  const cart46=!!globalThis.Cart34?.stage(C,level);if(cart46)inner46() // 수레가 다니는 동안: 문은 층 안에 있으므로 바깥은 그대로 둠
   const climate40=globalThis.Season40?.changed(C)
   let refresh=climate40||changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
-  if(climate40||waiting||lastView!==[day,result.high,result.lid].join()){
+  Still46.cause=climate40?'철':changedWalls?'벽 높이':waiting?'깨움':refresh?'불빛·층 모드':''
+  const softly=soft46;if(softly&&(C.photoExterior||result.referenceKey))refresh=true
+  soft46=false
+  if(climate40||waiting||softly||lastView!==[day,result.high,result.lid].join()){
    updateCamera()
    // An orthographic section: when zoomed in, discard architecture between
    // the selected room and the viewer, leaving details at the focal plane.
@@ -17765,6 +17772,7 @@ function createCinema(level){
    }
    if(result.referenceKey)camera=photoCamera12(result.referenceKey)
    camera.updateProjectionMatrix();camera.updateMatrixWorld(true)
+   {const at=camera.projectionMatrix.elements.join()+camera.matrixWorld.elements.join();if(at!==seen46){seen46=at;refresh=true}} // 층 안만 다시 고르는 장이라도 보는 자리가 바뀌었으면 바깥까지(옛 자리의 바깥이 남지 않게)
    C.cineLight199?.(day)
    C.entryNight?.(state.light);C.streetNight?.(day>0);C.serviceNight?.(day>0)
    // 매장등은 일몰 후에도 켜 둔다. 영화관 상영 장면의 낮은 조도는 유지한다.
@@ -17812,7 +17820,8 @@ function createCinema(level){
   if(floor>=4&&floor<=7)globalThis.SeasonStore40?.sheet(C.scene).build()
   refresh=window.ANSSeason34?.floor(C,camera,span,t,p,day)||refresh
   if(floor>=4&&globalThis.CourtRain38?.invalidate(C))refresh=true
-  if(!(floor>=4&&globalThis.CourtRain38?.enabled())&&Rest26.rest(C,camera,span,result,refresh,settle))return {base,moving:{triangles:0,calls:0},held:true}
+  if(refresh&&!Still46.cause)Still46.cause='간판·비'
+  if(!(floor>=4&&globalThis.CourtRain38?.enabled())&&Rest26.rest(C,camera,span,result,refresh||softly,settle))return {base,moving:{triangles:0,calls:0},held:true}
   R.info.reset();R.setRenderTarget(rt);R.clear()
   globalThis.CourtRain38?.prepare(camera,floor)
   envCache.paint(camera,refresh,C.photoExterior)
