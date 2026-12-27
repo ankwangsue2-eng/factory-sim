@@ -49,6 +49,11 @@ with sync_playwright() as w:
     p.wait_for_timeout(3000);p.evaluate(STUB);p.wait_for_timeout(8000)
     p.evaluate('async()=>{for(let i=0;i<120&&(window.FloorPerf37?.stats?.pending||Mesh45.waiting);i++)await new Promise(r=>setTimeout(r,250))}')   # 가려진 것 빼기·벌 만들기가 끝난 뒤부터 잼
     if os.environ.get('H'):p.evaluate('h=>{const q=readPose();finishInertia();armed=false;view=-2;q[5]=h;setPose(q);dirty=true}',float(os.environ['H']));p.wait_for_timeout(5000)
+    if os.environ.get('AB'):   # 한 컴퓨터·한 창에서 계산 줄이기 끔/켬을 번갈아(깃허브 컴퓨터마다 빠르기가 달라 따로 잰 값끼리는 못 견줌)
+      c=p.context.new_cdp_session(p);c.send('Emulation.setCPUThrottlingRate',{'rate':float(os.environ.get('CPU','1'))});T={0:[],1:[]}
+      for k in range(8):
+        on=k%2;p.evaluate('v=>{globalThis.ANS_CALC46=v}',bool(on));p.wait_for_timeout(2000);a=p.evaluate('__fr.length');p.wait_for_timeout(7000);T[on]+=[x[1] for x in p.evaluate('a=>__fr.slice(a)',a)]
+      M=lambda v:round(sorted(v)[len(v)//2],1);print(f,'한 장 계산 ms(가운데) 끔',M(T[0]),'켬',M(T[1]),'평균',round(sum(T[0])/len(T[0]),1),round(sum(T[1])/len(T[1]),1),'장 수',len(T[0]),len(T[1]),er[:2],flush=True);p.close();continue
     c=p.context.new_cdp_session(p)
     if os.environ.get('CPU'):c.send('Emulation.setCPUThrottlingRate',{'rate':float(os.environ['CPU'])})
     c.send('Profiler.enable');c.send('Profiler.setSamplingInterval',{'interval':200})
