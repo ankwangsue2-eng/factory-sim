@@ -5149,7 +5149,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
  function hold(a){const R=a.ride6;if(R?.out&&R.port.type==='elevator'&&R.q>R.l[1]-.25&&R.q<R.l[1]+.12&&lift.open(R.port.id)<.75){lift.call(R.port.id);if(!R.shut7){R.shut7=1;stat['닫힌 승강기 앞 기다림']=(stat['닫힌 승강기 앞 기다림']||0)+1}return true} // 타기 전에 문이 닫혔으면 다시 부르고 문 앞에서 기다림
   const f=frameOf(a);if(!f?.ways.length||a.way7&&a.slide7)return false
   // 열려 나와 선 문짝 쪽으로 걷는 중이면 문짝이 비킬 때까지 잠깐 섬(길면 5초)
-  if(a.wx||a.wz)for(const q of f.ways){if(q.kind!=='card'&&!q.free||q.slide||abs(q.x-a.x)+abs(q.z-a.y)>3.4||a===q.user)continue;for(const [h,j,th,dir] of leaves(q)){const [T,N]=loc(q,a.x,a.y),d=toLeaf(q,h,j,th,dir,T,N),x=loc(q,a.x+a.wx*.3,a.y+a.wz*.3),e=toLeaf(q,h,j,th,dir,...x);if(e<(q.hit7?.23:.32)&&e<d-.02&&(a.leaf9=(now-(a.leafAt??-99)>12?0:a.leaf9||0)+.125)<(q.hit7?12:5)){a.leafAt=now;if(q.hit7)back7(a,q,N);return true}}}
+  if(a.wx||a.wz)for(const q of f.ways){if(q.kind!=='card'&&!q.free||q.slide||abs(q.x-a.x)+abs(q.z-a.y)>3.4||a===q.user)continue;for(const [h,j,th,dir] of leaves(q)){if(th>1.45&&!q.hit7)continue;/* 다 열려 벽 쪽에 붙어 선 문짝 옆은 그냥 지나감: 문짝 가까이(0.3 m)로 지나는 사람이 5초씩 되풀이해 서서 30초 갇힘이 됐음(12층 40·41번, 12/27) */const [T,N]=loc(q,a.x,a.y),d=toLeaf(q,h,j,th,dir,T,N),x=loc(q,a.x+a.wx*.3,a.y+a.wz*.3),e=toLeaf(q,h,j,th,dir,...x);if(e<(q.hit7?.23:.32)&&e<d-.02&&(a.leaf9=(now-(a.leafAt??-99)>12?0:a.leaf9||0)+.125)<(q.hit7?12:5)){a.leafAt=now;if(q.hit7)back7(a,q,N);return true}}}
   if(!f.autos.length)return false
   // 미는 문이 다 열리기 전에는 맡은 사람만 다가가고, 나머지는 문짝이 도는 자리 밖에서 기다림
   if(a.wx||a.wz)for(const q of f.autos){if(!q.free||q.v>.96||a===q.claim?.a||a===q.opener?.a)continue;const [T,N]=loc(q,a.x,a.y);if(abs(N)>2||abs(T)>q.w+.3)continue;const sg=N>0?1:-1,v=a.wx*q.n[0]+a.wz*q.n[1],to=N*v<-.25*abs(N)&&abs(T+(a.wx*q.u[0]+a.wz*q.u[1])*abs(N)/abs(v))<q.w/2+.4
@@ -5158,7 +5158,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
    const h=a.wx||a.wz?[a.wx,a.wz]:[sin(a.a),cos(a.a)],v=h[0]*q.n[0]+h[1]*q.n[1];if(N*v>-.2*out)continue
    const L=q.kind==='swing'&&N*q.dir>0?q.w/q.pair+.33:q.free?.58:.52;if(out>L||out<.12)continue
    const cross=T+(h[0]*q.u[0]+h[1]*q.u[1])*out/abs(v);if(abs(cross)>q.w/2+.2)continue
-   if(a.wait9w!==q){a.wait9w=q;stat['문 앞 기다림']++}q.seen=now;if(q.free&&q.v<.05&&!q.goal)knock(a,q,N);else if(!q.rev7)q.goal=1;if(q.free&&(q.hit7&&q.jam>.3||(q.claim||q.opener)&&q.claim?.a!==a&&q.opener?.a!==a&&inArc(q,a.x,a.y,q.dir,.3)))back7(a,q,N);return true}
+   if(a.wait9w!==q){a.wait9w=q;stat['문 앞 기다림']++}q.seen=now;if(q.free&&q.v<.05&&!q.goal)knock(a,q,N);else if(!q.rev7)q.goal=1;if(q.free&&(q.hit7&&q.jam>.3||(q.claim||q.opener)&&q.claim?.a!==a&&q.opener?.a!==a&&(inArc(q,a.x,a.y,q.dir,.3)||N*q.dir>.05&&out<q.w/q.pair+.3/* 감지기가 '문짝 자리에 사람 있음'으로 보는 띠(sense 의 block)와 같은 넓이: 띠 끝에 선 사람이 안 물러나 양쪽이 30초 마주 서 있던 것(12층 41번, 12/27) */)))back7(a,q,N);return true}
   // 어느 쪽에서 오든 다음 걸음이 덜 열린 문턱에 닿으면 멈춤(비스듬히 오거나 문 옆을 따라 걷다 드는 사람이 위 조건을 비켜 가던 것, 12/27)
   for(const q of f.autos){if(q.v>.84)continue;const [T,N]=loc(q,a.x,a.y),out=abs(N);if(out>.8||out<.1||abs(T)>q.w/2+.7)continue
    const h=a.wx||a.wz?[a.wx,a.wz]:[sin(a.a),cos(a.a)],[T2,N2]=loc(q,a.x+h[0]*.34,a.y+h[1]*.34);if(!(N*N2<=0||abs(N2)<.24&&abs(N2)<out-.02))continue

@@ -56,10 +56,16 @@ C.handle=(a,q,m,p,floor,t,sit)=>{
   if(v>=1||dist>1)q.rest38=null
  }
  if(prev&&t>prev.t&&t-prev.t<.32){
-  const l=hypot(...target.map((x,j)=>x-prev.p[j]))
-  if(l>(t-prev.t)*1.68)target=C.mix(prev.p,target,(t-prev.t)*1.68/l)
+  // 짐이 움직일 수 있는 거리는 몸을 기준으로 잼: 몸이 가고 돈 만큼은 그대로 따라감(세상 기준이면 느린 화면에서 멈춰 돌 때 짐이 손에서 0.2 m 떨어졌음, 12/27)
+  let from=prev.p
+  if(!origin&&sit<.05&&prev.x!=null&&hypot(a.rx-prev.x,a.ry-prev.z)<1.2){
+   const w=a.ra-prev.ra,c=cos(w),n=sin(w),u=prev.p[0]-prev.x,v=prev.p[2]-prev.z
+   from=[a.rx+c*u+n*v,prev.p[1],a.ry-n*u+c*v]
+  }
+  const l=hypot(...target.map((x,j)=>x-from[j]))
+  if(l>(t-prev.t)*1.68)target=C.mix(from,target,(t-prev.t)*1.68/l)
  }
- C.handles.set(id,{key:B.key(a),t,p:target.slice(),mode:q.rest38?'chair':'hand',floor:a.f?.key})
+ C.handles.set(id,{key:B.key(a),t,x:a.rx,z:a.ry,ra:a.ra,p:target.slice(),mode:q.rest38?'chair':'hand',floor:a.f?.key})
  if(C.handles.size>8192)C.handles.delete(C.handles.keys().next().value)
  return target
 }
