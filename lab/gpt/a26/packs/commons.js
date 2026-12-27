@@ -6916,7 +6916,8 @@ function terrace195A(C){
  for(let s of [-1,1]){
   for(let i=0;i<2;i++)wheel.push([40+s*(11.1+1.224*i),53.01])
   // Mobile buddy chairs flank the level wheelchair approach.
-  buddy.push([40+s*13.3,52.44],[40+s*13.3,53.58])
+  // 12/27 장부 30: 남쪽 의자(y 52.44)가 난간(y 52.065)에서 0.17 m 라 8~11층 보기에서 난간에 겹쳐 보였음 → 0.28 m 안쪽(난간에서 0.45 m)
+  buddy.push([40+s*13.3,52.72],[40+s*13.3,53.6])
  }
  const bistro=[[26,59.6],[29.5,59.6],[50.5,59.6],[54,59.6]]
  // 12/27: 물 마시는 곳·분리수거함이 휜 유리를 1.2 m 뚫고 나가 있어 남쪽으로 1.3 m, 그 자리의 소화기함은 0.85 m 남쪽으로(양쪽 같이)
@@ -12877,6 +12878,15 @@ function yard12(C,opts={}){
   const mesh=new T.Mesh(geo,material);mesh.name='4F · 노을 언덕';mesh.receiveShadow=true
   mesh.userData.roof13={treeRanges,bedRanges,seatRanges,rims26}
   C.add(mesh,true)
+  // 12/27 장부 40: 4층 남쪽 무대 윗면(#7B5238 한 장)이 무늬 없는 갈색 띠로 보였음 → 판자 줄(폭 4 cm, 1.2 m 간격)과 이음 한 줄.
+  //  큰 묶음('4F · 노을 언덕')은 13~17층 넓게 보기 표(wide28.js)가 꼭짓점 수를 외우고 있어 그대로 두고, 줄만 작은 묶음 하나로 따로(이름이 '4F · 노을 언덕'으로 시작해 층마다 자르고 끄는 규칙을 같이 따름). 13층부터는 안 만듦
+  if(!(C.floor12>=13)){
+   const P=[],z=h0+.6+.006,quad=(x,r,y,t)=>P.push(x,z,-y,r,z,-y,r,z,-t,x,z,-y,r,z,-t,x,z,-t)
+   for(let k=1;k<17;k++){const x=30+1.2*k;quad(x-.02,x+.02,6,x<48.36?9.54:9.05)}
+   quad(30,50,7.5,7.54)
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3))
+   const lines=new T.Mesh(g,C.mtl('#5A3B28'));lines.name='4F · 노을 언덕 · 무대 판자 줄';C.add(lines,true)
+  }
   metrics.nearTriangles=(shared.length+near.length)/3;metrics.farTriangles=(shared.length+far.length)/3
   const yardRanges39=[far.length,shared.length,near.length]
   if(globalThis.ANS_MEMORY39)pos.length=color.length=props.length=uv.length=far.length=shared.length=near.length=0
@@ -14285,12 +14295,13 @@ function cafe12(C,opts={}){
   }
   function market(){
    // Pairs of tables share a chair-back line. Retain the transverse route to R12-W.
-   for(const x of [43.01,44.82])for(const y of [42.56,47.19,49.14,51.97,53.92])four(x,y)
-   for(const y of [43.97,45.92,48.61,50.56,53.22,55.17])four(38.44,y)
-   for(const y of [51.91,53.86,55.81])four(35.88,y)
+   // 12/27 장부 30(5·6층과 같은 규칙): 줄 간격 1.87~1.95 m 라 등진 의자 등 사이가 0.16 m 였음(court_chair_gap.js 60쌍) → 줄을 줄여 등 사이 0.5 m 넘게(줄 간격 2.8 m 넘게, 식탁 사이로도 지나감). 식탁 6개·24석 줄어듦(실내 125 → 101)
+   for(const x of [43.01,44.82])for(const y of [42.56,47.19,50.555,53.92])four(x,y)
+   for(const y of [43.97,46.77,49.57,52.37,55.17])four(38.44,y)
+   for(const y of [51.91,55.81])four(35.88,y)
    four(43.01,56.72)
    // 12/24 눈검사 4층 7번: 창가 바 의자 뒤 틈 0.78 → 1.06 m. 바 의자를 상판 쪽으로 0.13, 긴 의자 0.15·낮은 탁자 0.13 북쪽으로(식탁 줄은 동쪽 문 앞 띠에 걸려 못 옮김, 탁자 뒤 길 1.03 m)
-   for(const x of [51.96,55.03])for(const y of [45.91,47.78,49.65,51.52])four(x,y)
+   for(const x of [51.96,55.03])for(const y of [45.91,48.715,51.52])four(x,y)
    couch(54.27,42.99,0,6,4.02)
    for(const x of [52.94,54.27,55.60])table(x,43.69,.34,.475,true,false,true)
    for(const [x,y] of [[36.5,41],[43.5,41],[56.8,50.25],[56.8,46]])plant(x,y,0,.235,2.24,olive,true)
@@ -14399,7 +14410,7 @@ function cafe12(C,opts={}){
    works26(46.05,.5,[['hand',.42],['sink2',1.2],['wash',.6],['waste',.45],['ice',.5],['fridge',1.2,'milk'],['water',.45],['tea',.9,OAK26],['freezer',.6],['mixer',.55],['oven',.8],['prep',.8],['stock',.75]])
    for(const y of [47.6,49.4,51.2,53,54.6])pendant(35.71,y,2.2)
    // 식탁마다 위에서 내려오는 따뜻한 빛
-   for(const [x,y] of [[23.94,46.4],[28.1,46.4],[23.94,50.6],[28.1,50.6],[52.04,47.6],[54.35,47.6],[53.2,51.1],[42.46,48.2],[44.81,48.2],[43.6,52.4],[tx,ty-2.4],[tx,ty],[tx,ty+2.4]])pendant(x,y,2.35)
+   for(const [x,y] of [[23.94,45.5],[28.1,45.5],[23.94,48.51],[28.1,48.51],[23.94,51.52],[28.1,51.52],[52.04,46.7],[54.35,46.7],[52.04,51.15],[54.35,51.15],[42.46,47.2],[44.81,47.2],[42.46,50.545],[44.81,50.545],[42.46,53.89],[tx,ty-2.4],[tx,ty],[tx,ty+2.4]])pendant(x,y,2.35) // 12/27: 식탁 줄을 줄인 뒤 옛 식탁 사이 자리에 남은 등이 빈 바닥 위에 혼자 떠 보였음 → 식탁마다 바로 위 하나씩
    // 주문 · 픽업 글씨(뒷벽)와 반납대(남쪽 유리 앞, 직원 문을 피함. 그릇 선반은 4층 것 다시 씀)
    C.text('주문',34.062,47.75,h+1.95,.62,.24,'E','#EDE3CF','#2F4A3A')
    C.text('픽업',34.062,54.25,h+1.95,.62,.24,'E','#EDE3CF','#2F4A3A')
@@ -14777,7 +14788,7 @@ function cafe12(C,opts={}){
    ;[market,library,dessert,lounge][i]()
    if(f>4)poster(46.48,58.548,'N')
    if(report.seats.some(v=>v.y>=58.5||v.x>=38.8&&v.x<=41.2||v.x>=29.55&&v.x<=33.95&&v.y>=40||v.x>=46.05&&v.x<=50.45&&v.y>=40||v.y>=52.5&&v.y<=55.5&&(v.x<29.55||v.x>50.45)))throw Error(f+'F 카페 통로 좌석 간섭')
-   if(report.indoor!==[125,88,56,34][i])throw Error(f+'F 실내 좌석 '+report.indoor) // 12/27: 5층 112 → 88(4인 식탁 6개: 서쪽 방 2·가운데 2·동쪽 2), 6층 68 → 56(4인 식탁 3개) — 등진 의자 사이를 0.45 m 넘게 벌리느라 줄을 줄임(장부 30)
+   if(report.indoor!==[101,88,56,34][i])throw Error(f+'F 실내 좌석 '+report.indoor) // 12/27: 4층 125 → 101(4인 식탁 6개), 5층 112 → 88(4인 식탁 6개: 서쪽 방 2·가운데 2·동쪽 2), 6층 68 → 56(4인 식탁 3개) — 등진 의자 사이를 0.45 m 넘게 벌리느라 줄을 줄임(장부 30)
   }
   if(report.outdoor!==[20,30,30,28][i])throw Error(f+'F 정원 좌석 '+report.outdoor)
  }

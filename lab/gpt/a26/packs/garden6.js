@@ -16,7 +16,7 @@ function create(f,seed=121921,preview=false){
   const [id,p]=m.esc.in
   r.spawn=id;r.exit=m.esc.out[0]
   r.mark(id)
-  for(let i=3;i>=0;i--)r.go(...p[i],'ride',i<2?.98:step,N)
+  for(let i=3;i>=0;i--)r.go(...p[i],i<2?'stepoff':'ride',i<2?.98:step,N) // 평평한 발판은 걸어서 지남(전에는 선 채 1초에 1 m 미끄러짐, 12/27 8층)
   const x=f%2?16.49:17.59
   r.mark('arc').via([p[0][0],47.56,h],[x,49.43],[x,60.6],[18.02,lane],[30.21,lane],[33.18,lane])
  }
@@ -30,7 +30,7 @@ function create(f,seed=121921,preview=false){
   const x=f%2?17.86:16.08
   r.via([28.56,64.33],[17.61,64.33],[x,62.45],[x,49.47],[p[0][0],47.48])
   r.mark(id).go(...p[0])
-  for(let i=1;i<p.length;i++)r.go(...p[i],'ride',i<3?1:step,S)
+  for(let i=1;i<p.length;i++)r.go(...p[i],i<3?'stepoff':'ride',i<3?1:step,S)
  }
  const cash={4:[36.61,48.7,45.4],5:[36.55,53.95,49.11],6:[36.55,54.6,51.65],7:[35.69,56.14,56.14]}[f]
  function counter(r,pickup){
