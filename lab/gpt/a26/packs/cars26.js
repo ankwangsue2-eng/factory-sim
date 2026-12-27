@@ -649,7 +649,9 @@ function brain(){
    const busy=go||start||c.state==='settle'||c.state==='unload'||c.state==='return'||c.state==='bay'||c.state==='ready'||c.state==='rest'||c.trunk>0||c.doors.some(v=>v>0)
    // 뒷바퀴 축을 맞춰 세움: 모형 가운데 = 축 + 앞으로 |rz|
    // 차 안에 있는 사람(자리마다 1·2·4·8), 16 = 발렛 기사가 몲
-   let inn=0;if(busy)for(const p of c.people||[])if(p.pose==='away'&&!p.f&&p.role==='손님')inn|=1<<Math.min(3,p.seat);if((go||start)&&!(inn&1))inn=c.valet?16:inn|1
+   // 지하 3~5층에서 away 는 승강기로 떠난 상태: 실제로 자리에 앉은 순간부터 같은 좌석을 그린다(people42)
+   const seated=S._.seat42&&c.stall.f.fi&&!c.valet?'sit':'away'
+   let inn=0;if(busy)for(const p of c.people||[])if(p.pose===seated&&!p.f&&p.role==='손님')inn|=1<<Math.min(3,p.seat);if((go||start)&&!(inn&1))inn=c.valet?16:inn|1
    let lampB2=lamp,rollB2=0
    if(mb&&(c.valet||c.slowB2)){
     const down=c.slowB2&&c.state==='in'&&c.s>137&&c.s<163

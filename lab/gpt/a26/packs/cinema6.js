@@ -622,6 +622,9 @@ function install(){
  // Store walkers are updated every 125 ms. Take up the last few centimetres
  // of lateral clearance continuously, only in the shared corridors.
  const offsets=new Map()
+ const flags42=new URLSearchParams(G.location?.search||'')
+ const guard42=G.People40?.on42??(flags42.get('people40')!=='0'&&flags42.get('people42')!=='0')
+ const garden42=()=>guard42&&f>=4&&f<=8
  function yieldLane(dt){
   if(!nav?.bins||!dt)return
   const h=G.PEOPLE_FLOOR[key].ground
@@ -646,7 +649,7 @@ function install(){
    // 늦어진 사람은 시간표에서 어긋나 같은 편과 마주칠 수 있음: 서로 오른쪽으로 비켜 지나감
    let pace=.393
    if(near)for(const w of items){
-    if(w===o||w.k!=='walk'||!(o.r.lag||w.r.lag)||abs(w.h-o.h)>1.2)continue
+    if(garden42()&&(o.r.yield42||w.r.yield42)||w===o||w.k!=='walk'||!(o.r.lag||w.r.lag)||abs(w.h-o.h)>1.2)continue
     const p=w.x-o.x,q=w.y-o.y,ahead=p*sin(o.yaw)-q*cos(o.yaw),side=-p*cos(o.yaw)-q*sin(o.yaw)
     if(ahead<-.2||ahead>1.3||abs(side)>.6)continue
     const go=min(.34,.58-abs(side))*(side>.05?-1:1);pace=.9
@@ -664,6 +667,10 @@ function install(){
     if(!clear(x,z)&&hypot(a,b)<.12){x=z=0}
    }
    o.x+=x;o.y-=z;G.People40?.center(nav,o,ghosts.get(o.id),dt,true);offsets.set(o.id,[x,z])
+   if(garden42()){
+    const g=ghosts.get(o.id)
+    if(g){g.x=260+o.x;g.y=18-o.y;nav.insert(g)}
+   }
   }
  }
 
@@ -681,9 +688,39 @@ function install(){
  // The last metre on the moving walk is tagged 'stand'. Its ground
  // velocity still closes the gap to walkers waiting at the landing.
  const travels37=o=>o.k==='walk'||o.speed>.01
+ // Look far enough past the next corner to let one walker clear the
+ // crossing while the other still has a safe place to wait.
+ function crossings42(h){
+  const active=items.filter(o=>travels37(o)&&abs(o.h-h)<1.2)
+  const ahead=new Map()
+  function path(o){
+   let steps=ahead.get(o)
+   if(steps)return steps
+   steps=[]
+   for(let j=1;j<=10;j++)steps.push(locate(o.r,o.t+j*.12,600))
+   ahead.set(o,steps);return steps
+  }
+  for(const a of items)a.r.yield42=false
+  for(let i=1;i<active.length;i++)for(let j=0;j<i;j++){
+   const a=active[i],b=active[j],dist=(u,v)=>(u.x-v.x)**2+(u.y-v.y)**2
+   if(dist(a,b)>4.2**2||abs(a.h-b.h)>1.2)continue
+   const A=path(a),B=path(b)
+   let p=Infinity,q=Infinity,conflict=false
+   for(let k=0;k<A.length;k++){
+    const u=A[k],v=B[k]
+    if(!u||!v||abs(u.h-v.h)>1.2)break
+    p=min(p,dist(u,b));q=min(q,dist(v,a))
+    if(dist(u,v)<.56**2)conflict=true
+   }
+   if(!conflict||max(p,q)<.57**2)continue
+   const wait=a.k!=='walk'&&q>.57**2?b:b.k!=='walk'&&p>.57**2?a:p<q?a:b
+   wait.r.yield42=true
+  }
+ }
  function linger(dt){
   if(!nav?.bins||!(dt>0)||dt>1)return
   const h=G.PEOPLE_FLOOR[key].ground
+  if(garden42())crossings42(h)
   for(const o of items){
    const r=o.r;if(!travels37(o)||abs(o.h-h)>1.45){r.halt=r.still=false;if(r.lag)r.lag=max(0,r.lag-dt*.5);continue}
    const stop=lag=>{
@@ -693,11 +730,11 @@ function install(){
     return items.some(v=>v!==o&&(v.k!=='walk'||v.r.halt||Math.cos(v.yaw-o.yaw)>.3/* 같은 쪽으로 가면 뒤가 기다림 */||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
    }
    const lag=r.lag||0
-   const why=stop(lag);r.still=!!why;r.halt=why===2// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
+   const why=garden42()&&r.yield42?3:stop(lag);r.still=!!why;r.halt=why===2// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
    if(why){
     // The eight-second catch-up rule applies only to other scheduled routes.
     // Never advance into a floor visitor, including a stationary companion.
-    if(lag<20&&(why===2||lag<8||globalThis.Service38A3?.enabled!==false))r.lag=lag+dt
+    if(garden42()&&why>=2||lag<20&&(why===2||lag<8||globalThis.Service38A3?.enabled!==false))r.lag=lag+dt
    }
    else if(lag>0){const less=max(0,lag-dt*.35);if(!stop(less))r.lag=less}
   }

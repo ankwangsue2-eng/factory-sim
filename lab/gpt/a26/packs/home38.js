@@ -206,7 +206,16 @@ function attach(S){
     const step=q.path.concat(q.path.slice(1).map((p,i)=>[(p[0]+q.path[i][0])/2,(p[1]+q.path[i][1])/2])).some(([x,z])=>abs(o.c*(x-o.x)-o.s*(z-o.y))<=o.u+.04&&abs(o.s*(x-o.x)+o.c*(z-o.y))<=o.v+.04)
     if(step)continue
    }
-   if(a.slide7&&o.type==='solid'&&a.cart7)continue
+   if(a.slide7&&o.type==='solid'){
+    // The stored carts share one solid navigation rectangle. Its own
+    // entrance is usable while walking up to the exposed handle too.
+    if(G.People40?.on42){
+     const row=a.row7,rack=row?.yard
+     if(rack&&row.busy===a&&abs(rack.x-o.x)<.001&&abs(rack.z-o.y)<.001&&
+       abs(rack.w-2*o.u)<.001&&abs(rack.d-2*o.v)<.001&&
+       abs((X-row.edge[0])*row.u[1]-(Z-row.edge[1])*row.u[0])<.21)continue
+    }else if(a.cart7)continue
+   }
    return false
   }
   return true
@@ -291,7 +300,7 @@ function attach(S){
      if(!found){x=b.x;z=b.z}
     }
    }
-   if(globalThis.People40&&a.cart7?.follow40&&!first){[x,z]=People40.follow(a,b,x,z,free,(X,Z)=>apart(b,X,Z,y),nav)}
+   if(globalThis.People40&&a.cart7?.follow40&&!first){[x,z]=People40.follow(a,b,x,z,free,(X,Z)=>apart(b,X,Z,y),nav,cap)}
    const ramp=a.ride6
    if(ramp?.out&&ramp.port.type==='escalator'&&!ramp.port.door){
     const h=stepHeight(ramp,x,z)
