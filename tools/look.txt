@@ -1,6 +1,6 @@
-python3 tools/load_deep.py out B3 B1
-python3 tools/load_deep.py out 2F 7F
-python3 tools/load_deep.py out 12F 16F
-FROM=B4 python3 tools/load_deep.py out B3
-FROM=3F python3 tools/load_deep.py out 2F 4F
-FROM=11F python3 tools/load_deep.py out 12F
+PROG=1 TAG=_p python3 tools/load_gl.py out 2F 12F
+PROG=1 TAG=_p python3 tools/load_gl.py out B3 7F
+PROG=1 TAG=_p python3 tools/load_gl.py out B1 16F; FROM=3F PROG=1 TAG=_p python3 tools/load_gl.py out 2F
+BASE=62461a7b59dba1e34a614a949ffbc9d494befcb4 python3 tools/same_view.py out B3 B1 B2
+BASE=62461a7b59dba1e34a614a949ffbc9d494befcb4 python3 tools/same_view.py out 2F 7F 5F
+BASE=62461a7b59dba1e34a614a949ffbc9d494befcb4 python3 tools/same_view.py out 12F 16F 9F
