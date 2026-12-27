@@ -813,7 +813,7 @@ function adapt(plain,o){
   // Keep its atlas instead of expanding a fresh 32-bit index list per pose.
   // 몸도 옷과 같은 규칙(tools/body_fine.cjs). 화면 배율은 모두에게 같으므로 한 장에 한 벌: 가장 큰 사람(1.2배)의 오차가 화면에서 반의 반 점보다 작을 때만. 층 안쪽도 같음(12/27 켜고 끈 화면을 견줌)
   const px=clothes.density45()*1.2,was=self.body45||0;let grade=0
-  if(W.fast42&&Number.isFinite(px))for(let n=3;n>0;n--)if(px*[0,.004,.012,.040][n]<(n<=was?.25:.21)){grade=n;break}
+  if(W.fast42&&Number.isFinite(px))for(let n=4;n>0;n--)if(px*[0,.004,.007,.012,.040][n]<(n<=was?.25:.21)){grade=n;break}
   if(grade!==was)live=false
   self.body45=s.body45=grade
   if(live&&n===last.length&&dense.every((p,i)=>p===last[i])){
