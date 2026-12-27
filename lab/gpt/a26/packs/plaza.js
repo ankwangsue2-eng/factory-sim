@@ -1724,6 +1724,7 @@ function lifts18(T,level,scene,opt={}){
  const {min,max,abs,PI,cos,sin,atan2,hypot}=Math
  const {index,levels,heights,shafts,flights}=lifts18.survey(level)
  const base=heights[index],low=index<5
+ globalThis.Touch40?.mount(level,base,low)
  const root=new T.Group()
  root.name='EV · ESC '+level
  root.userData.live11=true
@@ -2077,6 +2078,7 @@ function lifts18(T,level,scene,opt={}){
     const limit=index===4||index===5?3.60:3.36
     const show=ascending?min(limit-.01,rise):rise
     // 줄 하나의 몸통(발판·디딤판·난간·손잡이·옆판)은 lifts18.lane 한 곳에서 만듦 — 영화관 에스컬도 같은 함수(광수 12/24 16:00 "통일").
+    globalThis.Touch40?.track(level,id+'.'+lane+(ascending?'.U':'.D'),x+V*u+U*v,z-U*u+V*v,dir*V,-dir*U,flat,show,upper)
     const {count,spacing,treads,run:roll}=lifts18.lane(step,{flat,show,upper,slope:dir*upper*PI/6,limit:ascending?limit:Infinity})
     // 표시는 맨바닥이 아니라 쇠 발판(길이 flat) 위 한가운데(광수 12/25 00:34). 타는 끝 = 초록 화살표(가는 쪽), 내리는 끝 = 빨간 진입 금지.
     way1910.landing(id+'.'+lane+(ascending?'.U':'.D'),approach,ascending,

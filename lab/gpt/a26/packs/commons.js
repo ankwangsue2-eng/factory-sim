@@ -3352,6 +3352,7 @@ window.Occupied26=window.Occupied26||(()=>{
  // 여닫는 화장실 칸(restroom33): 사람이 들어가 문을 잠근 동안만 쓰는 중
  const moved=s=>{if(!s.rr)return null;const R=G.Restroom33?.current;if(!R)return null;if(s.rr33!==R){s.rr33=R;s.d33=null;for(const r of R.rooms)for(const d of r.parts||[])if(Math.hypot(d.p[0]-260-s.door[0],18-d.p[1]-s.door[1])<.3)s.d33=d}return s.d33}
  function who(s){
+  if(G.Touch40&&s.rr){const leaf=moved(s);if(leaf&&leaf.occupant40!==undefined)return leaf.occupant40}
   if(claims.has(s.id))return claims.get(s.id)
   const live=G.People6?.live,f=live?.sim?.frames?.[live.key],mid=G.Life20?.center6
   if(s.native)return s.native.occupied?true:null
