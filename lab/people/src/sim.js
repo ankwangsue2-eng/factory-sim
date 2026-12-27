@@ -1389,7 +1389,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     a.exit5=seated?foldUp:0
     a.back5=seated?foldDown:0
     if(on9){const k=s9?.fold||0,up9=s9?.way==='out';a.fold5=k*.8;a.free5=s9?1:Math.max(0,1-(clock-(a.freeAt9??-9))/.4);if(s9)a.freeAt9=clock;a.lift5=false;a.left6=99;a.exit5=up9?k:0;a.back5=0}
-    if(on9||!a.motion4||dt>.32||clock-a.motion4.t>.32)a.sit4=sit
+    if(on9||!a.motion4||dt>GAP6||clock-a.motion4.t>GAP6)a.sit4=sit
     else a.sit4+=clamp(sit-a.sit4,-1.14*dt,1.10*dt)
     if(a.wheel36){a.sit4=1;a.pose=11;a.walk=0;a.seatH=.47}
     if(a.state==='returnWait'&&a.sit4<.01)a.pose=14

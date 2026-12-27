@@ -1872,15 +1872,17 @@ function standTurn(a){
 // 몸을 돌리는 만큼만 나아감: 가려는 쪽이 몸과 어긋나면 걸음을 줄여 먼저 돎(옆걸음 막기). 1 = 그대로
 const TURN6=.52 // 한 걸음(0.125초)에 돌 수 있는 각: 240도/초
 function headStep6(off){off=Math.max(0,Math.abs(off)-TURN6);return off<.02?1:off<.42?1-(off-.02)*2.25:.1}
+// 이만큼까지 비어도 걸음을 이어 감(초당 2장). 전에는 0.32초만 넘으면 발을 모은 선 자세로 되돌려, 아주 느린 화면에서 선 채 미끄러졌음
+const GAP6=.65
 function updateMotion(a,x,y,dt,alpha,clock){
  const grip42=a.cart7?.steer42
  const seg=Math.hypot(a.x-a.px,a.y-a.py),small=seg>1e-6&&seg<.049
- const fresh=!a.motion4||Math.hypot(x-a.rx,y-a.ry)>.55||clock-a.motion4.t>.32
+ const fresh=!a.motion4||clock-a.motion4.t>GAP6||Math.hypot(x-a.rx,y-a.ry)>.55+1.7*Math.max(0,clock-a.motion4.t-.3)
  if(fresh){
   a.motion4={t:clock,face:a.a,run:0,tilt:0,lead:0}
   a.foot=a.four=a.actor4=null;a.walk=0;a.rx=x;a.ry=y;a.ra=a.a
  }
- const c=a.motion4,step=Math.min(.33,dt),n=Math.max(1,Math.ceil(step*30-.00001)),h=step/n
+ const c=a.motion4,step=Math.min(GAP6,dt),n=Math.max(1,Math.ceil(step*30-.00001)),h=step/n
  // 느린 화면: 지난 장의 자리에서 이번 자리까지를 1/30초 걸음으로 나눠 따라감(전에는 끝 자리만 좇다 6~10 cm 모자란 채 끝나고, 모자란 만큼 몸만 옮겨져 발이 남음)
  const ox=n>1?c.tx??x:x,oy=n>1?c.ty??y:y
  c.t=clock
@@ -8862,7 +8864,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     a.exit5=seated?foldUp:0
     a.back5=seated?foldDown:0
     if(on9){const k=s9?.fold||0,up9=s9?.way==='out';a.fold5=k*.8;a.free5=s9?1:Math.max(0,1-(clock-(a.freeAt9??-9))/.4);if(s9)a.freeAt9=clock;a.lift5=false;a.left6=99;a.exit5=up9?k:0;a.back5=0}
-    if(on9||!a.motion4||dt>.32||clock-a.motion4.t>.32)a.sit4=sit
+    if(on9||!a.motion4||dt>GAP6||clock-a.motion4.t>GAP6)a.sit4=sit
     else a.sit4+=clamp(sit-a.sit4,-1.14*dt,1.10*dt)
     if(a.wheel36){a.sit4=1;a.pose=11;a.walk=0;a.seatH=.47}
     if(a.state==='returnWait'&&a.sit4<.01)a.pose=14
