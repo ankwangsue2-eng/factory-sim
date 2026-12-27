@@ -1,4 +1,3 @@
-python3 tools/home_check.py 4F 1F 11F
-python3 tools/home_check.py 6F 7F 14F
-python3 tools/home_check.py 8F 9F 15F
-python3 tools/home_check.py 12F 13F 16F 17F
+python3 tools/frame_prof.py out 7F 1F
+python3 tools/frame_prof.py out B1 외부
+H=12 python3 tools/frame_prof.py out 7F B1
