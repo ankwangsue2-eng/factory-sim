@@ -3838,14 +3838,16 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  if(!low26)for(let k of ['pointerdown','pointerup'])R.domElement.addEventListener(k,tap)
+ // 문은 층 안 물건: 카메라가 바뀐 것처럼 층 전체·바깥까지 다시 그리게 하지 않음(12/27). 사람이 자동문 곁에 서 있기만 해도 매 장 그랬음
+ const redraw46=()=>{if(lower&&window.B5?.redraw46)B5.redraw46();else dirty=true}
  function animate(){
   let t=performance.now(),delta=min(.08,(t-lastMove)/1000);lastMove=t
   const near26=window.AutoDoor26?.list()
   for(let d of leaves){
    if(d.rrHold33!=null){d.goal=d.rrHold33;d.until=null;if(d.open!==d.goal)d.setOpen(d.goal);continue}
-   if(near26?.length&&d.auto&&d.push&&window.AutoDoor26.near(d,near26)){d.goal=1;d.until=t+800;dirty=true}
+   if(near26?.length&&d.auto&&d.push&&window.AutoDoor26.near(d,near26)){d.goal=1;d.until=t+800}
    if(d.goal&&d.until&&t>d.until){d.goal=0;d.until=null}
-   if(d.open!==d.goal){d.open+=Math.sign(d.goal-d.open)*min(abs(d.goal-d.open),delta*2.2);doorStamp++;dirty=true}
+   if(d.open!==d.goal){d.open+=Math.sign(d.goal-d.open)*min(abs(d.goal-d.open),delta*2.2);doorStamp++;redraw46()}
   }
  }
  const dynamicKeys=new Set(['cap','wall','glass','hinge'])

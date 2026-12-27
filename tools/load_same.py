@@ -6,7 +6,7 @@ import numpy as np
 from PIL import Image
 from playwright.sync_api import sync_playwright
 out=sys.argv[1];os.makedirs(out,exist_ok=True);E=os.environ.get;port=E('PORT','8977');FLAG=E('FLAG','ANS_SHAPE46');DT=float(E('DT','.3'))
-STEP='''([dt,cap])=>{(lower?drawB5:draw)(dt);const L=window.People6?.live;let h=0,n=0;if(L?.batch){const l=L.control.latest;n=l.length;const u=new Uint32Array(L.batch.matrices.buffer,L.batch.matrices.byteOffset,n*288);for(let k=0;k<u.length;k++)h=(Math.imul(h,31)+u[k])|0}return [n,h,cap?R.domElement.toDataURL('image/png').split(',')[1]:null]}'''
+STEP='''([dt,cap])=>{if(!window.now46){window.now46=performance.now();const D=Date.now()-now46;performance.now=()=>now46;Date.now=()=>Math.round(D+now46)}now46+=dt*1000;(lower?drawB5:draw)(dt);const L=window.People6?.live;let h=0,n=0;if(L?.batch){const l=L.control.latest;n=l.length;const u=new Uint32Array(L.batch.matrices.buffer,L.batch.matrices.byteOffset,n*288);for(let k=0;k<u.length;k++)h=(Math.imul(h,31)+u[k])|0}return [n,h,cap?R.domElement.toDataURL('image/png').split(',')[1]:null]}'''
 NEAR='''h=>{const q=readPose(),l=window.People6?.live?.control?.latest?.filter(a=>a.walk>.5);if(l?.length){let b=l[0],m=-1;for(const a of l){const n=l.filter(c=>Math.hypot(c.rx-a.rx,c.ry-a.ry)<8).length;if(n>m){m=n;b=a}}q[0]=b.rx;q[2]=b.ry}finishInertia();armed=false;view=-2;q[5]=h;setPose(q);dirty=true}'''
 def run(b,f,off):
   p=b.new_page(viewport={'width':360,'height':780},device_scale_factor=2);p.set_default_timeout(600000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:200]))
