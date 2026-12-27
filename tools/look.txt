@@ -1,2 +1,2 @@
-python3 /dev/stdin <<<"$(sed "s/viewport=.*457}/viewport={'width':412,'height':915},device_scale_factor=3,is_mobile=True,has_touch=True/" tools/out_tri.py)"
-python3 tools/out_tri.py
+(mkdir -p /tmp/mo && cd /tmp/mo && npm init -y >/dev/null && npm i meshoptimizer@1.3.0 2>&1 | tail -1); cd lab/gpt/a26 && printf '%s\n' avante palisade morning tucson ev6 sonata seltos qm6 rexton malibu w213 bmw5 a6 | V=1 xargs -P 4 -I{} node tools/cars26/fine.cjs ../../../out {}
+(mkdir -p /tmp/mo && cd /tmp/mo && npm init -y >/dev/null && npm i meshoptimizer@1.3.0 2>&1 | tail -1); cd lab/gpt/a26 && printf '%s\n' grandeur sorento santafe carnival k5 ray sm6 tivoli spark w205 bmw3 a4 | V=1 xargs -P 4 -I{} node tools/cars26/fine.cjs ../../../out {}

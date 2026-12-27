@@ -2,7 +2,7 @@
 // 화면에서 반 점보다 작은 조각만 빼는 차례표 굽기(광수 12/27 11:45): node tools/cars26/fine.cjs <나올 폴더> <차…>   ·  node tools/cars26/fine.cjs --묶기 <폴더> → packs/cars26/fine.bin
 //  꼭짓점은 near-*.bin 그대로, 세모 차례만 더 구움(겉모양이 err 안에서만 움직임). 칠·유리·검은 테 경계는 보호하고 이음 고무선 표시도 그대로 옮김. 숨김 표(hide.bin)의 '한 번이라도 보이는' 세모에서 시작.
 //  벌마다 그 벌을 쓰는 가장 가까운 거리(오차 = 0.5 점)의 그림을 온 모양과 견줘 다르면 덜 줄인 것을 씀. near-*.bin·hide.bin 이 바뀌면 다시. MESHOPT = meshoptimizer 를 npm 으로 받은 폴더
-const fs=require('fs'),path=require('path'),zlib=require('zlib'),D=path.join(__dirname,'../../packs/cars26/'),ERR=(process.env.ERR||'.004,.012,.04,.08').split(',').map(Number),TRI=32,LIM=+(process.env.LIM||.012)
+const fs=require('fs'),path=require('path'),zlib=require('zlib'),D=path.join(__dirname,'../../packs/cars26/'),ERR=(process.env.ERR||'.012,.04,.08').split(',').map(Number),TRI=32,LIM=+(process.env.LIM||1),BACK=.6,TRY=[[1,.5,3],[.8,.5,4],[.6,.7,5],[.45,.8,6],[.35,1,6],[.25,1,8],[.15,1,10]]
 const open=b=>{const n=b.readUInt32LE(0);return{h:JSON.parse(b.subarray(4,4+n)),b:b.subarray(4+n)}},un=f=>zlib.gunzipSync(fs.readFileSync(D+f)),head=open(un('base.bin')).h
 // 부위 p 의 꼭짓점 번호는 부위 안에서 셈(near-*.bin 의 묶음 k 그대로)
 function near(key){const q=open(un('near-'+key+'.bin')),V=[],T=[],base=[],buf=q.b;let at=0
@@ -11,36 +11,42 @@ function near(key){const q=open(un('near-'+key+'.bin')),V=[],T=[],base=[],buf=q.
 const hb=open(un('hide.bin'));{let p=0;for(const c of hb.h.cars){const n=c.groups*(1+hb.h.mw*4+TRI*3);c.b=hb.b.subarray(p,p+n);p+=n}}
 const nor=b=>{let x=(b>>>13&255)/127.5-1,z=(b>>>21&255)/127.5-1,y=1-Math.abs(x)-Math.abs(z);if(y<0){const u=(1-Math.abs(z))*(x<0?-1:1),v=(1-Math.abs(x))*(z<0?-1:1);x=u;z=v}const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]}
 const L1=[.52,.81,-.27],WIDE=[0,.0045,.0065,.009,.0125,.0175,.0235,.035]
+// 줄일 때 쓰는 갈래 색: 칠·가는 고무선 / 유리(비침) / 나머지는 제 색(등·은색 테·검은 테)
+const look=ma=>{const p=head.pal[ma>>>3];if(p[0]===0||(ma&7))return [.95,.5,.1];if(p[0]===1)return [.05,.45,.95];const g=v=>Math.sqrt(v/255);return [g(p[1]),g(p[2]),g(p[3])]}
 const VIEWS=[[.6,.6],[2.4,.6],[3.7,.95],[5.4,.35],[0,1.3],[1.6,.5]]
 // 그림: tris=[a,b,c,굵기번호], 점 하나 = px m, 점마다 K×K 로 고르게. 이음 고무선은 화면에서 하는 것처럼 가는 만큼 칠에 섞음
-const K=5
-function img(m,tris,[a,e],px){const s=1/px*K,W=Math.ceil(6/px)*K,d=[Math.cos(e)*Math.sin(a),Math.sin(e),Math.cos(e)*Math.cos(a)],u=[Math.cos(a),0,-Math.sin(a)],v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]],Z=new Float32Array(W*W).fill(-1e9),C=new Uint8Array(W*W*3).fill(90)
- const X=new Float32Array(m.n),Y=new Float32Array(m.n),Q=new Float32Array(m.n);for(let i=0;i<m.n;i++){const x=m.P[i*3],y=m.P[i*3+1]-.75,z=m.P[i*3+2];X[i]=(x*u[0]+z*u[2])*s+W/2;Y[i]=(x*v[0]+y*v[1]+z*v[2])*s+W/2;Q[i]=x*d[0]+y*d[1]+z*d[2]}
+function img(m,tris,[a,e],px,back=0,K=3,off=0){const s=1/px*K,W=Math.ceil(6/px)*K,d=[Math.cos(e)*Math.sin(a),Math.sin(e),Math.cos(e)*Math.cos(a)],u=[Math.cos(a),0,-Math.sin(a)],v=[d[1]*u[2]-d[2]*u[1],d[2]*u[0]-d[0]*u[2],d[0]*u[1]-d[1]*u[0]],Z=new Float32Array(W*W).fill(-1e9),C=new Uint8Array(W*W*3).fill(90)
+ const X=new Float32Array(m.n),Y=new Float32Array(m.n),Q=new Float32Array(m.n);for(let i=0;i<m.n;i++){const x=m.P[i*3],y=m.P[i*3+1]-.75,z=m.P[i*3+2];X[i]=(x*u[0]+z*u[2])*s+W/2+off*K;Y[i]=(x*v[0]+y*v[1]+z*v[2])*s+W/2+off*K;Q[i]=x*d[0]+y*d[1]+z*d[2]}
  for(const t of tris){const i=t[0],j=t[1],k=t[2],D=(X[j]-X[i])*(Y[k]-Y[i])-(Y[j]-Y[i])*(X[k]-X[i]);if(Math.abs(D)<1e-9)continue
   const ya=Math.max(0,Math.ceil(Math.min(Y[i],Y[j],Y[k])-.5)),yb=Math.min(W-1,Math.floor(Math.max(Y[i],Y[j],Y[k])-.5)),xa=Math.max(0,Math.ceil(Math.min(X[i],X[j],X[k])-.5)),xb=Math.min(W-1,Math.floor(Math.max(X[i],X[j],X[k])-.5));if(ya>yb||xa>xb)continue
-  const p=head.pal[m.V[k][0]>>>24],cls=p[0];let c=cls===0?[.42,.12,.10]:[p[1]/255,p[2]/255,p[3]/255].map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+  const p=head.pal[m.V[k][0]>>>24],cls=p[0],dz=cls===0||t[3]?back:0;let c=cls===0?[.42,.12,.10]:[p[1]/255,p[2]/255,p[3]/255].map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
   if(t[3]){const q=Math.min(1,WIDE[t[3]]/px)**2;c=c.map((v,i)=>v*q+[.42,.12,.10][i]*(1-q))}
-  for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const fx=x+.5-X[i],fy=y+.5-Y[i],g=(fx*(Y[k]-Y[i])-fy*(X[k]-X[i]))/D,h=((X[j]-X[i])*fy-(Y[j]-Y[i])*fx)/D;if(g<0||h<0||g+h>1)continue;const z=Q[i]*(1-g-h)+Q[j]*g+Q[k]*h,o=y*W+x;if(z<=Z[o])continue;Z[o]=z
+  for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const fx=x+.5-X[i],fy=y+.5-Y[i],g=(fx*(Y[k]-Y[i])-fy*(X[k]-X[i]))/D,h=((X[j]-X[i])*fy-(Y[j]-Y[i])*fx)/D;if(g<0||h<0||g+h>1)continue;const z=Q[i]*(1-g-h)+Q[j]*g+Q[k]*h-dz,o=y*W+x;if(z<=Z[o])continue;Z[o]=z
    let nx=0,ny=0,nz=0;for(const [q,w]of [[i,1-g-h],[j,g],[k,h]]){nx+=m.N[q*3]*w;ny+=m.N[q*3+1]*w;nz+=m.N[q*3+2]*w}const l=(nx*d[0]+ny*d[1]+nz*d[2]<0?-1:1)/(Math.hypot(nx,ny,nz)||1);nx*=l;ny*=l;nz*=l
    const li=.45+.2*ny+.75*Math.max(0,nx*L1[0]+ny*L1[1]+nz*L1[2]),gl=cls===1?.18*(1-Math.max(0,nx*d[0]+ny*d[1]+nz*d[2]))+.03:0;for(let r=0;r<3;r++)C[o*3+r]=255*Math.min(1,c[r]*li+gl)**(1/2.2)}}
  const w=W/K,R=new Float32Array(w*w*3),on=new Uint8Array(w*w);for(let y=0;y<W;y++)for(let x=0;x<W;x++){const q=(y/K|0)*w+(x/K|0),o=y*W+x;if(Z[o]>-1e8)on[q]=1;for(let r=0;r<3;r++)R[q*3+r]+=C[o*3+r]/K/K}return {R,on,w}}
-function odd(A,B){let n=0,t=0,clump=0;const bad=new Uint8Array(A.on.length);for(let i=0;i<A.on.length;i++)if(A.on[i]||B.on[i]){t++;let d=0;for(let c=0;c<3;c++)d=Math.max(d,Math.abs(A.R[i*3+c]-B.R[i*3+c]));if(d>24){n++;bad[i]=1}}
- // 뭉쳐서 다른 곳(3×3 모두 다름) = 모양이 찢어진 것
- const w=A.w;for(let y=1;y<w-1;y++)for(let x=1;x<w-1;x++){let k=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)k+=bad[(y+a)*w+x+b];if(k===9)clump++}return [n/t,clump]}
+// 한쪽 점의 색이 다른 쪽 3×3 이웃 점들의 색 범위를 24/255 넘게 벗어나면 다른 점(겉모양이 반 점까지는 움직일 수 있어서 이웃까지 봄). 3×3 로 뭉치면 찢어진 것
+function odd(A,B){const w=A.w,bad=new Uint8Array(w*w);let n=0,t=0,cl=0;for(let y=1;y<w-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;if(!A.on[i]&&!B.on[i])continue;t++;let d=0
+ for(const [P,Q]of [[A,B],[B,A]])for(let c=0;c<3;c++){let lo=999,hi=-1;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const v=Q.R[(i+a*w+b)*3+c];if(v<lo)lo=v;if(v>hi)hi=v}const v=P.R[i*3+c];d=Math.max(d,lo-v,v-hi)}if(d>24){n++;bad[i]=1}}
+ for(let y=1;y<w-1;y++)for(let x=1;x<w-1;x++){let k=0;for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)k+=bad[(y+a)*w+x+b];if(k===9)cl++}return [n/t,cl]}
+// 진짜 화면(점마다 한 번)으로 24 방향: 줄인 것이 온 모양과 다른 점의 비율이, 온 모양을 반 점 옆으로 민 것과 다른 점의 비율보다 작아야 씀
+const ALL=[];for(let i=0;i<24;i++)ALL.push([i*2.39996,[.25,.5,.75,1,1.25,1.5][i%6]])
+// 재료가 섞인 세모: 둘이 같은 재료(가는 고무선은 칠로 셈)인 쪽의 꼭짓점을 마지막에. 가는 선보다 칠을 먼저
+const kin=ma=>(ma&7)||head.pal[ma>>>3][0]===0?-1:ma,last3=(q,I,i)=>{const M=[0,1,2].map(e=>q.mat[I[i+e]]),G=M.map(kin);let g=G[2];if(G[0]===G[1])g=G[0];let e=[2,0,1].find(e=>G[e]===g&&!(M[e]&7));if(e===undefined)e=[2,0,1].find(e=>G[e]===g);if(e===2)return;const v=[I[i],I[i+1],I[i+2]];for(let k=0;k<3;k++)I[i+k]=v[(k+e+1)%3]}
 async function make(key,out){const {MeshoptSimplifier:S}=require(path.join(process.env.MESHOPT||'/tmp/mo','node_modules/meshoptimizer'));await S.ready;S.useExperimentalFeatures=true
  const t0=Date.now(),m=near(key),c=hb.h.cars.find(c=>c.key===key),N=c.groups,o1=N*(1+hb.h.mw*4),nT=m.T.length,ever=new Uint8Array(nT),code=new Uint8Array(nT);if(c.tris!==nT)throw Error('숨김 표와 다름 '+key)
  for(let i=0;i<N;i++){let t=0;for(let k=0;k<TRI;k++){const e=o1+i*TRI+k,v=c.b[e]|c.b[e+N*TRI]<<8;if(v===65535)break;t=k?t+v:v;ever[t]=1;code[t]=c.b[o1+N*TRI*2+i*TRI+k]}}
  m.n=m.V.length;m.P=new Float32Array(m.n*3);m.N=new Float32Array(m.n*3);m.V.forEach(([a,b],i)=>{m.P.set([(a&4095)/4095*2.5-1.25,(a>>>12&4095)/4095*2.05-.05,(b&8191)/8191*5.5-2.75],i*3);m.N.set(nor(b),i*3)})
  // 부위마다, 재료(색 번호+이음 굵기)마다 갈라진 꼭짓점. 세모의 색은 마지막 꼭짓점이 정함(flat)
  const runs=m.parts.map((part,k)=>{const T=[],id=new Map(),src=[],mat=[],cd=[],I=[];for(let t=0;t<nT;t++)if(ever[t]&&m.T[t][3]===k){const q=m.T[t],ma=(m.V[q[2]][0]>>>24)*8+code[t];for(let e=0;e<3;e++){const kk=q[e]*2048+ma;let v=id.get(kk);if(v===undefined){v=src.length;id.set(kk,v);src.push(q[e]);mat.push(ma)}I.push(v)}}
-  const at=new Map(),pos=new Float32Array(src.length*3),nn=new Float32Array(src.length*3),lock=new Uint8Array(src.length);src.forEach((s,i)=>{for(let e=0;e<3;e++){pos[i*3+e]=m.P[s*3+e];nn[i*3+e]=m.N[s*3+e]}const w=(m.V[s][0]&0xffffff)+'_'+(m.V[s][1]&8191);let a=at.get(w);if(!a)at.set(w,a=new Set());a.add(mat[i])});src.forEach((s,i)=>{if(at.get((m.V[s][0]&0xffffff)+'_'+(m.V[s][1]&8191)).size>1)lock[i]=2})
+  const at=new Map(),pos=new Float32Array(src.length*3),nn=new Float32Array(src.length*6),lock=new Uint8Array(src.length);src.forEach((s,i)=>{for(let e=0;e<3;e++){pos[i*3+e]=m.P[s*3+e];nn[i*6+e]=m.N[s*3+e]}const L=look(mat[i]);for(let e=0;e<3;e++)nn[i*6+3+e]=L[e];const w=(m.V[s][0]&0xffffff)+'_'+(m.V[s][1]&8191);let a=at.get(w);if(!a)at.set(w,a=new Set());a.add(mat[i])});src.forEach((s,i)=>{if(at.get((m.V[s][0]&0xffffff)+'_'+(m.V[s][1]&8191)).size>1)lock[i]=2})
   return {part,k,src,mat,I:Uint32Array.from(I),pos,nn,lock}})
  // 세모마다 마지막 꼭짓점의 재료가 그 세모 재료(같은 재료끼리만 이어지므로 셋 다 같음)
  const tri=L=>{const o=[];L.forEach((I,r)=>{const q=runs[r];for(let i=0;i<I.length;i+=3)o.push([q.src[I[i]],q.src[I[i+1]],q.src[I[i+2]],q.mat[I[i+2]]&7])});return o}
- const full=runs.map(q=>q.I),cnt=L=>L.reduce((a,v)=>a+v.length/3,0),lv=[],info=[];let prev=full
- for(const e of ERR){const px=2*e,A=VIEWS.map(v=>img(m,tri(full),v,px));let got=null,last
-  for(const [f,nw] of [[1,.5],[1,1],[.8,1.5],[.6,1.5],[.45,1.5],[.3,2],[.2,2],[.1,2]]){let real=0;const L=runs.map(q=>{if(!q.I.length)return q.I;const w=e*nw,[I,er]=S.simplifyWithAttributes(q.I,q.pos,3,q.nn,3,[w,w,w],q.lock,0,e*f,['ErrorAbsolute','Permissive','Prune']);real=Math.max(real,er);return I});if(cnt(L)>=cnt(prev)*.95)break
-   const B=tri(L),z=VIEWS.map((v,i)=>odd(A[i],img(m,B,v,px))),w=Math.max(...z.map(v=>v[0])),cl=Math.max(...z.map(v=>v[1]));last=[f,cnt(L),+w.toFixed(4),cl];if(process.env.V)console.log(' ',key,e,...last);if(w<=LIM&&!cl){got=L;break}}
+ const full=runs.map(q=>q.I),cnt=L=>L.reduce((a,v)=>a+v.length/3,0),lv=[],info=[],FT=tri(full);let prev=full
+ for(const e of ERR){const px=2*e,A=VIEWS.map(v=>img(m,FT,v,px)),F=ALL.map(v=>img(m,FT,v,px,0,1)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length,base=mean(ALL.map((v,i)=>odd(F[i],img(m,FT,v,px,0,1,.5))[0]));let got=null,last
+  for(const [f,nw,wc] of TRY){const L=runs.map(q=>{if(!q.I.length)return q.I;const w=e*nw,c=e*wc,[I]=S.simplifyWithAttributes(q.I,q.pos,3,q.nn,6,[w,w,w,c,c,c],null,0,e*f,['ErrorAbsolute','Permissive','Prune']);for(let i=0;i<I.length;i+=3)last3(q,I,i);return I});if(cnt(L)>=cnt(prev)*.95)continue
+   const B=tri(L),w=mean(ALL.map((v,i)=>odd(F[i],img(m,B,v,px,e*BACK,1))[0]))/base,cl=w>LIM?-1:Math.max(...VIEWS.map((v,i)=>odd(A[i],img(m,B,v,px,e*BACK))[1]));last=[[f,nw,wc].join('/'),cnt(L),+w.toFixed(2),cl];if(process.env.V)console.log(' ',key,e,...last,'반 점 밀면',base.toFixed(3));if(w<=LIM&&!cl){got=L;break}}
   if(got)prev=got;lv.push(got||(lv.length?lv[lv.length-1]:null));info.push(got?last:['못 씀',...(last||[])])}
  // 담기: 벌·부위·이음 굵기마다 [부위 묶음 k, 굵기, 세모 수], 꼭짓점 번호(부위 안) 차이값
  const H=[],I=[];lv.forEach((L,l)=>{const g=[];if(L&&(!l||L!==lv[l-1]))L.forEach((ix,r)=>{const q=runs[r];for(let cd=0;cd<8;cd++){let n=0;for(let i=0;i<ix.length;i+=3)if((q.mat[ix[i+2]]&7)===cd){n++;for(let e=0;e<3;e++)I.push(q.src[ix[i+e]]-m.base[r])}if(n)g.push([r,cd,n])}});H.push(L?(l&&L===lv[l-1]?l-1:g):-1)})
