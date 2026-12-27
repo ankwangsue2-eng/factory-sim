@@ -329,7 +329,7 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
  const aisle={
   '2F':[[372,38.64,66.58,-.42,0]],
   '6F':[[206,59.993,3.161,-.4,-.25],[14,70.98,33.41,.16,0]],
-  '8F':[[59,9.60,40.25,.35,-.44],[147,8.275,22.4,0,-.21],[148,6.75,21.3,0,-.21],[149,7.8,22.13,0,-.21],
+  '8F':[[59,9.60,40.25,.25,-.50],[147,8.275,22.4,0,-.21],[148,6.75,21.3,0,-.21],[149,7.8,22.13,0,-.21],
         [150,9.45,21.3,0,-.21],[151,10.5,22.13,0,-.21]],
   // 28. 요청 좌표는 이미 다른 세탁기가 차지한다. 서쪽 네 대와 TV를
   // 같은 벽 안에서 옮기고 동쪽 201은 같은 매장 진열벽 끝의 빈 칸으로.
@@ -360,24 +360,30 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
  // [번호, 벽선반 정렬 뒤 x, y, 각도, 벽을 따라 옮길 거리, 새 폭]
  const shelves42={
   '5F':[[299,60.7535,5.0557,-.7375,3.763,.78],[300,63.8576,2.2356,-.7375,.399,.78]],
-  // 25 · 6F-01 소화전 양쪽. 진열 폭을 줄여 상품은 한 칸도 빼지 않는다.
+  // 25 · 6F-01 소화전 양쪽. 원래 벽 방향으로만 이동하고 상품은 한 칸도 빼지 않는다.
+  // [번호, 벽선반 정렬 뒤 x, y, 각도, 벽을 따라 옮길 거리, 새 폭]
   '6F':[[224,59.6687,6.1077,-.7375,-.165,.65],[44,60.3163,5.5193,-.7375,-.377,.65],
         [45,60.964,4.931,-.7375,-.59,.65],[46,63.2026,2.8972,-.7375,.11,.68]]
  }
  for(const [key,rows] of Object.entries(shelves42))for(const [id,x,y,a,t,w]of rows){
-  // 기존 선반 뒤판이 16 cm 칸막이에 물린 2 cm까지 빼고, 벽면과 1.5 cm 간격.
-  DATA[key].it[id]=[x+t*cos(a)+.035*sin(a),y+t*sin(a)-.035*cos(a),a]
-  ;(DATA[key].width42??={})[id]=w
- }
- // 6F-01 소화기 222 옆 두 칸을 바로 옆 창고 바깥 벽을 따라 돌린다.
- // 출입문과 계산 줄을 피해 10 cm 띄우고, 두 칸의 앞은 같은 쪽을 본다.
- const corner42=[[51,64.0938,-2.09,62.7351,-2.1655,.79],[52,63.4689,-2.6578,63.2314,-2.7904,.786]]
- for(const [id,,,x,y,w]of corner42){
-  DATA['6F'].it[id]=[x,y,2.242]
-  DATA['6F'].width42[id]=w
+  const n=key==='5F'?.035:0
+  DATA[key].it[id]=[x+t*cos(a)+n*sin(a),y+t*sin(a)-n*cos(a),a]
+  if(w)(DATA[key].width42??={})[id]=w
  }
  function plan(key,p){
   if(!p||done.has(p)||!aisle[key])return
+  if(key==='11F'&&G.ANSEsc26?.open){
+   // 29. 먼저 원래 방식으로 불필요한 옆문·안쪽 문설주만 제거한다.
+   // 그래야 옮긴 모서리가 그 문설주로 오인되지 않는다.
+   const unit=p.unit11
+   G.ANSEsc26.open(unit)
+   for(const [i,q] of unit.items)if((i===340||i===344)&&q.kind==='fframe'){
+    q.box[1]=31.80;q.box[3]=32.00
+   }
+   for(const shutter of unit.shutters)if(shutter['이름']?.startsWith('에스컬')){
+    for(const pt of shutter.line)if(abs(pt[1]-30.95)<.001)pt[1]=31.80
+   }
+  }
   const items=key==='15F'?p.office26?.objs:new Map(p['unit'+parseInt(key)]?.items)
   for(const [id,x,y,dx,dy] of aisle[key]){
    const q=key==='15F'?items?.[id]:items.get(id)
@@ -396,7 +402,7 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
    if(key==='8F'&&id===59){
     // 옆 진열장으로 가는 길과 직원 출입구를 함께 남긴다.
     q.box[0]+=.27;q.box[2]-=.27
-    for(const v of q.poly)v[0]+=v[0]<9.95?.27:-.27
+    for(const v of q.poly)v[0]+=v[0]<9.85 ? .27:-.27
    }
    if(q['게임'])q['게임']=[260+x+dx,18-y-dy]
   }
@@ -431,12 +437,9 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
    }
    if(f===3&&a[0]==='display'&&a[7]===-1&&x>35.5&&x<38.9&&
      (abs(y-74)<.16&&abs(a[4]-1.053)<.001||abs(y-72.16)<.13&&abs(a[4]-.608)<.001))move(a,1,0,back42)
-   if(a[0]==='display')for(const [id,u,v,,,w]of shelves42[key]||[])if(near(x,y,u,v)){
-    const [X,Y]=DATA[key].it[id]
-    a[1]=260+X;a[2]=18-Y;a[3]=w
-   }
-   if(f===6&&a[0]==='display')for(const [,u,v,X,Y,w]of corner42)if(near(x,y,u,v)){
-    a[1]=260+X;a[2]=18-Y;a[3]=w;a[5]=2.242
+   if(a[0]==='display')for(const [,u,v,r,t,w]of shelves42[key]||[])if(near(x,y,u,v)){
+    const n=f===5?.035:0
+    move(a,1,t*cos(r)+n*sin(r),t*sin(r)-n*cos(r));if(w)a[3]=w
    }
    if(rail&&a[0]==='display'&&x>=rail[3]&&x<=rail[4]&&y>74.15&&y<74.48&&abs(a[4]-.608)<.001)move(a,1,rail[1],rail[2])
    if(f===8&&((a[0]==='wall'&&x>=5.79&&x<=10.76&&abs(y-22.4)<.051)||
@@ -453,6 +456,11 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
     }
    }
   }
+  if(f===11&&G.ANSEsc26?.open){
+   // 남쪽 두 모서리만 맞춘다. 실물에서 빠진 옆문의 보행 차단도 같은 자리에서 해제한다.
+   for(const a of D.items)if(a[0]==='solid'&&near(abs(a[1]-300),18-a[2],25.04,31.05))move(a,1,0,.85)
+   D.items=D.items.filter(a=>a[0]!=='door'||!near(abs(a[1]-300),18-a[2],25,31.6))
+  }
   if(f===7)for(const [dx,dy,l,t,r,b]of Object.values(menu42)){
    for(const q of D.items)if(q[0]==='solid'&&q[6]===1.6&&q[1]>l&&q[1]<r&&q[2]>t&&q[2]<b)move(q,1,dx,dy)
   }
@@ -461,22 +469,22 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
    // 새 줄은 뒤쪽 소파 단을 침범하지 않게 계산대와 평행하게 세운다.
    const c=F.counters.find(v=>String(v.id)==='59')
    if(c&&near(c.counter[0]-260,18-c.counter[1],9.6,40.25)){
-    move(c.counter,0,.35,-.44);c.counter[2]=1.46
-    move(c.staff,0,.08,-.44)
+    move(c.counter,0,.25,-.50);c.counter[2]=1.46
+    move(c.staff,0,-.02,-.50)
     for(const [j,t] of c.queue.entries()){
      t[0]=c.staff[0]-.79*j;t[1]=c.counter[1]+.658
      if(j)t[2]=PI/2
     }
-    for(const a of D.anchors)if(near(a[0]-260,18-a[1],9.6,39.5))move(a,0,.35,-.44)
+    for(const a of D.anchors)if(near(a[0]-260,18-a[1],9.6,39.5))move(a,0,.25,-.392)
    }
    for(const a of D.items){
     const x=a[1]-260,y=18-a[2]
-    if(a[0]==='counter'&&near(x,y,9.95,39.81))a[3]=1.46
+    if(a[0]==='counter'&&near(x,y,9.85,39.75))a[3]=1.46
     if(a[0]!=='solid')continue
-    if(near(x,y,8.65,41.05))move(a,1,.62,-.44)
+    if(near(x,y,8.65,41.05))move(a,1,.52,-.50)
     // 오른쪽 문짝을 뒤쪽으로 열어 둔 두 조각. 기존 보행 자료의 번호를 유지한다.
     if(near(x,y,10.575,41.1)||near(x,y,10.525,41.05)){
-     a[1]=260+(x>10.55?10.4075:9.9625);a[2]=18-41.05;a[3]=.445;a[4]=.075;a[6]=1
+     a[1]=260+(x>10.55?10.3075:9.8625);a[2]=18-40.99;a[3]=.445;a[4]=.075;a[6]=1
     }
    }
   }
@@ -501,16 +509,10 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
    const x=a[0]-260,y=18-a[1]
    if(f===2&&((abs(x-38.64)<.002&&abs(y-67.47)<.002)||abs(y-66.58)<.002&&abs(abs(x-38.64)-1.14)<.002))move(a,0,-.42,0)
    if(f===3&&a[4]===5&&y>71.3&&y<75.2&&x>34.9&&x<38.6)move(a,0,0,back42)
-   for(const [id,u,v,r]of shelves42[key]||[]){
+   for(const [,u,v,r,t]of shelves42[key]||[]){
     const du=(x-u)*cos(r)+(y-v)*sin(r),dv=(x-u)*sin(r)-(y-v)*cos(r)
-    if(abs(du)<.003&&dv>.5&&dv<.9){
-     const [X,Y]=DATA[key].it[id]
-     move(a,0,X-u,Y-v)
-    }
-   }
-   if(f===6&&(near(x,y,63.654,-1.625)||near(x,y,63.048,-2.176))){
-    const [,,,X,Y]=corner42[x>63.5?0:1]
-    a[0]=260+X+.64*sin(2.242);a[1]=18-Y+.64*cos(2.242);a[2]=2.242-PI
+    const n=f===5?.035:0
+    if(abs(du)<.003&&dv>.5&&dv<.9)move(a,0,t*cos(r)+n*sin(r),t*sin(r)-n*cos(r))
    }
    if(rail&&y>73.4&&y<75.3&&x>31.7&&x<36)move(a,0,rail[1],rail[2])
    if(f===15&&((abs(y-66.14)<.002&&abs(abs(x-40)-.45)<.002)||near(x,y,41.45,66.71)))move(a,0,Math.sign(x-40)*.15,.575)
@@ -543,7 +545,7 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
  G.Shops26.way41f={post,store16,grid,open(key,p,people){plan(key,p);paths(key,people)}}
  // 위층 조정. 도면 m로 집기, 사람의 물체 경계·서기·좌석, 보행표를 같이 옮긴다.
  const high42=G.Shops26.way41f,{open:open41,grid:grid41}=high42
- const applied42=new WeakSet()
+ const applied42=new WeakMap(),aligned42=new WeakSet()
  const near42=(a,b)=>abs(a-b)<.0011
  function curtains42(plan,people){
   const items=new Map(plan?.unit13?.items)
@@ -576,10 +578,8 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
   const east=side>0,inner=east?51:29,outer=east?53.39:26.61
   const head=(f===14?140:161)+(east?6:0),tail=(f===14?318:208)+(east?4:0)
   for(const [j,y] of [68.20,72.60,74.50].entries()){
-   // 주방 방화문 북쪽의 세 개는 같은 아홉 자리를 53.4 cm 간격으로 모은다.
-   const kitchen=f===14&&east
-   halls42[f].push([head+j,inner,kitchen&&j===0?70.75:y,inner-side*(f===14?.05:.02),
-                    kitchen?71.45+1.64*j:y,kitchen?1.602:1.8])
+   if(f===15&&j>0||f===14&&east&&j===0)continue
+   halls42[f].push([head+j,inner,y,inner-side*(f===14?.05:.02),y,1.8])
   }
   for(const [j,y] of [67.375,70.925].entries())
    halls42[f].push([tail+j,outer,y,outer+side*(f===14?.05:.03),y,1.8])
@@ -601,6 +601,36 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
    for(const targets of [F.seats,F.rests])for(const t of targets||[])
     if(t[3]===i){t[0]+=dx;t[1]-=dy}
   })
+ }
+ // 14층 주방 문 앞 한 벤치, 15층 북쪽 문 앞 네 벤치·두 수거함을 제외한다.
+ // 삭제하는 15석은 휴식 자리뿐이다. 나머지 의자는 원래 순서로 번호를 맞춘다.
+ function retire42(f,plan,people){
+  const office=f===14?plan?.staff14:plan?.office26
+  for(const i of f===14?[146]:[162,163,164,168,169,170]){
+   const o=office?.objs[i]
+   if(!o||o.retired42)continue
+   if(o.seat&&office['자리'])office['자리'][o.room]-=o.seat
+   o.seat=0;o.retired42=true
+  }
+  if(!people?.D||applied42.has(people))return
+  const {D,F}=people,ids=new Map(),rests=[],only={},sit={}
+  const keep=(q,i)=>{
+   const y=18-q[1]
+   if(f===14&&near42(q[0],311)&&abs(y-70.75)<.61)return false
+   if(f===15&&near42(abs(q[0]-300),11)&&y>71.70&&y<75.40)return false
+   ids.set(i,ids.size);return true
+  }
+  D.chairs=D.chairs.filter(keep)
+  if(f===15)D.items=D.items.filter(q=>!(q[0]==='solid'&&near42(abs(q[1]-300),10.975)&&near42(18-q[2],76)))
+  F.upper.chairs=F.upper.chairs.filter((q,i)=>ids.has(i))
+  for(const [prev,next] of ids)if(F.sit9[prev])sit[next]=F.sit9[prev]
+  F.rests.forEach((q,i)=>{
+   const j=ids.get(q[3])
+   if(j===undefined)return
+   if(F.only.rests[i])only[rests.length]=F.only.rests[i]
+   q[3]=j;rests.push(q)
+  })
+  F.rests=rests;F.only.rests=only;F.sit9=sit
  }
  // id, 옛 중심, 새 중심, 도면 폭·깊이, 앞면. 주방 기구는 섬의 남쪽 끝으로,
  // 분리수거함은 탈의실 모퉁이 소화전 옆에서 북쪽 코어의 막힌 벽으로 옮긴다.
@@ -694,14 +724,46 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
    c.staff.splice(0,3,260+x,18-deck42[1][4],0)
   }
  }
+ // 동작표는 층보다 늦게 열릴 수 있다. 실제 옮긴 목표의 옛 좌표만 찾아 한 번 맞춘다.
+ high42.align=(key,people=G.PEOPLE_FLOOR?.[key])=>{
+  const moved=applied42.get(people)
+  if(!moved)return
+  for(const row of G.MOMENTS17_DATA?.[key]?.rows||[]){
+   if(aligned42.has(row))continue
+   if((key==='14F'||key==='15F')&&row.points)row.points=row.points.filter(q=>moved.get(q[0]+','+q[1])!==null)
+   for(const q of row.points||[]){
+    const pos=moved.get(q[0]+','+q[1])
+    if(pos){q[0]=pos[0];q[1]=pos[1]}
+   }
+   aligned42.add(row)
+  }
+  if(key==='16F'){
+   const b=G.Routes33?.floors?.[key]?.counters?.B
+   const c=b&&people.F.counters.find(q=>q.id===b.id)
+   if(c){b.staff=c.staff.slice();b.counter=c.counter.slice()}
+  }
+ }
  high42.open=(key,p,people)=>{
+  const f=parseInt(key),F=people?.F
+  const before=F&&f>=13&&f<=16&&!applied42.has(people)
+   ?[...F.look,...F.rests,...F.counters.flatMap(c=>[c.staff,c.queue?.[0]])]
+      .filter(Boolean).map(q=>[q[0],q[1],q]):null
   open41(key,p,people)
-  const f=parseInt(key)
   if(f===13)curtains42(p,people)
   if(halls42[f])hallsPlan42(f,p,people)
   if(f===14)staffPlan42(p,people)
+  if(f===14||f===15)retire42(f,p,people)
   if(f===16)deckPaths42(people)
-  if(people?.D&&f>=13&&f<=16)applied42.add(people)
+  if(before){
+   const moved=new Map()
+   for(const [x,z,q] of before)if(q[0]!==x||q[1]!==z)moved.set(x+','+z,[q[0],q[1]])
+   if(f===14||f===15){
+    const kept=new Set([...F.rests,...F.look,...F.counters.flatMap(c=>[c.staff,c.queue?.[0]])])
+    for(const [x,z,q] of before)if(!kept.has(q))moved.set(x+','+z,null)
+   }
+   applied42.set(people,moved)
+  }
+  high42.align(key,people)
  }
  high42.grid=(f,out,wide,cols,y0,cs)=>{
   grid41(f,out,wide,cols,y0,cs)
@@ -716,12 +778,16 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
    const sign=Math.sign(x-u),old=x+sign*.25,front=u+sign*depth/2
    fill((old+front)/2+sign*pad,y,abs(front-old),1.8,1,0)
   }
+  if(f===15){
+   // 벽 두께의 절반 8 cm와 보행 반경을 남긴다.
+   for(const s of [-1,1])fill(40+s*(11.015+pad),74.075,.47,4.75+2*pad,1,0)
+  }
   if(f===14){
    // 주방과 복도의 벽·방화문 선은 열지 않고 옛 집기가 차지한 내부만 연다.
    function clear(l,b,r,t){fill((l+r)/2,(b+t)/2,r-l,t-b,1,0)}
    clear(50.05-pad,67.35+pad,50.62-pad,68.27+pad)
    clear(50.05-pad,69.90-pad,50.62-pad,70.75-pad)
-   clear(50.78+pad,69.85-pad,51.25+pad,75.40-pad)
+   clear(50.78+pad,69.85-pad,51.25+pad,71.65-pad)
    clear(16.68+pad,59.30,17.11+pad,60.20+pad)
    clear(62.89-pad,59.30,63.32-pad,60.20+pad)
    for(const [,,,u,v,w,h] of staff42)fill(u,v,w,h,0)
