@@ -57,6 +57,8 @@ const load=()=>loading??=base().catch(e=>{loading=null;throw e})
 // 닫힌 차에서 안 보이는 세모는 뺌(hide.bin = tools/cars26/hide.cjs): 묶음마다 어느 방향에서 보이는지 적혀 있어, 지금 보는 방향에 필요한 묶음만 그림. 문·트렁크가 열리면 전부 그림
 let allNear=null,users37=0
 const THIN=[0,.0045,.0065,.009,.0125,.0175,.0235,.035]
+// 보임 표만 남기는 작은 함수. regroup 안에서 만들면 풀어 놓은 한 벌(q)·다시 담은 한 벌(out)·법선 격자까지 같이 붙잡혀 44 MB 가 안 놓였음
+const seenBits=(b,N)=>(i,k)=>b[N+(k>>3)*N+i]>>(k&7)&1
 function regroup(q,parts,counts,g,pal){ // q = 풀어 놓은 한 종, g = 숨김 표. 순서만 바꿔 다시 담음: 보이는 묶음 → 나머지
  const at=[];let base=0;parts.forEach((p,k)=>{const n=counts[k][1];for(let i=0;i<n;i+=3)at.push(base*CORN+i,p);base+=ceil(n/CORN)})
  const nT=at.length/2,cor=t=>at[t*2]*2;if(nT!==g.tris)return null
@@ -74,7 +76,7 @@ function regroup(q,parts,counts,g,pal){ // q = 풀어 놓은 한 종, g = 숨김
  const all=shell.slice();for(let p=0;p<10;p++)for(let i=0;i<rest[p].length;i+=TRI*2){all.push(plan.length,p);plan.push(rest[p].slice(i,i+TRI*2))}
  const out=new Uint32Array(plan.length*CORN*2);plan.forEach((L,i)=>{for(let k=0;k<L.length;k+=2){const o=cor(L[k]),d=(i*CORN+k/2*3)*2,c=L[k+1];let n=null;if(c){const p=P(q.out[o],q.out[o+1]);n=outer(...p)}
   for(let e=0;e<6;e++)out[d+e]=q.out[o+e];if(n)for(let e=1;e<6;e+=2)out[d+e]=(out[d+e]&8191|oct(n)|c<<29)>>>0}})
- return {out,n:plan.length,all,shell,size,mask:(i,b)=>B[N+(b>>3)*N+i]>>(b&7)&1}}
+ return {out,n:plan.length,all,shell,size,mask:seenBits(B.slice(0,o1),N)}}
 // Both directions consume the ci/25 visibility data. Decode one car at
 // a time when Memory36 is enabled. Only the current and next files are live.
 function everyNear(){return allNear??=loadAll37().catch(e=>{allNear=null;throw e})}
@@ -104,6 +106,7 @@ async function loadAll37(){
    out=new Uint32Array(ceil(m0*CORN/TW)*TW*2)
    for(const r of qs){out.set(r.out.subarray(0,r.n*CORN*2),r.m0*CORN*2);r.out=null}
   }
+  if(hide)hide.cars=null // 숨김 표 원본(3 MB 남짓)도 다 썼으니 놓음. 차마다 보임 표만 남음
   const rows=ceil(m0*CORN/TW)
   const memo=new Map(),D=180/PI
   // 가까이(50 m 안)는 한 번이라도 보이는 세모를 다, 멀리는 지금 방향에서 보이는 묶음만. 둘 다 보이는 모양은 같음
