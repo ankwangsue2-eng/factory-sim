@@ -1,1 +1,2 @@
-BASE=85b14fa00496ef255311bffb07c8d973623669fb python3 tools/print_look.py out
+python3 tools/body_bins.py 7F 1F
+DPR=3 python3 tools/gpu_mem.py 5F 7F
