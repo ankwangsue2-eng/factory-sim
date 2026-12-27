@@ -722,7 +722,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
    sync([0,0,0,0,cam.isPerspectiveCamera?.025:Math.asin(min(1,abs(cam.matrixWorld.elements[9]))),span],cam);vista.begin(cam,span)
   };
   C.upper19Free=function(){
-   vista.dispose();root.removeFromParent();for(const m of root.children){m.dispose?.();m.geometry.dispose();m.material.dispose()}
+   vista.dispose();root.removeFromParent();for(const m of root.children){m.dispose?.();m.geometry?.dispose();[].concat(m.material||[]).forEach(q=>q.dispose())}
    tex.dispose();release?.apply(this,arguments)
   };
   U.sync=sync;log.rows=Object.keys(U.bounds).length;log.codes.sort();
