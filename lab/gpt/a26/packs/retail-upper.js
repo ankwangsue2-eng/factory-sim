@@ -311,7 +311,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   // 판을 못 읽었을 때는 아래 코드 그림이 자리를 지킴.
   const need24=f===11?17:32,cell=408,CH=Math.ceil(need24/5)*cell
   const can=document.createElement('canvas');can.width=2048;can.height=CH
-  const g=can.getContext('2d'),uv24=[],spot24=[],draw24=[]
+  const g=can.getContext('2d',{willReadFrequently:true})/* 예전처럼 CPU 판: 그림 점 색이 전과 똑같게 */,uv24=[],spot24=[],draw24=[]
   function rng(s){return()=>{s=(Math.imul(s^s>>>15,2246822507)+0x6D2B79F5)|0;s=Math.imul(s^s>>>13,3266489909);return ((s^=s>>>16)>>>0)/4294967296}}
   function paint(i,W,H){
    const R=rng(7919*i+241),pal=PAL24[(i*5+3)%PAL24.length],kind=(i*3+(i>>2))%8,col=k=>pal[k%pal.length]
