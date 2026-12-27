@@ -2,7 +2,7 @@
 window.SameCars33=(()=>{
  'use strict'
  const T=THREE,W=2048,N=96,box=new T.Sphere(new T.Vector3(),4.8)
- let ready,atlas,lists,largest
+ let ready,atlas,lists,largest,words41
  async function read(key){
   const file='cars26/near-'+key+'.bin'
   const r=await fetch('packs/'+file+'?v='+(globalThis.packV26?.(file)||5))
@@ -63,6 +63,15 @@ window.SameCars33=(()=>{
   const fixed=moving?Math.ceil((st.home38||[...st.cars.values()]).reduce((s,c)=>s+lists[c.type].length/2,0)*(st.home38?1.15:1)):512*largest
   reserve(st.still,fixed)
   if(st.live!==st.still)reserve(st.live,moving||512*largest)
+  if(st.parkSame41&&new Uint16Array(new Uint32Array([1]).buffer)[0]===1){
+   // 부위 번호와 슬롯 1은 차종별로 한 번만 만든다. 움직이는 차의 실제 슬롯만 합친다.
+   words41??=lists.map(a=>{
+    const w=new Uint32Array(a.length)
+    for(let i=0;i<a.length;i+=2){w[i]=a[i];w[i+1]=a[i+1]|65536}
+    return w
+   })
+   for(const q of new Set([st.still,st.live]))q.words41=new Uint32Array(q.bit.array.buffer)
+  }
  }
  function flush(q){
   q.m.geometry.instanceCount=q.n;q.s.geometry.instanceCount=q.k
@@ -82,7 +91,12 @@ window.SameCars33=(()=>{
    if(fr&&!fr.intersectsSphere(box))continue
    const a=lists[c.type]
    if(q.n+a.length/2>q.cap)throw Error('정차 조각 용량 초과')
-   for(let i=0;i<a.length;i+=2)q.bit.setXYZW(q.n++,a[i],c.slot,a[i+1],1)
+   if(q.words41){
+    const b=words41[c.type],out=q.words41,slot=c.slot<<16
+    let d=q.n*2
+    for(let i=0;i<b.length;i+=2){out[d++]=b[i]|slot;out[d++]=b[i+1]}
+    q.n=d/2
+   }else for(let i=0;i<a.length;i+=2)q.bit.setXYZW(q.n++,a[i],c.slot,a[i+1],1)
    q.idx.setX(q.k++,c.slot)
   }
   for(const q of qs){q.tri=q.n*32+2*q.k;flush(q)}
