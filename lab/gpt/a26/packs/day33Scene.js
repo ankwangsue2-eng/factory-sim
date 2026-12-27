@@ -119,11 +119,13 @@ G.Day33Scene=async function(A,hooks){
   const list=g.shops.map(id=>A.shops[id])
   for(const s of list)if(s.gate){board(s,s.gate);if(!A.night36)service(s)}
   const white=mat(0xe2ded3),edge=mat(0xac967a),light=mat(0xffe5a6)
-  for(const [id,x,z,w,d,a,top] of g.counters){
+  for(const [id,x,z,w,d,a,top,low=0,lowTop=top] of g.counters){   // low = 오른쪽 끝 낮은 상판 길이, lowTop = 그 높이
    const r=grp(scene,x,h+top+.076,z,a),blanket=grp(r,0,0,0)
    box(blanket,white,0,.04,0,w+.038,.175,d+.04)
    for(let dx of [-1,1])box(blanket,edge,dx*w*.44,.132,0,.022,.011,d+.04)
-   const lamp=box(r,light,0,.014,d/2+.014,w,.035,.025)
+   // 불빛 띠: 손님 쪽 모서리 상판에 붙임. 높낮이가 다른 상판은 그 높이대로 둘로(12/27, 떠서 삐져나와 보이던 것)
+   const lamp=grp(r,0,0,0),strip=(u,l,t)=>{box(lamp,light,u,t-top-.067,d/2-.0115,l,.02,.025).name='계산대 불빛'}
+   strip(-low/2,w-low,top);if(low)strip((w-low)/2,low,lowTop)
    if(id)items.push(m=>{const v={...A.shop(id,m)};v.cover=G.Home38?.cover(k,x,z,m)??A.night36?.cover(id,m)??v.cover??(v.open?0:1);blanket.visible=v.cover>.001;blanket.scale.x=max(.001,v.cover);blanket.position.x=(1-v.cover)*w/2;lamp.visible=v.open})
   }
   for(const p of g.esc)rope([p[0],p[1],0],1.44)
