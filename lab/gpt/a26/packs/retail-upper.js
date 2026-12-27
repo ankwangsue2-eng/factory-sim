@@ -181,14 +181,6 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   const m=C.plane(x,y,h+z,w,t,a,mat);m.geometry=m.geometry.clone();map(m,uv)
   return m
  }
- // 11F-32 여덟 점과 11F-36 열일곱 점. 두 방에 안개 낀 섬(1)을 한 점씩 걸고 12층에서는 아래 방만 같이 바꿈.
- const small42=[1,21,15,20,2,24,23,4],hall42=[1,3,8,5,6,11,7,10,9,12,13,14,18,16,17,22,19]
- function hang42(m,n){
-  if(!n||!window.artTile42)return
-  const {x:w,y:t}=m.scale,uv=window.artTile42(C,n,w,t)
-  const face=pic(C.art42.mat,m.position.x,-m.position.z,m.position.y-h,w,t,m.rotation.y,uv)
-  face.translateZ(.010) // 원래 그림의 법선 방향으로 10 mm. 틀·조명·명패에는 손대지 않음.
- }
  const room=new Map()
  for(const q of d.gallery20){
   room.set(q.id,q)
@@ -220,7 +212,6 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   const q=room.get(key.slice(0,6)),flat=A===null,a=flat?half:A,{pt,b,c}=local(x,y,a)
   const glass=how.includes('벽 유리'),off=flat?0:glass?0:.099,frame=glass?.032:.057
   const m=pic(paintings,...pt(0,off+.014),z,w,t,a,uv);Q.pictures++
-  if(f===11&&how==='벽(액자)'&&key.startsWith('11F-32-M'))hang42(m,small42[Number(key.slice(8))-1])
   if(flat){
    m.rotation.order='YXZ';m.rotation.x=-PI*5/12
    const label=C.plane(...pt(0,.246),h+.895,.264,.106,a,C.mtl(white))
@@ -370,8 +361,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
     const [a,X,Y]=WALL24[wall],x=X??s,y=Y??s,{pt,b,c}=local(x,y,a),n24=base+j,[fc,ic,fw,mat]=frames24[pick24[n24]],key=L+'-'+j,q24=(w-2*mat)/w
     b(0,.026,dz+z-t/2-fw,w+fw*2,.05,t+fw*2,fc)
     b(0,.052,dz+z-t/2-fw*.35,w+fw*.7,.012,t+fw*.7,ic)
-    const work=pic(art24,...pt(0,.062),z+dz,w*q24,t*q24,a,uv24[n24]);Q.pictures++
-    if(L===11)hang42(work,hall42[j])
+    pic(art24,...pt(0,.062),z+dz,w*q24,t*q24,a,uv24[n24]);Q.pictures++
     if(!full)return
     const top=z+t/2>1.6
     if(top||!list.some(q=>q[0]===wall&&q[1]===s&&q[2]>z)){
