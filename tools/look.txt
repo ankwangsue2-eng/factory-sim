@@ -1,3 +1,2 @@
-python3 tools/open_seq.py 1F 7F 9F 5F B1
-python3 tools/open_seq.py 17F 13F 4F 3F 2F
-python3 tools/people_on.py 6F 8F 12F 15F 16F B2
+python3 tools/tri_names.py out 4F
+FLOAT_URL=http://127.0.0.1:8977 python3 tools/float_look.py out '[["4F",[300,18,-15,0,1.5,150],"4F_위_전체"],["4F",[281,18,12,0,1.5,78],"4F_위_왼"],["4F",[319,18,12,0,1.5,78],"4F_위_오"],["4F",[270,18,2,-0.9,0.5,20],"4F_7시"],["4F",[330,18,2,0.9,0.5,20],"4F_5시"]]'
