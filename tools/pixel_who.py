@@ -7,7 +7,7 @@ const paint=()=>{B5.pose(readPose());B5.resize();dirty=true;drawB5(9.91)};const 
 const read=q=>{const v=new THREE.Vector3(...q).project(eye),x=Math.round((v.x+1)/2*gl.drawingBufferWidth),y=Math.round((v.y+1)/2*gl.drawingBufferHeight);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.readPixels(x-1,y-1,3,3,gl.RGBA,gl.UNSIGNED_BYTE,px);return Array.from(px)};
 for(const q of P){setPose([q[0],readPose()[1],q[2],0,1.0,w]);seen=new Set;paint();const L=[...seen];seen=null;const a=read(q),r=[JSON.stringify(q)+' 색 '+a.slice(16,19)+' 물건 '+L.length];
 for(const o of L){skip=o;paint();const b=read(q);let d=0;for(let i=0;i<36;i++)d=Math.max(d,Math.abs(a[i]-b[i]));if(d>6){let k=[];for(let p=o;p;p=p.parent)k.push(p.name||p.type);r.push(d+' → '+b.slice(16,19)+' | '+k.join(' < ')+' | '+[].concat(o.material)[0].type+' | '+Object.keys(o.geometry.attributes)+' | '+(o.geometry.attributes.position?.count||'')+' | '+JSON.stringify(o.userData).slice(0,200))}}
-skip=null;out.push(r)}R.renderBufferDirect=own;return out}'''
+skip=null;paint();out.push(r)}R.renderBufferDirect=own;paint();return out}'''
 with sync_playwright() as w:
   b=w.chromium.launch(executable_path=os.environ['CHROME_EXE'],args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage'])
   p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=1);p.set_default_timeout(500000)
