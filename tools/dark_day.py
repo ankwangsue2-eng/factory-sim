@@ -38,6 +38,16 @@ with sync_playwright() as w:
       for t,z,box,col in R:print(f'{f} 칸{n:02d} {t} 까만 면 {box} 넓이 {z} 색 {col}',flush=True);bad.append(f'{f} 칸{n:02d} {t}')
       for t in {r[0] for r in R}:I[('낮','저녁','밤').index(t),n].save(f'{out}/까만_{f}_칸{n:02d}_{t}.jpg',quality=80)
     if os.environ.get('KEEP'):[I[d,n].save(f'{out}/{f}_칸{n:02d}_{("낮","저녁","밤")[d]}.jpg',quality=72) for d,n in I if d]
+    # 승강기 통로 바닥: 낮·저녁·밤 모두 실내 돌색이어야 함(바깥 지붕판이 비치면 저녁 분홍·밤 남색)
+    for id,x,z in p.evaluate('k=>lifts18.survey(k).shafts.map(s=>[s.id,(s.bay[0]*.75+s.bay[2]*.25),(s.bay[1]*.35+s.bay[3]*.65)])',f):
+      k=1688/92
+      for n in S:
+        X,Y=390+(x-C[n-1][0])*k,844+(z-C[n-1][1])*k*.8415
+        if not(8<X<772 and 8<Y<1680):continue
+        v=[np.median(np.asarray(I[d,n].crop((int(X)-3,int(Y)-3,int(X)+4,int(Y)+4))).reshape(-1,3),0).astype(int).tolist() for d in (0,1,2)]
+        no=[t for t,c in zip(('낮','저녁','밤'),v) if sum(c)/3<62 or max(c)-min(c)>(85 if t=='저녁' else 55) or c[2]>c[0]+12]
+        if no:bad.append(f'{f} 승강기 {id} '+'·'.join(no))
+        print('  승강기',id,v,'불합격 '+'·'.join(no) if no else '');break
     print(f,'새 까만 면',len(bad)-n0,flush=True);p.close()
   b.close()
 print('불합격',bad);sys.exit(bool(bad))

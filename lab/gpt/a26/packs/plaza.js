@@ -2020,7 +2020,7 @@ function lifts18(T,level,scene,opt={}){
   // Concrete liner below this cut joins the storey's original door wall.
   // The guide shoes travel in the 290 mm side gaps, clear of the car.
   const shaft=0xa89d8c,head=floor-base   // 통로 벽·밑바닥: 진회색이라 위에서 새까만 빈 네모로 보였음(지하 1층~9층, 12/27). 10층 위에서 보이던 돌색으로 전 층 같게
-  box(X,prev-.12,Z,width,.12,depth,0x928777)
+  box(X,prev-.12,Z,width,section193?.336:.12/* 위층은 윗면을 바닥 4 mm 밑까지: 10층부터 그 밑의 바깥 지붕판이 통로 바닥처럼 보여 저녁엔 분홍·밤엔 남색 네모였음 */,depth,0x928777)
   for(const k of [-1,1]){
    const rail=X+k*(width/2-.208)
    box(X+k*(width/2-.063),prev,Z,.124,head-prev,depth,shaft)
