@@ -1689,8 +1689,15 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
     if(!staff){
      b(0,front-.006,z-.042,w-.08,.012,.049,dark?'#565652':champ,'M23');
      panel(0,front-.014,z-.053,w-.126,.012,null,warm,2);
-     for(let x of [-.23,.23])panel(w*x,front+.001,z-.021,.061,.023,null,ivory,0)
+     if(!stock&&q.상품?.length&&win.Facility26&&win.Shops26?.eye40L?.('4F')){
+      const map=U.tags40??=new Map(),row=map.get(index)||{tags:[],levels:[]}
+      row.levels.push([.04,w-.04,z]);row.tags.push([-.23*w,z],[.23*w,z]);map.set(index,row)
+     }else for(let x of [-.23,.23])panel(w*x,front+.001,z-.021,.061,.023,null,ivory,0)
     }else{
+     if(s>=2&&q.staff&&q.label?.startsWith('계산대 뒤 직원 수납')&&win.Facility26&&win.Shops26?.eye40L?.(f+'F')){
+      if(s===2)(U.wrap40??=new Map()).set(index,[z,deck(q,3)])
+      continue
+     }
      const n=w>1.4?3:2;
      for(let j=0;j<n;j++){
       let a=(w-.12)/n,U=(j-(n-1)/2)*a,V=d*.036,Z=(H-.26)/count*(.59+.22*((j+s+index)%3)/2);
