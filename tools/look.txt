@@ -1,3 +1,2 @@
-python3 tools/car_low.py out B2 B3 B4 B5; python3 tools/car_fine.py out 0 1
-python3 tools/car_fine.py out 0 2
-python3 tools/car_fine.py out 1 2
+python3 tools/thin_line.py out 1
+python3 tools/thin_line.py out 3
