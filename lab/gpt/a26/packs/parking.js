@@ -4039,7 +4039,9 @@ MK('벽');
  function plateName(n){n=n.replace(/-\d+$/,'').replace(/·방재 설비$/,'(방재)');if(/뒷통로|^화물 ?EV ?홀|^직원 주차장/.test(n))return '관계자 외 출입금지';if(n==='코어 설비 공간')return '설비실';if(n==='창고·쓰레기')return '쓰레기·창고';if(/^둘레 창고/.test(n))return '창고';{const M={'방재센터·보안실·직원 출입구':'방재실','하역장(트럭 4칸)':'관계자 외 출입금지','검품장·쓰레기 집하장':'관계자 외 출입금지','검수장':'검수실','사무·보안(검수)':'검수 사무실','쓰레기·분리수거':'쓰레기 처리실','온라인 주문 담기·포장':'온라인 포장실','직원 시설(건물 전체 — 탈의·휴게·샤워)':'직원 탈의·휴게실','직원 탈의·휴게(식품관 직원)':'식품관 직원 휴게실','직원 식당·주방':'직원 식당 주방실'};if(M[n])return M[n]}/* 지하1층 둘레 2안 방 — 문 옆 실명판(S6) 실제 이름 */const m=n.match(/^팬룸\((.+)\)$/);if(m)return m[1]+' 팬실';return n}
  function hydrant(d,dx,dz,ox,oz){const hw=d.w/2;for(const [s,gap] of [[1,.95],[-1,.95],[1,1.6],[-1,1.6],[1,2.4],[-1,2.4]]){const u=(hw+gap)*s;const c=[d.p[0]+dx*u+ox*.03,d.p[1]+dz*u+oz*.03];
    /* 뒤가 끝까지 벽 + 어느 문(자기 문 포함)의 열린 폭+0.3 m와도 안 겹침(광수 12/11 '문에 걸치는 게 있어') */if(![-.4,0,.4].every(a=>{const k=at(c[0]+dx*a-ox*.03,c[1]+dz*a-oz*.03);return k>=0&&blk[k]}))continue;if(doorHit(c[0],c[1],dx,dz,.4,.3))continue;
-   const kk=at(c[0]+ox*.4,c[1]+oz*.4);if(kk<0||reg[kk]!==0)continue;if(c[0]>342&&c[1]>37&&c[1]<39)c[1]=38.48;
+   const kk=at(c[0]+ox*.4,c[1]+oz*.4);if(kk<0||reg[kk]!==0)continue;
+    // 남동 계단 두 문 사이. 벽 앞면 z=37.95에 함 뒷면을 맞춘다.
+    if(Math.abs(c[0]-346.95)<.01&&oz===-1&&c[1]>37&&c[1]<39)c[1]=37.915;
     if(F.n==='B2'&&c[0]>320.6&&c[0]<321.1&&c[1]<-47)c[0]=321.2;
     watt('소화전함',c[0],c[1],dx,dz,.4);
    plate(A.solid,c[0],.95,c[1],ox,oz,.75,1.25,.07,PAL.red);const Q=(u,o,y)=>[c[0]+dx*u+ox*o,y,c[1]+dz*u+oz*o];
@@ -6354,7 +6356,9 @@ function cabinets18(){
    if(clear(x,z,nx,nz))candidates.push([x,z,nx,nz,1,index,0])
   }
  }
- const gap=candidates.map(([x,z])=>Math.min(25000,...fireSites.map(q=>(q[0]-x)**2+(q[1]-z)**2)))
+ // 기존 배치 기준점은 유지한다. 계단 소화전 이동으로 먼 곳의 자동 배정까지 섞이지 않게 한다.
+ const seeds=fireSites.map(([x,z])=>[x,Math.abs(x-346.95)<.01&&Math.abs(z-37.87)<.01?z+.565:z])
+ const gap=candidates.map(([x,z])=>Math.min(25000,...seeds.map(q=>(q[0]-x)**2+(q[1]-z)**2)))
  while(fireSites.length<extGoal&&candidates.length){
   let j=0;for(let k=1;k<gap.length;k++)if(gap[k]>gap[j])j=k
   if(gap[j]<1.6**2)break
@@ -6376,6 +6380,17 @@ function cabinets18(){
     const x=x0+f[0]*(rim?.112:0),z=z0+f[1]*(rim?.112:0)
     if(fireSites.some(q=>Math.hypot(q[0]-x,q[1]-z)<3))continue
     fireSites.push([x,z,f[0],f[1],0,-1,0])}}}
+ // 둘레 마감벽·램프를 반영한 함 좌표. 선택 순서와 다른 소화기 배치는 그대로 둔다.
+ for(const q of fireSites){
+  const [x,z,,,column,,hydrant]=q
+  if(!hydrant||column===2)continue
+  if(F.n==='B4'&&Math.abs(x-242.5)<.01&&Math.abs(z-34.661)<.01)q[0]=242.61
+  // 램프 뒤·동쪽 기둥은 최종 보행 구역 밖이다. 네 층 공통으로 환기실 옆 빈 벽 안쪽에 둔다.
+  const ramp=F.n==='B2'&&Math.abs(x-330.276)<.01&&Math.abs(z+91.9)<.01
+  if(ramp||(column===1&&Math.abs(x-350.5)<.01&&Math.abs(z+62.7)<.01)){
+   q[0]=350.09;q[1]=-73.28;q[2]=-1;q[3]=0;q[4]=0;q[5]=-1
+  }
+ }
  p.points=fireSites
  p.test={floor:F.n,total:fireSites.length,hydrants:fireSites.filter(q=>q[6]).length,columns:fireSites.filter(q=>q[4]===1).length}
 

@@ -26,6 +26,10 @@ window.R19Art=(()=>{
   pending.set(name,job)
   try{await job}finally{pending.delete(name)}
  }
+ function prime45(key){
+  const row=key==='street'?['1F','4F']:['VM',key]
+  for(const n of row.flatMap(k=>groups[k]||[]))if(!sources[n]&&!decoded.has(n))Loader18.want(n)
+ }
  async function open(key){
   const row=key==='street'?['1F','4F']:['VM',key]
   const wanted=new Set(row.flatMap(k=>groups[k]||[]))
@@ -36,6 +40,7 @@ window.R19Art=(()=>{
    decoded.get(name).dispose();decoded.delete(name)
   }
   active.clear()
+  if(window.Open45?.active)for(const n of wanted)if(!sources[n]&&!decoded.has(n))Loader18.want(n)
   for(let n of wanted){await ensure(n);active.add(n)}
  }
  function use(k){
@@ -64,7 +69,7 @@ window.R19Art=(()=>{
   }
   return q.clone
  }
- return {open,receive,plane,texture,use,has:k=>keys.has(clean(k)),get hits(){return Object.fromEntries(hits)},get loaded(){return [...decoded.keys()]}}
+ return {prime45,open,receive,plane,texture,use,has:k=>keys.has(clean(k)),get hits(){return Object.fromEntries(hits)},get loaded(){return [...decoded.keys()]}}
 })()
 
 ;

@@ -1389,6 +1389,8 @@ function attach(key,T,scene,batch,bodies){
  for(const lib of [G.Motions26,G.Motions27,G.Motions28,G.Motions29||extra.Motions29,G.Motions30]){
    if(lib?.list)for(const clip of lib.list)motions.set(clip.name,{lib,sec:clip.duration})
  }
+ // 층 자료보다 나중에 도착한 동작표도 좌석·전시 이동을 반영한 뒤 공간 색인을 만든다.
+ G.Shops26?.way41f?.align?.(key)
  const rows=buildingRowsBLD(key,data.rows)
  const D=director17(key,rows),stats=D.stats,props=mesh17(T,scene,data.models,stats)
  const views=new Map()
