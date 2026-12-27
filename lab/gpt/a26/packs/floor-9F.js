@@ -2194,6 +2194,7 @@ function bay9(entry,q,room,level,uvs,audit) {
    return count
   }
   const delta9=new T.Vector3(260,h,18);
+  mesh.touch41=()=>({ix,invalidate(){cache='';revision++}}); // 상품을 집거나 놓을 때만 원래 색인의 해당 구간 갱신
   U.store9={render,mesh,all};return {render,all}
  }
 

@@ -8,27 +8,36 @@ function createTouch(data,{onMove=()=>{}}={}){
  const K=reachKit(),{sin,cos,min,max,ceil,atan2,PI,hypot}=Math,G=data.ground||0
  const mj=u=>u<=0?0:u>=1?1:u*u*u*(10-15*u+6*u*u),lp=(a,b,t)=>a+(b-a)*t,wrap=a=>atan2(sin(a),cos(a))
  const spots=data.spots.map((q,i)=>({i,x:q[0],z:q[1],a:q[2],at:[q[3],q[4],q[5]],size:[q[6],q[7],q[8]],yaw:q[9],level:q[10],kind:data.sorts[q[11]],name:data.names[q[12]],room:data.rooms[q[13]],fixture:q[14],hand:q[15],out:q[16],front:q[17],top:q[18]-G,door:q[19]??-1,lift:q[20]!==0,up:q[21]||0,where:'shelf',who:null,gone:0}))
+ if(data.meta)for(const s of spots)s.action41=data.meta[s.i]?.action
  const doors=(data.doors||[]).map((q,i)=>({i,fixture:q[0],at:[q[1],q[2],q[3]],x:q[4],z:q[5],a:q[6],hand:q[7],hinge:[q[8],q[9]],r:q[10],side:q[11],art:q[12]||0,slide:q[13]||null,open:0})) // 유리문 손잡이(문짝 그림이 아직 안 움직이므로 pick 은 문 달린 자리를 뺌)
  const bins=new Map(),cell=(x,z)=>Math.floor(x/4)+1000*Math.floor(z/4);for(const s of spots){const k=cell(s.x,s.z);if(!bins.has(k))bins.set(k,[]);bins.get(k).push(s)}
  const acts=new Map(),empty=[]
  // 서는 자리가 겹치거나(0.62 m) 같은 물건이면 못 고름
- const free=s=>{if(s.where!=='shelf'||s.who!=null)return false;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of bins.get(cell(s.x+i*4,s.z+j*4))||[])if(o.who!=null&&hypot(o.x-s.x,o.z-s.z)<.62)return false;return true}
+ const free=s=>{if(s.action41&&(s.ready41===null||s.ready41&&!s.ready41()))return false;if(s.where!=='shelf'||s.who!=null)return false;for(let i=-1;i<2;i++)for(let j=-1;j<2;j++)for(const o of bins.get(cell(s.x+i*4,s.z+j*4))||[])if(o.who!=null&&(hypot(o.x-s.x,o.z-s.z)<.62||s.action41&&s.fixture===o.fixture))return false;return true}
  function pick(x,z,{range=9,room=null,kind=null,rnd=Math.random,ok=null,doors=false}={}){// 가까운 것일수록, 편한 높이일수록 자주
   let best=null,score=1e9;const n=ceil(range/4)
   for(let i=-n;i<=n;i++)for(let j=-n;j<=n;j++)for(const s of bins.get(cell(x+i*4,z+j*4))||[]){
    const d=hypot(s.x-x,s.z-z);if(d>range||room!=null&&s.room!==room||kind&&s.kind!==kind||s.door>=0&&!doors||!free(s)||ok&&!ok(s))continue
    const v=d+rnd()*range*1.3+[3.2,1,0,1.6][s.level];if(v<score){score=v;best=s}}
   return best}
- function reserve(s,id){if(!free(s))return false;s.who=id;return true}
+ function reserve(s,id){if(!free(s)||s.ready41&&!s.ready41(id))return false;s.who=id;return true}
  function release(s,id){if(s.who===id&&!acts.has(id))s.who=null}
  /* 자리에 선 뒤 부름. end: 'back' 제자리 / 'bag' 쇼핑백에 / 'carry' 들고 감 / 'feel' 들지 않고 만져만 봄(걸린 옷·못 감추는 물건은 저절로 이것).  x,z,a = 그 사람이 지금 그려지는 자리와 방향, H = a.stature, W = a.build */
  function begin(s,id,t0,{x=s.x,z=s.z,a=s.a,H=1,W=1,end='back',look=3,rnd=Math.random,bag=false,one=bag,into=null}={}){ // into = 담을 곳의 세상 자리(카트). 없으면 배 앞의 쇼핑백·바구니
   if(s.who!==id||s.where!=='shelf'||acts.has(id))return null
+  const mode41=s.action41
+  if(mode41){
+   if(s.ready41===null||s.ready41&&!s.ready41(id))return null
+   if(s.lift&&end==='feel')return null
+   if(mode41==='write'&&one)return null
+   if(mode41==='headphone')look=max(look,4.85)
+   if(['headphone','remote','write','squeeze'].includes(mode41))end='back'
+  }
   if(!s.lift)end='feel'
   const c=K.toLocal([s.at[0],s.at[1]-G,s.at[2]],x,z,a,H),size=s.size.map(v=>v/H)
   // 쇼핑백은 오른손에 드니 그때는 왼손으로 집음
   const tries=bag?[1]:[s.hand,-s.hand];let r=null,g=null,off=null
-  for(const h of tries){g=s.lift?gripOf(size,h,s.up):{off:[0,min(0,1.2/H-c[1])*(size[1]>.5?.5:0),-size[2]/2+.03],two:false};const at=K.toLocal([s.x,0,s.z],x,z,a,H);if(g.two&&one)return null;const w2=g.two?K.unit([-h*.05,-.12,1]):s.up?UP7:null;r=K.solve({tip:K.add(c,g.off),want:w2,two:g.two?K.add(c,[-g.off[0],g.off[1],g.off[2]]):null,hand:h,front:at[2]+s.front/H,top:s.top/H,W});if(r.ok)break}
+  for(const h of tries){g=s.lift?gripOf(size,h,s.up):mode41?{off:[0,0,0],two:false}:{off:[0,min(0,1.2/H-c[1])*(size[1]>.5?.5:0),-size[2]/2+.03],two:false};const at=K.toLocal([s.x,0,s.z],x,z,a,H);if(g.two&&one)return null;const w2=g.two?K.unit([-h*.05,-.12,1]):s.up?UP7:null;r=K.solve({tip:K.add(c,g.off),want:w2,two:g.two?K.add(c,[-g.off[0],g.off[1],g.off[2]]):null,hand:h,front:at[2]+s.front/H,top:s.top/H,W});if(r.ok)break}
   if(!r.ok)return null // 다른 자리를 고르게 함(예약은 부른 쪽이 release)
   const S=r.side,B={drop:r.drop,pitch:r.pitch,yaw:r.yaw},N={drop:0,pitch:0,yaw:0},hand=r.tip,item=K.sub(c,hand)
   const heavy=g.two,I={drop:0,pitch:heavy?.07:.05,yaw:0}
@@ -37,6 +46,8 @@ function createTouch(data,{onMove=()=>{}}={}){
   let P1=K.add(hand,[0,.012,-pull])
   if(s.up){P1=K.add(hand,[0,s.up/H,0]);pull=9;const q=K.solve({tip:P1,hand:S,W,want:UP7,front:K.toLocal([s.x,0,s.z],x,z,a,H)[2]+s.front/H,top:s.top/H});Bp={drop:q.drop,pitch:q.pitch,yaw:q.yaw}} // 깊은 통: 턱 위까지 곧게 들어 올림
   const hang=[S*.225*W,.72,.13],half=size[0]/2+.013,hold=heavy?[S*half,1.04-size[1]*.25,max(.33,.22+size[2]/2)+.06]:[S*.05,1.13-size[1]*.2,.39],hdir=heavy?K.unit([-S*.05,.06,1]):K.unit([-S*.42,.14,.9])
+  // 높은 손님도 물건을 진열대 밖으로 빼서 돌려 본다. 회전 중 가장 먼 모서리까지 여유를 둔다.
+  if(mode41&&s.lift)hold[2]=min(.34,max(.225,s.front/H-max(item[2],0)-hypot(size[0],size[2])*.5-.042))
   const down=K.unit([0,-.96,.28]),d0=r.dir,low=[1.35,1.05,.82,.95][s.level],rise=[1.15,.85,.62,.75][s.level],slow=.92+.2*rnd()
   // 때: 봄 → 뻗음 → 쥠 → 꺼냄 → 듦 → 살펴봄 → (놓음|담음|들고 감)
   const T={see:t0+.42*slow};T.reach=T.see+low*slow;T.grab=ceil((T.reach+.16)/TICK7)*TICK7;T.lift=T.grab+.34;T.hold=T.lift+rise*slow;T.study=T.hold+look
@@ -54,12 +65,34 @@ function createTouch(data,{onMove=()=>{}}={}){
   const mixB=(p,q,u)=>({drop:lp(p.drop,q.drop,u),pitch:lp(p.pitch,q.pitch,u),yaw:lp(p.yaw,q.yaw,u)})
   // 어깨 기준으로 섞으면 두 끝이 닿는 한 가운데도 늘 닿음
   const rel=(p,b)=>K.sub(p,K.socketAt(b,S,W)),relH=rel(hang,N),relP=rel(P1,Bp),relG=rel(hand,B),relI=rel(hold,I),relM=rel(mouth,BM)
+  // 접촉점은 사람이 멈춘 실제 위치에서 한 번 구하고 물건 기준으로 유지한다.
+  // 손목이 꺾이면 팔 길이를 늘리는 대신 손 방향을 먼저 푼다.
+  const pose41=(b,side,p,d,w)=>K.pose(b,side,p,mode41&&(heavy||!s.lift)?K.arm(K.socketAt(b,side,w),p,side,d).dir:d,w)
+  function contact41(u){
+    const v=sin(PI*u)**2
+    if(mode41==='pan')return hand
+    if(mode41==='mattress'||mode41==='cushion')return K.add(hand,[0,-(mode41==='cushion'?.022:.015)*sin(2*PI*u)**2/H,0])
+    if(mode41==='linen'||mode41==='fabric')return K.add(hand,[.032*sin(2*PI*u)*v,-.005*v,0],1/H)
+    if(mode41==='fridge'||mode41==='vacuum'){
+      // 회전은 실제 문 경첩, 평행 이동은 실제 청소기 진행 방향. 그리는 쪽과 같은 시간축이다.
+      const {pivot,angle,push}=data.meta[s.i]
+      const at=push?K.add(s.at,push,sin(3*PI*u)**2):K.add(pivot,K.turn(K.sub(s.at,pivot),angle*v))
+      return K.toLocal([at[0],at[1]-G,at[2]],x,z,a,H)
+    }
+    if(mode41==='press')return K.add(hand,[0,.013,-.008],sin(3*PI*u)**2/H)
+    if(mode41==='touch')return K.add(hand,[.018*sin(2*PI*u),0,-.002],v/H)
+    if(mode41==='mirror')return K.add(hand,[.012*sin(2*PI*u),.024,-.027],v/H)
+    return hand
+  }
+
+  const stroke41=mode41==='vacuum'?K.solve({tip:contact41(1/6),hand:S,W,front:s.front/H,top:s.top/H}):null
+  if(stroke41&&!stroke41.ok)return null
   function local(t){// 한순간의 몸·손끝·손 방향(사람 기준)
    let b=N,p,dir=d0,k=1,grip=1,phase='see',o={k:0}
    if(t<T.see){b=N;p=hang;dir=down;k=0;grip=0}
    else if(t<T.grab){phase=t<T.reach?'reach':'grab';const L=T.reach-T.see,u=(t-T.see)/L,m=mj(u/.86),q=mj((u-.55)/.45)
     b=mixB(mixB(N,Bp,mj(u/.8)),B,q);p=K.add(K.socketAt(b,S,W),K.mix(K.swing(relH,relP,m),relG,q));dir=K.unit(K.mix(down,d0,mj(u/.7)));k=mj(u/.34);grip=t<T.reach?0:mj((t-T.reach)/.14)}
-   else if(end==='feel'&&t<T.drop){phase='feel';const u=(t-T.grab)/look;b=B;p=K.add(hand,[.045*sin(u*PI*3)*sin(PI*u),-.05*sin(PI*u)**2,0])}
+   else if(end==='feel'&&t<T.drop){phase='feel';const u=(t-T.grab)/look;b=B;p=mode41?contact41(u):K.add(hand,[.045*sin(u*PI*3)*sin(PI*u),-.05*sin(PI*u)**2,0])}
    else if(t<T.hold){phase='lift';const m=mj((t-T.grab)/(T.lift-T.grab+.12)),u=(t-T.lift+.1)/(T.hold-T.lift+.1),q=mj(u)
     b=mixB(mixB(B,Bp,m),I,mj(u*1.02));const from=K.mix(relG,relP,m);p=K.add(K.socketAt(b,S,W),K.swing(from,relI,q));dir=K.unit(K.mix(d0,hdir,q))}
    else if(t<T.study||end==='carry'){phase=t<T.study?'study':'carry';b=I;p=hold;dir=hdir}
@@ -77,19 +110,48 @@ function createTouch(data,{onMove=()=>{}}={}){
   act.sample=(t,out={})=>{
    const q=local(t),held=end!=='feel'&&t>=T.grab&&(end==='carry'||t<T.drop),m=held?settle(t):0
    let mid=null,turn=0,spin=0
+   const study41=mode41&&t>=T.hold&&t<T.study?(t-T.hold)/(T.study-T.hold):-1
+   if(mode41)out.study41=study41
+   if(mode41==='headphone'&&study41>=0){
+     // 먼저 얼굴 앞으로 들어 올리고 정수리 위를 넘어 귀에 맞춘다. 양손 간격은 실물 폭을 유지한다.
+     const u=2*min(study41,1-study41),ear=K.head(I)
+     const approach=mj(u/.48),back=mj((u-.39)/.28),fit=mj((u-.64)/.23)
+     const center=K.mix(K.add(hold,item),[0,1.818-.211*fit,.31+back*(ear[2]-.31)],approach)
+     q.p=K.sub(center,item)
+     q.dir=K.unit(K.mix(hdir,[-.17*S,.82,.56],approach))
+     q.o.tip=[q.p[0]-S*2*half,q.p[1],q.p[2]]
+     q.o.dir=[-q.dir[0],q.dir[1],q.dir[2]]
+   }
+   if(mode41==='mirror'&&study41>=0)q.b={...B,yaw:B.yaw+.08*sin(2*PI*study41)}
+   if(stroke41&&study41>=0){
+     const u=sin(3*PI*study41)**2
+     q.b=mixB(B,stroke41,u)
+     q.dir=K.unit(K.mix(d0,stroke41.dir,u))
+   }
+   if(mode41==='write'&&t>T.hold-.38&&t<T.study+.38){
+     // 시필대의 펜촉과 같은 궤적. 반대 손이 고정된 시험지 아랫면을 받친다.
+     const u=max(0,study41),k=mj((t-T.hold+.38)/.38)*mj((T.study+.38-t)/.38)
+     const tip=K.turn(data.meta[s.i].tip,-a).map(v=>v/H)
+     const support=K.add(K.add(K.add(hold,item),tip),[-S*.039,-.012,-.002])
+     q.o={tip:support,dir:K.unit([S*.31,.09,.9]),k}
+     if(study41>=0)q.p=K.add(q.p,[.025*sin(2*PI*u),0,.006*sin(8*PI*u)])
+   }
    if(held){// 물건 가운데(사람 기준). 돌려 볼 때는 손과 물건이 물건 가운데를 축으로 같이 돎 → 손이 물건에서 안 떨어짐
     mid=K.add(q.p,K.mix(item,inHand(q.dir),m))
-    if(t>T.hold-.2&&(t<T.study||end==='carry')){const L=max(.4,T.study-T.hold+.2),u=min(1,max(0,(t-T.hold+.2)/L));spin=spin0*sin(PI*min(1,u))**2*(heavy?.22:.34)*sin(PI*1.5*u+.25)
+    if(mode41!=='write'&&mode41!=='headphone'&&t>T.hold-.2&&(t<T.study||end==='carry')){const L=max(.4,T.study-T.hold+.2),u=min(1,max(0,(t-T.hold+.2)/L));spin=spin0*sin(PI*min(1,u))**2*(heavy?.22:.34)*sin(PI*1.5*u+.25)
      const about=p=>K.add(mid,K.turn(K.sub(p,mid),spin));q.p=about(q.p);q.dir=K.turn(q.dir,spin);if(q.o.tip){q.o.tip=about(q.o.tip);q.o.dir=K.turn(q.o.dir,spin)}}
-    turn=heavy?0:m*wrap(heading(hdir)-h0)
+    turn=heavy||mode41==='write'?0:m*wrap(heading(hdir)-h0)
    }
-   const R=K.pose(q.b,S,q.p,q.dir,W);out.phase=q.phase;out.k=q.k;out.grip=q.grip*(end==='feel'?.12:squeeze);out.side=S;out.drop=q.b.drop;out.pitch=q.b.pitch;out.yaw=q.b.yaw;out.back=K.hipAt(q.b)[2]
+   const R=mode41?pose41(q.b,S,q.p,q.dir,W):K.pose(q.b,S,q.p,q.dir,W);out.phase=q.phase;out.k=q.k;out.grip=q.grip*(end==='feel'?.12:squeeze);out.side=S;out.drop=q.b.drop;out.pitch=q.b.pitch;out.yaw=q.b.yaw;out.back=K.hipAt(q.b)[2]
    out.tip=R.tip;out.dir=R.dir;out.wrist=R.wrist;out.elbow=R.elbow;out.cut=R.cut;out.bend=R.bend;out.other=q.o
-   if(q.o.k>0){const v=K.pose(q.b,-S,q.o.tip,q.o.dir,W);q.o.wrist=v.wrist;q.o.tip=v.tip;q.o.elbow=v.elbow;q.o.dir=v.dir;q.o.grip=q.o.bag?.6:out.grip}
+   if(q.o.k>0){const v=mode41?pose41(q.b,-S,q.o.tip,q.o.dir,W):K.pose(q.b,-S,q.o.tip,q.o.dir,W);q.o.wrist=v.wrist;q.o.tip=v.tip;q.o.elbow=v.elbow;q.o.dir=v.dir;q.o.grip=q.o.bag?.6:out.grip}
    out.held=held
    // 팔이 모자라 손끝이 당겨졌으면 물건도 같이 옴
-   if(held){out.item=K.toWorld(K.add(mid,K.sub(R.tip,q.p)),x,z,a,H);out.item[1]+=G;out.itemYaw=s.yaw+turn+spin}
-   else{out.item=s.at.slice();out.itemYaw=s.yaw}
+   if(held){out.item=K.toWorld(mode41?K.add(R.tip,K.turn(item,turn+spin)):K.add(mid,K.sub(R.tip,q.p)),x,z,a,H);out.item[1]+=G;out.itemYaw=s.yaw+turn+spin}
+   else if(mode41&&q.phase==='feel'){
+    out.item=K.toWorld(R.tip,x,z,a,H);out.item[1]+=G;out.itemYaw=s.yaw
+    if(mode41==='pan'||mode41==='vacuum'||mode41==='fridge')out.grip=.62*sin(PI*study41)**.5
+   }else{out.item=s.at.slice();out.itemYaw=s.yaw}
    out.look=t>T.end-.3&&end!=='carry'?null:held||t<T.grab+.1?out.item:s.at // 고개는 물건을 따라감
    return out}
   act.local=local;acts.set(id,act);return act
@@ -191,5 +253,63 @@ function shelfView(T,{root,market=null,scene,redraw=()=>{},max=24,origin=[260,0,
  function move(s,where){if(where==='hand'){if(hide(s))take(s)}else{drop(s);if(where==='shelf')show(s);else hide(s)}}
  function dispose(){for(const s of [...hidden.keys()])show(s);for(const s of [...held.keys()])drop(s);for(const p of pools.values())p.geo.dispose();scene?.remove(group)}
  return {can,hide,show,move,loose,drop,update,again,dispose,group,hidden,held}
+}
+
+// 8~10층. 장면의 손님과 재고는 기존 시뮬레이션이 소유한다. 그리는 쪽에는 가구와 면 범위만 연결한다.
+function upperTouch41(T,unit,scene,data,touch,sim,redraw){
+ const rows=data.adapter41(T,unit.upper,unit.scene,data,scene)
+ const f=sim.frames[data.floor],locked=[],moving=new Set(),seen=new Set()
+ for(const choice of f.p.upper?.choices||[]){
+   if(!choice.flags?.includes('m17'))continue
+   for(const i of choice.points){
+     const a=i<0?f.rests[-i-1]:f.visits[i]
+     if(a)locked.push(a)
+   }
+ }
+ for(const s of touch.spots){
+   // 실제 보행망에서 보정된 장면 자리도 제외한다. 침대의 다른 끝은 장면이 비어 있을 때만 쓴다.
+   const near=v=>Math.hypot(s.x-v.q[0],s.z-v.q[1])
+   const row=rows[s.i]
+   if(!row||locked.some(v=>near(v)<.74)){rows[s.i]=null;continue}
+   const adjacent=locked.filter(v=>near(v)<(s.action41==='mattress'?2.9:1.08))
+   s.ready41=id=>{
+     if(adjacent.some(v=>v.owner))return false
+     if(id==null)return true
+     const a=sim.roster[id-1]
+     return a?.role==='guest'&&!a.cue29&&!a.play6&&!a.target&&!a.hands7&&!a.tray&&!a.ride6
+   }
+   const r=f.p.roomNames.indexOf(s.room)
+   if(r>=0&&!f.rooms.some(v=>v.room===r))f.rooms.push({room:r,n:1,tills:[]})
+ }
+ let dirty=false
+ function move(s,state){
+   const p=rows[s.i];if(!p)return
+   if(state==='hand')p.begin()
+   else if(state==='bag')p.hide()
+   else p.restore()
+   dirty=true
+ }
+ function update(){
+   seen.clear()
+   for(const q of touch.acts.values()){
+     const s=q.spot,p=rows[s.i]
+     if(!p)continue
+     const a=sim.roster[q.id-1],r=a?.act7===q&&a.reach6||q.sample(sim.clock)
+     if(q.took&&!q.left)p.pose(r.item,r.itemYaw,r.study41,q)
+     else if(!s.lift&&r.phase==='feel'){
+       if(!moving.has(s)){p.begin();moving.add(s);dirty=true}
+       seen.add(s);p.pose(r.item,r.itemYaw,r.study41,q)
+     }
+   }
+   for(const s of moving)if(!seen.has(s)){rows[s.i].restore();moving.delete(s);dirty=true}
+   if(dirty){dirty=false;redraw()}
+ }
+ function dispose(){
+   for(const s of touch.spots){s.ready41=null;rows[s.i]?.dispose?.()}
+   moving.clear();seen.clear()
+ }
+ for(const s of touch.spots)if(s.where!=='shelf')move(s,s.where)
+ update()
+ return {can:s=>!!rows[s.i],move,update,dispose}
 }
 if(typeof module!=='undefined')module.exports={createTouch,shelfView}

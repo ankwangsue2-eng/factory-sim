@@ -1363,7 +1363,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     if(only?r.id!==only:!fr.intersectsSphere(r.ball))continue;
     const facing=dx*r.nx+dz*r.nz;
     for(let it of r.parts){
-     if(stockOnly&&!it.sku)continue;
+     if(it.away41||stockOnly&&!it.sku)continue;
      if(cull&&it.hiddenBack&&it.facing*facing<-.02&&it.center.y<r.height-.025)continue;
      if(cull&&it.facing&&it.inset>.00001&&it.edge>=-.02&&it.above>0){
       const f=facing*it.facing;
@@ -1397,7 +1397,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    if(shells)triangles+=shells.finish();
    summary.faces=triangles
   }
-  U.artbox={catalog,stages,counts,records:records.map(r=>[r.id,r.i,r.count]),update,meshes:bins.map(b=>b.mesh).concat(shells?[shells.mesh]:[])};
+  U.artbox={catalog,stages,counts,stock41:id=>records.find(r=>r.i===id)?.parts,records:records.map(r=>[r.id,r.i,r.count]),update,meshes:bins.map(b=>b.mesh).concat(shells?[shells.mesh]:[])};
   return {update,dispose(){for(let t of maps)t.dispose()}}
  }
 
@@ -2573,7 +2573,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    for(let b of active){
      let axis=b.ca*z+b.sa*x,lat=b.ca*x-b.sa*z,begin=count;
      for(let g of b.parts){
-       if(!fr.intersectsBox(g.bounds))continue;
+       if(g.away41||!fr.intersectsBox(g.bounds))continue;
        // A closed cabinet is opaque on three sides and at the top. Reject a
        // facing only if its closest AND lowest possible point cannot be seen.
        if(ortho&&g.face&&g.inset>.0004&&y>=0){
@@ -2596,7 +2596,10 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    ib.updateRange.offset=0;ib.updateRange.count=count;if(count)ib.needsUpdate=true;
    rep.display=count/3;rep.active=tally;rep.occluded=occluded;rep.pxPerM=px
   }
-  U.folio={update,mesh};return {update,dispose(){sheet.dispose()}}
+  // 손님이 가져간 낱개만 가림. 같은 시점에서도 진열·반납 때는 인덱스를 다시 씀.
+  U.folio={update,mesh,stock41(start){
+   for(const b of groups){const g=b.parts.find(p=>p.start===start);if(g)return g}
+  },dirty41(){stamp=''}};return {update,dispose(){sheet.dispose()}}
  }
 
  const tiles={"D13": [5, 5, 133, 400], "G07": [5, 415, 216, 504], "G05": [5, 929, 216, 504], "G11": [5, 1443, 216, 504], "G08": [231, 5, 216, 504], "G09": [231, 519, 216, 504], "G06": [231, 1033, 216, 504], "G03": [457, 5, 216, 504], "G01": [457, 519, 216, 504], "G02": [457, 1033, 216, 504], "G04": [683, 5, 216, 504], "G10": [909, 5, 252, 504], "D01": [231, 1547, 225, 400], "D02": [466, 1547, 240, 400], "S02": [1171, 5, 445, 445], "M24": [1626, 5, 154, 154], "M23": [1790, 5, 154, 154], "M19": [1626, 169, 154, 154], "M18": [1790, 169, 154, 154], "M17": [1626, 333, 154, 154], "M15": [1790, 333, 154, 154], "M12": [1171, 460, 215, 215], "M11": [1396, 460, 215, 215], "M10": [1621, 497, 154, 154], "M08": [1785, 497, 154, 154], "M07": [1621, 661, 215, 215], "M21": [1846, 661, 154, 154], "T01": [716, 519, 402, 268], "T02": [1128, 685, 402, 268], "T03": [716, 797, 402, 268], "S04": [1540, 886, 445, 250], "S03": [683, 1146, 445, 223], "S05": [716, 1379, 445, 223], "S06": [1138, 1146, 445, 223], "S07": [1593, 1146, 445, 223], "S01": [716, 1612, 445, 223], "S26": [1128, 963, 274, 137], "S23": [716, 1845, 274, 137], "S22": [1000, 1845, 274, 137], "S21": [1171, 1379, 274, 137], "S20": [1171, 1526, 274, 91]};
