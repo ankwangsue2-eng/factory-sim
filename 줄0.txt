@@ -1,0 +1,7 @@
+  게임에 넣을 것 1467곳(가구마다 6개까지) → out/4F/touch-4F.json 224 KB
+합격
+썼음 packs/people6.js 702 KB, 압축 286 KB
+CHECK {"floor":"4F","seed":123875,"seconds":600,"guests":320,"staff":32,"done":0,"peak":352,"cells":30535,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":4013670,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.49963269245909486,"wait":13,"events":{"look":2308,"idle
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 2.29% · 5명 3.90% · 가장 많이 9명 · 3.5 m 안 가장 많이 14명, 8명부터 20.06% · 비켜 기다림 1901
+불합격 (4F) · lab/people/floors/4F.json 239 KB
+끝값 1
