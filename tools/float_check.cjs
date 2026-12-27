@@ -10,7 +10,7 @@ const av=process.argv.slice(2),ti=av.indexOf('--표'),save=ti>=0?av.splice(ti,2)
 const ALL=['B5','B4','B3','B2','B1',...Array.from({length:17},(_,i)=>i+1+'F'),'바깥'],FL=av.length?av:ALL
 const rd=(f,d)=>{try{return JSON.parse(fs.readFileSync(path.join(__dirname,f),'utf8'))}catch{return d}},OK=rd('float_ok.json',[]),ITEMS=rd('float_items.json',{})
 const GOODS=/stock|goods|상품|진열|Mannequin|shopview|catalog|merch|Workstations|디테일|facility|tools|books|책/i   // 상품·소품: 밑에서 받쳐야 함. 나머지(가구 부속·벽걸이)는 둘레 3 cm 안에 붙을 것이 있으면 됨
-const SKIP=/접지 그림자|발밑 그림자|shadow|유도등 26|빛 지도|· 뒷면/
+const SKIP=/접지 그림자|발밑 그림자|shadow|빛 지도|· 뒷면/,BASE=/유도등 26/   // BASE = 걸이 표지 몸통: 따로 검사(exit_sign_geom)하므로 받치는 쪽으로만 셈
 const typed=(f,T)=>{const b=fs.readFileSync(f);return new T(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))}
 function run(F){
  const J=JSON.parse(fs.readFileSync(`${D}/${F}.json`,'utf8')),P=typed(`${D}/${F}.P`,Float32Array),M=typed(`${D}/${F}.M`,Uint16Array),I=typed(`${D}/${F}.I`,Uint32Array),n=M.length,lv=J.lv??0
@@ -72,7 +72,7 @@ function run(F){
   if(d1<=0&&d2<=0)return at(0,0);const x=dot(ab,ab),y=dot(ab,ac),z=dot(ac,ac),d3=d1-x,d4=d2-y;if(d3>=0&&d4<=d3)return at(1,0);const vc=d1*d4-d3*d2;if(vc<=0&&d1>=0&&d3<=0)return at(d1/(d1-d3)||0,0)
   const d5=d1-y,d6=d2-z;if(d6>=0&&d5<=d6)return at(0,1);const vb=d5*d2-d1*d6;if(vb<=0&&d2>=0&&d6<=0)return at(0,d2/(d2-d6)||0);const va=d3*d6-d5*d4;if(va<=0&&d4-d3>=0&&d5-d6>=0){const w=(d4-d3)/((d4-d3)+(d5-d6))||0;return at(1-w,w)}const e=1/(va+vb+vc)||0;return at(vb*e,vc*e)}
  const L=[],nm=c=>J.mesh[me[c]].name,root=new Uint8Array(N)
- for(let c=0;c<N;c++){const w=max(ex(c,0),ex(c,2));if(w>2.5||ex(c,1)>2.4||J.lv!=null&&(lo[c*3+1]<lv+.05||hi[c*3+1]>lv+2.62))root[find(g,c)]=1}
+ for(let c=0;c<N;c++){const w=max(ex(c,0),ex(c,2));if(BASE.test(nm(c))||w>2.5||ex(c,1)>2.4||J.lv!=null&&(lo[c*3+1]<lv+.05||hi[c*3+1]>lv+2.62))root[find(g,c)]=1}
  const grp=new Map();for(let c=0;c<N;c++){const r=find(g,c);if(!root[r]){if(!grp.has(r))grp.set(r,[]);grp.get(r).push(c)}}
  const add=(k,l,r,g=0)=>{const a=[0,1,2].map(d=>min(...l.map(c=>lo[c*3+d]))),b=[0,1,2].map(d=>max(...l.map(c=>hi[c*3+d])));if(max(...b.map((v,i)=>v-a[i]))<.012)return
   const x=(a[0]+b[0])/2-260,y=18-(a[2]+b[2])/2,f=v=>+v.toFixed(3);let w='',e=1e9;for(const q of ITEMS[F]||[]){const m=max(q[2]-x,x-q[4],0)+max(q[3]-y,y-q[5],0)+1e-4*(q[4]-q[2]);if(m<e){e=m;w=q[0]+' '+q[1]}}
