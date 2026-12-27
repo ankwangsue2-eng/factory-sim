@@ -210,7 +210,12 @@ if(typeof module==='object'&&module.exports)module.exports=core
 if(!G.document||new URLSearchParams(location.search).get('people')!=='1')return
 const args=new URLSearchParams(location.search)
 G.Day33Boot=async function(hooks){
- const load=async n=>{const f=n+'.json',r=await fetch('packs/'+f+'?v='+G.packV26(f));if(!r.ok)throw Error(f+' '+r.status);return r.json()}
+ const load=async n=>{
+  const f=n+'.json',url='packs/'+f+'?v='+G.packV26(f)
+  if(G.Open45?.active)return G.Open45.json(n,url)
+  const r=await fetch(url);if(!r.ok)throw Error(f+' '+r.status)
+  return r.json()
+ }
  const d=await load('day33'),A=G.Day33=create(d,{start:args.get('at')||d.start,seed:Number(args.get('seed'))||1286})
  if(G.Journey33)A.connect(G.Journey33.create(A,await load('journey33')))
  await Loader18.run('폐점·개점 근무',['night36-data','night36','night36Scene'])

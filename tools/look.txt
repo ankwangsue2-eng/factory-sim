@@ -1,2 +1,2 @@
-FINE=1 python3 tools/lean_look.py out 5F; python3 tools/tri_names.py out 1F
-FINE=1 python3 tools/lean_look.py out 7F; python3 tools/tri_names.py out B1
+DPR=3 FINE=1 python3 tools/lean_look.py out 7F
+DPR=3 FINE=1 python3 tools/lean_look.py out 1F

@@ -3,6 +3,7 @@
 'use strict'
 if(W.attach)return
 const fast42=W.fast42
+const mem44=()=>G.ANS_MEMORY39===true&&G.ANS_MEM44!==false
 const N=6,NC=15
 const V=(n)=>'guest_'+String(n).padStart(2,'0')
 const seed=W.hash
@@ -313,7 +314,7 @@ function bytesAt42(id){
  const hit=recent42(id)
  if(hit)return hit.u
  const encoded=W.baked42.parts[id]
- const b=Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):null
+ const b=encoded instanceof Uint8Array?encoded:Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):null
  let raw=b
  if(!raw){
   const str=atob(encoded);raw=new Uint8Array(str.length)
@@ -350,6 +351,8 @@ function bytesAt42(id){
   if(base.length!==n)throw Error('옷본 바탕 길이')
   for(let i=0;i<n;i++)u[i]^=base[i]
  }
+ // LRU 퇴출 뒤에도 같은 압축 원본으로 복원한다. 쓴 조각만 문자열을 버린다.
+ if(mem44()&&typeof encoded==='string')W.baked42.parts[id]=raw
  remember42(id,{u,size:n+320})
  return u
 }
@@ -768,6 +771,44 @@ function compile(T,batch,ids,opt,fine){
  }
 
  rebuild()
+ // 32비트로 합친 몸 번호표는 GPU 전송 후 사본을 보유하지 않는다.
+ // 다시 읽을 때만 기존의 모델별 색인과 슬롯을 원래 순서로 합친다.
+ function restoreIndex44(){
+  const out=new Uint32Array(ic),next=Uint32Array.from(bin,b=>b[0]/4)
+  const slot=geo.attributes.aS.array
+  let off=0
+  // 기존 몸과 같은 순서로 fine45의 추가 색인도 원본 바이트에서 복원한다.
+  function cuts(q,j,off){
+   if(!q)return
+   for(let l=0;l<3;l++)if(q[1+2*l]>=0)readFine45(fine,q[1+2*l],q[2+2*l],off,out,cut45[j][l+1][0]/4)
+  }
+  for(const {id,g} of sources){
+   const f=g.index.array
+   for(let t=0;t<f.length;t++){
+    const v=off+f[t]
+    out[next[slot[v]]++]=v
+   }
+   const fr=fine?.models[id+'/'+g.attributes.aP.count+'/'+f.length]
+   if(fr)for(let z=0;z<fr.length;z++)cuts(fr[z],byName.get(id)+z,off)
+   off+=g.attributes.aP.count
+  }
+  for(const [name,b] of extList){
+   const start=bin[byName.get(name)][0]/4
+   for(let j=0;j<b.ix.length;j++)out[start+j]=off+b.ix[j]
+   cuts(extraFine(name,b),byName.get(name),off)
+   off+=b.joint.length
+  }
+  return out
+ }
+ function dropIndex44(){
+  const set=value=>Object.defineProperty(this,'array',{value,configurable:true,writable:true,enumerable:true})
+  Object.defineProperty(this,'array',{enumerable:true,configurable:true,set,
+   get(){const value=restoreIndex44();set(value);return value}})
+ }
+ if(mem44()){
+  G.Memory39?.body44?.(geo,sources,attr)
+  geo.index.onUpload(dropIndex44)
+ }
  const L=bin.length,rows=uniforms(T,L,H),dyes=uniforms(T,NC,H),uniforms0=sources[0].m.u
  const face38=G.ANS_FACES38?.create(T,H,ids),base38=shader(sources[0].t.mesh.material[0],d)
  const skin38=face38?face38.shader(...base38):base38
@@ -789,9 +830,12 @@ function compile(T,batch,ids,opt,fine){
    submitted=multi?1:active
  }
  function restore(){if(!hooked)return;if(had)gl.drawElementsInstanced=orig;else delete gl.drawElementsInstanced;hooked=false}
+ // r147은 복구할 때 같은 gl 객체의 확장과 renderer.properties를 다시 만든다.
+ let properties44
  mesh.onBeforeRender=renderer=>{
    restore();sheet?.flush(renderer)
-   if(gl!==renderer.getContext()){
+   if(gl!==renderer.getContext()||mem44()&&properties44!==renderer.properties){
+    properties44=renderer.properties
     gl=renderer.getContext();multi=opt.multi===false?null:gl.getExtension('WEBGL_multi_draw')
    }
    had=Object.hasOwnProperty.call(gl,'drawElementsInstanced');orig=gl.drawElementsInstanced
@@ -962,7 +1006,8 @@ function attach(T,batch,key,opt={}){
  const config=opt.cfg||G.STAFF6_CFG,book=opt.book||W.world
  const previous=batch.update,release=batch.dispose,task=batch.loaded
  const ids=new WeakMap(),actors=[]
- const warm=fast42?warmer42(batch,ids,book):null
+ // 층 명부만 보고 옷을 미리 풀지 않는다. 실제 선택된 옷만 piece42에서 푼다.
+ const warm=fast42&&!mem44()?warmer42(batch,ids,book):null
  let view,baby,closed=false
  const handle=batch.wardrobe34={get view(){return view},key,book,profile,stats:null,plan}
  config.keep=64;config.up=[0,0,0,0];config.down=[0,0,0,0]
@@ -1013,6 +1058,8 @@ function attach(T,batch,key,opt={}){
    if(closed)return
    const fine45=await loadFine45();if(closed)return
    view=compile(T,batch,list,opt,fine45);baby=babies(T,batch.herd,key,book)
+   // fast43의 정적 페이지가 있으면 거리도 같은 방식으로 원본 옷을 한 번만 보낸다.
+   if(mem44()&&key==='street'&&batch.perf34?.restore&&!batch.stream37)batch.stream37='STREET'
    return handle
  })
  batch.update=function(list,high,clock,mid){

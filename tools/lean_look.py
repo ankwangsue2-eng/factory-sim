@@ -18,7 +18,7 @@ with sync_playwright() as w:
   for f in sys.argv[2:]:
     spots=held=None;pic={};r={}
     for d in ('a26pre','a26'):
-      p=b.new_page(viewport={'width':390,'height':760},device_scale_factor=2);p.set_default_timeout(400000);errs=[];p.on('pageerror',lambda e:errs.append(str(e)[:200]))
+      p=b.new_page(viewport={'width':390,'height':760},device_scale_factor=float(os.environ.get('DPR','2')));p.set_default_timeout(400000);errs=[];p.on('pageerror',lambda e:errs.append(str(e)[:200]))
       p.goto(f'http://127.0.0.1:{port}/{"a26" if FINE else d}/index.html?people=1&at=780&seed=7'+('&fine45=0' if FINE and d=='a26pre' else '')+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(3000)
       p.evaluate('()=>{if(window.Day33)Day33.paused=true}');t=time.time();ok=p.evaluate('async k=>!!(await enterFloor(k))',f);sec=round(time.time()-t,1);p.wait_for_timeout(9000)
       T=p.evaluate(TRI);r[d]={'초':sec,'열림':ok,'세모':T['sum'],'상태줄':T['status'],'사람':T['people'],'오류':errs,'이름':T['rows'][:60]};print(f,d,{k:r[d][k] for k in ('초','열림','세모','상태줄','사람','오류')},flush=True)
@@ -32,6 +32,11 @@ with sync_playwright() as w:
       home=p.evaluate('()=>readPose()')
       if FINE:
         for nm,k in (('전체',1),('중간',.45),('조금가까이',.2)):snap(f'{f}_{nm}',home[:5]+[home[5]*k],False)
+      if FINE:  # 벌이 바뀌는 바로 그 배율(1 m = 41 기기 점: 4 mm 벌이 막 켜지는 곳)에서 앉은 사람·선 사람을 가운데로
+        span=760*float(os.environ.get('DPR','2'))/41
+        if d=='a26pre':sit=p.evaluate('()=>{const L=People6.live.control.latest||[],f=(q,n)=>{const l=L.filter(q);return l.length?[l[Math.floor(l.length*n)].rx,l[Math.floor(l.length*n)].ry]:null};return {앉은:f(a=>(a.sit4||a.draw?.sit||0)>.6,.3),앉은둘:f(a=>(a.sit4||a.draw?.sit||0)>.6,.75),선:f(a=>a.role==="guest"&&!(a.sit4>.1),.5)}}')
+        for nm,c in sit.items():
+          if c:snap(f'{f}_경계_{nm}',[c[0],y+.8,c[1],home[3],.8,span],False)
       for i,s in enumerate(spots['r']):snap(f'{f}_진열{i+1}',[s[0],s[1],s[2],.35,.62,.8],True)
       for k in ('A01','A07','A09','A11','A12'):
         h=next((q for q in held if q[1].startswith(k)),None)
