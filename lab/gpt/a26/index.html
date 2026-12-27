@@ -4494,7 +4494,6 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    /* 따로 여는 파일도 묶음과 함께 받기 시작(여는 차례는 그대로) */
    for(const f of floorExtras26(key)){if(f.endsWith('.json'))fetch('packs/'+f+'?v='+packV26(f)).then(r=>r.arrayBuffer()).catch(()=>{});else Loader18.want(f)}
    await Loader18.run(key,['people',...floorPack]);if(broad&&(!window.ANS_MEMORY39||parseInt(key)>=13))await ANSWide28.ready
-   if(cinema)window.Shops26?.way41f?.open(key,window.sectionFloors12?.[parseInt(key)-1],window.PEOPLE_FLOOR?.[key])
    if(/^B[1-5]$/.test(key)&&new URLSearchParams(location.search).get('eye40b')!=='0')floorPack.push('eye40_B')
    if(key==='B1')globalThis.ANSMarket21?.way41b?.(window.PEOPLE_FLOOR?.B1)
    if(rr33)await Restroom33.load(key,'packs/restroom33/'+key+'.json?v='+packV26('restroom33/'+key+'.json'))
