@@ -1,3 +1,2 @@
-python3 tools/open_seq.py 1F 7F 9F 5F B1
-python3 tools/open_seq.py 17F 13F 4F 3F 2F
-python3 tools/people_on.py 6F 8F 12F 15F 16F B2
+timeout 1300 python3 tools/rest_look.py out 1F; true
+timeout 1300 python3 tools/rest_look.py out 7F B1; true
