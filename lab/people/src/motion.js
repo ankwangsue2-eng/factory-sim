@@ -251,7 +251,14 @@ function routing(n){
    if(reverse){dx=X[c]-a.x;dy=Y[c]-a.y;doDirect=false;a.yielding=0}
    b=Math.atan2(dx,dy)
    // 넓은 길에서는 사람마다 다르게 조금씩 오른쪽으로 비켜 걸음(한 줄로 행진하지 않고, 마주 오는 사람과 갈라짐)
-   if(!doDirect&&!a.via&&dist>2.2&&a.lane6){const lane=a.door9?Math.max(.3,a.lane6):a.lane6/* 입구에서는 모두 오른쪽으로 비켜 걸음 */;const w=b,ox=a.x-Math.cos(w)*lane+Math.sin(w)*1.1,oy=a.y+Math.sin(w)*lane+Math.cos(w)*1.1;if(free(ox,oy,.42)&&line(a.x,a.y,ox,oy,.3,chair))b=Math.atan2(ox-a.x,oy-a.y)}
+   if(!doDirect&&!a.via&&dist>2.2&&a.lane6){const lane=a.door9?Math.max(.3,a.lane6):n.count7>200?Math.max(.34,a.lane6):a.lane6/* 입구에서는 모두 오른쪽으로 비켜 걸음 */;const w=b,ox=a.x-Math.cos(w)*lane+Math.sin(w)*1.1,oy=a.y+Math.sin(w)*lane+Math.cos(w)*1.1;if(free(ox,oy,.42)&&line(a.x,a.y,ox,oy,.3,chair))b=Math.atan2(ox-a.x,oy-a.y)}
+   // 앞 1.3 m 에 사람이 몰려 있으면 같은 통로의 빈 쪽으로 돌아감(모두 가장 짧은 한 줄로만 다녀 넓은 복도에서도 뭉치던 것). 고른 쪽은 1초 지킴
+   if(!doDirect&&!a.via&&!reverse&&dist>2.4&&chair<0&&!a.cart7&&!(a.yielding>0)){
+     if(a.wide7&&(a.wide7.n-->0))b+=a.wide7.o
+     else{a.wide7=null
+       const see=o=>{const x=a.x+1.3*Math.sin(b+o),y=a.y+1.3*Math.cos(b+o),k=ids[grid(x,y)];return !(k>=0)||n.shut&&n.shut[k]||n.privy[k]||!free(x,y,.4)||o&&!line(a.x,a.y,x,y,.29)?99:n.throng(x,y,a,1.15)+Math.abs(o)*.7+Math.max(0,field[k]-field[c])*.12}
+       const s0=see(0);if(s0>1.5&&s0<99){let best=s0-.6,q=0;for(const o of [.5,-.5,.95,-.95,1.35,-1.35]){const s=see(o);if(s<best){best=s;q=o}}if(q){a.wide7={o:q,n:8};b+=q}}}
+   }
    // 비켜 서다가 남의 화장실 입구로 들어서지 않음
    let in6=null;const own6=n.privy[goal],shy6=(x,y)=>{const k=ids[grid(x,y)];if(in6??=!!n.privyAt(a.x,a.y))return false;if(k>=0&&n.privy[k]>0&&n.privy[k]!==own6)return true;const w=n.privyAt(x,y);return !!w&&' FMAN'.indexOf(w)!==own6}
    let nextX=a.x,nextY=a.y,scale=high
@@ -293,12 +300,15 @@ function routing(n){
      }
    }
    const offsets=doDirect&&dist<.45?small31:wide31
-   for(let i=0;i<offsets.length;i++){
+   // 첫 바퀴는 남에게서 0.74 m 떨어지는 걸음만(앞쪽 ±82도), 없으면 둘째 바퀴에서 예전처럼 몸 크기만 지킴
+   const roomy=!(chair>=0)&&!a.cart7&&!a.wheel36&&a.blocked<1.5&&a.frozen<.4&&!a.yielding&&offsets===wide31,turns=roomy?offsets.length+7:offsets.length
+   for(let k=roomy?-7:0;k<turns-(roomy?7:0);k++){
+     const i=k<0?k+7:k
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
      if(a.wheel36&&globalThis.Audit37?.inBounds(a,x,y)===false||!free(x,y,standingRadius(x,y),chair)||!free((a.x+x)*.5,(a.y+y)*.5,R2,chair))continue
      if(globalThis.Audit38?.queueStep?.(a,x,y)===false)continue
      if(a.role==="server"&&a.state==="serverWalk"&&globalThis.Audit37?.clearQueue(a.f,x,y,a.x,a.y)===false&&globalThis.Audit37.clearQueue(a.f,a.x,a.y))continue
-     if(shy6(x,y))continue
+     if(shy6(x,y)||k<0&&n.snug(x,y,a))continue
      let other=crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,ang)
      if(other){
        if(i===0&&!a.via){

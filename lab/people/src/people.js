@@ -52,8 +52,21 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
     if(family)batch.loaded?.then(()=>{if(disposed31)return;for(const f of Object.values(sim.frames))for(const g of f.family6?.groups||[]){if(g.plan.hand)(batch.play6||globalThis.PLAY6)?.start([g.lead,g.kids[0]],'holdHands',sim.clock);if(g.bay38)globalThis.Audit38?.park(g);else if(g.plan.pram)globalThis.PETS6?.push(g.lead);if(g.plan.belt)globalThis.PETS6?.wear(g.lead)}})
  })
  function onFloor(id=floor){floor=id==='F1'?'1F':id;if(sim)sim.advance(0,floor);return floor}
+ // 짐수레(cart34)와 미는 직원은 시간표대로 움직여 손님 길찾기에 없었음 → 사람이 뚫고 지나감. 수레 앞·뒤와 직원을 길의 '비켜 갈 것'으로 올림
+ const truck38=[];let truckAt=null
+ function trucks38(){
+   const f=sim.frames[floor],p=freight34?.scan?.(),n=f?.nav;if(!n)return
+   const on=p&&Number.isFinite(p.x+p.z+p.yaw),s=on?Math.sin(p.yaw):0,c=on?Math.cos(p.yaw):0,L=on?[[p.x+s*.2,p.z+c*.2],[p.x-s*.2,p.z-c*.2],...(Number.isFinite(p.wx+p.wz)?[[p.wx,p.wz]]:[])]:[]
+   const move=on&&truckAt&&dsq(truckAt[0]-p.x,truckAt[1]-p.z)>1e-7;truckAt=on?[p.x,p.z]:null;if(on)n.path6=true
+   for(let i=0;i<3;i++){let g=truck38[i];if(!L[i]){if(g?.park)g.home.remove(g);continue}
+     g??=truck38[i]={id:84000+i,ghost:1,path6:1,cart38:true,role:'ghost',tray:false,bin:-1,park:null,born:-1,stamp:0,master:{stamp:0}}
+     if(g.home&&g.home!==n)g.home.remove(g);g.home=n;g.px=g.x??L[i][0];g.py=g.y??L[i][1];g.x=L[i][0];g.y=L[i][1];g.a=p.yaw;g.way6=!!move;n.insert(g)}
+   // 앞길 1.2 m 에 서서 구경만 하던 손님은 하던 일을 마치고 비켜 감
+   if(move)for(const a of sim.active)if(a.f===f&&a.role==='guest'&&!a.goal&&!(a.chair>=0)&&!a.act7&&!a.play6&&/^(view|look|rest|chat|waitPair)$/.test(a.state)&&a.due>sim.clock+.3){const x=a.x-p.x,z=a.y-p.z,u=x*s+z*c,v=x*c-z*s;if(u>-.2&&u<1.5&&Math.abs(v)<.6)a.due=sim.clock+.1}
+ }
  function advance(dt){
    if(!sim)return
+   trucks38()
    if(globalThis.Audit38B?.evacuating())return
    if(I36)I36.elapsed(floor,sim,dt);else sim.advance(dt,floor);hall?.hands(sim.clock)
    if(!touch)return
