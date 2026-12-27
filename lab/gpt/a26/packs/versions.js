@@ -310,7 +310,7 @@ globalThis.PACKV={
 "lift35.js":"f58d497c",
 "lounge24.js":"225e566a",
 "mannequin26.js":"83dafda6",
-"market-detail.js":"2297f03a",
+"market-detail.js":"e1cc91b4",
 "market-food.js":"98ffae4e",
 "market.js":"476484e8",
 "memory39.js":"1b1dde3a",

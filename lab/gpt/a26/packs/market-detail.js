@@ -21,11 +21,17 @@
   const c=sheet.getContext('2d',{willReadFrequently:true})
   c.imageSmoothingQuality='high'
   const list=[]
+  // 빠름지하 12/27: 큰 그림판(2048²)을 간판마다 두 번씩 되읽던 것을 한 번만 읽음. 칸 다섯은 서로 안 겹쳐서
+  // (앞 간판을 써 넣어도 뒤 간판의 확인 점은 그대로) 먼저 한꺼번에 읽어도 결과가 같다.
+  const todo=board.map(([name],i)=>keys.includes(name+'_간판')&&!!images[i])
+  let bx0=1e9,by0=1e9,bx1=-1,by1=-1,seen=null
+  for(const [i,[,x,y]] of board.entries())if(todo[i]){bx0=Math.min(bx0,x+10);by0=Math.min(by0,y+10);bx1=Math.max(bx1,x+370);by1=Math.max(by1,y+80)}
+  if(bx1>=0)seen=ctx.getImageData(bx0,by0,bx1-bx0+1,by1-by0+1)
   for(let i=0;i<board.length;i++){
    const [name,x,y,blank,scale,gain,black]=board[i],im=images[i]
-   if(!keys.includes(name+'_간판')||!im)continue
+   if(!todo[i])continue
    // Verify the two old colour swatches before writing to a shared atlas.
-   const test=(px,py)=>{const v=ctx.getImageData(px,py,1,1).data;return v[3]===255&&((v[0]<<16)|(v[1]<<8)|v[2])===blank}
+   const test=(px,py)=>{const o=4*((py-by0)*seen.width+px-bx0),v=seen.data;return v[o+3]===255&&((v[o]<<16)|(v[o+1]<<8)|v[o+2])===blank}
    if(!test(x+10,y+10)||!test(x+370,y+80))continue
    // Fit a complete print, padding with its own edges to retain aspect and hue.
    const w=380*scale,h=90*scale,l=(380-w)/2,t=(90-h)/2
