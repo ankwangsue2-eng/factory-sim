@@ -80,7 +80,7 @@ function createDoors6(C){
    const glass=pick(find(/glazing/),(x,y,z)=>{if(y<.3||y>2.3)return 0;const [k,o]=loc(x,z);return abs(k)<.03&&abs(o)<.03},(x,y,z)=>[x+q.u[0]*W,y,z+q.u[1]*W])
    if(bar?.L.length){let a=9,b=0;for(const v of bar.L){a=min(a,v[2]);b=max(b,v[2])}if(b-a>.1&&b-a<.7)q.hy=[a,b]}
    return [bar,glass]}
-  const redraw=()=>globalThis.B5?.resize?.()
+  const redraw=()=>(globalThis.B5?.inner46||globalThis.B5?.resize)?.()
   pane={recs,set(q,on){if(on){const L=made(q);recs.set(q,L);for(const r of L)put(r,4)}else{for(const r of recs.get(q)||[])if(r&&r.L.every(v=>r.A[v[0]]===Math.fround(v[4])))put(r,1);recs.delete(q)}redraw()}}
   // 화면이 움직여 배경이 새로 채워졌으면 다시 감춤
   for(const q of gates){const o=(globalThis.Unit21?.data?.objs||[]).find(v=>v.kind==='gate'&&v.basis&&hypot(v.basis[0]+260-q.cx,18-v.basis[1]-q.z)<.12);if(o){q.id=o.id;C.gone(o.id)}}
@@ -190,7 +190,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
  function game(key){if(V||!all.some(q=>q.live))return V;/* 지하 1층·1층은 attach 가 맡음: 여기서 빈 것을 만들면 문짝 그림이 안 붙음 */const B=globalThis.B5,C=B?.C;if(!C?.doors||B.level!==key)return null
   const unit=C['unit'+parseInt(key)],list=[];for(const q of all){if(!q.live)continue;if(q.kind==='card'){if(unit?.leaves?.has?.(q.live))list.push({q,v:0,set:v=>unit.setDoor(q.live,v)});continue}
    const d=C.doors.find(d=>d.id===q.live)||C.autoWC193?.find(d=>d.id===q.live);if(d)list.push({q,v:0,d,own:d.portal195,set:v=>d.setOpen(v)});if(d?.portal195)d.portal195=false}
-  let at=0,late=false;V={stats:{calls:0,triangles:0},list,shows:q=>{const o=list.find(o=>o.q===q);return o?+(o.v>.02):-1},update(){let ch=false;for(const o of list){const v=o.q.kind==='card'?max(...o.q.th)/(Math.PI/2):o.q.v;if(abs(v-o.v)>.002||v===0&&o.v!==0){o.v=v;o.set(v);ch=true}}if(!ch&&!late)return;const t=performance.now();late=true;if(t-at>60){at=t;late=false;B.resize?.()}},
+  let at=0,late=false;V={stats:{calls:0,triangles:0},list,shows:q=>{const o=list.find(o=>o.q===q);return o?+(o.v>.02):-1},update(){let ch=false;for(const o of list){const v=o.q.kind==='card'?max(...o.q.th)/(Math.PI/2):o.q.v;if(abs(v-o.v)>.002||v===0&&o.v!==0){o.v=v;o.set(v);ch=true}}if(!ch&&!late)return;const t=performance.now();late=true;if(t-at>60){at=t;late=false;(B.inner46||B.resize)?.()}},
    dispose(){for(const o of list){try{o.set(0)}catch(e){}if(o.d&&o.own)o.d.portal195=true}V=null}}
   return V}
  return {game,hold,tick,frame,finished,arrive,retry,attach,all,open,stat,moving,hands:H,get view(){return V}}

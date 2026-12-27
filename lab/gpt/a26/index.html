@@ -4797,6 +4797,134 @@ const Mesh45=window.Mesh45=(()=>{
  const api={use,px,stats,on:true,pause45,slice45,get waiting(){return jobs.size+(busy||slice?1:0)}}
  return api
 })()
+// 안 움직이는 것은 한 번 그린 그림(색+깊이)을 두고, 화면이 그대로인 동안 매 장 움직이는 것과 유리만 그림(광수 12/27 '그림은 그대로, 최대한 빨리').
+// 모양·거리 단계는 안 건드림. 물건마다 자리·점·차례·재질 값·그림 판 번호를 매 장 견줘, 하나라도 바뀌면 그 물건을 빼고 그 장에서 바로 다시 구움(0.4초 가만있으면 다시 넣음, 자꾸 바뀌는 것은 8초).
+// 돌리기·확대, 불빛·시간대·철, 바깥 그림, 화면 크기, 그래픽 끊김 뒤에는 통째로 버림. 그림은 화면 크기 한 벌, 층을 떠나면 놓음. 끄기 &still46=0, 재기 Still46.stats
+const Still46=globalThis.Still46??={on:!/[?&]still46=0(&|$)/.test(location.search),epoch:0,stats:{}}
+if(!Still46.wired){Still46.wired=true;for(const n of ['webglcontextlost','webglcontextrestored'])addEventListener(n,()=>Still46.epoch++,true)}
+// W = 그릴 장면, rig = 등만 든 묶음(없으면 null), page = 그려 넣을 화면(층마다 다를 수 있어 그때그때 물음)
+function stillCache46(W,rig,page=()=>rt){
+ const T=THREE
+ const gl=R.getContext(),f32=new Float32Array(1),i32=new Int32Array(f32.buffer),NOOP=T.Object3D.prototype.onBeforeRender,NOOP2=T.Object3D.prototype.onAfterRender
+ const LIGHTS=/^(ambientLightColor|lightProbe|(directional|spot|point|hemisphere|rectArea)Light|(directional|spot|point)Shadow|ltc_|spotLightMa)/
+ const stats=Still46.stats={full:0,held:0,bakes:0,still:0,live:0,ms:0,why:{}}
+ let target=null,valid=false,stale=true,calm=0,view='',epoch=-1,lamp=0,last=new Map(),held=new Set(),bakedAt=0
+ const moved=new WeakMap(),looks=new Map()
+ const mix=(h,v)=>{f32[0]=v;return Math.imul(h^i32[0],16777619)}
+ const many=(h,a)=>{for(let i=0;i<a.length;i++)h=mix(h,a[i]);return h}
+ let film=false // 비디오·그때그때 그리는 그림을 쓰는 재질
+ function value(h,v,deep=0){
+  if(v===null||v===undefined)return mix(h,.5)
+  if(typeof v==='number')return mix(h,v)
+  if(typeof v==='boolean')return mix(h,v?3:7)
+  if(typeof v!=='object')return h
+  if(v.isTexture){if(v.isVideoTexture||v.isRenderTargetTexture)film=true;h=mix(mix(h,v.id),v.version);return mix(mix(mix(mix(mix(h,v.offset.x),v.offset.y),v.repeat.x),v.repeat.y),v.rotation)}
+  if(v.isColor)return mix(mix(mix(h,v.r),v.g),v.b)
+  if(v.elements)return many(h,v.elements)
+  if(v.isVector2)return mix(mix(h,v.x),v.y)
+  if(v.isVector3)return mix(mix(mix(h,v.x),v.y),v.z)
+  if(v.isVector4||v.isQuaternion)return mix(mix(mix(mix(h,v.x),v.y),v.z),v.w)
+  if(ArrayBuffer.isView(v))return many(h,v)
+  if(deep>3)return h
+  if(Array.isArray(v)){for(const x of v)h=value(h,x,deep+1);return h}
+  if(v.isPlane)return mix(value(h,v.normal),v.constant)
+  if(Object.getPrototypeOf(v)===Object.prototype)for(const k in v)h=value(h,v[k],deep+1)
+  return h
+ }
+ // 재질이 보여 주는 값 전부. onBeforeCompile 로 몰래 붙인 값(물결·잎 흔들림 시각 등)도 그래픽 쪽 목록에서 봄
+ function look(m){
+  let q=looks.get(m);if(q)return q
+  film=false;let h=mix(mix(mix(mix(17,m.id),m.version),m.opacity),m.visible?1:2)
+  for(const k of ['color','emissive','emissiveIntensity','lightMapIntensity','aoMapIntensity','map','emissiveMap','alphaMap','lightMap','alphaTest','side','clippingPlanes','polygonOffsetFactor'])if(m[k]!==undefined)h=value(h,m[k])
+  const u=R.properties.get(m).uniforms||m.uniforms;if(u)for(const k in u)if(!LIGHTS.test(k))h=value(mix(h,k.length),u[k]?.value)
+  if(m.isShaderMaterial&&m.uniforms&&m.uniforms!==u)for(const k in m.uniforms)h=value(h,m.uniforms[k]?.value)
+  looks.set(m,q=[h,film]);return q
+ }
+ function solid(m){return !m.transparent&&m.depthWrite&&m.depthTest&&m.colorWrite&&!m.stencilWrite&&m.blending===T.NormalBlending}
+ const lamps=[],meshes46=[],spotted=[];let lamps0=[]
+ const rows=[],free=[] // rows = [물건, 지문, 구울 수 있나], free = 늘 매 장 그릴 것(선·점·표지, 딸린 물건이 있는 것)
+ // 거리가 있는 등(영화 화면 빛처럼 깜박이는 것)은 그 거리 안에 걸친 물건에만 듦. 빛을 받는 재질만 봄
+ const lit=m=>m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshToonMaterial||m.isShaderMaterial&&m.lights
+ const spans=new WeakMap(),ball=new T.Sphere(),M4=new T.Matrix4()
+ function near(o,q){
+  const g=o.geometry;if(!g.boundingSphere)g.computeBoundingSphere()
+  if(o.isInstancedMesh){
+   let s=spans.get(o);const v=o.instanceMatrix.version
+   if(!s||s.v!==v||s.n!==o.count){const b=new T.Box3(),c=new T.Vector3();for(let i=0;i<o.count;i++){M4.fromArray(o.instanceMatrix.array,i*16);ball.copy(g.boundingSphere).applyMatrix4(M4);b.expandByPoint(c.copy(ball.center).addScalar(ball.radius)).expandByPoint(c.copy(ball.center).subScalar(ball.radius))}spans.set(o,s={v,n:o.count,s:b.getBoundingSphere(new T.Sphere())})}
+   ball.copy(s.s)
+  }else ball.copy(g.boundingSphere)
+  ball.applyMatrix4(o.matrixWorld);return !(ball.center.distanceTo(q.at)>ball.radius+q.far+2.5) // 앞벽은 셰이더가 2.4 m까지 낮춤
+ }
+ function print(o){
+  const g=o.geometry,r=g.drawRange;let h=many(mix(mix(23,o.renderOrder),g.id),o.matrixWorld.elements),ok=!o.isSkinnedMesh&&!o.isBatchedMesh&&!o.morphTargetInfluences?.length&&!o.userData.isAnimated&&!o.name.startsWith('EV ·')&&o.onBeforeRender===NOOP&&o.onAfterRender===NOOP2
+  h=mix(mix(h,r.start),Math.min(r.count,1e9));if(g.index)h=mix(mix(h,g.index.version),g.index.count)
+  for(const k in g.attributes){const a=g.attributes[k];h=mix(h,(a.isInterleavedBufferAttribute?a.data:a).version)}
+  if(o.isInstancedMesh)h=mix(mix(mix(h,o.count),o.instanceMatrix.version),o.instanceColor?.version||0)
+  if(g.isInstancedBufferGeometry)h=mix(h,Math.min(g.instanceCount,1e9))
+  if(g.groups.length)for(const q of g.groups)h=mix(mix(mix(h,q.start),q.count),q.materialIndex)
+  for(const m of Array.isArray(o.material)?o.material:[o.material]){const [v,f]=look(m);h=Math.imul(h^v,16777619);if(f||!solid(m))ok=false;if(spotted.length&&lit(m))for(const q of spotted)if(near(o,q))h=Math.imul(h^q.h,16777619)}
+  return [o,h,ok]
+ }
+ function walk(o){
+  if(!o.visible)return
+  if(o.isLight){const own=o.distance>0&&(o.isSpotLight||o.isPointLight)&&!o.castShadow;let h=many(mix(mix(own?9:lamp,o.id),o.intensity),o.matrixWorld.elements);h=value(h,o.color);if(o.groundColor)h=value(h,o.groundColor);if(o.target)h=many(h,o.target.matrixWorld.elements);if(o.distance!==undefined)h=mix(h,o.distance);if(own){if(o.intensity)spotted.push({h,far:o.distance,at:new T.Vector3().setFromMatrixPosition(o.matrixWorld)});return}lamp=h;lamps.push((o.name||o.type)+' '+o.intensity.toFixed(3))}
+  if(o.isMesh){if(o.children.length){free.push(o);return}meshes46.push(o);return}
+  if(o.isLine||o.isPoints||o.isSprite){free.push(o);return}
+  for(const c of o.children)walk(c)
+ }
+ function scan(inner){
+  rows.length=free.length=meshes46.length=spotted.length=0;looks.clear();lamp=5;lamps.length=0;inner.updateMatrixWorld();rig?.updateMatrixWorld()
+  walk(inner);if(inner!==W)for(const c of W.children)if(c.isLight||c===rig)walk(c)
+  for(const o of meshes46)rows.push(print(o))
+  if(W.environment)lamp=value(lamp,W.environment);lamp=mix(lamp,R.toneMappingExposure);if(W.fog)lamp=value(value(lamp,W.fog.color),W.fog.far)
+ }
+ function without(list,fn){const off=[];for(const o of list)if(o.visible){o.visible=false;off.push(o)}try{return fn()}finally{for(const o of off)o.visible=true}}
+ function copy(rt){
+  R.setRenderTarget(rt);const a=R.properties.get(target).__webglFramebuffer,b=R.properties.get(rt).__webglFramebuffer
+  gl.bindFramebuffer(gl.READ_FRAMEBUFFER,a);gl.blitFramebuffer(0,0,rt.width,rt.height,0,0,rt.width,rt.height,gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,b)
+ }
+ const drop=()=>{valid=false;held.clear()}
+ return {
+  stale(why){stale=why||true},
+  // back = 바깥 그림 깔기, draw = 층 안 그리기, ghost = 굽지 않을 딴 물건
+  draw(camera,inner,back,draw,ghost){
+   const rt=page(),full=()=>{stats.full++;stats.last='온장';R.setRenderTarget(rt);R.clear();R.info.reset();back();draw()}
+   if(!Still46.on||!camera.isOrthographicCamera||rt.samples||!rt.depthTexture||gl.isContextLost()){drop();stale=true;return full()}
+   const at=[rt.width,rt.height,rt.texture.id,...camera.projectionMatrix.elements,...camera.matrixWorld.elements].join()
+   if(stale||at!==view||epoch!==Still46.epoch){
+    if(epoch!==Still46.epoch){target?.dispose();target=null}
+    const k=stale===true||!stale?at!==view?'화면 움직임':'처음':stale;stats.why[k]=(stats.why[k]||0)+1
+    stale=false;view=at;epoch=Still46.epoch;calm=0;last.clear();drop();return full()
+   }
+   const t0=performance.now(),lamp0=lamp;scan(inner)
+   if(calm&&lamp!==lamp0){calm=0;drop();last.clear();const k='불빛 '+lamps.filter(x=>!lamps0.includes(x)).slice(0,3).join(',');stats.why[k]=(stats.why[k]||0)+1}
+   lamps0=lamps.slice()
+   const next=new Map();let gone=0
+   for(const [o,h] of rows){
+    next.set(o,h);const p=last.get(o)
+    if(calm&&p!==h){const q=moved.get(o);moved.set(o,{t:t0,n:q&&t0-q.t<2000?q.n+1:1});if(held.has(o)){gone++;stats.why[o.name||'(이름 없음)']=(stats.why[o.name||'(이름 없음)']||0)+1}}
+   }
+   if(valid)for(const o of held)if(!next.has(o)){gone++;break}
+   last=next;calm++;if(gone)valid=false
+   if(calm<3){stats.ms=performance.now()-t0;return full()}
+   const rest=o=>{const q=moved.get(o);return !q||t0-q.t>(q.n>4?8000:400)}
+   if(valid&&t0-bakedAt>400&&rows.some(([o,h,ok])=>ok&&!held.has(o)&&rest(o)))valid=false
+   stats.ms=performance.now()-t0;R.info.reset()
+   if(!valid){
+    held.clear();const live=[...free];if(ghost)live.push(ghost)
+    for(const [o,h,ok] of rows)if(ok&&rest(o))held.add(o);else live.push(o)
+    if(!held.size)return full()
+    if(!target||target.width!==rt.width||target.height!==rt.height){
+     target?.dispose();target=new T.WebGLRenderTarget(rt.width,rt.height,{depthTexture:new T.DepthTexture(rt.width,rt.height)});target.texture.encoding=rt.texture.encoding
+    }
+    R.setRenderTarget(target);R.clear();back();without(live,draw)
+    valid=true;bakedAt=t0;stats.bakes++;stats.still=held.size;stats.live=live.length;stats.names=live.map(o=>o.name||'('+(o.parent?.name||'')+')')
+   }
+   stats.held++;stats.last='저장';copy(rt);const sky=W.background;W.background=null/* 바탕색이 있으면 붙인 그림을 지움 */;try{without(held,draw)}finally{W.background=sky}
+  },
+  dispose(){target?.dispose();target=null;drop();last.clear();rows.length=free.length=0;looks.clear()}
+ }
+}
 // 마네킹 옷의 차례표(tools/forms_fine.cjs 가 구움): 층·계절마다 하나. 늦게 와도 그림은 같음(그때까지 온 모양)
 const Forms45=window.Forms45={bag:new Map(),wait:new Map(),
  get(k,s){return this.bag.get(k+'-'+s)},
