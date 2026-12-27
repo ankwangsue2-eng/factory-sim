@@ -8,16 +8,18 @@ const H=fs.readFileSync(A+'/../index.html','utf8');{const p=JSON.parse('{}');for
 const files=[],X=[],own=[];let nT=0
 for(const f of fs.readdirSync(A).filter(f=>/^inside-\d+F(-far)?\.bin$/.test(f)).sort()){const b=zlib.gunzipSync(fs.readFileSync(A+'/'+f)),V=b.readUInt32LE(4),F=b.readUInt32LE(8),k=b.readFloatLE(12),c=32+(V*6+3&~3),io=c+(V*3+3&~3),fl=/\d+F/.exec(f)[0],far=/far/.test(f)
  const ix=i=>V<65536?b.readUInt16LE(io+i*2):b.readUInt32LE(io+i*4);files.push({f,b,V,F,k,c,ix,fl,far,t0:nT});nT+=F}
-const P=new Float64Array(nT*9),N=new Float32Array(nT*3),D=new Float64Array(nT),AR=new Float32Array(nT),COL=new Float32Array(nT*3),FI=new Uint8Array(nT),comp=new Int32Array(nT);let nC=0
+const P=new Float64Array(nT*9),N=new Float32Array(nT*3),D=new Float64Array(nT),AR=new Float32Array(nT),LO=new Uint8Array(nT*3).fill(255),HI=new Uint8Array(nT*3),FI=new Uint8Array(nT),comp=new Int32Array(nT);let nC=0
 for(const [q,o] of files.entries()){const par=Int32Array.from({length:o.V},(_,i)=>i),find=i=>{while(par[i]!==i)i=par[i]=par[par[i]];return i}
  for(let t=0;t<o.F;t++){const T=o.t0+t,v=[0,1,2].map(j=>o.ix(t*3+j));par[find(v[1])]=find(v[0]);par[find(v[2])]=find(v[0]);FI[T]=q
-  for(let j=0;j<3;j++)for(let e=0;e<3;e++){P[T*9+j*3+e]=o.b.readInt16LE(32+v[j]*6+e*2)*o.k+(e===1?Y[o.fl]:0);COL[T*3+e]+=o.b[o.c+v[j]*3+e]/3}
+  for(let j=0;j<3;j++)for(let e=0;e<3;e++){P[T*9+j*3+e]=o.b.readInt16LE(32+v[j]*6+e*2)*o.k+(e===1?Y[o.fl]:0);const w=o.b[o.c+v[j]*3+e];LO[T*3+e]=min(LO[T*3+e],w);HI[T*3+e]=max(HI[T*3+e],w)}
   const p=P.subarray(T*9,T*9+9),a=[p[3]-p[0],p[4]-p[1],p[5]-p[2]],b=[p[6]-p[0],p[7]-p[1],p[8]-p[2]],n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],l=hypot(...n)||1;for(let e=0;e<3;e++)N[T*3+e]=n[e]/l;AR[T]=l/2;D[T]=(n[0]*p[0]+n[1]*p[1]+n[2]*p[2])/l}
  const id=new Map();o.vc=new Int32Array(o.V);for(let i=0;i<o.V;i++){const r=find(i);if(!id.has(r))id.set(r,nC++);o.vc[i]=id.get(r)}for(let t=0;t<o.F;t++)comp[o.t0+t]=o.vc[o.ix(t*3)]}
 const CA=new Float64Array(nC);for(let t=0;t<nT;t++)CA[comp[t]]+=AR[t]
 const cell=new Map(),PL=.01,ax=t=>{const x=abs(N[t*3]),y=abs(N[t*3+1]),z=abs(N[t*3+2]);return y>=x&&y>=z?1:x>=z?0:2},Q=[[1,2],[0,2],[0,1]]
 for(let t=0;t<nT;t++){if(AR[t]<2e-4)continue;const a=ax(t),[p,q]=Q[a],k=t*9,R=e=>[floor(min(P[k+e],P[k+3+e],P[k+6+e])),floor(max(P[k+e],P[k+3+e],P[k+6+e]))],[p0,p1]=R(p),[q0,q1]=R(q)
  for(let u=p0;u<=p1;u++)for(let v=q0;v<=q1;v++){const g=(D[t]-N[t*3+p]*(u+.5)-N[t*3+q]*(v+.5))/N[t*3+a],e0=floor(g/PL);for(const e of [e0,floor(g/PL+.5)===e0?e0-1:e0+1]){const key=a+'|'+u+'|'+v+'|'+e;let L=cell.get(key);if(!L)cell.set(key,L=[]);L.push(t)}}}
+// 두 세모 칠이 가장 많이 다른 만큼(구운 빛이 엇갈리면 평균은 같아도 점마다 다름)
+const flat=(i,j)=>{let m=0;for(let e=0;e<3;e++)m=max(m,HI[i*3+e]-LO[j*3+e],HI[j*3+e]-LO[i*3+e]);return m}
 const seen=new Set(),E=new Map()
 function clip(i,j,p,q){let S=[0,1,2].map(r=>[P[i*9+r*3+p],P[i*9+r*3+q]]);const B=[0,1,2].map(r=>[P[j*9+r*3+p],P[j*9+r*3+q]]),o=(B[1][0]-B[0][0])*(B[2][1]-B[0][1])-(B[1][1]-B[0][1])*(B[2][0]-B[0][0])>0?1:-1
  for(let r=0;r<3&&S.length;r++){const [ux,uy]=B[r],[vx,vy]=B[(r+1)%3],d=s=>((vx-ux)*(s[1]-uy)-(vy-uy)*(s[0]-ux))*o,O=[];S.forEach((s,g)=>{const w=S[(g+1)%S.length],a=d(s),b=d(w);if(a>=0)O.push(s);if(a>=0!==b>=0){const T=a/(a-b);O.push([s[0]+(w[0]-s[0])*T,s[1]+(w[1]-s[1])*T])}});S=O}
@@ -28,7 +30,7 @@ for(const [key,L] of cell){if(L.length<2)continue;const a=+key[0],[p,q]=Q[a],lo=
   const dot=N[i*3]*N[j*3]+N[i*3+1]*N[j*3+1]+N[i*3+2]*N[j*3+2];if(abs(dot)<.9999)continue;const id=min(i,j)*nT+max(i,j);if(seen.has(id))continue;seen.add(id)
   const c=clip(i,j,p,q);if(!c)continue;const na=abs(N[i*3+a]),ar=c[0]/na;if(ar<4e-4)continue
   const h=t=>(D[t]-N[t*3+p]*c[1]-N[t*3+q]*c[2])/N[t*3+a],g=(h(i)-h(j))*na*(N[i*3+a]>0?1:-1);if(abs(g)>.002)continue
-  const dc=max(...[0,1,2].map(e=>abs(COL[i*3+e]-COL[j*3+e])));if(abs(g)<35e-5&&dc<3)continue
+  if(abs(g)<35e-5&&flat(i,j)<6)continue
   const front=dot<0?0:g,ci=comp[i],cj=comp[j],[x,y,G]=ci<cj?[ci,cj,front]:[cj,ci,-front],ek=x*nC+y;let e=E.get(ek);if(!e)E.set(ek,e={x,y,A:0,g:9,hi:0,lo:0});if(abs(g)<35e-5)e.A+=ar;else if(dot>0){const room=floor((.64*abs(G)*1e3-.07)/STEP);if(G>0){e.hi=max(e.hi,ar);e.rx=min(e.rx??9,room)}else{e.lo=max(e.lo,ar);e.ry=min(e.ry??9,room)}}}}}
 const adj=new Map();for(const e of E.values())for(const c of [e.x,e.y]){let L=adj.get(c);if(!L)adj.set(c,L=[]);L.push(e)}
 const Lv=new Int8Array(nC).fill(-1),cost=(e,a,b)=>{let v=0;if(e.A){if(a===b)v+=e.A;else if((CA[e.x]<=CA[e.y])!==(a<b))v+=e.A*.02}if(e.hi&&a-b>e.rx)v+=e.hi*2;if(e.lo&&b-a>e.ry)v+=e.lo*2;return v}
