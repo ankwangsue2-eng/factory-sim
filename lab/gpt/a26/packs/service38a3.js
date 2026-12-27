@@ -31,6 +31,9 @@ const serviceTime=m=>m>=240&&m<300?m+1440:m
 for(const j of D.jobs){
  j.left=chain(j.u);j.right=chain(j.v)
 }
+// B1 동쪽 보행띠. 공용 원본·예약 거리·승강기 출입점은 그대로 두고
+// 두 줄의 간격 0.644m를 지키며 중간 보행점과 각 연결선을 벽 쪽으로 5cm 옮긴다.
+const eastX43=p=>p[0]===336.8&&p[1]>-40.3&&p[1]<=-3.1?336.75:p[0]
 function at(ch,s,rev,request){
  s=min(ch.d,max(0,s))
  const part=ch.paths.find(t=>t.s+t.r.d>=s)||ch.paths.at(-1),r=part.r
@@ -46,7 +49,8 @@ function at(ch,s,rev,request){
  let i=0
  while(i<r.p.length-2&&r.axis[i+1]<d)i++
  const p=r.p[i],q=r.p[i+1]||p,k=r.f||p[2],u=(d-r.axis[i])/((r.axis[i+1]-r.axis[i])||1)
- return {k,x:mix(p[0],q[0],u),z:mix(p[1],q[1],u),yaw:atan2(q[0]-p[0],q[1]-p[1])+(rev?Math.PI:0),
+ const x0=r.f==='B1'?eastX43(p):p[0],x1=r.f==='B1'?eastX43(q):q[0]
+ return {k,x:mix(x0,x1,u),z:mix(p[1],q[1],u),yaw:atan2(x1-x0,q[1]-p[1])+(rev?Math.PI:0),
   lift:r.f?0:mix(p[3],H[q[2]]+q[3]-H[k],u),walk:!hold,act:hold?'card':r.f?'staffWalk':'stair'}
 }
 // B1 has two long shared staff corridors. Timings use the same business
@@ -498,7 +502,7 @@ function shift42(q,s,l){
  while(s>A[i+1])i++
  const dx=.322*(v[i+1]-v[i])/(A[i+1]-A[i])
  q.x+=v[i]*.322+dx*(s-A[i])
- if(dx)q.yaw=atan2(dx,1)+(rev?0:Math.PI)
+ if(dx)q.yaw=atan2(dx+(l.west?0:Math.tan(q.yaw)),1)+(rev?0:Math.PI)
  return q
 }
 function schedule42(j,m,request){

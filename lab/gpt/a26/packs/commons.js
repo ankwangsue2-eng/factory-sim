@@ -130,6 +130,9 @@ const COURT26=(()=>{
     let [x,y,n]=B.at(r.s,d)
     // 뒤이어 도는 '긴 의자 16 cm 옮기기'(unit 쪽)와 두 번 더해지지 않게
     if(q.kind==='cbench'&&!u.bench26&&y>12){d-=.16;[x,y,n]=B.at(r.s,d)}
+    // 곡선 보정 후 남동 모서리에서 긴 의자 614 끝을 침범한 수거함과 옆 화분을 함께 내린다.
+    if(f===4&&q.gid==='g615'&&Math.abs(x-54.81)<.002&&Math.abs(y-8.92)<.002){x=54.84;y=8.46}
+    if(f===4&&q.gid==='g618'&&Math.abs(x-54.82)<.002&&Math.abs(y-8.15)<.002){x=54.87;y=7.70}
     q.a=atan2(n[0],-n[1]);q.x=x;q.y=y
     const c=cos(q.a),s=sin(q.a),w=q.w/2,g=min(q.w,q.d)/2
     if(q.kind==='cbench'){const N=8,arc=e=>Array.from({length:N+1},(_,i)=>B.at(r.s+(2*i/N-1)*w,d+e).slice(0,2));q.poly=[...arc(g),...arc(-g).reverse()]}
@@ -9948,7 +9951,13 @@ function section12(C,level){
   // Host cabinets inside structural segments, flush with the finished wall.
   for(const [X,Z,a,L,d,k,id]of vip17?[]:edges.slice().sort((p,q)=>q[3]-p[3])){
    if(d<.13||L<1.08||!['vest','stair','staff','store','shaft','service','kitchen','gal','office','culture'].includes(k))continue
-   const x=X-260,y=18-Z
+   let x=X-260,y=18-Z
+   const fixed43=window.Shops26?.way41f?.cabinet43?.(f,x,y)
+   if(fixed43){
+    // 이미 그린 매립함 자리도 인접 자동 배치의 거리 검사에는 남긴다.
+    if(!fixed43[2]){safety.push([x,y,a,1,id]);continue}
+    x=fixed43[2];y=fixed43[3]
+   }
    if(!clearDoor(x,y,.85)||safety.some(t=>hypot(t[0]-x,t[1]-y)<8))continue
    const clear=s=>{
     for(const u of [-.39,0,.39])for(const v of [.21,.63,1.14]){
@@ -9958,6 +9967,16 @@ function section12(C,level){
    }
    const dir=clear(1)?1:clear(-1)?-1:0
    if(!dir)continue
+   // 13층 강좌실 남벽은 전용 도면 383·390이 맡는다. 같은 면의 자동함만 제외.
+   if(f===13&&cos(a)*dir<-.99&&data.unit13?.signals?.some(([i,q])=>
+    (i===383||i===390)&&abs(y-q.box[3])<.01&&abs(x-(q.box[0]+q.box[2])/2)<.82)){
+    safety.push([x,y,a,dir,id]);continue
+   }
+   // 동쪽 창고의 같은 벽면에 매장 도면의 소화전이 이미 있다. 자동함만 생략하고 이웃 간격은 보존.
+   if((f===6||f===8||f===9)&&abs(x-65.5)<.001&&abs(y-61.1105)<.001&&
+      data['unit'+f].wallFire?.some(([i,q])=>i===({6:3,8:446,9:375})[f]&&q.kind==='fire')){
+    safety.push([x,y,a,dir,id]);continue
+   }
    const hydr=f===13||L>1.55,done=markWall18(x,y,a),W=hydr?.74:.4
    const face=(z,width,depth,H,c,u=0,v=.004)=>box(...at(x,y,a,u,dir*(d*.5+v)),z,width,depth,H,c,a)
    if(window.Sign26)window.Sign26.fire(f+'F',x,y,a+dir*PI/2,hydr?'box':'ext',W,d*.5);else{
