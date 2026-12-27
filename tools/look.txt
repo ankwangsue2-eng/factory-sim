@@ -1,3 +1,1 @@
-python3 tools/ray_cell.py '{"9F":[[7,355,640],[7,565,650]],"11F":[[7,355,810],[7,565,815]],"8F":[[7,450,760]],"5F":[[7,565,390]],"7F":[[2,50,125],[2,480,70]]}'
-python3 tools/cells_look.py out 7 4F 5F 6F 7F
-SHOT=0 python3 tools/court_dump.py out 1F
+python3 tools/cells_look.py out 7 5F 6F 7F 9F
