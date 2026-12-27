@@ -6955,7 +6955,7 @@ function createParty29(f,count,make,seed,kids=false){
  function surface(x,y,r){return !hush(x,y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,r)}
  function safe(a,x,y,dx,dy){
    // 이미 좁은 틈·문턱에 들어선 사람은 거기서 걸어 나올 수 있음
-   if(!surface(x,y,.264)&&!(hush(a.x,a.y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,.264)&&(!n.privy[n.ids[n.grid(x,y)]]||n.privyAt(a.x,a.y)))||!free(x-.5*dx,y-.5*dy,.259))return false
+   if(!surface(x,y,.264)&&!(hush(a.x,a.y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,.264)&&(!n.privy[n.ids[n.grid(x,y)]]&&!n.privyAt(x,y)||n.privyAt(a.x,a.y)))||!free(x-.5*dx,y-.5*dy,.259))return false
    const h=bin(x,y)
    for(let bits=n.busy31[h];bits;bits&=bits-1){
      const row=bins[h+n.offs31[31-Math.clz32(bits&-bits)]]
@@ -7002,7 +7002,11 @@ function createParty29(f,count,make,seed,kids=false){
    const d=sq(a.x-w.q[0],a.y-w.q[1])
    if(frame>w.until||a.blocked>5||d<.09||!w.long&&d<1.7&&line(a.x,a.y,x,y,.29)&&!near((a.x+x)/2,(a.y+y)/2,a,.5)){a.way29=null;return false}
    a.goal=w.q;a.speed=v
-   if(f.route.move(a))a.way29=null
+   // 길찾기 걸음은 좁은 데 서 있으면 몸을 틀어 더 좁은 데도 디딤 → 비스듬한 두 벽 사이 25 cm 틈으로 한 걸음씩 파고들어 굳었음(7층 북쪽 79초). 일행은 온몸이 서는 데서 못 서는 데로는 안 디딤
+   const ox=a.x,oy=a.y,room=free(ox,oy,.255)
+   const done=f.route.move(a)
+   if(room&&!free(a.x,a.y,.255)){a.x=ox;a.y=oy;insert(a);a.way29=null;return false}
+   if(done)a.way29=null
    return true
  }
  function drift(a,x,y,v,tol){
