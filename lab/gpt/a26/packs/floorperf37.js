@@ -296,7 +296,7 @@ function attach(T,R,B,key,wake){
  if(!B||!R||!/^(B1|(?:[1-9]|1[0-7])F)$/.test(key))return
  if(state?.B===B)return
  detach()
- const pool=new Map(),vp=new T.Vector4(),gl=R.getContext(),sp=gl.getParameter(gl.SUBPIXEL_BITS),ms=gl.getContextAttributes()?.antialias!==false
+ const pool=new Map(),vp=new T.Vector4(),gl=R.getContext(),sp=(gl.sub41??=gl.getParameter(gl.SUBPIXEL_BITS)),ms=gl.getContextAttributes()?.antialias!==false
  if(!(sp>0)||R.capabilities?.logarithmicDepthBuffer)return
  let lastWoken=null,worker,stopped=false,serial=0,issue,timer,drain,changed=false,limit=0,bytes=0,frame
  const stat={get pending(){return !!(timer||issue)},key,frames:0,ready:0,stale:0,prepared:0,error:'',last:null,peakMs:0}

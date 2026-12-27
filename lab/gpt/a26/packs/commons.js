@@ -16594,18 +16594,25 @@ function environmentCache12(W,C,rig){
    return sum[(v+1)*(w+1)+b+1]-sum[u*(w+1)+b+1]-sum[(v+1)*(w+1)+a]+sum[u*(w+1)+a]===(b-a+1)*(v-u+1)
   }
  }
- // 쇼윈도 마네킹 한 덩어리에서 보이는 것의 처음~끝만 그림. 돌려주는 함수로 되돌림
+ // 쇼윈도 마네킹 한 덩어리에서 보이는 것만 그림(이어진 것끼리 묶어서). 돌려주는 함수로 되돌림
  const ball41=new T.Sphere()
  function dollCut41(fr,hide){
   if(globalThis.ANS_HIDE41===false)return null
   if(!dolls41?.parent)dolls41=W.getObjectByName('옷장 35 · street')
   const m=dolls41,P=m?.userData.parts35;if(!P||!m.visible)return null
-  const g=m.geometry;let at=0,lo=-1,hi=0;m.updateWorldMatrix(true,false)
-  for(const {n,ball} of P){ball41.copy(ball).applyMatrix4(m.matrixWorld);const c=ball41.center;if(fr.intersectsSphere(ball41)&&!hide?.(c.x,c.y,c.z,ball41.radius)){if(lo<0)lo=at;hi=at+n}at+=n}
-  if(at!==g.index.count||g.drawRange.start!==0||g.drawRange.count!==Infinity)return null
-  if(lo<0){m.visible=false;return ()=>{m.visible=true}}
-  if(hi-lo===at)return null
-  g.setDrawRange(lo,hi-lo);return ()=>g.setDrawRange(0,Infinity)
+  const g=m.geometry,runs=[];let at=0;m.updateWorldMatrix(true,false)
+  if(Array.isArray(m.material)||g.groups.length||g.drawRange.start!==0||g.drawRange.count!==Infinity)return null
+  for(const {n,ball} of P){
+   ball41.copy(ball).applyMatrix4(m.matrixWorld);const c=ball41.center,last=runs[runs.length-1]
+   if(fr.intersectsSphere(ball41)&&!hide?.(c.x,c.y,c.z,ball41.radius)){if(last&&last[0]+last[1]===at)last[1]+=n;else runs.push([at,n])}
+   at+=n
+  }
+  if(at!==g.index.count)return null
+  if(!runs.length){m.visible=false;return ()=>{m.visible=true}}
+  if(runs[0][1]===at)return null
+  if(runs.length===1||C.deck25){const e=runs[runs.length-1];g.setDrawRange(runs[0][0],e[0]+e[1]-runs[0][0]);return ()=>g.setDrawRange(0,Infinity)}
+  const one=m.material;for(const [a,n] of runs)g.addGroup(a,n,0);m.material=[one]
+  return ()=>{g.clearGroups();m.material=one}
  }
  let cell=null,backdrop=new T.Scene(),saved=[],previous=null
  const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texelFetch(zz,ivec2(gl_FragCoord.xy),0).x;}')
