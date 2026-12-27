@@ -1,2 +1,6 @@
-python3 tools/sit_photo.py out 17F,13F,14F 6 60; python3 tools/body_check.py out 17F,13F .3 30
-python3 tools/body_check.py out 14F .3 30; python3 tools/body_check.py out 7F .3 30
+FIX=1 python3 tools/near_look.py out 16 B2 B1 1F 2F
+FIX=1 python3 tools/near_look.py out 16 3F 4F 5F
+FIX=1 python3 tools/near_look.py out 16 6F 7F 8F
+FIX=1 python3 tools/near_look.py out 16 9F 10F 11F
+FIX=1 python3 tools/near_look.py out 16 12F 13F 14F
+FIX=1 python3 tools/near_look.py out 16 15F 16F 17F
