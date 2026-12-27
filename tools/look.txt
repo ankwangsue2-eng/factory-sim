@@ -1,3 +1,2 @@
-python3 tools/white_look.py 1F 6 900
-MIN=868 python3 tools/white_look.py 1F 6 900
-MIN=640 python3 tools/white_look.py 1F 6 900
+WALL=120 python3 tools/big_prop_check.py 1F 20
+WALL=1000 python3 tools/big_prop_check.py 1F 1500
