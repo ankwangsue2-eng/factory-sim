@@ -70,7 +70,11 @@ function sheet36(st){
  if(!mat.vertexShader.includes('int group36='))throw Error('Road36: road block')
  mat.uniforms.atlas36={value:null};mat.uniforms.run36={value:96}
  mat.needsUpdate=true
- for(const q of [st.still,st.live]){
+ for(const q of [st.still,st.live])sheetLayer(st,q)
+}
+function sheetLayer(st,q){
+ const mat=st.mat
+ {
   q.m.geometry.dispose();q.m.geometry=new T.BufferGeometry()
   q.m.geometry.boundingSphere=new T.Sphere(new T.Vector3(),1)
   q.m.onBeforeRender=function(){
@@ -99,14 +103,14 @@ function flush(q,N){
  q.tri=q.n*N
 }
 function pass(ctx,q,p,fr,on,live){
- const stat=detailStats(),one=ctx.one,buf=ctx.st.stream.rec,N=step(p,on)
+ const stat=detailStats(),one=ctx.one,buf=ctx.st.stream.rec,px=cssPx(ctx,p),N=step(p,on,!!one.pick?.(0,px))
  q.n=q.k=0
  const items=live?[...ctx.st.cars.values()].filter(c=>c.live):parked(ctx,fr,on,stat)
  for(const c of items){
   if(!c.show||!inFrustum(c,fr,3.3)){stat.off++;continue}
   if(on&&covered(ctx,c.x,c.y+1.08,c.z,3.3)){stat.blocked++;continue}
   const o=20*c.slot
-  const ref=one.near[c.type]
+  const ref=fineRef(one,c.type,buf,o,px)||one.near[c.type]
   issue(ctx,q,p,on,N,c.slot,buf,ref,c.type,null,stat)
   q.idx.setX(q.k++,c.slot)
  }
@@ -120,16 +124,25 @@ function inFrustum(c,fr,r){
 }
 function moving(st,items,bones,work,fr){
  const c=st.road36,on=enabled(),{R}=c.io,q=st.live
- const p=projection(c,R.domElement.width,R.domElement.height,c.aa),N=step(p,on)
+ const p=projection(c,R.domElement.width,R.domElement.height,c.aa),px=cssPx(c,p),N=step(p,on,!!c.one.pick?.(0,px)),buf=st.stream.rec
  const stat=c.stat.drive=detailStats()
  q.n=0
  c.work=work
  for(let i=0;i<items.length;i++){
   const item=items[i],car=item.c
   if(on&&covered(c,car.x,car.y+1.4,car.z,item.w?car.length*.6+1:3.35)){stat.blocked++;continue}
-  issue(c,q,p,on,N,452+i,st.stream.rec,item.lod,item.w?25:item.v.i,item.w?bones:null,stat)
+  issue(c,q,p,on,N,452+i,buf,!item.w&&fineRef(c.one,item.v.i,buf,20*(452+i),px)||item.lod,item.w?25:item.v.i,item.w?bones:null,stat)
  }
  flush(q,N);stat.out=q.tri
+}
+// 타고 내리는 차(yard39): 같은 재료·같은 고르기. 닫힌 차는 줄인 벌, 문 열린 차는 온 모양에서 화소에 안 걸리는 조각만 뺌
+function service(st,q,cars){
+ const c=st.road36;if(!c?.io)return false
+ const on=enabled(),R=c.io.R,p=projection(c,R.domElement.width,R.domElement.height,c.aa),px=cssPx(c,p),N=step(p,on,!!c.one.pick?.(0,px)),buf=st.stream.rec,stat=detailStats()
+ if(!q.ready36){q.m.material=st.mat;sheetLayer(st,q);q.ready36=true}
+ q.n=q.k=0
+ for(const v of cars){issue(c,q,p,on,N,v.slot,buf,fineRef(c.one,v.type,buf,20*v.slot,px)||c.one.near[v.type],v.type,null,stat);q.idx.setX(q.k++,v.slot)}
+ flush(q,N);return true
 }
 function parked(c,fr,on,stat){
  if(!c.park||globalThis.ANS_FIX41!==false&&c.park.revision!==c.st.revision38){
@@ -180,7 +193,12 @@ function touch36(data,i,A,B,C,U,V,W,O,P,e){
 // Each entry is a run in the exact 32-triangle texture.  bit.x also carries
 // the sub-run via an exact binary fraction. No resampling or re-triangulation.
 const SUB=4
-function step(p,on){return on&&p.single?SUB:32}
+// 줄인 벌(fine45)을 쓰는 거리에서는 세모 하나씩 보냄(N=1): 넷 묶음 가운데 화소에 안 걸리는 세모까지 뺌
+function step(p,on,one){return on&&p.single?one?1:SUB:32}
+// 1 m 가 화면 몇 점(CSS)인지
+const cssPx=(c,p)=>p.u*(c.io.R.domElement.clientWidth||innerWidth)/p.w
+// 문·트렁크가 닫힌 차만. rec 칸: 12~15 문, 16 트렁크, 19 내린 창
+function fineRef(one,type,buf,o,px){return one.pick&&!buf[o+12]&&!buf[o+13]&&!buf[o+14]&&!buf[o+15]&&!buf[o+16]&&!buf[o+19]?one.pick(type,px):null}
 function intervals(tex,work){
  const raw=tex.image.data,span=SUB*6,per=192/SUB
  const out=new Float32Array(ceil(raw.length/192)*per)
@@ -208,7 +226,7 @@ function issue(c,q,p,on,N,id,buf,ref,type,bones,stats){
  const start=20*id,work=type===25,origin=buf[start],up=buf[start+1],depth=buf[start+2],yaw=buf[start+3],pitch=buf[start+4]
  const closed=!work&&!buf[start+16]&&!buf[start+12]&&!buf[start+13]&&!buf[start+14]&&!buf[start+15]
  let a=ref
- if(on&&closed){
+ if(on&&closed&&!ref.lv){
   const car=c.temp||(c.temp={doors:[0,0,0,0],trunk:0})
   car.type=type;car.yaw=yaw;car.pitch=pitch
   a=c.one.view(car,p.guide,p.h/p.u)||ref
@@ -231,7 +249,7 @@ function issue(c,q,p,on,N,id,buf,ref,type,bones,stats){
  let z=q.n*4
  if(N===32){
   for(let i=0;i<a.length;i+=2){
-   w[z++]=a[i];w[z++]=id;w[z++]=a[i+1];w[z++]=work?4:0
+   w[z++]=a[i];w[z++]=id;w[z++]=a[i+1];w[z++]=work?4:ref.lv||0
   }
   q.n=z/4;return
  }
@@ -239,7 +257,7 @@ function issue(c,q,p,on,N,id,buf,ref,type,bones,stats){
  const A=p.x*C-p.z*S,B=p.x*S+p.z*C,D0=p.y*U+B*V,E=B*U-p.y*V,F=p.a*C-p.d*S,H=p.a*S+p.d*C,I=p.b*U+H*V,J=H*U-p.b*V
  const X=origin*p.x+up*p.y+depth*p.z+p.o,Y=origin*p.a+up*p.b+depth*p.d+p.q
  const t=work?(c.workB??=intervals(c.work.sheet,true)):(c.passB??=intervals(c.one.tex,false))
- const n=32/N,eps=p.pad,Xhi=p.w-1+eps,Yhi=p.h-1+eps
+ const n=32/SUB,lv=work?4:ref.lv||0,eps=p.pad,Xhi=p.w-1+eps,Yhi=p.h-1+eps
  const raw=(work?c.work.sheet:c.one.tex).image.data
  const mx=(work?4:2.5)/4095,my=(work?5:2.05)/4095,mz=(work?12:5.5)/8191
  let ax36,ay36,az36,dx36,dy36,dz36,px36,py36
@@ -285,14 +303,18 @@ function issue(c,q,p,on,N,id,buf,ref,type,bones,stats){
     if(yy-wy>Yhi||yy+wy< -eps||ceil(yy-wy-eps)>yy+wy+eps)continue
    }
    if(!bypass&&(uncertain||p.u>2.5)){
-    const first=tile*192+h*N*6
+    const first=tile*192+h*SUB*6
     let hit=false
-    for(let at=first;at<first+N*6;at+=6){
+    if(N===1){
+     for(let at=first,k=0;k<SUB;at+=6,k++)if(touch36(raw,at,ax36,ay36,az36,dx36,dy36,dz36,px36,py36,eps)){w[z++]=tile+(h*SUB+k)/32;w[z++]=id;w[z++]=part;w[z++]=lv}
+     continue
+    }
+    for(let at=first;at<first+SUB*6;at+=6){
      if(touch36(raw,at,ax36,ay36,az36,dx36,dy36,dz36,px36,py36,eps)){hit=true;break}
     }
     if(!hit)continue
    }
-   w[z++]=tile+h/n;w[z++]=id;w[z++]=part;w[z++]=work?4:0
+   for(let k=0;k<SUB;k+=N){w[z++]=tile+(h*SUB+k)/32;w[z++]=id;w[z++]=part;w[z++]=lv}
   }
  }
  stats.empty+=a.length*16-(z/4-q.n)*N;q.n=z/4
@@ -701,5 +723,5 @@ Object.defineProperty(G,'ANS_ROADPERF36',{configurable:true,get:()=>flag,set:v=>
  const change=flag;flag=v!==false&&v!==0
  if(change!==flag)active?.io?.dirty()
 }})
-G.RoadPerf36={attach,connect,moving,pedestrians,personHidden,get stats(){return active?.stat}}
+G.RoadPerf36={attach,connect,moving,service,pedestrians,personHidden,get stats(){return active?.stat}}
 })(globalThis)
