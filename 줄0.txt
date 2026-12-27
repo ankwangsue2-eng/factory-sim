@@ -1,0 +1,51 @@
+12F {"층높이": 52.45, "물체": 35, "장면": 1, "esc24": null}
+   에스컬서 가운데 277 -20.5
+        slice > AN’S 12F · 상업층 바닥·빛 지도 -0.94
+   에스컬서 남 277 -15
+   에스컬동 가운데 323 -20.5
+        slice > AN’S 12F · 상업층 바닥·빛 지도 -0.94
+   에스컬동 남 323 -15
+   통공간 272.5 -36.8
+         > R11 solid -5.13
+   통공간 327.5 -36.8
+         > R11 solid -3.03
+         > R11 solid -5.13
+11F {"층높이": 48.25, "물체": 53, "장면": 1, "esc24": null}
+   에스컬서 가운데 277 -20.5
+        EV · ESC 11F > ESC · well lining and reversible guides -5.17
+        EV · ESC 11F > EV · car and shaft / ESC · crossed flights -5.21
+   에스컬서 남 277 -15
+        EV · ESC 11F > ESC · well lining and reversible guides -5.17
+        EV · ESC 11F > EV · car and shaft / ESC · crossed flights -5.21
+   에스컬동 가운데 323 -20.5
+        EV · ESC 11F > ESC · well lining and reversible guides -5.17
+        EV · ESC 11F > EV · car and shaft / ESC · crossed flights -5.21
+   에스컬동 남 323 -15
+        EV · ESC 11F > ESC · well lining and reversible guides -5.17
+        EV · ESC 11F > EV · car and shaft / ESC · crossed flights -5.21
+10F {"층높이": 44.050000000000004, "물체": 81, "장면": 1, "esc24": null}
+   에스컬서 가운데 277 -20.5
+        EV · ESC 10F > ESC · well lining and reversible guides -5.17
+        EV · ESC 10F > EV · car and shaft / ESC · crossed flights -5.21
+   에스컬서 남 277 -15
+        EV · ESC 10F > ESC · well lining and reversible guides -5.17
+        EV · ESC 10F > EV · car and shaft / ESC · crossed flights -5.21
+   에스컬동 가운데 323 -20.5
+        EV · ESC 10F > ESC · well lining and reversible guides -5.17
+        EV · ESC 10F > EV · car and shaft / ESC · crossed flights -5.21
+   에스컬동 남 323 -15
+        EV · ESC 10F > ESC · well lining and reversible guides -5.17
+        EV · ESC 10F > EV · car and shaft / ESC · crossed flights -5.21
+9F {"층높이": 39.85, "물체": 88, "장면": 1, "esc24": null}
+   에스컬서 가운데 277 -20.5
+        EV · ESC 9F > ESC · well lining and reversible guides -5.17
+        EV · ESC 9F > EV · car and shaft / ESC · crossed flights -5.21
+   에스컬서 남 277 -15
+        EV · ESC 9F > ESC · well lining and reversible guides -5.17
+        EV · ESC 9F > EV · car and shaft / ESC · crossed flights -5.21
+   에스컬동 가운데 323 -20.5
+        EV · ESC 9F > ESC · well lining and reversible guides -5.17
+        EV · ESC 9F > EV · car and shaft / ESC · crossed flights -5.21
+   에스컬동 남 323 -15
+        EV · ESC 9F > ESC · well lining and reversible guides -5.17
+        EV · ESC 9F > EV · car and shaft / ESC · crossed flights -5.21
