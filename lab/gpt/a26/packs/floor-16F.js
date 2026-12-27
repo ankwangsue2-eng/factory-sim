@@ -3,7 +3,6 @@ window.sectionFloors12[15]={"h":68.3,"rise":4.2,"name":"전망 레스토랑","pl
 'use strict'
 // Surveyed in plan metres. Preserve the original slab and every window
 // beyond the stone returns. Clockwise perimeter, room to the right.
-window.Shops26?.way41f?.store16(D)
 const deck29=window.sectionFloors12[15],bays29=deck29.bays29=[]
 window.fitLine26?.floor(deck29) // 바깥·중정 곡선 점을 밖과 같게(12/25 안팎 맞춤)
 const open29=window.COURT26_OPEN?.spans(16)[0],end29=open29?[open29[0],open29.at(-1)].sort((a,b)=>a[0]-b[0]):[[20.82,58.90],[59.35,58.65]]
@@ -511,15 +510,6 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
    const panel=clearDoor?M.glass:B?velvet:west?oak:id==='K1-OUT'?iron:'#DDDAD1'
    stats.doors.push(id)
    if(!lo){
-    // 유도등이 문 위 유리 안에 묻히거나 뜨지 않게 뒷면을 49 mm 유리에 맞춘다.
-    // 피난 방향과 실측 기준점은 유지한다. 층을 다시 열어도 같은 거리로 계산한다.
-    const lamp43=clearDoor&&window.Sign26?.SIGNS?.['16F']?.find(q=>
-     q[0]==='D'&&hypot(q[1]-cx,q[2]-cy)<.10)
-    if(lamp43){
-     const n=Math.round(lamp43[4]/(PI/2))*(PI/2)
-     lamp43[4]=n
-     lamp43[7]=lamp43[8]+.049/2+(cx-lamp43[1])*cos(n)+(cy-lamp43[2])*sin(n)
-    }
     b(0,0,height+.055,L,.049,Z-height-.055,clearDoor?M.glass:B?velvet:west?sand:zone==='K1'?charcoal:'#E9E4DB',clearDoor?9:4)
     b(0,0,height,L+.042,.081,.055,brass,2)
    }
@@ -678,16 +668,11 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  }
 
 
- const diningLines42=['등심 스테이크 코스  65,000','도미 구이  38,000','버섯 크림 파스타  27,000','계절 샐러드  18,000']
- const cafeLines42=['아메리카노  6,000','카페 라떼  6,500','레몬 에이드  7,500','아이스 라떼  7,000']
  function pos(x,y,z,s=1,a=0){
   b(x,y,z,.204*s,.15*s,.021,ink,0,a);b(x,y,z,.052*s,.055*s,.177*s,metal,7,a)
   b(x,y,z+.133*s,.297*s,.034,.203*s,ink,0,a,.217)
   b(x+.021*sin(a),y-.021*cos(a),z+.144*s,.261*s,.005,.175*s,'#406060',5,a,.217)
   b(x+.025*sin(a),y-.025*cos(a),z+.192*s,.215*s,.006,.014,'#F0DFA9',5,a,.217)
-  // 기울어진 화면의 금색 띠 끝은 화면 중심면에서 최대 13.91 mm 앞이다.
-  if(zone==='R'||zone==='C')globalThis.Menu42?.push({root,lines:zone==='R'?diningLines42:cafeLines42,
-   xyz:at(x+.021*sin(a),y-.021*cos(a),z+.2315*s),yaw:ang+a,pitch:.217,gap:.022,w:.261*s,h:.175*s})
  }
  function barTop(w,d,z,c=smoke,surface=black){
   if(zone!=='C')b(0,.016,.017,w-.058,d-.084,.115,brass,2)
@@ -733,11 +718,6 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  }
  function counter(o){
   let i=o.index,[x,y]=o.center,[w,d,z]=o.size
-  if(i===84&&globalThis.SeasonStore40){
-   const prints=globalThis.SeasonStore40.sheet(root)
-   prints.card(3,x,h+.505,-y+d*.5+.017,Math.min(1,w*.82),0)
-   prints.serve(x+w*.5-.14,h+1.05,-y+.008)
-  }
   if(i===44){
    // Continuous L-edge. The bin is concealed in the corner and does not extend to the service aisle.
    frame(x,y)
@@ -772,15 +752,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   }else if(zone==='C'){
    if(i===82){frame(20.15,61.45);b(0,.006,.017,3.495,.443,.115,'#927345',2);pastryCase();return}
    barTop(w,d,1.05,oak,'#F5EEE4')
-   if(i===84){
-    pos(0,-.029,1.05,1,PI);plate25('주 문',0,-.208,.745,.219,.073)
-    if(globalThis.Dining40){
-     for(let j=0;j<2;j++)plaque(cafeLines42.slice(2*j,2*j+2).join('    ·    '),0,-d/2-.004,.53-.1*j,.63,.067,'#FFE8B2',ink)
-     // 기존 글씨(+4 mm)와 계절 띠(+17 mm) 사이 양쪽에 6.5 mm씩 남긴다.
-     globalThis.Menu42?.push({root,lines:cafeLines42,xyz:at(0,-d/2-.004,.48),yaw:ang,w:.63,h:.167,gap:.0065,
-      strip:globalThis.SeasonStore40?Math.min(1,w*.82):0})
-    }
-   }
+   if(i===84){pos(0,-.029,1.05,1,PI);plate25('주 문',0,-.208,.745,.219,.073)}
    if(i===85)coffeeKit()
   }else if(o.station26){
     // 12/24 눈검사: 서비스 스테이션. 안내대 몸통(barTop)·단말(pos)·물잔·주전자(vessel)·접시 더미를 다시 씀. 손님 쪽(서)이 앞판, 직원은 주방 통로(동) 쪽에 섬.
@@ -791,19 +763,13 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   }else{
    let s=zone==='R'
    frame(x,y,s?PI/2:0);barTop(s?d:w,s?w:d,1.1,s?walnut:smoke,s?sand:black)
-   if(globalThis.Dining40&&(s||zone==='B')){
-    const lines=s?diningLines42:['레몬 칵테일  16,000','무알코올 모히토  12,000','감자튀김  9,000','새우튀김  15,000']
-    for(let j=0;j<4;j++)plaque(lines[j],0,-(s?w:d)/2-.008,.493-.083*j,Math.min(.55,(s?d:w)-.05),.064,'#FAE4AD',ink)
-    if(s)globalThis.Menu42?.push({root,lines,xyz:at(0,-w/2-.008,.493-.083*1.5),yaw:ang,w:Math.min(.55,d-.05),h:.313})
-   }
-   globalThis.SeasonStore40?.sheet(root).card(s?7:3,x+(s?w*.5+.023:0),h+(globalThis.Dining40 ? .848 : .383),-y+(s?0:d*.5+.023),min(.78,(s?d:w)*.77),s?PI/2:0)
    pos(0,.054,1.1,.94,PI);plaque('안내 · 계산',0,-(s?w:d)/2-.006,s?.777:.62,.408,.136) // 바: 위 'TEA / DESSERT' 판과 안 겹치게 아래로
   }
  }
  function equip(o){
   if(globalThis.supply33?.kitchens33?.['16F']&&[75,90,315].includes(o.index))return;
   const [x,y]=o.center,[w,d,H]=o.size,i=o.index,k=o.kind,label=o.label
-  const rot=o.way41rot??(zone==='K1'?-PI/2:zone==='SE'&&x<71.6?PI/2:zone==='SW'&&x>8.35?-PI/2:zone[0]==='S'&&(k==='shelf'||i===147)?0:zone[0]==='S'?PI:i===79?-PI/2:0)
+  const rot=zone==='K1'?-PI/2:zone==='SE'&&x<71.6?PI/2:zone==='SW'&&x>8.35?-PI/2:zone[0]==='S'&&(k==='shelf'||i===147)?0:zone[0]==='S'?PI:i===79?-PI/2:0
   const W=abs(sin(rot))>.5?d:w,Dp=W===d?w:d
   frame(x,y,rot)
   if([89,90,92,167,336,337,78].includes(i)){cafeFit(o);return}
@@ -971,8 +937,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   }
  }
  function signage25(){
-  const desk=F.find(o=>o.index===8)
-  frame(desk.center[0],desk.box[1]+.006)
+  frame(57.2,62.756)
   for(let s of ['TEA   /   DESSERT','COCKTAILS','CLOSED']){
    const m=plaque(s,0,-.023,.842,.71,.113,edge,velvet)
    m.userData.live11=true;barSigns.push(m)
@@ -1093,20 +1058,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
     }
     cyl(X,Y,Z+(j===1?.096:.077),.022,.021,k%2?'#9D3536':'#67351C',0,7,.012)
     b(X,-.18,Z+.013,.094,.008,.038,foam,0,0,.36)
-    if(globalThis.Dining40){
-     const top=Z+(j===1?.096:.077)
-     if(j===1){
-      for(let l=0;l<2;l++)b(X,Y,Z+.022+.043*l,.114,.092,.004,l?'#F9D9A8':'#5C291B')
-     }else{
-      cyl(X,Y,Z+.032,.065,.004,'#F6D99F',0,12,.066)
-      cyl(X,Y,Z+.073,.050,.004,'#623723',0,12)
-     }
-     for(let q=0;q<6;q++){
-      const a=q*PI/3,u=X+.034*cos(a),v=Y+.032*sin(a)
-      cyl(u,v,top,.009,.013,q%2?'#FFFAE9':k%2?'#AD2538':'#572818',0,7,.005)
-     }
-     plaque(['딸기 8,500','쇼콜라 8,000','밤 8,500','체리 8,000'][(j+k)%4],X,-.194,Z+.031,.088,.019,'#3F251C',foam)
-    }else b(X,-.185,Z+.026,.058,.006,.007,coffee)
+    b(X,-.185,Z+.026,.058,.006,.007,coffee)
    }
   }
   part=p
@@ -1446,27 +1398,6 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
   }
  }
  function plateFood(x,y,z,i){
-  if(globalThis.Dining40){
-   // Hot pass. No dish is placed over the return shelf at the south end.
-   const fish=i%3===2
-   cyl(x-.018,y,z,.078,.002,fish?'#DBA851':'#79412A',0,20,.074)
-   for(let j=-2;j<=2;j++){
-    const X=x-.022+j*.021,D=.082-.008*Math.abs(j)
-    b(X,y,z+.002,.020,D,.018,fish?'#F0CAA2':'#B44F40',0,.13)
-    b(X,y,z+.02,.019,D-.002,.006,fish?'#C37F3E':'#773821',0,.13)
-    for(let a=-1;a<=1;a++)b(X,y+a*.016,z+.026,.016,.002,.001,fish?'#FFDA86':'#492317',0,-.43)
-   }
-   for(let a=-1;a<=1;a++){
-    b(x+.054+a*.007,y,z+.003,.006,.092,.006,a?'#759038':'#55742D',0,.22)
-    cyl(x+.046+a*.007,y+.043,z+.007,.005,.015,'#809444',0,6,.002)
-   }
-   for(let a of [-1,1]){
-    cyl(x+.074,y+a*.027,z+.002,.013,.012,'#B52D18',0,9,.016)
-    cyl(x+.074,y+a*.027,z+.014,.016,.014,'#DF4F24',0,9,.005)
-    cyl(x+.074,y+a*.027,z+.028,.006,.002,'#649239',0,7,.004)
-   }
-   return
-  }
    cyl(x-.027,y,z,.055,.026,i%3===1?'#A05431':'#D39963',0,8,.05)
    for(let k=0;k<4;k++)cyl(x+.034+.027*(k%2),y+(k-1.6)*.022,z,.018,.021,['#7B8F3C','#CC5732','#E3C978','#71803E'][k],0,6,.011)
  }
@@ -1626,9 +1557,8 @@ function Dining25({D,walkLegs25,Person,agents,log,free,reserve,options,stains,ma
  const topLine=[40,64.67],eastHall=[54.82,64.72],bHall=[54.83,61.82],gateR=[lift,topLine,ri,rh],gateB=[lift,eastHall,bHall,bi,bh]
  const kOut=[[49.33,66.82],kdoor,[49.45,64.68]],bOut=[[68.44,61.146],[68.44,62.684],bk,[70.95,63.817],bRear],rOut=[[40,67.25],ri,topLine],frontB=[bh,bi,bHall,eastHall]
  const lPath=[east,[71.49,65.6],lounge,locker],stockPath=[east,[71.49,65.6],lounge,[72.10,66.13],[72.529,66.164],[72.82,66.69],stock]
- const podium=D.furniture.find(o=>o.index===8),[bx]=podium.center,byFront=podium.box[1]
  const homes={
- B:[[bx-.07,byFront-.33],[67.35,61.12],[70.12,61.134],[63.648,61.64],[59.93,61.45],[69.54,62.682],[72.458,61.051]],
+ B:[[57.13,62.42],[67.35,61.12],[70.12,61.134],[63.648,61.64],[59.93,61.45],[69.54,62.682],[72.458,61.051]],
  K1:[[46.11,70.877],[48.989,74.57],[46.213,69.204],[49.06,69.62],[46.102,72.922],[49.135,72.515],[49.539,67.395],[49.485,68.475]],
  R:[[37.56,66.924],[43.954,69.69],[32.19,69.66],host,[31.31,72.47],[36.43,75.57],[41.55,72.464],[35.24,69.73],[43.96,67.02],[44.474,70.449],[44.489,74.039]],
  }
@@ -1707,7 +1637,7 @@ function Dining25({D,walkLegs25,Person,agents,log,free,reserve,options,stains,ma
    if(g!=='COMMON'){
     let d=bar?S:k?(m.home[0]<47?E:W):N
     job([m],start+53,299,'B1 위생·오픈 준비',[],'stock','cloth',d)
-    if(bar&&n<=3)job([m],61109,171,'B2 17시 교대·메뉴 전환',n===1?[[bx+min(.42,podium.size[0]*.40),byFront-.365]]:[[68.15+n*.52,61.16]],'guide','note',n===2?E:W)
+    if(bar&&n<=3)job([m],61109,171,'B2 17시 교대·메뉴 전환',n===1?[[57.62,62.385]]:[[68.15+n*.52,61.16]],'guide','note',n===2?E:W)
     if(r||k){
       if(start<53100)job([m],52200+19*n,150,'B2 인수인계',[],'guide','note',E)
       if(start<53100)job([m],54004+n*9,270,'F11 브레이크 정비',[],'stock','cloth',d)
@@ -3791,10 +3721,6 @@ let root=makePerson(level)
   }
   camera25=camera;span25=span;drawPeople(service.minute*60,true);batch05()
  }
- globalThis.SeasonStore40?.sheet(root).build()
- // Keep the native disposer intact for Same35's close-range batching edit.
- const release16Season40=dispose
- dispose=function(){globalThis.SeasonStore40?.free(root);return release16Season40.apply(this,arguments)}
  function dispose(){restore05();sheet05?.geometry.dispose();sheet05?.removeFromParent();sheet05=null;portraitsClosed04=true;if(C.low25)for(let o of C.low25)o.visible=true;C.low25=null;for(let o of pool25.values())free25(o);pool25.clear();(soft25.geometry===nearSoft25?farSoft25:nearSoft25).dispose();for(let [m,o]of lod)for(let g of o.meshes)if(m.geometry!==g)g.dispose()}
  info.exits=5;info.extinguishers=5;info.hydrants=3;info.shops=3;info.fixtures=stats.placed
  C.deck25={stats,stock,cafe,glasses25,setPortrait,hidePeople,view,dispose,setDoor,clock25,setAlarm,service,safetyLog,doors:doors25,reservePeople:true,crew04:Object.keys(staff04),portraitsReady:art04,slots:D.people,barOpenMinute:D.barOpenMinute}

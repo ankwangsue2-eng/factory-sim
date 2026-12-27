@@ -1,10 +1,10 @@
 /* 통행 기록은 새 장면이 그려지기 전에만 소비한다. 이동은 기존 통행 격자가 담당한다. */
 ;(function(G){
  const A=G.Audit36;if(!A?.on)return
- const out=[],fields=['face6','body6','stature','stride','speed','build','seed','sex','coat','top','bottom','hair','skin','tint','hasBag','wear6','carry6','style','name36','person34','identity36','party36','look34','origin37']
+ const out=[],fields=['face6','body6','stature','stride','speed','build','seed','sex','coat','top','bottom','hair','skin','tint','hasBag','wear6','carry6','style','name36']
  const capture=a=>Object.fromEntries(fields.filter(k=>a[k]!=null).map(k=>[k,a[k]]))
  A.entry36=a=>{
-  const p=capture(a);p.body6=p.skin=a.skin;p.name36=a.origin37||'street-'+a.id
+  const p=capture(a);p.body6=p.skin=a.skin;p.name36='street-'+a.id
   delete p.face6
   out.push(p);if(out.length>40)out.shift()
   A.emit('street-in',a,{skin:p.body6})
@@ -21,7 +21,6 @@
   return true
  }
  A.consume=(a,f)=>{
-  if(a.identity36)return
   if(f.key!=='1F'||!out.length||a.role!=='guest'||a.fam6||a.hand7||a.cart7||a.station)return
   const p=out.shift();Object.assign(a,p);a.hand6=null;a.k6=0
   A.emit('street-resume',a,{name:p.name36})

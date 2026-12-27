@@ -9,7 +9,7 @@ artdir=module.parent.parent/'levels'/'art'
 # SHA-256 over the four supplied JPEGs, before any decoding for WebGL.
 original={
     'ad1':'3dc673af33471fe171bcab30df9acb3a3cc5037be65a52f5aed73c86b4eb35a6',
-    'ad2':'adad7a62b36968101e6a3e5766d3a91b44890d9a2df0edff25304f2f6b3d44d3',
+    'ad2':'bb47bcaf91b38125f43a7305290627c8b5e3ec3c805020bfdb576eef252bb3e3',
     'bake':'a1de0a2d1b5bd43e7d3b24cca20d8fb9eefcb503b4579611236805d07f732e74',
     'beauty':'d5a407d2dbb497613a7b8df94f2d0146b877e63894f26a5af936a32e930ce0cb',
 }

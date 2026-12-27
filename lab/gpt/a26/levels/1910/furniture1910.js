@@ -4,11 +4,11 @@
  const txt=(t,x,z,y,w,nx=0,nz=-1,fg='#FFF0C8')=>LABELS.push({t,x,z,y,w,kind:'wall',nx,nz,fg})
  function pay(x,z,nx,nz){PK.payStation(H,{x,z,dx:nz,dz:-nx,nx,nz})}
  function seat(x,z,nx,nz){PK.bench(H,{x,z,dx:nz,dz:-nx,nx,nz})}
- const sign=(t,x,z,w=2.2,n=1,y0=2.41)=>{// y0 = 판 밑 높이
-  cub(x,z,w,.065,y0,.41,ink)
+ const sign=(t,x,z,w=2.2,n=1)=>{
+  cub(x,z,w,.065,2.41,.41,ink)
   for(const d of [-1,1]){
-   txt(t,x,z+d*.039,y0+.205,w-.14,0,d)
-   cylA(A.solid,[x+w*.4*d,y0+.41,z],[x+w*.4*d,F.h-.4,z],.015,6,metal)
+   txt(t,x,z+d*.039,2.615,w-.14,0,d)
+   cylA(A.solid,[x+w*.4*d,2.82,z],[x+w*.4*d,F.h-.4,z],.015,6,metal)
   }
  }
  // Coordinates are shared by the collision raster, fixtures and the QA sweep.
@@ -167,9 +167,9 @@
    mark('발렛호출화면',x,2.96,z,0,1)
   }
   for(const x of [307.45,317])counter(x,-35.45,4.7,'VALET  ·  정산')
-  sign('발렛 정산  ·  PAYMENT',312.3,-37.62,3.15,1,2.9)
+  sign('발렛 정산  ·  PAYMENT',312.3,-37.62,3.15)
   for(const [x,s] of [[323.4,1],[329.6,-1]])counter(x,-37.21,2.483,s===1?'발렛 접수':'열쇠 보관',s)
-  sign('발렛 접수  ·  열쇠 보관',326.5,-37.67,3.16,1,2.9) // 12/24 눈검사 B2: 차에서 내린 손님이 찾는 말은 '접수'. 창구 둘(접수·열쇠 보관) 위 큰 판에 둘 다 적음
+  sign('발렛 접수  ·  열쇠 보관',326.5,-37.67,3.16) // 12/24 눈검사 B2: 차에서 내린 손님이 찾는 말은 '접수'. 창구 둘(접수·열쇠 보관) 위 큰 판에 둘 다 적음
   for(const [cx,start] of [[323.4,1],[329.6,91]]){
    const back=-35.068
    cub(cx,back,3.86,.263,.045,2.165,wo)
@@ -244,16 +244,16 @@
    for(const v of [b+.05,d-.05])paintQ(x,v,1,0,5.4,.095,.021,gold)
    LABELS.push({t:'VALET 0'+(i+1),x,z,y:.025,w:3.0,h:.76,kind:'paint',rot:0,fg:'#F2F4F7'})
    const name='VALET 0'+(i+1)
-   if(i<4)sign(name,x,b+.22,1.95,1,2.9)/* 판 밑 2.9 m: 차 지붕·사람 머리와 겹쳐 보이지 않게(눈검사 16번) */
+   if(i<4)sign(name,x,b+.22,1.95)
    else{
-    cub(c-.21,z,.065,1.95,2.9,.41,ink)
-    txt(name,c-.25,z,3.105,1.79,-1,0)
-    for(const k of [-1,1])cylA(A.solid,[c-.21,3.31,z+.75*k],[c-.21,F.h-.4,z+.75*k],.015,6,metal)
+    cub(c-.21,z,.065,1.95,2.41,.41,ink)
+    txt(name,c-.25,z,2.615,1.79,-1,0)
+    for(const k of [-1,1])cylA(A.solid,[c-.21,2.82,z+.75*k],[c-.21,F.h-.4,z+.75*k],.015,6,metal)
    }
    // 빈자리 등은 간판 아래에 숨지 않게 간판 끝에 붙인다.
    {const [u,v]=i<4?[x+1.05,b+.22]:[c-.21,z+1.05]
-    cub(i<4?u-.045:u,i<4?v:v-.045,i<4?.09:.03,i<4?.03:.09,3.09,.03,metal)
-    cylA(A.glow,[u,3.01,v],[u,3.20,v],.06,8,'#40CD88',true)}
+    cub(i<4?u-.045:u,i<4?v:v-.045,i<4?.09:.03,i<4?.03:.09,2.60,.03,metal)
+    cylA(A.glow,[u,2.52,v],[u,2.71,v],.06,8,'#40CD88',true)}
   }
   for(const [x,z,nx,nz] of [[305,-37.235,0,1],[319.6,-37.235,0,1],[293.9,-9.55,-1,0],[281,-6.27,0,-1],[305,-4.24,0,-1],[319,-4.24,0,-1]])pay(x,z,nx,nz)
  }else{

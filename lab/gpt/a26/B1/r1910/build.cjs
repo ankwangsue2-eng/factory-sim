@@ -767,7 +767,7 @@ for(const [r,t,n,x,z,w,d] of fixtures){
  }
 }
 {
- const F=exterior,G=Parking,paint='#6792A6'/* 지하 2~5층 보행로와 같은 청회색으로 보이게(눈검사 18번) */,arrows=[]
+ const F=exterior,G=Parking,paint='#A9CBE3',arrows=[]
  const {parking,crossings}=F.walk1911
  plane(parking,.009,paint,'prop')
  for(const [x,z,Z,w,label,axis]of crossings){

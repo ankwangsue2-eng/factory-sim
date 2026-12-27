@@ -103,17 +103,17 @@ class Mesh{
    return [vadd(P,vadd(mul(L,s*sin(a)),mul(R,s*cos(a)))),c,r,mat]
   },true)
  }
- finish(packed42=false){
-  let v=this.p.length/3,N=packed42?null:new Float32Array(v*3),P=new Float32Array(this.p),ii=[]
+ finish(){
+  let v=this.p.length/3,N=new Float32Array(v*3),P=new Float32Array(this.p),ii=[]
   for(let i=0;i<this.i.length;i+=3){
    const a=this.i[i]*3,b=this.i[i+1]*3,c=this.i[i+2]*3
    let x=P[b]-P[a],y=P[b+1]-P[a+1],z=P[b+2]-P[a+2],u=P[c]-P[a],w=P[c+1]-P[a+1],l=P[c+2]-P[a+2]
    let X=y*l-z*w,Y=z*u-x*l,Z=x*w-y*u
    if(X*X+Y*Y+Z*Z<1e-22)continue
    ii.push(a/3,b/3,c/3)
-   if(N)for(let k of [a,b,c]){N[k]+=X;N[k+1]+=Y;N[k+2]+=Z}
+   for(let k of [a,b,c]){N[k]+=X;N[k+1]+=Y;N[k+2]+=Z}
   }
-  if(N)for(let k=0;k<N.length;k+=3){
+  for(let k=0;k<N.length;k+=3){
    const l=Math.hypot(N[k],N[k+1],N[k+2]);if(l){N[k]/=l;N[k+1]/=l;N[k+2]/=l}else N[k+1]=1
   }
   return {id:this.id,position:P,normal:N,index:Uint32Array.from(ii),color:Uint32Array.from(this.c),joint:Uint8Array.from(this.j),weight:Float32Array.from(this.w),cls:Uint8Array.from(this.a),seat:Float32Array.from(this.d),material:Uint8Array.from(this.m),tri:ii.length/3}
@@ -769,10 +769,10 @@ function toParts(V){
  return Array.from(groups.values(),p=>{delete p.used;return p})
 }
 const build={T:upper,B:bottom,O:upper,S:shoes,G:bag,H:hair,A:accessory}
-function generate(q,color,args={},packed42=false){
+function generate(q,color,args={}){
  const g=new Mesh(q.id),env=Object.assign({skin:0xe9b89d,female:false,accent:q.accent,inner:offwhite,bare:false},args)
  build[q.code](g,q,hex(color??q.pal[0]),env)
- return g.finish(packed42)
+ return g.finish()
 }
 function meta(q){
  const kind=q.kind
@@ -880,13 +880,7 @@ function wardrobe({season=W.season(),seed=34,reserve=true}={}){
  function draw(age,key,code,h){
   const k=code+age
   if(!when.has(k))when.set(k,inventory.filter(q=>q.code===code&&q.age[0]<=age&&age<=q.age[1]&&q.season.includes(season)))
-  let ls=when.get(k)
-  if(!ls.length)throw Error(k+' 의상 범위')
-  const ok=ls.filter(q=>season==='여름'?
-     code==='T'?/반팔|폴로/.test(q.name):code==='S'?/샌들|슬라이드/.test(q.name):true:
-    season==='겨울'?code==='O'?q.form==='코트'||q.form==='패딩':code==='S'?q.form==='부츠':code==='A'?q.form==='목도리':true:
-    code==='O'?q.form!=='패딩'&&!/조끼/.test(q.name):code==='S'?q.form!=='부츠':true)
-  if(ok.length)ls=ok
+  const ls=when.get(k);if(!ls.length)throw Error(k+' 의상 범위')
   const j=W.hash(key+code+h)
   return item(ls[j%ls.length],Math.floor(j/ls.length))
  }
@@ -896,10 +890,10 @@ function wardrobe({season=W.season(),seed=34,reserve=true}={}){
   const key=seed+'/'+season+'/'+name+'/',h=W.hash(key),identity=seed+'/'+name+'/identity'
   for(let v=0;v<4096;v++){
    let arr=['T','B','S'].map(code=>draw(age,key,code,v));arr.push(draw(age,identity,'H',0))
-   const outer=season!=='여름'
+   const outer=season==='겨울'||season==='봄'&&h%4!==0||season==='가을'&&h%5!==0
    if(outer)arr.push(draw(age,key,'O',v))
    if(h%5<2)arr.push(draw(age,key,'G',v))
-   if(season==='겨울'||h%3===0){
+   if(h%3===0){
     const acc=draw(age,key,'A',v)
     const busy=/^A0[78]$/.test(acc.key)&&arr.some(x=>/^G0[789]$/.test(x.key))
     if(!busy)arr.push(acc)
@@ -919,15 +913,14 @@ function wardrobe({season=W.season(),seed=34,reserve=true}={}){
  }
  return {guest,pair,get:id=>cache.get(String(id)),get size(){return cache.size},season}
 }
-function assemble(person,args={},plan42=null){
+function assemble(person,args={}){
  const first=slot=>person.articles.find(o=>o.key[0]===slot)
  const outer=first('O'),shirt=first('T'),shoe=first('S')
  // 겉옷 안은 드러나는 앞목과 조끼 소매만 만든다.
  const pieces=person.articles.filter(v=>!(outer&&v.key[0]==='T'))
  return pieces.map(v=>{
   let q=lookup[v.key]
-  const env={hat:person.articles.some(x=>lookup[x.key].form==='모자'),shoe:shoe&&lookup[shoe.key],outer:outer&&lookup[outer.key],female:person.sex==='여',accent:q.accent,inner:shirt?.color,bare:!!shoe&&lookup[shoe.key].kind.includes('sand'),...args}
-  return plan42?plan42(q,v.color,env,()=>generate(q,v.color,env,true)):generate(q,v.color,env)
+  return generate(q,v.color,{hat:person.articles.some(x=>lookup[x.key].form==='모자'),shoe:shoe&&lookup[shoe.key],outer:outer&&lookup[outer.key],female:person.sex==='여',accent:q.accent,inner:shirt?.color,bare:!!shoe&&lookup[shoe.key].kind.includes('sand'),...args})
  })
 }
 // 건물 하나에 하나만 만든다. 층이 바뀌어도 같은 손님은 같은 옷을 입는다.

@@ -144,8 +144,9 @@ function create(T,opt={}){
    const per=Math.ceil(order.length/chunks);groups=[];for(let c=0;c<chunks;c++){const g=order.slice(c*per,(c+1)*per);if(g.length)groups.push(g)}}
   const merge=(n)=>{if(n>=groups.length)return groups;const out=[],per=Math.ceil(groups.length/n);for(let c=0;c<n;c++){const g=groups.slice(c*per,(c+1)*per).flat();if(g.length)out.push(g)}return out}
   const meshes=[[],[],[]]
-  for(const L of [0]){
-   const set=groups
+  // 가까이(LOD0)는 덩어리 그대로, 중간은 midChunks개(기본 1), 멀리는 한 덩어리(그리기 수 아낌)
+  for(let L=0;L<3;L++){
+   const set=L===0?groups:merge(L===1?(cfg.midChunks||1):1)
    for(const ids of set){
     for(const [pi,part] of cfg.parts.entries()){
     const lodOf=part.lods?part.lods[L]:L
@@ -169,7 +170,7 @@ function create(T,opt={}){
   let cur=0
   return {group,meshes,items,cfg,
    get lod(){return cur},
-   setLod(){return false},
+   setLod(h){const L=h<=lodCut[0]?0:h<=lodCut[1]?1:2;if(L===cur)return false;cur=L;meshes.forEach((a,i)=>a.forEach(m=>m.visible=i===L));return true},
    triangles(L=cur,onlyVisible){let t=0;for(const m of meshes[L]){const g=m.geometry;t+=(g.index?g.index.count:g.attributes.position.count)/3*m.count}return t},
    calls(L=cur){return meshes[L].length},
    dispose(){group.removeFromParent()}}

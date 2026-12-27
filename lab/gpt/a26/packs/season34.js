@@ -1,7 +1,6 @@
 /* AN'S season34 · ci/17 · THREE r147. No extra files, timers, camera LOD or changes to glass. */
 ;(function(G){
 'use strict'
-const s38=G.ANSSeason38
 const T=G.THREE,N=['봄','여름','가을','겨울'],V=T.Vector3,{PI,cos,sin,sqrt,min,max,abs}=Math,
  clamp=(v,a=0,b=1)=>min(b,max(a,v)),tau=PI*2,col=h=>new T.Color(h).convertSRGBToLinear(),
  s34={value:0},d34={value:new V()},rain34={value:0},U={s34,d34,rain34},
@@ -22,9 +21,7 @@ function choose(v){
  }
  if(s34.value===N.indexOf(val))return
  s34.value=N.indexOf(val);stamp++
- if(K){apply(K.S);apply(K.D);refreshScatter()}
- if(G.Season40)G.Season40.sync(true)
- else if(K){light(K.day());K.redraw()}
+ if(K){light(K.day());apply(K.S);refreshScatter();K.redraw()}
 }
 Object.defineProperty(G,'ANS_SEASON',{configurable:true,get:()=>N[s34.value],set:choose})
 function ui(){
@@ -39,10 +36,10 @@ function light(j){
  if(!K||j<0||j>2)return
  lastDay=j
  const {sun,ambient,fillD,keyD,R}=K,i=s34.value,r=PI/180
- let h=[[58,62,56,52][i],[12,15,9,6][i],[38,45,48,53][i]][j],a=[[48,60,38,30][i],[-86,-102,-79,-60][i],[144,122,130,154][i]][j]
+ let h=[[58,75,47,29][i],[12,15,9,6][i],[38,45,48,53][i]][j],a=[[48,60,38,30][i],[-86,-102,-79,-60][i],[144,122,130,154][i]][j]
  if(minutes!=null&&j<2){
-  const sr=(G.Season40?.rise||[381,318,411,465])[i],ss=(G.Season40?.set||[1135,1197,1085,1035])[i],q=clamp((minutes-sr)/(ss-sr))
-  h=max(1,(j?[58,75,47,29]:[58,62,56,52])[i]*min(1,sin(PI*q)*(j?1:1.6)));a=(1-2*q)*[94,114,82,60][i]
+  const sr=[381,318,411,465][i],ss=[1135,1197,1085,1035][i],q=clamp((minutes-sr)/(ss-sr))
+  h=max(1,[58,75,47,29][i]*sin(PI*q));a=(1-2*q)*[94,114,82,60][i]
  }
  d34.value.set(sin(a*r)*cos(h*r),sin(h*r),cos(a*r)*cos(h*r))
  sun.position.copy(d34.value).multiplyScalar(264).add(sun.target.position)
@@ -51,15 +48,6 @@ function light(j){
  ambient.color.copy(col([[0xe1edff,0xc7dcff,0xd6e7ff,0xdceaff],[0xe3d7ff,0xc6cffe,0xffddcc,0xc7d6ff],[0xb3c7ff,0x91abef,0xb1bfff,0xc0d6ff]][j][i]))
  ambient.groundColor.copy(col([0x9a99aa,0x978d93,0x606080][j]))
  ambient.intensity=[[.58,.54,.57,.69],[.52,.53,.55,.63],[.24,.24,.235,.31]][j][i]
- // 낮(j=0) 빛은 34판 값을 바탕으로(광수 12/27 "바깥벽이 회색"): 겨울 해가 29도로 낮고 파란 데다 흐린 날엔 1/3 로 줄어, 베이지 돌벽·보도·층 안이 다 회색으로 죽었음.
- // 계절 맛은 색 1/4 만 남기고, 해 높이는 52도 위(해 뜨고 질 무렵에만 낮아짐), 세기는 34판(1.03 · 0.56). 저녁·밤은 그대로.
- if(!j){
-  sun.color.lerp(col(0xfff5e8),.75);sun.intensity=[1.03,1.07,1.04,1.03][i]
-  ambient.color.lerp(col(0xdce8ff),.75);ambient.intensity=.56
- }
- const grey=G.Season40?.overcast.value||0
- if(grey&&!j){sun.intensity*=1-.16*grey;sun.color.lerp(col(0xe9ecef),grey*.3);ambient.intensity*=1+.16*grey}
- else if(grey){sun.intensity*=1-.67*grey;sun.color.lerp(col(0xbfcce3),grey*.63);ambient.intensity*=1+.24*grey;ambient.color.lerp(col(0xc0cddd),grey*.52)}
  fillD.copy(ambient);keyD.color.copy(sun.color);keyD.intensity=sun.intensity;keyD.position.copy(d34.value).multiplyScalar(264)
  K.roadLight?.();R.shadowMap.needsUpdate=true
 }
@@ -89,16 +77,6 @@ function vista(m){
  land*=mix(vec3(1.),mat34,grass34);
  if(s34>2.5)land=mix(land,daylight26(vec3(.88,.914,.95),vec3(.82,.71,.756),vec3(.234,.297,.412)),(.24+.51*grass34)*smoothstep(.02,.37,land.g*2.));
  col=mix(land,fog,haze);`)
- s38?.vista(m)
- if(G.Season40){
-  m.uniforms.cover40=G.Season40.overcast
-  m.fragmentShader='uniform float cover40;\n'+m.fragmentShader.replace('return mix(sky,cloud,alpha*',`
-  vec3 storm40=daylight26(vec3(.55,.60,.65),vec3(.45,.43,.46),vec3(.085,.112,.158));
-  storm40+=daylight26(vec3(.145),vec3(.114),vec3(.042))*(atm.g-.31-h*.57);
-  sky=mix(sky,storm40,cover40);
-  cloud=mix(cloud,storm40+.036,cover40);
-  return mix(sky,cloud,alpha*`)
- }
 }
 // Each quarter of the 1024 atlas holds four deterministic sprays. The same
 // cutouts are sampled by the colour and shadow passes.
@@ -159,7 +137,7 @@ function patch(m,id,fn){
   old.call(this,sh,R);if(sh.fragmentShader.includes("uniform float s34,rain34;"))return
   Object.assign(sh.uniforms,U,{atlas34:{value:tex}})
   sh.fragmentShader='uniform float s34,rain34;uniform sampler2D atlas34;\n'+sh.fragmentShader
-  fn(sh);s38?.shade(sh,id)
+  fn(sh)
  }
  m.needsUpdate=true
 }
@@ -173,7 +151,7 @@ function plant(o){
    const [x,y,z]=o.instanceMatrix.array.subarray(j*16+12,j*16+15)
    const f=abs(Math.round(x*3.11+z*2.87))%11
    const isTree=!['shrub','flowers'].includes(kind)
-   const k=isTree?(z>32&&z<37?(x<269?1:x<275?2:x<282?1:x<287?3:x<293?1:3):kind==='upright'&&f<7?4:f<5?1:f<8?2:3):kind==='flowers'?6:5
+   const k=isTree?(z>32&&z<37?(x<269?1:x<275?2:x<282?1:3):kind==='upright'&&f<7?4:f<5?1:f<8?2:3):kind==='flowers'?6:5
    a.push(k);audit.roots.push([x,y,z,k])
   }
   g.setAttribute('spray34',new T.Float32BufferAttribute(v,1))
@@ -288,7 +266,7 @@ function autoSnow(m){
 // always derived from the original stream, even after an arbitrary switch cycle.
 function pot(o,office=false){
  const g=o.geometry,a=g.attributes[office?'coat':'color'],p=g.attributes.position
- if(!a||!p||a.isInstancedBufferAttribute||g.userData?.dye40)return
+ if(!a||!p||a.isInstancedBufferAttribute)return
  const swatches=[0x7e9270,0x638254,0x497343,0x94a960,0x7d995c,0x537345]
  const cafe=o.name.startsWith("테라스 카페"), F=g.attributes.finish12
  let rec=colorData.get(a)
@@ -299,24 +277,23 @@ function pot(o,office=false){
    if(cafe&&(!F||F.getZ(j)!==0||F.getW(j)!==0||v<r*1.21||b>=.7*v))continue
    if(office){
     const id=(Math.round(r*255)<<16)|(Math.round(v*255)<<8)|Math.round(b*255)
-    if(y>64.3&&y<67&&a.getW(j)===0&&swatches.includes(id))L.push(j)
+    if(y>64.3&&y<67&&a.getW(j)===0&&swatches.includes(id))L.push(j,r,v,b)
     continue
    }
-   if(v>r*1.045&&v>b*1.105&&v>.04)L.push(j)
+   if(v>r*1.045&&v>b*1.105&&v>.04)L.push(j,r,v,b)
   }
-  colorData.set(a,rec={L:Uint32Array.from(L),rev:-1});if(office)audit.office+=L.length
-  else if(L.length&&audit.deck.length<96)audit.deck.push([o.name,L.length])
+  colorData.set(a,rec={L,rev:-1});if(office)audit.office+=L.length/4
+  else if(L.length)audit.deck.push([o.name,L.length/4])
  }
  if(rec.rev===stamp)return
  const pine=o.name.includes('반송'),side=o.name.startsWith('양측'),L=rec.L
- for(let k=0;k<L.length;k++){
+ for(let k=0;k<L.length;k+=4){
   let i=L[k],u=p.getX(i),v=p.getZ(i),y=p.getY(i),j=s34.value
   let f=clamp(.84+.16*cos(u*4.3-v*7.8)+.14*sin(11*y),.59,1.07)
   let c=(office?[[.63,.764,.34],[.204,.443,.202],[.89,.44,.132],[.624,.53,.438]]:
    pine?[[.23,.399,.083],[.055,.177,.058],[.139,.263,.059],y>1.40?[.374,.47,.425]:[.052,.134,.093]]:
    [[.34,.53,.066],[.064,.247,.062],side?[.911,.441,.024]:[.686,.128,.021],[.618,.661,.713]])[j]
   if(!office&&j===3&&g.attributes.normal?.getY(i)>.20)c=[.8,.88,.97]
-  if(s38)c=s38.tint(c,j,pine,office,g.attributes.normal?.getY(i)>.20,u,v)
   a.setXYZ(i,c[0]*f,c[1]*f,c[2]*f)
  }
  rec.rev=stamp;if(L.length)a.needsUpdate=true
@@ -324,9 +301,6 @@ function pot(o,office=false){
 function apply(root){
  root.traverse(o=>{
   if(!o.isMesh)return
-  // Swap before WebGL builds the list of geometries, including in a paused frame.
-  o.userData.refresh40?.()
-  o.geometry.userData.refresh40?.()
   if(o.isInstancedMesh&&o.name.startsWith('Planting '))plant(o)
   if(o.geometry.attributes.finishYard)court(o)
   if(/^(grass$|rim$|Ground •|vc$|yard\.paving$)/.test(o.name))pasture(o)
@@ -384,7 +358,7 @@ function scatter(){
   // Banks remain in planting strips, away from crossings and exits.
   for(const [x,z,l]of [[266,39.63,21.94],[266,30.94,21.9],[266,68.7,25],[312.4,68.8,23.1],[347.1,63.8,28.3],[347,-62.54,29.6]])
    drift(x,.403,z,l,.31,.225)
-  for(let x of [236.2,379.76])for(let z=-60;z<(s38&&x>370?38:60);z+=12)
+  for(let x of [236.2,379.76])for(let z=-60;z<60;z+=12)
    drift(x-.37,.402,z,.8,.66,.21)
   for(let x of [296.8,303.2])drift(x-1.99,35.315,-39.67,3.98,.153,.19)
   for(let x of [293.35,306.65])drift(x-.72,34.713,-42.50,1.45,.165,.159)
@@ -436,16 +410,14 @@ function weather(){
  for(let x of [293.3,306.7])shower(x,34.75,-42.6,4.2,1.63,43)
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('flight',new T.Float32BufferAttribute(A,4))
- const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U,wind35:{value:new T.Vector2()},t:{value:0},ppm:{value:25},dim:{value:1}},
- vertexShader:`attribute vec4 flight;uniform vec2 wind35;uniform float s34,rain34,t,ppm,dim;varying vec3 tint;varying vec3 spin;
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U,t:{value:0},ppm:{value:25},dim:{value:1}},
+ vertexShader:`attribute vec4 flight;uniform float s34,rain34,t,ppm,dim;varying vec3 tint;varying vec3 spin;
  void main(){
   bool foliage=s34==0.||s34==2.,rain=s34==1.;
   if((flight.w>.5)!=foliage||(rain&&rain34<.005)){gl_PointSize=1.;gl_Position=vec4(0.,0.,2.,1.);return;}
   vec3 p=position;float k=flight.z,ph=fract(flight.y+t*(rain?11.:foliage?.78:1.31)*(.72+k*.5)/flight.x);
   float a=k*99.+t*(.98+k*1.2);p.y+=flight.x*(1.-ph);
   p.x+=rain?ph*1.2:(.16+.52*k)*sin(a)+ph*.77;p.z+=rain?ph*.41:.52*cos(a*.69);
-  p.xz+=wind35*(rain?.31:.85)*ph*(.66+.34*sin(t*.93+k*4.));
-  if(position.y<3.&&p.x>264.&&p.x<336.&&p.z>-60.&&p.z<30.||p.x>292.&&p.x<308.&&p.z>29.&&p.z<34.8&&p.y<5.1){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;}
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
   gl_PointSize=clamp(ppm*(rain?.315:foliage?.098:.058)*(.67+.76*k),rain?3.:1.3,42.);
   tint=s34==0.?mix(vec3(1.,.44,.59),vec3(1.),k):s34==2.?mix(vec3(.77,.042,.009),vec3(1.,.61,.017),k):vec3(.87,.943,1.);
@@ -552,7 +524,7 @@ function cleaner(){
  const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
  m.name='S34 · 가을 미화';m.position.set(289.15,.305,37.28);m.rotation.y=-1.23
  m.update=t=>{
-  m.visible=(!s38||G.ANS_PEOPLE35)&&s34.value===2&&lastDay!==2
+  m.visible=s34.value===2&&lastDay!==2
   if(!m.visible)return
   const phase=t*2.73,k=cos(phase),lift=.061*max(0,-sin(phase))
   const move=(i,w)=>{let a=i*3;p.setXYZ(i,P[a]+.362*k*w,P[a+1]+lift*w,P[a+2]-.038*k*k*w)}
@@ -567,21 +539,17 @@ function cleaner(){
 let revision=-1,sourceC,oldFloor=-1,floorT=0
 function refreshScatter(){
  if(scat){scat.removeFromParent();scat.geometry.dispose();scat.material.dispose()}
- scat=scatter();s38?.strata(scat);K.S.add(scat)
+ scat=scatter();K.S.add(scat)
 }
 function start(k){
  if(K)return
- K=k;tex=atlas();if(!s38)ui()
- G.Weather35?.ui(k)
+ K=k;tex=atlas();ui()
  apply(k.S);apply(k.D);autoSnow(k.carFinish)
  refreshScatter();precip=weather();broom=cleaner();steam=breath()
- s38?.air(precip.material)
  k.D.add(broom,precip,steam);broom.update(0);steam.visible=false
  if(k.day()>=0)light(k.day())
- G.Season40?.sync()
 }
 function checkDate(){
- G.Season40?.sync()
  if(!manual&&Date.now()>next){next=Date.now()+30000;choose(null)}
 }
 function weatherAt(ppm){
@@ -590,13 +558,12 @@ function weatherAt(ppm){
  const u=precip.material.uniforms
  u.ppm.value=ppm;u.t.value=clock;u.dim.value=[1,.82,.57][max(0,lastDay)]
  precip.visible=j!==1||rain34.value>.002
- G.Weather35?.sky(precip,j,rain34,shower)
 }
 function frame(dt,cam,target,span){
  if(!K)return
  checkDate()
  if(oldFloor!==-1){
-  oldFloor=-1;sourceC=null;K.D.add(precip);scat.visible=true;s38?.cut(scat,0);K.redraw()
+  oldFloor=-1;sourceC=null;K.D.add(precip);scat.visible=true;K.redraw()
  }
  if(lastDay!==K.day())light(K.day())
  if(revision!==stamp){
@@ -616,16 +583,12 @@ function frame(dt,cam,target,span){
 function floor(C,cam,span,t,p,day){
  if(!K)return false
  checkDate()
- // Three r147 allocates a unique numeric id for each Object3D.
- const sceneKey39=G.ANS_MEMORY39?C.scene.id:C.scene
- const change=sourceC!==sceneKey39||oldFloor!==stamp
+ const change=sourceC!==C.scene||oldFloor!==stamp
  if(change){
-  floorT=t;sourceC=sceneKey39;oldFloor=stamp;apply(K.S);apply(K.D);apply(C.scene)
+  floorT=t;sourceC=C.scene;oldFloor=stamp;apply(K.S);apply(C.scene)
   if(precip.parent!==K.S)K.S.add(precip)
-  s38?.deck(C,pot)
   if(day!==lastDay)light(day)
  }
- if(s38&&day!==lastDay)light(day)
  const f=C.floor12,x=p[0],z=p[2]
  // Do not animate a cached indoor frame or draw through the section cut.
  const sky=(f>=4&&f<=8&&x>279&&x<321&&z>-44&&z<13&&(f===4?z>-21:f===8?z<-34:z>-19))
@@ -633,20 +596,14 @@ function floor(C,cam,span,t,p,day){
   clock+=clamp((t-floorT)||0,0,.2)
   weatherAt(K.R.domElement.height/span)
  }else precip.visible=false
- floorT=t;if(s38)s38.cut(scat,C.photoExterior?0:f);else scat.visible=f>=4
+ floorT=t;scat.visible=f>=4
  return change||sky&&precip.visible
 }
 function atMinute(t){
  const n=t==null?null:clamp(Math.floor(t/5)*5,0,1440)
  if(n!==minutes){minutes=n;if(K){light(K.day());K.redraw()}}
 }
-function refresh40(){
- if(!K)return
- sourceC=null;oldFloor=-2
- if(precip)weatherAt(K.R.domElement.height/20)
- light(K.day());K.redraw()
-}
-G.ANSSeason34={drop40(c){if(sourceC===c?.scene||sourceC===c?.scene?.id){sourceC=null;oldFloor=-2}},refresh40,start,light,vista,calendar,frame,floor,atMinute,audit,
- get automatic(){return !manual},rain(v){if(G.Weather35){G.Weather35.set(v==null?'자동':v?'비':'맑음');return}shower=v==null?null:!!v;if(K){weatherAt(K.R.domElement.height/20);K.redraw()}},
+G.ANSSeason34={start,light,vista,calendar,frame,floor,atMinute,audit,
+ get automatic(){return !manual},rain(v){shower=v==null?null:!!v;if(K){weatherAt(K.R.domElement.height/20);K.redraw()}},
  pauseAt(t){clock=+t;K?.redraw()}}
 })(window)

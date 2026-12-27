@@ -1,4 +1,2 @@
-python3 tools/esc_look.py 12F 11F 13F
-python3 tools/esc_look.py 10F 9F 8F 7F
-python3 tools/esc_look.py 14F 15F 16F 17F
-python3 tools/esc_look.py 6F 5F 4F 3F 2F 1F B1
+python3 tools/esc_look.py 12F 11F
+python3 tools/esc_look.py 9F 13F

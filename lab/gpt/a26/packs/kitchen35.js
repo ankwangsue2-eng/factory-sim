@@ -1424,12 +1424,12 @@ G.Kitchen33Scene=scene33
 // the three install callbacks to its own plugin array instead of creating a second ledger.
 G.Kitchen33Connect??=function(A){
  const seed=A.seed,loaded=Object.values(G.Kitchen33Floors),host=G.supply33
- const plugins=[G.Kitchen35B1||G.Kitchen33,G.Stores33,G.Close33,G.Cart34,G.Lift35&&A.lift35&&{install:G.Lift35.supply},...loaded].filter(Boolean).map(x=>x.install)
+ const plugins=[G.Kitchen35B1||G.Kitchen33,G.Stores33,G.Close33,G.Cart34,...loaded].filter(Boolean).map(x=>x.install)
  if(host&&!loaded.every(f=>host.kitchens33?.[f.floor]))throw Error('Supply33.create plugins: add Kitchen33Floors before creating the ledger')
- const build=base=>G.Supply33.create({plugins,seed,start:base+240,simulate:false,opening:{carry:[],k35:true},kitchen33:{day:A,readClock:()=>A.now}})
+ const build=base=>G.Supply33.create({plugins,seed,start:base+300,simulate:false,opening:{carry:[],k35:true},kitchen33:{day:A,readClock:()=>A.now}})
  let ledger=host
  const sync=()=>{
-  const target=A.now,base=1440*Math.floor((target-240)/1440)
+  const target=A.now,base=1440*Math.floor((target-300)/1440)
   if(!ledger||ledger.base!==base||target<ledger.now-1e-6){
    ledger=build(base);G.supply33=ledger;G.Cart34?.use(ledger)
   }
@@ -1513,45 +1513,6 @@ const truck=k=>/얼음|냉동/.test(k)?'F':/쌀|보리|가루|전분|파스타|�
 // A Day33 minute stays a Day33 minute. The cover roster is staggered to fit the rail.
 const pace=1.39,delta=.69,period=8*pace*delta+3.42
 const slotX=302.395,slotZ=-51.57
-// The old hand-off point was in the diners' line. Face the kitchen side
-// of the counter between soup and banchan, using its existing raised ledge.
-Object.assign(units[0].points.pass,{x:304.27,z:-53.86,yaw:-Math.PI/2,top:.984})
-Object.assign(locations[units[0].id].pass,{a:[303.825,-54.286],b:[303.825,-53.434],across:true})
-// Seats only. Keep every employee, uniform, haircut, wave and shift intact.
-// The wardrobe uses a stable head key and the shift IDs start at 900001.
-function seatOrder41(group){
- const W=G.ANS_WARDROBE
- const list=group.map(a=>{
-  if(!W?.find||!W.hash)return {a}
-  const seed=900000+a.id,n=W.hash(seed+'|identity')
-  const hair=W.find({칸:'머리',누구:n%2?'남':'여',나이:20+n%37,계절:W.season()})
-   .filter(x=>!/^(W34_|wm34_|k34_)/.test(x.id))
-  return {a,h:hair[W.hash(seed+'|머리/0')%hair.length]?.id}
- })
- function cost(){
-  let v=0
-  for(let i=1;i<list.length;i++){
-   const p=list[i-1],q=list[i],w=i===4?1:3
-   if(p.a.job===q.a.job)v+=3*w
-   if(p.h&&p.h===q.h)v+=2*w
-  }
-  return v
- }
- let score=cost()
- for(let pass=0;pass<list.length&&score;pass++){
-  let x=-1,y=-1
-  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
-   const a=list[i],b=list[j]
-   list[i]=b;list[j]=a
-   const v=cost()
-   if(v<score){x=i;y=j;score=v}
-   list[i]=a;list[j]=b
-  }
-  if(x<0)break
-  const a=list[x];list[x]=list[y];list[y]=a
- }
- return list.map(q=>q.a.id)
-}
 function groups(D){
  if(!D)return []
  if(D.canteen35)return D.canteen35.waves
@@ -1568,7 +1529,7 @@ function groups(D){
    if(!waiting.length){t+=period;continue}
    const priority=waiting.find(a=>!slots.has(a.id)&&k==='dinner')
    if(priority){waiting.splice(waiting.indexOf(priority),1);waiting.unshift(priority)}
-   const unique=[...new Set(waiting)].slice(0,8),people=seatOrder41(unique)
+   const unique=[...new Set(waiting)].slice(0,8),people=unique.map(a=>a.id)
    const wave={id:k+'/'+j,k,t,end:t+5,people,menu:k==='dinner'?3:j%3,index:waves.length}
    for(const a of unique){
     list.splice(list.indexOf(a),1)
@@ -1620,16 +1581,12 @@ function seat35(w,i,D,base){
  const trayZ=-50.7-row*2.9
  const sx=297+j*.60,sz=trayZ+side*.683,az=trayZ+side*1.45
  const yaw=side>0?PI:0,seat=14+row*24+j+(side<0?4:0)
- // The staff lane fits eight. Use 32 cm chamfers so a 69 cm step also
- // clears shoulders around the end of the rail. Leave the aisle at x=300.45 free.
- const pre=walk35([[slotX,-58.53],[301.875,-57.51],[301.875,-57.06],[302.20,-56.84],[slotX,-56.57],[slotX,z]],0,0)
- const route=[[slotX,z],[slotX,-49.57],[slotX-.32,-49.25]]
- if(az!==-49.25)route.push([300.10,-49.25],[299.78,-49.57],[299.78,az+.32],[299.46,az])
- route.push([sx,az],[sx,sz])
+ const pre=walk35([[302.395,-58.53],[slotX,z]],0,0)
+ const route=[[slotX,z],[slotX,-49.25],[300.13,-49.25],[300.13,az],[sx,az],[sx,sz]]
  const post=walk35(route,0,yaw)
  const lane=0
- const drop=[293.94,-48.72]
- const ret=walk35([[sx,sz],[sx,az],[296.32,az],[296.32,-48.72],drop],yaw,-PI/2)
+ const drop=[294.50,-48.72]
+ const ret=walk35([[sx,sz],[sx,az],[296.12,az],[296.12,-48.72],drop],yaw,-PI/2)
  const t=begin-pre.time-.08,sit=end+post.time,down=sit+2.15
  const put=begin+54+(row-1)*period+(i<4?i+4:i-4)*period/8,lift=put-ret.time,rise=lift-2.15
  const exit=walk35([drop,[292.78,-48.72],[292.78,-49.17],[289.74,-49.17]],-PI/2,-PI/2)
@@ -2746,14 +2703,12 @@ function mount(state,T,scene){
    if(t<a.t||t>=a.leave)continue
    const v=diner35(a,t),p=v.pose
    const who=actors.get(a.id)||{id:a.id,staff:true,body:a.body}
-   if(!actors.has(a.id)){actors.set(a.id,who);list.push(who)}
+   if(!actors.has(a.id))list.push(who)
    Object.assign(who,p,{act:v.eating?'eat':p.walk?'walk':'receive',shop:'직원식당',sitting:v.seat,seat35:.44,phase35:v.stage,u:clamp((t-a.down)/(a.rise-a.down))})
    if(!v.eating&&v.grip>0&&visible(p.x,p.z,ground))work.set(a.id,{paired:v,employee:false})
-   if(v.plate&&(visible(v.plate.x,v.plate.z,ground)||visible(p.x,p.z,ground))){
+   if(v.plate&&a.menu&&visible(v.plate.x,v.plate.z,ground)){
     const b=v.plate
-    // 배식 내역이 아직 없더라도 두 손으로 잡은 빈 식판은 남긴다. 음식은 장부가 있을 때만.
-    const pieces=a.menu?contents35(a,t):(a.empty38||=tray33({shop:'직원식당',menu:''}).slice(0,11))
-    add(pieces,[b.x,ground+b.y,b.z],b.yaw)
+    add(contents35(a,t),[b.x,ground+b.y,b.z],b.yaw)
    }
   }
   // The serving ledge and return rollers stay in the room between meals.
@@ -2767,8 +2722,7 @@ function mount(state,T,scene){
   }
   const done=new Map()
   for(const v of state.links.meets){
-   // 같은 직원이 식판을 들고 있으면 일반 인계가 그 위치를 다시 덮어쓸 수 없다.
-   if(t<v.t||actors.get(v.id)?.phase35)continue
+   if(t<v.t)continue
    if(t>=v.leave){done.set(v.path.chair,v);continue}
    if(t>=v.done-.5)done.delete(v.path.chair)
    const x=transfer(v,t),r=actors.get(v.id)
@@ -2897,10 +2851,10 @@ G.Kitchen33Connect??=function(A){
  const seed=A.seed,loaded=Object.values(G.Kitchen33Floors),host=G.supply33
  const plugins=[G.Kitchen35B1||G.Kitchen33,G.Stores33,G.Close33,G.Cart34,...loaded].filter(Boolean).map(x=>x.install)
  if(host&&!loaded.every(f=>host.kitchens33?.[f.floor]))throw Error('Supply33.create plugins: add Kitchen33Floors before creating the ledger')
- const build=base=>G.Supply33.create({plugins,seed,start:base+240,simulate:false,opening:{carry:[],k35:true},kitchen33:{day:A,readClock:()=>A.now}})
+ const build=base=>G.Supply33.create({plugins,seed,start:base+300,simulate:false,opening:{carry:[],k35:true},kitchen33:{day:A,readClock:()=>A.now}})
  let ledger=host
  const sync=()=>{
-  const target=A.now,base=1440*Math.floor((target-240)/1440)
+  const target=A.now,base=1440*Math.floor((target-300)/1440)
   if(!ledger||ledger.base!==base||target<ledger.now-1e-6){
    ledger=build(base);G.supply33=ledger;G.Cart34?.use(ledger)
   }
@@ -4169,10 +4123,10 @@ G.Kitchen33Connect??=function(A){
  const seed=A.seed,loaded=Object.values(G.Kitchen33Floors),host=G.supply33
  const plugins=[G.Kitchen35B1||G.Kitchen33,G.Stores33,G.Close33,G.Cart34,...loaded].filter(Boolean).map(x=>x.install)
  if(host&&!loaded.every(f=>host.kitchens33?.[f.floor]))throw Error('Supply33.create plugins: add Kitchen33Floors before creating the ledger')
- const build=base=>G.Supply33.create({plugins,seed,start:base+240,simulate:false,opening:{carry:[],k35:true},kitchen33:{day:A,readClock:()=>A.now}})
+ const build=base=>G.Supply33.create({plugins,seed,start:base+300,simulate:false,opening:{carry:[],k35:true},kitchen33:{day:A,readClock:()=>A.now}})
  let ledger=host
  const sync=()=>{
-  const target=A.now,base=1440*Math.floor((target-240)/1440)
+  const target=A.now,base=1440*Math.floor((target-300)/1440)
   if(!ledger||ledger.base!==base||target<ledger.now-1e-6){
    ledger=build(base);G.supply33=ledger;G.Cart34?.use(ledger)
   }

@@ -91,5 +91,5 @@ window.SameCars33=(()=>{
   stats.draws=(still.n?2:0)+(more&&live.n?2:0);stats.level=0
   return stats
  }
- return {load,install,select,get atlas39(){return atlas},get lists(){return lists},get largest(){return largest}}
+ return {load,install,select,get lists(){return lists},get largest(){return largest}}
 })()

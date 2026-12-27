@@ -181,14 +181,6 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   const m=C.plane(x,y,h+z,w,t,a,mat);m.geometry=m.geometry.clone();map(m,uv)
   return m
  }
- // 11F-32 여덟 점과 11F-36 열일곱 점. 두 방에 안개 낀 섬(1)을 한 점씩 걸고 12층에서는 아래 방만 같이 바꿈.
- const small42=[1,21,15,20,2,24,23,4],hall42=[1,3,8,5,6,11,7,10,9,12,13,14,18,16,17,22,19]
- function hang42(m,n){
-  if(!n||!window.artTile42)return
-  const {x:w,y:t}=m.scale,uv=window.artTile42(C,n,w,t)
-  const face=pic(C.art42.mat,m.position.x,-m.position.z,m.position.y-h,w,t,m.rotation.y,uv)
-  face.translateZ(.010) // 원래 그림의 법선 방향으로 10 mm. 틀·조명·명패에는 손대지 않음.
- }
  const room=new Map()
  for(const q of d.gallery20){
   room.set(q.id,q)
@@ -220,7 +212,6 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   const q=room.get(key.slice(0,6)),flat=A===null,a=flat?half:A,{pt,b,c}=local(x,y,a)
   const glass=how.includes('벽 유리'),off=flat?0:glass?0:.099,frame=glass?.032:.057
   const m=pic(paintings,...pt(0,off+.014),z,w,t,a,uv);Q.pictures++
-  if(f===11&&how==='벽(액자)'&&key.startsWith('11F-32-M'))hang42(m,small42[Number(key.slice(8))-1])
   if(flat){
    m.rotation.order='YXZ';m.rotation.x=-PI*5/12
    const label=C.plane(...pt(0,.246),h+.895,.264,.106,a,C.mtl(white))
@@ -320,7 +311,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   // 판을 못 읽었을 때는 아래 코드 그림이 자리를 지킴.
   const need24=f===11?17:32,cell=408,CH=Math.ceil(need24/5)*cell
   const can=document.createElement('canvas');can.width=2048;can.height=CH
-  const g=can.getContext('2d',{willReadFrequently:true})/* 예전처럼 CPU 판: 그림 점 색이 전과 똑같게 */,uv24=[],spot24=[],draw24=[]
+  const g=can.getContext('2d'),uv24=[],spot24=[]
   function rng(s){return()=>{s=(Math.imul(s^s>>>15,2246822507)+0x6D2B79F5)|0;s=Math.imul(s^s>>>13,3266489909);return ((s^=s>>>16)>>>0)/4294967296}}
   function paint(i,W,H){
    const R=rng(7919*i+241),pal=PAL24[(i*5+3)%PAL24.length],kind=(i*3+(i>>2))%8,col=k=>pal[k%pal.length]
@@ -347,8 +338,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   all24.forEach((r,i)=>{
    if(i>=need24)return
    const [,,,,w,t]=r,k=min((cell-8)/w,(cell-8)/t),W=Math.round(w*k),H=Math.round(t*k),cx=(i%5)*cell+4,cy=Math.floor(i/5)*cell+4
-   // 코드 그림은 판(webp)이 통째로 덮으므로 판을 못 읽었을 때만 그림(층 뜨는 시간 0.4~0.6초)
-   draw24.push(()=>{g.save();g.translate(cx,cy);g.beginPath();g.rect(0,0,W,H);g.clip();paint(i,W,H);g.restore()})
+   g.save();g.translate(cx,cy);g.beginPath();g.rect(0,0,W,H);g.clip();paint(i,W,H);g.restore()
    uv24.push([cx/2048,1-(cy+H)/CH,W/2048,H/CH]);spot24.push([cx,cy,W,H])
   })
   const tex24=new T.CanvasTexture(can);tex24.encoding=T.sRGBEncoding;tex24.anisotropy=4;textures.push(tex24)
@@ -356,7 +346,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   for(const [file,from,to]of [['G11',0,17],['G12',17,32]])if(from<need24)jobs.push(new Promise(done=>{
    const im=new Image()
    im.onload=()=>{for(let i=from;i<to;i++){const [x,y,W,H]=spot24[i],j=i-from,X=j%5*cell+4,Y=Math.floor(j/5)*cell+4;g.drawImage(im,X-3,Y-3,W+6,H+6,x-3,y-3,W+6,H+6)}tex24.needsUpdate=true;Q.gallery24=(Q.gallery24||0)+to-from;done()}
-   im.onerror=()=>{for(let i=from;i<to;i++)draw24[i]();tex24.needsUpdate=true;Q.failures.push(file+' 그림 불러오기 오류');done()}
+   im.onerror=()=>{Q.failures.push(file+' 그림 불러오기 오류');done()}
    im.src='packs/boards26/'+file+'.webp?v='+(globalThis.packV26?.('boards26/'+file+'.webp')||1)
   }))
   const art24=new T.MeshBasicMaterial({map:tex24,side:T.DoubleSide})
@@ -370,8 +360,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
     const [a,X,Y]=WALL24[wall],x=X??s,y=Y??s,{pt,b,c}=local(x,y,a),n24=base+j,[fc,ic,fw,mat]=frames24[pick24[n24]],key=L+'-'+j,q24=(w-2*mat)/w
     b(0,.026,dz+z-t/2-fw,w+fw*2,.05,t+fw*2,fc)
     b(0,.052,dz+z-t/2-fw*.35,w+fw*.7,.012,t+fw*.7,ic)
-    const work=pic(art24,...pt(0,.062),z+dz,w*q24,t*q24,a,uv24[n24]);Q.pictures++
-    if(L===11)hang42(work,hall42[j])
+    pic(art24,...pt(0,.062),z+dz,w*q24,t*q24,a,uv24[n24]);Q.pictures++
     if(!full)return
     const top=z+t/2>1.6
     if(top||!list.some(q=>q[0]===wall&&q[1]===s&&q[2]>z)){
@@ -476,12 +465,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   second.transparent=true;second.depthWrite=false
   const m=C.dynamic(pic(media,12.66,49.149,1.744,5.432,2.73,PI,d.media20[0]))
   const m2=C.dynamic(pic(second,12.66,49.155,1.744,5.432,2.73,PI,d.media20[1]))
-  // 11F media wall: the cutaway exposes the south back. Keep the original
-  // 44 mm envelope and the north video faces, including the crossfade gap.
-  const case42=(x,y,z,w,d,t,c)=>{box(x,y,z,w,d,t,c).userData.keep26=true}
-  case42(12.66,49.130,.33,5.562,.026,2.842,ink)
-  case42(12.66,49.112,.38,5.462,.010,2.742,brass)
-  for(let j=-1;j<=1;j++)case42(12.66+j*1.794,49.103,.422,1.782,.008,2.658,'#928B7F')
+  box(12.66,49.121,.33,5.562,.044,2.842,ink)
   Q.media=d.media20.length;let last=-1
   C.hooks.push((dt,clock)=>{
    const time=clock/7,k=Math.floor(time)%Q.media

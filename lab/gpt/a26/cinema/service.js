@@ -864,7 +864,7 @@ function service12(C,terrace){
   function greenCap198(x,w,shared){
     if(shared){
       box(x,46,34.40,w,12,.10,shaftStone) // 윗면은 8층 하늘 마당의 쉼터 바닥(terrace195A roofs)
-    }else box(x,49.25,34.81,w,18.5,.19,shaftStone)
+    }else box(x,49.25,34.81,w,18.5,.19,'#7E8A5A')
   }
   function storeRacks26(h,mid){
     const steel='#7C868B',tray='#A9B2B5',kraft=['#C99F6A','#B98A54','#D6B383'],bins=['#4C7FA8','#5E8F5A','#D9A441'];

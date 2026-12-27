@@ -2,7 +2,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
 /* a26 · 2026-12-23. Close views scoped to this floor only. */
 /* AN'S / 10F v3 • 273fa6b7. The floor packet owns this extension, not the common renderer.
    Local drawing frame: u = right of artwork, v = towards its viewer, z = height above datum.
-   All row numbers are zero-based in 10F_v3_안. Cover art is shared after opening the floor. */
+   All row numbers are zero-based in 10F_v3_안. No people, network fetches or added lights. */
 ;(function floorPacket10(win){
  'use strict';
  const key=Symbol.for('ans.floor.additions.v1');
@@ -20,22 +20,10 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    get(){return typeof base==='function'?chain:base},set(fn){if(fn!==chain)base=fn}});
   link={builds};Object.defineProperty(win,key,{value:link,configurable:true});
  }
- // 첫 진입 때만 그림 한 장을 요청한다. 층을 닫으면 GPU에는 남기지 않는다.
- function bookImage41(){
-  if(!link.bookImage41)link.bookImage41=new Promise(resolve=>{
-   const im=new win.Image();
-   im.decoding='async';
-   im.onload=()=>resolve(im.width===1152&&im.height===1280?im:null);
-   im.onerror=()=>resolve(null);
-   im.src='art/book30.jpg'
-  });
-  return link.bookImage41
- }
  link.builds.set(10,build);
  function build(C,{data,h,f}){
  win.ANSEsc26?.open(data.unit10);const T=win.THREE,p=data.unit10,PI=Math.PI,{min,max,abs,cos,sin,hypot}=Math;
  if(!p.shop26){p.shop26=true;win.Shops26?.apply('10F',p.items,p.queues)}   // 곡선 매장 배치(12/26, packs/shops26.js)
- const eye40H=!/[?&]eye40H=0(?:&|$)/.test(win.location?.search||'');
  const root=new T.Group();root.name='10F · v3 · 페이지뜰 / 반려동물';root.position.y=h;C.scene.add(root);
  C.peopleLimit=0;
  const U=C.unit10={root,report:{rows:0,byType:{},codes:[],series:{},signs:[],inset:[],systems:{}},bounds:{},draw:[]},log=U.report;
@@ -1374,7 +1362,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     if(only?r.id!==only:!fr.intersectsSphere(r.ball))continue;
     const facing=dx*r.nx+dz*r.nz;
     for(let it of r.parts){
-     if(it.away41||stockOnly&&!it.sku)continue;
+     if(stockOnly&&!it.sku)continue;
      if(cull&&it.hiddenBack&&it.facing*facing<-.02&&it.center.y<r.height-.025)continue;
      if(cull&&it.facing&&it.inset>.00001&&it.edge>=-.02&&it.above>0){
       const f=facing*it.facing;
@@ -1408,17 +1396,9 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    if(shells)triangles+=shells.finish();
    summary.faces=triangles
   }
-  U.artbox={catalog,stages,counts,stock41:id=>records.find(r=>r.i===id)?.parts,records:records.map(r=>[r.id,r.i,r.count]),update,meshes:bins.map(b=>b.mesh).concat(shells?[shells.mesh]:[])};
+  U.artbox={catalog,stages,counts,records:records.map(r=>[r.id,r.i,r.count]),update,meshes:bins.map(b=>b.mesh).concat(shells?[shells.mesh]:[])};
   return {update,dispose(){for(let t of maps)t.dispose()}}
  }
-
- // 기존 SKU 순. 제목과 위치를 유지하고 표지 안쪽 삽화만 교체한다.
- // 0~9 그림책, 10~19 소설·산문, 20~29 요리·여행·취미. 같은 SKU에는 항상 같은 그림.
- const jackets41={
-  P01:[10,11,12,0,18,13],P02:[14,25,26,15,1,16],
-  P05:[27,28,23,29,20,21],P06:[17],P07:[22],
-  P08:[18,23,2,3,19,10,4,24,11,5],P09:[12,6,7,8,9,13,22,17,16,21]
- };
 
  // Four collections, survey work-10f-table-1223 @ 3eee5968, metres from front-left.
  // row = fixture, code, family, centre XY, yaw, width/depth/height, finish, accent, openings, catalogue, facings.
@@ -1487,11 +1467,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     for(let i=j;i<j+27;i+=9){
      const v=fn(geo[i],geo[i+1],geo[i+2]);geo[i]=v[0];geo[i+1]=v[1];geo[i+2]=v[2]
     }
-   }
-   renormal(begin)
- }
- function renormal(begin){
-   for(let j=begin;j<geo.length;j+=27){
     const A=geo[j+9]-geo[j],B=geo[j+10]-geo[j+1],C=geo[j+11]-geo[j+2],E=geo[j+18]-geo[j],F=geo[j+19]-geo[j+1],G=geo[j+20]-geo[j+2];
     let x=B*G-C*F,y=C*E-A*G,z=A*F-B*E,l=hypot(x,y,z)||1;
     geo[j+4]=geo[j+13]=geo[j+22]=((127*x/l+128.5|0)<<16)|((127*y/l+128.5|0)<<8)|(127*z/l+128.5|0)
@@ -1508,7 +1483,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    if(pic<0)pad(x,y,z,w,d,col,6);
    else face([x-w/2,y,z+d/2],[x+w/2,y,z+d/2],[x+w/2,y,z-d/2],[x-w/2,y,z-d/2],paper,5,[(pic%7*146+5.3)/1022,1-((pic/7|0)*146+140.7)/1022,135.4/1022,135.4/1022])
  }
- function turn(j,t,ox=0,oz=0){let a=cos(t),b=sin(t);for(let i=j;i<geo.length;i+=9){const x=geo[i],z=geo[i+2];geo[i]=ox+a*(x-ox)+b*(z-oz);geo[i+2]=oz+a*(z-oz)-b*(x-ox)}renormal(j)}
+ function turn(j,t,ox=0,oz=0){let a=cos(t),b=sin(t);adjust(j,(x,y,z)=>[ox+a*(x-ox)+b*(z-oz),y,oz+a*(z-oz)-b*(x-ox)])}
  function ball(x,y,z,w,h,d,c,n=6,m=3){
   loft([[y,.38*w,.38*d,x,z],[y+h*.37,w,d,x,z],[y+h*.68,.93*w,.93*d,x,z],[y+h,.37*w,.37*d,x,z]],n,c,1,m)
  }
@@ -1603,30 +1578,23 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    }
  }
 
- // 직전에 만든 표지 네 모서리의 재질 번호만 바꾼다. 원래 무늬·UV는 보존한다.
- function jacket41(cell){
-  if(cell==null)return;
-  const begin=geo.length-6*9+5,k=geo[begin],bank=k===5?128:k===6?160:k===8?192:k===61?224:0;
-  if(bank)for(let j=begin;j<geo.length;j+=9)geo[j]=bank+cell;
- }
  function sculpt(s,m,serial){
   const [key,name,f,desc,cs,pic]=m,seed=hash(key+desc),v=seed%7,g=(seed%101)/101,j=seed%3,
    c=clr(cs[0]||hero),p0=pal[(seed+2)%12],c2=mix(c,milk,.49),a=mix(c,coal,.43),b=mix(c,p0,.64),on=abs(s[10])>89;
-  const txt=name+' '+desc,cover41=jackets41[code]?.[s[0]];
+  const txt=name+' '+desc;
   const at=(o,d,t)=>box(o,.01,0,d,1,.65,t);
   function stack(n,u=0,z=0,w=1,h=1,d=.93,sw=0,base=0){
    for(let i=0;i<n;i++){
     let y=base+i*h/n,cc=i===n-1?c:mix(c,pal[(seed+i)%12],i%2?.49:.16),start=geo.length,xc=u+(/계단/.test(txt)?i*.035:0);
     box(xc,y,z,w,h/n*.996,d,cc,7);
     pad(xc,y+h/n*.998,z,w*.95,d*.94,cc,6);
-    if(f==='책탑'&&i===n-1)jacket41(cover41);
     if(sw)turn(start,(i-(n-1)*.45)*sw,xc,z);
    }
   }
   const faceBook=(w=1,h=1,x=0,y=0,p=pic,z=0,d=.7)=>{
    let u=geo.length;
    box(x,y,z,w,h,d,c,10);
-   plaque(p,x,y+.01,z+d*.503,w*.985,h-.02,c);jacket41(cover41);
+   plaque(p,x,y+.01,z+d*.503,w*.985,h-.02,c);
    pad(x,y+h+.0007,z,w*.929,d*.81,cream,7);
    if(/악보/.test(name))front(x,y+h*.25,z+d*.51,w*.89,h*.58,milk,8);
    adjust(u,(x0,y0,z0)=>[x0,y0,z0-(y0-y)*(.22+.15*g)])
@@ -1636,7 +1604,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     let s0=geo.length;
     box(.25*i,0,0,.5,.22,1,c,7);foil(.25*i,.221,0,.46,.93,paper,i>0?pic:-1);
     if(pic<0||i<0)pad(.25*i,.223,0,.41,.82,paper,8);
-    if(i>0)jacket41(cover41);
     adjust(s0,(x,y,z)=>[x,y+abs(x)*.18,z-(y*.13)])
    }
   }
@@ -1672,7 +1639,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   }
   if(key==='P06-4'){stack(3);return}
   if(f==='대표모형'&&key==='P06-1'){
-   stack(15,0,0,.84,1,.84,.134);const i=geo.length;foil(0,1.001,0,.83,.805,c,pic);jacket41(cover41);turn(i,7.7*.134);return
+   stack(15,0,0,.84,1,.84,.134);const i=geo.length;foil(0,1.001,0,.83,.805,c,pic);turn(i,7.7*.134);return
   }
   if(key==='P07-1'){
    spread();for(let i=-2;i<=2;i++){
@@ -1708,8 +1675,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    for(let i=0;i<3;i++){
     let x=(i-1)*.32,y=.915+sin(seed+i)*.065,N=Math.floor(n*(i+1)/3)-Math.floor(n*i/3);
     box(x,.09,0,.319,y,.95,mix(c,p0,i*.13),1);front(x,.09,.476,.319,y,mix(c,p0,.12*i),30+N);
-    pad(x,.091+y,0,.312,.902,milk,60+N);
-    if(f==='책상자')jacket41(cover41)
+    pad(x,.091+y,0,.312,.902,milk,60+N)
    }
    if(/기댐/.test(desc))adjust(k0,(x,y,z)=>[x-y*.17,y,z]);
    return
@@ -2241,7 +2207,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    }
    const X=w/(R-L),Y=h/(U-E),Z=d/(F-B);
    if(max(abs(L),abs(R),abs(B),abs(F),abs(U),abs(E))>7||!isFinite(X+Y+Z)||X<=0||Y<=0||Z<=0)throw Error(code+' invalid facing');
-   for(let i=0;i<geo.length;i+=9){geo[i]=x+(geo[i]-L)*X-w*.5;geo[i+1]=y+(geo[i+1]-E)*Y;geo[i+2]=z+(geo[i+2]-B)*Z-d*.5}renormal(0);
+   adjust(0,(u,v,j)=>[x+(u-L)*X-w*.5,y+(v-E)*Y,z+(j-B)*Z-d*.5]);
  }
  function supports(s,m,hook){
    const [ix,x,y,z,w,d,h,n,rows,l,deg,by,sl,way,style,gap,sw,sd]=s,[sku,name,f]=m;
@@ -2433,24 +2399,20 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   attribute vec3 axis10;attribute vec4 color10;
   varying vec3 N,P,col;
   varying vec2 st;
-  varying vec2 panel41;
+  varying float k;
   vec3 split10(float f){return vec3(floor(f/65536.),mod(floor(f/256.),256.),mod(f,256.));}
   void main(){
    P=position;N=(axis10-128.)/127.;col=color10.xyz/255.;
-   float a=color10.w-128.;
-   panel41=a<0.?vec2(color10.w,-1.):vec2(a<32.?5.:a<64.?6.:a<96.?8.:61.,mod(a,32.));
-   st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
+   k=color10.w;st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);
   }`;
   const fs=`
-  uniform sampler2D sheet,finish,book41;
-  uniform float bookReady41;
+  uniform sampler2D sheet,finish;
   uniform vec4 maple;
   varying vec3 N,P,col;
   varying vec2 st;
-  varying vec2 panel41;
+  varying float k;
   float rnd(float x){return fract(sin(x*7.337)*1753.88);}
   void main(){
-    float k=panel41.x;
     vec3 n=normalize(N),c=col;
     vec3 view=normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2]));
     float rim=1.-abs(dot(view,n)),light=.886+.161*n.y+.056*n.x+.042*n.z;
@@ -2528,41 +2490,10 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
       vec3 a=texture2D(finish,maple.xy+fract(p*.8)*maple.zw).rgb;
       c*=.81+.30*dot(a,vec3(.33333));
     }
-    if(bookReady41!=0.&&panel41.y>-.5){
-      // 앞뒤 제목 띠와 책등은 그대로 둔다. 셀의 위아래와 기존 재킷 아틀라스의 UV 방향을 맞춘다.
-      vec2 uv41=k<5.5?(mod(st*1022.,146.)-5.3)/135.4:st;
-      vec2 box41=abs(k-6.)<.25?vec2(.92,.87):vec2(.91,.70);
-      vec2 offset41=vec2(.5,abs(k-6.)<.25?.5:.455);
-      vec2 p41=(uv41-offset41)/box41;
-      // 실제 종이의 가로세로 비율을 사용한다. 시점이 달라져도 그림이 늘어나지 않는다.
-      vec2 x41=dFdx(uv41),y41=dFdy(uv41);
-      vec3 dx41=dFdx(P),dy41=dFdy(P);
-      float w41=length(dx41*y41.y-dy41*x41.y)*box41.x;
-      float h41=length(dy41*x41.x-dx41*y41.x)*box41.y;
-      float aspect41=w41/max(h41*.75,1.e-12);
-      p41*=max(vec2(1.),vec2(aspect41,1./max(aspect41,.00001)));
-      if(max(abs(p41.x),abs(p41.y))<=.5){
-        float id41=floor(panel41.y+.5);
-        vec2 cell41=vec2(mod(id41,6.),4.-floor(id41/6.));
-        vec2 sub41=vec2(.5)+p41*(vec2(1.)-vec2(4./192.,4./256.));
-        vec2 at41=(cell41+sub41)/vec2(6.,5.);
-        if(bookReady41<0.)at41.y=1.-at41.y;
-        c=texture2D(book41,at41).rgb;
-      }
-    }
     gl_FragColor=vec4(pow(clamp(light*c,0.,1.),vec3(2.2)),1.);
     #include <encodings_fragment>
   }`;
-  const mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:{sheet:{value:sheet},finish:{value:tex},book41:{value:sheet},bookReady41:{value:0},maple:{value:new T.Vector4(...uvFor('M12'))}},side:T.DoubleSide});
-  // 층이 열린 뒤 받은 공용 그림 한 장. 진열 중이든 손에 들었든 같은 재질을 쓴다.
-  mat.extensions.derivatives=true;
-  let live41=true;
-  U.loadBook41=t=>{
-   if(!live41||t&&(!t.isTexture||t.image?.width!==1152||t.image?.height!==1280))return false;
-   mat.uniforms.book41.value=t||sheet;
-   mat.uniforms.bookReady41.value=t?(t.flipY===false?-1:1):0;
-   mat.uniformsNeedUpdate=true;return true
-  };
+  const mat=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:{sheet:{value:sheet},finish:{value:tex},maple:{value:new T.Vector4(...uvFor('M12'))}},side:T.DoubleSide});
   const buffer=new T.BufferGeometry(),mesh=new T.Mesh(buffer,mat);
   mesh.name='10F · four retail collections';mesh.frustumCulled=false;root.add(mesh);
   // Conservative visibility cone for each triangle inside a finished compartment.
@@ -2625,22 +2556,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   buffer.setAttribute('axis10',new T.BufferAttribute(normal,3));
   buffer.setAttribute('uv',new T.BufferAttribute(uv,2,true));buffer.setIndex(ib);
   const eye=new T.Vector3(),el=document.querySelector("canvas");let stamp='';
-  let requested41=false,cover41=null;
-  function afterOpen41(){
-   if(requested41||!live41||win.PARKING?.floor?.C?.unit10!==U)return;
-   requested41=true;
-   bookImage41().then(im=>{
-    if(!im||!live41||win.B5?.C?.unit10!==U)return;
-    cover41=new T.Texture(im);
-    cover41.name='10F · 책 표지 30종';
-    cover41.needsUpdate=true;
-    U.loadBook41(cover41);
-    win.B5.resize();
-    win.PARKING.refresh()
-   })
-  }
   function update(cam,span,fr){
-   if(!requested41)afterOpen41();
    const ortho=!!cam.isOrthographicCamera;
    cam.getWorldDirection(eye).negate();
    const {x,y,z}=eye,active=groups.filter(g=>fr.intersectsSphere(g.sphere));
@@ -2651,7 +2567,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    for(let b of active){
      let axis=b.ca*z+b.sa*x,lat=b.ca*x-b.sa*z,begin=count;
      for(let g of b.parts){
-       if(g.away41||!fr.intersectsBox(g.bounds))continue;
+       if(!fr.intersectsBox(g.bounds))continue;
        // A closed cabinet is opaque on three sides and at the top. Reject a
        // facing only if its closest AND lowest possible point cannot be seen.
        if(ortho&&g.face&&g.inset>.0004&&y>=0){
@@ -2674,11 +2590,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    ib.updateRange.offset=0;ib.updateRange.count=count;if(count)ib.needsUpdate=true;
    rep.display=count/3;rep.active=tally;rep.occluded=occluded;rep.pxPerM=px
   }
-  // 손님이 가져간 낱개만 가림. 같은 시점에서도 진열·반납 때는 인덱스를 다시 씀.
-  U.folio={update,mesh,stock41(start){
-   for(const b of groups){const g=b.parts.find(p=>p.start===start);if(g)return g}
-  },dirty41(){stamp=''}};return {update,dispose(){live41=false;mat.uniforms.book41.value=null;
-    cover41?.dispose();cover41=null;sheet.dispose()}}
+  U.folio={update,mesh};return {update,dispose(){sheet.dispose()}}
  }
 
  const tiles={"D13": [5, 5, 133, 400], "G07": [5, 415, 216, 504], "G05": [5, 929, 216, 504], "G11": [5, 1443, 216, 504], "G08": [231, 5, 216, 504], "G09": [231, 519, 216, 504], "G06": [231, 1033, 216, 504], "G03": [457, 5, 216, 504], "G01": [457, 519, 216, 504], "G02": [457, 1033, 216, 504], "G04": [683, 5, 216, 504], "G10": [909, 5, 252, 504], "D01": [231, 1547, 225, 400], "D02": [466, 1547, 240, 400], "S02": [1171, 5, 445, 445], "M24": [1626, 5, 154, 154], "M23": [1790, 5, 154, 154], "M19": [1626, 169, 154, 154], "M18": [1790, 169, 154, 154], "M17": [1626, 333, 154, 154], "M15": [1790, 333, 154, 154], "M12": [1171, 460, 215, 215], "M11": [1396, 460, 215, 215], "M10": [1621, 497, 154, 154], "M08": [1785, 497, 154, 154], "M07": [1621, 661, 215, 215], "M21": [1846, 661, 154, 154], "T01": [716, 519, 402, 268], "T02": [1128, 685, 402, 268], "T03": [716, 797, 402, 268], "S04": [1540, 886, 445, 250], "S03": [683, 1146, 445, 223], "S05": [716, 1379, 445, 223], "S06": [1138, 1146, 445, 223], "S07": [1593, 1146, 445, 223], "S01": [716, 1612, 445, 223], "S26": [1128, 963, 274, 137], "S23": [716, 1845, 274, 137], "S22": [1000, 1845, 274, 137], "S21": [1171, 1379, 274, 137], "S20": [1171, 1526, 274, 91]};
@@ -2794,7 +2706,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
  const material=(name,clear=false)=>{let m=new T.ShaderMaterial({name,vertexShader:vs,fragmentShader:fs,uniforms:{graph:{value:tex}},transparent:clear,depthWrite:!clear,side:T.FrontSide,polygonOffset:false});m.map=tex;return m};
  let edition=0;
  let group='joinery',index=-1,hidden=false,detail=0;
- const rgb26=new Map(),rgb=c=>{let v=rgb26.get(c);if(!v){const n=parseInt(c.slice(1),16);rgb26.set(c,v=[(n>>16)/255,((n>>8)&255)/255,(n&255)/255])}return v},face1=new T.Vector3(),face2=new T.Vector3();
+ const rgb=c=>{const n=parseInt(c.slice(1),16);return [(n>>16)/255,((n>>8)&255)/255,(n&255)/255]};
  const solid=[],sets={};for(const k of ['finish','glass','fire'])sets[k]={pos:[],nor:[],col:[],map:[],idx:[],parts:[]};
  const V=(x,y,z)=>new T.Vector3(x,z,-y);
  let x,y,w,d,H,angle,ux,uy;
@@ -2812,19 +2724,17 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
  function addFace(key,pts,color,img=null,fx=0,crop=null,limit=detail,rev=false){
   let g=sets[key],k=g.pos.length/3;
   const uv=fx>=5&&fx<=8||fx===10?[0,0,1,1]:uvFor(img,crop||undefined);
-  let n=face1.copy(pts[1]).sub(pts[0]).cross(face2.copy(pts[2]).sub(pts[0])).normalize(),ctr=new T.Vector3();
+  let n=pts[1].clone().sub(pts[0]).cross(pts[2].clone().sub(pts[0])).normalize(),ctr=new T.Vector3();
   for(const p of pts)ctr.add(p);ctr.multiplyScalar(1/pts.length);
   const start=g.idx.length;
   const co=rgb(color);
   for(let j=0;j<pts.length;j++){
-   const q=pts[j];g.pos.push(q.x,q.y,q.z);g.col.push(co[0],co[1],co[2],fx);
-   if(fx>=11&&fx<=14){g.nor.push(uv[2],uv[3],1);g.map.push(uv[0],uv[1]);continue}
-   g.nor.push(n.x,n.y,n.z);
+   g.pos.push(...pts[j].toArray());g.col.push(...co,fx);g.nor.push(...n.toArray());
+   if(fx>=11&&fx<=14){g.nor.splice(-3,3,uv[2],uv[3],1);g.map.push(uv[0],uv[1]);continue}
    g.map.push(uv[0]+(j===1||j===2?uv[2]:0),uv[1]+(j>1?uv[3]:0));
   }
   for(let j=1;j<pts.length-1;j++){g.idx.push(k,k+j,k+j+1);if(rev)g.idx.push(k,k+j+1,k+j)}
-  let far=-Infinity;for(const q of pts)far=max(far,q.distanceTo(ctr));
-  g.parts.push({...clip(ctr,far+.01,limit),upright:abs(n.y)<1e-5,skin26:skin26&&abs(n.y)<1e-5?[n.x,n.z]:null,start,len:g.idx.length-start});
+  g.parts.push({...clip(ctr,max(...pts.map(v=>v.distanceTo(ctr)))+.01,limit),upright:abs(n.y)<1e-5,skin26:skin26&&abs(n.y)<1e-5?[n.x,n.z]:null,start,len:g.idx.length-start});
  }
  function panel(u,v,z,W,Z,img,c=white,fx=2,crop=null,r=0,key='finish',limit=detail,rev=false){
   let ll=cos(r)*W*.5,dd=sin(r)*W*.5;
@@ -3913,10 +3823,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
     folio(-.537,.031,H,.246,.168,i,i===16||i===117)
    }else{
     kettle(.773,-.118,.75,sea,i);cup(.938,.083,.75,1,.86,milk);
-    if(globalThis.Dining40){
-     board('사람용    카페 라떼  5,500   ·   허브차  5,000',-.26,V+.004,.57,1.04,.099,'#FFEFCE','#344E47')
-     board('반려견용    단호박 케이크  6,000',-.26,V+.004,.433,1.04,.099,'#462715','#F1D5AE')
-    }else for(let k=-1;k<=1;k++)lat(-.778+.158*k,0,H+.121,[[0,.046],[.018,.043],[.024,.019]],milk,8,glaze)
+    for(let k=-1;k<=1;k++)lat(-.778+.158*k,0,H+.121,[[0,.046],[.018,.043],[.024,.019]],milk,8,glaze)
    }
    if(i!==159)pens(.814,-.14,.75,.15,i,false)
   }else if(r.kind==='work'){
@@ -4031,7 +3938,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
 
  let omitBottom=false;
  function batchBoxes(){
-  globalThis.FLUSH26?.(solid,C,root); // 맞닿은 면 떼기(index.html)
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('10F · laminated finishes'),solid.length);
   const colors=new T.InstancedBufferAttribute(new Float32Array(solid.length*4),4),tile=colors.clone();
   g.setAttribute('panel10',tile);g.setAttribute('tone10',colors);
@@ -4043,7 +3949,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    // Orthographic views above the object cannot see the outward facing underside.
    g.setDrawRange(0,omitBottom?18:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,globalThis.Audit37?.face(o)||o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);cut26.setX(j,o.fvw||0);old[j]=o;o.last=j;changed=true}j++}
+   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);cut26.setX(j,o.fvw||0);old[j]=o;o.last=j;changed=true}j++}
    if(changed){cut26.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
    m.count=j;m.visible=j>0;return j*(omitBottom?6:12)
   });
@@ -4094,7 +4000,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   };
   const kit=C.fashion19,old=kit.update,release=kit.dispose;
   kit.dispose=function(){for(const {mesh} of signSets){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.dispose()}signSets.length=0;
-   for(const m of root.children){m.geometry?.dispose();[].concat(m.material||[]).forEach(q=>q.dispose());if(m.isInstancedMesh)m.dispose()}
+   for(const m of root.children){m.geometry.dispose();m.material.dispose();if(m.isInstancedMesh)m.dispose()}
    shop10.dispose();folio10.dispose();tex.dispose();root.removeFromParent();return release.apply(this,arguments)
   };
   // Frame data are rebuilt when the native retailer switches to a different detail level.
@@ -4307,25 +4213,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    }
   }
  }
- function checkout40(j){
-  // 문구점은 세로 살이 있는 전면, 나머지 매장은 돌 상판 아래의 높은 칸이다.
-  const title=({16:'도서 계산',66:'문구 계산',101:'용품 계산',117:'미용 접수 · 계산',146:'수리 접수 · 계산',159:'주문 · 계산'})[j];
-  if(!title)return;
-  const cafe=j===159,V=d/2-(j===66?.033:.012),U=cafe?.78:j===66?0:-.235;
-  const W=cafe?.50:j===117||j===146?.78:.62,Z=cafe?.322:.467;
-  b(U,V+.004,Z,W,.008,.193,brass);
-  board(title,U,V+.009,Z+.097,W-.021,.17,ivory,j===66?'#7b342d':'#273f48');
-  // 단말기 옆 빈 공간. 손님 쪽의 낮은 작업대와 기존 서류·상품은 그대로 둔다.
-  // 기존 스캐너·리본 절단기·저울·라벨기와 간격을 둔다. 수리점은 접수용지도 피한다.
-  const X=j===146?-.430:.302,Y=j===146?-.199:.180;
-  b(X,Y,H,.136,.171,.014,ink);
-  b(X,Y,H+.014,.156,.198,.089,'#414b4f');
-  b(X,Y+.024,H+.103,.152,.145,.009,'#596468');
-  b(X,Y-.056,H+.103,.112,.015,.003,ink);
-  b(X,Y-.056,H+.106,.08,.001,.064,white);
-  for(let k=0;k<4;k++)b(X-.003*k,Y-.055,H+.152-.009*k,.058-.006*k,.001,.002,ink);
-  b(X+.044,Y+.100,H+.077,.022,.002,.006,'#97dac3')
- }
  function till(j){
   const L=w-.64;
   b(0,0,0,w-.04,d-.037,.07,walnut);
@@ -4343,13 +4230,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   for(let q of [-1,0,1])plane(.122+q*.033,.186,H+.0635,.024,.026,null,q===1?'#abbf8d':ivory,0,'finish',14);
   if(j===159){
    b(-.777,0,H,.582,.404,.04,walnut);
-   if(globalThis.Dining40)for(const s of [-1,0,1]){
-    const X=-.778+.158*s
-    turned(X,0,H+.04,.072,.072,.007,white,.99,12)
-    for(let j=0;j<4;j++)turned(X,0,H+.047+j*.018,.055,.055,.018,j%2?'#fff2d6':s===0?'#c47827':'#ebad50',.99,12)
-    b(X,0,H+.119,.056,.012,.009,'#B17237')
-    for(const i of [-1,1])for(const q of [-1,1])turned(X+i*.027,q*.008,H+.119,.011,.011,.01,'#C78849',.96,8)
-   }else for(const s of [-1,0,1])turned(-.778+.158*s,0,H+.04,.068,.068,.083,'#dcad76',.8,7,12);
+   for(const s of [-1,0,1])turned(-.778+.158*s,0,H+.04,.068,.068,.083,'#dcad76',.8,7,12);
    glazed(-.777,.198,H+.16,.577,.268,.22);plane(-.777,0,H+.293,.58,.4,null,'#c7e4e2',-.28,'glass')
   }
  }
@@ -4670,7 +4551,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   for(const [X,Y,turn,L,wide]of low26){
    place(X,Y,turn*PI/2);const G=wide?.92:L,u=(G-L)/2
    for(const s of [-1,1])b(u+s*(G/2-.02),0,.01,.04,.075,.99,'#3b3a3a',steel)
-   if(!globalThis.Home38?.swingDoor(T,U,'10F',260+X+u*cos(angle),18-Y-u*sin(angle),angle,G-.09)){b(u,0,.13,G-.09,.036,.8,'#7b6047',oak);b(u,0,.94,G-.09,.046,.045,brass);b(u+G*.32,0,.83,.1,.075,.026,brass)}
+   b(u,0,.13,G-.09,.036,.8,'#7b6047',oak);b(u,0,.94,G-.09,.046,.045,brass);b(u+G*.32,0,.83,.1,.075,.026,brass)
    if(wide){b(G/2,0,.01,L-G,.06,.94,'#d9cbb2',oak);b(G/2,0,.95,L-G,.09,.045,ivory,stone)}
   }
   const base='#797a73',frame='#534537';
@@ -4864,7 +4745,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   log.byType[group]=(log.byType[group]||0)+1;
   U.bounds[j]={kind:group,box:r.box,face:r.face,z:r.z0||0,h:H};
   if(!r.shop26&&!['gpart','sign','hangsign','hood','meshdoor','fframe'].includes(group))shadow(0,0,.036,w+.26,d+.24);
-  if(eye40H&&group==='count')checkout40(j);
   if(stationery.has(j)||four10.has(j))continue;
   switch(group){
    case 'shelf':case 'bookw':case 'slim':case 'case':case 'rack':case 'capsule':case 'cage':case 'gui':
