@@ -1,2 +1,2 @@
-python3 tools/people_door_shot.py out 11F "여닫이:35:.6:.85:5:d,미닫이:38:.6:.85:5:d"; python3 tools/people_door_shot.py out 12F "미는문:41:.6:.85:5:d,미는문2:40:.6:.85:5:d,미닫이:28:.6:.85:6:d"
-TRACE=1F:54,4F:76 NAT2=0 python3 tools/door_live.py 1F 4F 12F 11F 14F 16F
+python3 tools/door_drawn.py 15F 11F 12F 13F 14F 16F 17F 8F 9F 10F
+python3 tools/door_drawn.py 1F B1 2F 3F 4F 5F 6F 7F

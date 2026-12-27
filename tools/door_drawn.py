@@ -1,0 +1,52 @@
+"""화면에 '그려진' 문짝이 문 엔진을 따라 실제로 비키나(깃허브 look 용): python3 tools/door_drawn.py <층…>  → out/그림문_<층>.json + 줄마다 표
+  사람 문 엔진이 '열렸다'고 아는 것과 화면의 문짝 그림이 다르면(문짝 그림을 못 떼었거나 일부만 뗀 문) 사람이 닫힌 문짝을 뚫고 지나감 — door_live/door_frames 는 엔진 값만 재서 못 잡음(12/27 15층 21번).
+  재는 법: 장면의 모든 그림(세모·같은 모양 여러 벌)에서 문 구멍 안(문 폭 안쪽, 두께 ±0.14 m, 높이 0.35~1.75 m)에 든 조각이 문 폭을 얼마나 가리나(0~1)를
+   ① 그대로(닫힘) ② 움직이는 문을 모두 다 열어 놓고  두 번 잼.  합격 = 닫힘 때 0.5 넘게 가리고, 다 열었을 때 0.2 아래.
+   '열어도 가림' = 문짝이 안 움직임(뚫고 감) · '닫혀도 안 가림' = 문짝 그림이 없거나 늘 열린 채(뚫는 것은 아님, 적기만) . 불합격이 있으면 끝값 1
+  못 재는 것: InstancedBufferGeometry 로 그린 조각. 반쯤 열린 각도."""
+import sys,os,time,json
+from playwright.sync_api import sync_playwright
+H=os.path.dirname(os.path.abspath(__file__));out='out';os.makedirs(out,exist_ok=True);P=lambda *a:print(*a,flush=True);bad=0
+SCAN=r'''([doors,G])=>{const T=THREE,V=new T.Vector3(),M=new T.Matrix4(),Hh=new Map(),res={};
+ for(const q of doors){res[q.i]=[];for(let a=-1;a<2;a++)for(let b=-1;b<2;b++){const k=Math.floor(q.x/3)+a+','+(Math.floor(q.z/3)+b);(Hh.get(k)||Hh.set(k,[]).get(k)).push(q)}}
+ const near=(x,z)=>Hh.get(Math.floor(x/3)+','+Math.floor(z/3)),loc=(q,x,z)=>[(x-q.x)*q.u[0]+(z-q.z)*q.u[1],(x-q.x)*q.n[0]+(z-q.z)*q.n[1]]
+ const add=(q,pts)=>{let a=9,b=-9,y0=9,y1=-9;for(const p of pts){const y=p[1]-G,[t,n]=loc(q,p[0],p[2]);if(Math.abs(n)>.14||Math.abs(t)>q.w/2+.06)return;a=Math.min(a,t);b=Math.max(b,t);y0=Math.min(y0,y);y1=Math.max(y1,y)}if(y1<.35||y0>1.75||y1-y0<.25&&b-a<.25)return;res[q.i].push([a,b])}
+ let skipped=0
+ for(const s of window.S7){if(!s.isScene)continue;s.updateMatrixWorld?.(true);const go=o=>{if(!o.visible)return;if(o.isMesh&&o.geometry?.attributes?.position){const g=o.geometry,Pp=g.attributes.position,I=g.index
+    if(o.isInstancedMesh){g.computeBoundingBox();const b=g.boundingBox;for(let i=0;i<o.count;i++){o.getMatrixAt(i,M);M.premultiply(o.matrixWorld);const L=near(M.elements[12],M.elements[14]);if(!L)continue;const pts=[];for(let k=0;k<8;k++){V.set(k&1?b.max.x:b.min.x,k&2?b.max.y:b.min.y,k&4?b.max.z:b.min.z).applyMatrix4(M);pts.push([V.x,V.y,V.z])}for(const q of L)add(q,pts)}}
+    else if(g.isInstancedBufferGeometry)skipped++
+    else{const e=o.matrixWorld.elements,n=Math.min(I?I.count:Pp.count,g.drawRange.start+(g.drawRange.count===Infinity?1e12:g.drawRange.count)),W=k=>{V.fromBufferAttribute(Pp,k).applyMatrix4(o.matrixWorld);return [V.x,V.y,V.z]}
+     for(let i=g.drawRange.start;i+2<n;i+=3){const a=I?I.getX(i):i;const x=Pp.getX(a),y=Pp.getY(a),z=Pp.getZ(a),wx=e[0]*x+e[4]*y+e[8]*z+e[12],wz=e[2]*x+e[6]*y+e[10]*z+e[14],L=near(wx,wz);if(!L)continue;const b=I?I.getX(i+1):i+1,c=I?I.getX(i+2):i+2;if(a===b||b===c)continue;const pts=[W(a),W(b),W(c)];for(const q of L)add(q,pts)}}}
+   for(const c of o.children)go(c)};go(s)}
+ const cov={};for(const q of doors){const lo=-q.w/2+.07,hi=q.w/2-.07,L=res[q.i].map(([a,b])=>[Math.max(lo,a),Math.min(hi,b)]).filter(v=>v[1]>v[0]).sort((a,b)=>a[0]-b[0]);let c=0,e=lo;for(const [a,b] of L){if(b<=e)continue;c+=b-Math.max(a,e);e=b}cov[q.i]=[+(c/(hi-lo)).toFixed(2),res[q.i].length]}
+ return {cov,skipped}}'''
+with sync_playwright() as w:
+  b=w.chromium.launch(**({'executable_path':os.environ['CHROME_EXE']} if os.environ.get('CHROME_EXE') else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
+  p=b.new_page(viewport={'width':390,'height':600});p.set_default_timeout(400000);p.on('pageerror',lambda e:P('!! JS',str(e)[:200]))
+  p.goto('http://127.0.0.1:'+os.environ.get('PT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)')
+  p.evaluate('''()=>{window.S7=new Set();const o=THREE.Object3D.prototype.updateMatrixWorld;THREE.Object3D.prototype.updateMatrixWorld=function(...v){if(!this.parent)S7.add(this);return o.apply(this,v)}}''')
+  for f in sys.argv[1:]:
+    try:
+      D=json.load(open(f'{H}/../lab/people/doors/{f}.json'));FJ=json.load(open(f'{H}/../lab/people/floors/{f}.json'));G=FJ.get('ground',0);name={q['i']:q for q in D}
+      p.evaluate('()=>S7.clear()');p.evaluate("async f=>{await enterFloor(f)}",f)
+      p.evaluate('async()=>{for(let i=0;i<900&&!(People6?.live?.on&&People6.live.sim.ways&&People6.live.sim.ways.view);i++){dirty=true;await new Promise(r=>setTimeout(r,100))}}');p.wait_for_timeout(1500)
+      ways=p.evaluate('k=>{const s=People6.live.sim,W=s.ways;if(!W)return [];const V=W.view;return W.all.filter(q=>q.f===s.frames[k]&&q.kind!=="held").map(q=>({i:q.i,x:q.x,z:q.z,u:q.u,n:q.n,w:q.w,kind:q.kind,free:q.free||0,slide:q.slide||0,pair:q.pair,v:q.kind==="card"?Math.max(...q.th)/1.534:q.v,shows:V?V.shows(q):-9}))}',f)
+      if not ways:P(f'[{f}] 움직이는 문 없음');continue
+      c0=p.evaluate(SCAN,[ways,G])
+      p.evaluate('''k=>{const s=People6.live.sim,W=s.ways;window.H7=setInterval(()=>{for(const q of W.all){if(q.f!==s.frames[k]||q.kind==='held')continue;if(q.kind==='card'){const j=q.leaf>0?1:0;q.th[j]=1.534;if(q.slide)q.th=[1.534,1.534];q.goalT=1.534}else{q.v=1;q.goal=1;q.seen=1e12;q.rev7=null}}dirty=true},40)}''',f)
+      p.wait_for_timeout(int(os.environ.get('WAIT','4000')));c1=p.evaluate(SCAN,[ways,G])
+      if os.environ.get('SHOT'):p.screenshot(path=f'{out}/그림문_{f}_다연.jpg',type='jpeg',quality=80)
+      p.evaluate('''k=>{clearInterval(H7);const s=People6.live.sim;for(const q of s.ways.all){q.seen=0;q.goalT=0}}''',f)
+      rows=[];nb=0
+      for q in ways:
+        a,b_=c0['cov'][str(q['i'])][0],c1['cov'][str(q['i'])][0];was=q['v']
+        v='열어도 가림' if b_>=.2 else ('닫혀도 안 가림' if a<.5 and was<.05 else '합격')
+        if v=='열어도 가림':nb+=1
+        rows.append({**{k:q[k] for k in('i','kind','free','slide','pair','w','shows')},'x':round(q['x']-260,2),'y':round(18-q['z'],2),'was':round(was,2),'closed':a,'open':b_,'v':v,'name':(name.get(q['i'],{}).get('name','')+' → '+name.get(q['i'],{}).get('to',''))[:40]})
+      bad+=nb;json.dump({'floor':f,'rows':rows,'skipped':c1['skipped']},open(f'{out}/그림문_{f}.json','w'),ensure_ascii=False)
+      P(f'[{f}] 움직이는 문 {len(rows)} · 열어도 가림 {nb} · 닫혀도 안 가림 {sum(r["v"]=="닫혀도 안 가림" for r in rows)} · 못 잰 그림 {c1["skipped"]}')
+      for r in rows:
+        if r['v']!='합격':P('   ',r['v'],r['i'],r['kind']+('(미는)' if r['free'] else '')+('(미닫)' if r['slide'] else ''),'짝',r['pair'],'폭',r['w'],'이음',r['shows'],f'가림 닫힘 {r["closed"]} → 열림 {r["open"]}',f'({r["x"]},{r["y"]})',r['name'])
+    except Exception as e:P(f,'오류',str(e)[:300]);bad+=1
+  b.close()
+P('불합격' if bad else '합격');sys.exit(1 if bad else 0)
