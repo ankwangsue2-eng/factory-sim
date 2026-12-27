@@ -294,10 +294,10 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    }
   }
   function set(g,lv){
-   if(g.original35){g.indices=null;return}
+   if(g.original35){if(g.active>0){delta.fill(0,g.v*6,(g.v+g.nv)*6);minV=min(minV,g.v);maxV=max(maxV,g.v+g.nv)}g.active=0;g.indices=null;return}
    if(g.active===lv)return;
    g.active=lv;
-   const a=unit[lv],b=unit[lv+1];
+   const a=unit[lv],b=0;   // 단계 사이 섞기 없음(반 점 안이라 바뀌어도 안 보임)
    if(b)reduce(g,b,3);
    if(!a){g.indices=null;if(!b)return}
    else{
@@ -330,8 +330,9 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   return function(span,fr,pr,used,ortho){
    refresh35?.()
    const height=max(700,min(940,window.innerHeight||900)),ppm=height/span;
-   const lv=0
-   step.value.set(0,0)
+   // 묶음 칸(unit[lv]) 하나가 화면 반 점(기기 점)보다 작을 때만 한 칸 안의 세모를 합침 — 다가가면 원래 모양(Fine45, 12/27). 끄기 &fine45=0
+   const lv=ortho?win.Fine45?.level(unit,window.innerHeight/span)||0:0
+   step.value.set(unit[lv]/78,0)
    let n=0,rich=0,moved=lastLevel!==lv,error=0,original=0;
    seen.length=0;
    outer:for(const g of groups){
@@ -943,6 +944,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
   let span=0,top=false,wide=false,planView=false;
   let mid=false;
+  let dot45=0;   // 지름이 기기 점 하나보다 작은 조각만 안 그림(Fine45, 12/27). 끄기 &fine45=0
   const show=r=>{if(r.fitting35>=0&&!win.Outfit35?.interior("2F",r.fitting35))return false; if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.tile)return (viewMode[r.row]===3||viewMode[r.row]===2)&&(!ortho||r.tile.dot(eye)>.00001);
    if(r.merchandisingRow&&stock2[r.row]){if(r.band>1||r.top&&!top)return false}
@@ -953,12 +955,12 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
     if(r.band>1||r.top&&!top)return false; // 광수 12/25 "의자가 멀리서와 가까이서 다르다": 멀리용 대역(다른 색·다리 없는 상자·그림판)을 없애고 어느 배율에서나 같은 물건 하나만 씀
    }
    sphere.center.copy(r.ctr);sphere.radius=r.r;
-   return fr.intersectsSphere(sphere)
+   return 2*r.r>=dot45&&fr.intersectsSphere(sphere)
   };
   let ortho=false;
   const sync=(pose,cam)=>{
    eye26=cam.isOrthographicCamera?[sin(pose[3]),cos(pose[3])]:null;
-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=false;
+   dot45=win.Fine45?.on&&cam.isOrthographicCamera?pose[5]/innerHeight/(window.devicePixelRatio||1):0;span=pose[5];top=!!C.groups.sliceLid?.visible;wide=false;
    mid=false;planView=false;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);

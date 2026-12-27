@@ -331,7 +331,18 @@ function layer(T,scene){
    }`
  })
  material.extensions.derivatives=true
+ // 반 점(기기 점) 안에서만 각이 줄어드는 모양들(Fine45, 12/27): [이름, 겉모양 오차/반지름, 만드는 법]. 다가가면 온 모양. 끄기 &fine45=0
+ const TAU45=PI*2,hoop=(n,m)=>new T.LatheGeometry(Array.from({length:m+1},(_,i)=>new T.Vector2(1+.046*cos(TAU45*i/m),sin(TAU45*i/m))),n),miss=n=>1-cos(PI/n)
+ const less45={
+  oval:[[8,5],[6,4],[4,3]].map(([a,b])=>['oval '+a,miss(a)+miss(2*b),()=>new T.SphereGeometry(1,a,b)]),
+  disc:[10,6].map(n=>['disc '+n,miss(n),()=>new T.CylinderGeometry(1,1,1,n)]),
+  ring:[[14,4],[10,3],[6,3]].map(([a,b])=>['ring '+a,miss(a)+.046*2*miss(b),()=>hoop(a,b)]),
+  shell:[14,10,7].map(n=>['shell '+n,miss(n),()=>new T.LatheGeometry(SHELL.map(p=>new T.Vector2(...p)),n)])},form45={}
+ const SHELL=[[0,0],[.64,0],[.81,.22],[.98,.78],[1,1],[.947,1],[.88,.62],[.71,.11],[0,.11]]
+ for(const k in less45)for(const q of less45[k])form45[q[0]]=q[2]
+ let dots=0   // 1 m 가 기기 점 몇 개(0 = 늘 온 모양)
  function shape(t){
+  if(form45[t])return form45[t]()
   if(t==='box')return new T.BoxGeometry()
   if(t==='oval')return new T.SphereGeometry(1,12,7)
   if(t==='disc')return new T.CylinderGeometry(1,1,1,18)
@@ -360,7 +371,8 @@ function layer(T,scene){
   b.buffer=new T.InstancedInterleavedBuffer(a,16).setUsage(T.DynamicDrawUsage)
   ;['ax','ay','az','tint'].forEach((key,i)=>b.geo.setAttribute(key,new T.InterleavedBufferAttribute(b.buffer,4,i*4)))
  }
- function begin(linear=true){
+ function begin(linear=true,px=0){
+  dots=G.Fine45?.on&&px>0?px*Math.max(G.devicePixelRatio||1,G.R?.getPixelRatio?.()||1):0
   material.uniforms.encode.value=linear?1:0
   for(const k in bins)bins[k].n=0
  }
@@ -379,7 +391,13 @@ function layer(T,scene){
     if(i>=0&&p.sink){Y-=(1-remain)*p.sink*r;X*=.8+.2*remain;Z*=.8+.2*remain}
     w*=rx;d*=rx;h*=ry
    }
-   const b=bins[p.t]||make(p.t)
+   let t45=p.t
+   if(dots){
+    const big=Math.max(Math.abs(w),Math.abs(h),Math.abs(d))*scale*dots
+    if(big*(p.t==='box'?1.74:2.3)<1)continue   // 통째로 한 점보다 작음
+    for(const q of less45[p.t]||[])if(q[1]*big<.5)t45=q[0]
+   }
+   const b=bins[t45]||make(t45)
    if(b.n===b.size)grow(b)
    const A=b.array,i=16*b.n++,B=axis.elements
    matrix.makeRotationFromEuler(euler.set(p.rx,p.ry,p.rz,'YXZ')).premultiply(axis)
@@ -424,11 +442,11 @@ function localView(T,L,k){
  const plan=G.PEOPLE_FLOOR?.[k]?.F?.counters?.filter(s=>choices.has(s.title))||[]
  const at=new WeakMap(),seen=new Set(),near=[]
  function before(){
-  plate.begin()
+  plate.begin(true,group.userData.px45||0)
   const source=group.children[0],slots=source.material.uniforms.slot.value.image.data
   if(!codes.length){
    if(!Number.isFinite(D.items.dish_cake.l[0][0][3])){plate.end();return}
-   for(const name in D.items)if(name.startsWith('dish_'))for(const r of D.items[name].l[0])
+   for(const name in D.items)if(name.startsWith('dish_'))for(const l of D.items[name].l)for(const r of l)
     for(let j=0;j<r[4];j++)codes[r[3]+j]=name
   }
   near.length=0

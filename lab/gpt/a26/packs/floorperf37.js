@@ -220,7 +220,7 @@ function plain(T,o,g,m){
    cached={vs:m.vertexShader,kind:classify(m)}
    materials37.set(m,cached)
   }
-  return cached.kind===1||cached.kind===2&&m.uniforms.cell26?.value.x===0&&m.uniforms.cell26?.value.y===0
+  return cached.kind===1||cached.kind===2&&m.uniforms.cell26?.value.y===0
  }
  return !!(m.isMeshBasicMaterial||m.isMeshStandardMaterial||m.isMeshLambertMaterial||m.isMeshPhongMaterial||m.isMeshToonMaterial)
 }
@@ -283,6 +283,9 @@ function metadata(T,R,cam,o,g,m,v,sp,ms){
  Object.assign(d,{pos:arr,id:idx,v:idx?.version,pv:arr.version,nv:p.count,offset:p.offset||0,stride:arr.stride||3,begin,end,
   ms:rt?!!(rt.samples||rt.isWebGLMultisampleRenderTarget):ms,side:(d.rev?-1:1)*(m.side===T.DoubleSide?0:m.side===T.BackSide?-1:1),
   opaque:wall(T,m,R)})
+ // 반 점 안에서 모은 상품(Fine45): 옮긴 꼭짓점 자리로 셈
+ const cell=m.uniforms?.cell26?.value.x||0
+ if(cell){const f=g.attributes.from26;if(!f?.data||f.data.stride!==6||f.offset||f.normalized||d.stride!==3||d.offset)return null;d.cell=cell;d.mv=f.data;d.signature='모음'+cell+'/'+f.data.version}
  return d
 }
 function jobData(d){
@@ -355,7 +358,7 @@ function attach(T,R,B,key,wake){
    }catch(ex){fail(ex);return}
   }
   // Slice at most 256 KiB at a time; live camera invalidates the snapshot.
-  const {id,pos,...j}=d
+  const {id,pos,mv,...j}=d
   const p=pos.array,x=id?.array
   let a=0,b=0
   const length=d.racks?d.end:p.length
@@ -369,7 +372,9 @@ function attach(T,R,B,key,wake){
    }
    const until=now()+.75
    while(a<length){
-    const n=min(a+65536,length);j.src.set(p.subarray(a,n),a);a=n
+    const n=min(a+65535,length);j.src.set(p.subarray(a,n),a);
+    if(mv){const D=mv.array,c=d.cell,S=j.src;for(let i=a,k=a*2;i<n;i+=3,k+=6){S[i]+=c*D[k];S[i+1]+=c*D[k+1];S[i+2]+=c*D[k+2]}}
+    a=n
     if(now()>until){drain=setTimeout(scan,1);return}
    }
    if(x)while(b<d.end){

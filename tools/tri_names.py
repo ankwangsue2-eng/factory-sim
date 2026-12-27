@@ -7,11 +7,14 @@ JS='''async()=>{const L=window.People6?.live,ppl=L?.sim?.roster?.length??null
  const G=WebGL2RenderingContext.prototype,T={},gl=R.getContext();let cur='(그 밖)'
  const add=(mode,count,inst)=>{const t=(mode===4?count/3:mode===5||mode===6?Math.max(0,count-2):0)*inst,s=(T[cur]??=[0,0]);s[0]+=t;s[1]++}
  const o={};for(const [n,f] of [['drawElements',(m,c)=>add(m,c,1)],['drawArrays',(m,a,c)=>add(m,c,1)],['drawElementsInstanced',(m,c,t,of,i)=>add(m,c,i)],['drawArraysInstanced',(m,a,c,i)=>add(m,c,i)]]){o[n]=G[n];const own=Object.prototype.hasOwnProperty.call(gl,n)?gl[n]:null;G[n]=function(...a){f(...a);return o[n].apply(this,a)};if(own){o['own'+n]=own;gl[n]=function(...a){f(...a);return own.apply(this,a)}}}
+ // 여러 묶음을 한 번에 그리는 명령(사람 몸·옷)도 셈
+ const me=gl.getExtension('WEBGL_multi_draw'),mo={};if(me)for(const [n,f] of [['multiDrawElementsWEBGL',(m,c,co,t,o,oo,k)=>{for(let i=0;i<k;i++)add(m,c[co+i],1)}],['multiDrawArraysWEBGL',(m,f,fo,c,co,k)=>{for(let i=0;i<k;i++)add(m,c[co+i],1)}],['multiDrawElementsInstancedWEBGL',(m,c,co,t,o,oo,q,qo,k)=>{for(let i=0;i<k;i++)add(m,c[co+i],q[qo+i])}],['multiDrawArraysInstancedWEBGL',(m,f,fo,c,co,q,qo,k)=>{for(let i=0;i<k;i++)add(m,c[co+i],q[qo+i])}]]){mo[n]=me[n];me[n]=function(...a){f(...a);cur+='';return mo[n].apply(me,a)}}
  const rb=R.renderBufferDirect;R.renderBufferDirect=function(c,s,g,m,ob,gr){const names=[];for(let q=ob;q&&names.length<3;q=q.parent)if(q.name)names.push(String(q.name).slice(0,28));cur=(names.reverse().join(' > ')||'(이름 없음)')+' ['+(m.name||m.type)+(ob.isInstancedMesh?' ×'+ob.count:'')+']';try{return rb.call(this,c,s,g,m,ob,gr)}finally{cur='(그 밖)'}}
  let n=0;const d0=drawB5;drawB5=function(x){n++;return d0(x)}
  for(let i=0;i<30&&(i<4||n<1);i++){dirty=true;b5Time=9.91;await boot.frame();if(i>3)await new Promise(q=>setTimeout(q,300))}   // 7층처럼 첫 몇 장을 건너뛰는 층은 그려질 때까지
  drawB5=d0;n=Math.max(1,n)
  R.renderBufferDirect=rb;for(const n in o){if(n.startsWith('own'))gl[n.slice(3)]=o[n];else G[n]=o[n]}
+ if(me)for(const n in mo)delete me[n]
  const q=state.b5||{},rows=Object.entries(T).map(([k,v])=>[k,Math.round(v[0]/n),Math.round(v[1]/n)]).sort((a,b)=>b[1]-a[1])
  return {people:ppl,frames:n,status:{tri:(q.base?.triangles||0)+(q.moving?.triangles||0),calls:(q.base?.calls||0)+(q.moving?.calls||0)},sum:rows.reduce((s,r)=>s+r[1],0),draws:rows.reduce((s,r)=>s+r[2],0),geo:R.info.memory.geometries,tex:R.info.memory.textures,rows:rows.slice(0,400)}}'''
 with sync_playwright() as w:

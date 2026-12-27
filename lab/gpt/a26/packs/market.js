@@ -4745,10 +4745,11 @@ function kitchen26(T,parent,entries,F){
   function render(cam,p,vp,one=null,only=false,forced=null){
     const pers=cam.isPerspectiveCamera,span=forced??(pers?6:p[5]);
     const dot=span/(R.domElement.height||1688);
-    let g=0;while(g<grain26.length&&grain26[grain26.length-1-g]<dot*(g<grain?1:.94))g++;
-    const keep=food40?grain26.length:grain26.length-g,key=[food40?0:g,one,only,pers,Object.keys(cookMap26).length].join();
+    let g=0;while(g<grain26.length&&grain26[grain26.length-1-g]<dot*(food40?window.Fine45?.on&&!pers?.25:0:1)*(g<grain?1:.94))g++;   // 둘째로 긴 변이 기기 점의 1/4 도 안 되는 것만(Fine45, 12/27)
+
+    const keep=grain26.length-g,key=[g,one,only,pers,Object.keys(cookMap26).length].join();
     grain=g;
-    for(const b of bins)b.step(food40?0:dot);
+    for(const b of bins)b.step(food40?window.Fine45?.on&&!pers?dot*.5:0:dot);
     let tri=0,calls=0;
     if(key===heldKey&&!pers&&covered(vp)){
      for(const b of bins){const c=b.draw(pers);if(c)calls++;tri+=c}
@@ -5158,6 +5159,8 @@ function kitchen26(T,parent,entries,F){
  }
  // Zoomed out, a piece whose second side is under half a screen dot is left out, for every object at once.
  let speck=0
+ // 둘째로 긴 변이 기기 점의 1/4 도 안 되는 조각만 뺌(Fine45, 12/27). 몇 단계로만 나눠 만든 모양을 다시 씀. 끄기 &fine45=0
+ const speck45=h=>{const F=window.Fine45;if(!F?.on||!(h>0)||camNow?.isPerspectiveCamera)return 0;const q=h/(R.domElement.height||1688)*.25;let k=0;for(const v of [.003,.005,.008,.013,.019,.027])if(v<=q)k=v;return k}
  function panel(x,y,z,w,h,c,m=0,s=1){
   if(speck&&min(w,h)<speck)return
   face([[x-w/2,y,z],[x+w/2,y,z],[x+w/2,y,z+h],[x-w/2,y,z+h]],c,m,s)
@@ -7080,7 +7083,7 @@ function kitchen26(T,parent,entries,F){
  }
  const TU=()=>3
  function stream(list,mode,h){
-  fine26=true;speck=0
+  fine26=true;speck=speck45(h)
   // Zoom alone picks the finish, for every object alike: no nearest-first order, no shared allowance.
   let n=0,t=[]
   for(let a of list){
@@ -7159,7 +7162,7 @@ function kitchen26(T,parent,entries,F){
   for(const h of [70,50,100])for(const [list,mode] of [[objects,1],[goodsList,3],[site,0]])for(const a of list){
    if(foods26&&a.v?.food26||(a.v?.kind==='case'||a.v?.kind==='count')&&cookMap26[a.v.id]&&a.tag==='goods'||a.v&&market26.ids.has(a.v.id)&&(a.tag==='object'&&a.v.kind!=='count'||a.tag==='goods')||a.tag==='ceiling'||a.tag==='alarm'||a.tag==='esc')continue
    if(cacheSize>760000)return
-   fine26=true;speck=0
+   fine26=true;speck=speck45(h)
    try{emit(a,tier26(a,mode,h))}finally{speck=0}
    yield
   }
