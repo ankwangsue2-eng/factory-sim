@@ -1,0 +1,49 @@
+   17F 까닭 없이 숙임 1 patrol browse 골반 0.95 머리 1.50 발 0.27,0.38 발높이 0.00,0.10 까닭[] 자리 324.1,-46.7 90도
+   17F 까닭 없이 숙임 2 patrol browse 골반 0.94 머리 1.47 발 0.07,0.12 발높이 0.00,0.08 까닭[] 자리 311.5,-46.8 90도
+   17F 까닭 없이 숙임 3 patrol browse 골반 0.94 머리 1.48 발 0.06,0.14 발높이 0.00,0.00 까닭[] 자리 295.1,-46.3 90도
+   17F 옆걸음 1 patrol browse 골반 0.98 머리 1.53 발 0.16,0.31 발높이 0.00,0.12 까닭[] 자리 323.5,-46.7 179도
+   17F 서로 겹침 27 browse·browse 사이 0.14 상대 1 까닭[] 상대 까닭[] 자리 288.0,-46.9
+   17F 서로 겹침 30 look·browse 사이 0.06 상대 4 까닭[] 상대 까닭[] 자리 300.3,-52.2
+   17F 앉은 발이 뜸 17 guest sit 골반 0.53 머리 1.04 발 0.39,0.36 발높이 0.15,0.08 까닭[moment17+장면2(소파 깊숙이 앉자 못 일어나기|sofa30)] 자리 308.8,-56.5 의자 79 높이 0.42 발 0.15,0.08 허벅지 3,-6도 방향 16도 옆 0.00 앞 0.18
+   17F 의자와 몸 방향 다름 17 guest sit 골반 0.53 머리 1.04 발 0.39,0.36 발높이 0.15,0.08 까닭[moment17+장면2(소파 깊숙이 앉자 못 일어나기|sofa30)] 자리 308.8,-56.5 의자 79 높이 0.42 발 0.15,0.08 허벅지 3,-6도 방향 16도 옆 0.00 앞 0.18
+   17F 앉은 허벅지 기욺 17 guest sit 골반 0.53 머리 1.04 발 0.42,0.36 발높이 0.25,0.08 까닭[moment17+장면2(소파 깊숙이 앉자 못 일어나기|sofa30)] 자리 308.8,-56.5 의자 79 높이 0.42 발 0.25,0.08 허벅지 18,-6도 방향 17도 옆 0.00 앞 0.18
+   17F 의자와 몸 방향 다름 20 guest sit 골반 0.59 머리 1.10 발 0.35,0.35 발높이 0.00,0.00 까닭[moment17+장면3(몰래 한 바퀴 돌기|mirror30)] 자리 333.7,-48.6 의자 82 높이 0.42 발 0.00,0.00 허벅지 -12,-12도 방향 12도 옆 0.00 앞 0.10
+   17F 서로 겹침 11 toBench·browse 사이 0.05 상대 1 까닭[] 상대 까닭[] 자리 296.0,-47.2
+   17F 의자와 몸 방향 다름 9 guest sit 골반 0.54 머리 1.05 발 0.37,0.36 발높이 0.11,0.07 까닭[moment17+장면13(찻잔 새끼손가락 펴고 마시기|tablet30)] 자리 308.8,-55.8 의자 78 높이 0.42 발 0.11,0.07 허벅지 -2,-7도 방향 12도 옆 0.00 앞 0.18
+   17F 앉은 발이 뜸 9 guest sit 골반 0.54 머리 1.06 발 0.41,0.36 발높이 0.19,0.07 까닭[moment17+장면13(찻잔 새끼손가락 펴고 마시기|tablet30)] 자리 308.8,-55.8 의자 78 높이 0.42 발 0.19,0.07 허벅지 9,-7도 방향 17도 옆 0.00 앞 0.18
+   17F 앉은 허벅지 기욺 9 guest sit 골반 0.54 머리 1.06 발 0.43,0.36 발높이 0.27,0.07 까닭[moment17+장면13(찻잔 새끼손가락 펴고 마시기|tablet30)] 자리 308.8,-55.8 의자 78 높이 0.42 발 0.27,0.07 허벅지 22,-7도 방향 16도 옆 0.00 앞 0.18
+   17F 짐이 손에서 떨어짐 14 guest look 골반 0.92 머리 1.43 발 0.20,0.05 발높이 0.12,0.00 까닭[] 자리 301.3,-52.1 0.21 m
+   17F 앉은 발이 뜸 10 guest sit 골반 0.53 머리 1.05 발 0.41,0.36 발높이 0.19,0.08 까닭[moment17+장면3(몰래 한 바퀴 돌기|mirror30)] 자리 291.2,-56.5 의자 74 높이 0.42 발 0.19,0.08 허벅지 9,-6도 방향 2도 옆 0.00 앞 0.18
+   17F 앉은 허벅지 기욺 10 guest sit 골반 0.53 머리 1.05 발 0.43,0.36 발높이 0.27,0.08 까닭[moment17+장면3(몰래 한 바퀴 돌기|mirror30)] 자리 291.2,-56.5 의자 74 높이 0.42 발 0.27,0.08 허벅지 22,-6도 방향 10도 옆 0.00 앞 0.18
+   17F 미끄러짐 3 patrol browse 골반 0.89 머리 1.40 발 0.06,0.12 발높이 0.00,0.00 까닭[moment17] 자리 294.3,-46.2 한 장에 0.68 m, 다리 0.016
+   17F 짐이 손에서 떨어짐 27 guest look 골반 0.92 머리 1.43 발 0.07,0.20 발높이 0.00,0.12 까닭[] 자리 267.7,-47.6 0.22 m
+   17F 짐이 손에서 떨어짐 29 guest look 골반 0.91 머리 1.43 발 0.22,0.26 발높이 0.01,0.03 까닭[] 자리 288.3,-55.4 0.22 m
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/body_check.py", line 63, in <module>
+    r=p.evaluate(RUN,[sec-t,3]);t+=r['t']
+      ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 17106, in evaluate
+    self._sync(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: ReferenceError: t is not defined
+    at eval (eval at evaluate (:377:30), <anonymous>:33:10)
+    at async <anonymous>:388:23
