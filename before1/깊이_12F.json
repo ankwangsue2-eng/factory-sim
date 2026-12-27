@@ -1,0 +1,1680 @@
+{
+"total": 7.918800000000003,
+"t0": 33512.7,
+"gl": [
+[
+"texSubImage2D",
+97,
+36220,
+"3553,0,0,0,6408,5121,HTMLImageElement2048x2048",
+"Error < Object.stage index.html:2864 < async Object.init (packs/commons.js:17305:11) < async index.html:4243"
+],
+[
+"bufferData",
+6,
+37003,
+"34962,Float32Array917037,35044",
+"Error < Object.paint index.html:2006"
+],
+[
+"bufferData",
+5,
+37009,
+"34962,Float32Array917037,35044",
+"Error < Object.paint index.html:2006"
+],
+[
+"linkProgram",
+0,
+37090,
+"MeshStandardMaterial 13291/61175 157",
+"Error"
+],
+[
+"getProgramInfoLog",
+16,
+37090,
+"MeshStandardMaterial 13291/61175 157",
+"Error"
+],
+[
+"linkProgram",
+0,
+37112,
+"MeshLambertMaterial 14013/38932 158",
+"Error"
+],
+[
+"getProgramInfoLog",
+72,
+37112,
+"MeshLambertMaterial 14013/38932 158",
+"Error"
+],
+[
+"linkProgram",
+0,
+37186,
+"MeshPhongMaterial 13796/38291 159",
+"Error"
+],
+[
+"getProgramInfoLog",
+18,
+37186,
+"MeshPhongMaterial 13796/38291 159",
+"Error"
+],
+[
+"linkProgram",
+0,
+37206,
+"MeshLambertMaterial 13782/37725 160",
+"Error"
+],
+[
+"getProgramInfoLog",
+16,
+37206,
+"MeshLambertMaterial 13782/37725 160",
+"Error"
+],
+[
+"linkProgram",
+0,
+37224,
+"MeshStandardMaterial 13342/61901 161",
+"Error"
+],
+[
+"getProgramInfoLog",
+17,
+37225,
+"MeshStandardMaterial 13342/61901 161",
+"Error"
+],
+[
+"linkProgram",
+0,
+37244,
+"MeshLambertMaterial 14211/38809 162",
+"Error"
+],
+[
+"getProgramInfoLog",
+49,
+37244,
+"MeshLambertMaterial 14211/38809 162",
+"Error"
+],
+[
+"linkProgram",
+0,
+37296,
+"MeshStandardMaterial 13293/64520 163",
+"Error"
+],
+[
+"getProgramInfoLog",
+28,
+37296,
+"MeshStandardMaterial 13293/64520 163",
+"Error"
+],
+[
+"linkProgram",
+0,
+37327,
+"MeshStandardMaterial 13247/66511 164",
+"Error"
+],
+[
+"getProgramInfoLog",
+102,
+37327,
+"MeshStandardMaterial 13247/66511 164",
+"Error"
+],
+[
+"linkProgram",
+0,
+37432,
+"MeshStandardMaterial 13209/60585 165",
+"Error"
+],
+[
+"getProgramInfoLog",
+108,
+37432,
+"MeshStandardMaterial 13209/60585 165",
+"Error"
+],
+[
+"linkProgram",
+0,
+37542,
+"MeshStandardMaterial 13202/59595 166",
+"Error"
+],
+[
+"getProgramInfoLog",
+72,
+37542,
+"MeshStandardMaterial 13202/59595 166",
+"Error"
+],
+[
+"linkProgram",
+0,
+37622,
+"MeshStandardMaterial 13245/65382 167",
+"Error"
+],
+[
+"getProgramInfoLog",
+87,
+37622,
+"MeshStandardMaterial 13245/65382 167",
+"Error"
+],
+[
+"linkProgram",
+0,
+37712,
+"MeshLambertMaterial 13800/37743 168",
+"Error"
+],
+[
+"getProgramInfoLog",
+93,
+37712,
+"MeshLambertMaterial 13800/37743 168",
+"Error"
+],
+[
+"texSubImage2D",
+41,
+37806,
+"3553,0,0,0,6408,5121,HTMLImageElement1452x1812",
+"Error"
+],
+[
+"texSubImage2D",
+17,
+37847,
+"3553,0,0,0,6408,5121,HTMLImageElement1452x967",
+"Error"
+],
+[
+"linkProgram",
+0,
+37865,
+"MeshBasicMaterial 11938/9788 169",
+"Error"
+],
+[
+"getProgramInfoLog",
+6,
+37865,
+"MeshBasicMaterial 11938/9788 169",
+"Error"
+],
+[
+"linkProgram",
+0,
+37873,
+"MeshBasicMaterial 11951/9878 170",
+"Error"
+],
+[
+"getProgramInfoLog",
+9,
+37873,
+"MeshBasicMaterial 11951/9878 170",
+"Error"
+],
+[
+"texSubImage2D",
+9,
+37883,
+"3553,0,0,0,6408,5121,HTMLImageElement852x568",
+"Error"
+],
+[
+"texSubImage2D",
+22,
+37892,
+"3553,0,0,0,6408,5121,HTMLImageElement1452x1445",
+"Error"
+],
+[
+"texSubImage2D",
+17,
+37915,
+"3553,0,0,0,6408,5121,HTMLImageElement1452x1098",
+"Error"
+],
+[
+"texSubImage2D",
+4,
+37932,
+"3553,0,0,0,6408,5121,HTMLImageElement1112x361",
+"Error"
+],
+[
+"texSubImage2D",
+19,
+37936,
+"3553,0,0,0,6408,5121,HTMLImageElement1452x1258",
+"Error"
+],
+[
+"linkProgram",
+0,
+37957,
+"MeshLambertMaterial 14081/38809 171",
+"Error"
+],
+[
+"getProgramInfoLog",
+8,
+37957,
+"MeshLambertMaterial 14081/38809 171",
+"Error"
+],
+[
+"linkProgram",
+0,
+37967,
+"MeshLambertMaterial 13919/38248 172",
+"Error"
+],
+[
+"getProgramInfoLog",
+30,
+37967,
+"MeshLambertMaterial 13919/38248 172",
+"Error"
+],
+[
+"linkProgram",
+0,
+37999,
+"MeshBasicMaterial 11831/9164 173",
+"Error"
+],
+[
+"getProgramInfoLog",
+16,
+37999,
+"MeshBasicMaterial 11831/9164 173",
+"Error"
+],
+[
+"linkProgram",
+0,
+38017,
+"MeshLambertMaterial 13898/37391 174",
+"Error"
+],
+[
+"getProgramInfoLog",
+10,
+38017,
+"MeshLambertMaterial 13898/37391 174",
+"Error"
+],
+[
+"linkProgram",
+0,
+38029,
+"MeshBasicMaterial 11831/9924 175",
+"Error"
+],
+[
+"getProgramInfoLog",
+12,
+38029,
+"MeshBasicMaterial 11831/9924 175",
+"Error"
+],
+[
+"linkProgram",
+0,
+38043,
+"MeshLambertMaterial 14159/39368 176",
+"Error"
+],
+[
+"getProgramInfoLog",
+26,
+38044,
+"MeshLambertMaterial 14159/39368 176",
+"Error"
+],
+[
+"linkProgram",
+0,
+38072,
+"MeshBasicMaterial 11831/9351 177",
+"Error"
+],
+[
+"getProgramInfoLog",
+23,
+38072,
+"MeshBasicMaterial 11831/9351 177",
+"Error"
+],
+[
+"linkProgram",
+0,
+38097,
+"MeshLambertMaterial 13800/37743 178",
+"Error"
+],
+[
+"getProgramInfoLog",
+14,
+38098,
+"MeshLambertMaterial 13800/37743 178",
+"Error"
+],
+[
+"linkProgram",
+0,
+38113,
+"MeshLambertMaterial 13834/37799 179",
+"Error"
+],
+[
+"getProgramInfoLog",
+17,
+38114,
+"MeshLambertMaterial 13834/37799 179",
+"Error"
+],
+[
+"linkProgram",
+0,
+38132,
+"MeshPhongMaterial 14070/39992 180",
+"Error"
+],
+[
+"getProgramInfoLog",
+20,
+38133,
+"MeshPhongMaterial 14070/39992 180",
+"Error"
+],
+[
+"linkProgram",
+0,
+38163,
+"MeshBasicMaterial 11858/9740 181",
+"Error"
+],
+[
+"getProgramInfoLog",
+40,
+38163,
+"MeshBasicMaterial 11858/9740 181",
+"Error"
+],
+[
+"linkProgram",
+0,
+38205,
+"MeshLambertMaterial 13792/37720 182",
+"Error"
+],
+[
+"getProgramInfoLog",
+18,
+38205,
+"MeshLambertMaterial 13792/37720 182",
+"Error"
+],
+[
+"linkProgram",
+0,
+38225,
+"MeshBasicMaterial 11694/9104 183",
+"Error"
+],
+[
+"getProgramInfoLog",
+19,
+38225,
+"MeshBasicMaterial 11694/9104 183",
+"Error"
+],
+[
+"linkProgram",
+0,
+38245,
+"MeshBasicMaterial 11875/10152 184",
+"Error"
+],
+[
+"getProgramInfoLog",
+6,
+38245,
+"MeshBasicMaterial 11875/10152 184",
+"Error"
+],
+[
+"linkProgram",
+0,
+38253,
+"ShaderMaterial 1437/1197 185",
+"Error"
+],
+[
+"getProgramInfoLog",
+14,
+38253,
+"ShaderMaterial 1437/1197 185",
+"Error"
+],
+[
+"linkProgram",
+0,
+38310,
+"MeshBasicMaterial 11725/9265 186",
+"Error"
+],
+[
+"getProgramInfoLog",
+11,
+38310,
+"MeshBasicMaterial 11725/9265 186",
+"Error"
+],
+[
+"linkProgram",
+0,
+38323,
+"MeshLambertMaterial 13608/37714 187",
+"Error"
+],
+[
+"getProgramInfoLog",
+20,
+38323,
+"MeshLambertMaterial 13608/37714 187",
+"Error"
+],
+[
+"linkProgram",
+0,
+38347,
+"MeshStandardMaterial 12925/60343 188",
+"Error"
+],
+[
+"getProgramInfoLog",
+15,
+38347,
+"MeshStandardMaterial 12925/60343 188",
+"Error"
+],
+[
+"texSubImage2D",
+3,
+38363,
+"3553,0,0,0,6408,5121,HTMLCanvasElement1024x1024",
+"Error"
+],
+[
+"linkProgram",
+0,
+38367,
+"ShaderMaterial 2991/5174 189",
+"Error"
+],
+[
+"getProgramInfoLog",
+61,
+38367,
+"ShaderMaterial 2991/5174 189",
+"Error"
+],
+[
+"linkProgram",
+0,
+38429,
+"ShaderMaterial 2968/5174 190",
+"Error"
+],
+[
+"getProgramInfoLog",
+29,
+38430,
+"ShaderMaterial 2968/5174 190",
+"Error"
+],
+[
+"linkProgram",
+0,
+38461,
+"MeshStandardMaterial 14743/61003 191",
+"Error"
+],
+[
+"getProgramInfoLog",
+33,
+38461,
+"MeshStandardMaterial 14743/61003 191",
+"Error"
+],
+[
+"linkProgram",
+0,
+38496,
+"MeshBasicMaterial 11764/9189 192",
+"Error"
+],
+[
+"getProgramInfoLog",
+78,
+38496,
+"MeshBasicMaterial 11764/9189 192",
+"Error"
+],
+[
+"linkProgram",
+0,
+38576,
+"MeshBasicMaterial 11725/9150 193",
+"Error"
+],
+[
+"getProgramInfoLog",
+4,
+38576,
+"MeshBasicMaterial 11725/9150 193",
+"Error"
+],
+[
+"linkProgram",
+0,
+38581,
+"ShaderMaterial 1813/1172 194",
+"Error"
+],
+[
+"getProgramInfoLog",
+7,
+38581,
+"ShaderMaterial 1813/1172 194",
+"Error"
+],
+[
+"linkProgram",
+0,
+38589,
+"MeshBasicMaterial 11733/9158 195",
+"Error"
+],
+[
+"linkProgram",
+0,
+38594,
+"MeshLambertMaterial 13693/37383 196",
+"Error"
+],
+[
+"getProgramInfoLog",
+9,
+38594,
+"MeshLambertMaterial 13693/37383 196",
+"Error"
+],
+[
+"linkProgram",
+0,
+38605,
+"MeshBasicMaterial 13570/9615 197",
+"Error"
+],
+[
+"getProgramInfoLog",
+11,
+38605,
+"MeshBasicMaterial 13570/9615 197",
+"Error"
+],
+[
+"texSubImage2D",
+40,
+38617,
+"3553,0,0,0,6408,5121,HTMLCanvasElement2048x2048",
+"Error"
+],
+[
+"texSubImage2D",
+169,
+38657,
+"3553,0,0,0,6408,5121,HTMLImageElement3000x3000",
+"Error"
+],
+[
+"texSubImage2D",
+45,
+38826,
+"3553,0,0,0,6408,5121,HTMLCanvasElement2048x2856",
+"Error"
+],
+[
+"linkProgram",
+0,
+38871,
+"MeshBasicMaterial 11743/9153 198",
+"Error"
+],
+[
+"getProgramInfoLog",
+8,
+38872,
+"MeshBasicMaterial 11743/9153 198",
+"Error"
+],
+[
+"linkProgram",
+0,
+38881,
+"MeshBasicMaterial 13475/9572 199",
+"Error"
+],
+[
+"getProgramInfoLog",
+2031,
+38882,
+"MeshBasicMaterial 13475/9572 199",
+"Error"
+],
+[
+"linkProgram",
+0,
+40915,
+"MeshBasicMaterial 13506/9603 200",
+"Error"
+],
+[
+"getProgramInfoLog",
+17,
+40915,
+"MeshBasicMaterial 13506/9603 200",
+"Error"
+],
+[
+"linkProgram",
+0,
+40933,
+"ShaderMaterial 2968/5159 201",
+"Error"
+],
+[
+"getProgramInfoLog",
+18,
+40933,
+"ShaderMaterial 2968/5159 201",
+"Error"
+],
+[
+"linkProgram",
+0,
+40984,
+"ShaderMaterial 11563/5252 202",
+"Error"
+],
+[
+"getProgramInfoLog",
+13,
+40984,
+"ShaderMaterial 11563/5252 202",
+"Error"
+],
+[
+"linkProgram",
+0,
+41001,
+"ShaderMaterial 5677/1951 203",
+"Error"
+],
+[
+"getProgramInfoLog",
+84,
+41001,
+"ShaderMaterial 5677/1951 203",
+"Error"
+],
+[
+"linkProgram",
+0,
+41087,
+"MeshBasicMaterial 11712/9137 204",
+"Error"
+],
+[
+"getProgramInfoLog",
+55,
+41088,
+"MeshBasicMaterial 11712/9137 204",
+"Error"
+],
+[
+"linkProgram",
+0,
+41145,
+"ShaderMaterial 2342/1936 205",
+"Error"
+],
+[
+"texSubImage2D",
+5,
+41150,
+"3553,0,0,0,6408,5121,HTMLImageElement512x512",
+"Error"
+],
+[
+"linkProgram",
+0,
+41156,
+"ShaderMaterial 1583/1109 206",
+"Error"
+],
+[
+"getProgramInfoLog",
+6,
+41156,
+"ShaderMaterial 1583/1109 206",
+"Error"
+],
+[
+"linkProgram",
+0,
+41168,
+"ShaderMaterial 11546/5235 207",
+"Error"
+],
+[
+"linkProgram",
+0,
+41171,
+"ShaderMaterial 11509/5236 208",
+"Error"
+],
+[
+"getProgramInfoLog",
+99,
+41171,
+"ShaderMaterial 11509/5236 208",
+"Error"
+],
+[
+"linkProgram",
+0,
+41272,
+"ShaderMaterial 5677/2026 209",
+"Error"
+],
+[
+"getProgramInfoLog",
+100,
+41272,
+"ShaderMaterial 5677/2026 209",
+"Error"
+],
+[
+"linkProgram",
+0,
+41374,
+"ShaderMaterial 1437/3405 210",
+"Error"
+],
+[
+"getProgramInfoLog",
+56,
+41374,
+"ShaderMaterial 1437/3405 210",
+"Error"
+]
+],
+"marks": [
+[
+"도면 준비",
+0
+],
+[
+"12F 자료 1/20 · floor-12F",
+0.01
+],
+[
+"12F 자료 2/20 · retail-kit",
+0.05
+],
+[
+"12F 자료 3/20 · retail-upper",
+0.13
+],
+[
+"12F 자료 4/20 · lounge24",
+0.14
+],
+[
+"12F 자료 5/20 · wide28",
+0.24
+],
+[
+"12F 자료 6/20 · tools26",
+0.26
+],
+[
+"12F 자료 7/20 · facility_up",
+0.29
+],
+[
+"12F 자료 8/20 · people-12F",
+0.31
+],
+[
+"12F 자료 9/20 · people-family",
+0.32
+],
+[
+"12F 자료 10/20 · people-herd",
+0.34
+],
+[
+"12F 자료 11/20 · wardrobe34",
+0.36
+],
+[
+"12F 자료 12/20 · wardrobe34-catalog",
+0.38
+],
+[
+"12F 자료 13/20 · wardrobe34-plan",
+0.39
+],
+[
+"12F 자료 14/20 · wardrobe34-view",
+0.41
+],
+[
+"12F 자료 15/20 · wardrobe34-W",
+0.43
+],
+[
+"12F 자료 16/20 · wardrobe34-M",
+0.45
+],
+[
+"12F 자료 17/20 · wardrobe34-K",
+0.47
+],
+[
+"12F 자료 18/20 · wardrobe34-collections",
+0.49
+],
+[
+"12F 자료 19/20 · crowdperf34",
+0.51
+],
+[
+"12F 자료 20/20 · restroom33",
+0.53
+],
+[
+"진열과 그림 준비",
+1.53
+],
+[
+"층 모형 조립",
+1.53
+]
+],
+"own": [
+[
+"getProgramInfoLog :0",
+3.75
+],
+[
+"(program) :0",
+0.87
+],
+[
+"(idle) :0",
+0.56
+],
+[
+"texSubImage2D :0",
+0.49
+],
+[
+"getImageData :0",
+0.48
+],
+[
+"inside people6.js:5059",
+0.26
+],
+[
+" :0",
+0.11
+],
+[
+" retail-upper.js:315",
+0.1
+],
+[
+"trim wide28.js:97",
+0.1
+],
+[
+"(garbage collector) :0",
+0.09
+],
+[
+"paint retail-upper.js:316",
+0.07
+],
+[
+"trim floor-12F.js:493",
+0.07
+],
+[
+"fillText :0",
+0.06
+],
+[
+"plateSpan24 commons.js:15256",
+0.06
+],
+[
+"Blob :0",
+0.05
+],
+[
+"find :7662",
+0.04
+],
+[
+"execute index.html:2969",
+0.04
+],
+[
+"unpack people6.js:4909",
+0.04
+],
+[
+" people6.js:2428",
+0.03
+],
+[
+"DecompressionStream :0",
+0.03
+],
+[
+"common wide28.js:531",
+0.03
+],
+[
+"getShaderInfoLog :0",
+0.03
+],
+[
+"yardPass floor-12F.js:590",
+0.03
+],
+[
+"init commons.js:17236",
+0.03
+],
+[
+"fixed wide28.js:225",
+0.03
+],
+[
+"find commons.js:7662",
+0.03
+],
+[
+"fromBufferAttribute index.html:127",
+0.03
+],
+[
+" wardrobe34-M.js:852",
+0.02
+],
+[
+"buildNav people6.js:5067",
+0.02
+]
+],
+"inc": [
+[
+"(root) :0",
+8.67
+],
+[
+" index.html:4206",
+4.84
+],
+[
+"render commons.js:17342",
+4.84
+],
+[
+"Ks.render index.html:127",
+4.53
+],
+[
+" index.html:127",
+4.35
+],
+[
+"Nt index.html:127",
+4.33
+],
+[
+"Dt index.html:127",
+4.33
+],
+[
+"zt index.html:127",
+4.33
+],
+[
+"Ks.renderBufferDirect index.html:127",
+4.33
+],
+[
+"paint commons.js:16332",
+4.32
+],
+[
+"G.<computed> :4",
+4.29
+],
+[
+"pass wide28.js:556",
+4.29
+],
+[
+"Ut index.html:127",
+3.91
+],
+[
+"acquireProgram index.html:127",
+3.84
+],
+[
+"Ms index.html:127",
+3.84
+],
+[
+"getProgramInfoLog :0",
+3.75
+],
+[
+"floor wide28.js:604",
+2.7
+],
+[
+" commons.js:16402",
+2.67
+],
+[
+"site wide28.js:603",
+1.59
+],
+[
+"paint index.html:1998",
+1.4
+],
+[
+" commons.js:16367",
+1.4
+],
+[
+"init commons.js:17236",
+1.22
+],
+[
+"section12 commons.js:7733",
+0.97
+],
+[
+"(program) :0",
+0.87
+],
+[
+"install floor-12F.js:11",
+0.83
+],
+[
+"window.Upper20 retail-upper.js:2",
+0.69
+],
+[
+" retail-upper.js:338",
+0.66
+],
+[
+"paint retail-upper.js:316",
+0.65
+],
+[
+"(idle) :0",
+0.56
+],
+[
+"Q index.html:127",
+0.5
+],
+[
+"Y index.html:127",
+0.5
+],
+[
+"texSubImage2D index.html:127",
+0.5
+],
+[
+"texSubImage2D :0",
+0.49
+],
+[
+"getImageData :0",
+0.48
+],
+[
+"paint day33Scene.js:194",
+0.43
+],
+[
+"Rr index.html:127",
+0.4
+],
+[
+"upload index.html:127",
+0.4
+],
+[
+" people6.js:7263",
+0.35
+],
+[
+"simulation people6.js:6012",
+0.34
+],
+[
+"buildNav people6.js:5067",
+0.29
+],
+[
+"inside people6.js:5059",
+0.26
+],
+[
+"life.paint people6.js:7424",
+0.21
+],
+[
+"paint people6.js:7295",
+0.21
+],
+[
+"common wide28.js:531",
+0.21
+],
+[
+"start floor-12F.js:646",
+0.17
+],
+[
+"yardPass floor-12F.js:590",
+0.15
+],
+[
+"build floor-12F.js:21",
+0.14
+],
+[
+"tick index.html:4343",
+0.11
+],
+[
+" :0",
+0.11
+],
+[
+"drawB5 index.html:4327",
+0.11
+],
+[
+" people6.js:2644",
+0.1
+],
+[
+"trim wide28.js:97",
+0.1
+],
+[
+"Ks.initTexture index.html:127",
+0.1
+],
+[
+"stage index.html:2833",
+0.1
+],
+[
+" retail-upper.js:315",
+0.1
+],
+[
+"preload people6.js:2647",
+0.09
+],
+[
+"(garbage collector) :0",
+0.09
+],
+[
+" people6.js:1784",
+0.09
+],
+[
+"inflate people6.js:2609",
+0.09
+],
+[
+"blocks31 people6.js:1782",
+0.09
+],
+[
+" people6.js:2651",
+0.09
+],
+[
+"g.eaveClip26 commons.js:16943",
+0.08
+],
+[
+"execute index.html:2969",
+0.08
+],
+[
+" index.html:2999",
+0.08
+],
+[
+"g.wallJoin26 commons.js:16977",
+0.07
+],
+[
+"trim floor-12F.js:493",
+0.07
+],
+[
+"label commons.js:414",
+0.07
+],
+[
+"life.onFloor people6.js:7419",
+0.07
+],
+[
+" people6.js:2428",
+0.06
+],
+[
+"plateShader24 commons.js:15326",
+0.06
+],
+[
+" commons.js:15413",
+0.06
+],
+[
+"m.onBeforeCompile commons.js:15024",
+0.06
+],
+[
+"open people6.js:7385",
+0.06
+],
+[
+"go people6.js:7419",
+0.06
+],
+[
+"surfaces floor-12F.js:388",
+0.06
+],
+[
+"plateSpan24 commons.js:15256",
+0.06
+],
+[
+"layout floor-12F.js:1740",
+0.06
+],
+[
+"outBy commons.js:7702",
+0.06
+],
+[
+"fillText :0",
+0.06
+],
+[
+"createEngine people6.js:7225",
+0.06
+],
+[
+"family wide28.js:500",
+0.05
+],
+[
+"staffBatch people6.js:2493",
+0.05
+],
+[
+"createEngine.makeBatch people6.js:7395",
+0.05
+],
+[
+"fit.out commons.js:7703",
+0.05
+],
+[
+" people6.js:7399",
+0.05
+],
+[
+"plan wardrobe34-plan.js:122",
+0.05
+],
+[
+"W.plan wardrobe34-plan.js:141",
+0.05
+],
+[
+"fixed wide28.js:225",
+0.05
+],
+[
+"unpack people6.js:1800",
+0.05
+],
+[
+"put wardrobe34-plan.js:89",
+0.05
+],
+[
+"text commons.js:440",
+0.05
+],
+[
+"Blob :0",
+0.05
+],
+[
+"fill people6.js:4918",
+0.05
+],
+[
+"variant wardrobe34-plan.js:45",
+0.04
+],
+[
+"emit commons.js:16962",
+0.04
+],
+[
+"find :7662",
+0.04
+],
+[
+"pack11 commons.js:737",
+0.04
+],
+[
+"unpack people6.js:4909",
+0.04
+],
+[
+"partner wardrobe34-collections.js:9",
+0.04
+],
+[
+" commons.js:443",
+0.04
+],
+[
+"DecompressionStream :0",
+0.03
+],
+[
+"board floor-12F.js:200",
+0.03
+],
+[
+"getShaderInfoLog :0",
+0.03
+],
+[
+"roof commons.js:16945",
+0.03
+],
+[
+"append :0",
+0.03
+],
+[
+" index.html:2935",
+0.03
+],
+[
+" commons.js:451",
+0.03
+],
+[
+"sign floor-12F.js:1332",
+0.03
+],
+[
+"fit.eave commons.js:7695",
+0.03
+],
+[
+"addFace floor-12F.js:164",
+0.03
+],
+[
+"sectionWorld12 commons.js:14682",
+0.03
+],
+[
+"It index.html:127",
+0.03
+],
+[
+"herdBatch people6.js:2409",
+0.03
+],
+[
+"fromBufferAttribute index.html:127",
+0.03
+],
+[
+"find commons.js:7662",
+0.03
+],
+[
+"roomPass floor-12F.js:625",
+0.03
+],
+[
+" wardrobe34-M.js:852",
+0.02
+],
+[
+"outfit wardrobe34-M.js:851",
+0.02
+],
+[
+"guest wardrobe34-M.js:887",
+0.02
+],
+[
+"surfaces wide28.js:356",
+0.02
+],
+[
+"update people6.js:2846",
+0.02
+],
+[
+"update index.html:127",
+0.02
+],
+[
+"lim commons.js:16945",
+0.02
+],
+[
+"init people6.js:6940",
+0.02
+],
+[
+"traverse index.html:127",
+0.02
+],
+[
+"inside facility_up.js:5",
+0.02
+],
+[
+"batch.update moments17.js:1155",
+0.02
+],
+[
+"batch.update restroom33.js:1056",
+0.02
+],
+[
+"get people6.js:2428",
+0.02
+],
+[
+"fit.floor commons.js:7725",
+0.02
+],
+[
+"free people6.js:5089",
+0.02
+],
+[
+"batch.update motions30.js:756",
+0.02
+],
+[
+"init commons.js:15374",
+0.02
+],
+[
+" floor-12F.js:1350",
+0.02
+],
+[
+"wall commons.js:8103",
+0.02
+]
+],
+"file": [
+[
+"index.html",
+4.72
+],
+[
+null,
+1.63
+],
+[
+"retail-upper.js",
+0.68
+],
+[
+"people6.js",
+0.61
+],
+[
+"commons.js",
+0.45
+],
+[
+"floor-12F.js",
+0.22
+],
+[
+"wide28.js",
+0.19
+],
+[
+"wardrobe34-M.js",
+0.03
+],
+[
+"plaza.js",
+0.02
+]
+],
+"fp": {
+"n": 33,
+"tri": 164310,
+"all": "9c57fe3e112a2c6a",
+"set": "4a95d1de83266253",
+"rows": [
+"d80af183970f38b Mesh AN’S 12F · 상업층 바닥·빛 지도 252",
+"2ddad7e828677dd Mesh  242",
+"d1c0ce5dbd372f1f Mesh  242",
+"f71ef8f5e53ecf5 Mesh R20 · 바깥벽 채움 211",
+"5d10df1e99dca6cf Mesh  196",
+"3620a1751bf314b Mesh R20 · 바깥벽 채움 211",
+"9e3f5b34da20a9bc Mesh  198",
+"810206323ceb6488 Mesh  241",
+"bc098172cc238cc Mesh Wide · 설비28 12F 237",
+"9e6c08515f587083 Mesh 유도등 26 · 12F 203",
+"52e3a64ce73561c2 Mesh Wide · Workstations 12F 301",
+"a5afcffe789d0e7d Mesh EV · active displays / ESC · signals & decals 229",
+"3a9193d5ebe863c5 Mesh EV · car and shaft / ESC · crossed flights 331",
+"620ffa82ea8dd35 Mesh EV · car and shaft / ESC · crossed flights 329",
+"d6f28e8927f518a2 Mesh EV · car and shaft / ESC · crossed flights 329",
+"1a66f81e1c6cffda Mesh EV · car and shaft / ESC · crossed flights 330",
+"2dffc6fe974aa00d Mesh Wide · EV 299",
+"3b0786b691bd67ad Mesh  193",
+"15f4ce9c7f2cc98a Mesh 12F · cabinetry · instances 406",
+"1b897e10e076273c Mesh 12F · finish 326",
+"f35a93226a9896e6 Mesh 12F · glass 315",
+"b22d45c8aab83a2e Mesh R11 solid 328",
+"f5d2d3f869a573b0 Mesh R11 tex#1 307",
+"46b5892e5b97d02c Mesh R11 glass26 271",
+"1ea47680f97909aa Mesh R11 wc193.solid 317",
+"92dd28c8f10d33c7 Mesh R11 wc193.tex#1 301",
+"c06ec991cb11f99f Mesh R11 lamp 275",
+"abd114d658e74d42 Mesh R11 tex#1 303",
+"cac90699d147a4c5 Mesh R11 tex#1 300",
+"50c554debb6ceedf Mesh R11 tex#1 303",
+"4594b941eb9a0618 Mesh AN’S · 디테일 1224 · 12F · foot 249",
+"ac21763b44c8ab0f Mesh AN’S · 디테일 1224 · 12F · solid 223",
+"21b27159c023ceb4 Mesh AN’S · 디테일 1224 · 12F · type 247"
+]
+},
+"err": []
+}
