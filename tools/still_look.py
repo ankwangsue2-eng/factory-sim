@@ -24,16 +24,17 @@ def film(p,f,pic,trio):
     p.evaluate('q=>{finishInertia();armed=false;view=-2;setPose(q);dirty=true;loadingFloor=true}',q)
     for _ in range(12):p.evaluate('async()=>{drawB5(.05);await new Promise(r=>setTimeout(r,60))}')
     bad=big=held=moved=0;prev=None;worst=None;doors=0
-    for i in range(24):
-      if i%8==2:doors=p.evaluate('()=>{const L=[...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])].filter(d=>d.setOpen);for(const d of L)try{d.setOpen(.7)}catch(e){};return L.length}')
-      if i%8==6:p.evaluate('()=>{for(const d of [...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])])if(d.setOpen)try{d.setOpen(0)}catch(e){}}')
+    for i in range(36):
+      if i==2:doors=p.evaluate('()=>{const L=[...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])].filter(d=>d.setOpen);for(const d of L)try{d.setOpen(.7)}catch(e){};return L.length}')
+      if i==8:p.evaluate('()=>{for(const d of [...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])])if(d.setOpen)try{d.setOpen(0)}catch(e){}}')
       z=p.evaluate('()=>{TICK(120);const h=Still46.stats.held;drawB5(.1);const u=Still46.stats.held>h,A=GRAB();Still46.peek=true;TICK(1);drawB5(1e-4);/* dt 0 이면 바깥 사람·차를 안 그림 */const B=GRAB();TICK(1);drawB5(1e-4);const B2=GRAB();Still46.peek=false;return [u,A,B,B2]}');last,A,B=z[0],pic(z[1]),pic(z[2]);people=ndimage.binary_dilation(np.abs(B-pic(z[3])).max(2)>0,iterations=4)
-      held+=last;d=np.abs(A-B).max(2)*~people;bad+=int((d>0).sum());b=int((d>12).sum());big+=b
+      held+=last;d=np.abs(A-B).max(2)*~people;b=int((d>12).sum())
+      if last:bad+=int((d>0).sum());big+=b   # 저장 그림으로 그린 장만 셈
       if prev is not None:moved+=int((np.abs(A-prev).max(2)>12).sum())
-      if worst is None or b>worst[0]:worst=(b,A,B,d)
+      if last and (worst is None or b>worst[0]):worst=(b,A,B,d)
       prev=A
     p.evaluate('()=>{CLK=null;for(const d of [...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])])if(d.setOpen)try{d.setOpen(.6)}catch(e){}}');trio('문연채 '+name);p.evaluate('()=>{loadingFloor=true}')
-    r=dict(장=24,저장으로=held,다른점=bad,크게=big,한장최대=worst[0],움직인점=moved,문=doors);res[f'{f} 이어찍기 {name}']=r;print('   이어찍기',name,json.dumps(r,ensure_ascii=False),flush=True)
+    worst=worst or (0,A,B,d);r=dict(장=36,저장으로=held,다른점=bad,크게=big,한장최대=worst[0],움직인점=moved,문=doors);res[f'{f} 이어찍기 {name}']=r;print('   이어찍기',name,json.dumps(r,ensure_ascii=False),flush=True)
     Image.fromarray(np.concatenate([worst[2],worst[1],np.stack([(worst[3]>12)*255]*3,2)],1).astype('uint8')).save(f'{out}/{f}_이어찍기_{name}.jpg',quality=88)
   h=p.evaluate('''async()=>{const root=B5.C.scene,L=[];root.traverseVisible(o=>{if(o.isMesh&&o.geometry&&!o.isSkinnedMesh)L.push(o)});let hit=0,late=[];
    for(const o of L.filter((o,i)=>i%Math.ceil(L.length/40)===0)){for(let i=0;i<5;i++)drawB5(0);const b=Still46.stats.bakes,f=Still46.stats.full;o.visible=false;drawB5(0);const seen=Still46.stats.bakes>b||Still46.stats.full>f;o.visible=true;drawB5(0);if(seen)hit++;else late.push(o.name)}return [hit,late.length,late.slice(0,12)]}''')

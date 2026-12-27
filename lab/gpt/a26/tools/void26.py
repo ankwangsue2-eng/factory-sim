@@ -12,7 +12,9 @@ bad=np.array([bool(B.SKIP.search(a['name']) or B.SKIP.search(a['path'])) or a['o
 c=P.mean(1);inn=np.zeros(n,bool);E=.3;lo=P.min(1);hi=P.max(1)
 for v in VOID:inn|=(hi[:,0]>v[0]-E)&(lo[:,0]<v[2]+E)&(hi[:,1]>v[1]-E)&(lo[:,1]<v[3]+E)
 use=np.nonzero(inn&~bad&(hi[:,2]>.03)&(lo[:,2]<4.1))[0]
-G=6;out=[];cols=[]
+# 고운 마감(finish)은 민 벽(R11 solid) 앞 0.6 mm 에 붙어 있어 1/300 m 로 적으면 한 면이 됨 → 앞으로 8 mm. 문짝 같은 '여럿 찍은 물건'은 뒤집혀 놓인 것이 많아 양쪽 면을 다 담음(안 그러면 문 자리가 비어 뒤 벽이 보였음)
+nrm=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);nrm/=np.maximum(np.linalg.norm(nrm,axis=1),1e-9)[:,None];fin=np.array([a['name'].endswith('finish') for a in inf])[M];P[fin]+=nrm[fin][:,None]*.008;twin=np.array(['instances' in a['name'] for a in inf])
+G=6;out=[];cols=[];two=[]
 lin=lambda a:np.where(a/255.<=.04045,a/255./12.92,((a/255.+.055)/1.055)**2.4)
 cells={}
 def clip(poly,ax,s,lim): # poly = [x,y,z,r,g,b]
@@ -45,9 +47,9 @@ for i in use:
                 r=clip(r,ax,s,l)
                 if len(r)<3:break
             else:
-                for j in range(1,len(r)-1):out.append([r[0],r[j],r[j+1]])
+                for j in range(1,len(r)-1):out.append([r[0],r[j],r[j+1]]);two.append(twin[m])
 Q=np.array(out);print('세모',n,'→ 고른',len(use),'→ 자른',len(Q))
-seen,_=B.visible(Q[...,:3].astype('f4'),np.zeros((0,3,3),'f4'),np.arange(16)*math.pi/8,px=.04,pitches=(.6,.85,1.05,1.25,1.5));Q=Q[seen>=2];print('위에서 보이는 것',len(Q))
+seen,_=B.visible(Q[...,:3].astype('f4'),np.zeros((0,3,3),'f4'),np.arange(16)*math.pi/8,px=.04,pitches=(.6,.85,1.05,1.25,1.5));Q=np.concatenate([Q[seen>=2],Q[(seen>=2)&np.array(two)][:,::-1]]);print('위에서 보이는 것',len(Q))
 key=np.concatenate([np.round(Q[...,:3].reshape(-1,3)*300),np.round(np.sqrt(np.clip(Q[...,3:].reshape(-1,3),0,1))*255)],1).astype(int)
 U,ix=np.unique(key,axis=0,return_inverse=True);ix=ix.reshape(-1,3);ix=ix[(ix[:,0]!=ix[:,1])&(ix[:,1]!=ix[:,2])&(ix[:,0]!=ix[:,2])]
 # 자리: x, 높이, -y (층 모형과 같은 축)

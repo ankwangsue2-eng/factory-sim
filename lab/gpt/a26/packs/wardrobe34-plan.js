@@ -13,6 +13,40 @@ function station(a){
  if(nonuniform(a.role))return null
  return a.role==='employee'?'office':a.role==='chef'?'cook':a.role==='server'||a.station?.food?'cinema':a.role==='patrol'?(a.kind6==='보안'?'security':'clean'):a.role==='host'&&a.kind6==='serve'?'cook':a.role==='desk'?'desk':'brand'
 }
+// 살색 옷 막기(12/27): 윗옷·아래·겉옷 색이 그 사람 피부색과 비슷하면 웃통을 벗은 것처럼 보임 → 같은 옷의 다른 색으로.
+// 피부색은 얼굴 그림(people-near-guest_NN 의 옆얼굴·목)에서 잰 값. 옷 색표와 구워 둔 옷본의 색 열쇠는 그대로 둠. 검사 tools/skin_cloth_check.cjs
+const skins27='e7bfa6 daaa8b e7bca2 daa787 e4b89b e1b79b d7a07f dca88a e9bea4 d89c7a cca78e c6987d e5bea7 e2af90 e5b89c d59d7b e1b79c d7a382 e4b79b d9a180 ebc4a7 e8c6ab e4b99c ecccb4 e4b89b ecc5a9 e0b291'.split(' ').map(v=>parseInt(v,16))
+const lab27=new Map(),near27=new Map()
+function toLab27(h){
+ if(lab27.has(h))return lab27.get(h)
+ const [r,g,b]=[h>>16,h>>8&255,h&255].map(v=>(v/=255)<=.04045?v/12.92:((v+.055)/1.055)**2.4),f=t=>t>216/24389?Math.cbrt(t):(24389/27*t+16)/116
+ const x=f((.4124564*r+.3575761*g+.1804375*b)/.95047),y=f(.2126729*r+.7151522*g+.072175*b),z=f((.0193339*r+.119192*g+.9503041*b)/1.08883),q=[116*y-16,500*(x-y),200*(y-z)]
+ lab27.set(h,q);return q
+}
+function apart27(p,q){// CIEDE2000
+ const [L,a,b]=toLab27(p),[M,c,d]=toLab27(q),R=Math.PI/180,m7=((Math.hypot(a,b)+Math.hypot(c,d))/2)**7,G0=.5*(1-Math.sqrt(m7/(m7+25**7)))
+ const a1=a*(1+G0),a2=c*(1+G0),C1=Math.hypot(a1,b),C2=Math.hypot(a2,d),ang=(y,x)=>x||y?(Math.atan2(y,x)/R+360)%360:0,h1=ang(b,a1),h2=ang(d,a2)
+ let dh=C1*C2?h2-h1:0;if(dh>180)dh-=360;else if(dh<-180)dh+=360
+ let h=C1*C2?(h1+h2)/2:h1+h2;if(C1*C2&&Math.abs(h1-h2)>180)h+=h1+h2<360?180:-180
+ const dH=2*Math.sqrt(C1*C2)*Math.sin(dh*R/2),Lm=(L+M)/2,Cm=(C1+C2)/2,t=1-.17*Math.cos((h-30)*R)+.24*Math.cos(2*h*R)+.32*Math.cos((3*h+6)*R)-.2*Math.cos((4*h-63)*R)
+ const x=(M-L)/(1+.015*(Lm-50)**2/Math.sqrt(20+(Lm-50)**2)),y=(C2-C1)/(1+.045*Cm),z=dH/(1+.015*Cm*t),c7=Cm**7,rt=-Math.sin(60*Math.exp(-(((h-275)/25)**2))*R)*2*Math.sqrt(c7/(c7+25**7))
+ return Math.sqrt(x*x+y*y+z*z+rt*y*z)
+}
+// 윗옷은 빛 받은 살이 그림보다 밝아서 제 얼굴색만 보면 놓침(지하 1층 살구색 반팔) → 모든 피부색과 견줌. 커플룩은 두 사람이 같은 색을 나눠 입으므로 역시 모두와
+function skinny27(face,ink,all=false){
+ const n=all?0:+String(face).slice(-2)||0,key=n+'/'+ink
+ if(!near27.has(key)){// 살구·베이지·연갈색 계열(색 각도 25~80도, 채도 11 이상)이면서 CIEDE2000 10.5 미만(더 또렷한 살구·갈색은 14 미만). 색 계열을 안 보고 18 로 하면 흰색·크림·회색 옷까지 걸림
+  const s=skins27[n-1],e=Math.min(...(n&&s?[s]:skins27).map(v=>apart27(v,ink))),[,a,b]=toLab27(ink),h=Math.atan2(b,a)*180/Math.PI,c=Math.hypot(a,b)
+  near27.set(key,h>25&&h<80&&c>11&&(e<10.5||e<14&&h>30&&h<78&&c>14))}
+ return near27.get(key)
+}
+function dress27(p,tag){
+ for(const slot of ['윗옷','아래','겉옷']){
+  const it=p[slot],all=slot==='윗옷'||p.커플룩;if(!it||!skinny27(p.얼굴,it.색,all))continue
+  const list=(W.get(it.id)?.색||[]).filter(c=>!skinny27(p.얼굴,c,all))
+  p[slot]={...it,전27:it.색,색:draw(list.length?list:[0xd8e7ed,0xb9c9b4,0x8fa9bd],H(tag+slot+'skin27'))}
+ }
+}
 const cache=new Map()
 function candidates(k,u,age,s){
  const key=[W.size,k,u,age,s].join('/')
@@ -118,6 +152,7 @@ function variant(t,season,attempt,summerId){
   }
   if(winter(p.소품))p.소품=null
  }
+ if(W.skin27!==false)dress27(p,base+attempt)
  p.시도=attempt
  return p
 }
@@ -189,7 +224,7 @@ function actor(a,key,clientId){
  const sex=k?'아이':rosterSex==='F'?'여':rosterSex==='M'?'남':job?(['brand','desk','clean','cinema'].includes(job)?'여':'남'):face?(F.includes(+face.slice(-2))||face==='guest_26'?'여':'남'):null
  return {seed:uid,누구:sex,얼굴:face,제복:job,나이:a.age29>0?a.age29:k?({guest_21:5,guest_22:7}[k]||10):undefined,커플:cp,보호자:a.guardian34??a.fam6?.lead?.id??a.party29?.list?.[0]?.id,실내:a.indoor34!==false}
 }
-W.outfit38=outfit38;W.signature=signature;W.book=book;W.actor=actor;W.world=book()
+W.skinny27=skinny27;W.apart27=apart27;W.skin27=new URLSearchParams(G.location?.search||'').get('skin27')!=='0'/* 견줘 볼 때 끄기 &skin27=0 */;W.outfit38=outfit38;W.signature=signature;W.book=book;W.actor=actor;W.world=book()
 W.person=(seed,arg)=>W.world.person(seed,arg)
 // A fitting stays in the visitor's hands. The base garments around it change with the season.
 W.current40=(p,book=W.world)=>p&&p.seed!=null&&(book.managed40?.(p)||p.계절!==W.season())?book.person(p.seed,p):p

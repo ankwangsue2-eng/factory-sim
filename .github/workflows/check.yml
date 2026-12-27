@@ -54,7 +54,12 @@ jobs:
           # 화면에 그려진 물건 자국(0.1~1.6 m)을 새로 뽑아 사람 몸이 파묻히나, 옆걸음·남녀 화장실도 같이 봄(12/27)
           pip install -q playwright pillow numpy; (cd lab/gpt && python3 -m http.server 8977 >/dev/null 2>&1 &) ; sleep 1; export CHROME_EXE=$(command -v google-chrome)
           python3 tools/people_drawn.py /tmp/drawn26 ${{ matrix.floor }}
-          mkdir out; bad=0; for f in ${{ matrix.floor }}; do node tools/people_floor.cjs $f --minutes 10 --seeds 3 --ci --against /tmp/drawn26 | tee out/걷기_$f.txt || bad=1; done; exit $bad
+          mkdir out; bad=0
+          # 의자가 보는 쪽이 그려진 의자와 맞나(12/27 13층 교실에서 몸이 90도 틀어져 앉던 것)
+          node tools/chair_face.cjs /tmp/drawn26 ${{ matrix.floor }} | tee "out/의자방향_$(echo ${{ matrix.floor }} | tr ' ' _).txt" || bad=1
+          for f in ${{ matrix.floor }}; do node tools/people_floor.cjs $f --minutes 10 --seeds 3 --ci --against /tmp/drawn26 | tee out/걷기_$f.txt || bad=1; done
+          # 문(12/27 광수 "문이 다 뚫고 가고"): 느린 화면(한 장 0.25초·불규칙 0.04~0.6초)에서 닫힌 문을 넘어가거나 문 앞에서 20초 넘게 못 가면 빨간불. 겹친 장 수는 적기만 함
+          for f in ${{ matrix.floor }}; do [ -s lab/people/doors/$f.json ] || continue; for m in .25 r; do CI=1 node tools/door_frames.cjs $f $m 3 | tee -a out/문_$f.txt || bad=1; done; done; exit $bad
       - if: always() && contains(fromJSON('["1F","4F","5F","6F","7F","8F"]'), matrix.floor)
         # 영화관·가운데 마당 사람이 매장 사람과 부딪히지 않나(상영표 한 바퀴 10분)
         shell: bash
@@ -62,8 +67,27 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: {name: 'f-${{ strategy.job-index }}', path: out, retention-days: 3}
+  body:
+    # 화면에 나가는 관절로 전 층 모두를 셈(느린 화면 한 장 0.3초): 기어감·주저앉음·발 남음·미끄러짐·옆걸음·앉은 발·허벅지·의자 방향·한 자리 둘·짐
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix: {floor: ['B2,B1,1F,2F', '3F,4F,5F,6F', '7F,8F,9F', '10F,11F,12F,13F', '14F,15F,16F,17F']}
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - shell: bash
+        run: |
+          pip install -q playwright; (cd lab/gpt && python3 -m http.server 8977 >/dev/null 2>&1 &) ; sleep 1; export CHROME_EXE=$(command -v google-chrome)
+          set -o pipefail; mkdir out; python3 tools/body_check.py out '${{ matrix.floor }}' .3 40 | tee "out/몸검사_${{ matrix.floor }}.txt"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: 'b-${{ strategy.job-index }}', path: out, retention-days: 3}
   gather:
-    needs: [photo, walk, floors]
+    needs: [photo, walk, floors, body]
     if: always()
     runs-on: ubuntu-latest
     permissions:

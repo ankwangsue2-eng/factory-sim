@@ -19,6 +19,7 @@ for F,d in D.items():
     for gi in list(by):
         f=d['fx'][gi]
         if f['k']!='fan' or not any(re.search('곤도라|끝매대',item(k).get('label','')) and any(lots(k).get(n) and lots(k)[n][2]+v[3]>f['h']+.2 for n,v in d['gr'].get(k,{}).items()) for k in by[gi]):continue
+        for k in [k for k in by[gi] if k.isdigit() and 4000<=int(k)<9000]:d['it'].pop(k);d['gr'].pop(k,0);d['nw']=[q for q in d['nw'] if str(q[0])!=k];by[gi].remove(k)   # 빈틈 채운 상품(shops26_vmd.py)은 곤도라로 나뉘면 뺌
         # 이 매대를 집기 하나씩으로 나눔(같은 호 위라 이어져 보임)
         for j,k in enumerate(by[gi]):
             r=d['it'][k];go=re.search('곤도라|끝매대',item(k).get('label',''));q=dict(f,x=r[0],y=r[1],a=r[2],w=r[3])
