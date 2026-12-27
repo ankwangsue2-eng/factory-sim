@@ -327,7 +327,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    const dress=geo.userData.outfit35,worn=dress!==lastDress;lastDress=dress;   // 철이 바뀌어 옷 길이·색이 달라지면 다시 모음
    const height=max(700,min(940,window.innerHeight||900)),ppm=height/span;
    // 묶음 칸(unit[lv]) 하나가 화면 반 점(기기 점)보다 작을 때만 한 칸 안의 세모를 합침 — 다가가면 원래 모양(Fine45, 12/27). 끄기 &fine45=0
-   const lv=ortho?win.Fine45?.level(unit,window.innerHeight/span)||0:0
+   const lv=ortho?win.Fine45?.level(unit,2*window.innerHeight/span)||0:0   // 두 배로 엄하게: 얇게 포갠 옷·신발이 상판과 엇갈려 검은 점이 보였음
    step.value.set(unit[lv]/78,0)
    let n=0,rich=0,moved=worn||lastLevel!==lv,error=0,original=0;
    seen.length=0;

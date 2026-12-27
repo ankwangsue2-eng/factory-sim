@@ -1,2 +1,2 @@
-DPR=2 timeout 1300 python3 tools/fine_look.py out 4F 3F 7F; true
-DPR=2 timeout 1300 python3 tools/fine_look.py out B1 2F 6F 8F 9F; true
+V=전체,넓게 timeout 900 python3 tools/fine_look.py out 3F 4F 2F B1; timeout 500 python3 tools/floor_walk.py 8F 5F 4F , 9F 3F , 10F 7F , B1 8F B3 , 2F 6F 1F; true
+export BASE=3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd; python3 tools/same_view.py --pre > out/pre.txt 2>&1; ls -d lab/gpt/a26pre; for f in B1 7F 4F 3F 2F 6F 8F 9F; do python3 tools/tri_names.py out $f | head -1; DIR=a26pre TAG=_아침 python3 tools/tri_names.py out $f | head -1; done; true
