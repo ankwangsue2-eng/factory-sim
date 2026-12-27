@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """곡선 매대 위 상품 묶음 검사·고침 (광수 12/27 "공중에 떠 있다 … 전 층, 싹 다 확인"). 화면 없이 자리 자료로 계산
-  python3 tools/float_lots.py            세기만: 뜸(받치는 면 0)·걸침(밖으로 30% 넘게)·파묻힘(묶음끼리 1.5 cm 넘게). 하나라도 있으면 끝값 1
+  python3 tools/float_lots.py [층…]      세기만: 뜸(받치는 면 0)·걸침(밖으로 30% 넘게)·파묻힘(묶음끼리 1.5 cm 넘게). 하나라도 있으면 끝값 1
   python3 tools/float_lots.py --고침     같은 매대 위 빈자리로 옮김 → 없으면 같은 매장 다른 매대(같은 꼴) 빈자리 → 그래도 없으면 남은 것으로 알림(지우지 않음)
 까닭: shops26_make 가 긴 평대 하나에 여러 집기 상품을 나눠 놓은 뒤, shops26_rest 가 그 평대를 집기 하나씩으로 쪼개면 끝에 있던 작은 상품의 바닥이 없어짐
 순서: shops26_make → shops26_tills → shops26_rest → 이것(--고침)"""
@@ -70,7 +70,9 @@ def scan(F,d):
     return A,bad
 if __name__=='__main__':
     T=0;fixing='--고침' in sys.argv;OPEN=('fan','disc2','podium','step','win')
+    only=[a for a in sys.argv[1:] if a in D]
     for F,d in D.items():
+        if only and F not in only:continue
         A,B=scan(F,d)
         for turn in range(6 if fixing else 0):
             n=0;done=set();lost=[]
@@ -83,10 +85,10 @@ if __name__=='__main__':
                 if f0['k'] in HANG and q['n']!='*' and .03<q['z']<.12 and q['h']<.6:q['v'][3]=round(q['v'][3]+.12-q['z'],4);done.add(k);n+=1;A=lots(F,d);continue   # 발판 속에 묻힌 것은 발판 위로
                 if q['n']=='*' or f0['k'] not in OPEN:lost.append(b);continue
                 v=q['v'];o0=(v[0],v[1]);G0=[affinity.translate(o['p'],-v[0],-v[1]) for o in grp];zlo=min(o['z'] for o in grp);H=max(o['z']+o['h'] for o in grp)-zlo;best=None
-                for f in sorted((f for f in d['fx'] if f['s']==f0['s'] and f['k'] in OPEN and (f['k']!='win' or f is f0) and math.dist((f['x'],f['y']),o0)<6),key=lambda f:(f is not f0 and math.dist((f['x'],f['y']),o0)>.9,math.dist((f['x'],f['y']),o0))):
+                for f in sorted((f for f in d['fx'] if f['s']==f0['s'] and f['k'] in OPEN and (f['k']!='win' or f is f0) and math.dist((f['x'],f['y']),o0)<10),key=lambda f:(f is not f0 and math.dist((f['x'],f['y']),o0)>.9,math.dist((f['x'],f['y']),o0))):
                     if best:break
-                    for z,p in decks(f,.015):
-                        W=[o['p'].buffer(.008) for o in A if (o['i'],o['n']) not in ks and o['z']<z+H-.005 and o['z']+o['h']>z+.005 and o['p'].distance(p)<.01]
+                    for z,p in decks(f,.004):
+                        W=[o['p'].buffer(.003) for o in A if (o['i'],o['n']) not in ks and o['z']<z+H-.005 and o['z']+o['h']>z+.005 and o['p'].distance(p)<.01]
                         up=[pp for zz,pp in decks(f) if z+.02<zz<z+H]   # 위 단이 있으면 그 밑은 못 씀
                         W=unary_union(W+up) if W+up else Polygon();x0,y0,x1,y1=p.bounds
                         turns=[0,math.pi/2] if len(ks)==1 else [0]

@@ -39,7 +39,7 @@ JS=r'''async([key,PORT])=>{const T=THREE,q=window.B5,out=key==='바깥',num=/F$/
  const post=(n,b)=>fetch(PORT+'/'+n,{method:'POST',mode:'no-cors',body:b});await post('P',P.subarray(0,n*9));await post('M',M.subarray(0,n));await post('I',I.subarray(0,n))
  return {n,mesh,lv,key}}'''
 with sync_playwright() as w:
-  b=w.chromium.launch(args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
+  b=w.chromium.launch(**({'executable_path':os.environ['CHROME_EXE']} if os.environ.get('CHROME_EXE') else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for fl in sys.argv[2:]:
     t=time.time();err=[];p=b.new_page(viewport={'width':320,'height':240});p.set_default_timeout(500000);p.on('pageerror',lambda e:err.append(str(e)[:200]))
     try:
