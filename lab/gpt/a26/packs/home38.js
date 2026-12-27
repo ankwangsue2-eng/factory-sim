@@ -315,7 +315,7 @@ function attach(S){
    b.x=x;b.z=z;b.y=y;b.angle=angle;b.live=true
   }
  }
- function face(list,focus,dt){
+ function face(list,focus,dt,whole=dt){ // whole = 지난 그림 뒤 흐른 시간. 한 장이 0.25초를 넘어 나눠 불릴 때 마지막 조각만으로 재면 몸이 뒤처짐
   if(focus){
    for(const a of list){
     const b=a.tile38
@@ -330,7 +330,7 @@ function attach(S){
    const x=a.px+(a.x-a.px)*u,z=a.py+(a.y-a.py)*u
    S.updateMotion(a,x,z,dt||0,1,S.time);a.rx=x;a.ry=z;a.ra=a.a
   }
-  collect(list,dt)
+  collect(list,whole)
  }
 
  // 같은 계단에 탄 앞사람까지의 남은 길이로 간격을 잰다. 시작점은 사람마다 다르다.

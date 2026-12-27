@@ -930,7 +930,7 @@ function create(spec,opt={}){
  function frame(t){
   for(let j of jobs)for(let a of j.members)if(a.wc33){
    const o=a.wc33
-   if(!o.hide){a.rx=a.px+(a.x-a.px)*cap(1+(t-clock)*8);a.ry=a.py+(a.y-a.py)*cap(1+(t-clock)*8)}
+   if(!o.hide){const x=a.px+(a.x-a.px)*cap(1+(t-clock)*8),y=a.py+(a.y-a.py)*cap(1+(t-clock)*8),put=globalThis.People6Kit?.shift6;if(put)put(a,x,y);else{a.rx=x;a.ry=y}}
    if(!a.goal&&!o.hide)a.ra=a.a
   }
   draw?.update(jobs,t)

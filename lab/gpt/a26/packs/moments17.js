@@ -605,6 +605,7 @@ win.Motions29=Object.freeze({list,sample,fitBones,requests,heights,duvetPoint})
 function align(key,list,t){
  if(key!=='1F'&&key!=='7F')return
  let alpha=t*8-Math.floor(t*8+1e-7);if(alpha<0)alpha=0
+ const put=G.People6Kit?.shift6||((a,x,z)=>{a.rx=x;a.ry=z}) // 몸만 옮기면 발이 뒤에 남음(광수 12/27)
  for(const a of list){
    if(!a.f||a.ride6||a.f.key!==key)continue
    const u=a.px+(a.x-a.px)*alpha,v=a.py+(a.y-a.py)*alpha
@@ -613,16 +614,16 @@ function align(key,list,t){
    const safe=(x,z)=>n.free(x,z,n.tight(x,z,c)?.165:.19,c)
    if((d<.042||a.pull4?.stand38)&&safe(a.rx,a.ry))continue
    const r=d>.042?.042/d:1
-   if(safe(u+x*r,v+z*r)){a.rx=u+x*r;a.ry=v+z*r;continue}
+   if(safe(u+x*r,v+z*r)){put(a,u+x*r,v+z*r);continue}
    // 의자 모서리의 소유권 교대 순간만 보행 선분에 더 가까운 빈 위치로 되돌린다.
    let found=false
    for(let j=0;j<5&&!found;j++)for(let k=0;k<(j?12:1);k++){
      const x=u+.01*j*Math.sin(k*Math.PI/6),z=v+.01*j*Math.cos(k*Math.PI/6)
-     if(safe(x,z)){a.rx=x;a.ry=z;found=true;break}
+     if(safe(x,z)){put(a,x,z);found=true;break}
    }
    if(!found)for(let j=1;j<=16;j++){
      const x=u+(a.x-u)*j/16,z=v+(a.y-v)*j/16
-     if(safe(x,z)&&!n.near(x,z,a,.46)){a.rx=x;a.ry=z;break}
+     if(safe(x,z)&&!n.near(x,z,a,.46)){put(a,x,z);break}
    }
  }
 }
