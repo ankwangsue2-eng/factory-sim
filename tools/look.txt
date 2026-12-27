@@ -1,6 +1,1 @@
-sh tools/regen_ci.sh B1 B2 B3
-sh tools/regen_ci.sh 1F 2F 3F
-sh tools/regen_ci.sh 4F 5F 6F
-sh tools/regen_ci.sh 7F 8F 9F
-sh tools/regen_ci.sh 10F 11F 12F 13F
-sh tools/regen_ci.sh 14F 15F 16F 17F
+python3 tools/menu_look.py out 6F; PITCH=1.1 python3 tools/menu_look.py out/위 6F
