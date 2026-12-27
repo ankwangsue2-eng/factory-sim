@@ -516,7 +516,9 @@ for(const [x0,z0,x1,z1,nx,nz] of SL.curbs){const tx=nz,tz=-nx;const fw=(x1-x0)*t
  q4(A.solid,[A0[0],-.06,A0[1]],[B0[0],-.06,B0[1]],[B0[0],YW,B0[1]],[A0[0],YW,A0[1]],[nx,0,nz],COL.curb)}
 API.stat.slab={rects:SL.rects.length,polys:SL.polys.length,curbs:SL.curbs.length};
 // 판 옆면(풀밭 쪽으로 내려가는 면)
-for(const r of [...LANES.filter(r=>r.z0<73),DECK,R(346,EX1,-56,32),R(343,376.8,38,62),R(312,336,34.5,62)])box(A.solid,r.x0,r.x1,-.06,Y0-.002,r.z0,r.z1,'#6b6e72',null);
+for(const r of [...LANES.filter(r=>r.z0<73),DECK,R(346,EX1,-56,32),R(343,376.8,38,62),R(312,336,34.5,62)]){const {x0,x1,z0,z1}=r,y0=-.06,y1=Y0-.002,h='#6b6e72';
+ // 윗면은 아스팔트 2 mm 밑이라 멀리서 밝은 회색이 세모 꼴로 비쳐 번쩍였음(12/27 돌려 보기) → 윗면만 3 cm 내림. 옆면은 그대로
+ flat(A.solid,x0,x1,z0,z1,Y0-.03,h);q4(A.solid,[x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1],[0,0,1],h);q4(A.solid,[x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0],[0,0,-1],h);q4(A.solid,[x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1],[1,0,0],h);q4(A.solid,[x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0],[-1,0,0],h)}
 // --- 칠: 칸 선·종류·멈춤턱 ---
 const LW=.06;
 for(const s of STALLS){traces.stalls.push([at(A.paint),at(A.solid)]);const zx=s.hx!==0;

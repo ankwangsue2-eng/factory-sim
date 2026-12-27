@@ -7,7 +7,9 @@ out=sys.argv[1];dsf=float(sys.argv[2]) if len(sys.argv)>2 else 1;os.makedirs(out
 SHOT="""async([q,on])=>{paused=true;finishInertia();armed=false;view=-2;ThinLine46.on.value=on;setPose(q);for(let i=0;i<2;i++){dirty=true;draw(0)}
  const c=R.domElement;return await new Promise(r=>c.toBlob(b=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)},'image/png'))}"""
 el=np.ones((2*r+1,2*r+1),np.uint8)
+ONLY=os.environ.get('ONLY')
 P=[(290,20,0,i*np.pi/4,.4,170) for i in range(8)]+[(262,20,50,.3,.75,50),(350,1,0,1.57,.4,120),(330,1,40,.8,.9,250),(300,1,95,.3,.35,150)]
+if ONLY:P=[P[int(k)] for k in ONLY.split(',')]
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage'])
   p=b.new_page(viewport={'width':390,'height':780},device_scale_factor=dsf,has_touch=True,is_mobile=True);p.set_default_timeout(600000);err=[]
