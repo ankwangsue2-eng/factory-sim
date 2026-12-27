@@ -31,7 +31,7 @@ with sync_playwright() as w:
     p=b.new_page(viewport={'width':300,'height':300});p.set_default_timeout(400000);p.on('pageerror',lambda e:print('오류',str(e)[:300],flush=True))
     p.route(re.compile(r'index\.html'),keep);p.goto(A,wait_until='domcontentloaded');p.evaluate('async()=>{await window.ready;paused=true}')
     if f!='밖':p.evaluate("async k=>{await enterFloor(k);await new Promise(r=>setTimeout(r,2500));paused=true}",f)
-    r=p.evaluate(JS,{'poses':poses(f),'org':[300,H.get(f,0),-20]});print(f,json.dumps(r,ensure_ascii=False)[:1500],flush=True);b.close()
+    print(f,'맞닿은 면 떼기[상자, 면, 벽면, 옮긴 면, ms]',p.evaluate('()=>globalThis.FLUSH26?.log||null'),flush=True);r=p.evaluate(JS,{'poses':poses(f),'org':[300,H.get(f,0),-20]});print(f,json.dumps(r,ensure_ascii=False)[:1500],flush=True);b.close()
     if CHK:
       k='out' if f=='밖' else f;L=sorted(glob.glob(f'{OUT}/z_{k}_*.bin'));c=subprocess.run(['node','--max-old-space-size=6000',D+'/zfight_check.cjs',*L,*(['--넓이',os.environ['ZF_AREA']] if os.environ.get('ZF_AREA') else []),'--json',f'{OUT}/{f}.json'],capture_output=True,text=True);print(c.stdout.strip()[-200:],c.stderr[-300:] if c.returncode>1 or not c.stdout else '',flush=True)
       for q in L:os.remove(q)

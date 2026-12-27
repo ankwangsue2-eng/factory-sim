@@ -264,6 +264,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
  }
  let oblique=false;
  function batchBoxes(){
+  globalThis.FLUSH26?.(solid,C,root); // 맞닿은 면 떼기(index.html)
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('13F · laminated finishes'),solid.length);
   const ix=g.index.array,base=ix.slice()
   ix.set(base.subarray(24,30),6);ix.set(base.subarray(6,12),24);
