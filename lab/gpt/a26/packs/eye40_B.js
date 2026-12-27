@@ -48,9 +48,9 @@ function mount(T,scene,floor,labels,unit,walls,view){
   B3:['#436048','#ebdfc8','#d08f44','#aac2a2','#87a481','#527957','#2f5142'],
   B2:['#48392a','#ddc4a4','#b76a45','#bd9975','#ab775a','#765444','#493b36']
  }[floor]
- function hills(){
-  const r=[386,8,628,202],a=colors
-  c.save();c.translate(r[0],r[1]);c.beginPath();c.rect(0,0,628,202);c.clip()
+ function hills(y0=8,h=202){
+  const r=[386,y0,628,h],a=colors
+  c.save();c.translate(r[0],r[1]);c.scale(1,h/202);c.beginPath();c.rect(0,0,628,202);c.clip()
   const sky=c.createLinearGradient(0,0,0,202)
   sky.addColorStop(0,a[1]);sky.addColorStop(.63,'#fff4dc')
   c.fillStyle=sky;c.fillRect(0,0,628,202)
@@ -146,8 +146,35 @@ function mount(T,scene,floor,labels,unit,walls,view){
    face(318.85,z,0,1)
    for(let i=0;i<4;i++)top(-1.05+.7*i,.754,0,.203,.243,pad)
   }
+  const covers=['도시 산책','공간과 빛'].map((title,j)=>{
+   const x=24+j*176,r=[x,288,166,140],t=j?'#533c34':'#254740'
+   rect(...r,t);rect(x+10,288,2,140,gold)
+   rect(x+23,303,130,73,j?'#dfa06d':'#83ada6')
+   c.fillStyle='#ffe3ad';c.beginPath();c.arc(x+104,327,16,0,Math.PI*2);c.fill()
+   for(let k=0;k<6;k++){
+    const h=[33,45,21,39,28,17][j?5-k:k]
+    rect(x+23+22*k,376-h,20,h,k%2?t:paper)
+   }
+   word(title,x+88,403,21,paper,700,'center')
+   return r
+  })
+  for(let i=0;i<4;i++){
+   face(i%2?310.9:306.5,i<2?-30:-25.5,0,-1)
+   top(.05,.432,.01,.258,.218,covers[(i%2)^(i>>1)])
+   box(.176,.38,.01,.012,.05,.221,'#604937')
+   vessel(-.25,.5,0,[[0,.065],[.016,.063],[.016,.044],[0,.044]],gold)
+   vessel(-.25,.5,0,[[.002,.044],[.002,0]],'#4b3b2c')
+  }
   // 웰컴 바. 병이 한 줄뿐인 아래 선반과 비어 있던 위 선반.
   face(321,-25.15,-1,0)
+  // 금속 선반과 카운터 사이를 막아, 뒤 벽을 낮춰 보는 각도에도 선반이 이어진다.
+  for(const [y,h] of [[.97,.78],[1.79,.36],[2.19,.34]]){
+   box(0,y,.084,4.28,h,.008,'#744f3a')
+   for(let j=-10;j<=10;j++)box(.202*j,y,.089,.007,h,.002,'#57392a')
+  }
+  for(const s of [-1,1])box(s*2.167,.97,.19,.034,1.58,.244,'#664a35')
+  box(0,2.53,.19,4.3,.03,.244,'#57392a')
+  for(const y of [1.742,2.142,2.522])box(0,y,.286,4.27,.008,.021,'#ffe4ae')
   const porcelain=['#f8eddf','#7c9b91','#f0d7b6'],bottle=['#356758','#c3783e','#704a34']
   for(let i=0;i<12;i++){
    const u=-2.02+i*.36
@@ -176,7 +203,70 @@ function mount(T,scene,floor,labels,unit,walls,view){
    box(.014,2.057,.0165,.974,.251,.014,bronze,card)
   }
  }
- function market(){}
+ function tillPrint(){
+  // 계산대의 기존 단말기 표면과 앞판을 사용한다.
+  const card=[8,463,100,44]
+  rect(...card,'#1f2728')
+  rect(12,468,48,34,'#467b78')
+  word('카드',36,479,12,'#e2f5e9',700,'center')
+  word('결제',36,493,12,'#e2f5e9',700,'center')
+  for(let i=0;i<12;i++)rect(65+i%3*13,469+Math.floor(i/3)*9,10,6,i===11?'#eabd6f':i===9?'#dd8260':'#efe4cd')
+  const mark=[122,463,229,44]
+  rect(...mark,ink);rect(122,463,7,44,gold)
+  for(let s of [-1,1]){
+   c.beginPath();c.ellipse(155+s*7,484,6,13,s*.64,0,Math.PI*2)
+   c.fillStyle=s>0?'#b3d8a1':'#e9d29c';c.fill()
+  }
+  word('푸른장 마켓',244,485,25,paper,700,'center')
+  rect(323,471,2,28,gold);rect(329,471,2,28,gold)
+  const lane=[368,463,232,44]
+  rect(...lane,'#375876');word('넓은 계산대',484,486,25,paper,700,'center')
+  return (obj,w)=>{
+   const h=.022+obj.h,p=w*.36
+   top(p,h+.0675,.158,.198,.102,card)
+   box(p,h+.016,.216,.146,.028,.003,'#9e998e')
+   panel(p,h+.03,.219,.122,.011,undefined,'#11181c')
+   box(-.1,.548,.345,.712,.138,.007,bronze,obj['넓은']?lane:mark)
+  }
+ }
+ function market(){
+  // 기존 상품 계획에 있는 첫 품목을 앞판에 표시한다. 원 단위 금액은 게임 안의 예시다.
+  const lists=[
+   [80,`사과/개/2300 배/개/3200 한라봉/개/3400 자몽/개/2700 단감/개/1600 청포도/팩/8900 딸기/팩/9800 블루베리/팩/4900 산딸기/팩/6200 바나나/손/4800
+    망고/개/5600 라임/개/1300 수박/통/19800 참외/봉/7800 멜론/통/12900 복숭아/팩/9800 자두/팩/6800 석류/개/3900 무화과/팩/7900 밤/봉/5900
+    대추/팩/4800 토마토/팩/6300 방울토마토/팩/5700 줄기토마토/팩/6900 오이/개/1000 애호박/개/1700 단호박/통/3500 가지/봉/2400 파프리카/팩/4500 청양고추/봉/2200
+    꽈리고추/봉/2400 오크라/팩/3800 당근/개/1300 미니당근/봉/2600 무/개/2800 순무/개/2400 비트/개/1900 연근/팩/3500 우엉/봉/2900 생강/봉/2500
+    배추/포기/4800 양배추/팩/2500 적상추/봉/1900 로메인/봉/2300 시금치/단/2900 깻잎/묶음/1500 대파/단/3200 브로콜리/개/2600 콜리플라워/개/4600 아스파라거스/단/5400
+    옥수수/개/1500 양파/망/4900 마늘/망/6800 감자/봉/3700 고구마/봉/5900 표고버섯/팩/3600 새송이/팩/2200 팽이버섯/봉/1100 느타리/팩/1700 콩나물/봉/1400`],
+   [142,`한우등심/100g/13900 한우국거리/100g/5600 소갈비/100g/6900 차돌박이/100g/8900 다진소고기/100g/4600 닭/마리/8900 볶음탕용닭/팩/9900 닭가슴살/팩/6300 닭날개/팩/6900 훈제오리/팩/7900 양갈비/100g/8300 수제소시지/팩/7400 비엔나/봉/4300 통햄/개/5900 베이컨/팩/5800 살라미/팩/7200 떡갈비/팩/7900 돼지갈비/팩/12900`],
+   [162,`두부/모/2200 순두부/봉/1500 연두부/컵/1700 유부/팩/3200 납작어묵/봉/2700 모둠어묵/봉/4600 게맛살/팩/3500 왕만두/봉/7800 물만두/봉/5900 김치만두/봉/6900 떡볶이떡/봉/2900 가래떡/묶음/3800 칼국수/봉/3300 메밀면/봉/4600 무염버터/개/7600 발효버터/개/9900 체더치즈/팩/6400 에멘탈/팩/8600 브리치즈/개/6900 모차렐라/개/5600 슬라이스/팩/5400 크림치즈/통/5700 요구르트/팩/3600 과일요거트/통/4900 유정란/팩/6500 백란/판/8400 메추리알/팩/4700 훈제란/망/6200 도토리묵/모/3100`],
+   [192,`단무지/통/2300 된장찌개/팩/6900 부대찌개/팩/8800`]
+  ]
+  const goods=new Map()
+  for(const [first,items] of lists)items.split(/\s+/).forEach((name,i)=>goods.set(first+i,name.split('/')))
+  function ticket(i,cold,[name,unit,price]){
+   const x=6+i%8*127,y=24+Math.floor(i/8)*31,r=[x,y,120,26]
+   rect(...r,paper)
+   rect(x,y,58,26,cold?'#24515d':ink)
+   word(name,x+29,y+8,12,paper,700,'center',52)
+   word((unit==='100g'?'':'1')+unit,x+29,y+20,9,'#f8d89e',500,'center',46)
+   word(price.replace(/(\d)(\d{3})$/,'$1,$2')+'원',x+116,y+14,16,ink,800,'right',54)
+   return r
+  }
+  const till=tillPrint()
+  let i=0
+  for(const obj of unit.data.objs){
+   const food=goods.get(obj.id)
+   if(!food&&!obj.lane)continue
+   const [x,z,fx,fy,w,d]=obj.basis
+   face(260+x,18-z,fx,-fy)
+   if(food){
+    const cold=obj.id>=142
+    // 앞판 앞면은 집기 경계에서 안으로 10.5 mm. 선반·몰딩 사이만 쓴다.
+    box(0,cold?.468:.581,d*.5-.0065,.416,.09,.008,cold?'#4d6266':bronze,ticket(i++,cold,food))
+   }else if(obj.kind==='count')till(obj,w)
+  }
+ }
  function wall(x,z,a,b){
   face(x,z,a,b)
   // 본체와 같은 잘림 계수로 벽면의 인쇄·몰딩도 따라간다.
@@ -208,12 +298,13 @@ function mount(T,scene,floor,labels,unit,walls,view){
  function parking(){
   const display=payScreen()
   for(const q of labels)if(q.t==='주차 위치 확인 · 정산'&&q.y===1.79)station(q,display)
-  if(floor==='B2')return valet()
-  const print=hills()
-  const west=plaque('서쪽 쉼터',floor,386,222,302,77)
-  const east=plaque('직원 전용','E',705,222,302,77)
-  const sw=plaque('남서 로비',floor,386,310,302,77)
-  const se=plaque('남동 로비',floor,705,310,302,77)
+  const lounge=floor==='B2'
+  if(lounge)valet()
+  const print=lounge?hills(354,150):hills()
+  const west=lounge?plaque('서쪽 쉼터',floor,24,436,248,64):plaque('서쪽 쉼터',floor,386,222,302,77)
+  const east=!lounge&&plaque('직원 전용','E',705,222,302,77)
+  const sw=!lounge&&plaque('남서 로비',floor,386,310,302,77)
+  const se=!lounge&&plaque('남동 로비',floor,705,310,302,77)
   const sign=(u,y,w,img)=>box(u,y-w*.1275,.008,w,w*.255,.016,bronze,img)
   if(wall(264.15,-21.64,1,0)){
    frame(0,1.65,2,.72,print)
@@ -223,6 +314,7 @@ function mount(T,scene,floor,labels,unit,walls,view){
     box(dir*(1.073+j*.068),1.248,.009,.038,.901,.018,j%2?'#a67854':'#b48461')
   }
   if(wall(267.45,-17,0,-1))sign(0,1.56,1.74,west)
+  if(lounge)return
   if(wall(329.5,-18.78,-1,0))sign(0,1.5,.78,east)
   if(wall(286.26,13.45,0,1))sign(0,1.54,1.64,sw)
   if(wall(312.07,13.45,0,1))sign(0,1.54,1.64,se)

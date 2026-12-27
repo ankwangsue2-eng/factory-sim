@@ -3012,12 +3012,11 @@ vec3 wall24(float room,vec2 uv){
   }
  }
  function build23(v,b,r,level){
-  let id=r.hash+level+'/'+(!underground&&window.Goods40A?0:zoom),part=shopCache23.get(id)
+  let id=r.hash+level+'/'+zoom,part=shopCache23.get(id)
   if(!part){
    start(3,level)
    if(r.s26){const [X,Y,A,dz,cu,cv]=r.s26,c=cos(A),s=sin(A);frame(X-c*cu-s*cv,Y-s*cu+c*cv,s,-c,baseH+dz)}else address(v)
-   const saved40=Q;if(!underground&&window.Goods40A)Q=0
-   drawLot23(b,r,level);part=done();Q=saved40
+   drawLot23(b,r,level);part=done()
    shopCache23.set(id,part);tris23+=part.n
   }
   return part

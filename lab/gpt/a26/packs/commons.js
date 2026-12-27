@@ -11562,7 +11562,9 @@ function route195(C,F,h,colour,info,posts){
     caption199(g,'층 안내',w*.5,t*.054,t*.059,iv199,w*.76)
     for(const v of [.103,.512,.908]){g.fillStyle=br199;g.fillRect(w*.09,t*v,w*.82,.006*t)}
     renderMap199(g,w*.11,t*.122,w*.78,t*.37,X,Z,false)
-    const tiers=[['RF','옥상 정원'],['17F','전망 레스토랑'],['13F','문화홀'],['7F','식당가'],['1F','명품 · 화장품'],['B1','식품관'],['B2–5','주차장']]
+    const tiers=globalThis.ANSsign40?
+     [['17F','VIP 라운지'],['16F','전망 레스토랑'],['13F','문화홀 · 문화센터'],['7F','하늘 정원 식당가'],['1F','명품 · 화장품 · 영화관'],['B1','식품관 · 푸드홀'],['B2–B5','주차장']]:
+     [['RF','옥상 정원'],['17F','전망 레스토랑'],['13F','문화홀'],['7F','식당가'],['1F','명품 · 화장품'],['B1','식품관'],['B2–5','주차장']]
     tiers.forEach(([id,label],n)=>{
      const Y=t*(.547+.054*n)
      if(id==='1F'){g.fillStyle=navy;g.fillRect(w*.08,Y-t*.027,w*.84,t*.054)}
