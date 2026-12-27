@@ -6188,7 +6188,11 @@ function service12(C,terrace){
     }
     // Sections above level 4 still see the lower tower from the courtyard.
     const lower=!exterior&&C.mode!=='all'&&level>4;
-    if(lower)box(mid,y,17,w+.1,d,h-17,shaftStone);
+    if(lower){box(mid,y,17,w+.1,d,h-17,shaftStone);
+      // 12/27: 5~7층에서 내려다보면 이 탑의 남쪽 면(4층 바닥까지 4.5~13.5 m)이 무늬 없는 민 판으로 보였음 → 위 3 m 와 같은 돌 켜(0.75 m)·세로 줄눈(1.5 m)
+      const {q}=onWall(mid,s-.002,17,'S'),L=w+.1;
+      for(let i=1;i*.75<h-17+.01;i++){const z=i*.75;q(0,.001,z-.0125,L,.025,'#C8BBA3');for(let j=-L/2+(i%2?.75:1.5);j<L/2-.01;j+=1.5)q(j,.001,z-.75,.025,.75,'#C8BBA3')}
+    }
     if(level===4||lower)box(mid,41,16.4,w+.124,2,.6,'#3A3F44');
     const belt=z=>{
       for(const x of [a-.05,b+.05])box(x,y,z,.018,d,.107,slab);
@@ -6776,7 +6780,7 @@ function terrace195A(C){
   quad([arc(a,2.89,.06),arc(a,4.273,.06),arc(a,4.273,1.17),arc(a,2.89,1.17)],'glass')
  }
  const terraceStone=skyPBR()
- terraceStone.customProgramCacheKey=()=> '8F-north-porcelain-v2'
+ terraceStone.customProgramCacheKey=()=> '8F-north-porcelain-v3'
  terraceStone.onBeforeCompile=sh=>{
   skyFinish(sh)
   sh.fragmentShader=sh.fragmentShader.replace('float roughnessFactor=surfaceSky198.x;', 'float roughnessFactor=mix(mix(surfaceSky198.x,.45,stripSky198),.4,trimSky198);')
@@ -6792,7 +6796,7 @@ function terrace195A(C){
    'float fleck198=fract(sin(dot(floor(q198*110.),vec2(1.38,3.23)))*126.4);'+
    'diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(.693872,.597202,.450786)*(.94+.12*fleck198),stripSky198);'+
    'diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(.262251,.144128,.056128),trimSky198);'+
-   'if(abs(skyUV195.y)<.0005 || abs(skyUV195.y+4.177)<.0005){vec2 line=1.-smoothstep(vec2(0.),width,edge);'+
+   'if(abs(skyUV195.y)<.0005 || abs(skyUV195.y+4.177)<.0005 || abs(skyUV195.y-'+capH.toFixed(4)+')<.004){vec2 line=1.-smoothstep(vec2(0.),width,edge);'+
    'vec2 fine=line*min(vec2(1.),vec2(.0033,.00166)/width);float hash=fract(sin(dot(floor(t),vec2(1.62,4.73)))*178.63);float seed=uv.x*16.+sin(uv.x*23.)*.65+cos(uv.y*4.+uv.x*3.)*.44;float veins=sin(seed)*sin(uv.y*3.1+uv.x*4.6)+.44*cos(seed*1.7-uv.y);'+
    'float terraceShade=1.-.16*step(62.,-skyUV195.z)*(1.-smoothstep(.17,1.35,7.5-abs(skyUV195.x-40.)))-.17*(1.-smoothstep(.0,.45,abs(uv.y-16.)));'+
    'float ix=clamp(floor((skyUV195.x-40.)/4.40+.5),-1.,1.);vec2 d=vec2(skyUV195.x-40.-ix*4.4,uv.y-14.4);'+
@@ -12851,13 +12855,13 @@ function yard12(C,opts={}){
    vertexColors:true,side:T.DoubleSide,roughness:.82,metalness:0,envMapIntensity:.3,map:atlas
   })
   material.name='노을 언덕 · 석재 / 목재 / 잔디 / 청동'
-  material.customProgramCacheKey=()=> 'roof13-pbr-1'
+  material.customProgramCacheKey=()=> 'roof13-pbr-2'
   material.onBeforeCompile=shader=>{
-   shader.uniforms.yardNight=night;shader.uniforms.yardShow=show;shader.uniforms.yardCut26=globalThis.yardCut26||(globalThis.yardCut26={value:0})
+   shader.uniforms.yardNight=night;shader.uniforms.yardShow=show;shader.uniforms.yardCut26=globalThis.yardCut26||(globalThis.yardCut26={value:0});shader.uniforms.yardDim26=globalThis.yardDim26||(globalThis.yardDim26={value:0})
    const v='varying vec3 planYard;\nvarying vec4 finishY;\n'
    shader.vertexShader=v+'attribute vec4 finishYard;\n'+shader.vertexShader.replace('#include <begin_vertex>',
     '#include <begin_vertex>\nplanYard=vec3(position.x,-position.z,position.y-17.);finishY=finishYard;')
-   shader.fragmentShader=v+'uniform float yardNight;\nuniform float yardShow;\nuniform float yardCut26;\n'+shader.fragmentShader
+   shader.fragmentShader=v+'uniform float yardNight;\nuniform float yardShow;\nuniform float yardCut26;\nuniform float yardDim26;\n'+shader.fragmentShader
     .replace('#include <map_fragment>','')
     .replace('#include <roughnessmap_fragment>','float roughnessFactor=finishY.x;')
     .replace('#include <metalnessmap_fragment>','float metalnessFactor=finishY.y;')
@@ -12898,7 +12902,7 @@ function yard12(C,opts={}){
   vec2 atlasY=tileY+vec2(.0078125)+fract(coordY)*.484375;
   float grainY=texture2D(map,atlasY).r*2.;
   float kY=yardNight*(1.-.7*yardShow); vec2 dd193=fwidth(pY);
-  if(ch==1.||ch==6.)diffuseColor.rgb*=1.-.3*yardCut26; // 9~17층을 자른 화면: 중정 돌바닥이 햇빛에 하얗게 날아가던 것(데크와 같은 .7)
+  if(ch==1.||ch==6.)diffuseColor.rgb*=1.-.3*yardDim26; // 층을 자른 화면(4층부터 — 12/27 광수: 4·5·6층 보기만 돌바닥이 하얗게 날아가 7층 보기와 색이 달랐음): 데크와 같은 .7
   if(ch>=1.&&ch<=6.&&hY<1.21){
    float contactY=texture2D(map,(pY-vec2(20.,0.))*vec2(6.4,4.5)/256.).g;
    diffuseColor.rgb*=.13+.87*contactY;
@@ -13684,11 +13688,11 @@ function cafe12(C,opts={}){
     const keep=buf
     if(active)buf=getBuffer('roofLid')
     box(40,38.8,2.88,35,2.4,.096,stone)
-    // 12/27 광수 "초록 두 줄 바닥 없애 통일": 5·6·7층에서 내려다보면 차양 윗면(연두 sage)이 중정을 가로지르는 초록 띠로 보였음 → 건물 바깥 돌과 같은 베이지, 줄눈은 옅게
-    box(40,38.8,2.976,35,2.4,.024,'#D8CBB4',14)
-    box(40,37.608,2.88,35,.018,.12,'#D8CBB4',14)
-    box(40,37.55,2.84,35,.1,.07,'#D8CBB4',14) // J24 차양 앞 끝 작은 홈통(배수설계 3-2)
-    for(let j=-29;j<=29;j++)flat(40+j*.6,38.8,3.001,.02,2.4,'#CBBDA4',14)
+    // 12/27 광수 "초록 두 줄 바닥 없애 통일": 5·6·7층에서 내려다보면 차양 윗면(연두 sage)이 중정을 가로지르는 초록 띠로 보였음 → 건물 바깥 돌과 같은 베이지(돌바닥이 층 보기에서 0.7 로 그려지므로 그 0.7), 줄눈은 옅게
+    box(40,38.8,2.976,35,2.4,.024,'#B7AC99',14)
+    box(40,37.608,2.88,35,.018,.12,'#B7AC99',14)
+    box(40,37.55,2.84,35,.1,.07,'#B7AC99',14) // J24 차양 앞 끝 작은 홈통(배수설계 3-2)
+    for(let j=-29;j<=29;j++)flat(40+j*.6,38.8,3.001,.02,2.4,'#A99E8B',14)
     for(const side of [-1,1])for(let j=0;j<6;j++)face(ring(40+side*(1.5+j*3),38.8,2.878,.06,10),milk,0,1)
     for(const y of [38.2,39.4]){
      const point=j=>[22.5+.5*j,y,2.875-.34*abs(sin(PI*j/10))]
@@ -15624,7 +15628,7 @@ function sectionWorld12(C,floor){
   if(floor===17)frontClip29.value=!outdoor&&!result.inside&&!result.lid?front24:-1e4
   C.photoExterior=outdoor;C.scene.visible=!outdoor;cin11.deck.scene.visible=outdoor||floor>7;C.cameraRef=result.referenceKey
   const cutAway=!result.inside&&!result.lid
-  globalThis.yardCut26=globalThis.yardCut26||{value:0};globalThis.yardCut26.value=!outdoor&&floor>=7?1:0;deckTone26(!outdoor&&floor>=8)/* 9~17층에서 내려다볼 때도 8층과 같은 밝기 */
+  globalThis.yardCut26=globalThis.yardCut26||{value:0};globalThis.yardCut26.value=!outdoor&&floor>=7?1:0;(globalThis.yardDim26=globalThis.yardDim26||{value:0}).value=!outdoor&&floor>=4?1:0;deckTone26(!outdoor&&floor>=8)/* 9~17층에서 내려다볼 때도 8층과 같은 밝기 */
   enabled.value=cutAway?1:0
   C.cutHeight=cutAway?height:Infinity
   for(let m of surfaces)switchMat(m,cutAway?cut:null)
@@ -15676,7 +15680,7 @@ function sectionWorld12(C,floor){
   R.localClippingEnabled=true
  }
  function free(){
-  deckTone26(false);if(globalThis.yardCut26)globalThis.yardCut26.value=0
+  deckTone26(false);if(globalThis.yardCut26)globalThis.yardCut26.value=0;if(globalThis.yardDim26)globalThis.yardDim26.value=0
   grid22?.tex.dispose();register1910(true)
   window.ANS_WINDOWS195?.setSection(0)
   span193?.dispose()
