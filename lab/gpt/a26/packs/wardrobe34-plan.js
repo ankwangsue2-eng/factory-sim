@@ -8,6 +8,7 @@ const crew=['brand','desk','office','clean','tech','cook','cinema','security','v
 const jobs={판매:'brand',안내:'desk',보안:'security',미화:'clean',시설:'tech',발렛:'valet',주차:'parking',조리:'cook',매점:'cinema',사무:'office'}
 const nonuniform=s=>s==='guest'||!s
 function station(a){
+ if(a.uniform38)return a.uniform38
  if(crew.includes(a.work6)||jobs[a.work6])return jobs[a.work6]||a.work6
  if(nonuniform(a.role))return null
  return a.role==='employee'?'office':a.role==='chef'?'cook':a.role==='server'||a.station?.food?'cinema':a.role==='patrol'?(a.kind6==='보안'?'security':'clean'):a.role==='host'&&a.kind6==='serve'?'cook':a.role==='desk'?'desk':'brand'
@@ -24,17 +25,33 @@ function identity(seed,o={}){
  const age=o.나이??(sex==='아기'?1:sex==='아이'?[5,7,10,10][n%4]:isStaff?20+n%37:16+n%61)
  const isKid=sex==='아이',isBaby=sex==='아기'
  const pool=isKid?K:sex==='여'?F:M
- const face=eligible||(isBaby?'baby':id(draw(pool,H(uid+'|face'))))
+ // 같은 제복의 성인도 연령과 성별에 맞는 원형에서 시작한다. 11·12는 얼굴 보정표가 없는 원형.
+ const facePool=isStaff&&G.ANS_FACES38?.crewFace?G.ANS_FACES38.crewFace(sex,age):pool
+ const face=eligible||(isBaby?'baby':id(draw(facePool,H(uid+'|face'))))
  const partner=!isStaff&&o.커플!=null&&String(o.커플)!==''?String(o.커플):null
  const match=!!(partner&&(o.커플룩??(H(partner+'|twins')%4===0)))
  return {seed:uid,누구:sex,나이:age,얼굴:face,제복:job,직원:isStaff,아이:isKid,아기:isBaby,커플:partner,커플룩:match,보호자:o.보호자??null,실내:o.실내!==false,체형:1+(H(uid+'|frame')%61-30)*.001,몸:o.몸||job||face}
 }
 const tones=[0x1c1b20,0x282528,0x383331,0x433630,0x443836,0x302830,0x34292d,0x28333a,0x222932,0x454649,0x514440,0x55473b,0x5a3d35,0x36262b,0x3c332d,0x45403f]
 const trims=[0x635245,0x4a433f,0x7d7369,0x49333a,0x41291e,0x253447,0xba976c,0x5d3722,0x32302e,0x492c25,0x555154,0x403c36,0x524332,0x282935,0x936751,0x787671]
+// 원형 번호와 얼굴, 배역 번호는 중복 판정에 쓰지 않는다.
+// 겉옷을 벗거나 가방을 내려놓아도 같은 조합이 되지 않게 두 상태를 함께 예약한다.
+function outfit38(p,outer){
+ const shoe=p.신발,bag=p.가방,coat=outer&&p.상태!=='팔걸이'&&p.겉옷
+ const top=p.직원?p.제복:(coat||p.윗옷)?.색
+ const bottom=p.직원?p.제복:p.아래?.색
+ const basic=[top,bottom,shoe?.색].join('/')
+ return [basic,shoe?.형||'',shoe?.배색||0,bag?.형||'',bag?.색||0,bag?.배색||0].join('|')
+}
+function uniformShade(n){
+ // 16개 기본색 사이를 남색·갈색·회색 계열에서만 넓힌다. 같은 제복은 갑피 색부터 다르다.
+ const v=tones[n&15],r=n>>4
+ return v+((r&3)*6<<16)+((r>>2&3)*5<<8)+(r>>4&3)*6
+}
 function signature(p){
  // Keys use visible colours, never actor IDs, variant numbers or bag-only differences.
  const s=p.신발
- const shoes=p.직원?[s.색,s.배색].join('.'):s.색
+ const shoes=p.직원&&!G.ANS_FACES38?.crewFace?[s.색,s.배색].join('.'):s.색
  const top=p.직원?p.제복:p.윗옷.색,leg=p.직원?p.제복:p.아래.색
  const out=p.겉옷&&p.상태!=='팔걸이'?p.겉옷.색:top
  const key=[top,leg,shoes].join('/')
@@ -65,8 +82,9 @@ function variant(t,season,attempt,summerId){
  if(p.직원){
   p.윗옷=p.아래=p.겉옷=p.가방=null
   p.신발=pick('신발',attempt)
-  const a=(n('shoe')+attempt*97)%256
-  Object.assign(p.신발,{형:'단화',색:tones[a%16],배색:trims[a>>4]})
+  const extra=G.ANS_FACES38?.crewFace
+  const a=extra?(n('shoe')+attempt*97)%1024:(n('shoe')+attempt*97)%256
+  Object.assign(p.신발,{형:'단화',색:extra?uniformShade(a):tones[a%16],배색:trims[a>>4&15]})
  }else{
   p.윗옷=pick('윗옷',Math.floor(attempt/9));p.아래=pick('아래',Math.floor(attempt/3))
   p.겉옷=outer?pick('겉옷',Math.floor(attempt/5)):null
@@ -84,7 +102,7 @@ function variant(t,season,attempt,summerId){
  return p
 }
 function book(){
- const ids=new Map(),clothes=new Map(),face=new Map(),full=new Set(),pairs=new Map(),source=new Map()
+ const visible38=new Set(),ids=new Map(),clothes=new Map(),face=new Map(),full=new Set(),pairs=new Map(),source=new Map()
  let season=W.season(),collision=0
  function put(t){
   const old=ids.get(t.seed);if(old)return old
@@ -98,15 +116,21 @@ function book(){
     const width=p.체형
     for(let j=1;j<=61&&face.has(sig.head);j++){p.체형=.97+((Math.round((width-.97)*1000)+j)%61)*.001;sig=signature(p)}
    }
-   const used=[clothes.get(sig.key),clothes.get(sig.worn)]
+   // 가방만 다르고 머리·외투·목도리가 같은 두 사람도 다시 고른다. 커플과 제복은 예외.
+   const key38=!p.직원&&!p.아이&&!p.아기&&!p.커플룩&&[p.얼굴,p.머리.원형,p.겉옷?.색??p.윗옷.색,p.소품?.형,p.소품?.색].join('/')
+   if(key38&&a<48&&visible38.has(key38)){collision++;continue}
+   const keys=[sig.key,sig.worn]
+   if(G.ANS_FACES38?.crewFace)keys.push(outfit38(p,false),outfit38(p,true))
+   const used=keys.map(k=>clothes.get(k))
    if(face.has(sig.head)||full.has(sig.full)||used.some(x=>x&&x!==mate)){
     collision++
     if(mate){t={...t,머리:undefined,체형:.97+((a+13)%61)*.001};if(a>0&&a%5===0)t={...t,얼굴:id(draw(t.누구==='여'?F:M,H(t.seed+'alt'+a)))}}
     continue
    }
+   if(key38)visible38.add(key38)
    for(const k of W.slots)if(p[k])Object.freeze(p[k])
    Object.freeze(p);ids.set(p.seed,p);source.set(p.seed,t);face.set(sig.head,p);full.add(sig.full)
-   if(!mate){clothes.set(sig.key,p);clothes.set(sig.worn,p)}
+   if(!mate)for(const k of keys)clothes.set(k,p)
    if(p.커플룩){if(!pairs.has(p.커플))pairs.set(p.커플,[]);pairs.get(p.커플).push(p)}
    return p
   }
@@ -115,7 +139,7 @@ function book(){
  function sorted(input){return Array.from(input).sort((a,b)=>a.seed<b.seed?-1:a.seed>b.seed?1:0)}
  function sync(){
   const next=W.season()
-  if(next!==season){const before=sorted(source.values());season=next;ids.clear();clothes.clear();face.clear();full.clear();pairs.clear();collision=0;for(let t of before)put(t)}
+  if(next!==season){const before=sorted(source.values());season=next;visible38.clear();ids.clear();clothes.clear();face.clear();full.clear();pairs.clear();collision=0;for(let t of before)put(t)}
  }
  return {get size(){return ids.size},get season(){return season},get collisions(){return collision},
   person(seed,arg={}){sync();if(seed==null)throw Error('사람 번호 필요');return ids.get(String(seed))||put(identity(seed,arg))},
@@ -133,10 +157,11 @@ function actor(a,key,clientId){
  const kid=!!(a.age29>0&&a.age29<15||a.familyBody29||explicit&&K.includes(+explicit.slice(-2)))
  const k=kid?(explicit||id(a.familyBody29||23)):null
  const face=job?null:k||explicit||(Number.isInteger(a.face6)?id(1+a.face6):null)
- const sex=k?'아이':job?(['brand','desk','clean','cinema'].includes(job)?'여':'남'):face?(F.includes(+face.slice(-2))||face==='guest_26'?'여':'남'):null
+ const rosterSex=a.sex33||a.sex
+ const sex=k?'아이':rosterSex==='F'?'여':rosterSex==='M'?'남':job?(['brand','desk','clean','cinema'].includes(job)?'여':'남'):face?(F.includes(+face.slice(-2))||face==='guest_26'?'여':'남'):null
  return {seed:uid,누구:sex,얼굴:face,제복:job,나이:a.age29>0?a.age29:k?({guest_21:5,guest_22:7}[k]||10):undefined,커플:cp,보호자:a.guardian34??a.fam6?.lead?.id??a.party29?.list?.[0]?.id,실내:a.indoor34!==false}
 }
-W.signature=signature;W.book=book;W.actor=actor;W.world=book()
+W.outfit38=outfit38;W.signature=signature;W.book=book;W.actor=actor;W.world=book()
 W.person=(seed,arg)=>W.world.person(seed,arg)
 W.plan=L=>W.world.plan(L)
 })(window,window.ANS_WARDROBE)

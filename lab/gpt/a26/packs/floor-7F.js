@@ -1875,6 +1875,7 @@ function kitchen26(T,parent,entries,F){
    const opaque=[],trees=[];
    for(let o of list){
     const k=o.name;
+    if(globalThis.ANSSeason38?.keep(o))continue;
     if(k==='World horizon 26')continue;
     if(/^Planting /.test(k)&&o.isInstancedMesh){trees.push(o);continue}
     if(/^(cw|lin|rim)$/.test(k)&&span>24&&o.geometry.attributes.position){
@@ -1941,6 +1942,7 @@ function kitchen26(T,parent,entries,F){
   }
   function reset(){while(undo.length)undo.pop()();detach()}
   function begin(cam,height){
+   if(globalThis.ANS_HIGH35)return;
    if(!cam.isOrthographicCamera||height<8.99)return;
    const W=C.scene.parent;if(!W)return;
    const unhook=(W,k,f)=>{if(W[k]===f)W[k]=f.prev;else for(let h=W[k],i=0;h&&i<40;h=h.prev,i++)if(h.prev===f){h.prev=f.prev;break}}// 끼운 순서와 다르게 빠져도 사슬에서 자기만 빠짐(남으면 지나간 층이 안 지워짐)
@@ -2054,8 +2056,6 @@ function kitchen26(T,parent,entries,F){
   let eye=null;
   const show=r=>{if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(eye){
-    let dist=hypot(r.ctr.x-eye.x+260,r.ctr.z-eye.z+18)-r.r;
-    if(dist>32&&r.kind!=='lining'||dist>17&&r.band>0)return false;
     if(r.band&&r.band!==1)return false
    }else if(r.band){
     const edge=boundsFor(r);
@@ -2075,11 +2075,11 @@ function kitchen26(T,parent,entries,F){
     const stop=(dy+1.7)/sin(pitch);
     if(stop>cam.near+2&&stop<cam.far){cam.far=stop;cam.updateProjectionMatrix();interiorView(cam,pose,h-1.7-cos(pose[4])*pose[5])}
    }
-   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;wide=span>34;
-   planView=wide&&cam.isOrthographicCamera&&pose[4]>1.54&&abs(cos(pose[4]))*3.2*844/span<.6;
+   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;wide=false;
+   planView=false;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    if(cam.isOrthographicCamera&&pose[4]>.00001)cam.getWorldDirection(U.facing).negate();else U.facing.set(0,0,0);
-   sectionRange.value=eye?-1:reliefReady?floorField(cam):0;
+   sectionRange.value=eye?-1:0;
    const view76=sectionRange.value;
    const w76=Math.max(0,Math.min(1,(view76-30)/14,(77-view76)/4));
    const t76=w76*w76*(3-2*w76),dy76=span/Math.max(844,window.innerHeight);

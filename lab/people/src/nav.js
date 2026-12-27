@@ -20,6 +20,9 @@ function buildNav(d,key){
    const dx=(Math.abs(w*c)+Math.abs(h*s))*.5+.76,dy=(Math.abs(w*s)+Math.abs(h*c))*.5+.76
    for(let j=Math.floor(y-dy);j<=y+dy;j++)for(let i=Math.floor(x-dx);i<=x+dx;i++)boxes[bin(i,j)]?.push(k)
  }
+ // 12층 북쪽은 2개 동 사이에 보행판이 없다. 바깥 윤곽은 양쪽을 한꺼번에 감싼다.
+ // floor-12F.plate의 안쪽 끝은 x=33.28 / 46.72, 북측 시작은 y=61.75(세계 좌표 260+x,18-y).
+ if(key==='12F')add(300,-52.875,13.44,18.25,0,'court38',-1)
  for(let [k,x,y,w,h,a,,id]of d.items)add(x,y,w,h,a,k,id)
  for(const p of d.cores)for(let j=0;j<p.length;j++){
    let [x,y]=p[j],[a,b]=p[(j+1)%p.length]
@@ -113,12 +116,23 @@ function buildNav(d,key){
  // behind the chairs to their occupants. Prefer a through aisle passable both ways.
  const cache=new Map(),cost=new Uint8Array(N),buckets=Array.from({length:32},()=>[])
  for(let i=0;i<N;i++)cost[i]=free(X[i],Y[i],.665)?0:free(X[i],Y[i],.52)?1:free(X[i],Y[i],.411)?3:8
+ // 39 · active walkers already own their fields. Cache only a small hot set strongly.
+ const cap39=globalThis.ANS_MEMORY39?Math.max(8,Math.min(64,Math.floor(2097152/(N*2)))):420
+ const live39=globalThis.ANS_MEMORY39&&typeof WeakRef==='function'?new Map():null
+ function remember39(node,field){
+    if(cache.size>=cap39)cache.delete(cache.keys().next().value)
+    cache.set(node,field)
+    if(live39){
+      if(live39.size>1024)for(const [k,ref] of live39)if(!ref.deref())live39.delete(k)
+      live39.set(node,new WeakRef(field))
+    }
+    return field
+ }
  function flow(node){
     let field=cache.get(node);if(field)return field
     if(node<0)throw Error('destination missing')
-    field=distanceMap(N,links,deg,cost,X,Y,buckets,node,privy)
-    if(cache.size>=420)cache.delete(cache.keys().next().value)
-    cache.set(node,field);return field
+    field=live39?.get(node)?.deref()||distanceMap(N,links,deg,cost,X,Y,buckets,node,privy)
+    return remember39(node,field)
  }
  // 1m 칸. 주변 9칸의 비어 있지 않은 칸만, 기존과 같은 행·열 순서로 방문한다.
  const busy31=new Uint16Array(bins.length),offs31=new Int16Array([-91,-90,-89,-1,0,1,89,90,91])
@@ -156,7 +170,7 @@ function buildNav(d,key){
  }
  // 자기 의자 바로 곁(0.6 m)에서만 몸을 옆으로 틀어 .178 m 로 지나감. 그 밖의 의자 사이는 .212 m
  const tight=(x,y,c,r=.6)=>{const q=d.chairs[c];return !!q&&dsq(x-q[0],y-q[1])<r*r}
- return {key,N,part,same,privy,privyAt,tight,regions,objects,bins,busy31,offs31,bin,insert,remove,near,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost}
+ return {key,N,part,same,privy,privyAt,tight,regions,objects,boxes,bins,busy31,offs31,bin,insert,remove,near,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost,cap39,remember39}
 }
 
 // privy: 화장실·탈의실을 지름길로 쓰지 않음. 그 안에서 나오는 길과 그 안이 갈 곳인 길만 이어 줌
@@ -209,8 +223,13 @@ function routeWarmup(sim){
     let pending=new Set()
     for(let q of points){
       if(!q||q.off6)continue
-      let node=f.route.anchor(q)
-      if(!f.nav.cache.has(node))pending.add(node)
+      // Only prime graph targets. Child, fitting and WC curves may carry a
+      // temporary goal outside the public graph when a parked floor resumes.
+      // Do not stamp the point with a failed lookup. Real route requests
+      // still go through the strict anchor() check in motion.js.
+      let node=q.node
+      if(node===undefined)node=f.nav.nearest(q[0],q[1],1.25,q[3],q[3]>=0?.18:0)
+      if(node>=0&&!f.nav.cache.has(node))pending.add(node)
     }
     requests.push({key:f.key,N,links,deg,cost,X,Y,privy:f.nav.privy,nodes:[...pending]})
   }
@@ -260,13 +279,13 @@ function routeWarmup(sim){
       const {key,n,field,live}=e.data,f=sim.frames[key],m=f.nav.cache
       if(live)jobs.delete(key+':'+n)
       if(closed||m.has(n))return
-      if(m.size>=420){if(!live)return;m.delete(m.keys().next().value)}
-      m.set(n,field)
+      if(m.size>=f.nav.cap39&&!live)return
+      f.nav.remember39(n,field)
     }
     for(const r of requests){
       const f=sim.frames[r.key]
       // 기동 후 실제로 필요하지 않은 수백 장을 한꺼번에 만들지 않는다.
-      r.nodes=r.nodes.slice(0,420)
+      r.nodes=r.nodes.slice(0,f.nav.cap39)
       f.prefetch31=p=>{
         if(closed||jobs.size>=24||!p)return
         let n=p.node
