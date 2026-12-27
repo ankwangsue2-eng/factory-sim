@@ -1,0 +1,606 @@
+{
+  "records": [
+    {
+      "name": "BUN__BRICK_로고.jpg",
+      "id": 0,
+      "kind": "logo",
+      "page": 0,
+      "cell": 0,
+      "original": [
+        2048,
+        2048
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "9370be0c718a3eaf1af375b133b7df8dfdacf26aff8e0a459dafaf61b88d83ec"
+    },
+    {
+      "name": "CAVELIAN_로고.jpg",
+      "id": 1,
+      "kind": "logo",
+      "page": 0,
+      "cell": 1,
+      "original": [
+        2048,
+        2048
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "86ce11a708523c92495456a0c83fa47309f35d76406034713c00a54ed67d48d3"
+    },
+    {
+      "name": "CRÉMOLLE_로고.jpg",
+      "id": 2,
+      "kind": "logo",
+      "page": 0,
+      "cell": 2,
+      "original": [
+        2048,
+        2048
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "2aa578f0fffa8c07ef4a9f8b16fe48a04177b09fa2865abf65714f9d8e241c93"
+    },
+    {
+      "name": "노을_마당_로고.jpg",
+      "id": 3,
+      "kind": "logo",
+      "page": 0,
+      "cell": 3,
+      "original": [
+        2048,
+        2048
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "ef3891daefd75e8b194ac3329cab7059d89b95b7eb31fba45bf4952862e48d51"
+    },
+    {
+      "name": "도롱_분식_로고.jpg",
+      "id": 4,
+      "kind": "logo",
+      "page": 0,
+      "cell": 4,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "07e6885c7378164d7c06c8fc67564539e32ee3592ce46e6dcf8b7fb2498040b5"
+    },
+    {
+      "name": "면가락_칼국수_로고.jpg",
+      "id": 5,
+      "kind": "logo",
+      "page": 0,
+      "cell": 5,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "7d556994eb0733376b981a8a7cd2ca742614d4cccab32058851a53bac152cca7"
+    },
+    {
+      "name": "무쇠솥_곰탕_로고.jpg",
+      "id": 6,
+      "kind": "logo",
+      "page": 0,
+      "cell": 6,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "10aa233ad810b2e8b7381bc66c89aa892317eec6561fff3b76e2a7816fab6322"
+    },
+    {
+      "name": "물비늘_수산_로고.jpg",
+      "id": 7,
+      "kind": "logo",
+      "page": 0,
+      "cell": 7,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "8625070881acbfc55de375b67916017ef43e891506f95be62d12a38053c0c022"
+    },
+    {
+      "name": "밀결_베이커리_로고.jpg",
+      "id": 8,
+      "kind": "logo",
+      "page": 0,
+      "cell": 8,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "5ecdd704c58d9a72c51c706c29366a4c78718fe9356e2fa968702c401e1a1711"
+    },
+    {
+      "name": "보드레_과자점_로고.jpg",
+      "id": 9,
+      "kind": "logo",
+      "page": 1,
+      "cell": 0,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "a67bbcf58bb3e03542a7d782ffa59a5bd562e9bf034df1d05eeb5c3b255d09d8"
+    },
+    {
+      "name": "붉은등_반점_로고.jpg",
+      "id": 10,
+      "kind": "logo",
+      "page": 1,
+      "cell": 1,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "f54392045f37d89d10d6da3f3e45209a7e3a72a46de82cc881e242d8d9ce315b"
+    },
+    {
+      "name": "사테라_쌀국수_로고.jpg",
+      "id": 11,
+      "kind": "logo",
+      "page": 1,
+      "cell": 2,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "d92dfef352e4da460d645c815419329d3d1e6ad01cdf9d8a115fae3837581cdf"
+    },
+    {
+      "name": "새곳간_그로서리_로고.jpg",
+      "id": 12,
+      "kind": "logo",
+      "page": 1,
+      "cell": 3,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "49bef60a4a0fb48e4b6a68f00fca2158c958a229efcc859ddd8a3934f04e6032"
+    },
+    {
+      "name": "오늘찬_델리_로고.jpg",
+      "id": 13,
+      "kind": "logo",
+      "page": 1,
+      "cell": 4,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "5b4f022618a8abf5af789bbb3ae53b742dd9ae787f2997a504fa101f90c8ba5b"
+    },
+    {
+      "name": "유즈나미_라멘_로고.jpg",
+      "id": 14,
+      "kind": "logo",
+      "page": 1,
+      "cell": 5,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "a7384e26d15951dc48cd37c18fa9779231ce2a367f0586032a9452a70d011ea9"
+    },
+    {
+      "name": "푸른장_신선마켓_로고.jpg",
+      "id": 15,
+      "kind": "logo",
+      "page": 1,
+      "cell": 6,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "a7ac61ffbca70bc1e4ac58886490483ea8c1605c4d9b6edfb7595b61c5fef369"
+    },
+    {
+      "name": "한상마루_푸드홀_로고.jpg",
+      "id": 16,
+      "kind": "logo",
+      "page": 1,
+      "cell": 7,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "f9a43ed3ef817f29bd47bf6ef21545b1c0bee49a974d483da00933af3ffe59bc"
+    },
+    {
+      "name": "해돋이_마당_로고.jpg",
+      "id": 17,
+      "kind": "logo",
+      "page": 1,
+      "cell": 8,
+      "original": [
+        1600,
+        1600
+      ],
+      "gpu": [
+        640,
+        640
+      ],
+      "sha256": "1ea511ffac8b2e59f9af04bd41aa32e8cd22803d2e2861105f967cb8da3e2421"
+    },
+    {
+      "name": "BUN__BRICK_음식사진.jpg",
+      "id": 0,
+      "kind": "food",
+      "page": 0,
+      "cell": 0,
+      "original": [
+        2336,
+        1752
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "c93866a7da589af2d9633c1757467dc2a9dc62443efeef3d56917724dc5770df"
+    },
+    {
+      "name": "CAVELIAN_음식사진.jpg",
+      "id": 1,
+      "kind": "food",
+      "page": 0,
+      "cell": 1,
+      "original": [
+        2336,
+        1752
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "99f13bf35bba577e1d648f24a72ea8b4b49d725b2556b3ac85e4b56be8ad2fcf"
+    },
+    {
+      "name": "CRÉMOLLE_음식사진.jpg",
+      "id": 2,
+      "kind": "food",
+      "page": 0,
+      "cell": 2,
+      "original": [
+        2336,
+        1752
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "2b03370a7d1417820d0deaf2ea4b8b673dfda0952ea29f672243b682dad8556c"
+    },
+    {
+      "name": "노을_마당_음식사진.jpg",
+      "id": 3,
+      "kind": "food",
+      "page": 0,
+      "cell": 3,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "73cc47d11e1b35fdb5f891baaf536d4e1537a71230e5bc65c4563ac5cc73d1f3"
+    },
+    {
+      "name": "도롱_분식_음식사진.jpg",
+      "id": 4,
+      "kind": "food",
+      "page": 0,
+      "cell": 4,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "8eb4be9582c8297e7e8ccba8c2205331346744ff49ca0a37a677434296d4486f"
+    },
+    {
+      "name": "면가락_칼국수_음식사진.jpg",
+      "id": 5,
+      "kind": "food",
+      "page": 0,
+      "cell": 5,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "4269e696f21bff4b3711a75e2c90e7c5a3972a76d341efa6fe89c9f54f7dd8af"
+    },
+    {
+      "name": "무쇠솥_곰탕_음식사진.jpg",
+      "id": 6,
+      "kind": "food",
+      "page": 0,
+      "cell": 6,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "cd933210378e4f25c30cfbdfa6ecb01e775cd675dc2e2e301e77f170ad8ef050"
+    },
+    {
+      "name": "물비늘_수산_음식사진.jpg",
+      "id": 7,
+      "kind": "food",
+      "page": 0,
+      "cell": 7,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "ead78f3a41a9ba3052aeb6e5a3f4a8c8487b9c84014a78cb4468f6ae6d1b33f7"
+    },
+    {
+      "name": "밀결_베이커리_음식사진.jpg",
+      "id": 8,
+      "kind": "food",
+      "page": 0,
+      "cell": 8,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "dc71082d51a54108123b23961b19c4f2e78cf27370799e033d1e5701d88b001c"
+    },
+    {
+      "name": "보드레_과자점_음식사진.jpg",
+      "id": 9,
+      "kind": "food",
+      "page": 1,
+      "cell": 0,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "d73194fd105217e025c54ed65b89ee6e1dc15267cd8a7e281421c0b5f31fa423"
+    },
+    {
+      "name": "붉은등_반점_음식사진.jpg",
+      "id": 10,
+      "kind": "food",
+      "page": 1,
+      "cell": 1,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "e00402d32bb3c8542f2c2517aa5493fd77cda02fda1c9e41db540339a90da89d"
+    },
+    {
+      "name": "사테라_쌀국수_음식사진.jpg",
+      "id": 11,
+      "kind": "food",
+      "page": 1,
+      "cell": 2,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "df9e155e0bd3920cc2f7fae1c1360c6b981a85c5d2fc2ebc9be1b13c121db07a"
+    },
+    {
+      "name": "새곳간_그로서리_음식사진.jpg",
+      "id": 12,
+      "kind": "food",
+      "page": 1,
+      "cell": 3,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "5c609da792c22d0cf25e9fa95b65c3a11d6934bc579f9c073088723f812f4c47"
+    },
+    {
+      "name": "오늘찬_델리_음식사진.jpg",
+      "id": 13,
+      "kind": "food",
+      "page": 1,
+      "cell": 4,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "2c5e7be2222736076717785e32b2c119b15b4b5450fb36ee4329a36dd91b9dac"
+    },
+    {
+      "name": "유즈나미_라멘_음식사진.jpg",
+      "id": 14,
+      "kind": "food",
+      "page": 1,
+      "cell": 5,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "c1172e1abf76310f7a3b852c289d3186a5a58f372b5dd7b03a8e3798a2838ec6"
+    },
+    {
+      "name": "푸른장_신선마켓_음식사진.jpg",
+      "id": 15,
+      "kind": "food",
+      "page": 1,
+      "cell": 6,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "24086b320667f6cb790df72f4c07d45d39ce4c2175410d1a0f5da1901b241970"
+    },
+    {
+      "name": "한상마루_푸드홀_음식사진.jpg",
+      "id": 16,
+      "kind": "food",
+      "page": 1,
+      "cell": 7,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "3ea9359d4f703a427638196ae2bd092e24e01c6b6ce4268226ce7d8f851ffcfc"
+    },
+    {
+      "name": "해돋이_마당_음식사진.jpg",
+      "id": 17,
+      "kind": "food",
+      "page": 1,
+      "cell": 8,
+      "original": [
+        1600,
+        1200
+      ],
+      "gpu": [
+        640,
+        480
+      ],
+      "sha256": "0dc643ac6d626cf3b0ddf9688b5fc47d50aa9f51c88c04ec0e5c23dc45a29a50"
+    }
+  ],
+  "pages": {
+    "logo0.jpg": {
+      "sha256": "cc6b8018ae634ac0133da3d6bcba3d9db19ecd90ffa56b1a9c649e4c436c7d14",
+      "size": 292925,
+      "width": 1920,
+      "height": 1920
+    },
+    "logo1.jpg": {
+      "sha256": "cc3650c5775fd12f544c6e286e6a196b600841aa2362c1ce0dce6293e35ff567",
+      "size": 304052,
+      "width": 1920,
+      "height": 1920
+    },
+    "food0.jpg": {
+      "sha256": "e7f5630e6b8cfd6953c5c538d2481df535bce855bf7621517791aa407370bfb9",
+      "size": 1131056,
+      "width": 1920,
+      "height": 1440
+    },
+    "food1.jpg": {
+      "sha256": "aef0daa7aad7e81ef2bbe76788b26efee554c56a1e29092a0b80cea94c6a9560",
+      "size": 1178208,
+      "width": 1920,
+      "height": 1440
+    }
+  }
+}

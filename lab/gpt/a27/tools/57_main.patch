@@ -1,0 +1,8 @@
+diff --git a/docs/dept/tools/build.py b/docs/dept/tools/build.py
+--- a/docs/dept/tools/build.py
++++ b/docs/dept/tools/build.py
+@@ -99,3 +99,3 @@
+                         fz_ = t.startswith('#') and t.endswith('!')   # '#이름!' = 사람 안 감 표시 방이라도 그 방으로 문(B1 둘레 고리 — 둘레 2안 2026-12-12)
+-                        if q is r or ((q.get('nowalk') or q.get('door_to') == []) and not fz_) or q.get('cat') in ('shaft', 'ev'): continue
++                        if q is r or ((q.get('nowalk') or q.get('door_to') == []) and not fz_) or q.get('cat') in ('shaft', 'ev', 'esc'): continue
+                         if q.get('cat') == 'stair' and q['id'].split('.')[0] in getattr(SP, 'EVAC', {}): continue   # 특별피난계단은 부속실로만 들어감(12/12)   # 사람 안 가는 방·샤프트·승강로로는 문 안 냄
