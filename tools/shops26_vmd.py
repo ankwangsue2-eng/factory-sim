@@ -465,6 +465,19 @@ def pairs(F):
         else:o.append([n])
     return R,o
 KIND={'행거':('rail',1.45,.7),'유리장':('case2',.95,1.1),'큰평대':('fan',.75,None),'평대':('fan',.75,None),'낮은평대':('fan',.45,None)}
+def windows(P,F,n):
+    """마네킹 단·전시 단을 유리 앞 n 자리에 고르게. 모자란 자리는 마네킹을 더 세우지 않고(세모가 무거움) 평대 상품 한 벌"""
+    I=MAP[F]['items'];L=P['마네킹']+P['단'];w=[[] for _ in range(n)];z=[0]*n
+    wd=lambda i:(lambda c:max(q['b'][3] for q in c)-min(q['b'][0] for q in c) if c else I[str(i)]['w'])(mk.clusters(F,i))
+    for i in sorted(L,key=lambda i:-wd(i)):k=z.index(min(z));w[k].append(i);z[k]+=wd(i)+.05
+    for k in range(n):
+        if not w[k]:
+            q=next((P[a] for a in('평대','낮은평대','큰평대') if len(P[a])>2),None)
+            if q:w[k]=[q.pop(min(range(len(q)),key=lambda j:I[str(q[j])]['w']*I[str(q[j])]['d']))]
+            else:
+                c=[i for a in('평대','낮은평대','큰평대') for i in P[a]] or L
+                if c:w[k]=[-min(c,key=lambda i:len(mk.clusters(F,i)))]
+    return w
 KEEP={('2F',223),('3F',317)}   # 상품 그림 본보기로 쓰는 칸(goods40A)
 def put(D,L,n,idn):
     """매장 하나: 지금 상품을 새 자리에. L = 왼쪽 자리의 놓을 곳, n = 짝의 몇째(1 = 오른쪽, 거울)"""
@@ -479,7 +492,7 @@ def put(D,L,n,idn):
         # 종류 나누기: 몇 개 안 되는 종류는 이웃에 섞음
         G={k:list(P[k]) for k in('행거','유리장','큰평대','평대','낮은평대') if P[k]}
         if '큰평대' in G:G['평대']=G.pop('큰평대')+G.get('평대',[])
-        P['평대']=G.get('평대',[]);wins=mk.wins(P,F,len(L['win'])) if L['win'] else [];G={k:v for k,v in G.items() if v}
+        P['평대']=G.get('평대',[]);wins=windows(P,F,len(L['win'])) if L['win'] else [];G={k:v for k,v in G.items() if v}
         if not L['win'] and P['마네킹']+P['단']:   # 쇼윈도 자리가 없으면 원형 단에
             L_=P['마네킹']+P['단']
         else:L_=[]
@@ -618,12 +631,12 @@ def put(D,L,n,idn):
     if SH:
         if flex:
             use=[SH[k*len(SH)//N] if len(SH)>=N else SH[k%len(SH)] for k in range(N)] if N else []
-            seen=set();got=[]
+            light=[t for t in SH if '행거' not in t[2]['label'] and '골프' not in t[2]['label']] or SH
             if len(SH)<N:   # 같은 것이 이웃하지 않게: 원래 것은 고르게, 사이에 본뜬 것
                 at={round(k*N/len(SH)):SH[k] for k in range(len(SH))};z=len(SH)//2;use=[]
                 for k in range(N):
                     if k in at:use.append((at[k],False))
-                    else:use.append((SH[z%len(SH)],True));z+=1
+                    else:use.append((light[z%len(light)],True));z+=1
             else:use=[(u,False) for u in use]
         else:
             pool=list(SH)
@@ -631,7 +644,7 @@ def put(D,L,n,idn):
                 c_=[t for t in pool if abs(t[2]['w']-w)<.06]
                 if c_:use.append((c_[0],False));pool.remove(c_[0])
                 else:
-                    c_=[t for t in SH if abs(t[2]['w']-w)<.06];use.append((c_[len(use)%len(c_)],True) if c_ else None)
+                    c_=[t for t in SH if abs(t[2]['w']-w)<.06 and '행거' not in t[2]['label']] or [t for t in SH if abs(t[2]['w']-w)<.06];use.append((c_[len(use)%len(c_)],True) if c_ else None)
     done=set()
     for z,u in zip(slot,use):
         if not u:continue
