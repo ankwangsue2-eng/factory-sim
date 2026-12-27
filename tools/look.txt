@@ -1,2 +1,2 @@
-MIN=1350 python3 tools/cells_look.py out 1,7,14 14F 15F; for f in 14F 15F 16F; do python3 tools/load_deep.py out $f; done
-for f in 10F 11F 12F 13F 17F; do python3 tools/load_deep.py out $f; done
+node tools/people_floor.cjs 7F --minutes 10 --seeds 3; node tools/people_floor.cjs 13F --minutes 10 --from 2 --seeds 3; cp lab/people/floors/7F.json lab/people/floors/13F.json out/
+node tools/people_floor.cjs 16F --minutes 10 --seeds 3; for f in 7F 14F 17F; do python3 tools/people_look.py out tools/people_look_seat.json $f; done; python3 tools/people_airsit.py 7F 14F 17F --sec 60 --port 8977
