@@ -44,6 +44,7 @@ JS=r"""([key,K,N,only])=>{
    for(const p of b?[a,b]:[a])for(const y0 of [.45,.9,1.35])for(let t=.12;t<1.6;t+=.12){const x=p.rx+si*t,z=p.ry+co*t,y=y0+t*1.4;if(y>2.5)break;let hit=false
      for(const q of tall){if(q[6]<y||Math.abs(q[1]-x)>6&&Math.abs(q[2]-z)>6)continue;const c=Math.cos(q[5]),n=Math.sin(q[5]),u=(x-q[1])*c-(z-q[2])*n,v=(x-q[1])*n+(z-q[2])*c;if(Math.abs(u)<q[3]/2+.02&&Math.abs(v)<q[4]/2+.02){hit=true;break}}
      if(hit){bad+=1.1;break}}
+   for(const p of b?[a,b]:[a])for(let t=.3;t<1.5;t+=.15)if(p.f&&!p.f.nav.free(p.rx+si*t,p.ry+co*t,.02)){bad+=.4*(1.6-t);break}
    for(const p of s.active)if(p!==a&&p!==b&&p.f===a.f&&p.rx!=null){const t=(p.rx-a.rx)*si+(p.ry-a.ry)*co,l=Math.abs((p.rx-a.rx)*co-(p.ry-a.ry)*si);if(t>.2&&t<1&&l<.4)bad+=.9}
    if(!best||bad<best[0]-.01)best=[bad,w]}return best[1]}
  G.shoot=q=>{const a=who(q.actor),b=q.peer?who(q.peer):null,out=[];if(!a)return null;let ang=side(a,b),cut=null,x=a.rx,z=a.ry;const info={from:[a.rx,a.ry],walk:0}
