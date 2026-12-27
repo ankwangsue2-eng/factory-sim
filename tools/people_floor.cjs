@@ -434,7 +434,9 @@ if(retail)for(const room of new Set(counters.map(c=>c.room))){
   return hypot(dx,dz)<3.25&&dx*sin(a)+dz*cos(a)>.65&&abs(dx*cos(a)-dz*sin(a))<w/2+.55&&nav.free(nav.X[i],nav.Y[i],.39)&&clearOf([nav.X[i],nav.Y[i]],.8)})
  near.sort((i,j)=>hypot(nav.X[i]-x,nav.Y[i]-z)-hypot(nav.X[j]-x,nav.Y[j]-z))
  if(near.length&&look.some(l=>l[4]===room)){
-  const i=near[0];c.home=P([...take([nav.X[i],nav.Y[i]]),a]);c.server=true;c.patrol=true
+  // 안내 직원이 서 있기만 해도 안쪽이 막히는 외길 어귀에는 안 세움(2층 48번 계산대: 뒤쪽 구경 자리 손님이 40초 못 나옴)
+  const walls=i=>{const shut=k=>hypot(nav.X[k]-nav.X[i],nav.Y[k]-nav.Y[i])<.537,seen=new Uint8Array(nav.N),q=[];let s=0,off=0;for(let k=0;k<nav.N;k++)if(shut(k)){seen[k]=1;off++}while(seen[s])s++;q.push(s);seen[s]=1;for(let h=0;h<q.length;h++)for(let e=q[h]*8;e<q[h]*8+nav.deg[q[h]];e++){const v=nav.links[e];if(!seen[v]){seen[v]=1;q.push(v)}}const lost=nav.N-off-q.length;return min(lost,q.length)>3}
+  const i=near.find(i=>!walls(i))??near[0];if(i!==near[0])console.log('  안내 직원 자리 옮김',room,nav.X[near[0]].toFixed(2)+','+nav.Y[near[0]].toFixed(2),'→',nav.X[i].toFixed(2)+','+nav.Y[i].toFixed(2),walls(i)?'(그래도 막힘)':'');c.home=P([...take([nav.X[i],nav.Y[i]]),a]);c.server=true;c.patrol=true
  }
 }
 // 매장 입구: 지나는 사람 수를 셀 자리. 거닐다 서거나 이야기할 자리는 입구 2.6 m 밖
