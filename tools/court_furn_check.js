@@ -10,14 +10,16 @@ const fs=require('fs'),path=require('path'),dir=process.argv[2],V=process.argv.i
 // 선 자체·건물 껍데기(가구가 아님)
 const ARCH=/^R11 |^(lin|vc|inn|out|rim|wood|glass|cw\d*)$|^court rail|바닥·빛|유도등|Courtyard\.lights|^S-OUT|· 마감 ·|stone-cut|^아치 ·|shell$|glazing|^EV ·|^ESC ·|· finish$|^A25 · (glass|B|C)$|hinges$|디테일 1224|· fire$|· signs |옆 간판|금속 글자|^R19 /
 // 선에 일부러 붙이거나 걸친 것(문·난간 끝·벽걸이)은 이름으로 뺌 — 뺀 까닭을 옆에 적을 것
-const ALLOW=[]
+const ALLOW=[/^A25 · /] // 16층 전망 레스토랑(a25): 곡선 바·돌 받침이 처음부터 휜 선을 따라 한 덩어리로 지어짐(바 윗판이 받침 위에 얹힘)
+// 가구가 아닌 구조물이 선에 맞닿는 곳은 tools/court_furn_allow.json 에 [층, 이름, x, y, 까닭] 으로 적어 두고 따로 셈(0.6 m 안 같은 이름)
+const KNOWN=(()=>{try{return JSON.parse(fs.readFileSync(path.join(__dirname,'court_furn_allow.json'),'utf8'))}catch(e){return []}})(),MAKE=process.argv.includes('--allow')
 const TH=.045,DEPTH=.012
 const poly=H=>{const P=[];for(let i=0;i<H.length;i+=2)P.push([H[i],H[i+1]]);return P}
 const axes=P=>{const A=[];if(P.length===1)return A;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],u=b[0]-a[0],v=b[1]-a[1],l=Math.hypot(u,v);if(l<1e-6)continue;A.push([-v/l,u/l]);if(P.length===2){A.push([u/l,v/l]);break}}return A}
 // 두 볼록 모양이 겹친 깊이(안 겹치면 음수)
 function sat(P,Q){let best=1e9;for(const [x,y] of [...axes(P),...axes(Q)]){let a=1e9,b=-1e9,c=1e9,d=-1e9;for(const p of P){const t=p[0]*x+p[1]*y;a=Math.min(a,t);b=Math.max(b,t)}for(const p of Q){const t=p[0]*x+p[1]*y;c=Math.min(c,t);d=Math.max(d,t)}best=Math.min(best,Math.min(b,d)-Math.max(a,c));if(best<0)return best}return best}
 const clock=(x,y)=>{if(y>55&&(x<32.5||x>47.5))return x<40?'12시 왼쪽':'12시 오른쪽';let h=Math.round(Math.atan2(x-40,y-33)/Math.PI*6);if(h<=0)h+=12;return h+'시'}
-let total=0;const table=[]
+let total=0,structure=0;const table=[],made=[]
 for(let f=1;f<=17;f++){
  if(only.length&&!only.includes(f))continue
  const file=path.join(dir,f+'F.json');if(!fs.existsSync(file)){console.log(`? ${f}층 뽑은 자료 없음`);total++;continue}
@@ -36,6 +38,8 @@ for(let f=1;f<=17;f++){
  // 가까운 덩어리끼리 한 물건으로(같은 이름, 0.9 m 안)
  const G=[];for(const h of hits.sort((a,b)=>b.deep-a.deep)){const g=G.find(g=>g.nm===h.nm&&Math.hypot(g.cx-h.cx,g.cy-h.cy)<.9);if(g){g.n++;g.box=[Math.min(g.box[0],h.box[0]),Math.min(g.box[1],h.box[1]),Math.max(g.box[2],h.box[2]),Math.max(g.box[3],h.box[3])]}else G.push({...h,n:1})}
  for(const g of G)g.pair=G.some(o=>o!==g&&o.nm===g.nm&&Math.abs(80-o.cx-g.cx)<.25&&Math.abs(o.cy-g.cy)<.25)||Math.abs(g.cx-40)<.3
+ const known=G.filter(g=>KNOWN.some(k=>k[0]===f&&g.nm.startsWith(k[1])&&Math.hypot(k[2]-g.cx,k[3]-g.cy)<.6));if(MAKE)for(const g of G)if(!known.includes(g))made.push([f,g.nm.slice(0,40),+g.cx.toFixed(2),+g.cy.toFixed(2),g.why+' '+(g.deep*100).toFixed(0)+' cm · 높이 '+g.lo.toFixed(2)+'~'+g.hi.toFixed(2)])
+ for(const g of known)G.splice(G.indexOf(g),1);structure+=known.length
  const c12=G.filter(g=>/^12시/.test(clock(g.cx,g.cy))).length
  table.push([f,G.length,c12,G.filter(g=>!g.pair).length]);total+=G.length
  console.log(`${G.length?'X':'O'} ${f}층 · 선 조각 ${A.length} · 둘레 가구 덩어리 ${F.length} · 겹친 물건 ${G.length}(12시 모서리 ${c12}, 한쪽만 ${G.filter(g=>!g.pair).length})`)
@@ -43,4 +47,5 @@ for(let f=1;f<=17;f++){
  if(!V&&G.length>12)console.log(`   … ${G.length-12}개 더(-v)`)
 }
 console.log('층 | 겹친 물건 | 12시 모서리 | 한쪽만');for(const r of table)console.log(r.join(' | '))
-console.log(`겹침 ${total}건`);process.exitCode=total?1:0
+if(MAKE){fs.writeFileSync(path.join(__dirname,'court_furn_allow.json'),'[\n'+[...KNOWN,...made].map(r=>JSON.stringify(r)).join(',\n')+'\n]\n');console.log('구조물 목록에 더함',made.length)}
+console.log(`겹침 ${total}건 · 구조물이 선에 맞닿은 곳(가구 아님, 목록에 적힌 것) ${structure}곳`);process.exitCode=total?1:0
