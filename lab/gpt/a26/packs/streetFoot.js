@@ -12,7 +12,8 @@ window.StreetFoot=(()=>{
   K.setup(false,0)
   try{
    G.STAFF6_DATA=bodyData
-   batch=staffBatch(T,{max:cap,tex:512,far:192,pick:a=>a.skin,
+   const street44=!!(G.ANS_FACES38?.layer&&G.ANS_WARDROBE?.attach)
+   batch=staffBatch(T,{max:cap,tex:512,far:192,pick:a=>a.skin,street44,
     up:[1e9,1e9,1e9,1e9],down:[0,0,0,0]})
   }finally{
    if(table===undefined)delete G.STAFF6_DATA;else G.STAFF6_DATA=table
@@ -57,9 +58,14 @@ window.StreetFoot=(()=>{
    }}
  }
  async function load(){
-  const req=await fetch('packs/streetBody.bin?v='+(globalThis.packV26?.('streetBody.bin')||'27b'))
-  if(!req.ok)throw Error('거리 손님 '+req.status)
-  const data=await new Response(req.body.pipeThrough(new DecompressionStream('gzip'))).json()
+  const url='packs/streetBody.bin?v='+(globalThis.packV26?.('streetBody.bin')||'27b')
+  let data
+  if(window.Open45?.active)data=await Open45.json('streetBody',url,true)
+  else{
+   const req=await fetch(url)
+   if(!req.ok)throw Error('거리 손님 '+req.status)
+   data=await new Response(req.body.pipeThrough(new DecompressionStream('gzip'))).json()
+  }
   const skins=Object.keys(data.models);window.Yard39?.children(data)
   const people=outside6(data,cap)
   await people.batch.loaded
@@ -83,8 +89,19 @@ window.StreetFoot=(()=>{
   }
   function person(x,z,angle,kind){
    const id=next++,p={id,x,z,y:floor(z),angle,kind,route:[],v:1.19+(id*31%19)*.012,
-    actor:people.make(id,skins[id%skins.length]),moving:false}
-   p.actor.hasBag=kind==='leaving'&&id%3!==0
+    moving:false}
+   const make=()=>{
+    const a=people.make(id,skins[id%skins.length])
+    a.hasBag=kind==='leaving'&&id%3!==0
+    Object.defineProperty(p,'actor',{configurable:true,enumerable:true,writable:true,value:a})
+    return a
+   }
+   if(window.Open45?.active&&!Open45.painted){
+    // An immediate read (motion, audit or visibility) promotes the real actor.
+    Object.defineProperty(p,'actor',{configurable:true,enumerable:true,get:make,
+     set(a){Object.defineProperty(p,'actor',{configurable:true,enumerable:true,writable:true,value:a})}})
+    Open45.later(()=>{if(living.has(p))void p.actor})
+   }else make()
    living.add(p)
    return p
   }
@@ -303,6 +320,22 @@ window.StreetFoot=(()=>{
    const o=new T.InstancedMesh(q,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}),24);o.count=0;o.frustumCulled=false;o.name='안전모';return o}
   const view39=window.Yard39?.display(T,D,people,skins)
   const M4=new T.Matrix4()
+  function driver45(c){
+   if(drivers.has(c.id))return drivers.get(c.id)
+   const list=c.key==='bike'?riderSkins:skins
+   const a=people.make(800000+c.id*13,list[(c.id*7)%list.length])
+   a.carry6=null;a.hasBag=false;a.helmet26=c.key==='bike'
+   drivers.set(c.id,a)
+   return a
+  }
+  if(window.Open45?.active&&!Open45.painted){
+   let i=0
+   Open45.later(()=>{
+    const c=sim.cars[i++]
+    if(c&&!drivers.has(c.id)&&!view39?.rides(c))driver45(c)
+    return i>=sim.cars.length
+   })
+  }
   function wear(actors){let n=0;const X=batch.matrices
    if(X)actors.forEach((a,j)=>{if(!a.helmet26||n>=24)return;const h=j*288+24,s=a.stature/ (hypot(X[h+1],X[h+5],X[h+9])||1),e=X.subarray(h,h+12),u=.105*a.stature,k=hypot(e[1],e[5],e[9])||1,w=-.002
     M4.set(e[0]*s*1.05,e[1]*s*1.13,e[2]*s*1.13,e[3]+e[1]/k*u+e[2]*w,e[4]*s*1.05,e[5]*s*1.13,e[6]*s*1.13,e[7]+e[5]/k*u+e[6]*w,e[8]*s*1.05,e[9]*s*1.13,e[10]*s*1.13,e[11]+e[9]/k*u+e[10]*w,0,0,0,1);hats.setMatrixAt(n++,M4)})
@@ -392,7 +425,7 @@ window.StreetFoot=(()=>{
    petsBLD?.end()
   }
 
-  function update(dt,fr,size,target,day){
+  function update(dt,fr,size,target,day,cam){
    const all26=fr;if(/^B\d$/.test(document.body.dataset.floor||'')){under26.fr=fr;fr=under26}
    if(frame!==sim.frame){
     frame=sim.frame
@@ -440,7 +473,7 @@ window.StreetFoot=(()=>{
    const now=new Set()
    for(const c of sim.cars){now.add(c.id);sphere.center.set(c.x,c.y+1.2,c.z);sphere.radius=1.12+c.front;const see=fr.intersectsSphere(sphere);sphere.radius=1.12
     if(!see||actors.length>=cap||view39?.rides(c))continue
-    let a=drivers.get(c.id);if(!a){a=people.make(800000+c.id*13,(c.key==='bike'?riderSkins:skins)[(c.id*7)%(c.key==='bike'?riderSkins:skins).length]);a.carry6=null;a.hasBag=false;a.helmet26=c.key==='bike';drivers.set(c.id,a)}
+    const a=driver45(c)
     const off=c.off26&&c.dwell>0
     if(off&&a.moved26===sim.frame&&a.off26){}
     else if(off&&people.deliver(a,c,c.dwell,dt||1/30,sim.time)){a.off26=true;a.moved26=sim.frame}
@@ -448,7 +481,7 @@ window.StreetFoot=(()=>{
     a.tier6=tier;a.screenHeight=px*a.stature;actors.push(a)}
    for(const id of drivers.keys())if(!now.has(id))drivers.delete(id)
    color.value.set(...[[1,1,1],[1,.89,.8],[.68,.73,.84]][day])
-   const q=people.paint(actors,sim.time)
+   const paint=()=>people.paint(actors,sim.time),q=window.ANS_Crowd34?.around?ANS_Crowd34.around(batch,cam,paint):paint()
    if(window.MomBLD){lastBLD(actors);hailBLD(actors);dogsBLD(actors,list)}
    if(window.RoadPerf36)RoadPerf36.pedestrians(batch,actors,q)
    const hat=wear(actors);view39?.paint(actors,batch.matrices)

@@ -56,13 +56,33 @@ A.plans.push((key,q)=>{
  if(key==='1F'){pick(296,-49,'쇼룸 상담');pick(304,-50,'쇼룸 안내');pick(310,9,'영화표 발권');pick(286,-5,'상영관 안내')}
  if(key==='B1'){pick(327,-38,'입고 안내','serve');pick(334,-33,'창고 확인','serve')}
 })
+// 수동 휠체어 발판의 바깥 모서리 (0.212, 0.4885)는 회전할 때 중심에서 53.26 cm.
+// 사람과의 간격은 반지름 26.5 cm와 여유를 합쳐 82 cm로 둔다.
+const wheel43={radius:.545,gap:.82}
+A.wheel43=f=>f?.key==='12F'||f?.key==='17F'?wheel43:null
 A.assign=(f,active)=>{
  if(f.p.upper?.staffOnly||f.p.closed36||f.key==='B2')return
  const free=active.filter(a=>a.role==='guest'&&a.f===f&&!a.s&&!a.pair&&!a.fam6&&!a.party29&&!a.trip&&!a.cart7&&!a.basket7&&!a.hand7&&a.state==='stroll'&&f.nav.free(a.x,a.y,.45))
- if(free.length){
-   const a=free[0];a.wheel36=a.wheelchair=true;a.speed=.71;a.hasBag=false;a.carry6=[];a.pose=11;a.sit4=1
+ const room=A.wheel43(f)
+ let j=0
+ if(room){
+   // 이미 다른 사람·가구에 가까운 손님 대신, 처음 길까지 열려 있는 손님을 먼저 고른다.
+   const open=a=>f.nav.free(a.x,a.y,room.radius)&&!f.nav.near(a.x,a.y,a,room.gap)
+   j=free.findIndex(a=>open(a)&&(!a.goal||f.nav.line(a.x,a.y,a.goal[0],a.goal[1],room.radius)))
+   if(j<0)j=free.findIndex(open)
  }
- for(let a of free.slice(1,3)){a.cane36=true;a.speed=.69;a.stride*=.86;a.carry6=(a.carry6||[]).filter(p=>p.side!==-1)}
+ if(j>=0&&free.length){
+   // 일행은 일반 보행과 다른 이동 후보를 고른다. 기존 일행 제약을 그대로 이어서 확인한다.
+   if(room&&f.party29&&G.Audit37?.wheelStep43){
+    const visits=f.visit36??={follow(){},regroup(){},tick(){},frame(){},paint(){},dispose(){}}
+    const leash=visits.leash
+    visits.leash=function(person,x,z){
+     return leash?.call(this,person,x,z)||!G.Audit37.wheelStep43(person,x,z,room)
+    }
+   }
+   const a=free.splice(j,1)[0];a.wheel36=a.wheelchair=true;a.speed=.71;a.hasBag=false;a.carry6=[];a.pose=11;a.sit4=1
+ }
+ for(let a of free.slice(0,2)){a.cane36=true;a.speed=.69;a.stride*=.86;a.carry6=(a.carry6||[]).filter(p=>p.side!==-1)}
 }
 A.service=(f,a,t,s)=>{
  if(!a||a.goal||a.dutyAt36>t||a.state!=='ready'||a.role!=='host'||a.station?.guest||!s)return false

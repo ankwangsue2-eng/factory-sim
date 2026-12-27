@@ -150,6 +150,19 @@ function display(T,r,key,i){
 function forms(T,records,key){
  let windows42=null,coarse45=false
  const planes42=W.fast42?new T.Frustum():null,vp42=W.fast42?new T.Matrix4():null
+ let fine45=null,level45=0
+ // 원래 차례표가 필요한 것은 아래 대조뿐이다. 병합 직후 길이와 같은 검사값만 남긴다.
+ function check44(ix){
+  let h=2166136261
+  for(let j=0;j<ix.length;j++)h=Math.imul(h^ix[j],16777619)
+  return {n:ix.length,h:h>>>0}
+ }
+ function seat45(){
+  const d=G.Forms45?.get(key,C())
+  if(!d||d.forms.length!==windows42.length)return
+  windows42.forEach((row,i)=>{const f=d.forms[i],check=row.check44||(row.all&&check44(row.all));row.all=null;if(check&&f.n===check.n&&check.h===f.h)row.fine=[null,...f.a.map(a=>a?d.ix.subarray(a[0],a[0]+a[1]):null)]})
+  fine45=d.err;stats.fine45=windows42.filter(r=>r.fine).length
+ }
  function cull42(camera,height,width){
   // Mannequin26 calls this from its LOD gate before r147 uploads the geometry.
   // Use the physical canvas supplied by the existing gate, never CSS dimensions.
@@ -161,6 +174,10 @@ function forms(T,records,key){
   const reduce=px*.004<(coarse45 ? .5 : .425)
   let dirty=reduce!==coarse45,count=0
   coarse45=reduce
+  // 더 멀면 12·40 mm 벌(index.html Fine45, 차례표 = packs/forms45). 없거나 안 맞는 마네킹은 위 규칙 그대로
+  if(!fine45&&G.Fine45?.on)seat45()
+  const lv45=fine45&&isFinite(px)?fine45.reduce((l,e,i)=>i&&e*px<.5?i:l,0):0
+  if(lv45!==level45){level45=lv45;dirty=true}
   for(const row of windows42){
    const inside=planes42.intersectsBox(row.box)
    if(inside!==row.live){row.live=inside;dirty=true}
@@ -171,7 +188,9 @@ function forms(T,records,key){
   let n=0
   for(const row of windows42)if(row.live){
    const v=row.v
-   if(!coarse45&&row.original){
+   const far=row.fine?.[level45]
+   if(far&&!(coarse45&&row.ix.length<=far.length))for(let j=0;j<far.length;j++)idx.array[n++]=v+far[j]
+   else if(!coarse45&&row.original){
     for(const piece of row.original){
      const src=typeof piece.src==='number'?W.index45(piece.src):piece.src
      for(let j=0;j<src.length;j++)idx.array[n++]=v+piece.base+src[j]
@@ -190,7 +209,7 @@ function forms(T,records,key){
  const stats={count:records.length,slots:records.map(r=>r.slot||r.id),ids:[],calls:1}
  function update(camera,height,unused,width){
   if(old===W.season())return cull42(camera,height,width)
-  windows42=null
+  windows42=null;fine45=null;level45=0;G.Fine45?.on&&G.Forms45?.load(key)
   const geo=records.map((r,i)=>display(T,r,key,i))
   stats.ids=geo.map(g=>g.userData.id);stats.season=old=W.season()
   let all=merged(T,geo.map(g=>({position:g.attributes.position.array,color:g.attributes.color.array,index:g.index.array})))
@@ -199,9 +218,9 @@ function forms(T,records,key){
    let v=0,low=0
    windows42=[];coarse45=false
    for(const g of geo){
-    const ix=g.userData.trim42||g.index.array
+    const ix=g.userData.trim42||g.index.array,compact=G.ANS_MEMORY39===true&&G.ANS_MEM44!==false
     windows42.push({v,box:g.boundingBox.clone().expandByScalar(.01),
-     ix:g.attributes.position.count<65536?new Uint16Array(ix):ix,original:g.userData.original45,live:true})
+     ix:g.attributes.position.count<65536?new Uint16Array(ix):ix,original:g.userData.original45,all:compact?null:g.index.array,check44:compact?check44(g.index.array):null,live:true})
     v+=g.attributes.position.count;low+=ix.length
    }
    stats.reduced45=low/3

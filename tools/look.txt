@@ -1,1 +1,1 @@
-WHO=1 python3 tools/flick_sweep.py out/켬 6F 밖; SKIP26=1 python3 tools/flick_sweep.py out/끔 6F 밖
+python3 tools/scene_sheet.py 10F 9

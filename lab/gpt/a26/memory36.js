@@ -161,6 +161,18 @@ if(new URLSearchParams(location.search).has('memory36test')&&document.readyState
   delete G[p.slot][p.id]
   return true
  }
+ // Match the same cache ownership and retirement rules as source/readPlan.
+ function accept45(k,q){
+  if(q.type==='plan'){
+   const {dest:slot,slot:id,value:v}=q
+   ;(G[slot]??={})[id]=v;plans.set(k,{id,slot,v});return
+  }
+  if(q.type==='photos')blobs.set(k,q.value)
+  else if(q.type==='sheet')art.set(k,q.value)
+  else if(q.type==='food')food=q.value
+  else throw Error('unexpected source '+k)
+  stats.strings+=q.size
+ }
  function source(k,raw){
   if(k.startsWith('r19-')&&G.Memory36.artEnabled&&raw.startsWith('R19Art.receive("'+k+'",')){
    const i=raw.lastIndexOf(',"data:image/'),j=raw.lastIndexOf('")'),sep=raw.indexOf(';base64,',i)
@@ -209,6 +221,11 @@ if(new URLSearchParams(location.search).has('memory36test')&&document.readyState
  }
  async function series(a,fn){
   const out=[]
+  if(G.Open45?.active){
+   for(let i=0;i<a.length;i+=2)
+    out.push(...await Promise.all(a.slice(i,i+2).map((v,j)=>fn(v,i+j))))
+   return out
+  }
   for(let j=0;j<a.length;j++){
    out.push(await fn(a[j],j))
    if(j%2===1)await breath()
@@ -219,10 +236,16 @@ if(new URLSearchParams(location.search).has('memory36test')&&document.readyState
  async function garage(cars,gz,unpack,width,corner){
   let out=new Uint32Array(1341*width*2),end=0
   const fetchCar=c=>gz('near-'+c.key)
-  let next=fetchCar(cars[0])
+  // Keep unpacking in model order, with at most three bounded inflates in flight.
+  const pending=[],width45=G.Open45?.active?3:1
+  function start45(i){
+   if(i>=cars.length)return
+   const task=fetchCar(cars[i]);task.catch(()=>{});pending.push(task)
+  }
+  for(let i=0;i<width45;i++)start45(i)
   for(let i=0;i<cars.length;i++){
-   const bytes=await next
-   if(i+1<cars.length){next=fetchCar(cars[i+1]);next.catch(()=>{})}
+   const bytes=await pending.shift()
+   start45(i+width45)
    const q=unpack(i,bytes)
    const begin=q.m0*corner*2
    end=begin+q.n*corner*2
@@ -320,5 +343,5 @@ if(new URLSearchParams(location.search).has('memory36test')&&document.readyState
   if(work.length)idle(step)
  }
  function info(){return {...stats,scene,underground,plans:plans.size,pictures:pictures.size}}
- G.Memory36={init,enter,opened,finishPeople,waitFor,source,readPlan,retirePlan,art:k=>art.get(k),interior,share,inspect,garage,series,photo,url,photos:()=>blobs.get('window26'),food:()=>food,info}
+ G.Memory36={accept45,init,enter,opened,finishPeople,waitFor,source,readPlan,retirePlan,art:k=>art.get(k),interior,share,inspect,garage,series,photo,url,photos:()=>blobs.get('window26'),food:()=>food,info}
 })()

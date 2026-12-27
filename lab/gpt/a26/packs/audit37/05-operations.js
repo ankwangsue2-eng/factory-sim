@@ -146,7 +146,7 @@ B.wrap(A,'dispose36',(old,scene)=>{
 // Wheelchair has a wider swept footprint than a walking shopper. Pick a
 // corridor segment before committing to a waypoint. Turn at a free landing.
 B.wideWalk=(a,request)=>{
- const f=a.f,n=f.nav,r=.391,x=a.x,z=a.y
+ const f=a.f,n=f.nav,r=A.wheel43?.(f)?.radius??.391,x=a.x,z=a.y
  let u=request?Math.atan2(request[0]-x,request[1]-z):a.a
  if(request&&n.line(x,z,request[0],request[1],r)&&!n.near(request[0],request[1],a,.85))return request
  let best=-Infinity,p=null
@@ -155,16 +155,45 @@ B.wideWalk=(a,request)=>{
   for(let j=1;j<=23;j++){
    const d=j*.265,px=x+dx*d,pz=z+dz*d
    if(!n.line(px-.265*dx,pz-.265*dz,px,pz,r)||n.ids[n.grid(px,pz)]<0)break
-   if(j<5||!n.free(px,pz,.47)||n.near(px,pz,a,.88))continue
+   if(j<5||!n.free(px,pz,Math.max(r,.47))||n.near(px,pz,a,.88))continue
    let score=d+.62*cos(angle-u)+.45*cos(angle-a.a)
    if(score>best){p=[px,pz,angle,-1];best=score}
   }
  }
  return p
 }
+// 휠체어 또는 옆사람이 먼저 움직여도 한 걸음 사이의 최근접 거리로 판정한다.
+// 이미 가까워진 둘은 더 가까워지지 않고 빠져나오는 방향만 허용한다.
+B.wheelStep43=(a,x,z,room)=>{
+ const n=a.f.nav,k=n.bin(x,z),limit=room.gap*room.gap
+ for(let bits=n.busy31[k];bits;bits&=bits-1){
+  const row=n.bins[k+n.offs31[31-Math.clz32(bits&-bits)]]
+  for(const b of row){
+   if(b===a||b.master===a||!a.wheel36&&!b.wheel36)continue
+   const now=b.stamp===a.stamp&&Number.isFinite(b.px+b.py)
+   const u=a.x-(now?b.px:b.x),v=a.y-(now?b.py:b.y),dx=x-b.x-u,dz=z-b.y-v
+   const t=Math.min(1,Math.max(0,-(u*dx+v*dz)/(dx*dx+dz*dz||1)))
+   if((u+t*dx)**2+(v+t*dz)**2+1e-7<Math.min(limit,u*u+v*v))return false
+  }
+ }
+ return true
+}
 B.inBounds=(a,x,z)=>{
  if(!a.wheel36)return true
- const n=a.f.nav
+ const n=a.f.nav,room=A.wheel43?.(a.f)
+ if(room){
+   if(!n.line(a.x,a.y,x,z,room.radius)||!B.wheelStep43(a,x,z,room))return false
+   // 출입구에서 새로 들어오는 사람과 의자에서 일어나는 사람은 일반 보행 검사를 거치지 않는다.
+   // 다음 사람이 나올 좌표를 비워 둔다. 이미 그곳에 있으면 멀어지는 쪽을 허용한다.
+   const blocks=q=>q&&(q[0]-x)**2+(q[1]-z)**2+1e-7<Math.min(room.gap**2,(q[0]-a.x)**2+(q[1]-a.y)**2)
+   for(const q of a.f.moves||[])if(blocks(q.into))return false
+   for(const [j,b] of a.f.seat9?.user||[]){
+    if(b.f!==a.f||b.chair!==j||Math.abs(b.x-x)>3||Math.abs(b.y-z)>3)continue
+    const p=b.seat9?.p||(b.plan9?.j===j&&b.plan9)
+    if(p&&(p.zone.some(blocks)||p.side.some(blocks)))return false
+   }
+   return true
+ }
  return n.free(x,z,.38)||!n.free(a.x,a.y,.38)&&n.free(x,z,.34)
 }
 })(globalThis)

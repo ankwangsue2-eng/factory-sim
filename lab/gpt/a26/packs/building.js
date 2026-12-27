@@ -7499,9 +7499,12 @@ window.Showroom199=(function(T){
   async function prototypes(){
     if(preparing)return preparing
     return preparing=(async()=>{
+      const parallel45=window.Open45?.active
+      if(parallel45)window.Loader18.want('l5-'+catalogue[0])
       await window.Loader18.load('l5-engine')
       const list=[]
-      for(const key of catalogue){
+      for(const [j,key] of catalogue.entries()){
+        if(parallel45&&j+1<catalogue.length)window.Loader18.want('l5-'+catalogue[j+1])
         await window.Loader18.load('l5-'+key)
         const item=window.show1991data[key]
         if(!item||item.key!==key)throw Error('Showroom file · '+key)

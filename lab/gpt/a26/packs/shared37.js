@@ -37,6 +37,7 @@ function lease(T,opt,key,make){
    return base.update(list,hi,clock,mid)
   },
   dispose(){
+   if(key!=='DAY'&&key!=='GARAGE')base.perf34?.leave44?.('FLOOR')
    if(owner===key||settings.pick===opt.pick){settings.pick=null;settings.retail=false;owner=null}
    if(base.mesh.parent===mesh)mesh.remove(base.mesh)
    mesh.removeFromParent()

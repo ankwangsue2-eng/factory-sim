@@ -337,6 +337,7 @@ function land(c,o){
  for(const k in g.attributes)part.setAttribute(k,g.attributes[k])
  part.setIndex(new T.BufferAttribute(p.count>65535?new Uint32Array(len):new Uint16Array(len),1).setUsage(T.DynamicDrawUsage))
  part.boundingSphere=g.boundingSphere?.clone()||null
+ part.userData.full45=g // 반 점보다 작은 조각 빼기(index.html Mesh45)가 온 모양에서 만들게
  c.land.push({o,g,part,bins,src,len})
 }
 function still(c,fr,on){
