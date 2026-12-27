@@ -147,7 +147,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   }`;
  const material=(name,clear=false)=>{let m=new T.ShaderMaterial({name,vertexShader:vs,fragmentShader:fs,uniforms:{graph:{value:tex}},transparent:clear,depthWrite:!clear,side:T.FrontSide,polygonOffset:false});m.map=tex;return m};
  let group='joinery',index=-1,hidden=false,detail=0;
- const rgb=c=>{const n=parseInt(c.slice(1),16);return [(n>>16)/255,((n>>8)&255)/255,(n&255)/255]};
+ const rgb26=new Map(),rgb=c=>{let v=rgb26.get(c);if(!v){const n=parseInt(c.slice(1),16);rgb26.set(c,v=[(n>>16)/255,((n>>8)&255)/255,(n&255)/255])}return v},face1=new T.Vector3(),face2=new T.Vector3();
  const solid=[],sets={};for(const k of ['finish','glass','fire'])sets[k]={pos:[],nor:[],col:[],map:[],idx:[],parts:[]};
  const V=(x,y,z)=>new T.Vector3(x,z,-y);
  let x,y,w,d,H,angle,ux,uy;
@@ -165,17 +165,19 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
  function addFace(key,pts,color,img=null,fx=0,crop=null,limit=detail,rev=false){
   let g=sets[key],k=g.pos.length/3;
   const uv=fx>=5&&fx<=8||fx===10?[0,0,1,1]:uvFor(img,crop||undefined);
-  let n=pts[1].clone().sub(pts[0]).cross(pts[2].clone().sub(pts[0])).normalize(),ctr=new T.Vector3();
+  let n=face1.copy(pts[1]).sub(pts[0]).cross(face2.copy(pts[2]).sub(pts[0])).normalize(),ctr=new T.Vector3();
   for(const p of pts)ctr.add(p);ctr.multiplyScalar(1/pts.length);
   const start=g.idx.length;
   const co=rgb(color);
   for(let j=0;j<pts.length;j++){
-   g.pos.push(...pts[j].toArray());g.col.push(...co,fx);g.nor.push(...n.toArray());
-   if(fx>=11&&fx<=14){g.nor.splice(-3,3,uv[2],uv[3],1);g.map.push(uv[0],uv[1]);continue}
+   const q=pts[j];g.pos.push(q.x,q.y,q.z);g.col.push(co[0],co[1],co[2],fx);
+   if(fx>=11&&fx<=14){g.nor.push(uv[2],uv[3],1);g.map.push(uv[0],uv[1]);continue}
+   g.nor.push(n.x,n.y,n.z);
    g.map.push(uv[0]+(j===1||j===2?uv[2]:0),uv[1]+(j>1?uv[3]:0));
   }
   for(let j=1;j<pts.length-1;j++){g.idx.push(k,k+j,k+j+1);if(rev)g.idx.push(k,k+j+1,k+j)}
-  g.parts.push({...clip(ctr,max(...pts.map(v=>v.distanceTo(ctr)))+.01,limit),upright:abs(n.y)<1e-5,skin26:skin26&&abs(n.y)<1e-5?[n.x,n.z]:null,start,len:g.idx.length-start});
+  let far=-Infinity;for(const q of pts)far=max(far,q.distanceTo(ctr));
+  g.parts.push({...clip(ctr,far+.01,limit),upright:abs(n.y)<1e-5,skin26:skin26&&abs(n.y)<1e-5?[n.x,n.z]:null,start,len:g.idx.length-start});
  }
  function panel(u,v,z,W,Z,img,c=white,fx=2,crop=null,r=0,key='finish',limit=detail,rev=false){
   let ll=cos(r)*W*.5,dd=sin(r)*W*.5;

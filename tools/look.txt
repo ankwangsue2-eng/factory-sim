@@ -1,6 +1,2 @@
-git fetch -q --depth 1 origin 1c3e54575ddb296a95aeff72608ba4c9388203c1 2>/dev/null; git fetch -q --depth 1 origin main && git checkout -q FETCH_HEAD -- lab/gpt/a26 && python3 tools/flick_sweep.py out/전 6F 4F
-python3 tools/flick_sweep.py out 6F 5F 4F 3F
-python3 tools/flick_sweep.py out 1F 2F 7F 8F
-python3 tools/flick_sweep.py out 9F 10F 11F 12F 13F
-python3 tools/flick_sweep.py out 14F 15F 16F 17F 밖
-python3 tools/flick_sweep.py out B1 B2 B3 B4 B5
+sh tools/load_ab.sh 432b4bc52148b9f53779f046a101f375b97299cf 11F 12F 10F
+sh tools/load_ab.sh 432b4bc52148b9f53779f046a101f375b97299cf 13F 17F 16F 14F 15F
