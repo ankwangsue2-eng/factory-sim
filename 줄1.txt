@@ -1,0 +1,22 @@
+전 판으로 되돌린 파일 M lab/gpt/a26/05_KnowHow.md
+전 판으로 되돌린 파일 M lab/gpt/a26/B1/r1910/build.cjs
+전 판으로 되돌린 파일 M lab/gpt/a26/B5/src/art8.py
+전 판으로 되돌린 파일 A lab/gpt/a26/art/book30.jpg
+전 판으로 되돌린 파일 A lab/gpt/a26/art/menu30.jpg
+전 판으로 되돌린 파일 A lab/gpt/a26/art/onyvere_autumn.jpg
+전 판으로 되돌린 파일 A lab/gpt/a26/art/onyvere_spring.jpg
+전 판으로 되돌린 파일 A lab/gpt/a26/art/onyvere_summer.jpg
+전 판으로 되돌린 파일 A lab/gpt/a26/art/onyvere_winter.jpg
+전 판으로 되돌린 파일 A lab/gpt/a26/art/wall30.jpg
+전 판으로 되돌린 파일 A lab/gpt/a26/bench36-engine.js
+전 판으로 되돌린 파일 A lab/gpt/a26/bench36-people.js
+전 판으로 되돌린 파일 A lab/gpt/a26/bench36-road.js
+전 판으로 되돌린 파일 A lab/gpt/a26/bench36.html
+전 판으로 되돌린 파일 A lab/gpt/a26/bench36.js
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/same_view.py", line 14, in <module>
+    else:os.makedirs(os.path.dirname(dst),exist_ok=True);open(dst,'wb').write(subprocess.run(['git','show',base+':'+path],capture_output=True,check=True).stdout)
+                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/subprocess.py", line 571, in run
+    raise CalledProcessError(retcode, process.args,
+subprocess.CalledProcessError: Command '['git', 'show', '3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd:"lab/gpt/a26/cinema/art/\\354\\213\\234\\352\\260\\204\\355\\221\\234_02.png"']' returned non-zero exit status 128.
