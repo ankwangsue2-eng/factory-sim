@@ -1,0 +1,45 @@
+10F 19:49 81 23 [["partyWalk",34],["look",16],["stroll",6],["browse",6]] | {} 오류  탐 {}
+20s 19:55 77 23 [["gate",31],["partyWalk",22],["browse",4],["wc33",4]] | {"ESC-E.1.D*":[5,9.1,3.3,7.3,6.7,11.3,1.7,14.1,4],"ESC-W.1.D":[9.3,8.9,6.7,13.7,7.5,9.1,12,9.3,6.7,18.4,15.8,19],"W1. 2":[5.4,9.7,9.3,9.9],"B. 2*":[17.9,22,22.4,2.1,2.6,4.6]} 오류  탐 {"depart_escalator":3,"depart_elevator":1}
+40s 20:01 44 23 [["gate",30],["wc33",4],["famKid",4],["liftWait",3]] | {"W1. 2":[23.1,1.7,1.9,1,2,2.2,1.9],"B. 2":[21.7,2.5,6.8,7.6,3.7,5.6],"ESC-W.1.D*":[9,9.3,16.8,4.9,4.4,8.2,1.9,1.3,0.6,1.4],"ESC-E.1.D*":[1.3,1.8,0.6,1.4,4.5,5.2,7.5]} 오류  탐 {"depart_escalator":25,"depart_elevator":12}
+60s 20:07 12 23 [["wc33",4],["famKid",4],["gate",2],["famWalk",2]] | {"B. 2":[2.8],"W1. 2":[7.2]} 오류  탐 {"depart_escalator":44,"depart_elevator":25}
+80s 20:13 10 23 [["wc33",4],["famKid",4],["famWalk",2]] | {} 오류  탐 {"depart_escalator":44,"depart_elevator":27}
+100s 20:19 10 23 [["famKid",4],["gate",3],["famWalk",2],["liftWait",1]] | {"B. 2":[1.6,8.2,9.1]} 오류  탐 {"depart_escalator":44,"depart_elevator":27}
+120s 20:25 6 23 [["famKid",4],["famWalk",2]] | {} 오류  탐 {"depart_escalator":44,"depart_elevator":31}
+140s 20:31 3 23 [["famKid",2],["famWalk",1]] | {} 오류  탐 {"depart_escalator":44,"depart_elevator":31}
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/home_check.py", line 12, in <module>
+    print(f,p.evaluate("""async f=>{await enterFloor(f);await new Promise(r=>setTimeout(r,3000));Day33.seek(1189);Audit36.seek(1189,true);await new Promise(r=>setTimeout(r,6000));
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 17106, in evaluate
+    self._sync(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'key')
+    at W.releaseChild (http://127.0.0.1:8977/a26/packs/people40.js?v=48560e7f:181:42)
+    at Object.follow [as follow37] (packs/people6.js:7055:27)
+    at group (packs/restroom33.js:848:16)
+    at Object.tick (packs/restroom33.js:912:4)
+    at tick (packs/people6.js:8551:49)
+    at Object.advance (packs/people6.js:8986:21)
+    at sim.advance (packs/restroom33.js:1428:32)
+    at step (packs/identity36.js:171:8)
+    at Object.elapsed (packs/identity36.js:186:28)
+    at Object.advance (packs/people6.js:9105:15)
