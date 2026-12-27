@@ -6,7 +6,7 @@ import numpy as np
 from playwright.sync_api import sync_playwright
 from PIL import Image
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');run=float(os.environ.get('RUN','8'))
-SET='''async on=>{for(const r of roots45()){r.traverse(o=>{if(o.isInstancedMesh&&o.name.startsWith('Restroom33 묶음')){o.material.visible=on}else if(o.isMesh&&o.u45)o.layers.mask=on?0:1})}for(let i=0;i<3;i++){dirty=true;await boot.frame();await new Promise(q=>setTimeout(q,60))}const s=state.b5;return [(s.base?.calls||0)+(s.moving?.calls||0),(s.base?.triangles||0)+(s.moving?.triangles||0)]}'''
+SET='''async on=>{for(const r of roots45()){r.traverse(o=>{if(o.isInstancedMesh&&o.name.startsWith('Restroom33 묶음')){o.material.visible=on}else if(o.isMesh&&o.u45){if(on)delete o.layers.test;else o.layers.test=()=>true}})}for(let i=0;i<3;i++){dirty=true;await boot.frame();await new Promise(q=>setTimeout(q,60))}const s=state.b5;return [(s.base?.calls||0)+(s.moving?.calls||0),(s.base?.triangles||0)+(s.moving?.triangles||0)]}'''
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--hide-scrollbars'])
   for f in sys.argv[2:]:

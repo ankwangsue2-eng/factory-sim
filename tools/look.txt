@@ -1,2 +1,1 @@
-timeout 1300 python3 tools/rest_look.py out 1F; true
-timeout 1300 python3 tools/rest_look.py out 7F B1; true
+N=6 timeout 1300 python3 tools/rest_look.py out 1F 7F; true
