@@ -28,6 +28,14 @@ with sync_playwright() as w:
     A,e1=run(b,f,True);B,e2=run(b,f,False);A2,_=run(b,f,True) if E('TWICE') else (A,0)
     D=lambda P,Q:[int((np.abs(np.asarray(x[2]).astype(int)-np.asarray(y[2])).max(2)>8).sum()) for x,y in zip(P,Q)]
     print(f,'사람',[a[0] for a in A],'뼈대 같음',[int(x[1]==y[1]) for x,y in zip(A,B)],'끔끼리',[int(x[1]==y[1]) for x,y in zip(A,A2)],'다른 점 끔/켬',D(A,B),'끔/끔',D(A,A2) if E('TWICE') else '-',e1[:2],e2[:2],flush=True)
+    # 가장 많이 다른 자리 여덟 곳을 크게(위 끔·아래 켬)
+    for k,nm in ((1,'전체'),(9,'가까이')):
+      d=(np.abs(np.asarray(A[k][2]).astype(int)-np.asarray(B[k][2])).max(2)>8).astype(int);c=56;H0,W0=d.shape;d=d[:H0//c*c,:W0//c*c].reshape(H0//c,c,W0//c,c).sum((1,3));M=Image.new('RGB',(8*286,2*286),'red')
+      for i,q in enumerate(np.argsort(-d.ravel())[:8]):
+        y,x=divmod(int(q),W0//c)
+        for r,L in enumerate((A,B)):M.paste(L[k][2].crop((x*c,y*c,x*c+c,y*c+c)).resize((280,280),0),(i*286,r*286))
+        print('   ',nm,'자리',x*c,y*c,'다른 점',int(d.ravel()[q]),end='')
+      print();M.save(f'{out}/다른곳_{f}_{nm}.png')
     for k,nm in ((0,'전체'),(8,'가까이')):
       W,H=A[0][2].size;s=.45 if k==0 else .6;w0,h0=int(W*s),int(H*s);M=Image.new('RGB',(4*(w0+3),2*(h0+3)),'red')
       for r,L in enumerate((A,B)):

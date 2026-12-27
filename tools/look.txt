@@ -1,2 +1,2 @@
-for f in 7F 1F B1; do for r in 1 2; do NOBAKE=1 TOP=1 python3 tools/frame_det.py $f out/a.json; TOP=1 python3 tools/frame_det.py $f out/켬_$f.json; done; done; FLAG=ANS_BAKE46 TWICE=1 python3 tools/load_same.py out B1 14F
-FLAG=ANS_BAKE46 TWICE=1 python3 tools/load_same.py out 7F 2F 5F 11F
+FLAG=ANS_BAKE46 python3 tools/load_same.py out 2F 7F 11F
+for f in 10F 11F 12F 13F 15F 16F 17F 2F 5F; do TOP=12 python3 tools/frame_det.py $f out/켬_$f.json; done
