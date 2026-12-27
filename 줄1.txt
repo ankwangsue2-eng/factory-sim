@@ -1,0 +1,35 @@
+1F 가운데 49.8 평균 51.6 사람 222 223 지문 -443870208 -625555736 -1523594320 []
+13.06 (program) :0 | 2.49 distanceMap people6.js:6074 | 1.73 solve people6.js:679 | 1.51 C.refresh commons.js:922 | 1.23 (garbage collector) :0 | 1.20 updateMatrix index.html:168 | 1.20 face floor-1F.js:584 | 1.10 updateMotion people6.js:1899 | 1.03 apply people6.js:1279 | 0.81 multiplyMatrices index.html:168 | 0.76 strideFoot people6.js:1793 | 0.75 update people6.js:3315 | 0.74 updateMatrixWorld index.html:168 | 0.71 move people6.js:6375 | 0.70  index.html:168 | 0.68  people6.js:1758 | 0.65 free people6.js:5934 | 0.64 filter commons.js:16808 | 0.61 tick people6.js:8591 | 0.60 interpolatePerson people6.js:8868 | 0.60 done floor-1F.js:576 | 0.56 still roadperf36.js:425 | 0.52 It index.html:168 | 0.43 tune people6.js:3192 | 0.35 cssPx roadperf36.js:242 | 0.35 arc people6.js:7 | 0.35 solid floor-1F.js:1681 | 0.34 update index.html:168 | 0.34 paint people6.js:9194 | 0.33 settle37 motions30.js:5494 | 0.32 update people6.js:5798 | 0.32 place people6.js:5725 | 0.30 Ut index.html:168 | 0.30 from 02-contact.js:7 | 0.30 interpolate people6.js:8819 | 0.30 follow journey33.js:355 | 0.29 holdFeet people6.js:1777 | 0.27 reuse6 people6.js:1736 | 0.26 bindVertexArray :0 | 0.26 at26 floor-1F.js:751 | 0.26 arm people6.js:3395 | 0.24 render commons.js:17691 | 0.24 sensors journey33.js:462 | 0.23 B.redirect 06-response.js:301 | 0.23 setValue index.html:168 | 0.23 i index.html:168 | 0.23  commons.js:11 | 0.22 Mr index.html:168 | 0.22 write people6.js:695 | 0.21 collect home38.js:250 | 0.21 Ks.renderBufferDirect index.html:168 | 0.20 bufferSubData :0 | 0.20 B.wrist 02-contact.js:59 | 0.20  :1 | 0.20 C.world 01-continuity.js:30 | 0.20 update wardrobe34-view.js:990 | 0.19  people6.js:6893 | 0.19 texSubImage2D :0 | 0.19 at cinema6.js:87 | 0.18 blocked17 moments17.js:920 | 0.18 run moments17.js:1278 | 0.18 tick people6.js:5031 | 0.18 arc :7 | 0.17 vr index.html:168 | 0.17 batch.update wardrobe34-view.js:1110 | 0.17 spine people6.js:914 | 0.17 sample journey33.js:37 | 0.17 toArray index.html:168 | 0.17 cmd people6.js:723 | 0.17 getParameters index.html:168
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/frame_det.py", line 44, in <module>
+    main()
+  File "/home/runner/work/factory-sim/factory-sim/tools/frame_det.py", line 19, in main
+    p.evaluate(STUB);p.evaluate(RUN,[40,DT])
+                     ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 17106, in evaluate
+    self._sync(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: ReferenceError: B5 is not defined
+    at drawB5 (http://127.0.0.1:8977/a26/index.html?people=1&at=780&seed=7:5263:26)
+    at eval (eval at evaluate (:377:30), <anonymous>:1:75)
+    at UtilityScript.evaluate (<anonymous>:384:18)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
