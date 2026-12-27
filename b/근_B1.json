@@ -1,0 +1,1 @@
+{"all": 400, "fix": 2, "spots": [{"x": 282.2, "z": -10, "why": "정한 곳: 퇴식뒤_서", "n": 3, "states": ["ready", "stroll", "idle"]}, {"x": 317.8, "z": -10, "why": "정한 곳: 퇴식뒤_동", "n": 6, "states": ["ready", "toDuty36", "idle", "partyWalk"]}]}

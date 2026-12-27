@@ -1,0 +1,1 @@
+{"all": 400, "fix": 2, "spots": [{"x": 282.2, "z": -10, "why": "정한 곳: 퇴식_서", "n": 16, "states": ["ready", "stroll", "view", "idle", "partyWalk"]}, {"x": 317.8, "z": -10, "why": "정한 곳: 퇴식_동", "n": 5, "states": ["ready", "stroll", "idle", "partyWalk"]}]}
