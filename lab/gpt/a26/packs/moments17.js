@@ -960,6 +960,8 @@ function table17(a){
 function accepts17(a,c){
  if(!apparel38(a,c))return false
  if((c.clips||[]).some(k=>/^cross/.test(k))&&table17(a))return false
+ // 아기 보는 장면은 아이 데리고 온 가족만(어른끼리 온 일행이 없는 아기를 어르던 것, 광수 12/27 7층)
+ if(c.stage?.partner!=='아이'&&(c.baby17??(c.baby17=/젖병|이유식|기저귀|아기 (?:어르|의자)/.test(c.title||'')))&&!a.fam6)return false
  const m=c.mode,s=a.sit4>.45,staff=a.role!=='guest'
  if((m.includes('E'))!==staff)return false
  if(c.stage&&!G.Motions30)return false
