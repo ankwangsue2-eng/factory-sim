@@ -1,0 +1,7 @@
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/228037 | 가장 오래 막힘 11.0s · 다시 정함 {"browse":49,"inspect":6,"toBench":2,"meet":1,"stroll":32,"home":2,"approach":5,"gate":1,"queue":1}
+합격 (6F) · lab/people/floors/6F.json 237 KB
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/43745 | 가장 오래 막힘 11.0s · 다시 정함 {"toTable":9,"stroll":8,"meet":7,"toBench":1,"gate":5,"queue":1,"return":1,"browse":3,"serverWalk":1,"bring":2}
+합격 (7F) · lab/people/floors/7F.json 209 KB
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/45903 | 가장 오래 막힘 6.0s · 다시 정함 {"toBench":2,"browse":2,"meet":1}
+합격 (17F) · lab/people/floors/17F.json 75 KB
+lab
