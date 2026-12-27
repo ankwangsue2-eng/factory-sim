@@ -1,2 +1,2 @@
-python3 tools/cells_look.py out 0,1,7,8,14 13F 14F
-python3 tools/cells_look.py out 0,1,7,8,14 15F 16F
+python3 tools/cells_look.py out 1,7,14 14F 15F
+for f in 10F 12F 13F 14F 15F 16F; do python3 tools/load_deep.py out $f; done
