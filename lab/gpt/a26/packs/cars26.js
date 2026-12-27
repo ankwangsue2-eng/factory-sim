@@ -1450,7 +1450,10 @@ async function outdoor({S,D,yard,dirty,cars}){
   draw(f,target){for(const c of road){const v=c.v0;c.x=v.x;c.z=v.z;c.yaw=v.dir>0?PI/2:-PI/2;c.roll=v.dist/head.cars[c.type].radius;c.show=v.x>=190&&v.x<=425
     const slow=v.speed<(c.last??0)-.004||v.speed<.05;c.last=v.speed;c.lamp=(slow?4:0)|(st.night?3:0);st.write(c)}
    f.center26=target;st.select(size,f,'live')}}}
-async function work27(){
+// 버스·화물차 표도 한 벌만(큰길과 여정 보기가 같이 씀)
+let work1=null
+const work27=()=>work1??=readWork27().catch(e=>{work1=null;throw e})
+async function readWork27(){
  const q=open(await gz('work27')),h=q.h,u=decode(q.b,0,h.parts,h.counts),pal=new Float32Array(256*4)
  h.pal.forEach(([c,r,g,b],i)=>pal.set([r/255,g/255,b/255,c],i*4))
  for(const t of Object.values(h.models))t.levels=t.levels.map(i=>u.list[i])
