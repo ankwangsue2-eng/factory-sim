@@ -921,7 +921,9 @@ function compile(T,batch,ids,opt,fine){
   return {triangles:tri+ext,calls:((multi||!gl&&opt.multi!==false)&&active?1:active)+(ext?1:0),groups:active,registeredTriangles:ext}
  }
  function dispose(){face38?.dispose();restore();for(const s of streams37.values())s.dispose();streams37.clear();mesh.removeFromParent();material.dispose();geo.dispose();for(let u of [ref,rows,dyes])u.map.dispose();if(sheet)sheet.dispose();else{texture.dispose();map.width=map.height=1}}
- const plain={update,dispose,mesh,materialize,parts:L,vertices:cap,get multi(){return !!multi},get submitted(){return submitted}}
+ // 재기용: 지금 어느 묶음이 세모를 얼마나 쓰나
+ const list45=l=>bin.map((b,j)=>[[...byName].filter(v=>v[1]<=j).at(-1)?.[0]+'+'+(j%N),num[j],(l&&cut45[j]?cut45[j][l]:b)[1]/3]).filter(v=>v[1]).sort((a,b)=>b[1]*b[2]-a[1]*a[2]).slice(0,12)
+ const plain={update,dispose,mesh,materialize,list45,parts:L,vertices:cap,get multi(){return !!multi},get submitted(){return submitted}}
  return G.ANS_Crowd34?.adapt(plain,{T,batch,meshData,customBlock,sheet,vs,fs,slot:d*N,uniforms34,geo,bin,num,rows,dyes,hide:()=>{for(const st of streams37.values())st.hide()}})||plain
 }
 // 아기는 기존 HERD6의 한 벌 옷과 신발만 바꾼다. 머리와 손의 원래 픽셀은 유지한다.

@@ -480,7 +480,7 @@ function adapt(plain,o){
    return q
  }
  function dispose(){stop();body?.dispose();clothes.release();delete batch.perf34;oldRelease()}
- return {update,dispose,mesh:plain.mesh,materialize:plain.materialize,parts:plain.parts,vertices:plain.vertices,
+ return {update,dispose,mesh:plain.mesh,materialize:plain.materialize,list45:()=>plain.list45(self.body45||0),parts:plain.parts,vertices:plain.vertices,
    get multi(){return body?.live||plain.multi},get submitted(){return body?.live?body.sent:plain.submitted}}
 }
 const baseBind=W.bind
