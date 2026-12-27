@@ -1,0 +1,4455 @@
+{
+ "12F": {
+  "total": 11.25,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    0.74
+   ],
+   [
+    "층 모형 조립",
+    0.74
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    5,
+    0.94
+   ],
+   "묶음 열기": [
+    1,
+    0.71
+   ],
+   "묶음 하나": [
+    1,
+    0
+   ],
+   "사람 만들기": [
+    1,
+    0.02
+   ],
+   "createCinema": [
+    1,
+    0
+   ],
+   "글꼴": [
+    1,
+    0.62
+   ],
+   "사람 몸 기다림": [
+    1,
+    0.71
+   ],
+   "그림 올리기": [
+    1,
+    0.14
+   ],
+   "층 init": [
+    1,
+    3.81
+   ]
+  },
+  "gl": {
+   "bufferSubData": {
+    "n": 135,
+    "s": 5.35,
+    "by": [
+     [
+      2,
+      5.33,
+      "(index.html?people=1:168:124504 < Object.update (index.html?people=1:168:124688) < Object.update (index.html?people=1:168:277888)"
+     ]
+    ]
+   },
+   "getProgramParameter": {
+    "n": 130,
+    "s": 4.68,
+    "by": [
+     [
+      60,
+      4.67,
+      "new ss (index.html?people=1:168:289925) < Ms.getUniforms (index.html?people=1:168:303734) < Ut (index.html?people=1:168:397805)"
+     ]
+    ]
+   },
+   "getImageData": {
+    "n": 32,
+    "s": 1.76,
+    "by": [
+     [
+      2,
+      1.74,
+      "paint (packs/retail-upper.js:334:16) < packs/retail-upper.js:341:71 < Array.forEach (<anonymous>)"
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 115,
+    "s": 0.75,
+    "by": [
+     [
+      29,
+      0.71,
+      "Object.texSubImage2D (index.html?people=1:168:335586) < Q (index.html?people=1:168:347249) < Gs.Y [as setTexture2D] (index.html?people=1:168:341304)"
+     ],
+     [
+      3,
+      0.02,
+      "Object.texSubImage2D (index.html?people=1:168:335586) < Q (index.html?people=1:168:345226) < Gs.Y [as setTexture2D] (index.html?people=1:168:341304)"
+     ]
+    ]
+   },
+   "fillText": {
+    "n": 247,
+    "s": 0.1,
+    "by": [
+     [
+      5,
+      0.04,
+      "packs/retail-upper.js:253:129 < Object.label (packs/commons.js:430:137) < window.Upper20 (packs/retail-upper.js:251:5)"
+     ]
+    ]
+   },
+   "linkProgram": {
+    "n": 65,
+    "s": 0,
+    "by": [
+     [
+      65,
+      0,
+      "new Ms (index.html?people=1:168:302996) < Object.acquireProgram (index.html?people=1:168:313827) < Ut (index.html?people=1:168:396531) < (index.html?people=1:168:389113 < Ks.renderBufferDirect (index.html?people=1:168:391950)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "mannequin26",
+    178
+   ],
+   [
+    "motions30",
+    59
+   ],
+   [
+    "walk362-data",
+    73
+   ],
+   [
+    "window26",
+    115
+   ],
+   [
+    "l5-engine",
+    377
+   ],
+   [
+    "l5-rev",
+    254
+   ],
+   [
+    "l5-urus",
+    66
+   ],
+   [
+    "l5-svj",
+    80
+   ],
+   [
+    "l5-evo",
+    61
+   ],
+   [
+    "l5-cent",
+    89
+   ]
+  ],
+  "long": [
+   [
+    0.72,
+    649
+   ],
+   [
+    1.66,
+    2335
+   ]
+  ],
+  "files": 19,
+  "kb": 5749,
+  "net": [],
+  "mem": {
+   "kept": 0,
+   "uses": 0,
+   "freed": 0
+  },
+  "progs": 199,
+  "prog": [
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "8khilv:1437",
+     "8svqzn:1853"
+    ],
+    "key": "17,18,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 6,
+    "src": [
+     "1p899lo:11974",
+     "1h0zmfz:9901"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16779778,3001,function(s,r){\n   before.call(this,s,#1rikvw0:94:r);s.uniforms.courtLine=courtLine s.vertexShade,#q2nuz1:78:'#include <common>\\nvarying vec3 vCourt;').replace,`#include <project_vertex>\n   vec4 court4=vec4(transformed,#1wzy9ts:127:1.); #ifdef USE_INSTANCING court4=instanceMa,18.-court4.z,#1dkqjgy:77:court4.y);`) s.fragmentShader=s.fragmentShader.,#jhnsla:122:'#include <common>\\nvarying vec3 vCourt;uniform hi,#1qsrnf3:140:`#include <clipping_planes_fragment> if(vCourt.,ci=floor(cx);\n    if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,#5psrob:235:cx-ci)+.03)discard; } // 11층부터는 곧은 옆벽(x 20·6,0.,511.),rj=floor(ry);\n    if(vCourt.z>mix(texture2D(courtLine,vec2((rj+.5)/512.,.5)).g,texture2D(courtLine,vec2((rj+1.5)/512.,.5)).g,#1hc851w:69:ry-rj)-2.87)discard; // 처마 윗턱(테 위 끝 − 2.85 m) 위 "
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 4,
+    "src": [
+     "15r5q3l:12005",
+     "rjm6nl:9898"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,15,16777730,3001,function(s,r){\n   before.call(this,s,#1rikvw0:94:r);s.uniforms.courtLine=courtLine s.vertexShade,#q2nuz1:78:'#include <common>\\nvarying vec3 vCourt;').replace,`#include <project_vertex>\n   vec4 court4=vec4(transformed,#1wzy9ts:127:1.); #ifdef USE_INSTANCING court4=instanceMa,18.-court4.z,#1dkqjgy:77:court4.y);`) s.fragmentShader=s.fragmentShader.,#jhnsla:122:'#include <common>\\nvarying vec3 vCourt;uniform hi,#1qsrnf3:140:`#include <clipping_planes_fragment> if(vCourt.,ci=floor(cx);\n    if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,#5psrob:235:cx-ci)+.03)discard; } // 11층부터는 곧은 옆벽(x 20·6,0.,511.),rj=floor(ry);\n    if(vCourt.z>mix(texture2D(courtLine,vec2((rj+.5)/512.,.5)).g,texture2D(courtLine,vec2((rj+1.5)/512.,.5)).g,#1hc851w:69:ry-rj)-2.87)discard; // 처마 윗턱(테 위 끝 − 2.85 m) 위 "
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 11,
+    "src": [
+     "1ldfnod:11992",
+     "p3wzyn:9842"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,16779776,3001,inside26c|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 11,
+    "src": [
+     "up3rtm:12023",
+     "2z9qdw:9895"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1476395027,16779776,3001,inside26cp|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 10,
+    "src": [
+     "jyddko:11972",
+     "1o3s4y:9884"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,4608,3001,inside26m|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 10,
+    "src": [
+     "mwg2fx:11953",
+     "1p1aku3:9865"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,512,3001,inside26m|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 11,
+    "src": [
+     "u5vwcb:12005",
+     "aenfn4:9932"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741843,16779776,3001,inside26mp|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1ldfnod:11992",
+     "jb0hk0:9919"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,16779778,3001,function(s,r){\n   before.call(this,s,#1rikvw0:94:r);s.uniforms.courtLine=courtLine s.vertexShade,#q2nuz1:78:'#include <common>\\nvarying vec3 vCourt;').replace,`#include <project_vertex>\n   vec4 court4=vec4(transformed,#1wzy9ts:127:1.); #ifdef USE_INSTANCING court4=instanceMa,18.-court4.z,#1dkqjgy:77:court4.y);`) s.fragmentShader=s.fragmentShader.,#jhnsla:122:'#include <common>\\nvarying vec3 vCourt;uniform hi,#1qsrnf3:140:`#include <clipping_planes_fragment> if(vCourt.,ci=floor(cx);\n    if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,#5psrob:235:cx-ci)+.03)discard; } // 11층부터는 곧은 옆벽(x 20·6,0.,511.),rj=floor(ry);\n    if(vCourt.z>mix(texture2D(courtLine,vec2((rj+.5)/512.,.5)).g,texture2D(courtLine,vec2((rj+1.5)/512.,.5)).g,#1hc851w:69:ry-rj)-2.87)discard; // 처마 윗턱(테 위 끝 − 2.85 m) 위 "
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 4,
+    "src": [
+     "1p899lo:11974",
+     "1h0zmfz:9901"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16779776,3001,inside26m|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 4,
+    "src": [
+     "n07k7p:11976",
+     "u8kocy:9880"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,7,16777728,3001,function(s,r){\n   before.call(this,s,#1rikvw0:94:r);s.uniforms.courtLine=courtLine s.vertexShade,#q2nuz1:78:'#include <common>\\nvarying vec3 vCourt;').replace,`#include <project_vertex>\n   vec4 court4=vec4(transformed,#1wzy9ts:127:1.); #ifdef USE_INSTANCING court4=instanceMa,18.-court4.z,#1dkqjgy:77:court4.y);`) s.fragmentShader=s.fragmentShader.,#jhnsla:122:'#include <common>\\nvarying vec3 vCourt;uniform hi,#1qsrnf3:140:`#include <clipping_planes_fragment> if(vCourt.,ci=floor(cx);\n    if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,#5psrob:235:cx-ci)+.03)discard; } // 11층부터는 곧은 옆벽(x 20·6,0.,511.),rj=floor(ry);\n    if(vCourt.z>mix(texture2D(courtLine,vec2((rj+.5)/512.,.5)).g,texture2D(courtLine,vec2((rj+1.5)/512.,.5)).g,#1hc851w:69:ry-rj)-2.87)discard; // 처마 윗턱(테 위 끝 − 2.85 m) 위 "
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "6b1igb:11859",
+     "8t288b:9375"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,16779776,3001,a26-eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1t62i6m:11890",
+     "1yn3256:9406"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342177299,16779776,3001,a26-eave"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "1cw6bhj:13866",
+     "f8t905:38273"
+    ],
+    "key": "phong,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750547,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1yto14x:2379",
+     "16suqt6:1285"
+    ],
+    "key": "0,1,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1io0fee:2505",
+     "wt91b5:5889"
+    ],
+    "key": "0,2,n,20,CUBEUV_TEXEL_WIDTH,0.002976190476190476,CUBEUV_TEXEL_HEIGHT,0.0078125,CUBEUV_MAX_MIP,5.0,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "k1uw2l:13195",
+     "1ezxcj8:60212"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750099,16777728,3001,#11mx388:265:sh=>{ const wash=mat.userData.wash195 sh.unifo,#f1m9s7:102:'#include <begin_vertex>\\nvStone=uv;') sh.fragme,uSpread,#1aobmi6:94:glow26;uniform sampler2D uCoveField;\\n'+sh.fragmen,\n   'float cove=texture2D(uCoveField,vec2(vStone.x*uSpread,vStone.y)).r;\\n'+\n   'outgoingLight*=mix(.84,1.,smoothstep(17.,49.,#17qwdrf:81:vStone.y*80.))*(1.-.65*uEvening);\\n'+ 'outgoing,.78,#3cmgfw:70:.53)*cove*glow26*(.03+.58*uEvening-.20*uEvening*uE, 주황 없음 */\\n#include <output_fragment>')\n }"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "zjf5xp:13953",
+     "uyks88:38852"
+    ],
+    "key": "phong,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,16777728,3001,#1yifypj:84:sh=>{ sh.fragmentShader=sh.fragmentShader.replac,#aitnkp:87: '#include <lights_fragment_end>\\nreflectedLig"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "5op4q8:13903",
+     "j8q5dg:38350"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,16779776,3001,#1t37uk2:204:sh=>{ sh.uniforms.uDusk=dark;sh.uniforms.yardC,#1gx6ajw:113: '#include <begin_vertex>\\ncourt=position;'),#1d5geso:68:yardCut26;\\n'+sh.fragmentShader.replace('#include ,[\n      'float d=length(vec2(court.x-40.,max(0.,court.y-48.2)))-7.5;',\n      'float arc=max(abs(d),max(0.,30.5-court.y));',\n      'float portal=exp(-.32*arc)*smoothstep(52.,61.,-court.z);',\n      \n      'float bounce=.67+.36*smoothstep(8.,71.,court.y);',\n      'float bore=smoothstep(60.,67.,-court.z)*(1.-smoothstep(73.,79.,-court.z));',#1nq31ql:70: 'float sunwell=1.-.21*exp(-abs(court.y-29.),63.,-court.z);',\n      'outgoingLight*=mix(bounce*sunwell*(1.-.36*bore),.91,yardCut26);',#6kq3s2:78: // 7층부터 층 보기: 아치 지붕을 잘라 하늘이 열려 있으므로 굴 속 어둠을 뺌 ,.67,.33)*(.08+.34*uDusk)*(portal*.55);',\n      '#include <output_fragment>'\n    ].join('\\n'));\n  }"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "12ae1mw:13974",
+     "1mx4wjm:39029"
+    ],
+    "key": "phong,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750547,512,3001,ans-facade-26"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "171gbn1:13957",
+     "x6xviz:38284"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,16777728,3001,onBeforeCompile(){}|S34-shell0"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1bq9008:13846",
+     "xw17v3:37789"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 2,
+    "src": [
+     "3do9vp:13815",
+     "k4usqm:37758"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,8195,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "euy8zq:13836",
+     "g9spl9:37779"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,8195,16779776,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "yupcvs:11785",
+     "j3uwlx:9195"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,4608,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "fvzcet:11766",
+     "16ullhm:9176"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,512,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 7,
+    "src": [
+     "1akhff8:11787",
+     "u6cj3a:9212"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,16779778,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "1v796xz:13850",
+     "a348a0:38345"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16779776,3001,#11oxf0f:131:sh=>{ sh.uniforms.uDusk=dark; sh.fragmentShade,\n    'outgoingLight+=diffuseColor.rgb*vec3(1.,.77,.49)*.092*(1.-uDusk);\\n#include <output_fragment>')\n}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1izhcc5:11769",
+     "kp4kg7:9194"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16779776,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 5,
+    "src": [
+     "l6r76h:11767",
+     "kts3h0:9177"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,4608,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 5,
+    "src": [
+     "dhdq50:11748",
+     "1fajk2z:9158"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,512,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 2,
+    "src": [
+     "pwnww7:13870",
+     "uul5zi:37813"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750547,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "aur84z:11779",
+     "1jjk4je:9189"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741843,512,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "1lniq10:13232",
+     "6jjw9p:61223"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,8259,16777728,3001,#11dpiml:143:sh=>{ sh.uniforms.uEvening=dark;sh.uniforms.uHi9,#wgqtst:83:noteAspect;varying vec4 vOpal;\\n'+sh.vertexShader.,'#include <begin_vertex>\\nvOpal=vec4(uv*2.-1.,notePower,#gdjduw:98:noteAspect);') sh.fragmentShader='varying vec4 v,uMid9[3],#hlm08g:66:uLo9[3];\\n'+sh.fragmentShader.replace('#include <o,#1ftwmoc:80:[ // 납작한 판 안에 칸 높이의 1/4 깊이 상자를 셈으로 그림(진짜 조명·물체 ,.01),L9,px9=fwidth(vOpal.y),m9=length(fwidth(vViewPosition.xy));',\n   'if(vOpal.w<0.){L9=vOpal.w<-2.?.8:-vOpal.w*mix(.74,1.,vOpal.x*.5+.5);}else{',\n   ' vec3 N9=normalize(vNormal),U9=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),R9=cross(U9,N9);',\n   ' vec3 E9=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);',\n   ' vec3 r9=-vec3(dot(E9,R9),dot(E9,U9),max(dot(E9,N9),.05));r9.xy+=vec2(1e-4);',\n   ' vec2 q9=vec2(vOpal.x*A9,vOpal.y);const float D9=.5;',\n   ' vec3 t9=vec3((sign(r9.x)*A9-q9.x)/r9.x,(sign(r9.y)-q9.y)/r9.y,-D9/r9.z);',\n   ' float k9=min(t9.z,min(t9.x,t9.y));vec3 h9=vec3(q9,0.)+r9*k9;',\n   ' float z9=clamp(-h9.z/D9,0.,1.),u9=clamp(.5+.5*h9.y,0.,1.);',#1q9dy2v:100: // 뒤판: 위 1 → 가운데 .75 → 아래 .5 / 옆: 앞쪽이 어두움 / 바닥,side9=(.44+.42*u9)*(.80+.20*z9),floor9=.62+.16*z9;',\n   ' L9=k9==t9.z?back9:k9==t9.x?side9:r9.y<0.?floor9:.45;',\n   ' float c9=k9==t9.z?min(A9-abs(h9.x),1.-abs(h9.y)):1.-z9;',\n   ' L9*=.90+.10*smoothstep(0.,.16,c9);',\n   // 멀어서 칸이 몇 점이면 고른 색 하나(반짝거림 막음)\n   ' L9=mix(L9,.76,smoothstep(.12,.34,px9));',\n   '}',\n   'float e9=smoothstep(0.,.35,uEvening),n9=smoothstep(.35,1.,uEvening);',\n   'vec3 hi9=mix(mix(uHi9[0],uHi9[1],e9),uHi9[2],n9),mid9=mix(mix(uMid9[0],uMid9[1],e9),uMid9[2],n9),lo9=mix(mix(uLo9[0],uLo9[1],e9),uLo9[2],n9);',\n   'outgoingLight=(L9<.5?lo9*(L9*2.):L9<.75?mix(lo9,mid9,(L9-.5)*4.):mix(mid9,hi9,(L9-.75)*4.))*(.92+.08*vOpal.z);',#eicmgt:110: // 테는 가까이서만 샴페인색. 한 점보다 가늘어지면 칸 빛과 같은 색이 되어 점선,.58,.42),vec3(1.),smoothstep(.007,.018,m9));',\n   '#include <output_fragment>'\n  ].join('\\n'))\n }"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1tab041:13944",
+     "5xmlhw:38561"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16777728,3001,onBeforeCompile(){}|S34-shell3"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "1v796xz:13850",
+     "j9cnzp:38346"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16779776,3001,#11oxf0f:131:sh=>{ sh.uniforms.uDusk=dark; sh.fragmentShade,\n    'outgoingLight+=diffuseColor.rgb*vec3(1.,.77,.49)*(.092+.42*uDusk);\\n#include <output_fragment>')\n}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "sphigp:13885",
+     "yy2ak2:37828"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185619,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "yahu8s:13996",
+     "1tkrf4s:38093"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185619,16777728,3001,onBeforeCompile(){}|S34-shell4"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "17tj7qc:13854",
+     "k60e5n:37797"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443779,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1ew9euc:13833",
+     "9oleot:37776"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1q8wbub:13888",
+     "ok9pye:37853"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1207967891,16779776,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "aur84z:11779",
+     "sgc5c5:9204"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741843,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1fwr013:1572",
+     "9fgdgn:1343"
+    ],
+    "key": "3,4,highp,3000,,,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,512,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "13zp6h8:13975",
+     "1w83nz0:40165"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185491,16777730,3001,onBeforeCompile(){}|S34-shell2"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1e9zpja:14216",
+     "1a2x1wt:39125"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1476403231,16779778,3001,growing-shoot|S34-leaf"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "r7umwj:14265",
+     "1a2x1wt:39125"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1476403231,16779778,3001,flower-heads|S34-leaf"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1bq9008:13846",
+     "12ypqd4:37774"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,514,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 6,
+    "src": [
+     "aur84z:11779",
+     "sgc5c5:9204"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741843,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "fvzcet:11766",
+     "1iumj91:9191"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "zmdh6r:13848",
+     "13m5w0a:38240"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,4610,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "1ikvway:13829",
+     "1utncmp:38221"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,514,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 3,
+    "src": [
+     "tj2byh:13864",
+     "1owjats:37807"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185491,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "1ikvway:13829",
+     "9w3u22:38236"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "139iqev:11818",
+     "6twwpj:9243"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342177299,16779778,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "oae72b:13168",
+     "c7tme4:59878"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1275076675,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 2,
+    "src": [
+     "1irpilj:13263",
+     "32xfpo:60639"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16779778,3001,#1hib4j9:151:shader=>{ shader.vertexShader='attribute vec4 fi,#1uv0sx:194:'#include <begin_vertex>\\nfinish12=finish;q12=posi,#1pbgwzs:83:'float roughnessFactor=finish12.x;') .replace(',#lnkgk4:76:'float metalnessFactor=finish12.y;') .replace(',[\n    '#include <color_fragment>',\n    'float mm12=max(length(dFdx(q12)),length(dFdy(q12)));',\n    'float detail12=1.-smoothstep(.022,.09,mm12);',\n    'float n12=fract(sin(dot(floor(q12*125.),vec3(12.31,45.52,31.74)))*4375.);',\n    'n12=mix(n12,.5,smoothstep(.002,.008,mm12)); float t12=finish12.w, p12=q12.y*2.+q12.z+q12.x*.12,tex12=(n12-.5)*.051; float wood193=1.-smoothstep(.009,.034,fwidth(p12)); float metal193=1.-smoothstep(.0003,.001,fwidth(q12.y));',#19qgwio:86: 'if(t12==1.)tex12+=.044*wood193*sin(p12*86.+s,\n    'if(t12==2.)tex12+=.039*metal193*sin(q12.y*3100.);',#1lvfdxo:125: // 돌 물결은 눕힌 면에만: 선 벽에서는 0.7 m 간격 가로 줄무늬로 보여 옆,dFdy(q12));tex12+=.038*step(.5,abs(up12.y)/max(length(up12),1e-9))*cos(p12*4.3+sin(q12.x+.3)*1.5);}',\n    'if(t12==4.)tex12+=(n12-.5)*.094;',#16vw2ej:172: 'diffuseColor.rgb*=1.+tex12*detail12;'].join(,#36xqis:70: 카메라를 돌리면 해 쪽 반대에서 본 방향에서만 면 전체가 밝아짐 // (11층 같은,#1dgemky:174: 해를 끄면 1.02배). 재질값은 그대로 두고 렌더 계산만 바꿈: // 금속의 해 ,T.ShaderChunk.lights_physical_pars_fragment.replace(GGX12,\n    'float mt12=step(.5,finish12.y);\\n'+GGX12.replace('material.roughness )','mix( material.roughness, .08, mt12 ) )*mix( 1., .35,#1aicv8a:157: mt12 )')+ '\\nreflectedLight.directDiffuse += ,#4hthxf:118:'#include <aomap_fragment>\\nreflectedLight.indirec"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "14r3bfa:11809",
+     "t5mzlj:9219"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,805306371,4608,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "dg3w3b:11790",
+     "11t8unc:9200"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,805306371,512,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "j82aj6:11797",
+     "13ohu1c:9244"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1476395027,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "qh0zlx:13876",
+     "s5egpn:37804"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,805314563,4610,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "48ywoy:13857",
+     "4fi51o:37785"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,805314563,514,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "10bbewt:11840",
+     "108l34y:9250"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1879048211,4610,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "rvq40:11821",
+     "cav1jx:9231"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1879048211,514,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "k0czlc:13250",
+     "1ga2drd:71968"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16777730,3001,showroom1991-fit-v4false"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "dhdq50:11748",
+     "1whmlbo:9173"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "o5q4m4:13171",
+     "125mjr3:59859"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16779778,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "aur84z:11779",
+     "1jjk4je:9189"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741843,514,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 4,
+    "src": [
+     "aur84z:11779",
+     "3m46xm:9355"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1207959571,514,3001,B13_GoldShield_1991"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "l6r76h:11767",
+     "1x25fl7:9192"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16781826,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "frpem9:13347",
+     "pe1oyo:64579"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185555,16779778,3001,roof13-pbr-1|S34-court"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "euy8zq:13836",
+     "g9spl9:37779"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,8195,16779778,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "aur84z:11779",
+     "222qcx:9226"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1207959571,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "1m6rlld:13301",
+     "1lys45g:66565"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16779778,3001,terrace12-pbr"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "7qjjxp:13299",
+     "1vecp6a:65436"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16779778,3001,8F-haneul-stone-198"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "1rqsils:13279",
+     "ef2w8:59649"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443719,16779778,3001,8F-terrace-pbr-198"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "fdeyjg:13256",
+     "ef2w8:59649"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16779778,3001,8F-terrace-pbr-198"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1ecay7f:11802",
+     "sgc5c5:9204"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741847,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1ybnmzf:11816",
+     "sho5fo:9226"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342177299,4610,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "j82aj6:11797",
+     "1os87ej:9207"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342177299,514,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1c7jp19:13926",
+     "hknsy6:37797"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16779778,3001,S38.scatter1"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "5pminl:13591",
+     "1bx3rmx:37731"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443651,16779264,3001,#11oxf0f:131:sh=>{ sh.uniforms.uDusk=dark; sh.fragmentShade,\n    'outgoingLight+=diffuseColor.rgb*vec3(1.,.77,.49)*(.092+.42*uDusk);\\n#include <output_fragment>')\n}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "17pyt6l:11713",
+     "10riqls:9123"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,4096,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1gvrzeg:11694",
+     "hd0oqv:9104"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1dktefk:11946",
+     "yc28iz:10272"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16779266,3001,goods40A-form-v1"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "5pn95d:13595",
+     "1qfpw0w:37182"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443651,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "5pn95d:13595",
+     "1qfpw0w:37182"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443651,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "15jhtj7:11589",
+     "104i082:5235"
+    ],
+    "key": "5,6,ROWS,284.0,HIGH,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1grssea:11574",
+     "129n21v:5220"
+    ],
+    "key": "5,6,ROWS,284.0,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 2,
+    "src": [
+     "f37i6e:11588",
+     "8zuy73:5234"
+    ],
+    "key": "5,6,ROWS,284.0,FAR,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1odbzn3:13544",
+     "1fapy6j:13442"
+    ],
+    "key": "7,8,PACK,1,NEAR,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "m9nexy:13532",
+     "t7rv5l:13477"
+    ],
+    "key": "9,8,PACK,1,NEAR,1,TWO,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1dxw0wb:13618",
+     "1qfpw0w:37182"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443655,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 2,
+    "src": [
+     "1nitarz:13608",
+     "x7ebjl:37161"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,8207,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "ztwlz4:11717",
+     "hd0oqv:9104"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 11,
+    "src": [
+     "uhfhkp:11712",
+     "1twix5l:9137"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1zr4kc:1852",
+     "1d3wjkt:1535"
+    ],
+    "key": "10,11,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1aji2n0:4502",
+     "1o7a766:4205"
+    ],
+    "key": "12,13,STREET26,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}|S34-road"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1a144ga:4354",
+     "1707enc:4186"
+    ],
+    "key": "14,13,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}|S34-road"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "bzfkpj:11725",
+     "lqbifq:9135"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1073741843,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "bzfkpj:11725",
+     "1k216pi:9301"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1207959571,2,3001,B13_GoldShield_1991"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "gnw6c7:2549",
+     "14cmfa5:1528"
+    ],
+    "key": "15,16,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshDepthMaterial",
+    "used": 1,
+    "src": [
+     "12tghv8:9204",
+     "1pdpoyn:6876"
+    ],
+    "key": "depth,highp,3000,,,,true,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,3201,1073741843,16790016,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshDepthMaterial",
+    "used": 2,
+    "src": [
+     "yl8owc:9258",
+     "m1enke:6918"
+    ],
+    "key": "depth,highp,3000,,,,true,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,3201,1207959583,16787968,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "wac0ag:1993",
+     "o6dva0:13398"
+    ],
+    "key": "19,20,highp,3000,,,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 2,
+    "src": [
+     "f37i6e:11588",
+     "ptwq2c:5232"
+    ],
+    "key": "5,6,ROWS,284.0,FAR,1,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1odbzn3:13544",
+     "zvmg2o:13440"
+    ],
+    "key": "7,8,PACK,1,NEAR,1,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1dxw0wb:13618",
+     "18yb1yt:37180"
+    ],
+    "key": "lambert,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443655,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 2,
+    "src": [
+     "1nitarz:13608",
+     "1refm9y:37159"
+    ],
+    "key": "lambert,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,8207,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "5pminl:13591",
+     "1fti390:37729"
+    ],
+    "key": "phong,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443651,16779264,3001,#11oxf0f:131:sh=>{ sh.uniforms.uDusk=dark; sh.fragmentShade,\n    'outgoingLight+=diffuseColor.rgb*vec3(1.,.77,.49)*(.092+.42*uDusk);\\n#include <output_fragment>')\n}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "5pn95d:13595",
+     "18yb1yt:37180"
+    ],
+    "key": "lambert,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443651,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "5pn95d:13595",
+     "18yb1yt:37180"
+    ],
+    "key": "lambert,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443651,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1dktefk:11946",
+     "1osjgzk:10270"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16779266,3001,goods40A-form-v1"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 11,
+    "src": [
+     "1ywqfw4:2332",
+     "17sryqa:3106"
+    ],
+    "key": "21,22,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "uhfhkp:11712",
+     "e0d9im:9135"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1aji2n0:4502",
+     "17ekhjt:4203"
+    ],
+    "key": "12,13,STREET26,1,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}|S34-road"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1a144ga:4354",
+     "1n216r7:4184"
+    ],
+    "key": "14,13,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}|S34-road"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "m9nexy:13532",
+     "rnfrf2:13475"
+    ],
+    "key": "9,8,PACK,1,NEAR,1,TWO,1,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1zr4kc:1852",
+     "h7rn5e:1533"
+    ],
+    "key": "10,11,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "ztwlz4:11717",
+     "lcmzto:9102"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "bzfkpj:11725",
+     "1cc0y23:9133"
+    ],
+    "key": "basic,highp,3001,,,0,true,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1073741843,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "17pyt6l:11713",
+     "1hiunlx:9121"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,4096,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1gvrzeg:11694",
+     "lcmzto:9102"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "bzfkpj:11725",
+     "1inb1xn:9299"
+    ],
+    "key": "basic,highp,3001,,,0,true,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1207959571,2,3001,B13_GoldShield_1991"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "1cfgvy0:11733",
+     "6jcd9b:9156"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,268435459,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "hlmeu2:11605",
+     "1ps1vwg:5249"
+    ],
+    "key": "5,6,ROWS,400.0,FAR,1,NOTOTE,1,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1l8zjue:11568",
+     "1ol8dgp:5250"
+    ],
+    "key": "23,6,ROWS,400.0,HIGH,1,NOTOTE,1,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1r5dfab:11553",
+     "9yprgc:5235"
+    ],
+    "key": "23,6,ROWS,400.0,NOTOTE,1,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1cv8n1b:11567",
+     "1ps1vwg:5249"
+    ],
+    "key": "23,6,ROWS,400.0,FAR,1,NOTOTE,1,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "qu9iy5:13545",
+     "zvmg2o:13440"
+    ],
+    "key": "24,8,PACK,1,NEAR,1,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1h70mvq:13533",
+     "rnfrf2:13475"
+    ],
+    "key": "25,8,PACK,1,NEAR,1,TWO,1,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 4,
+    "src": [
+     "1gvrzeg:11694",
+     "1dn1ast:9117"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "r0b4d5:11715",
+     "1x9m1vk:9138"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1sm7m9s:4556",
+     "10530he:4259"
+    ],
+    "key": "12,13,STREET26,1,highp,3000,,,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16779776,3001,onBeforeCompile(){}|S34-road"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1pcoe9s:1906",
+     "69d7lt:1589"
+    ],
+    "key": "10,11,highp,3000,,,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,512,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "4w9cbv:13962",
+     "vogm3j:39236"
+    ],
+    "key": "phong,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750547,16777216,3001,onBeforeCompile(){}|section18-plate24"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "18ze34x:13291",
+     "10liuk2:61175"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750099,16777216,3001,#11mx388:265:sh=>{ const wash=mat.userData.wash195 sh.unifo,#f1m9s7:102:'#include <begin_vertex>\\nvStone=uv;') sh.fragme,uSpread,#1aobmi6:94:glow26;uniform sampler2D uCoveField;\\n'+sh.fragmen,\n   'float cove=texture2D(uCoveField,vec2(vStone.x*uSpread,vStone.y)).r;\\n'+\n   'outgoingLight*=mix(.84,1.,smoothstep(17.,49.,#17qwdrf:81:vStone.y*80.))*(1.-.65*uEvening);\\n'+ 'outgoing,.78,#3cmgfw:70:.53)*cove*glow26*(.03+.58*uEvening-.20*uEvening*uE, 주황 없음 */\\n#include <output_fragment>')\n }|section18-plate24"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "3x5ozq:14013",
+     "km9c9j:38932"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,1,0,0,1073750035,16779264,3001,#1t37uk2:204:sh=>{ sh.uniforms.uDusk=dark;sh.uniforms.yardC,#1gx6ajw:113: '#include <begin_vertex>\\ncourt=position;'),#1d5geso:68:yardCut26;\\n'+sh.fragmentShader.replace('#include ,[\n      'float d=length(vec2(court.x-40.,max(0.,court.y-48.2)))-7.5;',\n      'float arc=max(abs(d),max(0.,30.5-court.y));',\n      'float portal=exp(-.32*arc)*smoothstep(52.,61.,-court.z);',\n      \n      'float bounce=.67+.36*smoothstep(8.,71.,court.y);',\n      'float bore=smoothstep(60.,67.,-court.z)*(1.-smoothstep(73.,79.,-court.z));',#1nq31ql:70: 'float sunwell=1.-.21*exp(-abs(court.y-29.),63.,-court.z);',\n      'outgoingLight*=mix(bounce*sunwell*(1.-.36*bore),.91,yardCut26);',#6kq3s2:78: // 7층부터 층 보기: 아치 지붕을 잘라 하늘이 열려 있으므로 굴 속 어둠을 뺌 ,.67,.33)*(.08+.34*uDusk)*(portal*.55);',#cc8jpe:74: '#include <output_fragment>' ].join('\\n"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "skyjw9:14049",
+     "97tke8:39815"
+    ],
+    "key": "phong,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,16777216,3001,#1yifypj:84:sh=>{ sh.fragmentShader=sh.fragmentShader.replac,#qig4dw:105: '#include <lights_fragment_end>\\nreflectedLig"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1c2bn0d:14040",
+     "1cs8oi6:39524"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16777216,3001,onBeforeCompile(){}|S34-shell3|section18-plate24"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "16h58n7:13796",
+     "qhivq1:38292"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16779264,3001,#11oxf0f:131:sh=>{ sh.uniforms.uDusk=dark; sh.fragmentShade,\n    'outgoingLight+=diffuseColor.rgb*vec3(1.,.77,.49)*(.092+.42*uDusk);\\n#include <output_fragment>')\n}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "2by7om:13342",
+     "1ixanqr:61901"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,1,0,0,8259,16777216,3001,#11dpiml:143:sh=>{ sh.uniforms.uEvening=dark;sh.uniforms.uHi9,#wgqtst:83:noteAspect;varying vec4 vOpal;\\n'+sh.vertexShader.,'#include <begin_vertex>\\nvOpal=vec4(uv*2.-1.,notePower,#gdjduw:98:noteAspect);') sh.fragmentShader='varying vec4 v,uMid9[3],#hlm08g:66:uLo9[3];\\n'+sh.fragmentShader.replace('#include <o,#1ftwmoc:80:[ // 납작한 판 안에 칸 높이의 1/4 깊이 상자를 셈으로 그림(진짜 조명·물체 ,.01),L9,px9=fwidth(vOpal.y),m9=length(fwidth(vViewPosition.xy));',\n   'if(vOpal.w<0.){L9=vOpal.w<-2.?.8:-vOpal.w*mix(.74,1.,vOpal.x*.5+.5);}else{',\n   ' vec3 N9=normalize(vNormal),U9=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),R9=cross(U9,N9);',\n   ' vec3 E9=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);',\n   ' vec3 r9=-vec3(dot(E9,R9),dot(E9,U9),max(dot(E9,N9),.05));r9.xy+=vec2(1e-4);',\n   ' vec2 q9=vec2(vOpal.x*A9,vOpal.y);const float D9=.5;',\n   ' vec3 t9=vec3((sign(r9.x)*A9-q9.x)/r9.x,(sign(r9.y)-q9.y)/r9.y,-D9/r9.z);',\n   ' float k9=min(t9.z,min(t9.x,t9.y));vec3 h9=vec3(q9,0.)+r9*k9;',\n   ' float z9=clamp(-h9.z/D9,0.,1.),u9=clamp(.5+.5*h9.y,0.,1.);',#1q9dy2v:100: // 뒤판: 위 1 → 가운데 .75 → 아래 .5 / 옆: 앞쪽이 어두움 / 바닥,side9=(.44+.42*u9)*(.80+.20*z9),floor9=.62+.16*z9;',\n   ' L9=k9==t9.z?back9:k9==t9.x?side9:r9.y<0.?floor9:.45;',\n   ' float c9=k9==t9.z?min(A9-abs(h9.x),1.-abs(h9.y)):1.-z9;',\n   ' L9*=.90+.10*smoothstep(0.,.16,c9);',\n   // 멀어서 칸이 몇 점이면 고른 색 하나(반짝거림 막음)\n   ' L9=mix(L9,.76,smoothstep(.12,.34,px9));',\n   '}',\n   'float e9=smoothstep(0.,.35,uEvening),n9=smoothstep(.35,1.,uEvening);',\n   'vec3 hi9=mix(mix(uHi9[0],uHi9[1],e9),uHi9[2],n9),mid9=mix(mix(uMid9[0],uMid9[1],e9),uMid9[2],n9),lo9=mix(mix(uLo9[0],uLo9[1],e9),uLo9[2],n9);',\n   'outgoingLight=(L9<.5?lo9*(L9*2.):L9<.75?mix(lo9,mid9,(L9-.5)*4.):mix(mid9,hi9,(L9-.75)*4.))*(.92+.08*vOpal.z);',#eicmgt:110: // 테는 가까이서만 샴페인색. 한 점보다 가늘어지면 칸 빛과 같은 색이 되어 점선,.58,.42),vec3(1.),smoothstep(.007,.018,m9));',#1dox413:72: '#include <output_fragment>' ].join('\\n')) "
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1aji2n0:4502",
+     "1o7a766:4205"
+    ],
+    "key": "12,13,STREET26,1,highp,3000,,,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}|S34-road"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "11dw2kg:13779",
+     "16npwc9:37722"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "kvqgic:13225",
+     "1tssxu4:59595"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443719,16779266,3001,8F-terrace-pbr-198"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "1n2hpog:13202",
+     "1tssxu4:59595"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16779266,3001,8F-terrace-pbr-198"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1ky0p9f:13800",
+     "1fi3v56:37743"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1zr4kc:1852",
+     "1d3wjkt:1535"
+    ],
+    "key": "10,11,highp,3000,,,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "z6b17j:13794",
+     "mdgmi6:38186"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,4098,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "3nvo6e:13775",
+     "lfdod1:38167"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "6wvwi4:14070",
+     "5jae90:39992"
+    ],
+    "key": "phong,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750547,0,3001,ans-facade-26|section18-plate24"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1gu7tzt:11877",
+     "1jqq8pz:9759"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,1,0,0,3,4096,3001,onBeforeCompile(){}|section18-outer"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1aydw44:11858",
+     "1586gce:9740"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,1,0,0,3,0,3001,onBeforeCompile(){}|section18-outer"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 3,
+    "src": [
+     "17pyt6l:11713",
+     "10riqls:9123"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,4096,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 3,
+    "src": [
+     "1gvrzeg:11694",
+     "hd0oqv:9104"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 7,
+    "src": [
+     "wwzrys:11918",
+     "ztpyc6:9830"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,4096,3001,inside26m|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 7,
+    "src": [
+     "38yz5l:11899",
+     "gcygf3:9811"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,0,3001,inside26m|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "5w92e7:11875",
+     "oplhh2:10152"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741843,0,3001,onBeforeCompile(){}|section18-plate24"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "3kzzay:11755",
+     "5hvc0j:9165"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,805306371,4096,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "uwhsd7:11736",
+     "2f5dc4:9146"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,805306371,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "8khilv:1437",
+     "uxoyw1:1197"
+    ],
+    "key": "17,26,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "171f7x5:11725",
+     "odz8k6:9265"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,1,0,0,1207959571,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 4,
+    "src": [
+     "1nitarz:13608",
+     "1c0rlvh:37714"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,0,0,0,8207,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "1g4ruso:12925",
+     "1fw7801:60343"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,1,0,0,1073750099,16779266,3001,#nc1oy4:89:shader=>{ shader.fragmentShader=shader.fragmentS,#l6cz31:95:`#include <map_fragment> vec2 q12 = vUv * 96.0; ,vec2(18.93,41.5)))*13838.57);\n  float phase193=dot(q12,vec2(9.4,#3ze8w6:101:-11.3))+sin(q12.x*4.3+q12.y)*2.1; float v12 = abs(,length(dFdy(q12))); g12=mix(g12,.5,smoothstep(.003,.013,px193)); float vein193=mix(smoothstep(.95,1.,v12),.139,smoothstep(.23,1.55,#1qhy2ob:245:fwidth(phase193))); diffuseColor.rgb *= .976 + .04,#13iocmn:67: '#include <roughnessmap_fragment>\\n float rFloor1,#1dnui6v:64:vUv).g; if(rFloor199<.99)roughnessFactor=rFloor199"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 4,
+    "src": [
+     "1jvuxww:13577",
+     "387zni:37810"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,1,0,0,8195,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1jvuxww:13577",
+     "1ho44iy:37847"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,1,0,0,8195,16779266,3001,fill26"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "7jmu48:2991",
+     "1hyo0ln:5174"
+    ],
+    "key": "27,28,highp,3000,,,,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1073741847,16777216,3001,onBeforeCompile(){}|section18-fit26"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "28q48c:2968",
+     "1hyo0ln:5174"
+    ],
+    "key": "27,28,highp,3000,,,,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1073741843,16777216,3001,onBeforeCompile(){}|section18-fit26"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 2,
+    "src": [
+     "1mqgovb:14743",
+     "9dcz38:61003"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,1,0,0,268443715,16779266,3001,#1hib4j9:151:shader=>{ shader.vertexShader='attribute vec4 fi,#1uv0sx:194:'#include <begin_vertex>\\nfinish12=finish;q12=posi,#1pbgwzs:83:'float roughnessFactor=finish12.x;') .replace(',#lnkgk4:76:'float metalnessFactor=finish12.y;') .replace(',[\n    '#include <color_fragment>',\n    'float mm12=max(length(dFdx(q12)),length(dFdy(q12)));',\n    'float detail12=1.-smoothstep(.022,.09,mm12);',\n    'float n12=fract(sin(dot(floor(q12*125.),vec3(12.31,45.52,31.74)))*4375.);',\n    'n12=mix(n12,.5,smoothstep(.002,.008,mm12)); float t12=finish12.w, p12=q12.y*2.+q12.z+q12.x*.12,tex12=(n12-.5)*.051; float wood193=1.-smoothstep(.009,.034,fwidth(p12)); float metal193=1.-smoothstep(.0003,.001,fwidth(q12.y));',#19qgwio:86: 'if(t12==1.)tex12+=.044*wood193*sin(p12*86.+s,\n    'if(t12==2.)tex12+=.039*metal193*sin(q12.y*3100.);',#1lvfdxo:125: // 돌 물결은 눕힌 면에만: 선 벽에서는 0.7 m 간격 가로 줄무늬로 보여 옆,dFdy(q12));tex12+=.038*step(.5,abs(up12.y)/max(length(up12),1e-9))*cos(p12*4.3+sin(q12.x+.3)*1.5);}',\n    'if(t12==4.)tex12+=(n12-.5)*.094;',#16vw2ej:172: 'diffuseColor.rgb*=1.+tex12*detail12;'].join(,#36xqis:70: 카메라를 돌리면 해 쪽 반대에서 본 방향에서만 면 전체가 밝아짐 // (11층 같은,#1dgemky:174: 해를 끄면 1.02배). 재질값은 그대로 두고 렌더 계산만 바꿈: // 금속의 해 ,T.ShaderChunk.lights_physical_pars_fragment.replace(GGX12,\n    'float mt12=step(.5,finish12.y);\\n'+GGX12.replace('material.roughness )','mix( material.roughness, .08, mt12 ) )*mix( 1., .35,#1aicv8a:157: mt12 )')+ '\\nreflectedLight.directDiffuse += ,#csoqxm:138:'#include <aomap_fragment>\\nreflectedLight.indirec"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "zf2kym:13482",
+     "t3d7mc:9616"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,1,0,0,1476395027,16777218,3001,onBeforeCompile(){}|section18-packed/w4"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "13v9gt8:13472",
+     "13p2sru:9584"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,1,0,0,268435459,16779266,3001,onBeforeCompile(){}|section18-packed/w4"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "1rppoih:13503",
+     "150qniz:9615"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,1,0,0,1342177299,16779266,3001,onBeforeCompile(){}|section18-packed/w4"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "1sm0ouz:11764",
+     "1k8d0fv:9189"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1342177299,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "bzfkpj:11725",
+     "pc8rjd:9150"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1073741843,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1pdkoge:1813",
+     "ps6bfi:1172"
+    ],
+    "key": "29,30,highp,3000,,,,false,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1cfgvy0:11733",
+     "1mjzc96:9158"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "e1p5tr:11762",
+     "ve0so0:9172"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1342177299,4098,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "6k9lfa:11743",
+     "kxr9sn:9153"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1342177299,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1psudzu:13494",
+     "gow1ir:9591"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,1,0,0,805306371,4096,3001,onBeforeCompile(){}|section18-packed/w4"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1k2ksih:13475",
+     "1acmgf8:9572"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,1,0,0,805306371,0,3001,onBeforeCompile(){}|section18-packed/w4"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "7z70gj:13525",
+     "7temxq:9622"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,1,0,0,1879048211,4098,3001,onBeforeCompile(){}|section18-packed/w4"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "n1xbgg:13506",
+     "10ejee1:9603"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,1,0,0,1879048211,2,3001,onBeforeCompile(){}|section18-packed/w4"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "28q48c:2968",
+     "qdj0a2:5159"
+    ],
+    "key": "27,28,highp,3000,,,,true,,,0,,2,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1073741843,0,3001,onBeforeCompile(){}|section18-fit26"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "hlmeu2:11605",
+     "yex2zv:5251"
+    ],
+    "key": "5,6,ROWS,400.0,FAR,1,NOTOTE,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "40gws1:11606",
+     "ruws5w:5252"
+    ],
+    "key": "5,6,ROWS,400.0,HIGH,1,NOTOTE,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "lq7pzm:2587",
+     "v30gyz:2030"
+    ],
+    "key": "31,32,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "RawShaderMaterial",
+    "used": 1,
+    "src": [
+     "7fjsbe:12331",
+     "1cpaonq:12613"
+    ],
+    "key": "33,34,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 3,
+    "src": [
+     "4ib02g:12823",
+     "1106frs:58985"
+    ],
+    "key": "physical,STANDARD,,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,8195,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "130qoic:12875",
+     "138qi47:59003"
+    ],
+    "key": "physical,STANDARD,,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,8207,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "gsbo2g:13607",
+     "t7rv5l:13477"
+    ],
+    "key": "35,8,PACK,1,NEAR,1,TWO,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "yuwtf2:2585",
+     "188j6wi:2013"
+    ],
+    "key": "31,32,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,4096,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "13g5o1r:2566",
+     "m4gx3j:1994"
+    ],
+    "key": "31,32,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1l8zjue:11568",
+     "ruws5w:5252"
+    ],
+    "key": "23,6,ROWS,400.0,HIGH,1,NOTOTE,1,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1r5dfab:11553",
+     "wy8tlz:5237"
+    ],
+    "key": "23,6,ROWS,400.0,NOTOTE,1,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1cv8n1b:11567",
+     "yex2zv:5251"
+    ],
+    "key": "23,6,ROWS,400.0,FAR,1,NOTOTE,1,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "qu9iy5:13545",
+     "1fapy6j:13442"
+    ],
+    "key": "24,8,PACK,1,NEAR,1,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1h70mvq:13533",
+     "t7rv5l:13477"
+    ],
+    "key": "25,8,PACK,1,NEAR,1,TWO,1,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 2,
+    "src": [
+     "130qoic:12875",
+     "tefot6:58358"
+    ],
+    "key": "physical,STANDARD,,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,8207,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1cfgvy0:11733",
+     "1mjzc96:9158"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,268435459,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "8khilv:1437",
+     "15xbo73:3405"
+    ],
+    "key": "17,36,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   }
+  ],
+  "err": []
+ },
+ "2F": {
+  "total": 15.18,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    1.37
+   ],
+   [
+    "층 모형 조립",
+    2.3
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    9,
+    1.88
+   ],
+   "묶음 열기": [
+    1,
+    1.16
+   ],
+   "묶음 하나": [
+    3,
+    0.88
+   ],
+   "사람 만들기": [
+    1,
+    0.07
+   ],
+   "사람 몸 기다림": [
+    1,
+    0.86
+   ],
+   "매장 그림": [
+    1,
+    0.93
+   ],
+   "createCinema": [
+    1,
+    0
+   ],
+   "글꼴": [
+    1,
+    0
+   ],
+   "그림 올리기": [
+    1,
+    0.39
+   ],
+   "층 init": [
+    1,
+    3.71
+   ]
+  },
+  "gl": {
+   "bufferSubData": {
+    "n": 123,
+    "s": 5.36,
+    "by": [
+     [
+      2,
+      5.34,
+      "(index.html?people=1:168:124504 < Object.update (index.html?people=1:168:124688) < Object.update (index.html?people=1:168:277888)"
+     ]
+    ]
+   },
+   "getProgramParameter": {
+    "n": 218,
+    "s": 2.54,
+    "by": [
+     [
+      97,
+      2.52,
+      "new ss (index.html?people=1:168:289925) < Ms.getUniforms (index.html?people=1:168:303734) < Ut (index.html?people=1:168:397805)"
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 125,
+    "s": 0.65,
+    "by": [
+     [
+      21,
+      0.61,
+      "Object.texSubImage2D (index.html?people=1:168:335586) < Q (index.html?people=1:168:347249) < Gs.Y [as setTexture2D] (index.html?people=1:168:341304)"
+     ],
+     [
+      2,
+      0.01,
+      "Object.texSubImage2D (index.html?people=1:168:335586) < Q (index.html?people=1:168:345226) < Gs.Y [as setTexture2D] (index.html?people=1:168:341304)"
+     ]
+    ]
+   },
+   "bufferData": {
+    "n": 590,
+    "s": 0.13,
+    "by": [
+     [
+      12,
+      0.06,
+      "(index.html?people=1:168:123716 < Object.update (index.html?people=1:168:124367) < Object.update (index.html?people=1:168:277888)"
+     ],
+     [
+      3,
+      0.06,
+      "(index.html?people=1:168:123716 < Object.update (index.html?people=1:168:124367) < Object.setup (index.html?people=1:168:256752)"
+     ]
+    ]
+   },
+   "drawImage": {
+    "n": 132,
+    "s": 0.11,
+    "by": [
+     [
+      3,
+      0.08,
+      "project11 (packs/commons.js:1319:19) < Object.render (packs/commons.js:17519:60) < B.render (packs/floorperf37.js:498:21)"
+     ],
+     [
+      1,
+      0.02,
+      "img.onload (packs/commons.js:1439:8)"
+     ],
+     [
+      1,
+      0.01,
+      "pack11 (packs/commons.js:753:9) < async Object.init (packs/commons.js:17394:3)"
+     ]
+    ]
+   },
+   "fillText": {
+    "n": 323,
+    "s": 0.1,
+    "by": [
+     [
+      7,
+      0.03,
+      "packs/commons.js:451:27 < Array.forEach (<anonymous>) < packs/commons.js:451:10"
+     ],
+     [
+      1,
+      0.01,
+      "print (packs/fable26.js:83:154) < make (packs/fable26.js:417:23) < Object.install (packs/fable26.js:1086:10)"
+     ]
+    ]
+   },
+   "getImageData": {
+    "n": 15,
+    "s": 0.06,
+    "by": [
+     [
+      3,
+      0.05,
+      "project11 (packs/commons.js:1320:13) < Object.render (packs/commons.js:17519:60) < B.render (packs/floorperf37.js:498:21)"
+     ],
+     [
+      1,
+      0.01,
+      "img.onload (packs/commons.js:1440:16)"
+     ],
+     [
+      1,
+      0.01,
+      "occluder22 (packs/commons.js:721:17) < Object.init (packs/commons.js:15443:14) < Object.init (packs/commons.js:17396:11)"
+     ]
+    ]
+   },
+   "measureText": {
+    "n": 82,
+    "s": 0.02,
+    "by": []
+   },
+   "linkProgram": {
+    "n": 109,
+    "s": 0,
+    "by": [
+     [
+      109,
+      0,
+      "new Ms (index.html?people=1:168:302996) < Object.acquireProgram (index.html?people=1:168:313827) < Ut (index.html?people=1:168:396531) < (index.html?people=1:168:389113 < Ks.renderBufferDirect (index.html?people=1:168:391950)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "motions30",
+    60
+   ],
+   [
+    "walk362-data",
+    72
+   ],
+   [
+    "window26",
+    136
+   ],
+   [
+    "l5-engine",
+    269
+   ],
+   [
+    "l5-rev",
+    156
+   ],
+   [
+    "l5-urus",
+    50
+   ],
+   [
+    "l5-svj",
+    79
+   ],
+   [
+    "l5-evo",
+    59
+   ],
+   [
+    "l5-cent",
+    62
+   ],
+   [
+    "r19-VM-0",
+    874
+   ]
+  ],
+  "long": [
+   [
+    1.17,
+    960
+   ],
+   [
+    2.7,
+    135
+   ],
+   [
+    3.14,
+    184
+   ],
+   [
+    3.62,
+    181
+   ],
+   [
+    3.86,
+    889
+   ],
+   [
+    4.91,
+    308
+   ],
+   [
+    5.22,
+    122
+   ],
+   [
+    5.43,
+    580
+   ]
+  ],
+  "files": 44,
+  "kb": 19959,
+  "net": [
+   [
+    "shopview/f2-displays-ce43af82f3a1.bin",
+    4096,
+    724
+   ]
+  ],
+  "mem": {
+   "kept": 0,
+   "uses": 0,
+   "freed": 0
+  },
+  "progs": 243,
+  "prog": [
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "8khilv:1437",
+     "8svqzn:1853"
+    ],
+    "key": "17,18,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 6,
+    "src": [
+     "1p899lo:11974",
+     "1h0zmfz:9901"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16779778,3001,function(s,r){\n   before.call(this,s,#1rikvw0:94:r);s.uniforms.courtLine=courtLine s.vertexShade,#q2nuz1:78:'#include <common>\\nvarying vec3 vCourt;').replace,`#include <project_vertex>\n   vec4 court4=vec4(transformed,#1wzy9ts:127:1.); #ifdef USE_INSTANCING court4=instanceMa,18.-court4.z,#1dkqjgy:77:court4.y);`) s.fragmentShader=s.fragmentShader.,#jhnsla:122:'#include <common>\\nvarying vec3 vCourt;uniform hi,#1qsrnf3:140:`#include <clipping_planes_fragment> if(vCourt.,ci=floor(cx);\n    if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,#5psrob:235:cx-ci)+.03)discard; } // 11층부터는 곧은 옆벽(x 20·6,0.,511.),rj=floor(ry);\n    if(vCourt.z>mix(texture2D(courtLine,vec2((rj+.5)/512.,.5)).g,texture2D(courtLine,vec2((rj+1.5)/512.,.5)).g,#1hc851w:69:ry-rj)-2.87)discard; // 처마 윗턱(테 위 끝 − 2.85 m) 위 "
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 4,
+    "src": [
+     "15r5q3l:12005",
+     "rjm6nl:9898"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,15,16777730,3001,function(s,r){\n   before.call(this,s,#1rikvw0:94:r);s.uniforms.courtLine=courtLine s.vertexShade,#q2nuz1:78:'#include <common>\\nvarying vec3 vCourt;').replace,`#include <project_vertex>\n   vec4 court4=vec4(transformed,#1wzy9ts:127:1.); #ifdef USE_INSTANCING court4=instanceMa,18.-court4.z,#1dkqjgy:77:court4.y);`) s.fragmentShader=s.fragmentShader.,#jhnsla:122:'#include <common>\\nvarying vec3 vCourt;uniform hi,#1qsrnf3:140:`#include <clipping_planes_fragment> if(vCourt.,ci=floor(cx);\n    if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,#5psrob:235:cx-ci)+.03)discard; } // 11층부터는 곧은 옆벽(x 20·6,0.,511.),rj=floor(ry);\n    if(vCourt.z>mix(texture2D(courtLine,vec2((rj+.5)/512.,.5)).g,texture2D(courtLine,vec2((rj+1.5)/512.,.5)).g,#1hc851w:69:ry-rj)-2.87)discard; // 처마 윗턱(테 위 끝 − 2.85 m) 위 "
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 11,
+    "src": [
+     "1ldfnod:11992",
+     "p3wzyn:9842"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,16779776,3001,inside26c|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 11,
+    "src": [
+     "up3rtm:12023",
+     "2z9qdw:9895"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1476395027,16779776,3001,inside26cp|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 10,
+    "src": [
+     "jyddko:11972",
+     "1o3s4y:9884"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,4608,3001,inside26m|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 10,
+    "src": [
+     "mwg2fx:11953",
+     "1p1aku3:9865"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,512,3001,inside26m|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 11,
+    "src": [
+     "u5vwcb:12005",
+     "aenfn4:9932"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741843,16779776,3001,inside26mp|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1ldfnod:11992",
+     "jb0hk0:9919"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,16779778,3001,function(s,r){\n   before.call(this,s,#1rikvw0:94:r);s.uniforms.courtLine=courtLine s.vertexShade,#q2nuz1:78:'#include <common>\\nvarying vec3 vCourt;').replace,`#include <project_vertex>\n   vec4 court4=vec4(transformed,#1wzy9ts:127:1.); #ifdef USE_INSTANCING court4=instanceMa,18.-court4.z,#1dkqjgy:77:court4.y);`) s.fragmentShader=s.fragmentShader.,#jhnsla:122:'#include <common>\\nvarying vec3 vCourt;uniform hi,#1qsrnf3:140:`#include <clipping_planes_fragment> if(vCourt.,ci=floor(cx);\n    if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,#5psrob:235:cx-ci)+.03)discard; } // 11층부터는 곧은 옆벽(x 20·6,0.,511.),rj=floor(ry);\n    if(vCourt.z>mix(texture2D(courtLine,vec2((rj+.5)/512.,.5)).g,texture2D(courtLine,vec2((rj+1.5)/512.,.5)).g,#1hc851w:69:ry-rj)-2.87)discard; // 처마 윗턱(테 위 끝 − 2.85 m) 위 "
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 4,
+    "src": [
+     "1p899lo:11974",
+     "1h0zmfz:9901"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16779776,3001,inside26m|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 4,
+    "src": [
+     "n07k7p:11976",
+     "u8kocy:9880"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,7,16777728,3001,function(s,r){\n   before.call(this,s,#1rikvw0:94:r);s.uniforms.courtLine=courtLine s.vertexShade,#q2nuz1:78:'#include <common>\\nvarying vec3 vCourt;').replace,`#include <project_vertex>\n   vec4 court4=vec4(transformed,#1wzy9ts:127:1.); #ifdef USE_INSTANCING court4=instanceMa,18.-court4.z,#1dkqjgy:77:court4.y);`) s.fragmentShader=s.fragmentShader.,#jhnsla:122:'#include <common>\\nvarying vec3 vCourt;uniform hi,#1qsrnf3:140:`#include <clipping_planes_fragment> if(vCourt.,ci=floor(cx);\n    if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,#5psrob:235:cx-ci)+.03)discard; } // 11층부터는 곧은 옆벽(x 20·6,0.,511.),rj=floor(ry);\n    if(vCourt.z>mix(texture2D(courtLine,vec2((rj+.5)/512.,.5)).g,texture2D(courtLine,vec2((rj+1.5)/512.,.5)).g,#1hc851w:69:ry-rj)-2.87)discard; // 처마 윗턱(테 위 끝 − 2.85 m) 위 "
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "6b1igb:11859",
+     "8t288b:9375"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,16779776,3001,a26-eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1t62i6m:11890",
+     "1yn3256:9406"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342177299,16779776,3001,a26-eave"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "1cw6bhj:13866",
+     "f8t905:38273"
+    ],
+    "key": "phong,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750547,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1yto14x:2379",
+     "16suqt6:1285"
+    ],
+    "key": "0,1,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1io0fee:2505",
+     "wt91b5:5889"
+    ],
+    "key": "0,2,n,20,CUBEUV_TEXEL_WIDTH,0.002976190476190476,CUBEUV_TEXEL_HEIGHT,0.0078125,CUBEUV_MAX_MIP,5.0,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "k1uw2l:13195",
+     "1ezxcj8:60212"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750099,16777728,3001,#11mx388:265:sh=>{ const wash=mat.userData.wash195 sh.unifo,#f1m9s7:102:'#include <begin_vertex>\\nvStone=uv;') sh.fragme,uSpread,#1aobmi6:94:glow26;uniform sampler2D uCoveField;\\n'+sh.fragmen,\n   'float cove=texture2D(uCoveField,vec2(vStone.x*uSpread,vStone.y)).r;\\n'+\n   'outgoingLight*=mix(.84,1.,smoothstep(17.,49.,#17qwdrf:81:vStone.y*80.))*(1.-.65*uEvening);\\n'+ 'outgoing,.78,#3cmgfw:70:.53)*cove*glow26*(.03+.58*uEvening-.20*uEvening*uE, 주황 없음 */\\n#include <output_fragment>')\n }"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "zjf5xp:13953",
+     "uyks88:38852"
+    ],
+    "key": "phong,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,16777728,3001,#1yifypj:84:sh=>{ sh.fragmentShader=sh.fragmentShader.replac,#aitnkp:87: '#include <lights_fragment_end>\\nreflectedLig"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "5op4q8:13903",
+     "j8q5dg:38350"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,16779776,3001,#1t37uk2:204:sh=>{ sh.uniforms.uDusk=dark;sh.uniforms.yardC,#1gx6ajw:113: '#include <begin_vertex>\\ncourt=position;'),#1d5geso:68:yardCut26;\\n'+sh.fragmentShader.replace('#include ,[\n      'float d=length(vec2(court.x-40.,max(0.,court.y-48.2)))-7.5;',\n      'float arc=max(abs(d),max(0.,30.5-court.y));',\n      'float portal=exp(-.32*arc)*smoothstep(52.,61.,-court.z);',\n      \n      'float bounce=.67+.36*smoothstep(8.,71.,court.y);',\n      'float bore=smoothstep(60.,67.,-court.z)*(1.-smoothstep(73.,79.,-court.z));',#1nq31ql:70: 'float sunwell=1.-.21*exp(-abs(court.y-29.),63.,-court.z);',\n      'outgoingLight*=mix(bounce*sunwell*(1.-.36*bore),.91,yardCut26);',#6kq3s2:78: // 7층부터 층 보기: 아치 지붕을 잘라 하늘이 열려 있으므로 굴 속 어둠을 뺌 ,.67,.33)*(.08+.34*uDusk)*(portal*.55);',\n      '#include <output_fragment>'\n    ].join('\\n'));\n  }"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "12ae1mw:13974",
+     "1mx4wjm:39029"
+    ],
+    "key": "phong,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750547,512,3001,ans-facade-26"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "171gbn1:13957",
+     "x6xviz:38284"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,16777728,3001,onBeforeCompile(){}|S34-shell0"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1bq9008:13846",
+     "xw17v3:37789"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 2,
+    "src": [
+     "3do9vp:13815",
+     "k4usqm:37758"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,8195,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "euy8zq:13836",
+     "g9spl9:37779"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,8195,16779776,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "yupcvs:11785",
+     "j3uwlx:9195"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,4608,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "fvzcet:11766",
+     "16ullhm:9176"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,512,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 7,
+    "src": [
+     "1akhff8:11787",
+     "u6cj3a:9212"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,16779778,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "1v796xz:13850",
+     "a348a0:38345"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16779776,3001,#11oxf0f:131:sh=>{ sh.uniforms.uDusk=dark; sh.fragmentShade,\n    'outgoingLight+=diffuseColor.rgb*vec3(1.,.77,.49)*.092*(1.-uDusk);\\n#include <output_fragment>')\n}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1izhcc5:11769",
+     "kp4kg7:9194"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16779776,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 5,
+    "src": [
+     "l6r76h:11767",
+     "kts3h0:9177"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,4608,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 5,
+    "src": [
+     "dhdq50:11748",
+     "1fajk2z:9158"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,512,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 2,
+    "src": [
+     "pwnww7:13870",
+     "uul5zi:37813"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750547,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "aur84z:11779",
+     "1jjk4je:9189"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741843,512,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "1lniq10:13232",
+     "6jjw9p:61223"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,8259,16777728,3001,#11dpiml:143:sh=>{ sh.uniforms.uEvening=dark;sh.uniforms.uHi9,#wgqtst:83:noteAspect;varying vec4 vOpal;\\n'+sh.vertexShader.,'#include <begin_vertex>\\nvOpal=vec4(uv*2.-1.,notePower,#gdjduw:98:noteAspect);') sh.fragmentShader='varying vec4 v,uMid9[3],#hlm08g:66:uLo9[3];\\n'+sh.fragmentShader.replace('#include <o,#1ftwmoc:80:[ // 납작한 판 안에 칸 높이의 1/4 깊이 상자를 셈으로 그림(진짜 조명·물체 ,.01),L9,px9=fwidth(vOpal.y),m9=length(fwidth(vViewPosition.xy));',\n   'if(vOpal.w<0.){L9=vOpal.w<-2.?.8:-vOpal.w*mix(.74,1.,vOpal.x*.5+.5);}else{',\n   ' vec3 N9=normalize(vNormal),U9=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),R9=cross(U9,N9);',\n   ' vec3 E9=isOrthographic?vec3(0.,0.,1.):normalize(vViewPosition);',\n   ' vec3 r9=-vec3(dot(E9,R9),dot(E9,U9),max(dot(E9,N9),.05));r9.xy+=vec2(1e-4);',\n   ' vec2 q9=vec2(vOpal.x*A9,vOpal.y);const float D9=.5;',\n   ' vec3 t9=vec3((sign(r9.x)*A9-q9.x)/r9.x,(sign(r9.y)-q9.y)/r9.y,-D9/r9.z);',\n   ' float k9=min(t9.z,min(t9.x,t9.y));vec3 h9=vec3(q9,0.)+r9*k9;',\n   ' float z9=clamp(-h9.z/D9,0.,1.),u9=clamp(.5+.5*h9.y,0.,1.);',#1q9dy2v:100: // 뒤판: 위 1 → 가운데 .75 → 아래 .5 / 옆: 앞쪽이 어두움 / 바닥,side9=(.44+.42*u9)*(.80+.20*z9),floor9=.62+.16*z9;',\n   ' L9=k9==t9.z?back9:k9==t9.x?side9:r9.y<0.?floor9:.45;',\n   ' float c9=k9==t9.z?min(A9-abs(h9.x),1.-abs(h9.y)):1.-z9;',\n   ' L9*=.90+.10*smoothstep(0.,.16,c9);',\n   // 멀어서 칸이 몇 점이면 고른 색 하나(반짝거림 막음)\n   ' L9=mix(L9,.76,smoothstep(.12,.34,px9));',\n   '}',\n   'float e9=smoothstep(0.,.35,uEvening),n9=smoothstep(.35,1.,uEvening);',\n   'vec3 hi9=mix(mix(uHi9[0],uHi9[1],e9),uHi9[2],n9),mid9=mix(mix(uMid9[0],uMid9[1],e9),uMid9[2],n9),lo9=mix(mix(uLo9[0],uLo9[1],e9),uLo9[2],n9);',\n   'outgoingLight=(L9<.5?lo9*(L9*2.):L9<.75?mix(lo9,mid9,(L9-.5)*4.):mix(mid9,hi9,(L9-.75)*4.))*(.92+.08*vOpal.z);',#eicmgt:110: // 테는 가까이서만 샴페인색. 한 점보다 가늘어지면 칸 빛과 같은 색이 되어 점선,.58,.42),vec3(1.),smoothstep(.007,.018,m9));',\n   '#include <output_fragment>'\n  ].join('\\n'))\n }"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1tab041:13944",
+     "5xmlhw:38561"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16777728,3001,onBeforeCompile(){}|S34-shell3"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "1v796xz:13850",
+     "j9cnzp:38346"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16779776,3001,#11oxf0f:131:sh=>{ sh.uniforms.uDusk=dark; sh.fragmentShade,\n    'outgoingLight+=diffuseColor.rgb*vec3(1.,.77,.49)*(.092+.42*uDusk);\\n#include <output_fragment>')\n}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "sphigp:13885",
+     "yy2ak2:37828"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185619,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "yahu8s:13996",
+     "1tkrf4s:38093"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185619,16777728,3001,onBeforeCompile(){}|S34-shell4"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "17tj7qc:13854",
+     "k60e5n:37797"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443779,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1ew9euc:13833",
+     "9oleot:37776"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1q8wbub:13888",
+     "ok9pye:37853"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1207967891,16779776,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "aur84z:11779",
+     "sgc5c5:9204"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741843,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1fwr013:1572",
+     "9fgdgn:1343"
+    ],
+    "key": "3,4,highp,3000,,,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,512,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "13zp6h8:13975",
+     "1w83nz0:40165"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185491,16777730,3001,onBeforeCompile(){}|S34-shell2"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1e9zpja:14216",
+     "1a2x1wt:39125"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1476403231,16779778,3001,growing-shoot|S34-leaf"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "r7umwj:14265",
+     "1a2x1wt:39125"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1476403231,16779778,3001,flower-heads|S34-leaf"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1bq9008:13846",
+     "12ypqd4:37774"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,514,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 6,
+    "src": [
+     "aur84z:11779",
+     "sgc5c5:9204"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741843,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "fvzcet:11766",
+     "1iumj91:9191"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268435459,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "zmdh6r:13848",
+     "13m5w0a:38240"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,4610,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "1ikvway:13829",
+     "1utncmp:38221"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,514,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 3,
+    "src": [
+     "tj2byh:13864",
+     "1owjats:37807"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185491,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "1ikvway:13829",
+     "9w3u22:38236"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "139iqev:11818",
+     "6twwpj:9243"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342177299,16779778,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "oae72b:13168",
+     "c7tme4:59878"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1275076675,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 2,
+    "src": [
+     "1irpilj:13263",
+     "32xfpo:60639"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16779778,3001,#1hib4j9:151:shader=>{ shader.vertexShader='attribute vec4 fi,#1uv0sx:194:'#include <begin_vertex>\\nfinish12=finish;q12=posi,#1pbgwzs:83:'float roughnessFactor=finish12.x;') .replace(',#lnkgk4:76:'float metalnessFactor=finish12.y;') .replace(',[\n    '#include <color_fragment>',\n    'float mm12=max(length(dFdx(q12)),length(dFdy(q12)));',\n    'float detail12=1.-smoothstep(.022,.09,mm12);',\n    'float n12=fract(sin(dot(floor(q12*125.),vec3(12.31,45.52,31.74)))*4375.);',\n    'n12=mix(n12,.5,smoothstep(.002,.008,mm12)); float t12=finish12.w, p12=q12.y*2.+q12.z+q12.x*.12,tex12=(n12-.5)*.051; float wood193=1.-smoothstep(.009,.034,fwidth(p12)); float metal193=1.-smoothstep(.0003,.001,fwidth(q12.y));',#19qgwio:86: 'if(t12==1.)tex12+=.044*wood193*sin(p12*86.+s,\n    'if(t12==2.)tex12+=.039*metal193*sin(q12.y*3100.);',#1lvfdxo:125: // 돌 물결은 눕힌 면에만: 선 벽에서는 0.7 m 간격 가로 줄무늬로 보여 옆,dFdy(q12));tex12+=.038*step(.5,abs(up12.y)/max(length(up12),1e-9))*cos(p12*4.3+sin(q12.x+.3)*1.5);}',\n    'if(t12==4.)tex12+=(n12-.5)*.094;',#16vw2ej:172: 'diffuseColor.rgb*=1.+tex12*detail12;'].join(,#36xqis:70: 카메라를 돌리면 해 쪽 반대에서 본 방향에서만 면 전체가 밝아짐 // (11층 같은,#1dgemky:174: 해를 끄면 1.02배). 재질값은 그대로 두고 렌더 계산만 바꿈: // 금속의 해 ,T.ShaderChunk.lights_physical_pars_fragment.replace(GGX12,\n    'float mt12=step(.5,finish12.y);\\n'+GGX12.replace('material.roughness )','mix( material.roughness, .08, mt12 ) )*mix( 1., .35,#1aicv8a:157: mt12 )')+ '\\nreflectedLight.directDiffuse += ,#4hthxf:118:'#include <aomap_fragment>\\nreflectedLight.indirec"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "14r3bfa:11809",
+     "t5mzlj:9219"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,805306371,4608,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "dg3w3b:11790",
+     "11t8unc:9200"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,805306371,512,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "j82aj6:11797",
+     "13ohu1c:9244"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1476395027,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "qh0zlx:13876",
+     "s5egpn:37804"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,805314563,4610,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "48ywoy:13857",
+     "4fi51o:37785"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,805314563,514,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "10bbewt:11840",
+     "108l34y:9250"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1879048211,4610,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "rvq40:11821",
+     "cav1jx:9231"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1879048211,514,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "k0czlc:13250",
+     "1ga2drd:71968"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16777730,3001,showroom1991-fit-v4false"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "dhdq50:11748",
+     "1whmlbo:9173"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "o5q4m4:13171",
+     "125mjr3:59859"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16779778,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "aur84z:11779",
+     "1jjk4je:9189"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741843,514,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 4,
+    "src": [
+     "aur84z:11779",
+     "3m46xm:9355"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1207959571,514,3001,B13_GoldShield_1991"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "l6r76h:11767",
+     "1x25fl7:9192"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16781826,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "frpem9:13347",
+     "pe1oyo:64579"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185555,16779778,3001,roof13-pbr-1|S34-court"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "euy8zq:13836",
+     "g9spl9:37779"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,8195,16779778,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "aur84z:11779",
+     "222qcx:9226"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1207959571,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "1m6rlld:13301",
+     "1lys45g:66565"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16779778,3001,terrace12-pbr"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "7qjjxp:13299",
+     "1vecp6a:65436"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16779778,3001,8F-haneul-stone-198"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "1rqsils:13279",
+     "ef2w8:59649"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443719,16779778,3001,8F-terrace-pbr-198"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "fdeyjg:13256",
+     "ef2w8:59649"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443715,16779778,3001,8F-terrace-pbr-198"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1ecay7f:11802",
+     "sgc5c5:9204"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1073741847,16777730,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1ybnmzf:11816",
+     "sho5fo:9226"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342177299,4610,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "j82aj6:11797",
+     "1os87ej:9207"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,1342177299,514,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1c7jp19:13926",
+     "hknsy6:37797"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16779778,3001,S38.scatter1"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "5pminl:13591",
+     "1bx3rmx:37731"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443651,16779264,3001,#11oxf0f:131:sh=>{ sh.uniforms.uDusk=dark; sh.fragmentShade,\n    'outgoingLight+=diffuseColor.rgb*vec3(1.,.77,.49)*(.092+.42*uDusk);\\n#include <output_fragment>')\n}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "17pyt6l:11713",
+     "10riqls:9123"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,4096,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1gvrzeg:11694",
+     "hd0oqv:9104"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1dktefk:11946",
+     "yc28iz:10272"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16779266,3001,goods40A-form-v1"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "5pn95d:13595",
+     "1qfpw0w:37182"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443651,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "5pn95d:13595",
+     "1qfpw0w:37182"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443651,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "15jhtj7:11589",
+     "104i082:5235"
+    ],
+    "key": "5,6,ROWS,284.0,HIGH,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1grssea:11574",
+     "129n21v:5220"
+    ],
+    "key": "5,6,ROWS,284.0,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 2,
+    "src": [
+     "f37i6e:11588",
+     "8zuy73:5234"
+    ],
+    "key": "5,6,ROWS,284.0,FAR,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1odbzn3:13544",
+     "1fapy6j:13442"
+    ],
+    "key": "7,8,PACK,1,NEAR,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "m9nexy:13532",
+     "t7rv5l:13477"
+    ],
+    "key": "9,8,PACK,1,NEAR,1,TWO,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1dxw0wb:13618",
+     "1qfpw0w:37182"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443655,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 2,
+    "src": [
+     "1nitarz:13608",
+     "x7ebjl:37161"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,8207,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "ztwlz4:11717",
+     "hd0oqv:9104"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "uhfhkp:11712",
+     "1twix5l:9137"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1zr4kc:1852",
+     "1d3wjkt:1535"
+    ],
+    "key": "10,11,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1aji2n0:4502",
+     "1o7a766:4205"
+    ],
+    "key": "12,13,STREET26,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}|S34-road"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1a144ga:4354",
+     "1707enc:4186"
+    ],
+    "key": "14,13,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}|S34-road"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "bzfkpj:11725",
+     "lqbifq:9135"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1073741843,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "bzfkpj:11725",
+     "1k216pi:9301"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1207959571,2,3001,B13_GoldShield_1991"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "gnw6c7:2549",
+     "14cmfa5:1528"
+    ],
+    "key": "15,16,highp,3000,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshDepthMaterial",
+    "used": 1,
+    "src": [
+     "12tghv8:9204",
+     "1pdpoyn:6876"
+    ],
+    "key": "depth,highp,3000,,,,true,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,3201,1073741843,16790016,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshDepthMaterial",
+    "used": 2,
+    "src": [
+     "yl8owc:9258",
+     "m1enke:6918"
+    ],
+    "key": "depth,highp,3000,,,,true,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,3201,1207959583,16787968,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "wac0ag:1993",
+     "o6dva0:13398"
+    ],
+    "key": "19,20,highp,3000,,,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16777728,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 2,
+    "src": [
+     "f37i6e:11588",
+     "ptwq2c:5232"
+    ],
+    "key": "5,6,ROWS,284.0,FAR,1,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1odbzn3:13544",
+     "zvmg2o:13440"
+    ],
+    "key": "7,8,PACK,1,NEAR,1,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1dxw0wb:13618",
+     "18yb1yt:37180"
+    ],
+    "key": "lambert,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443655,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 2,
+    "src": [
+     "1nitarz:13608",
+     "1refm9y:37159"
+    ],
+    "key": "lambert,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,8207,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "5pminl:13591",
+     "1fti390:37729"
+    ],
+    "key": "phong,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443651,16779264,3001,#11oxf0f:131:sh=>{ sh.uniforms.uDusk=dark; sh.fragmentShade,\n    'outgoingLight+=diffuseColor.rgb*vec3(1.,.77,.49)*(.092+.42*uDusk);\\n#include <output_fragment>')\n}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "5pn95d:13595",
+     "18yb1yt:37180"
+    ],
+    "key": "lambert,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443651,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "5pn95d:13595",
+     "18yb1yt:37180"
+    ],
+    "key": "lambert,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268443651,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1dktefk:11946",
+     "1osjgzk:10270"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16779266,3001,goods40A-form-v1"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 11,
+    "src": [
+     "1ywqfw4:2332",
+     "17sryqa:3106"
+    ],
+    "key": "21,22,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "uhfhkp:11712",
+     "e0d9im:9135"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1aji2n0:4502",
+     "17ekhjt:4203"
+    ],
+    "key": "12,13,STREET26,1,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}|S34-road"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1a144ga:4354",
+     "1n216r7:4184"
+    ],
+    "key": "14,13,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}|S34-road"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "m9nexy:13532",
+     "rnfrf2:13475"
+    ],
+    "key": "9,8,PACK,1,NEAR,1,TWO,1,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1zr4kc:1852",
+     "h7rn5e:1533"
+    ],
+    "key": "10,11,highp,3001,,,,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "ztwlz4:11717",
+     "lcmzto:9102"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,7,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "bzfkpj:11725",
+     "1cc0y23:9133"
+    ],
+    "key": "basic,highp,3001,,,0,true,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1073741843,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "17pyt6l:11713",
+     "1hiunlx:9121"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,4096,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1gvrzeg:11694",
+     "lcmzto:9102"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "bzfkpj:11725",
+     "1inb1xn:9299"
+    ],
+    "key": "basic,highp,3001,,,0,true,,,0,,1,0,0,0,1,0,0,0,0,0,2,0,0,0,0,1207959571,2,3001,B13_GoldShield_1991"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "1cfgvy0:11733",
+     "6jcd9b:9156"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,268435459,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "hlmeu2:11605",
+     "1ps1vwg:5249"
+    ],
+    "key": "5,6,ROWS,400.0,FAR,1,NOTOTE,1,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1l8zjue:11568",
+     "1ol8dgp:5250"
+    ],
+    "key": "23,6,ROWS,400.0,HIGH,1,NOTOTE,1,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1r5dfab:11553",
+     "9yprgc:5235"
+    ],
+    "key": "23,6,ROWS,400.0,NOTOTE,1,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1cv8n1b:11567",
+     "1ps1vwg:5249"
+    ],
+    "key": "23,6,ROWS,400.0,FAR,1,NOTOTE,1,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "qu9iy5:13545",
+     "zvmg2o:13440"
+    ],
+    "key": "24,8,PACK,1,NEAR,1,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1h70mvq:13533",
+     "rnfrf2:13475"
+    ],
+    "key": "25,8,PACK,1,NEAR,1,TWO,1,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 4,
+    "src": [
+     "1gvrzeg:11694",
+     "1dn1ast:9117"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "r0b4d5:11715",
+     "1x9m1vk:9138"
+    ],
+    "key": "basic,highp,3001,,,0,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1sm7m9s:4556",
+     "10530he:4259"
+    ],
+    "key": "12,13,STREET26,1,highp,3000,,,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16779776,3001,onBeforeCompile(){}|S34-road"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1pcoe9s:1906",
+     "69d7lt:1589"
+    ],
+    "key": "10,11,highp,3000,,,,false,,,0,,1,1,0,0,1,0,1,0,0,0,2,0,0,0,0,3,512,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "175ysbk:13191",
+     "4s8ash:9902"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16779266,3001,onBeforeCompile(){}|section18-wallZ22"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "r0b4d5:11715",
+     "10jux63:9140"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "11cjlbl:13976",
+     "903j4s:38294"
+    ],
+    "key": "phong,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,1,0,0,1073750547,16777216,3001,onBeforeCompile(){}|section18-outer"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "5jvq54:13956",
+     "1vy4d88:37810"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,1,0,0,1073750035,16777216,3001,onBeforeCompile(){}|section18-outer"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1lab56p:14054",
+     "2sz779:38582"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,1,0,0,268443651,16777216,3001,onBeforeCompile(){}|S34-shell3|section18-outer"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "qb20nl:13903",
+     "1geh9s7:37669"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,16777216,3001,onBeforeCompile(){}|S34-shell0"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "qcc6sx:13960",
+     "1vbzf8y:38367"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,1,0,0,268443651,16779264,3001,#11oxf0f:131:sh=>{ sh.uniforms.uDusk=dark; sh.fragmentShade,\n    'outgoingLight+=diffuseColor.rgb*vec3(1.,.77,#1aaptf0:70:.49)*(.092+.42*uDusk);\\n#include <output_fragment>"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "16h58n7:13796",
+     "16bmo2c:37730"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16779264,3001,#11oxf0f:131:sh=>{ sh.uniforms.uDusk=dark; sh.fragmentShade,\n    'outgoingLight+=diffuseColor.rgb*vec3(1.,.77,.49)*.092*(1.-uDusk);\\n#include <output_fragment>')\n}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "ayazoj:13816",
+     "gjr668:37198"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750547,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "179mrpz:13980",
+     "yvnmqh:37834"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,1,0,0,1073750547,16777216,3001,onBeforeCompile(){}|section18-outer"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "i0uiaq:13782",
+     "1rx0nvl:37164"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,8195,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1jgqlud:13831",
+     "1nfvg9o:37213"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185619,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "19kgku8:13942",
+     "15sxhba:37478"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185619,16777216,3001,onBeforeCompile(){}|S34-shell4"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "11dw2kg:13779",
+     "1fz63td:37161"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1ydi4wx:13761",
+     "o4gx3k:37143"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,8195,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "au9rjz:14053",
+     "l7811u:40618"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185491,16777218,3001,onBeforeCompile(){}|S34-shell2|section18-well22/2/1/26"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "9ocs4q:14162",
+     "1yup3y1:38510"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,1476403231,16779266,3001,growing-shoot|S34-leaf"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "6644nj:14211",
+     "1yup3y1:38510"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,1476403231,16779266,3001,flower-heads|S34-leaf"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 3,
+    "src": [
+     "155g5et:13810",
+     "1lieiim:37192"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,1342185491,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "3nvo6e:13775",
+     "zbv3wu:37621"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1aji2n0:4502",
+     "1o7a766:4205"
+    ],
+    "key": "12,13,STREET26,1,highp,3000,,,,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}|S34-road"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "11dw2kg:13779",
+     "1fz63td:37161"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1j4926x:13872",
+     "a6dmbk:37182"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,16779266,3001,S38.scatter1"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "ylcku8:13800",
+     "19wnurn:37182"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,268443779,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1h8d9zj:13834",
+     "1hh6a5k:37238"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,1207967891,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1zr4kc:1852",
+     "1d3wjkt:1535"
+    ],
+    "key": "10,11,highp,3000,,,,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "z6b17j:13794",
+     "wqrg2u:37625"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,4098,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 1,
+    "src": [
+     "3nvo6e:13775",
+     "10twsdb:37606"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,268443651,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "e1p5tr:11762",
+     "ve0so0:9172"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,1342177299,4098,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "6k9lfa:11743",
+     "kxr9sn:9153"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,1342177299,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "wwzrys:11918",
+     "ztpyc6:9830"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,3,4096,3001,inside26m|court|eave"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "38yz5l:11899",
+     "gcygf3:9811"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,3,0,3001,inside26m|court|eave"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1s8reuc:13792",
+     "vgybri:37159"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,1073750035,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "17pyt6l:11713",
+     "10riqls:9123"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,3,4096,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1gvrzeg:11694",
+     "hd0oqv:9104"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1d28c1f:11889",
+     "1ndxlsd:9771"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,1,0,0,0,1,0,1,0,0,0,2,0,1,0,0,1073741843,0,3001,onBeforeCompile(){}|section18-outer"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 2,
+    "src": [
+     "1jvuxww:13577",
+     "2fvbxi:40951"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,8195,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "57pryy:13612",
+     "139q9uk:41023"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,8195,16779266,3001,fill26skin"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "18cu14d:12894",
+     "1lerilo:62920"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,8259,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "m9psd6:14480",
+     "1x61evb:64652"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,268443715,16779266,3001,#1hib4j9:151:shader=>{ shader.vertexShader='attribute vec4 fi,#1uv0sx:194:'#include <begin_vertex>\\nfinish12=finish;q12=posi,#1pbgwzs:83:'float roughnessFactor=finish12.x;') .replace(',#lnkgk4:76:'float metalnessFactor=finish12.y;') .replace(',[\n    '#include <color_fragment>',\n    'float mm12=max(length(dFdx(q12)),length(dFdy(q12)));',\n    'float detail12=1.-smoothstep(.022,.09,mm12);',\n    'float n12=fract(sin(dot(floor(q12*125.),vec3(12.31,45.52,31.74)))*4375.);',\n    'n12=mix(n12,.5,smoothstep(.002,.008,mm12)); float t12=finish12.w, p12=q12.y*2.+q12.z+q12.x*.12,tex12=(n12-.5)*.051; float wood193=1.-smoothstep(.009,.034,fwidth(p12)); float metal193=1.-smoothstep(.0003,.001,fwidth(q12.y));',#19qgwio:86: 'if(t12==1.)tex12+=.044*wood193*sin(p12*86.+s,\n    'if(t12==2.)tex12+=.039*metal193*sin(q12.y*3100.);',#1lvfdxo:125: // 돌 물결은 눕힌 면에만: 선 벽에서는 0.7 m 간격 가로 줄무늬로 보여 옆,dFdy(q12));tex12+=.038*step(.5,abs(up12.y)/max(length(up12),1e-9))*cos(p12*4.3+sin(q12.x+.3)*1.5);}',\n    'if(t12==4.)tex12+=(n12-.5)*.094;',#16vw2ej:172: 'diffuseColor.rgb*=1.+tex12*detail12;'].join(,#36xqis:70: 카메라를 돌리면 해 쪽 반대에서 본 방향에서만 면 전체가 밝아짐 // (11층 같은,#1dgemky:174: 해를 끄면 1.02배). 재질값은 그대로 두고 렌더 계산만 바꿈: // 금속의 해 ,T.ShaderChunk.lights_physical_pars_fragment.replace(GGX12,\n    'float mt12=step(.5,finish12.y);\\n'+GGX12.replace('material.roughness )','mix( material.roughness, .08, mt12 ) )*mix( 1., .35,#1aicv8a:157: mt12 )')+ '\\nreflectedLight.directDiffuse += ,#1pj1gtt:136:'#include <aomap_fragment>\\nreflectedLight.indirec"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "592hq7:13209",
+     "ovnww0:9920"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16779266,3001,onBeforeCompile(){}|section18-packed"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 2,
+    "src": [
+     "14cyhrd:13604",
+     "1d36ais:41315"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,8207,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "poqh8d:1587",
+     "ni3rko:2241"
+    ],
+    "key": "26,27,highp,3000,,,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "1g4ruso:12925",
+     "p5j0r7:63484"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,1073750099,16779266,3001,#nc1oy4:89:shader=>{ shader.fragmentShader=shader.fragmentS,#l6cz31:95:`#include <map_fragment> vec2 q12 = vUv * 96.0; ,vec2(18.93,41.5)))*13838.57);\n  float phase193=dot(q12,vec2(9.4,#3ze8w6:101:-11.3))+sin(q12.x*4.3+q12.y)*2.1; float v12 = abs(,length(dFdy(q12))); g12=mix(g12,.5,smoothstep(.003,.013,px193)); float vein193=mix(smoothstep(.95,1.,v12),.139,smoothstep(.23,1.55,#1qhy2ob:245:fwidth(phase193))); diffuseColor.rgb *= .976 + .04,#13iocmn:67: '#include <roughnessmap_fragment>\\n float rFloor1,#1dnui6v:64:vUv).g; if(rFloor199<.99)roughnessFactor=rFloor199"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1ufuq8p:1585",
+     "zy20c1:2224"
+    ],
+    "key": "26,27,highp,3000,,,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,3,4096,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "vjkbje:1566",
+     "1l874ms:2205"
+    ],
+    "key": "26,27,highp,3000,,,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "8khilv:1437",
+     "uxoyw1:1197"
+    ],
+    "key": "17,28,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "1chakeb:12909",
+     "1aj58r7:63050"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,1275076675,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 5,
+    "src": [
+     "171f7x5:11725",
+     "1l9duv6:9243"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,1073741843,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 5,
+    "src": [
+     "3quef3:11713",
+     "4rp198:9231"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,3,16781314,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "171f7x5:11725",
+     "odz8k6:9265"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,1207959571,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1hte6xe:13574",
+     "j33ewm:40948"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,268443651,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 5,
+    "src": [
+     "1nitarz:13608",
+     "1yhsf7r:40855"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,8207,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "106bepf:1466",
+     "kc2tsz:1153"
+    ],
+    "key": "29,30,highp,3000,,,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "10l1x0z:2049",
+     "8phdp0:7392"
+    ],
+    "key": "31,32,highp,3000,,,,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1073741847,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1czpgtj:2026",
+     "8phdp0:7392"
+    ],
+    "key": "31,32,highp,3000,,,,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1073741843,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "bypqag:1570",
+     "12an94c:2364"
+    ],
+    "key": "33,34,highp,3000,,,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "8d2hea:11946",
+     "1f6pb3s:10365"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,268435459,16779266,3001,goods40A-form-v1"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "8gch6i:11733",
+     "11akxc1:9251"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,268435459,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1mr2h9v:1738",
+     "1m6n43z:5379"
+    ],
+    "key": "35,36,highp,3000,,,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "9odc9f:11813",
+     "1k3g0pg:9265"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1207959575,16777218,3001,2F-marks-6"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "1tf5fel:13219",
+     "1f3slwq:9952"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1476395027,16777218,3001,onBeforeCompile(){}|section18-packed"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "byznqa:13240",
+     "2vf685:9973"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1476395027,16779266,3001,onBeforeCompile(){}|section18-packed"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "1q7xyy7:15102",
+     "ckew9f:41691"
+    ],
+    "key": "lambert,highp,3000,,,0,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1476403219,16779266,3001,onBeforeCompile(){}|section18-packed"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 1,
+    "src": [
+     "m9psd6:14480",
+     "ybnqks:64480"
+    ],
+    "key": "physical,STANDARD,,highp,3000,306,128,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,268443715,16779266,3001,#1hib4j9:151:shader=>{ shader.vertexShader='attribute vec4 fi,#1uv0sx:194:'#include <begin_vertex>\\nfinish12=finish;q12=posi,#1pbgwzs:83:'float roughnessFactor=finish12.x;') .replace(',#lnkgk4:76:'float metalnessFactor=finish12.y;') .replace(',[\n    '#include <color_fragment>',\n    'float mm12=max(length(dFdx(q12)),length(dFdy(q12)));',\n    'float detail12=1.-smoothstep(.022,.09,mm12);',\n    'float n12=fract(sin(dot(floor(q12*125.),vec3(12.31,45.52,31.74)))*4375.);',\n    'n12=mix(n12,.5,smoothstep(.002,.008,mm12)); float t12=finish12.w, p12=q12.y*2.+q12.z+q12.x*.12,tex12=(n12-.5)*.051; float wood193=1.-smoothstep(.009,.034,fwidth(p12)); float metal193=1.-smoothstep(.0003,.001,fwidth(q12.y));',#19qgwio:86: 'if(t12==1.)tex12+=.044*wood193*sin(p12*86.+s,\n    'if(t12==2.)tex12+=.039*metal193*sin(q12.y*3100.);',#1lvfdxo:125: // 돌 물결은 눕힌 면에만: 선 벽에서는 0.7 m 간격 가로 줄무늬로 보여 옆,dFdy(q12));tex12+=.038*step(.5,abs(up12.y)/max(length(up12),1e-9))*cos(p12*4.3+sin(q12.x+.3)*1.5);}',\n    'if(t12==4.)tex12+=(n12-.5)*.094;',#16vw2ej:172: 'diffuseColor.rgb*=1.+tex12*detail12;'].join(,#36xqis:70: 카메라를 돌리면 해 쪽 반대에서 본 방향에서만 면 전체가 밝아짐 // (11층 같은,#1dgemky:174: 해를 끄면 1.02배). 재질값은 그대로 두고 렌더 계산만 바꿈: // 금속의 해 ,T.ShaderChunk.lights_physical_pars_fragment.replace(GGX12,\n    'float mt12=step(.5,finish12.y);\\n'+GGX12.replace('material.roughness )','mix( material.roughness, .08, mt12 ) )*mix( 1., .35,#1aicv8a:157: mt12 )')+ '\\nreflectedLight.directDiffuse += ,#wfabg2:135:'#include <aomap_fragment>\\nreflectedLight.indirec"
+   },
+   {
+    "n": "MeshPhongMaterial",
+    "used": 2,
+    "src": [
+     "l1kn1v:13643",
+     "1pz49mi:41429"
+    ],
+    "key": "phong,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,268443663,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1di1vaw:1546",
+     "fc4ptk:13951"
+    ],
+    "key": "37,38,highp,3000,,,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "r0b4d5:11715",
+     "10jux63:9140"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,3,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1gvrzeg:11694",
+     "1x3uq6w:9119"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,3,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "1sm0ouz:11764",
+     "1k8d0fv:9189"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1342177299,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 2,
+    "src": [
+     "1cfgvy0:11733",
+     "1mjzc96:9158"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "bzfkpj:11725",
+     "pc8rjd:9150"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1073741843,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1pdkoge:1813",
+     "ps6bfi:1172"
+    ],
+    "key": "39,40,highp,3000,,,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,268435459,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "ztwlz4:11717",
+     "hd0oqv:9104"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "e1p5tr:11762",
+     "ve0so0:9172"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1342177299,4098,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "6k9lfa:11743",
+     "kxr9sn:9153"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1342177299,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 3,
+    "src": [
+     "81z7z2:11731",
+     "86w4qi:9234"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,268435459,4098,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 3,
+    "src": [
+     "1pjf4sb:11712",
+     "1t87ilh:9215"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,268435459,2,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "cwnkmy:11694",
+     "172y2ck:9197"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,1,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1idmold:13231",
+     "lutebt:9927"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,805306371,4096,3001,onBeforeCompile(){}|section18-packed"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "1ymt8ma:13212",
+     "uasou2:9908"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,805306371,0,3001,onBeforeCompile(){}|section18-packed"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "trurbg:15093",
+     "fee42f:41645"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,805314563,4098,3001,onBeforeCompile(){}|section18-packed"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "o1wtrj:15074",
+     "1bech8m:41626"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,805314563,2,3001,onBeforeCompile(){}|section18-packed"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "ynfjag:13262",
+     "108rovo:9958"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1879048211,4098,3001,onBeforeCompile(){}|section18-packed"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "10rqz17:13243",
+     "ek5967:9939"
+    ],
+    "key": "basic,highp,3000,,,0,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1879048211,2,3001,onBeforeCompile(){}|section18-packed"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1czpgtj:2026",
+     "y9569f:7377"
+    ],
+    "key": "31,32,highp,3000,,,,true,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,1073741843,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "17ub0mm:1584",
+     "181rxnp:2363"
+    ],
+    "key": "33,34,CLEAR,1,highp,3000,,,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,3,4096,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1r3bvrt:1565",
+     "ilkeu6:2344"
+    ],
+    "key": "33,34,CLEAR,1,highp,3000,,,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1q970iz:1525",
+     "m0wln8:13915"
+    ],
+    "key": "37,38,highp,3000,,,,false,,,0,,2,0,3,0,1,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "hlmeu2:11605",
+     "yex2zv:5251"
+    ],
+    "key": "5,6,ROWS,400.0,FAR,1,NOTOTE,1,highp,3000,,,,false,,,0,,2,0,0,0,2,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "40gws1:11606",
+     "ruws5w:5252"
+    ],
+    "key": "5,6,ROWS,400.0,HIGH,1,NOTOTE,1,highp,3000,,,,false,,,0,,2,0,0,0,2,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "lq7pzm:2587",
+     "v30gyz:2030"
+    ],
+    "key": "41,42,highp,3000,,,,false,,,0,,2,0,0,0,2,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 1,
+    "src": [
+     "o6pbdi:11757",
+     "1nzl10o:9182"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,0,0,2,0,0,0,0,0,2,0,0,0,0,805306371,16779266,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 10,
+    "src": [
+     "uhfhkp:11712",
+     "1twix5l:9137"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,2,0,0,0,2,0,0,0,0,0,2,0,0,0,0,268435459,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "RawShaderMaterial",
+    "used": 1,
+    "src": [
+     "7fjsbe:12331",
+     "1cpaonq:12613"
+    ],
+    "key": "43,44,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 2,
+    "src": [
+     "130qoic:12875",
+     "ho8twy:59648"
+    ],
+    "key": "physical,STANDARD,,highp,3000,,,,false,,,0,,2,0,0,0,2,0,0,0,0,0,2,0,0,0,0,8207,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 34,
+    "src": [
+     "4ib02g:12823",
+     "6knox:59630"
+    ],
+    "key": "physical,STANDARD,,highp,3000,,,,false,,,0,,2,0,0,0,2,0,0,0,0,0,2,0,0,0,0,8195,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "gsbo2g:13607",
+     "t7rv5l:13477"
+    ],
+    "key": "45,8,PACK,1,NEAR,1,TWO,1,highp,3000,,,,false,,,0,,2,0,0,0,2,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "yuwtf2:2585",
+     "188j6wi:2013"
+    ],
+    "key": "41,42,highp,3000,,,,false,,,0,,2,0,0,0,2,0,0,0,0,0,2,0,0,0,0,3,4096,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "13g5o1r:2566",
+     "m4gx3j:1994"
+    ],
+    "key": "41,42,highp,3000,,,,false,,,0,,2,0,0,0,2,0,0,0,0,0,2,0,0,0,0,3,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshBasicMaterial",
+    "used": 4,
+    "src": [
+     "1gvrzeg:11694",
+     "1x3uq6w:9119"
+    ],
+    "key": "basic,highp,3000,,,0,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1l8zjue:11568",
+     "ruws5w:5252"
+    ],
+    "key": "23,6,ROWS,400.0,HIGH,1,NOTOTE,1,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1r5dfab:11553",
+     "wy8tlz:5237"
+    ],
+    "key": "23,6,ROWS,400.0,NOTOTE,1,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1cv8n1b:11567",
+     "yex2zv:5251"
+    ],
+    "key": "23,6,ROWS,400.0,FAR,1,NOTOTE,1,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,7,0,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "qu9iy5:13545",
+     "1fapy6j:13442"
+    ],
+    "key": "24,8,PACK,1,NEAR,1,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshLambertMaterial",
+    "used": 1,
+    "src": [
+     "xyg8ii:13597",
+     "1c444k0:36516"
+    ],
+    "key": "lambert,highp,3000,,,0,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,268443655,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "1h70mvq:13533",
+     "t7rv5l:13477"
+    ],
+    "key": "25,8,PACK,1,NEAR,1,TWO,1,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16779264,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "MeshStandardMaterial",
+    "used": 2,
+    "src": [
+     "130qoic:12875",
+     "tefot6:58358"
+    ],
+    "key": "physical,STANDARD,,highp,3000,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,8207,16777218,3001,onBeforeCompile(){}"
+   },
+   {
+    "n": "ShaderMaterial",
+    "used": 1,
+    "src": [
+     "8khilv:1437",
+     "15xbo73:3405"
+    ],
+    "key": "17,46,highp,3001,,,,false,,,0,,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,3,16777216,3001,onBeforeCompile(){}"
+   }
+  ],
+  "err": []
+ }
+}
