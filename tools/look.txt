@@ -1,6 +1,1 @@
-FLOAT_URL=http://127.0.0.1:8977 python3 tools/floor_walk.py 1F 2F 3F 4F 5F , 8F 5F 4F
-FLOAT_URL=http://127.0.0.1:8977 python3 tools/floor_walk.py B1 B2 B3 B4 B5 , B1 6F 7F
-FLOAT_URL=http://127.0.0.1:8977 python3 tools/floor_walk.py 8F 9F 10F 11F 12F , 9F 3F
-FLOAT_URL=http://127.0.0.1:8977 python3 tools/floor_walk.py 13F 14F 15F 16F 17F
-node tools/people_floor.cjs 7F --minutes 10 --seeds 3; node tools/people_floor.cjs 13F --minutes 10 --seeds 2
-node tools/people_floor.cjs 16F --minutes 10 --seeds 3; node tools/people_floor.cjs 14F --minutes 10 --seeds 2
+FLOAT_URL=http://127.0.0.1:8977 python3 tools/float_look.py out '[["14F",[266.7,60.4,-50.6,0.6,0.5,3.5],"14리클"],["14F",[265.75,60.4,-48.17,0.6,0.5,3.5],"14부스"],["9F",[266.23,40.1,-19.91,0.6,0.5,2.6],"9섬"],["9F",[334.12,40.3,-22.62,0.6,0.5,2.6],"9모니터"],["9F",[275.66,39.9,-0.89,0.6,0.5,2.6],"9책상"],["9F",[328.92,39.8,-5.67,0.6,0.5,2.6],"9진열"],["9F",[291.97,40.0,-52.47,0.6,0.5,2.6],"9체험대"],["16F",[310.0,69.5,-55,0.6,0.5,2.6],"16오븐"],["16F",[305.18,68.9,-51.1,0.6,0.5,2.6],"16선반"],["16F",[301.3,69.8,-47.74,0.6,0.5,2.6],"16간판"],["1F",[321.46,1.2,22.35,3.6,0.5,4],"1쇼TAL"],["1F",[275.1,1.2,18.55,3.9,0.5,4],"1쇼QUI"],["1F",[334.49,1.2,0.32,1.6,0.5,3],"1쇼FER"]]'
