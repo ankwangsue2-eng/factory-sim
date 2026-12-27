@@ -1349,7 +1349,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   for(const [name,kind,ring,holes,paint,parquet]of p.finishes){
    const store=kind==='store',bath=kind==='bath',media=kind==='media',gallery=kind==='gal',wood=kind==='oak',base=kind==='base';
    let ceil=base?3.55:media?7.4:3.20;
-   const map=bath?'M05':wood?oak:null,col=bath?white:store?'#9C9A95':wood?'#ECDDC3':media?'#EEEBE5':parquet||'#cfc8bc';
+   const map=bath?'M05':wood?oak:null,col=bath?white:store?'#9C9A95':wood?'#ECDDC3':media?(globalThis.ANS_FIX41!==false&&f===11?'#BBAF9C':'#EEEBE5'):parquet||'#cfc8bc';
    
    const points=r=>r.map(([a,b])=>new T.Vector2(a,b));
    const loops=[ring,...(kind==='gal'&&f===12?[]:holes)].map(points);

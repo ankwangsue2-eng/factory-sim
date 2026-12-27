@@ -2161,6 +2161,31 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   C.retailReady20=C.retailReady20.then(v=>{
    native=C.media20?.[0]?.parent||C.scene.getObjectByName('AN’S • retail 8F');
    metal=native?.children.find(m=>m.name.includes('금속 글자'));
+   if(globalThis.ANS_FIX41!==false&&metal){
+    // retail-fashion.raised는 옆면 하나를 A0 B0 B1 A0 B1 A1로 기록한다.
+    // 획의 앞뒤를 구별하려면 옆면 노멀이 아니라 A0→A1 방향이 필요하다.
+    const g=metal.geometry,p=g.attributes.position,dir=new Int16Array(2*p.count)
+    for(let i=0;i+5<p.count;i+=6){
+     const dx=p.getX(i+5)-p.getX(i),dz=p.getZ(i+5)-p.getZ(i),L=Math.hypot(dx,dz)
+     if(L<1e-6)continue
+     for(let j=i;j<i+6;j++){
+      dir[2*j]=Math.round(dx*32767/L);dir[2*j+1]=Math.round(dz*32767/L)
+     }
+    }
+    g.setAttribute('face41',new T.BufferAttribute(dir,2,true))
+    const m=metal.material,compile=m.onBeforeCompile,key=m.customProgramCacheKey()
+    m.customProgramCacheKey=()=>key+'|front41'
+    m.onBeforeCompile=function(sh,r){
+     compile.call(this,sh,r)
+     sh.vertexShader='attribute vec2 face41;\n'+sh.vertexShader.replace('#include <project_vertex>',`
+      #include <project_vertex>
+      vec3 front41=mat3(modelViewMatrix)*vec3(face41.x,0.,face41.y);
+      vec3 eye41=isOrthographic?vec3(0.,0.,1.):-mvPosition.xyz;
+      if(dot(front41,eye41)<0.)gl_Position=vec4(2.,2.,2.,1.);
+     `)
+    }
+    m.needsUpdate=true
+   }
    log.posterLift=[];
    for(const m of C.media20||[]){
     if(m.name!=='R20 · 표식')continue;

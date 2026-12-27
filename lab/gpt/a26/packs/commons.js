@@ -7791,8 +7791,13 @@ function section12(C,level){
   }
   return out
  }
+ const north41=globalThis.ANS_FIX41!==false&&(f===11||f===16)
+  ?cores.filter(([k,,,ring])=>['ev','stair','vest','shaft'].includes(k)&&ring.some(p=>p[1]>65))
+   .map(([,,,ring])=>bounds(ring)):[]
+ const coreWall41=(x,y)=>north41.some(([l,b,r,t])=>x>=l-.18&&x<=r+.18&&y>=b-.18&&y<=t+.18)
  function markWall18(x,y,a,outer=false,len=0){
   const group=C.groups.slice,start=group.children.length,tag={x,y,a,outer}
+  if(coreWall41(x,y))tag.north41=true
   if(!outer){
    // Two sides may have rooms. Pick the smaller as in the parking model.
    const samples=[at(x,y,a,0,.21),at(x,y,a,0,-.21)]
@@ -7866,6 +7871,21 @@ function section12(C,level){
  for(let i=-10;i<67;i++){let l=i*1.2;g.moveTo(l,-12);g.lineTo(l,79);g.moveTo(4,l);g.lineTo(76,l)}g.stroke()
  // R19.9 • each inlay shares the plan polygon and uses its own joint module.
  let rough199
+ const hall41=globalThis.ANS_FIX41!==false&&f>=2&&f<=4
+ if(hall41){
+  // 1층과 같은 바닥 마감 분리. 매장, 계단, 코어 위치는 도면에서 뺀다.
+  const rc=document.createElement('canvas');rc.width=rc.height=384
+  const a=rc.getContext('2d')
+  a.fillStyle='#fff';a.fillRect(0,0,384,384);a.setTransform(4,0,0,4,32,56);a.fillStyle='#000'
+  const keep=rings=>{
+   a.beginPath()
+   for(const ring of rings){a.moveTo(...ring[0]);for(const q of ring)a.lineTo(...q);a.closePath()}
+   a.fill('evenodd')
+  }
+  for(const [type,,rings] of zones)if(!['hall','corr','corridor'].includes(type))keep(rings)
+  for(const [type,,,ring] of cores)if(type!=='hall')keep([ring])
+  rough199=new T.CanvasTexture(rc);rough199.flipY=false
+ }
  if(first){
   const palette={
    B1:['#E8E3DA',1.2,1.2,.25],B3:['#E8DCC8',1.2,1.2,.25],B4:['#EFE9DE',1.2,1.2,.25],
@@ -8105,12 +8125,25 @@ function section12(C,level){
   floorMat.roughness=.64;floorMat.envMapIntensity=.43
   floorMat.polygonOffset=true;floorMat.polygonOffsetUnits=1;floorMat.polygonOffsetFactor=0
  }
+ if(hall41){
+  floorMat.customProgramCacheKey=()=>'ANS41-hall'
+  floorMat.addEventListener('dispose',()=>rough199.dispose())
+ }
  floorMat.onBeforeCompile=shader=>{
   shader.fragmentShader=shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
   vec2 q12 = vUv * 96.0;
   float g12 = fract(sin(dot(floor(q12 * 82.0),vec2(18.93,41.5)))*13838.57);
   float phase193=dot(q12,vec2(9.4,-11.3))+sin(q12.x*4.3+q12.y)*2.1; float v12 = abs(sin(phase193));
   float px193=max(length(dFdx(q12)),length(dFdy(q12))); g12=mix(g12,.5,smoothstep(.003,.013,px193)); float vein193=mix(smoothstep(.95,1.,v12),.139,smoothstep(.23,1.55,fwidth(phase193))); diffuseColor.rgb *= .976 + .046*g12 - .036*vein193;`)
+  if(hall41){
+   shader.uniforms.hall41={value:rough199}
+   shader.fragmentShader='uniform sampler2D hall41;\n'+shader.fragmentShader.replace('#include <roughnessmap_fragment>',`
+    #include <roughnessmap_fragment>
+    float mask41=texture2D(hall41,vUv).r;
+    diffuseColor.rgb*=mix(vec3(1.),vec3(.80,.79,.77),mask41);
+    roughnessFactor=mix(roughnessFactor,.64,mask41);
+   `)
+  }
   if(first){
    shader.uniforms.r199={value:rough199}
    shader.fragmentShader="uniform sampler2D r199;\n"+shader.fragmentShader.replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n float rFloor199=texture2D(r199,vUv).g; if(rFloor199<.99)roughnessFactor=rFloor199*.8;')
@@ -9708,8 +9741,9 @@ function section12(C,level){
   const piles26=(f>=10&&f<=14||f===16||f===17)?new Map():null
   const mid26=piles26?(Math.min(...data.plate.flat().map(q=>q[1]))+78)/2:0
   function collect26(v,p,cap){
-   const side=p[0][0][1]>mid26?1:0,k=side+2*cap
-   if(!piles26.has(k))piles26.set(k,{parts:[],tag:{outer:true,x:p[0][0][0],y:p[0][0][1],a:0}})
+   const near41=north41.length&&p[0].some(([x,y])=>coreWall41(x,y))
+   const side=p[0][0][1]>mid26?1:0,k=side+2*cap+(near41?6:0)
+   if(!piles26.has(k))piles26.set(k,{parts:[],tag:{outer:true,x:p[0][0][0],y:p[0][0][1],a:0,north41:!!near41}})
    const g=v.index?v.toNonIndexed():v
    const bin=piles26.get(k)
    bin.parts.push(g.attributes)
@@ -9831,8 +9865,8 @@ function section12(C,level){
     let i=0;for(const q of a){data26.set(q.array,i);i+=q.array.length}
     g.setAttribute(field,new T.BufferAttribute(data26,a[0].itemSize))
    }
-   const mesh=C.add(new T.Mesh(g,k<2?fill26:C.mtl(k<4?cap:'#CBBDA4')),true)
-   if(k<2)mesh.name='R20 · 바깥벽 채움'
+   const mesh=C.add(new T.Mesh(g,k%6<2?fill26:C.mtl(k%6<4?cap:'#CBBDA4')),true)
+   if(k%6<2)mesh.name='R20 · 바깥벽 채움'
    mesh.userData.wall18=tag
    if(ranges)(C.wallParts26??=[]).push({mesh,ranges})
   }
@@ -10101,7 +10135,15 @@ function section12(C,level){
     const m=C.add(new T.Mesh(g,C.mtl('#CFC2AA')),true);m.name='B24 · 앞 지붕 경사판(층 보기)';m.userData.slope24=true
     // 지붕판 밑면(안쪽 천장 마감)도 같이 — 아래에서 보면 경사 천장
     const g2=g.clone();g2.translate(0,-.02,0)
-    C.add(new T.Mesh(g2,C.mtl('#EFE9DE')),true).userData.slope24=true
+    let lining41=C.mtl('#EFE9DE')
+    if(globalThis.ANS_FIX41!==false&&f<=13){
+     // 한쪽만 보이는 경사판 밑면. 원본 세모의 감김 방향이 달라도 밑을 향하게 한다.
+     const idx=[],n=g2.attributes.normal
+     for(let j=0;j<n.count;j+=3)idx.push(j,...(n.getY(j)>0?[j+2,j+1]:[j+1,j+2]))
+     g2.setIndex(idx);g2.computeVertexNormals()
+     lining41=C.ceil24??=Object.assign(lining41.clone(),{side:T.FrontSide})
+    }
+    C.add(new T.Mesh(g2,lining41),true).userData.slope24=true
     info.slope24={triangles:top.length/3,walls:wallSegs.length}
    }
    // 수납장 벽: 바닥~2.1 m(경사 지붕에 닿는 높이) 칸막이 + 매장 쪽 문짝 줄(0.6 m 간격)·점검문
@@ -14999,6 +15041,7 @@ function sectionWorld12(C,floor){
   // 4관 뒷문 벽(y 15)과 문 안쪽 가림벽: 바닥이 +10.75 m라 2층 기준(+7 m)으로 낮추면 벽은 통째로 사라지고 문만 남았음(12/25)
   if(high&&tag&&x>49.8&&x<60.2&&y>14.9&&y<17&&(tag==='S'||b.min.y>10.6))return 0
   const facing=o.rotation.y+(data.block&&o.scale.x<o.scale.z?Math.PI/2:0)
+  if(tag?.north41)return data.header195?26:27
   if(tag?.still26)return 0
   let side
   const corner26=tag?.outer&&floor<8?cornerSide26(tag.x,tag.y):0
@@ -15127,6 +15170,10 @@ function sectionWorld12(C,floor){
     // Cut the first-floor stair at the same projected height as the
     // foreground walls. Discard fragments instead of flattening the treads.
     ${floor===1?'if(s18On>.5)s18Mask.y=transformed.y+2.2-2.4*min(min(s18Scale.x,s18Scale.y),min(s18Scale.z,s18Scale.w));':''}
+   }else if(fvw>26.5){
+    // 하단과 상단을 함께 낮추되 실제 실내와 천장 보기는 원높이.
+    float z41=transformed.y-s18Base;
+    if(s18On>.5&&z41>1.2)transformed.y=s18Base+1.196+.034*min((z41-1.2)/2.4,1.);
    }else if(fvw>25.5){
     if(s18On>.5)s18Mask.x=2.;
    }else if(fvw>20.5){
@@ -15475,7 +15522,8 @@ function sectionWorld12(C,floor){
     // 층 높이에 걸친 금색 턱(rim, 위아래 14 cm)은 턱째 자른다. 반만 자르면 앞면 한 줄만 남아 허공에 뜬다.
     // 8·9층 묶음이 이 이름(plate24)으로 재질을 찾으므로 이름은 그대로 두고 자르는 높이만 값으로 넘긴다.
     if(shell24.has(o)&&floor===9){patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019,o.name==='vc'?Math.min(...sectionFloors12[8].plate.flat().map(q=>q[1]))-.3:-1e4));m.side=T.DoubleSide}   // 9층: 앞 지붕 밑으로 땅이 비쳐 보이지 않게 안쪽 면도 그림(나갈 때 되돌림)
-    else if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019))
+    else if(shell24.has(o))patch(m,'plate24',sh=>plateShader24(sh,o.name==='rim'?.145:.019,
+     globalThis.ANS_FIX41!==false&&floor>=8&&floor<=13&&o.name==='vc'?run198[floor-8]:-1e4))
     else patch(m,o.name==='Courtyard.lights'?'outerLight':'outer',sh=>facadeShader(sh,o.name==='Courtyard.lights'))
    }
   }
@@ -15721,7 +15769,52 @@ function roofs195(C){
  // B24 지붕 고침(12/20): 7층 위 앞 지붕 임시 경사판은 안 그림 — 층 보기에서도 바깥 진짜 지붕(rim)이 그대로 보임
  // 8층 단면 아래, 남쪽 외벽과 중정 외곽 사이의 짧은 연결부만 막는다.
  // 앞쪽 실제 곡면과 중정 개구는 그대로 두고 바닥판 뒤까지 6 cm 물린다.
- if(selected===8){
+ const finish41=globalThis.ANS_FIX41!==false&&selected<=13
+ if(finish41){
+  // FIX41 ①② 실제 처마가 층 단면과 만나는 선. 양쪽 원호는 서로 반대 방향이다.
+  // 어깨의 원호 안으로 물려, 경사면이 낮은 곳에서 수평 마감이 밖으로 나오지 않게 한다.
+  const H=outlines[selected-8].h-.042, end=run198[selected-8]+.066
+  const cut=(loop,R)=>clipFront(loop.map((p,i)=>{
+   const a=loop[(i+loop.length-1)%loop.length],b=loop[(i+1)%loop.length]
+   const dx=b[0]-a[0],dy=b[1]-a[1], t=Math.min(R,Math.max(0,H-p[2]+R))
+   const d=(.018+R-Math.sqrt(Math.max(0,R*R-t*t)))/Math.hypot(dx,dy)
+   return [p[0]-dy*d,p[1]+dx*d]
+  }),end)
+  const outer=cut(plan.outer,plan.rimR||2.5),inner=cut(plan.inner,1)
+  // 아래층을 가리는 한 장. 남·북 끝을 x=40에서 잘라 잇지 않는다.
+  const contour=[...outer,...inner]
+  const band=tone('#B6A78E')
+  const close=path=>{
+   if(path.length<3)return
+   top(path,H,tone('#D5C8B3'))
+   for(let i=0;i<path.length;i++)side(path[i],path[(i+1)%path.length],H-.19,H,band)
+  }
+  if(selected===8)close(contour)
+  else{
+   // 경사 지붕보다 높은 판이 남지 않도록 해당 층을 지나는 구간만 남긴다.
+   const y0=run198[selected-9]+1.45
+   for(const west of [true,false]){
+    const path=[]
+    for(let i=0;i<contour.length;i++){
+     const a=contour[i],b=contour[(i+1)%contour.length]
+     if(a[1]>=y0&&(a[0]<40)===west)path.push(a)
+     if((a[1]>=y0)!==(b[1]>=y0)){
+      const x=a[0]+(b[0]-a[0])*(y0-a[1])/(b[1]-a[1])
+      if((x<40)===west)path.push([x,y0])
+     }
+    }
+    close(path)
+   }
+  }
+  // 앞쪽 단면에 돌 마구리와 안쪽 줄눈. 중정 양 날개 사이에는 만들지 않는다.
+  for(const [A,B] of [[outer.at(-1),inner[0]],[inner.at(-1),outer[0]]]){
+   const x=Math.min(A[0],B[0])+.10,u=Math.max(A[0],B[0])-.10
+   if(u-x<.5)continue
+   const line=(a,b,r,t,Q,col)=>top([[a,r],[b,r],[b,t],[a,t]],Q,col)
+   line(x,u,end-.26,end-.105,H+.009,stone)
+   line(x,u,end-.278,end-.26,H+.009,band)
+  }
+ }else if(selected===8){
   const sill=[...clipFront(plan.outer,6.16),...clipFront(plan.inner,6.16)]
   const front=5.30,strip=[]
   for(let i=0;i<sill.length;i++){
@@ -15749,7 +15842,7 @@ function roofs195(C){
   }
   // Gallery floors belong to the shared exterior at the walking datum.
  }
- if(selected>8){
+ if(selected>8&&!finish41){
   const trim=terraces195(T,outlines,selected),b=ps.length/3
   for(let v of trim.attributes.position.array)ps.push(v)
   for(let v of trim.attributes.normal.array)ns.push(v)
@@ -16444,7 +16537,10 @@ function environmentCache12(W,C,rig){
      camera.updateMatrixWorld()
      yardFr38.setFromProjectionMatrix(yardVP38.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
      yardEye38.set(0,0,0).unproject(camera)
-     road26.select(Number.isFinite(span)?span:40,yardFr38,yardEye38)
+     // FIX41: 기존 차량 인스턴스와 그림자를 층 카메라로 갱신한다.
+     if(globalThis.ANS_FIX41!==false&&C.floor12>=3)yardFr38.section41=camera
+     try{road26.select(Number.isFinite(span)?span:40,yardFr38,yardEye38)}
+     finally{yardFr38.section41=null}
     }
     previous=inner
     inner.visible=false

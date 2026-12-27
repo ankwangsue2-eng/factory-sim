@@ -1453,6 +1453,7 @@ function cap(op,ip,rim,st){const R1=RR,R2=1.0;const raised=rows=>rows.map(([x,y,
  smoothN(O,bO,NO);smoothN(I,bI,NI);
  const VO=.4,VI=.6;/* 띠를 가로지르는 위치(v): 바깥 가장자리 0~.4, 윗면 .4~.6(거의 한 색 — 모서리 삼각형 모양이 안 드러나게), 안쪽 가장자리 .6~1 */
  const put=(p,n,u,v)=>{rim.p.push(p[0],p[1],p[2]);rim.n.push(n[0],n[1],n[2]);rim.u.push(u,RV(v))};
+ const seam41=globalThis.ANS_FIX41!==false, joined41=[]
  const patches=cornerPatch17(O,I,NO,NI,tris,st,t=>t[0]?flatI[t[1]]:flatO[t[1]]);tris=patches.rest;
  // 북쪽 평지붕(옥상): 꼭대기(ZTOP)에서 FT 안쪽인 점 셋으로 된 윗면 삼각형은 ZD(=ZTOP-1.2)로 내려 평평한 옥상 바닥(회색)으로.
  // 테 둥근 가장자리는 그대로 → 바깥에서 보면 테 모양 같고, 위에서 보면 테(난간 벽) 안에 낮은 옥상 바닥이 보임. 바닥 가장자리마다 테 높이까지 안쪽 벽.
@@ -1468,12 +1469,14 @@ function cap(op,ip,rim,st){const R1=RR,R2=1.0;const raised=rows=>rows.map(([x,y,
   for(const t of g(0,2)<=g(1,3)?[[0,1,2],[0,2,3]]:[[0,1,3],[1,2,3]]){
    const [x,y,z]=t.map(k=>q[k].p),area=(y[2]-x[2])*(z[0]-x[0])-(y[0]-x[0])*(z[2]-x[2]);
    if(Math.abs(area)<1e-10)continue;
+   if(seam41)joined41.push([x,y,z]) // 높이 조회도 화면과 같은 대각선
    for(const k of area>0?t:[t[0],t[2],t[1]])put(q[k].p,q[k].n,q[k].p[0]/20,VO+(VI-VO)*q[k].t)
   }
  }
  const top=[];/* 지붕 윗면 삼각형(홈통 띠가 곡면을 따라 붙도록) */
  for(let k=0;k<tris.length;k+=3)top.push([V(tris[k]),V(tris[k+1]),V(tris[k+2])]);
- for(const {rows} of patches)for(let a=1;a<rows.length;a++)for(let b=1;b<rows[a].length;b++){const q=[rows[a-1][b-1].p,rows[a][b-1].p,rows[a][b].p,rows[a-1][b].p];top.push([q[0],q[1],q[2]],[q[0],q[2],q[3]])}
+ if(seam41)top.push(...joined41)
+ else for(const {rows} of patches)for(let a=1;a<rows.length;a++)for(let b=1;b<rows[a].length;b++){const q=[rows[a-1][b-1].p,rows[a][b-1].p,rows[a][b].p,rows[a-1][b].p];top.push([q[0],q[1],q[2]],[q[0],q[2],q[3]])}
  if(!ROOF.top||ROOF.top.length<top.length)ROOF.top=top;
  const edges=[];/* 옥상 바닥 둘레(다른 바닥 삼각형과 안 나누는 변): 바닥(ZD)~테 높이 벽, 법선은 바닥 안쪽(셋째 점 쪽) */
  for(const [a,b,c] of deck)for(const [p,q,r] of [[a,b,c],[b,c,a],[c,a,b]]){const e=[key(p),key(q)].sort().join('|');if(ecount.get(e)!==1)continue;
@@ -1487,6 +1490,7 @@ function cap(op,ip,rim,st){const R1=RR,R2=1.0;const raised=rows=>rows.map(([x,y,
   const f=cr(w[0],w[1],w[2]);const ok=f[0]*nx+f[2]*nz>0;for(const v of ok?w:[w[0],w[2],w[1],w[3],w[5],w[4]]){rim.p.push(...v);rim.n.push(...N);rim.u.push(v[0]/20,RV(.2))}}}
  // 둥근 가장자리: 선을 따라(원호 st칸). 맨 윗줄은 윗면 점·법선과 똑같음 → 이음새 틈·꺾임 없음
  const edge=(pts,bb,R,TN,v0,v1)=>{const n=pts.length;const row=(i,k)=>{const q=i%n,p=pts[q],b=bb[q],a=k/st*Math.PI/2,c=Math.cos(a),s=Math.sin(a),tn=TN[q];
+   if(seam41&&k===st){const v=(pts===op?O:I)[q];return [v,tn,v[0]/20,v1]}
    return[W(p,b,R*(1-c),p[2]-R+R*s),un([-b[0]*c+tn[0]*s,tn[1]*s,b[1]*c+tn[2]*s]),p[0]/20,v0+(v1-v0)*k/st]};
   for(let i=0;i<n;i++)for(let k=0;k<st;k++){const A=row(i,k),B=row(i+1,k),C=row(i+1,k+1),Dd=row(i,k+1);const f=cr(A[0],B[0],C[0]),m=A[1];
    for(const q of (f[0]*m[0]+f[1]*m[1]+f[2]*m[2]>0)?[A,B,C,A,C,Dd]:[A,C,B,A,Dd,C])put(...q)}};
@@ -6042,6 +6046,8 @@ function drain24(vc){
   // 1) 가로 홈통: 고리 바깥선·안쪽선이 같은 높이(hc)를 지나는 점 → 띠 윗면을 가로지르는 30 cm 홈(앞턱·튐막이 금속 테)
   const cross=(poly,hc)=>{const r=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if((a[2]-hc)*(b[2]-hc)<0||(a[2]===hc&&b[2]!==hc)){const t=(hc-a[2])/(b[2]-a[2]);r.push({i,t,x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,tx:b[0]-a[0],ty:b[1]-a[1],th:b[2]-a[2]})}}return r};
   const bO=band(D.outer),bI=band(D.inner);
+  const join41=globalThis.ANS_FIX41!==false
+  // 돌 마감에 매립된 같은 색 홈. 빗물 좌표와 배수 폭은 유지한다.
   const onTop=(c,bb,R)=>{const n0=bb[c.i],n1=bb[(c.i+1)%bb.length],nx=n0[0]+(n1[0]-n0[0])*c.t,ny=n0[1]+(n1[1]-n0[1])*c.t,l=Math.hypot(nx,ny)||1,L=Math.hypot(c.tx,c.ty)||1;
     return {x:c.x+nx/l*R,y:c.y+ny/l*R,ux:c.tx/L,uy:c.ty/L,sl:c.th/L}};
   // 다섯 줄을 같은 간격으로. 맨 위 줄은 옛 자리(72.5)에서는 17층 모서리 곡면을 타서 휘고, 그 자리 지붕이 두 배로 가팔라 굵게 보였음(광수 12/23)
@@ -6058,7 +6064,7 @@ function drain24(vc){
       // 띠를 24칸으로 나눠 칸마다 지붕 곡면 높이에 붙임(두 끝만 맞추면 가운데가 묻혀 점선처럼 끊겼음)
       const N=48,on=(k,w)=>{const t=k/N,at3=w=>{const a=at(O,w),b=at(I,-w),x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;return [x,roofY(x,z)??a[1]+(b[1]-a[1])*t-.022,z]},l=at3(-.11),r=at3(.11),m=at3(0),f=(w+.11)/.22;
         return [l[0]+(r[0]-l[0])*f,Math.max(m[1],(l[1]+r[1])/2)+(r[1]-l[1])*(f-.5)+.022,l[2]+(r[2]-l[2])*f]};
-      for(let k=0;k<N;k++)for(const [w,h,col] of [[.11,0,'#DDD4C3'],[.03,.012,'#5A544B']]){
+      for(let k=0;k<N;k++)for(const [w,h,col] of (join41?[[.11,0,'#DAD0BA'],[.03,.008,'#CFC5B1']]:[[.11,0,'#DDD4C3'],[.03,.012,'#5A544B']])){
         const q=[on(k,-w),on(k+1,-w),on(k+1,w),on(k,w)];q.forEach(p=>p[1]+=h);quad(...q,col)}
       const L=Math.hypot(I.x-O.x,I.y-O.y);if(!(L>1&&L<30))continue;st.gutter_m=(st.gutter_m||0)+L;
       globalThis.CourtRain38?.gutter(Array.from({length:N+1},(_,i)=>on(i,0)));
@@ -6072,7 +6078,8 @@ function drain24(vc){
       let za=ha+lift(ha),zb=hb+lift(hb),L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<.01)continue;
       const nx=bb[i][0],ny=bb[i][1];
       /* 턱: 얇은 세운 판 두 면 + 윗면 */
-      const A3=W(A[0],A[1],za),B3=W(B[0],B[1],zb),A4=W(A[0]+nx*.06,A[1]+ny*.06,za),B4=W(B[0]+nx*.06,B[1]+ny*.06,zb);
+      const A3=W(A[0],A[1],za),B3=W(B[0],B[1],zb),A4=W(A[0]+nx*.06,A[1]+ny*.06,za),B4=join41?
+        W(B[0]+bb[(i+1)%n][0]*.06,B[1]+bb[(i+1)%n][1]*.06,zb):W(B[0]+nx*.06,B[1]+ny*.06,zb);
       const c=C('#D6CCBA'),pts=[[A4,B4,za,zb]];
       for(const [P,Q] of [[A4,B4]]){const P0=[P[0],za,P[2]],Q0=[Q[0],zb,Q[2]],P1=[P[0],za+.1,P[2]],Q1=[Q[0],zb+.1,Q[2]];for(const p of [P0,Q0,Q1,P0,Q1,P1]){vc.p.push(...p);vc.n.push(nx,0,-ny);vc.c.push(c.r,c.g,c.b)}}
       quad([A3[0],za+.1,A3[2]],[B3[0],zb+.1,B3[2]],[B4[0],zb+.1,B4[2]],[A4[0],za+.1,A4[2]],'#DDD4C3');
@@ -6089,7 +6096,7 @@ function drain24(vc){
         const count=Math.ceil(L/.32)
         for(let j=0;j<count;j++){
           const u=j/count,v=(j+1)/count
-          quad(at38(u,.21),at38(v,.21),at38(v,.27),at38(u,.27),'#948C80')
+          quad(at38(u,.21),at38(v,.21),at38(v,.27),at38(u,.27),join41?'#D1C6AF':'#948C80')
         }
         st.g0_m+=L}}}/* J24: 상자홈통도 6 cm 그림자 틈만(지붕 색 안에 묻힘) */
   // 3) 옥상 데크 루프드레인 D1~D4

@@ -442,7 +442,9 @@ const sectionCull195=(()=>{
    for(let [p,q,r,n,k] of tri){
     const dx=q[0]-p[0],dy=q[1]-p[1],dz=q[2]-p[2],tx=r[0]-p[0],ty=r[1]-p[1],tz=r[2]-p[2]
     const inv=(dy*tz-dz*ty)*n[0]+(dz*tx-dx*tz)*n[1]+(dx*ty-dy*tx)*n[2]<0
-    const c=material(k);append(p,n,c);append(inv?r:q,n,c);append(inv?q:r,n,c)
+    const walk41=globalThis.ANS_FIX41!==false&&key==='prop'&&k===0xA9CBE3&&
+      Math.max(p[1],q[1],r[1])<.22&&(p[2]+q[2]+r[2])>90
+    const c=material(walk41?0x9AD9F6:k);append(p,n,c);append(inv?r:q,n,c);append(inv?q:r,n,c)
    }
    for(const [k,list,size] of [['position',P,3],['normal',N,3],['color',C,3],['uv',UV,2],['uv2',UV2,2]])if(list.length)g.setAttribute(k,new T.Float32BufferAttribute(list,size))
    const mat=new (key==='litFaces'?T.MeshBasicMaterial:T.MeshLambertMaterial)({vertexColors:true,side:(M||key==='soffit')?T.FrontSide:T.DoubleSide})
