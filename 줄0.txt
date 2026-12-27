@@ -1,0 +1,6 @@
+9F 사람 155 {'ready': 8, 'inspect36': 2, 'browse': 29, 'visit36': 16, 'look': 18, 'sit': 11, 'approach': 1, 'queue': 1, 'wc33': 1, 'view': 1, 'chat': 2, 'meet': 1, 'partyWalk': 52, 'famWalk': 2, 'famKid': 4} 
+9F 곳 13 오류 []
+1F 사람 221 {'ready': 27, 'at_consult': 10, 'act': 1, 'view': 2, 'visit36': 14, 'salesReady36': 4, 'consult': 10, 'browse': 35, 'look': 14, 'toBench': 5, 'toDuty36': 2, 'outfitWait35': 1, 'hostTo': 1, 'chat': 2, 'fitting': 2, 'partyWalk': 66, 'wc33': 3, 'outfitWalk35': 1, 'famWalk': 2, 'famKid': 4} 
+1F 곳 13 오류 []
+11F 사람 102 {'at_order': 1, 'cook': 1, 'idle': 1, 'ready': 1, 'view': 1, 'browse': 35, 'inspect36': 1, 'eat': 2, 'look': 8, 'toBench': 11, 'sit': 2, 'meet': 8, 'wc33': 5, 'waitPair': 1, 'approach': 4, 'order': 1, 'partyWalk': 6, 'famWalk': 2, 'famKid': 4} 
+11F 곳 13 오류 []

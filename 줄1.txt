@@ -1,0 +1,6 @@
+2F 사람 359 {'ready': 10, 'inspect': 4, 'idle': 4, 'view': 3, 'visit36': 7, 'salesReady36': 4, 'look': 24, 'browse': 121, 'meet': 8, 'toBench': 10, 'sit': 1, 'outfitWalk35': 5, 'partyWalk': 136, 'wc33': 3, 'famWalk': 2, 'famKid': 4} 
+2F 곳 13 오류 []
+7F 사람 377 {'ready': 10, 'cook': 10, 'idle': 17, 'browse': 6, 'eat': 87, 'toBench': 20, 'look': 4, 'meet': 19, 'toTable': 3, 'approach': 8, 'waitPair': 1, 'liftWait': 2, 'partyWalk': 146, 'wc33': 3, 'famWalk': 2, 'famKid': 4} 
+7F 곳 13 오류 []
+B1 사람 398 {'ready': 49, 'xLook': 5, 'xTidy': 1, 'cook': 7, 'idle': 5, 'inspect36': 1, 'view': 1, 'eat': 155, 'browse': 2, 'approach': 7, 'look': 4, 'toBench': 2, 'xMach': 1, 'partyWalk': 144, 'famWalk': 1, 'famKid': 4, 'famRest': 1} 
+B1 곳 13 오류 []

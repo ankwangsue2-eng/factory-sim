@@ -1,0 +1,6 @@
+12F 사람 82 {'browse': 23, 'look': 5, 'inspect36': 1, 'meet': 9, 'toBench': 15, 'wc33': 4, 'view': 1, 'sit': 3, 'waitPair': 2, 'partyWalk': 6, 'famRest': 1, 'famKid': 4, 'famWalk': 1} 
+12F 곳 13 오류 []
+13F 사람 133 {'inspect36': 2, 'browse': 32, 'look': 5, 'sit': 48, 'toBench': 15, 'waitPair': 2, 'meet': 2, 'wc33': 4, 'partyWalk': 12, 'famWalk': 2, 'famKid': 4} 
+13F 곳 13 오류 []
+14F 사람 81 {'ready': 1, 'cook': 1, 'idle': 2, 'view': 2, 'browse': 25, 'inspect36': 1, 'eat': 23, 'toBench': 9, 'look': 6, 'meet': 3, 'toTable': 6, 'sit': 1} 
+14F 곳 13 오류 []
