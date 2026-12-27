@@ -1,1 +1,2 @@
-python3 tools/cells_look.py out 7 5F 6F 7F 9F
+python3 tools/b2_who.py out 고침 B2; Q='&b2crowd=0' python3 tools/b2_who.py out 끔 B2; true
+FIX=1 python3 tools/near_look.py out 16 B2 7F 17F
