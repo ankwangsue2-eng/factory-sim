@@ -1,0 +1,4 @@
+15F 사람 55 {'inspect36': 1, 'look': 6, 'browse': 29, 'sit': 14} 
+15F 곳 10 오류 []
+17F 사람 47 {'look': 3, 'browse': 15, 'view': 1, 'sit': 6, 'toBench': 9, 'wc33': 1, 'partyWalk': 4, 'famWalk': 2, 'famKid': 4} 
+17F 곳 10 오류 []
