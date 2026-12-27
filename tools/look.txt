@@ -1,3 +1,2 @@
-python3 tools/door_live.py 11F 9F 10F 16F
-python3 tools/people_door_shot.py out 15F "미는문:27:2.2:1.0:4.5:d,카드문:21:2.2:1.0:5:d"; python3 tools/people_door_shot.py out 12F "여닫이:30:.6:.85:6:d"; python3 tools/people_door_shot.py out 8F "화장실:38:.6:.85:5:d"
-NAT2=0 python3 tools/door_live.py 1F 4F 6F 2F B1 14F
+NAT2=0 python3 tools/door_live.py 2F 3F 5F 7F 8F 12F
+NAT2=0 python3 tools/door_live.py 13F 15F 17F 11F 1F
