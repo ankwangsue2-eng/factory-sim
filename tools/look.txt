@@ -1,2 +1,2 @@
-python3 tools/cells_look.py out 4,11,13,300:52:46 B1
-python3 tools/ray_who.py '{"2F":[[291.76,1.4,5.16],[291.76,2.0,5.16],[291.76,0.6,5.16],[293.7,1.4,5.16],[288.8,1.4,5.16]]}'
+python3 tools/cells_look.py out 291.76:5:14,12 2F; mv out/2F_칸12.jpg out/2F_켬_칸12.jpg; mv out/2F_칸291.76_5_14.jpg out/2F_켬_가까이.jpg; Q='&fine45=0' python3 tools/cells_look.py out 291.76:5:14,12 2F; python3 tools/cells_look.py out 12 3F; python3 tools/cells_look.py out 4,11,13,300:52:46 B1
+NAME=막음 python3 tools/look_at.py 13F "a=>a.look34?.윗옷?.전27!=null" 5; mv out/보기_13F_막음.jpg out/13F_뒤.jpg; Q='&skin27=0' NAME=막음 python3 tools/look_at.py 13F "a=>a.look34&&['윗옷'].some(k=>a.look34[k]&&ANS_WARDROBE.skinny27(a.look34.얼굴,a.look34[k].색,a.look34.커플룩))" 5; mv out/보기_13F_막음.jpg out/13F_앞.jpg; NAME=남음 python3 tools/look_at.py B1 "a=>a.look34&&['윗옷','아래'].some(k=>a.look34[k]&&ANS_WARDROBE.skinny27(a.look34.얼굴,a.look34[k].색,a.look34.커플룩))" 5
