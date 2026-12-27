@@ -1,1 +1,2 @@
-python3 tools/walk_strip.py out 7F
+CPU=2 python3 tools/frame_prof.py out 7F 1F
+AB=1 CPU=2 python3 tools/frame_prof.py out 7F 1F
