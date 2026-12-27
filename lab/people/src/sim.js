@@ -1525,6 +1525,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     stand9(a) // 의자 밖에서는 무조건 선 자세(seats9.js)
  }
+ let owed=0,drawn=0
  function advance(dt,key='B1',draw=true){
    if(!(dt>=0)||!isFinite(dt))return
    home38?.resetPose()
@@ -1532,12 +1533,13 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    while(acc>=STEP){tick();acc-=STEP}
    clock=Math.max(0,time+acc-STEP)
    if(riders.size||riders.length)for(const a of riders)rideStep(a,dt)
-   if(draw&&frames[key]){interpolate(frames[key],dt,acc/STEP);globalThis.Audit39?.heading?.(active,frames[key],clock)}
+   owed+=dt // 안 그리고 보낸 시간도 몸·발에게 줌: 게임은 한 장이 0.25초를 넘으면 나눠 부르고 마지막 조각만 그려서, 발이 그 조각만큼만 가고 몸만 앞서 나가던 것(광수 12/27)
+   if(draw&&frames[key]){drawn=owed;owed=0;interpolate(frames[key],drawn,acc/STEP);globalThis.Audit39?.heading?.(active,frames[key],clock)}
    S9?.frame(clock)
    X?.frame(clock)
    W6?.frame(clock);outfit35?.frame(clock);for(const f of Object.values(frames))f.visit36?.frame(clock)
    home38?.face(active,false,dt)
-   if(draw&&frames[key])globalThis.People40?.finish(active,frames[key],clock,dt)
+   if(draw&&frames[key]){globalThis.People40?.finish(active,frames[key],clock,drawn)}
  }
  function report(){
    return {...stats,customers:stats.customers.size,clock:time,roles,count,ledger,all:roster.length,distinct:new Set(roster.map(a=>a.id)).size}

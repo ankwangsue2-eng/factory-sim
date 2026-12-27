@@ -1791,7 +1791,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
  const i=q.s,s=i?1:-1,b=F[i],g=F[1-i]
  const inc=move?Math.max(dt*1.36,dist/q.length):dt*(seat>.01?4.25:4.5)
  let rate=Math.max(inc,Math.abs(turn)/.92)
- if(off(1-i)>.39*H&&(a.homeBody38||!q.cruise||straight<.7))rate=Math.max(rate,Math.min(dt*5.2,dist/Math.max(.03*H,.48*H-off(1-i))*(1-q.u)))
+ if(off(1-i)>.39*H&&(a.homeBody38||!q.cruise||straight<.7||off(1-i)>.5*H))rate=Math.max(rate,Math.min(dt*5.2,dist/Math.max(.03*H,.48*H-off(1-i))*(1-q.u)))
  q.u+=rate
  const u=Math.min(1,q.u)
  if(!move||straight<.3){q.ds=Math.min(q.ds,Math.max(0,u-.06));q.cruise=false}
@@ -1831,6 +1831,8 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
  b.on=v<=0||u>=1;g.on=true;g.h=0
  b.swing=b.on?-1:v;g.swing=-1
  b.h=b.on?0:.0023+ease4(v/.125)*ease4((1-v)/.16)*(.0197+.017*(a.lift||1)*Math.sin(PI*v))
+ // 마지막 안전줄: 어떤 까닭으로든 발이 다리가 닿는 거리(키의 0.6)를 넘으면 그만큼 끌어옴. 몸만 가고 다리가 1 m 뻗는 일이 없게
+ if(!a.homeBody38)for(const f of F){const p=f.x-a.rx,w=f.y-a.ry,e=Math.hypot(p,w),m=.6*H;if(e>m){f.x=a.rx+p*m/e;f.y=a.ry+w*m/e}}
  a.phase=(i*.5+.5*u)%1
  if(u>=1){
    b.h=0;q.s=-1;q.next=1-i;q.carry=move?Math.min(.18,q.u-1):0
@@ -1864,7 +1866,9 @@ function updateMotion(a,x,y,dt,alpha,clock){
   a.motion4={t:clock,face:a.a,run:0,tilt:0,lead:0}
   a.foot=a.four=a.actor4=null;a.walk=0;a.rx=x;a.ry=y;a.ra=a.a
  }
- const c=a.motion4,step=Math.min(.25,dt),n=Math.max(1,Math.ceil(step*30-.00001)),h=step/n
+ const c=a.motion4,step=Math.min(.33,dt),n=Math.max(1,Math.ceil(step*30-.00001)),h=step/n
+ // 느린 화면: 지난 장의 자리에서 이번 자리까지를 1/30초 걸음으로 나눠 따라감(전에는 끝 자리만 좇다 6~10 cm 모자란 채 끝나고, 모자란 만큼 몸만 옮겨져 발이 남음)
+ const ox=n>1?c.tx??x:x,oy=n>1?c.ty??y:y
  c.t=clock
  // 도착하는 마지막 걸음은 걷던 쪽을 보고 디딘 뒤, 다 서고 나서 볼 쪽(줄 앞·의자)으로 돎
  let face=a.pa+(a.land6!=null&&a.land6===a.stamp&&seg>.02?0:arc(a.a-a.pa)*alpha)+standTurn(a)
@@ -1880,9 +1884,9 @@ function updateMotion(a,x,y,dt,alpha,clock){
  if(grip42)face=a.pa+arc(a.a-a.pa)*alpha
  c.face=face
  for(let k=0;k<n;k++){
-   const v=1/(n-k)
-   const mu=1-Math.exp(-h*(small&&a.goal?5.5:23))
-   let dx=(x-a.rx)*(a.homeBody38||grip42?1:mu)*v,dz=(y-a.ry)*(a.homeBody38||grip42?1:mu)*v
+   const v=1/(n-k),q=(k+1)/n,wx=ox+(x-ox)*q,wy=oy+(y-oy)*q
+   const mu=a.homeBody38||grip42?1:1-Math.exp(-h*(small&&a.goal?5.5:23))
+   let dx=(wx-a.rx)*mu,dz=(wy-a.ry)*mu
    // Damp the translation when sharply reversing. The simulation body still
    // owns the lane. Limit lag and pay it back over the next recovery step.
    if(a.seat9){dx=(x-a.rx)*v;dz=(y-a.ry)*v} // 의자 대본: 정한 자리를 그대로 밟음
@@ -1899,7 +1903,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
      // the agent cannot move a full body width away from the simulated centre.
      const back=(Math.sin(a.ra)*dx+Math.cos(a.ra)*dz)/d
      if(back<.905&&seg>.02){// 몸이 25도 넘게 덜 돌았으면 먼저 돎(늦어지는 것은 18 cm까지)
-       const spare=Math.max(0,(Math.hypot(x-a.rx,y-a.ry)-.18)/d)
+       const spare=Math.max(0,(Math.hypot(wx-a.rx,wy-a.ry)-.18)/d)
        gain=Math.min(gain,Math.max(spare,h*.11/d))
      }
      if(d>.001){c.dx=dx/d;c.dz=dz/d}
@@ -8979,6 +8983,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     stand9(a) // 의자 밖에서는 무조건 선 자세(seats9.js)
  }
+ let owed=0,drawn=0
  function advance(dt,key='B1',draw=true){
    if(!(dt>=0)||!isFinite(dt))return
    home38?.resetPose()
@@ -8986,12 +8991,13 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    while(acc>=STEP){tick();acc-=STEP}
    clock=Math.max(0,time+acc-STEP)
    if(riders.size||riders.length)for(const a of riders)rideStep(a,dt)
-   if(draw&&frames[key]){interpolate(frames[key],dt,acc/STEP);globalThis.Audit39?.heading?.(active,frames[key],clock)}
+   owed+=dt // 안 그리고 보낸 시간도 몸·발에게 줌: 게임은 한 장이 0.25초를 넘으면 나눠 부르고 마지막 조각만 그려서, 발이 그 조각만큼만 가고 몸만 앞서 나가던 것(광수 12/27)
+   if(draw&&frames[key]){drawn=owed;owed=0;interpolate(frames[key],drawn,acc/STEP);globalThis.Audit39?.heading?.(active,frames[key],clock)}
    S9?.frame(clock)
    X?.frame(clock)
    W6?.frame(clock);outfit35?.frame(clock);for(const f of Object.values(frames))f.visit36?.frame(clock)
    home38?.face(active,false,dt)
-   if(draw&&frames[key])globalThis.People40?.finish(active,frames[key],clock,dt)
+   if(draw&&frames[key]){globalThis.People40?.finish(active,frames[key],clock,drawn)}
  }
  function report(){
    return {...stats,customers:stats.customers.size,clock:time,roles,count,ledger,all:roster.length,distinct:new Set(roster.map(a=>a.id)).size}
