@@ -695,7 +695,8 @@ function compile(T,batch,ids,opt,fine){
  const bin=[],byName=new Map(),extList=new Map(),cut45=[]
  for(const {id,g} of sources){const r=fine?.models[id+'/'+g.attributes.aP.count+'/'+g.index.count];if(r)for(const q of r)for(let l=0;l<3;l++)if(q[1+2*l]>=0)ic+=q[2+2*l]}
  const parts38=accessories(T);G.ANS_FACES38?.frames(T,W,parts38)
- for(const [name,L]of Object.entries(parts38))extList.set(name,extraBlock(T,L))
+ const extraFine=(name,b)=>fine?.models['+'+name+'/'+b.joint.length+'/'+b.ix.length]
+ for(const [name,L]of Object.entries(parts38)){const b=extraBlock(T,L),r=extraFine(name,b);extList.set(name,b);if(r)for(let l=0;l<3;l++)if(r[1+2*l]>=0)ic+=r[2+2*l]}
  function rebuild(){
   const bCount=cap,iCount=ic
   for(let x of extList.values()){cap+=x.joint.length;ic+=x.ix.length}
@@ -759,7 +760,9 @@ function compile(T,batch,ids,opt,fine){
   for(let [name,b]of extList){
    byName.set(name,bin.length)
    const panel41=name==='배낭'?4:name==='토트'?3:name==='크로스'?6:0
-   putExtras(geo,b,off,bin.length,io,panel41);bin.push([io*4,b.ix.length]);cut45.push(null);io+=b.ix.length;off+=b.joint.length
+   putExtras(geo,b,off,bin.length,io,panel41);{const own=[io*4,b.ix.length],lv=[own,own,own,own],r=extraFine(name,b);bin.push(own);io+=b.ix.length
+     if(r)for(let l=0;l<3;l++){const at=r[1+2*l],n=r[2+2*l];if(at<0){lv[l+1]=lv[l];continue}readFine45(fine,at,n,off,geo.index.array,io);lv[l+1]=[io*4,n];io+=n}
+     cut45.push(lv)}off+=b.joint.length
   }
   if(off!==cap||io!==ic||!bCount||!iCount)throw Error('옷장 결합 길이 오류')
  }

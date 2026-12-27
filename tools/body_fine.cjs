@@ -13,9 +13,14 @@ function buckets(id,m){const par=Int32Array.from({length:m.nv},(_,j)=>j),root=x=
  const B=Array.from({length:6},()=>[]);for(let f=0;f<F.length;f+=3){const c=root(F[f]),z=floor((m.C[c*4+3]%128)/10),j=m.J[c*4],yl=lo[c]/16000,yh=hi[c]/16000
   let w=z===1?5:z===8?1:z===2?(yh>1.665&&yl<1.60?4:2):z===6?3:0;if(z===7&&j===2)w=['cook','parking','security','cinema','tech'].includes(id)?0:2;if(z===7&&yh<.29&&[4,5,7,8].includes(j))w=3;B[w].push(F[f],F[f+1],F[f+2])}
  return B}
+// 옷장 코드를 그대로 돌려 덧붙임 모양을 얻음
+function extras(){const vm=require('vm'),g={console,URLSearchParams,location:{search:''},document:{createElement:()=>({getContext:()=>null})}};g.window=g.globalThis=g.self=g;vm.createContext(g);const run=(f,fix=s=>s)=>vm.runInContext(fix(fs.readFileSync(path.join(PK,f),'utf8')),g,{filename:f})
+ run('../B5/src/three.js');run('wardrobe34.js');run('wardrobe34-view.js',s=>{const a='Object.assign(W,{attach,bind,sourceFor})';if(s.split(a).length!==2)throw Error('옷장 코드가 바뀜');return s.replace(a,a+';W.extra45={accessories,extraBlock}')});run('faces38.js')
+ const W=g.ANS_WARDROBE,L=W.extra45.accessories(g.THREE);g.ANS_FACES38.frames(g.THREE,W,L);const o={};for(const k in L)o[k]=W.extra45.extraBlock(g.THREE,L[k]);return o}
 ;(async()=>{const {MeshoptSimplifier:S}=await import(pathToFileURL(path.join(process.env.MESHOPT||'/tmp/mo','node_modules/meshoptimizer/meshopt_simplifier.js')));await S.ready;S.useExperimentalFeatures=true
  const src=[];for(const f of fs.readdirSync(PK).filter(f=>/^people-near-\w+\.js$/.test(f))){const id=f.slice(12,-3),w={};new Function('window',fs.readFileSync(path.join(PK,f),'utf8'))(w);const N=w.STAFF6_NEAR[id];src.push([id,N.lods[0],Buffer.from(N.bin,'base64')])}
  {const D=JSON.parse(zlib.gunzipSync(fs.readFileSync(path.join(PK,'streetBody.bin')))),bin=Buffer.from(D.bin,'base64');for(const id in D.models)src.push([id,D.models[id].lods[0],bin])}
+ const X=extras();
  const head={err:[0,...ERR],models:{}},out=[],seen={};let at=0,T=[0,0,0,0],per=[0,1,2,3,4,5].map(()=>[0,0,0,0])
  for(const [id,s,bin] of src){const m=read(s,bin),key=id+'/'+m.nv+'/'+m.I.length;if(head.models[key])continue
   const pos=new Float32Array(m.nv*3),A=new Float32Array(m.nv*8);for(let i=0;i<m.nv;i++){for(let c=0;c<3;c++){pos[i*3+c]=m.P[i*3+c]/16000;A[i*8+c]=m.C[i*4+c]/255}
@@ -24,6 +29,10 @@ function buckets(id,m){const par=Int32Array.from({length:m.nv},(_,j)=>j),root=x=
    ERR.forEach((e,l)=>{let q=prev;if(b.length&&k&&k!==3/* 원래 옷·신발은 옷장이 갈아입혀서 안 그림 */){const w=e;q=Array.from(S.simplifyWithAttributes(Uint32Array.from(b),pos,3,A,8,[w,w,w,w*1.5,w*1.5,w*1.5,w*4,w*4],null,0,e,l>1||k===0||k===3?['ErrorAbsolute','Permissive','Prune']:['ErrorAbsolute','Prune'])[0]);if(q.length>=prev.length*.93)q=prev}
     if(q===prev&&l)row.push(-1,0);else if(q===prev)row.push(-1,0);else{row.push(at,q.length);out.push(q);at+=q.length}prev=q;T[l+1]+=q.length/3;per[k][l+1]+=q.length/3});rows.push(row)})
   head.models[key]=rows}
+ // 가방·모자·안경 같은 덧붙임(코드가 만드는 모양): 이름/꼭짓점 수/차례 수로 찾음
+ {const S0=[0,0,0,0];for(const name in X){const g=X[name],n=g.joint.length,A=new Float32Array(n*8);for(let i=0;i<n;i++){for(let c=0;c<3;c++){A[i*8+c]=g.rgb[i*3+c]/255;A[i*8+3+c]=g.normal[i*3+c]}A[i*8+6]=g.joint[i];A[i*8+7]=g.tint[i]}
+  const b=Array.from(g.ix),row=[b.length];let prev=b;S0[0]+=b.length/3;ERR.forEach((e,l)=>{const w=e;let q=Array.from(S.simplifyWithAttributes(Uint32Array.from(b),Float32Array.from(g.x),3,A,8,[w,w,w,w*1.5,w*1.5,w*1.5,1,1],null,0,e,['ErrorAbsolute','Permissive','Prune'])[0]);if(q.length>=prev.length*.93)q=prev
+   if(q===prev)row.push(-1,0);else{row.push(at,q.length);out.push(q);at+=q.length}prev=q;S0[l+1]+=q.length/3});head.models['+'+name+'/'+n+'/'+b.length]=row}console.log('덧붙임',Object.keys(X).length,S0.join('/'))}
  console.log('묶음별 세모(원래·4·12·40mm)',per.map((p,i)=>['옷','눈','머리','신발','짧은머리','살얼굴'][i]+' '+p.join('/')).join(' | '),'합',T.join('/'))
  const J=Buffer.from(JSON.stringify(head)),z=[0,1].map(()=>Buffer.alloc(at));let i=0;for(const q of out){let p=0;for(const v of q){const d=v-p,w=(d<<1)^(d>>31);p=v;z[0][i]=w&255;z[1][i++]=w>>>8&255;if(w>65535)throw Error('차례 범위')}}
  const L=Buffer.alloc(4);L.writeUInt32LE(J.length);const f=zlib.gzipSync(Buffer.concat([L,J,...z]),{level:9});console.log('몸',Object.keys(head.models).length,'차례',at,'파일',(f.length/1024).toFixed(0)+' KB')

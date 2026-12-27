@@ -7,7 +7,7 @@ out=sys.argv[1];Q=sys.argv[2] if len(sys.argv)>2 else '&at=780&seed=7';os.makedi
 COUNT='''async on=>{ANS_WARDROBE.fast42=on;const I=R.info,o=R.renderBufferDirect,S={};let all=0;
  dirty=true;await boot.frame();dirty=true;await boot.frame();
  R.renderBufferDirect=function(c,s,g,m,ob,gr){const a=I.render.triangles;o.apply(this,arguments);const d=I.render.triangles-a;all+=d;let q=ob,N=[];while(q){if(q.name)N.unshift(q.name);q=q.parent}const n=N.join('>');if(/Staff 6|props|hat|안전모|그림자|군중34/.test(n)){const k=N.slice(-2).join(' > ')+' #'+ob.uuid.slice(0,4);(S[k]||=[0,0]);S[k][0]+=d;S[k][1]++}}
- dirty=true;await boot.frame();R.renderBufferDirect=o;
+ dirty=true;await new Promise(z=>setTimeout(z,1500));R.renderBufferDirect=o;for(const k in S)S[k]=[Math.round(S[k][0]/S[k][1]),S[k][1]];
  const b=Street26?.people?.actors,h=b?.wardrobe34,p=b?.perf34;return {all,S,street:h?.stats&&{people:h.stats.people,tri:h.stats.triangles,reg:h.stats.registeredTriangles},perf:p&&p.stats,px:R.getPixelRatio()}}'''
 with sync_playwright() as w:
  b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--hide-scrollbars'])
@@ -15,7 +15,7 @@ with sync_playwright() as w:
  p.goto('http://127.0.0.1:8977/a26/index.html?people=1&debug'+Q,wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(12000);print('열림',round(time.time()-t0),flush=True)
  p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}');home=p.evaluate('()=>readPose()');print('첫 자세',home,flush=True)
  near=p.evaluate('()=>{const L=[...(Street26.people?.living||[])].filter(p=>p.z>60&&p.z<76).slice(0,1).map(p=>[p.x,p.y,p.z]);return L[0]||[300,.3,73]}')
- V=[('전체',home)]+[(f'거리{s}',[near[0],near[1]+.9,near[2],home[3],home[4],s]) for s in (160,80,40,20,8,3)]
+ V=[('전체',home)]+[(f'거리{s}',[near[0],near[1]+.9,near[2],home[3],home[4],s]) for s in (160,80,50,30,24,20,15,3)]
  p.evaluate('()=>{paused=true;b5Time=9.91;if(window.Day33)Day33.paused=true}')
  for name,pose in V:
   p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',pose);p.wait_for_timeout(1500);im={};r={}
