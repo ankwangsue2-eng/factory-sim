@@ -243,7 +243,7 @@ G.Day33Scene=async function(A,hooks){
    try{
     R.autoClear=false;K.setup(false,h)
     if(mom)for(const a of draw)if(a.trip33.mom)mom.pose(a,a.trip33,m/2.4,K)
-    batch.mesh.visible=!!draw.length;if(draw.length){const put=()=>batch.update(draw,draw.length,m/2.4);G.ANS_Crowd34?.around?G.ANS_Crowd34.around(batch,camera,put):put()}
+    batch.mesh.visible=!!draw.length;if(draw.length){const put=()=>batch.update(draw,draw.length,m/2.4);put()}
     if(mom)mom.draw(T,bodies,batch,draw,h)
     R.render(bodies,camera)
    }
@@ -335,7 +335,7 @@ G.Day33Scene=async function(A,hooks){
     K.setup(!/^B/.test(k)&&k!=='OUT',h)
     batch.mesh.visible=draw.length>0
     id36?.pickList(k,draw,camera,h)
-    if(draw.length){const put=()=>batch.update(draw,draw.length,m/2.4);G.ANS_Crowd34?.around?G.ANS_Crowd34.around(batch,camera,put):put()}
+    if(draw.length){const put=()=>batch.update(draw,draw.length,m/2.4);k==='OUT'&&G.ANS_Crowd34?.around?G.ANS_Crowd34.around(batch,camera,put):put()}
     if(draw.length)weather35?.build(k,m,draw,batch,camera,R.outputEncoding)
     if(cargo){cargo.draw(batch,draw);R.render(scene,camera)}
     kitchen?.draw(batch,draw)

@@ -15,7 +15,7 @@ with sync_playwright() as w:
  p.goto('http://127.0.0.1:8977/a26/index.html?people=1&debug'+Q,wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(12000);print('열림',round(time.time()-t0),flush=True)
  p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}');home=p.evaluate('()=>readPose()');print('첫 자세',home,flush=True)
  near=p.evaluate('()=>{const L=[...(Street26.people?.living||[])].filter(p=>p.z>60&&p.z<76).slice(0,1).map(p=>[p.x,p.y,p.z]);return L[0]||[300,.3,73]}')
- V=[('전체',home)]+[(f'거리{s}',[near[0],near[1]+.9,near[2],home[3],home[4],s]) for s in (160,80,20)]
+ V=[('전체',home)]+[(f'거리{s}',[near[0],near[1]+.9,near[2],home[3],home[4],s]) for s in (80,)]
  p.evaluate('()=>{paused=true;b5Time=9.91;if(window.Day33)Day33.paused=true}')
  for name,pose in V:
   p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',pose);p.wait_for_timeout(1500);im={};r={}
