@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """곡선 매대 위 상품 묶음 검사·고침 (광수 12/27 "공중에 떠 있다 … 전 층, 싹 다 확인"). 화면 없이 자리 자료로 계산
-  python3 tools/float_lots.py [층…]      세기만: 뜸(받치는 면 0)·걸침(밖으로 30% 넘게)·파묻힘(묶음끼리 1.5 cm 넘게). 하나라도 있으면 끝값 1
+  python3 tools/float_lots.py [층…]      세기만: 뜸(받치는 면 0)·걸침(밖으로 30% 넘게)·파묻힘(묶음끼리 1.5 cm 넘게)·봉밑뜸(고리 없는 옷이 봉에서 7 cm 넘게 떨어짐). 하나라도 있으면 끝값 1
   python3 tools/float_lots.py --고침     같은 매대 위 빈자리로 옮김 → 없으면 같은 매장 다른 매대(같은 꼴) 빈자리 → 그래도 없으면 남은 것으로 알림(지우지 않음)
 까닭: shops26_make 가 긴 평대 하나에 여러 집기 상품을 나눠 놓은 뒤, shops26_rest 가 그 평대를 집기 하나씩으로 쪼개면 끝에 있던 작은 상품의 바닥이 없어짐
 순서: shops26_make → shops26_tills → shops26_rest → 이것(--고침)"""
@@ -10,7 +10,7 @@ from shapely.ops import unary_union
 from shapely import affinity
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');P=R+'/lab/gpt/a26/packs/shops26.js';src=open(R+'/tools/shops26_make.py').read()
 g={'__file__':R+'/tools/shops26_make.py','__name__':'읽기'};exec(src[:src.index('def rectp')],g);LOTS,M,frame=g['LOTS'],g['MAP'],g['frame']
-s=open(P).read();m=re.search(r'(?m)^const DATA=(.*?);?(//@자료.*)?$',s);D,_=json.JSONDecoder().raw_decode(m[1]);HANG=('rail','discRail')
+s=open(P).read();m=re.search(r'(?m)^const DATA=(.*?);?(//@자료.*)?$',s);D,_=json.JSONDecoder().raw_decode(m[1]);HANG=('rail','discRail');HOOK=('3F','4F')   # 고리를 따로 그리는 층
 def face(f,w,d,v=0,m=0):
     """매대 한 단의 윗면(도면). 가로 w, 깊이 d, 앞뒤 치우침 v, m = 가장자리 안쪽 여유"""
     if re.match('disc|podium',f['k']):return Point(f['x'],f['y']).buffer(w-m,32)
@@ -52,11 +52,16 @@ def scan(F,d):
     for q in A:
         if q['p'].area<1e-6:continue
         f=d['fx'][d['it'][q['i']][6]]
-        if hang is not None and hang.intersection(q['p']).area>.5*q['p'].area and q['z']>.12:continue   # 봉에 건 옷
+        if hang is not None and hang.intersection(q['p']).area>.5*q['p'].area and q['z']>.12:   # 봉에 건 옷
+            t=max((h['h'] for h in d['fx'] if h['k'] in HANG and math.dist((h['x'],h['y']),(q['p'].centroid.x,q['p'].centroid.y))<max(h['w'],h['d'])),default=0)-q['z']-q['h']
+            if t<.45:
+                if t>.07 and F not in HOOK:bad.append(('봉밑뜸',q,round(t,2)))   # 옷걸이 고리가 없는 층은 봉에 바로 닿아야 함
+                continue
         near=[pz for g_,D_ in K if abs(g_['x']-q['p'].centroid.x)<4 and abs(g_['y']-q['p'].centroid.y)<4 for pz in D_ if -.03<=q['z']-pz[0]<=.03]
         S=[p.buffer(.01) for z,p in near]+[o['p'].buffer(.012) for o in A if o is not q and -.02<=q['z']-(o['z']+o['h'])<=.03 and abs(o['p'].centroid.x-q['p'].centroid.x)<1.5]
         fr=1-(unary_union(S).intersection(q['p']).area/q['p'].area if S else 0)
         if q['z']<.03:continue
+        if fr>.3 and any(o is not q and o['i']==q['i'] and o['z']<q['z']<o['z']+o['h'] and o['p'].buffer(.012).intersection(q['p']).area>.9*q['p'].area for o in A):continue   # 상자·쟁반 안에 담긴 것
         if fr>.3:bad.append(('뜸' if fr>.97 else '걸침',q,round(fr,2)))
     for a in range(len(A)):
         for b in range(a):
@@ -81,9 +86,15 @@ if __name__=='__main__':
                 if b[0]=='파묻힘' and len(b)>3 and b[3]['p'].area<q['p'].area and b[3]['n']!='*':q=b[3]
                 k=(q['i'],q['n'])
                 if k in done:continue
+                if b[0]=='봉밑뜸':q['v'][3]=round(q['v'][3]+b[2]-.01,4);done.add(k);n+=1;A=lots(F,d);continue
                 f0=d['fx'][d['it'][q['i']][6]];grp=pile(A,k);ks={(o['i'],o['n']) for o in grp}
                 if f0['k'] in HANG and q['n']!='*' and .03<q['z']<.12 and q['h']<.6:q['v'][3]=round(q['v'][3]+.12-q['z'],4);done.add(k);n+=1;A=lots(F,d);continue   # 발판 속에 묻힌 것은 발판 위로
                 own=f0['k'] in('cosm','gond2')   # 화장품대·곤도라는 같은 윗면 안에서만 비켜 놓음
+                if b[0]!='파묻힘' and f0['k'] in HANG and q['n']!='*':   # 행거 발판 위 상품: 그 자리에서 발판까지 내림
+                    zlo=min(o['z'] for o in grp);dk=next((z for z,p in decks(f0) if z<.2 and p.buffer(.01).intersection(q['p']).area>.7*q['p'].area),None)
+                    if dk is not None and not any((o['i'],o['n']) not in ks and o['z']<dk+q['h']-.005 and o['z']+o['h']>dk+.012 and o['p'].intersection(q['p']).area>.03*q['p'].area for o in A):
+                        for kk in ks:w=d['gr'][kk[0]][kk[1]];w[3]=round(w[3]+dk-zlo,4);done.add(kk)
+                        n+=1;A=lots(F,d);continue
                 if q['n']=='*' or f0['k'] not in OPEN and not own:lost.append(b);continue
                 v=q['v'];o0=(v[0],v[1]);G0=[affinity.translate(o['p'],-v[0],-v[1]) for o in grp];zlo=min(o['z'] for o in grp);H=max(o['z']+o['h'] for o in grp)-zlo;best=None
                 for f in [f0] if own else sorted((f for f in d['fx'] if f['s']==f0['s'] and f['k'] in OPEN and (f['k']!='win' or f is f0) and math.dist((f['x'],f['y']),o0)<10),key=lambda f:(f is not f0 and math.dist((f['x'],f['y']),o0)>.9,math.dist((f['x'],f['y']),o0))):
