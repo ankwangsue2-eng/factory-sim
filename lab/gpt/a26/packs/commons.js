@@ -1447,6 +1447,10 @@ function buildEntry(C,street=false){
  C.obstacle(40,-12,4.2,4.2)
  cyl(40,-12,3,2.1,.5,ash,48)
  for(let z of [.018,2.98,3.44])cyl(40,-12,z,2.108,.037,buff,56)
+ // 윗판(12/27 장부 39): 둘레 금속띠 · 방사형 이음선 12 · 안쪽 고리 · 축 덮개. 1층 보기는 floor-1F 의 1910-entrance 가 같은 치수로
+ cyl(40,-12,3.5,2.1,.006,'#a5814f',48);cyl(40,-12,3.506,1.95,.007,ash,48);cyl(40,-12,3.513,.55,.006,'#a5814f',24);cyl(40,-12,3.519,.50,.007,ash,24)
+ for(let i=0;i<12;i++){const u=Math.PI*2*(i+.5)/12;box(40+1.25*Math.cos(u),-12+1.25*Math.sin(u),3.513,1.4,.034,.006,'#17100d',u)}
+ cyl(40,-12,3.526,.22,.055,bronze,16);cyl(40,-12,3.581,.1,.03,buff,12)
  cyl(40,-12,0,.077,3,bronze,16)
  let rotating=[],revolving=new T.Group()
  revolving.position.set(40,0,12)
