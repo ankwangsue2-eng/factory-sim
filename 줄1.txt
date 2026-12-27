@@ -1,0 +1,17 @@
+시각 []
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/spot_look.py", line 53, in <module>
+    c=4;M=Image.new('RGB',(360*c,420*((len(R)+c-1)//c)));[M.paste(m,(i%c*360,i//c*420)) for i,m in enumerate(R)];M.save(f'{out}/{name}_{j}.jpg',quality=86)
+                                                                                                                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/Image.py", line 2712, in save
+    save_handler(self, fp, filename)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/JpegImagePlugin.py", line 871, in _save
+    ImageFile._save(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/ImageFile.py", line 671, in _save
+    _encode_tile(im, fp, tile, bufsize, fh)
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/PIL/ImageFile.py", line 691, in _encode_tile
+    encoder.setimage(im.im, extents)
+ValueError: cannot write empty image
+시각 [1320]
+1320 None
+오류 [] 걸림 45
