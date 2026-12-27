@@ -4341,11 +4341,16 @@ const Mesh45=window.Mesh45=(()=>{
  const E=[.007,.01,.0142,.02,.0283,.04,.0566,.08,.113,.16],book=new WeakMap(),jobs=new Map(),stats={builds:0,ms:0,before:0,after:0,list:{}};let timer=0
  const range=g=>{const n=g.index?g.index.count:g.attributes.position.count,a=g.drawRange.start;return [a,Math.max(0,Math.min(n-a,g.drawRange.count))]}
  const state=g=>g.attributes.position.version+'/'+(g.index?.version??'-')+'/'+range(g)
+ const mem44=()=>window.ANS_MEMORY39===true&&window.ANS_MEM44!==false
  let worker=null,busy=null,broken=false
+ // WASM 작업 메모리는 가장 큰 작업 뒤에도 줄지 않는다. 할 일이 남은 동안만 유지.
+ function idle44(){
+  if(mem44()&&worker&&!busy&&!jobs.size){worker.terminate();worker=null}
+ }
  function boot45(){
   if(worker||broken)return
   worker=new Worker('packs/mesh45-worker.js?v='+packV26('mesh45-worker.js'))
-  worker.onerror=e=>{broken=true;jobs.clear();busy=null;console.warn('[mesh45] 온 모양으로 그림',e.message)}
+  worker.onerror=e=>{broken=true;jobs.clear();busy=null;idle44();console.warn('[mesh45] 온 모양으로 그림',e.message)}
   worker.onmessage=({data:d})=>{
    if(d.ready){worker.on=true;work();return}
    const q=busy;busy=null
@@ -4359,7 +4364,7 @@ const Mesh45=window.Mesh45=(()=>{
      if(!g.boundingSphere)g.computeBoundingSphere();t.boundingSphere=g.boundingSphere;t.boundingBox=g.boundingBox;b.sets[l]=t
     }
    }
-   if(jobs.size)timer||=setTimeout(work,0);else dirty=true
+   if(jobs.size)timer||=setTimeout(work,0);else{dirty=true;idle44()}
   }
  }
  function work(){
@@ -4379,8 +4384,9 @@ const Mesh45=window.Mesh45=(()=>{
     for(let d=0;d<3;d++)if(Math.abs(N[d])>L*.97)for(const v of [a,b,c])attr[v/3*size+o+d]=pos[v+d]+1000
    }
    weights.push(s/.005,s/.005,s/.005)
-   busy=q;q.id=id;q.len=len;q.at=performance.now();worker.postMessage({id,index,pos,attr,size,weights,e:s},[index.buffer,pos.buffer,attr.buffer]);return
+   busy=q;q.id=id;q.len=len;q.at=performance.now();worker.postMessage({id,index,pos,attr,size,weights,e:s,mem44:mem44()},[index.buffer,pos.buffer,attr.buffer]);return
   }
+  idle44()
  }
  function use(scene,px){ // px = 1 m 가 화면 몇 점(기기 점)인지. 돌려주는 함수로 되돌림
   if(!Fine45.on||!api.on||!(px>0))return ()=>{}
@@ -4413,7 +4419,10 @@ const Mesh45=window.Mesh45=(()=>{
 const Forms45=window.Forms45={bag:new Map(),wait:new Map(),
  get(k,s){return this.bag.get(k+'-'+s)},
  load(k){const s=['봄','여름','가을','겨울'].indexOf(window.ANS_WARDROBE?.season?.()),id=k+'-'+s,f='forms45/'+id+'.bin';if(!Fine45.on||s<0||!globalThis.PACKV?.[f])return null;if(this.wait.has(id))return this.wait.get(id)
-  const p=fetch('packs/'+f+'?v='+packV26(f)).then(async r=>{if(!r.ok)throw Error(r.status);const u=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),n=new DataView(u.buffer).getUint32(0,true),d=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),o=4+n,m=(u.length-o)/3,ix=new Uint32Array(m);let q=0;for(let i=0;i<m;i++){const z=u[o+i]|u[o+m+i]<<8|u[o+2*m+i]<<16;q+=(z>>>1)^-(z&1);ix[i]=q}
+  const p=fetch('packs/'+f+'?v='+packV26(f)).then(async r=>{if(!r.ok)throw Error(r.status);const u=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),n=new DataView(u.buffer).getUint32(0,true),d=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),o=4+n,m=(u.length-o)/3
+   // 각 마네킹의 지역 번호만 저장한다. 한 칸이라도 16비트를 넘으면 원래 폭을 쓴다.
+   let ix=window.ANS_MEMORY39===true&&window.ANS_MEM44!==false?new Uint16Array(m):new Uint32Array(m),q=0
+   for(let i=0;i<m;i++){const z=u[o+i]|u[o+m+i]<<8|u[o+2*m+i]<<16;q+=(z>>>1)^-(z&1);if(ix.BYTES_PER_ELEMENT===2&&(q<0||q>65535))ix=new Uint32Array(ix);ix[i]=q}
    d.ix=ix;if(this.bag.size>5)this.bag.delete(this.bag.keys().next().value);this.bag.set(id,d);dirty=true}).catch(e=>{console.warn('[마네킹 차례표]',id,e);this.wait.delete(id)});this.wait.set(id,p);return p}}
 window.ANS_RENDERER45=()=>R // 옷장(crowdperf34.js)이 바깥 사람을 그릴 때 화면 배율을 봄
 // 셰이더 미리 잇기: 층을 여는 동안, 그리기 한 번(R.render) 직전에 그 장면에서 처음 보는 재료의 셰이더를 한꺼번에 걸어 둠(기다리지 않음).

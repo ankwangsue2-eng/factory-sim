@@ -777,17 +777,25 @@ function compile(T,batch,ids,opt,fine){
   const out=new Uint32Array(ic),next=Uint32Array.from(bin,b=>b[0]/4)
   const slot=geo.attributes.aS.array
   let off=0
-  for(const {g} of sources){
+  // 기존 몸과 같은 순서로 fine45의 추가 색인도 원본 바이트에서 복원한다.
+  function cuts(q,j,off){
+   if(!q)return
+   for(let l=0;l<3;l++)if(q[1+2*l]>=0)readFine45(fine,q[1+2*l],q[2+2*l],off,out,cut45[j][l+1][0]/4)
+  }
+  for(const {id,g} of sources){
    const f=g.index.array
    for(let t=0;t<f.length;t++){
     const v=off+f[t]
     out[next[slot[v]]++]=v
    }
+   const fr=fine?.models[id+'/'+g.attributes.aP.count+'/'+f.length]
+   if(fr)for(let z=0;z<fr.length;z++)cuts(fr[z],byName.get(id)+z,off)
    off+=g.attributes.aP.count
   }
   for(const [name,b] of extList){
    const start=bin[byName.get(name)][0]/4
    for(let j=0;j<b.ix.length;j++)out[start+j]=off+b.ix[j]
+   cuts(extraFine(name,b),byName.get(name),off)
    off+=b.joint.length
   }
   return out

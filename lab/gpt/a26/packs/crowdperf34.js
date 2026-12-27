@@ -236,6 +236,206 @@ function vat(o){
   }
   for(const id of [...attributes,'iR'])stats.newBytes+=g.attributes[id].array.byteLength
  }
+ // 거리 옷: 지금 보이는 사람만 한 벌의 점 버퍼에 둔다. 순서만 바뀌면
+ // 점 버퍼는 유지하고 제출 순서의 색인 한 벌만 교체한다.
+ let streetRenderer44=null
+ const street44=()=>mem44&&channel44()==='STREET'
+ function streetLayout44(){
+  const page=pages.values().next().value
+  if(!seen.length){
+   if(page)drop(page)
+   return null
+  }
+  if(page&&!pending.length&&page.list.length===seen.length)return page
+  const keep=new Set(seen),ordered=[]
+  if(page)for(const a of page.list){
+   if(keep.has(a)){ordered.push(a);continue}
+   const q=cache.get(a.p)
+   q[a.copy]=null
+   if(!q.some(Boolean))cache.delete(a.p)
+   free.push(a.id)
+  }
+  for(const a of pending){a.id=free.pop();ordered.push(a)}
+  const n=ordered.reduce((x,a)=>x+a.n,0)
+  const g=new T.BufferGeometry()
+  g.boundingSphere=new T.Sphere(new T.Vector3(),Infinity)
+  const next={g,n,views:[],list:ordered,last:tick,owner44:'STREET'}
+  watchStreet44(next)
+  // 기존 사람이 연속된 구간은 GPU에서 바로 복사한다. 새 옷만 JS에서 보낸다.
+  const runs=[]
+  let v=0
+  for(const a of ordered){
+   const last=runs[runs.length-1]
+   if(a.page&&last&&!last.item&&last.src+last.n===a.v)last.n+=a.n
+   else runs.push({src:a.v,dst:v,n:a.n,item:a.page?null:a})
+   a.v=v;v+=a.n
+  }
+  if(!copyStreet44(page,g,n,runs)){
+   // 일반 Three 빌드와 최초 표시: 원본 명세를 차례대로 한 번만 재생한다.
+   const data=meshData(T,n,0)
+   for(const k of attributes)g.setAttribute(k,data.attributes[k].onUpload(uploaded))
+   g.setAttribute('iR',new T.BufferAttribute(new Uint16Array(n),1).onUpload(uploaded))
+   for(const a of ordered){
+    const t=a.tmp||shape(a.p).tmp
+    for(const k of attributes){
+     const b=g.attributes[k]
+     b.array.set(t.attributes[k].array,a.v*b.itemSize)
+    }
+    g.attributes.iR.array.fill(a.id,a.v,a.v+a.n)
+   }
+   next.sent44=n*40
+  }else next.sent44=pending.reduce((x,a)=>x+40*a.n,0)
+  g.setAttribute('position',g.attributes.aP)
+  if(page){
+   pages.delete(page)
+   page.g.dispose()
+  }
+  for(const a of ordered){a.page=next;a.ranges45=[]}
+  pages.add(next);vertices=n
+  return next
+ }
+ // 첫 draw 전에 교체되면 Three의 dispose 리스너가 아직 없다.
+ function watchStreet44(page){
+  page.g.addEventListener('dispose',()=>{
+   if(pages.has(page))reset()
+   if(page.lost44)return
+   const gpu=streetRenderer44?.attributes26
+   for(const k of attributes.concat('iR')){
+    const b=page.g.attributes[k]
+    if(b?.isGLBufferAttribute)gpu?.remove(b)
+   }
+  })
+ }
+ function copyStreet44(page,g,n,runs){
+  if(!page||!runs.some(q=>!q.item))return false
+  const r=streetRenderer44,z=r?.getContext(),gpu=r?.attributes26
+  if(!gpu?.update||!gpu.remove||!T.GLBufferAttribute||!z?.copyBufferSubData||z.isContextLost())return false
+  const ids=attributes.concat('iR'),src=page.g.attributes
+  if(ids.some(k=>!gpu.get(src[k])?.buffer))return false
+  const read=z.COPY_READ_BUFFER,write=z.COPY_WRITE_BUFFER
+  const before=z.getParameter(z.COPY_READ_BUFFER_BINDING),after=z.getParameter(z.COPY_WRITE_BUFFER_BINDING)
+  try{
+   for(const k of ids){
+    const a=src[k],x=gpu.get(a),stride=a.itemSize*x.bytesPerElement
+    const out=z.createBuffer()
+    if(!out)throw Error('거리 옷 GPU 버퍼')
+    const b=new T.GLBufferAttribute(out,x.type,a.itemSize,x.bytesPerElement,n)
+    b.normalized=a.normalized
+    b.array=new a.array.constructor(0)
+    g.setAttribute(k,b);gpu.update(b,z.ARRAY_BUFFER)
+    z.bindBuffer(read,x.buffer);z.bindBuffer(write,out)
+    z.bufferData(write,n*stride,z.STATIC_DRAW)
+    for(const q of runs){
+     if(!q.item)z.copyBufferSubData(read,write,q.src*stride,q.dst*stride,q.n*stride)
+     else{
+      const u=k==='iR'?new Uint16Array(q.n).fill(q.item.id):q.item.tmp.attributes[k].array
+      z.bufferSubData(write,q.dst*stride,u)
+     }
+    }
+   }
+  }catch{
+   for(const b of Object.values(g.attributes))gpu.remove(b)
+   return false
+  }finally{z.bindBuffer(read,before);z.bindBuffer(write,after)}
+  return true
+ }
+ // 같은 명단의 순서만 바뀌면 이미 올라간 색인에서 움직인 구간만 모은다.
+ // WebGL2의 요소 버퍼끼리만 복사하고 임시 버퍼는 즉시 반환한다.
+ function reorderStreet44(g){
+  const r=streetRenderer44,z=r?.getContext(),src=r?.attributes26?.get(g.index)?.buffer
+  if(!src||!z?.copyBufferSubData||z.isContextLost())return false
+  const b=g.index.array.BYTES_PER_ELEMENT,moves=[]
+  let start=0,bytes=0
+  for(const a of seen){
+   const n=a.length44*b,prev=moves[moves.length-1]
+   if(start!==a.start44&&n){
+    if(prev&&prev.from+prev.n===a.start44*b&&prev.to+prev.n===start*b)prev.n+=n
+    else moves.push({from:a.start44*b,to:start*b,n,at:bytes})
+    bytes+=n
+   }
+   start+=a.length44
+  }
+  if(start!==g.index.count)return false
+  if(bytes){
+   const read=z.COPY_READ_BUFFER,write=z.COPY_WRITE_BUFFER,el=z.ELEMENT_ARRAY_BUFFER
+   const old=z.getParameter(z.ELEMENT_ARRAY_BUFFER_BINDING)
+   const from=z.getParameter(z.COPY_READ_BUFFER_BINDING),to=z.getParameter(z.COPY_WRITE_BUFFER_BINDING)
+   const tmp=z.createBuffer()
+   if(!tmp)return false
+   try{
+    z.bindBuffer(el,tmp);z.bufferData(el,bytes,z.STREAM_COPY);z.bindBuffer(el,old)
+    z.bindBuffer(read,src);z.bindBuffer(write,tmp)
+    for(const m of moves)z.copyBufferSubData(read,write,m.from,m.at,m.n)
+    z.bindBuffer(read,tmp);z.bindBuffer(write,src)
+    for(const m of moves)z.copyBufferSubData(read,write,m.at,m.to,m.n)
+   }catch{return false}
+   finally{z.bindBuffer(el,old);z.bindBuffer(read,from);z.bindBuffer(write,to);z.deleteBuffer(tmp)}
+  }
+  start=0
+  for(let i=0;i<seen.length;i++){
+   const a=seen[i]
+   a.ord44=i;a.start44=start;start+=a.length44
+  }
+  return true
+ }
+ function selectStreet44(s,force){
+  const page=pages.values().next().value,px=density45(),hist=s.levels45=[0,0,0,0]
+  let changed=false,order=false,rebuild=!page?.g.index
+  for(let i=0;i<seen.length;i++){
+   const a=seen[i],l=detail45(a,px)
+   hist[l]++
+   if(table[4*a.id]!==a.row){table[4*a.id]=a.row;changed=true}
+   if(a.level45!==l)rebuild=true
+   if(a.ord44!==i)order=true
+   a.level45=l
+  }
+  if(changed)lookup.needsUpdate=true
+  if(!force&&!order&&!rebuild)return s.costume
+  hide()
+  if(!page){
+   s.costume=s.retained=s.vertices=s.pages=s.ranges=s.draws=0
+   return 0
+  }
+  const g=page.g
+  if(!rebuild&&(!order||reorderStreet44(g)))return submitStreet44(s,page,g.index.count)
+  let count=0
+  page.wait=[]
+  for(let i=0;i<seen.length;i++){
+   const a=seen[i]
+   a.ord44=i;a.start44=count;a.ranges45=[]
+   queue45(a,a.level45)
+   a.length44=page.wait[i].count;count+=a.length44
+  }
+  // 순번이 섞여도 한 drawElements가 같은 순서로 같은 세모를 그린다.
+  const index=page.n<65536?new Uint16Array(count):new Uint32Array(count)
+  let j=0
+  for(const {a,blocks} of page.wait)for(const [src,k] of blocks){
+   const base=a.v+k
+   for(let i=0;i<src.length;i++)index[j++]=base+src[i]
+  }
+  page.wait.length=0
+  if(g.index){
+   // r147은 geometry 폐기 때 등록된 모든 속성을 지운다. 재사용할 점은 분리한다.
+   const keep=g.attributes
+   pages.delete(page);g.attributes={}
+   try{g.dispose()}finally{g.attributes=keep;pages.add(page)}
+  }
+  g.setIndex(new T.BufferAttribute(index,1).onUpload(uploaded))
+  g.setDrawRange(0,count)
+  page.views[0]={g,owner:page}
+  s.newBytes+=index.byteLength+page.sent44;page.sent44=0
+  return submitStreet44(s,page,count)
+ }
+ function submitStreet44(s,page,count){
+  if(count){
+   const d=run(0,page.views[0])
+   d.runs=1;d.lens[0]=d.total=count;d.offs[0]=0
+  }
+  s.retained=cache.size;s.vertices=vertices;s.pages=1
+  s.ranges=s.draws=+!!count
+  s.costume=count/3
+  return s.costume
+ }
  function restore(){if(undo){undo();undo=null}}
  function run(i,page){
   let d=draws[i]
@@ -246,6 +446,7 @@ function vat(o){
    draws.push(d);batch.mesh.add(mesh)
    mesh.onBeforeRender=r=>{
     watch(r)
+    if(street44())streetRenderer44=r
     restore()
     const g=mesh.geometry,bytes=g.index.array.BYTES_PER_ELEMENT
     if(d.runs===1){g.setDrawRange(d.offs[0]/bytes,d.total);return}
@@ -292,9 +493,14 @@ function vat(o){
    if(a.page){a.page.last=tick;a.page.owner44=channel44()}
    a.row=row;seen.push(a)
   }
+  if(street44()){
+   streetLayout44()
+   pending.length=0
+   return selectStreet44(s,true)
+  }
   // Evict unreferenced pages first, then recycle a fragmented full cache.
   for(const page of pages)if(page.last!==tick&&(
-   (mem44&&page.owner44==='STREET')||free.length<pending.length||tick-page.last>90
+   free.length<pending.length||tick-page.last>90
   ))drop(page)
   if(pending.length>free.length){
    // When the slot budget is exhausted, rebuild from profiles, not GPU data.
@@ -355,6 +561,7 @@ function vat(o){
   let count=0,src=a.tmp?.index.array
   const blocks=[]
   if(!parts){
+   if(!src)src=shape(a.p).tmp.index.array
    blocks.push([src,0]);count=src.length
   }else for(let j=0;j<parts.length;j+=6){
    const cut=l?parts[j+2+l]:-1
@@ -397,6 +604,7 @@ function vat(o){
   wait.length=0;s.newBytes+=ix.byteLength
  }
  function select45(s,force=false){
+  if(street44())return selectStreet44(s,force)
   const px=density45(),hist=s.levels45=[0,0,0,0]
   for(const a of seen){
    const l=detail45(a,px)
