@@ -16560,7 +16560,7 @@ function environmentCache12(W,C,rig){
     if(rimLight26)rim26.emissive=new T.Color(.362,.305,.212).multiplyScalar(bounce26)
     if(tilesLight26)tiles26.emissive=new T.Color(.323,.273,.193).multiplyScalar(bounce26)
     try{
-     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);if(court26)court26.site(W,camera,span,()=>vista26.paint(W,camera,R));else if((C.floor12===13&&!wide||C.floor12===14||C.floor12===15||C.floor12===16&&camera.isPerspectiveCamera)&&!photo)(site26??=view26(T,C)).draw(W,camera,R,wide?wide.site:cull195);
+     R.setRenderTarget(cell);R.info.reset();R.clear();if(two)prepass(camera);if(court26)court26.site(W,camera,span,()=>vista26.paint(W,camera,R));else if((C.floor12===13&&!wide||C.floor12===14||C.floor12===15||C.floor12===16&&camera.isPerspectiveCamera)&&!photo&&!(globalThis.ANS_HIGH35&&camera.isOrthographicCamera)/* 정밀 모드(same35)는 wide·court26 을 안 쓰므로 층 보기에서 간추린 바깥(view26: 큰 화면·램프·파라솔·다리가 없음)으로 떨어졌음 → 16·17층처럼 바깥 전부 그림(12/27) */)(site26??=view26(T,C)).draw(W,camera,R,wide?wide.site:cull195);
      else if(wide)wide.site(W,camera,span,()=>vista26.paint(W,camera,R))
      else if(!(!photo&&C.sealed29?.(camera))&&!(staffOnly&&C.covered05(camera))&&!(C.floor12===17&&!photo&&C.vip17?.covered(camera))){
       if(camera.isPerspectiveCamera&&!photo&&(C.floor12===7||C.floor12>=10)){
