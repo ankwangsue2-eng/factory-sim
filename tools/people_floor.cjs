@@ -467,7 +467,9 @@ for(const i of wide){if(pairs.length>=10)break;const p=[nav.X[i],nav.Y[i]],a=rnd
 if(look.length||N===6)for(const [i,k] of ['보안','미화','보안','미화'].entries()){const w=walk[floor((i+.5)*walk.length/4)];if(w)patrol.push({kind:k,q:w})}
 // 3-6 퇴식구: 앞뒤 두 면
 const returns=[]
-for(const q of items.filter(q=>/퇴식|반납대/.test(q.label)&&!/주문대/.test(q.label)))for(const s of [1,-1])for(const k of [-1,1]){const p=[q.x+sin(q.a)*s*(q.d/2+.35)+cos(q.a)*k*q.w*.277,q.z+cos(q.a)*s*(q.d/2+.35)-sin(q.a)*k*q.w*.277];if(reach(p))returns.push(P([...p,s>0?q.a+PI:q.a]))}
+// 앞(뚫린 쪽)이 먼저. 앞에 붙은 얇은 이름판(그려진 것 5 cm)에 걸려 못 서면 조금씩 물러서 서 봄. 뒤쪽은 앞에 한 자리도 없을 때만
+// (12/27 광수 20:49 "음식 허공에 두네": 지하 1층 앞자리가 2 cm 모자라 빠지고 막힌 뒤쪽만 남아, 식판이 손님 등 뒤 허공에 놓였음)
+for(const q of items.filter(q=>/퇴식|반납대/.test(q.label)&&!/주문대/.test(q.label))){let got=0;for(const s of [1,-1]){if(got)break;for(const k of [-1,1])for(const e of [.35,.38,.42,.47]){const p=[q.x+sin(q.a)*s*(q.d/2+e)+cos(q.a)*k*q.w*.277,q.z+cos(q.a)*s*(q.d/2+e)-sin(q.a)*k*q.w*.277];if(reach(p)){returns.push(P([...p,s>0?q.a+PI:q.a]));got++;break}}}if(q.label&&!got)miss.push(['반납할 앞자리가 없음',q])}
 // 3-7 드나드는 곳: 승강기 문 앞(손님 쪽), 에스컬레이터는 게임이 바닥에 그리는 초록 화살표·진입 금지 자리
 const portals=[]
 function pip([x,z],r){let c=false;for(let i=0,j=r.length-1;i<r.length;j=i++){const[a,b]=r[i],[d,e]=r[j];if(b>z!==e>z&&x<(d-a)*(z-b)/(e-b)+a)c=!c}return c}
