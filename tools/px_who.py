@@ -14,7 +14,7 @@ with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for f,P in json.loads(sys.argv[1]).items():
     p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=1,has_touch=True,is_mobile=True);p.set_default_timeout(600000)
-    p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(2500);y=p.evaluate('()=>readPose()[1]')
+    p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people='+os.environ.get('PPL','1')+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(2500);y=p.evaluate('()=>readPose()[1]')
     for n in dict.fromkeys(q[0] for q in P):
       p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[C[n-1][0],y,C[n-1][1],0,1.0,46]);p.wait_for_timeout(2500)
       for r in p.evaluate(JS,[q[1:] for q in P if q[0]==n]):print(f,'칸',n,r[0],r[1],'층높이',round(y,2));[print('    ',x) for x in r[2:]]
