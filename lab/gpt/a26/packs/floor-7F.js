@@ -2056,6 +2056,7 @@ function kitchen26(T,parent,entries,F){
  }
 
   let eye=null;
+  let dot45=0;   // 지름이 기기 점 하나보다 작은 조각만 안 그림(Fine45, 12/27). 끄기 &fine45=0
   const show=r=>{if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(eye){
     if(r.band&&r.band!==1)return false
@@ -2067,7 +2068,7 @@ function kitchen26(T,parent,entries,F){
    }
    if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
-   return fr.intersectsSphere(sphere)};
+   return 2*r.r>=dot45&&fr.intersectsSphere(sphere)};
   const sync=(pose,cam)=>{
    eye26=cam.isOrthographicCamera?[sin(pose[3]),cos(pose[3])]:null;
    vista.reset();releaseView();
@@ -2077,7 +2078,7 @@ function kitchen26(T,parent,entries,F){
     const stop=(dy+1.7)/sin(pitch);
     if(stop>cam.near+2&&stop<cam.far){cam.far=stop;cam.updateProjectionMatrix();interiorView(cam,pose,h-1.7-cos(pose[4])*pose[5])}
    }
-   eye=cam.isPerspectiveCamera?cam.position:null;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;wide=false;
+   eye=cam.isPerspectiveCamera?cam.position:null;dot45=win.Fine45?.on&&cam.isOrthographicCamera?pose[5]/innerHeight/(window.devicePixelRatio||1):0;span=pose[5];top=cam.isPerspectiveCamera||!!C.groups.sliceLid?.visible;wide=false;
    planView=false;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    if(cam.isOrthographicCamera&&pose[4]>.00001)cam.getWorldDirection(U.facing).negate();else U.facing.set(0,0,0);

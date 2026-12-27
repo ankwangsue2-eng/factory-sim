@@ -964,6 +964,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
   const fr=new T.Frustum(),pr=new T.Matrix4(),mat=new T.Matrix4().makeTranslation(260,h,18),sphere=new T.Sphere();
   let span=0,top=false,wide=false,planView=false;
   let mid=false;
+  let dot45=0;   // 지름이 기기 점 하나보다 작은 조각만 안 그림(Fine45, 12/27). 끄기 &fine45=0
   const show=r=>{if(r.fitting35>=0&&!win.Outfit35?.interior("3F",r.fitting35))return false; if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.tile)return (viewMode[r.row]===3||viewMode[r.row]===2)&&(!ortho||r.tile.dot(eye)>.00001);
    if(r.merchandisingRow&&stock2[r.row]){if(r.band>1||r.top&&!top)return false}
@@ -974,12 +975,12 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
     if(r.band>1||r.top&&!top)return false; // 광수 12/25 "의자가 멀리서와 가까이서 다르다": 멀리용 대역(다른 색·다리 없는 상자·그림판)을 없애고 어느 배율에서나 같은 물건 하나만 씀
    }
    sphere.center.copy(r.ctr);sphere.radius=r.r;
-   return fr.intersectsSphere(sphere)
+   return 2*r.r>=dot45&&fr.intersectsSphere(sphere)
   };
   let ortho=false;
   const sync=(pose,cam)=>{
    eye26=cam.isOrthographicCamera?[sin(pose[3]),cos(pose[3])]:null;
-   span=pose[5];top=!!C.groups.sliceLid?.visible;wide=false;
+   dot45=win.Fine45?.on&&cam.isOrthographicCamera?pose[5]/innerHeight/(window.devicePixelRatio||1):0;span=pose[5];top=!!C.groups.sliceLid?.visible;wide=false;
    mid=false;planView=false;
    fr.setFromProjectionMatrix(pr.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).multiply(mat));
    ortho=cam.isOrthographicCamera;shopsAt(span,cam,fr);

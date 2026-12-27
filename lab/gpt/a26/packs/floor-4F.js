@@ -393,10 +393,11 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
   // Whole-screen level by zoom only; it lets go a little lower than it takes hold.
   // 벌마다 겉모양이 움직이는 거리(m, slim 의 px)가 화면 반 점(기기 점) 안일 때만 그 벌(Fine45, 12/27). 끄기 &fine45=0
   const pick=span=>win.Fine45?.level([0,.009,.0257,.0411],innerHeight/span)||0;
+  let dot45=0;   // 지름이 기기 점 하나보다 작은 조각만 안 그림(붙들고 있는 배율 가운데 가장 가까운 것 기준, Fine45 12/27)
   const show=r=>{if(r.fitting35>=0&&!win.Outfit35?.interior("4F",r.fitting35))return false; if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
-   return fr.intersectsSphere(sphere)
+   return 2*r.r>=dot45&&fr.intersectsSphere(sphere)
   };
   const sync=(pose,cam)=>{
    eye26=cam.isOrthographicCamera?[sin(pose[3]),cos(pose[3])]:null;
@@ -404,7 +405,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    const next=flat?pick(pose[5]):0;
    win.Outfit35?.refresh("4F",U,()=>{heldSpan=0})
    if(lid===top&&low===down&&next===level&&covered(cam,pose[5]))return;
-   top=lid;down=low;level=next;wide=level>1?1.16:level?1.25:1.35;heldSpan=flat?pose[5]*wide:0;field.makeScale(1/wide,1/wide,.2);
+   top=lid;down=low;level=next;wide=level>1?1.16:level?1.25:1.35;heldSpan=flat?pose[5]*wide:0;dot45=win.Fine45?.on&&flat?heldSpan*.6/innerHeight/(window.devicePixelRatio||1):0;field.makeScale(1/wide,1/wide,.2);
    hold.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(flat)hold.premultiply(field);
    fr.setFromProjectionMatrix(pr.copy(hold).multiply(mat));
    log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(show,down),0);
