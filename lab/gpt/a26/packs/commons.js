@@ -9713,7 +9713,7 @@ function section12(C,level){
   return abs(dx*cos(a)+dy*sin(a))<w*.5+c&&abs(dx*sin(a)-dy*cos(a))<c+1.25
  })
  for(const [X,Z]of vip17?[]:posts[level]||[]){
-  const x=X-260,y=18-Z
+  const x=X-260,front=window.Shops26?.way41f?.post(f,x,18-Z),y=front??(18-Z)
   if(!ring(x,y)||!clearDoor(x,y,.7)||zones.some(([,,p])=>fits(x,y,p)))continue
   function soffit20(x,y){
    if(!data.roof20)return wallTop18
@@ -9728,13 +9728,15 @@ function section12(C,level){
   }
   const H=soffit20(x,y)
   if(H<2.6||[0,1,2,3].some(i=>abs(soffit20(x+.4*cos(i*a90),y+.4*sin(i*a90))-H)>.018))continue
-  occupied.push([x,y,.65]);field(x,y,2.1,2.1,0,.65,true)
-  cyl(x,y,0,.54,.115,bronze,16);cyl(x,y,.115,.482,.26,walnut,16)
-  cyl(x,y,.375,.635,.069,oak,18);cyl(x,y,.444,.609,.024,'#CBAD84',18)
+  // 좁은 곳은 몸통·머리·받침 네 단을 유지하고 발치의 돌출 폭만 줄인다.
+  const slim=front!=null,R=slim?.41:.65
+  occupied.push([x,y,R]);field(x,y,2.1,2.1,0,R,true)
+  cyl(x,y,0,slim?.365:.54,.115,bronze,16);cyl(x,y,.115,slim?.34:.482,.26,walnut,16)
+  cyl(x,y,.375,slim?.4:.635,.069,oak,18);cyl(x,y,.444,slim?.384:.609,.024,'#CBAD84',18)
   cyl(x,y,.468,.318,H-.533,cream,14).userData.column18=true
   cyl(x,y,.468,.329,.036,gold,14)
   cyl(x,y,H-.065,.345,.065,bronze,14).userData.column18=true
-  info.columns++;gridLog20.push([X,Z,H])
+  info.columns++;gridLog20.push([X,front==null?Z:18-y,H])
  }
  if(data.a20){
   // Zones of type "wall" are filled solids, including curved residual spaces.
