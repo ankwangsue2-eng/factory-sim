@@ -19,11 +19,12 @@ JS=r'''async key=>{const T=THREE,q=window.B5,f=parseInt(key),lv=JYP_DATA.levels[
  const G=.25,X0=14,Y0=0,NX=Math.ceil(52/G),NY=Math.ceil(68/G),grid=new Float32Array(NX*NY);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)grid[j*NX+i]=Math.abs(dist(X0+(i+.5)*G,Y0+(j+.5)*G))
  const near=(x,y)=>{const i=Math.floor((x-X0)/G),j=Math.floor((y-Y0)/G);return i>=0&&j>=0&&i<NX&&j<NY&&grid[j*NX+i]<D+.2}
  const mesh=[],id=new Map(),have=new Set(),A=new T.Matrix4(),B=new T.Matrix4(),v=new T.Vector3(),w=new Float32Array(9),bb=new T.Box3(),tris=new Map()
- const Yl=lv-.03,Yh=lv+4.3
+ const Yl=lv-.03,Yh=lv+4.3,scenes=[]
+ let SI=0
  const take=R0=>R0.traverse(o=>{if(!o.isMesh||!vis(o))return;const g=o.geometry,a=g.attributes.position;if(!a||g.isInstancedBufferGeometry)return
   const mats=[].concat(o.material);if(mats.every(m=>!m||m.visible===false||m.colorWrite===false||m.blending===T.AdditiveBlending))return
   const nm=o.name||mats[0]?.name||'';if(/하늘|sky|rain|snow|비 |눈 /i.test(nm)||o.isSkinnedMesh)return
-  let path='';for(let p=o;p;p=p.parent)path+=(p.name||p.type)+'<';if(/exterior/.test(path))return
+  let path='';for(let p=o;p;p=p.parent)path+=(p.name||p.type)+'<';path='s'+SI+' '+path
   o.updateMatrixWorld();const ix=g.index,L=ix?ix.count:a.count,s=Math.max(0,g.drawRange.start),e=Math.min(L,s+g.drawRange.count),K=o.isInstancedMesh?o.count:1
   if(!id.has(o)){id.set(o,mesh.length);mesh.push([nm.slice(0,70),path.slice(0,120),mats.map(m=>(m?.name||'')+(m?.transparent?'~':'')).join('|').slice(0,60)])}
   const m=id.get(o);if(!g.boundingBox)g.computeBoundingBox()
@@ -36,7 +37,8 @@ JS=r'''async key=>{const T=THREE,q=window.B5,f=parseInt(key),lv=JYP_DATA.levels[
     let h1=m*7+k*31|0,h2=17;for(let d=0;d<9;d++){const c=Math.round(w[d]*2000);h1=Math.imul(h1^c,16777619);h2=Math.imul(h2+c,2654435761)^h2>>>13}const hh=(h1>>>0)*2097152+((h2>>>0)&2097151);if(have.has(hh))continue;have.add(hh)
     if(!list){const kk=m+':'+k;list=tris.get(kk);if(!list)tris.set(kk,list=[])}
     for(let d=0;d<9;d++)list.push(w[d])}}})
- for(const a of [0,Math.PI,Math.PI/2,-Math.PI/2])for(const y of [2,33,64]){q.pose([300,lv+1,18-y,a,1.2,33]);for(let i=0;i<2;i++){q.render(9.91,true);await wait(250)}q.C.scene.updateMatrixWorld(true);take(q.C.scene)}
+ for(const a of [0,Math.PI,Math.PI/2,-Math.PI/2])for(const y of [2,33,64]){q.pose([300,lv+1,18-y,a,1.2,33]);const got=new Set([q.C.scene]),own=R.render;R.render=function(s,c){if(s?.isScene)got.add(s);return own.call(this,s,c)};for(let i=0;i<2;i++){q.render(9.91,true);await wait(250)}delete R.render;if(R.render!==own)R.render=own
+  for(const s of got){if(!scenes.includes(s))scenes.push(s);SI=scenes.indexOf(s);s.updateMatrixWorld(true);take(s)}}
  // 덩어리: 같은 물건·같은 벌 안에서 꼭짓점이 맞닿은 세모끼리
  const part=[],r3=v=>Math.round(v*1000)/1000
  const hull=P=>{P.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);const c=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]),H=[];for(const p of P){while(H.length>1&&c(H.at(-2),H.at(-1),p)<=1e-9)H.pop();H.push(p)}const n=H.length+1;for(let i=P.length-2;i>=0;i--){const p=P[i];while(H.length>=n&&c(H.at(-2),H.at(-1),p)<=1e-9)H.pop();H.push(p)}H.pop();return H}
@@ -49,7 +51,7 @@ JS=r'''async key=>{const T=THREE,q=window.B5,f=parseInt(key),lv=JYP_DATA.levels[
    for(const t of g)for(let d=0;d<3;d++){const x=L[t*9+d*3],y=L[t*9+d*3+2],z=L[t*9+d*3+1]-lv;lo=Math.min(lo,z);hi=Math.max(hi,z);const s=Math.round(x*200)+','+Math.round(y*200)+(z<1.2?'a':'b');if(seen.has(s))continue;seen.add(s);const dd=dist(x,y);d0=Math.min(d0,dd);d1=Math.max(d1,dd);if(z<1.2){e0=Math.min(e0,dd);e1=Math.max(e1,dd)}P.push([x,y])}
    const H=P.length>2?hull(P):P
    part.push([m,k,g.length,r3(lo),r3(hi),r3(d0),r3(d1),e0>1e8?null:r3(e0),e1<-1e8?null:r3(e1),...H.flatMap(p=>[r3(p[0]),r3(p[1])])])}}
- return {key,lv,line:line.map(p=>[r3(p[0]),r3(p[1])]),mesh,part,tri:have.size}}'''
+ return {key,lv,line:line.map(p=>[r3(p[0]),r3(p[1])]),mesh,part,tri:have.size,scenes:scenes.map(s=>s.name||s.uuid.slice(0,6))}}'''
 SET="a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}"
 # 모서리 사진 자리 [x(평면), y(평면), 방향, 내려보는 각, 넓이]
 CORNER=[[22.2,58.6,0,1.45,9],[22.6,58.2,.7,.75,8],[57.8,58.6,0,1.45,9],[57.4,58.2,-.7,.75,8]]
@@ -68,7 +70,7 @@ with sync_playwright() as w:
         for i,m in enumerate(I):W.paste(m,(640*i,0))
         W.save(f'{out}/{f}_모서리.jpg',quality=88)
       if DUMP:
-        r=p.evaluate(JS,f);json.dump(r,open(f'{out}/{f}.json','w'),ensure_ascii=False,separators=(',',':'));print(f,'세모',r['tri'],'물건',len(r['mesh']),'덩어리',len(r['part']),end=' ')
+        r=p.evaluate(JS,f);json.dump(r,open(f'{out}/{f}.json','w'),ensure_ascii=False,separators=(',',':'));print(f,'장면',r['scenes'],'세모',r['tri'],'물건',len(r['mesh']),'덩어리',len(r['part']),end=' ')
       print(f,'오류',err[:3],round(time.time()-t),'초',flush=True)
     except Exception as e:print(f,'실패',str(e)[:500],err[:3],flush=True)
     p.close()
