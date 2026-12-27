@@ -1,2 +1,2 @@
-FRAMES=8 python3 tools/door_drawn.py 15F 11F 12F 16F 10F 9F
-FRAMES=8 python3 tools/door_drawn.py 1F B1 4F 5F 7F
+FRAMES=6 python3 tools/door_drawn.py 15F 11F 12F 13F 14F 16F 17F 8F 9F 10F 1F B1 2F 3F 4F 5F 6F 7F
+python3 tools/people_door_shot.py out 11F "두짝여닫이:35:.6:.85:5:e"; python3 tools/people_door_shot.py out 13F "미닫이:25:.6:.85:5:e"; python3 tools/people_door_shot.py out 14F "외짝여닫이:31:.6:.85:5:e"; python3 tools/people_door_shot.py out 10F "유리문:4:.6:.85:6:e"; python3 tools/people_door_shot.py out 12F "미는문:41:0:1.35:4:e"; python3 tools/people_door_shot.py out 2F "카드문:card:.6:.85:5:c"
