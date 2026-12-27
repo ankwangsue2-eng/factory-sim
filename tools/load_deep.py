@@ -26,10 +26,13 @@ with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for f in sys.argv[2:]:
     p=b.new_page(viewport={'width':200,'height':300});p.set_default_timeout(400000);c=p.context.new_cdp_session(p);errs=[];p.on('pageerror',lambda e:errs.append(str(e)[:200]))
+    p.add_init_script('''(()=>{const G=WebGL2RenderingContext.prototype,L=window.__gl=[];let src=new Map();const at=()=>{const a=(new Error().stack||'').split('\\n').map(x=>x.trim().replace(/^at /,'').replace(/\\(?https?:.*\\/([^/?]+)(\\?[^:]*)?:(\\d+):\\d+\\)?/,'$1:$3')).filter(x=>!/index.html:127$|:127$|__gl|<anonymous>:/.test(x));return a.slice(0,4).join(' < ')}
+ const ss=G.shaderSource,as=G.attachShader;G.shaderSource=function(o,t){o.__t=t;return ss.call(this,o,t)};G.attachShader=function(p,o){(p.__s||=[]).push(o.__t);return as.call(this,p,o)}
+ for(const n of ['getProgramInfoLog','getProgramParameter','texSubImage2D','texImage2D','generateMipmap','bufferData','linkProgram']){const f=G[n];G[n]=function(...a){const t=performance.now(),r=f.apply(this,a),d=performance.now()-t;if(n==='linkProgram'||d>3){const p=a[0];let k='';if(/rogram/.test(n)){k=(/SHADER_NAME (.*)/.exec(p.__s?.[0]||'')||[])[1]+' '+(p.__s||[]).map(x=>x.length).join('/')+' '+(p.__id??=L.n=(L.n||0)+1)}else k=a.map(x=>typeof x==='number'?x:x?.constructor?.name+(x?.width?x.width+'x'+x.height:x?.length||'')).join(',').slice(-60);L.push([n,Math.round(d),Math.round(t),k,at()])}return r}}})()''')
     p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(5000)
-    p.evaluate('''()=>{const W=R6Health.watch.bind(R6Health);window.__m=[];R6Health.watch=s=>{__m.push([s,performance.now()]);return W(s)}}''')
+    p.evaluate('''()=>{const W=R6Health.watch.bind(R6Health);window.__m=[];__gl.length=0;R6Health.watch=s=>{__m.push([s,performance.now()]);return W(s)}}''')
     c.send('Profiler.enable');c.send('Profiler.setSamplingInterval',{'interval':1000});c.send('Profiler.start')
-    r=p.evaluate('''async k=>{const t=performance.now();await enterFloor(k);const e=performance.now();return {total:(e-t)/1000,marks:__m.map(([s,x])=>[s,+((x-t)/1000).toFixed(2)])}}''',f)
+    r=p.evaluate('''async k=>{const t=performance.now();await enterFloor(k);const e=performance.now();return {total:(e-t)/1000,t0:t,gl:__gl.slice(),marks:__m.map(([s,x])=>[s,+((x-t)/1000).toFixed(2)])}}''',f)
     P=c.send('Profiler.stop')['profile'];N={n['id']:n for n in P['nodes']};par={}
     for n in P['nodes']:
       for q in n.get('children',[]):par[q]=n['id']
