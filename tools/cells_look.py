@@ -9,7 +9,7 @@ with sync_playwright() as w:
   for f in sys.argv[3:]:
     p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(600000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:200]))
     p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
-    p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(2500);y=p.evaluate('()=>readPose()[1]')
+    p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(2500);os.environ.get('MIN') and p.evaluate('m=>Day33.seek(m)',int(os.environ['MIN']));y=p.evaluate('()=>readPose()[1]')
     for n in cells:
       q=[307,y,-8,0,1.2,max(188,146/(390/844))] if n==0 else [C[n-1][0],y,C[n-1][1],0,1.0,46]
       p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',q);p.wait_for_timeout(2500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(500);p.screenshot(path=f'{out}/{f}_칸{n:02d}.jpg',type='jpeg',quality=78)

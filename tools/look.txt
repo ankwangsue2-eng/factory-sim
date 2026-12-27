@@ -1,6 +1,2 @@
-sh tools/regen_ci.sh B1 B2 1F
-sh tools/regen_ci.sh 2F 3F 14F
-sh tools/regen_ci.sh 4F 5F 15F
-sh tools/regen_ci.sh 6F 7F 17F
-sh tools/regen_ci.sh 8F 9F 10F
-sh tools/regen_ci.sh 11F 12F 13F 16F
+MIN=1350 python3 tools/cells_look.py out 1,7,14 14F 15F; for f in 14F 15F 16F; do python3 tools/load_deep.py out $f; done
+for f in 10F 11F 12F 13F 17F; do python3 tools/load_deep.py out $f; done
