@@ -4657,10 +4657,7 @@ const Mesh45=window.Mesh45=(()=>{
      if(!g.boundingSphere)g.computeBoundingSphere();t.boundingSphere=g.boundingSphere;t.boundingBox=g.boundingBox;b.sets[l]=t
     }
    }
-<<<<<<< ours
-   if(jobs.size)timer||=setTimeout(work,0);else{dirty=true;idle44()}
-=======
-   if(!jobs.size)dirty=true;else if(!Open45.active)timer||=setTimeout(work,0)
+   if(!jobs.size){dirty=true;idle44()}else if(!Open45.active)timer||=setTimeout(work,0)
   }
  }
  // The existing animation frame is the only driver. Yield between small
@@ -4679,7 +4676,6 @@ const Mesh45=window.Mesh45=(()=>{
    }while(performance.now()<end)
   }catch(e){
    broken=true;pause45();console.warn('[mesh45] 온 모양으로 그림',e)
->>>>>>> theirs
   }
  }
  function work(){
@@ -4707,12 +4703,8 @@ const Mesh45=window.Mesh45=(()=>{
     for(let d=0;d<3;d++)if(Math.abs(N[d])>L*.97)for(const v of [a,b,c])attr[v/3*size+o+d]=pos[v+d]+1000
    }
    weights.push(s/.005,s/.005,s/.005)
-<<<<<<< ours
-   busy=q;q.id=id;q.len=len;q.at=performance.now();worker.postMessage({id,index,pos,attr,size,weights,e:s,mem44:mem44()},[index.buffer,pos.buffer,attr.buffer]);return
-=======
    if(chunk&&b.state!==state(g))continue
-   busy=q;q.id=id;q.len=len;q.at=performance.now();worker.postMessage({id,index,pos,attr,size,weights,e:s},[index.buffer,pos.buffer,attr.buffer]);return
->>>>>>> theirs
+   busy=q;q.id=id;q.len=len;q.at=performance.now();worker.postMessage({id,index,pos,attr,size,weights,e:s,mem44:mem44()},[index.buffer,pos.buffer,attr.buffer]);return
   }
   idle44()
  }
@@ -4747,14 +4739,6 @@ const Mesh45=window.Mesh45=(()=>{
 const Forms45=window.Forms45={bag:new Map(),wait:new Map(),
  get(k,s){return this.bag.get(k+'-'+s)},
  load(k){const s=['봄','여름','가을','겨울'].indexOf(window.ANS_WARDROBE?.season?.()),id=k+'-'+s,f='forms45/'+id+'.bin';if(!Fine45.on||s<0||!globalThis.PACKV?.[f])return null;if(this.wait.has(id))return this.wait.get(id)
-<<<<<<< ours
-  const p=fetch('packs/'+f+'?v='+packV26(f)).then(async r=>{if(!r.ok)throw Error(r.status);const u=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),n=new DataView(u.buffer).getUint32(0,true),d=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),o=4+n,m=(u.length-o)/3
-   // 각 마네킹의 지역 번호만 저장한다. 한 칸이라도 16비트를 넘으면 원래 폭을 쓴다.
-   let ix=window.ANS_MEMORY39===true&&window.ANS_MEM44!==false?new Uint16Array(m):new Uint32Array(m),q=0
-   for(let i=0;i<m;i++){const z=u[o+i]|u[o+m+i]<<8|u[o+2*m+i]<<16;q+=(z>>>1)^-(z&1);if(ix.BYTES_PER_ELEMENT===2&&(q<0||q>65535))ix=new Uint32Array(ix);ix[i]=q}
-   d.ix=ix;if(this.bag.size>5)this.bag.delete(this.bag.keys().next().value);this.bag.set(id,d);dirty=true}).catch(e=>{console.warn('[마네킹 차례표]',id,e);this.wait.delete(id)});this.wait.set(id,p);return p}}
-window.ANS_RENDERER45=()=>R // 옷장(crowdperf34.js)이 바깥 사람을 그릴 때 화면 배율을 봄
-=======
   // Until a table arrives the mannequin uses its complete original index.
   if(Open45.active&&!Open45.painted){
    Open45.later(()=>{if(k===activeKey&&Fine45.on)this.load(k)})
@@ -4768,10 +4752,13 @@ window.ANS_RENDERER45=()=>R // 옷장(crowdperf34.js)이 바깥 사람을 그릴
     if(q)return q.value
     stream=blob.stream()
    }
-   const u=new Uint8Array(await new Response(stream.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),n=new DataView(u.buffer).getUint32(0,true),d=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),o=4+n,m=(u.length-o)/3,ix=new Uint32Array(m);let q=0;for(let i=0;i<m;i++){const z=u[o+i]|u[o+m+i]<<8|u[o+2*m+i]<<16;q+=(z>>>1)^-(z&1);ix[i]=q}
+   const u=new Uint8Array(await new Response(stream.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),n=new DataView(u.buffer).getUint32(0,true),d=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),o=4+n,m=(u.length-o)/3
+   // 각 마네킹의 지역 번호만 저장한다. 한 칸이라도 16비트를 넘으면 원래 폭을 쓴다.
+   let ix=window.ANS_MEMORY39===true&&window.ANS_MEM44!==false?new Uint16Array(m):new Uint32Array(m),q=0
+   for(let i=0;i<m;i++){const z=u[o+i]|u[o+m+i]<<8|u[o+2*m+i]<<16;q+=(z>>>1)^-(z&1);if(ix.BYTES_PER_ELEMENT===2&&(q<0||q>65535))ix=new Uint32Array(ix);ix[i]=q}
    d.ix=ix;return d
   }).then(d=>{if(this.bag.size>5)this.bag.delete(this.bag.keys().next().value);this.bag.set(id,d);dirty=true}).catch(e=>{console.warn('[마네킹 차례표]',id,e);this.wait.delete(id)});this.wait.set(id,p);return p}}
->>>>>>> theirs
+window.ANS_RENDERER45=()=>R // 옷장(crowdperf34.js)이 바깥 사람을 그릴 때 화면 배율을 봄
 // 셰이더 미리 잇기: 층을 여는 동안, 그리기 한 번(R.render) 직전에 그 장면에서 처음 보는 재료의 셰이더를 한꺼번에 걸어 둠(기다리지 않음).
 // 전에는 그리다가 재료를 만날 때마다 하나씩 잇고 끝나기를 기다렸음(층마다 50~100개). 걸어 둔 것은 그래픽 장치가 함께 처리하고, 그리기는 원래 순서 그대로라 그림은 같음.
 // 이미 셰이더가 있는 재료·자르는 면을 가진 재료·양면 투명 재료는 건드리지 않음(원래 길로). 끄기: 주소에 &prelink=0
