@@ -1,0 +1,409 @@
+{
+ "B3": {
+  "total": 4.2,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    0.17
+   ],
+   [
+    "층 모형 조립",
+    0.21
+   ],
+   [
+    "바닥과 벽",
+    0.22
+   ],
+   [
+    "도면 대조",
+    1.35
+   ],
+   [
+    "층별 표지",
+    1.39
+   ],
+   [
+    "문과 통로",
+    1.49
+   ],
+   [
+    "차량",
+    1.51
+   ],
+   [
+    "조명",
+    1.51
+   ],
+   [
+    "조명",
+    1.53
+   ],
+   [
+    "석재와 유리",
+    1.59
+   ],
+   [
+    "실내 설비",
+    1.59
+   ],
+   [
+    "보행 동선",
+    1.6
+   ],
+   [
+    "정적 모형",
+    2.62
+   ],
+   [
+    "정적 모형",
+    2.68
+   ],
+   [
+    "차량과 인물",
+    3.22
+   ],
+   [
+    "화면 합성",
+    3.26
+   ],
+   [
+    "화면 합성",
+    3.39
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    8,
+    0.1
+   ],
+   "묶음 열기": [
+    1,
+    0.16
+   ],
+   "사람 만들기": [
+    1,
+    0
+   ],
+   "사람 몸 기다림": [
+    1,
+    0
+   ],
+   "묶음 하나": [
+    1,
+    0.01
+   ],
+   "매장 그림": [
+    1,
+    0.04
+   ],
+   "글꼴": [
+    3,
+    0
+   ],
+   "그림 올리기": [
+    2,
+    0.57
+   ],
+   "셰이더 미리": [
+    1,
+    0.13
+   ]
+  },
+  "gl": {
+   "getProgramInfoLog": {
+    "n": 36,
+    "s": 0.66,
+    "by": [
+     [
+      34,
+      0.66,
+      "new Ms (index.html?people=1:127:303063) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 44,
+    "s": 0.59,
+    "by": [
+     [
+      8,
+      0.46,
+      "Object.texSubImage2D (index.html?people=1:127:335586) < Q (index.html?people=1:127:347249) < Gs.Y [as setTexture2D] (index.html?people=1:127:341304)"
+     ],
+     [
+      1,
+      0.13,
+      "Object.texSubImage2D (index.html?people=1:127:335586) < Q (index.html?people=1:127:345226) < Gs.Y [as setTexture2D] (index.html?people=1:127:341304)"
+     ]
+    ]
+   },
+   "bufferData": {
+    "n": 423,
+    "s": 0.16,
+    "by": [
+     [
+      1,
+      0.16,
+      "(index.html?people=1:127:123716 < Object.update (index.html?people=1:127:124367) < Object.update (index.html?people=1:127:277888)"
+     ]
+    ]
+   },
+   "measureText": {
+    "n": 570,
+    "s": 0.06,
+    "by": [
+     [
+      2,
+      0.02,
+      "tile (packs/parking.js:7275:13) < sheet (packs/parking.js:7306:32) < Object.build (packs/parking.js:7368:10)"
+     ]
+    ]
+   },
+   "fillText": {
+    "n": 329,
+    "s": 0.02,
+    "by": []
+   },
+   "linkProgram": {
+    "n": 36,
+    "s": 0,
+    "by": [
+     [
+      36,
+      0,
+      "new Ms (index.html?people=1:127:302996) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "mannequin26",
+    176
+   ],
+   [
+    "window26",
+    90
+   ]
+  ],
+  "long": [
+   [
+    0.32,
+    377
+   ],
+   [
+    0.81,
+    158
+   ],
+   [
+    2.7,
+    312
+   ],
+   [
+    3.09,
+    127
+   ]
+  ],
+  "files": 54,
+  "kb": 11923,
+  "net": [],
+  "mem": {
+   "kept": 0,
+   "uses": 0,
+   "freed": 0
+  },
+  "err": []
+ },
+ "B1": {
+  "total": 8.14,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    1.21
+   ],
+   [
+    "층 모형 조립",
+    1.3
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    24,
+    0.37
+   ],
+   "묶음 열기": [
+    1,
+    0.53
+   ],
+   "사람 만들기": [
+    1,
+    0.11
+   ],
+   "사람 몸 기다림": [
+    1,
+    0.56
+   ],
+   "묶음 하나": [
+    3,
+    0.03
+   ],
+   "매장 그림": [
+    1,
+    0.09
+   ],
+   "글꼴": [
+    1,
+    0.01
+   ],
+   "그림 올리기": [
+    1,
+    0.82
+   ],
+   "셰이더 미리": [
+    2,
+    0.01
+   ]
+  },
+  "gl": {
+   "getImageData": {
+    "n": 166,
+    "s": 3.36,
+    "by": [
+     [
+      2,
+      3.18,
+      "test (packs/market-detail.js:28:37) < signs (packs/market-detail.js:29:8) < install (packs/market-detail.js:123:13)"
+     ],
+     [
+      6,
+      0.13,
+      "outlineOf (packs/market.js:2765:22) < fitOut (packs/market.js:2785:56) < async install (packs/market-detail.js:122:11)"
+     ],
+     [
+      1,
+      0.02,
+      "wideLogo (packs/market.js:4463:13) < fitOut (packs/market.js:4494:98) < async install (packs/market-detail.js:122:11)"
+     ]
+    ]
+   },
+   "getProgramInfoLog": {
+    "n": 51,
+    "s": 0.92,
+    "by": [
+     [
+      40,
+      0.9,
+      "new Ms (index.html?people=1:127:303063) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 55,
+    "s": 0.82,
+    "by": [
+     [
+      12,
+      0.81,
+      "Object.texSubImage2D (index.html?people=1:127:335586) < Q (index.html?people=1:127:347249) < Gs.Y [as setTexture2D] (index.html?people=1:127:341304)"
+     ]
+    ]
+   },
+   "bufferData": {
+    "n": 519,
+    "s": 0.11,
+    "by": [
+     [
+      3,
+      0.1,
+      "(index.html?people=1:127:123716 < Object.update (index.html?people=1:127:124367) < Object.update (index.html?people=1:127:277888)"
+     ]
+    ]
+   },
+   "fillText": {
+    "n": 646,
+    "s": 0.05,
+    "by": [
+     [
+      1,
+      0.01,
+      "line (packs/plaza.js:2596:5) < packs/plaza.js:2618:4 < patch (packs/plaza.js:2589:68)"
+     ],
+     [
+      1,
+      0,
+      "line (packs/plaza.js:2596:5) < packs/plaza.js:2618:43 < patch (packs/plaza.js:2589:68)"
+     ],
+     [
+      1,
+      0,
+      "line (packs/plaza.js:2596:5) < packs/plaza.js:2626:74 < patch (packs/plaza.js:2589:68)"
+     ]
+    ]
+   },
+   "linkProgram": {
+    "n": 51,
+    "s": 0,
+    "by": [
+     [
+      51,
+      0,
+      "new Ms (index.html?people=1:127:302996) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "window26",
+    113
+   ],
+   [
+    "market",
+    61
+   ]
+  ],
+  "long": [
+   [
+    0.54,
+    374
+   ],
+   [
+    1.97,
+    359
+   ],
+   [
+    2.42,
+    144
+   ],
+   [
+    2.6,
+    3214
+   ],
+   [
+    5.82,
+    191
+   ],
+   [
+    6.2,
+    733
+   ]
+  ],
+  "files": 79,
+  "kb": 13306,
+  "net": [],
+  "mem": {
+   "kept": 0,
+   "uses": 0,
+   "freed": 0
+  },
+  "err": []
+ }
+}

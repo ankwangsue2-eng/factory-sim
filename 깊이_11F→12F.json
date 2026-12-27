@@ -1,0 +1,158 @@
+{
+ "12F": {
+  "total": 4.31,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    1.47
+   ],
+   [
+    "층 모형 조립",
+    1.47
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    5,
+    0.76
+   ],
+   "묶음 열기": [
+    1,
+    0.17
+   ],
+   "화장실 자료": [
+    1,
+    0.01
+   ],
+   "묶음 하나": [
+    1,
+    0
+   ],
+   "사람 만들기": [
+    1,
+    0.03
+   ],
+   "사람 몸 기다림": [
+    1,
+    0.64
+   ],
+   "createCinema": [
+    1,
+    0
+   ],
+   "글꼴": [
+    1,
+    0
+   ],
+   "그림 올리기": [
+    1,
+    0.05
+   ],
+   "층 init": [
+    1,
+    0.91
+   ]
+  },
+  "gl": {
+   "getProgramInfoLog": {
+    "n": 17,
+    "s": 1.25,
+    "by": [
+     [
+      16,
+      1.25,
+      "new Ms (index.html?people=1:127:303063) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 26,
+    "s": 0.3,
+    "by": [
+     [
+      7,
+      0.3,
+      "Object.texSubImage2D (index.html?people=1:127:335586) < Q (index.html?people=1:127:347249) < Gs.Y [as setTexture2D] (index.html?people=1:127:341304)"
+     ]
+    ]
+   },
+   "getImageData": {
+    "n": 32,
+    "s": 0.26,
+    "by": [
+     [
+      2,
+      0.25,
+      "paint (packs/retail-upper.js:334:16) < packs/retail-upper.js:341:71 < Array.forEach (<anonymous>)"
+     ]
+    ]
+   },
+   "fillText": {
+    "n": 245,
+    "s": 0.03,
+    "by": [
+     [
+      1,
+      0,
+      "packs/retail-upper.js:253:129 < Object.label (packs/commons.js:430:137) < window.Upper20 (packs/retail-upper.js:251:5)"
+     ]
+    ]
+   },
+   "bufferData": {
+    "n": 230,
+    "s": 0.02,
+    "by": [
+     [
+      2,
+      0.01,
+      "(index.html?people=1:127:123716 < Object.update (index.html?people=1:127:124367) < Object.update (index.html?people=1:127:277888)"
+     ]
+    ]
+   },
+   "linkProgram": {
+    "n": 17,
+    "s": 0,
+    "by": [
+     [
+      17,
+      0,
+      "new Ms (index.html?people=1:127:302996) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "mannequin26",
+    127
+   ],
+   [
+    "window26",
+    106
+   ]
+  ],
+  "long": [
+   [
+    1.18,
+    234
+   ],
+   [
+    1.48,
+    589
+   ]
+  ],
+  "files": 6,
+  "kb": 1899,
+  "net": [],
+  "mem": {
+   "kept": 30,
+   "uses": 18,
+   "freed": 3
+  },
+  "err": []
+ }
+}

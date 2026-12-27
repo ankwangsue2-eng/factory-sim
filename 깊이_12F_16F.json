@@ -1,0 +1,316 @@
+{
+ "12F": {
+  "total": 7.94,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    1.8
+   ],
+   [
+    "층 모형 조립",
+    1.8
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    22,
+    0.51
+   ],
+   "묶음 열기": [
+    1,
+    0.66
+   ],
+   "묶음 하나": [
+    1,
+    0.01
+   ],
+   "사람 만들기": [
+    1,
+    0.06
+   ],
+   "사람 몸 기다림": [
+    1,
+    1.06
+   ],
+   "createCinema": [
+    1,
+    0
+   ],
+   "글꼴": [
+    1,
+    0
+   ],
+   "그림 올리기": [
+    1,
+    0.1
+   ],
+   "층 init": [
+    1,
+    1.56
+   ]
+  },
+  "gl": {
+   "getProgramInfoLog": {
+    "n": 54,
+    "s": 3.5,
+    "by": [
+     [
+      52,
+      3.5,
+      "new Ms (index.html?people=1:127:303063) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 32,
+    "s": 0.5,
+    "by": [
+     [
+      13,
+      0.5,
+      "Object.texSubImage2D (index.html?people=1:127:335586) < Q (index.html?people=1:127:347249) < Gs.Y [as setTexture2D] (index.html?people=1:127:341304)"
+     ]
+    ]
+   },
+   "getImageData": {
+    "n": 32,
+    "s": 0.48,
+    "by": [
+     [
+      3,
+      0.45,
+      "paint (packs/retail-upper.js:334:16) < packs/retail-upper.js:341:71 < Array.forEach (<anonymous>)"
+     ]
+    ]
+   },
+   "fillText": {
+    "n": 245,
+    "s": 0.06,
+    "by": []
+   },
+   "getShaderInfoLog": {
+    "n": 108,
+    "s": 0.03,
+    "by": [
+     [
+      1,
+      0.01,
+      "new Ms (index.html?people=1:127:303101) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   },
+   "bufferData": {
+    "n": 243,
+    "s": 0.02,
+    "by": [
+     [
+      2,
+      0.02,
+      "(index.html?people=1:127:123716 < Object.update (index.html?people=1:127:124367) < Object.update (index.html?people=1:127:277888)"
+     ]
+    ]
+   },
+   "linkProgram": {
+    "n": 54,
+    "s": 0,
+    "by": [
+     [
+      54,
+      0,
+      "new Ms (index.html?people=1:127:302996) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "mannequin26",
+    90
+   ],
+   [
+    "commons",
+    41
+   ],
+   [
+    "window26",
+    132
+   ]
+  ],
+  "long": [
+   [
+    1.11,
+    544
+   ],
+   [
+    1.82,
+    984
+   ]
+  ],
+  "files": 25,
+  "kb": 4595,
+  "net": [],
+  "mem": {
+   "kept": 0,
+   "uses": 0,
+   "freed": 0
+  },
+  "err": []
+ },
+ "16F": {
+  "total": 5.57,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    1.3
+   ],
+   [
+    "층 모형 조립",
+    1.3
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    23,
+    0.41
+   ],
+   "묶음 열기": [
+    1,
+    0.5
+   ],
+   "묶음 하나": [
+    2,
+    0.02
+   ],
+   "사람 만들기": [
+    1,
+    0
+   ],
+   "사람 몸 기다림": [
+    1,
+    0.7
+   ],
+   "createCinema": [
+    1,
+    0
+   ],
+   "글꼴": [
+    1,
+    0
+   ],
+   "층 init": [
+    1,
+    0.49
+   ]
+  },
+  "gl": {
+   "getProgramInfoLog": {
+    "n": 64,
+    "s": 2.02,
+    "by": [
+     [
+      58,
+      2.01,
+      "new Ms (index.html?people=1:127:303063) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   },
+   "bufferData": {
+    "n": 509,
+    "s": 0.68,
+    "by": [
+     [
+      1,
+      0.67,
+      "(index.html?people=1:127:123716 < Object.update (index.html?people=1:127:124367) < Object.update (index.html?people=1:127:277888)"
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 38,
+    "s": 0.31,
+    "by": [
+     [
+      13,
+      0.3,
+      "Object.texSubImage2D (index.html?people=1:127:335586) < Q (index.html?people=1:127:347249) < Gs.Y [as setTexture2D] (index.html?people=1:127:341304)"
+     ]
+    ]
+   },
+   "fillText": {
+    "n": 98,
+    "s": 0.03,
+    "by": []
+   },
+   "getShaderInfoLog": {
+    "n": 128,
+    "s": 0.03,
+    "by": [
+     [
+      1,
+      0,
+      "new Ms (index.html?people=1:127:303101) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   },
+   "getProgramParameter": {
+    "n": 192,
+    "s": 0.02,
+    "by": [
+     [
+      1,
+      0,
+      "new Ms (index.html?people=1:127:303194) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   },
+   "linkProgram": {
+    "n": 64,
+    "s": 0,
+    "by": [
+     [
+      64,
+      0,
+      "new Ms (index.html?people=1:127:302996) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "window26",
+    140
+   ],
+   [
+    "floor-16F",
+    62
+   ]
+  ],
+  "long": [
+   [
+    1.06,
+    139
+   ],
+   [
+    1.3,
+    430
+   ]
+  ],
+  "files": 25,
+  "kb": 3799,
+  "net": [],
+  "mem": {
+   "kept": 0,
+   "uses": 0,
+   "freed": 0
+  },
+  "err": []
+ }
+}

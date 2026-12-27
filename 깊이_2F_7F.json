@@ -1,0 +1,373 @@
+{
+ "2F": {
+  "total": 7.8,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    1.48
+   ],
+   [
+    "층 모형 조립",
+    1.52
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    27,
+    0.63
+   ],
+   "묶음 열기": [
+    1,
+    0.54
+   ],
+   "묶음 하나": [
+    3,
+    0.03
+   ],
+   "사람 만들기": [
+    1,
+    0.06
+   ],
+   "사람 몸 기다림": [
+    1,
+    0.78
+   ],
+   "매장 그림": [
+    1,
+    0.03
+   ],
+   "createCinema": [
+    1,
+    0
+   ],
+   "글꼴": [
+    1,
+    0
+   ],
+   "그림 올리기": [
+    1,
+    0.41
+   ],
+   "층 init": [
+    1,
+    2.72
+   ]
+  },
+  "gl": {
+   "getProgramInfoLog": {
+    "n": 98,
+    "s": 2.03,
+    "by": [
+     [
+      86,
+      2,
+      "new Ms (index.html?people=1:127:303063) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 57,
+    "s": 0.66,
+    "by": [
+     [
+      17,
+      0.65,
+      "Object.texSubImage2D (index.html?people=1:127:335586) < Q (index.html?people=1:127:347249) < Gs.Y [as setTexture2D] (index.html?people=1:127:341304)"
+     ]
+    ]
+   },
+   "getImageData": {
+    "n": 15,
+    "s": 0.17,
+    "by": [
+     [
+      3,
+      0.16,
+      "project11 (packs/commons.js:1318:13) < Object.render (packs/commons.js:17437:60) < (index.html?people=1:4259:26"
+     ],
+     [
+      1,
+      0.01,
+      "occluder22 (packs/commons.js:721:17) < Object.init (packs/commons.js:15386:14) < Object.init (packs/commons.js:17314:11)"
+     ]
+    ]
+   },
+   "drawImage": {
+    "n": 165,
+    "s": 0.09,
+    "by": [
+     [
+      3,
+      0.08,
+      "project11 (packs/commons.js:1317:19) < Object.render (packs/commons.js:17437:60) < (index.html?people=1:4259:26"
+     ],
+     [
+      1,
+      0.01,
+      "pack11 (packs/commons.js:753:9) < async Object.init (packs/commons.js:17312:3)"
+     ]
+    ]
+   },
+   "fillText": {
+    "n": 287,
+    "s": 0.06,
+    "by": []
+   },
+   "getShaderInfoLog": {
+    "n": 196,
+    "s": 0.05,
+    "by": [
+     [
+      1,
+      0,
+      "new Ms (index.html?people=1:127:303138) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ],
+     [
+      1,
+      0,
+      "new Ms (index.html?people=1:127:303101) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   },
+   "bufferData": {
+    "n": 378,
+    "s": 0.03,
+    "by": [
+     [
+      4,
+      0.02,
+      "(index.html?people=1:127:123716 < Object.update (index.html?people=1:127:124367) < Object.update (index.html?people=1:127:277888)"
+     ]
+    ]
+   },
+   "getProgramParameter": {
+    "n": 294,
+    "s": 0.02,
+    "by": []
+   },
+   "linkProgram": {
+    "n": 98,
+    "s": 0,
+    "by": [
+     [
+      98,
+      0,
+      "new Ms (index.html?people=1:127:302996) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "mannequin26",
+    200
+   ],
+   [
+    "window26",
+    121
+   ]
+  ],
+  "long": [
+   [
+    0.59,
+    509
+   ],
+   [
+    1.87,
+    245
+   ],
+   [
+    2.16,
+    781
+   ],
+   [
+    3.11,
+    240
+   ],
+   [
+    3.35,
+    126
+   ],
+   [
+    3.56,
+    668
+   ]
+  ],
+  "files": 53,
+  "kb": 19914,
+  "net": [
+   [
+    "shopview/f2-displays-ce43af82f3a1.bin",
+    2385,
+    626
+   ]
+  ],
+  "mem": {
+   "kept": 0,
+   "uses": 0,
+   "freed": 0
+  },
+  "err": []
+ },
+ "7F": {
+  "total": 6.5,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    1.71
+   ],
+   [
+    "층 모형 조립",
+    1.71
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    24,
+    0.37
+   ],
+   "묶음 열기": [
+    1,
+    0.61
+   ],
+   "묶음 하나": [
+    3,
+    0.07
+   ],
+   "사람 만들기": [
+    1,
+    0
+   ],
+   "사람 몸 기다림": [
+    1,
+    1.02
+   ],
+   "createCinema": [
+    1,
+    0
+   ],
+   "글꼴": [
+    1,
+    0
+   ],
+   "그림 올리기": [
+    1,
+    0.89
+   ],
+   "층 init": [
+    1,
+    2.44
+   ]
+  },
+  "gl": {
+   "getProgramInfoLog": {
+    "n": 72,
+    "s": 1.72,
+    "by": [
+     [
+      65,
+      1.71,
+      "new Ms (index.html?people=1:127:303063) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 73,
+    "s": 1.05,
+    "by": [
+     [
+      21,
+      1.04,
+      "Object.texSubImage2D (index.html?people=1:127:335586) < Q (index.html?people=1:127:347249) < Gs.Y [as setTexture2D] (index.html?people=1:127:341304)"
+     ]
+    ]
+   },
+   "fillText": {
+    "n": 338,
+    "s": 0.06,
+    "by": []
+   },
+   "getImageData": {
+    "n": 38,
+    "s": 0.02,
+    "by": []
+   },
+   "bufferData": {
+    "n": 430,
+    "s": 0.02,
+    "by": [
+     [
+      3,
+      0.01,
+      "(index.html?people=1:127:123716 < Object.update (index.html?people=1:127:124367) < Object.update (index.html?people=1:127:277888)"
+     ]
+    ]
+   },
+   "getShaderInfoLog": {
+    "n": 144,
+    "s": 0.02,
+    "by": []
+   },
+   "linkProgram": {
+    "n": 72,
+    "s": 0,
+    "by": [
+     [
+      72,
+      0,
+      "new Ms (index.html?people=1:127:302996) < Object.acquireProgram (index.html?people=1:127:313827) < Ut (index.html?people=1:127:396480)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "window26",
+    137
+   ],
+   [
+    "people-food",
+    48
+   ]
+  ],
+  "long": [
+   [
+    0.71,
+    384
+   ],
+   [
+    1.71,
+    203
+   ],
+   [
+    1.92,
+    743
+   ],
+   [
+    2.93,
+    225
+   ],
+   [
+    3.16,
+    633
+   ]
+  ],
+  "files": 30,
+  "kb": 7995,
+  "net": [],
+  "mem": {
+   "kept": 0,
+   "uses": 0,
+   "freed": 0
+  },
+  "err": []
+ }
+}
