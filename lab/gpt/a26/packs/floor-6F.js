@@ -2819,7 +2819,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   let V,I,axis,memory=0
   // Far away only the number of sides on a curve falls, while the outline moves less than
   // half a phone dot (Q, metres). Articles, counts, colours and heights stay as authored.
-  let Q=window.Lean26?.q||0   // 12/27: 거리와 상관없이 늘 한 모양. 겉모양이 움직여도 되는 거리(1.5 mm)
+  let Q=window.Lean26?.q||0   // 12/27: 거리와 상관없이 늘 한 모양. 겉모양이 움직여도 되는 거리(0.6 mm)
   const sides=(n,size,low=3)=>{if(!Q||size<=0||n<=low)return n;return max(low,min(n,size*.5<=Q?low:Math.ceil(PI/Math.acos(1-Q/(size*.5)))))}
   // Leave out a section its neighbours pass within Q of, unless its band has its own colour.
   function fewer(a,wx,wy,wz,look){
