@@ -1,0 +1,6 @@
+    at genericNodeError (node:internal/errors:986:15)
+    at checkExecSyncError (node:child_process:1010:11)
+    at genericNodeError (node:internal/errors:986:15)
+    at checkExecSyncError (node:child_process:1010:11)
+    at genericNodeError (node:internal/errors:986:15)
+    at checkExecSyncError (node:child_process:1010:11)
