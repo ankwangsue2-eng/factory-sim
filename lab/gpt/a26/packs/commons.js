@@ -16658,7 +16658,7 @@ function environmentCache12(W,C,rig){
    // 14·15층 층 보기: 창밖용 간추린 바깥(view26)에는 중정 정원·테라스가 없으므로 13·16·17층과 같은 길로 그림
    const court26=!photo&&(C.floor12===14||C.floor12===15)&&camera.isOrthographicCamera&&Number.isFinite(C.cutHeight)&&(far28??=globalThis.ANSWide28?.start(C))
    const staffOnly=!!C.deck25&&!photo&&camera.isOrthographicCamera&&span<16
-   const office=!!C.office26&&C.floor12===15&&!photo,plain46=Still46.on&&camera.isOrthographicCamera&&!rt.samples,layered=two&&!plain46/* 2층의 옛 저장은 문 하나만 움직여도 바깥까지 매 장 다시 그렸음 → 저장 그림(Still46)이 대신함(12/27) */||staffOnly||office
+   const office=!!C.office26&&C.floor12===15&&!photo,plain46=Still46.on&&camera.isOrthographicCamera&&!rt.samples,layered=(two||staffOnly||office)&&!plain46/* 2·15·16층의 옛 저장은 문·의자 하나만 움직여도 바깥까지 다시 그렸음 → 저장 그림(Still46)이 대신함(12/27) */
    const build21=layered&&still21(refresh||inner!==previous)
    const bakeClip05=fn=>staffOnly?cull195(W,camera,span,fn,false,Infinity,true):fn()
    const yard38=!photo&&typeof road26!=='undefined'&&road26?.stage

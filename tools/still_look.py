@@ -23,6 +23,10 @@ with sync_playwright() as w:
     p.evaluate('async()=>{for(let i=0,ok=0;i<120&&ok<3;i++){dirty=true;await new Promise(q=>setTimeout(q,800));ok=!Mesh45.waiting&&!window.FloorPerf37?.stats?.pending?ok+1:0}}')
     def shot():return np.asarray(Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB')).astype(int)
     def trio(name,extra=''):
+      p.evaluate('()=>{loadingFloor=true}')   # 찍는 동안 화면 고리가 끼어들어 딴 장을 그리지 않게
+      try:return trio2(name,extra)
+      finally:p.evaluate('()=>{loadingFloor=null}')
+    def trio2(name,extra):
       st=p.evaluate(ST)
       # 저장 그림을 실제로 쓴 장을 찍음(안 굳으면 '안 씀'으로 적음)
       use=0
@@ -30,7 +34,7 @@ with sync_playwright() as w:
         h0=p.evaluate('Still46.stats.held');on=p.evaluate(FRAME,1);use=p.evaluate('Still46.stats.held')-h0
         if use:on=p.evaluate(FRAME,2);use=p.evaluate('Still46.stats.held')-h0;break
       A=shot();st1=p.evaluate(ST);p.evaluate('()=>{Still46.on=false}');off=p.evaluate(FRAME,3);B=shot();so=p.evaluate(ST);p.evaluate(FRAME,1);C=shot();p.evaluate('()=>{Still46.on=true}')
-      d=np.abs(A-B).max(2);n=np.abs(B-C).max(2);bad=(d>0)&(n==0);r=dict(씀='씀' if use>=2 else '안 씀',다른점=int(bad.sum()),크게=int(((d>12)&(n==0)).sum()),끔끼리=int((n>0).sum()),켬=dict(장당ms=round(on,1),세모=st1['tri'],호출=st1['calls']),끔=dict(장당ms=round(off,1),세모=so['tri'],호출=so['calls']),굳음=st1.get('still'),매장=st1.get('live'),구움=st['bakes'],쓴장=st['held'],온장=st['full'],견줌ms=round(st1.get('ms',0),2),까닭=st['why'])
+      d=np.abs(A-B).max(2);n=np.abs(B-C).max(2);bad=(d>0)&(n==0);r=dict(씀='씀' if use>=2 and st1.get('last')=='저장' else '안 씀',다른점=int(bad.sum()),크게=int(((d>12)&(n==0)).sum()),끔끼리=int((n>0).sum()),켬=dict(장당ms=round(on,1),세모=st1['tri'],호출=st1['calls']),끔=dict(장당ms=round(off,1),세모=so['tri'],호출=so['calls']),굳음=st1.get('still'),매장=st1.get('live'),구움=st['bakes'],쓴장=st['held'],온장=st['full'],견줌ms=round(st1.get('ms',0),2),까닭=st['why'])
       res[f+' '+name]=r;print('  ',name,extra,json.dumps(r,ensure_ascii=False),er[:3],flush=True)
       if r['다른점']>0:
         m=np.stack([bad*255]*3,2).astype('uint8');Image.fromarray(np.concatenate([B.astype('uint8'),A.astype('uint8'),m],1)).save(f'{out}/{f}_{name}.jpg',quality=88)
