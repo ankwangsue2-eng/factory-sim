@@ -1,0 +1,47 @@
+   여는 동안 맞닿은 면 떼기(FLUSH26) [상자, 옮긴 면, ms] null
+1F a26pre {'초': 21.3, '열림': True, '세모': 7998108, '상태줄': {'tri': 7158565, 'calls': 1022}, '사람': 221, '오류': []}
+    3045733 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    2785706 163 AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]
+    561992 1 cars26.still [cars26]
+    398112 3 AN’S • 손에 든 것 [ShaderMaterial]
+    138334 1 AN’S 1F · v2.1 > 옷장 35 · 1F [MeshBasicMaterial]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    111532 1 AN’S 1F · v2.1 > v2.1 · merchandise [ShaderMaterial]
+    78571 1 AN’S 1F · v2.1 > v2.1 · fittings [ShaderMaterial]
+    66966 1 AN’S · exterior > vc [MeshLambertMaterial]
+    47049 1 1F · B13 B14 > B13 · Urus > Bodywork [opaqueBatch]
+    46453 1 1F · B13 B14 > B13 · Aventador SVJ > Bodywork [opaqueBatch]
+    46350 1 1F · B13 B14 > B13 · Centenario > Bodywork [opaqueBatch]
+    46005 1 1F · B13 B14 > B13 · Huracán EVO > Bodywork [opaqueBatch]
+    45642 1 B13 · Ø6m rotating platform > B13 · Revuelto > Lamborghini Revuelto / 0 / b [ShaderMaterial]
+   진열 [] []
+   여는 동안 맞닿은 면 떼기(FLUSH26) [상자, 옮긴 면, ms] null
+1F a26 {'초': 11.5, '열림': True, '세모': 2755015, '상태줄': {'tri': 2377112, 'calls': 1022}, '사람': 221, '오류': []}
+    890267 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    651845 154 AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    100322 1 cars26.still [cars26]
+    78317 1 AN’S 1F · v2.1 > v2.1 · merchandise [ShaderMaterial]
+    69589 1 AN’S 1F · v2.1 > v2.1 · fittings [ShaderMaterial]
+    66966 1 AN’S · exterior > vc [MeshLambertMaterial]
+    47049 1 1F · B13 B14 > B13 · Urus > Bodywork [opaqueBatch]
+    46453 1 1F · B13 B14 > B13 · Aventador SVJ > Bodywork [opaqueBatch]
+    46350 1 1F · B13 B14 > B13 · Centenario > Bodywork [opaqueBatch]
+    46005 1 1F · B13 B14 > B13 · Huracán EVO > Bodywork [opaqueBatch]
+    45642 1 B13 · Ø6m rotating platform > B13 · Revuelto > Lamborghini Revuelto / 0 / b [ShaderMaterial]
+    45113 1 AN’S 1F · v2.1 > 옷장 35 · 1F [MeshBasicMaterial]
+    41696 3 AN’S • 손에 든 것 [ShaderMaterial]
+   확대 확대_1F_선_50 다른 점 0.23 %
+   확대 확대_1F_선_29 다른 점 0.37 %
+   확대 확대_1F_선_17 다른 점 0.29 %
+   확대 확대_1F_선_10 다른 점 0.26 %
+   확대 확대_1F_선둘_50 다른 점 0.04 %
+/home/runner/work/factory-sim/factory-sim/tools/lean_look.py:53: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)
+   사진 1F_전체 눈에 띄게(24/255 넘게) 다른 점 0.12 %
+   사진 1F_중간 눈에 띄게(24/255 넘게) 다른 점 0.08 %
+   사진 1F_조금가까이 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 1F_든것_A01_paper_large 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 1F_든것_A07_coffee 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 1F_든것_A11_shoulder 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 1F_든것_A12_backpack 눈에 띄게(24/255 넘게) 다른 점 0.0 %

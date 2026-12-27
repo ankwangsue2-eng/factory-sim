@@ -1,0 +1,639 @@
+{
+ "1F": {
+  "a26pre": {
+   "초": 21.3,
+   "열림": true,
+   "세모": 7998108,
+   "상태줄": {
+    "tri": 7158565,
+    "calls": 1022
+   },
+   "사람": 221,
+   "오류": [],
+   "이름": [
+    [
+     "AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]",
+     3045733,
+     2
+    ],
+    [
+     "AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]",
+     2785706,
+     163
+    ],
+    [
+     "cars26.still [cars26]",
+     561992,
+     1
+    ],
+    [
+     "AN’S • 손에 든 것 [ShaderMaterial]",
+     398112,
+     3
+    ],
+    [
+     "AN’S 1F · v2.1 > 옷장 35 · 1F [MeshBasicMaterial]",
+     138334,
+     1
+    ],
+    [
+     "AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]",
+     116746,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > v2.1 · merchandise [ShaderMaterial]",
+     111532,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > v2.1 · fittings [ShaderMaterial]",
+     78571,
+     1
+    ],
+    [
+     "AN’S · exterior > vc [MeshLambertMaterial]",
+     66966,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · Urus > Bodywork [opaqueBatch]",
+     47049,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · Aventador SVJ > Bodywork [opaqueBatch]",
+     46453,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · Centenario > Bodywork [opaqueBatch]",
+     46350,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · Huracán EVO > Bodywork [opaqueBatch]",
+     46005,
+     1
+    ],
+    [
+     "B13 · Ø6m rotating platform > B13 · Revuelto > Lamborghini Revuelto / 0 / b [ShaderMaterial]",
+     45642,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > 시설 장비 1F > 시설 장비 1F · 기구 [ShaderMaterial]",
+     26178,
+     1
+    ],
+    [
+     "Restroom33 1F [MeshBasicMaterial]",
+     21192,
+     821
+    ],
+    [
+     "AN’S 1F · v2.1 > 1F 계단 26 [MeshBasicMaterial ×778]",
+     18672,
+     1
+    ],
+    [
+     "road/street furniture [MeshPhongMaterial]",
+     18144,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 14 · QUIVELL [Vitrine · baked relief]",
+     17500,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 2 · HALVIQUE [Vitrine · baked relief]",
+     17482,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 18 · ONYVÈRE [Vitrine · baked relief]",
+     13354,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 15 · TALVÉO [Vitrine · baked relief]",
+     13286,
+     1
+    ],
+    [
+     "dept_yard > yard.structure [MeshLambertMaterial]",
+     13200,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · swatches and boutique > B13 · miniature merchandise [MeshStandardMaterial]",
+     12964,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > v2.1 · shell [ShaderMaterial]",
+     12940,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 17 · paleyne [Vitrine · baked relief]",
+     12794,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 4 · FERNOLÉ [Vitrine · baked relief]",
+     12782,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 9 · ONYVÈRE [Vitrine · baked relief]",
+     12542,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 21 · FERNOLÉ [Vitrine · baked relief]",
+     10494,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · 5 exhibition plinths a [MeshStandardMaterial]",
+     10236,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > 1F 계단 26 [MeshBasicMaterial ×840]",
+     10080,
+     1
+    ],
+    [
+     "Planting flowers [MeshLambertMaterial ×55]",
+     9900,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 8 · QUIVELLE [Vitrine · baked relief]",
+     9806,
+     1
+    ],
+    [
+     "AN’S · exterior > box [MeshPhongMaterial]",
+     9464,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · swatches and boutique > B13 · three Revuelto 1/18 mi [MeshStandardMaterial]",
+     9376,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > v2.1 · hinges [ShaderMaterial]",
+     9160,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 22 · HALVIQU [Vitrine · baked relief]",
+     9134,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 12 · paleyne [Vitrine · baked relief]",
+     8436,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 13 · HALVIQU [Vitrine · baked relief]",
+     8293,
+     1
+    ],
+    [
+     "(이름 없음) [MeshLambertMaterial ×12]",
+     8160,
+     2
+    ],
+    [
+     "Planting upright [MeshLambertMaterial ×5]",
+     8030,
+     1
+    ],
+    [
+     "EV · ESC 1F > EV · car and shaft / ESC · c [MeshLambertMaterial ×1230]",
+     7380,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > 곡선 매장 가구 > 1F · 곡선 가구 [1F · 곡선 가구]",
+     6646,
+     1
+    ],
+    [
+     "Planting broad [MeshLambertMaterial ×4]",
+     6424,
+     1
+    ],
+    [
+     "Planting spreading [MeshLambertMaterial ×4]",
+     6424,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 24 · paleyne [Vitrine · baked relief]",
+     6088,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 23 · TALVÉO [Vitrine · baked relief]",
+     5784,
+     1
+    ],
+    [
+     "EV · ESC 1F > EV · car and shaft / ESC · c [MeshLambertMaterial ×932]",
+     5592,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 5 · TALVÉO [Vitrine · baked relief]",
+     4770,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > 업무 설비 · 1F > Wide · Workstations 1F [ShaderMaterial]",
+     4468,
+     1
+    ],
+    [
+     "B13 · Ø6m rotating platform > B13 · Revuelto > Lamborghini Revuelto / 0 / g [ShaderMaterial]",
+     3932,
+     2
+    ],
+    [
+     "S34 · 가로 화단과 꽃잎 [MeshLambertMaterial]",
+     3732,
+     1
+    ],
+    [
+     "움직이는 의자 > 의자 B13 · 5 exhibition plinth [MeshStandardMaterial]",
+     3360,
+     1
+    ],
+    [
+     "AN’S · exterior > steel [MeshPhongMaterial]",
+     3216,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > v2.1 · glazing & contact [ShaderMaterial]",
+     3200,
+     1
+    ],
+    [
+     "AN’S · exterior > out [MeshPhongMaterial]",
+     2938,
+     1
+    ],
+    [
+     "EV · ESC 1F > EV · car and shaft / ESC · c [MeshLambertMaterial ×476]",
+     2856,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · Centenario > Glass [glassBatch]",
+     2830,
+     2
+    ],
+    [
+     "움직이는 의자 > 의자 B13 · miniature merchandi [MeshStandardMaterial]",
+     2408,
+     1
+    ],
+    [
+     "Planting shrub [MeshLambertMaterial ×26]",
+     2392,
+     1
+    ]
+   ]
+  },
+  "a26": {
+   "초": 11.5,
+   "열림": true,
+   "세모": 2755015,
+   "상태줄": {
+    "tri": 2377112,
+    "calls": 1022
+   },
+   "사람": 221,
+   "오류": [],
+   "이름": [
+    [
+     "AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]",
+     890267,
+     2
+    ],
+    [
+     "AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]",
+     651845,
+     154
+    ],
+    [
+     "AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]",
+     116746,
+     1
+    ],
+    [
+     "cars26.still [cars26]",
+     100322,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > v2.1 · merchandise [ShaderMaterial]",
+     78317,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > v2.1 · fittings [ShaderMaterial]",
+     69589,
+     1
+    ],
+    [
+     "AN’S · exterior > vc [MeshLambertMaterial]",
+     66966,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · Urus > Bodywork [opaqueBatch]",
+     47049,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · Aventador SVJ > Bodywork [opaqueBatch]",
+     46453,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · Centenario > Bodywork [opaqueBatch]",
+     46350,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · Huracán EVO > Bodywork [opaqueBatch]",
+     46005,
+     1
+    ],
+    [
+     "B13 · Ø6m rotating platform > B13 · Revuelto > Lamborghini Revuelto / 0 / b [ShaderMaterial]",
+     45642,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > 옷장 35 · 1F [MeshBasicMaterial]",
+     45113,
+     1
+    ],
+    [
+     "AN’S • 손에 든 것 [ShaderMaterial]",
+     41696,
+     3
+    ],
+    [
+     "AN’S 1F · v2.1 > 시설 장비 1F > 시설 장비 1F · 기구 [ShaderMaterial]",
+     26178,
+     1
+    ],
+    [
+     "Restroom33 1F [MeshBasicMaterial]",
+     21192,
+     821
+    ],
+    [
+     "AN’S 1F · v2.1 > 1F 계단 26 [MeshBasicMaterial ×778]",
+     18672,
+     1
+    ],
+    [
+     "road/street furniture [MeshPhongMaterial]",
+     18144,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 14 · QUIVELL [Vitrine · baked relief]",
+     17500,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 2 · HALVIQUE [Vitrine · baked relief]",
+     17482,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 18 · ONYVÈRE [Vitrine · baked relief]",
+     13354,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 15 · TALVÉO [Vitrine · baked relief]",
+     13286,
+     1
+    ],
+    [
+     "dept_yard > yard.structure [MeshLambertMaterial]",
+     13200,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · swatches and boutique > B13 · miniature merchandise [MeshStandardMaterial]",
+     12964,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > v2.1 · shell [ShaderMaterial]",
+     12845,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 17 · paleyne [Vitrine · baked relief]",
+     12794,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 4 · FERNOLÉ [Vitrine · baked relief]",
+     12782,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 9 · ONYVÈRE [Vitrine · baked relief]",
+     12542,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 21 · FERNOLÉ [Vitrine · baked relief]",
+     10494,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · 5 exhibition plinths a [MeshStandardMaterial]",
+     10236,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > 1F 계단 26 [MeshBasicMaterial ×840]",
+     10080,
+     1
+    ],
+    [
+     "Planting flowers [MeshLambertMaterial ×55]",
+     9900,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 8 · QUIVELLE [Vitrine · baked relief]",
+     9806,
+     1
+    ],
+    [
+     "AN’S · exterior > box [MeshPhongMaterial]",
+     9464,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · swatches and boutique > B13 · three Revuelto 1/18 mi [MeshStandardMaterial]",
+     9376,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 22 · HALVIQU [Vitrine · baked relief]",
+     9134,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > v2.1 · hinges [ShaderMaterial]",
+     9077,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 12 · paleyne [Vitrine · baked relief]",
+     8436,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 13 · HALVIQU [Vitrine · baked relief]",
+     8293,
+     1
+    ],
+    [
+     "(이름 없음) [MeshLambertMaterial ×12]",
+     8160,
+     2
+    ],
+    [
+     "Planting upright [MeshLambertMaterial ×5]",
+     8030,
+     1
+    ],
+    [
+     "EV · ESC 1F > EV · car and shaft / ESC · c [MeshLambertMaterial ×1230]",
+     7380,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > 곡선 매장 가구 > 1F · 곡선 가구 [1F · 곡선 가구]",
+     6646,
+     1
+    ],
+    [
+     "Planting broad [MeshLambertMaterial ×4]",
+     6424,
+     1
+    ],
+    [
+     "Planting spreading [MeshLambertMaterial ×4]",
+     6424,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 24 · paleyne [Vitrine · baked relief]",
+     6088,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 23 · TALVÉO [Vitrine · baked relief]",
+     5784,
+     1
+    ],
+    [
+     "EV · ESC 1F > EV · car and shaft / ESC · c [MeshLambertMaterial ×932]",
+     5592,
+     1
+    ],
+    [
+     "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 5 · TALVÉO [Vitrine · baked relief]",
+     4770,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > 업무 설비 · 1F > Wide · Workstations 1F [ShaderMaterial]",
+     4468,
+     1
+    ],
+    [
+     "B13 · Ø6m rotating platform > B13 · Revuelto > Lamborghini Revuelto / 0 / g [ShaderMaterial]",
+     3932,
+     2
+    ],
+    [
+     "S34 · 가로 화단과 꽃잎 [MeshLambertMaterial]",
+     3732,
+     1
+    ],
+    [
+     "움직이는 의자 > 의자 B13 · 5 exhibition plinth [MeshStandardMaterial]",
+     3360,
+     1
+    ],
+    [
+     "AN’S · exterior > steel [MeshPhongMaterial]",
+     3216,
+     1
+    ],
+    [
+     "AN’S 1F · v2.1 > v2.1 · glazing & contact [ShaderMaterial]",
+     3200,
+     1
+    ],
+    [
+     "AN’S · exterior > out [MeshPhongMaterial]",
+     2938,
+     1
+    ],
+    [
+     "EV · ESC 1F > EV · car and shaft / ESC · c [MeshLambertMaterial ×476]",
+     2856,
+     1
+    ],
+    [
+     "1F · B13 B14 > B13 · Centenario > Glass [glassBatch]",
+     2830,
+     2
+    ],
+    [
+     "움직이는 의자 > 의자 B13 · miniature merchandi [MeshStandardMaterial]",
+     2408,
+     1
+    ],
+    [
+     "Planting shrub [MeshLambertMaterial ×26]",
+     2392,
+     1
+    ]
+   ]
+  },
+  "사진": {
+   "1F_전체": 0.12,
+   "1F_중간": 0.08,
+   "1F_조금가까이": 0.01,
+   "1F_든것_A01_paper_large": 0.0,
+   "1F_든것_A07_coffee": 0.0,
+   "1F_든것_A11_shoulder": 0.0,
+   "1F_든것_A12_backpack": 0.0
+  }
+ }
+}
