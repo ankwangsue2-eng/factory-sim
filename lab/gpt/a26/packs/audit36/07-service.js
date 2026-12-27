@@ -59,7 +59,9 @@ A.plans.push((key,q)=>{
 // 수동 휠체어 발판의 바깥 모서리 (0.212, 0.4885)는 회전할 때 중심에서 53.26 cm.
 // 사람과의 간격은 반지름 26.5 cm와 여유를 합쳐 82 cm로 둔다.
 const wheel43={radius:.545,gap:.82}
-A.wheel43=f=>f?.key==='12F'||f?.key==='17F'?wheel43:null
+// 나머지 층도 사람은 같은 간격(0.82 m = 휠체어 0.7×1.1 m 의 앞 모서리 + 몸)으로 비켜 감. 벽 여유만 예전 값
+const wheelAll={radius:.391,gap:.82}
+A.wheel43=f=>!f?null:f.key==='12F'||f.key==='17F'?wheel43:wheelAll
 A.assign=(f,active)=>{
  if(f.p.upper?.staffOnly||f.p.closed36||f.key==='B2')return
  const free=active.filter(a=>a.role==='guest'&&a.f===f&&!a.s&&!a.pair&&!a.fam6&&!a.party29&&!a.trip&&!a.cart7&&!a.basket7&&!a.hand7&&a.state==='stroll'&&f.nav.free(a.x,a.y,.45))
