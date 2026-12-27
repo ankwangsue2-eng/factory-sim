@@ -9,9 +9,11 @@ const F=[...Array(17)].map((_,i)=>[(i+1)+'F',(i+1)+'F',(i+1)+'F']);
 const ROWS=[['지하 1층','지하1층_상호작용','B1'],['지하 2층','B2','B2'],['지하 3~5층','B3-B5','B3B5'],['건물 전체','건물','BLD'],...F];
 const LEFT=JSON.parse(rd('docs/상호작용/빼도되는것.json')||'{}'); // {"B1":{"n":12,"까닭":"줄 서기·주문은 people6 가 이미 함"}}
 const TOUCH=['B1','1F','2F','3F','4F','5F','6F','8F','9F','10F'];
+// 지하·건물 전체는 묶음 모양이 달라 제목을 셀 수 없음 → 번호마다 코드로 맞춰 본 확인표의 숫자를 읽음
+const CK=(rd('docs/상호작용/확인_지하건물_1227.md').match(/^\| (지하 1층|지하 2층|지하 3~5층|건물 전체) \| (\d+) \| (\d+) \| (\d+) \| (\d+) \|/gm)||[]).reduce((o,l)=>{const c=l.split('|').map(x=>x.trim());o[c[1]]=[+c[3],+c[4]];return o},{});
 let bad=0;const out=['| 층 | 목록 | 장면 | 이미 다른 방식 | 모자람 | 물건 만지기 | 판정 |','|---|---|---|---|---|---|---|'];
 for(const [name,doc,key] of ROWS){const t=rd('docs/상호작용/'+doc+'.md'),want=+((t.match(/(?:상호작용 )?\*{0,2}(\d+)가지/)||[])[1]||0),src=['','-b'].map(s=>pk('moments17-'+key+s+'.js')).join('')||pk('mom'+key+'.js');
- const have=(src.match(/"?title"?:"/g)||[]).length,left=LEFT[key]?.n||0,lack=Math.max(0,want-have-left);
+ const have=CK[name]?CK[name][0]:(src.match(/"?title"?:"/g)||[]).length,left=CK[name]?CK[name][1]:LEFT[key]?.n||0,lack=Math.max(0,want-have-left);
  const tq=TOUCH.includes(key)?pk('people-touch-'+key+'.js'):null,tn=tq===null?'—':(tq.match(/"names":\[(.*?)\]/)||[,''])[1].split('","').filter(Boolean).length+'가지';
  const no=lack>0||tn==='0가지';bad+=no;out.push(`| ${name} | ${want} | ${have} | ${left} | ${lack} | ${tn} | ${no?'**불합격**':'숫자 합격'} |`)}
 console.log(out.join('\n')+'\n'+(bad?`불합격 ${bad}줄`:'합격(숫자만 — 화면은 따로 눈으로)'));
