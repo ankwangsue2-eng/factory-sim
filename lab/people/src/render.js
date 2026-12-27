@@ -121,7 +121,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
  const tx=i=>a.rx+(i?1:-1)*side*co+si*forward,tz=i=>a.ry-(i?1:-1)*side*si+co*forward
  if(!a.foot||!a.four){
    a.foot=[0,1].map(i=>({x:tx(i),y:tz(i),angle:a.ra,on:true,yaw:0,roll:0,h:0}))
-   a.four={s:-1,u:0,next:a.phase>.5?1:0,rolling:false,carry:0}
+   a.four={s:-1,u:0,next:a.phase>.5?1:0,rolling:false,carry:0,power:undefined,sx:undefined,sz:undefined,tx:undefined,tz:undefined,sa:undefined,ta:undefined,sp:undefined,px:undefined,cruise:undefined,length:undefined,ds:undefined,fw:undefined,left:undefined,tempo:undefined,leader:undefined}
    a.phase=a.four.next*.5
  }
  const q=a.four,F=a.foot, off=i=>Math.hypot(F[i].x-tx(i),F[i].y-tz(i))
@@ -223,7 +223,7 @@ function updateMotion(a,x,y,dt,alpha,clock){
  const seg=Math.hypot(a.x-a.px,a.y-a.py),small=seg>1e-6&&seg<.049
  const fresh=!a.motion4||clock-a.motion4.t>GAP6||Math.hypot(x-a.rx,y-a.ry)>.55+1.7*Math.max(0,clock-a.motion4.t-.3)
  if(fresh){
-  a.motion4={t:clock,face:a.a,run:0,tilt:0,lead:0}
+  a.motion4={t:clock,face:a.a,run:0,tilt:0,lead:0,bend6:0,tx:undefined,ty:undefined,strength6:0,armPhase:undefined,poseStart:undefined,duration:undefined,channels:undefined,from:undefined,mode:undefined,lastMix:undefined,dx:undefined,dz:undefined,brake:undefined,attention:undefined}
   a.foot=a.four=a.actor4=null;a.walk=0;a.rx=x;a.ry=y;a.ra=a.a
  }
  const c=a.motion4,step=Math.min(GAP6,dt),n=Math.max(1,Math.ceil(step*30-.00001)),h=step/n

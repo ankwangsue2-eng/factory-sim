@@ -155,7 +155,7 @@ G.Day33Scene=async function(A,hooks){
  const frVisible=(x,z,y=h)=>{test.center.set(x,y+.8,z);return fr.intersectsSphere(test)}
  function actor(q,t,px){
   let a=actors.get(q.id)
-  if(!a){a={id:q.id};K.dress(a,q.staff?'server':'guest','B',K.rng32(q.id+1933));Object.assign(a,{stature:1,build:1,role:q.staff?'staff':'guest',side:1,hand6:[0,0,0,0],due:Infinity,waitPose6:0,blend:1});actors.set(q.id,a)}
+  if(!a){a=K.actor46({id:q.id});K.dress(a,q.staff?'server':'guest','B',K.rng32(q.id+1933));Object.assign(a,{stature:1,build:1,role:q.staff?'staff':'guest',side:1,hand6:[0,0,0,0],due:Infinity,waitPose6:0,blend:1});actors.set(q.id,a)}
   if(G.People40&&q.room40)a.board36=q.board36
   let seated=q.act==='eat'||q.act==='film'||q.act==='sit'
   if(a.body6!==q.body){a.wear6=null;a.paint6=null}
@@ -232,6 +232,8 @@ G.Day33Scene=async function(A,hooks){
   if(k!==key)init(k)
   if(garage(k)){
    const m=A.minute,staff=[],mom=k==='B2'&&G.MomentsB2
+   /* 지하 2층 로비 손님(People6): 차고 갈래가 먼저 돌아 나가 12/27 04:12 부터 셈만 하고 안 그려졌음 — 다른 층과 같은 조건으로 먼저 그림(끄기 &b2crowd=0) */
+   if(k==='B2'&&!G.Home38?.dawn?.(m)&&A.crowd(k,m)&&G.People6?.live?.key===k&&G.People6.live.on&&!/[?&]b2crowd=0(&|$)/.test(location.search))G.Life20.paint(k,R,camera,C)
    G.Service38A3?.collect?.(k,m,staff,C)
    G.People40?.round(k,m,staff,C)
    if(mom){

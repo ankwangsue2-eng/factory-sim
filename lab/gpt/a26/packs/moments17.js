@@ -1045,7 +1045,7 @@ function play17(a,m,t){
  let yaw=peer?Math.atan2(peer.rx-a.rx,peer.ry-a.ry):m.found.yaw
  let f=angle(yaw-a.ra)
  if(!peer)f=clamp(f,-.62,.62)
- if(sit)f=clamp(f,-.13,.13) // 앉은 몸은 의자와 10도 안. 나머지는 고개가 돎
+ if(sit)f=clamp(f,-.07,.07) // 앉은 몸은 의자와 10도 안. 나머지는 고개가 돎
  let turn=rr.turn&&!sit?path17(rr.turn,u)[0]:0
  if(rr.jump){const dy=rr.jump*.01*Math.sin(PI*clamp((u-.26)/.5,0,1)*2)**2;for(const j of o.joints)if(j)j.position=[j.position[0],j.position[1]+dy,j.position[2]]}
  if(peer){o.head.yaw=clamp(f,-.36,.36);o.head.pitch=.09*sin(u*PI*4)}
@@ -1321,6 +1321,8 @@ function director17(key,rows,data17){
           if(!seat&&!w&&(found.d>1.1||cos(found.yaw-a.ra)<.3))continue
          }
          const relative=abs(angle(found.yaw-a.ra))
+         // 서서 몸을 앞으로 내미는 장면은 앞 0.95 m 에 사람이 없을 때만(7층: 젖병 데우는 장면이 줄 앞사람 몸 위로 숙여 겹쳤음, 12/27)
+         if(!seat&&!c.mode.includes('P')&&!c.stage?.partner&&/^(whisper30|measure30|lift30|shelf30|glass30)$/.test(c.clips?.[0])&&list.some(b=>b!==a&&pairDist(a,b)<.9025&&cos(Math.atan2(b.rx-a.rx,b.ry-a.ry)-found.yaw)>.2))continue
          if(occupied17(a,c))continue
          if(c.style==='swing'&&(list.some(b=>a!==b&&pairDist(a,b)<1.44)||!swingExtent17(a)))continue
          if(c.style==='child'&&junior17(a))continue
@@ -1466,6 +1468,7 @@ function mesh17(T,scene,models,stats){
    }
    const M=new T.Matrix4().makeRotationFromQuaternion(q).elements
    const x0=M[0]*sx,y0=M[1]*sx,z0=M[2]*sx,x1=M[4]*s,y1=M[5]*s,z1=M[6]*s,x2=M[8]*s,y2=M[9]*s,z2=M[10]*s
+   if(!(min(sx,s)<=1.7&&max(sx,s)<=3)){G.Big6?.log('장면 소품/'+name,[sx,s,s],[H.x,H.y,H.z]);stats.errors++;return}
    if(n+b.length/2>P.length||![H.x,H.y,H.z,x0,y0,z0,x1,y1,z1,x2,y2,z2].every(Number.isFinite)){stats.errors++;return}
    if(L)stats.grip=max(stats.grip,hypot(H.x+span*x0-L.x,H.y+span*y0-L.y,H.z+span*z0-L.z))
    for(let i=0;i<b.length;){

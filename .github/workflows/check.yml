@@ -57,7 +57,9 @@ jobs:
           mkdir out; bad=0
           # 의자가 보는 쪽이 그려진 의자와 맞나(12/27 13층 교실에서 몸이 90도 틀어져 앉던 것)
           node tools/chair_face.cjs /tmp/drawn26 ${{ matrix.floor }} | tee "out/의자방향_$(echo ${{ matrix.floor }} | tr ' ' _).txt" || bad=1
-          for f in ${{ matrix.floor }}; do node tools/people_floor.cjs $f --minutes 10 --seeds 3 --ci --against /tmp/drawn26 | tee out/걷기_$f.txt || bad=1; done; exit $bad
+          for f in ${{ matrix.floor }}; do node tools/people_floor.cjs $f --minutes 10 --seeds 3 --ci --against /tmp/drawn26 | tee out/걷기_$f.txt || bad=1; done
+          # 문(12/27 광수 "문이 다 뚫고 가고"): 느린 화면(한 장 0.25초·불규칙 0.04~0.6초)에서 닫힌 문을 넘어가거나 문 앞에서 20초 넘게 못 가면 빨간불. 겹친 장 수는 적기만 함
+          for f in ${{ matrix.floor }}; do [ -s lab/people/doors/$f.json ] || continue; for m in .25 r; do CI=1 node tools/door_frames.cjs $f $m 3 | tee -a out/문_$f.txt || bad=1; done; done; exit $bad
       - if: always() && contains(fromJSON('["1F","4F","5F","6F","7F","8F"]'), matrix.floor)
         # 영화관·가운데 마당 사람이 매장 사람과 부딪히지 않나(상영표 한 바퀴 10분)
         shell: bash

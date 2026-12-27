@@ -8,7 +8,7 @@ out.push([JSON.stringify(q0),'',...h.slice(0,7).map(q=>{const o=q.object,m=[].co
 with sync_playwright() as w:
   b=w.chromium.launch(executable_path=__import__('os').environ['CHROME_EXE'],args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage'])
   p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=1);p.set_default_timeout(280000)
-  p.goto('http://127.0.0.1:8977/a26/index.html',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)')
+  p.goto('http://127.0.0.1:'+__import__('os').environ.get('PT','8977')+'/a26/index.html',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)')
   spec=json.loads(sys.argv[1])
   for f,P in spec.items():
     p.evaluate('async k=>!!(await enterFloor(k))',f);p.wait_for_timeout(2500)

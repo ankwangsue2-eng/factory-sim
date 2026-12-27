@@ -2,13 +2,17 @@
 // 그리기: 모든 물건·모든 단계를 세모 32개짜리 조각으로 잘라 표(텍스처) 하나에 두고 조각을 찍음 → 불투명 1번 + 비치는 것 1번. 품질은 화면에 보이는 크기로만 고름.
 // 관절 행렬은 엔진이 푼 것(matrices, 24관절 3×4)을 그대로 읽음. 필요한 것: ROW(=288), sense6(a,n,salt).
 const CHUNK7=32,WIDE7=20,NONE7=[]
+// 지나치게 큰 물건을 안 그린 기록. 이름마다 한 번만 콘솔에 남김: window.Big6.list
+const Big6=globalThis.Big6||(globalThis.Big6={list:[],n:0,seen:new Set()})
+function big6(name,size,at,a){Big6.n++;if(Big6.seen.has(name))return;Big6.seen.add(name);const r={name,크기:size.map(v=>+(+v).toFixed(2)),자리:at.map(v=>+(+v).toFixed(2)),사람:a?[a.id,a.role,a.state,a.cue29?.name||'']:null,층:globalThis.People6?.live?.key,시각:globalThis.Day33?.minute};Big6.list.push(r);console.warn('[큰 물건 막음]',JSON.stringify(r))}
+Big6.log=big6
 function createProps6(T,D,{max=960}={}){
  const {sin,cos,min,max:mx,hypot,sqrt,PI,atan2,exp,floor,ceil,abs}=Math,V3=CHUNK7*3
  const api={},group=new T.Group();group.name='AN’S • 손에 든 것';const kinds=Object.keys(D.items),IT={};let ready=false,stats={props:0,calls:0,triangles:0}
  const slots=new Float32Array(max*16),slotT=new T.DataTexture(slots,4,max,T.RGBAFormat,T.FloatType);slotT.magFilter=slotT.minFilter=T.NearestFilter;slotT.generateMipmaps=false
- const uni={stock:{value:null},slot:{value:slotT},map:{value:null},range:{value:D.range}},VS=`
+ const uni={stock:{value:null},slot:{value:slotT},map:{value:null},range:{value:D.range},slab:{value:new T.Vector2(-1,-1)}},VS=`
 precision highp float;precision highp int;precision highp usampler2D;
-uniform highp usampler2D stock;uniform highp sampler2D slot;uniform float range;
+uniform highp usampler2D stock;uniform highp sampler2D slot;uniform float range;uniform vec2 slab;
 attribute vec2 aI;varying vec3 vC,vN;varying vec2 vT;varying float vM;
 int s16(uint v){return int(v<<16u)>>16;}
 void main(){
@@ -21,6 +25,8 @@ void main(){
  vec2 e=vec2(float(t.w>>8u&255u),float(t.w>>16u&255u))/255.*2.-1.;vM=float(t.w>>24u);
  vec3 n=vec3(e,1.-abs(e.x)-abs(e.y));float q=max(-n.z,0.);n.x+=n.x>=0.?-q:q;n.y+=n.y>=0.?-q:q;
  if(k.w>0.&&abs(vM-4.)>.5)g=mix(g,k.rgb*clamp(dot(g,vec3(.3,.55,.15))/k.w,.3,1.8),1.); // 색 바꾸기(쇠붙이는 그대로)
+ // 본디 1 m 짜리 단위 판(M07_slab)이 줄여지지 않은 채(세 변 모두 0.45 m 넘게) 그려지는 장은 버림: 복도의 새하얀 큰 상자(12/27)
+ if(aI.x>slab.x-.5&&aI.x<slab.y+.5&&min(length(vec3(a.x,b.x,d.x)),min(length(vec3(a.y,b.y,d.y)),length(vec3(a.z,b.z,d.z))))>.45){gl_Position=vec4(2.,2.,2.,1.);return;}
  vC=g;vN=normalize(vec3(dot(a.xyz,n),dot(b.xyz,n),dot(d.xyz,n)));
  gl_Position=projectionMatrix*viewMatrix*vec4(dot(a,p),dot(b,p),dot(d,p),1.);
 }`,FS=`
@@ -154,8 +160,15 @@ void main(){
  const UP=[0,0],DOWN=[0,0],UPF=[0,0],DOWNF=[0,0]
  /* people = 이번에 그리는 사람(엔진이 관절을 푼 차례 그대로), matrices = 그 행렬. a.carry6 = carry6(a,…) 결과 */
  // free = 사람 몸에 안 붙은 것(moving.js): 자리 행렬 M 을 그대로 씀. 바퀴(wheel_*)는 roll 만큼 따로 돌림. px = 1 m 가 몇 점인가
+ // 큰 물건 막기: 그리기 직전 줄(slots)에서 실제 크기를 재서, 그 종류의 본디 크기보다 1.35배 넘게 커졌거나(손에 든 단위 판은 0.6 m) 숫자가 깨졌으면 그 장은 안 그리고 이름을 남김(Big6.list)
+ const UNIT=/^M0[5-9]_/
+ function tooBig(n,q,it,held,a){const o=n*16,e=[0,1,2].map(c=>hypot(slots[o+c],slots[o+4+c],slots[o+8+c])),d=e.map((v,c)=>v*(it.max[c]-it.min[c]))
+  const ok=UNIT.test(q.kind)?held?mx(...d)<=.6:!(q.kind==='M07_slab'&&min(...d)>.45)&&mx(...d)<4:mx(...e)<=1.35
+  if(ok&&Number.isFinite(slots[o+3]+slots[o+7]+slots[o+11]))return false
+  big6('손에 든 것/'+q.kind+'/'+(q.how||(q.free?'묶음':'놓임')),d,[slots[o+3],slots[o+7],slots[o+11]],a);return true}
  function loose(q,n,px){const it=IT[q.kind];if(!it)return 0;const M=q.M,o=n*16,big=px*it.h*(q.size?mx(...q.size):1);let l=q.lod??2;while(l>0&&big>=UPF[l-1])l--;while(l<2&&big<DOWNF[l])l++;q.lod=l
-  slots.set(M,o);const c=q.tint;if(c){slots[o+12]=c[0];slots[o+13]=c[1];slots[o+14]=c[2];slots[o+15]=c[3]||.6}else slots[o+15]=0
+  slots.set(M,o);if(tooBig(n,q,it,false))return 0
+  const c=q.tint;if(c){slots[o+12]=c[0];slots[o+13]=c[1];slots[o+14]=c[2];slots[o+15]=c[3]||.6}else slots[o+15]=0
   const f45=globalThis.Fine45?.level(D.err,px*(q.size?mx(...q.size):1))||0,v=it.l[f45].find(v=>v.variant===(q.variant||''))||it.l[f45][0];let used=1,tri=0
   for(const r of v.runs){let k=n;if(r[3]&&q.roll&&n+used<max){k=n+used++;const w=k*16,p=r[4],cs=cos(q.roll),sn=sin(q.roll);// 축(+x) 둘레로 돌림
     for(let i=0;i<3;i++){const a=M[i*4],b=M[i*4+1],d=M[i*4+2];slots[w+i*4]=a;slots[w+i*4+1]=b*cs+d*sn;slots[w+i*4+2]=d*cs-b*sn;slots[w+i*4+3]=M[i*4+3]+a*p[0]+b*p[1]+d*p[2]-(a*p[0]+(b*cs+d*sn)*p[1]+(d*cs-b*sn)*p[2])}slots[w+15]=0}
@@ -169,10 +182,11 @@ void main(){
    if(!L.length)continue;const px=(a.screenHeight||100)/1.72
    for(const q of L){const it=IT[q.kind];if(!it||n>=max||q.off)continue;const see=px*it.h*a.stature;if(see<hide)continue
     let l=q.lod??2;while(l>0&&see>=UP[l-1])l--;while(l<2&&see<DOWN[l])l++;q.lod=l
-    const f45=globalThis.Fine45?.level(D.err,px*(q.how==='give'&&q.H||a.stature))||0/* 화면에 비친 오차가 반 점(기기 점)보다 작은 벌만 고름(index.html Fine45) */;place(n,q,a,matrices,j,t);if(q.tint&&!q.tint[3])slots[n*16+15]=it.lum||.6/* 물건 원래 밝기: 0 이면 색 바꾸기가 꺼져 가방이 모두 한 색이었음 */;const v=it.l[f45].find(v=>v.variant===(q.variant||''))||it.l[f45][0];for(const r of v.runs){const p=passes[r[2]];for(let c=0;c<r[6];c++)p.list.push(r[5]+c,n);tri+=r[1]}
+    const f45=globalThis.Fine45?.level(D.err,px*(q.how==='give'&&q.H||a.stature))||0/* 화면에 비친 오차가 반 점(기기 점)보다 작은 벌만 고름(index.html Fine45) */;slots.fill(0,n*16,n*16+16);place(n,q,a,matrices,j,t);if(tooBig(n,q,it,true,a)){q.slot=null;continue}if(q.tint&&!q.tint[3])slots[n*16+15]=it.lum||.6/* 물건 원래 밝기: 0 이면 색 바꾸기가 꺼져 가방이 모두 한 색이었음 */;const v=it.l[f45].find(v=>v.variant===(q.variant||''))||it.l[f45][0];for(const r of v.runs){const p=passes[r[2]];for(let c=0;c<r[6];c++)p.list.push(r[5]+c,n);tri+=r[1]}
     q.slot=n;n++}}
   stats.free=0;if(free)for(const q of free){if(n>=max)break;const k=loose(q,n,px);if(k){n+=k;tri+=loose.tri;stats.free++}}
   if(n){if(typeof rows31==='function')rows31(slotT,n);else slotT.needsUpdate=true}let calls=0;for(const p of passes)if(commit(p))calls++;stats.props=n;stats.calls=calls;stats.triangles=tri;return stats}
+ loaded.then(()=>{const r=(D.items.M07_slab?.l||[]).flat().flatMap(v=>v.runs);if(r.length&&r[0][6])uni.slab.value.set(min(...r.map(v=>v[5])),mx(...r.map(v=>v[5]+v[6]-1)))})
  Object.assign(api,{mesh:group,update,loaded,stats,items:IT,passes,slots,uniforms:uni,shaders:[VS,FS],dispose(){for(const p of passes){p.g.dispose();p.mesh.material.dispose()}slotT.dispose();uni.stock.value?.dispose();uni.map.value?.dispose()}})
  return api
 }
