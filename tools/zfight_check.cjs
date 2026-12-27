@@ -13,8 +13,8 @@ let J=A.indexOf('--json');const out=J<0?null:A.splice(J,2)[1];const all=A.includ
 const HTML=fs.readFileSync(path.join(__dirname,'../lab/gpt/a26/index.html'),'utf8'),RAW=A.includes('--규칙없이');if(RAW)A.splice(A.indexOf('--규칙없이'),1)
 const RULE=RAW?null:new Function(HTML.slice(HTML.indexOf('const RULE26='),HTML.indexOf('/*끝 RULE26*/'))+';return RULE26')(),NOISE=.00006
 const rankOf=n=>RULE?RULE.rank(n):0
-const push=(d,c,a)=>{if(!RULE)return 0;const r=(c>>16)/255,g=(c>>8&255)/255,b=(c&255)/255
- return (d.rank??=rankOf(d.leaf??d.name.split(' › ').pop()))*RULE.STEP*640/2**24-(d.tie?RULE.paint(r,g,b,/^Mesh/.test(d.mname)?0:a):!d.tex?RULE.one(r,g,b):0)/1e3}
+const push=(d,c,a,e)=>{if(!RULE)return 0;const r=(c>>16)/255,g=(c>>8&255)/255,b=(c&255)/255
+ return (d.rank??=rankOf(d.leaf??d.name.split(' › ').pop()))*RULE.STEP*640/2**24-(d.tie?RULE.paint(r,g,b,/^Mesh/.test(d.mname)?0:a,e):!d.tex?RULE.one(r,g,b):0)/1e3}
 const PEOPLE=/people|사람|손님|직원 몸|herd|walker|crowd/i
 function load(f){const b=fs.readFileSync(f),n=b.readUInt32LE(0),h=JSON.parse(b.subarray(4,4+n).toString()),F=new Float32Array(b.buffer.slice(b.byteOffset+4+n,b.byteOffset+b.length));return {h,F}}
 function scan(file){
@@ -80,8 +80,8 @@ function scan(file){
     const col=e=>'#'+F[e*16+9].toString(16).padStart(6,'0')+'/'+F[e*16+10].toFixed(2)
     const id=[A1.name+' '+col(i),A2.name+' '+col(j)].sort().join(' ⇄ ')+'|'+a+(na>0?'+':'-')+'|'+round(c[a]*20)+'|'+floor(cx/1.5)+'|'+floor(cy/1.5)
     let r=pairs.get(id);if(!r)pairs.set(id,r={a:A1.name,b:A2.name,ma:A1.mname,mb:A2.mname,ca:col(i),cb:col(j),area:0,gap:0,gmin:9,pts:[],n:[nx[i],ny[i],nz[i]].map(v=>+v.toFixed(2)),up:abs(ny[i])>.9,two:dot<0})
-    {const f1=push(A1,F[k+9],F[k+10]),f2=push(A2,F[m+9],F[m+10]),lift=(h1-h2)*sign(na)*(dot<0?1:1)*.64*abs(na),sep=lift+f1-f2 // 40도 눈에서 깊이 차
-     if(ar>(r.big||0)){r.big=ar;r.lift=+(lift*1000).toFixed(3);r.sep=+(sep*1000).toFixed(3);r.cls=[A1,A2].map(d=>[d.tie?d.inst?'낱개':'칠':d.tex?'그림':'한색',rankOf(d.leaf??d.name.split(' › ').pop()),d.mname]);r.cc=[F[k+9],F[m+9]]}
+    {const f1=push(A1,F[k+9],F[k+10],F[k+15]),f2=push(A2,F[m+9],F[m+10],F[m+15]),lift=(h1-h2)*sign(na)*(dot<0?1:1)*.64*abs(na),sep=lift+f1-f2 // 40도 눈에서 깊이 차
+     if(ar>(r.big||0)){r.big=ar;r.a=A1.name;r.b=A2.name;r.ma=A1.mname;r.mb=A2.mname;r.ca=col(i);r.cb=col(j);r.lift=+(lift*1000).toFixed(3);r.sep=+(sep*1000).toFixed(3);r.cls=[A1,A2].map(d=>[d.tie?d.inst?'낱개':'칠':d.tex?'그림':'한색',rankOf(d.leaf??d.name.split(' › ').pop()),d.mname]);r.cc=[F[k+9],F[m+9]];r.fx=[F[k+10],F[m+10]];r.each=[+F[k+15].toFixed(3),+F[m+15].toFixed(3)]}
      if(abs(sep)<NOISE)r.fight=(r.fight||0)+ar;else if(abs(h1-h2)*abs(na)>.0004&&sep*lift<0)r.flip=(r.flip||0)+ar}
     r.area+=ar;r.gap=max(r.gap,gap);r.gmin=min(r.gmin,gap);r.pts.push([ar,...c]);
    }}}

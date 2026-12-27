@@ -1743,16 +1743,16 @@ const ortho=new T.OrthographicCamera(-1,1,1,-1,.1,790),el=R.domElement
 let cam=ortho
 /* 같은 높이에 겹친 두 면이 각도마다 번쩍이지 않게, 이기는 쪽을 늘 정해 둠(광수 12/27 "각도에 따라서 계속 번쩍번쩍"). 전 층·바깥 공통
    ① 물건 묶음끼리: 이름으로 정한 차례 ② 한 묶음 안: 칠(색·재료 번호)마다 정해진 만큼 0~0.9 mm 뒤로.
-   값은 전 층 덤프(겹친 짝 4만 9천)로 맞춘 것: '일부러 1 mm 넘게 띄운 앞뒤가 안 뒤집히기'가 먼저, 번쩍임 줄이기가 다음. 고치면 tools/zfight_check.cjs 로 다시 셀 것(이 덩어리를 그대로 읽어 셈).
+   값은 전 층 덤프(겹친 짝 4만 9천)로 맞춘 것(차례는 -.8~.6 안: 더 벌리면 3 mm 넘게 띄운 것이 뒤집힘): '일부러 1 mm 넘게 띄운 앞뒤가 안 뒤집히기'가 먼저, 번쩍임 줄이기가 다음. 고치면 tools/zfight_check.cjs 로 다시 셀 것(이 덩어리를 그대로 읽어 셈).
    깊이 한 칸 = (640~790 m)/2^24 = 0.04~0.05 mm, 셈 오차 0.05 mm(가장 나쁠 때 0.09, 4만 번 셈) */
 const RULE26=(()=>{
  const UNIT=.0425,STEP=18,DARK=.2,MIX=.7,ONE=1.6,K=[.051,.635,.3],KA=.553 // UNIT·DARK·MIX·ONE 은 mm
  const ORDER=[
-  [-.4,/lift banks$|^Wide · EV$|^EV · car/],[-.3,/^(out|wood|rim|lin|inn|cw|cw17|lamp)$/],[-.3,/바깥벽 채움$|^Wide · liners$/],
-  [.6,/^R11 solid$/],[.3,/^box$/],[-.8,/^v2\.1 · shell$/],[-.5,/^vc$|^Wide · Secondary/],[.2,/테라스 카페|노을 언덕/],[-.3,/^Wide · (Sky|Deck)/],[-.6,/^S-(LOBBY|HALL)\d/],
-  [-.1,/cabinetry/],[.6,/· finish$/],[.4,/Mannequin26$|^시설 장비 |· hinges$|individual merchandise|^ESC-20 · 고정판|^B13 /],[-.5,/^유도등 26|^AN’S · 디테일.* solid$|책 표지$|^R11 tex/],[-.4,/^AN’S · 디테일.* type$/],
+  [.6,/^$/],[-.6,/^Wide · EV$/],[-.4,/lift banks$|^EV · car/],[-.6,/^wood$/],[-.1,/^(rim|inn)$/],[-.3,/^(out|cw|cw17|lamp)$/],[-.45,/^lin$/],[.35,/fitted rooms$/],[-.8,/바깥벽 채움$|^B1 box$|^yard\.structure$/],[.2,/^Wide · liners$/],
+  [0,/^R11 solid$/],[.4,/^box$|· workshop$/],[-.6,/^v2\.1 · shell$/],[-.4,/^vc$/],[-.5,/^Wide · Secondary/],[-.8,/테라스 카페/],[.2,/노을 언덕/],[-.1,/^Wide · Sky$/],[.2,/^Wide · Deck$/],[-.3,/^Wide · (Sky|Deck)/],[.1,/^S-HALL1 · 틀/],[-.6,/^S-(LOBBY|HALL)\d/],
+  [-.1,/cabinetry/],[.2,/· finish$/],[-.4,/^쇼윈도 · 진열품/],[.4,/Mannequin26$|^시설 장비 |· hinges$|individual merchandise|^ESC-20 · 고정판|^B13 /],[-.5,/^유도등 26|^AN’S · 디테일.* solid$|책 표지$|^R11 tex/],[-.4,/^AN’S · 디테일.* type$/],
   [-.8,/^실내 바닥/],[.1,/상업층 바닥/],[-.5,/^steel$/]]
- const rank=n=>{const f=/^실내 (\d+)F · (멀리|가까이)$/.exec(n);if(f)return -.5-.12*(f[1]%3);for(const [k,t]of ORDER)if(t.test(n))return k;return 0}
+ const rank=n=>{const f=/^실내 (\d+)F · (멀리|가까이)$/.exec(n);if(f)return .12-.12*(f[1]%3);for(const [k,t]of ORDER)if(t.test(n))return k;return 0}
  const lum=(r,g,b)=>Math.sqrt(Math.min(1,Math.max(0,.3*r+.59*g+.11*b)))
  const paint=(r,g,b,a=0)=>DARK*(1-lum(r,g,b))+MIX*((Math.floor(r*255+.5)*K[0]+Math.floor(g*255+.5)*K[1]+Math.floor(b*255+.5)*K[2]+Math.max(0,a)*KA)%1) // mm, 뒤로
  const one=(r,g,b)=>ONE*(1-lum(r,g,b))
@@ -4051,7 +4051,7 @@ window.ANS_CLOSE195=(()=>{
   if(L.real)return L.wait33
   L.real='loading'
   return L.wait33=Promise.all([readInside(L,!window.ANS_HIGH35),insideFloor(L.id)]).then(([{mesh,floors},tex])=>{
-   const m=behindCourt(insideMat({map:tex}));L.floor=new T.Group();for(const f of floors)L.floor.add(layFloor(f,m,L.h))
+   const m=behindCourt(insideMat({map:tex}));L.floor=new T.Group();floors.forEach((f,k)=>L.floor.add(layFloor({...f,h:f.h-k*.004},m,L.h)))/* 17층은 두 판이 10 cm 겹쳐 번쩍였음: 뒤 판을 4 mm씩 아래로 */
    // 바닥판·천장판 끝도 칸 속으로 1~2 cm 들어와 흰 줄로 보였음(10층 높이 모서리 칸)
    if(window.NOTE195?.cells)for(const o of L.grp.children){
     const g=o.geometry,p=g?.attributes.position

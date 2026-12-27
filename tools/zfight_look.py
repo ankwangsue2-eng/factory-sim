@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """번쩍임 고침 눈 확인: python3 tools/zfight_look.py <나올 폴더> <층|벽 …> — 층마다 네 자리 사진과, 셰이더 오류·콘솔 오류를 적음. '벽' = 바깥벽 네 쪽 × (겨울 낮·맑음/비·34판 빛·저녁·밤).
-SKIP26=1 이면 겹침 규칙(RULE26)을 끄고 찍음(전 사진용)."""
+층@x,y,z,돌림,높이각,크기[;…] 처럼 쓰면 그 자리들을 가까이 찍음. SKIP26=1 이면 겹침 규칙(RULE26)을 끄고 찍음(전 사진용)."""
 import base64,json,os,re,sys
 from playwright.sync_api import sync_playwright
 from io import BytesIO
@@ -12,6 +12,7 @@ def off(r):x=r.fetch();r.fulfill(response=x,body=x.text().replace('gl.shaderSour
 def save(p,n,q):Image.open(BytesIO(base64.b64decode(p.evaluate(SHOT,q).split(',')[1]))).convert('RGB').save(f'{out}/{n}.jpg',quality=90)
 with sync_playwright() as w:
   for f in sys.argv[2:]:
+    f,_,NEAR=f.partition('@')
     b=w.chromium.launch(executable_path=os.environ.get('CHROME_EXE') or None,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage'])
     p=b.new_page(viewport={'width':390,'height':700},device_scale_factor=2,is_mobile=True,has_touch=True);p.set_default_timeout(400000);bad=[]
     p.on('pageerror',lambda e:bad.append('E '+str(e)[:200]));p.on('console',lambda m:bad.append('C '+m.text[:400]) if m.type=='error' and 'ERR_' not in m.text and 'Failed to load' not in m.text else None)
@@ -27,5 +28,5 @@ with sync_playwright() as w:
     else:
       if f!='밖':p.evaluate("async k=>{await enterFloor(k);await new Promise(r=>setTimeout(r,2500));paused=true}",f)
       h=H.get(f,0)
-      for i,q in enumerate([[300,h,-8,.4,.9,36],[300,h,-50,.4,.9,36],[272,h,-20,-.6,.8,24],[328,h,-30,2.4,.8,24]]):save(p,f'{f}_{i}',q)
+      for i,q in enumerate([[float(v) for v in t.split(',')] for t in NEAR.split(';')] if NEAR else [[300,h,-8,.4,.9,36],[300,h,-50,.4,.9,36],[272,h,-20,-.6,.8,24],[328,h,-30,2.4,.8,24]]):save(p,f"{f}_{'가까이' if NEAR else ''}{i}",q)
     print(f,'오류',len(bad),json.dumps(bad[:4],ensure_ascii=False),flush=True);b.close()
