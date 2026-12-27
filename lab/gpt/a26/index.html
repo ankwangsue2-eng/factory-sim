@@ -4277,6 +4277,7 @@ const Lean26=window.Lean26=(()=>{
 // 화면에서 반 점보다 작은 조각만 안 그림(광수 12/27 11:45). errs = 벌마다 겉모양 오차(m, 0번 = 온 모양), px = 1 m 가 화면 몇 점(CSS)인지. 끄기: 주소에 &fine45=0
 const Fine45=window.Fine45={on:new URLSearchParams(location.search).get('fine45')!=='0',
  level(errs,px){if(!this.on||!errs||!(px>0))return 0;const m=px*Math.max(window.devicePixelRatio||1,R.getPixelRatio());let l=0;while(l+1<errs.length&&errs[l+1]*m<.5)l++;return l}}
+<<<<<<< HEAD
 // 움직이지 않는 큰 물건(테라스 카페·작은 모형 차·쇼윈도·바깥벽 장식·가로 시설·유리 안 실내)에도 같은 규칙: 화면에 비친 오차가 반 점보다 작은 조각만 안 그림.
 // 꼭짓점은 그대로 두고 세모 차례만 크기별로 한 벌씩(만들기 전에는 온 모양). meshoptimizer 로 겉모양이 e 넘게 안 움직이는 만큼만 줄임(packs/mesh45-worker.js, 따로 도는 일꾼이라 화면이 안 멈춤).
 // 그리기 직전에 갈아 끼우고 바로 되돌림 — 다가가면 온 모양. 끄기 &fine45=0, 재기 Mesh45.stats
@@ -4353,6 +4354,14 @@ const Mesh45=window.Mesh45=(()=>{
  const api={use,px,stats,on:true,get waiting(){return jobs.size+(busy?1:0)}}
  return api
 })()
+=======
+// 마네킹 옷의 차례표(tools/forms_fine.cjs 가 구움): 층·계절마다 하나. 늦게 와도 그림은 같음(그때까지 온 모양)
+const Forms45=window.Forms45={bag:new Map(),wait:new Map(),
+ get(k,s){return this.bag.get(k+'-'+s)},
+ load(k){const s=['봄','여름','가을','겨울'].indexOf(window.ANS_WARDROBE?.season?.()),id=k+'-'+s,f='forms45/'+id+'.bin';if(!Fine45.on||s<0||!globalThis.PACKV?.[f])return null;if(this.wait.has(id))return this.wait.get(id)
+  const p=fetch('packs/'+f+'?v='+packV26(f)).then(async r=>{if(!r.ok)throw Error(r.status);const u=new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('deflate'))).arrayBuffer()),n=new DataView(u.buffer).getUint32(0,true),d=JSON.parse(new TextDecoder().decode(u.subarray(4,4+n))),o=4+n,m=(u.length-o)/3,ix=new Uint32Array(m);let q=0;for(let i=0;i<m;i++){const z=u[o+i]|u[o+m+i]<<8|u[o+2*m+i]<<16;q+=(z>>>1)^-(z&1);ix[i]=q}
+   d.ix=ix;if(this.bag.size>5)this.bag.delete(this.bag.keys().next().value);this.bag.set(id,d);dirty=true}).catch(e=>{console.warn('[마네킹 차례표]',id,e);this.wait.delete(id)});this.wait.set(id,p);return p}}
+>>>>>>> kw/fast-core
 // 셰이더 미리 잇기: 층을 여는 동안, 그리기 한 번(R.render) 직전에 그 장면에서 처음 보는 재료의 셰이더를 한꺼번에 걸어 둠(기다리지 않음).
 // 전에는 그리다가 재료를 만날 때마다 하나씩 잇고 끝나기를 기다렸음(층마다 50~100개). 걸어 둔 것은 그래픽 장치가 함께 처리하고, 그리기는 원래 순서 그대로라 그림은 같음.
 // 이미 셰이더가 있는 재료·자르는 면을 가진 재료·양면 투명 재료는 건드리지 않음(원래 길로). 끄기: 주소에 &prelink=0
@@ -4673,10 +4682,11 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    else if(window.R19Art?.loaded.some(n=>/^r19-(VM|B)/.test(n)))await R19Art.open('street')
    if(key==='B1'||cinema&&parseInt(key)<4)await loadArt18('cinema')
    R6Health.watch('층 모형 조립')
+   Forms45.load(key)
    Prelink26.arm(60000)/* 여는 동안과 뜬 직후 처음 보는 재료만 */
    window.B5=cinema?createCinema(key):key==='B1'?createFoodHall():createParking(key);B5.pose(readPose())
    await B5.init()
-   await people26
+   await people26;await Forms45.load(key)/* 조립하는 동안 받아 둔 마네킹 차례표(없는 층은 바로 지나감) */
    if(window.Memory36)await Memory36.finishPeople()
    if(floorPack.includes('facility26'))window.Facility26.install(B5,THREE)
    window.ANSEsc26.install(B5,THREE,window.sectionFloors12)
