@@ -28,7 +28,7 @@ function run(v,q){ // 한 주소 조건에서 부르는 것 전부
  const js=one(html,/await fetch\(('packs\/'\+k\+'\.js\?v='\+packV26\([^)]*\))/,'묶음 받기'),js2=one(html,/node\.src=('packs\/'\+k\+'\.js\?v='\+packV26\([^)]*\))/,'묶음 받기 2')
  const J=k=>{const x=E(js,{k});if(E(js2,{k})!==x)throw Error('두 받기 주소가 다름 '+k);return x}
  // 층마다 받는 묶음과 순서
- const p=html.indexOf('const floorPack=cinema?'),r=html.indexOf("await Loader18.run(key,['people'",p),floors={}
+ const p=html.indexOf('const floorPack=cinema?'),r0=html.indexOf('\n return {floorPack,',p),r=r0>0?r0:html.indexOf("await Loader18.run(key,['people'",p),floors={}/* 목록이 floorPacks26 함수로 빠진 판도 읽음 */
  for(const key of FLOORS)floors[key]=E(`(()=>{const key=${JSON.stringify(key)},cinema=/F$/.test(key);${html.slice(p,r)};return['people',...floorPack]})()`).map(J)
  // 대괄호 안에 조건 목록(...(…?['x']:[]))이 들어 있을 수 있어 짝을 맞춰 읽음
  floors['밖']=[...html.matchAll(/Loader18\.(?:run\([^[\n]*?(?=\[)|load\((?=\[|'[^']+'\)))/g)].filter(m=>!m[0].includes('key,')).flatMap(m=>{let i=m.index+m[0].length,d=0,k=i;if(html[i]==="'")k=html.indexOf("'",i+1)+1;else do{if(html[k]==='[')d++;else if(html[k]===']')d--;k++}while(d);return[].concat(E('('+html.slice(i,k)+')',{streetOn26:/[?&]people=1/.test(q||'')}))}).map(J)

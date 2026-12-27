@@ -2929,10 +2929,52 @@ const Loader18=(()=>{
  window.ANSMemory={last:()=>last,info:()=>({shaders:typeof programs26==='object'?programs26.info():null,near:[...nearby.keys()],restoredNear,compiledHits,makers:makers.size,loads,coldBytes,restores,evictions,jobs:texts.size,compressed:[...cold.values()].filter(b=>gzipped.has(b)).length,
   tone:window.TONE26?.cache?.()})}
  let watching=null
+ // 미리 받기: 층을 누르기 전에(바깥에서 쉬는 틈·층 고르기 창을 열었을 때·옆 층) 묶음 파일을 브라우저 보관함에만 받아 둠.
+ // 내용은 읽지 않고 흘려보내므로 실행도 메모리도 안 씀. 층을 열면 같은 주소를 보관함에서 바로 읽음. 한 번에 하나씩, 층을 여는 동안에는 쉼.
+ const early=new Map(),earlyDone=new Set(),earlyQueue=[]
+ let earlyBusy=false,earlyBytes=0
+ const saver=()=>navigator.connection?.saveData===true
+ async function sip(url,k){
+  if(earlyDone.has(k)||early.has(k))return early.get(k)
+  const work=(async()=>{
+   try{
+    const res=await fetch(url,{priority:'low'})
+    if(res.ok&&res.body?.getReader){const rd=res.body.getReader();for(;;){const {done,value}=await rd.read();if(done)break;earlyBytes+=value.length}}
+    else if(res.ok)earlyBytes+=(await res.arrayBuffer()).byteLength
+    if(res.ok)earlyDone.add(k)
+   }catch{}
+   finally{early.delete(k)}
+  })()
+  early.set(k,work);return work
+ }
+ async function earlyPump(){
+  if(earlyBusy)return
+  earlyBusy=true
+  try{
+   while(earlyQueue.length){
+    if(window.R6Health?.opening||document.hidden){await new Promise(r=>setTimeout(r,700));if(document.hidden&&!R6Health?.opening)break;continue}
+    const [url,k]=earlyQueue.shift()
+    if(k.endsWith('.js')&&(loaded.has(k.slice(0,-3))||memo.has(k.slice(0,-3))||texts.has(k.slice(0,-3))||cold.has(k.slice(0,-3))))continue
+    await sip(url,k)
+    await new Promise(r=>idle(r))
+   }
+  }finally{earlyBusy=false}
+ }
+ // files: 묶음 이름('floor-7F') 또는 packs/ 아래 파일 이름('restroom33/7F.json')
+ function fetchAhead(files){
+  if(!streamed||saver())return
+  for(const f of files){
+   const k=/\.[a-z0-9]+$/.test(f)?f:f+'.js'
+   if(earlyDone.has(k)||early.has(k)||earlyQueue.some(q=>q[1]===k))continue
+   earlyQueue.push(['packs/'+k+'?v='+packV26(k),k])
+  }
+  earlyPump()
+ }
  function download(k){
   if(texts.has(k))return texts.get(k)
   const job={got:0,size:0}
   job.done=(async()=>{
+   if(early.has(k+'.js'))await early.get(k+'.js')/* 미리 받는 중이면 끝나기를 기다려 보관함에서 읽음(같은 파일을 두 번 받지 않음) */
    if(cold.has(k)){
     const blob=cold.get(k),started=performance.now()
     cold.delete(k);cold.set(k,blob)
@@ -3015,11 +3057,15 @@ const Loader18=(()=>{
   if(!rest.length)return
   hud.hidden=false;meter.max=rest.length;meter.value=0;name.textContent=label+' 준비 중'
   try{
+   // 받기는 지금 묶음과 그 뒤 넷까지 함께 걸어 둠(실행은 원래 차례 그대로). 하나씩 받고 묶음마다 화면 한 장씩 쉬던 것을 없앰.
+   let slice=performance.now()
+   const ahead=i=>{if(streamed&&!R6Health.stopped)for(let j=i;j<Math.min(rest.length,i+5);j++)if(!memo.has(rest[j]))download(rest[j])}
    for(let [i,k] of rest.entries()){
     const detail=label+' 자료 '+(i+1)+'/'+rest.length+' · '+k
     R6Health.watch(detail,30000);meter.max=rest.length;meter.value=i
     name.textContent=detail
     if(streamed&&!memo.has(k)){
+     ahead(i)
      const job=download(k)
      job.show=()=>{
       const mb=(job.got/1048576).toFixed(1)
@@ -3029,13 +3075,10 @@ const Loader18=(()=>{
      watching=job
      try{await job.done}catch(e){}
      watching=null
-     // Start the next pack only now: it downloads while this one is parsed
-     // and while the next frame is drawn.
-     if(rest[i+1]&&!R6Health.stopped&&!memo.has(rest[i+1]))download(rest[i+1])
+     ahead(i+1)
     }
     await load(k);meter.value=i+1
-    if(!cold.has(k))await boot.frame()
-    else if(rest.length>1)await yieldWork()
+    if(performance.now()-slice>40){await boot.frame();slice=performance.now()}
    }
   }
   finally{hud.hidden=true;watching=null;for(const k of rest)if(!memo.has(k))texts.delete(k)}
@@ -3050,7 +3093,7 @@ const Loader18=(()=>{
   meter.removeAttribute('value')
  }
  const yieldWork=()=>globalThis.scheduler?.yield?globalThis.scheduler.yield():pause()
- return {load,run,record,loaded,upload,progress,focus,stage,commit,yieldWork,
+ return {load,run,record,loaded,upload,progress,focus,stage,commit,yieldWork,fetchAhead,want(k){if(streamed&&!memo.has(k)&&!loaded.has(k))download(k).done.catch(()=>{})},early:()=>({done:[...earlyDone],queue:earlyQueue.length,bytes:earlyBytes}),
   register(k,fn){if(removable(k)&&typeof fn==='function'&&!makers.has(k))makers.set(k,fn)}
  }
 })()
@@ -4169,6 +4212,47 @@ function retireFloor26(){
  R.renderLists.dispose()
  R.getContext().flush()
 }
+function floorPacks26(key){/* 층에 들어갈 때 여는 묶음 목록(차례 그대로). 층 들어가기와 미리 받기가 같은 목록을 씀 */
+ const cinema=key.endsWith('F')
+ const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[]),...(key==='2F'||key==='3F'?['floor-1F']:[])/* 뚫린 곳으로 보이는 1층 로비 */]:key==='B1'?['market-food','market','market-detail']:['parking',key]
+ const retail19=cinema?(parseInt(key)<=10?'fashion':'upper'):key==='B1'?'market':key==='B2'?'lower':null
+ if(retail19)floorPack.push('retail-kit','retail-'+retail19)
+ if(cinema&&parseInt(key)>=10&&parseInt(key)<=15)floorPack.push('lounge24')/* a24 창가 라운지(라운지배치 회의 B안) */
+ if(key==='9F')floorPack.push('hummio9')/* HUMMIO 진열 A/B: ?goods=A · ?goods=B(기본) */
+ const broad=cinema&&parseInt(key)>2/* 3층 위로는 모두: 멀리 볼 때 바깥·층을 가볍게 */
+ if(broad)floorPack.push('wide28')
+ if(/^(?:B1|7F|1[0-7]F)$/.test(key))floorPack.push('tools26')/* 조리도구·위생도구·개수대 */
+ const equip26=/^(B[1-5]|\d+F)$/.test(key);if(equip26)floorPack.push('facility_up','facility27')/* 방마다 일이 되게 채운 물건 */;if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
+ if(PEOPLE26.has(key))floorPack.push('people-body','people-props',...(UPPER26.has(key)?['people-upper']:[]),'people6',...(key==='B1'?['people-food']:[]),'people-'+key,...(!/[?&]family=0(&|$)/.test(location.search)?['people-family','people-herd']:[]),...(/^(B1|[1-6]F)$/.test(key)?['people-touch-'+key]:[]))/* 움직이는 사람: 주소에 ?people=1 일 때만 */
+ if(/^B[2345]$/.test(key)&&/[?&](people|cars)=1(&|$)/.test(location.search))floorPack.push('cars26',...(window.ANS_HIGH35?['sameCars33']:[]),...(/[?&]people=1(&|$)/.test(location.search)&&!/[?&]carmove=0(&|$)/.test(location.search)?['people-body','people-props','people6']:[]))/* 차 25종: 주소에 ?people=1·?cars=1 일 때만 */
+ if(streetOn26&&/^[1-8]F$/.test(key))for(const p of ['people-body','people6','cinema6',...(parseInt(key)>=4?['garden6']:[])])if(!floorPack.includes(p))floorPack.push(p)/* 영화관·가운데 마당 사람: ?people=1 일 때만 */
+ if(PEOPLE26.has(key))floorPack.push(...['people-family','wardrobe34','wardrobe34-catalog','wardrobe34-plan','wardrobe34-view','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-collections','crowdperf34'].filter(p=>!floorPack.includes(p)))
+ const rr33=streetOn26&&(PEOPLE26.has(key)||/^B[2-5]$/.test(key))
+ if(rr33)floorPack.push('restroom33')
+ return {floorPack,broad,equip26,rr33}
+}
+// 층에 들어갈 때 따로 여는 파일(화장실 자리표·층 순간 동작)
+function floorExtras26(key){
+ const {rr33}=floorPacks26(key),list=[]
+ if(rr33)list.push('restroom33/'+key+'.json')
+ if(PEOPLE26.has(key)&&key.endsWith('F')){list.push('moments17-'+key);if(/^[1-7]F$/.test(key))list.push('moments17-'+key+'-b')}
+ return list
+}
+// 미리 받기(Loader18.fetchAhead): 그 층을 누르면 열 파일을 브라우저 보관함에 받아만 둠
+function aheadFloor26(...keys){
+ for(const key of keys){
+  if(!parkingNames.includes(key)||window.B5?.level===key)continue
+  Loader18.fetchAhead(['people',...floorPacks26(key).floorPack,...floorExtras26(key)])
+ }
+}
+function aheadNear26(){
+ const j=parkingNames.indexOf(activeKey)
+ if(!lower||j<0)aheadFloor26('1F','B1','B2')/* 바깥에서: 처음 가기 쉬운 층 */
+ else aheadFloor26(...[parkingNames[j+1],parkingNames[j-1]].filter(Boolean))
+}
+window.aheadFloor26=aheadFloor26
+setTimeout(()=>window.ready?.then(ok=>{if(ok)setTimeout(()=>{if(!loadingFloor)aheadNear26()},4000)}),0)
+document.addEventListener('click',e=>{if(e.target?.closest?.('.fvn'))setTimeout(()=>{if(FV._open&&!loadingFloor){aheadNear26();const j=parkingNames.indexOf(activeKey);if(lower&&j>=0)aheadFloor26(...[parkingNames[j+2],parkingNames[j-2]].filter(Boolean))}},0)},true)
 window.enterB5=()=>enterFloor('B5')
 window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles.length=0;
  if(boot.stats.directValet&&key!=='B2'){return fullRoute18(key)}
@@ -4212,28 +4296,18 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    Loader18.focus(key)
    parkOutside26(key)
    if(!fromStreet)await boot.frame()
-   const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[]),...(key==='2F'||key==='3F'?['floor-1F']:[])/* 뚫린 곳으로 보이는 1층 로비 */]:key==='B1'?['market-food','market','market-detail']:['parking',key]
-   const retail19=cinema?(parseInt(key)<=10?'fashion':'upper'):key==='B1'?'market':key==='B2'?'lower':null
-   if(retail19)floorPack.push('retail-kit','retail-'+retail19)
-   if(cinema&&parseInt(key)>=10&&parseInt(key)<=15)floorPack.push('lounge24')/* a24 창가 라운지(라운지배치 회의 B안) */
-   if(key==='9F')floorPack.push('hummio9')/* HUMMIO 진열 A/B: ?goods=A · ?goods=B(기본) */
-   const broad=cinema&&parseInt(key)>2/* 3층 위로는 모두: 멀리 볼 때 바깥·층을 가볍게 */
-   if(broad)floorPack.push('wide28')
-   if(/^(?:B1|7F|1[0-7]F)$/.test(key))floorPack.push('tools26')/* 조리도구·위생도구·개수대 */
-   const equip26=/^(B[1-5]|\d+F)$/.test(key);if(equip26)floorPack.push('facility_up','facility27')/* 방마다 일이 되게 채운 물건 */;if(/^(B1|(9|10|11|13|14|15|16)F)$/.test(key))floorPack.push('boards26');if(/^(?:B1|[1-9]F)$/.test(key))floorPack.push('facility26')
-   if(PEOPLE26.has(key))floorPack.push('people-body','people-props',...(UPPER26.has(key)?['people-upper']:[]),'people6',...(key==='B1'?['people-food']:[]),'people-'+key,...(!/[?&]family=0(&|$)/.test(location.search)?['people-family','people-herd']:[]),...(/^(B1|[1-6]F)$/.test(key)?['people-touch-'+key]:[]))/* 움직이는 사람: 주소에 ?people=1 일 때만 */
-   if(/^B[2345]$/.test(key)&&/[?&](people|cars)=1(&|$)/.test(location.search))floorPack.push('cars26',...(window.ANS_HIGH35?['sameCars33']:[]),...(/[?&]people=1(&|$)/.test(location.search)&&!/[?&]carmove=0(&|$)/.test(location.search)?['people-body','people-props','people6']:[]))/* 차 25종: 주소에 ?people=1·?cars=1 일 때만 */
-   if(streetOn26&&/^[1-8]F$/.test(key))for(const p of ['people-body','people6','cinema6',...(parseInt(key)>=4?['garden6']:[])])if(!floorPack.includes(p))floorPack.push(p)/* 영화관·가운데 마당 사람: ?people=1 일 때만 */
-   if(PEOPLE26.has(key))floorPack.push(...['people-family','wardrobe34','wardrobe34-catalog','wardrobe34-plan','wardrobe34-view','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-collections','crowdperf34'].filter(p=>!floorPack.includes(p)))
-   const rr33=streetOn26&&(PEOPLE26.has(key)||/^B[2-5]$/.test(key))
-   if(rr33)floorPack.push('restroom33')
+   const {floorPack,broad,equip26,rr33}=floorPacks26(key)
+   /* 따로 여는 파일도 묶음과 함께 받기 시작(여는 차례는 그대로) */
+   for(const f of floorExtras26(key)){if(f.endsWith('.json'))fetch('packs/'+f+'?v='+packV26(f)).then(r=>r.arrayBuffer()).catch(()=>{});else Loader18.want(f)}
    await Loader18.run(key,['people',...floorPack]);if(broad)await ANSWide28.ready
    if(rr33)await Restroom33.load(key,'packs/restroom33/'+key+'.json?v='+packV26('restroom33/'+key+'.json'))
    if(PEOPLE26.has(key)&&key.endsWith('F')){
     await Loader18.load('moments17-'+key)
     if(/^[1-7]F$/.test(key))await Loader18.load('moments17-'+key+'-b')
    }
-   await globalThis.Life20.ready;if(streetOn26&&/^[1-8]F$/.test(key))globalThis.Cinema6.install();globalThis.Life20.onFloor(key);await globalThis.Life20.settle?.()
+   await globalThis.Life20.ready;if(streetOn26&&/^[1-8]F$/.test(key))globalThis.Cinema6.install();globalThis.Life20.onFloor(key)
+   /* 사람 몸 그림은 층을 조립하는 동안 함께 준비하고, 첫 그림 전에(B5.init 뒤) 기다림 — 사람은 처음 그림과 함께 나옴 */
+   const people26=Promise.resolve(globalThis.Life20.settle?.()).catch(()=>0)
    R6Health.watch('진열과 그림 준비')
    if(!cinema||parseInt(key)<=4)await R19Art.open(key)
    else if(window.R19Art?.loaded.some(n=>/^r19-(VM|B)/.test(n)))await R19Art.open('street')
@@ -4241,6 +4315,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    R6Health.watch('층 모형 조립')
    window.B5=cinema?createCinema(key):key==='B1'?createFoodHall():createParking(key);B5.pose(readPose())
    await B5.init()
+   await people26
    if(floorPack.includes('facility26'))window.Facility26.install(B5,THREE)
    window.ANSEsc26.install(B5,THREE,window.sectionFloors12)
    if(streetOn26&&(cinema||key==='B1'))window.Facility28.inside(B5,THREE,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
@@ -4258,7 +4333,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
   if(cinema)document.body.dataset.sky=day
   B5.pose(readPose());B5.render(b5Time)
   programs26.sweep()
-  Loader18.commit(key);Warm26.begin()
+  Loader18.commit(key);Warm26.begin();setTimeout(()=>{if(!loadingFloor&&activeKey===key)aheadNear26()},2500)
   last=0;dirty=true;statFrames=0;statStart=0
   if(boot.stats.directValet)boot.done(R)
   R6Health.done();R6Health.failedFloor=null
