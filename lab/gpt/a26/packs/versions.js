@@ -527,7 +527,7 @@ globalThis.PACKV={
 "service38a3.js":"df6e7afa",
 "shared37.js":"14f31361",
 "shelfcloth41.js":"0f028e78",
-"shops26.js":"12534878",
+"shops26.js":"69b901bf",
 "shopview/f1-boards-0274f40f9bbc.webp":"788fe960",
 "shopview/f2-3594006c20fc.webp":"8ece5fc0",
 "shopview/f2-details-353709b819c2.webp":"b6edfdff",
