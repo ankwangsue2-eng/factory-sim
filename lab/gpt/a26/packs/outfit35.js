@@ -53,7 +53,10 @@ const slots={옷:'윗옷',신발:'신발',가방:'가방',모자:'소품',안경
 function pick(p,k,key,alt=0){
  const slot=k==='옷'&&C()!==1?'겉옷':slots[k]
  if(!slot)return {id:'O35_'+k,형:k,색:k==='반지'?0xe5b572:alt?0xa55238:0x1c5362}
- let candidates=W.find({칸:slot,누구:p.누구,나이:p.나이,계절:p.계절}).filter(o=>o.id.startsWith(p.누구==='남'?'wm34_':'W34_'))
+ const own41=W.find({칸:slot,누구:p.누구,나이:p.나이,계절:p.계절})
+ let candidates=own41.filter(o=>o.id.startsWith(p.누구==='남'?'wm34_':'W34_'))
+ // 아이처럼 어른 옷본이 없는 손님: 그 사람 옷장에서, 그것도 없으면 같은 칸 아무 옷에서 고름. 전에는 없는 옷(O35_옷)을 불러 2·6층 사람이 통째로 꺼졌음(12/27 눈검사)
+ if(!candidates.length&&slot!=='소품')candidates=own41.length?own41:W.find({칸:slot,누구:'여'})
  if(slot==='소품')candidates=candidates.filter(o=>W.shape(o.id).형===k)
  if(!candidates.length)return {id:'O35_'+k,형:k,색:ink(key,alt),칸:slot}
  const n=H(key),o=candidates[n%candidates.length]
@@ -625,7 +628,7 @@ function object(T,k,item,person){
  function tab(x,y,z,w,h,d,c){return piece(new T.BoxGeometry(w,h,d),c,x,y,z)}
  function tube(P,r,c){return piece(new T.TubeGeometry(new T.CatmullRomCurve3(P.map(q=>new T.Vector3(...q))),24,r,8,false),c)}
  function loop(x,y,z,r,h,c){return piece(new T.TorusGeometry(r,h,10,40),c,x,y,z)}
- if(k==='옷'||k==='신발'||k==='가방'){
+ if((k==='옷'||k==='신발'||k==='가방')&&W.get(item.id)){
   const parts=W.shape(item.id,{...person,색:item.색,상태:'착용'}).parts.filter(q=>k!=='신발'||q.관절===5||item.형==='부츠'&&q.관절===4)
   const g=merged(T,parts.map(q=>{
    let color=q.color||Array.from(q.position,(x,i)=>new T.Color(q.색||t).toArray()[i%3])
