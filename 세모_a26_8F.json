@@ -1,0 +1,821 @@
+{
+ "8F": {
+  "people": 141,
+  "frames": 4,
+  "status": {
+   "tri": 1779858,
+   "calls": 487
+  },
+  "sum": 1552366,
+  "draws": 633,
+  "geo": 318,
+  "tex": 114,
+  "rows": [
+   [
+    "cars26.still [cars26]",
+    326344,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]",
+    192605,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · finish [8F · finish]",
+    184623,
+    1
+   ],
+   [
+    "roof > 테라스 카페 4–7F [MeshStandardMaterial]",
+    182428,
+    1
+   ],
+   [
+    "AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]",
+    95434,
+    2
+   ],
+   [
+    "R11 solid [MeshStandardMaterial]",
+    80682,
+    2
+   ],
+   [
+    "AN’S · exterior > vc [MeshLambertMaterial]",
+    72448,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > AN’S · 등록 부품 [ShaderMaterial]",
+    43845,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > Wide · 8F · retained cabinet [ShaderMaterial]",
+    34265,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · cabinetry · instances [8F · laminated finishes ×2615]",
+    26150,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 쉼터 · 고정 가구와 화단 [MeshStandardMaterial]",
+    20680,
+    1
+   ],
+   [
+    "AN’S • 손에 든 것 [ShaderMaterial]",
+    17824,
+    3
+   ],
+   [
+    "R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]",
+    16526,
+    1
+   ],
+   [
+    "roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]",
+    15704,
+    1
+   ],
+   [
+    "AN’S · exterior > rim [MeshPhongMaterial]",
+    14874,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 쉼터 · 탁자 6조·소파 3조·안락의자 4개 [MeshStandardMaterial]",
+    12064,
+    1
+   ],
+   [
+    "dept_yard > yard.structure [MeshLambertMaterial]",
+    10440,
+    1
+   ],
+   [
+    "Planting flowers [MeshLambertMaterial ×56]",
+    10080,
+    1
+   ],
+   [
+    "중정 38 B · 기존 인물용 소품과 날씨 > 38 B · 현장 [MeshBasicMaterial]",
+    9656,
+    1
+   ],
+   [
+    "AN’S · exterior > box [MeshPhongMaterial]",
+    9464,
+    1
+   ],
+   [
+    "Restroom33 8F [MeshBasicMaterial]",
+    9024,
+    352
+   ],
+   [
+    "8F · 리빙관 v2.1 > 시설 장비 8F > 시설 장비 8F · 기구 [ShaderMaterial]",
+    8876,
+    1
+   ],
+   [
+    "Planting upright [MeshLambertMaterial ×5]",
+    8030,
+    1
+   ],
+   [
+    "slice > 업무 설비 · 8F > Wide · Workstations 8F [ShaderMaterial]",
+    7936,
+    1
+   ],
+   [
+    "AN’S • retail 8F > AN’s · 금속 글자 옆면 [MeshStandardMaterial]",
+    7624,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 티크 스툴 20석 [MeshStandardMaterial ×20]",
+    7280,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 파라솔과 비스트로 4조 [MeshStandardMaterial ×4]",
+    6488,
+    1
+   ],
+   [
+    "Planting broad [MeshLambertMaterial ×4]",
+    6424,
+    1
+   ],
+   [
+    "Planting spreading [MeshLambertMaterial ×4]",
+    6424,
+    1
+   ],
+   [
+    "slice > 유도등 26 · 8F [MeshBasicMaterial]",
+    4992,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 전망 라운지 · 3섬 [MeshStandardMaterial ×3]",
+    4176,
+    1
+   ],
+   [
+    "움직이는 의자 > 의자 8F · finish [8F · finish]",
+    4156,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 계단 · 7층 → 8층 [MeshStandardMaterial]",
+    4102,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · 곡선 가구 [8F · 곡선 가구]",
+    4088,
+    3
+   ],
+   [
+    "S34 · 가로 화단과 꽃잎 [MeshLambertMaterial]",
+    3732,
+    1
+   ],
+   [
+    "EV · ESC 8F > EV · car and shaft / ESC · c [MeshLambertMaterial ×621]",
+    3726,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 테라조 선반 · 발걸이 · 수납식 차양 [MeshStandardMaterial]",
+    3636,
+    1
+   ],
+   [
+    "AN’S · 8F · 체험 물품 [MeshBasicMaterial]",
+    3452,
+    1
+   ],
+   [
+    "AN’S · exterior > court rail 26 [GLASS26]",
+    3444,
+    2
+   ],
+   [
+    "AN’S · exterior > inn [MeshStandardMaterial]",
+    3400,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 하늘 마당 · 8층 다리와 데크 [MeshStandardMaterial]",
+    3304,
+    1
+   ],
+   [
+    "AN’S · exterior > steel [MeshPhongMaterial]",
+    3216,
+    1
+   ],
+   [
+    "AN’S · exterior > out [MeshPhongMaterial]",
+    2938,
+    1
+   ],
+   [
+    "수동 휠체어 [MeshStandardMaterial]",
+    2712,
+    36
+   ],
+   [
+    "roof > AN’S · 디테일 1224 · yard > AN’S · 디테일 1224 · yard · sol [MeshBasicMaterial]",
+    2628,
+    1
+   ],
+   [
+    "slice > R20 · 바깥벽 채움 [MeshLambertMaterial]",
+    2620,
+    1
+   ],
+   [
+    "AN’S · exterior > cw [MeshPhongMaterial]",
+    2452,
+    1
+   ],
+   [
+    "R11 glass26 [GLASS26]",
+    2380,
+    4
+   ],
+   [
+    "road/out40 / glazing [MeshPhongMaterial]",
+    2280,
+    2
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 곡선 입구와 반송 [MeshStandardMaterial]",
+    2104,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · eye40M [MeshBasicMaterial]",
+    1940,
+    1
+   ],
+   [
+    "Planting shrub [MeshLambertMaterial ×21]",
+    1932,
+    1
+   ],
+   [
+    "AN’S · exterior > Courtyard.lights [MeshStandardMaterial]",
+    1828,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · soli [MeshBasicMaterial]",
+    1696,
+    1
+   ],
+   [
+    "dept_yard > yard.paving [MeshLambertMaterial]",
+    1542,
+    1
+   ],
+   [
+    "EV · ESC 8F > EV · car and shaft / ESC · c [MeshLambertMaterial ×244]",
+    1464,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · 곡선 가구 유리·그늘 [8F · 곡선 가구 유리·그늘]",
+    1440,
+    6
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · glass [8F · glass]",
+    1306,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 올리브 · 2개 [MeshStandardMaterial ×2]",
+    1292,
+    1
+   ],
+   [
+    "dept_yard > yard.paint [MeshLambertMaterial]",
+    1249,
+    1
+   ],
+   [
+    "slice > AN’S 8F · 상업층 바닥·빛 지도 [MeshStandardMaterial]",
+    1215,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 아치 · 트래버틴 홈판과 청동 액자 [MeshStandardMaterial]",
+    1132,
+    1
+   ],
+   [
+    "road/street furniture [MeshPhongMaterial]",
+    1056,
+    1
+   ],
+   [
+    "Wide · 설비28 밖 > Wide · 설비28 밖 [MeshBasicMaterial]",
+    996,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 8F · fire [8F · fire]",
+    828,
+    1
+   ],
+   [
+    "움직이는 의자 > 의자 쉼터 · 탁자 6조·소파 3조·안락의자 4개 [MeshStandardMaterial]",
+    792,
+    1
+   ],
+   [
+    "slice [MeshLambertMaterial]",
+    699,
+    7
+   ],
+   [
+    "R20 · 실제 실내 > 실내 4F · 가까이 > 실내 4F · 안쪽 유리 [MeshBasicMaterial]",
+    692,
+    2
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 계단 · 곡면 유리 [GLASS26]",
+    620,
+    2
+   ],
+   [
+    "AN’S · exterior > glass [GLASS26]",
+    608,
+    2
+   ],
+   [
+    "AN’S · exterior > door [MeshLambertMaterial]",
+    572,
+    1
+   ],
+   [
+    "EV · ESC 8F > EV · car and shaft / ESC · c [MeshLambertMaterial ×95]",
+    570,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×45]",
+    540,
+    1
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial]",
+    516,
+    17
+   ],
+   [
+    "audit36 / service equipment [MeshStandardMaterial ×41]",
+    492,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 유도등 26 · 쉼터 [MeshBasicMaterial]",
+    480,
+    1
+   ],
+   [
+    "EV · ESC 8F > EV · car and shaft / ESC · c [MeshLambertMaterial ×40]",
+    480,
+    1
+   ],
+   [
+    "AN’S · exterior > lin [MeshLambertMaterial]",
+    448,
+    1
+   ],
+   [
+    "EV · ESC 8F > ESC · laminated glass [GLASS26 ×36]",
+    432,
+    1
+   ],
+   [
+    "AN’S · exterior > logo [MeshBasicMaterial]",
+    402,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 4F · 가까이 [MeshBasicMaterial]",
+    390,
+    1
+   ],
+   [
+    "움직이는 의자 > 의자 8F · cabinetry · instance [8F · laminated finishes ×39]",
+    390,
+    1
+   ],
+   [
+    "Planting • surface contact [MeshLambertMaterial]",
+    379,
+    1
+   ],
+   [
+    "B13 · sealed high-section si [MeshLambertMaterial]",
+    372,
+    1
+   ],
+   [
+    "dept_yard > yard.asphalt [MeshLambertMaterial]",
+    368,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 지붕 안전유리 [GLASS26]",
+    364,
+    2
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 회랑 · 7층 통로 [MeshStandardMaterial]",
+    352,
+    1
+   ],
+   [
+    "slice > Wide · 설비28 8F > Wide · 설비28 8F [MeshBasicMaterial]",
+    352,
+    1
+   ],
+   [
+    "AN’S • retail 8F > R19 box:paint0 [p80_satin| ×28]",
+    336,
+    1
+   ],
+   [
+    "R19.8 · sloping eaves and li [MeshLambertMaterial]",
+    313,
+    1
+   ],
+   [
+    "AN’S · exterior > lamp [MeshBasicMaterial]",
+    312,
+    1
+   ],
+   [
+    "road/out40 / lamps [MeshBasicMaterial]",
+    300,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×146]",
+    292,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 천장등 [MeshBasicMaterial ×24]",
+    288,
+    1
+   ],
+   [
+    "(이름 없음) [MeshLambertMaterial ×1]",
+    276,
+    1
+   ],
+   [
+    "R11 texb582e18c-386a-4390-9f [MeshBasicMaterial]",
+    268,
+    1
+   ],
+   [
+    "AN’S • retail 8F > R19 box:metal0 [p80_metal| ×22]",
+    264,
+    1
+   ],
+   [
+    "R11 lamp [MeshBasicMaterial]",
+    240,
+    2
+   ],
+   [
+    "R11 texb49b551b-c495-4abd-b1 [MeshBasicMaterial]",
+    240,
+    2
+   ],
+   [
+    "Ground • west road • plinth [MeshLambertMaterial]",
+    212,
+    1
+   ],
+   [
+    "R11 texf770dfaf-6dc6-4e1c-b0 [MeshBasicMaterial]",
+    194,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 1F · 가까이 > 실내 1F · 안쪽 유리 [MeshBasicMaterial]",
+    192,
+    2
+   ],
+   [
+    "R11 wc193.solid [MeshStandardMaterial]",
+    192,
+    1
+   ],
+   [
+    "움직이는 의자 > 의자 8F · glass [8F · glass]",
+    172,
+    1
+   ],
+   [
+    "dept_yard > yard.labels [MeshLambertMaterial]",
+    170,
+    1
+   ],
+   [
+    "EV · ESC 8F > EV · car and shaft / ESC · c [MeshLambertMaterial ×28]",
+    168,
+    1
+   ],
+   [
+    "AN’S · exterior > poster [MeshLambertMaterial]",
+    126,
+    1
+   ],
+   [
+    "EV · ESC 8F > EV · active displays / ESC · [MeshBasicMaterial]",
+    124,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 > 시설 장비 8F > 시설 장비 8F · 유리와 접지 그림자 [ShaderMaterial]",
+    120,
+    2
+   ],
+   [
+    "dept_yard > yard.lamps [MeshLambertMaterial]",
+    116,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 바닥 [MeshBasicMaterial]",
+    105,
+    5
+   ],
+   [
+    "AN’S · exterior > 철문 벽등 [MeshLambertMaterial]",
+    96,
+    1
+   ],
+   [
+    "road/paint [MeshLambertMaterial]",
+    96,
+    1
+   ],
+   [
+    "roof > 카페 유리벽 · 바깥 맑은 유리 [GLASS26]",
+    84,
+    2
+   ],
+   [
+    "AN’S · exterior > wood [MeshLambertMaterial]",
+    80,
+    1
+   ],
+   [
+    "cars26.still.shadow [cars26.shadow]",
+    80,
+    1
+   ],
+   [
+    "AN’S · exterior > grass [MeshLambertMaterial]",
+    68,
+    1
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 북쪽 저철분 유리 [GLASS26]",
+    64,
+    2
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 회랑 · 저철분 유리 [GLASS26]",
+    64,
+    2
+   ],
+   [
+    "EV · ESC 8F > ESC · well lining and revers [MeshBasicMaterial]",
+    52,
+    1
+   ],
+   [
+    "roof > 테라스 · 노을 바 [MeshLambertMaterial]",
+    48,
+    4
+   ],
+   [
+    "roof > 테라스 · 디저트 바 [MeshLambertMaterial]",
+    48,
+    4
+   ],
+   [
+    "roof > 테라스 · 책 정원 [MeshLambertMaterial]",
+    48,
+    4
+   ],
+   [
+    "roof > 테라스 · 마당 라운지 [MeshLambertMaterial]",
+    48,
+    4
+   ],
+   [
+    "EV · ESC 8F > ESC · suspended destinations [MeshBasicMaterial]",
+    48,
+    1
+   ],
+   [
+    "8F · 리빙관 v2.1 [MeshLambertMaterial]",
+    48,
+    4
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial]",
+    48,
+    4
+   ],
+   [
+    "road/out40 / enamel [MeshBasicMaterial]",
+    44,
+    1
+   ],
+   [
+    "AN’S • retail 8F > AN’s · 옆 간판 [MeshBasicMaterial]",
+    32,
+    1
+   ],
+   [
+    "AN’S • retail 8F > 8F · signs 6 [MeshBasicMaterial ×13]",
+    26,
+    1
+   ],
+   [
+    "AN’S • retail 8F > 8F · signs 0 [MeshBasicMaterial ×12]",
+    24,
+    1
+   ],
+   [
+    "AN’S · exterior > 계절 40 · 진열과 차림표 [MeshBasicMaterial]",
+    22,
+    1
+   ],
+   [
+    "dept_yard > yard.screens [MeshBasicMaterial]",
+    20,
+    1
+   ],
+   [
+    "road/asphalt [MeshLambertMaterial]",
+    16,
+    1
+   ],
+   [
+    "roof > AN’S · 디테일 1224 · yard > AN’S · 디테일 1224 · yard · typ [MeshBasicMaterial]",
+    14,
+    1
+   ],
+   [
+    "roof > S-OUT [MeshBasicMaterial]",
+    10,
+    1
+   ],
+   [
+    "roof > S-OUT · 뒷면 [MeshBasicMaterial]",
+    10,
+    1
+   ],
+   [
+    "roof > 테라스 · 노을 바 [MeshBasicMaterial]",
+    8,
+    4
+   ],
+   [
+    "roof > 테라스 · 디저트 바 [MeshBasicMaterial]",
+    8,
+    4
+   ],
+   [
+    "roof > 테라스 · 책 정원 [MeshBasicMaterial]",
+    8,
+    4
+   ],
+   [
+    "roof > 테라스 · 마당 라운지 [MeshBasicMaterial]",
+    8,
+    4
+   ],
+   [
+    "R20 · 실제 실내 > 실내 1F · 가까이 > 실내 1F · 그림 [MeshBasicMaterial]",
+    8,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · foot [MeshBasicMaterial]",
+    8,
+    2
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×4]",
+    8,
+    1
+   ],
+   [
+    "R20 · 실제 실내 > 실내 4F · 가까이 > 실내 4F · 그림 [MeshBasicMaterial]",
+    6,
+    1
+   ],
+   [
+    "roof [MeshBasicMaterial]",
+    4,
+    2
+   ],
+   [
+    "북쪽 아치 · 공용 라운지 8F > 8F_하늘마당_안내판 [MeshBasicMaterial ×2]",
+    4,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · type [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "(이름 없음) [ShaderMaterial]",
+    4,
+    2
+   ],
+   [
+    "AN’S • retail 8F > 8F · signs 12 [MeshBasicMaterial ×2]",
+    4,
+    1
+   ],
+   [
+    "roof > 4F_마당라운지_메뉴판 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "roof > 7F_노을바_메뉴판 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "roof > 7F_테라스카페_포스터 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "roof > 4F_마당라운지_테이크아웃 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "roof > 6F_디저트바_메뉴판 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "roof > 5F_책정원_메뉴판 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "roof > 6F_테라스카페_포스터 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "roof > 4F_테라스카페_포스터 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "roof > 5F_테라스카페_포스터 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "World horizon 26 [a26-world]",
+    2,
+    1
+   ],
+   [
+    "road/paving [MeshLambertMaterial]",
+    0,
+    1
+   ]
+  ]
+ }
+}
