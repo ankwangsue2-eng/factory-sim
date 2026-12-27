@@ -261,7 +261,7 @@ function extraBlock(T,parts){
  }
  return {x,ix,normal,joint,tint,rgb}
 }
-function putExtras(g,b,o,slot,k){
+function putExtras(g,b,o,slot,k,panel41=0){
  const A=g.attributes
  for(let i=0;i<b.joint.length;i++){
   const ix=i+o
@@ -277,6 +277,7 @@ function putExtras(g,b,o,slot,k){
   }
   A.aC.array[4*ix+3]=b.tint[i]*10
   A.aM.array[4*ix]=193;A.aM.array[4*ix+2]=255
+  if(panel41)a[4*ix+3]=16*panel41
   A.aS.array[ix]=slot
  }
  for(let i=0;i<b.ix.length;i++)g.index.array[k+i]=o+b.ix[i]
@@ -338,7 +339,12 @@ function customBlock(T,chunks,slot){
         weights[largest]+=255-sum
       }
     }
-    nrm[b+3]=cl
+    // Do not carry the pose of a skirt into the shins packed with it.
+    let panel41=part.panel41||0
+    if(panel41===1&&cl!==7)panel41=0
+    if(panel41===2&&(cl===2||cl===3||y>.98))panel41=0
+    if(panel41===5&&y>=1.515)panel41=0
+    nrm[b+3]=cl+16*panel41
     uv[2*j]=Math.max(0,part.pattern||part.fabric?.[0]||0)*1024+slot40
     uv[2*j+1]=Math.round((part.pitch||part.fabric?.[1]*1000||42)*64)
    }
@@ -427,7 +433,8 @@ function compile(T,batch,ids,opt){
   }
   for(let [name,b]of extList){
    byName.set(name,bin.length)
-   putExtras(geo,b,off,bin.length,io);bin.push([io*4,b.ix.length]);io+=b.ix.length;off+=b.joint.length
+   const panel41=name==='배낭'?4:name==='토트'?3:name==='크로스'?6:0
+   putExtras(geo,b,off,bin.length,io,panel41);bin.push([io*4,b.ix.length]);io+=b.ix.length;off+=b.joint.length
   }
   if(off!==cap||io!==ic||!bCount||!iCount)throw Error('옷장 결합 길이 오류')
  }

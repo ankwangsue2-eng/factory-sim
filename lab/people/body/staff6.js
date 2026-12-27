@@ -725,6 +725,123 @@ void arm(int j,vec3 p,vec3 n,float w,inout vec3 P,inout vec3 N){
  if(s<=-R)C=E+U*s*h;else if(s>=R)C=E+F*s*h;else C=E+h*R*(t*t*F-(1.-t)*(1.-t)*U);
  T=normalize(mix(U,F,t));vec3 L=mix(normalize(vec3(a.x,b.x,c.x)),normalize(vec3(d.x,e.x,f.x)),t);L=normalize(L-T*dot(L,T));vec3 Z=cross(T,L);
  P+=w*(C+h*(L*((p.x-o.x)*iA.y)+Z*(p.z-o.z)));N+=w*(L*n.x+Z*n.z-T*n.y);}
+// Long41. Use posed landmarks in the very same bones texture as the body.
+// Everything below is relative to the pelvis in metres, never screen space.
+vec3 anchor41(int joint){
+ int k=joint*3,r=int(iA.x+.5);
+ return vec3(texelFetch(bones,ivec2(k,r),0).w,texelFetch(bones,ivec2(k+1,r),0).w,texelFetch(bones,ivec2(k+2,r),0).w);
+}
+vec3 unit41(vec3 a){return a*inversesqrt(max(.0000001,dot(a,a)));}
+void follow41(int part,vec3 q,vec3 normal,inout vec3 P,inout vec3 N){
+ int r=int(iA.x+.5);
+ vec4 ax=texelFetch(bones,ivec2(0,r),0),ay=texelFetch(bones,ivec2(1,r),0),az=texelFetch(bones,ivec2(2,r),0);
+ vec3 o=vec3(ax.w,ay.w,az.w);
+ vec3 f=vec3(ax.z,ay.z,az.z);
+ float h=length(f); if(h<.05)return;
+ vec3 U=vec3(0.,1.,0.),X=unit41(vec3(f.z,0.,-f.x)),Z=cross(X,U);
+ mat3 world=mat3(X,U,Z);
+ vec3 before=(P-o)*world/h,local=before,n=unit41(N)*world;
+ float sit=smoothstep(.025,.975,iA.z),width=iA.y;
+ if(part==1||part==2){
+   // A soft across-body blend keeps the centre line joined even at full stride.
+   bool coat=part==2;
+   float side=smoothstep(-.088,.088,q.x),around=smoothstep(-.091,.091,q.z);
+   float depth=.925-q.y;
+   vec3 kR=(anchor41(4)-o)*world/h,kL=(anchor41(7)-o)*world/h;
+   vec3 aR=(anchor41(5)-o)*world/h,aL=(anchor41(8)-o)*world/h;
+   vec3 knee=mix(kR,kL,side),ankle=mix(aR,aL,side);
+   float low=clamp((depth-.432)/.493,0.,1.);
+   float left=mix(kR.z,aR.z,low),right=mix(kL.z,aL.z,low);
+   float envelope=mix(min(left,right),max(left,right),around);
+   float sail=mix(mix(left,right,side),envelope,1.-smoothstep(.046,.187,abs(q.x)));
+   float x=q.x*width,drift=clamp(mix(knee.x,ankle.x,low)-mix(-.086,.086,side)*width,-.09,.09);
+   float span=smoothstep(.018,.41,depth);
+   float fan=abs(left-right)*span;
+   vec3 walk=vec3(x+drift*span+clamp(x*8.,-1.,1.)*.046*fan,
+     -depth+min(.10,fan*.096)*(.56+.44*around),
+     q.z+mix(0.,sail,clamp(depth/.432,0.,1.))+.020*fan*(around-.6));
+   // Move the fabric with the thighs, then roll the cross-section into
+   // a downward curtain around the knees. A rim on the underside clears the seat.
+   float bend=clamp(knee.z,.27,.463);
+   float d=max(0.,depth)+.027*around*smoothstep(.02,.235,depth);
+   float turn=smoothstep(bend-.108,bend+.073,d);
+   float s=clamp(d/bend,0.,1.);
+   float hLap=clamp(q.z*(coat?1.06:1.02),-.068,coat?.155:.139);
+   float ridge=smoothstep(.035,.12,q.z)*(.014+.005*cos(q.x*46.));
+   float surface=max(-.069,knee.y*s+hLap+ridge);
+   float drop=max(0.,d-bend);
+   float shin=clamp(drop/.472,0.,1.);
+   float apron=mix(knee.z,ankle.z,shin*.60);
+   float target=apron+clamp(q.z,-.098,.161);
+   vec3 lap=vec3(x*(1.+.056*span)+drift*.56*span,
+     mix(surface,knee.y-(d-bend),turn),
+     mix(d,target,turn));
+   lap.y=max(lap.y,mix(-.070,-.590,smoothstep(.245,.341,lap.z)));
+   if(depth<.15){
+     float t=smoothstep(-.002,.146,depth);
+     lap=mix(vec3(x,-depth,q.z),lap,t);
+     lap.y=max(lap.y,-.069);
+   }
+   vec3 normalLap=vec3(normal.x,mix(normal.z,normal.y,turn),mix(-normal.y,normal.z,turn));
+   float weight=smoothstep(-.052,.085,depth);
+   local=mix(before,mix(walk,lap,sit),weight);
+   n=unit41(mix(n,mix(normal,normalLap,sit),weight));
+ }
+ else if(part==5){
+   // Keep only the hanging locks outside the coat. Root, fringe, face and crown stay rigid.
+   float tip=1.-smoothstep(1.342,1.515,q.y);
+   if(tip>0.){
+     vec3 neck=(anchor41(2)-o)*world/h;
+     float t=clamp(local.y/.517,0.,1.);
+     float centre=neck.z*t;
+     float along=local.x-neck.x*t;
+     float back=1.-smoothstep(-.045,.025,q.z);
+     float band=1.-smoothstep(.095,.176,abs(along));
+     float d=.107+.041*smoothstep(.247,.53,local.y);
+     float rear=centre-d+.34*abs(along)-.18*abs(q.z);
+     float clearBack=mix(-.203,-.161,sit);
+     float z=back>.5?max(clearBack,min(local.z,rear)):max(local.z,centre+.105-.22*abs(along));
+     local.z=mix(local.z,z,tip*band);
+   }
+ }else if(part==4){
+   // A two-strap bag rides round the outside shoulder before settling on the lap.
+   // Rotate the pack as one, taking in the slack in its two fabric straps.
+   float t=smoothstep(.035,.935,sit),ang=3.14159265*t;
+   float ca=cos(ang),sa=sin(ang);
+   float strap=smoothstep(-.161,-.067,q.z);
+   vec3 rel=vec3(q.x*width,q.y-1.141,q.z+.196);
+   rel.z-=t*strap*max(0.,rel.z-.086);
+   rel.y*=1.-t*.23*strap;
+   vec3 base=vec3(sa*.389,.22+.098*t+.14*sa,-ca*mix(.218,.296,t));
+   vec3 rotated=vec3(ca*rel.x-sa*rel.z,rel.y,sa*rel.x+ca*rel.z);
+   vec3 worn=before;
+   worn.z-=.026*(1.-strap);
+   local=mix(worn,base+rotated,smoothstep(.0,.25,t));
+   n=vec3(ca*n.x-sa*n.z,n.y,sa*n.x+ca*n.z);
+ }else if(part==3){
+   // Side tote. Let its strap move continuously from the shoulder.
+   float slack=1.-smoothstep(.963,1.365,q.y);
+   local.x+=slack*(.029+sit*.043);
+   local.z+=slack*.202*sit;
+   local.z=max(local.z,-.152);
+ }else if(part==6){
+   // Front satchel: lift the pouch, leaving its strap on the shoulder.
+   float pouch=smoothstep(.035,.127,q.z)*(1.-smoothstep(1.15,1.325,q.y));
+   local.z+=pouch*(.019+.088*sit);
+   local.y+=pouch*sit*max(0.,.134-(q.y-.925))*.92;
+   local.z=max(local.z,-.153);
+ }else if(part==7){
+   // Keep the rigid handle attached at the outside of the carrying hand.
+   vec3 hand=(anchor41(14)-o)*world/h;
+   vec3 hang=vec3(max(.258,hand.x),hand.y-.055,max(.01,hand.z));
+   hang.x=max(hang.x,.285+.014*sit);
+   hang.z=max(hang.z,.081*sit);
+   local=hang+q-vec3(.142,.712,.004);
+   n=normal;
+ }
+ P=o+world*local*h;
+ N=world*n;
+}
 void main(){
  float RR=iR;
  #ifdef PACK
@@ -733,6 +850,16 @@ void main(){
  {int r=int(RR+.5);iA=texelFetch(per,ivec2(0,r),0);iE=texelFetch(per,ivec2(1,r),0);iT=texelFetch(per,ivec2(2,r),0);iB=texelFetch(per,ivec2(3,r),0);iS=texelFetch(per,ivec2(4,r),0);iH=texelFetch(per,ivec2(5,r),0);}
  vec3 p=aP*(32767./16000.),n=unoct(aN.xy),d=aD*(32767./16000.);
  int cls=int(aN.w*255.+.5);
+ // Wardrobe uses the unused high nibble only on flexible pieces. The other
+ // four bits keep the original skinning and sitting blend of the artist.
+ int panel41=cls/16;cls-=16*panel41;
+ vec3 q41=p;
+ int zone41=(int(aC.a*255.+.5)%128)/10;
+ if(panel41==0){
+   if(cls==7)panel41=1;
+   if(zone41==2&&int(aJ.x+.5)==2&&q41.y<1.515&&q41.z<-.023)panel41=5;
+   if((zone41==3||zone41==4)&&cls==1&&q41.y<.966&&abs(q41.x)<.26)panel41=2;
+ }
  #ifdef SEAM38
  // The inverted ink shell has a 54/255 expansion tag and an unlit, high-bit
  // colour. All three vertices share the tag. Keep the underlying cloth intact.
@@ -792,6 +919,8 @@ void main(){
   }
  }
  #endif
+ if((panel41>2&&panel41<=7)||(panel41>0&&q41.y<.977))
+   follow41(panel41,q41,n,P,N);
  N=N*inversesqrt(max(1.e-8,dot(N,N)));
  float shoulder=(cls==2||cls==3)?smoothstep(.82,1.26,p.y):0.;
  P+=N*(aN.z*255./60.*.001+((cls==2||cls==3)?.00065:0.)+.00044*shoulder);
