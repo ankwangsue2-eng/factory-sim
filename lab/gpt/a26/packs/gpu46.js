@@ -148,7 +148,7 @@ function shrink(t,more){
 N.full=t=>{if(R.properties.get(t).__version!==t.version||!R.properties.get(t).__webglTexture)whole(t)}
 function whole(t){
  for(const s of live(N.tex))if(s.source===t.source){if(R.properties.get(s).__webglTexture)R.textures26.free26(s);s.k46=0;fitted.delete(s)}
- t.k46=0;t.still46=N.t
+ t.k46=0;t.still46=performance.now()
 }
 let users=null,again46=false,scenes46=null
 const pxNow=()=>G.Mesh45.px(size)
@@ -162,7 +162,7 @@ function fitOne(t,px=pxNow()){// 막 올린 그림을 지금 배율에 맞춤(2�
  return ok
 }
 // 화면이 움직이는 장마다 조금씩: 다가가서 곧 모자랄 그림은 원본에서 다시 올리고(한 장에 하나), 멀어져서 남는 단은 버림
-let cursor=0,lastPx=0,since=0,job=null
+let cursor=0,lastPx=0,since=0,job=null,done46=0
 const queue46=[]
 async function refine(t){
  const im=t.image
@@ -170,10 +170,10 @@ async function refine(t){
  if(!t.k46||busy||lost()||G.R6Health?.lost)return
  whole(t);R.textures26.setTexture2D(t,0);R.state.unbindTexture();fitOne(t);fit.back++;dirty=true
 }
-function tend(){
+function tend(real){
  if(!fitOn||busy||!users||loadingFloor)return
  const px=pxNow(),now=N.t
- if(again46&&now-since>3000){since=now;again46=false;(G.requestIdleCallback||setTimeout)(()=>{if(!busy&&!loadingFloor){fitAll(scenes46);queue46.length=0;lastPx=0}},{timeout:900});return}
+ if(again46&&real-since>3000){since=real;again46=false;(G.requestIdleCallback||setTimeout)(()=>{if(!busy&&!loadingFloor){fitAll(scenes46);queue46.length=0;lastPx=0}},{timeout:900});return}
  if(!job&&queue46.length){
   const t=queue46.shift()
   if(t.k46&&t.px46<px*1.5){job=refine(t).catch(e=>console.warn('[gpu46] 그림 크기',e)).finally(()=>{job=null})}
@@ -191,18 +191,20 @@ function tend(){
   need.sort((a,b)=>a.px46-b.px46);queue46.length=0;queue46.push(...need)
   return
  }
- if(cursor<0||job)return
+ if(job)return
+ if(cursor<0){if(real-done46<15000)return;done46=real;cursor=0}/* 뒤늦게 올라온 그림도 가끔 다시 봄 */
  // 배율이 그대로인 동안: 남는 단을 한 장에 하나씩 버림
  let n=0,i=0
  for(const t of live(N.tex)){
   if(i++<cursor)continue
   cursor++
-  if(!canFit(t)||R.properties.get(t).__version!==t.version||now-(t.still46||0)<2500)continue
+  if(!canFit(t)||R.properties.get(t).__version!==t.version||real-(t.still46||0)<2500)continue
   if(t.k46&&!(t.px46>px*8))continue
   if(fitOne(t,px))return
   if(++n>6)return
  }
  cursor=-1
+ done46=real
 }
 
 // 한 번 그리는 셈만 함: 올리기·그리기·지우기를 잠깐 비워 두고 무엇이 필요한지만 적음
@@ -287,12 +289,13 @@ function total(){
 }
 // 때는 '화면을 새로 그린 장' 에서만 흐름: 가만히 있을 때는 안 움직이는 것을 저장해 둔 그림으로 보여 주므로, 안 그렸다고 노는 것이 아님
 let last=0
-function stamp(now){N.t+=Math.min(100,Math.max(1,now-last));last=now;tend()}
+function stamp(now){N.t+=Math.min(100,Math.max(1,now-last));last=now}
 // 그래픽이 끊겼다 되살아난 뒤: 카드에 있던 것은 모두 사라짐
 function reset(){N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0}
 // 한도를 넘었을 때만: 화면이 움직인 1.5초(적어도 15장) 동안 안 그린 것을 오래된 것부터
 const IDLE=1500
-function sweep(){
+function sweep(real){
+ if(on)tend(real)/* 가만히 있어도: 재료가 다 준비된 뒤 남는 단 버리기, 다가간 그림 올리기 */
  const now=N.t
  if(!on||busy||now-looked<2000)return
  looked=now
