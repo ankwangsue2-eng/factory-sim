@@ -4668,7 +4668,7 @@ const Mesh45=window.Mesh45=(()=>{
  let slice=null
  function pause45(){slice=null;jobs.clear()}
  function slice45(end){
-  if(!Open45.active||broken||lower||busy)return
+  if(!Open45.active||broken||busy)return // 층 안(lower)에서도 만듦: 막아 두면 층 안 물건이 늘 온 모양으로 남음
   if(!slice&&!jobs.size)return
   try{
    boot45()
