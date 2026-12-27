@@ -1,0 +1,8 @@
+맞는 사람 56 열림 68
+82 {'id': 2, 'role': 'chef', 'state': 'cook', 'body': 'cook', 'hat': 'k34_chefHat', 'job': 'chef', 'carry': [], 'bag': '', 'x': 314.307, 'z': 24.863}
+96 {'id': 38, 'role': 'patrol', 'state': 'browse', 'body': 'security', 'hat': 'k34_guardHat', 'job': 'guard', 'carry': [], 'bag': '', 'x': 273.011356073599, 'z': -35.27931624377634}
+105 {'id': 39, 'role': 'patrol', 'state': 'browse', 'body': 'clean', 'hat': 'k34_careHat', 'job': 'care', 'carry': [], 'bag': '', 'x': 274.9981809345689, 'z': -45.35847937881971}
+113 {'id': 42, 'role': 'patrol', 'state': 'stroll', 'body': 'tech', 'hat': 'k34_careHat', 'job': 'care', 'carry': [], 'bag': '', 'x': 321.49182577756596, 'z': -40.62009772523009}
+128 {'id': 47, 'role': 'guest', 'state': 'eat', 'body': 'guest_08', 'hat': 'wm34_A03', 'job': '', 'carry': [], 'bag': '', 'x': 298.575, 'z': -51.928}
+139 {'id': 59, 'role': 'guest', 'state': 'eat', 'body': 'guest_20', 'hat': 'wm34_A03', 'job': '', 'carry': ['A13_overcoat/forearm'], 'bag': 'wm34_G10', 'x': 330.309, 'z': 1}
+오류 []
