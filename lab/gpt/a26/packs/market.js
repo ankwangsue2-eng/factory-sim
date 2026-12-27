@@ -776,13 +776,30 @@ const SURF="UklGRnhtAQBXRUJQVlA4IGxtAQAwPwWdASoABAAEPi0UiUOhoSKiIpCpWFAFiWdtxKvZ
 // [방, 가운데 x, y, 보는 쪽 x, y, 폭, 깊이, 색]. 드나드는 곳은 이미 있는 직원 막이 문 하나만 남는다.
 // 지하 1층 통로. [번호, 도면 x, y, 정면 x, y, 폭, 깊이]를 렌더링과 사람 자리에 같이 쓴다.
 const way41b=new URLSearchParams(globalThis.location?.search||'').get('way41b')==='0'?[]:[
- [397,70.02,39.45,0,-1,.95,3.7],         // 대여실 유모차 줄
  [3370,72.84,45.795,0,-1,.9,.2],        // 수유 칸 옆 소화전함은 통로 끝 벽을 따라 회전
  [3375,27.955,-.849,1,0,.9,.2],         // S서 부속실
  [3382,69.295,42.237,-1,0,.9,.2]        // 동쪽 에스컬레이터 옆
 ]
+// 통로 42. 렌더링과 보행 원장에 같은 이동을 적용한다. 마지막 두 값은 기존 도면 중심이다.
+const way42=[
+ [397,70.5,39.45,0,-1,.95,2.36,69.97,39.45], // 소파 394 앞에서 끝나는 보관 줄
+ [1095,21.1,13.5,0,-1,.8,1.6,21.4,13.2],[1099,58.9,13.5,0,-1,.8,1.6,58.6,13.2],
+ [2738,65.98,53.73,0,-1,2.27,.95,65.98,54.765],
+ [2740,65.98,49.63,0,1,1.82,.71,65.98,51.38],
+ [2741,64.625,49.965,0,1,.89,.12,64.625,51.38],
+ [2777,32.06,-6.75,1,0,3.5,.62,32.06,-6.46]
+]
+const drop42=[[2739,65.98,55.735],[2779,33.47,-4.11]]
+const apron42=[[67.9675,49.63,0,1,2.155,.16,67.968,51.38],[64.26,49.5455,1,0,.719,.16,64.26,50.106]]
 function closeFronts26(D){
  if(D.fronts26)return;D.fronts26=[]
+ // 델리는 반찬을 한 냉장대의 위아래 칸으로 통합한다. 2779의 후보지는 실제 S서 승강기 내부라 철거한다.
+ const deli=D.objs.find(v=>v.id===2738),other=D.objs.find(v=>v.id===2739)
+ if(deli&&other)deli.상품=deli.상품.concat(other.상품)
+ for(const [id] of drop42){
+  const i=D.objs.findIndex(v=>v.id===id);if(i>=0)D.objs.splice(i,1)
+  const j=D.make.indexOf(id);if(j>=0)D.make.splice(j,1)
+ }
  const gate=D.objs.find(v=>v.id===2852) // 직원 식당 문: 통로 유효 폭 0.97 m
  if(gate){gate.box=[89.2,-8,90,-6.94];gate.poly=[[89.2,-8],[89.2,-6.94],[90,-6.94],[90,-8]];gate.basis=[89.6,-7.47,1,0,1.06,.8]}
  // 푸드홀 일곱 가게 직원 문: 옆 막음벽 자리까지 넓혀 사람 지나는 폭 0.8 m 이상. [문, 놓인 방향, 시작, 끝, 계산대, 계산대 시작, 계산대 끝]
@@ -825,7 +842,7 @@ function closeFronts26(D){
   ['오늘찬(델리)',69.125,61.122,-1,0,1.584,.16],['오늘찬(델리)',69.125,49.953,-1,0,1.534,.16],
   // 계산대 뒤로 돌아 들어가는 옆 틈(직원 문을 살림): 수산·델리·한결·다온·와인
   ['물비늘(수산)',11.5875,51.38,0,1,1.265,.16],['물비늘(수산)',14.85,50.106,1,0,1.839,.16],
-  ['오늘찬(델리)',67.9675,51.38,0,1,2.155,.16],['오늘찬(델리)',64.26,50.106,1,0,1.839,.16],
+  ...apron42.map(row=>['오늘찬(델리)',...row.slice(0,6)]),
   ['한결(발효식품)',36.48,66.11,0,1,.76,.16],['한결(발효식품)',36.48,70.32,0,1,.76,.16],
   ['다온(차·건강식품)',43.51,66.11,0,1,.78,.16],['다온(차·건강식품)',43.51,70.32,0,1,.78,.16],
   ['CAVELIAN(와인)',68.215,3.32,0,1,2.25,.16],['CAVELIAN(와인)',65.85,.775,1,0,1.25,.16]]
@@ -833,7 +850,7 @@ function closeFronts26(D){
  // 광수 12/25: 손 씻는 대 둘을 끝 막음벽에 나란히, 빵 진열대 둘은 손님 복도를 보게,
  // 화장실 미화 용품은 세면대 옆 빛나는 진열장 대신 안쪽 구석의 문 달린 수납장에.
  for(const [id,x,y,a,b,w,d,more] of [
-  ...way41b,
+  ...way41b,...way42.map(row=>row.slice(0,7)),
   [2859,39.56,-1.55,0,-1,.62,.42,{label:'손 씻는 대 0.6×0.4'}],[2860,40.44,-1.55,0,-1,.62,.42,{label:'손 씻는 대 0.6×0.4'}],
   [2703,18.52,-3.125,-1,0,.63,.62],[2702,18.52,-3.835,-1,0,.75,.62]/* 냉장고 문이 벽에 걸리던 것: 개수대와 자리 바꿈 */,
   [2778,35.95,-5,0,1,1.94,.9,{label:'과자 진열장 1.9×0.9'}]/* 등진 과자 진열장을 입구 쪽으로 */,
@@ -1725,7 +1742,7 @@ function kitchen26(T,parent,entries,F){
   for(let [j,z]of levels.entries()){
 
    if(key==='deli'){
-    let foods=deliList[idx-(idx<2733?2728:2730)];
+    let foods=deliList[idx===2738&&j===1?9:idx-(idx<2733?2728:2730)];
     for(let a of [-1,1]){
      const x=a*W*.232,w=W*.438,flavor=foods[a<0?0:1];
      // 4-compartment white ceramic inserts in the rear, take-away in front.
@@ -2542,8 +2559,8 @@ function kitchen26(T,parent,entries,F){
    const [,,,,W,D]=locations.get(id).basis
    names.forEach((s,i)=>book.add(id,offset+((i+.5)/names.length-.5)*W*.93,front??D*.5+.025,z,w,s,prices[i],tone,0))
   }
-  const prices=[[4500,8500],[4300,3900],[3200,3000],[4800,4500],[4300,4900],[5800,3900],[4200,3500],[6900,6300],[4500,3900],[6800,12800]]
-  ;[2728,2729,2730,2731,2734,2735,2736,2737,2738,2739].forEach((id,j)=>{
+  const prices=[[4500,8500],[4300,3900],[3200,3000],[4800,4500],[4300,4900],[5800,3900],[4200,3500],[6900,6300],[4500,3900,6800,12800]]
+  ;[2728,2729,2730,2731,2734,2735,2736,2737,2738].forEach((id,j)=>{
    const names=locations.get(id).상품.map(t=>t.이름.replace(/ 반찬$/,''))
    row(id,names,prices[j],.398,'254737',.265)
   })
@@ -7442,6 +7459,32 @@ function kitchen26(T,parent,entries,F){
    const gear=plan.F.gear?.find(t=>t.id===id)
    if(gear)Object.assign(gear,{x:X,z:Z,a:angle})
   })
+  const {D,F}=plan
+  const near=(a,b)=>Math.abs(a-b)<.0011
+  const item=(x,y)=>D.items.find(t=>t[0]!=='wall'&&near(t[1],260+x)&&near(t[2],18-y))
+  for(const [,x,y] of drop42){
+   const o=item(x,y);if(o)D.items.splice(D.items.indexOf(o),1)
+  }
+  for(const [id,x,y,nx,ny,w,d,a,b] of [...way42,...apron42.map(row=>[null,...row])]){
+   // 첫 way41b에서 생성한 유모차의 중심은 이미 70.02이다.
+   const o=item(a,b)||(id===397&&item(70.02,b))
+   const X=+(260+x).toFixed(4),Z=+(18-y).toFixed(4),angle=+Math.atan2(nx,-ny).toFixed(4)
+   if(o)o.splice(1,5,X,Z,w,d,angle)
+   const gear=F.gear?.find(t=>t.id===id)
+   if(gear)Object.assign(gear,{x:X,z:Z,w,d,a:angle})
+  }
+  // 벽 쪽 계산대는 직원이 서쪽 옆 칸에 서고 손님은 앞에서 동쪽으로 줄을 선다.
+  const till=F.counters?.find(t=>+t.id===2740)
+  if(till){
+   till.counter[1]=-31.63
+   till.staff=[324.705,-31.5,1.5708,-1]
+   till.queue=[[325.37,-32.335,0,-1],[326.16,-32.335,-1.5708,-1],[326.95,-32.335,-1.5708,-1],[327.74,-32.335,-1.5708,-1]]
+  }
+  for(const t of D.anchors||[])if(near(t[0],325.98)&&near(t[1],-34.135))t[1]=-32.385
+  for(const t of F.look||[])if(t[4]===7&&near(t[0],292.81)){
+   const i=[25.82,24.46,23.1].findIndex(z=>near(t[1],z))
+   if(i>=0)t[1]=[25.917,24.75,23.583][i]
+  }
  }
 
 })();

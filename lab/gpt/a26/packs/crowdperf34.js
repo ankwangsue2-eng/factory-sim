@@ -1,5 +1,5 @@
 /* AN'S · crowdperf34 · ci/19 · THREE r147 / wardrobe34.1
-   Exact sample rejection, one shared dictionary of vertices, full resolution at all times.
+   Physical-pixel bounded index ranges over the original vertex dictionary.
    A flag set to false or 0 selects the original wardrobe on the next paint. */
 ;(function(G,W){
 'use strict'
@@ -149,7 +149,7 @@ function vat(o){
   if(!seen.length)return 0
   const out=g.index.array
   const px45=density45(),hist=count.levels45=[0,0,0,0]
-  let k=0,change=seen.length!==sizes.length||!!project||!!base
+  let k=0,change=seen.length!==sizes.length||!!base,clipped45=false
   for(let j=0;j<seen.length;j++){
    const a=seen[j],ix=a.ix
    const level=detail45(a,px45)
@@ -161,6 +161,7 @@ function vat(o){
      if(change){const start=k;k=emit45(a,level,out,k);a.count45=k-start}
      else k+=a.count45
    }else if(project){
+     change=clipped45=true
      if(!a.work)a.work=segments(g,ix,0,a.count,a.v,true)
      k=project.clip(a.work,a.row,ix,a.v,out,k)
    }else if(change){
@@ -168,7 +169,7 @@ function vat(o){
      for(let i=0;i<ix.length;i++)out[k++]=ix[i]+v
    }else k+=ix.length
   }
-  base=!!project;sizes.length=seen.length
+  base=clipped45;sizes.length=seen.length
   if(change&&k){g.index.updateRange.offset=0;g.index.updateRange.count=k;g.index.needsUpdate=true}
   g.setDrawRange(0,k);draw.visible=!!k
   count.costume=k/3
