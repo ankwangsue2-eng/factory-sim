@@ -940,7 +940,8 @@ function create(spec,opt={}){
  const api={access,rooms,jobs,doors,request,notify,tick,frame,visible,dispose,
   hide36(){draw?.dispose();draw=null;opt.scene=null},show36(scene){opt.scene=scene;draw=visuals(opt.T,scene,spec,rooms,doors,opt)},get clock(){return clock},
   report:()=>({floor:spec.floor,clock,events:[...events],counts:{...counter},active:[...jobs].map(j=>[j.a.id,j.r.id,j.phase,+(clock-j.t0).toFixed(1)])}),
-  pose(batch,actors,t){for(let i=0;i<actors.length;i++){let a=actors[i];if(a.wc33&&!a.wc33.hide){a.wc33.row=i;pose33(a,batch,t,spec.ground,counter,opt)}}}}
+  pose(batch,actors,t){for(let i=0;i<actors.length;i++){let a=actors[i];if(a.wc33&&!a.wc33.hide){a.wc33.row=i;pose33(a,batch,t,spec.ground,counter,opt)}
+   else if(!a.wc33&&a.ride6)G.Touch40?.apply(batch,i,a,t,spec.ground,spec.floor)}}}
  return api
 }
 // Local palm targets. Use the stock rig and the same visible row, including after a camera cut.

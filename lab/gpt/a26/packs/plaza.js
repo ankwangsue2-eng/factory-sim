@@ -1124,6 +1124,244 @@ function buildRoad(){
     b.p=b.c=b.uv=b.i=null
     return m
   }
+  // OUT40. One metre-based scene for all zoom levels. Structural work joins
+  // road/street furniture. Sign faces share one atlas, lamps one light pass.
+  function avenue40(){
+    const ink=0x243235,bronze=0x997349,trim=0xb69c72,pale=0xe5dac3,steel=0x515f62,
+      oak=0x946346,walnut=0x654435,under=0x202829
+    const print=batch(),lit=batch(),glass=batch(),pools=batch()
+    const atlas=document.createElement('canvas')
+    atlas.dataset.yard='out40';atlas.width=1024;atlas.height=512
+    const ctx=atlas.getContext('2d'),paper='#fff2d4',gold='#e2bf82',blue='#163e53',green='#174840'
+    const fill=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)}
+    function type(msg,x,y,h,w,c=paper,face='Pretendard,sans-serif',bold=650){
+      ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=c
+      ctx.font=bold+' '+h+'px '+face;ctx.fillText(msg,x,y,w)
+    }
+    fill(0,0,1024,512,'#1d292c')
+    fill(0,0,512,96,blue);fill(0,90,512,5,'#7cc4c4')
+    type('BUS',58,43,38,90,'#bce8de')
+    fill(117,20,2,50,'#9bc7c3');type('안스백화점',228,44,36,189)
+    type('207   503',418,44,33,155,'#ffe3ad')
+    fill(512,0,512,96,'#eac477');fill(512,90,512,6,'#705332')
+    type('TAXI',600,46,48,138,'#202c30');fill(693,21,2,48,blue)
+    type('택시 승강장',852,46,47,260,'#202c30')
+    // Public transport panel with the two routes actually used on the street.
+    fill(0,96,192,288,'#e9e6d9');fill(0,96,192,45,blue)
+    type('버스 노선 안내',96,119,22,160)
+    for(let r=0;r<2;r++){
+      const y=162+112*r,hue=r?'#226e61':'#245c83'
+      fill(12,y-12,55,26,hue);type(['207','503'][r],39,y,21,50)
+      type(['중앙역 방면','시청 방면'][r],123,y,17,99,green)
+      fill(22,y+28,146,3,hue)
+      for(let i=0;i<6;i++){ctx.beginPath();ctx.arc(22+i*29,y+29,i===2?6:4,0,PI*2);ctx.fillStyle=i===2?'#c36530':hue;ctx.fill()}
+      type('백화점',80,y+50,15,66,green)
+      fill(12,y+82,168,1,'#9fada6')
+    }
+    fill(192,96,192,288,green);type('P',288,178,132,144,paper,'sans-serif')
+    fill(213,252,150,3,gold);type('주차장',288,287,35,150);type('입 구',288,345,42,137,gold)
+    fill(384,96,192,288,'#293739');type('출 차',480,161,49,162)
+    fill(399,215,162,62,'#a2472d');type('일시정지',480,247,33,151)
+    type('보행자 우선',480,325,27,158,gold)
+    fill(576,96,224,288,'#213e3c')
+    type("AN’S",688,144,49,186,paper,'Georgia,serif',500);fill(592,182,192,3,gold)
+    type('정 문',688,229,42,184);type('MAIN ENTRANCE',688,265,17,182,gold)
+    type('버스 · 택시',688,326,26,182);type('대 로 변',688,357,20,183,gold)
+    fill(800,96,224,288,'#f4ebd9');fill(800,96,224,71,'#d8aa58')
+    type('T A X I',912,134,39,189,'#233231')
+    type('타는 곳',912,216,40,188,green);fill(831,259,162,2,'#a98553')
+    type('차례로 줄을',912,302,24,182,green)
+    type('서 주세요',912,338,24,182,green)
+    const signs=['단오 서점','초록 공방','달빛 사진관','바람꽃 찻집']
+    signs.forEach((t,i)=>{
+      const x=i*256
+      fill(x,384,256,72,['#38464c','#28584f','#784935','#564844'][i])
+      type(t,x+128,420,36,218)
+    })
+    fill(0,456,1024,56,'#283732');type('정 문     M A I N    E N T R A N C E',256,484,24,448)
+    type('BUS   •   TAXI     대로변 승강장',768,484,26,450,gold)
+    // Local right = (cos yaw, -sin yaw). The text reads from the open side.
+    function sign(tile,x,y,z,w,h,angle=0){
+      const [l,t,W,H]=tile,dx=w*.5*Math.cos(angle),dz=-w*.5*Math.sin(angle)
+      sheet(print,[[x-dx,y-h/2,z-dz],[x+dx,y-h/2,z+dz],[x+dx,y+h/2,z+dz],[x-dx,y+h/2,z-dz]],0xffffff)
+      const a=(l+2)/1024,b=(l+W-2)/1024,c=1-(t+H-2)/512,d=1-(t+2)/512
+      print.uv.push(a,c,b,c,b,d,a,d)
+    }
+    function glow(x,z,y,w,d,alpha=1){
+      sheet(pools,[[x-w,y,z-d],[x-w,y,z+d],[x+w,y,z+d],[x+w,y,z-d]],0xffdd9f)
+      pools.uv.push(-1,-1,-1,1,1,1,1,-1)
+      for(let i=pools.c.length-12;i<pools.c.length;i++)pools.c[i]*=alpha
+    }
+    function line(x,y,z,w,h,d,c=0xffdc9c){box(x,y,z,w,h,d,c,lit)}
+    function seat(x,z,y,w){
+      for(const a of [-1,1]){
+        box(x+a*w*.38,y+.2,z,.086,.40,.42,ink)
+        box(x+a*w*.38,y+.565,z-.223,.068,.68,.063,ink)
+        box(x+a*w*.38,y+.547,z,.044,.30,.045,ink)
+        box(x+a*w*.38,y+.697,z,.05,.045,.442,trim)
+      }
+      for(let j=0;j<4;j++)box(x,y+.435,z-.18+j*.12,w,.067,.105,j%2?oak:walnut)
+      for(let j=0;j<2;j++)box(x,y+.668+j*.137,z-.21,w,.119,.041,oak)
+    }
+    // The strip behind both waiting lines is a planted terrace, top +0.40.
+    // Recess the seats against its edge. The clear walkway is at z 73.22–74.68.
+    for(const bus of [true,false]){
+      const x=bus?274.5:315.6, z=72.57, w=bus?6.12:4.62, h=3.28
+      box(x,.428,z,w-.22,.06,.81,0xc8c1ae)
+      box(x,.736,z-.32,w-.22,.56,.15,ink)
+      for(const d of [-1,0,1]){
+        const a=x+(w/2-.21)*d
+        box(a,1.78,z-.29,.108,2.70,.128,ink)
+        box(a,.524,z-.29,.17,.134,.174,bronze)
+        box(a,2.99,z+.26,.09,.132,1.42,ink)
+        box(a,2.77,z+.036,.058,.67,.062,trim,hard,.98)
+      }
+      for(const d of [-1,1]){
+        box(x+d*(w*.25-.1),1.94,z-.286,w*.5-.32,1.82,.024,0xb1d4d4,glass)
+        box(x+d*(w/2-.21),1.8,z+.056,.024,2.05,.548,0x9bbfc1,glass)
+        box(x+d*(w/2-.21),1.59,z+.056,.033,.044,.573,trim)
+        seat(x+d*(w*.25-.25),z+.092,.456,w*.5-1.08)
+      }
+      for(const y of [1.05,1.63,1.71,2.86])box(x,y,z-.265,w-.38,.032,.042,y<1.2?ink:trim)
+      box(x,h-.17,z+.43,w,.163,1.94,ink)
+      box(x,h-.059,z+.43,w-.026,.064,1.8,steel)
+      box(x,3.066,z+1.405,w,.37,.111,ink)
+      box(x,2.906,z+1.476,w-.035,.029,.035,trim)
+      line(x,2.976,z+.715,w-.55,.034,.106)
+      for(let i=-2;i<=2;i++)if(i)box(x+i*w/5.4,3.181,z+.43,.046,.145,1.77,ink)
+      const a=bus?x+1.75:x-1.16
+      box(a,3.14,z+1.484,bus?2.5:2.10,.465,.084,under)
+      sign([bus?0:512,0,512,96],a,3.14,z+1.531,bus?2.436:2.04,.405)
+      const sx=x+(bus?-1:1)*(w/2-.41)
+      box(sx,1.969,z-.182,.685,1.018,.108,ink)
+      sign(bus?[0,96,192,288]:[800,96,224,288],sx,1.969,z-.121,.61,.956)
+      line(sx,2.505,z-.082,.64,.029,.104)
+      glow(x,74.55,.174,w*.74,.805,.66)
+      glow(x,76.88,.022,w*.89,1.37,.43)
+      // Flush brass boarding inlays and a tactile warning surface at the kerb.
+      const door=bus?274.902:311.875
+      for(let k=-2;k<=2;k++){
+        box(door+k*.302,.155,75.145,.296,.012,.292,0xd2a74f)
+        for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)
+          box(door+k*.302+.084*i,.166,75.145+.084*j,.033,.011,.033,0xf2cc75)
+      }
+      const lo=bus?273.2:308.1,hi=bus?285.65:314.1
+      for(let a=lo;a<hi-.5;a+=1.05)box(a+.32,.012,75.7,.62,.012,.097,0xe0ac58)
+      for(const a of [lo,hi])box(a,.011,76.05,.083,.012,.762,0xe0ac58)
+    }
+    function marker(x,z,y,angle,which){
+      const w=which===2?.95:.84,H=which===2?1.21:1.265
+      const part=(cy,b,h,d,c)=>box(x,y+cy,z,b,h,d,c,hard,0,angle)
+      part(.072,w+.136,.144,.406,steel);part(.45,.135,.824,.135,ink)
+      part(1.41,w+.074,H+.098,.147,ink);part(1.41+H*.5+.056,w+.106,.035,.196,trim)
+      for(const a of [angle,angle+PI])
+        sign(which===2?[576,96,224,288]:[192+192*which,96,192,288],
+          x+Math.sin(a)*.077,y+1.41,z+Math.cos(a)*.077,w,H,a)
+    }
+    marker(240.86,68,.4,PI,1)
+    marker(239.28,-79.2,.4,-half,0)
+    marker(265.15,71.55,.4,.22,0)
+    marker(334.9,71.53,.4,-.22,0)
+    marker(289.88,69.9,.4,0,2)
+    marker(285.84,31.42,.4,.26,2)
+    // Stone inlays are flush. Leave the two door axes and wheelchair routes free.
+    for(const side of [-1,1]){
+      const x=300+side*6.82
+      box(x,.296,51.4,.215,.009,40.8,0x9f927e)
+      box(x-side*.19,.296,51.4,.044,.009,40.8,0x896d46)
+      for(let j=0;j<10;j++){
+        const z=32.6+j*4.19
+        box(x,.305,z,.225,.014,.545,ink)
+        line(x,.316,z,.124,.01,.478,0xffdfad)
+        glow(x,z,.327,.93,1.48,.29)
+      }
+      for(const z of [34.69,43.07,51.45,59.83,68.21])
+        box(x+side*.619,.296,z,1.017,.009,.073,0xa99c85)
+    }
+    for(const x of [268,274.5,281,287.5]){
+      glow(x,29.53,.322,3.35,.96,.52)
+    }
+    for(const x of [296.6,303.4])glow(x,31.64,.332,3.46,2.23,.74)
+    // Use island and outside kerb positions clear of tactile landings.
+    const bulbs=[224.9,250,270,289.8,312.7,333.2,354,385]
+    for(const x of bulbs){
+      const z=89.5
+      pole(x,.33,z,.214,.37,steel);pole(x,4.47,z,.099,8.14,ink)
+      pole(x,1.03,z,.15,1.28,steel);pole(x,1.68,z,.156,.063,trim)
+      pole(x,8.59,z,.127,.13,trim)
+      for(const d of [-1,1]){
+        box(x,8.17,z+d*1.57,.109,.115,3.26,steel,hard,-d*.192)
+        box(x,8.48,z+d*3.384,.421,.131,1.043,ink)
+        line(x,8.403,z+d*3.455,.34,.027,.82,0xffebc9)
+        glow(x,z+d*5.1,.036,10.62,4.79,.46)
+      }
+      glow(x,89.5,.164,3.78,.795,.32)
+    }
+    // Real shopfronts along the opposite edge of the plinth. Leave the
+    // three zebra landings and long views to the department store open.
+    const terraces=[[225,11,1,0],[254,15.5,2,1],[280,13.6,1,2],[321,14,1,3],[345,16,2,0],[386,14,2,2]]
+    for(const [x,w,levels,id] of terraces){
+      const z=107.94,top=4.32+levels*3.05,c=[0x9a6956,0xb7ae94,0xc6b7a7,0x778e89][id]
+      box(x,top/2+.075,z+2.362,w,top-.15,1.34,c)
+      box(x,.294,z+.82,w,.268,1.774,0xb4ab9c)
+      box(x,top+.108,z+1.46,w+.24,.216,3.16,0xbdb7a8)
+      box(x,top+.246,z+.051,w+.16,.135,.201,steel)
+      box(x+w*.17,top+.619,z+1.73,2.21,.804,1.45,steel)
+      for(let j=0;j<5;j++)box(x+w*.17,top+.37+.11*j,z+.985,1.88,.052,.062,ink)
+      for(const d of [-1,1])box(x+d*(w/2-.162),top/2+.075,z+.837,.324,top-.15,1.735,c)
+      for(let j=0;j<=levels;j++){
+        const y=j===0?.43:4.32+(j-1)*3.05,hh=j?2.29:2.68
+        box(x,y+hh+(j?.38:.605),z+.821,w-.64,j?.76:1.21,1.831,c)
+        box(x,y+hh+.073,z-.128,w+.08,.145,.264,pale)
+        const n=j?5:7,width=(w-.66)/n
+        for(let i=0;i<n;i++){
+          const u=x+(i-(n-1)*.5)*width
+          const on=!j||((id*5+i*7+j*3)%9)<4
+          box(u,y+hh/2,z+1.655,width-.075,hh-.05,.035,on?0xc29568:0x203747,on?lit:hard)
+          box(u,y+hh/2,z+.012,width-.065,hh-.032,.026,0x6594a6,glass)
+          box(u-width*.5+.026,y+hh/2,z-.015,.069,hh,.109,ink)
+          box(u,y+hh*.813,z-.031,width-.05,.052,.082,steel)
+          if(!j){
+            box(u,.891,z+.95,width-.158,.968,.768,[walnut,oak,ink,steel][id])
+            box(u,1.394,z+.95,width-.091,.051,.835,pale)
+            for(let a=0;a<3;a++){
+              const b=.23+((i*13+a*3+id)%7)*.06
+              box(u+(a-1)*.36,1.425+b/2,z+.85,.214,b,.21,[0xedcf99,0x716c5c,0x934431,0x375356][(i+id+a)%4])
+            }
+            line(u,2.79,z+.73,.19,.135,.19)
+          }else{
+            box(u+width*.194,y+hh*.5,z-.016,.044,hh-.06,.085,steel)
+            box(u,y+.061,z-.07,width,.122,.287,pale)
+          }
+        }
+      }
+      box(x,3.338,z-.547,w-.21,.126,1.24,ink,hard,-.212)
+      box(x,3.146,z-1.151,w-.159,.206,.09,[0x2e4943,0x506b5b,0x6f4034,0x605244][id])
+      line(x,3.222,z-.858,w-.65,.029,.114)
+      box(x,3.948,z-.138,3.1,.838,.148,ink)
+      sign([id*256,384,256,72],x,3.948,z-.217,2.99,.777,PI)
+      glow(x,107.244,.177,w*.59,2.57,.63)
+    }
+    const tex=new T.CanvasTexture(atlas);tex.encoding=T.sRGBEncoding;tex.anisotropy=4
+    const enamel=new T.MeshBasicMaterial({map:tex,toneMapped:false})
+    join(print,'out40 / enamel',enamel)
+    const light=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})
+    join(lit,'out40 / lamps',light)
+    const glazing=new T.MeshPhongMaterial({vertexColors:true,opacity:.36,transparent:true,depthWrite:false,shininess:42,specular:0x536567,side:T.DoubleSide})
+    join(glass,'out40 / glazing',glazing)
+    const wash=new T.ShaderMaterial({vertexColors:true,uniforms:{amount:{value:0}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
+      vertexShader:'varying vec2 p;varying vec3 tint;void main(){p=uv;tint=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+      fragmentShader:'uniform float amount;varying vec2 p;varying vec3 tint;void main(){float k=max(0.,1.-dot(p,p));gl_FragColor=vec4(tint,amount*k*k);}'})
+    const halos=join(pools,'out40 / light pools',wash)
+    return n=>{
+      light.color.setRGB(.62+.68*n,.68+.5*n,.74+.28*n)
+      enamel.color.setScalar(.89+.11*n)
+      wash.uniforms.amount.value=n*.47;halos.visible=n>.001
+      glazing.opacity=.42-.18*n
+    }
+  }
+  const lights40= /[?&]out40=0(?:&|$)/.test(globalThis.location?.search||'')?null:avenue40()
+
   const grain=surface(false)
   const lambert=options=>new T.MeshLambertMaterial({vertexColors:true,...options})
   const pavement=join(asphalt,'asphalt',lambert({map:grain}))
@@ -1134,7 +1372,7 @@ function buildRoad(){
   const attr=lampsMesh.geometry.attributes.color
   attr.setUsage(T.DynamicDrawUsage)
   let stage=''
-  function night(){} // Shared sun and ambient handle all reflected light.
+  function night(n){lights40?.(n)}
   function signals(phase){
     if(stage===phase)return
     stage=phase
@@ -1724,6 +1962,7 @@ function lifts18(T,level,scene,opt={}){
  const {min,max,abs,PI,cos,sin,atan2,hypot}=Math
  const {index,levels,heights,shafts,flights}=lifts18.survey(level)
  const base=heights[index],low=index<5
+ globalThis.Touch40?.mount(level,base,low)
  const root=new T.Group()
  root.name='EV · ESC '+level
  root.userData.live11=true
@@ -2077,6 +2316,7 @@ function lifts18(T,level,scene,opt={}){
     const limit=index===4||index===5?3.60:3.36
     const show=ascending?min(limit-.01,rise):rise
     // 줄 하나의 몸통(발판·디딤판·난간·손잡이·옆판)은 lifts18.lane 한 곳에서 만듦 — 영화관 에스컬도 같은 함수(광수 12/24 16:00 "통일").
+    globalThis.Touch40?.track(level,id+'.'+lane+(ascending?'.U':'.D'),x+V*u+U*v,z-U*u+V*v,dir*V,-dir*U,flat,show,upper)
     const {count,spacing,treads,run:roll}=lifts18.lane(step,{flat,show,upper,slope:dir*upper*PI/6,limit:ascending?limit:Infinity})
     // 표시는 맨바닥이 아니라 쇠 발판(길이 flat) 위 한가운데(광수 12/25 00:34). 타는 끝 = 초록 화살표(가는 쪽), 내리는 끝 = 빨간 진입 금지.
     way1910.landing(id+'.'+lane+(ascending?'.U':'.D'),approach,ascending,
@@ -2567,6 +2807,18 @@ lifts18.guard=function(C,path,h,H=1.14){
 // lamps are bound to the motion records, not to a guessed camera direction.
 lifts18.label1910=['주차장','주차장','주차장','발렛 라운지','식품관','명품 · 화장품','해외 명품','여성 패션','영패션','남성 · 스포츠','아동 · 완구','식당가','리빙','가전 · 테크','서점 · 취미','하늘 미술관','하늘 미술관','문화홀','직원 시설','사무실','전망 레스토랑','VIP 라운지']
 lifts18.directory1910=['주차장','주차장','주차장','발렛 · 주차장','식품관 · 푸드홀','명품 · 화장품 · 쇼룸','명품 · 시계 · 주얼리','여성 · 슈즈 · 핸드백','캐주얼 · 영패션','남성 · 골프 · 스포츠','아동 · 완구 · 패밀리','식당가 · 하늘 마당','가구 · 침구 · 주방','가전 · 테크','서점 · 취미 · 반려동물','하늘 미술관 · 카페 · 아트숍','하늘 미술관 위층','문화홀 · 문화센터','직원 식당 · 휴게실','사무실','전망 레스토랑','VIP · 전망 레스토랑']
+if(globalThis.ANSsign40){
+ // 아래 번호는 B5부터 시작하는 승강기 정류장 표의 순서다.
+ const dir=lifts18.directory1910, short=lifts18.label1910
+ dir[5]='명품·화장품·쇼룸·영화관'
+ dir[8]='캐주얼 · 영패션 · 란제리'
+ dir[10]='아동·완구·가족 휴게실'
+ dir[11]='식당가 · 하늘 정원'
+ dir[12]='가구·침구·주방·하늘 마당'
+ dir[20]='전망 레스토랑 · 카페 · 바'
+ dir[21]='VIP 라운지 · 샴페인 바'
+ short[12]='리빙 · 하늘 마당'
+}
 // Keep the real terrazzo/paving over both existing landings. Only the void
 // under the moving flights is cut out. Authoring coordinates, y points north.
 lifts18.cut1910=function(item){

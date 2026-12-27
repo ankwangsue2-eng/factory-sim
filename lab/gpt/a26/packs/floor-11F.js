@@ -210,6 +210,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
  }
  // Existing wide-view vertex streams are immutable. New buffers use local fixture
  // records and a single decision across the solid, surface and shadow passes.
+ const arc40=win.Shops26?.cases40?.(T,root,'11F',p.items)
  function makeContents(){
   const kinds=[],replace=new Set(),plans=[],mode=[],current=[],saved=sets.finish;
   const assets=sets.workshop={pos:[],nor:[],col:[],map:[],idx:[],parts:[]};
@@ -349,7 +350,17 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   disk(u,v,z+.002,a*1.67,a*1.67,tintCol(c,.85),10);
   lat(u,v,z+.002,[[0,a*.55],[.006,a*.53],[.022,a*.847],[H,a],[H+.002,a*.88],[H-.015,a*.885]],c,11,glaze,false);
   disk(u,v,z+H-.012,a*.87,a*.87,style%3===1?'#b38345':'#6b3c29',11);
-  if(style%2)disk(u+.006,v,z+H-.011,a*.47,a*.57,pearl,9);
+  if(globalThis.Dining40&&index===207){
+   if(style%3===0){
+    disk(u,v,z+H-.011,a*.86,a*.86,'#e3a73e',13)
+    for(let j=0;j<4;j++)disk(u+.016*cos(j*1.57),v+.016*sin(j*1.57),z+H-.010,.009,.008,'#f5dfac',5)
+    disk(u-.008,v+.008,z+H-.009,.015,.014,'#f9c425',10)
+    disk(u-.008,v+.008,z+H-.008,.012,.011,'#ffefa3',10)
+   }else if(style%3===1){
+    for(let j=0;j<4;j++)for(let q of [-1,1])disk(u+.009*q,v-.013+j*.009,z+H-.011+j*.0003,.014-.002*j,.005,pearl,9)
+    disk(u,v,z+H-.009,.0015,.021,pearl,8)
+   }else for(let j=0;j<6;j++)disk(u+a*.68*cos(.17*j),v+a*.68*sin(.17*j),z+H-.011,.0014,.0014,'#dfb66d',6)
+  }else if(style%2)disk(u+.006,v,z+H-.011,a*.47,a*.57,pearl,9);
   arch(u+a*.876,v,z+H*.57,.033*S,H*.287,.005,c,1,glaze)
  }
  function lamp(u,v,z,i,kind){
@@ -787,12 +798,18 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   }
  }
  function artStand(i,r,small){
-  let N=[4,3,5,4,3,4][i-231], [z,S]=rackFrame(i,N,small,brass);
+  const bay=arc40?.get(i),N=[4,3,5,4,3,4][i-231], [z,S]=bay?[.114,(H-.114)/N]:rackFrame(i,N,small,brass);
+  const home=[x,y,angle]
   for(let j=0;j<N;j++){
    const t=i*31+j*19;
    let n=i===236?3+(j%2):N===3?3+(j%2):4+t%3;
    for(let k=0;k<n;k++){
     let B=(w-.066)/n,X=(k-(n-1)/2)*B,T=S*.798,V=.059+((k+i)%3)*.022,Z=z+j*S,style=i*37+3*j+k;
+    if(bay){
+     // 한 칸 안의 엽서와 받침은 통째로 같은 접선에 둔다.
+     const v=bay.arc.z(X,.5),t=bay.a+bay.arc.slope(X,.5)
+     place(bay.x-v,bay.y-X,t);X=0;V=.028+((k+i)%3)*.009
+    }
     if(i===236){
      if(small)peg(X,0,Z,.147,.169,.184,swatch(style),3.15);
      else if(j===0)parcels(X,0,Z,B-.025,.182,style,false);
@@ -811,7 +828,8 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
      }
     }
    }
-   if(i!==236){
+   if(bay)place(...home)
+   if(i!==236&&!bay){
     peg(0,d*.5-.027,z+j*S,w-.041,.018,.041,nut);
     if(!small)peg(0,d*.5-.017,z+j*S+.008,w-.045,.005,.006,brass,3.12)
    }
@@ -819,6 +837,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   stamp('art series',[N,i])
  }
  function glassCase(i,r){
+  if(arc40?.has(i))return
   const k=i===170?0:i===171?1:2;
   // The stair pair has no assigned artwork. Make two study trays showing actual
   // tools, without attaching an invented artist's name or a reproduction.
@@ -1945,6 +1964,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    else if(k==='stool')stool('#416869');
    else if(k==='equip'&&j<42)recycling(j);
    else if(k==='sofa'||k==='steel'&&(j<42||r.label.includes('정수기')))staff(j,r);
+   else if(k==='casein'&&arc40?.has(j)){U.bounds[j]=[...r.box,0,H];continue}
    else if(k==='stairbox')stairPlinth(j,r,0);
    else extra(j,r);
    const B=new T.Box3();
