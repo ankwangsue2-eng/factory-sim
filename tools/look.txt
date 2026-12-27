@@ -1,4 +1,2 @@
-node tools/people_floor.cjs 7F --minutes 10 --seeds 3
-node tools/people_floor.cjs 16F --minutes 10 --seeds 3
-node tools/people_floor.cjs 13F --minutes 10 --seeds 3
-node tools/people_floor.cjs 17F --minutes 10 --seeds 3
+python3 tools/zfight_look.py out 1F 4F 밖 벽 B2 6F 9F 14F; SKIP26=1 python3 tools/zfight_look.py out/전 1F 4F 밖 B2
+python3 tools/zfight_dump.py out --검사 1F 2F 4F 밖 B2 7F
