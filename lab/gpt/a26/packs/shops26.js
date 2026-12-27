@@ -69,7 +69,8 @@ function fac(F,rows){
   const t=r[2]-o[2],c=cos(t),s=sin(t),X=v[2]-o[0],Y=v[3]-o[1],q=v.slice();q[2]=+(r[0]+X*c-Y*s).toFixed(3);q[3]=+(r[1]+X*s+Y*c).toFixed(3);q[4]=+(v[4]*c-v[5]*s).toFixed(4);q[5]=+(v[4]*s+v[5]*c).toFixed(4);if(r[3]){q[6]=r[3];q[8]=+(r[5]*.873).toFixed(3)};return q})
 }
 // 상품표에도 본뜬 줄을 더함(k = 집기 번호 칸, c = 이름 칸)
-function twin(F,rows,k,c){for(const [id,from] of DATA[F]?.nw||[]){const r=rows.find(v=>v[k]===from);if(r){const q=JSON.parse(JSON.stringify(r));q[k]=id;if(c)q[c]+='+';rows.push(q)}}}
+function twin(F,rows,k,c){const rm=DATA[F]?.rm;if(rm?.length)for(let i=rows.length;i--;)if(rm.includes(rows[i][k]))rows.splice(i,1)   // 뺀 집기의 상품표
+ for(const [id,from] of DATA[F]?.nw||[]){const r=rows.find(v=>v[k]===from);if(r){const q=JSON.parse(JSON.stringify(r));q[k]=id;if(c)q[c]+='+';rows.push(q)}}}
 const at=(F,i,n)=>DATA[F]?.gr[i]?.[n]
 const off=q=>q.shop26>0
 // 9칸짜리 꼭짓점(5층 bay5: x,y,z,색,법선(24비트),…)에서 몸통은 빼고 상품 묶음마다 새 자리로
@@ -269,7 +270,7 @@ function part(T,root,F,fx,tol,thinner=true){   // thinner = 옛 층의 멀리용
  const mk=()=>({pos:[],nor:[],uv:[],tone:[],idx:[]}),solid=mk(),clear=mk(),log={fx:[],tri:0}
  fx.forEach((q,no)=>{
   const pal={...base,...PAL[q.s],...q.palette},c=cos(q.a),s=sin(q.a),R=q.R||0
-  const o={R,w:q.w,d:q.d,h:q.h,levels:q.k==='discRail'?undefined:q.L?.map(l=>[-l[1]/2,l[1]/2,l[2]]),lv:q.L,tol,...pal,...(q.o||{})}
+  const o={R:R||(/^(disc|podium|ring)/.test(q.k)?0:2000),w:q.w,d:q.d,h:q.h,levels:q.k==='discRail'?undefined:q.L?.map(l=>[-l[1]/2,l[1]/2,l[2]]),lv:q.L,tol,...pal,...(q.o||{})}
   let b;try{b=q.arc?cabinet40(q):make(q.k,o)}catch(e){console.error('곡선 가구',F,no,q.k,e.message);return}
   // 안쪽 좌표 (X,위,Z) → 도면 → 층 모형 (X,위,-Y)
   const put=(g,p,X,Y,Z)=>g.push(q.x+X*c+Z*s,Y,-(q.y+X*s-Z*c))

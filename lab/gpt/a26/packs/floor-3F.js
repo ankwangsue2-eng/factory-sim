@@ -101,6 +101,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
  retailArt.anisotropy=4;retailArt.name='3F · 117 original fronts + 45 new fronts';
  retailImage.src='packs/shopview/f3-details-bbee682888aa.webp';
  for(const [id,from] of win.Shops26?.data['3F']?.nw||[])if(stock2[from])stock2[id]=stock2[from];
+ for(const id of win.Shops26?.data['3F']?.rm||[])delete stock2[id];
  let selectStock=()=>0,retired=false;
  const retailUV=atlasReady(retailImage).then(()=>{if(!retired){retailArt.image=retailImage;retailArt.needsUpdate=true}});
  const retailMesh=fetch('packs/shopview/f3-displays-b89cafbbd36e.bin').then(async response=>{
@@ -143,7 +144,7 @@ window.sectionFloors12[2]={"h":12,"rise":5,"name":"여성 컨템포러리 · 슈
    const [i,id26,dv]=i26<ng?[i26]:more26[i26-ng];
    const rec=16+i*28,row=id26??a.getUint16(rec,true),num=a.getUint16(rec+2,true),v=a.getUint32(rec+4,true),
     off=a.getUint32(rec+8,true),len=a.getUint32(rec+12,true),last=i+1===ng?nv:a.getUint32(rec+32,true);
-   const q=what.get(row),c=cos(q.a),s=sin(q.a);
+   const q=what.get(row);if(!q)continue;const c=cos(q.a),s=sin(q.a);
    const back26=glass26(q),U26=(a.getInt16(rec+16,true)+a.getInt16(rec+22,true))*.0001,V26=(a.getInt16(rec+18,true)+a.getInt16(rec+24,true))*.0001;
    const s26=win.Shops26?.at('3F',row,num);   // 새 곡선 가구에 놓인 묶음: 통째로 자리·방향만
    if(id26!==undefined&&!s26)continue;   // 본뜬 매대에서 안 쓰는 묶음

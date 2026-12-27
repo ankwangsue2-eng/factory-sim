@@ -110,6 +110,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
  retailArt.anisotropy=4;retailArt.name='2F · 104 original fronts + 45 fronts + 16 finished dials';
  retailImage.src='packs/shopview/f2-details-353709b819c2.webp';
  for(const [id,from] of win.Shops26?.data['2F']?.nw||[])if(stock2[from])stock2[id]=stock2[from];
+ for(const id of win.Shops26?.data['2F']?.rm||[])delete stock2[id];
  let selectStock=()=>0,retired=false;
  const retailUV=atlasReady(retailImage).then(()=>{if(!retired){retailArt.image=retailImage;retailArt.needsUpdate=true}});
  const retailMesh=fetch('packs/shopview/f2-displays-ce43af82f3a1.bin').then(async response=>{
@@ -154,7 +155,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    const [i,id26,dv]=i26<ng?[i26]:more26[i26-ng];
    const rec=16+i*28,row=id26??a.getUint16(rec,true),num=a.getUint16(rec+2,true),v=a.getUint32(rec+4,true),
     off=a.getUint32(rec+8,true),len=a.getUint32(rec+12,true),last=i+1===ng?nv:a.getUint32(rec+32,true);
-   const q=what.get(row),A0=q.a+(bust26[row]||0),c=cos(A0),s=sin(A0);
+   const q=what.get(row);if(!q)continue;const A0=q.a+(bust26[row]||0),c=cos(A0),s=sin(A0);
    const back26=glass26(q)&&!bust26[row],U26=(a.getInt16(rec+16,true)+a.getInt16(rec+22,true))*.0001,V26=(a.getInt16(rec+18,true)+a.getInt16(rec+24,true))*.0001;
    const s26=win.Shops26?.at('2F',row,num);   // 새 곡선 가구에 놓인 묶음: 통째로 자리·방향만
    if(id26!==undefined&&!s26)continue;   // 본뜬 매대에서 안 쓰는 묶음
