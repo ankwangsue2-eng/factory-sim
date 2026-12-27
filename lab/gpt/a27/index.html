@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head>
-<meta charset="utf-8"><script>
+<meta charset="utf-8"><script>/* 시험 주소: 뒤에 아무것도 안 붙여도 사람·차가 나오게 */(()=>{const q=new URLSearchParams(location.search);let n=0;for(const [k,v] of [['people','1'],['carfine','1']])if(!q.has(k)){q.set(k,v);n=1}if(n)history.replaceState(history.state,'',location.pathname+'?'+q+location.hash)})()</script><script>
 ;(()=>{
  const q=new URLSearchParams(location.search)
  if(['봄','여름','가을','겨울'].includes(q.get('season')))window.ANS_SEASON=q.get('season')
