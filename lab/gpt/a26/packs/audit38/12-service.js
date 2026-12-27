@@ -18,6 +18,20 @@ E.gap=(x,z,u,v,a,b,c,d)=>{
  return min(point(x,z,a,b,c,d),point(u,v,a,b,c,d),point(a,b,x,z,u,v),point(c,d,x,z,u,v))
 }
 E.queueStep=(a,x,z)=>{
+ // 11F café only. A tray projects 40 cm beyond its carrier while turning
+ // behind a payer. Patrols can cross here even when the queue is empty.
+ if(a.f?.key==='11F'&&!a.wc33&&!a.ride6&&!A?.drill&&
+    (a.role==='guest'&&a.tray||a.role==='patrol'&&a.state==='stroll')){
+  const b=a.f.nav.near(x,z,a,.82),carrier=a.tray?a:b
+  const front=carrier?.eatery6?.queue?.[0]
+  if(b&&carrier?.tray&&carrier.role==='guest'&&front&&
+     hypot(carrier.x-front[0],carrier.y-front[1])<2.1&&
+     (b.role==='guest'||b.role==='patrol'||b.role==='cash')){
+   // Permit a step away from someone who is already inside the margin.
+   const gap=hypot(a.x-b.x,a.y-b.y)
+   return point(b.x,b.y,a.x,a.y,x,z)+1e-6>=min(.76,gap)
+  }
+ }
  if(a.role!=='server'||!a.f||a.wc33||a.ride6||A.drill)return true
  const from=a.x,to=a.y,margin=a.tray8?.68:.59
  for(const s of a.f.shops||[]){

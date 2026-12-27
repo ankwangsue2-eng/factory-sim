@@ -745,6 +745,45 @@ const faceplate9={
  H01:[0xb4bdc5],H02:[0xd7cbbb,0xe9e3d8],H03:[0x586169],H04:[0xa86353],
  H05:[0xe6e4de],H06:[0xa5afb4,0xbfc6ca,1,59],H07:[0x53565b,0x8a9297,0,39],H08:[0xd0c7b6]
 };
+// 42 · 남쪽 두 매장. 기기 뒤 16 mm, 윗판 11 mm 안에서만 성형한다.
+// 두 가전 묶음의 축을 여기서 통일한다. y는 바닥에서의 높이, +z는 매장 쪽.
+function service42(i,W,D,H,c,kind,put,leaves=[]){
+ const wash=kind==='세탁탑',built=kind==='붙박이장',back=-D/2+(wash?.023:.016);
+ const zinc='#9ca7ab',edge='#616e75',vent='#364550',al='#c4cdd0';
+ const relief=(x,y,w,h,d,t)=>put(x,y,back-d/2,w,h,d,t);
+ const slot=(x,y,w,n)=>{
+  relief(x,y,w,n*.032+.023,.004,vent);
+  for(let j=0;j<n;j++)put(x,y+.019+.032*j,back-.007,w-.022,.013,.006,zinc)
+ };
+ // 접힌 옆날, 압착한 보강선, 분리되는 하부 점검판과 통풍구.
+ for(const s of [-1,1]){
+  relief(s*(W/2-.043),.066,.028,H-.091,.012,zinc);
+  if(wash)relief(s*W*.224,.427,.024,.498,.009,c);
+  const y=wash?.956:.427;
+  relief(s*W*.224,y,.024,H-y-.21,.009,c)
+ }
+ relief(0,.089,W-.142,.278,.004,edge);
+ put(0,.096,back-.006,W-.157,.264,.004,zinc);
+ const bay=W*.267,t=(i%2?1:-1)*W*.156;
+ put(t,.129,back-.01,bay,.183,.004,vent);
+ for(let j=0;j<5;j++)put(t,.149+.032*j,back-.013,bay-.016,.012,.002,al);
+ if(wash){
+  relief(0,.925,W-.116,.031,.014,vent);
+  slot(0,H-.375,W*.344,6)
+ }else if(built)slot(0,H-.424,W*.362,7);
+ // 기기 정보 띠와 윗판의 후면 배기구, 실제 위쪽 문 수에 맞춘 경첩.
+ const x=-t*.6,y=H-.536-(i%3)*.078;
+ relief(x,y,.134,.094,.003,'#e6e5da');
+ for(let j=0;j<3;j++)put(x,y+.016+j*.025,back-.004,.112,.009,.002,j===2?'#3b727e':edge);
+ const top=H-.011,depth=D-.174;
+ put(0,top,-.015,W-.104,.006,depth,c);
+ put(0,top+.006,-D/2+.155,W*.64,.002,.081,edge);
+ for(let j=0;j<3;j++)put(0,top+.008,-D/2+.13+j*.025,W*.62,.003,.012,al);
+ for(const [,type,l,r,,h] of leaves)if(type==='문'&&h>=H-.08){
+  const hinge=(l+r<W?l+.04:r-.04)-W/2;
+  put(hinge,top,D/2-.064,.066,.011,.066,edge)
+ }
+}
 function bay9(entry,q,room,level,uvs,audit) {
  const [id,number,layout,base,tone,list,slots,step,boards,originalDoors]=entry,W=q.w,D=q.d,H=q.h;
  // Shut adjacent drawers on the same built-in run. A permanently open niche is not a door.
@@ -955,10 +994,15 @@ function bay9(entry,q,room,level,uvs,audit) {
    if(t-y<.44||r-l<.16||kind==='서랍')continue;
    box((l+r-W)*.5,t-.027,-Zf+.052,r-l-.058,.009,.017,linen,7)
   }
-  box(0,.055,-Zf+.021,W,A-.055,.042,side,6);
+  const rear=(id>=144&&id<=148)||(id>=189&&id<=196);
+  if(rear){
+   box(0,.055,-Zf+.029,W-.04,A-.055,.026,side,6);
+   service42(id,W,D,A,side,form,box,doors)
+  }else box(0,.055,-Zf+.021,W,A-.055,.042,side,6);
   for(let i of [-1,1])box(i*(S-.01),.055,-.014,.02,A-.055,D-.028,side,6);
   box(0,.055,-.016,W-.04,.025,D-.032,c);
-  if(!lid)box(0,A-.028,-.014,W-.038,.028,D-.028,c,6);
+  if(rear)box(0,A-.028,.007,W-.04,.017,D-.07,c,6);
+  else if(!lid)box(0,A-.028,-.014,W-.038,.028,D-.028,c,6);
   else for(let i of [-1,1])box(i*(S-.02),A-.036,-.013,.04,.036,D-.026,c,6);
   // Front gaps and mullions use the exact rectangular partition, not a full panel over the open shelves.
   const marks=[...new Set([.05,A,...doors.flatMap(d=>d.slice(4,6))])].sort((a,b)=>a-b);
@@ -2194,6 +2238,7 @@ function bay9(entry,q,room,level,uvs,audit) {
    return count
   }
   const delta9=new T.Vector3(260,h,18);
+  mesh.touch41=()=>({ix,invalidate(){cache='';revision++}}); // 상품을 집거나 놓을 때만 원래 색인의 해당 구간 갱신
   U.store9={render,mesh,all};return {render,all}
  }
 
@@ -3020,7 +3065,11 @@ function bay9(entry,q,room,level,uvs,audit) {
    for(let s of [-1,1])metalBox(x+sign*.009,front+.031,z+s*(L*.5-.011),.018,.026,.018,c);
    metalBox(x+sign*.012,front+.044,z-L/2,.018,.012,L,c)
   };
-  lb(0,front-D*.5,.046,W,D,H-.047,skin,3.11);
+  if((i>=152&&i<=154)||(i>=199&&i<=201)){
+   const body=front+d/2-.023;
+   lb(0,front-body*.5,.046,W,body,H-.058,skin,3.11);
+   service42(i,W,d,H-.001,skin,'세탁탑',(x,y,z,w,h,d,c)=>lb(x,z,y,w,d,h,c,3.11))
+  }else lb(0,front-D*.5,.046,W,D,H-.047,skin,3.11);
   lb(0,-.013,.022,W-.048,D-.037,.041,ink);
   if(near)for(let t of [-1,1])for(let s of [-1,1])lb(t*(W*.5-.064),s*(D*.5-.034),.003,.065,.065,.029,coal);
   line(0,H/2+.022,W-.004,H-.046,coal,.001);
@@ -3310,7 +3359,16 @@ function bay9(entry,q,room,level,uvs,audit) {
    if(lg){metalBox(0,0,base-.064,.494,.211,.019,coal);metalBox(0,-.045,base-.051,.092,.061,.066,alloy)}
    else for(let j of [-1,1])metalBox(j*.487,-.031,base-.064,.055,.221,.07,coal)
   }else{
-   b(0,-.032,0,w,d-.069,H,lg?'#746154':'#be976f',oak);
+   if((i>=149&&i<=151)||i===197||i===198){
+    // 뒷판의 TV 고정 레일, 하단 선 정리 덮개. 벽체 두께 안쪽.
+    const v=-d/2+.018;
+    b(0,(v+.0085)/2,0,w-.012,.0085-v,H,lg?'#746154':'#be976f',oak);
+    for(const s of [-1,1]){
+     lb(s*.29,v-.005,base+.16,.062,.01,Z-.32,coal,3.11);
+     lb(0,v-.012,base+Z*(.5+s*.184),.918,.006,.059,alloy,3.11)
+    }
+    lb(0,v-.005,.046,.083,.01,base+Z*.316-.046,coal,3.11)
+   }else b(0,-.032,0,w,d-.069,H,lg?'#746154':'#be976f',oak);
    panel(0,.012,.446,w-.032,.779,oak,lg?'#ad9281':'#d8b687',0);
    if(lg)lb(0,.02,.441,.063,.033,base-.442,ink);
    let L=1.021+(i%3)*.149;lb(0,.038,base-.123,L,.065,.063,coal,3.33);
@@ -3604,7 +3662,7 @@ function bay9(entry,q,room,level,uvs,audit) {
    }
    for(const {mesh} of signSets){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.dispose()}
    fitted.clear();U.store9=null;sales9=null;
-   for(const m of root.children){m.geometry.dispose();m.material.dispose();if(m.isInstancedMesh)m.dispose()}
+   for(const m of root.children){m.geometry?.dispose();[].concat(m.material||[]).forEach(q=>q.dispose());if(m.isInstancedMesh)m.dispose()}
    for(const g of U.cleanup)g.dispose();viewSheet.dispose();swatch.dispose();tex.dispose();root.removeFromParent();return release.apply(this,arguments)
   };
   let native,metal;

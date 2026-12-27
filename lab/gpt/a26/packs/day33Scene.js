@@ -55,7 +55,7 @@ G.Day33Scene=async function(A,hooks){
  const mesh=(parent,geo,m,x,y,z,w,u,d)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,u,d);parent.add(o);return o}
  const box=(p,m,...a)=>mesh(p,cube,m,...a)
  let delivery,freight34,ledger35
- function drop(){G.People40?.cancel40();G.Service38A3?.release?.();delivery?.dispose();freight34?.dispose();freight34=delivery=ledger35=null;scene.clear();for(const x of pool)x.dispose();pool.clear();items=[];crew=[];clean=[];lamps=[];ropes=[];cover=[];door=[];key='';veil=null}
+ function drop(){G.MomentsB2?.release();G.People40?.cancel40();G.Service38A3?.release?.();delivery?.dispose();freight34?.dispose();freight34=delivery=ledger35=null;scene.clear();for(const x of pool)x.dispose();pool.clear();items=[];crew=[];clean=[];lamps=[];ropes=[];cover=[];door=[];key='';veil=null}
  function board(s,at){
   const [x,z,a]=at,food=s.kind==='food',dir=food?1:-1,dx=food?1.07:1.41
   const b=grp(scene,x+dx*cos(a)+dir*.43*sin(a),h,z-dx*sin(a)+dir*.43*cos(a),a+PI)
@@ -131,7 +131,7 @@ G.Day33Scene=async function(A,hooks){
   const list=g.shops.map(id=>A.shops[id])
   for(const s of list)if(s.gate){board(s,s.gate);if(!A.night36)service(s)}
   const white=mat(0xe2ded3),edge=mat(0xac967a),light=mat(0xffe5a6)
-  for(const [id,x,z,w,d,a,top] of g.counters){
+  for(const [id,x,z,w,d,a,top,low=0,lowTop=top] of g.counters){   // low = 오른쪽 끝 낮은 상판 길이, lowTop = 그 높이
    const r=grp(scene,x,h+top+.076,z,a),blanket=grp(r,0,0,0)
    box(blanket,white,0,.026,0,w+.038,.203,d+.04)
    for(let dx of [-1,1])box(blanket,edge,dx*w*.44,.132,0,.022,.011,d+.04)
@@ -228,13 +228,25 @@ G.Day33Scene=async function(A,hooks){
  function paint(k,R,camera,C){
   if(k!==key)init(k)
   if(garage(k)){
-   const m=A.minute,staff=[]
+   const m=A.minute,staff=[],mom=k==='B2'&&G.MomentsB2
    G.Service38A3?.collect?.(k,m,staff,C)
    G.People40?.round(k,m,staff,C)
+   if(mom){
+    camera.updateMatrixWorld();fr.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
+    mom.collect(A,m,staff,frVisible)
+   }
+   const garage41=/^B[345]$/.test(k)&&G.MomB3B5?.frame(k,m,staff,bodies)
    A.picking=[];A.lastFrame={floor:k,m,draw:staff.length,people:staff.length,cars26:true}
-   if(!staff.length)return
+   if(!staff.length&&!mom?.hasProps&&!garage41)return
    const draw=staff.map(q=>actor(q,m/2.4,full?1050:420)),clear=R.autoClear
-   try{R.autoClear=false;K.setup(false,h);batch.mesh.visible=true;batch.update(draw,draw.length,m/2.4);R.render(bodies,camera)}
+  if(garage41)G.MomB3B5.finish(draw)
+   try{
+    R.autoClear=false;K.setup(false,h)
+    if(mom)for(const a of draw)if(a.trip33.mom)mom.pose(a,a.trip33,m/2.4,K)
+    batch.mesh.visible=!!draw.length;if(draw.length)batch.update(draw,draw.length,m/2.4)
+    if(mom)mom.draw(T,bodies,batch,draw,h)
+    R.render(bodies,camera)
+   }
    finally{R.autoClear=clear}
    return
   }
@@ -242,6 +254,12 @@ G.Day33Scene=async function(A,hooks){
   camera.updateMatrixWorld();fr.setFromProjectionMatrix(vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
   for(let fn of items)fn(m)
   for(let r of ropes)r.visible=F.rope||!F.escalator&&g.esc.length>0&&k==='7F'
+  if(F&&G.MomBLD&&k.endsWith('F')){
+   const i=parseInt(k),w=G.MomBLD.light(i,m)
+   if(m>=555&&m<620)F.lights=.4+.49*w
+   if(m>=1200&&m<1325&&!F.allowed)F.lights=Math.max(.115,.62*w)
+   if(k==='11F'&&m>=1200&&m<1460)F.lights=Math.max(F.lights,.44*w)
+  }
   if(veil){veil.material.opacity=(1-F.lights)*(A.state(m).sky?.6:.5);veil.visible=veil.material.opacity>.002}
   // 매장 영업 중에는 ci/17의 현장 인원과 층별 행동을 유지한다.
   // 추적 방문객은 계속 같은 여정에서 그리며 마감 이후에는 시간표가 인원을 맡는다.
@@ -266,19 +284,33 @@ G.Day33Scene=async function(A,hooks){
    G.People40?.round(k,m,list,C)
   }
   if(journey&&!dawn)journey.collect(k,m,list,camera,C)
+  if(k==='OUT'&&G.MomBLD?.atFront(m)){
+   const doorStaff=G.MomBLD.front(m)
+   G.Home38?.street?.correct(doorStaff,m)
+   for(const a of doorStaff){
+    if(a.walk)a.salute38=0
+    list.push(a)
+   }
+  }
+  // One continuous security post, independent of the mobile patrol.
+  if(G.MomBLD&&k==='1F'&&A.night36&&G.Supply33&&frVisible(267.65,-49.73))
+   list.push({id:927100,x:267.65,z:-49.73,yaw:Math.PI/2,body:'security',staff:true,act:'work',deskBLD:true})
   if(!dawn)stage362?.collect(k,m,list,h,C)
   weather35?.before(k,m,list)
   const kitchen=dawn?null:G.Kitchen33Scene?.(G.supply33,k,T,bodies,list,frVisible,C)
   // 개점 전과 마감 뒤에도 운반 직원은 현장 손님을 부르지 않고 같은 장부를 쓴다.
-  if(!local&&!dawn&&G.supply33&&ledger35!==G.supply33){
+  // G1. Home38 owns the night shift, not the north dock. The 05:00
+  // frozen and 05:27 ambient trips already exist in the supply ledger.
+  const showFreight=!local&&(!dawn||!!G.MomBLD&&k==='OUT'&&m>=299&&m<360)
+  if(showFreight&&G.supply33&&ledger35!==G.supply33){
    delivery?.dispose();freight34?.dispose()
    ledger35=G.supply33
    freight34=G.Cart34?.mount(T,scene,k,ledger35.opt.cartOptions34?.(k))
    delivery=freight34?null:G.Supply33.view(T,scene)
   }
   if(delivery){
-   delivery.root.visible=!local&&!dawn
-   if(!local&&!dawn)delivery.render(G.supply33,k==='OUT'?'outside':k)
+   delivery.root.visible=showFreight
+   if(showFreight)delivery.render(G.supply33,k==='OUT'?'outside':k)
   }
   if(freight34)freight34.layer.root.visible=!local&&!dawn
   const px=full?1050:.86*(R.domElement.clientHeight||R.domElement.height/R.getPixelRatio())*camera.projectionMatrix.elements[5]

@@ -31,6 +31,8 @@ with sync_playwright() as w:
  for(const n of ['getProgramInfoLog','getProgramParameter','texSubImage2D','texImage2D','generateMipmap','bufferData','linkProgram']){const f=G[n];G[n]=function(...a){const t=performance.now(),r=f.apply(this,a),d=performance.now()-t;if(n==='linkProgram'||d>3){const p=a[0];let k='';if(/rogram/.test(n)){k=(/SHADER_NAME (.*)/.exec(p.__s?.[0]||'')||[])[1]+' '+(p.__s||[]).map(x=>x.length).join('/')+' '+(p.__id??=L.n=(L.n||0)+1)}else k=a.map(x=>typeof x==='number'?x:x?.constructor?.name+(x?.width?x.width+'x'+x.height:x?.length||'')).join(',').slice(-60);L.push([n,Math.round(d),Math.round(t),k,at()])}return r}}})()''')
     p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(5000)
     p.evaluate('''()=>{const W=R6Health.watch.bind(R6Health);window.__m=[];__gl.length=0;R6Health.watch=s=>{__m.push([s,performance.now()]);return W(s)}}''')
+    # 바깥을 그리던 것이 그래픽 쪽에 밀려 있으면(소프트웨어 그래픽이라 한 장에 몇 초) 층 첫 그림 올리기가 그것까지 기다려 층 시간이 5초쯤 부풀음 → 다 비우고 잼
+    p.evaluate('''async()=>{const g=R.getContext(),b=new Uint8Array(4);for(let i=0;i<2;i++){g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b);await new Promise(r=>setTimeout(r,0))}g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b)}''')
     c.send('Profiler.enable');c.send('Profiler.setSamplingInterval',{'interval':1000});c.send('Profiler.start')
     r=p.evaluate('''async k=>{const t=performance.now();await enterFloor(k);const e=performance.now();return {total:(e-t)/1000,t0:t,gl:__gl.slice(),marks:__m.map(([s,x])=>[s,+((x-t)/1000).toFixed(2)])}}''',f)
     P=c.send('Profiler.stop')['profile'];N={n['id']:n for n in P['nodes']};par={}

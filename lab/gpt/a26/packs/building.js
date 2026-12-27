@@ -456,8 +456,11 @@ const COL={asph:'#5b5e63',road:'#55585d',deck:'#a6a39c',deckJ:'#7d7a73',line:'#f
 const YP=Y0+.004,YD=Y0+.008,YW=Y0+.12;
 const as=.25;
 const inDeck=r=>r.x0>=DECK.x0-.01&&r.x1<=DECK.x1+.01&&r.z0>=DECK.z0-.01&&r.z1<=DECK.z1+.01;
-for(const r of LANES)if(r.z0<73&&!inDeck(r))flat(A.asph,r.x0,r.x1,r.z0,r.z1,Y0,r.z0>=73?COL.road:COL.asph,as);
-for(const s of STALLS){if(inDeck(s))continue;flat(A.asph,s.x0,s.x1,s.z0,s.z1,Y0,COL.asph,as)}
+// 찻길과 주차 칸이 겹치는 데는 한 번만 깔기(같은 높이에 두 겹이라 알갱이 무늬가 번쩍였음, 광수 12/27): 이미 깐 네모를 뺀 나머지만
+const laid26=[],lay26=(x0,x1,z0,z1,c)=>{let L=[[x0,x1,z0,z1]];for(const [a,b,d,e] of laid26)L=L.flatMap(q=>{const [p,r,s,t]=q;if(a>=r-1e-4||b<=p+1e-4||d>=t-1e-4||e<=s+1e-4)return [q];const l=Math.max(p,a),m=Math.min(r,b);return [[p,l,s,t],[m,r,s,t],[l,m,s,Math.max(s,d)],[l,m,Math.min(t,e),t]].filter(v=>v[1]-v[0]>1e-4&&v[3]-v[2]>1e-4)});
+ for(const q of L)flat(A.asph,...q,Y0,c,as);laid26.push([x0,x1,z0,z1])}
+for(const r of LANES)if(r.z0<73&&!inDeck(r))lay26(r.x0,r.x1,r.z0,r.z1,r.z0>=73?COL.road:COL.asph);
+for(const s of STALLS){if(inDeck(s))continue;lay26(s.x0,s.x1,s.z0,s.z1,COL.asph)}
 {const d=DECK;flat(A.asph,d.x0,d.x1,d.z0,d.z1,Y0,COL.deck,as);/* 서쪽 덮개 판: 콘크리트 + 줄눈(8.1 m마다) + 신축 이음(27 m마다 철판 줄) */
  for(let z=d.z0+8.1;z<d.z1-1;z+=8.1)band(A.paint,(d.x0+d.x1)/2,z,1,0,(d.x1-d.x0)/2,.02,YP,COL.deckJ);
  for(const z of [-47,-20,7])band(A.paint,(d.x0+d.x1)/2,z,1,0,(d.x1-d.x0)/2,.16,YP,'#6d6f72');
@@ -1858,11 +1861,14 @@ const wall195=window.ANS_WINDOWS195=(()=>{
     '#include <output_fragment>'
   ].join('\n')
   MAT.cw.depthWrite=false;MAT.cw.transparent=true;MAT.cw.side=T.FrontSide
-  MAT.cw.customProgramCacheKey=()=> 'ans-facade-26'
+  if(window.MomBLD)MomBLD.repaint=()=>{if(!lower)dirty=true}
+  MAT.cw.customProgramCacheKey=()=> window.MomBLD?'ans-facade-bld':'ans-facade-26'
   MAT.cw.onBeforeCompile=sh=>{
     Object.assign(sh.uniforms,{uDusk:dark,uGlass:{value:TX.cwM},uSec195:section,uLive195:live,uAtlas195:atlas,uReady195:ready,uLen195:{value:meter},uSite195:site195,uBlock17:{value:new T.Vector2(window.ANS17.privateX,window.ANS17.pipeX)}})
     sh.vertexShader='varying vec2 wallUV195,ground195;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nwallUV195=vec2(uv.x*24.,position.y);ground195=position.xz-vec2(40.,-33.);')
     sh.fragmentShader='varying vec2 wallUV195,ground195;\nuniform float uDusk,uSec195,uLive195,uLen195,uReady195;\nuniform sampler2D uGlass,uAtlas195,uSite195;uniform vec2 uBlock17;\n'+sh.fragmentShader.replace('#include <output_fragment>',code)
+    // Faint light from behind the opening, without changing the clear glass or its opacity.
+    window.MomBLD?.lamps(sh,LV,'if(uSec195==0.)outgoingLight+=opening195*bldV*vec3(.32,.19,.067)*(.35+.65*uDusk);')
   }
   return {ready:Promise.resolve(true), setLive(f){live.value=+f||0},setSection(f){section.value=+f||0;staff26.visible=!section.value;
    if(section.value&&pending14)detach14();
@@ -5795,6 +5801,7 @@ function buildNotes(root){
    'if(vOpal.w<-2.)outgoingLight*=mix(vec3(.66,.58,.42),vec3(1.),smoothstep(.007,.018,m9));',
    '#include <output_fragment>'
   ].join('\n'))
+  window.MomBLD?.lamps(sh,LV,'outgoingLight*=mix(.14,1.,bldV);')
  }
  const faces=toGeo(light)
  faces.setAttribute('notePower',new T.Float32BufferAttribute(values,1))

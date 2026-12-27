@@ -155,7 +155,16 @@ function create(A,api){
  wc()
  for(let r of W.people)if(r.role!=='guest')crew(r)
  const show=A.shops.show?.windows||A.data.concerts.map(([a,b])=>[a,a+15,b])
- const connect=(r,list)=>pair(r,list)
+ // 13층 문화홀 통로. 기둥 두 곳과 통로 끝 고정물을 돌아가며 객석·문턱은 유지한다.
+ const connect=(r,list)=>pair(r,list.map(line=>({p:line.p.map(([x,z])=>{
+   if(z===-49&&x===292.08)return [291.96,z]
+   if(z===-49&&x===302.44)return [302.96,z]
+   if(z===-56&&x===296.56)return [296.78,z]
+   if(z===-55.72&&x===289.28)return [289.58,z]
+   if(z===-55.72&&x===311.12)return [310.98,z]
+   if(z===-44.24&&x===325.68)return [x,-44.16]
+   return [x,z]
+ })})))
  const sideDelay=side=>side?.85:0
  function hall(j,[open,start,end]){
   let back=[0,0]
@@ -163,9 +172,11 @@ function create(A,api){
     const counter=i%3===0,route=counter?V.desk:V.direct
     let r=new R(363000+j*100+i,'guest',point(route[0].p[0],0),13)
     r.t=to(open)+8+33*i;r.chair=[13, ...s.seat,0,s.id];r.v=1.21
-    if(counter){pair(r,route.slice(0,1));r.stay(3.4,'counter',rad).pick('ticket').stay(1.3,'collect',rad)}
+    if(counter){connect(r,route.slice(0,1));r.stay(3.4,'counter',rad).pick('ticket').stay(1.3,'collect',rad)}
     else r.stay(2,'phone',C.S).pick('ticket')
-    pair(r,route.slice(counter?1:0,-1))
+    const lobby=route[counter?1:0].p
+    const approach=counter?[[311.24,-45],[308.38,-45]]:[[311.92,-48.50],[311.92,-47.04],[311.24,-45],[308.38,-45]]
+    pair(r,[{p:[lobby[0],...approach,...lobby.slice(counter?1:2)]}])
     r.stay(1.8,'scan',C.N).pick('');pair(r,route.slice(-1));connect(r,s.inside)
     r.go(...point(s.seat,0),'sit',.56,C.N)
     r.stay(to(start)-r.t,'settle',C.N).stay(4.8,'clap',C.N)
@@ -184,7 +195,9 @@ function create(A,api){
     r.stay(max(.1,back[side]+row*13-r.t),'waitWC',C.N)
     r.go(xx-.24,65.64,0).go(xx-.24,66.42,0).stay(4.8,'wc',C.N,'privacy').stay(2.8,'wash',C.N)
     r.go(xx-.24*sgn,65.62,0).go(xx-.24*sgn,64.37,0)
-    r.go(side?53.65:51.12,64.37,0);pair(r,[{p:ext.slice(1)}])
+    if(!side)pair(r,[{p:[[290.3,-45],[300.65,-45.16],[311.12,-45]]}])
+    r.go(side?53.65:51.12,64.37,0)
+    pair(r,[{p:side?ext.slice(1):[ext[1],[311.92,-48.22],...ext.slice(2)]}])
     r.destination='13F EV';push(r,'13F',j)
   }
  }
@@ -200,7 +213,7 @@ function create(A,api){
     pair(broom,V.direct.slice(-1));broom.pick('broom')
     for(let i of [10,6,2]){
       let p=V.seats[i].inside
-      pair(broom,p);broom.stay(4,'sweep',rad);pair(broom,p.map(q=>({p:[...q.p].reverse()})))
+      connect(broom,p);broom.stay(4,'sweep',rad);connect(broom,p.map(q=>({p:[...q.p].reverse()})))
     }
     broom.stay(3,'reset',C.S).pick('');pair(broom,[{p:[...V.direct.at(-1).p].reverse()}]);broom.go(39.1,65.1,0)
  }
@@ -247,7 +260,8 @@ function create(A,api){
     let a=[[42,65.1,0],[40,65.1,0]]
     ends(r,a,[...a].reverse(),r.first,r.last)
    }else{
-    let a=[[33.04,76.74,0],[33.04,76.1,0]]
+    // 무대 뒤 칸막이와 진열장 모서리를 피해 계단으로 들어온다.
+    let a=[[33.36,76.74,0],[33.36,76.1,0]]
     ends(r,a,[...a].reverse(),r.first,r.last)
    }
  }

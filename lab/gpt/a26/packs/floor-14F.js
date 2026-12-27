@@ -257,6 +257,16 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
   function skin(r,rings){
    if(['03','10'].includes(r))return;
    dim=nearSleep(r)?.55:1;group('바닥 '+r,'바닥',r);slab(rings,.012,floors[r]||'M05',3);
+   // 탈의실 발밑은 바닥 마감만 구분한다. 가운데 회전 공간과 부스 접근로는 그대로.
+   if(r==='02'||r==='13'){
+    const [x,y,w,d]=r==='02'?[69.02,56.54,2.56,2.16]:[11.54,57.84,1.68,1.92];
+    frame(x,y);
+    flat(0,0,.014,w,d,'#796858');
+    for(let n=0;n<4;n++)for(let k=0;k<3;k++){
+     const u=(n-1.5)*w/4,v=(k-1)*d/3;
+     flat(u,v,.016,w/4-.009,d/3-.009,(n+k)%2?'M15:#c1b5a1':'M15:#d7cbb9')
+    }
+   }
    group('반자 '+r,ceiling,r);slab(rings,outside?3.198:3.20,r==='15'?'#f4f1ea':'M10',0);
    const p=rings[0],X=p.map(q=>q[0]),Y=p.map(q=>q[1]);
    const L=min(...X),B=min(...Y),W=max(...X)-L,H=max(...Y)-B;
@@ -611,6 +621,38 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
     poly([A,B,Q],['#486548','#768550','#829353'][i%3]);poly([A,Q,F],['#66854a','#566e46','#97a564'][i%3])
    }
   }
+  // 42 · 사물함 상부만 사용한다. 섬은 제복 묶음, 벽 쪽은 여분 수건과 바구니.
+  function uniformStock42(i,w,d,two){
+   const edge='M11:#d9c3a3',cloth='M15:#d0dee4';
+   const n=two?2:w>2?3:1,step=w/n;
+   for(let j=0;j<n;j++){
+    const u=step*(j+.5)-w/2,v=two?(j?-.08:.09):0;
+    const a=min(step-.056,two?.63:.52),b=min(d-.05,two?.48:.36);
+    const kit=two||i===199||i===209;
+    box(u,v,1.80,a,b,.023,edge);
+    for(const s of pair){
+     box(u+s*(a/2-.009),v,1.823,.018,b,kit?.056:.16,edge);
+     box(u,v+s*(b/2-.009),1.823,a-.036,.018,kit?.041:.16,edge);
+     if(!kit)panel(u,v+s*(b/2+.001),1.915,.126,.037,'#715e4b',0,s)
+    }
+    if(kit){
+     const height=1.823+.057*3;
+     for(let k=0;k<3;k++)cushion(u+.005*(k-1),v,1.823+.057*k,.32,b-.072,.057,k===1?white:cloth,.018);
+     if(two){
+      flat(u,v,height+.002,.018,b-.1,white);
+      for(const s of pair)poly([[u,v-.122,height+.03],[u+s*.075,v-.098,height+.018],[u+s*.064,v+.01,height+.002]],white);
+      for(let k=0;k<3;k++)oval(u,v+.028+k*.056,height+.002,.006,.006,.004,chrome,6)
+     }
+    }else{
+     for(let k=-1;k<=1;k++){
+      const x=u+k*.14;
+      oval(x,v,1.823,.066,.066,.193,k===0?cloth:white,10);
+      oval(x,v,2.016,.045,.045,.002,'#b1c0c0',10);
+      oval(x,v,2.018,.036,.036,.002,k===0?cloth:white,10)
+     }
+    }
+   }
+  }
   function vanity(w,d,n){
    box(0,0,.694,w,d,.056,'M11:#f5f1de');
    for(let j=0;j<=n;j++)box((j/n-.5)*(w-.041),-.023,.012,.039,d-.051,.686,'M11:#f5f1de');
@@ -618,6 +660,17 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    for(let i=0;i<n;i++){
     const x=w*((i+.5)/n-.5),a=w/n;
     panel(x,-d/2+.051,.866,a-.044,.886,mirror);
+    // 양 끝 칸의 빗과 수납 트레이. 가운데 기존 타월·펌프와 오른쪽 드라이어는 비운다.
+    if(i===0||i===n-1){
+     const u=x-.165;
+     box(u,.021,.75,.234,.204,.019,'M11');
+     oval(u-.051,.012,.769,.043,.043,.123,porcelain,10);
+     for(const s of pair)rod(u-.051,.012,.882,u-.051+s*.032,.006,.973,.009,s<0?brass:chrome);
+     for(let k=0;k<2;k++){
+      oval(u+.052,.025,.769+k*.052,.047,.047,.044,k?white:'#99bfc1',10);
+      oval(u+.052,.025,.813+k*.052,.048,.048,.008,chrome,10)
+     }
+    }
     box(x,-d/2+.084,1.795,a-.096,.056,.043,'#fff1cc',2);
     if(n===6){
      rod(x+a*.34,-.089,.796,x+.112,.024,.796,.039,chrome,7);
@@ -635,6 +688,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
      panel(s*u,s*d/2,.091,w*cols/count,1.701,'D01',0,s,[[.001,.001],[cols/3-.001,.001],[cols/3-.001,.999],[.001,.999]])
     }
    }
+   uniformStock42(i,w,d,two);
    audit.lockers[i>199?1:0]+=count*2*(two?2:1)
   }
   function curtain(i,w,d){
@@ -643,6 +697,20 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    for(let k=0;k<=n;k++)box((k/n-.5)*(w-.04),0,.011,.04,d,1.979,'M17');
    rod(-w/2,d/2-.048,1.966,w/2,d/2-.048,1.966,.018,chrome);
    for(let j=0;j<n;j++){
+    if(i===197||i===207){
+     // 탈의 칸 안쪽의 옷걸이와 갈아입을 제복. 커튼 앞은 손대지 않는다.
+     const u=((j+.5)/n-.5)*w,v=-d/2+.123,coat=j?'#859991':'#4c627c';
+     rod(u,v-.085,1.79,u,v,1.79,.013,chrome);
+     rod(u,v,1.79,u,v,1.707,.006,brass);
+     for(const s of pair){
+      const a=u+.195*s;
+      rod(u,v,1.707,a,v,1.633,.013,timber);
+      poly([[u,v,1.695],[a,v,1.627],[u+.16*s,v+.04,1.01],[u,v+.047,.995]],coat);
+      poly([[a,v,1.627],[u+.24*s,v,1.591],[u+.256*s,v+.043,1.138],[u+.187*s,v+.057,1.13]],coat);
+      poly([[u,v+.002,1.697],[u+.091*s,v+.01,1.662],[u,v+.024,1.46]],white)
+     }
+     for(let t=0;t<4;t++)panel(u,v+.021+t*.0062,1.405-t*.093,.014,.014,brass)
+    }
     const X=-w/2+w*j/n+.029,W=(w/n-.051)*(i===173?.41:.884);
     for(let k=0;k<20;k++){
      const A=X+k*W/20,B=A+W/20,l=d/2-.057-(k%2)*.052,r=d/2-.057-((k+1)%2)*.052;
@@ -781,6 +849,10 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
    if(k==='screen'){
     box(0,0,.012,w,d,1.788,'#eeeae2');
     if(i===195){panel(0,front+.003,.114,w*.77,1.588,mirror);box(0,front,.066,w,.01,.04,brass)}
+    if(i===204){
+     panel(0,-front-.002,.11,w*.78,1.57,mirror,0,-1);
+     for(const s of pair)box(s*w*.395,-front,.078,.026,.012,1.64,brass)
+    }
     return
    }
    if(k==='sink'){sink(w,d,i>217?1:2,i>217?.8:.90,true,i>217);return}

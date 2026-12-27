@@ -29,7 +29,7 @@ if 1:
     if who and (pose is None or q.get('따라',1)):pos=p.evaluate('k=>{const a=People6.live.sim.roster[k-1];return [a.rx,a.ry]}',who)
     pose=[pos[0],y+q.get('눈',.6),pos[1],q.get('각',.35),q.get('높',.95),q.get('폭',4.2)]
     if i==0:p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',pose);p.wait_for_timeout(2600)
-    else:p.evaluate('()=>G6.go(.4)');
+    else:p.evaluate('g=>G6.go(g)',q.get('간격',.4));
     if who and q.get('따라',1):pos=p.evaluate('k=>{const a=People6.live.sim.roster[k-1];return [a.rx,a.ry]}',who);pose[0],pose[2]=pos
     p.evaluate('a=>{setPose(a);dirty=true}',pose);p.wait_for_timeout(500)
     ims.append(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB').resize((390,844),Image.LANCZOS).crop((0,150,390,700)))

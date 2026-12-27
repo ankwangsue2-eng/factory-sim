@@ -25,7 +25,7 @@ async(o)=>{const T=THREE,out=[],skip={},orig=R.renderBufferDirect,H=o.org
   let F=new Float32Array(Math.min(cap,3e5)*16),k=0;const fr=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)),sp=new T.Sphere()
   if(!g.boundingSphere)try{g.computeBoundingSphere()}catch{}
   for(let q=0;q<inst;q++){M.copy(W);if(obj.isInstancedMesh){const L=new T.Matrix4();obj.getMatrixAt(q,L);M.multiply(L);if(inst>50&&g.boundingSphere){sp.copy(g.boundingSphere).applyMatrix4(M);sp.radius+=.3;if(!fr.intersectsSphere(sp))continue}}
-   const flip=M.determinant()<0
+   const flip=M.determinant()<0,IM=obj.isInstancedMesh?obj.instanceMatrix.array:null,ea=IM?Math.floor(IM[q*16+12]*200+.5)*.31+Math.floor(IM[q*16+13]*200+.5)*.47+Math.floor(IM[q*16+14]*200+.5)*.83:0,each=ea-Math.floor(ea)
    let ic=obj.instanceColor?[obj.instanceColor.getX(q),obj.instanceColor.getY(q),obj.instanceColor.getZ(q)]:[1,1,1]
    for(let t=0;t<nt;t++){const a=s+3*t,ii=[0,1,2].map(j=>idx?idx.getX(a+j):a+j)
     for(let j=0;j<3;j++)v[j].fromBufferAttribute(P,ii[j]).applyMatrix4(M)
@@ -39,7 +39,7 @@ async(o)=>{const T=THREE,out=[],skip={},orig=R.renderBufferDirect,H=o.org
     F[w++]=((Math.min(255,Math.max(0,c[0]*255+.5))|0)*65536+(Math.min(255,Math.max(0,c[1]*255+.5))|0)*256+(Math.min(255,Math.max(0,c[2]*255+.5))|0));F[w++]=fx8
     const tex=m.map||m.isShaderMaterial
     for(let j=0;j<2;j++){let U=0,VV=0;if(tex&&uvA){U=uvA.getX(ii[j]);VV=uvA.getY(ii[j]);if(PN){const pi=PN.isInstancedBufferAttribute?q:ii[j];U=PN.getX(pi)+U*PN.getZ(pi);VV=PN.getY(pi)+VV*PN.getW(pi)}}F[w++]=U;F[w++]=VV}
-    F[w++]=0;k++}
+    F[w++]=each;k++}
   }
   if(!k)return;total+=k;if(total>MAX)throw Error('너무 많음')
   let path=obj.name;for(let p=obj.parent;p&&p!==scene;p=p.parent)if(p.name)path=p.name+' › '+path

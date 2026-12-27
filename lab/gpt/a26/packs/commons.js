@@ -2,7 +2,7 @@
 ;
 const offline18=location.protocol==='file:',videoCache18=window.videoCache18={},asked18=new Set()
 const sectionFloors12=window.sectionFloors12=[{"h":0,"rise":6},{"h":6,"rise":6},{"h":12,"rise":5},{"h":17,"rise":4.5},{"h":21.5,"rise":4.5},{"h":26,"rise":4.5},{"h":30.5,"rise":4.2},{"h":34.7,"rise":4.2},{"h":38.9,"rise":4.2},{"h":43.1,"rise":4.2},{"h":47.3,"rise":4.2},{"h":51.5,"rise":4.2},{"h":55.7,"rise":4.2},{"h":59.9,"rise":4.2},{"h":64.1,"rise":4.2},{"h":68.3,"rise":4.2},{"h":72.5,"rise":4.2}]
-const cinemaAssets=window.cinemaAssets18={"logo_1.jpg":"packs/asset-8ff1eb7d2d99b3.webp","관사인_01.png":"packs/asset-8fb1539381f073.webp","관사인_02.png":"packs/asset-4162cf2402e2a8.webp","관사인_03.png":"packs/asset-a11a1c925785c6.webp","관사인_04.png":"packs/asset-c6bedabef216d4.webp","로고_01.png":"packs/asset-2f1ee0b239d4b3.webp","로고_01_dark.png":"packs/asset-a585b3cf9d38b4.webp","메뉴판_01.png":"packs/asset-89dad22a14d72f.webp","메뉴판_02.png":"packs/asset-01b3779f839b9d.webp","시간표_01.png":"packs/asset-3cc41f2361193c.webp","시간표_02.png":"packs/asset-291336706797b1.webp","ad_winter_1.mp4":"cinema/video/ad_winter_1.mp4","hall1.mp4":"cinema/video/hall1.mp4","hall2.mp4":"cinema/video/hall2.mp4","hall3.mp4":"cinema/video/hall3.mp4","hall4.mp4":"cinema/video/hall4.mp4","ident_cinema.mp4":"cinema/video/ident_cinema.mp4","trailer_up02.mp4":"cinema/video/trailer_up02.mp4","trailer_up07.mp4":"cinema/video/trailer_up07.mp4","hall1_poster.jpg":"packs/asset-e7fed74533a190.webp","hall2_poster.jpg":"packs/asset-3487246eb7ab98.webp","hall3_poster.jpg":"packs/asset-f9bcf21c81b3d5.webp","hall4_poster.jpg":"packs/asset-9f7f3b32cae0cd.webp","upcoming_01.jpg":"packs/asset-5d70bdda472738.webp","upcoming_02.jpg":"packs/asset-62aa149cf0fb55.webp","upcoming_03.jpg":"packs/asset-59f923830f16fa.webp","upcoming_04.jpg":"packs/asset-df9dd509d6b3c0.webp","upcoming_06.jpg":"packs/asset-2bd2f450eb6831.webp","upcoming_07.jpg":"packs/asset-7507cb132ea187.webp","upcoming_08.jpg":"packs/asset-64e3b483a69f44.webp"}
+const cinemaAssets=window.cinemaAssets18={"logo_1.jpg":"packs/asset-8ff1eb7d2d99b3.webp","관사인_01.png":"packs/asset-8fb1539381f073.webp","관사인_02.png":"packs/asset-4162cf2402e2a8.webp","관사인_03.png":"packs/asset-a11a1c925785c6.webp","관사인_04.png":"packs/asset-c6bedabef216d4.webp","로고_01.png":"packs/asset-2f1ee0b239d4b3.webp","로고_01_dark.png":"packs/asset-a585b3cf9d38b4.webp","메뉴판_01.png":"packs/asset-89dad22a14d72f.webp","메뉴판_02.png":"packs/asset-01b3779f839b9d.webp","시간표_01.png":"packs/asset-3cc41f2361193c.webp","시간표_02.png":"packs/asset-291336706797b1.webp","ad_winter_1.mp4":"cinema/video/ad_winter_1.mp4","ad_summer_1.mp4":"cinema/video/ad_summer_1.mp4","hall1.mp4":"cinema/video/hall1.mp4","hall2.mp4":"cinema/video/hall2.mp4","hall3.mp4":"cinema/video/hall3.mp4","hall4.mp4":"cinema/video/hall4.mp4","ident_cinema.mp4":"cinema/video/ident_cinema.mp4","trailer_up02.mp4":"cinema/video/trailer_up02.mp4","trailer_up07.mp4":"cinema/video/trailer_up07.mp4","hall1_poster.jpg":"packs/asset-e7fed74533a190.webp","hall2_poster.jpg":"packs/asset-3487246eb7ab98.webp","hall3_poster.jpg":"packs/asset-f9bcf21c81b3d5.webp","hall4_poster.jpg":"packs/asset-9f7f3b32cae0cd.webp","upcoming_01.jpg":"packs/asset-5d70bdda472738.webp","upcoming_02.jpg":"packs/asset-62aa149cf0fb55.webp","upcoming_03.jpg":"packs/asset-59f923830f16fa.webp","upcoming_04.jpg":"packs/asset-df9dd509d6b3c0.webp","upcoming_06.jpg":"packs/asset-2bd2f450eb6831.webp","upcoming_07.jpg":"packs/asset-7507cb132ea187.webp","upcoming_08.jpg":"packs/asset-64e3b483a69f44.webp"}
 // 자동 유리문 공용 (광수 12/25): 평소 닫힘, 사람이 1.8 m 안에 오면 열리고 지나가면 0.8초 뒤 닫힘.
 // 사람 시스템은 AutoDoor26.people(()=>[{x,y,h}]) 한 줄로 이어 붙임(평면 좌표 m, h = 발 높이). 사람이 없으면 아무 일도 안 함.
 const AutoDoor26=window.AutoDoor26={range:1.8,hold:.8,sources:[],
@@ -24,7 +24,7 @@ const reel12={
  "cafe":["ident_cinema","ad_cafe","trailer_up02","ad_winter_2","trailer_up07","ad_cafe"],
  "square":["hall1","hall2","hall3","hall4","trailer_up02","trailer_up07"],
  "gate":["upcoming_01","upcoming_02","upcoming_03","upcoming_04","upcoming_06","upcoming_07","upcoming_08","시각1"],
- "posters":{"ident_cinema":"시간표_01","ad_winter_1":"upcoming_02","ad_winter_2":"upcoming_03","ad_winter_3":"upcoming_08","ad_cafe":"upcoming_06","trailer_up02":"upcoming_02","trailer_up07":"upcoming_07","schedule":"시간표_01","시각1":"시간표_01","시각2":"시간표_02","menu":"메뉴판_01"},
+ "posters":{"ident_cinema":"시간표_01","ad_winter_1":"upcoming_02","ad_summer_1":"upcoming_02","ad_winter_2":"upcoming_03","ad_winter_3":"upcoming_08","ad_cafe":"upcoming_06","trailer_up02":"upcoming_02","trailer_up07":"upcoming_07","schedule":"시간표_01","시각1":"시간표_01","시각2":"시간표_02","menu":"메뉴판_01"},
  "titles":{"hall1":"1관 · 헤일로의 끝 · 12","hall2":"2관 4D · 바람의 협곡 · ALL","hall3":"3관 · 첫눈이 오는 시간 · 12","hall4":"4관 · 불의 능선 · 12"},
  "overlay":[
  {"file":"ident_cinema","t0":4.5,"t1":8,"logo":true,"text":"AN’S 백화점 4층 마당 · 영화관 1~3층","pos":"center","size":30},
@@ -1162,7 +1162,7 @@ function slot12(s,t,min){
  if(min<600||min>=1320)return {file:'off'}
  let dur=8,movie=true,list
  if(s.yard){
-  if(night)list=reel12.night.filter(k=>ok(k)||['schedule','performance'].includes(k))
+  if(night)/* 눈 내리는 거리 영상은 겨울에만 */list=reel12.night.map(k=>k==='ad_winter_1'&&window.ANS_SEASON!=='겨울'?'ad_summer_1':k).filter(k=>ok(k)||['schedule','performance'].includes(k))
   else {movie=false;list=reel12.day;dur=10}
  }else if(n==='S-CAFE4')list=reel12.cafe
  else if(n==='S-LOBBY1'){
@@ -13966,11 +13966,14 @@ function cafe12(C,opts={}){
    box(x,y+.079,z+.197,.106,.114,.072,steel)
    detail(2,()=>{turned(x,y+.109,z+.136,.026,.065,'#C6D4D5',8,.037);box(x,y+.089,z+.086,.094,.028,.015,steel)})
   }
+  let dessertScreen42
   function till26(x,y,z){
    const ink='#2B2D30'
    box(x,y,z,.328,.23,.022,ink);box(x,y+.016,z+.022,.052,.06,.105,ink)
    box(x,y+.011,z+.123,.342,.037,.215,ink)
    panel(x,y-.009,z+.144,-.31,0,.178,'#588881',0,1)
+   if(active&&f===6&&globalThis.Menu42)dessertScreen42={w:.31,h:.178,yaw:Math.atan2(sn,cs),
+    xyz:[ox+x*cs-(y-.009)*sn,h+z+.233,-oy-x*sn-(y-.009)*cs]}
    panel(x,y+.031,z+.2185,.209,0,.027,brass)
    box(x+.262,y+.137,z,.132,.165,.063,'#333A3B')
    flat(x+.262,y+.108,z+.0634,.108,.071,'#83B5AC',0,1)
@@ -14174,6 +14177,11 @@ function cafe12(C,opts={}){
   function menu(id,x,y,z,w,H,bg,ink,items,face='E'){
    dp.menus.push([id,x,y,z,w,H,face])
    const a=face11[face]
+   if(active&&id==='6F_디저트바_메뉴판'&&globalThis.Menu42){
+    const menu={root:C.scene,lines:items,title:name,tone:'#773a44'}
+    globalThis.Menu42.push({...menu,xyz:[x,h+z,-y],w,h:H,yaw:a,wall:true})
+    if(dessertScreen42)globalThis.Menu42.push({...menu,...dessertScreen42})
+   }
    if(active&&C.scene&&face==='E'){
     const b=Math.min(w*.88,1.26)
     globalThis.SeasonStore40?.sheet(C.scene).card(3,x+.014,h+z-H/2-.012-b*.125,-y,b,a)
@@ -15908,6 +15916,30 @@ function roofs195(C){
  }
  geo.computeBoundingSphere()
  const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide,fog:false})
+ // Only the broad horizontal infill on the two wings. The sloped roof,
+ // its trim and joints, the underlay and all of 8F retain their materials.
+ if(finish41&&selected>=9&&selected<=12){
+  m.customProgramCacheKey=()=> 'wing-stone42'
+  m.onBeforeCompile=sh=>{
+   sh.uniforms.topY42={value:outlines[selected-8].h-.042}
+   sh.vertexShader='uniform float topY42;varying vec3 stone42;\n'+sh.vertexShader.replace('#include <begin_vertex>',`
+    #include <begin_vertex>
+    stone42=vec3(position.xz,abs(position.y-topY42)<.001&&normal.y>.999?1.:0.);
+   `)
+   sh.fragmentShader='varying vec3 stone42;\n'+sh.fragmentShader.replace('#include <color_fragment>',`
+    #include <color_fragment>
+    if(stone42.z>.99){
+     vec2 p=stone42.xy;
+     vec2 u=p/vec2(1.6,.8);
+     u.x+=.5*mod(floor(u.y),2.);
+     float tone42=fract(dot(floor(u),vec2(.38197,.75488)));
+     float band42=p.y*6.3+p.x*1.4+1.2*sin(p.x*2.1+p.y*.75)+tone42*4.;
+     float vein42=smoothstep(.74,1.,cos(band42+.32*sin(3.1*band42)));
+     diffuseColor.rgb*=.91+.12*tone42-.09*vein42;
+    }
+   `)
+  }
+ }
  const o=new T.Mesh(geo,m);o.name='R19.8 · sloping eaves and links'
  o.position.copy(building.root.position)
  S.add(o)
