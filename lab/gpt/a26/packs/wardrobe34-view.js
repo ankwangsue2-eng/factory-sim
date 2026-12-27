@@ -857,6 +857,8 @@ function compile(T,batch,ids,opt,fine){
  const mesh=new T.Mesh(geo,material)
  mesh.name='AN’S · 옷장 34';mesh.frustumCulled=false;mesh.visible=false
  batch.mesh.add(mesh)
+ // 층에 들어가면 거리 사람 몸 버퍼(21 MB)를 그래픽카드에서 내림(index.html parkOutside26). 다시 그리면 three 가 원본에서 다시 올림
+ const rest45={geo,mesh,batch};W.bodies45.add(rest45)
  const counts=new Int32Array(L),starts=new Int32Array(L),num=new Int32Array(L),lens=new Int32Array(L)
  let active=0,tri=0,gl=null,multi=null,orig,had,submitted=0,hooked=false
  function draw(mode,n,type,off,instances){
@@ -999,7 +1001,7 @@ function compile(T,batch,ids,opt,fine){
   const ext=batch.perf34?.active?batch.perf34.add(people):added(people)
   return {triangles:tri+ext,calls:((multi||!gl&&opt.multi!==false)&&active?1:active)+(ext?1:0),groups:active,registeredTriangles:ext}
  }
- function dispose(){face38?.dispose();restore();for(const s of streams37.values())s.dispose();streams37.clear();mesh.removeFromParent();material.dispose();geo.dispose();for(let u of [ref,rows,dyes])u.map.dispose();if(sheet)sheet.dispose();else{texture.dispose();map.width=map.height=1}}
+ function dispose(){W.bodies45.delete(rest45);face38?.dispose();restore();for(const s of streams37.values())s.dispose();streams37.clear();mesh.removeFromParent();material.dispose();geo.dispose();for(let u of [ref,rows,dyes])u.map.dispose();if(sheet)sheet.dispose();else{texture.dispose();map.width=map.height=1}}
  // 재기용: 지금 어느 묶음이 세모를 얼마나 쓰나
  const list45=l=>bin.map((b,j)=>[[...byName].filter(v=>v[1]<=j).at(-1)?.[0]+'+'+(j%N),num[j],(l&&cut45[j]?cut45[j][l]:b)[1]/3]).filter(v=>v[1]).sort((a,b)=>b[1]*b[2]-a[1]*a[2]).slice(0,12)
  const plain={update,dispose,mesh,materialize,list45,parts:L,vertices:cap,get multi(){return !!multi},get submitted(){return submitted}}
@@ -1124,5 +1126,6 @@ function bind(engine,key,opt={}){
  engine.loaded=Promise.all([engine.loaded,h.ready,ready])
  return engine
 }
+W.bodies45=new Set()
 Object.assign(W,{attach,bind,sourceFor})
 })(window,window.ANS_WARDROBE)

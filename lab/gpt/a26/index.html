@@ -4610,6 +4610,7 @@ function parkOutside26(key){
  collect(CINEMA.street?.scene)
  if(n<=7)collect(CINEMA.deck?.scene)
  for(const t of drop)if(R.properties.get(t).__webglTexture)t.dispose()
+ for(const b of window.ANS_WARDROBE?.bodies45||[])if(b.batch.stream37==='STREET')b.geo.dispose()
 }
 // The bundled r147 program pool counts materials. Hold one temporary reference
 // across disposal. Keep only programs that really lost their last material.
