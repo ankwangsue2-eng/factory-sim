@@ -35,7 +35,10 @@ with sync_playwright() as w:
       for i,s in enumerate(spots['r']):snap(f'{f}_진열{i+1}',[s[0],s[1],s[2],.35,.62,.8],True)
       for k in ('A01','A07','A09','A11','A12'):
         h=next((q for q in held if q[1].startswith(k)),None)
-        if h:snap(f'{f}_든것_{h[1]}',[h[2],y+(.95 if h[4]=='hand' else 1.2),h[3],.35 if h[4]!='back' else 3.4,.5,1.3],False)
+        if h:
+          c=p.evaluate('k=>{paused=true;const a=People6.live.sim.roster.find(a=>a.id===k);return a&&a.rx!=null?[a.rx,a.ry]:null}',h[0])  # 그 사람이 지금 있는 자리(찍을 때마다 다시 봄)
+          if c:snap(f'{f}_든것_{h[1]}',[c[0],y+(.95 if h[4]=='hand' else 1.2),c[1],.35 if h[4]!='back' else 3.4,.5,2.2],False)
+          else:print('   못 찾음',h,flush=True)
       p.close()
     for n,(a,c) in pic.items():
       df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)
