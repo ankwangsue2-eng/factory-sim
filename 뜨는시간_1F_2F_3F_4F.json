@@ -1,0 +1,978 @@
+{
+ "1F": {
+  "total": 5.672600000000005,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "1F 자료 1/21 · floor-1F",
+    0
+   ],
+   [
+    "1F 자료 2/21 · theatres",
+    0.06
+   ],
+   [
+    "1F 자료 3/21 · retail-kit",
+    0.12
+   ],
+   [
+    "1F 자료 4/21 · retail-fashion",
+    0.14
+   ],
+   [
+    "1F 자료 5/21 · facility_up",
+    0.15
+   ],
+   [
+    "1F 자료 6/21 · facility26",
+    0.17
+   ],
+   [
+    "1F 자료 7/21 · people-1F",
+    0.18
+   ],
+   [
+    "1F 자료 8/21 · people-family",
+    0.2
+   ],
+   [
+    "1F 자료 9/21 · people-herd",
+    0.22
+   ],
+   [
+    "1F 자료 10/21 · people-touch-1F",
+    0.23
+   ],
+   [
+    "1F 자료 11/21 · cinema6",
+    0.25
+   ],
+   [
+    "1F 자료 12/21 · wardrobe34",
+    0.27
+   ],
+   [
+    "1F 자료 13/21 · wardrobe34-catalog",
+    0.31
+   ],
+   [
+    "1F 자료 14/21 · wardrobe34-plan",
+    0.32
+   ],
+   [
+    "1F 자료 15/21 · wardrobe34-view",
+    0.34
+   ],
+   [
+    "1F 자료 16/21 · wardrobe34-W",
+    0.35
+   ],
+   [
+    "1F 자료 17/21 · wardrobe34-M",
+    0.37
+   ],
+   [
+    "1F 자료 18/21 · wardrobe34-K",
+    0.38
+   ],
+   [
+    "1F 자료 19/21 · wardrobe34-collections",
+    0.4
+   ],
+   [
+    "1F 자료 20/21 · crowdperf34",
+    0.42
+   ],
+   [
+    "1F 자료 21/21 · restroom33",
+    0.43
+   ],
+   [
+    "진열과 그림 준비",
+    1.13
+   ],
+   [
+    "층 모형 조립",
+    1.16
+   ]
+  ],
+  "preview": null,
+  "files": 61,
+  "kb": 22950,
+  "big": [
+   [
+    "l5-svj.js",
+    3688
+   ],
+   [
+    "l5-cent.js",
+    2609
+   ],
+   [
+    "l5-urus.js",
+    2597
+   ],
+   [
+    "l5-evo.js",
+    2501
+   ],
+   [
+    "l5-rev.js",
+    1618
+   ],
+   [
+    "floor-1F.js",
+    1294
+   ],
+   [
+    "asset-9f7f3b32cae0cd.webp",
+    676
+   ],
+   [
+    "retail-fashion.js",
+    619
+   ]
+  ],
+  "top": [
+   [
+    "getProgramInfoLog :0",
+    1.42
+   ],
+   [
+    "(idle) :0",
+    0.9
+   ],
+   [
+    "(program) :0",
+    0.79
+   ],
+   [
+    "drawImage :0",
+    0.28
+   ],
+   [
+    "getImageData :0",
+    0.21
+   ],
+   [
+    "(garbage collector) :0",
+    0.17
+   ],
+   [
+    "texSubImage2D :0",
+    0.16
+   ],
+   [
+    "execute index.html:2969",
+    0.11
+   ],
+   [
+    "arc26 floor-1F.js:737",
+    0.07
+   ],
+   [
+    "inside people6.js:5059",
+    0.07
+   ],
+   [
+    " :0",
+    0.07
+   ],
+   [
+    "fillText :0",
+    0.06
+   ],
+   [
+    "pack11 commons.js:737",
+    0.06
+   ],
+   [
+    "si index.html:127",
+    0.04
+   ],
+   [
+    "face floor-1F.js:578",
+    0.04
+   ],
+   [
+    " wardrobe34-M.js:852",
+    0.04
+   ],
+   [
+    "append :0",
+    0.04
+   ],
+   [
+    "shaderSource :0",
+    0.03
+   ],
+   [
+    "unpack people6.js:4909",
+    0.03
+   ],
+   [
+    "measureText :0",
+    0.03
+   ],
+   [
+    "done floor-1F.js:570",
+    0.03
+   ],
+   [
+    "getShaderInfoLog :0",
+    0.03
+   ],
+   [
+    "outlineOf floor-1F.js:172",
+    0.03
+   ],
+   [
+    "Blob :0",
+    0.02
+   ],
+   [
+    "assemble mannequin26.js:993",
+    0.02
+   ]
+  ]
+ },
+ "2F": {
+  "total": 6.365300000000003,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "2F 자료 1/22 · floor-2F",
+    0
+   ],
+   [
+    "2F 자료 2/22 · theatres",
+    0.05
+   ],
+   [
+    "2F 자료 3/22 · floor-1F",
+    0.07
+   ],
+   [
+    "2F 자료 4/22 · retail-kit",
+    0.12
+   ],
+   [
+    "2F 자료 5/22 · retail-fashion",
+    0.12
+   ],
+   [
+    "2F 자료 6/22 · facility_up",
+    0.14
+   ],
+   [
+    "2F 자료 7/22 · facility26",
+    0.15
+   ],
+   [
+    "2F 자료 8/22 · people-2F",
+    0.17
+   ],
+   [
+    "2F 자료 9/22 · people-family",
+    0.19
+   ],
+   [
+    "2F 자료 10/22 · people-herd",
+    0.2
+   ],
+   [
+    "2F 자료 11/22 · people-touch-2F",
+    0.22
+   ],
+   [
+    "2F 자료 12/22 · cinema6",
+    0.25
+   ],
+   [
+    "2F 자료 13/22 · wardrobe34",
+    0.27
+   ],
+   [
+    "2F 자료 14/22 · wardrobe34-catalog",
+    0.28
+   ],
+   [
+    "2F 자료 15/22 · wardrobe34-plan",
+    0.29
+   ],
+   [
+    "2F 자료 16/22 · wardrobe34-view",
+    0.3
+   ],
+   [
+    "2F 자료 17/22 · wardrobe34-W",
+    0.32
+   ],
+   [
+    "2F 자료 18/22 · wardrobe34-M",
+    0.34
+   ],
+   [
+    "2F 자료 19/22 · wardrobe34-K",
+    0.35
+   ],
+   [
+    "2F 자료 20/22 · wardrobe34-collections",
+    0.37
+   ],
+   [
+    "2F 자료 21/22 · crowdperf34",
+    0.39
+   ],
+   [
+    "2F 자료 22/22 · restroom33",
+    0.4
+   ],
+   [
+    "진열과 그림 준비",
+    1.13
+   ],
+   [
+    "층 모형 조립",
+    1.16
+   ]
+  ],
+  "preview": null,
+  "files": 53,
+  "kb": 19914,
+  "big": [
+   [
+    "f2-displays-ce43af82f3a1.bin",
+    3791
+   ],
+   [
+    "f2-elevations-eb575de08a36.webp",
+    1844
+   ],
+   [
+    "f2-details-353709b819c2.webp",
+    1411
+   ],
+   [
+    "floor-1F.js",
+    1294
+   ],
+   [
+    "floor-2F.js",
+    1077
+   ],
+   [
+    "f2-3594006c20fc.webp",
+    947
+   ],
+   [
+    "f2345-finishes-87f027d17cb0.webp",
+    742
+   ],
+   [
+    "asset-9f7f3b32cae0cd.webp",
+    676
+   ]
+  ],
+  "top": [
+   [
+    "getProgramInfoLog :0",
+    1.75
+   ],
+   [
+    "(program) :0",
+    0.76
+   ],
+   [
+    "(idle) :0",
+    0.6
+   ],
+   [
+    "texSubImage2D :0",
+    0.56
+   ],
+   [
+    "(garbage collector) :0",
+    0.22
+   ],
+   [
+    "row floor-1F.js:3975",
+    0.13
+   ],
+   [
+    " :0",
+    0.12
+   ],
+   [
+    "inside people6.js:5059",
+    0.1
+   ],
+   [
+    "drawImage :0",
+    0.08
+   ],
+   [
+    "mountStock floor-2F.js:128",
+    0.07
+   ],
+   [
+    "reduce floor-2F.js:266",
+    0.07
+   ],
+   [
+    "execute index.html:2969",
+    0.07
+   ],
+   [
+    "fillText :0",
+    0.05
+   ],
+   [
+    "getImageData :0",
+    0.05
+   ],
+   [
+    " mannequin26.js:915",
+    0.04
+   ],
+   [
+    " floor-2F.js:115",
+    0.04
+   ],
+   [
+    "Blob :0",
+    0.04
+   ],
+   [
+    "assemble mannequin26.js:993",
+    0.04
+   ],
+   [
+    "init commons.js:17236",
+    0.03
+   ],
+   [
+    "find :7662",
+    0.03
+   ],
+   [
+    "thin shops26.js:120",
+    0.03
+   ],
+   [
+    "pattern mannequin26.js:47",
+    0.03
+   ],
+   [
+    "getShaderInfoLog :0",
+    0.03
+   ],
+   [
+    "filter commons.js:16460",
+    0.03
+   ],
+   [
+    "trim floor-1F.js:3973",
+    0.03
+   ]
+  ]
+ },
+ "3F": {
+  "total": 5.899799999999988,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "3F 자료 1/23 · floor-3F",
+    0
+   ],
+   [
+    "3F 자료 2/23 · theatres",
+    0.04
+   ],
+   [
+    "3F 자료 3/23 · floor-1F",
+    0.06
+   ],
+   [
+    "3F 자료 4/23 · retail-kit",
+    0.09
+   ],
+   [
+    "3F 자료 5/23 · retail-fashion",
+    0.12
+   ],
+   [
+    "3F 자료 6/23 · wide28",
+    0.13
+   ],
+   [
+    "3F 자료 7/23 · facility_up",
+    0.15
+   ],
+   [
+    "3F 자료 8/23 · facility26",
+    0.17
+   ],
+   [
+    "3F 자료 9/23 · people-3F",
+    0.19
+   ],
+   [
+    "3F 자료 10/23 · people-family",
+    0.22
+   ],
+   [
+    "3F 자료 11/23 · people-herd",
+    0.22
+   ],
+   [
+    "3F 자료 12/23 · people-touch-3F",
+    0.24
+   ],
+   [
+    "3F 자료 13/23 · cinema6",
+    0.25
+   ],
+   [
+    "3F 자료 14/23 · wardrobe34",
+    0.27
+   ],
+   [
+    "3F 자료 15/23 · wardrobe34-catalog",
+    0.28
+   ],
+   [
+    "3F 자료 16/23 · wardrobe34-plan",
+    0.3
+   ],
+   [
+    "3F 자료 17/23 · wardrobe34-view",
+    0.32
+   ],
+   [
+    "3F 자료 18/23 · wardrobe34-W",
+    0.33
+   ],
+   [
+    "3F 자료 19/23 · wardrobe34-M",
+    0.35
+   ],
+   [
+    "3F 자료 20/23 · wardrobe34-K",
+    0.37
+   ],
+   [
+    "3F 자료 21/23 · wardrobe34-collections",
+    0.38
+   ],
+   [
+    "3F 자료 22/23 · crowdperf34",
+    0.4
+   ],
+   [
+    "3F 자료 23/23 · restroom33",
+    0.42
+   ],
+   [
+    "진열과 그림 준비",
+    1.14
+   ],
+   [
+    "층 모형 조립",
+    1.17
+   ]
+  ],
+  "preview": null,
+  "files": 54,
+  "kb": 20082,
+  "big": [
+   [
+    "f3-displays-b89cafbbd36e.bin",
+    3271
+   ],
+   [
+    "f3-elevations-309754ba2005.webp",
+    2017
+   ],
+   [
+    "floor-1F.js",
+    1294
+   ],
+   [
+    "f3-details-bbee682888aa.webp",
+    1270
+   ],
+   [
+    "floor-3F.js",
+    988
+   ],
+   [
+    "f3-aeff9148345d.webp",
+    935
+   ],
+   [
+    "f2345-finishes-87f027d17cb0.webp",
+    742
+   ],
+   [
+    "wide28.js",
+    712
+   ]
+  ],
+  "top": [
+   [
+    "getProgramInfoLog :0",
+    1.34
+   ],
+   [
+    "(program) :0",
+    0.76
+   ],
+   [
+    "texSubImage2D :0",
+    0.57
+   ],
+   [
+    "(idle) :0",
+    0.55
+   ],
+   [
+    "(garbage collector) :0",
+    0.22
+   ],
+   [
+    "row floor-1F.js:3975",
+    0.12
+   ],
+   [
+    " :0",
+    0.11
+   ],
+   [
+    "inside people6.js:5059",
+    0.1
+   ],
+   [
+    "drawImage :0",
+    0.08
+   ],
+   [
+    "mountStock floor-3F.js:117",
+    0.07
+   ],
+   [
+    "execute index.html:2969",
+    0.07
+   ],
+   [
+    "reduce floor-3F.js:257",
+    0.06
+   ],
+   [
+    "assemble mannequin26.js:993",
+    0.05
+   ],
+   [
+    "fillText :0",
+    0.05
+   ],
+   [
+    "pattern mannequin26.js:47",
+    0.05
+   ],
+   [
+    " mannequin26.js:915",
+    0.04
+   ],
+   [
+    " mannequin26.js:1006",
+    0.04
+   ],
+   [
+    "find :7662",
+    0.04
+   ],
+   [
+    " floor-3F.js:106",
+    0.04
+   ],
+   [
+    "getImageData :0",
+    0.04
+   ],
+   [
+    "trim wide28.js:97",
+    0.03
+   ],
+   [
+    "getShaderInfoLog :0",
+    0.03
+   ],
+   [
+    "init commons.js:17236",
+    0.03
+   ],
+   [
+    "bufferData :0",
+    0.03
+   ],
+   [
+    "Blob :0",
+    0.03
+   ]
+  ]
+ },
+ "4F": {
+  "total": 5.6453000000000175,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "4F 자료 1/22 · floor-4F",
+    0
+   ],
+   [
+    "4F 자료 2/22 · retail-kit",
+    0.06
+   ],
+   [
+    "4F 자료 3/22 · retail-fashion",
+    0.09
+   ],
+   [
+    "4F 자료 4/22 · wide28",
+    0.1
+   ],
+   [
+    "4F 자료 5/22 · facility_up",
+    0.13
+   ],
+   [
+    "4F 자료 6/22 · facility26",
+    0.14
+   ],
+   [
+    "4F 자료 7/22 · people-4F",
+    0.16
+   ],
+   [
+    "4F 자료 8/22 · people-family",
+    0.18
+   ],
+   [
+    "4F 자료 9/22 · people-herd",
+    0.2
+   ],
+   [
+    "4F 자료 10/22 · people-touch-4F",
+    0.21
+   ],
+   [
+    "4F 자료 11/22 · cinema6",
+    0.24
+   ],
+   [
+    "4F 자료 12/22 · garden6",
+    0.25
+   ],
+   [
+    "4F 자료 13/22 · wardrobe34",
+    0.26
+   ],
+   [
+    "4F 자료 14/22 · wardrobe34-catalog",
+    0.28
+   ],
+   [
+    "4F 자료 15/22 · wardrobe34-plan",
+    0.29
+   ],
+   [
+    "4F 자료 16/22 · wardrobe34-view",
+    0.31
+   ],
+   [
+    "4F 자료 17/22 · wardrobe34-W",
+    0.33
+   ],
+   [
+    "4F 자료 18/22 · wardrobe34-M",
+    0.34
+   ],
+   [
+    "4F 자료 19/22 · wardrobe34-K",
+    0.36
+   ],
+   [
+    "4F 자료 20/22 · wardrobe34-collections",
+    0.4
+   ],
+   [
+    "4F 자료 21/22 · crowdperf34",
+    0.4
+   ],
+   [
+    "4F 자료 22/22 · restroom33",
+    0.41
+   ],
+   [
+    "진열과 그림 준비",
+    1.09
+   ],
+   [
+    "층 모형 조립",
+    1.12
+   ]
+  ],
+  "preview": null,
+  "files": 55,
+  "kb": 8761,
+  "big": [
+   [
+    "floor-4F.js",
+    1592
+   ],
+   [
+    "f2345-finishes-87f027d17cb0.webp",
+    742
+   ],
+   [
+    "wide28.js",
+    712
+   ],
+   [
+    "retail-fashion.js",
+    619
+   ],
+   [
+    "people-herd.js",
+    491
+   ],
+   [
+    "r19-VM-0.js",
+    441
+   ],
+   [
+    "wardrobe34-W.js",
+    383
+   ],
+   [
+    "moments17-4F-b.js",
+    380
+   ]
+  ],
+  "top": [
+   [
+    "getProgramInfoLog :0",
+    1.84
+   ],
+   [
+    "(program) :0",
+    0.68
+   ],
+   [
+    "(idle) :0",
+    0.35
+   ],
+   [
+    "(garbage collector) :0",
+    0.25
+   ],
+   [
+    "texSubImage2D :0",
+    0.19
+   ],
+   [
+    " :0",
+    0.1
+   ],
+   [
+    "inside people6.js:5059",
+    0.08
+   ],
+   [
+    "pack floor-4F.js:2498",
+    0.08
+   ],
+   [
+    "execute index.html:2969",
+    0.07
+   ],
+   [
+    "slim floor-4F.js:2471",
+    0.06
+   ],
+   [
+    "find :7662",
+    0.06
+   ],
+   [
+    "lighter floor-4F.js:2442",
+    0.05
+   ],
+   [
+    "assemble mannequin26.js:993",
+    0.05
+   ],
+   [
+    " mannequin26.js:915",
+    0.04
+   ],
+   [
+    "pattern mannequin26.js:47",
+    0.04
+   ],
+   [
+    " mannequin26.js:1006",
+    0.04
+   ],
+   [
+    "g.wallJoin26 commons.js:16977",
+    0.04
+   ],
+   [
+    "put floor-4F.js:2500",
+    0.04
+   ],
+   [
+    "addFace floor-4F.js:252",
+    0.04
+   ],
+   [
+    "thin shops26.js:120",
+    0.04
+   ],
+   [
+    "blade20 retail-fashion.js:2611",
+    0.04
+   ],
+   [
+    "init commons.js:17236",
+    0.04
+   ],
+   [
+    "populate floor-4F.js:3358",
+    0.03
+   ],
+   [
+    "trim wide28.js:97",
+    0.03
+   ],
+   [
+    "unpack people6.js:4909",
+    0.03
+   ]
+  ]
+ }
+}
