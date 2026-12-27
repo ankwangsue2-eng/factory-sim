@@ -5,7 +5,7 @@
 import sys,os,io,json,re,time
 import numpy as np,cv2
 from playwright.sync_api import sync_playwright
-out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');PORT=os.environ.get('PORT','8977');K=5;STEP=.3*np.pi/180
+out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');PORT=os.environ.get('PORT','8977');K=5;DEG=float(os.environ.get('DEG','.3'));STEP=DEG*np.pi/180;TINY=DEG<.05 # DEG=.003 처럼 아주 조금(백분의 일 점) 돌리면 가장자리는 그대로고 깊이 싸움만 뒤바뀜 = 진짜 번쩍임만 셈
 SHOT="""async q=>{paused=true;finishInertia();armed=false;view=-2;setPose(q);
  if(typeof lower!=='undefined'&&lower){for(let i=0;i<2;i++){B5.pose(q);B5.render(b5Time)}}else{dirty=true;draw(0)}
  const c=R.domElement;return await new Promise(r=>c.toBlob(async b=>{const f=new FileReader();f.onload=()=>r(f.result.split(',')[1]);f.readAsDataURL(b)},'image/jpeg',.93))}"""
@@ -25,7 +25,7 @@ def sweep(p,q):
     a=list(q);a[3]+=k*STEP;F.append(cv2.imdecode(np.frombuffer(base64.b64decode(p.evaluate(SHOT,a)),np.uint8),1))
   n=np.zeros(F[0].shape[:2],np.uint8)
   for a,b in zip(F,F[1:]):
-    hi=cv2.dilate(a,el);lo=cv2.erode(a,el);d=np.maximum(cv2.subtract(b,hi),cv2.subtract(lo,b)).max(2)
+    hi,lo=(a,a) if TINY else (cv2.dilate(a,el),cv2.erode(a,el));d=np.maximum(cv2.subtract(b,hi),cv2.subtract(lo,b)).max(2)
     n+=(d>22).astype(np.uint8)
   m=((n>=2)*255).astype(np.uint8);m=cv2.morphologyEx(m,cv2.MORPH_CLOSE,np.ones((15,15),np.uint8));c,_,S,_=cv2.connectedComponentsWithStats(m)
   B=[]
