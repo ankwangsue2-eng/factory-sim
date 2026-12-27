@@ -774,6 +774,13 @@ const SURF="UklGRnhtAQBXRUJQVlA4IGxtAQAwPwWdASoABAAEPi0UiUOhoSKiIpCpWFAFiWdtxKvZ
 // All logical identifiers refer to the source plan. Amalgamation only affects submissions.
 // 손님이 직원 자리로 그냥 들어가던 틈을 계산대와 같은 높이의 막음벽으로 막는다(광수 12/23).
 // [방, 가운데 x, y, 보는 쪽 x, y, 폭, 깊이, 색]. 드나드는 곳은 이미 있는 직원 막이 문 하나만 남는다.
+// 지하 1층 통로. [번호, 도면 x, y, 정면 x, y, 폭, 깊이]를 렌더링과 사람 자리에 같이 쓴다.
+const way41b=new URLSearchParams(globalThis.location?.search||'').get('way41b')==='0'?[]:[
+ [397,70.02,39.45,0,-1,.95,3.7],         // 대여실 유모차 줄
+ [3370,72.84,45.795,0,-1,.9,.2],        // 수유 칸 옆 소화전함은 통로 끝 벽을 따라 회전
+ [3375,27.955,-.849,1,0,.9,.2],         // S서 부속실
+ [3382,69.295,42.237,-1,0,.9,.2]        // 동쪽 에스컬레이터 옆
+]
 function closeFronts26(D){
  if(D.fronts26)return;D.fronts26=[]
  const gate=D.objs.find(v=>v.id===2852) // 직원 식당 문: 통로 유효 폭 0.97 m
@@ -826,6 +833,7 @@ function closeFronts26(D){
  // 광수 12/25: 손 씻는 대 둘을 끝 막음벽에 나란히, 빵 진열대 둘은 손님 복도를 보게,
  // 화장실 미화 용품은 세면대 옆 빛나는 진열장 대신 안쪽 구석의 문 달린 수납장에.
  for(const [id,x,y,a,b,w,d,more] of [
+  ...way41b,
   [2859,39.56,-1.55,0,-1,.62,.42,{label:'손 씻는 대 0.6×0.4'}],[2860,40.44,-1.55,0,-1,.62,.42,{label:'손 씻는 대 0.6×0.4'}],
   [2703,18.52,-3.125,-1,0,.63,.62],[2702,18.52,-3.835,-1,0,.75,.62]/* 냉장고 문이 벽에 걸리던 것: 개수대와 자리 바꿈 */,
   [2778,35.95,-5,0,1,1.94,.9,{label:'과자 진열장 1.9×0.9'}]/* 등진 과자 진열장을 입구 쪽으로 */,
@@ -7414,5 +7422,17 @@ function kitchen26(T,parent,entries,F){
  }
  globalThis.ANSMarket21=async (T,S,art)=>fitOut(T,deck,S,null,null,art)
  globalThis.ANSMarket21.combine=fixedEscalator
+ // 보행 자료에는 집기 번호가 없으므로 첫 조립 전 위치를 보관한다. 재입장해도 더 밀지 않는다.
+ const before41b=way41b.map(([id])=>deck.objs.find(o=>o.id===id).basis.slice(0,2))
+ globalThis.ANSMarket21.way41b=plan=>{
+  if(!plan)return
+  way41b.forEach(([id,x,y,nx,ny,w,d],i)=>{
+   const [a,b]=before41b[i],X=+(260+x).toFixed(3),Z=+(18-y).toFixed(3),angle=+Math.atan2(nx,-ny).toFixed(4)
+   const o=plan.D.items.find(t=>t[0]==='solid'&&Math.abs(t[1]-260-a)<.001&&Math.abs(t[2]-18+b)<.001&&t[3]===w&&t[4]===d)
+   if(o){o[1]=X;o[2]=Z;o[5]=angle}
+   const gear=plan.F.gear?.find(t=>t.id===id)
+   if(gear)Object.assign(gear,{x:X,z:Z,a:angle})
+  })
+ }
 
 })();
