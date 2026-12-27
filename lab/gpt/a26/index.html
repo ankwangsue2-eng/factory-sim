@@ -1747,16 +1747,19 @@ let cam=ortho
    깊이 한 칸 = (640~790 m)/2^24 = 0.04~0.05 mm, 셈 오차 0.05 mm(가장 나쁠 때 0.09, 4만 번 셈) */
 const RULE26=(()=>{
  const UNIT=.0425,STEP=18,DARK=.2,MIX=.7,ONE=1.6,K=[.051,.635,.3],KA=.553 // UNIT·DARK·MIX·ONE 은 mm
+ // 칠 예외[칠(선형 16진), mm 뒤로]: 번호 셈이 우연히 비슷하게 나와 각도 따라 튀거나 1 mm 띄운 앞뒤가 뒤집히던 칠만 조금 옮김(전 층 짝 6만 7천으로 고름: 번쩍 76→41, 뒤집힘 8→3 m²)
+ const MOVE=[[0x9f8b6c,.15],[0x110b06,-.18],[0x443322,.15],[0xd8cab3,-.3],[0x3672c8,-.06],[0x4c3327,-.27],[0x43250e,.15],[0xe7dcc6,-.18],[0xecdac1,.12],[0x7c7668,.03],[0x766d5d,-.12],[0x8a8070,.03],[0xc2b398,.27],[0x150e0a,-.12],[0xc6b79c,.3],[0x5e4e3a,.15],[0x9da7ad,.06],[0x9e8969,.06],[0x68503e,-.24],[0x92836a,-.06],[0x8a8170,-.12],[0x7e8b6a,-.12],[0x32180b,-.12],[0x908775,-.09],[0xb2a489,.12],[0x11100d,.09],[0x03060f,.12],[0xdec194,-.06]],move=new Map(MOVE)
  const ORDER=[
-  [.6,/^$/],[-.6,/^Wide · EV$/],[-.4,/lift banks$|^EV · car/],[-.6,/^wood$/],[.5,/^rim$/],[-.1,/^inn$/],[-.3,/^(out|cw|cw17|lamp)$/],[-.45,/^lin$/],[.35,/fitted rooms$/],[-.8,/바깥벽 채움$|^B1 box$|^yard\.structure$/],[.2,/^Wide · liners$/],
-  [0,/^R11 solid$/],[.4,/^box$|· workshop$/],[-.6,/^v2\.1 · shell$/],[-.4,/^vc$/],[-.5,/^Wide · Secondary/],[-.8,/테라스 카페/],[.2,/노을 언덕/],[-.1,/^Wide · Sky$/],[.2,/^Wide · Deck$/],[-.3,/^Wide · (Sky|Deck)/],[.1,/^S-HALL1 · 틀/],[-.6,/^S-(LOBBY|HALL)\d/],
+  [.6,/^$/],[-.6,/^Wide · EV$/],[-.4,/lift banks$|^EV · car/],[-.6,/^wood$/],[.55,/^rim$/],[-.1,/^inn$/],[-.3,/^(out|cw|cw17|lamp)$/],[-.45,/^lin$/],[.35,/fitted rooms$/],[.2,/바깥벽 채움$/],[-.8,/^B1 box$|^yard\.structure$/],[.2,/^Wide · liners$/],
+  [0,/^R11 solid$/],[.4,/^box$|· workshop$/],[-.6,/^v2\.1 · shell$/],[-.45,/^vc$/],[-.5,/^Wide · Secondary/],[-.8,/테라스 카페/],[.2,/노을 언덕/],[-.1,/^Wide · Sky$/],[.2,/^Wide · Deck$/],[-.3,/^Wide · (Sky|Deck)/],[.1,/^S-HALL1 · 틀/],[-.6,/^S-(LOBBY|HALL)\d/],
   [-.1,/cabinetry/],[.2,/· finish$/],[-.4,/^쇼윈도 · 진열품/],[.4,/Mannequin26$|^시설 장비 |· hinges$|individual merchandise|^ESC-20 · 고정판|^B13 /],[-.5,/^유도등 26|^AN’S · 디테일.* solid$|책 표지$|^R11 tex/],[-.4,/^AN’S · 디테일.* type$/],
   [-.8,/^실내 바닥/],[.1,/상업층 바닥/],[-.5,/^steel$/]]
  const rank=n=>{const f=/^실내 (\d+)F · (멀리|가까이)$/.exec(n);if(f)return .12-.12*(f[1]%3);for(const [k,t]of ORDER)if(t.test(n))return k;return 0}
  const lum=(r,g,b)=>Math.sqrt(Math.min(1,Math.max(0,.3*r+.59*g+.11*b)))
- const paint=(r,g,b,a=0)=>DARK*(1-lum(r,g,b))+MIX*((Math.floor(r*255+.5)*K[0]+Math.floor(g*255+.5)*K[1]+Math.floor(b*255+.5)*K[2]+Math.max(0,a)*KA)%1) // mm, 뒤로
+ const paint=(r,g,b,a=0)=>DARK*(1-lum(r,g,b))+MIX*((Math.floor(r*255+.5)*K[0]+Math.floor(g*255+.5)*K[1]+Math.floor(b*255+.5)*K[2]+Math.max(0,a)*KA)%1)+(move.get(Math.floor(r*255+.5)*65536+Math.floor(g*255+.5)*256+Math.floor(b*255+.5))||0) // mm, 뒤로
  const one=(r,g,b)=>ONE*(1-lum(r,g,b))
- const glsl=a=>'float back26='+(DARK/1e3).toFixed(6)+'*(1.-sqrt(clamp(dot(c26,vec3(.3,.59,.11)),0.,1.)))+'+(MIX/1e3).toFixed(6)+'*fract(dot(floor(c26*255.+.5),vec3('+K.map(v=>v.toFixed(3))+'))+max(0.,'+a+')*'+KA.toFixed(3)+');'
+ const V4=(k,f)=>'vec4('+[0,1,2,3].map(i=>f(MOVE[k*4+i])).join()+')',shift=Array.from({length:MOVE.length/4},(_,k)=>'+dot(vec4(equal(vec4(n26),'+V4(k,m=>m[0]+'.')+')),'+V4(k,m=>(m[1]/1e3).toFixed(6))+')').join('')
+ const glsl=a=>'vec3 q26=floor(c26*255.+.5);float n26=dot(q26,vec3(65536.,256.,1.)),back26='+(DARK/1e3).toFixed(6)+'*(1.-sqrt(clamp(dot(c26,vec3(.3,.59,.11)),0.,1.)))+'+(MIX/1e3).toFixed(6)+'*fract(dot(q26,vec3('+K.map(v=>v.toFixed(3))+'))+max(0.,'+a+')*'+KA.toFixed(3)+')'+shift+';'
  return {rank,paint,one,glsl,UNIT,STEP}
 })()/*끝 RULE26*/
 /* 매장 가구 상자(2~13층 batchBoxes)끼리, 또 벽(R11 solid)과 같은 높이로 맞닿은 면을 1.6 mm씩 떼어 놓음 — 차례 값만으로는 못 가르는 같은 묶음 안 겹침(광수 12/27 "번쩍이는 것 전부").
@@ -4629,6 +4632,7 @@ const Fine45=window.Fine45={on:new URLSearchParams(location.search).get('fine45'
 // 움직이지 않는 큰 물건(테라스 카페·작은 모형 차·쇼윈도·바깥벽 장식·가로 시설·유리 안 실내)에도 같은 규칙: 화면에 비친 오차가 반 점보다 작은 조각만 안 그림.
 // 꼭짓점은 그대로 두고 세모 차례만 크기별로 한 벌씩(만들기 전에는 온 모양). meshoptimizer 로 겉모양이 e 넘게 안 움직이는 만큼만 줄임(packs/mesh45-worker.js, 따로 도는 일꾼이라 화면이 안 멈춤).
 // 그리기 직전에 갈아 끼우고 바로 되돌림 — 다가가면 온 모양. 끄기 &fine45=0, 재기 Mesh45.stats
+window.ANS_RENDERER45=()=>R // 옷장(crowdperf34.js)이 바깥 사람을 그릴 때 화면 배율을 봄
 const Mesh45=window.Mesh45=(()=>{
  const NAME=/테라스 카페 4–7F|^B13 · (three Revuelto|miniature|5 exhibition)|옷장 35 · street|^(vc|rim|box|out|inn|lin|R11 solid)$|road\/street furniture|^yard\.structure$|^실내 .+ · 가까이$|진열품 W26|^쉼터 · |^4F · 노을 언덕$|^AN’S · 디테일 1224/
  const E=[.007,.01,.0142,.02,.0283,.04,.0566,.08,.113,.16],book=new WeakMap(),jobs=new Map(),stats={builds:0,ms:0,before:0,after:0,list:{}};let timer=0
