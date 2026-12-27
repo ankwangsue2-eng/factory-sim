@@ -2060,7 +2060,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
    }
    for(const {mesh} of signSets){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.dispose()}
    fitted.clear();
-   for(const m of root.children){m.geometry.dispose();m.material.dispose();if(m.isInstancedMesh)m.dispose()}
+   for(const m of root.children){m.geometry?.dispose();[].concat(m.material||[]).forEach(q=>q.dispose());if(m.isInstancedMesh)m.dispose()}
    for(const g of U.cleanup)g.dispose();swatch.dispose();tex.dispose();root.removeFromParent();return release.apply(this,arguments)
   };
   let native,metal;

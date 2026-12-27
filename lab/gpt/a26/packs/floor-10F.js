@@ -4014,7 +4014,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
   };
   const kit=C.fashion19,old=kit.update,release=kit.dispose;
   kit.dispose=function(){for(const {mesh} of signSets){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.dispose()}signSets.length=0;
-   for(const m of root.children){m.geometry.dispose();m.material.dispose();if(m.isInstancedMesh)m.dispose()}
+   for(const m of root.children){m.geometry?.dispose();[].concat(m.material||[]).forEach(q=>q.dispose());if(m.isInstancedMesh)m.dispose()}
    shop10.dispose();folio10.dispose();tex.dispose();root.removeFromParent();return release.apply(this,arguments)
   };
   // Frame data are rebuilt when the native retailer switches to a different detail level.

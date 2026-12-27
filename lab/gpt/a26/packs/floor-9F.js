@@ -3662,7 +3662,7 @@ function bay9(entry,q,room,level,uvs,audit) {
    }
    for(const {mesh} of signSets){mesh.removeFromParent();mesh.geometry.dispose();mesh.material.dispose();mesh.dispose()}
    fitted.clear();U.store9=null;sales9=null;
-   for(const m of root.children){m.geometry.dispose();m.material.dispose();if(m.isInstancedMesh)m.dispose()}
+   for(const m of root.children){m.geometry?.dispose();[].concat(m.material||[]).forEach(q=>q.dispose());if(m.isInstancedMesh)m.dispose()}
    for(const g of U.cleanup)g.dispose();viewSheet.dispose();swatch.dispose();tex.dispose();root.removeFromParent();return release.apply(this,arguments)
   };
   let native,metal;
