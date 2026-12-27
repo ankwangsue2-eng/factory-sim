@@ -1,1 +1,1 @@
-mkdir -p out; (for F in 7F 5F 1F 12F 14F 9F; do node tools/people_floor.cjs $F --minutes 4 --seeds 1 | grep -aE "시작값|^합격|^불합격"; done > out/걷기.txt 2>&1) & python3 tools/body_check.py out 5F,7F,16F .3 30; wait; cut -c1-300 out/걷기.txt
+SHOT=0 BOX=22,37,58,59 python3 tools/court_dump.py out 4F 5F 6F; python3 tools/cells_look.py out 299:-31:16,304:-31:16,313:-31:14,300:-26:14,308:-32:18 4F 5F 6F
