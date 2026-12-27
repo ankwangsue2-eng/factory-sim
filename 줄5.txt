@@ -1,0 +1,9 @@
+전 판으로 되돌린 파일 M lab/gpt/a26/index.html
+/home/runner/work/factory-sim/factory-sim/tools/same_view.py:31: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  only=ImageChops.subtract(d,noise);k=sum(1 for v in only.getdata() if v)
+/home/runner/work/factory-sim/factory-sim/tools/same_view.py:29: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  cnt=lambda x,y:sum(1 for v in ImageChops.difference(x,y).convert('L').point(lambda v:255 if v>0 else 0).getdata() if v)
+12F 합격 {'전끼리 다른 점': 0, '전·후 다른 점': 0, '움직이는 것 빼고 다른 점': 0} 후 {'people': 81, 'active': 81, 'tri': 100003, 'calls': 366, 'geo': 293, 'tex': 121, 'prog': 211, 'err': [], 'ok': True, 'pageerr': []}
+16F 불합격 {'전끼리 다른 점': 0, '전·후 다른 점': 48, '움직이는 것 빼고 다른 점': 48} 후 {'people': 120, 'active': 120, 'tri': 300472, 'calls': 487, 'geo': 344, 'tex': 127, 'prog': 220, 'err': [], 'ok': True, 'pageerr': []}
+9F 불합격 {'전끼리 다른 점': 17, '전·후 다른 점': 21, '움직이는 것 빼고 다른 점': 4} 후 {'people': 146, 'active': 146, 'tri': 142812, 'calls': 399, 'geo': 315, 'tex': 131, 'prog': 224, 'err': [], 'ok': True, 'pageerr': []}
+불합격

@@ -1,0 +1,152 @@
+{
+ "B3": {
+  "전끼리 다른 점": 188,
+  "전·후 다른 점": 183,
+  "움직이는 것 빼고 다른 점": 0,
+  "전": {
+   "people": null,
+   "active": null,
+   "tri": 6039048,
+   "calls": 193,
+   "geo": 299,
+   "tex": 124,
+   "prog": 191,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "전2": {
+   "people": null,
+   "active": null,
+   "tri": 6038952,
+   "calls": 193,
+   "geo": 299,
+   "tex": 124,
+   "prog": 191,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "후": {
+   "people": null,
+   "active": null,
+   "tri": 6038952,
+   "calls": 193,
+   "geo": 299,
+   "tex": 124,
+   "prog": 191,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "숫자 같음": {
+   "people": true,
+   "tri": false,
+   "calls": true,
+   "geo": true,
+   "tex": true,
+   "err": true,
+   "ok": true
+  }
+ },
+ "B1": {
+  "전끼리 다른 점": 46,
+  "전·후 다른 점": 46,
+  "움직이는 것 빼고 다른 점": 4,
+  "전": {
+   "people": 395,
+   "active": 395,
+   "tri": 1454313,
+   "calls": 1043,
+   "geo": 347,
+   "tex": 135,
+   "prog": 207,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "전2": {
+   "people": 395,
+   "active": 395,
+   "tri": 1454313,
+   "calls": 1043,
+   "geo": 347,
+   "tex": 135,
+   "prog": 207,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "후": {
+   "people": 395,
+   "active": 395,
+   "tri": 1454385,
+   "calls": 1043,
+   "geo": 351,
+   "tex": 139,
+   "prog": 208,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "숫자 같음": {
+   "people": true,
+   "tri": false,
+   "calls": true,
+   "geo": false,
+   "tex": false,
+   "err": true,
+   "ok": true
+  }
+ },
+ "B2": {
+  "전끼리 다른 점": 388,
+  "전·후 다른 점": 674,
+  "움직이는 것 빼고 다른 점": 316,
+  "전": {
+   "people": 43,
+   "active": 43,
+   "tri": 884196,
+   "calls": 88,
+   "geo": 307,
+   "tex": 127,
+   "prog": 195,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "전2": {
+   "people": 43,
+   "active": 43,
+   "tri": 884196,
+   "calls": 88,
+   "geo": 307,
+   "tex": 127,
+   "prog": 195,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "후": {
+   "people": 43,
+   "active": 43,
+   "tri": 884196,
+   "calls": 88,
+   "geo": 307,
+   "tex": 127,
+   "prog": 195,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "숫자 같음": {
+   "people": true,
+   "tri": true,
+   "calls": true,
+   "geo": true,
+   "tex": true,
+   "err": true,
+   "ok": true
+  }
+ }
+}
