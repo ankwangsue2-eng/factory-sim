@@ -1,4 +1,4 @@
-python3 tools/people_on.py B1 1F 2F 3F
-python3 tools/people_on.py 4F 5F 6F 7F
-python3 tools/people_on.py 8F 9F 10F 11F 12F
-python3 tools/people_on.py 13F 14F 15F 16F 17F B2 B3
+python3 tools/people_on.py 1F 5F
+python3 tools/people_on.py B1 7F
+python3 tools/people_on.py 14F 17F 10F
+python3 tools/prog_err.py OUT 17F 6F
