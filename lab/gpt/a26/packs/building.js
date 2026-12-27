@@ -1824,6 +1824,15 @@ for(const material of [MAT.lin]){
     ].join('\n'));
   };
 }
+// 그늘진 바깥벽(북·동쪽)이 파란 하늘빛만 받아 짙은 회색 = 다른 건물처럼 보이던 것(광수 12/27): 땅·앞 건물에서 튀어 온 따뜻한 빛을 그늘 쪽에만 더함.
+// 햇빛을 받는 쪽(해와 이루는 각이 작은 면)은 0, 밤(uDusk=1)도 0 이라 그대로.
+MAT.out.onBeforeCompile=sh=>{
+  sh.uniforms.uDusk=dark;sh.uniforms.uShade26=globalThis.SHADE26||(globalThis.SHADE26={value:1});
+  sh.fragmentShader='uniform float uDusk,uShade26;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+    #if NUM_DIR_LIGHTS>0
+     reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.34,.285,.215)*(1.-uDusk)*uShade26*(1.-smoothstep(0.,.3,dot(normal,directionalLights[0].direction)));
+    #endif`)
+};
 MAT.rim.onBeforeCompile=sh=>{
   sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>',
     '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=.74;')
