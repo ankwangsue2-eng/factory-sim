@@ -8,7 +8,7 @@ from playwright.sync_api import sync_playwright
 from PIL import Image
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');D=float(os.environ.get('DPR','2'));at=os.environ.get('AT','780');run=float(os.environ.get('RUN','6'));N=int(os.environ.get('N','2'));res={}
 LV={'B1':0,**{f'{i+1}F':h for i,h in enumerate([0,6,12,17,21.5,26,30.5,34.7,38.9,43.1,47.3,51.5,55.7,59.9,64.1,68.3,72.5])}}
-V=[('전체',0,None),('넓게',.5,70),('보통',.6,34),('가까이',2.2,14),('옆',.5,30,250,-20),('앞',.5,30,300,42),('문앞',.5,13,300,58),('곁가까이',.5,13,250,-20)]   # 옆 = 에스컬레이터·승강기 쪽 매장, 앞 = 정문 쪽 매장
+V=[('전체',0,None),('넓게',.5,70),('보통',.6,34),('가까이',2.2,14),('옆',.5,30,266,-20),('앞',.5,30,300,18),('문앞',.5,13,300,30),('곁가까이',.5,13,266,-10)]   # 옆 = 에스컬레이터·승강기 쪽 매장, 앞 = 정문 쪽 매장
 if os.environ.get('V'):V=[v for v in V if v[0] in os.environ['V']]
 FRAME='''async n=>{let s=0;for(let i=0;i<n;i++){dirty=false;if(activeKey==='B1')B5.pose(readPose(),true);const t=performance.now();drawB5(0);s+=performance.now()-t;await new Promise(q=>setTimeout(q,0))}return s/n}'''
 # 실제로 움직이는 동안 한 장에 드는 때(그리기가 끝날 때까지 기다림 = 점 하나 읽기). 켬/끔을 번갈아 재서 컴퓨터가 느려지는 것이 한쪽에 몰리지 않게
@@ -19,14 +19,14 @@ LIVE='''async n=>{const gl=R.getContext(),px=new Uint8Array(4),r={켬:[],끔:[]}
 ST='()=>({...Still46.stats,why:{...Still46.stats.why},tri:(state.b5?.base?.triangles||0),calls:(state.b5?.base?.calls||0)})'
 # 움직이는 동안 이어 찍기: 저장 그림으로 그린 장마다 바로 그 자리에서 다 그린 장(peek)과 견줌. 문은 억지로 열고 닫음. 끝에 굳은 물건을 하나씩 숨겨 다음 장에 바로 사라지는지도 봄
 def film(p,f,pic,trio):
-  for name,q in [('옆',[250,LV[f]+1,-20,.5,.95,30]),('문앞',[300,LV[f]+1,58,.5,.95,30])]:
+  for name,q in [('옆',[266,LV[f]+1,-20,.5,.95,30]),('문앞',[300,LV[f]+1,24,.5,.95,24])]:
     p.evaluate('q=>{finishInertia();armed=false;view=-2;setPose(q);dirty=true;loadingFloor=true}',q)
     for _ in range(12):p.evaluate('async()=>{drawB5(.05);await new Promise(r=>setTimeout(r,60))}')
     bad=big=held=moved=0;prev=None;worst=None;doors=0
     for i in range(24):
       if i%8==2:doors=p.evaluate('()=>{const L=[...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])].filter(d=>d.setOpen);for(const d of L)try{d.setOpen(.7)}catch(e){};return L.length}')
       if i%8==6:p.evaluate('()=>{for(const d of [...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])])if(d.setOpen)try{d.setOpen(0)}catch(e){}}')
-      z=p.evaluate('()=>{TICK(120);const h=Still46.stats.held;drawB5(.1);const u=Still46.stats.held>h,A=GRAB();Still46.peek=true;drawB5(0);const B=GRAB();Still46.peek=false;return [u,A,B]}');last,A,B=z[0],pic(z[1]),pic(z[2])
+      z=p.evaluate('()=>{TICK(120);const h=Still46.stats.held;drawB5(.1);const u=Still46.stats.held>h,A=GRAB();Still46.peek=true;TICK(1);drawB5(1e-4);/* dt 0 이면 바깥 사람·차를 안 그림 */const B=GRAB();Still46.peek=false;return [u,A,B]}');last,A,B=z[0],pic(z[1]),pic(z[2])
       held+=last;d=np.abs(A-B).max(2);bad+=int((d>0).sum());b=int((d>12).sum());big+=b
       if prev is not None:moved+=int((np.abs(A-prev).max(2)>12).sum())
       if worst is None or b>worst[0]:worst=(b,A,B,d)
@@ -59,9 +59,9 @@ with sync_playwright() as w:
     def trio2(name,extra):
       st=p.evaluate(ST)
       # 저장 그림을 실제로 쓴 장을 찍음(안 굳으면 '안 씀'으로 적음). 견줌 그림(끔)은 바깥까지 새로 그린 온 장
-      z=p.evaluate('''async()=>{const st=()=>({...Still46.stats,why:{...Still46.stats.why},tri:(state.b5?.base?.triangles||0),calls:(state.b5?.base?.calls||0)}),one=()=>{dirty=false;const t=performance.now();drawB5(0);return 0};
+      z=p.evaluate('''async()=>{const st=()=>({...Still46.stats,why:{...Still46.stats.why},tri:(state.b5?.base?.triangles||0),calls:(state.b5?.base?.calls||0)}),one=()=>{dirty=false;TICK(1);drawB5(1e-4);return 0};
        TICK(0);let use=0;for(let i=0;i<20&&use<2;i++){TICK(120);const h=Still46.stats.held;one();use=Still46.stats.held>h?use+1:0;await new Promise(r=>setTimeout(r,0))}
-       const A=GRAB(),s1=st();Still46.on=false;B5.resize?.();if(activeKey==='B1')B5.pose(readPose(),true);one();one();const B=GRAB(),s0=st();one();const C=GRAB();Still46.on=true;CLK=null;return {use,A,B,C,s1,s0}}''')
+       /* 그리고 바로 읽음: 쉬었다 읽으면 까맣게 읽힘 */const h1=Still46.stats.held;one();if(Still46.stats.held===h1)use=0;const A=GRAB(),s1=st();Still46.on=false;B5.resize?.();if(activeKey==='B1')B5.pose(readPose(),true);one();one();const B=GRAB(),s0=st();one();const C=GRAB();Still46.on=true;CLK=null;return {use,A,B,C,s1,s0}}''')
       use,A,B,C,st1,so=z['use'],pic(z['A']),pic(z['B']),pic(z['C']),z['s1'],z['s0'];on=off=0
       d=np.abs(A-B).max(2);n=np.abs(B-C).max(2);bad=(d>0)&(n==0);r=dict(씀='씀' if use>=2 and st1.get('last')=='저장' else '안 씀',다른점=int(bad.sum()),크게=int(((d>12)&(n==0)).sum()),끔끼리=int((n>0).sum()),켬=dict(장당ms=round(on,1),세모=st1['tri'],호출=st1['calls']),끔=dict(장당ms=round(off,1),세모=so['tri'],호출=so['calls']),굳음=st1.get('still'),매장=st1.get('live'),구움=st['bakes'],쓴장=st['held'],온장=st['full'],견줌ms=round(st1.get('ms',0),2),까닭=st['why'])
       res[f+' '+name]=r;print('  ',name,extra,json.dumps(r,ensure_ascii=False),er[:3],flush=True)
