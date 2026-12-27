@@ -96,7 +96,7 @@ if(new URLSearchParams(location.search).has('memory36test')&&document.readyState
   for(const [k,v] of pictures)if(!v.deref())pictures.delete(k)
   const low=/^B/.test(key)
   if(key!=='OUT'){
-   programs26.sweep(true)
+   programs26.sweep()/* 12/27 빠름공통: 모두 버리면 옆 층으로 갈 때 셰이더 60여 개를 다시 만듦(11F→12F 17개 → 62개). 보관 규칙(쉬는 것 48개까지·두 번 옮기면 버림)대로만 버림 */
    // createCinema explicitly disables the exterior shadow pass. Its main
    // colour/depth target is still used by the window prepass. Keep that one.
    if(sun.shadow.map){sun.shadow.map.dispose();sun.shadow.map=null}
