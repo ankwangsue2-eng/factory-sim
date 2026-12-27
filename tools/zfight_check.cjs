@@ -15,6 +15,7 @@ const RULE=RAW?null:new Function(HTML.slice(HTML.indexOf('const RULE26='),HTML.i
 let F14=0;const rankOf=n=>RULE?RULE.rank(n)+(F14&&n==='out'?RULE.OUT14||0:0):0
 const push=(d,c,a,e)=>{if(!RULE)return 0;if(/^실내 \d+F · (멀리|가까이|그림)$/.test(d.leaf))return (d.rank??=rankOf(d.leaf))*RULE.STEP*640/2**24/1e0-(/그림$/.test(d.leaf)?0:a*RULE.LAYER/1e3);const r=(c>>16)/255,g=(c>>8&255)/255,b=(c&255)/255
  return (d.rank??=rankOf(d.leaf??d.name.split(' › ').pop()))*RULE.STEP*640/2**24-(d.tie?RULE.paint(r,g,b,/^Mesh/.test(d.mname)?0:a,e):!d.tex?RULE.one(r,g,b):0)/1e3}
+const IN26=/^실내 \d+F · (멀리|가까이)$/
 const PEOPLE=/people|사람|손님|직원 몸|herd|walker|crowd/i
 function load(f){const b=fs.readFileSync(f),n=b.readUInt32LE(0),h=JSON.parse(b.subarray(4,4+n).toString()),F=new Float32Array(b.buffer.slice(b.byteOffset+4+n,b.byteOffset+b.length));return {h,F}}
 function scan(file){F14=/_14F_/.test(file)
@@ -76,6 +77,7 @@ function scan(file){F14=/_14F_/.test(file)
     if(!diff&&A1.tex){ // 그림 자리가 다르면 다른 그림
      const u=e=>[F[e*16+11],F[e*16+12],F[e*16+13],F[e*16+14]],U=u(i),W=u(j);if(hypot(U[0]-W[0],U[1]-W[1])>.06)diff=true}
     if(!diff)continue
+    if(IN26.test(A1.leaf)&&IN26.test(A2.leaf)&&F[k+10]===F[m+10])continue // 유리 안 실내끼리 층수가 같으면 겹친 자리의 칠도 같음(tools/zfight_inside.cjs 가 센 나머지 0.3 m²)
     const c=[0,0,0];c[p]=cx;c[q]=cy;c[a]=max(h1*sign(na),h2*sign(na))*sign(na)
     const col=e=>'#'+F[e*16+9].toString(16).padStart(6,'0')+'/'+F[e*16+10].toFixed(2)
     const id=[A1.name+' '+col(i),A2.name+' '+col(j)].sort().join(' ⇄ ')+'|'+a+(na>0?'+':'-')+'|'+round(c[a]*20)+'|'+floor(cx/1.5)+'|'+floor(cy/1.5)
