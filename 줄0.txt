@@ -1,0 +1,6 @@
+B1 처음 다른 점: 켬 처음 196 켬 멈춘 뒤 202 끔 다시 246 세모 [1309940, 1309940, 1309940, 1314355] 밝기 120 ['[.WebGL-0x1834012c2200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.']
+B1 가까이 다른 점: 켬 처음 2001 켬 멈춘 뒤 1998 끔 다시 2026 세모 [1388345, 1388089, 1388089, 1388089] 밝기 174 ['[.WebGL-0x1834012c2200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.']
+B3 처음 다른 점: 켬 처음 26 켬 멈춘 뒤 30 끔 다시 23 세모 [2484432, 2484432, 2484432, 2484432] 밝기 107 []
+B3 가까이 다른 점: 켬 처음 0 켬 멈춘 뒤 0 끔 다시 0 세모 [76466, 76466, 76466, 76466] 밝기 126 []
+14F 처음 다른 점: 켬 처음 103 켬 멈춘 뒤 110 끔 다시 117 세모 [2, 2, 2, 2] 밝기 148 ['[.WebGL-0x1834020d0800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.']
+14F 가까이 다른 점: 켬 처음 0 켬 멈춘 뒤 0 끔 다시 0 세모 [2, 2, 2, 2] 밝기 163 ['[.WebGL-0x1834020d0800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.']
