@@ -1,2 +1,2 @@
-SHOT=1 python3 tools/load_deep.py out 2F 5F 3F 9F && python3 tools/load_prof.py out/p2.json 2F
-SHOT=1 python3 tools/load_deep.py out 1F 4F 6F 8F && python3 tools/load_prof.py out/p5.json 5F
+SHOT=1 python3 tools/load_deep.py out 1F 2F 5F 7F
+python3 tools/load_prof.py out/p1.json 1F && python3 tools/load_prof.py out/p8.json 8F
