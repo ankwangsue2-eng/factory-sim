@@ -1107,7 +1107,7 @@ function folks(D,cars,rr,floor38){
  const tall=x=>sex.filter(k=>M[k].sex===x&&M[k].h>=156),kids=sex.filter(k=>M[k].h<150),kin=sex.filter(k=>M[k].h>=150&&M[k].h<163)
  function who(car,seat){const r=K.rng32(car*31+7),boy=r()<.58,A=tall('M'),B=tall('F'),m=A[floor(r()*A.length)],f=B[floor(r()*B.length)],k=floor(r()*97);if(seat<2)return (seat===0)===boy?m:f;return seat===2&&kids.length?kids[k%kids.length]:kin.length?kin[(k+seat)%kin.length]:f}
  const CREW=['','valet','parking']
- function make(id,car,seat,crew=0){const r=K.rng32(id*7919),a={id:id%60000,crew,role:'guest',state:'approach',pose:10,blend:1,handover:0,walk:0,chair:-1,exitChair:-1};K.dress(a,'guest','A',r)
+ function make(id,car,seat,crew=0){const r=K.rng32(id*7919),a=K.actor46({id:id%60000,crew,role:'guest',state:'approach',pose:10,blend:1,handover:0,walk:0,chair:-1,exitChair:-1});K.dress(a,'guest','A',r)
   if(sex.length){a.body26=who(car,seat);a.face6=sex.indexOf(a.body26);a.stature=M[a.body26].sex==='M'?.965+.105*r():.895+.095*r()}
   const own=!crew&&trips.body(car,seat);if(own&&M[own.body]){a.body26=own.body;a.face6=Math.max(0,sex.indexOf(own.body));if(own.stature)a.stature=own.stature}
   if(M[CREW[crew]]){a.body26=CREW[crew];a.face6=0;a.stature=.985+.05*r()}

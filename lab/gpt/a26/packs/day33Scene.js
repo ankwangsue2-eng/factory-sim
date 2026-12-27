@@ -155,7 +155,7 @@ G.Day33Scene=async function(A,hooks){
  const frVisible=(x,z,y=h)=>{test.center.set(x,y+.8,z);return fr.intersectsSphere(test)}
  function actor(q,t,px){
   let a=actors.get(q.id)
-  if(!a){a={id:q.id};K.dress(a,q.staff?'server':'guest','B',K.rng32(q.id+1933));Object.assign(a,{stature:1,build:1,role:q.staff?'staff':'guest',side:1,hand6:[0,0,0,0],due:Infinity,waitPose6:0,blend:1});actors.set(q.id,a)}
+  if(!a){a=K.actor46({id:q.id});K.dress(a,q.staff?'server':'guest','B',K.rng32(q.id+1933));Object.assign(a,{stature:1,build:1,role:q.staff?'staff':'guest',side:1,hand6:[0,0,0,0],due:Infinity,waitPose6:0,blend:1});actors.set(q.id,a)}
   if(G.People40&&q.room40)a.board36=q.board36
   let seated=q.act==='eat'||q.act==='film'||q.act==='sit'
   if(a.body6!==q.body){a.wear6=null;a.paint6=null}

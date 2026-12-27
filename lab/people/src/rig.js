@@ -717,7 +717,16 @@ function createRig(){
   const B=batch?.matrices
   if(!B||batch.freeze)return
   const r=audit.repaired
-  for(let j=0;j<n;j++)apply(B,j,list[j])
+  // 한 장에 서너 번 불림: 바로 앞에 본 뒤로 팔 여섯 뼈(9~14)가 그대로면 다시 재지 않음(12/27)
+  if(!(batch.arms46?.length>=n*72))batch.arms46=new Float32Array(72*Math.max(n,batch.cap||n))
+  const S=batch.arms46,W=batch.whose46??=[],now=typeof turn6==='undefined'?0:turn6
+  for(let j=0;j<n;j++){
+   const a=list[j],k=j*288+108,q=j*72
+   if(W[j]===a&&batch.turn46===now&&G.ANS_CALC46!==false){let i=0;while(i<72&&S[q+i]===B[k+i])i++;if(i===72)continue}
+   apply(B,j,a);W[j]=a
+   for(let i=0;i<72;i++)S[q+i]=B[k+i]
+  }
+  batch.turn46=now;W.length=n
   if(audit.repaired!==r&&batch.data)batch.data.needsUpdate=true
  }
 })(globalThis)

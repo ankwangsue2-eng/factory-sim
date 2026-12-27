@@ -20,7 +20,7 @@ window.StreetFoot=(()=>{
    G.PLAY6=prev;G.STAFF6_CFG=config
   }
   return {batch,make(id,skin){
-    const random=rng32(id+179),a={id,skin,role:'guest',pose:0,blend:0,state:'idle',since:0,sit4:0}
+    const random=rng32(id+179),a=K.actor46({id,skin,role:'guest',pose:0,blend:0,state:'idle',since:0,sit4:0})
     dress(a,'guest','A',random);a.speed=1.53
     return a
    },drive(a,c){return globalThis.Cars26?.sit26(K,a,c.key,c)||false},move(a,x,y,z,yaw,dt,t,walking){
