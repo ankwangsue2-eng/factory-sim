@@ -1,1 +1,2 @@
-YAW=2.6 NAME=오르는손님 WHEN='a.id>=80800&&a.id<80900&&Math.abs(a.rx-276.13)<.3&&a.ry>-28.8&&a.ry<-27.6' python3 tools/spot_film.py out 8F 276.13 -27 8 .3 5; YAW=2.6 NAME=내려온손님 WHEN='a.id>=80800&&a.id<80900&&Math.abs(a.rx-277.87)<.3&&a.ry>-26&&a.ry<-24.9' python3 tools/spot_film.py out 8F 277.87 -26.6 8 .3 5; python3 tools/sit_photo.py out 8F 4 60 --at=292.9,-26.8; mv out/앉음_8F.jpg out/앉음_8F_흰의자.jpg; python3 tools/sit_photo.py out 14F 4 150 --at=271.5,-34.5; YAW=1.2 H=3.5 NAME=벤치앞 WHEN='a.sit4>.97&&Math.hypot(a.rx-X,a.ry-Z)<1&&window.O9.some(b=>b!==a&&Math.hypot(b.rx-a.rx,b.ry-a.ry)<1.1&&!(b.sit4>.1))' python3 tools/spot_film.py out 5F 330.19 -35 5 .3 20
+python3 tools/body_check.py out 8F,16F,5F .3 30
+python3 tools/body_check.py out 7F,9F .3 30
