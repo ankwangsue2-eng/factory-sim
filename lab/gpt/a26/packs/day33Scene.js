@@ -300,7 +300,6 @@ G.Day33Scene=async function(A,hooks){
    night?.light(k,m,R,camera,h)
    if(!draw.length)weather35?.build(k,m,draw,batch,camera,R.outputEncoding)
    weather35?.show(k,R,camera)
-   A.lastPeople=list
    A.lastFrame={floor:k,m,draw:draw.length,people:list.length,precision:batch.near(),lights:F?.lights,rope:!!ropes.find(v=>v.visible),shops:F?.open}
   }finally{R.autoClear=clear;R.info.autoReset=reset}
  }

@@ -1,1 +1,2 @@
-python3 tools/b1out_dump.py B1 B2
+python3 tools/b1out_shot.py B1 B3
+python3 tools/b1out_shot.py 1F B2 B5
