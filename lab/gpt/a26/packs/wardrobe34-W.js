@@ -561,10 +561,16 @@ function roster(명부,계절=W.season()){
  }
  return byId
 }
+const patterns40=new Map()
 function choose(id,나이,계절=W.season(),used=new Set(),fixed={}){
  if(!(Number.isInteger(나이)&&나이>=20&&나이<=79&&W.seasons.includes(계절)))throw RangeError('성인 여성 20~79세, 사계절')
- const pool={}
- for(let code of Object.keys(slots))pool[code]=W.find({칸:slots[code],누구:'여',나이,계절}).filter(o=>spec.has(o.id))
+ const key40=계절+나이
+ if(!patterns40.has(key40)){
+  const list={}
+  for(let code of Object.keys(slots))list[code]=W.find({칸:slots[code],누구:'여',나이,계절}).filter(o=>spec.has(o.id))
+  patterns40.set(key40,list)
+ }
+ const pool={...patterns40.get(key40)}
  for(let tr=0;tr<128;tr++){
   let seed=[id,계절,tr].join('/'),n=k=>W.hash(seed+'/'+k),L={id,나이,계절}
   const pick=(k,ok=()=>true,force=0)=>{
@@ -573,15 +579,30 @@ function choose(id,나이,계절=W.season(),used=new Set(),fixed={}){
    const o=P[n(k)%P.length],색=o.색[(fixed[k+'c']??n(k+'색'))%o.색.length]
    return L[k]={id:o.id,색}
   }
+  const prefer=(code,fn)=>{
+   if(fixed[code])return
+   const ok=pool[code].filter(o=>fn(getS(o)))
+   if(ok.length)pool[code]=ok
+  }
+  if(계절==='여름'){
+   prefer('T',q=>q.kind==='반팔'||/셔츠원피스|랩원피스/.test(q.name))
+  }else if(계절==='겨울'){
+   prefer('O',q=>q.kind==='패딩'||q.kind==='코트')
+   prefer('A',q=>q.kind==='목도리')
+  }else prefer('O',q=>q.kind!=='패딩')
   const t=pick('T'),top=getS(t)
-  if(계절==='겨울'||fixed.O||fixed.O!==0&&n('겉')%100<({봄:60,여름:18,가을:79})[계절]||/sleeveless/.test(top.style))pick('O',s=>!/sleeveless/.test(top.style)||/shirt/.test(s.style))
+  if(계절==='겨울'||fixed.O||fixed.O!==0&&n('겉')%100<({봄:100,여름:0,가을:100})[계절]||/sleeveless/.test(top.style))pick('O',s=>!/sleeveless/.test(top.style)||/shirt/.test(s.style))
   const o=getS(L.O)
   const b=pick('B',s=>!o||o.hem>850||s.kind==='바지'&&s.fl<79||s.kind==='치마'&&s.fl<=230||top.match||fixed.B,top.match)
   if(top.match)b.색=t.색
   const bottom=getS(b)
-  pick('S',s=>!!fixed.S||!(s.kind==='부츠'&&bottom.kind==='바지'&&s.hem>230&&bottom.fl>60))
+  const fits=s=>!(s.kind==='부츠'&&bottom.kind==='바지'&&s.hem>230&&bottom.fl>60)
+  if(계절==='겨울')prefer('S',s=>s.kind==='부츠'&&fits(s))
+  else if(계절==='여름')prefer('S',s=>/샌들|슬라이드/.test(s.name))
+  else prefer('S',s=>s.kind!=='부츠')
+  pick('S',s=>!!fixed.S||fits(s))
   pick('G');pick('H')
-  if(fixed.A||fixed.A!==0&&n('소품')%100<({봄:16,여름:24,가을:34,겨울:65})[계절])pick('A')
+  if(fixed.A||fixed.A!==0&&n('소품')%100<({봄:16,여름:24,가을:34,겨울:100})[계절])pick('A')
   const key=signature(L)
   if(!used.has(key)){used.add(key);return L}
  }

@@ -33,7 +33,17 @@ G.Day33Scene=async function(A,hooks){
   // Keep the built-in grip. A single transferable bag follows the same hand.
   m.vertexShader=m.vertexShader.replace(/bool tote=prop==2\.;/g,'bool tote=false;').replace(/bool tote=prop==2\.\|\|mod\(floor\(garment\.z\/256\.\),2\.\)==1\.;/g,'bool tote=false;')
  }
- bodies.add(batch.mesh)
+ // 시간표의 전시 옷과 운반 물품은 매장·현장 인물과 별도 장면이다.
+ // Supply33의 표준 재질에 현장 소품과 같은 빛을 준다. 얼굴 셰이더는 그대로 둔다.
+ function workLights41(){
+  const rig=new T.Group(),sun=new T.DirectionalLight(0xfff4d9,.59)
+  sun.position.set(4,8,3)
+  rig.name='시간표 · 소품 조명'
+  rig.add(new T.HemisphereLight(0xfff6e9,0xdbe4ef,.64),sun)
+  return rig
+ }
+ const freightLights41=workLights41()
+ bodies.add(batch.mesh,workLights41())
  const stage362=G.Stage362?.view(A,T,bodies)
  const night=G.Night36Scene?.view(A,T,bodies)
  const pool=new Set(),keep=x=>(pool.add(x),x)
@@ -45,7 +55,7 @@ G.Day33Scene=async function(A,hooks){
  const mesh=(parent,geo,m,x,y,z,w,u,d)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,u,d);parent.add(o);return o}
  const box=(p,m,...a)=>mesh(p,cube,m,...a)
  let delivery,freight34,ledger35
- function drop(){G.Service38A3?.release?.();delivery?.dispose();freight34?.dispose();freight34=delivery=ledger35=null;scene.clear();for(const x of pool)x.dispose();pool.clear();items=[];crew=[];clean=[];lamps=[];ropes=[];cover=[];door=[];key='';veil=null}
+ function drop(){G.People40?.cancel40();G.Service38A3?.release?.();delivery?.dispose();freight34?.dispose();freight34=delivery=ledger35=null;scene.clear();for(const x of pool)x.dispose();pool.clear();items=[];crew=[];clean=[];lamps=[];ropes=[];cover=[];door=[];key='';veil=null}
  function board(s,at){
   const [x,z,a]=at,food=s.kind==='food',dir=food?1:-1,dx=food?1.07:1.41
   const b=grp(scene,x+dx*cos(a)+dir*.43*sin(a),h,z-dx*sin(a)+dir*.43*cos(a),a+PI)
@@ -114,6 +124,8 @@ G.Day33Scene=async function(A,hooks){
  function init(k){
   plates40?.dispose();plates40=null
   drop();key=k;g=A.data.floors[k]||{h:0};h=g.h
+  // 층을 바꾸면 drop()에서 물류 장면만 비워지므로 같은 조명을 다시 붙인다.
+  scene.add(freightLights41)
   cube=keep(new T.BoxGeometry(1,1,1));cyl=keep(new T.CylinderGeometry(1,1,1,16))
   if(k==='OUT'||/^B[2345]$/.test(k))return
   const list=g.shops.map(id=>A.shops[id])
@@ -121,9 +133,9 @@ G.Day33Scene=async function(A,hooks){
   const white=mat(0xe2ded3),edge=mat(0xac967a),light=mat(0xffe5a6)
   for(const [id,x,z,w,d,a,top] of g.counters){
    const r=grp(scene,x,h+top+.076,z,a),blanket=grp(r,0,0,0)
-   box(blanket,white,0,.04,0,w+.038,.175,d+.04)
+   box(blanket,white,0,.026,0,w+.038,.203,d+.04)
    for(let dx of [-1,1])box(blanket,edge,dx*w*.44,.132,0,.022,.011,d+.04)
-   const lamp=box(r,light,0,.014,d/2+.014,w,.035,.025)
+   const lamp=box(r,light,0,-.148,d/2-.004,w-.05,.02,.02)   // 영업 중 불: 상판 턱 바로 밑 앞면에 붙임(전에는 상판 위 9 cm 공중에 떠서 손님 몸을 가로질렀음, 12/27)
    if(id)items.push(m=>{const v={...A.shop(id,m)};v.cover=G.Home38?.cover(k,x,z,m)??A.night36?.cover(id,m)??v.cover??(v.open?0:1);blanket.visible=v.cover>.001;blanket.scale.x=max(.001,v.cover);blanket.position.x=(1-v.cover)*w/2;lamp.visible=v.open})
   }
   for(const p of g.esc)rope([p[0],p[1],0],1.44)
@@ -141,6 +153,7 @@ G.Day33Scene=async function(A,hooks){
  function actor(q,t,px){
   let a=actors.get(q.id)
   if(!a){a={id:q.id};K.dress(a,q.staff?'server':'guest','B',K.rng32(q.id+1933));Object.assign(a,{stature:1,build:1,role:q.staff?'staff':'guest',side:1,hand6:[0,0,0,0],due:Infinity,waitPose6:0,blend:1});actors.set(q.id,a)}
+  if(G.People40&&q.room40)a.board36=q.board36
   let seated=q.act==='eat'||q.act==='film'||q.act==='sit'
   if(a.body6!==q.body){a.wear6=null;a.paint6=null}
   a.body6=q.body;a.x=a.rx=q.x;a.y=a.ry=q.z;a.a=a.ra=q.yaw||0;a.lift6=q.lift||0
@@ -217,6 +230,7 @@ G.Day33Scene=async function(A,hooks){
   if(garage(k)){
    const m=A.minute,staff=[]
    G.Service38A3?.collect?.(k,m,staff,C)
+   G.People40?.round(k,m,staff,C)
    A.picking=[];A.lastFrame={floor:k,m,draw:staff.length,people:staff.length,cars26:true}
    if(!staff.length)return
    const draw=staff.map(q=>actor(q,m/2.4,full?1050:420)),clear=R.autoClear
@@ -249,6 +263,7 @@ G.Day33Scene=async function(A,hooks){
   else if(k!=='OUT'){
    if(G.Audit39?.onShift)G.Audit39.onShift(k,m,list,C,locals,local)
    else locals(k,m,list,local,G.Service38A3?.collect?.(k,m,list,C))
+   G.People40?.round(k,m,list,C)
   }
   if(journey&&!dawn)journey.collect(k,m,list,camera,C)
   if(!dawn)stage362?.collect(k,m,list,h,C)

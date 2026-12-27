@@ -456,8 +456,11 @@ const COL={asph:'#5b5e63',road:'#55585d',deck:'#a6a39c',deckJ:'#7d7a73',line:'#f
 const YP=Y0+.004,YD=Y0+.008,YW=Y0+.12;
 const as=.25;
 const inDeck=r=>r.x0>=DECK.x0-.01&&r.x1<=DECK.x1+.01&&r.z0>=DECK.z0-.01&&r.z1<=DECK.z1+.01;
-for(const r of LANES)if(r.z0<73&&!inDeck(r))flat(A.asph,r.x0,r.x1,r.z0,r.z1,Y0,r.z0>=73?COL.road:COL.asph,as);
-for(const s of STALLS){if(inDeck(s))continue;flat(A.asph,s.x0,s.x1,s.z0,s.z1,Y0,COL.asph,as)}
+// 찻길과 주차 칸이 겹치는 데는 한 번만 깔기(같은 높이에 두 겹이라 알갱이 무늬가 번쩍였음, 광수 12/27): 이미 깐 네모를 뺀 나머지만
+const laid26=[],lay26=(x0,x1,z0,z1,c)=>{let L=[[x0,x1,z0,z1]];for(const [a,b,d,e] of laid26)L=L.flatMap(q=>{const [p,r,s,t]=q;if(a>=r-1e-4||b<=p+1e-4||d>=t-1e-4||e<=s+1e-4)return [q];const l=Math.max(p,a),m=Math.min(r,b);return [[p,l,s,t],[m,r,s,t],[l,m,s,Math.max(s,d)],[l,m,Math.min(t,e),t]].filter(v=>v[1]-v[0]>1e-4&&v[3]-v[2]>1e-4)});
+ for(const q of L)flat(A.asph,...q,Y0,c,as);laid26.push([x0,x1,z0,z1])}
+for(const r of LANES)if(r.z0<73&&!inDeck(r))lay26(r.x0,r.x1,r.z0,r.z1,r.z0>=73?COL.road:COL.asph);
+for(const s of STALLS){if(inDeck(s))continue;lay26(s.x0,s.x1,s.z0,s.z1,COL.asph)}
 {const d=DECK;flat(A.asph,d.x0,d.x1,d.z0,d.z1,Y0,COL.deck,as);/* 서쪽 덮개 판: 콘크리트 + 줄눈(8.1 m마다) + 신축 이음(27 m마다 철판 줄) */
  for(let z=d.z0+8.1;z<d.z1-1;z+=8.1)band(A.paint,(d.x0+d.x1)/2,z,1,0,(d.x1-d.x0)/2,.02,YP,COL.deckJ);
  for(const z of [-47,-20,7])band(A.paint,(d.x0+d.x1)/2,z,1,0,(d.x1-d.x0)/2,.16,YP,'#6d6f72');
@@ -616,8 +619,8 @@ const atlas=cvT(1024,1024,(g)=>{
  cell('P',g=>{rr(4,4,248,248,26,'#1f4fa3');rr(14,14,228,228,18,'#2a62c4');txt('P',128,124,210,'#fff')});
  cell('입구',g=>{rr(2,64,252,128,10,'#1f4fa3');txt('주차장 입구',128,128,62,'#fff',800)});
  cell('요금',g=>{rr(10,2,236,252,10,'#1f3550');rr(18,10,220,236,6,'#f4f0e8');g.fillStyle='#1f3550';g.fillRect(18,10,220,44);txt('주차 요금 안내',128,33,30,'#fff',800,200);
-  const L=[['최초 30분','무료'],['10분당','1,000원'],['구매 고객','2시간 무료'],['1일 최대','30,000원']];L.forEach(([a,b],i)=>{const y=82+i*44;g.fillStyle='#2b2a28';g.font='700 21px "Noto Sans KR","Pretendard",sans-serif';g.textAlign='left';g.fillText(a,30,y);g.textAlign='right';g.fillStyle=i===2?'#b0751f':'#1f3550';g.font='800 24px "Noto Sans KR","Pretendard",sans-serif';g.fillText(b,226,y);g.fillStyle='#d6cfc2';g.fillRect(30,y+20,196,1.5)});
-  txt('출구에서 차량번호로 자동 정산',128,240,15,'#5d5a54',600,210)});
+  const L=[['최초 30분','무료'],['10분당','1,000원'],['구매 고객','2시간 무료'],['1일 최대','30,000원']];L.forEach(([a,b],i)=>{const y=76+i*41;g.fillStyle='#2b2a28';g.font='700 21px "Noto Sans KR","Pretendard",sans-serif';g.textAlign='left';g.fillText(a,30,y);g.textAlign='right';g.fillStyle=i===2?'#b0751f':'#1f3550';g.font='800 24px "Noto Sans KR","Pretendard",sans-serif';g.fillText(b,226,y);g.fillStyle='#d6cfc2';g.fillRect(30,y+19,196,1.5)});
+  txt('출구에서 차량번호로 자동 정산',128,232,15,'#5d5a54',600,210)});
  cell('속도10',g=>{g.fillStyle='#fff';g.beginPath();g.arc(128,128,124,0,7);g.fill();g.strokeStyle='#d0261c';g.lineWidth=26;g.beginPath();g.arc(128,128,108,0,7);g.stroke();txt('10',128,134,120,'#111')});
  cell('직원',g=>{rr(2,70,252,116,10,'#2f6a4a');txt('직원 전용',128,128,64,'#fff',800)});
  cell('장애판',g=>{rr(20,4,216,248,12,'#ffffff');rr(30,14,196,150,8,'#1f4fa3');wheel(g,128,92,1.05,'#fff');txt('장애인 전용',128,206,40,'#1f4fa3',900)});
@@ -1453,6 +1456,7 @@ function cap(op,ip,rim,st){const R1=RR,R2=1.0;const raised=rows=>rows.map(([x,y,
  smoothN(O,bO,NO);smoothN(I,bI,NI);
  const VO=.4,VI=.6;/* 띠를 가로지르는 위치(v): 바깥 가장자리 0~.4, 윗면 .4~.6(거의 한 색 — 모서리 삼각형 모양이 안 드러나게), 안쪽 가장자리 .6~1 */
  const put=(p,n,u,v)=>{rim.p.push(p[0],p[1],p[2]);rim.n.push(n[0],n[1],n[2]);rim.u.push(u,RV(v))};
+ const seam41=globalThis.ANS_FIX41!==false, joined41=[]
  const patches=cornerPatch17(O,I,NO,NI,tris,st,t=>t[0]?flatI[t[1]]:flatO[t[1]]);tris=patches.rest;
  // 북쪽 평지붕(옥상): 꼭대기(ZTOP)에서 FT 안쪽인 점 셋으로 된 윗면 삼각형은 ZD(=ZTOP-1.2)로 내려 평평한 옥상 바닥(회색)으로.
  // 테 둥근 가장자리는 그대로 → 바깥에서 보면 테 모양 같고, 위에서 보면 테(난간 벽) 안에 낮은 옥상 바닥이 보임. 바닥 가장자리마다 테 높이까지 안쪽 벽.
@@ -1468,12 +1472,14 @@ function cap(op,ip,rim,st){const R1=RR,R2=1.0;const raised=rows=>rows.map(([x,y,
   for(const t of g(0,2)<=g(1,3)?[[0,1,2],[0,2,3]]:[[0,1,3],[1,2,3]]){
    const [x,y,z]=t.map(k=>q[k].p),area=(y[2]-x[2])*(z[0]-x[0])-(y[0]-x[0])*(z[2]-x[2]);
    if(Math.abs(area)<1e-10)continue;
+   if(seam41)joined41.push([x,y,z]) // 높이 조회도 화면과 같은 대각선
    for(const k of area>0?t:[t[0],t[2],t[1]])put(q[k].p,q[k].n,q[k].p[0]/20,VO+(VI-VO)*q[k].t)
   }
  }
  const top=[];/* 지붕 윗면 삼각형(홈통 띠가 곡면을 따라 붙도록) */
  for(let k=0;k<tris.length;k+=3)top.push([V(tris[k]),V(tris[k+1]),V(tris[k+2])]);
- for(const {rows} of patches)for(let a=1;a<rows.length;a++)for(let b=1;b<rows[a].length;b++){const q=[rows[a-1][b-1].p,rows[a][b-1].p,rows[a][b].p,rows[a-1][b].p];top.push([q[0],q[1],q[2]],[q[0],q[2],q[3]])}
+ if(seam41)top.push(...joined41)
+ else for(const {rows} of patches)for(let a=1;a<rows.length;a++)for(let b=1;b<rows[a].length;b++){const q=[rows[a-1][b-1].p,rows[a][b-1].p,rows[a][b].p,rows[a-1][b].p];top.push([q[0],q[1],q[2]],[q[0],q[2],q[3]])}
  if(!ROOF.top||ROOF.top.length<top.length)ROOF.top=top;
  const edges=[];/* 옥상 바닥 둘레(다른 바닥 삼각형과 안 나누는 변): 바닥(ZD)~테 높이 벽, 법선은 바닥 안쪽(셋째 점 쪽) */
  for(const [a,b,c] of deck)for(const [p,q,r] of [[a,b,c],[b,c,a],[c,a,b]]){const e=[key(p),key(q)].sort().join('|');if(ecount.get(e)!==1)continue;
@@ -1487,6 +1493,7 @@ function cap(op,ip,rim,st){const R1=RR,R2=1.0;const raised=rows=>rows.map(([x,y,
   const f=cr(w[0],w[1],w[2]);const ok=f[0]*nx+f[2]*nz>0;for(const v of ok?w:[w[0],w[2],w[1],w[3],w[5],w[4]]){rim.p.push(...v);rim.n.push(...N);rim.u.push(v[0]/20,RV(.2))}}}
  // 둥근 가장자리: 선을 따라(원호 st칸). 맨 윗줄은 윗면 점·법선과 똑같음 → 이음새 틈·꺾임 없음
  const edge=(pts,bb,R,TN,v0,v1)=>{const n=pts.length;const row=(i,k)=>{const q=i%n,p=pts[q],b=bb[q],a=k/st*Math.PI/2,c=Math.cos(a),s=Math.sin(a),tn=TN[q];
+   if(seam41&&k===st){const v=(pts===op?O:I)[q];return [v,tn,v[0]/20,v1]}
    return[W(p,b,R*(1-c),p[2]-R+R*s),un([-b[0]*c+tn[0]*s,tn[1]*s,b[1]*c+tn[2]*s]),p[0]/20,v0+(v1-v0)*k/st]};
   for(let i=0;i<n;i++)for(let k=0;k<st;k++){const A=row(i,k),B=row(i+1,k),C=row(i+1,k+1),Dd=row(i,k+1);const f=cr(A[0],B[0],C[0]),m=A[1];
    for(const q of (f[0]*m[0]+f[1]*m[1]+f[2]*m[2]>0)?[A,B,C,A,C,Dd]:[A,C,B,A,Dd,C])put(...q)}};
@@ -1700,17 +1707,19 @@ const doorTex=cvT(160,128,(g,W,h)=>{g.fillStyle='#B89B6A';g.fillRect(128,0,32,h)
 /* 외벽 대형 광고(광수 14:15 '포스터 사실적으로' — 그림 = 광수가 받은 사진풍 향수병 assets/img/onyvere_billboard.jpg, 1층 화장품 2 가상 브랜드 ONYVÈRE): 그림 위에 캔버스로 글씨만(위계: 시즌 → 큰 캠페인 → 한 줄 → 브랜드·제품명 → 매장 안내).
    글씨는 왼쪽 빈 자리(병과 안 겹침) 폭 안에 맞춰 줄임(잘림 0). 실제 크기 31.5×23.9 m → 1024×786(약 32 px/m). */
 const PW=1024,PHh=786,posterCv=document.createElement('canvas');posterCv.width=PW;posterCv.height=PHh;const posterTex=new T.CanvasTexture(posterCv);posterTex.encoding=T.sRGBEncoding;posterTex.anisotropy=4;
-const posterText=g=>{const sp=(t,x,y,ls)=>{let xx=x;for(const ch of t){g.fillText(ch,xx,y);xx+=g.measureText(ch).width+ls}return xx-x-ls},spW=(t,ls)=>{let w=0;for(const ch of t)w+=g.measureText(ch).width+ls;return w-ls};
+/* 계절마다 다른 그림(제미나이가 그린 네 장, art/onyvere_*.jpg). 겨울 글자는 처음 판 그대로 두고 다른 철은 여기 글자로. */
+const POSTER41={봄:['spring','SPRING 2027','SPRING','벚꽃 아침, 맑은 첫 향'],여름:['summer','SUMMER 2026','SUMMER','한낮의 물결, 시원한 한 방울'],가을:['autumn','AUTUMN 2026','AUTUMN','노을빛 단풍, 깊어진 향'],겨울:['winter','HOLIDAY 2026','WINTER','겨울밤, 황금빛 한 방울']};
+const posterText=(g,q41=POSTER41.겨울,ink41=null)=>{const sp=(t,x,y,ls)=>{let xx=x;for(const ch of t){g.fillText(ch,xx,y);xx+=g.measureText(ch).width+ls}return xx-x-ls},spW=(t,ls)=>{let w=0;for(const ch of t)w+=g.measureText(ch).width+ls;return w-ls};
  const fit=(t,tpl,size,maxW,ls=0)=>{let z=size;for(;z>8;z-=2){g.font=tpl.replace('#',z);if(spW(t,ls*z)<=maxW)break}return z};const X=72,MW=470;
- g.textAlign='left';g.textBaseline='alphabetic';g.shadowColor='rgba(0,0,0,.45)';g.shadowBlur=10;
- let z=fit('HOLIDAY 2026','500 #px Georgia, serif',26,MW,.35);g.fillStyle='#D9C08E';sp('HOLIDAY 2026',X+4,170,z*.35);
- z=fit('WINTER','600 #px Georgia, "Times New Roman", serif',124,MW,.06);g.fillStyle='#F4F0E8';sp('WINTER',X,290,z*.06);
- z=fit('겨울밤, 황금빛 한 방울','500 #px sans-serif',34,MW);g.fillStyle='#EDE6DA';g.fillText('겨울밤, 황금빛 한 방울',X+4,348);
- g.shadowBlur=0;g.fillStyle='#C9AE7C';g.fillRect(X+4,384,110,3);
- {const cx=X+26,cy=560,R=22;g.strokeStyle='#C9A85E';g.lineWidth=3;g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;g.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a))}g.closePath();g.stroke();g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;g.lineTo(cx+R*.5*Math.cos(a),cy+R*.5*Math.sin(a))}g.closePath();g.stroke()}/* 육각 보석 표(브랜드 계획) */
- g.shadowBlur=8;z=fit('ONYVÈRE','700 #px Georgia, serif',66,MW-70,.12);g.fillStyle='#D2B26A';sp('ONYVÈRE',X+66,582,z*.12);
+ g.textAlign='left';g.textBaseline='alphabetic';g.shadowColor=ink41?'rgba(12,28,34,.62)':'rgba(0,0,0,.45)';g.shadowBlur=ink41?16:10;
+ let z=fit(q41[1],'500 #px Georgia, serif',26,MW,.35);g.fillStyle=(ink41||'#D9C08E');sp(q41[1],X+4,170,z*.35);
+ z=fit(q41[2],'600 #px Georgia, "Times New Roman", serif',124,MW,.06);g.fillStyle='#F4F0E8';sp(q41[2],X,290,z*.06);
+ z=fit(q41[3],'500 #px sans-serif',34,MW);g.fillStyle='#EDE6DA';g.fillText(q41[3],X+4,348);
+ g.shadowBlur=ink41?12:0;g.fillStyle=(ink41||'#C9AE7C');g.fillRect(X+4,384,110,3);
+ {const cx=X+26,cy=560,R=22;g.strokeStyle=(ink41||'#C9A85E');g.lineWidth=3;g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;g.lineTo(cx+R*Math.cos(a),cy+R*Math.sin(a))}g.closePath();g.stroke();g.beginPath();for(let k=0;k<6;k++){const a=Math.PI/6+k*Math.PI/3;g.lineTo(cx+R*.5*Math.cos(a),cy+R*.5*Math.sin(a))}g.closePath();g.stroke()}/* 육각 보석 표(브랜드 계획) */
+ g.shadowBlur=ink41?14:8;z=fit('ONYVÈRE','700 #px Georgia, serif',66,MW-70,.12);g.fillStyle=(ink41||'#D2B26A');sp('ONYVÈRE',X+66,582,z*.12);
  z=fit('EAU DE PARFUM','500 #px sans-serif',20,MW-70,.4);g.fillStyle='#E8DFCF';sp('EAU DE PARFUM',X+70,616,z*.4);
- g.shadowBlur=0;g.fillStyle='rgba(244,240,232,.8)';z=fit("AN'S 백화점 1층 ONYVÈRE",'400 #px sans-serif',19,MW);g.fillText("AN'S 백화점 1층 ONYVÈRE",X+4,736)};
+ g.shadowBlur=ink41?12:0;g.fillStyle='rgba(244,240,232,.8)';z=fit("AN'S 백화점 1층 ONYVÈRE",'400 #px sans-serif',19,MW);g.fillText("AN'S 백화점 1층 ONYVÈRE",X+4,736)};
 // Layer the R5 sun and reflections on the current game stone and curtain wall.
 const trace={prisms:[],logos:[],windows:0,glassDoors:0,steelDoors:0,lamps:0,tables:0,benches:0};
 const fill=(g,x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
@@ -1818,6 +1827,15 @@ for(const material of [MAT.lin]){
     ].join('\n'));
   };
 }
+// 그늘진 바깥벽(북·동쪽)이 파란 하늘빛만 받아 짙은 회색 = 다른 건물처럼 보이던 것(광수 12/27): 땅·앞 건물에서 튀어 온 따뜻한 빛을 그늘 쪽에만 더함.
+// 햇빛을 받는 쪽(해와 이루는 각이 작은 면)은 0, 밤(uDusk=1)도 0 이라 그대로.
+MAT.out.onBeforeCompile=sh=>{
+  sh.uniforms.uDusk=dark;sh.uniforms.uShade26=globalThis.SHADE26||(globalThis.SHADE26={value:1});
+  sh.fragmentShader='uniform float uDusk,uShade26;\n'+sh.fragmentShader.replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+    #if NUM_DIR_LIGHTS>0
+     reflectedLight.indirectDiffuse+=diffuseColor.rgb*vec3(.34,.285,.215)*(1.-uDusk)*uShade26*(1.-smoothstep(0.,.3,dot(normal,directionalLights[0].direction)));
+    #endif`)
+};
 MAT.rim.onBeforeCompile=sh=>{
   sh.fragmentShader=sh.fragmentShader.replace('#include <lights_fragment_end>',
     '#include <lights_fragment_end>\nreflectedLight.directDiffuse*=.74;')
@@ -1914,6 +1932,8 @@ const FMAT={
   logo:new T.MeshBasicMaterial({map:logoTex,transparent:true,depthWrite:false,fog:false}),
   poster:L({map:posterTex,emissive:0xffffff,emissiveMap:posterTex,emissiveIntensity:.3})
 };
+/* 큰 화면은 그릴 때 지금 철을 보고 바뀐 때만 그림을 새로 얹는다(시계·되풀이 없음). */
+if(!/[?&]poster41=0(&|$)/.test(location.search)){let now41=null;FMAT.poster.onBeforeRender=()=>{const n=POSTER41[window.ANS_SEASON]?window.ANS_SEASON:'겨울';if(n===now41)return;now41=n;const im=new Image();im.onload=()=>{if(now41!==n)return;posterCtx.setTransform(1,0,0,1,0,0);posterCtx.shadowBlur=0;posterCtx.drawImage(im,0,0,PW,PHh);posterText(posterCtx,POSTER41[n],'#FFF3D6');posterCv.dataset.season=n;posterTex.needsUpdate=true;window.ANS_REDRAW41?.()};im.src='art/onyvere_'+POSTER41[n][0]+'.jpg?v=41'}}
 doorTex.wrapS=doorTex.wrapT=T.ClampToEdgeWrapping;
 FMAT.box.shadowSide=FMAT.steel.shadowSide=T.BackSide;
 // Unlit fire and service doors keep the same day colour as the lit frames, but none of their evening glow.
@@ -6038,6 +6058,8 @@ function drain24(vc){
   // 1) 가로 홈통: 고리 바깥선·안쪽선이 같은 높이(hc)를 지나는 점 → 띠 윗면을 가로지르는 30 cm 홈(앞턱·튐막이 금속 테)
   const cross=(poly,hc)=>{const r=[];for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if((a[2]-hc)*(b[2]-hc)<0||(a[2]===hc&&b[2]!==hc)){const t=(hc-a[2])/(b[2]-a[2]);r.push({i,t,x:a[0]+(b[0]-a[0])*t,y:a[1]+(b[1]-a[1])*t,tx:b[0]-a[0],ty:b[1]-a[1],th:b[2]-a[2]})}}return r};
   const bO=band(D.outer),bI=band(D.inner);
+  const join41=globalThis.ANS_FIX41!==false
+  // G1~G5 양측의 6 cm 골. 높이·폭과 빗물 좌표는 유지하고 지붕 돌색에 맞춘다.
   const onTop=(c,bb,R)=>{const n0=bb[c.i],n1=bb[(c.i+1)%bb.length],nx=n0[0]+(n1[0]-n0[0])*c.t,ny=n0[1]+(n1[1]-n0[1])*c.t,l=Math.hypot(nx,ny)||1,L=Math.hypot(c.tx,c.ty)||1;
     return {x:c.x+nx/l*R,y:c.y+ny/l*R,ux:c.tx/L,uy:c.ty/L,sl:c.th/L}};
   // 다섯 줄을 같은 간격으로. 맨 위 줄은 옛 자리(72.5)에서는 17층 모서리 곡면을 타서 휘고, 그 자리 지붕이 두 배로 가팔라 굵게 보였음(광수 12/23)
@@ -6054,7 +6076,7 @@ function drain24(vc){
       // 띠를 24칸으로 나눠 칸마다 지붕 곡면 높이에 붙임(두 끝만 맞추면 가운데가 묻혀 점선처럼 끊겼음)
       const N=48,on=(k,w)=>{const t=k/N,at3=w=>{const a=at(O,w),b=at(I,-w),x=a[0]+(b[0]-a[0])*t,z=a[2]+(b[2]-a[2])*t;return [x,roofY(x,z)??a[1]+(b[1]-a[1])*t-.022,z]},l=at3(-.11),r=at3(.11),m=at3(0),f=(w+.11)/.22;
         return [l[0]+(r[0]-l[0])*f,Math.max(m[1],(l[1]+r[1])/2)+(r[1]-l[1])*(f-.5)+.022,l[2]+(r[2]-l[2])*f]};
-      for(let k=0;k<N;k++)for(const [w,h,col] of [[.11,0,'#DDD4C3'],[.03,.012,'#5A544B']]){
+      for(let k=0;k<N;k++)for(const [w,h,col] of (join41?[[.11,0,'#DAD0BA'],[.03,.012,'#D5CAB5']]:[[.11,0,'#DDD4C3'],[.03,.012,'#5A544B']])){
         const q=[on(k,-w),on(k+1,-w),on(k+1,w),on(k,w)];q.forEach(p=>p[1]+=h);quad(...q,col)}
       const L=Math.hypot(I.x-O.x,I.y-O.y);if(!(L>1&&L<30))continue;st.gutter_m=(st.gutter_m||0)+L;
       globalThis.CourtRain38?.gutter(Array.from({length:N+1},(_,i)=>on(i,0)));
@@ -6068,7 +6090,8 @@ function drain24(vc){
       let za=ha+lift(ha),zb=hb+lift(hb),L=Math.hypot(B[0]-A[0],B[1]-A[1]);if(L<.01)continue;
       const nx=bb[i][0],ny=bb[i][1];
       /* 턱: 얇은 세운 판 두 면 + 윗면 */
-      const A3=W(A[0],A[1],za),B3=W(B[0],B[1],zb),A4=W(A[0]+nx*.06,A[1]+ny*.06,za),B4=W(B[0]+nx*.06,B[1]+ny*.06,zb);
+      const A3=W(A[0],A[1],za),B3=W(B[0],B[1],zb),A4=W(A[0]+nx*.06,A[1]+ny*.06,za),B4=join41?
+        W(B[0]+bb[(i+1)%n][0]*.06,B[1]+bb[(i+1)%n][1]*.06,zb):W(B[0]+nx*.06,B[1]+ny*.06,zb);
       const c=C('#D6CCBA'),pts=[[A4,B4,za,zb]];
       for(const [P,Q] of [[A4,B4]]){const P0=[P[0],za,P[2]],Q0=[Q[0],zb,Q[2]],P1=[P[0],za+.1,P[2]],Q1=[Q[0],zb+.1,Q[2]];for(const p of [P0,Q0,Q1,P0,Q1,P1]){vc.p.push(...p);vc.n.push(nx,0,-ny);vc.c.push(c.r,c.g,c.b)}}
       quad([A3[0],za+.1,A3[2]],[B3[0],zb+.1,B3[2]],[B4[0],zb+.1,B4[2]],[A4[0],za+.1,A4[2]],'#DDD4C3');
@@ -6085,7 +6108,7 @@ function drain24(vc){
         const count=Math.ceil(L/.32)
         for(let j=0;j<count;j++){
           const u=j/count,v=(j+1)/count
-          quad(at38(u,.21),at38(v,.21),at38(v,.27),at38(u,.27),'#948C80')
+          quad(at38(u,.21),at38(v,.21),at38(v,.27),at38(u,.27),join41?'#D1C6AF':'#948C80')
         }
         st.g0_m+=L}}}/* J24: 상자홈통도 6 cm 그림자 틈만(지붕 색 안에 묻힘) */
   // 3) 옥상 데크 루프드레인 D1~D4

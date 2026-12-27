@@ -67,7 +67,7 @@ function lighting(A,k,raw){
  const zones=g.shops.map(id=>{let [v,why]=level(A,id,m);return {id,v,why,name:A.shops[id].name}})
  // 공용부와 점포 전원은 분리한다. 출구·방재·야간 통로는 꺼지지 않는다.
  const late=zones.some(s=>s.v===1),i=parseInt(k)||0
- const halls=garage?m>=485&&m<A.lastExit?.58:.24:crew?m>=420&&m<1230?.64:.17:
+ const halls=garage?m>=485&&m<A.lastExit?.58:.24:crew?m>=420&&m<1230?1/* 직원층(14·15)도 일하는 낮에는 다 켬: .64 면 바깥 마당·도로까지 화면 전체가 다른 층보다 어두웠음(12/27) */:.17:
     open?1:m>=1200?late?.32:m<1205+i*.32?.46:m<1220+i*.39?.27:.105:
     m>=620?.85:m>=540?.57:m>=420?.38:k==='B1'&&m>=300?.3:.11
  const base=zones.find(v=>v.id===k)?.v??halls

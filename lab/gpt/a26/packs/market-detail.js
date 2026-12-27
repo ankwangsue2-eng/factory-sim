@@ -21,12 +21,24 @@
   const c=sheet.getContext('2d',{willReadFrequently:true})
   c.imageSmoothingQuality='high'
   const list=[]
+  // 빠름지하 12/27: 큰 그림판(2048²)을 되읽으면 한 번만 읽어도 몇 초가 듦(깃허브 컴퓨터 3.5~5초).
+  // 확인하려던 것 = '이 자리가 아직 market.js 가 칠한 380×90 바탕색 칸인가'. 그 칸은 market.js 의 slot() 이
+  // 바탕색(emblems 의 색 = 아래 blank)으로 통째로 칠하므로, 칸 자리 표가 같은 자리·같은 크기면 같은 답이다.
+  // 표를 못 얻으면(옛 market.js) 예전처럼 그림판을 읽는다(칸끼리 안 겹치므로 한 번만).
+  const todo=board.map(([name],i)=>keys.includes(name+'_간판')&&!!images[i])
+  const rect=typeof u.slotRect26==='function'?u.slotRect26:null
+  let bx0=1e9,by0=1e9,bx1=-1,by1=-1,seen=null
+  if(!rect){
+   for(const [i,[,x,y]] of board.entries())if(todo[i]){bx0=Math.min(bx0,x+10);by0=Math.min(by0,y+10);bx1=Math.max(bx1,x+370);by1=Math.max(by1,y+80)}
+   if(bx1>=0)seen=ctx.getImageData(bx0,by0,bx1-bx0+1,by1-by0+1)
+  }
   for(let i=0;i<board.length;i++){
    const [name,x,y,blank,scale,gain,black]=board[i],im=images[i]
-   if(!keys.includes(name+'_간판')||!im)continue
+   if(!todo[i])continue
    // Verify the two old colour swatches before writing to a shared atlas.
-   const test=(px,py)=>{const v=ctx.getImageData(px,py,1,1).data;return v[3]===255&&((v[0]<<16)|(v[1]<<8)|v[2])===blank}
-   if(!test(x+10,y+10)||!test(x+370,y+80))continue
+   const test=(px,py)=>{const o=4*((py-by0)*seen.width+px-bx0),v=seen.data;return v[o+3]===255&&((v[o]<<16)|(v[o+1]<<8)|v[o+2])===blank}
+   if(rect){const q=rect(name+'_간판');if(!q||q[0]!==x+1||q[1]!==y+1||q[2]!==378||q[3]!==88)continue}
+   else if(!test(x+10,y+10)||!test(x+370,y+80))continue
    // Fit a complete print, padding with its own edges to retain aspect and hue.
    const w=380*scale,h=90*scale,l=(380-w)/2,t=(90-h)/2
    c.drawImage(im,0,0,380,90)

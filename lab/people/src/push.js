@@ -23,6 +23,7 @@ function createCarts6(o){
  const place=(k,x,z,yaw)=>{k.x=k.px=x;k.z=k.pz=z;k.yaw=k.pyaw=yaw;Object.assign(k.obj,{x,z,yaw,y:G})}
  // ───── 붙잡기·놓기
  function hold(a,k){// 사람이 손잡이 뒤에 서 있음 → 카트를 잡음
+  if(globalThis.People40)k.follow40=null
   k.bx=k.bpx=a.x;k.bz=k.bpz=a.y;k.yaw=k.pyaw=atan2(k.x-a.x,k.z-a.y);k.trail30=[];k.anchor30=null;k.undo30=0;k.remain31=k.phase31=0;k.ease=0;k.px=k.x;k.pz=k.z
   a.park7=null;a.cart7=k;k.by=k.own=a;a.x=a.px=k.x;a.y=a.py=k.z;a.a=a.pa=k.yaw;a.route7={move:mover};a.speed7??=a.speed;a.speed=min(a.speed7,cfg.cartSpeed);a.lane7=a.lane6;a.lane6=0;nav.insert(a);ghosts(k,a);a.own7=null;a.field=null}
  api.leave=a=>{const k=a.cart7;if(!k)return;a.cart7=null;a.park7=k;k.by=null;a.x=a.px=k.bx;a.y=a.py=k.bz;a.a=a.pa=k.yaw;a.route7=null;a.speed=a.speed7??a.speed;a.lane6=a.lane7;a.field=null;nav.insert(a);k.px=k.x;k.pz=k.z;k.pyaw=k.yaw;k.ease=now()+.6;ghosts(k,null);a.own7=null;if(a.hold6)a.hold6=null}
@@ -43,6 +44,7 @@ function createCarts6(o){
      for(let j=start%2;j<24;j++){
        const angle=k.yaw+j*PI/12,dx=.065*sin(angle),dz=.065*cos(angle);if(abs(sin(j*PI/12))>.3)continue
        for(let h=-1;h<=1;h++){
+         if(globalThis.People40&&h)continue
          const w=arcOf(k.yaw+h*.065)
          if(!clear31(a,k,k.x+dx/2,k.z+dz/2,k.yaw+h*.0325))continue
          for(let m=1;m<=14;m++){
@@ -79,7 +81,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
   if((k.remain31||anchor===k.anchor30&&S.time-anchor.t>=22)&&yield31(a,k))return false
   if(k.undo30&&prev){
     const {x,z,yaw,bx,bz}=prev
-    if(hypot(ox-x,oy-z)<.18&&hypot(k.bx-bx,k.bz-bz)<.21&&abs(arcOf(yaw-k.yaw))<.34&&
+    if((!globalThis.People40||People40.axial(bx-k.bx,bz-k.bz,yaw))&&hypot(ox-x,oy-z)<(globalThis.People40?.166:.18)&&hypot(k.bx-bx,k.bz-bz)<.21&&abs(arcOf(yaw-k.yaw))<.34&&
        nav.free(x,z,.272)&&nav.free(bx,bz,.225)&&rect(x,z,yaw)&&!mates(a,x,z,yaw,bx,bz)){
       k.how6='되밟기';a.x=k.x=x;a.y=k.z=z;k.bx=bx;k.bz=bz;k.yaw=a.a=yaw;nav.insert(a);ghosts(k,a)
       path.pop();k.undo30--;a.frozen=a.blocked=0;a.via=null;k.spin7=0
@@ -102,7 +104,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
     if(k.back29===16){
       let best=0
       for(let j=0;j<16;j++){
-        const r=k.yaw+PI+j*PI/8,dx=.065*sin(r),dz=.065*cos(r);if(abs(sin(j*PI/8))>.4)continue // 카트는 옆으로 못 밂: 앞뒤로만(22도까지)
+        const r=k.yaw+PI+j*PI/8,dx=.065*sin(r),dz=.065*cos(r);if(abs(sin(j*PI/8))>.4||globalThis.People40&&!People40.axial(dx,dz,k.yaw))continue // 카트는 옆으로 못 밂: 앞뒤로만(22도까지)
         for(let i=1;i<=16;i++){
           const x=k.x+dx*i,z=k.z+dz*i,bx=k.bx+dx*i,bz=k.bz+dz*i
           if(!nav.free(x,z,.29)||!bodyOk(bx,bz)||!rect(x,z,k.yaw)||mates(a,x,z,k.yaw,bx,bz))break
@@ -131,7 +133,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
    // 좁은 데서는 조금씩 앞뒤·옆으로 비키며 돌림. 돌 때마다 남은 각이 줄어드니 제자리에서 맴돌지 않음
    undo();stat.pivot++;const s0=sin(k.yaw),c0=cos(k.yaw)
    if(!(S.time<k.rev6))for(const g of [sign(turn),-sign(turn)]){if(k.spin7&&k.spin7!==g&&S.time<k.spinT)continue
-    for(const w of [.155,.10])for(const [u,v] of NUDGE){if((u||v)&&w>.1)continue;const yaw=arcOf(k.yaw+g*w),bx=k.bx+s0*u+c0*v,bz=k.bz+c0*u-s0*v,x=bx+sin(yaw)*L,z=bz+cos(yaw)*L
+    for(const w of [.155,.10])for(const [u,v] of NUDGE){if((u||v)&&w>.1||globalThis.People40&&v)continue;const yaw=arcOf(k.yaw+g*w),bx=k.bx+s0*u+c0*v,bz=k.bz+c0*u-s0*v,x=bx+sin(yaw)*L,z=bz+cos(yaw)*L
      if((u||v)&&!nav.free(bx,bz,.225)||!nav.free(x,z,.285)||!rect(x,z,yaw)||mates(a,x,z,yaw,bx,bz))continue
      k.how6='돌림';k.spin7=g;k.spinT=S.time+4;set(x,z,yaw,bx,bz);a.frozen=0;a.blocked=max(0,a.blocked-.125);return false}}
    // 좁은 통로라 돌 수 없으면, 보는 쪽은 그대로 두고 천천히 뒤로 물러나 넓은 데서 돎(전에는 양쪽으로 까딱이며 묶여 있었음)
@@ -150,6 +152,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
  X.walk=(a,dt,al,clock)=>{const k=a.cart7,keep=[a.x,a.y,a.px,a.py,a.a,a.pa],lp=(p,q)=>p+(q-p)*al,x=lp(k.bpx,k.bx),z=lp(k.bpz,k.bz),yaw=k.pyaw+arcOf(k.yaw-k.pyaw)*al
   a.x=k.bx;a.y=k.bz;a.px=k.bpx;a.py=k.bpz;a.a=k.yaw;a.pa=k.pyaw;const g=a.goal;if(hypot(a.x-a.px,a.y-a.py)>.049&&cos(atan2(a.x-a.px,a.y-a.py)-k.yaw)<.6)a.goal=null // 물러설 때 돌아서지 않게
   updateMotion(a,x,z,dt,al,clock);a.goal=g;[a.x,a.y,a.px,a.py,a.a,a.pa]=keep
+  if(globalThis.People40)return People40.cart(a,k,dt,al,clock,L)
   const q=k.obj,ox=q.x,oz=q.z;q.yaw=yaw+arcOf(a.ra-yaw)*.5;q.x=a.rx+sin(q.yaw)*L;q.z=a.ry+cos(q.yaw)*L;k.roll=(k.roll+((q.x-ox)*sin(q.yaw)+(q.z-oz)*cos(q.yaw))/.061)%(2*PI);q.roll=k.roll||1e-4}
  // ───── 카트에 실은 봉투: 아이 자리(가져온 가방) · 바닥(계산한 봉투). 카트에 붙어 움직임
  const LOW={A01_paper_large:.406,A02_paper_small:.311,A03_grocery:.384,A04_fold_tote:.462,A05_cake:.277,A06_wine:.437}
@@ -180,7 +183,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
   if(!b)return false;a.row7=b;b.wait7=a;b.gate??=[...gate(b),b.yaw,-1];S.go(a,'xCart',b.gate);return true}
  // 곧은 줄에서 앞뒤로 움직임(보관대 안은 걷는 칸 밖이라 길찾기를 안 씀). 걸음은 sim 의 박자(api.tick)에 맞춰 디딤
  function auto(a,fn){a.auto7=fn}
- function step(a,k,x,z,yaw=null){if(k){const c=[k.x-k.bx,k.z-k.bz];k.t7=S.time;k.px=k.x;k.pz=k.z;k.bpx=k.bx;k.bpz=k.bz;k.pyaw=k.yaw;k.bx=x;k.bz=z;if(yaw==null){k.x=x+c[0];k.z=z+c[1]}else k.yaw=yaw;a.x=k.x;a.y=k.z;a.a=k.yaw;nav.insert(a);ghosts(k,a)}else{a.x=x;a.y=z;nav.insert(a)}}
+ function step(a,k,x,z,yaw=null){if(k){const c=[k.x-k.bx,k.z-k.bz];k.t7=S.time;k.px=k.x;k.pz=k.z;k.bpx=k.bx;k.bpz=k.bz;k.pyaw=k.yaw;k.bx=x;k.bz=z;if(yaw==null){k.x=x+c[0];k.z=z+c[1]}else{k.yaw=yaw;if(globalThis.People40){k.x=x+L*sin(yaw);k.z=z+L*cos(yaw)}}a.x=k.x;a.y=k.z;a.a=k.yaw;nav.insert(a);ghosts(k,a)}else{a.x=x;a.y=z;nav.insert(a)}}
  function* slide(a,to,v){let n=0;const was=a.slide7;a.slide7=true
   auto(a,()=>{const k=a.cart7,x=k?k.bx:a.x,z=k?k.bz:a.y,d=hypot(to[0]-x,to[1]-z);if(d<1e-4)return true
    const s=min(d,abs(v)*.125),ux=(to[0]-x)/d,uz=(to[1]-z)/d,nx=x+ux*s,nz=z+uz*s,q=k&&v>0?L+.25:.2,who=nav.near(x+ux*q,z+uz*q,a,.50);if(who&&!who.still7&&n++<240)return false
@@ -211,6 +214,20 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
  api.park=a=>{const s=a.touch7,p=api.parkFor(s);S.go(a,'xPark',p)}
  // 몸이 줄에서 벗어나 있으면 카트를 제자리에 두고 사람이 손잡이 뒤로 돌아가 똑바로 맞춤
  function* straighten(a,yaw){let n=0;a.slide7=true
+  if(globalThis.People40){
+   const k=a.cart7,clear=(x,z,w)=>bodyOk(x,z)&&rect(x+sin(w)*L,z+cos(w)*L,w)&&!mates(a,x+sin(w)*L,z+cos(w)*L,w,x,z)
+   let stages=null,j=0,ready=false
+   auto(a,()=>{
+    if(n++>94)return true
+    if(!stages){if(n%6!==1)return false;stages=People40.square(k,a.row7,L,clear);if(!stages)return false}
+    if(j===stages.length){ready=true;return true}
+    const [x,z,w]=stages[j]
+    if(!clear(x,z,w))return false
+    step(a,k,x,z,w);j++
+    return false
+   })
+   yield null;a.slide7=false;return ready
+  }
   auto(a,()=>{const k=a.cart7,t=arcOf(yaw-k.yaw);if(abs(t)<.004||n++>70)return true
    const y=arcOf(k.yaw+sign(t)*min(abs(t),.12)),bx=k.x-sin(y)*L,bz=k.z-cos(y)*L;if(!nav.free(bx,bz,.19)||!rect(k.x,k.z,y,-.015)||mates(a,k.x,k.z,y,bx,bz))return false
    step(a,k,bx,bz,y);return false});yield null;a.slide7=false;return abs(arcOf(yaw-a.cart7.yaw))<.02}

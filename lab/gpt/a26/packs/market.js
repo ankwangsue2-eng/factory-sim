@@ -332,6 +332,7 @@ const sectionCull195=(()=>{
 
  function render(t=b5Time,settle=false){
   if(disposed)throw Error('B1 disposed')
+  if(globalThis.Season40?.changed(S))changed=true
   gate11?.tickWC193?.();game?.animate?.();if(unit21){const n=unit21.updated;unit21.animate();if(n!==unit21.updated)changed=true}
   changed=section18.update(poseNow[3],poseNow[5],settle)||changed
   draws++
@@ -441,7 +442,9 @@ const sectionCull195=(()=>{
    for(let [p,q,r,n,k] of tri){
     const dx=q[0]-p[0],dy=q[1]-p[1],dz=q[2]-p[2],tx=r[0]-p[0],ty=r[1]-p[1],tz=r[2]-p[2]
     const inv=(dy*tz-dz*ty)*n[0]+(dz*tx-dx*tz)*n[1]+(dx*ty-dy*tx)*n[2]<0
-    const c=material(k);append(p,n,c);append(inv?r:q,n,c);append(inv?q:r,n,c)
+    const walk41=globalThis.ANS_FIX41!==false&&key==='prop'&&k===0xA9CBE3&&
+      Math.max(p[1],q[1],r[1])<.22&&(p[2]+q[2]+r[2])>90
+    const c=material(walk41?0x9AD9F6:k);append(p,n,c);append(inv?r:q,n,c);append(inv?q:r,n,c)
    }
    for(const [k,list,size] of [['position',P,3],['normal',N,3],['color',C,3],['uv',UV,2],['uv2',UV2,2]])if(list.length)g.setAttribute(k,new T.Float32BufferAttribute(list,size))
    const mat=new (key==='litFaces'?T.MeshBasicMaterial:T.MeshLambertMaterial)({vertexColors:true,side:(M||key==='soffit')?T.FrontSide:T.DoubleSide})
@@ -771,6 +774,13 @@ const SURF="UklGRnhtAQBXRUJQVlA4IGxtAQAwPwWdASoABAAEPi0UiUOhoSKiIpCpWFAFiWdtxKvZ
 // All logical identifiers refer to the source plan. Amalgamation only affects submissions.
 // 손님이 직원 자리로 그냥 들어가던 틈을 계산대와 같은 높이의 막음벽으로 막는다(광수 12/23).
 // [방, 가운데 x, y, 보는 쪽 x, y, 폭, 깊이, 색]. 드나드는 곳은 이미 있는 직원 막이 문 하나만 남는다.
+// 지하 1층 통로. [번호, 도면 x, y, 정면 x, y, 폭, 깊이]를 렌더링과 사람 자리에 같이 쓴다.
+const way41b=new URLSearchParams(globalThis.location?.search||'').get('way41b')==='0'?[]:[
+ [397,70.02,39.45,0,-1,.95,3.7],         // 대여실 유모차 줄
+ [3370,72.84,45.795,0,-1,.9,.2],        // 수유 칸 옆 소화전함은 통로 끝 벽을 따라 회전
+ [3375,27.955,-.849,1,0,.9,.2],         // S서 부속실
+ [3382,69.295,42.237,-1,0,.9,.2]        // 동쪽 에스컬레이터 옆
+]
 function closeFronts26(D){
  if(D.fronts26)return;D.fronts26=[]
  const gate=D.objs.find(v=>v.id===2852) // 직원 식당 문: 통로 유효 폭 0.97 m
@@ -823,6 +833,7 @@ function closeFronts26(D){
  // 광수 12/25: 손 씻는 대 둘을 끝 막음벽에 나란히, 빵 진열대 둘은 손님 복도를 보게,
  // 화장실 미화 용품은 세면대 옆 빛나는 진열장 대신 안쪽 구석의 문 달린 수납장에.
  for(const [id,x,y,a,b,w,d,more] of [
+  ...way41b,
   [2859,39.56,-1.55,0,-1,.62,.42,{label:'손 씻는 대 0.6×0.4'}],[2860,40.44,-1.55,0,-1,.62,.42,{label:'손 씻는 대 0.6×0.4'}],
   [2703,18.52,-3.125,-1,0,.63,.62],[2702,18.52,-3.835,-1,0,.75,.62]/* 냉장고 문이 벽에 걸리던 것: 개수대와 자리 바꿈 */,
   [2778,35.95,-5,0,1,1.94,.9,{label:'과자 진열장 1.9×0.9'}]/* 등진 과자 진열장을 입구 쪽으로 */,
@@ -5500,9 +5511,15 @@ function kitchen26(T,parent,entries,F){
  function support(w,d,h,rad,c){
   for(let i of [-1,1])for(let j of [-1,1])box(i*(w/2-rad*1.12),j*(d/2-rad*1.12),0,rad,rad,h,c,9)
  }
+ // Atlas 5 is matte wood. Only change the slab, in both drawing paths.
+ function diningOak41(v){
+  if(v.room==='든든 직원식당·주방')return '#a1886e'
+  if(v.room==='노을 마당(좌석 서)'||v.room==='해돋이 마당(좌석 동)')return '#ad9273'
+  return cream
+ }
  function desk(v,w,d,H){
   const rt=v.kind==='table_r',isChair=v.kind==='talk',normal=v.kind==='table'
-  let c=normal?cream:'#f1e6d9',h=max(.56,min(H,.81))
+  let c=normal?diningOak41(v):'#f1e6d9',h=max(.56,min(H,.81))
   if(L)shadow(0,0,.002,w+.15,d+.15)
   if(rt){
    oval(0,0,0,w*.56,d*.56,.044,dark);oval(0,0,.035,.077,.077,h-.084,gold,9)
@@ -5846,7 +5863,7 @@ function kitchen26(T,parent,entries,F){
   const h=max(.56,min(H,.81))
   if(w>1.21)for(let i of [-1,1])for(let j of [-1,1])near3(i*(w*.5-.079),j*(d*.5-.079),0,.044,.044,h-.06,iron,9,false)
   else{flat(0,0,.04,w*.48,d*.42,jet);near3(0,0,.04,.076,.076,h-.09,gold,9,false)}
-  near3(0,0,h-.061,w,d,.061,cream,5)
+  near3(0,0,h-.061,w,d,.061,diningOak41(v),5)
  }
  function detail(v){
   let k=v.kind,[w,d]=address(v),H=max(.038,v.h),c=v.col||cream,name=v.label
@@ -6666,8 +6683,12 @@ function kitchen26(T,parent,entries,F){
   for(let s of [-1,1])box(-w*.117,s*(d*.5-.039),h,w*.677,.039,.029,iron,9)
   box(.11,0,h+.011,.274,.29,.016,navy)
   flat(.11,0,h+.029,.186,.196,'#a4c7c6',-3)
-  box(p,-.08,h,.055,.065,.286,dark);box(p,-.08,h+.284,.334,.053,.214,jet)
-  panel(p,-.051,h+.294,.31,.19,'#ffffff','POS')
+  // 번호 기둥이 합계를 가리지 않도록 받침은 두고 화면만 저울 위로 보낸다.
+  const displayX=globalThis.Eye40B?p-.232:p
+  box(p,-.08,h,.055,.065,.286,dark)
+  if(displayX!==p)box((p+displayX)*.5,-.08,h+.254,p-displayX,.044,.03,dark)
+  box(displayX,-.08,h+.284,.334,.053,.214,jet)
+  panel(displayX,-.051,h+.294,.31,.19,'#ffffff','POS')
   box(p,.158,h,.209,.113,.066,dark)
   const X=w*.393,Y=0
   box(X,Y,h,.037,.035,1.344,iron)
@@ -7133,6 +7154,7 @@ function kitchen26(T,parent,entries,F){
  function free(){
   for(let k of ['pointerdown','pointerup'])R.domElement.removeEventListener(k,tap)
   food26?.dispose();market26.dispose();scene.removeFromParent();for(let r of owned)r.dispose();cache.clear()
+  globalThis.SeasonStore40?.free(scene)
   if(window.Unit21===api)delete window.Unit21
  }
  // Portrait menus, B1 food hall and takoyaki stall. Each shop keeps its own full-size picture (N1~N8, 3:4)
@@ -7315,10 +7337,11 @@ function kitchen26(T,parent,entries,F){
   }
  }
  const menus26b=menuBoards.size?await hangMenus():null;
+ if(underground)globalThis.SeasonStore40?.market(scene,D.objs,baseH,menuBoards)
  const food26=underground?kitchen26(T,scene,D.objs.map(v=>[v.id,v]),0):null;
  foods26=underground&&globalThis.MarketFood26?globalThis.MarketFood26.create(T,scene,D.objs,{ground:baseH}):null;await foods26?.loaded;if(foods26)owned.push(foods26);
  if(food40&&foods26)stock40(foods26)
- const api={market26,food26,foods26,menus26b,artKeys:Object.keys(slots).filter(k=>marketArt?.anchors[k]),data:D,objects:furnById,scene,allGoods,doors:leaves,lift26(i,on){const d=leaves[i];if(!!d.lift26===on)return false;d.lift26=on;doorStamp++;return true},leaf26(i,pose){const d=leaves[i],o=objects.concat(site,motors).find(o=>o.key==='door'+i);if(!o)return null;part26=2;d.pose26=pose;try{start(4,3);o.draw();return done().parts}finally{part26=0;d.pose26=null}},ink26:{solid,blend},alerts,review:()=>({mapped:[...samples.keys()],used:[...seen],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
+ const api={slotRect26:k=>slots[k]?slots[k].slice():null/* 빠름지하 12/27: 그림판 칸 자리(그림판을 되읽지 않고 확인하게) */,market26,food26,foods26,menus26b,artKeys:Object.keys(slots).filter(k=>marketArt?.anchors[k]),data:D,objects:furnById,scene,allGoods,doors:leaves,lift26(i,on){const d=leaves[i];if(!!d.lift26===on)return false;d.lift26=on;doorStamp++;return true},leaf26(i,pose){const d=leaves[i],o=objects.concat(site,motors).find(o=>o.key==='door'+i);if(!o)return null;part26=2;d.pose26=pose;try{start(4,3);o.draw();return done().parts}finally{part26=0;d.pose26=null}},ink26:{solid,blend},alerts,review:()=>({mapped:[...samples.keys()],used:[...seen],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
  window.Unit21=api
  return api
 }
@@ -7405,5 +7428,17 @@ function kitchen26(T,parent,entries,F){
  }
  globalThis.ANSMarket21=async (T,S,art)=>fitOut(T,deck,S,null,null,art)
  globalThis.ANSMarket21.combine=fixedEscalator
+ // 보행 자료에는 집기 번호가 없으므로 첫 조립 전 위치를 보관한다. 재입장해도 더 밀지 않는다.
+ const before41b=way41b.map(([id])=>deck.objs.find(o=>o.id===id).basis.slice(0,2))
+ globalThis.ANSMarket21.way41b=plan=>{
+  if(!plan)return
+  way41b.forEach(([id,x,y,nx,ny,w,d],i)=>{
+   const [a,b]=before41b[i],X=+(260+x).toFixed(3),Z=+(18-y).toFixed(3),angle=+Math.atan2(nx,-ny).toFixed(4)
+   const o=plan.D.items.find(t=>t[0]==='solid'&&Math.abs(t[1]-260-a)<.001&&Math.abs(t[2]-18+b)<.001&&t[3]===w&&t[4]===d)
+   if(o){o[1]=X;o[2]=Z;o[5]=angle}
+   const gear=plan.F.gear?.find(t=>t.id===id)
+   if(gear)Object.assign(gear,{x:X,z:Z,a:angle})
+  })
+ }
 
 })();

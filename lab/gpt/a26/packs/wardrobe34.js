@@ -16,7 +16,7 @@ function one(x,valid,label){
  check(a.length&&a.every(v=>valid.includes(v)),label+' '+a)
  return Object.freeze(Array.from(new Set(a)))
 }
-function season(){const v=G.ANS_SEASON??'겨울';check(seasons.includes(v),'계절 '+v);return v}
+function season(){const v=G.ANS_SEASON??'여름';check(seasons.includes(v),'계절 '+v);return v}
 function hash(s){
  let a=2166136261
  for(let c of String(s))a=Math.imul(a^c.charCodeAt(0),16777619)

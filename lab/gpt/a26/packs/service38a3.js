@@ -50,6 +50,7 @@ function at(ch,s,rev,request){
   lift:r.f?0:mix(p[3],H[q[2]]+q[3]-H[k],u),walk:!hold,act:hold?'card':r.f?'staffWalk':'stair'}
 }
 function point(j,m,request){
+ if(G.People40)m=G.People40.pulse(j,m)
  const {left:l,right:r,ride}=j
  const split=j.a+(j.b-j.a)*l.d/(l.d+r.d||1)
  const a=ride?ride[0]:split,b=ride?ride[1]:split

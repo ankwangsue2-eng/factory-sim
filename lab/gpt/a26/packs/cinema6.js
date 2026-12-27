@@ -663,7 +663,7 @@ function install(){
     x=a*k;z=b*k
     if(!clear(x,z)&&hypot(a,b)<.12){x=z=0}
    }
-   o.x+=x;o.y-=z;offsets.set(o.id,[x,z])
+   o.x+=x;o.y-=z;G.People40?.center(nav,o,ghosts.get(o.id),dt,true);offsets.set(o.id,[x,z])
   }
  }
 
@@ -735,6 +735,7 @@ function install(){
    }
    for(const o of items){
     if(abs(o.h-h)>1.45||o.k==='wc')continue
+    G.People40?.center(nav,o,ghosts.get(o.id),dt)
     reserveAt(o.id,o.x,o.y,o.yaw,travels37(o)&&!o.r.halt)
     if(cycle)continue
     if(o.speed<.01&&o.q.b-o.t>1.6||o.r.halt||o.r.still)continue// 멈춰 기다리는 동안은 앞길을 비워 줌: 앞사람이 빠져나갈 수 있게

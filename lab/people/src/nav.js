@@ -23,7 +23,28 @@ function buildNav(d,key){
  // 12층 북쪽은 2개 동 사이에 보행판이 없다. 바깥 윤곽은 양쪽을 한꺼번에 감싼다.
  // floor-12F.plate의 안쪽 끝은 x=33.28 / 46.72, 북측 시작은 y=61.75(세계 좌표 260+x,18-y).
  if(key==='12F')add(300,-52.875,13.44,18.25,0,'court38',-1)
- for(let [k,x,y,w,h,a,,id]of d.items)add(x,y,w,h,a,k,id)
+ // Retain the 12F fire leaves in both the public and the staff graph.
+ // The latter is rebuilt from a list that drops generic door records.
+ // No leaf controller means the pictured slab stays shut.
+ const lock41=globalThis.ANSArm41&&key==='12F'
+ const fire41=lock41?[
+  [281.2,-49.8,0],[318.8,-49.8,0],[277.2,-47.6,0],[322.8,-47.6,0],
+  [281.2,-47.6,0],[318.8,-47.6,0],[266,-31,0],[334,-31,0],
+  [268,-29.5,Math.PI/2],[332,-29.5,Math.PI/2]
+ ]:[]
+ const isFire=(x,z)=>fire41.some(p=>Math.abs(x-p[0])<.015&&Math.abs(z-p[1])<.015)
+ for(let [k,x,y,w,h,a,,id]of d.items){
+  if(k==='door'&&lock41&&isFire(x,y))continue
+  add(x,y,w,h,a,k,id)
+ }
+ for(const [x,z,a] of fire41){
+  add(x,z,1.4,.14,a,'fire41',-1)
+  const p=objects.at(-1)
+  p.open41=()=>{
+   const h=globalThis.ANSArm41?.leaves?.get(key+'|'+x+'|'+z)
+   return !!h&&h.open>=.985
+  }
+ }
  for(const p of d.cores)for(let j=0;j<p.length;j++){
    let [x,y]=p[j],[a,b]=p[(j+1)%p.length]
    add((x+a)/2,(y+b)/2,Math.hypot(x-a,y-b),.025,Math.atan2(y-b,a-x),'core',null)
@@ -35,12 +56,14 @@ function buildNav(d,key){
  // 건물 둘레 밖은 못 디딤. 벽 물건이 없는 앞면(7층 휜 유리)에서 긴 의자 뒤로 빠져나가 건물 밖에 갇히던 것. 칸마다 0 안 · 1 둘레가 지나감 · 2 밖
  const zone=new Uint8Array(90*103),B=d.boundary;for(let k=0;k<zone.length;k++)zone[k]=inside(B,256+k%90+.5,-66+(k/90|0)+.5)?0:2
  for(let i=0;i<B.length;i++){const p=B[i],q=B[(i+1)%B.length],n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.05)||1;for(let j=0;j<=n;j++){const k=bin(p[0]+(q[0]-p[0])*j/n,p[1]+(q[1]-p[1])*j/n);if(k>=0&&k<zone.length)zone[k]=1}}
- function free(x,y,r=.258,owner=-1){
+ // bench: 앉은 채 같은 긴 의자 위를 옆으로 옮길 때만 참(seats9.js) — 이어진 앉는 칸끼리는 한 물건으로 봄
+ function free(x,y,r=.258,owner=-1,bench=false){
    if(x<x0+r||y<y0+r||x>x1-r||y>y1-r)return false
    const cell=bin(x,y);if(zone[cell]&&(zone[cell]===2||!inside(B,x,y)))return false
    let row=boxes[cell]
    for(let i=0;i<row.length;i++){
-    const k=row[i];if(k.type==='chair'&&k.id===owner)continue
+    const k=row[i];if(k.type==='fire41'&&k.open41())continue
+    if(k.type==='chair'&&(k.id===owner||bench&&owner>=0&&d.chairs[k.id][8]&&d.chairs[owner][8]&&dsq(k.x-x,k.y-y)<1.3))continue
     const a=x-k.x,b=y-k.y,l=Math.abs(k.c*a-k.s*b)-k.u,t=Math.abs(k.s*a+k.c*b)-k.v
     if(l>=r||t>=r)continue
     if(l<=0||t<=0||l*l+t*t<r*r)return false

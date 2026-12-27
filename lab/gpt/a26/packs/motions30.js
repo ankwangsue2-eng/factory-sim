@@ -5376,6 +5376,7 @@ function write(batch,index,o,origin=O,yaw=0,a=null,weight=1,walk=false){
    ps[m+3+n*12]*=1-weight
   }ps[m+11]=0;per.needsUpdate=true}
  for(let j=0;j<2;j++)palm37(B,K+(11+j*3)*12,k)
+ globalThis.ANSArm41?.apply(B,index,a||{stature:k,walk:walk?1:0,ra:yaw})
  if(batch.data)batch.data.needsUpdate=true
  return o
 }
@@ -5506,6 +5507,16 @@ function settle37(batch,people,n,time){
   const low=pay||trial&&trial.task!=='체험 마침'&&!a.bed36||wear&&!['모자','목도리','안경','가방'].includes(wear)
   for(let j=0;j<2;j++){
    const off=i*288+(11+3*j)*12
+   // During transit, brake relative to the shoulder instead of leaving
+   // the wrist at a stale point in the world as the actor moves away.
+   if(globalThis.ANSArm41&&(a.ride6||a.walk>.035||a.state==='liftWait'||a.state==='liftIn')&&!pay&&!trial&&!wear){
+    const i0=off-24,here=[B[i0+3],B[i0+7],B[i0+11]]
+    const sockets=r.socket41??=[],old=sockets[j]
+    if(old&&r.h[j]&&dt>=0&&dt<=.32){
+     for(let c=0;c<3;c++)r.h[j].w[c]+=here[c]-old[c]
+    }else r.h[j]=null
+    sockets[j]=here
+   }else if(r.socket41)r.socket41[j]=null
    if(low&&B[off+7]>B[off-24+7]-.012){
     const side=a.reach6?.side<0?0:1
     if(trial&&a.reach6?.k>.1&&side===j)touch37(B,off,B[off-24+7]-.012,a.stature||1)

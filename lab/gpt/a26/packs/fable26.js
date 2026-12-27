@@ -70,7 +70,7 @@ function make(T,parent,key,h,external=false){
  function line(p,r,c,n=5){for(let i=1;i<p.length;i++)bar(...p[i-1],...p[i],r,c,n)}
  function rail(x,z,y,w,d,H,c,r=.012){for(let i of [-1,1]){box(x,z+i*(d-r)/2,y,w,r,H,c);box(x+i*(w-r)/2,z,y,r,d-r*2,H,c)}}
  function shade(x,z,w,d,y=0){face(rim(x,z,y+.002,w,d),'261b18',1,'foot',[0,0,1,0,1,1,0,1])}
- const A=1024,tiles=new Map();let can,g,X=2,Y=2,row=0
+ const A=key==='roof'&&eye40T?512:key==='yard'&&eye40T?256:1024,tiles=new Map();let can,g,X=2,Y=2,row=0
  function print(x,z,y,w,H,title,bg=ink,fg=paper,a=0,flat=false,px=0,draw){
   if(!can){can=document.createElement('canvas');can.width=can.height=A;g=can.getContext('2d')}
   const id=[title,bg,fg,px,(w/H).toFixed(2)].join('|')
@@ -101,6 +101,11 @@ function make(T,parent,key,h,external=false){
    }
    if(k==='glass'||k==='foot'){o.transparent=true;o.depthWrite=false;o.opacity=k==='glass'?.19:.45}
    const m=new T.MeshBasicMaterial(o),mesh=new T.Mesh(g,m);m.forceSinglePass=true;mesh.name=root.name+' · '+k;root.add(mesh);trash.push(g,m);stats.draws++
+  }
+  // 형상과 글자판을 다 만든 뒤 조립용 숫자 배열만 놓아 준다. 화면에는 같은 버퍼가 남는다.
+  if(eye40T&&/^(?:1[4-7]F|roof|yard)$/.test(key)){
+   for(const name of Object.keys(packs))delete packs[name]
+   tiles.clear()
   }
   if(!external)root.position.set(-260,h,-18)
   parent.add(root);return {root,stats,dispose(){root.removeFromParent();trash.forEach(t=>t.dispose());if(can)can.width=can.height=1}}
@@ -912,7 +917,7 @@ if(key==='out'){
 }
 
 // 40T · 도면의 북쪽은 +y, 소품의 앞쪽은 +z. 기존 층 묶음과 글자판을 그대로 쓴다.
-if(eye40T&&/^(?:1[4-7]F|roof|out)$/.test(key)){
+if(eye40T&&/^(?:1[4-7]F|roof|yard)$/.test(key)){
  const place=(id,title,x,y,dir=0,base=0)=>at('T'+id+' · '+title,260+x,18-y,dir,base)
  function type(c,t,x,y,s,color,align='left',weight=700,maxWidth){
   c.fillStyle='#'+color;c.font=weight+' '+s+'px Pretendard,"Noto Sans CJK KR",sans-serif'
@@ -1075,6 +1080,248 @@ if(eye40T&&/^(?:1[4-7]F|roof|out)$/.test(key)){
    })
   }
  }
+
+ // 상판 위의 안내는 얇은 이름판과 실제 받침에 함께 고정한다.
+ function card(x,z,y,w,h,a,b,c=ink){
+  const base=.012
+  box(x,z,y,w+.024,.081,base,'b49663',.008)
+  box(x,z,y+base,w,.016,h,'c8af81')
+  print(x,z+.009,y+base+h*.5,w-.009,h-.009,a+' · '+b,c,paper,0,false,168,(g,W,H)=>{
+   type(g,a,W*.5,H*.342,H*.32,'fff7e1','center',700,W-12)
+   strip(g,W*.1,H*.60,W*.8,1,'d4b16b')
+   type(g,b,W*.5,H*.798,H*.177,'f5dbab','center',500,W-16)
+  })
+ }
+ function roll(x,z,y){
+  // 영수증 프린터와 종이 한 장
+  box(x,z,y,.139,.133,.072,ink,.012)
+  box(x,z,y+.072,.135,.126,.026,'435059',.009)
+  box(x,z+.016,y+.098,.109,.009,.002,black)
+  box(x,z+.016,y+.100,.085,.002,.063,'fff8e6')
+  for(let j=0;j<5;j++)box(x-.006,z+.0175,y+.116+j*.008,.047+.012*(j%3),.001,.002,'9b9b92')
+  box(x+.046,z+.051,y+.098,.016,.005,.002,'72daad')
+ }
+
+ if(key==='16F'){
+  // 실제 쇼케이스 안에 있는 3단 × 4열 디저트. 원래 서 있는 빈 꼬리표 앞에 붙인다.
+  place('14','전망 카페 · 진열 디저트 가격',18.85,61.45,S)
+  const sweets=[
+   [['밤 타르트',6500],['카라멜 타르트',6500],['초코 타르트',6800],['딸기 타르트',7200]],
+   [['모카 케이크',7000],['초코 케이크',7200],['딸기 케이크',7500],['치즈 케이크',6900]],
+   [['초코 컵케이크',5900],['딸기 컵케이크',6200],['바닐라 컵케이크',5700],['모카 컵케이크',5900]]
+  ]
+  for(let i=0;i<3;i++)for(let j=0;j<4;j++){
+   const [name,price]=sweets[i][j],x=-.302+.2*j,y=.24+.245*i+.019
+   box(x,.196,y-.002,.133,.011,.061,'8a6944')
+   print(x,.202,y+.0285,.128,.057,name,'fff5de',ink,0,false,126,(g,w,h)=>{
+    type(g,name,w*.5,16,17,ink,'center',600,w-8)
+    type(g,String(price/1000|0)+','+String(price%1000).padStart(3,'0')+'원',w*.5,40,20,'79452e','center')
+   })
+  }
+  // 83번 아래 칸의 원래 쟁반 9개와 수거함, 위 쟁반의 잔과 접시는 그대로 둔다.
+  place('15','전망 카페 · 반납 안내와 냅킨',18.05,61.40,S,.750)
+  box(-.069,.202,.258,.417,.007,.042,'856338')
+  print(-.069,.206,.279,.411,.039,'사용한 잔은 여기에','345552',paper,0,false,222)
+  box(.222,-.012,.3,.125,.138,.114,'81553b',.01)
+  box(.222,-.012,.414,.122,.132,.005,brass)
+  for(let j=0;j<7;j++)box(.222,-.055+j*.013,.419,.101,.009,.053-.011*(j%3),'fff5de')
+  print(.222,.058,.36,.106,.038,'냅킨',dark,paper,0,false,84)
+  place('16','바 · 안내대 예약과 영수증',57.2,62.975,S,1.10)
+  card(-.342,.008,0,.263,.15,'예약 확인','RESERVATIONS','372236')
+  roll(.39,-.032,0)
+  // 예약 명부와 대기표 출력기는 287번에 이미 있다. 15 cm가 비는 손님 쪽 가장자리만 쓴다.
+  place('17','레스토랑 · 대기 안내와 호출종',38.025,66.075,E,1.1)
+  card(-.012,.166,0,.224,.122,'대기 등록','WAITING LIST','473435')
+  turn(.268,.208,0,[[0,.050],[.009,.050],[.014,.043]],'533529',14)
+  turn(.268,.208,.014,[[0,.043],[.012,.042],[.033,.031],[.04,.018],[.043,.010]],'d1a157',16)
+  cyl(.268,.208,.057,.006,.009,steel,7)
+  cyl(.268,.208,.066,.011,.006,brass,9)
+  box(-.272,.185,0,.102,.077,.012,'49343a',.008)
+  cyl(-.272,.185,.012,.019,.028,brass,10)
+  bar(-.272,.185,.04,-.318,.18,.17,.006,ink,8)
+  bar(-.318,.18,.17,-.324,.179,.187,.007,brass,7)
+
+  // 카운터 면에 밀착. 선반 91은 실제 잔이 있으므로 그대로 둔다.
+  place('18','전망 카페 · 무인 주문기 방향',21.4,61.25,S)
+  box(0,.001,.464,.768,.026,.258,'936537')
+  print(0,.015,.593,.747,.236,'무인 주문기','324b47',paper,0,false,318,(g,W,H)=>{
+   type(g,'무인 주문기',17,36,31,'ffedd1')
+   type(g,'SELF ORDER',19,76,18,'ebcb9e')
+   strip(g,214,49,75,5,'f7d496')
+   g.beginPath();g.moveTo(265,26);g.lineTo(292,51);g.lineTo(265,77)
+   g.strokeStyle='#f7d496';g.lineWidth=6;g.stroke()
+  })
+  // 25 cm 폭의 원래 사물함 문마다 손잡이 옆과 통풍구 밑 사이에 번호를 붙인다.
+  for(const east of [true,false]){
+   place(east?'19':'20',(east?'동':'서')+'쪽 직원실 · 사물함',east?71.444:8.556,69.6,east?E:W)
+   for(let i=0;i<16;i++)for(let k=0;k<2;k++){
+    const x=(i-7.5)*.25,tag=(east?'E ':'W ')+String(i*2+2-k).padStart(2,'0')
+    print(x,.002,.681+.879*k,.111,.046,tag,east?'385365':'35625f',paper,0,false,50)
+   }
+  }
+ }
+
+
+ if(key==='17F'){
+  // 폭 21.6 cm 대리석 맨 앞 단에는 작고 낮은 비품만 두고 양쪽 창구를 비운다.
+  place('21','라운지 · 접수대 호출종과 서명 펜',40,67.308,S,1.05)
+  turn(-.065,0,0,[[0,.068],[.011,.067],[.018,.055]],'48352d',14)
+  turn(-.065,0,.018,[[0,.055],[.009,.053],[.036,.041],[.05,.025],[.053,.014]],'e0b971',16)
+  cyl(-.065,0,.071,.007,.012,ink,8);cyl(-.065,0,.083,.013,.009,brass,10)
+  card(.153,-.006,0,.19,.092,'안내','CONCIERGE','2e3f3d')
+  for(const q of [-1,1]){
+   const x=q*1.169
+   box(x,0,0,.105,.092,.014,'402d30',.01)
+   cyl(x,0,.014,.019,.027,'917048',10,.014)
+   bar(x,0,.041,x+q*.04,-.008,.179,.006,ink,7)
+   bar(x+q*.04,-.008,.179,x+q*.045,-.009,.195,.007,brass,7)
+   // 접수용 키보드와 마우스는 직원 쪽 낮은 상판에 있다.
+   box(.73*q,-.434,-.31,.339,.119,.013,ink,.009)
+   for(let r=0;r<4;r++)for(let j=-5;j<=5;j++)box(.73*q+j*.029,-.434+(r-1.5)*.026,-.297,.025,.02,.004,j===0&&r===0?'968369':'657072')
+   pad(.73*q-.226,-.446,-.31,.063,.084,.027,'374043',.031)
+  }
+  // 17층 세 칸짜리 와인장. 기존 병목과 위 조명 사이의 빈 높이만 사용한다.
+  place('22','샴페인 바 · 와인장 윗단',6.525,62.69,N)
+  for(let j=-1;j<=1;j++){
+   const u=j*1.4
+   box(u,.029,1.827,1.35,.062,.024,'a37a54')
+   box(u,.060,1.827,1.35,.005,.022,brass)
+   for(const s of [-1,1])box(u+s*.615,.028,1.775,.034,.056,.052,'846349')
+   for(let k=-3;k<=3;k++){
+    const x=u+k*.165,m=['514037','364a38','3d3036','344739','604939'][(k+5*j+11)%5]
+    const t=(k+3)%3===0?.276:.255
+    turn(x,.029,1.851,[[0,.026],[.012,.029],[t*.60,.029],[t*.72,.014],[t*.78,.011],[t,.012]],m,9)
+    cyl(x,.029,1.851+t-.052,.0125,.053,(j+k)%2?'d7b26b':'a6614a',8)
+    cyl(x,.029,1.912,.0296,.067,'f5ebcd',10)
+    box(x,.059,1.944,.033,.002,.013,(k+j)%2?'734535':'40644c')
+   }
+   print(u,.064,1.837,.175,.021,['BLANC','BRUT','ROSÉ'][1+j],ink,paper,0,false,130)
+  }
+
+  // TV는 원래 천장 구조와 회전축을 유지한다. 세 장식장은 상판 위만 쓴다.
+  for(const x of [35,40,45]){
+   place('23','라운지 · TV 장식장과 음향 기기',x,74.295,S,.78)
+   for(const s of [-1,1])box(s*.326,-.10,0,.103,.094,.013,black)
+   pad(0,-.1,.013,1.062,.132,.086,'34363a',.022)
+   box(0,-.032,.024,1.027,.006,.062,'232527')
+   for(let j=0;j<4;j++)box(0,-.028,.032+.014*j,.995,.003,.004,'48494a')
+   box(.414,-.026,.049,.052,.005,.014,'87ccaf')
+   for(const s of [-1,1])box(s*.52,-.101,.028,.015,.115,.058,'99734e')
+   local(x===40?-.589:.624,.115,0,x===40?-.32:.24,()=>{
+    box(0,0,0,.179,.263,.015,'8e6246',.01)
+    rail(0,0,.015,.179,.263,.015,'ab8259',.007)
+    pad(0,0,.015,.062,.195,.022,'242427',.01)
+    for(let i=-2;i<=2;i++)for(let j of [-1,1])box(.013*j,i*.028,.037,.02,.014,.004,i===-2&&j<0?'b35c45':'979e9c')
+   })
+  }
+ }
+
+
+ if(key==='roof'){
+  const z0=G.ANS17?.roof||79.7
+  // 기존 옥상 설비 외피의 수직면만 쓴다. 각 층의 원점과 무관하다.
+  function label(u,z,a,b,c){
+   box(u,.01,z-.135,.58,.024,.27,'343f47')
+   print(u,.024,z,.555,.247,a,'edf3ed',ink,0,false,148,(g,w,h)=>{
+    strip(g,0,0,6,h,c);type(g,a,12,h*.34,22,'263748')
+    type(g,b,13,h*.756,13,'435662')
+   })
+  }
+  place('24','냉각탑 · 흡기 루버와 구획',33.20,68.6,E,z0)
+  for(const s of [-1,1]){
+   for(const j of [-1,1]){
+    const x=s*2.055+j*.993
+    for(let i=0;i<4;i++){
+     const z=.10+i*.60
+     box(x,.005,z,1.916,.012,.407,'27383f')
+     for(let k=0;k<4;k++){
+      const y=z+.022+k*.095
+      const l=x-.941,r=x+.941
+      face([[l,.012,y+.069],[r,.012,y+.069],[r,.034,y+.014],[l,.034,y+.014]],'798995')
+      box(x,.031,y+.002,1.882,.006,.014,'9eafba')
+     }
+    }
+   }
+   const u=s*2.055
+   box(u,.03,.01,.074,.038,2.59,'44515d')
+   local(0,.027,0,0,()=>label(u+.491,1.436,s<0?'CT  01':'CT  02','냉각탑','dca04d'))
+  }
+  place('25','공조기 · 필터 점검문과 통풍구',46.80,68.60,W,z0)
+  for(const s of [-1,1]){
+   const x=s*2.067
+   for(let i=0;i<4;i++){
+    let u=x+(i-1.5)*.99
+    box(u,.004,.13,.971,.01,1.48,'81919d')
+    box(u,.012,.16,.938,.012,1.42,'bcc7cd')
+    for(let k of [.38,1.26])box(u-.434,.024,k,.043,.018,.125,'60747f')
+    box(u+.345,.025,.79,.077,.018,.216,'35414b')
+    box(u+.346,.035,.808,.025,.013,.178,'a7b6bf')
+    if(i===1)local(0,.012,0,0,()=>label(u-.073,1.34,s<0?'AH  01':'AH  02','공조기','237073'))
+    if(i%2===0)for(let j=0;j<6;j++)box(u,.021,.324+j*.049,.574,.01,.024,'5f727e')
+   }
+  }
+  for(const west of [true,false]){
+   place(west?'26':'27',(west?'서':'동')+'쪽 옥상 계단실 · 층과 방향',west?25.20:54.80,66.8,west?E:W,z0)
+   const x=west?-1.57:1.57
+   box(x,.011,1.274,.635,.024,.682,'25333b')
+   print(x,.026,1.615,.598,.648,west?'RF A':'RF B','f5f1df',ink,0,false,132,(g,w,d)=>{
+    strip(g,0,0,w,34,west?'1d6663':'2c526b')
+    type(g,west?'서쪽 계단':'동쪽 계단',w/2,17,19,'ffffff','center')
+    type(g,west?'A':'B',w/2,72,62,'213943','center')
+    type(g,'옥상  RF',w/2,120,20,'213943','center')
+   })
+  }
+ }
+
+
+ if(key==='yard'){
+  // 중정은 4층 마당 묶음에 둔다. 해당 장면과 함께 생기고 폐기되므로 저층 단면에 떠 있지 않는다.
+  place('28','중정 · 무대 리프트 앞면',49.165,10.49,N)
+  box(0,.002,.131,.852,.007,.313,'aa875c')
+  print(0,.006,.287,.835,.298,'무대 리프트','233942',paper,0,false,240,(g,w,h)=>{
+   type(g,'무대 리프트',w*.57,30,27,'fff3d9','center')
+   type(g,'STAGE LIFT',w*.57,64,16,'e2bd80','center')
+   strip(g,14,21,23,44,'f6eddc');strip(g,18,25,15,35,'233942')
+   strip(g,20,49,11,4,'d7b675')
+   for(let i=0;i<3;i++)strip(g,24-i*3,33+i*3,3+6*i,3,'d7b675')
+  })
+  for(const s of [-1,1]){
+   box(.713*s,.002,.044,.045,.006,.495,'c8a462')
+   for(const y of [.078,.49])bar(.714*s,.005,y,.714*s,.008,y,.009,'765946',6)
+  }
+  // 원래 돌 벤치의 외곽과 다리 중심을 따른다. 통로로는 나오지 않는다.
+  for(const x of [26.98,28.91,51.09,53.02]){
+   place('29','중정 · 정원 벤치의 좌판과 발굽',x,12.16,S,.012)
+   for(const s of [-1,1]){
+    const u=s*.612
+    box(u,0,.002,.161,.352,.033,'4f4942')
+    box(u,0,.326,.158,.351,.028,'685747')
+    for(const z of [-1,1]){
+     box(u,z*.172,.196,.093,.015,.068,'a88a5e')
+     for(let j of [-1,1])bar(u+.03*j,z*.18,.229,u+.03*j,z*.182,.229,.006,'4d463e')
+    }
+   }
+   for(let j=0;j<4;j++){
+    const z=(j-1.5)*.104
+    box(0,z,.450,1.766,.098,.009,j%2?'a47754':'b48560',.007)
+    for(let s of [-1,1])cyl(s*.612,z,.459,.006,.001,'78573c',6)
+   }
+  }
+  // 이름표는 화분 안의 흙에서 시작한다. 조명과 줄기를 가리지 않게 가장자리 안쪽으로 붙인다.
+  for(const west of [true,false])for(const y of [19.4,25.4,31.4]){
+   place('30','중정 · 느티나무 수종 표시',west?23.25:56.75,y,west?E:W,.551)
+   box(.08,.30,0,.026,.023,.218,'574437')
+   box(.08,.30,.213,.282,.017,.151,'ad956e')
+   print(.08,.310,.288,.272,.141,'느티나무','264e42',paper,0,false,196,(g,w,h)=>{
+    type(g,'느티나무',14,31,31,'fff9e8')
+    strip(g,14,55,164,1,'e5d5ab')
+    type(g,'Zelkova serrata',14,77,18,'efe7cf','left',500)
+    g.fillStyle='#b6cc92';g.beginPath();g.ellipse(160,29,10,21,.75,0,tw);g.fill()
+    g.strokeStyle='#264e42';g.lineWidth=2;g.beginPath();g.moveTo(143,47);g.lineTo(165,24);g.stroke()
+   })
+  }
+ }
+
 
 }
 

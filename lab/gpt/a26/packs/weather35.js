@@ -16,7 +16,7 @@ const pattern=[
 function forecast(season,date=Date.now(),override=setting){
  const day=floor((date+32400000)/86400000)
  const i=max(0,seasons.indexOf(season))
- const auto=pattern[i][((day*7+i*5)%12+12)%12],kind=override==='자동'?auto:override
+ const auto=pattern[i][((day*7+i*5)%12+12)%12],chosen=override==='자동'?auto:override,kind=chosen==='눈'&&i!==3?'맑음':chosen
  const rain=kind==='비',snow=kind==='눈',wind=kind==='바람',angle=.6+.78*sin(day*23+i)
  const speed=(wind?6.2:rain?2.75:snow?1.65:.72)*[1.06,.86,1.2,1][i]
  return {kind,auto,season,day,speed,angle,rain,snow,wind,wet:rain||snow}
@@ -33,7 +33,7 @@ function now(){
 function set(v){
  if(v==null)v='자동'
  if(!modes.includes(v))throw RangeError('자동, 맑음, 비, 눈, 바람')
- setting=v;serial++;now();update();G.Day33?.redraw?.()
+ setting=v;serial++;now();G.Season40?.sync();update();G.Day33?.redraw?.()
 }
 Object.defineProperty(G,'ANS_WEATHER',{get:()=>now().kind,set,configurable:true})
 function ui(k){

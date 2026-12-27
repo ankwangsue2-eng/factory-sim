@@ -39,6 +39,7 @@ function palette(p){
  fill(out?.색||0,o,44,(!coat&&top?.형==='반팔')?1:0)
  fill(p.가방?.배색||0,o,48,p.계절==='겨울'?1:0)
  fill(out?.배색||0,o,52,coat?1:0)
+ G.ANS_CLOTH40?.palette(p,o)
  return o
 }
 function uniforms(T,w,h){
@@ -260,7 +261,7 @@ function extraBlock(T,parts){
  }
  return {x,ix,normal,joint,tint,rgb}
 }
-function putExtras(g,b,o,slot,k){
+function putExtras(g,b,o,slot,k,panel41=0){
  const A=g.attributes
  for(let i=0;i<b.joint.length;i++){
   const ix=i+o
@@ -276,6 +277,7 @@ function putExtras(g,b,o,slot,k){
   }
   A.aC.array[4*ix+3]=b.tint[i]*10
   A.aM.array[4*ix]=193;A.aM.array[4*ix+2]=255
+  if(panel41)a[4*ix+3]=16*panel41
   A.aS.array[ix]=slot
  }
  for(let i=0;i<b.ix.length;i++)g.index.array[k+i]=o+b.ix[i]
@@ -295,7 +297,7 @@ function customBlock(T,chunks,slot){
  const g=meshData(T,n,k),A=g.attributes,joints=A.aJ.array,weights=A.aW.array,nrm=A.aN.array,material=A.aM.array,diff=A.aD.array,uv=A.aT.array
  let vo=0,io=0
  for(let part of chunks){
-   const block=extraBlock(T,[part])
+   const block=extraBlock(T,[part]),slot40=G.ANS_CLOTH40?.slot(part)||0
    putExtras(g,block,vo,slot,io)
    const {skinWeight,skinIndex,blend34,rough34,seat,seat34,cls,bind}=part
    for(let i=0;i<block.joint.length;i++){
@@ -337,8 +339,13 @@ function customBlock(T,chunks,slot){
         weights[largest]+=255-sum
       }
     }
-    nrm[b+3]=cl
-    uv[2*j]=Math.max(0,part.pattern||part.fabric?.[0]||0)*1024
+    // Do not carry the pose of a skirt into the shins packed with it.
+    let panel41=part.panel41||0
+    if(panel41===1&&cl!==7)panel41=0
+    if((panel41===2||panel41===8)&&(cl===2||cl===3||y>.98))panel41=0
+    if(panel41===5&&y>=1.515)panel41=0
+    nrm[b+3]=cl+16*panel41
+    uv[2*j]=Math.max(0,part.pattern||part.fabric?.[0]||0)*1024+slot40
     uv[2*j+1]=Math.round((part.pitch||part.fabric?.[1]*1000||42)*64)
    }
    vo+=block.joint.length;io+=block.ix.length
@@ -426,7 +433,8 @@ function compile(T,batch,ids,opt){
   }
   for(let [name,b]of extList){
    byName.set(name,bin.length)
-   putExtras(geo,b,off,bin.length,io);bin.push([io*4,b.ix.length]);io+=b.ix.length;off+=b.joint.length
+   const panel41=name==='배낭'?4:name==='토트'?3:name==='크로스'?6:0
+   putExtras(geo,b,off,bin.length,io,panel41);bin.push([io*4,b.ix.length]);io+=b.ix.length;off+=b.joint.length
   }
   if(off!==cap||io!==ic||!bCount||!iCount)throw Error('옷장 결합 길이 오류')
  }
@@ -434,7 +442,8 @@ function compile(T,batch,ids,opt){
  rebuild()
  const L=bin.length,rows=uniforms(T,L,H),dyes=uniforms(T,NC,H),uniforms0=sources[0].m.u
  const face38=G.ANS_FACES38?.create(T,H,ids),base38=shader(sources[0].t.mesh.material[0],d)
- const [vs,fs]=face38?face38.shader(...base38):base38
+ const skin38=face38?face38.shader(...base38):base38
+ const [vs,fs]=G.ANS_CLOTH40?.shader(...skin38,true)||skin38
  const uniforms34={bones:uniforms0.bones,per:uniforms0.per,rest:uniforms0.rest,
    map:{value:texture},rowT:{value:rows.map},refT:{value:ref.map},fabric34:{value:dyes.map},grid:{value:new T.Vector2(grid,grid)}}
  if(face38)Object.assign(uniforms34,face38.uniforms)
@@ -604,7 +613,7 @@ function babies(T,herd,key,book){
   for(let e of herd.list)if(e.shown){
    if(e.kind==='baby'){
     const a=e.owner
-    const p=e.look34||book.person(e.person34??['baby',a?.person34??key+'/'+a?.id,e.seed].join(':'),{누구:'아기'})
+    const p=W.current40(e.look34,book)||book.person(e.person34??['baby',a?.person34??key+'/'+a?.id,e.seed].join(':'),{누구:'아기'})
     tint(coat,n,(p.겉옷||p.윗옷).색,[156,175,170]);tint(legs,n,p.아래.색,[156,175,170]);tint(shoe,n,p.신발.색,[184,148,116])
     ir.array[n++]=row
    }
@@ -648,10 +657,13 @@ function attach(T,batch,key,opt={}){
    return all
  }
  function profile(a){
-   if(a.look34)return a.look34
+   if(a.look34)return W.actor40(a,book)
    let p=ids.get(a)
-   if(!p||p.계절!==book.season){const desc=describe(a);p=book.person(p?.seed??desc.seed,desc);ids.set(a,p)}
-   return p
+   const current=W.current40(p,book)
+   if(current===p&&p)return p
+   if(current)p=current
+   else{const desc=describe(a);p=book.person(p?.seed??desc.seed,desc)}
+   ids.set(a,p);return p
  }
  handle.ready=batch.loaded=Promise.all([task,batch.herd?.loaded]).then(async()=>{
    if(closed)return

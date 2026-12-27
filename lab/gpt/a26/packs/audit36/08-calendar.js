@@ -56,20 +56,31 @@ function counterTree(T){
  s.closePath();mesh(new T.ExtrudeGeometry(s,{depth:.007,bevelEnabled:false}),0xe7b856,0,.539,0)
  return tree
 }
+const holiday42=date.slice(5,7)==='12'||date.slice(5)==='01-01'
 A.dressFloor=(T,scene,sim,ground)=>{
- if(byScene.has(scene)||!sim||!G.document?.body)return
- const f=Object.values(sim.frames)[0],root=new T.Group()
- if(date.slice(5,7)==='12'||date.slice(5)==='01-01'){
-  const s=f.shops.find(s=>s.counter?.[2]>1.5&&s.counter[3]>.38&&!s.food&&!s.loan36)
-  if(s){
-   const [x,z,w,d,b]=s.counter,l=w*.5-.19
-   const p=counterTree(T);p.position.set(x+l*Math.cos(b),ground+s.top,z-l*Math.sin(b));p.rotation.y=b;root.add(p)
-  }
+ if(!sim||!G.document?.body)return
+ let entry=byScene.get(scene)
+ if(!entry){
+  const root=new T.Group()
+  entry={root};byScene.set(scene,entry)
+  root.add(new T.HemisphereLight(0xfff6e9,0xdbe4ef,.64));const key=new T.DirectionalLight(0xfff4d9,.59);key.position.set(4,8,3);root.add(key);scene.add(root)
  }
- root.add(new T.HemisphereLight(0xfff6e9,0xdbe4ef,.64));const key=new T.DirectionalLight(0xfff4d9,.59);key.position.set(4,8,3);root.add(key);scene.add(root);byScene.set(scene,root)
+ // 기본 영업일은 12월이므로 실제 화면의 계절도 확인한다. 조명은 계절과 무관하다.
+ const show=holiday42&&G.ANS_SEASON==='겨울'
+ if(entry.show===show)return
+ entry.show=show
+ if(entry.tree){entry.tree.visible=show;return}
+ if(!show)return
+ const f=Object.values(sim.frames)[0]
+ const s=f.shops.find(s=>s.counter?.[2]>1.5&&s.counter[3]>.38&&!s.food&&!s.loan36)
+ if(s){
+  const [x,z,w,d,b]=s.counter,l=w*.5-.19
+  const p=counterTree(T);p.position.set(x+l*Math.cos(b),ground+s.top,z-l*Math.sin(b));p.rotation.y=b;entry.root.add(p)
+  entry.tree=p
+ }
 }
 const prev=A.dispose36;A.dispose36=s=>{
- const o=byScene.get(s)
+ const o=byScene.get(s)?.root
  if(o){o.traverse(m=>{m.geometry?.dispose();m.material?.dispose()});o.removeFromParent();byScene.delete(s)}
  prev(s)
 }

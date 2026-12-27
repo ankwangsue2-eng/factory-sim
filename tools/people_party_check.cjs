@@ -3,7 +3,7 @@
 // 한 층에 처음 들어가는 직원과 손님을 합친 인원. 원본 층·카트·식사 자료 그대로 사용.
 const fs=require('fs'),path=require('path'),base=path.resolve(__dirname,'..'),load=n=>fs.readFileSync(path.join(base,n),'utf8')
 const [key='B1',seed='26',seconds='600',population='340']=process.argv.slice(2),bench=process.argv.includes('--bench'),trace=process.argv.includes('--trace')
-const code=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foods6','foodhall','props6','nav','motion','family6','party','sim','people']
+const code=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foods6','foodhall','props6','nav','motion','seats9','family6','party','sim','people']
 .filter(n=>fs.existsSync(path.join(base,'lab/people/src/'+n+'.js'))).map(n=>load('lab/people/src/'+n+'.js').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
 // 작은 몸짓(moments)은 따로 넣는 것이라 여기서는 안 잼
 const G=()=>({paint(){},tallies:null})

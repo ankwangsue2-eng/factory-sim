@@ -142,8 +142,6 @@ function veil(T){
 function view(A,T,bodies){
  const N=A.night36,props=G.Supply33.view(T,bodies),shade=veil(T)
  const {shapes}=G.Supply33,tag=(p,a,c)=>{let g=shapes();g.box(ink,.17,1.085,.474,.121,.146,.042);g.box(c,.17,1.10,.451,.073,.046,.006);g.bar(metal,[.17,.02,.485],[.17,1.07,.485],.017);return g.list}
- const ready=new Map(),sheet=shapes()
- garment(sheet,0,1.19,0,0x994e43)
  function draw(k,m,batch,draw,h,visible){
    props.start()
    const f=N.F[k]
@@ -157,8 +155,8 @@ function view(A,T,bodies){
      if(q.c!=='적재'&&(q.c!=='옷'||q.u<.78))props.add(objects(q,o),pos,q.yaw)
    }
    const list=N.frame(m)[k]||[]
-   if(f.clean&&f.clean.length===3&&N.atFloor[k].some(r=>r.cleaner)){
-    // 고정 유리 칸막이와 닦는 천의 면을 동일한 좌표계로 유지한다.
+   if(f.clean&&f.clean.length===3&&list.some(v=>v.c==='유리')){
+    // 고정 유리 칸막이와 닦는 천의 면을 동일한 좌표계로 유지한다. 닦는 동안에만(전에는 온종일 복도 한가운데 검은 ㄷ자 틀로 서 있었음, 12/27)
     const [x,z,theta]=f.clean,yaw=theta+PI/2
     if(visible(x,z)){
      const b=shapes()
@@ -179,11 +177,7 @@ function view(A,T,bodies){
       props.add(tag(p,yaw,checked?0x75ffae:0xdeb355),[p[0],h,p[1]],yaw)
     }
    }
-   if(f.podium){
-     let change=ready.get(k)
-     if(!change){change=N.all.find(([i,s])=>s.k===k&&s.c==='옷')?.[1];if(change)ready.set(k,change)}
-     if(change&&m>=change.a+(change.b-change.a)*.78&&visible(...f.podium.slice(0,2)))props.add(sheet.list,[f.podium[0],h+.12,f.podium[1]],f.model[2]+PI)
-   }
+   // 새 옷을 받침 위 공중에 따로 그리지 않음: 마네킹은 늘 옷을 입고 있어 빈 자리에 옷만 떠 보였음(6층 바닥의 검은 얼룩, 12/27)
    if(k==='1F')for(let line of Object.values(f.cards)){
     for(let [x,z,yaw] of line){
      if(!visible(x,z))continue
