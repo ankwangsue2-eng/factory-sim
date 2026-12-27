@@ -35,7 +35,7 @@ async(o)=>{const T=THREE,out=[],skip={},orig=R.renderBufferDirect,H=o.org
     if(k*16+16>F.length){const G=new Float32Array(F.length*2);G.set(F);F=G}
     let w=k*16;for(let j=0;j<3;j++){F[w++]=v[j].x-H[0]+(SL?1000*(1+SL.getX(ii[j])):0);F[w++]=v[j].y-H[1];F[w++]=v[j].z-H[2]}
     const ci=cInst?q:ii[0],c=[mc.r*ic[0],mc.g*ic[1],mc.b*ic[2]];if(C&&(m.isShaderMaterial||m.vertexColors||cInst)){for(let j=0;j<3;j++)c[j]*=comp(C,ci,j)}
-    let fx8=C&&C.itemSize>3?comp(C,ci,3):0
+    let fx8=C&&C.itemSize>3?comp(C,ci,3):/^실내 \d+F · (멀리|가까이)$/.test(obj.name)&&C?Math.round(C.getZ(ii[0])*(C.normalized&&C.getZ(ii[0])>1?1:255))%4:0
     F[w++]=((Math.min(255,Math.max(0,c[0]*255+.5))|0)*65536+(Math.min(255,Math.max(0,c[1]*255+.5))|0)*256+(Math.min(255,Math.max(0,c[2]*255+.5))|0));F[w++]=fx8
     const tex=m.map||m.isShaderMaterial
     for(let j=0;j<2;j++){let U=0,VV=0;if(tex&&uvA){U=uvA.getX(ii[j]);VV=uvA.getY(ii[j]);if(PN){const pi=PN.isInstancedBufferAttribute?q:ii[j];U=PN.getX(pi)+U*PN.getZ(pi);VV=PN.getY(pi)+VV*PN.getW(pi)}}F[w++]=U;F[w++]=VV}
