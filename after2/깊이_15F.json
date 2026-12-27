@@ -1,0 +1,1454 @@
+{
+"total": 9.03229999999993,
+"t0": 56796.20000000007,
+"gl": [
+[
+"texSubImage2D",
+8,
+52266,
+"3553,0,0,0,6408,5121,HTMLCanvasElement1024x1024",
+"Error < Object.texSubImage2D index.html:168 < Q index.html:168 < Gs.Y [as setTexture2D] index.html:168"
+],
+[
+"texSubImage2D",
+88,
+55461,
+"3553,0,0,0,6408,5121,HTMLCanvasElement1536x686",
+"Error < Object.texSubImage2D index.html:168 < Q index.html:168 < Gs.Y [as setTexture2D] index.html:168"
+],
+[
+"linkProgram",
+0,
+62770,
+"MeshPhongMaterial 13962/39236 133",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+105,
+62770,
+"MeshPhongMaterial 13962/39236 133",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"texSubImage2D",
+4,
+62932,
+"3553,0,0,0,6408,5121,HTMLCanvasElement256x2048",
+"Error < Object.texSubImage2D index.html:168 < Q index.html:168 < Gs.Y [as setTexture2D] index.html:168"
+],
+[
+"linkProgram",
+0,
+62938,
+"MeshStandardMaterial 13291/61175 134",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+10,
+62938,
+"MeshStandardMaterial 13291/61175 134",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"texSubImage2D",
+3,
+62949,
+"3553,0,0,0,6408,5121,HTMLCanvasElement768x768",
+"Error < Object.texSubImage2D index.html:168 < Q index.html:168 < Gs.Y [as setTexture2D] index.html:168"
+],
+[
+"linkProgram",
+0,
+62954,
+"MeshPhongMaterial 14049/39939 135",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+68,
+62954,
+"MeshPhongMaterial 14049/39939 135",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"texSubImage2D",
+4,
+63025,
+"3553,0,0,0,6408,5121,HTMLCanvasElement1024x1024",
+"Error < Object.texSubImage2D index.html:168 < Q index.html:168 < Gs.Y [as setTexture2D] index.html:168"
+],
+[
+"linkProgram",
+0,
+63030,
+"MeshLambertMaterial 13779/37722 136",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+22,
+63030,
+"MeshLambertMaterial 13779/37722 136",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63054,
+"MeshStandardMaterial 13225/59595 137",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+16,
+63054,
+"MeshStandardMaterial 13225/59595 137",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63072,
+"MeshStandardMaterial 13202/59595 138",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+57,
+63072,
+"MeshStandardMaterial 13202/59595 138",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63132,
+"MeshLambertMaterial 13800/37867 139",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+60,
+63133,
+"MeshLambertMaterial 13800/37867 139",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63196,
+"MeshPhongMaterial 14070/40085 140",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+14,
+63196,
+"MeshPhongMaterial 14070/40085 140",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"texSubImage2D",
+3,
+63211,
+"3553,0,0,0,6408,5121,HTMLCanvasElement512x1024",
+"Error < Object.texSubImage2D index.html:168 < Q index.html:168 < Gs.Y [as setTexture2D] index.html:168"
+],
+[
+"linkProgram",
+0,
+63219,
+"MeshBasicMaterial 11713/9123 141",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+16,
+63220,
+"MeshBasicMaterial 11713/9123 141",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63237,
+"MeshBasicMaterial 11694/9104 142",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63253,
+"ShaderMaterial 1811/4546 143",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+20,
+63254,
+"ShaderMaterial 1811/4546 143",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"texSubImage2D",
+112,
+63274,
+"3553,0,0,0,6408,5121,HTMLImageElement2048x2048",
+"Error < Object.texSubImage2D index.html:168 < Q index.html:168 < Gs.Y [as setTexture2D] index.html:168"
+],
+[
+"linkProgram",
+0,
+63387,
+"ShaderMaterial 1809/4567 144",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+4,
+63387,
+"ShaderMaterial 1809/4567 144",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63393,
+"MeshStandardMaterial 14743/61003 145",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+22,
+63393,
+"MeshStandardMaterial 14743/61003 145",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63417,
+"MeshBasicMaterial 13472/9584 146",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+80,
+63417,
+"MeshBasicMaterial 13472/9584 146",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63498,
+"ShaderMaterial 1437/1197 147",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+15,
+63498,
+"ShaderMaterial 1437/1197 147",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63520,
+"MeshBasicMaterial 11725/9265 148",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63525,
+"MeshLambertMaterial 13608/37714 149",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+6,
+63525,
+"MeshLambertMaterial 13608/37714 149",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63534,
+"MeshPhongMaterial 13604/38336 150",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+12,
+63534,
+"MeshPhongMaterial 13604/38336 150",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63548,
+"MeshBasicMaterial 13482/9616 151",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+13,
+63548,
+"MeshBasicMaterial 13482/9616 151",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"texSubImage2D",
+35,
+63561,
+"3553,0,0,0,6408,5121,HTMLCanvasElement2048x2048",
+"Error < Object.texSubImage2D index.html:168 < Q index.html:168 < Gs.Y [as setTexture2D] index.html:168"
+],
+[
+"linkProgram",
+0,
+63598,
+"MeshBasicMaterial 11764/9189 152",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+4,
+63598,
+"MeshBasicMaterial 11764/9189 152",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63603,
+"MeshBasicMaterial 11764/9227 153",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+7,
+63603,
+"MeshBasicMaterial 11764/9227 153",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63610,
+"ShaderMaterial 1813/1172 154",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+7,
+63610,
+"ShaderMaterial 1813/1172 154",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63618,
+"MeshBasicMaterial 11725/9150 155",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+5,
+63618,
+"MeshBasicMaterial 11725/9150 155",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"texSubImage2D",
+20,
+63623,
+"3553,0,0,0,6408,5121,HTMLCanvasElement3072x540",
+"Error < Object.texSubImage2D index.html:168 < Q index.html:168 < Gs.Y [as setTexture2D] index.html:168"
+],
+[
+"linkProgram",
+0,
+63644,
+"MeshBasicMaterial 11733/9158 156",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+52,
+63644,
+"MeshBasicMaterial 11733/9158 156",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63698,
+"MeshBasicMaterial 11762/9172 157",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+5,
+63698,
+"MeshBasicMaterial 11762/9172 157",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63704,
+"MeshBasicMaterial 11743/9153 158",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+5,
+63704,
+"MeshBasicMaterial 11743/9153 158",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63711,
+"MeshBasicMaterial 13525/9622 159",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+7,
+63711,
+"MeshBasicMaterial 13525/9622 159",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63719,
+"MeshBasicMaterial 13506/9603 160",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+24,
+63719,
+"MeshBasicMaterial 13506/9603 160",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63744,
+"ShaderMaterial 1788/4531 161",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+21,
+63744,
+"ShaderMaterial 1788/4531 161",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+63766,
+"ShaderMaterial 1807/4550 162",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+20,
+63766,
+"ShaderMaterial 1807/4550 162",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+64141,
+"ShaderMaterial 11605/5251 163",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+4,
+64141,
+"ShaderMaterial 11605/5251 163",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+64147,
+"ShaderMaterial 11606/5252 164",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+131,
+64147,
+"ShaderMaterial 11606/5252 164",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+64282,
+"undefined 12331/12613 165",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+137,
+64282,
+"undefined 12331/12613 165",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+64425,
+"MeshStandardMaterial 12875/59003 166",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+272,
+64426,
+"MeshStandardMaterial 12875/59003 166",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+64702,
+"ShaderMaterial 13607/13477 167",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+26,
+64703,
+"ShaderMaterial 13607/13477 167",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+64750,
+"ShaderMaterial 11568/5252 168",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+256,
+64750,
+"ShaderMaterial 11568/5252 168",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+65007,
+"ShaderMaterial 11553/5237 169",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+101,
+65007,
+"ShaderMaterial 11553/5237 169",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+65109,
+"ShaderMaterial 11567/5251 170",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+65112,
+"ShaderMaterial 13545/13442 171",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+12,
+65112,
+"ShaderMaterial 13545/13442 171",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+65126,
+"ShaderMaterial 13533/13477 172",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+332,
+65126,
+"ShaderMaterial 13533/13477 172",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+65460,
+"MeshStandardMaterial 12875/58358 173",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+301,
+65460,
+"MeshStandardMaterial 12875/58358 173",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramParameter",
+4,
+65769,
+"MeshStandardMaterial 12875/58358 173",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+65775,
+"ShaderMaterial 1650/1538 174",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+17,
+65775,
+"ShaderMaterial 1650/1538 174",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+65801,
+"MeshBasicMaterial 11733/9158 175",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+8,
+65801,
+"MeshBasicMaterial 11733/9158 175",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"linkProgram",
+0,
+65810,
+"ShaderMaterial 1437/3405 176",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+],
+[
+"getProgramInfoLog",
+15,
+65810,
+"ShaderMaterial 1437/3405 176",
+"Error < new Ms index.html:168 < Object.acquireProgram index.html:168 < Ut index.html:168"
+]
+],
+"marks": [
+[
+"도면 준비",
+0
+],
+[
+"15F 자료 1/12 · floor-15F",
+0.31
+],
+[
+"15F 자료 2/12 · retail-kit",
+0.66
+],
+[
+"15F 자료 3/12 · retail-upper",
+0.97
+],
+[
+"15F 자료 4/12 · lounge24",
+1.27
+],
+[
+"15F 자료 5/12 · wide28",
+1.57
+],
+[
+"15F 자료 6/12 · tools26",
+1.89
+],
+[
+"15F 자료 7/12 · facility_up",
+2.18
+],
+[
+"15F 자료 8/12 · boards26",
+2.2
+],
+[
+"15F 자료 9/12 · people-15F",
+2.5
+],
+[
+"15F 자료 10/12 · people-herd",
+2.8
+],
+[
+"15F 자료 11/12 · restroom33",
+3.11
+],
+[
+"15F 자료 12/12 · floorperf37",
+3.41
+],
+[
+"진열과 그림 준비",
+4.09
+],
+[
+"층 모형 조립",
+4.09
+]
+],
+"own": [
+[
+"(idle) :0",
+4.28
+],
+[
+"getProgramInfoLog :0",
+3.07
+],
+[
+"(program) :0",
+1.34
+],
+[
+"texSubImage2D :0",
+0.19
+],
+[
+"poly floor-15F.js:142",
+0.16
+],
+[
+"(garbage collector) :0",
+0.13
+],
+[
+"getShaderInfoLog :0",
+0.1
+],
+[
+"segments crowdperf34.js:139",
+0.1
+],
+[
+"getParameter :0",
+0.08
+],
+[
+"unpack people6.js:5075",
+0.07
+],
+[
+"find commons.js:7674",
+0.05
+],
+[
+"execute index.html:3039",
+0.05
+],
+[
+"inside people6.js:5273",
+0.04
+],
+[
+"fillText :0",
+0.04
+],
+[
+"plateSpan24 commons.js:15311",
+0.04
+],
+[
+" floor-15F.js:458",
+0.03
+],
+[
+"customBlock wardrobe34-view.js:293",
+0.03
+],
+[
+"init commons.js:17316",
+0.03
+],
+[
+"Ti index.html:168",
+0.02
+],
+[
+"buildNav people6.js:5281",
+0.02
+],
+[
+"pack11 commons.js:737",
+0.02
+]
+],
+"inc": [
+[
+"(root) :0",
+11.11
+],
+[
+"(idle) :0",
+4.28
+],
+[
+"render commons.js:17422",
+4.07
+],
+[
+"B.render floorperf37.js:462",
+4.07
+],
+[
+"Ks.render index.html:168",
+3.53
+],
+[
+"R.render floorperf37.js:467",
+3.53
+],
+[
+" index.html:168",
+3.51
+],
+[
+"zt index.html:168",
+3.51
+],
+[
+"Nt index.html:168",
+3.51
+],
+[
+"Dt index.html:168",
+3.51
+],
+[
+"R.renderBufferDirect floorperf37.js:477",
+3.51
+],
+[
+"Ks.renderBufferDirect index.html:168",
+3.5
+],
+[
+" index.html:4298",
+3.32
+],
+[
+"G.<computed> :4",
+3.3
+],
+[
+"Ut index.html:168",
+3.29
+],
+[
+"acquireProgram index.html:168",
+3.24
+],
+[
+"Ms index.html:168",
+3.23
+],
+[
+"getProgramInfoLog :0",
+3.07
+],
+[
+"paint day33Scene.js:215",
+2.04
+],
+[
+"paint commons.js:16405",
+1.92
+],
+[
+"(program) :0",
+1.34
+],
+[
+"draw commons.js:16070",
+1.31
+],
+[
+"paint season38.js:151",
+1.31
+],
+[
+"paint index.html:2051",
+1.31
+],
+[
+"e.paint crowdperf34.js:14",
+0.98
+],
+[
+"life.paint people6.js:7969",
+0.98
+],
+[
+"paint people6.js:7797",
+0.97
+],
+[
+"tick index.html:4446",
+0.9
+],
+[
+"drawB5 index.html:4430",
+0.9
+],
+[
+"init commons.js:17316",
+0.71
+],
+[
+"section12 commons.js:7745",
+0.66
+],
+[
+"window.Office26 floor-15F.js:1346",
+0.6
+],
+[
+"select21 commons.js:16376",
+0.55
+],
+[
+"renderOffice commons.js:16195",
+0.55
+],
+[
+"batch.update moments17.js:1161",
+0.35
+],
+[
+"batch.update restroom33.js:1423",
+0.35
+],
+[
+"batch.update wardrobe34-view.js:672",
+0.34
+],
+[
+"update shared37.js:28",
+0.34
+],
+[
+"batch.update motions30.js:5409",
+0.32
+],
+[
+"update crowdperf34.js:400",
+0.32
+],
+[
+"cull195 commons.js:16524",
+0.28
+],
+[
+" commons.js:16477",
+0.28
+],
+[
+" commons.js:16471",
+0.27
+],
+[
+"bakeClip05 commons.js:16422",
+0.27
+],
+[
+"furnish26 floor-15F.js:594",
+0.24
+],
+[
+" floor-15F.js:608",
+0.24
+],
+[
+"update wardrobe34-view.js:567",
+0.22
+],
+[
+"update crowdperf34.js:106",
+0.21
+],
+[
+"add crowdperf34.js:396",
+0.21
+],
+[
+"upload index.html:168",
+0.2
+],
+[
+"Rr index.html:168",
+0.19
+],
+[
+"Y index.html:168",
+0.19
+],
+[
+"architecture26 floor-15F.js:265",
+0.19
+],
+[
+"texSubImage2D index.html:168",
+0.19
+],
+[
+"Q index.html:168",
+0.19
+],
+[
+" people6.js:7760",
+0.19
+],
+[
+"texSubImage2D :0",
+0.19
+],
+[
+"poly floor-15F.js:142",
+0.17
+],
+[
+"plan crowdperf34.js:44",
+0.16
+],
+[
+"simulation people6.js:6262",
+0.16
+],
+[
+"shape crowdperf34.js:36",
+0.15
+],
+[
+"B.quad floor-15F.js:164",
+0.13
+],
+[
+"(garbage collector) :0",
+0.13
+],
+[
+"customBlock wardrobe34-view.js:293",
+0.1
+],
+[
+"getShaderInfoLog :0",
+0.1
+],
+[
+"segments crowdperf34.js:139",
+0.1
+],
+[
+"unpack people6.js:1848",
+0.09
+],
+[
+"update crowdperf34.js:358",
+0.09
+],
+[
+"fill people6.js:5084",
+0.09
+],
+[
+"getParameter :0",
+0.08
+],
+[
+"buildNav people6.js:5281",
+0.08
+],
+[
+"unpack people6.js:5075",
+0.07
+],
+[
+"attach floorperf37.js:295",
+0.07
+],
+[
+"fit commons.js:7676",
+0.06
+],
+[
+"fabric wardrobe34-collections.js:56",
+0.06
+],
+[
+"execute index.html:3039",
+0.06
+],
+[
+" index.html:3075",
+0.06
+],
+[
+"extraBlock wardrobe34-view.js:244",
+0.05
+],
+[
+"lifts18 plaza.js:1718",
+0.05
+],
+[
+"fit.floor commons.js:7737",
+0.05
+],
+[
+"cut wardrobe34-K.js:572",
+0.05
+],
+[
+"find commons.js:7674",
+0.05
+],
+[
+"form floor-15F.js:653",
+0.05
+],
+[
+"pad floor-15F.js:670",
+0.05
+],
+[
+"rod floor-15F.js:642",
+0.05
+],
+[
+"m.onBeforeCompile commons.js:15079",
+0.05
+],
+[
+"plateShader24 commons.js:15381",
+0.05
+],
+[
+" commons.js:15468",
+0.05
+],
+[
+"inside people6.js:5273",
+0.04
+],
+[
+"inside floor-15F.js:458",
+0.04
+],
+[
+"init people6.js:7348",
+0.04
+],
+[
+"pack11 commons.js:737",
+0.04
+],
+[
+"traverse index.html:168",
+0.04
+],
+[
+"fillText :0",
+0.04
+],
+[
+"computeVertexNormals index.html:168",
+0.04
+],
+[
+"plateSpan24 commons.js:15311",
+0.04
+],
+[
+" floor-15F.js:458",
+0.03
+],
+[
+"B.close floor-15F.js:202",
+0.03
+],
+[
+"bodice wardrobe34-K.js:301",
+0.03
+],
+[
+" commons.js:7740",
+0.03
+],
+[
+"sample people-upper.js:1854",
+0.03
+],
+[
+" index.html:3004",
+0.03
+],
+[
+"fit.trim commons.js:7716",
+0.03
+],
+[
+"eventStart people6.js:6911",
+0.03
+],
+[
+"meshBack floor-15F.js:682",
+0.03
+],
+[
+" commons.js:7719",
+0.03
+],
+[
+"out commons.js:7719",
+0.03
+],
+[
+"patch plaza.js:2589",
+0.03
+],
+[
+"lifts18.way1910 plaza.js:2582",
+0.03
+],
+[
+"lathe wardrobe34-K.js:161",
+0.03
+],
+[
+"wc13 commons.js:3376",
+0.03
+],
+[
+"start people6.js:2941",
+0.03
+],
+[
+"start identity36.js:537",
+0.03
+],
+[
+"line plaza.js:2595",
+0.03
+],
+[
+"floor season34.js:591",
+0.03
+],
+[
+" people6.js:2942",
+0.03
+],
+[
+"B.quad :164",
+0.03
+],
+[
+" season34.js:305",
+0.03
+],
+[
+"apply season34.js:304",
+0.03
+],
+[
+"paint courtrain38View.js:416",
+0.03
+],
+[
+"Ti index.html:168",
+0.02
+],
+[
+"pot season34.js:269",
+0.02
+],
+[
+"draw index.html:2333",
+0.02
+],
+[
+"clip crowdperf34.js:310",
+0.02
+],
+[
+"B.cyl floor-15F.js:170",
+0.02
+],
+[
+"label commons.js:414",
+0.02
+],
+[
+" plaza.js:2614",
+0.02
+],
+[
+" wardrobe34-K.js:162",
+0.02
+],
+[
+"st.select roadperf36.js:25",
+0.02
+],
+[
+"select cars26.js:847",
+0.02
+],
+[
+"form :653",
+0.02
+],
+[
+"obj.<computed> 01-visits.js:11",
+0.02
+],
+[
+" commons.js:7739",
+0.02
+],
+[
+"inside facility_up.js:5",
+0.02
+],
+[
+"text commons.js:440",
+0.02
+]
+],
+"file": [
+[
+null,
+5.75
+],
+[
+"index.html",
+3.73
+],
+[
+"floor-15F.js",
+0.41
+],
+[
+"commons.js",
+0.32
+],
+[
+"people6.js",
+0.26
+],
+[
+"crowdperf34.js",
+0.16
+],
+[
+"floorperf37.js",
+0.08
+],
+[
+"plaza.js",
+0.06
+],
+[
+"wardrobe34-view.js",
+0.06
+],
+[
+"wardrobe34-K.js",
+0.06
+],
+[
+"people-upper.js",
+0.02
+],
+[
+"roadperf36.js",
+0.02
+],
+[
+"moments17.js",
+0.02
+]
+],
+"fp": {
+"n": 30,
+"tri": 167199,
+"all": "680370b1d72d0371",
+"set": "105d9c0c2afad5d6",
+"rows": [
+"4c04483c60feb71a Mesh 비탈 지붕 자른 면 26 235",
+"299823713d6c814 Mesh 비탈 지붕 자른 면 26 235",
+"431d161e9159e0a5 Mesh 15F · 마감 · cube 351",
+"2854ff63fc63821e Mesh 15F · 마감 · faces 326",
+"c3b851a35b0d6327 Mesh 15F · 마감 · pane 319",
+"3416c7a211db9bcb Mesh 15F · 마감 · AO 315",
+"fb65208b2f924e92 Mesh 15F · 천장 · cube 348",
+"180494844710d964 Mesh 15F · 천장 · faces 328",
+"1933953ea7c34386 Mesh 15F · 근경 · cube 353",
+"c81b29da830ba7e6 Mesh 15F · 근경 · AO 320",
+"9d84b9fc2013c38d Mesh 15F · 근경 · faces 333",
+"a3118c00cffadc8f Mesh 15F · 근경 · pane 309",
+"e76d842442d7c7f9 Mesh Wide · 설비28 15F 234",
+"1d53d0a87b3e5f3a Mesh 유도등 26 · 15F 200",
+"80c8aa1c8b2794b5 Mesh Wide · Workstations 15F 299",
+"72b31542845facd2 Mesh 게시판 26 · pic 198",
+"491e66add5a024e4 Mesh EV · active displays / ESC · signals & decals 230",
+"2966e1334dcd31f4 Mesh EV · car and shaft / ESC · crossed flights 330",
+"7ab25b838b1c7891 Mesh EV · car and shaft / ESC · crossed flights 330",
+"6b7833fe44d7c152 Mesh EV · car and shaft / ESC · crossed flights 330",
+"b902cac91089d185 Mesh EV · car and shaft / ESC · crossed flights 330",
+"96cc8f08d1666dda Mesh R11 solid 324",
+"a346f23f98a404c3 Mesh R11 tex#1 304",
+"cae2eb1466f05cc Mesh R11 wc193.solid 317",
+"7b300189848aa187 Mesh R11 wc193.tex#1 300",
+"b4a0dafbe74d420d Mesh R11 lamp 270",
+"eae40588d5fba3c6 Mesh R11 tex#1 304",
+"f47cabc2c264951 Mesh AN’S · 디테일 1224 · 15F · foot 249",
+"9e2943074fc1dd28 Mesh AN’S · 디테일 1224 · 15F · solid 223",
+"630d6cbc7ca93757 Mesh AN’S · 디테일 1224 · 15F · type 251"
+]
+},
+"err": []
+}
