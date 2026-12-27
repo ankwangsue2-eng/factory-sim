@@ -1,0 +1,4 @@
+7F:open 새로고침 없이 이어서 열림 {"lost": false, "stopped": false, "stage": "7F", "floor": "7F", "minute": 780.5, "pose": [300, 31.45, -15, 0.14, 0.91, 171.49], "restored": 1, "box": "", "fail": null} []
+B1:twice 새로고침 뒤 이어짐 132.3 초 {"lost": false, "stopped": false, "stage": "지하1", "floor": "B1", "minute": 780.5, "pose": [300, 1.15, 9.5, 0.24, 1.06, 30], "restored": 0, "box": "", "fail": null} []
+   끊기기 전 {"lost": false, "stopped": false, "stage": "지하1", "floor": "B1", "minute": 780.5, "pose": [300, 1.15, 9.5, 0.24, 1.06, 30], "restored": 1, "box": "", "fail": null}
+끝
