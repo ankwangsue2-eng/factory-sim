@@ -264,7 +264,7 @@ function cabin(a,id,t,tag){
    for(let i=-1;i<2;i++)dot(rel(p,a.ra,i*.031,.072,0),.04,0x9b6531)
    if(k>.25)dot(q,.042,0x824b2c)
   }
- }else if(id===4||id===12||id===13||id===50){
+ }else if(id===4||id===12||id===13||id===48||id===50){
   if(!driver)return
   const sign=id!==13
   const [p]=pose(a,sign?[.17+.061*v,1.39,.24]:[.17,1.13,.34],[-.185,1.145,.34],0,0,sign?[0,1,.28]:[0,.1,1])
@@ -645,7 +645,7 @@ function native(k,L,cars,t){
    }
    if(id!==3&&abs(c.v)>.1)continue
    if(id===3&&!a.place41||id!==3&&id!==46&&id!==62&&a.place41)continue
-   if([3,4,12,13,46,50,62].includes(id)){cabin(a,id,t,v);seen.add(id)}
+   if([3,4,12,13,46,48,50,62].includes(id)){cabin(a,id,t,v);seen.add(id)}
   }
  }
  for(const [a,q] of pairs){

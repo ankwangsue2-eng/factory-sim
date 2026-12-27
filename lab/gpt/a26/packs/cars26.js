@@ -290,13 +290,13 @@ function brain(){
  function dress(c){const st=c.stall;c.look=look(st.t==='전기차'&&c.kind===3?'ev6':of(names.filter(n=>KIND[n]===c.kind&&n!=='ev6')))}
  // 손님 차 한 대: 차종을 먼저 고르고 거기에 맞는 칸을 찾게 함(전기차 칸은 EV6만)
  // 지금 가장 덜 찬 층부터. 모두 찬 만큼 덜 들어오고 빈 만큼 더 들어와 55~60%를 지킴
- const floorFor=()=>H&&watch&&fi&&filled(S.floors[fi])<goal(S.floors[fi])-4?S.floors[fi].key:S.floors.slice(1).map(f=>[f.free/f.stalls.length+R()*.05,f.key]).sort((a,b)=>b[0]-a[0])[0][1]
+ const floorFor=()=>H&&watch&&fi&&filled(S.floors[fi])<goal(S.floors[fi])-4?S.floors[fi].key:S.floors.slice(1).filter(f=>!peak11(f)).map(f=>[f.free/f.stalls.length+R()*.05,f.key]).sort((a,b)=>b[0]-a[0])[0][1]
  // 연말 낮 붐비는 때: 한 층에 늘 여러 대가 들어오고 나가게 머무는 시간을 한 시간 안팎으로 줄여 돌림(실제 2~3시간)
  const TURN=4300
  let due=0
  // ── 시각(38): H = {m 분, fill 채움(한낮 1), rush 문 닫는 때, shut 들어오는 차 막음} ──
  let H=null,next38=0,sid=500000,spid=9000000,watch=false,off38=null,PAY=null;const spare=[],BASE=.57
- const rooms=f=>f.stalls.filter(s=>!s.bay&&!(s.car&&s.car.ghost)),goal=f=>Math.round(rooms(f).length*BASE*H.fill),filled=f=>rooms(f).filter(s=>s.car).length
+ /* P11: 14:15~15:25 지하 4층(칸이 가장 적은 층 가운데 하나)만 만차. 그동안 새 차는 다른 층으로 보냄 */const rooms=f=>f.stalls.filter(s=>!s.bay&&!(s.car&&s.car.ghost)),peak11=f=>!!H&&f.fi===2&&H.m>=855&&H.m<925,goal=f=>Math.round(rooms(f).length*(peak11(f)?.96:BASE*H.fill)),filled=f=>rooms(f).filter(s=>s.car).length
  const idle=c=>!c.trip&&(c.state==='away'&&!c.people.some(p=>p.f)||c.valet&&c.state==='stored'&&c.gone&&!c.people.some(p=>p.f)&&!S._.jobs.some(j=>j.car===c)&&!S._.staff.some(p=>p.car===c))
  // 시각을 건너뛸 때만: 세워 둔 차를 뺌
  function lift38(c){const I=S._,P=c.path,st=c.stall;if(P)for(let e=P.L0[c.rel];e<P.L0[P.n];e++)if(I.own[P.Q[e]]===c.slot)I.own[P.Q[e]]=0
@@ -595,7 +595,7 @@ function brain(){
    if(!road(c))return re({ok:false,why:'나갈 길 없음'})
    c.trip=2;c.give=Array.from({length:c.n},(_,i)=>+(q.bags?.[i]||0));c.evBack=q.lift||null;c.back=S.time+(q.after||0);return re({ok:true,...card(c)})}
   re({ok:false,why:'모르는 말'})}
- const go=dt=>{trips();ready();hours();guest(dt);ride();direct(dt);find();split();valet();assign();greet();queue();if(shows41.size)for(const f of shows41.keys())program41(f);S.step(dt);for(const [i,v] of rrFloors)v.step(i===fi)}
+ const go=dt=>{trips();ready();hours();guest(dt);ride();direct(dt);find();split();valet();assign();greet();queue();hand48();if(shows41.size)for(const f of shows41.keys())program41(f);S.step(dt);for(const [i,v] of rrFloors)v.step(i===fi)}
  // 로비 물건은 못 지나가게 걷는 표에서 지우고, 정산은 진짜 기계(정산대) 앞에서. 자리는 levels/1910/furniture1910.js 와 같게(바꾸면 여기도)
  // B2 하차 구획 01~04는 표지 전용, 05~08은 실제 승하차와 주차 경로에도 쓰인다.
  function apron41b(d){
@@ -743,6 +743,50 @@ function brain(){
    cast.push(p);S._.peds.push(p)
   }
  }
+ // P48 자리 물려받기. 곧 나갈 차 X 의 칸으로 갈 수 있고 앞길이 똑같은 들어오는 차 Y 를 골라, 칸 11 m 앞에서 깜빡이를 켜고 기다리게 함.
+ // X 가 빠지고 3초 뒤 Y 의 길을 그 칸 길로 갈아 끼움(assign 과 같은 방식: 지나온 곳까지 두 길이 같을 때만). 20초 안에 안 되면 원래 칸으로 감
+ let q48=null,next48=0
+ function same48(N,P,to){for(let j=0;j<=to;j++)if(Math.abs(N.X[j]-P.X[j])+Math.abs(N.Z[j]-P.Z[j])>1e-6||Math.abs(N.S[j]-P.S[j])>1e-6)return false;return true}
+ function quiet48(c){return c.path.zones.every(z=>!z.on)}
+ function hand48(){
+  const I=S._
+  if(q48){
+   const {X,Y,s,N,w,at,P}=q48,gone=X.state==='out'&&X.left||X.path===null
+   const drop=why=>{(S.log48??=[]).push([why,Y.v,Y.s,P.S[at],X.state,X.until-S.time,S.time-q48.end+45].map(v=>typeof v==='number'?+v.toFixed(1):v));if(Y.path===P){P.V.set(P.V0);P.V0=null}Y.hold=0;Y.wait48=0;X.bye48=0;q48=null;next48=S.time+6}
+   if(Y.path!==P||Y.state!=='in'||S.time>q48.end){drop('끝');return}
+   if(Y.s>P.S[at]-.7&&Y.v<.5){Y.hold=.3;q48.stood??=S.time}
+   if(X.state==='start'&&!q48.stood)X.until=Math.max(X.until,S.time+1.6) // 나가는 차가 손 인사하고 잠깐 기다려 줌
+   if(!gone)return
+   q48.t??=S.time
+   if(s.car&&s.car!==X||s.reserved41?.()){drop('칸');return}
+   if(S.time-q48.t<3||Math.hypot(X.x-s.x,X.z-s.z)<9&&X.path)return
+   if(s.car){drop('칸2');return}
+   if(!quiet48(Y)||N.zones.some(z=>z.a<=Y.c+1)&&N.zones.some(z=>z.a<=Y.c+1&&z.b>=Y.c)){if(S.time-q48.t>8)drop('길목');return}
+   // 갈아 끼우기
+   const f=s.f,old=Y.stall,keep=new Set();for(let e=N.E0[Y.rel];e<N.E0[Y.c+1];e++)keep.add(N.E[e])
+   for(let e=0;e<P.E0[Y.c+1];e++){const q=P.E[e];if(I.own[q]===Y.slot&&!keep.has(q))I.own[q]=0}
+   P.V.set(P.V0);P.V0=null
+   for(const k of P.list)old.f.load[k]--;for(const k of N.list)f.load[k]++
+   old.car=null;old.f.free++;s.car=Y;f.free--;Y.path=N;Y.stall=s;Y.way=w;Y.mode=w[1]
+   N.zi=0;while(N.zi<N.zones.length&&N.zones[N.zi].b<Y.c+1)N.zi++
+   Y.ti=0;while(Y.ti<N.turn.length&&N.turn[Y.ti]<Y.i)Y.ti++
+   Y.hold=0;Y.took48=S.time;q48=null;next48=S.time+25;S.done48=(S.done48||0)+1;return
+  }
+  if(S.time<next48||!watch||!fi)return;next48=S.time+.5
+  const f=S.floors[fi];if(peak11(f))return
+  const X=I.cars.filter(c=>c.stall.f===f&&!c.valet&&!c.stall.t&&(c.state==='start'&&c.until-S.time<14||c.state==='return'&&c.aboard>=c.n-1&&c.paid))
+  if(!X.length)return
+  for(const Y of I.cars){
+   if(Y.state!=='in'||Y.valet||Y.soft||Y.stall.f!==f||Y.layer!==f.fi||!Y.path||Y.path.V0||Y.ti||Y.follow41||Y.mini41||Y.path.probe41||!quiet48(Y))continue
+   const P=Y.path
+   for(const x of X){const s=x.stall
+    for(const w of s.way){if(w[0]!==Y.kind)continue
+     const N=I.pathIn(Y.kind,s,w);if(!N||N.probe41||N.retry41||N.marks.floor!==P.marks.floor)continue
+     let at=N.marks.man;while(at>0&&Math.hypot(N.X[at]-s.x,N.Z[at]-s.z)<11.5)at--
+     while(at>0&&N.zones.some(z=>z.a<=at&&z.b>=at))at-- // 횡단보도·갈림길 안에서는 안 섬
+     if(at<=Y.c+3||at>=P.marks.man||N.S[at]-Y.s>75||N.S[at]-Y.s<4||!same48(N,P,at+1)||!I.pathOut(Y.kind,s,w,1))continue
+     calmV(P,at);q48={X:x,Y,s,N,w,at,P,end:S.time+45};Y.wait48=S.time;x.bye48=S.time;return}}}
+ }
  function near41(p,r){
   return p.f.peds.some(o=>p!==o&&!o.inside&&Math.hypot(p.x-o.x,p.z-o.z)<r)
  }
@@ -884,7 +928,7 @@ function brain(){
   // Same threshold as the free-floor filter in arrive(). Only the first
   // surveyed guide position is used. Keep all markers off crossing cells.
   let post=null
-  if(f.free<=.06*f.room){
+  if(f.free<=(peak11(f)?.16:.06)*f.room){
    const g=guides.find(p=>p.home===f)
    if(g?.f===f&&Math.hypot(g.x-g.hx,g.z-g.hz)<.08){
     const r=[0,6,4,0][f.fi]*Math.PI/8
@@ -926,7 +970,7 @@ function brain(){
    if(c.id%300===13&&(c.state==='start'||c.state==='out'))extras.push([60,c.id])
    if(c.state==='start'){
     const left=c.until-S.time
-    rides.push([c.id,c.n>1&&c.id%2?62:46,left,c.n])
+    rides.push([c.id,c.bye48?48:c.n>1&&c.id%2?62:46,left,c.n])
    }else if(c.state==='in'||c.state==='out'){
     let id=0
     if(c.state==='in'&&c.n>1&&c.gear>=0&&c.v>.2&&c.v<4.2)id=3
@@ -940,6 +984,7 @@ function brain(){
     }
     if(c.path?.retry41&&c.i>=c.path.marks.man)id=8
     if(c.notice41&&c.notice41[3]>=S.time)id=c.notice41[0]
+    if(c.wait48&&c.state==="in"&&(c.v<.1||S.time-c.took48<9))id=48
     const inProbe=c.path?.probe41&&c.i>=c.path.marks.try41&&c.i<=c.path.marks.back41
     if(inProbe)id=9
     if(!id&&c.state==='in'&&c.i<c.path.marks.man)id=2
@@ -971,7 +1016,7 @@ function brain(){
    // 지하 3~5층에서 away 는 승강기로 떠난 상태: 실제로 자리에 앉은 순간부터 같은 좌석을 그린다(people42)
    const seated=S._.seat42&&c.stall.f.fi&&!c.valet?'sit':'away'
    let inn=0;if(busy)for(const p of c.people||[])if(p.pose===seated&&!p.f&&p.role==='손님')inn|=1<<Math.min(3,p.seat);if((go||start)&&!(inn&1))inn=c.valet?16:inn|1
-   let lampB2=flash41?lamp|48:lamp,rollB2=0
+   let lampB2=flash41?lamp|48:c.wait48&&c.state==="in"?lamp|(c.q48side||16):lamp,rollB2=0
    if(mb&&(c.valet||c.slowB2)){
     const down=c.slowB2&&c.state==='in'&&c.s>137&&c.s<163
     const r=mb.cars[c.id]={stateB2:down?'down':c.state,calledB2:!!c.called,paidB2:!!c.paid,cakeB2:c.cakeB2}
