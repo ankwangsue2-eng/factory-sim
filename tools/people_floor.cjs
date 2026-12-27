@@ -571,6 +571,8 @@ const GEAR=[['cart',/카트 보관|카트 돌려/],['basket',/장바구니 탑/]
 const gear=N?[]:[...items,...S.objs.filter(v=>v[1].kind==='recy').map(([id,o])=>({id,x:260+o.basis[0],z:18-o.basis[1],w:o.basis[4],d:o.basis[5],a:atan2(o.basis[2],-o.basis[3]),h:o.h,label:'분리수거함',room:o.room}))].flatMap(q=>{const k=GEAR.find(([,r])=>r.test(q.label));if(!k||k[0]==='bin'&&q.kind)return [];if(q.x>400)q={...q,x:q.x-260,z:q.z-18};/* 덧댄 시설 파일은 게임 좌표를 그대로 씀 */return [{kind:k[0],id:q.id,label:q.label,x:r3(q.x),z:r3(q.z),w:r3(q.w),d:r3(q.d),a:round(q.a*1e4)/1e4,h:r3(q.h)}]})
 // 의자마다 앉고 일어나는 길(seats9.js). 1 = 의자를 빼고 앉을 길이 없는 자리
 const sit9={},sitMiss=[],eating=new Set(seats.map(q=>q[3]))
+// 긴 의자 옆자리 간격이 반올림으로 0.4998 m 가 되면 둘이 앉아 있는 내내 '겹침'으로 셈(7층 208건). 0.504 m 로 1~2 mm 벌림
+for(let k=0;k<3;k++)for(const L of [rests,seats])for(let i=0;i<L.length;i++)for(let j=0;j<i;j++){const p=L[i],q=L[j],d=hypot(p[0]-q[0],p[1]-q[1]);if(d<.49||d>=.5035)continue;const e=(.504-d)/2/d,u=(p[0]-q[0])*e,v=(p[1]-q[1])*e;p[0]=round((p[0]+u)*1e3)/1e3;p[1]=round((p[1]+v)*1e3)/1e3;q[0]=round((q[0]-u)*1e3)/1e3;q[1]=round((q[1]-v)*1e3)/1e3}
 {const Q=[...seats,...rests,...desks.map(d=>d.seat)].filter(q=>q[3]>=0),find=E.planner9(nav,chairRows,Q,[...counters.flatMap(o=>[o.staff,o.chef,o.home,o.home2]),...desks.map(o=>o.staff),...hosts.map(o=>o.q)].filter(Boolean));let n=0,k=0,turned=0
  for(const q of Q){let row=chairRows[q[3]],p=find(q[3],q,row[6]);const c=seats0[q[3]]
   // 앞이 창·탁자에 바짝 붙은 등받이 없는 벤치: 반대쪽으로 돌아앉음(앞으로는 다리가 들어갈 틈이 없음)

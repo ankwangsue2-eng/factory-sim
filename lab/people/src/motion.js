@@ -23,7 +23,7 @@ function routing(n){
   while(head<tail&&tail<1960){
    let u=stack[head++]
    for(let i=u*8,e=i+deg[u];i<e;i++){
-    let v=links[i];if(mark[v]===stamp||n.shut&&n.shut[v]||n.privy[v]&&!n.privy[start]&&n.privy[v]!==own6)continue
+    let v=links[i];if(mark[v]===stamp||f.bar&&f.bar[v]&&!f.bar[u]&&f[v]>0||n.shut&&n.shut[v]||n.privy[v]&&!n.privy[start]&&n.privy[v]!==own6)continue
     mark[v]=stamp
     let x=X[v],y=Y[v],dd=dsq(x-a.x,y-a.y)
     if(dd>radius*radius*.08||dd<24&&near(x,y,a,.555))continue
@@ -41,6 +41,15 @@ function routing(n){
   let nodes=a.detour31||(a.detour31=[]);nodes.length=0
   for(let j=end;j!==start;j=parent[j])nodes.push(j)
   return nodes
+ }
+ const work44={}
+ function around44(a,goal){
+  const L=[],h=n.bin(a.x,a.y);for(let k=h-360;k<=h+360;k+=90)for(let j=k-4;j<=k+4;j++){const q=n.bins[j];if(q)for(const o of q)if(o!==a&&o.master!==a&&(!o.goal||o.chair>=0&&!(o.exitChair>=0)&&!o.goal)&&!o.cart7)L.push(o)}
+  if(!L.length)return null
+  const bar=Uint8Array.from(n.privy);let m=0
+  for(const o of L)for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const i=ids[grid(o.x,o.y)+y*nx+x];if(i>=0&&i!==goal&&!bar[i]&&dsq(X[i]-o.x,Y[i]-o.y)<.27){bar[i]=9;m++}}
+  if(!m)return null
+  const w=distanceMap(n.N,links,deg,n.cost,X,Y,work44,goal,bar);w.bar=bar;return w
  }
  // 같은 걸음 안에서 먼저 움직인 사람과 엇갈리는 순간의 거리까지 봄(지나치며 스치는 것 막기)
  function passing(a,x,y){
@@ -218,6 +227,8 @@ function routing(n){
    else a.blocked+=STEP
    // 좁은 좌석에서 나가는 한 걸음도 도착점에서 다시 설 수 있어야 한다.
    const standingRadius=(x,y)=>R1<.2&&!n.tight(x,y,chair)?a.f.p.upper?.212:.207:R1
+   // 2.5초 넘게 못 나아감: 앉아 있거나 가만히 선 사람이 길목을 막은 것 → 그 사람들 둘레를 막은 것으로 치고 다른 길을 셈(12/27: 7층에서 뒤 의자 손님이 막은 틈으로 77초 동안 되풀이해 들어감. 전에는 길이 사람을 몰라 늘 같은 틈으로 이끎)
+   if(a.blocked>2.5&&dist>.8&&!a.cart7&&!a.party29&&!a.fam6&&!((a.wait44=(a.wait44||0)-STEP)>0)){a.wait44=4;const w=around44(a,goal);if(w&&w[c]<65535){a.field=field=w;a.best=Infinity;a.blocked=0;a.via=null;a.yielding=0;n.around44=(n.around44||0)+1}}
    let b=0,high=Math.min(dist,a.speed*STEP),doDirect=dist<1.35&&line(a.x,a.y,g[0],g[1],tight9?.177:slim?.211:.258,chair)
    if(dist<.00001)return true
    if(a.blocked>=.5&&!a.via&&a.tryAt<=0&&dist>.215){
@@ -236,7 +247,7 @@ function routing(n){
       let dest=-1,score=Infinity
       for(let i=u*8,e=i+deg[u];i<e;i++){
         let v=links[i]
-        if(field[v]>=field[u]||n.shut&&n.shut[v])continue
+        if(field[v]>=field[u]||n.shut&&n.shut[v]||field.bar&&field.bar[v]&&!field.bar[u]&&v!==goal)continue // 막은 칸은 안에 있는 사람이 나올 때만 씀. 전에는 값이 낮다고 그리로 끌려가 어귀에서 몇 분씩 서 있었음(7층 490초)
         let l=field[v]+n.cost[v]+.035*Math.hypot(X[v]-g[0],Y[v]-g[1])+.2*dsq(a.x-X[v],a.y-Y[v])
         if(l<score){score=l;dest=v}
       }
