@@ -375,7 +375,7 @@ const visitor=r=>r.washroom==='F'?['guest_01','guest_03','guest_05','guest_09'][
 const models=[...patrons,'brand','cinema','clean','desk','tech','office']
 const staffModel={cleaner:'clean',seller:'cinema',usher:'desk',keeper:'tech',barista:'cinema'}
 function actor(K,o){
- const role=o.r.role,id=o.id+80000,a={id}
+ const role=o.r.role,id=o.id+80000,a=K.actor46({id})
  K.dress(a,role==='guest'?'guest':'server','B',rnd(id*87263))
  const body6=staffModel[role]||visitor(o.r)
  return Object.assign(a,{stature:1,build:1,role:role==='guest'?'guest':'staff',body6,hand6:[0,0,0,0],due:Infinity,side:1,hasBag:false,waitPose6:0,state:'idle',pose:10,blend:1})

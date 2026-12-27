@@ -10,3 +10,4 @@ with sync_playwright() as w:
     if f!=cur:p.evaluate('async k=>{await enterFloor(k)}',f);p.evaluate('async()=>{for(let i=0;i<600&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2500);cur=f
     p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',q);p.wait_for_timeout(2300);p.evaluate('a=>{setPose(a);dirty=true}',q);p.wait_for_timeout(600);p.screenshot(path=f'{out}/{n}.jpg',quality=85,type='jpeg');print(n,round(time.time()-T),'초',flush=True)
   print('오류',er[:5]);b.close()
+if any('Error' in e for e in er):sys.exit('불합격: 화면 오류 — 층이 안 열렸을 수 있음')   # 12/27: 2·3층이 안 열렸는데 사진 도구가 조용히 넘어감

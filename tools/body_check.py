@@ -1,7 +1,7 @@
 """기어감·주저앉음·미끄러짐·옆걸음·떠 있음 검사(전 층, 느린 화면). 광수 12/27 "9층 바닥을 기어가는 사람".
 한 명령: python3 tools/body_check.py <나올 폴더> [층,층… 또는 전층] [한 장 초=.3 | 처음~끝 뒤섞임] [초=45] [--from=<a26 주소>]
 게임을 진짜로 열어 층 전체를 보며 한 장 한 장 그리고, 그린 관절(화면에 나가는 바로 그 값)로 그 층의 모두를 셈. 걸리면 그 순간을 가까이서 찍음(걸린 까닭_층_사람.jpg).
-세는 것: 기어감(걷는데 골반·머리가 낮음) · 주저앉음(까닭 없이 골반이 낮음) · 발 남음(발이 다리보다 멂·두 발이 다 몸 밖) · 미끄러짐(두 장 이어서 몸은 가는데 다리 모양이 그대로) · 옆걸음(두 장 이어서) · 떠 있음/묻힘 · 무릎이 식탁 위 · 짐이 손에서 떨어짐 · 까닭 없이 숙임 · 서로 겹침 · 앉은 발이 뜸 · 앉은 허벅지 기욺 · 의자와 몸 방향 다름 · 앉은판 가운데서 벗어남 · 한 자리에 둘 · 빈손으로 두 팔 뻗음
+세는 것: 기어감(걷는데 골반·머리가 낮음) · 주저앉음(까닭 없이 골반이 낮음) · 발 남음(발이 다리보다 멂·두 발이 다 몸 밖) · 미끄러짐(두 장 이어서 몸은 가는데 다리 모양이 그대로) · 옆걸음(두 장 이어서) · 떠 있음/묻힘 · 무릎이 식탁 위 · 짐이 손에서 떨어짐 · 까닭 없이 숙임 · 서로 겹침 · 앉은 발이 뜸 · 앉은 허벅지 기욺 · 의자와 몸 방향 다름 · 앉은판 가운데서 벗어남 · 한 자리에 둘 · 앉은 다리에 몸이 닿음 · 빈손으로 두 팔 뻗음
 깃허브: tools/look.txt 에 적고 sh tools/look.sh <이름-번호>. 끝값 0 = 모두 0명"""
 import sys,os,json,time
 from playwright.sync_api import sync_playwright
@@ -28,7 +28,7 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
    const mark=(kind,extra)=>say(kind,a,`${a.role} ${a.state} 골반 ${hip.toFixed(2)} 머리 ${head.toFixed(2)} 발 ${ank.map(v=>(hypot(v[0],v[2])/H).toFixed(2))} 발높이 ${ank.map(v=>v[1].toFixed(2))} 까닭[${why(a)}] 자리 ${a.rx.toFixed(1)},${a.ry.toFixed(1)} ${extra||''}`)
    for(const q of a.carry6||[]){const h=q.how==='hand'&&!q.off&&globalThis.Audit38B?.handles?.get(q.id37);if(!h||h.t!==s.clock||a.sit4>.05||a.seat9||a.target||q.f8||a.pose===14||a.draw?.prop===1||a.play6||q.rest38)continue;const o=k+(q.side>0?14:11)*12,L=hypot(B[o+1],B[o+5],B[o+9])||1,g=.088*H/L,d=hypot(h.p[0]-B[o+3]-B[o+1]*g,h.p[1]-B[o+7]-B[o+5]*g,h.p[2]-B[o+11]-B[o+9]*g);S.bag++;if(d>.15){cur.bag=(p?.bag||0)+1;if(cur.bag===2)mark('짐이 손에서 떨어짐',d.toFixed(2)+' m');else S.bag1=(S.bag1||0)+1}}
    if(a.wheel36||a.bed36||a.stool||a.ride6||a.ride26)continue
-   if(a.sit4>.05||a.seat9){if(a.sit4>.97&&!(a.seat9&&a.goal)){seated.push([a,x,z]);const C=f.src.chairs[a.chair],hi=a.seatH>.58,rest=hi?(a.seatH-.45)*.35:0,foot=[5,8].map(j=>at(j,1)-base-rest),th=[[3,4],[6,7]].map(([p,q])=>{const d=[0,1,2].map(c=>at(q,c)-at(p,c));return Math.asin(max(-1,min(1,d[1]/(hypot(...d)||1))))*180/PI}),fw=atan2(B[k+2],B[k+10]);let turn=0,side=0,deep=0
+   if(a.sit4>.05||a.seat9){if(a.sit4>.97&&!(a.seat9&&a.goal)){seated.push([a,x,z,i]);const C=f.src.chairs[a.chair],hi=a.seatH>.58,rest=hi?(a.seatH-.45)*.35:0,foot=[5,8].map(j=>at(j,1)-base-rest),th=[[3,4],[6,7]].map(([p,q])=>{const d=[0,1,2].map(c=>at(q,c)-at(p,c));return Math.asin(max(-1,min(1,d[1]/(hypot(...d)||1))))*180/PI}),fw=atan2(B[k+2],B[k+10]);let turn=0,side=0,deep=0
      if(C&&a.chair>=0){const m=s.seats9?.chair?.(f,a.chair)||[0,0,0],cc=cos(C[2]),ss=sin(C[2]),X=C[0]+cc*m[0]+ss*m[1],Z=C[1]-ss*m[0]+cc*m[1],w=C[2]+(m[2]||0);turn=abs(atan2(sin(fw-w),cos(fw-w)))*180/PI;const u=x-X,v=z-Z;side=abs(cos(w)*u-sin(w)*v);deep=sin(w)*u+cos(w)*v}
      const info=`의자 ${a.chair} 높이 ${(a.seatH||0).toFixed(2)} 발 ${foot.map(v=>v.toFixed(2))} 허벅지 ${th.map(v=>v|0)}도 방향 ${turn|0}도 옆 ${side.toFixed(2)} 앞 ${deep.toFixed(2)}`
      S.feet??=[];if(S.feet.length<4e5)S.feet.push(min(...foot));S.lift??=0;if(max(...foot)>.05)mark('앉은 발이 뜸',info);if(max(...th)>18||min(...th)<-25&&!hi)mark('앉은 허벅지 기욺',info);if(turn>10)mark('의자와 몸 방향 다름',info);if(side>.12)mark('앉은판 가운데서 벗어남',info)}
@@ -46,6 +46,8 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
   }
   for(let i=0;i<seated.length;i++)for(let j=0;j<i;j++){const [p,x,z]=seated[i],[q,X,Z]=seated[j];if(hypot(x-X,z-Z)<.40)say('한 자리에 둘',p,`${p.state}·${q.state} 의자 ${p.chair}·${q.chair} 사이 ${hypot(x-X,z-Z).toFixed(2)} 상대 ${q.id} 까닭[${why(p)}] 자리 ${p.rx.toFixed(1)},${p.ry.toFixed(1)}`)}
   for(let i=0;i<stand.length;i++)for(let j=0;j<i;j++){const [p,x,z,cx,cz,hx,hz]=stand[i],[q,X,Z,CX,CZ,HX,HZ]=stand[j];if(abs(x-X)+abs(z-Z)>1.2||p.fam6||q.fam6||p.kid6||q.kid6)continue;const d=min(hypot(x-X,z-Z),hypot(hx-HX,hz-HZ));if(d<.27)say('서로 겹침',p,`${p.state}·${q.state} 사이 ${d.toFixed(2)} 상대 ${q.id} 까닭[${why(p)}] 상대 까닭[${why(q)}] 자리 ${p.rx.toFixed(1)},${p.ry.toFixed(1)}`)}
+  // 앉은 사람의 무릎·발이 앞에 선(또는 앉은) 사람 몸에 닿음: 벤치 바로 앞에 서서 겹쳐 보이던 것(광수 12/27 5층)
+  {const all=[...seated.map(v=>[v[0],v[1],v[2],1]),...stand.map(v=>[v[0],v[1],v[2],0])];for(const [p,,,i] of seated){const k=i*288,L=[4,7,5,8].map(j=>[B[k+j*12+3],B[k+j*12+11]]);for(const [q,X,Z] of all)if(q!==p&&!(p.fam6&&p.fam6===q.fam6)&&L.some(v=>hypot(v[0]-X,v[1]-Z)<.17)){say('앉은 다리에 몸이 닿음',p,`${p.state} 의자 ${p.chair} · 상대 ${q.id} ${q.state} 까닭[${why(p)}] 상대 까닭[${why(q)}] 자리 ${p.rx.toFixed(1)},${p.ry.toFixed(1)}`);break}}}
   for(const id of S.last.keys())if(!now.has(id))S.last.delete(id)
   if(shots.length){return {t,shots}}
  }
