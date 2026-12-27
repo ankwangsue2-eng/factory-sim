@@ -1,0 +1,320 @@
+/* AN'S · gpu46 — 그래픽카드 기억을 한도 안에 두기(12/27).
+   1) 장면을 바꿀 때(층 열기·바깥으로 나가기·끊겼다 되살리기) 먼저 '무엇을 그릴지'만 세어 보고(그리지 않음),
+      안 쓰는 것을 내린 다음, 쓸 것을 여러 장에 나누어 올림 → 한 장에 수백 MB 를 올리다 몇 초 멈추던 것과 두 층치가 겹치던 것을 없앰.
+   2) 평소에는 한도를 넘을 때만 오래 안 그린 것부터 내림. 다시 보이면 three 가 원본에서 다시 올림(원본을 지운 것은 건드리지 않음).
+   그리는 물건·차례·칠은 그대로라 그림은 같음. 끄기 &gpu46=0. three r147 안쪽에 붙인 고리는 index.html 의 GPU26 참고 */
+;(function(G){
+'use strict'
+const on=new URLSearchParams(location.search).get('gpu46')!=='0'&&!!G.WeakRef&&!!G.GPU26
+const N=G.GPU26||{geo:new Set(),tex:new Set(),t:0,ep:0}
+const LIMIT=380e6,STEP=20e6,SLICE=9
+const stats={on,passes:0,uploaded:0,frames:0,freed:0,sweeps:0,longest:0,last:null}
+const BYTES={6408:4,6407:4,1023:4,1022:4,1028:1,1030:2,1029:1,1031:2}
+let token=0,busy=null,looked=0
+const own=a=>a?.isInterleavedBufferAttribute?a.data:a
+const attrSize=a=>R.attributes26.get(a)?.size||0
+function texSize(t){
+ const i=t.image;if(!i?.width)return 0
+ const w=t.type===1015?4:t.type===1016?2:1
+ return i.width*i.height*(i.depth||1)*(BYTES[t.format]||4)*w*(t.generateMipmaps&&t.minFilter!==1003&&t.minFilter!==1006?4/3:1)*(t.isCubeTexture?6:1)/4**(t.k46||0)
+}
+// 원본이 남아 있어 다시 올릴 수 있나. 읽으면 풀리는 자료(getter)는 읽지 않고 있다고 봄
+function kept(a){
+ a=own(a);if(!a||a.isGLBufferAttribute)return false
+ const d=Object.getOwnPropertyDescriptor(a,'array')
+ return !!d&&(!!d.get||!!d.value?.length||!a.count)
+}
+const lone=o=>(o._listeners?.dispose?.length||0)<=1/* 우리 말고 '버릴 때' 를 기다리는 곳이 있으면 안 건드림 */
+function can(g){/* 'dispose' 를 알리지 않고 그래픽카드 것만 내리므로 듣는 곳(비 자국·가림 계산)이 있어도 됨 */
+ if(g.index&&!kept(g.index))return false
+ for(const k in g.attributes)if(!kept(g.attributes[k]))return false
+ for(const k in g.morphAttributes)if(g.morphAttributes[k]?.length)return false
+ return true
+}
+const canTex=t=>!t.isRenderTargetTexture&&!t.isVideoTexture&&!t.isDepthTexture&&!t.isFramebufferTexture&&!t.onUpdate&&t.version>0&&lone(t)&&(t.isCubeTexture||t.image?.width>0&&t.image.complete!==false)
+function* live(set){for(const r of set){const o=r.deref();if(o)yield o;else set.delete(r)}}
+function maps(m,fn){
+ if(!m)return
+ for(const k in m){const t=m[k];if(t?.isTexture)fn(t,k)}
+ for(const k in m.uniforms||{}){const v=m.uniforms[k]?.value;if(v?.isTexture)fn(v,k);else if(Array.isArray(v)&&v[0]?.isTexture)v.forEach(t=>fn(t,k))}
+}
+// ---- 그림 크기 맞추기: 지금 배율에서 그래픽카드가 읽지도 않는 큰 단(밉 0…k-1)은 버리고 읽는 단만 남김.
+// 남긴 단은 그래픽카드가 만든 것을 그대로 옮기므로(다시 줄이지 않음) 읽는 값이 똑같음. 반듯한 카메라라 1 m = 몇 점인지가 화면 어디서나 같아서 셈이 됨.
+// three 기본 재료가 'texture2D( 이름, vUv )' 로만 읽는 그림에만 씀. 다가가면 필요해지기 한 배 전에 원본에서 다시 올림. 켜기 &fit46=1(기본 끔)
+const fitOn=on&&new URLSearchParams(location.search).get('fit46')==='1'/* 기본 끔(12/27): 빠르게 확대할 때 큰 단이 돌아오기 전 몇 장이 흐릴 수 있음 — 한 장도 안 흐린 것이 확인될 때까지 */
+const names=new WeakMap(),dense=new WeakMap(),fitted=new Set()
+let fb=null
+const fit={shrunk:0,back:0,survey:0}
+function plainMaps(m){
+ const p=R.properties.get(m).currentProgram
+ if(!p)return null
+ let q=names.get(p)
+ if(q!==undefined)return q
+ const gl=R.getContext(),fs=gl.getShaderSource(p.fragmentShader)||'',vs=gl.getShaderSource(p.vertexShader)||''
+ const ok=(vs.match(/\bvUv\s*=[^=]/g)||[]).length===1&&vs.includes('vUv = ( uvTransform * vec3( uv, 1 ) ).xy;')&&!/\bvUv\s*[-+*]?=[^=]|\bvUv\.\w+\s*[-+*]?=[^=]/.test(fs)
+ q=new Set()
+ if(ok)for(const [,n] of fs.matchAll(/uniform sampler2D (\w+);/g)){
+  const all=(fs.match(new RegExp('\\b'+n+'\\b','g'))||[]).length,flat=fs.split('texture2D( '+n+', vUv )').length-1,decl=fs.split('uniform sampler2D '+n+';').length-1
+  if(all===flat+decl)q.add(n)
+ }
+ names.set(p,q)
+ return q
+}
+// 물건 모양 하나가 그림을 얼마나 촘촘히 읽나(그림 점/m, 가장 성긴 세모 기준). 세모 넓이(2의 거듭제곱)마다 따로 적음
+function density(g,W,H,an){
+ const A=g.attributes,p=A.position,u=A.uv,x=g.index
+ const raw=a=>!Object.getOwnPropertyDescriptor(own(a),'array')?.get
+ if(!p||!u||!raw(p)||!raw(u)||x&&!raw(x)||p.version||u.version||p.isInterleavedBufferAttribute)return null
+ const key=W+'/'+H+'/'+an+'/'+(x?.version||0)
+ let q=dense.get(g);if(!q)dense.set(g,q=new Map())
+ if(q.has(key))return q.get(key)
+ const n=x?x.count:p.count,ix=x?.array,out=new Map()
+ for(let i=0;i+2<n;i+=3){
+  const a=ix?ix[i]:i,b=ix?ix[i+1]:i+1,c=ix?ix[i+2]:i+2
+  const ax=p.getX(a),ay=p.getY(a),az=p.getZ(a),ex=p.getX(b)-ax,ey=p.getY(b)-ay,ez=p.getZ(b)-az,fx=p.getX(c)-ax,fy=p.getY(c)-ay,fz=p.getZ(c)-az
+  const L=Math.hypot(ex,ey,ez),cx=ey*fz-ez*fy,cy=ez*fx-ex*fz,cz=ex*fy-ey*fx,S=Math.hypot(cx,cy,cz)
+  if(!(S>1e-10))continue
+  const x2=(ex*fx+ey*fy+ez*fz)/L,y2=S/L,ua=u.getX(a),va=u.getY(a),d1=(u.getX(b)-ua)*W,d2=(u.getY(b)-va)*H,g1=(u.getX(c)-ua)*W,g2=(u.getY(c)-va)*H
+  const m1=d1/L,m2=d2/L,n1=(g1-m1*x2)/y2,n2=(g2-m2*x2)/y2,F=m1*m1+m2*m2+n1*n1+n2*n2,D=Math.abs(m1*n2-m2*n1),r=Math.sqrt(Math.max(0,F*F-4*D*D))
+  const hi=Math.sqrt((F+r)/2),lo=Math.sqrt(Math.max(0,(F-r)/2)),v=Math.max(hi/an,lo/2),k=Math.ceil(Math.log2(S))
+  const o=out.get(k);if(o===undefined||v<o)out.set(k,v)
+ }
+ q.set(key,out)
+ return out
+}
+const grow=e=>Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10]))
+function scaleOf(o){
+ let k=grow(o.matrixWorld.elements)
+ if(o.isInstancedMesh){const a=o.instanceMatrix.array;let m=0;for(let i=0;i<o.instanceMatrix.count;i++)m=Math.max(m,grow(a.subarray(i*16,i*16+11)));k*=m}
+ return k
+}
+const canFit=t=>fitOn&&t.image?.width*t.image?.height>=250000&&!t.image.data&&t.format===1023&&t.type===1009&&t.minFilter===1008&&t.generateMipmaps&&!t.mipmaps?.length&&!t.rotation&&!t.isCubeTexture&&!t.internalFormat&&canTex(t)
+// 장면마다 물건을 훑어 그림별로 '1 m 가 몇 점일 때까지 k 단을 버려도 되나' 를 셈. 숨은 물건도 셈(나중에 나타나도 맞게)
+function survey(scenes){
+ const users=new Map()
+ for(const scene of scenes)scene?.traverse?.(o=>{
+  if(!o.material||!o.geometry)return
+  for(const m of [].concat(o.material)){
+   let list=null
+   maps(m,(t,n)=>{
+    if(!canFit(t))return
+    let q=users.get(t.source);if(!q)users.set(t.source,q={list:[],bad:false,t})
+    if(q.bad)return
+    if(m.isShaderMaterial||o.isSkinnedMesh||o.isPoints||o.isSprite||o.morphTargetInfluences?.length||o.geometry.isInstancedBufferGeometry){q.bad=true;return}
+    list??=plainMaps(m)
+    if(!list){if(o.visible)q.wait=true;return}/* 아직 셰이더가 없는(한 번도 안 그린) 재료: 그릴 때 다시 봄 */
+    if(!list.has(n)){q.bad=true;return}
+    q.list.push([o,t,m])
+   })
+  }
+ })
+ return users
+}
+const levels=t=>1+Math.floor(Math.log2(Math.max(t.image.width,t.image.height)))
+// k 단을 버린 채로 '읽는 값이 똑같은' 가장 큰 배율(점/m). 한 점의 천분의 일도 안 되게 보이는 세모는 그 배율까지 안 봄
+function limit46(q,k){
+ let far=Infinity
+ for(const [o,t,m] of q.list){
+  const f=m.map||m.specularMap||m.emissiveMap||t
+  const d=f.rotation?null:density(o.geometry,t.image.width*Math.abs(f.repeat.x),t.image.height*Math.abs(f.repeat.y),Math.max(1,Math.min(16,t.anisotropy)))
+  if(!d)return 0
+  const s=scaleOf(o)
+  for(const [area,v] of d)far=Math.min(far,Math.max(Math.sqrt(.002/2**area)/s,v/s/2**k))
+ }
+ return q.list.length?far:0
+}
+function best46(q,px){let k=levels(q.t)-3;while(k>0&&limit46(q,k)<px)k--;return Math.max(0,k)}
+function shrink(t,more){
+ const gl=R.getContext(),st=R.state,p=R.properties.get(t),old=p.__webglTexture,had=t.k46||0,k=had+more
+ if(!old||more<1||p.__version!==t.version)return false
+ const w=Math.max(1,t.image.width>>k),h=Math.max(1,t.image.height>>k),n=levels(t)-k,srgb=t.encoding===3001
+ if(n<2)return false
+ fb??=gl.createFramebuffer()
+ const tex=gl.createTexture()
+ st.activeTexture(33984);st.bindTexture(3553,tex)
+ R.textures26.param26(3553,t,true)
+ gl.texStorage2D(3553,n,srgb?35907:32856,w,h)
+ st.bindFramebuffer(36008,fb)
+ for(let i=0;i<n;i++){
+  gl.framebufferTexture2D(36008,36064,3553,old,i+more)
+  gl.copyTexSubImage2D(3553,i,0,0,0,0,Math.max(1,w>>i),Math.max(1,h>>i))
+ }
+ gl.framebufferTexture2D(36008,36064,3553,null,0);st.bindFramebuffer(36008,null);st.unbindTexture()
+ t.k46=k;R.textures26.swap26(t,tex);gl.deleteTexture(old)
+ fit.shrunk++;fitted.add(t)
+ return true
+}
+// 내용이 바뀐 그림(전광판 등)은 작은 칸에 못 넣으므로 온 크기로 새로 올림. three 가 그림을 쓸 때마다 부름
+N.full=t=>{if(R.properties.get(t).__version!==t.version||!R.properties.get(t).__webglTexture)whole(t)}
+function whole(t){
+ for(const s of live(N.tex))if(s.source===t.source){if(R.properties.get(s).__webglTexture)R.textures26.free26(s);s.k46=0;fitted.delete(s)}
+ t.k46=0;t.still46=performance.now()
+}
+let users=null,again46=false,scenes46=null
+const pxNow=()=>G.Mesh45.px(size)
+function fitAll(scenes){if(!fitOn)return;const t=performance.now();scenes46=scenes;users=survey(scenes);again46=[...users.values()].some(q=>q.wait);fit.survey=Math.round(performance.now()-t)}
+function fitOne(t,px=pxNow()){// 막 올린 그림을 지금 배율에 맞춤(2배 다가가도 그대로 쓸 수 있게)
+ const q=users?.get(t.source)
+ if(!q||q.bad||q.wait||!q.list.length||!canFit(t))return false
+ const k=best46(q,px*2),had=t.k46||0
+ const ok=k>had&&shrink(t,k-had)
+ if(t.k46)t.px46=limit46(q,t.k46)
+ return ok
+}
+// 화면이 움직이는 장마다 조금씩: 다가가서 곧 모자랄 그림은 원본에서 다시 올리고(한 장에 하나), 멀어져서 남는 단은 버림
+let cursor=0,lastPx=0,since=0,job=null,done46=0
+const queue46=[]
+async function refine(t){
+ const im=t.image
+ if(im instanceof HTMLImageElement&&im.decode)try{await im.decode()}catch{}
+ if(!t.k46||busy||lost()||G.R6Health?.lost)return
+ whole(t);R.textures26.setTexture2D(t,0);R.state.unbindTexture();fitOne(t);fit.back++;dirty=true
+}
+function tend(real){
+ if(!fitOn||busy||!users||loadingFloor)return
+ const px=pxNow(),now=N.t
+ if(again46&&real-since>3000){since=real;again46=false;(G.requestIdleCallback||setTimeout)(()=>{if(!busy&&!loadingFloor){fitAll(scenes46);queue46.length=0;lastPx=0}},{timeout:900});return}
+ if(!job&&queue46.length){
+  const t=queue46.shift()
+  if(t.k46&&t.px46<px*1.5){job=refine(t).catch(e=>console.warn('[gpu46] 그림 크기',e)).finally(()=>{job=null})}
+  return
+ }
+ if(Math.abs(px/lastPx-1)>.04){// 배율이 바뀜
+  lastPx=px;cursor=0
+  const need=[]
+  for(const t of fitted){
+   if(!t.k46){fitted.delete(t);continue}
+   if(t.px46>=px*1.5)continue
+   if(now-(t.at26||0)<200)need.push(t)
+   else if(t.px46<px)whole(t)/* 지금 화면에 없는 것: 내려 두면 보일 때 온 크기로 올라감 */
+  }
+  need.sort((a,b)=>a.px46-b.px46);queue46.length=0;queue46.push(...need)
+  return
+ }
+ if(job)return
+ if(cursor<0){if(real-done46<15000)return;done46=real;cursor=0}/* 뒤늦게 올라온 그림도 가끔 다시 봄 */
+ // 배율이 그대로인 동안: 남는 단을 한 장에 하나씩 버림
+ let n=0,i=0
+ for(const t of live(N.tex)){
+  if(i++<cursor)continue
+  cursor++
+  if(!canFit(t)||R.properties.get(t).__version!==t.version||real-(t.still46||0)<2500)continue
+  if(t.k46&&!(t.px46>px*8))continue
+  if(fitOne(t,px))return
+  if(++n>6)return
+ }
+ cursor=-1
+ done46=real
+}
+
+// 한 번 그리는 셈만 함: 올리기·그리기·지우기를 잠깐 비워 두고 무엇이 필요한지만 적음
+function look(run){
+ const at=R.attributes26,up=at.update,draw=R.renderBufferDirect,clear=R.clear,shadow=R.shadowMap.needsUpdate
+ const need={attr:new Map(),tex:new Set(),geo:new Set(),scenes:new Set()}
+ const note=(a,type)=>{a=own(a);if(a&&!need.attr.has(a))need.attr.set(a,type)}
+ at.update=note;R.clear=()=>{}
+ R.renderBufferDirect=(cam,scene,g,m)=>{if(scene)need.scenes.add(scene);need.geo.add(g);if(g.index)note(g.index,34963);maps(m,t=>need.tex.add(t));if(scene?.environment?.isTexture)need.tex.add(scene.environment)}
+ try{run()}finally{at.update=up;R.renderBufferDirect=draw;R.clear=clear;R.shadowMap.needsUpdate=shadow;R.setRenderTarget(null)}
+ for(const g of need.geo)for(const k in g.attributes)note(g.attributes[k],34962)
+ return need
+}
+function dropGeo(g,keep){
+ let n=0
+ R.states26.releaseStatesOfGeometry(g)
+ for(const a of [g.index,...Object.values(g.attributes)]){if(!a||keep.has(own(a)))continue;const s=attrSize(a);if(s){n+=s;R.attributes26.remove(a)}}
+ return n
+}
+function dropTex(t){const n=texSize(t);R.textures26.free26(t);t.k46=0;fitted.delete(t);return n}
+function trim(need){
+ let n=0
+ const seen=new Set()
+ for(const g of live(N.geo)){if(seen.has(g)||need.geo.has(g))continue;seen.add(g);if(can(g))n+=dropGeo(g,need.attr)}
+ seen.clear()
+ for(const t of live(N.tex)){if(seen.has(t)||need.tex.has(t))continue;seen.add(t);if(R.properties.get(t).__webglTexture&&canTex(t))n+=dropTex(t)}
+ stats.freed+=n;looked=N.t
+ return n
+}
+const lost=()=>R.getContext().isContextLost()
+async function send(need,my){
+ const list=[]
+ for(const [a,type] of need.attr){const q=R.attributes26.get(a);if((!q||q.version<a.version)&&!a.isGLBufferAttribute)list.push([0,a,type])}
+ for(const t of need.tex){
+  if(t.isRenderTargetTexture||t.isVideoTexture||t.isDepthTexture||!t.version)continue
+  G.Memory36?.share(t)
+  if(R.properties.get(t).__version===t.version||!t.isCubeTexture&&(!t.image?.width||t.image.complete===false))continue
+  list.push([1,t])
+ }
+ let start=performance.now(),sum=0,total=0
+ for(let i=0;i<list.length;i++){
+  const [tex,o,type]=list[i]
+  // 큰 사진은 그리는 일과 따로 미리 풀어 둠(올리는 순간 푸느라 멈추던 것)
+  if(tex&&o.image instanceof HTMLImageElement&&o.image.width*o.image.height>250000&&o.image.decode){try{await o.image.decode()}catch{};if(my!==token||lost())return total}
+  R.states26.reset()/* 다른 물건의 묶음(VAO)에 차례표가 끼어들지 않게 */
+  const n=tex?texSize(o):0
+  if(tex){R.initTexture(o);fitOne(o)}else R.attributes26.update(o,type)
+  const size=tex?n:attrSize(o);sum+=size;total+=size
+  const ms=performance.now()-start
+  if(ms>SLICE||sum>STEP){
+   stats.longest=Math.max(stats.longest,ms);stats.frames++
+   R.getContext().flush();G.R6Health?.pulse?.();await boot.frame()
+   if(my!==token||lost())return total
+   start=performance.now();sum=0
+  }
+ }
+ stats.uploaded+=total
+ return total
+}
+// run = 바로 뒤에 할 진짜 그리기와 같은 함수. again = 세느라 써 버린 '한 번만' 표시를 되돌리는 함수(되살린 뒤와 같은 길)
+async function prepare(run,again){
+ if(!on||lost())return
+ const my=++token,t=performance.now()
+ let done
+ const p=busy=new Promise(ok=>{done=ok})
+ try{
+  const need=look(run);again?.()
+  fitAll(need.scenes);queue46.length=0;lastPx=0
+  const seen=performance.now()-t,freed=trim(need),sent=await send(need,my)
+  stats.passes++;stats.last={look:Math.round(seen),ms:Math.round(performance.now()-t),freed:Math.round(freed/1e6),sent:Math.round(sent/1e6)}
+ }catch(e){console.warn('[gpu46] 한 번에 올림',e)}
+ finally{if(busy===p)busy=null;done()}
+}
+// 다른 일이 끼어들면 나누어 올리기를 그만둠(남은 것은 그릴 때 올라감)
+function cancel(){token++;busy=null}
+function total(){
+ let n=0
+ const seen=new Set()
+ for(const g of live(N.geo))for(const a of [g.index,...Object.values(g.attributes)]){const q=own(a);if(q&&!seen.has(q)){seen.add(q);n+=attrSize(q)}}
+ for(const t of live(N.tex))if(!seen.has(t)){seen.add(t);if(R.properties.get(t).__webglTexture)n+=texSize(t)}
+ return n
+}
+// 때는 '화면을 새로 그린 장' 에서만 흐름: 가만히 있을 때는 안 움직이는 것을 저장해 둔 그림으로 보여 주므로, 안 그렸다고 노는 것이 아님
+let last=0
+function stamp(now){N.t+=Math.min(100,Math.max(1,now-last));last=now}
+// 그래픽이 끊겼다 되살아난 뒤: 카드에 있던 것은 모두 사라짐
+function reset(){N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0}
+// 한도를 넘었을 때만: 화면이 움직인 1.5초(적어도 15장) 동안 안 그린 것을 오래된 것부터
+const IDLE=1500
+function sweep(real){
+ if(on)tend(real)/* 가만히 있어도: 재료가 다 준비된 뒤 남는 단 버리기, 다가간 그림 올리기 */
+ const now=N.t
+ if(!on||busy||now-looked<2000)return
+ looked=now
+ let n=total();stats.now=Math.round(n/1e6)
+ if(n<=LIMIT)return
+ stats.sweeps++
+ const keep=new Set(),old=[],seen=new Set()
+ for(const g of live(N.geo)){
+  if(seen.has(g))continue;seen.add(g)
+  if(now-(g.at26||0)<IDLE){if(g.index)keep.add(g.index);for(const k in g.attributes)keep.add(own(g.attributes[k]))}else old.push([g.at26||0,g])
+ }
+ for(const t of live(N.tex))if(!seen.has(t)){seen.add(t);if(now-(t.at26||0)>=IDLE&&R.properties.get(t).__webglTexture)old.push([t.at26||0,t])}
+ old.sort((a,b)=>a[0]-b[0])
+ for(const [,o] of old){
+  if(n<=LIMIT*.9)break
+  const s=o.isTexture?canTex(o)?dropTex(o):0:can(o)?dropGeo(o,keep):0
+  n-=s;stats.freed+=s
+ }
+ stats.now=Math.round(n/1e6)
+}
+G.GPU46={on,stats,prepare,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
+})(globalThis)

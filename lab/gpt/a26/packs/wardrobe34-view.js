@@ -394,35 +394,58 @@ function piece42(T,plan){
  }
  return remember42(key,b)
 }
-function fitted42(T,plans,slot){
- const pieces=plans.map(p=>piece42(T,p))
+// 옷본 한 조각에서 base 벌부터 더 성긴 벌까지가 쓰는 꼭짓점만 추림(그래픽카드에 안 그릴 점을 안 올림, 12/27).
+// 같은 옷본·같은 벌은 모두가 함께 씀: keep = 남긴 점의 원래 번호, ix = 벌 번호 → 새 번호로 고친 세모 차례
+const thin45=new Map()
+function lean45(row,base){
+ if(!base||!row||!(row[12+base]>=0))return null
+ const ids=row.slice(12+base),key=row[1]+'/'+ids.join()
+ let c=thin45.get(key)
+ if(c)return c
+ const mark=new Int32Array(bytesAt42(row[1]).length/6)
+ for(const id of ids)for(const v of W.index45(id))mark[v]=1
+ let n=0
+ for(let i=0;i<mark.length;i++)if(mark[i])mark[i]=++n
+ const keep=new Uint16Array(n),ix=new Map()
+ for(let i=0;i<mark.length;i++)if(mark[i])keep[mark[i]-1]=i
+ for(const id of ids)if(!ix.has(id))ix.set(id,Uint16Array.from(W.index45(id),v=>mark[v]-1))
+ thin45.set(key,c={keep,ix})
+ return c
+}
+function fitted42(T,plans,slot,base=0){
+ const pieces=plans.map(p=>piece42(T,p)),cuts=pieces.map(b=>lean45(b.levels45,base))
  let n=0,k=0
- for(const b of pieces){n+=b.n;k+=b.ix.length}
+ pieces.forEach((b,q)=>{if(cuts[q])n+=cuts[q].keep.length;else{n+=b.n;k+=b.ix.length}})
  const g=meshData(T,n,k),A=g.attributes,I=g.index.array
  A.aS.array.fill(slot)
+ if(cuts.some(Boolean))g.userData.cuts45=cuts
  const wide45=2+(W.levels45?.length||4),parts45=g.userData.parts45=new Int32Array(wide45*pieces.length)
  let v=0,j=0
  for(let q=0;q<pieces.length;q++){
-  const b=pieces[q],r=b.levels45,t=wide45*q
-  parts45[t]=v;parts45[t+1]=j;parts45[t+2]=j+b.ix.length
+  const b=pieces[q],r=b.levels45,t=wide45*q,keep=cuts[q]?.keep,bn=keep?keep.length:b.n
+  parts45[t]=v;parts45[t+1]=j;parts45[t+2]=keep?j:j+b.ix.length
   for(let l=1;l<wide45-2;l++)parts45[t+2+l]=r?r[12+l]??-1:-1
   for(const id in b.data){
    const a=A[id]
    if(id==='aC'&&b.palette){
     const dst=new Uint32Array(a.array.buffer),src=new Uint32Array(b.data.aC.buffer)
-    for(let i=0;i<b.n;i++)dst[v+i]=src[b.palette[i]]
+    if(keep)for(let i=0;i<bn;i++)dst[v+i]=src[b.palette[keep[i]]]
+    else for(let i=0;i<bn;i++)dst[v+i]=src[b.palette[i]]
+   }else if(keep){
+    const dst=a.array,src=b.data[id],w=a.itemSize
+    for(let i=0,to=v*w;i<bn;i++)for(let c=0,at=keep[i]*w;c<w;c++)dst[to++]=src[at++]
    }else a.array.set(b.data[id],v*a.itemSize)
   }
-  for(let i=0;i<b.ix.length;i++)I[j++]=v+b.ix[i]
+  if(!keep)for(let i=0;i<b.ix.length;i++)I[j++]=v+b.ix[i]
   const ink=plans[q].inks42
   if(ink){
    const c=A.aC.array
-   for(let a=4*v,end=4*(v+b.n);a<end;a+=4)if(c[a+3]){
+   for(let a=4*v,end=4*(v+bn);a<end;a+=4)if(c[a+3]){
     const h=ink[c[a+3]/10]
     c[a]=h>>16;c[a+1]=h>>8;c[a+2]=h;c[a+3]=0
    }
   }
-  v+=b.n
+  v+=bn
  }
  return g
 }
@@ -542,8 +565,8 @@ function meshData(T,n,k){
  g.setIndex(new T.BufferAttribute(new Uint32Array(k),1));return g
 }
 function edge(l,h,y){let v=Math.max(0,Math.min(1,(y-l)/(h-l)));return v*v*(3-2*v)}
-function customBlock(T,chunks,slot){
- if(fast42&&chunks[0]?.make42)return fitted42(T,chunks,slot)
+function customBlock(T,chunks,slot,base=0){
+ if(fast42&&chunks[0]?.make42)return fitted42(T,chunks,slot,base)
  const n=chunks.reduce((s,o)=>s+o.position.length/3,0),k=chunks.reduce((s,o)=>s+o.index.length,0)
  const g=meshData(T,n,k),A=g.attributes,joints=A.aJ.array,weights=A.aW.array,nrm=A.aN.array,material=A.aM.array,diff=A.aD.array,uv=A.aT.array
  let vo=0,io=0
@@ -621,7 +644,7 @@ function readFine45(f,at,n,off,out,to){let p=0;for(let i=0;i<n;i++){const w=f.u[
 // draw list, including portrait donors and hair, need level-zero uploads.
 // Shared37 owns the sheet across floor changes. No full-size CPU canvas.
 function atlas42(T,sources,grid,tile){
- const side=grid*tile
+ const full=tile,side=grid*tile
  const rt=new T.WebGLRenderTarget(side,side,{depthBuffer:false,stencilBuffer:false,
   minFilter:T.LinearMipmapLinearFilter,magFilter:T.LinearFilter,generateMipmaps:true})
  const texture=rt.texture
@@ -630,7 +653,7 @@ function atlas42(T,sources,grid,tile){
  tileCanvas.width=tileCanvas.height=tile
  const ctx=tileCanvas.getContext('2d',{alpha:true})
  ctx.imageSmoothingQuality='high'
- const src={image:tileCanvas},xy=new T.Vector2()
+ const src={image:tileCanvas},xy=new T.Vector2(),view45=new T.Vector4()
  const indices=new Map(sources.map((v,i)=>[v.id,i])),need=new Set(),contexts=new WeakMap()
  const stats={uploads:0,texels:0,active:0}
  function select(people,num){
@@ -644,8 +667,24 @@ function atlas42(T,sources,grid,tile){
   }
   stats.active=need.size
  }
- function flush(renderer){
+ // 1 m 가 기기 점 64개보다 작게 보이면 어차피 절반 크기 밉만 읽힌다 → 칸을 절반(256)으로 올려 그래픽카드 50 MB → 13 MB(12/27).
+ // 다가가면(72점) 원래 크기로 다시 올림
+ let calm=0
+ function fit45(px){
+  const want=px<(tile<full?72:64)?full/2:full
+  // 한 장에 카메라가 둘이어도(가까운 창·먼 거리) 오락가락하지 않게, 줄이는 것은 이어서 40번 작게 보일 때만
+  if(want===tile||!G.Fine45?.on){calm=0;return}
+  if(want<tile&&stats.uploads&&++calm<40)return
+  calm=0
+  tile=want;rt.setSize(grid*tile,grid*tile)
+  tileCanvas.width=tileCanvas.height=tile;ctx.imageSmoothingQuality='high'
+ }
+ function flush(renderer,camera){
   if(!need.size)return
+  if(camera?.isOrthographicCamera){
+   renderer.getCurrentViewport(view45);const e=camera.projectionMatrix.elements
+   fit45(Math.max(Math.abs(e[0])*view45.z,Math.abs(e[5])*view45.w)*.5||Infinity)
+  }else fit45(Infinity)
   let entry=contexts.get(renderer)
   const props=renderer.properties.get(texture)
   // Renderer properties are recreated on a context restore.
@@ -823,6 +862,8 @@ function compile(T,batch,ids,opt,fine){
  const mesh=new T.Mesh(geo,material)
  mesh.name='AN’S · 옷장 34';mesh.frustumCulled=false;mesh.visible=false
  batch.mesh.add(mesh)
+ // 층에 들어가면 거리 사람 몸 버퍼(21 MB)를 그래픽카드에서 내림(index.html parkOutside26). 다시 그리면 three 가 원본에서 다시 올림
+ const rest45={geo,mesh,batch};W.bodies45.add(rest45)
  const counts=new Int32Array(L),starts=new Int32Array(L),num=new Int32Array(L),lens=new Int32Array(L)
  let active=0,tri=0,gl=null,multi=null,orig,had,submitted=0,hooked=false
  function draw(mode,n,type,off,instances){
@@ -833,8 +874,8 @@ function compile(T,batch,ids,opt,fine){
  function restore(){if(!hooked)return;if(had)gl.drawElementsInstanced=orig;else delete gl.drawElementsInstanced;hooked=false}
  // r147은 복구할 때 같은 gl 객체의 확장과 renderer.properties를 다시 만든다.
  let properties44
- mesh.onBeforeRender=renderer=>{
-   restore();sheet?.flush(renderer)
+ mesh.onBeforeRender=(renderer,_,camera)=>{
+   restore();sheet?.flush(renderer,camera)
    if(gl!==renderer.getContext()||mem44()&&properties44!==renderer.properties){
     properties44=renderer.properties
     gl=renderer.getContext();multi=opt.multi===false?null:gl.getExtension('WEBGL_multi_draw')
@@ -961,13 +1002,16 @@ function compile(T,batch,ids,opt,fine){
   }
   sheet?.select(people,num)
   tri/=3;mesh.visible=!!active
-  if(active)rows.map.needsUpdate=dyes.map.needsUpdate=true
+  if(active){
+   if(G.Rows46&&G.ANS_CALC46!==false){let top=1;for(let j=0;j<L;j++)if(num[j]>top)top=num[j];G.Rows46(rows.map,top);G.Rows46(dyes.map,people.length)}
+   else rows.map.needsUpdate=dyes.map.needsUpdate=true
+  }
   const ext=batch.perf34?.active?batch.perf34.add(people):added(people)
   return {triangles:tri+ext,calls:((multi||!gl&&opt.multi!==false)&&active?1:active)+(ext?1:0),groups:active,registeredTriangles:ext}
  }
- function dispose(){face38?.dispose();restore();for(const s of streams37.values())s.dispose();streams37.clear();mesh.removeFromParent();material.dispose();geo.dispose();for(let u of [ref,rows,dyes])u.map.dispose();if(sheet)sheet.dispose();else{texture.dispose();map.width=map.height=1}}
+ function dispose(){W.bodies45.delete(rest45);face38?.dispose();restore();for(const s of streams37.values())s.dispose();streams37.clear();mesh.removeFromParent();material.dispose();geo.dispose();for(let u of [ref,rows,dyes])u.map.dispose();if(sheet)sheet.dispose();else{texture.dispose();map.width=map.height=1}}
  // 재기용: 지금 어느 묶음이 세모를 얼마나 쓰나
- const list45=l=>bin.map((b,j)=>[[...byName].filter(v=>v[1]<=j).at(-1)?.[0]+'+'+(j%N),num[j],(l&&cut45[j]?cut45[j][l]:b)[1]/3]).filter(v=>v[1]).sort((a,b)=>b[1]*b[2]-a[1]*a[2]).slice(0,12)
+ const list45=l=>bin.map((b,j)=>[[...byName].filter(v=>v[1]<=j).at(-1)?.[0]+'+'+(j%N),num[j],(l&&cut45[j]?cut45[j][l]:b)[1]/3]).filter(v=>v[1]).sort((a,b)=>b[1]*b[2]-a[1]*a[2]).slice(0,40)
  const plain={update,dispose,mesh,materialize,list45,parts:L,vertices:cap,get multi(){return !!multi},get submitted(){return submitted}}
  return G.ANS_Crowd34?.adapt(plain,{T,batch,meshData,customBlock,sheet,vs,fs,slot:d*N,uniforms34,geo,bin,num,rows,dyes,hide:()=>{for(const st of streams37.values())st.hide()}})||plain
 }
@@ -1090,5 +1134,6 @@ function bind(engine,key,opt={}){
  engine.loaded=Promise.all([engine.loaded,h.ready,ready])
  return engine
 }
+W.bodies45=new Set()
 Object.assign(W,{attach,bind,sourceFor})
 })(window,window.ANS_WARDROBE)
