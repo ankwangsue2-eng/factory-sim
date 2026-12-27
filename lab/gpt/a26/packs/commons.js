@@ -14373,8 +14373,8 @@ function cafe12(C,opts={}){
    for(const x of [23.94,28.1])for(const y of [45.5,48.51,51.52])four(x,y)
    for(let j=0;j<4;j++)chair(25.96,47.54+j*1.23,-half,false,true)
    for(const x of [52.04,54.35])for(const y of [46.7,48.925,51.15])four(x,y)
-   for(const x of [42.46,44.81])for(const y of [47.22,49.43,51.64])four(x,y)
-   four(42.46,53.85)
+   for(const x of [42.46,44.81])for(const y of [47.2,49.43,51.66])four(x,y) // 2.23 m: 그려진 등받이로 재면 2.21 m 는 등 사이 0.44 m(court_chair_gap.js), 양 끝을 2·4 cm 벌려 0.46 m
+   four(42.46,53.89)
    const tx=38.0,ty=51.7 // 주문대 뒤에 조리대 한 줄이 들어가 줄 자리를 비켜 줌
    box(tx,ty,.69,.9,7.16,.086,nut,8);report.tables++
    dp.tables.push([tx,ty,.9,7.16])
