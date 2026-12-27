@@ -191,7 +191,7 @@ for(const q of items)if(ringed(q)){const o=S.objs.find(v=>String(v[0])===String(
 // 8층부터: 도면 자료에는 있는데 화면에 안 그려진 물건(곡선 가구로 바꿔 옮긴 옛 자리, 문 위에 매단 간판)은 막지 않고 구경 자리로도 안 씀
 const DRAWN=path.join(ROOT,'lab/people/drawn',FL+'.json'),IMG=opt('drawn')?require('./people_drawn.cjs').load(path.join(opt('drawn'),FL+'_자국.bin.gz')):null
 let GONE=[];try{GONE=JSON.parse(fs.readFileSync(DRAWN)).gone||[]}catch(e){}
-if(N>=8&&N<18&&IMG){GONE=[];for(const q of items)if(q.src==='plan'&&require('./people_drawn.cjs').shown(IMG,q)<(/SIGN|간판|천장/.test(q.id+q.label)?.6:.02))GONE.push([String(q.id),r3(q.x),r3(q.z)]);if(GONE.length)console.log('  도면엔 있는데 안 그려진 물건 '+GONE.length+': '+GONE.slice(0,30).map(g=>{const q=items.find(q=>String(q.id)===g[0]&&r3(q.x)===g[1]);return g[0]+'·'+(q.label||q.kind).slice(0,14)+'@'+(q.x-260).toFixed(1)+','+(18-q.z).toFixed(1)}).join(' | '))}
+if(N>=8&&N<18&&IMG&&!has('add')){GONE=[];for(const q of items)if(q.src==='plan'&&require('./people_drawn.cjs').shown(IMG,q)<(/SIGN|간판|천장/.test(q.id+q.label)?.6:.02))GONE.push([String(q.id),r3(q.x),r3(q.z)]);if(GONE.length)console.log('  도면엔 있는데 안 그려진 물건 '+GONE.length+': '+GONE.slice(0,30).map(g=>{const q=items.find(q=>String(q.id)===g[0]&&r3(q.x)===g[1]);return g[0]+'·'+(q.label||q.kind).slice(0,14)+'@'+(q.x-260).toFixed(1)+','+(18-q.z).toFixed(1)}).join(' | '))}
 if(!has('nodrawn'))for(const [id,x,z] of GONE){const i=items.findIndex(q=>String(q.id)===id&&r3(q.x)===x&&r3(q.z)===z);if(i>=0)items.splice(i,1)}
 const rows=items.filter(q=>!q.fx&&!ringed(q)).map(q=>[/count|till|cash|desk/.test(q.kind)?'counter':q.goods?'display':'solid',r3(q.x),r3(q.z),r3(q.w),r3(q.d),q.a,q.h,q.room,q.id])
 // 앉는 칸(의자 + 긴 의자 칸)
@@ -268,14 +268,16 @@ const dn={limits,boundary:outer||[[262,-62],[338,-62],[338,32.5],[262,32.5]],ite
 // ───────────────────────── 3. 엔진의 걷는 격자로 자리 고르기
 const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','seats9','family6','party','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
 const E=new Function(js+'\nreturn {planner9,buildNav,simulation,rng32,dsq,strideFoot,createTouch,carry6,createStore6,createFoodhall,serve26}')()
-// 화면에 그려졌는데 도면 자료에 없는 물건(시설·소품·표지 기둥…): people_drawn.py 로 뽑은 자국에서 찾아 적어 둔 것을 그대로 막음. --drawn <폴더> 를 주면 새로 찾아 적음
+// 화면에 그려졌는데 도면 자료에 없는 물건(시설·소품·표지 기둥…): people_drawn.py 로 뽑은 자국에서 찾아 적어 둔 것을 그대로 막음. --drawn <폴더> 를 주면 새로 찾아 적음. --add 를 같이 주면 적어 둔 것은 그대로 두고 그래도 빠진 것만 보탬
+if(N===12)dn.halves=1 // 두 쪽 층: 빠진 물건 찾기보다 먼저(전에는 뒤에 있어 동쪽 절반은 한 번도 안 찾았음 → 동쪽 긴 의자를 뚫고 걸음)
+const HAD=has('add')?JSON.parse(fs.readFileSync(DRAWN)):null;if(HAD)for(const g of HAD.list)for(const [x,z,w,d] of g.rects)dn.items.push(['solid',x,z,w,d,0,r3(g.y[1]/100),'','yard'])
 if(IMG){const Q=require('./people_drawn.cjs'),img=IMG,got=Q.missing(img,dn,doors,E.buildNav(dn,FL))
- fs.mkdirSync(path.dirname(DRAWN),{recursive:true});fs.writeFileSync(DRAWN,JSON.stringify({floor:FL,hash:signature,gone:GONE,list:got.map(({box,y,rects})=>({box,y,rects}))}).replace(/\},\{/g,'},\n{')+'\n')
+ if(HAD)dn.items.length-=HAD.list.reduce((n,g)=>n+g.rects.length,0)
+ fs.mkdirSync(path.dirname(DRAWN),{recursive:true});fs.writeFileSync(DRAWN,JSON.stringify({floor:FL,hash:signature,gone:GONE,list:(HAD?.list||[]).concat(got.map(({box,y,rects})=>({box,y,rects})))}).replace(/\},\{/g,'},\n{')+'\n')
  console.log('  그려졌는데 막힘에 없던 덩어리 '+got.length+'개(몸이 닿는 칸 '+got.reduce((n,g)=>n+g.touch,0)+'): '+got.slice(0,has('all')?999:12).map(g=>`${(g.box[0]-260).toFixed(1)},${(18-g.box[3]).toFixed(1)} ${(g.box[2]-g.box[0]).toFixed(2)}×${(g.box[3]-g.box[1]).toFixed(2)} 높이 ${g.y.join('~')}`).join(' | '))}
 {let D=null;try{D=JSON.parse(fs.readFileSync(DRAWN))}catch(e){}if(D&&!has('nodrawn'))for(const g of D.list)for(const [x,z,w,d] of g.rects)dn.items.push(['solid',x,z,w,d,0,r3(g.y[1]/100),'','yard'])}
 // 화장실·탈의실·샤워실·수유실: 2~17층 도면은 화장실에 방 이름이 없어(코어 칸) 전에는 못 찾고 그 안에 거닐 자리가 들어갔음(광수 12/27) → 시설 검사가 쓰는 방 이름표로 찾음
 const privy=D0.rooms.filter(r=>/화장실|수유|샤워|탈의/.test(r.n)||r.t==='wc').map(r=>({n:r.n,sex:/수유/.test(r.n)&&!/여성/.test(r.n)?'N':/여자|여직원|여성|\(여/.test(r.n)?'F':/남자|남직원|남성|화장실\(남,|\(남\)/.test(r.n)?'M':'A',p:r.r.map(q=>q.map(([x,y])=>[r3(260+x),r3(18-y)]))}))
-if(N===12)dn.halves=1
 dn.privy=privy.flatMap(r=>r.p.map(p=>({sex:r.sex,p})))
 const t0=Date.now(),nav=E.buildNav(dn,FL)
 const rnd=E.rng32(7000+N),miss=[]
