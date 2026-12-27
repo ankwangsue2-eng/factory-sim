@@ -1,0 +1,3517 @@
+{
+ "B3": {
+  "total": 12.168799999999814,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "B3 자료 1/4 · parking",
+    0.33
+   ],
+   [
+    "B3 자료 2/4 · B3",
+    0.77
+   ],
+   [
+    "B3 자료 3/4 · facility_up",
+    1.09
+   ],
+   [
+    "B3 자료 4/4 · restroom33",
+    1.39
+   ],
+   [
+    "진열과 그림 준비",
+    1.71
+   ],
+   [
+    "층 모형 조립",
+    1.77
+   ],
+   [
+    "바닥과 벽",
+    1.81
+   ],
+   [
+    "도면 대조",
+    6.43
+   ],
+   [
+    "층별 표지",
+    6.47
+   ],
+   [
+    "문과 통로",
+    6.7
+   ],
+   [
+    "차량",
+    6.75
+   ],
+   [
+    "조명",
+    6.76
+   ],
+   [
+    "조명",
+    6.85
+   ],
+   [
+    "석재와 유리",
+    8.54
+   ],
+   [
+    "실내 설비",
+    8.57
+   ],
+   [
+    "보행 동선",
+    8.6
+   ],
+   [
+    "정적 모형",
+    8.89
+   ],
+   [
+    "정적 모형",
+    9.65
+   ],
+   [
+    "차량과 인물",
+    10.53
+   ],
+   [
+    "화면 합성",
+    10.63
+   ],
+   [
+    "화면 합성",
+    10.78
+   ]
+  ],
+  "files": 7,
+  "kb": 3155,
+  "res": [
+   [
+    "asset-9f7f3b32cae0cd.webp",
+    676,
+    -1499,
+    -1490
+   ],
+   [
+    "parking.js",
+    1717,
+    328,
+    348
+   ],
+   [
+    "B3.js",
+    185,
+    394,
+    402
+   ],
+   [
+    "facility_up.js",
+    61,
+    775,
+    779
+   ],
+   [
+    "restroom33.js",
+    66,
+    1092,
+    1098
+   ],
+   [
+    "B3.json",
+    8,
+    1699,
+    1706
+   ],
+   [
+    "r19-VM-0.js",
+    441,
+    1709,
+    1712
+   ]
+  ],
+  "line": [
+   [
+    "parking.js:3868",
+    0.82
+   ],
+   [
+    "parking.js:3551",
+    0.67
+   ],
+   [
+    "parking.js:3867",
+    0.16
+   ],
+   [
+    "parking.js:3630",
+    0.11
+   ],
+   [
+    "parking.js:5881",
+    0.07
+   ],
+   [
+    "parking.js:3660",
+    0.07
+   ],
+   [
+    "parking.js:3838",
+    0.06
+   ],
+   [
+    "parking.js:4329",
+    0.06
+   ],
+   [
+    "parking.js:6478",
+    0.06
+   ],
+   [
+    "parking.js:3218",
+    0.05
+   ],
+   [
+    "parking.js:5937",
+    0.05
+   ],
+   [
+    "parking.js:3573",
+    0.04
+   ],
+   [
+    "parking.js:3628",
+    0.04
+   ],
+   [
+    "parking.js:6202",
+    0.04
+   ],
+   [
+    "parking.js:3548",
+    0.04
+   ],
+   [
+    "parking.js:3774",
+    0.04
+   ],
+   [
+    "parking.js:3580",
+    0.04
+   ],
+   [
+    "parking.js:6481",
+    0.04
+   ],
+   [
+    "parking.js:3641",
+    0.04
+   ],
+   [
+    "parking.js:3172",
+    0.04
+   ],
+   [
+    "parking.js:5841",
+    0.04
+   ],
+   [
+    "parking.js:4328",
+    0.03
+   ],
+   [
+    "parking.js:3589",
+    0.03
+   ],
+   [
+    "parking.js:6254",
+    0.03
+   ],
+   [
+    "parking.js:5839",
+    0.03
+   ],
+   [
+    "parking.js:6507",
+    0.03
+   ],
+   [
+    "parking.js:6222",
+    0.02
+   ],
+   [
+    "parking.js:5961",
+    0.02
+   ],
+   [
+    "parking.js:10166",
+    0.02
+   ],
+   [
+    "parking.js:5725",
+    0.02
+   ],
+   [
+    "parking.js:9909",
+    0.02
+   ],
+   [
+    "parking.js:6504",
+    0.02
+   ],
+   [
+    "parking.js:6228",
+    0.02
+   ],
+   [
+    "parking.js:5842",
+    0.02
+   ],
+   [
+    "parking.js:3118",
+    0.02
+   ],
+   [
+    "parking.js:3481",
+    0.02
+   ],
+   [
+    "parking.js:6506",
+    0.02
+   ],
+   [
+    "parking.js:9901",
+    0.02
+   ],
+   [
+    "parking.js:6221",
+    0.02
+   ],
+   [
+    "parking.js:6501",
+    0.01
+   ],
+   [
+    "parking.js:3173",
+    0.01
+   ],
+   [
+    "parking.js:8787",
+    0.01
+   ],
+   [
+    "parking.js:3579",
+    0.01
+   ],
+   [
+    "parking.js:8249",
+    0.01
+   ],
+   [
+    "parking.js:3779",
+    0.01
+   ],
+   [
+    "parking.js:2384",
+    0.01
+   ],
+   [
+    "parking.js:6259",
+    0.01
+   ],
+   [
+    "parking.js:3119",
+    0.01
+   ],
+   [
+    "parking.js:6276",
+    0.01
+   ],
+   [
+    "parking.js:6480",
+    0.01
+   ],
+   [
+    "parking.js:10202",
+    0.01
+   ],
+   [
+    "parking.js:6173",
+    0.01
+   ],
+   [
+    "parking.js:5448",
+    0.01
+   ],
+   [
+    "parking.js:3656",
+    0.01
+   ],
+   [
+    "parking.js:6231",
+    0.01
+   ],
+   [
+    "parking.js:3112",
+    0.01
+   ],
+   [
+    "parking.js:6369",
+    0.01
+   ],
+   [
+    "parking.js:6201",
+    0.01
+   ],
+   [
+    "parking.js:2361",
+    0.01
+   ],
+   [
+    "parking.js:3702",
+    0.01
+   ]
+  ],
+  "top": [
+   [
+    "texSubImage2D :0",
+    2.55
+   ],
+   [
+    "(idle) :0",
+    1.57
+   ],
+   [
+    "buildSteps parking.js:3563",
+    1.41
+   ],
+   [
+    "(program) :0",
+    1.41
+   ],
+   [
+    "getProgramInfoLog :0",
+    1.32
+   ],
+   [
+    "(garbage collector) :0",
+    0.62
+   ],
+   [
+    " parking.js:3549",
+    0.59
+   ],
+   [
+    "face parking.js:3628",
+    0.14
+   ],
+   [
+    "walk21 parking.js:3102",
+    0.14
+   ],
+   [
+    "maxRect parking.js:4325",
+    0.12
+   ],
+   [
+    "measureText :0",
+    0.11
+   ],
+   [
+    "ds parking.js:3660",
+    0.09
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244",
+    0.08
+   ],
+   [
+    "execute index.html:3044",
+    0.08
+   ],
+   [
+    "pick parking.js:6478",
+    0.07
+   ],
+   [
+    "pick parking.js:6481",
+    0.07
+   ],
+   [
+    "obox parking.js:3636",
+    0.07
+   ],
+   [
+    "crossCand parking.js:6200",
+    0.06
+   ],
+   [
+    "comps parking.js:6221",
+    0.06
+   ],
+   [
+    "lifts18.cut plaza.js:2554",
+    0.06
+   ],
+   [
+    "wallNear parking.js:3774",
+    0.06
+   ],
+   [
+    "meet parking.js:3838",
+    0.06
+   ],
+   [
+    " parking.js:10158",
+    0.05
+   ],
+   [
+    "build parking.js:3547",
+    0.05
+   ],
+   [
+    "bufferData :0",
+    0.05
+   ]
+  ],
+  "stack": [
+   [
+    "texSubImage2D :0 < texSubImage2D index.html:168 < Q index.html:168 < Y index.html:168 < Ks.initTexture index.html:168",
+    2.54
+   ],
+   [
+    "(idle) :0 < (root) :0",
+    1.57
+   ],
+   [
+    "(program) :0 < (root) :0",
+    1.41
+   ],
+   [
+    "buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    1.36
+   ],
+   [
+    "getProgramInfoLog :0 < Ms index.html:168 < acquireProgram index.html:168 < Ut index.html:168 <  index.html:168",
+    1.17
+   ],
+   [
+    "(garbage collector) :0 < (root) :0",
+    0.62
+   ],
+   [
+    " parking.js:3549 < (root) :0",
+    0.59
+   ],
+   [
+    "getProgramInfoLog :0 < Ms index.html:168 < acquireProgram index.html:168 < Ut index.html:168 < i index.html:168",
+    0.15
+   ],
+   [
+    "walk21 parking.js:3102 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.14
+   ],
+   [
+    "maxRect parking.js:4325 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.12
+   ],
+   [
+    "measureText :0 < tile parking.js:7230 < sheet parking.js:7300 < build parking.js:7348 < buildSigns parking.js:7536",
+    0.11
+   ],
+   [
+    "ds parking.js:3660 < segD parking.js:3660 < doorHit parking.js:3662 < wcSign parking.js:3983 < wcEntry parking.js:3994",
+    0.09
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567",
+    0.08
+   ],
+   [
+    "execute index.html:3044 <  index.html:3080 < (root) :0",
+    0.08
+   ],
+   [
+    "pick parking.js:6481 <  parking.js:6481 < split4 parking.js:6480 < mkS parking.js:6482 < buildSteps parking.js:3563",
+    0.07
+   ],
+   [
+    "crossCand parking.js:6200 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.06
+   ],
+   [
+    "comps parking.js:6221 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.06
+   ],
+   [
+    "wallNear parking.js:3774 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.06
+   ],
+   [
+    "meet parking.js:3838 <  parking.js:3839 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.06
+   ],
+   [
+    "build parking.js:3547 < startB5 parking.js:9930 < (root) :0",
+    0.05
+   ],
+   [
+    " parking.js:10158 < traverse index.html:168 < traverse index.html:168 < traverse index.html:168 < staticFloor parking.js:10155",
+    0.05
+   ],
+   [
+    "pick parking.js:6478 < cutDown parking.js:6478 < mkS parking.js:6482 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.05
+   ],
+   [
+    "bufferData :0 <  index.html:168 < update index.html:168 < update index.html:168 < update index.html:168",
+    0.05
+   ],
+   [
+    "unpack people6.js:5075 < fill people6.js:5084 < unpack people6.js:1848 < (root) :0",
+    0.05
+   ],
+   [
+    "buildSteps parking.js:3563 <  parking.js:3549 < build parking.js:3547 < startB5 parking.js:9930 < (root) :0",
+    0.04
+   ],
+   [
+    "lifts18.cut plaza.js:2554 < vertical1910 parking.js:9824 < startB5 parking.js:9930 < (root) :0",
+    0.04
+   ],
+   [
+    "customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567 < update crowdperf34.js:400",
+    0.04
+   ],
+   [
+    "finish wardrobe34-M.js:106 < generate wardrobe34-M.js:772 <  wardrobe34-M.js:921 < assemble wardrobe34-M.js:916 < fabric wardrobe34-collections.js:56",
+    0.04
+   ],
+   [
+    "pip parking.js:3580 <  parking.js:5725 < inYard parking.js:5725 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.03
+   ],
+   [
+    "has wardrobe34-M.js:141 < pattern wardrobe34-M.js:181 <  wardrobe34-M.js:68 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66",
+    0.03
+   ],
+   [
+    "computeVertexNormals index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474",
+    0.03
+   ],
+   [
+    "putExtras wardrobe34-view.js:263 < customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567",
+    0.03
+   ],
+   [
+    "lifts18.cut plaza.js:2554 < lifts18.openBasement plaza.js:2748 < lifts18 plaza.js:1956 < init parking.js:13106 < (root) :0",
+    0.02
+   ],
+   [
+    "save :0 < tile parking.js:7230 < sheet parking.js:7300 < build parking.js:7348 < buildSigns parking.js:7536",
+    0.02
+   ],
+   [
+    "ceilDraw parking.js:2364 < ceiling parking.js:2438 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.02
+   ],
+   [
+    "fill parking.js:3576 < buildSteps parking.js:3563 <  parking.js:3549 < build parking.js:3547 < startB5 parking.js:9930",
+    0.02
+   ],
+   [
+    "fillText :0 < tile parking.js:7230 < sheet parking.js:7300 < build parking.js:7348 < buildSigns parking.js:7536",
+    0.02
+   ],
+   [
+    "pick parking.js:6478 < cutDown parking.js:6478 < mk parking.js:6483 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.02
+   ],
+   [
+    "startB5 parking.js:9930 < (root) :0",
+    0.02
+   ],
+   [
+    "cx parking.js:3573 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.02
+   ],
+   [
+    "review1910 parking.js:9895 < startB5 parking.js:9930 < (root) :0",
+    0.02
+   ],
+   [
+    "lightGaps parking.js:2361 < ceilDraw parking.js:2364 < ceiling parking.js:2438 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.02
+   ],
+   [
+    "face parking.js:3628 < obox parking.js:3636 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.02
+   ],
+   [
+    "t index.html:168 < toNonIndexed index.html:168 < cylA parking.js:3650 < head parking.js:2366 < ceilDraw parking.js:2364",
+    0.02
+   ],
+   [
+    "face parking.js:3628 < obox parking.js:3636 < piece parking.js:4675 < stock parking.js:4672 <  parking.js:4391",
+    0.02
+   ],
+   [
+    "wallTag index.html:2198 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.02
+   ],
+   [
+    " parking.js:3218 < inR parking.js:3218 < dead parking.js:3222 < list parking.js:3225 < walk21 parking.js:3102",
+    0.02
+   ],
+   [
+    "scale :0 < lightField parking.js:8832 < startB5 parking.js:9930 < (root) :0",
+    0.02
+   ],
+   [
+    "cz parking.js:3573 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.02
+   ],
+   [
+    "fromBufferAttribute index.html:168 < computeVertexNormals index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483",
+    0.02
+   ],
+   [
+    "meshData wardrobe34-view.js:285 < customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567",
+    0.02
+   ],
+   [
+    " parking.js:5841 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.02
+   ],
+   [
+    "point wardrobe34-M.js:38 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66 < upper wardrobe34-M.js:140 < generate wardrobe34-M.js:772",
+    0.02
+   ],
+   [
+    "overlap parking.js:9901 < review1910 parking.js:9895 < startB5 parking.js:9930 < (root) :0",
+    0.02
+   ],
+   [
+    " wardrobe34-M.js:68 < grid wardrobe34-M.js:56 < rings wardrobe34-M.js:66 < upper wardrobe34-M.js:140 < generate wardrobe34-M.js:772",
+    0.01
+   ],
+   [
+    " parking.js:6231 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ],
+   [
+    "split4 parking.js:6480 < mkS parking.js:6482 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ],
+   [
+    "sheet parking.js:7300 < build parking.js:7348 < buildSigns parking.js:7536 < startB5 parking.js:9930 < (root) :0",
+    0.01
+   ],
+   [
+    "lifts18.openBasement plaza.js:2748 < lifts18 plaza.js:1956 < init parking.js:13106 < (root) :0",
+    0.01
+   ],
+   [
+    "vertical1910 parking.js:9824 < startB5 parking.js:9930 < (root) :0",
+    0.01
+   ],
+   [
+    "read same35.js:129 < split index.html:2826 <  index.html:3009 < (root) :0",
+    0.01
+   ],
+   [
+    "upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567 < update crowdperf34.js:400 < batch.update wardrobe34-view.js:672",
+    0.01
+   ],
+   [
+    "inYard parking.js:5725 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ],
+   [
+    " wardrobe34-collections.js:77 < fabric wardrobe34-collections.js:56 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567",
+    0.01
+   ],
+   [
+    " parking.js:3868 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ],
+   [
+    "hair wardrobe34-W.js:465 < model wardrobe34-W.js:525 < ensemble wardrobe34-W.js:590 < fabric wardrobe34-collections.js:56 < upload wardrobe34-view.js:483",
+    0.01
+   ],
+   [
+    "head parking.js:2366 < ceilDraw parking.js:2364 < ceiling parking.js:2438 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.01
+   ],
+   [
+    "wallEnds26 commons.js:16862 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ],
+   [
+    "face parking.js:3628 < obox parking.js:3636 < stalls parking.js:2321 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.01
+   ],
+   [
+    "cabinets18 parking.js:6269 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ]
+  ],
+  "incl": [
+   [
+    "(root) :0",
+    13.51
+   ],
+   [
+    " parking.js:3549",
+    4.04
+   ],
+   [
+    "buildSteps parking.js:3563",
+    3.45
+   ],
+   [
+    "Q index.html:168",
+    2.55
+   ],
+   [
+    "Y index.html:168",
+    2.55
+   ],
+   [
+    "texSubImage2D :0",
+    2.55
+   ],
+   [
+    "texSubImage2D index.html:168",
+    2.55
+   ],
+   [
+    "Ks.initTexture index.html:168",
+    2.55
+   ],
+   [
+    "startB5 parking.js:9930",
+    2.23
+   ],
+   [
+    "(idle) :0",
+    1.57
+   ],
+   [
+    "init parking.js:13106",
+    1.56
+   ],
+   [
+    " index.html:168",
+    1.45
+   ],
+   [
+    "(program) :0",
+    1.41
+   ],
+   [
+    "Ut index.html:168",
+    1.36
+   ],
+   [
+    "acquireProgram index.html:168",
+    1.36
+   ],
+   [
+    "Ms index.html:168",
+    1.36
+   ],
+   [
+    "getProgramInfoLog :0",
+    1.32
+   ],
+   [
+    "Ks.render index.html:168",
+    1.29
+   ],
+   [
+    "Ks.renderBufferDirect index.html:168",
+    1.23
+   ],
+   [
+    "Dt index.html:168",
+    1.22
+   ],
+   [
+    "Nt index.html:168",
+    1.22
+   ],
+   [
+    "zt index.html:168",
+    1.22
+   ],
+   [
+    "stage index.html:2891",
+    0.98
+   ],
+   [
+    " index.html:4303",
+    0.9
+   ],
+   [
+    "render parking.js:13146",
+    0.88
+   ],
+   [
+    "animate parking.js:9915",
+    0.69
+   ],
+   [
+    "step cars26.js:797",
+    0.68
+   ],
+   [
+    "draw cars26.js:719",
+    0.68
+   ],
+   [
+    "update shared37.js:28",
+    0.66
+   ],
+   [
+    "batch.update wardrobe34-view.js:672",
+    0.66
+   ],
+   [
+    "update crowdperf34.js:400",
+    0.64
+   ],
+   [
+    "update wardrobe34-view.js:567",
+    0.64
+   ],
+   [
+    "added wardrobe34-view.js:474",
+    0.64
+   ],
+   [
+    "upload wardrobe34-view.js:483",
+    0.63
+   ],
+   [
+    "(garbage collector) :0",
+    0.62
+   ],
+   [
+    "bake parking.js:10226",
+    0.55
+   ],
+   [
+    "paint index.html:2056",
+    0.46
+   ],
+   [
+    "paint season38.js:151",
+    0.46
+   ],
+   [
+    "fabric wardrobe34-collections.js:56",
+    0.39
+   ],
+   [
+    "walk21 parking.js:3102",
+    0.27
+   ],
+   [
+    "ceiling parking.js:2438",
+    0.26
+   ],
+   [
+    " wardrobe34-M.js:921",
+    0.23
+   ],
+   [
+    "assemble wardrobe34-M.js:916",
+    0.23
+   ],
+   [
+    "generate wardrobe34-M.js:772",
+    0.23
+   ],
+   [
+    "customBlock wardrobe34-view.js:293",
+    0.23
+   ],
+   [
+    "ceilDraw parking.js:2364",
+    0.23
+   ],
+   [
+    "traverse index.html:168",
+    0.23
+   ],
+   [
+    "obox parking.js:3636",
+    0.2
+   ],
+   [
+    "buildSigns parking.js:7536",
+    0.2
+   ],
+   [
+    "build parking.js:7348",
+    0.2
+   ],
+   [
+    "sheet parking.js:7300",
+    0.19
+   ],
+   [
+    "grid wardrobe34-M.js:56",
+    0.19
+   ],
+   [
+    "cylA parking.js:3650",
+    0.18
+   ],
+   [
+    "doorDetail parking.js:3905",
+    0.18
+   ],
+   [
+    "tile parking.js:7230",
+    0.17
+   ],
+   [
+    "mkS parking.js:6482",
+    0.16
+   ],
+   [
+    "rings wardrobe34-M.js:66",
+    0.15
+   ],
+   [
+    "i index.html:168",
+    0.15
+   ],
+   [
+    "compile index.html:235",
+    0.15
+   ],
+   [
+    "Ks.compile index.html:168",
+    0.15
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244",
+    0.15
+   ],
+   [
+    "face parking.js:3628",
+    0.15
+   ],
+   [
+    "head parking.js:2366",
+    0.13
+   ],
+   [
+    "build parking.js:3547",
+    0.13
+   ],
+   [
+    "upper wardrobe34-M.js:140",
+    0.12
+   ],
+   [
+    "maxRect parking.js:4325",
+    0.12
+   ],
+   [
+    "measureText :0",
+    0.11
+   ],
+   [
+    "ensemble wardrobe34-W.js:590",
+    0.1
+   ],
+   [
+    " wardrobe34-M.js:68",
+    0.1
+   ],
+   [
+    "model wardrobe34-W.js:525",
+    0.1
+   ],
+   [
+    "lifts18.cut plaza.js:2554",
+    0.1
+   ],
+   [
+    "doorHit parking.js:3662",
+    0.1
+   ],
+   [
+    "segD parking.js:3660",
+    0.1
+   ],
+   [
+    "execute index.html:3044",
+    0.1
+   ],
+   [
+    " index.html:3080",
+    0.1
+   ],
+   [
+    "wcEntry parking.js:3994",
+    0.1
+   ],
+   [
+    "ds parking.js:3660",
+    0.09
+   ],
+   [
+    "vertical1910 parking.js:9824",
+    0.09
+   ],
+   [
+    " parking.js:4391",
+    0.09
+   ],
+   [
+    "wcSign parking.js:3983",
+    0.09
+   ],
+   [
+    "Do index.html:168",
+    0.09
+   ],
+   [
+    "lifts18 plaza.js:1956",
+    0.09
+   ],
+   [
+    "split4 parking.js:6480",
+    0.09
+   ],
+   [
+    "cutDown parking.js:6478",
+    0.08
+   ],
+   [
+    "crossCand parking.js:6200",
+    0.07
+   ],
+   [
+    "pick parking.js:6478",
+    0.07
+   ],
+   [
+    " parking.js:6481",
+    0.07
+   ],
+   [
+    "pick parking.js:6481",
+    0.07
+   ],
+   [
+    "staticFloor parking.js:10155",
+    0.07
+   ],
+   [
+    "comps parking.js:6221",
+    0.07
+   ]
+  ]
+ },
+ "B5": {
+  "total": 11.433100000000094,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "B5 자료 1/4 · parking",
+    0.33
+   ],
+   [
+    "B5 자료 2/4 · B5",
+    0.79
+   ],
+   [
+    "B5 자료 3/4 · facility_up",
+    1.09
+   ],
+   [
+    "B5 자료 4/4 · restroom33",
+    1.4
+   ],
+   [
+    "진열과 그림 준비",
+    1.72
+   ],
+   [
+    "층 모형 조립",
+    1.83
+   ],
+   [
+    "바닥과 벽",
+    1.87
+   ],
+   [
+    "도면 대조",
+    5.8
+   ],
+   [
+    "층별 표지",
+    5.84
+   ],
+   [
+    "문과 통로",
+    6.1
+   ],
+   [
+    "차량",
+    6.22
+   ],
+   [
+    "조명",
+    6.24
+   ],
+   [
+    "조명",
+    6.35
+   ],
+   [
+    "석재와 유리",
+    8.34
+   ],
+   [
+    "실내 설비",
+    8.38
+   ],
+   [
+    "보행 동선",
+    8.44
+   ],
+   [
+    "정적 모형",
+    8.73
+   ],
+   [
+    "정적 모형",
+    9.29
+   ],
+   [
+    "차량과 인물",
+    10
+   ],
+   [
+    "화면 합성",
+    10.1
+   ],
+   [
+    "화면 합성",
+    10.24
+   ]
+  ],
+  "files": 7,
+  "kb": 3123,
+  "res": [
+   [
+    "asset-9f7f3b32cae0cd.webp",
+    676,
+    -1524,
+    -1510
+   ],
+   [
+    "parking.js",
+    1717,
+    329,
+    348
+   ],
+   [
+    "B5.js",
+    153,
+    410,
+    414
+   ],
+   [
+    "facility_up.js",
+    61,
+    787,
+    793
+   ],
+   [
+    "restroom33.js",
+    66,
+    1095,
+    1102
+   ],
+   [
+    "B5.json",
+    8,
+    1704,
+    1709
+   ],
+   [
+    "r19-VM-0.js",
+    441,
+    1722,
+    1728
+   ]
+  ],
+  "line": [
+   [
+    "parking.js:3551",
+    0.64
+   ],
+   [
+    "parking.js:3868",
+    0.63
+   ],
+   [
+    "parking.js:3630",
+    0.1
+   ],
+   [
+    "parking.js:3867",
+    0.1
+   ],
+   [
+    "parking.js:3662",
+    0.1
+   ],
+   [
+    "parking.js:6478",
+    0.08
+   ],
+   [
+    "parking.js:4328",
+    0.07
+   ],
+   [
+    "parking.js:3218",
+    0.05
+   ],
+   [
+    "parking.js:5881",
+    0.05
+   ],
+   [
+    "parking.js:3838",
+    0.05
+   ],
+   [
+    "parking.js:4329",
+    0.05
+   ],
+   [
+    "parking.js:3573",
+    0.05
+   ],
+   [
+    "parking.js:5937",
+    0.05
+   ],
+   [
+    "parking.js:3172",
+    0.04
+   ],
+   [
+    "parking.js:6202",
+    0.04
+   ],
+   [
+    "parking.js:3580",
+    0.04
+   ],
+   [
+    "parking.js:5725",
+    0.03
+   ],
+   [
+    "parking.js:3774",
+    0.03
+   ],
+   [
+    "parking.js:3548",
+    0.03
+   ],
+   [
+    "parking.js:6481",
+    0.03
+   ],
+   [
+    "parking.js:3589",
+    0.03
+   ],
+   [
+    "parking.js:5961",
+    0.03
+   ],
+   [
+    "parking.js:3628",
+    0.03
+   ],
+   [
+    "parking.js:3641",
+    0.03
+   ],
+   [
+    "parking.js:6254",
+    0.03
+   ],
+   [
+    "parking.js:5842",
+    0.03
+   ],
+   [
+    "parking.js:6228",
+    0.03
+   ],
+   [
+    "parking.js:5841",
+    0.03
+   ],
+   [
+    "parking.js:6507",
+    0.02
+   ],
+   [
+    "parking.js:3119",
+    0.02
+   ],
+   [
+    "parking.js:6504",
+    0.02
+   ],
+   [
+    "parking.js:6222",
+    0.02
+   ],
+   [
+    "parking.js:3481",
+    0.02
+   ],
+   [
+    "parking.js:3118",
+    0.02
+   ],
+   [
+    "parking.js:6506",
+    0.02
+   ],
+   [
+    "parking.js:3779",
+    0.02
+   ],
+   [
+    "parking.js:5839",
+    0.02
+   ],
+   [
+    "parking.js:10166",
+    0.02
+   ],
+   [
+    "parking.js:6501",
+    0.02
+   ],
+   [
+    "parking.js:3173",
+    0.02
+   ],
+   [
+    "parking.js:9909",
+    0.01
+   ],
+   [
+    "parking.js:6259",
+    0.01
+   ],
+   [
+    "parking.js:2384",
+    0.01
+   ],
+   [
+    "parking.js:3579",
+    0.01
+   ],
+   [
+    "parking.js:3701",
+    0.01
+   ],
+   [
+    "parking.js:2361",
+    0.01
+   ],
+   [
+    "parking.js:10202",
+    0.01
+   ],
+   [
+    "parking.js:8249",
+    0.01
+   ],
+   [
+    "parking.js:6476",
+    0.01
+   ],
+   [
+    "parking.js:6276",
+    0.01
+   ],
+   [
+    "parking.js:8787",
+    0.01
+   ],
+   [
+    "parking.js:9781",
+    0.01
+   ],
+   [
+    "parking.js:6231",
+    0.01
+   ],
+   [
+    "parking.js:9901",
+    0.01
+   ],
+   [
+    "parking.js:3652",
+    0.01
+   ],
+   [
+    "parking.js:6255",
+    0.01
+   ],
+   [
+    "parking.js:3839",
+    0.01
+   ],
+   [
+    "parking.js:3639",
+    0.01
+   ],
+   [
+    "parking.js:9936",
+    0.01
+   ],
+   [
+    "parking.js:6487",
+    0.01
+   ]
+  ],
+  "top": [
+   [
+    "texSubImage2D :0",
+    2.67
+   ],
+   [
+    "(idle) :0",
+    1.64
+   ],
+   [
+    "(program) :0",
+    1.44
+   ],
+   [
+    "buildSteps parking.js:3563",
+    1.15
+   ],
+   [
+    "getProgramInfoLog :0",
+    1.14
+   ],
+   [
+    " parking.js:3549",
+    0.56
+   ],
+   [
+    "(garbage collector) :0",
+    0.54
+   ],
+   [
+    "face parking.js:3628",
+    0.14
+   ],
+   [
+    "Ti index.html:168",
+    0.14
+   ],
+   [
+    "walk21 parking.js:3102",
+    0.12
+   ],
+   [
+    "measureText :0",
+    0.12
+   ],
+   [
+    "maxRect parking.js:4325",
+    0.1
+   ],
+   [
+    "pick parking.js:6478",
+    0.08
+   ],
+   [
+    "doorHit parking.js:3662",
+    0.08
+   ],
+   [
+    "execute index.html:3044",
+    0.08
+   ],
+   [
+    "fillText :0",
+    0.07
+   ],
+   [
+    "t index.html:168",
+    0.06
+   ],
+   [
+    "bufferData :0",
+    0.06
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244",
+    0.06
+   ],
+   [
+    "unpack people6.js:5075",
+    0.05
+   ],
+   [
+    " parking.js:10158",
+    0.04
+   ],
+   [
+    "obox parking.js:3636",
+    0.04
+   ],
+   [
+    "getZ index.html:168",
+    0.04
+   ],
+   [
+    "meet parking.js:3838",
+    0.04
+   ],
+   [
+    "wallNear parking.js:3774",
+    0.04
+   ]
+  ],
+  "stack": [
+   [
+    "texSubImage2D :0 < texSubImage2D index.html:168 < Q index.html:168 < Y index.html:168 < Ks.initTexture index.html:168",
+    2.67
+   ],
+   [
+    "(idle) :0 < (root) :0",
+    1.64
+   ],
+   [
+    "(program) :0 < (root) :0",
+    1.44
+   ],
+   [
+    "buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    1.11
+   ],
+   [
+    "getProgramInfoLog :0 < Ms index.html:168 < acquireProgram index.html:168 < Ut index.html:168 <  index.html:168",
+    0.99
+   ],
+   [
+    " parking.js:3549 < (root) :0",
+    0.56
+   ],
+   [
+    "(garbage collector) :0 < (root) :0",
+    0.54
+   ],
+   [
+    "getProgramInfoLog :0 < Ms index.html:168 < acquireProgram index.html:168 < Ut index.html:168 < i index.html:168",
+    0.15
+   ],
+   [
+    "walk21 parking.js:3102 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.12
+   ],
+   [
+    "measureText :0 < tile parking.js:7230 < sheet parking.js:7300 < build parking.js:7348 < buildSigns parking.js:7536",
+    0.12
+   ],
+   [
+    "maxRect parking.js:4325 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.1
+   ],
+   [
+    "Ti index.html:168 < Do index.html:168 < cylA parking.js:3650 < head parking.js:2366 < ceilDraw parking.js:2364",
+    0.08
+   ],
+   [
+    "execute index.html:3044 <  index.html:3080 < (root) :0",
+    0.08
+   ],
+   [
+    "doorHit parking.js:3662 < wcSign parking.js:3983 < wcEntry parking.js:3994 < doorDetail parking.js:3905 < buildSteps parking.js:3563",
+    0.07
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567",
+    0.06
+   ],
+   [
+    "bufferData :0 <  index.html:168 < update index.html:168 < update index.html:168 < update index.html:168",
+    0.06
+   ],
+   [
+    "pick parking.js:6478 < cutDown parking.js:6478 < mkS parking.js:6482 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.06
+   ],
+   [
+    "unpack people6.js:5075 < fill people6.js:5084 < unpack people6.js:1848 < (root) :0",
+    0.05
+   ],
+   [
+    "buildSteps parking.js:3563 <  parking.js:3549 < build parking.js:3547 < startB5 parking.js:9930 < (root) :0",
+    0.04
+   ],
+   [
+    "meet parking.js:3838 <  parking.js:3839 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.04
+   ],
+   [
+    "wallNear parking.js:3774 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.04
+   ],
+   [
+    "crossCand parking.js:6200 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.04
+   ],
+   [
+    " parking.js:10158 < traverse index.html:168 < traverse index.html:168 < traverse index.html:168 < staticFloor parking.js:10155",
+    0.04
+   ],
+   [
+    "build parking.js:3547 < startB5 parking.js:9930 < (root) :0",
+    0.03
+   ],
+   [
+    "face parking.js:3628 < obox parking.js:3636 < piece parking.js:4675 < stock parking.js:4672 <  parking.js:4391",
+    0.03
+   ],
+   [
+    "fillText :0 < printGuide parking.js:3506 < update parking.js:3502 < finish parking.js:3486 < buildSteps parking.js:3563",
+    0.03
+   ],
+   [
+    "save :0 < tile parking.js:7230 < sheet parking.js:7300 < build parking.js:7348 < buildSigns parking.js:7536",
+    0.03
+   ],
+   [
+    "t index.html:168 < toNonIndexed index.html:168 < cylA parking.js:3650 < head parking.js:2366 < ceilDraw parking.js:2364",
+    0.03
+   ],
+   [
+    "customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567 < update crowdperf34.js:400",
+    0.03
+   ],
+   [
+    "pip parking.js:3580 <  parking.js:5725 < inYard parking.js:5725 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.03
+   ],
+   [
+    "putExtras wardrobe34-view.js:263 < customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567",
+    0.03
+   ],
+   [
+    "lifts18.cut plaza.js:2554 < lifts18.openBasement plaza.js:2748 < lifts18 plaza.js:1956 < init parking.js:13106 < (root) :0",
+    0.03
+   ],
+   [
+    "face parking.js:3628 < obox parking.js:3636 < piece parking.js:4675 < stock parking.js:4672 < shelf20 parking.js:4749",
+    0.03
+   ],
+   [
+    "comps parking.js:6221 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.03
+   ],
+   [
+    "pick parking.js:6481 <  parking.js:6481 < split4 parking.js:6480 < mkS parking.js:6482 < buildSteps parking.js:3563",
+    0.03
+   ],
+   [
+    "fillText :0 < tile parking.js:7230 < sheet parking.js:7300 < build parking.js:7348 < buildSigns parking.js:7536",
+    0.03
+   ],
+   [
+    "startB5 parking.js:9930 < (root) :0",
+    0.02
+   ],
+   [
+    "review1910 parking.js:9895 < startB5 parking.js:9930 < (root) :0",
+    0.02
+   ],
+   [
+    "inYard parking.js:5725 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.02
+   ],
+   [
+    "fill parking.js:3576 < buildSteps parking.js:3563 <  parking.js:3549 < build parking.js:3547 < startB5 parking.js:9930",
+    0.02
+   ],
+   [
+    "wallTag index.html:2198 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.02
+   ],
+   [
+    "pick parking.js:6478 < cutDown parking.js:6478 < mk parking.js:6483 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.02
+   ],
+   [
+    "computeVertexNormals index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474",
+    0.02
+   ],
+   [
+    "sheet parking.js:7300 < build parking.js:7348 < buildSigns parking.js:7536 < startB5 parking.js:9930 < (root) :0",
+    0.02
+   ],
+   [
+    " parking.js:3218 < inR parking.js:3218 < dead parking.js:3222 < list parking.js:3225 < walk21 parking.js:3102",
+    0.02
+   ],
+   [
+    "cx parking.js:3573 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.02
+   ],
+   [
+    "ceilDraw parking.js:2364 < ceiling parking.js:2438 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.02
+   ],
+   [
+    " parking.js:8249 < auditMarks parking.js:8237 < startB5 parking.js:9930 < (root) :0",
+    0.02
+   ],
+   [
+    "cz parking.js:3573 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.02
+   ],
+   [
+    "getZ index.html:168 < cone parking.js:3654 < head parking.js:2366 < ceilDraw parking.js:2364 < ceiling parking.js:2438",
+    0.02
+   ],
+   [
+    "upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567 < update crowdperf34.js:400 < batch.update wardrobe34-view.js:672",
+    0.02
+   ],
+   [
+    "occAt parking.js:3481 <  parking.js:3491 < finish parking.js:3486 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.02
+   ],
+   [
+    " wardrobe34-collections.js:78 <  wardrobe34-collections.js:77 < fabric wardrobe34-collections.js:56 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474",
+    0.01
+   ],
+   [
+    "parkingLamps12 parking.js:8643 < lightField parking.js:8832 < startB5 parking.js:9930 < (root) :0",
+    0.01
+   ],
+   [
+    "scale :0 < lightField parking.js:8832 < startB5 parking.js:9930 < (root) :0",
+    0.01
+   ],
+   [
+    "read same35.js:129 < split index.html:2826 <  index.html:3009 < (root) :0",
+    0.01
+   ],
+   [
+    "fromBufferAttribute index.html:168 < computeVertexNormals index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483",
+    0.01
+   ],
+   [
+    "overlap parking.js:9901 < review1910 parking.js:9895 < startB5 parking.js:9930 < (root) :0",
+    0.01
+   ],
+   [
+    "fillRect :0 < update parking.js:3502 < finish parking.js:3486 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.01
+   ],
+   [
+    "hair wardrobe34-W.js:465 < model wardrobe34-W.js:525 < ensemble wardrobe34-W.js:590 < fabric wardrobe34-collections.js:56 < upload wardrobe34-view.js:483",
+    0.01
+   ],
+   [
+    "lightGaps parking.js:2361 < ceilDraw parking.js:2364 < ceiling parking.js:2438 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.01
+   ],
+   [
+    "pointGap parking.js:9361 < segmentGap parking.js:9366 < walkEnvelope parking.js:9359 < add parking.js:9308 < buildRoutes parking.js:9302",
+    0.01
+   ],
+   [
+    "fillRect :0 < rect parking.js:6636 < pool parking.js:6637 < wash parking.js:8647 < parkingLamps12 parking.js:8643",
+    0.01
+   ],
+   [
+    "build parking.js:7557 < buildDoors parking.js:7905 < startB5 parking.js:9930 < (root) :0",
+    0.01
+   ],
+   [
+    "segmentGap parking.js:9366 < walkEnvelope parking.js:9359 < add parking.js:9308 < buildRoutes parking.js:9302 < startB5 parking.js:9930",
+    0.01
+   ],
+   [
+    " parking.js:6507 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ],
+   [
+    " index.html:4303 < (root) :0",
+    0.01
+   ],
+   [
+    "wallEnds26 commons.js:16862 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ],
+   [
+    "getShaderInfoLog :0 < Ms index.html:168 < acquireProgram index.html:168 < Ut index.html:168 <  index.html:168",
+    0.01
+   ],
+   [
+    "Ti index.html:168 < Do index.html:168 < cylA parking.js:3650 < ceilDraw parking.js:2364 < ceiling parking.js:2438",
+    0.01
+   ]
+  ],
+  "incl": [
+   [
+    "(root) :0",
+    12.82
+   ],
+   [
+    " parking.js:3549",
+    3.61
+   ],
+   [
+    "buildSteps parking.js:3563",
+    3.04
+   ],
+   [
+    "Y index.html:168",
+    2.67
+   ],
+   [
+    "Q index.html:168",
+    2.67
+   ],
+   [
+    "texSubImage2D :0",
+    2.67
+   ],
+   [
+    "texSubImage2D index.html:168",
+    2.67
+   ],
+   [
+    "Ks.initTexture index.html:168",
+    2.67
+   ],
+   [
+    "startB5 parking.js:9930",
+    2.55
+   ],
+   [
+    "(idle) :0",
+    1.64
+   ],
+   [
+    "(program) :0",
+    1.44
+   ],
+   [
+    " index.html:168",
+    1.28
+   ],
+   [
+    "init parking.js:13106",
+    1.26
+   ],
+   [
+    "Ut index.html:168",
+    1.18
+   ],
+   [
+    "acquireProgram index.html:168",
+    1.18
+   ],
+   [
+    "Ms index.html:168",
+    1.18
+   ],
+   [
+    "getProgramInfoLog :0",
+    1.14
+   ],
+   [
+    "Ks.render index.html:168",
+    1.12
+   ],
+   [
+    "Ks.renderBufferDirect index.html:168",
+    1.05
+   ],
+   [
+    "Dt index.html:168",
+    1.04
+   ],
+   [
+    "Nt index.html:168",
+    1.04
+   ],
+   [
+    "zt index.html:168",
+    1.04
+   ],
+   [
+    " index.html:4303",
+    0.8
+   ],
+   [
+    "stage index.html:2891",
+    0.8
+   ],
+   [
+    "render parking.js:13146",
+    0.77
+   ],
+   [
+    "(garbage collector) :0",
+    0.54
+   ],
+   [
+    "animate parking.js:9915",
+    0.49
+   ],
+   [
+    "step cars26.js:797",
+    0.49
+   ],
+   [
+    "draw cars26.js:719",
+    0.48
+   ],
+   [
+    "update shared37.js:28",
+    0.47
+   ],
+   [
+    "batch.update wardrobe34-view.js:672",
+    0.47
+   ],
+   [
+    "bake parking.js:10226",
+    0.46
+   ],
+   [
+    "update crowdperf34.js:400",
+    0.45
+   ],
+   [
+    "update wardrobe34-view.js:567",
+    0.45
+   ],
+   [
+    "added wardrobe34-view.js:474",
+    0.44
+   ],
+   [
+    "upload wardrobe34-view.js:483",
+    0.44
+   ],
+   [
+    "paint index.html:2056",
+    0.39
+   ],
+   [
+    "paint season38.js:151",
+    0.39
+   ],
+   [
+    "ceiling parking.js:2438",
+    0.33
+   ],
+   [
+    "ceilDraw parking.js:2364",
+    0.32
+   ],
+   [
+    "cylA parking.js:3650",
+    0.3
+   ],
+   [
+    "fabric wardrobe34-collections.js:56",
+    0.26
+   ],
+   [
+    "walk21 parking.js:3102",
+    0.23
+   ],
+   [
+    "traverse index.html:168",
+    0.23
+   ],
+   [
+    "head parking.js:2366",
+    0.22
+   ],
+   [
+    "build parking.js:7348",
+    0.21
+   ],
+   [
+    "buildSigns parking.js:7536",
+    0.21
+   ],
+   [
+    "sheet parking.js:7300",
+    0.2
+   ],
+   [
+    "tile parking.js:7230",
+    0.18
+   ],
+   [
+    "Do index.html:168",
+    0.18
+   ],
+   [
+    "customBlock wardrobe34-view.js:293",
+    0.17
+   ],
+   [
+    "obox parking.js:3636",
+    0.16
+   ],
+   [
+    "doorDetail parking.js:3905",
+    0.15
+   ],
+   [
+    "i index.html:168",
+    0.15
+   ],
+   [
+    "compile index.html:235",
+    0.15
+   ],
+   [
+    "Ks.compile index.html:168",
+    0.15
+   ],
+   [
+    "face parking.js:3628",
+    0.15
+   ],
+   [
+    "Ti index.html:168",
+    0.14
+   ],
+   [
+    " parking.js:4391",
+    0.12
+   ],
+   [
+    "measureText :0",
+    0.12
+   ],
+   [
+    "mkS parking.js:6482",
+    0.12
+   ],
+   [
+    "build parking.js:3547",
+    0.11
+   ],
+   [
+    "ensemble wardrobe34-W.js:590",
+    0.11
+   ],
+   [
+    " wardrobe34-M.js:921",
+    0.11
+   ],
+   [
+    "assemble wardrobe34-M.js:916",
+    0.11
+   ],
+   [
+    "generate wardrobe34-M.js:772",
+    0.11
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244",
+    0.11
+   ],
+   [
+    "model wardrobe34-W.js:525",
+    0.11
+   ],
+   [
+    "maxRect parking.js:4325",
+    0.1
+   ],
+   [
+    "lightField parking.js:8832",
+    0.09
+   ],
+   [
+    " index.html:3080",
+    0.09
+   ],
+   [
+    "execute index.html:3044",
+    0.09
+   ],
+   [
+    "grid wardrobe34-M.js:56",
+    0.09
+   ],
+   [
+    "cutDown parking.js:6478",
+    0.09
+   ],
+   [
+    "lifts18 plaza.js:1956",
+    0.08
+   ],
+   [
+    "toNonIndexed index.html:168",
+    0.08
+   ],
+   [
+    "doorHit parking.js:3662",
+    0.08
+   ],
+   [
+    "stock parking.js:4672",
+    0.08
+   ],
+   [
+    "pick parking.js:6478",
+    0.08
+   ],
+   [
+    "wcEntry parking.js:3994",
+    0.08
+   ],
+   [
+    "wcSign parking.js:3983",
+    0.07
+   ],
+   [
+    "t index.html:168",
+    0.07
+   ],
+   [
+    "rings wardrobe34-M.js:66",
+    0.07
+   ],
+   [
+    "It index.html:168",
+    0.07
+   ],
+   [
+    "piece parking.js:4675",
+    0.07
+   ],
+   [
+    "lathe wardrobe34-W.js:28",
+    0.07
+   ],
+   [
+    "fillText :0",
+    0.07
+   ],
+   [
+    "update index.html:168",
+    0.07
+   ],
+   [
+    "finish parking.js:3486",
+    0.07
+   ],
+   [
+    " wardrobe34-W.js:29",
+    0.07
+   ]
+  ]
+ },
+ "B2": {
+  "total": 14.2995,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "B2 자료 1/8 · parking",
+    0.33
+   ],
+   [
+    "B2 자료 2/8 · B2",
+    0.81
+   ],
+   [
+    "B2 자료 3/8 · retail-kit",
+    1.18
+   ],
+   [
+    "B2 자료 4/8 · retail-lower",
+    1.48
+   ],
+   [
+    "B2 자료 5/8 · facility_up",
+    1.78
+   ],
+   [
+    "B2 자료 6/8 · people-B2",
+    2.09
+   ],
+   [
+    "B2 자료 7/8 · people-herd",
+    2.39
+   ],
+   [
+    "B2 자료 8/8 · restroom33",
+    2.69
+   ],
+   [
+    "진열과 그림 준비",
+    3.11
+   ],
+   [
+    "층 모형 조립",
+    3.21
+   ],
+   [
+    "발렛 차량 자료 1/8 · model-0",
+    3.24
+   ],
+   [
+    "발렛 차량 자료 2/8 · model-1",
+    3.59
+   ],
+   [
+    "발렛 차량 자료 3/8 · model-2",
+    3.91
+   ],
+   [
+    "발렛 차량 자료 4/8 · model-3",
+    4.22
+   ],
+   [
+    "발렛 차량 자료 5/8 · model-4",
+    4.52
+   ],
+   [
+    "발렛 차량 자료 6/8 · model-5",
+    4.82
+   ],
+   [
+    "발렛 차량 자료 7/8 · model-6",
+    5.13
+   ],
+   [
+    "발렛 차량 자료 8/8 · valet",
+    5.43
+   ],
+   [
+    "차량 부품 연결",
+    5.73
+   ],
+   [
+    "바닥과 벽",
+    5.73
+   ],
+   [
+    "도면 대조",
+    9.5
+   ],
+   [
+    "층별 표지",
+    9.55
+   ],
+   [
+    "문과 통로",
+    9.72
+   ],
+   [
+    "차량",
+    9.76
+   ],
+   [
+    "조명",
+    9.88
+   ],
+   [
+    "조명",
+    9.92
+   ],
+   [
+    "석재와 유리",
+    10.01
+   ],
+   [
+    "실내 설비",
+    10.02
+   ],
+   [
+    "보행 동선",
+    10.05
+   ],
+   [
+    "서쪽 로비",
+    10.17
+   ],
+   [
+    "정적 모형",
+    10.87
+   ],
+   [
+    "정적 모형",
+    11.2
+   ],
+   [
+    "차량과 인물",
+    12.58
+   ],
+   [
+    "화면 합성",
+    12.61
+   ],
+   [
+    "화면 합성",
+    13.04
+   ]
+  ],
+  "files": 20,
+  "kb": 18910,
+  "res": [
+   [
+    "asset-9f7f3b32cae0cd.webp",
+    676,
+    -1665,
+    -1653
+   ],
+   [
+    "parking.js",
+    1717,
+    331,
+    344
+   ],
+   [
+    "B2.js",
+    2849,
+    419,
+    528
+   ],
+   [
+    "retail-kit.js",
+    19,
+    811,
+    815
+   ],
+   [
+    "retail-lower.js",
+    15,
+    1178,
+    1182
+   ],
+   [
+    "facility_up.js",
+    61,
+    1481,
+    1487
+   ],
+   [
+    "people-B2.js",
+    14,
+    1783,
+    1788
+   ],
+   [
+    "people-herd.js",
+    491,
+    2088,
+    2094
+   ],
+   [
+    "restroom33.js",
+    66,
+    2389,
+    2394
+   ],
+   [
+    "B2.json",
+    8,
+    2816,
+    2818
+   ],
+   [
+    "r19-VM-0.js",
+    441,
+    3107,
+    3113
+   ],
+   [
+    "r19-B2-0.js",
+    255,
+    3169,
+    3175
+   ],
+   [
+    "model-0.js",
+    1419,
+    3246,
+    3266
+   ],
+   [
+    "model-1.js",
+    1994,
+    3291,
+    3313
+   ],
+   [
+    "model-2.js",
+    1927,
+    3608,
+    3624
+   ],
+   [
+    "model-3.js",
+    1844,
+    3915,
+    3950
+   ],
+   [
+    "model-4.js",
+    1897,
+    4219,
+    4239
+   ],
+   [
+    "model-5.js",
+    1579,
+    4522,
+    4543
+   ],
+   [
+    "model-6.js",
+    1638,
+    4825,
+    4837
+   ],
+   [
+    "valet.js",
+    0,
+    5127,
+    5134
+   ]
+  ],
+  "line": [
+   [
+    "parking.js:3868",
+    0.86
+   ],
+   [
+    "parking.js:3551",
+    0.71
+   ],
+   [
+    "parking.js:3867",
+    0.18
+   ],
+   [
+    "parking.js:3630",
+    0.12
+   ],
+   [
+    "parking.js:3838",
+    0.1
+   ],
+   [
+    "parking.js:3774",
+    0.06
+   ],
+   [
+    "parking.js:3580",
+    0.06
+   ],
+   [
+    "parking.js:6481",
+    0.04
+   ],
+   [
+    "parking.js:3548",
+    0.04
+   ],
+   [
+    "parking.js:4329",
+    0.04
+   ],
+   [
+    "parking.js:3589",
+    0.04
+   ],
+   [
+    "parking.js:5881",
+    0.04
+   ],
+   [
+    "parking.js:9909",
+    0.04
+   ],
+   [
+    "parking.js:3641",
+    0.03
+   ],
+   [
+    "parking.js:6480",
+    0.03
+   ],
+   [
+    "parking.js:4328",
+    0.03
+   ],
+   [
+    "parking.js:10166",
+    0.03
+   ],
+   [
+    "parking.js:3628",
+    0.02
+   ],
+   [
+    "parking.js:3779",
+    0.02
+   ],
+   [
+    "parking.js:6506",
+    0.02
+   ],
+   [
+    "parking.js:3172",
+    0.02
+   ],
+   [
+    "parking.js:3792",
+    0.02
+   ],
+   [
+    "parking.js:3573",
+    0.02
+   ],
+   [
+    "parking.js:12932",
+    0.02
+   ],
+   [
+    "parking.js:5937",
+    0.02
+   ],
+   [
+    "parking.js:6255",
+    0.02
+   ],
+   [
+    "parking.js:6228",
+    0.02
+   ],
+   [
+    "parking.js:5841",
+    0.02
+   ],
+   [
+    "parking.js:5839",
+    0.02
+   ],
+   [
+    "parking.js:6504",
+    0.02
+   ],
+   [
+    "parking.js:6507",
+    0.01
+   ],
+   [
+    "parking.js:3706",
+    0.01
+   ],
+   [
+    "parking.js:2361",
+    0.01
+   ],
+   [
+    "parking.js:6476",
+    0.01
+   ],
+   [
+    "parking.js:513",
+    0.01
+   ],
+   [
+    "parking.js:6254",
+    0.01
+   ],
+   [
+    "parking.js:5961",
+    0.01
+   ],
+   [
+    "parking.js:4369",
+    0.01
+   ],
+   [
+    "parking.js:5725",
+    0.01
+   ],
+   [
+    "parking.js:3118",
+    0.01
+   ],
+   [
+    "parking.js:6222",
+    0.01
+   ],
+   [
+    "parking.js:6231",
+    0.01
+   ],
+   [
+    "parking.js:5842",
+    0.01
+   ],
+   [
+    "parking.js:6482",
+    0.01
+   ],
+   [
+    "parking.js:3579",
+    0.01
+   ],
+   [
+    "parking.js:8787",
+    0.01
+   ],
+   [
+    "parking.js:6501",
+    0.01
+   ],
+   [
+    "parking.js:6202",
+    0.01
+   ],
+   [
+    "parking.js:6276",
+    0.01
+   ],
+   [
+    "parking.js:5965",
+    0.01
+   ],
+   [
+    "parking.js:3701",
+    0.01
+   ],
+   [
+    "parking.js:3817",
+    0.01
+   ],
+   [
+    "parking.js:4677",
+    0.01
+   ],
+   [
+    "parking.js:6478",
+    0.01
+   ],
+   [
+    "parking.js:3639",
+    0.01
+   ],
+   [
+    "parking.js:3173",
+    0.01
+   ],
+   [
+    "parking.js:2384",
+    0.01
+   ],
+   [
+    "parking.js:7277",
+    0.01
+   ],
+   [
+    "parking.js:3820",
+    0.01
+   ],
+   [
+    "parking.js:5448",
+    0.01
+   ]
+  ],
+  "top": [
+   [
+    "(idle) :0",
+    4.82
+   ],
+   [
+    "(program) :0",
+    1.91
+   ],
+   [
+    "texSubImage2D :0",
+    1.4
+   ],
+   [
+    "getProgramInfoLog :0",
+    1.31
+   ],
+   [
+    "buildSteps parking.js:3563",
+    1.3
+   ],
+   [
+    "(garbage collector) :0",
+    0.71
+   ],
+   [
+    " parking.js:3549",
+    0.61
+   ],
+   [
+    "getShaderInfoLog :0",
+    0.23
+   ],
+   [
+    "execute index.html:3044",
+    0.15
+   ],
+   [
+    "unpack people6.js:5075",
+    0.13
+   ],
+   [
+    "face parking.js:3628",
+    0.12
+   ],
+   [
+    "measureText :0",
+    0.1
+   ],
+   [
+    "lifts18.cut plaza.js:2554",
+    0.1
+   ],
+   [
+    "wallNear parking.js:3774",
+    0.08
+   ],
+   [
+    "meet parking.js:3838",
+    0.08
+   ],
+   [
+    "getX index.html:168",
+    0.07
+   ],
+   [
+    "build parking.js:3547",
+    0.07
+   ],
+   [
+    "maxRect parking.js:4325",
+    0.07
+   ],
+   [
+    "pick :6478",
+    0.06
+   ],
+   [
+    "walk21 parking.js:3102",
+    0.05
+   ],
+   [
+    "fillText :0",
+    0.05
+   ],
+   [
+    "pip parking.js:3580",
+    0.05
+   ],
+   [
+    "fill people6.js:5084",
+    0.04
+   ],
+   [
+    " parking.js:10158",
+    0.04
+   ],
+   [
+    "review1910 parking.js:9895",
+    0.04
+   ]
+  ],
+  "stack": [
+   [
+    "(idle) :0 < (root) :0",
+    4.82
+   ],
+   [
+    "(program) :0 < (root) :0",
+    1.91
+   ],
+   [
+    "texSubImage2D :0 < texSubImage2D index.html:168 < Q index.html:168 < Y index.html:168 < Ks.initTexture index.html:168",
+    1.39
+   ],
+   [
+    "buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    1.24
+   ],
+   [
+    "getProgramInfoLog :0 < Ms index.html:168 < acquireProgram index.html:168 < Ut index.html:168 <  index.html:168",
+    1.1
+   ],
+   [
+    "(garbage collector) :0 < (root) :0",
+    0.71
+   ],
+   [
+    " parking.js:3549 < (root) :0",
+    0.61
+   ],
+   [
+    "getProgramInfoLog :0 < Ms index.html:168 < acquireProgram index.html:168 < Ut index.html:168 < i index.html:168",
+    0.22
+   ],
+   [
+    "getShaderInfoLog :0 < Ms index.html:168 < acquireProgram index.html:168 < Ut index.html:168 < i index.html:168",
+    0.22
+   ],
+   [
+    "execute index.html:3044 <  index.html:3080 < (root) :0",
+    0.15
+   ],
+   [
+    "unpack people6.js:5075 < fill people6.js:5084 < unpack people6.js:1848 < (root) :0",
+    0.13
+   ],
+   [
+    "measureText :0 < tile parking.js:7230 < sheet parking.js:7300 < build parking.js:7348 < buildSigns parking.js:7536",
+    0.1
+   ],
+   [
+    "wallNear parking.js:3774 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.08
+   ],
+   [
+    "meet parking.js:3838 <  parking.js:3839 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.08
+   ],
+   [
+    "build parking.js:3547 < startB5 parking.js:9930 < (root) :0",
+    0.07
+   ],
+   [
+    "maxRect parking.js:4325 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.07
+   ],
+   [
+    "face parking.js:3628 < obox parking.js:3636 < piece parking.js:4675 < stock parking.js:4672 <  parking.js:4391",
+    0.06
+   ],
+   [
+    "lifts18.cut plaza.js:2554 < lifts18.openBasement plaza.js:2748 < lifts18 plaza.js:1956 < init parking.js:13106 < (root) :0",
+    0.06
+   ],
+   [
+    "buildSteps parking.js:3563 <  parking.js:3549 < build parking.js:3547 < startB5 parking.js:9930 < (root) :0",
+    0.06
+   ],
+   [
+    "pick :6478 < cutDown :6478 < mkS parking.js:6482 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.06
+   ],
+   [
+    "walk21 parking.js:3102 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.05
+   ],
+   [
+    "pip parking.js:3580 <  parking.js:5725 < inYard parking.js:5725 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.05
+   ],
+   [
+    "fill people6.js:5084 < unpack people6.js:1848 < (root) :0",
+    0.04
+   ],
+   [
+    " parking.js:10158 < traverse index.html:168 < traverse index.html:168 < traverse index.html:168 < staticFloor parking.js:10155",
+    0.04
+   ],
+   [
+    "review1910 parking.js:9895 < startB5 parking.js:9930 < (root) :0",
+    0.04
+   ],
+   [
+    "bridge commons.js:16776 < pairs commons.js:16740 < g.surveyLower195 commons.js:16827 < configureWalls parking.js:10382 < init parking.js:13106",
+    0.04
+   ],
+   [
+    "customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567 < update crowdperf34.js:400",
+    0.04
+   ],
+   [
+    "getX index.html:168 < bridge commons.js:16776 < pairs commons.js:16740 < g.surveyLower195 commons.js:16827 < configureWalls parking.js:10382",
+    0.04
+   ],
+   [
+    "pick parking.js:6481 <  parking.js:6481 < split4 parking.js:6480 < mkS parking.js:6482 < buildSteps parking.js:3563",
+    0.03
+   ],
+   [
+    "lifts18.cut plaza.js:2554 < vertical1910 parking.js:9824 < startB5 parking.js:9930 < (root) :0",
+    0.03
+   ],
+   [
+    "decode parking.js:12930 <  parking.js:12943 < make parking.js:12938 < meshes parking.js:12991 < fetchLOD parking.js:13024",
+    0.03
+   ],
+   [
+    "Blob :0 <  index.html:3009 < (root) :0",
+    0.03
+   ],
+   [
+    "wallTag index.html:2198 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.03
+   ],
+   [
+    " parking.js:12943 < make parking.js:12938 < meshes parking.js:12991 < fetchLOD parking.js:13024 < finish parking.js:13040",
+    0.03
+   ],
+   [
+    "append :0 < execute index.html:3044 <  index.html:3080 < (root) :0",
+    0.03
+   ],
+   [
+    "save :0 < tile parking.js:7230 < sheet parking.js:7300 < build parking.js:7348 < buildSigns parking.js:7536",
+    0.03
+   ],
+   [
+    "lifts18.openBasement plaza.js:2748 < lifts18 plaza.js:1956 < init parking.js:13106 < (root) :0",
+    0.03
+   ],
+   [
+    "inside people6.js:5273 < buildNav people6.js:5281 < simulation people6.js:6262 <  people6.js:7760 < (root) :0",
+    0.03
+   ],
+   [
+    "split4 parking.js:6480 < mkS parking.js:6482 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.02
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474 < update wardrobe34-view.js:567",
+    0.02
+   ],
+   [
+    "buildNav people6.js:5281 < simulation people6.js:6262 <  people6.js:7760 < (root) :0",
+    0.02
+   ],
+   [
+    "fetch :0 <  index.html:3009 < download index.html:3006 < run index.html:3094 < (root) :0",
+    0.02
+   ],
+   [
+    "obox parking.js:3636 < piece parking.js:4675 < stock parking.js:4672 <  parking.js:4391 < buildSteps parking.js:3563",
+    0.02
+   ],
+   [
+    "fill parking.js:3576 < buildSteps parking.js:3563 <  parking.js:3549 < build parking.js:3547 < startB5 parking.js:9930",
+    0.02
+   ],
+   [
+    "shaderSource :0 < as index.html:168 < Ms index.html:168 < acquireProgram index.html:168 < Ut index.html:168",
+    0.02
+   ],
+   [
+    "fillText :0 < tile parking.js:7230 < sheet parking.js:7300 < build parking.js:7348 < buildSigns parking.js:7536",
+    0.02
+   ],
+   [
+    "read same35.js:129 < split index.html:2826 <  index.html:3009 < (root) :0",
+    0.02
+   ],
+   [
+    "pairs commons.js:16740 < g.surveyLower195 commons.js:16827 < configureWalls parking.js:10382 < init parking.js:13106 < (root) :0",
+    0.02
+   ],
+   [
+    "getX index.html:168 < lifts18.cut plaza.js:2554 < lifts18.openBasement plaza.js:2748 < lifts18 plaza.js:1956 < init parking.js:13106",
+    0.02
+   ],
+   [
+    "fillRect :0 < load parking.js:500 < (root) :0",
+    0.02
+   ],
+   [
+    "simulation people6.js:6262 <  people6.js:7760 < (root) :0",
+    0.01
+   ],
+   [
+    "fillText :0 < line plaza.js:2845 <  plaza.js:2864 < patch plaza.js:2839 < lifts18.way1910 plaza.js:2832",
+    0.01
+   ],
+   [
+    "lightGaps parking.js:2361 < ceilDraw parking.js:2364 < ceiling parking.js:2438 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.01
+   ],
+   [
+    "deleteVertexArray :0 < d index.html:168 < releaseStatesOfGeometry index.html:168 < a index.html:168 < dispatchEvent index.html:168",
+    0.01
+   ],
+   [
+    "comps parking.js:6221 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ],
+   [
+    "computeVertexNormals index.html:168 < extraBlock wardrobe34-view.js:244 < customBlock wardrobe34-view.js:293 < upload wardrobe34-view.js:483 < added wardrobe34-view.js:474",
+    0.01
+   ],
+   [
+    "getProgramParameter :0 < Ms index.html:168 < acquireProgram index.html:168 < Ut index.html:168 <  index.html:168",
+    0.01
+   ],
+   [
+    " parking.js:6506 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ],
+   [
+    "atob :0 < decode parking.js:12930 <  parking.js:12943 < make parking.js:12938 < meshes parking.js:12991",
+    0.01
+   ],
+   [
+    " parking.js:5841 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ],
+   [
+    "Di index.html:168 < toNonIndexed index.html:168 < cylA parking.js:3650 < chiller parking.js:4952 < bigPlant parking.js:5167",
+    0.01
+   ],
+   [
+    " parking.js:462 < nameplate parking.js:492 < load parking.js:500 < fit parking.js:564 < (root) :0",
+    0.01
+   ],
+   [
+    "drawImage :0 <  retail-lower.js:195 < window.Popup19 retail-lower.js:3 < fit parking.js:564 < (root) :0",
+    0.01
+   ],
+   [
+    "boxClip parking.js:3791 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ],
+   [
+    "crossCand parking.js:6200 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ],
+   [
+    "image parking.js:510 < load parking.js:500 < fit parking.js:564 < (root) :0",
+    0.01
+   ],
+   [
+    "scale :0 < lightField parking.js:8832 < startB5 parking.js:9930 < (root) :0",
+    0.01
+   ],
+   [
+    " index.html:4303 < (root) :0",
+    0.01
+   ],
+   [
+    "pick parking.js:6478 < cutDown parking.js:6478 < mk parking.js:6483 < buildSteps parking.js:3563 <  parking.js:3549",
+    0.01
+   ],
+   [
+    " parking.js:3868 < buildSteps parking.js:3563 <  parking.js:3549 < (root) :0",
+    0.01
+   ]
+  ],
+  "incl": [
+   [
+    "(root) :0",
+    15.73
+   ],
+   [
+    "(idle) :0",
+    4.82
+   ],
+   [
+    " parking.js:3549",
+    3.19
+   ],
+   [
+    "buildSteps parking.js:3563",
+    2.58
+   ],
+   [
+    "(program) :0",
+    1.91
+   ],
+   [
+    " index.html:168",
+    1.62
+   ],
+   [
+    "Ut index.html:168",
+    1.59
+   ],
+   [
+    "acquireProgram index.html:168",
+    1.58
+   ],
+   [
+    "Ms index.html:168",
+    1.58
+   ],
+   [
+    "init parking.js:13106",
+    1.54
+   ],
+   [
+    "Y index.html:168",
+    1.4
+   ],
+   [
+    "Q index.html:168",
+    1.4
+   ],
+   [
+    "texSubImage2D :0",
+    1.4
+   ],
+   [
+    "texSubImage2D index.html:168",
+    1.4
+   ],
+   [
+    "Ks.initTexture index.html:168",
+    1.39
+   ],
+   [
+    "stage index.html:2891",
+    1.36
+   ],
+   [
+    "getProgramInfoLog :0",
+    1.31
+   ],
+   [
+    "Ks.render index.html:168",
+    1.18
+   ],
+   [
+    "Ks.renderBufferDirect index.html:168",
+    1.17
+   ],
+   [
+    "Dt index.html:168",
+    1.16
+   ],
+   [
+    "Nt index.html:168",
+    1.16
+   ],
+   [
+    "zt index.html:168",
+    1.16
+   ],
+   [
+    " index.html:4303",
+    0.82
+   ],
+   [
+    "render parking.js:13146",
+    0.77
+   ],
+   [
+    "(garbage collector) :0",
+    0.71
+   ],
+   [
+    "startB5 parking.js:9930",
+    0.59
+   ],
+   [
+    "traverse index.html:168",
+    0.51
+   ],
+   [
+    "bake parking.js:10226",
+    0.5
+   ],
+   [
+    "paint index.html:2056",
+    0.44
+   ],
+   [
+    "paint season38.js:151",
+    0.44
+   ],
+   [
+    "i index.html:168",
+    0.44
+   ],
+   [
+    "compile index.html:235",
+    0.44
+   ],
+   [
+    "Ks.compile index.html:168",
+    0.44
+   ],
+   [
+    "animate parking.js:9915",
+    0.27
+   ],
+   [
+    "step cars26.js:797",
+    0.26
+   ],
+   [
+    "draw cars26.js:719",
+    0.26
+   ],
+   [
+    "update shared37.js:28",
+    0.25
+   ],
+   [
+    "batch.update wardrobe34-view.js:672",
+    0.25
+   ],
+   [
+    "update crowdperf34.js:400",
+    0.23
+   ],
+   [
+    "update wardrobe34-view.js:567",
+    0.23
+   ],
+   [
+    "getShaderInfoLog :0",
+    0.23
+   ],
+   [
+    "added wardrobe34-view.js:474",
+    0.22
+   ],
+   [
+    "upload wardrobe34-view.js:483",
+    0.22
+   ],
+   [
+    " index.html:3080",
+    0.19
+   ],
+   [
+    "execute index.html:3044",
+    0.19
+   ],
+   [
+    " parking.js:4391",
+    0.18
+   ],
+   [
+    "unpack people6.js:1848",
+    0.18
+   ],
+   [
+    "fill people6.js:5084",
+    0.17
+   ],
+   [
+    "lifts18 plaza.js:1956",
+    0.16
+   ],
+   [
+    "obox parking.js:3636",
+    0.16
+   ],
+   [
+    "buildSigns parking.js:7536",
+    0.16
+   ],
+   [
+    "build parking.js:7348",
+    0.16
+   ],
+   [
+    "sheet parking.js:7300",
+    0.15
+   ],
+   [
+    "build parking.js:3547",
+    0.15
+   ],
+   [
+    "tile parking.js:7230",
+    0.15
+   ],
+   [
+    "lifts18.cut plaza.js:2554",
+    0.15
+   ],
+   [
+    " people6.js:7760",
+    0.14
+   ],
+   [
+    "mkS parking.js:6482",
+    0.14
+   ],
+   [
+    "unpack people6.js:5075",
+    0.13
+   ],
+   [
+    "face parking.js:3628",
+    0.12
+   ],
+   [
+    "lifts18.openBasement plaza.js:2748",
+    0.12
+   ],
+   [
+    "fabric wardrobe34-collections.js:56",
+    0.12
+   ],
+   [
+    "simulation people6.js:6262",
+    0.11
+   ],
+   [
+    "configureWalls parking.js:10382",
+    0.1
+   ],
+   [
+    "stock parking.js:4672",
+    0.1
+   ],
+   [
+    "walk21 parking.js:3102",
+    0.1
+   ],
+   [
+    "fit parking.js:564",
+    0.1
+   ],
+   [
+    "measureText :0",
+    0.1
+   ],
+   [
+    "cylA parking.js:3650",
+    0.1
+   ],
+   [
+    "piece parking.js:4675",
+    0.1
+   ],
+   [
+    " index.html:3009",
+    0.1
+   ],
+   [
+    "g.surveyLower195 commons.js:16827",
+    0.1
+   ],
+   [
+    "customBlock wardrobe34-view.js:293",
+    0.09
+   ],
+   [
+    "pairs commons.js:16740",
+    0.09
+   ],
+   [
+    "finish parking.js:13040",
+    0.09
+   ],
+   [
+    "wallNear parking.js:3774",
+    0.08
+   ],
+   [
+    " parking.js:3839",
+    0.08
+   ],
+   [
+    "meet parking.js:3838",
+    0.08
+   ],
+   [
+    "fetchLOD parking.js:13024",
+    0.08
+   ],
+   [
+    "meshes parking.js:12991",
+    0.08
+   ],
+   [
+    "make parking.js:12938",
+    0.08
+   ],
+   [
+    "ceiling parking.js:2438",
+    0.08
+   ],
+   [
+    "bridge commons.js:16776",
+    0.08
+   ],
+   [
+    " parking.js:12943",
+    0.08
+   ],
+   [
+    "vertical1910 parking.js:9824",
+    0.08
+   ],
+   [
+    "ceilDraw parking.js:2364",
+    0.07
+   ],
+   [
+    "getX index.html:168",
+    0.07
+   ],
+   [
+    "maxRect parking.js:4325",
+    0.07
+   ],
+   [
+    "buildNav people6.js:5281",
+    0.06
+   ],
+   [
+    "split4 parking.js:6480",
+    0.06
+   ]
+  ]
+ }
+}

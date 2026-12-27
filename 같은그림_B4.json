@@ -1,0 +1,58 @@
+{
+ "B4": {
+  "전끼리 다른 점": 36,
+  "전·후 다른 점": 145,
+  "움직이는 것 빼고 다른 점": 114,
+  "전": {
+   "people": null,
+   "active": null,
+   "tri": 4349905,
+   "calls": 163,
+   "geo": 87,
+   "tex": 47,
+   "pre": null,
+   "early": null,
+   "prog": 169,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "전2": {
+   "people": null,
+   "active": null,
+   "tri": 4349905,
+   "calls": 163,
+   "geo": 87,
+   "tex": 47,
+   "pre": null,
+   "early": null,
+   "prog": 169,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "후": {
+   "people": null,
+   "active": null,
+   "tri": 4349905,
+   "calls": 163,
+   "geo": 87,
+   "tex": 47,
+   "pre": null,
+   "early": null,
+   "prog": 169,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "숫자 같음": {
+   "people": true,
+   "tri": true,
+   "calls": true,
+   "geo": true,
+   "tex": true,
+   "err": true,
+   "ok": true
+  }
+ }
+}
