@@ -307,7 +307,10 @@ window.StreetFoot=(()=>{
    if(X)actors.forEach((a,j)=>{if(!a.helmet26||n>=24)return;const h=j*288+24,s=a.stature/ (hypot(X[h+1],X[h+5],X[h+9])||1),e=X.subarray(h,h+12),u=.105*a.stature,k=hypot(e[1],e[5],e[9])||1,w=-.002
     M4.set(e[0]*s*1.05,e[1]*s*1.13,e[2]*s*1.13,e[3]+e[1]/k*u+e[2]*w,e[4]*s*1.05,e[5]*s*1.13,e[6]*s*1.13,e[7]+e[5]/k*u+e[6]*w,e[8]*s*1.05,e[9]*s*1.13,e[10]*s*1.13,e[11]+e[9]/k*u+e[10]*w,0,0,0,1);hats.setMatrixAt(n++,M4)})
    hats.count=n;hats.visible=n>0;if(n)hats.instanceMatrix.needsUpdate=true;return n}
+  // 지하층 보기(B1~B5): 땅을 걷어 낸 자리(지하 판 둘레 = index.html FV.rect) 위의 거리 사람은 안 그림. 큰길 보도·건널목 사람과 1층·바깥 보기는 그대로.
+  const pit26=[240.5,-93.9,376.8,73],under26={fr:null,intersectsSphere(s){const c=s.center;return !(c.x>pit26[0]&&c.x<pit26[2]&&c.z>pit26[1]&&c.z<pit26[3])&&this.fr.intersectsSphere(s)}}
   function update(dt,fr,size,target,day){
+   const all26=fr;if(/^B\d$/.test(document.body.dataset.floor||'')){under26.fr=fr;fr=under26}
    if(frame!==sim.frame){
     frame=sim.frame
     for(const e of sim.events)if(e.type==='board'||e.type==='alight')passenger(e)
@@ -321,7 +324,7 @@ window.StreetFoot=(()=>{
     for(const p of living)if(!p.home38){advance(p,dt);if(!front38)dodge(p,dt)}
     if(front38&&globalThis.Day33)front38.space(Day33.minute,dt||1/30,Day33.journey?.visible('OUT',Day33.minute)||[])
    }
-   doors(size,fr)
+   doors(size,all26)
    const list=[]
    for(const p of living){
     sphere.center.set(p.actual38?.x??p.x,p.y+.85,p.actual38?.z??p.z)
