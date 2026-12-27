@@ -145,6 +145,7 @@ function bounds(S,N,JYP,cores,ringOf){
  cores.push({t:'court',p:ringOf(court)})
 }
 function seat(c,N,S){
+ if(c.seen)return c.seen // 화면에 그려진 앉는 면
  if(N===13&&/^(seat|chair)$/.test(c.kind))return .46
  if(c.actual)return c.actual
  if(N===17){
