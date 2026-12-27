@@ -1,0 +1,210 @@
+{
+"전체": {
+"noise": 0,
+"diff": 0,
+"before": 2592200,
+"after": 2592200,
+"cars": {
+"vehicles": 176,
+"off": 7,
+"blocked": 0,
+"in": 6429120,
+"hint": 2500032,
+"empty": 4639584,
+"out": 1789536,
+"unsupported": 0
+}
+},
+"칸7": {
+"noise": 0,
+"diff": 0,
+"before": 570594,
+"after": 453848,
+"cars": {
+"vehicles": 0,
+"off": 183,
+"blocked": 0,
+"in": 0,
+"hint": 0,
+"empty": 0,
+"out": 0,
+"unsupported": 0
+}
+},
+"칸2": {
+"noise": 0,
+"diff": 0,
+"before": 450538,
+"after": 450538,
+"cars": {
+"vehicles": 0,
+"off": 183,
+"blocked": 0,
+"in": 0,
+"hint": 0,
+"empty": 0,
+"out": 0,
+"unsupported": 0
+}
+},
+"칸12": {
+"noise": 0,
+"diff": 0,
+"before": 555672,
+"after": 438926,
+"cars": {
+"vehicles": 0,
+"off": 183,
+"blocked": 0,
+"in": 0,
+"hint": 0,
+"empty": 0,
+"out": 0,
+"unsupported": 0
+}
+},
+"가까이": {
+"noise": 0,
+"diff": 0,
+"before": 513064,
+"after": 396318,
+"cars": {
+"vehicles": 0,
+"off": 183,
+"blocked": 0,
+"in": 0,
+"hint": 0,
+"empty": 0,
+"out": 0,
+"unsupported": 0
+}
+},
+"돌려0_5": {
+"noise": 0,
+"diff": 0,
+"before": 658908,
+"after": 542162,
+"cars": {
+"vehicles": 0,
+"off": 183,
+"blocked": 0,
+"in": 0,
+"hint": 0,
+"empty": 0,
+"out": 0,
+"unsupported": 0
+}
+},
+"돌려0_10": {
+"noise": 0,
+"diff": 0,
+"before": 616056,
+"after": 499310,
+"cars": {
+"vehicles": 0,
+"off": 183,
+"blocked": 0,
+"in": 0,
+"hint": 0,
+"empty": 0,
+"out": 0,
+"unsupported": 0
+}
+},
+"돌려1_5": {
+"noise": 0,
+"diff": 0,
+"before": 993112,
+"after": 951278,
+"cars": {
+"vehicles": 25,
+"off": 158,
+"blocked": 0,
+"in": 908576,
+"hint": 389248,
+"empty": 488748,
+"out": 419828,
+"unsupported": 0
+}
+},
+"돌려1_10": {
+"noise": 0,
+"diff": 0,
+"before": 907579,
+"after": 854405,
+"cars": {
+"vehicles": 20,
+"off": 163,
+"blocked": 0,
+"in": 721504,
+"hint": 273984,
+"empty": 371280,
+"out": 350224,
+"unsupported": 0
+}
+},
+"돌려2_5": {
+"noise": 0,
+"diff": 0,
+"before": 911882,
+"after": 795136,
+"cars": {
+"vehicles": 16,
+"off": 167,
+"blocked": 0,
+"in": 587840,
+"hint": 302752,
+"empty": 295260,
+"out": 292580,
+"unsupported": 0
+}
+},
+"돌려2_10": {
+"noise": 0,
+"diff": 0,
+"before": 689394,
+"after": 582480,
+"cars": {
+"vehicles": 6,
+"off": 177,
+"blocked": 0,
+"in": 215104,
+"hint": 91936,
+"empty": 83264,
+"out": 131840,
+"unsupported": 0
+}
+},
+"돌려3_5": {
+"noise": 0,
+"diff": 0,
+"before": 1428249,
+"after": 1311503,
+"cars": {
+"vehicles": 54,
+"off": 129,
+"blocked": 0,
+"in": 1975008,
+"hint": 860672,
+"empty": 1133840,
+"out": 841168,
+"unsupported": 0
+}
+},
+"돌려3_10": {
+"noise": 0,
+"diff": 0,
+"before": 1191983,
+"after": 1191983,
+"cars": {
+"vehicles": 40,
+"off": 143,
+"blocked": 0,
+"in": 1459296,
+"hint": 563872,
+"empty": 818700,
+"out": 640596,
+"unsupported": 0
+}
+}
+}
