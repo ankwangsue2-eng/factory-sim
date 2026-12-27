@@ -1,0 +1,4 @@
+판 3deaf2e11
+[14F] 한 장 0.3초 134장 · 한 번에 81명 · 잰 수 10854(걷는 중 4095, 앉음 3299, 손 짐 0, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 349초
+[15F] 한 장 0.3초 134장 · 한 번에 55명 · 잰 수 7346(걷는 중 3542, 앉음 1876, 손 짐 0, 앉은 발목 가운데 -0.000 m) · 모두 0 → 합격 · 246초
+   16F 옆걸음 114 guest partyWalk 골반 0.90 머리 1.41 발 0.15,0.16 발높이 0.03,0.00 까닭[] 자리 283.0,-42.9 64도 floor,edge29,jam,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,aisle42,yaw29,still40
