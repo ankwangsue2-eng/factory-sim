@@ -1,0 +1,24 @@
+열림 62
+첫 자세 [307, 9.5, 3, 0.53, 0.589, 557.3333333333333]
+[전체] 사람 세모 끔 0 → 켬 0 · 화면 전체 0 → 0 · 다른 점 182(24 넘게 51, 가장 큰 차 202) / 가만히 두 번 찍은 차이 11(24 넘게 1, 31) · 102초
+    끔 {"all": 0, "S": {}, "street": {"people": 113, "tri": 2493302, "reg": 1289770}, "perf": null, "px": 2}
+    켬 {"all": 0, "S": {}, "street": {"people": 113, "tri": 350693, "reg": 120720}, "perf": {"costume": 120720, "active": 113, "body45": 3, "levels45": [0, 0, 0, 106], "retained": 113, "vertices": 765183, "unfiltered": 229973, "body": 229973, "blocks": 0, "skip": 0}, "px": 2}
+[거리160] 사람 세모 끔 0 → 켬 0 · 화면 전체 0 → 0 · 다른 점 1447(24 넘게 333, 가장 큰 차 194) / 가만히 두 번 찍은 차이 46(24 넘게 2, 117) · 133초
+    끔 {"all": 0, "S": {}, "street": {"people": 69, "tri": 1541266, "reg": 778544}, "perf": null, "px": 2}
+    켬 {"all": 0, "S": {}, "street": {"people": 69, "tri": 264497, "reg": 69471}, "perf": {"costume": 69471, "active": 69, "body45": 2, "levels45": [0, 0, 0, 64], "retained": 113, "vertices": 765183, "unfiltered": 195026, "body": 195026, "blocks": 0, "skip": 0}, "px": 2}
+[거리80] 사람 세모 끔 0 → 켬 0 · 화면 전체 0 → 0 · 다른 점 1630(24 넘게 264, 가장 큰 차 196) / 가만히 두 번 찍은 차이 28(24 넘게 0, 3) · 153초
+    끔 {"all": 0, "S": {}, "street": {"people": 30, "tri": 671747, "reg": 346785}, "perf": null, "px": 2}
+    켬 {"all": 0, "S": {}, "street": {"people": 30, "tri": 182711, "reg": 103905}, "perf": {"costume": 103905, "active": 30, "body45": 2, "levels45": [0, 0, 28, 0], "retained": 113, "vertices": 765183, "unfiltered": 78806, "body": 78806, "blocks": 0, "skip": 0}, "px": 2}
+[거리40] 사람 세모 끔 0 → 켬 0 · 화면 전체 0 → 0 · 다른 점 1659(24 넘게 233, 가장 큰 차 176) / 가만히 두 번 찍은 차이 17(24 넘게 0, 8) · 169초
+    끔 {"all": 0, "S": {}, "street": {"people": 9, "tri": 197525, "reg": 113459}, "perf": null, "px": 2}
+    켬 {"all": 0, "S": {}, "street": {"people": 9, "tri": 55389, "reg": 41513}, "perf": {"costume": 41513, "active": 9, "body45": 1, "levels45": [0, 2, 7, 0], "retained": 113, "vertices": 765183, "unfiltered": 13876, "body": 13876, "blocks": 0, "skip": 0}, "px": 2}
+[거리20] 사람 세모 끔 0 → 켬 0 · 화면 전체 0 → 0 · 다른 점 5939(24 넘게 679, 가장 큰 차 186) / 가만히 두 번 찍은 차이 25(24 넘게 0, 13) · 186초
+    끔 {"all": 0, "S": {}, "street": {"people": 8, "tri": 174015, "reg": 100707}, "perf": null, "px": 2}
+    켬 {"all": 0, "S": {}, "street": {"people": 8, "tri": 55666, "reg": 44768}, "perf": {"costume": 44768, "active": 8, "body45": 1, "levels45": [0, 8, 0, 0], "retained": 113, "vertices": 765183, "unfiltered": 10898, "body": 10898, "blocks": 0, "skip": 0}, "px": 2}
+[거리8] 사람 세모 끔 0 → 켬 0 · 화면 전체 0 → 0 · 다른 점 21(24 넘게 0, 가장 큰 차 17) / 가만히 두 번 찍은 차이 21(24 넘게 0, 19) · 204초
+    끔 {"all": 0, "S": {}, "street": {"people": 8, "tri": 174015, "reg": 100707}, "perf": null, "px": 2}
+    켬 {"all": 0, "S": {}, "street": {"people": 8, "tri": 174015, "reg": 100707}, "perf": {"costume": 100707, "active": 8, "body45": 0, "levels45": [8, 0, 0, 0], "retained": 113, "vertices": 765183, "unfiltered": 73308, "body": 73308, "blocks": 0, "skip": 0}, "px": 2}
+[거리3] 사람 세모 끔 0 → 켬 0 · 화면 전체 0 → 0 · 다른 점 2(24 넘게 0, 가장 큰 차 1) / 가만히 두 번 찍은 차이 1(24 넘게 0, 1) · 222초
+    끔 {"all": 0, "S": {}, "street": {"people": 5, "tri": 109349, "reg": 63859}, "perf": null, "px": 2}
+    켬 {"all": 0, "S": {}, "street": {"people": 5, "tri": 109349, "reg": 63859}, "perf": {"costume": 63859, "active": 5, "body45": 0, "levels45": [5, 0, 0, 0], "retained": 113, "vertices": 765183, "unfiltered": 45490, "body": 45490, "blocks": 0, "skip": 0}, "px": 2}
+오류 []
