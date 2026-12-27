@@ -9015,7 +9015,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      const a=list[i]
      if(a.f!==f)continue
      a.focus29=focusStamp
-     if(a.cold29)interpolatePerson(f,a,0,lastAlpha)
+     if(a.cold29){interpolatePerson(f,a,0,lastAlpha);globalThis.Audit39?.reface?.(a,clock)}
    }
    f.party29?.visible(list)
    home38?.face(list,true)
