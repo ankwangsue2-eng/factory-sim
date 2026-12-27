@@ -255,7 +255,7 @@ function stage({S,D,outside=false,overhead=null,room=[0,0,1,1],eyeOf=null}){
  const box=new THREE.Sphere(new THREE.Vector3(),2.9),stats={cars:0,tri:0,draws:0,level:0};let view={size:0,fr:null}
  function write(c){const o=c.slot*20,t=head.cars[c.type],rgb=t.rgb[c.paint];rec.set([c.x,c.y,c.z,c.yaw,c.pitch,c.steer,c.roll,c.type,rgb[0],rgb[1],rgb[2],c.lamp,...c.doors,c.trunk,t.size[0],t.size[2],c.windowB2||0],o);carT.needsUpdate=true}
  const shut=c=>!(c.trunk>0||c.windowB2||c.doors.some(v=>v>0))
- const put=(q,c)=>{const v1=outside||!shut(c)||!one.pick?null:one.pick(c.type,innerHeight/view.size),v2=v1||one.view(c,eye,view.size),a=v2||one.near[c.type],lv=v1?.lv||0,b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=lv}q.tri+=v2?v2.tri:head.cars[c.type].tris[0];c.lod=0;q.idx.array[q.k++]=c.slot}
+ const put=(q,c)=>{const v1=outside||!globalThis.FineLow||!shut(c)||!one.pick?null:/* 지하는 켬/끔 사진 확인 뒤에 켬(FineLow) */one.pick(c.type,innerHeight/view.size),v2=v1||one.view(c,eye,view.size),a=v2||one.near[c.type],lv=v1?.lv||0,b=q.bit.array;for(let i=0;i<a.length&&q.n<q.cap;i+=2){const o=q.n++*4;b[o]=a[i];b[o+1]=c.slot;b[o+2]=a[i+1];b[o+3]=lv}q.tri+=v2?v2.tri:head.cars[c.type].tris[0];c.lod=0;q.idx.array[q.k++]=c.slot}
  function flush(q){q.m.geometry.instanceCount=q.n;q.s.geometry.instanceCount=q.k;q.m.visible=q.s.visible=q.n>0;if(q.n){q.bit.updateRange.count=q.n*4;q.bit.needsUpdate=true;q.idx.updateRange.count=q.k;q.idx.needsUpdate=true}}
  const seen=c=>c.show&&(!view.fr||view.fr.intersectsSphere((box.center.set(c.x,c.y+.8,c.z),box)))
  let one=null,eye=null // eye = 카메라 쪽 방향, one = 정밀 모형 한 벌. 확대 단계에 따라 모형을 바꾸는 곳은 없음
