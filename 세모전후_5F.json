@@ -1,0 +1,639 @@
+{
+ "5F": {
+  "a26pre": {
+   "초": 19.1,
+   "열림": true,
+   "세모": 6629858,
+   "상태줄": {
+    "tri": 9363139,
+    "calls": 522
+   },
+   "사람": 361,
+   "오류": [],
+   "이름": [
+    [
+     "AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]",
+     2791124,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 5F · individual merchandise [5F individual garments, footwear & golf]",
+     1295865,
+     1
+    ],
+    [
+     "AN’S • 손에 든 것 [ShaderMaterial]",
+     872448,
+     3
+    ],
+    [
+     "cars26.still [cars26]",
+     569392,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > Mannequin26 / 5F > 옷장 35 · 5F [MeshBasicMaterial]",
+     377956,
+     1
+    ],
+    [
+     "AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]",
+     116746,
+     1
+    ],
+    [
+     "R11 solid [MeshStandardMaterial]",
+     96870,
+     1
+    ],
+    [
+     "AN’S · exterior > vc [MeshLambertMaterial]",
+     70446,
+     1
+    ],
+    [
+     "roof > 테라스 카페 5F [MeshStandardMaterial]",
+     57927,
+     1
+    ],
+    [
+     "AN’S • Staff 6 > AN’S · 등록 부품 [ShaderMaterial]",
+     55275,
+     1
+    ],
+    [
+     "roof > 5F · 책 표지 [MeshBasicMaterial ×3136]",
+     25088,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 5F · cabinetry · instances [5F · laminated finishes ×2169]",
+     21690,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 5F · finish [5F · finish]",
+     20484,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 5F · 곡선 가구 [5F · 곡선 가구]",
+     19630,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 시설 장비 5F > 시설 장비 5F · 기구 [ShaderMaterial]",
+     17846,
+     1
+    ],
+    [
+     "R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]",
+     16526,
+     1
+    ],
+    [
+     "roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]",
+     15718,
+     1
+    ],
+    [
+     "dept_yard > yard.structure [MeshLambertMaterial]",
+     12672,
+     1
+    ],
+    [
+     "Planting flowers [MeshLambertMaterial ×56]",
+     10080,
+     1
+    ],
+    [
+     "AN’S · exterior > box [MeshPhongMaterial]",
+     9464,
+     1
+    ],
+    [
+     "slice > 업무 설비 · 5F > Wide · Workstations 5F [ShaderMaterial]",
+     9148,
+     1
+    ],
+    [
+     "Restroom33 5F [MeshBasicMaterial]",
+     9024,
+     352
+    ],
+    [
+     "Planting upright [MeshLambertMaterial ×5]",
+     8030,
+     1
+    ],
+    [
+     "road/street furniture [MeshPhongMaterial]",
+     7416,
+     1
+    ],
+    [
+     "slice > 유도등 26 · 5F [MeshBasicMaterial]",
+     7164,
+     1
+    ],
+    [
+     "AN’S • retail 5F > AN’s · 금속 글자 옆면 [MeshStandardMaterial]",
+     7100,
+     1
+    ],
+    [
+     "Planting broad [MeshLambertMaterial ×4]",
+     6424,
+     1
+    ],
+    [
+     "Planting spreading [MeshLambertMaterial ×4]",
+     6424,
+     1
+    ],
+    [
+     "roof > 5F · 책등 금띠 [MeshBasicMaterial ×2932]",
+     5864,
+     1
+    ],
+    [
+     "roof > 5F · 책 종이 [MeshBasicMaterial ×2873]",
+     5746,
+     1
+    ],
+    [
+     "AN’S · 디테일 1224 · 5F > AN’S · 디테일 1224 · 5F · solid [MeshBasicMaterial]",
+     5534,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 5F · 곡선 가구 유리·그늘 [5F · 곡선 가구 유리·그늘]",
+     4928,
+     2
+    ],
+    [
+     "중정 38 B · 기존 인물용 소품과 날씨 > 38 B · 현장 [MeshBasicMaterial]",
+     4704,
+     1
+    ],
+    [
+     "EV · ESC 5F > EV · car and shaft / ESC · c [MeshLambertMaterial ×681]",
+     4086,
+     1
+    ],
+    [
+     "R11 glass26 [GLASS26]",
+     4056,
+     2
+    ],
+    [
+     "S34 · 가로 화단과 꽃잎 [MeshLambertMaterial]",
+     3732,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 5F · eye40M [MeshBasicMaterial]",
+     3256,
+     1
+    ],
+    [
+     "AN’S · exterior > steel [MeshPhongMaterial]",
+     3216,
+     1
+    ],
+    [
+     "AN’S · exterior > out [MeshPhongMaterial]",
+     2938,
+     1
+    ],
+    [
+     "수동 휠체어 [MeshStandardMaterial]",
+     2712,
+     36
+    ],
+    [
+     "roof > AN’S · 디테일 1224 · yard > AN’S · 디테일 1224 · yard · sol [MeshBasicMaterial]",
+     2628,
+     1
+    ],
+    [
+     "EV · ESC 5F > EV · car and shaft / ESC · c [MeshLambertMaterial ×411]",
+     2466,
+     1
+    ],
+    [
+     "Planting shrub [MeshLambertMaterial ×26]",
+     2392,
+     1
+    ],
+    [
+     "road/out40 / glazing [MeshPhongMaterial]",
+     2280,
+     2
+    ],
+    [
+     "slice > R20 · 바깥벽 채움 [MeshLambertMaterial]",
+     1770,
+     1
+    ],
+    [
+     "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · soli [MeshBasicMaterial]",
+     1696,
+     1
+    ],
+    [
+     "dept_yard > yard.paving [MeshLambertMaterial]",
+     1542,
+     1
+    ],
+    [
+     "slice > AN’S 5F · 상업층 바닥·빛 지도 [MeshStandardMaterial]",
+     1332,
+     1
+    ],
+    [
+     "dept_yard > yard.paint [MeshLambertMaterial]",
+     1249,
+     1
+    ],
+    [
+     "EV · ESC 5F > EV · car and shaft / ESC · c [MeshLambertMaterial ×189]",
+     1134,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 21 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 2 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 4 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 10 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 24 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 11 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 16 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 17 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "계절 40 · 제철 음료 [MeshLambertMaterial ×2]",
+     1008,
+     1
+    ],
+    [
+     "Wide · 설비28 밖 > Wide · 설비28 밖 [MeshBasicMaterial]",
+     996,
+     1
+    ]
+   ]
+  },
+  "a26": {
+   "초": 17.2,
+   "열림": true,
+   "세모": 4940397,
+   "상태줄": {
+    "tri": 7673678,
+    "calls": 522
+   },
+   "사람": 361,
+   "오류": [],
+   "이름": [
+    [
+     "AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]",
+     2791124,
+     1
+    ],
+    [
+     "cars26.still [cars26]",
+     569392,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 5F · individual merchandise [5F individual garments, footwear & golf]",
+     413540,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > Mannequin26 / 5F > 옷장 35 · 5F [MeshBasicMaterial]",
+     377956,
+     1
+    ],
+    [
+     "AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]",
+     116746,
+     1
+    ],
+    [
+     "R11 solid [MeshStandardMaterial]",
+     96870,
+     1
+    ],
+    [
+     "AN’S · exterior > vc [MeshLambertMaterial]",
+     70446,
+     1
+    ],
+    [
+     "AN’S • 손에 든 것 [ShaderMaterial]",
+     65312,
+     3
+    ],
+    [
+     "roof > 테라스 카페 5F [MeshStandardMaterial]",
+     57927,
+     1
+    ],
+    [
+     "AN’S • Staff 6 > AN’S · 등록 부품 [ShaderMaterial]",
+     55275,
+     1
+    ],
+    [
+     "roof > 5F · 책 표지 [MeshBasicMaterial ×3136]",
+     25088,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 5F · cabinetry · instances [5F · laminated finishes ×2169]",
+     21690,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 5F · finish [5F · finish]",
+     20484,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 5F · 곡선 가구 [5F · 곡선 가구]",
+     19630,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 시설 장비 5F > 시설 장비 5F · 기구 [ShaderMaterial]",
+     17846,
+     1
+    ],
+    [
+     "R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]",
+     16526,
+     1
+    ],
+    [
+     "roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]",
+     15718,
+     1
+    ],
+    [
+     "dept_yard > yard.structure [MeshLambertMaterial]",
+     12672,
+     1
+    ],
+    [
+     "Planting flowers [MeshLambertMaterial ×56]",
+     10080,
+     1
+    ],
+    [
+     "AN’S · exterior > box [MeshPhongMaterial]",
+     9464,
+     1
+    ],
+    [
+     "slice > 업무 설비 · 5F > Wide · Workstations 5F [ShaderMaterial]",
+     9148,
+     1
+    ],
+    [
+     "Restroom33 5F [MeshBasicMaterial]",
+     9024,
+     352
+    ],
+    [
+     "Planting upright [MeshLambertMaterial ×5]",
+     8030,
+     1
+    ],
+    [
+     "road/street furniture [MeshPhongMaterial]",
+     7416,
+     1
+    ],
+    [
+     "slice > 유도등 26 · 5F [MeshBasicMaterial]",
+     7164,
+     1
+    ],
+    [
+     "AN’S • retail 5F > AN’s · 금속 글자 옆면 [MeshStandardMaterial]",
+     7100,
+     1
+    ],
+    [
+     "Planting broad [MeshLambertMaterial ×4]",
+     6424,
+     1
+    ],
+    [
+     "Planting spreading [MeshLambertMaterial ×4]",
+     6424,
+     1
+    ],
+    [
+     "roof > 5F · 책등 금띠 [MeshBasicMaterial ×2932]",
+     5864,
+     1
+    ],
+    [
+     "roof > 5F · 책 종이 [MeshBasicMaterial ×2873]",
+     5746,
+     1
+    ],
+    [
+     "AN’S · 디테일 1224 · 5F > AN’S · 디테일 1224 · 5F · solid [MeshBasicMaterial]",
+     5534,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 5F · 곡선 가구 유리·그늘 [5F · 곡선 가구 유리·그늘]",
+     4928,
+     2
+    ],
+    [
+     "중정 38 B · 기존 인물용 소품과 날씨 > 38 B · 현장 [MeshBasicMaterial]",
+     4704,
+     1
+    ],
+    [
+     "EV · ESC 5F > EV · car and shaft / ESC · c [MeshLambertMaterial ×681]",
+     4086,
+     1
+    ],
+    [
+     "R11 glass26 [GLASS26]",
+     4056,
+     2
+    ],
+    [
+     "S34 · 가로 화단과 꽃잎 [MeshLambertMaterial]",
+     3732,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 5F · eye40M [MeshBasicMaterial]",
+     3256,
+     1
+    ],
+    [
+     "AN’S · exterior > steel [MeshPhongMaterial]",
+     3216,
+     1
+    ],
+    [
+     "AN’S · exterior > out [MeshPhongMaterial]",
+     2938,
+     1
+    ],
+    [
+     "수동 휠체어 [MeshStandardMaterial]",
+     2712,
+     36
+    ],
+    [
+     "roof > AN’S · 디테일 1224 · yard > AN’S · 디테일 1224 · yard · sol [MeshBasicMaterial]",
+     2628,
+     1
+    ],
+    [
+     "EV · ESC 5F > EV · car and shaft / ESC · c [MeshLambertMaterial ×411]",
+     2466,
+     1
+    ],
+    [
+     "Planting shrub [MeshLambertMaterial ×26]",
+     2392,
+     1
+    ],
+    [
+     "road/out40 / glazing [MeshPhongMaterial]",
+     2280,
+     2
+    ],
+    [
+     "slice > R20 · 바깥벽 채움 [MeshLambertMaterial]",
+     1770,
+     1
+    ],
+    [
+     "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · soli [MeshBasicMaterial]",
+     1696,
+     1
+    ],
+    [
+     "dept_yard > yard.paving [MeshLambertMaterial]",
+     1542,
+     1
+    ],
+    [
+     "slice > AN’S 5F · 상업층 바닥·빛 지도 [MeshStandardMaterial]",
+     1332,
+     1
+    ],
+    [
+     "dept_yard > yard.paint [MeshLambertMaterial]",
+     1249,
+     1
+    ],
+    [
+     "EV · ESC 5F > EV · car and shaft / ESC · c [MeshLambertMaterial ×189]",
+     1134,
+     1
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 21 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 2 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 4 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 10 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 24 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 11 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 16 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "5F · 남성 · 골프 · 스포츠 v2.1 > 겹 커튼 · 5F / 17 [MeshBasicMaterial]",
+     1120,
+     2
+    ],
+    [
+     "계절 40 · 제철 음료 [MeshLambertMaterial ×2]",
+     1008,
+     1
+    ],
+    [
+     "Wide · 설비28 밖 > Wide · 설비28 밖 [MeshBasicMaterial]",
+     996,
+     1
+    ]
+   ]
+  },
+  "사진": {
+   "5F_전체": 0.11,
+   "5F_중간": 0.06,
+   "5F_조금가까이": 0.0,
+   "5F_든것_A01_paper_large": 0.0,
+   "5F_든것_A07_coffee": 0.0,
+   "5F_든것_A11_shoulder": 0.0,
+   "5F_든것_A12_backpack": 0.0
+  }
+ }
+}

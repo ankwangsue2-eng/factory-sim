@@ -1,0 +1,46 @@
+5F True [('street', '여름', 1, 12918, 8290), ('5F', '여름', 44, 377956, 311816)]
+2F True [('street', '여름', 1, 12918, 8290), ('2F', '여름', 28, 226404, 186745)]
+3F True [('street', '여름', 1, 12918, 8290), ('3F', '여름', 42, 333718, 271180)]
+4F True [('street', '여름', 1, 12918, 8290), ('4F', '여름', 42, 320832, 267447)]
+6F True [('street', '여름', 1, 12918, 8290), ('6F', '여름', 14, 78530, 71680)]
+1F True [('street', '여름', 1, 12918, 8290), ('1F', '여름', 13, 101882, 84070)]
+12F a26pre {'초': 10.9, '열림': True, '세모': 1984579, '상태줄': {'tri': 1659348, 'calls': 436}, '사람': 82, '오류': []}
+    616218 1 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    395172 1 cars26.still [cars26]
+    182428 1 roof > 테라스 카페 4–7F [MeshStandardMaterial]
+    165152 3 AN’S • 손에 든 것 [ShaderMaterial]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    72738 2 R11 solid [MeshStandardMaterial]
+    72388 1 AN’S · exterior > vc [MeshLambertMaterial]
+    22671 1 R20 · 실제 실내 > 실내 7F · 가까이 [MeshBasicMaterial]
+    20680 1 북쪽 아치 · 공용 라운지 8F > 쉼터 · 고정 가구와 화단 [MeshStandardMaterial]
+    16526 1 R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]
+    16020 1 중정 38 B · 기존 인물용 소품과 날씨 > 38 B · 현장 [MeshBasicMaterial]
+    15704 1 roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]
+    14874 1 AN’S · exterior > rim [MeshPhongMaterial]
+    13836 1 12F · v3.1 · 하늘 미술관 > 12F · cabinetry · instances [12F · laminated finishes ×2306]
+   진열 [] []
+12F a26 {'초': 10.3, '열림': True, '세모': 1832707, '상태줄': {'tri': 1507476, 'calls': 436}, '사람': 82, '오류': []}
+    616218 1 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    395172 1 cars26.still [cars26]
+    182428 1 roof > 테라스 카페 4–7F [MeshStandardMaterial]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    72738 2 R11 solid [MeshStandardMaterial]
+    72388 1 AN’S · exterior > vc [MeshLambertMaterial]
+    22671 1 R20 · 실제 실내 > 실내 7F · 가까이 [MeshBasicMaterial]
+    20680 1 북쪽 아치 · 공용 라운지 8F > 쉼터 · 고정 가구와 화단 [MeshStandardMaterial]
+    16526 1 R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]
+    16020 1 중정 38 B · 기존 인물용 소품과 날씨 > 38 B · 현장 [MeshBasicMaterial]
+    15704 1 roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]
+    14874 1 AN’S · exterior > rim [MeshPhongMaterial]
+    13836 1 12F · v3.1 · 하늘 미술관 > 12F · cabinetry · instances [12F · laminated finishes ×2306]
+    13280 3 AN’S • 손에 든 것 [ShaderMaterial]
+/home/runner/work/factory-sim/factory-sim/tools/lean_look.py:44: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)
+   사진 12F_전체 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 12F_중간 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 12F_조금가까이 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 12F_든것_A01_paper_large 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 12F_든것_A07_coffee 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 12F_든것_A11_shoulder 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 12F_든것_A12_backpack 눈에 띄게(24/255 넘게) 다른 점 0.0 %
