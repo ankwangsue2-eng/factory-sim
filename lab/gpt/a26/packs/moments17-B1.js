@@ -40,7 +40,9 @@ const plan={
   inspect:[[295.2,-66.567,0,0,583,295.2,-66.195,3.1416]],
   despatch:[[360.73,16.03,0,0,"144scan",361.102,16.03,-1.5708]],
   pick:[[360.843,-26.4,0,0,"140pick",361.215,-26.4,-1.5708]],
-  bulk:[[344.314,-51.2,0,0,"138jack",343.992,-51.2,1.5708]]
+  bulk:[[344.314,-51.2,0,0,"138jack",343.992,-51.2,1.5708]],
+  cooler:[[268.56,-3.185,0,0,2643,268.56,-3.645,0]],
+  ladder:[[343.3,-58.11,0,0,2139,343.3,-58.5,0]]
  },
  L:[[284.48,-15.99,3.142,-1,0],[315.52,-15.99,3.142,-1,0],[321.389,20.005,-1.571,-1,6],[321.389,21.014,-1.571,-1,6],[287.34,-51.15,-1.571,-1,0],[312.66,-51.15,1.571,-1,0]],
  pay:[["pay0",278.237,-41.4,-1.571],["pay1",278.237,-31.4,-1.571],["pay3",321.763,-41.4,1.571],["pay4",321.763,-31.4,1.571],["pay6",289.1,13.803,0],["pay7",309.6,13.803,0]],
@@ -277,6 +279,31 @@ post(87,'kettle','cook','glass30','직원 식당 회전솥을 국자로 저어 �
 post(88,'washroom','clean','fold30','세탁실 접이대에서 마른 수건을 펴서 접기',{
  R:[[-15,122,17],[-16,125,28],[-4,125,29],[-5,125,34],[-12,125,30],[-14,121,22]],
  L:[[14,122,17],[16,125,28],[5,125,29],[4,125,34],[10,125,30],[14,121,22]],items:[['dishcloth','R',.81]]})
+// #66, #75. The hand paths and the door leaf, tub, carton come from one track,
+// so the palm and the thing it holds cannot drift apart. Metres in plan.fix.
+const fix=plan.fix={
+ // 무쇠솥 곰탕 냉장고(2643). Hinge of the west leaf, grip on that leaf, tub on the shelf.
+ door:{x:268.5,z:-2.65,hx:267.885,hz:-3.1485,r:.514,out:.0365,
+  open:[0,0,0,0,26,52,78,78,78,78,78,52,26,0,0,0,0]},
+ // 상온 창고 발판 사다리 on its second tread, in front of rack 2139.
+ ladder:{x:343.3,z:-58.5,lift:.568}
+}
+function doorGrip(deg){
+ const d=fix.door,p=sites.cooler[0],a=deg*PI/180,c=cos(a),s=sin(a)
+ return [100*(d.hx+d.r*c-d.out*s-p[5]),105,100*(d.hz-d.r*s-d.out*c-p[6])]
+}
+const pull=fix.door.open.map(doorGrip)
+pull[0]=[-17,99,14];pull[1]=[-16,103,32];pull[14]=[-17,103,33];pull[15]=[-17,100,20];pull[16]=[-17,98,14]
+const tub=[[17,97,13],[17,97,13],[17,98,13],[17,98,14],[17,98,14],[16,100,18],[4,110,34],[-10,112,48],[4,113,34],[3,114,32],[-10,112,48],[4,110,34],[15,102,20],[17,98,14],[17,97,13],[17,97,13],[17,97,13]]
+post(66,'cooler','cook','coldDoor30','푸드홀 주방 냉장고 문을 열고 재료 통을 꺼내 확인',{
+ seconds:10.4,priority:-2,clear:1.12,R:pull,L:tub})
+const boxR=[[-16,99,17],[-15,112,32],[-13,116,49],[-13,116,49],[-13,121,38],[-13,106,25],[-13,105,24],[-13,121,38],[-13,116,49],[-13,116,49],[-15,108,30],[-17,100,17],[-16,99,17]]
+post(75,'ladder','tech','shelf30','상온 창고에서 사다리에 올라 맨 위 칸 상자를 내려 확인',{
+ seconds:9.2,lift:fix.ladder.lift,R:boxR,L:boxR.map(([x,y,z])=>[-x,y,z])})
+function along41(p,u,k){
+ const x=min(1,max(0,u))*(p.length-1),i=min(p.length-2,Math.floor(x)),t=x-i,e=t*t*t*(10+t*(6*t-15))
+ return k==null?p[i]+(p[i+1]-p[i])*e:p[i][k]+(p[i+1][k]-p[i][k])*e
+}
 // Only the rear workstations use these fixed workers. Reuse the live body
 // batch and its clock. No walking, customer collision cells or chair claims.
 // No model is allocated on floor open. The shared render frustum also culls
@@ -303,7 +330,7 @@ function workrooms(T,scene,batch,h){
    pull4:null,actor4:null,motion4:null}
   K.dress(a,'staff','A',K.rng32(id))
   a.work7=a.work6=a.body6=c.post
-  a.stature=1;a.screenHeight=1050;a.tier=2
+  a.stature=1;a.screenHeight=1050;a.tier=2;a.lift6=c.lift||0
   return a
  }
  function collect(L,t){
@@ -317,7 +344,7 @@ function workrooms(T,scene,batch,h){
    const p=c.points[0],x=p[5],z=p[6]
    sphere.center.set(x,h+.88,z)
    if(!fr.intersectsSphere(sphere)||batch.models&&!batch.models[c.post])continue
-   if(out.some(a=>a.id===941000+c.rank||hypot(a.rx-x,a.ry-z)<.96))continue
+   if(out.some(a=>a.id===941000+c.rank||hypot(a.rx-x,a.ry-z)<(c.clear||.96)))continue
    let a=crew.get(c.rank)
    if(!a){a=make(c);crew.set(c.rank,a)}
    if(out===L)out=L.slice()
@@ -410,6 +437,116 @@ function tankLife(T,scene,batch,ground){
  batch.dispose=function(){fish?.dispose();batch.update=update;batch.dispose=dispose;return dispose?.call(this)}
 }
 
+// #66, #75. Two small merged sets, one draw each: fridge leaves + shelf + tub, and step
+// ladder + carton. The clock is the live moment of the worker, read before their pose is
+// written. A set is shown only while its own worker is in the drawn list (that list is
+// already culled by the frustum), so nothing is drawn or computed off screen.
+function fixtures(T,scene,batch,ground){
+ if(!scene||!batch?.update||!T?.BoxGeometry)return
+ const update=batch.update,dispose=batch.dispose,sets=[]
+ const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide})
+ const shade=[.80,.80,1.06,.5,.94,.94]
+ function boxes(list){
+  const pos=[],col=[]
+  for(const [bx,by,bz,w,h,d,c,tx=0] of list){
+   const g=new T.BoxGeometry(w,h,d).toNonIndexed(),P=g.getAttribute('position'),q=new T.Color(c).convertSRGBToLinear()
+   if(tx)g.rotateX(tx)
+   for(let i=0;i<P.count;i++){
+    const l=shade[Math.floor(i/6)]
+    pos.push(P.getX(i)+bx,P.getY(i)+by,P.getZ(i)+bz);col.push(min(1,q.r*l),min(1,q.g*l),min(1,q.b*l))
+   }
+   g.dispose()
+  }
+  return {pos,col}
+ }
+ // parts[i]: {pos,col,x,y,z,live}. Fixed parts are written once in floor metres.
+ function merge(name,parts,cx,cy,cz,r){
+  let n=0;for(const p of parts){p.at=n;n+=p.pos.length}
+  const P=new Float32Array(n),C=new Float32Array(n),g=new T.BufferGeometry()
+  for(const p of parts){
+   C.set(p.col,p.at)
+   for(let i=0;i<p.pos.length;i+=3){P[p.at+i]=p.pos[i]+p.x;P[p.at+i+1]=p.pos[i+1]+p.y;P[p.at+i+2]=p.pos[i+2]+p.z}
+  }
+  const at=new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage)
+  g.setAttribute('position',at);g.setAttribute('color',new T.BufferAttribute(C,3))
+  g.boundingSphere=new T.Sphere(new T.Vector3(cx,cy,cz),r)
+  const m=new T.Mesh(g,mat);m.name=name;m.visible=false;scene.add(m)
+  const set={m,at,tri:n/9,put(p,x,y,z,yaw=0){
+   const c=cos(yaw),s=sin(yaw)
+   for(let i=0;i<p.pos.length;i+=3){
+    const X=p.pos[i],Z=p.pos[i+2]
+    P[p.at+i]=x+X*c+Z*s;P[p.at+i+1]=y+p.pos[i+1];P[p.at+i+2]=z+Z*c-X*s
+   }
+   at.updateRange.offset=set.lo=min(set.lo??p.at,p.at);set.hi=max(set.hi??0,p.at+p.pos.length)
+   at.updateRange.count=set.hi-set.lo;at.needsUpdate=true
+  }}
+  sets.push(set);return set
+ }
+ function fridge(){
+  const D=fix.door
+  // Leaf in its own hinge frame: +x along the leaf, -z toward the cook.
+  const leaf=s=>[[s*.3,.95,0,.6,1.583,.033,'#c4cdcf'],[s*.514,.95,-.0365,.026,.62,.03,'#8b9497'],[s*.3,1.735,-.017,.4,.012,.004,'#454b4d']]
+  const still={...boxes([...leaf(-1),...[-.627,.627,-.001].map(x=>[x-.615,.95,.022,.022,1.583,.06,'#a6acac']),[-.615,1.75,.022,1.27,.022,.06,'#a6acac'],[-.615,.15,.022,1.27,.022,.06,'#a6acac'],
+   // 안쪽: 뒤판, 불, 선반 네 줄과 재료 통. All of it stays behind the shut leaf.
+   [-.93,.95,.042,.6,1.57,.008,'#e9f1f2'],[-.93,1.70,.03,.5,.03,.02,'#ffffff'],
+   ...[.42,.73,1.04,1.36].map(y=>[-.93,y,.027,.59,.014,.028,'#b7c2c6']),
+   ...[[-1.12,.47,'#e4e0d2'],[-.90,.47,'#cf8a4a'],[-1.1,.78,'#6f9a58'],[-.82,.78,'#e4e0d2'],[-1.13,1.09,'#b8463c'],[-1.1,1.41,'#e4e0d2'],[-.85,1.41,'#7d9f63']].map(([x,y,c])=>[x,y+.02,.03,.17,.11,.02,c])]),x:D.x+.615,y:ground,z:D.hz}
+  const door={...boxes(leaf(1)),x:D.hx,y:ground,z:D.hz}
+  const pan={...boxes([[0,0,0,.17,.1,.13,'#dfe6e4'],[0,.054,0,.18,.012,.14,'#5f8a56']]),x:0,y:0,z:0}
+  const set=merge('B1 · 냉장고 2643',[still,door,pan],D.x,ground+.95,D.hz,1.4),c=sites.cooler[0],n=tub.length-1
+  return u=>{
+   set.put(door,D.hx,ground,D.hz,u<0?0:along41(D.open,u)*PI/180)
+   // The left palm carries the tub between the two marks where it touches the shelf.
+   const w=u*n>=7&&u*n<=10?u:7/n
+   set.put(pan,c[5]+along41(tub,w,0)/100-.075,ground+along41(tub,w,1)/100-.03,c[6]+along41(tub,w,2)/100+.035)
+   return set
+  }
+ }
+ function ladder(){
+  const S=fix.ladder,step=[]
+  for(const s of [-1,1])step.push([s*.21,.70,.165,.03,1.42,.03,'#b4bcc0',.07],[s*.21,.28,-.10,.03,.58,.03,'#9aa3a8',-.10])
+  step.push([0,.27,.0,.4,.028,.2,'#3a4246'],[0,.554,.03,.4,.028,.2,'#3a4246'],[0,1.40,.215,.42,.03,.03,'#a53a35'])
+  const parts=[{...boxes(step),x:S.x,y:ground,z:S.z}],pos=[],col=[]
+  for(const q of G.Props27?.info?.carton&&G.Props27.build('carton',{lod:0}).parts||[]){
+   const b=q.color.length===q.position.length?3:4
+   for(const i of q.index)for(let k=0;k<3;k++){pos.push(q.position[i*3+k]*.65);col.push(q.color[i*b+k])}
+  }
+  if(pos.length){
+   for(let k=0;k<3;k++){
+    let lo=9,hi=-9;for(let i=k;i<pos.length;i+=3){lo=min(lo,pos[i]);hi=max(hi,pos[i])}
+    for(let i=k;i<pos.length;i+=3)pos[i]-=(lo+hi)/2
+   }
+   parts.push({pos,col,x:0,y:0,z:0})
+  }
+  const set=merge('B1 · 사다리 2139',parts,S.x,ground+1,S.z,1.5),m=boxR.length-1
+  return v=>{
+   const b=v*m>=3&&v*m<=8?v:3/m
+   if(parts[1])set.put(parts[1],S.x,ground+S.lift+along41(boxR,b,1)/100+.01,S.z+along41(boxR,b,2)/100)
+   return set
+  }
+ }
+ const jobs=[[66,fridge],[75,ladder]].map(([rank,make])=>({rank,make,show:null,set:null,last:null}))
+ batch.update=function(list,hi,t,mid){
+  const info=update.call(this,list,hi,t,mid)
+  for(const j of jobs){
+   let a=null;for(const v of list)if(v.post41===j.rank){a=v;break}
+   if(!a){if(j.set)j.set.m.visible=false;continue}
+   const q=a.cue29,u=q?.add17&&q.track?q.u:-1
+   if(!j.show)j.show=j.make()
+   if(j.last!==u){j.set=j.show(u);j.last=u}
+   j.set.m.visible=true
+   if(info){info.calls++;info.triangles+=j.set.tri}
+  }
+  return info
+ }
+ batch.dispose=function(){
+  for(const s of sets){scene.remove(s.m);s.m.geometry.dispose()}
+  sets.length=0;mat.dispose()
+  batch.update=update;batch.dispose=dispose
+  return dispose?.apply(this,arguments)
+ }
+}
+
 // Only add approach slots. The existing engine still owns navigation, checkout,
 // reach chains, chair occupancy, contact with props and machine reservations.
 for(const r of rows)if(!data.rows.some(c=>c.rank===r.rank))data.rows.push(r)
@@ -428,6 +565,7 @@ data.b1v41=true
 data.mount=function(T,scene,batch,bodies,F,ground){
  install(F)
  tankLife(T,scene,batch,ground??G.PEOPLE_FLOOR?.B1?.ground??.022)
+ fixtures(T,scene,batch,ground??G.PEOPLE_FLOOR?.B1?.ground??.022)
  workrooms(T,scene,batch,ground??G.PEOPLE_FLOOR?.B1?.ground??.022)
  return false
 }
