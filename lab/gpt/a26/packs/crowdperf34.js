@@ -1,6 +1,6 @@
-/* AN'S · crowdperf34 · ci/19 · THREE r147 / wardrobe34.1
-   Physical-pixel bounded index ranges over the original vertex dictionary.
-   A flag set to false or 0 selects the original wardrobe on the next paint. */
+/* AN'S · crowdperf34 · THREE r147 / wardrobe34
+   Immutable costume pages. Pose rows are independent of camera and draw order.
+   No distance tiers. ANS_CROWDPERF34=false restores the ordinary wardrobe. */
 ;(function(G,W){
 'use strict'
 if(!W||W.version!==34)throw Error('옷장 34 먼저 로드')
@@ -13,22 +13,139 @@ function bind(e){
  const batch=e.batch,paint=e.paint
  e.paint=function(renderer,camera,...other){
   const m=batch.perf34
-  if(!m)return paint.call(this,renderer,camera,...other)
-  m.context=on()?{renderer,camera}:null
-  try{return paint.call(this,renderer,camera,...other)}finally{m.context=null}
+  if(!m||!on())return paint.call(this,renderer,camera,...other)
+  const prior=m.context,scene=e.scene,prev=scene?.onBeforeRender
+  let restore
+  m.context={renderer,camera}
+  if(scene)scene.onBeforeRender=function(r,s,c,...rest){
+   restore?.();restore=null
+   prev?.call(this,r,s,c,...rest)
+   restore=hands43(e,r,c,m.stats)
+  }
+  try{return paint.call(this,renderer,camera,...other)}
+  finally{
+   restore?.()
+   m.restore?.()
+   if(scene)scene.onBeforeRender=prev
+   m.context=prior
+  }
  }
  return e
 }
-// Clothes are stored once. Row numbers can change while the camera pans.
-// Positions, compressed normals, bone weights and triangle order are never resampled.
+// Keep complete triangles, even on the silhouette. Include all 24 posed joints,
+// not just the pelvis: a seated or reaching person can extend into the frame.
+function visibility43(o){
+ const {T,uniforms34:U}=o,fr=new T.Frustum(),pv=new T.Matrix4()
+ let m,planes
+ function begin(ctx){
+  const c=ctx?.camera
+  planes=null
+  if(!c?.projectionMatrix||!c.matrixWorldInverse||c.isArrayCamera||ctx.renderer.xr?.isPresenting)return
+  m=U.bones.value.full31||U.bones.value.image?.data
+  if(!m)return
+  planes=fr.setFromProjectionMatrix(pv.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)).planes
+ }
+ function visible(row){
+  if(!planes||m.length<(row+1)*288)return true
+  let x=Infinity,y=x,z=x,X=-x,Y=X,Z=X
+  const start=288*row
+  for(let i=start;i<start+288;i+=12){
+   const a=m[i+3],b=m[i+7],c=m[i+11]
+   if(!Number.isFinite(a+b+c))return true
+   x=Math.min(x,a);y=Math.min(y,b);z=Math.min(z,c)
+   X=Math.max(X,a);Y=Math.max(Y,b);Z=Math.max(Z,c)
+  }
+  // Cuffs, toes, hair, bags, bent coat panels and shader offsets. If a rig
+  // is not ready or is not a standard upright human, retain it.
+  if(X-x+Y-y+Z-z<.2||X-x>3||Y-y>3||Z-z>3)return true
+  for(const p of planes){
+   const n=p.normal
+   if(n.x*(n.x>0?X:x)+n.y*(n.y>0?Y:y)+n.z*(n.z>0?Z:z)+p.constant<-.66)return false
+  }
+  return true
+ }
+ return {begin,visible}
+}
+// createProps6 packs each 32-triangle chunk as 96 consecutive RGBA32UI pixels.
+// Bound the actual signed positions, including the final padded triangle.
+const handBounds43=new WeakMap(),handPass43=new WeakMap()
+function handBox43(stock,c){
+ let boxes=handBounds43.get(stock)
+ if(!boxes)handBounds43.set(stock,boxes=[])
+ if(boxes[c])return boxes[c]
+ let x=32768,y=x,z=x,X=-32768,Y=X,Z=X
+ for(let i=c*384,end=i+384;i<end;i+=4){
+  const u=stock[i]<<16>>16,v=stock[i]>>16,w=stock[i+1]<<16>>16
+  x=Math.min(x,u);X=Math.max(X,u);y=Math.min(y,v);Y=Math.max(Y,v);z=Math.min(z,w);Z=Math.max(Z,w)
+ }
+ return boxes[c]=[(x+X)/2,(y+Y)/2,(z+Z)/2,(X-x)/2,(Y-y)/2,(Z-z)/2]
+}
+function handVisible43(b,m,i,scale,planes){
+ // Support of the box along each plane normal after the prop's own 3x4 transform.
+ const x=b[0]*scale,y=b[1]*scale,z=b[2]*scale
+ const X=m[i]*x+m[i+1]*y+m[i+2]*z+m[i+3],Y=m[i+4]*x+m[i+5]*y+m[i+6]*z+m[i+7],Z=m[i+8]*x+m[i+9]*y+m[i+10]*z+m[i+11]
+ for(let k=0;k<6;k++){
+  const p=planes[k],n=p.normal,d=n.x*X+n.y*Y+n.z*Z+p.constant
+  if(d>=-.01)continue
+  const a=Math.abs(n.x*m[i]+n.y*m[i+4]+n.z*m[i+8])
+  const f=Math.abs(n.x*m[i+1]+n.y*m[i+5]+n.z*m[i+9])
+  const h=Math.abs(n.x*m[i+2]+n.y*m[i+6]+n.z*m[i+10])
+  if(d+.01+scale*(b[3]*a+b[4]*f+b[5]*h)<0)return false
+ }
+ return true
+}
+function hands43(e,renderer,camera,stats){
+ const T=G.THREE
+ if(!T||!camera?.projectionMatrix||camera.isArrayCamera||renderer.xr?.isPresenting)return
+ const group=e.scene?.children?.find(g=>g.name==='AN’S • 손에 든 것')
+ if(!group?.visible)return
+ const undo=[]
+ let planes,total=0,drawn=0
+ for(const mesh of group.children){
+  const g=mesh.geometry,a=g?.attributes?.aI,u=mesh.material?.uniforms
+  if(!mesh.visible||!a?.isInstancedBufferAttribute||a.itemSize!==2||g.attributes.position?.count!==96)continue
+  const stock=u?.stock?.value?.image,slots=u?.slot?.value?.image?.data,scale=u?.range?.value/32767
+  if(stock?.width!==1920||!(stock.data instanceof Uint32Array)||!slots||!(scale>0))continue
+  planes??=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)).planes
+  // Never overwrite the engine's aI: commit() compares its previous list against it.
+  let view=handPass43.get(g)
+  if(!view){
+   view=new T.InstancedBufferGeometry()
+   view.setAttribute('position',g.attributes.position)
+   view.setAttribute('aI',new T.InstancedBufferAttribute(new Float32Array(a.array.length),2).setUsage(T.DynamicDrawUsage))
+   handPass43.set(g,view)
+   g.addEventListener('dispose',function release43(){
+    g.removeEventListener('dispose',release43);handPass43.delete(g);view.dispose()
+   })
+  }
+  const src=a.array,dst=view.attributes.aI,out=dst.array,n=g.instanceCount
+  let j=0,low=Infinity,end=0
+  for(let k=0;k<2*n;k+=2){
+   const c=src[k],r=src[k+1],i=r*16
+   if(c>=0&&(c+1)*384<=stock.data.length&&i>=0&&i+16<=slots.length&&
+      !handVisible43(handBox43(stock.data,c),slots,i,scale,planes))continue
+   if(out[j]!==c||out[j+1]!==r){out[j]=c;out[j+1]=r;low=Math.min(low,j);end=j+2}
+   j+=2
+  }
+  if(end){dst.updateRange.offset=low;dst.updateRange.count=end-low;dst.needsUpdate=true}
+  view.instanceCount=j/2
+  total+=n;drawn+=view.instanceCount
+  undo.push([mesh,g])
+  mesh.geometry=view;mesh.visible=j!==0
+ }
+ if(stats){stats.handChunks=total;stats.handCulled=total-drawn}
+ if(undo.length)return ()=>{for(const [mesh,g] of undo){mesh.geometry=g;mesh.visible=true}}
+}
+// Consecutive actor ranges are coalesced in their original order, even if
+// successive people share the same profile. Reordering never touches the EBO.
 const attributes=['aP','aD','aN','aC','aW','aM','aJ','aT','aS']
 function vat(o){
  const {T,batch,meshData,customBlock,vs,fs,slot,uniforms34:U}=o
- const cache=new Map(),pending=[],seen=[],sizes=[]
- let g,draw,cap=0,limit=0,used=0,links=0,base=0,last=0,tick=0
- const size=(n,q)=>Math.ceil(n/q)*q
- const table=new Float32Array(4*batch.cap)
- const lookup=new T.DataTexture(table,batch.cap,1,T.RGBAFormat,T.FloatType)
+ const pages=new Set(),cache=new Map(),free=[],draws=[],seen=[],pending=[]
+ const max=Math.min(2048,Math.max(2*batch.cap,batch.cap+32))
+ for(let i=max-1;i>=0;i--)free.push(i)
+ const table=new Float32Array(4*max)
+ const lookup=new T.DataTexture(table,max,1,T.RGBAFormat,T.FloatType)
  lookup.needsUpdate=true
  const mat=new T.ShaderMaterial({vertexShader:vs.replace(/RR=texelFetch\(rowT,.*?\.x;/,'RR=texelFetch(wardRow,ivec2(int(iR+.5),0),0).x;')
   .replace('attribute float iR;','uniform highp sampler2D wardRow;\nattribute float iR;'),
@@ -38,70 +155,138 @@ function vat(o){
   if(!p.맞춤)for(const name of W.slots)if(p[name]?.parts?.length)parts.push(...p[name].parts)
   if(!parts.length)return {p,n:0,count:0}
   const t=customBlock(T,parts,slot),n=t.attributes.aP.count
-  const src=t.index.array,ix=n<65536?new Uint16Array(src):src
-  return {p,n,count:ix.length,ix,tmp:t,work:null,parts45:t.userData.parts45,level45:0}
+  const parts45=t.userData.parts45
+  const keys45=parts45?parts.map(b=>W.baked42?.rows[b.key42]?.[0]??-1):null
+  return {p,n,tmp:t,parts45,keys45,ranges45:[],level45:0}
  }
- function plan(actors){
-  ++tick;pending.length=0;seen.length=0
-  let nv=0,ni=0,active=0
-  for(let i=0;i<actors.length;i++){
-    let p=actors[i],a=cache.get(p)
-    if(!a){
-      a=shape(p);cache.set(p,a)
-      if(a.n){pending.push(a);nv+=a.n;ni+=a.count}
-    }
-    a.used=tick
-    if(!a.n)continue
-    seen.push(a);a.row=i;active+=a.count
+ let tick=0,vertices=0,undo,gl,ext,canvas,invalid=false
+ const empty=new T.BufferGeometry()
+ function reset(){
+  invalid=true;gl=ext=null
+ }
+ function watch(renderer){
+  const c=renderer?.domElement
+  if(!c?.addEventListener||c===canvas)return
+  if(canvas){canvas.removeEventListener('webglcontextrestored',reset);reset()}
+  canvas=c;c.addEventListener('webglcontextrestored',reset)
+ }
+ // r147 caches type, byte stride and count at first upload. Retain a typed
+ // empty view only. No closure holds the old backing store. Rebuild from the
+ // wardrobe recipe on context restoration, never on a pose or camera change.
+ function uploaded(){
+  this.array=new this.array.constructor(0)
+ }
+ function check(renderer){
+  watch(renderer)
+  if(!invalid)return false
+  invalid=false;hide()
+  // Return a restored context to the original identity slot order.
+  for(const page of pages)drop(page)
+  free.length=0;for(let i=max-1;i>=0;i--)free.push(i)
+  seen.length=pending.length=0
+  return true
+ }
+ function drop(page){
+  for(const a of page.list){
+   const list=cache.get(a.p)
+   list[a.copy]=null
+   if(!list.some(Boolean))cache.delete(a.p)
+   free.push(a.id)
   }
-  if(!active){if(draw)draw.visible=false;return}
-  if(!g||used+nv>cap||links+ni>limit||last+pending.length>batch.cap){
-    // Remove absent garments only on a capacity miss. A camera move cannot rebuild a body.
-    nv=ni=0
-    for(const [p,a] of cache){
-      if(a.used!==tick){cache.delete(p);continue}
-      nv+=a.n;ni+=a.count
-    }
-    const ncap=Math.max(cap,size(nv,8192)),nl=Math.max(limit,size(ni,49152))
-    const growing=ncap>cap||nl>limit
-    const fresh=growing?meshData(T,ncap,nl):g
-    if(growing){
-      fresh.setAttribute('iR',new T.BufferAttribute(new Uint16Array(ncap),1))
-      fresh.setAttribute('position',fresh.attributes.aP)
-      fresh.index.setUsage(T.DynamicDrawUsage)
-      if(!draw){
-       draw=new T.Mesh(fresh,mat);draw.renderOrder=1;draw.name='AN’S · 군중34 옷';draw.frustumCulled=false;batch.mesh.add(draw)
-      }else{draw.geometry=fresh;g.dispose()}
-    }
-    pending.length=0
-    for(let a of cache.values())if(a.n)pending.push(a)
-    used=links=last=0
-    cap=ncap;limit=nl
-    write(fresh,pending,g);g=fresh
-  }else if(pending.length)write(g,pending,g)
-  draw.visible=true
-  let changed=false
-  for(let a of seen)if(table[4*a.i]!==a.row){table[4*a.i]=a.row;changed=true}
-  if(changed)lookup.needsUpdate=true
+  for(const d of draws)if(d.page?.owner===page){d.page=null;d.mesh.geometry=empty}
+  vertices-=page.n
+  for(const v of page.views)v.g.dispose()
+  if(!page.views.length)page.g.dispose()
+  pages.delete(page)
  }
- function write(dst,list,old){
-  let low=used
-  // Map iteration follows insertion order, so in-place compaction always moves data to the left.
-  for(const a of list){
-   const src=a.tmp||old,from=a.tmp?0:a.v
-   for(const id of attributes){
-     const target=dst.attributes[id],fromArray=src.attributes[id].array,k=target.itemSize
-     target.array.set(fromArray.subarray(from*k,(from+a.n)*k),used*k)
+ function pack(n,stats){
+  const g=meshData(T,n,0)
+  g.setAttribute('iR',new T.BufferAttribute(new Uint16Array(n),1))
+  g.setAttribute('position',g.attributes.aP)
+  g.boundingSphere=new T.Sphere(new T.Vector3(),Infinity)
+  for(const id of [...attributes,'iR'])g.attributes[id].onUpload(uploaded)
+  const page={g,n,views:[],wait:[],list:pending.slice(),last:tick}
+  pages.add(page);vertices+=n
+  let v=0
+  for(const a of pending){
+   const t=a.tmp
+   a.v=v;a.page=page;a.id=free.pop()
+   for(const name of attributes){
+    const att=g.attributes[name]
+    att.array.set(t.attributes[name].array,v*att.itemSize)
    }
-   a.v=used;a.i=last++;a.tmp=null
-   dst.attributes.iR.array.fill(a.i,used,used+a.n)
-   used+=a.n;links+=a.count
+   g.attributes.iR.array.fill(a.id,v,v+a.n)
+   v+=a.n
   }
-  for(const id of [...attributes,'iR']){
-    const x=dst.attributes[id];x.updateRange.offset=low*x.itemSize
-    x.updateRange.count=(used-low)*x.itemSize;x.needsUpdate=true
+  for(const id of [...attributes,'iR'])stats.newBytes+=g.attributes[id].array.byteLength
+ }
+ function restore(){if(undo){undo();undo=null}}
+ function run(i,page){
+  let d=draws[i]
+  if(!d){
+   const mesh=new T.Mesh(page.g,mat)
+   mesh.frustumCulled=false;mesh.renderOrder=1;mesh.name='AN’S · 군중34 옷'
+   d={mesh,lens:new Int32Array(batch.cap),offs:new Int32Array(batch.cap)}
+   draws.push(d);batch.mesh.add(mesh)
+   mesh.onBeforeRender=r=>{
+    watch(r)
+    restore()
+    const g=mesh.geometry,bytes=g.index.array.BYTES_PER_ELEMENT
+    if(d.runs===1){g.setDrawRange(d.offs[0]/bytes,d.total);return}
+    g.setDrawRange(0,d.total)
+    if(gl!==r.getContext()){
+     gl=r.getContext()
+     ext=gl.getExtension('WEBGL_multi_draw')
+    }
+    // r147 has no multiple-range geometry. Intercept this one submission.
+    const original=gl.drawElements,own=Object.hasOwnProperty.call(gl,'drawElements')
+    undo=()=>{if(own)gl.drawElements=original;else delete gl.drawElements}
+    gl.drawElements=function(mode,n,type,offset){
+     restore()
+     if(ext)ext.multiDrawElementsWEBGL(mode,d.lens,0,type,d.offs,0,d.runs)
+     else{
+      for(let j=0;j<d.runs;j++)original.call(gl,mode,d.lens[j],type,d.offs[j])
+      r.info.render.calls+=d.runs-1
+     }
+    }
+   }
+   mesh.onAfterRender=restore
   }
-  sizes.length=0
+  d.mesh.geometry=page.g;d.mesh.visible=true
+  d.page=page;d.total=d.runs=0
+  return d
+ }
+ function hide(){restore();for(const d of draws)d.mesh.visible=false}
+ function update(people,s){
+  tick++;hide()
+  let nv=0
+  pending.length=seen.length=0
+  for(let row=0;row<people.length;row++){
+   const p=people[row]
+   let list=cache.get(p)
+   if(!list)cache.set(p,list=[])
+   if(list.tick!==tick){list.tick=tick;list.next=0}
+   const copy=list.next++
+   let a=list[copy]
+   if(!a){
+    a=shape(p)
+    if(!a.n){if(!list.length)cache.delete(p);continue}
+    list[copy]=a;a.copy=copy;pending.push(a);nv+=a.n
+   }
+   if(a.page)a.page.last=tick
+   a.row=row;seen.push(a)
+  }
+  // Evict unreferenced pages first, then recycle a fragmented full cache.
+  for(const page of pages)if(page.last!==tick&&(free.length<pending.length||tick-page.last>90))drop(page)
+  if(pending.length>free.length){
+   // When the slot budget is exhausted, rebuild from profiles, not GPU data.
+   for(const page of pages)drop(page)
+   cache.clear()
+   for(const a of pending)a.tmp=null
+   return update(people,s)
+  }
+  if(nv)pack(nv,s)
+  return select45(s,true)
  }
  // One wardrobe vertex allocation. Only local triangle lists change. The
  // viewport is already in physical pixels in r147, including DPR and RT scale.
@@ -122,363 +307,296 @@ function vat(o){
   if(!a.parts45||!Number.isFinite(px))return 0
   const input=U.per.value,matrix=U.bones.value
   const per=input.full31||input.image.data,m=matrix.full31||matrix.image.data
-  const k=24*a.row,t=k*12,b=per[k+1]*o.dyes.a[60*a.row+27]
+  // Per rows are compacted. Bone offsets still refer to the original actor.
+  const k=24*a.row,bone=o.sourceRows[a.row],t=288*bone,b=per[k+1]*o.dyes.a[60*a.row+27]
   const scale=Math.hypot(m[t+2],m[t+6],m[t+10])
-  if(!(scale>0&&b>0&&per[k]===a.row))return 0
+  if(!(scale>0&&b>0&&per[k]===bone))return 0
   const size=px*Math.max(1,scale)*Math.max(1,b,1/b,per[k+4],per[k+5])
   // Crossing towards fewer triangles requires another 15% of headroom.
   // Zooming in always restores detail before the half-pixel boundary.
   for(let n=3;n>0;n--)if(size*tolerance45[n]<(n<=a.level45 ? .5 : .425))return n
   return 0
  }
- function emit45(a,l,out,k){
-  const p=a.parts45,src=a.ix
-  for(let j=0;j<p.length;j+=6){
-   const id=p[j+2+l]
-   if(id<0){
-    for(let i=p[j+1];i<p[j+2];i++)out[k++]=a.v+src[i]
-   }else{
-    const cut=W.index45(id),base=a.v+p[j]
-    for(let i=0;i<cut.length;i++)out[k++]=base+cut[i]
+ // The three fast42_cloth cuts share the original immutable vertex attributes.
+ // Allocate a compact index buffer only for previously unseen selections.
+ // Parts with identical index keys across grades reuse exactly the same range.
+ function queue45(a,l){
+  const parts=a.parts45,range=a.ranges45,ids=a.keys45
+  if(range[l])return
+  if(parts){
+   for(let v=0;v<4;v++)if(range[v]){
+    let same=true
+    for(let j=0;j<parts.length;j+=6){
+     const old=v?parts[j+2+v]:-1,now=l?parts[j+2+l]:-1
+     if((old<0?ids[j/6]:old)!==(now<0?ids[j/6]:now)){same=false;break}
+    }
+    if(same){range[l]=range[v];return}
    }
   }
-  return k
- }
- function update(actors,project,count){
-  plan(actors)
-  if(!seen.length)return 0
-  const out=g.index.array
-  const px45=density45(),hist=count.levels45=[0,0,0,0]
-  let k=0,change=seen.length!==sizes.length||!!base,clipped45=false
-  for(let j=0;j<seen.length;j++){
-   const a=seen[j],ix=a.ix
-   const level=detail45(a,px45)
-   hist[level]++
-   if(sizes[j]!==a.i||level!==a.level45)change=true
-   sizes[j]=a.i;a.level45=level
-   if(level){
-     // Reuse the selected range until the actor, its size or the list changes.
-     if(change){const start=k;k=emit45(a,level,out,k);a.count45=k-start}
-     else k+=a.count45
-   }else if(project){
-     change=clipped45=true
-     if(!a.work)a.work=segments(g,ix,0,a.count,a.v,true)
-     k=project.clip(a.work,a.row,ix,a.v,out,k)
-   }else if(change){
-     const v=a.v
-     for(let i=0;i<ix.length;i++)out[k++]=ix[i]+v
-   }else k+=ix.length
+  let count=0,src=a.tmp?.index.array
+  const blocks=[]
+  if(!parts){
+   blocks.push([src,0]);count=src.length
+  }else for(let j=0;j<parts.length;j+=6){
+   const cut=l?parts[j+2+l]:-1
+   if(cut>=0){
+    const ix=W.index45(cut)
+    blocks.push([ix,parts[j]]);count+=ix.length
+   }else if(!src&&ids[j/6]>=0&&W.baked42){
+    const ix=W.index45(ids[j/6])
+    blocks.push([ix,parts[j]]);count+=ix.length
+   }else{
+    // Unbaked pieces have no catalogue ID. Rebuild only on their first
+    // switch, then keep the resulting GPU range without holding CPU indices.
+    if(!src)src=shape(a.p).tmp.index.array
+    const ix=src.subarray(parts[j+1],parts[j+2])
+    blocks.push([ix,0]);count+=ix.length
+   }
   }
-  base=clipped45;sizes.length=seen.length
-  if(change&&k){g.index.updateRange.offset=0;g.index.updateRange.count=k;g.index.needsUpdate=true}
-  g.setDrawRange(0,k);draw.visible=!!k
-  count.costume=k/3
-  count.retained=cache.size;count.vertices=used
+  a.tmp=null
+  a.page.wait.push({a,l,blocks,count})
+ }
+ function commit45(page,s){
+  const {g,wait,views}=page
+  const length=wait.reduce((n,q)=>n+q.count,0)
+  const ix=page.n<65536?new Uint16Array(length):new Uint32Array(length)
+  const geo=views.length?new T.BufferGeometry():g
+  if(geo!==g){
+   for(const name in g.attributes)geo.setAttribute(name,g.attributes[name])
+   geo.boundingSphere=g.boundingSphere
+  }
+  geo.setIndex(new T.BufferAttribute(ix,1).onUpload(uploaded))
+  const view={g:geo,owner:page}
+  views.push(view)
+  let k=0
+  for(const {a,l,blocks,count} of wait){
+   a.ranges45[l]={view,first:k,count}
+   for(const [src,base] of blocks){
+    for(let i=0;i<src.length;i++)ix[k++]=a.v+base+src[i]
+   }
+  }
+  wait.length=0;s.newBytes+=ix.byteLength
+ }
+ function select45(s,force=false){
+  const px=density45(),hist=s.levels45=[0,0,0,0]
+  for(const a of seen){
+   const l=detail45(a,px)
+   hist[l]++
+   if(l!==a.level45||!a.ranges45[l]){
+    a.level45=l;force=true
+    queue45(a,l)
+   }
+  }
+  if(!force)return s.costume
+  hide()
+  for(const page of pages)if(page.wait.length)commit45(page,s)
+  let k=0,changed=false,d,groups=0,ranges=0
+  for(const a of seen){
+   const {view,first,count}=a.ranges45[a.level45]
+   if(!count)continue
+   if(table[a.id*4]!==a.row){table[a.id*4]=a.row;changed=true}
+   if(!d||d.page!==view)d=run(groups++,view)
+   const j=d.runs-1,b=view.g.index.array.BYTES_PER_ELEMENT
+   if(j>=0&&d.offs[j]+d.lens[j]*b===first*b)d.lens[j]+=count
+   else{d.offs[d.runs]=first*b;d.lens[d.runs++]=count;ranges++}
+   k+=count;d.total+=count
+  }
+  if(changed)lookup.needsUpdate=true
+  for(let i=0;i<groups;i++)draws[i].mesh.geometry.setDrawRange(0,draws[i].total)
+  s.costume=k/3;s.retained=cache.size;s.vertices=vertices;s.pages=pages.size
+  s.ranges=ranges;s.draws=groups
   return k/3
  }
- function hide(){if(draw)draw.visible=false}
  function release(){
-  if(draw)draw.removeFromParent();g?.dispose();lookup.dispose();mat.dispose();cache.clear()
+  hide()
+  for(const d of draws)d.mesh.removeFromParent()
+  for(const page of pages)drop(page)
+  canvas?.removeEventListener('webglcontextrestored',reset)
+  seen.length=pending.length=draws.length=0;empty.dispose();lookup.dispose();mat.dispose();cache.clear()
  }
- return {update,hide,release}
+ return {update,hide,release,restore,check,select45}
 }
-// A run is always part of the source index order. Never move vertices, change normals
-// or retriangulate a surface. Reject a whole run only if a conservative envelope is empty.
-const STRIDE=12, RUN=48
-function segments(g,ix,first,n,offset,extra){
- const A=g.attributes,V=A.aP.array,D=A.aD.array,J=A.aJ.array,Q=A.aW.array,N=A.aN.array,C=A.aC.array,S=A.aS.array
- const result=new Float32Array(Math.ceil(n/(3*RUN))*STRIDE)
- let at=0
- for(let start=first;start<first+n;start+=3*RUN){
-   const end=Math.min(start+3*RUN,first+n)
-   let x0=1e4,y0=1e4,z0=1e4,x1=-1e4,y1=-1e4,z1=-1e4,mask=0,rot=0,margin=0,flags=0
-   for(let i=start;i<end;i++){
-    let q=ix[i]+offset,v=q*3,k=q*4,t=N[k+3],j=J[k],a=Q[k],b=Q[k+1],c=Q[k+2],d=Q[k+3]
-    if(t>6||j>23||a+b+c+d!==255||((t===2||t===3)&&(c||d))){mask=0;break}
-    if(a)mask|=1<<j
-    if(t===2||t===3){if(b)mask|=1<<(t+22)}
-    else {if(b)mask|=1<<J[k+1];if(c)mask|=1<<J[k+2];if(d)mask|=1<<J[k+3]}
-    if(t>=4){
-     const side=t===5?2:1
-     rot|=side
-     if(t===6)flags|=1
-     if(V[v+1]>12780)flags|=2
-    }else rot|=4
-    if((t===2||t===3)&&a&&V[v+1]<16360){mask=0;break}
-    const x=V[v]/16000,y=V[v+1]/16000,z=V[v+2]/16000
-    const moving=t===1||t>=4
-    const dx=moving?D[v]/16000:0,dy=moving?D[v+1]/16000:0,dz=moving?D[v+2]/16000:0
-    let pad=0
-    if(!extra){
-      const zone=Math.floor((C[k+3]%128)/10)
-      if(zone===2)pad=.003
-      if(zone===3||zone===4||zone===7){
-        if(t===2||t===3)pad=.23*Math.max(Math.abs(x-(t===2?-.169:.169)),Math.abs(z+.004))
-        else if(y>.375&&y<1.445)pad=.045*Math.max(Math.abs(x),Math.abs(z))
-        if(t===1)pad=.045*Math.max(Math.abs(x),Math.abs(z),Math.abs(x+dx),Math.abs(z+dz))
-      }
-    }
-    margin=Math.max(margin,N[k+2]/60000)
-    x0=Math.min(x0,x,x+dx);x1=Math.max(x1,x,x+dx)
-    y0=Math.min(y0,y,y+dy);y1=Math.max(y1,y,y+dy)
-    z0=Math.min(z0,z,z+dz);z1=Math.max(z1,z,z+dz)
-    if(pad) {
-      x0=Math.min(x0,Math.min(x,x+dx)-pad);x1=Math.max(x1,Math.max(x,x+dx)+pad)
-      z0=Math.min(z0,Math.min(z,z+dz)-pad);z1=Math.max(z1,Math.max(z,z+dz)+pad)
-      if(pad===.003)y0=Math.min(y0,Math.min(y,y+dy)-.001)
-    }
-   }
-   if(rot>2&&rot!==4)mask=0
-   result[at]=start;result[at+1]=end;result[at+2]=mask&0xffffff;result[at+3]=((mask>>>24)<<2)|(rot&3)
-   result[at+4]=(x0+x1)/2;result[at+5]=(y0+y1)/2;result[at+6]=(z0+z1)/2
-   result[at+7]=(x1-x0)/2+.000012;result[at+8]=(y1-y0)/2+.000012;result[at+9]=(z1-z0)/2+.000012
-   result[at+10]=margin;result[at+11]=flags
-   at+=STRIDE
+// The base prop pass and the floor shadow share rid, not the wardrobe row
+// texture. Keep a separate selection for FLOOR, so DAY in the same renderer
+// frame can still use the original identity attributes.
+function attachments43(T,batch){
+ const bag=batch.props,shadow=batch.mesh.children.find(x=>x.name==='발밑 그림자')
+ if(!bag?.geometry?.attributes.rid||!shadow)return null
+ const items=[bag,shadow],original=items.map(m=>m.geometry),before=bag.onBeforeRender
+ const row=new T.InstancedBufferAttribute(new Float32Array(batch.cap),1)
+ const views=original.map(g=>{
+  const v=new T.BufferGeometry()
+  for(const [key,a] of Object.entries(g.attributes))v.setAttribute(key,key==='rid'?row:a)
+  v.setIndex(g.index)
+  for(const q of g.groups)v.addGroup(q.start,q.count,q.materialIndex)
+  return v
+ })
+ let count=0
+ function limit(...args){
+  before.apply(this,args)
+  this.count=Math.min(count,this.count)
  }
- return result
+ function update(list,n,total){
+  const use=n<total&&bag.material[1]?.uniforms.block.value===total
+  bag.onBeforeRender=use?limit:before
+  for(let i=0;i<2;i++)items[i].geometry=use?views[i]:original[i]
+  if(!use)return
+  count=n
+  for(const item of items){item.count=n;if(!n)item.visible=false}
+  let low=n,high=-1
+  for(let j=0;j<n;j++)if(row.array[j]!==list[j]){
+   low=Math.min(low,j);high=j;row.array[j]=list[j]
+  }
+  if(high>=0){
+   row.updateRange.offset=low;row.updateRange.count=high-low+1;row.needsUpdate=true
+  }
+ }
+ function release(){update(null,0,0);for(const v of views)v.dispose()}
+ return {update,release}
 }
-// Project interval boxes for the current bones, not bind-pose spheres.
-// The guard accounts for subpixel quantization, normal offsets and matrix roundoff.
-// Near the sample boundary the original indices always win.
-function projector34(o,gl){
- const {T,batch,uniforms34:U,dyes}=o,cap=batch.cap
- let per,mat
- const rest=U.rest.value
- const m=new T.Matrix4(),vp=new T.Vector4(),sp=(gl.sub41??=gl.getParameter(gl.SUBPIXEL_BITS))
- const aa=gl.getContextAttributes()?.antialias!==false
- const buf=new Float64Array(cap*24*8),ready=new Uint8Array(cap),styles=new Float64Array(cap*8)
- let W,H,X,Y,Z,O,Ux,Uy,Uz,Oy,unit,guard,ms42
- const dyn={clip,skip:0,blocks:0}
- function frame(r,c){
-  // rows31 replaces image.data with a growing subarray at 16, 32, 64, ... actors.
-  per=U.per.value.full31||U.per.value.image.data;mat=U.bones.value.full31||U.bones.value.image.data
-  if(!c.isOrthographicCamera||r.xr?.isPresenting||!sp||r.getContext()!==gl||!r.getCurrentViewport)return null
-  const target=r.getRenderTarget()
-  ms42=(!target&&aa)||target?.samples>0||target?.isWebGLMultisampleRenderTarget
-  if(ms42&&!G.ANS_WARDROBE?.fast42)return null
-  r.getCurrentViewport(vp)
-  W=vp.z;H=vp.w
-  if(W<=0||H<=0||!Number.isInteger(W)||!Number.isInteger(H)||vp.x%1||vp.y%1)return null
-  m.multiplyMatrices(c.projectionMatrix,c.matrixWorldInverse)
-  const q=m.elements
-  if(q[3]||q[7]||q[11]||Math.fround(q[15])!==1)return null
-  X=q[0]*W*.5;Y=q[4]*W*.5;Z=q[8]*W*.5;O=(1+q[12])*W*.5-.5
-  Ux=q[1]*H*.5;Uy=q[5]*H*.5;Uz=q[9]*H*.5;Oy=(1+q[13])*H*.5-.5
-  unit=Math.max(Math.hypot(X,Y,Z),Math.hypot(Ux,Uy,Uz))
-  // The coordinate limit is wider than a26. Outside the tested bounds, issue all indices.
-  const world=Math.max(Math.abs(c.position.x),Math.abs(c.position.y),Math.abs(c.position.z),512)
-  if(world>2048||!Number.isFinite(unit)||unit<.00001)return null
-  guard=Math.pow(2,-Math.min(12,sp))+.0006+unit*(.00075+world*0.0000018)
-  ready.fill(0);dyn.ms42=ms42;dyn.skip=0;dyn.blocks=0
-  return dyn
+// rows31 can request an upload on every tick. Compare the actual last GPU
+// payload, not a tick number or hash. Only wrap these batch-owned data maps.
+// Keep the renderer's normal texture versioning, including growth and restore.
+function stable43(T,t,propsOnly=false){
+ if(!t?.isDataTexture||Object.hasOwnProperty.call(t,'needsUpdate'))return
+ const set=Object.getOwnPropertyDescriptor(T.Texture.prototype,'needsUpdate')?.set
+ if(!set)return
+ const after=t.onUpdate
+ let copy,source
+ function reset(){copy=source=null}
+ function remember(...args){
+  const a=t.image?.data
+  if(on()&&a instanceof Float32Array){
+   if(!copy||copy.length!==a.length)copy=new Uint32Array(a.length)
+   if(source?.buffer!==a.buffer||source.byteOffset!==a.byteOffset||source.length!==a.length)
+    source=new Uint32Array(a.buffer,a.byteOffset,a.length)
+   copy.set(source)
+  }else reset()
+  after?.apply(this,args)
  }
- function prepare(row){
-  let k=row*24,rid=row*8
-  const wid=per[k+1]*dyes.a[row*60+27],eye=per[k+4],height=per[k+5]
-  if(!(wid>.38&&wid<2.5&&per[k]===row&&per[k+2]>=0&&per[k+2]<=1&&per[k+6]>=0&&per[k+6]<=1&&per[k+7]>=0&&per[k+7]<=1&&eye>0&&height>0)){
-    ready[row]=2;return
-  }
-  ready[row]=1
-  styles[rid]=wid;styles[rid+1]=1/wid
-  for(let i=0;i<2;i++){
-   const turn=per[k+(i?15:3)]
-   styles[rid+2+i*2]=Math.cos(turn);styles[rid+3+i*2]=Math.sin(turn)
-  }
-  styles[rid+6]=per[k+23]
-  for(let j=0;j<24;j++){
-   let a=wid,b=1,h=rest[4*j+3]
-   if(j===2){a=eye;h*=height}
-   else if(j===3||j===4||j===6||j===7){a=1;b=1/wid}
-   else if(j===9||j===10||j===12||j===13){const d=1+.6*(wid-1);a/=d;b=1/d}
-   const p=4*j,x=rest[p],y=rest[p+1],z=rest[p+2]
-   const t=(k+j)*12,e=(k+j)*8
-   const a0=mat[t],a1=mat[t+1],a2=mat[t+2],a3=mat[t+3]
-   const b0=mat[t+4],b1=mat[t+5],b2=mat[t+6],b3=mat[t+7]
-   const c0=mat[t+8],c1=mat[t+9],c2=mat[t+10],c3=mat[t+11]
-   buf[e]=(a0*X+b0*Y+c0*Z)*a
-   buf[e+1]=(a1*X+b1*Y+c1*Z)*h
-   buf[e+2]=(a2*X+b2*Y+c2*Z)*b
-   buf[e+3]=a3*X+b3*Y+c3*Z+O-buf[e]*x-buf[e+1]*y-buf[e+2]*z
-   buf[e+4]=(a0*Ux+b0*Uy+c0*Uz)*a
-   buf[e+5]=(a1*Ux+b1*Uy+c1*Uz)*h
-   buf[e+6]=(a2*Ux+b2*Uy+c2*Uz)*b
-   buf[e+7]=a3*Ux+b3*Uy+c3*Uz+Oy-buf[e+4]*x-buf[e+5]*y-buf[e+6]*z
-  }
- }
- function miss(b,i,row){
-  const j=row*8,flags=b[i+11]|0,arm=(b[i+3]|0)>>>2,hand=b[i+3]&3
-  let M=b[i+2]|0
-  if(U.people38&&(M&4))return false // joint 2 · 얼굴 변형 전 경계로 머리 조각을 빼지 않는다.
-  if(!(M|arm)||flags&1&&styles[j+6]!==0)return false
-  let x=b[i+4],y=b[i+5],z=b[i+6],dx=b[i+7],dy=b[i+8],dz=b[i+9]
-  if(hand){
-   const left=hand===2,Xa=left?.169:-.169,s=styles[j+(left?5:3)],c=styles[j+(left?4:2)]
-   const u=(x-Xa)*styles[j],v=z+.004
-   if(flags&2){
-    const rad=Math.hypot(Math.abs(u)+dx*styles[j],Math.abs(v)+dz)
-    dx=rad*styles[j+1];dz=rad;x=Xa;z=-.004
-   }else{
-    let ex=dx*Math.abs(c)+dz*Math.abs(s)*styles[j+1]
-    dz=dx*Math.abs(s)*styles[j]+dz*Math.abs(c)
-    dx=ex;x=Xa+(c*u+s*v)*styles[j+1];z=c*v-s*u-.004
+ function request(value){
+  if(value===true&&copy&&on()){
+   const a=t.image?.data
+   if(a?.buffer===source.buffer&&a.byteOffset===source.byteOffset&&a.length===source.length){
+    let i=0
+    // people6 uses wear only for prop IDs 13–16, 22–23 here. Columns
+    // 15 (blink) and 19 (gaze) are read only in the face branch (id 1).
+    // No face, bone or per-person texture skips either column.
+    while(i<copy.length&&(source[i]===copy[i]||propsOnly&&(i%20===15||i%20===19)))i++
+    if(i===copy.length)return
    }
   }
-  let l=Infinity,h=-Infinity,t=Infinity,v=-Infinity
-  const offset=row*192
-  while(M){
-   const joint=31-Math.clz32(M&-M),r=offset+8*joint
-   M&=M-1
-   const u=buf[r]*x+buf[r+1]*y+buf[r+2]*z+buf[r+3]
-   const f=buf[r+4]*x+buf[r+5]*y+buf[r+6]*z+buf[r+7]
-   const a=Math.abs(buf[r])*dx+Math.abs(buf[r+1])*dy+Math.abs(buf[r+2])*dz
-   const d=Math.abs(buf[r+4])*dx+Math.abs(buf[r+5])*dy+Math.abs(buf[r+6])*dz
-   if(u-a<l)l=u-a;if(u+a>h)h=u+a
-   if(f-d<t)t=f-d;if(f+d>v)v=f+d
-  }
-  if(arm){
-    if(arm===3)return false
-    const j0=(row*24+(arm===1?9:12))*12,j1=j0+12
-    const h0=Math.hypot(mat[j0+1],mat[j0+5],mat[j0+9]),h1=Math.hypot(mat[j1+1],mat[j1+5],mat[j1+9])
-    if(h0<1e-6||h1<1e-6)return false
-    const ex=mat[j1+3],ey=mat[j1+7],ez=mat[j1+11],a=h0/.293
-    const u=X*ex+Y*ey+Z*ez+O,f=Ux*ex+Uy*ey+Uz*ez+Oy
-    const rad=Math.hypot((Math.abs(x-(arm===1?-.169:.169))+dx)*styles[j],Math.abs(z+.004)+dz)*a*unit
-    const low=Math.min(0,1.036-y-dy)*a/h0,hi=Math.max(0,1.036-y+dy)*a/h1
-    const add=(Math.abs(1.036-y)<.085+dy?.043*a*unit:0)+rad
-    const x0=low*(X*mat[j0+1]+Y*mat[j0+5]+Z*mat[j0+9])
-    const y0=low*(Ux*mat[j0+1]+Uy*mat[j0+5]+Uz*mat[j0+9])
-    const x1=hi*(X*mat[j1+1]+Y*mat[j1+5]+Z*mat[j1+9])
-    const y1=hi*(Ux*mat[j1+1]+Uy*mat[j1+5]+Uz*mat[j1+9])
-    l=Math.min(l,u+Math.min(0,x0,x1)-add);h=Math.max(h,u+Math.max(0,x0,x1)+add)
-    t=Math.min(t,f+Math.min(0,y0,y1)-add);v=Math.max(v,f+Math.max(0,y0,y1)+add)
-  }
-  const safety=guard+unit*b[i+10]
-  // Under MSAA any point in the pixel might belong to the primitive.
-  // Only reject clothing blocks entirely off the viewport.
-  if(ms42)return h+safety<-.5||l-safety>W-.5||v+safety<-.5||t-safety>H-.5
-  // Exclude only when no physical sample centre is in the dilated rectangle.
-  return h+safety<0||l-safety>W-1||v+safety<0||t-safety>H-1||
-    Math.ceil(l-safety)>h+safety||Math.ceil(t-safety)>v+safety
+  set.call(this,value)
  }
- function clip(b,row,src,base,out,k){
-   if(!ready[row])prepare(row)
-   dyn.blocks+=b.length/STRIDE
-   for(let i=0;i<b.length;i+=STRIDE){
-    if(ready[row]===1&&miss(b,i,row)){dyn.skip++;continue}
-    for(let p=b[i]|0,last=b[i+1]|0;p<last;p++)out[k++]=src[p]+base
-   }
-   return k
+ t.addEventListener('dispose',reset)
+ t.onUpdate=remember
+ Object.defineProperty(t,'needsUpdate',{configurable:true,set:request})
+ return ()=>{
+  if(Object.getOwnPropertyDescriptor(t,'needsUpdate')?.set===request)delete t.needsUpdate
+  if(t.onUpdate===remember)t.onUpdate=after
+  t.removeEventListener('dispose',reset);reset()
  }
- return {frame}
-}
-// Preserve the ordinal order of every source draw and every instance.
-// WebGL_multi_draw lets one compact index stream address the same shared vertex buffers.
-function body34(plain,o,gl,ext){
- const {T,batch,bin,num,rows,geo,uniforms34:U,vs,fs}=o,mesh=plain.mesh
- const saved=[mesh.geometry,mesh.material,mesh.onBeforeRender,mesh.onAfterRender]
- const src=geo.index.array,dst=new T.BufferGeometry(),maps=[]
- for(const [id,a] of Object.entries(geo.attributes))if(id!=='iR')dst.setAttribute(id,a)
- const L=bin.length,N=128*batch.cap
- const table=new Float32Array(N*4),tx=new T.DataTexture(table,128,batch.cap,T.RGBAFormat,T.FloatType)
- tx.needsUpdate=true
- const material=new T.RawShaderMaterial({glslVersion:T.GLSL3,uniforms:{...U,rowT:{value:tx}},
-   vertexShader:'#extension GL_ANGLE_multi_draw : require\n#define attribute in\n#define varying out\n#define PACK 1\n#define NEAR 1\nuniform highp mat4 projectionMatrix, viewMatrix;\n'+
-    vs.replace(/float RR=iR;/,'float RR=0.;').replace(/RR=texelFetch\(rowT,.*?\.x;/,'RR=texelFetch(rowT,ivec2(gl_DrawID%128,gl_DrawID/128),0).x;'),
-   fragmentShader:'precision highp float;\nprecision highp int;\n#define NEAR 1\n#define PACK 1\n#define varying in\n#define texture2D texture\nout highp vec4 shade34;\n#define gl_FragColor shade34\nuniform vec3 cameraPosition;\n'+fs,
-   side:T.FrontSide,toneMapped:false})
- const counts=new Int32Array(N),offsets=new Int32Array(N)
- let live=false,calls=0,prior,had,armed=false,sent=0,capacity=0
- function reset(){
-   if(!armed)return
-   if(had)gl.drawElements=prior;else delete gl.drawElements
-   armed=false
- }
- function issue(mode,n,type,off){
-   reset()
-   ext.multiDrawElementsWEBGL(mode,counts,0,type,offsets,0,calls)
-   sent=1
- }
- function before(renderer){
-   reset();o.sheet?.flush(renderer);sent=0;prior=gl.drawElements
-   had=Object.prototype.hasOwnProperty.call(gl,'drawElements')
-   gl.drawElements=issue;armed=true
- }
- function restore(){
-   if(!live)return
-   reset();live=false
-   ;[mesh.geometry,mesh.material,mesh.onBeforeRender,mesh.onAfterRender]=saved
- }
- function update(project,n){
-  let need=0,pieces=0
-  for(let i=0;i<L;i++)if(num[i]&&bin[i][1]){
-    need+=bin[i][1]*num[i];pieces+=num[i]
-    if(!maps[i])maps[i]=segments(geo,src,bin[i][0]/4,bin[i][1],0,i>=o.slot)
-  }
-  if(!need||pieces>N||need>24*1024*1024){restore();return null}
-  if(need>capacity){
-    if(capacity)dst.dispose()
-    capacity=Math.ceil(need/98304)*98304
-    dst.setIndex(new T.BufferAttribute(new Uint32Array(capacity),1).setUsage(T.DynamicDrawUsage))
-  }
-  const out=dst.index.array
-  calls=0;let k=0
-  for(let i=0;i<L;i++)if(num[i]&&bin[i][1]){
-   for(let j=0;j<num[i];j++){
-     const row=rows.a[(L*j+i)*4],prior=k
-     k=project.clip(maps[i],row,src,0,out,k)
-     if(k===prior)continue
-     counts[calls]=k-prior;offsets[calls]=prior*4;table[calls*4]=row
-     calls++
-   }
-  }
-  tx.needsUpdate=true
-  dst.setDrawRange(0,k)
-  if(k){dst.index.updateRange.offset=0;dst.index.updateRange.count=k;dst.index.needsUpdate=true}
-  mesh.geometry=dst;mesh.material=material;mesh.onBeforeRender=before;mesh.onAfterRender=reset
-  mesh.visible=!!k;live=true;sent=0
-  return k/3
- }
- return {get sent(){return sent},get live(){return live},update,restore,dispose(){restore();dst.dispose();material.dispose();tx.dispose()}}
 }
 function adapt(plain,o){
- const {T,batch,bin,num,rows,geo,uniforms34:U}=o
- const clothes=vat(o)
- let projector,body,project,ctx,ext,gl,wasFast=false
+ const {T,batch,uniforms34:U}=o,per=U.per
+ // Keep original bone offsets in per.x. The hand, shadow and prop owners
+ // still address the full skeleton; only the visible wardrobe rows compact.
+ const wear=batch.props?.material?.[0]?.uniforms?.wear?.value
+ const unwatch=[stable43(T,U.bones.value),stable43(T,per.value),
+   stable43(T,wear,batch.props?.name==='props'&&wear?.image?.width===5)]
+ const pose={value:per.value},vis=visibility43(o),dense=[],last=[]
+ const selected=o.sourceRows=new Uint16Array(batch.cap)
+ U.per=pose;plain.mesh.material.uniforms.per=pose
+ const held=attachments43(T,batch),clothes=vat(o),oldUpdate=plain.update,oldRelease=plain.dispose
+ let small,live=false,cached,previous
  const self=batch.perf34={
-   context:null,active:false,stats:null,
-   add(people){return clothes.update(people,project,self.stats)}
+  context:null,active:false,stats:null,
+  add(people){return clothes.update(people,self.stats)},
+  restore:clothes.restore
  }
- const oldUpdate=plain.update,oldRelease=plain.dispose
- function stop(){clothes.hide();body?.restore();self.active=false;wasFast=false}
- function update(actors){
-   ctx=self.context
-   if(!ctx||!on()){stop();self.stats=null;return oldUpdate(actors)}
-   const {renderer:r,camera:c}=ctx
-   if(gl!==r.getContext()){
-     gl=r.getContext();ext=gl.getExtension('WEBGL_multi_draw')
-     projector=projector34(o,gl)
+ // Keep the same atlas neighbourhood as the uncropped batch. r147 builds
+ // mip levels over the entire sheet, so an adjacent cell affects edge colours.
+ // Only the small catalogue table is selected here, never hidden body geometry.
+ const atlasPeople=[],atlasKeys=[],atlasBins=o.sheet?new Int32Array(o.num.length):null
+ function atlas43(list,force){
+  if(!o.sheet||!dense.length||dense.length===list.length)return
+  if(!force&&list.length===atlasKeys.length&&list.every((p,i)=>p===atlasKeys[i]))return
+  atlasPeople.length=atlasKeys.length=list.length;atlasBins.fill(0)
+  for(let i=0;i<list.length;i++){
+   const p=atlasKeys[i]=list[i],face=G.ANS_FACES38.look(p)
+   const q=atlasPeople[i]=batch.models?.[face.얼굴]?face:p
+   for(const id of plain.materialize(q).list)atlasBins[id]++
+  }
+  o.sheet.select(atlasPeople,atlasBins)
+ }
+ function compact(source,n){
+  if(!small){
+   small=new T.DataTexture(new Float32Array(24*batch.cap),6,batch.cap,T.RGBAFormat,T.FloatType)
+   small.needsUpdate=true
+  }
+  const out=small.image.data
+  let changed=false
+  for(let j=0;j<n;j++){
+   const offset=selected[j]*24
+   for(let i=0;i<24;i++){
+    const x=source[offset+i],k=j*24+i
+    if(out[k]!==x){out[k]=x;changed=true}
    }
-   const stage=G.ANS_CROWDPERF34
-   project=stage==='pool'?null:projector.frame(r,c)
-   const stats=self.stats={costume:0,active:actors.length}
-   self.active=true;o.hide()
-   const q=oldUpdate(actors)
-   stats.unfiltered=q.triangles-q.registeredTriangles
-   if(project&&!project.ms42&&ext&&stage!=='cloth'&&stats.unfiltered){
-      if(!body)body=body34(plain,o,gl,ext)
-      const t=body.update(project,actors.length)
-      if(t!=null){
-        q.triangles=t+q.registeredTriangles
-        q.calls=Number(t>0)+Number(q.registeredTriangles>0)
-      }
-   }else body?.restore()
-   stats.body=q.triangles-q.registeredTriangles
-   stats.blocks=project?.blocks||0;stats.skip=project?.skip||0
-   return q
+  }
+  if(changed)small.needsUpdate=true
+  pose.value=small
  }
- function dispose(){stop();body?.dispose();clothes.release();delete batch.perf34;oldRelease()}
+ function update(actors){
+  const ctx=self.context
+  pose.value=per.value
+  if(!on()||(!ctx&&!batch.stream37)){
+   held?.update(null,0,0);live=self.active=false;clothes.hide();self.stats=null;last.length=0
+   return oldUpdate(actors)
+  }
+  if(clothes.check(ctx?.renderer))live=false
+  self.active=true
+  o.hide()
+  vis.begin(ctx)
+  dense.length=0
+  const source=per.value.full31||per.value.image?.data
+  for(let i=0;i<actors.length;i++){
+   if(source?.[24*i]===i&&!vis.visible(i))continue
+   selected[dense.length]=i
+   dense.push(actors[i])
+  }
+  const n=dense.length
+  held?.update(selected,n,actors.length)
+  if(n&&n!==actors.length)compact(source,n)
+  const s=self.stats={active:actors.length,visible:n,culled:actors.length-n,newBytes:0}
+  // The original view already instances immutable body part ranges, with
+  // its own WEBGL_multi_draw and ordinary drawElementsInstanced fallback.
+  // Keep its atlas instead of expanding a fresh 32-bit index list per pose.
+  if(live&&n===last.length&&dense.every((p,i)=>p===last[i])){
+   atlas43(actors,false)
+   Object.assign(s,previous)
+   const triangles=clothes.select45(s)
+   previous.costume=s.costume;previous.draws=s.draws;previous.ranges=s.ranges
+   return {...cached,registeredTriangles:triangles,triangles:s.body+triangles,
+           calls:cached.calls+Math.max(0,s.draws-1)}
+  }
+  const q=oldUpdate(dense)
+  atlas43(actors,true)
+  cached={...q}
+  s.body=q.triangles-q.registeredTriangles
+  previous={body:s.body,costume:s.costume,retained:s.retained,vertices:s.vertices,
+            pages:s.pages,ranges:s.ranges,draws:s.draws}
+  last.length=n
+  for(let i=0;i<n;i++)last[i]=dense[i]
+  q.calls+=Math.max(0,s.draws-1);live=true
+  return q
+ }
+ function dispose(){
+  for(const detach of unwatch)detach?.()
+  held?.release();clothes.release();small?.dispose();delete batch.perf34
+  last.length=dense.length=0;oldRelease()
+ }
  return {update,dispose,mesh:plain.mesh,materialize:plain.materialize,parts:plain.parts,vertices:plain.vertices,
-   get multi(){return body?.live||plain.multi},get submitted(){return body?.live?body.sent:plain.submitted}}
+   get multi(){return plain.multi},get submitted(){return plain.submitted}}
 }
 const baseBind=W.bind
 W.bind=function(e,...opts){const res=baseBind.call(W,e,...opts);bind(e);return res}
