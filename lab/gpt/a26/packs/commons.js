@@ -17495,7 +17495,7 @@ function createCinema(level){
  const floor=parseInt(level),C=kit11(floor>=4?'roof':'1F'),W=S;C.floor12=floor
  let section=null,rig=new T.Group(),wasShadow=R.shadowMap.enabled
  let wall25=null,at25=0,replaced25=false
- let p=null,z=0,clock=0,base={},waiting=true,soft46=false,disposed=false,focusIndex=-1,lastView='',camera=cam
+ let p=null,z=0,clock=0,base={},waiting=true,soft46=false,seen46='',disposed=false,focusIndex=-1,lastView='',camera=cam
  let original=cin11.home(level)
  const first=level==='1F',quality={level,pass:false,errors:[]},fixed=new URLSearchParams(location.search),high=fixed.has('deck')?fixed.get('deck')!=='low':floor>1
  const envCache=environmentCache12(W,C,rig)
@@ -17767,6 +17767,7 @@ function createCinema(level){
    }
    if(result.referenceKey)camera=photoCamera12(result.referenceKey)
    camera.updateProjectionMatrix();camera.updateMatrixWorld(true)
+   {const at=camera.projectionMatrix.elements.join()+camera.matrixWorld.elements.join();if(at!==seen46){seen46=at;refresh=true}} // 층 안만 다시 고르는 장이라도 보는 자리가 바뀌었으면 바깥까지(옛 자리의 바깥이 남지 않게)
    C.cineLight199?.(day)
    C.entryNight?.(state.light);C.streetNight?.(day>0);C.serviceNight?.(day>0)
    // 매장등은 일몰 후에도 켜 둔다. 영화관 상영 장면의 낮은 조도는 유지한다.

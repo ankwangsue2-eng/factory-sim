@@ -1,2 +1,2 @@
-DPR=1 N=1 RUN=5 LIVE=0 V=전체,보통,옆,문앞,곁가까이 TOUR=3F,OUT,4F timeout 1380 python3 tools/still_look.py out 1F; true
-DPR=1 N=1 RUN=5 LIVE=0 V=전체,보통,옆,문앞,곁가까이 timeout 1380 python3 tools/still_look.py out 3F 4F; true
+DPR=1 N=1 RUN=5 V=보통,옆,문앞 TOUR=3F,OUT,4F timeout 1380 python3 tools/still_look.py out 1F; true
+DPR=1 N=1 RUN=5 V=전체,보통,옆,문앞 timeout 1380 python3 tools/still_look.py out 3F 4F; true

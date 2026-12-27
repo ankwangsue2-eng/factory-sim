@@ -13,10 +13,10 @@ with sync_playwright() as w:
       r=route.fetch();n=route.request.url.split('/')[-1].split('?')[0] or 'index.html';L=r.text().split('\n')
       L=[re.sub(r'(?<![\w.$])(?:let |var |const )?(dirty|waiting|changed)=true(?![\w=])',lambda m:m.group(0) if m.group(0).startswith(('let','var','const')) else f"{m.group(1)}=(globalThis.DW&&DW('{m.group(1)} {n}:{i+1}'),true)",l) if len(l)<20000 else l for i,l in enumerate(L)]
       route.fulfill(response=r,body='\n'.join(L))
-    for k in ('**/a26/index.html*','**/packs/commons.js*','**/packs/market.js*','**/packs/floor-*F.js*'):c.route(k,mark)
+    for k in ('**/a26/index.html*','**/packs/*.js*'):c.route(k,mark)
     p=c.new_page();p.set_default_timeout(560000);p.on('pageerror',lambda e:print('오류',str(e)[:300],flush=True))
     p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&at=780&seed=7',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.evaluate('async k=>!!(await enterFloor(k))',f);print(f,'열림',flush=True)
-    p.evaluate('''()=>{window.WHY={};const add=k=>WHY[k]=(WHY[k]||0)+1;window.DW=add
+    p.evaluate('''()=>{window.WHY={};const add=k=>WHY[k]=(WHY[k]||0)+1;window.DW=k=>add(/^dirty/.test(k)&&!/floor-/.test(k)?k+' '+new Error().stack.split('\\n').slice(3,6).map(s=>s.trim().replace(/https?:\\S*\\//,'').slice(0,60)).join(' < '):k)
       for(const n of ['pose','resize']){const o=B5[n];B5[n]=function(){add(n+' '+(new Error().stack.split('\\n').slice(2,5).map(s=>s.trim().replace(/https?:\\S*\\//,'')).join(' < ')));return o.apply(this,arguments)}}
       const d=drawB5;drawB5=function(x){add('장');if(dirty)add('dirty');return d(x)}
       const S=window.ANSSeason34;if(S){const q=S.floor;S.floor=function(){const r=q.apply(this,arguments);if(r)add('철 floor');return r}}

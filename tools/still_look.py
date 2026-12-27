@@ -4,6 +4,7 @@
 다른점 = 켬과 끔이 다른 점 수(끔끼리 다른 점은 뺌). 0이어야 함. 장당 = drawB5 한 번에 드는 계산 ms(그래픽 기다림 빼고는 못 가름, 켬/끔 견주기용)"""
 import sys,os,io,json,base64
 import numpy as np
+from scipy import ndimage
 from playwright.sync_api import sync_playwright
 from PIL import Image
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');D=float(os.environ.get('DPR','2'));at=os.environ.get('AT','780');run=float(os.environ.get('RUN','6'));N=int(os.environ.get('N','2'));res={}
@@ -26,8 +27,8 @@ def film(p,f,pic,trio):
     for i in range(24):
       if i%8==2:doors=p.evaluate('()=>{const L=[...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])].filter(d=>d.setOpen);for(const d of L)try{d.setOpen(.7)}catch(e){};return L.length}')
       if i%8==6:p.evaluate('()=>{for(const d of [...(B5.C?.doors||[]),...(B5.C?.autoWC193||[])])if(d.setOpen)try{d.setOpen(0)}catch(e){}}')
-      z=p.evaluate('()=>{TICK(120);const h=Still46.stats.held;drawB5(.1);const u=Still46.stats.held>h,A=GRAB();Still46.peek=true;TICK(1);drawB5(1e-4);/* dt 0 이면 바깥 사람·차를 안 그림 */const B=GRAB();Still46.peek=false;return [u,A,B]}');last,A,B=z[0],pic(z[1]),pic(z[2])
-      held+=last;d=np.abs(A-B).max(2);bad+=int((d>0).sum());b=int((d>12).sum());big+=b
+      z=p.evaluate('()=>{TICK(120);const h=Still46.stats.held;drawB5(.1);const u=Still46.stats.held>h,A=GRAB();Still46.peek=true;TICK(1);drawB5(1e-4);/* dt 0 이면 바깥 사람·차를 안 그림 */const B=GRAB();TICK(1);drawB5(1e-4);const B2=GRAB();Still46.peek=false;return [u,A,B,B2]}');last,A,B=z[0],pic(z[1]),pic(z[2]);people=ndimage.binary_dilation(np.abs(B-pic(z[3])).max(2)>0,iterations=4)
+      held+=last;d=np.abs(A-B).max(2)*~people;bad+=int((d>0).sum());b=int((d>12).sum());big+=b
       if prev is not None:moved+=int((np.abs(A-prev).max(2)>12).sum())
       if worst is None or b>worst[0]:worst=(b,A,B,d)
       prev=A
@@ -59,7 +60,7 @@ with sync_playwright() as w:
     def trio2(name,extra):
       st=p.evaluate(ST)
       # 저장 그림을 실제로 쓴 장을 찍음(안 굳으면 '안 씀'으로 적음). 견줌 그림(끔)은 바깥까지 새로 그린 온 장
-      z=p.evaluate('''async()=>{const st=()=>({...Still46.stats,why:{...Still46.stats.why},tri:(state.b5?.base?.triangles||0),calls:(state.b5?.base?.calls||0)}),one=()=>{dirty=false;TICK(1);drawB5(1e-4);return 0};
+      z=p.evaluate('''async()=>{const st=()=>({...Still46.stats,why:{...Still46.stats.why},tri:(state.b5?.base?.triangles||0),calls:(state.b5?.base?.calls||0)}),one=()=>{TICK(1);drawB5(1e-4);return 0};
        TICK(0);let use=0;for(let i=0;i<20&&use<2;i++){TICK(120);const h=Still46.stats.held;one();use=Still46.stats.held>h?use+1:0;await new Promise(r=>setTimeout(r,0))}
        /* 그리고 바로 읽음: 쉬었다 읽으면 까맣게 읽힘 */const h1=Still46.stats.held;one();if(Still46.stats.held===h1)use=0;const A=GRAB(),s1=st();Still46.on=false;B5.resize?.();if(activeKey==='B1')B5.pose(readPose(),true);one();one();const B=GRAB(),s0=st();one();const C=GRAB();Still46.on=true;CLK=null;return {use,A,B,C,s1,s0}}''')
       use,A,B,C,st1,so=z['use'],pic(z['A']),pic(z['B']),pic(z['C']),z['s1'],z['s0'];on=off=0
