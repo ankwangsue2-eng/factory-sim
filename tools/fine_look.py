@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """화면 점보다 작은 조각 안 그리기(Fine45)를 켜고 끈 그림 견주기: python3 tools/fine_look.py <나올 폴더> <층…>   (PORT, DPR=2 기본, 사람 숨김·시계 멈춤)
-한 창에서 자리마다 켬→끔→켬으로 찍음. 표: 세모 켬/끔, 다른 점 %, 눈에 띄게(24/255 넘게) 다른 점 %. 그림 = 끔 | 켬 | 다른 곳(8배 진하게)"""
+가려진 것 빼기(FloorPerf37)와 Mesh45 일꾼이 끝난 뒤의 값. 한 창에서 자리마다 켬→끔→켬으로 찍음. 표: 세모 켬/끔, 다른 점 %, 눈에 띄게(24/255 넘게) 다른 점 %. 그림 = 끔 | 켬 | 다른 곳(8배 진하게)"""
 import sys,os,io,json
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageChops
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');D=float(os.environ.get('DPR','2'));res={}
 LV={'B1':0,**{f'{i+1}F':h for i,h in enumerate([0,6,12,17,21.5,26,30.5,34.7,38.9,43.1,47.3,51.5,55.7,59.9,64.1,68.3,72.5])}}
-V=[('전체',0,None),('넓게',.5,70),('보통',.6,34),('가까이',.6,12)]
-SHOT='''async([on,q])=>{Fine45.on=on;paused=true;b5Time=9.91;if(q){finishInertia();armed=false;view=-2;setPose(q)}
+V=[('전체',0,None),('넓게',.5,70),('보통',.6,34)]
+SHOT='''async([on,q])=>{const FloorPerf37=window.FloorPerf37;Fine45.on=on;paused=true;b5Time=9.91;if(q){finishInertia();armed=false;view=-2;setPose(q)}
  const back=readPose(),far=[...back];far[5]*=1.9;setPose(far);dirty=true;await boot.frame();await boot.frame();setPose(back);   // 붙들고 있던 고른 것을 놓게 함
- const G=WebGL2RenderingContext.prototype;for(let i=0;i<5;i++){dirty=true;b5Time=9.91;await boot.frame();await new Promise(r=>setTimeout(r,120))}
+ const G=WebGL2RenderingContext.prototype;for(let i=0;i<40;i++){dirty=true;b5Time=9.91;await boot.frame();await new Promise(r=>setTimeout(r,150));if(i>4&&!Mesh45.waiting&&!FloorPerf37?.stats?.pending)break}   // 가려진 것 빼기·크기별 벌 만들기가 끝날 때까지
+ 
  const s=state.b5||{};return {tri:(s.base?.triangles||0)+(s.moving?.triangles||0),calls:(s.base?.calls||0)+(s.moving?.calls||0),pose:readPose()}}'''
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--hide-scrollbars'])
