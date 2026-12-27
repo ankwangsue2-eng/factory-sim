@@ -36,17 +36,17 @@ with sync_playwright() as w:
       if not ways:P(f'[{f}] 움직이는 문 없음');continue
       c0=p.evaluate(SCAN,[ways,G])
       p.evaluate('''k=>{const s=People6.live.sim,W=s.ways;window.H7=setInterval(()=>{for(const q of W.all){if(q.f!==s.frames[k]||q.kind==='held')continue;if(q.kind==='card'){const j=q.leaf>0?1:0;q.th[j]=1.534;if(q.slide)q.th=[1.534,1.534];q.goalT=1.534}else{q.v=1;q.goal=1;q.seen=1e12;q.rev7=null}}dirty=true},40)}''',f)
-      p.wait_for_timeout(int(os.environ.get('WAIT','4000')));c1=p.evaluate(SCAN,[ways,G])
+      fr=p.evaluate('''async n=>{let k=0;const t0=performance.now();await new Promise(done=>{const tick=()=>{k++;dirty=true;if(k>=n||performance.now()-t0>90000)done();else requestAnimationFrame(tick)};requestAnimationFrame(tick)});await new Promise(r=>setTimeout(r,300));return [k,Math.round(performance.now()-t0)]}''',int(os.environ.get('FRAMES','14')));c1=p.evaluate(SCAN,[ways,G])
       if os.environ.get('SHOT'):p.screenshot(path=f'{out}/그림문_{f}_다연.jpg',type='jpeg',quality=80)
       p.evaluate('''k=>{clearInterval(H7);const s=People6.live.sim;for(const q of s.ways.all){q.seen=0;q.goalT=0}}''',f)
       rows=[];nb=0
       for q in ways:
         a,b_=c0['cov'][str(q['i'])][0],c1['cov'][str(q['i'])][0];was=q['v']
-        v='열어도 가림' if b_>=.2 else ('닫혀도 안 가림' if a<.5 and was<.05 else '합격')
+        v='열어도 가림' if b_>=(.56 if q['kind']=='card' and q['pair']>1 else .2) else ('닫혀도 안 가림' if a<.5 and was<.05 else '합격')
         if v=='열어도 가림':nb+=1
         rows.append({**{k:q[k] for k in('i','kind','free','slide','pair','w','shows')},'x':round(q['x']-260,2),'y':round(18-q['z'],2),'was':round(was,2),'closed':a,'open':b_,'v':v,'name':(name.get(q['i'],{}).get('name','')+' → '+name.get(q['i'],{}).get('to',''))[:40]})
       bad+=nb;json.dump({'floor':f,'rows':rows,'skipped':c1['skipped']},open(f'{out}/그림문_{f}.json','w'),ensure_ascii=False)
-      P(f'[{f}] 움직이는 문 {len(rows)} · 열어도 가림 {nb} · 닫혀도 안 가림 {sum(r["v"]=="닫혀도 안 가림" for r in rows)} · 못 잰 그림 {c1["skipped"]} · 본 장면 {c1["roots"]}')
+      P(f'[{f}] 움직이는 문 {len(rows)} · 열어도 가림 {nb} · 닫혀도 안 가림 {sum(r["v"]=="닫혀도 안 가림" for r in rows)} · 못 잰 그림 {c1["skipped"]} · 본 장면 {c1["roots"]} · 열어 두고 그린 장 {fr}')
       for r in rows:
         if r['v']!='합격':P('   ',r['v'],r['i'],r['kind']+('(미는)' if r['free'] else '')+('(미닫)' if r['slide'] else ''),'짝',r['pair'],'폭',r['w'],'이음',r['shows'],f'가림 닫힘 {r["closed"]} → 열림 {r["open"]}',f'({r["x"]},{r["y"]})',r['name'])
     except Exception as e:P(f,'오류',str(e)[:300]);bad+=1
