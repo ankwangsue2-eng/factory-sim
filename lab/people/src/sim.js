@@ -736,6 +736,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      a.trip=null
      if(t.buy&&(!A36||a.f.key!=='1F'||!!a.hand7)&&t.tills.length&&(!X||X.mayBuy(a,t))&&queue(a,null,t.tills))return
    }
+   if(a.role==='employee'&&a.f.key==='15F'&&f.rests.length&&random()<.74){const v=freeSlot(f.rests,f.nav,a.x,a.y,60,v=>v.q[1]<-37.5||random()<.1);if(v){book(a,v);go(a,'toBench',v.q);return}}
    if(a.todo--<=0&&transfer(a,null))return
    if(f.audience&&hallTrip(a))return
    if(f.outing&&a.role==='guest'&&random()<.11&&f.outing.reduce((n,v)=>n+(v.owner?1:0),0)<f.outing.length*.45){const v=freeSlot(f.outing,f.nav,0,0);if(v){book(a,v);go(a,'toBench',v.q,a.hasBag?21:10);return}}
@@ -902,7 +903,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      }
      break
     case 'browse':timed(a,'look',19);if(a.touch7)a.due=time+60;break
-    case 'toBench':timed(a,'sit',11);if(a.slot?.out8&&!globalThis.Home38?.shortTrip(a))a.due+=40+random()*60;break
+    case 'toBench':timed(a,'sit',11);if(a.role==='employee'&&a.f.key==='15F')a.due+=45+random()*90;if(a.slot?.out8&&!globalThis.Home38?.shortTrip(a))a.due+=40+random()*60;break
     case 'fitting':timed(a,'consult',11,a.slot.agent);break
     case 'stroll':if(!a.wheel36&&a.role==='guest'&&gesture(a))break;timed(a,'view',10);break
     case 'hostTo':meetHost(a);break
@@ -1264,6 +1265,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     f.partyCount29=parties&&f.p.auto&&typeof createParty29==='function'&&(f.visit36||['B1','1F','7F'].includes(f.key))?partyCount29(target):0
     if(A36&&parties)f.partyCount29=A36.groups(f,target,f.partyCount29)
     let left=target-f.partyCount29,guest=(q)=>{left--;return make(f,f.p.upper?.staffOnly?'employee':'guest',q)}
+    // 15층 사무실: 열에 여섯은 책상 의자에 앉아서 시작(사람 수는 그대로)
+    if(f.key==='15F'&&f.p.upper?.staffOnly&&!many)for(let j=Math.round(left*.62);j>0&&left>0;j--){const v=freeSlot(f.rests,f.nav,0,0);if(!v)break;const a=guest(v.q);book(a,v);stop(a,'sit',11,20+random()*110)}
     if(f.p.auto)for(const s of f.desks)if(random()<.7&&left>0){const a=guest(s.seat);book(a,s);timed(a,'consult',11,s.agent);a.preseated=true;a.todo=1}
     if(f.p.auto){// 문 연 뒤 한창때 모습에서 시작: 앉아 먹는 사람 · 둘러보는 사람 · 걷는 사람
      for(let j=f.b?Math.floor(Math.min(target*(globalThis.Home38?.meal(f)??(f.p.meal36?.80:.66)),f.open.length*(f.p.meal36?.84:.5))):0;j>0&&left>0;j--){let v=freeSlot(f.open,f.nav,0,0);if(!v)break;let a=guest(v.q);book(a,v);if(v.shop?.table)a.s=v.shop;a.ate=true;a.chain=63;stop(a,'eat',18,3+random()*gTime('eat'));a.since=-1}

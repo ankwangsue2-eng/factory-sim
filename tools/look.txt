@@ -1,2 +1,1 @@
-python3 tools/crowd_look.py 2F,7F,1F,5F,3F,4F,6F 60
-python3 tools/crowd_look.py B1,9F,8F,12F,17F,10F,11F,13F,16F 48; python3 tools/wheel_check.py 7F,11F 20
+python3 tools/near_look.py out 8 15F; python3 tools/crowd_look.py 15F 30
