@@ -80,7 +80,7 @@ A.assign=(f,active)=>{
      return leash?.call(this,person,x,z)||!G.Audit37.wheelStep43(person,x,z,room)
     }
    }
-   const a=free.splice(j,1)[0];a.wheel36=a.wheelchair=true;a.speed=.71;a.hasBag=false;a.carry6=[];a.pose=11;a.sit4=1
+   const a=free.splice(j,1)[0];a.wheel36=a.wheelchair=true;tidy36(a);a.speed=.71;a.hasBag=false;a.carry6=[];a.pose=11;a.sit4=1
  }
  for(let a of free.slice(0,2)){a.cane36=true;a.speed=.69;a.stride*=.86;a.carry6=(a.carry6||[]).filter(p=>p.side!==-1)}
 }
@@ -89,6 +89,38 @@ A.service=(f,a,t,s)=>{
  return Math.hypot(a.x-s.x,a.y-s.z)<25&&f.nav.free(s.x,s.z,.27)
 }
 const layers=new WeakMap()
+// 휠체어 손님: 손에 들던 가방·우산은 빼고 작은 가방 하나만 무릎 위에(휠체어와 같이 그림)
+function tidy36(a){
+ const strip=v=>v&&(v.가방||v.소품&&!/^(모자|안경)$/.test(v.소품.형))?{...v,가방:null,소품:v.소품&&/^(모자|안경)$/.test(v.소품.형)?v.소품:null,상태:v.상태==='팔걸이'?'착용':v.상태}:v
+ let look=strip(a.look34)
+ Object.defineProperty(a,'look34',{configurable:true,enumerable:true,get:()=>look,set:v=>{look=strip(v)}})
+}
+// 스스로 밀기: 두 손이 바퀴 손잡이 테를 앞으로 밀고(반 바퀴 못 되게) 들어서 돌아옴. 서 있으면 팔걸이에 얹음. 발은 발판에, 윗몸은 앞을 봄.
+const len36=v=>Math.hypot(v[0],v[1],v[2]),uni36=v=>{const l=len36(v)||1;return [v[0]/l,v[1]/l,v[2]/l]},add36=(a,b,k=1)=>[a[0]+b[0]*k,a[1]+b[1]*k,a[2]+b[2]*k],dot36=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross36=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]]
+const roll36=new WeakMap()
+function ride36(a,I,M,ground,t){
+ const H=a.stature||1,s=Math.sin(a.ra),c=Math.cos(a.ra),R=[c,0,-s],F=[s,0,c],get=(k,q=3)=>[M[I+k*12+q],M[I+k*12+4+q],M[I+k*12+8+q]],set=(k,v,q=3)=>{for(let i=0;i<3;i++)M[I+k*12+i*4+q]=v[i]}
+ const W=(x,y,z)=>[a.rx+R[0]*x+F[0]*z,ground+(a.lift6||0)+y,a.ry+R[2]*x+F[2]*z]
+ const r=roll36.get(a)||{x:a.rx,z:a.ry,run:0,k:0,t};roll36.set(a,r)
+ const d=Math.hypot(a.rx-r.x,a.ry-r.z),dt=Math.min(.2,Math.max(0,t-r.t));if(d<.6)r.run+=d;if(dt>0)r.k=Math.min(1,Math.max(0,r.k+(d/dt>.12?2.6:-1.8)*dt));r.x=a.rx;r.z=a.ry;r.t=t
+ // 윗몸을 휠체어 앞쪽으로(가슴 방향의 틀어짐을 골반 둘레로 되돌림)
+ const o=get(0),z=get(1,2),turn=a.ra-Math.atan2(z[0],z[2]),q=Math.atan2(Math.sin(turn),Math.cos(turn))
+ if(Math.abs(q)>.02){const S=Math.sin(q),C=Math.cos(q),rot=v=>[v[0]*C+v[2]*S,v[1],v[2]*C-v[0]*S]
+  for(const k of [1,2,9,10,11,12,13,14,21,22,23]){set(k,add36(o,rot(add36(get(k),o,-1))));for(const e of [0,1,2])set(k,rot(get(k,e)),e)}}
+ const line=(k,A,B)=>{const v=add36(B,A,-1),y=uni36(v);let g=cross36(y,R),e=len36(g)<.04?[-F[0],0,-F[2]]:uni36(g);const x=uni36(cross36(e,y));const w=len36(get(k,0))||H;set(k,A);set(k,x.map(n=>n*w),0);set(k,v,1);set(k,e.map(n=>n*w),2)}
+ const joint=(A,B,l1,l2,pole)=>{const v=add36(B,A,-1),n=Math.min(l1+l2-.002,Math.max(.09,len36(v))),u=uni36(v),m=(l1*l1-l2*l2+n*n)/(2*n),p=uni36(add36(pole,u,-dot36(pole,u)));return [add36(add36(A,u,m),p,Math.sqrt(Math.max(0,l1*l1-m*m))),add36(A,u,n)]}
+ // 다리: 발판 위
+ for(const [k,e]of [[3,-1],[6,1]]){const A=get(k),l1=len36(add36(get(k+1),A,-1)),l2=len36(add36(get(k+2),get(k+1),-1)),[K,B]=joint(A,W(e*.105,.1+.081*H,.325),l1,l2,add36(F,[0,1,0],.55));const f=get(k+2);line(k,A,K);line(k+1,K,B);set(k+2,B);void f
+  const w=len36(get(k+2,0))||H,h=len36(get(k+2,1))||H,g=len36(get(k+2,2))||H,sg=Math.sign(get(k+2,1)[1])||1;set(k+2,R.map(n=>n*w),0);set(k+2,[0,sg*h,0],1);set(k+2,F.map(n=>n*g*sg),2)}
+ // 팔: 0~.55 = 밀기(뒤 위 → 앞), 나머지 = 들어서 돌아오기
+ const u=r.run/.82%1,push=u<.55,v=push?u/.55:1-(u-.55)/.45,e0=v*v*(3-2*v),th=-.38+1.5*e0,rad=.255+(push?0:.075*Math.sin(Math.PI*(1-v)))
+ for(const [k,e,sh]of [[9,-1,22],[12,1,23]]){const A=get(sh),l1=.293*H,l2=.256*H
+  const rim=W(e*.335,.31+rad*Math.cos(th),-.062+rad*Math.sin(th)),rest=W(e*.245,.665,.10),m=r.k*r.k*(3-2*r.k),P=[0,1,2].map(i=>rest[i]+(rim[i]-rest[i])*m)
+  const dir=uni36([0,1,2].map(i=>(1-m)*(F[i]*.98+(i===1?-.12:0))+m*(F[i]*.45+R[i]*-e*.1+(i===1?-.9:0)))),wr=add36(P,dir,-.075*H),[E,B]=joint(A,wr,l1,l2,add36([R[0]*e*.85,-.5,R[2]*e*.85],F,-.75))
+  line(k,A,E);line(k+1,E,B)
+  const side=uni36(add36([R[0]*e*(m*.9),1-m*.9,R[2]*e*(m*.9)],dir,-dot36([R[0]*e*(m*.9),1-m*.9,R[2]*e*(m*.9)],dir))),X=uni36(cross36(dir,side)),sx=-1
+  set(k+2,B);set(k+2,X.map(n=>n*H*-sx),0);set(k+2,dir.map(n=>n*.137*H),1);set(k+2,uni36(cross36(X.map(n=>-n*sx),dir)).map(n=>n*H),2)}
+}
 A.accessibility=(T,scene,list,ground)=>{
  let d=layers.get(scene)
  if(!d){
@@ -113,6 +145,8 @@ A.accessibility=(T,scene,list,ground)=>{
    box(side*.201,.28,.266,.023,.40,.024,metal,-.4)
    box(side*.12,.084,.404,.184,.024,.169,tire)
   }
+  // 무릎 위에 낮게 얹은 작은 가방
+  const soft=new T.MeshStandardMaterial({color:0x7d5a40}),strap=new T.MeshStandardMaterial({color:0x4c3424});box(0,.675,.17,.25,.085,.15,soft);box(0,.722,.17,.254,.012,.154,strap);box(0,.735,.17,.10,.014,.02,strap)
   group.name='수동 휠체어';scene.add(group);d={group,rings};layers.set(scene,d)
  }
  const a=list.find(a=>a.wheel36);d.group.visible=!!a
@@ -124,6 +158,7 @@ A.accessibility=(T,scene,list,ground)=>{
 }
 A.releaseAccess=s=>{const d=layers.get(s);if(!d)return;d.group.traverse(o=>{o.geometry?.dispose();o.material?.dispose()});d.group.removeFromParent();layers.delete(s)}
 A.props36=(a,j,M,part,y,n,t)=>{
+ if(a.wheel36)ride36(a,j*n,M,y,t)
  if(a.cane36&&!a.sit4&&!a.target){
   let h=j*n+11*12,X=M[h+3]+.65*M[h+1],Y=M[h+7]+.65*M[h+5],Z=M[h+11]+.65*M[h+9]
   if(Y>y+.28){

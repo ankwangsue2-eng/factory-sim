@@ -31,10 +31,10 @@ with sync_playwright() as w:
         p.evaluate('([a,h])=>{const L=People6?.live;if(L?.control)L.control.hide=h;finishInertia();armed=false;view=-2;paused=true;b5Time=9.91;setPose(a);dirty=true}',[pose,hide]);p.wait_for_timeout(1500);p.evaluate('async()=>{b5Time=9.91;dirty=true;await boot.frame();dirty=true;await boot.frame()}');p.wait_for_timeout(700)
         pic.setdefault(name,[]).append(Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB'))
       home=p.evaluate('()=>readPose()')
+      if FINE and d=='a26pre':sit=p.evaluate('()=>{const L=People6.live.control.latest||[],f=(q,n)=>{const l=L.filter(q);return l.length?[l[Math.floor(l.length*n)].rx,l[Math.floor(l.length*n)].ry]:null};return {앉은:f(a=>(a.sit4||a.draw?.sit||0)>.6,.3),앉은둘:f(a=>(a.sit4||a.draw?.sit||0)>.6,.75),선:f(a=>a.role==="guest"&&!(a.sit4>.1),.5),선둘:f(a=>a.role==="guest"&&!(a.sit4>.1),.2)}}')
       if FINE:
         for nm,k in (('전체',1),('중간',.45),('조금가까이',.2)):snap(f'{f}_{nm}',home[:5]+[home[5]*k],False)
       if FINE:  # 옷·몸 벌(4·7·12·20 mm)이 막 켜지는 배율(1 m = 50·29·17·10 기기 점)에서 앉은 사람·선 사람을 가운데로 → 가운데만 잘라 크게 붙인 '확대_*.png'
-        if d=='a26pre':sit=p.evaluate('()=>{const L=People6.live.control.latest||[],f=(q,n)=>{const l=L.filter(q);return l.length?[l[Math.floor(l.length*n)].rx,l[Math.floor(l.length*n)].ry]:null};return {앉은:f(a=>(a.sit4||a.draw?.sit||0)>.6,.3),앉은둘:f(a=>(a.sit4||a.draw?.sit||0)>.6,.75),선:f(a=>a.role==="guest"&&!(a.sit4>.1),.5),선둘:f(a=>a.role==="guest"&&!(a.sit4>.1),.2)}}')
         for nm,c in sit.items():
           for px in (50,29,17,10):
             if c and (px==50 or nm in ('앉은','선')):snap(f'확대_{f}_{nm}_{px}',[c[0],y+.8,c[1],home[3],.8,760*float(os.environ.get('DPR','2'))/px],False)
