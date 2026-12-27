@@ -112,6 +112,7 @@ G.Day33Scene=async function(A,hooks){
   })
  }
  function init(k){
+  plates40?.dispose();plates40=null
   drop();key=k;g=A.data.floors[k]||{h:0};h=g.h
   cube=keep(new T.BoxGeometry(1,1,1));cyl=keep(new T.CylinderGeometry(1,1,1,16))
   if(k==='OUT'||/^B[2345]$/.test(k))return
@@ -210,6 +211,7 @@ G.Day33Scene=async function(A,hooks){
  }
  // 매장 손님은 닫는 시각에 한꺼번에 사라지지 않고, 하던 일을 마치고 에스컬레이터·승강기로 나감. 다 나갈 때까지(늦어도 35분) 그대로 그림
  A.crowd=(k,m=A.minute)=>{if(G.Home38?.local(k,m))return true;if(k==='OUT'||!A.data.floors[k])return false;const F=A.floor(k,m);if(F.retail)return true;const H=G.Audit36?.hours(k)[2]||1200;return m>=1200&&m<H+35&&!(m>=H+6&&!G.People6?.live?.sim?.active?.some(a=>a.role==='guest'))}
+ let plates40
  function paint(k,R,camera,C){
   if(k!==key)init(k)
   if(garage(k)){
@@ -233,7 +235,16 @@ G.Day33Scene=async function(A,hooks){
   const L=G.People6?.live;if(L?.key===k&&L.on&&!L.again&&A.crowd(k,m)&&L.sim?.frames?.[k]?.p.closed36&&!G.People6.off){L.again=true;setTimeout(()=>G.Life20.onFloor(k))}
   const dawn=G.Home38?.dawn?.(m)
   const local=!dawn&&A.crowd(k,m)&&G.People6?.live?.key===k&&G.People6.live.on
-  if(local)G.Life20.paint(k,R,camera,C)
+  if(local){
+   if(plates40&&plates40.scene!==L.scene){plates40.dispose();plates40=null}
+   if(!plates40&&['7F','11F','16F'].includes(k))plates40=G.Dining40?.localView(T,L,k)
+   if(!plates40)G.Life20.paint(k,R,camera,C)
+   else {
+    const prior=L.scene.onBeforeRender
+    L.scene.onBeforeRender=function(...args){prior?.apply(this,args);plates40.before()}
+    try{G.Life20.paint(k,R,camera,C)}finally{L.scene.onBeforeRender=prior}
+   }
+  }
   if(dawn){if(k!=='OUT')list.push(...G.Home38.night(k,m))}
   else if(k!=='OUT'){
    if(G.Audit39?.onShift)G.Audit39.onShift(k,m,list,C,locals,local)

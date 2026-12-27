@@ -1689,8 +1689,15 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
     if(!staff){
      b(0,front-.006,z-.042,w-.08,.012,.049,dark?'#565652':champ,'M23');
      panel(0,front-.014,z-.053,w-.126,.012,null,warm,2);
-     for(let x of [-.23,.23])panel(w*x,front+.001,z-.021,.061,.023,null,ivory,0)
+     if(!stock&&q.상품?.length&&win.Facility26&&win.Shops26?.eye40L?.('4F')){
+      const map=U.tags40??=new Map(),row=map.get(index)||{tags:[],levels:[]}
+      row.levels.push([.04,w-.04,z]);row.tags.push([-.23*w,z],[.23*w,z]);map.set(index,row)
+     }else for(let x of [-.23,.23])panel(w*x,front+.001,z-.021,.061,.023,null,ivory,0)
     }else{
+     if(s>=2&&q.staff&&q.label?.startsWith('계산대 뒤 직원 수납')&&win.Facility26&&win.Shops26?.eye40L?.(f+'F')){
+      if(s===2)(U.wrap40??=new Map()).set(index,[z,deck(q,3)])
+      continue
+     }
      const n=w>1.4?3:2;
      for(let j=0;j<n;j++){
       let a=(w-.12)/n,U=(j-(n-1)/2)*a,V=d*.036,Z=(H-.26)/count*(.59+.22*((j+s+index)%3)/2);
@@ -2345,6 +2352,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
       }
      }
     }
+    ${win.Goods40A?.shader4||''}
     gl_FragColor=vec4(pow(max(vec3(0.),col*light),vec3(2.2)),alpha);
     #include <encodings_fragment>
    }`;
@@ -3543,6 +3551,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
      item.dyed=win.Outfit35.dye(s.번호,item.dyed,shoes?Math.floor(i/2):i)
      if(bar){let d=item.h*(1-win.Outfit35.len());item.y+=d;item.h-=d}
     }
+    win.Goods40A?.item4(q,s,e,item,G)
     parts.push(item);
     if(forms26&&G==='한'&&s.form==='한벌'){
      forms26.rack(s,item,world(item.x,item.d,item.y),q.look??r.a)/* 한 무리는 한 방향: 상품표의 '돌림'은 마네킹에 안 씀 */
@@ -3644,6 +3653,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
   // Every bay in the field is sent whole: rack, trim, shelf, dressing and each article in
   // its full form. No ranking, no triangle allowance.
   function render(cam,vp,level){
+   if(win.Goods40A)level=0
    if(win.Outfit35){level=0;win.Outfit35.refresh("4F",racks,()=>win.Outfit35.reskin4(racks))}
     fr26.setFromProjectionMatrix(local26.copy(vp));
     for(const b of bins){b.blocks.length=0;b.n=0}
