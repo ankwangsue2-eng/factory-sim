@@ -731,6 +731,7 @@ function attach(S){
  if(P.start>=1224)tick(0)
  function tick(t){
   const m=localTime(key,now())
+  if(G.MomBLD&&key.endsWith('F')&&(v.tempoBLD?.size||m>=1190&&m<1210))G.MomBLD.lastCall(v,f,S.active,m)
   if(v.snav)H.swing(v)
   for(const a of S.active)if(a.homeBody38){a.p38=0;a.px=a.x;a.py=a.y;if(a.cell38){a.cell38.px=a.x;a.cell38.py=a.y}}
   if(H.stage>=2){

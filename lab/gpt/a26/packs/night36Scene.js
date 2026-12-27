@@ -149,7 +149,7 @@ function veil(T){
  }
  return {paint,dispose(){mat.dispose();geom.dispose()},uniform}
 }
-// G62. West security room B23, directly opposite the south screen of
+// G62. West security room B23, directly opposite the north screen of
 // the three at 268.58. Stand beside the existing chair, not on its seat.
 function deskBLD(props,a,batch,j,m,h){
  const g=G.Supply33.shapes(),{tube,box,bar}=g,M=G.Motions30
@@ -157,7 +157,7 @@ function deskBLD(props,a,batch,j,m,h){
  const rise=ease(u*7)*ease((1-u)*7)
  const watch=ease((u-.40)*18)*ease((.60-u)*18)
  const sip=(.5-.5*cos(PI*6*u))**2*(1-watch)
- const rest=[-.116,.838-h+.064,.46]
+ const rest=[-.162,.838-h+.064,.399]
  let p=rest
  if(u>0&&u<1&&M){
   const lift=mix(rest,[-.075,(1.126+.187*sip)*k,(.273-.100*sip)*k],rise)
@@ -184,7 +184,7 @@ function deskBLD(props,a,batch,j,m,h){
  for(const v of [-1,1])bar(wood,[x+.035+v*.004,y+.055,z+.014],[x+.065+v*.005,y+.172,z+.046],.0025)
  props.add(g.list,pos,q.yaw)
  const led=G.Supply33.shapes()
- led.box(watch>.12?0xf6bd60:0x67a990,268.525,1.293,-49.925,.004,.008,.062)
+ led.box(watch>.12?0xf6bd60:0x67a990,268.525,1.293,-51.155,.004,.008,.062)
  props.add(led.list)
 }
 

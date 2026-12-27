@@ -81,6 +81,26 @@ if(!/[?&]momBLD=0(?:&|$)/.test(G.location?.search||''))G.MomBLD=buildingDay()
 // Different departures at the same door, last arrival returns first.
 if(G.MomBLD){
  const B=G.MomBLD,greeters=B.front,{smooth,wave}=B
+ // G52. A small share of unaccompanied shoppers hurry during the local
+ // last call. Keep the route, collision solver and stride controller intact.
+ // Never carry an override across a change of task, time or floor.
+ B.lastCall=(v,f,active,m)=>{
+  const pending=v.tempoBLD
+  if(pending?.size){
+   for(const [a,q] of pending)if(a.speed===q.fast)a.speed=q.base
+   pending.clear()
+  }
+  if(m<1190||m>=1210||!f.key.endsWith('F')||f.p.upper?.staffOnly)return
+  for(const a of active){
+   if(a.f!==f||a.role!=='guest'||a.state!=='stroll'||!a.goal||a.id%13!==0)continue
+   if(a.s||a.fam6||a.pram6||a.group29||a.party||a.pair||a.party29||a.master||a.sit4>.02||a.ride6||a.wc33||a.wheel6||a.seat9||a.chair>=0||a.tray||a.cart7||a.speed7||a.hands7||a.target||a.hand7||a.sale7||a.owned38||a.moment17)continue
+   if(!(a.speed>=.92&&a.speed<=1.29))continue
+   const fast=Math.min(1.32,a.speed*(1+.08*smooth((m-1190)/2)*smooth((1210-m)/2)))
+   ;(v.tempoBLD??=new Map()).set(a,{base:a.speed,fast})
+   a.speed=fast
+  }
+ }
+
  B.atFront=m=>m>=606&&m<647||m>=850&&m<953
  B.front=m=>{
   if(m<850||m>=953)return greeters(m)

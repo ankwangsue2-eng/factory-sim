@@ -700,7 +700,7 @@ function canBLD(a,c,list,found){
   const x=a.rx+d*side+s*forward,z=a.ry-s*side+d*forward
   if(!nav.line(a.rx,a.ry,x,z,.073,-1)||nav.near(x,z,a,.302)||fixed&&nav.near(x+.16*s,z+.16*d,a,.308))return false
  }
- if(found&&fixed)found.yaw=a.ra
+ if(found&&(fixed||a.goal))found.yaw=a.ra
  return true
 }
 
@@ -1216,7 +1216,7 @@ function director17(key,rows){
    stats.samples++;stats.peak=max(stats.peak,live.size)
    return live
  }
- return {run,stats,live,clear}
+ return {run,stats,live,clear,get}
 }
 // 실제 동작 묶음의 상체와 손목을 쓴다. 발과 의자는 원래 보행 엔진에 맡긴다.
 function pose17(a,m,t){
@@ -1392,7 +1392,9 @@ function attach(key,T,scene,batch,bodies){
  const rows=buildingRowsBLD(key,data.rows)
  const D=director17(key,rows),stats=D.stats,props=mesh17(T,scene,data.models,stats)
  const views=new Map()
- const base=batch.update,dispose=batch.dispose,get=slots17(rows)
+ // locate() and run() only read these bins. Do not build a second
+ // spatial index for the same rows on floor entry.
+ const base=batch.update,dispose=batch.dispose,get=G.MomBLD&&key.endsWith('F')?D.get:slots17(rows)
  function locate(list,want=[]){
    let best=null
    for(const a of list){
