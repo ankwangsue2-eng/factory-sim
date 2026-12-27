@@ -4277,6 +4277,17 @@ const Lean26=window.Lean26=(()=>{
 // 화면에서 반 점보다 작은 조각만 안 그림(광수 12/27 11:45). errs = 벌마다 겉모양 오차(m, 0번 = 온 모양), px = 1 m 가 화면 몇 점(CSS)인지. 끄기: 주소에 &fine45=0
 const Fine45=window.Fine45={on:new URLSearchParams(location.search).get('fine45')!=='0',
  level(errs,px){if(!this.on||!errs||!(px>0))return 0;const m=px*Math.max(window.devicePixelRatio||1,R.getPixelRatio());let l=0;while(l+1<errs.length&&errs[l+1]*m<.5)l++;return l}}
+// 작은 덩어리 하나(모형 차 등)를 반 점 규칙으로: 꼭짓점은 그대로, 칸(오차) 안에서 가까운 꼭짓점 하나로 모은 세모 차례를 처음 필요할 때 만듦. 돌려준 묶음을 mesh 대신 넣음
+Fine45.gate=function(T,mesh,errs=[0,.004,.012,.04]){
+ const full=mesh.geometry,made=[full],gate=new T.LOD(),box=new T.Vector3();gate.name=mesh.name+' · 반 점';gate.add(mesh)
+ function make(e){const p=full.attributes.position,c=full.attributes.color,I=full.index.array,n=p.count,cell=e*1.15,at=new Map(),rep=new Uint32Array(n),key=new Float64Array(n),far=i=>{let s=0;for(const v of [p.getX(i),p.getY(i),p.getZ(i)])s+=(v-Math.round(v/cell)*cell)**2;return s}
+  if(!full.boundingBox)full.computeBoundingBox();const m=full.boundingBox.min,q=v=>Math.min(3,v*4|0)
+  for(let i=0;i<n;i++){key[i]=((Math.round((p.getX(i)-m.x)/cell)*4096+Math.round((p.getY(i)-m.y)/cell))*4096+Math.round((p.getZ(i)-m.z)/cell))*64+(c?q(c.getX(i))*16+q(c.getY(i))*4+q(c.getZ(i)):0);const o=at.get(key[i]);if(o===undefined||far(i)<far(o))at.set(key[i],i)}
+  for(let i=0;i<n;i++)rep[i]=at.get(key[i])
+  const out=[],seen=new Set();for(let t=0;t<I.length;t+=3){const a=rep[I[t]],b=rep[I[t+1]],d=rep[I[t+2]];if(a===b||b===d||a===d)continue;const s=[a,b,d].sort((x,y)=>x-y).join();if(seen.has(s))continue;seen.add(s);out.push(a,b,d)}
+  const g=new T.BufferGeometry();for(const k in full.attributes)g.setAttribute(k,full.attributes[k]);g.setIndex(out);g.boundingSphere=full.boundingSphere;g.boundingBox=full.boundingBox;return g}
+ gate.update=cam=>{const l=cam.isOrthographicCamera?Fine45.level(errs,cam.projectionMatrix.elements[5]*innerHeight/2*mesh.getWorldScale(box).x):0;mesh.geometry=made[l]||(made[l]=make(errs[l]))}
+ return gate}
 // 마네킹 옷의 차례표(tools/forms_fine.cjs 가 구움): 층·계절마다 하나. 늦게 와도 그림은 같음(그때까지 온 모양)
 const Forms45=window.Forms45={bag:new Map(),wait:new Map(),
  get(k,s){return this.bag.get(k+'-'+s)},

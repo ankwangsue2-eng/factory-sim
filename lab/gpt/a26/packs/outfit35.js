@@ -160,7 +160,7 @@ function forms(T,records,key){
  function cull42(camera,height,width){
   // Mannequin26 calls this from its LOD gate before r147 uploads the geometry.
   // Use the physical canvas supplied by the existing gate, never CSS dimensions.
-  if(!windows42||!camera?.isCamera||!mesh.parent?.isLOD||camera.isArrayCamera)return
+  if(!windows42||!camera?.isCamera||!(mesh.parent?.isLOD||key==='1F'/* 1층은 view 가 그리기 전에 부름 */)||camera.isArrayCamera)return
   vp42.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(mesh.matrixWorld)
   planes42.setFromProjectionMatrix(vp42)
   const m=vp42.elements,px=camera.isOrthographicCamera&&width>0&&height>0?
@@ -208,7 +208,7 @@ function forms(T,records,key){
   stats.ids=geo.map(g=>g.userData.id);stats.season=old=W.season()
   let all=merged(T,geo.map(g=>({position:g.attributes.position.array,color:g.attributes.color.array,index:g.index.array})))
   mesh.userData.parts35=geo.map(g=>{g.computeBoundingSphere();return {n:g.index.count,ball:g.boundingSphere.clone()}}) // 마네킹마다 세모 수와 감싼 공(층 보기에서 가린 것 빼기)
-  if(W.fast42&&/^[2-6]F$/.test(key)&&geo.some(g=>g.userData.trim42)){
+  if(W.fast42&&/^[1-6]F$/.test(key)&&geo.some(g=>g.userData.trim42)){
    let v=0,low=0
    windows42=[];coarse45=false
    for(const g of geo){

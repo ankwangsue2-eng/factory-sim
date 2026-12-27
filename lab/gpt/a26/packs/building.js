@@ -8247,7 +8247,7 @@ window.Showroom199=(function(T){
       for(const [key,val]of [['position',p],['normal',n],['color',c]])geom.setAttribute(key,new T.Float32BufferAttribute(val,3))
       geom.setIndex(idx);geom.computeBoundingSphere()
       mini=new T.Mesh(geom,new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.35,envMapIntensity:.56,side:T.DoubleSide}))
-      mini.name='B13 · three Revuelto 1/18 miniatures';detail.add(mini)
+      mini.name='B13 · three Revuelto 1/18 miniatures';detail.add(globalThis.Fine45?.on?Fine45.gate(T,mini):mini)
     }
     let view=100
     const parking=[]
