@@ -696,7 +696,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      if(k==='chat'&&chat(a))return
      if(k==='consult'&&consult(a))return
      if(k==='rest'&&play&&f.shoes===undefined){const S=touch?touch.spots.filter(s=>s.kind==='신발'):[];f.shoes=f.rests.filter(v=>S.some(s=>dsq(s.x-v.q[0],s.z-v.q[1])<200))}
-     if(k==='rest'&&play&&f.shoes.length&&random()<.4&&roomy(a)){const v=freeSlot(f.shoes,f.nav,a.x,a.y,200);if(v){const q=v.q,p=[q[0]+Math.sin(q[2])*.39,q[1]+Math.cos(q[2])*.39,q[2],q[3]];for(const g of [.39,.43,.48]){const x=q[0]+Math.sin(q[2])*g,z=q[1]+Math.cos(q[2])*g;if(f.nav.free(x,z,.262)&&f.nav.nearest(x,z,1.25)>=0){p[0]=x;p[1]=z;p[3]=-1;break}}/* 의자를 뚫지 않고 앞으로 걸어감 */if(f.nav.nearest(p[0],p[1],1.25,p[3],.18)>=0){book(a,v);go(a,'shoes',p);return}}}
+     if(k==='rest'&&play&&f.shoes.length&&random()<.4&&roomy(a)){const v=freeSlot(f.shoes,f.nav,a.x,a.y,200);if(v){const q=v.q,p=[q[0]+Math.sin(q[2])*.39,q[1]+Math.cos(q[2])*.39,q[2],q[3]];for(const g of [.39,.43,.48]){const x=q[0]+Math.sin(q[2])*g,z=q[1]+Math.cos(q[2])*g;if(f.nav.free(x,z,.262)&&f.nav.nearest(x,z,1.25)>=0){p[0]=x;p[1]=z;p[3]=-1;break}}/* 의자를 뚫지 않고 앞으로 걸어감. 설 데가 없는 의자는 신발 신어 보기를 안 함 */if(p[3]<0){book(a,v);go(a,'shoes',p);return}}}
      if(k==='rest'){let v=freeSlot(f.rests,f.nav,a.x,a.y,200,v=>!v.hall);if(v){book(a,v);go(a,'toBench',v.q,a.hasBag?21:10);return}}
      if(k==='shop'&&X?.shop(a))return
      if(k==='shop'){
@@ -1037,6 +1037,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    X?.tick(time);outfit35?.tick(time);for(const f of Object.values(frames))f.visit36?.tick(time)
    W6?.tick(time)
    food?.tick(time)
+   S9?.keep()
    if(audit)check()
  }
  function check(){

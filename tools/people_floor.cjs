@@ -548,7 +548,7 @@ for(let k=+(opt("from")||0);k<SEEDS;k++){
   // x 순서로 폭을 좁혀 각 쌍을 한 번만 비교한다. 모든 20 Hz 표본에서 40 cm 겹침과 벽 검사.
   const people=strict?s.active.filter(a=>a.f===f).sort((a,b)=>a.rx-b.rx):s.active
   if(strict||i%10===0)for(let ai=0;ai<people.length;ai++){const a=people[ai];if(a.f!==f)continue;v.n++;const ch=a.chair>=0?a.chair:a.pull4?a.pull4.index:-1;
-   real.n++;const T6=a.tray&&a.sit4<.3,tx=a.rx+sin(a.ra)*.40,tz=a.ry+cos(a.ra)*.40;if(offSeat(a,f,s)){real.squat++;if(real.squat<4)console.log('의자 밖에서 앉음',a.id,a.state,a.chair,a.sit4.toFixed(2),a.rx.toFixed(2),a.ry.toFixed(2),a.seat9?.list[a.seat9.n]||'')}
+   real.n++;const T6=a.tray&&a.sit4<.3,tx=a.rx+sin(a.ra)*.40,tz=a.ry+cos(a.ra)*.40;if(offSeat(a,f,s)){real.squat++;if(real.squat<(process.env.SQ||4))console.log('의자 밖에서 앉음',a.id,a.state,a.chair,a.sit4.toFixed(2),a.rx.toFixed(2),a.ry.toFixed(2),a.seat9?.list[a.seat9.n]||'')}
    for(let bi=strict?ai+1:0;bi<people.length;bi++){const b=people[bi];if(b===a||b.f!==f)continue
     if(strict&&b.rx-a.rx>(i%10?1.3:6))break
     if(strict&&abs(a.ry-b.ry)>(i%10?1.3:6))continue
