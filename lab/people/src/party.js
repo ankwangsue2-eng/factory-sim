@@ -316,7 +316,7 @@ function createParty29(f,count,make,seed,kids=false){
    }
    else{
      // 3초 동안 0.4 m 도 못 갔으면 눈앞 자리 말고 길을 찾아 딴 데로
-     if(!a.way29&&a.jam29>24&&frame-(g.away29??-99)>32){g.away29=frame;if(!away(g))plan(g);return}
+     if((!a.way29||a.jam29>48/* 길은 있는데 6초째 제자리: 뒤따르는 제 일행이 나갈 쪽을 막은 것 → 돌아서서 맨 뒷사람부터 나감(7층 211초) */)&&a.jam29>24&&frame-(g.away29??-99)>32){g.away29=frame;if(!away(g))plan(g);return}
      else if(!a.way29&&(!g.until||g.until<=frame))plan(g)
      if(g.lead!==a)return // 방금 앞사람이 바뀜: 이번 걸음은 돌아서기만
      if(sq(g.wayX-a.x,g.wayY-a.y)<.16){

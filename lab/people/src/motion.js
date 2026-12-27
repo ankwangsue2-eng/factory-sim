@@ -43,10 +43,10 @@ function routing(n){
   return nodes
  }
  const work44={}
- function around44(a,goal){
-  const L=[],h=n.bin(a.x,a.y);for(let k=h-360;k<=h+360;k+=90)for(let j=k-4;j<=k+4;j++){const q=n.bins[j];if(q)for(const o of q)if(o!==a&&o.master!==a&&(!o.goal||o.chair>=0&&!(o.exitChair>=0)&&!o.goal)&&!o.cart7)L.push(o)}
+ function around44(a,goal,was){
+  const L=[],h=n.bin(a.x,a.y);for(let k=h-360;k<=h+360;k+=90)for(let j=k-4;j<=k+4;j++){const q=n.bins[j];if(q)for(const o of q)if(o!==a&&o.master!==a&&!(a.party29&&o.party29===a.party29)&&(!o.goal||o.chair>=0&&!(o.exitChair>=0)&&!o.goal)&&!o.cart7)L.push(o)}
   if(!L.length)return null
-  const bar=Uint8Array.from(n.privy);let m=0
+  const bar=Uint8Array.from(was||n.privy);let m=0
   for(const o of L)for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const i=ids[grid(o.x,o.y)+y*nx+x];if(i>=0&&i!==goal&&!bar[i]&&dsq(X[i]-o.x,Y[i]-o.y)<.27){bar[i]=9;m++}}
   if(!m)return null
   const w=distanceMap(n.N,links,deg,n.cost,X,Y,work44,goal,bar);w.bar=bar;return w
@@ -228,7 +228,7 @@ function routing(n){
    // 좁은 좌석에서 나가는 한 걸음도 도착점에서 다시 설 수 있어야 한다.
    const standingRadius=(x,y)=>R1<.2&&!n.tight(x,y,chair)?a.f.p.upper?.212:.207:R1
    // 2.5초 넘게 못 나아감: 앉아 있거나 가만히 선 사람이 길목을 막은 것 → 그 사람들 둘레를 막은 것으로 치고 다른 길을 셈(12/27: 7층에서 뒤 의자 손님이 막은 틈으로 77초 동안 되풀이해 들어감. 전에는 길이 사람을 몰라 늘 같은 틈으로 이끎)
-   if(a.blocked>2.5&&dist>.8&&!a.cart7&&!a.party29&&!a.fam6&&!((a.wait44=(a.wait44||0)-STEP)>0)){a.wait44=4;const w=around44(a,goal);if(w&&w[c]<65535){a.field=field=w;a.best=Infinity;a.blocked=0;a.via=null;a.yielding=0;n.around44=(n.around44||0)+1}}
+   if(a.blocked>2.5&&dist>.8&&!a.cart7&&!a.fam6&&!((a.wait44=(a.wait44||0)-STEP)>0)){a.wait44=4;const w=around44(a,goal,field.bar);if(w&&w[c]<65535){a.field=field=w;a.best=Infinity;a.blocked=0;a.via=null;a.yielding=0;n.around44=(n.around44||0)+1}}
    let b=0,high=Math.min(dist,a.speed*STEP),doDirect=dist<1.35&&line(a.x,a.y,g[0],g[1],tight9?.177:slim?.211:.258,chair)
    if(dist<.00001)return true
    if(a.blocked>=.5&&!a.via&&a.tryAt<=0&&dist>.215){
@@ -302,6 +302,11 @@ function routing(n){
          a.yielding=0;doDirect=true
        }
      }
+   }
+   // 좁은 문에서 마주 막힘: 뒤가 비어 있는 쪽이 한 걸음 반 물러나 길을 냄(12/27: 12층 1 m 문에서 셋과 하나가 31초)
+   if(a.blocked>3&&a.yielding<=0&&!a.cart7&&!a.party29&&!a.fam6&&chair<0){
+     const o=near(a.x+.3*Math.sin(b),a.y+.3*Math.cos(b),a,.62),room=(p,w)=>{for(const s of [.3,.6,.9]){const x=p.x-s*Math.sin(w),y=p.y-s*Math.cos(w);if(!free(x,y,.265)||near(x,y,p,s>.5?bufferRadius:.40))return false}return true}
+     if(o&&(o.goal||o.party29)&&!o.ghost&&Math.cos(arc(o.a-b))<-.2&&room(a,b)&&(o.party29/* 일행은 뒤가 제 식구로 막혀 못 물러남 */||o.id<a.id||!room(o,o.a))){a.yielding=9;a.bearing=b+Math.PI+.25;a.blocked=0;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}
    }
    const offsets=doDirect&&dist<.45?small31:wide31
    for(let i=0;i<offsets.length;i++){
