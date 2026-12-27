@@ -3792,7 +3792,7 @@ vec3 wall24(float room,vec2 uv){
    }
   }
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(t,2))
-  const map=new T.TextureLoader().load('packs/shopview/f1-boards-0274f40f9bbc.webp',()=>{if(typeof dirty!=='undefined')dirty=true;boards.visible=true})
+  const map=new T.TextureLoader().load('packs/shopview/f1-boards-0274f40f9bbc.webp?v=2',()=>{if(typeof dirty!=='undefined')dirty=true;boards.visible=true})
   map.encoding=T.sRGBEncoding;map.anisotropy=4
   const mat=new T.MeshBasicMaterial({map,side:T.DoubleSide,toneMapped:false}),boards=new T.Mesh(g,mat)
   boards.name='1F · 광고판과 안내판';boards.visible=false;boards.frustumCulled=false;scene.add(boards);owned.push(g,mat,map)

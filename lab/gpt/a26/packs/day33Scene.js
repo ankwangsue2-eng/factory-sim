@@ -131,7 +131,7 @@ G.Day33Scene=async function(A,hooks){
   const list=g.shops.map(id=>A.shops[id])
   for(const s of list)if(s.gate){board(s,s.gate);if(!A.night36)service(s)}
   const white=mat(0xe2ded3),edge=mat(0xac967a),light=mat(0xffe5a6)
-  for(const [id,x,z,w,d,a,top] of g.counters){
+  for(const [id,x,z,w,d,a,top,low=0,lowTop=top] of g.counters){   // low = 오른쪽 끝 낮은 상판 길이, lowTop = 그 높이
    const r=grp(scene,x,h+top+.076,z,a),blanket=grp(r,0,0,0)
    box(blanket,white,0,.026,0,w+.038,.203,d+.04)
    for(let dx of [-1,1])box(blanket,edge,dx*w*.44,.132,0,.022,.011,d+.04)
