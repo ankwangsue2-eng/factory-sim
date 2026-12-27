@@ -960,7 +960,10 @@ function compile(T,batch,ids,opt,fine){
   }
   sheet?.select(people,num)
   tri/=3;mesh.visible=!!active
-  if(active)rows.map.needsUpdate=dyes.map.needsUpdate=true
+  if(active){
+   if(G.Rows46&&G.ANS_CALC46!==false){let top=1;for(let j=0;j<L;j++)if(num[j]>top)top=num[j];G.Rows46(rows.map,top);G.Rows46(dyes.map,people.length)}
+   else rows.map.needsUpdate=dyes.map.needsUpdate=true
+  }
   const ext=batch.perf34?.active?batch.perf34.add(people):added(people)
   return {triangles:tri+ext,calls:((multi||!gl&&opt.multi!==false)&&active?1:active)+(ext?1:0),groups:active,registeredTriangles:ext}
  }

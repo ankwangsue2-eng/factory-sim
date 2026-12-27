@@ -278,7 +278,8 @@ function rows31(t,used){
     if(im.height!==h){t.dispose();im.height=h;im.data=t.full31.subarray(0,h*cols)}
     t.height31=h
   }
-  t.needsUpdate=true
+  // 한 장에 층·시간표·주차 사람이 같은 표를 차례로 씀: 이번에 쓴 줄까지만 보냄
+  if(globalThis.Rows46)globalThis.Rows46(t,used,h);else t.needsUpdate=true
 }
 function bytes31(text){
   if(typeof Uint8Array.fromBase64==='function')return Uint8Array.fromBase64(text)

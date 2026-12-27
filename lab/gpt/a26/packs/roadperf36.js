@@ -98,20 +98,50 @@ function flush(q,N){
  m.setDrawRange(0,q.n*N*3);q.run36=N*3
  s.instanceCount=q.k
  q.m.visible=q.n>0;q.s.visible=q.k>0
- if(q.n)q.sheet36.needsUpdate=true
+ if(q.n){if(G.Rows46)G.Rows46(q.sheet36,ceil(q.n/1024));else q.sheet36.needsUpdate=true}
  if(q.k){q.idx.updateRange.count=q.k;q.idx.needsUpdate=true}
  q.tri=q.n*N
 }
+// ── 계산 줄이기(12/27) ── 그림은 그대로.
+// 세모 하나하나가 화소에 걸리는지 보는 셈(touch36)이 한 장에 16~20 ms 였음(지상 차 44대, 세모 17만).
+//  · 움직이는 차: 줄인 벌이면 세모가 얼마 안 되므로 32개 묶음째로 화면 밖인지만 보고 다 그림(안 걸리는 세모는 어차피 아무 점도 안 찍음).
+//  · 세워 둔 차: 화면을 움직이는 동안은 묶음째로, 화면이 멈추면 조금씩 나누어 셈하고 다 되면 그 결과를 계속 씀.
+// 묶음째로 그릴 세모가 WHOLE 를 넘으면(가까이서 온 모양) 전처럼 세모마다 셈하되, 안 움직인 차는 지난 셈을 다시 씀.
+const WHOLE=3e5,BUDGET=5,calm46=()=>G.ANS_CALC46!==false // 끄기: ANS_CALC46=false (켬/끔 견줄 때)
+const keyOf=p=>[p.x,p.y,p.z,p.o,p.a,p.b,p.d,p.q,p.w,p.h].join()
+const same20=(a,b,o)=>{for(let i=0;i<20;i++)if(a[i]!==b[o+i])return false;return true}
+// 차 하나의 결과를 붙임. 화면·차가 그대로면 지난 셈을 베낌
+function kept(ctx,q,p,on,N,id,buf,ref,type,stat,car,key){
+ const book=ctx.kept??=new WeakMap();let m=book.get(car)
+ if(m&&m.key===key&&m.N===N&&m.id===id&&m.ref===ref&&same20(m.rec,buf,20*id)){
+  reserve(q,q.n+m.rows.length/4);q.bit.array.set(m.rows,q.n*4);q.n+=m.rows.length/4;stat.vehicles++;stat.in+=ref.length*16;stat.empty+=ref.length*16-m.rows.length/4*N;return
+ }
+ const at=q.n;issue(ctx,q,p,on,N,id,buf,ref,type,null,stat)
+ if(!m)book.set(car,m={rec:new Float32Array(20)})
+ m.key=key;m.N=N;m.id=id;m.ref=ref;m.rec.set(buf.subarray(20*id,20*id+20));m.rows=q.bit.array.slice(at*4,q.n*4)
+}
+const isKept=(ctx,car,key,N,id,ref,buf)=>{const m=ctx.kept?.get(car);return !!m&&m.key===key&&m.N===N&&m.id===id&&m.ref===ref&&same20(m.rec,buf,20*id)}
 function pass(ctx,q,p,fr,on,live){
- const stat=detailStats(),one=ctx.one,buf=ctx.st.stream.rec,px=cssPx(ctx,p),N=step(p,on,!!one.pick?.(0,px))
+ const stat=detailStats(),one=ctx.one,buf=ctx.st.stream.rec,px=cssPx(ctx,p);let N=step(p,on,!!one.pick?.(0,px))
  q.n=q.k=0
  const items=live?[...ctx.st.cars.values()].filter(c=>c.live):parked(ctx,fr,on,stat)
+ const go=[];let total=0
  for(const c of items){
   if(!c.show||!inFrustum(c,fr,3.3)){stat.off++;continue}
   if(on&&covered(ctx,c.x,c.y+1.08,c.z,3.3)){stat.blocked++;continue}
-  const o=20*c.slot
-  const ref=fineRef(one,c.type,buf,o,px)||one.near[c.type]
-  issue(ctx,q,p,on,N,c.slot,buf,ref,c.type,null,stat)
+  const ref=fineRef(one,c.type,buf,20*c.slot,px)||one.near[c.type]
+  go.push([c,ref]);total+=ref.length*16
+ }
+ const key=N===32?'':keyOf(p)
+ if(calm46()&&N!==32&&(total<=WHOLE||!live&&total<=2*WHOLE)){
+  // 화면이 멈춰 있으면 한 장에 몇 대씩 미리 셈해 두었다가 모두 되면 바꿈
+  let ready=!live&&key===q.key46
+  if(ready){const end=performance.now()+BUDGET,tmp=q.tmp46??={n:0,cap:0,k:0};for(const [c,ref] of go)if(!isKept(ctx,c,key,N,c.slot,ref,buf)){if(performance.now()>end){ready=false;break}tmp.n=0;kept(ctx,tmp,p,on,N,c.slot,buf,ref,c.type,detailStats(),c,key)}}
+  if(!ready)N=32
+ }
+ if(!live)q.key46=key
+ for(const [c,ref] of go){
+  if(N===32)issue(ctx,q,p,on,N,c.slot,buf,ref,c.type,null,stat);else kept(ctx,q,p,on,N,c.slot,buf,ref,c.type,stat,c,key)
   q.idx.setX(q.k++,c.slot)
  }
  flush(q,N)
@@ -124,14 +154,23 @@ function inFrustum(c,fr,r){
 }
 function moving(st,items,bones,work,fr){
  const c=st.road36,on=enabled(),{R}=c.io,q=st.live
- const p=projection(c,R.domElement.width,R.domElement.height,c.aa),px=cssPx(c,p),N=step(p,on,!!c.one.pick?.(0,px)),buf=st.stream.rec
+ const p=projection(c,R.domElement.width,R.domElement.height,c.aa),px=cssPx(c,p),buf=st.stream.rec
+ let N=step(p,on,!!c.one.pick?.(0,px))
  const stat=c.stat.drive=detailStats()
  q.n=0
  c.work=work
+ const go=[];let total=0
  for(let i=0;i<items.length;i++){
   const item=items[i],car=item.c
   if(on&&covered(c,car.x,car.y+1.4,car.z,item.w?car.length*.6+1:3.35)){stat.blocked++;continue}
-  issue(c,q,p,on,N,452+i,buf,!item.w&&fineRef(c.one,item.v.i,buf,20*(452+i),px)||item.lod,item.w?25:item.v.i,item.w?bones:null,stat)
+  const ref=!item.w&&fineRef(c.one,item.v.i,buf,20*(452+i),px)||item.lod
+  go.push([item,ref,452+i]);total+=ref.length*16
+ }
+ if(calm46()&&total<=WHOLE)N=32
+ const key=N===32?'':keyOf(p)
+ for(const [item,ref,id] of go){
+  if(N===32||item.w)issue(c,q,p,on,N,id,buf,ref,item.w?25:item.v.i,item.w?bones:null,stat)
+  else kept(c,q,p,on,N,id,buf,ref,item.v.i,stat,item.c,key)
  }
  flush(q,N);stat.out=q.tri
 }
@@ -222,6 +261,22 @@ function intervals(tex,work){
  }
  return out
 }
+// 32개 묶음 하나를 감싼 상자(네 개 묶음 상자 여덟을 합침)
+function tiles36(tex,work){
+ const raw=tex.image.data,out=new Float32Array(floor(raw.length/192)*6)
+ for(let b=0;b<out.length/6;b++){
+  let x0=1/0,y0=1/0,z0=1/0,x1=-1/0,y1=-1/0,z1=-1/0
+  for(let t=b*192;t<b*192+192;t+=2){
+   const u=raw[t],v=raw[t+1];if(!(u|v))continue
+   const x=(u&4095)/4095*(work?4:2.5)-(work?2:1.25),y=(u>>>12&4095)/4095*(work?5:2.05)-(work?.5:.05),z=(v&8191)/8191*(work?12:5.5)-(work?6:2.75)
+   if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;if(z<z0)z0=z;if(z>z1)z1=z
+  }
+  const j=b*6
+  if(!Number.isFinite(x0)){out[j+3]=-1;continue}
+  out[j]=(x0+x1)*.5;out[j+1]=(y0+y1)*.5;out[j+2]=(z0+z1)*.5;out[j+3]=(x1-x0)*.5+1e-5;out[j+4]=(y1-y0)*.5+1e-5;out[j+5]=(z1-z0)*.5+1e-5
+ }
+ return out
+}
 function issue(c,q,p,on,N,id,buf,ref,type,bones,stats){
  const start=20*id,work=type===25,origin=buf[start],up=buf[start+1],depth=buf[start+2],yaw=buf[start+3],pitch=buf[start+4]
  const closed=!work&&!buf[start+16]&&!buf[start+12]&&!buf[start+13]&&!buf[start+14]&&!buf[start+15]
@@ -247,7 +302,7 @@ function issue(c,q,p,on,N,id,buf,ref,type,bones,stats){
  reserve(q,q.n+a.length*16/N)
  const w=q.bit.array
  let z=q.n*4
- if(N===32){
+ if(N===32&&!(on&&p.single)){
   for(let i=0;i<a.length;i+=2){
    w[z++]=a[i];w[z++]=id;w[z++]=a[i+1];w[z++]=work?4:ref.lv||0
   }
@@ -256,8 +311,8 @@ function issue(c,q,p,on,N,id,buf,ref,type,bones,stats){
  const C=cos(yaw),S=sin(yaw),U=cos(pitch),V=sin(pitch)
  const A=p.x*C-p.z*S,B=p.x*S+p.z*C,D0=p.y*U+B*V,E=B*U-p.y*V,F=p.a*C-p.d*S,H=p.a*S+p.d*C,I=p.b*U+H*V,J=H*U-p.b*V
  const X=origin*p.x+up*p.y+depth*p.z+p.o,Y=origin*p.a+up*p.b+depth*p.d+p.q
- const t=work?(c.workB??=intervals(c.work.sheet,true)):(c.passB??=intervals(c.one.tex,false))
- const n=32/SUB,lv=work?4:ref.lv||0,eps=p.pad,Xhi=p.w-1+eps,Yhi=p.h-1+eps
+ const t=N===32?(work?(c.workT??=tiles36(c.work.sheet,true)):(c.passT??=tiles36(c.one.tex,false))):work?(c.workB??=intervals(c.work.sheet,true)):(c.passB??=intervals(c.one.tex,false))
+ const n=N===32?1:32/SUB,lv=work?4:ref.lv||0,eps=p.pad,Xhi=p.w-1+eps,Yhi=p.h-1+eps
  const raw=(work?c.work.sheet:c.one.tex).image.data
  const mx=(work?4:2.5)/4095,my=(work?5:2.05)/4095,mz=(work?12:5.5)/8191
  let ax36,ay36,az36,dx36,dy36,dz36,px36,py36
@@ -302,6 +357,7 @@ function issue(c,q,p,on,N,id,buf,ref,type,bones,stats){
     const yy=dx*x+dy*y+dz*d+oy,wy=bx*u+by*v+bz*l
     if(yy-wy>Yhi||yy+wy< -eps||ceil(yy-wy-eps)>yy+wy+eps)continue
    }
+   if(N===32){w[z++]=tile;w[z++]=id;w[z++]=part;w[z++]=lv;continue}
    if(!bypass&&(uncertain||p.u>2.5)){
     const first=tile*192+h*SUB*6
     let hit=false

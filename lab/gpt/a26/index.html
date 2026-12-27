@@ -4628,6 +4628,15 @@ const Lean26=window.Lean26=(()=>{
  return {q,square(n,size,pow){if(q&&n>4&&size>0)for(let k=4;k<n;k++)if(gap(n,k,pow)*size<=q)return k;return n}}
 })()
 // 화면에서 반 점보다 작은 조각만 안 그림(광수 12/27 11:45). errs = 벌마다 겉모양 오차(m, 0번 = 온 모양), px = 1 m 가 화면 몇 점(CSS)인지. 끄기: 주소에 &fine45=0
+// 숫자 그림(DataTexture)에서 쓴 줄까지만 올림. 처음 자리를 잡을 때(그래픽이 끊겼다 살아난 뒤도)는 온 높이로
+window.Rows46=(t,used,full)=>{
+ const P=R.properties,im=t.image,first=!t.rows46
+ if(full||first)t.rows46=full||im.height
+ if(first){const back=()=>{t.image.height=t.rows46;t.wait46=0},then=t.onUpdate;t.onUpdate=function(...a){back();then?.apply(this,a)};t.addEventListener('dispose',back)}
+ used=t.wait46=Math.max(1,used,t.wait46||0) // 아직 안 올라간 줄이 있으면 그것까지
+ im.height=P.get(t).__webglInit&&P.get(t.source).__version!==undefined?Math.min(t.rows46,used):t.rows46
+ t.needsUpdate=true
+}
 const Fine45=window.Fine45={on:new URLSearchParams(location.search).get('fine45')!=='0',
  level(errs,px){if(!this.on||!errs||!(px>0))return 0;const m=px*Math.max(window.devicePixelRatio||1,R.getPixelRatio());let l=0;while(l+1<errs.length&&errs[l+1]*m<.5)l++;return l}}
 // 움직이지 않는 큰 물건(테라스 카페·작은 모형 차·쇼윈도·바깥벽 장식·가로 시설·유리 안 실내)에도 같은 규칙: 화면에 비친 오차가 반 점보다 작은 조각만 안 그림.
