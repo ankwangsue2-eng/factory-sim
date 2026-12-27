@@ -291,7 +291,7 @@ function pack42(g,q,vo,slot,io){
 // Only typed arrays are retained. Never pin an actor, an atlas, or a floor.
 // Pack local indices at 16 bits when possible, then restore the original
 // 32-bit stream (including part order) while joining pieces.
-const shared42=new Map(),limit42=5*1024*1024
+const shared42=new Map(),limit42=3*1024*1024
 let bytes42=0,hits42=0,miss42=0,baked42=0
 // Shared hot blocks. A 16-bit colour index refers to the same point for all
 // dyes of a pattern. The packed catalogue is optional and never blocks entry.
@@ -353,6 +353,14 @@ function bytesAt42(id){
  remember42(id,{u,size:n+320})
  return u
 }
+if(fast42)W.index45=id=>{
+ const hit=recent42(id)
+ if(hit?.ix45)return hit.ix45
+ const view=new Uint16Array((hit?.u||bytesAt42(id)).buffer)
+ const stored=shared42.get(id)
+ if(stored)stored.ix45=view
+ return view
+}
 function read42(row){
  const get=bytesAt42,u16=i=>new Uint16Array(get(i).buffer)
  const ix=u16(row[0]),P=new Int16Array(get(row[1]).buffer),n=P.length/3
@@ -363,7 +371,7 @@ function read42(row){
   for(let i=0;i<A.aT.length;i+=2)A.aT[i]&=~1023
  }
  const palette=row[10]>=0?u16(row[10]):null
- return {n,ix,data:A,palette}
+ return {n,ix,data:A,palette,levels45:row}
 }
 function piece42(T,plan){
  const row=W.baked42?.rows[plan.key42]
@@ -388,9 +396,12 @@ function fitted42(T,plans,slot){
  for(const b of pieces){n+=b.n;k+=b.ix.length}
  const g=meshData(T,n,k),A=g.attributes,I=g.index.array
  A.aS.array.fill(slot)
+ const parts45=g.userData.parts45=new Int32Array(6*pieces.length)
  let v=0,j=0
  for(let q=0;q<pieces.length;q++){
-  const b=pieces[q]
+  const b=pieces[q],r=b.levels45,t=6*q
+  parts45[t]=v;parts45[t+1]=j;parts45[t+2]=j+b.ix.length
+  for(let l=1;l<=3;l++)parts45[t+2+l]=r?r[12+l]:-1
   for(const id in b.data){
    const a=A[id]
    if(id==='aC'&&b.palette){
@@ -417,7 +428,8 @@ if(fast42)W.stats42=()=>({bytes:bytes42,entries:shared42.size,hits:hits42,misses
 // unpack only independent catalogue blocks. Never reserve a face, change a
 // wardrobe profile, or leave an incomplete character in a render stream.
 function warmer42(batch,ids,book){
- let floor=null,roster=null,season=null,i=0,plans=null,job=0,ids42=null,k=0
+ let owner=0,serial=0,season=null,i=0,plans=null,job=0,ids42=null,k=0
+ const rosters=new WeakMap()
  const seen=new WeakSet()
  let prior=-1
  return function warm(list,frame){
@@ -426,8 +438,9 @@ function warmer42(batch,ids,book){
   const e=G.People6?.live,people=e?.sim?.roster
   if(!people||!people.length)return
   for(const a of list)seen.add(a)
-  if(floor!==e||people!==roster||season!==book.season){
-   floor=e;roster=people;season=book.season;i=0;plans=ids42=null
+  if(!rosters.has(people))rosters.set(people,++serial)
+  if(owner!==rosters.get(people)||season!==book.season){
+   owner=rosters.get(people);season=book.season;i=0;plans=ids42=null
    return
   }
   const end=performance.now()+1.6
@@ -443,8 +456,8 @@ function warmer42(batch,ids,book){
      if(row){ids42=row.slice(0,11);k=0}
     }else plans=null
    }else{
-    if(i>=roster.length)return
-    const a=roster[i++],p=a.look34||ids.get(a)
+    if(i>=people.length)return
+    const a=people[i++],p=a.look34||ids.get(a)
     if(seen.has(a)||!p?.맞춤||p.맞춤==='K'||p.계절!==season)continue
     plans=W.fabric42(p);job=0
    }
@@ -456,11 +469,8 @@ function warmer42(batch,ids,book){
 if(fast42)W.formIndex42=function(plan){
  const row=W.baked42?.rows[plan.key42]
  if(!row)return null
- const src=new Uint16Array(bytesAt42(row[0]).buffer)
- const old=new Uint16Array(bytesAt42(row[11]).buffer)
- const ix=new Uint16Array(src.length)
- for(let i=0;i<src.length;i++)ix[i]=old[src[i]]
- return ix
+ if(row[12]>=0)return new Uint16Array(bytesAt42(row[12]).buffer)
+ return null
 }
 function staticExtras42(L){
  let n=0,k=0

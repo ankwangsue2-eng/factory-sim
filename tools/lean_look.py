@@ -4,7 +4,8 @@ import sys,os,json,io,time,subprocess,re
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageChops
 here=os.path.dirname(os.path.abspath(__file__));out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977')
-subprocess.run([sys.executable,here+'/same_view.py','x','--pre'],check=True,stdout=subprocess.DEVNULL)
+FINE=os.environ.get('FINE')  # FINE=1: 같은 판에서 &fine45=0 과 1 을 견줌(전 판 안 만듦)
+if not FINE:subprocess.run([sys.executable,here+'/same_view.py','x','--pre'],check=True,stdout=subprocess.DEVNULL)
 TRI=re.search(r"JS='''(.*?)'''",open(here+'/tri_names.py').read(),re.S).group(1)
 SPOT='''async re=>{const own=R.renderBufferDirect,set=new Set(),q=new RegExp(re);R.renderBufferDirect=function(c,s,g,m,o,r){if(o.isMesh&&!g.isInstancedBufferGeometry&&!o.isInstancedMesh&&q.test(o.name))set.add(o);return own.call(this,c,s,g,m,o,r)}
  dirty=true;await boot.frame();await boot.frame();R.renderBufferDirect=own;const n=new Map(),v=new THREE.Vector3()
@@ -18,7 +19,7 @@ with sync_playwright() as w:
     spots=held=None;pic={};r={}
     for d in ('a26pre','a26'):
       p=b.new_page(viewport={'width':390,'height':760},device_scale_factor=2);p.set_default_timeout(400000);errs=[];p.on('pageerror',lambda e:errs.append(str(e)[:200]))
-      p.goto(f'http://127.0.0.1:{port}/{d}/index.html?people=1&at=780&seed=7'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(3000)
+      p.goto(f'http://127.0.0.1:{port}/{"a26" if FINE else d}/index.html?people=1&at=780&seed=7'+('&fine45=0' if FINE and d=='a26pre' else '')+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(3000)
       p.evaluate('()=>{if(window.Day33)Day33.paused=true}');t=time.time();ok=p.evaluate('async k=>!!(await enterFloor(k))',f);sec=round(time.time()-t,1);p.wait_for_timeout(9000)
       T=p.evaluate(TRI);r[d]={'초':sec,'열림':ok,'세모':T['sum'],'상태줄':T['status'],'사람':T['people'],'오류':errs,'이름':T['rows'][:60]};print(f,d,{k:r[d][k] for k in ('초','열림','세모','상태줄','사람','오류')},flush=True)
       for x in T['rows'][:14]:print('   ',x[1],x[2],x[0],flush=True)
@@ -28,10 +29,16 @@ with sync_playwright() as w:
       def snap(name,pose,hide):
         p.evaluate('([a,h])=>{const L=People6?.live;if(L?.control)L.control.hide=h;finishInertia();armed=false;view=-2;paused=true;b5Time=9.91;setPose(a);dirty=true}',[pose,hide]);p.wait_for_timeout(1500);p.evaluate('async()=>{b5Time=9.91;dirty=true;await boot.frame();dirty=true;await boot.frame()}');p.wait_for_timeout(700)
         pic.setdefault(name,[]).append(Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB'))
+      home=p.evaluate('()=>readPose()')
+      if FINE:
+        for nm,k in (('전체',1),('중간',.45),('조금가까이',.2)):snap(f'{f}_{nm}',home[:5]+[home[5]*k],False)
       for i,s in enumerate(spots['r']):snap(f'{f}_진열{i+1}',[s[0],s[1],s[2],.35,.62,.8],True)
       for k in ('A01','A07','A09','A11','A12'):
         h=next((q for q in held if q[1].startswith(k)),None)
-        if h:snap(f'{f}_든것_{h[1]}',[h[2],y+(.95 if h[4]=='hand' else 1.2),h[3],.35 if h[4]!='back' else 3.4,.5,1.3],False)
+        if h:
+          c=p.evaluate('k=>{paused=true;const a=People6.live.sim.roster.find(a=>a.id===k);return a&&a.rx!=null?[a.rx,a.ry]:null}',h[0])  # 그 사람이 지금 있는 자리(찍을 때마다 다시 봄)
+          if c:snap(f'{f}_든것_{h[1]}',[c[0],y+(.95 if h[4]=='hand' else 1.2),c[1],.35 if h[4]!='back' else 3.4,.5,2.2],False)
+          else:print('   못 찾음',h,flush=True)
       p.close()
     for n,(a,c) in pic.items():
       df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)

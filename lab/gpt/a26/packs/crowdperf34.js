@@ -39,7 +39,7 @@ function vat(o){
   if(!parts.length)return {p,n:0,count:0}
   const t=customBlock(T,parts,slot),n=t.attributes.aP.count
   const src=t.index.array,ix=n<65536?new Uint16Array(src):src
-  return {p,n,count:ix.length,ix,tmp:t,work:null}
+  return {p,n,count:ix.length,ix,tmp:t,work:null,parts45:t.userData.parts45,level45:0}
  }
  function plan(actors){
   ++tick;pending.length=0;seen.length=0
@@ -103,16 +103,64 @@ function vat(o){
   }
   sizes.length=0
  }
+ // One wardrobe vertex allocation. Only local triangle lists change. The
+ // viewport is already in physical pixels in r147, including DPR and RT scale.
+ const viewport45=new T.Vector4(),buffer45=new T.Vector2()
+ const tolerance45=[0,.004,.012,.040]
+ function density45(){
+  const ctx=batch.perf34?.context,c=ctx?.camera,r=ctx?.renderer
+  if(!W.fast42||!c?.isOrthographicCamera||!r||r.xr?.isPresenting||c.isArrayCamera)return Infinity
+  r.getCurrentViewport(viewport45)
+  let w=viewport45.z,h=viewport45.w
+  if(!(w>0&&h>0)){r.getDrawingBufferSize(buffer45);w=buffer45.x;h=buffer45.y}
+  const e=c.projectionMatrix.elements
+  if(e[3]||e[7]||e[11]||e[15]!==1||e[1]||e[4]||e[8]||e[9])return Infinity
+  const v=Math.max(Math.abs(e[0])*w,Math.abs(e[5])*h)*.5
+  return v>0?v:Infinity
+ }
+ function detail45(a,px){
+  if(!a.parts45||!Number.isFinite(px))return 0
+  const input=U.per.value,matrix=U.bones.value
+  const per=input.full31||input.image.data,m=matrix.full31||matrix.image.data
+  const k=24*a.row,t=k*12,b=per[k+1]*o.dyes.a[60*a.row+27]
+  const scale=Math.hypot(m[t+2],m[t+6],m[t+10])
+  if(!(scale>0&&b>0&&per[k]===a.row))return 0
+  const size=px*Math.max(1,scale)*Math.max(1,b,1/b,per[k+4],per[k+5])
+  // Crossing towards fewer triangles requires another 15% of headroom.
+  // Zooming in always restores detail before the half-pixel boundary.
+  for(let n=3;n>0;n--)if(size*tolerance45[n]<(n<=a.level45 ? .5 : .425))return n
+  return 0
+ }
+ function emit45(a,l,out,k){
+  const p=a.parts45,src=a.ix
+  for(let j=0;j<p.length;j+=6){
+   const id=p[j+2+l]
+   if(id<0){
+    for(let i=p[j+1];i<p[j+2];i++)out[k++]=a.v+src[i]
+   }else{
+    const cut=W.index45(id),base=a.v+p[j]
+    for(let i=0;i<cut.length;i++)out[k++]=base+cut[i]
+   }
+  }
+  return k
+ }
  function update(actors,project,count){
   plan(actors)
   if(!seen.length)return 0
   const out=g.index.array
+  const px45=density45(),hist=count.levels45=[0,0,0,0]
   let k=0,change=seen.length!==sizes.length||!!project||!!base
   for(let j=0;j<seen.length;j++){
    const a=seen[j],ix=a.ix
-   if(sizes[j]!==a.i)change=true
-   sizes[j]=a.i
-   if(project){
+   const level=detail45(a,px45)
+   hist[level]++
+   if(sizes[j]!==a.i||level!==a.level45)change=true
+   sizes[j]=a.i;a.level45=level
+   if(level){
+     // Reuse the selected range until the actor, its size or the list changes.
+     if(change){const start=k;k=emit45(a,level,out,k);a.count45=k-start}
+     else k+=a.count45
+   }else if(project){
      if(!a.work)a.work=segments(g,ix,0,a.count,a.v,true)
      k=project.clip(a.work,a.row,ix,a.v,out,k)
    }else if(change){

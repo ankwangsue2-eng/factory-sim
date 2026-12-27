@@ -466,10 +466,10 @@ function attach(S){
       if(!g.foyer42){
        let best=Infinity
        for(const q of f.moves){
-        if(!q.reserve38||!q.out||q.type!=='elevator'||!q.id.includes('고객'))continue
+        if(!q.reserve38||!q.out||!q.path?.[1]||q.type!=='elevator'||!q.id.includes('고객'))continue
         for(const p of f.p.walk){
          const d=dist(p,q.path[1])
-         if(d<4||d>9||d>=best||p.owner||!free(p,.65)||!People40.same(f,a,p[0],p[1]))continue
+         if(d<4||d>9||d>=best||p.owner||!free([p[0],p[1]],.65)||!People40.same(f,a,p[0],p[1]))continue
          g.foyer42=p;best=d
         }
        }
@@ -731,6 +731,7 @@ function attach(S){
  if(P.start>=1224)tick(0)
  function tick(t){
   const m=localTime(key,now())
+  if(G.MomBLD&&key.endsWith('F')&&(v.tempoBLD?.size||m>=1190&&m<1210))G.MomBLD.lastCall(v,f,S.active,m)
   if(v.snav)H.swing(v)
   for(const a of S.active)if(a.homeBody38){a.p38=0;a.px=a.x;a.py=a.y;if(a.cell38){a.cell38.px=a.x;a.cell38.py=a.y}}
   if(H.stage>=2){

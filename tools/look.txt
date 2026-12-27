@@ -1,6 +1,2 @@
-FLOAT_URL=http://127.0.0.1:8977 python3 tools/floor_walk.py 1F 2F 3F 4F 5F , 8F 5F 4F
-FLOAT_URL=http://127.0.0.1:8977 python3 tools/floor_walk.py B1 B2 B3 B4 B5 , B1 6F 7F
-FLOAT_URL=http://127.0.0.1:8977 python3 tools/floor_walk.py 8F 9F 10F 11F 12F , 9F 3F
-FLOAT_URL=http://127.0.0.1:8977 python3 tools/floor_walk.py 13F 14F 15F 16F 17F
-node tools/people_floor.cjs 7F --minutes 10 --seeds 3; node tools/people_floor.cjs 13F --minutes 10 --seeds 2
-node tools/people_floor.cjs 16F --minutes 10 --seeds 3; node tools/people_floor.cjs 14F --minutes 10 --seeds 2
+python3 tools/out_tri.py
+Q="&full35=0" python3 tools/out_tri.py

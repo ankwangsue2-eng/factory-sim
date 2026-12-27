@@ -1580,9 +1580,11 @@ if(fam==='연'){
   const steps26=U.steps26;
   let frame=0,bytes=0,sV=new Float32Array(0),sI=new Uint32Array(0);
   // One authored form per fixture. step only trims curve sides under one dot (see bay5).
+  // 벌마다 겉모양 오차(m). 화면에 비친 오차가 반 점(기기 점)보다 작은 벌만 씀(index.html Fine45, 12/27)
+  const ERR45=[0,.004,.012,.04];
   function prepare(b,step){
     if(b.levels[step])return b.levels[step];
-    const {r,q}=b,a=win.Shops26?.goods('5F',q,r[0],bay5(r,q,p.rooms[q.room],2,uvs,null,steps26[step]/3120*.55*(step>1?1.6:1)))||[];
+    const {r,q}=b,a=win.Shops26?.goods('5F',q,r[0],bay5(r,q,p.rooms[q.room],2,uvs,null,ERR45[step]))||[];
     const c=cos(q.a),s=sin(q.a),L=a.length;
     if(L/9*8>sV.length){sV=new Float32Array(Math.ceil(L/9*12));sI=new Uint32Array(Math.ceil(L/9*1.5))}   // 장마다 큰 빈 판을 새로 잡지 않고 한 판을 돌려 씀(값은 같음)
     const V=sV,I=sI;
@@ -1593,7 +1595,7 @@ if(fam==='연'){
      V[nv+5]=a[j+5];V[nv+6]=a[j+6];V[nv+7]=a[j+7];nv+=8
     };
     // Stitches, rims and strips thinner than a quarter of a dot cannot be told apart.
-    const thin=steps26[step]/3120*.25*(step>1?2.4:1),e=(i,k)=>{const x=a[k]-a[i],y=a[k+1]-a[i+1],z=a[k+2]-a[i+2];return Math.sqrt(x*x+y*y+z*z)},slim=j=>{
+    const thin=ERR45[step]*.25,e=(i,k)=>{const x=a[k]-a[i],y=a[k+1]-a[i+1],z=a[k+2]-a[i+2];return Math.sqrt(x*x+y*y+z*z)},slim=j=>{
      if(!step)return false;
      const A=e(j,j+9),B=e(j+9,j+18),C=e(j+18,j),s=(A+B+C)/2;
      return 2*Math.sqrt(max(0,s*(s-A)*(s-B)*(s-C)))/max(A,B,C)<thin
@@ -1611,10 +1613,10 @@ if(fam==='연'){
   // While a finger moves nothing is built. A display shows the form it already has (same goods, outline
   // within a dot or two) and the exact one for this zoom follows in idle slices, all at once.
   const SPINE=0
-  function form(b){return prepare(b,0)}
+  function form(b,step){return prepare(b,step)}
   // Clipping uses the entire display volume of the held field. No ranking, no allowance.
   function render(cam,fr,step){
-   if(win.Outfit35){step=0;win.Outfit35.refresh("5F",all,()=>{for(let b of all)b.levels.length=0})}
+   if(win.Outfit35){win.Outfit35.refresh("5F",all,()=>{for(let b of all)b.levels.length=0})}
    frame++;
    const items=[];let v=0,k=0;
    for(const b of all)if(fr.intersectsSphere(b.sphere)){b.last=frame;const g=form(b,step);items.push([b,g]);v+=g.V.length/8;k+=g.I.length}
@@ -2972,7 +2974,7 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
    return true
   }
   // Whole-screen level by zoom only; it lets go a little lower than it takes hold.
-  const pick=()=>0;
+  const pick=span=>win.Fine45?.level([0,.004,.012,.04],innerHeight/span)||0;
   const show=r=>{if(r.fitting35>=0&&!win.Outfit35?.interior("5F",r.fitting35))return false; if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
