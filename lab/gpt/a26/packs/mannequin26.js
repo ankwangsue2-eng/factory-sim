@@ -911,7 +911,7 @@ function levelsOf(g,overview){
  for(let f of tri)if(!labels.has(f[3]))labels.set(f[3],label++)
  // The largest upstairs collection is only 12–15 pixels tall in a floor view.
  // Keep its last contraction below one pixel, even on the return trip.
- const scales=overview?[0,.015,.039,.085,.106]:[0,.015,.039,.085]
+ const scales=[0]
  return scales.map(e=>{
   const link=new Int32Array(pos.length).fill(-1)
   let dev=0
@@ -1026,11 +1026,6 @@ function assemble(T,records){
    let n=-1
    if(fr.intersectsBox(r.box)){
     n=0
-    if(!force)for(let i=1;i<r.group.length;i++){
-     // Hysteresis to avoid toggling at the zoom boundary.
-     const limit=i===4?(r.lod===4?.98:.9):(i<=r.lod?1.78:1.53)
-     if(scale*r.group[i].d<limit)n=i
-    }
    }
    if(n!==r.lod)change=true
    r.lod=n
@@ -1063,7 +1058,8 @@ function install1(T,u){
   regs.push({id:b.id,at,rise:p.z-lot.bottom,angle:atan2(nx,-ny)})
  }
  if(!regs.length)return
- let group=assemble(T,regs)
+ let group=root.Outfit35?.forms(T,regs,'1F')||assemble(T,regs)
+ root.Goods40A?.form(T,group,'1F')
  let view=u.view,free=u.free
  u.mannequin26=group;u.scene.add(group.mesh)
  u.scene.userData.forms26=new Set(regs.map(r=>r.id))
@@ -1085,7 +1081,8 @@ function install1(T,u){
 // index range here so a newly visited floor cannot draw the previous view.
 function mount(T,parent,records,name){
  if(!records.length)return null
- const unit=assemble(T,records),gate=new T.LOD()
+ const unit=(/^[2-6]F$|^street$/.test(name)&&root.Outfit35?.forms(T,records,name))||assemble(T,records),gate=new T.LOD()
+ root.Goods40A?.form(T,unit,name)
  gate.name='Mannequin26 / '+name
  gate.add(unit.mesh)
  const canvas=root.R6Health?.gl?.canvas||document.querySelector('canvas')

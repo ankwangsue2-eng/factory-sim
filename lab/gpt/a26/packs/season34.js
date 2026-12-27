@@ -1,6 +1,7 @@
 /* AN'S season34 · ci/17 · THREE r147. No extra files, timers, camera LOD or changes to glass. */
 ;(function(G){
 'use strict'
+const s38=G.ANSSeason38
 const T=G.THREE,N=['봄','여름','가을','겨울'],V=T.Vector3,{PI,cos,sin,sqrt,min,max,abs}=Math,
  clamp=(v,a=0,b=1)=>min(b,max(a,v)),tau=PI*2,col=h=>new T.Color(h).convertSRGBToLinear(),
  s34={value:0},d34={value:new V()},rain34={value:0},U={s34,d34,rain34},
@@ -77,6 +78,7 @@ function vista(m){
  land*=mix(vec3(1.),mat34,grass34);
  if(s34>2.5)land=mix(land,daylight26(vec3(.88,.914,.95),vec3(.82,.71,.756),vec3(.234,.297,.412)),(.24+.51*grass34)*smoothstep(.02,.37,land.g*2.));
  col=mix(land,fog,haze);`)
+ s38?.vista(m)
 }
 // Each quarter of the 1024 atlas holds four deterministic sprays. The same
 // cutouts are sampled by the colour and shadow passes.
@@ -137,7 +139,7 @@ function patch(m,id,fn){
   old.call(this,sh,R);if(sh.fragmentShader.includes("uniform float s34,rain34;"))return
   Object.assign(sh.uniforms,U,{atlas34:{value:tex}})
   sh.fragmentShader='uniform float s34,rain34;uniform sampler2D atlas34;\n'+sh.fragmentShader
-  fn(sh)
+  fn(sh);s38?.shade(sh,id)
  }
  m.needsUpdate=true
 }
@@ -294,6 +296,7 @@ function pot(o,office=false){
    pine?[[.23,.399,.083],[.055,.177,.058],[.139,.263,.059],y>1.40?[.374,.47,.425]:[.052,.134,.093]]:
    [[.34,.53,.066],[.064,.247,.062],side?[.911,.441,.024]:[.686,.128,.021],[.618,.661,.713]])[j]
   if(!office&&j===3&&g.attributes.normal?.getY(i)>.20)c=[.8,.88,.97]
+  if(s38)c=s38.tint(c,j,pine,office,g.attributes.normal?.getY(i)>.20,u,v)
   a.setXYZ(i,c[0]*f,c[1]*f,c[2]*f)
  }
  rec.rev=stamp;if(L.length)a.needsUpdate=true
@@ -312,9 +315,8 @@ function apply(root){
 // All natural debris and flower beds form one static mesh, rebuilt only on
 // explicit season changes. Root positions, road paint and door clearances stay put.
 function scatter(){
- // 아래 것(땅·4층 화단) 먼저, 8층 하늘 마당 것(P8)은 뒤에: 4~7층 보기에선 8층 몫을 안 그림(광수 12/27 "공중에 떠 있다")
- const R=rng(17034),P0=[],A0=[],P8=[],A8=[],j=s34.value,tri=(a,b,c,h,k=1)=>{
-  const up=a[1]>30,P=up?P8:P0,A=up?A8:A0;P.push(...a,...b,...c);const z=col(h).multiplyScalar(k)
+ const R=rng(17034),P=[],A=[],j=s34.value,tri=(a,b,c,h,k=1)=>{
+  P.push(...a,...b,...c);const z=col(h).multiplyScalar(k)
   for(let n=0;n<3;n++)A.push(z.r,z.g,z.b)
  }
  function blade(x,y,z,w,l,a,h,r=.006){
@@ -359,7 +361,7 @@ function scatter(){
   // Banks remain in planting strips, away from crossings and exits.
   for(const [x,z,l]of [[266,39.63,21.94],[266,30.94,21.9],[266,68.7,25],[312.4,68.8,23.1],[347.1,63.8,28.3],[347,-62.54,29.6]])
    drift(x,.403,z,l,.31,.225)
-  for(let x of [236.2,379.76])for(let z=-60;z<60;z+=12)
+  for(let x of [236.2,379.76])for(let z=-60;z<(s38&&x>370?38:60);z+=12)
    drift(x-.37,.402,z,.8,.66,.21)
   for(let x of [296.8,303.2])drift(x-1.99,35.315,-39.67,3.98,.153,.19)
   for(let x of [293.35,306.65])drift(x-.72,34.713,-42.50,1.45,.165,.159)
@@ -384,9 +386,9 @@ function scatter(){
   }
  }
  const g=new T.BufferGeometry()
- g.setAttribute('position',new T.Float32BufferAttribute(P0.concat(P8),3));g.setAttribute('color',new T.Float32BufferAttribute(A0.concat(A8),3));g.computeVertexNormals()
+ g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('color',new T.Float32BufferAttribute(A,3));g.computeVertexNormals()
  const m=new T.Mesh(g,new T.MeshLambertMaterial({side:T.DoubleSide,vertexColors:true}))
- m.receiveShadow=true;m.name='S34 · 가로 화단과 꽃잎';m.userData.low=P0.length/3;return m
+ m.receiveShadow=true;m.name='S34 · 가로 화단과 꽃잎';return m
 }
 // One world-space point buffer. The shader moves the seeds, not a camera
 // billboard. Static stone, vehicles, people and precipitation share depth.
@@ -411,14 +413,16 @@ function weather(){
  for(let x of [293.3,306.7])shower(x,34.75,-42.6,4.2,1.63,43)
  const g=new T.BufferGeometry()
  g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('flight',new T.Float32BufferAttribute(A,4))
- const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U,t:{value:0},ppm:{value:25},dim:{value:1}},
- vertexShader:`attribute vec4 flight;uniform float s34,rain34,t,ppm,dim;varying vec3 tint;varying vec3 spin;
+ const mat=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{...U,wind35:{value:new T.Vector2()},t:{value:0},ppm:{value:25},dim:{value:1}},
+ vertexShader:`attribute vec4 flight;uniform vec2 wind35;uniform float s34,rain34,t,ppm,dim;varying vec3 tint;varying vec3 spin;
  void main(){
   bool foliage=s34==0.||s34==2.,rain=s34==1.;
   if((flight.w>.5)!=foliage||(rain&&rain34<.005)){gl_PointSize=1.;gl_Position=vec4(0.,0.,2.,1.);return;}
   vec3 p=position;float k=flight.z,ph=fract(flight.y+t*(rain?11.:foliage?.78:1.31)*(.72+k*.5)/flight.x);
   float a=k*99.+t*(.98+k*1.2);p.y+=flight.x*(1.-ph);
   p.x+=rain?ph*1.2:(.16+.52*k)*sin(a)+ph*.77;p.z+=rain?ph*.41:.52*cos(a*.69);
+  p.xz+=wind35*(rain?.31:.85)*ph*(.66+.34*sin(t*.93+k*4.));
+  if(position.y<3.&&p.x>264.&&p.x<336.&&p.z>-60.&&p.z<30.||p.x>292.&&p.x<308.&&p.z>29.&&p.z<34.8&&p.y<5.1){gl_Position=vec4(2.,2.,2.,1.);gl_PointSize=1.;return;}
   gl_Position=projectionMatrix*viewMatrix*vec4(p,1.);
   gl_PointSize=clamp(ppm*(rain?.315:foliage?.098:.058)*(.67+.76*k),rain?3.:1.3,42.);
   tint=s34==0.?mix(vec3(1.,.44,.59),vec3(1.),k):s34==2.?mix(vec3(.77,.042,.009),vec3(1.,.61,.017),k):vec3(.87,.943,1.);
@@ -525,7 +529,7 @@ function cleaner(){
  const m=new T.Mesh(g,new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide}))
  m.name='S34 · 가을 미화';m.position.set(289.15,.305,37.28);m.rotation.y=-1.23
  m.update=t=>{
-  m.visible=s34.value===2&&lastDay!==2
+  m.visible=(!s38||G.ANS_PEOPLE35)&&s34.value===2&&lastDay!==2
   if(!m.visible)return
   const phase=t*2.73,k=cos(phase),lift=.061*max(0,-sin(phase))
   const move=(i,w)=>{let a=i*3;p.setXYZ(i,P[a]+.362*k*w,P[a+1]+lift*w,P[a+2]-.038*k*k*w)}
@@ -540,13 +544,15 @@ function cleaner(){
 let revision=-1,sourceC,oldFloor=-1,floorT=0
 function refreshScatter(){
  if(scat){scat.removeFromParent();scat.geometry.dispose();scat.material.dispose()}
- scat=scatter();K.S.add(scat)
+ scat=scatter();s38?.strata(scat);K.S.add(scat)
 }
 function start(k){
  if(K)return
- K=k;tex=atlas();ui()
+ K=k;tex=atlas();if(!s38)ui()
+ G.Weather35?.ui(k)
  apply(k.S);apply(k.D);autoSnow(k.carFinish)
  refreshScatter();precip=weather();broom=cleaner();steam=breath()
+ s38?.air(precip.material)
  k.D.add(broom,precip,steam);broom.update(0);steam.visible=false
  if(k.day()>=0)light(k.day())
 }
@@ -559,12 +565,13 @@ function weatherAt(ppm){
  const u=precip.material.uniforms
  u.ppm.value=ppm;u.t.value=clock;u.dim.value=[1,.82,.57][max(0,lastDay)]
  precip.visible=j!==1||rain34.value>.002
+ G.Weather35?.sky(precip,j,rain34,shower)
 }
 function frame(dt,cam,target,span){
  if(!K)return
  checkDate()
  if(oldFloor!==-1){
-  oldFloor=-1;sourceC=null;K.D.add(precip);scat.visible=true;scat.geometry.setDrawRange(0,Infinity);K.redraw()
+  oldFloor=-1;sourceC=null;K.D.add(precip);scat.visible=true;s38?.cut(scat,0);K.redraw()
  }
  if(lastDay!==K.day())light(K.day())
  if(revision!==stamp){
@@ -584,12 +591,16 @@ function frame(dt,cam,target,span){
 function floor(C,cam,span,t,p,day){
  if(!K)return false
  checkDate()
- const change=sourceC!==C.scene||oldFloor!==stamp
+ // Three r147 allocates a unique numeric id for each Object3D.
+ const sceneKey39=G.ANS_MEMORY39?C.scene.id:C.scene
+ const change=sourceC!==sceneKey39||oldFloor!==stamp
  if(change){
-  floorT=t;sourceC=C.scene;oldFloor=stamp;apply(K.S);apply(C.scene)
+  floorT=t;sourceC=sceneKey39;oldFloor=stamp;apply(K.S);apply(C.scene)
   if(precip.parent!==K.S)K.S.add(precip)
+  s38?.deck(C,pot)
   if(day!==lastDay)light(day)
  }
+ if(s38&&day!==lastDay)light(day)
  const f=C.floor12,x=p[0],z=p[2]
  // Do not animate a cached indoor frame or draw through the section cut.
  const sky=(f>=4&&f<=8&&x>279&&x<321&&z>-44&&z<13&&(f===4?z>-21:f===8?z<-34:z>-19))
@@ -597,7 +608,7 @@ function floor(C,cam,span,t,p,day){
   clock+=clamp((t-floorT)||0,0,.2)
   weatherAt(K.R.domElement.height/span)
  }else precip.visible=false
- floorT=t;scat.visible=f>=4;scat.geometry.setDrawRange(0,f<8?scat.userData.low:Infinity)
+ floorT=t;if(s38)s38.cut(scat,C.photoExterior?0:f);else scat.visible=f>=4
  return change||sky&&precip.visible
 }
 function atMinute(t){
@@ -605,6 +616,6 @@ function atMinute(t){
  if(n!==minutes){minutes=n;if(K){light(K.day());K.redraw()}}
 }
 G.ANSSeason34={start,light,vista,calendar,frame,floor,atMinute,audit,
- get automatic(){return !manual},rain(v){shower=v==null?null:!!v;if(K){weatherAt(K.R.domElement.height/20);K.redraw()}},
+ get automatic(){return !manual},rain(v){if(G.Weather35){G.Weather35.set(v==null?'자동':v?'비':'맑음');return}shower=v==null?null:!!v;if(K){weatherAt(K.R.domElement.height/20);K.redraw()}},
  pauseAt(t){clock=+t;K?.redraw()}}
 })(window)

@@ -611,7 +611,7 @@ function align(key,list,t){
    const n=a.f.nav,c=a.chair>=0?a.chair:a.pull4?.index??-1
    const x=a.rx-u,z=a.ry-v,d=Math.sqrt(x*x+z*z)
    const safe=(x,z)=>n.free(x,z,n.tight(x,z,c)?.165:.19,c)
-   if(d<.042&&safe(a.rx,a.ry))continue
+   if((d<.042||a.pull4?.stand38)&&safe(a.rx,a.ry))continue
    const r=d>.042?.042/d:1
    if(safe(u+x*r,v+z*r)){a.rx=u+x*r;a.ry=v+z*r;continue}
    // 의자 모서리의 소유권 교대 순간만 보행 선분에 더 가까운 빈 위치로 되돌린다.
@@ -668,7 +668,7 @@ function occupiedCue17(a){
  return a.play6&&!idle17(a.play6)||a.cue29&&!a.cue29.add17&&!idle17(a.cue29)
 }
 function blocked17(a){
- return !a.f||a.ride6||occupiedCue17(a)||a.act7||a.reach6?.k>.08||a.hands7||a.target||a.tap7||a.wave6||a.cart7||a.grasp7||a.hand7||a.sale7||
+ return !a.f||a.wc33||a.o35||a.v36||a.errand36||a.duty36||a.ride6||occupiedCue17(a)||a.act7||a.reach6?.k>.08||a.hands7||a.target||a.tap7||a.wave6||a.cart7||a.grasp7||a.hand7||a.sale7||
  a.state==='act'&&!(idle17(a.play6)||idle17(a.cue29))||a.state==='outside'||a.state==='liftIn'||a.state==='gate'&&a.foot?.ride||a.slide7||a.sit4>.1&&a.sit4<.75
 }
 function junior17(a){
@@ -677,12 +677,26 @@ function junior17(a){
 // 컵·쇼핑백이 든 손은 새 소품과 함께 쓸 수 없다. 배낭과 어깨끈은 그대로 허용한다.
 const oneHand17=new Set(['fan','read','pay','husband','wait','nap','sniff','wipe','bag'])
 function occupied17(a,c){
- if((!c.prop&&!c.stage?.items?.length)||!a.carry6?.length)return false
+ if(!a.carry6?.length)return false
+ if(a.goal&&a.carry6.some(v=>v.how==='cup'&&!v.off)&&!oneHand17.has(c.style))return true
+ if(!c.prop&&!c.stage?.items?.length)return false
  const double=c.stage?!c.stage.single:!oneHand17.has(c.style)
  return a.carry6.some(v=>!v.off&&(v.side<0||double&&v.side>0)&&
      (v.how==='cup'||v.how==='hand'||v.how==='phone'||v.how==='umbrella'||v.how==='forearm'))
 }
+function apparel38(a,c){
+ const garment=k=>['shirt','knit','dress','pants','garment'].includes(k)
+ if(!garment(c.prop)&&!c.stage?.items?.some(q=>garment(q[0])))return true
+ if(a.goal||a.sit4>.05||a.chair>=0||a.state==='line'||a.state==='queue'||a.target)return false
+ const nav=a.f?.nav,cs=cos(a.ra),sn=sin(a.ra)
+ if(nav)for(const l of [-.31,0,.31]){
+   const x=a.rx+cs*l+sn*.37,z=a.ry-sn*l+cs*.37
+   if(!nav.line(a.rx,a.ry,x,z,.058)||nav.near(x,z,a,.31))return false
+ }
+ return true
+}
 function accepts17(a,c){
+ if(!apparel38(a,c))return false
  const m=c.mode,s=a.sit4>.45,staff=a.role!=='guest'
  if((m.includes('E'))!==staff)return false
  if(c.stage&&!G.Motions30)return false
@@ -750,7 +764,7 @@ function play17(a,m,t){
  const sit=m.sit,seat=a.seatH||.45
  if(sit&&(!['shoes30','cross30','sleep30'].includes(clip)))clip='cross30'
  const info=D.info[clip]
- const param={sex:a.sex17,stature:k,walk:true,seatHeight:seat}
+ const param={sex:a.sex17,stature:k,walk:true,seatHeight:seat,seed37:a.id,relocate37:rr.relocate37,reason37:rr.high,fit37:!!rr.R&&!r.tools}
  const strength=ease(u/.14)*ease((1-u)/.14)
  const w=follow&&r.native&&!other?0:1
  if(rr.R&&w){
@@ -784,6 +798,30 @@ function play17(a,m,t){
  }
  return {add17:true,track:true,sample:o,weight:strength,peer,face:f,name:'acts17',start:m.start,u,yaw:ori,off,clip,high,seconds:m.length}
 }
+// Adapt the pre-30 clips to staffBatch. Keep the engine's foot and seat constraints.
+function legacy37(M,key,batch,i,a,m,t){
+ const cue=a.cue29,src=cue?.sample
+ if(!src?.hands)return
+ const k=a.stature||1,s=m.sit,held=!!m.c.prop&&!m.follow
+ const which=m.c.style,high=/^(hat|helm|photo|mirror|scarf|keeper|swing|wave|sniff)$/.test(which)
+ const angle0=a.ra+clamp(cue.face||0,-.55,.55)*cue.weight
+ const target=(n,h)=>{
+  const d=h.direction,z=h.wrist,q=.084/(hypot(...d)||1)
+  const at=z.map((v,j)=>(v+q*d[j])*k)
+  if(!high)at[1]=min(at[1],(s?.90:1.29)*k)
+  return {at,weight:1,reach:.084,grip:held&&(n===0||!oneHand17.has(which))?max(.66,h.grip||0):h.grip??.18}
+ }
+ let R=target(0,src.hands.R),L=target(1,src.hands.L)
+ const face=m.peer?[0,(s?1.04:1.38)*k,1.04]:held?R.at:[0,1.22*k,1.1]
+ const o=M.sample('tablet30',2.85,{sex:a.sex17,stature:k,targets:{R,L,look:face},
+  adapt37:{pitch:src.chest?.pitch,yaw:src.chest?.yaw,head:src.head,reason:high?which:'',seat:s?a.seatH||.45:0},seed37:a.id})
+ const origin=[a.rx,(G.PEOPLE_FLOOR?.[key]?.ground??a.f?.ground??0)+(a.lift6||0),a.ry]
+ M.write(batch,i,o,origin,angle0,a,cue.weight,true)
+ const prev=m.previous||(m.previous=[]),dt=t-m.last
+ for(let j=0;j<2;j++)prev[j]=M.palm37(batch.matrices,i*288+(11+j*3)*12,k,prev[j],dt)
+ m.last=t
+}
+
 function place17(M,key,batch,i,a,m,t,fixed){
  const cue=a.cue29,o=cue.sample,k=a.stature||1,ang=cue.yaw
  const z=cue.off,origin=[a.rx+sin(ang)*z,(fixed??G.PEOPLE_FLOOR?.[key]?.ground??a.f?.ground??0)+(a.lift6||0),a.ry+cos(ang)*z]
@@ -794,27 +832,9 @@ function place17(M,key,batch,i,a,m,t,fixed){
  // 시작, 끝, 방향 전환에서 두 표본 사이 실제 손바닥 이동량을 제한한다.
  const prev=m.previous||(m.previous=[]),dt=t-m.last
  for(let j=0;j<2;j++){
-   const off=i*288+(11+j*3)*12,reach=.084/.137
-   const w=[0,4,8].map(c=>B[off+3+c]),d=[0,4,8].map(c=>B[off+1+c]*reach)
-   const palm=w.map((x,c)=>x+d[c]),old=prev[j]
-   if(old&&dt>0&&dt<.51){
-    const N=(x,y)=>hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])
-    const f=min(1,1.955*dt/max(.0001,N(palm,old.p),N(w,old.w)))
-    if(f<1){
-      for(let h=0;h<3;h++){
-       const at=off+h*4,sub=(old.w[h]-w[h])*(1-f)
-       w[h]+=sub;palm[h]=old.p[h]+(palm[h]-old.p[h])*f
-       B[at+3]=w[h];B[at+1]=(palm[h]-w[h])/reach
-       B[at-12+1]=w[h]-B[at-12+3]
-      }
-    }
-   }
-   // 단순한 손짓을 하늘로 들지 않도록 어깨 높이를 그리는 좌표에서도 확인한다.
-   if(!cue.high){
-    const excess=w[1]-B[off-24+7]+.002
-    if(excess>0){w[1]-=excess;palm[1]-=excess;B[off+7]-=excess;B[off-12+5]-=excess}
-   }
-   prev[j]={p:palm,w}
+   const off=i*288+(11+j*3)*12
+   if(!cue.high)B[off+7]=min(B[off+7],B[off-24+7]-.004)
+   prev[j]=M.palm37(B,off,k,prev[j],dt)
  }
  m.last=t
  return o
@@ -857,7 +877,7 @@ function articles17(T,mats,actor,m,cue,put){
    if(bone==='spin')ry+=u*PI*2
    if(bone==='transfer'){
      const other=m.peer?.cue29?.sample
-     if(other&&m.peer&&Number.isInteger(m.partnerRow)){
+     if(other&&m.peer&&Number.isInteger(m.partnerRow)&&m.partnerRow>=0){
        const i=m.partnerRow*288+14*12
        const B=new V(...[0,4,8].map(j=>mats[i+j+3]+mats[i+j+1]*.084/.137))
        at=R.clone().lerp(B,ease((u-.42)/.16)*ease((.91-u)/.14))
@@ -877,7 +897,7 @@ function director17(key,rows){
  const stats={totals,paired,completed:totals.slice(),peak:0,samples:0,objects:0,errors:0,grip:0}
  function clear(a,t){
    const m=live.get(a);if(!m)return
-   if(a.cue29?.add17)a.cue29=null;live.delete(a);next.set(a,t+2.1+(a.id%8)*.42)
+   if(a.cue29?.add17)a.cue29=null;a.moment17=false;live.delete(a);next.set(a,t+2.1+(a.id%8)*.42)
    if(m.peer&&live.get(m.peer)?.peer===a)clear(m.peer,t)
  }
  function run(list,t){
@@ -886,7 +906,7 @@ function director17(key,rows){
    const busy=list.reduce((n,a)=>n+(occupiedCue17(a)?1:0),0),limit=Math.max(0,6-busy)
    for(const [a,m] of live){
     if(t>=m.start+m.length&&!m.follow)stats.completed[m.c.rank-1]++
-    if(t>=m.start+m.length||blocked17(a)||(!m.follow&&occupied17(a,m.c))||!list.includes(a)||m.sit!==(a.sit4>.45)||m.peer&&pairDist(a,m.peer)>12.96||
+    if(t>=m.start+m.length||blocked17(a)||(!m.follow&&(occupied17(a,m.c)||!apparel38(a,m.c)))||!list.includes(a)||m.sit!==(a.sit4>.45)||m.peer&&pairDist(a,m.peer)>12.96||
        pairDist(a,m.origin)>(m.walk?10:2.4)||m.c.style==='swing'&&(a.goal||swingExtent17(a)<m.arc||list.some(b=>a!==b&&pairDist(a,b)<1.44))||live.size>limit)clear(a,t)
    }
    if(live.size<limit&&(step<0||t>=step+.36)){
@@ -912,7 +932,7 @@ function director17(key,rows){
        if(live.size>=limit)break
        if(taken.has(c.rank)||live.has(a))continue
        const id=c.rank-1,walk=!!a.goal||w, length=c.stage?.seconds||(walk?2.9:5.6),
-         add=(person,peer,follow)=>live.set(person,{c,peer,follow,arc:c.style==='swing'?swingExtent17(person):0,start:t,length,walk:!!person.goal||walk,sit:person.sit4>.45,origin:{rx:person.rx,ry:person.ry},found,out:{}})
+         add=(person,peer,follow)=>{person.moment17=true;live.set(person,{c,peer,follow,arc:c.style==='swing'?swingExtent17(person):0,start:t,length,walk:!!person.goal||walk,sit:person.sit4>.45,origin:{rx:person.rx,ry:person.ry},found,out:{}})}
        let b=null
        if(c.mode.includes('P')&&live.size+1<limit){
          let cost=9
@@ -1010,10 +1030,10 @@ function pose17(a,m,t){
 }
 // 층별 그림 데이터는 grip_R을 원점으로 구운 삼각형이다. 모델을 처음 손에 들 때만 푼다.
 function mesh17(T,scene,models,stats){
- const cache=new Map(),geo=new T.BufferGeometry(),P=new Float32Array(9*6*4800),C=new Float32Array(P.length/3*4),last=new Map()
+ const cache=new Map(),geo=new T.BufferGeometry(),P=new Float32Array(9*6*4800),C=new Float32Array(P.length/3*4)
  const pos=new T.BufferAttribute(P,3).setUsage(T.DynamicDrawUsage),col=new T.BufferAttribute(C,4).setUsage(T.DynamicDrawUsage)
  geo.setAttribute('position',pos);geo.setAttribute('color',col)
- const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:true,alphaTest:.0001}),mesh=new T.Mesh(geo,mat)
+ const mat=new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,transparent:false,depthWrite:true}),mesh=new T.Mesh(geo,mat)
  mesh.frustumCulled=false;mesh.name='moments17';mesh.visible=false;scene.add(mesh)
  function decode(name){
    if(cache.has(name))return cache.get(name)
@@ -1028,7 +1048,7 @@ function mesh17(T,scene,models,stats){
    cache.set(name,buf);return buf
  }
  const V=T.Vector3
- let n=0,fade=1,cn=0
+ let n=0,cn=0
  function emit(name,H,yaw,xr=0,zr=0,s=1,L=null,span=0,ox=0,oy=0){
    const b=decode(name),q=new T.Quaternion().setFromEuler(new T.Euler(xr,yaw,zr,'YXZ'))
    const X=new V(1,0,0).applyQuaternion(q)
@@ -1045,22 +1065,22 @@ function mesh17(T,scene,models,stats){
      const x=b[i++]+ox,y=b[i++]+oy,z=b[i++]
      P[n]=H.x+x0*x+x1*y+x2*z;C[cn++]=b[i++];n++
      P[n]=H.y+y0*x+y1*y+y2*z;C[cn++]=b[i++];n++
-     P[n]=H.z+z0*x+z1*y+z2*z;C[cn++]=b[i++];n++;C[cn++]=fade
+     P[n]=H.z+z0*x+z1*y+z2*z;C[cn++]=b[i++];n++;C[cn++]=1
    }
    stats.objects++
  }
  function draw(mats,list,live,t=0){
    n=0;cn=0
-   for(const e of last.values())e.on=false
    for(const [a,m]of live){
      const c=m.c,name=c.prop,cue=a.cue29
      m.shown=false
      if(!cue?.add17||(!cue.track&&(!name||m.follow)))continue
      // 양 끝에서도 손과 같은 행렬을 쓴다. 상체의 blend 가중치나 클립 사이 구분으로 자르지 않는다.
-     fade=ease(min(cue.u,1-cue.u)*m.length/.24)
      const begin=n
      m.shown=true
-     const at=list.indexOf(a)*288
+     const row=list.indexOf(a)
+     if(row<0||row*288+288>mats.length){m.shown=false;continue}
+     const at=row*288
      function hand(j,palm=true){
        const k=at+j*12,r=new V(mats[k+3],mats[k+7],mats[k+11])
        if(palm)for(const col of [1,0]){
@@ -1098,28 +1118,14 @@ function mesh17(T,scene,models,stats){
      else if(name==='giftBox')emit(name,R,yaw,0,0,1,L,.32)
      else if(name==='oxfords'||name==='sneakers')emit(name,R,yaw,0,0,1,L,.17)
      else emit(name,R,yaw)
-     let prev=last.get(m)
-     if(!prev||prev.p.length!==n-begin){
-       prev={p:new Float32Array(n-begin),c:new Float32Array((n-begin)/3*4)}
-       last.set(m,prev)
-     }
-     prev.p.set(P.subarray(begin,n));prev.c.set(C.subarray(begin/3*4,cn));prev.t=t;prev.on=true
-   }
-   // 자리를 떠나거나 다른 손동작이 선점한 경우 마지막 표본에서 부드럽게 마친다.
-   for(const [m,e] of last){
-     if(e.on)continue
-     const dt=t-e.t
-     if(dt>=.24||dt<0||n+e.p.length>P.length){last.delete(m);continue}
-     P.set(e.p,n);C.set(e.c,cn)
-     const k=1-ease(dt/.24)
-     for(let i=cn+3;i<cn+e.c.length;i+=4)C[i]*=k
-     n+=e.p.length;cn+=e.c.length
+     // 끝난 동작의 절대 좌표를 남기면 빈 의자와 지나가는 사람 위에 잔상이 붙는다.
+     m.shown=n>begin
    }
    mesh.visible=n>0;geo.setDrawRange(0,n/3)
    if(n)for(const attr of [pos,col]){attr.updateRange.offset=0;attr.updateRange.count=attr===pos?n:cn;attr.needsUpdate=true}
    return n/9
  }
- return {draw,dispose(){scene.remove(mesh);geo.dispose();mat.dispose();cache.clear();last.clear()}}
+ return {draw,dispose(){scene.remove(mesh);geo.dispose();mat.dispose();cache.clear()}}
 }
 function attach(key,T,scene,batch,bodies){
  const data=G.MOMENTS17_DATA?.[key]
@@ -1169,7 +1175,10 @@ function attach(key,T,scene,batch,bodies){
      }
      const info=base.call(this,list,high,t,medium)
      for(const [a,v] of views)if(!live.has(a)||!live.get(a).c.stage?.tools){v.dispose();views.delete(a)}
-     for(const [a,m]of live)if(m.c.stage){
+     for(const [a,m]of live)if(!m.c.stage&&!data.mount&&G.Motions30?.palm37){
+       const i=list.indexOf(a)
+       if(i>=0)legacy37(G.Motions30,key,batch,i,a,m,t)
+     }else if(m.c.stage){
        const i=list.indexOf(a);if(i<0)continue
        place17(G.Motions30,key,batch,i,a,m,t)
        if(m.c.stage.tools&&!m.follow&&G.Props30){
@@ -1186,7 +1195,7 @@ function attach(key,T,scene,batch,bodies){
  }
  batch.update.moments17=true
  batch.dispose=function(){
-   for(const v of views.values())v.dispose();views.clear();props.dispose();D.live.clear()
+   for(const v of views.values())v.dispose();views.clear();props.dispose();for(const a of D.live.keys())a.moment17=false;D.live.clear()
    if(G.Moments17.current===obj)G.Moments17.current=null
    batch.update=base;batch.dispose=dispose
    return dispose?.call(this)

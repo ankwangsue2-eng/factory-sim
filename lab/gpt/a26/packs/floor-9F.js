@@ -3479,7 +3479,7 @@ function bay9(entry,q,room,level,uvs,audit) {
    // Use the +Y pair from THREE r147 BoxGeometry. Restore all faces on tilt or zoom.
    g.setDrawRange(planView?12:0,planView?6:down?30:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);edge.setX(j,o.merchandisingRow?-128*cuts[o.row]||0:0);old[j]=o;o.last=j;changed=true}j++}
+   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,globalThis.Audit37?.face(o)||o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);edge.setX(j,o.merchandisingRow?-128*cuts[o.row]||0:0);old[j]=o;o.last=j;changed=true}j++}
    if(changed){edge.needsUpdate=tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
    m.count=j;m.visible=j>0;return j*(planView?2:down?10:12)
   });
@@ -4234,7 +4234,7 @@ function bay9(entry,q,room,level,uvs,audit) {
   for(const [X,Y,turn,L,wide]of low26){
    place(X,Y,turn*PI/2);const G=wide?.92:L,u=(G-L)/2
    for(const s of [-1,1])b(u+s*(G/2-.02),0,.01,.04,.075,.99,'#3b3a3a',steel)
-   b(u,0,.13,G-.09,.036,.8,'#7b6047',oak);b(u,0,.94,G-.09,.046,.045,brass);b(u+G*.32,0,.83,.1,.075,.026,brass)
+   if(!globalThis.Home38?.swingDoor(T,U,'9F',260+X+u*cos(angle),18-Y-u*sin(angle),angle,G-.09)){b(u,0,.13,G-.09,.036,.8,'#7b6047',oak);b(u,0,.94,G-.09,.046,.045,brass);b(u+G*.32,0,.83,.1,.075,.026,brass)}
    if(wide){b(G/2,0,.01,L-G,.06,.94,'#d9cbb2',oak);b(G/2,0,.95,L-G,.09,.045,ivory,stone)}
   }
   const base='#878983',frame='#54473b';
@@ -4285,7 +4285,7 @@ function bay9(entry,q,room,level,uvs,audit) {
   for(let [i,q]of p.marks){
    orient(q);
    if(q.kind==='rug'){plane(0,0,.029,w,d,'M21',i===173?'#c8e0f3':'#fff8ed');for(let s of [-1,1])plane(0,s*(d*.5-.087),.03,w-.086,.024,null,'#ab9982')}
-   if(q.kind==='gate'){b(0,0,.033,w,d,.967,'#756255',oak);b(w*.41,0,.75,.055,.086,.126,brass)}
+   if(q.kind==='gate'&&!globalThis.Home38?.swingDoor(T,U,'9F',x+260,18-y,angle,w)){b(0,0,.033,w,d,.967,'#756255',oak);b(w*.41,0,.75,.055,.086,.126,brass)}
    if(q.kind!=='hang')continue;
    b(0,0,2.6,2.6,.079,.45,navy9);for(let t of [-1,1]){
     b(.94*t,0,3.05,.025,.025,.15,brass,steel);

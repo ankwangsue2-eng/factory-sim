@@ -132,7 +132,8 @@ function seat35(w,i,D,base){
  const trayZ=-50.7-row*2.9
  const sx=297+j*.60,sz=trayZ+side*.683,az=trayZ+side*1.45
  const yaw=side>0?PI:0,seat=14+row*24+j+(side<0?4:0)
- const pre=walk35([[302.395,-58.53],[slotX,z]],0,0)
+ // 계산 손님(302.44)과 뒤 대기자(301.27) 사이를 통과하여 난간이 시작되기 전 합류.
+ const pre=walk35([[slotX,-58.53],[301.855,-57.51],[301.855,-57.06],[slotX,-56.75],[slotX,z]],0,0)
  const route=[[slotX,z],[slotX,-49.25],[300.13,-49.25],[300.13,az],[sx,az],[sx,sz]]
  const post=walk35(route,0,yaw)
  const lane=0
@@ -1254,12 +1255,14 @@ function mount(state,T,scene){
    if(t<a.t||t>=a.leave)continue
    const v=diner35(a,t),p=v.pose
    const who=actors.get(a.id)||{id:a.id,staff:true,body:a.body}
-   if(!actors.has(a.id))list.push(who)
+   if(!actors.has(a.id)){actors.set(a.id,who);list.push(who)}
    Object.assign(who,p,{act:v.eating?'eat':p.walk?'walk':'receive',shop:'직원식당',sitting:v.seat,seat35:.44,phase35:v.stage,u:clamp((t-a.down)/(a.rise-a.down))})
    if(!v.eating&&v.grip>0&&visible(p.x,p.z,ground))work.set(a.id,{paired:v,employee:false})
-   if(v.plate&&a.menu&&visible(v.plate.x,v.plate.z,ground)){
+   if(v.plate&&(visible(v.plate.x,v.plate.z,ground)||visible(p.x,p.z,ground))){
     const b=v.plate
-    add(contents35(a,t),[b.x,ground+b.y,b.z],b.yaw)
+    // 배식 내역이 아직 없더라도 두 손으로 잡은 빈 식판은 남긴다. 음식은 장부가 있을 때만.
+    const pieces=a.menu?contents35(a,t):(a.empty38||=tray33({shop:'직원식당',menu:''}).slice(0,11))
+    add(pieces,[b.x,ground+b.y,b.z],b.yaw)
    }
   }
   // The serving ledge and return rollers stay in the room between meals.
@@ -1273,7 +1276,8 @@ function mount(state,T,scene){
   }
   const done=new Map()
   for(const v of state.links.meets){
-   if(t<v.t)continue
+   // 같은 직원이 식판을 들고 있으면 일반 인계가 그 위치를 다시 덮어쓸 수 없다.
+   if(t<v.t||actors.get(v.id)?.phase35)continue
    if(t>=v.leave){done.set(v.path.chair,v);continue}
    if(t>=v.done-.5)done.delete(v.path.chair)
    const x=transfer(v,t),r=actors.get(v.id)
@@ -1402,10 +1406,10 @@ G.Kitchen33Connect??=function(A){
  const seed=A.seed,loaded=Object.values(G.Kitchen33Floors),host=G.supply33
  const plugins=[G.Kitchen35B1||G.Kitchen33,G.Stores33,G.Close33,G.Cart34,...loaded].filter(Boolean).map(x=>x.install)
  if(host&&!loaded.every(f=>host.kitchens33?.[f.floor]))throw Error('Supply33.create plugins: add Kitchen33Floors before creating the ledger')
- const build=base=>G.Supply33.create({plugins,seed,start:base+300,simulate:false,opening:{carry:[],k35:true},kitchen33:{day:A,readClock:()=>A.now}})
+ const build=base=>G.Supply33.create({plugins,seed,start:base+240,simulate:false,opening:{carry:[],k35:true},kitchen33:{day:A,readClock:()=>A.now}})
  let ledger=host
  const sync=()=>{
-  const target=A.now,base=1440*Math.floor((target-300)/1440)
+  const target=A.now,base=1440*Math.floor((target-240)/1440)
   if(!ledger||ledger.base!==base||target<ledger.now-1e-6){
    ledger=build(base);G.supply33=ledger;G.Cart34?.use(ledger)
   }

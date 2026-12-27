@@ -258,6 +258,7 @@ function projector34(o,gl){
  function miss(b,i,row){
   const j=row*8,flags=b[i+11]|0,arm=(b[i+3]|0)>>>2,hand=b[i+3]&3
   let M=b[i+2]|0
+  if(U.people38&&(M&4))return false // joint 2 · 얼굴 변형 전 경계로 머리 조각을 빼지 않는다.
   if(!(M|arm)||flags&1&&styles[j+6]!==0)return false
   let x=b[i+4],y=b[i+5],z=b[i+6],dx=b[i+7],dy=b[i+8],dz=b[i+9]
   if(hand){

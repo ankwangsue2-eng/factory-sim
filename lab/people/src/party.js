@@ -39,7 +39,7 @@ function createParty29(f,count,make,seed,kids=false){
      for(let k=0;k<size;k++){
        const d=(kind==='couple'?.61:.685)*positions[k],z=file?-.69*k:0
        const u=x+s*z+(file?0:c*d),v=y+c*z-(file?0:s*d)
-       if(!free(u,v,.323)||hush(u,v)||f.p.quiet6?.some(q=>u>q[0]-.3&&u<q[2]+.3&&v>q[1]-.3&&v<q[3]+.3)||f.p.keep6?.some(q=>sq(q[0]-u,q[1]-v)<.85)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
+       if(n.inWC38?.(u,v,.30)||!free(u,v,.323)||hush(u,v)||f.p.quiet6?.some(q=>u>q[0]-.3&&u<q[2]+.3&&v>q[1]-.3&&v<q[3]+.3)||f.p.keep6?.some(q=>sq(q[0]-u,q[1]-v)<.85)||near(u,v,null,.75)||!line(x,y,u,v,.29)||!(n.ids[n.grid(u,v)]>=0)){ok=false;break}
        points.push([u,v,yaw,-1])
      }
      if(!ok)continue
@@ -88,6 +88,9 @@ function createParty29(f,count,make,seed,kids=false){
        const s=u*rx+v*ry,t=s>0?min(1,s/(rx*rx+ry*ry)):0
        const r=(o.ghost||o.cart7) ? .556 : o.basket7 ? .548 : .520
        if(sq(u-t*rx,v-t*ry)<r*r){
+         // A visitor stalled in a doorway asks for space. Only a step
+         // that is strictly separating for its entire length may yield.
+         if(o.wc33?.yield37&&s>rx*rx+ry*ry+1e-6)continue
          if(o.path6&&d>sq(u-rx,v-ry)+1e-5)continue // 정해진 길로 오는 사람(영화관·마당)에게서 멀어지는 걸음
          // 카트가 옆에 세워져 완충 간격 안에서 시작한 경우. 오래 막혔을 때만
          // 실제 접촉은 없고 선분 전체에서 거리가 계속 증가하는 한 걸음을 허용.
@@ -148,7 +151,7 @@ function createParty29(f,count,make,seed,kids=false){
      const r=full*headStep6(arc(yaw-a.a)),dx=r*sin(yaw),dy=r*cos(yaw),X=a.x+dx,Y=a.y+dy
      let close=true
      for(let q=0;q<L.length;q++)if(L[q]!==a&&sq(X-L[q].x,Y-L[q].y)>max(5.46**2,sq(a.x-L[q].x,a.y-L[q].y))){close=false;break}
-     if(!close||!safe(a,X,Y,dx,dy)||r<full*.5&&!safe(a,a.x+full*sin(yaw),a.y+full*cos(yaw),full*sin(yaw),full*cos(yaw)))continue// 몸을 돌리는 동안에도 다 돌고 나서 디딜 자리가 있는 쪽만
+     if(!close||!safe(a,X,Y,dx,dy)||f.visit36?.leash(a,X,Y)||r<full*.5&&!safe(a,a.x+full*sin(yaw),a.y+full*cos(yaw),full*sin(yaw),full*cos(yaw)))continue// 몸을 돌리는 동안에도 다 돌고 나서 디딜 자리가 있는 쪽만
      a.yaw29=yaw;a.yawAt29=frame
      turn(a,yaw);a.x=X;a.y=Y;insert(a);a.travel29+=r;a.speed=v
      const goal=a.goal=a.path29;goal[0]=X+dx*3;goal[1]=Y+dy*3;goal[2]=a.a
@@ -250,6 +253,7 @@ function createParty29(f,count,make,seed,kids=false){
  }
  function run(g){
    const a=g.lead,L=g.list
+   if(f.visit36?.follow(g,frame,{trail,follow,watch,drift}))return
    let far=0,last=null
    for(let i=1;i<L.length;i++){
      const b=L[i],d=sq(b.x-a.x,b.y-a.y)
@@ -260,6 +264,7 @@ function createParty29(f,count,make,seed,kids=false){
      formation(g);g.next=frame+(here?3:10)
      stats[here?'nearPlans':'farPlans']++
    }
+   const dest37=globalThis.Audit37?.partyGoal(g);if(dest37){g.wayX=dest37[0];g.wayY=dest37[1];g.rest=0;g.until=frame+2}
    if(far>12.25&&!g.waiting){g.waiting=frame;stats.wait++}
    if(far<7.56)g.waiting=0
    g.spread+=limit((g.across&&!g.waiting?1:0)-g.spread,.11)
@@ -289,7 +294,7 @@ function createParty29(f,count,make,seed,kids=false){
  // 영화관·마당 사람(packs/cinema6.js)은 정해진 때에 정해진 길로 옴. 그 앞길(1.6초 앞까지, path6)에 서 있으면 옆으로 비켜 줌
  function giveWay(a){
    let L=null;const h=bin(a.x,a.y)
-   for(let b=h-90;b<=h+90;b+=90)for(let k=b-1;k<=b+1;k++){const row=bins[k];if(row)for(const o of row)if(o.way6&&sq(o.x-a.x,o.y-a.y)<.42)(L||=[]).push(o)}
+   for(let b=h-90;b<=h+90;b+=90)for(let k=b-1;k<=b+1;k++){const row=bins[k];if(row)for(const o of row)if((o.way6||o.wc33?.yield37)&&sq(o.x-a.x,o.y-a.y)<.42)(L||=[]).push(o)}
    if(!L)return
    let near6=L[0],lat=9;for(const o of L){lat=min(lat,abs((a.x-o.x)*cos(o.a)-(a.y-o.y)*sin(o.a)));if(sq(o.x-a.x,o.y-a.y)<sq(near6.x-a.x,near6.y-a.y))near6=o}
    if(lat>=.5){a.gave29=frame;return}// 옆으로 비켜 있으면 지나갈 때까지 섬
@@ -307,14 +312,15 @@ function createParty29(f,count,make,seed,kids=false){
    frame=stamp
    for(let i=0;i<members.length;i++){
      const a=members[i]
-     if(a.wc33)continue
+     if(a.wc33||a.o35||a.v36)continue
      a.px=a.x;a.py=a.y;a.pa=a.a;a.stamp=frame;a.prevChair=-1;a.goal=null;a.look29=null;a.intent29='walk'
    }
-   for(let i=0;i<members.length;i++)if(!members[i].wc33)giveWay(members[i])
+   for(let i=0;i<members.length;i++)if(!members[i].wc33&&!members[i].o35&&!members[i].v36)giveWay(members[i])
    for(let j=0;j<groups.length;j++){
      const g=groups[(frame+j)%groups.length]
      if(g.list.some(a=>a.wc33))continue
      run(g)
+     if(g.lead.o35||g.lead.v36)continue
      for(let i=0;i<g.list.length;i++){
        const a=g.list[i]
        if(sq(a.x-a.ox29,a.y-a.oy29)>.15){a.jam29=0;a.ox29=a.x;a.oy29=a.y}

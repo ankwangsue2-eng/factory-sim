@@ -434,7 +434,7 @@ const B5Atlas=(()=>{
 // 편집할 때는 해당 게임의 승인 명세와 검사 기준 해시도 별도로 갱신하세요.
 // 판의 위치, 행 높이, 마감은 게임에서 읽습니다. 새 안내판을 생성하지 않습니다.
 const ANS_ART=(()=>{
- const DIRECTORY=[
+ const DIRECTORY=globalThis.ANSsign40?globalThis.ANSsign40.basement:[
   ['RF','옥상 정원'],
   ['13F','문화홀'],
   ['7F','식당가'],
@@ -3926,7 +3926,9 @@ MK('벽');
    const sn=P(0,.17,HD+.2);plate(A.solid,sn[0],sn[1],sn[2],ox,oz,.3,.08,.06,PAL.charcoal);
    const hv=[-ox,-oz];/* 홀 안쪽 방향 */const S14=F.kind==='식품관';/* 매장층(식품관) = 기준서 S14 서 있는 층 안내도(0.9×1.6 차콜 + 샴페인 테, 은은한 빛, 바닥 받침) — 12/12 B1b, 주차층은 그대로 벽 판 */const dpU=[hw+.75,-hw-.75,hw+1.3,-hw-1.3,hw+1.9,-hw-1.9].find(u=>{const q=P(u,-.12,0);return !DOORS.some(e=>e!==d&&!e.skip&&Math.hypot(e.p[0]-q[0],e.p[1]-q[2])<1.5)&&!doorHit(q[0],q[2],dx,dz,S14?.47:.37,.3,d)});if(dpU!==undefined){/* 붙일 벽이 없으면(양옆이 다 문) 층 안내판 안 붙임 */{const q=P(dpU,-.12,0);watt('층안내판',q[0],q[2],dx,dz,S14?.47:.37,d)}/* 다른 문(소화전) 옆이면 반대쪽(눈검사 B2) */const dp=P(dpU,-.12,1.45);if(S14){const b=[dp[0]+hv[0]*.16,dp[2]+hv[1]*.16];obox(b[0],b[1],dx,dz,.8,.3,0,.08,PAL.charcoal,{top:'#3a3836'});obox(dp[0]+hv[0]*.1,dp[2]+hv[1]*.1,dx,dz,.94,.06,.08,1.66,PAL.champ,{blk:false});plate(A.glow,dp[0]+hv[0]*.135,.92,dp[2]+hv[1]*.135,hv[0],hv[1],.86,1.6,.01,'#3A3836');plate(A.solid,dp[0]+hv[0]*.137,1.62,dp[2]+hv[1]*.137,hv[0],hv[1],.7,.006,.004,PAL.champ);plate(A.solid,dp[0]+hv[0]*.137,.34,dp[2]+hv[1]*.137,hv[0],hv[1],.7,.006,.004,PAL.champ)}/* 받침 + 샴페인 테(두께 6 cm) + 은은히 빛나는 차콜 면 + 위·아래 가는 금색 선 */else{plate(A.solid,dp[0],1.45,dp[2],hv[0],hv[1],.7,1.0,.04,PAL.charcoal);plate(A.solid,dp[0]+hv[0]*.02,1.45,dp[2]+hv[1]*.02,hv[0],hv[1],.74,1.04,.02,PAL.champ)}const dq=S14?.11:0,yH=S14?1.7:1.86,yR=S14?1.48:1.72,dR=S14?.13:.105;
    if(SP){PK.logo(HX(),dp[0]+hv[0]*.025,1.86,dp[2]+hv[1]*.025,hv[0],hv[1],.42,true);if(!OBJS['로고_층안내판'])mark('로고_층안내판',dp[0],1.86,dp[2],hv[0],hv[1])}/* 로고 회의 ③: 층 안내판 머리 = AN'S 작은 로고 */else LABELS.push({t:'층 안내',x:dp[0]+hv[0]*(.04+dq),z:dp[2]+hv[1]*(.04+dq),y:yH,w:.5,kind:'wall',nx:hv[0],nz:hv[1],fg:PAL.ivory,bg:PAL.charcoal,small:1});
-   {const FL=[['RF','옥상 정원'],['13F','문화홀'],['7F','식당가'],['1F','명품·화장품'],['B1','식품관'],[/^B[2-5]$/.test(F.n)?F.n:'B5','주차장']];/* 주차층은 그 층 줄(지금 표시) */FL.forEach(([a,b2],q)=>{const y=yR-q*dR;const cur=a===F.n;plate(A.glow,dp[0]+hv[0]*(.034+dq),y,dp[2]+hv[1]*(.034+dq),hv[0],hv[1],.6,.085,.008,cur?(FLOORC[F.n]||PAL.champ):'#3a3836');/* 지상층은 층 색이 없어 샴페인(1F 12/12) */
+   {const FL=globalThis.ANSsign40?
+     globalThis.ANSsign40.basement.map(([k,t])=>[k??(/^B[2-5]$/.test(F.n)?F.n:'B2–B5'),t]):
+     [['RF','옥상 정원'],['13F','문화홀'],['7F','식당가'],['1F','명품·화장품'],['B1','식품관'],[/^B[2-5]$/.test(F.n)?F.n:'B5','주차장']];/* 주차층은 그 층 줄(지금 표시) */FL.forEach(([a,b2],q)=>{const y=yR-q*dR;const cur=a===F.n;plate(A.glow,dp[0]+hv[0]*(.034+dq),y,dp[2]+hv[1]*(.034+dq),hv[0],hv[1],.6,.085,.008,cur?(FLOORC[F.n]||PAL.champ):'#3a3836');/* 지상층은 층 색이 없어 샴페인(1F 12/12) */
     LABELS.push({t:a+'  '+b2+(cur?'  (지금)':''),x:dp[0]+hv[0]*(.042+dq),z:dp[2]+hv[1]*(.042+dq),y,w:.56,kind:'wall',nx:hv[0],nz:hv[1],fg:PAL.ivory,small:1})})}mark('층안내판',dp[0],1.45,dp[2],hv[0],hv[1]);}/* 층 안내판: 층마다 한 줄(읽히는 글자), 지금 층은 층 색 */
    {const kp=P(-hw-.55,-.45,0);const k0=at(kp[0],kp[2]);const ho=k0>=0?REG[reg[k0]]:null;if(ho&&ho.k==='hall'&&polyArea(ho.q.p[0][0])>=30){/* 넓은 홀(A·B)에만 — 좁은 홀은 길 막음(검사로 확인) */
     // 주차 위치 확인·정산 키오스크: 받침 · 몸통(차콜 + 샴페인 옆 띠) · 기울어진 화면(빛남) · 카드 투입구(초록 불) · 영수증 구멍 · 위 이름판. 화면은 홀 안쪽(hv)을 봄
@@ -5481,7 +5483,8 @@ for(let j=Math.max(0,cj(b_[1]));j<=Math.min(H-1,cj(b_[3]));j++)for(let i=Math.ma
    STALLS.push({i,c,f,depth,wid,t:tK,t0:s.t,zone:zn[1],num,front});
    if(vip)LABELS.push({t:'VIP',x:c[0]-f[0]*.9,z:c[1]-f[1]*.9,y:.017,h:.5,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#C9B27E',g:1});/* VIP 칸 바닥 글자(샴페인) */
    // 칸 번호(앞쪽, 차로에서 읽힘) · 장애인/전기차 그림
-   LABELS.push({t:num,x:front[0]-f[0]*.45,z:front[1]-f[1]*.45,y:.017,h:.36,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1,small:1});
+   // 차로 쪽 30 cm. 유도등 중심까지 65 cm, 글자 높이 36 cm.
+   LABELS.push({t:num,x:front[0]+f[0]*.30,z:front[1]+f[1]*.30,y:.017,h:.36,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1,small:1});
    if(tK==='경차')LABELS.push({t:'경차',x:c[0]-f[0]*.6,z:c[1]-f[1]*.6,y:.017,h:.45,kind:'paint',rot:Math.atan2(f[0],f[1]),fg:'#F2F0EA',g:1});/* 빈 바닥 경차 칸(회의 12/12 ②) 바닥 글씨 */
    const side20=s.aisleSide20||0;   if(s.t==='장애인'){
     // The shared clear strip runs to the paired centreline.
@@ -8628,7 +8631,7 @@ function showStructure(){
  // raising the sectioned walls and blocking the directions below them.
  // 12/25 F1(광수·부장 "차 위에 회색 긴 막대, 건널목 위 흰 막대, 빨간 관이 떠 보이고 멀리서는 없다가 생김"): 천장에 매단 줄 조명·소방 관은 위에서 내려다보는 보통 보기에서는 안 그림.
  // 천장을 켰을 때, 또는 눈이 천장 밑에 있을 때(지하 1층·위층 commons 와 같은 값: 기울기 0.188 미만 + 크기 15 m 미만)만. 전에는 크기 32 m 이하로 가까이 가면 생겼음. 바닥 빛(lightField)·매단 안내판·높이 제한 봉은 그대로.
- for(let o of structure.services)o.visible=ceiling||(pitch<.188&&size<15)
+ for(let o of structure.services)o.visible=ceiling||pitch<.188||!!globalThis.Audit36?.flags?.has("ceiling37")
  // 방·계단·로비·화장실 천장등은 천장을 볼 때만: 천장을 걷고 가까이 보면 검은 판이 계단·바닥 위에 떠 보였음(12/25 눈검사 I2)
  for(let o of structure.lids)o.visible=ceiling
  if(ceiling===structure.shown)return
@@ -10130,15 +10133,8 @@ function trimParkedFleet(q){
 function submit(q,total){
  let o=q.o
  if(hideCars&&(q.m===carFinish||['carFine','tires','contact'].includes(q.layer))){o.visible=false;return}
- if((q.layer==='services'&&!ceiling)||(q.layer==='fine'&&size>65)||(q.layer==='tiny'&&size>32)||(q.layer==='carFine'&&size>52)){o.visible=false;return}
- o.geometry=size>17?(reductions.get(q.g)||q.g):q.g
- if(size>42){
-  if(size>78){if(q.g===tireMesh)o.geometry=tireMap195;else if(q.m===carFinish&&carShells.includes(q.g))o.geometry=carMap195[carShells.indexOf(q.g)]}
-  if(q.g===orb)o.geometry=micro
-  if(q.g===cyl)o.geometry=smallTube
-  if(q.g===limb)o.geometry=coarseLeg
-  if(q.g===coat)o.geometry=coarseCoat
- }else if(size>7&&size<=17&&q.g===orb)o.geometry=medium
+ if(q.layer==='services'&&!ceiling){o.visible=false;return}
+ o.geometry=q.g
  if(!q.g.boundingSphere)q.g.computeBoundingSphere()
  let n=0
  let ids=null
@@ -10148,7 +10144,7 @@ function submit(q,total){
  }
  for(let j=0;j<(ids?ids.length:total);j++){
  let i=ids?ids[j]:j
- if(size>42&&q.ms[i].getMaxScaleOnAxis()*innerHeight/size<.89&&q.layer!=='walls')continue
+ // Frustum culling only. Keep the mesh and its details independent of span.
  sphere.copy(q.g.boundingSphere).applyMatrix4(q.ms[i])
  if(!frustum.intersectsSphere(sphere))continue
  if(ceiling&&q.layer==='walls'&&q.ms[i].elements[5]===1.2){
@@ -12084,7 +12080,7 @@ function profileLOD(rings,verts,index){
 function adjustCeramics(){
  if(!ceramicLOD)return
  const {g,full,far}=ceramicLOD
- const coarse=R.domElement.height/size<=10
+ const coarse=false
  if(coarse!==ceramicLOD.active){
   const data=coarse?far:full
   g.index.array.set(data)
@@ -13226,6 +13222,7 @@ async function init(){
  await b5Step('정적 모형','stage')
  prepareStatic();animate(0)
  globalThis.FacilityUp?.mount(T,LEVEL,S,0);globalThis.Sign26?.mount(T,LEVEL,S)
+ globalThis.Eye40B?.mount(T,S,LEVEL,game.labels,null,game.fvw,view18)
  await b5Step('정적 모형','static-warm')
  await Loader18.stage(S,true)
  await b5Step('차량과 인물','motion-warm')
@@ -13244,7 +13241,7 @@ function render(t){
  liftsActive18?.tick(t)
  stepWalls()
  if(LEVEL==="B2"&&globalThis.ANSsign197.apply(S,pitch,view18.W,true,false,D)){shadowFocus=null;dirty=true}
- for(const m of stairModel1910.high){const visible=pitch<.79&&size<32;if(visible!==m.visible){m.visible=visible;dirty=true}}
+ for(const m of stairModel1910.high){const visible=true;if(visible!==m.visible){m.visible=visible;dirty=true}}
  if(dirty)bake()
  doorStep=Math.min(.16,Math.max(0,t-tPrev))*1.8;tPrev=t
  animate(t);sectionCull195.lifts(liftsActive18,cam,size);R.info.reset();R.setRenderTarget(null);R.clear();R.render(bg,screen);R.render(D,cam);(globalThis.Day33||globalThis.Life20)?.paint(LEVEL,R,cam)
