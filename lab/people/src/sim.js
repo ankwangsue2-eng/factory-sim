@@ -71,7 +71,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
    f.pairs=p.pairs.map(pair=>({pair,list:[]}))
    f.hosts=(p.hosts||[]).map(o=>({...o,f}));globalThis.Audit38?.repair?.(f,f.hosts);f.acts=new Set()
-   f.open=p.seats.map(q=>({q,reserved38:!!booked38?.has(q[3])}));for(const s of f.shops)s.slots=(s.tables||[]).map(i=>{f.open[i].shop=s;return f.open[i]});f.returns=p.returns.map(q=>{
+   f.open=p.seats.map(q=>({q,reserved38:!!booked38?.has(q[3])||p.sit9?.[q[3]]===1/* 물건을 안 뚫고는 앉을 수 없는 자리 */}));for(const s of f.shops)s.slots=(s.tables||[]).map(i=>{f.open[i].shop=s;return f.open[i]});f.returns=p.returns.map(q=>{
      let line=[q]
      for(let j=1;j<P.returnCapacity;j++){
         let z=q[1]-.76*j*Math.cos(q[2])
