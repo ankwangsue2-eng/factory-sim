@@ -76,6 +76,59 @@
   return {count,before,after}
  }
 
+ // 원본 옷장 몸 전용. 하나의 속성을 나눠 쓰는 각 인물의 subarray도
+ // 같은 원본을 통해 얻어야 GPU 전송 뒤 예전 ArrayBuffer가 남지 않는다.
+ function slice44(part,all,first,last){
+  const set=value=>Object.defineProperty(part,'array',{value,writable:true,configurable:true,enumerable:true})
+  Object.defineProperty(part,'array',{configurable:true,enumerable:true,set,
+   get(){return all.array.subarray(first,last)}})
+ }
+ function packed44(){
+  const v=this.array,n=v.byteLength
+  if(!n||n%4||v.buffer.byteLength!==n)return
+  const z=pack(v,new Int32Array(65536))
+  if(!z)return
+  hold(this,'array',z,v.constructor,n,null)
+ }
+ function body44(geo,models,attr){
+  for(const key of attr.concat('aS')){
+   const all=geo.attributes[key]
+   if(all.array.byteLength<32768)continue
+   if(key!=='aS'){
+    let first=0
+    for(const {g} of models){
+     const a=g.attributes[key],v=a.array
+     if(v.buffer===all.array.buffer&&v.byteOffset===first*v.BYTES_PER_ELEMENT)
+      slice44(a,all,first,first+v.length)
+     first+=v.length
+    }
+   }
+   all.onUpload(packed44)
+  }
+ }
+
+ // 원본을 나중에 다시 쓰는 경우에도 base64와 압축 바이트를 동시에 잡지 않는다.
+ // motion·가족 코드가 문자열을 요구할 때만 동기식으로 같은 base64를 돌려준다.
+ function base64view44(o,bytes){
+  function get(){
+   if(typeof bytes.toBase64==='function')return bytes.toBase64()
+   let out=''
+   for(let i=0;i<bytes.length;i+=12288)out+=btoa(String.fromCharCode(...bytes.subarray(i,i+12288)))
+   return out
+  }
+  get.packed44=bytes
+  function set(value){Object.defineProperty(o,'bin',{value,writable:true,configurable:true,enumerable:true})}
+  Object.defineProperty(o,'bin',{get,set,configurable:true,enumerable:true})
+ }
+ function bin44(o,decode){
+  if(G.ANS_MEM44===false)return decode(o.bin)
+  const d=Object.getOwnPropertyDescriptor(o,'bin')
+  if(d?.get?.packed44)return d.get.packed44
+  const u=decode(o.bin)
+  if(d?.configurable&&d.writable&&typeof d.value==='string'&&d.value.length===4*Math.ceil(u.length/3))base64view44(o,u)
+  return u
+ }
+
  // Generated packs carry a single JSON assignment, not executable instructions.
  // Never rewrite hand-authored scripts or unfamiliar generator formats.
  const targets={'people-body':'STAFF6_DATA','people-herd':'HERD6','people-family':'STAFF6_FAMILY',
@@ -90,7 +143,7 @@
   if(at)[dest,slot]=at
   else if(/^people-near-\w+$/.test(k)){dest='STAFF6_NEAR';slot=k.slice(12)}
   if(!dest)return false
-  const body=code.replace(/^\s*\/\*[^\n]*\*\/\s*/,'').trim()
+  const body=code.replace(/^(?:\s*\/\*[^\n]*?\*\/\s*)+/,'').trim()
   if(slot){
    tag='(window.'+dest+'||={})['+JSON.stringify(slot)+']='
    if(!body.startsWith(tag))tag=tag.replace(/"/g,"'")
@@ -114,6 +167,18 @@
   return a
  }
  function source(k,s){
+  // 구워 놓은 옷본은 바뀌지 않는 표다. 긴 리터럴을 함수의 스크립트에 남기지 않는다.
+  if(k==='wardrobe34-collections'&&G.ANS_MEM44!==false){
+   const a='\nconst rows={',b='\nconst parts=[',c='\nW.baked42={rows,parts}'
+   const i=s.lastIndexOf(a),j=s.indexOf(b,i),z=s.indexOf(c,j)
+   if(i<0||j<i||z<j)return s
+   try{
+    const rows=JSON.parse(s.slice(i+a.length-1,j)),parts=JSON.parse(s.slice(j+b.length-1,z))
+    G.Memory39.catalog44={rows,parts}
+    return s.slice(0,i)+'\nW.baked42=globalThis.Memory39.catalog44'+
+      s.slice(z+c.length)+'\ndelete globalThis.Memory39.catalog44\n'
+   }catch{return s}
+  }
   if(k==='window26'){
    const i=s.lastIndexOf('\nconst originals={'),j=s.indexOf('\n}\nreturn {fit,stats,stories}',i)
    if(i<0||j<i)return s
@@ -135,5 +200,5 @@
   return s
  }
 
- G.Memory39={compact,place,read,source,image,info:()=>({outside:G.Memory39.outside,food:G.Memory39.food})}
+ G.Memory39={bin44,body44,compact,place,read,source,image,info:()=>({outside:G.Memory39.outside,food:G.Memory39.food})}
 })(globalThis)

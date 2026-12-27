@@ -142,6 +142,16 @@ const attributes=['aP','aD','aN','aC','aW','aM','aJ','aT','aS']
 function vat(o){
  const {T,batch,meshData,customBlock,vs,fs,slot,uniforms34:U}=o
  const pages=new Set(),cache=new Map(),free=[],draws=[],seen=[],pending=[]
+ const mem44=G.ANS_MEMORY39===true&&G.ANS_MEM44!==false
+ // 실내·시간표·주차는 같은 옷장을 차례로 쓴다. 다른 경로의 장면은 건드리지 않는다.
+ const channel44=()=>batch.stream37||'FLOOR'
+ function leave44(channel){
+  if(!mem44)return false
+  let changed=false
+  for(const page of pages)if(page.owner44===channel){drop(page);changed=true}
+  if(changed){seen.length=pending.length=0;free.sort((a,b)=>b-a)}
+  return changed
+ }
  const max=Math.min(2048,Math.max(2*batch.cap,batch.cap+32))
  for(let i=max-1;i>=0;i--)free.push(i)
  const table=new Float32Array(4*max)
@@ -161,7 +171,10 @@ function vat(o){
  }
  let tick=0,vertices=0,undo,gl,ext,canvas,invalid=false
  const empty=new T.BufferGeometry()
- function reset(){
+ function reset(event){
+  // 실제 복구 이벤트라면 이전 GL 버퍼와 VAO는 이미 소실됐다.
+  // 다른 캔버스로 넘기는 경우와 보통 퇴출에서는 계속 dispose한다.
+  if(mem44&&event?.type==='webglcontextrestored')for(const page of pages)page.lost44=true
   invalid=true;gl=ext=null
  }
  function watch(renderer){
@@ -195,9 +208,10 @@ function vat(o){
   }
   for(const d of draws)if(d.page?.owner===page){d.page=null;d.mesh.geometry=empty}
   vertices-=page.n
+  pages.delete(page)
+  if(page.lost44)return
   for(const v of page.views)v.g.dispose()
   if(!page.views.length)page.g.dispose()
-  pages.delete(page)
  }
  function pack(n,stats){
   const g=meshData(T,n,0)
@@ -205,7 +219,9 @@ function vat(o){
   g.setAttribute('position',g.attributes.aP)
   g.boundingSphere=new T.Sphere(new T.Vector3(),Infinity)
   for(const id of [...attributes,'iR'])g.attributes[id].onUpload(uploaded)
-  const page={g,n,views:[],wait:[],list:pending.slice(),last:tick}
+  const page={g,n,views:[],wait:[],list:pending.slice(),last:tick,owner44:channel44()}
+  // GPU에만 있는 자료가 외부에서 폐기되면 명세로 다시 만든다.
+  if(mem44)g.addEventListener('dispose',()=>{if(pages.has(page))reset()})
   pages.add(page);vertices+=n
   let v=0
   for(const a of pending){
@@ -225,7 +241,7 @@ function vat(o){
   let d=draws[i]
   if(!d){
    const mesh=new T.Mesh(page.g,mat)
-   mesh.frustumCulled=false;mesh.renderOrder=1;mesh.name='AN’S · 군중34 옷'
+   mesh.frustumCulled=false;mesh.renderOrder=mem44&&channel44()==='STREET'?0:1;mesh.name='AN’S · 군중34 옷'
    d={mesh,lens:new Int32Array(batch.cap),offs:new Int32Array(batch.cap)}
    draws.push(d);batch.mesh.add(mesh)
    mesh.onBeforeRender=r=>{
@@ -273,11 +289,13 @@ function vat(o){
     if(!a.n){if(!list.length)cache.delete(p);continue}
     list[copy]=a;a.copy=copy;pending.push(a);nv+=a.n
    }
-   if(a.page)a.page.last=tick
+   if(a.page){a.page.last=tick;a.page.owner44=channel44()}
    a.row=row;seen.push(a)
   }
   // Evict unreferenced pages first, then recycle a fragmented full cache.
-  for(const page of pages)if(page.last!==tick&&(free.length<pending.length||tick-page.last>90))drop(page)
+  for(const page of pages)if(page.last!==tick&&(
+   (mem44&&page.owner44==='STREET')||free.length<pending.length||tick-page.last>90
+  ))drop(page)
   if(pending.length>free.length){
    // When the slot budget is exhausted, rebuild from profiles, not GPU data.
    for(const page of pages)drop(page)
@@ -415,7 +433,7 @@ function vat(o){
   canvas?.removeEventListener('webglcontextrestored',reset)
   seen.length=pending.length=draws.length=0;empty.dispose();lookup.dispose();mat.dispose();cache.clear()
  }
- return {update,hide,release,restore,check,select45,density45}
+ return {update,hide,release,restore,check,select45,density45,leave44}
 }
 // The base prop pass and the floor shadow share rid, not the wardrobe row
 // texture. Keep a separate selection for FLOOR, so DAY in the same renderer
@@ -513,7 +531,10 @@ function adapt(plain,o){
  const self=batch.perf34={
   context:null,active:false,stats:null,
   add(people){return clothes.update(people,self.stats)},
-  restore:clothes.restore
+  restore:clothes.restore,
+  leave44(channel){
+   if(clothes.leave44(channel)){live=false;last.length=dense.length=0}
+  }
  }
  // Keep the same atlas neighbourhood as the uncropped batch. r147 builds
  // mip levels over the entire sheet, so an adjacent cell affects edge colours.

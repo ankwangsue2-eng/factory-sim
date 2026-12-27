@@ -12,7 +12,8 @@ window.StreetFoot=(()=>{
   K.setup(false,0)
   try{
    G.STAFF6_DATA=bodyData
-   batch=staffBatch(T,{max:cap,tex:512,far:192,pick:a=>a.skin,
+   const street44=!!(G.ANS_FACES38?.layer&&G.ANS_WARDROBE?.attach)
+   batch=staffBatch(T,{max:cap,tex:512,far:192,pick:a=>a.skin,street44,
     up:[1e9,1e9,1e9,1e9],down:[0,0,0,0]})
   }finally{
    if(table===undefined)delete G.STAFF6_DATA;else G.STAFF6_DATA=table

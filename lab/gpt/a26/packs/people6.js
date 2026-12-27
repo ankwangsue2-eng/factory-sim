@@ -1946,7 +1946,7 @@ async function stock31(T,D,uni,fill,flip){
   }
   const unpack=async()=>{
     if(D.raw){fill(D.raw);return}
-    const stream=new Blob([bytes31(D.bin)]).stream().pipeThrough(new DecompressionStream('deflate'))
+    const stream=new Blob([globalThis.Memory39?.bin44?.(D,bytes31)??bytes31(D.bin)]).stream().pipeThrough(new DecompressionStream('deflate'))
     const bytes=new Uint8Array(await new Response(stream).arrayBuffer())
     await rest31()
     fill(bytes)
@@ -2950,6 +2950,10 @@ void main(){
  const rowA=new T.InstancedBufferAttribute(new Float32Array(W),1).setUsage(T.DynamicDrawUsage),dF=pm[0].defines,held7=g=>{const p=floor(g/2)%8,eats=p===5||p===6,tote=dF.NOTOTE===undefined&&(p===2||floor(g/256)%2===1),bare=dF.NOTRAY!==undefined
   return tote||!bare&&(p===1||eats)||p===3&&!(dF.NOTOTE!==undefined&&g>=512)||p>=4&&!(bare&&eats)&&!(dF.NOSERVE!==undefined&&p===4)}
  const sg6=new T.BufferGeometry();for(const k in raw.attributes)sg6.setAttribute(k,raw.attributes[k]);sg6.setIndex(si);raw.setAttribute('rid',rowA);const sm6=pm[2].clone();sm6.uniforms={...pm[0].uniforms,block:{value:0}};sm6.depthWrite=false;const shade6=new T.InstancedMesh(sg6,sm6,W);shade6.frustumCulled=false;shade6.renderOrder=-1;shade6.name='발밑 그림자';group.add(shade6)
+ // 옷장 화면은 attach가 0단계를 전부 확인한 후에만 열린다.
+ // attach가 없는 배치와 일반 보기의 중간 몸·대체 경로는 그대로 둔다.
+ const mem44=globalThis.ANS_MEMORY39===true&&globalThis.ANS_MEM44!==false
+ let only44=false
  const M={},far6=[null,null,null,{n:0,parts:[]},{n:0,parts:[]}],IDS=Object.keys(D.models).filter(i=>!cfg.only||cfg.only.includes(i));let ready=false,ease=1
  const inflate=async u=>new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate'))).arrayBuffer())
  const un16=(u,C)=>{const N=u.length/2,n=N/C,r=new Int16Array(N);for(let c=0;c<C;c++)for(let i=0;i<n;i++){const s=c*n+i;r[i*C+c]=u[s]|u[s+N]<<8}return r}
@@ -2967,7 +2971,7 @@ void main(){
  far6.canvas=document.createElement('canvas');far6.canvas.width=6*cfg.far;far6.canvas.height=Math.ceil(IDS.length/6)*cfg.far;far6.cv=far6.canvas.getContext('2d');far6.cv.imageSmoothingQuality='high';far6.ref=new Float32Array(IDS.length*32)
  function picture(im){let img=im;if(cfg.tex<im.width){img=document.createElement('canvas');img.width=img.height=cfg.tex;const g=img.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,cfg.tex,cfg.tex)}const map=new T.Texture(img);map.flipY=false;map.anisotropy=4;map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true;bytes+=img.width*img.height*5.33;map.b6=img.width*img.height*5.33;return map}
  async function build(id,lods,base,bin,prepared31){const u=M[id].u;let near0=null
-   for(let i=0;i<lods.length;i++){const l=i+base,s=lods[i],B=await (prepared31?prepared31[i]:blocks31(s,bin,inflate))
+   for(let i=0;i<(only44?1:lods.length);i++){const l=i+base,s=lods[i],B=await (prepared31?prepared31[i]:blocks31(s,bin,inflate))
     const n=B.I.length/3,I=s.nv>65535?new Uint32Array(n):new Uint16Array(n);let p=0;for(let i=0;i<n;i++){const z=B.I[i]|B.I[i+n]<<8|B.I[i+2*n]<<16;p+=(z>>>1)^-(z&1);I[i]=p}
     const A=s.ref===0?near0:{aP:[un16(B.P,3),3,true],aD:[un16(B.D,3),3,true],aT:[new Uint16Array(un16(B.UV,2).buffer),2,true],aJ:[un8(B.J,4),4,false],aW:[un8(B.W,4),4,true],aN:[un8(B.N,4),4,true],aC:[un8(B.C,4),4,true],aM:[un8(B.MT,4),4,true]}
     // Original people-near skirts use class 1, just like trousers. Mark only
@@ -2995,11 +2999,39 @@ void main(){
  const script6=id=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=(cfg.nearBase||'near/')+'people-near-'+id+'.js';e.onload=ok;e.onerror=()=>no(Error('못 받음 '+id));document.head.append(e)})
  let queue6=Promise.resolve(),clock6=0
  function want6(id,time){const m=M[id];m.use=time;if(m.near===2)return true;if(m.near===1||m.retry>time)return false;m.near=1
-  queue6=queue6.then(async()=>{try{if(!window.STAFF6_NEAR?.[id])await (cfg.near||globalThis.People6Kit?.nearBody||script6)(id);const N=window.STAFF6_NEAR&&window.STAFF6_NEAR[id];if(!N)throw Error('빈 자료 '+id);const im=new Image;im.src=N.atlas;await im.decode();const map=picture(im),old=m.u.map.value;await build(id,N.lods,0,bytes31(N.bin));delete window.STAFF6_NEAR[id];m.small=old;m.u.map.value=map;m.near=2;batch.bytes=bytes;tidy6()}catch(e){m.near=0;m.retry=clock6+30;console.info('가까운 몸을 못 받아 중간 몸으로 그림',id)}})
+  queue6=queue6.then(async()=>{try{if(!window.STAFF6_NEAR?.[id])await (cfg.near||globalThis.People6Kit?.nearBody||script6)(id);const N=window.STAFF6_NEAR&&window.STAFF6_NEAR[id];if(!N)throw Error('빈 자료 '+id);const im=new Image;im.src=N.atlas;await im.decode();const map=picture(im),old=m.u.map.value;await build(id,N.lods,0,globalThis.Memory39?.bin44?.(N,bytes31)??bytes31(N.bin));delete window.STAFF6_NEAR[id];m.small=old;m.u.map.value=map;m.near=2;if(only44&&N.lods[1])m.tiers[1].tri=(N.lods[1].front+N.lods[1].dbl)/3;batch.bytes=bytes;tidy6()}catch(e){m.near=0;m.retry=clock6+30;console.info('가까운 몸을 못 받아 중간 몸으로 그림',id)}})
   return false}
  // 가까운 몸을 너무 많이 쥐고 있지 않게: 오래 안 쓴 것부터 버림(다시 필요하면 다시 받음)
- function tidy6(){if(globalThis.Audit36?.on)return;const L=IDS.filter(i=>M[i].base&&M[i].near===2&&!M[i].tiers[0].n&&!M[i].tiers[1].n).sort((a,b)=>M[a].use-M[b].use);let n=IDS.filter(i=>M[i].base&&M[i].near===2).length;while(n>cfg.keep&&L.length){const m=M[L.shift()];if(clock6-m.use<10)break;for(const l of [0,1]){const t=m.tiers[l];group.remove(t.mesh);t.g.dispose();t.mesh.material.forEach(x=>x.dispose());bytes-=t.b6;m.tiers[l]={n:0,tri:12000,calls:0}}bytes-=m.u.map.value.b6;m.u.map.value.dispose();m.u.map.value=m.small;m.near=0;n--}batch.bytes=bytes}
+ function tidy6(){if(only44||globalThis.Audit36?.on)return;const L=IDS.filter(i=>M[i].base&&M[i].near===2&&!M[i].tiers[0].n&&!M[i].tiers[1].n).sort((a,b)=>M[a].use-M[b].use);let n=IDS.filter(i=>M[i].base&&M[i].near===2).length;while(n>cfg.keep&&L.length){const m=M[L.shift()];if(clock6-m.use<10)break;for(const l of [0,1]){const t=m.tiers[l];group.remove(t.mesh);t.g.dispose();t.mesh.material.forEach(x=>x.dispose());bytes-=t.b6;m.tiers[l]={n:0,tri:12000,calls:0}}bytes-=m.u.map.value.b6;m.u.map.value.dispose();m.u.map.value=m.small;m.near=0;n--}batch.bytes=bytes}
  const loaded=(async()=>{
+  if(mem44){
+   // staffBatch()와 이어지는 동기 attach()가 같은 배치임을 확인한다.
+   await Promise.resolve()
+   only44=!!batch.wardrobe34||!!opt.street44
+  }
+  if(only44){
+   far6.canvas.width=far6.canvas.height=1
+   let raw
+   for(let Q=0;Q<IDS.length;Q++){
+    const id=IDS[Q],src=D.models[id],base=src.base||0
+    const ref={value:src.ref.map(c=>new T.Vector3(...c))}
+    const u={bones,rest,per:{value:perT},map:{value:null},ref}
+    const tiers=Array.from({length:5},(_,l)=>{
+     const s=src.lods[l-base]
+     return {n:0,tri:s?(s.front+s.dbl)/3:12000,calls:0}
+    })
+    M[id]={W0:src.W0,wide:src.wide||0,slim:src.slim||0,Q,u,base,near:base?0:2,tiers}
+    if(base)continue // 별도 가까운 원본은 기존 4개씩 받는 큐를 따른다.
+    const im=new Image;im.src=src.atlas
+    await im.decode()
+    u.map.value=picture(im)
+    await build(id,src.lods,0,raw??=bytes31(D.bin))
+   }
+   // 거리 전용 JSON은 이 배치 밖에서 다시 쓰지 않는다.
+   if(opt.street44){delete D.bin;for(const id of IDS)delete D.models[id].atlas}
+   ready=true;batch.bytes=bytes
+   return
+  }
   const bin=bytes31(D.bin),images=[],queue=[]
   let since31=performance.now()
   const preload=i=>{
@@ -3210,7 +3242,7 @@ void main(){
   const n=min(W,ordered.length)
   old.mesh.visible=false
   for(const id of IDS)for(const t of M[id].tiers)t.n=0
-  for(const l of [3,4]){const F=far6[l];F.rows.fill(-1,0,F.used*F.S*4);F.n=F.tris=0;F.num.fill(0)}
+  if(!only44)for(const l of [3,4]){const F=far6[l];F.rows.fill(-1,0,F.used*F.S*4);F.n=F.tris=0;F.num.fill(0)}
   for(const Z of play6props)Z.n=0
   for(const a of PLAY6.live)if(!a.play6||!(time-a.play6.t0<a.play6.T))PLAY6.stop(a) // 화면 밖에서 끝난 것도 지움
   let tris=0,calls=0;const seen=[0,0,0,0,0]
@@ -3232,7 +3264,7 @@ void main(){
    if(a.ink38)for(let i=0;i<6;i++)c[i]=a.ink38[i]
    for(let q=0;q<4;q++)for(let i=0;i<3;i++)per[o+8+q*4+i]=c[q*3+i];per[o+11]=a.role==='guest'&&!a.fam6&&cfg.guestTint?1:0;per[o+15]=h[3];per[o+23]=a.t7||0}
   for(const id of IDS)M[id].tiers.forEach((t,l)=>{if(t.mesh)t.mesh.visible=t.n>0;if(!t.n)return;tris+=t.n*t.tri;if(l>2)return;t.g.instanceCount=t.n;calls+=t.calls;t.inst.updateRange.count=t.n;t.inst.needsUpdate=true})
-  for(const l of [3,4]){const F=far6[l];F.mesh.visible=F.n>0;F.used=max(F.n,1);if(F.n){rows31(F.rowT,F.used);calls+=F.many()?1:F.num.reduce((n,x)=>n+(x>0),0)}}
+  if(!only44)for(const l of [3,4]){const F=far6[l];F.mesh.visible=F.n>0;F.used=max(F.n,1);if(F.n){rows31(F.rowT,F.used);calls+=F.many()?1:F.num.reduce((n,x)=>n+(x>0),0)}}
   for(const Z of play6props){Z.mesh.visible=Z.n>0;Z.mesh.count=Z.n;if(Z.n){Z.mesh.instanceMatrix.needsUpdate=true;calls++;tris+=Z.n*Z.tri}}
   // 세모가 몫을 넘으면 문턱 전체를 천천히 올림(누구를 고를지 순위를 매기지 않음 → 화면을 밀어도 사람이 안 바뀜)
   ease=tris>cfg.budget?min(3,ease*1.04):tris<cfg.budget*.6?max(1,ease/1.01):ease
@@ -5003,6 +5035,45 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
 }
 
 
+// 손물건·음식의 RGBA32UI 원본은 같은 꼭짓점과 0 패딩이 여러 번 나온다.
+// GPU에는 전과 같은 네 단어를 보내고, CPU에는 원래 점과 참조 번호만 남긴다.
+function stockRows44(W,H,nv,compact){
+ const remap=compact&&nv>=65536?new Uint32Array(nv):null
+ const ids=compact?new (remap?Uint32Array:Uint16Array)(W*H):null
+ const B=new Uint32Array((ids?nv+1:W*H)*4)
+ let used=0
+ return {B,
+  at(offset,i){
+   if(!ids)return offset
+   const id=remap?(remap[i]||(remap[i]=++used)):i+1 // 0 = 패딩
+   ids[offset/4]=id
+   return id*4
+  },
+  texture(T,s){return stockTexture44(T,s,remap?B.slice(0,(used+1)*4):B,remap&&used<65536?new Uint16Array(ids):ids)}
+ }
+}
+function stockTexture44(T,s,words,ids){
+ let data=ids?null:words
+ const t=new T.DataTexture(data,s.W,s.H,T.RGBAIntegerFormat,T.UnsignedIntType)
+ t.internalFormat='RGBA32UI';t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true
+ if(!ids){s.B=data;return t}
+ // 첫 업로드, 문맥 복구, 검사기의 table.B 읽기 모두 같은 표를 얻는다.
+ function read(){
+  if(!data){
+   data=new Uint32Array(ids.length*4)
+   for(let i=0;i<ids.length;i++){
+    const a=i*4,b=ids[i]*4
+    data[a]=words[b];data[a+1]=words[b+1];data[a+2]=words[b+2];data[a+3]=words[b+3]
+   }
+  }
+  return data
+ }
+ const access={enumerable:true,configurable:true,get:read,set(v){if(v!==data){data=v;words=ids=null;t.onUpdate=null}}}
+ Object.defineProperty(s,'B',access);Object.defineProperty(t.image,'data',access)
+ t.onUpdate=()=>{data=null}
+ return t
+}
+
 // 푸드홀에서 움직이는 것(쟁반·그릇·물컵·숟가락·의자·진동벨) 그리기. 자료: tools/food_pack.cjs 가 만든 FOODS6_DATA.
 // props6 와 같은 방법: 세모 32개 조각을 표 하나에 두고 찍음 → 불투명 1번 + 비치는 것 1번. 단계는 화면에 보이는 크기로만 고름(의자·쟁반 모두 같은 잣대).
 // 먹으면 줄어드는 모습은 모양을 바꾸지 않고 점마다 적힌 차례표와 '남은 양' 하나로 셰이더가 정함.
@@ -5085,11 +5156,14 @@ void main(){
      V[1][i]=Math.round(.384*32767/D.range)
    }
   }
-  let chunks=0;for(const k in items)for(const l of items[k].l)for(const r of l){r[3]=chunks;r[4]=ceil(r[1]/CH);chunks+=r[4]}
-  const W=WD*V3,H=ceil(chunks/WD),B=new Uint32Array(W*H*4)
-  for(const k in items)for(const l of items[k].l)for(const r of l)for(let t=0;t<r[1]*3;t++){const i=I[r[0]*3+t],c=r[3]+floor(t/V3),at=(floor(c/WD)*W+(c%WD)*V3+t%V3)*4
+  // 아래 put와 lod는 음식의 원본(0번)만 사용한다. 손물건은 모든 단계를 보존.
+  const compact=globalThis.ANS_MEM44!==false&&globalThis.ANS_MEMORY39===true
+  const levels=k=>compact?[items[k].l[0]]:items[k].l
+  let chunks=0;for(const k in items)for(const l of levels(k))for(const r of l){r[3]=chunks;r[4]=ceil(r[1]/CH);chunks+=r[4]}
+  const W=WD*V3,H=ceil(chunks/WD),layout=stockRows44(W,H,nv,compact),B=layout.B
+  for(const k in items)for(const l of levels(k))for(const r of l)for(let t=0;t<r[1]*3;t++){const i=I[r[0]*3+t],c=r[3]+floor(t/V3),at=layout.at((floor(c/WD)*W+(c%WD)*V3+t%V3)*4,i)
    B[at]=(V[0][i]|V[1][i]<<16)>>>0;B[at+1]=(V[2][i]|V[3][i]<<16)>>>0;B[at+2]=(V[4][i]|V[5][i]<<16|V[6][i]<<24)>>>0;B[at+3]=(V[7][i]|V[8][i]<<8|V[9][i]<<16|V[10][i]<<24)>>>0}
-  const t=new T.DataTexture(B,W,H,T.RGBAIntegerFormat,T.UnsignedIntType);t.internalFormat='RGBA32UI';t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;uni.stock.value=t;api.table={B,W,H};ready=true}
+  api.table={W,H};uni.stock.value=layout.texture(T,api.table);ready=true}
  const UP=[0,0],DOWN=[0,0],stats={props:0,calls:0,triangles:0};let n=0,tri=0,px=0,E=null,mark=0
  const api={mesh:group,items,passes,slots,uniforms:uni,shaders:[VS,FS],stats,get ready(){return ready},
   // pxm = 1 m 가 화면 몇 점인지, view = 카메라 곱(화면 밖은 안 그림)
@@ -5532,13 +5606,13 @@ void main(){
  function unpack(u){const nv=D.nv,ni=D.ni,V=[];let o=0;for(let c=0;c<11;c++){const w=c<5,lo=u.subarray(o,o+nv);o+=nv;const hi=w?u.subarray(o,o+nv):null;if(w)o+=nv;const R=new Uint16Array(nv);let p=0;for(let i=0;i<nv;i++){p=p+(lo[i]|(w?hi[i]<<8:0))&(w?65535:255);R[i]=p}V.push(R)}
   const I=new Uint32Array(ni);let p=0;for(let i=0;i<ni;i++){const z=u[o+i]|u[o+i+ni]<<8|u[o+i+2*ni]<<16;p+=(z>>>1)^-(z&1);I[i]=p}
   let chunks=0;for(const k of kinds)for(const l of D.items[k].l)for(const v of l)for(const r of v.runs){r[5]=chunks;r[6]=ceil(r[1]/CHUNK7);chunks+=r[6]}
-  const W=WIDE7*V3,H=ceil(chunks/WIDE7),B=new Uint32Array(W*H*4)
-  for(const k of kinds){let lum=0,n=0;for(const l of D.items[k].l)for(const v of l)for(const r of v.runs)for(let t=0;t<r[1]*3;t++){const i=I[r[0]*3+t],at=(floor((r[5]+floor(t/V3))/WIDE7)*W+((r[5]+floor(t/V3))%WIDE7)*V3+t%V3)*4
+  const W=WIDE7*V3,H=ceil(chunks/WIDE7),layout=stockRows44(W,H,nv,globalThis.ANS_MEM44!==false&&globalThis.ANS_MEMORY39===true),B=layout.B
+  for(const k of kinds){let lum=0,n=0;for(const l of D.items[k].l)for(const v of l)for(const r of v.runs)for(let t=0;t<r[1]*3;t++){const i=I[r[0]*3+t],at=layout.at((floor((r[5]+floor(t/V3))/WIDE7)*W+((r[5]+floor(t/V3))%WIDE7)*V3+t%V3)*4,i)
      B[at]=(V[0][i]|V[1][i]<<16)>>>0;B[at+1]=(V[2][i]|V[3][i]<<16)>>>0;B[at+2]=(V[4][i]|V[5][i]<<16|V[6][i]<<24)>>>0;B[at+3]=(V[7][i]|V[8][i]<<8|V[9][i]<<16|V[10][i]<<24)>>>0
      if(l===D.items[k].l[0]&&V[10][i]!==4){lum+=.3*(V[5][i]/255)**2.2+.55*(V[6][i]/255)**2.2+.15*(V[7][i]/255)**2.2;n++}}
    const q=D.items[k];IT[k]={...q,id:k,lum:q.lum??lum/mx(1,n),h:mx(q.max[1]-q.min[1],q.max[0]-q.min[0]),mid:q.max.map((v,i)=>(v+q.min[i])/2)}}
-  return {B,W,H,chunks}}
- function fill(u){const s=unpack(u),t=new T.DataTexture(s.B,s.W,s.H,T.RGBAIntegerFormat,T.UnsignedIntType);t.internalFormat='RGBA32UI';t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.needsUpdate=true;uni.stock.value=t;stats.bytes=s.B.byteLength;api.table=s;ready=true}
+  return {layout,W,H,chunks}}
+ function fill(u){const {layout,W,H,chunks}=unpack(u);api.table={W,H,chunks};uni.stock.value=layout.texture(T,api.table);stats.bytes=W*H*16;ready=true}
  const loaded=(typeof stock31==='function'&&typeof Image!=='undefined')?stock31(T,D,uni,fill,true):
   (async()=>{if(typeof Image==='undefined'||D.raw){if(D.raw)fill(D.raw);return}
    const im=new Image();im.src=D.atlas;await im.decode();const t=new T.Texture(im);t.flipY=false;t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;uni.map.value=t
