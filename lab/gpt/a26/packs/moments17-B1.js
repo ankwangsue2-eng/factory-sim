@@ -576,11 +576,11 @@ function tillSeats(T,scene,batch,F){
    if(!s.p){s.b=null;continue}
    const u=s.p*DOWN,[X,Z]=s.q,x=a.rx,z=a.ry,away=PI,sit=smooth((u-1.45)/.85)
    const step=smooth((u-.5)/.95)*.42,slide=.39*sit // 뒤로 0.42 m 걷고, 앉으며 0.39 m
-   const b=s.b||(s.b={...a,foot:null,four:null,step4:null,cue29:null,play6:null,carry6:[]})
+   const b=s.b||(s.b={...a,foot:null,four:null,step4:null,cue29:null,play6:null,carry6:[],hand6:[0,0,0,0],hold6:null,reach6:null,hands7:false,hand7:null,hand8:null,hand9:null,grasp7:null,held:null,tray:null,mouth6:null,actor4:null,motion4:null,pull4:null,way7:null})
    const yaw=a.ra+wrap(away-a.ra)*smooth(u/.5)
    b.x=b.px=b.rx=x+(X-x)*smooth((u-.5)/1.6);b.y=b.py=b.ry=z+(Z-z)*(step+slide)/.81
    b.a=b.pa=b.ra=yaw+wrap(a.ra-away)*smooth((u-2.35)/.7)
-   b.sit4=sit;b.seatH=.6;b.lift6=a.lift6;b.state='duty';b.pose=10;b.goal=b.target=b.slot=null;b.tier=a.tier;b.tier6=a.tier6;b.screenHeight=a.screenHeight
+   b.sit4=sit;b.seatH=.6;b.lift6=a.lift6;b.state='duty';b.pose=sit>.01?11:10;b.hold6=b.reach6=null;b.goal=b.target=b.slot=null;b.tier=a.tier;b.tier6=a.tier6;b.screenHeight=a.screenHeight
    b.walk=u>.5&&u<1.45?1:0;b.speed=b.walk*.5;b.stride=(a.stride||1.3)*.42;b.phase=((a.seed||0)%1+9-step/.6)%1
    if(out===list)out=list.slice()
    out[i]=b

@@ -43,7 +43,7 @@ with sync_playwright() as w:
       if q.get('밖')=='bike':
         r=p.evaluate("()=>{const a=Street26.people.drivers.get(SB.id);return [SB.dwell,a&&a.x,a&&a.y,a&&a.a,a&&a.hasBag,SB.trunk]}");print(r,flush=True)
         if q.get('따라') and r[1]:pos=[r[1],r[2]]
-    else:p.evaluate('d=>G6.go(d)',max(0,d))
+    else:p.evaluate('d=>{for(let i=0;i<Math.round(d*10);i++){G6.go(.1);const e=People6.live;e.batch.update(e.control.latest,e.control.latest.length,e.sim.clock,0)}}',max(0,d))
     if q.get('따라식'):
       r=p.evaluate('f=>(new Function("return "+f))()',q['따라식']);print(round(t,2),r,flush=True)
       if r:pos=r[:2]
