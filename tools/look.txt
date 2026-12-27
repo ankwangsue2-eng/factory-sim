@@ -1,2 +1,1 @@
 node tools/people_floor.cjs 7F --minutes 10 --seeds 3; cp lab/people/floors/7F.json out/
-node tools/people_floor.cjs 13F --minutes 10 --seeds 3; node tools/people_floor.cjs 14F --minutes 10 --seeds 3; node tools/people_floor.cjs 16F --minutes 10 --seeds 2; cp lab/people/floors/1[346]F.json out/
