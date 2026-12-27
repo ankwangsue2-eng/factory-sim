@@ -1,2 +1,2 @@
-CPU=2 python3 tools/frame_prof.py out 7F 1F
-AB=1 CPU=2 python3 tools/frame_prof.py out 7F 1F
+TOP=70 python3 tools/frame_det.py 7F out/a.json && TOP=5 python3 tools/frame_det.py 7F out/b.json
+TOP=70 python3 tools/frame_det.py 1F out/c.json && TOP=70 python3 tools/frame_det.py 외부 out/d.json
