@@ -3,6 +3,115 @@
 ;(function(G){
 'use strict'
 const clamp=v=>Math.max(0,Math.min(1,v)),mod=t=>(t%1440+1440)%1440
+// 건물 G10·12·52·57·59. A.minute is the only time input, including seeks.
+// No resource load at floor entry. Reuse the existing faces of every lamp.
+function buildingDay(){
+ const smooth=x=>(x=clamp(x),x*x*(3-2*x))
+ const wave=(x,w=1)=>smooth(x/w)*smooth((2*w-x)/w)
+ const power={value:new Float32Array(17).fill(1)}
+ function light(f,m){
+  const open=570+2*(f-1),end=1290+2*(17-f)
+  const dim=1-.25*smooth((m-1200)/3)
+  const house=smooth((m-open)/1.7)*(1-smooth((m-end)/2))*dim
+  // Late restaurants and the A/E lift lobby keep independent circuits.
+  const late=f===11?1455:f===7?1320:f===16?1380:0
+  const tail=late?.91*smooth((m-1198)/3)*(1-smooth((m-late)/4)):0
+  return .105+.895*Math.max(house,tail)
+ }
+ function sync(m){
+  let changed=false
+  for(let i=0;i<17;i++){
+   const v=Math.round(light(i+1,m)*32)/32
+   if(power.value[i]!==v){power.value[i]=v;changed=true}
+  }
+  if(changed)api.repaint?.()
+ }
+ // Use the surveyed grade changes (6/6/5/4.5/4.5/4.5 m, then 4.2 m).
+ // Constant subscripts also work on ES 2 hardware.
+ function lamps(sh,levels,code){
+  const test=levels.slice(1,17).map((y,i)=>'if(y<'+y.toFixed(3)+')return bldL['+i+'];').join('')
+  sh.uniforms.bldL=power
+  sh.vertexShader='varying float bldV;uniform float bldL[17];float bldLevel(float y){'+test+'return bldL[16];}\n'+
+   sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nbldV=bldLevel(position.y);')
+  sh.fragmentShader='varying float bldV;\n'+sh.fragmentShader.replace('#include <output_fragment>',code+'\n#include <output_fragment>')
+ }
+ // G12. Two lines beside D2 / D3. Enter from inside the vestibule one by
+ // one, outermost position first. Return in reverse order through the same door.
+ function front(m){
+  const out=[]
+  if(m<606||m>=647)return out
+  for(const side of [-1,1])for(let i=0;i<3;i++){
+   const arrive=606+1.9*i,leave=638+1.9*(2-i),t=Math.min(m-arrive,leave-m)
+   if(t<0)continue
+   const z=33.3+(2-i)*1.32,d=Math.min(z-26,t*3.86)
+   const f=smooth((d-4.65)/2.6),u=d+26
+   const v=Math.min(1,Math.max(0,(d-4.65)/2.6))
+   const turn=Math.atan2(side*1.28*6*v*(1-v)/2.6,1)
+   const returning=m>leave-4
+   const face=-side*1.13
+   const e=smooth((t-(z-26)/3.86)/.6)
+   const from=turn+(returning?-side*Math.PI:0)
+   const delay=(2-i)*.15+(side===1?.06:0)
+   const bow=.57*wave(m-612-delay,.8)+wave(m-630-delay,.68)
+   out.push({id:927000+(side+1)*3+i,staff:true,body:'brand',act:'farewell',bld:true,
+    x:300+side*(3.4+1.28*f),z:u,lift:.29,walk:u<z-1e-5,yaw:from+(face-from)*e,
+    salute38:bow})
+  }
+  return out
+ }
+ function door(m,x,z){
+  if(!api.atFront(m))return 0
+  let v=0
+  for(const p of api.front(m))if(Math.abs(p.x-x)<1.14)v=Math.max(v,clamp((2.75-Math.abs(p.z-z))/1.62))
+  return v
+ }
+ function notice(m){
+  if(m>=629&&m<630)return '정문 개방까지 '+Math.ceil((630-m)*60)+'초'
+  if(m>=630&&m<631.5)return '어서 오세요. 정문을 열었습니다.'
+  if(m>=902&&m<910)return "보호자 안내  ·  노란 모자를 쓴 어린이와 1층 안내데스크에서 기다리고 있습니다."
+  if(m>=1190&&m<1200)return '♫  마감 안내  ·  매장 영업은 오후 8시까지입니다.'
+  return ''
+ }
+ const api={sync,lamps,front,door,notice,light,power,smooth,wave}
+ return api
+}
+if(!/[?&]momBLD=0(?:&|$)/.test(G.location?.search||''))G.MomBLD=buildingDay()
+
+// G44. Use the D3 vestibule, then the open strip east of the plaza tree.
+// Different departures at the same door, last arrival returns first.
+if(G.MomBLD){
+ const B=G.MomBLD,greeters=B.front,{smooth,wave}=B
+ B.atFront=m=>m>=606&&m<647||m>=850&&m<953
+ B.front=m=>{
+  if(m<850||m>=953)return greeters(m)
+  const out=[]
+  for(let i=0;i<3;i++){
+   const t=m-850-i*3.2,back=952-i*8.2-m
+   if(Math.min(t,back)<0)continue
+   const along=i?18.83:21.7,x=[302.6,301.97,303.23][i]
+   const d=Math.min(along,.58*Math.min(t,back)),v=clamp((d-5)/11)
+   const yaw=Math.atan2((x-303.4)*6*v*(1-v)/11,1)
+   const arrived=smooth((t-along/.58)/2.3),returning=smooth(1-(back-along/.58)/2.3)
+   const turn=i?(i===1?.17:-.17):Math.PI
+   const facing=yaw+turn*arrived+(Math.PI-turn)*returning
+   out.push({id:927010+i,staff:false,act:'view',body:['guest_03','guest_02','guest_05'][i],
+    x:303.4+(x-303.4)*smooth(v),z:26+d,yaw:facing,lift:.29,walk:d<along-1e-5,
+    salute38:.75*wave(m-900-i*.38,2.3),cameraBLD:i===0})
+  }
+  return out
+ }
+ // G60. Renew bay 22 twice per 30-day simulation. Hide the work behind
+ // the bay's own folding curtain. Keep the finished design after 04:00.
+ B.windowAt=(now,m)=>{
+  const cycle=Math.floor((now-240)/1440),day=(cycle%30+30)%30
+  const work=day%15===0
+  const cover=work?smooth((m-1520)/4)-smooth((m-1576)/4):0
+  const motif=Number(((day+(m-1550)/1440+30)%30)<15)
+  return {cover,motif,light:1-.66*(smooth((m-1460)/4)+1-smooth((m-500)/4))+.84*cover}
+ }
+ B.display=()=>G.Day33?B.windowAt(G.Day33.now,G.Day33.minute):null
+}
+
 function parse(x){if(typeof x==='string'&&x.includes(':')){let [h,m]=x.split(':').map(Number);x=h*60+m}
  x=Number(x);if(!Number.isFinite(x))throw TypeError('시각');return x}
 const civil=x=>{const m=mod(parse(x));return m<240?m+1440:m}
@@ -102,7 +211,7 @@ G.Day33Boot=async function(hooks){
  if(id36)G.Identity36.boot(A)
  A.paint=view.paint;A.outside=view.outside;A.drop=view.drop
  let sky=-1
- A.sync=force=>{if(force)A.lift35?.resetLocal();syncKitchen?.();G.Audit36?.clock(0);radio36?.sync();let s=A.state();G.Cars26?.clock(s.minute,!!force);G.ANSSeason34?.atMinute(s.minute);G.ANS_WARDROBE?.world?.sync();if(G.CINEMA)G.CINEMA.minutes=s.minute;if(force||sky!==s.sky){sky=s.sky;hooks.sky(s.sky)}if(force)hooks.redraw()}
+ A.sync=force=>{G.MomBLD?.sync(A.minute);if(force)A.lift35?.resetLocal();syncKitchen?.();G.Audit36?.clock(0);radio36?.sync();let s=A.state();G.Cars26?.clock(s.minute,!!force);G.ANSSeason34?.atMinute(s.minute);G.ANS_WARDROBE?.world?.sync();if(G.CINEMA)G.CINEMA.minutes=s.minute;if(force||sky!==s.sky){sky=s.sky;hooks.sky(s.sky)}if(force)hooks.redraw()}
  A.sync(true)
  return A
 }

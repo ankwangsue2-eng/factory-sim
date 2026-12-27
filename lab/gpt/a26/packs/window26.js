@@ -156,6 +156,7 @@ varying vec3 loc, norm;
 varying vec2 st;
 uniform sampler2D sheet,season0,season1,season2;
 uniform float dusk,cutH,sideSlide,doorSide,halfSpan;
+uniform vec2 bldPanel;
 #ifdef WINDOW_WIDE
  varying vec3 eye;
  varying float keyX;
@@ -211,6 +212,13 @@ void main(){
  c+=light*vec3(.27,.195,.10)*(spot+.34)*(.6+c.g);
  if(t==3.||t==5.)c+=dusk*vec3(.13,.105,.074);
  c=min(c,vec3(.993,.985,.977));
+ // W22 new backboard and lighting. Keep the existing merchandise, sign
+ // artwork, sight lines and materials on the other side of the glass.
+ if(bldPanel.y>.5 && p.z< -0.18 && p.y>.2 && t==0.){
+  float ripple=cos(14.*length(p.xy-vec2(.3,1.12)));
+  c=mix(.44*c+vec3(.02,.17,.21),vec3(.88,.67,.39),smoothstep(.89,.98,ripple)*.86);
+ }
+ c*=bldPanel.x;
  gl_FragColor=vec4(pow(max(c,vec3(0.)),vec3(2.2)),1.);
  #include <encodings_fragment>
 }`
@@ -1591,6 +1599,7 @@ function fit(T,show,rack,ringAt){
    if(!selected(i))continue
    const aa=ringAt((b.s0+b.s1)/2),d=b.door.wall,A=d[0],B=d[d.length-1],ang=Math.atan2(B[1]-A[1],B[0]-A[0])
    let U={...sources,sheet:{value:tex},dusk:{value:0},keyX:{value:palette[i][6]},halfSpan:{value:b.w/2},cutH:{value:5},sideSlide:{value:0},doorSide:{value:b.door.side},eye:{value:new T.Vector3()}}
+   U.bldPanel={value:new T.Vector2(1,0)}
    const mat=new T.ShaderMaterial({name:'Vitrine · baked relief',uniforms:U,vertexShader:vert,fragmentShader:frag,side:T.DoubleSide,toneMapped:false})
    const mesh=new T.Mesh(new T.BufferGeometry(),mat)
    mesh.position.set(aa[0]-aa[2]*.72,.5,-aa[1]+aa[3]*.72);mesh.rotation.y=ang
@@ -1603,7 +1612,7 @@ function fit(T,show,rack,ringAt){
   // The orthographic overview keeps the very same sculpted display profiles.
   // One shared vertex buffer, one visibility-dependent index buffer, one draw.
   const axes=nodes.map(({ang,mesh})=>new T.Vector4(cos(ang),sin(ang),mesh.position.x,mesh.position.z))
-  const groupU={...sources,sheet:{value:tex},dusk:{value:0},cutH:{value:5},sideSlide:{value:0},doorSide:{value:1},halfSpan:{value:3},axes:{value:axes},hotspots:{value:palette.map(p=>p[6])},cameraAxis:{value:new T.Vector3()}}
+  const groupU={...sources,bldPanel:{value:new T.Vector2(1,0)},sheet:{value:tex},dusk:{value:0},cutH:{value:5},sideSlide:{value:0},doorSide:{value:1},halfSpan:{value:3},axes:{value:axes},hotspots:{value:palette.map(p=>p[6])},cameraAxis:{value:new T.Vector3()}}
   const aggregate=new T.BufferGeometry()
   const farMesh=new T.Mesh(aggregate,new T.ShaderMaterial({name:'Baked street vitrines · wide',uniforms:groupU,defines:{WINDOW_WIDE:1},vertexShader:vert,fragmentShader:frag,side:T.DoubleSide,toneMapped:false}))
   farMesh.name='쇼윈도 · 진열품 W26 · overview'
@@ -1749,6 +1758,7 @@ function fit(T,show,rack,ringAt){
   // Culling the complete bounding volume keeps partial products at frame edges.
   root.update=function(camera){
    window.Outfit35?.refresh('1F',nodes,()=>window.Outfit35.reskinWindows(active,nodes))
+   const panel=window.MomBLD?.display()
    const outside=live.parent===street,top=outside?5.2:show.state.top||2.66
    const ortho=camera.isOrthographicCamera
    vp.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
@@ -1780,6 +1790,7 @@ function fit(T,show,rack,ringAt){
     trackPrint(o,ppm,top)
     U.eye.value.copy(V).applyAxisAngle(up,-ang)
     U.dusk.value=typeof day!=='undefined'?[0,.48,1][day]||0:0
+    if(panel)U.bldPanel.value.set(b.id===22?panel.light:1,b.id===22?panel.motif:0)
     U.sideSlide.value=b.open||0;U.cutH.value=top-.519
    }
    updatePrints()

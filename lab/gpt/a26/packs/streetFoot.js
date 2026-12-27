@@ -287,7 +287,7 @@ window.StreetFoot=(()=>{
      if(!p.inside&&abs(p.x-x)<1.26)dist=min(dist,abs(p.z-z))
     for(const p of living)if(!(p.in38&&globalThis.Day33?.minute<630)&&abs((p.actual38?.x??p.x)-x)<1.24)dist=min(dist,abs((p.actual38?.z??p.z)-z))
     const open=Math.round(6*max(0,min(1,(2.68-dist)/1.62)))/6
-    const target38=max(open,window.Audit38?.doorDemand?.(d.id,window.Life20?.center6?.poses||[])||0)
+    const target38=max(open,window.MomBLD&&window.Day33?MomBLD.door(Day33.minute,x,z):0,window.Audit38?.doorDemand?.(d.id,window.Life20?.center6?.poses||[])||0)
     if(target38!==d.open){d.setOpen(target38);dirty=true}
    }
   }
@@ -309,6 +309,65 @@ window.StreetFoot=(()=>{
    hats.count=n;hats.visible=n>0;if(n)hats.instanceMatrix.needsUpdate=true;return n}
   // 지하층 보기(B1~B5): 땅을 걷어 낸 자리(지하 판 둘레 = index.html FV.rect) 위의 거리 사람은 안 그림. 큰길 보도·건널목 사람과 1층·바깥 보기는 그대로.
   const pit26=[240.5,-93.9,376.8,73],under26={fr:null,intersectsSphere(s){const c=s.center;return !(c.x>pit26[0]&&c.x<pit26[2]&&c.z>pit26[1]&&c.z<pit26[3])&&this.fr.intersectsSphere(s)}}
+  // G47. Only the second passenger at the real taxi bay hails the car.
+  // The boarding solver keeps priority and owns the first passenger's bags.
+  function hailBLD(actors){
+   const m=window.Day33?.minute,p=line.taxi[1],first=line.taxi[0],M=window.Motions30
+   if(!M||!(m>=1140&&m<1200)||!p||first?.kind!=='waiting'||p.kind!=='waiting'||p.moving||p.actual38?.walk)return
+   const a=p.actor,j=actors.indexOf(a)
+   if(j<0||a.hasBag||a.carry6?.some(r=>!r.off&&r.how==='cup'))return
+   const cab=sim.cars.find(c=>c.job==='taxi'&&c.x>=311&&c.x<348&&c.dwell<0)
+   if(!cab)return
+   const k=a.stature||1,u=Math.abs(cab.x-311),s=MomBLD.smooth((37-u)/8)*MomBLD.smooth(u/5)
+   const R=[(-.22+.076*sin(6*sim.time))*k,1.613*k,.275*k]
+   const o=M.sample('help30',.45*M.info.help30.duration,{walk:true,stature:k,
+    targets:{R:{at:R,weight:1,reach:.1},look:[.46,1.33,.86]}})
+   M.write(batch,j,o,[a.rx,a.lift6,a.ry],a.ra,a,s,true)
+  }
+  // G51. Follow the survey tangent, 66 cm from W4 and W12. The line
+  // starts at the animated palm, never at a fixed point in space.
+  let petsBLD
+  function dogsBLD(actors,list){
+   petsBLD?.start()
+   if(window.Supply33)for(const p of list){
+    const v=p.window36
+    if(!v||v.id!==4&&v.id!==12)continue
+    const a=p.actor,n=actors.indexOf(a)
+    if(n<0)continue
+    const x=a.rx-.66*v.nx,z=a.ry-.66*v.nz,y=p.y
+    const t=sim.time,look=!p.moving&&v.delay>0
+    const yaw=p.angle,step=p.moving?sin(13*t):0,alert=look?Math.max(0,sin(t*4)):0
+    const coat=v.id===4?0xbe834c:0xe7d7c0,cream=0xfaf1dc,ink=0x382c2a
+    const g=Supply33.shapes(),{ball,bar}=g
+    ball(coat,0,.194,0,.086,.09,.168)
+    ball(cream,0,.185,.093,.077,.085,.073)
+    for(const side of [-1,1])for(const end of [-1,1]){
+     const k=step*side*end,h=.023+.036*max(0,k),d=.098*end+k*.039
+     bar(coat,[side*.046,.19,.086*end],[side*.054,h,d],.022)
+     ball(cream,side*.054,h,d+.012,.027,.021,.036)
+    }
+    const top=.288+.027*alert
+    ball(coat,0,top,.145,.085,.087,.088)
+    for(const side of [-1,1]){
+     ball(coat,side*.06,top+.063,.133,.033,.055,.028)
+     ball(ink,side*.039,top+.007,.219,.011,.012,.009)
+    }
+    ball(cream,0,top-.021,.221,.049,.039,.052)
+    ball(ink,0,top-.005,.267,.016,.013,.012)
+    const tip=[.086*sin(t*(look?14:7)),.285+.014*step,-.205]
+    bar(coat,[0,.224,-.113],tip,.025);ball(cream,...tip,.026,.031,.029)
+    ball(0x436f78,0,.248,.083,.081,.048,.05)
+    if(!petsBLD)petsBLD=Supply33.view(T,D)
+    petsBLD.add(g.list,[x,y,z],yaw)
+    const B=batch.matrices,i=n*288+(v.nx*cos(yaw)-v.nz*sin(yaw)>0?11:14)*12
+    const hand=[0,4,8].map(d=>B[i+d+3]+B[i+d+1]*.59)
+    const lead=Supply33.shapes()
+    lead.bar(0x49646a,hand,[x+.083*sin(yaw),y+.285,z+.083*cos(yaw)],.005)
+    petsBLD.add(lead.list)
+   }
+   petsBLD?.end()
+  }
+
   function update(dt,fr,size,target,day){
    const all26=fr;if(/^B\d$/.test(document.body.dataset.floor||'')){under26.fr=fr;fr=under26}
    if(frame!==sim.frame){
@@ -366,6 +425,7 @@ window.StreetFoot=(()=>{
    for(const id of drivers.keys())if(!now.has(id))drivers.delete(id)
    color.value.set(...[[1,1,1],[1,.89,.8],[.68,.73,.84]][day])
    const q=people.paint(actors,sim.time)
+   if(window.MomBLD){hailBLD(actors);dogsBLD(actors,list)}
    if(window.RoadPerf36)RoadPerf36.pedestrians(batch,actors,q)
    const hat=wear(actors);view39?.paint(actors,batch.matrices)
    return {calls:q.calls+(hat?1:0),tri:q.triangles+hat*hats.geometry.index.count/3,n:actors.length}

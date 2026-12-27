@@ -631,6 +631,255 @@ const PI=Math.PI, {sin,cos,hypot,abs,min,max}=Math
 const ease=x=>{x=min(1,max(0,x));return x*x*(3-2*x)}
 const clamp=(x,a,b)=>min(b,max(a,x)), angle=x=>Math.atan2(sin(x),cos(x))
 const pairDist=(a,b)=>(a.rx-b.rx)**2+(a.ry-b.ry)**2
+// Building events supplement the floor's rows. No additional spawn or
+// navigation request. Keep real reservations, carriers and seats in charge.
+function buildingRowsBLD(key,old){
+ if(!G.MomBLD||!(key==='1F'||key==='9F'))return old
+ const rows=old.slice()
+ function add(id,title,points,r,mode,clip,R,L,items,opt={}){
+  rows.push({rank:100+id,title,points,r,mode,clips:[clip],style:'flow',prop:'',bld:id,
+   stage:{seconds:4.2,priority:5,R,L,items,adult:true,...opt}})
+ }
+ if(key==='1F'){
+  // F.hosts.info (q and to) at the two sides of the real curved desk.
+  const host=[[299.619,15.627,.16,.12],[300.381,15.627,.16,.12]]
+  const guest=[[299.66,17.014,.18,.18],[300.34,17.014,.18,.18]]
+  const service=guest.concat([[283.95,19.585,.45,.275],[283.88,15.55,.52,.30]])
+  const left=[[14,102,20],[11,109,26],[12,112,29],[15,102,20]]
+  // R01's open lobby, outside the privacy door. Check the bottle at the wrist.
+  add(27,'수유실 앞에서 분유 온도 확인',[[281.16,14.28,.31,.16],[282,13.72,.31,.21]],1.3,'W','tray30',
+   [[-16,104,22],[-13,114,26],[-6,115,26],[-5,115,26],[-15,103,21]],
+   [[16,101,18],[12,103,24],[6,103,28],[6,103,28],[14,102,19]],
+   [['BLDmilk','R']],{seconds:3.3})
+  add(32,'분실물 장갑을 한 짝씩 대조',service,1.52,'W','exchange30',
+   [[-17,103,21],[-10,117,23],[-12,111,25],[-17,106,22]],
+   [[16,105,20],[13,110,26],[9,119,26],[17,105,22]],
+   [['BLDglove','R'],['BLDpair','L']],{seconds:4.6})
+  // Lost-wallet ownership and serial numbers are already handled by Audit38.
+  add(50,'북측 직원 출입구에서 따뜻한 캔으로 손 녹이기',
+   [[266.29,-50.98,1.03,.82],[333.69,-51.01,1.02,.86],[268.5,-48.15,.37,.53],[331.5,-48.15,.37,.53]],
+   1.78,'E','tray30',[[-10,104,21],[-4,116,25],[-4,124,22],[-4,112,25],[-10,104,21]],
+   [[12,104,21],[4,116,25],[4,124,22],[4,112,25],[12,104,21]],[['BLDcan','R']],{seconds:5.3})
+  add(34,'상품권 확인 후 달력에 도장 찍어 건네기',host,.39,'E','sign30',
+   [[-11,113,19],[-5,124,22],[0,116,23],[-5,124,22],[-10,112,28],[-10,112,23]],
+   [[12,111,21],[11,111,22],[11,111,22],[11,111,22],[11,112,28],[11,112,23]],
+   [['BLDstamp','R'],['BLDcalendar','L']],{seconds:5.1})
+  add(35,'번역 화면과 안내지로 길 설명',host,.44,'E','tablet30',
+   [[-13,110,22],[-12,123,23],[-7,118,27],[-15,117,26],[-12,109,21]],left,
+   [['BLDphone','R'],['BLDmap','L']],{seconds:5.4})
+  add(21,'유모차를 보고 승강기 방향 안내',host,.48,'E','help30',
+   [[-14,109,22],[-19,121,23],[-21,119,27],[-15,111,22]],left,
+   [['BLDmap','L']],{open:true,priority:20})
+  add(36,'보호자 안내 무전',host,.46,'E','radio30',
+   [[-14,103,19],[-12,128,17],[-12,129,17],[-15,108,19]],left,
+   [['BLDradio','R']],{seconds:3,priority:200})
+ }
+ // The actual bridge's south rail is the 39.90 x .15 solid at z = -5.575.
+ if(key==='9F')add(40,'중정 다리에서 내려다보다 일행에게 손인사',[[300,-5.575,13.85,.075]],1.31,'W','help30',
+  [[-16,108,24],[-16,103,31],[-13,129,23],[-23,128,24],[-13,130,25],[-16,106,22]],
+  [[15,109,24],[15,105,30],[15,105,30],[15,104,24]],[],{open:true,seconds:4.1})
+ return rows
+}
+function canBLD(a,c,list,found){
+ const m=G.Day33?.minute
+ if(!(m>=630&&m<1200)||a.ride6||a.wc33||a.sit4>.05||a.tray||a.carry6?.some(p=>!p.off&&/^(hand|phone|cup|umbrella|forearm)$/.test(p.how)))return false
+ if(a.recover38||a.wallet38||a.station?.busy36||a.host6||a.sale7||a.f?.incident38&&c.bld===32)return false
+ if(c.bld===36&&(m<899||m>=910))return false
+ if(c.bld===21&&!list.some(v=>(v.pram6||v.fam6?.plan?.belt)&&pairDist(a,v)<25))return false
+ if(c.bld===40&&(a.ry> -5.99||cos(a.ra)<.45))return false
+ if(c.bld===27&&a.pram6)return false
+ const nav=a.f?.nav,amt=(a.stature||1),s=sin(a.ra),d=cos(a.ra)
+ if(!nav?.line||!nav.near)return false
+ // Check the hand envelope repeatedly, including while the visitor is moving.
+ // On the desk side the 97 cm countertop is below the hand-held documents.
+ const fixed=c.mode==='E'&&abs(a.rx-300)<.7&&abs(a.ry-15.607)<.38
+ if(fixed&&(a.ry>15.665||abs(a.rx-300)>.414||d<.90))return false
+ const forward=fixed?.114:.427*amt
+ for(let l=-1;l<=1;l++){
+  const side=l*(fixed?.103:.173*amt)
+  const x=a.rx+d*side+s*forward,z=a.ry-s*side+d*forward
+  if(!nav.line(a.rx,a.ry,x,z,.073,-1)||nav.near(x,z,a,.302)||fixed&&nav.near(x+.16*s,z+.16*d,a,.308))return false
+ }
+ if(found&&fixed)found.yaw=a.ra
+ return true
+}
+
+// Home38 moves the crew to a separate list after the last sale. Decorate
+// a stationary member only, without reserving a seat, a path, or a doorway.
+function closingBLD(key,list,t,live){
+ const H=G.Home38?.live,A=G.Day33
+ if(!A||H?.key!==key||!key.endsWith('F')||H.last==null||!H.snav||live.size>=5)return
+ const elapsed=G.Home38.localTime(key,A.minute)-H.last
+ if(elapsed<.1||elapsed>18)return
+ const f=G.PEOPLE_FLOOR?.[key]?.F
+ if(!f)return
+ let added
+ for(const a of list){
+  if(a.state!=='tidy38'||a.homeBody38!==key||!a.staff38||a.goal||a.tray||a.hands7||a.sit4>.05||a.reach6?.k>.08||a.wc33||a.seat9||occupiedCue17(a)||live.has(a))continue
+  const shift=(a.id%4)*.23,v=elapsed-shift
+  const cash=f.counters.some(q=>q.staff&&hypot(q.staff[0]-a.rx,q.staff[1]-a.ry)<.79)
+  const cloth=/^[345]F$/.test(key)
+  const food=/^(7|14|16)F$/.test(key)
+  const g=cloth&&v>=.2&&v<4.5?54:cash&&v>=4.6&&v<10.6?55:food&&v>=11&&v<16.4?58:0
+  if(!g||added?.some(v=>live.get(v).c.bld===g))continue
+  const cs=cos(a.ra),sn=sin(a.ra)
+  let free=true
+  for(const d of [-.155,0,.155]){
+   const x=a.rx+cs*d+sn*.186,z=a.ry-sn*d+cs*.186
+   if(!H.snav.line(a.rx,a.ry,x,z,.052,-1)||list.some(p=>p!==a&&hypot(p.rx-x,p.ry-z)<.37)){free=false;break}
+  }
+  if(!free)continue
+  const c=closingRowsBLD[g]
+  if(occupied17(a,c))continue
+  const u=(g===54?(v-.2)/4.3:g===55?(v-4.6)/6:(v-11)/5.4)
+  live.set(a,{start:t-u*c.stage.seconds,length:c.stage.seconds,c,found:{yaw:a.ra},sit:false,walk:false})
+  ;(added??=[]).push(a)
+  if(live.size>=6)break
+ }
+ return added
+}
+const closingRowsBLD={
+ 54:{rank:154,style:'flow',bld:54,clips:['fold30'],stage:{seconds:4.3,
+   R:[[-12,112,17],[-16,118,18],[-12,118,18],[-8,118,18],[-12,112,17]],
+   L:[[12,112,17],[16,118,18],[12,118,18],[8,118,18],[12,112,17]],
+   items:[['BLDhanger','R'],['BLDhanger','L']]}},
+ 55:{rank:155,style:'flow',bld:55,clips:['drawer30'],stage:{seconds:6,
+   R:[[-14,109,24],[-5,114,28],[-12,112,22],[-4,114,28],[-15,102,22],[-12,119,23],[-7,114,26]],
+   L:[[12,108,23],[10,108,26],[12,108,23],[10,108,26],[12,108,23],[11,108,25],[9,108,26]],
+   items:[['BLDcoin','R'],['BLDnotes','L']]}},
+ 58:{rank:158,style:'flow',bld:58,clips:['offer30'],stage:{seconds:5.4,
+   R:[[-12,108,19],[-15,112,21],[-17,117,22],[-18,117,21],[-15,122,21]],
+   L:[[11,108,19],[13,112,21],[15,117,22],[16,109,21],[16,109,21]],
+   items:[['BLDroll','R'],['BLDroll','L']]}}
+}
+
+// Small hand props, in metres from the contact point. Decode once, only on
+// the first actual gesture. Use the resident Moments17 colour/position batch.
+function articleBLD(name){
+ const out=[],paper=0xf9f1db,navy=0x263a50,rose=0xaf4e40,teal=0x367d76,metal=0xe8c37d
+ function box(c,x,y,z,w,h,d){
+  const rgb=[16,8,0].map(n=>((c>>n&255)/255)**2)
+  for(const i of [0,2,1,1,2,3,4,5,6,6,5,7,0,4,6,0,6,2,1,3,7,7,5,1,0,1,4,4,1,5,2,6,3,3,6,7])
+   out.push(x+(i&1?.5:-.5)*w,y+(i&2?.5:-.5)*h,z+(i&4?.5:-.5)*d,...rgb)
+ }
+ function disc(c,x,y,z,r,h){
+  const rgb=[16,8,0].map(n=>((c>>n&255)/255)**2)
+  for(let i=0;i<16;i++){
+   const p=PI*i/8,q=p+PI/8
+   for(const [a,l,t]of [[p,-1,1],[q,-1,1],[q,1,1],[q,1,1],[p,1,1],[p,-1,1],[p,1,0],[p,1,1],[q,1,1],[p,-1,0],[q,-1,1],[p,-1,1]])
+    out.push(x+t*r*cos(a),y+l*h/2,z+t*r*sin(a),...rgb)
+  }
+ }
+ switch(name){
+  case 'BLDmilk':
+   disc(paper,0,0,0,.032,.114);disc(teal,0,.057,0,.035,.019)
+   disc(metal,0,.074,0,.016,.017);disc(0xe8c69a,0,.088,0,.008,.014)
+   for(let i=0;i<5;i++)box(teal,.003,i*.013-.03,.032,i%2?.009:.018,.002,.002)
+   break
+  case 'BLDglove':case 'BLDpair':{
+   const s=name==='BLDpair'?-1:1
+   box(0x28242a,0,.036,0,.077,.093,.023);box(navy,0,-.011,0,.072,.025,.026)
+   for(let j=0;j<4;j++)box(0x28242a,s*(j-1.5)*.019,.096,0,.016,.048-.006*abs(j-1),.018)
+   box(0x30292a,s*.046,.052,0,.019,.05,.02);box(s<0?metal:paper,0,.003,.013,.056,.004,.002)
+   break
+  }
+  case 'BLDcan':
+   disc(teal,.033,0,0,.033,.105);disc(metal,.033,.055,0,.032,.005)
+   disc(paper,.033,.007,0,.0335,.035);disc(navy,.033,.058,.009,.009,.002)
+   break
+  case 'BLDhanger':
+   // Hangers face the same way. The long axis runs along the employee's depth.
+   box(metal,0,-.033,0,.008,.071,.008)
+   for(let i=0;i<8;i++){
+    const a=PI*i/7
+    box(metal,0,.022*sin(a),.022-.022*cos(a),.009,.011,.011)
+    for(const side of [-1,1])box(0x99683b,0,-.062-i*.008,side*(i+.5)*.013,.016,.018,.021)
+   }
+   box(0x885837,0,-.12,0,.012,.009,.207)
+   break
+  case 'BLDcoin':
+   disc(metal,.006,0,0,.018,.006);disc(paper,.006,.003,0,.011,.002);break
+  case 'BLDnotes':
+   for(let i=0;i<4;i++){
+    box(i%2?0x547779:teal,.022,.003*i,i*.006,.121,.003,.056)
+    box(paper,.061,.003*i+.002,i*.006,.023,.002,.046)
+   }
+   box(metal,0,.007,.009,.018,.016,.078);break
+  case 'BLDroll':
+   box(0xb17a4c,0,-.097,0,.144,.156,.103)
+   for(const side of [-1,1])box(0xdca671,.04*side,-.017,0,.01,.055,.012)
+   box(metal,0,.004,0,.083,.009,.012);box(paper,0,-.096,.053,.104,.053,.004)
+   for(let i=0;i<12;i++)disc(0xd59149,.041*sin(PI*i/6),-.027,.041*cos(PI*i/6),.018,.035)
+   break
+  case 'BLDstamp':
+   disc(rose,0,0,0,.015,.057);disc(navy,0,-.027,0,.022,.014);break
+  case 'BLDcalendar':
+   box(paper,-.084,.008,0,.195,.018,.137);box(rose,-.084,.019,.057,.193,.004,.02)
+   for(let i=0;i<7;i++){
+    box(navy,-.158+i*.025,.018,-.061,.005,.017,.018)
+    for(let j=0;j<5;j++)box(i===0?rose:teal,-.151+i*.023,.018,-.038+j*.018,.012,.002,.009)
+   }
+   break
+  case 'BLDphone':case 'BLDradio':{
+   const radio=name==='BLDradio'
+   box(navy,0,.031,0,.069,.142,radio?.038:.012)
+   for(const s of [-1,1]){
+    const z=s*(radio?.021:.007)
+    box(teal,0,.036,z,.059,radio?.033:.108,.002)
+    for(let k=0;k<3;k++)box(paper,0,.055-k*.014,z*1.22,.045-k*.008,.005,.002)
+   }
+   if(radio)disc(navy,-.022,.129,0,.004,.072)
+   break
+  }
+  case 'BLDmap':
+   box(paper,0,.017,0,.137,.159,.008)
+   for(const s of [-1,1]){
+    for(let i=0;i<4;i++)for(let j=0;j<2;j++)box(i===1&&j?rose:teal,j*.063-.031,.062-i*.033,.005*s,.048,.022,.002)
+    box(metal,0,.014,.006*s,.009,.15,.002)
+   }
+   break
+ }
+ return new Float32Array(out)
+}
+
+// Only rotate the existing head frame about its own origin. Leave the
+// pelvis, lift reservation, stair spacing, contact points and gait intact.
+function lookBLD(batch,list,live,t){
+ const B=batch.matrices,m=G.Day33?.minute
+ if(!(m>=620&&m<1460))return
+ for(let j=0;j<list.length;j++){
+  const a=list[j],i=j*288+24
+  if(i+12>B.length||live.has(a)||a.sit4>.1||a.target||a.hands7||a.reach6?.k>.08||a.play6||a.cue29)continue
+  const r=a.ride6,s=a.slot,id=a.id|0
+  let yaw=0,pitch=0
+  if(m>=902&&m<906&&!r&&!a.wc33){
+   const k=G.MomBLD.wave(m-902-(id%7)*.16,1.35)
+   pitch=-.258*k;yaw=.23*k*(id%2?1:-1)
+  }else if(a.state==='liftWait'&&s?.type==='elevator'){
+   // G14. Follow the indicator on the actual landing during a call.
+   const u=.5-.5*cos((t-(a.since||0))*2.3)
+   pitch=-.29*u;yaw=(id%2?.31:-.31)*(1-u)
+  }else if(r?.port?.type==='escalator'&&/^ESC/.test(r.port.id)){
+   const f=r.q/max(.01,r.l.at(-1)),g=ease((f-.18)/.19)*ease((.82-f)/.19)
+   if(g&&list.some(v=>v!==a&&v.ride6?.port?.id===r.port.id&&v.ride6.q<r.q&&pairDist(a,v)<2.89)){
+    yaw=(id%2?1:-1)*.97*g;pitch=.08*sin(4*PI*f)*g
+   }
+  }else if(s?.type==='escalator'&&s.out&&/^ESC/.test(s.id)&&a.goal&&id%4===1){
+   const d=hypot(a.rx-s.out[0],a.ry-s.out[1])
+   if(d<2.45)pitch=.27*ease(d/.35)*ease((2.45-d)/.35)*(.68-.32*cos(PI*d*2.5))
+  }else if(a.wc33?.role==='waiter'&&!a.goal&&a.wc33.wait==='bag'){
+   const k=G.MomBLD.wave((t+id)%8,.83);pitch=.16*k;yaw=.33*k
+  }
+  if(!(abs(pitch)+abs(yaw)>.0001))continue
+  const c=cos(pitch),s1=sin(pitch),d=cos(yaw),v=sin(yaw)
+  for(let l=i;l<i+12;l+=4){
+   const x=B[l],y=B[l+1],z=B[l+2]
+   B[l]=x*d-z*v;B[l+1]=y*c+(x*v+z*d)*s1;B[l+2]=(x*v+z*d)*c-y*s1
+  }
+  if(batch.data)batch.data.needsUpdate=true
+ }
+}
+
 function slots17(rows){
  const bins=new Map(),id=(x,z)=>Math.floor(x/4)*1000+Math.floor(z/4)
  for(const c of rows)for(const p of c.points){
@@ -883,6 +1132,7 @@ function articles17(T,mats,actor,m,cue,put){
        at=R.clone().lerp(B,ease((u-.42)/.16)*ease((.91-u)/.14))
      }
    }
+   if(name==='BLDmilk')roll+=2.28*ease((u-.16)/.33)*ease((.91-u)/.32)
    const pivot=contact?at:null
    if(pivot)m.pins.push({name,bone,hand:pivot.toArray(),second:aim?.toArray()})
    put(name,at,ry,rx,roll,scale,aim,aim?path:0)
@@ -907,7 +1157,7 @@ function director17(key,rows){
    for(const [a,m] of live){
     if(!m.follow&&m.c.okB1&&!m.c.okB1(a,m.found.point,m.c,m.peer,true)){clear(a,t);continue}
     if(t>=m.start+m.length&&!m.follow)stats.completed[m.c.rank-1]++
-    if(t>=m.start+m.length||blocked17(a)||(!m.follow&&(occupied17(a,m.c)||!apparel38(a,m.c)))||!list.includes(a)||m.sit!==(a.sit4>.45)||m.peer&&pairDist(a,m.peer)>12.96||
+    if(t>=m.start+m.length||blocked17(a)||m.c.bld&&!canBLD(a,m.c,list,m.found)||(!m.follow&&(occupied17(a,m.c)||!apparel38(a,m.c)))||!list.includes(a)||m.sit!==(a.sit4>.45)||m.peer&&pairDist(a,m.peer)>12.96||
        pairDist(a,m.origin)>(m.walk?10:2.4)||m.c.style==='swing'&&(a.goal||swingExtent17(a)<m.arc||list.some(b=>a!==b&&pairDist(a,b)<1.44))||live.size>limit)clear(a,t)
    }
    if(live.size<limit&&(step<0||t>=step+.36)){
@@ -918,9 +1168,13 @@ function director17(key,rows){
        const cell=get(a);if(!cell)continue
        for(const [c,L]of cell){
          if(taken.has(c.rank)||!accepts17(a,c))continue
+<<<<<<< ours
          const found=near17(a,L,c.r);if(!found)continue
          if(c.okB1&&!c.okB1(a,found.point,c,null,false))continue
          if(c.okB1&&!c.local)found.yaw=a.ra
+=======
+         const found=near17(a,L,c.r);if(!found||c.bld&&!canBLD(a,c,list,found))continue
+>>>>>>> theirs
          const relative=abs(angle(found.yaw-a.ra)),w=c.mode.includes('W')
          if(occupied17(a,c))continue
          if(c.style==='swing'&&(list.some(b=>a!==b&&pairDist(a,b)<1.44)||!swingExtent17(a)))continue
@@ -1041,6 +1295,7 @@ function mesh17(T,scene,models,stats){
  mesh.frustumCulled=false;mesh.name='moments17';mesh.visible=false;scene.add(mesh)
  function decode(name){
    if(cache.has(name))return cache.get(name)
+   if(name.startsWith('BLD')){const buf=articleBLD(name);cache.set(name,buf);return buf}
    const [count,code]=models[name],v=new DataView(Uint8Array.from(atob(code),c=>c.charCodeAt(0)).buffer)
    const buf=new Float32Array((v.byteLength-count*9)*3)
    let w=0
@@ -1137,9 +1392,10 @@ function attach(key,T,scene,batch,bodies){
  for(const lib of [G.Motions26,G.Motions27,G.Motions28,G.Motions29||extra.Motions29,G.Motions30]){
    if(lib?.list)for(const clip of lib.list)motions.set(clip.name,{lib,sec:clip.duration})
  }
- const D=director17(key,data.rows),stats=D.stats,props=mesh17(T,scene,data.models,stats)
+ const rows=buildingRowsBLD(key,data.rows)
+ const D=director17(key,rows),stats=D.stats,props=mesh17(T,scene,data.models,stats)
  const views=new Map()
- const base=batch.update,dispose=batch.dispose,get=slots17(data.rows)
+ const base=batch.update,dispose=batch.dispose,get=slots17(rows)
  function locate(list,want=[]){
    let best=null
    for(const a of list){
@@ -1172,6 +1428,7 @@ function attach(key,T,scene,batch,bodies){
      if(!a.work6&&junior17(a)){junior.push([a,a.work6]);a.work6='guest_11'}
    }
    const live=D.run(list,t),saved=[]
+   const shift=G.MomBLD&&G.Motions30&&closingBLD(key,list,t,live)
    try{
      for(const [a,m]of live){
        saved.push([a,a.play6,a.cue29])
@@ -1191,10 +1448,12 @@ function attach(key,T,scene,batch,bodies){
          views.get(a).update(a.cue29.sample.tools.filter(e=>e.kind===m.c.stage.prop),m.ori,a.cue29.yaw)
        }
      }
+     if(G.MomBLD&&key.endsWith('F'))lookBLD(batch,list,live,t)
      const tris=props.draw(batch.matrices,list,live,t)
      if(tris){info.calls++;info.triangles+=tris}
      return info
    }finally{
+     if(shift)for(const a of shift)live.delete(a)
      for(const [a,work]of junior)a.work6=work
      for(const [a,p,q]of saved){if(!a.play6&&p)a.play6=p;if(a.cue29?.add17)a.cue29=q}}
  }

@@ -310,6 +310,45 @@ function create(opt={}){
   // queue belongs to StreetFoot, separately from the signal's walkers.
   const out40=!/[?&]out40=0(?:&|$)/.test(globalThis.location?.search||'')
   const pedestrians40=()=>globalThis.Street26?.sim===api&&globalThis.Street26.people?.living
+  // G49. The same conflict area controls both sides of each pavement.
+  // People already inside ALWAYS drain first. A waiting driver requests a
+  // short gap from new arrivals, never from someone already crossing.
+  const bld=out40&&!/[?&]momBLD=0(?:&|$)/.test(globalThis.location?.search||'')
+  const aprons=[[240.8,249.4],[228.8,235.32],[373.6,381.8]]
+  const grants=[false,false,false],onRoad=[]
+  function scanBLD(){
+    grants.fill(false);onRoad.length=0
+    const people=pedestrians40()
+    if(!people)return
+    const canGo=stage===0&&stageTime<=(hold()-7)*Hz
+    const soon=stage>=3&&(stage===4||seconds[3]-stageTime*dt<6)
+    for(const c of cars){
+      const exit=c.zone==='exit'&&!c.mEnd
+      if(!exit&&c.branch!==1&&c.branch!==2)continue
+      if(!exit&&c.z+c.rear<69.5)continue
+      const west=c.branch===1
+      const d=exit?mergeHold-c.s:(west?stopPoints[0][2]-5.22:c.branchS-.85)-c.front-c.s
+      if(d<0||d<max(3,c.speed*2.2)&&(!west&&!exit||canGo||soon))grants[exit?0:c.branch]=true
+    }
+    // StreetFoot may still be clearing the kerb after the 25 s walk phase.
+    // Include the corrected, drawn position rather than the nominal waypoint.
+    for(const p of people){
+      const q=p.actual38||p
+      if(q.z<=75.46||q.z>=103.56||p.kind==='alighting'||p.kind==='boarding')continue
+      onRoad.push(q)
+    }
+  }
+  function clearBLD(){
+    for(const p of onRoad)for(const x of cross)if(abs(p.x-x)<3.1)return false
+    return true
+  }
+  function holdBLD(x,nx){
+    for(let i=0;i<3;i++)if(grants[i]){
+      const [lo,hi]=aprons[i]
+      if(x<=lo&&nx>lo||x>=hi&&nx<hi)return true
+    }
+    return false
+  }
   function occupied40(x0,x1){
     const people=pedestrians40()
     if(people)for(const p of people){
@@ -333,6 +372,7 @@ function create(opt={}){
   function wait40(p,x,z,u){
     if(!out40||p.z<69||p.z>75.65||p.kind==='boarding'||p.kind==='alighting')return false
     const nx=p.x+(x-p.x)*u,nz=p.z+(z-p.z)*u
+    if(bld)return holdBLD(p.x,nx)
     for(const c of cars){
       if(c.z<63||c.z>78.9||abs(c.x-nx)>17)continue
       const west=c.branch===1,staff=c.branch===2,leaving=c.zone==='exit'&&!c.mEnd
@@ -441,7 +481,7 @@ function create(opt={}){
     if(stage===1){
       for(let i=0;i<cars.length;i++)if(cars[i].committed>=0)return
     }
-    if(stage===2&&crossBusy()||stage===4&&time<holdUntil)return
+    if(stage===2&&crossBusy()||stage===4&&(time<holdUntil||bld&&!clearBLD()))return
     stageTime=0;stage=(stage+1)%5
     if(stage===1){
       for(let i=0;i<cars.length;i++){
@@ -531,6 +571,15 @@ function create(opt={}){
     if(out40&&(c.branch||c.zone==='exit')){
       const clear=limit40(c)
       if(clear<hard){hard=clear;want=min(want,braking(clear));reason='pedestrian'}
+    }
+    if(bld&&c.zone==='avenue'&&onRoad.length){
+      for(const p of onRoad){
+        const gap=c.dir*(p.x-c.x)-c.front-.62
+        if(gap<-.61||gap>=hard||gap>38)continue
+        const side=abs(p.z-c.z)
+        if(side>c.width*.5+.55)continue
+        hard=max(0,gap);want=min(want,braking(hard));reason='pedestrian'
+      }
     }
     if(globalThis.Yard39){
      const next=globalThis.Yard39.streetStop(c,hard)
@@ -741,7 +790,7 @@ function create(opt={}){
   function one(){
     time=(++tick)/Hz
     if(tick%Hz===0)refresh()
-    order();arrivals();allowMerge();link()
+    order();arrivals();if(bld)scanBLD();allowMerge();link()
     // Leader speed and distance were captured before any vehicle was advanced.
     for(let i=0;i<cars.length;i++){
       const c=cars[i]
@@ -779,7 +828,7 @@ function create(opt={}){
     for(const c of cars)if(!Number.isFinite(c.x+c.y+c.z+c.yaw+c.steer+c.roll))errors.push('pose '+c.id)
     return {errors,vehicles:cars.length,walkers:walkers.length,phase:phases[stage],...history}
   }
-  const api={step,wait40,tick:step,setHour,signals,enqueueExit,yardExit,yardIn,thin,reserve(n){capacity=max(1,full-n)},extendWalk,events,handoffs,cars,
+  const api={step,wait40,holdBLD:bld?holdBLD:null,tick:step,setHour,signals,enqueueExit,yardExit,yardIn,thin,reserve(n){capacity=max(1,full-n)},extendWalk,events,handoffs,cars,
     vehicles:()=>cars,getCar:id=>cars.find(c=>c.id===id),walkers,stats:history,audit,
     get phase(){return phases[stage]},get hour(){return hour24(origin+time/3600)},
     get time(){return time},get frame(){return tick},get pendingExits(){return requested.length}}
