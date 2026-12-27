@@ -1,0 +1,15 @@
+7F a26pre {'초': 17.0, '열림': True, '세모': 0, '상태줄': {'tri': 0, 'calls': 0}, '사람': 378, '오류': ["Cannot read properties of undefined (reading 'W0')"]}
+   진열 [] []
+7F a26 {'초': 9.9, '열림': True, '세모': 0, '상태줄': {'tri': 0, 'calls': 0}, '사람': 378, '오류': ["Cannot read properties of undefined (reading 'W0')"]}
+/home/runner/work/factory-sim/factory-sim/tools/lean_look.py:49: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)
+   사진 7F_전체 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 7F_중간 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 7F_조금가까이 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 7F_경계_앉은 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 7F_경계_앉은둘 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 7F_경계_선 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 7F_든것_A01_paper_large 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 7F_든것_A07_coffee 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 7F_든것_A11_shoulder 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 7F_든것_A12_backpack 눈에 띄게(24/255 넘게) 다른 점 0.01 %
