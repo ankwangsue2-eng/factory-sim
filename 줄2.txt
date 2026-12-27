@@ -1,0 +1,37 @@
+2F 19:49 201 22 [["look",68],["browse",58],["partyWalk",35],["stroll",19]] | {} 오류  탐 {}
+20s 19:55 198 22 [["gate",59],["browse",48],["partyWalk",23],["stroll",21]] | {"E1. 1":[14,13.1,16.5,17.4,6.5],"ESC-W.1.D":[28.9,30.9,12.3,11.5,10.9,39.6,37,7,9.1,50.8,43.2,4.2],"S. 2":[6.7,14,24.4,7.6,6],"W2.":[9.8,7.4,5.9,8.9,7.9],"B. 2":[12.2,13,7.4,7.8,13.1],"ESC-E.1.D*":[34.9,31,15.2,18.7],"A. 2":[15.3,11.7,0.1],"B. 1":[12,8.9,5.2],"S. 1":[10.9,10.1,11.4,11.2,19],"W1. 1":[17.6,21.1,6.9],"E1. 2":[7.4],"E2.":[26,35.5,31.3,0.7],"A. 1":[10,9.6,3.5,3]} 오류  탐 {"depart_escalator":3}
+40s 20:01 160 22 [["gate",101],["browse",17],["liftWait",13],["stroll",7]] | {"E1. 1":[4.2,6.8],"ESC-W.1.D":[35,13,33.3,30.6,20,37.4,29.7,12.7,5.9,36.8,11.6,12.7,10.7,34,23.1,12.5,16.8,33.7,16,37.7,18.1,40.8,44,32.5,9.2,16.1,38.2,30.1,16.2,15,14.3,18.1,36,36.5,35.8],"E1. 2":[30.2,21.2,13.5],"ESC-E.1.D":[46.6,42.5,20.3,47.4,17.8,34.5,43,20.8,45.4,43.2,14.8,9.4,42.5,41,9.9,32,36.1,39,4,39.6,44.9,44.3,46,42.8,4,4.9],"E2.":[25.6,33.4,27.7,16.9,11.1],"A. 1":[5.6,17.7,10.8],"B. 2*":[5.5,3.6,8.3],"S. 2":[0.9,3,29],"S. 1*":[3.5,8.8,13.6],"W2.":[7.9,14.4,43.9,6.4,7.5],"B. 1":[13.3,13.9],"W1. 1*":[7.5,3.5,19.3],"W1. 2*":[16.3,32.2,16.9,0.4,22],"A. 2*":[0.3,12.1,18.3]} 오류  탐 {"depart_escalator":15,"depart_elevator":26}
+60s 20:07 118 22 [["gate",82],["liftWait",17],["stroll",5],["wc33",5]] | {"W1. 1":[14.5,4.9],"ESC-W.1.D*":[15.2,25.9,13.4,12.9,20.6,27.8,42.8,18.1,7,4.4,14.6,10.3,43.4,3.2,14.1,3,22,13.3,24,3.5,13.3,5.2,17.1,29.2,12.6,3,14.2,16.4,15.8],"S. 2":[1.2,15.7,21,18.2],"E1. 2":[10,4,13.6,25.4],"ESC-E.1.D":[23.3,3.1,12.6,2.7,28.5,12.9,35.5,41.4,12.5,38.8,23.7,11.7,17,17.5,22.6,38.2,32.9,33.8,34],"E2.":[3.6,14.5,13.3,3.4],"W2.*":[1.6,26.5],"E1. 1":[13.8,13.5,23.2,21.3,21.7],"B. 2*":[8.1,4.2],"A. 1":[8.1,0.8],"A. 2*":[11.1,5.4,7.2],"W1. 2*":[6,9.8,6],"S. 1*":[2.6],"B. 1*":[2.3,6.2]} 오류  탐 {"depart_escalator":33,"depart_elevator":50}
+80s 20:13 90 22 [["gate",53],["liftWait",18],["stroll",7],["wc33",5]] | {"ESC-W.1.D":[4.2,13.5,36.1,23.1,8.5,29.8,12.5,17.1,48.9,17.9,18.6,24.8,3.7,43.8,17.2,10.7,14.7,14.1,12.9,2.5,9],"W2.":[5.3,2.3,14.7],"S. 1*":[0.4],"E2.*":[11.9,13.3,3.6],"E1. 2*":[13.3,3.2,2.2,12.9],"ESC-E.1.D":[42.5,12.2,14,24.6,19.6,8.1,21.3,10.4,27.6,19.6,12.9,13.6,13.2],"W1. 2*":[0.3,4.2,4],"S. 2":[4.2],"E1. 1":[8.5,8.2,2.3],"B. 1*":[2.4]} 오류  탐 {"depart_escalator":49,"depart_elevator":62}
+100s 20:19 64 22 [["gate",35],["liftWait",17],["stroll",5],["famKid",4]] | {"ESC-W.1.D*":[17.2,3.3,15.6,5.6,10,21.9,40,18.6,3.6,31.7,4.9,11.3,9.4,16.1,23.8,16.8,19.7,23.8,27.6,18.5],"ESC-E.1.D*":[44,21.8,26.4,12.4,16,46.8,12.5,5.6,15,6.6],"W1. 2*":[1.3],"E2.*":[0.2],"E1. 1":[7.8],"B. 1*":[1.6],"W2.":[8.6]} 오류  탐 {"depart_escalator":66,"depart_elevator":71}
+120s 20:25 45 22 [["gate",25],["liftWait",11],["famKid",4],["wc33",1]] | {"ESC-W.1.D*":[1.1,14.6,29.9,3.6,7.5,21.7,5.2,13.3,1.9,5.8,28.5,2.5,4.1,13.1,24.8,10.1,0],"ESC-E.1.D*":[28.1,13.7,14.8,32.1,40.7,15.3,35.1,16.2]} 오류  탐 {"depart_escalator":84,"depart_elevator":72}
+140s 20:31 25 22 [["gate",15],["famKid",4],["stroll",3],["famWalk",2]] | {"ESC-E.1.D*":[7.2,2.8,16.6,26.6,7.5,18.4,25.9,18,3.5,2.2],"ESC-W.1.D":[8.4,6.1,3.6,12.9,3.6]} 오류  탐 {"depart_escalator":104,"depart_elevator":72}
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/home_check.py", line 12, in <module>
+    print(f,p.evaluate("""async f=>{await enterFloor(f);await new Promise(r=>setTimeout(r,3000));Day33.seek(1189);Audit36.seek(1189,true);await new Promise(r=>setTimeout(r,6000));
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 17106, in evaluate
+    self._sync(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'sim')
+    at eval (eval at evaluate (:377:30), <anonymous>:2:66)
+    at async <anonymous>:388:23
