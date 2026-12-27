@@ -1,0 +1,26 @@
+1F 세모 927633 묶음 119 [['Group', 26], ['Scene', 32]] 칸 50 오류 [] 34 초
+8F 세모 884380 묶음 144 [['Group', 12], ['Scene', 36]] 칸 22 오류 [] 25 초
+9F 세모 153090 묶음 164 [['Group', 12], ['Scene', 36]] 칸 22 오류 [] 29 초
+10F 세모 591954 묶음 180 [['Group', 14], ['Scene', 36]] 칸 22 오류 [] 26 초
+== 1F
+합격
+썼음 packs/people6.js 740 KB, 압축 302 KB
+     입구 24곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.58% · 5명 1.00% · 가장 많이 9명 · 3.5 m 안 가장 많이 11명, 8명부터 1.94% · 비켜 기다림 280
+합격 (1F) · lab/people/floors/1F.json 179 KB
+썼음 lab/gpt/a26/packs/people-1F.js
+끝값 0
+== 8F
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.00% · 5명 0.07% · 가장 많이 5명 · 3.5 m 안 가장 많이 9명, 8명부터 0.24% · 비켜 기다림 376
+합격 (8F) · lab/people/floors/8F.json 188 KB
+썼음 lab/gpt/a26/packs/people-8F.js
+끝값 0
+== 9F
+CHECK {"floor":"9F","seed":123875,"seconds":600,"guests":119,"staff":21,"done":0,"peak":140,"cells":12159,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":1469832,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.5111469662346617,"wait":15,"events":{"scene1":17,"scene
+     입구 8곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.03% · 5명 0.19% · 가장 많이 6명 · 3.5 m 안 가장 많이 12명, 8명부터 4.15% · 비켜 기다림 684
+불합격 (9F) · lab/people/floors/9F.json 148 KB
+끝값 1
+== 10F
+     입구 3곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.31% · 5명 0.96% · 가장 많이 6명 · 3.5 m 안 가장 많이 12명, 8명부터 6.59% · 비켜 기다림 544
+합격 (10F) · lab/people/floors/10F.json 143 KB
+썼음 lab/gpt/a26/packs/people-10F.js
+끝값 0
