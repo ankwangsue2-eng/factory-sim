@@ -349,7 +349,7 @@ function fittings(T,n){
  const material=new T.MeshLambertMaterial({vertexColors:true})
  function place(key,M,j,m,a,ground=0,rest,actor39){
   let part=parts.get(key)
-  if(!part){part=new T.InstancedMesh(geometry(key),material,n);part.count=0;part.frustumCulled=false;parts.set(key,part);root.add(part)}
+  if(!part){part=new T.InstancedMesh(geometry(key),material,n);part.count=0;part.name='영화관 · 손에 든 것'/* 이름 없는 묶음은 Mesh45(kw/fl-1227)가 줄여서 팝콘 알이 사라지고 빨간 통만 남음 */;part.frustumCulled=false;parts.set(key,part);root.add(part)}
   if(key==='glasses37'){
    const i=j*288+24
    const H=rest.stature||1
