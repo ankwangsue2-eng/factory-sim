@@ -66,6 +66,17 @@ function routing(n){
   return null}
  // 쟁반 든 사람은 앞으로 0.34 m 더 나와 있음: 내 쟁반이 남에게, 내 몸이 남의 쟁반에 더 가까워지는 걸음은 안 디딤
  const REACH=.34,TRAY=.42*.42
+ const carry43=(n.key==='7F'||n.key==='14F')&&!/(?:^|[?&])people43=0(?:&|$)/.test(globalThis.location?.search||'')
+ // 회전할 때는 마지막 방향까지 한 걸음에 못 돈다. 그 걸음에 실제로
+ // 지나는 쟁반 중심과 상대의 이동 선분을 같은 시각에 비교한다.
+ function crossing43(a,o,x,y,w){
+   const turn=arc(w-a.a),end=a.a+clamp(turn,-TURN6,TURN6)
+   const k=headStep6(turn),same=o.stamp===a.stamp
+   const u=a.x+.40*Math.sin(a.a)-(same?o.px:o.x),v=a.y+.40*Math.cos(a.a)-(same?o.py:o.y)
+   const dx=a.x+(x-a.x)*k+.40*Math.sin(end)-o.x-u,dy=a.y+(y-a.y)*k+.40*Math.cos(end)-o.y-v
+   const t=clamp(-(u*dx+v*dy)/Math.max(1e-9,dx*dx+dy*dy))
+   return t>0&&dsq(u+t*dx,v+t*dy)<.345*.345
+ }
  function trays(a,x,y,w){
   const h=n.bin(x,y),sx=Math.sin(w)*REACH,sy=Math.cos(w)*REACH,ox=Math.sin(a.a)*REACH,oy=Math.cos(a.a)*REACH
   for(let bits=busy31[h];bits;bits&=bits-1){
@@ -73,6 +84,7 @@ function routing(n){
    for(let ix=0;ix<q.length;ix++){const o=q[ix]
    if(o===a||o.master===a||!a.tray&&!o.tray||dsq(o.x-x,o.y-y)>1.4)continue
    if(a.tray){const d=dsq(x+sx-o.x,y+sy-o.y);if(d<TRAY&&d<dsq(a.x+ox-o.x,a.y+oy-o.y))return o}
+   if(carry43&&a.tray&&!o.ghost&&!(o.chair>=0)&&crossing43(a,o,x,y,w))return o
    if(o.tray){const tx=o.x+Math.sin(o.a)*REACH,ty=o.y+Math.cos(o.a)*REACH,d=dsq(x-tx,y-ty);if(d<TRAY&&d<dsq(a.x-tx,a.y-ty))return o}
   }}
   return null
@@ -81,6 +93,7 @@ function routing(n){
  // 출발 의자 80 cm 밖에서, 통로까지 닿던 선이 끊기는 한 걸음만 막는다.
  const route42=globalThis.People40?.on42??!/(?:^|[?&])people(?:40|42)=0(?:&|$)/.test(globalThis.location?.search||'')
  function blind31(a,x,y){
+   if(a.party29?.passage43&&!a.party29.passage43(a,x,y))return true
    // Family routes need a visible connection to the grid. Use that
    // boundary on detours to keep the way back accessible.
    if(route42&&a.fam6&&a.chair<0&&!(ids[grid(x,y)]>=0)&&nearest(x,y,1.25)<0&&nearest(a.x,a.y,1.25)>=0)return true
@@ -103,7 +116,7 @@ function routing(n){
      const u=i*TAU/16,s=Math.sin(u),c=Math.cos(u);let room=0
      for(let j=1;j<=5;j++){const x=a.x+s*.13*j,y=a.y+c*.13*j;if(!free(x,y,.265,-1))break
        let m=.5;for(const o of L)m=Math.min(m,dsq(o.x-x,o.y-y));room+=m
-       if(j===1&&(crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,u))){room=0;break}}
+       if(j===1&&(crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,u)||a.party29?.passage43&&!a.party29.passage43(a,x,y))){room=0;break}}
      if(room>0)room+=1.2*Math.abs(Math.sin(u-near6.a))
      if(room>0&&a.gave6!=null&&Math.cos(u-a.gave6)>.9)room+=.3
      if(room>best){best=room;w=u}
@@ -111,6 +124,54 @@ function routing(n){
    if(!best)return false
    a.gave6=w;{const o=arc(w-a.a),k=.13*headStep6(o);a.a+=clamp(o,-TURN6,TURN6);a.x+=k*Math.sin(w);a.y+=k*Math.cos(w)};n.insert(a);a.frozen=0;a.via=null
    return true
+ }
+ // 두 손님 사이로 정면 진입하면 쟁반 끝이 먼저 닿는다. 같은 서빙 지점에
+ // 비스듬히 들어갈 마지막 두 직선만 찾는다. 걸음과 회전은 원래 속도를 지킨다.
+ const serve43=carry43&&n.key==='14F'
+ function serveLeg43(a,x,z,u,v){
+   const d=Math.hypot(u-x,v-z)
+   if(d<.001)return true
+   const dx=(u-x)*REACH/d,dz=(v-z)*REACH/d,m=Math.ceil(d/.045)
+   for(let i=0;i<=m;i++){
+     const X=x+(u-x)*i/m,Z=z+(v-z)*i/m
+     if(!free(X,Z,.265)||near(X,Z,a,bufferRadius+.001)||near(X+dx,Z+dz,a,.422))return false
+   }
+   return true
+ }
+ function serveTurn43(a,x,z,start,end){
+   const short=arc(end-start)
+   for(const turn of [short,short>0?short-TAU:short+TAU]){
+     let clear=true
+     const count=Math.ceil(Math.abs(turn)/.12)
+     for(let i=1;i<=count;i++){
+       const w=start+turn*i/count
+       if(near(x+REACH*Math.sin(w),z+REACH*Math.cos(w),a,.422)){clear=false;break}
+     }
+     if(clear)return turn
+   }
+   return null
+ }
+ function servePath43(a,g){
+   let point=a.serve43
+   if(point?.goal!==g)point=a.serve43=null
+   if(point&&dsq(a.x-point.x,a.y-point.z)<1e-9)point=a.serve43={x:g[0],z:g[1],goal:g}
+   if(point&&!serveLeg43(a,a.x,a.y,point.x,point.z))point=a.serve43=null
+   if(point||serveLeg43(a,a.x,a.y,g[0],g[1])||near(g[0],g[1],a,bufferRadius))return point
+   let best=Infinity
+   for(let i=0;i<72;i++){
+     const w=i*TAU/72,dx=Math.sin(w),dz=Math.cos(w)
+     if(near(g[0]+REACH*dx,g[1]+REACH*dz,a,.422))continue
+     for(const r of [.12,.22,.32,.40]){
+       const x=g[0]-r*dx,z=g[1]-r*dz,h=Math.atan2(x-a.x,z-a.y)
+       const cost=r+Math.hypot(x-a.x,z-a.y)
+       if(cost>=best||!serveLeg43(a,x,z,g[0],g[1])||!serveLeg43(a,a.x,a.y,x,z))continue
+       const t=serveTurn43(a,a.x,a.y,a.a,h),s=serveTurn43(a,x,z,h,w)
+       if(t==null||s==null)continue
+       const score=cost+.16*(Math.abs(t)+Math.abs(s))
+       if(score<best){best=score;point={x,z,goal:g}}
+     }
+   }
+   return a.serve43=point
  }
  function move(a){
    if(n.path6&&!a.cart7&&(!(a.chair>=0)||!(a.exitChair>=0)&&dsq(a.goal[0]-a.x,a.goal[1]-a.y)>1.2)&&giveWay(a))return false
@@ -219,6 +280,18 @@ function routing(n){
      }
      if(best>3){b=heading;a.yielding=0}
    }
+   if(serve43&&a.tray&&a.role==='server'&&a.state==='bring'&&chair<0&&dist<.65){
+     const p=servePath43(a,g)
+     if(p){
+       const h=Math.atan2(p.x-a.x,p.z-a.y),turn=serveTurn43(a,a.x,a.y,a.a,h)
+       if(turn==null)a.serve43=null
+       else{
+         if(Math.abs(turn)>TURN6){a.a+=Math.sign(turn)*TURN6;return false}
+         b=h;scale=Math.min(a.speed*STEP,Math.hypot(p.x-a.x,p.z-a.y))
+         a.yielding=0;doDirect=true
+       }
+     }
+   }
    const offsets=doDirect&&dist<.45?small31:wide31
    for(let i=0;i<offsets.length;i++){
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
@@ -269,7 +342,10 @@ function routing(n){
      if(k6<1){// 돌면서 짧게 디딤. 짧은 걸음도 남과 부딪히지 않을 때만
        const x=a.x+(nextX-a.x)*k6,y=a.y+(nextY-a.y)*k6
        if(free(x,y,standingRadius(x,y),chair)&&!crowd(a,x,y)&&!passing(a,x,y)&&!trays(a,x,y,a.a+off)&&!blind31(a,x,y)){nextX=x;nextY=y}
-       else{a.a+=clamp(off,-TURN6,TURN6);return false}// 짧게도 못 디디면 제자리에서 몸만 돌림
+       else{
+         if(carry43&&a.tray&&trays(a,a.x,a.y,a.a+clamp(off,-TURN6,TURN6))){a.frozen+=STEP;return false}
+         a.a+=clamp(off,-TURN6,TURN6);return false
+       }// 짧게도 못 디디면 제자리에서 몸만 돌림
      }
      a.a+=clamp(off,-TURN6,TURN6)
      a.x=nextX;a.y=nextY;n.insert(a)

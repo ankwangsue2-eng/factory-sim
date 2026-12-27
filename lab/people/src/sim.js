@@ -1029,7 +1029,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
          if(!n.free(x,y,.266)||n.privyAt(x,y)||n.near(x,y,a,.53)||n.inWC38?.(x,y,.27)||n.shut?.[k])break
          if(!(k>=0)||i<6||n.privy[k]||n.sealed?.[k])continue
          const X=n.X[k],Y=n.Y[k],score=i+(n.free(X,Y,.46)?2:0)+(edge?5:0)
-         if(score<=best||n.near(X,Y,a,.55)||n.inWC38?.(X,Y,.27)||!n.line(a.x,a.y,X,Y,.265))continue
+         if(score<=best||g.passage43&&!g.passage43(a,X,Y)||n.near(X,Y,a,.55)||n.inWC38?.(X,Y,.27)||!n.line(a.x,a.y,X,Y,.265))continue
          best=score;who=a;goal=[X,Y,0,-1];goal.node=k
        }
      }
@@ -1063,6 +1063,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        if(!q||dsq(a.x-q.x,a.y-q.y)>.16)a.aisle42={x:a.x,y:a.y,t:step}
        else{
          if(step-q.t>=88)pinned=true
+         // 빈 통로에서도 일행끼리 서로 길을 막고 있으면 앞장설 사람을 다시 찾는다.
+         if(g.passage43&&step-q.t>=152)edge=true
          // 격자 밖에서 4.5초, 폭이 좁은 칸에서 16초 넘게 막힌 일행만 길을 다시 찾는다.
          if(f.key==='7F'&&step-q.t>=36&&
             (n.ids[n.grid(a.x,a.y)]<0||step-q.t>=128&&!n.free(a.x,a.y,.46)))edge=true
