@@ -462,6 +462,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     let q=o.line[o.fifo.length]
     if(A36&&globalThis.Audit37?.blocked(a,o,q,time))continue
     let score=Math.hypot(q[0]-a.x,q[1]-a.y)+2.8*o.fifo.length+(o===a.skipRack36&&a.skipUntil36>time?1000:0)
+    if(globalThis.People40&&f.key==='B1')score+=People40.rackCost(f,a,o,q,time)
     if(score<best){best=score;rack=o}
    }
    if(!rack){f.dirty.push(f.dirty.shift());continue}
@@ -983,7 +984,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const f of Object.values(frames))countGates(f)
    if(A36&&step%12===0)for(const f of Object.values(frames))goHome(f)
    if(step%8===0)for(const f of Object.values(frames))if(f.wait38?.count)f.wait38.feed()
-   for(const f of Object.values(frames))f.party29?.step(step)
+   for(const f of Object.values(frames)){globalThis.People40?.yieldGroup(f,step);f.party29?.step(step)}
    for(let a of active){
     if(a.owned38||a.wc33||a.ride6||a.kid6||a.party29&&!a.o35&&!a.v36)continue
     a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step;who6=a;a.seen6=!!a.motion4&&clock-a.motion4.t<.3// 화면에 그려지고 있는 사람
@@ -1012,6 +1013,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     if(a.state==='gate'&&(!a.f.p.retail&&!a.f.p.upper||a.home36)&&a.slot.type==='escalator'&&a.slot.path&&!a.slot.rider&&dsq(a.x-a.goal[0],a.y-a.goal[1])<(a.home36?4.4:1.7)&&a.f.nav.line(a.x,a.y,a.goal[0],a.goal[1],.2)){board(a,a.slot,true);continue}
     if(a.goal&&(holdAtGate(a)||W6?.hold(a)||a.fam6&&a.f.family6.wait(a))){a.blocked=a.frozen=0;continue}
+    globalThis.People40?.reroute(a,time,release,(a,p)=>go(a,'stroll',p,10))
     a.lx9=a.x;a.ly9=a.y
     if(a.goal){
       const to9=S9?.target(a)
@@ -1317,7 +1319,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     if(a.cart7)X.walk(a,dt,alpha,clock);else updateMotion(a,x,y,dt,alpha,clock)
     if(on9&&a.foot&&(a.seatH||0)>.58)for(const v of a.foot)v.h=(a.seatH-.45)*.35*a.sit4 // 높은 의자: 발을 발걸이에 올림(전에는 바닥까지 뻗은 허벅지가 앉는 판을 뚫음)
-    globalThis.Audit38B?.checkoutPose(a,clock)
+    if(!globalThis.People40||!a.cart7)globalThis.Audit38B?.checkoutPose(a,clock)
     if(a.pram6&&!a.wc33)f.family6.draw(a,alpha)
     if(f.p.retail||f.p.upper||f.key==='1F'){
       // 렌더 보간이 급회전 때 벽 안쪽으로 지름길을 만들거나 뒤 손님과 겹치지 않게 제한.
@@ -1416,6 +1418,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    X?.frame(clock)
    W6?.frame(clock);outfit35?.frame(clock);for(const f of Object.values(frames))f.visit36?.frame(clock)
    home38?.face(active,false,dt)
+   if(draw&&frames[key])globalThis.People40?.finish(active,frames[key],clock,dt)
  }
  function report(){
    return {...stats,customers:stats.customers.size,clock:time,roles,count,ledger,all:roster.length,distinct:new Set(roster.map(a=>a.id)).size}

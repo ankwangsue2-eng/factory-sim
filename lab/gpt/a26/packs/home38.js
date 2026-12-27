@@ -291,6 +291,7 @@ function attach(S){
      if(!found){x=b.x;z=b.z}
     }
    }
+   if(globalThis.People40&&a.cart7?.follow40&&!first){[x,z]=People40.follow(a,b,x,z,free,(X,Z)=>apart(b,X,Z,y),nav)}
    const ramp=a.ride6
    if(ramp?.out&&ramp.port.type==='escalator'&&!ramp.port.door){
     const h=stepHeight(ramp,x,z)
@@ -310,6 +311,7 @@ function attach(S){
    for(const a of list){
     const b=a.tile38
     if(!b?.live)continue
+    if(globalThis.People40&&a.cart7?.follow40){a.ra=a.cart7.follow40.w;continue}
     delta(a,b.x,b.z);if(b.angle!=null)a.ra=b.angle
    }
    return
@@ -362,7 +364,7 @@ function attach(S){
    for(const q of f.moves){
     if(!q.out||q.type!=='elevator'||!q.path||!q.id.includes('고객')||q.reserve38||q.load||q.rider)continue
     const [,b,c]=q.path,x=abs(b[0]-c[0])>abs(b[1]-c[1])?Math.sign(b[0]-c[0]):0,z=x?0:Math.sign(b[1]-c[1])
-    const bend=/^1[67]F$/.test(key)?(q.id.endsWith('2')?-1:1):0
+    const bend=(/^1[67]F$/.test(key)||globalThis.People40&&key==="12F"&&/^[AB]\./.test(q.id))?(q.id.endsWith('2')?-1:1):0
     const T=r=>{
      if(!bend||r<=1.05)return [b[0]+x*(r-.35),b[1]+z*(r-.35)]
      const h=r-1.05,R=.755,u=min(PI/2,h/R)
@@ -370,6 +372,7 @@ function attach(S){
     },yaw=atan2(x,z)
     let r=.50;while(r<8.1&&free(T(r),ph?.36:.31))r+=.10
     if(r<(ph?2.66:2.21)||n.nearest(...T(1.45),.94)<0)continue
+    if(globalThis.People40&&!fresh&&!People40.same(f,a,...T(min(2.1,r-1.45))))continue
     const cost=(fresh?-min(6,r):dist(pos(a),T(2.5)))+(/^[AB]\./.test(q.id)?0:1.7)+((index===1)===/^B\./.test(q.id)?0:.1)
     options.push({q,T,yaw,reach:r-.21,cost})
    }
@@ -392,6 +395,7 @@ function attach(S){
    let a=atan2(d[0]-b.x,d[1]-b.y),l=dist(from,d)
    const q=direct(from,a,min(stride,l))
    if(safe(q))return q
+   if(globalThis.People40)return People40.gather(from,d,safe)
    const open=[{x:0,y:0,p:from}],used=new Set([0])
    for(let i=0;i<open.length&&i<520;i++){
     const o=open[i]
@@ -452,7 +456,8 @@ function attach(S){
       if(a.state!=='famWalk'||!a.goal||dist(a.goal,dest)>.05){S.release(a);S.go(a,'famWalk',[...dest,trip.yaw+PI,-1],10)}
       return
      }
-     if(dist(pos(who[2]),dest)<dist(pos(who[1]),dest)){
+     if(globalThis.People40&&who.length===3)People40.lineUp(who,lane,target,trip,!!ph)
+     else if(dist(pos(who[2]),dest)<dist(pos(who[1]),dest)){
       ;[who[1],who[2]]=[who[2],who[1]]
       if(ph)[lane[1],lane[2]]=[who[1],who[2]]
      }

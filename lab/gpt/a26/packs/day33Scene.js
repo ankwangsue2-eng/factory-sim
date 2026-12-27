@@ -55,7 +55,7 @@ G.Day33Scene=async function(A,hooks){
  const mesh=(parent,geo,m,x,y,z,w,u,d)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.scale.set(w,u,d);parent.add(o);return o}
  const box=(p,m,...a)=>mesh(p,cube,m,...a)
  let delivery,freight34,ledger35
- function drop(){G.Service38A3?.release?.();delivery?.dispose();freight34?.dispose();freight34=delivery=ledger35=null;scene.clear();for(const x of pool)x.dispose();pool.clear();items=[];crew=[];clean=[];lamps=[];ropes=[];cover=[];door=[];key='';veil=null}
+ function drop(){G.People40?.cancel40();G.Service38A3?.release?.();delivery?.dispose();freight34?.dispose();freight34=delivery=ledger35=null;scene.clear();for(const x of pool)x.dispose();pool.clear();items=[];crew=[];clean=[];lamps=[];ropes=[];cover=[];door=[];key='';veil=null}
  function board(s,at){
   const [x,z,a]=at,food=s.kind==='food',dir=food?1:-1,dx=food?1.07:1.41
   const b=grp(scene,x+dx*cos(a)+dir*.43*sin(a),h,z-dx*sin(a)+dir*.43*cos(a),a+PI)
@@ -153,6 +153,7 @@ G.Day33Scene=async function(A,hooks){
  function actor(q,t,px){
   let a=actors.get(q.id)
   if(!a){a={id:q.id};K.dress(a,q.staff?'server':'guest','B',K.rng32(q.id+1933));Object.assign(a,{stature:1,build:1,role:q.staff?'staff':'guest',side:1,hand6:[0,0,0,0],due:Infinity,waitPose6:0,blend:1});actors.set(q.id,a)}
+  if(G.People40&&q.room40)a.board36=q.board36
   let seated=q.act==='eat'||q.act==='film'||q.act==='sit'
   if(a.body6!==q.body){a.wear6=null;a.paint6=null}
   a.body6=q.body;a.x=a.rx=q.x;a.y=a.ry=q.z;a.a=a.ra=q.yaw||0;a.lift6=q.lift||0
@@ -229,6 +230,7 @@ G.Day33Scene=async function(A,hooks){
   if(garage(k)){
    const m=A.minute,staff=[]
    G.Service38A3?.collect?.(k,m,staff,C)
+   G.People40?.round(k,m,staff,C)
    A.picking=[];A.lastFrame={floor:k,m,draw:staff.length,people:staff.length,cars26:true}
    if(!staff.length)return
    const draw=staff.map(q=>actor(q,m/2.4,full?1050:420)),clear=R.autoClear
@@ -261,6 +263,7 @@ G.Day33Scene=async function(A,hooks){
   else if(k!=='OUT'){
    if(G.Audit39?.onShift)G.Audit39.onShift(k,m,list,C,locals,local)
    else locals(k,m,list,local,G.Service38A3?.collect?.(k,m,list,C))
+   G.People40?.round(k,m,list,C)
   }
   if(journey&&!dawn)journey.collect(k,m,list,camera,C)
   if(!dawn)stage362?.collect(k,m,list,h,C)

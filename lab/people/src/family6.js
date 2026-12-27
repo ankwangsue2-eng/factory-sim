@@ -19,7 +19,7 @@ function createFamily6(f,S){
   const kids=[p.hand,...p.more].filter(Boolean);let at=null
   for(let n=0;n<4000&&!at;n++){const i=~~(S.random()*nav.N),x=nav.X[i],z=nav.Y[i],yaw=S.random()*2*PI,spot=[[x,z]];if(!nav.free(x,z,p.pram?.86:.6)||p.pram&&!wideCells()(x,z)||f.gates.some(g=>hypot(g.x-x,g.z-z)<3))continue
    kids.forEach((k,j)=>{const s=j%2?-1:1;spot.push([x+cos(yaw)*s*.6,z-sin(yaw)*s*.6])});if(p.pram)spot.push([x+sin(yaw)*.82,z+cos(yaw)*.82],[x+sin(yaw)*1.2,z+cos(yaw)*1.2])
-   if(spot.every(q=>!nav.inWC38?.(...q,.30)&&!nav.privyAt(...q)&&ok(...q,.30)&&nav.line(x,z,...q,.27)&&!nav.near(...q,null,.62)&&!(f.p.keep6||[]).some(([X,Z])=>hypot(q[0]-X,q[1]-Z)<1.5)))at=[x,z,yaw]}
+   if((!globalThis.People40||People40.start(f,i))&&spot.every(q=>!nav.inWC38?.(...q,.30)&&!nav.privyAt(...q)&&ok(...q,.30)&&nav.line(x,z,...q,.27)&&!nav.near(...q,null,.62)&&!(f.p.keep6||[]).some(([X,Z])=>hypot(q[0]-X,q[1]-Z)<1.5)))at=[x,z,yaw]}
   if(!at)continue // 자리가 없으면 그 무리는 안 나옴
   const [x,z,yaw]=at,g={visit36:0,plan:p,kids:[],trail:[],side:1,wide:true,hold:0,rest:0,room:0},a=g.lead=person(p.lead,x,z,yaw);a.fam6=g;a.speed=p.speed
   kids.forEach((id,j)=>{const s=j%2?-1:1,b=person(id,x+cos(yaw)*s*.6,z-sin(yaw)*s*.6,yaw);b.fam6=g;b.kid6=true;b.jam9=0;b.slot9=[0,0,0,-1];b.speed=p.speed+.35;b.state='famKid';b.due=Infinity;g.kids.push(b)})
@@ -27,13 +27,13 @@ function createFamily6(f,S){
   g.next38=()=>next(g);groups.push(g);next(g)}
  // ───── 어른: 갈 곳 고르기. 둘째 무리는 첫째 무리가 가는 곳 가까이로
  function next(g){const a=g.lead,o=groups[0]!==g&&groups[0]?.lead.slot,target36=globalThis.Audit36?.familySpot?.(f,g,wideCells)||[],W=target36.length&&(g.priority37||!(g.visit36++%3))?target36:f.p.walk;S.release(a)
-  let best=null,sc=1e9;for(const v of W){if(v.owner||g.last===v&&!g.bay38)continue;const d=hypot(v[0]-a.x,v[1]-a.y);if(d<((globalThis.Audit36?.drill||g.bay38)&&g.priority37 ? .28 : 3)||g.plan.pram&&!wideCells()(v[0],v[1]))continue;const s=(o?hypot(v[0]-o[0],v[1]-o[1])*1.5:d*.6)+S.random()*(o?5:22);if(s<sc){sc=s;best=v}}
+  let best=null,sc=1e9;for(const v of W){if(v.owner||globalThis.People40&&!People40.same(f,a,v[0],v[1])||g.last===v&&!g.bay38)continue;const d=hypot(v[0]-a.x,v[1]-a.y);if(d<((globalThis.Audit36?.drill||g.bay38)&&g.priority37 ? .28 : 3)||g.plan.pram&&!wideCells()(v[0],v[1]))continue;const s=(o?hypot(v[0]-o[0],v[1]-o[1])*1.5:d*.6)+S.random()*(o?5:22);if(s<sc){sc=s;best=v}}
   if(!best){S.stop(a,'famRest',10,2+S.random());return}g.last=best;S.book(a,best);S.go(a,'famWalk',best,10)}
  api.arrive=a=>{globalThis.Audit36?.atFamily?.(a,f,S,harness,wideCells);S.stop(a,'famRest',10,5+8*S.random())}
  api.finished=a=>{if(a.fam6?.bay38&&a.fam6.plan.rent37&&a.fam6.priority37)globalThis.Audit37.loan(a,a.fam6,S,harness,wideCells);next(a.fam6)}
  api.retry=a=>{api.stat.again++;next(a.fam6)}
  // 아이가 많이 떨어지면 어른이 기다림(길어도 20초)
- api.wait=a=>{const g=a.fam6;let far=0;for(const b of g.kids)far=max(far,hypot(b.x-a.x,b.y-a.y));if(g.hold){if(far>1.6&&S.time<g.hold)return true;g.hold=0;g.room=S.time+6}else if(far>2.8&&S.time>g.room){g.hold=S.time+20;api.stat.wait++;return true}return false}
+ api.wait=a=>{const g=a.fam6;globalThis.People40?.familyTurn(a,g,S);let far=0;for(const b of g.kids)far=max(far,hypot(b.x-a.x,b.y-a.y));if(g.hold){if(far>1.6&&S.time<g.hold)return true;g.hold=0;g.room=S.time+6}else if(far>2.8&&S.time>g.room){g.hold=S.time+20;api.stat.wait++;return true}return false}
  // ───── 유모차. 길은 넓은 데를 고름(좁은 데는 비싸게)
  let wideRoute=null
  function routeWide(){if(wideRoute)return wideRoute;const cost=new Uint8Array(nav.N),cache=new Map(),buckets=Array.from({length:32},()=>[]);for(let i=0;i<nav.N;i++){const x=nav.X[i],z=nav.Y[i];cost[i]=nav.free(x,z,.95)?0:nav.free(x,z,.75)?3:nav.free(x,z,.6)?9:nav.free(x,z,.45)?18:28}
@@ -49,6 +49,7 @@ function createFamily6(f,S){
    if(h.goal!==a.goal){h.goal=a.goal;h.best=Infinity;h.via=h.field=null;h.blocked=h.frozen=h.tryAt=0}
    const ox=h.x,oz=h.y,fz=h.frozen;h.px=ox;h.py=oz;h.stamp=a.stamp;h.speed=a.speed
    const stay=()=>{h.x=ox;h.y=oz;h.a=k.yaw;nav.insert(h);h.frozen=fz+.125;a.frozen=h.frozen;a.blocked=h.blocked;return false}
+   if(globalThis.People40?.backOut(a,S.time,k,rect,crowd,set))return false
    let there;try{there=routeWide().move(h)}catch(e){return stay()}
    const dx=h.x-ox,dz=h.y-oz;if(hypot(dx,dz)<1e-9){h.a=k.yaw;a.frozen=h.frozen;a.blocked=h.blocked;return there}
    const x=h.x,z=h.y,turn=arcOf(atan2(dx,dz)-k.yaw);h.x=ox;h.y=oz
@@ -73,6 +74,7 @@ function createFamily6(f,S){
  const line=(p,q,x,z)=>nav.line(p,q,x,z,.262)
  function follow(g,j){const b=g.kids[j],a=g.lead,yaw=a.pram6?a.pram6.yaw:a.a,s=sin(yaw),c=cos(yaw),side=(j?-1:1)*g.side,hand=!j&&g.plan.hand,gap=hand?.53:.62
   b.px=b.x;b.py=b.y;b.pa=b.a;b.prevChair=-1;b.stamp=a.stamp
+  if(globalThis.People40?.releaseChild(b,g,S.time,step))return
   const far=hypot(b.x-a.x,b.y-a.y)
   // 많이 뒤처지면 보통 손님처럼 길을 찾아 따라잡음
   if(far>3.2||b.lost9&&far>1.9){if(!b.lost9||S.time>b.lost9){b.lost9=S.time+3;b.flee=0;S.go(b,'famKid',[a.x,a.y,a.a,-1],10)}b.speed=1.2;if(b.frozen>2){b.lost9=S.time;b.side=-(b.side||1)}
