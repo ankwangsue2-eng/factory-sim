@@ -1,0 +1,24 @@
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/vmd_look.py", line 7, in <module>
+    o=sys.argv[1];L=[[F,[x,H[F]+1,z,r,p,w],F+'_'+n] for F in sys.argv[2:] for n,x,z,r,p,w in W]
+                           ~^^^
+KeyError: '7F'
+8F_위_전체 69 초
+8F_7시 92 초
+8F_5시 117 초
+8F_9시 150 초
+8F_12시 161 초
+8F_6시 172 초
+9F_위_전체 198 초
+9F_7시 228 초
+9F_5시 252 초
+9F_9시 301 초
+9F_12시 316 초
+9F_6시 324 초
+10F_위_전체 351 초
+10F_7시 376 초
+10F_5시 398 초
+10F_9시 444 초
+10F_12시 471 초
+10F_6시 479 초
+오류 []
