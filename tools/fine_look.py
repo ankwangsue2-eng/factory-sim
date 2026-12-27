@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""화면 점보다 작은 조각 안 그리기(Fine45)를 켜고 끈 그림 견주기: python3 tools/fine_look.py <나올 폴더> <층…>   (PORT, DPR=2 기본, 사람 숨김·시계 멈춤)
+"""화면 점보다 작은 조각 안 그리기(Fine45)를 켜고 끈 그림 견주기: python3 tools/fine_look.py <나올 폴더> <층…>   (PORT, DPR=2 기본, 사람 숨김·시계 멈춤. PEOPLE=1 = 사람·음식도 보이게, SPAN=150,100 = 이 폭들로)
 가려진 것 빼기(FloorPerf37)와 Mesh45 일꾼이 끝난 뒤의 값. 한 창에서 자리마다 켬→끔→켬으로 찍음. 표: 벌 = Mesh45 [만든 수, 남은 일, 온 세모, 고른 세모](만든 수가 0이면 안 돈 것), 세모 켬/끔, 다른 점 %, 눈에 띄게(24/255 넘게) 다른 점 %. 그림 = 끔 | 켬 | 다른 곳(8배 진하게)"""
 import sys,os,io,json
 from playwright.sync_api import sync_playwright
@@ -7,6 +7,8 @@ from PIL import Image,ImageChops
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');D=float(os.environ.get('DPR','2'));res={}
 LV={'B1':0,**{f'{i+1}F':h for i,h in enumerate([0,6,12,17,21.5,26,30.5,34.7,38.9,43.1,47.3,51.5,55.7,59.9,64.1,68.3,72.5])}}
 V=[('전체',0,None),('넓게',.5,70),('보통',.6,34)]
+HD='false' if os.environ.get('PEOPLE') else 'true'
+if os.environ.get('SPAN'):V=[('폭'+h,.3,float(h)) for h in os.environ['SPAN'].split(',')]
 if os.environ.get('V'):V=[v for v in V if v[0] in os.environ['V']]
 SHOT='''async([on,q])=>{const FloorPerf37=window.FloorPerf37;Fine45.on=on;paused=true;b5Time=9.91;if(q){finishInertia();armed=false;view=-2;setPose(q)}
  const back=readPose(),far=[...back];far[5]*=1.9;setPose(far);dirty=true;await boot.frame();await boot.frame();setPose(back);   // 붙들고 있던 고른 것을 놓게 함
@@ -18,8 +20,8 @@ with sync_playwright() as w:
   for f in sys.argv[2:]:
     p=b.new_page(viewport={'width':390,'height':760},device_scale_factor=D);p.set_default_timeout(400000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:200]))
     p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&at=780&seed=7',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
-    p.evaluate('()=>{if(window.Day33)Day33.paused=true;const L=window.People6?.live;if(L?.control)L.control.hide=true}');p.evaluate('async k=>!!(await enterFloor(k))',f);p.wait_for_timeout(6000)
-    p.evaluate('()=>{const L=window.People6?.live;if(L?.control)L.control.hide=true}');print(f,'점 배율',p.evaluate('[devicePixelRatio,R.getPixelRatio()]'),flush=True)
+    p.evaluate('()=>{const HIDE='+HD+';if(window.Day33)Day33.paused=true;const L=window.People6?.live;if(L?.control)L.control.hide=HIDE}');p.evaluate('async k=>!!(await enterFloor(k))',f);p.wait_for_timeout(6000)
+    p.evaluate('()=>{const HIDE='+HD+';const L=window.People6?.live;if(L?.control)L.control.hide=HIDE}');print(f,'점 배율',p.evaluate('[devicePixelRatio,R.getPixelRatio()]'),flush=True)
     for n,a,h in V:
       q=None if h is None else [300,LV[f]+1,-16 if h>20 else -45,a,.95,h];S=[]
       for on in (True,False,True):

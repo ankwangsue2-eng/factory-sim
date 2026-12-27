@@ -14,7 +14,7 @@ JS='''async()=>{const L=window.People6?.live,ppl=L?.sim?.roster?.length??null
  for(let i=0;i<30&&(i<4||n<1);i++){dirty=true;b5Time=9.91;await boot.frame();if(i>3)await new Promise(q=>setTimeout(q,300))}   // 7층처럼 첫 몇 장을 건너뛰는 층은 그려질 때까지
  if(SETTLE){   // 가려진 것 빼기·크기별 벌 만들기가 끝난 뒤 한 장만 셈
   for(let i=0;i<120;i++){dirty=true;b5Time=9.91;await boot.frame();await new Promise(q=>setTimeout(q,250));if(i>8&&!window.Mesh45?.waiting&&!window.FloorPerf37?.stats?.pending)break}
-  for(const k in T)delete T[k];n=0;for(let i=0;i<30&&n<1;i++){dirty=true;b5Time=9.91;await boot.frame()}}
+  for(const k in T)delete T[k];n=0;window.B5?.pose?.(readPose(),true);/* 붙박이 그림도 새로 그리게 */for(let i=0;i<30&&n<1;i++){dirty=true;b5Time=9.91;await boot.frame()}}
  drawB5=d0;n=Math.max(1,n)
  R.renderBufferDirect=rb;for(const n in o){if(n.startsWith('own'))gl[n.slice(3)]=o[n];else G[n]=o[n]}
  if(me)for(const n in mo)delete me[n]
