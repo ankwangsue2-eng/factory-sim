@@ -39,6 +39,7 @@ function apply(F,items,queues=[]){
   const [x,y,a,w,d,h,g]=r,X=x-q.x,Y=y-q.y;D.was[i]=[q.x,q.y,q.a||0]
   if(/^count/.test(q.kind))for(const e of queues)if(Math.hypot(e.x-q.x,e.y-q.y)<3)move(e,D.was[i],r)   // 계산 줄 표시
   q.x=x;q.y=y;q.a=a
+  if(D.width42?.[i]!=null)q.w=D.width42[i] // 6층 상품도 원래 폭(w0) 대비 실제 폭에 맞춰 놓는다.
   if(w){q.o26=[q.w,q.d,q.h];q.w=w;q.d=d;q.h=h;q.shop26=g+1;const R=D.fx[g].R;if(R)q['휨']=R}
   const c=cos(a),s=sin(a),W=q.w/2,L=q.d/2
   if(q.poly)q.poly=[[-W,-L],[W,-L],[W,L],[-W,L]].map(([u,v])=>[+(x+c*u+s*v).toFixed(3),+(y+s*u-c*v).toFixed(3)])
@@ -312,6 +313,11 @@ G.Shops26={enabled40,cases40,data:DATA,eye40L,names40,apply,at,off,body,fac,twin
 if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
  const done=new WeakSet()
  const post=(f,x,y)=>{
+  // way42 23 · 2~5층 에스컬레이터 앞 세 곳과 남쪽 고리. 북쪽 두 기둥은 그대로.
+  if(f>=2&&f<=5&&(
+    abs(x-13.9)<.001&&(abs(y-28.3)<.001||abs(y-46.3)<.001)||
+    abs(x-67.9)<.001&&abs(y-46.3)<.001||
+    abs(x-40.9)<.001&&abs(y-1.3)<.001))return y
   if((f===7||f===11)&&abs(y-46.3)<.001&&(abs(x-13.9)<.001||abs(x-67.9)<.001))return 46.3
   if((f===13||f===14||f===16)&&abs(y-64.3)<.001&&(abs(x-31.9)<.001||f!==16&&abs(x-49.9)<.001))return 64.96
  }
@@ -320,17 +326,37 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
   '6F':[[206,59.993,3.161,-.4,-.25],[14,70.98,33.41,.16,0]],
   '8F':[[147,8.275,22.4,0,-.21],[148,6.75,21.3,0,-.21],[149,7.8,22.13,0,-.21],
         [150,9.45,21.3,0,-.21],[151,10.5,22.13,0,-.21]],
+  // 30. y=49.40은 전시실 안. y=49 벽 남쪽으로, 서쪽은 안내대와 의자 옆 빈 칸.
+  '11F':[[197,8.9,48.7,2.96,-.06],[198,71.1,48.7,-1.52,-.06]],
+  // 31. 아치 앞 두 벤치. 유효 북측 길 65.32−63.15=2.17 m.
+  '12F':[[194,32.77,63.35,-1.97,-.75],[195,47.23,63.35,1.97,-.75]],
   '15F':[[51,40,67.2,0,.575],[145,38.55,67.2,0,.575],[146,41.45,67.2,0,.575]]
  }
  // 북측 카드문. 행거 조각만 돌리지 않고, 한 호를 이루는 몸통과 상품을 함께 평행이동.
  const rails={'4F':[15,-.40,0,32.38,35.10],'5F':[30,0,-.22,32.92,35.75]}
- for(const [key,[id,dx,dy]] of Object.entries(rails)){
+ // way42 22 · 북쪽 카드문과 마주 보는 것은 재배치 후의 28번 평대다.
+ // 바로 뒤 행거도 함께 보내 두 줄 사이의 여유와 상품 위치를 유지한다.
+ const back42=-.225
+ for(const [key,[id,dx,dy]] of [...Object.entries(rails),['3F',[28,0,back42]],['3F',[31,0,back42]]]){
   const d=DATA[key]
   d.fx[id].x+=dx;d.fx[id].y+=dy
   for(const [i,r] of Object.entries(d.it))if(r[6]===id){
    r[0]+=dx;r[1]+=dy
    for(const a of Object.values(d.gr[i]||{})){a[0]+=dx;a[1]+=dy}
   }
+ }
+ // way42 24 · 벽선반 자동 정렬 뒤 신발벽만 같은 벽에서 46.6 cm 옮긴다.
+ // 반대편 5F-04 선반과 북쪽 벽 너머 비상문 옆의 골프 그물은 그대로 둔다.
+ const shelves42={
+  '5F':[[299,60.7535,5.0557,-.7375,.466]],
+  // 25 · 6F-01 소화전 양쪽. 원래 벽 방향으로만 이동하고 상품은 한 칸도 빼지 않는다.
+  // [번호, 벽선반 정렬 뒤 x, y, 각도, 벽을 따라 옮길 거리, 새 폭]
+  '6F':[[224,59.6687,6.1077,-.7375,-.165,.65],[44,60.3163,5.5193,-.7375,-.377,.65],
+        [45,60.964,4.931,-.7375,-.59,.65],[46,63.2026,2.8972,-.7375,.11,.68]]
+ }
+ for(const [key,rows] of Object.entries(shelves42))for(const [id,x,y,a,t,w]of rows){
+  DATA[key].it[id]=[x+t*cos(a),y+t*sin(a),a]
+  if(w)(DATA[key].width42??={})[id]=w
  }
  function plan(key,p){
   if(!p||done.has(p)||!aisle[key])return
@@ -366,7 +392,7 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
   }
  }
  function paths(key,p){
-  if(!p?.D||done.has(p)||!['2F','4F','5F','6F','7F','8F','11F','13F','14F','15F','16F'].includes(key))return
+  if(!p?.D||done.has(p)||!aisle[key]&&!['2F','3F','4F','5F','6F','7F','8F','11F','13F','14F','15F','16F'].includes(key))return
   const {D,F}=p,f=parseInt(key),rail=rails[key]
   const move=(q,k,dx,dy)=>{q[k]+=dx;q[k+1]-=dy}
   const near=(u,v,x,y)=>abs(u-x)<.0011&&abs(v-y)<.0011
@@ -379,6 +405,11 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
      a[3]=.246
      for(const s of [-1,1])D.items.push([a[0],300+s*1.11,a[2],.18,...a.slice(4)])
     }else if(abs(abs(x-40)-1.45)<.001){a[1]=300+Math.sign(x-40)*1.6;a[3]=.8}
+   }
+   if(f===3&&a[0]==='display'&&a[7]===-1&&x>35.5&&x<38.9&&
+     (abs(y-74)<.16&&abs(a[4]-1.053)<.001||abs(y-72.16)<.13&&abs(a[4]-.608)<.001))move(a,1,0,back42)
+   if(a[0]==='display')for(const [,u,v,r,t,w]of shelves42[key]||[])if(near(x,y,u,v)){
+    move(a,1,t*cos(r),t*sin(r));if(w)a[3]=w
    }
    if(rail&&a[0]==='display'&&x>=rail[3]&&x<=rail[4]&&y>74.15&&y<74.48&&abs(a[4]-.608)<.001)move(a,1,rail[1],rail[2])
    if(f===8&&((a[0]==='wall'&&x>=5.79&&x<=10.76&&abs(y-22.4)<.051)||
@@ -395,6 +426,14 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
     }
    }
   }
+  if(f===12)D.chairs.forEach((q,i)=>{
+   // 한 벤치에 두 자리. 의자 번호로 연결된 대기·휴식점도 같은 만큼 이동.
+   for(const [,x,y,dx,dy] of aisle[key]){
+    if(abs(q[0]-260-x)>.001||abs(abs(18-q[1]-y)-.275)>.001)continue
+    move(q,0,dx,dy)
+    for(const list of [F.seats,F.rests])for(const t of list||[])if(t[3]===i)move(t,0,dx,dy)
+   }
+  })
   if(f===8)D.chairs.forEach((a,i)=>{
    if(![6.75,9.45].some(x=>near(a[0]-260,18-a[1],x,20.49)))return
    move(a,0,0,-.21)
@@ -403,6 +442,11 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
   for(const a of F.look||[]){
    const x=a[0]-260,y=18-a[1]
    if(f===2&&((abs(x-38.64)<.002&&abs(y-67.47)<.002)||abs(y-66.58)<.002&&abs(abs(x-38.64)-1.14)<.002))move(a,0,-.42,0)
+   if(f===3&&a[4]===5&&y>71.3&&y<75.2&&x>34.9&&x<38.6)move(a,0,0,back42)
+   for(const [,u,v,r,t]of shelves42[key]||[]){
+    const du=(x-u)*cos(r)+(y-v)*sin(r),dv=(x-u)*sin(r)-(y-v)*cos(r)
+    if(abs(du)<.003&&dv>.5&&dv<.9)move(a,0,t*cos(r),t*sin(r))
+   }
    if(rail&&y>73.4&&y<75.3&&x>31.7&&x<36)move(a,0,rail[1],rail[2])
    if(f===15&&((abs(y-66.14)<.002&&abs(abs(x-40)-.45)<.002)||near(x,y,41.45,66.71)))move(a,0,Math.sign(x-40)*.15,.575)
    if(f===16&&near(x,y,72.95,66.76))move(a,0,1.09,-.03)
@@ -432,5 +476,85 @@ if(G.location && !/[?&]way41f=0(?:&|$)/.test(G.location.search)){
   })
  }
  G.Shops26.way41f={post,store16,grid,open(key,p,people){plan(key,p);paths(key,people)}}
+ // 위층 조정. 도면 m로 집기, 사람의 물체 경계·서기·좌석, 보행표를 같이 옮긴다.
+ const high42=G.Shops26.way41f,{open:open41,grid:grid41}=high42
+ const applied42=new WeakSet()
+ const near42=(a,b)=>abs(a-b)<.0011
+ function curtains42(plan,people){
+  const items=new Map(plan?.unit13?.items)
+  // 열린 쪽만 접고 무대 모서리 고정점은 둔다. 동쪽은 경사로 난간과 별도.
+  for(const [id,x,end] of [[10,0,30.50],[12,2,49.40]]){
+   const o=items.get(id)
+   if(o?.kind==='curtain')o.box[x]=end
+  }
+  if(!people?.D||applied42.has(people))return
+  for(const q of people.D.items){
+   if(q[0]!=='solid')continue
+   const x=q[1]-260,y=18-q[2]
+   if(near42(x,31.15)&&near42(y,74.80)){q[1]=291.72;q[3]=2.44}
+   // 동측은 경사로에 닿아 보행표에 얇은 가로띠 두 줄로 포함된다.
+   if((near42(x,48.75)&&near42(y,74.725))||(near42(x,48.775)&&near42(y,74.625))||
+      (near42(x,48.82)&&near42(y,74.66))){
+    const left=x-q[3]/2
+    q[1]=260+(left+49.40)/2;q[3]=49.40-left
+   }
+  }
+  for(const q of people.F?.look||[]){
+   const x=q[0]-260
+   if(near42(18-q[1],74.3)&&x>29.36&&x<32.94)
+    q[0]=260+30.50+(x-29.36)*2.44/3.58
+  }
+ }
+ // 마주 보는 벤치의 벽 쪽 가장자리는 고정. 등받이 없는 방석 깊이 40 cm.
+ const halls42={15:[]}
+ for(const f of [15])for(const side of [-1,1]){
+  const east=side>0,inner=east?51:29,outer=east?53.39:26.61
+  const head=(f===14?140:161)+(east?6:0),tail=(f===14?318:208)+(east?4:0)
+  for(const [j,y] of [68.20,72.60,74.50].entries()){
+   halls42[f].push([head+j,inner,y,inner-side*.05,y,1.8])
+  }
+  for(const [j,y] of [67.375,70.925].entries())
+   halls42[f].push([tail+j,outer,y,outer+side*.05,y,1.8])
+ }
+ function hallsPlan42(f,plan,people){
+  const list=halls42[f],objs=(plan?.staff14||plan?.office26)?.objs
+  for(const [id,x,y,u,v,len] of list){
+   const o=objs?.[id]
+   if(o?.kind==='bench')o.box=[u-.20,v-len/2,u+.20,v+len/2]
+  }
+  if(!people?.D||applied42.has(people))return
+  const {D,F}=people
+  D.chairs.forEach((q,i)=>{
+   const x=q[0]-260,y=18-q[1]
+   const row=list.find(([,cx,cy])=>near42(x,cx)&&abs(y-cy)<.61)
+   if(!row)return
+   const [,,,u,v,len]=row,dx=u-x,dy=v+(y-row[2])*len/1.8-y
+   q[0]+=dx;q[1]-=dy;q[5]=.40
+   for(const targets of [F.seats,F.rests])for(const t of targets||[])
+    if(t[3]===i){t[0]+=dx;t[1]-=dy}
+  })
+ }
+ high42.open=(key,p,people)=>{
+  open41(key,p,people)
+  const f=parseInt(key)
+  if(f===13)curtains42(p,people)
+  if(halls42[f])hallsPlan42(f,p,people)
+  if(people?.D&&f>=13&&f<=16)applied42.add(people)
+ }
+ high42.grid=(f,out,wide,cols,y0,cs)=>{
+  grid41(f,out,wide,cols,y0,cs)
+  if(!halls42[f])return
+  const pad=wide?.30:0
+  function fill(x,y,w,h,value,p=pad){
+   for(let j=Math.ceil((y-h/2-p-y0)/cs-1e-6);j<=(y+h/2+p-y0)/cs+1e-6;j++)
+    for(let i=Math.ceil((x-w/2-p)/cs-1e-6);i<=(x+w/2+p)/cs+1e-6;i++)out[j*cols+i]=value
+  }
+  // 각 벤치 앞 10 cm만 연다. 벽·옆 화분 쪽의 여유 폭은 그대로 남긴다.
+  for(const [,x,y,u] of halls42[f]){
+   const sign=Math.sign(x-u)
+   fill(x+sign*(.225+pad),y,.05,1.8,1,0)
+  }
+  for(const [,,,u,v,len] of halls42[f])fill(u,v,.40,len,0)
+ }
 }
 })(typeof window==='undefined'?globalThis:window)
