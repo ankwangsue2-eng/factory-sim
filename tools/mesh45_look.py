@@ -4,7 +4,7 @@ import sys,os,json,io
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageChops,ImageStat
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');res={}
-V=[('전체',1,0,None),('돌려',.8,2.2,None),('중간',.45,0,None),('카페',.12,0,[307,14,0]),('정문',.1,0,[307,2,22]),('서쪽',.2,1.2,[262,4,-10]),('가까이',.035,0,[300,2,20])]
+V=[('전체',1,0,None),('경사로',.12,0,[332,0,62]),('쇼윈도',.16,.4,[318,2,20]),('돌려',.8,2.2,None),('중간',.45,0,None),('카페',.12,0,[307,14,0]),('정문',.1,0,[307,2,22]),('서쪽',.2,1.2,[262,4,-10]),('가까이',.035,0,[300,2,20])]
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--hide-scrollbars'])
   p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=int(os.environ.get('DPR','3')));p.set_default_timeout(600000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:200]));p.on('console',lambda m:'mesh45' in m.text and er.append(m.text[:200]))

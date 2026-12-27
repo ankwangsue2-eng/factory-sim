@@ -1,4 +1,4 @@
-python3 tools/mesh45_look.py out 전체 중간 카페
-python3 tools/mesh45_look.py out 돌려 정문 서쪽 가까이
-python3 tools/tri_names.py out OUT
-BASE=3a9167c4970fdb2d01b3f754e8b9d1643dccc0bd python3 tools/same_view.py x --pre >/dev/null && DIR=a26pre python3 tools/tri_names.py out OUT
+python3 tools/mesh45_look.py out 전체 경사로
+python3 tools/mesh45_look.py out 중간 쇼윈도
+python3 tools/mesh45_look.py out 돌려 카페
+python3 tools/mesh45_look.py out 정문 서쪽

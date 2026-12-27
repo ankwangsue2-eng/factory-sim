@@ -319,7 +319,7 @@ globalThis.PACKV={
 "market.js":"bcab5e9a",
 "memory39.js":"1b1dde3a",
 "menu42.js":"9235696f",
-"mesh45-worker.js":"89085163",
+"mesh45-worker.js":"f878cf52",
 "model-0.js":"f663e129",
 "model-1.js":"c9c1c18b",
 "model-2.js":"ef42ae44",

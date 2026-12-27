@@ -4310,8 +4310,16 @@ const Mesh45=window.Mesh45=(()=>{
    const n=g.attributes.position.count,[from,len]=range(g),ix=g.index?.array,index=ix?Uint32Array.from(ix.subarray(from,from+len)):Uint32Array.from({length:len},(_,i)=>from+i),get=['getX','getY','getZ','getW'],p=g.attributes.position,pos=new Float32Array(n*3)
    for(let i=0;i<n;i++){pos[i*3]=p.getX(i);pos[i*3+1]=p.getY(i);pos[i*3+2]=p.getZ(i)}
    // 방향·빛깔·그림 자리가 많이 달라지는 합치기는 자리 오차만큼 비싸게, 그 밖의 표시(벽 낮추기 등)는 더 비싸게
-   const list=Object.keys(g.attributes).filter(k=>k!=='position'),size=list.reduce((a,k)=>a+g.attributes[k].itemSize,0),attr=new Float32Array(n*size),weights=[];let o=0
+   const list=Object.keys(g.attributes).filter(k=>k!=='position'),size=3+list.reduce((a,k)=>a+g.attributes[k].itemSize,0),attr=new Float32Array(n*size),weights=[];let o=0
    for(const k of list){const a=g.attributes[k];for(let c=0;c<a.itemSize;c++,o++){weights.push(s*(k==='normal'?1:k==='color'||k==='enamel'?4:/^uv/.test(k)?8:20));for(let i=0;i<n;i++)attr[i*size+o]=a[get[c]](i)}}
+   // 넓은 판(바닥에 얇게 얹힌 길·벽에 붙은 판)은 앞뒤로 5 mm 도 못 움직이게: 얇은 판이 납작해지면 밑의 잔디·벽에 묻혀 통째로 안 보임(12/27 경사로 구멍)
+   const wide=(3*s)**2
+   for(let j=0;j<index.length;j+=3){
+    const a=index[j]*3,b=index[j+1]*3,c=index[j+2]*3,ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2],N=[uy*vz-uz*vy,uz*vx-ux*vz,ux*vy-uy*vx],L=Math.hypot(...N)
+    if(L<wide)continue
+    for(let d=0;d<3;d++)if(Math.abs(N[d])>L*.97)for(const v of [a,b,c])attr[v/3*size+o+d]=pos[v+d]+1000
+   }
+   weights.push(s/.005,s/.005,s/.005)
    busy=q;q.id=id;q.len=len;q.at=performance.now();worker.postMessage({id,index,pos,attr,size,weights,e:s},[index.buffer,pos.buffer,attr.buffer]);return
   }
  }

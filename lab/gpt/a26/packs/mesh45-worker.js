@@ -699,11 +699,32 @@ var MeshoptSimplifier = (function () {
 
 
 
+// 앞뒤로 겹쳐 그린 얇은 판(같은 모서리를 반대로 도는 두 세모)은 가장자리가 없는 것으로 여겨져 안쪽으로 오그라들어 사라짐(12/27 경사로) → 그런 세모는 셈에 안 넣고 그대로 둠
+function sheets45(index,pos){
+ const n=index.length/3,name=new Map(),id=new Int32Array(pos.length/3).fill(-1),N=new Float32Array(n*3),keep=new Uint8Array(n),edge=new Map()
+ const key=v=>{if(id[v]>=0)return id[v];const k=pos[v*3]+','+pos[v*3+1]+','+pos[v*3+2];let i=name.get(k);if(i===undefined)name.set(k,i=name.size);return id[v]=i}
+ for(let t=0;t<n;t++){
+  const [a,b,c]=[index[t*3]*3,index[t*3+1]*3,index[t*3+2]*3],ux=pos[b]-pos[a],uy=pos[b+1]-pos[a+1],uz=pos[b+2]-pos[a+2],vx=pos[c]-pos[a],vy=pos[c+1]-pos[a+1],vz=pos[c+2]-pos[a+2],x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx,l=Math.hypot(x,y,z)||1
+  N[t*3]=x/l;N[t*3+1]=y/l;N[t*3+2]=z/l
+  for(let e=0;e<3;e++){const u=key(index[t*3+e]),v=key(index[t*3+(e+1)%3]);if(u===v)continue;const k=u*4194304+v;let q=edge.get(k);if(q===undefined)edge.set(k,t);else if(typeof q==='number')edge.set(k,[q,t]);else q.push(t)}
+ }
+ for(let t=0;t<n;t++)for(let e=0;e<3;e++){
+  const u=id[index[t*3+e]],v=id[index[t*3+(e+1)%3]],q=edge.get(v*4194304+u);if(q===undefined)continue
+  for(const o of typeof q==='number'?[q]:q)if(N[t*3]*N[o*3]+N[t*3+1]*N[o*3+1]+N[t*3+2]*N[o*3+2]<-.99)keep[t]=keep[o]=1
+ }
+ return keep
+}
 MeshoptSimplifier.ready.then(()=>{
  MeshoptSimplifier.useExperimentalFeatures=true
  onmessage=({data:{id,index,pos,attr,size,weights,e}})=>{
   let out=null
-  try{out=MeshoptSimplifier.simplifyWithAttributes(index,pos,3,attr,size,weights,null,0,e,['ErrorAbsolute','Permissive','Prune'])[0].slice()}catch(x){postMessage({id,error:String(x)});return}
+  try{
+   const keep=sheets45(index,pos);let k=0,m=0;for(const v of keep)k+=v
+   const free=new Uint32Array(index.length-k*3),flat=new Uint32Array(k*3);k=0
+   for(let t=0;t<keep.length;t++)for(let c=0;c<3;c++)if(keep[t])flat[k++]=index[t*3+c];else free[m++]=index[t*3+c]
+   const r=m?MeshoptSimplifier.simplifyWithAttributes(free,pos,3,attr,size,weights,null,0,e,['ErrorAbsolute','Permissive','Prune'])[0]:free
+   out=new Uint32Array(r.length+k);out.set(r);out.set(flat,r.length)
+  }catch(x){postMessage({id,error:String(x)});return}
   postMessage({id,out},[out.buffer])
  }
  postMessage({ready:true})
