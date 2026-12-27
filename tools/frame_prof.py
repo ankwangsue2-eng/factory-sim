@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""한 장 그리는 데 드는 계산 시간: python3 tools/frame_prof.py <나올 폴더> <층|외부…>   (PORT·Q='&a=1'·SEC=12·H=가까이 폭 m)
+"""한 장 그리는 데 드는 계산 시간: python3 tools/frame_prof.py <나올 폴더> <층|외부…>   (PORT·Q='&a=1'·SEC=12·H=가까이 폭 m·OFF=1 계산 줄이기 끔)
 그리기·지우기 명령(drawElements·clear 등)만 빈 것으로 바꿔 놓고 화면 고리를 그대로 돌림 → 그래픽카드가 아무리 빨라도 걸리는 시간. 함수별(혼자·부른 것까지), 그래픽 명령 부르는 시간과 계산 시간을 나눔, 버퍼·그림에 올린 양과 누구 것인지, 쓰레기 만든 양."""
 import sys,os,json,collections
 from playwright.sync_api import sync_playwright
@@ -40,6 +40,8 @@ with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--js-flags=--expose-gc','--disable-frame-rate-limit','--disable-gpu-vsync'])
   for f in sys.argv[2:]:
     p=b.new_page(viewport={'width':412,'height':915},device_scale_factor=3);p.set_default_timeout(600000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:200]))
+    
+    if os.environ.get('OFF'):p.add_init_script('globalThis.ANS_CALC46=false')
     p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&at=780&seed=7'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
     WGL=set(p.evaluate('Object.getOwnPropertyNames(WebGL2RenderingContext.prototype)'))
     if f!='외부':p.evaluate('async k=>!!(await enterFloor(k))',f)

@@ -47,17 +47,28 @@ function personBatch(T,W=CAP6){
 const ACTS={10:'idle',11:'sit',12:'give',13:'card',14:'tray',15:'talk',16:'drink',17:'work',18:'eat',19:'browse',20:'take',21:'carry',22:'inspect'}
 // 관절 계산 + 바닥 높이 + 옷 표. 그림 부품은 이 하나만 부르면 됨.
 let GROUND6=0,LINEAR6=false // LINEAR6: 위층은 장면을 빛 값으로 모은 뒤 한 번에 색을 바꾸므로 사람도 빛 값으로 냄
-// 아주 작게 보이는 사람(키 60픽셀 아래)은 한 틀 걸러 절반씩만 관절을 다시 풂. 나머지는 지난 틀 값 그대로.
+// 작게 보이는 사람(키 60픽셀 아래)은 관절을 매번 다시 풀지 않고 지난 관절을 그 사람이 옮겨 간 만큼만 옮겨 씀.
+//  · 한 틀 걸러 절반씩(전부터) · 손발이 화면에서 반 점 남짓도 못 움직일 짧은 동안(12/27): 걷는 사람은 1.5 m/s, 서 있는 사람은 0.5 m/s 로 봄
+//  · 자세·상대·동작이 바뀌면 바로 다시 풂
 let turn6=0
 const all6=a=>!!a.target||a.pose===14||a.state==='eat'
+const kind6=a=>a.pose+(a.target?64:0)+(a.play6?128:0)+(a.goal?256:0)+(a.sit4>.01&&a.sit4<.99?512:0)
 function reuse6(a,i,out,styles,time){
- const m=a.mat6;if(!m||a.cue29||a.screenHeight>=60||((a.id+turn6)&1)||!(time-m.t<.12&&time>=m.t))return false
- out.set(m.o,i*ROW);styles.set(m.s,i*20);return true
+ const m=a.mat6,h=a.screenHeight;if(!m||a.cue29||h>=60)return false
+ const past=time-m.t;if(!(past>=0&&past<.25))return false
+ const calm=globalThis.ANS_CALC46!==false
+ if(!(past<.12&&((a.id+turn6)&1))){
+  if(!calm||m.kind!==kind6(a)||!(past<(.75+.25*(a.id*.618%1))*1.2/((a.walk>.03||m.walk>.03?1.5:.5)*h)))return false
+ }
+ const at=i*ROW;out.set(m.o,at);styles.set(m.s,i*20)
+ if(calm){const x=a.rx-m.x,z=a.ry-m.z,y=(a.lift6||0)-m.y;if((x||y||z)&&Math.abs(x)+Math.abs(y)+Math.abs(z)<1)for(let k=at+3,e=at+ROW;k<e;k+=12){out[k]+=x;out[k+4]+=y;out[k+8]+=z}}
+ return true
 }
 function keep6(a,i,out,styles,time){
  if(a.screenHeight>=60)return
- const m=a.mat6||(a.mat6={o:new Float32Array(ROW),s:new Float32Array(20),t:0})
+ const m=a.mat6||(a.mat6={o:new Float32Array(ROW),s:new Float32Array(20),t:0,x:0,y:0,z:0,walk:0,kind:0})
  m.o.set(out.subarray(i*ROW,i*ROW+ROW));m.s.set(styles.subarray(i*20,i*20+20));m.t=time
+ m.x=a.rx;m.y=a.lift6||0;m.z=a.ry;m.walk=a.walk;m.kind=kind6(a)
 }
 function createPose(){
  const rig=createRig()
