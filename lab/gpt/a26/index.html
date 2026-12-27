@@ -4566,7 +4566,26 @@ window.ANS_CLOSE195=(()=>{
     L.grp.add(G);L.open12=G;sync();wake26()
    }).catch(e=>{console.warn('11층 속 없음',e);L.open12='none'})
   }
-  if(L.open12.isGroup)L.open12.visible=on
+  if(L.open12.isGroup){L.open12.visible=on;if(on)clear12()}
+ }
+ // 12층 장면이 스스로 그려 둔 '아래 방'(흰 바닥·벽·의자 벌)은 접음 — 11층 속(open12)과 두 벌이 겹쳐 흰 바닥이 이기고 있었음. 유리 난간은 그대로 둠
+ const cleared12=new WeakSet()
+ function clear12(){
+  const s=window.B5?.C?.scene;if(!s||cleared12.has(s)||B5.C.floor12!==12)return
+  const v=new T.Vector3(),M=new T.Matrix4(),q=new T.Matrix4(),low=levels.get('12F')?.h??JYP_DATA.levels[11],deep=()=>v.y<low-.35&&v.y>low-4.4&&OPEN26.some(([[a,b,c,d]])=>v.x>a+259.7&&v.x<c+260.3&&v.z>18-d-.3&&v.z<18-b+.3)
+  let n=0
+  s.traverse(o=>{
+   const g=o.geometry,P=g?.attributes?.position;if(!o.isMesh||!P||!/^(R11 solid|12F · (finish|cabinetry · instances|workshop))$/.test(o.name))return
+   o.updateWorldMatrix(true,false)
+   if(o.isInstancedMesh){let c=0;g.boundingBox||g.computeBoundingBox();const m=g.boundingBox.getCenter(new T.Vector3());for(let k=0;k<o.count;k++){o.getMatrixAt(k,q);v.copy(m).applyMatrix4(M.multiplyMatrices(o.matrixWorld,q));if(deep()){q.elements.fill(0,0,12);o.setMatrixAt(k,q);c++}}if(c){o.instanceMatrix.needsUpdate=true;n+=c}return}
+   const I=g.index,N=I?I.count:P.count,under=new Uint8Array(P.count),keep=new Uint8Array(P.count),at=i=>I?I.getX(i):i
+   for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld);if(deep())under[i]=1}
+   for(let i=0;i<N;i+=3){const a=at(i),b=at(i+1),c=at(i+2);if(!(under[a]&&under[b]&&under[c]))keep[a]=keep[b]=keep[c]=1}
+   let p=-1,c=0;for(let i=0;i<P.count;i++)if(under[i]&&!keep[i]){if(p<0)p=i;P.setXYZ(i,P.getX(p),P.getY(p),P.getZ(p));c++}
+   if(c){P.needsUpdate=true;n+=c}
+  })
+  if(n)cleared12.add(s)
+  ANS_CLOSE195.cleared12=n
  }
  function sync(){
   const below=below26()
