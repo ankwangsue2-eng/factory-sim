@@ -1,0 +1,66 @@
+5F a26pre {'초': 26.2, '열림': True, '세모': 11429780, '상태줄': {'tri': 10672651, 'calls': 522}, '사람': 361, '오류': []}
+    4285080 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    3873420 125 AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]
+    1295865 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · individual merchandise [5F individual garments, footwear & golf]
+    816352 3 AN’S • 손에 든 것 [ShaderMaterial]
+    569392 1 cars26.still [cars26]
+    95782 1 R11 solid [MeshStandardMaterial]
+    75408 1 5F · 남성 · 골프 · 스포츠 v2.1 > Mannequin26 / 5F > 옷장 35 · 5F [MeshBasicMaterial]
+    70446 1 AN’S · exterior > vc [MeshLambertMaterial]
+    57927 1 roof > 테라스 카페 5F [MeshStandardMaterial]
+    25088 1 roof > 5F · 책 표지 [MeshBasicMaterial ×3136]
+    21690 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · cabinetry · instances [5F · laminated finishes ×2169]
+    17070 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    16526 1 R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]
+    15718 1 roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]
+   진열 [] []
+5F a26 {'초': 13.9, '열림': True, '세모': 2907234, '상태줄': {'tri': 2150105, 'calls': 522}, '사람': 361, '오류': []}
+    1281155 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    569392 1 cars26.still [cars26]
+    279091 116 AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]
+    183850 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · individual merchandise [5F individual garments, footwear & golf]
+    95782 1 R11 solid [MeshStandardMaterial]
+    70446 1 AN’S · exterior > vc [MeshLambertMaterial]
+    60768 3 AN’S • 손에 든 것 [ShaderMaterial]
+    57927 1 roof > 테라스 카페 5F [MeshStandardMaterial]
+    29239 1 5F · 남성 · 골프 · 스포츠 v2.1 > Mannequin26 / 5F > 옷장 35 · 5F [MeshBasicMaterial]
+    25088 1 roof > 5F · 책 표지 [MeshBasicMaterial ×3136]
+    21690 1 5F · 남성 · 골프 · 스포츠 v2.1 > 5F · cabinetry · instances [5F · laminated finishes ×2169]
+    17070 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    16526 1 R20 · 실제 실내 > 실내 1F · 가까이 [MeshBasicMaterial]
+    15718 1 roof > 4F · 노을 언덕 [노을 언덕 · 석재 / 목재 / 잔디 / 청동]
+/home/runner/work/factory-sim/factory-sim/tools/lean_look.py:44: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)
+   사진 5F_전체 눈에 띄게(24/255 넘게) 다른 점 0.17 %
+   사진 5F_중간 눈에 띄게(24/255 넘게) 다른 점 0.16 %
+   사진 5F_조금가까이 눈에 띄게(24/255 넘게) 다른 점 0.01 %
+   사진 5F_든것_A01_paper_large 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 5F_든것_A07_coffee 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 5F_든것_A11_shoulder 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 5F_든것_A12_backpack 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+1F a26 사람 221 세모(상태줄) {'tri': 2235098, 'calls': 1020} 센 세모 2839255 그리기 1217
+    844451 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    656250 154 AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]
+    324924 1 cars26.still [cars26]
+    116746 1 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    66966 1 AN’S · exterior > vc [MeshLambertMaterial]
+    47049 1 1F · B13 B14 > B13 · Urus > Bodywork [opaqueBatch]
+    46668 1 AN’S 1F · v2.1 > v2.1 · fittings [ShaderMaterial]
+    46453 1 1F · B13 B14 > B13 · Aventador SVJ > Bodywork [opaqueBatch]
+    46350 1 1F · B13 B14 > B13 · Centenario > Bodywork [opaqueBatch]
+    46005 1 1F · B13 B14 > B13 · Huracán EVO > Bodywork [opaqueBatch]
+    45642 1 B13 · Ø6m rotating platform > B13 · Revuelto > Lamborghini Revuelto / 0 / b [ShaderMaterial]
+    45113 1 AN’S 1F · v2.1 > 옷장 35 · 1F [MeshBasicMaterial]
+    33880 1 AN’S 1F · v2.1 > v2.1 · merchandise [ShaderMaterial]
+    30592 3 AN’S • 손에 든 것 [ShaderMaterial]
+    21192 821 Restroom33 1F [MeshBasicMaterial]
+    18672 1 AN’S 1F · v2.1 > 1F 계단 26 [MeshBasicMaterial ×778]
+    18144 1 road/street furniture [MeshPhongMaterial]
+    17500 1 1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 14 · QUIVELL [Vitrine · baked relief]
+    17482 1 1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 2 · HALVIQUE [Vitrine · baked relief]
+    16830 1 AN’S 1F · v2.1 > 시설 장비 1F > 시설 장비 1F · 기구 [ShaderMaterial]
+    13354 1 1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 18 · ONYVÈRE [Vitrine · baked relief]
+    13286 1 1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 15 · TALVÉO [Vitrine · baked relief]
+    13200 1 dept_yard > yard.structure [MeshLambertMaterial]
+    12964 1 1F · B13 B14 > B13 · swatches and boutique > B13 · miniature merchandise [MeshStandardMaterial]
+    12794 1 1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 17 · paleyne [Vitrine · baked relief]
