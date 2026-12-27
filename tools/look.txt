@@ -1,6 +1,6 @@
-python3 tools/people_on.py out B5 B4 B3 B2
-python3 tools/people_on.py out B1 1F 2F
-python3 tools/people_on.py out 3F 4F 5F
-python3 tools/people_on.py out 6F 7F 8F
-python3 tools/people_on.py out 9F 10F 11F 12F
-python3 tools/people_on.py out 13F 14F 15F 16F
+sh tools/regen_ci.sh B1 B2 B3
+sh tools/regen_ci.sh 1F 2F 3F
+sh tools/regen_ci.sh 4F 5F 6F
+sh tools/regen_ci.sh 7F 8F 9F
+sh tools/regen_ci.sh 10F 11F 12F 13F
+sh tools/regen_ci.sh 14F 15F 16F 17F
