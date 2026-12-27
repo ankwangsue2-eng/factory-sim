@@ -1,0 +1,20 @@
+== 17F
+C LINK Vertex shader is not compiled.
+ || ERROR: 0:78: 'tone' : undeclared identifier
+ERROR: 0:78: 'rgb' :  field selection requires structure, vector, or interface block on left hand side
+ERROR: 0:78: '=' : dimension mismatch
+ERROR: 0:78: '=' : cannot convert from 'const highp float' to 'highp 3-component vector of float'
+ ||   at=vec3(p.x,-p.z,p.y-72.5);
+  gl_Position=projectionMatrix*modelViewMatrix*p;
+ {vec3 c26=tone.rgb;float back26=0.000200*(1.-sqrt(clamp(dot(c26,vec3(.3,.59,.11)),0.,1.)))+0.000700*fract(dot(floor(c26*255.+.5),vec3(0.051,0.635,0.300))+max(0.,0.)*0.553); gl_Position.z-=projectionMatrix[2][2]*back26;}
+} || 이름 ShaderMaterial || 이름 ShaderMaterial
+C program not valid
+C LINK Vertex shader is not compiled.
+ || ERROR: 0:77: 'tone' : undeclared identifier
+ERROR: 0:77: 'rgb' :  field selection requires structure, vector, or interface block on left hand side
+ERROR: 0:77: '=' : dimension mismatch
+ERROR: 0:77: '=' : cannot convert from 'const highp float' to 'highp 3-component vector of float'
+ ||   at=vec3(p.x,-p.z,p.y-72.5);
+  gl_Position=projectionMatrix*modelViewMatrix*p;
+ {vec3 c26=tone.rgb;float back26=0.000200*(1.-sqrt(clamp(dot(c26,vec3(.3,.59,.11)),0.,1.)))+0.000700*fract(dot(floor(c26*255.+.5),vec3(0.051,0.635,0.300))+max(0.,0.)*0.553); gl_Position.z-=projectionMatrix[2][2]*back26;}
+} || 이름 ShaderMaterial || 이름 ShaderMaterial

@@ -1,0 +1,11 @@
+== OUT
+== 14F
+C [사람] 껐습니다: TypeError: Cannot read properties of undefined (reading 'only')
+    at packs/people6.js:7920:88
+    at Array.filter (<anonymous>)
+    at eventStart (packs/people6.js:7920:63)
+    at init (packs/people6.js:8469:43)
+    at simulation (packs/people6.js:8764:13)
+    at packs/people6.js:8851:21
+    at async Promise.all (index 0)
+== 16F
