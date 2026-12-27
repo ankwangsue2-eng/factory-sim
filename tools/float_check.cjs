@@ -64,6 +64,9 @@ function run(F){
    for(const t of of[c]){const p=t*9;if(min(P[p],P[p+3],P[p+6])>b[3]||max(P[p],P[p+3],P[p+6])<b[0]||min(P[p+1],P[p+4],P[p+7])>b[4]||max(P[p+1],P[p+4],P[p+7])<b[1]||min(P[p+2],P[p+5],P[p+8])>b[5]||max(P[p+2],P[p+5],P[p+8])<b[2])continue;T.push(p)}}
   if(!T.length)return R;const Q=[],see=new Set();for(const c of l)for(const t of of[c]){const p=t*9,m=min(60,ceil(max(hypot(P[p]-P[p+3],P[p+1]-P[p+4],P[p+2]-P[p+5]),hypot(P[p]-P[p+6],P[p+1]-P[p+7],P[p+2]-P[p+8]),hypot(P[p+6]-P[p+3],P[p+7]-P[p+4],P[p+8]-P[p+5]))/.015)||1);for(let i=0;i<=m;i++)for(let j=0;i+j<=m;j++){const u=i/m,v=j/m,q=[0,1,2].map(d=>P[p+d]+u*(P[p+3+d]-P[p+d])+v*(P[p+6+d]-P[p+d])),k=q.map(x=>round(x*80)).join();if(!see.has(k)){see.add(k);Q.push(q)}}}
   let best=R;for(const q of Q){for(const p of T){const e=ptri(q,p);if(e<best)best=e}if(best<.003)return best}return best}
+ // 속이 빈 상판·뚜껑(밑면 없음)은 다리가 안에 들어가 있어도 면끼리는 떨어져 보임 → 다른 덩어리가 무리의 네모 안으로 들어와 있으면 붙은 것으로 봄
+ const into=l=>{const set=new Set(l),b=[1e9,1e9,1e9,-1e9,-1e9,-1e9];for(const c of l)for(let d=0;d<3;d++){b[d]=min(b[d],lo[c*3+d]-.003);b[d+3]=max(b[d+3],hi[c*3+d]+.003)}
+  for(let c=0;c<N;c++)if(!set.has(c)&&!big[c]&&lo[c*3]<b[3]&&hi[c*3]>b[0]&&lo[c*3+1]<b[4]&&hi[c*3+1]>b[1]&&lo[c*3+2]<b[5]&&hi[c*3+2]>b[2]&&root[find(g,c)])return true;return false}
  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2]
  function ptri(q,p){const A=[P[p],P[p+1],P[p+2]],ab=[P[p+3]-A[0],P[p+4]-A[1],P[p+5]-A[2]],ac=[P[p+6]-A[0],P[p+7]-A[1],P[p+8]-A[2]],ap=[q[0]-A[0],q[1]-A[1],q[2]-A[2]],d1=dot(ab,ap),d2=dot(ac,ap),at=(u,v)=>hypot(ap[0]-u*ab[0]-v*ac[0],ap[1]-u*ab[1]-v*ac[1],ap[2]-u*ab[2]-v*ac[2])
   if(d1<=0&&d2<=0)return at(0,0);const x=dot(ab,ab),y=dot(ab,ac),z=dot(ac,ac),d3=d1-x,d4=d2-y;if(d3>=0&&d4<=d3)return at(1,0);const vc=d1*d4-d3*d2;if(vc<=0&&d1>=0&&d3<=0)return at(d1/(d1-d3)||0,0)
@@ -74,7 +77,7 @@ function run(F){
  const add=(k,l,r,g=0)=>{const a=[0,1,2].map(d=>min(...l.map(c=>lo[c*3+d]))),b=[0,1,2].map(d=>max(...l.map(c=>hi[c*3+d])));if(max(...b.map((v,i)=>v-a[i]))<.012)return
   const x=(a[0]+b[0])/2-260,y=18-(a[2]+b[2])/2,f=v=>+v.toFixed(3);let w='',e=1e9;for(const q of ITEMS[F]||[]){const m=max(q[2]-x,x-q[4],0)+max(q[3]-y,y-q[5],0)+1e-4*(q[4]-q[2]);if(m<e){e=m;w=q[0]+' '+q[1]}}
   L.push({층:F,판정:k,x:f(x),y:f(y),높이:f(a[1]-lv),크기:b.map((v,i)=>f(v-a[i])),그린것:[...new Set(l.map(nm))].slice(0,4),조각:l.length,나감:f(r),틈:+g.toFixed(3),자리:w})}
- for(const l of grp.values()){const own=l.some(c=>GOODS.test(nm(c))),e=gap(l);if(own?1:e>=.03)add('뜸',l,1,e)}
+ for(const l of grp.values()){const own=l.some(c=>GOODS.test(nm(c)));if(!own&&into(l))continue;const e=gap(l);if(own||e>=.03)add('뜸',l,1,e)}
  for(let c=0;c<N;c++)if(!big[c]&&GOODS.test(nm(c))&&root[find(g,c)]&&tot[c]>=20&&sup[c]<tot[c]*.7&&sbig[c]>tot[c]*.05&&lo[c*3+1]>lv+.12&&ex(c,1)>.02)add('걸침',[c],1-sup[c]/tot[c])
  return L.filter(q=>!OK.some(o=>(o.층==='*'||o.층.split(' ').includes(F))&&(!o.판정||o.판정===q.판정)&&(!o.그린것||RegExp(o.그린것).test(q.그린것.join('|')))&&(!o.높이||o.높이[0]<=q.높이&&q.높이<=o.높이[1])&&(!o.자리||RegExp(o.자리).test(q.자리))&&(!o.칸||o.칸[0]<=q.x&&q.x<=o.칸[2]&&o.칸[1]<=q.y&&q.y<=o.칸[3])))
 }
