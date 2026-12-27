@@ -191,9 +191,13 @@ function buildNav(d,key){
    }
    return out
  }
+ // 사람이 아닌 '비켜 갈 것'(짐수레·손수레)을 만들고 옮기는 곳은 여기 하나. 필요한 칸을 모두 채우고, 길 칸 밖(하역장 등)이면 빼 둠(전에는 칸이 없어 그 층 사람이 모두 꺼졌음: 지하 1층)
+ function thing7(g,id,x,y,yaw,master){g=g||{id,ghost:1,thing7:true,role:'ghost',state:'thing',tray:false,chair:-1,sit4:0,goal:null,bin:-1,park:null,born:-1,stamp:0,master:master||{stamp:0}}
+  if(g.home7&&g.home7!==api7)g.home7.remove(g);g.home7=api7;g.px=g.x??x;g.py=g.y??y;g.x=g.rx=x;g.y=g.ry=y;g.a=yaw;if(Number.isFinite(x+y)&&bins[bin(x,y)]&&x>x0&&x<x1&&y>y0&&y<y1)insert(g);else remove(g);return g}
  // 자기 의자 바로 곁(0.6 m)에서만 몸을 옆으로 틀어 .178 m 로 지나감. 그 밖의 의자 사이는 .212 m
  const tight=(x,y,c,r=.6)=>{const q=d.chairs[c];return !!q&&dsq(x-q[0],y-q[1])<r*r}
- return {key,N,part,same,privy,privyAt,tight,regions,objects,boxes,bins,busy31,offs31,bin,insert,remove,near,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost,cap39,remember39}
+ const api7={key,N,part,same,privy,privyAt,tight,regions,objects,boxes,bins,busy31,offs31,bin,insert,remove,near,thing7,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost,cap39,remember39}
+ return api7
 }
 
 // privy: 화장실·탈의실을 지름길로 쓰지 않음. 그 안에서 나오는 길과 그 안이 갈 곳인 길만 이어 줌
