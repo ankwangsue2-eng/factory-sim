@@ -28,6 +28,18 @@ function createParty29(f,count,make,seed,kids=false){
  // 화장실 안과 문턱 0.3 m: 일행이 서성이지 않음
  const lobby6=new Uint8Array(N);for(let i=0;i<N;i++)if(n.sealed?.[i]||n.privy[i]||[[.3,0],[-.3,0],[0,.3],[0,-.3]].some(q=>n.privyAt(X[i]+q[0],Y[i]+q[1])))lobby6[i]=1
  const quiet=f.p.quiet6,hush=(x,y)=>dead[n.ids[n.grid(x,y)]]===1||lobby6[n.ids[n.grid(x,y)]]===1||!!quiet&&quiet.some(q=>x>q[0]&&x<q[2]&&y>q[1]&&y<q[3])
+ // 일반 걸음과 우회 걸음 모두 공개 통로 위에 둔다. 벽과 의자 사이의
+ // 격자 밖 홈으로는 들어가지 않고, 이미 홈에 있는 사람은 나올 수 있다.
+ const aisle43=f.key==='7F'&&!/(?:^|[?&])people43=0(?:&|$)/.test(globalThis.location?.search||'')
+ function passage43(a,x,y){
+   // 화장실 방문 등 별도 동선은 그 담당이 검사한다.
+   if(a.wc33||a.v36||a.o35)return true
+   const k=n.ids[n.grid(x,y)]
+   if(!(k>=0))return !(n.ids[n.grid(a.x,a.y)]>=0)&&free(x,y,.265)
+   if((n.shut?.[k]||n.sealed?.[k])&&k!==n.ids[n.grid(a.x,a.y)])return false
+   if(lobby6[k]&&!lobby6[n.ids[n.grid(a.x,a.y)]])return false
+   return !hush(x,y)||hush(a.x,a.y)&&(!n.privy[k]||n.privyAt(a.x,a.y))
+ }
  // 전원이 한쪽 벽에 몰리지 않게 최대 4자리의 가로와 세로를 모두 시도한다.
  function spawn(size,kind){
    const id=groups.length+1
@@ -46,6 +58,7 @@ function createParty29(f,count,make,seed,kids=false){
      const g={id,kind,list:[],heading:yaw,across:false,spread:file?0:1,wayX:x,wayY:y,aim:null,
        speed:(kind==='couple'?.908:kind==='family'?.943:.985)+random()*.134,child:null,childSlot:kind==='family'?1:-1,
        tail:0,length:1,hx:new Float64Array(64),hy:new Float64Array(64),next:0,waiting:0,rest:0,seen:-50,side:1}
+     if(aisle43)g.passage43=passage43
      g.hx[0]=x;g.hy[0]=y
      for(let i=0;i<points.length;i++){
        const a=make(f,'guest',points[i])
@@ -76,6 +89,10 @@ function createParty29(f,count,make,seed,kids=false){
  function safe(a,x,y,dx,dy){
    // 이미 좁은 틈·문턱에 들어선 사람은 거기서 걸어 나올 수 있음
    if(!surface(x,y,.264)&&!(hush(a.x,a.y)&&n.ids[n.grid(x,y)]>=0&&free(x,y,.264)&&(!n.privy[n.ids[n.grid(x,y)]]&&!n.privyAt(x,y)||n.privyAt(a.x,a.y)))||!free(x-.5*dx,y-.5*dy,.259))return false
+   if(aisle43){
+     const k=n.ids[n.grid(x,y)]
+     if((n.shut?.[k]||lobby6[k])&&!passage43(a,x,y))return false
+   }
    const h=bin(x,y)
    for(let bits=n.busy31[h];bits;bits&=bits-1){
      const row=bins[h+n.offs31[31-Math.clz32(bits&-bits)]]
@@ -120,7 +137,8 @@ function createParty29(f,count,make,seed,kids=false){
    let w=a.way29
    if(!w.long&&sq(x-w.x,y-w.y)>2.2&&!(w=begin(a,x,y)))return false
    const d=sq(a.x-w.q[0],a.y-w.q[1])
-   if(frame>w.until||a.blocked>5||d<.09||!w.long&&d<1.7&&line(a.x,a.y,x,y,.29)&&!near((a.x+x)/2,(a.y+y)/2,a,.5)){a.way29=null;return false}
+   const joined=!aisle43||n.ids[n.grid(a.x,a.y)]>=0
+   if(frame>w.until||a.blocked>5||joined&&(d<.09||!w.long&&d<1.7&&line(a.x,a.y,x,y,.29)&&!near((a.x+x)/2,(a.y+y)/2,a,.5))){a.way29=null;return false}
    a.goal=w.q;a.speed=v
    // 길찾기 걸음은 좁은 데 서 있으면 몸을 틀어 더 좁은 데도 디딤 → 비스듬한 두 벽 사이 25 cm 틈으로 한 걸음씩 파고들어 굳었음(7층 북쪽 79초). 일행은 온몸이 서는 데서 못 서는 데로는 안 디딤
    const ox=a.x,oy=a.y,room=free(ox,oy,.255)
@@ -251,7 +269,9 @@ function createParty29(f,count,make,seed,kids=false){
      }
    }
    if(b.bend29!=null){gx=g.hx[b.bend29];gy=g.hy[b.bend29]}
-   if(gap<.54&&gx===a.x&&gy===a.y&&b.evade29<=frame){watch(b,a,'follow');return}
+   // 얇은 유리나 매대를 사이에 두고 가까운 경우도 통로로 돌아와야 한다.
+   if(gap<.54&&gx===a.x&&gy===a.y&&b.evade29<=frame&&
+      (!aisle43||n.ids[n.grid(b.x,b.y)]>=0&&line(b.x,b.y,a.x,a.y,.261))){watch(b,a,'follow');return}
    const speed=b===g.child?1.05:min(1.297,g.speed+.11+.20*sqrt(sq(gx-b.x,gy-b.y)))
    if(!drift(b,gx,gy,speed,.085))watch(b,g.rest>frame?g.aim:a,'follow')
  }

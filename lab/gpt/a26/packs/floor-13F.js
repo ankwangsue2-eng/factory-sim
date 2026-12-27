@@ -181,6 +181,28 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
  let group='joinery',index=-1,hidden=false,detail=0;
  const rgb26=new Map(),rgb=c=>{let v=rgb26.get(c);if(!v){const n=parseInt(c.slice(1),16);rgb26.set(c,v=[(n>>16)/255,((n>>8)&255)/255,(n&255)/255])}return v},face1=new T.Vector3(),face2=new T.Vector3();
  const solid=[],sets={};for(const k of ['finish','glass','fire'])sets[k]={pos:[],nor:[],col:[],map:[],idx:[],parts:[]};
+ // Stage append-only finish streams in their final element type, as on 7F.
+ // Leave positions as doubles until every fitted-object bound has been read.
+ const mem44=win.ANS_MEMORY39===true&&win.ANS_MEM44!==false;
+ function stream44(Type){
+  const pages=[],size=16384;
+  let tail,at=size;
+  return {length:0,
+   push(...values){
+    for(let j=0;j<values.length;j++){
+     if(at===size){tail=new Type(size);pages.push(tail);at=0}
+     tail[at++]=values[j]
+    }
+    return this.length+=values.length
+   },
+   take(){
+    const data=new Type(this.length);
+    for(let i=0;i<pages.length;i++)data.set(pages[i]===tail?tail.subarray(0,at):pages[i],i*size);
+    pages.length=0;tail=null;
+    return data
+   }}
+ }
+ if(mem44)Object.assign(sets.finish,{nor:stream44(Float32Array),col:stream44(Float32Array),map:stream44(Float32Array),idx:stream44(Uint32Array)});
  const V=(x,y,z)=>new T.Vector3(x,z,-y);
  let x,y,w,d,H,angle,ux,uy;
  function place(X,Y,A=0){x=X;y=Y;angle=A;ux=cos(A);uy=sin(A)}
@@ -264,6 +286,7 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
  }
  let oblique=false;
  function batchBoxes(){
+  globalThis.FLUSH26?.(solid,C,root); // 맞닿은 면 떼기(index.html)
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('13F · laminated finishes'),solid.length);
   const ix=g.index.array,base=ix.slice()
   ix.set(base.subarray(24,30),6);ix.set(base.subarray(6,12),24);
@@ -285,8 +308,8 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
   const old=[];return solid.length*12
  }
  function batchParts(key,g){
-  const geo=new T.BufferGeometry(),idx=new Uint32Array(g.idx);
-  for(let [name,v,n] of [['position',g.pos,3],['normal',g.nor,3],['tone10',g.col,4],['uv',g.map,2]])geo.setAttribute(name,new T.Float32BufferAttribute(v,n))
+  const geo=new T.BufferGeometry(),idx=g.idx.take?g.idx.take():new Uint32Array(g.idx);
+  for(let [name,v,n] of [['position',g.pos,3],['normal',g.nor,3],['tone10',g.col,4],['uv',g.map,2]])geo.setAttribute(name,v.take?new T.BufferAttribute(v.take(),n):new T.Float32BufferAttribute(v,n))
   geo.setIndex(new T.BufferAttribute(idx.slice(),1));
   // Draw callbacks still need the ranges and the immutable index, not the five build arrays.
   g.pos=g.nor=g.map=g.col=g.idx=null;
@@ -445,7 +468,8 @@ window.sectionFloors12[12]={"h":55.7,"rise":4.2,"name":"문화층 · 문화홀 �
    for(const k of ['pos','nor','col','map'])for(const t of src[k])dest[k].push(t);
    for(const t of src.idx)dest.idx.push(base+t);
    for(const f of src.parts){f.start+=offset;dest.parts.push(f)}
-   src.parts.length=0
+   src.parts.length=0;
+   if(mem44)src.pos=src.nor=src.col=src.map=src.idx=null;
   }
   const note=(r,n)=>{bill[r.kind]=(bill[r.kind]||0)+n};
   solid.forEach(v=>note(v,12));for(const s of Object.values(sets))s.parts.forEach(v=>note(v,v.len/3));

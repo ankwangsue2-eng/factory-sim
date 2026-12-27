@@ -213,6 +213,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
  function relief(){for(const a of solid)if(a.limit===0&&a.r<.11)a.limit=49}
  let oblique=false;
  function batchBoxes(){
+  globalThis.FLUSH26?.(solid,C,root); // 맞닿은 면 떼기(index.html)
   const g=new T.BoxGeometry(1,1,1),m=new T.InstancedMesh(g,material('12F · laminated finishes'),solid.length);
   const ix=g.index.array,base=ix.slice()
   ix.set(base.subarray(24,30),6);ix.set(base.subarray(6,12),24);

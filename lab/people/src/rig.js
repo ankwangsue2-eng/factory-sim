@@ -45,6 +45,24 @@ function createRig(){
    if(dot(e,e)<1e-7)e=add([0,-1,0],axis,axis[1])
    return add(add(a,axis,mid),unit(e),sqrt(max(0,l*l-mid*mid)))
  }
+ // 14F dining chairs only. Match the chair to its real slab once per floor.
+ const tables43=/[?&]people43=0(?:&|$)/.test(globalThis.location?.search||'')?null:new WeakMap()
+ function chair43(f,j){
+   let seats=tables43.get(f)
+   if(!seats){
+     seats=[];tables43.set(f,seats)
+     const slabs=f.src.items.filter(b=>b[0]==='solid'&&b[3]===2.4&&b[4]===.8&&!b[5])
+     for(const q of f.p.seats){
+       const c=f.src.chairs[q[3]]
+       if(!c)continue
+       const dir=cos(c[2])<0?-1:1
+       const t=slabs.find(b=>abs(b[1]-q[0])<b[3]/2&&(b[2]-q[1])*dir>b[4]/2&&(b[2]-q[1])*dir<1)
+       // floor-14F: cushion centre +.009, depth d-.029. Measure from seated hips.
+       if(t)seats[q[3]]={x:t[1],z:t[2],dir,lip:(c[1]-q[1])*dir+c[5]*.5-.0055}
+     }
+   }
+   return seats[j]
+ }
  const temps=[{},{}]
  const XX=[1,0,0],YY=[0,1,0],ZZ=[0,0,1]
  function solve(a,time,out,i){
@@ -172,6 +190,8 @@ function createRig(){
       const start=.8438,tail=LEGMAX-start
       return d<=start?d:start+tail*(1-Math.exp((start-d)/tail))
    }
+   const table43=sit>0&&tables43&&a.chair>=0&&!a.wheel36&&a.f?.key==='14F'&&chair43(a.f,a.chair)
+   const tuck43=table43?smooth(.06,.78,sit):0
    for(let m=0;m<2;m++){
      const s=m?1:-1,ph=q+(m?0:.5),f=a.foot?.[m],foot=feet[m]
      foot.base=rot(v(.086*s*W,bank*s,0),0,pelvis)
@@ -184,7 +204,19 @@ function createRig(){
      }
      const ease6=smooth(.35,.95,-s*step6) // 쉬는 발
      foot.tw+=s*.20*ease6;foot.z+=.045*ease6;foot.h+=.08*ease6*(1-ease6)
-     ankleAt(foot,f?f.roll:gait(ph,0,2)*walk)
+     let roll=f?f.roll:gait(ph,0,2)*walk
+     if(tuck43){
+       // Place the shin ahead of the cushion. Keep the shoe clear of the .079 post
+       // and support it on the .038-high base only where the sole overlaps it.
+       const b=table43,depth=(b.z-a.ry)*b.dir,x=.089*s*W
+       const z=min(b.lip+.078*H*W,depth-.050-.176*H)*sit
+       const post=abs(abs(a.rx+x*H*b.dir-b.x)-.25)
+       const stand=(1-smooth(.1525+.067*H,.159+.067*H,post))*smooth(-.03,0,z+.175*H-(depth-.274))
+       foot.x=lerp(foot.x,x,tuck43);foot.z=lerp(foot.z,z/H,tuck43)
+       foot.h=lerp(foot.h,.038*stand/H,tuck43)
+       foot.tw*=1-tuck43;roll*=1-tuck43
+     }
+     ankleAt(foot,roll)
    }
    const loaded=seq?.leader||0
    const stanceLeg=feet[loaded],personal=.72*cos(3*a.seed+.8)

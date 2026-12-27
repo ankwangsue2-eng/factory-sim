@@ -1,2 +1,2 @@
-s(){ node tools/people_floor.cjs $1 --minutes 3 --seeds 3 --make; cp lab/people/floors/$1.json lab/gpt/a26/packs/people-$1.js out/; }; for f in B1 1F 2F 3F 4F; do s $f; done
-s(){ node tools/people_floor.cjs $1 --minutes 3 --seeds 3 --make; cp lab/people/floors/$1.json lab/gpt/a26/packs/people-$1.js out/; }; for f in 5F 9F 10F 11F B2; do s $f; done
+s(){ node tools/people_floor.cjs $1 --minutes 3 --seeds 3 --make; cp lab/people/floors/$1.json lab/gpt/a26/packs/people-$1.js out/; }; for f in 7F 2F B1 5F 16F 14F 13F 17F 9F; do s $f; done
+s(){ node tools/people_floor.cjs $1 --minutes 3 --seeds 3 --make; cp lab/people/floors/$1.json lab/gpt/a26/packs/people-$1.js out/; }; for f in 3F 4F 6F 8F 1F 10F 11F 12F 15F B2; do s $f; done

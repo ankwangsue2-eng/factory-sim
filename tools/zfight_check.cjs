@@ -79,15 +79,15 @@ function scan(file){
     const c=[0,0,0];c[p]=cx;c[q]=cy;c[a]=max(h1*sign(na),h2*sign(na))*sign(na)
     const col=e=>'#'+F[e*16+9].toString(16).padStart(6,'0')+'/'+F[e*16+10].toFixed(2)
     const id=[A1.name+' '+col(i),A2.name+' '+col(j)].sort().join(' ⇄ ')+'|'+a+(na>0?'+':'-')+'|'+round(c[a]*20)+'|'+floor(cx/1.5)+'|'+floor(cy/1.5)
-    let r=pairs.get(id);if(!r)pairs.set(id,r={a:A1.name,b:A2.name,ma:A1.mname,mb:A2.mname,ca:col(i),cb:col(j),area:0,gap:0,gmin:9,pts:[],n:[nx[i],ny[i],nz[i]].map(v=>+v.toFixed(2)),up:abs(ny[i])>.9,two:dot<0})
+    let r=pairs.get(id);if(!r)pairs.set(id,r={a:A1.name,b:A2.name,ma:A1.mname,mb:A2.mname,ca:col(i),cb:col(j),area:0,gap:0,gmin:9,pts:[],n:[nx[i],ny[i],nz[i]].map(v=>+v.toFixed(2)),up:abs(ny[i])>.9,two:dot<0,one:dot<0&&A1.side!==2?[nx[i],ny[i],nz[i]]:dot<0&&A2.side!==2?[nx[j],ny[j],nz[j]]:0})
     {const f1=push(A1,F[k+9],F[k+10],F[k+15]),f2=push(A2,F[m+9],F[m+10],F[m+15]),lift=(h1-h2)*sign(na)*(dot<0?1:1)*.64*abs(na),sep=lift+f1-f2 // 40도 눈에서 깊이 차
      if(ar>(r.big||0)){r.big=ar;r.a=A1.name;r.b=A2.name;r.ma=A1.mname;r.mb=A2.mname;r.ca=col(i);r.cb=col(j);r.lift=+(lift*1000).toFixed(3);r.sep=+(sep*1000).toFixed(3);r.cls=[A1,A2].map(d=>[d.tie?d.inst?'낱개':'칠':d.tex?'그림':'한색',rankOf(d.leaf??d.name.split(' › ').pop()),d.mname]);r.cc=[F[k+9],F[m+9]];r.fx=[F[k+10],F[m+10]];r.each=[+F[k+15].toFixed(3),+F[m+15].toFixed(3)]}
      if(abs(sep)<NOISE)r.fight=(r.fight||0)+ar;else if(abs(h1-h2)*abs(na)>.0004&&sep*lift<0)r.flip=(r.flip||0)+ar}
     r.area+=ar;r.gap=max(r.gap,gap);r.gmin=min(r.gmin,gap);r.pts.push([ar,...c]);
    }}}
  const res=[];for(const r of pairs.values()){if(r.area<AREA)continue
-  r.pts.sort((x,y)=>y[0]-x[0]);let see=0,tot=0;for(const [ar,x,y,z] of r.pts.slice(0,12)){tot+=ar;let n=r.n,ok=0;for(const e of eyes){let d=n[0]*e[0]+n[1]*e[1]+n[2]*e[2];if(abs(d)<.12)continue;if(d<0&&!r.two&&!/2/.test(''))continue;if(!blocked(x+e[0]*1e-3,y+e[1]*1e-3,z+e[2]*1e-3,...e)){ok=1;break}}if(ok)see+=ar}
-  r.seen=+(see/tot).toFixed(2);r.fight=+(r.fight||0).toFixed(4);r.flip=+(r.flip||0).toFixed(4);r.area=+r.area.toFixed(4);r.gap=+(r.gap*1000).toFixed(2);r.gmin=+(r.gmin*1000).toFixed(2);const c=r.pts[0];r.at=[c[1]+h.org[0],c[2]+h.org[1],c[3]+h.org[2]].map(v=>+v.toFixed(3));r.people=PEOPLE.test(r.a)||PEOPLE.test(r.b);delete r.pts;if(all||r.seen>.05)res.push(r)}
+  r.pts.sort((x,y)=>y[0]-x[0]);let see=0,tot=0;for(const [ar,x,y,z] of r.pts.slice(0,12)){tot+=ar;let n=r.n,ok=0;for(const e of eyes){let d=n[0]*e[0]+n[1]*e[1]+n[2]*e[2];if(abs(d)<.12)continue;if(r.one&&r.one[0]*e[0]+r.one[1]*e[1]+r.one[2]*e[2]<=0)continue;if(d<0&&!r.two&&!/2/.test(''))continue;if(!blocked(x+e[0]*1e-3,y+e[1]*1e-3,z+e[2]*1e-3,...e)){ok=1;break}}if(ok)see+=ar}
+  r.seen=+(see/tot).toFixed(2);r.fight=+(r.fight||0).toFixed(4);r.flip=+(r.flip||0).toFixed(4);r.area=+r.area.toFixed(4);r.gap=+(r.gap*1000).toFixed(2);r.gmin=+(r.gmin*1000).toFixed(2);const c=r.pts[0];r.at=[c[1]+h.org[0],c[2]+h.org[1],c[3]+h.org[2]].map(v=>+v.toFixed(3));r.people=PEOPLE.test(r.a)||PEOPLE.test(r.b);delete r.pts;delete r.one;if(all||r.seen>.05)res.push(r)}
  return res}
 const sign=v=>v<0?-1:1
 const byFloor={};for(const f of A){const m=path.basename(f).match(/_([^_]+)_\d+\.bin$/),k=m?m[1]:f,t=Date.now(),r=scan(f);const L=byFloor[k]??=[];for(const x of r){const e=L.find(y=>y.ca===x.ca&&y.cb===x.cb&&y.a===x.a&&hypot(y.at[0]-x.at[0],y.at[1]-x.at[1],y.at[2]-x.at[2])<.8);if(!e)L.push(x);else if(e.area<x.area)Object.assign(e,x)}console.error(path.basename(f),r.length,(Date.now()-t)/1000+'초')}

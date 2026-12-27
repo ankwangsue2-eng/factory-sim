@@ -15,9 +15,11 @@ window.Street26=(()=>{
   sim=ANSStreet.create({seed:1286,hour:18,rate:1.2,maxCars:MAX})
   // Start with an occupied road. Give the loader time between small fixed-tick batches.
   while(sim.frame<79*30){
-   const stop=performance.now()+1.8
+   const fast=window.Open45?.active,stop=performance.now()+(fast?6:1.8)
    do{sim.step(1/3)}while(sim.frame<79*30&&performance.now()<stop)
-   stats.batches++;await timer()
+   stats.batches++
+   if(fast&&globalThis.scheduler?.yield)await globalThis.scheduler.yield()
+   else await timer()
   }
  }
  async function init(D){
