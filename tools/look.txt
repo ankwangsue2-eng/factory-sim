@@ -1,6 +1,2 @@
-python3 tools/load_prof.py out/p5.json 5F
-python3 tools/load_prof.py out/p7.json 7F
-python3 tools/load_prof.py out/p6.json 6F
-python3 tools/load_prof.py out/p9.json 9F && python3 tools/load_prof.py out/p4.json 4F
-python3 tools/load_prof.py out/p2.json 2F && python3 tools/load_prof.py out/p1.json 1F
-python3 tools/load_prof.py out/p8.json 8F && python3 tools/load_prof.py out/p3.json 3F
+SHOT=1 python3 tools/load_deep.py out 2F 5F 3F 9F && python3 tools/load_prof.py out/p2.json 2F
+SHOT=1 python3 tools/load_deep.py out 1F 4F 6F 8F && python3 tools/load_prof.py out/p5.json 5F

@@ -3972,8 +3972,9 @@ vec3 wall24(float room,vec2 uv){
   const tall26=low26.flatMap(r=>r[1]===13?[[20,13,60,58.2],[22.3,58.2,57.7,61.8,1],[22.3,61.8,57.7,62,1],[20,59,22.3,62,1],[57.7,59,60,62,1]]:[[...r,r[1]<13]])
   const trim=p=>{
    if(!p)return p
-   const V=[],I=[],map=new Map(),row=k=>{   // 남겨 둔 1관 높은 벽과 딱 겹쳐 줄로 깨지던 면(안쪽·바깥쪽 모두)은 6 mm 앞으로
-    const v=Array.from(p.V.subarray(k*9,k*9+9));for(const [i,at,d]of SKIN)if(Math.abs(v[i]-at)<.002)v[i]+=d;return v
+   const V=[],I=[],map=new Map(),rows26=[],row=k=>{   // 남겨 둔 1관 높은 벽과 딱 겹쳐 줄로 깨지던 면(안쪽·바깥쪽 모두)은 6 mm 앞으로
+    let v=rows26[k];if(v)return v   // 같은 꼭짓점은 한 번만 계산(값은 같음, 아래에서 고쳐 쓰지 않음)
+    v=new Array(9);for(let n=0,o=k*9;n<9;n++)v[n]=p.V[o+n];for(const [i,at,d]of SKIN)if(Math.abs(v[i]-at)<.002)v[i]+=d;return rows26[k]=v
    }
    const put=v=>{V.push(...v);return V.length/9-1},keep=k=>{if(!map.has(k))map.set(k,put(row(k)));return map.get(k)}
    for(let k=0;k<p.I.length;k+=3){
