@@ -1,0 +1,877 @@
+{
+ "1F": {
+  "people": 221,
+  "frames": 1,
+  "status": {
+   "tri": 2746114,
+   "calls": 203
+  },
+  "sum": 3080820,
+  "draws": 399,
+  "geo": 342,
+  "tex": 109,
+  "rows": [
+   [
+    "AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]",
+    1287438,
+    2
+   ],
+   [
+    "AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]",
+    651845,
+    154
+   ],
+   [
+    "AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]",
+    116746,
+    1
+   ],
+   [
+    "AN’S · exterior > vc [MeshLambertMaterial]",
+    66966,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > v2.1 · fittings [ShaderMaterial]",
+    66459,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > v2.1 · merchandise [ShaderMaterial]",
+    64481,
+    1
+   ],
+   [
+    "cars26.still [cars26]",
+    57155,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Urus > Bodywork [opaqueBatch]",
+    47049,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Aventador SVJ > Bodywork [opaqueBatch]",
+    46453,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Centenario > Bodywork [opaqueBatch]",
+    46350,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Huracán EVO > Bodywork [opaqueBatch]",
+    46005,
+    1
+   ],
+   [
+    "B13 · Ø6m rotating platform > B13 · Revuelto > Lamborghini Revuelto / 0 / b [ShaderMaterial]",
+    45642,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > 옷장 35 · 1F [MeshBasicMaterial]",
+    45113,
+    1
+   ],
+   [
+    "AN’S • 손에 든 것 [ShaderMaterial]",
+    30880,
+    3
+   ],
+   [
+    "AN’S 1F · v2.1 > 시설 장비 1F > 시설 장비 1F · 기구 [ShaderMaterial]",
+    26178,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > 1F 계단 26 [MeshBasicMaterial ×778]",
+    18672,
+    1
+   ],
+   [
+    "road/street furniture [MeshPhongMaterial]",
+    18144,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 14 · QUIVELL [Vitrine · baked relief]",
+    17500,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 2 · HALVIQUE [Vitrine · baked relief]",
+    17482,
+    1
+   ],
+   [
+    "Restroom33 1F > Restroom33 묶음 원통 [MeshBasicMaterial ×189]",
+    13608,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 18 · ONYVÈRE [Vitrine · baked relief]",
+    13354,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 15 · TALVÉO [Vitrine · baked relief]",
+    13286,
+    1
+   ],
+   [
+    "dept_yard > yard.structure [MeshLambertMaterial]",
+    13200,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · swatches and boutique > B13 · miniature merchandise [MeshStandardMaterial]",
+    12964,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 17 · paleyne [Vitrine · baked relief]",
+    12794,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 4 · FERNOLÉ [Vitrine · baked relief]",
+    12782,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > v2.1 · shell [ShaderMaterial]",
+    12634,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 9 · ONYVÈRE [Vitrine · baked relief]",
+    12542,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 21 · FERNOLÉ [Vitrine · baked relief]",
+    10494,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · 5 exhibition plinths a [MeshStandardMaterial]",
+    10236,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > 1F 계단 26 [MeshBasicMaterial ×840]",
+    10080,
+    1
+   ],
+   [
+    "Planting flowers [MeshLambertMaterial ×55]",
+    9900,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 8 · QUIVELLE [Vitrine · baked relief]",
+    9806,
+    1
+   ],
+   [
+    "AN’S · exterior > box [MeshPhongMaterial]",
+    9464,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · swatches and boutique > B13 · three Revuelto 1/18 mi [MeshStandardMaterial]",
+    9376,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 22 · HALVIQU [Vitrine · baked relief]",
+    9134,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > v2.1 · hinges [ShaderMaterial]",
+    8974,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 12 · paleyne [Vitrine · baked relief]",
+    8436,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 13 · HALVIQU [Vitrine · baked relief]",
+    8293,
+    1
+   ],
+   [
+    "(이름 없음) [MeshLambertMaterial ×12]",
+    8160,
+    2
+   ],
+   [
+    "Planting upright [MeshLambertMaterial ×5]",
+    8030,
+    1
+   ],
+   [
+    "Restroom33 1F > Restroom33 묶음 상자 [MeshBasicMaterial ×632]",
+    7584,
+    1
+   ],
+   [
+    "EV · ESC 1F > EV · car and shaft / ESC · c [MeshLambertMaterial ×1230]",
+    7380,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > 곡선 매장 가구 > 1F · 곡선 가구 [1F · 곡선 가구]",
+    6646,
+    1
+   ],
+   [
+    "Planting broad [MeshLambertMaterial ×4]",
+    6424,
+    1
+   ],
+   [
+    "Planting spreading [MeshLambertMaterial ×4]",
+    6424,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 24 · paleyne [Vitrine · baked relief]",
+    6088,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 23 · TALVÉO [Vitrine · baked relief]",
+    5784,
+    1
+   ],
+   [
+    "EV · ESC 1F > EV · car and shaft / ESC · c [MeshLambertMaterial ×932]",
+    5592,
+    1
+   ],
+   [
+    "1F · AN’S street vitrines > 쇼윈도 · 진열품 W26 · 5 · TALVÉO [Vitrine · baked relief]",
+    4770,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > 업무 설비 · 1F > Wide · Workstations 1F [ShaderMaterial]",
+    4468,
+    1
+   ],
+   [
+    "B13 · Ø6m rotating platform > B13 · Revuelto > Lamborghini Revuelto / 0 / g [ShaderMaterial]",
+    3932,
+    2
+   ],
+   [
+    "S34 · 가로 화단과 꽃잎 [MeshLambertMaterial]",
+    3732,
+    1
+   ],
+   [
+    "움직이는 의자 > 의자 B13 · 5 exhibition plinth [MeshStandardMaterial]",
+    3360,
+    1
+   ],
+   [
+    "AN’S · exterior > steel [MeshPhongMaterial]",
+    3216,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > v2.1 · glazing & contact [ShaderMaterial]",
+    3200,
+    1
+   ],
+   [
+    "AN’S · exterior > out [MeshPhongMaterial]",
+    2938,
+    1
+   ],
+   [
+    "EV · ESC 1F > EV · car and shaft / ESC · c [MeshLambertMaterial ×476]",
+    2856,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Centenario > Glass [glassBatch]",
+    2830,
+    2
+   ],
+   [
+    "움직이는 의자 > 의자 B13 · miniature merchandi [MeshStandardMaterial]",
+    2408,
+    1
+   ],
+   [
+    "Planting shrub [MeshLambertMaterial ×26]",
+    2392,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Aventador SVJ > Glass [glassBatch]",
+    2146,
+    2
+   ],
+   [
+    "main > Coupled escalators · main [MeshLambertMaterial]",
+    2021,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Huracán EVO > Glass [glassBatch]",
+    1912,
+    2
+   ],
+   [
+    "EV · ESC 1F > EV · car and shaft / ESC · c [MeshLambertMaterial ×285]",
+    1710,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×26]",
+    1664,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > B13 · 1910 northern transfer [MeshStandardMaterial]",
+    1602,
+    1
+   ],
+   [
+    "dept_yard > yard.paving [MeshLambertMaterial]",
+    1542,
+    1
+   ],
+   [
+    "main > Coupled escalators · main > ESC-20 · 고정판 [MeshLambertMaterial]",
+    1439,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Urus > Glass [glassBatch]",
+    1430,
+    2
+   ],
+   [
+    "(이름 없음) [MeshBasicMaterial]",
+    1404,
+    39
+   ],
+   [
+    "dept_yard > yard.paint [MeshLambertMaterial]",
+    1248,
+    1
+   ],
+   [
+    "쇼윈도 · 진열품 및 가림막 [MeshLambertMaterial]",
+    1166,
+    1
+   ],
+   [
+    "움직이는 의자 > 의자 v2.1 · fittings [ShaderMaterial]",
+    1116,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > 곡선 매장 가구 > 1F · 곡선 가구 유리·그늘 [1F · 곡선 가구 유리·그늘]",
+    1088,
+    2
+   ],
+   [
+    "road/paving [MeshLambertMaterial]",
+    848,
+    1
+   ],
+   [
+    "road/out40 / glazing [MeshPhongMaterial]",
+    845,
+    2
+   ],
+   [
+    "수동 휠체어 [MeshStandardMaterial]",
+    761,
+    36
+   ],
+   [
+    "road/out40 / lamps [MeshBasicMaterial]",
+    680,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · soli [MeshBasicMaterial]",
+    651,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > AN’S · 디테일 1224 · 1F > AN’S · 디테일 1224 · 1F · solid [MeshBasicMaterial]",
+    640,
+    1
+   ],
+   [
+    "AN’S · exterior > glass [GLASS26]",
+    608,
+    2
+   ],
+   [
+    "AN’S · exterior > door [MeshLambertMaterial]",
+    572,
+    1
+   ],
+   [
+    "road/paint [MeshLambertMaterial]",
+    570,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×45]",
+    540,
+    1
+   ],
+   [
+    "EV · ESC 1F > EV · car and shaft / ESC · c [MeshLambertMaterial ×40]",
+    480,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > Wide · 설비28 1F > Wide · 설비28 1F [MeshBasicMaterial]",
+    479,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×221]",
+    442,
+    1
+   ],
+   [
+    "EV · ESC 1F > ESC · laminated glass [GLASS26 ×36]",
+    432,
+    1
+   ],
+   [
+    "Wide · 설비28 밖 > Wide · 설비28 밖 [MeshBasicMaterial]",
+    412,
+    1
+   ],
+   [
+    "Planting • surface contact [MeshLambertMaterial]",
+    379,
+    1
+   ],
+   [
+    "dept_yard > yard.asphalt [MeshLambertMaterial]",
+    368,
+    1
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial ×29]",
+    348,
+    1
+   ],
+   [
+    "AN’S · exterior > lamp [MeshBasicMaterial]",
+    312,
+    1
+   ],
+   [
+    "main > Coupled escalators · main > ESC-20 · 유리 [GLASS26]",
+    288,
+    1
+   ],
+   [
+    "audit36 / service equipment [MeshStandardMaterial ×23]",
+    276,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > 시설 장비 1F > 시설 장비 1F · 유리와 접지 그림자 [ShaderMaterial]",
+    220,
+    2
+   ],
+   [
+    "Ground • west road • plinth [MeshLambertMaterial]",
+    212,
+    1
+   ],
+   [
+    "dept_yard > yard.labels [MeshLambertMaterial]",
+    170,
+    1
+   ],
+   [
+    "EV · ESC 1F > EV · active displays / ESC · [MeshBasicMaterial]",
+    146,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · G1 and 5 m sliding ent [GLASS26]",
+    144,
+    2
+   ],
+   [
+    "entry [MeshStandardMaterial]",
+    128,
+    1
+   ],
+   [
+    "(이름 없음) [MeshLambertMaterial ×2]",
+    128,
+    1
+   ],
+   [
+    "dept_yard > yard.lamps [MeshLambertMaterial]",
+    116,
+    1
+   ],
+   [
+    "AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×54]",
+    108,
+    1
+   ],
+   [
+    "AN’S · exterior > 철문 벽등 [MeshLambertMaterial]",
+    96,
+    1
+   ],
+   [
+    "cars26.still.shadow [cars26.shadow]",
+    82,
+    1
+   ],
+   [
+    "AN’S · exterior > wood [MeshLambertMaterial]",
+    80,
+    1
+   ],
+   [
+    "AN’S · exterior > grass [MeshLambertMaterial]",
+    68,
+    1
+   ],
+   [
+    "EV · ESC 1F > ESC · well lining and revers [MeshBasicMaterial]",
+    52,
+    1
+   ],
+   [
+    "main > Coupled escalators · main > EV · active displays / ESC · [MeshBasicMaterial]",
+    48,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > 1F · 광고판과 안내판 [MeshBasicMaterial]",
+    48,
+    1
+   ],
+   [
+    "main > S-LOBBY1 · 틀 [MeshBasicMaterial]",
+    48,
+    4
+   ],
+   [
+    "main > S-HALL1 · 틀 [MeshBasicMaterial]",
+    48,
+    4
+   ],
+   [
+    "low > S-HALL2 · 틀 [MeshBasicMaterial]",
+    48,
+    4
+   ],
+   [
+    "(이름 없음) [MeshStandardMaterial]",
+    48,
+    4
+   ],
+   [
+    "road/out40 / enamel [MeshBasicMaterial]",
+    44,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · 바닥 불빛 [MeshStandardMaterial]",
+    30,
+    1
+   ],
+   [
+    "moments17 [MeshBasicMaterial]",
+    24,
+    1
+   ],
+   [
+    "AN’S · exterior > 계절 40 · 진열과 차림표 [MeshBasicMaterial]",
+    22,
+    1
+   ],
+   [
+    "dept_yard > yard.screens [MeshBasicMaterial]",
+    20,
+    1
+   ],
+   [
+    "road/asphalt [MeshLambertMaterial]",
+    16,
+    1
+   ],
+   [
+    "AN’S 1F · v2.1 > AN’S · 디테일 1224 · 1F > AN’S · 디테일 1224 · 1F · foot [MeshBasicMaterial]",
+    12,
+    2
+   ],
+   [
+    "1F · B13 B14 > B13 · swatches and boutique > B13 · 제원 카드 5대 [MeshBasicMaterial]",
+    10,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · foot [MeshBasicMaterial]",
+    8,
+    2
+   ],
+   [
+    "AN’S 1F · v2.1 > 계절 40 · 진열과 차림표 [MeshBasicMaterial]",
+    6,
+    1
+   ],
+   [
+    "AN’S · 디테일 1224 · out > AN’S · 디테일 1224 · out · type [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "(이름 없음) [ShaderMaterial]",
+    4,
+    2
+   ],
+   [
+    "1F · B13 B14 > B13 · Ø6m rotating platform > Sant’Agata · turntable inlay [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "1F · B13 B14 > Sant’Agata · inbound reveal [MeshBasicMaterial]",
+    4,
+    1
+   ],
+   [
+    "World horizon 26 [a26-world]",
+    2,
+    1
+   ],
+   [
+    "main > S-LOBBY1 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "main > S-LOBBY1 · 뒷면 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "main > S-HALL1 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "main > S-HALL1 · 뒷면 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "low > S-HALL2 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "low > S-HALL2 · 뒷면 [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Urus > B13 · tyre contact AO [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Aventador SVJ > B13 · tyre contact AO [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Ø6m rotating platform > B13 · tyre contact AO [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Huracán EVO > B13 · tyre contact AO [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "1F · B13 B14 > B13 · Centenario > B13 · tyre contact AO [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "1F · B13 B14 > Sant’Agata · reception wall [MeshBasicMaterial]",
+    2,
+    1
+   ],
+   [
+    "EV · ESC 1F > ESC · suspended destinations [MeshBasicMaterial]",
+    0,
+    1
+   ]
+  ],
+  "mesh45": {},
+  "kinds": [
+   [
+    "B13 · three Revuelto 1/18 miniatures",
+    "엮음 false",
+    "배열 325296",
+    "차례 428472",
+    "판 0/0",
+    "비침 false",
+    "묶음 0",
+    "그릴 Infinity"
+   ],
+   [
+    "Lamborghini Revuelto / 0 / body",
+    "엮음 false",
+    "배열 104430",
+    "차례 136926",
+    "판 0/0",
+    "비침 false",
+    "묶음 0",
+    "그릴 Infinity"
+   ],
+   [
+    "Bodywork",
+    "엮음 false",
+    "배열 125568",
+    "차례 141147",
+    "판 0/0",
+    "비침 false",
+    "묶음 0",
+    "그릴 Infinity"
+   ],
+   [
+    "Bodywork",
+    "엮음 false",
+    "배열 185583",
+    "차례 139359",
+    "판 0/0",
+    "비침 false",
+    "묶음 0",
+    "그릴 Infinity"
+   ],
+   [
+    "Bodywork",
+    "엮음 false",
+    "배열 116784",
+    "차례 138015",
+    "판 0/0",
+    "비침 false",
+    "묶음 0",
+    "그릴 Infinity"
+   ],
+   [
+    "Bodywork",
+    "엮음 false",
+    "배열 121371",
+    "차례 139050",
+    "판 0/0",
+    "비침 false",
+    "묶음 0",
+    "그릴 Infinity"
+   ],
+   [
+    "R11 solid",
+    "엮음 false",
+    "배열 1561272",
+    "차례 908532",
+    "판 1020/21",
+    "비침 false",
+    "묶음 0",
+    "그릴 365346"
+   ],
+   [
+    "v2.1 · fittings",
+    "엮음 true",
+    "배열 2248236",
+    "차례 382789",
+    "판 2/1",
+    "비침 false",
+    "묶음 0",
+    "그릴 306231"
+   ],
+   [
+    "v2.1 · merchandise",
+    "엮음 true",
+    "배열 6091362",
+    "차례 996450",
+    "판 1/1",
+    "비침 false",
+    "묶음 0",
+    "그릴 797160"
+   ],
+   [
+    "옷장 35 · 1F",
+    "엮음 false",
+    "배열 252210",
+    "차례 415002",
+    "판 0/2",
+    "비침 false",
+    "묶음 0",
+    "그릴 135339"
+   ],
+   [
+    "시설 장비 1F · 기구",
+    "엮음 true",
+    "배열 1025208",
+    "차례 196068",
+    "판 0/1",
+    "비침 false",
+    "묶음 0",
+    "그릴 196068"
+   ]
+  ],
+  "perf": {
+   "pending": true,
+   "key": "1F",
+   "frames": 21,
+   "ready": 8155224,
+   "stale": 0,
+   "prepared": 159,
+   "error": "",
+   "last": {
+    "ms": 0.5,
+    "skip": 435865,
+    "cover": 339,
+    "back": 927,
+    "exact": 22,
+    "motion": 1,
+    "changed": true,
+    "tested": 683229
+   },
+   "peakMs": 2.8999999999796273
+  },
+  "pose": [
+   300,
+   0.95,
+   -4,
+   0.13999999999999993,
+   0.9075712110370515,
+   171.48717948717947
+  ]
+ }
+}
