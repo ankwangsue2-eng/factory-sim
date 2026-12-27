@@ -1,0 +1,7 @@
+1F 들어감 1F
+1F {"floor": "1F", "living": 42, "inPit": 11, "spots": [[296.6, 29.1, "toCross"], [303.4, 29.8, "entering"], [296.6, 34.8, "leaving"], [303.1, 38.5, "entering"], [296.6, 43.5, "leaving"], [303.6, 45.9, "entering"], [296.6, 51.1, "leaving"], [303, 54, "entering"], [296.6, 59.8, "leaving"], [303.7, 63.3, "entering"], [296.6, 68.5, "leaving"]]}
+B2 들어감 B2
+B2 {"floor": "B2", "living": 42, "inPit": 11, "spots": [[296.6, 29.3, "toCross"], [303.4, 29.6, "entering"], [296.6, 35, "leaving"], [303.1, 38.3, "entering"], [296.6, 43.8, "leaving"], [303.6, 45.7, "entering"], [296.6, 51.3, "leaving"], [303, 53.8, "entering"], [296.6, 60, "leaving"], [303.7, 63.1, "entering"], [296.6, 68.7, "leaving"]]}
+B5 들어감 B5
+B5 {"floor": "B5", "living": 42, "inPit": 11, "spots": [[296.6, 29.3, "toCross"], [303.4, 29.6, "entering"], [296.6, 35, "leaving"], [303.1, 38.3, "entering"], [296.6, 43.8, "leaving"], [303.6, 45.7, "entering"], [296.6, 51.3, "leaving"], [303, 53.8, "entering"], [296.6, 60, "leaving"], [303.7, 63.1, "entering"], [296.6, 68.7, "leaving"]]}
+오류 []
