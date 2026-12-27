@@ -36,7 +36,7 @@ with sync_playwright() as w:
     r=p.evaluate(js);r['pose']=p.evaluate('()=>readPose()');res[f]=r;print(f,d,'사람',r['people'],'세모(상태줄)',r['status'],'센 세모',r['sum'],'그리기',r['draws'],flush=True)
     for k,v in sorted((r.get('mesh45') or {}).items(),key=lambda x:-x[1][0])[:25]:print('    벌',k,v,flush=True)
     for k in r.get('kinds') or []:print('    꼴',k,flush=True)
-    for row in r['rows'][:40 if out_ else 25]:print('   ',row[1],row[2],row[0],flush=True)
+    for row in r["rows"][:40]:print('   ',row[1],row[2],row[0],flush=True)
     p.close()
   b.close()
 json.dump(res,open(f"{out}/세모_{d}_{'_'.join(sys.argv[2:]).replace(':','x')}{os.environ.get('TAG','')}.json",'w'),ensure_ascii=False,indent=1)

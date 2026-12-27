@@ -1,1 +1,2 @@
-SETTLE=1 DPR=2 timeout 900 python3 tools/tri_names.py out B1; true
+SETTLE=1 DPR=2 timeout 1300 python3 tools/tri_names.py out 1F; true
+SETTLE=1 DPR=2 timeout 1300 python3 tools/tri_names.py out 7F 5F; true

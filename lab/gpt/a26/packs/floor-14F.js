@@ -102,7 +102,7 @@ window.sectionFloors12[13]={"h":59.9,"rise":4.2,"name":"위층 직원 시설(11~
       float hung=cut14>4.5?1.:0.;cut14-=4.*hung;
       float s=cut14<1.5?cutS14.x:cut14<2.5?cutS14.y:cut14<3.5?cutS14.z:cutS14.w;
       if(hung>.5){if(s<.5)hide14=1.;}
-      else if(p.y>1.2)p.y=1.196+mix(.034,2.404,s)*(min(p.y,3.6)-1.2)/2.4;
+      else if(p.y>1.2)p.y=1.196+mix(.034,2.404,s)*(min(p.y,3.6)-1.2)/2.4+.01*(1.-s)*clamp((p.y-3.5545)/.0455,0.,1.);
      }
      vec4 wp=modelMatrix*p;eye14=cameraPosition-wp.xyz;
      n14=normalize(mat3(modelMatrix)*n);gl_Position=projectionMatrix*viewMatrix*wp;

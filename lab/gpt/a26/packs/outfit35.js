@@ -344,6 +344,7 @@ function connect({frames,active,go,stop,release,decide,touch,book,leaveChair,que
  function free(a,native=false){
   const A=a?.o35;if(!A)return
   a.look34=W.current40(A.save);a.reach6=A.reach;a.nod35=0;a.lastFit35=t;a.o35=null
+  if(!a.f)return // 이미 다른 층·집으로 떠난 사람(문 닫을 때 층을 바꾸면 멈추던 것)
   if(!native&&!f.visit36?.regroup(a))decide(a,'look')
  }
  function mask(s,on){
