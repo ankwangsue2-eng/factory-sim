@@ -1,0 +1,301 @@
+{
+ "2F": {
+  "total": 17.47,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    0.78
+   ],
+   [
+    "층 모형 조립",
+    1.34
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    8,
+    1.82
+   ],
+   "묶음 열기": [
+    1,
+    0.38
+   ],
+   "화장실 자료": [
+    1,
+    0
+   ],
+   "묶음 하나": [
+    2,
+    0
+   ],
+   "사람 만들기": [
+    1,
+    0.07
+   ],
+   "매장 그림": [
+    1,
+    0.56
+   ],
+   "createCinema": [
+    1,
+    0
+   ],
+   "글꼴": [
+    1,
+    0
+   ],
+   "사람 몸 기다림": [
+    1,
+    0.71
+   ],
+   "그림 올리기": [
+    1,
+    2.81
+   ],
+   "층 init": [
+    1,
+    8.7
+   ]
+  },
+  "gl": {
+   "getImageData": {
+    "n": 18,
+    "s": 8.61,
+    "by": [
+     [
+      4,
+      8.6,
+      "project11 (packs/commons.js:1325:13) < Object.render (packs/commons.js:17650:60) < B.render (packs/floorperf37.js:498:21)"
+     ],
+     [
+      1,
+      0.01,
+      "occluder22 (packs/commons.js:726:17) < Object.init (packs/commons.js:15517:14) < Object.init (packs/commons.js:17525:11)"
+     ],
+     [
+      1,
+      0,
+      "img.onload (packs/commons.js:1445:16)"
+     ]
+    ]
+   },
+   "bufferSubData": {
+    "n": 168,
+    "s": 7.15,
+    "by": [
+     [
+      1,
+      7.11,
+      "(index.html?people=1:168:124478 < Object.update (index.html?people=1:168:124688) < Object.setup (index.html?people=1:168:256752)"
+     ],
+     [
+      5,
+      0.04,
+      "(index.html?people=1:168:124504 < Object.update (index.html?people=1:168:124688) < Object.setup (index.html?people=1:168:256752)"
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 106,
+    "s": 3.04,
+    "by": [
+     [
+      14,
+      3.02,
+      "Object.texSubImage2D (index.html?people=1:168:335586) < Q (index.html?people=1:168:347249) < Gs.Y [as setTexture2D] (index.html?people=1:168:341304)"
+     ]
+    ]
+   },
+   "getProgramParameter": {
+    "n": 100,
+    "s": 1.35,
+    "by": [
+     [
+      46,
+      1.34,
+      "new ss (index.html?people=1:168:289925) < Ms.getUniforms (index.html?people=1:168:303734) < Ut (index.html?people=1:168:397805)"
+     ]
+    ]
+   },
+   "bufferData": {
+    "n": 527,
+    "s": 0.18,
+    "by": [
+     [
+      11,
+      0.11,
+      "(index.html?people=1:168:123716 < Object.update (index.html?people=1:168:124367) < Object.update (index.html?people=1:168:277888)"
+     ],
+     [
+      2,
+      0.06,
+      "(index.html?people=1:168:123716 < Object.update (index.html?people=1:168:124367) < Object.setup (index.html?people=1:168:256752)"
+     ]
+    ]
+   },
+   "fillText": {
+    "n": 323,
+    "s": 0.06,
+    "by": [
+     [
+      4,
+      0.02,
+      "nameplate (packs/retail-fashion.js:2538:6) < packs/retail-fashion.js:2645:55 < signage (packs/retail-fashion.js:2665:6)"
+     ],
+     [
+      3,
+      0.01,
+      "packs/commons.js:456:27 < Array.forEach (<anonymous>) < packs/commons.js:456:10"
+     ],
+     [
+      1,
+      0.01,
+      "packs/theatres.js:340:94 < Object.label (packs/commons.js:435:137) < returnStation (packs/theatres.js:326:9)"
+     ]
+    ]
+   },
+   "drawImage": {
+    "n": 136,
+    "s": 0.03,
+    "by": [
+     [
+      1,
+      0.01,
+      "pack11 (packs/commons.js:758:9) < async Object.init (packs/commons.js:17523:3) < async b.init (packs/floor-1F.js:4089:4)"
+     ],
+     [
+      1,
+      0.01,
+      "packs/retail-fashion.js:2655:10 < async Promise.all (index 2) < async Promise.all (index 0)"
+     ],
+     [
+      1,
+      0,
+      "Object.print (index.html?people=1:3437:12) < packs/commons.js:447:61 < label (packs/commons.js:435:137)"
+     ]
+    ]
+   },
+   "linkProgram": {
+    "n": 50,
+    "s": 0,
+    "by": [
+     [
+      50,
+      0,
+      "new Ms (index.html?people=1:168:302996) < Object.acquireProgram (index.html?people=1:168:313827) < Ut (index.html?people=1:168:396531) < (index.html?people=1:168:389113 < Ks.renderBufferDirect (index.html?people=1:168:391950)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "motions30",
+    78
+   ],
+   [
+    "walk362-data",
+    88
+   ],
+   [
+    "window26",
+    152
+   ],
+   [
+    "l5-engine",
+    344
+   ],
+   [
+    "l5-rev",
+    265
+   ],
+   [
+    "l5-urus",
+    64
+   ],
+   [
+    "l5-svj",
+    78
+   ],
+   [
+    "l5-evo",
+    62
+   ],
+   [
+    "l5-cent",
+    85
+   ],
+   [
+    "floor-3F",
+    59
+   ],
+   [
+    "floor-1F",
+    45
+   ],
+   [
+    "r19-VM-0",
+    1069
+   ]
+  ],
+  "long": [
+   [
+    0.71,
+    657
+   ],
+   [
+    1.67,
+    196
+   ],
+   [
+    2.16,
+    149
+   ],
+   [
+    2.61,
+    180
+   ],
+   [
+    3.09,
+    2377
+   ],
+   [
+    5.7,
+    3074
+   ],
+   [
+    8.77,
+    166
+   ],
+   [
+    9.05,
+    639
+   ]
+  ],
+  "files": 20,
+  "kb": 10484,
+  "net": [
+   [
+    "video/hall1.mp4",
+    -31086,
+    31122
+   ],
+   [
+    "video/hall3.mp4",
+    -31085,
+    31121
+   ]
+  ],
+  "mem": {
+   "kept": 27,
+   "uses": 21,
+   "freed": 20
+  },
+  "progs": 259,
+  "prog": null,
+  "err": []
+ }
+}

@@ -1,0 +1,11 @@
+전 판으로 되돌린 파일 M lab/gpt/a26/index.html
+전 판으로 되돌린 파일 M lab/gpt/a26/memory36.js
+전 판으로 되돌린 파일 M lab/gpt/a26/packs/versions.js
+/home/runner/work/factory-sim/factory-sim/tools/same_view.py:32: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  only=ImageChops.subtract(d,noise);k=sum(1 for v in only.getdata() if v)
+/home/runner/work/factory-sim/factory-sim/tools/same_view.py:30: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  cnt=lambda x,y:sum(1 for v in ImageChops.difference(x,y).convert('L').point(lambda v:255 if v>0 else 0).getdata() if v)
+12F 합격 {'전끼리 다른 점': 13, '전·후 다른 점': 0, '움직이는 것 빼고 다른 점': 0} 후 {'people': 82, 'active': 82, 'tri': 133479, 'calls': 392, 'geo': 326, 'tex': 108, 'pre': {'on': True, 'passes': 7, 'objects': 133, 'programs': 20, 'ms': 13.799999999988358}, 'early': 4, 'prog': 216, 'err': [], 'ok': True, 'pageerr': []}
+5F 합격 {'전끼리 다른 점': 1, '전·후 다른 점': 1, '움직이는 것 빼고 다른 점': 0} 후 {'people': 361, 'active': 361, 'tri': 2536811, 'calls': 483, 'geo': 340, 'tex': 116, 'pre': {'on': True, 'passes': 10, 'objects': 105, 'programs': 34, 'ms': 23.00000000023283}, 'early': 1, 'prog': 231, 'err': [], 'ok': True, 'pageerr': []}
+B2 불합격 {'전끼리 다른 점': 17, '전·후 다른 점': 106, '움직이는 것 빼고 다른 점': 98} 후 {'people': 44, 'active': 44, 'tri': 938819, 'calls': 85, 'geo': 102, 'tex': 58, 'pre': {'on': True, 'passes': 4, 'objects': 73, 'programs': 33, 'ms': 23.700000000186265}, 'early': 14, 'prog': 176, 'err': [], 'ok': True, 'pageerr': []}
+불합격

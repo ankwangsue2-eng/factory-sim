@@ -1,0 +1,224 @@
+{
+ "12F": {
+  "전끼리 다른 점": 13,
+  "전·후 다른 점": 0,
+  "움직이는 것 빼고 다른 점": 0,
+  "전": {
+   "people": 82,
+   "active": 82,
+   "tri": 133479,
+   "calls": 392,
+   "geo": 326,
+   "tex": 108,
+   "pre": {
+    "on": true,
+    "passes": 7,
+    "objects": 133,
+    "programs": 20,
+    "ms": 13.100000000064028
+   },
+   "early": 4,
+   "prog": 216,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "전2": {
+   "people": 82,
+   "active": 82,
+   "tri": 133479,
+   "calls": 392,
+   "geo": 326,
+   "tex": 108,
+   "pre": {
+    "on": true,
+    "passes": 6,
+    "objects": 129,
+    "programs": 20,
+    "ms": 9.899999999965075
+   },
+   "early": 4,
+   "prog": 216,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "후": {
+   "people": 82,
+   "active": 82,
+   "tri": 133479,
+   "calls": 392,
+   "geo": 326,
+   "tex": 108,
+   "pre": {
+    "on": true,
+    "passes": 7,
+    "objects": 133,
+    "programs": 20,
+    "ms": 13.799999999988358
+   },
+   "early": 4,
+   "prog": 216,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "숫자 같음": {
+   "people": true,
+   "tri": true,
+   "calls": true,
+   "geo": true,
+   "tex": true,
+   "err": true,
+   "ok": true
+  }
+ },
+ "5F": {
+  "전끼리 다른 점": 1,
+  "전·후 다른 점": 1,
+  "움직이는 것 빼고 다른 점": 0,
+  "전": {
+   "people": 361,
+   "active": 361,
+   "tri": 2536811,
+   "calls": 483,
+   "geo": 340,
+   "tex": 116,
+   "pre": {
+    "on": true,
+    "passes": 10,
+    "objects": 105,
+    "programs": 34,
+    "ms": 23.700000000128057
+   },
+   "early": 1,
+   "prog": 231,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "전2": {
+   "people": 361,
+   "active": 361,
+   "tri": 2536811,
+   "calls": 483,
+   "geo": 340,
+   "tex": 116,
+   "pre": {
+    "on": true,
+    "passes": 10,
+    "objects": 105,
+    "programs": 34,
+    "ms": 17.099999999976717
+   },
+   "early": 1,
+   "prog": 231,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "후": {
+   "people": 361,
+   "active": 361,
+   "tri": 2536811,
+   "calls": 483,
+   "geo": 340,
+   "tex": 116,
+   "pre": {
+    "on": true,
+    "passes": 10,
+    "objects": 105,
+    "programs": 34,
+    "ms": 23.00000000023283
+   },
+   "early": 1,
+   "prog": 231,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "숫자 같음": {
+   "people": true,
+   "tri": true,
+   "calls": true,
+   "geo": true,
+   "tex": true,
+   "err": true,
+   "ok": true
+  }
+ },
+ "B2": {
+  "전끼리 다른 점": 17,
+  "전·후 다른 점": 106,
+  "움직이는 것 빼고 다른 점": 98,
+  "전": {
+   "people": 44,
+   "active": 44,
+   "tri": 938819,
+   "calls": 85,
+   "geo": 102,
+   "tex": 58,
+   "pre": {
+    "on": true,
+    "passes": 4,
+    "objects": 73,
+    "programs": 33,
+    "ms": 26.499999999883585
+   },
+   "early": 14,
+   "prog": 176,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "전2": {
+   "people": 44,
+   "active": 44,
+   "tri": 938819,
+   "calls": 85,
+   "geo": 102,
+   "tex": 58,
+   "pre": {
+    "on": true,
+    "passes": 4,
+    "objects": 73,
+    "programs": 33,
+    "ms": 24.999999999883585
+   },
+   "early": 14,
+   "prog": 176,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "후": {
+   "people": 44,
+   "active": 44,
+   "tri": 938819,
+   "calls": 85,
+   "geo": 102,
+   "tex": 58,
+   "pre": {
+    "on": true,
+    "passes": 4,
+    "objects": 73,
+    "programs": 33,
+    "ms": 23.700000000186265
+   },
+   "early": 14,
+   "prog": 176,
+   "err": [],
+   "ok": true,
+   "pageerr": []
+  },
+  "숫자 같음": {
+   "people": true,
+   "tri": true,
+   "calls": true,
+   "geo": true,
+   "tex": true,
+   "err": true,
+   "ok": true
+  }
+ }
+}

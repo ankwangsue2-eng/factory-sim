@@ -1,0 +1,277 @@
+{
+ "B3": {
+  "total": 8.31,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    0.63
+   ],
+   [
+    "층 모형 조립",
+    0.63
+   ],
+   [
+    "바닥과 벽",
+    0.64
+   ],
+   [
+    "도면 대조",
+    2.93
+   ],
+   [
+    "층별 표지",
+    2.97
+   ],
+   [
+    "문과 통로",
+    3.08
+   ],
+   [
+    "차량",
+    3.12
+   ],
+   [
+    "조명",
+    3.13
+   ],
+   [
+    "조명",
+    3.18
+   ],
+   [
+    "석재와 유리",
+    6.32
+   ],
+   [
+    "실내 설비",
+    6.33
+   ],
+   [
+    "보행 동선",
+    6.36
+   ],
+   [
+    "정적 모형",
+    6.52
+   ],
+   [
+    "정적 모형",
+    7.18
+   ],
+   [
+    "차량과 인물",
+    7.61
+   ],
+   [
+    "화면 합성",
+    7.82
+   ],
+   [
+    "화면 합성",
+    8.12
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    2,
+    0.6
+   ],
+   "묶음 열기": [
+    1,
+    0.02
+   ],
+   "화장실 자료": [
+    1,
+    0
+   ],
+   "사람 만들기": [
+    1,
+    0
+   ],
+   "사람 몸 기다림": [
+    1,
+    0
+   ],
+   "매장 그림": [
+    1,
+    0
+   ],
+   "createParking": [
+    1,
+    0.01
+   ],
+   "글꼴": [
+    3,
+    0
+   ],
+   "그림 올리기": [
+    2,
+    0.64
+   ],
+   "셰이더 미리": [
+    1,
+    0.3
+   ],
+   "층 init": [
+    1,
+    7.61
+   ]
+  },
+  "gl": {
+   "texSubImage2D": {
+    "n": 35,
+    "s": 3.7,
+    "by": [
+     [
+      9,
+      3.69,
+      "Object.texSubImage2D (index.html?people=1:168:335586) < Q (index.html?people=1:168:347249) < Gs.Y [as setTexture2D] (index.html?people=1:168:341304)"
+     ],
+     [
+      1,
+      0.01,
+      "Object.texSubImage2D (index.html?people=1:168:335586) < Q (index.html?people=1:168:345226) < Gs.Y [as setTexture2D] (index.html?people=1:168:341304)"
+     ]
+    ]
+   },
+   "getProgramParameter": {
+    "n": 6,
+    "s": 0.31,
+    "by": [
+     [
+      3,
+      0.31,
+      "new ss (index.html?people=1:168:289925) < Ms.getUniforms (index.html?people=1:168:303734) < Ut (index.html?people=1:168:397805)"
+     ]
+    ]
+   },
+   "bufferData": {
+    "n": 251,
+    "s": 0.08,
+    "by": [
+     [
+      2,
+      0.08,
+      "(index.html?people=1:168:123716 < Object.update (index.html?people=1:168:124367) < Object.update (index.html?people=1:168:277888)"
+     ]
+    ]
+   },
+   "measureText": {
+    "n": 584,
+    "s": 0.05,
+    "by": []
+   },
+   "linkProgram": {
+    "n": 3,
+    "s": 0,
+    "by": [
+     [
+      1,
+      0,
+      "new Ms (index.html?people=1:168:302996) < Object.acquireProgram (index.html?people=1:168:313827) < Ut (index.html?people=1:168:396531) < i (index.html?people=1:168:393121) < (index.html?people=1:168:393445"
+     ],
+     [
+      2,
+      0,
+      "new Ms (index.html?people=1:168:302996) < Object.acquireProgram (index.html?people=1:168:313827) < Ut (index.html?people=1:168:396531) < (index.html?people=1:168:389113 < Ks.renderBufferDirect (index.html?people=1:168:391950)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "motions30",
+    66
+   ],
+   [
+    "walk362-data",
+    85
+   ],
+   [
+    "window26",
+    166
+   ],
+   [
+    "l5-engine",
+    295
+   ],
+   [
+    "l5-rev",
+    207
+   ],
+   [
+    "l5-urus",
+    67
+   ],
+   [
+    "l5-svj",
+    101
+   ],
+   [
+    "l5-evo",
+    64
+   ],
+   [
+    "l5-cent",
+    77
+   ],
+   [
+    "parking",
+    61
+   ]
+  ],
+  "long": [
+   [
+    0.85,
+    429
+   ],
+   [
+    1.58,
+    411
+   ],
+   [
+    2.16,
+    146
+   ],
+   [
+    2.44,
+    218
+   ],
+   [
+    2.74,
+    181
+   ],
+   [
+    3.18,
+    3146
+   ],
+   [
+    6.52,
+    653
+   ],
+   [
+    7.24,
+    349
+   ],
+   [
+    7.61,
+    179
+   ]
+  ],
+  "files": 3,
+  "kb": 201,
+  "net": [],
+  "mem": {
+   "kept": 5,
+   "uses": 31,
+   "freed": 0
+  },
+  "progs": 174,
+  "prog": null,
+  "err": []
+ }
+}

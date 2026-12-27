@@ -1,0 +1,123 @@
+{
+ "12F": {
+  "total": 5.02,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    1,
+    0
+   ]
+  },
+  "gl": {
+   "bufferSubData": {
+    "n": 207,
+    "s": 6.78,
+    "by": [
+     [
+      4,
+      6.77,
+      "(index.html?people=1:168:124504 < Object.update (index.html?people=1:168:124688) < Object.setup (index.html?people=1:168:256752)"
+     ],
+     [
+      2,
+      0.01,
+      "(index.html?people=1:168:124504 < Object.update (index.html?people=1:168:124688) < Object.update (index.html?people=1:168:277888)"
+     ]
+    ]
+   },
+   "getProgramParameter": {
+    "n": 124,
+    "s": 3.98,
+    "by": [
+     [
+      60,
+      3.97,
+      "new ss (index.html?people=1:168:289925) < Ms.getUniforms (index.html?people=1:168:303734) < Ut (index.html?people=1:168:397805)"
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 103,
+    "s": 0.67,
+    "by": [
+     [
+      26,
+      0.63,
+      "Object.texSubImage2D (index.html?people=1:168:335586) < Q (index.html?people=1:168:347249) < Gs.Y [as setTexture2D] (index.html?people=1:168:341304)"
+     ],
+     [
+      1,
+      0.03,
+      "Object.texSubImage2D (index.html?people=1:168:335586) < Q (index.html?people=1:168:345226) < Gs.Y [as setTexture2D] (index.html?people=1:168:341304)"
+     ]
+    ]
+   },
+   "linkProgram": {
+    "n": 62,
+    "s": 0,
+    "by": [
+     [
+      62,
+      0,
+      "new Ms (index.html?people=1:168:302996) < Object.acquireProgram (index.html?people=1:168:313827) < Ut (index.html?people=1:168:396531) < (index.html?people=1:168:389113 < Ks.renderBufferDirect (index.html?people=1:168:391950)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "motions30",
+    67
+   ],
+   [
+    "walk362-data",
+    82
+   ],
+   [
+    "window26",
+    154
+   ],
+   [
+    "l5-engine",
+    257
+   ],
+   [
+    "l5-rev",
+    417
+   ],
+   [
+    "l5-urus",
+    70
+   ],
+   [
+    "l5-svj",
+    139
+   ],
+   [
+    "l5-evo",
+    81
+   ],
+   [
+    "l5-cent",
+    83
+   ]
+  ],
+  "long": [],
+  "files": 2,
+  "kb": 839,
+  "net": [],
+  "mem": {
+   "kept": 0,
+   "uses": 0,
+   "freed": 38
+  },
+  "progs": 248,
+  "prog": null,
+  "err": []
+ }
+}
