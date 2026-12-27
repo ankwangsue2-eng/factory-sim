@@ -196,6 +196,29 @@ function routing(n){
    let nextX=a.x,nextY=a.y,scale=high
    let side=a.side;{const o=arc(a.a-b);if(Math.abs(o)>.3&&Math.abs(o)<2.6)side=o<0?-1:1}// 이미 튼 쪽으로 마저 비켜 감(좌우로 까딱거리지 않게)
    if(a.yielding>0){a.yielding--;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}
+   // While stepping out of an unmapped recess, follow the first visible
+   // bend of the family's shared route instead of turning back into it.
+   const guide42=a.fam6?.ahead42
+   if(guide42&&a===a.fam6.lead&&a.state==='famWalk'&&line(a.x,a.y,guide42.x,guide42.z,.265)){
+     b=Math.atan2(guide42.x-a.x,guide42.z-a.y);doDirect=false
+   }
+   // 직원층 좁은 카드문에서 정면이 막히면 비켜 설 수 있는 통로 쪽으로 먼저 향한다.
+   if(n.key==='14F'&&route42&&a.role==='employee'&&chair<0&&
+      !a.cart7&&!a.party29&&!a.door7&&a.jam>10&&dist>1.2&&Math.abs(a.x-268.47)<.65&&Math.abs(a.y+47.60)<.68){
+     let best=-1,heading
+     for(let i=0;i<32;i++){
+       const w=i*TAU/32,vx=Math.sin(w),vy=Math.cos(w)
+       let score=0
+       for(let j=1;j<=16;j++){
+         const x=a.x+j*.075*vx,y=a.y+j*.075*vy
+         if(!free(x,y,.265)||shy6(x,y)||near(x,y,a,bufferRadius))break
+         const k=ids[grid(x,y)]
+         if(k>=0&&field[k]<field[c])score=j+Math.min(8,.45*(field[c]-field[k]))
+       }
+       if(score>best){best=score;heading=w}
+     }
+     if(best>3){b=heading;a.yielding=0}
+   }
    const offsets=doDirect&&dist<.45?small31:wide31
    for(let i=0;i<offsets.length;i++){
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)

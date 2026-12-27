@@ -1011,6 +1011,42 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    walk(a)
  }
  const outfit35=globalThis.Outfit35?.connect({frames,active,go,stop,release,decide,touch,book,leaveChair,queue,nextInLine,hands:createHands(GROUND6)})
+ // An ordinary party step must end on the grid. At a recess, ask
+ // the existing route solver for a short path to a visible public cell.
+ // The front member changes only in the walking order, never in position.
+ function leadOut42(g,n){
+   let best=0,who,goal
+   for(const a of g.list){
+     if(a===g.child||step-a.aisle42.t<20||a.evade29>step)continue
+     const edge=n.ids[n.grid(a.x,a.y)]<0
+     for(let j=0;j<32;j++){
+       const w=j*Math.PI/16,u=Math.sin(w),v=Math.cos(w)
+       for(let i=1;i<=16;i++){
+         const x=a.x+u*i*.11,y=a.y+v*i*.11,k=n.ids[n.grid(x,y)]
+         if(!n.free(x,y,.266)||n.privyAt(x,y)||n.near(x,y,a,.53)||n.inWC38?.(x,y,.27)||n.shut?.[k])break
+         if(!(k>=0)||i<6||n.privy[k]||n.sealed?.[k])continue
+         const X=n.X[k],Y=n.Y[k],score=i+(n.free(X,Y,.46)?2:0)+(edge?5:0)
+         if(score<=best||n.near(X,Y,a,.55)||n.inWC38?.(X,Y,.27)||!n.line(a.x,a.y,X,Y,.265))continue
+         best=score;who=a;goal=[X,Y,0,-1];goal.node=k
+       }
+     }
+   }
+   if(!who)return false
+   // Change walking order only. Keep the same people and reservations.
+   if(g.lead!==who){
+     const j=g.list.indexOf(who)
+     g.list[j]=g.lead;g.lead.partyIndex29=j
+     g.list[0]=g.lead=who;who.partyIndex29=0
+     g.tail=0;g.length=1;g.hx[0]=who.x;g.hy[0]=who.y
+     g.spread=0;g.next=step+10
+     for(const b of g.list)b.way29=b.bend29=b.need29=null
+   }
+   g.wayX=goal[0];g.wayY=goal[1];g.until=step+32
+   who.way29={q:goal,x:goal[0],y:goal[1],long:1,until:step+32}
+   who.field=who.via=who.pivotX=null;who.best=Infinity
+   who.blocked=who.yielding=0
+   return true
+ }
  // Let a member clear the mouth of a narrow passage first. Request
  // a bearing only. The group's usual step checks neighbours and doors.
  function openPath42(f){
@@ -1018,12 +1054,16 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const g of f.party29.groups){
      if(g.home36||g.rest>step||step<g.clearUntil42||g.list.some(a=>a.wc33||a.ride6||a.o35||a.v36||a.owned38))continue
      // Changing leaders clears jam29. Track travel independently of rank.
-     let pinned=false
+     let pinned=false,edge=false
      for(const a of g.list){
        const q=a.aisle42
        if(!q||dsq(a.x-q.x,a.y-q.y)>.16)a.aisle42={x:a.x,y:a.y,t:step}
-       else if(step-q.t>=88)pinned=true
+       else{
+         if(step-q.t>=88)pinned=true
+         if(f.key==='7F'&&step-q.t>=36&&n.ids[n.grid(a.x,a.y)]<0)edge=true
+       }
      }
+     if(edge&&leadOut42(g,n)){g.clearUntil42=step+12;continue}
      if(!pinned)continue
      g.clearUntil42=step+12
      let best=0,who,yaw

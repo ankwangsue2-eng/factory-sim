@@ -466,10 +466,10 @@ function attach(S){
       if(!g.foyer42){
        let best=Infinity
        for(const q of f.moves){
-        if(!q.reserve38||!q.out||q.type!=='elevator'||!q.id.includes('고객'))continue
+        if(!q.reserve38||!q.out||!q.path?.[1]||q.type!=='elevator'||!q.id.includes('고객'))continue
         for(const p of f.p.walk){
          const d=dist(p,q.path[1])
-         if(d<4||d>9||d>=best||p.owner||!free(p,.65)||!People40.same(f,a,p[0],p[1]))continue
+         if(d<4||d>9||d>=best||p.owner||!free([p[0],p[1]],.65)||!People40.same(f,a,p[0],p[1]))continue
          g.foyer42=p;best=d
         }
        }

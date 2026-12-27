@@ -147,6 +147,10 @@ function createFamily6(f,S){
    if(next===i)break
    i=next;points.push({x:nav.X[i],z:nav.Y[i]})
   }
+  for(let j=min(3,points.length-1);j>=0;j--){
+   const p=points[j]
+   if(nav.line(a.x,a.y,p.x,p.z,.265)){g.ahead42=p;break}
+  }
   g.order42.forEach((b,j)=>{
    for(let p=points.length-1-j*3;p>=0;p--){
     const q=points[p]
@@ -195,6 +199,7 @@ function createFamily6(f,S){
   if((b.jam9>14&&(walking||far>1.3)||boxed)&&!(b.flee>S.time)){let top=0;for(let k=0;k<16;k++){const w=k*PI/8+.1*b.id;if(boxed&&cos(w-atan2(b.x-a.x,b.y-a.y))<.3)continue;const q=[1,2,3,4,5,6].findIndex(n=>!nav.free(b.x+sin(w)*.12*n,b.y+cos(w)*.12*n,.27)||nav.near(b.x+sin(w)*.12*n,b.y+cos(w)*.12*n,b,.53)),n=(q<0?6:q)+S.random();if(n>top){top=n;b.way=w}}if(top>1)b.flee=S.time+.5+S.random()*.5;b.side=S.random()<.5?1:-1;b.jam9=4}}
  api.follow37=follow
  api.step=()=>{for(const g of groups){if(g.lead.wc33||g.lead.owned38)continue;const a=g.lead;if(recover42){
+   g.ahead42=null
    if(g.mouth42&&nav.ids[nav.grid(a.x,a.y)]>=0){
     g.path42=null
     if(hypot(a.x-g.mouth42[0],a.y-g.mouth42[1])>2.35&&nav.free(a.x,a.y,.74)&&(!g.depart42||a.goal&&hypot(a.x-a.goal[0],a.y-a.goal[1])<3.2)){
