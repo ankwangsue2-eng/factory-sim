@@ -1,2 +1,2 @@
-for q in "" "&wardrobe34=0" "&crowdperf34=0" "&outfit35=0" "&memory39=0" "&cloth40=0&staff40=0" "&touch40=0&food40=0"; do Q="$q" TAG="끔${q}_" timeout 200 python3 tools/load_time.py out 12F 7F; done; true
-for q in "&faces38=0" "&eye40b=0&eye40L=0" "&identity36=0&night36=0&kitchen35=0" "&memory36=0&roadperf36=0" "&audit36=0" "&prelink=0" ""; do Q="$q" TAG="끔2${q}_" timeout 200 python3 tools/load_time.py out 12F 7F; done; true
+python3 tools/cells_look.py out 0,1,7,8,14 13F 14F
+python3 tools/cells_look.py out 0,1,7,8,14 15F 16F
