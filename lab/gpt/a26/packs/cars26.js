@@ -40,9 +40,9 @@ let uni=null
 async function base(){
  head=open(await gz('base')).h
  const pal=new Float32Array(256*4);head.pal.forEach(([c,r,g,b],i)=>pal.set([r/255,g/255,b/255,c],i*4))
- // 차종 표 10칸(9 = 줄인 벌에서 칠을 뒤로 미는 깊이): 바퀴 축 넷 · 문 축 넷(w = 다 열린 각, 미닫이는 음수) · 트렁크 축(w = 다 열린 각)
- const ty=new Float32Array(25*10*4);head.cars.forEach((c,i)=>{for(let k=0;k<4;k++){ty.set([...c.wheel[k],0],(i*10+k)*4);const rear=k>1,sl=rear&&(c.slide===3||c.slide===1&&k===3);ty.set([...c.door[k],sl?-1:(rear?c.rd:c.fd)*PI/180],(i*10+4+k)*4)}
-  if(c.trunk)ty.set(c.trunk,(i*9+8)*4)
+ // 차종 표 12칸(9~11 = 줄인 벌 셋에서 [칠, 유리, 나머지]를 뒤로 미는 깊이): 바퀴 축 넷 · 문 축 넷(w = 다 열린 각, 미닫이는 음수) · 트렁크 축(w = 다 열린 각)
+ const ty=new Float32Array(25*12*4);head.cars.forEach((c,i)=>{for(let k=0;k<4;k++){ty.set([...c.wheel[k],0],(i*12+k)*4);const rear=k>1,sl=rear&&(c.slide===3||c.slide===1&&k===3);ty.set([...c.door[k],sl?-1:(rear?c.rd:c.fd)*PI/180],(i*12+4+k)*4)}
+  if(c.trunk)ty.set(c.trunk,(i*12+8)*4)
   // 화면 도장색: cars25/runtime.js 가 쓰는 값과 같게
   const fix=({avante:{PM2:'596b92'},grandeur:{NGM:'887e78'},palisade:{R8N:'063a31'},santafe:{ZGE:'875849'},seltos:{PLU:'508796'},tivoli:{ADE:'8e8d98'},morning:{KCS:'c6c3c1'},ev6:{CR5:'920918'},bmw3:{A89:'09375d'},a4:{LY8S:'664e43'},a6:{LY1P:'857873'},w205:{197:'08090b'},w213:{775:'929aa8'}})[c.key]||{}
   c.rgb=c.paints.map(p=>{const h=parseInt(fix[p[1]]||p[2].slice(1),16);return [lin(h>>16),lin(h>>8&255),lin(h&255)]})
@@ -50,7 +50,7 @@ async function base(){
   c.cat=[[],[],[],[]];c.paints.forEach((p,k)=>{const h=parseInt(p[2].slice(1),16),q=[h>>16,h>>8&255,h&255],v=max(...q),d=v-min(...q);c.cat[d>24&&!(v>225&&d<34)?3:v>218?0:v<92?2:1].push(k)})
   c.tri=c.tris;carsOf[c.key]=i})
  const none=()=>({value:sheet({out:new Uint32Array(TW*2),rows:1})}) // 진짜 모형은 everyNear 가 넣음(m0), m1 은 SameCars33 자리
- uni={m0:none(),m1:none(),pal:{value:data(pal,256,1)},types:{value:data(ty,10,25)}}
+ uni={m0:none(),m1:none(),pal:{value:data(pal,256,1)},types:{value:data(ty,12,25)}}
 }
 const load=()=>loading??=base().catch(e=>{loading=null;throw e})
 // 지하·바깥·길: 25종 정밀 모형을 한 장에 다 올려 두고 멀든 가깝든 늘 그것 하나만 씀(광수 12/26 19:48 '멀리서부터 다 똑같이'). 바꿔치기가 없으니 문을 열 때도 모양이 안 바뀜
@@ -122,7 +122,7 @@ async function loadAll37(){
    const s=sin(c.yaw),k=cos(c.yaw),x=d.x*k-d.z*s,z=d.z*k+d.x*s,e=Math.asin(min(1,max(0,d.y)))*D;let b=0;while(b<hide.band.length-2&&e>=hide.band[b+1])b++;const a=((Math.atan2(x,z)*D%360)+360)%360,bit=b*hide.na+min(hide.na-1,floor(a/(360/hide.na))),key=c.type*1000+bit
    let l=memo.get(key);if(!l){l=[];l.tri=0;for(let i=0;i<r.size.length;i++)if(r.mask(i,bit)){l.push(i+r.m0,r.shell[i*2+1]);l.tri+=r.size[i]}memo.set(key,l)}return l}
   // 닫힌 차가 화면에서 1 m = px 점(CSS)일 때 쓸 벌. 겉모양 오차가 기기 점의 반보다 작은 것만, 없으면 null(온 모양)
-  const err=fb?.h.err||[0];if(fb){const t=uni.types.value;fb.h.cars.forEach((c,i)=>t.image.data.set(c.back,(i*10+9)*4));t.needsUpdate=true}
+  const err=fb?.h.err||[0];if(fb){const t=uni.types.value;fb.h.cars.forEach((c,i)=>c.back.forEach((b,l)=>t.image.data.set(b,(i*12+9+l)*4)));t.needsUpdate=true}
   const pick=(type,px)=>{let l=globalThis.Fine45?Fine45.level(err,px):0;while(l>0&&!fine[type]?.[l-1])l--;return l?fine[type][l-1]:null}
   return {near,tris,fine,err,pick,view:hide&&!/[?&]carhide=0/.test(location.search)?view:()=>null,tex:sheet({out,rows})}
 }
@@ -174,8 +174,8 @@ void main(){
  texelFetch(pal,ivec2(int(w.x>>24),0),0);kind=vec4(tint.a,E.y,E.z,part==5?E.w:0.);
  if(tint.a<.5)tint.rgb=C.rgb;lamp=vec4(C.w,C.rgb);
  if(k<0||w==uvec2(0u))gl_Position=vec4(0.,0.,2.,1.);else gl_Position=projectionMatrix*viewMatrix*vec4(wP,1.);
- // 줄인 벌에서는 칠과 그 위에 얹힌 유리·테가 서로 뚫지 않게 칠만 조금 뒤로(차·벌마다 구울 때 고른 값, 차종 표 9칸째)
- if(lv>4&&(tint.a<.5||thin26>.5))gl_Position.z+=texelFetch(types,ivec2(9,ty),0)[lv-5]*abs(projectionMatrix[2][2])*gl_Position.w;
+ // 줄인 벌에서는 겹쳐 붙은 칠·검은 판·유리가 서로 뚫지 않게 차례대로 조금 뒤로(차·벌마다 구울 때 고른 값, 차종 표 9~11칸)
+ if(lv>4){vec3 bk=texelFetch(types,ivec2(4+lv,ty),0).xyz;gl_Position.z+=(tint.a<.5||thin26>.5?bk.x:tint.a<1.5?bk.y:bk.z)*abs(projectionMatrix[2][2])*gl_Position.w;}
 }`
 // 빛: 지하는 천장 등줄이 차에 비침(overhead), 밖은 하늘이 비침
 const FS=`

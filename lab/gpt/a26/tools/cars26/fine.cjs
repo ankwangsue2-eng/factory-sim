@@ -2,7 +2,9 @@
 // 화면에서 반 점보다 작은 조각만 빼는 차례표 굽기(광수 12/27 11:45): node tools/cars26/fine.cjs <나올 폴더> <차…>   ·  node tools/cars26/fine.cjs --묶기 <폴더> → packs/cars26/fine.bin
 //  꼭짓점은 near-*.bin 그대로, 세모 차례만 더 구움(겉모양이 err 안에서만 움직임). 칠·유리·검은 테 경계는 보호하고 이음 고무선 표시도 그대로 옮김. 숨김 표(hide.bin)의 '한 번이라도 보이는' 세모에서 시작.
 //  벌마다 그 벌을 쓰는 가장 가까운 거리(오차 = 0.5 점)의 그림을 온 모양과 견줘 다르면 덜 줄인 것을 씀. near-*.bin·hide.bin 이 바뀌면 다시. MESHOPT = meshoptimizer 를 npm 으로 받은 폴더
-const fs=require('fs'),path=require('path'),zlib=require('zlib'),D=path.join(__dirname,'../../packs/cars26/'),ERR=(process.env.ERR||'.012,.04,.08').split(',').map(Number),TRI=32,LIM=+(process.env.LIM||1),BACK=[.6,.3,.12,0],TRY=[[1,.5,3],[1,.7,6],[.8,.5,4],[.6,.7,5],[.45,.8,6],[.35,1,6],[.25,1,8],[.15,1,10],[.08,1,10]]
+const fs=require('fs'),path=require('path'),zlib=require('zlib'),D=path.join(__dirname,'../../packs/cars26/'),ERR=(process.env.ERR||'.006,.018,.05').split(',').map(Number),TRI=32,LIM=+(process.env.LIM||1)
+// 겹쳐 붙은 판(유리 위 테·유리 밑 검은 판·칠)이 서로 뚫지 않게 뒤로 미는 깊이(오차의 몇 배): [칠·가는 고무선, 유리, 나머지]
+const BACK=[[.6,0,.3],[.6,.3,0],[.6,0,0],[.3,0,.15],[.3,0,0],[.12,0,.06],[0,0,0]],TRY=[[1,.5,6],[1,.7,6],[.8,.5,4],[.6,.7,5],[.45,.8,6],[.35,1,6],[.25,1,8],[.15,1,10],[.08,1,10]]
 const open=b=>{const n=b.readUInt32LE(0);return{h:JSON.parse(b.subarray(4,4+n)),b:b.subarray(4+n)}},un=f=>zlib.gunzipSync(fs.readFileSync(D+f)),head=open(un('base.bin')).h
 // 부위 p 의 꼭짓점 번호는 부위 안에서 셈(near-*.bin 의 묶음 k 그대로)
 function near(key){const q=open(un('near-'+key+'.bin')),V=[],T=[],base=[],buf=q.b;let at=0
@@ -19,7 +21,7 @@ function img(m,tris,[a,e],px,back=0,K=3,off=0){const s=1/px*K,W=Math.ceil(6/px)*
  const X=new Float32Array(m.n),Y=new Float32Array(m.n),Q=new Float32Array(m.n);for(let i=0;i<m.n;i++){const x=m.P[i*3],y=m.P[i*3+1]-.75,z=m.P[i*3+2];X[i]=(x*u[0]+z*u[2])*s+W/2+off*K;Y[i]=(x*v[0]+y*v[1]+z*v[2])*s+W/2+off*K;Q[i]=x*d[0]+y*d[1]+z*d[2]}
  for(const t of tris){const i=t[0],j=t[1],k=t[2],D=(X[j]-X[i])*(Y[k]-Y[i])-(Y[j]-Y[i])*(X[k]-X[i]);if(Math.abs(D)<1e-9)continue
   const ya=Math.max(0,Math.ceil(Math.min(Y[i],Y[j],Y[k])-.5)),yb=Math.min(W-1,Math.floor(Math.max(Y[i],Y[j],Y[k])-.5)),xa=Math.max(0,Math.ceil(Math.min(X[i],X[j],X[k])-.5)),xb=Math.min(W-1,Math.floor(Math.max(X[i],X[j],X[k])-.5));if(ya>yb||xa>xb)continue
-  const p=head.pal[m.V[k][0]>>>24],cls=p[0],dz=cls===0||t[3]?back:0;let c=cls===0?[.42,.12,.10]:[p[1]/255,p[2]/255,p[3]/255].map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
+  const p=head.pal[m.V[k][0]>>>24],cls=p[0],dz=back?back[cls===0||t[3]?0:cls===1?1:2]:0;let c=cls===0?[.42,.12,.10]:[p[1]/255,p[2]/255,p[3]/255].map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4)
   if(t[3]){const q=Math.min(1,WIDE[t[3]]/px)**2;c=c.map((v,i)=>v*q+[.42,.12,.10][i]*(1-q))}
   for(let y=ya;y<=yb;y++)for(let x=xa;x<=xb;x++){const fx=x+.5-X[i],fy=y+.5-Y[i],g=(fx*(Y[k]-Y[i])-fy*(X[k]-X[i]))/D,h=((X[j]-X[i])*fy-(Y[j]-Y[i])*fx)/D;if(g<0||h<0||g+h>1)continue;const z=Q[i]*(1-g-h)+Q[j]*g+Q[k]*h-dz,o=y*W+x;if(z<=Z[o])continue;Z[o]=z
    let nx=0,ny=0,nz=0;for(const [q,w]of [[i,1-g-h],[j,g],[k,h]]){nx+=m.N[q*3]*w;ny+=m.N[q*3+1]*w;nz+=m.N[q*3+2]*w}const l=(nx*d[0]+ny*d[1]+nz*d[2]<0?-1:1)/(Math.hypot(nx,ny,nz)||1);nx*=l;ny*=l;nz*=l
@@ -39,15 +41,16 @@ async function make(key,out){const {MeshoptSimplifier:S}=require(path.join(proce
  m.n=m.V.length;m.P=new Float32Array(m.n*3);m.N=new Float32Array(m.n*3);m.V.forEach(([a,b],i)=>{m.P.set([(a&4095)/4095*2.5-1.25,(a>>>12&4095)/4095*2.05-.05,(b&8191)/8191*5.5-2.75],i*3);m.N.set(nor(b),i*3)})
  // 부위마다, 재료(색 번호+이음 굵기)마다 갈라진 꼭짓점. 세모의 색은 마지막 꼭짓점이 정함(flat)
  const runs=m.parts.map((part,k)=>{const T=[],id=new Map(),src=[],mat=[],cd=[],I=[];for(let t=0;t<nT;t++)if(ever[t]&&m.T[t][3]===k){const q=m.T[t],ma=(m.V[q[2]][0]>>>24)*8+code[t];for(let e=0;e<3;e++){const kk=q[e]*2048+ma;let v=id.get(kk);if(v===undefined){v=src.length;id.set(kk,v);src.push(q[e]);mat.push(ma)}I.push(v)}}
-  const at=new Map(),pos=new Float32Array(src.length*3),nn=new Float32Array(src.length*6),lock=new Uint8Array(src.length);src.forEach((s,i)=>{for(let e=0;e<3;e++){pos[i*3+e]=m.P[s*3+e];nn[i*6+e]=m.N[s*3+e]}const L=look(mat[i]);for(let e=0;e<3;e++)nn[i*6+3+e]=L[e];const w=(m.V[s][0]&0xffffff)+'_'+(m.V[s][1]&8191);let a=at.get(w);if(!a)at.set(w,a=new Set());a.add(mat[i])});src.forEach((s,i)=>{if(at.get((m.V[s][0]&0xffffff)+'_'+(m.V[s][1]&8191)).size>1)lock[i]=2})
+  const at=new Map(),pos=new Float32Array(src.length*3),nn=new Float32Array(src.length*6),lock=new Uint8Array(src.length);src.forEach((s,i)=>{for(let e=0;e<3;e++){pos[i*3+e]=m.P[s*3+e];nn[i*6+e]=m.N[s*3+e]}const L=look(mat[i]);for(let e=0;e<3;e++)nn[i*6+3+e]=L[e];const w=(m.V[s][0]&0xffffff)+'_'+(m.V[s][1]&8191);let a=at.get(w);if(!a)at.set(w,a=new Set());a.add(mat[i]>>>3)});// 유리가 다른 재료와 만나는 테두리는 지킴(안 지키면 옆유리가 까맣게 먹힘)
+  src.forEach((s,i)=>{const a=at.get((m.V[s][0]&0xffffff)+'_'+(m.V[s][1]&8191));if(a.size>1&&[...a].some(v=>head.pal[v][0]===1))lock[i]=2})
   return {part,k,src,mat,I:Uint32Array.from(I),pos,nn,lock}})
  // 세모마다 마지막 꼭짓점의 재료가 그 세모 재료(같은 재료끼리만 이어지므로 셋 다 같음)
  const tri=L=>{const o=[];L.forEach((I,r)=>{const q=runs[r];for(let i=0;i<I.length;i+=3)o.push([q.src[I[i]],q.src[I[i+1]],q.src[I[i+2]],q.mat[I[i+2]]&7])});return o}
  const full=runs.map(q=>q.I),cnt=L=>L.reduce((a,v)=>a+v.length/3,0),lv=[],info=[],bks=[],FT=tri(full);let prev=full
- for(const e of ERR){const px=2*e,A=VIEWS.map(v=>img(m,FT,v,px)),F=ALL.map(v=>img(m,FT,v,px,0,1)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length,base=mean(ALL.map((v,i)=>odd(F[i],img(m,FT,v,px,0,1,.5))[0]));let got=null,last
-  for(const [f,nw,wc] of TRY){const L=runs.map(q=>{if(!q.I.length)return q.I;const w=e*nw,c=e*wc,[I]=S.simplifyWithAttributes(q.I,q.pos,3,q.nn,6,[w,w,w,c,c,c],null,0,e*f,['ErrorAbsolute','Permissive','Prune']);for(let i=0;i<I.length;i+=3)last3(q,I,i);return I});if(cnt(L)>=cnt(prev)*.95)continue
-   const B=tri(L);for(const bk of BACK){let cl=-1,w=9;cl=0;for(let i=0;i<VIEWS.length&&!cl;i++)cl=odd(A[i],img(m,B,VIEWS[i],px,e*bk))[1];if(!cl)w=mean(ALL.map((v,i)=>odd(F[i],img(m,B,v,px,e*bk,1))[0]))/base;const z=[[f,nw,wc,bk].join('/'),cnt(L),+w.toFixed(2),cl];if(!last||w<last[2])last=z;if(process.env.V)console.log(' ',key,e,...z,'반 점 밀면',base.toFixed(3));if(w<=LIM&&!cl){got=L;last=z;break}}if(got)break}
-  if(got)prev=got;lv.push(got||(lv.length?lv[lv.length-1]:null));info.push(got?last:['못 씀',...(last||[])]);bks.push(got?+(e*last[0].split('/')[3]).toFixed(5):bks[bks.length-1]||0)}
+ for(const e of ERR){const px=2*e,A=VIEWS.map(v=>img(m,FT,v,px)),F=ALL.map(v=>img(m,FT,v,px,0,1)),mean=a=>a.reduce((x,y)=>x+y,0)/a.length,base=mean(ALL.map((v,i)=>odd(F[i],img(m,FT,v,px,0,1,.5))[0]));let got=null,last,gb
+  for(const [f,nw,wc] of TRY){const L=runs.map(q=>{if(!q.I.length)return q.I;const w=e*nw,c=e*wc,[I]=S.simplifyWithAttributes(q.I,q.pos,3,q.nn,6,[w,w,w,c,c,c],q.lock,0,e*f,['ErrorAbsolute','Permissive','Prune']);for(let i=0;i<I.length;i+=3)last3(q,I,i);return I});if(cnt(L)>=cnt(prev)*.95)continue
+   const B=tri(L);for(const bz of BACK){const bk=bz.map(v=>+(v*e).toFixed(5));let cl=-1,w=9;cl=0;for(let i=0;i<VIEWS.length&&!cl;i++)cl=odd(A[i],img(m,B,VIEWS[i],px,bk))[1];if(!cl)w=mean(ALL.map((v,i)=>odd(F[i],img(m,B,v,px,bk,1))[0]))/base;const z=[[f,nw,wc,bz].join('/'),cnt(L),+w.toFixed(2),cl];if(!last||w<last[2])last=z;if(process.env.V)console.log(' ',key,e,...z,'반 점 밀면',base.toFixed(3));if(w<=LIM&&!cl){got=L;last=z;gb=bk;break}}if(got)break}
+  if(got)prev=got;lv.push(got||(lv.length?lv[lv.length-1]:null));info.push(got?last:['못 씀',...(last||[])]);bks.push(got?gb:bks[bks.length-1]||[0,0,0])}
  // 담기: 벌·부위·이음 굵기마다 [부위 묶음 k, 굵기, 세모 수], 꼭짓점 번호(부위 안) 차이값
  const H=[],I=[];lv.forEach((L,l)=>{const g=[];if(L&&(!l||L!==lv[l-1]))L.forEach((ix,r)=>{const q=runs[r];for(let cd=0;cd<8;cd++){let n=0;for(let i=0;i<ix.length;i+=3)if((q.mat[ix[i+2]]&7)===cd){n++;for(let e=0;e<3;e++)I.push(q.src[ix[i+e]]-m.base[r])}if(n)g.push([r,cd,n])}});H.push(L?(l&&L===lv[l-1]?l-1:g):-1)})
  const b=Buffer.alloc(I.length*2);let p=0;I.forEach((v,i)=>{const d=v-p;p=v;const z=(d<<1)^(d>>31);if(z>65535)throw Error('차이값 넘침');b[i]=z&255;b[i+I.length]=z>>>8});fs.mkdirSync(out,{recursive:true});const j=Buffer.from(JSON.stringify({key,tris:nT,sig:c.sig,back:bks,l:H,n:I.length})),l=Buffer.alloc(4);l.writeUInt32LE(j.length);fs.writeFileSync(path.join(out,key+'.fine'),Buffer.concat([l,j,b]))
