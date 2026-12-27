@@ -268,6 +268,7 @@ function view(A,T,bodies){
       g.box(ink,-.10,.86,.45,.10,.15,.05);g.bar(metal,[-.10,0,.46],[-.10,.86,.46],.018);g.box(ink,-.10,.012,.46,.2,.024,.2);g.box(m>=620?0x78ffbb:0xe05a45,-.10,.905,.423,.05,.018,.005)
       if(visible(x,z))props.add(g.list,[x,h,z],r)
      }
+     if(q?.tale41){G.MomBLD.tale(props,a,batch,j,q,h);continue}
      if(q?.sceneBLD){crewBLD(props,a,batch,j,q,h);continue}
      if(!q?.night36||!q.c||['식사','휴게','근무'].includes(q.c))continue
      const pos=[q.x,h+(q.lift||0),q.z],sex=G.STAFF6_DATA?.models?.[a.body6]?.sex||'M'

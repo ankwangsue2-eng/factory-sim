@@ -286,7 +286,7 @@ G.Day33Scene=async function(A,hooks){
    else locals(k,m,list,local,G.Service38A3?.collect?.(k,m,list,C))
    G.People40?.round(k,m,list,C)
   }
-  if(!dawn&&k!=='OUT')G.MomBLD?.crew?.(k,m,list,A) // 건물 G8·G9
+  if(!dawn&&k!=='OUT')G.MomBLD?.crew?.(k,m,list,A,C) // 건물 G8·G9 · G16~G39(tales41)
   if(journey&&!dawn)journey.collect(k,m,list,camera,C)
   if(k==='OUT'&&G.MomBLD?.atFront(m)){
    const doorStaff=G.MomBLD.front(m)
@@ -359,6 +359,7 @@ G.Day33Scene=async function(A,hooks){
  let stair=0
  A.stairsTime=t=>{if(A.state().escalator)stair=t;return stair}
  A.elevator=(car,id,k,base,floor)=>{
+  if(G.MomBLD?.cab?.(car,id,k,floor,A))return
   if(G.Home38?.car(car,id,k,floor))return
   if(G.Service38A3?.elevator?.(car,id,k,floor,A.minute))return
   if(A.night362?.elevator(k,id,car))return

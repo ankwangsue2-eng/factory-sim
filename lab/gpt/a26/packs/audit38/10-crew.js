@@ -82,6 +82,7 @@ function stairway(from,to){
  lines.set(id,t);return t
 }
 
+E.stairway=stairway
 E.schedule=(day,c)=>{
  if(c.trips38||!G.Lift35||!c.roles?.length)return
  const L=day.lift35||G.Lift35.setup(day,{}),entries=new Map(),all=[],failed=[],jobs=[]
