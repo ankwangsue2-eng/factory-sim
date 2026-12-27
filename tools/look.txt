@@ -1,1 +1,2 @@
-python3 tools/cells_look.py out 7 5F 6F 7F 9F
+python3 tools/big_guard_test.py 1F
+python3 tools/cells_look.py out 1,4,6,9 B1 1F 5F; python3 tools/big_guard_test.py 7F
