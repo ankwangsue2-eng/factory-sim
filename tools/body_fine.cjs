@@ -26,7 +26,7 @@ function extras(){const vm=require('vm'),g={console,URLSearchParams,location:{se
   const pos=new Float32Array(m.nv*3),A=new Float32Array(m.nv*8);for(let i=0;i<m.nv;i++){for(let c=0;c<3;c++){pos[i*3+c]=m.P[i*3+c]/16000;A[i*8+c]=m.C[i*4+c]/255}
    let x=m.N[i*4]/255*2-1,y=m.N[i*4+1]/255*2-1,z=1-Math.abs(x)-Math.abs(y);const q=max(-z,0);x+=x>=0?-q:q;y+=y>=0?-q:q;const l=hypot(x,y,z)||1;A[i*8+3]=x/l;A[i*8+4]=y/l;A[i*8+5]=z/l;A[i*8+6]=m.T[i*2]/65535;A[i*8+7]=m.T[i*2+1]/65535}
   const B=buckets(id,m),rows=[];B.forEach((b,k)=>{let prev=b;const row=[b.length];T[0]+=b.length/3;per[k][0]+=b.length/3
-   ERR.forEach((e,l)=>{let q=prev;if(b.length&&k&&k!==3/* 원래 옷·신발은 옷장이 갈아입혀서 안 그림 */){const w=e;q=Array.from(S.simplifyWithAttributes(Uint32Array.from(b),pos,3,A,8,[w,w,w,w*1.5,w*1.5,w*1.5,w*4,w*4],null,0,e,l>1||k===0||k===3?['ErrorAbsolute','Permissive','Prune']:['ErrorAbsolute','Prune'])[0]);if(q.length>=prev.length*.93)q=prev}
+   ERR.forEach((e,l)=>{let q=prev;if(b.length&&(l||k&&k!==3)/* 원래 옷·신발은 몇 사람(아이·운전하는 사람)만 입어 4 mm 벌은 안 구움(파일 크기) */){const w=e;q=Array.from(S.simplifyWithAttributes(Uint32Array.from(b),pos,3,A,8,[w,w,w,w*1.5,w*1.5,w*1.5,w*4,w*4],null,0,e,l>1||k===0||k===3?['ErrorAbsolute','Permissive','Prune']:['ErrorAbsolute','Prune'])[0]);if(q.length>=prev.length*.93)q=prev}
     if(q===prev&&l)row.push(-1,0);else if(q===prev)row.push(-1,0);else{row.push(at,q.length);out.push(q);at+=q.length}prev=q;T[l+1]+=q.length/3;per[k][l+1]+=q.length/3});rows.push(row)})
   head.models[key]=rows}
  // 가방·모자·안경 같은 덧붙임(코드가 만드는 모양): 이름/꼭짓점 수/차례 수로 찾음
