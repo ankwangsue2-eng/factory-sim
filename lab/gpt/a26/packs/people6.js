@@ -7868,6 +7868,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  let who6=null
  const STAFF_SEX={office:'F',desk:'F',brand:'F',tech:'M'},sexOf=a=>a.kid6||a.familyBody29?null:
    a.sex33||a.sex||({guest_26:'F',guest_27:'M'})[a.work6]||(a.role==='guest'?looks[a.face6]:null)
+ const lonely=(nav,p)=>{for(const a of active)if(a.f?.nav===nav&&(dsq(a.x-p[0],a.y-p[1])<36||a.goal&&dsq(a.goal[0]-p[0],a.goal[1]-p[1])<36))return false;return true}
  function freeSlot(arr,nav,x,y,range=0,filter=null){
    if(!arr.length)return null
    let start=Math.floor(random()*arr.length),best=null,score=1e9
@@ -7877,6 +7878,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      if(!range){if(!v.blockedExit29&&!nav.inWC38(p[0],p[1]))return v;continue}
      // 대기 위치와 겹치는 벤치만 건너뛴다. 다른 자리의 추첨 순서는 유지한다.
      let s=dsq(p[0]-x,p[1]-y)+random()*range
+     if(s-420<score&&lonely(nav,p))s-=420 // 둘레 6 m 에 아무도 없고 가는 사람도 없는 자리는 20 m 밖에서도 찾아감(남쪽 휴게실·마당이 늘 비던 것)
      if(!v.blockedExit29&&s<score){best=v;score=s}
    }
    return best

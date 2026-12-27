@@ -58,7 +58,9 @@ function focus(i){
 }
 const P7={n:0,pair:0,tight:0,big:0,max:0,up:0,at:new Map(),who:{}}
 const LINE7=/^(line|queue|returnWait|passWait|rackWait|pay|menu)$/
+const SPOT7=(()=>{const m=new Map();for(const q of [...(f.p.rests||[]),...f.p.walk]){const p=q.q||q.seat||q;const k=Math.round(p[0]/9)*9+','+Math.round(p[1]/9)*9;if(!m.has(k))m.set(k,{p,n:0,miss:0})}return m})()
 function pack(){P7.n++
+ for(const v of SPOT7.values())if(!s.active.some(a=>a.f===f&&Math.hypot(a.x-v.p[0],a.y-v.p[1])<6))v.miss++
  const L=s.active.filter(a=>a.f===f&&!a.ride6&&!a.wc33&&!(a.sit4>.3)&&!(a.chair>=0&&!a.goal)),up=L.map((_,i)=>i),root=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i};P7.up+=L.length
  for(let i=0;i<L.length;i++)for(let j=0;j<i;j++){const a=L[i],b=L[j],dx=a.rx-b.rx,dy=a.ry-b.ry;if(Math.abs(dx)>.75||Math.abs(dy)>.75)continue;const d=Math.hypot(dx,dy);if(d>=.75)continue
   const kin=a.fam6&&a.fam6===b.fam6||a.party29&&a.party29===b.party29||a.pair&&a.pair===b.pair||a.s&&(a.s===b.s||a.s.cash===b||b.s?.cash===a),wait=LINE7.test(a.state)&&LINE7.test(b.state);if(d<(wait?.5:.6)&&!kin){P7.pair++;if(!a.goal&&!b.goal&&!(a.party29||b.party29))P7.still=(P7.still||0)+1;{const g=Math.round(((a.rx+b.rx)/2)/2)*2+','+Math.round(((a.ry+b.ry)/2)/2)*2;(P7.pl??={})[g]=(P7.pl[g]||0)+1}if(d<.54)P7.tight++;const k=[a,b].map(v=>(v.party29?'일행/'+(v.party29===a.party29&&v.party29===b.party29?'같은':'딴')+(v.intent29||''):v.role+'/'+v.state)).sort().join(' + ');P7.who[k]=(P7.who[k]||0)+1}
@@ -80,7 +82,7 @@ for(let i=1;i<=+seconds*8;i++){
  if(bench){const u=process.cpuUsage(usage);cpu+=(u.user+u.system)/1000}
  if(!bench){if(X?.watch)X.watch(s);inspect(i)}
 }
-const z=s.report();const T=P7.n||1;const top=[...P7.at].sort((a,b)=>b[1].t-a[1].t).slice(0,8).map(([k,v])=>[k,v.t,v.max,Object.entries(v.st).sort((a,b)=>b[1]-a[1]).slice(0,4).map(q=>q.join(':')).join(' ')]);R.pack={'서로0.6아래짝/순간':+(P7.pair/T).toFixed(2),'100명당':+(P7.pair/P7.up*100).toFixed(2),'둘다선짝':+((P7.still||0)/T).toFixed(2),짝자리:Object.entries(P7.pl||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(q=>q.join(':')).join(' '),'0.54아래':+(P7.tight/T).toFixed(2),'덩어리/순간':+(P7.big/T).toFixed(2),'가장큰':P7.max,'서있는사람':+(P7.up/T).toFixed(0),자리:top,짝:Object.entries(P7.who).sort((a,b)=>b[1]-a[1]).slice(0,8)}
+const z=s.report();const T=P7.n||1;const top=[...P7.at].sort((a,b)=>b[1].t-a[1].t).slice(0,8).map(([k,v])=>[k,v.t,v.max,Object.entries(v.st).sort((a,b)=>b[1]-a[1]).slice(0,4).map(q=>q.join(':')).join(' ')]);R.pack={'늘빈곳':[...SPOT7].filter(([,v])=>v.miss>P7.n*.9).map(q=>q[0]).join(' '),'빈비율':+([...SPOT7.values()].reduce((n,v)=>n+v.miss,0)/P7.n/SPOT7.size).toFixed(2),'서로0.6아래짝/순간':+(P7.pair/T).toFixed(2),'100명당':+(P7.pair/P7.up*100).toFixed(2),'둘다선짝':+((P7.still||0)/T).toFixed(2),짝자리:Object.entries(P7.pl||{}).sort((a,b)=>b[1]-a[1]).slice(0,8).map(q=>q.join(':')).join(' '),'0.54아래':+(P7.tight/T).toFixed(2),'덩어리/순간':+(P7.big/T).toFixed(2),'가장큰':P7.max,'서있는사람':+(P7.up/T).toFixed(0),자리:top,짝:Object.entries(P7.who).sort((a,b)=>b[1]-a[1]).slice(0,8)}
 Object.assign(R,{moments:moments.tallies,visible:sampleCount/costs.length,bench,wall:z.wall,touch:z.touch,swept:z.swept,jump:z.jump,invalid:z.invalid,ids:z.badId,peakWait:z.peakWait,sales:z.sales,meals:z.done,food:food?.check(),things:store?.things.audit(),cart:X?.cartStat?.(),freed:X?.freed||0,summary:e?.stats})
 const sort=costs.slice().sort((a,b)=>a-b),avg=arr=>arr.reduce((x,y)=>x+y,0)/arr.length
 R.ms={cpu:bench?cpu/costs.length:undefined,average:avg(costs),warm:avg(costs.slice(Math.min(400,costs.length>>1))),p50:sort[sort.length>>1],p95:sort[Math.floor(sort.length*.95)],max:sort.at(-1)}
