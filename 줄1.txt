@@ -1,0 +1,12 @@
+맞는 사람 12 열림 41
+52 {'id': 8, 'role': 'employee', 'state': 'sit', 'body': 'office', 'hat': '', 'hair': 'guest_11', 'face': 'guest_13', 'job': '', 'carry': [], 'bag': '', 'x': 271.5, 'z': -40.708}
+58 {'id': 9, 'role': 'employee', 'state': 'sit', 'body': 'desk', 'hat': '', 'hair': 'guest_13', 'face': 'guest_15', 'job': 'info', 'carry': [], 'bag': '', 'x': 272.9, 'z': -40.708}
+64 {'id': 11, 'role': 'employee', 'state': 'sit', 'body': 'tech', 'hat': 'base34_39', 'hair': 'guest_18', 'face': 'guest_14', 'job': '', 'carry': [], 'bag': '', 'x': 274.3, 'z': -40.708}
+70 {'id': 14, 'role': 'employee', 'state': 'sit', 'body': 'brand', 'hat': '', 'hair': 'guest_05', 'face': 'guest_17', 'job': 'shop', 'carry': [], 'bag': '', 'x': 328.9, 'z': -40.708}
+74 {'id': 19, 'role': 'employee', 'state': 'sit', 'body': 'tech', 'hat': '', 'hair': 'guest_27', 'face': 'guest_14', 'job': '', 'carry': [], 'bag': '', 'x': 330.2, 'z': -43.458}
+78 {'id': 12, 'role': 'employee', 'state': 'sit', 'body': 'office', 'hat': '', 'hair': 'guest_09', 'face': 'guest_19', 'job': '', 'carry': [], 'bag': '', 'x': 326.1, 'z': -40.708}
+오류 []
+합격 15F 서있는 사람 39 0.6 아래 짝/순간 0.17 100명당 0.43 덩어리/순간 0.0 가장 큰 3 손수레 뚫음 0 앉은 사람 16 보기 [] 막힌 물건 [0, '[]'] 오류 []
+불합격 9F 서있는 사람 143 0.6 아래 짝/순간 3.0 100명당 2.1 덩어리/순간 1.0 가장 큰 7 손수레 뚫음 0 앉은 사람 1 보기 [[0.59, "stroll", "salesReady36", 269.3, -35.4], [0.54, "visit36", "salesReady36", 269.8, -34.9]] 막힌 물건 [0, '[]'] 오류 []
+불합격 3F 서있는 사람 343 0.6 아래 짝/순간 9.58 100명당 2.8 덩어리/순간 3.0 가장 큰 10 손수레 뚫음 0 앉은 사람 6 보기 [[0.55, "stroll", "stroll", 269, -17.8], [0.55, "stroll", "stroll", 283.5, 9.4], [0.6, "stroll", "gate", 330.9, 8.2], [0.55, "partyWalk", "stroll", 309, 15.3], [0.6, "partyWalk", "partyWalk", 309.4, 15.7]] 막힌 물건 [0, '[]'] 오류 []
+불합격 7F 서있는 사람 274 0.6 아래 짝/순간 4.92 100명당 1.79 덩어리/순간 1.75 가장 큰 9 손수레 뚫음 0 앉은 사람 82 보기 [[0.58, "partyWalk", "serverWalk", 278.8, 8], [0.57, "partyWalk", "partyWalk", 278.9, -10], [0.55, "partyWalk", "gate", 278.8, -31], [0.53, "partyWalk", "gate", 277.1, -37.8], [0.58, "partyWalk", "gate", 277.1, -36.7]] 막힌 물건 [0, '[]'] 오류 []
