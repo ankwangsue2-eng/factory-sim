@@ -1,2 +1,2 @@
-BASE=815c5d971c801de7e8d599ad72374846a0a064a1 Q='&prelink=1' python3 tools/same_view.py out B3 B1 2F 12F
-BASE=815c5d971c801de7e8d599ad72374846a0a064a1 python3 tools/same_view.py --pre && DIR=a26pre TAG=전_ python3 tools/load_time.py out B3 B1 2F 7F 12F && Q='&prelink=1' TAG=후_ python3 tools/load_time.py out B3 B1 2F 7F 12F && Q='&prelink=0' python3 tools/same_view.py out 7F
+PROG=1 TAG=_p python3 tools/load_gl.py out 12F 2F
+FROM=3F PROG=1 TAG=_p python3 tools/load_gl.py out 2F; FROM=11F PROG=1 TAG=_p python3 tools/load_gl.py out 12F
