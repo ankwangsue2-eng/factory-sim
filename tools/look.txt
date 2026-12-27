@@ -1,2 +1,2 @@
-python3 tools/zfight_dump.py out --검사 4F 1F 7F 3F 14F 10F 5F
-python3 tools/zfight_dump.py out --검사 B1 15F 13F 17F 16F 12F 11F 2F
+python3 tools/zfight_who.py out 6F 300,26,-8,.4,.9,36 300,1340,470,1385
+python3 tools/zfight_look.py out/새 14F 8F 7F
