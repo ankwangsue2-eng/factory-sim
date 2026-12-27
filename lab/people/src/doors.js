@@ -244,7 +244,8 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
    const d=q.kind==='slide'&&[...C.doors||[],...C.autoWC193||[]].find(d=>q.live?d.id===q.live:d.setOpen&&near(q,d.x,d.y)&&abs((d.h??G)-G)<1.2);if(d){list.push({q,d,own:d.portal195,set:v=>d.setOpen(v)});if(d.portal195)d.portal195=false;continue}
    const L=C.staff14?.leaves?.filter(t=>!t.inside&&near(q,t.x,t.y));if(L?.length){list.push(staff14(q,L));continue}
    const v=Object.values(C.vip17?.doors||{}).find(d=>near(q,d.x,d.y));if(v){list.push({q,set:t=>{v.value=v.target=t}});continue}
-   const c=C.deck25&&Object.entries(C.deck25.doors.reduce((m,d)=>((m[d.id]??=[]).push(d),m),{})).find(([,g])=>near(q,g.reduce((s,d)=>s+(d.at7??=[...d.center])[0],0)/g.length,g.reduce((s,d)=>s+d.at7[1],0)/g.length));if(c){list.push({q,set:t=>C.deck25.setDoor(c[0],t)});continue}
+   // 16층: 문짝이 닫힌 자리(home)로 찾음(center 는 열리면 옮겨 감). 여닫이는 엔진이 미는 쪽(q.dir) 그대로 두 쪽으로 엶 — 층은 +가 방 안쪽(into)이라 문 법선과 견줘 부호를 맞춤(전에는 음수가 0 으로 잘려 닫힌 그림을 뚫고 감, 12/27 16층 14번)
+   const c=C.deck25&&Object.entries(C.deck25.doors.reduce((m,d)=>((m[d.id]??=[]).push(d),m),{})).find(([,g])=>near(q,g.reduce((s,d)=>s+(d.home||(d.at7??=[...d.center]))[0],0)/g.length,g.reduce((s,d)=>s+(d.home||d.at7)[1],0)/g.length));if(c){const I=c[1][0].into,k=q.kind==='swing'&&I?(I[0]*q.n[0]-I[1]*q.n[1]<0?-1:1)*cfg.turn/(Math.PI/2):1;list.push({q,set:t=>C.deck25.setDoor(c[0],t*k)});continue}
    rest.push(q)}
   const M=rest.length?createLeaves6(globalThis.THREE,C,rest,G):null;for(const q of rest){const r=M.of(q);list.push({q,r,set:(v,th)=>M.set(r,th)})}
   const pose=q=>q.kind==='card'?q.slide?[q.th[0]/cfg.turn,q.th[1]/cfg.turn].map(v=>min(1,v)):q.th.slice():q.kind==='swing'?[q.v*cfg.turn*q.dir,q.v*cfg.turn*q.dir]:[q.v,q.v]
