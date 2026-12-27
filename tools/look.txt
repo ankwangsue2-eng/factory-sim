@@ -1,2 +1,2 @@
-sh tools/vmd_people.sh out 2F 3F 4F 5F 6F
-sh tools/vmd_people.sh out 1F:160 7F 8F 9F 10F
+export FLOAT_URL=http://127.0.0.1:8977; python3 tools/vmd_look.py out 1F 5F 6F --넉장 & python3 tools/vmd_look.py out 4F 2F 3F --넉장 & wait
+export FLOAT_URL=http://127.0.0.1:8977; python3 tools/vmd_look.py out 8F 9F 10F --넉장 & python3 tools/vmd_look.py out B1 7F --넉장; wait
