@@ -4280,6 +4280,7 @@ const Fine45=window.Fine45={on:new URLSearchParams(location.search).get('fine45'
 // 움직이지 않는 큰 물건(테라스 카페·작은 모형 차·쇼윈도·바깥벽 장식·가로 시설·유리 안 실내)에도 같은 규칙: 화면에 비친 오차가 반 점보다 작은 조각만 안 그림.
 // 꼭짓점은 그대로 두고 세모 차례만 크기별로 한 벌씩(만들기 전에는 온 모양). meshoptimizer 로 겉모양이 e 넘게 안 움직이는 만큼만 줄임(packs/mesh45-worker.js, 따로 도는 일꾼이라 화면이 안 멈춤).
 // 그리기 직전에 갈아 끼우고 바로 되돌림 — 다가가면 온 모양. 끄기 &fine45=0, 재기 Mesh45.stats
+window.ANS_RENDERER45=()=>R // 옷장(crowdperf34.js)이 바깥 사람을 그릴 때 화면 배율을 봄
 const Mesh45=window.Mesh45=(()=>{
  const NAME=/테라스 카페 4–7F|^B13 · (three Revuelto|miniature|5 exhibition)|옷장 35 · street|^(vc|rim|box|out|inn|lin|R11 solid)$|road\/street furniture|^yard\.structure$|^실내 .+ · 가까이$|진열품 W26|^쉼터 · |^4F · 노을 언덕$|^AN’S · 디테일 1224/
  const E=[.007,.01,.0142,.02,.0283,.04,.0566,.08,.113,.16],book=new WeakMap(),jobs=new Map(),stats={builds:0,ms:0,before:0,after:0,list:{}};let timer=0

@@ -392,7 +392,7 @@ window.StreetFoot=(()=>{
    petsBLD?.end()
   }
 
-  function update(dt,fr,size,target,day){
+  function update(dt,fr,size,target,day,cam){
    const all26=fr;if(/^B\d$/.test(document.body.dataset.floor||'')){under26.fr=fr;fr=under26}
    if(frame!==sim.frame){
     frame=sim.frame
@@ -448,7 +448,7 @@ window.StreetFoot=(()=>{
     a.tier6=tier;a.screenHeight=px*a.stature;actors.push(a)}
    for(const id of drivers.keys())if(!now.has(id))drivers.delete(id)
    color.value.set(...[[1,1,1],[1,.89,.8],[.68,.73,.84]][day])
-   const q=people.paint(actors,sim.time)
+   const paint=()=>people.paint(actors,sim.time),q=window.ANS_Crowd34?.around?ANS_Crowd34.around(batch,cam,paint):paint()
    if(window.MomBLD){lastBLD(actors);hailBLD(actors);dogsBLD(actors,list)}
    if(window.RoadPerf36)RoadPerf36.pedestrians(batch,actors,q)
    const hat=wear(actors);view39?.paint(actors,batch.matrices)
