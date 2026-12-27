@@ -1,2 +1,4 @@
-AB=1 CPU=4 python3 tools/frame_prof.py out 7F 1F
-AB=1 CPU=4 python3 tools/frame_prof.py out B1 외부 14F
+python3 tools/open_seq.py 7F 1F 5F B1 14F 9F
+python3 tools/open_seq.py 17F 13F 4F 3F 2F 6F
+python3 tools/open_seq.py 16F 10F 8F 15F 12F 11F
+python3 tools/slow_walk_look.py out 7F .31 12
