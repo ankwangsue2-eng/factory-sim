@@ -1,6 +1,5 @@
-python3 tools/load_time.py out B1 B2
-python3 tools/load_time.py out B3 B4 B5
-python3 tools/load_time.py out 1F 2F 3F 4F
-python3 tools/load_time.py out 5F 6F 7F 8F
-python3 tools/load_time.py out 9F 10F 11F 12F
-python3 tools/load_time.py out 13F 14F 15F 16F 17F
+python3 tools/load_prof.py out/p1.json 1F && python3 tools/load_prof.py out/p2.json 2F
+python3 tools/load_prof.py out/p3.json 3F && python3 tools/load_prof.py out/p4.json 4F
+python3 tools/load_prof.py out/p5.json 5F && python3 tools/load_prof.py out/p6.json 6F
+python3 tools/load_prof.py out/p7.json 7F && python3 tools/load_prof.py out/p8.json 8F
+python3 tools/load_prof.py out/p9.json 9F
