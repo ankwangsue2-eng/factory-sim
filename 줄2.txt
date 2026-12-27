@@ -1,0 +1,32 @@
+11F 19:49 24 16 [["look",5],["famKid",4],["sit",3],["stroll",3]] | {"ESC-W.0.D":[17.2],"ESC-E.0.D":[10.7],"B. 2":[19.4]} 오류  탐 {}
+20s 19:55 22 16 [["gate",9],["wc33",4],["stroll",3],["famWalk",2]] | {"ESC-W.0.D":[42.9,29.1,33.3,30.8,8.3],"ESC-E.0.D*":[3.9,3.2,28],"B. 2":[2.9]} 오류  탐 {"depart_escalator":2}
+40s 20:01 17 16 [["gate",8],["wc33",4],["famWalk",2],["famKid",2]] | {"ESC-W.0.D":[36.8,27.5,20.5,17.5,15,14.5,29.9],"ESC-E.0.D":[7.5]} 오류  탐 {"depart_escalator":6,"depart_elevator":1}
+60s 20:07 10 16 [["gate",4],["wc33",2],["famKid",2],["stroll",1]] | {"ESC-W.0.D":[18.6,10.5,2.5,11.3]} 오류  탐 {"depart_escalator":10,"depart_elevator":1}
+80s 20:13 7 16 [["wc33",2],["famKid",2],["gate",1],["stroll",1]] | {"ESC-W.0.D":[2.3]} 오류  탐 {"depart_escalator":13,"depart_elevator":1}
+100s 20:19 3 16 [["wc33",2],["stroll",1]] | {} 오류  탐 {"depart_escalator":14,"depart_elevator":1}
+120s 20:25 3 16 [["gate",3]] | {"B. 2":[4.4,14,10.5]} 오류  탐 {"depart_escalator":14,"depart_elevator":1}
+140s 20:31 1 16 [["liftWait",1]] | {} 오류  탐 {"depart_escalator":14,"depart_elevator":3}
+12F 19:49 22 7 [["look",7],["stroll",5],["famKid",4],["partyWalk",2]] | {"B. 2":[26.6]} 오류  탐 {}
+20s 19:55 22 7 [["stroll",15],["wc33",5],["gate",1],["famWalk",1]] | {"B. 2":[5.3]} 오류  탐 {}
+40s 20:01 18 7 [["stroll",13],["wc33",3],["view",1],["act",1]] | {} 오류  탐 {"depart_elevator":1}
+60s 20:07 16 7 [["gate",5],["stroll",4],["view",4],["wc33",3]] | {"B. 2":[7.3,17.1,3.4,13.9,11.9]} 오류  탐 {"depart_elevator":3}
+80s 20:13 12 7 [["stroll",7],["wc33",3],["gate",2]] | {"B. 2":[3.9,1.5]} 오류  탐 {"depart_elevator":7}
+100s 20:19 10 7 [["stroll",5],["wc33",2],["act",1],["view",1]] | {} 오류  탐 {"depart_elevator":9}
+120s 20:25 10 7 [["stroll",4],["view",3],["wc33",2],["famWalk",1]] | {} 오류  탐 {"depart_elevator":9}
+140s 20:31 10 7 [["stroll",4],["view",3],["wc33",2],["famWalk",1]] | {} 오류  탐 {"depart_elevator":9}
+13F 19:49 108 15 [["look",40],["browse",23],["sit",13],["partyWalk",13]] | {} 오류  탐 {}
+20s 19:55 108 15 [["browse",39],["stroll",17],["toBench",16],["partyWalk",8]] | {"B. 2":[10.2]} 오류  탐 {}
+40s 20:01 108 15 [["browse",34],["stroll",33],["wc33",12],["look",6]] | {} 오류  탐 {}
+60s 20:07 108 15 [["browse",40],["stroll",24],["toBench",13],["wc33",12]] | {} 오류  탐 {}
+80s 20:13 108 15 [["browse",41],["stroll",20],["toBench",12],["look",9]] | {} 오류  탐 {}
+100s 20:19 108 15 [["browse",38],["stroll",25],["partyWalk",11],["toBench",10]] | {"B. 2":[21.3]} 오류  탐 {}
+120s 20:25 108 15 [["browse",38],["stroll",24],["partyWalk",11],["look",8]] | {"B. 2":[0.6]} 오류  탐 {}
+140s 20:31 107 15 [["browse",41],["look",14],["stroll",12],["partyWalk",11]] | {"B. 2":[1.7]} 오류  탐 {"depart_elevator":1}
+17F 19:49 23 8 [["look",5],["sit",4],["browse",4],["toBench",3]] | {} 오류  탐 {}
+20s 19:55 23 8 [["stroll",11],["wc33",3],["look",2],["toBench",2]] | {} 오류  탐 {}
+40s 20:01 22 8 [["gate",7],["stroll",5],["liftWait",3],["wc33",3]] | {"B. 2":[6.1,7.3,25.1,4.8,3.3,4.2,4]} 오류  탐 {"depart_elevator":1}
+60s 20:07 16 8 [["gate",7],["wc33",3],["view",2],["famKid",2]] | {"B. 2*":[17.2,12.4,1.4,6.1,6.2,6.1,10.2]} 오류  탐 {"depart_elevator":7}
+80s 20:13 8 8 [["wc33",3],["gate",2],["famKid",2],["famWalk",1]] | {"B. 2*":[0.9,2.1]} 오류  탐 {"depart_elevator":15}
+100s 20:19 3 8 [["wc33",3]] | {} 오류  탐 {"depart_elevator":17}
+120s 20:25 3 8 [["wc33",3]] | {} 오류  탐 {"depart_elevator":17}
+140s 20:31 3 8 [["gate",3]] | {"B. 2":[10.6,10.1,10.5]} 오류  탐 {"depart_elevator":17}
