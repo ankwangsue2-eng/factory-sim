@@ -15,13 +15,13 @@ with sync_playwright() as w:
   for f in fl:
     er=[];p=b.new_page(viewport={'width':390,'height':640},device_scale_factor=1.5,user_agent=UA);p.set_default_timeout(600000);p.on('pageerror',lambda e:er.append(str(e)[:200]))
     p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
-    p.evaluate('k=>enterFloor(k)',f);p.evaluate('async()=>{for(let i=0;i<900&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2500);p.evaluate(SET,dt);y=p.evaluate('()=>readPose()[1]')
+    p.evaluate('k=>enterFloor(k)',f);p.evaluate('async()=>{for(let i=0;i<900&&!window.People6?.live?.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2500);p.evaluate(SET,dt);y=p.evaluate('()=>readPose()[1]')
     T=[];g=int(sec/3)
     for i in range(g):
       p.evaluate('()=>S9.go(3)');T.append(p.evaluate(MEA))
       if i in (g//3,2*g//3,g-1):
         c=p.evaluate(SPOT,0);p.evaluate("([x,z,y])=>{finishInertia();armed=false;view=-2;setPose([x,y+.7,z,.35,.8,7]);dirty=true}",[c[1],c[2],y]);p.wait_for_timeout(900);p.evaluate("()=>{S9.go(S9.dt*.99);dirty=true}");p.wait_for_timeout(700);p.screenshot(path=f'out/뭉침_{f}_{[g//3,2*g//3,g-1].index(i)}.jpg',type='jpeg',quality=85)
     m=lambda k:sum(t[k] for t in T)/len(T);r=100*m('p')/max(1,m('n'));ok=r<=2 and m('big')<=.5;bad+=not ok
-    print('합격' if ok else '불합격',f,'서있는 사람',round(m('n')),'0.6 아래 짝/순간',round(m('p'),2),'100명당',round(r,2),'덩어리/순간',round(m('big'),2),'가장 큰',max(t['max'] for t in T),'보기',json.dumps(T[-1]['w'],ensure_ascii=False),'막힌 물건',p.evaluate('()=>window.Big6?.n??-1'),'오류',er[:2],flush=True);p.close()
+    print('합격' if ok else '불합격',f,'서있는 사람',round(m('n')),'0.6 아래 짝/순간',round(m('p'),2),'100명당',round(r,2),'덩어리/순간',round(m('big'),2),'가장 큰',max(t['max'] for t in T),'보기',json.dumps(T[-1]['w'],ensure_ascii=False),'막힌 물건',p.evaluate('()=>[window.Big6?.n??-1,JSON.stringify(window.Big6?.list||[])]'),'오류',er[:2],flush=True);p.close()
   b.close()
 sys.exit(1 if bad else 0)

@@ -1,1 +1,2 @@
-python3 tools/look_at.py 15F 'a=>a.sit4>.9&&a.chair>=0&&/sit/.test(a.state)&&Math.abs(a.ry+42)<2.5' 6 .5 4; python3 tools/look_at.py 5F 휠체어 1 1.2 3
+python3 tools/crowd_look.py 1F,6F,1F 70
+python3 tools/crowd_look.py B1,9F,12F,17F,8F 40; python3 tools/wheel_check.py 7F,17F 25
