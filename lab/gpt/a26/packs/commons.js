@@ -1367,12 +1367,12 @@ function buildEntry(C,street=false){
  const bronze='#8c6a43',buff='#cbab74',dark='#6e5233',ash='#392d28',lit=glow('#ffd8a5',1.25)
  const warm=[],night=[],shade=[],pads=[]
  const m=new T.MeshStandardMaterial({color:linear11('#e8c58f'),emissive:linear11('#f2c27e'),emissiveIntensity:.15,roughness:.32})
- const granite='#3c3a38'
+ const granite='#8a8378' /* 정문 앞 돌바닥: 새까만 네모로 보이던 것(12/27) → 따뜻한 회색 돌 */
  box(40,-15.25,-.22,20,6.5,.22,granite)
- box(40,-19.75,-.26,20,2.5,.11,'#343538')
+ box(40,-19.75,-.26,20,2.5,.11,'#6f6a61')
  box(40,-18.48,-.15,20,.18,.153,'#827b72')
- for(let i=-9;i<10;i++)box(40+i,-15.25,.001,.012,6.45,.003,'#242426')
- for(let i=0;i<8;i++)box(40,-12.25-i*.8,.001,19.96,.012,.002,'#252627')
+ for(let i=-9;i<10;i++)box(40+i,-15.25,.001,.012,6.45,.003,'#5f5a52')
+ for(let i=0;i<8;i++)box(40,-12.25-i*.8,.001,19.96,.012,.002,'#5f5a52')
  const L=35,R=45
  if(!clear){
  function slab(x,y,u,v){
@@ -3445,9 +3445,9 @@ function wc13(C,key,hOverride){
   const banks=rooms.filter(r=>r.num===num),zone=retail?(under?'gate':'slice'):key!=='cinema'?'roof':num===3?'high':num===4?'main':'low'
   const H=num===3?7:levelHeight,roof=zone==='roof',up=roof||num===3
   const h=H+(roof?.043:.018),cap=retail?2.82:3
-  const tile199=key==='1F',floor=tile199||movieBanks?'#CFC8BC':retail?'#CFC6B6':up?'#4E4A47':'#8E8A84',grout=tile199||movieBanks?'#BDB5A9':retail?'#B8AE9C':up?'#3E3B38':'#7A7670',
+  const tile199=key==='1F',floor=tile199||movieBanks?'#CFC8BC':retail?'#CFC6B6':up?'#CFC6B6':'#8E8A84',grout=tile199||movieBanks?'#BDB5A9':retail?'#B8AE9C':up?'#B8AE9C':'#7A7670',
         stone=tile199?'#D9D1C3':retail?'#E4DCCD':up?'#E9E4DA':'#CFC6B8',seam=retail?'#B8AE9C':up?'#D6D0C4':'#BDB3A4',
-        doorColor=tile199?'#5B4636':retail?'#E4DCCD':up?'#4A4F57':navy,marble=up?'#EDEAE3':'#EDE6DA'
+        doorColor=tile199?'#5B4636':retail?'#E4DCCD':up?'#E4DCCD':navy,marble=up?'#EDEAE3':'#EDE6DA'
   const footprints=num==='E197'?[east197.room]:num==='S197'?[south197.room]:!revised&&key==='12F'?[[15.55,36.94,18.09,39.48]]:retail?banks.map(r=>r.bounds):annex[num]
   const a17=[71,65.6,73.2,67.8]
   const data={key,num,level:H,bounds:union(!revised&&key==='17F'?[...footprints,a17,[73.2,62.6,75.99,67.8]]:footprints),rooms:banks,

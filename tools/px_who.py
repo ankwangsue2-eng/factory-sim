@@ -4,7 +4,7 @@
 import sys,os,json
 from playwright.sync_api import sync_playwright
 exe=os.environ.get('CHROME_EXE');C=[(x,z) for z in (-40,-8,24) for x in (266,287,307,327,348)]
-JS='''(P)=>{const T=THREE,out=[],ray=new T.Raycaster,own=R.renderBufferDirect,ms=new Map;R.renderBufferDirect=function(c,s,g,m,o,r){if(o.isMesh&&!ms.has(o)&&m.colorWrite!==false&&!(m.isShaderMaterial&&o.geometry.attributes.position.count<5&&c.isOrthographicCamera&&c.right===1))ms.set(o,c);return own.call(this,c,s,g,m,o,r)};
+JS='''(P)=>{const T=THREE,out=[],ray=new T.Raycaster,own=R.renderBufferDirect,ms=new Map;R.renderBufferDirect=function(c,s,g,m,o,r){if(o.isMesh&&!ms.has(o)&&m.colorWrite!==false&&!(m.isShaderMaterial&&(o.geometry.attributes.position?.count||0)<5&&c.isOrthographicCamera&&c.right===1))ms.set(o,c);return own.call(this,c,s,g,m,o,r)};
  B5.pose(readPose());B5.resize();dirty=true;B5.render(b5Time);R.renderBufferDirect=own;
  const px=(m,uv)=>{try{const i=m.map.image,c=document.createElement('canvas');c.width=c.height=1;const g=c.getContext('2d');const f=v=>v-Math.floor(v);let y=f(uv.y);if(m.map.flipY)y=1-y;g.drawImage(i,Math.floor(f(uv.x)*i.width),Math.floor(y*i.height),1,1,0,0,1,1);return [...g.getImageData(0,0,1,1).data].join()}catch(e){return '?'}};
  for(const [X,Y] of P){ray.setFromCamera({x:X/390-1,y:1-Y/844},B5.camera||cam);const h=[];for(const [o] of ms){if(o.isSkinnedMesh||o.geometry.isInstancedBufferGeometry)continue;try{const c=[];o.raycast(ray,c);h.push(...c)}catch(e){}}h.sort((a,b)=>a.distance-b.distance);
