@@ -12,6 +12,7 @@ function make(T,parent,key,h,external=false){
  const packs={},colors={},q=(name)=>packs[name]||(packs[name]={p:[],c:[],i:[],uv:[]})
  const col=c=>colors[c]||(colors[c]=new T.Color(parseInt(c,16)).convertSRGBToLinear())
  let xf=[0,0,0,1,0],it,sh
+ const menuSlots42=[]
  const pt=(x,z,y)=>[xf[0]+x*xf[3]+z*xf[4],xf[2]+y,xf[1]+z*xf[3]-x*xf[4]]
  function at(name,X,Z,a,H=0){
   xf=[X,Z,H,cos(a),sin(a)]
@@ -98,6 +99,7 @@ function make(T,parent,key,h,external=false){
     if(k==='foot'){img=document.createElement('canvas');img.width=img.height=64;let c=img.getContext('2d')
      for(let i=0;i<9;i++){c.fillStyle='rgba(255,255,255,.12)';c.fillRect(i,i,64-2*i,64-2*i)}}
     o.map=new T.CanvasTexture(img);o.map.flipY=false;o.map.encoding=T.sRGBEncoding;o.map.anisotropy=k==='foot'?1:4;trash.push(o.map)
+    if(k==='type'&&menuSlots42.length)G.Menu42?.push({labels:o.map,rects:menuSlots42})
    }
    if(k==='glass'||k==='foot'){o.transparent=true;o.depthWrite=false;o.opacity=k==='glass'?.19:.45}
    const m=new T.MeshBasicMaterial(o),mesh=new T.Mesh(g,m);m.forceSinglePass=true;mesh.name=root.name+' · '+k;root.add(mesh);trash.push(g,m);stats.draws++
@@ -788,6 +790,7 @@ if(key==='16F'){
  cyl(0,0,.036,.069,.039,brass,12,.031);cyl(0,0,.075,.028,.82,'644836',12)
  pad(0,0,.895,.445,.041,.286,dark,.018)
  print(0,.023,1.04,.419,.261,'DINING','f2e7ce',ink,0,false,256,(g,w,h)=>{
+  if(G.Menu42)menuSlots42.push({x:X,y:Y,w,h,stand:true})
   g.fillStyle='#623c23';g.textAlign='center';g.font='bold 20px Georgia';g.fillText('D I N I N G    ·    16',w/2,33)
   g.fillRect(14,46,w-28,1);g.font='bold 16px Pretendard'
   for(let [i,t] of ['코스  ·  COURSE','단품  ·  À LA CARTE','음료  ·  BEVERAGE'].entries())g.fillText(t,w/2,74+i*30)
@@ -1114,8 +1117,10 @@ if(eye40T&&/^(?:1[4-7]F|roof|yard)$/.test(key)){
    const [name,price]=sweets[i][j],x=-.302+.2*j,y=.24+.245*i+.019
    box(x,.196,y-.002,.133,.011,.061,'8a6944')
    print(x,.202,y+.0285,.128,.057,name,'fff5de',ink,0,false,126,(g,w,h)=>{
+    const amount=String(price/1000|0)+','+String(price%1000).padStart(3,'0')+'원'
+    if(G.Menu42&&name==='딸기 케이크')menuSlots42.push({x:X,y:Y,w,h,name,amount})
     type(g,name,w*.5,16,17,ink,'center',600,w-8)
-    type(g,String(price/1000|0)+','+String(price%1000).padStart(3,'0')+'원',w*.5,40,20,'79452e','center')
+    type(g,amount,w*.5,40,20,'79452e','center')
    })
   }
   // 83번 아래 칸의 원래 쟁반 9개와 수거함, 위 쟁반의 잔과 접시는 그대로 둔다.

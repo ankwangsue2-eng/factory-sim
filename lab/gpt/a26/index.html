@@ -4394,7 +4394,21 @@ const Warm26=window.Warm26=(()=>{
  }
 })()
 window.dirty26=()=>{dirty=true}
+// 사진을 기다리지 않고 먼저 원래 층을 연다. 퇴장한 층의 대기 목록은 즉시 끊는다.
+function clearMenu42(){
+ const q=globalThis.Menu42
+ if(q){globalThis.Menu42=null;q.length=0;q.dispose?.()}
+}
+function openedMenu42(){
+ const q=globalThis.Menu42
+ if(!q?.length||q.started||!window.B5)return
+ q.started=true
+ // B1 caches the static pass even when dirty if the camera has not moved.
+ Loader18.load('menu42').then(()=>globalThis.showMenu42(q,THREE,()=>{B5.pose(readPose(),true);dirty=true}))
+  .catch(e=>console.warn('[차림표 42]',e))
+}
 function retireFloor26(){
+ clearMenu42()
  globalThis.FloorPerf37?.detach()
  Warm26.stop()
  const prev=window.B5
@@ -4490,6 +4504,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
     retireFloor26()
    }
    Loader18.focus(key)
+   if(['B1','6F','7F','16F'].includes(key)&&new URLSearchParams(location.search).get('menu42')!=='0')globalThis.Menu42=[]
    parkOutside26(key)
    if(window.Memory36)await Memory36.enter(key)
    if(window.ANS_MEMORY39&&key==='B1')Memory39.outside=Memory39.compact([S,D])
@@ -4547,13 +4562,14 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
  })()
  try{return await loadingFloor}
  catch(e){
+  clearMenu42()
   console.error(e);window.B5?.dispose();window.B5=null;loadingFloor=null;ctl.enabled=true
   if(boot.stats.directValet){R6Health.failure(e);return null}
   if(!R6Health.stopped&&!R6Health.lost){
    R.setRenderTarget(null);R.setScissorTest(false);const stage=R6Health.phase;leaveB5();draw();R6Health.floorError(e,key,stage)
   }
   return null
- }finally{loadingFloor=null;ctl.enabled=true;R6Health.opening=false;Prelink26.arm(2500)}
+ }finally{loadingFloor=null;ctl.enabled=true;R6Health.opening=false;Prelink26.arm(2500);openedMenu42()}
 }
 window.PARKING={
  get level(){return activeKey},get floor(){return activeKey&&!loadingFloor?window.B5:null},

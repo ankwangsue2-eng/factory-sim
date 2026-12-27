@@ -966,6 +966,7 @@ function kitchen26(T,parent,entries,F){
   });
   box(x,y,z,w+.014,.039,.012,col);box(x,y,z+.012,w+.008,.01,h+.008,gold);
   face(x,y+.0058,z+.016,w,h,'ffffff',label,true)
+  if(menuCard26[label])globalThis.Menu42?.push({root:parent,card:menuCard26[label],corners:pos.slice(-12),w,h,tone:'#'+col})
  }
 
 
@@ -7270,6 +7271,8 @@ function kitchen26(T,parent,entries,F){
    for(const s of [-1,1])box(X+s*(W/2+.012),Y+.004,z-.024,.012,.036,h+.048,gold,9)
    box(X,Y+.004,m.top+.012,W+.012,.036,.012,gold,9);box(X,Y+.004,z-.024,W+.012,.036,.012,gold,9)
    face([[X-W/2,f+.003,z,u0,v1],[X+W/2,f+.003,z,u1,v1],[X+W/2,f+.003,m.top,u1,v0],[X-W/2,f+.003,m.top,u0,v0]],'#ffffff',17)
+   if(!m.stall)globalThis.Menu42?.push({root:scene,stand:m.file,w:W,h,yaw:Math.atan2(a,-b),
+    xyz:[x-b*X+a*(f+.003),baseH+z+h/2,-y-a*X-b*(f+.003)]})
   }
   for(const [id,m] of menuBoards)if(m.front){const [x,y,a,b,w,d]=furnById.get(id).v.basis;frame(x,y,a,b,baseH);stallFront(m.front,w,d,m.tone)}
   const {V,I}=done().parts[1],geo=new T.BufferGeometry(),buf=new T.InterleavedBuffer(V,9)

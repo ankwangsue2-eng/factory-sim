@@ -13966,11 +13966,14 @@ function cafe12(C,opts={}){
    box(x,y+.079,z+.197,.106,.114,.072,steel)
    detail(2,()=>{turned(x,y+.109,z+.136,.026,.065,'#C6D4D5',8,.037);box(x,y+.089,z+.086,.094,.028,.015,steel)})
   }
+  let dessertScreen42
   function till26(x,y,z){
    const ink='#2B2D30'
    box(x,y,z,.328,.23,.022,ink);box(x,y+.016,z+.022,.052,.06,.105,ink)
    box(x,y+.011,z+.123,.342,.037,.215,ink)
    panel(x,y-.009,z+.144,-.31,0,.178,'#588881',0,1)
+   if(active&&f===6&&globalThis.Menu42)dessertScreen42={w:.31,h:.178,yaw:Math.atan2(sn,cs),
+    xyz:[ox+x*cs-(y-.009)*sn,h+z+.233,-oy-x*sn-(y-.009)*cs]}
    panel(x,y+.031,z+.2185,.209,0,.027,brass)
    box(x+.262,y+.137,z,.132,.165,.063,'#333A3B')
    flat(x+.262,y+.108,z+.0634,.108,.071,'#83B5AC',0,1)
@@ -14174,6 +14177,11 @@ function cafe12(C,opts={}){
   function menu(id,x,y,z,w,H,bg,ink,items,face='E'){
    dp.menus.push([id,x,y,z,w,H,face])
    const a=face11[face]
+   if(active&&id==='6F_디저트바_메뉴판'&&globalThis.Menu42){
+    const menu={root:C.scene,lines:items,title:name,tone:'#773a44'}
+    globalThis.Menu42.push({...menu,xyz:[x,h+z,-y],w,h:H,yaw:a,wall:true})
+    if(dessertScreen42)globalThis.Menu42.push({...menu,...dessertScreen42})
+   }
    if(active&&C.scene&&face==='E'){
     const b=Math.min(w*.88,1.26)
     globalThis.SeasonStore40?.sheet(C.scene).card(3,x+.014,h+z-H/2-.012-b*.125,-y,b,a)

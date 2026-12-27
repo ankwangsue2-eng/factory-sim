@@ -669,11 +669,16 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  }
 
 
+ const diningLines42=['등심 스테이크 코스  65,000','도미 구이  38,000','버섯 크림 파스타  27,000','계절 샐러드  18,000']
+ const cafeLines42=['아메리카노  6,000','카페 라떼  6,500','레몬 에이드  7,500','아이스 라떼  7,000']
  function pos(x,y,z,s=1,a=0){
   b(x,y,z,.204*s,.15*s,.021,ink,0,a);b(x,y,z,.052*s,.055*s,.177*s,metal,7,a)
   b(x,y,z+.133*s,.297*s,.034,.203*s,ink,0,a,.217)
   b(x+.021*sin(a),y-.021*cos(a),z+.144*s,.261*s,.005,.175*s,'#406060',5,a,.217)
   b(x+.025*sin(a),y-.025*cos(a),z+.192*s,.215*s,.006,.014,'#F0DFA9',5,a,.217)
+  // 기울어진 화면의 금색 띠 끝은 화면 중심면에서 최대 13.91 mm 앞이다.
+  if(zone==='R'||zone==='C')globalThis.Menu42?.push({root,lines:zone==='R'?diningLines42:cafeLines42,
+   xyz:at(x+.021*sin(a),y-.021*cos(a),z+.2315*s),yaw:ang+a,pitch:.217,gap:.022,w:.261*s,h:.175*s})
  }
  function barTop(w,d,z,c=smoke,surface=black){
   if(zone!=='C')b(0,.016,.017,w-.058,d-.084,.115,brass,2)
@@ -761,8 +766,10 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
    if(i===84){
     pos(0,-.029,1.05,1,PI);plate25('주 문',0,-.208,.745,.219,.073)
     if(globalThis.Dining40){
-     plaque('아메리카노  6,000    ·    카페 라떼  6,500',0,-d/2-.004,.53,.63,.067,'#FFE8B2',ink)
-     plaque('레몬 에이드  7,500    ·    아이스 라떼  7,000',0,-d/2-.004,.43,.63,.067,'#FFE8B2',ink)
+     for(let j=0;j<2;j++)plaque(cafeLines42.slice(2*j,2*j+2).join('    ·    '),0,-d/2-.004,.53-.1*j,.63,.067,'#FFE8B2',ink)
+     // 기존 글씨(+4 mm)와 계절 띠(+17 mm) 사이 양쪽에 6.5 mm씩 남긴다.
+     globalThis.Menu42?.push({root,lines:cafeLines42,xyz:at(0,-d/2-.004,.48),yaw:ang,w:.63,h:.167,gap:.0065,
+      strip:globalThis.SeasonStore40?Math.min(1,w*.82):0})
     }
    }
    if(i===85)coffeeKit()
@@ -776,8 +783,9 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
    let s=zone==='R'
    frame(x,y,s?PI/2:0);barTop(s?d:w,s?w:d,1.1,s?walnut:smoke,s?sand:black)
    if(globalThis.Dining40&&(s||zone==='B')){
-    const lines=s?['등심 스테이크 코스  65,000', '도미 구이  38,000','버섯 크림 파스타  27,000','계절 샐러드  18,000']:['레몬 칵테일  16,000','무알코올 모히토  12,000','감자튀김  9,000','새우튀김  15,000']
+    const lines=s?diningLines42:['레몬 칵테일  16,000','무알코올 모히토  12,000','감자튀김  9,000','새우튀김  15,000']
     for(let j=0;j<4;j++)plaque(lines[j],0,-(s?w:d)/2-.008,.493-.083*j,Math.min(.55,(s?d:w)-.05),.064,'#FAE4AD',ink)
+    if(s)globalThis.Menu42?.push({root,lines,xyz:at(0,-w/2-.008,.493-.083*1.5),yaw:ang,w:Math.min(.55,d-.05),h:.313})
    }
    globalThis.SeasonStore40?.sheet(root).card(s?7:3,x+(s?w*.5+.023:0),h+(globalThis.Dining40 ? .848 : .383),-y+(s?0:d*.5+.023),min(.78,(s?d:w)*.77),s?PI/2:0)
    pos(0,.054,1.1,.94,PI);plaque('안내 · 계산',0,-(s?w:d)/2-.006,s?.777:.62,.408,.136) // 바: 위 'TEA / DESSERT' 판과 안 겹치게 아래로
