@@ -1009,7 +1009,7 @@ function path17(path,u){
 function play17(a,m,t){
  const u=clamp((t-m.start)/m.length,0,1),r=m.c.stage,D=G.Motions30,k=a.stature||1,peer=m.peer
  const follow=!!m.follow,other=follow&&r.other,rr=other||r
- let clip=follow?(other?.clip||'tablet30'):m.c.clips[0]
+ let clip=follow?(other?.clip||'clasp30'):m.c.clips[0]
  const sit=m.sit,seat=a.seatH||.45
  if(sit&&(!['shoes30','cross30','sleep30'].includes(clip)))clip='cross30'
  const info=D.info[clip]
@@ -1143,7 +1143,7 @@ function articles17(T,mats,actor,m,cue,put){
 // 장면이 이름대로 보이려면: 그 물건 앞에 · 그쪽을 보고 · 상대와 함께 · 끝까지. 아래 세 가지를 모든 장면이 같이 씀(27일).
 // ① 걸으며 하는 장면만 걷는 사람에게 ② 끝날 때까지 그 자리에 있음 ③ 없으면 근처를 거닐던 사람을 그 자리로 걸어오게 함
 const walkRow17=c=>c.walk17??(c.walk17=c.mode.includes('W')&&/걷|밀며|밀기|밀고|끌|산책|옮기|나르|들고 (?:가|오|나|돌)|메고|따라|달려|되돌아|도망|헤매|이사|챙겨|양보|뛰어|행진|지나/.test(c.title||''))
-const withRow17=c=>c.with17??(c.with17=!c.mode.includes('P')&&(!!c.stage?.kid||/건네|주기|보여 주|물어|묻|나눠|서로|커플|둘이|같이|함께|일행|추천|설명|권하|맞이|응대|부탁|상담|말다툼|화해|토론|자랑|시음|시식|혼나|깨울|부르기|불러/.test(c.title||'')))
+const withRow17=c=>c.with17??(c.with17=!c.mode.includes('P')&&(!!c.stage?.kid||/건네|주기$|주기 |보여 주|물어|괜찮|묻|나눠|서로|커플|둘이|같이|함께|일행|추천|설명|권하|맞이|응대|부탁|상담|말다툼|화해|토론|자랑|시음|시식|혼나|깨울|부르기|불러/.test(c.title||'')))
 const still17=/^(?:look|view|sit|rest|idle|ready|famRest|applause|stockCheck)$/
 const lead17=a=>a.kid6?a.fam6?.lead:null
 function canStay17(a,t,sec){
@@ -1187,7 +1187,7 @@ function beside17(f,q,mode,other){
 }
 function free17(a,c,guest,kid){
  if(!a.goal||a.state!=='stroll'&&a.state!=='browse'||a.party29||a.fam6||a.kid6||a.pair||a.pram6||a.wheel36||a.cart7||a.s||a.group29||a.owned38||a.homeBody38||a.scenePlan||a.trip?.buy&&a.hand7||a.follows||a.station||a.moment17||a.touch7||a.home36!=null||a.slot?.type||blocked17(a))return false
- if((a.role==='guest')!==guest||a.role!=='guest'&&a.role!=='patrol')return false
+ if((a.role==='guest')!==guest||a.role!=='guest'&&a.role!=='patrol'&&a.role!=='employee')return false
  return kid==null||junior17(a)===kid
 }
 function send17(a,v,t){
@@ -1238,7 +1238,7 @@ function director17(key,rows,data17){
    let best=null
    for(let i=0;i<5;i++){const p=c.points[(turn*7+i*13+c.rank*5)%c.points.length]
     for(const o of stands17(who[0].f,c,p)){const v=o.v;if(v.owner||v.only||v.reserved38||v.off6||v.hall||v.courtBusy38||who[0].f.nav.near(v.q[0],v.q[1],null,.56))continue
-     for(const a of who){const d=hypot(a.x-v.q[0],a.y-v.q[1]);if(d<1||d>(E?26:12)||best&&d>=best.d||!a.f.nav.same(a.x,a.y,v.q))continue;best={a,v,p,d}}
+     for(const a of who){const d=hypot(a.x-v.q[0],a.y-v.q[1]);if(d<1||d>(E?48:12)||best&&d>=best.d||!a.f.nav.same(a.x,a.y,v.q))continue;best={a,v,p,d}}
      break}}
    if(!best)continue
    const {a,v,p}=best;let b=null,pv=null
@@ -1252,6 +1252,28 @@ function director17(key,rows,data17){
    plans.set(a,{c,v,p,peer:b,pv,t});break
   }
  }
+ // 판(8~10층) 장면: 주인공이 자리에 온 뒤 상대를 옆자리로 부름. 'here' 가 되어야 시작
+ const guests=new Map(),peerRow={rank:0,title:'',mode:'',style:'flow',clips:['clasp30'],prop:'',points:[],stage:{native:true,seconds:5.7,items:[]}}
+ function dismiss(a,t){const g=guests.get(a);if(!g)return;guests.delete(a);if(!live.has(g.b))g.b.moment17=false;next.set(g.b,t+4)}
+ const met=stats.met={}
+ function invite(list,a,t,o){const r=call17(list,a,t,o);met[r]=(met[r]||0)+1;return r}
+ function call17(list,a,t,{slots=[],mode='G',kid=null,staff=false}={}){
+  let g=guests.get(a);if(g&&(g.at!==a.slot||!list.includes(g.b))){dismiss(a,t);g=null}
+  if(!g){
+   if(guests.size>=4||!a.f?.nav)return 'busy'
+   for(const v of slots){const b=v.owner;if(b&&b!==a&&b.slot===v&&there(b,v)&&!b.moment17&&!blocked17(b)&&!b.touch7&&!b.play6&&!b.carry6?.some(q=>!q.off&&/^(hand|cup|phone|umbrella)$/.test(q.how))){stay17(b,t+7);return 'here'}}
+   const pv=slots.find(v=>v&&!v.owner&&!v.reserved38&&!v.off6)||beside17(a.f,a.slot.q,mode,a);if(!pv)return met.자리없음=(met.자리없음||0)+1,'none'
+   let b=null,near=15;for(const q of list){if(q===a||next.get(q)>t||!free17(q,null,!staff,kid)||!q.f.nav.same(q.x,q.y,pv.q))continue;const d=hypot(q.x-pv.q[0],q.y-pv.q[1]);if(d<near&&d>.6){near=d;b=q}}
+   if(!b)return met.사람없음=(met.사람없음||0)+1,'none'
+   send17(b,pv,t);met.부름=(met.부름||0)+1;guests.set(a,{b,pv,t,at:a.slot,again:0,own:slots.includes(pv)});return 'coming'}
+  if(there(g.b,g.pv)){stay17(g.b,t+7);if(!g.ok){g.ok=1;met.옴=(met.옴||0)+1}return 'here'}
+  if(g.b.slot!==g.pv&&(!g.pv.owner||g.pv.owner===g.b)&&g.again++<4){g.b.moment17=false;if(free17(g.b,null,!staff,null))send17(g.b,g.pv,t);else g.b.moment17=true}
+  if(t>g.t+24||g.b.slot!==g.pv){met.못옴=(met.못옴||0)+1;dismiss(a,t);return 'none'}
+  return 'coming'}
+ // 시작할 때: 옆에 선 상대는 주인공을 보며 듣는 자세
+ function join(a,t,sec){const g=guests.get(a);if(!g)return null;const b=g.b;stay17(b,t+sec+.2)
+  if(!g.own&&!live.has(b)&&!blocked17(b)&&there(b,g.pv)&&b.sit4<.05&&G.Motions30)live.set(b,{c:peerRow,peer:a,follow:true,arc:0,start:t,length:sec,walk:false,sit:false,origin:{rx:b.rx,ry:b.ry},found:{point:g.pv.q,d:0,yaw:b.ra},out:{}})
+  return b}
  function run(list,t){
    if(t<prior){for(const a of live.keys())clear(a,t-12);for(const a of plans.keys())drop(a,t-12);step=-1}
    prior=t
@@ -1328,7 +1350,7 @@ function director17(key,rows,data17){
    stats.samples++;stats.peak=max(stats.peak,live.size)
    return live
  }
- return {run,stats,live,clear,get}
+ return {run,stats,live,clear,get,invite,join,dismiss,stay:stay17,wants:withRow17}
 }
 // 실제 동작 묶음의 상체와 손목을 쓴다. 발과 의자는 원래 보행 엔진에 맡긴다.
 function pose17(a,m,t){
@@ -1530,7 +1552,7 @@ function attach(key,T,scene,batch,bodies){
    for(const [a,m] of D.live)now.push({actor:a.id,rank:m.c.rank,style:m.c.style,prop:m.shown?m.c.prop:'',peer:m.peer?.id,follow:!!m.follow,start:m.start,length:m.length})
    return {now,...stats}
  }
- const obj={key,report,locate}
+ const obj={key,report,locate,stage:D}
  G.Moments17.current=obj
  batch.update=function(list,high,t,medium){
    if(data.inFrameB1)list=data.inFrameB1(list,t)
@@ -1555,7 +1577,7 @@ function attach(key,T,scene,batch,bodies){
        const i=list.indexOf(a)
        if(i>=0)legacy37(G.Motions30,key,batch,i,a,m,t)
      }else if(m.c.stage){
-       const i=list.indexOf(a);if(i<0)continue
+       const i=list.indexOf(a);if(i<0||!a.cue29?.sample)continue
        place17(G.Motions30,key,batch,i,a,m,t)
        if(m.c.stage.tools&&!m.follow&&G.Props30){
          if(!views.has(a))views.set(a,G.Props30.view(scene))
