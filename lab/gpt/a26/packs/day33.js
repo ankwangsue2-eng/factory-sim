@@ -158,9 +158,9 @@ if(G.MomBLD){
  // 가서(길 w) → at 부터 till 까지 머묾 → 돌아옴. 도는 데 0.35분(약 1초).
  function trip(w,yaw,m,at,till,v=PACE){
   const go=w.L/v
-  if(m<at){const q=along(w,w.L-(at-m)*v);return {x:q[0],z:q[1],yaw:q[2],walk:m>at-go,home:m<=at-go}}
+  if(m<at){const q=along(w,w.L-(at-m)*v);return {x:q[0],z:q[1],yaw:q[2],walk:m>at-go,home:m<=at-go,d:Math.max(0,w.L-(at-m)*v)}}
   if(m<till){const q=along(w,w.L);return {x:q[0],z:q[1],yaw:turn(turn(q[2],yaw,(m-at)/.35),q[2]+PI,(m-till+.35)/.35),walk:false,u:(m-at)/(till-at)}}
-  const q=along(w,w.L-(m-till)*v);return {x:q[0],z:q[1],yaw:q[2]+PI,walk:m<till+go,home:m>=till+go}
+  const q=along(w,w.L-(m-till)*v);return {x:q[0],z:q[1],yaw:q[2]+PI,walk:m<till+go,home:m>=till+go,d:(m-till)*v}
  }
  const PI=Math.PI
  const FREE=new Set(['근무','진열','가격','시식']) // 하던 진열·가격표 일을 두고 모였다가 제자리로 돌아감
@@ -203,7 +203,7 @@ if(G.MomBLD){
     const p=trip(v[1],v[2],m,582,590.4)
     if(p.home)continue
     q.c='근무';q.night36=null
-    q.x=p.x;q.z=p.z;q.yaw=p.yaw;q.walk=p.walk
+    q.x=p.x;q.z=p.z;q.yaw=p.yaw;q.walk=p.walk;if(p.walk){q.path362=p.d;q.speed362=1.2}
     if(p.u!=null){
      const f=.33*smooth((p.u-.70)/.05)*smooth((.95-p.u)/.05) // 손 모을 때 한 발 안으로
      q.x+=f*Math.sin(v[2]);q.z+=f*Math.cos(v[2]);q.sceneBLD='meet';q.uBLD=p.u;q.mateBLD=v[3]
@@ -222,7 +222,7 @@ if(G.MomBLD){
    const from=ev.reduce((a,b)=>Math.hypot(b[0]-p[0],b[1]-p[1])<Math.hypot(a[0]-p[0],a[1]-p[1])?b:a)
    const w=way('켜기'+k,k,[from[0],from[1]],p);if(!w)return
    const q=trip(w,p[2],m,618.4,623.6)
-   if(!q.home)list.push({id:927200+parseInt(k),staff:true,body:'tech',act:'work',x:q.x,z:q.z,yaw:q.yaw,walk:q.walk,sceneBLD:q.u==null?null:'esc',uBLD:q.u,poleBLD:p})
+   if(!q.home)list.push({id:927200+parseInt(k),staff:true,body:'tech',act:'work',x:q.x,z:q.z,yaw:q.yaw,walk:q.walk,move362:true,path362:q.d,speed362:1.2,sceneBLD:q.u==null?null:'esc',uBLD:q.u,poleBLD:p})
   }
  }
  // G43 저녁(17:00~19:30) 손님 물결. 위층은 볼일이 끝난 손님이 2초에 한 명꼴로 더 나서고 내려가는 에스컬레이터를 먼저 고름,
@@ -260,50 +260,8 @@ if(G.MomBLD){
   const w=way('순찰'+q.k,q.k,F.patrol[0],F.model),v=w&&2*w.L/(s1-s0-4.7)
   if(!w||v>4.9)return
   const p=trip(w,F.model[2],now,s0+w.L/v+.05,s1-w.L/v-.05,v)
-  q.x=p.x;q.z=p.z;q.yaw=p.yaw;q.walk=p.walk;q.c='순찰';q.tag=null;q.speed362=p.walk?1.4:0
+  q.x=p.x;q.z=p.z;q.yaw=p.yaw;q.walk=p.walk;q.c='순찰';q.tag=null;q.speed362=p.walk?1.4:0;if(p.walk)q.path362=p.d
   if(p.u!=null){q.sceneBLD='scare';q.uBLD=p.u}
- }
- // G43 저녁(17:00~19:30) 손님 물결. 위층은 볼일이 끝난 손님이 2초에 한 명꼴로 더 나서고 내려가는 에스컬레이터를 먼저 고름,
- // 지하 1층은 내려오는 에스컬레이터로 들어옴. 길·줄·탈 자리는 원래 규칙(todo·load·port)이 그대로 함.
- let flowAt=-1,flowOn=false,portBLD=null
- B.flow=m=>{
-  const S=G.People6?.live?.sim,k=G.People6?.live?.key,on=m>=1020&&m<1170
-  if(!S||!on&&!flowOn)return
-  if(on&&!portBLD&&G.Audit38?.port){
-   const old=portBLD=G.Audit38.port
-   G.Audit38.port=(a,list,f)=>{
-    const d=flowOn&&f.key==='B1'&&a.id%3?list.filter(q=>q.type==='escalator'&&/\.U$/.test(q.id)):[]
-    return old(a,d.length?d:list,f)
-   }
-  }
-  if(on===flowOn&&S.clock-flowAt>=0&&S.clock-flowAt<2)return
-  flowOn=on;flowAt=S.clock
-  for(const f of Object.values(S.frames))if(!/^B/.test(f.key))for(const q of f.moves||[]){
-   if(q.type!=='escalator'||!q.out||!/\.D$/.test(q.id))continue
-   const d=on?-2:0;q.load=(q.load||0)+d-(q.flowBLD||0);q.flowBLD=d
-  }
-  const f=S.frames[k]
-  if(!on||!f||!/^([2-9]|10)F$/.test(k)||f.p.upper?.staffOnly)return
-  for(const a of S.active){
-   if(a.f!==f||a.role!=='guest'||a.state!=='stroll'||!a.goal||!(a.todo>0)||(a.id+Math.floor(S.clock/2))%7)continue
-   if(a.s||a.fam6||a.pram6||a.group29||a.party||a.pair||a.party29||a.master||a.ride6||a.wc33||a.wheel6||a.wheel36||a.seat9||a.chair>=0||a.tray||a.cart7||a.basket7||a.hand7||a.sale7||a.owned38||a.moment17||a.errand36)continue
-   a.todo=0;break
-  }
- }
- // 4층 밤 순찰(58분)을 마네킹까지 다녀오는 길로 바꿈. 손전등 불빛도 같은 자리를 따라가게 시간표 쪽(C.frame)에서 부름
- B.round=(q,m)=>{
-  const s=q.night36
-  if(s?.c!=='순찰'||s.a<1270||s.b>1550)return q
-  const k=s.k,F=G.Night36Data?.[k]
-  if(!F?.model||!navOf(k))return q
-  const w=way('순찰'+k,k,s.path[0],F.model)
-  const at=s.a+3+(w?w.L/PACE:99),till=at+4.6
-  if(!w||till+w.L/PACE>s.b)return q
-  if(q.phase36<s.a+3)return q
-  const p=trip(w,F.model[2],q.phase36,at,till)
-  q.x=p.x;q.z=p.z;q.yaw=p.yaw;q.walk=p.walk;q.c='순찰';q.tag=null
-  if(p.u!=null){q.sceneBLD='scare';q.uBLD=p.u}
-  return q
  }
 }
 
