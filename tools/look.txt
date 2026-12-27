@@ -1,6 +1,6 @@
 python3 tools/open_seq.py 1F 7F 14F
-Q="&open45=0" python3 tools/open_seq.py 1F 7F 14F
 python3 tools/open_seq.py 7F 1F 5F 7F
 python3 tools/open_seq.py B1 6F B2 2F
 python3 tools/open_seq.py 17F 13F 4F 3F
-python3 tools/open_seq.py 16F 9F 10F 8F
+python3 tools/open_seq.py 16F 9F 10F 8F B5
+python3 tools/open_seq.py 15F 12F 11F B3 B4
