@@ -1017,7 +1017,7 @@ function pose33(a,batch,t,ground,counts,opt){
 function visuals(T,scene,spec,rooms,doors,opt){
  const root=new T.Group(),G0=spec.ground,materials=new Map(),geo=new T.BoxGeometry(1,1,1),cylinder=new T.CylinderGeometry(.5,.5,1,18),resources=[geo,cylinder]
  root.name='Restroom33 '+spec.floor;root.position.y=G0;scene.add(root)
- const active=new Map(),gold=0xbf9367,ink=0x263139,cream=0xebe2d2,mint=0x0b7a35,red=0xc01818
+ const bunch45=G.Fine45?.on!==false,active=new Map(),gold=0xbf9367,ink=0x263139,cream=0xebe2d2,mint=0x0b7a35,red=0xc01818
  function mat(c){
   if(typeof c==='object')return c
   if(!materials.has(c)){
@@ -1033,7 +1033,9 @@ function visuals(T,scene,spec,rooms,doors,opt){
  }
  function grp(parent,x=0,y=0,z=0,yaw=0){let a=new T.Group();parent.add(a);a.position.set(x,y,z);a.rotation.y=yaw;return a}
  function part(b,x,y,z,w,h,d,c,shape=geo){
-  const o=new T.Mesh(shape,mat(c));b.add(o);o.position.set(x,y,z);o.scale.set(w,h,d);return o
+  const o=new T.Mesh(shape,mat(c));b.add(o);o.position.set(x,y,z);o.scale.set(w,h,d)
+  if(bunch45&&typeof c!=='object')o.layers.mask=0   // 그리기는 아래 두 묶음이 한 번에
+  return o
  }
  function label(g,txt,w,h,y,z,bg='#ffcb56'){
   if(typeof document==='undefined')return
@@ -1044,6 +1046,40 @@ function visuals(T,scene,spec,rooms,doors,opt){
  }
  function place(b,p,y=0,rev=false){b.position.set(p[0],y,p[1]);b.rotation.y=atan2(p[2],p[3])+(rev?PI:0)}
  function disposeTree(g){g.removeFromParent();g.clear()}
+ // 같은 상자·원통 수백 개를 하나씩(그리기 550번) 보내지 않고 두 번에 나눠 한꺼번에 그림. 자리·색·보임은 그대로(12/27). 끄기 &fine45=0
+ const packs45=bunch45?[[geo,'상자'],[cylinder,'원통']].map(([g,name])=>{
+  const m=new T.InstancedMesh(g,new T.MeshBasicMaterial({vertexColors:true}),1024)
+  m.setColorAt(0,new T.Color(1,1,1));m.name='Restroom33 묶음 '+name;m.frustumCulled=false;m.count=0;m.visible=false;resources.push(m.material);root.add(m);return {m,g,n:0,lo:0,hi:-1}
+ }):null
+ const spare45=[]
+ function bunch(o,M,deep){
+  for(const q of o.children){
+   if(!q.visible||q.isInstancedMesh)continue
+   const L=spare45[deep]??=new T.Matrix4()
+   if(q.matrixAutoUpdate)q.updateMatrix()
+   L.multiplyMatrices(M,q.matrix)
+   if(q.isMesh&&q.layers.mask===0){
+    const p=packs45[q.geometry===geo?0:1],i=p.n++
+    if(i<1024){
+     const A=p.m.instanceMatrix.array,C=p.m.instanceColor.array,e=L.elements,c=q.material.color,k=i*16,j=i*3;let same=C[j]===Math.fround(c.r)&&C[j+1]===Math.fround(c.g)&&C[j+2]===Math.fround(c.b)
+     for(let a=0;same&&a<16;a++)same=A[k+a]===Math.fround(e[a])
+     if(!same){A.set(e,k);C[j]=c.r;C[j+1]=c.g;C[j+2]=c.b;if(p.hi<0)p.lo=i;p.hi=i}
+    }
+   }
+   if(q.children.length)bunch(q,L,deep+1)
+  }
+ }
+ const one45=new T.Matrix4()
+ function flush45(){
+  if(!packs45)return
+  for(const p of packs45){p.n=0;p.hi=-1}
+  bunch(root,one45,0)
+  for(const p of packs45){
+   if(p.n>1024){p.n=1024;console.warn('[restroom33] 묶음 넘침')}
+   p.m.count=p.n;p.m.visible=p.n>0
+   if(p.hi>=0)for(const [a,z] of [[p.m.instanceMatrix,16],[p.m.instanceColor,3]]){const u=a.updateRange,b=u.count<0?p.lo*z:min(u.offset,p.lo*z),e=u.count<0?(p.hi+1)*z:max(u.offset+u.count,(p.hi+1)*z);u.offset=b;u.count=e-b;a.needsUpdate=true}   // 아직 안 올린 자리와 합침
+  }
+ }
  const bright=0xf0ebdf
  for(let d of doors.values()){
   if(d.r.overlap)continue
@@ -1211,9 +1247,11 @@ function visuals(T,scene,spec,rooms,doors,opt){
     else if(A&&B)set(k,A.map((x,i)=>(x+B[i])/2))
    }
   }
+  flush45()
  }
  const xz=([x,z],y=0)=>[x,y,z]
- return {update,dispose(){disposeTree(root);for(let m of materials.values())m.dispose();for(let o of resources)o.dispose();active.clear()}}
+ flush45()
+ return {update,dispose(){if(packs45)for(const p of packs45)p.m.dispose();disposeTree(root);for(let m of materials.values())m.dispose();for(let o of resources)o.dispose();active.clear()}}
 }
 // Parking staff and guests live in the car worker. Add a stop to an adult's task
 // list, keep the driver's identity and leave the queued lift/car work intact.

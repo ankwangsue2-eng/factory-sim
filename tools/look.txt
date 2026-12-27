@@ -1,2 +1,2 @@
-export BASE=3a9167c4; python3 tools/same_view.py --pre >/dev/null; for f in B1 1F 2F 3F 4F; do python3 tools/tri_names.py out $f; DIR=a26pre python3 tools/tri_names.py out $f; done; python3 tools/load_time.py out B1 1F 2F 3F 4F; DIR=a26pre python3 tools/load_time.py out B1 1F 2F 3F 4F; true
-export BASE=3a9167c4; python3 tools/same_view.py --pre >/dev/null; for f in 5F 6F 7F 8F 9F; do python3 tools/tri_names.py out $f; DIR=a26pre python3 tools/tri_names.py out $f; done; python3 tools/load_time.py out 5F 6F 7F 8F 9F; DIR=a26pre python3 tools/load_time.py out 5F 6F 7F 8F 9F; true
+DPR=3 python3 tools/fine_look.py out B1 2F 3F 4F; for f in B1 2F 3F 4F; do python3 tools/tri_names.py out $f; done; true
+DPR=3 python3 tools/fine_look.py out 6F 7F 8F 9F; for f in 7F 8F 6F 9F; do python3 tools/tri_names.py out $f; done; true
