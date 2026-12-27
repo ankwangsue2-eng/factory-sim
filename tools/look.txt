@@ -1,5 +1,4 @@
-python3 tools/scene_sheet.py 13F 11
-python3 tools/scene_sheet.py 8F 11
-python3 tools/scene_sheet.py 9F 11
-python3 tools/scene_sheet.py 11F 11
-python3 tools/scene_sheet.py 15F 11
+python3 tools/home_check.py B1 1F 2F 3F 4F
+python3 tools/home_check.py 5F 6F 7F 8F 9F
+python3 tools/home_check.py 10F 11F 12F 13F
+python3 tools/home_check.py 14F 15F 16F 17F
