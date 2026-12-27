@@ -6,6 +6,7 @@
    손으로 적는 자리 0. 못 뽑은 자리는 목록으로만 나온다.  --make 를 붙이고 합격이면 packs/people-<층>.js 를 새로 쓴다. */
 const fs=require('fs'),path=require('path'),os=require('os'),vm=require('vm'),crypto=require('crypto'),{execFileSync}=require('child_process')
 const ROOT=path.join(__dirname,'..'),A26=path.join(ROOT,'lab/gpt/a26'),SRC=path.join(ROOT,'lab/people/src')
+const offSeat=require('./people_offseat.cjs')
 const {hypot,sin,cos,atan2,abs,min,max,PI,round,ceil,floor}=Math
 const args=process.argv.slice(2),opt=k=>{const i=args.indexOf('--'+k);return i<0?null:args[i+1]},has=k=>args.includes('--'+k)
 const UPPER=require('./people_upper.cjs')
@@ -547,7 +548,7 @@ for(let k=+(opt("from")||0);k<SEEDS;k++){
   // x 순서로 폭을 좁혀 각 쌍을 한 번만 비교한다. 모든 20 Hz 표본에서 40 cm 겹침과 벽 검사.
   const people=strict?s.active.filter(a=>a.f===f).sort((a,b)=>a.rx-b.rx):s.active
   if(strict||i%10===0)for(let ai=0;ai<people.length;ai++){const a=people[ai];if(a.f!==f)continue;v.n++;const ch=a.chair>=0?a.chair:a.pull4?a.pull4.index:-1;
-   real.n++;const T6=a.tray&&a.sit4<.3,tx=a.rx+sin(a.ra)*.40,tz=a.ry+cos(a.ra)*.40;if(a.sit4>.12&&a.slot?.q&&!a.stool&&hypot(a.rx-a.slot.q[0],a.ry-a.slot.q[1])>.5)real.squat++
+   real.n++;const T6=a.tray&&a.sit4<.3,tx=a.rx+sin(a.ra)*.40,tz=a.ry+cos(a.ra)*.40;if(offSeat(a,f,s)){real.squat++;if(real.squat<4)console.log('의자 밖에서 앉음',a.id,a.state,a.chair,a.sit4.toFixed(2),a.rx.toFixed(2),a.ry.toFixed(2),a.seat9?.list[a.seat9.n]||'')}
    for(let bi=strict?ai+1:0;bi<people.length;bi++){const b=people[bi];if(b===a||b.f!==f)continue
     if(strict&&b.rx-a.rx>(i%10?1.3:6))break
     if(strict&&abs(a.ry-b.ry)>(i%10?1.3:6))continue
@@ -555,7 +556,7 @@ for(let k=+(opt("from")||0);k<SEEDS;k++){
     if(d<1.2){if(strict||b.id>a.id){real.worst=min(real.worst,d);if(d<.40){real.body++;if(has('log')&&real.body<9)console.log('몸 겹침',s.clock.toFixed(2),a.id,a.role,a.state,b.id,b.role,b.state,d.toFixed(3),'계산 거리',hypot(a.x-b.x,a.y-b.y).toFixed(3),'밀림',hypot(a.rx-a.x,a.ry-a.y).toFixed(2),hypot(b.rx-b.x,b.ry-b.y).toFixed(2),a.chair,b.chair,a.exitChair,b.exitChair)}}if(T6&&b.sit4<.3&&hypot(tx-b.rx,tz-b.ry)<.27){real.tray++;if(has('log'))console.log('쟁반',a.state,a.goal?1:0,b.state,b.goal?1:0,d.toFixed(2),(arc(a.ra-a.a)).toFixed(2))}}}
    if(!a.slide7&&!f.nav.free(a.rx,a.ry,f.nav.tight(a.rx,a.ry,ch)?.165:.19,ch,!!a.slide9/* 앉은 채 같은 긴 의자 위에서 옮길 때 */)){if(has('log')&&v.cut<5)console.log('화면 충돌',s.clock,a.id,a.state,[a.rx,a.ry,a.x,a.y,a.px,a.py,ch,a.prevChair])
     v.cut++;v.states[a.state]=(v.states[a.state]||0)+1}}}}catch(e){err=e.stack.split('\n').slice(0,4).join(' ')}
- const r=s.report(),no=Object.values(wrong).reduce((a,b)=>a+b,0)+r.wall+r.swept+r.touch+r.jump+r.invalid+unreach.size+(err?1:0)+(strict?v.cut+real.body+(tc?.audit()||0):v.cut>v.n*.0005?1:0)+(face.n>3&&face.n/Math.max(1,face.report().걸은분)>.03?1:0)/* 옆걸음: 걸은 33분에 한 건보다 많으면 */+(judge&&sunk.n>sunk.all*.0005?1:0)/* 그려진 물건에 파묻힘 */;if(no)bad++
+ const r=s.report(),no=Object.values(wrong).reduce((a,b)=>a+b,0)+r.wall+r.swept+r.touch+r.jump+r.invalid+unreach.size+(err?1:0)+real.squat/* 의자 밖에서 앉은 자세 */+(strict?v.cut+real.body+(tc?.audit()||0):v.cut>v.n*.0005?1:0)+(face.n>3&&face.n/Math.max(1,face.report().걸은분)>.03?1:0)/* 옆걸음: 걸은 33분에 한 건보다 많으면 */+(judge&&sunk.n>sunk.all*.0005?1:0)/* 그려진 물건에 파묻힘 */;if(no)bad++
  console.log(`  시작값 ${k+1}: ${no?'불합격':'합격'} | 몸통이 벽·물건 뚫음 ${r.wall} · 겹침 ${r.touch+r.swept} · 순간이동 ${r.jump} · 30초 갇힘 ${r.invalid} · 길 안 닿는 자리 ${unreach.size}${f.nav.strays?' · 길 밖에서 되돌아 나온 걸음 '+f.nav.strays:''} | 그리는 몸이 파고듦 ${v.cut}/${v.n}${v.cut?JSON.stringify(v.states):''} | 가장 오래 막힘 ${r.peakWait.toFixed(1)}s · 다시 정함 ${JSON.stringify(r.replans)}`)
  console.log(`     진짜 겹침(그리는 몸으로 잼, ${real.n}번 중): 몸통끼리 0.40 m 안 ${real.body} (가장 가까움 ${real.worst.toFixed(2)} m) · 쟁반이 남의 몸에 닿음 ${real.tray} · 의자에 오기 전 앉음 ${real.squat} · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 ${real.near.map((n,k)=>(100*real.twin[k]/max(1,n)).toFixed(1)).join('·')}%`);console.log(`     앉아 먹는 사람 처음 ${sat0} 가운데 ${satMid} 끝 ${f.open.filter(v=>v.owner&&v.owner.state==='eat').length} / 의자 ${f.open.length}`);const mv=Object.entries(r.events).filter(e=>e[0].startsWith('동작 '));if(mv.length)console.log('     동작 '+mv.map(e=>e[0].slice(3)+' '+e[1]).join(' · '));console.log(`     직원 ${s.roles} + 손님 ${GUESTS} (층에 가장 많이 ${mx}명) · 식사 끝 ${r.done} · 계산 ${r.events.pay||0} · 구경 ${r.events.look||0} · 물건 만짐 ${['back','bag','feel'].map(k=>({back:'보고 놓음',bag:'담음',feel:'만지기'})[k]+' '+(r.events['만짐 '+k]||0)).join(', ')}${tc?' 주인 어긋남 '+tc.audit():''} · 나감 ${Object.values(r.transfer).reduce((a,b)=>a+b,0)} · 계산 시간 ${Date.now()-T0} ms${err?' · 오류 '+err:''}`)
 if(judge)console.log(`     그려진 물건에 파묻힘(화면 자국으로 잼) ${sunk.n}/${sunk.all} ${(100*sunk.n/Math.max(1,sunk.all)).toFixed(3)}% `+Object.entries(sunk.at).sort((a,b)=>b[1]-a[1]).slice(0,8).map(v=>v.join('×')).join(' '));if(Object.keys(wrong).length)console.log('     !! 남녀 자리 어긋남 '+JSON.stringify(wrong));console.log('     옆걸음 '+JSON.stringify(face.report(has('log')?12:3)));if(f.sealed6)console.log('     직원 뒤라 못 나오는 칸 '+f.sealed6[0]+' · 뺀 자리 '+f.sealed6[1]);for(const q of r.stuck)console.log('     갇힘 '+JSON.stringify(q))

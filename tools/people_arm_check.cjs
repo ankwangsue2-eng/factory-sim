@@ -2,7 +2,7 @@
 /* 팔 높이 검사(화면 없이): node tools/people_arm_check.cjs <층> [초] [시작값]
    하는 일마다 손목·팔꿈치가 어깨보다 얼마나 올라가나. 선반에서 물건을 집는 때(a.reach6 물건 자리) 말고 손목이 어깨 위로 5 cm 넘으면 불합격 */
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'../lab/people/'),A=path.join(__dirname,'../lab/gpt/a26/packs/')
-const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','retail6','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','sim','people'].filter(n=>fs.existsSync(R+'src/'+n+'.js')).map(n=>fs.readFileSync(R+'src/'+n+'.js','utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
+const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','retail6','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','seats9','sim','people'].filter(n=>fs.existsSync(R+'src/'+n+'.js')).map(n=>fs.readFileSync(R+'src/'+n+'.js','utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
 const E=new Function(js+'\nreturn {simulation,createPose,ROW,createTouch,carry6,createStore6,createFoodhall,serve26}')(),[F='B1',SEC=300,SEED=121921]=process.argv.slice(2),d=JSON.parse(fs.readFileSync(R+'floors/'+F+'.json')),w={}
 try{new Function('window',fs.readFileSync(A+'people-touch-'+F+'.js','utf8'))(w)}catch(e){}
 const TD=w.PEOPLE_TOUCH?.[F],DD={[F]:d.D},PP={...d.P,floors:{[F]:d.F}},FO='FFMFMFFMFMFM',store=TD&&d.F.gear?E.createStore6(d.F,{ground:d.ground,floor:F}):null;let tc=null

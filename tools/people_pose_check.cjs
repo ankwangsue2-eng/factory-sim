@@ -2,7 +2,7 @@
 /* 자세 검사(화면 없이 관절을 풀어 잼): node tools/people_pose_check.cjs <층> [손님 수] [초]
    서 있는 사람 골반·발이 동서남북 ±3도 안 30% 이하 · 대화 몸 15~38도 · 먹을 때 팔꿈치가 어깨보다 3 cm 넘게 안 올라감 · 출발 0.5~0.8초 · 디딘 발이 바닥 0~1.5 cm */
 const fs=require('fs'),path=require('path'),R=path.join(__dirname,'../lab/people/')
-const js=['body','attention','rig','shader','render','nav','motion','sim','people'].map(n=>fs.readFileSync(R+'src/'+n+'.js','utf8')).join('\n')
+const js=['body','attention','rig','shader','render','nav','motion','seats9','sim','people'].map(n=>fs.readFileSync(R+'src/'+n+'.js','utf8')).join('\n')
 const L=new Function(js+'\nreturn {simulation,createPose,ROW,arc}')(),F=process.argv[2]||'B1',n=+(process.argv[3]||320),secs=+(process.argv[4]||60),q=JSON.parse(fs.readFileSync(R+'floors/'+F+'.json'))
 const s=L.simulation({[F]:q.D},{...q.P,floors:{[F]:q.F}},n,121921),solve=L.createPose(),m=new Float32Array(L.ROW),st=new Float32Array(20),yaw=j=>Math.atan2(m[j*12+2],m[j*12+10]),deg=180/Math.PI
 const W={n:0,p:0,f:0},C=[],E={n:0,hi:0,max:-99},start=[],T=new Map(),foot={n:0,low:0,high:0,min:9},hand={n:0,low:0,min:9},slip=[]
