@@ -63,7 +63,7 @@ function partner(p,n){
 function cut41(k){
  if(!k)return 0
  const type=k.style||k.kind||''
- if(k.code==='O'&&(k.hem??k.len)<775)return 2
+ if(k.code==='O'&&(k.hem??k.len)<775)return k.len>540&&k.len<590?8:2
  if(k.code==='H')return 5
  if(k.code==='B'&&k.kind==='치마')return 1
  if(k.code!=='G')return 0

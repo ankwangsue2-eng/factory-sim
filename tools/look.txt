@@ -1,2 +1,4 @@
-python3 tools/zfight_dump.py out --검사 6F 7F 8F 9F 10F 11F 12F 1F 2F 3F
-python3 tools/zfight_dump.py out --검사 13F 14F 15F 16F 17F 밖 B1 B2 B3 B4 B5 4F 5F
+node tools/people_floor.cjs 7F --minutes 10 --seeds 3
+node tools/people_floor.cjs 16F --minutes 10 --seeds 3
+node tools/people_floor.cjs 13F --minutes 10 --seeds 3
+node tools/people_floor.cjs 17F --minutes 10 --seeds 3

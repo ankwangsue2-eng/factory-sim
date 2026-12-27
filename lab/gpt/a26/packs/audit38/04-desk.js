@@ -128,7 +128,7 @@ B.wrap(B,'loan',(old,a,g,S,harness,wide)=>{
  if(a.pram6&&a.rent37&&S.time-a.rent37.at>=30){
   const k=a.pram6,x=k.head.x,z=k.head.y
   if(!n.free(x,z,.4)||hypot(x-c.x,z-c.z)>1.96)return
-  n.remove(k.head);a.master=null;a.pram6=null;g.plan.pram=false
+  n.remove(k.head);a.master=null;a.pram6=null;if(G.People40)a.route7=null;g.plan.pram=false
   B.rentals.delete(a.rent37.no);a.rent37.back=S.time
   Object.assign(c,{x,z,ra:k.ry??k.yaw,phase:'returned'})
   if(c.model)Object.assign(c.model,{x,z,ra:c.ra,mode:null,owner:null})

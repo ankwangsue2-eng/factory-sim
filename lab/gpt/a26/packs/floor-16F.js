@@ -3,6 +3,7 @@ window.sectionFloors12[15]={"h":68.3,"rise":4.2,"name":"전망 레스토랑","pl
 'use strict'
 // Surveyed in plan metres. Preserve the original slab and every window
 // beyond the stone returns. Clockwise perimeter, room to the right.
+window.Shops26?.way41f?.store16(D)
 const deck29=window.sectionFloors12[15],bays29=deck29.bays29=[]
 window.fitLine26?.floor(deck29) // 바깥·중정 곡선 점을 밖과 같게(12/25 안팎 맞춤)
 const open29=window.COURT26_OPEN?.spans(16)[0],end29=open29?[open29[0],open29.at(-1)].sort((a,b)=>a[0]-b[0]):[[20.82,58.90],[59.35,58.65]]
@@ -785,7 +786,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  function equip(o){
   if(globalThis.supply33?.kitchens33?.['16F']&&[75,90,315].includes(o.index))return;
   const [x,y]=o.center,[w,d,H]=o.size,i=o.index,k=o.kind,label=o.label
-  const rot=zone==='K1'?-PI/2:zone==='SE'&&x<71.6?PI/2:zone==='SW'&&x>8.35?-PI/2:zone[0]==='S'&&(k==='shelf'||i===147)?0:zone[0]==='S'?PI:i===79?-PI/2:0
+  const rot=o.way41rot??(zone==='K1'?-PI/2:zone==='SE'&&x<71.6?PI/2:zone==='SW'&&x>8.35?-PI/2:zone[0]==='S'&&(k==='shelf'||i===147)?0:zone[0]==='S'?PI:i===79?-PI/2:0)
   const W=abs(sin(rot))>.5?d:w,Dp=W===d?w:d
   frame(x,y,rot)
   if([89,90,92,167,336,337,78].includes(i)){cafeFit(o);return}

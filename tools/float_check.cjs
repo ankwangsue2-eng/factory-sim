@@ -10,7 +10,7 @@ const av=process.argv.slice(2),ti=av.indexOf('--표'),save=ti>=0?av.splice(ti,2)
 const ALL=['B5','B4','B3','B2','B1',...Array.from({length:17},(_,i)=>i+1+'F'),'바깥'],FL=av.length?av:ALL
 const rd=(f,d)=>{try{return JSON.parse(fs.readFileSync(path.join(__dirname,f),'utf8'))}catch{return d}},OK=rd('float_ok.json',[]),ITEMS=rd('float_items.json',{})
 const GOODS=/stock|goods|상품|진열|Mannequin|shopview|catalog|merch|Workstations|디테일|facility|tools|books|책/i   // 상품·소품: 밑에서 받쳐야 함. 나머지(가구 부속·벽걸이)는 둘레 3 cm 안에 붙을 것이 있으면 됨
-const SKIP=/그늘|shadow|유도등 26|빛 지도|· 뒷면/
+const SKIP=/접지 그림자|발밑 그림자|shadow|유도등 26|빛 지도|· 뒷면/
 const typed=(f,T)=>{const b=fs.readFileSync(f);return new T(b.buffer.slice(b.byteOffset,b.byteOffset+b.length))}
 function run(F){
  const J=JSON.parse(fs.readFileSync(`${D}/${F}.json`,'utf8')),P=typed(`${D}/${F}.P`,Float32Array),M=typed(`${D}/${F}.M`,Uint16Array),I=typed(`${D}/${F}.I`,Uint32Array),n=M.length,lv=J.lv??0

@@ -342,7 +342,7 @@ function customBlock(T,chunks,slot){
     // Do not carry the pose of a skirt into the shins packed with it.
     let panel41=part.panel41||0
     if(panel41===1&&cl!==7)panel41=0
-    if(panel41===2&&(cl===2||cl===3||y>.98))panel41=0
+    if((panel41===2||panel41===8)&&(cl===2||cl===3||y>.98))panel41=0
     if(panel41===5&&y>=1.515)panel41=0
     nrm[b+3]=cl+16*panel41
     uv[2*j]=Math.max(0,part.pattern||part.fabric?.[0]||0)*1024+slot40
