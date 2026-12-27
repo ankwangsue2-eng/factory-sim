@@ -1,2 +1,1 @@
-python3 tools/hop_many.py out 7F 1F B1 12F 2F B3 9F 5F 16F 3F B2 8F 13F 4F OUT 7F
-WAIT=0 python3 tools/hop_many.py out/빨리 1F 7F B1 2F 10F B4 3F 14F 1F 6F 17F B1 7F; python3 tools/cells_look.py out 300:28:30:.35,300:28:60:.5 2F 3F
+mkdir -p out; (for F in 7F 5F 1F 12F 14F 9F; do node tools/people_floor.cjs $F --minutes 4 --seeds 1 | grep -aE "시작값|^합격|^불합격"; done > out/걷기.txt 2>&1) & python3 tools/body_check.py out 5F,7F,16F .3 30; wait; cut -c1-300 out/걷기.txt
