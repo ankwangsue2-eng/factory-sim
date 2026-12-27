@@ -34,7 +34,7 @@ with sync_playwright() as w:
     # 바깥을 그리던 것이 그래픽 쪽에 밀려 있으면(소프트웨어 그래픽이라 한 장에 몇 초) 층 첫 그림 올리기가 그것까지 기다려 층 시간이 5초쯤 부풀음 → 다 비우고 잼
     p.evaluate('''async()=>{const g=R.getContext(),b=new Uint8Array(4);for(let i=0;i<2;i++){g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b);await new Promise(r=>setTimeout(r,0))}g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b)}''')
     c.send('Profiler.enable');c.send('Profiler.setSamplingInterval',{'interval':1000});c.send('Profiler.start')
-    r=p.evaluate('''async k=>{const t=performance.now();await enterFloor(k);const e=performance.now();return {total:(e-t)/1000,t0:t,gl:__gl.slice(),marks:__m.map(([s,x])=>[s,+((x-t)/1000).toFixed(2)])}}''',f)
+    r=p.evaluate('''async k=>{const g=R.getContext(),b=new Uint8Array(4),empty=()=>{const f=g.getParameter(g.FRAMEBUFFER_BINDING);g.bindFramebuffer(g.FRAMEBUFFER,null);g.readPixels(0,0,1,1,g.RGBA,g.UNSIGNED_BYTE,b);g.bindFramebuffer(g.FRAMEBUFFER,f)}/* 비우기와 층 열기 사이에 바깥 한 장이 또 끼지 않게 같은 자리에서 바로 엶 */;let t=performance.now();empty();const outside=(performance.now()-t)/1000;t=performance.now();await enterFloor(k);const e=performance.now();empty();return {outside,gpu:(performance.now()-t)/1000,total:(e-t)/1000,t0:t,gl:__gl.slice(),marks:__m.map(([s,x])=>[s,+((x-t)/1000).toFixed(2)])}}''',f)
     P=c.send('Profiler.stop')['profile'];N={n['id']:n for n in P['nodes']};par={}
     for n in P['nodes']:
       for q in n.get('children',[]):par[q]=n['id']
@@ -60,6 +60,6 @@ with sync_playwright() as w:
       for n in (0,1):
         u=p.evaluate('''async i=>{paused=true;if(globalThis.Day33)Day33.paint=()=>{};if(globalThis.Life20)Life20.paint=()=>{};if(i)B5.focus();else B5.home();await new Promise(r=>setTimeout(r,1500));B5.pose(readPose());B5.render(500,true);B5.pose(readPose());B5.render(500,true);return R.domElement.toDataURL('image/png')}''',n)
         open(f'{out}/{f}_{n}.png','wb').write(base64.b64decode(u.split(',')[1]))
-    res[f]=r;print(f,round(r['total'],1),r['marks'][-3:],r['fp']['n'],r['fp']['tri'],r['fp']['all'],r['fp']['set'],errs[:2],flush=True);p.close()
+    res[f]=r;print(f,round(r['total'],1),'그림까지',round(r['gpu'],1),'바깥 한 장',round(r['outside'],1),r['marks'][-3:],r['fp']['n'],r['fp']['tri'],r['fp']['all'],r['fp']['set'],errs[:2],flush=True);p.close()
     json.dump(r,open(f"{out}/깊이_{f}.json",'w'),ensure_ascii=False,indent=0)
   b.close()
