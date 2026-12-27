@@ -207,7 +207,7 @@ if(G.MomBLD){
     if(p.u!=null){
      const f=.33*smooth((p.u-.70)/.05)*smooth((.95-p.u)/.05) // 손 모을 때 한 발 안으로
      q.x+=f*Math.sin(v[2]);q.z+=f*Math.cos(v[2]);q.sceneBLD='meet';q.uBLD=p.u;q.mateBLD=v[3]
-     q.salute38=.8*(wave(p.u-.42,.05)+wave(p.u-.56,.05))
+     q.salute38=2.1*(wave(p.u-.42,.06)+wave(p.u-.55,.06));if(p.u>.40&&p.u<.68)q.act='farewell' // 두 번 허리 굽혀 인사(약 30도)
     }
    }
   }
@@ -252,7 +252,7 @@ if(G.MomBLD){
    a.todo=0;break
   }
  }
- // 4층 밤 순찰(47분)을 마네킹까지 다녀오는 길로 바꿈. 손전등 불빛도 같은 자리를 따라가게 시간표 쪽(C.frame)에서 부름
+ // 4층 밤 순찰(58분)을 마네킹까지 다녀오는 길로 바꿈. 손전등 불빛도 같은 자리를 따라가게 시간표 쪽(C.frame)에서 부름
  B.round=(q,m)=>{
   const s=q.night36
   if(s?.c!=='순찰'||s.a<1270||s.b>1550)return q

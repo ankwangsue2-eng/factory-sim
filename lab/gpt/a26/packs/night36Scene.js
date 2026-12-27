@@ -196,7 +196,8 @@ function crewBLD(props,a,batch,j,q,h){
  const to=(r,l,w)=>{if(r)R=mix(R,r,w);if(l)L=mix(L,l,w)}
  if(q.sceneBLD==='esc'){
   const key=on(.08,.42,.07),see=on(.40,.70),good=on(.70,.92,.06)
-  to([-.10+.02*sin(12*PI*u),.86,.42],null,key);to([-.20,1.33,.33],null,good);to(null,[.12,1.02,.16],see)
+  clip='tap30';R=[-.17,1.0,.24];L=[.22,.912,.14]
+  to([-.10+.02*sin(12*PI*u),.86,.42],null,key);to([-.20,1.33,.33],null,good);
   look=mix(mix(look,[-.10,.84,.44],key),[-.9,1.75,1.3],see)
  }else if(q.sceneBLD==='meet'){
   const lead=q.mateBLD===0,talk=on(.05,.40),up=on(.86,.95,.03),hands=on(.70,.95,.05),beat=lead?.05*sin(26*PI*u):0

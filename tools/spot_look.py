@@ -28,7 +28,7 @@ with sync_playwright() as w:
   elif q.get('밖')=='late':p.evaluate('m=>Day33.seek(m)',q['분'])
   elif 'js' in q:print('찾음',p.evaluate("""f=>{const g=new Function('return '+f);for(let i=0;i<6000;i++){(window.G6?G6.step:()=>O6(.1,.05))();if(g())return i}return -1}""",q['js']),flush=True)
   if '분들' in q: # 시각을 하나씩 정해 봄. "사람"= 시간표 사람 q 를 고르는 식(없으면 자리 고정)
-    T=q['분들'];p.evaluate("()=>{Day33.speed=0;window.DQ=[];const B=MomBLD}")
+    T=q['분들'];p.evaluate('()=>{Day33.speed=0}') if q.get('찾기') else None;p.evaluate("()=>{Day33.speed=0;window.DQ=[];const B=MomBLD}")
     if q.get('찾기'):T=p.evaluate('f=>(new Function("return "+f))()',q['찾기']);print('시각',T,flush=True)
   rows=[[] for _ in V];now=0
   for i,t in enumerate(T):

@@ -384,7 +384,7 @@ window.StreetFoot=(()=>{
     if(!q||actors.length>=cap)continue
     sphere.center.set(q[0],1.1,q[1]);if(!fr.intersectsSphere(sphere))continue
     let a=lates[i]
-    if(!a){a=lates[i]=people.make(927020+i,skins[(5+i*7)%skins.length]);a.carry6=null;a.hasBag=false;a.speed=2.5;a.stride=1.45}
+    if(!a){a=lates[i]=people.make(927020+i,skins[(5+i*7)%skins.length]);a.carry6=null;a.hasBag=false;a.speed=2.45}
     a.tier6=0;a.screenHeight=px*a.stature
     if(a.movedBLD!==sim.frame){people.move(a,q[0],.29,q[1],q[2],dt||1/30,sim.time,true);a.movedBLD=sim.frame}
     actors.push(a)
@@ -521,7 +521,7 @@ window.StreetFoot=(()=>{
    view39?.add(actors,fr,px,dt,sim,cap)
    lateBLD(actors,fr,px,dt)
    const now=new Set()
-   for(const c of sim.cars){now.add(c.id);sphere.center.set(c.x,c.y+1.2,c.z);sphere.radius=1.12+c.front;const see=fr.intersectsSphere(sphere);sphere.radius=1.12
+   for(const c of sim.cars){now.add(c.id);sphere.center.set(c.x,c.y+1.2,c.z);sphere.radius=1.12+c.front+(c.off26&&c.dwell>0?4.6:0)/* 내려서 4 m 걸어간 기사도 보이게 */;const see=fr.intersectsSphere(sphere);sphere.radius=1.12
     if(!see||actors.length>=cap||view39?.rides(c))continue
     const a=driver45(c)
     const off=c.off26&&c.dwell>0
