@@ -27,5 +27,13 @@ for i,d in zip(P['samples'],P['timeDeltas']):
   if not N[i]['callFrame']['url']:
     a=k.split(' ')[0]+' <- '+str(first);nat[a]=nat.get(a,0)+d
 r['self']=sorted(selfT.items(),key=lambda x:-x[1])[:40];r['inc']=sorted(inc.items(),key=lambda x:-x[1])[:120];r['native']=sorted(nat.items(),key=lambda x:-x[1])[:50]
+lt={}
+tot=sum(P['timeDeltas'])/1e6;ns=len(P['samples'])
+for n in P['nodes']:
+  u=n['callFrame']['url'].split('/')[-1].split('?')[0]
+  if not any(k in u for k in ('floor-','retail','mannequin','shops26','hummio','garden6','kitchen')):continue
+  for pt in n.get('positionTicks',[]):
+    k=u+':'+str(pt['line']);lt[k]=lt.get(k,0)+pt['ticks']*tot/ns
+r['lines']=sorted(lt.items(),key=lambda x:-x[1])[:150]
 json.dump(r,open(out,'w'),ensure_ascii=False,indent=0)
 print(f,r['total'],r['marks'])
