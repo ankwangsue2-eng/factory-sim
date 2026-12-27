@@ -1,0 +1,45 @@
+   여는 동안 맞닿은 면 떼기(FLUSH26) [상자, 옮긴 면, ms] [3281,12799,0,391,60.4]
+7F a26pre {'초': 21.1, '열림': True, '세모': 13189082, '상태줄': {'tri': 12339049, 'calls': 600}, '사람': 378, '오류': []}
+    5095117 178 AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]
+    5016401 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    865472 3 AN’S • 손에 든 것 [ShaderMaterial]
+    568584 1 cars26.still [cars26]
+    202752 1 AN’S · 상차림 40 > 상차림 oval [ShaderMaterial]
+    158734 1 7F · 하늘 정원 v2.1 > 7F · finish [7F · finish]
+    109600 1 AN’S · 상차림 40 > 상차림 ring [ShaderMaterial]
+    98182 1 R11 solid [MeshStandardMaterial]
+    95488 3 AN’S • 푸드홀 [ShaderMaterial]
+    95434 2 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    70446 1 AN’S · exterior > vc [MeshLambertMaterial]
+    57679 1 7F · 하늘 정원 v2.1 > AN’S · 새 식탁과 조리대 [MeshBasicMaterial]
+    56864 1 roof > 테라스 카페 7F [MeshStandardMaterial]
+    55158 1 AN’S • Staff 6 > props [ShaderMaterial ×87]
+   진열 ['계절 40 · 진열과 차림표', '계절 40 · 진열과 차림표', '계절 40 · 진열과 차림표', '냉장 진열장 · 유리'] [[328.8, 31.200000000000003, 9.600000000000001, 12], [324, 32, 18.400000000000002, 4], [336, 0.8, -1.6, 2]]
+   여는 동안 맞닿은 면 떼기(FLUSH26) [상자, 옮긴 면, ms] [3281,12799,0,391,75.3]
+7F a26 {'초': 12.7, '열림': True, '세모': 4828459, '상태줄': {'tri': 3974468, 'calls': 600}, '사람': 378, '오류': []}
+    1287563 169 AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]
+    1240142 2 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    568584 1 cars26.still [cars26]
+    202752 1 AN’S · 상차림 40 > 상차림 oval [ShaderMaterial]
+    158734 1 7F · 하늘 정원 v2.1 > 7F · finish [7F · finish]
+    109600 1 AN’S · 상차림 40 > 상차림 ring [ShaderMaterial]
+    98182 1 R11 solid [MeshStandardMaterial]
+    95488 3 AN’S • 푸드홀 [ShaderMaterial]
+    95434 2 AN’S · exterior > 옷장 35 · street [MeshBasicMaterial]
+    84704 3 AN’S • 손에 든 것 [ShaderMaterial]
+    70446 1 AN’S · exterior > vc [MeshLambertMaterial]
+    57679 1 7F · 하늘 정원 v2.1 > AN’S · 새 식탁과 조리대 [MeshBasicMaterial]
+    56864 1 roof > 테라스 카페 7F [MeshStandardMaterial]
+    55158 1 AN’S • Staff 6 > props [ShaderMaterial ×87]
+/home/runner/work/factory-sim/factory-sim/tools/lean_look.py:53: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)
+   사진 7F_전체 눈에 띄게(24/255 넘게) 다른 점 0.06 %
+   사진 7F_중간 눈에 띄게(24/255 넘게) 다른 점 0.06 %
+   사진 7F_조금가까이 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 7F_진열1 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 7F_진열2 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 7F_진열3 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 7F_든것_A01_paper_large 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 7F_든것_A07_coffee 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 7F_든것_A11_shoulder 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 7F_든것_A12_backpack 눈에 띄게(24/255 넘게) 다른 점 0.0 %

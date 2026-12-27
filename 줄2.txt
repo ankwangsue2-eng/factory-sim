@@ -1,0 +1,52 @@
+   여는 동안 맞닿은 면 떼기(FLUSH26) [상자, 옮긴 면, ms] null
+B1 a26pre {'초': 19.3, '열림': True, '세모': 13861535, '상태줄': {'tri': 13861535, 'calls': 1097}, '사람': 398, '오류': []}
+    4600829 3 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    4302171 138 AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]
+    962080 3 AN’S • 손에 든 것 [ShaderMaterial]
+    706452 1 AN’S B1 · v2.1 > B1 · 진열 neck small [B1 · neck small]
+    599936 3 AN’S • 푸드홀 [ShaderMaterial]
+    375791 1 AN’S B1 · v2.1 > AN’S · 새 식탁과 조리대 [MeshBasicMaterial]
+    370530 1 AN’S B1 · v2.1 > v2.1 · fittings [ShaderMaterial]
+    222564 1 AN’S B1 · v2.1 > B1 · 진열 neck [B1 · neck]
+    180172 1 AN’S B1 · v2.1 > B1 · 진열 tin small [B1 · tin small]
+    172932 1 AN’S B1 · v2.1 > B1 · 진열 board [B1 · board]
+    165408 1 AN’S B1 · v2.1 > B1 · 식품 설비 > B1 · 식품 설비 몸·상품 [ShaderMaterial]
+    139820 1 AN’S B1 · v2.1 > 시설 장비 B1 > 시설 장비 B1 · 기구 [ShaderMaterial]
+    109074 1 AN’S B1 · v2.1 > B1 · 진열 pouch small [B1 · pouch small]
+    98904 1 AN’S • Staff 6 > props [ShaderMaterial ×156]
+   진열 [] []
+   여는 동안 맞닿은 면 떼기(FLUSH26) [상자, 옮긴 면, ms] null
+B1 a26 {'초': 12.0, '열림': True, '세모': 1732025, '상태줄': {'tri': 4987274, 'calls': 1096}, '사람': 398, '오류': []}
+    599936 3 AN’S • 푸드홀 [ShaderMaterial]
+    514842 3 AN’S • Staff 6 > AN’S · 군중34 옷 [ShaderMaterial]
+    358060 129 AN’S • Staff 6 > AN’S · 옷장 34 [ShaderMaterial]
+    122016 3 AN’S • 손에 든 것 [ShaderMaterial]
+    98904 1 AN’S • Staff 6 > props [ShaderMaterial ×156]
+    20652 836 Restroom33 B1 [MeshBasicMaterial]
+    3852 1 EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×642]
+    2536 1 AN’S • Staff 6 > props [ShaderMaterial ×4]
+    2358 1 EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×393]
+    1636 96 (이름 없음) [MeshBasicMaterial]
+    960 1 Coupled escalators · gate [MeshLambertMaterial]
+    930 1 EV · ESC B1 > EV · car and shaft / ESC · c [MeshLambertMaterial ×155]
+    800 1 AN’S • Staff 6 > 발밑 그림자 [ShaderMaterial ×400]
+    768 1 (이름 없음) [MeshStandardMaterial ×12]
+   확대 확대_B1_앉은_50 다른 점 0.28 %
+   확대 확대_B1_앉은_29 다른 점 0.49 %
+   확대 확대_B1_앉은_17 다른 점 0.49 %
+   확대 확대_B1_앉은_10 다른 점 0.81 %
+   확대 확대_B1_앉은둘_50 다른 점 0.36 %
+   확대 확대_B1_선_50 다른 점 0.46 %
+   확대 확대_B1_선_29 다른 점 0.59 %
+   확대 확대_B1_선_17 다른 점 0.7 %
+   확대 확대_B1_선_10 다른 점 0.71 %
+   확대 확대_B1_선둘_50 다른 점 0.62 %
+/home/runner/work/factory-sim/factory-sim/tools/lean_look.py:53: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  df=ImageChops.difference(a,c).convert('L');k=sum(1 for v in df.getdata() if v>24);W,H=a.size;m=Image.new('RGB',(W*3,H));m.paste(a,(0,0));m.paste(c,(W,0));m.paste(df.point(lambda v:min(255,v*8)).convert('RGB'),(W*2,0));m.save(f'{out}/{n}.jpg',quality=88);r.setdefault('사진',{})[n]=round(100*k/(W*H),2);print('   사진',n,'눈에 띄게(24/255 넘게) 다른 점',round(100*k/(W*H),2),'%',flush=True)
+   사진 B1_전체 눈에 띄게(24/255 넘게) 다른 점 0.04 %
+   사진 B1_중간 눈에 띄게(24/255 넘게) 다른 점 0.15 %
+   사진 B1_조금가까이 눈에 띄게(24/255 넘게) 다른 점 0.2 %
+   사진 B1_든것_A01_paper_large 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 B1_든것_A07_coffee 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 B1_든것_A11_shoulder 눈에 띄게(24/255 넘게) 다른 점 0.0 %
+   사진 B1_든것_A12_backpack 눈에 띄게(24/255 넘게) 다른 점 0.0 %
