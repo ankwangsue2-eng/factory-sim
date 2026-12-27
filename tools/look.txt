@@ -1,3 +1,3 @@
-NAME=휠체어 python3 tools/look_at.py 3F 휠체어 1 r1.15 2
-NAME=휠체어 python3 tools/look_at.py 12F 휠체어 1 r1.15 2
-python3 tools/scene_sheet.py 13F 15
+python3 tools/white_look.py 1F 6 900
+MIN=868 python3 tools/white_look.py 1F 6 900
+MIN=640 python3 tools/white_look.py 1F 6 900
