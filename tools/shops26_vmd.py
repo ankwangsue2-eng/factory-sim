@@ -4,7 +4,7 @@
   --보기                                        계산하고 숫자만(안 씀)
 집기 번호표 = tools/shops26_items.json, 상품 크기·올리는 법 = tools/shops26_make.py(Shop.fill/place). 이 뒤에 tools/shops26_rest.py
 매장마다 손으로 적는 자리 0. 치수는 아래 RULE 하나."""
-import sys,os,math,json,re,collections,random
+import subprocess,sys,os,math,json,re,collections,random
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import shops26_make as mk
 from shapely.geometry import Polygon,Point,LineString,box,MultiPolygon
@@ -718,7 +718,18 @@ def upper_pools():
     """8~10층 섬 상품 모음: 앞 도구(shops26_plan.py)의 L_·M_ 줄에서 그대로 읽음"""
     t=open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'shops26_plan.py')).read();o={}
     t=re.sub(r"(?m)^(def [LM]_\(F,zone,name,pools,[^\n]*:)\n",r"\1\n    POOLS[(F,zone)]=(name,pools);return\n",t);g=dict(mk.__dict__,POOLS=o,SHOPS=[]);exec(t,g);return o
-def upper(F,names,R,PO,D,idn):
+def stands(F,skip,r):
+    """8~10층에서 사람이 서는 자리(놀이·계산 직원): 섬이 막지 않게. 섬에 딸린 자리는 섬과 같이 옮겨지므로 뺌"""
+    t=subprocess.run(['git','show',f'190d43333:lab/gpt/a26/packs/moments17-{F}.js'],cwd=os.path.dirname(os.path.abspath(__file__)),capture_output=True,check=True).stdout.decode();d=json.JSONDecoder().raw_decode(t[t.index('const D=')+8:])[0];j=t.index('const approaches38=')
+    ap={int(a):(float(x),float(z)) for a,x,z in re.findall(r'\[(\d+),\[([\d.-]+),([\d.-]+)\]\]',t[j:t.index('\n',j)])};o=[]
+    for s in d['slots']:
+        for p in s['places']:
+            if str(p['id']) not in skip:x,z=ap.get(p['i'],(p['x'],p['z']));o.append(Point(x-260,18-z).buffer(r))
+    return o
+def tills8(F):   # 계산대마다 직원·손님이 서는 자리
+    t=json.loads(subprocess.run(['git','show',f'190d43333:lab/people/floors/{F}.json'],cwd=os.path.dirname(os.path.abspath(__file__)),capture_output=True,check=True).stdout)['F']['counters']
+    return [Point(p[0]-260,18-p[1]).buffer(r) for c in t for p,r in ((c['staff'],.55),(c['counter'],.5))]
+def upper(F,names,R,PO,D,idn,lv=0):
     """8~10층: 벽장·계산대·가구 장면은 그대로 두고 섬만 바깥벽과 나란한 줄로(네모 방은 곧은 매대). 짝은 거울 자리에서 앞에서부터"""
     has=[n for n in names if (F,n) in PO]
     if not has:print(F,names,'섬 상품 없음 — 그대로');return
@@ -729,8 +740,10 @@ def upper(F,names,R,PO,D,idn):
     for s in S:
         ids={str(i) for v in PO.get((F,s.zone),('',{}))[1].values() for i in v}
         ob+=[s.m(Polygon(q['poly'])).buffer(.9,join_style=2) for i,q in s.own.items() if i not in ids and q.get('poly') and isinstance(q['kind'],str) and q['kind'] not in mk.SOFT and q['kind'] not in('exitsign','plant')]
+        ob+=[s.m(p) for p in tills8(F) if s.full.buffer(.1).intersects(s.m(p))]
         c=next((q for q in s.own.values() if q['kind'] in('count','count2')),None)
         if c and s.gate:p=s.m(Point(c['x'],c['y']));lane.append(LineString([(s.gate[0]['x']+s.gate[0]['n'][0]*.3,s.gate[0]['y']+s.gate[0]['n'][1]*.3),p]).buffer(.6,cap_style=2))
+    SK={str(i) for z in {n for n in names} for v in PO.get((F,z),('',{}))[1].values() for i in v};ob+=[s.m(p) for s in S for p in (stands(F,SK,(.52,.42)[lv]) if lv<2 else []) if s.full.buffer(.1).intersects(s.m(p))]
     dz=[zone_of(d,RULE['door'] if d['open'] else .95,.12) for s in S for d in s.doors];U=fr.flat(C.difference(C.exterior.buffer(.9)).difference(unary_union(ob+[h.buffer(.9,join_style=2) for h in holes]+dz+lane)))
     import itertools
     cand=[]
@@ -761,6 +774,7 @@ def upper(F,names,R,PO,D,idn):
         o={n:fit(n,rows) for n in has};c=sum(v is not None for v in o.values())
         if c>best[0]:best=(c,o,rows)
         if c==len(has):break
+    if best[0]<len(has) and lv<2:return upper(F,names,R,PO,D,idn,lv+1)
     if best[0]<len(has) and len(names)>1:   # 짝이 같이 못 놓이면(가구·체험대가 달라서) 매장마다 따로, 방향만 같게
         print('   ',names,'거울 자리에 같이 못 놓음 → 따로');[upper(F,[n],R,PO,D,idn) for n in has];return
     for n in has:

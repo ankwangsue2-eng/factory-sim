@@ -24,11 +24,14 @@ def alt(F,i,shop,kind,size=None):
     """없어진 거울·시착실 대신 같은 매장의 것"""
     gone={str(v) for v in D1.get(F,{}).get('rm',[])};c=[k for k,q in M1[F]['items'].items() if q['kind']==kind and q.get('room')==shop and k not in gone];w=M0[F]['items'].get(str(i),{}).get('w',1)
     return min(c,key=lambda k:abs(M1[F]['items'][k]['w']-w),default=None)
-def spot(F,shop,name,o,used):
+WORD={'모자':'모자|비니|캡|챙|베레|보닛','목도리':'목도리|스카프|머플러|숄','안경':'안경|선글|고글','신발':'신발|구두|부츠|운동화|화$|샌들|단화|로퍼|슬리퍼|장화|힐','가방':'가방|백$|백팩|배낭|지갑|토트|파우치','옷':'옷|셔츠|티$|티 |원피스|바지|치마|외투|코트|재킷|니트|스웨터|가디건|잠바|점퍼|조끼|블라우스|정장|윗옷|수영','반지':'반지|귀걸이|목걸이|팔찌','시계':'시계|팔찌'}
+NOT={'옷':WORD['신발']+'|장갑|가방|모자|양말','신발':'양말|끈|솔|크림|깔창'}
+def spot(F,shop,name,o,used,kind=None):
     """새 손 닿는 자리표에서 같은 매장·같은 상품(없으면 같은 갈래) 번호"""
     T=T1[F];S=[(k,q) for k,q in enumerate(T['spots']) if T['rooms'][q[13]]==shop and k not in used]
     t0=T0[F]['spots'][o] if o is not None and 0<=o<len(T0[F]['spots']) else None;srt=T0[F]['sorts'][t0[11]] if t0 else None
-    for ok in (lambda q:T['names'][q[12]]==name,lambda q:srt and T['sorts'][q[11]]==srt and T['sorts'][q[11]]!='기타',lambda q:q[10]==2,lambda q:True):
+    like=lambda q:kind in WORD and re.search(WORD[kind],T['names'][q[12]]) and not re.search(NOT.get(kind,'^$'),T['names'][q[12]])
+    for ok in (lambda q:T['names'][q[12]]==name,lambda q:name in WORD and T['names'][q[12]]=='' and T['sorts'][q[11]]==name,like,lambda q:srt and T['sorts'][q[11]]==srt and T['sorts'][q[11]]!='기타',lambda q:q[10]==2,lambda q:True):
         c=[k for k,q in S if ok(q)]
         if c:return c[0]
     return None
@@ -44,7 +47,7 @@ s35=old(A+'outfit35-lines.js');R35,a35,b35=arr(s35,'OUTFIT35_ROWS=');s36=old(A+'
 def fix35(r):
     F,shop=r[0],r[3]
     if F not in FL:return r
-    k=spot(F,shop,r[4],r[2],used[F])
+    k=spot(F,shop,r[4],r[2],used[F],r[1])
     if k is None:bad.append((F,shop,r[4],'상품 자리 없음'));return None
     if T1[F]['names'][T1[F]['spots'][k][12]]!=r[4]:bad.append((F,shop,r[4],'→ '+T1[F]['names'][T1[F]['spots'][k][12]]))
     used[F].add(k);f=g=None;mid,fid=r[5],r[7]

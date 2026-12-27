@@ -23,7 +23,8 @@ const text=read(pack),retail=N>=2&&N<=6,upper=!!UPPER.plans[FL],strict=upper||re
 const layout={}
 if(laid)for(const file of ['escalator26','shops26'])new Function('window',read(file))(layout)
 const fx=layout.Shops26?.data[FL]?.fx||[]
-const signature=crypto.createHash('sha1').update(text+(retail?read('shops26')+read('escalator26')+read('commons'):laid?read('shops26'):'')).digest('hex').slice(0,12)
+const shop26=F=>read('shops26').replace(/const DATA=.*/,m=>{const w={};new Function('window',read('shops26'))(w);return JSON.stringify(w.Shops26.data[F])})/* 다른 층 진열이 바뀌어도 이 층 표시는 그대로 */
+const signature=crypto.createHash('sha1').update(text+(retail?shop26(FL)+read('escalator26')+read('commons'):laid?shop26(FL):'')).digest('hex').slice(0,12)
 // 게임이 층을 만들 때 쓰는 COURT26.fit 을 공통 묶음에서 그대로 꺼내 씀(베끼지 않음)
 function court26(){
  const L=read('commons').split('\n'),i=L.findIndex(l=>l.startsWith('const PLAN = window.CINEMA_PLAN')),j=L.findIndex(l=>l.startsWith('const COURT26=')),e=L.findIndex((l,k)=>k>j&&l.startsWith('})()'))

@@ -15,25 +15,55 @@ def carry(F,i,x,z,yaw=0):
     a,b=pose(D0,M0,F,i),pose(D1,M1,F,i)
     if not a or not b or max(abs(u-v) for u,v in zip(a,b))<1e-6:return None
     t=b[2]-a[2];c,s=math.cos(t),math.sin(t);X,Y=x-260-a[0],18-z-a[1];return round(260+b[0]+X*c-Y*s,3),round(18-(b[1]+X*s+Y*c),3),round((yaw+t+math.pi)%(2*math.pi)-math.pi,4)
+def rects(F):
+    """새 매대와 그대로인 집기의 네모 [x,y,각,폭,깊이,번호]"""
+    d=D1[F];on=set(d['it'])|{str(v) for v in d.get('rm',[])};o=[(q['x'],q['y'],q['a'],q['w'],q['d'],None) for q in d['fx']]
+    for k,q in M1[F]['items'].items():
+        if k in on or not q.get('poly') or q['kind'] in('chair','stool','zone','exitsign','sign','rug','tv','mat','plant') or q.get('h',1)<.05:continue
+        v=q['poly'][:4];w=math.dist(v[0],v[1]);e=math.dist(v[1],v[2]) if len(v)>2 else .1;o.append((sum(c[0] for c in v)/len(v),sum(c[1] for c in v)/len(v),math.atan2(v[1][1]-v[0][1],v[1][0]-v[0][0]),w,e,k))
+    return o
+def gap(L,x,y,skip=None):
+    def g(q):X,Y=x-q[0],y-q[1];c,s=math.cos(q[2]),math.sin(q[2]);return math.hypot(max(abs(X*c+Y*s)-q[3]/2,0),max(abs(Y*c-X*s)-q[4]/2,0))
+    return min((g(q) for q in L if skip is None or q[5]!=skip),default=9)
 def upper(F,f,t):   # 8~10층: 자리마다 집기 번호가 있음
-    i=t.index('const D=')+8;d,e=json.JSONDecoder().raw_decode(t[i:]);n=0;ids={}
+    i=t.index('const D=')+8;d,e=json.JSONDecoder().raw_decode(t[i:]);n=fix=0;j=t.index('const approaches38=');k=t.index('\n',j);A3={int(a):[float(x),float(z)] for a,x,z in re.findall(r'\[(\d+),\[([\d.-]+),([\d.-]+)\]\]',t[j:k])};L=rects(F);FX=[q for q in L if q[5] is None]
     for s in d['slots']:
         for p in s['places']:
-            ids[p['i']]=p['id'];q=carry(F,p['id'],p['x'],p['z'],p['r'])
+            had=p['i'] in A3
+            if had:p['x'],p['z']=A3[p['i']]
+            q=carry(F,p['id'],p['x'],p['z'],p['r'])
             if q:p['x'],p['z'],p['r']=q;n+=1
-    t=t[:i]+json.dumps(d,ensure_ascii=False,separators=(',',':'))+t[i+e:]
-    def ap(m):
-        q=carry(F,ids.get(int(m[1]),-1),float(m[2]),float(m[3]));return '[%s,[%s,%s]]'%(m[1],q[0],q[1]) if q else m[0]
-    j=t.index('const approaches38=');k=t.index('\n',j);t=t[:j]+re.sub(r'\[(\d+),\[([\d.-]+),([\d.-]+)\]\]',ap,t[j:k])+t[k:];open(R+'/'+A+f,'w',encoding='utf8').write(t);print(F,'자리',sum(len(s['places']) for s in d['slots']),'옮김',n)
+            if p['i']<0:continue
+            o=pose(D1,M1,F,p['id'])
+            if (q or gap(FX,p['x']-260,18-p['z'])<.42) and gap(L,p['x']-260,18-p['z'])<.42 and o:   # 매대에 닿음 → 같은 집기 둘레의 빈 자리
+                r=D1[F]['it'].get(str(p['id']));I=M1[F]['items'][str(p['id'])];w,h=(r[3],r[4]) if r and len(r)>4 else (I['w'],I['d']);c=[]
+                for a in range(4):
+                    ang=o[2]+a*math.pi/2;dep,wid=(h,w) if a%2==0 else (w,h)
+                    for u in [k*.1-wid/2 for k in range(int(wid/.1)+1)]:
+                        for off in (.44,.5,.6):
+                            X=o[0]+math.sin(ang)*(dep/2+off)+math.cos(ang)*u;Y=o[1]-math.cos(ang)*(dep/2+off)+math.sin(ang)*u
+                            if gap(L,X,Y)>=.43:c.append((math.hypot(X-p['x']+260,Y-18+p['z']),260+X,18-Y,math.atan2(o[0]-X,-(18-o[1])+(18-Y)) if 0 else math.atan2(o[0]-X,(18-o[1])-(18-Y))))
+                if c:_,x,z,r_=min(c);p['x'],p['z'],p['r']=round(x,3),round(z,3),round(r_,4);fix+=1;q=1
+                else:print('  ',F,'빈 자리 없음',p['i'],p['label'])
+            if q or had:A3[p['i']]=[p['x'],p['z']]
+    t=t[:j]+'const approaches38=new Map('+json.dumps([[a,b] for a,b in A3.items()],separators=(',',':'))+')'+t[k:]
+    open(R+'/'+A+f,'w',encoding='utf8').write(t[:i]+json.dumps(d,ensure_ascii=False,separators=(',',':'))+t[i+e:]);print(F,'놀이 자리',sum(len(s['places']) for s in d['slots']),'옮김',n,'빈 자리로',fix)
 def touch(F):   # 8~10층 손 닿는 자리(손으로 적은 표): 상품이 놓인 자리(gr '*')와 함께
-    f=f'people-touch-{F}.js';t=old(A+f);i=t.index('"spots":')+8;d,e=json.JSONDecoder().raw_decode(t[i:]);n=0
+    f=f'people-touch-{F}.js';t=old(A+f);i=t.index('"spots":')+8;d,e=json.JSONDecoder().raw_decode(t[i:]);n=0;L=rects(F)
     at=lambda D,M,k:(D[F]['gr'].get(k) or {}).get('*') or [*(pose(D,M,F,k) or (0,0,0)),0]
     for s in d:
         k=str(s[14]);a,b=at(D0,M0,k),at(D1,M1,k)
         if max(abs(u-v) for u,v in zip(a[:4],b[:4]))<1e-6:continue
         r=b[2]-a[2];c,z=math.cos(r),math.sin(r);n+=1
         def g(x,y,yaw):X,Y=x-260-a[0],18-y-a[1];return [round(260+b[0]+X*c-Y*z,5),round(18-(b[1]+X*z+Y*c),5),round((yaw+r+math.pi)%(2*math.pi)-math.pi,5)]
-        s[0:3]=g(*s[:3]);q=g(s[3],s[5],s[9]);s[3],s[5],s[9]=q;h=b[3]-a[3]
+        s[0:3]=g(*s[:3]);bad=gap(L,s[0]-260,18-s[1])
+        Q=g(s[3],s[5],0);X,Z=s[0]-Q[0],s[1]-Q[1];H=math.hypot(X,Z) or 1   # 매대에 닿으면 상품에서 뒤로 조금 물러섬
+        for k in range(1,21):
+            if bad>=.36:break
+            x,z=s[0]+X/H*k*.01,s[1]+Z/H*k*.01;v=gap(L,x-260,18-z)
+            if v>=.36:s[0],s[1],bad=round(x,5),round(z,5),v
+        if bad<.36:print('  ',F,'손 자리가 매대에 닿음',s[14],round(bad,2))
+        q=g(s[3],s[5],s[9]);s[3],s[5],s[9]=q;h=b[3]-a[3]
         if h:s[4]=round(s[4]+h,5)
     open(R+'/'+A+f,'w',encoding='utf8').write(t[:i]+'[\n'+',\n'.join(json.dumps(r,separators=(',',':')) for r in d)+'\n]'+t[i+e:]);print(F,'손 자리',len(d),'옮김',n)
 def wine(f,t):
