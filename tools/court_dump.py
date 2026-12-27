@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 """중정 둘레 가구 검사 ①: 층을 진짜로 열어 중정 선(유리·난간·벽) 둘레 1.6 m 안에 그려지는 것을 덩어리(이어진 세모)마다 바닥 모양으로 뽑고,
 12시(북쪽) 두 모서리를 가까이 찍음. 판정은 node tools/court_furn_check.js <폴더>.  직원용 컴퓨터(tools/look.sh)에서 돌림.
-  python3 tools/court_dump.py <나올 폴더> <층…>        SHOT=0 이면 사진 안 찍음, DUMP=0 이면 사진만
+  python3 tools/court_dump.py <나올 폴더> <층…>        SHOT=0 이면 사진 안 찍음, DUMP=0 이면 사진만, BOX=x0,y0,x1,y1 LOW=5 이면 그 네모 안(바닥 아래 5 m 까지)을 뽑음
   결과 <층>.json = {lv, line:[[x,y]…](그 층 중정 선), mesh:[이름…], part:[[물건, 벌, 세모 수, 아래, 위, 선에서 가장 안(-)·밖(+), 1.2 m 아래만 본 안·밖, 바닥 모양 x,y…]…]}
   <층>_모서리.jpg = 왼쪽(서) 위에서·비스듬히 | 오른쪽(동) 위에서·비스듬히"""
 import sys,json,os,io,time
 from PIL import Image
 from playwright.sync_api import sync_playwright
 out=sys.argv[1];os.makedirs(out,exist_ok=True);port=os.environ.get('PORT','8977');SHOT=os.environ.get('SHOT')!='0';DUMP=os.environ.get('DUMP')!='0'
+BOX=[float(v) for v in os.environ['BOX'].split(',')] if os.environ.get('BOX') else None;LOW=float(os.environ.get('LOW','0')) # BOX=x0,y0,x1,y1 이면 중정 선 둘레 대신 그 네모 안을 뽑음, LOW = 층 바닥 아래로 몇 m 까지
 UA='Mozilla/5.0 (Linux; Android 16; SM-S938N) AppleWebKit/537.36 (KHTML, like Gecko) SamsungBrowser/29.0 Chrome/136.0.0.0 Mobile Safari/537.36'
-JS=r'''async key=>{const T=THREE,q=window.B5,f=parseInt(key),lv=JYP_DATA.levels[f-1],D=1.6
+JS=r'''async ([key,BOX,LOW])=>{const T=THREE,q=window.B5,f=parseInt(key),lv=JYP_DATA.levels[f-1],D=1.6
  for(const n of ['intersectsSphere','intersectsBox','intersectsObject','intersectsSprite','containsPoint'])T.Frustum.prototype[n]=()=>true
  const wait=t=>new Promise(r=>setTimeout(r,t)),vis=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true}
  const ring=JYP_DATA.inner.map(p=>[p[0],p[1]]),line=f>=2&&f<=7?COURT26.line(f).map(p=>[p[0],p[1]]):ring
@@ -17,9 +18,9 @@ JS=r'''async key=>{const T=THREE,q=window.B5,f=parseInt(key),lv=JYP_DATA.levels[
  const dist=(x,y)=>{let e=1e9;for(let i=0;i<line.length;i++){const a=line[i],b=line[(i+1)%line.length],u=b[0]-a[0],v=b[1]-a[1],l=u*u+v*v;if(l<1e-12)continue;const t=Math.max(0,Math.min(1,((x-a[0])*u+(y-a[1])*v)/l)),d=Math.hypot(x-a[0]-t*u,y-a[1]-t*v);if(d<e)e=d}return inside(x,y)?-e:e}
  // 빨리 거르는 눈금(0.25 m)
  const G=.25,X0=14,Y0=0,NX=Math.ceil(52/G),NY=Math.ceil(68/G),grid=new Float32Array(NX*NY);for(let j=0;j<NY;j++)for(let i=0;i<NX;i++)grid[j*NX+i]=Math.abs(dist(X0+(i+.5)*G,Y0+(j+.5)*G))
- const near=(x,y)=>{const i=Math.floor((x-X0)/G),j=Math.floor((y-Y0)/G);return i>=0&&j>=0&&i<NX&&j<NY&&grid[j*NX+i]<D+.2}
+ const near=BOX?(x,y)=>x>BOX[0]&&x<BOX[2]&&y>BOX[1]&&y<BOX[3]:(x,y)=>{const i=Math.floor((x-X0)/G),j=Math.floor((y-Y0)/G);return i>=0&&j>=0&&i<NX&&j<NY&&grid[j*NX+i]<D+.2}
  const mesh=[],id=new Map(),have=new Set(),A=new T.Matrix4(),B=new T.Matrix4(),v=new T.Vector3(),w=new Float32Array(9),bb=new T.Box3(),tris=new Map()
- const Yl=lv-.03,Yh=lv+4.3,scenes=[]
+ const Yl=lv-(LOW||.03),Yh=lv+4.3,scenes=[]
  let SI=0
  const take=R0=>R0.traverse(o=>{if(!o.isMesh||!vis(o))return;const g=o.geometry,a=g.attributes.position;if(!a||g.isInstancedBufferGeometry)return
   const mats=[].concat(o.material);if(mats.every(m=>!m||m.visible===false||m.colorWrite===false||m.blending===T.AdditiveBlending))return
@@ -70,7 +71,7 @@ with sync_playwright() as w:
         for i,m in enumerate(I):W.paste(m,(640*i,0))
         W.save(f'{out}/{f}_모서리.jpg',quality=88)
       if DUMP:
-        r=p.evaluate(JS,f);json.dump(r,open(f'{out}/{f}.json','w'),ensure_ascii=False,separators=(',',':'));print(f,'장면',r['scenes'],'세모',r['tri'],'물건',len(r['mesh']),'덩어리',len(r['part']),end=' ')
+        r=p.evaluate(JS,[f,BOX,LOW]);json.dump(r,open(f'{out}/{f}.json','w'),ensure_ascii=False,separators=(',',':'));print(f,'장면',r['scenes'],'세모',r['tri'],'물건',len(r['mesh']),'덩어리',len(r['part']),end=' ')
       print(f,'오류',err[:3],round(time.time()-t),'초',flush=True)
     except Exception as e:print(f,'실패',str(e)[:500],err[:3],flush=True)
     p.close()
