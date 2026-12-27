@@ -391,7 +391,8 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    return true
   }
   // Whole-screen level by zoom only; it lets go a little lower than it takes hold.
-  const pick=()=>0;
+  // 벌마다 겉모양이 움직이는 거리(m, slim 의 px)가 화면 반 점(기기 점) 안일 때만 그 벌(Fine45, 12/27). 끄기 &fine45=0
+  const pick=span=>win.Fine45?.level([0,.009,.0257,.0411],innerHeight/span)||0;
   const show=r=>{if(r.fitting35>=0&&!win.Outfit35?.interior("4F",r.fitting35))return false; if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;

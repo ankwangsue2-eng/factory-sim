@@ -294,10 +294,10 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
    }
   }
   function set(g,lv){
-   if(g.original35){g.indices=null;return}
+   if(g.original35){if(g.active>0){delta.fill(0,g.v*6,(g.v+g.nv)*6);minV=min(minV,g.v);maxV=max(maxV,g.v+g.nv)}g.active=0;g.indices=null;return}
    if(g.active===lv)return;
    g.active=lv;
-   const a=unit[lv],b=unit[lv+1];
+   const a=unit[lv],b=0;   // 단계 사이 섞기 없음(반 점 안이라 바뀌어도 안 보임)
    if(b)reduce(g,b,3);
    if(!a){g.indices=null;if(!b)return}
    else{
@@ -330,8 +330,9 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   return function(span,fr,pr,used,ortho){
    refresh35?.()
    const height=max(700,min(940,window.innerHeight||900)),ppm=height/span;
-   const lv=0
-   step.value.set(0,0)
+   // 묶음 칸(unit[lv]) 하나가 화면 반 점(기기 점)보다 작을 때만 한 칸 안의 세모를 합침 — 다가가면 원래 모양(Fine45, 12/27). 끄기 &fine45=0
+   const lv=ortho?win.Fine45?.level(unit,window.innerHeight/span)||0:0
+   step.value.set(unit[lv]/78,0)
    let n=0,rich=0,moved=lastLevel!==lv,error=0,original=0;
    seen.length=0;
    outer:for(const g of groups){

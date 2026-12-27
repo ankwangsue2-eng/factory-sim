@@ -915,6 +915,7 @@ async function pack11(C,keep,exterior=false){
   const eye15=(C.floor12===14||C.floor12===15&&C.office26||C.floor12===17&&C.vip17)&&camera.isPerspectiveCamera?C.scene.worldToLocal(camera.position.clone()):null;
   // The plain copies are for the low-power mode only; zooming never swaps an object for one.
   const z24=0,far=false,mm=span/Math.max(innerHeight,650)
+  const dot45=window.Fine45?.on&&camera.isOrthographicCamera?span/innerHeight/Math.max(devicePixelRatio||1,window.R?.getPixelRatio?.()||1):0
   const eye=camera.getWorldDirection(new V()).negate()
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
@@ -930,7 +931,8 @@ async function pack11(C,keep,exterior=false){
     }
     if(!C.groups[a.layer].visible||a.dark&&C.night<.15)continue
     // mm = one CSS pixel, two dots of the phone screen. Only pieces under a dot are left out.
-    // Preserve even sub-pixel parts.
+    // 가장 긴 변이 기기 점 하나보다 작은 조각만 안 그림(광수 12/27, Fine45). 끄기 &fine45=0
+    if(dot45&&a.small&&!a.flora&&a.len<dot45)continue
     s.center.set(a.x,a.y,a.z);s.radius=a.r
     if(!inv.intersectsSphere(s)){
      // The shader presses the walls in front down by up to 2.4 m. Look for the wall top there too,

@@ -263,7 +263,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
  function orient(q){
   baseZ=0;w=q.w;d=q.d;H=q.h;place(q.x,q.y,q.a)
  }
- U.steps26=[0,28,50,80];   // metres down the screen from which each lighter level holds
+ U.err45=[0,.005,.014,.04];U.steps26=[0,28,50,80];   // metres down the screen from which each lighter level holds
  // Section 6/7. Select the visible index ranges after the native section has
  // clipped the room. Each index buffer is private; all source materials, UVs
  // and visibility states are restored at the end of the actual render pass.
@@ -655,7 +655,8 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    return true
   }
   // Whole-screen level by zoom only; it lets go a little lower than it takes hold.
-  const pick=()=>0;
+  // 겉모양이 움직이는 거리(m)가 화면 반 점(기기 점) 안일 때만 그 벌(Fine45, 12/27). 끄기 &fine45=0
+  const pick=span=>win.Fine45?.level(U.err45,innerHeight/span)||0;
   const show=r=>{if(r.fitting35>=0&&!win.Outfit35?.interior("6F",r.fitting35))return false; if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
@@ -4793,7 +4794,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    const level=3
    let k=o.id*4+step,item=memo.get(k)
    if(item)return item
-   Q=window.Lean26?.q||0
+   Q=max(window.Lean26?.q||0,U.err45[step])
    axis=o.e
    V=[];I=[]
    let {x,y,l,d,z,t,main:C,stand,side,deck,rn,parts}=o
@@ -4839,7 +4840,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   // Every display inside the held field, whole and in its one authored form. No ranking
   // by distance or size and no triangle allowance.
   function draw(fr,step){
-   if(win.Outfit35){step=0;win.Outfit35.refresh("6F",lots,()=>{memo.clear();memory=0;win.Outfit35.reskin6(lots)})}
+   if(win.Outfit35){win.Outfit35.refresh("6F",lots,()=>{memo.clear();memory=0;win.Outfit35.reskin6(lots)})}
    const open=[];let sum=0,m=0,units=0
    for(const o of lots){
     if(!fr.intersectsSphere(o.sphere))continue
