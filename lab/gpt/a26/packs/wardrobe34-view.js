@@ -668,9 +668,13 @@ function atlas42(T,sources,grid,tile){
  }
  // 1 m 가 기기 점 64개보다 작게 보이면 어차피 절반 크기 밉만 읽힌다 → 칸을 절반(256)으로 올려 그래픽카드 50 MB → 13 MB(12/27).
  // 다가가면(72점) 원래 크기로 다시 올림
+ let calm=0
  function fit45(px){
   const want=px<(tile<full?72:64)?full/2:full
-  if(want===tile||!G.Fine45?.on)return
+  // 한 장에 카메라가 둘이어도(가까운 창·먼 거리) 오락가락하지 않게, 줄이는 것은 이어서 40번 작게 보일 때만
+  if(want===tile||!G.Fine45?.on){calm=0;return}
+  if(want<tile&&stats.uploads&&++calm<40)return
+  calm=0
   tile=want;rt.setSize(grid*tile,grid*tile)
   tileCanvas.width=tileCanvas.height=tile;ctx.imageSmoothingQuality='high'
  }
