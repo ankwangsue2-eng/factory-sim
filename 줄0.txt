@@ -1,0 +1,6 @@
+다른 점 320
+다시 찍은 차이 0
+320 ||ShaderMaterial [173.0, 201.0, 223.0]
+320 R11 solid||MeshStandardMaterial [174.0, 161.0, 139.0]
+4 4F · 노을 언덕|roof|MeshStandardMaterial [240.0, 223.0, 190.0]
+켬 색 [241.0, 223.0, 190.0] 끔 색 [71.0, 58.0, 47.0]
