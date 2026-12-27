@@ -2481,6 +2481,7 @@ void main(){int r=int(iR+.5);vec3 p=aP*(32767./16000.);vec4 x=vec4(0.),y=vec4(0.
     const g=new T.InstancedBufferGeometry,A={aP:[un16(B.P,3),3,true],aN:[un8(B.N,2),2,true],aC:[un8(B.C,4),4,true],aJ:[un8(B.J,4),4,false],aW:[un8(B.W,4),4,true],aT:[new Uint16Array(un16(B.U,2).buffer),2,true]};g.setIndex(new T.BufferAttribute(I,1));for(const q in A)g.setAttribute(q,new T.BufferAttribute(...A[q]));g.setAttribute('position',g.attributes.aP)
     const inst=new T.InstancedBufferAttribute(new Float32Array(MAX),1);inst.setUsage(T.DynamicDrawUsage);g.setAttribute('iR',inst)
     const mesh=new T.Mesh(g,new T.ShaderMaterial({uniforms:{bones:{value:tex},map:{value:map}},vertexShader:VS,fragmentShader:FS,side:T.DoubleSide,defines:{TWO:1},toneMapped:false}));mesh.frustumCulled=false;mesh.visible=false;mesh.name=k+m.tiers.length;group.add(mesh);m.tiers.push({mesh,g,inst,n:0,tri:n/3})}
+   if(k==="baby")for(const {mesh} of m.tiers)globalThis.ANS_CLOTH40?.baby(mesh.material)
    if(s.bones){m.at={};const R=s.bones.map(()=>new Float32Array(12)),L=new Float32Array(12);s.bones.forEach((b,i)=>{qt(b.q,b.t,L);if(b.p<0)R[i].set(L);else mul(R[b.p],L,R[i]);if(b.k<0)m.at[b.n]={i,rest:[R[i][3],R[i][7],R[i][11]]}})}}
   ready=true})().catch(e=>console.warn('떼 자료',e))
  // 목줄: 두 점 사이에 늘어진 줄
@@ -2719,7 +2720,7 @@ void main(){
     if(ext)ext.multiDrawElementsInstancedWEBGL(mode,c,0,type,o,0,m,0,k);else for(let i=0;i<k;i++)WebGL2RenderingContext.prototype.drawElementsInstanced.call(gl,mode,c[i],type,o[i],m[i]);F.calls=ext?1:k}}
   F.mesh.onAfterRender=rr=>{delete gl.drawElementsInstanced;rr.info.render.triangles+=F.tris-K/3;rr.info.render.calls+=F.calls-1}
   F.many=()=>cfg.multi!==false&&multi6}
- const mk=(u,two,l,pack)=>new T.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS,side:two?T.DoubleSide:T.FrontSide,defines:{...(two?{TWO:1}:{}),...(l<3?{NEAR:1}:{}),...(pack?{PACK:1}:{})},toneMapped:false})
+ const mk=(u,two,l,pack,id)=>{const m=new T.ShaderMaterial({uniforms:u,vertexShader:VS,fragmentShader:FS,side:two?T.DoubleSide:T.FrontSide,defines:{...(two?{TWO:1}:{}),...(l<3?{NEAR:1}:{}),...(pack?{PACK:1}:{})},toneMapped:false});globalThis.ANS_CLOTH40?.native(m,id);return m}
  far6.canvas=document.createElement('canvas');far6.canvas.width=6*cfg.far;far6.canvas.height=Math.ceil(IDS.length/6)*cfg.far;far6.cv=far6.canvas.getContext('2d');far6.cv.imageSmoothingQuality='high';far6.ref=new Float32Array(IDS.length*32)
  function picture(im){let img=im;if(cfg.tex<im.width){img=document.createElement('canvas');img.width=img.height=cfg.tex;const g=img.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(im,0,0,cfg.tex,cfg.tex)}const map=new T.Texture(img);map.flipY=false;map.anisotropy=4;map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true;bytes+=img.width*img.height*5.33;map.b6=img.width*img.height*5.33;return map}
  async function build(id,lods,base,bin,prepared31){const u=M[id].u;let near0=null
@@ -2731,7 +2732,7 @@ void main(){
     const g=new T.InstancedBufferGeometry;let b6=I.byteLength;g.setIndex(new T.BufferAttribute(I,1))
     for(const k in A){if(!A[k].gpu){A[k].gpu=new T.BufferAttribute(...A[k]);b6+=A[k][0].byteLength}g.setAttribute(k,A[k].gpu)}if(l===0)near0=A
     g.setAttribute('position',g.attributes.aP);const inst=new T.InstancedBufferAttribute(new Float32Array(W),1);inst.setUsage(T.DynamicDrawUsage);g.setAttribute('iR',inst)
-    const mats=[];if(s.front){g.addGroup(0,s.front,0);mats.push(mk(u,false,l))}g.addGroup(s.front,s.dbl,mats.length);mats.push(mk(u,true,l))
+    const mats=[];if(s.front){g.addGroup(0,s.front,0);mats.push(mk(u,false,l,false,id))}g.addGroup(s.front,s.dbl,mats.length);mats.push(mk(u,true,l,false,id))
     const mesh=new T.Mesh(g,mats);mesh.frustumCulled=false;mesh.visible=false;mesh.name=id+l;group.add(mesh);bytes+=b6
     Object.assign(t,{mesh,g,inst,calls:mats.length,b6})}}
  // 가까운 몸(0·1단계와 큰 그림)은 그 사람이 크게 보일 때 하나씩 받음. 오기 전이나 못 받으면 중간 몸으로 계속 그림

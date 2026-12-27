@@ -76,12 +76,12 @@ function fabric(p){
  }
  if(p.맞춤==='W')return A.ensemble(L).map(({g,s})=>({
    관절:0,position:g.P.map(v=>v*.001),index:g.I,color:g.C.map(v=>Math.min(1,Math.max(0,v/263))**2.2),
-   blend34:g.J,seat34:g.D.map(v=>v*.001),rough34:g.R,pattern:W.patterns.indexOf(s.pattern),pitch:s.step
+   slot40:s.code,blend34:g.J,seat34:g.D.map(v=>v*.001),rough34:g.R,pattern:W.patterns.indexOf(s.pattern),pitch:s.step
  }))
  return B.assemble(L).map(v=>{
    const color=new Float32Array(v.color.length*3)
    for(let j=0;j<v.color.length;j++)for(let i=0;i<3;i++)color[j*3+i]=((v.color[j]>>(16-i*8)&255)/260)**2.2
-   return {관절:0,position:v.position,index:v.index,color,skinIndex:v.joint,skinWeight:v.weight,cls:v.cls,seat:v.seat}
+   return {관절:0,slot40:v.id.slice(-3)[0],position:v.position,index:v.index,color,skinIndex:v.joint,skinWeight:v.weight,cls:v.cls,seat:v.seat}
  })
 }
 W.partner=partner;W.fabric=fabric
