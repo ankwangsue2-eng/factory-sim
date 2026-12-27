@@ -1,1 +1,5 @@
-python3 tools/cells_look.py out 7 7F
+for f in 밖 B5 B4 B3 B2; do python3 tools/b2_who.py out chk $f || echo "빨간불 $f"; done; true
+for f in B1 1F 2F 3F 4F; do python3 tools/b2_who.py out chk $f || echo "빨간불 $f"; done; true
+for f in 5F 6F 7F 8F 9F; do python3 tools/b2_who.py out chk $f || echo "빨간불 $f"; done; true
+for f in 10F 11F 12F 13F; do python3 tools/b2_who.py out chk $f || echo "빨간불 $f"; done; true
+for f in 14F 15F 16F 17F; do python3 tools/b2_who.py out chk $f || echo "빨간불 $f"; done; true
