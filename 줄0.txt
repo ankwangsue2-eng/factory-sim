@@ -1,0 +1,13 @@
+전 판으로 되돌린 파일 M lab/gpt/a26/packs/cars26.js
+전 판으로 되돌린 파일 M lab/gpt/a26/packs/market-detail.js
+전 판으로 되돌린 파일 M lab/gpt/a26/packs/parking.js
+전 판으로 되돌린 파일 M lab/gpt/a26/packs/sameCars33.js
+전 판으로 되돌린 파일 M lab/gpt/a26/packs/versions.js
+/home/runner/work/factory-sim/factory-sim/tools/same_view3.py:39: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  only=ImageChops.subtract(d,noise);k=sum(1 for v in only.getdata() if v)
+/home/runner/work/factory-sim/factory-sim/tools/same_view3.py:37: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  cnt=lambda x,y:sum(1 for v in ImageChops.difference(x,y).convert('L').point(lambda v:255 if v>0 else 0).getdata() if v)
+B1 불합격 {'전끼리 다른 점': 0, '전·후 다른 점': 193, '움직이는 것 빼고 다른 점': 193} 후 {'people': 399, 'active': 399, 'tri': 4535882, 'calls': 1078, 'geo': 216, 'tex': 88, 'pre': None, 'early': None, 'prog': 193, 'err': [], 'ok': True, 'pageerr': []}
+B2 불합격 {'전끼리 다른 점': 6175, '전·후 다른 점': 60151, '움직이는 것 빼고 다른 점': 55153} 후 {'people': 44, 'active': 44, 'tri': 519283, 'calls': 75, 'geo': 97, 'tex': 52, 'pre': None, 'early': None, 'prog': 166, 'err': [], 'ok': True, 'pageerr': []}
+B3 불합격 {'전끼리 다른 점': 194, '전·후 다른 점': 78007, '움직이는 것 빼고 다른 점': 77826} 후 {'people': None, 'active': None, 'tri': 1287269, 'calls': 161, 'geo': 82, 'tex': 39, 'pre': None, 'early': None, 'prog': 163, 'err': [], 'ok': True, 'pageerr': []}
+불합격
