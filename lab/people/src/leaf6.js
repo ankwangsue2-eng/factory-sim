@@ -40,7 +40,10 @@ function createLeaves6(T,C,L,G){
    for(const r of H){const b=boxOf(r.q,pts);if(!isLeaf(r.q,b))continue;p={bank:k,b,C:Float32Array.from(a.subarray?a.subarray(i,i+16):a.slice(i,i+16)),now:null,W,iv};p.now=p.C;r.parts.push(p);r.fit=null;k.by.set(id,p);return p}k.no.add(id);return null}
   const boxes=mesh.userData.boxes27;if(boxes){for(const b of boxes){const p=k.look(b.arr,0);if(p)(p.box??=[]).push([b,b.v.clone()])}}/* 같은 자리 상자가 목록에 여러 번 든 것(가까이·멀리 보기용)도 모두 */else for(let j=0;j<mesh.count;j++)k.look(A,j*16)
   mesh.setMatrixAt=function(j,m){const p=k.look(m.elements,0);if(!p||p.now===p.C)return k.old.call(this,j,m);M.fromArray(p.now);k.old.call(this,j,M)};banks.push(k)}
- C.scene.traverse(o=>{if(!o.isMesh||packed.has(o))return;if(o.isInstancedMesh){if(/cabinetry|cube|finishes/.test(o.name))bank(o)}else if(/^\d+F · (glass|finish|pane)/.test(o.name)&&o.geometry.attributes.position)soup(o,0,o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count)})
+ // ── 이름 없는 낱 그림 하나가 통째로 문짝인 것(11층 42번·5층 51번 직원 카드문: 묶음에도 상자 목록에도 안 든 판 하나 → 전에는 못 찾아 '못 이은 문'이었음, 12/27). 그림 자체의 자리를 옮김
+ function whole(mesh){const g=mesh.geometry;if((g.index?g.index.count:g.attributes.position.count)>432)return;let up=mesh;for(;up;up=up.parent)if(!up.visible)return;if(!g.boundingBox)g.computeBoundingBox();const B=g.boundingBox,W=mesh.matrixWorld,pts=[];for(let c=0;c<8;c++){V.set(c&1?B.max.x:B.min.x,c&2?B.max.y:B.min.y,c&4?B.max.z:B.min.z).applyMatrix4(W);pts.push([V.x,V.y,V.z])}
+  const H=near((pts[0][0]+pts[7][0])/2,(pts[0][2]+pts[7][2])/2);if(!H)return;for(const r of H){const b=boxOf(r.q,pts);if(!isLeaf(r.q,b)||b[5]-b[2]<.6)continue;r.parts.push({whole:mesh,b,W0:W.clone(),L0:mesh.matrix.clone(),auto:mesh.matrixAutoUpdate});r.fit=null;return}}
+ C.scene.traverse(o=>{if(!o.isMesh||packed.has(o))return;if(o.isInstancedMesh){if(/cabinetry|cube|finishes/.test(o.name))bank(o)}else if(/^\d+F · (glass|finish|pane)/.test(o.name)&&o.geometry.attributes.position)soup(o,0,o.geometry.index?o.geometry.index.count:o.geometry.attributes.position.count);else if(!o.name&&o.geometry?.attributes?.position)whole(o)})
  // ── 짝 나누기·미닫이 거리
  function fit(r){const q=r.q,mid=p=>(p.b[0]+p.b[3])/2,slab=r.parts.filter(p=>p.b[5]-p.b[2]>1&&p.b[3]-p.b[0]>.3*q.w/2);r.fit=true;r.two=q.pair>1
   for(const p of r.parts){p.j=r.two?mid(p)<0?-1:1:0;if(!(q.slide||q.kind==='slide'))continue;const dir=r.two?p.j:q.go||1
@@ -52,6 +55,7 @@ function createLeaves6(T,C,L,G){
   const l=j||q.leaf||q.h||-1,h=q.hu??l*(q.w/2-.042),c=cos(v),s=sin(v);return [(t,n)=>{const a=(h-t)*l;return [h-l*(a*c-n*s),a*s+n*c]},(a,n)=>{a*=-l;return [-l*(a*c-n*s),a*s+n*c]}]}
  const dirty=new Set()
  function place(p,q,j,v){const zero=!(abs(v)>1e-4),[F,R]=mover(q,j,p,v)
+  if(p.whole){const m=p.whole;if(zero){m.matrix.copy(p.L0);m.matrixAutoUpdate=p.auto}else{const O=wld(q,...F(...loc(q,0,0))),X=wld(q,...F(...loc(q,1,0))),Z=wld(q,...F(...loc(q,0,1)));M.set(X[0]-O[0],0,Z[0]-O[0],O[0],0,1,0,0,X[1]-O[1],0,Z[1]-O[1],O[1],0,0,0,1);const c=new T.Matrix4().copy(p.W0).premultiply(M);if(m.parent)c.premultiply(new T.Matrix4().copy(m.parent.matrixWorld).invert());m.matrixAutoUpdate=false;m.matrix.copy(c)}m.updateMatrixWorld(true);return}
   if(p.ids){const g=p.mesh.geometry,P=g.attributes.position,N=g.attributes.normal,o=p.o;if(p.item){p.item.closed0??=p.item.closed;p.item.closed=zero&&p.item.closed0}
    for(let i=0;i<p.ids.length;i++){const k=i*3,id=p.ids[i];if(zero){P.setXYZ(id,p.p[k],p.p[k+1],p.p[k+2]);if(p.m)N.setXYZ(id,p.m[k],p.m[k+1],p.m[k+2]);continue}
     const [t,n]=loc(q,p.p[k]+o[12],p.p[k+2]+o[14]),[x,z]=wld(q,...F(t,n));P.setXYZ(id,x-o[12],p.p[k+1],z-o[14])

@@ -669,6 +669,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    if(low)cam.getWorldDirection(U.facing).negate();else U.facing.set(0,0,0);
    const next=flat?pick(pose[5]):0;
    win.Outfit35?.refresh("6F",U,()=>{heldSpan=0})
+   if(U.moved27){U.moved27=false;heldSpan=0} // 문짝이 움직였으면 화면이 그대로여도 상자 자리표를 다시 씀(전에는 보는 곳이 안 바뀌면 건너뛰어 수유실·가족 화장실 문이 닫힌 그림 그대로였음, 12/27)
    if(lid===top&&low===down&&next===level&&covered(cam,pose[5]))return;
    top=lid;down=low;level=next;wide=level>1?1.16:level?1.25:1.35;heldSpan=flat?pose[5]*wide:0;field.makeScale(1/wide,1/wide,.2);
    hold.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(flat)hold.premultiply(field);
@@ -1435,7 +1436,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
      this.buttons.length=0;
      for(const [o,ref] of leaf){
        o.m.multiplyMatrices(R,ref);o.ctr.setFromMatrixPosition(o.m);o.last=-1;
-     }
+     }U.moved27=true;
      for(const [o]of leaf.slice(-2))this.buttons.push([o.ctr.x,-o.ctr.z,h+Z]);
      C.wakeWC193?.(true)
     }
@@ -1650,7 +1651,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
     press(){C.startWC193(this,this.phase193?1-this.phase193.open:this.open>.5?0:1)},
     setOpen(t){this.open=clamp(t,0,1);for(let leaf of leaves)for(let {g,u,v}of leaf.parts){
       let du=leaf.distance*this.open;g.m.elements[12]=g.ctr.x=u+cos(a)*du;g.m.elements[14]=g.ctr.z=v-sin(a)*du;g.last=-1
-     }C.wakeWC193?.(true)}};
+     }U.moved27=true;C.wakeWC193?.(true)}};
    C.autoWC193?.push(item);C.doors.push(item);log.doors.push([item.id,x,y])
   }
   group='queue';

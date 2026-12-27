@@ -1,2 +1,2 @@
-python3 tools/people_door_shot.py out 16F "두짝입구문:14:.5:1.0:5:e,맞은편입구문:16:.5:1.0:5:e"; python3 tools/door_probe.py out 16F 14,16,27,29,33; python3 tools/door_drawn.py 16F
-python3 tools/door_probe.py out 6F 55; python3 tools/door_probe.py out 1F 44; python3 tools/door_probe.py out 11F 42; python3 tools/door_probe.py out 5F 48,51
+python3 tools/door_probe.py out 16F 14,16
+python3 tools/door_probe.py out 6F 55; python3 tools/door_probe.py out 11F 42; python3 tools/door_probe.py out 5F 51
