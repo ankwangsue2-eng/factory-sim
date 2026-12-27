@@ -6912,7 +6912,8 @@ function terrace195A(C){
  for(let s of [-1,1]){
   for(let i=0;i<2;i++)wheel.push([40+s*(11.1+1.224*i),53.01])
   // Mobile buddy chairs flank the level wheelchair approach.
-  buddy.push([40+s*13.3,52.44],[40+s*13.3,53.58])
+  // 12/27 장부 30: 남쪽 의자(y 52.44)가 난간(y 52.065)에서 0.17 m 라 8~11층 보기에서 난간에 겹쳐 보였음 → 0.28 m 안쪽(난간에서 0.45 m)
+  buddy.push([40+s*13.3,52.72],[40+s*13.3,53.6])
  }
  const bistro=[[26,59.6],[29.5,59.6],[50.5,59.6],[54,59.6]]
  // 12/27: 물 마시는 곳·분리수거함이 휜 유리를 1.2 m 뚫고 나가 있어 남쪽으로 1.3 m, 그 자리의 소화기함은 0.85 m 남쪽으로(양쪽 같이)
@@ -12873,6 +12874,15 @@ function yard12(C,opts={}){
   const mesh=new T.Mesh(geo,material);mesh.name='4F · 노을 언덕';mesh.receiveShadow=true
   mesh.userData.roof13={treeRanges,bedRanges,seatRanges,rims26}
   C.add(mesh,true)
+  // 12/27 장부 40: 4층 남쪽 무대 윗면(#7B5238 한 장)이 무늬 없는 갈색 띠로 보였음 → 판자 줄(폭 4 cm, 1.2 m 간격)과 이음 한 줄.
+  //  큰 묶음('4F · 노을 언덕')은 13~17층 넓게 보기 표(wide28.js)가 꼭짓점 수를 외우고 있어 그대로 두고, 줄만 작은 묶음 하나로 따로(이름이 '4F · 노을 언덕'으로 시작해 층마다 자르고 끄는 규칙을 같이 따름). 13층부터는 안 만듦
+  if(!(C.floor12>=13)){
+   const P=[],z=h0+.6+.006,quad=(x,r,y,t)=>P.push(x,z,-y,r,z,-y,r,z,-t,x,z,-y,r,z,-t,x,z,-t)
+   for(let k=1;k<17;k++){const x=30+1.2*k;quad(x-.02,x+.02,6,x<48.36?9.54:9.05)}
+   quad(30,50,7.5,7.54)
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3))
+   const lines=new T.Mesh(g,C.mtl('#5A3B28'));lines.name='4F · 노을 언덕 · 무대 판자 줄';C.add(lines,true)
+  }
   metrics.nearTriangles=(shared.length+near.length)/3;metrics.farTriangles=(shared.length+far.length)/3
   const yardRanges39=[far.length,shared.length,near.length]
   if(globalThis.ANS_MEMORY39)pos.length=color.length=props.length=uv.length=far.length=shared.length=near.length=0
