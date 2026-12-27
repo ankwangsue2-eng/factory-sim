@@ -148,7 +148,8 @@ function vat(o){
  function leave44(channel){
   if(!mem44)return false
   let changed=false
-  for(const page of pages)if(page.owner44===channel){drop(page);changed=true}
+  // 층 사람의 옷 묶음에 '낮 장면' 사람이 하나만 섞여도 이름표가 DAY 로 바뀌어 층을 떠난 뒤 30 MB 가 남던 것: 층을 떠나면 거리 것 말고는 모두 내림(다시 필요하면 명세로 만듦)
+  for(const page of pages)if(page.owner44===channel||channel==='FLOOR'&&page.owner44!=='STREET'){drop(page);changed=true}
   if(changed){seen.length=pending.length=0;free.sort((a,b)=>b-a)}
   return changed
  }

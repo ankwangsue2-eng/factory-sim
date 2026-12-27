@@ -7,7 +7,7 @@ const gl2=new WeakMap,st=g=>{let s=gl2.get(g);if(!s)gl2.set(g,s={b:{},vao:null,v
 const tag=()=>{const l=(new Error).stack.split('\\n').slice(3).map(x=>(x.match(/([\\w.-]+\\.js|index\\.html)[^:]*:(\\d+)/)||[]).slice(1).join(':')).filter(x=>x&&!/three|index\\.html:16\\d/.test(x));return l[0]||''};
 const who=()=>{const o=window.__at45;if(!o)return '';const n=[];for(let q=o;q&&n.length<2;q=q.parent)if(q.name)n.push(String(q.name).slice(0,30));return n.reverse().join(' > ')||o.type};
 const iv=setInterval(()=>{const T=window.THREE;if(!T||!T.Mesh||!T.Sprite)return;clearInterval(iv);for(const [C,k] of [[T.Mesh,'isMesh'],[T.LineSegments,'isLineSegments'],[T.Line,'isLine'],[T.Points,'isPoints']])Object.defineProperty(C.prototype,k,{configurable:true,get(){window.__at45=this;return true},set(){}})},1);
-M.up=0;M.bursts=[];const at=()=>{try{return loadingFloor?'→'+activeKey:lower?activeKey:'OUT'}catch(e){return '시작'}};const add=(m,k,n,info)=>{const p=m.get(k),own=p?.own||who();const o=p?.n||0;M.up+=Math.max(0,n);M.cur+=n-o;M.peak=Math.max(M.peak,M.cur);m.set(k,{n,info,own,born:p?.born||at(),use:performance.now()});},del=(m,k)=>{const o=m.get(k);if(o){M.cur-=o.n;m.delete(k)}};
+M.up=0;M.bursts=[];const at=()=>{try{return loadingFloor?'→'+activeKey:lower?activeKey:'OUT'}catch(e){return '시작'}};const add=(m,k,n,info)=>{const p=m.get(k),own=p?.own||who();const o=p?.n||0;M.up+=Math.max(0,n-(info===p?.info&&p?.n<n?p.n:0));M.cur+=n-o;M.peak=Math.max(M.peak,M.cur);m.set(k,{n,info,own,born:p?.born||at(),use:performance.now()});},del=(m,k)=>{const o=m.get(k);if(o){M.cur-=o.n;m.delete(k)}};
 const w=(n,f)=>{const o=P[n];if(o)P[n]=function(...a){const r=o.apply(this,a);try{f(this,a,r)}catch(e){}return r}};
 let last=performance.now();const beat=()=>{const n=performance.now();if(M.up>2e6||n-last>400)M.bursts.push([Math.round(n-last),+(M.up/1e6).toFixed(1),at()]);M.up=0;last=n;requestAnimationFrame(beat)};requestAnimationFrame(beat);
 const vb=new WeakMap;w('vertexAttribPointer',(g)=>{const s=st(g);if(s.vao){let q=vb.get(s.vao);if(!q)vb.set(s.vao,q=new Set);if(q.size<40)q.add(s.b[34962])}});w('vertexAttribIPointer',(g)=>{const s=st(g);if(s.vao){let q=vb.get(s.vao);if(!q)vb.set(s.vao,q=new Set);if(q.size<40)q.add(s.b[34962])}});
@@ -37,8 +37,8 @@ with sync_playwright() as w:
     if f=='OUT':p.evaluate('()=>{if(lower)leaveB5()}')
     else:p.evaluate('async k=>{await enterFloor(k)}',f)
     sec=__import__('time').time()-t
-    if how=='zoom':p.evaluate('()=>{finishInertia();armed=false;const q=readPose();q[5]*=.12;setPose(q)}')
+    if how=='zoom':p.evaluate('()=>{finishInertia();armed=false;const q=readPose();q[5]*=.12;setPose(q);window.__mv=setInterval(()=>{dirty=true},30);setTimeout(()=>clearInterval(__mv),12000)}')
     if GO or f!='OUT':p.wait_for_timeout(int(os.environ.get('WAIT','14000')))
     GO=1
-    r=p.evaluate('()=>GPUM.sum()');print(a,'여는 초 %.1f'%sec,"쪽 크기",p.evaluate("()=>(innerHeight*devicePixelRatio/readPose()[5]).toFixed(1)+' 점/m'"),json.dumps({k:v for k,v in r.items() if not k.startswith('top')},ensure_ascii=False),'JS',p.evaluate('()=>Math.round(performance.memory.usedJSHeapSize/1e6)'),'끊김' if p.evaluate('()=>R6Health.lost||R6Health.stopped') else '');[print('   ',t,x) for t,k in (('버퍼','topbuf'),('그림','toptex'),('화면판','toprb'),('  노는 것','topidle')) for x in r[k]];sys.stdout.flush()
+    r=p.evaluate('()=>GPUM.sum()');print(a,'여는 초 %.1f'%sec,"쪽 크기",p.evaluate("()=>(innerHeight*devicePixelRatio/readPose()[5]).toFixed(1)+' 점/m'"),json.dumps({k:v for k,v in r.items() if not k.startswith('top')},ensure_ascii=False),'나누어 올림',p.evaluate('()=>window.GPU46?JSON.stringify(GPU46.stats):""'),'JS',p.evaluate('()=>Math.round(performance.memory.usedJSHeapSize/1e6)'),'끊김' if p.evaluate('()=>R6Health.lost||R6Health.stopped') else '');[print('   ',t,x) for t,k in (('버퍼','topbuf'),('그림','toptex'),('화면판','toprb'),('  노는 것','topidle')) for x in r[k]];sys.stdout.flush()
   b.close()
