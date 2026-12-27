@@ -1,0 +1,281 @@
+{
+ "7F": {
+  "total": 23.2,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    1.07
+   ],
+   [
+    "층 모형 조립",
+    1.07
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    5,
+    1.82
+   ],
+   "묶음 열기": [
+    1,
+    0.88
+   ],
+   "묶음 하나": [
+    3,
+    0.85
+   ],
+   "사람 만들기": [
+    1,
+    0
+   ],
+   "createCinema": [
+    1,
+    0
+   ],
+   "글꼴": [
+    1,
+    0.01
+   ],
+   "사람 몸 기다림": [
+    1,
+    4.2
+   ],
+   "그림 올리기": [
+    1,
+    2.21
+   ],
+   "층 init": [
+    1,
+    7.07
+   ]
+  },
+  "gl": {
+   "bufferSubData": {
+    "n": 102,
+    "s": 9.19,
+    "by": [
+     [
+      3,
+      9.18,
+      "(index.html?people=1:168:124504 < Object.update (index.html?people=1:168:124688) < Object.update (index.html?people=1:168:277888)"
+     ]
+    ]
+   },
+   "getProgramParameter": {
+    "n": 216,
+    "s": 6.09,
+    "by": [
+     [
+      104,
+      6.08,
+      "new ss (index.html?people=1:168:289925) < Ms.getUniforms (index.html?people=1:168:303734) < Ut (index.html?people=1:168:397805)"
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 150,
+    "s": 2.57,
+    "by": [
+     [
+      33,
+      2.52,
+      "Object.texSubImage2D (index.html?people=1:168:335586) < Q (index.html?people=1:168:347249) < Gs.Y [as setTexture2D] (index.html?people=1:168:341304)"
+     ],
+     [
+      2,
+      0.02,
+      "Object.texSubImage2D (index.html?people=1:168:335586) < Q (index.html?people=1:168:345226) < Gs.Y [as setTexture2D] (index.html?people=1:168:341304)"
+     ]
+    ]
+   },
+   "bufferData": {
+    "n": 677,
+    "s": 0.16,
+    "by": [
+     [
+      3,
+      0.1,
+      "(index.html?people=1:168:123716 < Object.update (index.html?people=1:168:124367) < Object.setup (index.html?people=1:168:256752)"
+     ],
+     [
+      10,
+      0.05,
+      "(index.html?people=1:168:123716 < Object.update (index.html?people=1:168:124367) < Object.update (index.html?people=1:168:277888)"
+     ]
+    ]
+   },
+   "fillText": {
+    "n": 343,
+    "s": 0.11,
+    "by": [
+     [
+      6,
+      0.03,
+      "nameplate (packs/retail-fashion.js:2538:6) < packs/retail-fashion.js:2645:55 < signage (packs/retail-fashion.js:2665:6)"
+     ],
+     [
+      1,
+      0.01,
+      "packs/retail-fashion.js:2588:163 < Array.map (<anonymous>) < blade20 (packs/retail-fashion.js:2586:17)"
+     ],
+     [
+      1,
+      0,
+      "packs/commons.js:3751:8 < Object.label (packs/commons.js:430:137) < familyShell18 (packs/commons.js:3748:7)"
+     ]
+    ]
+   },
+   "getImageData": {
+    "n": 38,
+    "s": 0.05,
+    "by": [
+     [
+      1,
+      0.01,
+      "raised (packs/retail-fashion.js:2494:14) < packs/retail-fashion.js:2647:5 < async Promise.all (index 3)"
+     ],
+     [
+      1,
+      0.01,
+      "packs/commons.js:12891:18 < packs/commons.js:13787:81 < Object.label (packs/commons.js:430:137)"
+     ],
+     [
+      1,
+      0,
+      "crop20 (packs/retail-fashion.js:2553:39) < packs/retail-fashion.js:2589:13 < Array.map (<anonymous>)"
+     ],
+     [
+      1,
+      0,
+      "crop20 (packs/retail-fashion.js:2553:39) < blade20 (packs/retail-fashion.js:2573:15) < finishBlades20 (packs/retail-fashion.js:2611:5)"
+     ]
+    ]
+   },
+   "drawImage": {
+    "n": 134,
+    "s": 0.04,
+    "by": [
+     [
+      2,
+      0.02,
+      "packs/commons.js:12907:6 < packs/commons.js:13787:81 < Object.label (packs/commons.js:430:137)"
+     ],
+     [
+      1,
+      0,
+      "raised (packs/retail-fashion.js:2493:6) < packs/retail-fashion.js:2647:5 < signage (packs/retail-fashion.js:2665:6)"
+     ]
+    ]
+   },
+   "measureText": {
+    "n": 126,
+    "s": 0.02,
+    "by": []
+   },
+   "linkProgram": {
+    "n": 108,
+    "s": 0,
+    "by": [
+     [
+      108,
+      0,
+      "new Ms (index.html?people=1:168:302996) < Object.acquireProgram (index.html?people=1:168:313827) < Ut (index.html?people=1:168:396531) < (index.html?people=1:168:389113 < Ks.renderBufferDirect (index.html?people=1:168:391950)"
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "motions30",
+    85
+   ],
+   [
+    "walk362-data",
+    91
+   ],
+   [
+    "window26",
+    190
+   ],
+   [
+    "l5-engine",
+    233
+   ],
+   [
+    "l5-rev",
+    309
+   ],
+   [
+    "l5-urus",
+    111
+   ],
+   [
+    "l5-svj",
+    89
+   ],
+   [
+    "l5-evo",
+    70
+   ],
+   [
+    "l5-cent",
+    76
+   ],
+   [
+    "people-food",
+    834
+   ]
+  ],
+  "long": [
+   [
+    0.9,
+    843
+   ],
+   [
+    1.81,
+    1126
+   ],
+   [
+    2.97,
+    1869
+   ],
+   [
+    4.84,
+    211
+   ],
+   [
+    5.44,
+    1125
+   ],
+   [
+    6.57,
+    1102
+   ],
+   [
+    7.81,
+    331
+   ]
+  ],
+  "files": 44,
+  "kb": 12257,
+  "net": [
+   [
+    "packs/floor-7F.js",
+    20,
+    69
+   ]
+  ],
+  "mem": {
+   "kept": 0,
+   "uses": 0,
+   "freed": 0
+  },
+  "progs": 242,
+  "prog": null,
+  "err": []
+ }
+}

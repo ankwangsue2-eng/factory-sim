@@ -1,0 +1,203 @@
+{
+ "7F": {
+  "total": 8.95,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "진열과 그림 준비",
+    2.66
+   ],
+   [
+    "층 모형 조립",
+    2.66
+   ]
+  ],
+  "wait": {
+   "화면 기다림": [
+    24,
+    0.9
+   ],
+   "묶음 열기": [
+    1,
+    1.11
+   ],
+   "묶음 하나": [
+    3,
+    0.11
+   ],
+   "사람 만들기": [
+    1,
+    0
+   ],
+   "사람 몸 기다림": [
+    1,
+    1.32
+   ],
+   "createCinema": [
+    1,
+    0
+   ],
+   "글꼴": [
+    1,
+    0
+   ],
+   "그림 올리기": [
+    1,
+    1.34
+   ],
+   "층 init": [
+    1,
+    3.36
+   ]
+  },
+  "gl": {
+   "getProgramInfoLog": {
+    "n": 72,
+    "s": 2.07,
+    "by": [
+     [
+      67,
+      2.06,
+      ""
+     ]
+    ]
+   },
+   "texSubImage2D": {
+    "n": 73,
+    "s": 1.57,
+    "by": [
+     [
+      3,
+      1.33,
+      "Object.stage (http://127.0.0.1:8977/a26pre/index.html?people=1:2864:6)"
+     ],
+     [
+      18,
+      0.22,
+      ""
+     ]
+    ]
+   },
+   "fillText": {
+    "n": 339,
+    "s": 0.08,
+    "by": [
+     [
+      1,
+      0,
+      "nameplate (packs/retail-fashion.js:2591:6) < packs/retail-fashion.js:2698:55 < signage (packs/retail-fashion.js:2718:6)"
+     ]
+    ]
+   },
+   "getImageData": {
+    "n": 38,
+    "s": 0.03,
+    "by": [
+     [
+      1,
+      0,
+      "crop20 (packs/retail-fashion.js:2606:39) < blade20 (packs/retail-fashion.js:2626:15) < finishBlades20 (packs/retail-fashion.js:2664:5)"
+     ]
+    ]
+   },
+   "getShaderInfoLog": {
+    "n": 144,
+    "s": 0.03,
+    "by": [
+     [
+      1,
+      0,
+      ""
+     ]
+    ]
+   },
+   "drawImage": {
+    "n": 149,
+    "s": 0.02,
+    "by": []
+   },
+   "measureText": {
+    "n": 126,
+    "s": 0.02,
+    "by": []
+   },
+   "bufferData": {
+    "n": 430,
+    "s": 0.02,
+    "by": [
+     [
+      1,
+      0.01,
+      "packs/commons.js:16407:188"
+     ],
+     [
+      1,
+      0,
+      ""
+     ]
+    ]
+   },
+   "linkProgram": {
+    "n": 72,
+    "s": 0,
+    "by": [
+     [
+      72,
+      0,
+      ""
+     ]
+    ]
+   }
+  },
+  "packs": [
+   [
+    "supply33",
+    41
+   ],
+   [
+    "window26",
+    163
+   ],
+   [
+    "people-food",
+    77
+   ]
+  ],
+  "long": [
+   [
+    1.36,
+    471
+   ],
+   [
+    2.66,
+    259
+   ],
+   [
+    2.92,
+    984
+   ],
+   [
+    4.24,
+    380
+   ],
+   [
+    4.63,
+    941
+   ]
+  ],
+  "files": 30,
+  "kb": 7995,
+  "net": [],
+  "mem": {
+   "kept": 0,
+   "uses": 0,
+   "freed": 0
+  },
+  "progs": 227,
+  "prog": null,
+  "err": []
+ }
+}
