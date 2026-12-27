@@ -238,7 +238,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
  const forms26=win.Mannequin26?.atlas?.(T,U,4);
  function place(X,Y,A=0){x=X;y=Y;angle=A;ux=cos(A);uy=sin(A)}
  function point(u,v,z){return V(x+u*ux+v*uy,y+u*uy-v*ux,z+baseZ)}
- function clip(ctr,r,limit=detail){return {merchandisingRow,ctr,r,limit,band,kind:group,row:index,top:hidden}}
+ let fitting35=-1; function clip(ctr,r,limit=detail){return {fitting35,merchandisingRow,ctr,r,limit,band,kind:group,row:index,top:hidden}}
  function putBox(u,v,z,W,D,Z,c,id=null,r=0,limit=detail,fx=0){
   if(selling){garmentBox(u,v,z,W,D,Z,c,id,r,fx);return}
   if(W<=0||D<=0||Z<=0)throw Error('4F '+index+' non-positive block '+[W,D,Z]);
@@ -299,7 +299,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
   U.draw.push((show,down)=>{
    g.setDrawRange(0,down?30:36);
    let j=0,changed=false;for(const o of solid)if(show(o)){
-   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
+   if(o.last!==j||old[j]!==o){m.setMatrixAt(j,globalThis.Audit37?.face(o)||o.m);tile.setXYZW(j,...o.uv);colors.setXYZW(j,...o.rgba);old[j]=o;o.last=j;changed=true}j++}
    if(changed){tile.needsUpdate=colors.needsUpdate=m.instanceMatrix.needsUpdate=true}
    m.count=j;m.visible=j>0;return j*(down?10:12)
   });
@@ -381,8 +381,8 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    return true
   }
   // Whole-screen level by zoom only; it lets go a little lower than it takes hold.
-  const pick=span=>{let i=steps26.length-1;while(i&&span<steps26[i]*(level>=i?1:1.1))i--;return i};
-  const show=r=>{if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
+  const pick=()=>0;
+  const show=r=>{if(r.fitting35>=0&&!win.Outfit35?.interior("4F",r.fitting35))return false; if(r.skin26&&eye26&&r.skin26[0]*eye26[0]+r.skin26[1]*eye26[1]<.1)return false;
    if(r.top&&!top)return false;
    sphere.center.copy(r.ctr);sphere.radius=r.r;
    return fr.intersectsSphere(sphere)
@@ -391,6 +391,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    eye26=cam.isOrthographicCamera?[sin(pose[3]),cos(pose[3])]:null;
    const lid=!!C.groups.sliceLid?.visible,flat=cam.isOrthographicCamera,low=flat&&pose[4]>.00001;
    const next=flat?pick(pose[5]):0;
+   win.Outfit35?.refresh("4F",U,()=>{heldSpan=0})
    if(lid===top&&low===down&&next===level&&covered(cam,pose[5]))return;
    top=lid;down=low;level=next;wide=level>1?1.16:level?1.25:1.35;heldSpan=flat?pose[5]*wide:0;field.makeScale(1/wide,1/wide,.2);
    hold.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(flat)hold.premultiply(field);
@@ -1664,6 +1665,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    shadow(0,0,.022,w*1.17+.08,d*1.25+.15);
   if(k==='shelf'||k==='rack'){
    const staff=!tag,stock=k==='rack';
+   const j39=staff&&!stock&&win.Audit39?.cabinet(q,w,d,H);
    if(!m){fl(0,0,0,w,d,H);return}
    const count=steps(q);
    if(!l){
@@ -1676,14 +1678,14 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
     return
    }
    if(!stock){
-    b(0,back+.016,.045,w,.032,H-.055,dark?'#80848b':accent,R?.tints[1][0]||'M08');
-    for(let s of [-1,1])fl(s*(half-.02),0,.055,.04,d,H-.055)
+    b(0,back+.016,.045,j39?j39.width:w,.032,H-(j39?.085:.055),dark?'#80848b':accent,R?.tints[1][0]||'M08');
+    for(let s of [-1,1])fl(s*(half-.02),0,.055,.04,d,H-(j39?.095:.055))
    }else for(let s of [-1,1])for(let j of [-1,1])fl(s*(half-.02),j*(front-.02),.015,.04,.04,H-.015);
    b(0,0,.008,w-.06,d-.045,.08,dusk);fl(0,0,H-.04,w,d,.04);
    if(!staff){panel(0,front-.026,H-.052,w-.08,.021,null,warm,2);plane(0,0,.087,w-.085,d-.06,oak,sand)}
    for(let s=0;s<count;s++){
     let z=deck(q,s);
-    fl(0,0,z-.04,w-.045,d,.04);
+    if(j39)fl(0,.015,z-.04,j39.width,j39.depth,.04);else fl(0,0,z-.04,w-.045,d,.04);
     if(!staff){
      b(0,front-.006,z-.042,w-.08,.012,.049,dark?'#565652':champ,'M23');
      panel(0,front-.014,z-.053,w-.126,.012,null,warm,2);
@@ -1693,8 +1695,8 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
      for(let j=0;j<n;j++){
       let a=(w-.12)/n,U=(j-(n-1)/2)*a,V=d*.036,Z=(H-.26)/count*(.59+.22*((j+s+index)%3)/2);
       b(U,V,z,a-.018,d*.795,Z,(j+s)%2?'#e1c7a6':'#f1ede2',oak);
-      panel(U,V+d*.399,z+Z*.56,a-.018,.019,null,'#a28364',0);
-      panel(U+a*.19,V+d*.401,z+Z*.31,a*.264,.052,null,ivory,2)
+      panel(U,V+(j39?j39.tape:d*.399),z+Z*.56,a-.018,.019,null,'#a28364',0);
+      panel(U+a*.19,V+(j39?j39.label:d*.401),z+Z*.31,a*.264,.052,null,ivory,2)
      }
     }
    }
@@ -1755,18 +1757,20 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
   }
   if(k==='fit'){
    const wide=w>1.45;
-   if(!m){fl(0,back+.03,0,w,.06,H);for(const s of [-1,1])fl(s*(half-.025),0,0,.05,d,H);face(H/2,w-.08,H-.12,accent);return}
+   if(!m){fl(0,back+.03,0,w,.06,H);for(const s of [-1,1])fl(s*(half-.025),0,0,.05,d,H);if(!win.Outfit35?.cabin('4F',index))face(H/2,w-.08,H-.12,accent);return}
    for(let s of [-1,1])b(s*(half-.024),0,.023,.048,d,H-.023,accent,'M08');
    b(0,back+.027,.023,w,.054,H-.023,accent,'M08');
    b(0,front-.035,H-.055,w,.055,.055,co,tex0);
-   curtain(w-.096,H-.141,f===4?'#b3928c':dark?'#5e6c72':'#aa9b85',.087,l?22:8);
+   if(!win.Outfit35?.cabin('4F',index))curtain(w-.096,H-.141,f===4?'#b3928c':dark?'#5e6c72':'#aa9b85',.087,l?22:8);
    if(l){
+    if(win.Outfit35?.cabin("4F",index))fitting35=index;
     panel(0,back+.06,1.145,.617,1.764,null,champ,3);
     panel(0,back+.063,1.145,.575,1.707,null,'#acc2c7',3.5);
     b(-half+.22,back+.365,.36,.333,.413,.078,gun);
     cushion(-half+.22,back+.36,.438,.35,.43,.051,.044,ivory,'M21',{simple:true,n:1});
     b(half-.126,0,.77,.036,d*.561,.037,ivory,'M23');
     b(half-.063,.29,.926,.046,.116,.114,'#b54c36');
+    fitting35=-1;
     for(let i=0;i<8;i++)b((i-3.5)*(w-.15)/8,front-.044,H-.102,.015,.046,.077,champ)
    }return
   }
@@ -2051,7 +2055,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
  const newArt=["packs/shopview/f4-cloth1-e7c43b32472c.webp","packs/shopview/f4-cloth2-5854d7fb961a.webp"];
  const vSheets=newArt.map(src=>{const img=new Image();img.src=src;return img});
  C.retailReady20=Promise.all([C.retailReady20,Promise.all([loading,...vSheets.map(atlasReady)]).then(()=>{
-  if(!retired){U.stock4=buildDisplays4();forms26?.finish()}
+  if(!retired){U.stock4=buildDisplays4();forms26?.finish();win.Outfit35?.mountRooms(T,U,root,'4F')}
  })]);
  function buildDisplays4(){
   const tau=2*PI,deg=PI/180,cl=(x,a,b)=>min(b,max(a,x)),bins=[],geos=[],materials=[];
@@ -3534,6 +3538,11 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
     }
     const dyed=e.천색||(shoes||line?variant:pile?mix(lowDye,upperDye,turnOver?1-level:level):bar&&e.개수>1?mix(s.co,s.sec,n/max(1,e.개수-1)*(s.색.length>1?.49:.26)):s.co);
     const item={dyed,position:i,depthIndex:j,layer:k,run:e.봉진열,grade:e.봉진열?i/(X-1):1,hookAngle:bar?A:null,x:u,d:v,y:baseY,w:width,l:length,h:hh,angle:A,front,first,pose};
+    if(win.Outfit35&&(bar||shoes||['신','가','갠','옷','모'].includes(G))){
+     z.look35={key:s.번호,hang:bar,factor:win.Outfit35.len()}
+     item.dyed=win.Outfit35.dye(s.번호,item.dyed,shoes?Math.floor(i/2):i)
+     if(bar){let d=item.h*(1-win.Outfit35.len());item.y+=d;item.h-=d}
+    }
     parts.push(item);
     if(forms26&&G==='한'&&s.form==='한벌'){
      forms26.rack(s,item,world(item.x,item.d,item.y),q.look??r.a)/* 한 무리는 한 방향: 상품표의 '돌림'은 마네킹에 안 씀 */
@@ -3629,12 +3638,13 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
   const forms=geos.length;
   for(const r of racks)for(const own of [r,...r.zones])for(const k of ['base','trim','trim2','deck','deco','fine','extras'])if(own[k]){
    const all=own[k];own[k]=[all];
-   for(let i=1;i<steps26.length;i++)own[k][i]=slim(all,i)
+
   }
   log.lightForms=geos.length-forms;
   // Every bay in the field is sent whole: rack, trim, shelf, dressing and each article in
   // its full form. No ranking, no triangle allowance.
   function render(cam,vp,level){
+   if(win.Outfit35){level=0;win.Outfit35.refresh("4F",racks,()=>win.Outfit35.reskin4(racks))}
     fr26.setFromProjectionMatrix(local26.copy(vp));
     for(const b of bins){b.blocks.length=0;b.n=0}
     function send(a){

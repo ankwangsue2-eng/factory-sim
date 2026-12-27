@@ -328,7 +328,8 @@ function customBlock(T,chunks,slot){
     if(seat34||seat)for(let a=0;a<3;a++)diff[3*j+a]=Math.round(16000*(seat34||seat)[p+a])
     if(rough34)material[b]=Math.min(248,255*rough34[i])
     // 선택 교정. 4개 반올림값의 합을 255로 맞춰 월드 좌표 평행이동이 늘어나지 않게 한다.
-    if(cl!==7&&cl!==8){
+    if(globalThis.Outfit36)globalThis.Outfit36.normalize(weights,b)
+    else if(cl!==7&&cl!==8){
       const sum=weights[b]+weights[b+1]+weights[b+2]+weights[b+3]
       if(sum&&sum!==255){
         let largest=b
@@ -357,6 +358,7 @@ function compile(T,batch,ids,opt){
  for(let [i,{m,g}] of sources.entries()){
   n+=g.attributes.aP.count;k+=g.index.count
   ctx.drawImage(m.u.map.value.image,i%grid*tile,Math.floor(i/grid)*tile,tile,tile)
+  G.ANS_FACES38?.skin(ctx,ids[i],i%grid*tile,Math.floor(i/grid)*tile,tile)
   m.u.ref.value.forEach((c,j)=>ref.a.set(c.toArray(),(i*8+j)*4))
  }
  const texture=new T.CanvasTexture(map);texture.flipY=false;texture.magFilter=T.LinearFilter
@@ -364,7 +366,8 @@ function compile(T,batch,ids,opt){
  const attr=['aP','aD','aT','aJ','aW','aN','aC','aM']
  let cap=n,ic=k
  const bin=[],byName=new Map(),extList=new Map()
- for(const [name,L]of Object.entries(accessories(T)))extList.set(name,extraBlock(T,L))
+ const parts38=accessories(T);G.ANS_FACES38?.frames(T,W,parts38)
+ for(const [name,L]of Object.entries(parts38))extList.set(name,extraBlock(T,L))
  function rebuild(){
   const bCount=cap,iCount=ic
   for(let x of extList.values()){cap+=x.joint.length;ic+=x.ix.length}
@@ -409,8 +412,16 @@ function compile(T,batch,ids,opt){
     if(slots[x]!==slots[y]||slots[y]!==slots[z])throw Error('배정 경계 오류 '+id)
     buckets[slots[x]%N].push(x,y,z)
    }
+   G.ANS_FACES38?.tame(id,geo.attributes.aP.array,off,vcount,col,geo.attributes.aM.array)
    byName.set(id,bin.length)
    for(const a of buckets){geo.index.array.set(a,io);bin.push([io*4,a.length]);io+=a.length}
+   // All model-local indices stay local. Vertex attributes are read-only at this point.
+   // aC differs for certain models (colour repair above), so check before sharing it.
+   if(G.ANS_MEMORY39)for(const key of attr){
+    const src=A[key],old=src.array,index=off*src.itemSize
+    const view=geo.attributes[key].array.subarray(index,index+old.length)
+    if(old.constructor===view.constructor && (key!=='aC'||old.every((x,j)=>x===view[j])))src.array=view
+   }
    off+=A.aP.count
   }
   for(let [name,b]of extList){
@@ -422,9 +433,11 @@ function compile(T,batch,ids,opt){
 
  rebuild()
  const L=bin.length,rows=uniforms(T,L,H),dyes=uniforms(T,NC,H),uniforms0=sources[0].m.u
- const [vs,fs]=shader(sources[0].t.mesh.material[0],d)
+ const face38=G.ANS_FACES38?.create(T,H,ids),base38=shader(sources[0].t.mesh.material[0],d)
+ const [vs,fs]=face38?face38.shader(...base38):base38
  const uniforms34={bones:uniforms0.bones,per:uniforms0.per,rest:uniforms0.rest,
    map:{value:texture},rowT:{value:rows.map},refT:{value:ref.map},fabric34:{value:dyes.map},grid:{value:new T.Vector2(grid,grid)}}
+ if(face38)Object.assign(uniforms34,face38.uniforms)
  const material=new T.ShaderMaterial({vertexShader:vs,fragmentShader:fs,uniforms:uniforms34,defines:{PACK:1,NEAR:1},side:T.FrontSide,toneMapped:false})
  const inst=new T.InstancedBufferAttribute(Float32Array.from({length:H},(_,i)=>i),1);geo.setAttribute('iR',inst)
  geo.instanceCount=1
@@ -453,9 +466,21 @@ function compile(T,batch,ids,opt){
  }
  // Registered geometry comes from the actual person (including seed, age and garment state).
  // Slots sharing a mesh have the same upload, rigid part vertices are never copied into a new body.
- const dynamicCache=new WeakMap(),prev=[],geoExtras=new T.BufferGeometry()
- let dynamic=null,records=[],activeCount=0,prevCount=0
+ // three r147 uploads a geometry only once per renderer.info.render.frame.
+ // The dynamic wardrobe needs a distinct stream when floor, timetable and
+ // parking are drawn in one frame. Reuse the same three streams across
+ // floors and the same decoded parts and skeleton for every stream.
+ const dynamicCache=new WeakMap(),streams37=new Map()
  function added(people){
+  const id=batch.stream37||'FLOOR'
+  if(!streams37.has(id))streams37.set(id,stream37())
+  for(const [k,s] of streams37)if(k!==id)s.hide()
+  return streams37.get(id).upload(people)
+ }
+ function stream37(){
+ const prev=[],geoExtras=new T.BufferGeometry()
+ let dynamic=null,records=[],activeCount=0,prevCount=0
+ function upload(people){
   records.length=0
   let nv=0,ni=0,changed=false
   for(let row=0;row<people.length;row++){
@@ -507,6 +532,11 @@ function compile(T,batch,ids,opt){
   return ni/3
  }
 
+ return {upload,hide(){if(dynamic)dynamic.visible=false},dispose(){
+  if(dynamic){dynamic.removeFromParent();dynamic.material.dispose()}
+  geoExtras.dispose()
+ }}
+ }
  const prepared=new WeakMap()
  function materialize(p){
   if(prepared.has(p))return prepared.get(p)
@@ -515,13 +545,15 @@ function compile(T,batch,ids,opt){
   const tailor=p.맞춤
   if(tailor){
    list.length=0;list.push(face+1,face+5,face+4)
-   if(tailor==='K'){list.push(hair+2);if(face!==hair)list.push(hair+4)}
+   if(tailor==='K'||p.native38){list.push(hair+2);if(face!==hair&&!p.native38)list.push(hair+4)}
    if(p.상태==='팔걸이'&&p.겉옷)list.push(byName.get('팔걸이'))
   }else{
-   list.push(byName.get(selected[0])+5,hair+4)
-   if(face!==hair)list.push(face+4)
+   list.push(byName.get(selected[0])+5,p.native38?face+4:hair+4)
+   if(face!==hair&&!p.native38)list.push(face+4)
   }
   const hasExtra=new Set()
+  const frame38=G.ANS_FACES38?.traits(p).frame
+  if(frame38)hasExtra.add("frames38_"+frame38)
   if(!tailor)for(const attr of W.slots){
    const q=p[attr]
    if(!q)continue
@@ -533,6 +565,7 @@ function compile(T,batch,ids,opt){
   const obj={list,ink:palette(p)};obj.ink[56]=face===hair?-1000:face+4;prepared.set(p,obj);return obj
  }
  function update(people){
+  if(face38)people=face38.update(people)
   num.fill(0);active=tri=0
   for(let i=0;i<people.length;i++){
    const a=materialize(people[i])
@@ -548,9 +581,9 @@ function compile(T,batch,ids,opt){
   const ext=batch.perf34?.active?batch.perf34.add(people):added(people)
   return {triangles:tri+ext,calls:((multi||!gl&&opt.multi!==false)&&active?1:active)+(ext?1:0),groups:active,registeredTriangles:ext}
  }
- function dispose(){restore();if(dynamic){dynamic.removeFromParent();dynamic.material.dispose();geoExtras.dispose()}mesh.removeFromParent();material.dispose();geo.dispose();for(let u of [ref,rows,dyes])u.map.dispose();texture.dispose();map.width=map.height=1}
+ function dispose(){face38?.dispose();restore();for(const s of streams37.values())s.dispose();streams37.clear();mesh.removeFromParent();material.dispose();geo.dispose();for(let u of [ref,rows,dyes])u.map.dispose();texture.dispose();map.width=map.height=1}
  const plain={update,dispose,mesh,materialize,parts:L,vertices:cap,get multi(){return !!multi},get submitted(){return submitted}}
- return G.ANS_Crowd34?.adapt(plain,{T,batch,meshData,customBlock,vs,fs,slot:d*N,uniforms34,geo,bin,num,rows,dyes,hide:()=>{if(dynamic)dynamic.visible=false}})||plain
+ return G.ANS_Crowd34?.adapt(plain,{T,batch,meshData,customBlock,vs,fs,slot:d*N,uniforms34,geo,bin,num,rows,dyes,hide:()=>{for(const st of streams37.values())st.hide()}})||plain
 }
 // 아기는 기존 HERD6의 한 벌 옷과 신발만 바꾼다. 머리와 손의 원래 픽셀은 유지한다.
 function babies(T,herd,key,book){
@@ -598,19 +631,26 @@ function attach(T,batch,key,opt={}){
      d.얼굴=pick
      d.누구=G.STAFF6_DATA.models[pick].kid||[21,22,23,24].includes(+pick.slice(-2))?'아이':
       G.STAFF6_DATA.models[pick].sex==='F'||pick==='guest_26'?'여':'남'
-    }else d.제복=pick
+    }else{
+     d.제복=pick
+     // 주차 장면의 운전대 조작용 손님 번호 0은 직원의 얼굴 번호가 아니다.
+     if((key==='garage'||key==='GARAGE')&&a.crew&&G.ANS_FACES38){d.얼굴=null;d.누구='남'}
+    }
    }
    return d
  }
  function plan(roster){
-   const data=roster.map(describe),all=book.plan(data)
+   const data=roster.map(describe)
+   if(book===W.world)G.ANS_FACES38?.stations(data,key)
+   const all=book.plan(data)
+   G.ANS_FACES38?.prepare(all)
    roster.forEach((a,i)=>ids.set(a,all[i]))
    return all
  }
  function profile(a){
    if(a.look34)return a.look34
    let p=ids.get(a)
-   if(!p||p.계절!==book.season){const desc=describe(a);p=book.person(desc.seed,desc);ids.set(a,p)}
+   if(!p||p.계절!==book.season){const desc=describe(a);p=book.person(p?.seed??desc.seed,desc);ids.set(a,p)}
    return p
  }
  handle.ready=batch.loaded=Promise.all([task,batch.herd?.loaded]).then(async()=>{
@@ -623,6 +663,8 @@ function attach(T,batch,key,opt={}){
    }
    if(closed)return
    await batch.prefetch(list)
+   if(closed)return
+   if(G.ANS_FACES38)await G.ANS_FACES38.loadSkins()
    if(closed)return
    view=compile(T,batch,list,opt);baby=babies(T,batch.herd,key,book)
    return handle

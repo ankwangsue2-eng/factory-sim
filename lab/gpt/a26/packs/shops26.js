@@ -126,12 +126,14 @@ function thin(P,I,e){
   same.set(k,[o.length,y]);o.push(I[j],I[j+1],I[j+2])}
  return new I.constructor(o)
 }
+// 1~4층은 매대의 테두리와 유리를 첫 거리의 원본 그대로 그린다.
+const eye40L=F=>/^[1-4]F$/.test(F)&&!/[?&]eye40L=0(&|$)/.test(G.location?.search||"")
 function body(T,root,F){
  const D=DATA[F];if(!D||!G.Curve26T)return null
  if(+F.slice(0,-1)>7){   // 8층부터: 매장마다 따로(안 보이는 매장은 안 그림)
   const all={fx:[],tri:0,far:0,made:[]};for(const s of new Set(D.fx.map(q=>q.s))){const l=part(T,root,F,D.fx.filter(q=>q.s===s),.004,+F.slice(0,-1)<10);all.fx.push(...l.fx);all.tri+=l.tri;all.far+=l.far||0;all.made.push(...l.made)}return all
  }
- return part(T,root,F,D.fx)
+ return part(T,root,F,D.fx,undefined,!eye40L(F))
 }
 function part(T,root,F,fx,tol,thinner=true){   // thinner = 옛 층의 멀리용 솎기. 10층부터는 없음(광수 12/26 19:48: 멀리서도 똑같이)
  const mk=()=>({pos:[],nor:[],uv:[],tone:[],idx:[]}),solid=mk(),clear=mk(),log={fx:[],tri:0}
@@ -177,5 +179,5 @@ function part(T,root,F,fx,tol,thinner=true){   // thinner = 옛 층의 멀리용
  }
  log.made=made;return log
 }
-G.Shops26={data:DATA,apply,at,off,body,fac,twin,local,goods,reach}
+G.Shops26={data:DATA,eye40L,apply,at,off,body,fac,twin,local,goods,reach}
 })(typeof window==='undefined'?globalThis:window)

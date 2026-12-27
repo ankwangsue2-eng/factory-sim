@@ -55,7 +55,7 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
   }
   // 12/25 ChatGPT 검토: ESKAVÉ 계산대가 입구 바로 안쪽 가운데라 똑바로 들어가는 길이 0.87 m → 계산대와 직원 의자를 입구 옆으로 0.65 m
   for(const id of [282,283]){
-   const v=D.objs.find(t=>t.id===id),X=.513,Y=.4;if(!v||v.moved1225)continue
+   const v=D.objs.find(t=>t.id===id),shift=id===283&&globalThis.Home38?.stage>=5,X=shift?.053:.513,Y=shift?.02:.4;if(!v||v.moved1225)continue
    v.moved1225=1;v.poly=v.poly.map(([x,y])=>[x+X,y+Y]);v.box=v.box.map((q,i)=>q+(i%2?Y:X));v.basis=v.basis.map((q,i)=>i===0?q+X:i===1?q+Y:q)
   }
  }
@@ -3220,6 +3220,7 @@ vec3 wall24(float room,vec2 uv){
   if(skipKinds.has(k))return
   if(k==='stub26'){box(0,0,.002,w,d-.06,.06,jet);box(0,0,.062,w,d-.03,H-.12,walnut,5);box(0,0,H-.066,w,d,.066,white,1);return}
   if(k==='gate26'){
+   if(globalThis.Home38?.swingDoor(T,{root:scene},'1F',315.36,-5.69,Math.PI/2,.91,true))return
    for(const s of [-1,1])box(s*(w*.5-.02),0,.007,.04,.12,H,iron,9)
    box(0,0,.2,w-.09,.038,H-.27,walnut,5);box(0,0,H-.075,w-.08,.063,.062,oak,5)
    for(const s of [-1,1])box(-w*.34,s*.05,H-.2,.083,.05,.03,gold);return
@@ -3833,7 +3834,7 @@ vec3 wall24(float room,vec2 uv){
  const dynamicKeys=new Set(['cap','wall','glass','hinge'])
  // 멀리서도 늘 같은 물건: 배율로만, 화면 전체가 한꺼번에, 둥근 면의 각 수만 폰 점(화면 세로 3120점) 1점보다 훨씬 작게 줄임.
  const steps26=[0,28,50,80]
- const stepAt=h=>{let i=steps26.length-1;while(i&&h<steps26[i]*(zoom>=i?1:1.1))i--;return i}
+ const stepAt=()=>0
  // 화면보다 조금 넓게 담아 두고, 그 안에서 밀고 돌리는 동안에는 아무것도 다시 고르지 않음.
  const held=new T.Matrix4(),wider=new T.Matrix4(),eye26=new T.Vector3()
  let heldSpan=0,heldKey='',doorSeen=-1,doorItems=[]
@@ -3885,7 +3886,7 @@ vec3 wall24(float room,vec2 uv){
  let ceiling=false
  function view(cam,p,state={},reserve=0){
   animate();camNow=cam
-  if(!underground&&p[5]<34&&hypot(p[0]-300,p[2]-30)<p[5]+4){
+  if(!underground){
    let tick=Math.floor(performance.now()/65)
    if(lastDrum!==tick){turnAngle=(tick*.017)%TAU;lastDrum=tick;doorStamp++}
   }
@@ -3927,7 +3928,7 @@ vec3 wall24(float room,vec2 uv){
  if(!low26)window.Warm26?.add(function*(){
   if(!window.Warm26.roomy||underground)return
   const at=(z,fn)=>{const a=zoom,b=Q;zoom=z;Q=z?steps26[z]/3120*.55:0;try{fn()}finally{zoom=a;Q=b}}
-  for(const z of [2,1]){
+  for(const z of [0]){
    for(const list of [objects,goodsList,site])for(const o of list){
     if(o.v?.campaign||o.tag==='hinge'||o.v?.kind==='drum'||o.tag==='esc'||o.tag==='ceiling'||o.tag==='alarm'||list===goodsList&&shops23.has(o.v.id)||showroom&&o.v?.room?.startsWith('쇼룸 상담'))continue
     if(cacheSize>LIMIT26*.85||stopped)return
@@ -3957,7 +3958,7 @@ vec3 wall24(float room,vec2 uv){
  }
  // 한 번만 만들어 그대로 두는 1층. 벽은 로비에선 2층 바닥 밑(5.97)까지, 관 쪽에선 3·4관 바닥 밑(6.72)까지 세우고, 네모 밖으로 나간 면은 잘라 냄.
  function still26(){
-  hWall=6.72;zoom=1;Q=steps26[1]/3120*.55
+  hWall=6.72;zoom=0;Q=0
   const cut=(pts,i,at,sign)=>{   // 한 변으로 자르기(꼭짓점 값 9개를 그대로 나눔)
    const out=[]
    for(let k=0;k<pts.length;k++){

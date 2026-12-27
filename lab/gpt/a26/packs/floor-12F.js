@@ -490,6 +490,7 @@ window.sectionFloors12[11]={"h":51.5,"rise":4.2,"name":"하늘 미술관","plate
   // Twice the projected area in the camera plane. Fixed source order, including
   // transparent surfaces. An exact final-bin count avoids oscillating cutoffs.
   function trim(o,cap=Infinity,tiny=0,one=false){
+   if(o.geometry?.isInstancedBufferGeometry&&!o.isInstancedMesh)return
    if(!o.visible||o.isInstancedMesh)return;
    const g=o.geometry,att=g.attributes.position,org=g.index?.array;
    if(!att||att.isInterleavedBufferAttribute||att.itemSize!==3||Array.isArray(o.material))return;

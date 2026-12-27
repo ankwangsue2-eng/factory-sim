@@ -65,7 +65,7 @@ function atlas(T){
  // ratio: width / height of the real plate, so that the letters keep their own shape on it.
  function tile(name,ratio=166/94){
   const kin=slots.get(name)
-  if(kin&&(name.includes('|marquee')||abs(log(kin.ratio/ratio))<.22))return kin
+  if(kin&&(name.includes('|boutique40')||name.includes('|marquee')||abs(log(kin.ratio/ratio))<.22))return kin
   if(kin){const other=name+'¦'+ratio.toFixed(1);return slots.get(other)||(slots.size<40?make(other,ratio):kin)}
   return make(name,ratio)
  }
@@ -109,6 +109,15 @@ function atlas(T){
     if(b)line(b,160,33+15*i,'205f86',13,'right',74)
    }
    rect(7,76,154,17,'205f86');line(rows[3],84,85,white,12.5,'center',146)
+  }else if(mode==='boutique40'){
+   // Customer display, on the original monitor. Keep both the wordmark and accents inside the bezel.
+   rect(0,0,168,96,bg)
+   rect(0,0,168,4,'d9bb87')
+   rect(12,56,144,1,'bca679')
+   c.textAlign='center';c.textBaseline='middle';c.fillStyle='#'+fg
+   c.font='600 22px Pretendard,sans-serif';c.fillText(s,84,32,145)
+   c.font='600 17px Pretendard,sans-serif';c.fillStyle='#f4dec0'
+   c.fillText('계 산   ·   포 장',84,76,140)
   }else if(mode==='code'){
    rect(0,0,168,96,white)
    for(let x=9;x<157;x+=5)rect(x,8,1+(x*11)%4,55,ink)
@@ -142,6 +151,7 @@ function install(b,T){
  if(!rows||key!==(F?F+'F':'B1')||b.facility26)return
  const unit=F<2?b.C?.unit21:b.C?.['unit'+F],parent=F<2?unit?.scene:unit?.root
  if(!parent)return
+ const eye=window.Shops26?.eye40L?.(key)
  const set=atlas(T),arr=[0,1].map(()=>({v:[],ix:[],groups:[]})),rgb={},reports=[]
  let x0=0,y0=0,z0=0,fx=0,fy=-1,seq=0,accent,dim,group,lo,hi
  const offset=F===0?.022:F===1?.036:0
@@ -738,7 +748,44 @@ function install(b,T){
   box(t,.126,z+.024,.078,.045,.022,steel,1)
   tilt(t,.171,z+.045,.125,.116,black,'CARD|desk')
  }
+ // Folded paper carrier. Local +y faces the buyer. The bottom sits on the host surface.
+ function bag40(x,y,z,w,d,H,col,trim,brand){
+  const l=x-w/2,r=x+w/2,a=y-d/2,b=y+d/2,t=z+H
+  box(x,y,z,w,d,.003,col)
+  for(const side of [-1,1]){
+   const v=y+side*d/2
+   plane(x,v,z,w,H,col)
+   const P=side>0?r:l,m=P-side*w*.062
+   face([[P,a,z],[P,a,t],[m,y,t],[P,y,z]],trim)
+   face([[P,y,z],[m,y,t],[P,b,t],[P,b,z]],col)
+   rod(P,a,t,m,y,t,.0017,trim);rod(P,b,t,m,y,t,.0017,trim)
+   const Y=v+side*.002
+   plane(x,Y,z+.012,w-.006,.004,trim)
+   let X=x-w*.215,Z=t-.024
+   for(let i=1;i<=8;i++){
+    const A=i*PI/8,U=x-w*.215*cos(A),V=t-.024+sin(A)*w*.425
+    rod(X,Y,Z,U,Y,V,.0034,trim);X=U;Z=V
+   }
+   rod(l,v,t,r,v,t,.002,trim)
+  }
+  // Reuse just the wordmark on the upper half of the POS tile.
+  const [u,v,du,dv]=set.tile(brand+'|boutique40|'+col,1.68)
+  const X=w*.4,Y=b+.0015,Z=z+H*.39,A=Z+w*.194
+  face([[x-X,Y,Z],[x+X,Y,Z],[x+X,Y,A],[x-X,Y,A]],white,print,[u,v+dv*.102,du,dv*.438])
+ }
  function addPOS(w,d,h,mode){
+  if(eye&&F===1&&!mode){
+   const q=unit.objects.get(seq-F*13)?.v
+   if(q?.kind==='count'&&/^계산대/.test(q.label)){
+    // The existing POS face is 23 mm forward of the centre of its post.
+    const name=q.room.startsWith('팝업존')?'AN’S POP-UP':q.room.split('(')[0],tone=/잡화|가방/.test(q.room)?'45342b':/팝업/.test(q.room)?'273e43':'643f45'
+    const faceW=min(.37,w*.34)
+    label(-w*.17,.0245,h+.157,faceW,.21,name+'|boutique40|'+tone)
+    const small=w<.98
+    bag40(small?.199:w*.294,-.187,h+.001,small?.209:.269,.127,small?.223:.284,tone,'efdab0',name)
+    if(small)printer(-.067,-.19,h+.001)
+   }
+  }
   // Preserve the in-store stonework, original screen, recessed till and any suspended signs.
   let x=w*.31
   if(w>1.09)printer(-.008,-.157,h+.002)

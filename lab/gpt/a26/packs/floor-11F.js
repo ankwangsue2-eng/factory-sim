@@ -1487,7 +1487,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   for(const [X,Y,turn,L,wide]of low26){
    place(X,Y,turn*PI/2);const G=wide?.92:L,u=(G-L)/2
    for(const s of [-1,1])b(u+s*(G/2-.02),0,.01,.04,.075,.99,'#3b3a3a',steel)
-   b(u,0,.13,G-.09,.036,.8,'#7b6047',oak);b(u,0,.94,G-.09,.046,.045,brass);b(u+G*.32,0,.83,.1,.075,.026,brass)
+   if(!globalThis.Home38?.swingDoor(T,U,'11F',260+X+u*cos(angle),18-Y-u*sin(angle),angle,G-.09)){b(u,0,.13,G-.09,.036,.8,'#7b6047',oak);b(u,0,.94,G-.09,.046,.045,brass);b(u+G*.32,0,.83,.1,.075,.026,brass)}
    if(wide){b(G/2,0,.01,L-G,.06,.94,'#d9cbb2',oak);b(G/2,0,.95,L-G,.09,.045,ivory,stone)}
   }
   // 아트 카페: 계산대와 뒷줄 사이 양 끝 0.92 m가 트여 있던 곳. 안쪽은 막음벽, 손님 자리 쪽은 직원 문(광수 12/23).
@@ -1495,6 +1495,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    place(31.51,Y,gate?PI:0);const L=.92;
    if(!gate){b(0,0,.01,L-.01,.07,.93,'#5A3B26',wood);b(0,0,.94,L,.11,.05,white,stone);continue}
    for(const s of [-1,1])b(s*(L/2-.022),0,.01,.04,.08,1,bronze);
+   if(globalThis.Home38?.swingDoor(T,U,'11F',291.51,18-Y,angle,L-.1))continue
    b(0,0,.2,L-.1,.036,.76,'#6b4530',wood);b(0,0,.96,L-.09,.05,.03,brass);b(-L*.32,.035,.84,.1,.04,.026,brass)
   }
   for(let k of ['barriers','gates'])for(const q of p[k]){

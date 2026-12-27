@@ -117,6 +117,8 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
   for(const z of p.side)if(f.nav.near(z[0],z[1],a,.46))return false
   for(const s of live)if(s.f===f&&s.a!==a&&hypot(s.p.q0[0]-p.q0[0],s.p.q0[1]-p.q0[1])<4.5)for(const u of [...s.p.zone,...s.p.side,s.p.q0])for(const v of [...p.zone,...p.side])if(hypot(u[0]-v[0],u[1]-v[1])<.52)return false
   return true}
+ // 이 대본을 안 쓰는 사람: 화장실·승강기·가족·일행·카트·휠체어·밖으로 나가는 중(다른 부품이 몸을 맡음)
+ const off=a=>!!(a.wc33||a.ride6||a.fam6||a.kid6||a.party29||a.cart7||a.wheel36||a.owned38||a.homeBody38)
  const tray=a=>a.pose===14||!!a.tray
  function begin(a,p,f,way){const ch=f.src.chairs[p.j],s={a,p,f,ch,way,n:0,t:0,i:1,sit0:way==='in'?0:1,sit1:way==='in'?0:1,wait:0,pose:home(f,p.j).slice(),prev:null,free:0,since:a.stamp}
   s.prev=s.pose;a.seat9=s;live.add(s);a.chair=p.j;f.seat9.user.set(p.j,a);f.seat9.pose.set(p.j,s);stat[way]++
@@ -175,8 +177,7 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
   if(s.n>=s.list.length){const out=s.way==='out';if(!out){a.x=p.q0[0];a.y=p.q0[1];f.nav.insert(a)}end(s);return out?'out':'in'}
   return null}
  function tick(a){
-  const f=a.f;if(!f||a.wc33||a.ride6||a.fam6||a.kid6||a.party29||a.cart7)return false
-  let s=a.seat9
+  const f=a.f;let s=a.seat9;if(!f||!s&&off(a))return false
   if(s){a.chair=s.p.j;if(s.way==='out')a.exitChair=s.p.j;const r=step(s);if(r==='in'){if(a.goal){arrive(a)}return true}return r!=='out'||true}
   if(!a.goal)return false
   const j=a.goal[3]
@@ -194,14 +195,14 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
    a.hold9=(a.hold9||0)+STEP;a.frozen=0;face(a,p.at[2]);if(a.hold9>9){a.hold9=0;retry(a)}return true}
   return false}
  // 걷는 계산이 갈 곳: 의자가 아니라 의자 앞 첫 자리
- const target=a=>{const p=a.goal&&a.goal[3]>=0&&!a.party29&&!a.fam6&&!a.cart7&&plan(a.f,a.goal);return p&&!(a.chair>=0)?p.at:null}
- function frame(t){clk=t;for(const a of active)if(a.hand10){const r=a.hand10.sample(t);if(r.k>.002)a.reach6=r;else{if(a.reach6===r)a.reach6=null;if(!a.seat9)a.hand10=null}}}
+ const target=a=>{const p=a.goal&&a.goal[3]>=0&&!off(a)&&plan(a.f,a.goal);return p&&!(a.chair>=0)?p.at:null}
+ function frame(t){clk=t;for(const s of [...live])if(s.a.f!==s.f||s.a.owned38||s.a.ride6)drop(s.a);for(const a of active)if(a.hand10){const r=a.hand10.sample(t);if(r.k>.002)a.reach6=r;else{if(a.reach6===r)a.reach6=null;if(!a.seat9)a.hand10=null}}}
  // 그릴 의자 자세 [u,v,각]
  const chair=(f,j,alpha=api.alpha)=>{const s=f.seat9.pose.get(j);return s?mix(s.prev,s.pose,alpha):home(f,j)}
  function drop(a){const s=a.seat9;if(s){bare(s,false);live.delete(s);s.f.seat9.user.delete(s.p.j);s.f.seat9.pose.delete(s.p.j);a.seat9=null}a.sat9=-1;a.hand10=null;a.rising9=0}
  // 앉은 채 더 있기: 나갈 길에 앉아 있는 사람이 비킬 때까지(길어도 40초 더)
  const stay=a=>{if(!(a.sat9>=0)||a.seat9||a.chair!==a.sat9||!/^(sit|eat|consult)$/.test(a.state)||a.showEnd)return false;const f=a.f,q=f.seat9.q.find(q=>q[3]===a.chair&&hypot(q[0]-a.x,q[1]-a.y)<.12),p=q&&plan(f,q);if(!p||clear(a,p,f,.47)){a.stay9=0;return false}return (a.stay9=(a.stay9||0)+1)<(p.soft||p.side.length?120:40)}
- const api={alpha:1,stay,tick,plan,target,frame,chair,stat,live,drop,seat(a){if(a.chair>=0&&a.f){a.f.seat9.user.set(a.chair,a);a.sat9=a.chair}}}
+ const api={alpha:1,off,stay,tick,plan,target,frame,chair,stat,live,drop,seat(a){if(a.chair>=0&&a.f){a.f.seat9.user.set(a.chair,a);a.sat9=a.chair}}}
  return api
 }
 if(typeof module!=='undefined')module.exports={planner9,createSeats9}

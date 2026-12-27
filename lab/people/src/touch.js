@@ -97,8 +97,8 @@ function createTouch(data,{onMove=()=>{}}={}){
  // 주인 바꾸기는 여기 한 곳에서만. 프레임마다 한 번(건너뛴 시간이 길어도 순서대로)
  function advance(t){
   for(const [id,q] of acts){const s=q.spot
-   if(q.end!=='feel'&&s.where==='shelf'&&!q.took&&t>=q.T.grab){q.took=true;s.where='hand';onMove(s,'hand',q)}
-   if(q.took&&!q.left&&q.end!=='carry'&&t>=q.T.drop){q.left=true;s.where=q.end==='back'?'shelf':'bag';if(s.where==='bag'){s.gone=t;empty.push(s)}onMove(s,s.where,q)}
+   if(q.end!=='feel'&&s.where==='shelf'&&!q.took&&t>=q.T.grab){globalThis.Audit37?.slotCheck(q,'grab',q.T.grab);q.took=true;s.where='hand';onMove(s,'hand',q)}
+   if(q.took&&!q.left&&q.end!=='carry'&&t>=q.T.drop){if(q.end==='back')globalThis.Audit37?.slotCheck(q,'drop',q.T.drop);q.left=true;s.where=q.end==='back'?'shelf':'bag';if(s.where==='bag'){s.gone=t;empty.push(s)}onMove(s,s.where,q)}
    if(t>=q.T.end){q.done=true;if(q.end!=='carry'){acts.delete(id);s.who=null}}
   }}
  // 들고 가던 것을 계산대에서 봉투에 넣거나(bag) 마음이 바뀌어 빈 선반 앞에서 버릴 때(그 자리 직원이 채움)

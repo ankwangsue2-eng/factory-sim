@@ -25,9 +25,11 @@ function chairView9(T,root,f,seats,{ground=0,scene,redraw=()=>{},skip=null}={}){
   for(const [mi,L] of parts)found.push({o,mi,L})}
  function lift(){
   for(const q of found){const o=q.o,g=o.geometry,W=o.matrixWorld
-   if(q.hit){// 낱개로 그려진 의자: 그 낱개만 옮김
-    const mesh=new T.InstancedMesh(g,o.material,q.hit.length);mesh.name='의자 '+o.name;const base=[];q.hit.forEach(([i,j],k)=>{o.getMatrixAt(i,M);base.push({j,i,m:M.clone()});undo.push(()=>{o.setMatrixAt(i,base[k].m);o.instanceMatrix.needsUpdate=true});const z=M.clone().multiply(new T.Matrix4().makeScale(0,0,0));o.setMatrixAt(i,z);mesh.setMatrixAt(k,base[k].m.clone().premultiply(W));if(o.instanceColor){const c=new T.Color();o.getColorAt(i,c);mesh.setColorAt(k,c)}});o.instanceMatrix.needsUpdate=true
-    lifted.push({o,mesh,base,W:W.clone()});stats.chairs+=new Set(q.hit.map(h=>h[1])).size;mesh.frustumCulled=false;group.add(mesh);continue}
+   if(q.hit){// 낱개로 그려진 의자: 그 낱개만 옮김(낱개마다 다른 값도 같이)
+    let G=g;if(Object.values(g.attributes).some(a=>a.isInstancedBufferAttribute)){G=new T.BufferGeometry();G.setIndex(g.index);for(const n of g.groups)G.addGroup(n.start,n.count,n.materialIndex);G.setDrawRange(g.drawRange.start,g.drawRange.count)
+     for(const [n,a] of Object.entries(g.attributes)){if(!a.isInstancedBufferAttribute){G.setAttribute(n,a);continue}const s=a.itemSize,A=new a.array.constructor(q.hit.length*s);q.hit.forEach(([i],k)=>{for(let t=0;t<s;t++)A[k*s+t]=a.array[i*s+t]});G.setAttribute(n,new T.InstancedBufferAttribute(A,s,a.normalized))}q.own=G}
+    const mesh=new T.InstancedMesh(G,o.material,q.hit.length);mesh.name='의자 '+o.name;const base=[];q.hit.forEach(([i,j],k)=>{o.getMatrixAt(i,M);base.push({j,i,m:M.clone()});undo.push(()=>{o.setMatrixAt(i,base[k].m);o.instanceMatrix.needsUpdate=true});const z=M.clone().multiply(new T.Matrix4().makeScale(0,0,0));o.setMatrixAt(i,z);mesh.setMatrixAt(k,base[k].m.clone().premultiply(W));if(o.instanceColor){const c=new T.Color();o.getColorAt(i,c);mesh.setColorAt(k,c)}});o.instanceMatrix.needsUpdate=true
+    lifted.push({o,mesh,base,W:W.clone()});stats.chairs+=new Set(q.hit.map(h=>h[1])).size;mesh.frustumCulled=false;mesh.renderOrder=o.renderOrder;group.add(mesh);continue}
    const L=q.L,I=g.index,map=new Map(),order=[],own=[],idx=[],by=[];for(let k=0;k<L.length;k+=5)by.push(k);by.sort((a,b)=>L[a+1]-L[b+1]||a-b)
    for(const k of by){const j=L[k+1];for(let t=2;t<5;t++){let n=map.get(L[k+t]);if(n===undefined){map.set(L[k+t],n=order.length);order.push(L[k+t]);own.push(j)}idx.push(n)}}
    const ng=new T.BufferGeometry();for(const [name,a] of Object.entries(g.attributes)){const s=a.itemSize,A=a.isInterleavedBufferAttribute?a.data.array:a.array,st=a.isInterleavedBufferAttribute?a.data.stride:s,of6=a.isInterleavedBufferAttribute?a.offset:0

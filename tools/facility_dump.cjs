@@ -3,7 +3,10 @@
    쓰기: node tools/facility_dump.cjs <a26 폴더> <결과.json> */
 const fs=require('fs'),vm=require('vm'),path=require('path')
 const root=path.resolve(process.argv[2]||path.join(__dirname,'../lab/gpt/a26')),dest=process.argv[3]||'/tmp/facility.json'
-const read=f=>fs.readFileSync(path.join(root,'packs',f+'.js'),'utf8')
+const read=f=>{
+ const local=path.join(root,'packs',f+'.js')
+ return fs.readFileSync(fs.existsSync(local)?local:path.join(root,'packs',f+'.js'),'utf8')
+}
 const {hypot,cos,sin,abs,max,min,atan2}=Math
 function data(s,at){let i=s.indexOf('{',at),d=0,q=false,j=i
  for(;j<s.length;j++){const c=s[j];if(q){if(c==='\\')j++;else if(c==='"')q=false}else if(c==='"')q=true;else if(c==='{')d++;else if(c==='}'&&!--d)break}
