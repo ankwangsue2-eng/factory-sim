@@ -1,2 +1,1 @@
-CPU=4 python3 tools/frame_prof.py out 7F 1F && DPR=2 python3 tools/calc_same.py out 7F
-CPU=4 python3 tools/frame_prof.py out B1 외부 && DPR=2 python3 tools/calc_same.py out 1F
+python3 tools/light_check.py 1F
