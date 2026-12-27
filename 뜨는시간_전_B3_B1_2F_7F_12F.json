@@ -1,0 +1,1073 @@
+{
+ "B3": {
+  "total": 9.992700000000012,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "B3 자료 1/4 · parking",
+    0.32
+   ],
+   [
+    "B3 자료 2/4 · B3",
+    0.78
+   ],
+   [
+    "B3 자료 3/4 · facility_up",
+    1.09
+   ],
+   [
+    "B3 자료 4/4 · restroom33",
+    1.4
+   ],
+   [
+    "진열과 그림 준비",
+    1.72
+   ],
+   [
+    "층 모형 조립",
+    1.82
+   ],
+   [
+    "바닥과 벽",
+    1.87
+   ],
+   [
+    "도면 대조",
+    5.36
+   ],
+   [
+    "층별 표지",
+    5.39
+   ],
+   [
+    "문과 통로",
+    5.58
+   ],
+   [
+    "차량",
+    5.62
+   ],
+   [
+    "조명",
+    5.63
+   ],
+   [
+    "조명",
+    5.68
+   ],
+   [
+    "석재와 유리",
+    6.89
+   ],
+   [
+    "실내 설비",
+    6.9
+   ],
+   [
+    "보행 동선",
+    6.91
+   ],
+   [
+    "정적 모형",
+    7.25
+   ],
+   [
+    "정적 모형",
+    7.89
+   ],
+   [
+    "차량과 인물",
+    8.67
+   ],
+   [
+    "화면 합성",
+    8.75
+   ],
+   [
+    "화면 합성",
+    8.89
+   ]
+  ],
+  "pre": null,
+  "par": false,
+  "progs": 169,
+  "preview": null,
+  "files": 7,
+  "kb": 3155,
+  "big": [
+   [
+    "parking.js",
+    1717
+   ],
+   [
+    "asset-9f7f3b32cae0cd.webp",
+    676
+   ],
+   [
+    "r19-VM-0.js",
+    441
+   ],
+   [
+    "B3.js",
+    185
+   ],
+   [
+    "restroom33.js",
+    66
+   ],
+   [
+    "facility_up.js",
+    61
+   ],
+   [
+    "B3.json",
+    8
+   ]
+  ],
+  "top": [
+   [
+    "texSubImage2D :0",
+    1.96
+   ],
+   [
+    "(idle) :0",
+    1.61
+   ],
+   [
+    "(program) :0",
+    1.2
+   ],
+   [
+    "getProgramInfoLog :0",
+    1.05
+   ],
+   [
+    "buildSteps parking.js:3563",
+    0.86
+   ],
+   [
+    "(garbage collector) :0",
+    0.65
+   ],
+   [
+    " parking.js:3549",
+    0.39
+   ],
+   [
+    "walk21 parking.js:3102",
+    0.16
+   ],
+   [
+    "face parking.js:3628",
+    0.12
+   ],
+   [
+    "measureText :0",
+    0.1
+   ],
+   [
+    "pick parking.js:6478",
+    0.1
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244",
+    0.08
+   ],
+   [
+    "maxRect parking.js:4325",
+    0.08
+   ],
+   [
+    "execute index.html:3044",
+    0.07
+   ],
+   [
+    "comps parking.js:6221",
+    0.07
+   ],
+   [
+    "bufferData :0",
+    0.07
+   ],
+   [
+    "lifts18.cut plaza.js:2554",
+    0.06
+   ],
+   [
+    "meet parking.js:3838",
+    0.05
+   ],
+   [
+    "obox parking.js:3636",
+    0.05
+   ],
+   [
+    "unpack people6.js:5075",
+    0.05
+   ],
+   [
+    "pick parking.js:6481",
+    0.05
+   ],
+   [
+    "pip parking.js:3580",
+    0.04
+   ],
+   [
+    "point wardrobe34-M.js:38",
+    0.04
+   ],
+   [
+    "wallNear parking.js:3774",
+    0.03
+   ],
+   [
+    "Ti index.html:168",
+    0.03
+   ]
+  ]
+ },
+ "B1": {
+  "total": 22.5175,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "B1 자료 1/15 · market-food",
+    0.64
+   ],
+   [
+    "B1 자료 2/15 · market",
+    0.98
+   ],
+   [
+    "B1 자료 3/15 · market-detail",
+    1.36
+   ],
+   [
+    "B1 자료 4/15 · retail-kit",
+    1.66
+   ],
+   [
+    "B1 자료 5/15 · retail-market",
+    1.96
+   ],
+   [
+    "B1 자료 6/15 · tools26",
+    2.27
+   ],
+   [
+    "B1 자료 7/15 · facility_up",
+    2.49
+   ],
+   [
+    "B1 자료 8/15 · boards26",
+    2.51
+   ],
+   [
+    "B1 자료 9/15 · facility26",
+    2.82
+   ],
+   [
+    "B1 자료 10/15 · people-food",
+    3.12
+   ],
+   [
+    "B1 자료 11/15 · people-B1",
+    3.42
+   ],
+   [
+    "B1 자료 12/15 · people-herd",
+    3.73
+   ],
+   [
+    "B1 자료 13/15 · people-touch-B1",
+    4.03
+   ],
+   [
+    "B1 자료 14/15 · restroom33",
+    4.33
+   ],
+   [
+    "B1 자료 15/15 · floorperf37",
+    4.64
+   ],
+   [
+    "진열과 그림 준비",
+    6.35
+   ],
+   [
+    "층 모형 조립",
+    6.47
+   ]
+  ],
+  "pre": null,
+  "par": false,
+  "progs": 193,
+  "preview": null,
+  "files": 71,
+  "kb": 13189,
+  "big": [
+   [
+    "market.js",
+    4320
+   ],
+   [
+    "market-food.js",
+    810
+   ],
+   [
+    "asset-9f7f3b32cae0cd.webp",
+    676
+   ],
+   [
+    "r19-B1-0.js",
+    653
+   ],
+   [
+    "people-herd.js",
+    491
+   ],
+   [
+    "r19-VM-0.js",
+    441
+   ],
+   [
+    "people-food.js",
+    300
+   ],
+   [
+    "%EC%83%81%ED%92%88%EB%AC%B6%EC%9D%8C_4.webp",
+    300
+   ]
+  ],
+  "top": [
+   [
+    "(idle) :0",
+    4.8
+   ],
+   [
+    "getImageData :0",
+    4.64
+   ],
+   [
+    "getProgramInfoLog :0",
+    1.91
+   ],
+   [
+    "(program) :0",
+    1.35
+   ],
+   [
+    "texSubImage2D :0",
+    0.88
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244",
+    0.71
+   ],
+   [
+    "(garbage collector) :0",
+    0.39
+   ],
+   [
+    "segments crowdperf34.js:139",
+    0.39
+   ],
+   [
+    "getParameter :0",
+    0.33
+   ],
+   [
+    "computeVertexNormals index.html:168",
+    0.3
+   ],
+   [
+    "putExtras wardrobe34-view.js:263",
+    0.26
+   ],
+   [
+    "customBlock wardrobe34-view.js:293",
+    0.26
+   ],
+   [
+    "pack memory39.js:8",
+    0.25
+   ],
+   [
+    "has wardrobe34-M.js:141",
+    0.24
+   ],
+   [
+    "point wardrobe34-M.js:38",
+    0.24
+   ],
+   [
+    "finish wardrobe34-M.js:106",
+    0.18
+   ],
+   [
+    " wardrobe34-W.js:29",
+    0.17
+   ],
+   [
+    "inside people6.js:5273",
+    0.16
+   ],
+   [
+    "getX index.html:168",
+    0.15
+   ],
+   [
+    "bufferData :0",
+    0.14
+   ],
+   [
+    " wardrobe34-M.js:68",
+    0.14
+   ],
+   [
+    "literals memory39.js:13",
+    0.13
+   ],
+   [
+    "fillRect :0",
+    0.12
+   ],
+   [
+    "pt :16",
+    0.11
+   ],
+   [
+    "meshData wardrobe34-view.js:285",
+    0.11
+   ]
+  ]
+ },
+ "2F": {
+  "total": 19.076599999999978,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "2F 자료 1/12 · floor-2F",
+    0.32
+   ],
+   [
+    "2F 자료 2/12 · theatres",
+    0.67
+   ],
+   [
+    "2F 자료 3/12 · floor-1F",
+    0.98
+   ],
+   [
+    "2F 자료 4/12 · retail-kit",
+    1.32
+   ],
+   [
+    "2F 자료 5/12 · retail-fashion",
+    1.63
+   ],
+   [
+    "2F 자료 6/12 · facility_up",
+    1.95
+   ],
+   [
+    "2F 자료 7/12 · facility26",
+    2.25
+   ],
+   [
+    "2F 자료 8/12 · people-2F",
+    2.35
+   ],
+   [
+    "2F 자료 9/12 · people-herd",
+    2.37
+   ],
+   [
+    "2F 자료 10/12 · people-touch-2F",
+    2.69
+   ],
+   [
+    "2F 자료 11/12 · restroom33",
+    2.99
+   ],
+   [
+    "2F 자료 12/12 · floorperf37",
+    3.29
+   ],
+   [
+    "진열과 그림 준비",
+    4.85
+   ],
+   [
+    "층 모형 조립",
+    5.01
+   ]
+  ],
+  "pre": null,
+  "par": false,
+  "progs": 243,
+  "preview": null,
+  "files": 42,
+  "kb": 18655,
+  "big": [
+   [
+    "f2-displays-ce43af82f3a1.bin",
+    3791
+   ],
+   [
+    "f2-elevations-eb575de08a36.webp",
+    1844
+   ],
+   [
+    "f2-details-353709b819c2.webp",
+    1411
+   ],
+   [
+    "floor-1F.js",
+    1295
+   ],
+   [
+    "floor-2F.js",
+    1077
+   ],
+   [
+    "f2-3594006c20fc.webp",
+    947
+   ],
+   [
+    "f2345-finishes-87f027d17cb0.webp",
+    742
+   ],
+   [
+    "asset-9f7f3b32cae0cd.webp",
+    676
+   ]
+  ],
+  "top": [
+   [
+    "(idle) :0",
+    4.16
+   ],
+   [
+    "getProgramInfoLog :0",
+    3.1
+   ],
+   [
+    "(program) :0",
+    1.62
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244",
+    0.72
+   ],
+   [
+    "texSubImage2D :0",
+    0.72
+   ],
+   [
+    "(garbage collector) :0",
+    0.56
+   ],
+   [
+    "inside people6.js:5273",
+    0.36
+   ],
+   [
+    "segments crowdperf34.js:139",
+    0.35
+   ],
+   [
+    "computeVertexNormals index.html:168",
+    0.28
+   ],
+   [
+    "point wardrobe34-M.js:38",
+    0.25
+   ],
+   [
+    "row floor-1F.js:3982",
+    0.23
+   ],
+   [
+    "putExtras wardrobe34-view.js:263",
+    0.23
+   ],
+   [
+    "has wardrobe34-M.js:141",
+    0.21
+   ],
+   [
+    "pt :16",
+    0.2
+   ],
+   [
+    "finish wardrobe34-M.js:106",
+    0.2
+   ],
+   [
+    "customBlock wardrobe34-view.js:293",
+    0.2
+   ],
+   [
+    " wardrobe34-M.js:68",
+    0.17
+   ],
+   [
+    " wardrobe34-W.js:29",
+    0.16
+   ],
+   [
+    "bufferData :0",
+    0.14
+   ],
+   [
+    "fillText :0",
+    0.13
+   ],
+   [
+    "meshData wardrobe34-view.js:285",
+    0.13
+   ],
+   [
+    "getX index.html:168",
+    0.13
+   ],
+   [
+    " wardrobe34-collections.js:78",
+    0.13
+   ],
+   [
+    "getY index.html:168",
+    0.11
+   ],
+   [
+    "mountStock floor-2F.js:128",
+    0.1
+   ]
+  ]
+ },
+ "7F": {
+  "total": 20.740299999999987,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "7F 자료 1/13 · floor-7F",
+    0.32
+   ],
+   [
+    "7F 자료 2/13 · retail-kit",
+    0.75
+   ],
+   [
+    "7F 자료 3/13 · retail-fashion",
+    1.06
+   ],
+   [
+    "7F 자료 4/13 · eye40M",
+    1.37
+   ],
+   [
+    "7F 자료 5/13 · wide28",
+    1.67
+   ],
+   [
+    "7F 자료 6/13 · tools26",
+    1.99
+   ],
+   [
+    "7F 자료 7/13 · facility_up",
+    2.29
+   ],
+   [
+    "7F 자료 8/13 · facility26",
+    2.59
+   ],
+   [
+    "7F 자료 9/13 · people-7F",
+    2.84
+   ],
+   [
+    "7F 자료 10/13 · people-herd",
+    2.86
+   ],
+   [
+    "7F 자료 11/13 · garden6",
+    3.18
+   ],
+   [
+    "7F 자료 12/13 · restroom33",
+    3.48
+   ],
+   [
+    "7F 자료 13/13 · floorperf37",
+    3.78
+   ],
+   [
+    "진열과 그림 준비",
+    6.99
+   ],
+   [
+    "층 모형 조립",
+    6.99
+   ]
+  ],
+  "pre": null,
+  "par": false,
+  "progs": 242,
+  "preview": null,
+  "files": 43,
+  "kb": 12305,
+  "big": [
+   [
+    "floor-7F.js",
+    3823
+   ],
+   [
+    "wide28.js",
+    713
+   ],
+   [
+    "asset-9f7f3b32cae0cd.webp",
+    676
+   ],
+   [
+    "retail-fashion.js",
+    616
+   ],
+   [
+    "moments17-7F-b.js",
+    517
+   ],
+   [
+    "people-herd.js",
+    491
+   ],
+   [
+    "people-food.js",
+    300
+   ],
+   [
+    "people-near-guest_15.js",
+    246
+   ]
+  ],
+  "top": [
+   [
+    "bufferSubData :0",
+    6.52
+   ],
+   [
+    "(idle) :0",
+    4.31
+   ],
+   [
+    "getProgramInfoLog :0",
+    3.57
+   ],
+   [
+    "(program) :0",
+    1.96
+   ],
+   [
+    "texSubImage2D :0",
+    1.23
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244",
+    0.83
+   ],
+   [
+    "(garbage collector) :0",
+    0.78
+   ],
+   [
+    "inside people6.js:5273",
+    0.42
+   ],
+   [
+    "computeVertexNormals index.html:168",
+    0.36
+   ],
+   [
+    "segments crowdperf34.js:139",
+    0.35
+   ],
+   [
+    "customBlock wardrobe34-view.js:293",
+    0.33
+   ],
+   [
+    "putExtras wardrobe34-view.js:263",
+    0.28
+   ],
+   [
+    "point wardrobe34-M.js:38",
+    0.24
+   ],
+   [
+    "fromBufferAttribute index.html:168",
+    0.23
+   ],
+   [
+    "has wardrobe34-M.js:141",
+    0.22
+   ],
+   [
+    "finish wardrobe34-M.js:106",
+    0.21
+   ],
+   [
+    " wardrobe34-W.js:29",
+    0.18
+   ],
+   [
+    " wardrobe34-M.js:68",
+    0.16
+   ],
+   [
+    "Blob :0",
+    0.16
+   ],
+   [
+    "bufferData :0",
+    0.16
+   ],
+   [
+    "clip crowdperf34.js:310",
+    0.15
+   ],
+   [
+    " wardrobe34-collections.js:78",
+    0.14
+   ],
+   [
+    "meshData :285",
+    0.13
+   ],
+   [
+    "pt wardrobe34-W.js:16",
+    0.12
+   ],
+   [
+    "pt :16",
+    0.11
+   ]
+  ]
+ },
+ "12F": {
+  "total": 15.996599999999976,
+  "marks": [
+   [
+    "도면 준비",
+    0
+   ],
+   [
+    "12F 자료 1/11 · floor-12F",
+    0.31
+   ],
+   [
+    "12F 자료 2/11 · retail-kit",
+    0.64
+   ],
+   [
+    "12F 자료 3/11 · retail-upper",
+    0.95
+   ],
+   [
+    "12F 자료 4/11 · lounge24",
+    1.25
+   ],
+   [
+    "12F 자료 5/11 · wide28",
+    1.55
+   ],
+   [
+    "12F 자료 6/11 · tools26",
+    1.86
+   ],
+   [
+    "12F 자료 7/11 · facility_up",
+    2.17
+   ],
+   [
+    "12F 자료 8/11 · people-12F",
+    2.44
+   ],
+   [
+    "12F 자료 9/11 · people-herd",
+    2.46
+   ],
+   [
+    "12F 자료 10/11 · restroom33",
+    2.77
+   ],
+   [
+    "12F 자료 11/11 · floorperf37",
+    3.08
+   ],
+   [
+    "진열과 그림 준비",
+    4.12
+   ],
+   [
+    "층 모형 조립",
+    4.12
+   ]
+  ],
+  "pre": null,
+  "par": false,
+  "progs": 199,
+  "preview": null,
+  "files": 17,
+  "kb": 4446,
+  "big": [
+   [
+    "12F.webp",
+    883
+   ],
+   [
+    "wide28.js",
+    713
+   ],
+   [
+    "asset-9f7f3b32cae0cd.webp",
+    676
+   ],
+   [
+    "people-herd.js",
+    491
+   ],
+   [
+    "floor-12F.js",
+    459
+   ],
+   [
+    "G12.webp",
+    394
+   ],
+   [
+    "G11.webp",
+    380
+   ],
+   [
+    "people-12F.js",
+    103
+   ]
+  ],
+  "top": [
+   [
+    "getProgramInfoLog :0",
+    7.95
+   ],
+   [
+    "(idle) :0",
+    3.71
+   ],
+   [
+    "getImageData :0",
+    1.99
+   ],
+   [
+    "(program) :0",
+    1.41
+   ],
+   [
+    "texSubImage2D :0",
+    0.82
+   ],
+   [
+    "inside people6.js:5273",
+    0.35
+   ],
+   [
+    "extraBlock wardrobe34-view.js:244",
+    0.18
+   ],
+   [
+    "fillText :0",
+    0.15
+   ],
+   [
+    "segments crowdperf34.js:139",
+    0.14
+   ],
+   [
+    "(garbage collector) :0",
+    0.11
+   ],
+   [
+    " retail-upper.js:315",
+    0.09
+   ],
+   [
+    "unpack people6.js:5075",
+    0.08
+   ],
+   [
+    "computeVertexNormals index.html:168",
+    0.08
+   ],
+   [
+    "point wardrobe34-M.js:38",
+    0.07
+   ],
+   [
+    "customBlock wardrobe34-view.js:293",
+    0.06
+   ],
+   [
+    "find commons.js:7674",
+    0.06
+   ],
+   [
+    "find :7674",
+    0.06
+   ],
+   [
+    "fromBufferAttribute index.html:168",
+    0.06
+   ],
+   [
+    "plateSpan24 commons.js:15313",
+    0.06
+   ],
+   [
+    "getShaderInfoLog :0",
+    0.05
+   ],
+   [
+    "paint retail-upper.js:316",
+    0.05
+   ],
+   [
+    " wardrobe34-M.js:68",
+    0.05
+   ],
+   [
+    "putExtras wardrobe34-view.js:263",
+    0.05
+   ],
+   [
+    "has wardrobe34-M.js:141",
+    0.04
+   ],
+   [
+    "finish wardrobe34-M.js:106",
+    0.04
+   ]
+  ]
+ }
+}
