@@ -6096,9 +6096,9 @@ function drain24(vc){
       /* 턱: 얇은 세운 판 두 면 + 윗면 */
       const A3=W(A[0],A[1],za),B3=W(B[0],B[1],zb),A4=W(A[0]+nx*.06,A[1]+ny*.06,za),B4=join41?
         W(B[0]+bb[(i+1)%n][0]*.06,B[1]+bb[(i+1)%n][1]*.06,zb):W(B[0]+nx*.06,B[1]+ny*.06,zb);
-      const c=C('#D6CCBA'),pts=[[A4,B4,za,zb]];
+      /* 칠 번호가 겹침 차례(index.html RULE26)를 정함: 턱 윗면이 옆면보다 앞이어야 모서리에 검은 점이 안 비침(12/27) → 두 칠을 1/255씩만 옮김 */const c=C('#D6CCBB'),pts=[[A4,B4,za,zb]];
       for(const [P,Q] of [[A4,B4]]){const P0=[P[0],za,P[2]],Q0=[Q[0],zb,Q[2]],P1=[P[0],za+.1,P[2]],Q1=[Q[0],zb+.1,Q[2]];for(const p of [P0,Q0,Q1,P0,Q1,P1]){vc.p.push(...p);vc.n.push(nx,0,-ny);vc.c.push(c.r,c.g,c.b)}}
-      quad([A3[0],za+.1,A3[2]],[B3[0],zb+.1,B3[2]],[B4[0],zb+.1,B4[2]],[A4[0],za+.1,A4[2]],'#DDD4C3');
+      quad([A3[0],za+.1,A3[2]],[B3[0],zb+.1,B3[2]],[B4[0],zb+.1,B4[2]],[A4[0],za+.1,A4[2]],'#DDD4C4');
       // 중정 모서리에서는 턱의 바깥면도 보임
       if(poly===D.inner&&Math.max(a[1],b[1])>50){const P0=[A3[0],za-.03,A3[2]],Q0=[B3[0],zb-.03,B3[2]],P1=[A3[0],za+.1,A3[2]],Q1=[B3[0],zb+.1,B3[2]];const out=((Q0[2]-P0[2])*nx+(Q0[0]-P0[0])*ny)<0;for(const p of out?[P0,Q1,Q0,P0,P1,Q1]:[P0,Q0,Q1,P0,Q1,P1]){vc.p.push(...p);vc.n.push(0,1,0);vc.c.push(c.r,c.g,c.b)}}
       st.curb_m+=L;
