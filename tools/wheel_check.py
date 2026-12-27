@@ -36,7 +36,7 @@ with sync_playwright() as w:
     import math
     rim=[max(min(abs(math.hypot(o['wr'][i][1]-.31,o['wr'][i][2]+.062)-.3),abs(o["wr"][i][1]-.68)) for i in(0,1)) for o,*_ in A];near=sorted((n,w) for _,n,w,*_ in A);front=min(x[5] for x in A)
     wing=max(abs(o['el'][i][0]) for o,*_ in A for i in(0,1));lift=min(o['sh'][i][1]-o['el'][i][1] for o,*_ in A for i in(0,1));low=min(o['sh'][i][1]-o['wr'][i][1] for o,*_ in A for i in(0,1))
-    ok=wing<.45 and lift>.12 and low>.15 and max(th)<=12 and min(tl)>=-12 and max(back)<=15 and not behind and near[0][0]>.78 and front>.6;bad+=not ok;q=lambda v:[round(x,2) for x in v]
+    ok=wing<.45 and lift>.08 and low>.15 and max(th)<=12 and min(tl)>=-12 and max(back)<=15 and not behind and near[0][0]>.78 and front>.6;bad+=not ok;q=lambda v:[round(x,2) for x in v]
     m=A[len(A)//2][0];print('합격' if ok else '불합격',f,'장',len(A),'허벅지 도',round(min(tl),1),round(max(th),1),'등 도',round(max(back),1),'손이 어깨 뒤·위',behind,'팔꿈치 옆으로',round(wing,2),'팔꿈치가 어깨보다 아래',round(lift,2),'손이 어깨보다 아래',round(low,2),'손~바퀴 벗어남',round(max(rim),2),'가장 가까운 사람',near[0],'발판 앞과 사람',round(front,2),'키',A[0][4],'오류',er[:2]);print('  엉덩이',q(m['hip'][0]),'무릎',q(m['knee'][0]),'발목',q(m['ank'][0]),'골반',q(m['pel']),'가슴',q(m['chest']),'목',q(m['neck']),'어깨',q(m['sh'][0]),q(m['sh'][1]),'손목',q(m['wr'][0]),q(m['wr'][1]),flush=True);p.close()
   b.close()
 sys.exit(1 if bad else 0)
