@@ -1,2 +1,2 @@
-python3 tools/people_drawn.py out 7F 3F 4F 5F 6F 9F B1 B2; python3 tools/knee_shot.py out/의자 13F 326.74 -33.75 2; python3 tools/knee_shot.py out/의자 16F 307.1 -44.1 2 2; python3 tools/knee_shot.py out/의자 14F 292 -58.8 2; python3 tools/knee_shot.py out/의자 8F 264.555 -19.6 2 2.4
-python3 tools/body_check.py out 17F,13F,7F .3 40
+python3 tools/people_door_shot.py out 11F "여닫이:35:.6:.85:5:d,미닫이:38:.6:.85:5:d"; python3 tools/people_door_shot.py out 12F "미는문:41:.6:.85:5:d,미는문2:40:.6:.85:5:d,미닫이:28:.6:.85:6:d"
+TRACE=1F:54,4F:76 NAT2=0 python3 tools/door_live.py 1F 4F 12F 11F 14F 16F
