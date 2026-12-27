@@ -4,6 +4,7 @@
 'use strict'
 const flags=new URLSearchParams(G.location?.search||''),on=flags.get('people')==='1'
 const convert=s=>{const m=/^(\d{1,2}):(\d\d)$/.exec(s||'');return m&&+m[1]<28&&+m[2]<60?(+m[1]<4?1440:0)+60*m[1]+ +m[2]:null}
+const none37=[],shut37={}
 let minute=convert(flags.get('at'))??[900,1110,1210][+flags.get('sky')||0]??900
 const A=G.Audit36={on,flags,convert,events:[],jobs:[],plans:[],views:[],tests:[],observers:[],filters:[],openers:[],rests:[],clothes:[],moves:[],counter:[],timed:[],exits:[],seats:[],loads:[],after:[],
  get now(){return minute},get label(){const t=Math.floor(minute)%1440;return String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0')},
@@ -51,6 +52,14 @@ const A=G.Audit36={on,flags,convert,events:[],jobs:[],plans:[],views:[],tests:[]
   const [start,last]=A.hours(f.key,s)
   return minute>=start&&minute<last
  },
+ // 문 닫은(쉬는 시간 포함) 식당·바의 네모. 주문 마감 뒤 새 주문은 order 가 따로 막음(도면 → 세계 좌표). 식당가(7층)·16층만: 공연·강좌·층 전체 구역은 자기 시간표가 따로 맡음. 1분에 한 번만 셈
+ shutBoxes(key){
+  if(!on||key!=='7F'&&key!=='16F')return none37
+  const m=Math.floor(minute),c=shut37[key];if(c?.m===m)return c.list
+  const day=G.Day33,list=[];if(day?.shops)for(const [id,regions] of G.Night36Data?.[key]?.zones||[])if(day.shops[id]&&!day.shop(id,minute).open)for(const [x,y,X,Y] of regions)list.push([260+x,18-Y,260+X,18-y])
+  shut37[key]={m,list};return list
+ },
+ shutAt(key,x,y){for(const b of A.shutBoxes(key))if(x>b[0]&&x<b[2]&&y>b[1]&&y<b[3])return true;return false},
  entry(key,q){
   const f=q.F,h=A.hours(key),late=key==='16F'&&minute>=1320&&minute<1380
   if(on){
@@ -86,6 +95,8 @@ const A=G.Audit36={on,flags,convert,events:[],jobs:[],plans:[],views:[],tests:[]
     o.live=!!live
    }
    if(closed)f.closed36=true
+   // 문 닫은 가게 몫의 손님은 부르지 않음(복도에 몰리지 않게)
+   else{const spots=[...f.seats||[],...f.rests||[]],n=spots.filter(v=>A.shutAt(key,v[0],v[1])).length;if(n)q.guests=Math.max(4,Math.round(q.guests*(1-.8*n/spots.length)))}
    for(const fn of A.plans)fn(key,q)
   }
   return q
