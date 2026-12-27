@@ -1,3 +1,2 @@
-python3 tools/frame_prof.py out 7F 1F
-CPU=4 Q='&carfine=1' python3 tools/frame_prof.py out 7F 외부
-TAG=_끔 OFF=1 python3 tools/frame_prof.py out 7F 1F
+python3 tools/crowd_ab.py out 7F 1F
+python3 tools/crowd_ab.py out B1 14F && python3 tools/crowd_tri.py 7F

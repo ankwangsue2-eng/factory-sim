@@ -3,9 +3,9 @@
 import sys,os
 from playwright.sync_api import sync_playwright
 exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977');E=os.environ.get
-JS='''async h=>{paused=true;if(h){const q=readPose();finishInertia();armed=false;view=-2;q[5]=h;setPose(q)}dirty=true;for(let i=0;i<3;i++){B5.pose(readPose(),true);B5.render(b5Time)}
- const b=Shared37.batch,m=b.perf34,s=m.stats,v=b.wardrobe34.view,L=v.list45().slice(0,14).map(a=>a.map(x=>typeof x==='number'?Math.round(x):x).join(' × ')+' = '+Math.round(a[1]*a[2]))
- const c=R.getDrawingBufferSize(new THREE.Vector2());return {폭:Math.round(readPose()[5]),캔버스:[c.x,c.y],보임:s.visible,몸:s.body,옷:Math.round(s.costume),옷벌:s.levels45,몸벌:s.body45,소품:People6.live.api.stats().triangles,무거운몸:L}}'''
+JS='''async h=>{paused=true;if(h){const q=readPose();finishInertia();armed=false;view=-2;q[5]=h;setPose(q)}dirty=true;const b=Shared37.batch,seen={},was=b.update;b.update=function(...a){const q=was.apply(this,a),s=b.perf34.stats;seen[b.stream37]=[a[0].length,s?.visible,Math.round(s?.body),Math.round(s?.costume),s?.body45,(s?.levels45||[]).join('/')];return q};for(let i=0;i<3;i++){B5.pose(readPose(),true);B5.render(b5Time)}delete b.update;if(b.update!==was)b.update=was
+ const m=b.perf34,s=m.stats,v=b.wardrobe34.view,L=v.list45().slice(0,14).map(a=>a.map(x=>typeof x==='number'?Math.round(x):x).join(' × ')+' = '+Math.round(a[1]*a[2]))
+ const c=R.getDrawingBufferSize(new THREE.Vector2());return {줄마다_사람_보임_몸_옷_몸벌_옷벌:seen,폭:Math.round(readPose()[5]),캔버스:[c.x,c.y],보임:s.visible,몸:s.body,옷:Math.round(s.costume),옷벌:s.levels45,몸벌:s.body45,소품:People6.live.api.stats().triangles,무거운몸:L}}'''
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for f in sys.argv[1:]:
