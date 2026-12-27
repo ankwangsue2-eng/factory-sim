@@ -4496,6 +4496,11 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    await Loader18.run(key,['people',...floorPack]);if(broad&&(!window.ANS_MEMORY39||parseInt(key)>=13))await ANSWide28.ready
    if(cinema)window.Shops26?.way41f?.open(key,window.sectionFloors12?.[parseInt(key)-1],window.PEOPLE_FLOOR?.[key])
    if(/^B[1-5]$/.test(key)&&new URLSearchParams(location.search).get('eye40b')!=='0')floorPack.push('eye40_B')
+   // 보행망을 만들기 전에 시장 유모차 보관 줄(397)의 충돌 영역을 실제 위치와 맞춘다.
+   if(key==='B1'&&new URLSearchParams(location.search).get('way41b')!=='0'){
+    const rack=window.PEOPLE_FLOOR?.B1?.D.items.find(a=>a[0]==='solid'&&a[1]===329.97&&a[2]===-21.45)
+    if(rack)rack[1]=330.02
+   }
    if(rr33)await Restroom33.load(key,'packs/restroom33/'+key+'.json?v='+packV26('restroom33/'+key+'.json'))
    if(window.ANS37.on('moments17')&&PEOPLE26.has(key)&&key.endsWith('F')){
     await Loader18.load('moments17-'+key)
