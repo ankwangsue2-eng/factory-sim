@@ -1,0 +1,249 @@
+{
+"전체": {
+"noise": 0,
+"car": 21304,
+"doll": 51,
+"base": 2599189,
+"carTri": 1813854,
+"dollTri": 116746,
+"n": [
+2,
+1
+],
+"vis": 177
+},
+"칸0": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 267537,
+"carTri": 10,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 5
+},
+"칸1": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 341118,
+"carTri": 0,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 0
+},
+"칸2": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 229454,
+"carTri": 4,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 2
+},
+"칸3": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 287976,
+"carTri": 26,
+"dollTri": 11080,
+"n": [
+2,
+1
+],
+"vis": 13
+},
+"칸4": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 331446,
+"carTri": 0,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 0
+},
+"칸5": {
+"noise": 0,
+"car": 46095,
+"doll": 0,
+"base": 525588,
+"carTri": 292324,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 16
+},
+"칸6": {
+"noise": 0,
+"car": 0,
+"doll": 176,
+"base": 322258,
+"carTri": 36,
+"dollTri": 51440,
+"n": [
+2,
+1
+],
+"vis": 18
+},
+"칸7": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 288875,
+"carTri": 0,
+"dollTri": 20,
+"n": [
+2,
+1
+],
+"vis": 0
+},
+"칸8": {
+"noise": 0,
+"car": 73061,
+"doll": 0,
+"base": 706472,
+"carTri": 479130,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 29
+},
+"낮게0": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 455809,
+"carTri": 0,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 0
+},
+"낮게1": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 802203,
+"carTri": 381282,
+"dollTri": 52940,
+"n": [
+2,
+1
+],
+"vis": 29
+},
+"낮게2": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 690877,
+"carTri": 242414,
+"dollTri": 6120,
+"n": [
+2,
+1
+],
+"vis": 13
+},
+"낮게3": {
+"noise": 0,
+"car": 7,
+"doll": 0,
+"base": 1058559,
+"carTri": 697862,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 57
+},
+"가까이0": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 222683,
+"carTri": 0,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 0
+},
+"가까이1": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 248390,
+"carTri": 0,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 0
+},
+"가까이2": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 29588,
+"carTri": 0,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 0
+},
+"가까이3": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 238078,
+"carTri": 2,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 1
+},
+"가까이4": {
+"noise": 0,
+"car": 0,
+"doll": 0,
+"base": 235822,
+"carTri": 0,
+"dollTri": 0,
+"n": [
+2,
+1
+],
+"vis": 0
+}
+}
