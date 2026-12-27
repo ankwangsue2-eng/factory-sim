@@ -74,6 +74,22 @@ function start(C){
   g.setIndex(idx.setUsage(T.DynamicDrawUsage))
   return idx.array
  }
+ // 점 자료를 합칠 때 three 의 fromBufferAttribute·applyMatrix·setXYZ 와 같은 셈을 배열에서 바로 함(결과 숫자는 같고 빠름).
+ const plain=a=>a&&a.array instanceof Float32Array&&!a.isInterleavedBufferAttribute&&!a.normalized&&a.itemSize===3
+ function place(from,to,base,count,e){
+  const [a,b,c,d,f,g,h,i,j,k,l,m,n,o,p,q]=e
+  for(let s=0,t=base*3,z=count*3;s<z;s+=3,t+=3){
+   const x=from[s],y=from[s+1],w=from[s+2],r=1/(d*x+i*y+m*w+q)
+   to[t]=(a*x+f*y+j*w+n)*r;to[t+1]=(b*x+g*y+k*w+o)*r;to[t+2]=(c*x+h*y+l*w+p)*r
+  }
+ }
+ function aim(from,to,base,count,e){
+  const [a,b,c,d,f,g,h,i,j]=e
+  for(let s=0,t=base*3,z=count*3;s<z;s+=3,t+=3){
+   const x=from[s],y=from[s+1],w=from[s+2],u=a*x+d*y+h*w,v=b*x+f*y+i*w,q=c*x+g*y+j*w,r=1/(Math.sqrt(u*u+v*v+q*q)||1)
+   to[t]=u*r;to[t+1]=v*r;to[t+2]=q*r
+  }
+ }
  // Own only the index buffer. Source vertex attributes belong to the floor.
  function alternate(g){
   let a=scratch.get(g)
@@ -251,7 +267,8 @@ function start(C){
      for(const k of attrs){
       const a=att[k],t=g.attributes[k]
       if(!a)continue
-      if(k==='position'||k==='normal'){
+      if((k==='position'||k==='normal')&&plain(a)&&plain(t)){(k==='position'?place:aim)(a.array,t.array,base,count,(k==='position'?matrix:N).elements)}
+      else if(k==='position'||k==='normal'){
        for(let l=0;l<count;l++){
         v.fromBufferAttribute(a,l)
         if(k==='position')v.applyMatrix4(matrix);else v.applyMatrix3(N).normalize()
@@ -393,12 +410,18 @@ function start(C){
      }
      sample+='}\n'
     }
-    for(let i=0;i<a.position.count;i++){
+    const fast=plain(a.position)&&(!a.normal||plain(a.normal))&&!(m.vertexColors&&a.color&&!plain(a.color)),F=a.color&&m.vertexColors?null:[m.color.r*fill,m.color.g*fill,m.color.b*fill]
+    if(fast){
+     const M=a.position.count
+     place(a.position.array,pos.array,h,M,tmpM.elements);if(a.normal)aim(a.normal.array,norm.array,h,M,N.elements)
+     if(F)for(let j=h*3,z=(h+M)*3;j<z;j+=3){col.array[j]=F[0];col.array[j+1]=F[1];col.array[j+2]=F[2]}else col.array.set(M*3===a.color.array.length?a.color.array:a.color.array.subarray(0,M*3),h*3)
+    }
+    if(!fast||tag||a.uv2&&m.lightMap)for(let i=0;i<a.position.count;i++){
      const j=i+h
-     v.fromBufferAttribute(a.position,i).applyMatrix4(tmpM);pos.setXYZ(j,v.x,v.y,v.z)
+     if(!fast){v.fromBufferAttribute(a.position,i).applyMatrix4(tmpM);pos.setXYZ(j,v.x,v.y,v.z)
      if(a.normal){v.fromBufferAttribute(a.normal,i).applyMatrix3(N).normalize();norm.setXYZ(j,v.x,v.y,v.z)}
      if(a.color&&m.vertexColors)col.setXYZ(j,a.color.getX(i),a.color.getY(i),a.color.getZ(i))
-     else col.setXYZ(j,m.color.r*fill,m.color.g*fill,m.color.b*fill)
+     else col.setXYZ(j,m.color.r*fill,m.color.g*fill,m.color.b*fill)}
      if(tag){tex.fromBufferAttribute(a.uv,i).applyMatrix3(m.map.matrix);uv.setXY(j,tex.x,tex.y);family.setX(j,tag)}
      if(a.uv2&&m.lightMap)uv2.setXY(j,a.uv2.getX(i),a.uv2.getY(i))
     }
