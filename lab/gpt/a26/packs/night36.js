@@ -188,8 +188,10 @@ function service(A,C){
  for(let j=0;j<night.length;j++){
   const a=duties[night[j].id],b=duties[early[j].id],route=a.floors
   for(let [r,from,until]of [[a,1238,1734],[b,313,417]]){
-   for(let t=from,n=0,w=r===b?28:34;t+w<=until;t+=r===b?37:41,n++){
+   // 4층 밤 순찰만 13분 길게: 동쪽 마네킹까지 걸어갔다 옴(건물 G61, day33.js round)
+   for(let t=from,n=0,w;;t+=w+(r===b?9:7),n++){
     let k=route[n%route.length],f=F[k]
+    w=(r===b?28:34)+(r===a&&k==='4F'?13:0);if(t+w>until)break
     if(n===4&&r===a)continue;plan(r,k,t,t+w,'순찰',f.patrol[0],{path:f.patrol,tags:f.tags})
    }
   }

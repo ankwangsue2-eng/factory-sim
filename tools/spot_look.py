@@ -16,7 +16,7 @@ with sync_playwright() as w:
     p.evaluate("""()=>{const L=Life20,go=L.advance.bind(L);L.advance=()=>{};window.G6={go(s){const e=People6.live,buf=new Float32Array(400);for(let i=0,m=Math.round(s*30);i<m;i++){go(1/30);for(const a of e.control.latest)try{e.batch.solve(a,e.sim.clock,buf,0,null)}catch(x){}}},fast(s){for(let i=0;i<s*10;i++)go(.1)},
      step(){const e=People6.live,L=[...e.sim.active].filter(a=>a.f&&a.f.key===e.key&&a.rx!=null);G6.fast(.1);e.batch.update(L,L.length,e.sim.clock,0)}}}""")
   else:
-    p.wait_for_timeout(9000);p.evaluate("""()=>{const s=Street26.sim,f=Street26.people,st=s.step.bind(s),up=f.update.bind(f);window.OA=null;f.update=(...a)=>{OA=a;return up(...a)};s.step=()=>{};if(window.Day33)Day33.speed=0
+    p.wait_for_timeout(9000);p.evaluate("""()=>{const s=Street26.sim,f=Street26.people,st=s.tick.bind(s),up=f.update.bind(f);window.OA=null;f.update=(...a)=>{OA=a;return up(...a)};s.tick=()=>{};if(window.Day33)Day33.speed=0
      window.O6=(sec,dt=1/30)=>{for(let i=0,n=Math.round(sec/dt);i<n;i++){st(dt);if(OA)up(dt,{intersectsSphere:()=>true},...OA.slice(2))}}}""")
   V=q.get('보기') or [[q.get('각',.35),q.get('높',.95),q.get('폭',3.4)]];pos=q['자리'];eye=q.get('눈',.8)
   def cam(v,at):p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[at[0],y+eye,at[1],*v])

@@ -163,44 +163,46 @@ if(G.MomBLD){
   const q=along(w,w.L-(m-till)*PACE);return {x:q[0],z:q[1],yaw:q[2]+PI,walk:m<till+go,home:m>=till+go}
  }
  const PI=Math.PI
+ const FREE=new Set(['근무','진열','가격','시식']) // 하던 진열·가격표 일을 두고 모였다가 제자리로 돌아감
  function team(k,N,n){
   let T=teams.get(k);if(T!==undefined)return T
   T=null;teams.set(k,null)
-  const post=(N.frame(581)[k]||[]).filter(q=>q.c==='근무'&&!q.owned&&!q.walk&&q.body!=='security')
+  const post=(N.frame(567)[k]||[]).filter(q=>FREE.has(q.c)&&!q.owned&&!q.walk&&q.body!=='security')
   const end=new Map((N.frame(599)[k]||[]).map(q=>[q.id,q]))
-  const L=post.filter(q=>{const e=end.get(q.id);return e&&e.c==='근무'&&Math.hypot(e.x-q.x,e.z-q.z)<.05})
-  // 둥글게 설 빈 자리: 여섯 자리와 가운데가 다 비고, 가운데에서 자리까지 막힌 것이 없는 곳 가운데 걸음이 가장 적은 곳
+  const L=post.filter(q=>{const e=end.get(q.id);return e&&FREE.has(e.c)&&Math.hypot(e.x-q.x,e.z-q.z)<.05})
+  // 둥글게 설 빈 자리: 서는 자리와 가운데가 다 비고 막힌 것이 없는 곳 가운데, 모일 사람(가까운 넷)의 걸음이 가장 적은 곳
+  const ring=(x,z,c)=>{const o=[];for(let j=0;j<c;j++){const t=2*PI*j/c,p=[x+1.05*Math.sin(t),z+1.05*Math.cos(t),t+PI];if(!n.free(p[0],p[1],.33,-1)||!n.line(x,z,p[0],p[1],.25,-1))return null;o.push(p)}return o}
   let best=null
-  for(let i=0;i<n.N;i+=5){
-   const x=n.X[i],z=n.Y[i],near=L.map(q=>[Math.hypot(q.x-x,q.z-z),q]).filter(v=>v[0]<15).sort((a,b)=>a[0]-b[0]).slice(0,6)
-   if(near.length<4)continue
-   const cost=near.reduce((v,q)=>v+q[0],0)/near.length-near.length*2.2
-   if(best&&cost>=best.cost||!n.free(x,z,.6,-1))continue
-   const slots=near.map((q,j)=>{const t=2*PI*j/near.length;return [x+1.05*Math.sin(t),z+1.05*Math.cos(t),t+PI]})
-   if(slots.some(p=>!n.free(p[0],p[1],.33,-1)||!n.line(x,z,p[0],p[1],.25,-1)))continue
-   if(post.some(q=>Math.hypot(q.x-x,q.z-z)<1.75&&!near.some(v=>v[1]===q)))continue
-   best={cost,x,z,slots,near:near.map(v=>v[1])}
+  if(L.length>=3)for(let i=0;i<n.N;i+=5){
+   const x=n.X[i],z=n.Y[i],near=L.map(q=>[Math.hypot(q.x-x,q.z-z),q]).sort((a,b)=>a[0]-b[0]).slice(0,5)
+   const cost=near[0][0]+near[1][0]+near[2][0]*1.5
+   if(best&&cost>=best.cost||!n.free(x,z,.6,-1)||!ring(x,z,3)||!ring(x,z,4))continue
+   if(post.some(q=>Math.hypot(q.x-x,q.z-z)<1.75))continue
+   best={cost,x,z,near:near.map(v=>v[1])}
   }
   if(!best)return null
-  const left=best.slots.slice(),mates=[]
-  for(const q of best.near){
+  // 13분(52 m) 안에 걸어올 수 있는 사람만
+  const come=best.near.filter(q=>{const w=way('조회전'+k+q.id,k,[q.x,q.z],[best.x,best.z]);return w&&w.L<52}).slice(0,5)
+  const left=come.length>=3&&(ring(best.x,best.z,come.length)||come.pop()&&ring(best.x,best.z,come.length)),mates=[]
+  if(left)for(const q of come){
    left.sort((a,b)=>Math.hypot(a[0]-q.x,a[1]-q.z)-Math.hypot(b[0]-q.x,b[1]-q.z))
-   const p=left.shift(),w=way('조회'+k+q.id,k,[q.x,q.z],p)
-   if(w&&w.L<18)mates.push([q.id,w,p[2],mates.length])
+   const p=left.shift(),w=p&&way('조회'+k+q.id,k,[q.x,q.z],p)
+   if(w)mates.push([q.id,w,p[2],mates.length])
   }
-  if(mates.length>=4)T={x:best.x,z:best.z,n:mates.length,by:new Map(mates.map(v=>[v[0],v]))}
+  if(mates.length>=3)T={x:best.x,z:best.z,n:mates.length,by:new Map(mates.map(v=>[v[0],v]))}
   teams.set(k,T);return T
  }
  // 층 보기의 시간표 사람 목록을 다듬음
  B.crew=(k,m,list,A)=>{
-  if(m>=581&&m<600){
+  if(m>=567&&m<600){
    const N=A.night36,n=N&&k!=='14F'&&k!=='15F'&&navOf(k)
    const T=n&&team(k,N,n)
    if(T)for(const q of list){
     const v=T.by.get(q.staffId?q.id:-1)
-    if(!v||q.c!=='근무')continue
-    const p=trip(v[1],v[2],m,585.6,594.4)
+    if(!v||!FREE.has(q.c))continue
+    const p=trip(v[1],v[2],m,582,590.4)
     if(p.home)continue
+    q.c='근무';q.night36=null
     q.x=p.x;q.z=p.z;q.yaw=p.yaw;q.walk=p.walk
     if(p.u!=null){
      const f=.33*smooth((p.u-.70)/.05)*smooth((.95-p.u)/.05) // 손 모을 때 한 발 안으로
@@ -250,10 +252,10 @@ if(G.MomBLD){
    a.todo=0;break
   }
  }
- // 밤 순찰 한 번(34분)을 마네킹까지 다녀오는 길로 바꿈. 손전등 불빛도 같은 자리를 따라가게 시간표 쪽(C.frame)에서 부름
+ // 4층 밤 순찰(47분)을 마네킹까지 다녀오는 길로 바꿈. 손전등 불빛도 같은 자리를 따라가게 시간표 쪽(C.frame)에서 부름
  B.round=(q,m)=>{
   const s=q.night36
-  if(!(m>=1300&&m<1550)||s?.c!=='순찰')return q
+  if(s?.c!=='순찰'||s.a<1270||s.b>1550)return q
   const k=s.k,F=G.Night36Data?.[k]
   if(!F?.model||!navOf(k))return q
   const w=way('순찰'+k,k,s.path[0],F.model)
