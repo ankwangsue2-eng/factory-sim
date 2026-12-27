@@ -1148,7 +1148,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     if(a.goal){
       const to9=S9?.target(a)
       if(to9){const g=a.goal;a.goal=to9;(a.route7||a.f.route).move(a);a.goal=g;if(a.frozen>stats.freeze)stats.freeze=a.frozen;if(a.frozen===10)stats.stall++;if(a.blocked>6.75||a.frozen>3.25)retry(a);continue}
-      if(a.state==='findBell'&&a.blocked>.375&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.1225||a.state==='return'&&a.blocked>.5&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.04||a.state==='approach'&&dsq(a.x-a.goal[0],a.y-a.goal[1])<7.84||(a.route7||a.f.route).move(a))arrive(a)
+      if(a.state==='findBell'&&a.blocked>.375&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.1225||(a.state==='return'||a.state==='xCartBack'/* 마지막 몇 cm 는 카트 줄에 넣으며 맞춤(push.js put) */)&&a.blocked>.5&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.04||a.state==='approach'&&dsq(a.x-a.goal[0],a.y-a.goal[1])<7.84||(a.route7||a.f.route).move(a))arrive(a)
       else{
         if(a.frozen>stats.freeze)stats.freeze=a.frozen
         if(a.frozen===10)stats.stall++

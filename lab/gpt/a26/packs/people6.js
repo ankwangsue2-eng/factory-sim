@@ -7380,7 +7380,7 @@ function createParty29(f,count,make,seed,kids=false){
    return !hush(x,y)||hush(a.x,a.y)&&(!n.privy[k]||n.privyAt(a.x,a.y))
  }
  // passage43 이 안 들여보내는 외길로 길찾기가 이끌면 그 어귀에서 40초씩 서 있었음(7층 북쪽 외길) → 일행의 길은 처음부터 그 칸들을 지나지 않게 셈. 안에 있는 사람은 나올 수 있음
- const bar43=aisle43?Uint8Array.from({length:N},(_,i)=>hush(X[i],Y[i])?9:0):null,work43={},maps43=new Map()
+ const bar43=/* 12/27 전 층: 7층만 피하면 다른 층 일행이 계산대 뒤·막다른 틈으로 이끌려 갇힘(1층 64초) */N?Uint8Array.from({length:N},(_,i)=>hush(X[i],Y[i])?9:0):null,work43={},maps43=new Map()
  function map43(k){let q=maps43.get(k);if(!q){if(maps43.size>23)maps43.delete(maps43.keys().next().value);maps43.set(k,q=distanceMap(N,n.links,n.deg,n.cost,X,Y,work43,k,bar43));q.bar=bar43}return q}
  // 전원이 한쪽 벽에 몰리지 않게 최대 4자리의 가로와 세로를 모두 시도한다.
  function spawn(size,kind){
@@ -8852,7 +8852,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     if(a.goal){
       const to9=S9?.target(a)
       if(to9){const g=a.goal;a.goal=to9;(a.route7||a.f.route).move(a);a.goal=g;if(a.frozen>stats.freeze)stats.freeze=a.frozen;if(a.frozen===10)stats.stall++;if(a.blocked>6.75||a.frozen>3.25)retry(a);continue}
-      if(a.state==='findBell'&&a.blocked>.375&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.1225||a.state==='return'&&a.blocked>.5&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.04||a.state==='approach'&&dsq(a.x-a.goal[0],a.y-a.goal[1])<7.84||(a.route7||a.f.route).move(a))arrive(a)
+      if(a.state==='findBell'&&a.blocked>.375&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.1225||(a.state==='return'||a.state==='xCartBack'/* 마지막 몇 cm 는 카트 줄에 넣으며 맞춤(push.js put) */)&&a.blocked>.5&&dsq(a.x-a.goal[0],a.y-a.goal[1])<.04||a.state==='approach'&&dsq(a.x-a.goal[0],a.y-a.goal[1])<7.84||(a.route7||a.f.route).move(a))arrive(a)
       else{
         if(a.frozen>stats.freeze)stats.freeze=a.frozen
         if(a.frozen===10)stats.stall++
