@@ -1,1 +1,2 @@
-python3 tools/cells_look.py out 7 5F 6F 7F 9F
+python3 tools/b2_who.py out now B2; python3 tools/b2_who.py out now B1
+H=$(git config --get http.https://github.com/.extraheader); git -c http.extraheader="$H" clone -q --depth 1 --filter=blob:none --sparse -b main https://github.com/ankwangsue2-eng/factory-sim /tmp/old && git -C /tmp/old -c http.extraheader="$H" sparse-checkout set lab/gpt/a26 lab/gpt/a27; (cd /tmp/old/lab/gpt && python3 -m http.server 8978 >/dev/null 2>&1 &) ; sleep 2; PORT=8978 DIR=a26 python3 tools/b2_who.py out main26 B2; PORT=8978 DIR=a27 python3 tools/b2_who.py out main27 B2
