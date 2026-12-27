@@ -1,0 +1,28 @@
+3F 전체 {'noise': 0, 'diff': 0, 'before': 2163690, 'after': 2163690, 'cars': {'vehicles': 177, 'off': 6, 'blocked': 0, 'in': 6463296, 'hint': 2511904, 'empty': 4656916, 'out': 1806380, 'unsupported': 0}}
+3F 칸7 {'noise': 0, 'diff': 0, 'before': 149699, 'after': 32953, 'cars': {'vehicles': 0, 'off': 183, 'blocked': 0, 'in': 0, 'hint': 0, 'empty': 0, 'out': 0, 'unsupported': 0}}
+3F 칸2 {'noise': 0, 'diff': 0, 'before': 167708, 'after': 50962, 'cars': {'vehicles': 0, 'off': 183, 'blocked': 0, 'in': 0, 'hint': 0, 'empty': 0, 'out': 0, 'unsupported': 0}}
+3F 칸12 {'noise': 0, 'diff': 0, 'before': 173712, 'after': 56966, 'cars': {'vehicles': 2, 'off': 181, 'blocked': 0, 'in': 71232, 'hint': 10176, 'empty': 46000, 'out': 25232, 'unsupported': 0}}
+3F 가까이 {'noise': 0, 'diff': 0, 'before': 143141, 'after': 26395, 'cars': {'vehicles': 0, 'off': 183, 'blocked': 0, 'in': 0, 'hint': 0, 'empty': 0, 'out': 0, 'unsupported': 0}}
+3F 돌려0_5 {'noise': 0, 'diff': 0, 'before': 503426, 'after': 418284, 'cars': {'vehicles': 16, 'off': 167, 'blocked': 0, 'in': 587840, 'hint': 305696, 'empty': 302224, 'out': 285616, 'unsupported': 0}}
+3F 돌려0_10 {'noise': 0, 'diff': 0, 'before': 159469, 'after': 42723, 'cars': {'vehicles': 0, 'off': 183, 'blocked': 0, 'in': 0, 'hint': 0, 'empty': 0, 'out': 0, 'unsupported': 0}}
+3F 돌려1_5 {'noise': 0, 'diff': 0, 'before': 1312956, 'after': 1249536, 'cars': {'vehicles': 79, 'off': 104, 'blocked': 0, 'in': 2879744, 'hint': 1255648, 'empty': 1738092, 'out': 1141652, 'unsupported': 0}}
+3F 돌려1_10 {'noise': 0, 'diff': 0, 'before': 145668, 'after': 60004, 'cars': {'vehicles': 0, 'off': 183, 'blocked': 0, 'in': 0, 'hint': 0, 'empty': 0, 'out': 0, 'unsupported': 0}}
+3F 돌려2_5 {'noise': 0, 'diff': 0, 'before': 525955, 'after': 440813, 'cars': {'vehicles': 16, 'off': 167, 'blocked': 0, 'in': 587840, 'hint': 302752, 'empty': 294900, 'out': 292940, 'unsupported': 0}}
+3F 돌려2_10 {'noise': 0, 'diff': 0, 'before': 176160, 'after': 59414, 'cars': {'vehicles': 0, 'off': 183, 'blocked': 0, 'in': 0, 'hint': 0, 'empty': 0, 'out': 0, 'unsupported': 0}}
+3F 돌려3_5 {'noise': 0, 'diff': 0, 'before': 1419407, 'after': 1355987, 'cars': {'vehicles': 80, 'off': 103, 'blocked': 0, 'in': 2917760, 'hint': 1274240, 'empty': 1686240, 'out': 1231520, 'unsupported': 0}}
+3F 돌려3_10 {'noise': 0, 'diff': 0, 'before': 254604, 'after': 137858, 'cars': {'vehicles': 8, 'off': 175, 'blocked': 0, 'in': 286176, 'hint': 97760, 'empty': 184016, 'out': 102160, 'unsupported': 0}}
+3F 오류 []
+10F 전체 {'noise': 0, 'diff': 0, 'before': 2545170, 'after': 2545170, 'cars': {'vehicles': 177, 'off': 6, 'blocked': 0, 'in': 6463296, 'hint': 2511904, 'empty': 4647584, 'out': 1815712, 'unsupported': 0}}
+10F 칸7 {'noise': 0, 'diff': 0, 'before': 493557, 'after': 376811, 'cars': {'vehicles': 0, 'off': 183, 'blocked': 0, 'in': 0, 'hint': 0, 'empty': 0, 'out': 0, 'unsupported': 0}}
+10F 칸2 {'noise': 0, 'diff': 0, 'before': 496578, 'after': 379832, 'cars': {'vehicles': 0, 'off': 183, 'blocked': 0, 'in': 0, 'hint': 0, 'empty': 0, 'out': 0, 'unsupported': 0}}
+10F 칸12 {'noise': 0, 'diff': 0, 'before': 440761, 'after': 324015, 'cars': {'vehicles': 0, 'off': 183, 'blocked': 0, 'in': 0, 'hint': 0, 'empty': 0, 'out': 0, 'unsupported': 0}}
+10F 가까이 {'noise': 0, 'diff': 0, 'before': 428545, 'after': 311799, 'cars': {'vehicles': 0, 'off': 183, 'blocked': 0, 'in': 0, 'hint': 0, 'empty': 0, 'out': 0, 'unsupported': 0}}
+10F 돌려0_5 {'noise': 0, 'diff': 0, 'before': 584849, 'after': 468103, 'cars': {'vehicles': 0, 'off': 183, 'blocked': 0, 'in': 0, 'hint': 0, 'empty': 0, 'out': 0, 'unsupported': 0}}
+10F 돌려0_10 {'noise': 0, 'diff': 0, 'before': 536061, 'after': 419315, 'cars': {'vehicles': 0, 'off': 183, 'blocked': 0, 'in': 0, 'hint': 0, 'empty': 0, 'out': 0, 'unsupported': 0}}
+10F 돌려1_5 {'noise': 15, 'diff': 14, 'before': 947558, 'after': 863306, 'cars': {'vehicles': 26, 'off': 157, 'blocked': 0, 'in': 942752, 'hint': 402368, 'empty': 506700, 'out': 436052, 'unsupported': 0}}
+10F 돌려1_10 {'noise': 0, 'diff': 0, 'before': 659598, 'after': 584678, 'cars': {'vehicles': 20, 'off': 163, 'blocked': 0, 'in': 721504, 'hint': 273984, 'empty': 553180, 'out': 168324, 'unsupported': 0}}
+10F 돌려2_5 {'noise': 0, 'diff': 0, 'before': 870327, 'after': 785185, 'cars': {'vehicles': 16, 'off': 167, 'blocked': 0, 'in': 587840, 'hint': 302752, 'empty': 294424, 'out': 293416, 'unsupported': 0}}
+10F 돌려2_10 {'noise': 0, 'diff': 0, 'before': 618327, 'after': 511413, 'cars': {'vehicles': 6, 'off': 177, 'blocked': 0, 'in': 215104, 'hint': 91936, 'empty': 112400, 'out': 102704, 'unsupported': 0}}
+10F 돌려3_5 {'noise': 1, 'diff': 1, 'before': 1386735, 'after': 1290821, 'cars': {'vehicles': 54, 'off': 129, 'blocked': 0, 'in': 1975008, 'hint': 860672, 'empty': 1117620, 'out': 857388, 'unsupported': 0}}
+10F 돌려3_10 {'noise': 0, 'diff': 0, 'before': 907052, 'after': 811138, 'cars': {'vehicles': 27, 'off': 156, 'blocked': 0, 'in': 975232, 'hint': 350688, 'empty': 557676, 'out': 417556, 'unsupported': 0}}
+10F 오류 []
