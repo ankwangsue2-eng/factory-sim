@@ -1,1 +1,1 @@
-DPR=1 V=전체,넓게,보통 N=1 RUN=10 timeout 1380 python3 tools/still_look.py out B1; true
+V=넓게 PORT=8977 python3 tools/fine_look.py out 1F 2F
