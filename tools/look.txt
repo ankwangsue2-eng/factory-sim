@@ -1,4 +1,6 @@
-python3 tools/car_fine.py out 0 2; python3 tools/car_low.py out B3 B5
-python3 tools/car_fine.py out 1 2
-python3 tools/out_seen.py out car 2F 17F
-python3 tools/out_seen.py out car 3F 14F
+python3 tools/near_look.py out 13 9F 1F 11F
+python3 tools/near_look.py out 13 2F 7F B1
+python3 tools/near_look.py out 13 3F 4F 5F
+python3 tools/near_look.py out 13 6F 8F 10F
+python3 tools/near_look.py out 13 12F 13F 14F
+python3 tools/near_look.py out 13 15F 16F 17F
