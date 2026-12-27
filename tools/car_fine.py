@@ -23,6 +23,7 @@ with sync_playwright() as w:
       r=[]
       for on in (False,True):r.append(shot(q,on));print(n,'켬' if on else '끔',p.evaluate(ST),flush=True)
       r[0].save(f'{out}/{n}_끔.png');r[1].save(f'{out}/{n}_켬.png');print(n,'다른 점 %',diff(*r),flush=True)
+  if os.environ.get('DAY'):p.evaluate('d=>setDay(d)',int(os.environ['DAY']));p.wait_for_timeout(3000) # 1 저녁 · 2 밤
   SID=p.evaluate("()=>[...road26.stage.cars.values()].find(c=>!c.live&&Math.abs(Math.abs(c.yaw)-1.57)<.1&&c.x>345&&c.x<352&&!c.service39).id")
   SET="([id,t,silver])=>{const st=road26.stage,c=st.cars.get(id);c.type=t;{const L=Cars26.head.cars[t].rgb.map(v=>v[0]+v[1]+v[2]);c.paint=silver?L.reduce((b,v,i)=>Math.abs(v-1.05)<Math.abs(L[b]-1.05)?i:b,0):L.indexOf(Math.max(...L))};c.show=true;c.service39=false;st.write(c);st.revision38++;for(const o of st.cars.values())if(!o.live&&o!==c&&Math.hypot(o.x-c.x,o.z-c.z)<9)o.show=false;return [c.x,c.y,c.z,c.yaw]}"
   C=200
