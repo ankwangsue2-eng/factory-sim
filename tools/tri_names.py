@@ -28,6 +28,9 @@ with sync_playwright() as w:
       if k!=1:p.evaluate('k=>{finishInertia();armed=false;view=-2;const a=readPose();a[5]*=k;setPose(a);dirty=true}',k);p.wait_for_timeout(4000)
       js=JS.replace("drawB5","draw").replace("const q=state.b5||{}","const q={base:state.base?.calls?state.base:state.refresh,moving:state.moving}")
     else:p.evaluate('async k=>!!(await enterFloor(k))',f);p.wait_for_timeout(9000);js=JS
+    for _ in range(240):   # 작은 조각 뺀 벌(Mesh45)을 다 만들 때까지
+      if not p.evaluate('()=>{dirty=true;return window.Mesh45?.waiting||0}'):break
+      p.wait_for_timeout(500)
     r=p.evaluate(js);r['pose']=p.evaluate('()=>readPose()');res[f]=r;print(f,d,'사람',r['people'],'세모(상태줄)',r['status'],'센 세모',r['sum'],'그리기',r['draws'],flush=True)
     for row in r['rows'][:40 if out_ else 25]:print('   ',row[1],row[2],row[0],flush=True)
     p.close()

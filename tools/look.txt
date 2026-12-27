@@ -1,2 +1,6 @@
-DPR=2 timeout 1300 python3 tools/fine_look.py out 4F 3F 7F; true
-DPR=2 timeout 1300 python3 tools/fine_look.py out B1 2F 6F 8F 9F; true
+python3 tools/tri_names.py out 10F 11F 12F 13F
+python3 tools/tri_names.py out 14F 15F 16F 17F
+python3 tools/fine_look.py out 10F 16F
+python3 tools/fine_look.py out 12F 13F
+python3 tools/fine_look.py out 14F 17F
+python3 tools/fine_look.py out 11F 15F

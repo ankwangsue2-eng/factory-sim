@@ -16653,9 +16653,12 @@ function environmentCache12(W,C,rig){
      try{road26.select(Number.isFinite(span)?span:40,yardFr38,yardEye38)}
      finally{yardFr38.section41=null}
     }
-    const undoll41=yard38&&!photo?dollCut41(yardFr38,hide41(camera)):null
     previous=inner
     inner.visible=false
+    // 창밖(카페·바깥벽·거리)도 반 점보다 작은 조각은 안 그림. 화면 밖 조각을 빼는 cull195 가 차례를 바꾸기 전에 갈아 끼우고, 그리는 동안은 층 쪽 Mesh45 가 또 손대지 않게 함
+    const lean45=!photo&&camera.isOrthographicCamera&&window.Mesh45?.on?Mesh45.use(W,Mesh45.of(camera),true):null
+    const undoll41=yard38&&!photo?dollCut41(yardFr38,hide41(camera)):null
+    if(lean45)Mesh45.hold=true
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
     if((C.floor12>=8||globalThis.ANSSeason38)&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
     // 14F/15F court daylight. Keep the real limestone and its relief on
@@ -16679,6 +16682,7 @@ function environmentCache12(W,C,rig){
      C.staticBatch={...R.info.render}
     }finally{
      undoll41?.()
+     if(lean45){Mesh45.hold=false;lean45()}
      if(rimLight26)rim26.emissive=rimLight26
      if(tilesLight26)tiles26.emissive=tilesLight26
      ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true

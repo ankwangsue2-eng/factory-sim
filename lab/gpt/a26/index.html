@@ -4283,7 +4283,7 @@ const Fine45=window.Fine45={on:new URLSearchParams(location.search).get('fine45'
 const Mesh45=window.Mesh45=(()=>{
  const NAME=/테라스 카페 4–7F|^B13 · (three Revuelto|miniature|5 exhibition)|옷장 35 · street|^(vc|rim|box|out|inn|lin|R11 solid)$|road\/street furniture|^yard\.structure$|^실내 .+ · 가까이$|진열품 W26|^쉼터 · |^4F · 노을 언덕$|^AN’S · 디테일 1224/
  // 층 안: 움직이지 않는 것만(R11 벽·설비, 상품은 층 파일이 따로 고름). 자리·차례가 자꾸 바뀌는 것은 네 번 만에 그만둠
- const INNER=/테라스 카페|^4F · 노을 언덕$|옷장 35 · street|^(vc|rim|box|out|inn|lin)$|road\/street furniture|^yard\.structure$|^실내 .+ · 가까이$|진열품 W26|^쉼터 · |^AN’S · 디테일 1224|· 곡선 가구$|^새 식탁과 조리대$|조리도구·위생도구|^v2\.1 · fittings$|^AN’s · 금속 글자/,turns=new WeakMap()
+ const INNER=/테라스 카페|^4F · 노을 언덕$|옷장 35 · street|^(vc|rim|box|out|inn|lin)$|road\/street furniture|^yard\.structure$|^실내 .+ · 가까이$|진열품 W26|^쉼터 · |^AN’S · 디테일 1224|· 곡선 가구$|^새 식탁과 조리대$|조리도구·위생도구|^v2\.1 · fittings$|^AN’s · 금속 글자|· (finish|workshop)$|^14F · 실내$|^17F · |^15F · 묶음 · |^A25 · |^38 B · 현장$|^티크 스툴|^파라솔과 비스트로|^B13 · /,turns=new WeakMap()
  const E=[.007,.01,.0142,.02,.0283,.04,.0566,.08,.113,.16],book=new WeakMap(),jobs=new Map(),stats={builds:0,ms:0,before:0,after:0,list:{}};let timer=0
  const range=g=>{const n=g.index?g.index.count:g.attributes.position.count,a=g.drawRange.start;return [a,Math.max(0,Math.min(n-a,g.drawRange.count))]}
  const state=g=>g.attributes.position.version+'/'+(g.index?.version??'-')+'/'+range(g)
@@ -4328,24 +4328,34 @@ const Mesh45=window.Mesh45=(()=>{
    busy=q;q.id=id;q.len=len;q.at=performance.now();worker.postMessage({id,index,pos,attr,size,weights,e:s},[index.buffer,pos.buffer,attr.buffer]);return
   }
  }
+ // 여러 벌 찍는 물건: 가장 크게 찍은 벌의 배율(벌 자리가 바뀔 때만 다시 셈)
+ const sizes=new WeakMap()
+ function big45(o){
+  const a=o.instanceMatrix,h=sizes.get(o);if(h&&h.v===a.version&&h.n===o.count)return h.s
+  let s=0;const m=a.array;for(let i=0;i<o.count*16;i+=16)for(let k=0;k<12;k+=4)s=Math.max(s,m[i+k]**2+m[i+k+1]**2+m[i+k+2]**2)
+  s=Math.sqrt(s)||1;sizes.set(o,{v:a.version,n:o.count,s});return s
+ }
+ // 줄인 벌은 꼭짓점을 온 모양과 같이 쓰므로, 버릴 때 차례만 버림. 온 모양이 버려지면 줄인 벌도 버림
+ const free=t=>{if(!t)return;for(const k in t.attributes)t.deleteAttribute(k);t.dispose()}
+ function owned(g){if(g.userData.mesh45)return;g.userData.mesh45=true;g.addEventListener('dispose',()=>{const b=book.get(g);if(b)for(const t of Object.values(b.sets))free(t);book.delete(g)})}
  function use(scene,px,inner=false){ // px = 1 m 가 화면 몇 점(기기 점)인지. 돌려주는 함수로 되돌림
   if(!Fine45.on||!api.on||!(px>0))return ()=>{}
   const undo=[];stats.before=stats.after=0;stats.list={}
   scene.traverseVisible(o=>{
-   if(!o.isMesh||!(inner?INNER:NAME).test(o.name)||o.isInstancedMesh||o.isSkinnedMesh||Array.isArray(o.material)||o.material.transparent)return
+   if(!o.isMesh||!(inner?INNER:NAME).test(o.name)&&!(inner&&o.isInstancedMesh&&!o.name)||o.isInstancedMesh&&!inner||o.isSkinnedMesh||Array.isArray(o.material)||o.material.transparent)return
    const now=o.geometry,g=now.userData.full45||now
-   if(!g.attributes.position||g.isInstancedBufferGeometry||g.groups.length||g.morphAttributes?.position)return
-   const n=range(g)[1]/3;if(n<400)return
-   const shown=range(now)[1]/3,e=o.matrixWorld.elements,scale=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10])),v=state(g)
+   if(!g.attributes.position?.array?.length||g.isInstancedBufferGeometry||g.groups.length||g.morphAttributes?.position)return
+   const many=o.isInstancedMesh?o.count:1,n=range(g)[1]/3*many;if(n<(o.isInstancedMesh?4000:400)||n/many<16)return
+   const shown=range(now)[1]/3*many,e=o.matrixWorld.elements,scale=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10]))*(o.isInstancedMesh?big45(o):1),v=state(g)
    let b=book.get(g);if(inner){const t=turns.get(g)||0;if(t>4)return;if(b&&b.state!==v)turns.set(g,t+1)}
-   if(!b||b.state!==v){for(const t of Object.values(b?.sets||{}))t?.dispose();const old=b?.state?.split('/')[0]===v.split('/')[0]?b.kinds:null;book.set(g,b={state:v,sets:{},kinds:old})}
+   if(!b||b.state!==v){owned(g);for(const t of Object.values(b?.sets||{}))free(t);const old=b?.state?.split('/')[0]===v.split('/')[0]?b.kinds:null;book.set(g,b={state:v,sets:{},kinds:old})}
    const limit=/^쉼터 · /.test(o.name)?.25:.5/* 8층 마당 파라솔·탁자가 촘촘해 반 점만 줄어도 사이가 벌어져 보임 */;let l=-1;while(l+1<E.length&&E[l+1]*px<limit)l++
    let pick=null
    if(l>=0){
     if(b.sets[l]===undefined){const id=g.uuid+l;if(busy?.id!==id)jobs.set(id,{g,b,l,s:E[l]/scale})}
     for(let k=l;k>=0&&!pick;k--)pick=b.sets[k]||null
    }
-   const count=pick?pick.index.count/3:Infinity,swap=count<shown
+   const count=pick?pick.index.count/3*many:Infinity,swap=count<shown
    stats.before+=shown;stats.after+=swap?count:shown;const r=stats.list[o.name]??=[0,0];r[0]+=shown;r[1]+=swap?count:shown
    if(swap){o.geometry=pick;undo.push(()=>{o.geometry=now})}
   })
@@ -4353,6 +4363,7 @@ const Mesh45=window.Mesh45=(()=>{
   return ()=>{for(let i=undo.length-1;i>=0;i--)undo[i]()}
  }
  const px=span=>innerHeight/span*Math.max(window.devicePixelRatio||1,R.getPixelRatio())
+ const of=cam=>Math.abs(cam.projectionMatrix.elements[5])*.5*innerHeight*Math.max(window.devicePixelRatio||1,R.getPixelRatio())
  // 층 화면: 그리는 동안만 R.render 를 감싸 카메라에서 바로 배율을 읽음(안쪽 눈높이 보기는 온 모양)
  function floor(B){
   const own=B.render
@@ -4360,14 +4371,14 @@ const Mesh45=window.Mesh45=(()=>{
    if(!Fine45.on||!api.on)return own.apply(this,arguments)
    const rr=R.render
    R.render=function(sc,cam){
-    if(!cam?.isOrthographicCamera||sc.children.length<2)return rr.apply(this,arguments)
-    const back=use(sc,Math.abs(cam.projectionMatrix.elements[5])*.5*innerHeight*Math.max(window.devicePixelRatio||1,R.getPixelRatio()),true)
+    if(api.hold||!cam?.isOrthographicCamera||sc.children.length<2)return rr.apply(this,arguments)
+    const back=use(sc,of(cam),true)
     try{return rr.apply(this,arguments)}finally{back()}
    }
    try{return own.apply(this,arguments)}finally{R.render=rr}
   }
  }
- const api={use,floor,px,stats,on:true,get waiting(){return jobs.size+(busy?1:0)}}
+ const api={use,floor,px,of,stats,on:true,hold:false,get waiting(){return jobs.size+(busy?1:0)}}
  return api
 })()
 // 마네킹 옷의 차례표(tools/forms_fine.cjs 가 구움): 층·계절마다 하나. 늦게 와도 그림은 같음(그때까지 온 모양)
