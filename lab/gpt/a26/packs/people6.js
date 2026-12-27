@@ -1915,6 +1915,7 @@ function standTurn(a){
    const list=a.pair?.list,lead=list?.[0]||a,q=Math.round((lead.since||0)*8),side=sense6(lead,q,167)<.5?-1:1
    return side*(15+11*sense6(a,key,168))*deg
  }
+ if(a.pose===17)return sign*(4+5*u)*deg // 일하는 자세: 대에서 몸을 멀리 안 틂(두 손이 허공에 뜸)
  if(a.target||k==='order'||k==='pay'||k==='bag'||k==='pickup'||k.startsWith('at_'))return sign*(4+5*u)*deg
  if(k==='look')return sign*(8+14*u)*deg
  return sign*(10+20*u)*deg
