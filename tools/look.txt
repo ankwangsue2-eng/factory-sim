@@ -1,2 +1,4 @@
-python3 tools/sit_photo.py out 17F,13F,14F 6 60; python3 tools/body_check.py out 17F,13F .3 30
-python3 tools/body_check.py out 14F .3 30; python3 tools/body_check.py out 7F .3 30
+H=60 SPOTS='282,-40,북서;320,-40,북동;282,0,남서;320,0,남동;300,38,정문 앞;300,-72,북쪽 바깥;350,-20,동쪽 바깥' python3 tools/near_look.py out 8 B2 B1 1F 2F 3F
+H=60 SPOTS='282,-40,북서;320,-40,북동;282,0,남서;320,0,남동;300,38,정문 앞;300,-72,북쪽 바깥;350,-20,동쪽 바깥' python3 tools/near_look.py out 8 4F 5F 6F 7F 8F
+H=60 SPOTS='282,-40,북서;320,-40,북동;282,0,남서;320,0,남동;300,38,정문 앞;300,-72,북쪽 바깥;350,-20,동쪽 바깥' python3 tools/near_look.py out 8 9F 10F 11F 12F 13F
+H=60 SPOTS='282,-40,북서;320,-40,북동;282,0,남서;320,0,남동;300,38,정문 앞;300,-72,북쪽 바깥;350,-20,동쪽 바깥' python3 tools/near_look.py out 8 14F 15F 16F 17F
