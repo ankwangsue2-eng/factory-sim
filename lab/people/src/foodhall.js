@@ -98,7 +98,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
    chair(a)
   }
   for(const q of shops.values())kitchen(q)
-  for(const r of racks){const f=r.o.fifo;let any=false;for(let i=1;i<f.length;i++){const a=f[i-1],b=f[i],d=v=>hypot(v.x-r.o.q[0],v.y-r.o.q[1]);if(a.state==='return'&&b.state!=='giveBack'&&d(a)>d(b)+1.2){f[i-1]=b;f[i]=a;any=true}}if(any)S.rackLine(r.o)}
+  for(const r of racks){const f=r.o.fifo;let any=false;for(let i=1;i<f.length;i++){const a=f[i-1],b=f[i],d=v=>hypot(v.x-r.o.q[0],v.y-r.o.q[1]);if(a.state==='return'&&b.state!=='giveBack'&&d(a)>d(b)+.6){f[i-1]=b;f[i]=a;any=true}}if(any)S.rackLine(r.o)}
   for(const h of crew)hall(h)
   for(const c of late)place(c)
   bagTick();grill()
