@@ -1,6 +1,6 @@
 # 그래픽 끊김(webglcontextlost) 시험: python3 tools/lost_look.py <나올 폴더> OUT 7F 1F 1F:zoom 7F:open 7F:none 1F:twice
 #  층=전체에서 끊고 4초 뒤 되살림 · :zoom 크게 확대해서 · :open 여는 도중 · :none 안 되살아남(새로고침으로 이어져야 함) · :twice 되살린 뒤 곧 또 끊김
-#  :storm 끊김→곧 또 끊김(새로고침)→또 끊김: 새로고침 뒤에도 제자리에서 되살아나 다음 층(7F, 7F 면 5F)까지 열려야 함 · :stuck 되살릴 때마다 끊김: 되풀이를 멈추고 안내가 보여야 하고, 층을 누르면 그 층으로 새로 열려야 함(도안팀 12/28 끊김표)
+#  :storm 끊김→곧 또 끊김→또 끊김: 새로고침 없이(크롬이 끊긴 주소의 3D 를 막으므로) 세 번 다 제자리에서 되살아나 다음 층(7F, 7F 면 5F)까지 열려야 함 · :stuck 되살릴 때마다 끊김: 되풀이를 멈추고 안내가 보여야 하고, 층을 누르면 그 층으로 새로 열려야 함(도안팀 12/28 끊김표)
 #  같은 창에서 차례로 돌고, 멈춘 채 끊기 전·뒤를 찍어 다른 점(%)을 잼. 끝에 '끊김 뒤 다음 층이 열리나' 도 봄
 import sys,os,io,json,time
 from playwright.sync_api import sync_playwright
@@ -37,7 +37,7 @@ with sync_playwright() as w:
           fall(5000);fall(1500);assert until('k=>typeof R6Health==="object"&&!R6Health.again&&lower&&activeKey===k&&!loadingFloor&&!R6Health.lost',f),'새로고침 뒤 층이 안 열림'
           one=nav[0]-n1;p.wait_for_timeout(5000);fall(100);back=until('k=>!R6Health.lost&&!R6Health.stopped&&document.getElementById("recover").hidden&&activeKey===k',f,90);n2=nav[0]
           nxt='5F' if f=='7F' else '7F';ok=back and go(nxt);p.wait_for_timeout(4000);s=p.evaluate(STATE);shot().save(f"{out}/{f}_storm.jpg",quality=88)
-          good=ok and one==1 and n2-n1==1 and s['floor']==nxt and not s['stopped'] and not s['lost'] and not s['box']
+          good=ok and one==0 and n2==n1 and s['floor']==nxt and not s['stopped'] and not s['lost'] and not s['box']
           print(a,'되살아나고 다음 층도 열림' if good else '잘못됨','새로고침',nav[0]-n1,'번',json.dumps(s,ensure_ascii=False),err[:5],flush=True)
         else:
           for i in range(9):
@@ -69,7 +69,7 @@ with sync_playwright() as w:
           if nav[0]>n0:break
           p.wait_for_timeout(500)
         if nav[0]==n0:
-          s=p.evaluate(STATE);good=how=='open' and s['floor']==f and not s['stopped'] and not s['lost'];shot().save(f"{out}/{a.replace(':','_')}.jpg",quality=88)
+          s=p.evaluate(STATE);good=how in('open','twice') and s['floor']==f and not s['stopped'] and not s['lost'];shot().save(f"{out}/{a.replace(':','_')}.jpg",quality=88)
           print(a,'새로고침 없이 이어서 열림' if good else '새로고침 안 됨',json.dumps(s,ensure_ascii=False),err[:5],flush=True);bad+=not good;continue
         ready();p.add_style_tag(content='.ui,.fv,output,nav,#clock38{display:none!important}')
         for i in range(120):
