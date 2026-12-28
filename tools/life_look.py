@@ -47,7 +47,7 @@ def main(w):
       S=[shot(p,r['x'],r['z'],r['yaw']+.5,.7,3.4)];cap=[f"{A} {r['id']} {r['port']}"];p.evaluate('()=>S9.run(2.5)');q=p.evaluate('id=>{const a=People6.live.sim.active.find(a=>a.person34===id);return a&&{x:a.rx,z:a.ry,yaw:a.ra,s:a.state}}',r['id']);S.append(shot(p,q['x'],q['z'],q['yaw']+.5,.7,3.4));cap.append(f"{A} 타는 중 {q['s']}")
       say('여는 ms',enter(p,B),p.evaluate('()=>JSON.stringify([Life27.stats.last,Life27.rides.at(-1),Life27.pool.length])'))
       q=p.evaluate('''async id=>{for(let i=0;i<1200;i++){const a=People6.live.sim.roster.find(a=>a.person34===id);if(a&&(a.f||a.ride6&&a.ride6.q>.5))return {x:a.rx,z:a.ry,yaw:a.ra,s:a.state,port:a.ride6?.port.id||'이미 내림',t:i*.05};S9.go(.05);if(i%60===59)await new Promise(r=>setTimeout(r,0))}const a=People6.live.sim.roster.find(a=>a.person34===id);return {none:a?a.state:'명부에 없음'}}''',r['id'])
-      ok='none' not in q;say('○' if ok else '✗',f"{A}→{B} 같은 번호 {r['id']}",q)
+      ok='none' not in q;say('들어오는 문',p.evaluate('()=>{const e=People6.live,f=e.sim.frames[e.key];return [Audit36.orderEsc?.(e.key),f.moves.filter(q=>q.into&&q.type!=="elevator").map(q=>q.id+" "+(q.path?.[0]?.map(v=>v.toFixed(1)))+" "+!!q.reserve38+!!q.booked+!!q.rider+!!q.owner).join(" | ")]}'),r['port']);say('○' if ok else '✗',f"{A}→{B} 같은 번호 {r['id']}",q)
       if ok:
         for k in range(4):
           if k:p.evaluate('()=>S9.run(3.5)');q=p.evaluate('id=>{const a=People6.live.sim.active.find(a=>a.person34===id);return a&&{x:a.rx,z:a.ry,yaw:a.ra,s:a.state}}',r['id'])
@@ -62,6 +62,13 @@ def main(w):
     ids2=p.evaluate('()=>S9.all()');now={r['id']:r for r in p.evaluate('()=>S9.rows()')};same=set(ids)&set(ids2);both=[(before[i],now[i]) for i in before if i in now]
     ch=lambda k:sum(1 for a,b in both if a[k]!=b[k])
     say(f'[{tag}] 손님 {len(ids2)} · 번호 겹침 {len(ids2)-len(set(ids2))} · 같은 번호 {len(same)} · 층에 있는 같은 사람 {len(both)} · 얼굴 바뀜 {ch("face")} 키 {ch("tall")} 옷 {ch("look")} 봉투가 줄거나 바뀜 {sum(1 for a,b in both if a["bags"] and not b["bags"].startswith(a["bags"]))} · 하던 일 그대로 {sum(1 for a,b in both if a["k"]==b["k"])} · 먹던 음식 바뀜 {sum(1 for a,b in both if a["dish"] and b["dish"] and a["dish"]!=b["dish"] and a["k"]==b["k"]=="먹기")}')
+    for k,nm in (('tall','키'),('look','옷')):
+      for a,b2 in [(a,b2) for a,b2 in both if a[k]!=b2[k]][:3]:
+        d=[a[k],b2[k]]
+        if k=='look':
+          try:u,v=json.loads(a[k]),json.loads(b2[k]);d=[(q,u.get(q),v.get(q)) for q in set(u)|set(v) if u.get(q)!=v.get(q)]
+          except Exception:pass
+        say(f'   {nm} 바뀜',a['id'],a['k'],a['s'],'→',b2['k'],b2['s'],str(d)[:300],p.evaluate('id=>{const a=People6.live.sim.roster.find(a=>a.person34===id);return [a.id,a.role,!!a.wheel36,!!a.party29,!!a.fam6,!!a.kid6,!!a.wc33,!!a.o35,!!a.v36].join()}',a['id']))
     say(f'[{tag}] 돌아온 순간 흠',p.evaluate('()=>S9.bad()'));big.append(shot(p,300,-14,.5,.95,34));cap=[[f"{r['id']} {r['k']}·{r['s']}"] for r in P]
     for d in (0,3,7):
       if d:p.evaluate('s=>S9.run(s)',d)

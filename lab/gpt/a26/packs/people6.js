@@ -7959,14 +7959,17 @@ const Life27=globalThis.Life27=(()=>{
  // 그 문으로 가면 몇 층인가: 에스컬레이터는 바로 위·아래, 승강기는 번호로 정한 한 층(문 연 층 가운데)
  function whither(key,port,id){
   const F=globalThis.Identity36?.FLOORS||[],i=F.indexOf(key);if(!port||i<0)return null
-  if(port.type==='escalator'){const h=port.path?.at(-1)[2]||0;return F[i+Math.sign(h)]||null}
+  if(/^ESC-20-B\./.test(port.id))return null // 영화관으로 가는 것: 이어진 매장 층이 없음
+  if(port.type==='escalator'){const h=port.path?.at(-1)[2]||0;if(!h)return 'OUT' /* 1층 정문·옆문: 귀가 */;return F[i+Math.sign(h)]||null}
   if(port.type!=='elevator')return null
   const L=F.filter(k=>k!==key&&!SHUT.test(k)&&open(k));return L.length?L[(Math.imul(id,2654435761)>>>8)%L.length]:null
  }
  // 도착 층에서 내릴 문: 같은 승강기, 또는 탄 에스컬레이터의 끝과 이어진 쪽
  function door(f,e){const L=f.moves.filter(q=>q.into&&q.path&&!q.reserve38);if(e.type==='elevator')return L.find(q=>q.id===e.port)||null
-  if(!e.end)return null;const up=Math.sign(level(f.key)-level(e.from));let b=null,d=5;for(const q of L)if(q.type==='escalator'&&Math.sign(q.path[0][2])===-up){const k=hyp(q.path[0][0]-e.end[0],q.path[0][1]-e.end[1]);if(k<d){d=k;b=q}}return b}
- function away(r,q,key,port,at){pool.push({r,...q,T:clock(),from:key,port:port?.id,type:port?.type,end:port?.path?.at(-1),dest:whither(key,port,r.id),at});r.actor=r.carry=r.own=null;r.home='OUT';r.k='OUT'}
+  if(!e.end)return null;const up=Math.sign(level(f.key)-level(e.from));let b=null,d=5;for(const q of L)if(q.type==='escalator'&&Math.sign(q.path[0][2])===-up){const k=hyp(q.path[0][0]-e.end[0],q.path[0][1]-e.end[1]);if(k<d){d=k;b=q}}
+  return b||L.find(q=>q.type==='escalator'&&Math.sign(q.path[0][2])===-up)||null} // 이어진 쪽이 그 층에서 막혀 있으면 같은 방향의 다른 에스컬레이터
+ const street=q=>q.type==='escalator'&&q.path&&!q.path[0][2]&&!q.path.at(-1)[2] // 걸어서 드나드는 바깥문
+ function away(r,q,key,port,at){pool.push({r,...q,T:clock(),from:key,port:port?.id,type:port?.type,end:port?.path?.at(-1),dest:whither(key,port,r.id),at});r.actor=r.carry=r.own=null;r.home='OUT';r.k='OUT';if(pool.length>1200){const i=pool.findIndex(q=>q.dest==='OUT');pool.splice(i<0?0:i,1)}}
  function depart(a,key,I,port=null,at=clock()+HOP){const r=I.records.get(a.identity36);if(r)away(r,looks(a),key,port,at)}
  function minting(a,key,I,E){
   E.renew(a);const id=3000000+ ++minted,W=globalThis.ANS_WARDROBE,d=W?.actor?.(a,key,id)||{},r=I.add(id,'new/'+key,[id],d,null,a.stature);r.initial={face:a.face6,height:a.stature,head:a.work6}
@@ -7974,7 +7977,7 @@ const Life27=globalThis.Life27=(()=>{
  }
  function newcomer(a,key,I,E,room,at,e=null){
   const now=clock();let best=1e9
-  if(!e)for(const q of pool){if(q.dest===key&&q.at<=now+HOP){e=q;break}if(q.dest&&now<q.at+60||q.from===key&&(minted<900||now-q.T<300))continue;const s=Math.abs(level(q.from)-level(key))*10-Math.min(9,(now-q.T)/60);if(s<best){best=s;e=q}}
+  if(!e)for(const q of pool){if(q.dest==='OUT')continue;if(q.dest===key&&q.at<=now+HOP){e=q;break}if(q.dest&&now<q.at+60||q.from===key&&(minted<900||now-q.T<300))continue;const s=Math.abs(level(q.from)-level(key))*10-Math.min(9,(now-q.T)/60);if(s<best){best=s;e=q}}
   for(const k of ['hand6','hold6','stride6','wear6','body6','give8','new6'])a[k]=null;a.k6=0
   let r=null
   if(!e){try{r=minting(a,key,I,E)}catch(err){minted=Math.max(minted,900);stats.worn=(stats.worn||0)+1;e=pool.filter(q=>!q.dest||q.at<=now).sort((p,q)=>p.T-q.T)[0]||pool[0];if(!e)throw err}} // 옷 조합이 모자라면 먼저 나갔던 사람이 다시 옴
@@ -7987,10 +7990,10 @@ const Life27=globalThis.Life27=(()=>{
  function moved(a,port,E){
   if(!on())return;const key=port.f?.key,I=id36(),R=I?.rooms.get(key);if(!R||!FLOORS.test(key)||!open(key)||!lone(a,I)||E.closing(port.f)||E.late(port.f))return
   const i=R.people.findIndex(r=>r.actor===a);if(i<0)return;fresh()
-  depart(a,key,I,port);const e=newcomer(a,key,I,E,R,i),L=port.f.moves.filter(q=>q.into&&q.path&&!q.reserve38),q=e?.dest===key&&door(port.f,e)||L[Math.floor(E.random()*L.length)]
+  depart(a,key,I,port);const e=newcomer(a,key,I,E,R,i),all=port.f.moves.filter(q=>q.into&&q.path&&!q.reserve38),side=all.filter(q=>street(q)===!e),L=side.length?side:all,q=e?.dest===key&&door(port.f,e)||L[Math.floor(E.random()*L.length)]
   if(q){a.swap36=q.id;a.transit.type=q.type;a.transit.port=q.id;if(e?.dest===key)a.due=E.time+Math.max(.2,e.at-clock())}
  }
- const where=id=>{const e=pool.find(q=>q.r.id===id);return e?.dest?{k:clock()<e.at-4?'LIFT':e.dest,act:'lift'}:null} // 옮기는 중인 사람이 있는 곳
+ const where=id=>{const e=pool.find(q=>q.r.id===id);return e?.dest&&e.dest!=='OUT'?{k:clock()<e.at-4?'LIFT':e.dest,act:'lift'}:null} // 옮기는 중인 사람이 있는 곳
  // 다른 층 장부에서 '이 층으로 오는 문을 탄' 사람을 데려옴
  function called(key,I){
   const now=clock()
@@ -8116,7 +8119,7 @@ const Life27=globalThis.Life27=(()=>{
    sell(a,r,f,E)
    count(r.act);if(r.steps===0)info.same++;else info.moved++
   }
-  for(const a of mine.map(m=>m[0]).concat(teams.flatMap(t=>t[2]))){a.born=0;a.motion4=null;if(a.tile38)a.tile38.live=false/* 그림 몸이 처음 장면 자리에서 새 자리까지 미끄러져 오지 않게(home38) */}
+  for(const a of mine.map(m=>m[0]).concat(teams.flatMap(t=>t[2]))){a.born=0;a.motion4=null;a.sit4=a.f&&a.chair>=0&&!a.goal?1:0;/* 처음 장면에서 앉아 있던 몸이 남아 걷는 사람이 앉은 채 시작하지 않게 */if(a.tile38)a.tile38.live=false/* 그림 몸이 처음 장면 자리에서 새 자리까지 미끄러져 오지 않게(home38) */}
   const ms=(globalThis.performance?.now?.()||0)-t0;Object.assign(info,{ms});stats.resumed++;stats.ms=ms;stats.last=info
   return info
  }
@@ -8130,7 +8133,7 @@ const Life27=globalThis.Life27=(()=>{
   // 서서 쉬는 시간까지 쳐서 초당 0.45 m 남짓 감
   const reach=Math.min(45,dt*.45*(g.speed||1)),spots=f.p.walk.concat(f.p.look||[])
   if(!P){const L2=spots.map(p=>[p,Math.abs(hyp(p[0]-g.x,p[1]-g.y)-reach*(.5+.5*rnd()))]).sort((a,b)=>a[1]-b[1]).slice(0,24)
-   for(const [p] of [...(reach<2?[[[g.x,g.y,g.a]]]:[]),...L2]){const o=seat(p[0],p[1],null,.9,3);if(!o)continue;for(const k of [0,1])for(let j=0;j<8&&!P;j++){P=fits(o[0],o[1],g.a+j*Math.PI/4,k===1);file=k===1}if(P)break}}
+   for(const [p] of [...(reach<2?[[[g.x,g.y,g.a]]]:[]),...L2]){const o=seat(p[0],p[1],null,.9,3);if(!o)continue;for(const k of [0,1])for(let j=0;j<8&&!P;j++){P=n.free(o[0],o[1],.6)?fits(o[0],o[1],g.a+j*Math.PI/4,k===1):null;file=k===1}if(P)break}}
   for(let i=0;i<1500&&!P;i++){const k=Math.floor(rnd()*n.N),yaw=rnd()*6.283;file=i%2===1;P=fits(n.X[k],n.Y[k],yaw,file)}
   if(!P)return false
   const [x,y,yaw]=P[0]
