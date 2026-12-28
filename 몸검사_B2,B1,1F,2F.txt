@@ -1,0 +1,34 @@
+판 4b01374fd
+[B2] 한 장 0.3초 134장 · 한 번에 43명 · 잰 수 5831(걷는 중 2735, 앉음 1, 손 짐 3548, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 188초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 0번 · 짐 0.15 m 넘음 1번
+   B1 빈손으로 두 팔 뻗음 16 cash ready 골반 0.92 머리 1.43 발 0.06,0.09 발높이 -0.00,-0.00 까닭[] 자리 286.1,-9.6 앞에 대 있음 0.40/1.13,0.42/1.13 station,park,look34,mat6,wear6,hand6,chest38,tile38,party36
+   B1 빈손으로 두 팔 뻗음 20 cash ready 골반 0.92 머리 1.43 발 0.06,0.09 발높이 -0.00,-0.00 까닭[] 자리 285.9,-7.0 앞에 대 있음 0.40/1.15,0.38/1.15 station,park,look34,mat6,wear6,hand6,chest38,tile38,party36
+   B1 빈손으로 두 팔 뻗음 21 cash ready 골반 0.92 머리 1.43 발 0.07,0.10 발높이 -0.00,-0.00 까닭[] 자리 289.0,-7.0 앞에 대 있음 0.42/1.04,0.42/1.13 station,park,look34,mat6,wear6,hand6,chest38,tile38,party36
+   B1 팔 들고 멈춤 18 cash ready 골반 0.92 머리 1.43 발 0.11,0.07 발높이 -0.00,-0.00 까닭[] 자리 293.0,-9.6 0.39/1.23,0.46/1.14 station,park,look34,mat6,wear6,hand6,chest38,tile38,party36
+   B1 팔 들고 멈춤 19 cash ready 골반 0.92 머리 1.43 발 0.11,0.07 발높이 -0.00,-0.00 까닭[] 자리 296.0,-9.6 0.39/1.10,0.50/1.10 station,park,look34,mat6,wear6,hand6,chest38,tile38,party36
+   B1 팔 들고 멈춤 24 cash ready 골반 0.92 머리 1.43 발 0.07,0.10 발높이 -0.00,-0.00 까닭[] 자리 303.7,-9.6 0.41/1.13,0.46/1.13 station,park,look34,mat6,wear6,hand6,chest38,tile38,party36
+   B1 기어감 6 cash xLook 골반 0.72 머리 1.21 발 0.18,0.22 발높이 0.03,-0.00 까닭[act7+숙여집기] 자리 295.9,-37.6 한 장에 0.15 m
+   B1 옆걸음 375 guest partyWalk 골반 0.92 머리 1.44 발 0.06,0.02 발높이 0.01,0.09 까닭[] 자리 312.8,-56.3 64도 몸돌림 뒤 자리 0.37 m·방향 45도 바뀜, 그때 0.31 m/0.30초 goal1 floor,edge29,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,intent29,aisle42,yaw29
+   B1 기어감 3 cash xLook 골반 0.75 머리 1.27 발 0.18,0.06 발높이 -0.00,-0.00 까닭[act7+숙여집기] 자리 287.5,-24.3 한 장에 0.43 m
+[B1] 한 장 0.3초 134장 · 한 번에 400명 · 잰 수 53600(걷는 중 16019, 앉음 20904, 손 짐 13721, 앉은 발목 가운데 -0.000 m) · 빈손으로 두 팔 뻗음 161번(16명) · 팔 들고 멈춤 75번(6명) · 기어감 3번(2명) · 옆걸음 1번(1명) → 불합격 · 260초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 1번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"숙임 act7+숙여집기 xLook": 65, "팔 act7 xLook": 12, "팔  eat": 414, "팔  ready": 75, "팔 act7+숙여집기 xLook": 3, "act7+숙여집기 xLook": 110, "팔 hands7+hand8 at_xSale": 3, "숙임 hands7+hand8 at_xSale": 1, "팔 target at_pay": 2, "팔 target+sale7 pay": 2, "숙임 hands7+hand8+숙여집기 xPass": 2}
+   1F 팔 들고 멈춤 69 guest visit36 골반 0.93 머리 1.44 발 0.08,0.08 발높이 0.00,-0.00 까닭[v36] 자리 270.0,-0.6 0.48/1.23,0.23/0.79 park,reach6,hold6,carry6,trip,look34,mat6,wear6,hand6,chest38,tile38,party36,contact37,v36
+   1F 기어감 94 guest look 골반 0.68 머리 1.14 발 0.21,0.21 발높이 -0.00,-0.00 까닭[act7+숙여집기] 자리 269.5,-43.6 한 장에 0.16 m
+   1F 옆걸음 209 guest partyWalk 골반 0.92 머리 1.44 발 0.09,0.11 발높이 -0.00,0.04 까닭[] 자리 296.9,-57.4 62도 몸돌림 뒤 자리 0.02 m·방향 -75도 바뀜, 그때 0.33 m/0.30초 goal1 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,aisle42,yaw29,locale36,tour36,still40
+   1F 팔 들고 멈춤 65 guest visit36 골반 0.93 머리 1.44 발 0.08,0.08 발높이 0.00,-0.00 까닭[v36] 자리 282.3,21.1 0.50/1.22,0.24/0.79 park,reach6,detour31,hold6,carry6,trip,look34,mat6,wear6,hand6,chest38,tile38,party36,contact37,v36
+   1F 팔 들고 멈춤 172 guest outfitWait35 골반 0.90 머리 1.37 발 0.09,0.09 발높이 -0.00,-0.00 까닭[o35] 자리 329.7,-22.5 0.35/1.37,0.28/1.12 park,reach6,detour31,hold6,carry6,look34,mat6,wear6,hand6,chest38,tile38,party36,path29,party29,need29,contact37,pass9,still40,o35,wide7
+   1F 기어감 106 guest look 골반 0.70 머리 1.17 발 0.22,0.20 발높이 -0.00,-0.00 까닭[act7+숙여집기] 자리 269.0,-32.2 한 장에 0.15 m
+[1F] 한 장 0.3초 134장 · 한 번에 222명 · 잰 수 29779(걷는 중 13050, 앉음 1449, 손 짐 11054, 앉은 발목 가운데 -0.000 m) · 팔 들고 멈춤 7번(7명) · 기어감 2번(2명) · 옆걸음 1번(1명) → 불합격 · 293초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 7번 · 짐 0.15 m 넘음 2번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 moment17+장면8(경주 헬멧 써 보기|headphones) look": 1, "팔 moment17+장면5(쇼룸 지문 닦기|glassDoor) ready": 5, "팔 v36 visit36": 9, "팔 act7 look": 12, "act7+숙여집기 look": 18, "숙임 v36 visit36": 18, "숙임 hands7+hand8 at_xSale": 78, "팔 hands7+hand8 at_xSale": 7, "숙임 hands7+hand7+hand8+sale7 xSale": 1, "숙임 hands7+hand8+sale7 xSale": 6, "숙임 act7 look": 7, "팔 target at_pay": 7, "팔 target+sale7 pay": 7, "팔 o35 outfitWait35": 1, "팔 moment17+장면2(친구 차 앞에서 촬영|photoFinder) partyWalk": 1}
+   2F 기어감 355 guest famKid 골반 0.76 머리 1.27 발 0.40,0.25 발높이 0.00,0.01 까닭[play6:holdHands] 자리 271.6,-28.2 한 장에 0.26 m
+   2F 옆걸음 299 guest partyWalk 골반 0.92 머리 1.44 발 0.22,0.17 발높이 0.03,0.00 까닭[] 자리 267.8,-0.0 60도 몸돌림 뒤 자리 0.22 m·방향 -282도 바뀜, 그때 0.23 m/0.30초 goal0 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,look29,jam29,intent29,aisle42,yaw29
+   2F 기어감 82 guest outfitWait35 골반 0.68 머리 1.16 발 0.21,0.19 발높이 0.00,0.00 까닭[o35+숙여집기] 자리 324.6,17.4 한 장에 0.16 m
+   2F 팔 들고 멈춤 278 guest outfitWait35 골반 0.92 머리 1.44 발 0.08,0.07 발높이 0.01,0.00 까닭[o35] 자리 283.4,22.7 0.63/1.31,0.24/0.79 park,reach6,detour31,hold6,carry6,look34,mat6,wear6,hand6,chest38,tile38,party36,path29,party29,need29,contact37,pass9,o35
+   2F 서로 겹침 316 partyWalk·partyWalk 사이 0.27 상대 315 까닭[moment17+장면38(깜짝 청혼|measure30)] 상대 까닭[moment17+장면38(깜짝 청혼|measure30|상대)] 자리 278.8,6.0
+   2F 옆걸음 276 guest partyWalk 골반 0.92 머리 1.43 발 0.21,0.04 발높이 0.00,0.00 까닭[] 자리 301.3,21.1 65도 몸돌림 뒤 자리 0.00 m·방향 22도 바뀜, 그때 0.02 m/0.30초 goal0 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,look29,jam29,intent29,aisle42,yaw29
+[2F] 한 장 0.3초 134장 · 한 번에 356명 · 잰 수 47704(걷는 중 23054, 앉음 400, 손 짐 25287, 앉은 발목 가운데 0.000 m) · 기어감 2번(2명) · 옆걸음 2번(2명) · 팔 들고 멈춤 1번(1명) · 서로 겹침 3번(1명) → 불합격 · 336초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 3번 · 짐 0.15 m 넘음 3번
+    정한 동작으로 낮춘 것(세지 않음) {"숙임 act7 look": 5, "팔 act7 look": 25, "o35+숙여집기 outfitWait35": 3, "팔 target pay": 2, "팔 moment17+장면45(흰 장갑 끼고 진열장 열기|drawer30) ready": 2, "팔 v36 visit36": 1, "act7+숙여집기 look": 14, "숙임 act7+숙여집기 look": 10, "팔 o35 outfitWait35": 1, "팔 moment17+장면17(티아라 한번 써 보기|cap30) partyWalk": 1, "팔 hands7+hand8 at_xSale": 3, "숙임 hands7+hand8 at_xSale": 4, "moment17+장면38(깜짝 청혼|measure30) partyWalk": 13, "숙임 moment17+장면38(깜짝 청혼|measure30) partyWalk": 7, "팔 target+sale7 pay": 2, "팔 target at_pay": 2}
+전체 4 층 걸린 사람 41 화면 오류 0
