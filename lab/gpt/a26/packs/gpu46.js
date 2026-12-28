@@ -355,7 +355,7 @@ function hook(){
  if(raw46)return
  raw46=R.renderBufferDirect
  clear46=R.clear;update46=R.attributes26.update
- R.renderBufferDirect=function(c,s,g,m,o,q){raw46.call(this,c,s,g,m,o,q);const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p);if(!drawn.has(g))drawn.add(g);if(!drawn.has(m))drawn.add(m)}
+ R.renderBufferDirect=function(c,s,g,m,o,q){raw46.call(this,c,s,g,m,o,q);const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p);if(!drawn.has(g))drawn.add(g);if(!drawn.has(m))drawn.add(m);if(o&&!drawn.has(o)&&p)drawn.add(o)}
 }
 async function settle(my,max=20000){/* 그래픽카드가 여기까지 끝낼 때까지 */
  const gl=R.getContext(),f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t=performance.now()
@@ -491,7 +491,7 @@ function holding(){
 }
 function soft(p,scene,o,had){
  if(known.has(p)||!scene?.isScene||scene.children.length<2||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return true
- if(had)return keep46(p)
+ if(had&&(R.getRenderTarget()||drawn.has(o)))return keep46(p)/* 화면에 바로 그리는 층(지하 1층)에서 아직 한 번도 안 보인 물건은 아래처럼 늦게 나타나게 */
  const t=performance.now(),at=pend46.get(p)
  if(ready46(p)){// 다 된 것도 처음 그리는 순간이 무거우므로 한 장에 하나만
   if(!came46||at!==undefined&&t-at>3000){came46=true;return true}
