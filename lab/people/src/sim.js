@@ -1386,7 +1386,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
       let a=guest(portal.into);walk(a)
     }
     while(left>0){
-      const spot=A36?.origin?.(f,left,random)||globalThis.Audit37?.startCell(f,left)
+      let spot=A36?.origin?.(f,left,random);if(spot&&f.nav.nearest(spot[0],spot[1],.3)<0)spot=null/* 비어 있어도 길에 안 이어진 칸이면 안 됨: 10층 손님 100이 막힌 틈(267,-17)에서 태어나 10분 내내 갇힘 */;spot||=globalThis.Audit37?.startCell(f,left)
       if(spot&&!f.nav.inWC38(spot[0],spot[1])){const next=guest(spot);decide(next,'arrive');continue}
       if(globalThis.Audit38B){
         f.wait38={count:left,feed(){
