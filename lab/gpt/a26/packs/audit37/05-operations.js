@@ -147,14 +147,18 @@ B.wrap(A,'dispose36',(old,scene)=>{
 // corridor segment before committing to a waypoint. Turn at a free landing.
 B.wideWalk=(a,request)=>{
  const f=a.f,n=f.nav,r=A.wheel43?.(f)?.radius??.391,x=a.x,z=a.y
+ // 늘 서 있는 안내 직원 곁(0.86 m)을 지나는 길은 휠체어가 끝내 못 지나감(1층 330,-32: 34초씩 섬) → 고르지 않음
+ const post=(X,Z)=>(f.hosts||[]).some(h=>{const p=h.agent;if(!p||p.f!==f||p.goal)return false
+  const u=X-x,v=Z-z,t=Math.min(1,Math.max(0,((p.x-x)*u+(p.y-z)*v)/(u*u+v*v||1))),d=Math.hypot(x+u*t-p.x,z+v*t-p.y)
+  return d<.86&&d<Math.hypot(x-p.x,z-p.y)-.02})
  let u=request?Math.atan2(request[0]-x,request[1]-z):a.a
- if(request&&n.line(x,z,request[0],request[1],r)&&!n.near(request[0],request[1],a,.85))return request
+ if(request&&!post(request[0],request[1])&&n.line(x,z,request[0],request[1],r)&&!n.near(request[0],request[1],a,.85))return request
  let best=-Infinity,p=null
  for(let i=0;i<32;i++){
   const angle=u+(i%2?-1:1)*Math.ceil(i*.5)*PI/16,dx=sin(angle),dz=cos(angle)
   for(let j=1;j<=23;j++){
    const d=j*.265,px=x+dx*d,pz=z+dz*d
-   if(!n.line(px-.265*dx,pz-.265*dz,px,pz,r)||n.ids[n.grid(px,pz)]<0)break
+   if(!n.line(px-.265*dx,pz-.265*dz,px,pz,r)||n.ids[n.grid(px,pz)]<0||post(px,pz))break
    if(j<5||!n.free(px,pz,Math.max(r,.47))||n.near(px,pz,a,.88))continue
    let score=d+.62*cos(angle-u)+.45*cos(angle-a.a)
    if(score>best){p=[px,pz,angle,-1];best=score}
