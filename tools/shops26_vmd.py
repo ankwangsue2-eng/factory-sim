@@ -3,7 +3,9 @@
   python3 tools/shops26_vmd.py 4F […]          packs/shops26.js 자료 줄에서 그 층만 새로 씀(상품은 지금 것을 옮겨 놓음)
   --보기                                        계산하고 숫자만(안 씀)
 집기 번호표 = tools/shops26_items.json, 상품 크기·올리는 법 = tools/shops26_make.py(Shop.fill/place). 이 뒤에 tools/shops26_rest.py
-매장마다 손으로 적는 자리 0. 치수는 아래 RULE 하나."""
+매장마다 손으로 적는 자리 0. 치수는 아래 RULE 하나.
+12/28: 문 안쪽 비움이 1.5 m 라 문지기(안쪽 2 m)에 걸리고, 쇼윈도 단에 마네킹을 단 길이보다 많이 올림 → 걸린 자리는 tools/shops26_clear.py 가 옮김.
+  door 를 2 m 로 올려 다시 깔아 보니 작은 매장은 행거·평대가 통째로 못 들어가 그대로 둠. 다시 깔면 a26_gate.py 매장 검사 다섯(입구·받침·매대 앞·계산대·뜬 상품)과 shops26_clear.py 의 자리를 꼭 다시 볼 것"""
 import subprocess,sys,os,math,json,re,collections,random,itertools
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 import shops26_make as mk
