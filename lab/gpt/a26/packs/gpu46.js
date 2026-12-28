@@ -210,10 +210,10 @@ function tend(real){
 // 한 번 그리는 셈만 함: 올리기·그리기·지우기를 잠깐 비워 두고 무엇이 필요한지만 적음
 function look(run){
  const at=R.attributes26,up=at.update,draw=R.renderBufferDirect,clear=R.clear,shadow=R.shadowMap.needsUpdate
- const need={attr:new Map(),tex:new Set(),geo:new Set(),scenes:new Set()}
+ const need={attr:new Map(),tex:new Set(),geo:new Set(),scenes:new Set(),mats:new Set()}
  const note=(a,type)=>{a=own(a);if(a&&!need.attr.has(a))need.attr.set(a,type)}
  at.update=note;R.clear=()=>{}
- R.renderBufferDirect=(cam,scene,g,m)=>{if(scene)need.scenes.add(scene);need.geo.add(g);if(g.index)note(g.index,34963);maps(m,t=>need.tex.add(t));if(scene?.environment?.isTexture)need.tex.add(scene.environment)}
+ R.renderBufferDirect=(cam,scene,g,m)=>{if(scene)need.scenes.add(scene);need.mats.add(m);need.geo.add(g);if(g.index)note(g.index,34963);maps(m,t=>need.tex.add(t));if(scene?.environment?.isTexture)need.tex.add(scene.environment)}
  try{run()}finally{at.update=up;R.renderBufferDirect=draw;R.clear=clear;R.shadowMap.needsUpdate=shadow;R.setRenderTarget(null)}
  for(const g of need.geo)for(const k in g.attributes)note(g.attributes[k],34962)
  return need
@@ -282,6 +282,56 @@ async function linked(my,max=30000){
  }
  stats.link={ms:Math.round(performance.now()-t),all,left:wait.length}
 }
+// 셰이더의 '첫 그리기' 나누기(12/28 저녁). 이어 붙이기가 끝난 셰이더도 처음 그리는 순간 그래픽 장치가 다시 다듬는 일이 많음
+// (윈도우 크롬은 그때 한 번 더 만듦: 7층 열기 15초·지하 1층 13초 멈춤, 너무 오래면 크롬이 그래픽을 꺼 버려 끊김).
+// 한 번도 안 그린 셰이더를 쓰는 물건만 한 점짜리 칸에 몇 개씩 그려 보고, 그래픽카드가 끝냈다고 할 때까지 기다렸다 다음 몇 개를 함.
+// 빨리 끝나면 두 배씩 늘리고 느리면 줄임. 화면은 앞 그림 그대로 두므로 보이는 것은 같음. 끄기 &first46=0
+const firstOn=on&&new URLSearchParams(location.search).get('first46')!=='0'
+let known=new WeakSet(),raw46=null
+const fresh=m=>{const p=R.properties.get(m).currentProgram;return !p||!known.has(p)}
+function hook(){
+ if(raw46)return
+ raw46=R.renderBufferDirect
+ R.renderBufferDirect=function(c,s,g,m,o,q){raw46.call(this,c,s,g,m,o,q);const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p)}
+}
+async function settle(my,max=20000){/* 그래픽카드가 여기까지 끝낼 때까지 */
+ const gl=R.getContext(),f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t=performance.now()
+ gl.flush()
+ while(f){
+  G.R6Health?.pulse?.();await boot.frame()
+  if(my!==token||lost())return false
+  if(gl.getSyncParameter(f,gl.SYNC_STATUS)===gl.SIGNALED||performance.now()-t>max)break
+ }
+ if(f)gl.deleteSync(f)
+ return true
+}
+const dot=G.THREE?new G.THREE.Vector4(0,0,1,1):null
+async function firsts(run,again,my){
+ if(!firstOn)return
+ hook()
+ const t0=performance.now(),row=stats.first={n:0,turns:0,longest:0,ms:0}
+ const tried=new Set()/* 그려도 셰이더가 안 생기는 재료를 되풀이하지 않게 */
+ let many=2
+ for(let turn=0;turn<200;turn++){
+  const draw=R.renderBufferDirect,clear=R.clear,shadow=R.shadowMap.needsUpdate,t=performance.now()
+  let n=0,left=0
+  R.clear=()=>{}
+  R.renderBufferDirect=function(c,s,g,m,o,q){
+   if(tried.has(m)||!fresh(m))return
+   if(n>=many){left++;return}
+   n++;tried.add(m);R.state.scissor(dot);R.state.setScissorTest(true)
+   draw.call(R,c,s,g,m,o,q)
+  }
+  try{run()}finally{R.renderBufferDirect=draw;R.clear=clear;R.shadowMap.needsUpdate=shadow;R.state.setScissorTest(false);R.setRenderTarget(null);again?.()}
+  if(!n)break
+  row.n+=n;row.turns++
+  if(!await settle(my))return
+  const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms))
+  many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
+  if(!left)break
+ }
+ row.ms=Math.round(performance.now()-t0)
+}
 // run = 바로 뒤에 할 진짜 그리기와 같은 함수. again = 세느라 써 버린 '한 번만' 표시를 되돌리는 함수(되살린 뒤와 같은 길)
 async function prepare(run,again){
  if(!on||lost())return
@@ -293,6 +343,7 @@ async function prepare(run,again){
   fitAll(need.scenes);queue46.length=0;lastPx=0
   const seen=performance.now()-t,freed=trim(need),sent=await send(need,my)
   await linked(my)
+  if(my===token&&!lost())await firsts(run,again,my)
   stats.passes++;stats.last={look:Math.round(seen),ms:Math.round(performance.now()-t),freed:Math.round(freed/1e6),sent:Math.round(sent/1e6)}
  }catch(e){console.warn('[gpu46] 한 번에 올림',e)}
  finally{if(busy===p)busy=null;done()}
@@ -313,11 +364,12 @@ function ahead(run,again){
  let bytes=0
  for(const [tex,o] of missing(need))bytes+=tex?texSize(o):Object.getOwnPropertyDescriptor(own(o),'array')?.value?.byteLength||0/* 접어 둔 것은 펴지 않음 */
  const gl=R.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile'),wait=ext?R.info.programs.filter(p=>p.program&&gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)===false).length:0
- const row=stats.gate={look:Math.round(performance.now()-t),mb:Math.round(bytes/1e6),wait,ms:0};stats.gates=(stats.gates||0)+1
- if(bytes<8e6&&!wait)return false
+ const news=firstOn&&raw46?[...need.mats].filter(fresh).length:0
+ const row=stats.gate={새셰이더:news,look:Math.round(performance.now()-t),mb:Math.round(bytes/1e6),wait,ms:0};stats.gates=(stats.gates||0)+1
+ if(bytes<8e6&&!wait&&!news)return false
  const my=++token;let done
  const p=busy=new Promise(ok=>{done=ok});stats.held=(stats.held||0)+1
- ;(async()=>{try{await send(need,my);await linked(my,6000)}catch(e){console.warn('[gpu46] 확대',e)}finally{row.ms=Math.round(performance.now()-t);if(busy===p)busy=null;dirty=true;done()}})()
+ ;(async()=>{try{await send(need,my);await linked(my,6000);if(my===token&&!lost())await firsts(run,again,my)}catch(e){console.warn('[gpu46] 확대',e)}finally{row.ms=Math.round(performance.now()-t);if(busy===p)busy=null;dirty=true;done()}})()
  return true
 }
 // 다른 일이 끼어들면 나누어 올리기를 그만둠(남은 것은 그릴 때 올라감)
@@ -333,7 +385,7 @@ function total(){
 let last=0
 function stamp(now){N.t+=Math.min(100,Math.max(1,now-last));last=now}
 // 그래픽이 끊겼다 되살아난 뒤: 카드에 있던 것은 모두 사라짐
-function reset(){N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0;seen46=null}
+function reset(){known=new WeakSet();N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0;seen46=null}
 // 한도를 넘었을 때만: 화면이 움직인 1.5초(적어도 15장) 동안 안 그린 것을 오래된 것부터
 const IDLE=1500
 function sweep(real){

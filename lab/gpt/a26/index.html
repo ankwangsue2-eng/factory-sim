@@ -338,7 +338,8 @@ window.R6Health=(()=>{
  const retry=document.getElementById('retry'),back=document.getElementById('keepSurface')
  const ctx={safe,lost:false,stopped:false,stage:'시작',onRestored:null,gl:null,spot:null,again:null}
  // 그래픽이 끊겨 스스로 새로고침할 때 지금 층·보는 자리·시각을 적어 두고, 다시 열리면 그대로 이어감(12/27).
- // 새로고침은 3분에 한 번만. 그 사이 또 끊기면 새로고침 없이 제자리에서 되살리고(12/28: 전에는 여기서 영영 멈춰 뒤의 모든 층이 죽었음),
+ // 먼저 늘 제자리에서 되살림. 크롬은 끊긴 주소의 3D 를 2분쯤 막아서, 새로고침하면 도리어 3D 를 못 얻음(도안팀 12/28 저녁).
+ // 새로고침은 되살아나는 소식이 30초 동안 없거나 제자리 되살리기가 실패했을 때만, 3분에 한 번(12/28: 전에는 영영 멈춰 뒤의 모든 층이 죽었음),
  // 3분 안에 5번째 끊기면 저절로 하는 일은 그만두고 안내와 '다시 시도' 를 보임(&again45=0 이면 새로고침 안 함)
  const keep45='ans45:again:'+location.pathname,off45=/[?&]again45=0(&|$)/.test(location.search)
  let last45=null,mend45=0
@@ -461,12 +462,19 @@ window.R6Health=(()=>{
  ctx.watch(phase)
  const canvas=document.createElement('canvas')
  try{ctx.gl=canvas.getContext('webgl2',{alpha:true,antialias:!boot.mobile,powerPreference:boot.mobile?'default':'high-performance'})}catch(e){}
- // 그래픽카드가 막 멈췄다 켜질 때는 새로 연 창이 3D 를 바로 못 얻기도 함: 4초 뒤 다시(세 번까지)
- if(!ctx.gl&&ctx.again&&(last45.wait||0)<3){
-  last45.wait=(last45.wait||0)+1;last45.open=1
-  try{sessionStorage.setItem(keep45,JSON.stringify(last45));setTimeout(()=>location.reload(),4000)}catch{}
+ // 크롬이 끊긴 주소의 3D 를 2분쯤 막아 둔 때: 새로고침을 되풀이하지 않고 이 화면에서 5초마다 작은 판으로 물어보다, 풀리면 한 번만 새로 엶(3분까지)
+ if(!ctx.gl&&(ctx.again||recent())){
+  const since=Date.now()
   ctx.stopped=ctx.reloading=true;disarm()
-  show('화면을 다시 여는 중','그래픽이 다시 켜지기를 기다리고 있습니다.');retry.hidden=true
+  show('화면을 다시 여는 중','그래픽이 다시 켜지기를 기다리고 있습니다. 2분쯤 걸릴 수 있습니다.\n바로 보려면 브라우저의 새로고침을 눌러 주세요.');retry.hidden=true
+  const ask=()=>{
+   let ok=null
+   if(!document.hidden)try{ok=document.createElement('canvas').getContext('webgl2')}catch(e){}
+   if(ok){try{sessionStorage.setItem(keep45,JSON.stringify({at:Date.now(),open:1,why:'3D 막힘이 풀림',spot:ctx.again}))}catch{};location.reload();return}
+   if(Date.now()-since>180000){retry.hidden=false;detail.textContent='그래픽이 아직 켜지지 않습니다. 브라우저를 껐다가 다시 열어 주세요.'}
+   setTimeout(ask,5000)
+  }
+  setTimeout(ask,4000)
   if(document.readyState==='loading')document.write('<template id="disabled3D">')
   return ctx
  }
@@ -486,8 +494,8 @@ window.R6Health=(()=>{
   soon=soon||performance.now()<mend45
   ctx.lost=true;fell()
   show('그래픽 연결 복구 중','3D 그래픽 연결이 끊겨 화면을 복원하고 있습니다.')
-  // 그래픽카드가 다시 켜지는 데 4초 넘게 걸리는 기기가 있음(3초만 기다리다 영영 멈추던 것)
-  clearTimeout(timer);timer=setTimeout(recover,15000,'되살아나지 않음')
+  // 그래픽카드가 다시 켜지는 데 15초 넘게 걸리는 일이 있음(도안팀 12/28). 기다리는 편이 새로고침보다 나음
+  clearTimeout(timer);timer=setTimeout(recover,30000,'되살아나지 않음')
  })
  canvas.addEventListener('webglcontextrestored',()=>{
   clearTimeout(timer)
@@ -496,18 +504,21 @@ window.R6Health=(()=>{
   const my=++turn
   requestAnimationFrame(async()=>{
    if(my!==turn||ctx.reloading||ctx.gl.isContextLost())return/* 또 끊김: 그 끊김이 이어서 다룸 */
-   const wasOpening=ctx.opening
    if(recent()>=5){ctx.asleep=false;halt(Error('그래픽 연결이 짧은 사이 여러 번 끊겼습니다. 다른 3D 탭이나 앱을 닫고 다시 시도해 주세요.'));return}
-   // 여는 도중이거나 되살린 뒤 곧 또 끊긴 것은 새로 여는 편이 확실함(3분에 한 번). 이미 새로 연 뒤라면 제자리에서 되살림
-   if((wasOpening||soon||!ctx.onRestored)&&again45(wasOpening?'여는 도중 끊김':'되살린 뒤 또 끊김'))return
+   // 첫 화면도 뜨기 전에 끊긴 것만 새로 엶. 층을 여는 도중이거나 곧 또 끊긴 것도 제자리에서 되살림
+   if(!ctx.onRestored&&again45('첫 화면 여는 중 끊김'))return
+   if(soon)await new Promise(r=>setTimeout(r,Math.min(6000,1500*recent())))/* 막 끊긴 그래픽카드에 숨 돌릴 틈: 끊길수록 길게 */
+   if(my!==turn||ctx.reloading||ctx.gl.isContextLost())return
    if(!ctx.onRestored){halt(Error('그래픽 연결이 끊겼습니다. 다른 3D 탭을 닫은 뒤 다시 시도해 주세요.'));return}
    soon=false;ctx.lost=false;mend45=performance.now()+20000
+   ctx.mending=true
    try{
     if(await ctx.onRestored(()=>my===turn&&!ctx.lost&&!ctx.stopped)===false)return/* 그 층만 못 열어 바깥으로 나온 것: 안내가 떠 있음 */
     if(my!==turn||ctx.lost||ctx.stopped)return
     box.hidden=true;mend45=performance.now()+20000
     boot.stats.restored45=(boot.stats.restored45||0)+1
    }catch(e){if(my===turn&&!ctx.lost&&!ctx.stopped&&!again45(e?.message||e))halt(e)}
+   finally{if(my===turn)ctx.mending=false}
   })
  })
  window.addEventListener('error',e=>{if(e.error&&!ctx.stopped&&!ctx.lost)ctx.failure(e.error)})
@@ -3945,7 +3956,8 @@ async function loadExterior(){
   if(half){await Promise.race([half.catch(()=>0),new Promise(r=>setTimeout(r,20000))]);if(!ok())return;if(loadingFloor)throw Error('여는 도중 끊긴 층이 끝나지 않음')}
   R.setRenderTarget(null);resize()
   Prelink26.again();GPU46.reset()
-  if(lower&&(half||!window.B5)){leaveB5();await GPU46.busy;return !ok()||!!await enterFloor(key)}
+  // 열기가 끊김 때문에 실패했으면 그 층을 처음부터 다시 엶. 끝까지 열렸으면 아래에서 그래픽만 다시 올림
+  if(half&&!window.B5||lower&&!window.B5){if(lower)leaveB5();await GPU46.busy;if(!ok())return;R6Health.again46=true;try{return !!await enterFloor(key)||!ok()}finally{R6Health.again46=false}}
   // 층 안에서는 그림자 그리기를 꺼 둠(켜면 되살린 뒤에만 그림자가 생김). 나갈 때 leaveB5 쪽에서 다시 켬
   if(!lower){R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true}
   if(window.B5)B5.resize()
@@ -5440,7 +5452,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
   clearMenu42()
   console.error(e);window.B5?.dispose();window.B5=null;loadingFloor=null;ctl.enabled=true
   if(boot.stats.directValet){R6Health.failure(e);return null}
-  if(!R6Health.stopped&&!R6Health.lost){
+  if(!R6Health.stopped&&!R6Health.lost&&!(R6Health.mending&&!R6Health.again46)){
    R.setRenderTarget(null);R.setScissorTest(false);const stage=R6Health.phase;leaveB5();draw();R6Health.floorError(e,key,stage)
   }
   return null
