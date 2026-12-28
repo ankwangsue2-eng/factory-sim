@@ -1106,8 +1106,18 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      if(who){who.escape29=yaw;who.evade29=step+12}
    }
  }
+ // 시설·배송 직원이 오른쪽에 끌고 다니는 손수레(audit36/10-duties 가 그림): 길찾기에 없어 남이 뚫고 지나갔음 → 비켜 갈 것으로 올림
+ const carts7=new Map()
+ function trolleys7(){
+   for(const a of active){
+     const on=a.role==='patrol'&&(a.kind6==='시설'||a.kind6==='배송')&&a.f&&!a.ride6&&!a.wc33,g=carts7.get(a)
+     if(!on){if(g){g.home7.remove(g);carts7.delete(a);a.trolley7=false}continue}
+     a.trolley7=true;carts7.set(a,a.f.nav.thing7(g,85000+a.id,a.x+.44*Math.cos(a.a),a.y-.44*Math.sin(a.a),a.a,a))
+   }
+   for(const [a,g] of carts7)if(!a.f){g.home7.remove(g);carts7.delete(a)}
+ }
  function tick(){
-   time=(++step)*STEP
+   time=(++step)*STEP;trolleys7()
    globalThis.Audit39?.service?.(frames,time)
    if(home38?.tick(time,step)){if(audit)check();return}
    for(const f of Object.values(frames))f.rr33?.tick(time,step)

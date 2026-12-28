@@ -6259,9 +6259,13 @@ function buildNav(d,key){
    }
    return out
  }
+ // 사람이 아닌 '비켜 갈 것'(짐수레·손수레)을 만들고 옮기는 곳은 여기 하나. 필요한 칸을 모두 채우고, 길 칸 밖(하역장 등)이면 빼 둠(전에는 칸이 없어 그 층 사람이 모두 꺼졌음: 지하 1층)
+ function thing7(g,id,x,y,yaw,master){g=g||{id,ghost:1,thing7:true,role:'ghost',state:'thing',tray:false,chair:-1,sit4:0,goal:null,bin:-1,park:null,born:-1,stamp:0,master:master||{stamp:0}}
+  if(g.home7&&g.home7!==api7)g.home7.remove(g);g.home7=api7;g.px=g.x??x;g.py=g.y??y;g.x=g.rx=x;g.y=g.ry=y;g.a=yaw;if(Number.isFinite(x+y)&&bins[bin(x,y)]&&x>x0&&x<x1&&y>y0&&y<y1)insert(g);else remove(g);return g}
  // 자기 의자 바로 곁(0.6 m)에서만 몸을 옆으로 틀어 .178 m 로 지나감. 그 밖의 의자 사이는 .212 m
  const tight=(x,y,c,r=.6)=>{const q=d.chairs[c];return !!q&&dsq(x-q[0],y-q[1])<r*r}
- return {key,N,part,same,privy,privyAt,tight,regions,objects,boxes,bins,busy31,offs31,bin,insert,remove,near,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost,cap39,remember39}
+ const api7={key,N,part,same,privy,privyAt,tight,regions,objects,boxes,bins,busy31,offs31,bin,insert,remove,near,thing7,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost,cap39,remember39}
+ return api7
 }
 
 // privy: 화장실·탈의실을 지름길로 쓰지 않음. 그 안에서 나오는 길과 그 안이 갈 곳인 길만 이어 줌
@@ -6703,6 +6707,7 @@ function routing(n){
      if(globalThis.Audit38?.queueStep?.(a,x,y)===false)continue
      if(a.role==="server"&&a.state==="serverWalk"&&globalThis.Audit37?.clearQueue(a.f,x,y,a.x,a.y)===false&&globalThis.Audit37.clearQueue(a.f,a.x,a.y))continue
      if(shy6(x,y))continue
+     if(a.trolley7&&a.blocked<4){const w=a.a+clamp(arc(ang-a.a),-TURN6,TURN6),X=x+.44*Math.cos(w),Y=y-.44*Math.sin(w),o=near(X,Y,a,.52);if(o&&dsq(o.x-X,o.y-Y)<dsq(o.x-a.x-.44*Math.cos(a.a),o.y-a.y+.44*Math.sin(a.a)))continue} // 끌고 가는 손수레가 남에게 닿는 쪽은 안 디딤
      let other=crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,ang)
      if(other){
        if(i===0&&!a.via){
@@ -9029,8 +9034,18 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      if(who){who.escape29=yaw;who.evade29=step+12}
    }
  }
+ // 시설·배송 직원이 오른쪽에 끌고 다니는 손수레(audit36/10-duties 가 그림): 길찾기에 없어 남이 뚫고 지나갔음 → 비켜 갈 것으로 올림
+ const carts7=new Map()
+ function trolleys7(){
+   for(const a of active){
+     const on=a.role==='patrol'&&(a.kind6==='시설'||a.kind6==='배송')&&a.f&&!a.ride6&&!a.wc33,g=carts7.get(a)
+     if(!on){if(g){g.home7.remove(g);carts7.delete(a);a.trolley7=false}continue}
+     a.trolley7=true;carts7.set(a,a.f.nav.thing7(g,85000+a.id,a.x+.44*Math.cos(a.a),a.y-.44*Math.sin(a.a),a.a,a))
+   }
+   for(const [a,g] of carts7)if(!a.f){g.home7.remove(g);carts7.delete(a)}
+ }
  function tick(){
-   time=(++step)*STEP
+   time=(++step)*STEP;trolleys7()
    globalThis.Audit39?.service?.(frames,time)
    if(home38?.tick(time,step)){if(audit)check();return}
    for(const f of Object.values(frames))f.rr33?.tick(time,step)
@@ -9593,8 +9608,20 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
     if(family)batch.loaded?.then(()=>{if(disposed31)return;for(const f of Object.values(sim.frames))for(const g of f.family6?.groups||[]){if(g.plan.hand)(batch.play6||globalThis.PLAY6)?.start([g.lead,g.kids[0]],'holdHands',sim.clock);if(g.bay38)globalThis.Audit38?.park(g);else if(g.plan.pram)globalThis.PETS6?.push(g.lead);if(g.plan.belt)globalThis.PETS6?.wear(g.lead)}})
  })
  function onFloor(id=floor){floor=id==='F1'?'1F':id;if(sim)sim.advance(0,floor);return floor}
+ // 짐수레(cart34)와 미는 직원은 시간표대로 움직여 손님 길찾기에 없었음 → 사람이 뚫고 지나감. 수레 앞·뒤와 직원을 길의 '비켜 갈 것'으로 올림
+ const truck38=[];let truckAt=null
+ function trucks38(){
+   const f=sim.frames[floor],p=freight34?.scan?.(),n=f?.nav;if(!n)return
+   const on=p&&Number.isFinite(p.x+p.z+p.yaw),s=on?Math.sin(p.yaw):0,c=on?Math.cos(p.yaw):0,L=on?[[p.x+s*.2,p.z+c*.2],[p.x-s*.2,p.z-c*.2],...(Number.isFinite(p.wx+p.wz)?[[p.wx,p.wz]]:[])]:[]
+   const move=on&&truckAt&&dsq(truckAt[0]-p.x,truckAt[1]-p.z)>1e-7;truckAt=on?[p.x,p.z]:null;if(on)n.path6=true
+   for(let i=0;i<3;i++){const g=truck38[i];if(!L[i]){if(g?.home7)g.home7.remove(g);continue}
+     const q=truck38[i]=n.thing7(g,84000+i,L[i][0],L[i][1],p.yaw);q.path6=1;q.way6=!!move}
+   // 앞길 1.2 m 에 서서 구경만 하던 손님은 하던 일을 마치고 비켜 감
+   if(move)for(const a of sim.active)if(a.f===f&&a.role==='guest'&&!a.goal&&!(a.chair>=0)&&!a.act7&&!a.play6&&/^(view|look|rest|chat|waitPair)$/.test(a.state)&&a.due>sim.clock+.3){const x=a.x-p.x,z=a.y-p.z,u=x*s+z*c,v=x*c-z*s;if(u>-.2&&u<1.5&&Math.abs(v)<.6)a.due=sim.clock+.1}
+ }
  function advance(dt){
    if(!sim)return
+   trucks38()
    if(globalThis.Audit38B?.evacuating())return
    if(I36)I36.elapsed(floor,sim,dt);else sim.advance(dt,floor);hall?.hands(sim.clock)
    if(!touch)return

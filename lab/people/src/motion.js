@@ -310,6 +310,7 @@ function routing(n){
      if(globalThis.Audit38?.queueStep?.(a,x,y)===false)continue
      if(a.role==="server"&&a.state==="serverWalk"&&globalThis.Audit37?.clearQueue(a.f,x,y,a.x,a.y)===false&&globalThis.Audit37.clearQueue(a.f,a.x,a.y))continue
      if(shy6(x,y))continue
+     if(a.trolley7&&a.blocked<4){const w=a.a+clamp(arc(ang-a.a),-TURN6,TURN6),X=x+.44*Math.cos(w),Y=y-.44*Math.sin(w),o=near(X,Y,a,.52);if(o&&dsq(o.x-X,o.y-Y)<dsq(o.x-a.x-.44*Math.cos(a.a),o.y-a.y+.44*Math.sin(a.a)))continue} // 끌고 가는 손수레가 남에게 닿는 쪽은 안 디딤
      let other=crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,ang)
      if(other){
        if(i===0&&!a.via){
