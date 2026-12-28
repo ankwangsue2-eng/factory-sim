@@ -26,6 +26,7 @@ for(const k of ['B1',...Array.from({length:17},(_,i)=>i+1+'F')]){
  const o=f?data(s,s.indexOf('={',s.indexOf('window.sectionFloors12['))+1):data(s,s.indexOf('{"key":"B1"'))
  if(f===16)o.deck=data(s,s.indexOf('({"walls":'))
  const u=f===1?data(s,s.indexOf('const deck={')):f?o['unit'+f]||o:o,rooms=[],items=[]
+ if(f>1&&f<6)for(let i=u.items.length;i--;)if(/피팅 가림판|\(가림판에\)/.test(u.items[i][1].label||''))u.items.splice(i,1)   // 12/25에 화면에서 뺀 탈의실 앞 가림판(2~5층 27장): 사람 자료·계산대 검사에 안 보이는 벽으로 남아 있던 것(12/28)
  if(f===1)S26.apply(k,u.objs)   // 곡선 매장 배치(12/26): 화면이 쓰는 자리로
  else if(S26.data[k]&&u.items)S26.apply(k,u.items,u.queues)
  const add=(n,t,r)=>{r=rings(r).filter(q=>q.length>2);if(r.length&&area(r[0])>.6&&!/메움/.test(n))rooms.push({n,t,box:box(r[0]).map(v=>+v.toFixed(2)),a:+area(r[0]).toFixed(1),r})}
