@@ -387,6 +387,14 @@ def bake(k):
         for it in range(2):
             t_=np.zeros(vk.max()+1,bool);t_[vk[on_].ravel()]=True;on_=t_[vk].any(1)
         vis[c_[on_]]=True;msk[c_[on_&(msk[c_]==0)]]=255
+    # 둥근 방석·화분처럼 잘게 나뉜 면은 5 cm 점으로 재면 띄엄띄엄 빠져 구멍이 남(10층 창가 의자 방석, 12/28) → 남은 면에 두 변이 닿은 작은 세모는 채움. 유리에서 2.2 m 안 의자의 윗면은 한 변만 닿아도(전부 그러면 파일이 40% 커짐)
+    ed=edges(P);sm=np.nonzero(~vis&(ar>.00005)&(ar<.006)&(N[:,2]>-.2)&(P[...,2].max(1)<2.2))[0];n0=int(vis.sum());gd=np.full(len(sm),9e9)
+    for r_ in [np.array(q,'f8') for p_ in polys for q in p_]:
+        for a_,b_ in zip(r_,np.roll(r_,-1,0)):e=b_-a_;t=np.clip(((ctr_[sm,:2]-a_)@e)/max(e@e,1e-9),0,1);gd=np.minimum(gd,np.hypot(*(ctr_[sm,:2]-a_-t[:,None]*e).T))
+    by_=(gd<2.2)&(seen[sm]>0)&(P[sm][...,2].max(1)<.8)&(N[sm,2]>.25)&(ar[sm]>.0001)
+    for it in range(5):
+        ke=np.zeros(ed.max()+1,bool);ke[ed[vis].ravel()]=True;nk=ke[ed[sm]].sum(1);q_=(nk>=2)|(nk>=1)&by_;vis[sm[q_]]=True;sm=sm[~q_];by_=by_[~q_]
+    say('구멍 채움',int(vis.sum())-n0)
     say('보이는 세모',int(vis.sum()),'/',len(P));msk|=msk[mt];msk[msk==0]=255;P,col,al,N,ar,M,seen,on,msk=[x[vis] for x in(P,col,al,N,ar,M,seen,on,msk)]
     def cg(t,b,col):
         u=np.clip(b[:,0]*G,0,G);v=np.clip(b[:,1]*G,0,G);iu=np.minimum(np.floor(u+1e-6),G-1).astype(int);iv=np.clip(np.minimum(np.floor(v+1e-6),G-1-iu),0,None).astype(int);fu=u-iu;fv=v-iv;T=np.zeros((G+2,G+2),int)
@@ -511,7 +519,8 @@ def write(name,parts):
             q=np.load(W/parts[0]/'glass.npz')
             if len(q['i']) and len(q['p'])<65536:
                 gp=np.stack([q['p'][:,0],q['p'][:,2],-q['p'][:,1]],1).astype('<i2').tobytes();ex+=gp+b'\0'*(-len(gp)%4);ix_=q['i'].astype('<u2').tobytes();ex+=ix_+b'\0'*(-len(ix_)%4);J_['glass']=[len(q['p']),len(q['i'])]
-        js=json.dumps(J_).encode();pp=np.stack([p[:,0],p[:,2],-p[:,1]],1).astype('<i2').tobytes();cc=np.round(np.sqrt(c)*255).astype('u1').tobytes();cc+=b'\0'*(-len(cc)%4)
+        # 빨강·초록 칠은 4 단계씩(2/255 이하, 안 보임) — 묶은 크기가 줄어듦(12/28). 파랑 끝 두 자리는 겹친 면 층수(zfight_inside)
+        js=json.dumps(J_).encode();pp=np.stack([p[:,0],p[:,2],-p[:,1]],1).astype('<i2').tobytes();cc=np.round(np.sqrt(c)*255);cc[:,:2]=np.minimum(np.round(cc[:,:2]/4)*4,252);cc=cc.astype('u1').tobytes();cc+=b'\0'*(-len(cc)%4)
         b=struct.pack('<IIIfIIII',0x36324e49,len(p),len(i),1/300,len(js),0,0,0)+pp+b'\0'*(-len(pp)%4)+cc+(lambda x:x+b'\0'*(-len(x)%4) if ex else x)(i.astype('<u2' if len(p)<65536 else '<u4').tobytes())+ex+js;b=gzip.compress(b,9,mtime=0);(A/f'packs/inside-{name}{suf}.bin').write_bytes(b);out[kind]=(len(i),len(b))
     Image.open(W/parts[0]/'art.png').save(A/f'packs/inside-{name}-art.webp',quality=70,method=6)
     s=(A/'index.html').read_text(encoding='utf8');v='26'+hashlib.md5(b''.join((A/f'packs/inside-{name}{x}').read_bytes() for x in('.bin','-far.bin','.webp','-art.webp'))).hexdigest()[:8]

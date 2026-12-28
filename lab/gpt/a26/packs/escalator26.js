@@ -221,7 +221,7 @@ function install(b,T,sections) {
   return v
  }
  batch.onBeforeRender=(renderer,scene,cam)=>{
-  if(f===0&&!u.live)g.setDrawRange(safetyEnd,guideEnd-safetyEnd)
+  if(f===0&&!u.live||f>8&&window.ESC_OPEN26/* 아래층 속이 보일 때: 구멍 벽 말고 안내판만 */)g.setDrawRange(safetyEnd,guideEnd-safetyEnd)
   else g.setDrawRange(0,idx.length)
  }
  stats.triangles=idx.length/3

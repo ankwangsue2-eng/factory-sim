@@ -2299,11 +2299,14 @@ function lifts18(T,level,scene,opt={}){
   const south=id==='ESC-S',start=south?.85:1.65,finish=L-(south?.85:.05)
   // The southern landing moves 1.65 m inside the old well. The original
   // 2.4 m flat area keeps EV-W1/E1 access independent on both sides.
-  slab(L*.5,0,-oldRise-.361,L,3.998,.302,0x534f49)
+  const pit26=[slab(L*.5,0,-oldRise-.361,L,3.998,.302,0x534f49)]
   for(const k of [-1,1]){
-   slab(L*.5,1.918*k,-oldRise-.13,L,.12,oldRise+.142,0xbfb4a2)/* 옆벽 윗면이 바닥판(0)과 똑같은 높이라 톱니로 번갈아 보였음(12/25 자료로 확인) → 1.2 cm 올린 돌 테두리 */
+   pit26.push(slab(L*.5,1.918*k,-oldRise-.13,L,.12,oldRise+.142,0xbfb4a2))/* 옆벽 윗면이 바닥판(0)과 똑같은 높이라 톱니로 번갈아 보였음(12/25 자료로 확인) → 1.2 cm 올린 돌 테두리 */
    slab((start+finish)/2,1.859*k,0,finish-start,.026,1.115,null)
   }
+  // 9~11층: 아래층(8~10층) 속이 보일 때(index.html ESC_OPEN26)는 구멍 옆벽을 바닥판 두께 0.6 m 만 남기고 밑판은 치움 — 중정에서 아래층 에스컬레이터를 회색 판이 가렸음(12/28)
+  if(index>12&&index<16){let was=false;records.push(()=>{const on=!!globalThis.ESC_OPEN26;if(on===was)return;was=on
+   pit26.forEach((r,k)=>{const b=r.buf,i=r.idx,top=r.y+r.h/2,h=on&&k?.6:r.h;b[i+5]=h;b[i+13]=on&&!k?-480:top-h/2})})}
   // The landing is made of the storey's own floor. No overlay tile.
   for(let lane=0;lane<2;lane++){
    const v=(lane?-.867:.867)*(id==='ESC-W'?1:-1)

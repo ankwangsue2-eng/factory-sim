@@ -31,6 +31,13 @@ def yard4():
 def curve():
  s=(A/'index.html').read_text(encoding='utf8');i=s.index('window.JYP_DATA=')+16;return json.JSONDecoder().raw_decode(s[i:])[0]
 TILES={'4F':[18],'7F':[3,33,63],'8F':[23,56],'9F':[30,58],'10F':[36,60],'11F':[45,68],'14F':[64],'15F':[66],'16F':[66],'17F':[66],'1F':[2]} # 자세 가운데 y(도면) — 한 번에 앞뒤 35 m 담김
+# 아직 받는 중인 그림·자료 수(그림이 덜 온 채로 뽑으면 간판·차림표가 빠지거나 엉뚱한 무늬가 구워짐, 12/28 7·9·10층)
+BUSY="""(()=>{let n=0;window.BUSY26=()=>n;const d=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src');Object.defineProperty(HTMLImageElement.prototype,'src',{...d,set(v){n++;let on=true;const z=()=>{if(on){on=false;n--}};this.addEventListener('load',z,{once:true});this.addEventListener('error',z,{once:true});setTimeout(z,60000);d.set.call(this,v)}})
+for(const k of ['fetch','createImageBitmap']){const f=window[k];window[k]=function(...a){n++;const r=f.apply(this,a);r.then(()=>n--,()=>n--);return r}}})()"""
+# 층 보기는 지금 보는 쪽에서 등진 벽면을 안 그림 → 남쪽에서만 뽑으면 서·북쪽을 보는 벽면·마감이 빠져 밖에서 민 벽으로 보였음(7층 서쪽 창 나무 벽, 12/28) → 북·동·서에서도 한 번씩
+def turns(k):
+ T=TILES[k]
+ return T if k in('1F','4F') else T+[[y,300,3.1416] for y in T]+[[y,x,a] for a in(1.5708,-1.5708) for y in((20,58) if len(T)>1 else (64,)) for x in(282,318)]
 def run(js,calls):
  """화면 안 명령 js(파일)를 calls=[(이름,인자)…] 순서로 실행(브라우저 한 번). 인자 안의 None = 결과 받는 주소"""
  class H1(H):
@@ -47,7 +54,7 @@ def run(js,calls):
  with sync_playwright() as w:
   b=w.chromium.launch(executable_path=os.environ.get('CHROME','/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for n,a in calls:
-   p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(600000);p.goto(f'http://127.0.0.1:{w2.server_port}/{A.name}/index.html',wait_until='domcontentloaded');p.evaluate('async()=>{await window.ready;setDay(0)}');print(n,p.evaluate(code(a)));p.close()
+   p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(600000);p.add_init_script(BUSY);p.goto(f'http://127.0.0.1:{w2.server_port}/{A.name}/index.html',wait_until='domcontentloaded');p.evaluate('async()=>{await window.ready;setDay(0)}');print(n,p.evaluate(code(a)));p.close()
   b.close()
 def dump(floors):
  P=plans();calls=[];t=time.time()
@@ -55,7 +62,7 @@ def dump(floors):
   (OUT/k).mkdir(parents=True,exist_ok=True)
   for f in (OUT/k).glob('*'):f.unlink()
   box=[18,-13,62,16] if k=='1F' else [54,8,68.5,28,11.5,8,26,28] if k=='4F' else []
-  calls.append(('inside_'+k,[k,rings(k),17,box,-1,-13,81,79,24,TILES[k],True,None,k]))
+  calls.append(('inside_'+k,[k,rings(k),17,box,-1,-13,81,79,24,turns(k),True,None,k]))
  for k in floors: # 뽑는 순간의 진열 지문 → 구워 담을 때 tools/inside_stamp.json 에 적힘
   if not k.startswith('cafe'):subprocess.run(['node',str(A.parents[2]/'tools/inside_fresh_check.cjs'),'--지문',k,str(OUT/k/'stamp.json')],check=True)
  run(A/'tools/inside26.js',calls)
