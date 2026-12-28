@@ -986,6 +986,8 @@ function bindings(a,t){
  else if(m==='ask'){A=local(-.165,1.089,.36);B=local(.16,1.023,.279)}
  else if(m==='tell'){A=local(-.14,1.123,.298);B=local(.2,.966,.189)}
  else if(m==='mop')tool='mop'
+ // 반 미터 앞 사람에게 숙여 말하면 두 머리가 겹쳐 보였음(지하 1층 0.266 m, 12/29). 가까울수록 덜 숙임
+ if(m==='tell'||m==='ask'){const b=a.f?.nav?.near(a.rx,a.ry,a,.78);if(b)weight*=cap((hypot(b.x-a.rx,b.y-a.ry)-.42)/.36)}
  if(j.wheel&&o.role==='guest')return {m:'wheel',clip:'sofa30',u:.83,weight:1}
  if(!clip&&!A)return null
  return {m,A,B,clip:clip||'tap30',u,weight,tool}
