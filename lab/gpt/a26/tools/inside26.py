@@ -233,6 +233,10 @@ def ride(P,P0,N,ar,say):
                 on[i]=h[0];w=(d1[h]*sg[i]).max()+.005-d1[i]*sg[i]
                 if w>0:P[i]+=N[i]*w;k_+=1
     say('판과 같이 옮긴 작은 것',k_);return P,on
+def edge0(im,C):
+    """칸의 첫 줄(왼쪽·위)이 점 가운데와 꼭 겹쳐 안 찍힌 것을 바로 옆 점으로 채움. 안 그러면 구멍 난 면으로 잘못 알고 벽을 세모로 잘라 냄(11층 서쪽 창 안 베이지 세모들, 12/29)"""
+    for ax in(0,1):
+        a=im if ax else im.transpose(1,0,2);p=a[:,0::C];q=a[:,1::C];m=(p[...,3]<128)&(q[...,3]>127);p[m]=q[m]
 def box(z,b):
     z=np.pad(z.astype('f4'),b,mode='constant')
     for ax in(0,1):
@@ -253,7 +257,7 @@ def atlas(k,d,info,on,seen,say,mate,paint,plain,rot,ar):
     for i in cand:
         id,C,cols,c=H[on[i]];f=(id,C)
         if f not in F:F[f]=np.memmap(d/f'hi_{id}_{C}.bin','u1','r').reshape(-1,cols*C,4)
-        y,x=c//cols*C,c%cols*C;t=turn(np.asarray(F[f][y:y+C,x:x+C]),rot[i]);yy,xx=np.mgrid[0:C,0:C];ins=xx+yy<C-1;a=t[ins]
+        y,x=c//cols*C,c%cols*C;t=np.array(F[f][y:y+C,x:x+C]);edge0(t,C);t=turn(t,rot[i]);yy,xx=np.mgrid[0:C,0:C];ins=xx+yy<C-1;a=t[ins]
         if len(a)==0 or (a[:,3]>127).mean()<.08:continue
         c3=a[a[:,3]>127][:,:3].astype(int);cv=(a[:,3]>127).mean()
         if cv<.97: # 촘촘한 구멍(그물·타공판)은 멀리서 지글거리니 고른 색으로
@@ -325,7 +329,7 @@ def bake(k):
         if not f.exists(): # 화면색을 못 구운 것은 원래 칠로
             for j,(p,q) in enumerate(BARY):col[m,j]=C[m,0]*(1-p/G-q/G)+C[m,1]*p/G+C[m,2]*q/G
             continue
-        Cn=a.get('cols',COLS);im=np.fromfile(f,'u1').reshape(-1,Cn*CELL,4);cx=(ci[m]%Cn)*CELL;cy=(ci[m]//Cn)*CELL
+        Cn=a.get('cols',COLS);im=np.fromfile(f,'u1').reshape(-1,Cn*CELL,4);edge0(im,CELL);cx=(ci[m]%Cn)*CELL;cy=(ci[m]//Cn)*CELL
         for j,(p,q) in enumerate(BARY):
             x=min(int(p/G*(CELL-2)+.3),CELL-2);y=min(int(q/G*(CELL-2)+.3),CELL-2-x);v=im[cy+y,cx+x];col[m,j]=lin(v[:,:3].astype('f4'));al[m,j]=v[:,3]>=128
         w=al[m].sum(1);q=(w>0)&(w<len(BARY))
