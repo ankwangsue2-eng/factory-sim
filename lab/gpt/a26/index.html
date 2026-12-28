@@ -4669,6 +4669,8 @@ window.ANS_CLOSE195=(()=>{
  function sync(){
   const below=below26()
   ceil12(below);const plug=levels.get('10F')?.plug;if(plug)plug.visible=!below
+  // 9~11층을 볼 때 바로 아래층(8~10층) 속이 진짜 모형으로 보이면, 아래층을 안 그리던 때 세운 에스컬레이터 구멍 안쪽 벽·바닥(escalator26.js, commons.js low24)은 접음 — 중정에서 보면 아래층 에스컬레이터 앞을 회색 판으로 막고 있었음(12/28)
+  {const n=below?parseInt(activeKey):0,r=n>8&&n<12&&levels.get(n-1+'F')?.real;window.ESC_OPEN26=!!r&&typeof r==='object'}
   world.visible=!lower||!!below;actors.visible=!lower
   // 네 층 모두 진짜 모형(가운데 층 하나만 고르지 않음, 광수 12/24 밀고 확대해도 안 바뀌게).
   // 세로 110 m 안으로 다가오면 미리 받아 두고(처음 켤 때는 안 받음), 받은 뒤에는 어느 배율에서도 그대로. 화면 밖 층은 안 그림.
