@@ -1,2 +1,9 @@
-sh tools/vmd_people.sh out 1F:160 8F 9F 10F
-sh tools/vmd_people.sh out 2F 3F 4F 5F 6F 7F
+# 지적 장부 안 닫힌 줄 확인 사진(ledger_shots.py). 앞서 있던 줄은 # 으로 둠
+python3 tools/ledger_shots.py out B1 B2 B3 B4 B5
+python3 tools/ledger_shots.py out 1F 2F
+python3 tools/ledger_shots.py out 3F 4F 5F
+python3 tools/ledger_shots.py out 6F 7F 8F
+python3 tools/ledger_shots.py out 9F 10F 11F 12F
+python3 tools/ledger_shots.py out 13F 14F 15F 16F 17F
+# sh tools/vmd_people.sh out 1F:160 8F 9F 10F
+# sh tools/vmd_people.sh out 2F 3F 4F 5F 6F 7F
