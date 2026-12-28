@@ -8,10 +8,10 @@ import inside26 as B
 from void26_dump import VOID
 D_=Path(sys.argv[1]);A=Path(__file__).resolve().parent.parent;info=json.loads((D_/'info.json').read_text());inf=info['info']
 P=np.fromfile(D_/'pos.bin','f4').reshape(-1,3,3).astype('f8');M=np.fromfile(D_/'mi.bin','u2');ci=np.fromfile(D_/'ci.bin','u4');n=len(P)
-bad=np.array([bool(B.SKIP.search(a['name']) or B.SKIP.search(a['path'])) or a['op']<.6 or '바닥·빛 지도' in a['name'] for a in inf])[M]
+bad=np.array([bool(B.SKIP.search(a['name']) or B.SKIP.search(a['path'])) or a['op']<.6 or '바닥·빛 지도' in a['name'] or '영상 시안 43' in a['name'] for a in inf])[M]
 c=P.mean(1);inn=np.zeros(n,bool);E=.3;lo=P.min(1);hi=P.max(1)
 for v in VOID:inn|=(hi[:,0]>v[0]-E)&(lo[:,0]<v[2]+E)&(hi[:,1]>v[1]-E)&(lo[:,1]<v[3]+E)
-# 안 계단(디딤·계단판·난간·밑 막음)은 12층 장면이 진짜로 그림(index.html STAIR42 와 같은 자리) → 여기서는 뺌. 벽 면(x 한 값)은 남김
+# 안 계단(디딤·계단판·난간·밑 창고 벽)과 미디어아트관 영상(장부 43)은 12층 장면이 진짜로 그림(index.html STAIR42 와 같은 자리) → 여기서는 뺌. 벽 면(x 한 값)은 남김
 STAIR=[[8.02,53,9.6,60.52],[65.86,51.36,69.14,55.92]]
 def stair(P,C): # C = 세모마다 평균 색(0~255)
     lo=P.min(1);hi=P.max(1);o=np.zeros(len(P),bool);ar=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)/2
