@@ -13,7 +13,7 @@ if(OLD)delete d.F.doors
 const FOLK='FFMFMFFMFMFM'.split(''),DD={[FL]:d.D},PP={...d.P,floors:{[FL]:d.F}},gear=d.F.gear,store=TD&&gear?E.createStore6(d.F,{ground:d.ground,floor:FL}):null;let tc=null,time=0
 // 승강기 문: 부르면 4초 뒤 0.8초에 걸쳐 열려 4.6초(엔진의 시험용과 같음)
 const call={},lift={open:id=>time>=call[id]&&time<call[id]+4.6?min(1,(time-call[id])/.8+.05):0,call:id=>{if(!(call[id]>time-6))call[id]=time+4}}
-const s=E.simulation(DD,PP,d.guests||320,SEED,process.env.LOG?2:true,lift,FOLK,TD?{touch:tc=E.createTouch(TD,{onMove:(...v)=>store?.X.moved(...v)}),carry:(a,bag)=>E.carry6(a,{floor:FL,bag,ground:d.ground}),ext:store?E.serve26(store,{ground:d.ground}):undefined,food:gear?E.createFoodhall(DD,PP,{ground:d.ground,female:a=>FOLK[a.face6]==='F'}):null}:{}),f=s.frames[FL]
+const s=E.simulation(DD,PP,d.guests||320,SEED,process.env.LOG?2:true,lift,FOLK,TD?{touch:tc=E.createTouch(TD,{onMove:(...v)=>store?.X.moved(...v)}),carry:(a,bag)=>E.carry6(a,{floor:FL,bag,ground:d.ground}),ext:store?E.serve26(store,{ground:d.ground}):undefined,food:gear&&!d.F.retail?E.createFoodhall(DD,PP,{ground:d.ground,female:a=>FOLK[a.face6]==='F'}):null}:{}),f=s.frames[FL]
 const W=s.ways,live=new Map((W?.all||[]).map(q=>[q.i,q])),was=new Map(),n={},shut=[],leafHit=new Map(),used={};let cross=0
 const state=(q,a)=>{const w=live.get(q.i);if(w)return W.open(w);return q.kind==='open'||q.kind==='held'?1:q.kind==='ev'?(a.ride6?.port?.id?lift.open(a.ride6.port.id):0):0}
 s.advance(0,FL,true);const t0=Date.now()

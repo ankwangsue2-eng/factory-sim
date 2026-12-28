@@ -212,12 +212,22 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    a.sex33||a.sex||({guest_26:'F',guest_27:'M'})[a.work6]||(a.role==='guest'?looks[a.face6]:null)
  // 사무실 바퀴 의자(긴 의자·쉼터 의자 말고)
  const deskSeats=f=>f.desk15??=f.rests.filter(v=>{const c=v.q[3]>=0&&D[f.key].chairs[v.q[3]];return c&&!c[8]&&c[4]>=.58&&c[4]<=.66&&!v.only&&!v.q.off6})
+ // 의자 한 자리에 한 사람: 같은 의자를 다른 목록(쉬는 자리·장면·나들이)이 따로 예약해 둘이 앉던 것을 여기 하나로 막음(장부 25, 5·12층). 앉아 있거나, 그리로 가는 중이거나, 예약한 사람이 있으면 참
+ function seatBusy(f,p,self=null){
+   if(!f||!(p?.[3]>=0))return false
+   for(const b of active){if(b===self||b.f!==f)continue
+     const g=b.goal,q=b.slot&&(b.slot.q||b.slot.seat)
+     if(b.chair===p[3]&&!(b.exitChair>=0&&!b.seat9)||g?.[3]===p[3]||q?.[3]===p[3])return true
+     if(b.chair>=0&&(b.x-p[0])**2+(b.y-p[1])**2<.2025||g?.[3]>=0&&(g[0]-p[0])**2+(g[1]-p[1])**2<.2025)return true
+   }
+   return false
+ }
  function freeSlot(arr,nav,x,y,range=0,filter=null){
    if(!arr.length)return null
    let start=Math.floor(random()*arr.length),best=null,score=1e9
    for(let i=0;i<arr.length;i++){
      let v=arr[(start+i)%arr.length],p=v.q||v.seat||v
-     if(v.reserved38||v.courtBusy38||v.owner||nav.shut37?.(p[0],p[1])||v.only&&(!who6||v.only!==sexOf(who6))||filter&&!filter(v)||nav.part&&!nav.same(x,y,p)||nav.near(p[0],p[1],null,.56))continue
+     if(v.reserved38||v.courtBusy38||v.owner||nav.shut37?.(p[0],p[1])||v.only&&(!who6||v.only!==sexOf(who6))||filter&&!filter(v)||nav.part&&!nav.same(x,y,p)||nav.near(p[0],p[1],null,.56)||p[3]>=0&&seatBusy(frames[nav.key],p,who6))continue
      if(!range){if(!v.blockedExit29&&!nav.inWC38(p[0],p[1]))return v;continue}
      // 대기 위치와 겹치는 벤치만 건너뛴다. 다른 자리의 추첨 순서는 유지한다.
      let s=dsq(p[0]-x,p[1]-y)+random()*range

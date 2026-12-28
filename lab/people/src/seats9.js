@@ -150,6 +150,7 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
  // 길 위에 남이 없나, 남의 대본과 안 겹치나
  function clear(a,p,f,r=.5){for(const z of p.zone){const o=f.nav.near(z[0],z[1],a,r);if(o&&!(o.chair===p.j))return false}
   {const o=f.nav.near(p.q0[0],p.q0[1],a,r);if(o&&!(o.chair>=0))return false}
+  for(const b of active)if(b!==a&&b.f===f&&b.chair>=0&&(b.chair===p.j&&(b.sat9===p.j||b.sit4>.3)||hypot(b.x-p.q0[0],b.y-p.q0[1])<.42&&!b.goal))return false // 이미 앉은 사람이 있는 자리에는 안 앉음(다 돌아가면 다른 자리를 고름)
   if(sideTaken(a,p,f))return false
   // 안쪽 자리 사람이 나오려고 기다리면 그 길 위 자리에 새로 앉지 않음
   if(a.chair<0)for(const o of leaving)if(o!==a&&o.f===f&&o.rising9&&!o.seat9&&o.goal){const w=o.plan9||null;if(w)for(const u of [...w.side,...w.zone])if(hypot(u[0]-p.q0[0],u[1]-p.q0[1])<.499)return false}
