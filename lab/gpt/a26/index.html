@@ -432,7 +432,7 @@ window.R6Health=(()=>{
  }
  ctx.failure=(e,name)=>{
   if(ctx.stopped)return
-  if(ctx.lost)return/* 끊긴 동안의 오류는 끊김 탓: 되살아날 때(또는 15초 뒤) 한꺼번에 다룸 */
+  if(ctx.lost||ctx.gl?.isContextLost?.())return/* 끊긴 동안의 오류는 끊김 탓(끊김 소식보다 오류가 먼저 올 때도 있음): 되살아날 때(또는 15초 뒤) 한꺼번에 다룸 */
   // 막 되살린 뒤에 난 오류는 그래픽 탓이므로 한 번 새로 엶
   if(performance.now()<mend45&&again45(e?.message||e))return
   halt(e)
@@ -517,7 +517,7 @@ window.R6Health=(()=>{
     if(my!==turn||ctx.lost||ctx.stopped)return
     box.hidden=true;mend45=performance.now()+20000
     boot.stats.restored45=(boot.stats.restored45||0)+1
-   }catch(e){if(my===turn&&!ctx.lost&&!ctx.stopped&&!again45(e?.message||e))halt(e)}
+   }catch(e){if(my===turn&&!ctx.lost&&!ctx.gl.isContextLost()&&!ctx.stopped&&!again45(e?.message||e))halt(e)}
    finally{if(my===turn)ctx.mending=false}
   })
  })
@@ -5385,7 +5385,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    if(['B1','6F','7F','16F'].includes(key)&&new URLSearchParams(location.search).get('menu42')!=='0')globalThis.Menu42=[]
    parkOutside26(key)
    if(window.Memory36)await Memory36.enter(key)
-   if(window.ANS_MEMORY39&&key==='B1')Memory39.outside=Memory39.compact([S,D])
+   if(window.ANS_MEMORY39&&key==='B1')Memory39.compactLater([S,D],v=>{Memory39.outside=v})
    if(!fromStreet)await boot.frame()
    const {floorPack,broad,equip26,rr33}=floorPacks26(key)
    /* 따로 여는 파일도 묶음과 함께 받기 시작(여는 차례는 그대로) */
@@ -5441,8 +5441,12 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
   await GPU46.prepare(()=>{B5.pose(readPose());B5.render(b5Time)},()=>{B5.resize();dirty=true})
   B5.pose(readPose());B5.render(b5Time)
   programs26.sweep()
-  if(window.ANS_MEMORY39&&key==='B1')Memory39.food=Memory39.compact([B5.C?.scene?.parent||B5.C?.scene,window.Unit21?.scene])
+  if(window.ANS_MEMORY39&&key==='B1')Memory39.compactLater([B5.C?.scene?.parent||B5.C?.scene,window.Unit21?.scene],v=>{Memory39.food=v})
   Loader18.commit(key);Open45.commit();Warm26.begin();setTimeout(()=>{if(!loadingFloor&&activeKey===key)aheadNear26()},2500)
+  if(key==='B1')setTimeout(()=>{// 전체 보기에서 처음 나오는 셰이더 미리 걸기
+   if(window.B5?.level!=='B1'||loadingFloor)return
+   const q=readPose();if(q[5]<120)GPU46.scout(()=>{B5.pose([308.65,1,-10.45,.18,1.05,Math.max(171,170*innerHeight/innerWidth)]);B5.render(b5Time)},()=>{B5.pose(readPose(),true);B5.resize();dirty=true})
+  },600)
   window.Memory36?.opened(key)
   last=0;dirty=true;statFrames=0;statStart=0
   if(boot.stats.directValet)boot.done(R)
@@ -5456,7 +5460,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
   clearMenu42()
   console.error(e);window.B5?.dispose();window.B5=null;loadingFloor=null;ctl.enabled=true
   if(boot.stats.directValet){R6Health.failure(e);return null}
-  if(!R6Health.stopped&&!R6Health.lost&&!(R6Health.mending&&!R6Health.again46)){
+  if(!R6Health.stopped&&!R6Health.lost&&!R.getContext().isContextLost()&&!(R6Health.mending&&!R6Health.again46)){
    R.setRenderTarget(null);R.setScissorTest(false);const stage=R6Health.phase;leaveB5();draw();R6Health.floorError(e,key,stage)
   }
   return null
@@ -5533,7 +5537,7 @@ Rest26.meter(R)
 let last=0,statStart=0,statFrames=0
 function tick(now){
  requestAnimationFrame(tick)
- if(document.hidden||loadingFloor||GPU46.busy||R6Health.lost||R6Health.stopped||!innerHeight||!innerWidth)return
+ if(document.hidden||loadingFloor||GPU46.busy||R6Health.lost||R6Health.stopped||GPU46.waiting()||!innerHeight||!innerWidth)return
  if(boot.stats.directValet&&!lower)return
  if(!boot.stats.fullMs){if(document.body.classList.contains('preview'))getControls();return}
  getControls();floorStep()
@@ -5545,7 +5549,7 @@ function tick(now){
  if(!lower&&!paused){CINEMA.deckTick?.(dt);b5Time+=dt;if(syncVacancies(b5Time))dirty=true}
  if(follow&&!paused){target.set(follow.x,follow.y+.94,follow.z);dirty=true}
  clarity.sample(now,dirty)
- if(dirty&&lower&&window.B5&&activeKey.endsWith('F')&&GPU46.ahead(()=>{updateCamera();B5.pose(readPose());B5.render(b5Time)},()=>{B5.resize();dirty=true})){last=now;return}
+ if(dirty&&(lower?window.B5&&!/^B[2-5]$/.test(activeKey):boot.stats.fullMs)&&GPU46.ahead(...(lower?[()=>{updateCamera();B5.pose(readPose());B5.render(b5Time)},()=>{B5.resize();dirty=true}]:[()=>{dirty=true;draw(0)},()=>{dirty=true}]))){last=now;return}
  Rest26.begin26(now,lower?activeKey:'외부')
  if(dirty)GPU46.stamp(now)
  if(!paused||dirty||(lower&&B5?.wallBusy))(lower?drawB5:draw)(paused?0:dt)

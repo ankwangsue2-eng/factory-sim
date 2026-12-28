@@ -12,6 +12,6 @@ with sync_playwright() as w:
     p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(2500);os.environ.get('MIN') and p.evaluate('m=>Day33.seek(m)',int(os.environ['MIN']));y=p.evaluate('()=>readPose()[1]')
     for n in cells:
       q=[307,y,-8,0,1.2,max(188,146/(390/844))] if n==0 else [*(lambda v:[v[0],y,v[1],0,v[3] if len(v)>3 else 1.0,v[2] if len(v)>2 else 46])([float(t) for t in n.split(':')])] if isinstance(n,str) else [C[n-1][0],y,C[n-1][1],0,1.0,46]
-      p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',q);p.wait_for_timeout(2500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(500);p.screenshot(path=f'{out}/{f}_칸{str(n).replace(":","_").zfill(2)}.jpg',type='jpeg',quality=78)
+      p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',q);p.wait_for_timeout(2500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(500);p.evaluate('async()=>{await window.GPU46?.calm?.()}');p.screenshot(path=f'{out}/{f}_칸{str(n).replace(":","_").zfill(2)}.jpg',type='jpeg',quality=78)
     print(f,'오류',er[:3],p.evaluate('()=>JSON.stringify({calls:R.info.render.calls,tri:B5.C?.staticBatch?.triangles})'),flush=True);p.close()
   b.close()

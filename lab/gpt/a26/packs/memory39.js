@@ -51,8 +51,21 @@
   Object.defineProperty(target,key,{enumerable:true,configurable:true,
    get(){return restore(ref?.deref()||unpack(p,C,bytes))},set:restore})
  }
- function compact(roots){
-  const seen=new WeakSet()
+ // 쉬는 틈에 조금씩: 층을 여는 길에서 한꺼번에 접으면 0.7초 멈춤(12/29). 결과는 compact 와 같음
+ function compactLater(roots,done){
+  const it=compactSteps(roots)
+  const idle=fn=>G.requestIdleCallback?requestIdleCallback(fn,{timeout:1500}):setTimeout(fn,60)
+  const step=()=>{
+   if(G.R6Health?.opening||G.R6Health?.lost)return idle(step)
+   const t=performance.now();let r
+   do{r=it.next();if(r.done){done?.(r.value);return}}while(performance.now()-t<4)
+   idle(step)
+  }
+  idle(step)
+ }
+ function compact(roots){const it=compactSteps(roots);for(;;){const r=it.next();if(r.done)return r.value}}
+ function* compactSteps(roots){
+  const seen=new WeakSet(),list=[]
   const dict=new Int32Array(65536)
   let before=0,after=0,count=0
   function keep(a){
@@ -63,16 +76,18 @@
    if(!v||v.byteLength<32768||v.byteLength%4||v.byteLength!==v.buffer.byteLength)return
    seen.add(a)
    const bytes=v.byteLength,p=pack(v,dict)
-   if(!p)return
+   if(!p)return true
    hold(a,'array',p,v.constructor,bytes,typeof WeakRef==='function'?new WeakRef(v):null)
    count++;before+=bytes;after+=p.byteLength
+   return true
   }
   for(const root of roots)root?.traverse(o=>{
    const g=o.geometry
    if(!g||o.isSkinnedMesh||o.isInstancedMesh||g.isInstancedBufferGeometry)return
-   for(const a of Object.values(g.attributes))keep(a)
-   keep(g.index)
+   for(const a of Object.values(g.attributes))list.push(new WeakRef(a))
+   if(g.index)list.push(new WeakRef(g.index))
   })
+  for(const r of list){const a=r.deref();if(a&&keep(a))yield}
   return {count,before,after}
  }
 
@@ -200,5 +215,5 @@
   return s
  }
 
- G.Memory39={bin44,body44,compact,place,read,source,image,info:()=>({outside:G.Memory39.outside,food:G.Memory39.food})}
+ G.Memory39={bin44,body44,compact,compactLater,place,read,source,image,info:()=>({outside:G.Memory39.outside,food:G.Memory39.food})}
 })(globalThis)

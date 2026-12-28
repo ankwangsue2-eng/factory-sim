@@ -17,7 +17,7 @@ with sync_playwright() as w:
   try:
     p.goto(f'http://127.0.0.1:8977/a26/index.html{Q}',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');R['처음 여는 초']=round(time.time()-t)
     p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
-    snap=lambda n:(p.screenshot(path=f'{out}/{fl}_{n}.jpg',type='jpeg',quality=78),R['사진'].append(n))
+    snap=lambda n:(p.evaluate('async()=>{await window.GPU46?.calm?.()}'),p.screenshot(path=f'{out}/{fl}_{n}.jpg',type='jpeg',quality=78),R['사진'].append(n))
     go=lambda x,y,z,a,e,h,ms=2500:(p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[x,y,z,a,e,h]),p.wait_for_timeout(ms),p.evaluate('()=>{dirty=true}'),p.wait_for_timeout(500))
     if fl=='밖':
       p.wait_for_timeout(9000);snap('처음')
@@ -165,7 +165,7 @@ with sync_playwright() as w:
                 h=(v['h'] if v['h'] is not None else y)+.92+v['dy']
                 pose=[v['tx'],h,v['tz'],angles[label],.42 if label else 1.07,8.2 if who['gate'] else 6.55]
                 p.evaluate("a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true;return new Promise(ok=>requestAnimationFrame(()=>requestAnimationFrame(()=>ok(true))))}",pose)
-                im=Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB')
+                p.evaluate('async()=>{await window.GPU46?.calm?.()}');im=Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB')
                 images.append(im.resize((390,844)).crop((0,147,390,697)))
           finally:
             p.evaluate('''()=>{

@@ -48,7 +48,7 @@ with sync_playwright() as w:
       y=p.evaluate('()=>readPose()[1]');r=p.evaluate(PICK,[N,({'only':1,'list':SP} if SP else None) or ((FIXS.get(f) or [[307,-34,'가운데']]) if os.environ.get('FIX') else None)]);json.dump(r,open(f'{out}/근_{f}.json','w'),ensure_ascii=False);print(f,'사람',r.get('all'),r.get('kinds'),r.get('err',''),flush=True)
       for i,s in enumerate(r['spots'],1):
         p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[s['x'],y,s['z'],YAW,TILT,H]);p.wait_for_timeout(2500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(400)
-        a=Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=85))).convert('RGB');p.wait_for_timeout(1000);c=Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=85))).convert('RGB')
+        p.evaluate('async()=>{await window.GPU46?.calm?.()}');a=Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=85))).convert('RGB');p.wait_for_timeout(1000);c=Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=85))).convert('RGB')
         M=Image.new('RGB',(a.width*2+8,a.height+22),'white');M.paste(a,(0,22));M.paste(c,(a.width+8,22));ImageDraw.Draw(M).text((4,4),f"{f} #{i} x{s['x']} z{s['z']} n{s['n']} {s['why']} {s['states']}".encode('ascii','replace').decode(),fill='black');M.save(f'{out}/근_{f}_{i:02d}.jpg',quality=82)
       print(f,'곳',len(r['spots']),'오류',er[:3],flush=True)
     except Exception as x:print(f,'실패',str(x)[:300],flush=True)
