@@ -16,7 +16,7 @@ wheelsay="'가장 가까운 남 '+Math.min(9,...L.filter(b=>b!==a).map(b=>d(a,b)
 seat=lambda c:"L.find(a=>{const c=f.src.chairs[a.chair];return c&&a.sit4>.98&&!a.seat9&&(%s)})"%c
 cart="L.find(a=>(a.cart7||a.trolley7)&&a.goal&&L.some(b=>b!==a&&b.goal&&!(b.sit4>.1)&&b.master!==a&&d(a,b)<1.5&&d(a,b)>.4))"
 J=[ # 줄, 층(빈칸=모두), 이름, 찾기, 덤(n 장수, dt 간격 초, max 기다림 초, H 높이 m, say 숫자, still 그 자리에 고정)
- (1,'16F','14번문_지나는순간',door('q.i===14'),dict(still=1,say=doorsay,max=400,H=5)),
+ (1,'16F','14번문_지나는순간',door('q.i===14'),dict(still=1,n=9,dt=.5,say=doorsay,max=400,H=5)),
  (1,'1F','수유실_미닫이',door("q.kind==='slide'&&(f.src.privy||[]).some(r=>r.sex==='A'&&r.p.some(p=>Math.hypot(p[0]-q.x,p[1]-q.z)<2.2))"),dict(still=1,say=doorsay,max=500,H=5)),
  (1,'','지나가는_문',door('true'),dict(still=1,say=doorsay,max=240,H=5)),
  (2,'1F 2F 3F 4F 5F 6F 7F 8F 9F 10F','매장진열','spots',dict(H=11)),
@@ -32,7 +32,7 @@ J=[ # 줄, 층(빈칸=모두), 이름, 찾기, 덤(n 장수, dt 간격 초, max 
  (27,'17F','휠체어_곁',wheel%'1.3',dict(say=wheelsay,max=400)),
  (31,'5F 6F','수레_곁을_지남',cart,dict(max=400,say=wheelsay)),
  (32,'11F 14F','선_직원',"L.find(a=>a.role!=='guest'&&!a.goal&&!(a.sit4>.1)&&/ready|look|at_|idle/.test(a.state)&&!(M['s'+a.id]>8)&&(M['s'+a.id]=(M['s'+a.id]||0)+1)>6)",dict(dt=1.2,say="a.role+' '+a.state")),
- (41,'B1','식판_넣는순간',"L.find(a=>a.state==='giveBack'||a.state==='return'&&a.rack&&Math.hypot(a.rx-a.rack.q[0],a.ry-a.rack.q[1])<.9)",dict(max=900,dt=.45,H=3.2,say="a.state")),
+ (41,'B1','식판_넣는순간',"L.find(a=>a.state==='giveBack'||a.state==='return'&&a.rack&&Math.hypot(a.rx-a.rack.q[0],a.ry-a.rack.q[1])<.9)",dict(max=900,dt=.45,H=3.6,turn=2.4,say="a.state")),
  (46,'14F','주방조리대','at:310.4,-52.3',dict(dt=3,say="'조리대 안 사람 '+L.filter(a=>Math.hypot(a.rx-310.35,a.ry+52.3)<.3).length+'명'",still=1,H=6)),
 ]
 FIND='''async([w,m])=>{const F=new Function('L','f','s','M','near','d','x','z','a','return ('+w+')'),M=window.M9={};for(let i=0;i<m*5;i++){if(i%40===39)await new Promise(r=>setTimeout(r,0));S9.go(.2);const e=People6.live,s=e.sim,f=s.frames[e.key],L=[...s.active].filter(a=>a.f===f&&Number.isFinite(a.rx)),d=(a,b)=>Math.hypot(a.rx-b.rx,a.ry-b.ry),r=F(L,f,s,M,(a,q)=>L.some(b=>b!==a&&d(a,b)<q),d);
@@ -77,10 +77,14 @@ with sync_playwright() as w:
         try:
           S=[];cap=[];H=o.get('H',4.5)
           if find in SPOT:
-            for x,z,y in p.evaluate(SPOT[find],F):S.append(shot(p,x,z,y,.95,H));cap.append(f'{x:.1f},{z:.1f}')
+            Q=p.evaluate(SPOT[find],F)
+            if Q:shot(p,*Q[0],.95,H)
+            for x,z,y in Q:S.append(shot(p,x,z,y,.95,H));cap.append(f'{x:.1f},{z:.1f}')
           else:
             r=p.evaluate(CROWD) if find=='crowd' else dict(zip(('x','z'),map(float,find[3:].split(','))),yaw=.6,id=-1) if find.startswith('at:') else p.evaluate(FIND,[find,o.get('max',200)])
             if r:
+              shot(p,r['x'],r['z'],r['yaw'],.9,H) # 카메라가 자리 잡게 한 장 버림(첫 장이 층 전체로 찍히던 것)
+              r['yaw']+=o.get('turn',0)
               for k in range(o.get('n',6)):
                 q=p.evaluate(SEE,[o.get('say',''),r['id'],r['x'],r['z'],o.get('still',0)]);S.append(shot(p,q['x'],q['z'],r['yaw'],.9,H));cap.append(q['say'])
                 p.evaluate('d=>{for(let t=0;t<d-1e-6;t+=.05)S9.go(Math.min(.05,d-t))}',o.get('dt',.35))
