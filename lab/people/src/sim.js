@@ -239,7 +239,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  const full7=(f,x,y,a)=>{let n=0;for(const b of active)if(b!==a&&b.f===f&&!(b.chair>=0)&&!(a?.party29&&b.party29===a.party29)&&(b.goal?dsq(b.goal[0]-x,b.goal[1]-y):dsq(b.x-x,b.y-y))<2.9&&++n>3)return true;return false}
  // 붐빔 표(5 m 칸, 5초쯤 뒤따름): 갈 곳을 고를 때 거기까지의 길목이 붐비면 덜 고름
  function heat7(f){const H=f.heat7||(f.heat7=new Float32Array(20*22));for(let i=0;i<H.length;i++)H[i]*=.8;for(const a of active)if(a.f===f&&!(a.chair>=0)){const i=((a.x-256)/5|0)+20*((a.y+66)/5|0);if(H[i]!==undefined)H[i]+=.2}}
- const jam7=(f,x,y,u,v)=>{const H=f?.heat7;if(!H)return 0;const d=Math.hypot(u-x,v-y),n=Math.max(1,Math.ceil(d/5));let s=0;for(let i=1;i<=n;i++){const h=H[((x+(u-x)*i/n-256)/5|0)+20*((y+(v-y)*i/n+66)/5|0)]||0;s+=Math.max(0,h-4)}return s}
+ const jam7=(f,x,y,u,v)=>{const H=f?.heat7;if(!H)return 0;const d=Math.hypot(u-x,v-y),n=Math.max(1,Math.ceil(d/5));let s=0;for(let i=1;i<=n;i++){const h=H[((x+(u-x)*i/n-256)/5|0)+20*((y+(v-y)*i/n+66)/5|0)]||0;s+=Math.max(0,h-3)}return s}
  function freeSlot(arr,nav,x,y,range=0,filter=null){
    if(!arr.length)return null
    let start=Math.floor(random()*arr.length),best=null,score=1e9
@@ -249,7 +249,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      if(!range){if(!v.blockedExit29&&!nav.inWC38(p[0],p[1]))return v;continue}
      // 대기 위치와 겹치는 벤치만 건너뛴다. 다른 자리의 추첨 순서는 유지한다.
      let s=dsq(p[0]-x,p[1]-y)+random()*range
-     if(range&&s-420<score&&nav.count7>100)s+=14*jam7(nav.f7,x,y,p[0],p[1])
+     if(range&&s-420<score&&nav.count7>100)s+=120*jam7(nav.f7,x,y,p[0],p[1])/* 14 → 120, 칸(5 m)에 4명 → 3명부터: 5층 기둥 앞 통로에 6명 넘게 붙는 사람 9.9 → 5.2 % (12/29) */
      if(s-420<score&&lonely(nav,p))s-=420 // 둘레 6 m 에 아무도 없고 가는 사람도 없는 자리는 20 m 밖에서도 찾아감(남쪽 휴게실·마당이 늘 비던 것)
      if(!v.blockedExit29&&s<score){best=v;score=s}
    }
@@ -1212,6 +1212,9 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     if(a.state==='gate'&&(!a.f.p.retail&&!a.f.p.upper||a.home36)&&a.slot.type==='escalator'&&a.slot.path&&!a.slot.rider&&dsq(a.x-a.goal[0],a.y-a.goal[1])<(a.home36?4.4:1.7)&&a.f.nav.line(a.x,a.y,a.goal[0],a.goal[1],.2)){board(a,a.slot,true);continue}
     if(a.goal&&(holdAtGate(a)||W6?.hold(a)||a.fam6&&a.f.family6.wait(a))){a.blocked=a.frozen=0;continue}
+    // 아래 칸을 집느라 깊이 숙인 채로는 안 걸음: 1.5초까지 몸을 편 뒤 떠남(지하 1층 직원이 쪼그린 채 0.4 m 씩 미끄러짐)
+    if(a.goal&&!a.ride6&&a.reach6?.drop>.12&&(a.low9=(a.low9||0)+STEP)<1.5){a.px=a.x;a.py=a.y;a.pa=a.a;a.blocked=a.frozen=0;continue}
+    if(!(a.reach6?.drop>.12))a.low9=0
     if((step+a.id)%12===0&&crowded7(a))continue
     globalThis.People40?.reroute(a,time,release,(a,p)=>go(a,'stroll',p,10))
     a.lx9=a.x;a.ly9=a.y

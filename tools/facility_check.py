@@ -251,7 +251,6 @@ NEED28 = {
     ('B1', 42): '주문 보냉 서랍',
     ('B1', 50): '닭강정 온장|군밤 온장|문어볼 온장|케밥 온장|소떡 온장|떡볶이 온장|핫도그 온장|만두 온장',
     ('B1', 51): '지파이 온장|분짜 냉장|젤라토 냉동|츄로스 온장|닭꼬치 온장|맛탕 온장|과일컵 냉장|버블티 냉장',
-    ('밖', 0): '버스 정류장|택시 승차장',
 }
 # 방 안의 새 바닥 물건·서랍 앞에 서는 구역 검사. 추가 패키지 없이 평면 분리축으로 판정.
 import math
@@ -327,6 +326,9 @@ def verify28():
     if not all(t in html for t in ["'facility28'",'Facility28.inside(','Facility28.outside(']):
         raise SystemExit('설비28 로더 또는 설치 누락')
     present=Counter(); totals=Counter(); bad=checkspace28(data); placed=[]
+    # 버스 정류장·택시 승강장 = 길 모형(plaza.js) 것 하나씩만. 설비28 이 또 세우면 두 겹이 됨(12/28)
+    road=open(os.path.join(root,'packs','plaza.js'),encoding='utf-8').read()
+    if road.count("'택시 승강장'")!=1 or 'const x=bus?274.5:315.6' not in road or any(q['type'] in ('bus','taxi') for q in data):print('승차장이 하나씩이 아님');bad+=1
     for q in data:
         k,r,label=q['k'],q['r'],q['name']
         if k!='밖':

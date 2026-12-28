@@ -196,16 +196,24 @@ function createParty29(f,count,make,seed,kids=false){
    }
    return false
  }
+ // 갈 자리 p 에 길로 가까운 차례로 다시 줄 섬(맨 앞이 앞사람). 길을 못 재면 flip 일 때만 순서를 뒤집음
+ function lineup(g,p,flip=false){
+   const L=g.list,to=p&&bar43?n.nearest(p[0],p[1],1.25):-1,map=to>=0&&!bar43[to]?map43(to):null
+   if(map){const far=new Map(L.map(b=>{const c=n.nearest(b.x,b.y,1.25);return [b,c<0?65535:map[c]]}));L.sort((p,q)=>far.get(p)-far.get(q))}else if(flip)L.reverse()
+   g.lead=L[0]
+   L.forEach((b,i)=>{b.partyIndex29=i;b.jam29=0;b.way29=b.need29=b.bend29=null;const k=L.length-1-i;g.hx[k]=b.x;g.hy[k]=b.y});g.tail=L.length-1;g.length=L.length
+   return g.lead
+ }
  // 둘레가 막힌 일행: 6~16 m 떨어진 구경·거닐기 자리 하나로 길을 찾아 걸어 나감
  // 앞사람이 구석에 들어가면 뒤따르던 사람이 입구를 막고 있음 → 돌아서서 맨 뒷사람이 앞장섬
  function away(g){
-   const L=g.list.reverse();g.lead=L[0];stats.about=(stats.about||0)+1
-   L.forEach((b,i)=>{b.partyIndex29=i;b.jam29=0;b.way29=b.need29=b.bend29=null;const k=L.length-1-i;g.hx[k]=b.x;g.hy[k]=b.y});g.tail=L.length-1;g.length=L.length
-   g.rest=g.waiting=0;g.spread=0;g.across=false;g.next=frame+10
-   const a=g.lead;let best=null,k=-9
+   // 새 앞사람 = 갈 자리에 길로 가장 가까운 사람, 나머지도 가까운 차례. 순서만 뒤집으면 가운데 섰던 사람이 앞장서 제 일행과 서로 마주 막았음(7층 식탁 사이 셋이 36초)
+   const L=g.list,o=g.lead;let best=null,k=-9
    for(let i=0;i<24;i++){const L=random()<.5&&anchors.length||!dest.length?anchors:dest,p=L[floor(random()*L.length)];if(!p||p.off6)continue
-     const d=sqrt(sq(p[0]-a.x,p[1]-a.y));if(d<5||d>17||!surface(p[0],p[1],.277))continue
+     const d=sqrt(sq(p[0]-o.x,p[1]-o.y));if(d<5||d>17||!surface(p[0],p[1],.277))continue
      const c=random()*3-packed(p[0],p[1],g)-.1*d;if(c>k){k=c;best=p}}
+   const a=lineup(g,best,true);stats.about=(stats.about||0)+1
+   g.rest=g.waiting=0;g.spread=0;g.across=false;g.next=frame+10
    if(!best||!begin(a,best[0],best[1],1))return false
    g.wayX=best[0];g.wayY=best[1];g.aim=null;g.until=frame+240;return true
  }
@@ -313,11 +321,24 @@ function createParty29(f,count,make,seed,kids=false){
      else{drift(a,last.x,last.y,.86,.78);a.look29=last;a.intent29='wait';g.until=0}
    }else if(g.rest>frame+3&&(frame+g.id)%8===0&&frame>(g.shift7||0)&&(packed(a.x,a.y,g)>2||f.landing7?.(a.x,a.y))){g.shift7=frame+200;g.rest=0;g.until=0;if(!away(g))plan(g);return// 쉬는데 둘레가 붐비면 자리를 옮김
    }else if(g.rest>frame&&a.evade29<=frame){
+     g.knot=null
      a.way29=a.need29=null;a.jam29=0
      if(g.rest-frame>31)watch(a,last,'pause')
      else watch(a,g.aim||last,'browse')
    }
    else{
+     // 앞사람이 1.5초 제자리인데 바로 곁(0.8 m)에 제 일행이 있음: 갈 자리에 길로 더 가까운 사람이 있으면 그 사람이 앞장서고, 아니면 곁의 일행이 한 걸음씩 물러나 자리를 내줌(7층 36초·77초)
+     if(a.jam29>12&&frame>(g.swap9||0)&&g.until>frame&&L.some(b=>b!==a&&sq(b.x-a.x,b.y-a.y)<.64)){
+       g.swap9=frame+32
+       if(lineup(g,[g.wayX,g.wayY])!==a){g.spread=0;g.across=false;g.next=frame+10;begin(g.lead,g.wayX,g.wayY,1);return}
+       begin(a,g.wayX,g.wayY,1);for(const b of L)if(b!==a&&sq(b.x-a.x,b.y-a.y)<.64){b.escape29=atan2(b.x-a.x,b.y-a.y);b.evade29=frame+9}}
+     // 14초 동안 앞사람 자리가 0.9 m 도 안 바뀌고 쉬는 것도 아니면 한데 엉킨 것: 모두 가운데에서 바깥으로 1.5초 흩어졌다가 새로 줄 서서 딴 데로(7층 식당 통로 32초)
+     if(!(g.knot&&sq(a.x-g.knot.x,a.y-g.knot.y)<.81))g.knot={x:a.x,y:a.y,t:frame}
+     else if(frame-g.knot.t>112){
+       let x=0,y=0;for(const b of L){x+=b.x/L.length;y+=b.y/L.length}
+       g.knot=null;away(g);g.swap9=g.away29=frame+40
+       for(const b of L)if(b!==g.lead){b.escape29=atan2(b.x-x,b.y-y);b.evade29=frame+12}
+       return}
      // 3초 동안 0.4 m 도 못 갔으면 눈앞 자리 말고 길을 찾아 딴 데로
      if((!a.way29||aisle43&&a.jam29>48/* 길은 있는데 6초째 제자리: 뒤따르는 제 일행이 나갈 쪽을 막은 것 → 돌아서서 맨 뒷사람부터 나감(7층 211초) */)&&a.jam29>24&&frame-(g.away29??-99)>32){g.away29=frame;if(!away(g))plan(g);return}
      else if(!a.way29&&(!g.until||g.until<=frame))plan(g)
