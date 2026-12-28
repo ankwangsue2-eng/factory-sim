@@ -5278,10 +5278,10 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
    rest.push(q)}
   const M=rest.length?createLeaves6(globalThis.THREE,C,rest,G):null;for(const q of rest){const r=M.of(q);list.push({q,r,set:(v,th)=>M.set(r,th)})}
   const pose=q=>q.kind==='card'?q.slide?[q.th[0]/cfg.turn,q.th[1]/cfg.turn].map(v=>min(1,v)):q.th.slice():q.kind==='swing'?[q.v*cfg.turn*q.dir,q.v*cfg.turn*q.dir]:[q.v,q.v]
-  let top=C.scene;while(top.parent)top=top.parent;const old=top.onBeforeRender,mine=M?function(...v){old?.apply(this,v);M.flush()}:null;if(mine)top.onBeforeRender=mine
+  let top=C.scene;while(top.parent)top=top.parent;const unhook=M?frameHook46(top,()=>M.flush()):null
   let at=0,late=false;for(const o of list)o.v=0
   V={stats:{calls:0,triangles:0},list,leaves:M,shows:q=>{const o=list.find(o=>o.q===q);return !o||o.r&&!o.r.parts.length?-1:+(abs(o.v)>.02)},update(){let ch=false;for(const o of list){const q=o.q,v=q.kind==='card'?max(...q.th)/(Math.PI/2):sw(q);if(abs(v-o.v)>.002||v===0&&o.v!==0||o.r&&v&&o.n!==o.r.parts.length){o.v=v;o.n=o.r?.parts.length;o.set(v,pose(q));ch=true}}if(!ch&&!late)return;const t=performance.now();late=true;if(t-at>60){at=t;late=false;M?.flush();(B.inner46||B.resize)?.()}},
-   dispose(){for(const o of list){try{if(!o.r)o.set(0,[0,0])}catch(e){}if(o.d&&o.own)o.d.portal195=true;o.end?.()}try{M?.dispose()}catch(e){}if(mine&&top.onBeforeRender===mine)top.onBeforeRender=old;V=null}}
+   dispose(){for(const o of list){try{if(!o.r)o.set(0,[0,0])}catch(e){}if(o.d&&o.own)o.d.portal195=true;o.end?.()}try{M?.dispose()}catch(e){}unhook?.();V=null}}
   return V}
  // 14층: 층이 스스로 가진 문짝 그림을 빌려 씀(평소엔 숨겨 두고 큰 그림에 합쳐 그리는 것 → 움직이는 동안만 제 그림으로)
  function staff14(q,L){const U=globalThis.THREE.Object3D.prototype.updateMatrix,o={q,v:0,set(v){o.v7=v}};for(const t of L){let vis=t.mesh.visible;const m=t.mesh,auto=m.matrixAutoUpdate
@@ -5294,6 +5294,18 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
  return {drawn,game,hold,tick,frame,finished,arrive,retry,attach,all,open,stat,moving,hands:H,get view(){return V}}
 }
 
+
+// 바깥 장면의 '그리기 직전' 에 할 일을 끼움. 돌려주는 함수로 뺌. 둘이 겹쳐 걸린 뒤 순서가 뒤바뀌어 빠져도 남지 않게 사슬에서 찾아 뺌
+// (전에는 맨 바깥 것일 때만 빠져서 6층 장면·사람이 통째로 남았음 12/28). 층 것을 붙잡지 않게 밖에 따로 둠
+function frameHook46(top,run){
+ const box={old:top.onBeforeRender,run},mine=function(...v){box.old?.apply(this,v);box.run?.()}
+ mine.box46=box;top.onBeforeRender=mine
+ return ()=>{
+  box.run=null
+  if(top.onBeforeRender===mine)top.onBeforeRender=box.old
+  else for(let f=top.onBeforeRender;f?.box46;f=f.box46.old)if(f.box46.old===mine){f.box46.old=box.old;break}
+ }
+}
 
 // 손물건·음식의 RGBA32UI 원본은 같은 꼭짓점과 0 패딩이 여러 번 나온다.
 // GPU에는 전과 같은 네 단어를 보내고, CPU에는 원래 점과 참조 번호만 남긴다.
