@@ -520,6 +520,45 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
    second.opacity=max(0,(time%1-.75)*4)
   })
  }
+ // 장부 43 시안(광수 확인 전 · 주소에 &media43=1 일 때만, 기본 끔): 미디어아트관 세 벽과 바닥까지 영상, 벽은 어둡게.
+ // 그림은 이미 쓰는 영상 그림 B21 한 장. 문·유도등·경보기 자리는 뚫고, 계단은 손잡이 위로만 비춘다. 뒤에서는 안 보이는 한쪽 면(앞벽 낮춰 보기에서 저절로 빠짐).
+ if((f===11||f===12)&&/[?&]media43=1(?:&|$)/.test(globalThis.location?.search||'')){
+  let tex43
+  jobs.push(new Promise(done=>{tex43=new T.TextureLoader().load('packs/boards26/B21.webp?v='+(globalThis.packV26?.('boards26/B21.webp')||1),()=>done(),undefined,()=>{Q.failures.push('B21 그림 불러오기 오류');done()})}))
+  tex43.encoding=T.sRGBEncoding;tex43.anisotropy=4;tex43.wrapS=tex43.wrapT=T.MirroredRepeatWrapping;textures.push(tex43)
+  const film=new T.MeshBasicMaterial({map:tex43}),water=new T.MeshBasicMaterial({map:tex43}),night=new T.MeshBasicMaterial({color:new T.Color('#161925').convertSRGBToLinear()})
+  film.color.setScalar(1.25);water.color.setScalar(1.5)
+  const top43=f===11?3.72:7.6,S43=17.8 // 그림 한 장의 폭(m) — 세 벽이 같은 크기
+  const sheet=(poly,holes,at,uv,mat,side)=>{
+   const V=p=>p.map(q=>new T.Vector2(...q)),s=new T.Shape(V(poly));for(const q of holes)s.holes.push(new T.Path(V(q)))
+   const g=new T.ShapeGeometry(s),p=g.attributes.position,u=g.attributes.uv,n=g.attributes.normal,N=at.n
+   for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i);u.setXY(i,...uv(a,b));p.setXYZ(i,...at(a,b));n.setXYZ(i,...N)}
+   const m=C.add(new T.Mesh(g,mat));m.name='미디어아트관 영상 시안 43';if(side)m.userData.wall18=side
+   Q.media43=(Q.media43||0)+g.index.count/3
+  }
+  const rect43=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]]
+  // 바닥까지 뚫린 문 자리(u~v, 높이 H)를 뺀 네모
+  const door43=(a,b,c,d,u,v,H)=>[[a,b],[u,b],[u,H],[v,H],[v,b],[c,b],[c,d],[a,d]]
+  // [방향, 벽 자리(안쪽으로 i m), 법선, 벽 길이 a~b, 그림 가운데, 어두운 바탕, 구멍, 영상 다각형]
+  const wall43=(side,at,n,mid,back,film0,holes)=>{
+   const put=d=>Object.assign((a,z)=>at(a,z,d),{n}),uv=(a,z)=>[.5+(a-mid)/S43,.28+(z-.4)/10]
+   sheet(back,holes,put(0),uv,night,side);sheet(film0,holes,put(.012),uv,film,side)
+  }
+  const Z43=z=>h+dz+z
+  // 서쪽(계단 위): 아래 선은 손잡이보다 15 cm 위
+  wall43('W',(a,z,d)=>[8.098+d,Z43(z),-a],[1,0,0],54.75,[[49.12,.1],[52.9,.1],[52.9,1.45],[56.03,3.45],[56.03,top43],[49.12,top43]],
+   [[49.3,.4],[52.75,.4],[52.75,1.6],[55.8,3.55],[55.8,top43-.12],[49.3,top43-.12]],[])
+  if(f===12)wall43('W',(a,z,d)=>[8.098+d,Z43(z),-a],[1,0,0],54.75,[[56.03,3.45],[57.53,3.45],[60.38,5.55],[60.38,top43],[56.03,top43]],[[55.8,3.55],[57.5,3.6],[60.2,5.6],[60.2,top43-.12],[55.8,top43-.12]],[])
+  // 북쪽: 나가는 문(x 11.6~13.4)과 유도등 자리를 비움. 12층은 계단 꼭대기 문 자리도 비움
+  wall43('N',(a,z,d)=>[a,Z43(z),-(60.39-d)],[0,0,1],12.5,f===12?[[9.7,.1],[11.35,.1],[11.35,2.95],[13.65,2.95],[13.65,.1],[16.9,.1],[16.9,top43],[10.05,top43],[10.05,3.8],[9.7,3.8]]:door43(9.7,.1,16.9,top43,11.35,13.65,2.95),
+   f===12?[[9.9,.4],[11.25,.4],[11.25,3.05],[13.75,3.05],[13.75,.4],[16.7,.4],[16.7,top43-.12],[10.2,top43-.12],[10.2,3.8],[9.9,3.8]]:door43(9.9,.4,16.7,top43-.12,11.25,13.75,3.05),[])
+  // 동쪽: 들어가는 문(y 53.8~56.2)·유도등, 시각경보기(y 52.9)를 비움. a = 남쪽으로 가는 자리라 부호가 바뀜
+  wall43('E',(a,z,d)=>[16.9-d,Z43(z),a],[-1,0,0],-54.75,door43(-60.38,.1,-49.12,top43,-56.45,-53.55,2.95),door43(-60.2,.4,-49.3,top43-.12,-56.55,-53.45,3.05),[rect43(-53.2,1.9,-52.6,2.8)])
+  if(f===12)sheet(rect43(-15.4,.42,-9.92,3.15),[],Object.assign((a,z)=>[-a,Z43(z),-49.16],{n:[0,0,-1]}),(a,z)=>[(a+15.4)/5.48,.06+(z-.42)/2.73*.88],film,'S')
+  // 바닥: 같은 그림의 강물 쪽(아래 40 %)
+  const floor43=Object.assign((a,b)=>[a,h+dz+.034,-b],{n:[0,1,0]})
+  sheet([[8.12,49.2],[16.88,49.2],[16.88,60.36],[9.64,60.36],[9.64,52.95],[8.12,52.95]],[],floor43,(a,b)=>[.5+(a-12.5)/13,.02+(b-49.2)/11.2*.4],water)
+ }
  C.readyUpper20=Promise.all(jobs)
  C.upper19Free=()=>textures.forEach(t=>t.dispose())
 }
