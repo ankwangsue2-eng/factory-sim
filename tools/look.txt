@@ -1,10 +1,17 @@
+# 사람 이어지기 셋째 확인: 몸 검사(층에 다녀온 뒤, 켬·끔) + 1층 바깥문 + 6층 문
+Q='&life27=1' BACK=3F:60 python3 tools/body_check.py out 2F .3 40; Q='&life27=0' BACK=3F:60 python3 tools/body_check.py out/off 2F .3 40
+Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out 7F .3 40; Q='&life27=0' BACK=6F:60 python3 tools/body_check.py out/off 7F .3 40
+Q='&life27=1' BACK=1F:60 python3 tools/body_check.py out B1 .3 40; Q='&life27=0' BACK=1F:60 python3 tools/body_check.py out/off B1 .3 40
+python3 tools/life_look.py out 1F 2F 60; python3 tools/life_look.py out B1 1F 20
+RIDE=1 python3 tools/life_look.py out 7F 6F; RIDE=1 python3 tools/life_look.py out 9F 8F; RIDE=1 python3 tools/life_look.py out 1F B1; python3 tools/life_look.py out 13F 12F 100
+Q='&life27=1' BACK=17F:60 python3 tools/body_check.py out 16F,8F .3 40; Q='&life27=0' BACK=17F:60 python3 tools/body_check.py out/off 16F,8F .3 40
 # 사람 이어지기 둘째 확인: 미끄러짐 고친 뒤 + 타고 옮기기
-python3 tools/life_look.py out 7F 8F 20; OFF=1 python3 tools/life_look.py out 7F 8F 20
-python3 tools/life_look.py out 2F 3F 20; python3 tools/life_look.py out B1 1F 20
-python3 tools/life_look.py out 16F 17F 20; python3 tools/life_look.py out 13F 12F 20; python3 tools/life_look.py out 10F 9F 20
-python3 tools/life_look.py out 5F 4F 150; python3 tools/life_look.py out 7F 6F 150
-RIDE=1 python3 tools/life_look.py out 2F 3F; RIDE=1 python3 tools/life_look.py out 1F 2F; RIDE=1 python3 tools/life_look.py out 7F 6F
-TIMES=1 python3 tools/life_look.py out 7F 6F 15; OFF=1 TIMES=1 python3 tools/life_look.py out 7F 6F 15
+# python3 tools/life_look.py out 7F 8F 20; OFF=1 python3 tools/life_look.py out 7F 8F 20
+# python3 tools/life_look.py out 2F 3F 20; python3 tools/life_look.py out B1 1F 20
+# python3 tools/life_look.py out 16F 17F 20; python3 tools/life_look.py out 13F 12F 20; python3 tools/life_look.py out 10F 9F 20
+# python3 tools/life_look.py out 5F 4F 150; python3 tools/life_look.py out 7F 6F 150
+# RIDE=1 python3 tools/life_look.py out 2F 3F; RIDE=1 python3 tools/life_look.py out 1F 2F; RIDE=1 python3 tools/life_look.py out 7F 6F
+# TIMES=1 python3 tools/life_look.py out 7F 6F 15; OFF=1 TIMES=1 python3 tools/life_look.py out 7F 6F 15
 # 사람 이어지기 1단계 화면 확인(life_look.py). 앞서 있던 줄은 # 으로 둠
 # python3 tools/life_look.py out 2F 3F 20; OFF=1 python3 tools/life_look.py out 2F 3F 20
 # python3 tools/life_look.py out B1 2F 25

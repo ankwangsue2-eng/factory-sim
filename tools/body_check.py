@@ -71,8 +71,12 @@ with sync_playwright() as w:
     T=time.time();b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
     p=b.new_page(viewport={'width':360,'height':440},device_scale_factor=1);p.set_default_timeout(900000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:300]))
     p.add_init_script('{const s=window.setTimeout;window.setTimeout=(f,ms,...a)=>s(f,ms>=8000?ms*12:ms,...a)}')
-    p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
+    p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1{os.environ.get('Q','')}',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
     p.evaluate('async k=>{for(let i=0;i<8;i++)try{await enterFloor(k);return}catch(e){if(i>6)throw e;await new Promise(r=>setTimeout(r,2500))}}',F);p.evaluate('async()=>{for(let i=0;i<1800&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2500)
+    if os.environ.get('BACK'): # 층을 보다가 다른 층에 다녀온 뒤에 셈(사람 이어지기): BACK=<다녀올 층>:<초> · Q='&life27=1'
+      bk,bs=(os.environ['BACK']+':30').split(':')[:2]
+      for k,s9 in ((bk,20),(F,float(bs))):p.evaluate('async s=>{for(let i=0;i<s*20;i++){Day33.advance(.05);Life20.advance(.05);if(i%60===59)await new Promise(r=>setTimeout(r,0))}}',s9);p.evaluate('async k=>{await enterFloor(k);for(let i=0;i<1800&&!(People6.live?.on&&People6.live.key===k);i++)await new Promise(r=>setTimeout(r,100))}',k);p.wait_for_timeout(2000)
+      print('  다녀옴',bk,p.evaluate('()=>JSON.stringify(window.Life27?.stats.last)')[:300],flush=True)
     p.evaluate(SET,dt);y=p.evaluate('()=>readPose()[1]');far=[300,y,-14,.4,.95,130];p.evaluate(VIEW,far);p.wait_for_timeout(600);p.evaluate('async()=>{for(let i=0;i<12;i++)S9.go();await S9.paint();S9.last.clear()}');p.screenshot(path=f'{out}/{F}_전체.jpg',type='jpeg',quality=70);t=0
     while t<sec:
       r=p.evaluate(RUN,[sec-t,3]);t+=r['t']

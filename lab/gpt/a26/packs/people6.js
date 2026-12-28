@@ -7861,6 +7861,7 @@ const Life27=globalThis.Life27=(()=>{
     r.left=r.go?travel(r,r.to):Math.min(r.scene>=0?60:20,Math.max(.6,left(.6)))
    }else if(/^(approach|queue|line|pay|bag|help|order)$/.test(s)&&a.s){
     r.act=a.s.food&&!a.s.table?'food':'till';r.shop=f.shops.indexOf(a.s);r.place=a.s.fifo.indexOf(a);r.left=(s==='pay'||s==='bag'||s==='order'?Math.max(1,a.due-now):6)+9*Math.max(0,r.place<0?a.s.fifo.length:r.place)
+    if(s==='approach'){r.go=true;r.to=a.s.queue.at(-1).slice(0,3);r.left=travel(r,r.to)} // 줄까지 아직 걸어가는 중: 먼 데서 갑자기 음식을 들고 있지 않게
    }else if(/^(toBench|sit)$/.test(s)){r.act='sit';r.go=s==='toBench';r.v=f.rests.indexOf(a.slot);r.seat=r.v<0?f.open.indexOf(a.slot):-1;r.scene=scene(a);r.to=a.slot?.q?.slice(0,3);r.left=r.go?travel(r,r.to):left(.6);if(!r.to){r.act='walk';r.go=false}}
    else if(/^(meet|waitPair|chat)$/.test(s)&&a.pair){r.act='chat';r.pair=f.pairs.indexOf(a.pair);r.side=a.pair.list.indexOf(a);r.go=s!=='chat';r.to=a.pair.pair[r.side];r.left=s==='chat'?Math.max(.6,a.due-now):6}
    else if(s==='consult'||s==='fitting'){r.act='consult';r.go=s==='fitting';r.v=f.desks.indexOf(a.slot);r.to=a.slot?.seat;r.left=r.go?travel(r,r.to):left(.6)}
