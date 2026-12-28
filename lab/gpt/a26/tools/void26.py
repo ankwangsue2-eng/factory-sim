@@ -11,6 +11,14 @@ P=np.fromfile(D_/'pos.bin','f4').reshape(-1,3,3).astype('f8');M=np.fromfile(D_/'
 bad=np.array([bool(B.SKIP.search(a['name']) or B.SKIP.search(a['path'])) or a['op']<.6 or '바닥·빛 지도' in a['name'] for a in inf])[M]
 c=P.mean(1);inn=np.zeros(n,bool);E=.3;lo=P.min(1);hi=P.max(1)
 for v in VOID:inn|=(hi[:,0]>v[0]-E)&(lo[:,0]<v[2]+E)&(hi[:,1]>v[1]-E)&(lo[:,1]<v[3]+E)
+# 안 계단(디딤·계단판·난간·밑 막음)은 12층 장면이 진짜로 그림(index.html STAIR42 와 같은 자리) → 여기서는 뺌. 벽 면(x 한 값)은 남김
+STAIR=[[8.02,53,9.6,60.52],[65.86,51.36,69.14,55.92]]
+def stair(P,C): # C = 세모마다 평균 색(0~255)
+    lo=P.min(1);hi=P.max(1);o=np.zeros(len(P),bool);ar=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)/2
+    # 서쪽 벽(계단 바로 뒤, x 8.04~8.08)은 남김: x 가 한 값인 면 가운데 놋쇠·밤색 난간이 아닌 것과 큰 면
+    wall=(hi[:,0]<8.1)&(hi[:,0]-lo[:,0]<.004)&(((np.ptp(C,1)<45)&(C.mean(1)>100))|(ar>.05))
+    for v in STAIR:o|=(lo[:,0]>v[0])&(hi[:,0]<v[2])&(lo[:,1]>v[1])&(hi[:,1]<v[3])&(hi[:,2]>.05)
+    return o&~wall
 use=np.nonzero(inn&~bad&(hi[:,2]>.03)&(lo[:,2]<4.1))[0]
 # 고운 마감(finish)은 민 벽(R11 solid) 앞 0.6 mm 에 붙어 있어 1/300 m 로 적으면 한 면이 됨 → 앞으로 8 mm. 문짝 같은 '여럿 찍은 물건'은 뒤집혀 놓인 것이 많아 양쪽 면을 다 담음(안 그러면 문 자리가 비어 뒤 벽이 보였음)
 nrm=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]);nrm/=np.maximum(np.linalg.norm(nrm,axis=1),1e-9)[:,None];fin=np.array([a['name'].endswith('finish') for a in inf])[M];P[fin]+=nrm[fin][:,None]*.008;twin=np.array(['instances' in a['name'] for a in inf])
@@ -48,7 +56,7 @@ for i in use:
                 if len(r)<3:break
             else:
                 for j in range(1,len(r)-1):out.append([r[0],r[j],r[j+1]]);two.append(twin[m])
-Q=np.array(out);print('세모',n,'→ 고른',len(use),'→ 자른',len(Q))
+Q=np.array(out);to8=lambda c:np.where(c<=.0031308,c*12.92,1.055*np.clip(c,0,None)**(1/2.4)-.055)*255;_k=~stair(Q[...,:3],to8(Q[...,3:]).mean(1));Q=Q[_k];two=np.array(two)[_k].tolist();print('세모',n,'→ 고른',len(use),'→ 자른',len(Q))
 seen,_=B.visible(Q[...,:3].astype('f4'),np.zeros((0,3,3),'f4'),np.arange(16)*math.pi/8,px=.04,pitches=(.6,.85,1.05,1.25,1.5));Q=np.concatenate([Q[seen>=2],Q[(seen>=2)&np.array(two)][:,::-1]]);print('위에서 보이는 것',len(Q))
 key=np.concatenate([np.round(Q[...,:3].reshape(-1,3)*300),np.round(np.sqrt(np.clip(Q[...,3:].reshape(-1,3),0,1))*255)],1).astype(int)
 U,ix=np.unique(key,axis=0,return_inverse=True);ix=ix.reshape(-1,3);ix=ix[(ix[:,0]!=ix[:,1])&(ix[:,1]!=ix[:,2])&(ix[:,0]!=ix[:,2])]

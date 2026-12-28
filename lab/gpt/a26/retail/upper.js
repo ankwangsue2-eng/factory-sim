@@ -415,7 +415,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
    // 디딤 코 1.2 cm, 챌판은 콘크리트보다 6 mm 앞(전에는 같은 면이라 줄무늬로 번쩍임)
    if(j<11){part(box(x,V,z-.14,SW,.27,.14,concrete));part(box(x,V-s*.006,z,SW,.282,.023,ash))}
    part(box(x,V-s*.1335,z-.175,SW-.006,.015,.175,walnut))
-   if(!(j%2)||j===11)for(const dir of [-1,1])part(cyl(x+.737*dir,y+j*s*.27,z,.019,1.2,brass,6))
+   if(!(j%2)||j===11)for(const dir of [-1,1])part(cyl(x+(x<9&&dir<0?-.655:.737*dir)/* 서쪽은 벽 면(x 8.08)에서 손잡이를 떼어 묻히지 않게 */,y+j*s*.27,z,.019,1.2,brass,6))
   }
   Q.stairs+=12
  }
@@ -434,7 +434,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   part(box(x,y,dz+2.1-WAIST,w,d,WAIST,concrete));part(box(x,y,dz+2.1,w,d,.023,ash))
  }
  for(const i of [-1,1]){
-  const x=8.8+.737*i,U=66.7+.737*i,V=68.3-.737*i,y=i<0?55.831:54.4
+  const x=8.8+(i<0?-.655:.737),U=66.7+.737*i,V=68.3-.737*i,y=i<0?55.831:54.4
   rail([[x,53.06,.175],[x,56.03,2.1],[x,57.53,2.1],[x,60.5,4.2]])
   rail([[U,51.4,.175],[U,54.37,2.1],[U,y,2.1],[V,y,2.1],[V,54.37,2.275],[V,51.4,4.2]])
   if(i<0)for(const j of [U,V])part(cyl(j,y,dz+2.1,.021,1.2,brass,6))

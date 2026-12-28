@@ -4648,9 +4648,11 @@ window.ANS_CLOSE195=(()=>{
  }
  // 12층 장면이 스스로 그려 둔 '아래 방'(흰 바닥·벽·의자 벌)은 접음 — 11층 속(open12)과 두 벌이 겹쳐 흰 바닥이 이기고 있었음. 유리 난간은 그대로 둠
  const cleared12=new WeakSet()
+ // 안 계단 두 곳은 12층 장면의 진짜 계단(콘크리트 계단판까지)을 그대로 두고, 11층 속 자료에서 계단을 뺌(void26.py STAIR, 장부 42: 옛 계단이 겹쳐 챌판이 번쩍이고 계단판이 안 보였음). y 60.2 북쪽은 벽 끝과 겹쳐 높이로 가림
+ const STAIR42=[[8.052,53,9.56,60.52],[65.86,51.36,69.14,55.92]]
  function clear12(){
   const s=window.B5?.C?.scene;if(!s||cleared12.has(s)||B5.C.floor12!==12)return
-  const v=new T.Vector3(),M=new T.Matrix4(),q=new T.Matrix4(),low=levels.get('12F')?.h??JYP_DATA.levels[11],deep=(t=-.35)=>v.y<low+t&&v.y>low-4.4&&OPEN26.some(([[a,b,c,d]])=>v.x>a+259.7&&v.x<c+260.3&&v.z>18-d-.3&&v.z<18-b+.3)
+  const v=new T.Vector3(),M=new T.Matrix4(),q=new T.Matrix4(),low=levels.get('12F')?.h??JYP_DATA.levels[11],deep=(t=-.35)=>v.y<low+t&&v.y>low-4.4&&OPEN26.some(([[a,b,c,d]])=>v.x>a+259.7&&v.x<c+260.3&&v.z>18-d-.3&&v.z<18-b+.3)&&!(v.y<low-.35&&(v.x>280||v.z>18-60.2||v.y>low-.9)&&STAIR42.some(([a,b,c,d])=>v.x>a+260&&v.x<c+260&&v.z>18-d&&v.z<18-b))
   let n=0
   s.traverse(o=>{
    const g=o.geometry,P=g?.attributes?.position;if(!o.isMesh||!P||!/^(R11 solid|12F · (finish|cabinetry · instances|workshop))$/.test(o.name))return

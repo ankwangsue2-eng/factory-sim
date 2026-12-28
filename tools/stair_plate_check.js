@@ -58,6 +58,13 @@ const joined=(n,list)=>{lines++;treads+=list.length;if(list.length<2)return say(
  for(const P of all){const q=P.down;if(!q)continue;const b=[];S.draw(P,{box(x,z,y,w,d,t,c){if(c==='#DCD3C4')b.push([y,y+t])},rod(){},overhead(){}})
   const steps=[];for(let i=1;i<=q.steps*q.flights;i++){const top=q.from+i*q.dy,hit=b.filter(v=>Math.abs(v[1]-top)<.012);if(hit.length){const lo=Math.min(...hit.map(v=>v[0]));steps.push([Math.min(lo,...b.filter(v=>Math.abs(v[1]-lo)<.005).map(v=>v[0])),top])/* 줄 끝 단 = 계단참 + 그 밑에 붙은 세로판 */}else say(`${P.title||P.id} ${q.fromLevel}→${q.toLevel}`,`${i}번째 단이 없음`)}
   joined(`${P.title||P.id} ${q.fromLevel}→${q.toLevel}`,steps)}}
+// ⑥ 12층에서 내려다볼 때: 미리 뽑아 둔 11층 속에 계단이 또 있으면 두 벌이 겹쳐 번쩍이고 계단판이 가려짐
+{const b=require('zlib').gunzipSync(fs.readFileSync(root+'/packs/inside-11F-open.bin')),V=b.readUInt32LE(4),F=b.readUInt32LE(8),m=read('index.html').match(/const STAIR42=(\[\[.*?\]\])/)
+ if(!m)say('12층 아래 방','진짜 계단을 남기는 자리표(STAIR42)가 없음')
+ else{const A=JSON.parse(m[1]),I=12+(V*6+3&~3)+(V*3+3&~3);let n=0
+  for(let i=0;i<F;i++){const p=[0,1,2].map(k=>{const j=12+6*b.readUInt32LE(I+12*i+4*k);return [b.readInt16LE(j)/300,-b.readInt16LE(j+4)/300,b.readInt16LE(j+2)/300]})
+   if(A.some(v=>p.every(q=>q[0]>v[0]&&q[0]<v[2]&&q[1]>v[1]&&q[1]<v[3])&&p.some(q=>q[2]>.05)&&p.some(q=>q[0]>8.1)))n++}
+  if(n)say('12층 아래 방',`11층 속 자료에 옛 계단 세모 ${n}개가 겹침 — tools/void26.py 의 STAIR 확인`)}}
 for(const r of bad)console.log('X',r)
 console.log(`계단 ${lines}줄 · 디딤 ${treads}개 · 밑판 없는 계단 ${bad.length}건`)
 process.exit(bad.length?1:0)
