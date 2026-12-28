@@ -381,32 +381,63 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
  }
  // The two galleries share one continuous stair between floor origins.
  const dz=f===12?-4.2:0
+ // 장부 42(광수 12/28 "계단 밑에 공고리가 없네"): 디딤판 밑에 콘크리트 계단판(경사 직각 두께 16 cm)·계단참 판·12층 바닥 끝 보. 검사 = tools/stair_plate_check.js
+ // 계단 조각은 모두 keep26(앞벽을 낮춰 볼 때 판·디딤·난간이 따로 숨거나 눌리지 않게 한 몸으로). 폭 1.492 = 난간 유리(±0.75)와 같은 면이 되지 않게 4 mm 안쪽.
+ const concrete='#B5A796',SW=1.492,RISE=.175,GO=.27,WAIST=.16/cos(atan2(RISE,GO))
+ const part=o=>{o.userData.keep26=true;return o}
+ function plate(x,y,s,r){
+  const pos=[],nor=[],idx=[],soffit=t=>max(r+t*RISE/GO-WAIST,r?-9:0)
+  const face=(p,n)=>{const k=pos.length/3;for(const [X,t,z]of p){pos.push(X,h+dz+z,-(y+s*t));nor.push(...n)}for(let i=1;i<p.length-1;i++)idx.push(k,k+i,k+i+1)}
+  const l=11*GO,lo=r?0:WAIST*GO/RISE,wing=r?0:(2.1-WAIST-soffit(l))*GO/RISE,k=1/hypot(RISE,GO),e=SW/2
+  for(const d of [-1,1]){
+   const X=x+d*e
+   for(let j=0;j<11;j++){
+    const a=j*GO,b=a+GO,top=r+(j+1)*RISE-.14 // 디딤 상자의 밑면
+    face(!r&&a<lo&&b>lo?[[X,a,0],[X,lo,0],[X,b,soffit(b)],[X,b,top],[X,a,top]]:[[X,a,soffit(a)],[X,b,soffit(b)],[X,b,top],[X,a,top]],[d,0,0])
+   }
+   if(wing)face([[X,l,soffit(l)],[X,l+wing,2.1-WAIST],[X,l,2.1-WAIST]],[d,0,0]) // 아래 계단의 밑면이 계단참 판 밑까지 이어짐
+  }
+  face([[x-e,lo,soffit(lo)],[x+e,lo,soffit(lo)],[x+e,l+wing,soffit(l+wing)],[x-e,l+wing,soffit(l+wing)]],[0,-GO*k,-s*RISE*k])
+  if(r){ // 위 끝: 12층 바닥 끝의 보
+   face([[x-e,l,soffit(l)],[x+e,l,soffit(l)],[x+e,l,r+l*RISE/GO],[x-e,l,r+l*RISE/GO]],[0,0,-s])
+   part(box(x,y+s*(l-.15),dz+3.60,SW-.008,.2,.36,concrete))
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));g.setIndex(idx)
+  part(C.add(new T.Mesh(g,C.mtl(concrete)))).name='안 계단 콘크리트 계단판'
+  Q.plates=(Q.plates||0)+1
+ }
  function flight(x,y,s,r){
+  plate(x,y,s,r)
   for(let j=0;j<12;j++){
    const z=dz+r+(j+1)*.175,V=y+s*(j*.27+.135)
-   if(j<11){box(x,V,z-.14,1.5,.271,.14,'#B5A796');box(x,V,z,1.502,.27,.023,ash)}
-   box(x,V-s*.128,z-.175,1.5,.015,.175,walnut)
-   if(!(j%2)||j===11)for(const dir of [-1,1])cyl(x+.737*dir,y+j*s*.27,z,.019,1.2,brass,6)
+   // 디딤 코 1.2 cm, 챌판은 콘크리트보다 6 mm 앞(전에는 같은 면이라 줄무늬로 번쩍임)
+   if(j<11){part(box(x,V,z-.14,SW,.27,.14,concrete));part(box(x,V-s*.006,z,SW,.282,.023,ash))}
+   part(box(x,V-s*.1335,z-.175,SW-.006,.015,.175,walnut))
+   if(!(j%2)||j===11)for(const dir of [-1,1])part(cyl(x+.737*dir,y+j*s*.27,z,.019,1.2,brass,6))
   }
   Q.stairs+=12
  }
  function rail(points){
   for(let i=1;i<points.length;i++){
    const [x,y,z]=points[i-1],[u,v,t]=points[i]
-   for(const H of [.92,1.2])C.bar(x,y,h+dz+z+H,u,v,h+dz+t+H,H<1?.03:.021,H<1?walnut:brass,8)
+   for(const H of [.92,1.2])part(C.bar(x,y,h+dz+z+H,u,v,h+dz+t+H,H<1?.03:.021,H<1?walnut:brass,8))
   }
   for(const [x,y,z]of [points[0],points.at(-1)]){
-   C.bar(x,y,h+dz+z+1.2,x,y,h+dz+z+.66,.023,brass)
-   C.bar(x,y,h+dz+z+.92,x,y,h+dz+z+.78,.032,walnut)
+   part(C.bar(x,y,h+dz+z+1.2,x,y,h+dz+z+.66,.023,brass))
+   part(C.bar(x,y,h+dz+z+.92,x,y,h+dz+z+.78,.032,walnut))
   }
  }
  flight(8.8,53.06,1,0);flight(8.8,57.53,1,2.1);flight(66.7,51.4,1,0);flight(68.3,54.37,-1,2.1)
- box(8.8,56.78,dz+1.982,1.5,1.5,.141,ash);box(67.5,55.12,dz+1.982,3.2,1.5,.141,ash)
+ for(const [x,y,w,d]of [[8.8,56.78,SW,1.5],[67.5,55.118,3.192,1.496]]){ // 계단참: 콘크리트 판 + 나무 마감(계단판과 같은 두께로 이어짐)
+  part(box(x,y,dz+2.1-WAIST,w,d,WAIST,concrete));part(box(x,y,dz+2.1,w,d,.023,ash))
+ }
  for(const i of [-1,1]){
   const x=8.8+.737*i,U=66.7+.737*i,V=68.3-.737*i,y=i<0?55.831:54.4
   rail([[x,53.06,.175],[x,56.03,2.1],[x,57.53,2.1],[x,60.5,4.2]])
   rail([[U,51.4,.175],[U,54.37,2.1],[U,y,2.1],[V,y,2.1],[V,54.37,2.275],[V,51.4,4.2]])
-  if(i<0)for(const j of [U,V])cyl(j,y,dz+2.1,.021,1.2,brass,6)
+  if(i<0)for(const j of [U,V])part(cyl(j,y,dz+2.1,.021,1.2,brass,6))
  }
  if(d.media20){
   const media=atlas('media'),second=media.clone()

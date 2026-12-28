@@ -2413,9 +2413,9 @@ function cinemaStair1910(C,zone,arrival=false){
  const bar=(a,b,r,c)=>C.bar(...a,...b,r,c,8)
  const r=7/42,st='#E4D9C2',ed='#8E7B58',wd='#A28357',sl='#787C7D';let z=0;
  const L=47.7,R=50.25,S=48.6,N=51.9,w=1.0,out=[];
- const tread=(x0,x1,y0,y1,ax,s)=>{box(x0,x1,y0,y1,z-.16,z,st);const e=.035;
+ const tread=(x0,x1,y0,y1,ax,s)=>{box(x0,x1,y0,y1,Math.max(0,z-r-.055),z,st);const e=.035;/* 단끼리 5.5 cm 겹쳐 한 판으로 이음(전에는 단마다 7 mm 떠 있었음 · 장부 42) */
   if(ax=='y')box(x0+.03,x1-.03,s>0?y0:y1-e,s>0?y0+e:y1,z,z+.006,ed);else box(s>0?x0:x1-e,s>0?x0+e:x1,y0+.03,y1-.03,z,z+.006,ed)};
- const land=(x0,x1,y0,y1)=>{if(z>0)box(x0,x1,y0,y1,z-.16,z,st)};
+ const land=(x0,x1,y0,y1)=>{if(z>0)box(x0,x1,y0,y1,z-r-.055,z,st)};
  const seg=[['W',L,L+w],['N'],['E'],['S']];
  const rail=(a,b)=>{bar([a[0],a[1],a[2]+1.0],[b[0],b[1],b[2]+1.0],.025,wd);bar([a[0],a[1],a[2]+.5],[b[0],b[1],b[2]+.5],.012,sl);for(const p of [a,b])bar(p,[p[0],p[1],p[2]+1.0],.018,sl)};
  const il=L+w,ir=R-w,is=S+w,in_=N-w;
