@@ -4401,7 +4401,7 @@ window.ANS_CLOSE195=(()=>{
    court4=modelMatrix*court4;vCourt=vec3(court4.x-260.,18.-court4.z,court4.y);`)
    s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vCourt;uniform highp sampler2D courtLine;uniform vec4 open26;').replace('#include <clipping_planes_fragment>',`#include <clipping_planes_fragment>
    if(vCourt.z>open26.x&&vCourt.z<51.4&&(${OPEN26.map(([[a,b,c,d]])=>`vCourt.x>${a.toFixed(2)}&&vCourt.x<${c.toFixed(2)}&&vCourt.y>${b.toFixed(2)}&&vCourt.y<${(d+.35).toFixed(2)}`)/* 북쪽 벽 두께까지: 실내 모형의 민 벽이 문짝(3 cm 들어간 자리) 앞을 막았음 */.join('||')}))discard; // 12층 통 공간 아래 11층(ceil12)
-   if(open26.y>0.&&vCourt.z>33.9&&vCourt.z<34.68&&distance(vCourt.xy,vec2(40.,69.65))<4.7)discard; // 9층 이상 보기: 8층 하늘 마당 둥근 구멍 밑을 7층 천장판이 회색 타원으로 막던 것(12/27)
+   if(open26.y>0.&&vCourt.z>33.9&&vCourt.z<34.68&&distance(vCourt.xy,vec2(40.,69.65))<4.7)discard; // 8층 이상 보기: 8층 하늘 마당 둥근 구멍 밑을 7층 천장판이 회색 타원으로 막던 것(12/27)
    if(vCourt.x>20.6&&vCourt.x<59.4&&vCourt.y>56.&&vCourt.y<62.1){
     float cx=(vCourt.x-20.5)/39.*511.,ci=floor(cx);
     if(vCourt.y<mix(texture2D(courtLine,vec2((ci+.5)/512.,.5)).r,texture2D(courtLine,vec2((ci+1.5)/512.,.5)).r,cx-ci)+.03)discard;
@@ -4635,14 +4635,14 @@ window.ANS_CLOSE195=(()=>{
  function below26(){
   if(!lower||!/^\d+F$/.test(activeKey||''))return null
   const n=parseInt(activeKey),own=new Set()
-  for(const k of levels.keys())if(parseInt(k)<n&&!(n===8&&k==='7F')/* 8층 앞쪽 끝은 7층 지붕을 자른 자리라 7층 속이 토막으로 드러남 */)own.add(k)
+  for(const k of levels.keys())if(parseInt(k)<n)own.add(k)/* 8층에서도 7층을 그림: 빼면 7층 문·창 안으로 잔디가 비쳤음(12/29). 앞쪽 토막은 이제 진짜 지붕이 덮고 behindCourt 가 처마 위를 자름 */
   return own.size?own:null
  }
  const wake26=()=>{if(typeof dirty!=='undefined')dirty=true;if(lower)window.B5?.pose?.(readPose())} // 층 보기는 그려 둔 그림을 다시 쓰므로, 모형이 늦게 오면 한 번 깨움
  // 12층 통 공간(미디어아트관·큰 전시실): 12층을 볼 때만 바로 밑 11층 실내 모형의 그 자리를 비우고(천장판·떠 있는 천장등·하얗게 구운 바닥, behindCourt 의 open26)
  // 11층을 직접 볼 때와 같은 색으로 뽑아 둔 속(packs/inside-11F-open, tools/void26.py)을 넣음(광수 12/27 15:44 '그냥 하얗고'). 오기 전에는 천장만 비움
  function ceil12(below){
-  const L=levels.get('11F'),on=!!below&&activeKey==='12F';open26.value.x=on?(L?.open12?.isGroup?46.9:50.2):99;open26.value.y=below&&parseInt(activeKey)>8?1:0
+  const L=levels.get('11F'),on=!!below&&activeKey==='12F';open26.value.x=on?(L?.open12?.isGroup?46.9:50.2):99;open26.value.y=below&&parseInt(activeKey)>7?1:0
   if(!L||!on&&!L.open12)return
   if(!L.open12){
    L.open12='loading'
