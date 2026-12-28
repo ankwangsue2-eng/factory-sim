@@ -8,8 +8,9 @@ from PIL import Image,ImageDraw,ImageFont
 out,FL=sys.argv[1],sys.argv[2:];os.makedirs(out,exist_ok=True);PORT=os.environ.get('PORT','8977');exe=os.environ.get('CHROME_EXE')
 ROWS={int(v) for v in os.environ.get('ROWS','').split(',') if v}
 # ── 찾는 말(쓸 수 있는 것: L=그 층 사람들, f=층, s=엔진, M=기억칸, near(a,r)=곁의 남, d(a,b)=거리). 참이면 사람 하나(a) 또는 {x,z,yaw} 를 돌려줌
-door=lambda cond:"""(()=>{for(const q of s.ways?.all||[]){if(q.kind==='held'||q.kind==='open'||!(%s))continue;for(const a of L){if(!a.goal||a.ride6)continue;const n=(a.rx-q.x)*q.n[0]+(a.ry-q.z)*q.n[1],t=Math.abs(-(a.rx-q.x)*q.n[1]+(a.ry-q.z)*q.n[0]),k=a.id+'/'+q.i,p=M[k];M[k]=n;if(p!=null&&Math.abs(n)<1.25&&Math.abs(n)>.55&&t<.6&&Math.abs(n)<Math.abs(p)-.01&&Math.sign(n)===Math.sign(p)&&(M['c'+k]=(M['c'+k]||0)+1)>1){M.q=q;return {x:q.x,z:q.z,yaw:Math.atan2(q.n[0],q.n[1])+.6,id:a.id}}}}return null})()"""%cond
-doorsay="(()=>{const q=M.q,a=L.find(a=>a.id===M.id);return '문 '+q.i+' 열림 '+(q.kind==='card'?Math.max(...q.th)/1.5:q.v||0).toFixed(2)+(a?' 사람까지 '+((a.rx-q.x)*q.n[0]+(a.ry-q.z)*q.n[1]).toFixed(2)+' m':'')})()"
+# 문: 막 열리기 시작했고(1.6 m 안에 다가오는 사람) 또는 덜 열린 문 한가운데에 사람이 있음(이것이 잡으려는 흠: 글에 '덜 열린 채' 라고 남음)
+door=lambda cond:"""(()=>{for(const q of s.ways?.all||[]){if(q.kind==='held'||q.kind==='open'||!(%s))continue;const v=q.kind==='card'?Math.max(...q.th)/1.5:q.v||0,p=M['v'+q.i]??v;M['v'+q.i]=v;for(const a of L){if(!a.goal||a.ride6)continue;const n=(a.rx-q.x)*q.n[0]+(a.ry-q.z)*q.n[1],t=Math.abs(-(a.rx-q.x)*q.n[1]+(a.ry-q.z)*q.n[0]),bad=v<.3&&Math.abs(n)<.12&&t<(q.w||1)/2-.1;if(bad||v>.03&&v<.7&&v>p+.01&&Math.abs(n)<1.6&&Math.abs(n)>.3&&t<.9){M.q=q;M.bad=bad?'덜 열린 채 사람이 문 가운데! ':'';return {x:q.x,z:q.z,yaw:Math.atan2(q.n[0],q.n[1])+.6,id:a.id}}}}return null})()"""%cond
+doorsay="(()=>{const q=M.q,a=L.find(a=>a.id===M.id);return (M.bad||'')+'문 '+q.i+' 열림 '+(q.kind==='card'?Math.max(...q.th)/1.5:q.v||0).toFixed(2)+(a?' 사람까지 '+((a.rx-q.x)*q.n[0]+(a.ry-q.z)*q.n[1]).toFixed(2)+' m':'')})()"
 wheel="L.find(a=>a.wheel36&&a.goal&&near(a,%s))"
 wheelsay="'가장 가까운 남 '+Math.min(9,...L.filter(b=>b!==a).map(b=>d(a,b))).toFixed(2)+' m'"
 seat=lambda c:"L.find(a=>{const c=f.src.chairs[a.chair];return c&&a.sit4>.98&&!a.seat9&&(%s)})"%c
@@ -31,7 +32,7 @@ J=[ # 줄, 층(빈칸=모두), 이름, 찾기, 덤(n 장수, dt 간격 초, max 
  (27,'17F','휠체어_곁',wheel%'1.3',dict(say=wheelsay,max=400)),
  (31,'5F 6F','수레_곁을_지남',cart,dict(max=400,say=wheelsay)),
  (32,'11F 14F','선_직원',"L.find(a=>a.role!=='guest'&&!a.goal&&!(a.sit4>.1)&&/ready|look|at_|idle/.test(a.state)&&!(M['s'+a.id]>8)&&(M['s'+a.id]=(M['s'+a.id]||0)+1)>6)",dict(dt=1.2,say="a.role+' '+a.state")),
- (41,'B1','식판_넣는순간',"L.find(a=>a.state==='giveBack')",dict(max=400,dt=.4,H=3.2,say="a.state")),
+ (41,'B1','식판_넣는순간',"L.find(a=>a.state==='giveBack'||a.state==='return'&&a.rack&&Math.hypot(a.rx-a.rack.q[0],a.ry-a.rack.q[1])<.9)",dict(max=900,dt=.45,H=3.2,say="a.state")),
  (46,'14F','주방조리대','at:310.4,-52.3',dict(dt=3,say="'조리대 안 사람 '+L.filter(a=>Math.hypot(a.rx-310.35,a.ry+52.3)<.3).length+'명'",still=1,H=6)),
 ]
 FIND='''async([w,m])=>{const F=new Function('L','f','s','M','near','d','x','z','a','return ('+w+')'),M=window.M9={};for(let i=0;i<m*5;i++){if(i%40===39)await new Promise(r=>setTimeout(r,0));S9.go(.2);const e=People6.live,s=e.sim,f=s.frames[e.key],L=[...s.active].filter(a=>a.f===f&&Number.isFinite(a.rx)),d=(a,b)=>Math.hypot(a.rx-b.rx,a.ry-b.ry),r=F(L,f,s,M,(a,q)=>L.some(b=>b!==a&&d(a,b)<q),d);
@@ -84,7 +85,7 @@ with sync_playwright() as w:
                 q=p.evaluate(SEE,[o.get('say',''),r['id'],r['x'],r['z'],o.get('still',0)]);S.append(shot(p,q['x'],q['z'],r['yaw'],.9,H));cap.append(q['say'])
                 p.evaluate('d=>{for(let t=0;t<d-1e-6;t+=.05)S9.go(Math.min(.05,d-t))}',o.get('dt',.35))
           if S:sheet(S,cap,file);say(f'{row}번 {F} {name}: 찍음 {len(S)}장 → {file} |',' / '.join(cap))
-          else:say(f'{row}번 {F} {name}: 못 찾음')
+          else:say(f'{row}번 {F} {name}: 못 찾음 (기다린 시간 {o.get("max",200)}초) 그때 사람들',p.evaluate('()=>{const e=window.People6?.live,o={};if(e?.sim)for(const a of e.sim.active)if(a.f?.key===e.key)o[a.state]=(o[a.state]||0)+1;return JSON.stringify(Object.entries(o).sort((a,b)=>b[1]-a[1]).slice(0,14))}'))
         except Exception as e:bad+=1;say(f'{row}번 {F} {name}: 도구 오류',str(e)[:200])
       if er:say(f'[{F}] 화면 오류',er[:3])
     except Exception as e:bad+=1;say(f'[{F}] 못 엶',str(e)[:200])
