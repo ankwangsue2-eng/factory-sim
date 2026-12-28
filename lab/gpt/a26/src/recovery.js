@@ -202,3 +202,11 @@ if(window.CanvasRenderingContext2D&&!CanvasRenderingContext2D.prototype.roundRec
   this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()
  }
 }
+// 새로고침 직후 아직 다 읽기 전에 층을 부르면(검사·단추) 오류로 버리지 않고, 준비되면 이어서 엶(12/29). 아래쪽의 진짜 enterFloor 가 이 자리를 덮어씀
+window.enterFloor=async function wait46(k){
+ while(window.enterFloor===wait46||!window.ready){
+  if(R6Health.stopped&&!R6Health.reloading)return null/* 3D 를 못 켠 화면 */
+  await new Promise(r=>setTimeout(r,80))
+ }
+ return window.enterFloor(k)
+}
