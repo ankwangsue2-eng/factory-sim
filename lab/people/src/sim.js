@@ -1683,6 +1683,6 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    return a
  }
  const home38=globalThis.Home38?.attach({frames,active,make,go,stop,board,queue,release,spawn,decide,walk,lift,updateMotion,buildNav,stats,riders,get time(){return time}})
- /* 층을 떠났다 돌아올 때 사람을 이어 놓는 부품(life27.js)이 쓰는 함수 */const life27={renew:a=>{const keep=a.identity36;a.identity36=null;a.packed36=a.bagContents36=null;dress(a,a.role,'A',random);person(a);a.carry6=carry?carry(a,false):null;a.identity36=keep},go,stop,timed,book,release,retry,spawn,walk,look,queue,transfer,bagged,idleStaff,gTime,random,touch,can,closing:f=>!!A36?.leave(f),get time(){return time}}
+ /* 층을 떠났다 돌아올 때 사람을 이어 놓는 부품(life27.js)이 쓰는 함수 */const life27={renew:a=>{const keep=a.identity36;a.identity36=null;a.packed36=a.bagContents36=null;dress(a,a.role,'A',random);person(a);a.carry6=carry?carry(a,false):null;a.identity36=keep},go,stop,timed,book,release,retry,spawn,walk,look,queue,transfer,bagged,idleStaff,returnTray,takeShowSeat,eventStart,seatBusy,deskSeats,food,shopAt:s=>s.f.shops.indexOf(s),order:(f,o)=>!A36||A36.order(f,o),gTime,random,touch,can,closing:f=>!!A36?.leave(f),get time(){return time}}
  return {life27,seats9:S9,home38,sexOf,admit38,outfit35,refill36,focus29,ext:X,ways:W6,frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
 }

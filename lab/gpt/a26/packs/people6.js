@@ -5521,6 +5521,11 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
  const clearAt=(c,v,who)=>{const x=c.x+c.back[0]*v,z=c.z+c.back[1]*v;for(const b of S.active)if(b!==who&&b.f===F&&hypot(b.x-x,b.y-z)<.60)return false;return true}
  function make(a,s){const q=shops.get(s),dry=rnd()<HALL6.water*1.4&&!a.carry6?.some(q=>q.how==='hand'||q.how==='cup'||q.how==='forearm'),m={id:++L.ordered,a,dry,shop:q,dish:q.menu[floor(rnd()*q.menu.length)],amt:0,water:dry?0:1,loc:'kitchen',born:now,start:0,from:1,left:rnd()<HALL6.leftover?.12+.22*rnd():0,rate:1+1.1*rnd()**2,fin:0};a.meal6=m;meals.add(m);return m}
  function seat(a){const c=chairs.get(a.chair);if(c){c.user=a;c.mode='seat';c.rest=0;place(c)}}
+ // ───── 층을 떠났다 돌아온 손님(life27.js): 처음 장면의 음식을 거두고(clear), 먹던 그 음식을 먹던 만큼 다시 놓음(plant). where = table 식탁 · hand 든 쟁반 · kitchen 아직 주방
+ api.clear=a=>{if(!F)return;if(a.meal6){meals.delete(a.meal6);a.meal6=null}const c=a.chair6||chairs.get(a.chair);if(c&&c.user===a){c.user=null;c.mode='rest';if(!(c.rest<0))c.rest=-.02-.08*rnd();place(c)}a.chair6=null;a.party=null}
+ api.plant=(a,q,where,amt=1)=>{if(!F)return null;const s=shops.has(F.shops[q.shop])?F.shops[q.shop]:[...shops.keys()][floor(rnd()*shops.size)],m=make(a,s);if(q.dish)m.dish=q.dish
+  if(where==='kitchen')return m;m.loc=where;m.start=now;m.dry=false;m.from=m.amt=min(1,max(where==='table'?.08:0,amt));m.water=q.water??.3+.6*m.amt
+  if(where==='table'){m.seat=a.slot.q;seat(a)}else if(m.amt<.35){m.fin=1;m.lift=now}return m}
  // ───── 매 걸음
  api.tick=time=>{if(!F)return;now=time
   for(const a of S.active){if(a.f!==F){if(a.meal6)L.lost=(L.lost||0)+1;continue}
@@ -5781,7 +5786,8 @@ function createTable6({ground=0}={}){
  const seatAt=(q,y)=>at(q[0]+(q.reach38??.387)*sin(q[2]),y+ground,q[1]+(q.reach38??.387)*cos(q[2]),q[2]),left=new Map(),D6=[-.043,.019,.074],size=.43
  const shopOf=a=>{if(a.slot?.shop)return a.slot.shop;const s=a.s?.food?a.s:a.eatery6;if(s)return s;let b=null,bd=1e9;for(const o of a.f?.shops||[])if(o.food){const d=hypot(o.counter[0]-a.x,o.counter[1]-a.y);if(d<bd){bd=d;b=o}}return b}
  function meal(a){const s=shopOf(a),k=TABLE6[s?.title]||['bibimbap'];return {dish:k[((a.id*48271+(stamp++)*16807)>>>4)%k.length],id:a.id,amt:1,water:1,tray:!s?.table,t0:0}}let stamp=0
- const hold=a=>a.food8||(a.food8=meal(a))
+ // meal27 = 층을 떠났다 돌아온 손님이 먹던 음식과 남은 양(life27.js)
+ const hold=a=>{if(a.meal27){const q=a.meal27,m=a.food8=meal(a);a.meal27=null;if(q.dish)m.dish=q.dish;m.from=m.amt=q.amt;m.water=q.water;if(a.state==='eat'){m.since=a.since;m.at=a.due-(m.end=Math.max(20,a.due));m.t0=0}else if(q.amt<.35)m.fin=1}return a.food8||(a.food8=meal(a))}
  const api={mess:left,last:null,sim:null}
  // 앉은 손님·나르는 직원의 그릇을 관절에서 읽은 자리에
  api.draw=(R,people,M,clock,ROW=288)=>{if(!R.ready)return R.end();const I=R.items;api.last=R.stats
@@ -7811,7 +7817,7 @@ function createParty29(f,count,make,seed,kids=false){
 // 다시 열 때 흐른 초만큼 일을 하나씩 넘긴 뒤(일 하나 = 셈 한 번, 20 Hz 로 돌리지 않음), 새 엔진의 손님을 그 자리에 놓음. 놓는 자리는 벽·겹침·찬 자리를 엔진의 검사로 봄.
 // 번호·얼굴·옷·산 물건은 identity36.js 가 그대로 가짐. 기본 끔(첫 단계, 화면 확인 전) — 켜기 &life27=1. 설계·남은 일 docs/사람이어지기_설계.md, 검사 tools/life_check.cjs
 const Life27=globalThis.Life27=(()=>{
- const book=new Map(),stats={saved:0,resumed:0,ms:0,last:null},FLOORS=/^[2-6]F$/
+ const book=new Map(),stats={saved:0,resumed:0,ms:0,last:null},FLOORS=/^(B1|\d+F)$/
  const on=()=>!globalThis.location||/[?&]life27=1(&|$)/.test(globalThis.location.search||'')/* 화면 없는 시험(node)에서는 늘 켬 */
  let T=0,wired=null
  // 흐른 초 = 그동안 보고 있던 층의 사람들이 걸은 초와 같음(identity36 elapsed 와 같은 규칙): 보통은 화면 시계 차이 그대로, 시계를 늦춰 보여 주는 때(개점·폐점 앞뒤)는 실제 걸은 초.
@@ -7819,32 +7825,42 @@ const Life27=globalThis.Life27=(()=>{
  const since=rec=>{const A=globalThis.Day33,c=civil()-rec.civil;return A?.now==null?T-rec.T:A.easy&&A.speed<=1?Math.max(T-rec.T,c):c}
  function wire(){const A=globalThis.Day33;if(!A?.advance||wired===A)return;wired=A;const old=A.advance;A.advance=function(dt){if(!A.paused&&dt>0)T+=Math.min(dt,1);return old.call(this,dt)}}
  const day=()=>{const A=globalThis.Day33;return A?.now==null?0:Math.floor((A.now-240)/1440)},civil=()=>{const A=globalThis.Day33;return A?.now==null?0:A.now*(A.data?.seconds||600)/1440}
- const open=()=>{const m=globalThis.Day33?.minute;return m==null||m>=645&&m<1185}
- const odd=a=>a.fam6||a.wheel36||a.kid6||a.cart7||a.park7||a.swap36||a.origin38
+ // 그 층이 문 연 지 15분 뒤부터 닫기 15분 전까지만(식당가·라운지는 백화점보다 늦게까지). 그 밖에는 원래 방식
+ const open=key=>{const m=globalThis.Day33?.minute;if(m==null)return true;const h=globalThis.Audit36?.on&&globalThis.Audit36.hours?.(key)||[630,0,1200];return m>=h[0]+15&&m<h[2]-15}
+ const odd=a=>a.fam6||a.wheel36||a.kid6||a.swap36||a.origin38,mans=a=>a.role==='guest'||a.role==='employee'
  // 실제로 돌린 층과 줄·출구 붐빔이 같아지게 맞춘 값(tools/life_check.cjs --비율)
  const BUY=()=>+(globalThis.LIFE_BUY??.35),LEAVE=()=>+(globalThis.LIFE_LEAVE??.4)
  const who=a=>a.person34??a.id
  const hyp=Math.hypot
+ const plate=(a,E)=>{const m=a.meal6||a.food8;return m?{dish:m.dish,amt:m.amt,water:m.water??1,shop:m.shop?.s?E.shopAt(m.shop.s):-1}:null}
  function save(key,sim){
   book.delete(key);if(!on())return false;wire();const f=sim?.frames?.[key],E=sim?.life27
-  if(!E||!f?.p.auto||!FLOORS.test(key)||!open())return false
-  const now=E.time,rows=new Map(),groups=[],room=(x,y)=>{let b=null,d=1e9;for(const v of f.visits){const k=(v.q[0]-x)**2+(v.q[1]-y)**2;if(k<d){d=k;b=v}}return b?.room??null}
+  if(!E||!f?.p.auto||!FLOORS.test(key)||!open(key))return false
+  const now=E.time,rows=new Map(),groups=[],room=(x,y)=>{let b=null,d=1e9;for(const v of f.visits){const k=(v.q[0]-x)**2+(v.q[1]-y)**2;if(k<d){d=k;b=v}}return b?.room??null},scene=a=>a.scenePlan?f.p.upper?.choices?.indexOf(a.scenePlan)??-1:a.play6?f.p.upper?.choices?.findIndex(c=>c.name===a.play6.name)??-1:-1
   for(const a of sim.roster){
-   if(a.role!=='guest'||a.party29)continue
+   if(!mans(a)||a.party29)continue
    if(odd(a)&&!a.swap36){rows.set(who(a),null);continue}
-   const s=a.state,r={act:'walk',go:false,left:1+Math.max(0,Math.min(40,(a.due-now)||0)),x:a.x,y:a.y,a:a.a,to:null,todo:Math.max(0,a.todo||0),trip:a.trip?{room:a.trip.room,left:Math.max(0,a.trip.left||0),buy:!!a.trip.buy}:null,sold:0,steps:0}
+   const s=a.state,r={act:'walk',go:false,left:1+Math.max(0,Math.min(40,(a.due-now)||0)),x:a.x,y:a.y,a:a.a,to:null,todo:Math.max(0,a.todo||0),trip:a.trip?{room:a.trip.room,left:Math.max(0,a.trip.left||0),buy:!!a.trip.buy}:null,ate:!!a.ate,sold:0,steps:0,crew:a.role==='employee'}
+   const left=lo=>Number.isFinite(a.due)?Math.max(lo,a.due-now):8,shop=a.s||(a.meal6?.shop?.s)||a.eatery6
    if(!a.f){r.act='out';r.left=s==='outside'?Math.max(.5,a.due-now):4;r.back=s==='liftIn'||s==='rideIn'}
    else if(a.wc33){r.act='walk'}
-   else if(a.v36||a.o35||/^(browse|look|xSale|hands7)$/.test(s)||a.serve26){
-    r.act='look';r.go=!!a.goal;r.v=f.visits.indexOf(a.slot);r.touch=a.touch7&&!(a.touch7.door>=0)?E.touch.spots.indexOf(a.touch7):-1
+   else if(a.tap7){r.act='eat';r.v=f.open.indexOf(a.tap7.v);r.left=a.tap7.keep;r.meal=plate(a,E)} // 물 뜨러 간 사람: 자리는 그대로 맡아 둠
+   else if(s==='eat'||s==='returnWait'&&a.chair>=0||s==='billWait'){r.act='eat';r.v=f.open.indexOf(a.slot);r.left=s==='eat'?left(.6):.6;r.meal=plate(a,E);if(s!=='eat'&&r.meal)r.meal.amt=0}
+   else if(s==='toTable'||s==='menu'){r.act='menu';r.go=s==='toTable';r.v=f.open.indexOf(a.slot);r.to=a.slot?.q.slice(0,3);r.left=r.go?travel(r,r.to):8}
+   else if(s==='toSeat'){r.act='eat';r.go=true;r.v=f.open.indexOf(a.slot);r.to=a.slot?.q.slice(0,3);r.left=travel(r,r.to);r.meal=plate(a,E)}
+   else if(/^(return|rackWait|returnWait|giveBack)$/.test(s)){r.act='tray';const o=a.rack||f.returns[0];if(o)r.to=o.line[0].slice(0,3);r.go=s!=='giveBack';r.left=r.go&&o?travel(r,r.to):1.5;r.meal=plate(a,E)}
+   else if(/^(bell|findBell|passWait|collect|pickup)$/.test(s)&&shop){r.act='bell';r.shop=E.shopAt(shop);r.v=a.slot?shop.wait.indexOf(a.slot):-1;r.left=(s==='bell'||s==='pickup'?left(.6):3)+3;r.meal=plate(a,E)}
+   else if(a.showEnd&&(s==='sit'||s==='toBench')){r.act='show';r.go=s==='toBench';r.v=f.rests.indexOf(a.slot);r.to=a.slot?.q.slice(0,3);r.end=a.showEnd-now;r.left=r.go?travel(r,r.to):Math.max(.6,r.end)}
+   else if(a.v36||a.o35||/^(browse|look|xSale|hands7|xTake|xTakeCart|xWait|xPark)$/.test(s)||a.serve26){
+    r.act='look';r.go=!!a.goal;r.v=f.visits.indexOf(a.slot);r.touch=a.touch7&&!(a.touch7.door>=0)?E.touch.spots.indexOf(a.touch7):-1;r.scene=scene(a)
     if(a.goal)r.to=[a.goal[0],a.goal[1],a.goal[2]||0]
-    r.trip??={room:room(a.x,a.y),left:0,buy:!!(a.hand7||a.basket7)};if(a.hand7||a.basket7)r.trip.buy=true
-    r.left=r.go?travel(r,r.to):Math.min(20,Math.max(.6,a.due-now))
-   }else if(/^(approach|queue|line|pay|bag|help|order)$/.test(s)&&a.s&&!a.s.food){
-    r.act='till';r.shop=f.shops.indexOf(a.s);r.place=a.s.fifo.indexOf(a);r.left=(s==='pay'||s==='bag'?Math.max(1,a.due-now):6)+9*Math.max(0,r.place<0?a.s.fifo.length:r.place)
-   }else if(/^(toBench|sit)$/.test(s)){r.act='sit';r.go=s==='toBench';r.v=f.rests.indexOf(a.slot);r.to=a.slot?.q.slice(0,3);r.left=r.go?travel(r,r.to):Math.max(.6,a.due-now)}
+    r.trip??={room:room(a.x,a.y),left:0,buy:!!(a.hand7||a.basket7||a.cart7)};if(a.hand7||a.basket7||a.cart7)r.trip.buy=true
+    r.left=r.go?travel(r,r.to):Math.min(r.scene>=0?60:20,Math.max(.6,left(.6)))
+   }else if(/^(approach|queue|line|pay|bag|help|order)$/.test(s)&&a.s){
+    r.act=a.s.food&&!a.s.table?'food':'till';r.shop=f.shops.indexOf(a.s);r.place=a.s.fifo.indexOf(a);r.left=(s==='pay'||s==='bag'||s==='order'?Math.max(1,a.due-now):6)+9*Math.max(0,r.place<0?a.s.fifo.length:r.place)
+   }else if(/^(toBench|sit)$/.test(s)){r.act='sit';r.go=s==='toBench';r.v=f.rests.indexOf(a.slot);r.seat=r.v<0?f.open.indexOf(a.slot):-1;r.scene=scene(a);r.to=a.slot?.q?.slice(0,3);r.left=r.go?travel(r,r.to):left(.6);if(!r.to){r.act='walk';r.go=false}}
    else if(/^(meet|waitPair|chat)$/.test(s)&&a.pair){r.act='chat';r.pair=f.pairs.indexOf(a.pair);r.side=a.pair.list.indexOf(a);r.go=s!=='chat';r.to=a.pair.pair[r.side];r.left=s==='chat'?Math.max(.6,a.due-now):6}
-   else if(s==='consult'||s==='fitting'){r.act='consult';r.go=s==='fitting';r.v=f.desks.indexOf(a.slot);r.to=a.slot?.seat;r.left=r.go?travel(r,r.to):Math.max(.6,a.due-now)}
+   else if(s==='consult'||s==='fitting'){r.act='consult';r.go=s==='fitting';r.v=f.desks.indexOf(a.slot);r.to=a.slot?.seat;r.left=r.go?travel(r,r.to):left(.6)}
    else if(/^(gate|liftWait|ride)$/.test(s)){r.act='leave';r.go=true;r.port=a.slot?.id;r.to=a.slot?.out?.slice(0,3);r.left=(r.to?travel(r,r.to):3)+(s==='liftWait'?4:0)}
    else if(a.goal){r.go=true;r.to=[a.goal[0],a.goal[1],a.goal[2]||0];r.left=travel(r,r.to)}
    if(!r.to)r.go=false
@@ -7855,36 +7871,76 @@ const Life27=globalThis.Life27=(()=>{
   return true
  }
  const SLOW=()=>+(globalThis.LIFE_SLOW??2.8),travel=(r,q)=>q?.6+SLOW()*hyp(q[0]-r.x,q[1]-r.y)/1.02:1 // 돌아가는 길·비켜 서기·매장 입구 기다림까지 친 걸음(엔진을 돌려 잰 값)
- // ── 흐른 초만큼 일을 넘김. 고르는 규칙과 비율은 sim.js plan() 과 같음
- function evolve(r,dt,f,E,rnd,did={}){
-  const pick=L=>L.length?L[Math.floor(rnd()*L.length)]:null
-  const send=(act,to,left,x={})=>{Object.assign(r,{v:-1,touch:-1,shop:-1,port:null,pair:-1},x,{act,to,go:true,fx:r.x,fy:r.y});r.total=r.left=travel(r,to)+(left||0)}
-  const looking=room=>{const L=f.visits.filter(v=>v.room===room&&v.only!=='X'),v=pick(L);if(!v)return false;send('look',v.q,0,{v:f.visits.indexOf(v)});return true}
+ // ── 흐른 초만큼 일을 넘김. 고르는 규칙과 비율은 sim.js plan() 과 같음. seats = 지금 밥자리에 있는 사람 수(모두가 같이 셈)
+ function evolve(r,dt,f,E,rnd,did={},seats={n:0}){
+  const n=f.nav,part=n.part?(q,s=q[3]??-1)=>{const i=n.nearest(q[0],q[1],1.6,s,s>=0?.18:0);return i<0?-1:n.part[i]}:null,mine=part?part([r.x,r.y]):0
+  const near=q=>!part||mine<0||part(q)===mine
+  const pick=(L,at)=>{if(!L.length)return null;if(!part)return L[Math.floor(rnd()*L.length)];for(let i=0;i<12;i++){const v=L[Math.floor(rnd()*L.length)];if(near(at?at(v):v))return v}return null}
+  const eating=k=>k==='eat'||k==='menu'||k==='food'||k==='bell'
+  const send=(act,to,left,x={})=>{seats.n+=eating(act)-eating(r.act);Object.assign(r,{v:-1,touch:-1,shop:-1,port:null,pair:-1,scene:-1,seat:-1,meal:null,place:null},x,{act,to,go:true,fx:r.x,fy:r.y});r.total=r.left=travel(r,to)+(left||0)}
+  const good=v=>!v.only&&!v.reserved38&&!n.shut37?.(v.q[0],v.q[1]),up=f.p.upper,A=f.life27||={walk:null,sit:f.rests.filter(v=>!v.hall&&good(v)),foods:null,room:new Map()}
+  A.foods||=f.shops.filter(o=>o.food&&!o.shut&&E.order(f,o))
+  const looking=room=>{let L=A.room.get(room);if(!L)A.room.set(room,L=f.visits.filter(v=>v.room===room&&v.only!=='X'));const v=pick(L,v=>v.q);if(!v)return false;send('look',v.q,0,{v:f.visits.indexOf(v)});return true}
   const walk=()=>send('walk',pick(f.p.walk)||[r.x,r.y,0])
+  const time=()=>-dt // 지금(이어 놓는 때)을 0 으로 본 때
+  function show(){const o=up.performance,S=o.schedule37,t=time(),q=S?S.find(z=>t>=z.entry&&t<=z.begin+12):o.live===false?null:{begin:Math.floor(t/o.period)*o.period+o.begin,end:Math.floor(t/o.period)*o.period+o.end};if(!q||t>q.begin+12||r.seen===q.end||rnd()>.86)return false
+   const v=pick(f.audience.filter(v=>!v.only),v=>v.q);if(!v)return false;r.seen=q.end;send('show',v.q,0,{v:f.rests.indexOf(v),until:q.end});return true}
+  function dine(){const o=pick(A.foods,o=>o.pickup);if(!o)return false
+   if(o.table){const v=pick(o.slots.filter(good),v=>v.q);if(!v)return false;send('menu',v.q,0,{v:f.open.indexOf(v),shop:f.shops.indexOf(o)})}else send('food',o.queue.at(-1),0,{shop:f.shops.indexOf(o)})
+   r.ate=true;return true}
   function next(){
    r.steps++
    const t=r.trip
    if(t){if(t.left-->0&&looking(t.room))return;r.trip=null
-    if(t.buy&&rnd()<BUY()){const L=f.shops.filter(o=>o.retail&&o.room===t.room),s=pick(L);if(s){send('till',s.queue.at(-1),0,{shop:f.shops.indexOf(s)});return}}}
-   if(r.todo--<=0&&rnd()<LEAVE()){const L=f.moves.filter(q=>q.out),q=pick(L);if(q){send('leave',q.out,3,{port:q.id});return}}
-   let k=rnd()*.81
-   if((k-=f.desks.length?.12:0)<0&&f.desks.length){const v=pick(f.desks);send('consult',v.seat,0,{v:f.desks.indexOf(v)});return}
-   if((k-=.07)<0){const L=f.rests.filter(v=>!v.hall&&!v.only&&!v.out8&&!v.reserved38),v=pick(L);if(v){send('sit',v.q,0,{v:f.rests.indexOf(v)});return}}
-   if((k-=.12)<0||!f.rooms.length)return walk()
+    if(t.buy&&rnd()<BUY()){const L=f.shops.filter(o=>o.retail&&o.room===t.room),s=pick(L,s=>s.queue[0]);if(s){send('till',s.queue.at(-1),0,{shop:f.shops.indexOf(s)});return}}}
+   if(r.crew&&f.key==='15F'&&rnd()<.74){const v=pick(E.deskSeats(f),v=>v.q);if(v){send('sit',v.q,0,{v:f.rests.indexOf(v)});return}}
+   if(r.todo--<=0&&rnd()<LEAVE()){const L=f.moves.filter(q=>q.out),q=pick(L,q=>q.out);if(q){send('leave',q.out,3,{port:q.id});return}}
+   if(f.audience&&show())return
+   if(f.outing&&!r.crew&&rnd()<.11){const v=pick(f.outing.filter(good),v=>v.q);if(v){send('sit',v.q,0,{v:f.rests.indexOf(v)});return}}
+   if(up&&rnd()<(f.b?.33:.69)){const L=A.scenes||=up.choices.map((c,i)=>[c,i]).filter(([c])=>!/show|worker/.test(c.flags)&&c.points.length);const e=pick(L,([c])=>{const k=c.points[0];return (k<0?f.rests[-1-k]:f.visits[k])?.q||[0,0]})
+    if(e){const P=e[0].points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(v=>v&&good(v)),v=pick(P,v=>v.q);if(v){const sit=v.q[3]>=0;send(sit?'sit':'look',v.q,0,{v:(sit?f.rests:f.visits).indexOf(v),scene:e[1]});return}}}
+   const K=[['food',A.foods.length&&!r.ate&&f.open.length?(seats.n<f.open.length*.56?3.2:.12):0],['shop',f.rooms.length?.46:0],['stall',f.stalls.length?.10:0],['consult',f.desks.length?.12:0],['rest',A.sit.length?(f.rooms.length?.07:.22):0],['walk',f.rooms.length?.13:.24]]
+   let k=rnd()*K.reduce((s,q)=>s+q[1],0),name='walk';for(const [q,w] of K)if((k-=w)<0){name=q;break}
+   if(name==='food'&&dine())return
+   if(name==='stall'){const s=pick(f.stalls.filter(s=>!s.lane7&&s.sequence[0]!=='pay'||f.key!=='1F'),s=>s.queue[0]);if(s){send('till',s.queue.at(-1),0,{shop:f.shops.indexOf(s)});return}}
+   if(name==='consult'){const v=pick(f.desks,v=>v.seat);if(v){send('consult',v.seat,0,{v:f.desks.indexOf(v)});return}}
+   if(name==='rest'){const v=pick(A.sit,v=>v.q);if(v){send('sit',v.q,0,{v:f.rests.indexOf(v)});return}}
+   if(name!=='shop')return walk()
    let sum=f.rooms.reduce((n,q)=>n+(q.width||1),0)*rnd(),q=f.rooms.at(-1);for(const o of f.rooms)if((sum-=o.width||1)<0){q=o;break}
    r.trip={room:q.room,left:Math.floor(rnd()*4),buy:rnd()<.72};if(!looking(q.room))walk()
   }
-  for(let i=0;i<400&&dt>0;i++){
+  // 다 와서 그 일을 하는 동안
+  const stay=()=>{const g=E.gTime,s=f.shops[r.shop];switch(r.act){
+   case 'look':return r.scene>=0?up.choices[r.scene].seconds+1.6:g('look')
+   case 'sit':return r.scene>=0?up.choices[r.scene].seconds+1.6:g('sit')+(r.crew&&f.key==='15F'?180+rnd()*300:f.rests[r.v]?.out8?40+60*rnd():0)
+   case 'show':return Math.max(.6,(r.until??0)-time())
+   case 'consult':return g('consult')
+   case 'till':return 6+g('pay')+(s?.food?0:g('bag'))
+   case 'food':return 8+g('order')+g('pay')
+   case 'bell':return g('bell')+4+g('pickup')
+   case 'menu':return 12+7*rnd()
+   case 'eat':return g('eat')+(E.food?.plant?40+90*rnd():0)
+   case 'tray':return g('giveBack')
+   case 'chat':return g('chat')}return g('view')}
+  // 한 가지 일에 이어지는 다음 일(주문 → 음식 받기 → 먹기 → 식판 내기·계산). 없으면 새로 고름
+  function follow(){const s=f.shops[r.shop];r.go=false
+   if(r.act==='food'&&s){seats.n+=0;r.act='bell';r.v=-1;r.steps++;r.left=stay();return true}
+   if(r.act==='bell'&&s){const L=(s.slots.length?s.slots:f.open.filter(v=>!v.shop)).filter(good),v=pick(L,v=>v.q);if(!v)return false;r.steps++;send('eat',v.q,0,{v:f.open.indexOf(v),shop:f.shops.indexOf(s)});return true}
+   if(r.act==='menu'){r.act='eat';r.meal=null;r.steps++;r.whole=r.left=stay();return true}
+   if(r.act==='eat'){const o=f.open[r.v]?.shop;r.ate=true;if(o?.table){r.steps++;send('till',o.queue.at(-1),0,{shop:f.shops.indexOf(o)});return true}
+    if(f.returns.length){r.steps++;let b=null,d=1e9;for(const q of f.returns){const k=hyp(q.q[0]-r.x,q.q[1]-r.y)+8*rnd();if(k<d){d=k;b=q}}send('tray',b.line[0],0);return true}}
+   return false}
+  for(let i=0;i<600&&dt>0;i++){
    if(r.left>dt){r.left-=dt;break}
    dt-=r.left
    if(r.go){ // 다 왔음 → 그 일을 함
     r.x=r.to[0];r.y=r.to[1];r.a=r.to[2]||0;r.go=false;did[r.act]=(did[r.act]||0)+1
     if(r.act==='leave'){r.act='out';r.gone=true;r.sold=0;r.back=false;r.left=E.gTime('outside');continue}
-    r.left=r.act==='look'?E.gTime('look'):r.act==='sit'?E.gTime('sit'):r.act==='consult'?E.gTime('consult'):r.act==='till'?6+E.gTime('pay')+E.gTime('bag'):r.act==='chat'?E.gTime('chat'):E.gTime('view');continue
+    r.whole=r.left=stay();continue
    }
-   if(r.act==='out'){r.gone=true;r.sold=0;const q=pick(f.moves.filter(q=>q.into));if(q){r.x=q.into[0];r.y=q.into[1];r.a=q.into[2]||0}r.todo=1+Math.floor(rnd()*3);r.trip=null}
-   if(r.act==='till')r.sold++
-   next()
+   if(r.act==='out'){r.gone=true;r.sold=0;const q=pick(f.moves.filter(q=>q.into));if(q){r.x=q.into[0];r.y=q.into[1];r.a=q.into[2]||0}r.todo=1+Math.floor(rnd()*(f.b?2:3));r.trip=null;r.ate=false}
+   if(r.act==='till'&&!f.shops[r.shop]?.food)r.sold++
+   if(!follow())next()
   }
   if(r.go&&r.fx!=null){const u=Math.max(0,Math.min(1,1-r.left/r.total));r.x=r.fx+(r.to[0]-r.fx)*u;r.y=r.fy+(r.to[1]-r.fy)*u}
   else if(r.go){const d=hyp(r.to[0]-r.x,r.to[1]-r.y),w=Math.min(d,Math.max(0,d-(r.left-.6)*1.02/SLOW())),u=d>1e-6?w/d:0;r.x+=(r.to[0]-r.x)*u;r.y+=(r.to[1]-r.y)*u}
@@ -7923,57 +7979,81 @@ const Life27=globalThis.Life27=(()=>{
   const rec=book.get(key);book.delete(key)
   const f=sim?.frames?.[key],E=sim?.life27;if(!on()||!rec||!E||!f)return null
   const dt=seconds??since(rec)
-  if(!open()||rec.day!==day()||!(dt>=0)||E.closing(f))return null
-  const t0=globalThis.performance?.now?.()||0,rnd=E.random,n=f.nav
+  if(!open(key)||f.p.closed36||rec.day!==day()||!(dt>=0)||E.closing(f))return null
+  const t0=globalThis.performance?.now?.()||0,rnd=E.random,n=f.nav,hall=E.food?.plant?E.food:null
   const mine=[],byId=new Map(),info={dt,people:0,same:0,moved:0,walkers:0,lost:0,groups:0,groupsLost:0,acts:{}}
-  for(const a of sim.roster)if(a.role==='guest')byId.set(who(a),a)
-  // 1. 새 엔진이 잡아 둔 자리·줄·약속을 모두 놓음
-  for(const [id,r] of rec.rows){const a=byId.get(id);if(!r||!a||!a.f||odd(a)||a.party29||a.wc33||a.v36||a.o35||a.ride6||a.scenePlan)continue;mine.push([a,r])}
+  const busy=a=>!a.f||odd(a)||a.party29||a.wc33||a.v36||a.o35||a.ride6
+  for(const a of sim.roster)if(mans(a))byId.set(who(a),a)
+  // 1. 새 엔진이 잡아 둔 자리·줄·약속·음식을 모두 놓음
+  for(const [id,r] of rec.rows){const a=byId.get(id);if(!r||!a||busy(a))continue;mine.push([a,r])}
   // 떠난 뒤 다른 층 사람과 자리를 바꾼 사람(identity36 pairRooms): 곧 들어올 새 손님으로 봄
-  for(const [id,a] of byId)if(!rec.rows.has(id)&&a.f&&!odd(a)&&!a.party29&&!a.wc33&&!a.v36&&!a.o35&&!a.ride6&&!a.scenePlan&&!rec.groups.some(g=>g.ids.includes(id)))mine.push([a,{act:'out',go:false,left:1+9*rnd(),x:a.x,y:a.y,a:0,to:null,todo:1,trip:null,sold:0,steps:1}])
+  const known=new Set(rec.groups.flatMap(g=>g.ids));for(const [id,a] of byId)if(!rec.rows.has(id)&&!busy(a)&&!known.has(id))mine.push([a,{act:'out',go:false,left:1+9*rnd(),x:a.x,y:a.y,a:0,to:null,todo:1,trip:null,sold:0,steps:1,crew:a.role==='employee'}])
   const teams=[];for(const g of rec.groups){const L=g.ids.map(i=>byId.get(i)),q=L[0]?.party29;if(!q||L.length!==q.list.length||L.some(a=>!a?.f||a.party29!==q||a.v36||a.o35||a.wc33))continue;teams.push([q,g,L])}
-  for(const [a] of mine){if(a.state==='consult'&&a.slot?.agent)E.idleStaff(a.slot.agent);if(a.chair>=0){a.chair=a.exitChair=-1}E.retry(a)}
-  for(const [a] of mine){E.release(a);a.pair=null;a.trip=null;a.goal=null;a.preseated=false;n.remove(a);f.total--;a.f=null}
+  for(const [a] of mine){if(a.state==='consult'&&a.slot?.agent)E.idleStaff(a.slot.agent);hall?.clear(a);a.food8=a.last8q=null;if(a.play6){globalThis.PLAY6?.stop?.(a);a.play6=null}if(a.touch7||a.pair||a.goal&&/^(approach|queue)$/.test(a.state)){if(a.chair>=0)a.chair=a.exitChair=-1;E.retry(a)}}
+  for(const [a] of mine){E.release(a);a.pair=a.trip=a.goal=a.s=a.eatery6=a.scenePlan=null;a.chain=a.showEnd=0;a.preseated=false;a.follows=false;a.sat6=null;n.remove(a);f.total--;a.f=null}
   for(const [,,L] of teams)for(const a of L){n.remove(a);f.total--;a.f=null}
   for(const p of f.pairs)p.list=p.list.filter(a=>a.f)
+  for(const s of f.shops)if(s.tickets.length)s.tickets=s.tickets.filter(t=>t.a.f)
   // 2. 흐른 시간만큼 넘김
-  info.did={};for(const [,r] of mine)evolve(r,dt,f,E,rnd,info.did)
+  info.did={};const seats={n:mine.reduce((n,[,r])=>n+/^(eat|menu|food|bell)$/.test(r.act),0)};for(const [,r] of mine){if(r.act==='show')r.until=r.end-dt;evolve(r,dt,f,E,rnd,info.did,seats)}
+  delete f.life27
   const seat=finder(f,E),free=q=>n.free(q[0],q[1],.2,q[3]??-1)&&!n.near(q[0],q[1],null,.56)
   const count=k=>{info.acts[k]=(info.acts[k]||0)+1;info.people++}
-  // 나간 사람을 먼저 모두 내보낸 뒤 새 손님을 받음(같은 사람이 되돌아오지 않게)
+  // 나간 사람을 먼저 모두 내보낸 뒤 새 손님을 받음(같은 사람이 되돌아오지 않게). 직원은 늘 그 사람
   const I=id36(),R=I?.rooms.get(key);info.left=0;info.sold=0
-  if(R?.sim===sim){const L=mine.filter(([a,r])=>r.gone&&I.records.get(a.identity36)?.party.length===1).map(([a])=>[a,R.people.findIndex(r=>r.actor===a)]).filter(([,i])=>i>=0),old=pool.length;for(const [a] of L)depart(a,key,I);for(const [a,i] of L)newcomer(a,key,I,E,R,i);info.left=L.length;info.from=old}
+  if(R?.sim===sim){const L=mine.filter(([a,r])=>r.gone&&!r.crew&&I.records.get(a.identity36)?.party.length===1).map(([a])=>[a,R.people.findIndex(r=>r.actor===a)]).filter(([,i])=>i>=0),old=pool.length;for(const [a] of L)depart(a,key,I);for(const [a,i] of L)newcomer(a,key,I,E,R,i);info.left=L.length;info.from=old}
   // 3. 자리가 정해진 사람부터: 앉은 사람 → 보고 있는 사람 → 이야기 → 줄 → 걷는 사람. 일행은 자리를 많이 쓰므로 맨 먼저
   for(const [q,g,L] of teams){if(party(q,g,L,dt,f,E,seat,rnd))info.groups++;else info.groupsLost++}
-  const rank=r=>r.act==='out'?9:r.go?6:{sit:0,consult:0,chat:1,look:2,till:3}[r.act]??5
-  mine.sort((p,q)=>rank(p[1])-rank(q[1]))
+  const rank=r=>r.act==='out'?99:(r.go?60:({sit:0,eat:0,menu:0,show:0,consult:0,bell:5,chat:10,look:20,till:30,food:30}[r.act]??50))+(r.steps?1:0)
+  mine.sort((p,q)=>rank(p[1])-rank(q[1])||(p[1].place??99)-(q[1].place??99))
   const pairs=new Map();for(const [a,r] of mine)if(r.act==='chat'&&!r.go&&r.steps===0){let L=pairs.get(r.pair);if(!L)pairs.set(r.pair,L=[]);L.push([a,r])}
+  const LIST={sit:f.rests,show:f.rests,eat:f.open,menu:f.open,consult:f.desks,look:f.visits},at=v=>v.q||v.seat
+  const good=v=>v&&!v.owner&&!v.reserved38&&!v.off9&&free(at(v))&&!(at(v)[3]>=0&&E.seatBusy(f,at(v)))
+  // 그 자리가 찼으면 같은 종류의 다른 빈 자리. 하던 일을 그대로 잇는 사람(steps 0)은 남의 자리로 옮기지 않음
+  function slot(a,r){const L=r.seat>=0?f.open:LIST[r.act],v=L?.[r.seat>=0?r.seat:r.v];if(good(v))return v
+   if(!L||r.steps===0||r.act==='consult')return null
+   const w=r.act==='eat'||r.act==='menu'?(v?.shop?v.shop.slots:f.open.filter(o=>!o.shop)):r.act==='show'?f.audience||[]:r.act==='look'?f.visits.filter(o=>o.room===v?.room):f.rests.filter(o=>!o.hall&&!o.out8)
+   for(let i=0,k=Math.floor(rnd()*w.length);i<w.length;i++){const o=w[(i+k)%w.length];if(!o.only&&!o.blockedExit29&&!n.shut37?.(at(o)[0],at(o)[1])&&(!n.part||n.same(r.x,r.y,at(o)))&&good(o))return o}return null}
+  const meal=(a,r,where,amt)=>{const m=r.meal;if(hall)hall.plant(a,m||{shop:r.shop},where,amt);else if(where!=='kitchen'&&(m||where==='table')){a.food8=null;a.meal27={dish:m?.dish||null,amt,water:m?.water??.3+.6*amt}}}
+  const sitDown=(a,r,v)=>{E.spawn(a,f,at(v));E.book(a,v);a.sat6=-9;const left=Math.max(.6,r.left)
+   if(r.act==='consult'){E.timed(a,'consult',11,v.agent);a.due=v.agent.due=E.time+left}
+   else if(r.act==='eat'){a.ate=true;a.chain=63;a.s=v.shop?.table?v.shop:null;E.stop(a,'eat',18,left);a.since=-1;const part=r.steps&&r.whole?Math.min(1,Math.max(.05,r.left/r.whole)):r.meal?.amt??.6;meal(a,r,'table',part)}
+   else if(r.act==='menu'){a.ate=true;a.chain=1;a.s=v.shop;E.stop(a,'menu',11);a.since=-1;v.shop.tickets.push({a,at:E.time+Math.max(.5,left)})}
+   else if(r.act==='show'){a.showEnd=E.time+Math.max(.6,r.until??left);a.lastShow=a.showEnd+9;E.takeShowSeat(a)}
+   else if(r.scene>=0)E.eventStart(a,f.p.upper.choices[r.scene],true,true)
+   else E.stop(a,'sit',11,left)
+   a.preseated=true}
   for(const [a,r] of mine){
-   a.todo=Math.max(0,r.todo);a.pair=null
+   a.todo=Math.max(0,r.todo);a.pair=null;a.ate=!!r.ate
    if(r.trip&&r.trip.room!=null)a.trip={room:r.trip.room,tills:f.shops.filter(o=>o.retail&&o.room===r.trip.room),left:r.trip.left,buy:r.trip.buy}
-   const s0=r.act==='till'?f.shops[r.shop]:null
+   const s0=r.shop>=0?f.shops[r.shop]:null
    if(r.act==='out'){ // 층 밖: 이 층에는 없고 남은 초 뒤에 들어옴
     const q=f.moves.find(q=>q.into)||f.moves[0];a.floor='OUT';a.transit={from:key,to:key,port:q.id,type:q.type,id:a.id};a.chair=a.exitChair=-1
     E.stop(a,'outside',10,r.back?.2:Math.max(.2,r.left));sell(a,r,f,E);count('밖');continue
    }
    let ok=false
    if(!r.go){
-    if(r.act==='sit'||r.act==='consult'){const list=r.act==='sit'?f.rests:f.desks,v=list[r.v],q=v&&(v.q||v.seat)
-     if(v&&!v.owner&&free(q)){E.spawn(a,f,q);E.book(a,v);if(r.act==='sit')E.stop(a,'sit',11,r.left);else{E.timed(a,'consult',11,v.agent);a.due=v.agent.due=E.time+r.left}a.preseated=true;ok=true}}
+    if(/^(sit|consult|eat|menu|show)$/.test(r.act)){const v=slot(a,r);if(v&&(r.act!=='menu'||v.shop)){sitDown(a,r,v);ok=true}}
+    else if(r.act==='bell'&&s0){const q=[s0.wait[r.v],...s0.wait].find(q=>q&&!q.owner&&free(q));if(q){E.spawn(a,f,[q[0],q[1],q[2],-1]);E.book(a,q);a.s=s0;a.ate=true;a.hasBag=false;a.chain=7;meal(a,r,'kitchen',1);E.timed(a,'bell',19);a.due=E.time+Math.max(.6,r.left-3);ok=true}}
     else if(r.act==='chat'){const L=pairs.get(r.pair),p=f.pairs[r.pair];if(L?.length===2&&p&&p.list.length<2&&L.every(([b])=>b===a||!b.f||b.pair===p)&&free(p.pair[r.side])){E.spawn(a,f,p.pair[r.side]);a.pair=p;p.list.push(a);E.stop(a,'chat',15,r.left);a.record='chat';ok=true}}
-    else if(r.act==='look'){const v=f.visits[r.v];if(v&&!v.owner&&free(v.q)){E.spawn(a,f,v.q);E.book(a,v);E.stop(a,'look',19,r.left);ok=true}
+    else if(r.act==='look'){const v=slot(a,r);if(v){E.spawn(a,f,v.q);E.book(a,v);if(r.scene>=0)E.eventStart(a,f.p.upper.choices[r.scene],true,true);else E.stop(a,'look',19,r.left);ok=true}
      else if(r.steps===0&&free([r.x,r.y])&&n.nearest(r.x,r.y,1.25)>=0){E.spawn(a,f,[r.x,r.y,r.a]);E.stop(a,'look',19,r.left);ok=true}}
    }
    if(!ok){
-    const p=r.steps===0&&dt<.5&&free([r.x,r.y,0,-1])&&n.free(r.x,r.y,.27)&&n.nearest(r.x,r.y,1.25)>=0?[r.x,r.y,0]:seat(r.x,r.y,null)
+    const p=r.steps===0&&dt<.5&&free([r.x,r.y,0,-1])&&n.free(r.x,r.y,.27)&&n.nearest(r.x,r.y,1.25)>=0?[r.x,r.y,0]:seat(r.x,r.y,n.part?(x,y)=>n.same(r.x,r.y,[x,y]):null)
     if(!p){info.lost++;const q=f.moves.find(q=>q.into);a.floor='OUT';a.transit={from:key,to:key,port:q.id,type:q.type,id:a.id};E.stop(a,'outside',10,3+5*rnd());continue}
     E.spawn(a,f,[p[0],p[1],r.to?Math.atan2(r.to[0]-p[0],r.to[1]-p[1]):r.a])
     if(r.act==='look'){const v=f.visits[r.v],t=r.touch>=0?E.touch?.spots[r.touch]:null
      if(t&&!(E.can&&t.lift&&!E.can(t))&&n.free(t.x,t.z,.27)&&!n.near(t.x,t.z,a,.62)&&E.touch.reserve(t,a.id)){a.touch7=t;a.act7=null;E.go(a,'browse',[t.x,t.z,t.a,-1]);ok=true}
-     else if(v&&!v.owner){E.book(a,v);E.go(a,'browse',v.q);ok=true}
+     else if(good(v)){E.book(a,v);if(r.scene>=0)a.scenePlan=f.p.upper.choices[r.scene];E.go(a,'browse',v.q);ok=true}
      else if(r.trip?.room!=null&&E.look(a,r.trip.room))ok=true}
-    else if(r.act==='sit'){let v=f.rests[r.v];if(!v||v.owner)v=null;if(v){E.book(a,v);E.go(a,'toBench',v.q,a.hasBag?21:10);ok=true}}
-    else if(s0&&!s0.shut&&s0.fifo.length+s0.approach<s0.queue.length-1&&E.queue(a,s0))ok=true
+    else if(/^(sit|show|eat|menu)$/.test(r.act)&&(r.go||r.act!=='show')){const v=slot(a,r);if(v){E.book(a,v);ok=true
+      if(r.act==='sit'){if(r.scene>=0)a.scenePlan=f.p.upper.choices[r.scene];E.go(a,'toBench',v.q,a.hasBag?21:10)}
+      else if(r.act==='show'){a.showEnd=E.time+(r.until??30);a.lastShow=a.showEnd+9;E.go(a,'toBench',v.q)}
+      else if(v.shop?.table){a.s=v.shop;a.chain=1;a.ate=true;E.go(a,'toTable',v.q)}
+      else{a.eatery6=f.shops[r.meal?.shop??r.shop]||null;a.chain=31;a.ate=true;a.hasBag=false;meal(a,r,'hand',r.meal?.amt||1);E.go(a,'toSeat',v.q,14)}}}
+    else if(r.act==='tray'&&f.returns.length){a.ate=true;a.hasBag=false;a.chain=63;meal(a,r,'hand',Math.min(.3,r.meal?.amt??.1));E.returnTray(a);ok=true}
+    else if(s0&&!s0.shut&&(!s0.food||E.order(f,s0))&&(s0.food?s0.fifo.length+s0.approach<s0.queue.length:s0.fifo.length+s0.approach<s0.queue.length-1)&&E.queue(a,s0)){a.ate=a.ate||!!s0.food;ok=true}
     else if(r.act==='leave'&&E.transfer(a,null))ok=true
     if(!ok){if(r.to&&r.act==='walk'&&r.go&&n.nearest(r.to[0],r.to[1],1.25)>=0&&!n.near(r.to[0],r.to[1],null,.56))E.go(a,'stroll',[r.to[0],r.to[1],r.to[2]||0,-1],a.hasBag?21:10);else E.walk(a)}
     info.walkers++
@@ -9691,7 +9771,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    return a
  }
  const home38=globalThis.Home38?.attach({frames,active,make,go,stop,board,queue,release,spawn,decide,walk,lift,updateMotion,buildNav,stats,riders,get time(){return time}})
- /* 층을 떠났다 돌아올 때 사람을 이어 놓는 부품(life27.js)이 쓰는 함수 */const life27={renew:a=>{const keep=a.identity36;a.identity36=null;a.packed36=a.bagContents36=null;dress(a,a.role,'A',random);person(a);a.carry6=carry?carry(a,false):null;a.identity36=keep},go,stop,timed,book,release,retry,spawn,walk,look,queue,transfer,bagged,idleStaff,gTime,random,touch,can,closing:f=>!!A36?.leave(f),get time(){return time}}
+ /* 층을 떠났다 돌아올 때 사람을 이어 놓는 부품(life27.js)이 쓰는 함수 */const life27={renew:a=>{const keep=a.identity36;a.identity36=null;a.packed36=a.bagContents36=null;dress(a,a.role,'A',random);person(a);a.carry6=carry?carry(a,false):null;a.identity36=keep},go,stop,timed,book,release,retry,spawn,walk,look,queue,transfer,bagged,idleStaff,returnTray,takeShowSeat,eventStart,seatBusy,deskSeats,food,shopAt:s=>s.f.shops.indexOf(s),order:(f,o)=>!A36||A36.order(f,o),gTime,random,touch,can,closing:f=>!!A36?.leave(f),get time(){return time}}
  return {life27,seats9:S9,home38,sexOf,admit38,outfit35,refill36,focus29,ext:X,ways:W6,frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
 }
 

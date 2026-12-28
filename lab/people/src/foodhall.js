@@ -74,6 +74,11 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
  const clearAt=(c,v,who)=>{const x=c.x+c.back[0]*v,z=c.z+c.back[1]*v;for(const b of S.active)if(b!==who&&b.f===F&&hypot(b.x-x,b.y-z)<.60)return false;return true}
  function make(a,s){const q=shops.get(s),dry=rnd()<HALL6.water*1.4&&!a.carry6?.some(q=>q.how==='hand'||q.how==='cup'||q.how==='forearm'),m={id:++L.ordered,a,dry,shop:q,dish:q.menu[floor(rnd()*q.menu.length)],amt:0,water:dry?0:1,loc:'kitchen',born:now,start:0,from:1,left:rnd()<HALL6.leftover?.12+.22*rnd():0,rate:1+1.1*rnd()**2,fin:0};a.meal6=m;meals.add(m);return m}
  function seat(a){const c=chairs.get(a.chair);if(c){c.user=a;c.mode='seat';c.rest=0;place(c)}}
+ // ───── 층을 떠났다 돌아온 손님(life27.js): 처음 장면의 음식을 거두고(clear), 먹던 그 음식을 먹던 만큼 다시 놓음(plant). where = table 식탁 · hand 든 쟁반 · kitchen 아직 주방
+ api.clear=a=>{if(!F)return;if(a.meal6){meals.delete(a.meal6);a.meal6=null}const c=a.chair6||chairs.get(a.chair);if(c&&c.user===a){c.user=null;c.mode='rest';if(!(c.rest<0))c.rest=-.02-.08*rnd();place(c)}a.chair6=null;a.party=null}
+ api.plant=(a,q,where,amt=1)=>{if(!F)return null;const s=shops.has(F.shops[q.shop])?F.shops[q.shop]:[...shops.keys()][floor(rnd()*shops.size)],m=make(a,s);if(q.dish)m.dish=q.dish
+  if(where==='kitchen')return m;m.loc=where;m.start=now;m.dry=false;m.from=m.amt=min(1,max(where==='table'?.08:0,amt));m.water=q.water??.3+.6*m.amt
+  if(where==='table'){m.seat=a.slot.q;seat(a)}else if(m.amt<.35){m.fin=1;m.lift=now}return m}
  // ───── 매 걸음
  api.tick=time=>{if(!F)return;now=time
   for(const a of S.active){if(a.f!==F){if(a.meal6)L.lost=(L.lost||0)+1;continue}

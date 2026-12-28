@@ -1,0 +1,65 @@
+"""층을 떠났다 돌아와도 같은 사람인지 화면으로: python3 tools/life_look.py <나올 폴더> <볼 층> <다녀올 층> [다녀오는 초=20]
+볼 층을 25초 보다가 사람 여섯(먹는·앉은·고르는·걷는·일행·줄)을 가까이 찍고, 다른 층에 다녀와서 같은 번호의 사람을 다시 찾아 0·3·10초 뒤를 찍음 → <층>_사람들.jpg (한 줄 = 한 사람, 왼쪽부터 떠날 때 · 돌아온 때 · 3초 · 10초), <층>_전체.jpg
+숫자(→ 이어지기.txt): 같은 번호 수, 얼굴·키·옷·봉투가 바뀐 사람, 겹침·벽·한 의자에 둘·의자 밖에 앉은 사람, 이어 60초 동안의 같은 것, 층 여는 시간·한 장 시간·기억.
+OFF=1 이면 끈 채(&life27=0)로 같은 것을 잼 → 켬/끔 견주기. 서버 PORT=8977 이 lab/gpt 를 띄우고 있어야 함. AT=780(시각) TIMES=1(사진 없이 시간만, 세 번 오감)"""
+import sys,os,io,json,time
+from playwright.sync_api import sync_playwright
+from PIL import Image,ImageDraw,ImageFont
+out,A,B=sys.argv[1:4];GAP=float(sys.argv[4]) if len(sys.argv)>4 else 20;os.makedirs(out,exist_ok=True);PORT=os.environ.get('PORT','8977');exe=os.environ.get('CHROME_EXE');OFF=os.environ.get('OFF')=='1';TIMES=os.environ.get('TIMES')=='1';tag='끔' if OFF else '켬'
+try:font=ImageFont.truetype(next(p for p in ['/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc','/usr/share/fonts/truetype/nanum/NanumGothic.ttf','/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc'] if os.path.exists(p)),12)
+except StopIteration:font=ImageFont.load_default()
+log=open(os.path.join(out,'이어지기.txt'),'a')
+def say(*v):
+  t=' '.join(str(x) for x in v);print(t,flush=True);log.write(t+'\n');log.flush()
+SETUP='''()=>{const L=Life20,D=Day33,go=L.advance.bind(L),day=D.advance.bind(D);L.advance=()=>{};D.advance=()=>{};
+ const E=()=>People6.live,F=()=>E().sim.frames[E().key],G=()=>[...E().sim.active].filter(a=>a.f===F()&&Number.isFinite(a.rx));
+ const kind=a=>a.party29?'일행':/^(eat|menu|billWait)$/.test(a.state)?'먹기':/^(sit|consult)$/.test(a.state)?'앉음':/^(look|browse)$/.test(a.state)?'고름':/^(line|queue|pay|bag|order)$/.test(a.state)?'줄':a.goal?'걷기':'섬';
+ const row=a=>({id:a.person34,k:kind(a),s:a.state,x:a.rx,z:a.ry,yaw:a.ra||0,face:a.face6,tall:a.stature,look:JSON.stringify(a.look34??null),bags:(a.carry6||[]).filter(q=>q.how==='hand').map(q=>q.kind+(q.tint||'')).join('|'),carry:(a.carry6||[]).map(q=>q.kind).join('|'),dish:a.meal6?.dish||a.food8?.dish||null,amt:a.meal6?.amt??a.food8?.amt??null});
+ const bad=()=>{const f=F(),L=G(),o={겹침:0,벽:0,한의자둘:0,의자밖:0,공중앉음:0},used=new Map();for(const a of L){if(a.ride6||a.wc33||a.wheel36)continue;if(!a.seat9&&!a.slide7&&!a.door7&&!f.nav.free(a.x,a.y,a.chair>=0?.165:.24,a.chair)){o.벽++}if(a.chair>=0&&!a.goal&&!a.seat9){if(used.has(a.chair))o.한의자둘++;used.set(a.chair,1)}if(/^(sit|eat|menu|consult)$/.test(a.state)){const c=f.src.chairs[a.chair];if(!c||Math.hypot(c[0]-a.x,c[1]-a.y)>.75)o.의자밖++}for(const b of L)if(b.id>a.id&&!b.ride6&&!b.wc33&&!b.wheel36&&Math.hypot(a.rx-b.rx,a.ry-b.ry)<.42)o.겹침++}o.공중앉음=f.air9||0;return o};
+ window.S9={h:()=>readPose()[1],go:d=>{day(d);go(d)},run(sec){for(let t=0;t<sec-1e-6;t+=.05)S9.go(.05)},rows:()=>G().filter(a=>a.role!=='patrol'&&(a.role==='guest'||a.role==='employee')).map(row),all:()=>E().sim.roster.filter(a=>a.role==='guest'||a.role==='employee').map(a=>a.person34),bad,
+  pick(){const L=S9.rows(),o=[],W=['먹기','앉음','고름','걷기','일행','줄'];for(const w of W){const m=L.filter(r=>r.k===w&&!o.some(q=>q.id===r.id)&&(r.x-300)**2+(r.z+14)**2<1600);if(m.length)o.push(m[Math.floor(m.length/2)])}return o},
+  async watch(sec){const o={},max={};let still=new Map(),stuck=0;for(let t=0;t<sec;t+=.5){for(let i=0;i<10;i++)S9.go(.05);const b=bad();for(const k in b){if(k!=='공중앉음'){o[k]=(o[k]||0)+(b[k]>0);max[k]=Math.max(max[k]||0,b[k])}}if(t%5<.5)await new Promise(r=>setTimeout(r,0))}return {'그 일이 있던 순간(120 가운데)':o,'가장 많을 때':max,'공중 앉음 고친 수':F().air9||0}},
+  paint:()=>new Promise(r=>{dirty=true;requestAnimationFrame(()=>requestAnimationFrame(r))}),look:(x,z,a,e,h)=>{finishInertia();armed=false;view=-2;setPose([x,(People6.live?.key?PEOPLE_FLOOR[People6.live.key].ground:0)+.8,z,a,e,h]);dirty=true},
+  async frame(){const L=[];for(let i=0;i<24;i++){const t=performance.now();S9.go(1/30);const u=performance.now();dirty=true;await boot.frame?.();L.push([u-t,performance.now()-u])}const m=k=>+L.map(v=>v[k]).sort((a,b)=>a-b)[12].toFixed(1);return {셈:m(0),그림:m(1),기억:Math.round((performance.memory?.usedJSHeapSize||0)/1048576)}}}}'''
+def shot(p,x,z,y,e,h):
+  p.evaluate('([x,z,a,e,h])=>S9.look(x,z,a,e,h)',[x,z,y,e,h]);p.evaluate('()=>S9.paint()');p.wait_for_timeout(100);p.evaluate('()=>S9.paint()')
+  return Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB')
+def enter(p,k):
+  ms=p.evaluate('''async k=>{const t=performance.now();await enterFloor(k);const a=performance.now();for(let i=0;i<900&&!(People6.live?.on&&People6.live.key===k);i++)await new Promise(r=>setTimeout(r,20));return [Math.round(a-t),Math.round(performance.now()-t)]}''',k);p.wait_for_timeout(1700);return ms
+def main(w):
+  b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--mute-audio','--enable-precise-memory-info','--js-flags=--max-old-space-size=1800'])
+  er=[]
+  try:
+    p=b.new_page(viewport={'width':330,'height':360},device_scale_factor=1.2);p.set_default_timeout(600000);p.on('pageerror',lambda e:er.append(str(e)[:200]));p.on('console',lambda m:er.append(m.text[:400]) if '[사람]' in m.text or '옷장' in m.text else None)
+    p.goto(f"http://127.0.0.1:{PORT}/a26/index.html?people=1&seed=7&at={os.environ.get('AT','780')}&life27={0 if OFF else 1}",wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav,#clock38{display:none!important}')
+    p.evaluate(SETUP);say(f'[{tag}] {A} 처음 여는 ms',enter(p,A))
+    if TIMES:
+      for i in range(3):
+        p.evaluate('()=>S9.run(8)');f=p.evaluate('()=>S9.frame()');say(f'[{tag}] {A} 한 장 ms',f,'· 다녀올 층 여는 ms',enter(p,B));p.evaluate('s=>S9.run(s)',GAP);say(f'[{tag}] {A} 다시 여는 ms',enter(p,A),p.evaluate('()=>JSON.stringify(Life27.stats.last)'))
+      say(f'[{tag}] 끝 한 장',p.evaluate('()=>S9.frame()'),'오류',er[:5]);return bool(er)
+    p.evaluate('()=>S9.run(25)');ids=p.evaluate('()=>S9.all()');before={r['id']:r for r in p.evaluate('()=>S9.rows()')};P=p.evaluate('()=>S9.pick()');say(f'[{tag}] {A} 떠나기 전 흠',p.evaluate('()=>S9.bad()'))
+    big=[shot(p,300,-14,.5,.95,34)];rowsimg=[[shot(p,r['x'],r['z'],r['yaw']+.5,.7,3.4)] for r in P]
+    t=enter(p,B);p.evaluate('s=>S9.run(s)',GAP);say(f'[{tag}] {B} 여는 ms',t);t=enter(p,A);say(f'[{tag}] {A} 다시 여는 ms',t,p.evaluate('()=>JSON.stringify(Life27.stats.last)'))
+    ids2=p.evaluate('()=>S9.all()');now={r['id']:r for r in p.evaluate('()=>S9.rows()')};same=set(ids)&set(ids2);both=[(before[i],now[i]) for i in before if i in now]
+    ch=lambda k:sum(1 for a,b in both if a[k]!=b[k])
+    say(f'[{tag}] 손님 {len(ids2)} · 번호 겹침 {len(ids2)-len(set(ids2))} · 같은 번호 {len(same)} · 층에 있는 같은 사람 {len(both)} · 얼굴 바뀜 {ch("face")} 키 {ch("tall")} 옷 {ch("look")} 봉투가 줄거나 바뀜 {sum(1 for a,b in both if a["bags"] and not b["bags"].startswith(a["bags"]))} · 하던 일 그대로 {sum(1 for a,b in both if a["k"]==b["k"])} · 먹던 음식 바뀜 {sum(1 for a,b in both if a["dish"] and b["dish"] and a["dish"]!=b["dish"] and a["k"]==b["k"]=="먹기")}')
+    say(f'[{tag}] 돌아온 순간 흠',p.evaluate('()=>S9.bad()'));big.append(shot(p,300,-14,.5,.95,34));cap=[[f"{r['id']} {r['k']}·{r['s']}"] for r in P]
+    for d in (0,3,7):
+      if d:p.evaluate('s=>S9.run(s)',d)
+      cur={r['id']:r for r in p.evaluate('()=>S9.rows()')}
+      for i,r in enumerate(P):
+        q=cur.get(r['id'])
+        if q:rowsimg[i].append(shot(p,q['x'],q['z'],q['yaw']+.5,.7,3.4));cap[i].append(f"+{ {0:0,3:3,7:10}[d]}초 {q['k']}·{q['s']}")
+        else:rowsimg[i].append(None);cap[i].append('이 층에 없음'+('(나감)' if r['id'] not in ids2 else '(문밖)'))
+    say(f'[{tag}] 이어 60초',p.evaluate('()=>S9.watch(60)'));big.append(shot(p,300,-14,.5,.95,34));say(f'[{tag}] 한 장 ms',p.evaluate('()=>S9.frame()'))
+    W,H=big[0].size;S=Image.new('RGB',(W*4,(H+18)*len(P)),'white');D=ImageDraw.Draw(S)
+    for i,L in enumerate(rowsimg):
+      for j,m in enumerate(L):
+        if m:S.paste(m,(W*j,(H+18)*i))
+        D.text((W*j+4,(H+18)*i+H+1),cap[i][j],fill='black',font=font)
+    S.save(f'{out}/{A}_사람들_{tag}.jpg',quality=84);S=Image.new('RGB',(W*3,H))
+    for j,m in enumerate(big):S.paste(m,(W*j,0))
+    S.save(f'{out}/{A}_전체_{tag}.jpg',quality=84);say('오류',er[:6]);return bool(er)
+  finally:b.close()
+with sync_playwright() as w:bad=main(w)
+sys.exit(1 if bad else 0)

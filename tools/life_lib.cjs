@@ -5,12 +5,15 @@ const M=win('people-body').STAFF6_DATA.models,FOLK=Object.keys(M).filter(k=>M[k]
 const PLAY={start:(w,n)=>({camera:6,wave:4,showClothes:9,tryShoes:13.2,taste:7,bow:3,giveBag:5,lowShelf:8,guide:6})[n]}
 const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','retail6','things','moving','hands','store6','push','machine','doors','foods6','foodhall','table6','props6','nav','motion','seats9','family6','party','sim','people','life27'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
 const E=new Function(js+'\nreturn {simulation,createTouch,carry6,createStore6,createFoodhall,serve26,Life27:typeof Life27==="undefined"?null:Life27}')()
+// 게임에서 옷 입어 보기(outfit36)가 하는 일은 빼고 '일행이 있는 층' 표시만 흉내 냄 → 2~6층·위층에도 손님의 45 % 가 게임처럼 일행으로 나옴(NOPARTY=1 이면 뺌)
+if(!process.env.NOPARTY)globalThis.Outfit36={make:()=>({staff(){},tick(){},frame(){},regroup:()=>false,leash:()=>false,follow:()=>false})}
+const copy=o=>Array.isArray(o)?o.map(copy):ArrayBuffer.isView(o)?o.slice():o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,copy(v)])):o // 함수가 든 자료(8~10층 손 자리표)도 베낌
 const cache={}
 function load(FL){return cache[FL]??=(()=>{const data=win('people-'+FL).PEOPLE_FLOOR[FL];let touch=null;try{touch=win('people-touch-'+FL).PEOPLE_TOUCH[FL]}catch(e){}return {data,touch}})()}
 function open(FL,{seed=121921,audit=true}={}){ // seed 는 게임과 같이 층마다 늘 같은 값
  const {data:src,touch:TD}=load(FL),data=structuredClone(src),store=TD&&data.F.gear?E.createStore6(data.F,{ground:data.ground,floor:FL}):null
  let tc=null;const strict=true,carry=(a,bag)=>E.carry6(a,{floor:FL,bag,ground:data.ground,female:FOLK[a.face6]==='F'})
- const s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},data.guests,seed,audit,null,FOLK,{family:false,touch:TD?tc=E.createTouch(structuredClone(TD),{onMove:(...v)=>store?.X.moved(...v)}):null,carry,ext:store?(FL==='1F'?store.ext:E.serve26(store,{ground:data.ground})):undefined,play:PLAY,food:data.F.gear&&!data.F.retail?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>FOLK[a.face6]==='F'}):null})
+ const s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},data.guests,seed,audit,null,FOLK,{family:false,touch:TD?tc=E.createTouch(copy(TD),{onMove:(...v)=>store?.X.moved(...v)}):null,carry,ext:store?(FL==='1F'?store.ext:E.serve26(store,{ground:data.ground})):undefined,play:PLAY,food:data.F.gear&&!data.F.retail?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>FOLK[a.face6]==='F'}):null})
  const f=s.frames[FL];let last=0
  const run=sec=>{for(let i=0,n=Math.round(sec*20);i<n;i++){s.advance(1/20,FL,true);if(tc){tc.advance(s.clock);for(const [id,q] of tc.acts)s.roster[id-1].reach6=q.sample(s.clock,{});if(s.clock-last>4){last=s.clock;for(const q of tc.needs(s.clock,40))tc.fill(q)}}}}
  return {key:FL,s,f,tc,store,run,data}
