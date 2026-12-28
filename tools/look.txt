@@ -1,9 +1,16 @@
+# 사람 이어지기 1단계 화면 확인(life_look.py). 앞서 있던 줄은 # 으로 둠
+python3 tools/life_look.py out 2F 3F 20; OFF=1 python3 tools/life_look.py out 2F 3F 20
+python3 tools/life_look.py out B1 2F 25
+python3 tools/life_look.py out 7F 8F 25; python3 tools/life_look.py out 16F 17F 25
+python3 tools/life_look.py out 10F 9F 25; python3 tools/life_look.py out 13F 12F 25
+TIMES=1 python3 tools/life_look.py out 2F 3F 15; OFF=1 TIMES=1 python3 tools/life_look.py out 2F 3F 15
+TIMES=1 python3 tools/life_look.py out B1 7F 15; OFF=1 TIMES=1 python3 tools/life_look.py out B1 7F 15
 # 지적 장부 안 닫힌 줄 확인 사진(ledger_shots.py). 앞서 있던 줄은 # 으로 둠
-python3 tools/ledger_shots.py out B1 B2 B3 B4 B5
-python3 tools/ledger_shots.py out 1F 2F
-python3 tools/ledger_shots.py out 3F 4F 5F
-python3 tools/ledger_shots.py out 6F 7F 8F
-python3 tools/ledger_shots.py out 9F 10F 11F 12F
-python3 tools/ledger_shots.py out 13F 14F 15F 16F 17F
+# python3 tools/ledger_shots.py out B1 B2 B3 B4 B5
+# python3 tools/ledger_shots.py out 1F 2F
+# python3 tools/ledger_shots.py out 3F 4F 5F
+# python3 tools/ledger_shots.py out 6F 7F 8F
+# python3 tools/ledger_shots.py out 9F 10F 11F 12F
+# python3 tools/ledger_shots.py out 13F 14F 15F 16F 17F
 # sh tools/vmd_people.sh out 1F:160 8F 9F 10F
 # sh tools/vmd_people.sh out 2F 3F 4F 5F 6F 7F
