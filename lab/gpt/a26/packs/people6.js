@@ -6525,7 +6525,8 @@ function routing(n){
    if(a.party29?.passage43&&!a.party29.passage43(a,x,y))return true
    // Family routes need a visible connection to the grid. Use that
    // boundary on detours to keep the way back accessible.
-   if(route42&&a.fam6&&a.chair<0&&!(ids[grid(x,y)]>=0)&&nearest(x,y,1.25)<0&&nearest(a.x,a.y,1.25)>=0)return true
+   // 가족만 지키던 것을 모두에게: 길이 하나도 안 보이는 홈으로 한 걸음 들어가면 되나올 길을 못 찾아 끝까지 갇혔음(13층 옷걸이 뒤 586초)
+   if(route42&&(a.fam6||!(a.exitChair>=0))&&a.chair<0&&!(ids[grid(x,y)]>=0)&&nearest(x,y,1.25)<0&&nearest(a.x,a.y,1.25)>=0)return true
    const seat=a.exitChair
    if(!(seat>=0)||n.tight(x,y,seat,.8)||ids[grid(x,y)]>=0||free(x,y,.265))return false
    return nearest(x,y,1.25,seat,.21)<0&&nearest(a.x,a.y,1.25,seat,.21)>=0
@@ -6732,7 +6733,7 @@ function routing(n){
    }
    const offsets=doDirect&&dist<.45?small31:wide31
    // 첫 바퀴는 남에게서 0.74 m 떨어지는 걸음만(앞쪽 ±82도), 없으면 둘째 바퀴에서 예전처럼 몸 크기만 지킴
-   const roomy=!(chair>=0)&&!a.cart7&&!a.wheel36&&a.blocked<1.5&&a.frozen<.4&&!a.yielding&&offsets===wide31,turns=roomy?offsets.length+7:offsets.length
+   const roomy=(free(a.x,a.y,.42)||a.blocked<.75)/* 한 줄 통로에서는 서로 기다리다 굳으므로(15층 책상 사이 40초) 넓은 데서만 */&&!(chair>=0)&&!a.cart7&&!a.wheel36&&a.blocked<1.5&&a.frozen<.4&&!a.yielding&&offsets===wide31,turns=roomy?offsets.length+7:offsets.length
    for(let k=roomy?-7:0;k<turns-(roomy?7:0);k++){
      const i=k<0?k+7:k
      let ang=b+offsets[i]*side,v=i<3?scale:scale*.91,x=a.x+v*Math.sin(ang),y=a.y+v*Math.cos(ang)
