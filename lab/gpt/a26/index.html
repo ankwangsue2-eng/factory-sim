@@ -5537,7 +5537,7 @@ Rest26.meter(R)
 let last=0,statStart=0,statFrames=0
 function tick(now){
  requestAnimationFrame(tick)
- if(document.hidden||loadingFloor||GPU46.busy||R6Health.lost||R6Health.stopped||GPU46.waiting()||!innerHeight||!innerWidth)return
+ if(document.hidden||loadingFloor||GPU46.busy||R6Health.lost||R6Health.stopped||GPU46.queued()||!innerHeight||!innerWidth)return
  if(boot.stats.directValet&&!lower)return
  if(!boot.stats.fullMs){if(document.body.classList.contains('preview'))getControls();return}
  getControls();floorStep()

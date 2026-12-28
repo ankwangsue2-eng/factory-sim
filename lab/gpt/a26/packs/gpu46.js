@@ -405,7 +405,7 @@ function ahead(run,again){
 const later=new Set()
 // 나누어 한 뒤의 첫 진짜 그리기 두 장은 앞 장을 카드가 끝낸 다음에만 그림(큐에 겹겹이 쌓여 윈도우가 그래픽을 껐다 켜던 것 막기). true = 이번 장은 쉼
 let guard46=0,fence46=null
-function waiting(){
+function queued(){
  if(lost()){guard46=0;fence46=null;return false}
  const gl=R.getContext()
  if(guard46&&!fence46){guard46--;fence46={f:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t:performance.now()};gl.flush();return true}
@@ -481,5 +481,5 @@ function sweep(real){
  }
  stats.now=Math.round(n/1e6)
 }
-G.GPU46={on,stats,waiting,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
+G.GPU46={on,stats,queued,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
 })(globalThis)
