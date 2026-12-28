@@ -520,9 +520,9 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
    second.opacity=max(0,(time%1-.75)*4)
   })
  }
- // 장부 43 시안(광수 확인 전 · 주소에 &media43=1 일 때만, 기본 끔): 미디어아트관 세 벽과 바닥까지 영상, 벽은 어둡게.
+ // 장부 43(광수 12/29 05:22 "미디어아트 넣는걸로" · 끄기 &media43=0): 미디어아트관 세 벽과 바닥까지 영상, 벽은 어둡게.
  // 그림은 이미 쓰는 영상 그림 B21 한 장. 문·유도등·경보기 자리는 뚫고, 계단은 손잡이 위로만 비춘다. 뒤에서는 안 보이는 한쪽 면(앞벽 낮춰 보기에서 저절로 빠짐).
- if((f===11||f===12)&&/[?&]media43=1(?:&|$)/.test(globalThis.location?.search||'')){
+ if((f===11||f===12)&&!/[?&]media43=0(?:&|$)/.test(globalThis.location?.search||'')){
   let tex43
   jobs.push(new Promise(done=>{tex43=new T.TextureLoader().load('packs/boards26/B21.webp?v='+(globalThis.packV26?.('boards26/B21.webp')||1),()=>done(),undefined,()=>{Q.failures.push('B21 그림 불러오기 오류');done()})}))
   tex43.encoding=T.sRGBEncoding;tex43.anisotropy=4;tex43.wrapS=tex43.wrapT=T.MirroredRepeatWrapping;textures.push(tex43)
