@@ -11,7 +11,7 @@ except StopIteration:font=ImageFont.load_default()
 log=open(os.path.join(out,'이어지기.txt'),'a')
 def say(*v):
   t=' '.join(str(x) for x in v);print(t,flush=True);log.write(t+'\n');log.flush()
-SETUP='''()=>{const L=Life20,D=Day33,go=L.advance.bind(L),day=D.advance.bind(D);L.advance=()=>{};D.advance=()=>{};
+SETUP='''()=>{const L=Life20,D=Day33,go=L.advance.bind(L),day=dt=>{D.hold9=0;D.advance(dt);D.hold9=1},real=D.advance;D.hold9=1;D.advance=function(dt){if(!D.hold9)return real.call(D,dt)};L.advance=()=>{};
  const E=()=>People6.live,F=()=>E().sim.frames[E().key],G=()=>[...E().sim.active].filter(a=>a.f===F()&&Number.isFinite(a.rx));
  const kind=a=>a.party29?'일행':/^(eat|menu|billWait)$/.test(a.state)?'먹기':/^(sit|consult)$/.test(a.state)?'앉음':/^(look|browse)$/.test(a.state)?'고름':/^(line|queue|pay|bag|order)$/.test(a.state)?'줄':a.goal?'걷기':'섬';
  const row=a=>({id:a.person34,k:kind(a),s:a.state,x:a.rx,z:a.ry,yaw:a.ra||0,face:a.face6,tall:a.stature,look:JSON.stringify(a.look34??null),bags:(a.carry6||[]).filter(q=>q.how==='hand').map(q=>q.kind+(q.tint||'')).join('|'),carry:(a.carry6||[]).map(q=>q.kind).join('|'),dish:a.meal6?.dish||a.food8?.dish||null,amt:a.meal6?.amt??a.food8?.amt??null});

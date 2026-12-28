@@ -7822,8 +7822,10 @@ const Life27=globalThis.Life27=(()=>{
  let T=0,wired=null
  // 흐른 초 = 그동안 보고 있던 층의 사람들이 걸은 초와 같음(identity36 elapsed 와 같은 규칙): 보통은 화면 시계 차이 그대로, 시계를 늦춰 보여 주는 때(개점·폐점 앞뒤)는 실제 걸은 초.
  // 멈춘 동안은 안 흐르고, 시계를 건너뛰면 그만큼 흐른 것으로 봄
- const since=rec=>{const A=globalThis.Day33,c=civil()-rec.civil;return A?.now==null?T-rec.T:A.easy&&A.speed<=1?Math.max(T-rec.T,c):c}
- function wire(){const A=globalThis.Day33;if(!A?.advance||wired===A)return;wired=A;const old=A.advance;A.advance=function(dt){if(!A.paused&&dt>0)T+=Math.min(dt,1);return old.call(this,dt)}}
+ let last=null
+ const tide=(dt=0)=>{const A=globalThis.Day33;if(A?.now==null){T+=dt;return T}const c=civil(),d=last==null?0:Math.max(0,c-last);last=c;T+=A.easy&&A.speed<=1?Math.max(dt,d):d;return T} // 사람이 걸은 초의 시계
+ const clock=()=>tide(),since=rec=>clock()-rec.clock
+ function wire(){const A=globalThis.Day33;if(!A?.advance||wired===A)return;wired=A;tide();const old=A.advance;A.advance=function(dt){const r=old.call(this,dt);tide(!A.paused&&dt>0?Math.min(dt,1):0);return r}}
  const day=()=>{const A=globalThis.Day33;return A?.now==null?0:Math.floor((A.now-240)/1440)},civil=()=>{const A=globalThis.Day33;return A?.now==null?0:A.now*(A.data?.seconds||600)/1440}
  // 그 층이 문 연 지 15분 뒤부터 닫기 15분 전까지만(식당가·라운지는 백화점보다 늦게까지). 그 밖에는 원래 방식
  const open=key=>{const m=globalThis.Day33?.minute;if(m==null)return true;const h=globalThis.Audit36?.on&&globalThis.Audit36.hours?.(key)||[630,0,1200];return m>=h[0]+15&&m<h[2]-15}
@@ -7868,7 +7870,7 @@ const Life27=globalThis.Life27=(()=>{
    r.was=r.act;r.at0=[r.x,r.y];rows.set(who(a),r)
   }
   for(const g of f.party29?.groups||[])groups.push({ids:g.list.map(who),x:g.lead.x,y:g.lead.y,a:g.heading,list:g.list.map(a=>[a.x,a.y,a.a]),speed:g.speed})
-  book.set(key,{T,clock:clock(),civil:civil(),day:day(),rows,groups});stats.saved++
+  book.set(key,{clock:clock(),day:day(),rows,groups});stats.saved++
   return true
  }
  const SLOW=()=>+(globalThis.LIFE_SLOW??2.8),travel=(r,q)=>q?.6+SLOW()*hyp(q[0]-r.x,q[1]-r.y)/1.02:1 // 돌아가는 길·비켜 서기·매장 입구 기다림까지 친 걸음(엔진을 돌려 잰 값)
@@ -7950,7 +7952,7 @@ const Life27=globalThis.Life27=(()=>{
  // 나간 사람은 '오가는 사람' 목록에 남음: 어느 문으로 탔는지 → 갈 층(dest)과 닿는 때(at). 그 층을 보면 그 문에서 나오고, 아니면 볼일을 마친 뒤 다른 층의 새 손님으로 나옴. 목록에 맞는 사람이 없으면 밖에서 새 손님이 옴.
  const KEEP='face6 work6 look stature build stride swing speed seed sway bob age29 body6'.split(' '),pool=[],level=k=>/^B/.test(k)?1-k.slice(1):+k.slice(0,-1),SHUT=/^(B[2-5]|14F|15F)$/ // 로비·주차장, 직원 층
  let minted=0,poolDay=0;const rides=[] // 최근에 층을 옮긴 사람(시험이 문이 맞는지 봄)
- const id36=()=>globalThis.Identity36?.current,clock=()=>globalThis.Day33?.now==null?T:civil(),HOP=9 // 타고 가서 내리는 데 드는 초
+ const id36=()=>globalThis.Identity36?.current,HOP=9 // 타고 가서 내리는 데 드는 초
  const fresh=()=>{if(poolDay!==day()){poolDay=day();pool.length=0}} // 날이 바뀌면 번호 장부가 새것이라 목록도 버림
  const looks=a=>{const d={};for(const k of KEEP){const v=a[k];if(typeof v==='string'||typeof v==='boolean'||Number.isFinite(v))d[k]=v;else if(k==='look'&&Array.isArray(v)&&v.every(Number.isFinite))d.look=v.slice()}return {d,own:(a.carry6||[]).filter(q=>q.how!=='hand').map(q=>({...q}))}}
  // 그 문으로 가면 몇 층인가: 에스컬레이터는 바로 위·아래, 승강기는 번호로 정한 한 층(문 연 층 가운데)
@@ -8013,13 +8015,14 @@ const Life27=globalThis.Life27=(()=>{
   for(const e of come){const a=L.shift();if(!a)break;const i=R.people.findIndex(r=>r.actor===a);if(i<0)continue
    const old=I.records.get(a.identity36);if(a.touch7)E.retry(a);E.release(a);a.trip=a.goal=null;f.nav.remove(a);f.total--;a.f=null;old.actor=old.carry=old.own=null;old.home='OUT';old.k='OUT'
    newcomer(a,key,I,E,R,i,e);const r=arrival(f,e);outside(a,r,key,f,E);info.rode++
-   const ago=clock()-e.at;if(ago>2&&r.door){const p=seat(r.x+Math.sin(r.a)*Math.min(12,ago*.6),r.y+Math.cos(r.a)*Math.min(12,ago*.6),null);if(p){E.spawn(a,f,[p[0],p[1],r.a]);a.floor=key;a.transit=null;a.swap36=null;a.born=0;a.todo=1;E.walk(a)}}}
+   const ago=clock()-e.at;if(ago>2&&r.door){const p=seat(r.x+Math.sin(r.a)*Math.min(12,ago*.6),r.y+Math.cos(r.a)*Math.min(12,ago*.6),null);if(p){E.spawn(a,f,[p[0],p[1],r.a]);a.floor=key;a.transit=null;a.swap36=null;a.born=0;a.motion4=null;if(a.tile38)a.tile38.live=false;a.todo=1;E.walk(a)}}}
   stats.last=info;return info
  }
  function outside(a,r,key,f,E){const q=r.door||f.moves.find(q=>q.id===r.gate&&q.into)||f.moves.find(q=>q.into)||f.moves[0];a.floor='OUT';a.transit={from:key,to:key,port:q.id,type:q.type,id:a.id};a.chair=a.exitChair=-1;if(r.rode&&r.gate)a.swap36=r.gate;E.stop(a,'outside',10,r.back?.2:Math.max(.2,r.left))}
  function resume(key,sim,seconds=null){
   const rec=book.get(key);book.delete(key)
   const f=sim?.frames?.[key],E=sim?.life27;if(!on()||!E||!f)return null
+  wire()
   if(!rec)return arrivals(key,sim,f,E)
   fresh()
   const dt=seconds??since(rec)
@@ -8108,7 +8111,7 @@ const Life27=globalThis.Life27=(()=>{
    sell(a,r,f,E)
    count(r.act);if(r.steps===0)info.same++;else info.moved++
   }
-  for(const [a] of mine){a.born=0;a.motion4=null}
+  for(const a of mine.map(m=>m[0]).concat(teams.flatMap(t=>t[2]))){a.born=0;a.motion4=null;if(a.tile38)a.tile38.live=false/* 그림 몸이 처음 장면 자리에서 새 자리까지 미끄러져 오지 않게(home38) */}
   const ms=(globalThis.performance?.now?.()||0)-t0;Object.assign(info,{ms});stats.resumed++;stats.ms=ms;stats.last=info
   return info
  }
