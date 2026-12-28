@@ -10,7 +10,7 @@ R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');os.chdir(R)
 A='lab/gpt/a26'
 # 이름, 명령, 무엇을, 세는 법(정규식 → 수), 허용
 CHECKS=[
- ('시설',['python3','tools/facility_check.py'],'방마다 할 일에 필요한 물건',r'모두\s+\d+\s+\d+\s+\d+\s+(\d+)',0),
+ ('시설',['python3','tools/facility_check.py'],'방마다 할 일에 필요한 물건, 채운 물건끼리·진열대와 겹침(12/28 부터 겹침도 막음)',None,0),
  ('표지·소화기',['python3','tools/exit_sign_check.py'],'유도등 색·화살표·방향·간격, 기댈 곳 없는 소화기',None,0),
  ('주방 기계',['python3','tools/kitchen_check.py'],'오븐·냉장고 문 앞, 진열대 방향',r'→ 막힘·등진 것 (\d+)개',0),
  ('혼자 선 문',['node','tools/lone_door_check.js'],'벽 없는 문, 에스컬 화살표',r'X (\d+)건',0),
