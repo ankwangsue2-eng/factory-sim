@@ -19,7 +19,7 @@ SOUTH=np.linspace(-1.35,1.35,15);ROUND=np.arange(24)*2*math.pi/24
 # 이름: 층, 뽑기 상자, 볼 방향, 천장 높이, 멀리용 세모 수, 큰 면 나누는 길이(m), 그림 있는 면 나누는 길이
 CFG={'7F':dict(z=3.62,far=8000,edge=2.8,fine=1.3,least=9),'11F':dict(z=3.62,far=4000,edge=2.6,fine=1.2,least=8),'16F':dict(z=3.62,far=4500,edge=2.6,fine=1.2,least=9),'17F':dict(z=3.6,far=4500,edge=2.6,fine=1.2,least=7),
  '14F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=8),'15F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=4),'1F':dict(z=3.4,far=2500,edge=2.2,fine=.7,az=SOUTH)}
-for f in D.COURT:CFG[f]=dict(z=3.6,far=3000,edge=2.6,fine=1.2,least=11) # 중정 쪽만 뚫린 층(12/25)
+for f in D.COURT:CFG[f]=dict(z=3.6,far=2650,edge=2.6,fine=1.2,least=11) # 중정 쪽만 뚫린 층(12/25)
 CFG['4F']=dict(z=3.6,far=700,edge=2.6,fine=1.2,least=6) # 마당 문 두 곳으로 보이는 만큼
 for f in(4,5,6,7):CFG[f'cafe{f}']=dict(z=3.58,far=1100,edge=1.8,fine=.5,az=SOUTH)
 lin=lambda a:np.where(a/255.<=.04045,a/255./12.92,((a/255.+.055)/1.055)**2.4).astype('f4')
@@ -527,4 +527,7 @@ def main(a):
     if not only:D.dump(todo)
     for k in todo:bake(k)
     for x in a:write(x,[f'cafe{f}' for f in(4,5,6,7)] if x=='cafe' else [x])
+    st=[str(W/x/'stamp.json') for x in a if (W/x/'stamp.json').exists()]
+    if st:import subprocess;subprocess.run(['node',str(A.parents[2]/'tools/inside_fresh_check.cjs'),'--적기',*st],check=True) # 뽑을 때의 진열 지문(문지기가 옛 그림을 잡음)
+    print('다음: python3 tools/inside_finish.py',*[x for x in a if x!='cafe'])
 if __name__=='__main__':main(sys.argv[1:])
