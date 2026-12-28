@@ -1,0 +1,12 @@
+판 baab3fbec
+[B2] 한 장 0.3초 134장 · 한 번에 41명 · 잰 수 5851(걷는 중 2685, 앉음 152, 손 짐 3410, 앉은 발목 가운데 -0.000 m) · 모두 0 → 합격 · 336초
+[B1] 한 장 0.3초 134장 · 한 번에 400명 · 잰 수 53600(걷는 중 15616, 앉음 20904, 손 짐 13777, 앉은 발목 가운데 -0.000 m) · 모두 0 → 합격 · 333초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 2번 · 짐 0.15 m 넘음 1번
+    정한 동작으로 낮춘 것(세지 않음) {"숙임 act7+숙여집기 xLook": 44, "팔 act7 xLook": 17, "팔  ready": 70, "팔  eat": 419, "팔 act7 look": 2, "팔 target at_pay": 2, "팔 target pay": 1, "act7+숙여집기 xLook": 83, "팔 target at_bag": 1, "팔 target bag": 1, "숙임 act7 xLook": 13, "숙임 hands7+hand8+숙여집기 xPass": 2, "팔 act7+숙여집기 xLook": 2, "팔 hands7+hand8 at_xSale": 4, "숙임 hands7+hand8 at_xSale": 1, "팔 target+sale7 pay": 1}
+[1F] 한 장 0.3초 134장 · 한 번에 223명 · 잰 수 29763(걷는 중 12791, 앉음 1443, 손 짐 10967, 앉은 발목 가운데 -0.000 m) · 모두 0 → 합격 · 474초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 6번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 moment17+장면8(경주 헬멧 써 보기|headphones) look": 1, "팔 moment17+장면12(거울에 비친 얼굴 확인|mirrorTurn,fixStrap) look": 2, "팔 moment17+장면5(쇼룸 지문 닦기|glassDoor) ready": 4, "팔 v36 visit36": 10, "팔 act7 look": 16, "숙임 v36 visit36": 7, "숙임 o35 outfitWait35": 3, "팔 moment17+장면7(모자 써 보기|tryOn) look": 1, "숙임 hands7+hand8 at_xSale": 36, "팔 hands7+hand8 at_xSale": 4, "숙임 hands7+hand7+hand8+sale7+숙여집기 xSale": 2, "hands7+hand7+hand8+sale7+숙여집기 xSale": 2, "숙임 hands7+hand8+sale7+숙여집기 xSale": 2, "hands7+hand8+sale7+숙여집기 xSale": 2, "팔 target+sale7 pay": 2, "팔 target at_pay": 2, "숙임 hands7+hand8+sale7 xSale": 2, "팔 o35 outfitWait35": 3, "숙임 act7 look": 4, "팔 moment17+장면9(향초와 향수 시향|taste) waitPair": 2, "숙임 hands7+duty36 xWay": 2}
+[2F] 한 장 0.3초 134장 · 한 번에 356명 · 잰 수 47704(걷는 중 23576, 앉음 332, 손 짐 25648, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 521초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 6번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"숙임 act7 look": 5, "팔 act7 look": 17, "숙임 act7+숙여집기 look": 9, "act7+숙여집기 look": 11, "숙임 o35 outfitWait35": 1, "o35+숙여집기 outfitWait35": 5, "팔 target pay": 2, "팔 moment17+장면45(흰 장갑 끼고 진열장 열기|drawer30) ready": 3, "팔 hands7+hand8 at_xSale": 5, "숙임 hands7+hand8 at_xSale": 3, "팔 target+sale7 pay": 2, "팔 target at_pay": 2}
+전체 4 층 걸린 사람 0 화면 오류 0
