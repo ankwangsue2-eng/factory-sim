@@ -1358,7 +1358,7 @@ function director17(key,rows,data17){
          for(const v of list){
            if(v===a||v.moment17||v.touch7||(c.stage?.partner==='직원'?v.role==='guest':v.role!=='guest')||blocked17(v)||live.has(v)||next.get(v)>t||v.tray)continue
            const d=pairDist(a,v)
-           if(d<.2||d>2.4||!canStay17(v,t,c.stage?.seconds||5.6)&&!a.goal)continue
+           if(d<.2||c.prop==='b2_ringBox'&&d<.5/* 무릎 꿇고 앞으로 숙이는 청혼은 0.7 m 넘게 떨어진 상대하고만: 0.5 m 옆 일행과 하면 머리가 상대 몸에 닿음(2층) */||d>2.4||!canStay17(v,t,c.stage?.seconds||5.6)&&!a.goal)continue
            if(c.stage){
              if(c.stage.partner==='아이'&&!junior17(v))continue
              if(c.stage.partner==='보호자'&&junior17(v))continue

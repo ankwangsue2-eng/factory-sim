@@ -427,7 +427,7 @@ function view(T,scene){
   }
  }
  const start=()=>{for(let m of Object.values(pools))m.count=0}
- const end=()=>{for(let m of Object.values(pools)){m.visible=m.count>0;m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true}}
+ const end=()=>{for(let m of Object.values(pools)){m.visible=m.count>0;if(!m.count)continue;m.instanceMatrix.updateRange.count=m.count*16;m.instanceMatrix.needsUpdate=true;if(m.instanceColor){m.instanceColor.updateRange.count=m.count*3;m.instanceColor.needsUpdate=true}}}
  function render(api,f,hooks={}){
   start();let b=api.frame(f),floor=routes.floors[f]?.ground||0
   for(let a of b.trucks){
