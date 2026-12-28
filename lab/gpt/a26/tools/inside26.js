@@ -4,7 +4,8 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
  for(const [k,v] of [['innerWidth',1500],['innerHeight',600],['devicePixelRatio',1]])Object.defineProperty(window,k,{get:()=>v,configurable:true});resize();
  const post=(n,b)=>fetch(PORT+'/'+DIR+'/'+n,{method:'POST',mode:'no-cors',body:b});
  const q=await enterFloor(k);if(!q)throw Error('no floor');
- q.setInside?.(false);const go=async y=>{q.pose([300,JYP_DATA.levels[parseInt(k)-1]+1,18-y,0,1.2,33]);for(let i=0;i<3;i++){q.render(9.91,true);await boot.frame();await new Promise(r=>setTimeout(r,1200))}q.C.scene.updateMatrixWorld(true)};await go(TILES[0]);
+ q.setInside?.(false);const go=async y=>{q.pose([300,JYP_DATA.levels[parseInt(k)-1]+1,18-y,0,1.2,33]);for(let i=0;i<3;i++){q.render(9.91,true);await boot.frame();await new Promise(r=>setTimeout(r,1200))}for(let n=0,was='',t=Date.now();n<7&&Date.now()-t<150000;){q.render(9.91,true);await boot.frame();await new Promise(r=>setTimeout(r,900));const b=window.BUSY26?.()||0,z=[R.info.memory.textures,R.info.memory.geometries,R.info.programs.length].join();n=!b&&z===was?n+1:0;was=z} // 그림·모양이 다 와서 7번 이어 그대로일 때까지
+ q.C.scene.updateMatrixWorld(true)};await go(TILES[0]);
  try{q.C.deck25?.hidePeople(true)}catch(e){}
  const lv=JYP_DATA.levels[parseInt(k)-1],ox=260,oz=18;
  const E=[];for(const r of RINGS)for(let i=0;i<r.length;i++){const a=r[i],b=r[(i+1)%r.length];E.push([a[0],a[1],b[0],b[1]])}
@@ -86,7 +87,7 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
   p.matrixAutoUpdate=false;p.frustumCulled=false;p.matrix.copy(o.matrixWorld);p.matrixWorld.copy(o.matrixWorld);p.receiveShadow=o.receiveShadow;S.add(p)
   U.value.set(nt,H0,CELL,COLS);const rt=new T.WebGLRenderTarget(COLS*CELL,H0,{depthBuffer:false});rt.texture.encoding=T.sRGBEncoding
   let buf=null
-  try{R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(S,cam0);buf=new Uint8Array(COLS*CELL*H0*4);R.readRenderTargetPixels(rt,0,0,COLS*CELL,H0,buf)}catch(er){bad.push([id,String(er),CELL])}
+  try{S.traverse(x=>{if(x!==p&&x.visible&&(x.isMesh||x.isPoints||x.isLine||x.isSprite)){hid.push([x,true]);x.visible=false}});/* 뽑는 동안 늦게 온 것(잔디·문틀)이 그림 뒤에 같이 찍히던 것 막음, 12/28 */R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(S,cam0);buf=new Uint8Array(COLS*CELL*H0*4);R.readRenderTargetPixels(rt,0,0,COLS*CELL,H0,buf)}catch(er){bad.push([id,String(er),CELL])}
   R.setRenderTarget(null);rt.dispose();S.remove(p);ng.dispose();Object.assign(m,was);return buf
  }
  for(const [id,o,m,s,e,kt,ki] of jobs){
