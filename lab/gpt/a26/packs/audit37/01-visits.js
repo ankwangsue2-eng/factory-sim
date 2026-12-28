@@ -13,7 +13,8 @@ const B=G.Audit37={
  near(f,p,r=.32,points=f.p.walk){let chosen=null,best=Infinity;for(const v of points||[]){const d=Math.hypot(v[0]-p[0],v[1]-p[1]);if(d<best&&B.free(f,v,r)){best=d;chosen=v}}return chosen},
  // Preserve the queue entry time. Unreachable places must not monopolise dispatch.
  skip(a,r,t){const m=a.failed37??=new Map(),n=(m.get(r)?.n||0)+1;m.set(r,{n,until:t+Math.min(35,3*n)})},
- blocked(a,r,q,t){return a.failed37?.get(r)?.until>t||!B.free(a.f,q,.24)},
+ // 줄 자리가 길 칸 한가운데가 아니어도 걸어서 닿으면 됨. 전에는 칸이 꼭 맞아야 해서 지하 1층 반납대 네 곳 맨 앞자리가 모두 '막힘' → 게임에서만 아무도 식판을 못 내고 의자에 남음(8분에 163명, 12/29)
+ blocked(a,r,q,t){const n=a.f.nav;return a.failed37?.get(r)?.until>t||!(n.free(q[0],q[1],.24)&&n.nearest(q[0],q[1],1.25)>=0)},
  // asset-3cc41f2361193c.webp, including ten minutes of trailers.
  shows:[[600,175,158,5],[620,130,114,6],[640,145,128,6],[660,150,131,6]].map(([a,d,l,n])=>Array.from({length:n},(_,i)=>({in:a+i*d-10,start:a+i*d,feature:a+i*d+10,end:a+i*d+l,out:a+i*d+l+5}))),
  show(g,t=A.now){return B.shows[g-1]?.find(s=>t>=s.in&&t<s.out)},
