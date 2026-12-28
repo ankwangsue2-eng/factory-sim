@@ -228,11 +228,11 @@ function tend(real){
 
 // 한 번 그리는 셈만 함: 올리기·그리기·지우기를 잠깐 비워 두고 무엇이 필요한지만 적음
 function look(run){
+ if(firstOn)hook()
  const at=R.attributes26,up=at.update,clear=R.clear,shadow=R.shadowMap.needsUpdate
  const need={attr:new Map(),tex:new Set(),geo:new Set(),scenes:new Set(),mats:new Set(),news:new Set()}
  const note=(a,type)=>{a=own(a);if(a&&!need.attr.has(a))need.attr.set(a,type)}
  at.update=note;R.clear=()=>{}
- if(firstOn)hook()
  const draw46=R.renderBufferDirect
  R.renderBufferDirect=(cam,scene,g,m,o,q)=>{if(firstOn){const p=ask(cam,scene,g,m,o,q);if(p&&!known.has(p))need.news.add(p)}if(scene)need.scenes.add(scene);need.mats.add(m);need.geo.add(g);if(g.index)note(g.index,34963);maps(m,t=>need.tex.add(t));if(scene?.environment?.isTexture)need.tex.add(scene.environment)}
  later.clear();G.GPU46.dry=true
@@ -313,7 +313,15 @@ const firstOn=on&&new URLSearchParams(location.search).get('first46')!=='0'
 let known=new WeakSet(),raw46=null
 // 물건을 그리지 않고 '그릴 때 쓸 셰이더' 만 물어봄(12/29). 없으면 만들기를 걸어 두기만 하고 기다리지 않음.
 // 미리 걸기(Prelink26)는 양면 유리·자르는 면이 있는 재료를 빼고 등 수도 짐작이라, 빠진 것은 그리는 순간 하나씩 멈춰 서서 기다렸음(지하 1층 전체 보기 10초)
-function ask(c,s,g,m,o,q){R.__ask=2;R.__asked=null;try{raw46.call(R,c,s,g,m,o,q)}finally{R.__ask=0}return R.__asked}
+// 묻는 사이 three 가 되비침 그림(환경)을 처음 굽는 일이 있음: 그 안쪽 그리기는 진짜로 다 함. 안 그러면 빈 그림이 구워져 바닥이 어두워짐(12/29)
+let clear46=null,update46=null
+function ask(c,s,g,m,o,q){
+ const at=R.attributes26,u=at.update,k=R.clear,d=R.renderBufferDirect
+ at.update=update46;R.clear=clear46;R.renderBufferDirect=function(...v){R.__ask=0;try{raw46.apply(R,v)}finally{R.__ask=2}}
+ R.__ask=2;R.__asked=null
+ try{raw46.call(R,c,s,g,m,o,q)}finally{R.__ask=0;at.update=u;R.clear=k;R.renderBufferDirect=d}
+ return R.__asked
+}
 const linkedOnes=new WeakSet()
 function ready46(p){
  if(!p?.program||linkedOnes.has(p))return true
@@ -339,6 +347,7 @@ function aside(){
 function hook(){
  if(raw46)return
  raw46=R.renderBufferDirect
+ clear46=R.clear;update46=R.attributes26.update
  R.renderBufferDirect=function(c,s,g,m,o,q){raw46.call(this,c,s,g,m,o,q);const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p)}
 }
 async function settle(my,max=20000){/* 그래픽카드가 여기까지 끝낼 때까지 */
@@ -441,6 +450,22 @@ function ahead(run,again){
  ;(async()=>{try{await rest46(my);await send(need,my);await linked(my,20000);if(my===token&&!lost())await firsts(run,again,my)}catch(e){console.warn('[gpu46] 확대',e)}finally{row.ms=Math.round(performance.now()-t);guard46=2;if(busy===p)busy=null;dirty=true;done()}})()
  return true
 }
+// 가만히 보는 중에 처음 나타난 물건(옷 갈아입은 사람 등)의 셰이더가 아직 안 됐으면, 화면 전체를 멈추는 대신 그 물건만 몇 장 늦게 그림(12/29).
+// 한 번이라도 그려진 재료·층을 처음 여는 그림·한 장짜리 후처리는 빼고, 3초 넘게 걸리면 예전처럼 기다려 그림
+const pend46=new Map()
+function soft(p,scene,o){
+ if(ready46(p)||!scene?.isScene||scene.children.length<2||!o.isMesh)return true
+ const t=performance.now(),at=pend46.get(p)
+ if(at===undefined){pend46.set(p,t);stats.soft=(stats.soft||0)+1;return false}
+ return t-at>3000
+}
+function softly(go){R.soft46=go&&firstOn&&!busy?soft:null}
+function softDone(){
+ if(!pend46.size)return
+ const t=performance.now()
+ for(const [p,at] of pend46)if(!ready46(p)&&t-at<=3000)return
+ pend46.clear();if(lower&&!loadingFloor)B5?.resize();dirty=true
+}
 // 다른 묶음이 '한 장에 다 하지 말고 나눠 달라' 고 맡긴 일(가까운 사람 얼굴·옷 그림 등): 한 장에 하나씩. 다시 맡기면 이어서 함
 const later=new Set()
 // 나누어 한 뒤의 첫 진짜 그리기 두 장은 앞 장을 카드가 끝낸 다음에만 그림(큐에 겹겹이 쌓여 윈도우가 그래픽을 껐다 켜던 것 막기). true = 이번 장은 쉼
@@ -461,7 +486,7 @@ async function calm(max=60000){
  let still=0
  while(still<5&&performance.now()-t<max){
   await boot.frame()
-  still=busy||fence46||guard46||loadingFloor||G.R6Health?.lost?0:still+1
+  still=busy||pend46.size||fence46||guard46||loadingFloor||G.R6Health?.lost?0:still+1
  }
  return still>=5/* 붙들지 않고 다섯 장 이어짐 = 지금 화면이 요즘 것 */
 }
@@ -496,10 +521,11 @@ function total(){
 let last=0
 function stamp(now){N.t+=Math.min(100,Math.max(1,now-last));last=now}
 // 그래픽이 끊겼다 되살아난 뒤: 카드에 있던 것은 모두 사라짐
-function reset(){known=new WeakSet();side46=null;N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0;seen46=null;guard46=0;fence46=null}
+function reset(){known=new WeakSet();side46=null;pend46.clear();N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0;seen46=null;guard46=0;fence46=null}
 // 한도를 넘었을 때만: 화면이 움직인 1.5초(적어도 15장) 동안 안 그린 것을 오래된 것부터
 const IDLE=1500
 function sweep(real){
+ softDone()
  if(on)tend(real)/* 가만히 있어도: 재료가 다 준비된 뒤 남는 단 버리기, 다가간 그림 올리기 */
  const now=N.t
  if(!on||busy||now-looked<2000)return
@@ -521,5 +547,5 @@ function sweep(real){
  }
  stats.now=Math.round(n/1e6)
 }
-G.GPU46={on,stats,queued,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
+G.GPU46={on,stats,queued,softly,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
 })(globalThis)
