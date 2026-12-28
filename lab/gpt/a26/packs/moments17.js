@@ -1607,7 +1607,8 @@ function attach(key,T,scene,batch,bodies){
      const info=base.call(this,list,high,t,medium)
      for(const [a,v] of views)if(!live.has(a)||!live.get(a).c.stage?.tools){v.dispose();views.delete(a)}
      for(const [a,m]of live)if(!m.c.stage&&!data.mount&&G.Motions30?.palm37){
-  if(i>=0&&!m.bare)legacy37(G.Motions30,key,batch,i,a,m,t)
+       const i=list.indexOf(a)
+       if(i>=0&&!m.bare)legacy37(G.Motions30,key,batch,i,a,m,t)
      }else if(m.c.stage){
        const i=list.indexOf(a);if(i<0||!a.cue29?.sample)continue
        place17(G.Motions30,key,batch,i,a,m,t)
