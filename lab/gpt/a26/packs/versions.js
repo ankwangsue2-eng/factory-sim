@@ -655,7 +655,7 @@ globalThis.PACKV={
 "wardrobe34-K-fit.js":"385b5092",
 "wardrobe34-K.js":"b897d02c",
 "wardrobe34-M.js":"ae2409bc",
-"wardrobe34-W.js":"af1a1eee",
+"wardrobe34-W.js":"286c3b4c",
 "wardrobe34-catalog.js":"45485fae",
 "wardrobe34-collections.js":"ace1d09c",
 "wardrobe34-plan.js":"04d0ff17",
