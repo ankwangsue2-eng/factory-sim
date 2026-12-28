@@ -34,13 +34,14 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
  const save=async()=>{await post('pos.bin',pos.slice(0,n*9));await post('uv.bin',uv.slice(0,n*6));await post('col.bin',col.slice(0,n*9));await post('mi.bin',mi.slice(0,n)); await post('ci.bin',ci.slice(0,n)); await post('info.json',JSON.stringify({raw,n,lv,info,bad,hi,bay:ANS17.bay}));};
  for(const [ti,ty] of TILES.entries()){if(ti)await go(ty);jobs.length=0;
  q.C.scene.traverse(o=>{if(!o.isMesh||!vis(o))return;
+  if(ti&&/^(EV · |ESC · |Wide · EV)/.test(o.name))return; // 움직이는 에스컬레이터·승강기는 첫 번에 통째로 뽑힘 — 또 뽑으면 디딤판이 여러 겹(12/28)
   const g=o.geometry,P=g.attributes.position;if(!P)return;const groups=Array.isArray(o.material)?g.groups:[{start:0,count:Infinity,materialIndex:0}];
   let path=[];for(let p=o;p&&p!==q.C.scene;p=p.parent)path.push(p.name||'');
   for(const gr of groups){const m=[].concat(o.material)[gr.materialIndex||0];if(!m||m.visible===false)continue;
    const key=o.uuid+'/'+(gr.materialIndex||0);const id=info.length;
    const mp=m.map||null;let mf=null;if(mp&&mp.image){mf=mp.image.uuidG5||(mp.image.uuidG5='map_'+maps.size);if(!maps.has(mf))maps.set(mf,mp.image)}
    const uvA=g.attributes.uv,C=g.attributes.color,I=g.index;
-   info.push({name:o.name,path:path.join('<'),mat:m.name,type:m.type,color:m.color?[m.color.r,m.color.g,m.color.b]:null,emis:m.emissive?[m.emissive.r,m.emissive.g,m.emissive.b,m.emissiveIntensity]:null,vc:!!m.vertexColors,op:m.transparent?m.opacity:1,alphaTest:m.alphaTest,map:mf,maptr:mp?[mp.offset.x,mp.offset.y,mp.repeat.x,mp.repeat.y,mp.wrapS,mp.wrapT,mp.flipY,mp.rotation]:null,uni:Object.keys(m.uniforms||{}),def:Object.keys(m.defines||{}),attrs:Object.keys(g.attributes),side:m.side,inst:o.isInstancedMesh?o.count:0,cItem:C?C.itemSize:0,cType:C?C.array.constructor.name:'' ,n0:n});
+   info.push({tile:ti,name:o.name,path:path.join('<'),mat:m.name,type:m.type,color:m.color?[m.color.r,m.color.g,m.color.b]:null,emis:m.emissive?[m.emissive.r,m.emissive.g,m.emissive.b,m.emissiveIntensity]:null,vc:!!m.vertexColors,op:m.transparent?m.opacity:1,alphaTest:m.alphaTest,map:mf,maptr:mp?[mp.offset.x,mp.offset.y,mp.repeat.x,mp.repeat.y,mp.wrapS,mp.wrapT,mp.flipY,mp.rotation]:null,uni:Object.keys(m.uniforms||{}),def:Object.keys(m.defines||{}),attrs:Object.keys(g.attributes),side:m.side,inst:o.isInstancedMesh?o.count:0,cItem:C?C.itemSize:0,cType:C?C.array.constructor.name:'' ,n0:n});
    const fc=Object.keys(m.uniforms||{}).find(x=>/^cameraFacing/.test(x));if(fc)m.uniforms[fc].value?.set?.(0,0,0);const full=fc&&o.isInstancedMesh&&g.drawRange.count<36;const total=I?I.count:P.count,s=full?0:Math.max(g.drawRange.start,gr.start),e=full?total:Math.min(total,g.drawRange.start+g.drawRange.count,gr.start+gr.count);
    const base=m.color||new T.Color(1,1,1),kt=[],ki=[]; // 쓸 세모·쓸 물건만 구움(1층은 통째로 하면 메모리가 모자람)
    for(let k0=0;k0<(o.isInstancedMesh?o.count:1);k0++){M.copy(o.matrixWorld);ic.setRGB(1,1,1);if(o.isInstancedMesh){o.getMatrixAt(k0,IM);M.multiply(IM);if(o.instanceColor)ic.fromBufferAttribute(o.instanceColor,k0)}

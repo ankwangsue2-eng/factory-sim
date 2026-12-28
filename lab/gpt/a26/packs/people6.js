@@ -9124,16 +9124,26 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(a.touch7)untouch(a);release(a);book(a,q);go(a,'stroll',q,a.hasBag?21:10);return true
  }
  // 시설·배송 직원이 오른쪽에 끌고 다니는 손수레(audit36/10-duties 가 그림): 길찾기에 없어 남이 뚫고 지나갔음 → 비켜 갈 것으로 올림
- const carts7=new Set()
+ // 물건 속에 놓인 사람 꺼내기: 14층을 열었을 때 직원 손님 하나가 주방 조리대 한가운데 놓여 2분 내내 제자리걸음함(걸음마다 막혀 스스로 못 나옴). 1초에 한 번 봐서 두 번 이어지면 가장 가까운 길로 옮김
+ function dig9(){for(const a of active){if(!a.f||a.role!=='guest'&&a.role!=='employee'||a.ride6||a.wc33||a.wheel36||a.sit4>.02||a.seat9||a.chair>=0||a.slide7||a.door7||a.f.nav.free(a.x,a.y,.1,a.prevChair??-1)){a.in9=0;continue}
+   if((a.in9=(a.in9||0)+1)<2)continue;const n=a.f.nav;let best=1e9,k=-1;for(let i=0;i<n.N;i++){const q=dsq(n.X[i]-a.x,n.Y[i]-a.y);if(q<best&&!n.near(n.X[i],n.Y[i],a,.6)){best=q;k=i}}
+   if(k<0)continue;n.remove(a);a.x=a.px=a.rx=n.X[k];a.y=a.py=a.ry=n.Y[k];n.insert(a);a.motion4=a.foot=a.four=a.actor4=null;a.field=a.via=null;a.in9=0;if(a.tile38)a.tile38.live=false;inc(stats.events,'dig9')}}
+ const carts7=new Set(),bows9=new Map()
  function trolleys7(){
    for(const a of active){
      const on=a.role==='patrol'&&(a.kind6==='시설'||a.kind6==='배송')&&a.f&&!a.ride6&&!a.wc33
      if(on){a.trolley7=true;carts7.add(a);a.f.nav.haul7(a,step)}
      else if(carts7.has(a)){a.cart8?.home7?.remove(a.cart8);carts7.delete(a);a.trolley7=false;a.arm7=null}
+     // 깊이 숙여 집는 사람은 머리·팔이 몸 가운데보다 0.4 m 넘게 앞에 있음: 앞이 트인 바닥이면 그 자리도 비켜 갈 것으로 올림
+     const r=a.reach6,low=a.f&&!a.ride6&&!a.wc33&&!a.goal&&!(a.sit4>.1)&&r&&(r.drop>.15||r.pitch>.55);let g=bows9.get(a)
+     if(low){const n=a.f.nav,x=a.x+.42*Math.sin(a.a),y=a.y+.42*Math.cos(a.a);if(n.free(x,y,.2)&&(g?.park||!n.near(x,y,a,.5)))bows9.set(a,n.thing7(g,86000+a.id,x,y,a.a,a))}
+     else if(g){g.home7?.remove(g);bows9.delete(a)}
    }
+   for(const [a,g] of bows9)if(!active.includes(a)){g.home7?.remove(g);bows9.delete(a)}
  }
  function tick(){
    time=(++step)*STEP;if(step%8===0)for(const f of Object.values(frames))heat7(f)
+   if(step%Math.round(1/STEP)===0)dig9()
    globalThis.Audit39?.service?.(frames,time)
    if(home38?.tick(time,step)){if(audit)check();return}
    for(const f of Object.values(frames))f.rr33?.tick(time,step)
