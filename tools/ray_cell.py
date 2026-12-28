@@ -19,7 +19,7 @@ with sync_playwright() as w:
     p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=1,user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(600000)
     try:
       p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
-      p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(2500);y=p.evaluate('()=>readPose()[1]')
+      p.evaluate('k=>enterFloor(k).then(()=>0)',f);p.wait_for_timeout(2500);y=p.evaluate('()=>readPose()[1]')
       for n,x,yy in pts:
         p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[C[n-1][0],y,C[n-1][1],0,1.0,46]);p.wait_for_timeout(2500)
         r=p.evaluate(JS,[x/2,yy/2]);print(f,'칸',n,(x,yy),'장면',r['scenes'],flush=True)

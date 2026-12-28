@@ -16,7 +16,7 @@ with sync_playwright() as w:
   for f in fl:
     er=[];p=b.new_page(viewport={'width':390,'height':640},device_scale_factor=1.5,user_agent=UA);p.set_default_timeout(600000);p.on('pageerror',lambda e:er.append(str(e)[:200]));p.on('console',lambda m:er.append(m.text[:500]) if '껐습니다' in m.text else None)
     p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
-    p.evaluate('k=>enterFloor(k)',f);p.evaluate('async()=>{for(let i=0;i<900&&!window.People6?.live?.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2500);p.evaluate(SET,dt);y=p.evaluate('()=>readPose()[1]')
+    p.evaluate('k=>enterFloor(k).then(()=>0)',f);p.evaluate('async()=>{for(let i=0;i<900&&!window.People6?.live?.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2500);p.evaluate(SET,dt);y=p.evaluate('()=>readPose()[1]')
     T=[];g=int(sec/3)
     for i in range(g):
       p.evaluate('()=>S9.go(3)')

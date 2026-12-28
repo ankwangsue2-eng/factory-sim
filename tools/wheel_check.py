@@ -18,7 +18,7 @@ with sync_playwright() as w:
     p=b.new_page(viewport={'width':390,'height':640},device_scale_factor=1,user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(600000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:200]))
     p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
     p.evaluate("()=>{window.SCN=new Map();const o=R.render;R.render=function(s,c){SCN.set(s,c);return o.call(this,s,c)}}")
-    p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(5000)
+    p.evaluate('k=>enterFloor(k).then(()=>0)',f);p.wait_for_timeout(5000)
     if not p.evaluate("()=>!!People6.live?.sim?.active.some(a=>a.wheel36)"):print(f,'휠체어 손님 없음',flush=True);p.close();continue
     p.evaluate("()=>{finishInertia();armed=false;view=-2;window.VIEW9=0;window.VP9=.95;const a=People6.live.sim.active.find(a=>a.wheel36);setPose([a.rx,readPose()[1],a.ry,0,.95,7]);dirty=true}");p.wait_for_timeout(1500)
     # 마지막에 그린 관절 표: paint 끝(발판·팔 고침까지 든 뒤)에서 읽음

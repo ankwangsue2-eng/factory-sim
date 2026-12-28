@@ -15,7 +15,7 @@ with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for f in sys.argv[2:]:
     p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True);p.set_default_timeout(600000)
-    p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(12000);y=p.evaluate('()=>readPose()[1]')
+    p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.evaluate('k=>enterFloor(k).then(()=>0)',f);p.wait_for_timeout(12000);y=p.evaluate('()=>readPose()[1]')
     for n,h in (('멀리',92),('가까이',30)):
       p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[300,y,-22,0,1.0,h]);p.wait_for_timeout(6000);r=p.evaluate(JS);p.screenshot(path=f'{out}/세모_{f}_{n}.jpg',type='jpeg',quality=78)
       for k,v in r.items():

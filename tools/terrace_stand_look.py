@@ -41,7 +41,7 @@ with sync_playwright() as w:
     p=b.new_page(viewport={'width':390,'height':600},user_agent=UA);p.set_default_timeout(600000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:200]))
     try:
       p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
-      p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(6000);r=p.evaluate(JS,f);bad+=r['yard']+r['floorP']
+      p.evaluate('k=>enterFloor(k).then(()=>0)',f);p.wait_for_timeout(6000);r=p.evaluate(JS,f);bad+=r['yard']+r['floorP']
       print(f,'윗면 세모',r['tris'],'· 가운데 마당 사람이 물건 위에 섬',r['yard'],'/',r['yardN'],'· 층 사람',r['floorP'],'/',r['floorN'],'오류',er[:2],flush=True)
       for k,n in r['spots']:print('    ',n,k,flush=True)
     except Exception as e:print(f,'실패',str(e)[:400],er[:2],flush=True);bad+=1
