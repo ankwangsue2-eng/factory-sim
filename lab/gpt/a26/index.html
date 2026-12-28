@@ -5119,7 +5119,7 @@ const Prelink26=window.Prelink26=(()=>{
   real.call(R,blank,camera)/* 자르는 면 수를 그리기 시작 때와 같게 맞춤(빈 장면) */
   sub.environment=scene.environment;sub.fog=scene.fog;sub.children=free.concat(items)
   R.__prelink=true
-  try{R.compile(sub,camera)}finally{R.__prelink=false;sub.children=[]}
+  try{const go=()=>R.compile(sub,camera);window.GPU46?.truly?GPU46.truly(go):go()/* 이때 처음 굽는 되비침 그림은 세기만 하는 중에도 진짜로 구움 */}finally{R.__prelink=false;sub.children=[]}
   gl.flush()
   stats.passes++;stats.objects+=items.length;stats.programs+=R.info.programs.length-n;stats.ms+=performance.now()-t
  }

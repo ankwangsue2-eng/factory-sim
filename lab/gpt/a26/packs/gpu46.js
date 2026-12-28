@@ -315,11 +315,16 @@ let known=new WeakSet(),raw46=null
 // 미리 걸기(Prelink26)는 양면 유리·자르는 면이 있는 재료를 빼고 등 수도 짐작이라, 빠진 것은 그리는 순간 하나씩 멈춰 서서 기다렸음(지하 1층 전체 보기 10초)
 // 묻는 사이 three 가 되비침 그림(환경)을 처음 굽는 일이 있음: 그 안쪽 그리기는 진짜로 다 함. 안 그러면 빈 그림이 구워져 바닥이 어두워짐(12/29)
 let clear46=null,update46=null
-function ask(c,s,g,m,o,q){
+function truly(fn,nested=raw46){
+ if(!raw46)return fn()
  const at=R.attributes26,u=at.update,k=R.clear,d=R.renderBufferDirect
- at.update=update46;R.clear=clear46;R.renderBufferDirect=function(...v){R.__ask=0;try{raw46.apply(R,v)}finally{R.__ask=2}}
+ at.update=update46;R.clear=clear46;R.renderBufferDirect=nested
+ try{return fn()}finally{at.update=u;R.clear=k;R.renderBufferDirect=d}
+}
+const within46=function(...v){R.__ask=0;try{raw46.apply(R,v)}finally{R.__ask=2}}
+function ask(c,s,g,m,o,q){
  R.__ask=2;R.__asked=null
- try{raw46.call(R,c,s,g,m,o,q)}finally{R.__ask=0;at.update=u;R.clear=k;R.renderBufferDirect=d}
+ try{truly(()=>raw46.call(R,c,s,g,m,o,q),within46)}finally{R.__ask=0}
  return R.__asked
 }
 const linkedOnes=new WeakSet()
@@ -521,7 +526,7 @@ function total(){
 let last=0
 function stamp(now){N.t+=Math.min(100,Math.max(1,now-last));last=now}
 // 그래픽이 끊겼다 되살아난 뒤: 카드에 있던 것은 모두 사라짐
-function reset(){known=new WeakSet();side46=null;pend46.clear();N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0;seen46=null;guard46=0;fence46=null}
+function reset(){known=new WeakSet();if(raw46)update46=R.attributes26.update/* 되살아나면 three 가 장부를 새로 만듦 */;side46=null;pend46.clear();N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0;seen46=null;guard46=0;fence46=null}
 // 한도를 넘었을 때만: 화면이 움직인 1.5초(적어도 15장) 동안 안 그린 것을 오래된 것부터
 const IDLE=1500
 function sweep(real){
@@ -547,5 +552,5 @@ function sweep(real){
  }
  stats.now=Math.round(n/1e6)
 }
-G.GPU46={on,stats,queued,softly,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
+G.GPU46={on,stats,queued,softly,truly,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
 })(globalThis)
