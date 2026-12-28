@@ -28,7 +28,7 @@ function routes(floor){
   [13,'parking',[[270.51,54.45,L,26,28],[270.51,57.14,L,16,30],[270.51,54.45,L,17,29]],1.04],
   [14,'tech',[[293.716,52.99,0,21,55],[293.716,52.66,-L,14,54],[291.184,52.99,0,20,55]],.98],
   [15,'guest_02',[[281.059,52.68,PI,14,6],[282.25,52.41,L,18,20],[281.059,52.68,PI,14,6]]],
-  [16,'guest_10',[[283.527,-43.9,L,32,18]],.87],
+  [16,'guest_10',[[283.394,-44.17,L,32,18]],.87],
   [17,'guest_04',[[271.65,-35.09,0,34,17]],.76]
  ]
  return {floor,list}
@@ -321,7 +321,7 @@ function pram(a,b,t,u){
 }
 function mobility(a,b,t,u){
  // 12/28: 장애인 칸 N-36 앞(285.07)에 있어 들어가는 차에 치이던 것 → 서쪽 로비 문 옆, 어느 차도 안 닿는 걷는 길 구석으로
- const X=284.2,Z=-43.9,at=(x,y,z)=>rel([X,0,Z],L,x,y,z)
+ const X=284.067,Z=-44.17,at=(x,y,z)=>rel([X,0,Z],L,x,y,z)
  for(const s of [-1,1]){
   wheel(at(.277*s,.308,-.066),.283,L)
   wheel(at(.204*s,.09,.335),.083,L)
@@ -685,7 +685,7 @@ function frame(k,m,out,parent){
   const moving=mix(v0,b.v,u)>.04||u<1&&hypot(x0-b.x,z0-b.z)>.02
   if(out.some(q=>hypot(q.x-x,q.z-z)<.51))continue
   if(b.slot===16){
-   out.push({id:b.id+600,body:'guest_10',x:284.2,z:-43.9,yaw:L,act:'sit',seat35:.379,lift:.085,staff:false,walk:false})
+   out.push({id:b.id+600,body:'guest_10',x:284.067,z:-44.17,yaw:L,act:'sit',seat35:.379,lift:.085,staff:false,walk:false})
   }
   out.push({staff:crew,body:b.body,id:b.id,x,z,yaw,walk:moving,act:moving?'walk':'look',show41:b})
  }

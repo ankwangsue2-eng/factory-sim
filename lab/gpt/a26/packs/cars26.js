@@ -667,7 +667,7 @@ function brain(){
   for(const x of [286.26,312.07])seat(x,13.85,0,1);for(const x of [289.1,309.6])pay(x,13.46,0,1);for(const x of [284.9,313.73])at(x,15.35,.2,.5)
   for(const [x,z]of [[269.26,-44.12],[283.68,-45.12],[315.87,-45.12],[327.51,-44.99],[284.99,14.02],[313.57,14.02],[265.05,-18.12],[331.11,-31.95]])at(x,z,.22,.24)
   // The first motorcycle rack occupies this rectangle on all three plans.
-  if(D.mom41)L.push([264.55,-1.20,265.30,.89],[283.877,-44.262,284.703,-43.538],[271.348,-34.636,271.952,-33.969])
+  if(D.mom41)L.push([264.55,-1.20,265.30,.89],[283.744,-44.53,284.57,-43.81],[271.348,-34.636,271.952,-33.969])
   for(const k of ['B3','B4','B5']){solidify(f[k],L,false,k==='B3'?'E-71':'E-35');f[k].pay=P}}
  function stations(){const f=S.floors[0];S._.staff.forEach((p,i)=>{[p.hx,p.hz,p.face]=POST[i];p.pace=1.55+.2*R();const t=p.todo.find(t=>t.k0==='walk');t.x=p.hx;t.z=p.hz;p.todo[0].t=.5+i*3})
   // 기다리는 손님은 출차 화면 밑, 정산대 앞

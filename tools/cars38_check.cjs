@@ -36,5 +36,9 @@ function flow(a,z,every=60){clk(a,true);let ids=new Map(I.cars.map(c=>[c.id,c]))
   for(const [id,c]of now)if(!ids.has(id)){if(c.state!=='in'){if(c.stall.f.fi===1)pop++}else came++}ids=now
   if(s%2===0)look('흐름 '+(m|0));if(s%every===0)say(' ',(m/60|0)+':'+String(m%60|0).padStart(2,0),line(),'나감',S.stats.out-o0,'들어옴',came,'줄',I.cars.filter(c=>c.state==='out').length,'돌아옴',I.cars.filter(c=>c.state==='return').length,'발렛',JSON.stringify(W.pipe()),'멈춤',I.cars.reduce((n,c)=>Math.max(n,c.wait||0),0).toFixed(0))}
  say('흐름',a,z,'나간 차',S.stats.out-o0,'들어온 차',came,'갑자기 생기거나 사라진 차',pop);if(pop)bad.push('갑자기 '+pop);return {came}}
+// 지하 3~5층 장면 사람(moments17-B3B5 의 routes): 자리표 가운데 못 나오는 사람이 있으면 그 자리가 막힌 것
+{const m=fs.readFileSync(P+'/moments17-B3B5.js','utf8'),i=m.indexOf('function routes(floor){'),L=Math.PI/2,PI=Math.PI,G={},routes=eval('('+m.slice(i,m.indexOf('\n}',i)+2)+')')
+ for(const fi of [1,2,3]){send({fi});const f=S.floors[fi],q=routes(f.key),n0=I.peds.length;send({cast41:q});const got=new Set(I.peds.filter(p=>p.cast41&&p.home===f).map(p=>p.cast41.slot)),no=q.list.map(o=>o[0]).filter(k=>!got.has(k));if(no.length)bad.push(f.key+' 자리가 막혀 못 나오는 장면 사람 '+no)}
+ send({fi:1})}
 const r=flow(1195,1300,30);flow(1370,1420);flow(560,720)
 if(nSeen<1000)bad.push('잰 차가 너무 적음 '+nSeen);say('차끼리 겹침',nCar,'차 안 사람',nPed,'기둥·붙박이',nPost,'칸 밖',nBay,'(차 '+nSeen+'번 잼)','문제',bad.length);bad.forEach(x=>say(' -',x));process.exitCode=bad.length?1:0
