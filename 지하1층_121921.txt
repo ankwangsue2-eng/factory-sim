@@ -1,0 +1,17 @@
+검사 121921 장면 390 프레임 20 Hz · 보행 8 Hz 화면 보간
+경과 2 분 0 회 재탐색
+경과 4 분 0 회 재탐색
+경과 6 분 0 회 재탐색
+경과 8 분 3 회 재탐색
+48초 걸림 · 벽 0 겹침 0 순간이동 0 30초 갇힘 2 · 다시 정함 {"approach":10,"toBench":9,"return":5,"xPark":44,"toSeat":2,"stroll":59,"browse":9,"serverWalk":2,"gate":5,"xCartBack":19,"xGate":1,"queue":4,"xMach":1,"home":2}
+     갇힘 {"from":407,"id":156,"role":"guest","at":437,"x":294.68,"z":-17.96,"state":"xCartBack","goal":[280.57,-38.66],"chair":-1,"exit":-1,"칸":16389,"near":"카트156 0.48,-0.66 | 카트156 -0.16,0.22","sec":75}
+     갇힘 {"from":466,"id":208,"role":"guest","at":496,"x":307.5,"z":4.8,"state":"returnWait","goal":null,"chair":-1,"exit":-1,"칸":31173,"near":"","sec":57}
+장부 {"ok":true,"total":57083,"now":57083,"bad":0,"by":{"shelf":1986,"store":19959,"paper":4962,"out":52,"slips":9993,"cups":9994,"컵":9999,"case":30,"종이":0,"싼 종이":6,"tower":33,"arm":10,"stand":6,"use":14,"bag#144":1,"pocket":6,"bag#145":2,"bag#141":3,"cart":11,"bag#216":1,"bin":2,"bag#230":2,"bag#222":1,"bag#231":1,"hand":6,"basket":2,"till":1}} []
+판매(물건 있는 계산) 한결(발효식품) 2건 물건 1.0개 9.4초(9~10) · 푸른장 마켓(신선·식료품) 18건 물건 1.4개 12.8초(11~17) · CAVELIAN(와인) 7건 물건 1.0개 10.0초(9~11) · 물비늘(수산) 4건 물건 1.0개 10.1초(9~11)
+연 계산대 평균 4.1 최대 6 · 줄 평균 0.3 최대 3 · 결제 {"order":[69,4.4],"pay":[148,4.4],"bag":[47,3.5]}
+손 시킴 1036 못 닿음 21 {"봉투":[11,0.085],"집음":[6,0.059],"담음":[2,0.08],"받음":[1,0.035],"카트":[1,0.027]} · 가장 오래 묶임 532 [ 135, 'return', 'B1' ]
+안전장치로 풀어 준 사람 4
+카트 {"taken":13,"back":0,"hit":1684,"pivot":11759,"stuck":0,"retry":{"approach":10,"toBench":9,"return":5,"xPark":44,"toSeat":2,"stroll":58,"browse":9,"serverWalk":2,"gate":5,"xCartBack":19,"queue":4,"home":2},"retrace":548,"yield31":567,"기계":{"보관함에 맡김":7,"주문 기계":6,"보관함에서 찾음":1,"물":5,"분리수거":2},"문":{"유리문":8,"뚜껑":8,"못 엶":0,"막이":16},"누름":49}
+건네기 {"served":6,"filled":0,"late":0}
+새 설비에서 집음 {"아이스크림 콘":3,"아이스크림 막대":5,"오징어 봉지":1}
+음식 장부 {"kitchen":2,"plate":0,"pass":1,"hand":11,"table":44,"rack":15,"pile":0,"cart":28,"tub":0,"ordered":231,"served":72,"returned":173,"washed":130,"seeded":156,"parties":44,"in9":220,"wiped":107,"tidy":null,"taps":16,"tapsBack":16,"together":19,"out":55,"back":173,"ok":true,"chairOver":0}
