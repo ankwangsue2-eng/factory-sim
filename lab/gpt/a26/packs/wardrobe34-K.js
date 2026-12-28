@@ -221,7 +221,9 @@ function extras(row,ctx){
  const {list,lathe,box,oval,cord}=tailor(),g=row.desc,k=g.kind,c=ctx.색,t=g.배색,v=mix(c,ink,.27)
  const y=ctx.나이<=6?.064:ctx.나이<=10?.044:g.job?.023:.014,scale=ctx.나이<=10?1+(y-.011)*2.8:1
  if(g.형==='모자'){
-  const h=(a,w,d,z=0)=>[a+y,w*scale*(ctx.나이<8?1.071:1.029),d*scale*(ctx.나이<8?1.125:1.056),0,z]
+  // 모자 폭은 머리(머리카락 포함) 폭의 1.15배 안(광수 12/27: 5층 아이·순찰 직원 모자가 헬멧처럼 컸음). 넓은 조리모는 그대로
+  const snug=k==='chef'?1:ctx.나이<8?.94:ctx.나이<=10?.9:g.job?.88:1
+  const h=(a,w,d,z=0)=>[a+y,w*snug*scale*(ctx.나이<8?1.071:1.029),d*snug*scale*(ctx.나이<8?1.125:1.056),0,z]
   if(k==='chef'){
    // 넓은 조리모도 챙과 띠는 그대로 두고 꼭대기만 겉감·안감으로 닫는다.
    lathe(2,c,[h(1.591,.102,.119),h(1.66,.106,.124),h(1.68,.119,.138),h(1.728,.12,.14),h(1.746,.098,.117)],32,'',1,null,(p,u,v,i)=>{let f=i>1?1+.024*cos(14*Math.atan2(u,v)):1;return [p[0]*f,p[1],p[2]*f]},true)
