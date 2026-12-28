@@ -697,9 +697,12 @@ function atlas42(T,sources,grid,tile){
   let left=0
   for(const id of need)if(!entry.used.has(id))left++
   if(!left)return
+  // 확대하면 가까운 사람 수만큼(7층 밀집 22명 = 23 MB) 한 장에 올리던 것을, 미리 세는 장(GPU46)에서는 세 명씩만 올리고 나머지는 다음 장들로 넘김(12/28)
+  let quota=G.GPU46?.dry?3:Infinity
   try{
    for(const i of need){
     if(entry.used.has(i))continue
+    if(quota--<=0){G.GPU46.later.add(more46);more46.args=[renderer,camera];break}
     const {id,m}=sources[i]
     ctx.clearRect(0,0,tile,tile)
     ctx.drawImage(m.u.map.value.image,0,0,tile,tile)
@@ -710,7 +713,8 @@ function atlas42(T,sources,grid,tile){
    }
   }finally{texture.generateMipmaps=true}
  }
- function dispose(){rt.dispose();tileCanvas.width=tileCanvas.height=1;need.clear()}
+ function more46(){flush(...more46.args)}
+ function dispose(){G.GPU46?.later.delete(more46);rt.dispose();tileCanvas.width=tileCanvas.height=1;need.clear()}
  return {texture,select,flush,dispose,stats}
 }
 function compile(T,batch,ids,opt,fine){

@@ -5,7 +5,7 @@ import sys,os,json
 from playwright.sync_api import sync_playwright
 E=os.environ.get
 JS='''(()=>{const P=WebGL2RenderingContext.prototype,Z=()=>({draw:0,tri:0,buf:0,sub:0,tex:0,link:0,first:0,by:{}}),M=window.CZ={on:false,rows:[],who:[],gl:[],now:null},seen=new WeakSet();let c=Z(),cur=null
-const nm=()=>{const o=M.now;if(!o)return '(준비)';const n=[];for(let q=o;q&&n.length<2;q=q.parent)if(q.name)n.push(q.name.slice(0,26));return n.join('<')||o.type},add=(k,v)=>{const n=nm(),q=c.by[n]??=[0,0];q[k]+=v}
+const nm=()=>{const o=M.now;if(!o)return '(준비)';const n=[];for(let q=o;q&&n.length<2;q=q.parent)if(q.name)n.push(q.name.slice(0,26));return n.join('<')||o.type},add=(k,v)=>{const n=k&&!M.now&&v>3e5&&M.on?'(준비) '+(new Error).stack.split('\\n').slice(3,9).map(x=>(x.match(/([\\w.-]+\\.js|index\\.html)[^:]*:(\\d+)/)||[]).slice(1).join(':')).filter(x=>x&&!/^index.html:16\\d$/.test(x)).slice(0,3).join('<'):nm(),q=c.by[n]??=[0,0];q[k]+=v}
 const w=(n,f)=>{const o=P[n];P[n]=function(...a){const r=o.apply(this,a);try{f(a)}catch(e){}return r}},sz=s=>(s?.videoWidth||s?.width||0)*(s?.videoHeight||s?.height||0)*4
 const tri=(n,i=1)=>{c.draw++;c.tri+=n*i/3;add(0,n*i/3);if(cur&&!seen.has(cur)){seen.add(cur);c.first++;const t=M.now;if(M.on)M.who.push(nm()+' / '+(t?.material?.name||t?.material?.type||''))}}
 w('bufferData',a=>{const n=typeof a[1]==='number'?a[1]:a[1]?.byteLength||0;c.buf+=n;add(1,n)});w('bufferSubData',a=>{const n=a[4]?a[4]*(a[2].BYTES_PER_ELEMENT||1):a[2]?.byteLength||0;c.sub+=n;add(1,n)})
