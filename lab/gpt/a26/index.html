@@ -338,7 +338,8 @@ window.R6Health=(()=>{
  const retry=document.getElementById('retry'),back=document.getElementById('keepSurface')
  const ctx={safe,lost:false,stopped:false,stage:'시작',onRestored:null,gl:null,spot:null,again:null}
  // 그래픽이 끊겨 스스로 새로고침할 때 지금 층·보는 자리·시각을 적어 두고, 다시 열리면 그대로 이어감(12/27).
- // 3분 안에 또 끊기면 되풀이하지 않고 안내를 보임(&again45=0 이면 새로고침 안 함)
+ // 새로고침은 3분에 한 번만. 그 사이 또 끊기면 새로고침 없이 제자리에서 되살리고(12/28: 전에는 여기서 영영 멈춰 뒤의 모든 층이 죽었음),
+ // 3분 안에 5번째 끊기면 저절로 하는 일은 그만두고 안내와 '다시 시도' 를 보임(&again45=0 이면 새로고침 안 함)
  const keep45='ans45:again:'+location.pathname,off45=/[?&]again45=0(&|$)/.test(location.search)
  let last45=null,mend45=0
  try{last45=JSON.parse(sessionStorage.getItem(keep45))}catch{}
@@ -354,6 +355,25 @@ window.R6Health=(()=>{
   show('화면을 다시 여는 중','보던 층과 시각을 기억해 두었습니다. 잠시만 기다려 주세요.');retry.hidden=true
   setTimeout(()=>location.reload(),60)
   return true
+ }
+ // 끊긴 때를 적어 둠(새로고침해도 이어 셈)
+ const keep46='ans46:lost:'+location.pathname
+ let falls=[]
+ try{falls=JSON.parse(sessionStorage.getItem(keep46))||[]}catch{}
+ const recent=()=>falls.filter(t=>Date.now()-t<180000).length
+ function fell(){falls=falls.filter(t=>Date.now()-t<180000);falls.push(Date.now());try{sessionStorage.setItem(keep46,JSON.stringify(falls))}catch{}}
+ // 되살아날 때까지 기다림(끊긴 사이에 층을 누른 사람도 그 층이 열리게)
+ ctx.settled=async()=>{while(ctx.lost&&!ctx.stopped&&!ctx.reloading)await new Promise(r=>setTimeout(r,120));return !ctx.stopped}
+ // 멈춘 뒤 사람이 층을 누르면 그 층으로 새로 엶(누를 때만이라 되풀이되지 않음)
+ ctx.reopen=floor=>{
+  if(ctx.reloading)return
+  let spot=null
+  try{spot=ctx.spot?.()||ctx.again}catch{}
+  if(!spot||spot.floor!==floor)spot={floor,minute:spot?.minute,speed:spot?.speed,easy:spot?.easy}
+  try{sessionStorage.setItem(keep45,JSON.stringify({at:Date.now(),open:1,why:'멈춘 뒤 층 누름',spot}));sessionStorage.removeItem(keep46)}catch{}
+  ctx.reloading=true;ctx.stopped=true;disarm();clearTimeout(timer)
+  show('화면을 다시 여는 중','잠시만 기다려 주세요.');retry.hidden=true
+  setTimeout(()=>location.reload(),60)
  }
  function show(head,text,allowBack=false){
   title.textContent=head;detail.textContent=text;box.hidden=false
@@ -378,7 +398,7 @@ window.R6Health=(()=>{
   clearTimeout(alarm);start=performance.now()
   if(!active||document.hidden||ctx.stopped)return
   alarm=setTimeout(()=>{
-   if(document.hidden||ctx.stopped||!active)return
+   if(document.hidden||ctx.stopped||!active||ctx.lost)return
    ctx.failure(Error('이 단계에서 '+Math.round(limit/1000)+'초 동안 응답이 없습니다. '+(/자료|파일|사진|글꼴/.test(phase)?'연결 상태와 packs 폴더를 확인해 주세요.':'다시 시도하면 그래픽 메모리 사용량을 줄여 엽니다.')))
   },limit)
  }
@@ -403,13 +423,20 @@ window.R6Health=(()=>{
   if(u.search===location.search){location.hash=u.hash;location.reload()}else location.replace(u.href)
  }
  function recover(why){
-  if(ctx.stopped||again45(why?.message||why||'그래픽 연결 끊김'))return
-  ctx.failure(Error('그래픽 연결이 끊겼습니다. 다른 3D 탭을 닫은 뒤 다시 시도해 주세요.'))
+  if(ctx.stopped)return
+  if(document.hidden){document.addEventListener('visibilitychange',()=>{if(ctx.lost)recover(why)},{once:true});return}/* 가려진 창에서 새로고침하면 3D 를 못 얻는 폰이 있음 */
+  if(again45(why?.message||why||'그래픽 연결 끊김'))return
+  ctx.asleep=true/* 끊김 때문에 멈춘 것: 늦게라도 되살아나면 이어 감 */
+  halt(Error('그래픽 연결이 끊겼습니다. 다른 3D 탭을 닫은 뒤 다시 시도해 주세요.'))
  }
  ctx.failure=(e,name)=>{
   if(ctx.stopped)return
-  // 끊긴 동안이나 막 되살린 뒤에 난 오류는 그래픽 탓이므로 한 번 새로 엶
-  if((ctx.lost||performance.now()<mend45)&&again45(e?.message||e))return
+  if(ctx.lost)return/* 끊긴 동안의 오류는 끊김 탓: 되살아날 때(또는 15초 뒤) 한꺼번에 다룸 */
+  // 막 되살린 뒤에 난 오류는 그래픽 탓이므로 한 번 새로 엶
+  if(performance.now()<mend45&&again45(e?.message||e))return
+  halt(e)
+ }
+ function halt(e){
   const raw=String(e?.message||e||'알 수 없는 오류').slice(0,230)
   const msg=/WebGL context lost/i.test(raw)?'그래픽 연결이 끊겼습니다. 다른 3D 탭을 닫고 다시 시도하면 그래픽 메모리 사용량을 줄여 엽니다.':/out of memory/i.test(raw)?'그래픽 메모리가 부족합니다. 다른 탭을 닫고 다시 시도해 주세요.':raw
   const step=info();ctx.stopped=true;disarm();status.textContent='열기 중단'
@@ -434,6 +461,15 @@ window.R6Health=(()=>{
  ctx.watch(phase)
  const canvas=document.createElement('canvas')
  try{ctx.gl=canvas.getContext('webgl2',{alpha:true,antialias:!boot.mobile,powerPreference:boot.mobile?'default':'high-performance'})}catch(e){}
+ // 그래픽카드가 막 멈췄다 켜질 때는 새로 연 창이 3D 를 바로 못 얻기도 함: 4초 뒤 다시(세 번까지)
+ if(!ctx.gl&&ctx.again&&(last45.wait||0)<3){
+  last45.wait=(last45.wait||0)+1;last45.open=1
+  try{sessionStorage.setItem(keep45,JSON.stringify(last45));setTimeout(()=>location.reload(),4000)}catch{}
+  ctx.stopped=ctx.reloading=true;disarm()
+  show('화면을 다시 여는 중','그래픽이 다시 켜지기를 기다리고 있습니다.');retry.hidden=true
+  if(document.readyState==='loading')document.write('<template id="disabled3D">')
+  return ctx
+ }
  if(!ctx.gl){
   ctx.stopped=true;disarm()
   show('3D 화면을 시작할 수 없습니다','WebGL 2를 사용할 수 없습니다. ZIP을 먼저 풀고 최상위 index.html을 Chrome이나 Edge에서 열어 주세요. 기기에서 그래픽 가속이 꺼져 있는지도 확인해 주세요.')
@@ -443,26 +479,35 @@ window.R6Health=(()=>{
   if(document.readyState==='loading')document.write('<template id="disabled3D">')
   return ctx
  }
+ let soon=false,turn=0
  canvas.addEventListener('webglcontextlost',e=>{
-  e.preventDefault()
-  if(ctx.stopped)return
-  const soon=performance.now()<mend45
-  ctx.lost=true
-  // 여는 도중이면 돌아올 때까지 기다렸다 새로 엶(그래픽카드가 막 멈춘 때 바로 새로고침하면 3D 를 못 얻음)
+  e.preventDefault();turn++
+  if(ctx.stopped&&!ctx.asleep||ctx.reloading)return
+  soon=soon||performance.now()<mend45
+  ctx.lost=true;fell()
   show('그래픽 연결 복구 중','3D 그래픽 연결이 끊겨 화면을 복원하고 있습니다.')
-  if(soon)ctx.onRestored=null
   // 그래픽카드가 다시 켜지는 데 4초 넘게 걸리는 기기가 있음(3초만 기다리다 영영 멈추던 것)
   clearTimeout(timer);timer=setTimeout(recover,15000,'되살아나지 않음')
  })
  canvas.addEventListener('webglcontextrestored',()=>{
   clearTimeout(timer)
-  if(ctx.stopped)return
-  requestAnimationFrame(()=>{
-   try{if(ctx.opening||!ctx.onRestored)return recover(ctx.opening?'여는 도중 끊김':'되살린 뒤 또 끊김')
-    if(ctx.gl.isContextLost())return
-    ctx.onRestored();ctx.lost=false;box.hidden=true;mend45=performance.now()+20000
+  if(ctx.reloading||ctx.stopped&&!ctx.asleep)return
+  ctx.asleep=ctx.stopped=false
+  const my=++turn
+  requestAnimationFrame(async()=>{
+   if(my!==turn||ctx.reloading||ctx.gl.isContextLost())return/* 또 끊김: 그 끊김이 이어서 다룸 */
+   const wasOpening=ctx.opening
+   if(recent()>=5){ctx.asleep=false;halt(Error('그래픽 연결이 짧은 사이 여러 번 끊겼습니다. 다른 3D 탭이나 앱을 닫고 다시 시도해 주세요.'));return}
+   // 여는 도중이거나 되살린 뒤 곧 또 끊긴 것은 새로 여는 편이 확실함(3분에 한 번). 이미 새로 연 뒤라면 제자리에서 되살림
+   if((wasOpening||soon||!ctx.onRestored)&&again45(wasOpening?'여는 도중 끊김':'되살린 뒤 또 끊김'))return
+   if(!ctx.onRestored){halt(Error('그래픽 연결이 끊겼습니다. 다른 3D 탭을 닫은 뒤 다시 시도해 주세요.'));return}
+   soon=false;ctx.lost=false;mend45=performance.now()+20000
+   try{
+    if(await ctx.onRestored(()=>my===turn&&!ctx.lost&&!ctx.stopped)===false)return/* 그 층만 못 열어 바깥으로 나온 것: 안내가 떠 있음 */
+    if(my!==turn||ctx.lost||ctx.stopped)return
+    box.hidden=true;mend45=performance.now()+20000
     boot.stats.restored45=(boot.stats.restored45||0)+1
-   }catch(e){recover(e)}
+   }catch(e){if(my===turn&&!ctx.lost&&!ctx.stopped&&!again45(e?.message||e))halt(e)}
   })
  })
  window.addEventListener('error',e=>{if(e.error&&!ctx.stopped&&!ctx.lost)ctx.failure(e.error)})
@@ -3894,14 +3939,17 @@ async function loadExterior(){
  boot.done(R);R6Health.done();R6Health.stage='지상';Open45.commit();if(Open45.active)Prelink26.arm(2500)
  window.Memory36?.opened('OUT')
  R6Health.spot=()=>({floor:lower||loadingFloor?activeKey:null,pose:readPose(),arm,view,saved:lower&&saved,minute:window.Day33?.minute,speed:window.Day33?.speed,easy:window.Day33?.easy,hold:window.Day33?.paused,paused})
- R6Health.onRestored=()=>{
-  if(loadingFloor)throw Error('B5 interrupted')
+ R6Health.onRestored=async ok=>{
+  // 여는 도중 끊긴 층(새로고침을 이미 한 번 쓴 때): 하던 열기가 끝나기를 기다렸다 바깥 상태로 돌린 뒤 다시 엶
+  const half=loadingFloor,key=activeKey
+  if(half){await Promise.race([half.catch(()=>0),new Promise(r=>setTimeout(r,20000))]);if(!ok())return;if(loadingFloor)throw Error('여는 도중 끊긴 층이 끝나지 않음')}
   R.setRenderTarget(null);resize()
+  Prelink26.again();GPU46.reset()
+  if(lower&&(half||!window.B5)){leaveB5();await GPU46.busy;return !ok()||!!await enterFloor(key)}
   // 층 안에서는 그림자 그리기를 꺼 둠(켜면 되살린 뒤에만 그림자가 생김). 나갈 때 leaveB5 쪽에서 다시 켬
   if(!lower){R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;R.shadowMap.needsUpdate=true}
   if(window.B5)B5.resize()
-  GPU46.reset()
-  GPU46.prepare(()=>{if(lower){B5.pose(readPose());B5.render(b5Time)}else{dirty=true;draw(0)}},()=>{if(lower)B5.resize();dirty=true})
+  await GPU46.prepare(()=>{if(lower){B5.pose(readPose());B5.render(b5Time)}else{dirty=true;draw(0)}},()=>{if(lower)B5?.resize();dirty=true})
   last=0;dirty=true
  }
  onresize=()=>{if(!innerWidth||!innerHeight)return;resize();if(!lower&&view>=0)select(view);else{dirty=true;updateCamera();if(lower)window.B5?.resize()}}
@@ -5017,7 +5065,8 @@ window.ANS_RENDERER45=()=>R // 옷장(crowdperf34.js)이 바깥 사람을 그릴
 const Prelink26=window.Prelink26=(()=>{
  const gl=R.getContext(),flag=new URLSearchParams(location.search).get('prelink')
  const on=flag==='1'||flag!=='0'&&!!gl.getExtension('KHR_parallel_shader_compile')
- const real=R.render,seen=new WeakMap(),sub=new THREE.Scene(),blank=new THREE.Scene(),stats={on,passes:0,objects:0,programs:0,ms:0}
+ let seen=new WeakMap()
+ const real=R.render,sub=new THREE.Scene(),blank=new THREE.Scene(),stats={on,passes:0,objects:0,programs:0,ms:0}
  sub.matrixWorldAutoUpdate=false;blank.matrixWorldAutoUpdate=false
  let until=0,busy=false
  const kind=o=>{const g=o.geometry,a=g?.attributes||{},m=g?.morphAttributes
@@ -5059,7 +5108,7 @@ const Prelink26=window.Prelink26=(()=>{
  }
  // 층을 여는 동안과 다 뜬 뒤 잠깐만 켬(평소 그리기에는 아무 일도 안 함)
  if(!boot.debug)R.debug.checkShaderErrors=false/* 셰이더마다 오류 글을 받아 오느라 기다리지 않음(검사 주소 ?debug 에서는 그대로) */
- return {stats,arm(ms){until=performance.now()+ms},get armed(){return performance.now()<until}}
+ return {stats,arm(ms){until=performance.now()+ms},again(){seen=new WeakMap();until=performance.now()+15000}/* 끊겼다 되살아나면 셰이더가 모두 사라지므로 처음부터 다시 걸어 둠 */,get armed(){return performance.now()<until}}
 })()
 const programs26=(()=>{
  const idle=new Map(),hits=new WeakMap()
@@ -5266,6 +5315,8 @@ window.enterB5=()=>enterFloor('B5')
 window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles.length=0;
  if(boot.stats.directValet&&key!=='B2'){return fullRoute18(key)}
  if(!parkingNames.includes(key))throw Error('준비되지 않은 층')
+ if(R6Health.lost)await R6Health.settled()
+ if(R6Health.stopped){R6Health.reopen(key);return null}
  if(loadingFloor){
   FLOORVIEW.sel=parkingNames.indexOf(key)
   await loadingFloor
@@ -5408,6 +5459,7 @@ function fullRoute18(key){
 }
 window.leaveB5=function leaveB5(){
  if(boot.stats.directValet&&!loadingFloor)return fullRoute18()
+ if(R6Health.stopped&&!R6Health.reloading){R6Health.reopen(null);return}
  if(!lower||loadingFloor)return
  window.B5?.suspend?.();window.CINEMA?.menu(null)
  retireFloor26()

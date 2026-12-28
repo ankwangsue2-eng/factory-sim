@@ -264,6 +264,20 @@ async function send(need,my){
  stats.uploaded+=total
  return total
 }
+// 걸어 둔 셰이더(Prelink26)가 다 될 때까지 화면을 붙잡지 않고 기다림(12/28). 바로 그리면 그 한 장이 수십 개를 다 기다리느라
+// 몇 초 멈추고, 끊겼다 막 되살아난 그래픽카드가 또 끊김. 30초가 지나면 예전처럼 그리면서 마저 만듦
+async function linked(my){
+ const gl=R.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile')
+ if(!ext)return
+ const t=performance.now();let wait=R.info.programs.map(p=>p.program).filter(Boolean),all=wait.length
+ for(;;){
+  wait=wait.filter(p=>!gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR))
+  if(!wait.length||performance.now()-t>30000)break
+  G.R6Health?.pulse?.();await boot.frame()
+  if(my!==token||lost())return
+ }
+ stats.link={ms:Math.round(performance.now()-t),all,left:wait.length}
+}
 // run = 바로 뒤에 할 진짜 그리기와 같은 함수. again = 세느라 써 버린 '한 번만' 표시를 되돌리는 함수(되살린 뒤와 같은 길)
 async function prepare(run,again){
  if(!on||lost())return
@@ -274,6 +288,7 @@ async function prepare(run,again){
   const need=look(run);again?.()
   fitAll(need.scenes);queue46.length=0;lastPx=0
   const seen=performance.now()-t,freed=trim(need),sent=await send(need,my)
+  await linked(my)
   stats.passes++;stats.last={look:Math.round(seen),ms:Math.round(performance.now()-t),freed:Math.round(freed/1e6),sent:Math.round(sent/1e6)}
  }catch(e){console.warn('[gpu46] 한 번에 올림',e)}
  finally{if(busy===p)busy=null;done()}
