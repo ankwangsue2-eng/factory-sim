@@ -6275,13 +6275,13 @@ function buildNav(d,key){
  // 직원이 끄는 손수레가 놓인 쪽(arm7). 몸이 돈다고 수레가 휙 따라 돌지 않고, 남에게 닿지 않는 만큼만 따라옴(전에는 제자리에서 돌 때 수레가 곁의 사람을 쓸고 지나감). 닿지 않을 자리가 없으면 null → 그 걸음은 안 디딤
  const ARM7=.44
  function swing7(a,x,y,yaw){
-  const cur=a.arm7,ox=a.x+ARM7*Math.cos(cur),oy=a.y-ARM7*Math.sin(cur),was=free(ox,oy,.2),w=arc(yaw-cur),v=Math.max(-.3,Math.min(.3,w));let out=null,rest=9
-  for(const d of [v,v/2,0,.15,-.15,.3,-.3]){const e=Math.abs(arc(w-d));if(e>=rest)continue;const X=x+ARM7*Math.cos(cur+d),Y=y-ARM7*Math.sin(cur+d),o=near(X,Y,a,.52);if(o&&dsq(o.x-X,o.y-Y)<=dsq(o.x-ox,o.y-oy)||was&&!free(X,Y,.2))continue;rest=e;out=cur+d}
+  const cur=a.arm7,ox=a.x+ARM7*Math.cos(cur),oy=a.y-ARM7*Math.sin(cur),was=free(ox,oy,.26),w=arc(yaw-cur),v=Math.max(-.3,Math.min(.3,w));let out=null,rest=9
+  for(const d of [v,v/2,0,.15,-.15,.3,-.3]){const e=Math.abs(arc(w-d));if(e>=rest)continue;const X=x+ARM7*Math.cos(cur+d),Y=y-ARM7*Math.sin(cur+d),o=near(X,Y,a,.52);if(o&&dsq(o.x-X,o.y-Y)<=dsq(o.x-ox,o.y-oy)||was&&!free(X,Y,.26))continue;rest=e;out=cur+d}
   return out
  }
  function haul7(a,step){
-  if(a.arm7==null||a.armF7!==api7){let s=-9;for(let i=0;i<24;i++){const w=a.a+i*Math.PI/12,X=a.x+ARM7*Math.cos(w),Y=a.y-ARM7*Math.sin(w),o=near(X,Y,a,.6),q=(free(X,Y,.2)?1:0)+(o?0:2)-.02*Math.min(i,24-i);if(q>s){s=q;a.arm7=w}}a.arm7p=a.arm7;a.armF7=api7;a.armS7=step}
-  if(a.armS7!==step){a.armS7=step;a.arm7p=a.arm7;let w=swing7(a,a.x,a.y,a.a);if(w==null){let far=-1;for(const d of [0,.2,-.2,.4,-.4,.6,-.6]){const X=a.x+ARM7*Math.cos(a.arm7+d),Y=a.y-ARM7*Math.sin(a.arm7+d),o=near(X,Y,a,.8),e=(o?dsq(o.x-X,o.y-Y):.64)+(free(X,Y,.2)?.1:0);if(e>far){far=e;w=a.arm7+d}}}a.arm7=w}
+  if(a.arm7==null||a.armF7!==api7){let s=-9;for(let i=0;i<24;i++){const w=a.a+i*Math.PI/12,X=a.x+ARM7*Math.cos(w),Y=a.y-ARM7*Math.sin(w),o=near(X,Y,a,.6),q=(free(X,Y,.26)?1:0)+(o?0:2)-.02*Math.min(i,24-i);if(q>s){s=q;a.arm7=w}}a.arm7p=a.arm7;a.armF7=api7;a.armS7=step}
+  if(a.armS7!==step){a.armS7=step;a.arm7p=a.arm7;let w=swing7(a,a.x,a.y,a.a);if(w==null){let far=-1;for(const d of [0,.2,-.2,.4,-.4,.6,-.6]){const X=a.x+ARM7*Math.cos(a.arm7+d),Y=a.y-ARM7*Math.sin(a.arm7+d),o=near(X,Y,a,.8),e=(o?dsq(o.x-X,o.y-Y):.64)+(free(X,Y,.26)?.1:0);if(e>far){far=e;w=a.arm7+d}}}a.arm7=w}
   a.cart8=thing7(a.cart8,85000+a.id,a.x+ARM7*Math.cos(a.arm7),a.y-ARM7*Math.sin(a.arm7),a.arm7,a)
  }
  // 자기 의자 바로 곁(0.6 m)에서만 몸을 옆으로 틀어 .178 m 로 지나감. 그 밖의 의자 사이는 .212 m
