@@ -400,8 +400,10 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
  function setDoor(id,value){
   const bank=drive25.get(id)
   if(!bank||!Number.isFinite(value))return false
-  const t=min(1,max(0,value))
+  const both=min(1,max(-1,value))
   for(const leaf of bank){
+   // 여닫이(sign)는 -1..1: +는 방 안쪽(sv), -는 그 반대쪽으로 엶. 미닫이는 0..1
+   const t=leaf.sign?both:abs(both)
    if(t===leaf.open)continue
    const {pivot,slide,span,pos,angle,x,y,sign,parts,label}=leaf
    const rot=angle+sign*t*PI/2,dist=pos-pivot,shift=slide*t*span+pivot
@@ -590,7 +592,7 @@ window.Deck25=function(C,{data,h,T,headroom,info,surf}){
     const pivot=pair?side*W:-W/2,sign=slide?0:Math.sign((o.sv[1]*ca-o.sv[0]*sa)*(pos-pivot))
     const tag=lo?plaque(label,0,-.038,.73,.22,.063,coffee,null):null
     if(tag)tag.userData.live11=true
-    const data={id,index:j,slide:dir,span:W,pivot,into:o.sv||null,open:0,center:[cx+ca*pos,cy+off+sa*pos],angle}
+    const data={id,index:j,slide:dir,span:W,pivot,into:o.sv||null,open:0,center:[cx+ca*pos,cy+off+sa*pos],home:[cx+ca*pos,cy+off+sa*pos],angle}
     doors25.push(data)
     if(!drive25.has(id))drive25.set(id,[])
     drive25.get(id).push({data,parts,open:0,pivot,span:W,pos,sign,angle,x:cx,y:cy+off,slide:dir,label:tag})
@@ -3118,7 +3120,7 @@ let root=makePerson(level)
   if(!D.people.includes('fullbody/16F/'+id))throw Error('Unknown 16F slot '+id)
   let im=new Image();im.src=url;await im.decode();faces.set(id,im);stamp25++;drawPeople(t25,true)
  }
- function hidePeople(hide=true){hidden25=hide;crew.visible=!hide;if(!hide)drawPeople(t25,true)}
+ function hidePeople(hide=true){if(hide&&!hidden25){for(const id of usedDoors)if(!(service.alarm&&['C-IN','R-IN','B-IN'].includes(id)))setDoor(id,0);usedDoors.clear()}hidden25=hide;crew.visible=!hide;if(!hide)drawPeople(t25,true)}
  const wingDoor=D.walls.filter(w=>['C-IN','CK-IN','C-STAFF','CK-OUT','SW-IN','SW-STORE','WC-W','K1-OUT','R-IN','K1-IN','B-IN','D1','D2','D3','D4','SE-IN','SE-STORE','WC-E'].includes(w.id)).map(w=>[w.id,(w.a[0]+w.b[0])/2,(w.a[1]+w.b[1])/2])
  const usedDoors=new Set()
  function liveDoors(rows){

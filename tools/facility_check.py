@@ -323,8 +323,7 @@ def verify28():
     }
     process.stdout.write(JSON.stringify(Facility28.audit()))"""
     data=json.loads(subprocess.check_output(['node','-e',js,os.path.abspath(os.path.join(root,'packs'))]))
-    page='people37.html' if os.path.isfile(os.path.join(root,'people37.html')) else 'index.html'
-    html=open(os.path.join(root,page),encoding='utf-8').read()
+    html=open(os.path.join(root,'index.html'),encoding='utf-8').read() # people37.html 은 12/27 부터 index.html 로 넘기기만 함
     if not all(t in html for t in ["'facility28'",'Facility28.inside(','Facility28.outside(']):
         raise SystemExit('설비28 로더 또는 설치 누락')
     present=Counter(); totals=Counter(); bad=checkspace28(data); placed=[]

@@ -18,7 +18,7 @@ const all=process.argv.includes('--all'),only=process.argv.slice(2).filter(a=>a!
 for(let f=2;f<=10;f++){if(only.length&&!only.includes(f))continue
  const t=fs.readFileSync(P+`floor-${f}F.js`,'utf8'),w={sectionFloors12:[]};new Function('window',t.split('\n')[0])(w);const D=w.sectionFloors12[f-1],it=new Map(D['unit'+f].items)
  for(const [i,x,y,a,w,d,h,poly]of table(t)){const q=it.get(i);if(q)Object.assign(q,{x,y,a,w,d,h,poly})}
- {const L26=[...it];W26.Shops26.apply(f+'F',L26);for(const [i,q]of L26)it.set(i,q)}
+ {const L26=[...it];W26.Shops26.apply(f+'F',L26);it.clear()/* 새 배치에서 뺀 집기는 옛 자리로 남기지 않음(12/28) */;for(const [i,q]of L26)it.set(i,q)}
  const segs=D.edges.map(([x,z,a,L])=>{const c=Math.cos(a)*L/2,e=-Math.sin(a)*L/2,X=x-260,Y=18-z;return [[X-c,Y+e],[X+c,Y-e]]})
  const L=[...it].map(([k,q])=>({k:+k,q,p:shape(q)})).filter(o=>o.p&&(o.q.z0??0)<.05&&!(o.q['높이']>1.5))
  const goods=L.filter(o=>GOODS.test(o.q.kind)&&(o.q.h??1)>=.3),base=L.filter(o=>o.q.kind==='stage'||MOVED[f]?.includes(o.k)&&GOODS.test(o.q.kind));let n=0

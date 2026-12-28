@@ -602,7 +602,8 @@ function choose(id,나이,계절=W.season(),used=new Set(),fixed={}){
   else prefer('S',s=>s.kind!=='부츠')
   pick('S',s=>!!fixed.S||fits(s))
   pick('G');pick('H')
-  if(fixed.A||fixed.A!==0&&n('소품')%100<({봄:16,여름:24,가을:34,겨울:100})[계절])pick('A')
+  // 여름 소품은 접은 양산 하나뿐이라 여름 여자 손님 넷 중 하나가 실내에서 왼손에 흰 막대를 달고 다녔음(컵을 들면 손과 같이 누워 '흰 막대'로 보임, 12/27) → 실내에서는 가방에 넣은 것으로 침
+  if(fixed.A||fixed.A!==0&&n('소품')%100<({봄:16,여름:0,가을:34,겨울:100})[계절])pick('A')
   const key=signature(L)
   if(!used.has(key)){used.add(key);return L}
  }

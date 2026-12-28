@@ -100,7 +100,8 @@ function seated9(a){
  const f=a.f,j=a.chair>=0?a.chair:a.exitChair??-1;if(!f||!(j>=0))return false
  const C=f.src.chairs,x=a.rx,z=a.ry,gap=(c,p)=>{const k=Math.cos(c[2]),n=Math.sin(c[2]),w=c[2]+p[2],u=x-c[0]-k*p[0]-n*p[1],v=z-c[1]+n*p[0]-k*p[1],q=Math.cos(w),s=Math.sin(w);return Math.hypot(Math.max(0,Math.abs(q*u-s*v)-Math.max(c[4]??.43,c[8]||0)/2),Math.max(0,Math.abs(s*u+q*v)-(c[5]??.44)/2))}
  if(!C[j])return false
- if(gap(C[j],f.nine9?f.nine9.chair(f,j):[0,0,0])<=.35)return true
+ const lim=a.seat9||!a.goal||Math.hypot(a.x-a.px,a.y-a.py)<.004?.35:.12 // 대본 없이 걷는 사람은 의자 판 바로 곁에서만
+ if(gap(C[j],f.nine9?f.nine9.chair(f,j):[0,0,0])<=lim)return true
  if(a.slide9&&C[j][8])for(const c of C)if(c[8]&&Math.abs(c[0]-x)<1.2&&Math.abs(c[1]-z)<1.2&&gap(c,[0,0,0])<=.35)return true
  return false
 }
@@ -149,6 +150,7 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
  // 길 위에 남이 없나, 남의 대본과 안 겹치나
  function clear(a,p,f,r=.5){for(const z of p.zone){const o=f.nav.near(z[0],z[1],a,r);if(o&&!(o.chair===p.j))return false}
   {const o=f.nav.near(p.q0[0],p.q0[1],a,r);if(o&&!(o.chair>=0))return false}
+  for(const b of active)if(b!==a&&b.f===f&&b.chair>=0&&(b.chair===p.j&&(b.sat9===p.j||b.sit4>.3)||hypot(b.x-p.q0[0],b.y-p.q0[1])<.42&&!b.goal))return false // 이미 앉은 사람이 있는 자리에는 안 앉음(다 돌아가면 다른 자리를 고름)
   if(sideTaken(a,p,f))return false
   // 안쪽 자리 사람이 나오려고 기다리면 그 길 위 자리에 새로 앉지 않음
   if(a.chair<0)for(const o of leaving)if(o!==a&&o.f===f&&o.rising9&&!o.seat9&&o.goal){const w=o.plan9||null;if(w)for(const u of [...w.side,...w.zone])if(hypot(u[0]-p.q0[0],u[1]-p.q0[1])<.499)return false}
@@ -249,7 +251,9 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
   const j=a.goal[3]
   if(a.sat9>=0&&a.chair<0)a.chair=a.sat9
   // 앉아 있던(또는 처음부터 앉은) 사람이 갈 곳이 생김 → 일어남
-  if(a.chair>=0){const q=f.seat9.q.find(q=>q[3]===a.chair&&hypot(q[0]-a.x,q[1]-a.y)<.12);const p=q&&plan(f,q)||a.plan9?.j===a.chair&&a.plan9;if(!p)return false
+  if(a.chair>=0){const q=f.seat9.q.find(q=>q[3]===a.chair&&hypot(q[0]-a.x,q[1]-a.y)<.12);const p=q&&plan(f,q)||a.plan9?.j===a.chair&&a.plan9
+   // 일어나는 길을 못 찾은 자리: 앉은 표시를 그대로 둔 채 걸어가 1 m 까지 '의자 없이 앉은 몸'으로 미끄러졌음(7층 12/28) → 그 자리에서 1초 동안 일어선 뒤 걸음
+   if(!p){if(a.sat9>=0||a.sit4>.3&&!(a.up9>0)&&hypot(a.x-a.px,a.y-a.py)<.03){a.sat9=-1;a.up9=9}if(a.up9>0){a.up9--;a.frozen=a.blocked=0;return true}return false}
    if(j===a.chair&&hypot(a.goal[0]-a.x,a.goal[1]-a.y)<.12){a.exitChair=-1;a.sat9=a.chair;arrive(a);return true}
    if(!clear(a,p,f,.47)&&((a.hold9=(a.hold9||0)+STEP)<14||sideTaken(a,p,f))){a.exitChair=a.chair;a.frozen=a.blocked=0;a.rising9=1;a.plan9=p;leaving.add(a);return true}
    a.hold9=0;a.rising9=0;leaving.delete(a);begin(a,p,f,'out');bare(a.seat9,true);step(a.seat9);return true}
@@ -271,7 +275,7 @@ function createSeats9({frames,active,arrive,retry,ground=0,rest=null}){
    if(!c.toe9||f.nav.near(c.toe9[0],c.toe9[1],a,.56))continue
    const k=ghost(a,...c.toe9);k.f=f;toes.set(a,k)}
  }
- const keep=()=>{for(const a of active)if(a.sat9>=0&&a.f&&!a.seat9){if(off(a)){a.sat9=-1;continue}const c=a.f.src.chairs[a.sat9];if(!c||hypot(c[0]-a.x,c[1]-a.y)>1.1)a.sat9=-1;else if(a.chair<0)a.chair=a.sat9}}
+ const keep=()=>{for(const a of active)if(a.sat9>=0&&a.f&&!a.seat9){if(off(a)){a.sat9=-1;continue}const c=a.f.src.chairs[a.sat9];if(!c||hypot(c[0]-a.x,c[1]-a.y)>1.1||a.goal&&!a.rising9&&hypot(c[0]-a.x,c[1]-a.y)>.3&&hypot(a.x-a.px,a.y-a.py)>.004/* 대본 없이 걷기 시작했으면 앉은 몸이 아님 */)a.sat9=-1;else if(a.chair<0)a.chair=a.sat9}}
  // 걷는 계산이 갈 곳: 의자가 아니라 의자 앞 첫 자리
  const target=a=>{const p=a.goal&&a.goal[3]>=0&&!off(a)&&plan(a.f,a.goal);return p&&!(a.chair>=0)?p.at:null}
  function frame(t){clk=t;for(const s of [...live])if(s.a.f!==s.f||s.a.owned38||s.a.ride6)drop(s.a);for(const a of active)if(a.hand10){const r=a.hand10.sample(t);if(r.k>.002)a.reach6=r;else{if(a.reach6===r)a.reach6=null;if(!a.seat9)a.hand10=null}}}

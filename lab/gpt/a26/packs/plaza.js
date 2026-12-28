@@ -1352,8 +1352,7 @@ function buildRoad(){
     join(print,'out40 / enamel',enamel)
     const light=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})
     join(lit,'out40 / lamps',light)
-    const glazing=new T.MeshPhongMaterial({vertexColors:true,opacity:.36,transparent:true,depthWrite:false,shininess:42,specular:0x536567,side:T.DoubleSide})
-    join(glass,'out40 / glazing',glazing)
+    join(glass,'out40 / glazing',GLASS26.mat(T)) // 승차장·건너편 가게 유리도 유리 한 가지(12/27 에 파란 유리로 따로 들어왔던 것)
     const wash=new T.ShaderMaterial({vertexColors:true,uniforms:{amount:{value:0}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
       vertexShader:'varying vec2 p;varying vec3 tint;void main(){p=uv;tint=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'uniform float amount;varying vec2 p;varying vec3 tint;void main(){float k=max(0.,1.-dot(p,p));gl_FragColor=vec4(tint,amount*k*k);}'})
@@ -1362,7 +1361,6 @@ function buildRoad(){
       light.color.setRGB(.62+.68*n,.68+.5*n,.74+.28*n)
       enamel.color.setScalar(.89+.11*n)
       wash.uniforms.amount.value=n*.47;halos.visible=n>.001
-      glazing.opacity=.42-.18*n
     }
   }
   const lights40= /[?&]out40=0(?:&|$)/.test(globalThis.location?.search||'')?null:avenue40()
