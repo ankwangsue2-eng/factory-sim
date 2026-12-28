@@ -8482,11 +8482,13 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function returnTray(a){
    let inSeat=a.chair>=0&&a.exitChair<0
    stop(a,'returnWait',inSeat?11:14)
-   a.rackAt36=time;a.f.dirty.push(a)
+   a.rackAt36=time;a.bump9=0;a.f.dirty.push(a)
  }
  function dispatch(f){
   // Wait at the reserved seat until an actual tray-return position is free.
   // FIFO prevents one customer losing out on repeated random retries.
+  // 식판을 들고 서 있는 사람 먼저, 그다음 앉아 기다리는 사람을 먼저 다 먹은 차례로(전에는 돌아가며 아무나 집혀 선 사람이 50초 넘게 기다림)
+  if(f.dirty.length>1)f.dirty.sort((a,b)=>(a.chair>=0)-(b.chair>=0)||(a.rackAt36||0)-(b.rackAt36||0))
   let budget37=f.dirty.length
   while(f.dirty.length&&budget37-->0){
    let a=f.dirty[0],best=1e6,rack=null
@@ -8495,8 +8497,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     let o=null,d0=2.6;for(const r of f.returns){const d=Math.hypot(r.q[0]-a.x,r.q[1]-a.y);if(d<d0){d0=d;o=r}}
     if(o){
      const far=v=>Math.hypot(v.x-o.q[0],v.y-o.q[1])
-     if(o.fifo.length>=o.line.length){let w=null;for(const v of o.fifo)if(v.state==='return'&&far(v)>d0+1&&(!w||far(v)>far(w)))w=v
-      if(w){o.fifo.splice(o.fifo.indexOf(w),1);w.rack=null;stop(w,'returnWait',14);f.dirty.push(w)}}
+     if(o.fifo.length>=o.line.length){let w=null;for(const v of o.fifo)if(v.state==='return'&&!v.bump9/* 한 번 양보한 사람은 다시 안 밀림(식판 든 채 50초씩 서 있었음) */&&far(v)>d0+1&&(!w||far(v)>far(w)))w=v
+      if(w){o.fifo.splice(o.fifo.indexOf(w),1);w.rack=null;stop(w,'returnWait',14);w.bump9=1;f.dirty.push(w)}}
      if(o.fifo.length<o.line.length){f.dirty.splice(f.dirty.indexOf(a),1);let k=o.fifo.length;while(k>0&&o.fifo[k-1].state==='return'&&far(o.fifo[k-1])>d0)k--
       a.rack=o;o.fifo.splice(k,0,a);rackLine(o);continue}
     }
