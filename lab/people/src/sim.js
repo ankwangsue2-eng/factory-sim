@@ -869,7 +869,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(!r.out&&b9&&q.type==='escalator'){r.wait9??=time;const n=q.f.nav,i=q.into;if(time-r.wait9>1&&far9<1.3&&n.free(b9.x,b9.z,.27)&&n.line(b9.x,b9.z,i[0],i[1],.25))p9=[b9.x,b9.z,i[2]]}
    if(far9>.2&&!p9)return
    if(r.out&&q.type==='elevator'){r.end??=time;if(lift.open(q.id)>.02&&time-r.end<9)return}// 문이 닫힐 때까지 칸 안에 서 있음
-   if(r.out){riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null;stop(a,'outside',10,gTime('outside'));return}
+   if(r.out){riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null;stop(a,'outside',10,gTime('outside'));globalThis.Life27?.moved(a,q,life27)/* 층을 옮긴 손님은 그 층으로, 이 자리에는 다른 층에서 온 손님(life27.js) */;return}
    const f=q.f,p=p9||q.into
    if(f.nav.near(p[0],p[1],null,q.type==='elevator'?.78:p9?.45:.62))return
    riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null
@@ -1683,6 +1683,6 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    return a
  }
  const home38=globalThis.Home38?.attach({frames,active,make,go,stop,board,queue,release,spawn,decide,walk,lift,updateMotion,buildNav,stats,riders,get time(){return time}})
- /* 층을 떠났다 돌아올 때 사람을 이어 놓는 부품(life27.js)이 쓰는 함수 */const life27={renew:a=>{const keep=a.identity36;a.identity36=null;a.packed36=a.bagContents36=null;dress(a,a.role,'A',random);person(a);a.carry6=carry?carry(a,false):null;a.identity36=keep},go,stop,timed,book,release,retry,spawn,walk,look,queue,transfer,bagged,idleStaff,returnTray,takeShowSeat,eventStart,seatBusy,deskSeats,food,shopAt:s=>s.f.shops.indexOf(s),order:(f,o)=>!A36||A36.order(f,o),gTime,random,touch,can,closing:f=>!!A36?.leave(f),get time(){return time}}
+ /* 층을 떠났다 돌아올 때 사람을 이어 놓는 부품(life27.js)이 쓰는 함수 */const life27={renew:a=>{const keep=a.identity36;a.identity36=null;a.packed36=a.bagContents36=null;dress(a,a.role,'A',random);person(a);a.carry6=carry?carry(a,false):null;a.identity36=keep},go,stop,timed,book,release,retry,spawn,walk,look,queue,transfer,bagged,idleStaff,returnTray,takeShowSeat,eventStart,seatBusy,deskSeats,food,shopAt:s=>s.f.shops.indexOf(s),order:(f,o)=>!A36||A36.order(f,o),gTime,random,touch,can,closing:f=>!!A36?.leave(f),late:f=>!!A36?.late?.(f),frames,get time(){return time}}
  return {life27,seats9:S9,home38,sexOf,admit38,outfit35,refill36,focus29,ext:X,ways:W6,frames,roster,active,advance,stats,ledger,get clock(){return clock},report,roles}
 }

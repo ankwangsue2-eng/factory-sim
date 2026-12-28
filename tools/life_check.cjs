@@ -37,6 +37,7 @@ for(const [buy,leaveP,slow] of (process.env.T?JSON.parse(process.env.T):[[,]])){
   const t=B.s.report(),z=[t.wall,t.touch,t.swept,t.jump,t.invalid].map((v,i)=>v-z0[i]),tot=B.f.total,real=B.s.active.filter(a=>a.f).length,pc=(a,b)=>(100*a/b).toFixed(0)+'%'
   const no=ids.size!==L.length||same+r.left!==L.length||face||init/inn>.05||near||wall||twin||air||bare||apart>(gap?0:was2)||r.groupsLost||gap===0&&food<fed||z.some(v=>v)||err||tot!==real;bad+=!!no
   console.log(no?'✗':'○',key,gap+'초 뒤',`손님 ${L.length} = 같은 사람 ${same} + 나가고 새로 온 사람 ${r.left} · 번호 겹침 ${L.length-ids.size} · 얼굴·키 바뀜 ${face} · 같은 사람 가운데 하던 일 그대로 ${pc(act,only)}, 1.2 m 안 ${pc(close,same)} · 처음 장면과 같은 자리 ${pc(init,inn)}`)
+  if(z[4]&&B.s.report().stuck)for(const q of B.s.report().stuck)console.log('    갇힌 사람',JSON.stringify(q).slice(0,420))
   console.log('    놓을 때 겹침',near,'벽',wall,'한 의자 둘',twin,'의자 밖',air,'빈 식탁',bare,'흩어진 일행',apart+'/'+(B.f.party29?.groups.length||0),'먹던 음식 그대로',food+'/'+fed,'못 놓음',r.lost+'·일행 '+r.groupsLost,'·',r.ms.toFixed(0),'ms | 이어 60초: 벽',z[0],'겹침',z[1]+z[2],'순간이동',z[3],'갇힘',z[4],'· 사람 수',tot+'/'+real,err||'',now)
  }
  process.exit(bad?1:0)

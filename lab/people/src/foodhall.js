@@ -77,7 +77,7 @@ function createFoodhall(D,P,{ground=0,female=()=>false,seed=7}={}){
  // ───── 층을 떠났다 돌아온 손님(life27.js): 처음 장면의 음식을 거두고(clear), 먹던 그 음식을 먹던 만큼 다시 놓음(plant). where = table 식탁 · hand 든 쟁반 · kitchen 아직 주방
  api.clear=a=>{if(!F)return;if(a.meal6){meals.delete(a.meal6);a.meal6=null}const c=a.chair6||chairs.get(a.chair);if(c&&c.user===a){c.user=null;c.mode='rest';if(!(c.rest<0))c.rest=-.02-.08*rnd();place(c)}a.chair6=null;a.party=null}
  api.plant=(a,q,where,amt=1)=>{if(!F)return null;const s=shops.has(F.shops[q.shop])?F.shops[q.shop]:[...shops.keys()][floor(rnd()*shops.size)],m=make(a,s);if(q.dish)m.dish=q.dish
-  if(where==='kitchen')return m;m.loc=where;m.start=now;m.dry=false;m.from=m.amt=min(1,max(where==='table'?.08:0,amt));m.water=q.water??.3+.6*m.amt
+  if(where==='kitchen')return m;m.loc=where;m.start=now;m.dry=false;m.from=m.amt=min(1,max(0,amt));m.water=q.water??.3+.6*m.amt
   if(where==='table'){m.seat=a.slot.q;seat(a)}else if(m.amt<.35){m.fin=1;m.lift=now}return m}
  // ───── 매 걸음
  api.tick=time=>{if(!F)return;now=time

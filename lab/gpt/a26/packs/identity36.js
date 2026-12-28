@@ -28,7 +28,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  const records=new Map(),rooms=new Map(),parked=new Map(),jobs=new Map(),cars=new Map(),events=[],sources=new Map()
  const saved39=new Map()
  const epoch=()=>A?Math.floor((A.now-240)/1440):0
- let generation=epoch(),t0=A?.minute??630,off=null,selected=0,pending=null,active=true
+ let spare=0,generation=epoch(),t0=A?.minute??630,off=null,selected=0,pending=null,active=true
  const now=()=>A?.minute??630
  const localTime=(m=now())=>Math.max(0,Math.min(1050,m-630))*(A?.data?.seconds||600)/1440
  const event=(type,r,x)=>{events.push({m:now(),type,id:r?.id,...x})}
@@ -79,8 +79,9 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
     room.people.push(r0)
     continue
    }
-   const id=nativeId(k,a.id),f=a.fam6,g=a.party29?.list||(f?.lead?[f.lead,...f.kids]:[a])
-   const members=[...new Set(g.map(x=>nativeId(k,x.id)))]
+   // 이 층 사람이 다른 층으로 옮겨 가 있으면(life27) 그 번호를 뺏지 않고 새 번호를 줌
+   const own=records.get(nativeId(k,a.id)),id=own&&(own.actor||own.home!==k)&&!a.party29&&!a.fam6?2500000+ ++spare:nativeId(k,a.id),f=a.fam6,g=a.party29?.list||(f?.lead?[f.lead,...f.kids]:[a])
+   const members=id>=2500000?[id]:[...new Set(g.map(x=>nativeId(k,x.id)))]
    if(!members.includes(id))members.push(id)
    const d=W?.actor(a,k,id)||{}
    if(d.보호자)d.보호자=nativeId(k,d.보호자)
@@ -420,6 +421,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
    if(parked.has(r.home)&&Math.abs(m-now())<1e-5&&room.sec<localTime(m))warm(r.home,localTime(m))
    return local(r,m)
   }
+  const ride=G.Life27?.where?.(r.id);if(ride)return {...ride,floor:ride.k,id:r.id,body:r.body,party:r.party,bags:r.bags,person34:r.id,look34:r.look} // 층을 옮기는 중(life27): 따라가던 화면도 그 층으로
   return r.lastSeen&&Math.abs(r.lastSeen.minute-m)<.3?r.lastSeen:null
  }
  function history(id,m=now()){

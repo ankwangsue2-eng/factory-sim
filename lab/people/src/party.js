@@ -393,5 +393,5 @@ function createParty29(f,count,make,seed,kids=false){
  function visible(actors){view=1;for(let i=0;i<actors.length;i++){const g=actors[i].party29;if(g)g.seen=frame}}
  // 문 닫을 때: 무리를 풀어 한 사람씩 나가게
  function release(g){const L=g.list.slice();groups.splice(groups.indexOf(g),1);for(const a of L){members.splice(members.indexOf(a),1);a.party29=null;a.look29=null;a.intent29=null}return L}
- return {groups,members,stats,step,visible,free:release}
+ return {groups,members,stats,step,visible,free:release,hush/* 일행이 못 들어가는 좁은 틈·구석(life27.js 가 놓을 때 봄) */}
 }
