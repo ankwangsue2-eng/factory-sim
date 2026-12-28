@@ -216,6 +216,23 @@ def part(P,N,ar,M,inf,light,say):
             cs[y]=cs[y] if abs(cs[y])>abs(cs[x]) else np.copysign(cs[y],cs[x])
     nn=N*np.sign(N[np.arange(len(N)),np.abs(N).argmax(1)])[:,None];m=np.nonzero(lv[cp])[0];P[m]+=(nn[m]*(lv[cp[m]]*np.where(cs[cp[m]]>=0,1,-1)*.009)[:,None])[:,None]
     say('겹친 면',len(pr),'앞으로 뺀 것',len(m));return P
+def ride(P,P0,N,ar,say):
+    """앞으로 뺀 판 위에 붙은 작은 것(사물함 통풍구·손잡이, 0.004 m² 밑 — part 가 안 다룸)을 그 판 앞 5 mm 로 같이 옮김. 안 그러면 판 속에 묻힘(16층, 12/29)"""
+    n=N*np.sign(N[np.arange(len(N)),np.abs(N).argmax(1)])[:,None];d0=(n*P0[:,0]).sum(1);d1=(n*P[:,0]).sum(1);sg=(N*n).sum(1);key=np.round(n*30).astype(int);B={}
+    for i in np.nonzero(ar>.02)[0]:B.setdefault(tuple(key[i])+(int(np.floor(d0[i]/.02)),),[]).append(i)
+    S={}
+    for i in np.nonzero((ar<=.004)&(ar>1e-5))[0]:S.setdefault(tuple(key[i])+(int(np.floor(d0[i]/.02)),),[]).append(i)
+    P=P.copy();k_=0;on=np.full(len(P),-1)
+    for q,sm in S.items():
+        L=np.array([i for e in(-1,0,1) for i in B.get(q[:3]+(q[3]+e,),[])],int)
+        if not len(L):continue
+        u=[x for x in range(3) if x!=int(np.abs(q[:3]).argmax())];A=P0[L][:,0][:,u];e1=P0[L][:,1][:,u]-A;e2=P0[L][:,2][:,u]-A;D=e1[:,0]*e2[:,1]-e1[:,1]*e2[:,0];ok=np.abs(D)>1e-9;L,A,e1,e2,D=L[ok],A[ok],e1[ok],e2[ok],D[ok]
+        for i in sm:
+            z=P0[i].mean(0)[u]-A;x=(z[:,0]*e2[:,1]-z[:,1]*e2[:,0])/D;y=(e1[:,0]*z[:,1]-e1[:,1]*z[:,0])/D;g=(d0[i]-d0[L])*sg[i];h=L[(x>-.001)&(y>-.001)&(x+y<1.001)&(g>-.0003)&(g<.012)&(sg[L]*sg[i]>0)]
+            if len(h):
+                on[i]=h[0];w=(d1[h]*sg[i]).max()+.005-d1[i]*sg[i]
+                if w>0:P[i]+=N[i]*w;k_+=1
+    say('판과 같이 옮긴 작은 것',k_);return P,on
 def box(z,b):
     z=np.pad(z.astype('f4'),b,mode='constant')
     for ax in(0,1):
@@ -369,6 +386,7 @@ def bake(k):
     P=P.astype('f8');P[fin_]+=N[fin_][:,None]*.004 # 고운 마감은 늘 제 벽 앞으로 4 mm(민 벽이 이기지 않게)
     P0_=P.copy();cap=np.array([.002 if a_['name']=='R11 solid' else .002 if a_['name'].endswith('· finish') else .028 for a_ in inf])[M][:,None,None];cap[(np.bincount(q_,ar)[q_]>.15)&(cap[:,0,0]>.02)]=.008 # 사물함 문·냉장고 앞판 같은 판은 0.8 cm 까지(손잡이를 덮지 않게)
     for it in range(6):P=part(P.astype('f8'),N,ar,M,inf,lambda Q,n_:shoot(Q,n_,g,o,S_,ins,Z-.06,R[::3]),say);m_=np.linalg.norm(P-P0_,axis=2,keepdims=True);P=(P0_+(P-P0_)*np.minimum(1,cap/np.maximum(m_,1e-9))).astype('f4') # 모두 합쳐 민 벽 0.2 · 벽 마감 0.2 · 물건 판 0.8 · 작은 것 2.8 cm 까지만(벽 마감이 겹겹이 밀려 12 cm 나와 진열장 뒤판을 덮었음, 12/28). 한 번 빼면 원래 9 mm 떨어져 있던 면과 새로 겹칠 수 있어 여러 번
+    P,ride_=ride(P.astype('f8'),P0_,N,ar,say);P=P.astype('f4')
     P=tuck(P)
     # 가리개 = 천장·바닥, 정문은 문 옆 벽도
     pl_=holed(k,polys);occ=[sheet(Z,polys if k=='10F' else pl_),sheet(0.,pl_)]
@@ -397,6 +415,7 @@ def bake(k):
     by_=(gd<2.2)&(seen[sm]>0)&(P[sm][...,2].max(1)<.8)&(N[sm,2]>.25)&(ar[sm]>.0001)
     for it in range(5):
         ke=np.zeros(ed.max()+1,bool);ke[ed[vis].ravel()]=True;nk=ke[ed[sm]].sum(1);q_=(nk>=2)|(nk>=1)&by_;vis[sm[q_]]=True;sm=sm[~q_];by_=by_[~q_]
+    q_=(ride_>=0)&(ar>.0005)&(P[...,2].max(1)<2.2)&(seen[ride_]>150);vis|=q_&vis[ride_] # 판이 잘 보이면 그 위 손잡이·통풍구도 반쪽 없이
     say('구멍 채움',int(vis.sum())-n0)
     say('보이는 세모',int(vis.sum()),'/',len(P));msk|=msk[mt];msk[msk==0]=255;P,col,al,N,ar,M,seen,on,msk=[x[vis] for x in(P,col,al,N,ar,M,seen,on,msk)]
     def cg(t,b,col):
