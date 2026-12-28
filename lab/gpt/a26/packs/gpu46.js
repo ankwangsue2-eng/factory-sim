@@ -275,7 +275,7 @@ async function linked(my,max=30000){
  if(!ext)return
  const t=performance.now();let wait=R.info.programs.map(p=>p.program).filter(Boolean),all=wait.length
  for(;;){
-  wait=wait.filter(p=>!gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR))
+  wait=wait.filter(p=>gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR)===false)
   if(!wait.length||performance.now()-t>max)break
   G.R6Health?.pulse?.();await boot.frame()
   if(my!==token||lost())return
@@ -312,7 +312,7 @@ function ahead(run,again){
  const t=performance.now(),need=look(run);again?.()
  let bytes=0
  for(const [tex,o] of missing(need))bytes+=tex?texSize(o):Object.getOwnPropertyDescriptor(own(o),'array')?.value?.byteLength||0/* 접어 둔 것은 펴지 않음 */
- const gl=R.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile'),wait=ext?R.info.programs.filter(p=>p.program&&!gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)).length:0
+ const gl=R.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile'),wait=ext?R.info.programs.filter(p=>p.program&&gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)===false).length:0
  const row=stats.gate={look:Math.round(performance.now()-t),mb:Math.round(bytes/1e6),wait,ms:0};stats.gates=(stats.gates||0)+1
  if(bytes<8e6&&!wait)return false
  const my=++token;let done
