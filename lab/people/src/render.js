@@ -52,7 +52,7 @@ let GROUND6=0,LINEAR6=false // LINEAR6: 위층은 장면을 빛 값으로 모은
 //  · 자세·상대·동작이 바뀌면 바로 다시 풂
 let turn6=0
 const all6=a=>!!a.target||a.pose===14||a.state==='eat'
-const kind6=a=>a.pose+(a.target?64:0)+(a.play6?128:0)+(a.goal?256:0)+(a.sit4>.01&&a.sit4<.99?512:0)
+const kind6=a=>a.pose+(a.target?64:0)+(a.play6?128:0)+(a.goal?256:0)+(a.sit4>=.99?1024:a.sit4>.01?512:0)/* 선 몸(0)과 다 앉은 몸(1)이 같은 값이라, 앉은 사람을 서 있던 관절로 한 장 그렸음(16층 메뉴 보는 손님) */
 function reuse6(a,i,out,styles,time){
  const m=a.mat6,h=a.screenHeight;if(!m||a.cue29||h>=60)return false
  const past=time-m.t;if(!(past>=0&&past<.6))return false
@@ -61,6 +61,8 @@ function reuse6(a,i,out,styles,time){
  if(!(past<.12&&turn)){
   if(!calm||m.kind!==kind6(a)||!(h<16&&turn)&&!(past<.25&&past<(.75+.25*(a.id*.618%1))*.9/((a.walk>.03||m.walk>.03?1.5:.5)*h)))return false
  }
+ // 1 m 넘게 옮겨 간 사람은 다시 풂: 전에는 지난 자리에 그대로 그려 남과 겹쳤음(3층 일행 둘 0.08 m)
+ if(Math.abs(a.rx-m.x)+Math.abs((a.lift6||0)-m.y)+Math.abs(a.ry-m.z)>=1)return false
  const at=i*ROW;out.set(m.o,at);styles.set(m.s,i*20)
  if(calm){const x=a.rx-m.x,z=a.ry-m.z,y=(a.lift6||0)-m.y;if((x||y||z)&&Math.abs(x)+Math.abs(y)+Math.abs(z)<1)for(let k=at+3,e=at+ROW;k<e;k+=12){out[k]+=x;out[k+4]+=y;out[k+8]+=z}}
  return true
