@@ -235,7 +235,7 @@ function trim(need){
  return n
 }
 const lost=()=>R.getContext().isContextLost()
-async function send(need,my){
+function missing(need){
  const list=[]
  for(const [a,type] of need.attr){const q=R.attributes26.get(a);if((!q||q.version<a.version)&&!a.isGLBufferAttribute)list.push([0,a,type])}
  for(const t of need.tex){
@@ -244,6 +244,10 @@ async function send(need,my){
   if(R.properties.get(t).__version===t.version||!t.isCubeTexture&&(!t.image?.width||t.image.complete===false))continue
   list.push([1,t])
  }
+ return list
+}
+async function send(need,my){
+ const list=missing(need)
  let start=performance.now(),sum=0,total=0
  for(let i=0;i<list.length;i++){
   const [tex,o,type]=list[i]
@@ -266,13 +270,13 @@ async function send(need,my){
 }
 // 걸어 둔 셰이더(Prelink26)가 다 될 때까지 화면을 붙잡지 않고 기다림(12/28). 바로 그리면 그 한 장이 수십 개를 다 기다리느라
 // 몇 초 멈추고, 끊겼다 막 되살아난 그래픽카드가 또 끊김. 30초가 지나면 예전처럼 그리면서 마저 만듦
-async function linked(my){
+async function linked(my,max=30000){
  const gl=R.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile')
  if(!ext)return
  const t=performance.now();let wait=R.info.programs.map(p=>p.program).filter(Boolean),all=wait.length
  for(;;){
   wait=wait.filter(p=>!gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR))
-  if(!wait.length||performance.now()-t>30000)break
+  if(!wait.length||performance.now()-t>max)break
   G.R6Health?.pulse?.();await boot.frame()
   if(my!==token||lost())return
  }
@@ -293,8 +297,31 @@ async function prepare(run,again){
  }catch(e){console.warn('[gpu46] 한 번에 올림',e)}
  finally{if(busy===p)busy=null;done()}
 }
+// 확대·이동으로 새로 보일 것이 많을 때(12/28): 배율이 1.25배 바뀌거나 화면 1/3 넘게 옮긴 장에만 '무엇을 그릴지' 를 먼저 세어,
+// 올릴 것이 8 MB 넘거나 덜 된 셰이더가 있으면 앞 화면을 그대로 둔 채 여러 장에 나누어 올리고 다 되면 그림(한 장에 몰려 그래픽카드가 멈추지 않게).
+// 물건·선명함은 그대로. 쓰던 것을 내리지는 않음(되돌아가면 또 올려야 하므로). 끄기 &gate46=0. true = 이번 장은 그리지 말 것
+const gateOn=on&&new URLSearchParams(location.search).get('gate46')!=='0'
+let seen46=null
+function ahead(run,again){
+ if(!gateOn||busy||lost()||G.Open45?.active&&!G.Open45.painted)return false
+ const px=G.Mesh45.px(size),q=seen46
+ if(q&&px<q.px*1.25&&px>q.px*.8&&Math.hypot(target.x-q.x,target.z-q.z)<size*.35)return false
+ seen46={px,x:target.x,z:target.z}
+ if(!q)return false/* 층을 막 연 첫 장: prepare 가 이미 올림 */
+ G.Prelink26?.arm(1500)
+ const t=performance.now(),need=look(run);again?.()
+ let bytes=0
+ for(const [tex,o] of missing(need))bytes+=tex?texSize(o):Object.getOwnPropertyDescriptor(own(o),'array')?.value?.byteLength||0/* 접어 둔 것은 펴지 않음 */
+ const gl=R.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile'),wait=ext?R.info.programs.filter(p=>p.program&&!gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)).length:0
+ const row=stats.gate={look:Math.round(performance.now()-t),mb:Math.round(bytes/1e6),wait,ms:0};stats.gates=(stats.gates||0)+1
+ if(bytes<8e6&&!wait)return false
+ const my=++token;let done
+ const p=busy=new Promise(ok=>{done=ok});stats.held=(stats.held||0)+1
+ ;(async()=>{try{await send(need,my);await linked(my,6000)}catch(e){console.warn('[gpu46] 확대',e)}finally{row.ms=Math.round(performance.now()-t);if(busy===p)busy=null;dirty=true;done()}})()
+ return true
+}
 // 다른 일이 끼어들면 나누어 올리기를 그만둠(남은 것은 그릴 때 올라감)
-function cancel(){token++;busy=null}
+function cancel(){token++;busy=null;seen46=null}
 function total(){
  let n=0
  const seen=new Set()
@@ -306,7 +333,7 @@ function total(){
 let last=0
 function stamp(now){N.t+=Math.min(100,Math.max(1,now-last));last=now}
 // 그래픽이 끊겼다 되살아난 뒤: 카드에 있던 것은 모두 사라짐
-function reset(){N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0}
+function reset(){N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0;seen46=null}
 // 한도를 넘었을 때만: 화면이 움직인 1.5초(적어도 15장) 동안 안 그린 것을 오래된 것부터
 const IDLE=1500
 function sweep(real){
@@ -331,5 +358,5 @@ function sweep(real){
  }
  stats.now=Math.round(n/1e6)
 }
-G.GPU46={on,stats,prepare,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
+G.GPU46={on,stats,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
 })(globalThis)

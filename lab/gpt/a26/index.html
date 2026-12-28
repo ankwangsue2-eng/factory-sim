@@ -5529,6 +5529,7 @@ function tick(now){
  if(!lower&&!paused){CINEMA.deckTick?.(dt);b5Time+=dt;if(syncVacancies(b5Time))dirty=true}
  if(follow&&!paused){target.set(follow.x,follow.y+.94,follow.z);dirty=true}
  clarity.sample(now,dirty)
+ if(dirty&&lower&&window.B5&&activeKey.endsWith('F')&&GPU46.ahead(()=>{updateCamera();B5.pose(readPose());B5.render(b5Time)},()=>{B5.resize();dirty=true})){last=now;return}
  Rest26.begin26(now,lower?activeKey:'외부')
  if(dirty)GPU46.stamp(now)
  if(!paused||dirty||(lower&&B5?.wallBusy))(lower?drawB5:draw)(paused?0:dt)

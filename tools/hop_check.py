@@ -52,11 +52,12 @@ def main():
       if k!='OUT':p.evaluate(MARK,f'{k}#{i}')
       if E('NOZOOM')!='1':
         p.evaluate("k=>{HOP.at=k+' 확대';window.__q=readPose();finishInertia();armed=false;const q=readPose();q[5]*=.12;setPose(q);dirty=true}",k);p.wait_for_timeout(5000);p.evaluate("()=>{finishInertia();setPose(__q);dirty=true}");p.wait_for_timeout(600)
-      mb,left=p.evaluate(GC);r=p.evaluate("()=>({geo:R.info.memory.geometries,tex:R.info.memory.textures,셰이더:R.info.programs.length,그래픽MB:Math.round(GPU46.total()/1e6),끊김:R6Health.lost||R6Health.stopped,멈춤:HOP.stop.splice(0),사건:HOP.gl.splice(0),처음:HOP.who.splice(0)})")
+      mb,left=p.evaluate(GC);r=p.evaluate("()=>({geo:R.info.memory.geometries,tex:R.info.memory.textures,셰이더:R.info.programs.length,그래픽MB:Math.round(GPU46.total()/1e6),끊김:R6Health.lost||R6Health.stopped,멈춤:HOP.stop.splice(0),사건:HOP.gl.splice(0),처음:HOP.who.splice(0),문:[GPU46.stats.gates||0,GPU46.stats.held||0,GPU46.stats.gate,GPU46.stats.link]})")
       past=[x for x in left if not x.endswith('#'+str(i))]
       if first is None and k=='OUT':first=mb
       print(f"{i} {k:4} 열기 {sec:5.1f}초 · JS {mb} MB · 모양 {r['geo']} · 그림 {r['tex']} · 셰이더 {r['셰이더']} · 그래픽 {r['그래픽MB']} MB · 남은 지난 층 {past or '없음'}"+(' · 끊김!' if r['끊김'] or r['사건'] else ''),flush=True)
       for x in r['멈춤']:print('     멈춤',json.dumps(x,ensure_ascii=False))
+      print('     확대 문(본 수·붙든 수·마지막)',json.dumps(r['문'],ensure_ascii=False))
       if r['처음']:print('     확대하며 처음 그린 셰이더',len(r['처음']),r['처음'][:12])
       if r['사건']:print('     사건',r['사건']);bad.append(k+' 끊김')
       if not ok or r['끊김']:bad.append(k+' 안 열림')
