@@ -1,0 +1,21 @@
+판 49e5ab23a
+   7F 옆걸음 352 guest partyWalk 골반 0.92 머리 1.44 발 0.09,0.11 발높이 0.04,0.00 까닭[] 자리 272.5,-9.4 66도 몸돌림 뒤 자리 0.10 m·방향 74도 바뀜, 그때 0.14 m/0.30초 goal1 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,intent29,aisle42,yaw29
+   7F 옆걸음 338 guest partyWalk 골반 0.91 머리 1.43 발 0.09,0.33 발높이 0.00,0.08 까닭[] 자리 332.2,-2.0 65도 몸돌림 뒤 자리 0.06 m·방향 66도 바뀜, 그때 0.35 m/0.30초 goal1 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,intent29,aisle42,yaw29
+   7F 기어감 377 guest famKid 골반 0.75 머리 1.27 발 0.46,0.33 발높이 0.03,0.01 까닭[play6:holdHands] 자리 320.8,-41.4 한 장에 0.33 m
+   7F 옆걸음 304 guest partyWalk 골반 0.91 머리 1.43 발 0.11,0.17 발높이 0.04,0.00 까닭[] 자리 297.0,-57.2 60도 몸돌림 뒤 자리 0.10 m·방향 83도 바뀜, 그때 0.22 m/0.30초 goal1 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,aisle42,yaw29
+[7F] 한 장 0.3초 134장 · 한 번에 377명 · 잰 수 50624(걷는 중 20295, 앉음 11730, 손 짐 20214, 앉은 발목 가운데 0.000 m) · 옆걸음 4번(4명) · 기어감 1번(1명) → 불합격 · 582초
+    정한 동작으로 낮춘 것(세지 않음) {"팔  eat": 210, "팔 moment17+장면15(차례 부르기|radio30) cook": 1, "팔 moment17+장면21(주문대에서 주문하고 계산|tap30) partyWalk": 1, "팔 target at_pay": 6, "팔 target pay": 8, "팔 moment17+장면5(작은 탁자에 모여 나눠 먹기|eat,toast) eat": 1, "숙임 식탁 닦기+ clean": 5}
+   8F 빈손으로 두 팔 뻗음 52 guest look 골반 0.92 머리 1.44 발 0.07,0.10 발높이 0.00,0.00 까닭[moment17+장면6(접시 뒤집어 값 보고 조용히 내려놓기|rackCheck)] 자리 324.5,-7.4 0.41/1.10,0.36/1.11 park,look6,hold6,carry6,look34,mat6,wear6,hand6,chest38,tile38,party36
+   8F 팔 들고 멈춤 25 patrol visit36 골반 0.93 머리 1.44 발 0.08,0.08 발높이 0.00,0.00 까닭[v36] 자리 330.9,-33.8 0.56/1.30,0.23/0.79 park,reach6,detour31,look34,mat6,wear6,hand6,chest38,tile38,party36,contact37,v36
+   8F 팔 들고 멈춤 24 patrol visit36 골반 0.92 머리 1.44 발 0.08,0.08 발높이 0.00,0.00 까닭[v36] 자리 308.8,-51.4 0.44/1.30,0.22/0.79 park,reach6,detour31,look34,mat6,wear6,hand6,chest38,tile38,party36,contact37,v36
+   8F 팔 들고 멈춤 27 patrol visit36 골반 0.92 머리 1.44 발 0.09,0.09 발높이 0.00,0.00 까닭[v36] 자리 331.7,-18.1 0.68/1.30,0.24/0.79 park,reach6,detour31,look34,mat6,wear6,hand6,chest38,tile38,party36,contact37,v36
+[8F] 한 장 0.3초 134장 · 한 번에 143명 · 잰 수 19547(걷는 중 9913, 앉음 1623, 손 짐 8360, 앉은 발목 가운데 0.000 m) · 빈손으로 두 팔 뻗음 2번(1명) · 팔 들고 멈춤 5번(4명) → 불합격 · 336초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 1번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 v36 visit36": 5, "팔 target pay": 3, "팔 target at_pay": 2, "팔 target at_bag": 2, "팔 target bag": 2, "팔  center": 2, "hands7+duty36+숙여집기 xWay": 3, "숙임 hands7+duty36 xWay": 2}
+   9F 팔 들고 멈춤 46 guest sit 골반 0.62 머리 1.14 발 0.35,0.35 발높이 0.00,0.00 까닭[moment17+장면13(상담 탁자에서 가전 한꺼번에 사기|directory)] 자리 267.2,0.3 0.37/0.99,0.33/0.97 park,carry6,look34,mat6,wear6,hand6,chest38,tile38,party36
+   9F 팔 들고 멈춤 58 guest look 골반 0.92 머리 1.44 발 0.08,0.07 발높이 0.00,0.00 까닭[moment17+장면23(불 켜 줘·꺼 줘 열 번 반복|kiosk)] 자리 290.2,-53.3 0.40/1.31,0.20/0.78 park,look6,carry6,look34,mat6,wear6,hand6,chest38,tile38,party36
+   9F 팔 들고 멈춤 26 patrol visit36 골반 0.92 머리 1.44 발 0.07,0.08 발높이 0.00,0.00 까닭[v36] 자리 330.9,-32.9 0.61/1.27,0.22/0.79 park,reach6,detour31,look34,mat6,wear6,hand6,chest38,tile38,party36,contact37,v36
+[9F] 한 장 0.3초 134장 · 한 번에 151명 · 잰 수 20657(걷는 중 10150, 앉음 616, 손 짐 9436, 앉은 발목 가운데 0.000 m) · 팔 들고 멈춤 10번(7명) → 불합격 · 333초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 1번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 물건 없는 장면 moment17+장면13(상담 탁자에서 가전 한꺼번에 사기|directory) sit": 2, "팔 물건 없는 장면 moment17+장면23(불 켜 줘·꺼 줘 열 번 반복|kiosk) look": 1, "팔 v36 visit36": 7, "팔 target at_pay": 3, "팔 target pay": 3, "팔 target at_bag": 3, "팔 target bag": 3, "팔 act7 look": 1, "hands7+숙여집기 xWay": 3, "숙임 hands7 xWay": 2}
+전체 3 층 걸린 사람 17 화면 오류 0
