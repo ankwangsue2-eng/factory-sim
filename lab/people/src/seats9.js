@@ -23,8 +23,11 @@ function planner9(nav,chairs,others=[],stand=[]){
   const press=(u,v)=>{for(const o of crowd)if(hypot(o[0]-u,o[1]-v)<SEAT9.near)return true;return false}
   const open=(u,v)=>{const [x,z]=at(u,v);if(!nav.free(x,z,hypot(x-X,z-Z)<.6?.182:.215,j))return false;for(const o of fixed)if(hypot(o[0]-x,o[1]-z)<.52)return false;return !hard||!press(u,v)}
   const U=i=>(i%W-M)*S,V=i=>((i/W|0)-M)*S,free=i=>base[i]===2?(base[i]=open(U(i),V(i))?1:0):base[i]
+  // 길까지 0.3 m 넘게 떨어져 있으면 그 사이가 정말 지나갈 만한가: 몸통 0.262 m 가 촘촘히 다 지나고, 옆자리에 누가 앉아 있어도 0.56 m 는 떨어질 것. 전에는 0.1 m 마다만 봐서 식탁·의자·벽에 싸인 구석으로 일어나 2분씩 갇혔음(7층 327.6,2.9)
+  const leave=(x,z,X,Y)=>{const D=hypot(X-x,Y-z);if(D<=.3)return true;for(let t=0;t<=D;t+=.02)if(!nav.free(x+(X-x)*t/D,z+(Y-z)*t/D,.262,-1))return false
+   if(hard)for(const o of others){if(hypot(o[0]-q[0],o[1]-q[1])<=.12)continue;const t=max(0,min(1,((o[0]-x)*(X-x)+(o[1]-z)*(Y-z))/(D*D)));if(hypot(x+(X-x)*t-o[0],z+(Y-z)*t-o[1])<.56)return false}return true}
   // 서 있는 자리에서 걷는 길(엔진 격자)로 바로 나갈 수 있나
-  const door=new Int8Array(W*W).fill(-1),exit=i=>{if(door[i]<0){const [x,z]=at(U(i),V(i));door[i]=nav.free(x,z,.272,-1)&&nav.nearest(x,z,1.25)>=0&&!nav.sealed?.[nav.nearest(x,z,1.25)]?1:0}return door[i]===1}
+  const door=new Int8Array(W*W).fill(-1),exit=i=>{if(door[i]<0){const [x,z]=at(U(i),V(i));const g=nav.free(x,z,.272,-1)?nav.nearest(x,z,1.25):-1;door[i]=g>=0&&!nav.sealed?.[g]&&leave(x,z,nav.X[g],nav.Y[g])?1:0}return door[i]===1}
   const DI=[1,-1,W,-W,W+1,W-1,-W+1,-W-1],DL=[1,1,1,1,1.4142,1.4142,1.4142,1.4142]
   function flood(from,pose,r,limit=INF,stop=null){ // from = [[칸, 처음 값]…] → 거리표·온 칸
    const D=new Float64Array(W*W).fill(INF),P=new Int32Array(W*W).fill(-1);let n=0
