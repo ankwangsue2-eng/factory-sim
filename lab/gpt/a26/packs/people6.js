@@ -6829,7 +6829,7 @@ function planner9(nav,chairs,others=[],stand=[]){
   const base=new Uint8Array(W*W).fill(2),fixed=stand.filter(o=>hypot(o[0]-X,o[1]-Z)<3.5)
   // 옆 사람 자리에서 0.5 m 안인가
   const press=(u,v)=>{for(const o of crowd)if(hypot(o[0]-u,o[1]-v)<SEAT9.near)return true;return false}
-  const open=(u,v)=>{const [x,z]=at(u,v);if(!nav.free(x,z,hypot(x-X,z-Z)<.6?.182:.215,j))return false;for(const o of fixed)if(hypot(o[0]-x,o[1]-z)<.52)return false;return !hard||!press(u,v)}
+  const open=(u,v)=>{const [x,z]=at(u,v);if(!nav.free(x,z,hypot(x-X,z-Z)<.6?.182:.222,j))return false;for(const o of fixed)if(hypot(o[0]-x,o[1]-z)<.52)return false;return !hard||!press(u,v)}
   const U=i=>(i%W-M)*S,V=i=>((i/W|0)-M)*S,free=i=>base[i]===2?(base[i]=open(U(i),V(i))?1:0):base[i]
   // 길까지 0.3 m 넘게 떨어져 있으면 그 사이가 정말 지나갈 만한가: 몸통 0.262 m 가 촘촘히 다 지나고, 옆자리에 누가 앉아 있어도 0.56 m 는 떨어질 것. 전에는 0.1 m 마다만 봐서 식탁·의자·벽에 싸인 구석으로 일어나 2분씩 갇혔음(7층 327.6,2.9)
   const leave=(x,z,X,Y)=>{const D=hypot(X-x,Y-z);if(D<=.3)return true;for(let t=0;t<=D;t+=.02)if(!nav.free(x+(X-x)*t/D,z+(Y-z)*t/D,.262,-1))return false
@@ -7718,6 +7718,8 @@ function createParty29(f,count,make,seed,kids=false){
    if(far<7.56)g.waiting=0
    g.spread+=limit((g.across&&!g.waiting?1:0)-g.spread,.11)
    if(g.waiting){
+     // 뒤처진 사람을 15초 넘게 못 만나고 앞사람도 9초째 제자리(서로 길이 막힘): 갈 자리에 길로 가까운 사람이 앞장서 넓은 데로 나감(3층 넷이 51초)
+     if(frame-g.waiting>120&&a.jam29>72&&frame-(g.away29??-999)>120){g.away29=frame;away(g);return}
      if(frame-g.waiting<11)watch(a,last,'wait')
      else{drift(a,last.x,last.y,.86,.78);a.look29=last;a.intent29='wait';g.until=0}
    }else if(g.rest>frame+3&&(frame+g.id)%8===0&&frame>(g.shift7||0)&&(packed(a.x,a.y,g)>2||f.landing7?.(a.x,a.y))){g.shift7=frame+200;g.rest=0;g.until=0;if(!away(g))plan(g);return// 쉬는데 둘레가 붐비면 자리를 옮김
@@ -8466,8 +8468,10 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
   const v=seatIn(a,own?o.slots:a.f.open,slot=>slot!==skip&&(own||!slot.shop))
   a.avoidSeat29=null
   // 좌석이 적은 전시층 카페는 만석이면 포장해 간다. 다음 손님에게 픽업 면을 내준다.
-  if(!v&&a.f.p.upper&&!o?.table){
-    a.chain=0;a.eatery6=null;inc(stats.events,'takeout')
+  // 다른 층도 20초 넘게 자리가 안 나면 포장(쟁반을 든 채 받는 곳에 43초 넘게 서 있었음, 7층 314,24)
+  a.seatTry9=v?0:(a.seatTry9||0)+1
+  if(!v&&(a.f.p.upper||a.seatTry9>14)&&!o?.table){
+    a.seatTry9=0;a.chain=0;a.eatery6=null;inc(stats.events,'takeout')
     if(carry&&!a.identity36)a.carry6=carry(a,false)
     return walk(a)
   }
@@ -9046,6 +9050,10 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(a.stock38){globalThis.Audit38B.cancelStock(a);return stop(a,'ready',10,1)}
    if(a.restock36){a.restock36.runner36=null;a.restock36=null}
    inc(stats.replans,k);if(a.fam6){a.f.family6.retry(a);return}if(audit===2)console.log('다시 정함',k,a.goal.slice(0,2),a.x.toFixed(2),a.y.toFixed(2),a.chair,a.slot?.id||'',a.blocked,a.frozen)
+   // 쟁반 들고 나오는 사람·음식 받으러 가는 사람을 줄 선 손님이 막으면 줄도 음식도 못 나가 206초 굳었음(7층 313,23) → 같은 자리에서 세 번째면 곁의 줄 손님 하나가 줄을 떠나 비켜 줌
+   if(k==='toSeat'&&a.tray||k==='collect'){const q=a.pin9;if(q&&dsq(a.x-q.x,a.y-q.y)<.16)q.n++;else a.pin9={x:a.x,y:a.y,n:1}
+     if(a.pin9.n>2){const b=active.filter(b=>b.f===a.f&&b.state==='line'&&b.s&&b.s.order!==b&&dsq(b.x-a.x,b.y-a.y)<.81).sort((p,q)=>q.s.fifo.indexOf(q)-p.s.fifo.indexOf(p))[0]
+       if(b){const o=b.s;o.fifo=o.fifo.filter(c=>c!==b);b.s=null;b.chain=0;b.ate=false;nextInLine(o);release(b);walk(b);a.pin9=null}}}
    if(a.touch7)untouch(a)
    if(W6?.retry(a,k)||X?.retry(a,k))return
    if(k==='approach'){s.approach--;a.s=null;a.chain=0}
