@@ -871,7 +871,7 @@ async function pack11(C,keep,exterior=false){
     }
     locate()
     if(o.userData.lamp26&&pass===0)o.userData.tint26=q=>{const A=g.attributes.color,Z=alpha?4:3;for(let j=0;j<L;j++){const i=(first+j)*Z;colors[i]=q.r;colors[i+1]=q.g;colors[i+2]=q.b}A.needsUpdate=true}
-    if(moving.has(o))o.userData.rewrite=()=>{locate();pAtt.needsUpdate=true;nAtt.needsUpdate=true}
+    if(moving.has(o))o.userData.rewrite=()=>{locate();GPU26.part(pAtt,3*first,3*L);GPU26.part(nAtt,3*first,3*L)}/* 문짝 몇 개 때문에 층 벽 전체(3 MB)를 다시 올리던 것 */
     if(!source.boundingBox)source.computeBoundingBox()
     if(pass===0){
      b.copy(source.boundingBox).applyMatrix4(o.matrix);b.getSize(dims);b.getCenter(center)
@@ -929,7 +929,7 @@ async function pack11(C,keep,exterior=false){
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
   for(let {mesh,g,indices,ranges} of detail){
-   let cursor=0,dst=g.index.array
+   let cursor=0,dst=GPU26.pad(g.index.array)/* 임시 칸에 모아 달라진 데만 올림 */
    for(let a of ranges){
     if(C.floor12===17&&camera.isPerspectiveCamera&&C.vip17?.hiddenCore(a,camera))continue;
     if(C.deck25&&camera.isPerspectiveCamera){
@@ -1024,9 +1024,8 @@ async function pack11(C,keep,exterior=false){
      dst[k++]=a;dst[k++]=b;dst[k++]=c
     }
     cursor=k
-    if(k){g.index.updateRange.offset=0;g.index.updateRange.count=k}
    }
-   mesh.visible=cursor>0;g.setDrawRange(0,cursor);g.index.needsUpdate=true;faces+=originalFaces22
+   mesh.visible=cursor>0;g.setDrawRange(0,cursor);if(cursor)GPU26.diff(g.index,dst,cursor);faces+=originalFaces22
   }
   for(const a of C.chairBatches){
    let mesh=a.mesh,k=0,fm=a.farMesh,q=0
@@ -17005,15 +17004,16 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    return false
   }
   let k=0
+  const out46=GPU26.pad(h.temp.array)
   for(let j=Math.floor(s/60);j<h.grid.length&&j*60<s+n;j++){
    if(!fr.intersectsBox(h.grid[j]))continue
    const l=Math.max(s,60*j),u=Math.min(s+n,60*j+60)
-   if(!precise15&&!(deck25&&span<16)&&!cull){h.temp.array.set(h.orig.subarray(l,u),k);k+=u-l;continue}
+   if(!precise15&&!(deck25&&span<16)&&!cull){out46.set(h.orig.subarray(l,u),k);k+=u-l;continue}
    for(let q=l;q<u;q+=3){
     const ai=h.orig[q],bi=h.orig[q+1],ci=h.orig[q+2],a=ai*3,b=bi*3,c=ci*3
     if(precise15){
      if(outside15(a,b,c))continue
-     h.temp.array[k++]=ai;h.temp.array[k++]=bi;h.temp.array[k++]=ci;continue
+     out46[k++]=ai;out46[k++]=bi;out46[k++]=ci;continue
     }
     if(deck25&&span<16){
      function f(i){
@@ -17022,19 +17022,20 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
       return (X<-1.001?1:X>1.001?2:0)|(Y<-1.001?4:Y>1.001?8:0)
      }
      if(f(a)&f(b)&f(c))continue
-     h.temp.array[k++]=ai;h.temp.array[k++]=bi;h.temp.array[k++]=ci;continue
+     out46[k++]=ai;out46[k++]=bi;out46[k++]=ci;continue
     }
     if(shell&&Math.min(vertices[a+1],vertices[b+1],vertices[c+1])+o.matrixWorld.elements[13]>(upper21?clip21+.015:3.615))continue
     const x=vertices[b]-vertices[a],y=vertices[b+1]-vertices[a+1],z=vertices[b+2]-vertices[a+2]
     const X=vertices[c]-vertices[a],Y=vertices[c+1]-vertices[a+1],Z=vertices[c+2]-vertices[a+2]
     const area=(y*Z-z*Y)*sight.x+(z*X-x*Z)*sight.y+(x*Y-y*X)*sight.z
     if(one&&area<=0||Math.abs(area)<1e-10)continue // 크기로는 안 뺌(12/25): 33 m 를 넘으면 16층 술병·나무살·책상 물건이 이가 빠졌음. 뒷면·옆으로 선 면만 뺌
-    h.temp.array[k++]=ai;h.temp.array[k++]=bi;h.temp.array[k++]=ci
+    out46[k++]=ai;out46[k++]=bi;out46[k++]=ci
    }
   }
   if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
   if(k===n)return
-  const count=D.count;g.index=h.temp;g.index.needsUpdate=true;g.setDrawRange(0,k)
+  GPU26.diff(h.temp,out46,k)
+  const count=D.count;g.index=h.temp;g.setDrawRange(0,k)
   undo.push(()=>{g.index=a;g.setDrawRange(s,count)})
  }
  try{W.traverseVisible(filter);return render()}finally{for(let i=undo.length-1;i>=0;i--)undo[i]()}

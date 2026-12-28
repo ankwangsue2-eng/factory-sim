@@ -1,6 +1,6 @@
 """사람이 가장 많은 자리를 바로 확대할 때 한 장에 몰리는 일을 잼 (12/28 도안팀: 7층 22명 자리에서 확대 1초 뒤 끊김 4/4)
   PT=8977 DPR=3 python3 tools/crowd_zoom.py 7F 1F …     R=4.8(반경 m) · Q=주소 덧붙임 · SEC=8(보는 초) · HEADED=1 CHROME_EXE=… 진짜 그래픽카드
-장마다: 걸린 ms, 그리기 수, 세모(만), 꼭짓점 셈(만), 올린 버퍼·부분 버퍼·그림 MB, 새로 만든 셰이더, 처음 쓴 셰이더. 큰 장 6개와 무엇이 많이 올렸/그렸나"""
+장마다: 걸린 ms, 그리기 수, 세모(만), 꼭짓점 셈(만), 올린 버퍼·부분 버퍼(길이 0 은 통째로 셈)·그림 MB, 새로 만든 셰이더, 처음 쓴 셰이더. 큰 장 6개와 무엇이 많이 올렸/그렸나"""
 import sys,os,json
 from playwright.sync_api import sync_playwright
 E=os.environ.get
@@ -9,7 +9,7 @@ const nm=()=>{const o=M.now;if(!o)return '(준비)';const n=[];for(let q=o;q&&n.
 const w=(n,f)=>{const o=P[n];P[n]=function(...a){const r=o.apply(this,a);try{f(a)}catch(e){}return r}},sz=s=>(s?.videoWidth||s?.width||0)*(s?.videoHeight||s?.height||0)*4
 const tri=(n,i=1)=>{c.draw++;c.tri+=n*i/3;add(0,n*i/3);if(cur&&!seen.has(cur)){seen.add(cur);c.first++;const t=M.now;if(M.on)M.who.push(nm()+' / '+(t?.material?.name||t?.material?.type||''))}}
 w('bufferData',a=>{const n=typeof a[1]==='number'?a[1]:a[1]?.byteLength||0;c.buf+=n;add(1,n)});w('bufferSubData',a=>{const n=a[4]?a[4]*(a[2].BYTES_PER_ELEMENT||1):a[2]?.byteLength||0;c.sub+=n;add(1,n)})
-w('texImage2D',a=>{const n=a.length>8?(a[8]?a[8].byteLength||0:0):sz(a[5]);c.tex+=n;add(1,n)});w('texSubImage2D',a=>{const n=a.length>7?(a[8]?.byteLength||a[4]*a[5]*4):sz(a[6]);c.tex+=n;add(1,n)});w('linkProgram',()=>{c.link++});const U=P.useProgram;P.useProgram=function(p){cur=p;return U.call(this,p)}
+w('texImage2D',a=>{const n=a.length>8?(a[8]?a[8].byteLength||0:0):sz(a[5]);c.tex+=n;add(1,n)});w('texSubImage2D',a=>{const n=a.length>7?Math.min(a[8]?.byteLength||1e12,a[4]*a[5]*16):sz(a[6]);c.tex+=n;add(1,n)});w('linkProgram',()=>{c.link++});const U=P.useProgram;P.useProgram=function(p){cur=p;return U.call(this,p)}
 w('drawElements',a=>tri(a[1]));w('drawArrays',a=>tri(a[2]));w('drawElementsInstanced',a=>tri(a[1],a[4]));w('drawArraysInstanced',a=>tri(a[2],a[3]))
 const G=P.getExtension;P.getExtension=function(n){const x=G.call(this,n);if(x&&n==='WEBGL_multi_draw'&&!x.cz){x.cz=1;const a=x.multiDrawElementsInstancedWEBGL,b=x.multiDrawElementsWEBGL;x.multiDrawElementsInstancedWEBGL=function(...v){const r=a.apply(x,v);{let n=0;for(let i=0;i<v[8];i++)n+=v[1][v[2]+i]*v[6][v[7]+i];tri(n)}return r};x.multiDrawElementsWEBGL=function(...v){const r=b.apply(x,v);{let n=0;for(let i=0;i<v[6];i++)n+=v[1][v[2]+i];tri(n)}return r}}return x}
 let last=performance.now();const beat=()=>{const n=performance.now();if(M.on){M.rows.push({ms:Math.round(n-last),t:Math.round(n-M.t0),...c})}c=Z();last=n;requestAnimationFrame(beat)};requestAnimationFrame(beat)

@@ -11,6 +11,25 @@ const LIMIT=380e6,STEP=20e6,SLICE=9
 const stats={on,passes:0,uploaded:0,frames:0,freed:0,sweeps:0,longest:0,last:null}
 const BYTES={6408:4,6407:4,1023:4,1022:4,1028:1,1030:2,1029:1,1031:2}
 let token=0,busy=null,looked=0
+// 고친 데만 올리기(12/29). part = [lo, lo+n) 만 바뀜. 아직 안 올라간 앞 고침이 있으면 합침. diff = 새 내용 src 의 앞 k 칸을 견줘 넣고 다른 데만 올림
+N.part=(a,lo,n)=>{
+ const d=R.attributes26.get(a),r=a.updateRange
+ if(!d)r.count=-1/* 처음 올릴 때 어차피 통째로 올라감 */
+ else if(d.version===a.version){r.offset=lo;r.count=n}
+ else if(a.part46===a.version&&r.count>0){const e=Math.max(r.offset+r.count,lo+n);r.offset=Math.min(r.offset,lo);r.count=e-r.offset}
+ else r.count=-1
+ a.version++;a.part46=a.version
+}
+N.diff=(a,src,k)=>{
+ const A=a.array;let lo=0,hi=k-1
+ while(lo<k&&A[lo]===src[lo])lo++
+ if(lo===k)return false
+ while(A[hi]===src[hi])hi--
+ A.set(src.subarray(lo,hi+1),lo);N.part(a,lo,hi+1-lo)
+ return true
+}
+const pads46=new Map()
+N.pad=like=>{const C=like.constructor;let p=pads46.get(C);if(!p||p.length<like.length)pads46.set(C,p=new C(like.length));return p}// 셈하는 동안만 쓰는 임시 칸(모두 함께 씀)
 const own=a=>a?.isInterleavedBufferAttribute?a.data:a
 const attrSize=a=>R.attributes26.get(a)?.size||0
 function texSize(t){
