@@ -444,32 +444,63 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
  }
  // The two galleries share one continuous stair between floor origins.
  const dz=f===12?-4.2:0
+ // 장부 42(광수 12/28 "계단 밑에 공고리가 없네"): 디딤판 밑에 콘크리트 계단판(경사 직각 두께 16 cm)·계단참 판·12층 바닥 끝 보. 검사 = tools/stair_plate_check.js
+ // 계단 조각은 모두 keep26(앞벽을 낮춰 볼 때 판·디딤·난간이 따로 숨거나 눌리지 않게 한 몸으로). 폭 1.492 = 난간 유리(±0.75)와 같은 면이 되지 않게 4 mm 안쪽.
+ const concrete='#B5A796',SW=1.492,RISE=.175,GO=.27,WAIST=.16/cos(atan2(RISE,GO))
+ const part=o=>{o.userData.keep26=true;return o}
+ function plate(x,y,s,r){
+  const pos=[],nor=[],idx=[],soffit=t=>max(r+t*RISE/GO-WAIST,r?-9:0)
+  const face=(p,n)=>{const k=pos.length/3;for(const [X,t,z]of p){pos.push(X,h+dz+z,-(y+s*t));nor.push(...n)}for(let i=1;i<p.length-1;i++)idx.push(k,k+i,k+i+1)}
+  const l=11*GO,lo=r?0:WAIST*GO/RISE,wing=r?0:(2.1-WAIST-soffit(l))*GO/RISE,k=1/hypot(RISE,GO),e=SW/2
+  for(const d of [-1,1]){
+   const X=x+d*e
+   for(let j=0;j<11;j++){
+    const a=j*GO,b=a+GO,top=r+(j+1)*RISE-.14 // 디딤 상자의 밑면
+    face(!r&&a<lo&&b>lo?[[X,a,0],[X,lo,0],[X,b,soffit(b)],[X,b,top],[X,a,top]]:[[X,a,soffit(a)],[X,b,soffit(b)],[X,b,top],[X,a,top]],[d,0,0])
+   }
+   if(wing)face([[X,l,soffit(l)],[X,l+wing,2.1-WAIST],[X,l,2.1-WAIST]],[d,0,0]) // 아래 계단의 밑면이 계단참 판 밑까지 이어짐
+  }
+  face([[x-e,lo,soffit(lo)],[x+e,lo,soffit(lo)],[x+e,l+wing,soffit(l+wing)],[x-e,l+wing,soffit(l+wing)]],[0,-GO*k,-s*RISE*k])
+  if(r){ // 위 끝: 12층 바닥 끝의 보
+   face([[x-e,l,soffit(l)],[x+e,l,soffit(l)],[x+e,l,r+l*RISE/GO],[x-e,l,r+l*RISE/GO]],[0,0,-s])
+   part(box(x,y+s*(l-.15),dz+3.60,SW-.008,.2,.36,concrete))
+  }
+  const g=new T.BufferGeometry()
+  g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('normal',new T.Float32BufferAttribute(nor,3))
+  g.setAttribute('uv',new T.Float32BufferAttribute(new Float32Array(pos.length/3*2),2));g.setIndex(idx)
+  part(C.add(new T.Mesh(g,C.mtl(concrete)))).name='안 계단 콘크리트 계단판'
+  Q.plates=(Q.plates||0)+1
+ }
  function flight(x,y,s,r){
+  plate(x,y,s,r)
   for(let j=0;j<12;j++){
    const z=dz+r+(j+1)*.175,V=y+s*(j*.27+.135)
-   if(j<11){box(x,V,z-.14,1.5,.271,.14,'#B5A796');box(x,V,z,1.502,.27,.023,ash)}
-   box(x,V-s*.128,z-.175,1.5,.015,.175,walnut)
-   if(!(j%2)||j===11)for(const dir of [-1,1])cyl(x+.737*dir,y+j*s*.27,z,.019,1.2,brass,6)
+   // 디딤 코 1.2 cm, 챌판은 콘크리트보다 6 mm 앞(전에는 같은 면이라 줄무늬로 번쩍임)
+   if(j<11){part(box(x,V,z-.14,SW,.27,.14,concrete));part(box(x,V-s*.006,z,SW,.282,.023,ash))}
+   part(box(x,V-s*.1335,z-.175,SW-.006,.015,.175,walnut))
+   if(!(j%2)||j===11)for(const dir of [-1,1])part(cyl(x+(x<9&&dir<0?-.655:.737*dir)/* 서쪽은 벽 면(x 8.08)에서 손잡이를 떼어 묻히지 않게 */,y+j*s*.27,z,.019,1.2,brass,6))
   }
   Q.stairs+=12
  }
  function rail(points){
   for(let i=1;i<points.length;i++){
    const [x,y,z]=points[i-1],[u,v,t]=points[i]
-   for(const H of [.92,1.2])C.bar(x,y,h+dz+z+H,u,v,h+dz+t+H,H<1?.03:.021,H<1?walnut:brass,8)
+   for(const H of [.92,1.2])part(C.bar(x,y,h+dz+z+H,u,v,h+dz+t+H,H<1?.03:.021,H<1?walnut:brass,8))
   }
   for(const [x,y,z]of [points[0],points.at(-1)]){
-   C.bar(x,y,h+dz+z+1.2,x,y,h+dz+z+.66,.023,brass)
-   C.bar(x,y,h+dz+z+.92,x,y,h+dz+z+.78,.032,walnut)
+   part(C.bar(x,y,h+dz+z+1.2,x,y,h+dz+z+.66,.023,brass))
+   part(C.bar(x,y,h+dz+z+.92,x,y,h+dz+z+.78,.032,walnut))
   }
  }
  flight(8.8,53.06,1,0);flight(8.8,57.53,1,2.1);flight(66.7,51.4,1,0);flight(68.3,54.37,-1,2.1)
- box(8.8,56.78,dz+1.982,1.5,1.5,.141,ash);box(67.5,55.12,dz+1.982,3.2,1.5,.141,ash)
+ for(const [x,y,w,d]of [[8.8,56.78,SW,1.5],[67.5,55.118,3.192,1.496]]){ // 계단참: 콘크리트 판 + 나무 마감(계단판과 같은 두께로 이어짐)
+  part(box(x,y,dz+2.1-WAIST,w,d,WAIST,concrete));part(box(x,y,dz+2.1,w,d,.023,ash))
+ }
  for(const i of [-1,1]){
-  const x=8.8+.737*i,U=66.7+.737*i,V=68.3-.737*i,y=i<0?55.831:54.4
+  const x=8.8+(i<0?-.655:.737),U=66.7+.737*i,V=68.3-.737*i,y=i<0?55.831:54.4
   rail([[x,53.06,.175],[x,56.03,2.1],[x,57.53,2.1],[x,60.5,4.2]])
   rail([[U,51.4,.175],[U,54.37,2.1],[U,y,2.1],[V,y,2.1],[V,54.37,2.275],[V,51.4,4.2]])
-  if(i<0)for(const j of [U,V])cyl(j,y,dz+2.1,.021,1.2,brass,6)
+  if(i<0)for(const j of [U,V])part(cyl(j,y,dz+2.1,.021,1.2,brass,6))
  }
  if(d.media20){
   const media=atlas('media'),second=media.clone()
@@ -488,6 +519,45 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
    if(k!==last){last=k;map(m,d.media20[k]);map(m2,d.media20[(k+1)%Q.media]);Q.frame=k}
    second.opacity=max(0,(time%1-.75)*4)
   })
+ }
+ // 장부 43 시안(광수 확인 전 · 주소에 &media43=1 일 때만, 기본 끔): 미디어아트관 세 벽과 바닥까지 영상, 벽은 어둡게.
+ // 그림은 이미 쓰는 영상 그림 B21 한 장. 문·유도등·경보기 자리는 뚫고, 계단은 손잡이 위로만 비춘다. 뒤에서는 안 보이는 한쪽 면(앞벽 낮춰 보기에서 저절로 빠짐).
+ if((f===11||f===12)&&/[?&]media43=1(?:&|$)/.test(globalThis.location?.search||'')){
+  let tex43
+  jobs.push(new Promise(done=>{tex43=new T.TextureLoader().load('packs/boards26/B21.webp?v='+(globalThis.packV26?.('boards26/B21.webp')||1),()=>done(),undefined,()=>{Q.failures.push('B21 그림 불러오기 오류');done()})}))
+  tex43.encoding=T.sRGBEncoding;tex43.anisotropy=4;tex43.wrapS=tex43.wrapT=T.MirroredRepeatWrapping;textures.push(tex43)
+  const film=new T.MeshBasicMaterial({map:tex43}),water=new T.MeshBasicMaterial({map:tex43}),night=new T.MeshBasicMaterial({color:new T.Color('#161925').convertSRGBToLinear()})
+  film.color.setScalar(1.25);water.color.setScalar(1.5)
+  const top43=f===11?3.72:7.6,S43=17.8 // 그림 한 장의 폭(m) — 세 벽이 같은 크기
+  const sheet=(poly,holes,at,uv,mat,side)=>{
+   const V=p=>p.map(q=>new T.Vector2(...q)),s=new T.Shape(V(poly));for(const q of holes)s.holes.push(new T.Path(V(q)))
+   const g=new T.ShapeGeometry(s),p=g.attributes.position,u=g.attributes.uv,n=g.attributes.normal,N=at.n
+   for(let i=0;i<p.count;i++){const a=p.getX(i),b=p.getY(i);u.setXY(i,...uv(a,b));p.setXYZ(i,...at(a,b));n.setXYZ(i,...N)}
+   const m=C.add(new T.Mesh(g,mat));m.name='미디어아트관 영상 시안 43';if(side)m.userData.wall18=side
+   Q.media43=(Q.media43||0)+g.index.count/3
+  }
+  const rect43=(a,b,c,d)=>[[a,b],[c,b],[c,d],[a,d]]
+  // 바닥까지 뚫린 문 자리(u~v, 높이 H)를 뺀 네모
+  const door43=(a,b,c,d,u,v,H)=>[[a,b],[u,b],[u,H],[v,H],[v,b],[c,b],[c,d],[a,d]]
+  // [방향, 벽 자리(안쪽으로 i m), 법선, 벽 길이 a~b, 그림 가운데, 어두운 바탕, 구멍, 영상 다각형]
+  const wall43=(side,at,n,mid,back,film0,holes)=>{
+   const put=d=>Object.assign((a,z)=>at(a,z,d),{n}),uv=(a,z)=>[.5+(a-mid)/S43,.28+(z-.4)/10]
+   sheet(back,holes,put(0),uv,night,side);sheet(film0,holes,put(.012),uv,film,side)
+  }
+  const Z43=z=>h+dz+z
+  // 서쪽(계단 위): 아래 선은 손잡이보다 15 cm 위
+  wall43('W',(a,z,d)=>[8.098+d,Z43(z),-a],[1,0,0],54.75,[[49.12,.1],[52.9,.1],[52.9,1.45],[56.03,3.45],[56.03,top43],[49.12,top43]],
+   [[49.3,.4],[52.75,.4],[52.75,1.6],[55.8,3.55],[55.8,top43-.12],[49.3,top43-.12]],[])
+  if(f===12)wall43('W',(a,z,d)=>[8.098+d,Z43(z),-a],[1,0,0],54.75,[[56.03,3.45],[57.53,3.45],[60.38,5.55],[60.38,top43],[56.03,top43]],[[55.8,3.55],[57.5,3.6],[60.2,5.6],[60.2,top43-.12],[55.8,top43-.12]],[])
+  // 북쪽: 나가는 문(x 11.6~13.4)과 유도등 자리를 비움. 12층은 계단 꼭대기 문 자리도 비움
+  wall43('N',(a,z,d)=>[a,Z43(z),-(60.39-d)],[0,0,1],12.5,f===12?[[9.7,.1],[11.35,.1],[11.35,2.95],[13.65,2.95],[13.65,.1],[16.9,.1],[16.9,top43],[10.05,top43],[10.05,3.8],[9.7,3.8]]:door43(9.7,.1,16.9,top43,11.35,13.65,2.95),
+   f===12?[[9.9,.4],[11.25,.4],[11.25,3.05],[13.75,3.05],[13.75,.4],[16.7,.4],[16.7,top43-.12],[10.2,top43-.12],[10.2,3.8],[9.9,3.8]]:door43(9.9,.4,16.7,top43-.12,11.25,13.75,3.05),[])
+  // 동쪽: 들어가는 문(y 53.8~56.2)·유도등, 시각경보기(y 52.9)를 비움. a = 남쪽으로 가는 자리라 부호가 바뀜
+  wall43('E',(a,z,d)=>[16.9-d,Z43(z),a],[-1,0,0],-54.75,door43(-60.38,.1,-49.12,top43,-56.45,-53.55,2.95),door43(-60.2,.4,-49.3,top43-.12,-56.55,-53.45,3.05),[rect43(-53.2,1.9,-52.6,2.8)])
+  if(f===12)sheet(rect43(-15.4,.42,-9.92,3.15),[],Object.assign((a,z)=>[-a,Z43(z),-49.16],{n:[0,0,-1]}),(a,z)=>[(a+15.4)/5.48,.06+(z-.42)/2.73*.88],film,'S')
+  // 바닥: 같은 그림의 강물 쪽(아래 40 %)
+  const floor43=Object.assign((a,b)=>[a,h+dz+.034,-b],{n:[0,1,0]})
+  sheet([[8.12,49.2],[16.88,49.2],[16.88,60.36],[9.64,60.36],[9.64,52.95],[8.12,52.95]],[],floor43,(a,b)=>[.5+(a-12.5)/13,.02+(b-49.2)/11.2*.4],water)
  }
  C.readyUpper20=Promise.all(jobs)
  C.upper19Free=()=>textures.forEach(t=>t.dispose())

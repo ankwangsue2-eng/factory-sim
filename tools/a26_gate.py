@@ -15,6 +15,7 @@ CHECKS=[
  ('주방 기계',['python3','tools/kitchen_check.py'],'오븐·냉장고 문 앞, 진열대 방향',r'→ 막힘·등진 것 (\d+)개',0),
  ('혼자 선 문',['node','tools/lone_door_check.js'],'벽 없는 문, 에스컬 화살표',r'X (\d+)건',0),
  ('계단참',['node','tools/landing_check.js'],'첫 단 어긋남',r'어긋남 (\d+)',2), # 지하2 S·S동 0.48 m — 도면을 바꿔야 해서 광수 결정 전까지
+ ('계단판',['node','tools/stair_plate_check.js'],'디딤판만 떠 있는 계단: 11·12층 안 계단의 콘크리트 판·바닥 끝 보, 모든 계단실·영화관·1→2층 6단·8층 둥근 계단의 단 이음(장부 42)',r'밑판 없는 계단 (\d+)건',0),
  ('멀리·가까이',['python3','tools/lod_match_check.py'],'배율 따라 물건이 바뀌는 것',r'물건: (\d+) 건',0),
  ('벽 진열장',['python3','tools/shelf_fit_check.py'],'장 사이 틈·높이·폭',None,0),
  ('문·승강기 앞',['python3','tools/clear_front_check.py'],'앞을 막은 작은 물건, 매장 입구 안쪽 2 m 길 1.5 m(지하1~10층)',None,0),
