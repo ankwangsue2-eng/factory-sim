@@ -1,0 +1,21 @@
+판 a1ab237e0
+[B2] 한 장 0.3초 134장 · 한 번에 39명 · 잰 수 5824(걷는 중 2687, 앉음 113, 손 짐 3420, 앉은 발목 가운데 -0.000 m) · 모두 0 → 합격 · 187초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 0번 · 짐 0.15 m 넘음 2번
+   B1 빈손으로 두 팔 뻗음 26 cash ready 골반 0.92 머리 1.43 발 0.11,0.07 발높이 -0.00,-0.00 까닭[] 자리 311.3,-9.6 앞에 대 있음 0.41/1.26,0.42/1.26 station,park,look34,mat6,wear6,hand6,chest38,tile38,party36
+   B1 빈손으로 두 팔 뻗음 31 cash ready 골반 0.92 머리 1.43 발 0.08,0.12 발높이 -0.00,-0.00 까닭[] 자리 314.1,-7.0 앞에 대 있음 0.42/1.19,0.37/1.19 station,park,look34,mat6,wear6,hand6,chest38,tile38,party36
+   B1 옆걸음 375 guest partyWalk 골반 0.92 머리 1.44 발 0.06,0.02 발높이 0.01,0.09 까닭[] 자리 312.8,-56.3 64도 몸돌림 뒤 자리 0.37 m·방향 45도 바뀜, 그때 0.31 m/0.30초 goal1 floor,edge29,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,intent29,aisle42,yaw29
+   B1 기어감 3 cash xLook 골반 0.75 머리 1.27 발 0.18,0.06 발높이 -0.00,-0.00 까닭[act7+숙여집기] 자리 287.5,-24.3 한 장에 0.43 m
+[B1] 한 장 0.3초 134장 · 한 번에 400명 · 잰 수 53600(걷는 중 16019, 앉음 20904, 손 짐 13721, 앉은 발목 가운데 -0.000 m) · 빈손으로 두 팔 뻗음 6번(2명) · 옆걸음 1번(1명) · 기어감 2번(1명) → 불합격 · 231초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 1번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"숙임 act7+숙여집기 xLook": 65, "팔 act7 xLook": 12, "팔  eat": 414, "팔  ready": 75, "팔 act7+숙여집기 xLook": 3, "act7+숙여집기 xLook": 111, "팔 hands7+hand8 at_xSale": 3, "숙임 hands7+hand8 at_xSale": 1, "팔 target at_pay": 2, "팔 target+sale7 pay": 2, "숙임 hands7+hand8+숙여집기 xPass": 2}
+   1F 옆걸음 209 guest partyWalk 골반 0.92 머리 1.44 발 0.09,0.11 발높이 -0.00,0.04 까닭[] 자리 296.9,-57.4 62도 몸돌림 뒤 자리 0.02 m·방향 -75도 바뀜, 그때 0.33 m/0.30초 goal1 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,aisle42,yaw29,locale36,tour36,still40
+   1F 팔 들고 멈춤 211 guest partyWalk 골반 0.92 머리 1.43 발 0.09,0.07 발높이 -0.00,-0.00 까닭[moment17+장면2(친구 차 앞에서 촬영|photoFinder|상대)] 자리 290.8,-58.2 0.32/1.46,0.21/0.93 park,carry6,look34,mat6,wear6,hand6,chest38,tile38,party36,path29,party29,aisle42,still40
+[1F] 한 장 0.3초 134장 · 한 번에 222명 · 잰 수 29764(걷는 중 12947, 앉음 1387, 손 짐 10872, 앉은 발목 가운데 -0.000 m) · 옆걸음 1번(1명) · 팔 들고 멈춤 1번(1명) → 불합격 · 284초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 7번 · 짐 0.15 m 넘음 1번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 moment17+장면8(경주 헬멧 써 보기|headphones) look": 1, "팔 moment17+장면5(쇼룸 지문 닦기|glassDoor) ready": 5, "팔 v36 visit36": 8, "팔 act7 look": 8, "act7+숙여집기 look": 25, "숙임 v36 visit36": 7, "숙임 hands7+hand8 at_xSale": 79, "팔 hands7+hand8 at_xSale": 7, "숙임 hands7+hand7+hand8+sale7 xSale": 1, "숙임 hands7+hand8+sale7 xSale": 5, "숙임 act7 look": 8, "팔 target at_pay": 3, "팔 target+sale7 pay": 6, "팔 o35 outfitWait35": 2, "팔 moment17+장면2(친구 차 앞에서 촬영|photoFinder) partyWalk": 1, "팔 물건 없는 장면 moment17+장면2(친구 차 앞에서 촬영|photoFinder|상대) partyWalk": 1, "팔 moment17+장면9(향초와 향수 시향|taste) waitPair": 1, "숙임 hands7+hand7+hand8+sale7+숙여집기 xSale": 1, "숙임 hands7+hand8+sale7+숙여집기 xSale": 1}
+   2F 옆걸음 299 guest partyWalk 골반 0.92 머리 1.44 발 0.22,0.17 발높이 0.03,0.00 까닭[] 자리 267.8,-0.0 60도 몸돌림 뒤 자리 0.22 m·방향 -282도 바뀜, 그때 0.23 m/0.30초 goal0 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,look29,jam29,intent29,aisle42,yaw29
+   2F 옆걸음 237 guest partyWalk 골반 0.90 머리 1.42 발 0.22,0.12 발높이 0.11,0.00 까닭[] 자리 287.2,17.2 65도 몸돌림 뒤 자리 0.48 m·방향 -92도 바뀜, 그때 0.36 m/0.30초 goal1 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,intent29,aisle42,yaw29
+[2F] 한 장 0.3초 134장 · 한 번에 356명 · 잰 수 47704(걷는 중 23596, 앉음 325, 손 짐 25575, 앉은 발목 가운데 0.000 m) · 옆걸음 2번(2명) → 불합격 · 322초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 2번 · 짐 0.15 m 넘음 1번
+    정한 동작으로 낮춘 것(세지 않음) {"숙임 act7 look": 5, "팔 act7 look": 27, "o35+숙여집기 outfitWait35": 4, "팔 moment17+장면45(흰 장갑 끼고 진열장 열기|drawer30) ready": 4, "팔 target pay": 1, "act7+숙여집기 look": 21, "팔 v36 visit36": 1, "팔 hands7+hand8 at_xSale": 3, "숙임 hands7+hand8 at_xSale": 2, "팔 target+sale7 pay": 1, "팔 target at_pay": 1, "숙임 act7+숙여집기 look": 8, "팔 o35 outfitWait35": 1}
+전체 4 층 걸린 사람 8 화면 오류 0

@@ -1,0 +1,14 @@
+판 a1ab237e0
+   7F 옆걸음 266 guest partyWalk 골반 0.92 머리 1.44 발 0.07,0.09 발높이 0.00,0.04 까닭[] 자리 312.5,-58.1 74도 몸돌림 뒤 자리 0.05 m·방향 74도 바뀜, 그때 0.28 m/0.30초 goal1 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,aisle42,yaw29
+   7F 옆걸음 374 guest famKid 골반 0.84 머리 1.36 발 0.05,0.12 발높이 0.02,0.00 까닭[play6:holdHands] 자리 274.1,-46.8 115도 몸돌림 뒤 자리 0.07 m·방향 -179도 바뀜, 그때 0.00 m/0.30초 goal1 floor,look34,person34,identity36,chest38,focus29,sex17,tile38,party36,drift40
+[7F] 한 장 0.3초 134장 · 한 번에 377명 · 잰 수 50618(걷는 중 20288, 앉음 11822, 손 짐 20249, 앉은 발목 가운데 0.000 m) · 옆걸음 2번(2명) → 불합격 · 535초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 5번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"팔  eat": 209, "팔 moment17+장면15(차례 부르기|radio30) cook": 1, "팔 moment17+장면21(주문대에서 주문하고 계산|tap30) partyWalk": 1, "팔 moment17+장면18(휜 긴 의자에 앉아 중정 내려다보기|cross30) sit": 1, "팔 target at_pay": 5, "팔 target pay": 7, "팔 물건 없는 장면 moment17+장면28(두고 간 목도리 직원이 뛰어가 돌려주기|exchange30|상대) eat": 1, "숙임 식탁 닦기+ clean": 9, "팔 moment17+장면5(작은 탁자에 모여 나눠 먹기|eat,toast) eat": 1}
+   8F 옆걸음 102 guest partyWalk 골반 0.92 머리 1.44 발 0.12,0.05 발높이 0.00,0.04 까닭[] 자리 322.8,-6.6 64도 몸돌림 뒤 자리 0.26 m·방향 24도 바뀜, 그때 0.32 m/0.30초 goal1 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,bend29,aisle42,yaw29
+[8F] 한 장 0.3초 134장 · 한 번에 146명 · 잰 수 19598(걷는 중 10033, 앉음 1544, 손 짐 8379, 앉은 발목 가운데 -0.000 m) · 옆걸음 2번(1명) → 불합격 · 316초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 1번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 v36 visit36": 6, "팔 target pay": 3, "팔 target at_pay": 2, "팔 target at_bag": 3, "팔 target bag": 2, "팔  center": 1}
+[9F] 한 장 0.3초 134장 · 한 번에 150명 · 잰 수 20632(걷는 중 10304, 앉음 655, 손 짐 9448, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 307초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 3번 · 짐 0.15 m 넘음 1번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 moment17+장면13(상담 탁자에서 가전 한꺼번에 사기|directory) sit": 1, "팔 moment17+장면23(불 켜 줘·꺼 줘 열 번 반복|kiosk) look": 1, "팔 v36 visit36": 6, "팔 target at_pay": 4, "팔 target pay": 3, "팔 target at_bag": 3, "팔 target bag": 3, "팔 act7 look": 1}
+전체 3 층 걸린 사람 3 화면 오류 0
