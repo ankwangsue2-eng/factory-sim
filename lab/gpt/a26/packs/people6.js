@@ -1810,7 +1810,7 @@ function holdFeet(a){
  const F=a.foot;if(!F||a.stool||a.wheel36||a.bed36)return
  const H=a.stature,cx=(F[0].x+F[1].x)/2-a.rx,cy=(F[0].y+F[1].y)/2-a.ry,c=Math.hypot(cx,cy),k=c>MID6*H&&!(a.sit4>.02)&&!a.seat9?1-MID6*H/c:0,m=.6*H
  // 두 발 사이가 가장 큰 보통 걸음(키의 0.74)을 넘으면 가운데로 모음: 느린 화면에서 서둘러 걷는 아이가 다리를 찢은 모양이 됐음(12/27 5층)
- const wx=F[1].x-F[0].x,wy=F[1].y-F[0].y,W=Math.hypot(wx,wy);const w7=(a.kid6?.64:.74)*H/* 아이는 다리를 더 모음: 골반이 기어가는 높이까지 낮아지던 것(7층 12/28) */;if(W>w7&&!(a.sit4>.02)){const q=(1-w7/W)/2;F[0].x+=wx*q;F[0].y+=wy*q;F[1].x-=wx*q;F[1].y-=wy*q}
+ const wx=F[1].x-F[0].x,wy=F[1].y-F[0].y,W=Math.hypot(wx,wy);const w7=(a.kid6?.56:.74)*H/* 아이는 다리를 더 모음: 골반이 기어가는 높이까지 낮아지던 것(7층 12/28) */;if(W>w7&&!(a.sit4>.02)){const q=(1-w7/W)/2;F[0].x+=wx*q;F[0].y+=wy*q;F[1].x-=wx*q;F[1].y-=wy*q}
  for(const f of F){if(k){f.x-=cx*k;f.y-=cy*k}const p=f.x-a.rx,w=f.y-a.ry,e=Math.hypot(p,w);if(e>m){f.x=a.rx+p*m/e;f.y=a.ry+w*m/e}}
 }
 // 그림 자리만 옮길 때는 꼭 이것으로: 몸과 발을 같이 옮김(몸만 옮기면 발이 뒤에 남아 다리가 뻗음)
