@@ -16056,6 +16056,7 @@ function roofs195(C){
   g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3))
   g.setIndex(I);g.computeBoundingSphere()
   low24=new T.Mesh(g,m);low24.name='A24 · floor below escalator wells';o.add(low24)
+  if(selected>8&&selected<12)low24.onBeforeRender=()=>g.setDrawRange(0,window.ESC_OPEN26?0:Infinity) // 아래층 진짜 바닥이 보이면 안 그림
  }
  // B24 지붕 고침: 투명 지붕(crown198)은 안 씀 — 바닥판 밖 진짜 지붕을 그대로 보여 줌(plateShader24)
  const ghost={obj:new T.Group(),triangles:0,show(){},free(){}}
