@@ -286,8 +286,8 @@ async function linked(my,max=30000){
 // 셰이더의 '첫 그리기' 나누기(12/28 저녁). 이어 붙이기가 끝난 셰이더도 처음 그리는 순간 그래픽 장치가 다시 다듬는 일이 많음
 // (윈도우 크롬은 그때 한 번 더 만듦: 7층 열기 15초·지하 1층 13초 멈춤, 너무 오래면 크롬이 그래픽을 꺼 버려 끊김).
 // 한 번도 안 그린 셰이더를 쓰는 물건만 한 점짜리 칸에 몇 개씩 그려 보고, 그래픽카드가 끝냈다고 할 때까지 기다렸다 다음 몇 개를 함.
-// 빨리 끝나면 두 배씩 늘리고 느리면 줄임. 켜기 &first46=1(기본 끔: 7층 바닥이 어두워지는 까닭을 찾을 때까지)
-const mode46=new URLSearchParams(location.search).get('first46'),firstOn=on&&+mode46>0
+// 빨리 끝나면 두 배씩 늘리고 느리면 줄임. 화면은 앞 그림 그대로 두므로 보이는 것은 같음. 끄기 &first46=0
+const firstOn=on&&new URLSearchParams(location.search).get('first46')!=='0'
 let known=new WeakSet(),raw46=null
 const fresh=m=>{const p=R.properties.get(m).currentProgram;return !p||!known.has(p)}
 function hook(){
@@ -312,16 +312,18 @@ async function firsts(run,again,my){
  hook()
  const t0=performance.now(),row=stats.first={n:0,turns:0,longest:0,ms:0}
  const tried=new Set()/* 그려도 셰이더가 안 생기는 재료를 되풀이하지 않게 */
- let many=mode46==='3'?1e4:2
+ let many=2
  for(let turn=0;turn<200;turn++){
   const draw=R.renderBufferDirect,clear=R.clear,shadow=R.shadowMap.needsUpdate,t=performance.now()
-  let n=0,left=0
-  R.clear=()=>{}
+  let n=0,left=0,inner=false
+  R.clear=function(...v){if(inner)clear.apply(R,v)}
   R.renderBufferDirect=function(c,s,g,m,o,q){
+   // 물건 하나를 처음 그릴 때 three 가 그 안에서 따로 그리는 것(되비침 그림 굽기)은 온전히 다 그림. 안 그러면 반만 구워져 바닥이 어두워짐
+   if(inner)return draw.call(R,c,s,g,m,o,q)
    if(tried.has(m)||!fresh(m))return
    if(n>=many){left++;return}
-   n++;tried.add(m);if(mode46!=='2'){R.state.scissor(dot);R.state.setScissorTest(true)}
-   if(mode46!=='4')draw.call(R,c,s,g,m,o,q)
+   n++;tried.add(m);R.state.scissor(dot);R.state.setScissorTest(true)
+   inner=true;try{draw.call(R,c,s,g,m,o,q)}finally{inner=false}
   }
   try{run()}finally{R.renderBufferDirect=draw;R.clear=clear;R.shadowMap.needsUpdate=shadow;R.state.setScissorTest(false);R.setRenderTarget(null);again?.()}
   if(!n)break
