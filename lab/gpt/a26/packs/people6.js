@@ -6384,7 +6384,7 @@ function routeWarmup(sim){
   function end(){
     if(closed)return
     closed=true
-    if(worker)worker.terminate()
+    if(worker){worker.onmessage=worker.onerror=null;worker.terminate()}
     if(url)URL.revokeObjectURL(url)
     for(const f of Object.values(sim.frames))f.prefetch31=null
   }
