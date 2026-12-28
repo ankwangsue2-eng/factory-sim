@@ -64,7 +64,7 @@ function pack(){P7.n++
  {const S=s.active.filter(a=>a.f===f&&!a.goal&&!a.ride6&&!a.wc33&&!(a.sit4>.3)&&!(a.chair>=0)&&a.role==='guest'&&!LINE7.test(a.state));// 멈춰 선 손님
   for(const a of S){if(!a.party29&&LAND7.some(p=>Math.hypot(p[0]-a.rx,p[1]-a.ry)<2.5))P7.land=(P7.land||0)+1
    const m=S.filter(b=>Math.hypot(b.rx-a.rx,b.ry-a.ry)<1.6).length;if(m>4)P7.four=(P7.four||0)+1/m}}
- for(const c of s.active)if(c.f===f&&c.role==='patrol'&&(c.kind6==='시설'||c.kind6==='배송')){P7.cart=(P7.cart||0)+1;const x=c.rx+.44*Math.cos(c.ra),y=c.ry-.44*Math.sin(c.ra);for(const b of s.active)if(b!==c&&b.f===f&&!b.ride6&&Math.hypot(b.rx-x,b.ry-y)<.4)P7.hit=(P7.hit||0)+1}
+ for(const c of s.active)if(c.f===f&&c.role==='patrol'&&(c.kind6==='시설'||c.kind6==='배송')){P7.cart=(P7.cart||0)+1;const w=c.armr7??c.ra,x=c.rx+.44*Math.cos(w),y=c.ry-.44*Math.sin(w);for(const b of s.active)if(b!==c&&b.f===f&&!b.ride6&&Math.hypot(b.rx-x,b.ry-y)<.4)P7.hit=(P7.hit||0)+1}
  for(const v of SPOT7.values())if(!s.active.some(a=>a.f===f&&Math.hypot(a.x-v.p[0],a.y-v.p[1])<6))v.miss++
  const L=s.active.filter(a=>a.f===f&&!a.ride6&&!a.wc33&&!(a.sit4>.3)&&!(a.chair>=0&&!a.goal)),up=L.map((_,i)=>i),root=i=>{while(up[i]!==i)i=up[i]=up[up[i]];return i};P7.up+=L.length
  for(let i=0;i<L.length;i++)for(let j=0;j<i;j++){const a=L[i],b=L[j],dx=a.rx-b.rx,dy=a.ry-b.ry;if(Math.abs(dx)>.75||Math.abs(dy)>.75)continue;const d=Math.hypot(dx,dy);if(d>=.75)continue

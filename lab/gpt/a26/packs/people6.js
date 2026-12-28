@@ -6262,9 +6262,21 @@ function buildNav(d,key){
  // 사람이 아닌 '비켜 갈 것'(짐수레·손수레)을 만들고 옮기는 곳은 여기 하나. 필요한 칸을 모두 채우고, 길 칸 밖(하역장 등)이면 빼 둠(전에는 칸이 없어 그 층 사람이 모두 꺼졌음: 지하 1층)
  function thing7(g,id,x,y,yaw,master){g=g||{id,ghost:1,thing7:true,role:'ghost',state:'thing',tray:false,chair:-1,sit4:0,goal:null,bin:-1,park:null,born:-1,stamp:0,master:master||{stamp:0}}
   if(g.home7&&g.home7!==api7)g.home7.remove(g);g.home7=api7;g.px=g.x??x;g.py=g.y??y;g.x=g.rx=x;g.y=g.ry=y;g.a=yaw;if(Number.isFinite(x+y)&&bins[bin(x,y)]&&x>x0&&x<x1&&y>y0&&y<y1)insert(g);else remove(g);return g}
+ // 직원이 끄는 손수레가 놓인 쪽(arm7). 몸이 돈다고 수레가 휙 따라 돌지 않고, 남에게 닿지 않는 만큼만 따라옴(전에는 제자리에서 돌 때 수레가 곁의 사람을 쓸고 지나감). 닿지 않을 자리가 없으면 null → 그 걸음은 안 디딤
+ const ARM7=.44
+ function swing7(a,x,y,yaw){
+  const cur=a.arm7,ox=a.x+ARM7*Math.cos(cur),oy=a.y-ARM7*Math.sin(cur),was=free(ox,oy,.2),w=arc(yaw-cur),v=Math.max(-.3,Math.min(.3,w));let out=null,rest=9
+  for(const d of [v,v/2,0,.15,-.15,.3,-.3]){const e=Math.abs(arc(w-d));if(e>=rest)continue;const X=x+ARM7*Math.cos(cur+d),Y=y-ARM7*Math.sin(cur+d),o=near(X,Y,a,.52);if(o&&dsq(o.x-X,o.y-Y)<=dsq(o.x-ox,o.y-oy)||was&&!free(X,Y,.2))continue;rest=e;out=cur+d}
+  return out
+ }
+ function haul7(a,step){
+  if(a.arm7==null||a.armF7!==api7){let s=-9;for(let i=0;i<24;i++){const w=a.a+i*Math.PI/12,X=a.x+ARM7*Math.cos(w),Y=a.y-ARM7*Math.sin(w),o=near(X,Y,a,.6),q=(free(X,Y,.2)?1:0)+(o?0:2)-.02*Math.min(i,24-i);if(q>s){s=q;a.arm7=w}}a.arm7p=a.arm7;a.armF7=api7;a.armS7=step}
+  if(a.armS7!==step){a.armS7=step;a.arm7p=a.arm7;let w=swing7(a,a.x,a.y,a.a);if(w==null){let far=-1;for(const d of [0,.2,-.2,.4,-.4,.6,-.6]){const X=a.x+ARM7*Math.cos(a.arm7+d),Y=a.y-ARM7*Math.sin(a.arm7+d),o=near(X,Y,a,.8),e=(o?dsq(o.x-X,o.y-Y):.64)+(free(X,Y,.2)?.1:0);if(e>far){far=e;w=a.arm7+d}}}a.arm7=w}
+  a.cart8=thing7(a.cart8,85000+a.id,a.x+ARM7*Math.cos(a.arm7),a.y-ARM7*Math.sin(a.arm7),a.arm7,a)
+ }
  // 자기 의자 바로 곁(0.6 m)에서만 몸을 옆으로 틀어 .178 m 로 지나감. 그 밖의 의자 사이는 .212 m
  const tight=(x,y,c,r=.6)=>{const q=d.chairs[c];return !!q&&dsq(x-q[0],y-q[1])<r*r}
- const api7={key,N,part,same,privy,privyAt,tight,regions,objects,boxes,bins,busy31,offs31,bin,insert,remove,near,thing7,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost,cap39,remember39}
+ const api7={key,N,part,same,privy,privyAt,tight,regions,objects,boxes,bins,busy31,offs31,bin,insert,remove,near,thing7,swing7,haul7,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost,cap39,remember39}
  return api7
 }
 
@@ -6707,7 +6719,7 @@ function routing(n){
      if(globalThis.Audit38?.queueStep?.(a,x,y)===false)continue
      if(a.role==="server"&&a.state==="serverWalk"&&globalThis.Audit37?.clearQueue(a.f,x,y,a.x,a.y)===false&&globalThis.Audit37.clearQueue(a.f,a.x,a.y))continue
      if(shy6(x,y))continue
-     if(a.trolley7&&a.blocked<4){const w=a.a+clamp(arc(ang-a.a),-TURN6,TURN6),X=x+.44*Math.cos(w),Y=y-.44*Math.sin(w),o=near(X,Y,a,.52);if(o&&dsq(o.x-X,o.y-Y)<dsq(o.x-a.x-.44*Math.cos(a.a),o.y-a.y+.44*Math.sin(a.a)))continue} // 끌고 가는 손수레가 남에게 닿는 쪽은 안 디딤
+     if(a.trolley7&&a.arm7!=null&&n.swing7(a,x,y,a.a+clamp(arc(ang-a.a),-TURN6,TURN6))==null)continue // 끌고 가는 손수레가 남에게 닿는 쪽은 안 디딤
      let other=crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,ang)
      if(other){
        if(i===0&&!a.via){
@@ -6757,7 +6769,9 @@ function routing(n){
        }// 짧게도 못 디디면 제자리에서 몸만 돌림
      }
      a.a+=clamp(off,-TURN6,TURN6)
+     if(a.trolley7&&a.arm7!=null){const w=n.swing7(a,nextX,nextY,a.a);if(w==null){a.frozen+=STEP;return false}a.armS7=a.stamp;a.arm7p=a.arm7;a.arm7=w}
      a.x=nextX;a.y=nextY;n.insert(a)
+     if(a.trolley7)n.haul7(a,a.stamp)
      a.frozen=0
      if(a.exitChair>=0&&free(a.x,a.y,.273,-1)&&(ids[grid(a.x,a.y)]>=0||nearest(a.x,a.y,1.25,-1,.25)>=0)/* 의자 등 뒤 틈처럼 몸은 들어가도 길이 끊긴 데서는 아직 '의자에서 나오는 중' */){a.exitChair=-1;a.chair=a.goal?.[3]??-1/* 다음 갈 곳도 의자면 그 의자로 */}
    }else a.frozen+=STEP
@@ -9035,17 +9049,16 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
  }
  // 시설·배송 직원이 오른쪽에 끌고 다니는 손수레(audit36/10-duties 가 그림): 길찾기에 없어 남이 뚫고 지나갔음 → 비켜 갈 것으로 올림
- const carts7=new Map()
+ const carts7=new Set()
  function trolleys7(){
    for(const a of active){
-     const on=a.role==='patrol'&&(a.kind6==='시설'||a.kind6==='배송')&&a.f&&!a.ride6&&!a.wc33,g=carts7.get(a)
-     if(!on){if(g){g.home7.remove(g);carts7.delete(a);a.trolley7=false}continue}
-     a.trolley7=true;carts7.set(a,a.f.nav.thing7(g,85000+a.id,a.x+.44*Math.cos(a.a),a.y-.44*Math.sin(a.a),a.a,a))
+     const on=a.role==='patrol'&&(a.kind6==='시설'||a.kind6==='배송')&&a.f&&!a.ride6&&!a.wc33
+     if(on){a.trolley7=true;carts7.add(a);a.f.nav.haul7(a,step)}
+     else if(carts7.has(a)){a.cart8?.home7?.remove(a.cart8);carts7.delete(a);a.trolley7=false;a.arm7=null}
    }
-   for(const [a,g] of carts7)if(!a.f){g.home7.remove(g);carts7.delete(a)}
  }
  function tick(){
-   time=(++step)*STEP;trolleys7()
+   time=(++step)*STEP
    globalThis.Audit39?.service?.(frames,time)
    if(home38?.tick(time,step)){if(audit)check();return}
    for(const f of Object.values(frames))f.rr33?.tick(time,step)
@@ -9101,6 +9114,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     else if(a.state==='look'&&a.touch7)touchTick(a)
     else if(a.state==='liftWait'||a.state==='liftIn')rideTick(a)
    }
+   trolleys7()
    for(const f of Object.values(frames))f.family6?.step()
    for(const a of riders)if(a.ride6.done)rideDone(a)
    for(let f of Object.values(frames)){
@@ -9281,6 +9295,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(let i=0;i<active.length;i++){
      const a=active[i]
      if(a.f!==f)continue
+     if(a.trolley7)a.armr7=a.arm7p+arc(a.arm7-a.arm7p)*alpha
      if(!focusStamp||a.focus29===focusStamp||a.cart7||a.act7||a.hand8||a.tuck6||a.target||a.seat9){
        interpolatePerson(f,a,dt,alpha)
        continue

@@ -1107,17 +1107,16 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
  }
  // 시설·배송 직원이 오른쪽에 끌고 다니는 손수레(audit36/10-duties 가 그림): 길찾기에 없어 남이 뚫고 지나갔음 → 비켜 갈 것으로 올림
- const carts7=new Map()
+ const carts7=new Set()
  function trolleys7(){
    for(const a of active){
-     const on=a.role==='patrol'&&(a.kind6==='시설'||a.kind6==='배송')&&a.f&&!a.ride6&&!a.wc33,g=carts7.get(a)
-     if(!on){if(g){g.home7.remove(g);carts7.delete(a);a.trolley7=false}continue}
-     a.trolley7=true;carts7.set(a,a.f.nav.thing7(g,85000+a.id,a.x+.44*Math.cos(a.a),a.y-.44*Math.sin(a.a),a.a,a))
+     const on=a.role==='patrol'&&(a.kind6==='시설'||a.kind6==='배송')&&a.f&&!a.ride6&&!a.wc33
+     if(on){a.trolley7=true;carts7.add(a);a.f.nav.haul7(a,step)}
+     else if(carts7.has(a)){a.cart8?.home7?.remove(a.cart8);carts7.delete(a);a.trolley7=false;a.arm7=null}
    }
-   for(const [a,g] of carts7)if(!a.f){g.home7.remove(g);carts7.delete(a)}
  }
  function tick(){
-   time=(++step)*STEP;trolleys7()
+   time=(++step)*STEP
    globalThis.Audit39?.service?.(frames,time)
    if(home38?.tick(time,step)){if(audit)check();return}
    for(const f of Object.values(frames))f.rr33?.tick(time,step)
@@ -1173,6 +1172,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     else if(a.state==='look'&&a.touch7)touchTick(a)
     else if(a.state==='liftWait'||a.state==='liftIn')rideTick(a)
    }
+   trolleys7()
    for(const f of Object.values(frames))f.family6?.step()
    for(const a of riders)if(a.ride6.done)rideDone(a)
    for(let f of Object.values(frames)){
@@ -1353,6 +1353,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(let i=0;i<active.length;i++){
      const a=active[i]
      if(a.f!==f)continue
+     if(a.trolley7)a.armr7=a.arm7p+arc(a.arm7-a.arm7p)*alpha
      if(!focusStamp||a.focus29===focusStamp||a.cart7||a.act7||a.hand8||a.tuck6||a.target||a.seat9){
        interpolatePerson(f,a,dt,alpha)
        continue

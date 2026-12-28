@@ -107,9 +107,9 @@ A.endDuty=(a,t)=>{
 const visuals=A.props36
 A.props36=(a,j,M,part,g,n,t)=>{
  visuals(a,j,M,part,g,n,t)
- const vx=Math.cos(a.ra),vz=-Math.sin(a.ra)
+ const arm=a.trolley7?a.armr7??a.ra:a.ra,vx=Math.cos(arm),vz=-Math.sin(arm) // 수레는 엔진이 정한 쪽(남에게 안 닿는 자리)에 그림
  if(a.kind6==='시설'||a.kind6==='배송'){
-  const x=a.rx+vx*.44,z=a.ry+vz*.44,r=a.ra
+  const x=a.rx+vx*.44,z=a.ry+vz*.44,r=arm
   part(x,g+.17,z,.39,.092,.51,r,0x3b4a4b)
   for(let s of [-1,1])for(let u of [-1,1])part(x+s*.14*vx-u*.18*vz,g+.083,z+s*.14*vz+u*.18*vx,.044,.15,.105,r,0x282c2f)
   if(a.kind6==='시설'){

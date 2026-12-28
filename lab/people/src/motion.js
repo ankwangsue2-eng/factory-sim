@@ -310,7 +310,7 @@ function routing(n){
      if(globalThis.Audit38?.queueStep?.(a,x,y)===false)continue
      if(a.role==="server"&&a.state==="serverWalk"&&globalThis.Audit37?.clearQueue(a.f,x,y,a.x,a.y)===false&&globalThis.Audit37.clearQueue(a.f,a.x,a.y))continue
      if(shy6(x,y))continue
-     if(a.trolley7&&a.blocked<4){const w=a.a+clamp(arc(ang-a.a),-TURN6,TURN6),X=x+.44*Math.cos(w),Y=y-.44*Math.sin(w),o=near(X,Y,a,.52);if(o&&dsq(o.x-X,o.y-Y)<dsq(o.x-a.x-.44*Math.cos(a.a),o.y-a.y+.44*Math.sin(a.a)))continue} // 끌고 가는 손수레가 남에게 닿는 쪽은 안 디딤
+     if(a.trolley7&&a.arm7!=null&&n.swing7(a,x,y,a.a+clamp(arc(ang-a.a),-TURN6,TURN6))==null)continue // 끌고 가는 손수레가 남에게 닿는 쪽은 안 디딤
      let other=crowd(a,x,y)||passing(a,x,y)||trays(a,x,y,ang)
      if(other){
        if(i===0&&!a.via){
@@ -360,7 +360,9 @@ function routing(n){
        }// 짧게도 못 디디면 제자리에서 몸만 돌림
      }
      a.a+=clamp(off,-TURN6,TURN6)
+     if(a.trolley7&&a.arm7!=null){const w=n.swing7(a,nextX,nextY,a.a);if(w==null){a.frozen+=STEP;return false}a.armS7=a.stamp;a.arm7p=a.arm7;a.arm7=w}
      a.x=nextX;a.y=nextY;n.insert(a)
+     if(a.trolley7)n.haul7(a,a.stamp)
      a.frozen=0
      if(a.exitChair>=0&&free(a.x,a.y,.273,-1)&&(ids[grid(a.x,a.y)]>=0||nearest(a.x,a.y,1.25,-1,.25)>=0)/* 의자 등 뒤 틈처럼 몸은 들어가도 길이 끊긴 데서는 아직 '의자에서 나오는 중' */){a.exitChair=-1;a.chair=a.goal?.[3]??-1/* 다음 갈 곳도 의자면 그 의자로 */}
    }else a.frozen+=STEP
