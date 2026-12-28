@@ -15,7 +15,7 @@ Q.heading=(list,f,t)=>{
   let v=tracks.get(a),way=null
   // 일행은 갈 곳(goal) 없이 무리에 맞춰 걷기도 함: 그때도 가는 쪽을 봄. 1초에 7 라디안까지만 돌려 빠른 화면에서 안 튐(12/27 7층 옆걸음 4명)
   const loose=!a.goal||!(a.walk>.05)
-  if(v&&v.f===f&&t>=v.t&&(a.goal||a.party29&&a.state==='partyWalk')&&!a.seat9&&!a.wheel36&&(!loose||hypot(a.rx-v.x,a.ry-v.z)>.35*(t-v.t))){
+  if(v&&v.f===f&&t>=v.t&&(a.goal||a.party29&&a.state==='partyWalk')&&!a.seat9&&!a.wheel36&&(!loose||hypot(a.rx-v.x,a.ry-v.z)>.12*(t-v.t))){
    const dx=a.rx-v.x,dz=a.ry-v.z
    if(dx*dx+dz*dz>1e-10){
     const h=way=atan2(dx,dz),r=atan2(sin(a.ra-h),cos(a.ra-h))
