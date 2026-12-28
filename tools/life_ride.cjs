@@ -1,8 +1,9 @@
 #!/usr/bin/env node
-/* 에스컬레이터·승강기를 탄 손님이 도착 층의 그 문에서 같은 사람으로 나오나(이어지기 2단계): node tools/life_ride.cjs [층=2F] [갈 층=3F] [보고 있던 초=60]
+/* --거리 를 붙이면: 거리에서 정문으로 걸어 들어온 사람이 1층 → 다른 층 → 1층으로 와도 같은 번호인가
+   에스컬레이터·승강기를 탄 손님이 도착 층의 그 문에서 같은 사람으로 나오나(이어지기 2단계): node tools/life_ride.cjs [층=2F] [갈 층=3F] [보고 있던 초=60]
    화면 없이: 앞 층을 보다가 뒤 층을 열고 30초, 다시 앞 층 30초, 다시 뒤 층. 번호 장부(identity36)를 그대로 씀.
    합격: 앞 층에서 그 층으로 간 사람이 적어도 하나 나오고, 모두 이어진 문으로 나오고, 얼굴·키가 같고, 한 번호가 두 곳에 있지 않고, 두 층 모두 벽·겹침·순간이동·갇힘 0 */
-const {open,E,ledger}=require('./life_lib.cjs'),[A='2F',B='3F',look='60']=process.argv.slice(2);let bad=0
+const {open,E,ledger}=require('./life_lib.cjs'),[A='2F',B='3F',look='60']=process.argv.slice(2).filter(a=>!a.startsWith('--'));let bad=0
 const rest=()=>new Promise(r=>setTimeout(r,1600)),L27=E.Life27
 ;(async()=>{
  const I=ledger(),seen=new Map(),from=new Map()
@@ -17,6 +18,13 @@ const rest=()=>new Promise(r=>setTimeout(r,1600)),L27=E.Life27
   console.log(no?'✗':'○',k,'이 층으로 옮겨 온 사람',came,'= 맞는 문에서 나옴',ok,'· 열기 전에 이미 내려 걷는 중',near,'· 아직 타는 중',came-ok-near-wrong,'· 문 틀림',wrong,'· 얼굴 바뀜',changed,'· 두 곳에 있는 번호',twice,'· 벽·겹침·순간이동·갇힘',v.join('·'),'· 오가는 사람',L27.pool.length,'새 번호',L27.stats.fresh||0)
   if(v[3])for(const q of e.stuck)console.log('  갇힘',JSON.stringify(q).slice(0,300))
   L27.save(k,o.s);I.sampleRoom(R);I.park(k,{sim:o.s});await rest();return ok}
+ if(process.argv.includes('--거리')){
+  const o=open('1F'),R=I.register('1F',o.s),A38=[];o.run(5);L27.skip(5)
+  for(let i=0;i<12;i++){const a=o.s.admit38({id:900+i,x:303.4,z:27.5,angle:Math.PI,actor:{face6:i%8,stature:.9+.01*i,seed:.1*i,build:1,stride:1,speed:1.1,carry6:[],hasBag:false}});if(a){const id=48000900+i,r=I.add(id,'street38',[id],{},null,a.stature);r.actor=I.tag(r,a);r.home='1F';r.staff=false;r.own=[];R.people.push(r);A38.push([id,a.face6,a.stature])}o.run(4);L27.skip(4)}
+  const find=k=>A38.filter(([id,f,h])=>[...I.rooms.values()].some(R=>R.people.some(r=>r.id===id&&r.actor.identity36===id&&r.actor.face6===f&&r.actor.stature===h))).length,pool=()=>A38.filter(([id])=>L27.pool.some(q=>q.r.id===id)).length
+  const close=async o=>{L27.save(o.key,o.s);I.sampleRoom(I.rooms.get(o.key));I.park(o.key,{sim:o.s});await rest()},step=async k=>{const o=open(k);I.register(k,o.s);L27.resume(k,o.s);o.run(15);L27.skip(15);return o}
+  console.log('거리에서 들어온 사람',A38.length,'· 1층에 있는',find(),'· 옮기는 중',pool());await close(o);const u=await step('2F');console.log('2층을 보는 동안: 2층에 온',find(),'· 옮기는 중',pool());await close(u)
+  const v=await step('1F'),n=find(),m=pool(),t=unique(),e=v.s.report();console.log(n+m===A38.length&&!t&&!e.wall&&!e.touch&&!e.jump?'○':'✗','1층에 다시: 1층에 있는',n,'+ 옮기는 중',m,'=',n+m,'/',A38.length,'· 두 곳에 있는 번호',t,'· 벽·겹침·순간이동',e.wall,e.touch+e.swept,e.jump);process.exit(n+m===A38.length&&!t?0:1)}
  let n=0;await visit(A,+look);n+=await visit(B,30);n+=await visit(A,30);n+=await visit(B,30);if(!n){bad++;console.log('✗ 옮겨 온 사람이 하나도 없음')}
  process.exit(bad?1:0)
 })()

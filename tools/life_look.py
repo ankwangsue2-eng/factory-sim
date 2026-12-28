@@ -34,6 +34,7 @@ def main(w):
     p.goto(f"http://127.0.0.1:{PORT}/a26/index.html?people=1&seed=7&at={os.environ.get('AT','780')}&life27={0 if OFF else 1}",wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav,#clock38{display:none!important}')
     p.evaluate(SETUP);say(f'[{tag}] {A} 처음 여는 ms',enter(p,A))
     if TIMES:
+      say(f'[{tag}] 새 번호 옷 만들기(빈 옷장에 3천 명)',p.evaluate('''async()=>{const W=ANS_WARDROBE,b=W.book();let n=0,slow=0,t=performance.now();try{for(;n<3000;n++){const q=performance.now(),i=n%20+1;b.person(1000000+n,{얼굴:'guest_'+String(i).padStart(2,'0'),누구:STAFF6_DATA.models['guest_'+String(i).padStart(2,'0')]?.sex==='M'?'남':'여'});slow=Math.max(slow,performance.now()-q);if(n%100===99)await new Promise(r=>setTimeout(r,0))}}catch(e){return {멈춘수:n,까닭:e.message.slice(0,60),가장오래ms:Math.round(slow)}}return {만든수:n,모두ms:Math.round(performance.now()-t),가장오래ms:Math.round(slow)}}'''))
       for i in range(3):
         p.evaluate('()=>S9.run(8)');f=p.evaluate('()=>S9.frame()');say(f'[{tag}] {A} 한 장 ms',f,'· 다녀올 층 여는 ms',enter(p,B));p.evaluate('s=>S9.run(s)',GAP);say(f'[{tag}] {A} 다시 여는 ms',enter(p,A),p.evaluate('()=>JSON.stringify(Life27.stats.last)'))
       say(f'[{tag}] 끝 한 장',p.evaluate('()=>S9.frame()'),'오류',er[:5]);return bool(er)
