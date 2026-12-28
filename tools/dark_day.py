@@ -46,6 +46,7 @@ with sync_playwright() as w:
         X,Y=390+(x-C[n-1][0])*k,844+(z-C[n-1][1])*k*.8415
         if not(8<X<772 and 8<Y<1680):continue
         v=[np.median(np.asarray(I[d,n].crop((int(X)-3,int(Y)-3,int(X)+4,int(Y)+4))).reshape(-1,3),0).astype(int).tolist() for d in (0,1,2)]
+        if v[0][1]>v[0][0]+25 and v[0][1]>v[0][2]+25:print('  승강기',id,v,'화단 잎에 가려 못 잼');break # 4층 EV-C2: 앞 화단 덤불이 위에서 덮음(12/29 사진으로 봄). 바깥 지붕색은 분홍·남색이라 초록과 안 섞임
         no=[t for t,c in zip(('낮','저녁','밤'),v) if sum(c)/3<62 or max(c)-min(c)>(85 if t=='저녁' else 55) or c[2]>c[0]+12]
         if no:bad.append(f'{f} 승강기 {id} '+'·'.join(no))
         print('  승강기',id,v,'불합격 '+'·'.join(no) if no else '');break
