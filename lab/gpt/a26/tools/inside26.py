@@ -298,7 +298,7 @@ def bake(k):
         w_=np.array([bool(re.match('15F · 마감 · (faces|cube|pane)$',a['name'])) for a in inf])[M];z_=P[...,2];z_[w_[:,None]&(z_>1.14)&(z_<1.27)]=3.2
     if k in D.OPEN: # 3.2 m 에서 끝난 벽 → 천장(3.6 m)까지
         w_=np.array([bool(re.search('^R11 solid|· finish',a['name'])) for a in inf])[M]&(np.ptp(P[...,2],1)>.3)&(P[...,2].max(1)>3.1);z_=P[...,2];z_[w_[:,None]&(z_>3.1)&(z_<3.6)]=3.6
-    n=len(P);on=np.arange(n);keep=np.ones(n,bool);col=np.zeros((n,len(BARY),3),'f4');al=np.ones((n,len(BARY)),'f4')
+    n=len(P);on=np.arange(n);keep=np.ones(n,bool);keep[np.array([a_.get('tile',0)>0 and bool(re.match('EV · |ESC · |Wide · EV',a_['name'])) for a_ in inf])[M]]=False;col=np.zeros((n,len(BARY),3),'f4');al=np.ones((n,len(BARY)),'f4')
     sk=SKIP if k.startswith('cafe') or k=='1F' else re.compile(SKIP.pattern+'|테라스 카페'+('|A25 · 단면' if k in D.OPEN or k=='16F' else '')) # 중정 난간·바닥판 옆면은 겉 모형 것
     for id,a in enumerate(inf):
         m=np.nonzero(M==id)[0]
@@ -365,7 +365,9 @@ def bake(k):
     P=tuck(P)
     S_=.1;o=np.array([-1.,-13.,0.]);g=np.zeros((830,920,37),'u1');voxel(P.astype('f8'),g,o,S_)
     xx,yy=np.meshgrid(o[0]+(np.arange(830)+.5)*S_,o[1]+(np.arange(920)+.5)*S_,indexing='ij');ins=infl(xx,yy,polys);R=hemi(36);tone=lambda L:np.clip((L-.18)/.66,0,1.12)**.8
-    for it in range(6):P=part(P.astype('f8'),N,ar,M,inf,lambda Q,n_:shoot(Q,n_,g,o,S_,ins,Z-.06,R[::3]),say).astype('f4') # 한 번 빼면 원래 9 mm 떨어져 있던 면과 새로 겹칠 수 있어 여러 번
+    fin_=np.array([a_['name'].endswith('· finish') for a_ in inf])[M]&(np.abs(N[:,2])<.1);P=P.astype('f8');P[fin_]+=N[fin_][:,None]*.007 # 고운 마감은 늘 제 벽 앞으로 7 mm(민 벽이 이기지 않게)
+    P0_=P.copy();cap=np.array([.002 if a_['name']=='R11 solid' else .006 if a_['name'].endswith('· finish') else .028 for a_ in inf])[M][:,None,None]
+    for it in range(6):P=part(P.astype('f8'),N,ar,M,inf,lambda Q,n_:shoot(Q,n_,g,o,S_,ins,Z-.06,R[::3]),say);m_=np.linalg.norm(P-P0_,axis=2,keepdims=True);P=(P0_+(P-P0_)*np.minimum(1,cap/np.maximum(m_,1e-9))).astype('f4') # 모두 합쳐 민 벽 0.2 · 벽 마감 0.6 · 물건 2.8 cm 까지만(벽 마감이 겹겹이 밀려 12 cm 나와 진열장 뒤판을 덮었음, 12/28). 한 번 빼면 원래 9 mm 떨어져 있던 면과 새로 겹칠 수 있어 여러 번
     P=tuck(P)
     # 가리개 = 천장·바닥, 정문은 문 옆 벽도
     pl_=holed(k,polys);occ=[sheet(Z,polys if k=='10F' else pl_),sheet(0.,pl_)]
