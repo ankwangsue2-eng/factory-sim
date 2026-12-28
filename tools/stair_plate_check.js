@@ -65,6 +65,32 @@ const joined=(n,list)=>{lines++;treads+=list.length;if(list.length<2)return say(
   for(let i=0;i<F;i++){const p=[0,1,2].map(k=>{const j=12+6*b.readUInt32LE(I+12*i+4*k);return [b.readInt16LE(j)/300,-b.readInt16LE(j+4)/300,b.readInt16LE(j+2)/300]})
    if(A.some(v=>p.every(q=>q[0]>v[0]&&q[0]<v[2]&&q[1]>v[1]&&q[1]<v[3])&&p.some(q=>q[2]>.05)&&p.some(q=>q[0]>8.1)))n++}
   if(n)say('12층 아래 방',`11층 속 자료에 옛 계단 세모 ${n}개가 겹침 — tools/void26.py 의 STAIR 확인`)}}
+// ⑦ 미디어아트관 안 계단 밑 창고 벽과 영상(광수 12/29 06:00): 바닥에서 계단판까지 빈틈 없이 막히고, 그 옆벽·계단 위 서쪽 벽·북쪽 벽까지 영상이 이어지며, 디딤판·문·유도등·경보기는 안 가릴 것
+{const K=.175/.27,W=.16/Math.cos(Math.atan2(.175,.27)),run=y=>y<56.03?(y-53.06)*K:y<57.53?2.1:2.1+(y-57.53)*K,soffit=y=>Math.max(0,Math.min(y<57.53?2.1-W:9,y<57.53?(y-53.06)*K-W:2.1+(y-57.53)*K-W))
+ const inside=(P,a,b)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>b)!==(P[j][1]>b)&&a<(P[j][0]-P[i][0])*(b-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c;return c}
+ const up=cutOut(read('packs/retail-upper.js'),"  const rect43=",' C.readyUpper20=','미디어아트관 영상').replace(/\}\s*$/,'')
+ for(const f of [11,12]){const n=f+'층 미디어아트관',text=read(`packs/floor-${f}F.js`),d=text.split('\n')[0],u=JSON.parse(d.slice(d.indexOf('{'),d.lastIndexOf('}')+1))['unit'+f],q=(f===12?u.below:u.items).find(v=>v[0]===241)?.[1];lines++
+  if(!q){say(n,'계단 밑 막음(241)이 없음');continue}
+  const src=cutOut(text,' function stairPlinth(n,q,origin){','\n function rails(',n),F=[];if(!src||!up)continue
+  new Function('V','addFace','bronze','min','f',src+'\nreturn stairPlinth')((x,y,z)=>[x,y,z],(k,p)=>F.push(p),'',Math.min,f)(241,q,0)
+  const side=F.filter(p=>p.every(v=>Math.abs(v[0]-q.box[2])<1e-6)&&p.some(v=>v[2]===0)).map(p=>p.map(v=>[v[1],v[2]]))
+  const S=[],T={Color:class{convertSRGBToLinear(){return this}}},ctx={f,h:0,dz:0,RISE:.175,GO:.27,WAIST:W,top43:f===11?3.72:7.6,S43:18.63,night:'밤',film:'영상',water:'바닥',brass:'',half:0,min:Math.min,max:Math.max,Q:{},T,box(){},C:{text(){}},sheet:(P,H,at,uv,m,s)=>S.push({P,H,at,uv,m,s})}
+  new Function(...Object.keys(ctx),up)(...Object.values(ctx))
+  const film=s=>S.filter(v=>v.m==='영상'&&v.s===s),on=(L,a,b)=>L.some(v=>inside(v.P,a,b)&&!v.H.some(h=>inside(h,a,b)))
+  const own=S.filter(v=>v.m==='영상'&&Math.abs(v.at(57,1)[0]-9.543)<.003&&Math.abs(v.at(58,1)[0]-9.543)<.003),back=film('W'),north=film('N'),east=film('E');let gap=0,bare=0,over=0,west=0
+  for(let y=53.6;y<60.36;y+=.05){for(let z=.05;z<soffit(y)+.01;z+=.05)if(!side.some(p=>inside(p,y,z)))gap++
+   for(let z=.12;z<Math.min(soffit(y)-.08,3.55);z+=.05)if(!on(own,y,z)&&!(z<2.09&&(Math.abs(y-58.78)<.03||Math.abs(y-59.58)<.03||Math.abs(z-2.05)<.03)))bare++
+   if(on(own,y,soffit(y)+.03)||side.some(p=>inside(p,y,run(y)+.18)))over++
+   if(run(y)<ctx.top43-.2&&!on(back,y,run(y)+.01))west++}
+  if(gap)say(n,`계단 밑 벽이 빈 자리 ${gap}곳`);if(bare)say(n,`계단 옆벽에 영상이 없는 자리 ${bare}곳`);if(over)say(n,`영상·벽이 계단판·디딤판을 가린 자리 ${over}곳`);if(west)say(n,`계단 위 서쪽 벽의 맨벽 ${west}곳`)
+  for(const z of [.2,1,2,3])if(!on(north,9.6,z))say(n,`북쪽 벽 계단 옆이 맨벽(높이 ${z})`)
+  for(let x=11.4;x<13.6;x+=.1)for(let z=.1;z<2.9;z+=.1)if(on(north,x,z)){say(n,'나가는 문·유도등을 영상이 가림');x=99;break}
+  for(let y=53.6;y<56.4;y+=.1)if(on(east,-y,1.5)){say(n,'들어가는 문을 영상이 가림');break}
+  if(on(east,-52.9,2.3))say(n,'시각경보기를 영상이 가림')
+  if(!own.length||!north.length||!east.length||Math.abs(own[0].uv(60.39,1)[0]-north[0].uv(9.545,1)[0])>.002||Math.abs(north[0].uv(16.9,1)[0]-east[0].uv(-60.39,1)[0])>.002)say(n,'벽 모서리에서 그림이 안 이어짐')
+  const fl=S.find(v=>v.m==='바닥');for(const [x,y]of [[9.56,57],[9.56,60.3],[8.8,53],[16.85,55],[12,49.15]])if(!fl||!inside(fl.P,x,y))say(n,`바닥 영상이 벽까지 안 닿음(${x}, ${y})`)
+  if(!ctx.Q.store42)say(n,'창고 문이 없음')
+ }}
 for(const r of bad)console.log('X',r)
 console.log(`계단 ${lines}줄 · 디딤 ${treads}개 · 밑판 없는 계단 ${bad.length}건`)
 process.exit(bad.length?1:0)
