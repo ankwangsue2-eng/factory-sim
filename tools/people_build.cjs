@@ -31,6 +31,7 @@ let staff=fs.readFileSync(body,'utf8')
 staff=staff.replace("if(a.play6&&!batch.freeze)play(","if(!a.wc33&&a.play6&&!batch.freeze)play(")
  .replace("const px=(a.screenHeight||0)/ease;let l=","const px=a.wc33?Infinity:(a.screenHeight||0)/ease;let l=")
  .replace("herd.update(time,a=>a.t6===time","herd.update(time,a=>!(a.wc33&&a.pram6)&&a.t6===time")
+if(!staff.includes('vec3 hang=vec3(hand.x,hand.y-.055,hand.z);'))throw Error('손가방은 늘 손 자리에 매달아야 함(몸 가운데서 얼마로 밀면 손에서 떨어져 떠 다님, 12/28)')
 const fit=(a,b)=>{if(staff.split(a).length!==2)throw Error('몸 부품이 바뀌어 맞출 수 없음: '+a.slice(0,60));staff=staff.replace(a,()=>b)}
 fit("const old=personBatch(T),solve=createRig()","const old=personBatch(T,W),solve=createPose()")
 fit("const pv=vertexPerson.replace(","const pv=vertexPerson.replaceAll('/ROWS','/float(textureSize(bones,0).y)');0&&vertexPerson.replace(")

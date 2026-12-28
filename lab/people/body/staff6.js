@@ -843,8 +843,9 @@ void follow41(int part,vec3 q,vec3 normal,inout vec3 P,inout vec3 N){
  }else if(part==7){
    // Keep the rigid handle attached at the outside of the carrying hand.
    vec3 hand=(anchor41(14)-o)*world/h;
-   vec3 hang=vec3(max(.258,hand.x),hand.y-.055,max(.01,hand.z));
-   hang.x=max(hang.x,.285+.014*sit);
+   // 손잡이는 늘 손에. 전에는 몸 가운데에서 28.5 cm 밖으로 밀어 두어, 팔을 몸 옆에 붙인 뒤로(12/26) 가방만 손에서 10~20 cm 떨어져 떠 다녔음(3·5층, 바깥, 12/28). 앉으면 의자 밖으로
+   vec3 hang=vec3(hand.x,hand.y-.055,hand.z);
+   hang.x=mix(hang.x,max(hang.x,.299),sit);
    hang.z=max(hang.z,.081*sit);
    local=hang+q-vec3(.142,.712,.004);
    n=normal;

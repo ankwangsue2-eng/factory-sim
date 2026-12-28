@@ -128,6 +128,8 @@ G.Journey33View=async function(A,T){
    }
   }
   if(k==='16F')for(const [id,name] of [['R-IN','16R'],['B-IN','16B'],['C-IN','16C']]){
+   // 사람 엔진이 이 문을 맡았으면 손대지 않음(매 장면 가게 시간표대로 되돌려, 손님이 닫힌 문을 뚫고 지나감: 16층 14번)
+   if(G.People6?.live?.sim?.ways?.view?.list?.some(o=>o.id25===id))continue
    const s=A.shop(name,t);C?.deck25?.setDoor?.(id,s.open?1:0)
   }
   A.picking=list.filter(v=>{sphere.center.set(v.x,(A.data.floors[k]?.h||0)+.88+(v.lift||0),v.z);return sphere.center.project(camera).toArray().every(u=>abs(u)<=1)}).map(v=>({id:v.id,x:v.x,y:v.lift+(A.data.floors[k]?.h||0),z:v.z,group:v.group,carId:v.carId,act:v.act,floor:k}))
