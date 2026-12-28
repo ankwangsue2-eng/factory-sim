@@ -278,15 +278,15 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
    const y=arcOf(k.yaw+sign(t)*min(abs(t),.12)),bx=k.x-sin(y)*L,bz=k.z-cos(y)*L;if(!nav.free(bx,bz,.19)||!rect(k.x,k.z,y,-.015)||mates(a,k.x,k.z,y,bx,bz))return false
    step(a,k,bx,bz,y);return false});yield null;a.slide7=false;return abs(arcOf(yaw-a.cart7.yaw))<.02}
  api.back=a=>{const k=a.park7,h=back([k.x,k.z],k.yaw,L);S.go(a,'xGrab',[h[0],h[1],k.yaw,-1]);return true}
- api.giveBack=a=>{if(globalThis.Audit38B?.parkingAsk(a,S))return true;let b=null,bd=1e9;for(const y of yards)for(const r of y.rows){if(r.list.length>=r.cap||r.busy&&r.busy!==a||r.in&&(a.tries7||0)<6)continue;const e=gate(r),d=hypot(e[0]-a.x,e[1]-a.y)+S.random()*3+r.list.length*2+(a.tries7||0)*(r.in?-6:4);if(d<bd){bd=d;b=r}}
+ api.giveBack=a=>{if(globalThis.Audit38B?.parkingAsk(a,S))return true;let b=null,bd=1e9;for(const y of yards)for(const r of y.rows){if(r.list.length>=r.cap||r.busy&&r.busy!==a||r.in&&(a.tries7||0)<6)continue;const e=gate(r),d=hypot(e[0]-a.x,e[1]-a.y)+S.random()*3+r.list.length*2+(a.tries7||0)*(r.in?-6:4)+(r===a.rowMiss7?(a.tries7||0)*9:0)/* 방금 못 넣은 줄은 뒤로: 같은 줄 앞에서 100초 되풀이했음(지하 1층 281,-39) */;if(d<bd){bd=d;b=r}}
   if(!b){S.stop(a,'xWait',10,1.5+S.random());return true}a.row7=b;{const q=b.in?.66:.56;b.aim??=[b.edge[0]+b.u[0]*q,b.edge[1]+b.u[1]*q,b.yaw,-1]};S.go(a,'xCartBack',b.aim);return true}
  function* put(a){const r=a.row7,k=a.cart7;say(a,'xPutCart');a.hands7=false
   if(r.busy||r.list.length>=r.cap){a.tries7=(a.tries7||0)+1;api.giveBack(a);return}
-  r.busy=a;if(!(yield* straighten(a,r.yaw))){r.busy=null;a.tries7=(a.tries7||0)+1;api.giveBack(a);return}
+  r.busy=a;if(!(yield* straighten(a,r.yaw))){r.busy=null;a.rowMiss7=r;a.tries7=(a.tries7||0)+1;api.giveBack(a);return}
   const c=slotAt(r,r.list.length);// 옆으로 조금 어긋난 것은 밀어 넣으며 맞춤
   yield* slide(a,back(c,r.yaw,L),.62);api.leave(a);a.slide7=a.hands7=true;yield* unload(a,k);k.seat=false;a.hands7=false;unghost(k);k.own=null;a.park7=null;place(k,c[0],c[1],r.yaw);r.list.push(k);T.move(k.q,'use:'+a.id,r.yard.where);k.items.length=0;stat.back++;globalThis.Audit36?.cartLog?.(a,'return');guard(r);yield .35
   if(r.in){const e=gate(r);yield* slide(a,e,-.8)}else if(!nav.free(a.x,a.y,.25)||nav.nearest(a.x,a.y,1.25)<0)yield* slide(a,back(r.edge,r.yaw,.8),-.7)
-  r.busy=null;a.row7=null;a.slide7=false;a.tries7=0;a.trip=null;S.decide(a,'sold')}
+  r.busy=null;a.row7=null;a.slide7=false;a.tries7=0;a.rowMiss7=null;a.trip=null;S.decide(a,'sold')}
  // ───── sim 이 물어보는 곳
  // 카트를 세우는 순간부터는 카트 가운데가 아니라 손잡이 뒤의 몸으로 셈 → 그 자리에 남이 반 미터 안에 있으면 지나갈 때까지 카트를 잡고 기다림
  const leavePark=a=>{const c=a.cart7,o=c&&nav.near(c.bx,c.bz,a,.68);if(o&&!o.ghost&&Math.min(hypot(o.x-c.bx,o.y-c.bz),hypot(o.px-c.bx,o.py-c.bz))<.51&&(a.parkWait=(a.parkWait||0)+1)<24){S.stop(a,'xParkWait',10,.25);return true}a.parkWait=0;const s=a.touch7;api.leave(a);if(!s)S.decide(a,'look');else S.go(a,'browse',[s.x,s.z,s.a,-1]);return true}
