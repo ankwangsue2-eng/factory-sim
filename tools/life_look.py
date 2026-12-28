@@ -1,6 +1,7 @@
 """층을 떠났다 돌아와도 같은 사람인지 화면으로: python3 tools/life_look.py <나올 폴더> <볼 층> <다녀올 층> [다녀오는 초=20]
 볼 층을 25초 보다가 사람 여섯(먹는·앉은·고르는·걷는·일행·줄)을 가까이 찍고, 다른 층에 다녀와서 같은 번호의 사람을 다시 찾아 0·3·10초 뒤를 찍음 → <층>_사람들.jpg (한 줄 = 한 사람, 왼쪽부터 떠날 때 · 돌아온 때 · 3초 · 10초), <층>_전체.jpg
 숫자(→ 이어지기.txt): 같은 번호 수, 얼굴·키·옷·봉투가 바뀐 사람, 겹침·벽·한 의자에 둘·의자 밖에 앉은 사람, 이어 60초 동안의 같은 것, 층 여는 시간·한 장 시간·기억.
+RIDE=1 이면 에스컬레이터를 타는 손님 하나를 찍고 바로 다녀올 층을 열어 그 문에서 같은 사람이 나오는지 찍음 → <층>_<층>_타고감.jpg
 OFF=1 이면 끈 채(&life27=0)로 같은 것을 잼 → 켬/끔 견주기. 서버 PORT=8977 이 lab/gpt 를 띄우고 있어야 함. AT=780(시각) TIMES=1(사진 없이 시간만, 세 번 오감)"""
 import sys,os,io,json,time
 from playwright.sync_api import sync_playwright
@@ -22,7 +23,8 @@ SETUP='''()=>{const L=Life20,D=Day33,go=L.advance.bind(L),day=dt=>{D.hold9=0;D.a
   paint:()=>new Promise(r=>{dirty=true;requestAnimationFrame(()=>requestAnimationFrame(r))}),look:(x,z,a,e,h)=>{finishInertia();armed=false;view=-2;setPose([x,(People6.live?.key?PEOPLE_FLOOR[People6.live.key].ground:0)+.8,z,a,e,h]);dirty=true},
   async frame(){const L=[];for(let i=0;i<24;i++){const t=performance.now();S9.go(1/30);const u=performance.now();dirty=true;await boot.frame?.();L.push([u-t,performance.now()-u])}const m=k=>+L.map(v=>v[k]).sort((a,b)=>a-b)[12].toFixed(1);return {셈:m(0),그림:m(1),기억:Math.round((performance.memory?.usedJSHeapSize||0)/1048576)}}}}'''
 def shot(p,x,z,y,e,h):
-  p.evaluate('([x,z,a,e,h])=>S9.look(x,z,a,e,h)',[x,z,y,e,h]);p.evaluate('()=>S9.paint()');p.wait_for_timeout(100);p.evaluate('()=>S9.paint()')
+  p.evaluate('([x,z,a,e,h])=>S9.look(x,z,a,e,h)',[x,z,y,e,h])
+  for _ in range(4):p.evaluate('()=>S9.paint()');p.wait_for_timeout(120) # 카메라와 가려진 벽이 자리 잡을 때까지
   return Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB')
 def enter(p,k):
   ms=p.evaluate('''async k=>{const t=performance.now();await enterFloor(k);const a=performance.now();for(let i=0;i<900&&!(People6.live?.on&&People6.live.key===k);i++)await new Promise(r=>setTimeout(r,20));return [Math.round(a-t),Math.round(performance.now()-t)]}''',k);p.wait_for_timeout(1700);return ms
@@ -38,6 +40,22 @@ def main(w):
       for i in range(3):
         p.evaluate('()=>S9.run(8)');f=p.evaluate('()=>S9.frame()');say(f'[{tag}] {A} 한 장 ms',f,'· 다녀올 층 여는 ms',enter(p,B));p.evaluate('s=>S9.run(s)',GAP);say(f'[{tag}] {A} 다시 여는 ms',enter(p,A),p.evaluate('()=>JSON.stringify(Life27.stats.last)'))
       say(f'[{tag}] 끝 한 장',p.evaluate('()=>S9.frame()'),'오류',er[:5]);return bool(er)
+    if os.environ.get('RIDE')=='1':
+      # 타는 사람: 갈 층 쪽 에스컬레이터 앞에 다 온 혼자 손님
+      r=p.evaluate('''async to=>{for(let i=0;i<4000;i++){S9.go(.05);if(i%60===59)await new Promise(r=>setTimeout(r,0));const e=People6.live;for(const a of e.sim.active){const q=a.ride6;if(!q?.out||q.port.type!=='escalator'||a.party29||a.wheel36||a.role!=='guest'||Life27.whither(e.key,q.port,a.person34)!==to)continue;return {id:a.person34,x:a.rx,z:a.ry,yaw:a.ra,port:q.port.id}}}return null}''',B)
+      if not r:say(f'✗ {A}→{B} 타는 사람을 못 찾음');return True
+      S=[shot(p,r['x'],r['z'],r['yaw']+.5,.7,3.4)];cap=[f"{A} {r['id']} {r['port']}"];p.evaluate('()=>S9.run(2.5)');q=p.evaluate('id=>{const a=People6.live.sim.active.find(a=>a.person34===id);return a&&{x:a.rx,z:a.ry,yaw:a.ra,s:a.state}}',r['id']);S.append(shot(p,q['x'],q['z'],q['yaw']+.5,.7,3.4));cap.append(f"{A} 타는 중 {q['s']}")
+      say('여는 ms',enter(p,B),p.evaluate('()=>JSON.stringify([Life27.stats.last,Life27.rides.at(-1),Life27.pool.length])'))
+      q=p.evaluate('''async id=>{for(let i=0;i<1200;i++){const a=People6.live.sim.roster.find(a=>a.person34===id);if(a&&(a.f||a.ride6&&a.ride6.q>.5))return {x:a.rx,z:a.ry,yaw:a.ra,s:a.state,port:a.ride6?.port.id||'이미 내림',t:i*.05};S9.go(.05);if(i%60===59)await new Promise(r=>setTimeout(r,0))}const a=People6.live.sim.roster.find(a=>a.person34===id);return {none:a?a.state:'명부에 없음'}}''',r['id'])
+      ok='none' not in q;say('○' if ok else '✗',f"{A}→{B} 같은 번호 {r['id']}",q)
+      if ok:
+        for k in range(4):
+          if k:p.evaluate('()=>S9.run(3.5)');q=p.evaluate('id=>{const a=People6.live.sim.active.find(a=>a.person34===id);return a&&{x:a.rx,z:a.ry,yaw:a.ra,s:a.state}}',r['id'])
+          if not q or q['x'] is None:break
+          S.append(shot(p,q['x'],q['z'],q['yaw']+.5,.7,3.4));cap.append(f"{B} {q['s']}")
+      say('흠',p.evaluate('()=>S9.bad()'),'오류',er[:5]);W,H=S[0].size;M=Image.new('RGB',(W*3,(H+18)*2),'white');D=ImageDraw.Draw(M)
+      for i,m in enumerate(S):M.paste(m,(W*(i%3),(H+18)*(i//3)));D.text((W*(i%3)+4,(H+18)*(i//3)+H+1),cap[i],fill='black',font=font)
+      M.save(f'{out}/{A}_{B}_타고감.jpg',quality=85);return bool(er) or not ok
     p.evaluate('()=>S9.run(25)');ids=p.evaluate('()=>S9.all()');before={r['id']:r for r in p.evaluate('()=>S9.rows()')};P=p.evaluate('()=>S9.pick()');say(f'[{tag}] {A} 떠나기 전 흠',p.evaluate('()=>S9.bad()'))
     big=[shot(p,300,-14,.5,.95,34)];rowsimg=[[shot(p,r['x'],r['z'],r['yaw']+.5,.7,3.4)] for r in P]
     t=enter(p,B);p.evaluate('s=>S9.run(s)',GAP);say(f'[{tag}] {B} 여는 ms',t);t=enter(p,A);say(f'[{tag}] {A} 다시 여는 ms',t,p.evaluate('()=>JSON.stringify(Life27.stats.last)'))
