@@ -18,7 +18,7 @@ with sync_playwright() as w:
      p.evaluate('d=>setDay(d)',d);p.wait_for_timeout(2500)
      for nm,(x,z,W,D) in H:
        h=max(12,D*1.6,W*1.6*844/390);p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[x,y,z,0,1.55,h]);p.wait_for_timeout(2500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(500)
-       im=Image.open(io.BytesIO(p.screenshot())).convert('RGB');k=im.height/h;c=im.crop((int(390-W*.4*k),int(844-D*.4*k),int(390+W*.4*k),int(844+D*.4*k)));c.save(f'{out}/구멍_{f}_{nm}_{DN[d]}.jpg',quality=80)
+       p.evaluate('async()=>{await window.GPU46?.calm?.()}');im=Image.open(io.BytesIO(p.screenshot())).convert('RGB');k=im.height/h;c=im.crop((int(390-W*.4*k),int(844-D*.4*k),int(390+W*.4*k),int(844+D*.4*k)));c.save(f'{out}/구멍_{f}_{nm}_{DN[d]}.jpg',quality=80)
        a=np.asarray(c).reshape(-1,3).astype(int);q=a//10;u,ix,ct=np.unique(q,axis=0,return_inverse=True,return_counts=True);m=np.median(a[ix.ravel()==ct.argmax()],0);same=100*(abs(a-m).max(1)<=5).mean();dark=100*(a@[.299,.587,.114]<45).mean()
        no=same>85 or dark>50;bad+=[f+' '+nm+' '+DN[d]] if no else [];print(f,nm,DN[d],'한 색 몫 %',round(same),'그 색',m.astype(int).tolist(),'까만 몫 %',round(dark),'불합격' if no else '',flush=True)
     p.close()

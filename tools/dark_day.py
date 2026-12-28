@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from dark_scan import blobs,known
 out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');C=[(280,-14),(321,-14)];bad=[]
+CALM='async()=>{if(window.GPU46?.calm&&!await GPU46.calm())throw Error("60초 안에 다 안 그려짐")}' # 시간대·자리를 바꾼 뒤 새 셰이더·그림을 나누어 올리는 동안은 앞 화면이 남아 있으므로 다 그려질 때까지 기다림(12/29)
 S=[int(v) for v in os.environ.get('CELLS','1,2').split(',')]
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
@@ -21,7 +22,7 @@ with sync_playwright() as w:
     for d in (0,1,2):
       p.evaluate('d=>setDay(d)',d);p.wait_for_timeout(2500)
       for n in S:
-        p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[C[n-1][0],y,C[n-1][1],0,1.0,92]);p.wait_for_timeout(2500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(400);I[d,n]=Image.open(io.BytesIO(p.screenshot())).convert('RGB')
+        p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[C[n-1][0],y,C[n-1][1],0,1.0,92]);p.wait_for_timeout(2500);p.evaluate(CALM);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(400);p.evaluate(CALM);I[d,n]=Image.open(io.BytesIO(p.screenshot())).convert('RGB')
     for n in S:
       a0=np.asarray(I[0,n]).astype(float);Y0=a0@[.299,.587,.114];R=[]
       m=np.ones(Y0.shape,bool)

@@ -303,7 +303,7 @@ function attach(T,R,B,key,wake){
  const render=B.render
  function fail(e){
   stat.error=e.message||String(e)
-  stopped=true;worker?.terminate();worker=null;issue=null
+  stopped=true;fire37(worker);worker=null;issue=null
  }
  function next(){
   if(issue||stopped||!enabled())return
@@ -507,12 +507,14 @@ function attach(T,R,B,key,wake){
  }
  state={B,stat,wake,release(){
   clearTimeout(timer);clearTimeout(drain);stopped=true
-  worker?.terminate();worker=null;issue=null
+  fire37(worker);worker=null;issue=null
   for(const q of pool.values())q.retire()
   pool.clear();B.render=render
  }}
  return stat
 }
+// 일하던 중에 끈 일꾼은 브라우저가 한동안 붙잡고 있는데, 소식 받는 함수가 층 전체를 쥐고 있어 떠난 층이 가끔 통째로 남음(12/29) → 함수부터 뗌
+function fire37(w){if(w){w.onmessage=w.onerror=null;w.terminate()}}
 function detach(){state?.release();state=null}
 
 

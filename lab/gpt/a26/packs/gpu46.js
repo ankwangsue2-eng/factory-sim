@@ -11,6 +11,25 @@ const LIMIT=380e6,STEP=20e6,SLICE=9
 const stats={on,passes:0,uploaded:0,frames:0,freed:0,sweeps:0,longest:0,last:null}
 const BYTES={6408:4,6407:4,1023:4,1022:4,1028:1,1030:2,1029:1,1031:2}
 let token=0,busy=null,looked=0
+// 고친 데만 올리기(12/29). part = [lo, lo+n) 만 바뀜. 아직 안 올라간 앞 고침이 있으면 합침. diff = 새 내용 src 의 앞 k 칸을 견줘 넣고 다른 데만 올림
+N.part=(a,lo,n)=>{
+ const d=R.attributes26.get(a),r=a.updateRange
+ if(!d)r.count=-1/* 처음 올릴 때 어차피 통째로 올라감 */
+ else if(d.version===a.version){r.offset=lo;r.count=n}
+ else if(a.part46===a.version&&r.count>0){const e=Math.max(r.offset+r.count,lo+n);r.offset=Math.min(r.offset,lo);r.count=e-r.offset}
+ else r.count=-1
+ a.version++;a.part46=a.version
+}
+N.diff=(a,src,k)=>{
+ const A=a.array;let lo=0,hi=k-1
+ while(lo<k&&A[lo]===src[lo])lo++
+ if(lo===k)return false
+ while(A[hi]===src[hi])hi--
+ A.set(src.subarray(lo,hi+1),lo);N.part(a,lo,hi+1-lo)
+ return true
+}
+const pads46=new Map()
+N.pad=like=>{const C=like.constructor;let p=pads46.get(C);if(!p||p.length<like.length)pads46.set(C,p=new C(like.length));return p}// 셈하는 동안만 쓰는 임시 칸(모두 함께 씀)
 const own=a=>a?.isInterleavedBufferAttribute?a.data:a
 const attrSize=a=>R.attributes26.get(a)?.size||0
 function texSize(t){
@@ -249,7 +268,7 @@ function missing(need){
 }
 async function send(need,my){
  const list=missing(need)
- let start=performance.now(),sum=0,total=0
+ let start=performance.now(),sum=0,total=0,since46=0
  for(let i=0;i<list.length;i++){
   const [tex,o,type]=list[i]
   // 큰 사진은 그리는 일과 따로 미리 풀어 둠(올리는 순간 푸느라 멈추던 것)
@@ -262,6 +281,7 @@ async function send(need,my){
   if(ms>SLICE||sum>STEP){
    stats.longest=Math.max(stats.longest,ms);stats.frames++
    R.getContext().flush();G.R6Health?.pulse?.();await boot.frame()
+   since46+=sum;if(since46>40e6){since46=0;if(!await settle(my))return total}/* 40 MB 마다 카드가 다 받을 때까지 */
    if(my!==token||lost())return total
    start=performance.now();sum=0
   }
@@ -312,20 +332,26 @@ async function firsts(run,again,my){
  hook()
  const t0=performance.now(),row=stats.first={n:0,turns:0,longest:0,ms:0}
  const tried=new Set()/* 그려도 셰이더가 안 생기는 재료를 되풀이하지 않게 */
+ // 사람 자리 등 장마다 고치는 자료는 이 동안 다시 올리지 않음(열다섯 번 되풀이하며 같은 것을 백 MB 넘게 밀어 넣던 것: 12/29 1층 들어간 직후 끊김). 마지막 진짜 그리기 때 한 번만 올라감
+ const at=R.attributes26,up=at.update,need1=a=>{const q=own(a);return !!q&&!at.get(q)}
+ const heavy=(g,o)=>(g.index?g.index.count:g.attributes.position?.count||0)/3*(o.isInstancedMesh?o.count:Number.isFinite(g.instanceCount)?g.instanceCount:1)
  let many=2
  for(let turn=0;turn<200;turn++){
   const draw=R.renderBufferDirect,clear=R.clear,shadow=R.shadowMap.needsUpdate,t=performance.now()
-  let n=0,left=0,inner=false
+  let n=0,left=0,inner=false,tris=0
+  at.update=(a,type)=>{if(inner||need1(a))up(a,type)}
   R.clear=function(...v){if(inner)clear.apply(R,v)}
   R.renderBufferDirect=function(c,s,g,m,o,q){
    // 물건 하나를 처음 그릴 때 three 가 그 안에서 따로 그리는 것(되비침 그림 굽기)은 온전히 다 그림. 안 그러면 반만 구워져 바닥이 어두워짐
    if(inner)return draw.call(R,c,s,g,m,o,q)
    if(tried.has(m)||!fresh(m))return
-   if(n>=many){left++;return}
+   const T=heavy(g,o)
+   if(n>=many||n&&tris+T>4e5){left++;return}/* 한 번에 세모 40만까지 */
+   tris+=T
    n++;tried.add(m);R.state.scissor(dot);R.state.setScissorTest(true)
    inner=true;try{draw.call(R,c,s,g,m,o,q)}finally{inner=false}
   }
-  try{run()}finally{R.renderBufferDirect=draw;R.clear=clear;R.shadowMap.needsUpdate=shadow;R.state.setScissorTest(false);R.setRenderTarget(null);again?.()}
+  try{run()}finally{at.update=up;R.renderBufferDirect=draw;R.clear=clear;R.shadowMap.needsUpdate=shadow;R.state.setScissorTest(false);R.setRenderTarget(null);again?.()}
   if(!n)break
   row.n+=n;row.turns++
   if(!await settle(my))return
@@ -349,7 +375,7 @@ async function prepare(run,again){
   if(my===token&&!lost())await firsts(run,again,my)
   stats.passes++;stats.last={look:Math.round(seen),ms:Math.round(performance.now()-t),freed:Math.round(freed/1e6),sent:Math.round(sent/1e6)}
  }catch(e){console.warn('[gpu46] 한 번에 올림',e)}
- finally{if(busy===p)busy=null;done()}
+ finally{guard46=2;if(busy===p)busy=null;done()}
 }
 // 확대·이동으로 새로 보일 것이 많을 때(12/28): 배율이 1.25배 바뀌거나 화면 1/3 넘게 옮긴 장에만 '무엇을 그릴지' 를 먼저 세어,
 // 올릴 것이 8 MB 넘거나 덜 된 셰이더가 있으면 앞 화면을 그대로 둔 채 여러 장에 나누어 올리고 다 되면 그림(한 장에 몰려 그래픽카드가 멈추지 않게).
@@ -358,9 +384,9 @@ const gateOn=on&&new URLSearchParams(location.search).get('gate46')!=='0'
 let seen46=null
 function ahead(run,again){
  if(!gateOn||busy||lost()||G.Open45?.active&&!G.Open45.painted)return false
- const px=G.Mesh45.px(size),q=seen46
- if(q&&px<q.px*1.25&&px>q.px*.8&&Math.hypot(target.x-q.x,target.z-q.z)<size*.35)return false
- seen46={px,x:target.x,z:target.z}
+ const px=G.Mesh45.px(size),q=seen46,scene=(lower?activeKey:'OUT')+'/'+day
+ if(q&&q.scene===scene&&px<q.px*1.25&&px>q.px*.8&&Math.hypot(target.x-q.x,target.z-q.z)<size*.35)return false
+ seen46={px,x:target.x,z:target.z,scene}
  if(!q)return false/* 층을 막 연 첫 장: prepare 가 이미 올림 */
  G.Prelink26?.arm(1500)
  const t=performance.now(),need=look(run);again?.()
@@ -372,11 +398,42 @@ function ahead(run,again){
  if(bytes<8e6&&!wait&&!news&&!later.size)return false
  const my=++token;let done
  const p=busy=new Promise(ok=>{done=ok});stats.held=(stats.held||0)+1
- ;(async()=>{try{await rest46(my);await send(need,my);await linked(my,6000);if(my===token&&!lost())await firsts(run,again,my)}catch(e){console.warn('[gpu46] 확대',e)}finally{row.ms=Math.round(performance.now()-t);if(busy===p)busy=null;dirty=true;done()}})()
+ ;(async()=>{try{await rest46(my);await send(need,my);await linked(my,20000);if(my===token&&!lost())await firsts(run,again,my)}catch(e){console.warn('[gpu46] 확대',e)}finally{row.ms=Math.round(performance.now()-t);guard46=2;if(busy===p)busy=null;dirty=true;done()}})()
  return true
 }
 // 다른 묶음이 '한 장에 다 하지 말고 나눠 달라' 고 맡긴 일(가까운 사람 얼굴·옷 그림 등): 한 장에 하나씩. 다시 맡기면 이어서 함
 const later=new Set()
+// 나누어 한 뒤의 첫 진짜 그리기 두 장은 앞 장을 카드가 끝낸 다음에만 그림(큐에 겹겹이 쌓여 윈도우가 그래픽을 껐다 켜던 것 막기). true = 이번 장은 쉼
+let guard46=0,fence46=null
+function queued(){
+ if(lost()){guard46=0;fence46=null;return false}
+ const gl=R.getContext()
+ if(guard46&&!fence46){guard46--;fence46={f:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t:performance.now()};gl.flush();return true}
+ if(!fence46)return false
+ if(fence46.f&&gl.getSyncParameter(fence46.f,gl.SYNC_STATUS)!==gl.SIGNALED&&performance.now()-fence46.t<8000)return true
+ if(fence46.f)gl.deleteSync(fence46.f)
+ fence46=null
+ return false
+}
+// 화면이 다 그려져 멈춘 때까지 기다림(사진 찍는 검사용). 검사는 정해진 초 대신 이것을 기다릴 것
+async function calm(max=60000){
+ const t=performance.now()
+ let still=0
+ while(still<5&&performance.now()-t<max){
+  await boot.frame()
+  still=busy||fence46||guard46||loadingFloor||G.R6Health?.lost?0:still+1
+ }
+ return still>=5/* 붙들지 않고 다섯 장 이어짐 = 지금 화면이 요즘 것 */
+}
+// 곧 볼 자리의 셰이더를 쉬는 틈에 미리 걸어 둠(그리지도 기다리지도 않음): 지하 1층은 좁게 열리고 넓히는 순간 40여 개를 새로 만들며 10초 멈췄음
+function scout(run,again){
+ if(!gateOn||busy||lost()||loadingFloor)return false
+ G.Prelink26?.arm(1500)
+ const t=performance.now()
+ try{look(run)}finally{later.clear();again?.()}
+ stats.scout={ms:Math.round(performance.now()-t),programs:R.info.programs.length}
+ return true
+}
 async function rest46(my){
  for(let i=0;later.size&&i<200;i++){
   G.R6Health?.pulse?.();await boot.frame()
@@ -399,7 +456,7 @@ function total(){
 let last=0
 function stamp(now){N.t+=Math.min(100,Math.max(1,now-last));last=now}
 // 그래픽이 끊겼다 되살아난 뒤: 카드에 있던 것은 모두 사라짐
-function reset(){known=new WeakSet();N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0;seen46=null}
+function reset(){known=new WeakSet();N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0;seen46=null;guard46=0;fence46=null}
 // 한도를 넘었을 때만: 화면이 움직인 1.5초(적어도 15장) 동안 안 그린 것을 오래된 것부터
 const IDLE=1500
 function sweep(real){
@@ -424,5 +481,5 @@ function sweep(real){
  }
  stats.now=Math.round(n/1e6)
 }
-G.GPU46={on,stats,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
+G.GPU46={on,stats,queued,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
 })(globalThis)

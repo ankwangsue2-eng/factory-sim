@@ -100,7 +100,7 @@ window.R6Health=(()=>{
  }
  ctx.failure=(e,name)=>{
   if(ctx.stopped)return
-  if(ctx.lost)return/* 끊긴 동안의 오류는 끊김 탓: 되살아날 때(또는 15초 뒤) 한꺼번에 다룸 */
+  if(ctx.lost||ctx.gl?.isContextLost?.())return/* 끊긴 동안의 오류는 끊김 탓(끊김 소식보다 오류가 먼저 올 때도 있음): 되살아날 때(또는 15초 뒤) 한꺼번에 다룸 */
   // 막 되살린 뒤에 난 오류는 그래픽 탓이므로 한 번 새로 엶
   if(performance.now()<mend45&&again45(e?.message||e))return
   halt(e)
@@ -185,7 +185,7 @@ window.R6Health=(()=>{
     if(my!==turn||ctx.lost||ctx.stopped)return
     box.hidden=true;mend45=performance.now()+20000
     boot.stats.restored45=(boot.stats.restored45||0)+1
-   }catch(e){if(my===turn&&!ctx.lost&&!ctx.stopped&&!again45(e?.message||e))halt(e)}
+   }catch(e){if(my===turn&&!ctx.lost&&!ctx.gl.isContextLost()&&!ctx.stopped&&!again45(e?.message||e))halt(e)}
    finally{if(my===turn)ctx.mending=false}
   })
  })
