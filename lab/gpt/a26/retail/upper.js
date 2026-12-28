@@ -1,4 +1,70 @@
 // Sky museum, cultural centre, offices and dining. Dimensions are in plan metres.
+// 미디어아트관 의자 시안(광수 12/29 07:26 "사람 적당히 많이 앉게 배치 다시"). 기본 끔 — 주소에 &seat43=a(강물 위 조약돌 19자리) · &seat43=b(부채꼴 17자리). 둘 다 휠체어 자리 2.
+// 자리 숫자는 여기 한 곳: 돌 = [x, y, 지름, [앉아서 보는 쪽…]], 긴 의자 = [x, y, 길이, 깊이, 보는 쪽, 자리 수, 휜 반지름]. 도면 m, 보는 쪽은 도(0 동·90 북·180 서).
+window.Seat43=(()=>{
+ const {PI,sin,cos,hypot,max,min,round}=Math,rad=PI/180
+ const PLAN={
+  a:{top:'#8F8A99',side:'#45424F',stones:[[10.45,50.38,1.4,[345,35,85,135,185]],[12.41,53.47,1.2,[210,285,0,75]],[15.56,52,1.2,[120,180,240,300]],[13.31,50.33,1.2,[20,80,140,200]],[16.33,58.65,.9,[148,212]]],benches:[],wheels:[[16.2,57.62,180],[16.2,59.68,180]]},
+  b:{top:'#6F8C96',side:'#2F4049',stones:[],benches:[[13.14,50.73,1.8,.45,190,3,4.2],[12.35,52.53,1.8,.45,217,3,4.2],[14.98,50.52,1.8,.45,185,3,6],[14.48,52.44,1.8,.45,204,3,6],[13.42,54.05,1.8,.45,222.5,3,6],[16.65,59.7,1.2,.45,180,2,0]],wheels:[[16.2,57.6,180],[16.2,58.55,180]]}}
+ const ON='' // 고른 안('a'|'b')을 늘 켤 때. python3 tools/seat43_on.py a|b 가 층 자료와 함께 바꿈
+ const key=(/[?&]seat43=([ab0])(?:&|$)/.exec(globalThis.location?.search||'')||[])[1]||ON,plan=PLAN[key],H=.45
+ const OLD=[[10.5,53.65,12.9,54.1],[10.5,55.5,12.9,55.95]] // 지금 의자 둘(층 자료 237·238)
+ const seats=p=>[...p.stones.flatMap(([x,y,D,an])=>an.map(a=>[x+cos(a*rad)*max(.3,D/2-.225),y+sin(a*rad)*max(.3,D/2-.225),a])),
+  ...p.benches.flatMap(([x,y,w,d,a,n])=>Array.from({length:n},(_,i)=>{const t=((i+.5)/n-.5)*w;return [x-sin(a*rad)*t,y+cos(a*rad)*t,a]}))]
+ // 둘레 점(반시계)과 바깥 방향
+ function round43([x,y,D],k){const L=[];for(let i=0;i<40;i++){const t=i/20*PI,r=D/2*(1+.035*cos(2*t+k*2.1)+.018*cos(3*t+k));L.push([x+r*cos(t),y+r*sin(t),cos(t),sin(t)])}return L}
+ function bench43([x,y,w,d,a,,R]){
+  const L=[],c=.17,put=(u,v,nu,nv)=>{const b=R?u/R:0,X=R?(R+v)*sin(b):u,Y=R?(R+v)*cos(b)-R:v,p=nu*cos(b)+nv*sin(b),q=-nu*sin(b)+nv*cos(b),A=(a+90)*rad // v = 등 쪽(+), 앞이 둥근 줄의 안쪽
+   L.push([x+cos(A)*X-sin(A)*Y,y+sin(A)*X+cos(A)*Y,cos(A)*p-sin(A)*q,sin(A)*p+cos(A)*q])}
+  // 뒤로 90도 돌린 자리에서 v+ 가 등 쪽이 되게: u 는 옆, v 는 (보는 쪽의 반대)
+  const W=w/2-.01,V=d/2;for(const [cu,cv,s]of [[W-c,V-c,0],[-W+c,V-c,1],[-W+c,-V+c,2],[W-c,-V+c,3]]){for(let i=0;i<=5;i++){const t=(s+i/5)*PI/2;put(cu+c*cos(t),cv+c*sin(t),cos(t),sin(t))}
+   if(s===0||s===2)for(let i=1;i<10;i++)put((s?-1:1)*(W-c)*(1-i/5),s?-V:V,0,s?-1:1)}
+  return L}
+ function draw(C,T,f,h){
+  if(!plan)return
+  const pos=[],col=[],idx=[],sp=[],sc=[],si=[],top=new T.Color(plan.top).convertSRGBToLinear(),side=new T.Color(plan.side).convertSRGBToLinear()
+  const solid=(L,prof,tone)=>{
+   const N=L.length,at=pos.length/3
+   prof.forEach(([ins,z,m],j)=>{const [i0,z0]=prof[max(0,j-1)],[i1,z1]=prof[min(prof.length-1,j+1)],q=hypot(z1-z0,i1-i0)||1,out=(z1-z0)/q,up=(i1-i0)/q
+    for(const [x,y,nx,ny]of L){pos.push(x-nx*ins,h+z,-(y-ny*ins));const k=tone*(.78+.20*up+.26*out*(-.75*nx+.45*ny)+(j===prof.length-1?.05:0));for(const c of 'rgb')col.push((side[c]+(top[c]-side[c])*m)*k)}})
+   for(let j=0;j+1<prof.length;j++)for(let i=0;i<N;i++){const a=at+j*N+i,b=at+j*N+(i+1)%N;idx.push(a,b,b+N,a,b+N,a+N)}
+   const e=at+(prof.length-1)*N;for(const t of T.ShapeUtils.triangulateShape(Array.from({length:N},(_,i)=>new T.Vector2(pos[3*(e+i)],-pos[3*(e+i)+2])),[]))idx.push(e+t[0],e+t[1],e+t[2])
+   const s=sp.length/3 // 바닥에 닿는 부드러운 그림자
+   for(const [o,a]of [[-.1,1],[.2,0]])for(const [x,y,nx,ny]of L){sp.push(x+nx*o+.02,h+.042,-(y+ny*o-.03));sc.push(a,.5)}
+   for(let j=0;j<1;j++)for(let i=0;i<N;i++){const a=s+j*N+i,b=s+j*N+(i+1)%N;si.push(a,b+N,b,a,a+N,b+N)}
+  }
+  plan.stones.forEach((q,k)=>solid(round43(q,k),[[.085,.036,0],[.05,.055,0],[.012,.095,.03],[0,.16,.1],[0,.25,.22],[.012,.33,.45],[.045,.395,.82],[.1,.43,1],[.18,.446,1],[q[2]*.36,.452,1]],[1,1.04,.96,1.03,.98][k%5]))
+  plan.benches.forEach((q,k)=>solid(bench43(q),[[.07,.036,0],[.045,.055,0],[.01,.09,.03],[0,.15,.1],[0,.26,.22],[.008,.34,.45],[.03,.40,.82],[.065,.435,1],[.11,.45,1]],[1,1.03,.97,1.02,.98,1][k%6]))
+  const geo=(p,c,n,i)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute(n===2?'uv':'color',new T.Float32BufferAttribute(c,n));g.setIndex(i);g.computeVertexNormals();return g}
+  const A=C.add(new T.Mesh(geo(pos,col,3,idx),new T.MeshBasicMaterial({vertexColors:true})));A.name='미디어아트관 의자 시안 43'
+  const sv=document.createElement('canvas');sv.width=64;sv.height=4;{const x=sv.getContext('2d'),g=x.createLinearGradient(0,0,64,0);for(const [k,a]of [[0,0],[.2,.07],[.45,.34],[.67,.68],[1,.85]])g.addColorStop(k,`rgba(8,9,20,${a})`);x.fillStyle=g;x.fillRect(0,0,64,4)}
+  const B=C.add(new T.Mesh(geo(sp,sc,2,si),new T.MeshBasicMaterial({map:new T.CanvasTexture(sv),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2})));B.name='미디어아트관 의자 그림자 43';B.renderOrder=2
+  // 휠체어 자리: 바닥에 은은한 둥근 네모와 그림
+  const cv=document.createElement('canvas');cv.width=140;cv.height=90;const x=cv.getContext('2d');x.strokeStyle=x.fillStyle='#C9DCE6';x.lineCap=x.lineJoin='round';x.lineWidth=3;x.globalAlpha=.16;x.beginPath();x.roundRect(4,4,132,82,14);x.fill();x.globalAlpha=1;x.stroke()
+  x.lineWidth=5;x.beginPath();x.arc(66,24,5.5,0,7);x.fill();x.beginPath();x.moveTo(66,34);x.lineTo(68,51);x.lineTo(83,51);x.lineTo(90,67);x.moveTo(67,41);x.lineTo(80,41);x.stroke();x.beginPath();x.arc(68,56,14,-2.2,-5.75,true);x.stroke()
+  const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=4
+  const mark=new T.MeshBasicMaterial({map:tex,transparent:true,opacity:.6,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})
+  for(const [X,Y]of plan.wheels){const g=new T.PlaneGeometry(1.4,.9);g.rotateX(-PI/2);g.translate(X,h+.043,-Y);const m=C.add(new T.Mesh(g,mark));m.name='미디어아트관 휠체어 자리 43';m.renderOrder=2}
+  if(C.upper20Report)C.upper20Report.seat43={안:key,자리:seats(plan).length,휠체어:plan.wheels.length,세모:(idx.length+si.length)/3}
+ }
+ // 12층에서 내려다보는 11층 속(inside-11F-open) 자료에서 옛 의자 세모만 뺌
+ function open(g,T){if(!plan)return;const P=g.attributes.position,I=g.index.array,k=[];for(let i=0;i<I.length;i+=3)if(![0,1,2].every(j=>{const n=I[i+j],x=P.getX(n),y=-P.getZ(n),z=P.getY(n);return z<.55&&OLD.some(([a,b,c,d])=>x>a-.25&&x<c+.25&&y>b-.25&&y<d+.25)}))k.push(I[i],I[i+1],I[i+2]);g.setIndex(new T.BufferAttribute(new Uint32Array(k),1))}
+ // 층 자료에서 옛 의자 둘을 빼고, 11층 사람 자리(의자 줄 76~83, 쉼 자리 18~25)를 새 자리로 바꿈. 걷는 길은 엔진이 이 줄에서 그때 셈
+ function floor(id,data,people){
+  if(!plan||id!=='11F'&&id!=='12F')return
+  const u=data?.['unit'+parseInt(id)];for(const k of ['items','below'])if(u?.[k])u[k]=u[k].filter(q=>!(q[1].room==='미디어아트관'&&/^(bench|stone43)$/.test(q[1].kind)))
+  if(id!=='11F'||!people||people.seat43)return;people.seat43=key
+  const {D,F}=people,old=D.chairs.flatMap((c,i)=>OLD.some(([a,b,p,q])=>c[0]-260>a&&c[0]-260<p&&18-c[1]>b&&18-c[1]<q)?[i]:[]),rest=old.map(i=>F.rests.findIndex(q=>q[3]===i)),h0=F.upper.chairs[old[0]],way=F.sit9[old[0]]
+  if(!old.length)return // 사람 자료를 새 의자로 이미 다시 만든 뒤
+  if(old.length!==8||rest.includes(-1)){console.warn('[의자 시안 43] 옛 자리를 못 찾음',old.length);return}
+  seats(plan).forEach(([x,y,a],i)=>{const r=v=>round(v*1e3)/1e3,j=old[i]??D.chairs.length,s=(a+90)*rad,yaw=Math.atan2(sin(s),cos(s)),X=260+x,Z=18-y
+   D.chairs[j]=[r(X),r(Z),r(yaw),-1,plan.stones.length?.26:.44,plan.stones.length?.3:H,0,.45,.6];F.upper.chairs[j]=h0;F.sit9[j]=structuredClone(way);F.rests[rest[i]??F.rests.length]=[r(X-.02*sin(yaw)),r(Z-.02*cos(yaw)),r(yaw),j]})
+  for(const [x,y,D0,an]of plan.stones){ // 돌에서 안 앉는 쪽(앉는 쪽은 위 의자 줄이 막음)
+   for(let t=0;t<360;t+=15)if(an.every(a=>Math.abs((t-a+540)%360-180)>=62))D.items.push(['solid',260+x+cos(t*rad)*(D0/2-.1),18-y-sin(t*rad)*(D0/2-.1),.2,.2,t*rad,H,-1])
+  }
+ }
+ return {key,plan,PLAN,seats,draw,open,floor}
+})()
 window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
  const {PI,sin,cos,abs,min,max,hypot,atan2}=Math,half=PI/2
  const walnut='#77513E',ash='#C5A27F',oak='#B78758',metal='#A2ABAA',dark='#263436',brass='#B99764',white='#F4EEDF',ink='#243039',teal='#416869'
@@ -452,6 +518,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
    second.opacity=max(0,(time%1-.75)*4)
   })
  }
+ if(f===11||f===12)window.Seat43.draw(C,T,f,h+dz) // 의자 시안(기본 끔)
  // 장부 43(광수 12/29 05:22 "미디어아트 넣는걸로" · 끄기 &media43=0): 미디어아트관 세 벽과 바닥까지 영상, 벽은 어둡게.
  // 그림은 이미 쓰는 영상 그림 B21 한 장. 문·유도등·경보기 자리는 뚫는다. 안 계단은 밑을 벽으로 막아(안쪽 창고) 그 옆벽에도 비춘다(광수 12/29 06:00). 디딤판·챌판·손잡이·계단판은 제 색. 뒤에서는 안 보이는 한쪽 면(앞벽 낮춰 보기에서 저절로 빠짐).
  if((f===11||f===12)&&!/[?&]media43=0(?:&|$)/.test(globalThis.location?.search||'')){
