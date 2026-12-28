@@ -1,0 +1,25 @@
+[B1] 열림 48초
+1번 B1 지나가는_문: 찍음 6장 → 1번_B1_지나가는_문.jpg | 0.9초 문 59 열림 0.65 사람까지 1.42 m / 1.2초 문 59 열림 1.00 사람까지 1.06 m / 1.6초 문 59 열림 1.00 사람까지 0.87 m / 1.9초 문 59 열림 1.00 사람까지 0.87 m / 2.3초 문 59 열림 1.00 사람까지 0.87 m / 2.6초 문 59 열림 1.00 사람까지 0.87 m
+15번 B1 바닥글자: 찍음 6장 → 15번_B1_바닥글자.jpg | 300.0,-31.0 / 275.0,-31.0 / 325.0,-31.0 / 300.0,10.0 / 275.0,5.0 / 325.0,5.0
+41번 B1 식판_넣는순간: 못 찾음 (기다린 시간 900초) 그때 사람들 [["returnWait",170],["partyWalk",124],["ready",48],["wc33",25],["cook",7],["idle",7],["xLook",5],["stroll",3],["xTidy",2],["xWay",1],["xWayIn",1],["inspect36",1],["eat",1],["view",1]]
+[B2] 열림 38초
+1번 B2 지나가는_문: 못 찾음 (기다린 시간 240초) 그때 사람들 [["toBench",7],["stroll",5],["gate",5],["partyWalk",5],["browse",3],["look",2],["chat",2],["waitPair",1],["sit",1],["liftWait",1]]
+15번 B2 바닥글자: 찍음 6장 → 15번_B2_바닥글자.jpg | 292.0,52.3 / 292.0,33.2 / 292.0,12.0 / 292.0,-61.1 / 308.4,-76.7 / 328.7,-76.7
+[B3] 열림 37초
+1번 B3 지나가는_문: 도구 오류 Page.evaluate: TypeError: Cannot read properties of null (reading 'sim')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:218)
+    at UtilityScript.evaluate (<anonymous>:384:18)
+    at UtilitySc
+15번 B3 바닥글자: 찍음 6장 → 15번_B3_바닥글자.jpg | 245.8,52.3 / 245.8,33.3 / 245.8,14.3 / 245.8,-4.7 / 245.8,-23.7 / 245.8,-42.8
+[B4] 열림 36초
+1번 B4 지나가는_문: 도구 오류 Page.evaluate: TypeError: Cannot read properties of null (reading 'sim')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:218)
+    at UtilityScript.evaluate (<anonymous>:384:18)
+    at UtilitySc
+15번 B4 바닥글자: 찍음 6장 → 15번_B4_바닥글자.jpg | 272.0,43.3 / 272.0,23.0 / 272.0,-0.3 / 286.6,11.7 / 292.0,43.2 / 293.5,-6.1
+[B5] 열림 36초
+1번 B5 지나가는_문: 도구 오류 Page.evaluate: TypeError: Cannot read properties of null (reading 'sim')
+    at eval (eval at evaluate (:377:30), <anonymous>:1:218)
+    at UtilityScript.evaluate (<anonymous>:384:18)
+    at UtilitySc
+15번 B5 바닥글자: 찍음 6장 → 15번_B5_바닥글자.jpg | 272.0,43.3 / 272.0,23.0 / 272.0,-0.3 / 286.6,11.7 / 292.0,43.2 / 293.5,-6.1
