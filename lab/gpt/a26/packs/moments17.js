@@ -1087,6 +1087,15 @@ function legacy37(M,key,batch,i,a,m,t){
  m.last=t
 }
 
+// 들 것이 실제로 그려질 때만 팔을 듦(광수 12/27: 17층 안락의자·13층 교실에서 빈팔을 든 채 멈춤). 그릴 물건이 없는 장면은 몸·팔·다리는 원래 자세 그대로 두고 고개만 장면을 따름. 손뼉·손 흔들기는 그대로
+const show17=/^(?:clap30|wave)$/
+function bare17(m){
+ const c=m.c,r=c.stage
+ if(!r)return !(c.prop&&!m.follow)&&!/^(wave|photo)$/.test(c.style)
+ const q=m.follow?r.other:r
+ if(!m.follow&&(r.tools||c.prop&&!r.items)||q?.items?.length)return false
+ return !show17.test(m.follow?(q?.clip||'clasp30'):c.clips[0])
+}
 function place17(M,key,batch,i,a,m,t,fixed){
  const cue=a.cue29,o=cue.sample,k=a.stature||1,ang=cue.yaw
  const z=cue.off,origin=[a.rx+sin(ang)*z,(fixed??G.PEOPLE_FLOOR?.[key]?.ground??a.f?.ground??0)+(a.lift6||0),a.ry+cos(ang)*z]
@@ -1094,8 +1103,10 @@ function place17(M,key,batch,i,a,m,t,fixed){
  const weight=fixed!=null?1:cue.weight
  // 앉은 사람은 어떤 동작이든 다리(관절 3~8)와 치마(15)는 앉은 그대로 둠: 장면의 다리는 한 가지 의자에 맞춘 것이라 식탁 앞에서는 무릎이 솟고, 안락의자·벤치에서는 무릎이 들리고 발이 떴음(광수 12/27)
  const legs=m.sit||a.sit4>.45?B.slice(i*288+36,i*288+108):null,hem=legs&&B.slice(i*288+180,i*288+192)
+ const bare=fixed==null&&(m.bare??=bare17(m)),keep=bare&&B.slice(i*288,i*288+288)
  M.write(batch,i,o,origin,ang,a,weight,!!a.goal&&!m.sit)
- if(legs){B.set(legs,i*288+36);B.set(hem,i*288+180)}
+ if(keep){const k0=i*288;for(let j=0;j<288;j++){const joint=j/12|0,head=joint===2||joint===21;if(!head||j%4===3)B[k0+j]=keep[j]}}
+ else if(legs){B.set(legs,i*288+36);B.set(hem,i*288+180)}
  m.ori=origin;m.row=i
  // 시작, 끝, 방향 전환에서 두 표본 사이 실제 손바닥 이동량을 제한한다.
  const prev=m.previous||(m.previous=[]),dt=t-m.last
@@ -1435,7 +1446,7 @@ function pose17(a,m,t){
  }
  for(const h of arms)if(!h.elbowPole||!h.direction||!h.wrist.every(Number.isFinite))throw Error('손 좌표 '+k)
  if(m.follow&&style==='child'){chest.yaw=-clamp(face,-.4,.4)*.72;head.yaw=clamp(face,-.88,.88)}
- const weight=alpha*(stages.length<2?1:.58+.42*ease(Math.min(v,1-v)*10))
+ const weight=(m.bare??=bare17(m))?0:alpha*(stages.length<2?1:.58+.42*ease(Math.min(v,1-v)*10)) // 빈손이면 원래 자세
  return {add17:true,sample:o,weight,peer,face,name:k==='camera'?'photo17':k,start:m.start,u}
 }
 // 층별 그림 데이터는 grip_R을 원점으로 구운 삼각형이다. 모델을 처음 손에 들 때만 푼다.
@@ -1596,8 +1607,7 @@ function attach(key,T,scene,batch,bodies){
      const info=base.call(this,list,high,t,medium)
      for(const [a,v] of views)if(!live.has(a)||!live.get(a).c.stage?.tools){v.dispose();views.delete(a)}
      for(const [a,m]of live)if(!m.c.stage&&!data.mount&&G.Motions30?.palm37){
-       const i=list.indexOf(a)
-       if(i>=0)legacy37(G.Motions30,key,batch,i,a,m,t)
+  if(i>=0&&!m.bare)legacy37(G.Motions30,key,batch,i,a,m,t)
      }else if(m.c.stage){
        const i=list.indexOf(a);if(i<0||!a.cue29?.sample)continue
        place17(G.Motions30,key,batch,i,a,m,t)
