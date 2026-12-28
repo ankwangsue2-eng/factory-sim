@@ -4,7 +4,7 @@ async ([k,RINGS,DEPTH,BOX,X0,Y0,X1,Y1,PX,TILES,FLOOR,PORT,DIR])=>{
  for(const [k,v] of [['innerWidth',1500],['innerHeight',600],['devicePixelRatio',1]])Object.defineProperty(window,k,{get:()=>v,configurable:true});resize();
  const post=(n,b)=>fetch(PORT+'/'+DIR+'/'+n,{method:'POST',mode:'no-cors',body:b});
  const q=await enterFloor(k);if(!q)throw Error('no floor');
- q.setInside?.(false);const go=async y=>{q.pose([300,JYP_DATA.levels[parseInt(k)-1]+1,18-y,0,1.2,33]);for(let i=0;i<3;i++){q.render(9.91,true);await boot.frame();await new Promise(r=>setTimeout(r,1200))}for(let n=0,was='',t=Date.now();n<7&&Date.now()-t<150000;){q.render(9.91,true);await boot.frame();await new Promise(r=>setTimeout(r,900));const b=window.BUSY26?.()||0,z=[R.info.memory.textures,R.info.memory.geometries,R.info.programs.length].join();n=!b&&z===was?n+1:0;was=z} // 그림·모양이 다 와서 7번 이어 그대로일 때까지
+ q.setInside?.(false);const go=async t=>{const [y,x=300,yaw=0]=[].concat(t);q.pose([x,JYP_DATA.levels[parseInt(k)-1]+1,18-y,yaw,1.2,33]);for(let i=0;i<3;i++){q.render(9.91,true);await boot.frame();await new Promise(r=>setTimeout(r,1200))}for(let n=0,was='',t=Date.now();n<7&&Date.now()-t<150000;){q.render(9.91,true);await boot.frame();await new Promise(r=>setTimeout(r,900));const b=window.BUSY26?.()||0,z=[R.info.memory.textures,R.info.memory.geometries,R.info.programs.length].join();n=!b&&z===was?n+1:0;was=z} // 그림·모양이 다 와서 7번 이어 그대로일 때까지
  q.C.scene.updateMatrixWorld(true)};await go(TILES[0]);
  try{q.C.deck25?.hidePeople(true)}catch(e){}
  const lv=JYP_DATA.levels[parseInt(k)-1],ox=260,oz=18;
