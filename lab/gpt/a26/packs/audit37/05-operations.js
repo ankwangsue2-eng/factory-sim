@@ -190,7 +190,8 @@ B.inBounds=(a,x,z)=>{
    // 출입구에서 새로 들어오는 사람과 의자에서 일어나는 사람은 일반 보행 검사를 거치지 않는다.
    // 다음 사람이 나올 좌표를 비워 둔다. 이미 그곳에 있으면 멀어지는 쪽을 허용한다.
    const blocks=q=>q&&(q[0]-x)**2+(q[1]-z)**2+1e-7<Math.min(room.gap**2,(q[0]-a.x)**2+(q[1]-a.y)**2)
-   for(const q of a.f.moves||[])if(blocks(q.into))return false
+   // 올 사람이 정해진 문만(전에는 아무도 안 와도 늘 막아 17층 승강기 앞 복도를 휠체어가 못 지나 34초씩 섰음, 12/29)
+   for(const q of a.f.moves||[])if((!q.path||q.booked||q.rider)&&blocks(q.into))return false
    for(const [j,b] of a.f.seat9?.user||[]){
     if(b.f!==a.f||b.chair!==j||Math.abs(b.x-x)>3||Math.abs(b.y-z)>3)continue
     const p=b.seat9?.p||(b.plan9?.j===j&&b.plan9)
