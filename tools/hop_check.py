@@ -3,6 +3,7 @@
 합격: 끊김 0 · 마지막에 바깥으로 돌아왔을 때 떠난 층의 사람·장면이 하나도 안 남음 · JS 기억이 처음 바깥보다 GROW(기본 130) MB 넘게 늘지 않음
 환경: PT 포트(lab/gpt 를 여는 서버, 기본 8977) · D 판(a26) · DPR(1) · W,H(412x915) · Q 주소 덧붙임 · WAIT 층마다 쉬는 ms · NOZOOM=1
       HEADED=1 진짜 그래픽카드로 창을 띄워 잼(도안팀): 이때 CHROME_EXE 로 크롬 자리를 줌
+      WALK=1 걸음마다 남은 층을 붙잡은 길을 가볍게 찾음(기억 적게 듦, 함수 안에 숨은 것은 못 봄)
       WHY=1 끝에 힙 사진을 찍어 남은 층을 누가 붙잡고 있는지 길을 보여 줌(기억 4 GB 넘게 듦)
 한 장이 0.7초 넘게 멈추면 그 장에 새 셰이더 몇 개·처음 그린 셰이더 몇 개·올린 MB 를 같이 적음 → 멈춘 까닭을 가림"""
 import sys,os,json,time
@@ -15,6 +16,14 @@ w('linkProgram',()=>{M.links++});w('useProgram',a=>{cur=a[0]});const d=()=>{if(c
 let last=performance.now();const beat=()=>{const n=performance.now();if(n-last>700)M.stop.push({어디:M.at,ms:Math.round(n-last),셰이더:M.links,처음그림:M.first,버퍼MB:+(M.up/1e6).toFixed(1),그림MB:+(M.tex/1e6).toFixed(1)});M.up=M.tex=M.links=M.first=0;last=n;requestAnimationFrame(beat)};requestAnimationFrame(beat)
 for(const k of ['webglcontextlost','webglcontextrestored'])document.addEventListener(k,()=>M.gl.push([k.slice(12),M.at,Math.round(performance.now())]),true)})()'''
 MARK='''k=>{const C=B5?.C,s=window.People6?.live?.sim;for(const [n,o] of [['장면',C?.scene],['층',C],['사람',s]])if(o&&typeof o==='object'){try{o.__hop='LEAK '+n+' '+k}catch(e){}(HOPR[n+' '+k]=new WeakRef(o))}}'''
+# 가벼운 길 찾기: 창(window)에서 이어지는 물건을 훑어 떠난 층까지의 길을 보여 줌. 함수 안에 숨은 것은 못 봄(그때는 WHY=1)
+WALK='''now=>{const roots={window,S,D,CINEMA:window.CINEMA,traffic:typeof traffic==='undefined'?null:traffic},seen=new Set(),Q=[],P=[],K=[],out={};const put=(o,p,k)=>{if(o===null||typeof o!=='object'&&typeof o!=='function'||seen.has(o)||ArrayBuffer.isView(o)||o instanceof ArrayBuffer||o instanceof Node||o instanceof WeakRef)return;seen.add(o);Q.push(o);P.push(p);K.push(k)}
+for(const k in roots)put(roots[k],-1,k);seen.add(HOPR);seen.add(window.B5);if(window.People6?.live)seen.add(People6.live)
+for(let i=0;i<Q.length&&i<5e6;i++){const o=Q[i];const d=Object.getOwnPropertyDescriptor(o,'__hop')?.value;if(d&&!d.endsWith(now)&&!out[d]){const w=[];for(let j=i;j>=0&&w.length<26;j=P[j])w.push(K[j]+'='+(Q[j].constructor?.name||typeof Q[j])+(Q[j].name&&typeof Q[j].name==='string'?'“'+Q[j].name.slice(0,24)+'”':''));out[d]=w.reverse();continue}
+if(o instanceof Map){let n=0;for(const [k,v] of o){put(k,i,'열쇠');put(v,i,'['+String(typeof k==='object'?'물건':k).slice(0,20)+']')}}else if(o instanceof Set)for(const v of o)put(v,i,'묶음 속')
+if(Array.isArray(o)){if(typeof o[0]==='number'&&typeof o[o.length-1]==='number')continue;for(let k=0;k<o.length;k++)put(o[k],i,k);continue}
+let ks;try{ks=Reflect.ownKeys(o)}catch(e){continue}for(const k of ks){if(o===window&&/^(__q|HOP|HOPR|B5|webkit|on)/.test(String(k)))continue;let v;try{v=Object.getOwnPropertyDescriptor(o,k)}catch(e){continue}if(v&&'value' in v)put(v.value,i,String(k).slice(0,30));else if(v?.get)put(v.get,i,'get '+String(k))}}
+return {본수:Q.length,길:out}}'''
 GC='''async()=>{for(let i=0;i<5;i++){gc();await new Promise(r=>setTimeout(r,250))}return [Math.round(performance.memory.usedJSHeapSize/1e6),Object.keys(HOPR).filter(k=>HOPR[k].deref())]}'''
 def why():
   import numpy as np
@@ -53,9 +62,12 @@ def main():
       if E('NOZOOM')!='1':
         p.evaluate("k=>{HOP.at=k+' 확대';window.__q=readPose();finishInertia();armed=false;const q=readPose();q[5]*=.12;setPose(q);dirty=true}",k);p.wait_for_timeout(5000);p.evaluate("()=>{finishInertia();setPose(__q);dirty=true}");p.wait_for_timeout(600)
       mb,left=p.evaluate(GC);r=p.evaluate("()=>({geo:R.info.memory.geometries,tex:R.info.memory.textures,셰이더:R.info.programs.length,그래픽MB:Math.round(GPU46.total()/1e6),끊김:R6Health.lost||R6Health.stopped,멈춤:HOP.stop.splice(0),사건:HOP.gl.splice(0),처음:HOP.who.splice(0),문:[GPU46.stats.gates||0,GPU46.stats.held||0,GPU46.stats.gate,GPU46.stats.link]})")
-      past=[x for x in left if not x.endswith('#'+str(i))]
+      past=[x for x in left if not x.endswith('#'+str(i))];ways=p.evaluate(WALK,'#'+str(i)) if past and E('WALK')=='1' else None
       if first is None and k=='OUT':first=mb
       print(f"{i} {k:4} 열기 {sec:5.1f}초 · JS {mb} MB · 모양 {r['geo']} · 그림 {r['tex']} · 셰이더 {r['셰이더']} · 그래픽 {r['그래픽MB']} MB · 남은 지난 층 {past or '없음'}"+(' · 끊김!' if r['끊김'] or r['사건'] else ''),flush=True)
+      if ways:
+        print('     가벼운 길: 물건',ways['본수'],'개 봄')
+        for k,v in ways['길'].items():print('      ',k,' → '.join(map(str,v))[:900])
       for x in r['멈춤']:print('     멈춤',json.dumps(x,ensure_ascii=False))
       print('     확대 문(본 수·붙든 수·마지막)',json.dumps(r['문'],ensure_ascii=False))
       if r['처음']:print('     확대하며 처음 그린 셰이더',len(r['처음']),r['처음'][:12])
@@ -66,6 +78,8 @@ def main():
       if past:bad.append('떠난 층이 남음 '+', '.join(past))
       if first is not None and mb-first>int(E('GROW','130')):bad.append(f'JS 기억 {first}→{mb} MB')
     if E('WHY')=='1' and past:
+      # 사진 찍을 기억을 벌려 둠: 그래픽을 놓고, 층과 상관없는 큰 자료표를 버림(화면은 이제 안 씀)
+      p.evaluate('''async()=>{R6Health.stopped=true;for(const k of Object.keys(window))if(/^(PEOPLE_|MOMENTS17_|SERVICE|FOODS6_|PROPS6_|STAFF6_DATA|PACKV|sectionFloors|JYP_DATA|DEPT)/.test(k))try{delete window[k];window[k]=null}catch(e){};try{Loader18.focus('street')}catch(e){};R.getContext().getExtension('WEBGL_lose_context')?.loseContext();for(let i=0;i<4;i++){gc();await new Promise(r=>setTimeout(r,300))}}''')
       c=p.context.new_cdp_session(p);f=open(TMP,'w');c.on('HeapProfiler.addHeapSnapshotChunk',lambda e:f.write(e['chunk']));c.send('HeapProfiler.takeHeapSnapshot',{'reportProgress':False});p.wait_for_timeout(500);f.close()
     b.close()
   if E('WHY')=='1' and past:why();os.unlink(TMP)
