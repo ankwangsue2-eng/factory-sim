@@ -13,7 +13,7 @@ with sync_playwright() as w:
   for f in fl:
     er=[];p=b.new_page(viewport={'width':390,'height':640},device_scale_factor=1.5);p.set_default_timeout(600000);p.on('pageerror',lambda e:er.append(str(e)[:200]))
     p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
-    p.evaluate('k=>enterFloor(k)',f);p.evaluate('async()=>{for(let i=0;i<900&&!window.People6?.live?.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2500);p.evaluate(SET);p.evaluate('()=>{for(let i=0;i<20;i++)S9.go(.3)}')
+    p.evaluate('k=>enterFloor(k).then(()=>0)',f);p.evaluate('async()=>{for(let i=0;i<900&&!window.People6?.live?.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2500);p.evaluate(SET);p.evaluate('()=>{for(let i=0;i<20;i++)S9.go(.3)}')
     t=p.evaluate('()=>{const S=supply33.cart34,r=S.rows.filter(r=>r.level===People6.live.key&&r.home>supply33.now).sort((a,b)=>a.beg-b.beg)[0];if(!r)return null;if(r.beg-.2>supply33.now)supply33.sync(r.beg-.2);return [supply33.now,r.beg,r.home]}')
     if not t:print('못 잼',f,'남은 수레 시간표 없음',p.evaluate('()=>JSON.stringify([supply33.now,supply33.cart34.rows.map(r=>[r.level,r.beg|0,r.home|0])])'),flush=True);p.close();bad+=1;continue
     R=[]

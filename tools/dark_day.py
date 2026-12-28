@@ -15,7 +15,7 @@ with sync_playwright() as w:
   for f in sys.argv[2:]:
     p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True);p.set_default_timeout(600000)
     p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav,button{display:none!important}')
-    p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(5000);y=p.evaluate('()=>readPose()[1]');n0=len(bad)
+    p.evaluate('k=>enterFloor(k).then(()=>0)',f);p.wait_for_timeout(5000);y=p.evaluate('()=>readPose()[1]');n0=len(bad)
     # 건물 테두리(도면 점)를 그 층 바닥 높이로 비춘 안쪽만
     ring=p.evaluate('()=>JYP_DATA.outer.map(q=>[q[0]+260,18-q[1]])') if f.endswith('F') else None
     I={}

@@ -12,7 +12,7 @@ with sync_playwright() as w:
     p=b.new_page(viewport={'width':600,'height':600},user_agent=UA);p.set_default_timeout(600000)
     try:
       p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
-      p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(5000)
+      p.evaluate('k=>enterFloor(k).then(()=>0)',f);p.wait_for_timeout(5000)
       r=p.evaluate('''k=>{const c=Life20.center6,L=c?.poses||[],o=L.find(o=>o.id===k),low=L.filter(o=>o.h<20);return {n:L.length,low:low.length,time:c?.time,o:o&&{x:o.x,y:o.y,h:o.h,k:o.k,item:o.item,level:o.level},eg:low.slice(0,6).map(o=>[o.id,+o.x.toFixed(1),+o.y.toFixed(1),o.h,o.k])}}''',who)
       print(f,json.dumps(r,ensure_ascii=False),flush=True)
       if r['o']:

@@ -24,7 +24,7 @@ with sync_playwright() as w:
   for f in sys.argv[1:]:
     p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=1,has_touch=True,is_mobile=True);p.set_default_timeout(900000)
     p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
-    if f!='밖':p.evaluate('k=>enterFloor(k)',f)
+    if f!='밖':p.evaluate('k=>enterFloor(k).then(()=>0)',f)
     p.wait_for_timeout(5000);y=p.evaluate('()=>readPose()[1]')
     for n,q in ([('정문앞',[300,1,39,.0,.4,40]),('위',[300,1,-8,0,1.0,140])] if f=='밖' else [('전체',None),('가까이',[300,y,0,0,1.0,46])]):
       if q:p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',q);p.wait_for_timeout(7000)

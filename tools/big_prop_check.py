@@ -43,7 +43,7 @@ with sync_playwright() as w:
     p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=1,user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(900000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:200]))
     p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
     p.evaluate("()=>{window.SCN=new Map();const o=R.render;R.render=function(s,c){SCN.set(s,c);return o.call(this,s,c)}}")
-    p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(2500)
+    p.evaluate('k=>enterFloor(k).then(()=>0)',f);p.wait_for_timeout(2500)
     if mn is not None:p.evaluate('m=>Day33.seek(m)',mn)
     y=p.evaluate('()=>readPose()[1]');p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[307,y,-8,0,1.2,376]);p.wait_for_timeout(3500)
     p.evaluate("()=>{window.CAM9=[...SCN.entries()].find(([s])=>s===People6.live.scene)?.[1]||[...SCN.values()].find(c=>c.isOrthographicCamera&&c.right>2);window.BUSY9=requestAnimationFrame;window.requestAnimationFrame=()=>0;Object.defineProperty(R.domElement,'clientHeight',{configurable:true,get:()=>15000})}")

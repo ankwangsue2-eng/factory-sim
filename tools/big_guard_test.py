@@ -9,7 +9,7 @@ with sync_playwright() as w:
   b=w.chromium.launch(executable_path=os.environ.get('CHROME_EXE') or None,args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=1,user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(600000);er=[];log=[];p.on('pageerror',lambda e:er.append(str(e)[:200]));p.on('console',lambda m:log.append(m.text[:400]) if '큰 물건' in m.text or 'shader' in m.text.lower() else None)
   p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
-  p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(4000)
+  p.evaluate('k=>enterFloor(k).then(()=>0)',f);p.wait_for_timeout(4000)
   print('보통 때 막힌 것',p.evaluate('()=>[Big6.n,JSON.stringify(Big6.list)]'))
   p.evaluate("""()=>{paused=true;const L=People6.live,n=L.sim.frames[L.key].nav;const a=window.ACT=[...L.sim.active].find(a=>a.role==='guest'&&!a.ride6&&!a.wc33&&!(a.sit4>.1)&&n.free(a.rx,a.ry,.6));finishInertia();armed=false;view=-2;setPose([a.rx,readPose()[1],a.ry,0,1.0,9]);dirty=true;window.HOLD=a.carry6}""")
   def shot(n):

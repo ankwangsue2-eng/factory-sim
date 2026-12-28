@@ -10,7 +10,7 @@ with sync_playwright() as w:
   for f in F:
     p=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2,has_touch=True,is_mobile=True);p.set_default_timeout(600000)
     p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav,button{display:none!important}')
-    p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(6000);y=p.evaluate('()=>readPose()[1]');n=int(f[:-1])
+    p.evaluate('k=>enterFloor(k).then(()=>0)',f);p.wait_for_timeout(6000);y=p.evaluate('()=>readPose()[1]');n=int(f[:-1])
     H=[(v[0],[v[1],v[2],v[3],v[4]]) for v in p.evaluate("""n=>(window.sectionFloors12?.[n-1]?.voids||[]).map(([l],i)=>{const x=l.map(q=>q[0]),y=l.map(q=>q[1]);return ['통공간'+(i+1),(Math.min(...x)+Math.max(...x))/2+260,18-(Math.min(...y)+Math.max(...y))/2,Math.max(...x)-Math.min(...x),Math.max(...y)-Math.min(...y)]})""",n)]
     if 8<=n<=12:H.append(('둥근구멍',[300,-51.65,10,10]))
     if n<=11:H+=[('에스컬서',[277,-20.5,3,9]),('에스컬동',[323,-20.5,3,9])]

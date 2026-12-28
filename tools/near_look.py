@@ -43,7 +43,7 @@ with sync_playwright() as w:
     try:
       p=b.new_page(viewport={'width':480,'height':480},device_scale_factor=1.5,user_agent=UA,has_touch=True,is_mobile=True);p.set_default_timeout(600000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:200]))
       p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
-      p.evaluate('k=>enterFloor(k)',f);p.wait_for_timeout(2500);os.environ.get('MIN') and p.evaluate('m=>Day33.seek(m)',int(os.environ['MIN']))
+      p.evaluate('k=>enterFloor(k).then(()=>0)',f);p.wait_for_timeout(2500);os.environ.get('MIN') and p.evaluate('m=>Day33.seek(m)',int(os.environ['MIN']))
       p.evaluate('async()=>{for(let i=0;i<900&&window.People6&&People6.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(20000)
       y=p.evaluate('()=>readPose()[1]');r=p.evaluate(PICK,[N,({'only':1,'list':SP} if SP else None) or ((FIXS.get(f) or [[307,-34,'가운데']]) if os.environ.get('FIX') else None)]);json.dump(r,open(f'{out}/근_{f}.json','w'),ensure_ascii=False);print(f,'사람',r.get('all'),r.get('kinds'),r.get('err',''),flush=True)
       for i,s in enumerate(r['spots'],1):

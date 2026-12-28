@@ -43,7 +43,7 @@ with sync_playwright() as w:
   try:
     p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/'+os.environ.get('DIR','a26')+'/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
     OUT=F in('밖','OUT','바깥')
-    if not OUT:p.evaluate('k=>enterFloor(k)',F)
+    if not OUT:p.evaluate('k=>enterFloor(k).then(()=>0)',F)
     p.wait_for_timeout(2500);os.environ.get('MIN') and p.evaluate('m=>Day33.seek(m)',int(os.environ['MIN']))
     p.evaluate('async()=>{for(let i=0;i<900&&window.People6&&People6.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');print(tag,'갈고리',p.evaluate(HOOK),flush=True);p.wait_for_timeout(20000)
     r=p.evaluate(DUMP,[F]);r['errors']=er[:5];r['warn']=warn[:8];y=r['pose'][1] if isinstance(r.get('pose'),list) else 1
