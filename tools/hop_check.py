@@ -8,10 +8,10 @@
 import sys,os,json,time
 from playwright.sync_api import sync_playwright
 E=os.environ.get;TMP=E('TMP_HEAP','/tmp/hop.heapsnapshot')
-JS='''(()=>{const P=WebGL2RenderingContext.prototype,M=window.HOP={up:0,tex:0,links:0,first:0,stop:[],gl:[],at:'시작'},seen=new WeakSet();let cur=null
+JS='''(()=>{const P=WebGL2RenderingContext.prototype,M=window.HOP={up:0,tex:0,links:0,first:0,stop:[],who:[],gl:[],at:'시작'},seen=new WeakSet();let cur=null
 const w=(n,f)=>{const o=P[n];P[n]=function(...a){const r=o.apply(this,a);try{f(a)}catch(e){}return r}},size=s=>(s?.videoWidth||s?.width||0)*(s?.videoHeight||s?.height||0)*4
 w('bufferData',a=>{M.up+=typeof a[1]==='number'?a[1]:a[1]?.byteLength||0});w('texImage2D',a=>{M.tex+=a.length>8?(a[8]?a[3]*a[4]*4:0):size(a[5])});w('texSubImage2D',a=>{M.tex+=a.length>7?a[4]*a[5]*4:size(a[6])})
-w('linkProgram',()=>{M.links++});w('useProgram',a=>{cur=a[0]});const d=()=>{if(cur&&!seen.has(cur)){seen.add(cur);M.first++}};for(const n of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])w(n,d)
+w('linkProgram',()=>{M.links++});w('useProgram',a=>{cur=a[0]});const d=()=>{if(cur&&!seen.has(cur)){seen.add(cur);M.first++;const o=M.now;if(o&&/확대/.test(M.at)){const n=[];for(let q=o;q&&n.length<3;q=q.parent)if(q.name)n.push(q.name);M.who.push(M.at+': '+(n.join(' < ')||o.type)+' / '+(o.material?.name||o.material?.type||'여러 재료'))}}};for(const n of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])w(n,d)
 let last=performance.now();const beat=()=>{const n=performance.now();if(n-last>700)M.stop.push({어디:M.at,ms:Math.round(n-last),셰이더:M.links,처음그림:M.first,버퍼MB:+(M.up/1e6).toFixed(1),그림MB:+(M.tex/1e6).toFixed(1)});M.up=M.tex=M.links=M.first=0;last=n;requestAnimationFrame(beat)};requestAnimationFrame(beat)
 for(const k of ['webglcontextlost','webglcontextrestored'])document.addEventListener(k,()=>M.gl.push([k.slice(12),M.at,Math.round(performance.now())]),true)})()'''
 MARK='''k=>{const C=B5?.C,s=window.People6?.live?.sim;for(const [n,o] of [['장면',C?.scene],['층',C],['사람',s]])if(o&&typeof o==='object'){try{o.__hop='LEAK '+n+' '+k}catch(e){}(HOPR[n+' '+k]=new WeakRef(o))}}'''
@@ -45,18 +45,19 @@ def main():
     b=w.chromium.launch(headless=not heads,args=args,**({'executable_path':exe} if exe else {}))
     p=b.new_page(viewport={'width':int(E('W','412')),'height':int(E('H','915'))},device_scale_factor=float(E('DPR','1')));p.set_default_timeout(400000);nav=[0];p.on('load',lambda *_:nav.__setitem__(0,nav[0]+1))
     p.on('pageerror',lambda e:(bad.append('오류 '+str(e)[:160]),print('오류',str(e)[:300],flush=True)));p.add_init_script(JS)
-    p.goto(f"http://127.0.0.1:{E('PT','8977')}/{E('D','a26')}/index.html?people=1&carfine=1"+E('Q',''),wait_until='domcontentloaded');p.evaluate('async()=>{window.HOPR={};return !!(await window.ready)}');first=None
+    p.goto(f"http://127.0.0.1:{E('PT','8977')}/{E('D','a26')}/index.html?people=1&carfine=1"+E('Q',''),wait_until='domcontentloaded');p.evaluate('async()=>{window.HOPR={};const ok=!!(await window.ready),d=R.renderBufferDirect;R.renderBufferDirect=function(c,s,g,m,o,q){HOP.now=o;try{return d.call(this,c,s,g,m,o,q)}finally{HOP.now=null}};return ok}');first=None
     for i,k in enumerate(seq):
       p.evaluate("k=>{HOP.at=k+' 열기'}",k);t=time.time()
       ok=p.evaluate("async k=>k==='OUT'?(lower&&leaveB5(),true):!!(await enterFloor(k))",k);sec=time.time()-t;p.wait_for_timeout(int(E('WAIT','8000')))
       if k!='OUT':p.evaluate(MARK,f'{k}#{i}')
       if E('NOZOOM')!='1':
         p.evaluate("k=>{HOP.at=k+' 확대';window.__q=readPose();finishInertia();armed=false;const q=readPose();q[5]*=.12;setPose(q);dirty=true}",k);p.wait_for_timeout(5000);p.evaluate("()=>{finishInertia();setPose(__q);dirty=true}");p.wait_for_timeout(600)
-      mb,left=p.evaluate(GC);r=p.evaluate("()=>({geo:R.info.memory.geometries,tex:R.info.memory.textures,셰이더:R.info.programs.length,그래픽MB:Math.round(GPU46.total()/1e6),끊김:R6Health.lost||R6Health.stopped,멈춤:HOP.stop.splice(0),사건:HOP.gl.splice(0)})")
+      mb,left=p.evaluate(GC);r=p.evaluate("()=>({geo:R.info.memory.geometries,tex:R.info.memory.textures,셰이더:R.info.programs.length,그래픽MB:Math.round(GPU46.total()/1e6),끊김:R6Health.lost||R6Health.stopped,멈춤:HOP.stop.splice(0),사건:HOP.gl.splice(0),처음:HOP.who.splice(0)})")
       past=[x for x in left if not x.endswith('#'+str(i))]
       if first is None and k=='OUT':first=mb
       print(f"{i} {k:4} 열기 {sec:5.1f}초 · JS {mb} MB · 모양 {r['geo']} · 그림 {r['tex']} · 셰이더 {r['셰이더']} · 그래픽 {r['그래픽MB']} MB · 남은 지난 층 {past or '없음'}"+(' · 끊김!' if r['끊김'] or r['사건'] else ''),flush=True)
       for x in r['멈춤']:print('     멈춤',json.dumps(x,ensure_ascii=False))
+      if r['처음']:print('     확대하며 처음 그린 셰이더',len(r['처음']),r['처음'][:12])
       if r['사건']:print('     사건',r['사건']);bad.append(k+' 끊김')
       if not ok or r['끊김']:bad.append(k+' 안 열림')
     if nav[0]>1:bad.append('새로고침 %d번'%(nav[0]-1))
