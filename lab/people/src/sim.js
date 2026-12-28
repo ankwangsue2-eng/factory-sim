@@ -862,11 +862,14 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  }
  function rideDone(a){
    const r=a.ride6,q=r.port
-   if(home38&&a.tile38?.live&&Math.hypot(a.x-a.tile38.x,a.y-a.tile38.z)>.2)return
+   // 그림 몸(tile38)이 내리는 점까지 못 갔으면 기다림. 단, 올라온 사람끼리 한 점을 두고 서로 막아 내리는 곳에 뭉쳐 굳었으므로(5층 서쪽), 1초 넘게 못 가면 지금 선 자리에서 바로 걸어 나감
+   const b9=home38&&a.tile38?.live?a.tile38:null,far9=b9?Math.hypot(a.x-b9.x,a.y-b9.z):0;let p9=null
+   if(!r.out&&b9&&q.type==='escalator'){r.wait9??=time;const n=q.f.nav,i=q.into;if(time-r.wait9>1&&far9<1.3&&n.free(b9.x,b9.z,.27)&&n.line(b9.x,b9.z,i[0],i[1],.25))p9=[b9.x,b9.z,i[2]]}
+   if(far9>.2&&!p9)return
    if(r.out&&q.type==='elevator'){r.end??=time;if(lift.open(q.id)>.02&&time-r.end<9)return}// 문이 닫힐 때까지 칸 안에 서 있음
    if(r.out){riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null;stop(a,'outside',10,gTime('outside'));return}
-   const f=q.f,p=q.into
-   if(f.nav.near(p[0],p[1],null,q.type==='elevator'?.78:.62))return
+   const f=q.f,p=p9||q.into
+   if(f.nav.near(p[0],p[1],null,q.type==='elevator'?.78:p9?.45:.62))return
    riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null
    const keep=[a.rx,a.ry,a.ra,a.motion4,a.foot,a.four,a.actor4,a.walk]
    spawn(a,f,p);[a.rx,a.ry,a.ra,a.motion4,a.foot,a.four,a.actor4,a.walk]=keep;a.a=a.pa=p[2]
