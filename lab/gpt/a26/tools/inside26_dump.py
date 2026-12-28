@@ -56,6 +56,8 @@ def dump(floors):
   for f in (OUT/k).glob('*'):f.unlink()
   box=[18,-13,62,16] if k=='1F' else [54,8,68.5,28,11.5,8,26,28] if k=='4F' else []
   calls.append(('inside_'+k,[k,rings(k),17,box,-1,-13,81,79,24,TILES[k],True,None,k]))
+ for k in floors: # 뽑는 순간의 진열 지문 → 구워 담을 때 tools/inside_stamp.json 에 적힘
+  if not k.startswith('cafe'):subprocess.run(['node',str(A.parents[2]/'tools/inside_fresh_check.cjs'),'--지문',k,str(OUT/k/'stamp.json')],check=True)
  run(A/'tools/inside26.js',calls)
  for k in floors:print(k,'뽑기','됨' if (OUT/k/'info.json').exists() else '안 됨',round(time.time()-t),'초',flush=True)
 if __name__=='__main__':dump(sys.argv[1:])
