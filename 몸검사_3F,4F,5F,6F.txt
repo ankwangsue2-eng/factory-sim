@@ -1,0 +1,14 @@
+판 19ca9e639
+[3F] 한 장 0.3초 134장 · 한 번에 357명 · 잰 수 47954(걷는 중 24047, 앉음 467, 손 짐 25568, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 258초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 0번 · 짐 0.15 m 넘음 6번
+    정한 동작으로 낮춘 것(세지 않음) {"act7+숙여집기 look": 59, "숙임 act7+숙여집기 look": 8, "팔 act7 look": 4, "팔 hands7+hand8 at_xSale": 11, "숙임 hands7+hand8 at_xSale": 6, "팔 target+sale7 pay": 5, "팔 target at_pay": 5, "팔 v36 visit36": 1, "팔 o35 outfitWait35": 1, "숙임 hands7+hand8+sale7 xSale": 1}
+[4F] 한 장 0.3초 134장 · 한 번에 366명 · 잰 수 48982(걷는 중 25999, 앉음 350, 손 짐 27070, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 328초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 5번 · 짐 0.15 m 넘음 5번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 act7 look": 21, "숙임 v36 visit36": 9, "팔 v36 visit36": 4, "숙임 act7 look": 11, "팔 moment17+장면16(벽 26칸 빈자리 채우기|shelf30) ready": 2, "팔 hands7+hand8 at_xSale": 16, "숙임 hands7+hand8 at_xSale": 8, "팔 target+sale7 pay": 7, "팔 target at_pay": 6, "팔 o35 outfitWait35": 1, "팔 moment17+장면16(벽 26칸 빈자리 채우기|shelf30) idle": 1, "o35+숙여집기 outfitWait35": 5, "팔  view": 2, "팔  center": 1}
+[5F] 한 장 0.3초 134장 · 한 번에 368명 · 잰 수 49510(걷는 중 24649, 앉음 536, 손 짐 26377, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 205초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 2번 · 짐 0.15 m 넘음 3번
+    정한 동작으로 낮춘 것(세지 않음) {"숙임 o35 outfitWait35": 29, "act7+숙여집기 look": 11, "팔 act7 look": 19, "팔 moment17+장면17(채 머리 덮개로 인형 놀이|whisper30) partyWalk": 1, "팔 moment17+장면43(신발벽 높은 칸 꺼내기|shelf30) salesReady36": 2, "팔 v36 visit36": 1, "팔 moment17+장면22(높은 농구화 신고 점프 재기|mirror30) look": 1, "팔 moment17+장면2(거리 측정기로 중정 보기|photoFinder) partyWalk": 1, "팔 moment17+장면43(신발벽 높은 칸 꺼내기|shelf30) ready": 1, "팔 moment17+장면43(신발벽 높은 칸 꺼내기|shelf30) stockCheck": 1, "팔 hands7+hand8 at_xSale": 9, "숙임 hands7+hand8 at_xSale": 4, "팔  view": 2, "팔 target+sale7 pay": 3, "팔 target at_pay": 3, "팔  center": 1}
+[6F] 한 장 0.3초 134장 · 한 번에 217명 · 잰 수 29257(걷는 중 14544, 앉음 275, 손 짐 13076, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 174초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 1번 · 짐 0.15 m 넘음 3번
+    정한 동작으로 낮춘 것(세지 않음) {"숙임 moment17+장면29(바닥 블록 줍기|measure30) ready": 10, "moment17+장면29(바닥 블록 줍기|measure30) ready": 24, "팔 act7 look": 18, "팔 v36 visit36": 4, "act7+숙여집기 look": 35, "숙임 act7+숙여집기 look": 9, "팔 moment17+장면6(선장 모자 쓰고 지시하기|tryOn,guide) look": 1, "숙임 v36 visit36": 5, "팔 hands7+hand8 at_xSale": 20, "숙임 hands7+hand8 at_xSale": 10, "moment17+장면29(바닥 블록 줍기|measure30) stockCheck": 14, "팔 o35 outfitWait35": 5, "숙임 moment17+장면29(바닥 블록 줍기|measure30) stockCheck": 7, "팔 target+sale7 pay": 8, "팔 target at_pay": 7, "moment17+장면29(바닥 블록 줍기|measure30) salesReady36": 9, "숙임 moment17+장면29(바닥 블록 줍기|measure30) salesReady36": 4, "팔  view": 1, "숙임 hands7+hand8+sale7 xSale": 2, "팔 hands7+duty36 xWay": 1, "팔  center": 1}
+전체 4 층 걸린 사람 0 화면 오류 0
