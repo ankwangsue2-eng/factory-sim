@@ -53,6 +53,18 @@ function run(v,q){ // 한 주소 조건에서 부르는 것 전부
  more['글자로 적힌 주소']=[...v.lit].filter(x=>!/^packs\/(plates11|crew16|streetBody|versions)/.test(x)).sort()
  return{first:tags,floors,more}
 }
+// 일부러 앞으로 옮긴 묶음: 이름 → [이제 그 앞에 서도 되는 묶음들, 까닭]. 여기 적힌 짝만 순서가 바뀌어도 됨(12/28). 늘릴 때는 옮긴 묶음이 읽힐 때 그 묶음들을 안 쓰는지 볼 것
+const MOVED={
+ 'people-body.js':['cars26.js yard38.js street.js streetView.js people6.js streetFoot.js','몸 자료(값 하나만 넣음). 거리 사람도 옷장·얼굴표를 같이 쓰게 거리보다 먼저 받음(12/27 merge40)'],
+ 'audit36/01-hours.js':['glass26.js gates26.js escalator26.js sign26.js','영업시간. 뒤에 생긴 audit36~39 가 한 줄로 이어 읽어서 앞으로 옮김, 유리·문·에스컬·안내판을 안 씀(12/27 merge39)'],
+ 'audit36/02-family.js':['glass26.js gates26.js escalator26.js sign26.js','위와 같음'],
+}
+// 순서가 뒤바뀐 짝. 같은 묶음을 두 번 부르면 처음 것만 진짜로 읽힘(Loader18 의 memo) → 처음 나온 자리끼리 견줌
+function swapped(a,b){
+ const x=[...new Set(a)].filter(f=>b.includes(f)).map(f=>f.replace(/^packs\//,'')),at=new Map([...new Set(b)].map((f,i)=>[f.replace(/^packs\//,''),i])),out=[]
+ for(let i=0;i<x.length;i++)for(let j=i+1;j<x.length;j++)if(at.get(x[i])>at.get(x[j])&&!MOVED[x[j]]?.[0].split(' ').includes(x[i]))out.push(x[j]+' 이(가) '+x[i]+' 앞으로 감')
+ return out
+}
 const bare=u=>u.replace(/\?.*$/,'').normalize('NFC')
 if(require.main===module){
  const av=process.argv.slice(2),args=av.filter(x=>!x.startsWith('--')),show=av.includes('--표'),A=args[0]&&open(args[0]),B=open(args[1]);let bad=0
@@ -65,8 +77,8 @@ if(require.main===module){
     if(!B.list[w])X(`없는 파일을 부름 ${q||'(없음)'} ${k}: ${f}`)
     else if(v&&w!=='vista26/config.js'&&v!==B.list[w])X(`번호가 내용과 다름 ${k}: ${u} ≠ ${B.list[w]}`)}
    if(!O)continue
-   const a=(O[k]||[]).map(bare),b=N[k].map(bare),miss=a.filter(x=>!b.includes(x)),add=b.filter(x=>!a.includes(x)),same=a.join()===b.join(),keep=a.filter(x=>b.includes(x)).join()===b.filter(x=>a.includes(x)).join()
-   if(miss.length)X(`빠짐 ${q||'(없음)'} ${k}: ${miss.slice(0,5).join(' ')}`);else if(!keep)X(`순서가 다름 ${q||'(없음)'} ${k}`)
+   const a=(O[k]||[]).map(bare),b=N[k].map(bare),miss=a.filter(x=>!b.includes(x)),add=b.filter(x=>!a.includes(x)),same=a.join()===b.join(),turn=same?[]:swapped(a,b)
+   if(miss.length)X(`빠짐 ${q||'(없음)'} ${k}: ${miss.slice(0,5).join(' ')}`);else if(turn.length)X(`순서가 다름 ${q||'(없음)'} ${k}: ${turn.slice(0,3).join(', ')}`)
    if(add.length&&!show)console.log(`더함 ${q||'(없음)'} ${k}: ${add.slice(0,5).join(' ')}`)
    ;(rows[k]??=[]).push(same?a.length+'=':`${a.length}→${b.length}`)
   }

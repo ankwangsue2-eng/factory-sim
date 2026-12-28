@@ -10,7 +10,7 @@ R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..');os.chdir(R)
 A='lab/gpt/a26'
 # 이름, 명령, 무엇을, 세는 법(정규식 → 수), 허용
 CHECKS=[
- ('시설',['python3','tools/facility_check.py'],'방마다 할 일에 필요한 물건',r'모두\s+\d+\s+\d+\s+\d+\s+(\d+)',0),
+ ('시설',['python3','tools/facility_check.py'],'방마다 할 일에 필요한 물건, 채운 물건끼리·진열대와 겹침(12/28 부터 겹침도 막음)',None,0),
  ('표지·소화기',['python3','tools/exit_sign_check.py'],'유도등 색·화살표·방향·간격, 기댈 곳 없는 소화기',None,0),
  ('주방 기계',['python3','tools/kitchen_check.py'],'오븐·냉장고 문 앞, 진열대 방향',r'→ 막힘·등진 것 (\d+)개',0),
  ('혼자 선 문',['node','tools/lone_door_check.js'],'벽 없는 문, 에스컬 화살표',r'X (\d+)건',0),
@@ -30,6 +30,7 @@ CHECKS=[
  ('승강기 겹침',['node','tools/lift_face_check.cjs'],'깜빡이는 겹친 면',r'모두 (\d+) 건',0),
  ('위아래 이음',['node','tools/vertical_check.js'],'계단·승강기·에스컬·샤프트·기둥·옥상이 층마다 같은 자리(1 cm). 예외는 그 파일 EXC 에 까닭과 함께',r'1 cm 넘는 어긋남 (\d+)건',0),
  ('지하 기둥·걷는 길',['python3','tools/basement_lane_check.py'],'지하 2~5층: 찻길·건널목·파란 길 위 기둥 0, 기둥이 층마다 같은 자리·줄 간격, 파란 길·건널목 너비 1.8 m 한 값(1 cm), 턱 0. 못 넓히는 곳은 그 파일 BAND_EXC 에 까닭',r'어긋남 (\d+)건',0),
+ ('지하 차',['node','tools/cars38_check.cjs'],'지하 2~5층 차끼리·사람·기둥과 겹침, 칸 밖에 선 차, 갑자기 생기고 사라짐(시각 일곱 번 건너뛰고 세 번 흐름)',r'문제 (\d+)',0),
  ('유리 안 자료',['python3','tools/inside_bin_check.py'],'유리 안 실내 자료 칸 자리·깨진 유리 세모',r'어긋남 (\d+)건',0),
  ('안팎 경사로',['node','tools/ramp_out_check.js'],'바깥 땅 경사로 구덩이와 지하 경사로의 폭(3곳), 직원 경사로 높이. 들어감·나감 높이는 위아래 이음 10번',r'어긋남 (\d+)건',0),
 ]

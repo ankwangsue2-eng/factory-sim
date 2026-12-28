@@ -28,7 +28,14 @@ def read(p):return open(os.path.join(ROOT,'packs',p),encoding='utf8').read()
 def b1():
     s=read('market.js');deck=cut(s,s.index('const deck=')+11)
     f=s[s.index('function closeFronts26(D){'):s.index('async function fitOut(')]
-    r=subprocess.run(['node','-e',f+'\nlet t="";process.stdin.on("data",d=>t+=d).on("end",()=>{const D=JSON.parse(t);closeFronts26(D);process.stdout.write(JSON.stringify({objs:D.objs,walls:D.walls,doors:D.doors}))})'],input=deck,capture_output=True,text=True,check=True)
+    run='\nlet t="";process.stdin.on("data",d=>t+=d).on("end",()=>{const D=JSON.parse(t);closeFronts26(D);process.stdout.write(JSON.stringify({objs:D.objs,walls:D.walls,doors:D.doors}))})'
+    pre='';got=[] # 이 함수가 쓰는 위쪽 표(way41b·drop42 …)는 없다고 할 때마다 market.js 에서 찾아 앞에 붙임 — 표가 새로 생겨도 검사가 멈추지 않게(12/27 way42 뒤로 멈춰 있었음)
+    while 1:
+        r=subprocess.run(['node','-e',pre+f+run],input=deck,capture_output=True,text=True)
+        if not r.returncode:break
+        m=re.search(r'ReferenceError: (?:Cannot access )?[\'"]?(\w+)[\'"]? (?:is not defined|before)',r.stderr);k=m and m[1];w=s.find('\nconst '+k+'=') if k else -1
+        if w<0 or k in got:raise SystemExit('지하 1층 자료를 못 읽음: '+(m[0] if m else r.stderr[-300:]))
+        w+=1;e=s.index('\n',w);line=s[w:e];got.append(k);pre=(line if line.rstrip()[-1]!='[' and line.count('[')==line.count(']') else s[w:s.index('\n]',w)+2])+'\n'+pre
     return json.loads(r.stdout)
 def rect(x,y,a,b,w,d):
     return [(x-b*u*w/2+a*v*d/2,y+a*u*w/2+b*v*d/2) for u,v in((-1,-1),(1,-1),(1,1),(-1,1))]
@@ -109,6 +116,7 @@ def door(o):
         n=2 if w>.7 else 1;return('옆으로 여는 문',min(w/n,.55),.3)
     if re.search(r'세탁기|건조기|제빙기',l):return('앞 문',.4 if '제빙' not in l else .25,.5)
 EXCUSE={i:'매장 북쪽 끝 줄 — 고르는 통로가 안쪽이고, 뒤판이 유리라 북쪽 복도에서도 보임' for i in(2720,2721,2734,2735)}
+EXCUSE[2738]='반찬 가게 가운데 홀로 선 유리 진열장 — 앞은 계산대 쪽 고르는 통로(3.3 m), 뒤판도 유리라 뒤 통로에서도 반찬이 보임(12/27 통로 고침으로 등 맞댄 2739를 뺀 자리, 12/28 사진으로 봄)'
 SKIP=re.compile('shopsign|sign|guide|light|zone|turn|drain|walk|arrow|carpark|queue|fire$|rug|hood|wallFire|voidmark|floor')
 def main():
     data=load();rows=[];n=0
