@@ -23,6 +23,9 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
  const topAt=a=>{let h=0;for(const o of f.src.items){if(!(o[6]>.6&&o[6]<1.45)||abs(o[1]-a.rx)>4||abs(o[2]-a.ry)>4)continue;const k=cos(o[5]||0),t=sin(o[5]||0);for(const u of [.35,.45,.55,.65,.75]){const p=a.rx+sin(a.ra)*u-o[1],q=a.ry+cos(a.ra)*u-o[2];if(abs(k*p-t*q)<o[3]/2&&abs(t*p+k*q)<o[4]/2)h=max(h,o[6])}}return h}
  // 장면이 소품 묶음(Props30: 무전기·의자…)으로 그리는 물건을 정말 들고 있나. 물건 목록(items)만 보면 의자를 끄는 직원(17층 24번)·무전기 든 직원(14층 22번)을 빈손으로 셈(사진으로 확인 12/28)
  const tool17=(a,m)=>!m.follow&&!!m.c.stage?.tools&&!!a.cue29?.sample?.tools?.some(e=>e.kind===m.c.stage.prop)
+ // 옆걸음 = 간 쪽이 앞 장의 몸 방향과 이번 장의 몸 방향 사이(짧게 도는 쪽)에서도 벗어난 만큼. 0.3초 한 장 안에 몸을 돌리며 걸으면 간 쪽이 두 방향 사이에 놓이는데 끝 방향하고만 재서 60~74도로 셌음.
+ // 근거(12/29 8층): 0.05초 장으로 재면 걷는 몸 8,884번 가운데 60도 넘는 것 0. 몸 방향이 그대로인 채 옆으로 가면 전과 똑같이 셈
+ const side17=(w,p,q)=>{const A=v=>atan2(sin(v),cos(v)),d=A(q-p),e=A(w-p);return e*d>0&&abs(e)<=abs(d)?0:min(abs(e),abs(A(w-q)))}
  let t=0;while(t<sec){t+=S.go();await S.paint();S.frames++
   const O=CAP9.raw,B=CAP9.m,now=new Set(),seated=[],stand=[];live=window.Moments17?.current?.stage?.live
   for(let i=0;i<O.length;i++){const a=O[i];if(a.id==null)continue;const k=i*288,H=a.stature||1,at=(j,c)=>B[k+j*12+c*4+3],lift=a.lift6||0,base=G+lift,x=at(0,0),z=at(0,2),ank=[5,8].map(j=>[at(j,0)-x,at(j,1)-base,at(j,2)-z]),hip=(at(0,1)-base)/H,head=(at(2,1)-base)/H
@@ -48,7 +51,7 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
    if(max(...len)>.68||mid>.36||wide>.88)mark('발 남음','두 발 사이 '+wide.toFixed(2))
    const low=min(ank[0][1],ank[1][1]);if(low>.24*H)mark('떠 있음');if(low<-.01)mark('바닥에 묻힘')
    if(move){const same=max(...[0,1].map(j=>hypot(loc[j][0]-p.loc[j][0],loc[j][1]-p.loc[j][1])));cur.slip=same<.03&&D>.22&&!a.foot?.ride?(p.slip||0)+1:0;if(cur.slip===1)S.slip1=(S.slip1||0)+1;if(cur.slip>=2)mark('미끄러짐',`한 장에 ${D.toFixed(2)} m, 다리 ${same.toFixed(3)} ${keys(a)}`)
-    const gd=hypot(a.rx-p.gx,a.ry-p.gz),gw=atan2(a.rx-p.gx,a.ry-p.gz),off=abs(atan2(sin(gw-a.ra),cos(gw-a.ra)));cur.side=off>PI/3&&gd>.2?p.side+1:0 /* 몸이 간 자리로 잼: 엉덩이는 걸을 때 좌우로 흔들려 느린 걸음에서 30도쯤 틀리게 나왔음 */;if(cur.side>=2&&!a.cart7&&!a.pram6)mark('옆걸음',(off*180/PI|0)+'도 '+(v=>v?`몸돌림 뒤 자리 ${hypot(a.rx-v.x,a.ry-v.z).toFixed(2)} m·방향 ${((a.ra-v.r)*180/PI).toFixed(0)}도 바뀜, 그때 ${v.d?.toFixed(2)} m/${v.dt?.toFixed(2)}초 goal${a.goal?1:0} `:'')(globalThis.Audit39?.track?.(a))+keys(a))}
+    const gd=hypot(a.rx-p.gx,a.ry-p.gz),gw=atan2(a.rx-p.gx,a.ry-p.gz),off=side17(gw,p.ra,a.ra);cur.side=off>PI/3&&gd>.2?p.side+1:0 /* 몸이 간 자리로 잼: 엉덩이는 걸을 때 좌우로 흔들려 느린 걸음에서 30도쯤 틀리게 나왔음 */;if(cur.side>=2&&!a.cart7&&!a.pram6)mark('옆걸음',(off*180/PI|0)+'도 '+(v=>v?`몸돌림 뒤 자리 ${hypot(a.rx-v.x,a.ry-v.z).toFixed(2)} m·방향 ${((a.ra-v.r)*180/PI).toFixed(0)}도 바뀜, 그때 ${v.d?.toFixed(2)} m/${v.dt?.toFixed(2)}초 goal${a.goal?1:0} `:'')(globalThis.Audit39?.track?.(a))+keys(a))}
   }
   for(let i=0;i<seated.length;i++)for(let j=0;j<i;j++){const [p,x,z]=seated[i],[q,X,Z]=seated[j];if(hypot(x-X,z-Z)<.40)say('한 자리에 둘',p,`${p.state}·${q.state} 의자 ${p.chair}·${q.chair} 사이 ${hypot(x-X,z-Z).toFixed(2)} 상대 ${q.id} 까닭[${why(p)}] 자리 ${p.rx.toFixed(1)},${p.ry.toFixed(1)}`)}
   for(let i=0;i<stand.length;i++)for(let j=0;j<i;j++){const [p,x,z,cx,cz,hx,hz]=stand[i],[q,X,Z,CX,CZ,HX,HZ]=stand[j];if(abs(x-X)+abs(z-Z)>1.2||p.fam6||q.fam6||p.kid6||q.kid6)continue;const d=min(hypot(x-X,z-Z),hypot(hx-HX,hz-HZ));if(d<.27)say('서로 겹침',p,`${p.state}·${q.state} 사이 ${d.toFixed(2)} 상대 ${q.id} 까닭[${why(p)}] 상대 까닭[${why(q)}] 자리 ${p.rx.toFixed(1)},${p.ry.toFixed(1)}`)}
