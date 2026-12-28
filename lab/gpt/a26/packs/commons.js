@@ -3409,8 +3409,10 @@ window.Occupied26=window.Occupied26||(()=>{
   if(n){C.wakeWC193?.();G.dirty=true;G.B5?.resize?.()}
   return n
  }
- return {who,tick,claims,enter(id,person=true){claims.set(id,person)},leave(id){claims.delete(id)},list:()=>list}
+ return {who,tick,claims,enter(id,person=true){claims.set(id,person)},leave(id){claims.delete(id)},list:()=>list,
+  forget(){list=[];claims.clear()}}
 })()
+;(globalThis.Left46??=[]).push(()=>Occupied26.forget())/* 칸마다 문 함수를 쥐고 있어 떠난 층이 통째로 남던 것(12/28) */
 function wc13(C,key,hOverride){
  const movieBanks=key==='cinema'&&C.ground199
  const current=window.sectionFloors12?.[parseInt(key)-1]

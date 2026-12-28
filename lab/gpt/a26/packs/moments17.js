@@ -1175,7 +1175,8 @@ function stay17(a,until){for(const p of [a,lead17(a)])if(p&&!p.goal&&still17.tes
 function edge17(x,z,p){const u=clamp(x,p[0]-(p[2]||0),p[0]+(p[2]||0)),v=clamp(z,p[1]-(p[3]||0),p[1]+(p[3]||0));return {d:hypot(x-u,z-v),yaw:Math.atan2(u-x,v-z)}}
 const room17=(n,x,z,r=.275)=>n.free(x,z,r)&&!n.privyAt?.(x,z)&&!n.inWC38?.(x,z)&&n.nearest(x,z,.5)>=0
 function stands17(f,c,p){
- const cell=c.stands17||(c.stands17=new Map()),old=cell.get(p);if(old)return old
+ // 층 틀(f)마다 따로 외움. 자료(c)에 바로 달면 떠난 층 사람이 통째로 남고, 다시 왔을 때 옛 사람이 앉은 옛 자리를 봄(12/28)
+ const all=c.stands17||(c.stands17=new WeakMap());let cell=all.get(f);if(!cell)all.set(f,cell=new Map());const old=cell.get(p);if(old)return old
  const n=f.nav,out=[]
  if(c.mode.includes('S')){for(const v of f.rests||[])if(hypot(v.q[0]-p[0],v.q[1]-p[1])<=max(.35,min(c.r,1.4)))out.push({v,q:v.q,seat:true})
  }else{

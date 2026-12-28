@@ -5262,7 +5262,10 @@ function retireFloor26(){
  if(prev&&window.Memory36&&window.Life20?.engine6)window.Life20.outside()
  window.B5=null
  if(!prev)return
+ const left=prev.level
  programs26.retire(()=>prev.dispose())
+ // 층을 떠났음을 알림: 전 층이 함께 쓰는 장부(globalThis.Left46)는 여기서 그 층 것을 놓음. 안 놓으면 층 하나가 통째로(40~110 MB) 남음
+ for(const fn of globalThis.Left46||[])try{fn(left)}catch(e){console.warn('[떠난 층]',e)}
  R.renderLists.dispose()
  R.getContext().flush()
 }

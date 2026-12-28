@@ -24,6 +24,7 @@ function parts(g){
  return out
 }
 const place=(g,[,go,l,q],open)=>{const L=l+go*open,u=Math.cos(g.a),v=Math.sin(g.a);return [g.x+u*L+v*q,g.y+v*L-u*q]}
+(globalThis.Left46??=[]).push(()=>{handles.length=0})// 문이 층 모형을 붙잡고 있던 것(12/28)
 window.Gate26={list,handles,hold:null,parts,place,of:f=>list.filter(g=>g.f===f),
  // 층 모형: C = 층 모형 도구, h = 바닥 높이
  build(C,h,f){

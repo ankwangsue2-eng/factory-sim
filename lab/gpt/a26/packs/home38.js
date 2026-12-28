@@ -95,6 +95,7 @@ H.leaf8=function(T,U,root,x,y,w,d){
 }
 // 직원용 여닫이판의 경첩을 중심으로 든다. 문설주와 고정 칸막이는 그대로 둔다.
 const groundLeaves=new Set()
+;(G.Left46??=[]).push(k=>{if(k==='1F')groundLeaves.clear()})// 문짝이 1층 장면 전체를 붙잡고 있던 것(12/28)
 H.swingDoor=function(T,U,key,x,z,angle,w,ground=false){
  if(!U?.root)return false
  const p=new T.Group(),s=x<300?1:-1
