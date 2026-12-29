@@ -2299,9 +2299,9 @@ function lifts18(T,level,scene,opt={}){
   const south=id==='ESC-S',start=south?.85:1.65,finish=L-(south?.85:.05)
   // The southern landing moves 1.65 m inside the old well. The original
   // 2.4 m flat area keeps EV-W1/E1 access independent on both sides.
-  const pit26=[slab(L*.5,0,-oldRise-.361,L,3.998,.302,0x534f49)]
+  const pit26=[slab((start+L)*.5,0,-oldRise-.361,L-start,3.998,.302,0x534f49)] // 구멍은 쇠 발판(start)에서 시작: 그 앞은 복도 바닥이 이어짐
   for(const k of [-1,1]){
-   pit26.push(slab(L*.5,1.918*k,-oldRise-.13,L,.12,oldRise+.142,0xbfb4a2))/* 옆벽 윗면이 바닥판(0)과 똑같은 높이라 톱니로 번갈아 보였음(12/25 자료로 확인) → 1.2 cm 올린 돌 테두리 */
+   pit26.push(slab((start+L)*.5,1.918*k,-oldRise-.13,L-start,.12,oldRise+.142,0xbfb4a2))/* 옆벽 윗면이 바닥판(0)과 똑같은 높이라 톱니로 번갈아 보였음(12/25 자료로 확인) → 1.2 cm 올린 돌 테두리 */
    // 구멍 옆 유리 난간: 윗테·이음 선을 둘러 유리로 읽히게. 북쪽 끝은 전 층 같은 자리(2~5·8·9층이 잘라 쓰던 y 44.9)
    const last=south?finish:finish-1.05,run=last-start,parts=Math.round(run/2.45)
    slab((start+last)/2,1.859*k,0,run,.026,1.115,null)
@@ -2980,8 +2980,8 @@ lifts18.way1910=function(T,parent,level,levels,compact=false){
     }
    })
   }
-  const X=market?compact?27.1:x<300?277:323:x-nx*.34
-  const Z=market?compact?-8.9:nz<0?-30:-11.5:z-nz*.34 // 0.6 m 안쪽: 앞에 매단 층 안내판과 붙어 보이지 않게(12/24)
+  const own=market&&compact,X=own?27.1:x-nx*.34
+  const Z=own?-8.9:z-nz*.34 // 0.6 m 안쪽: 앞에 매단 층 안내판과 붙어 보이지 않게(12/24). 지하 1층도 같은 자리(12/29: 안내판과 0.5 m 앞뒤라 글씨가 겹쳤음)
   face(token,X,y+2.588,Z,nx,nz,1.66,.266,false,true)
   face(token,X-nx*.05,y+2.588,Z-nz*.05,-nx,-nz,1.66,.266,false,true)
   for(const k of [-1,1]){

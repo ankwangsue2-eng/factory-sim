@@ -6408,16 +6408,8 @@ function service12(C,terrace){
     }));
     
     // B1 market1910 owns the final B1 washroom geometry and entries.
-    // Keep the overhead night shutter in its track in the normal open cut.
-    // There are no split posts in the restored dining area.
-    layer('gateLid');
-    box(38.5,13.968,G+3.14,31,.146,.173,edge);
-    audit.shutters.push([23,54,14]);tally('gateShutters');
-    layer('gate');
-    const shutter=C.dynamic(box(38.5,13.968,G+.018,30.99,.041,3.12,pane));
-    const rail=C.dynamic(box(38.5,13.968,G+.012,31,.058,.055,bronze));
-    C.serviceNight=on=>{shutter.visible=rail.visible=audit.night=!!on};
-    C.serviceNight(false)
+    // 밤마다 y 14 에 내려오던 31 m 유리 셔터(운영 마감용)는 뺌: 그 자리에 푸드홀 식탁·의자가 놓여 의자 32개를 뚫고 지나갔음(12/29). 방화셔터(에스컬 둘레)는 층 자료 그대로
+    C.serviceNight=on=>{audit.night=!!on};
   }
 
   function fireSystems(){
@@ -7925,7 +7917,9 @@ function section12(C,level){
   const l1={'화장품 1':'#EADFD8','화장품 2':'#D8D2CA','화장품 3':'#DED9CF','고객센터·물품보관':'#E3DDD1','유모차·휠체어 대여':'#E3DDD1','정문 로비(동)·컨시어지':'#DED4C4'}
   if(!first)tint(polys,data.retail20?.find(s=>s.id===data.zoneIDs[i])?.style[2]||(first&&l1[name.replace(/-\d+$/,'')])||base,type==='shop'||type==='cos'||type==='lux'?gold:null)
  }
- if(!first)for(const [key,core,name,p] of cores)tint([p],key==='ev'?'#6E5B4A':key==='stair'?dark:key==='wc'?'#EDE6DA':'#C8BBA3')
+ // 에스컬 칸은 구멍 앞 1.65 m 가 바닥으로 남음: 앞 복도와 같은 색으로(전에는 짙은 네모 판으로 보였음 12/30)
+ const front26=p=>{const [l,b,r]=bounds(p),q=g.getImageData(Math.round(((l+r)/2+8)*scale),Math.round((b-.5+14)*scale),1,1).data;return `rgb(${q[0]},${q[1]},${q[2]})`}
+ if(!first)for(const [key,core,name,p] of cores)tint([p],key==='esc'?front26(p):key==='ev'?'#6E5B4A':key==='stair'?dark:key==='wc'?'#EDE6DA':'#C8BBA3')
  g.lineWidth=.027;g.strokeStyle='rgba(74,48,32,.22)';g.beginPath()
  for(let i=-10;i<67;i++){let l=i*1.2;g.moveTo(l,-12);g.lineTo(l,79);g.moveTo(4,l);g.lineTo(76,l)}g.stroke()
  // R19.9 • each inlay shares the plan polygon and uses its own joint module.
@@ -7942,7 +7936,7 @@ function section12(C,level){
    a.fill('evenodd')
   }
   for(const [type,,rings] of zones)if(!['hall','corr','corridor'].includes(type))keep(rings)
-  for(const [type,,,ring] of cores)if(type!=='hall')keep([ring])
+  for(const [type,,,ring] of cores)if(type!=='hall'&&type!=='esc')keep([ring])
   rough199=new T.CanvasTexture(rc);rough199.flipY=false
  }
  if(first){

@@ -1139,16 +1139,8 @@ function service12(C,terrace){
     }));
     
     // B1 market1910 owns the final B1 washroom geometry and entries.
-    // Keep the overhead night shutter in its track in the normal open cut.
-    // There are no split posts in the restored dining area.
-    layer('gateLid');
-    box(38.5,13.968,G+3.14,31,.146,.173,edge);
-    audit.shutters.push([23,54,14]);tally('gateShutters');
-    layer('gate');
-    const shutter=C.dynamic(box(38.5,13.968,G+.018,30.99,.041,3.12,pane));
-    const rail=C.dynamic(box(38.5,13.968,G+.012,31,.058,.055,bronze));
-    C.serviceNight=on=>{shutter.visible=rail.visible=audit.night=!!on};
-    C.serviceNight(false)
+    // 밤마다 y 14 에 내려오던 31 m 유리 셔터(운영 마감용)는 뺌: 그 자리에 푸드홀 식탁·의자가 놓여 의자 32개를 뚫고 지나갔음(12/29). 방화셔터(에스컬 둘레)는 층 자료 그대로
+    C.serviceNight=on=>{audit.night=!!on};
   }
 
   function fireSystems(){

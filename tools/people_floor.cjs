@@ -21,10 +21,11 @@ function json(s,i){let d=0,q=false,j=i;for(;;j++){const c=s[j];if(q){if(c==='\\'
 const text=read(pack),retail=N>=2&&N<=6,upper=!!UPPER.plans[FL],strict=upper||retail,laid=retail||N>=8&&N<=10/* 곡선 가구(shops26)를 놓는 층 */
 // 실제 매장과 같은 순서로, 에스컬레이터 문 제거 → 집기 이동 → 곡선 가구 배치.
 const layout={}
-if(laid)for(const file of ['escalator26','shops26'])new Function('window',read(file))(layout)
+const cleared=N>=2&&N<=11/* 에스컬 둘레 옆문·셔터 기둥을 뺀 층(화면이 쓰는 ANSEsc26.open 그대로) */
+if(laid||cleared)for(const file of ['escalator26','shops26'])new Function('window',read(file))(layout)
 const fx=layout.Shops26?.data[FL]?.fx||[]
 const shop26=F=>read('shops26').replace(/const DATA=.*/,m=>{const w={};new Function('window',read('shops26'))(w);return JSON.stringify(w.Shops26.data[F])})/* 다른 층 진열이 바뀌어도 이 층 표시는 그대로 */
-const signature=crypto.createHash('sha1').update(text+(retail?shop26(FL)+read('escalator26')+read('commons'):laid?shop26(FL):'')).digest('hex').slice(0,12)
+const signature=crypto.createHash('sha1').update(text+(retail?shop26(FL)+read('escalator26')+read('commons'):(laid?shop26(FL):'')+(cleared?read('escalator26'):''))).digest('hex').slice(0,12)
 // 게임이 층을 만들 때 쓰는 COURT26.fit 을 공통 묶음에서 그대로 꺼내 씀(베끼지 않음)
 function court26(){
  const L=read('commons').split('\n'),i=L.findIndex(l=>l.startsWith('const PLAN = window.CINEMA_PLAN')),j=L.findIndex(l=>l.startsWith('const COURT26=')),e=L.findIndex((l,k)=>k>j&&l.startsWith('})()'))
@@ -46,7 +47,7 @@ function source(){ // 자리를 나중에 옮기는 줄까지 얹은 값
  }else{
   const w={sectionFloors12:[]};w.sectionFloors12[N-1]=o;u=o['unit'+N]||{items:[]}
   if(u.items&&N<8)court26()(N,{['unit'+N]:u}) // 중정 둘레 긴 의자·화분: 층을 만들 때 새 벽선으로 옮기는 것까지 그대로
-  if(retail)layout.ANSEsc26.open(u)
+  if(cleared)layout.ANSEsc26.open(u)
   if(u.items&&N<11){let code='const {abs,hypot}=Math;\n';const L=text.split('\n')
    for(let k=0;k<L.length;k++)if(/^ if\(!p\.(bench26|eye26|fit1224|gates26|line1225)\)\{/.test(L[k]))for(;;k++){code+=L[k]+'\n';if(L[k]===' }')break}
    const i=text.indexOf(' for(let i=p.items.length;i--;)if(/피팅 가림판');if(i>0)code+=text.slice(i,text.indexOf('\n',i))+'\n'
@@ -180,7 +181,7 @@ if(strict){
  }
 }
 for(const g of gates26)for(const [l,w,go] of g.panels)if(!go){const at=l=>[260+g.x+cos(g.a)*l,18-g.y-sin(g.a)*l];solid.push(seg(...at(l),...at(l+w),.06,'wall'))}
-for(const d of doors)if(!d.pass&&!(retail&&/에스컬.*옆 방/.test(d.name)))solid.push(seg(d.x-d.tx*d.w/2,d.z-d.tz*d.w/2,d.x+d.tx*d.w/2,d.z+d.tz*d.w/2,.14,'door'))
+for(const d of doors)if(!d.pass&&!(cleared&&/에스컬.*옆 방/.test(d.name)))solid.push(seg(d.x-d.tx*d.w/2,d.z-d.tz*d.w/2,d.x+d.tx*d.w/2,d.z+d.tz*d.w/2,.14,'door'))
 const doorRow=(d,i)=>{const s=d.raw?.sv,a=d.raw?.a,b=d.raw?.b;let ux,uz,nx,nz;if(a){const L=hypot(b[0]-a[0],b[1]-a[1])||1;let px=(b[1]-a[1])/L,py=(a[0]-b[0])/L;if(s&&px*s[0]+py*s[1]<0){px=-px;py=-py}nx=px;nz=-py;ux=-py;uz=-px}else{ux=d.tx;uz=d.tz;nx=-uz;nz=ux}
  return {i,x:r3(d.x),z:r3(d.z),u:[r3(ux),r3(uz)],n:[r3(nx),r3(nz)],w:r3(d.w),kind:doorKind(d),pair:d.leaf?.n||(d.raw?.double||d.extra?2:1),...(d.live?{live:d.live}:{})}}
 // 자동 여닫이는 열리면 문짝이 길 쪽으로 나와 섬: 그 자리를 비켜 걷게 얇게 막음
@@ -285,7 +286,9 @@ const privy=D0.rooms.filter(r=>/화장실|수유|샤워|탈의/.test(r.n)||r.t==
 dn.privy=privy.flatMap(r=>r.p.map(p=>({sex:r.sex,p})))
 const watch0=upper&&JSON.parse((/"watch":(\[\{.*?\}\])/.exec(text)||[,'[]'])[1])||[],plan47=k=>watch0.map(q=>q[k].map(([x,y])=>[r3(260+x),r3(18-y)])),watch=plan47('비움').map(p=>({sex:'S',p})),sight=plan47('시선');dn.privy.push(...watch) // 스크린 앞과 의자 줄 사이(미디어아트관, 층 자료 unit11.watch): 앉으러 가고 나오는 사람만
 const t0=Date.now(),nav=E.buildNav(dn,FL)
-const rnd=E.rng32(7000+N),miss=[]
+// 서성이고 모여 서는 자리는 섞어 뽑음. 층마다 몇 번째로 섞은 것이 덜 뭉치나 골라 적음(tools/people_mix.sh 로 견줌, --mix 로 바꿔 봄)
+const MIX={'5F':12},mix=+(opt('mix')??MIX[FL]??0)
+const rnd=E.rng32(7000+N+mix*131),miss=[]
 const ok=(p,r=.27)=>nav.free(p[0],p[1],r),reach=(p,ch=-1)=>nav.nearest(p[0],p[1],1.25,ch)>=0&&(ch>=0||ok(p))
 const P=p=>[r3(p[0]),r3(p[1]),round(arc(p[2])*1e5)/1e5,p[3]??-1]
 function arc(x){return atan2(sin(x),cos(x))}
