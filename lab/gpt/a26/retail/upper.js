@@ -30,31 +30,68 @@ window.Seat43=(()=>{
   mesh(C,T,'미디어아트관 스크린 빛 번짐 43',pos,idx,[['color',wash,3]],add({})).renderOrder=1
  }
  function draw(C,T,f,h){
-  const pos=[],col=[],idx=[],sp=[],su=[],si=[],P={}
-  const paint=(c,k)=>{const q=P[c]??=lin(T,c);return [q.r*k,q.g*k,q.b*k]}
-  // 윗모서리를 조금 깎은 상자(방석이 푹신해 보이게)
-  const quad=(p,c,k)=>{const n=pos.length/3;for(const [x,y,z]of p){pos.push(x,h+z,-y);col.push(...paint(c,k))}idx.push(n,n+1,n+2,n,n+2,n+3)}
-  const box=(x0,x1,y0,y1,z0,z1,side,top,e=0)=>{
-   const b=[[x0,y0],[x1,y0],[x1,y1],[x0,y1]],t=[[x0+e,y0+e],[x1-e,y0+e],[x1-e,y1-e],[x0+e,y1-e]],m=z1-e*.8
-   ;[1,.86,.74,.8].forEach((k,i)=>{const j=(i+1)%4;quad([[...b[i],z0],[...b[j],z0],[...b[j],m],[...b[i],m]],side,k);if(e)quad([[...b[i],m],[...b[j],m],[...t[j],z1],[...t[i],z1]],top,.8+.12*k)})
-   quad(t.map(q=>[...q,z1]),top,1)}
-  for(const [x,y,n]of plan.benches){
-   const l=x-n*W1/2,r=x+n*W1/2,s=y-DEEP/2,b=y+DEEP/2-.1
-   box(l+.05,r-.05,s+.05,b+.05,0,.06,'#141824','#141824');box(l,r,s,b,.06,.3,'#363E50','#363E50');box(l+.02,r-.02,s+.03,b,.3,.4,'#5D677C','#5D677C')
-   for(let i=0;i<n;i++)box(l+i*W1+.005,l+(i+1)*W1-.005,s,b,.3,H,'#363E50','#6F7A90',.03)
-   box(l,r,b,b+.1,.06,.72,'#4C566B','#4C566B');box(l,r,b,b+.1,.72,.74,'#C2A878','#C2A878')
-   const o=.16,c=.08,g=[[l-o,s-o,0],[r+o,s-o,0],[r+o,b+.1+o,0],[l-o,b+.1+o,0],[l+c,s+c,1],[r-c,s+c,1],[r-c,b+.1-c,1],[l+c,b+.1-c,1]],k=sp.length/3
-   for(const [u,v,a]of g){sp.push(u,h+.042,-v);su.push(a,.5)}for(let i=0;i<4;i++){const j=(i+1)%4;si.push(k+i,k+j,k+4+j,k+i,k+4+j,k+4+i)}si.push(k+4,k+5,k+6,k+4,k+6,k+7)}
-  mesh(C,T,'미디어아트관 의자 43',pos,idx,[['color',col,3]],new T.MeshBasicMaterial({vertexColors:true}))
+  const sp=[],su=[],si=[]
+  // 의자: 앞 의자(floor-11F.js benchFit)의 방석 모형(pad·둥근 받침·가장자리 바느질 줄)과 짜임 천·나뭇결 음영을 그대로 옮겨 씀(광수 12/29 11:18 "질감이나 이런 느낌"). 12층 보기에는 그 묶음이 없어 여기 한 벌로 두 층을 그림
+  const TA=PI*2,FAB=3.23,GRAIN=3.55,coal='#23282F',ink='#17191E',nut='#5B4438',brass='#B99764'
+  const rgb=c=>{const n=parseInt(c.slice(1),16);return [(n>>16)/255,(n>>8&255)/255,(n&255)/255]},tint=(c,f)=>rgb(c).map(v=>min(1,v*f))
+  const shop=()=>({p:[],n:[],c:[],i:[]})
+  const near=shop(),far=shop()
+  const kit=(g,X,Y)=>{ // u 동쪽, v 앞(남쪽), z 위
+   const at=(u,v,z)=>new T.Vector3(X+u,h+z,-(Y-v))
+   const push=(p,n,c,fx)=>{g.p.push(p.x,p.y,p.z);g.n.push(n.x,n.y,n.z);g.c.push(...c,fx);return g.p.length/3-1}
+   const face=(pts,c,fx,out)=>{const n=pts[1].clone().sub(pts[0]).cross(pts[2].clone().sub(pts[0])).normalize();if(out&&n.dot(out)<0)n.negate();const k=pts.map(p=>push(p,n,c,fx));for(let j=1;j<k.length-1;j++)g.i.push(k[0],k[j],k[j+1])}
+   const loft=(grid,c,fx,closed=true)=>{const n=grid[0].length,L=grid.length,mid=new T.Vector3();for(const r of grid)for(const q of r)mid.add(q);mid.multiplyScalar(1/(n*L))
+    const k=grid.map((r,j)=>r.map((q,i)=>{const N=r[(i+1)%n].clone().sub(r[(i+n-1)%n]).cross(grid[min(j+1,L-1)][i].clone().sub(grid[max(j-1,0)][i])).normalize();if(closed&&N.dot(q.clone().sub(mid))<0)N.negate();const f=j===0?.76:j===1&&L>3?.91:j===L-1?1.035:1;return push(q,N,c.map(v=>v*f),fx)}))
+    for(let j=0;j+1<L;j++)for(let i=0;i<n;i++){const m=(i+1)%n;g.i.push(k[j][i],k[j][m],k[j+1][m],k[j][i],k[j+1][m],k[j+1][i])}}
+   const box=(u,v,z,W,D,H,c,fx=GRAIN)=>{const x=W/2,y=D/2,q=(a,b,e)=>at(u+a*x,v+b*y,z+e*H),V=(a,b,e)=>new T.Vector3(a,e,b);c=rgb(c)
+    face([q(-1,1,0),q(1,1,0),q(1,1,1),q(-1,1,1)],c,fx,V(0,1,0));face([q(-1,-1,0),q(1,-1,0),q(1,-1,1),q(-1,-1,1)],c,fx,V(0,-1,0));face([q(-1,-1,0),q(-1,1,0),q(-1,1,1),q(-1,-1,1)],c,fx,V(-1,0,0));face([q(1,-1,0),q(1,1,0),q(1,1,1),q(1,-1,1)],c,fx,V(1,0,0));face([q(-1,1,1),q(1,1,1),q(1,-1,1),q(-1,-1,1)],c,fx,V(0,0,1))}
+   const rounded=(u,v,z,W,D,Z,c,rad,n=1)=>{const R=min(W*.47,D*.47,rad),q=min(Z*.19,R*.45,.009);c=rgb(c);const grid=[[0,q],[q,0],[Z-q,0],[Z,q]].map(([t,k])=>{const r=[];for(let j=0;j<4;j++)for(let l=0;l<=n;l++){const a=PI*(j+l/n)*.5;r.push(at(u+(j===0||j===3?1:-1)*(W/2-R)+(R-k)*Math.cos(a),v+(j<2?-1:1)*(D/2-R)-(R-k)*Math.sin(a),z+t))}return r});loft(grid,c,GRAIN);face(grid.at(-1),c,GRAIN,new T.Vector3(0,1,0))}
+   const pad=(u,v,z,X,Y,L,c,style,up,small)=>{
+    const mm=small?12:20,pw=x=>Math.sign(x)*Math.pow(Math.abs(x),small?.33:.29)
+    const pt=(i,s,l)=>{const a=i*TA/mm,px=pw(Math.cos(a))*s,py=pw(Math.sin(a))*s,y=py*Y*.5,x=px*X*.5,t=L*l+Math.sin(a*4+style)*.0026*s*(l>.7?1:.16);return up?at(u+x,v+t-.041*(y/Y+.5),z+y+Y/2):at(u+x,v-y,z+t)}
+    const ring=(s,l)=>Array.from({length:mm},(_,i)=>pt(i,s,l)),col=rgb(c),grid=(small?[[.9,0],[1,.55],[.95,.92],[.6,1]]:[[.896,0],[.985,.126],[1,.51],[.98,.825],[.926,.97],[.634,1.03],[.29,up?1.05:.99]]).map(q=>ring(...q)),out=up?new T.Vector3(0,0,1):new T.Vector3(0,1,0)
+    loft(grid,col,FAB);face(grid.at(-1),col.map(v=>v*1.035),FAB,out)
+    if(small)return
+    const rim=Array.from({length:mm},(_,j)=>pt(j,.986,.81)),r=.0046 // 가장자리 줄(파이핑)
+    loft([0,1,2,3].map(q=>rim.map((p,j)=>{const t=rim[(j+1)%mm].clone().sub(rim[(j+mm-1)%mm]).normalize(),o=t.clone().cross(out).normalize(),b=q*TA/4;return p.clone().addScaledVector(o,r*Math.cos(b)).addScaledVector(out,r*Math.sin(b))})).concat([rim.map((p,j)=>{const t=rim[(j+1)%mm].clone().sub(rim[(j+mm-1)%mm]).normalize();return p.clone().addScaledVector(t.clone().cross(out).normalize(),r)})]),tint(c,1.22),FAB,false)
+    if(!up){const n=Math.floor(X/.037);for(let j=0;j<n;j++){const p=((j+.5)/n-.5)*.73,e=z+L*.6;face([at(u+X*p-.0055,v+Y*.503,e),at(u+X*p+.0055,v+Y*.503,e),at(u+X*p+.0055,v+Y*.503,e+.0025),at(u+X*p-.0055,v+Y*.503,e+.0025)],tint(c,1.45),FAB,new T.Vector3(0,0,1))}} // 앞면 바늘땀
+    const e=up?at(u,v+L*1.055-.0205,z+Y/2):at(u,v,z+L*.995);face(Array.from({length:8},(_,j)=>e.clone().add(up?new T.Vector3(.011*Math.cos(j*TA/8),.011*Math.sin(j*TA/8),0):new T.Vector3(.012*Math.cos(j*TA/8),0,.011*Math.sin(j*TA/8)))),tint(c,.72),FAB,out) // 가운데 단추
+   }
+   return {box,rounded,pad}
+  }
+  plan.benches.forEach(([x,y,n],k)=>{
+   const w=n*W1
+   for(const [g,small]of [[near,false],[far,true]]){
+    const {box,rounded,pad}=kit(g,x,y)
+    for(let j=0,m=Math.max(2,Math.round(w/1.2)+1);j<m;j++){const u=(j/(m-1)-.5)*(w-.36);box(u,.01,.012,.045,.40,.158,coal);box(u,.01,0,.06,.43,.013,ink)} // 떠 있는 발
+    box(0,.012,.17,w-.06,.46,.075,coal);if(!small)box(0,.243,.2,w-.06,.004,.006,'#8A744F',3.1)
+    box(0,-.2705,.17,w-.004,.035,.545,nut);box(0,-.2705,.715,w-.004,.024,.012,brass,3.1) // 나무 등판, 얇은 윗선
+    for(let j=0;j<n;j++){const u=(j-(n-1)/2)*W1,c=['#525168','#55536B','#4F4E64'][(j+k)%3],s=(j+k)%2*3
+     if(small)box(u,.018,.245,.585,.50,.05,ink);else rounded(u,.018,.245,.592,.512,.05,ink,.03,2)
+     pad(u,.02,.292,.594,.53,H-.292+.004,c,s,false,small);pad(u,-.249,.405,.59,.312,.082,c,s,true,small)}}
+   const l=x-w/2,r=x+w/2,s=y-DEEP/2,b=y+DEEP/2,o=.14,c=.1,g=[[l-o,s-o,0],[r+o,s-o,0],[r+o,b+o,0],[l-o,b+o,0],[l+c,s+c,1],[r-c,s+c,1],[r-c,b-c,1],[l+c,b-c,1]],q=sp.length/3
+   for(const [u,v,a]of g){sp.push(u,h+.042,-v);su.push(a,.5)}for(let i=0;i<4;i++){const j=(i+1)%4;si.push(q+i,q+j,q+4+j,q+i,q+4+j,q+4+i)}si.push(q+4,q+5,q+6,q+4,q+6,q+7)})
+  const cloth=new T.ShaderMaterial({name:'미디어아트관 천·나무 43',side:T.DoubleSide,vertexShader:`attribute vec4 tone43;varying vec4 tint;varying vec3 surf,loc,wld;void main(){tint=tone43;surf=normal;loc=vec3(position.x,position.y-${h.toFixed(3)},position.z);vec4 P=modelMatrix*vec4(position,1.);wld=P.xyz;gl_Position=projectionMatrix*viewMatrix*P;}`,
+   fragmentShader:`varying vec4 tint;varying vec3 surf,loc,wld;void main(){vec3 N=normalize(surf),P=loc,E=isOrthographic?normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])):normalize(cameraPosition-wld);float k=tint.a,fill=.893+.128*N.y+.056*dot(N,vec3(.48,.65,.56));
+    float grazing=1.-clamp(dot(N,E),0.,1.);vec2 pl=vec2(P.x+P.z,P.y+.34*P.x-.62*P.z);float dx=max(length(dFdx(pl)),length(dFdy(pl))),atten=1.-smoothstep(.002,.012,dx),vein=sin(14.*pl.y+2.*sin(4.*pl.x)+.7*sin(18.*pl.y));
+    if(k<3.18){fill+=.165*grazing*grazing+.195*smoothstep(.54,.95,reflect(-E,N).y)+.061*sin(pl.y*730.)*atten;}
+    else if(k<3.42){float a=pl.y*740.,b=pl.x*578.,linen=sin(a+.72*sin(b))*.063+sin(b-.56*cos(a))*.052,flock=fract(sin(dot(floor(pl*327.),vec2(51.113,83.059)))*3758.545);fill+=.065*grazing+.012*vein+.012*sin(62.*pl.x+vein)+atten*(linen+.116*(flock-.5));}
+    else{vec2 uv=(abs(N.y)>.67?P.xz:pl).yx;float r=uv.y+.019*sin(uv.x*4.+sin(uv.y*6.))+.004*cos(13.*uv.x+uv.y*31.),f=sin(195.*r+2.8*sin(22.*r))+sin(72.*r);fill+=.034*sin(38.*r+sin(uv.x*7.))+(1.-smoothstep(.006,.031,dx))*(.035*f+.013*sin(349.*r))+.07*grazing*grazing;}
+    gl_FragColor=vec4(pow(max(vec3(0.),tint.rgb*fill),vec3(2.2)),1.);
+    #include <encodings_fragment>
+   }`})
+  const build=(g,name)=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(g.p,3));q.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));q.setAttribute('tone43',new T.Float32BufferAttribute(g.c,4));q.setIndex(g.i);const m=C.add(new T.Mesh(q,cloth),true);m.name=name;return m}
+  const fine=build(near,'미디어아트관 의자 43'),plain=build(far,'미디어아트관 의자 멀리 43'),old43=C.upper19View
+  plain.visible=false;C.upper19View=function(cam,span){old43?.apply(this,arguments);fine.visible=!(span>17);plain.visible=!fine.visible} // 가까이 13 m 폭쯤까지는 고운 모형, 멀면 가벼운 모형
   const flat=(tex,o)=>new T.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2,...o}),sheet=(w,t)=>{const c=document.createElement('canvas');c.width=w;c.height=t;return [c,c.getContext('2d')]}
-  const [sv,q]=sheet(64,4),fade=q.createLinearGradient(0,0,64,0);for(const [k,a]of [[0,0],[.2,.07],[.45,.34],[.67,.68],[1,.85]])fade.addColorStop(k,`rgba(8,9,20,${a})`);q.fillStyle=fade;q.fillRect(0,0,64,4)
-  mesh(C,T,'미디어아트관 의자 그림자 43',sp,si,[['uv',su,2]],flat(new T.CanvasTexture(sv))).renderOrder=2
+  const [sv,q]=sheet(64,4),fade=q.createLinearGradient(0,0,64,0);for(const [k,a]of [[0,0],[.2,.07],[.45,.34],[.67,.68],[1,.85]])fade.addColorStop(k,`rgba(8,9,20,${a})`);q.fillStyle=fade;q.fillRect(0,0,64,4);const shade=new T.CanvasTexture(sv);shade.encoding=T.sRGBEncoding
+  mesh(C,T,'미디어아트관 의자 그림자 43',sp,si,[['uv',su,2]],flat(shade)).renderOrder=2
   // 휠체어 자리: 폭 0.9 × 길이 1.4, 스크린 쪽(남쪽) 변만 굵고 밝게. 그림은 위가 북쪽
   const [cv,x]=sheet(180,280);x.lineCap=x.lineJoin='round';x.strokeStyle=x.fillStyle='#9FB6CC';x.globalAlpha=.55;x.lineWidth=8;x.strokeRect(5,5,170,270);x.globalAlpha=.8;x.fillStyle='#E8F2FA';x.fillRect(0,260,180,20)
   x.globalAlpha=.7;x.lineWidth=9;x.translate(24,58);x.beginPath();x.arc(66,14,10,0,7);x.fill();x.strokeStyle='#C9DCE6';x.beginPath();x.moveTo(64,34);x.lineTo(68,68);x.lineTo(98,68);x.lineTo(112,100);x.moveTo(66,48);x.lineTo(92,48);x.stroke();x.beginPath();x.arc(66,80,28,-2.1,-5.85,true);x.stroke()
   const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;const mark=flat(tex,{polygonOffsetFactor:-3})
   for(const [X,Y]of plan.wheels){const g=new T.PlaneGeometry(.9,1.4);g.rotateX(-PI/2);g.translate(X,h+.043,-Y);const m=C.add(new T.Mesh(g,mark),true);m.name='미디어아트관 휠체어 자리 43';m.renderOrder=2}
-  if(C.upper20Report)C.upper20Report.seat43={스크린:on,자리:seats(plan).length,휠체어:plan.wheels.length,세모:(idx.length+si.length)/3}
+  if(C.upper20Report)C.upper20Report.seat43={스크린:on,자리:seats(plan).length,휠체어:plan.wheels.length,세모:[near.i.length/3,far.i.length/3]}
  }
  return {on,plan,SCREEN,seats,draw,screen}
 })()
