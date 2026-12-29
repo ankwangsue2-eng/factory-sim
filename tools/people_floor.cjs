@@ -282,7 +282,9 @@ const privy=D0.rooms.filter(r=>/화장실|수유|샤워|탈의/.test(r.n)||r.t==
 dn.privy=privy.flatMap(r=>r.p.map(p=>({sex:r.sex,p})))
 const watch0=upper&&JSON.parse((/"watch":(\[\{.*?\}\])/.exec(text)||[,'[]'])[1])||[],plan47=k=>watch0.map(q=>q[k].map(([x,y])=>[r3(260+x),r3(18-y)])),watch=plan47('비움').map(p=>({sex:'S',p})),sight=plan47('시선');dn.privy.push(...watch) // 스크린 앞과 의자 줄 사이(미디어아트관, 층 자료 unit11.watch): 앉으러 가고 나오는 사람만
 const t0=Date.now(),nav=E.buildNav(dn,FL)
-const rnd=E.rng32(7000+N),miss=[]
+// 서성이고 모여 서는 자리는 섞어 뽑음. 층마다 몇 번째로 섞은 것이 덜 뭉치나 골라 적음(tools/people_mix.sh 로 견줌, --mix 로 바꿔 봄)
+const MIX={'5F':12},mix=+(opt('mix')??MIX[FL]??0)
+const rnd=E.rng32(7000+N+mix*131),miss=[]
 const ok=(p,r=.27)=>nav.free(p[0],p[1],r),reach=(p,ch=-1)=>nav.nearest(p[0],p[1],1.25,ch)>=0&&(ch>=0||ok(p))
 const P=p=>[r3(p[0]),r3(p[1]),round(arc(p[2])*1e5)/1e5,p[3]??-1]
 function arc(x){return atan2(sin(x),cos(x))}
