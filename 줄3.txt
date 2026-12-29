@@ -1,0 +1,1 @@
+16F 처음 켬/끔 다른 점: 처음 81 · 멈춘 뒤 80 · 끔끼리 78 · 쉬는 장2-0[true,false,false] 536(78) · 쉬는 장2-1[false,true,false] 81(0) · 쉬는 장3-0[true,true,false] 548(78) ['[.WebGL-0x30a4003c3a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.']
