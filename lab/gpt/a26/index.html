@@ -5239,6 +5239,15 @@ const programs26=(()=>{
    }
   }
  }
+ // 앞 층이 쓰고 쉬는 것 가운데 글이 똑같은 것을 먼저 내줌(shade47 이 물음, 12/30). 층에서 층으로 바로 옮길 때 같은 글을 열 개 남짓 새로 만들며 기다리던 것
+ function lend(same){
+  const pool=R.info.programs
+  for(const [p] of idle)if(p.usedTimes===1&&p.program&&same(p.program)){
+   const i=pool.indexOf(p);if(i<0)continue
+   idle.delete(p);p.usedTimes=0;pool[i]=pool[pool.length-1];pool.pop();p.destroy();freed++;return true
+  }
+  return false
+ }
  function retire(dispose){
   const pool=R.info.programs
   if(!supported||!Array.isArray(pool)||R.getContext().isContextLost())return dispose()
@@ -5259,7 +5268,7 @@ const programs26=(()=>{
   }
  }
  el.addEventListener('webglcontextlost',()=>idle.clear())
- return {retire,sweep,info:()=>({kept:idle.size,uses,freed})}
+ return {lend,retire,sweep,info:()=>({kept:idle.size,uses,freed})}
 })()
 // 멀리 볼 때 쓰는 층 모형은 원래 모형의 점 자료를 함께 쓰고 순서표만 따로 가짐. 원래 모형이 한 번도 직접 그려지지 않으면
 // r147은 원래 모형을 치워도(dispose) 그 점 자료를 그래픽카드에서 안 지움(6층 24 MB, 다른 층 5~14 MB가 남던 까닭). 여기서 함께 지움.

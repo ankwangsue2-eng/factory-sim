@@ -4060,6 +4060,23 @@ vec3 wall24(float room,vec2 uv){
  }
  if(!underground&&window.Shops26){const g=new T.Group();g.name='곡선 매장 가구';g.position.y=baseH;scene.add(g);for(const m of window.Shops26.body(T,g,'1F')?.made||[])owned.push(m.geometry,m.material)}
  globalThis.SeasonStore40?.first(scene,D.objs,baseH)
+ // 매장 상품 모양을 딴 줄기에 미리 맡김(12/30). 첫 그림 때 feed23 이 받아 씀. 안 왔거나 배율이 다르면 그 자리에서 똑같이 만듦
+ if(!underground&&window.Crew48&&typeof readPose==='function')try{
+  const z48=stepAt(readPose()[5]),list=[]
+  for(const o of goodsList){const v=o.v,b=shops23.get(v.id);if(!b)continue
+   for(const [i,r] of b.lots.entries()){
+    if(r.g==='한'&&scene.userData.forms26?.has(b.id))continue
+    if(v.shop26&&r.s26===undefined)r.s26=window.Shops26.at('1F',v.id,i)||0
+    if(v.shop26&&!r.s26)continue
+    list.push([b.id+':'+i+':3/'+z48,v.basis,{...b,lots:null},r])}}
+  const src=`async a=>{const {sin,cos,min,max,abs,hypot,round,sqrt,PI}=Math,TAU=2*PI,T=self.THREE,window={Goods40A:${window.Goods40A?.src48?.()||null}},underground=false,baseH=${baseH},AT=${AT},frontX=${frontX},frontY=${frontY},
+   copper23='${copper23}',ink23='${ink23}',milk23='${milk23}',silver23='${silver23}',Q=a.Q,slots=a.slots,samples=a.samples,codes=new Map(),seen=new Set(),zoom=${z48}
+   let direct=false,L=0,ox=0,oy=0,fx=0,fy=-1,out,channel=1,h0=0;const color=${color},sides=${sides};
+   ${frame};${start};${done};${face};${panel};${flat};${shadow};${box};${poly};${rim};${outline};${soft};${oval};${address};${tone23};${block23};${sculpt23};${drawLot23}
+   const R=a.list.map(([id,basis,b,r])=>{start(3,3);if(r.s26){const [X,Y,A,dz,cu,cv]=r.s26,c=cos(A),s=sin(A);frame(X-c*cu-s*cv,Y-s*cu+c*cv,s,-c,baseH+dz)}else address({basis});drawLot23(b,r,3);return [id,done()]})
+   return [{R,seen:[...seen]},R.flatMap(q=>q[1].parts.flatMap(p=>p?[p.V.buffer,p.I.buffer]:[]))]}`
+  window.Crew48.job('code',{src,a:{Q:ERR45[z48]||window.Lean26?.q||0,slots,samples,list}},d=>{if(d&&!stopped){for(const [id,part] of d.R)if(!shopCache23.has(id)){shopCache23.set(id,part);tris23+=part.n}for(const s of d.seen)seen.add(s)}})
+ }catch(e){console.warn('[1층 상품 미리]',e)}
  const api={shelves23:shops23,data:D,objects:furnById,scene,allGoods,doors:leaves,lift26(i,on){const d=leaves[i];if(!!d.lift26===on)return false;d.lift26=on;doorStamp++;return true},leaf26(i,pose){const d=leaves[i],o=objects.concat(site,motors).find(o=>o.key==='door'+i);if(!o)return null;part26=2;d.pose26=pose;try{start(4,3);o.draw();return done().parts}finally{part26=0;d.pose26=null}},ink26:{solid,blend},alerts,escTop,review:()=>({mapped:[...samples.keys()],used:[...seen],spatial:typeof spatialItems==='undefined'?[]:[...spatialItems],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get wallHeight(){return hWall},get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
  window.Unit21=api
  return api
