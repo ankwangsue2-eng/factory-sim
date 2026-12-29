@@ -41,7 +41,7 @@ function meter(renderer){
 // 박자(12/29 렉, 광수 "프레임 드랍 없이 쾌적하게"): 넓게 볼 때 걷는 사람은 한 장에 화면 점 하나의 4분의 1쯤만 움직임.
 // 그래서 두세 장에 걸쳐 가도 화면 점 하나를 못 넘는 거리에서만 사람 셈 → 층 사람 몸 → 거리·시간표 사람을 한 장씩 돌아가며 함. 그림은 매 장 새로 그림(돌리기·확대는 늘 60장).
 // 사람 수·모양·거리 단계는 안 건드림. 가까이 가면(점 하나를 넘으면) 저절로 매 장. 끄기: ANS_LAG47=false 또는 &lag47=0
-const beat={n:0,k:1,on:false,at:0,gap:17,done:Object.create(null),part:{2:{셈:0,거리:0,하루:0,무리:1},3:{셈:0,무리:1,거리:2,하루:2}}}
+const beat={n:0,k:1,on:false,at:0,gap:17,done:Object.create(null),part:{2:{셈:0,거리:0,하루:0,비:0,무리:1},3:{셈:0,비:0,무리:1,거리:2,하루:2}}}
 function pace(now){
  beat.n++
  const gap=min(100,max(4,now-beat.at));beat.at=now;beat.gap+=(gap-beat.gap)*.1

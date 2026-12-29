@@ -6,7 +6,7 @@ const CR=G.CourtRain38,{min,max,sin,cos,hypot,abs,PI,floor}=Math,{plan:P,step:sm
 const mix=(a,b,t)=>a+(b-a)*t,V=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t)),up=(p,h)=>[p[0],p[1]+h,p[2]]
 const CREAM=0xf5edd7,IRON=0x384751,WOOD=0xa56a43,BRASS=0xb48750,ICE=0xe3f4fb,YELLOW=0xffbb27,SLATE=0x3b5260,BLUE=0x809598
 const on=()=>G.ANS_COURTRAIN38!==false
-let sim,scene,ink,wetLayer,live=false,init,rev=0,sky=[],bundle=[],plants=[],lines=[],stamp=-1
+let sim,scene,ink,wetLayer,live=false,init,rev=0,sky=[],bundle=[],plants=[],lines=[],stamp=-1,was47=''
 // 층에서 방금 그린 명부와 같은 관절 행에 손에 든 것만 더한다. 사람 몸을 한 번 더 그리지 않는다.
 const props38=[],motion38=new Set()
 let propsFloor=-1
@@ -110,6 +110,13 @@ function align(reset=false){
  const fold=reset?0:site.fold,t=reset?0:site.stack,q=reset?0:max(wet,snow*.65)
  const key=[fold,t,q,G.Season40?.idx()].join('/')
  if(key===stamp)return
+ // 12/29(렉): 비가 오거나 마르는 내내 젖은 정도가 매 장 1/1000 씩 바뀌어, 그때마다 마당 나무 색 전부를 다시 칠하고(한 장 8~16 ms) 바깥까지 통째로 다시 그렸음
+ // → 눈에 보일 만큼(색 1/64, 접힘은 넓게 볼 때 1/30·가까이 1/150) 바뀌었거나 바뀜이 멈췄을 때만 맞춤
+ if(G.ANS_LAG47!==false&&!reset&&typeof stamp==='string'&&key!==was47){
+  was47=key;const a=stamp.split('/'),step=G.Lag47?.beat.on?1/30:1/150
+  if(a[3]===String(G.Season40?.idx())&&abs(a[0]-fold)<step&&abs(a[1]-t)<step&&abs(a[2]-q)<1/64)return
+ }
+ was47=key
  stamp=key;rev++
  for(const {g,p,n} of sky){
   const pos=g.attributes.position,a=pos.array
@@ -431,6 +438,12 @@ function paint(R,camera,f=0,day=0){
  camera.updateMatrixWorld()
  frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
  const visible=(x,y,h,r=3.2)=>{bound.center.set(260+x,h+.85,18-y);bound.radius=r;return CR.reference||frustum.intersectsSphere(bound)}
+ if(paint.of47===f+'/'+day&&G.Lag47?.skip('비')){// 넓게 볼 때 두세 장에 한 번만 물방울·우산을 다시 놓음(rest26.js 박자)
+  const save=R.autoClear,reset=R.info.autoReset
+  try{R.autoClear=false;R.info.autoReset=false;R.render(scene,camera)}finally{R.autoClear=save;R.info.autoReset=reset}
+  return
+ }
+ paint.of47=f+'/'+day;G.Lag47?.did('비')
  wetLayer.update(f,day,st)
  g.begin(day,R.getRenderTarget()?.texture.encoding||R.outputEncoding)
  // 눈이 쌓이거나 녹는 동안(매 장 모양이 바뀜)에는 베끼지 않고 전처럼 만듦

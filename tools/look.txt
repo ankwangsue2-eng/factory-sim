@@ -78,6 +78,12 @@
 # PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc python3 tools/lag_ab.py out 1F
 # PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc python3 tools/lag_ab.py out 7F
 # python3 tools/lag_ab.py out 5F
+# SLOW=1 SEC=.2 python3 tools/lag_zoom.py out 7F
+# SLOW=1 SEC=.2 python3 tools/lag_zoom.py out 2F
+# SLOW=1 SEC=.2 python3 tools/lag_zoom.py out 5F
+python3 tools/lag_ab.py out 7F
+PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc python3 tools/lag_ab.py out 7F
+python3 tools/lag_ab.py out 2F
+python3 tools/lag_same.py out 8F 2F
+SLOW=1 SEC=.2 python3 tools/lag_zoom.py out 1F
 SLOW=1 SEC=.2 python3 tools/lag_zoom.py out 7F
-SLOW=1 SEC=.2 python3 tools/lag_zoom.py out 2F
-SLOW=1 SEC=.2 python3 tools/lag_zoom.py out 5F

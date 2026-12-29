@@ -74,7 +74,10 @@ function deform(geom,pieces){
   let dirty=false
   for(const b of parts){
    const e=b.e,fold=reset?0:e.fold,t=reset?0:e.take,u=fold+t*2
-   if(b.last===u)continue
+   if(b.last===u){b.was47=u;continue}
+   // 접고 펴는 동안: 보일 만큼 바뀌었거나 멈췄을 때만 다시 셈(전체 점의 방향까지 다시 재는 데 한 번에 5~17 ms)
+   if(globalThis.ANS_LAG47!==false&&!reset&&b.was47!==u&&b.last>=0&&abs(b.last-u)<(globalThis.Lag47?.beat.on?1/30:1/150)){b.was47=u;continue}
+   b.was47=u
    if(b.last<0&&!u){b.last=0;continue}
    dirty=true;b.last=u
    const X=b.x,Z=-b.y,top=b.sofa?2.56:2.59
