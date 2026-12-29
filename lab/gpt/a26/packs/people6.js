@@ -3130,6 +3130,9 @@ void main(){
   if(only44){
    far6.canvas.width=far6.canvas.height=1
    let raw
+   // 한 사람씩 사진을 풀고 → 몸 조각을 풀고 → 조립하던 것을, 푸는 일은 네 사람 앞까지 미리 걸어 둠(12/30: 기다리기만 하던 1.5초). 조립 차례는 그대로
+   const due48=IDS.filter(id=>!D.models[id].base),ahead48=new Map(),go48=()=>{while(due48.length&&ahead48.size<4){const id=due48.shift(),src=D.models[id],im=new Image;im.src=src.atlas;const t=Promise.all([im.decode(),blocks31(src.lods[0],raw??=bytes31(D.bin),inflate)]).then(v=>[im,v[1]]);t.catch(()=>{});ahead48.set(id,t)}}
+   go48()
    for(let Q=0;Q<IDS.length;Q++){
     const id=IDS[Q],src=D.models[id],base=src.base||0
     const ref={value:src.ref.map(c=>new T.Vector3(...c))}
@@ -3140,10 +3143,9 @@ void main(){
     })
     M[id]={W0:src.W0,wide:src.wide||0,slim:src.slim||0,Q,u,base,near:base?0:2,tiers}
     if(base)continue // 별도 가까운 원본은 기존 4개씩 받는 큐를 따른다.
-    const im=new Image;im.src=src.atlas
-    await im.decode()
+    const [im,first48]=await ahead48.get(id);ahead48.delete(id);go48()
     u.map.value=picture(im)
-    await build(id,src.lods,0,raw??=bytes31(D.bin))
+    await build(id,src.lods,0,raw,[first48])
    }
    // 거리 전용 JSON은 이 배치 밖에서 다시 쓰지 않는다.
    if(opt.street44){delete D.bin;for(const id of IDS)delete D.models[id].atlas}

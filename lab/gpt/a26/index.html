@@ -3834,6 +3834,7 @@ async function firstView(){
  return ()=>{active=false;preview.dispose();dirty=true}
 }
 async function loadExterior(){
+ let street48=null
  const finishPreview=await firstPass
  const args18=new URLSearchParams(location.search)
  const direct=args18.has('valet')&&!args18.has('pose')&&!args18.has('level')
@@ -3894,7 +3895,9 @@ async function loadExterior(){
    if(!direct&&window.ANS37.on('journey33')&&window.Journey33View===undefined&&window.ANS_PEOPLE35)
     Cars26.load().then(()=>Cars26.everyNear()).catch(()=>{})
   }
-  await Street26.init(D)
+  // 거리 사람 몸·차를 받아 푸는 것을 기다리며 서 있지 않고, 날씨·시간표 자료를 이어서 읽음. 쓰기 직전(Day33Boot 앞)에 다 된 것을 봄(12/30)
+  street48=Street26.init(D);street48.catch(()=>{})
+  if(!Open45.active||direct||/[?&]late48=[02](&|$)/.test(location.search))await street48/* 끄기 &late48=0 */
  }
  // Initialise even the empty walker buffer before the first exterior frame.
  if(!rigI){pushRig();cast.visible=false}
@@ -3923,7 +3926,8 @@ async function loadExterior(){
   if(window.ANS37.on('audit38B')&&new URLSearchParams(location.search).get('staff40')!=='0')await Loader18.run('직원 응대',['staff40-actions','staff40'])
   if(window.ANS_IDENTITY36!==false)await Loader18.run('동행',['wardrobe34','wardrobe34-catalog','wardrobe34-plan','wardrobe34-view','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-collections','identity36']) /* identity36 */
   if(props45)await props45
-  if(window.ANS37.on('day33'))await Day33Boot({sky:i=>{if(building){setDay(i);dirty=true;if(lower)window.B5?.resize?.()}},redraw:()=>{dirty=true;if(lower)window.B5?.resize?.()}})
+  await street48
+  if(window.ANS37.on('day33'))await Day33Boot({late48:Open45.active&&!direct&&!/[?&]late48=[01](&|$)/.test(location.search),sky:i=>{if(building){setDay(i);dirty=true;if(lower)window.B5?.resize?.()}},redraw:()=>{dirty=true;if(lower)window.B5?.resize?.()}})
   if(window.Day33)window.Clock38?.(Day33)
  }
  if(direct){
@@ -3945,6 +3949,7 @@ async function loadExterior(){
   R6Health.watch('원본 실내와 자동차 준비',120000)
   await Promise.all([window.Showroom199?.ready?.(),ANS_CLOSE195.ready()])
  }
+ await window.Day33?.ready48/* 시간표 사람의 몸·얼굴(건물을 조립하는 동안 받아 둠) */
  await Crew48.settle()
  R6Health.watch('건물 그래픽 준비')
  if(Open45.active){
@@ -4814,8 +4819,8 @@ function parkOutside26(key){
 // across disposal. Keep only programs that really lost their last material.
 // Textures, scene objects, VAOs and materials still take their normal exit path.
 // 거리와 상관없이 늘 같은 모양 하나를 쓰되, 그 모양의 둥근 면 각 수를 겉이 q(0.6 mm) 안에서만 움직이는 만큼 줄임(12/27). 층 파일(1F·6F)의 상품이 만들 때 읽음. 끄기: 주소에 &lean=0(숫자 = mm)
-const Lean26=window.Lean26=(()=>{
- const v=new URLSearchParams(location.search).get('lean'),q=(v==null?.6:+v||0)/1000,memo=new Map()
+const lean48=v=>{
+ const q=(v==null?.6:+v||0)/1000,memo=new Map()
  // 지름 1 짜리 단면(pow 1 = 동그라미, 작을수록 네모)을 n각에서 k각으로 바꿀 때 겉이 가장 많이 움직이는 거리
  function gap(n,k,pow){
   const id=n+'/'+k+'/'+pow;if(memo.has(id))return memo.get(id)
@@ -4824,7 +4829,8 @@ const Lean26=window.Lean26=(()=>{
   const A=ring(n),B=ring(k),g=Math.max(...A.map(p=>off(p,B)),...B.map(p=>off(p,A)));memo.set(id,g);return g
  }
  return {q,square(n,size,pow){if(q&&n>4&&size>0)for(let k=4;k<n;k++)if(gap(n,k,pow)*size<=q)return k;return n}}
-})()
+}
+const Lean26=window.Lean26=(()=>{const v=new URLSearchParams(location.search).get('lean');return Object.assign(lean48(v),{src:'('+lean48+')('+JSON.stringify(v)+')'})})()/* src: 딴 줄기에서 같은 셈을 하게 글째로 */
 // 화면에서 반 점보다 작은 조각만 안 그림(광수 12/27 11:45). errs = 벌마다 겉모양 오차(m, 0번 = 온 모양), px = 1 m 가 화면 몇 점(CSS)인지. 끄기: 주소에 &fine45=0
 // 숫자 그림(DataTexture)에서 쓴 줄까지만 올림. 처음 자리를 잡을 때(그래픽이 끊겼다 살아난 뒤도)는 온 높이로
 window.Rows46=(t,used,full)=>{
@@ -5117,7 +5123,19 @@ const Crew48=window.Crew48=(()=>{
   for(const [id] of mine)if(wait.has(id)){stats.late++;end(id,null)}
   stats.held+=performance.now()-t
  }
- return {boot,job,settle,stats,get busy(){return wait.size}}
+ // 진열 표(packs/shopview/f?-displays-*.bin): 받기 → 압축 풀기 → 앞 값과의 차이로 적힌 수를 제값으로. 딴 줄기가 다 해서 주면 flat48 표시가 붙음
+ const flat48=data=>{/* 점 하나에 일곱 칸 + 세모 차례 */
+  const [magic,nv,ni,ng]=new Uint32Array(data,0,4);if(magic!==0x38464944)return
+  const vo=16+28*ng,io=vo+14*nv,words=new Uint16Array(data),u=vo/2,temp=new Uint16Array(nv*7)
+  for(let axis=0;axis<7;axis++){let sum=0;const k=u+axis*nv;for(let i=0;i<nv;i++){sum=(sum+words[k+i])&65535;temp[7*i+axis]=sum}}
+  words.set(temp,u);for(let i=io/2+1;i<words.length;i++)words[i]+=words[i-1]
+ }
+ const read48=async url=>{const r=await fetch(url);if(!r.ok)throw Error('진열 표 HTTP '+r.status);let d=await r.arrayBuffer();if(new Uint8Array(d,0,1)[0]===31)d=await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return d}
+ async function table(path){
+  const url=new URL(path,location.href).href,far=await new Promise(ok=>{if(!job('code',{src:'async a=>{const d=await('+read48+')(a);('+flat48+')(d);return [d,[d]]}',a:url},ok))ok(null)})
+  const d=far||await read48(url);if(!far)flat48(d);d.flat48=true;return d
+ }
+ return {boot,job,settle,table,stats,get busy(){return wait.size}}
 })()
 // 마네킹 옷의 차례표(tools/forms_fine.cjs 가 구움): 층·계절마다 하나. 늦게 와도 그림은 같음(그때까지 온 모양)
 const Forms45=window.Forms45={bag:new Map(),wait:new Map(),
