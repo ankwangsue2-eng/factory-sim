@@ -1,0 +1,23 @@
+○ 9F  11:00 열 때 79/83 | 30분 71/76 (-7%) · 60분 79/79 (0%) · 90분 79/78 (0%) · 180분 79/80 (-2%) | 나감 218/174 들어옴 211/168 | 한 문 1분에 가장 몰림 4/3 | 문 앞 밖에서 기다림 5·1·1·1/2·1·1·1 | 벽·겹침·순간이동·갇힘 0·0·0·0/0·0·0·0
+○ 9F  14:00 열 때 118/119 | 30분 112/110 (2%) · 60분 113/114 (-1%) · 90분 115/114 (1%) · 180분 114/113 (0%) | 나감 246/213 들어옴 239/203 | 한 문 1분에 가장 몰림 5/3 | 문 앞 밖에서 기다림 2·2·1·2/3·2·1·1 | 벽·겹침·순간이동·갇힘 0·0·0·0/0·0·0·0
+○ 9F  16:40 열 때 118/119 | 30분 113/110 (2%) · 60분 116/114 (2%) · 90분 110/113 (-2%) · 180분 80/85 (-6%) | 나감 236/216 들어옴 186/165 | 한 문 1분에 가장 몰림 4/3 | 문 앞 밖에서 기다림 2·1·3·0/3·1·2·0 | 벽·겹침·순간이동·갇힘 0·0·0·0/0·0·0·0
+○ 10F 11:00 열 때 79/85 | 30분 80/79 (1%) · 60분 77/81 (-5%) · 90분 81/81 (1%) · 180분 82/82 (0%) | 나감 180/143 들어옴 175/138 | 한 문 1분에 가장 몰림 5/4 | 문 앞 밖에서 기다림 2·3·1·1/2·1·1·1 | 벽·겹침·순간이동·갇힘 0·0·0·0/0·0·0·0
+○ 10F 14:00 열 때 122/123 | 30분 113/115 (-2%) · 60분 118/117 (1%) · 90분 118/117 (0%) · 180분 117/119 (-2%) | 나감 225/196 들어옴 217/188 | 한 문 1분에 가장 몰림 4/4 | 문 앞 밖에서 기다림 2·2·1·2/2·2·2·1 | 벽·겹침·순간이동·갇힘 0·0·0·0/0·0·0·0
+✗ 10F 16:40 열 때 119/123 | 30분 117/116 (1%) · 60분 119/118 (1%) · 90분 119/118 (1%) · 180분 80/89 (-9%) | 나감 217/192 들어옴 168/143 | 한 문 1분에 가장 몰림 4/4 | 문 앞 밖에서 기다림 1·1·1·0/2·2·1·0 | 벽·겹침·순간이동·갇힘 0·0·0·0/0·0·0·0
+<anonymous_script>:7660
+    if(a.state==='gate'&&(!a.f.p.retail&&!a.f.p.upper||a.home36)&&a.slot.type==='escalator'&&a.slot.path&&!a.slot.rider&&(!a.slot.line||a.slot.head9===a)&&dsq(a.x-a.goal[0],a.y-a.goal[1])<(a.slot.stair?.16:a.home36?4.4:1.7)&&a.f.nav.line(a.x,a.y,a.goal[0],a.goal[1],a.slot.stair?.27:.2)){board(a,a.slot,true);continue}
+                                                                         ^
+
+TypeError: Cannot read properties of null (reading 'type')
+    at tick (eval at <anonymous> (/home/runner/work/factory-sim/factory-sim/tools/life_lib.cjs:1:1), <anonymous>:7660:74)
+    at Object.advance (eval at <anonymous> (/home/runner/work/factory-sim/factory-sim/tools/life_lib.cjs:1:1), <anonymous>:8074:21)
+    at Object.run (/home/runner/work/factory-sim/factory-sim/tools/life_lib.cjs:23:79)
+    at stay (/home/runner/work/factory-sim/factory-sim/tools/life_stay.cjs:12:55)
+    at Object.<anonymous> (/home/runner/work/factory-sim/factory-sim/tools/life_stay.cjs:18:83)
+    at Module._compile (node:internal/modules/cjs/loader:1941:14)
+    at Object..js (node:internal/modules/cjs/loader:2072:10)
+    at Module.load (node:internal/modules/cjs/loader:1663:32)
+    at Module._load (node:internal/modules/cjs/loader:1453:12)
+    at wrapModuleLoad (node:internal/modules/cjs/loader:261:19)
+
+Node.js v24.24.0
