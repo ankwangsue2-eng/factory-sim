@@ -1,0 +1,7 @@
+전 11F 875 [null,[],77,{"text":"14:36","minute":876.1260500000008,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":0,"phase":"영업 중"}]
+전 11F 1160 [null,[],81,{"text":"19:21","minute":1161.1620199999984,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":1,"phase":"영업 중"}]
+전 11F 1290 [null,[],85,{"text":"21:31","minute":1291.1879999999983,"retail":false,"escalator":false,"nightDoor":true,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":2,"phase":"야간 출입구"}]
+전 12F 875 [null,[],72,{"text":"14:36","minute":876.6049700000012,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":0,"phase":"영업 중"}]
+전 12F 1160 [null,[],72,{"text":"19:21","minute":1161.3409699999984,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":1,"phase":"영업 중"}]
+전 12F 1290 [null,[],72,{"text":"21:31","minute":1291.350959999998,"retail":false,"escalator":false,"nightDoor":true,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":2,"phase":"야간 출입구"}]
+화면 오류 []

@@ -1,0 +1,5 @@
+안 12F 875 [null,[],72,{"text":"14:36","minute":876.4940000000015,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":0,"phase":"영업 중"}]
+안 12F 1160 [null,[],72,{"text":"19:21","minute":1161.4990399999979,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":1,"phase":"영업 중"}]
+안 12F 1215 [null,[],72,{"text":"20:16","minute":1216.642019999998,"retail":false,"escalator":true,"nightDoor":true,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":1,"phase":"야간 출입구"}]
+안 12F 1290 [null,[],72,{"text":"21:31","minute":1291.8610499999977,"retail":false,"escalator":false,"nightDoor":true,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":2,"phase":"야간 출입구"}]
+화면 오류 []
