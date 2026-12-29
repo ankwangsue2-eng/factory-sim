@@ -1,4 +1,5 @@
-# 샘의 방: 폐점 12층
-python3 tools/spring_day.py out 폐점 '' 12F 1170 - 105
-python3 tools/spring_day.py out 폐점 '&v=2' 12F 1180 - 95
-python3 tools/spring_day.py out 폐점 '&v=3' 12F 1160 - 115
+timeout 1400 node tools/life_stay.cjs 11F,12F,13F,17F,8F 10:45,13:45,16:40
+timeout 1400 node tools/life_stay.cjs 9F,10F,16F,1F 10:45,13:45,16:40
+timeout 1400 node tools/life_stay.cjs 6F,B1 10:45,13:45,16:40
+timeout 1400 node tools/life_stay.cjs 2F 10:45,13:45,16:40
+timeout 1400 node tools/life_stay.cjs 3F 10:45,13:45,16:40
