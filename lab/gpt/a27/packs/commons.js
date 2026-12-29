@@ -871,7 +871,7 @@ async function pack11(C,keep,exterior=false){
     }
     locate()
     if(o.userData.lamp26&&pass===0)o.userData.tint26=q=>{const A=g.attributes.color,Z=alpha?4:3;for(let j=0;j<L;j++){const i=(first+j)*Z;colors[i]=q.r;colors[i+1]=q.g;colors[i+2]=q.b}A.needsUpdate=true}
-    if(moving.has(o))o.userData.rewrite=()=>{locate();pAtt.needsUpdate=true;nAtt.needsUpdate=true}
+    if(moving.has(o))o.userData.rewrite=()=>{locate();GPU26.part(pAtt,3*first,3*L);GPU26.part(nAtt,3*first,3*L)}/* 문짝 몇 개 때문에 층 벽 전체(3 MB)를 다시 올리던 것 */
     if(!source.boundingBox)source.computeBoundingBox()
     if(pass===0){
      b.copy(source.boundingBox).applyMatrix4(o.matrix);b.getSize(dims);b.getCenter(center)
@@ -929,7 +929,7 @@ async function pack11(C,keep,exterior=false){
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
   for(let {mesh,g,indices,ranges} of detail){
-   let cursor=0,dst=g.index.array
+   let cursor=0,dst=GPU26.pad(g.index.array)/* 임시 칸에 모아 달라진 데만 올림 */
    for(let a of ranges){
     if(C.floor12===17&&camera.isPerspectiveCamera&&C.vip17?.hiddenCore(a,camera))continue;
     if(C.deck25&&camera.isPerspectiveCamera){
@@ -1024,9 +1024,8 @@ async function pack11(C,keep,exterior=false){
      dst[k++]=a;dst[k++]=b;dst[k++]=c
     }
     cursor=k
-    if(k){g.index.updateRange.offset=0;g.index.updateRange.count=k}
    }
-   mesh.visible=cursor>0;g.setDrawRange(0,cursor);g.index.needsUpdate=true;faces+=originalFaces22
+   mesh.visible=cursor>0;g.setDrawRange(0,cursor);if(cursor)GPU26.diff(g.index,dst,cursor);faces+=originalFaces22
   }
   for(const a of C.chairBatches){
    let mesh=a.mesh,k=0,fm=a.farMesh,q=0
@@ -1249,7 +1248,7 @@ function play12(C,s,q,active){
    if(v){v.removeAttribute('src');v.load()}
    v=warm.v
   }else {v=v||player12();v.src=filmURL(k)}
-  s.video=v;v.loop=!!s.hall
+  s.video=v;v.loop=!!s.hall;s.handed=null;v.requestVideoFrameCallback?.(()=>{if(s.loaded===k&&s.video===v)s.handed=v})
   s.texture?.dispose();s.texture=new T.VideoTexture(v);s.texture.encoding=T.sRGBEncoding
   v.onerror=()=>s.failed.add(k)
   v.onloadedmetadata=()=>{if(s.loaded===k&&Number.isFinite(v.duration))v.currentTime=Math.min(q.pos||0,v.duration-.05)}
@@ -1262,12 +1261,10 @@ function play12(C,s,q,active){
  if(v.readyState<2||v.paused||v.seeking||!v.videoWidth)return false
  // Some WebViews report ready while the compositor still has a blank frame.
  // Hold the printed programme until the decoder actually hands us an image.
+ // 그림을 되읽지 않고(12/29) '첫 장이 화면에 넘어왔다'는 알림과 구운 표의 밝기로 앎.
  if(s.decoded!==k){
-  s.ctx.drawImage(v,0,0,16,9)
-  const px=s.ctx.getImageData(0,0,16,9).data
-  let lit=0
-  for(let i=0;i<px.length;i+=4)if(px[i]+px[i+1]+px[i+2]>30)lit++
-  if(!lit)return false
+  const lit=lightOf46(k,Math.round(v.currentTime*5))
+  if(!(v.requestVideoFrameCallback?s.handed===v:v.currentTime>.05)||lit&&lit[0]+lit[1]+lit[2]<=60)return false
   s.decoded=k;s.texture.needsUpdate=true
  }
  let r=(v.videoWidth/v.videoHeight)/(s.w/s.H)
@@ -1280,26 +1277,21 @@ function stopReels12(C){
  C.warmFilm?.v.pause()
 }
 function oTilt12(s){return s.o.quaternion}
-// 화면이 내는 빛의 색(16×9 평균). 그림을 되읽는 일은 그래픽이 밀린 일을 다 끝낼 때까지 화면 고리를 세움(1층, 12/27)
-// → 멈춘 그림은 바뀔 때 한 번만, 영상은 0.2초 칸마다 한 번만 일꾼에게 시키고 다음 바퀴부터는 적어 둔 값을 씀. 새 값이 올 때까지(한두 장)는 앞 색 그대로
-const lights46=new Map();let eye46,ask46=0;const wait46=new Map()
-function sum46(ctx,im){ctx.drawImage(im,0,0,16,9);const p=ctx.getImageData(0,0,16,9).data;let r=0,g=0,b=0;for(let i=0;i<p.length;i+=4){r+=p[i];g+=p[i+1];b+=p[i+2]}return [r,g,b]}
+// 화면이 내는 빛의 색(16×9 합계 = 평균×144). 실행 중에 그래픽에서 되읽으면 일꾼에게 시켜도 그림이 끊김(2층, 12/29)
+// → 미리 구운 표에서 찾기만 함: 영상은 0.2초 칸마다, 멈춘 그림은 화면·그림마다. 굽기 python3 tools/screen_light_bake.py · 견주기 tools/light_check.py
+const lightTable46={"ad_winter_1":"284725d624a62892260324a72909263c250228f2261524a728ff2602249228c325d5240a28d225be23e4291e25b723f228fc2582237028fa2550232e28c9251722a628e024f2224b292f24cf22182947249821572996246520ae2a2024b5208a2a6724a320012bbb252f1ffc2d47261920022ef3272e208530b7282020c0321228a6203f33732949204a346d29cf1feb3423297f1fdf3341290a2012324128381f64313327471ee92f6a25ed1dd22e6b252e1dba2df524e81d9e2dff24a21cfa2e7324a01d0c2ed324ef1d14301226081e50314227341f4e322d27f31fea32eb28712082331c28a7209c332a28b320e33361292a2144","ad_summer_1":"009f011300c827222d6e2bce532561085cb9537661185d03536a61145cea53a2612f5cff53c961305d1c53c561425cef5454617a5d5a547a61915d65548361a65d6c549a61a75d6e5476619f5d4554cc61b75d8454da61b85d7c54eb61c75d8254f561cb5d7b54c961cb5d48551c61e45d8b552e61e55d91552c61e95d84553d61ec5d92551361e35d5e555e61f85d9d556561f45d9f556961f65d9d556d61fc5d96553e61f25d6e5595620f5dba55ad62135db955b262245dad55c762205db455a562175d8355f162335dc255fa623d5dc9560062455dbc560a624c5dc055e862415d85561762555dbc32d639f7375b08da0a9009df","hall1":"0c700e330ca50c850e3c0ca90cb10e560cc90cbf0e600cc30cc80e6d0cd20cbe0e6e0cbf0cc60e7e0cc90ceb0e7f0ced0cef0e8c0cec0d060e990d030d080ea60d010d260ec40d0f0d880ef50d520ddc0f330d800e380f760da90ec30fed0de40f3f104a0e28101110dc0e9c10d611770ef9118e12030f501256129d0fa8131013300fff139c1383105b13ac13a5105b13bc13a8106f13b813b0105713c713b5106613ce139f105613e813b7106613f113c4107513f713d8107213ff13df1077142213f5109d142e140010a8142b13fb10b6141813ed109d142213fe10ac143213fe10ba142b140410bc141b13ee10a7141e13ef10af","hall2":"430b37fb32dd431e381732fe431f37dd32d7430837dd329842fb37c7328642b837b0323142e137c032164363380a3294431d37eb325143bf3824324d42ab36ea30f4427d36a130ae428036bf310e4185366930d64101360c309940ca35ca3043413d35fb304a4198361b3080419a3617303b41f63636304b4253364f2ff9428036582fdf412335c02fad3f9a35e030e042223802327245c13a7433e846173b243491446039e2339b45683a46335c4ccd403a38234efa432d3bc64e66441e3e1c4c3543a33ef34bb143303eef4abb42703e4e4a78422d3e434ad142763ea04b0142a03eb14b4042ad3f0d4b2c42aa3efe4b4942f43f3d","hall3":"25551cce15e525651cf6160025aa1d1c164225ae1d29164c25c21d47166025b91d49167125dd1d741686260a1d8316c425f41d8316b225f21d8d16ba25e91da316cb25f81db916d5261e1dc516ff26281dd21709262e1dd7171626171dda1710260f1dca16f226401de9173526331dea172c26421dff173d26151ded172c26241dfa1727263f1df7174f26311dfd174526351e08175226131dfa172e26141df41721265c1e07177926661e18176526981e4517a6267c1e44178f265c1e36177026781e38179726661e34178a268b1e4717a326411e26176a26441e21175726841e48179826791e3f178626921e5b17ac26891e6b179e","hall4":"1cef13950dfe1cf913d20e291e3514250eef1f3314810f201f3114980f5c1e0d14500f041e0b14460efd1f2314660f811f4b14820f2f1f0714ca0fdf1e3514a40fe41f1714f810622013153810f21e48150010ba1e6d153d118a1e1e151f11621eba157511e41f9d162912cc212316e7132022a7179f142e221f181214a6230d189c15022517197515b927b51a48162a28bc1b1c16e7289b1bbd174c2a081c4a17aa2a011c1117d929731be517e627881b3017da25c21aa8177b27ad1bea18f529c51cfb1a0428551c471908267d1b88190b264a1b2a1856278e1b85180827b61b3717c128071b69178f26271ad6176525811b081783","ident_cinema":"0b660c2b0fe10b620c2a0fd80b380c0b0fd10b270bfb0fca0b320c0b0fd00b6b0c310fe10c050ca4102e0d8a0dc9110b0fd00f85122d12f911ef13a9169514d81570199b173d17111dce1a73193921df1db31b5a25d820be1d64294523541ec42bc325061fc02e8b26cb20d530b72826215d3286291b21e9339229dc220733e529e921db34692a29221d34862a1f21bf346d2a0a21bd344229f6218833ee299b21203246283f20442fb326321e552d35241b1d072a6e22241b8d27e620271a1525011df018e921c41ba0170e1e5c191915cb1aa816b2142b178e147912dc138811f811460f670f060f6a0b320c140d660841097d0bcf","trailer_up02":"2624290e2809267e292e281027a429a428a927f129d828b428812a2d2904284d2a2e288428872a42287f295a2a91291b29762aac290029c02ac82931294f2ab228a729532ab9289d29eb2b0229352a342b56292e2b0b2bd229b92b542c4229682c012cb229aa2d762d872a722e632e332a972fac2f042b0630562f972abf312e30202aea32d730f92bb4341631ce2c02358632ce2c9636cb33db2c9e380234982cea39d9358d2d4a3b0936602db83bce36d42dcb3bdd36ed2d6b3bf936ff2d693c2d37082d833c1e36fb2d5a3c3d36f62d7f3be436c92d103c1736df2d533c0b36d52d533bd536b32d103bf936c32d2e3bea36c92d1c","trailer_up07":"41dd40043a97420e40533adc42f840f63bc442e041023bdd42e541183c0d426b40e83bc8424b40e13bc9431941963cca430141b93cd5430241903cba4255410f3bf2426141323c1942cc41913cdd42ea41d13d0a42fc41e83d4842c6420c3d2742be422a3d5b433142803e07436b42f13e51438f431b3e97433a430a3e58431042f43e39433c42e73e6e42f742c43e28432c430a3e7f430043143e5242f643243e69435943743efa43a443d93f5943e944173fb4438144023f6243a6442e3f98440f4469401f4416447d401943ec445540054390442e3fa243e6447b3fe2442b4492402b441d448f402244134483402143fe448f4011","S-HALL1/hall1":"17841a391e96","S-HALL2/hall2":"30182f703585","S-HALL3/hall3":"1b891a0d1d3f","S-HALL4/hall4":"18a714ef1755","S-OUT/ident_cinema":"15b61a512255","S-OUT/hall1":"15e8191c20b1","S-OUT/ad_winter_1":"2041239e2b14","S-OUT/ad_winter_2":"287a2a83329c","S-OUT/ad_winter_3":"15291a8922bb","S-OUT/hall2":"2a122aca334b","S-OUT/trailer_up02":"2041239e2b14","S-OUT/hall3":"1b0e1b312128","S-OUT/ad_cafe":"29122df336d8","S-OUT/hall4":"15fb15051c7a","S-OUT/trailer_up07":"24ba24da2b0c","S-OUT/schedule":"15b61a512255","S-OUT/ad_summer_1":"2041239e2b14"}/* 구운 표 */
+const noread46=/[?&]light46=0(&|$)/.test(location.search)/* 시험(12/29): 표도 안 쓰고 정해 둔 따뜻한 색 */,lights46=new Map()
+function lightOf46(name,at=0){
+ let L=lights46.get(name)
+ if(L===undefined){const h=lightTable46[name];L=null;if(h){L=[];for(let i=0;i<h.length;i+=12)L.push([0,4,8].map(k=>parseInt(h.substr(i+k,4),16)))}lights46.set(name,L)}
+ return L?L[Math.min(L.length-1,Math.max(0,at))]:null
+}
+window.Light46={paint:paint12,still:still12,reel:reel12,of:lightOf46}/* 표 굽기·견주기 도구가 씀 */
 function light46(s,on){
- const v=s.video,key=on?s.loaded+'/'+Math.round(v.currentTime*5):s.name+'/'+s.frame,had=lights46.get(key)
- if(had)return s.light46=had
- if(eye46===undefined){
-  eye46=null
-  try{if(typeof OffscreenCanvas==='function'&&typeof createImageBitmap==='function'){
-   const url=URL.createObjectURL(new Blob(["const c=new OffscreenCanvas(16,9).getContext('2d',{willReadFrequently:true}),f="+sum46+";onmessage=e=>{const [n,im]=e.data;let q=null;try{q=f(c,im)}catch{}im.close();postMessage([n,q])}"],{type:'text/javascript'}))
-   eye46=new Worker(url);URL.revokeObjectURL(url)
-   eye46.onmessage=({data:[n,q]})=>{const k=wait46.get(n);wait46.delete(n);if(k&&q){if(lights46.size>4000)lights46.clear();lights46.set(k.key,q);if((k.s.at46||0)<n){k.s.at46=n;k.s.light46=q}}}
-   eye46.onerror=()=>{eye46=null;wait46.clear()}
-  }}catch{eye46=null}
- }
- if(!eye46||!s.light46&&!on){const q=sum46(s.ctx,on?v:s.paper.canvas);lights46.set(key,q);return s.light46=q}
- let asked=false;for(const k of wait46.values())if(k.key===key)asked=true
- if(!asked&&wait46.size<3){const n=++ask46;wait46.set(n,{key,s});createImageBitmap(on?v:s.paper.canvas).then(im=>eye46?eye46.postMessage([n,im],[im]):im.close()).catch(()=>wait46.delete(n))}
- return s.light46
+ if(noread46)return s.light46??=[21600,18400,14400]
+ const got=on?lightOf46(s.loaded,Math.round(s.video.currentTime*5)):s.frame?.endsWith(' 0')?[4464,6048,9792]/* 그림이 오기 전: 바탕색 #1F2A44 */:lightOf46(s.name+'/'+s.q.file)
+ if(!got&&!lights46.has('?'+s.name)){lights46.set('?'+s.name,null);console.warn('화면 빛 색 표에 없음: '+(on?s.loaded:s.name+'/'+s.q.file))}
+ return s.light46=got||s.light46||[21600,18400,14400]
 }
 function project11(C,camera,center,t,stopped,active){
  const f=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
@@ -1447,6 +1439,10 @@ function buildEntry(C,street=false){
  C.obstacle(40,-12,4.2,4.2)
  cyl(40,-12,3,2.1,.5,ash,48)
  for(let z of [.018,2.98,3.44])cyl(40,-12,z,2.108,.037,buff,56)
+ // 윗판(12/27 장부 39): 둘레 금속띠 · 방사형 이음선 12 · 안쪽 고리 · 축 덮개. 1층 보기는 floor-1F 의 1910-entrance 가 같은 치수로
+ cyl(40,-12,3.5,2.1,.006,'#a5814f',48);cyl(40,-12,3.506,1.95,.007,ash,48);cyl(40,-12,3.513,.55,.006,'#a5814f',24);cyl(40,-12,3.519,.50,.007,ash,24)
+ for(let i=0;i<12;i++){const u=Math.PI*2*(i+.5)/12;box(40+1.25*Math.cos(u),-12+1.25*Math.sin(u),3.513,1.4,.034,.006,'#17100d',u)}
+ cyl(40,-12,3.526,.22,.055,bronze,16);cyl(40,-12,3.581,.1,.03,buff,12)
  cyl(40,-12,0,.077,3,bronze,16)
  let rotating=[],revolving=new T.Group()
  revolving.position.set(40,0,12)
@@ -2409,9 +2405,9 @@ function cinemaStair1910(C,zone,arrival=false){
  const bar=(a,b,r,c)=>C.bar(...a,...b,r,c,8)
  const r=7/42,st='#E4D9C2',ed='#8E7B58',wd='#A28357',sl='#787C7D';let z=0;
  const L=47.7,R=50.25,S=48.6,N=51.9,w=1.0,out=[];
- const tread=(x0,x1,y0,y1,ax,s)=>{box(x0,x1,y0,y1,z-.16,z,st);const e=.035;
+ const tread=(x0,x1,y0,y1,ax,s)=>{box(x0,x1,y0,y1,Math.max(0,z-r-.055),z,st);const e=.035;/* 단끼리 5.5 cm 겹쳐 한 판으로 이음(전에는 단마다 7 mm 떠 있었음 · 장부 42) */
   if(ax=='y')box(x0+.03,x1-.03,s>0?y0:y1-e,s>0?y0+e:y1,z,z+.006,ed);else box(s>0?x0:x1-e,s>0?x0+e:x1,y0+.03,y1-.03,z,z+.006,ed)};
- const land=(x0,x1,y0,y1)=>{if(z>0)box(x0,x1,y0,y1,z-.16,z,st)};
+ const land=(x0,x1,y0,y1)=>{if(z>0)box(x0,x1,y0,y1,z-r-.055,z,st)};
  const seg=[['W',L,L+w],['N'],['E'],['S']];
  const rail=(a,b)=>{bar([a[0],a[1],a[2]+1.0],[b[0],b[1],b[2]+1.0],.025,wd);bar([a[0],a[1],a[2]+.5],[b[0],b[1],b[2]+.5],.012,sl);for(const p of [a,b])bar(p,[p[0],p[1],p[2]+1.0],.018,sl)};
  const il=L+w,ir=R-w,is=S+w,in_=N-w;
@@ -3405,8 +3401,10 @@ window.Occupied26=window.Occupied26||(()=>{
   if(n){C.wakeWC193?.();G.dirty=true;G.B5?.resize?.()}
   return n
  }
- return {who,tick,claims,enter(id,person=true){claims.set(id,person)},leave(id){claims.delete(id)},list:()=>list}
+ return {who,tick,claims,enter(id,person=true){claims.set(id,person)},leave(id){claims.delete(id)},list:()=>list,
+  forget(){list=[];claims.clear()}}
 })()
+;(globalThis.Left46??=[]).push(()=>Occupied26.forget())/* 칸마다 문 함수를 쥐고 있어 떠난 층이 통째로 남던 것(12/28) */
 function wc13(C,key,hOverride){
  const movieBanks=key==='cinema'&&C.ground199
  const current=window.sectionFloors12?.[parseInt(key)-1]
@@ -6852,8 +6850,9 @@ function terrace195A(C){
     for(const y of [-.9,-.263])box(.54*s,y,.014,.078,.078,.078,'frame')
    }
   }
+  // 12/27 장부 38: 소파 앞끝(-0.175)과 돌 탁자 사이 4 cm, 둥근 의자는 탁자 모서리와 5 cm 겹쳐 앉은 사람 다리가 탁자·서로와 겹쳤음 → 탁자를 지름 0.4 m 로 줄여 소파에서 0.45 m 떼고(가운데 y 0.475), 둥근 의자는 0.15 m 씩 바깥으로. 파라솔 기둥·등도 새 탁자 위로
   for(const s of [-1,1]){
-   const x=.617*s,y=.524
+   const x=.767*s,y=.524
    pot(x,y,.014,.259,.212,'frame',10,.318)
    pot(x,y,.226,.37,.151,'fabric',12)
    const n=near?8:4
@@ -6863,16 +6862,17 @@ function terrace195A(C){
     if(near)box(x+s*.344*cos(a),y+.344*sin(a),.686,.057,.827/n,.014,'#DBCEB3',s*a)
    }
   }
-  box(0,.168,.014,.6,.6,.118,'stone')
-  pot(0,.120,.132,.135,.192,'frame',9,.115)
-  pot(0,.120,.324,.30,.056,'stone',16)
-  if(shade)pot(0,0,.38,.025,2.22,'trim',7)
+  pot(0,.475,.014,.16,.03,'stone',12)
+  pot(0,.475,.044,.06,.28,'frame',9)
+  pot(0,.475,.324,.20,.056,'stone',16)
+  if(shade)pot(0,.475,.38,.025,2.22,'trim',7)
   if(near){
-   pot(.16,.26,.38,.064,.034,'trim');pot(.16,.26,.414,.033,.156,'frame')
-   pot(.16,.26,.57,.065,.098,'#F4EFEA',8,.047);pot(.16,.26,.668,.046,.012,'trim')
+   pot(.09,.56,.38,.064,.034,'trim');pot(.09,.56,.414,.033,.156,'frame')
+   pot(.09,.56,.57,.065,.098,'#F4EFEA',8,.047);pot(.09,.56,.668,.046,.012,'trim')
   }
   if(!shade)return
-  canopy42(quad,rod,null,shade,2.56,2.125,2.424)
+  // 파라솔 갓도 기둥(새 탁자 가운데)을 따라 0.475 m 같이 옮김
+  canopy42((p,...r)=>quad(p.map(([x,y,h])=>[x,y+.475,h]),...r),(x,y,h,X,Y,H,...r)=>rod(x,y+.475,h,X,Y+.475,H,...r),null,shade,2.56,2.125,2.424)
  }
  attach('전망 라운지 · 3섬',data.islands,island)
  attach('양측 화단 · 8개',data.planters,({box,leaf,near,quad})=>{
@@ -6912,7 +6912,8 @@ function terrace195A(C){
  for(let s of [-1,1]){
   for(let i=0;i<2;i++)wheel.push([40+s*(11.1+1.224*i),53.01])
   // Mobile buddy chairs flank the level wheelchair approach.
-  buddy.push([40+s*13.3,52.44],[40+s*13.3,53.58])
+  // 12/27 장부 30: 남쪽 의자(y 52.44)가 난간(y 52.065)에서 0.17 m 라 8~11층 보기에서 난간에 겹쳐 보였음. 0.45 m 로 떼어도 비스듬한 화면에서는 1.2 m 난간 손잡이 줄이 의자 위로 겹침(court-17) → 난간에서 0.7 m 넘게
+  buddy.push([40+s*13.3,52.98],[40+s*13.3,53.62])
  }
  const bistro=[[26,59.6],[29.5,59.6],[50.5,59.6],[54,59.6]]
  // 12/27: 물 마시는 곳·분리수거함이 휜 유리를 1.2 m 뚫고 나가 있어 남쪽으로 1.3 m, 그 자리의 소화기함은 0.85 m 남쪽으로(양쪽 같이)
@@ -7347,9 +7348,9 @@ const outdoorLight={value:0}
   }
   for(let i=-3;i<=3;i++)pot(40+2.05*i,76.57,-.493,.076,.011,'#FFD6A5',10)
   for(let [x,y] of bistro)pot(x+.2,y+.154,.948,.067,.091,'#FFE2B8',9,.046)
-  for(let [x,y] of data.islands)pot(x+.16,y+.26,.569,.068,.098,'#FFE2B8',9,.049)
+  for(let [x,y] of data.islands)pot(x+.09,y+.56,.569,.068,.098,'#FFE2B8',9,.049)
   for(let [x,y] of duo)pot(x+.2,y+.154,capH+.948,.067,.091,'#FFE2B8',9,.046)
-  for(let [x,y] of nook)pot(x-.26,y+.16,capH+.569,.068,.098,'#FFE2B8',9,.049)
+  for(let [x,y] of nook)pot(x-.56,y+.09,capH+.569,.068,.098,'#FFE2B8',9,.049)
   for(const [x,y,h] of lanterns)box(x,y,h+.062,.25,.25,.328,'#FFB46B')
   for(const [x,y,H,u,v,L] of lights){
    pot(x,y,H+.514,.071,.048,'#FFB46B',8)
@@ -12873,6 +12874,15 @@ function yard12(C,opts={}){
   const mesh=new T.Mesh(geo,material);mesh.name='4F · 노을 언덕';mesh.receiveShadow=true
   mesh.userData.roof13={treeRanges,bedRanges,seatRanges,rims26}
   C.add(mesh,true)
+  // 12/27 장부 40: 4층 남쪽 무대 윗면(#7B5238 한 장)이 무늬 없는 갈색 띠로 보였음 → 판자 줄(폭 4 cm, 1.2 m 간격)과 이음 한 줄.
+  //  큰 묶음('4F · 노을 언덕')은 13~17층 넓게 보기 표(wide28.js)가 꼭짓점 수를 외우고 있어 그대로 두고, 줄만 작은 묶음 하나로 따로(이름이 '4F · 노을 언덕'으로 시작해 층마다 자르고 끄는 규칙을 같이 따름). 13층부터는 안 만듦
+  if(!(C.floor12>=13)){
+   const P=[],z=h0+.6+.006,quad=(x,r,y,t)=>P.push(x,z,-y,r,z,-y,r,z,-t,x,z,-y,r,z,-t,x,z,-t)
+   for(let k=1;k<17;k++){const x=30+1.2*k;quad(x-.02,x+.02,6,x<48.36?9.54:9.05)}
+   quad(30,50,7.5,7.54)
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3))
+   const lines=new T.Mesh(g,C.mtl('#5A3B28'));lines.name='4F · 노을 언덕 · 무대 판자 줄';C.add(lines,true)
+  }
   metrics.nearTriangles=(shared.length+near.length)/3;metrics.farTriangles=(shared.length+far.length)/3
   const yardRanges39=[far.length,shared.length,near.length]
   if(globalThis.ANS_MEMORY39)pos.length=color.length=props.length=uv.length=far.length=shared.length=near.length=0
@@ -14414,10 +14424,14 @@ function cafe12(C,opts={}){
    box(57.354,59.25,1.032,.048,1.5,.7,nut,8)
    for(let j=0;j<7;j++)stool(56.058,45.48+j*1.003,-half)
    for(let y of [56.36,57.19,58.02])stool(56.058,y,-half)
-   for(let y of [46,48,50,57,58.5,59.7]){
-    const z=y>58?2.21:1.044
-    if(y>58)line(57.39,y,z,56.95,y,z,.04,brass)
-    tableLamp(56.95,y,z,true)
+   for(let y of [46,48,50,57])tableLamp(56.95,y,1.044,true)
+   // 12/28 도안팀 "허공에 뜬 나무": 벽에서 0.44 m 나온 봉 끝에 책상용 초록 등 둘을 올려 둔 것(높이 2.2 m) → 벽에 딱 붙은 벽등(벽면 x 57.403, 등받이 판이 벽에 닿음)
+   for(const y of [58.5,59.7]){
+    box(57.389,y,1.83,.03,.13,.34,brass,8)
+    line(57.38,y,1.9,57.262,y,1.9,.026,brass);line(57.262,y,1.9,57.262,y,1.99,.026,brass)
+    turned(57.262,y,1.975,.088,.018,brass,10)
+    turned(57.262,y,1.99,.082,.18,shade,10,.112,0,1)
+    stain(57.05,y,.6,true)
    }
    for(const x of [24,27.4,37,43,52.6,56]){
     line(x,44.61,2.521,x,44.61,3.6,.011,trim)
@@ -16034,6 +16048,7 @@ function roofs195(C){
   g.setAttribute('position',new T.Float32BufferAttribute(P,3));g.setAttribute('normal',new T.Float32BufferAttribute(N,3));g.setAttribute('color',new T.Float32BufferAttribute(K,3))
   g.setIndex(I);g.computeBoundingSphere()
   low24=new T.Mesh(g,m);low24.name='A24 · floor below escalator wells';o.add(low24)
+  if(selected>8&&selected<12)low24.onBeforeRender=()=>g.setDrawRange(0,window.ESC_OPEN26?0:Infinity) // 아래층 진짜 바닥이 보이면 안 그림
  }
  // B24 지붕 고침: 투명 지붕(crown198)은 안 씀 — 바닥판 밖 진짜 지붕을 그대로 보여 줌(plateShader24)
  const ghost={obj:new T.Group(),triangles:0,show(){},free(){}}
@@ -16982,15 +16997,16 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    return false
   }
   let k=0
+  const out46=GPU26.pad(h.temp.array)
   for(let j=Math.floor(s/60);j<h.grid.length&&j*60<s+n;j++){
    if(!fr.intersectsBox(h.grid[j]))continue
    const l=Math.max(s,60*j),u=Math.min(s+n,60*j+60)
-   if(!precise15&&!(deck25&&span<16)&&!cull){h.temp.array.set(h.orig.subarray(l,u),k);k+=u-l;continue}
+   if(!precise15&&!(deck25&&span<16)&&!cull){out46.set(h.orig.subarray(l,u),k);k+=u-l;continue}
    for(let q=l;q<u;q+=3){
     const ai=h.orig[q],bi=h.orig[q+1],ci=h.orig[q+2],a=ai*3,b=bi*3,c=ci*3
     if(precise15){
      if(outside15(a,b,c))continue
-     h.temp.array[k++]=ai;h.temp.array[k++]=bi;h.temp.array[k++]=ci;continue
+     out46[k++]=ai;out46[k++]=bi;out46[k++]=ci;continue
     }
     if(deck25&&span<16){
      function f(i){
@@ -16999,19 +17015,20 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
       return (X<-1.001?1:X>1.001?2:0)|(Y<-1.001?4:Y>1.001?8:0)
      }
      if(f(a)&f(b)&f(c))continue
-     h.temp.array[k++]=ai;h.temp.array[k++]=bi;h.temp.array[k++]=ci;continue
+     out46[k++]=ai;out46[k++]=bi;out46[k++]=ci;continue
     }
     if(shell&&Math.min(vertices[a+1],vertices[b+1],vertices[c+1])+o.matrixWorld.elements[13]>(upper21?clip21+.015:3.615))continue
     const x=vertices[b]-vertices[a],y=vertices[b+1]-vertices[a+1],z=vertices[b+2]-vertices[a+2]
     const X=vertices[c]-vertices[a],Y=vertices[c+1]-vertices[a+1],Z=vertices[c+2]-vertices[a+2]
     const area=(y*Z-z*Y)*sight.x+(z*X-x*Z)*sight.y+(x*Y-y*X)*sight.z
     if(one&&area<=0||Math.abs(area)<1e-10)continue // 크기로는 안 뺌(12/25): 33 m 를 넘으면 16층 술병·나무살·책상 물건이 이가 빠졌음. 뒷면·옆으로 선 면만 뺌
-    h.temp.array[k++]=ai;h.temp.array[k++]=bi;h.temp.array[k++]=ci
+    out46[k++]=ai;out46[k++]=bi;out46[k++]=ci
    }
   }
   if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
   if(k===n)return
-  const count=D.count;g.index=h.temp;g.index.needsUpdate=true;g.setDrawRange(0,k)
+  GPU26.diff(h.temp,out46,k)
+  const count=D.count;g.index=h.temp;g.setDrawRange(0,k)
   undo.push(()=>{g.index=a;g.setDrawRange(s,count)})
  }
  try{W.traverseVisible(filter);return render()}finally{for(let i=undo.length-1;i>=0;i--)undo[i]()}

@@ -147,14 +147,19 @@ B.wrap(A,'dispose36',(old,scene)=>{
 // corridor segment before committing to a waypoint. Turn at a free landing.
 B.wideWalk=(a,request)=>{
  const f=a.f,n=f.nav,r=A.wheel43?.(f)?.radius??.391,x=a.x,z=a.y
+ // 늘 서 있는 안내 직원 곁(0.86 m)을 지나는 길은 휠체어가 끝내 못 지나감(1층 330,-32: 34초씩 섬) → 고르지 않음
+ const post=(X,Z)=>(f.hosts||[]).some(h=>{const p=h.agent;if(!p||p.f!==f||p.goal)return false
+  const u=X-x,v=Z-z,t=Math.min(1,Math.max(0,((p.x-x)*u+(p.y-z)*v)/(u*u+v*v||1))),d=Math.hypot(x+u*t-p.x,z+v*t-p.y)
+  return d<.86&&d<Math.hypot(x-p.x,z-p.y)-.02})
  let u=request?Math.atan2(request[0]-x,request[1]-z):a.a
- if(request&&n.line(x,z,request[0],request[1],r)&&!n.near(request[0],request[1],a,.85))return request
+  const at0=!!n.privyAt(x,z),in0=n.privy[n.ids[n.grid(x,z)]]>0,privy=(X,Z)=>!at0&&!!n.privyAt(X,Z)||!in0&&n.privy[n.ids[n.grid(X,Z)]]>0
+ if(request&&!privy(request[0],request[1])&&!post(request[0],request[1])&&n.line(x,z,request[0],request[1],r)&&!n.near(request[0],request[1],a,.85))return request
  let best=-Infinity,p=null
  for(let i=0;i<32;i++){
   const angle=u+(i%2?-1:1)*Math.ceil(i*.5)*PI/16,dx=sin(angle),dz=cos(angle)
   for(let j=1;j<=23;j++){
    const d=j*.265,px=x+dx*d,pz=z+dz*d
-   if(!n.line(px-.265*dx,pz-.265*dz,px,pz,r)||n.ids[n.grid(px,pz)]<0)break
+   if(!n.line(px-.265*dx,pz-.265*dz,px,pz,r)||n.ids[n.grid(px,pz)]<0||post(px,pz)||privy(px,pz)/* 남의 화장실 안을 거닐 자리로 고르던 것(16층 남자 화장실 270,-48) */)break
    if(j<5||!n.free(px,pz,Math.max(r,.47))||n.near(px,pz,a,.88))continue
    let score=d+.62*cos(angle-u)+.45*cos(angle-a.a)
    if(score>best){p=[px,pz,angle,-1];best=score}
@@ -173,7 +178,13 @@ B.wheelStep43=(a,x,z,room)=>{
    const now=b.stamp===a.stamp&&Number.isFinite(b.px+b.py)
    const u=a.x-(now?b.px:b.x),v=a.y-(now?b.py:b.y),dx=x-b.x-u,dz=z-b.y-v
    const t=Math.min(1,Math.max(0,-(u*dx+v*dz)/(dx*dx+dz*dz||1)))
-   if((u+t*dx)**2+(v+t*dz)**2+1e-7<Math.min(limit,u*u+v*v))return false
+   // 앉아서 안 움직이는 사람 곁은 옆으로 지나가기만 함(휠체어 반 폭 0.35 + 몸 0.27): 객석 사이에서 50초 못 지나갔음(13층 303,-52)
+   const calm=a.wheel36&&b.chair>=0&&!b.goal
+   if((u+t*dx)**2+(v+t*dz)**2+1e-7<Math.min(calm?.49:limit,u*u+v*v))return false
+   // 휠체어 앞머리(발판·앞바퀴, 가운데에서 앞으로 0.42 m)에도 0.68 m: 둥근 간격만으로는 발판 앞에 서던 것
+   const w=a.wheel36?a:b,h=a.wheel36&&Math.hypot(dx,dz)>.02?Math.atan2(x-a.x,z-a.y):w.a,fx=.42*Math.sin(h),fz=.42*Math.cos(h)
+   const now2=a.wheel36?[a.x+.42*Math.sin(a.a)-b.x,a.y+.42*Math.cos(a.a)-b.y]:[a.x-b.x-fx,a.y-b.y-fz],next=a.wheel36?[x+fx-b.x,z+fz-b.y]:[x-b.x-fx,z-b.y-fz]
+   if(next[0]**2+next[1]**2+1e-7<Math.min(calm?.3364:.4624,now2[0]**2+now2[1]**2))return false
   }
  }
  return true
@@ -182,13 +193,17 @@ B.inBounds=(a,x,z)=>{
  if(!a.wheel36)return true
  const n=a.f.nav,room=A.wheel43?.(a.f)
  if(room){
-   if(!n.line(a.x,a.y,x,z,room.radius)||!B.wheelStep43(a,x,z,room))return false
+   if(!n.line(a.x,a.y,x,z,n.free(a.x,a.y,room.radius)?room.radius:.34)||!B.wheelStep43(a,x,z,room))return false
    // 출입구에서 새로 들어오는 사람과 의자에서 일어나는 사람은 일반 보행 검사를 거치지 않는다.
    // 다음 사람이 나올 좌표를 비워 둔다. 이미 그곳에 있으면 멀어지는 쪽을 허용한다.
-   const blocks=q=>q&&(q[0]-x)**2+(q[1]-z)**2+1e-7<Math.min(room.gap**2,(q[0]-a.x)**2+(q[1]-a.y)**2)
-   for(const q of a.f.moves||[])if(blocks(q.into))return false
+   // 이미 그 둘레(0.82)에 든 채 벽을 등지면 곧은 뒷걸음이 없어 문이 빌 때까지 굳었음(16층 고객 승강기 앞 35초): 1초 넘게 못 움직이면 반 폭 0.35 + 몸 0.27 을 지킨 0.70 까지 스쳐 빠져나옴
+   const gap=a.frozen>=1?Math.min(room.gap,.70):room.gap
+   const blocks=q=>q&&(q[0]-x)**2+(q[1]-z)**2+1e-7<Math.min(gap**2,(q[0]-a.x)**2+(q[1]-a.y)**2)
+   // 올 사람이 정해진 문만(전에는 아무도 안 와도 늘 막아 17층 승강기 앞 복도를 휠체어가 못 지나 34초씩 섰음, 12/29)
+   for(const q of a.f.moves||[])if((!q.path||q.booked||q.rider)&&blocks(q.into))return false
    for(const [j,b] of a.f.seat9?.user||[]){
     if(b.f!==a.f||b.chair!==j||Math.abs(b.x-x)>3||Math.abs(b.y-z)>3)continue
+    if(b.sit4>.97&&!b.goal)continue // 가만히 앉아 있는 사람이 일어설 자리까지 늘 비우면 객석 통로를 못 지나감(13층 50초)
     const p=b.seat9?.p||(b.plan9?.j===j&&b.plan9)
     if(p&&(p.zone.some(blocks)||p.side.some(blocks)))return false
    }

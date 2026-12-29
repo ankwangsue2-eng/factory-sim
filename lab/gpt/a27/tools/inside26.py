@@ -17,9 +17,9 @@ SKIP=re.compile(r'노을 언덕|바깥벽 채움|단면 유리|S-OUT|손님|사�
 CELL=8;COLS=128;G=4;BARY=[(a,b) for a in range(G+1) for b in range(G+1-a)];BI={b:i for i,b in enumerate(BARY)}
 SOUTH=np.linspace(-1.35,1.35,15);ROUND=np.arange(24)*2*math.pi/24
 # 이름: 층, 뽑기 상자, 볼 방향, 천장 높이, 멀리용 세모 수, 큰 면 나누는 길이(m), 그림 있는 면 나누는 길이
-CFG={'7F':dict(z=3.62,far=8000,edge=2.8,fine=1.3,least=9),'11F':dict(z=3.62,far=4000,edge=2.6,fine=1.2,least=8),'16F':dict(z=3.62,far=4500,edge=2.6,fine=1.2,least=9),'17F':dict(z=3.6,far=4500,edge=2.6,fine=1.2,least=7),
- '14F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=8),'15F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=4),'1F':dict(z=3.4,far=2500,edge=2.2,fine=.7,az=SOUTH)}
-for f in D.COURT:CFG[f]=dict(z=3.6,far=3000,edge=2.6,fine=1.2,least=11) # 중정 쪽만 뚫린 층(12/25)
+CFG={'7F':dict(z=3.62,far=8000,edge=2.8,fine=1.3,least=9),'11F':dict(z=3.62,far=4000,edge=2.6,fine=1.2,least=8),'16F':dict(z=3.62,far=4000,edge=2.6,fine=1.2,least=9),'17F':dict(z=3.6,far=4215,edge=2.6,fine=1.2,least=7),
+ '14F':dict(z=3.2,far=3500,edge=2.6,fine=1.2,least=8),'15F':dict(z=3.2,far=2950,edge=2.6,fine=1.2,least=4),'1F':dict(z=3.4,far=2500,edge=2.6,fine=1.2,az=SOUTH)}
+for f in D.COURT:CFG[f]=dict(z=3.6,far=2650,edge=2.6,fine=1.2,least=11) # 중정 쪽만 뚫린 층(12/25)
 CFG['4F']=dict(z=3.6,far=700,edge=2.6,fine=1.2,least=6) # 마당 문 두 곳으로 보이는 만큼
 for f in(4,5,6,7):CFG[f'cafe{f}']=dict(z=3.58,far=1100,edge=1.8,fine=.5,az=SOUTH)
 lin=lambda a:np.where(a/255.<=.04045,a/255./12.92,((a/255.+.055)/1.055)**2.4).astype('f4')
@@ -99,7 +99,7 @@ def outline(k,info):
     if k in('14F','15F'):return [[survey(k)[1]]]
     if k in D.COURT:return [[q] for q in D.court(k)]
     if k=='4F':return [[q] for q in D.yard4()]
-    if k=='1F':return [[[[[35.1,-11.59],[36.321,-11.75],[38.162,-11.89],[39.036,-11.9],[41.318,-11.9],[42.778,-11.83],[44.615,-11.64],[44.9,-11.597],[44.9,-7.95],[56.358,-7.95],[58.462,-6.827],[60.018,-5.849],[61.0,-5.147],[61,15.9],[19,15.9],[19.0,-5.147],[19.242,-5.329],[20.774,-6.35],[22.343,-7.298],[23.615,-7.95],[35.1,-7.95]]]]]  # 외벽 곡선 안쪽 6 cm까지만(네모 모서리가 정문 양옆 벽 밑으로 나와 검은 세모로 보였음, 12/27)
+    if k=='1F':return [[[[35.1,-11.59],[36.321,-11.75],[38.162,-11.89],[39.036,-11.9],[41.318,-11.9],[42.778,-11.83],[44.615,-11.64],[44.9,-11.597],[44.9,-7.95],[56.358,-7.95],[58.462,-6.827],[60.018,-5.849],[61.0,-5.147],[61,15.9],[19,15.9],[19.0,-5.147],[19.242,-5.329],[20.774,-6.35],[22.343,-7.298],[23.615,-7.95],[35.1,-7.95]]]]  # 외벽 곡선 안쪽 6 cm까지만(네모 모서리가 정문 양옆 벽 밑으로 나와 검은 세모로 보였음, 12/27)
     if k.startswith('cafe'):
         f=int(k[4]);y={4:51.98,5:51.98,6:51.98,7:51.98}[f]
         P=info.get('cafe') or [[22.55,y],[57.45,y],[57.45,61.6],[55,62],[25,62],[22.55,61.6]];return [[P]]
@@ -216,6 +216,27 @@ def part(P,N,ar,M,inf,light,say):
             cs[y]=cs[y] if abs(cs[y])>abs(cs[x]) else np.copysign(cs[y],cs[x])
     nn=N*np.sign(N[np.arange(len(N)),np.abs(N).argmax(1)])[:,None];m=np.nonzero(lv[cp])[0];P[m]+=(nn[m]*(lv[cp[m]]*np.where(cs[cp[m]]>=0,1,-1)*.009)[:,None])[:,None]
     say('겹친 면',len(pr),'앞으로 뺀 것',len(m));return P
+def ride(P,P0,N,ar,say):
+    """앞으로 뺀 판 위에 붙은 작은 것(사물함 통풍구·손잡이, 0.004 m² 밑 — part 가 안 다룸)을 그 판 앞 5 mm 로 같이 옮김. 안 그러면 판 속에 묻힘(16층, 12/29)"""
+    n=N*np.sign(N[np.arange(len(N)),np.abs(N).argmax(1)])[:,None];d0=(n*P0[:,0]).sum(1);d1=(n*P[:,0]).sum(1);sg=(N*n).sum(1);key=np.round(n*30).astype(int);B={}
+    for i in np.nonzero(ar>.02)[0]:B.setdefault(tuple(key[i])+(int(np.floor(d0[i]/.02)),),[]).append(i)
+    S={}
+    for i in np.nonzero((ar<=.004)&(ar>1e-5))[0]:S.setdefault(tuple(key[i])+(int(np.floor(d0[i]/.02)),),[]).append(i)
+    P=P.copy();k_=0;on=np.full(len(P),-1)
+    for q,sm in S.items():
+        L=np.array([i for e in(-1,0,1) for i in B.get(q[:3]+(q[3]+e,),[])],int)
+        if not len(L):continue
+        u=[x for x in range(3) if x!=int(np.abs(q[:3]).argmax())];A=P0[L][:,0][:,u];e1=P0[L][:,1][:,u]-A;e2=P0[L][:,2][:,u]-A;D=e1[:,0]*e2[:,1]-e1[:,1]*e2[:,0];ok=np.abs(D)>1e-9;L,A,e1,e2,D=L[ok],A[ok],e1[ok],e2[ok],D[ok]
+        for i in sm:
+            z=P0[i].mean(0)[u]-A;x=(z[:,0]*e2[:,1]-z[:,1]*e2[:,0])/D;y=(e1[:,0]*z[:,1]-e1[:,1]*z[:,0])/D;g=(d0[i]-d0[L])*sg[i];h=L[(x>-.001)&(y>-.001)&(x+y<1.001)&(g>-.0003)&(g<.012)&(sg[L]*sg[i]>0)]
+            if len(h):
+                on[i]=h[0];w=(d1[h]*sg[i]).max()+.005-d1[i]*sg[i]
+                if w>0:P[i]+=N[i]*w;k_+=1
+    say('판과 같이 옮긴 작은 것',k_);return P,on
+def edge0(im,C):
+    """칸의 첫 줄(왼쪽·위)이 점 가운데와 꼭 겹쳐 안 찍힌 것을 바로 옆 점으로 채움. 안 그러면 구멍 난 면으로 잘못 알고 벽을 세모로 잘라 냄(11층 서쪽 창 안 베이지 세모들, 12/29)"""
+    for ax in(0,1):
+        a=im if ax else im.transpose(1,0,2);p=a[:,0::C];q=a[:,1::C];m=(p[...,3]<128)&(q[...,3]>127);p[m]=q[m]
 def box(z,b):
     z=np.pad(z.astype('f4'),b,mode='constant')
     for ax in(0,1):
@@ -236,7 +257,7 @@ def atlas(k,d,info,on,seen,say,mate,paint,plain,rot,ar):
     for i in cand:
         id,C,cols,c=H[on[i]];f=(id,C)
         if f not in F:F[f]=np.memmap(d/f'hi_{id}_{C}.bin','u1','r').reshape(-1,cols*C,4)
-        y,x=c//cols*C,c%cols*C;t=turn(np.asarray(F[f][y:y+C,x:x+C]),rot[i]);yy,xx=np.mgrid[0:C,0:C];ins=xx+yy<C-1;a=t[ins]
+        y,x=c//cols*C,c%cols*C;t=np.array(F[f][y:y+C,x:x+C]);edge0(t,C);t=turn(t,rot[i]);yy,xx=np.mgrid[0:C,0:C];ins=xx+yy<C-1;a=t[ins]
         if len(a)==0 or (a[:,3]>127).mean()<.08:continue
         c3=a[a[:,3]>127][:,:3].astype(int);cv=(a[:,3]>127).mean()
         if cv<.97: # 촘촘한 구멍(그물·타공판)은 멀리서 지글거리니 고른 색으로
@@ -298,7 +319,7 @@ def bake(k):
         w_=np.array([bool(re.match('15F · 마감 · (faces|cube|pane)$',a['name'])) for a in inf])[M];z_=P[...,2];z_[w_[:,None]&(z_>1.14)&(z_<1.27)]=3.2
     if k in D.OPEN: # 3.2 m 에서 끝난 벽 → 천장(3.6 m)까지
         w_=np.array([bool(re.search('^R11 solid|· finish',a['name'])) for a in inf])[M]&(np.ptp(P[...,2],1)>.3)&(P[...,2].max(1)>3.1);z_=P[...,2];z_[w_[:,None]&(z_>3.1)&(z_<3.6)]=3.6
-    n=len(P);on=np.arange(n);keep=np.ones(n,bool);col=np.zeros((n,len(BARY),3),'f4');al=np.ones((n,len(BARY)),'f4')
+    n=len(P);on=np.arange(n);keep=np.ones(n,bool);keep[np.array([a_.get('tile',0)>0 and bool(re.match('EV · |ESC · |Wide · EV',a_['name'])) for a_ in inf])[M]]=False;col=np.zeros((n,len(BARY),3),'f4');al=np.ones((n,len(BARY)),'f4')
     sk=SKIP if k.startswith('cafe') or k=='1F' else re.compile(SKIP.pattern+'|테라스 카페'+('|A25 · 단면' if k in D.OPEN or k=='16F' else '')) # 중정 난간·바닥판 옆면은 겉 모형 것
     for id,a in enumerate(inf):
         m=np.nonzero(M==id)[0]
@@ -308,7 +329,7 @@ def bake(k):
         if not f.exists(): # 화면색을 못 구운 것은 원래 칠로
             for j,(p,q) in enumerate(BARY):col[m,j]=C[m,0]*(1-p/G-q/G)+C[m,1]*p/G+C[m,2]*q/G
             continue
-        Cn=a.get('cols',COLS);im=np.fromfile(f,'u1').reshape(-1,Cn*CELL,4);cx=(ci[m]%Cn)*CELL;cy=(ci[m]//Cn)*CELL
+        Cn=a.get('cols',COLS);im=np.fromfile(f,'u1').reshape(-1,Cn*CELL,4);edge0(im,CELL);cx=(ci[m]%Cn)*CELL;cy=(ci[m]//Cn)*CELL
         for j,(p,q) in enumerate(BARY):
             x=min(int(p/G*(CELL-2)+.3),CELL-2);y=min(int(q/G*(CELL-2)+.3),CELL-2-x);v=im[cy+y,cx+x];col[m,j]=lin(v[:,:3].astype('f4'));al[m,j]=v[:,3]>=128
         w=al[m].sum(1);q=(w>0)&(w<len(BARY))
@@ -365,7 +386,11 @@ def bake(k):
     P=tuck(P)
     S_=.1;o=np.array([-1.,-13.,0.]);g=np.zeros((830,920,37),'u1');voxel(P.astype('f8'),g,o,S_)
     xx,yy=np.meshgrid(o[0]+(np.arange(830)+.5)*S_,o[1]+(np.arange(920)+.5)*S_,indexing='ij');ins=infl(xx,yy,polys);R=hemi(36);tone=lambda L:np.clip((L-.18)/.66,0,1.12)**.8
-    for it in range(6):P=part(P.astype('f8'),N,ar,M,inf,lambda Q,n_:shoot(Q,n_,g,o,S_,ins,Z-.06,R[::3]),say).astype('f4') # 한 번 빼면 원래 9 mm 떨어져 있던 면과 새로 겹칠 수 있어 여러 번
+    fin_=np.array([a_['name'].endswith('· finish') for a_ in inf])[M]&(np.abs(N[:,2])<.1);a_,b_,_=pairs(P,N,M);q_=join(len(P),a_,b_);fin_&=np.bincount(q_,ar)[q_]>2.5 # 넓은 벽 마감만(사물함 문처럼 작은 판까지 밀면 손잡이·통풍구가 묻힘)
+    P=P.astype('f8');P[fin_]+=N[fin_][:,None]*.004 # 고운 마감은 늘 제 벽 앞으로 4 mm(민 벽이 이기지 않게)
+    P0_=P.copy();cap=np.array([.002 if a_['name']=='R11 solid' else .002 if a_['name'].endswith('· finish') else .028 for a_ in inf])[M][:,None,None];cap[(np.bincount(q_,ar)[q_]>.15)&(cap[:,0,0]>.02)]=.008 # 사물함 문·냉장고 앞판 같은 판은 0.8 cm 까지(손잡이를 덮지 않게)
+    for it in range(6):P=part(P.astype('f8'),N,ar,M,inf,lambda Q,n_:shoot(Q,n_,g,o,S_,ins,Z-.06,R[::3]),say);m_=np.linalg.norm(P-P0_,axis=2,keepdims=True);P=(P0_+(P-P0_)*np.minimum(1,cap/np.maximum(m_,1e-9))).astype('f4') # 모두 합쳐 민 벽 0.2 · 벽 마감 0.2 · 물건 판 0.8 · 작은 것 2.8 cm 까지만(벽 마감이 겹겹이 밀려 12 cm 나와 진열장 뒤판을 덮었음, 12/28). 한 번 빼면 원래 9 mm 떨어져 있던 면과 새로 겹칠 수 있어 여러 번
+    P,ride_=ride(P.astype('f8'),P0_,N,ar,say);P=P.astype('f4')
     P=tuck(P)
     # 가리개 = 천장·바닥, 정문은 문 옆 벽도
     pl_=holed(k,polys);occ=[sheet(Z,polys if k=='10F' else pl_),sheet(0.,pl_)]
@@ -387,6 +412,15 @@ def bake(k):
         for it in range(2):
             t_=np.zeros(vk.max()+1,bool);t_[vk[on_].ravel()]=True;on_=t_[vk].any(1)
         vis[c_[on_]]=True;msk[c_[on_&(msk[c_]==0)]]=255
+    # 둥근 방석·화분처럼 잘게 나뉜 면은 5 cm 점으로 재면 띄엄띄엄 빠져 구멍이 남(10층 창가 의자 방석, 12/28) → 남은 면에 두 변이 닿은 작은 세모는 채움. 유리에서 2.2 m 안 의자의 윗면은 한 변만 닿아도(전부 그러면 파일이 40% 커짐)
+    ed=edges(P);sm=np.nonzero(~vis&(ar>.00005)&(ar<.006)&(N[:,2]>-.2)&(P[...,2].max(1)<2.2))[0];n0=int(vis.sum());gd=np.full(len(sm),9e9)
+    for r_ in [np.array(q,'f8') for p_ in polys for q in p_]:
+        for a_,b_ in zip(r_,np.roll(r_,-1,0)):e=b_-a_;t=np.clip(((ctr_[sm,:2]-a_)@e)/max(e@e,1e-9),0,1);gd=np.minimum(gd,np.hypot(*(ctr_[sm,:2]-a_-t[:,None]*e).T))
+    by_=(gd<2.2)&(seen[sm]>0)&(P[sm][...,2].max(1)<.8)&(N[sm,2]>.25)&(ar[sm]>.0001)
+    for it in range(5):
+        ke=np.zeros(ed.max()+1,bool);ke[ed[vis].ravel()]=True;nk=ke[ed[sm]].sum(1);q_=(nk>=2)|(nk>=1)&by_;vis[sm[q_]]=True;sm=sm[~q_];by_=by_[~q_]
+    q_=(ride_>=0)&(ar>.0005)&(P[...,2].max(1)<2.2)&(seen[ride_]>150);vis|=q_&vis[ride_] # 판이 잘 보이면 그 위 손잡이·통풍구도 반쪽 없이
+    say('구멍 채움',int(vis.sum())-n0)
     say('보이는 세모',int(vis.sum()),'/',len(P));msk|=msk[mt];msk[msk==0]=255;P,col,al,N,ar,M,seen,on,msk=[x[vis] for x in(P,col,al,N,ar,M,seen,on,msk)]
     def cg(t,b,col):
         u=np.clip(b[:,0]*G,0,G);v=np.clip(b[:,1]*G,0,G);iu=np.minimum(np.floor(u+1e-6),G-1).astype(int);iv=np.clip(np.minimum(np.floor(v+1e-6),G-1-iu),0,None).astype(int);fu=u-iu;fv=v-iv;T=np.zeros((G+2,G+2),int)
@@ -511,7 +545,8 @@ def write(name,parts):
             q=np.load(W/parts[0]/'glass.npz')
             if len(q['i']) and len(q['p'])<65536:
                 gp=np.stack([q['p'][:,0],q['p'][:,2],-q['p'][:,1]],1).astype('<i2').tobytes();ex+=gp+b'\0'*(-len(gp)%4);ix_=q['i'].astype('<u2').tobytes();ex+=ix_+b'\0'*(-len(ix_)%4);J_['glass']=[len(q['p']),len(q['i'])]
-        js=json.dumps(J_).encode();pp=np.stack([p[:,0],p[:,2],-p[:,1]],1).astype('<i2').tobytes();cc=np.round(np.sqrt(c)*255).astype('u1').tobytes();cc+=b'\0'*(-len(cc)%4)
+        # 빨강·초록 칠은 4 단계씩(2/255 이하, 안 보임) — 묶은 크기가 줄어듦(12/28). 파랑 끝 두 자리는 겹친 면 층수(zfight_inside)
+        js=json.dumps(J_).encode();pp=np.stack([p[:,0],p[:,2],-p[:,1]],1).astype('<i2').tobytes();cc=np.round(np.sqrt(c)*255);cc[:,:2]=np.minimum(np.round(cc[:,:2]/4)*4,252);cc=cc.astype('u1').tobytes();cc+=b'\0'*(-len(cc)%4)
         b=struct.pack('<IIIfIIII',0x36324e49,len(p),len(i),1/300,len(js),0,0,0)+pp+b'\0'*(-len(pp)%4)+cc+(lambda x:x+b'\0'*(-len(x)%4) if ex else x)(i.astype('<u2' if len(p)<65536 else '<u4').tobytes())+ex+js;b=gzip.compress(b,9,mtime=0);(A/f'packs/inside-{name}{suf}.bin').write_bytes(b);out[kind]=(len(i),len(b))
     Image.open(W/parts[0]/'art.png').save(A/f'packs/inside-{name}-art.webp',quality=70,method=6)
     s=(A/'index.html').read_text(encoding='utf8');v='26'+hashlib.md5(b''.join((A/f'packs/inside-{name}{x}').read_bytes() for x in('.bin','-far.bin','.webp','-art.webp'))).hexdigest()[:8]
@@ -527,4 +562,7 @@ def main(a):
     if not only:D.dump(todo)
     for k in todo:bake(k)
     for x in a:write(x,[f'cafe{f}' for f in(4,5,6,7)] if x=='cafe' else [x])
+    st=[str(W/x/'stamp.json') for x in a if (W/x/'stamp.json').exists()]
+    if st:import subprocess;subprocess.run(['node',str(A.parents[2]/'tools/inside_fresh_check.cjs'),'--적기',*st],check=True) # 뽑을 때의 진열 지문(문지기가 옛 그림을 잡음)
+    print('다음: python3 tools/inside_finish.py',*[x for x in a if x!='cafe'])
 if __name__=='__main__':main(sys.argv[1:])

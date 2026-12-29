@@ -1087,6 +1087,15 @@ function legacy37(M,key,batch,i,a,m,t){
  m.last=t
 }
 
+// 들 것이 실제로 그려질 때만 팔을 듦(광수 12/27: 17층 안락의자·13층 교실에서 빈팔을 든 채 멈춤). 그릴 물건이 없는 장면은 몸·팔·다리는 원래 자세 그대로 두고 고개만 장면을 따름. 손뼉·손 흔들기는 그대로
+const show17=/^(?:clap30|wave)$/
+function bare17(m){
+ const c=m.c,r=c.stage
+ if(!r)return !(c.prop&&!m.follow)&&!/^(wave|photo)$/.test(c.style)
+ const q=m.follow?r.other:r
+ if(!m.follow&&(r.tools||c.prop&&!r.items)||q?.items?.length)return false
+ return !show17.test(m.follow?(q?.clip||'clasp30'):c.clips[0])
+}
 function place17(M,key,batch,i,a,m,t,fixed){
  const cue=a.cue29,o=cue.sample,k=a.stature||1,ang=cue.yaw
  const z=cue.off,origin=[a.rx+sin(ang)*z,(fixed??G.PEOPLE_FLOOR?.[key]?.ground??a.f?.ground??0)+(a.lift6||0),a.ry+cos(ang)*z]
@@ -1094,8 +1103,10 @@ function place17(M,key,batch,i,a,m,t,fixed){
  const weight=fixed!=null?1:cue.weight
  // 앉은 사람은 어떤 동작이든 다리(관절 3~8)와 치마(15)는 앉은 그대로 둠: 장면의 다리는 한 가지 의자에 맞춘 것이라 식탁 앞에서는 무릎이 솟고, 안락의자·벤치에서는 무릎이 들리고 발이 떴음(광수 12/27)
  const legs=m.sit||a.sit4>.45?B.slice(i*288+36,i*288+108):null,hem=legs&&B.slice(i*288+180,i*288+192)
+ const bare=fixed==null&&(m.bare??=bare17(m)),keep=bare&&B.slice(i*288,i*288+288)
  M.write(batch,i,o,origin,ang,a,weight,!!a.goal&&!m.sit)
- if(legs){B.set(legs,i*288+36);B.set(hem,i*288+180)}
+ if(keep){const k0=i*288;for(let j=0;j<288;j++){const joint=j/12|0,head=joint===2||joint===21;if(!head||j%4===3)B[k0+j]=keep[j]}}
+ else if(legs){B.set(legs,i*288+36);B.set(hem,i*288+180)}
  m.ori=origin;m.row=i
  // 시작, 끝, 방향 전환에서 두 표본 사이 실제 손바닥 이동량을 제한한다.
  const prev=m.previous||(m.previous=[]),dt=t-m.last
@@ -1175,7 +1186,8 @@ function stay17(a,until){for(const p of [a,lead17(a)])if(p&&!p.goal&&still17.tes
 function edge17(x,z,p){const u=clamp(x,p[0]-(p[2]||0),p[0]+(p[2]||0)),v=clamp(z,p[1]-(p[3]||0),p[1]+(p[3]||0));return {d:hypot(x-u,z-v),yaw:Math.atan2(u-x,v-z)}}
 const room17=(n,x,z,r=.275)=>n.free(x,z,r)&&!n.privyAt?.(x,z)&&!n.inWC38?.(x,z)&&n.nearest(x,z,.5)>=0
 function stands17(f,c,p){
- const cell=c.stands17||(c.stands17=new Map()),old=cell.get(p);if(old)return old
+ // 층 틀(f)마다 따로 외움. 자료(c)에 바로 달면 떠난 층 사람이 통째로 남고, 다시 왔을 때 옛 사람이 앉은 옛 자리를 봄(12/28)
+ const all=c.stands17||(c.stands17=new WeakMap());let cell=all.get(f);if(!cell)all.set(f,cell=new Map());const old=cell.get(p);if(old)return old
  const n=f.nav,out=[]
  if(c.mode.includes('S')){for(const v of f.rests||[])if(hypot(v.q[0]-p[0],v.q[1]-p[1])<=max(.35,min(c.r,1.4)))out.push({v,q:v.q,seat:true})
  }else{
@@ -1346,7 +1358,7 @@ function director17(key,rows,data17){
          for(const v of list){
            if(v===a||v.moment17||v.touch7||(c.stage?.partner==='직원'?v.role==='guest':v.role!=='guest')||blocked17(v)||live.has(v)||next.get(v)>t||v.tray)continue
            const d=pairDist(a,v)
-           if(d<.2||d>2.4||!canStay17(v,t,c.stage?.seconds||5.6)&&!a.goal)continue
+           if(d<.2||c.clips[0]==='measure30'&&!(a.sit4>.3)&&!(v.sit4>.3)&&d<.5/* 무릎 꿇고 앞으로 숙이는 장면(청혼·발 재기)은 0.7 m 넘게 떨어진 선 상대하고만: 0.5 m 옆 사람과 하면 머리가 상대 몸에 닿음(2층·5층) */||d>2.4||!canStay17(v,t,c.stage?.seconds||5.6)&&!a.goal)continue
            if(c.stage){
              if(c.stage.partner==='아이'&&!junior17(v))continue
              if(c.stage.partner==='보호자'&&junior17(v))continue
@@ -1435,7 +1447,7 @@ function pose17(a,m,t){
  }
  for(const h of arms)if(!h.elbowPole||!h.direction||!h.wrist.every(Number.isFinite))throw Error('손 좌표 '+k)
  if(m.follow&&style==='child'){chest.yaw=-clamp(face,-.4,.4)*.72;head.yaw=clamp(face,-.88,.88)}
- const weight=alpha*(stages.length<2?1:.58+.42*ease(Math.min(v,1-v)*10))
+ const weight=(m.bare??=bare17(m))?0:alpha*(stages.length<2?1:.58+.42*ease(Math.min(v,1-v)*10)) // 빈손이면 원래 자세
  return {add17:true,sample:o,weight,peer,face,name:k==='camera'?'photo17':k,start:m.start,u}
 }
 // 층별 그림 데이터는 grip_R을 원점으로 구운 삼각형이다. 모델을 처음 손에 들 때만 푼다.
@@ -1597,7 +1609,7 @@ function attach(key,T,scene,batch,bodies){
      for(const [a,v] of views)if(!live.has(a)||!live.get(a).c.stage?.tools){v.dispose();views.delete(a)}
      for(const [a,m]of live)if(!m.c.stage&&!data.mount&&G.Motions30?.palm37){
        const i=list.indexOf(a)
-       if(i>=0)legacy37(G.Motions30,key,batch,i,a,m,t)
+       if(i>=0&&!m.bare)legacy37(G.Motions30,key,batch,i,a,m,t)
      }else if(m.c.stage){
        const i=list.indexOf(a);if(i<0||!a.cue29?.sample)continue
        place17(G.Motions30,key,batch,i,a,m,t)

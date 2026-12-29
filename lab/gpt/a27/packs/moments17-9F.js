@@ -189,7 +189,7 @@ function renderer(T,scene,ground){
    for(const v of acts){
     const {p,a,j,stage}=v
     dirty.add(p);const {start,end}=rest.get(p);pos.fill(0,start,end)
-    if(stays(v.s,p)||stage.grip>.42)for(const e of stage.props)emit(p,e) // 손이 닿은 뒤에만 보임
+    if(stays(v.s,p)||stage.grip>.42){for(const e of stage.props)emit(p,e);if(stage.props.length)a.show17=t/* 이 장에 손의 물건을 정말 그렸음(몸 검사가 봄) */} // 손이 닿은 뒤에만 보임
     polish(v,M,j*288,ground,prev,t,counts)
    }
    geo.setDrawRange(0,n/3)

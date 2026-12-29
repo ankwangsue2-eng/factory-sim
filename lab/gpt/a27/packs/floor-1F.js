@@ -1143,6 +1143,11 @@ vec3 wall24(float room,vec2 uv){
   if(hWall>1.5){
    oval(0,0,3,4.2,4.2,.5,'#392d28',5,1,36)
    for(const h of [.018,2.98,3.44])oval(0,0,h,4.216,4.216,.037,'#cbab74',9,1,36)
+   // 윗판(12/27 장부 39: 무늬 없는 큰 갈색 원판): 둘레 금속띠 · 방사형 이음선 12 · 안쪽 가는 고리 · 가운데 축 덮개. 납작한 면만(세모 200개쯤). 밖에서 보는 것은 commons 의 buildEntry 가 같은 치수로
+   const ring=(r,R,z,c,n=36)=>{for(let i=0;i<n;i++){const u=TAU*i/n,v=TAU*(i+1)/n;face([[R*cos(u),R*sin(u),z],[R*cos(v),R*sin(v),z],[r*cos(v),r*sin(v),z],[r*cos(u),r*sin(u),z]],c,9,1.03)}}
+   ring(1.95,2.1,3.512,'#a5814f');ring(.50,.55,3.512,'#a5814f',24)
+   for(let i=0;i<12;i++){const u=TAU*(i+.5)/12,x=cos(u),y=sin(u),e=.017;face([[.55*x-e*y,.55*y+e*x,3.512],[1.95*x-e*y,1.95*y+e*x,3.512],[1.95*x+e*y,1.95*y-e*x,3.512],[.55*x+e*y,.55*y-e*x,3.512]],'#17100d',5)}
+   oval(0,0,3.5,.44,.44,.075,'#8c6a43',9,1,16);oval(0,0,3.575,.2,.2,.03,'#cbab74',9,1,12)
   }
  },'cap',1)
  // Use only the delivery bay and the northern curtain wall of the original showroom.

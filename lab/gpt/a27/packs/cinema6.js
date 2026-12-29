@@ -411,6 +411,7 @@ function direct(a,o,t,ground,px){
   put(0,-.286,.877+(k==='water'?.094:0),.262+.08*sin(4*t));give(k==='water'?'pour':'can',0)
  }
  if(k==='photo'){put(0,-.099,1.549,.196,.34,.15,.8);put(1,.097,1.55,.198,-.34,.15,.8);give('camera',0)}
+ a.wave7=k==='wave' // 손 흔들기(일부러 든 팔): 몸 검사가 봄
  if(k==='wave')put(1,.33+.121*sin(t*6),1.673,.121,.25,.91,.32)
  if(k==='lean')for(let i=0;i<2;i++)put(i,(i?1:-1)*.21,1.13,.395,0,-.37,1)
  if(k==='laugh'){put(0,-.042,1.403,.188,.4,.8,.72);if(a.assets[1])a.assets[1][2]=true}
@@ -426,7 +427,7 @@ function direct(a,o,t,ground,px){
  if(o.glasses37&&sit>.3)a.assets.push(["glasses37",0,true])
  a.hold6=hands;a.foot=null
  if(w){
-  const dx=o.q.q[0]-o.q.p[0],dy=o.q.p[1]-o.q.q[1],d=hypot(dx,dy)
+  const turn=o.r.yaw7!=null,dx=turn?sin(yaw):o.q.q[0]-o.q.p[0],dy=turn?cos(yaw):o.q.p[1]-o.q.q[1],d=hypot(dx,dy) // 비켜 걷는 동안은 몸이 보는 쪽으로 발을 디딤
   if(d>.001)a.foot=[-1,1].map((s,m)=>{
    const l=k==='side'?.59:1.175,f=(o.walk/l+.5*m)%1,z=(ease((f-.49)/.51)-f+.245)*l
    return {x:a.rx+.086*s*cos(yaw)+dx*z/d,y:a.ry-.086*s*sin(yaw)+dy*z/d,h:.073*sin(PI*clip((f-.49)/.51)),yaw:0,roll:0,on:f<.49,swing:f<.49?-1:(f-.49)/.51}
@@ -669,6 +670,11 @@ function install(){
     x=a*k;z=b*k
     if(!clear(x,z)&&hypot(a,b)<.12){x=z=0}
    }
+   // 비켜 서는 몇 걸음도 발로 걷게: 전에는 몸만 옆으로 미끄러지고 다리는 선 채였음(5층, 한 장 0.27 m). 느리게 가거나 선 사람은 비키는 쪽으로 몸도 돎
+   {const mx=x-a,mz=z-b,d=hypot(mx,mz);if(dt>0&&d>.12*dt&&o.k!=='ride'&&o.k!=='sit'&&o.k!=='stand'&&!(o.sit>.1)){const own=o.r.halt||o.r.still?0:o.speed||0,vx=sin(o.yaw)*own+mx/dt,vz=cos(o.yaw)*own+mz/dt;o.r.step7=(o.r.step7||0)+d;o.speed=max(o.speed||0,d/dt)
+     const want=atan2(vx,vz),was=o.r.yaw7??o.yaw,e=atan2(sin(want-was),cos(want-was));o.r.yaw7=was+max(-6*dt,min(6*dt,e));o.yaw=o.r.yaw7}
+    else if(o.r.yaw7!=null){const e=atan2(sin(o.yaw-o.r.yaw7),cos(o.yaw-o.r.yaw7));if(abs(e)<6*dt)o.r.yaw7=null;else o.yaw=o.r.yaw7+=(e>0?6:-6)*dt}
+    if(o.r.step7)o.walk=(o.walk||0)+o.r.step7}
    o.x+=x;o.y-=z;G.People40?.center(nav,o,ghosts.get(o.id),dt,true);offsets.set(o.id,[x,z])
    if(garden42()){
     const g=ghosts.get(o.id)
@@ -737,7 +743,7 @@ function install(){
    if(why){
     // The eight-second catch-up rule applies only to other scheduled routes.
     // Never advance into a floor visitor, including a stationary companion.
-    if(garden42()&&why>=2||lag<20&&(why===2||lag<8||globalThis.Service38A3?.enabled!==false))r.lag=lag+dt
+    if(garden42()&&why>=2||lag<90/* 20초를 다 쓰면 더 안 기다려, 에스컬레이터에 막 탄 앞사람 몸으로 걸어 들어갔음(7층 710·712, 0.33 m) */&&(why===2||lag<8||globalThis.Service38A3?.enabled!==false))r.lag=lag+dt
    }
    else if(lag>0){const less=max(0,lag-dt*.35);if(!stop(less))r.lag=less}
   }
@@ -747,8 +753,19 @@ function install(){
   if(!w)return
   const cycle=w.halls&&G.Day33?.night362?.screen
   if(!cycle)linger(dt)
+  // 한 걸음에 시간표가 거꾸로 가지 않게: 늦춤이 여러 곳(linger·문 앞 기다림·people40)에서 겹쳐 흐른 시간보다 커지면 뒤로 걸었음(5층 80514, 179도, 12/29)
+  if(!cycle&&dt>0&&dt<1)for(const o of items){const r=o.r;if(r.lag&&r.lag8!=null)r.lag=min(r.lag,r.lag8+dt);r.lag8=r.lag||0}
   const items36=cycle?cycle.visible(key,G.Day33.minute,G.B5?.C):w.at(elapsed)
-  const next=cycle?(G.Audit39?.cinema?.(items36,elapsed,w,true)||items36):G.Audit36?.centerList(f,w,elapsed,items36)||items36,previous=new Set(items.map(o=>o.id)),active=new Set(next.map(o=>o.id))
+  let next=cycle?(G.Audit39?.cinema?.(items36,elapsed,w,true)||items36):G.Audit36?.centerList(f,w,elapsed,items36)||items36
+  const previous=new Set(items.map(o=>o.id))
+  for(const o of next)if(!previous.has(o.id))o.r.lag8=null
+  // 나오는 문 앞에 먼저 나온 사람이 아직 서 있으면(매장 손님에 막힘) 그 위에 겹쳐 나타났음(5층 벤치 앞 5 cm, 12/27) → 자리가 빌 때까지 문 안에서 기다렸다 나옴
+  if(!cycle&&previous.size&&dt>0&&dt<1){
+   const put=next.filter(o=>previous.has(o.id)||o.r.role!=='guest'),late=next.filter(o=>!previous.has(o.id)&&o.r.role==='guest')
+   if(late.length){for(const o of late)if((o.r.lag||0)<150/* 30초가 지나면 겹친 채 나왔음(5층 80502·80500 사이 0.05 m) */&&put.some(b=>abs(b.h-o.h)<1.2&&(b.x-o.x)**2+(b.y-o.y)**2<.56**2))o.r.lag=(o.r.lag||0)+dt;else put.push(o)
+    if(put.length<next.length){const ok=new Set(put);next=next.filter(o=>ok.has(o))}}
+  }
+  const active=new Set(next.map(o=>o.id))
   if(!cycle&&dt>0&&dt<1)for(const o of items){
    if((w.floor&&w.floor!==o.level)||o.r.role!=='guest'||active.has(o.id))continue
    for(const fn of listeners)fn('out',o.r.exit,o.r.id,o.r.profile,o.r.p,key)
@@ -776,7 +793,9 @@ function install(){
    for(const o of items){
     if(abs(o.h-h)>1.45||o.k==='wc')continue
     G.People40?.center(nav,o,ghosts.get(o.id),dt)
-    reserveAt(o.id,o.x,o.y,o.yaw,travels37(o)&&!o.r.halt)
+    // 비켜 선 만큼(offsets) 옮긴 자리를 맡음: 전에는 시간표 자리를 맡아, 34 cm 비켜 선 사람 몸으로 매장 일행이 걸어 들어왔음(7층 277.5,-33.4, 0.26 m)
+    const side=offsets.get(o.id)||[0,0]
+    reserveAt(o.id,o.x+side[0],o.y-side[1],o.yaw,travels37(o)&&!o.r.halt)
     if(cycle)continue
     if(o.speed<.01&&o.q.b-o.t>1.6||o.r.halt||o.r.still)continue// 멈춰 기다리는 동안은 앞길을 비워 줌: 앞사람이 빠져나갈 수 있게
     let x=o.x,y=o.y

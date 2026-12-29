@@ -8,6 +8,7 @@ const entries=Q.rooms={"10F": [["R01", 270.4, -47.6, "서 남자 화장실", 0, 
 const rooms=C.rooms,route=C.route,finish=C.endWC
 const reserved=new Map(),done=new Set()
 C.resetters.push(()=>{reserved.clear();done.clear()})
+;(G.Left46??=[]).push(k=>{for(const id of reserved.keys())if(id.startsWith(k+'/'))reserved.delete(id)})// 맡은 직원이 떠난 층 사람 전부를 붙잡던 것(12/28)
 for(const [k,doors]of Object.entries(entries)){
  const dst=C.sites[k]
  if(dst)dst.wc=doors.map(([id,x,z,n])=>[id,x,z,n])

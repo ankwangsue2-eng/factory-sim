@@ -319,6 +319,17 @@ function view(A,T,bodies){
    }
    props.end()
  }
+ // 불 끈 가게라도 안에 손님·직원이 있는 동안은 어둠막을 안 씌움. 다 나가면 3초 뒤 서서히 끔(12/27 장부 37: 16층 바에 손님이 앉은 채 남색 막이 덮여 안개 낀 듯 뿌옜음). 검사 tools/lights_open_check.cjs
+ const seen37=new Map();let at37=0
+ function lit(k,m,v){
+  const list=G.People6?.live?.key===k&&G.Day33?.crowd?.(k,m)?G.People6.live.sim?.active:null,t=performance.now(),dt=min(1,(t-at37)/1000);at37=t
+  for(const z of v.zones){
+   if(z.v>=1||z.id===k)continue
+   const box=N.F[k].zones.find(q=>q[0]===z.id)?.[1]||[],key=k+z.id,s=seen37.get(key)||{t:-1e9,e:-1}
+   if(list?.some(a=>a.f?.key===k&&box.some(([x,y,X,Y])=>a.x>260+x&&a.x<260+X&&a.y>18-Y&&a.y<18-y)))s.t=t
+   const on=t-s.t<3000?1:0;s.e=s.e<0?on:on?min(1,s.e+dt):max(0,s.e-dt*.5);seen37.set(key,s);z.v+=(1-z.v)*s.e
+  }
+ }
  function light(k,m,R,camera,h){
    if(k!=='OUT'&&N.F[k]){
     const v=N.lights(k,m)
@@ -329,6 +340,7 @@ function view(A,T,bodies){
      if(i===1&&(m>=1270||m<540))v.deskBLD=true
      if(i===11&&m>=1200&&m<1459)v.lobbyBLD=w
     }
+    lit(k,m,v)
     shade.paint(R,camera,h,v,N.F[k],N.frame(m)[k]||[])
    }
  }

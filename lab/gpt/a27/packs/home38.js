@@ -95,6 +95,7 @@ H.leaf8=function(T,U,root,x,y,w,d){
 }
 // 직원용 여닫이판의 경첩을 중심으로 든다. 문설주와 고정 칸막이는 그대로 둔다.
 const groundLeaves=new Set()
+;(G.Left46??=[]).push(k=>{if(k==='1F')groundLeaves.clear()})// 문짝이 1층 장면 전체를 붙잡고 있던 것(12/28)
 H.swingDoor=function(T,U,key,x,z,angle,w,ground=false){
  if(!U?.root)return false
  const p=new T.Group(),s=x<300?1:-1
@@ -1052,6 +1053,8 @@ H.front=function(living,person,ground,edges,actors){
   // 피할 때도 낮은 화단이나 등 뒤 유리로 밀려나지 않게 한다.
   if(z>67.75&&z<73.31&&(x>263.74&&x<292.27||x>311.73&&x<336.26))return false
   if(z>28.3&&z<30.27&&x>293&&x<307&&abs(abs(x-300)-3.4)>.705)return false
+  // 정문 앞 우산 거치대 6개(weather35.js docks, 폭 1.12 m): 길 자료에 없어 일행이 옆으로 서면 그대로 뚫고 지나갔음. 우산을 꽂고 뽑는 자리는 0.455 m 앞뒤라 걸리지 않음
+  if(z>33.66&&z<34.44&&G.Weather35?.docks)for(const d of G.Weather35.docks)if(abs(x-d)<.74)return false
   const k=key(x,z)
   for(let u=-256;u<=256;u+=256)for(let w=-1;w<=1;w++){
    const list=banks.get(k+u+w)

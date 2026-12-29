@@ -51,6 +51,7 @@ A.detail=(T,scene,list,M,time,ground,ROW)=>{
   }
   A.props36?.(a,j,M,part,ground,ROW,time)
  }
+ now36=null
  mesh.visible=mesh.count>0
  if(mesh.count){mesh.instanceMatrix.needsUpdate=true;mesh.instanceColor.needsUpdate=true}
 }

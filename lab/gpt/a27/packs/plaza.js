@@ -1352,8 +1352,7 @@ function buildRoad(){
     join(print,'out40 / enamel',enamel)
     const light=new T.MeshBasicMaterial({vertexColors:true,toneMapped:false})
     join(lit,'out40 / lamps',light)
-    const glazing=new T.MeshPhongMaterial({vertexColors:true,opacity:.36,transparent:true,depthWrite:false,shininess:42,specular:0x536567,side:T.DoubleSide})
-    join(glass,'out40 / glazing',glazing)
+    join(glass,'out40 / glazing',GLASS26.mat(T)) // 승차장·건너편 가게 유리도 유리 한 가지(12/27 에 파란 유리로 따로 들어왔던 것)
     const wash=new T.ShaderMaterial({vertexColors:true,uniforms:{amount:{value:0}},transparent:true,depthWrite:false,blending:T.AdditiveBlending,
       vertexShader:'varying vec2 p;varying vec3 tint;void main(){p=uv;tint=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
       fragmentShader:'uniform float amount;varying vec2 p;varying vec3 tint;void main(){float k=max(0.,1.-dot(p,p));gl_FragColor=vec4(tint,amount*k*k);}'})
@@ -1362,7 +1361,6 @@ function buildRoad(){
       light.color.setRGB(.62+.68*n,.68+.5*n,.74+.28*n)
       enamel.color.setScalar(.89+.11*n)
       wash.uniforms.amount.value=n*.47;halos.visible=n>.001
-      glazing.opacity=.42-.18*n
     }
   }
   const lights40= /[?&]out40=0(?:&|$)/.test(globalThis.location?.search||'')?null:avenue40()
@@ -2020,7 +2018,7 @@ function lifts18(T,level,scene,opt={}){
   // Concrete liner below this cut joins the storey's original door wall.
   // The guide shoes travel in the 290 mm side gaps, clear of the car.
   const shaft=0xa89d8c,head=floor-base   // 통로 벽·밑바닥: 진회색이라 위에서 새까만 빈 네모로 보였음(지하 1층~9층, 12/27). 10층 위에서 보이던 돌색으로 전 층 같게
-  box(X,prev-.12,Z,width,.12,depth,0x928777)
+  box(X,prev-.12,Z,width,section193?.336:.12/* 위층은 윗면을 바닥 4 mm 밑까지: 10층부터 그 밑의 바깥 지붕판이 통로 바닥처럼 보여 저녁엔 분홍·밤엔 남색 네모였음 */,depth,0x928777)
   for(const k of [-1,1]){
    const rail=X+k*(width/2-.208)
    box(X+k*(width/2-.063),prev,Z,.124,head-prev,depth,shaft)
@@ -2301,11 +2299,14 @@ function lifts18(T,level,scene,opt={}){
   const south=id==='ESC-S',start=south?.85:1.65,finish=L-(south?.85:.05)
   // The southern landing moves 1.65 m inside the old well. The original
   // 2.4 m flat area keeps EV-W1/E1 access independent on both sides.
-  slab(L*.5,0,-oldRise-.361,L,3.998,.302,0x534f49)
+  const pit26=[slab(L*.5,0,-oldRise-.361,L,3.998,.302,0x534f49)]
   for(const k of [-1,1]){
-   slab(L*.5,1.918*k,-oldRise-.13,L,.12,oldRise+.142,0xbfb4a2)/* 옆벽 윗면이 바닥판(0)과 똑같은 높이라 톱니로 번갈아 보였음(12/25 자료로 확인) → 1.2 cm 올린 돌 테두리 */
+   pit26.push(slab(L*.5,1.918*k,-oldRise-.13,L,.12,oldRise+.142,0xbfb4a2))/* 옆벽 윗면이 바닥판(0)과 똑같은 높이라 톱니로 번갈아 보였음(12/25 자료로 확인) → 1.2 cm 올린 돌 테두리 */
    slab((start+finish)/2,1.859*k,0,finish-start,.026,1.115,null)
   }
+  // 9~11층: 아래층(8~10층) 속이 보일 때(index.html ESC_OPEN26)는 구멍 옆벽을 바닥판 두께 0.6 m 만 남기고 밑판은 치움 — 중정에서 아래층 에스컬레이터를 회색 판이 가렸음(12/28)
+  if(index>12&&index<16){let was=false;records.push(()=>{const on=!!globalThis.ESC_OPEN26;if(on===was)return;was=on
+   pit26.forEach((r,k)=>{const b=r.buf,i=r.idx,top=r.y+r.h/2,h=on&&k?.6:r.h;b[i+5]=h;b[i+13]=on&&!k?-480:top-h/2})})}
   // The landing is made of the storey's own floor. No overlay tile.
   for(let lane=0;lane<2;lane++){
    const v=(lane?-.867:.867)*(id==='ESC-W'?1:-1)

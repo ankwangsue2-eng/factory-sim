@@ -163,7 +163,7 @@ function table(g,e){
    g.box(p(0,z,.366),.51,.027,.49,0x926c4e)
   }
  }else if(kind==='sofa'){
-  if(take>0)for(const z of [-.617,.617])g.rod(p(-.524,z,.226),p(-.524,z,.234),.313,WOOD,10)
+  if(take>0)for(const z of [-.767,.767])g.rod(p(-.524,z,.226),p(-.524,z,.234),.313,WOOD,10)
  }else{
   const front=kind==='bistro'?-.829:kind==='bench'?0:f===4?-.547:0
   const sx=kind==='cafe'&&f!==4?s*(f===7?.594:.511):0

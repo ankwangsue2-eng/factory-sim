@@ -207,30 +207,7 @@ W.reroute=(a,t,release,walk)=>{
 
 // Cover both arcs and the connecting segment. The driver turns the FRONT of
 // the cart about the stationary grip. Never orbit the handle around the basket.
-W.square=(k,row,L,clear)=>{
- const {yaw:r,edge:e,u}=row
- for(const n of [.56,.66,.79,1,1.22,1.48,1.7,2.1,2.5]){
-  let x=k.bx,z=k.bz,w=k.yaw,frames=[]
-  const tx=e[0]+u[0]*n-sin(r)*L,tz=e[1]+u[1]*n-cos(r)*L
-  const d=hypot(tx-x,tz-z),h=atan2(tx-x,tz-z)
-  const pivot=yaw=>{
-   const v=arc(yaw-w),m=Math.ceil(abs(v)/.105)
-   for(let j=0;j<m;j++){w=arc(w+v/m);if(!clear(x,z,w))return false;frames.push([x,z,w])}
-   return true
-  }
-  if(!pivot(h))continue
-  const count=Math.ceil(d/.073)
-  let ok=true
-  for(let j=0;j<count;j++){
-   x=k.bx+(tx-k.bx)*(j+1)/count;z=k.bz+(tz-k.bz)*(j+1)/count
-   if(!clear(x,z,h)){ok=false;break}
-   frames.push([x,z,h])
-  }
-  if(ok&&pivot(r))return frames
- }
- return null
-}
-
+// 카트를 줄 방향에 맞추기(square)는 lab/people/src/push.js align42 로 옮김(화면·시험이 같은 것을 씀, 12/29)
 
 // Free a blocked stroller along its current axis. Keep the same swept-corner
 // and neighbour tests as the stroller controller, including every intermediate step.
