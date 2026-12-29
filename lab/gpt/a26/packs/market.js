@@ -5429,17 +5429,7 @@ function kitchen26(T,parent,entries,F){
    }
   }
  }
- for(let [idx,v]of D.safety['셔터'].entries()){
-  const p=v.line
-  for(let j=1;j<p.length;j++){
-   const a=p[j-1],b=p[j]
-   area('shutter'+idx+'-'+j,[min(a[0],b[0]),min(a[1],b[1]),max(a[0],b[0]),max(a[1],b[1])],()=>{
-    let w=span(a,b),z=idx<2?wc-.32:underground?2.56:2.84;box(0,0,z,w+.035,.20,.185,iron,8);box(0,0,z-.026,w,.091,.026,jet)
-    if(w>1)rods(0,0,z+.17,w,wc)
-    for(let u of [-1,1])box(w*.5*u,0,baseH,.047,.081,z-baseH,iron,8)
-   },'hanger',1)
-  }
- }
+ // 방화셔터는 천장 속 물건: 층을 잘라 볼 때 공중에 뜬 틀로 보여 여기서 안 그림. 천장 보기에서만 escalator26.js 가 전 층 같은 모양으로 그림(12/29)
  for(let k of ['S','D','비상조명','시각경보기'])for(let [j,[x,y,z]]of D.safety[k].entries()){
   area('fire-'+k+j,[x-.18,y-.18,x+.18,y+.18],()=>{
    frame(x,y);let h=z||wc-.11

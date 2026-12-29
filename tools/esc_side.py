@@ -14,11 +14,11 @@ with sync_playwright() as w:
   p.goto(f"http://127.0.0.1:{os.environ.get('PORT','8977')}/a26/index.html"+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
   p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
   for f in sys.argv[2:]:
-    t=time.time();p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(7000);y=p.evaluate('()=>readPose()[1]');names=SEE.get(f,['서','서끝','동']);rows=[]
+    t=time.time();p.evaluate('async k=>{await enterFloor(k)}',f);p.evaluate('async()=>{await window.GPU46?.calm?.(60000)}');p.wait_for_timeout(6000);y=p.evaluate('()=>readPose()[1]');names=SEE.get(f,['서','서끝','동']);rows=[]
     def row(day):
       p.evaluate('d=>setDay(d)',day);R=[]
       for n in names:
-        x,z,a,e,s=AT[n];p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[x,y,z,a,e,s]);p.wait_for_timeout(3500);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(700)
+        x,z,a,e,s=AT[n];p.evaluate('a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}',[x,y,z,a,e,s]);p.wait_for_timeout(1500);p.evaluate('async()=>{await window.GPU46?.calm?.(40000)}');p.evaluate('()=>{dirty=true}');p.wait_for_timeout(1500)
         R.append(Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB'))
       rows.append(R)
     row(0);row(2)

@@ -1923,6 +1923,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    case 'sink':toilet(i,r);break;
    case 'screen':b(0,0,0,w,d,2.1,white,'M19');b(0,0,2.1,w,d,.025,brass);break;
    case 'fframe':
+    if(win.ANSEsc26?.corner(x,y))break;
     if(i>=340){
      for(let a of [-1,1])b(a*(w/2-.019),0,0,.037,d,3.2,bronze);
      glazed(0,0,1.6,w-.063,3.2,.16)
@@ -1965,6 +1966,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   }
   hidden=false;group='curtain';
   for(let q of p.shutters){
+   if(/에스컬/.test(q['이름']))continue;/* 천장 속: escalator26.js */
    for(let j=1;j<q.line.length;j++){
     let l=strip(q.line[j-1],q.line[j],3.201,.338,.143,'#cbc6bb',steel);
     b(0,0,3.194,l,.058,.009,ink);mark('lintel')

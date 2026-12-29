@@ -2554,10 +2554,7 @@ function kitchen26(T,parent,entries,F){
    else {b(0,-.013,2.346,.493,.01,.017,brass)}
   }break;
   case 'hang':log.hn++;hanging(q.board,0,0,2.50,w,d,.60,3.2);break;
-  case 'shutter':
-   b(0,0,2.844,w,d,.30,'#aaa69d',steel);b(0,0,2.828,w,d*.34,.016,ink);
-   for(let t of [-.432,0,.432])support(w*t,0,3.144,3.2);
-   break;
+  case 'shutter':break;/* 천장 속: escalator26.js */
   case 'wicket':case 'sgate':passage(j,q);break;
   case 'sign':
    if(q.label.startsWith('층 안내')){b(0,0,.331,w,d,H,'#584431',oak);
