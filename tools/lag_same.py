@@ -10,7 +10,7 @@ out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');
 SHOT='''([on,q,n,par])=>{paused=true;globalThis.ANS_LAG47=on;const P=Lag47.beat;if(q){finishInertia();armed=false;view=-2;setPose(q)}
  const go=()=>{dirty=true;if(lower){B5.pose(readPose(),true);B5.render(b5Time)}else draw(0)}
  P.on=false;P.k=1;for(let i=0;i<n;i++){P.n++;go()}
- if(par!=null){/* 쉬는 장: 바로 앞 장은 다 새로, 그다음 장을 조금 돌려서 */const [k,m]=par;while((P.n+1)%k!==m)P.n++;for(const w in P.done)P.done[w]=-9;P.on=true;P.k=k;go();P.n++;globalThis.held47=[Lag47.skip('무리'),Lag47.skip('하루'),Lag47.skip('거리')].join();const r=readPose();r[3]+=.012;setPose(r);go();P.on=false;P.k=1}
+ if(par!=null){/* 쉬는 장: 바로 앞 장은 다 새로, 그다음 장을 조금 돌려서 */const [k,m]=par;while((P.n+1)%k!==m)P.n++;for(const w in P.done)P.done[w]=-9;P.on=P.live=true;P.k=k;go();P.n++;globalThis.held47=[Lag47.skip('무리'),Lag47.skip('하루'),Lag47.skip('거리')].join();const r=readPose();r[3]+=.012;setPose(r);go();P.on=P.live=false;P.k=1}
  return R.domElement.toDataURL('image/png').split(',')[1]}'''
 im=lambda d:np.array(Image.open(io.BytesIO(base64.b64decode(d))).convert('RGB')).astype(int)
 def far(a,b):return np.abs(a-b).max(2)

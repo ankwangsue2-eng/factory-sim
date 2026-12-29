@@ -44,9 +44,9 @@ function meter(renderer){
 // 사람 수·모양·거리 단계는 안 건드림. 가까이 가면(점 하나를 넘으면) 저절로 매 장. 팔다리는 전에도 이 거리에서 네 장에 한 번 풀었고(reuse6) 지금도 같음.
 // 길의 차·오토바이(한 장에 2점 넘게 감)와 비는 번갈아 하면 뚝뚝 끊겨 보이므로 늘 매 장(12/30 이어 보기로 확인: tools/beat_strip.py). 세 장으로 나누는 것도 다리가 끊겨 뺌.
 // 끄기: ANS_LAG47=false, 박자만 끄기: ANS_BEAT47=false 또는 &beat47=0
-const beat={n:0,k:1,on:false,at:0,gap:17,done:Object.create(null),part:{셈:0,하루:0,무리:1}}
+const beat={n:0,k:1,on:false,live:false/* 화면 고리 안에서 그리는 중(검사 도구가 손으로 그리는 장에는 안 쉼) */,at:0,gap:17,done:Object.create(null),part:{셈:0,하루:0,무리:1}}
 function pace(now){
- beat.n++
+ beat.n++;beat.live=true
  const gap=min(100,max(4,now-beat.at));beat.at=now;beat.gap+=(gap-beat.gap)*.1
  let k=1
  if(!(G.ANS_LAG47===false||G.ANS_BEAT47===false||flags.get('beat47')==='0'||typeof readPose!=='function'||poseLock||G.Day33?.speed>1||typeof activeKey==='string'&&activeKey==='16F'/* 쉬는 장에 식탁 위가 조금 달라져 이 층은 뺌 */||G.B5&&lower&&(G.B5.inside||G.B5.referenceKey||G.B5.lid))){
@@ -55,7 +55,7 @@ function pace(now){
  }
  beat.k=k;beat.on=k>1
 }
-const Lag47=G.Lag47={beat,skip:w=>beat.on&&(beat.n&1)!==beat.part[w]&&beat.n-beat.done[w]<2,did(w){beat.done[w]=beat.n}}
+const Lag47=G.Lag47={beat,skip:w=>beat.on&&beat.live&&(beat.n&1)!==beat.part[w]&&beat.n-beat.done[w]<2,did(w){beat.done[w]=beat.n}}
 function begin26(now,key){
  pace(now)
  if(!probe)return
@@ -64,6 +64,7 @@ function begin26(now,key){
  triangles=calls=0;record=true
 }
 function finish26(now){
+ beat.live=false
  if(!probe)return
  record=false
  if(calls){
