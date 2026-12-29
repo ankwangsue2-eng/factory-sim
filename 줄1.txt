@@ -1,0 +1,39 @@
+판 5a5b904cb
+  다녀옴 6F {"dt":62.03999999999745,"people":180,"same":86,"moved":94,"walkers":109,"lost":0,"groups":51,"groupsLost":0,"acts":{"eat":70,"sit":4,"look":36,"till":4,"food":17,"menu":15,"leave":24,"walk":7,"tray":3},"did":{"till":9,"tray":1,"walk":16,"look":20,"leave":11,"food":2,"chat":6,"sit":8},"left":18,"sold
+   7F 옆걸음 266 guest wc33 골반 0.89 머리 1.41 발 0.24,0.22 발높이 0.06,0.00 까닭[wc33] 자리 326.7,-51.1 72도 몸돌림 뒤 자리 0.88 m·방향 235도 바뀜, 그때 0.19 m/0.15초 goal0 floor,detour31,edge29,jam,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,party29,oy29,ox29,need29,jam29,intent29,aisle42,yaw29,lastShop36,wc33
+      속값: #266 42.775 푼(0.300초 전) 키5.8 wc33 자세10 앉음0.000 의자-1/-1/-1 갈곳 골반31.34 발목30.50/30.50 자리326.72,-51.15 ⟶ #267 42.775 옮(0.000초 전) 키5.8 wc33 자세10 앉음0.000 의자-1/-1/-1 갈곳 골반31.34 발목30.50/30.50 자리326.72,-51.15 ⟶ #268 43.075 푼(0.300초 전) 키5.8 wc33 자세10 앉음0.000 의자-1/-1/-1 갈곳 골반31.33 발목30.50/30.51 자리326.05,-51.12 ⟶ #269 43.075 옮(0.000초 전) 키5.8 wc33 자세10 앉음0.000 의자-1/-1/-1 갈곳 골반31.33 발목30.50/30.51 자리326.05,-51.12 ⟶ #270 43.375 푼(0.300초 전) 키5.8 wc33 자세10 앉음0.000 의자-1/-1/-1 골반31.32 발목30.56/30.50 자리326.72,-51.15 ⟶ #271 43.375 옮(0.000초 전) 키5.8 wc33 자세10 앉음0.000 의자-1/-1/-1 골반31.32 발목30.56/30.50 자리326.72,-51.15 ⟶ 재는 순간 앉음값 0.000 시각 43.375
+[7F] 한 장 0.3초 134장 · 한 번에 386명 · 잰 수 51755(걷는 중 22710, 앉음 9744, 손 짐 20337, 앉은 발목 가운데 0.000 m) · 옆걸음 1번(1명) → 불합격 · 427초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 2번 · 짐 0.15 m 넘음 0번
+    지난 관절을 옮겨 쓴 것(세지 않음): 52878번 · 두 장 이어 옮겨 씀 0번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 0명(가장 크게 0.00)
+    정한 동작으로 낮춘 것(세지 않음) {"팔  eat": 132, "팔  center": 4, "팔 target at_pay": 3, "팔 target pay": 3, "팔 moment17+장면18(휜 긴 의자에 앉아 중정 내려다보기|cross30) sit": 1, "팔 물건 없는 장면 moment17+장면28(두고 간 목도리 직원이 뛰어가 돌려주기|exchange30|상대) eat": 1, "팔 moment17+장면21(주문대에서 주문하고 계산|tap30) partyWalk": 1, "팔 moment17+장면49(컵 떨어져 깨진 자리 막고 치우기|mop30) idle": 1, "팔 moment17+장면5(작은 탁자에 모여 나눠 먹기|eat,toast) eat": 1, "팔 moment17+장면21(주문대에서 주문하고 계산|tap30) look": 1}
+  다녀옴 6F {"first":true,"rode":0,"crews":0}
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/body_check.py", line 89, in <module>
+    p.evaluate(SET,dt);y=p.evaluate('()=>readPose()[1]');far=[300,y,-14,.4,.95,130];p.evaluate(VIEW,far);p.wait_for_timeout(600);p.evaluate('async()=>{for(let i=0;i<12;i++)S9.go();await S9.paint();S9.last.clear()}');p.screenshot(path=f'{out}/{F}_전체.jpg',type='jpeg',quality=70);t=0
+    ^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/sync_api/_generated.py", line 17106, in evaluate
+    self._sync(
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/_sync_base.py", line 125, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/page.py", line 895, in evaluate
+    return await self._main_frame.evaluate(expression=expression, arg=arg)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/frame.py", line 380, in evaluate
+    result = await self._channel.evaluateExpression(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 410, in _mapped
+    return mapper(await awaitable)
+                  ^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 394, in finish
+    raise e from None
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/channel_owner.py", line 353, in finish
+    result = await zone.run_async(lambda: awaitable)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/opt/hostedtoolcache/Python/3.12.16/x64/lib/python3.12/site-packages/playwright/_impl/utils/zones.py", line 58, in run_async
+    return await func()
+           ^^^^^^^^^^^^
+playwright._impl._errors.Error: Page.evaluate: TypeError: Cannot read properties of null (reading 'batch')
+    at eval (eval at evaluate (:377:30), <anonymous>:2:27)
+    at UtilityScript.evaluate (<anonymous>:384:18)
+    at UtilityScript.<anonymous> (<anonymous>:1:47)
