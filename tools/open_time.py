@@ -20,7 +20,7 @@ const ge=P.getExtension;P.getExtension=function(k){return k==='KHR_parallel_shad
 const g=P.getProgramParameter;P.getProgramParameter=function(p,k){const left=(born.get(p)||0)-performance.now();if(k===37297)return left<=0;if(k===35718&&left>0){OT.forced=(OT.forced||0)+left;const e=performance.now()+left;while(performance.now()<e);}return g.call(this,p,k)}
 for(const n of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','generateMipmap'])P[n]=function(){}})()'''%int(E('LAG','120'))
 GET='''t0=>{const r=OT.res.filter(e=>e.startTime>=t0-1),nav=performance.getEntriesByType('navigation')[0];const by={};for(const e of r){const n=e.name.split('/').slice(-2).join('/').split('?')[0];by[n]=[+(e.startTime-t0).toFixed(0),+(e.responseEnd-t0).toFixed(0),Math.round(e.encodedBodySize/1024),Math.round(e.decodedBodySize/1024)]}
-return {files:r.length,KB:Math.round(r.reduce((s,e)=>s+e.encodedBodySize,t0?0:nav.encodedBodySize)/1024),KBopen:Math.round(r.reduce((s,e)=>s+e.decodedBodySize,0)/1024),last:Math.round(Math.max(0,...r.map(e=>e.responseEnd))-t0),by,OT:JSON.parse(JSON.stringify({...OT,res:0})),stages:boot.stats.stages,first:boot.stats.firstPaintMs,full:boot.stats.fullMs,link:window.Link46?.stats,shade:window.Shade47?{...Shade47.stats,misses:Shade47.stats.misses.map(k=>/SHADER_NAME (.*)/.exec(k)?.[1])}:0,g46:window.GPU46?.stats,pre:boot.stats.basementPreview,b5:window.state?.b5Startup,progs:window.R?.info?.programs?.length}}'''
+return {files:r.length,KB:Math.round(r.reduce((s,e)=>s+e.encodedBodySize,t0?0:nav.encodedBodySize)/1024),KBopen:Math.round(r.reduce((s,e)=>s+e.decodedBodySize,0)/1024),last:Math.round(Math.max(0,...r.map(e=>e.responseEnd))-t0),by,OT:JSON.parse(JSON.stringify({...OT,res:0})),stages:boot.stats.stages,first:boot.stats.firstPaintMs,full:boot.stats.fullMs,link:window.Link46?.stats,shade:window.Shade47?{...Shade47.stats,misses:Shade47.stats.misses.map(k=>k.slice(0,4)+/SHADER_NAME (.*)/.exec(k)?.[1]+' '+(k.length)),full:window.SHADEFULL?Shade47.stats.misses:0}:0,g46:window.GPU46?.stats,pre:boot.stats.basementPreview,b5:window.state?.b5Startup,progs:window.R?.info?.programs?.length}}'''
 SET='''()=>{for(const k in OT){if(k!=='res'&&typeof OT[k]==='number')OT[k]=0}OT.gl={};OT.n={};OT.mark=[];OT.long=[]}'''
 def seg(P,marks,t0,off):
   # 단계마다 일한 ms/쉰 ms 와 가장 오래 걸린 함수(그 함수가 부른 것 포함, 게임 코드만)
@@ -50,7 +50,7 @@ def prof(P):
 def show(f,r):
   o=r['OT'];g=o['gl'];s=lambda *k:round(sum(g.get(x,0) for x in k));L=o.get('long') or []
   print(f"== {f}: 처음 보임 {r.get('seen')} · 다 됨 {r['done']} ms | 받기 {r['files']}개 {r['KB']}KB(풀면 {r['KBopen']}) 마지막 {r['last']} | 글자풀기 {round(o['atob'])}+{round(o['json'])} | 셰이더 {s('compileShader','linkProgram','getProgramParameter','getProgramInfoLog','getUniformLocation','getActiveUniform')} ({o['n'].get('linkProgram',0)}개) 그림올림 {s('texImage2D','texSubImage2D','texImage3D','texSubImage3D','generateMipmap')} 버퍼 {s('bufferData','bufferSubData')} 그리기 {s('drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','clear')} 기다림 {s('readPixels','finish','clientWaitSync','checkFramebufferStatus')} | 붙잡힘 {round(o.get('forced') or 0)} | 긴 일 {len(L)}개 합 {sum(x[1] for x in L)} 가장 {max([x[1] for x in L] or [0])}")
-  if r.get('shade'):print('   셰이더 맡기',{k:v for k,v in r['shade'].items() if k!='misses'},r['shade']['misses'][-12:],'| 첫 그리기',(r.get('g46') or {}).get('first'))
+  if r.get('shade'):print('   셰이더 맡기',{k:v for k,v in r['shade'].items() if k not in('misses','full')},r['shade']['misses'][-12:],'| 첫 그리기',(r.get('g46') or {}).get('first'))
   for q in r.get('seg') or []:print('   >',q[0],q[1],'일',q[2],'쉼',q[3],' '.join(f'{k}={v}' for k,v in q[4]))
   for k,v in (r.get('prof') or {}).get('함수',[])[:22]:print('      ',v,k)
   sys.stdout.flush()
@@ -59,7 +59,7 @@ with sync_playwright() as w:
   gpu=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-gpu-watchdog'] if GPU in (None,'fake') else []
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--ignore-gpu-blocklist','--disable-dev-shm-usage','--ignore-certificate-errors','--autoplay-policy=no-user-gesture-required']+gpu)
   x=b.new_context(viewport={'width':W,'height':H},ignore_https_errors=True,has_touch=True,device_scale_factor=float(E('DPR','1')))
-  p=x.new_page();p.set_default_timeout(150000);p.on('pageerror',lambda e:print('오류',str(e)[:300]));p.add_init_script(HOOK)
+  p=x.new_page();p.set_default_timeout(150000);p.on('pageerror',lambda e:print('오류',str(e)[:300]));p.add_init_script(HOOK+f";globalThis.ANS_WEATHER='{E('WEATHER','맑음')}'")
   if GPU=='fake':p.add_init_script(FAKE);c=x.new_cdp_session(p)
   c.send('Network.enable')
   if E('NET')=='1':c.send('Network.emulateNetworkConditions',{'offline':False,'latency':40,'downloadThroughput':50e6/8,'uploadThroughput':10e6/8})

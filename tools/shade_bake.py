@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """셰이더 글 모으기: python3 tools/shade_bake.py <이름> [층 …]   (12/29, 여는 시간 줄이기)
 바깥과 층을 차례로 열며 '정말로 그리는 데 쓰인' 셰이더(점·칠 글, 0번 자리 이름, 켜진 점 자료 꼴)를 모아 out/shade_<이름>.json 에 적음. 묶기는 tools/shade_pack.cjs
-환경: PORT CHROME_EXE SIZE=1577x1266 PHONE=1(폰 흉내) Q=&sky=2 …"""
+환경: PORT CHROME_EXE SIZE=1577x1266 PHONE=1(폰 흉내) Q=&at=1230(밤) WEATHER=비|눈|바람"""
 import json,os,sys
 from playwright.sync_api import sync_playwright
 name=sys.argv[1];floors=sys.argv[2:];E=os.environ.get;os.makedirs('out',exist_ok=True)
@@ -18,7 +18,7 @@ const g=P.getProgramParameter;P.getProgramParameter=function(p,k){return k===372
 with sync_playwright() as w:
   b=w.chromium.launch(executable_path=E('CHROME_EXE') or None,args=['--no-sandbox','--ignore-gpu-blocklist','--disable-dev-shm-usage','--ignore-certificate-errors','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-gpu-watchdog'])
   x=b.new_context(viewport={'width':W,'height':H},ignore_https_errors=True,has_touch=True,is_mobile=PH,device_scale_factor=float(E('DPR','1')),**({'user_agent':'Mozilla/5.0 (Linux; Android 15; SM-S938N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36'} if PH else {}))
-  p=x.new_page();p.set_default_timeout(120000);p.on('pageerror',lambda e:print('오류',str(e)[:200]));p.add_init_script(HOOK)
+  p=x.new_page();p.set_default_timeout(120000);p.on('pageerror',lambda e:print('오류',str(e)[:200]));p.add_init_script(HOOK+(f";globalThis.ANS_WEATHER='{E('WEATHER')}'" if E('WEATHER') else ''))
   p.goto(f"https://127.0.0.1:{E('PORT','8993')}/a26/index.html?people=1{E('Q','')}",wait_until='commit');p.wait_for_function('()=>window.ready&&window.boot')
   p.evaluate("()=>{SHADE.at='바깥'}");p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(5000)
   R=lambda:p.evaluate('()=>[SHADE.list.length,SHADE.list.filter(q=>q.used.length).length]')

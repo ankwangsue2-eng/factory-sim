@@ -50,7 +50,7 @@ function touch(p){
 G.GPU26.take=(c,v,f,b)=>{
  if(c!==gl||!data)return null
  const k=id(v,f,b||''),list=pool.get(k)
- if(!list?.length){stats.miss++;if(stats.misses.length<400)stats.misses.push(k);last=k;drop(v,f,b||'');return null}
+ if(!list?.length){stats.miss++;if(stats.misses.length<400)stats.misses.push((pool.has(k)?'벌 모자람 ':plan.some(q=>q.n===v.length+f.length)?'아직 ':'없는 글 ')+k);last=k;drop(v,f,b||'');return null}
  const p=list.pop();stats.hit++;L.want(p,true);return p
 }
 G.GPU26.born=p=>{if(last){keys.set(p,last);last=null}}/* 그때 만든 것도 다 쓰고 나면 맡아 둠 */

@@ -845,7 +845,7 @@ function reskinWindows(active,nodes){
  active.length=0
 }
 
-const api={interior,redress40,refresh,reskin4,reskin6,reskinWindows,object,draw,connect,install,frames:frames35,cabin,mountRooms,curtains,forms,stock,windowRack,pick,profile,dressed,dye,ink,len,pose,merged,dispose,rows}
+const api={ink47:()=>({row:palette[C()],hash:String(W.hash),len:len()})/* 딴 줄기에서 같은 색을 고르게 */,interior,redress40,refresh,reskin4,reskin6,reskinWindows,object,draw,connect,install,frames:frames35,cabin,mountRooms,curtains,forms,stock,windowRack,pick,profile,dressed,dye,ink,len,pose,merged,dispose,rows}
 G.Outfit35=api
 // PUBLIC35
 })(window)
