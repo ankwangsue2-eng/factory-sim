@@ -107,7 +107,7 @@ void main(){
   const s=q.side,B=s>0?12:9,hand=k0+(B+2)*12,ra=a.ra,ri=[cos(ra),0,-sin(ra)],fo=[sin(ra),0,cos(ra)],m=q.m||(q.m={}),W=a.build||1
   const wrist=col(M,hand,3),D0=nrm(col(M,hand,1)),bx=nrm(col(M,hand,0)),palm=bx.map(v=>-s*v),at=(y,p)=>wrist.map((v,i)=>v+H*(D0[i]*y+palm[i]*p))
   if(q.how==='hand'){// 손가락에 걸어 듦. 넓은 면이 옆을 보게(다리에 안 부딪힘). 앉으면 바닥에 내려놓음, 쟁반을 들면 팔꿈치 안쪽
-   const sit=a.sit4??a.draw?.sit??0,two=a.pose===14||a.draw?.prop===1||!!a.target&&a.xs6===s||!!a.play6&&!a.goal,F=m.t==null?1:min(1,mx(0,t-m.t)*5);const rest=min(1,mx(0,(sit-.15)/.69));m.sit=rest*rest*(3-2*rest);m.two=lp(m.two??+(two&&sit<.5),+(two&&sit<.5),F)
+   const sit=a.sit4??a.draw?.sit??0,two=a.pose===14||a.draw?.prop===1||a.lift48?.t===t&&a.lift48.s.includes(s)/* 비 오는 마당에서 우산·잔을 든 팔 */||!!a.target&&a.xs6===s||!!a.play6&&!a.goal,F=m.t==null?1:min(1,mx(0,t-m.t)*5);const rest=min(1,mx(0,(sit-.15)/.69));m.sit=rest*rest*(3-2*rest);m.two=lp(m.two??+(two&&sit<.5),+(two&&sit<.5),F)
    let P=at(.088,.016);const deep=(q.n||0)*.113;P=P.map((v,i)=>v+ri[i]*s*deep*H)
    if(m.two>.001){const e=col(M,k0+(B+1)*12,3),f=col(M,k0+(B+1)*12,1);P=P.map((v,i)=>lp(v,e[i]+f[i]*.35+ri[i]*s*.05*H-(i===1?.035*H:0),m.two))}
    swing(m,P,t,.34,4.2);// 앉으면 길을 막지 않게: 밥 먹을 때는 식탁 밑 발 옆, 쉴 때는 의자 앞면에 붙여 종아리 옆

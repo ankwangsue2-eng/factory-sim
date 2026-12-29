@@ -3362,7 +3362,9 @@ void main(){
   for(const id of IDS)for(const t of M[id].tiers)t.n=0
   if(!only44)for(const l of [3,4]){const F=far6[l];F.rows.fill(-1,0,F.used*F.S*4);F.n=F.tris=0;F.num.fill(0)}
   for(const Z of play6props)Z.n=0
-  for(const a of PLAY6.live)if(!a.play6||!(time-a.play6.t0<a.play6.T))PLAY6.stop(a) // 화면 밖에서 끝난 것도 지움
+  // 화면 밖에서 끝난 것도 지움. 이 묶음은 여러 무리(매장·영화관·마당·거리)가 저마다 다른 시계로 같이 씀: 지금 그리는 무리의 것만 봄.
+  // 전에는 다른 무리가 그려질 때마다 제 시계로 재어 '끝났다'며 남의 동작을 지워, 쪼그려 아래 칸을 보던 손님이 8초 가운데 1.6초 만에 벌떡 선 자세로 튀었음(4층 128·10층 64, 12/30)
+  {const own=ordered[0]?.f;if(n)for(const a of PLAY6.live)if(!a.play6||a.f===own&&!(time-a.play6.t0<a.play6.T))PLAY6.stop(a)}
   let tris=0,calls=0;const seen=[0,0,0,0,0]
   for(let j=0;j<n;j++){const a=ordered[j],id=model(a)
    if(!batch.freeze){if(!reuse6(a,j,matrices,styles,time)){carry(a,time);solve(a,time,matrices,j,styles);tune(a,j,time);keep6(a,j,matrices,styles,time)}}if(!a.wc33&&a.play6&&!batch.freeze)play(a,j,time)
@@ -6003,7 +6005,7 @@ void main(){
   const s=q.side,B=s>0?12:9,hand=k0+(B+2)*12,ra=a.ra,ri=[cos(ra),0,-sin(ra)],fo=[sin(ra),0,cos(ra)],m=q.m||(q.m={}),W=a.build||1
   const wrist=col(M,hand,3),D0=nrm(col(M,hand,1)),bx=nrm(col(M,hand,0)),palm=bx.map(v=>-s*v),at=(y,p)=>wrist.map((v,i)=>v+H*(D0[i]*y+palm[i]*p))
   if(q.how==='hand'){// 손가락에 걸어 듦. 넓은 면이 옆을 보게(다리에 안 부딪힘). 앉으면 바닥에 내려놓음, 쟁반을 들면 팔꿈치 안쪽
-   const sit=a.sit4??a.draw?.sit??0,two=a.pose===14||a.draw?.prop===1||!!a.target&&a.xs6===s||!!a.play6&&!a.goal,F=m.t==null?1:min(1,mx(0,t-m.t)*5);const rest=min(1,mx(0,(sit-.15)/.69));m.sit=rest*rest*(3-2*rest);m.two=lp(m.two??+(two&&sit<.5),+(two&&sit<.5),F)
+   const sit=a.sit4??a.draw?.sit??0,two=a.pose===14||a.draw?.prop===1||a.lift48?.t===t&&a.lift48.s.includes(s)/* 비 오는 마당에서 우산·잔을 든 팔 */||!!a.target&&a.xs6===s||!!a.play6&&!a.goal,F=m.t==null?1:min(1,mx(0,t-m.t)*5);const rest=min(1,mx(0,(sit-.15)/.69));m.sit=rest*rest*(3-2*rest);m.two=lp(m.two??+(two&&sit<.5),+(two&&sit<.5),F)
    let P=at(.088,.016);const deep=(q.n||0)*.113;P=P.map((v,i)=>v+ri[i]*s*deep*H)
    if(m.two>.001){const e=col(M,k0+(B+1)*12,3),f=col(M,k0+(B+1)*12,1);P=P.map((v,i)=>lp(v,e[i]+f[i]*.35+ri[i]*s*.05*H-(i===1?.035*H:0),m.two))}
    swing(m,P,t,.34,4.2);// 앉으면 길을 막지 않게: 밥 먹을 때는 식탁 밑 발 옆, 쉴 때는 의자 앞면에 붙여 종아리 옆
@@ -9053,7 +9055,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     case 'approach':
       s.approach--;s.fifo.push(a);go(a,'queue',X?.place(s,s.fifo.length-1,a)||s.queue[s.fifo.length-1]);break
     case 'queue':stop(a,'line');break
-    case 'findBell':timed(a,'bell',19);break
+    case 'findBell':a.bell48=false;timed(a,'bell',19);break
     case 'collect':timed(a,'pickup',20,s.cook);break
     case 'toTable':stop(a,'menu',11);a.sat6=time;s.tickets.push({a,at:time+3+7*random()});break
     case 'fetch':timed(a,'pickup',20,a.station.cook);break
@@ -9154,6 +9156,16 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
    decide(a,k)
  }
+ // 서 있어도 남이 옆으로 지나갈 수 있는(둘레 0.8 m 가 빈) 가까운 칸. 이미 그런 데면 null
+ function aside48(a){
+   const n=a.f.nav;if(n.free(a.x,a.y,.8))return null
+   const c=n.nearest(a.x,a.y,1.25);if(c<0)return null
+   const seen=new Set([c]),q=[c]
+   for(let h=0;h<q.length&&h<700;h++){const u=q[h]
+     if(h&&n.free(n.X[u],n.Y[u],.8)&&!n.near(n.X[u],n.Y[u],a,.8)&&!n.legs(n.X[u],n.Y[u],null)&&!a.f.shops.some(s=>s.queue.some(p=>dsq(p[0]-n.X[u],p[1]-n.Y[u])<.5)))return [n.X[u],n.Y[u],a.a,-1]
+     for(let e=u*8;e<u*8+n.deg[u];e++){const v=n.links[e];if(!seen.has(v)&&!n.privy[v]&&!n.shut?.[v]&&!n.sealed?.[v]){seen.add(v);q.push(v)}}}
+   return null
+ }
  // A changed intention releases its resources. Log these separately from stalls.
  function retry(a){
    if(court38?.retry(a))return
@@ -9180,7 +9192,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(k==='hostTo'){const h=a.host6;h.guest=null;a.host6=null;a.hostMiss9=time+90/* 막혀 못 간 손님을 같은 직원이 바로 다시 불러 1분씩 서 있었음(지하 1층 297,22) */;if(h.does==='giveBag')bagged(a)}
    if(k==='shoes')leaveChair(a)
    if(k==='collect'){return go(a,'collect',s.pickup)}
-   if(k==='findBell'){return timed(a,'bell',19)}
+   // 기다릴 자리까지 못 가면 그 자리에서 진동벨을 기다림. 그런데 한 사람 폭 길목이면 1분 넘게 마개가 되어 뒤의 두 일행이 30초씩 갇혔음(7층 317,18, 12/30) → 옆으로 남이 지나갈 만한 가까운 데로 비켜 가서 기다림
+   if(k==='findBell'){const p=a.bell48?null:aside48(a);if(p){a.bell48=true;return go(a,'findBell',p)}a.bell48=false;return timed(a,'bell',19)}
    // 푸드홀 외의 개별 좌석. 제자리에서 벗어나도 같은 의자 앞을 돌며
    // 같은 경로를 반복해서 버리는 경우가 있다. 세 번 실패하면 다음 추첨만 건너뛴다.
    if(!food&&k==='toSeat'&&a.slot&&a.f.nav.free(a.x,a.y,.26)){

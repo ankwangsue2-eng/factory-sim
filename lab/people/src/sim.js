@@ -936,7 +936,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     case 'approach':
       s.approach--;s.fifo.push(a);go(a,'queue',X?.place(s,s.fifo.length-1,a)||s.queue[s.fifo.length-1]);break
     case 'queue':stop(a,'line');break
-    case 'findBell':timed(a,'bell',19);break
+    case 'findBell':a.bell48=false;timed(a,'bell',19);break
     case 'collect':timed(a,'pickup',20,s.cook);break
     case 'toTable':stop(a,'menu',11);a.sat6=time;s.tickets.push({a,at:time+3+7*random()});break
     case 'fetch':timed(a,'pickup',20,a.station.cook);break
@@ -1037,6 +1037,16 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
    decide(a,k)
  }
+ // 서 있어도 남이 옆으로 지나갈 수 있는(둘레 0.8 m 가 빈) 가까운 칸. 이미 그런 데면 null
+ function aside48(a){
+   const n=a.f.nav;if(n.free(a.x,a.y,.8))return null
+   const c=n.nearest(a.x,a.y,1.25);if(c<0)return null
+   const seen=new Set([c]),q=[c]
+   for(let h=0;h<q.length&&h<700;h++){const u=q[h]
+     if(h&&n.free(n.X[u],n.Y[u],.8)&&!n.near(n.X[u],n.Y[u],a,.8)&&!n.legs(n.X[u],n.Y[u],null)&&!a.f.shops.some(s=>s.queue.some(p=>dsq(p[0]-n.X[u],p[1]-n.Y[u])<.5)))return [n.X[u],n.Y[u],a.a,-1]
+     for(let e=u*8;e<u*8+n.deg[u];e++){const v=n.links[e];if(!seen.has(v)&&!n.privy[v]&&!n.shut?.[v]&&!n.sealed?.[v]){seen.add(v);q.push(v)}}}
+   return null
+ }
  // A changed intention releases its resources. Log these separately from stalls.
  function retry(a){
    if(court38?.retry(a))return
@@ -1063,7 +1073,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(k==='hostTo'){const h=a.host6;h.guest=null;a.host6=null;a.hostMiss9=time+90/* 막혀 못 간 손님을 같은 직원이 바로 다시 불러 1분씩 서 있었음(지하 1층 297,22) */;if(h.does==='giveBag')bagged(a)}
    if(k==='shoes')leaveChair(a)
    if(k==='collect'){return go(a,'collect',s.pickup)}
-   if(k==='findBell'){return timed(a,'bell',19)}
+   // 기다릴 자리까지 못 가면 그 자리에서 진동벨을 기다림. 그런데 한 사람 폭 길목이면 1분 넘게 마개가 되어 뒤의 두 일행이 30초씩 갇혔음(7층 317,18, 12/30) → 옆으로 남이 지나갈 만한 가까운 데로 비켜 가서 기다림
+   if(k==='findBell'){const p=a.bell48?null:aside48(a);if(p){a.bell48=true;return go(a,'findBell',p)}a.bell48=false;return timed(a,'bell',19)}
    // 푸드홀 외의 개별 좌석. 제자리에서 벗어나도 같은 의자 앞을 돌며
    // 같은 경로를 반복해서 버리는 경우가 있다. 세 번 실패하면 다음 추첨만 건너뛴다.
    if(!food&&k==='toSeat'&&a.slot&&a.f.nav.free(a.x,a.y,.26)){

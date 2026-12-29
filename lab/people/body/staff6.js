@@ -1237,7 +1237,9 @@ void main(){
   for(const id of IDS)for(const t of M[id].tiers)t.n=0
   for(const l of [3,4]){const F=far6[l];F.rows.fill(-1,0,F.used*F.S*4);F.n=F.tris=0;F.num.fill(0)}
   for(const Z of play6props)Z.n=0
-  for(const a of PLAY6.live)if(!a.play6||!(time-a.play6.t0<a.play6.T))PLAY6.stop(a) // 화면 밖에서 끝난 것도 지움
+  // 화면 밖에서 끝난 것도 지움. 이 묶음은 여러 무리(매장·영화관·마당·거리)가 저마다 다른 시계로 같이 씀: 지금 그리는 무리의 것만 봄.
+  // 전에는 다른 무리가 그려질 때마다 제 시계로 재어 '끝났다'며 남의 동작을 지워, 쪼그려 아래 칸을 보던 손님이 8초 가운데 1.6초 만에 벌떡 선 자세로 튀었음(4층 128·10층 64, 12/30)
+  {const own=ordered[0]?.f;if(n)for(const a of PLAY6.live)if(!a.play6||a.f===own&&!(time-a.play6.t0<a.play6.T))PLAY6.stop(a)}
   let tris=0,calls=0;const seen=[0,0,0,0,0]
   for(let j=0;j<n;j++){const a=ordered[j],id=model(a)
    if(!batch.freeze){carry(a,time);solve(a,time,matrices,j,styles);tune(a,j,time)}if(a.play6&&!batch.freeze)play(a,j,time)

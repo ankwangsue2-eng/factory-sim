@@ -162,6 +162,12 @@
 # python3 tools/big_count.py 7F "" .05 900
 # python3 tools/big_count.py 7F "&off47=ANS_LAG47" .05 900
 # python3 tools/big_count.py 7F "" .0167 900
-python3 tools/big_count.py 7F "" .1 500
-python3 tools/big_count.py 7F "&at=781" .1 500
-python3 tools/big_count.py 7F "&off47=ANS_LAG47" .1 500
+# python3 tools/big_count.py 7F "" .1 500
+# python3 tools/big_count.py 7F "&at=781" .1 500
+# python3 tools/big_count.py 7F "&off47=ANS_LAG47" .1 500
+bash tools/people_all.sh 층 "7F B1 1F 2F 3F 12F 14F 16F B2"
+bash tools/people_all.sh 층 "4F 5F 6F 8F 9F 10F 11F 13F 15F 17F"
+bash tools/people_all.sh 몸 "B2 B1 1F 2F 3F 4F" 40 0 7
+bash tools/people_all.sh 몸 "5F 6F 7F 8F 9F 10F" 40 0 7
+bash tools/people_all.sh 몸 "11F 12F 13F 14F 15F 16F 17F" 40 0 7
+DAY=0 python3 tools/car_fine.py out/차 1 3 && python3 tools/car_dark.py out/차
