@@ -216,7 +216,7 @@ function install(b,T,sections) {
  }else l.root.add(batch)
  if(f===1)C.staffView=function(){
   const v=view.apply(this,arguments)
-  batch.layers.mask=1
+  batch.layers.mask=1;if(gate)gate.layers.mask=1
   if(upper){upper.visible=!!b.high;upper.layers.mask=1}
   return v
  }
@@ -226,11 +226,46 @@ function install(b,T,sections) {
  }
  stats.triangles=idx.length/3
  b.fixEsc26={stats,batch}
+ // 방화셔터(연기 때 내려오는 것): 평소 천장 속에 있으므로 층을 잘라 볼 때는 안 그리고, 천장 보기·눈높이 보기에서만 전 층 같은 상자·모서리 레일로 그림(12/29)
+ let gate=null,tick=null
+ {
+  const L=f<2?plan?.safety?.['셔터']||[]:plan?.shutters?.length?plan.shutters:(items||[]).map(q=>q[1]).filter(q=>q.kind==='shutter'),H=f===0?3.6:f===1?5:3.2,runs=[]
+  for(const q of L){
+   if(!/에스컬|구획/.test(q['이름']||q['곳']||q.label||''))continue
+   if(q.line)for(let j=1;j<q.line.length;j++)runs.push([q.line[j-1],q.line[j]])
+   else if(q.a?.length)runs.push([q.a,q.b])
+   else{const u=Math.cos(q.a)*q.w/2,v=Math.sin(q.a)*q.w/2;runs.push([[q.x-u,q.y-v],[q.x+u,q.y+v]])}
+  }
+  const p=[],c=[],ix=[],seen=[]
+  // 상자: 가운데 X·Y, 밑 높이, 길이 l(방향 u,v), 두께 d, 높이 h
+  const box=(X,Y,z,l,d,h,u,v,col)=>{
+   const at=(s,t,k)=>[260+X+u*l/2*s-v*d/2*t,z+h*k,18-(Y+v*l/2*s+u*d/2*t)],[r,g1,b1]=rgb(col)
+   for(const [F,m]of [[[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],1],[[[-1,1,0],[1,1,0],[1,-1,0],[-1,-1,0]],.55],[[[-1,-1,0],[1,-1,0],[1,-1,1],[-1,-1,1]],.84],[[[1,1,0],[-1,1,0],[-1,1,1],[1,1,1]],.76],[[[1,-1,0],[1,1,0],[1,1,1],[1,-1,1]],.7],[[[-1,1,0],[-1,-1,0],[-1,-1,1],[-1,1,1]],.7]]){
+    const i=p.length/3;for(const q of F){p.push(...at(...q));c.push(r*m,g1*m,b1*m)}
+    ix.push(i,i+1,i+2,i,i+2,i+3)
+   }
+  }
+  for(const [a,e]of runs){
+   const l=Math.hypot(e[0]-a[0],e[1]-a[1]);if(l<.05)continue
+   const u=(e[0]-a[0])/l,v=(e[1]-a[1])/l
+   box((a[0]+e[0])/2,(a[1]+e[1])/2,H-.2,l+.1,.16,.185,u,v,'#aeb0ac');box((a[0]+e[0])/2,(a[1]+e[1])/2,H-.21,l,.05,.012,u,v,'#2c2e30')
+   for(const q of [a,e])if(!seen.some(s=>Math.hypot(s[0]-q[0],s[1]-q[1])<.05)){seen.push(q);box(q[0],q[1],0,.07,.07,H-.2,1,0,'#aeb0ac')}
+  }
+  if(ix.length){
+   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setAttribute('color',new T.Float32BufferAttribute(c,3));q.setIndex(ix)
+   gate=new T.Mesh(q,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}));gate.name='ESC · 천장 속 방화셔터';gate.userData.live11=true
+   // 그리는 범위로 숨기면 걷기 시험(people_drawn.py)이 없는 레일을 있는 물건으로 셈 → 물건째 끔
+   gate.visible=false;tick=l.tick
+   l.tick=function(){gate.visible=!b.high&&!!(b.lid||typeof cam!=='undefined'&&cam.isPerspectiveCamera);return tick.apply(this,arguments)}
+   if(f===0){u.scene.add(gate);gate.position.set(-260,0,-18)}else l.root.add(gate)
+   stats.shutters=runs.length
+  }
+ }
  const release=b.dispose
  b.dispose=function(){
   if(b.fixEsc26){
    if(f===1)C.staffView=view
-   batch.removeFromParent();upper?.removeFromParent();upper?.geometry.dispose()
+   batch.removeFromParent();if(gate){l.tick=tick;gate.removeFromParent();gate.geometry.dispose();gate.material.dispose()};upper?.removeFromParent();upper?.geometry.dispose()
    g.dispose();mat.dispose();atlas.dispose()
    page.width=page.height=1
    delete b.fixEsc26
@@ -240,25 +275,23 @@ function install(b,T,sections) {
 }
 // 광수 12/25 00:34 "아무 의미 없는 비상문이 왜 있는 거지? 다 뚫려 있는데": 에스컬 둘레는 트여 있으므로 혼자 선 옆문을 자료에서 뺌.
 // 층 자료(p)를 쓰기 전에 한 번 부름 → 문짝·틀·초록 유도등·안쪽 문설주가 화면·부딪힘·멀리 보기에서 다 같이 빠짐.
-// 셔터 모서리 기둥과 보는 남기고, 문 자리에서 끊겨 있던 보는 끝까지 이음('고정벽'을 지움). 검사 = tools/lone_door_check.js
+// 셔터 줄(shutters) 자료는 남기고 문 자리에서 끊겨 있던 줄은 끝까지 이음('고정벽'을 지움). 검사 = tools/lone_door_check.js
+// 셔터 모서리 기둥: 셔터를 천장 속에 넣어 안 보이므로(12/29) 여기서 같이 뺌 → 화면·부딪힘·사람 길이 같음
+const corner=(x,y)=>{const d=Math.abs(Math.abs(x-40)-23);return d>1.85&&d<2.3&&y>30.6&&y<46.4}
 function open(p){
  if(!p||p.open1225)return
  const gone=[],gate=q=>(q.kind==='wicket'||q.typ==='wicket'||q.kind==='door')&&(q.frm==='에스컬레이터 안'||/^에스컬.*옆 방화문/.test(q.label||''))&&gone.push(q)
  for(const k of ['doors','openings'])if(Array.isArray(p[k]))p[k]=p[k].filter(q=>!gate(q))
  if(p.items)p.items=p.items.filter(([,q])=>!gate(q))
  const at=q=>q.box?[(q.box[0]+q.box[2])/2,(q.box[1]+q.box[3])/2]:q.a?.length?[(q.a[0]+q.b[0])/2,(q.a[1]+q.b[1])/2]:[q.x,q.y]
- // 셔터 네모의 가운데(y 38.5) 쪽 문설주만 뺌. 바깥쪽은 셔터 모서리 기둥이라 남김.
- const jamb=q=>{const [x,y]=at(q);return gone.some(d=>Math.abs(x-d.x)<.2&&Math.abs(y-d.y)<.75&&Math.abs(y-38.5)<Math.abs(d.y-38.5))}
  const lamp=q=>{if(q.kind!=='exitsign')return false;const [x,y]=at(q);return gone.some(d=>Math.hypot(x-d.x,y-d.y)<.3)}
- const drop=q=>lamp(q)||(q.kind==='post'||q.kind==='fframe'||q.post)&&jamb(q)
+ const drop=q=>lamp(q)||(q.kind==='post'||q.kind==='fframe'||q.post)&&corner(...at(q))
  for(const k of ['items','wallFire','signals'])if(p[k])p[k]=p[k].filter(([,q])=>!drop(q))
  if(p.objs)p.objs=p.objs.filter(q=>!drop(q))
  // 지하1·1층 벽은 고리(점 줄) 자료: 순서 번호를 다른 곳에서 쓰므로 빼지 않고 크기 0으로 접음. 이 두 층은 모서리에 셔터 쇠기둥이 따로 있어 문 양옆 벽 조각을 둘 다 접음
  const stub=r=>{const X=r.map(v=>v[0]),Y=r.map(v=>v[1]),x=Math.min(...X),y=Math.min(...Y),w=Math.max(...X)-x,h=Math.max(...Y)-y;return w<.4&&h<.4&&{x:x+w/2,y:y+h/2}}
  if(Array.isArray(p.walls))p.walls=p.walls.map(q=>{const c=Array.isArray(q)&&stub(q[0]);return c&&gone.some(d=>Math.abs(c.x-d.x)<.2&&Math.abs(c.y-d.y)<.75)?[q[0].map(()=>[c.x,c.y])]:q}).filter(q=>!drop(q))
  for(const q of p.shutters||[])delete q['고정벽']
- // 11층 북쪽 기둥은 셔터 모서리(46.05)에서 0.35 m 떨어져 있었음 → 모서리로
- for(const [,q] of p.items||[])if(q.kind==='fframe'&&gone.some(d=>Math.abs(at(q)[0]-d.x)<.2)&&Math.abs(at(q)[1]-45.6)<.02){q.box[1]+=.35;q.box[3]+=.35}
  p.open1225=gone.map(d=>[d.x,d.y])
 }
 window.ANSEsc26={install,open}

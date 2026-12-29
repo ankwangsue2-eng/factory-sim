@@ -443,6 +443,11 @@ vec3 wall24(float room,vec2 uv){
      c*=grain24(k-30.,st);
    }else if(k>=50.&&k<=85.){
      c=paving24(k-50.,vec2(st.x,-st.y),c);
+   }else if(k==110.){ // 영화관 카펫 타일 0.5 m: 결을 번갈아 돌림(미터 단위, 멀어지면 저절로 옅어짐)
+     vec2 b=floor(st/.5),w=max(fwidth(st),vec2(.0001)),d=(.5-abs(fract(st/.5)-.5))*.5,a=max(vec2(.0004),.75*w);
+     float f=max(w.x,w.y),turn=mod(b.x+b.y,2.);vec2 e=(1.-smoothstep(.002-a,.002+a,d))*min(vec2(1.),.002/a);
+     c*=1.+((turn-.5)*.15+slab24(st/.5)*.06)*(1.-smoothstep(.06,.21,f))+.09*cos((turn>.5?st.x:st.y)*157.)*(1.-smoothstep(.006,.016,f));
+     c*=1.-.2*max(e.x,e.y);
    }else if(k>=90.&&k<=109.){
      c*=wall24(k-90.,st);
    }
@@ -718,7 +723,9 @@ vec3 wall24(float room,vec2 uv){
  for(let [i,[q,n,c,t]]of D.floor.entries()){
   const floorShape=n.includes('영화관 로비')?[...q,[[31.41,8.05],[39.75,8.05],[39.75,11.11],[31.41,11.11]]]:q
   const stone=n==='정문 홀·컨시어지'?21:n==='영화관 로비·매표·카페'?22:0
-  const finish=([0,2,3,4,5,6,7,8,9,10,12,13,14,19,35].includes(i)?50+i:stone)
+  // 22·24 = 영화관에서 나가는 길(민 색이던 것, 12/29) → 이어지는 2관 앞 홀과 같은 짙은 돌판(85)
+  // 20·21 = 1·2관 바닥: 카펫 자리에 나뭇결(5)이 깔려 멀리서 민 색이던 것 → 0.5 m 카펫 타일(110)
+  const finish=i===20||i===21?110:[22,24].includes(i)?85:([0,2,3,4,5,6,7,8,9,10,12,13,14,19,35].includes(i)?50+i:stone)
   surf('room'+i,open26(floorShape),baseH-.008+i*.000052,c,finish||t,1,finish?1:t===6?.43:1.15)
  }
  function wallStyle(x,y){
@@ -960,18 +967,7 @@ vec3 wall24(float room,vec2 uv){
    }
   }
  }
- for(let [idx,v]of D.safety['셔터'].entries()){
-  const p=v.line,cine=!underground&&idx===2
-  for(let j=1;j<p.length;j++){
-   const a=p[j-1],b=p[j]
-   area('shutter'+idx+'-'+j,[min(a[0],b[0]),min(a[1],b[1]),max(a[0],b[0]),max(a[1],b[1])],()=>{
-    if(cine&&escTop()<2.84)return // 자르는 높이보다 위(2.84 m)인 셔터 틀도 같이 잘림 — 에스컬 위에 떠서 겹쳐 보였음. 천장 보기에서는 그대로
-    let w=span(a,b),z=idx<2?wc-.32:underground?2.56:2.84;box(0,0,z,w+.035,.20,.185,iron,8);box(0,0,z-.026,w,.091,.026,jet)
-    if(w>1)rods(0,0,z+.17,w,wc)
-    for(let u of [-1,1])box(w*.5*u,0,baseH,.047,.081,z-baseH,iron,8)
-   },cine?'esctrim':'hanger',1)
-  }
- }
+ // 방화셔터는 천장 속 물건: 층을 잘라 볼 때 공중에 뜬 틀로 보여 여기서 안 그림. 천장 보기에서만 escalator26.js 가 전 층 같은 모양으로 그림(12/29)
  for(let k of ['S','D','비상조명','시각경보기'])for(let [j,[x,y,z]]of D.safety[k].entries()){
   area('fire-'+k+j,[x-.18,y-.18,x+.18,y+.18],()=>{
    frame(x,y);let h=z||wc-.11
@@ -2886,6 +2882,7 @@ vec3 wall24(float room,vec2 uv){
   const base=lux?walnut:cold?'#d7d9da':'#ede6db',trim=signature?brandTone(v.room):lux?'#bf985f':cold?'#afa59c':'#d6b38b',rim=signature?9:26
   const stone=lux?'#e5ceb1':'#fffaf2',rear=tone23(lux?'#e6caa8':'#fff6ed',b.accent,.115)
   const wall=v.kind==='wallc'
+  if(v.room==='팝업존 동'&&(wall||!L&&v.kind==='flat'))silverGlass(wall,w,d,h,wall?b.base-.012:h) // 은 장신구: 유리(가까이·멀리 같게)
   if(!wall){
    if(L)return cases(v,w,d,h)
    if(v.kind==='stage')return cases(v,w,d,h)
@@ -3126,6 +3123,28 @@ vec3 wall24(float room,vec2 uv){
    box(0,q*(d/2-.011),.123,.009,.006,max(.01,top-.24),accent)
    box(.065,q*(d/2-.01),top-.17,.074,.017,.011,gold,9)
   }
+  if(v.room==='팝업존 동'&&k==='flat')silverGlass(false,w,d,h,h)
+ }
+ // 팝업존 동 = 은 장신구 매장(목걸이·반지·귀걸이·브로치): 벽장은 유리 여닫이 두 짝, 가운데 전시대는 유리 장(광수 12/29 21:54 "보석상이나 주얼리 이런 건 해야겠지"). 옆의 팝업존 서(차 모형·소품)는 열린 채
+ function silverGlass(wall,w,d,h,top){
+  if(wall){
+   const y=d*.5+.014,H=h-.05-top
+   for(let i of [-1,1]){
+    panel(i*w*.25,y,top,w*.5-.012,H,glass,-2)
+    if(L>=2){box(i*(w*.5-.008),y,top,.012,.016,H,gold,9);box(i*.03,y+.014,1.02,.012,.02,.24,gold,9)}
+   }
+   for(let z of [top,top+H-.012])box(0,y,z,w-.006,.016,.012,gold,9)
+   box(0,y,top,.01,.014,H,gold,9)
+   return
+  }
+  const X=w*.5-.02,Y=d*.5-.02,T=h+.32
+  for(let i of [-1,1]){
+   panel(0,i*Y,h,X*2,T-h,glass,-2)
+   face([[i*X,Y,h],[i*X,-Y,h],[i*X,-Y,T],[i*X,Y,T]],glass,-2)
+   box(0,i*Y,T-.012,X*2+.012,.012,.012,gold,9);box(i*X,0,T-.012,.012,Y*2-.012,.012,gold,9)
+   for(let j of [-1,1])box(i*X,j*Y,h,.012,.012,T-h-.012,gold,9)
+  }
+  flat(0,0,T-.002,X*2,Y*2,glass,-2)
  }
  function sanitary(v,w,d,H){
   let k=v.kind

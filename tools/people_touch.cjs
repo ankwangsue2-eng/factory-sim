@@ -120,7 +120,8 @@ async function third(){// 2·3층: 상품이 미리 구운 꼭짓점 묶음(칸�
  vm.runInContext(s,e,{filename:'floor-'+FL})
  const T=e.THREE,D=e.sectionFloors12[n-1],nil=()=>{},C={scene:new T.Scene(),groups:[],text:()=>null,lifts18:{},fashion19:{update:nil,dispose:nil},media20:null,autoWC193:[]}
  e.BUILD26(C,{data:D,h:D.h,f:n});await C.retailReady20;const U=C['unit'+n],{xyz,ix,groups}=U.merch26,st=U.stock26(),F=new Map()
- for(const [i,q] of D['unit'+n].items)if(st[i])F.set(+i,{id:+i,label:q.label||'',room:q.room||q.shop||'',kind:st[i].kind,x:260+q.x,z:18-q.y,a:atan2(sin(q.a),cos(q.a)),w:q.w,d:q.d,h:q.h,open:/table|island|nest|low|pop/.test(q.kind)||/테이블|섬/.test(q.label),staff:q.kind==='win',items:[],box:[],tri:[]})
+ const cased=q=>{const x=q.shop26&&e.Shops26.data[FL].fx[q.shop26-1];return x&&/^(case2|discGlass)$/.test(x.k)?x:null}
+ for(const [i,q] of D['unit'+n].items)if(st[i])F.set(+i,{id:+i,label:q.label||'',room:q.room||q.shop||'',kind:st[i].kind,x:260+q.x,z:18-q.y,a:atan2(sin(q.a),cos(q.a)),w:q.w,d:q.d,h:q.h,open:/table|island|nest|low|pop/.test(q.kind)||/테이블|섬/.test(q.label),staff:q.kind==='win'||!!cased(q),cased:cased(q),/* 유리 진열장 속은 손님이 못 집음(직원이 꺼내 줌). 곡선 매대 몸통은 이 층 묶음 밖에서 그려 유리가 안 잡히던 것(12/29) */items:[],box:[],tri:[]})
  const lots=new Map();for(const g of groups){if(!lots.has(g.row))lots.set(g.row,new Set());lots.get(g.row).add(g.num)}
  for(const g of groups){const f=F.get(g.row);if(!f)continue
   // 구운 자료에는 칸 번호만 있음: 칸 수 = 상품 수일 때만 이름을 붙이고, 아니면 그 가구에 가장 많은 종류만 적음(이름은 비움)
@@ -296,6 +297,7 @@ function spots(F,{d,nav}){
  const G=d.ground||0,out=[],why={},no=(k,f)=>{(why[k]||=new Map()).set(f.id,(why[k].get(f.id)||0)+1)},busy=d.F.counters.flatMap(c=>[...(c.queue||[]),c.pickup,c.staff].filter(Boolean))
  let tried=0;const doors=[]
  for(const f of F){measure(f);f.n=0;if(f.bars?.length)f.doors=f.bars.map(b=>handle(f,b)).filter(Boolean);if(f.lids)f.lidAt={1:lidStand(f,1),[-1]:lidStand(f,-1)}
+  if(f.cased&&f.items.length)handed(f)
   if(f.staff){no('직원이 건네는 자리',f);continue}if(!f.items.length){no('낱개 물건이 없음',f);continue}
   const tall=f.deep?f.h+G:max(...f.items.map(i=>i.hi[1])),used=new Map()
   for(const da of f.open?[0,PI,PI/2,-PI/2]:[0]){
@@ -337,7 +339,28 @@ function spots(F,{d,nav}){
     out.push({f,i:q.i,k,...best,door:leaf?leaf.n:-1,w:q.w,h:q.h,d:q.d,y,yaw:f.a+da})
    }
   }}
+ for(const room of new Set(out.filter(o=>o.handed).map(o=>o.f.room))){const keep=[];for(const o of out.filter(o=>o.handed&&o.f.room===room).sort((a,b)=>a.score-b.score))if(keep.length<8&&keep.every(q=>hypot(q.S[0]-o.S[0],q.S[2]-o.S[2])>2.6))keep.push(o);else{o.f.n--;o.drop=true}} // 매장마다 여덟 곳이면 넉넉함(자료가 커지지 않게)
+ for(let i=out.length;i--;)if(out[i].drop)out.splice(i,1)
  return {out,why,tried,doors}
+ // 유리 진열장: 직원이 꺼낸 것을 장 위에서 건네받는 자리. 물건 자리 = 유리 윗면 바로 위, 손님 쪽 끝에서 17 cm. 팔은 유리를 안 지남(집기마다 한 곳)
+ function handed(f){
+  const x=f.cased,R=x.R||0,disc=/^disc/.test(x.k),ca=cos(x.a),sa=sin(x.a),top=f.h,b=x.d/2
+  // 매대 안쪽 (u 가로, v 손님 쪽) → 게임 자리와 바깥 방향 (휜 모양은 shops26_clear.py frame 과 같은 식)
+  const P=(u,v,s)=>{let X=u,Z=v,t=0;if(R>0){t=u/(R-x.d);const r=R-v-b;X=r*sin(t);Z=R-b-r*cos(t)}return {x:260+x.x+X*ca+Z*sa,z:18-(x.y+X*sa-Z*ca),a:x.a-t+(s<0?PI:0)}}
+  const place=i=>{const c=f.W(i.c),X=c[0]-260-x.x,Y=18-c[2]-x.y,U=X*ca+Y*sa,V=X*sa-Y*ca;if(R<=0)return [U,V];return [atan2(U,R-b-V)*(R-x.d),R-b-hypot(U,R-b-V)]}
+  let best=null
+  for(const i of f.items){if(i.soft)continue
+   const [u,v]=place(i),dirs=disc?[...Array(8)].map((_,n)=>n*PI/4):v<0?[-1,1]:[1,-1]
+   for(const [m,s] of dirs.entries()){
+    const at=disc?null:P(u,s*(b-.17),s),o=disc?{x:260+x.x+sin(s)*(b-.17),z:18-x.y+cos(s)*(b-.17),a:s}:at,c=[o.x,top+i.s[1]/2+.012,o.z],y=c[1]-G,k=klass(y);if(k<0)continue
+    for(const off of STEP[k])for(const xl of [-.13,-.04,-.24,.12]){
+     const g=disc?{x:260+x.x+sin(s)*(b+off)+cos(s)*xl,z:18-x.y+cos(s)*(b+off)-sin(s)*xl,a:s}:P(u+xl,s*(b+off),s),S=[g.x,0,g.z],ra=g.a+PI
+     if(!nav.free(S[0],S[2],.27)||nav.nearest(S[0],S[2],1.25,-1)<0||busy.some(q=>hypot(q[0]-S[0],q[1]-S[2])<.62))continue
+     const loc=K.toLocal([c[0],y,c[2]],S[0],S[2],ra),hand=loc[0]>.07?1:-1,grip=gripOf([i.s[0],i.s[1],i.s[2]],hand,0),tip=K.add(loc,grip.off),r=K.solve({tip,hand,front:off,top:top-G,want:null});if(!r.ok)continue
+     const p=K.pose(r,r.side,r.tip,r.dir),err=K.len(K.sub(p.tip,tip)),score=r.cost+abs(xl+.13)*.8+(m?.6:0);if(!best||score<best.score)best={f,i,k,r,S,ra,hand,grip,err,off,score,c,out:.1,up:0,door:-1,w:i.s[0],h:i.s[1],d:i.s[2],y,yaw:f.a,handed:true}
+    }}}
+  if(best){f.n++;out.push(best)}
+ }
  // 뚜껑 손잡이: 통 옆(sx = 가구 틀의 ±u)에 서서 손잡이를 쥐고 앞뒤로 밂. 닫힌 자리와 6할 민 자리에 다 손이 닿아야 함
  function lidStand(f,sx){return f.lids.map(([side,y,z,go])=>{const ra=f.a+sx*PI/2+PI,p0=[sx*.085,y,z],c=f.W(p0),c2=f.W([p0[0],y,z+go*.6])
   for(const off of [.40,.44,.36,.48])for(const v of [.26,.20,.32,.14,.38]){const S=f.W([sx*(f.w/2+off),0,side*v]);if(!nav.free(S[0],S[2],.27)||nav.nearest(S[0],S[2],1.25,-1)<0)continue
@@ -391,6 +414,7 @@ async function main(){
   // [서는 x,z, 보는 방향, 물건 x,y,z, 폭·높이·깊이, 물건 방향, 높이종류 0~3, 종류, 이름, 가게, 가구 id, 손(1 왼 -1 오른), 꺼내는 거리, 앞면까지, 윗면 높이, 유리문 번호(-1 없음), 들 수 있나(0 = 걸린 옷처럼 만져 보기만)]
   spots:cut.map(o=>[r3(o.S[0]),r3(o.S[2]),r3(atan2(sin(o.ra),cos(o.ra))),...o.c.map(r3),r3(o.w),r3(o.h),r3(o.d),r3(atan2(sin(o.yaw),cos(o.yaw))),o.k,sorts.indexOf(sort(o.i.name,o.i.form,o.f.room)),names.indexOf(o.i.name),rooms.indexOf(o.f.room),o.f.id,o.hand,r3(o.out),r3(o.off),r3(o.f.deep?o.f.h+.022:o.f.open?max(...o.f.items.map(i=>i.hi[1])):o.f.h),o.door,o.i.soft?0:1,...(o.up?[r3(o.up)]:[])]),
   // 유리문: [가구 id, 손잡이 x,y,z, 당길 때 서는 x,z,방향, 손, 경첩 x,z, 문짝 폭, 여는 방향(+1 경첩이 오른쪽 -1 왼쪽, 가구를 볼 때 반대)]
+  ...(cut.some(o=>o.handed)?{handed:cut.flatMap((o,i)=>o.handed?[i]:[])}:{}), // 직원이 건네는 자리 번호
   doors:doors.map(q=>[q.f.id,...q.c.map(r3),r3(q.S[0]),r3(q.S[2]),r3(atan2(sin(q.ra),cos(q.ra))),q.hand,r3(q.h[0]),r3(q.h[2]),r3(q.R),q.side,...(q.f.food?[1]:[]),...(q.slide?[q.slide]:[])])}
  fs.mkdirSync(OUT,{recursive:true});const file=path.join(OUT,'touch-'+FL+'.json');fs.writeFileSync(file,JSON.stringify(data));console.log('  게임에 넣을 것 '+cut.length+'곳(가구마다 '+EACH+'개까지) → '+file+' '+(fs.statSync(file).size/1024).toFixed(0)+' KB')
  if(opt('dump'))fs.writeFileSync(opt('dump'),JSON.stringify({F:F.map(f=>({id:f.id,x:f.x,z:f.z,a:f.a,w:f.w,d:f.d,h:f.h,label:f.label,n:f.n,open:f.open,items:f.items.map(i=>[i.name,i.c.map(r3),i.s.map(r3)])})),spots:cut.map(o=>({f:o.f.id,S:o.S,ra:o.ra,k:o.k,c:o.c,s:[o.w,o.h,o.d],n:o.i.name,parts:o.i.parts,off:o.off,j:['socket','elbow','wrist','tip'].map(k=>o.r[k]),hip:K.hipAt(o.r),knee:K.kneeAt(o.r).p,head:K.head(o.r),pose:[o.r.drop,o.r.pitch,o.r.yaw]}))}))
