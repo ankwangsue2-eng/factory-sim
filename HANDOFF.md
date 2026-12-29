@@ -74,6 +74,7 @@
 > ★ 2026-12-14 20:36 광수: **규칙 정리판** — 규칙은 `RULES.md` 하나(맨 위 요약 한 화면부터), 물어볼 충돌 `docs/규칙/충돌_광수확인.md`, 넣은 뒤 `python3 tools/규칙정리.py`. 아래 글의 "RULES n장"은 옛 번호(바뀐 표는 RULES 0장).
 
 ## ★ 먼저 읽기 — 지금 하는 일: 이웃 사옥 = 백화점 내부 (본계정·부계정·Duet 공통)
+- **12/29 20:06 부장(부계정): 시험 주소 a27 에 새 판(1fdc4812c = kw/m28 c76c653af 의 a26) 올림**, 폰 판 a26 그대로. ci/58 53가지·도안팀 끊김 0/11·실제 주소 파일 비교와 다섯 층 열기 합격(tools/live_check.py). 올리는 법 release_gate → release_lay.py a27 --push → live_check. 다음 판: 사람 이어지기(opus/life-1229-on, 에이전트 결과 기다림) → 하루 일정표(6분, 두 시간에 걸쳐 참). 남은 흠은 docs/지적_장부.md 2·14·16·28.
 - 12/27 12:06 뜬물건(가지 kw/fl-1227): 곡선 매대·행거 상품은 `python3 tools/float_lots.py`(0건이어야 함, shops26_make→tills→rest→이것 `--고침`→`node tools/people_touch.cjs <층>` 차례), 층 옮겨 다니기는 `tools/floor_walk.py`. `float_check.cjs`(세모로 재기)는 헛것이 많아 합격 기준으로 쓰지 말고 볼 자리 고르기에만.
 
 ### 지금 상태 (2026-12-11 13:20, 부계정이 적음)
