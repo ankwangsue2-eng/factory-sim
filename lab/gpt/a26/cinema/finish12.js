@@ -46,6 +46,8 @@ const exact24={
  "ecebe6":[.88,0,.22,0]
 }
 Object.assign(finishTable12,exact24)
+// 넓은 단색 바닥(12/29 광수 "전체적으로 다 질감이"): 영화관 카펫 바닥색 = 5(0.5 m 카펫 타일, 결을 번갈아 돌림), 미술관 나무 바닥색 = 6(0.16 m 널마루). 색·광택은 그대로, 눕힌 면에만.
+for(const [t,keys] of [[5,['2a1e22','22252b','2b2420','1f2a44']],[6,['9b7b55','8c7b64','b79e7c','a58a62']]])for(const k of keys)finishTable12[k][3]=t
 const swatches12=new Map(),list12=Object.entries(finishTable12).filter(([k])=>!exact24[k]).map(([k,v])=>[linear11('#'+k),v])
 function lookup12(c){
  const key=c.clone().convertLinearToSRGB().getHexString()
@@ -95,6 +97,16 @@ function coating12(C,exterior){
     'if(t12==2.)tex12+=.039*metal193*sin(q12.y*3100.);',
     'if(t12==3.)tex12+=.038*cos(p12*4.3+sin(q12.x+.3)*1.5);',
     'if(t12==4.)tex12+=(n12-.5)*.094;',
+    // 줄눈은 화면 점이 덮는 몫만큼만 칠함 → 멀어지면 저절로 옅어져 떨리지 않음(지하 1층 floor29 와 같은 셈)
+    'if(t12>4.5){vec3 up29=cross(dFdx(q12),dFdy(q12));if(abs(up29.y)>.9*length(up29)){',
+    ' vec2 p29=q12.xz,w29=max(fwidth(p29),vec2(.0001));float f29=max(w29.x,w29.y),k29=1.;',
+    ' if(t12<5.5){vec2 s=vec2(.5),b=floor(p29/s),d=(.5-abs(fract(p29/s)-.5))*s;float turn=mod(b.x+b.y,2.),h=fract(52.982*fract(dot(b,vec2(.06711,.00583))))-.5;',
+    '  k29+=((turn-.5)*.30+h*.12)*(1.-smoothstep(.06,.21,f29))+.16*cos((turn>.5?p29.x:p29.y)*157.)*(1.-smoothstep(.006,.016,f29))+(n12-.5)*.09*detail12;',
+    '  vec2 a=max(vec2(.0004),.75*w29),e=(1.-smoothstep(.002-a,.002+a,d))*min(vec2(1.),.002/a);k29*=1.-.35*max(e.x,e.y);',
+    ' }else{vec2 s=vec2(1.8,.16);float row=floor(p29.y/s.y);p29.x+=mod(row*.7,1.8);vec2 b=floor(p29/s),d=(.5-abs(fract(p29/s)-.5))*s;float h=fract(52.982*fract(dot(b,vec2(.06711,.00583))))-.5;',
+    '  k29+=.26*h*(1.-smoothstep(.02,.075,f29))+.07*sin(p29.y*118.+3.*sin(p29.x*1.7+b.y*2.3)+h*20.)*(1.-smoothstep(.007,.02,f29));',
+    '  vec2 a=max(vec2(.0004),.75*w29),e=(1.-smoothstep(.0012-a,.0012+a,d))*min(vec2(1.),.0012/a);k29*=1.-.6*max(e.x,e.y);}',
+    ' diffuseColor.rgb*=k29;}}',
     'diffuseColor.rgb*=1.+tex12*detail12;'].join('\n'))
    // a24 금속 반사(광수 12/20 "돌려도 균일하게 하는 3D 프로그램 자체를 만져"): 원인 = 해(평행광)의 넓은 반사 무늬.
    // 금속(거칠기 .35~.45)은 해 빛이 넓게 퍼져 비쳐, 카메라를 돌리면 해 쪽 반대에서 본 방향에서만 면 전체가 밝아짐
