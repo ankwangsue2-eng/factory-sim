@@ -61,7 +61,7 @@ window.Seat43=(()=>{
 // 미디어아트관 가구·계단이 함께 쓰는 만들기 틀: 앞 의자(floor-11F.js)의 천·나무·쇠 음영과 부풀린 방석, 깎은 상자·봉·손잡이
 window.Craft43=(C,T,h)=>{
   const {PI,max,min}=Math
-  const TA=PI*2,FAB=3.23,GRAIN=3.55,WOOD=3.55,WOODX=3.7,METAL=3.1,STONE=3.9,coal='#23282F',ink='#17191E',nut='#5B4438',brass='#B99764'
+  const TA=PI*2,FAB=3.23,GRAIN=3.55,WOOD=3.55,METAL=3.1,STONE=3.9,coal='#23282F',ink='#17191E',nut='#5B4438',brass='#B99764'
   const rgb=c=>{const n=parseInt(c.slice(1),16);return [(n>>16)/255,(n>>8&255)/255,(n&255)/255]},tint=(c,f)=>rgb(c).map(v=>min(1,v*f))
   const shop=()=>({p:[],n:[],c:[],i:[]})
   const kit=(g,X,Y)=>{ // u 동쪽, v 앞(남쪽), z 위
@@ -104,20 +104,20 @@ window.Craft43=(C,T,h)=>{
     if(k<3.18){fill+=.165*grazing*grazing+.195*smoothstep(.54,.95,reflect(-E,N).y)+.061*sin(pl.y*730.)*atten;}
     else if(k<3.42){float a=pl.y*740.,b=pl.x*578.,linen=sin(a+.72*sin(b))*.063+sin(b-.56*cos(a))*.052,flock=fract(sin(dot(floor(pl*327.),vec2(51.113,83.059)))*3758.545);fill+=.065*grazing+.012*vein+.012*sin(62.*pl.x+vein)+atten*(linen+.116*(flock-.5));}
     else if(k>3.8){vec2 q=abs(N.y)>.67?P.xz:vec2(P.x+P.z,P.y*1.7);vec2 c0=floor(q*160.),c1=floor(q*430.);float g0=fract(sin(dot(c0,vec2(51.113,83.059)))*3758.545),g1=fract(sin(dot(c1,vec2(37.71,91.33)))*4375.85),far=1.-smoothstep(.004,.02,dx);fill+=.035*sin(5.*q.x+2.*sin(3.1*q.y))*sin(4.3*q.y+1.7*sin(2.3*q.x))+.05*grazing+atten*.22*(g1-.5)+far*(.11*(g0-.5)+.20*step(.955,g0));}
-    else{vec2 uv=abs(N.y)>.67?P.xz:pl;if(k<3.65)uv=uv.yx;float r=uv.y+.019*sin(uv.x*4.+sin(uv.y*6.))+.004*cos(13.*uv.x+uv.y*31.),f=sin(195.*r+2.8*sin(22.*r))+sin(72.*r);fill+=.034*sin(38.*r+sin(uv.x*7.))+(1.-smoothstep(.006,.031,dx))*(.035*f+.013*sin(349.*r))+.07*grazing*grazing;}
+    else{vec2 uv=abs(N.y)>.67?P.xz:pl;uv=uv.yx;float r=uv.y+.019*sin(uv.x*4.+sin(uv.y*6.))+.004*cos(13.*uv.x+uv.y*31.),f=sin(195.*r+2.8*sin(22.*r))+sin(72.*r);fill+=.034*sin(38.*r+sin(uv.x*7.))+(1.-smoothstep(.006,.031,dx))*(.035*f+.013*sin(349.*r))+.07*grazing*grazing;}
     gl_FragColor=vec4(pow(max(vec3(0.),tint.rgb*fill),vec3(2.2)),1.);
     #include <encodings_fragment>
    }`})
   const build=(g,name)=>{const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(g.p,3));q.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));q.setAttribute('tone43',new T.Float32BufferAttribute(g.c,4));q.setIndex(g.i);const m=C.add(new T.Mesh(q,cloth),true);m.name=name;return m}
   // 가까이(폭 17 m 안)는 고운 모형, 멀면 가벼운 모형
   const pair=(name,near,far,tiny)=>{const fine=build(near,name),plain=build(far,name+' 멀리'),bits=tiny&&build(tiny,name+' 홈·나사'),old=C.upper19View;for(const o of [fine,plain,bits])if(o)o.userData.keep26=true;plain.visible=false;C.upper19View=function(cam,span){old?.apply(this,arguments);fine.visible=!(span>17);plain.visible=!fine.visible;if(bits)bits.visible=!(span>7.5)/* 3 mm 홈은 멀면 점으로 자글거림 */};return [fine,plain]}
-  return {TA,FAB,GRAIN,WOOD,WOODX,METAL,STONE,coal,ink,nut,brass,shop,kit,pair}
+  return {TA,FAB,GRAIN,WOOD,METAL,STONE,coal,ink,nut,brass,shop,kit,pair}
 }
-// 미디어아트관 서쪽 안 계단 꾸미기(광수 12/29 12:37 "미디어아트답게 계단도"). 기본 끔 — &stair43=a 물길(검은 돌 + 단을 타고 내려오는 영상 물줄기) · &stair43=b 밤나무 + 남보라 카펫. 장부 48
+// 미디어아트관 서쪽 안 계단 '물길'(광수 12/29 14:06 확정): 검은 돌 + 단을 타고 내려오는 영상 물줄기 + 회색 쇠 끝선. 끄기 = 주소 뒤 &stair43=0(옛 나무 계단). 장부 48
 // 자리·폭·단 수·높이·윗면 높이(단 + .023)는 옛 계단 그대로. 동쪽(큰 전시실) 계단은 안 건드림. 숫자는 도면 m: x 동쪽, y 북쪽, z 11층 바닥에서
 window.Stair43=(()=>{
- const {min,max,floor,round}=Math,q=globalThis.location?.search||'',ON=''
- const mode=/[?&]media43=0(?:&|$)/.test(q)?'':((/[?&]stair43=([ab0])(?:&|$)/.exec(q)||[])[1]||ON).replace('0','')
+ const {min,max,floor,round}=Math,q=globalThis.location?.search||''
+ const on=!/[?&](?:media43|stair43)=0(?:&|$)/.test(q)
  const K=.175/.27,RUN=[[53.06,0],[57.53,2.1]],W0=8.112,W1=9.546,TOP=.023
  const line=y=>y<56.03?.175+(y-53.06)*K:y<57.53?2.1:2.1+(y-57.53)*2.1/2.97 // 손잡이·윗난간이 따라가는 선(옛 난간과 같음)
  const step=y=>{for(const [Y,r]of [...RUN].reverse())if(y>=Y)return r+TOP+.175*min(12,floor((y-Y)/.27+1e-6)+1);return 0}
@@ -125,66 +125,57 @@ window.Stair43=(()=>{
  const band=(a,b)=>{const u=z=>[[53.06,z],[56.03,1.925+z]],Z=1.925+b,L=[[53.06,b],[56.03,Z],[max(56.04,57.53-(2.1+b-Z)/K),Z],[60.5,4.025+b]],B=[[60.5,4.025+a],[57.53,2.1+a],[53.06+2.1/K,2.1+a],[53.06-min(0,a)/K,max(0,a)]];if(a<0)B.push([53.06,0]);return [...L,...B]}
  function draw(C,T,f,h,tex,mesh){
   const END=f===12?.045:0 // 12층 장면은 바닥판 앞면이 y 60.46 까지 나와 마지막 앞판·끝선을 그 앞에 붙임
-  if(!mode)return
-  const {shop,kit,pair,WOODX,WOOD,FAB,METAL,STONE}=window.Craft43(C,T,h),near=shop(),far=shop(),tiny=shop(),A=mode==='a',bit=kit(tiny,0,0)
+  if(!on)return
+  const {shop,kit,pair,WOOD,METAL,STONE}=window.Craft43(C,T,h),near=shop(),far=shop(),tiny=shop(),bit=kit(tiny,0,0)
   for(const [g,fine]of [[near,true],[far,false]]){
    const {block,plate,rod,pipe}=kit(g,0,0),e=fine?.004:0
    const nose=(y,z)=>{ // 단 끝선(빛나지 않는 쇠, 미끄럼 홈, 나사)
-    if(A){block(8.15,9.496,y-.0135,y+.033,z-.008,z+.002,'#6E7480',METAL,fine?.0015:0);if(fine){for(const d of [.006,.014,.022])bit.block(8.17,9.476,y+d-.012,y+d-.009,z,z+.0034,'#3E434D',METAL);for(const x of [8.2,8.8,9.4])bit.rod([x,y+.024,z],[x,y+.024,z+.0036],.0045,'#4A4F5A',METAL,8)}}
-    else{block(8.112,W1,y-.0135,y+(fine?.023:.026),z-.024,z+.001,'#957A4E',METAL,fine?.002:0);if(fine){for(const d of [.011,.021])bit.block(8.132,9.526,y-.012+d,y-.008+d,z,z+.0028,'#17191E',METAL);for(let i=0;i<5;i++){const x=8.162+i*.3335;bit.rod([x,y+.0165,z],[x,y+.0165,z+.003],.004,'#6F5C3E',METAL,8)}}}}
-   const rug=(y0,y1,z)=>{block(8.35,9.31,y0,y1,z-.01,z+.002,'#403D52',FAB,fine?.003:0);for(const x of [8.344,9.31])block(x,x+.006,y0,y1,z-.01,z+.0026,'#7A6645',METAL)}
-   const stone=['#262934','#23262F','#292C37','#252832'],wood=['#543F35','#4E3B31','#594439']
+    block(8.15,9.496,y-.0135,y+.033,z-(fine?.008:.024)/* 멀리서는 판 앞 검은 줄이 점으로 끊겨 보여 덮음 */,z+.002,'#6E7480',METAL,fine?.0015:0);if(fine){for(const d of [.006,.014,.022])bit.block(8.17,9.476,y+d-.012,y+d-.009,z,z+.0034,'#3E434D',METAL);for(const x of [8.2,8.8,9.4])bit.rod([x,y+.024,z],[x,y+.024,z+.0036],.0045,'#4A4F5A',METAL,8)}}
+   const stone=['#262934','#23262F','#292C37','#252832']
    RUN.forEach(([Y,r],n)=>{for(let j=0;j<12;j++){
     const y=Y+j*.27-(n&&j===11?END:0),z=r+(j+1)*.175
-    if(j<11){
-     if(A)block(W0,W1,y-.012,y+.27,z,z+TOP,stone[(j*3+n)%4],STONE,e)
-     else{block(8.112,W1,y+(fine?.0235:.02),y+.27,z,z+TOP,wood[(j+n)%3],WOODX,fine?.002:0);rug(y+.027,y+.261,z+TOP)}
-     nose(y,z+TOP)
-    }
-    if(A)block(W0,W1-.003,y-.004,y+.007,z-.175,z,'#0C0E15',METAL)
-    else{block(8.112,W1,y-.004,y+.009,z-.175,z,'#3A2D2E',WOODX);block(8.35,9.31,y-.0085,y-.004,z-.152,z-.004,'#353245',FAB);if(fine)for(const x of [8.344,9.31])block(x,x+.006,y-.009,y-.004,z-.152,z-.004,'#8A744F',METAL)}
+    if(j<11){block(W0,W1,y-.012,y+.27,z,z+TOP,stone[(j*3+n)%4],STONE,e);nose(y,z+TOP)}
+    block(W0,W1-.003,y-.004,y+.007,z-.175,z,'#0C0E15',METAL)
    }})
    // 계단참
-   if(A)for(let i=0;i<2;i++)block(W0,W1,56.018+i*.757,56.018+(i+1)*.757-(i?0:.004),2.1,2.123,stone[i+1],STONE,e)
-   else{for(let i=0;i<5;i++)block(8.112,W1,56.053+i*.2954,56.053+(i+1)*.2954-.003,2.1,2.123,wood[i%3],WOODX,fine?.002:0);rug(56.057,57.52,2.123)}
+   for(let i=0;i<2;i++)block(W0,W1,56.018+i*.757,56.018+(i+1)*.757-(i?0:.004),2.1,2.123,stone[i+1],STONE,e)
    nose(56.03,2.123)
    // 12층 바닥 앞 끝
-   nose(60.5-END,4.224);if(!A)block(8.112,W1,60.523-END,60.643,4.19,4.2245,wood[0],WOODX,fine?.002:0)
+   nose(60.5-END,4.224)
    // 벽 쪽 걸레받이, 방 쪽 옆판
-   plate(band(-.02,A?.25:.30),8.111,A?8.121:8.124,A?'#0C0E15':'#33272A',A?METAL:WOOD)
-   plate(band(-.235,A?.012:.228),9.552,9.562,A?'#1F222C':'#262B33',METAL)
+   plate(band(-.02,.25),8.111,8.121,'#0C0E15',METAL)
+   plate(band(-.235,.012),9.552,9.562,'#1F222C',METAL)
    if(fine){
     const low=a=>[[53.06-a/K,0],[53.06+2.1/K,2.1+a],[57.53,2.1+a],[60.5,4.025+a]]
-    plate([...low(-.217),...low(-.226).reverse()],9.5615,9.5635,A?'#4A4F5A':'#8A744F',METAL)
-    for(let y=53.45;y<60.4;y+=.54){const z=(y<56.03?(y-53.06)*K:y<57.53?1.98:2.1+(y-57.53)*K)+(A?-.09:.02);rod([9.562,y,z],[9.565,y,z],.011,A?'#5A606D':'#8A744F',METAL,10);rod([9.565,y,z],[9.566,y,z],.005,'#17191E',METAL,6)}}
+    plate([...low(-.217),...low(-.226).reverse()],9.5615,9.5635,'#4A4F5A',METAL)
+    for(let y=53.45;y<60.4;y+=.54){const z=(y<56.03?(y-53.06)*K:y<57.53?1.98:2.1+(y-57.53)*K)-.09;rod([9.562,y,z],[9.565,y,z],.011,'#5A606D',METAL,10);rod([9.565,y,z],[9.566,y,z],.005,'#17191E',METAL,6)}}
    // 난간: 기둥(발판·나사까지), 손잡이는 벽·유리에서 .05 떼어 손이 들어가게(옛것은 틈 .005, 유리를 뚫고 있었음)
-   const at=(i,Y)=>Y+(i+.5)*.27,posts=(A?[0,2,4,6,8,10]:[1,5,9]).flatMap(i=>[at(i,53.06),at(i,57.53)]).concat(A?[56.45,57.1]:[56.3,57.3])
+   const at=(i,Y)=>Y+(i+.5)*.27,posts=[0,2,4,6,8,10].flatMap(i=>[at(i,53.06),at(i,57.53)]).concat([56.45,57.1])
    for(const y of posts){const b=step(y),z=line(y)
-    if(A){rod([9.528,y,b],[9.528,y,z+1.19],.017,'#3A3F4B',METAL,fine?10:6);if(fine){rod([9.521,y,b],[9.521,y,b+.010],.026,'#3A3F4B',METAL,14);for(const s of [-1,1])rod([9.506,y+s*.013,b+.01],[9.506,y+s*.013,b+.013],.004,'#7F8592',METAL,6)}}
-    else{block(9.531,9.543,y-.025,y+.025,b,z+1.19,'#2B3038',METAL);if(fine){block(9.50,9.545,y-.04,y+.04,b,b+.006,'#2B3038',METAL,.002);for(const s of [-1,1])rod([9.514,y+s*.028,b+.006],[9.514,y+s*.028,b+.009],.0045,'#8A744F',METAL,6)}}
-    if(fine){const H=z+.92-.05,c=A?'#3A3F4B':'#2B3038';rod([9.53,y,H],[9.481,y,H],.006,c,METAL,8);rod([9.481,y,H-.006],[9.481,y,H+.034],.006,c,METAL,8)}}
-   if(fine)for(let y=53.33;y<60.4;y+=.99){const H=line(y)+.87,c=A?'#4A4F5A':'#2B3038';rod([8.111,y,H],[8.118,y,H],.03,c,METAL,16);for(const s of [-1,1])rod([8.118,y+s*.018,H],[8.1195,y+s*.018,H],.004,A?'#8A909D':'#8A744F',METAL,6);rod([8.118,y,H],[8.18,y,H],.006,c,METAL,8);rod([8.18,y,H-.006],[8.18,y,H+.034],.006,c,METAL,8)}
+    rod([9.528,y,b],[9.528,y,z+1.19],.017,'#3A3F4B',METAL,fine?10:6);if(fine){rod([9.521,y,b],[9.521,y,b+.010],.026,'#3A3F4B',METAL,14);for(const s of [-1,1])rod([9.506,y+s*.013,b+.01],[9.506,y+s*.013,b+.013],.004,'#7F8592',METAL,6)}
+    if(fine){const H=z+.92-.05,c='#3A3F4B';rod([9.53,y,H],[9.481,y,H],.006,c,METAL,8);rod([9.481,y,H-.006],[9.481,y,H+.034],.006,c,METAL,8)}}
+   if(fine)for(let y=53.33;y<60.4;y+=.99){const H=line(y)+.87,c='#4A4F5A';rod([8.111,y,H],[8.118,y,H],.03,c,METAL,16);for(const s of [-1,1])rod([8.118,y+s*.018,H],[8.1195,y+s*.018,H],.004,'#8A909D',METAL,6);rod([8.118,y,H],[8.18,y,H],.006,c,METAL,8);rod([8.18,y,H-.006],[8.18,y,H+.034],.006,c,METAL,8)}
    const path=(x,u)=>[[53.06,.175],[56.03,2.1],[57.53,2.1],[60.5,4.2]].map(([y,z])=>[x,y,z+u])
-   for(const x of [8.18,9.481]){pipe(path(x,.92),.019,.019,A?'#54495F':'#6A5042',WOOD,fine?14:7);for(const [y,z,s]of [[53.06,1.095,-1],[60.5,5.12,1]])rod([x,y-s*.004,z],[x,y+s*.012,z],.0205,A?'#A58C62':'#B99764',METAL,fine?14:7)}
-   if(A)pipe(path(9.545,1.2),.019,.019,'#A58C62',METAL,fine?12:6);else pipe(path(9.547,1.2),.017,.0085,'#B99764',METAL,4)
+   for(const x of [8.18,9.481]){pipe(path(x,.92),.019,.019,'#54495F',WOOD,fine?14:7);for(const [y,z,s]of [[53.06,1.095,-1],[60.5,5.12,1]])rod([x,y-s*.004,z],[x,y+s*.012,z],.0205,'#A58C62',METAL,fine?14:7)}
+   pipe(path(9.545,1.2),.019,.019,'#A58C62',METAL,fine?12:6)
   }
   const [p]=pair('미디어아트관 안 계단 43',near,far,tiny)
-  if(C.upper20Report)C.upper20Report.stair43={안:mode,세모:[near.i.length/3,far.i.length/3,tiny.i.length/3]}
-  if(!A||!tex)return p
+  if(C.upper20Report)C.upper20Report.stair43={세모:[near.i.length/3,far.i.length/3,tiny.i.length/3]}
+  if(!tex)return p
   // 물길: 계단을 종이처럼 편 길이 s 를 따라 같은 그림(B21) 한 줄기. 앞판은 영상, 디딤 뒤쪽은 비친 빛(더하기)
   const CS=[.587,.568,.582,.602,.590,.602,.612,.580,.556],c=s=>{const t=min(7.999,max(0,s/1.455)),i=floor(t);return CS[i]+(CS[i+1]-CS[i])*(t-i)},P={film:[[],[],[],[]],glow:[[],[],[],[]]}
   const strip=(k,rows)=>{const [pos,uv,col,idx]=P[k],xs=[8.128,8.5,8.87,9.24,9.543],n=pos.length/3;for(const [y,z,s,w]of rows)for(const x of xs){pos.push(x,h+z,-y);uv.push(c(s)+(x-8.8)/13,.125+.0195*s);const a=w*min(1,.6+.4*s/1.3)*(x===xs[0]||x===xs[4]?.7:1);col.push(a,a,a)}
    for(let i=0;i<rows.length-1;i++)for(let j=0;j<4;j++){const a=n+i*5+j,b=a+5;idx.push(a,a+1,b+1,a,b+1,b)}}
   RUN.forEach(([Y,r],n)=>{for(let j=0;j<12;j++){const y=Y+j*.27-(n&&j===11?END:0),z=r+j*.175,s=n*6.57+.445*j,lo=!n&&!j?.036:.0235
-   strip('film',[[y-.010,z+lo,s+lo,.8],[y-.010,z+.1,s+.1,1],[y-.010,z+.163,s+.163,1]])
+   strip('film',[[y-.010,z+lo,s+lo,.8],[y-.010,z+.1,s+.1,1],[y-.010,z+.1735,s+.1735,1]])
    if(j<11)strip('glow',[0,.35,.7,1].map((t,i)=>{const d=.048+t*.212;return [y+d,z+.175+TOP+.0025,s+.175+d,[0,.23,.61,1][i]]}))}})
   strip('glow',[[56.08,.1],[56.75,.1],[57.2,.4],[57.518,1]].map(([y,w])=>[y,2.1255,5.07+y-56.03,w]))
   // 층 보기의 '천장 위 자르기'가 맨 위 두 단의 물길만 지웠음 → 돌·쇠(Craft43)와 같이 제 재질로
   const water=(k,o)=>new T.ShaderMaterial({name:'계단 물길 43',uniforms:{map:{value:tex},k:{value:k}},vertexShader:'attribute vec3 color;varying vec2 w;varying vec3 c;void main(){w=uv;c=color;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D map;uniform float k;varying vec2 w;varying vec3 c;void main(){gl_FragColor=vec4(texture2D(map,w).rgb*c*k,1.);\n#include <encodings_fragment>\n}',polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,...o})
-  const film=water(.7,{}),glow=water(.42,{transparent:true,depthWrite:false,blending:T.AdditiveBlending})
+  const film=water(.9,{}),glow=water(.56,{transparent:true,depthWrite:false,blending:T.AdditiveBlending})
   for(const [k,m]of [['film',film],['glow',glow]]){const [pos,uv,col,idx]=P[k],o=mesh(C,T,'미디어아트관 계단 물길 43 '+k,pos,idx,[['uv',uv,2],['color',col,3]],m);o.userData.keep26=true;if(k==='glow')o.renderOrder=1}
  }
- return {mode,draw,step,line}
+ return {on,draw,step,line}
 })()
 window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
  const {PI,sin,cos,abs,min,max,hypot,atan2}=Math,half=PI/2
@@ -634,7 +625,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
  // 장부 42(광수 12/28 "계단 밑에 공고리가 없네"): 디딤판 밑에 콘크리트 계단판(경사 직각 두께 16 cm)·계단참 판·12층 바닥 끝 보. 검사 = tools/stair_plate_check.js
  // 계단 조각은 모두 keep26(앞벽을 낮춰 볼 때 판·디딤·난간이 따로 숨거나 눌리지 않게 한 몸으로). 폭 1.492 = 난간 유리(±0.75)와 같은 면이 되지 않게 4 mm 안쪽.
  const concrete='#B5A796',SW=1.492,RISE=.175,GO=.27,WAIST=.16/cos(atan2(RISE,GO))
- const west43=x=>x<9&&globalThis.Stair43?.mode,base43=x=>west43(x)==='a'?'#1B1E27':west43(x)?'#23262F':concrete // 서쪽 안 계단 시안을 켜면 마감은 Stair43 이 그리고 여기서는 콘크리트만
+ const west43=x=>x<9&&globalThis.Stair43?.on,base43=x=>west43(x)?'#1B1E27':concrete // 서쪽 안 계단 마감은 Stair43 이 그리고 여기서는 콘크리트만
  const part=o=>{o.userData.keep26=true;return o}
  function plate(x,y,s,r){
   const pos=[],nor=[],idx=[],soffit=t=>max(r+t*RISE/GO-WAIST,r?-9:0)

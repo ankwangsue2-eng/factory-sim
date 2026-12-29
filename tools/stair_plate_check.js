@@ -112,11 +112,11 @@ const joined=(n,list)=>{lines++;treads+=list.length;if(list.length<2)return say(
   if(o.doors.some(q=>Math.abs(q[1]+42.5)<.05&&q[0]>268&&q[0]<277))say(n,'북쪽 벽에 문 자료가 남음')
   for(let x=8.2;x<16.95;x+=.1)if(!o.edges.some(e=>Math.abs(e[1]+42.5)<.05&&Math.abs(Math.sin(e[2]))<.01&&Math.abs(e[0]-260-x)<=e[3]/2+.01)){say(n,`북쪽 벽이 뚫린 자리(x ${x.toFixed(1)})`);break}
   if([...u.barriers,...u.gates].some(q=>q['방']===R)||/\[15\.6,58,16\.94,58\]|\[15\.6,57\.55,1,/.test(text))say(n,'매표 유리 칸이 남음')}}
-// ⑨ 서쪽 안 계단 꾸미기(Stair43, 장부 48): 두 안 모두 단마다 윗면 높이가 그대로이고(사람 발), 끝선이 디딤보다 밝고, 앞이 막혔고, 손잡이가 벽·유리에서 4.5 cm 이상, 동쪽 계단은 그대로
+// ⑨ 서쪽 안 계단 꾸미기(Stair43, 장부 48): 단마다 윗면 높이가 그대로이고(사람 발), 끝선이 디딤보다 밝고, 앞이 막혔고, 손잡이가 벽·유리에서 4.5 cm 이상, 동쪽 계단은 그대로
 {const T=(()=>{const m={exports:{}};new Function('module','exports','define',fs.readFileSync(path.join(__dirname,'../vendor/three.min.js'),'utf8'))(m,m.exports);return m.exports})(),s=read('packs/retail-upper.js'),from=s.indexOf('window.Craft43='),to=s.indexOf('window.Upper20=');let ran=0
  if(from<0||to<from)say('계단 꾸미기','Craft43·Stair43 을 못 찾음')
- else for(const k of ['a','b'])for(const f of [11,12]){const n=`${f}층 계단 꾸미기 ${k}`,w={},made=[];ran++
-  new Function('window','globalThis',s.slice(from,to))(w,{location:{search:'?stair43='+k}})
+ else for(const f of [11,12]){const n=`${f}층 계단 꾸미기`,w={},made=[];ran++
+  new Function('window','globalThis',s.slice(from,to))(w,{location:{search:''}})
   const C={add:o=>(made.push(o),o)},mesh=(C,T,name,pos,idx)=>{const o={name,pos,idx,userData:{}};made.push(o);return o}
   w.Stair43.draw(C,T,f,0,{},mesh);const g=made.find(o=>o.name==='미디어아트관 안 계단 43')?.geometry
   if(!g){say(n,'그려진 것이 없음');continue}
@@ -129,7 +129,7 @@ const joined=(n,list)=>{lines++;treads+=list.length;if(list.length<2)return say(
   if(high)say(n,`디딤 윗면이 단 높이 + .023 과 다른 자리 ${high}곳(발이 묻히거나 뜸)`);if(edge)say(n,`단 끝선이 없거나 디딤보다 또렷하지 않은 곳 ${edge}곳`);if(hole)say(n,`앞판이 없거나 콘크리트와 같은 면인 곳 ${hole}곳`)
   const rail=tri.flat().filter(v=>Math.abs(v[6]-3.55)<1e-3&&v[2]-w.Stair43.line(v[1])>.85&&v[2]-w.Stair43.line(v[1])<1),W=rail.filter(v=>v[0]<8.8).map(v=>v[0]),E=rail.filter(v=>v[0]>8.8).map(v=>v[0])
   if(!W.length||!E.length||Math.min(...W)<8.155||Math.max(...E)>9.505)say(n,'손잡이가 없거나 벽(8.11)·유리(9.55)에서 4.5 cm 안')
-  if(k==='a'&&made.filter(o=>/물길/.test(o.name)).length!==2)say(n,'물길 면이 없음')}
+  if(made.filter(o=>/물길/.test(o.name)).length!==2)say(n,'물길 면이 없음')}
  lines+=ran}
 for(const r of bad)console.log('X',r)
 console.log(`계단 ${lines}줄 · 디딤 ${treads}개 · 밑판 없는 계단 ${bad.length}건`)
