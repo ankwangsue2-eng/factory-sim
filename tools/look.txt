@@ -1,7 +1,4 @@
-# 서성이는 자리 섞기 견줌
-sh tools/people_mix.sh 5F 0 1 2 3
-sh tools/people_mix.sh 5F 4 5 6 7
-sh tools/people_mix.sh 5F 8 9 10 11
-sh tools/people_mix.sh 2F 0 1 2 3
-sh tools/people_mix.sh 3F 0 1 2 3
-sh tools/people_mix.sh 1F 0 1 2 3
+# 서성이는 자리 섞기 견줌(5층 더)
+sh tools/people_mix.sh 5F 12 13 14 15
+sh tools/people_mix.sh 5F 16 17 18 19
+sh tools/people_mix.sh 5F 20 21 22 23
