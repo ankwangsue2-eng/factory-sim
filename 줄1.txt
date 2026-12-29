@@ -1,0 +1,24 @@
+B4 열림
+  E Cannot read properties of undefined (reading 'length') TypeError: Cannot read properties of undefined (reading 'length')
+    at Ks.soft (http://127.0.0.1:8977/a26/packs/gpu46.js?v=1c5ce03e:500:51)
+    at Ut (http://127.0.0.1:8977/a26/index.html:171:398888)
+    at http://127.0.0.1:8977/a26/index.html:171:390027
+    at Ks.renderBufferDirect (http://127.0.0.1:8977/a26/index.html:171:392981)
+    at R.renderBufferDirect (http://127.0.0.1:8977/a26/index.html:1938:21)
+    at R.renderBufferDirect (http://127.0.0.1:8977/a26/packs/gpu46.js?v=1c5ce03e:363:51)
+    at y (http://127.0.0.1:8977/a26/index.html:171:327966)
+    at y (http://127.0.0.1:8977/a26/index.html:171:328055)
+    at y (http://127.0.0.1:8977/a26/index.html:171:328055)
+    at Fs.render (http://127.0.0.1:8977/a26/index.html:171:329219)
+B5 열림
+  E Cannot read properties of undefined (reading 'length') TypeError: Cannot read properties of undefined (reading 'length')
+    at Ks.soft (http://127.0.0.1:8977/a26/packs/gpu46.js?v=1c5ce03e:500:51)
+    at Ut (http://127.0.0.1:8977/a26/index.html:171:398888)
+    at http://127.0.0.1:8977/a26/index.html:171:390027
+    at Ks.renderBufferDirect (http://127.0.0.1:8977/a26/index.html:171:392981)
+    at R.renderBufferDirect (http://127.0.0.1:8977/a26/index.html:1938:21)
+    at R.renderBufferDirect (http://127.0.0.1:8977/a26/packs/gpu46.js?v=1c5ce03e:363:51)
+    at y (http://127.0.0.1:8977/a26/index.html:171:327966)
+    at y (http://127.0.0.1:8977/a26/index.html:171:328055)
+    at y (http://127.0.0.1:8977/a26/index.html:171:328055)
+    at Fs.render (http://127.0.0.1:8977/a26/index.html:171:329219)
