@@ -1,0 +1,69 @@
+7F 다가가기: 가운데 36.1 · 늦은 10 68.2 · 늦은 5 68.2 · 가장 68 ms · 40 넘는 장 2/5 · 새로 그린 5 옮겨 보인 7 멈춘 0
+7F 다가간 뒤 가만: 가운데 35.5 · 늦은 10 41.7 · 늦은 5 44.5 · 가장 57 ms · 40 넘는 장 14/106 · 새로 그린 106 옮겨 보인 14 멈춘 0
+7F 도로 넓게: 가운데 53 · 늦은 10 117.9 · 늦은 5 117.9 · 가장 118 ms · 40 넘는 장 6/6 · 새로 그린 6 옮겨 보인 6 멈춘 0
+== 7F 가만 느린 여덟에 하나: 32장 · 한 장 55.9 ms
+28.2(0.0) (root)
+ 20.2(0.2) render commons.js:17772
+  11.7(0.1) paint day33Scene.js:231
+   8.3(0.1) paint people6.js:9907
+    3.1(0.0) batch.update moments17.js:1596
+     2.1(0.0) batch.update wardrobe34-view.js:1114
+      1.8(0.1) update people6.js:3358
+       1.0(0.2)  people6.js:1795
+        0.7(0.1) solve people6.js:709
+    2.0(0.0) Ks.render index.html:171
+     1.2(0.0) zt index.html:171
+      1.1(0.1) R.renderBufferDirect floorperf37.js:477
+       0.9(0.1) R.renderBufferDirect
+        0.8(0.1) Ks.renderBufferDirect index.html:171
+    1.3(0.0)  02-contact.js:110
+     0.9(0.0) draw streetView.js:109
+      0.8(0.0) update streetFoot.js:476
+    1.0(0.0) batch.update wardrobe34-view.js:1114
+   1.0(0.0) around crowdperf34.js:906
+    0.6(0.0) batch.update wardrobe34-view.js:1114
+   0.7(0.0) Ks.render index.html:171
+  5.6(0.0) paint commons.js:16730
+   2.6(0.0) cull195 commons.js:16863
+    2.3(0.0) Ks.render index.html:171
+     1.6(0.0) Ks.renderBufferDirect index.html:171
+      1.1(0.0)  index.html:171
+       0.8(0.0) upload index.html:171
+        0.8(0.0) Y index.html:171
+         0.7(0.7) texSubImage2D
+   2.4(0.0) cull195 commons.js:16863
+    1.9(0.0) Ks.render index.html:171
+     1.5(0.1) zt index.html:171
+      1.3(0.0) R.renderBufferDirect floorperf37.js:477
+       1.2(0.1) Ks.renderBufferDirect index.html:171
+        1.0(0.1)  index.html:171
+   0.6(0.0) st.select roadperf36.js:22
+  0.8(0.2) sync floor-7F.js:2077
+ 1.3(0.0) L.advance cinema6.js:856
+  1.2(0.0) life.advance people6.js:10088
+   1.0(0.0) advance people6.js:9723
+ 1.4(0.1) align courtrain38Batch.js:72
+  1.2(0.2) computeVertexNormals index.html:171
+   0.8(0.3) fromBufferAttribute index.html:171
+ 3.1(3.1) (idle)
+ 0.9(0.0) render commons.js:17772
+== 7F 가만 보통: 199장 · 한 장 23.7 ms
+11.4(0.0) (root)
+ 9.9(0.0) tick index.html:5600
+  8.9(0.0) drawB5 index.html:5546
+   7.7(0.0) render commons.js:17772
+    4.6(0.0) paint day33Scene.js:231
+     3.3(0.0) paint people6.js:9907
+      1.2(0.0) batch.update moments17.js:1596
+       1.0(0.0) batch.update wardrobe34-view.js:1114
+        0.8(0.0) update people6.js:3358
+      0.7(0.0) Ks.render index.html:171
+    2.0(0.0) paint commons.js:16730
+     1.0(0.0) cull195 commons.js:16863
+      0.8(0.0) Ks.render index.html:171
+     0.7(0.0) cull195 commons.js:16863
+   1.2(0.0) life.advance people6.js:10088
+    1.1(0.0) advance people6.js:9723
+     0.6(0.1) tick people6.js:9276
+  1.0(0.0) tick courtrain38View.js:427
+ 1.2(1.2) (idle)
