@@ -52,7 +52,7 @@ window.Up43=(()=>{
    sweep(g,L.map(q=>V(...q,H)),.024,tone,fine?10:6,false,METAL);sweep(g,L.map(q=>V(...q,DECK+.035)),.02,rgb('#3A3F4B'),4,false,METAL)
    {let s=9;for(let i=1;i<L.length;i++){s+=hypot(L[i][0]-L[i-1][0],L[i][1]-L[i-1][1]);if(s>1.1||i===L.length-1){s=0;K.rod([...L[i],DECK],[...L[i],H],.011,'#6B707C',METAL,fine?8:5)}}}
    // 앞줄: 구름 눕는 방석(2인) — 떠 있는 받침 + 부푼 앉는 방석 둘 + 등 방석 + 작은 베개
-   for(const [i,x]of LOBE.slice(0,2).entries()){const {rounded,pad,box}=kit(g,x,58.12),z=DECK+.006,tint=['#D9D6E6','#CFCDE0'][i]
+   for(const [i,x]of LOBE.slice(0,2).entries()){const {rounded,pad,box}=kit(g,x,58.12),z=DECK+.006,tint=['#B9B4CF','#ACA8C6'][i]
     box(0,0,z,1.24,.78,.07,'#23262F',METAL);rounded(0,0,z+.07,1.44,.98,.06,'#6A5243',.12,fine?4:2)
     for(const s of [-1,1]){pad(s*.358,.04,z+.128,.735,.98,.2,tint,s+2,false,!fine);pad(s*.358,-.33,z+.30,.72,.36,.17,tint,s+3,true,!fine)}
     pad(-.42,-.13,z+.33,.36,.2,.1,'#E0A47C',1,true,!fine);pad(.42,-.13,z+.33,.36,.2,.1,'#7FA8A6',2,true,!fine)}
@@ -87,7 +87,7 @@ window.Up43=(()=>{
  // ══ b 빛 물고기 떼 ══ 종이 등 물고기 78마리가 천장의 타원 고리 길 넷에 가는 줄로 매달려 한 방향으로 천천히 돎. 줄 길이가 차례로 짧아져, 돌면 떼가 아래에서 위로 헤엄쳐 오르는 것처럼 보임
  // 고리 길 넷은 같은 각속도(모터 하나). 가장 낮은 배 z 3.2(손 안 닿음), 12층 난간에서 1.2 m 밖. 청소·점검은 전동 윈치로 의자 없는 북쪽 바닥에 내려서 함
  function fish(C,T,h){
-  const O=[13.4,58],RX=2.35,RY=1.2,ROAD=[1,.84,.68,.52],TOP=7.05,N=78,rand=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(4317)
+  const O=[13.4,58],RX=2.35,RY=1.2,ROAD=[1,.84,.68,.52],TOP=7.05,N=78,rand=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(911)
   const b=bag(),uv=[]
   // 몸: 코 -.5 → 꼬리 .42, 여덟 모 종이 등. uv = (몸길이 자리, 위아래)
   const R=[[-.5,.012],[-.43,.062],[-.3,.112],[-.1,.135],[.12,.105],[.3,.056],[.42,.024]],n=8,vtx=(p,q)=>{const k=put(b,p,q,[1,1,1],0);uv.push(p[0],p[1]);return k}

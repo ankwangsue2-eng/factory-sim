@@ -26,7 +26,7 @@
 # GPU=fake CPU=4 NET=1 sh tools/open_time.sh f0_phone 1F 3F
 # GPU=fake NET=1 PROF=0 TWICE=1 sh tools/open_time.sh f0_net 3F 7F
 # 미디어아트관 위 빈 공간 시안(up43)
-python3 tools/up43_look.py out a
-python3 tools/up43_look.py out b
-python3 tools/up43_look.py out c
-python3 tools/up43_look.py out 0
+ONLY=집,위층2,비스듬,가까이 python3 tools/up43_look.py out a
+ONLY=집,위층2,비스듬,가까이 python3 tools/up43_look.py out b
+ONLY=집,위층2,비스듬,가까이 python3 tools/up43_look.py out c
+ONLY=집,위층2,비스듬,가까이 python3 tools/up43_look.py out 0

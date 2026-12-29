@@ -18,6 +18,7 @@ with sync_playwright() as w:
     p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(6000);p.evaluate('()=>window.Day33&&Day33.seek(875)');p.wait_for_timeout(4000)
     print(f,p.evaluate("()=>JSON.stringify([window.Up43?.key,Up43?.tris,Up43?.draws,Up43?.bump,B5.quality.errors])") if k!='0' else '시안 없음 '+str(p.evaluate('()=>typeof Up43')),flush=True)
     for n,(x,y,z,a,e,s) in POSE.items():
+      if os.environ.get('ONLY') and n not in os.environ['ONLY'].split(','):continue
       p.evaluate('q=>{finishInertia();armed=false;view=-2;setPose([260+q[0],JYP_DATA.levels[10]+q[2],18-q[1],...q.slice(3)]);dirty=true}',[x,y,z,a,e,s]);p.wait_for_timeout(3000);p.evaluate('()=>{dirty=true}');p.wait_for_timeout(800);A=shot();A.save(f'{out}/{k}_{f}_{n}.jpg',quality=90)
       if n=='집':p.wait_for_timeout(5000);shot().save(f'{out}/{k}_{f}_{n}_5초뒤.jpg',quality=80)
       if k!='0' and n in('집','비스듬'):
