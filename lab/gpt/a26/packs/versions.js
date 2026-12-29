@@ -80,7 +80,7 @@ globalThis.PACKV={
 "audit38B/10-grip.js":"ffc83e12",
 "audit39/01-cabinet.js":"d6f4ece4",
 "audit39/02-camera.js":"b1c894d3",
-"audit39/02-direction.js":"ebd94f12",
+"audit39/02-direction.js":"e2f675ee",
 "audit39/03-cinema.js":"e0a9d25c",
 "audit39/03-grip.js":"b8ce7cfe",
 "audit39/04-ready.js":"fda1b8d4",
