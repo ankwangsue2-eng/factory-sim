@@ -5305,6 +5305,7 @@ function floorPacks26(key){/* 층에 들어갈 때 여는 묶음 목록(차례 �
  const floorPack=cinema?['floor-'+key,...(parseInt(key)<4?['theatres']:[]),...(key==='2F'||key==='3F'?['floor-1F']:[])/* 뚫린 곳으로 보이는 1층 로비 */]:key==='B1'?['market-food','market','market-detail']:['parking',key]
  const retail19=cinema?(parseInt(key)<=10?'fashion':'upper'):key==='B1'?'market':key==='B2'?'lower':null
  if(retail19)floorPack.push('retail-kit','retail-'+retail19)
+ if((key==='11F'||key==='12F')&&/[?&]up43=[abc](?:&|$)/.test(location.search))floorPack.push('up43')/* 미디어아트관 위 빈 공간 시안(기본 끔) */
  if(cinema&&parseInt(key)>=10&&parseInt(key)<=15)floorPack.push('lounge24')/* a24 창가 라운지(라운지배치 회의 B안) */
  if(key==='9F')floorPack.push('hummio9')/* HUMMIO 진열 A/B: ?goods=A · ?goods=B(기본) */
  if(/^[5-9]F$/.test(key))floorPack.push('eye40M')

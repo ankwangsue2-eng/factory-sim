@@ -22,6 +22,11 @@
 # python3 tools/body_check.py out/B1_1 B1 .3 40
 # python3 tools/body_check.py out/B1_2 B1 .3 40
 # 여는 시간표(open_time.py): 처음 값
-GPU=fake sh tools/open_time.sh f0 1F 2F B1
-GPU=fake CPU=4 NET=1 sh tools/open_time.sh f0_phone 1F 3F
-GPU=fake NET=1 PROF=0 TWICE=1 sh tools/open_time.sh f0_net 3F 7F
+# GPU=fake sh tools/open_time.sh f0 1F 2F B1
+# GPU=fake CPU=4 NET=1 sh tools/open_time.sh f0_phone 1F 3F
+# GPU=fake NET=1 PROF=0 TWICE=1 sh tools/open_time.sh f0_net 3F 7F
+# 미디어아트관 위 빈 공간 시안(up43)
+python3 tools/up43_look.py out a
+python3 tools/up43_look.py out b
+python3 tools/up43_look.py out c
+python3 tools/up43_look.py out 0
