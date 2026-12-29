@@ -1,0 +1,89 @@
+25.0(0.0) (root)
+·17.9(0.0) 
+··15.7(0.0) one
+···15.7(0.0) tick index.html:5554:13
+····15.6(0.0) drawB5 index.html:5538:15
+·····13.0(0.0) B.render floorperf37.js:462:18
+······13.0(0.0) render market.js:309:16
+·······11.2(0.0) paint day33Scene.js:231:15
+········9.4(0.0) life.paint people6.js:10072:12
+·········9.4(0.0) o.<computed>
+··········9.4(0.0) e.paint crowdperf34.js:14:17
+···········9.4(0.1) paint people6.js:9893:15
+············3.3(0.0) o.<computed>
+·············3.3(0.0) batch.update restroom33.js:1471:22
+··············3.3(0.0) batch.update moments17.js:1591:22
+···············3.1(0.0) batch.update motions30.js:5410:22
+················3.1(0.0) batch.update moments17-B1.js:565:22
+·················3.1(0.0) batch.update
+··················3.1(0.0) batch.update
+···················3.0(0.0) update
+····················3.0(0.1) batch.update wardrobe34-view.js:1114:22
+·····················2.2(0.2) update people6.js:3358:16
+······················0.8(0.1)  people6.js:1795:16
+·······················0.7(0.2) solve people6.js:709:15
+·····················0.7(0.0) update crowdperf34.js:840:16
+······················0.6(0.1) update wardrobe34-view.js:994:16
+············2.1(0.0) obj.<computed> 01-visits.js:11:60
+·············2.1(0.0)  02-contact.js:110:20
+··············1.8(0.1) draw streetView.js:109:14
+···············1.1(0.0) update streetFoot.js:476:17
+················0.6(0.0) around crowdperf34.js:900:15
+·················0.6(0.0) paint streetFoot.js:533:15
+··················0.6(0.0) paint streetFoot.js:75:10
+···················0.6(0.0) batch.update wardrobe34-view.js:1114:22
+····················0.5(0.1) update people6.js:3358:16
+···············0.5(0.0) tick
+············1.3(0.0) R.render floorperf37.js:467:19
+·············1.3(0.0) o.<computed>
+··············1.3(0.0) Ks.render index.html:171:399732
+···············0.7(0.0) Dt index.html:171:395545
+················0.7(0.0) Nt index.html:171:396300
+·················0.7(0.0) zt index.html:171:396511
+··················0.7(0.0) R.renderBufferDirect floorperf37.js:477:31
+···················0.6(0.0) R.renderBufferDirect
+····················0.6(0.0) R.renderBufferDirect gpu46.js:363:30
+·····················0.6(0.0) R.renderBufferDirect index.html:1936:30
+······················0.5(0.0) Ks.renderBufferDirect index.html:171:388603
+············0.9(0.2) update people6.js:6061:16
+·············0.6(0.3) place people6.js:5981:15
+············0.7(0.2) api.draw people6.js:5744:10
+········0.6(0.0) R.render floorperf37.js:467:19
+·········0.6(0.0) o.<computed>
+··········0.6(0.0) Ks.render index.html:171:399732
+········0.6(0.0) around crowdperf34.js:900:15
+·········0.5(0.0) put day33Scene.js:344:30
+··········0.5(0.0) update shared37.js:28:8
+···········0.5(0.0) batch.update wardrobe34-view.js:1114:22
+············0.5(0.0) update people6.js:3358:16
+·······0.7(0.0) animate
+········0.7(0.0) list
+·········0.7(0.0)  commons.js:10:36
+··········0.7(0.0)  walk362.js:168:36
+···········0.6(0.0) api.sensors walk362.js:150:13
+············0.6(0.1) C.frame walk362.js:137:9
+·············0.5(0.1) sample
+·····2.5(0.0) o.<computed>
+······2.5(0.0) life.advance people6.js:10070:14
+·······2.4(0.0) advance people6.js:9847:17
+········2.3(0.0) elapsed identity36.js:181:17
+·········2.3(0.0) step identity36.js:163:14
+··········2.2(0.0) sim.advance restroom33.js:1470:21
+···········2.1(0.1) advance people6.js:9712:17
+············1.1(0.1) interpolate people6.js:9501:21
+·············1.0(0.2) interpolatePerson people6.js:9551:27
+··············0.6(0.3) updateMotion people6.js:1940:21
+··2.2(0.0) evaluate
+···2.2(0.0) 
+····2.2(0.0) one
+·····2.2(0.0) tick index.html:5554:13
+······2.1(0.0) drawB5 index.html:5538:15
+·······1.7(0.0) B.render floorperf37.js:462:18
+········1.7(0.0) render market.js:309:16
+·········1.5(0.0) paint day33Scene.js:231:15
+··········1.3(0.0) life.paint people6.js:10072:12
+···········1.3(0.0) o.<computed>
+············1.3(0.0) e.paint crowdperf34.js:14:17
+·············1.3(0.0) paint people6.js:9893:15
+·6.1(6.1) (program)
+·0.7(0.7) (garbage collector)

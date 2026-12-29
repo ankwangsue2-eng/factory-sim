@@ -1,0 +1,401 @@
+{
+ "3F": {
+  "화면점": [
+   768,
+   1664,
+   2.799999952316284,
+   2
+  ],
+  "빠르기ms": 56.6,
+  "넓게 가만": {
+   "가운데": 0,
+   "평균": 0,
+   "늦은10": 0,
+   "늦은1": 0,
+   "부름": 0,
+   "세모만": 0,
+   "나눔": {},
+   "무엇": [],
+   "많이부른것": [],
+   "err": null,
+   "빈장": 144,
+   "혼자": [
+    [
+     "(program)",
+     19.64
+    ],
+    [
+     "cull42 outfit35.js:166:16",
+     0.07
+    ],
+    [
+     "(garbage collector)",
+     0.06
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     0.05
+    ],
+    [
+     "toArray index.html:171:45766",
+     0.03
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.03
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.03
+    ],
+    [
+     "filter facility26.js:1867:12",
+     0.03
+    ],
+    [
+     "update outfit35.js:210:16",
+     0.03
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.02
+    ],
+    [
+     "filter commons.js:16835:16",
+     0.02
+    ],
+    [
+     "R.renderBufferDirect floorperf37.js:477:31",
+     0.02
+    ],
+    [
+     "drawB5 index.html:5538:15",
+     0.01
+    ],
+    [
+     "Mr index.html:171:284816",
+     0.01
+    ],
+    [
+     " floor-3F.js:910:27",
+     0.01
+    ],
+    [
+     " floor-3F.js:327:17",
+     0.01
+    ],
+    [
+     "st.select roadperf36.js:22:19",
+     0.01
+    ],
+    [
+     "getParameters index.html:171:306346",
+     0.01
+    ],
+    [
+     "intersectsBox index.html:171:122571",
+     0.01
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     0.01
+    ],
+    [
+     "update people6.js:6061:16",
+     0.01
+    ],
+    [
+     "paint people6.js:9893:15",
+     0.01
+    ],
+    [
+     "solve people6.js:709:15",
+     0.01
+    ],
+    [
+     "audit.finish people6.js:1357:14",
+     0.01
+    ],
+    [
+     " index.html:171:388691",
+     0.01
+    ],
+    [
+     "Y index.html:171:341443",
+     0.01
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.01
+    ],
+    [
+     "traverseVisible index.html:171:73278",
+     0.01
+    ],
+    [
+     "setValue index.html:171:290538",
+     0.01
+    ],
+    [
+     "It index.html:171:394610",
+     0.01
+    ],
+    [
+     "kept roadperf36.js:115:13",
+     0.01
+    ],
+    [
+     "Ks.clear index.html:171:387919",
+     0.01
+    ],
+    [
+     "Ut index.html:171:396942",
+     0.01
+    ],
+    [
+     "run plaza.js:2434:13",
+     0.01
+    ],
+    [
+     "activeTexture index.html:171:334614",
+     0.01
+    ],
+    [
+     "bufferSubData",
+     0.01
+    ],
+    [
+     "point service38a3.js:528:14",
+     0.01
+    ],
+    [
+     "updateCamera index.html:2187:21",
+     0.01
+    ],
+    [
+     "C.staffView floor-3F.js:3162:22",
+     0.01
+    ],
+    [
+     " index.html:171:124546",
+     0.01
+    ],
+    [
+     "place193 plaza.js:2003:19",
+     0.01
+    ],
+    [
+     "project11 commons.js:1296:18",
+     0.01
+    ],
+    [
+     "R.renderBufferDirect gpu46.js:363:30",
+     0.01
+    ],
+    [
+     "set index.html:171:39738",
+     0.01
+    ],
+    [
+     "R.renderBufferDirect",
+     0.01
+    ]
+   ]
+  },
+  "넓게 돌리기": {
+   "가운데": 0,
+   "평균": 0,
+   "늦은10": 0,
+   "늦은1": 0.1,
+   "부름": 0,
+   "세모만": 0,
+   "나눔": {},
+   "무엇": [],
+   "많이부른것": [],
+   "err": null,
+   "빈장": 348,
+   "혼자": [
+    [
+     "(program)",
+     5.77
+    ],
+    [
+     "(garbage collector)",
+     3.65
+    ],
+    [
+     "N.diff gpu46.js:24:7",
+     2.7
+    ],
+    [
+     "filter facility26.js:1867:12",
+     2.43
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     2.22
+    ],
+    [
+     "solve people6.js:709:15",
+     1.77
+    ],
+    [
+     "toArray index.html:171:45766",
+     1.72
+    ],
+    [
+     "update people6.js:3358:16",
+     1.4
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     1.39
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     1.39
+    ],
+    [
+     "apply people6.js:1309:15",
+     1.25
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     1.25
+    ],
+    [
+     " floor-3F.js:910:27",
+     1.22
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     1.2
+    ],
+    [
+     " people6.js:1795:16",
+     1.17
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     1.09
+    ],
+    [
+     " floor-3F.js:327:17",
+     1.04
+    ],
+    [
+     " index.html:171:388691",
+     1.02
+    ],
+    [
+     "strideFoot people6.js:1834:19",
+     0.98
+    ],
+    [
+     "distanceMap people6.js:6359:20",
+     0.8
+    ],
+    [
+     "update people6.js:6061:16",
+     0.78
+    ],
+    [
+     "place people6.js:5981:15",
+     0.77
+    ],
+    [
+     "getProgramParameter",
+     0.75
+    ],
+    [
+     "free people6.js:6198:14",
+     0.74
+    ],
+    [
+     "filter commons.js:16835:16",
+     0.74
+    ],
+    [
+     "bytesAt42 wardrobe34-view.js:314:18",
+     0.68
+    ],
+    [
+     "intersectsBox index.html:171:122571",
+     0.64
+    ],
+    [
+     "still roadperf36.js:426:14",
+     0.61
+    ],
+    [
+     "reuse6 people6.js:1766:15",
+     0.59
+    ],
+    [
+     "texSubImage2D",
+     0.58
+    ],
+    [
+     "paint people6.js:9893:15",
+     0.55
+    ],
+    [
+     "C.staffView floor-3F.js:3162:22",
+     0.54
+    ],
+    [
+     "length",
+     0.52
+    ],
+    [
+     "rot people6.js:673:13",
+     0.51
+    ],
+    [
+     "render commons.js:17722:16",
+     0.51
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.48
+    ],
+    [
+     "sensors journey33.js:462:17",
+     0.47
+    ],
+    [
+     "toParts wardrobe34-M.js:743:16",
+     0.47
+    ],
+    [
+     "batch.update wardrobe34-view.js:1114:22",
+     0.46
+    ],
+    [
+     "i index.html:171:373629",
+     0.46
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     0.46
+    ],
+    [
+     "unit motions30.js:4621:30",
+     0.45
+    ],
+    [
+     "find walk362.js:6:13",
+     0.42
+    ],
+    [
+     "audit.finish people6.js:1357:14",
+     0.41
+    ],
+    [
+     "settle37 motions30.js:5494:17",
+     0.4
+    ]
+   ]
+  }
+ }
+}

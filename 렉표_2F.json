@@ -1,0 +1,855 @@
+{
+ "2F": {
+  "화면점": [
+   768,
+   1664,
+   2.799999952316284,
+   2
+  ],
+  "빠르기ms": 41,
+  "넓게 가만": {
+   "가운데": 30.3,
+   "평균": 32,
+   "늦은10": 44.2,
+   "늦은1": 69.8,
+   "부름": 237,
+   "세모만": 344.1,
+   "나눔": {
+    "사람 셈": 4.9,
+    "three 그리기(전부)": 7.1,
+    "사람 자세·행렬": 5.7,
+    "사람 그리기 준비+그리기": 12.4
+   },
+   "무엇": [
+    [
+     "굽기 #F · individual merchandise / projecte",
+     1,
+     150.8
+    ],
+    [
+     "굽기 AN’S · 군중# 옷",
+     3,
+     59.5
+    ],
+    [
+     "굽기 AN’S · 옷장 #",
+     3,
+     21.1
+    ],
+    [
+     "굽기 cars#.live",
+     1,
+     13.7
+    ],
+    [
+     "굽기 #F depth R# solid",
+     1,
+     12
+    ],
+    [
+     "굽기 R# solid",
+     1,
+     12
+    ],
+    [
+     "굽기 옷장 # · #F",
+     1,
+     11.1
+    ],
+    [
+     "굽기 cars#.still",
+     1,
+     10.4
+    ],
+    [
+     "굽기 vc",
+     1,
+     7.1
+    ],
+    [
+     "굽기 AN’S • 손에 든 것",
+     1,
+     6.2
+    ],
+    [
+     "굽기 #F · cabinetry · instances",
+     1,
+     4.8
+    ],
+    [
+     "굽기 v#.# · fittings",
+     1,
+     4.3
+    ],
+    [
+     "굽기 high",
+     2,
+     3.4
+    ],
+    [
+     "굽기 props",
+     2,
+     2.9
+    ],
+    [
+     "굽기 #F · 곡선 가구",
+     1,
+     2
+    ],
+    [
+     "굽기 옷장 # · street",
+     1,
+     1.7
+    ],
+    [
+     "굽기 road/street furniture",
+     1,
+     1.5
+    ],
+    [
+     "굽기 yard.structure",
+     1,
+     1.3
+    ],
+    [
+     "굽기 실내 #F · 가까이",
+     1,
+     1.1
+    ],
+    [
+     "굽기 Planting flowers",
+     1,
+     1
+    ],
+    [
+     "굽기 EV · car and shaft / ESC · crossed fli",
+     5,
+     1
+    ],
+    [
+     "굽기 비침 #F · 곡선 가구 유리·그늘",
+     2,
+     1
+    ],
+    [
+     "굽기 box",
+     1,
+     0.9
+    ],
+    [
+     "굽기 #F · finish",
+     1,
+     0.9
+    ],
+    [
+     "굽기 시설 장비 #F · 기구",
+     1,
+     0.9
+    ],
+    [
+     "굽기 Planting upright",
+     1,
+     0.8
+    ],
+    [
+     "굽기 영화관 · 손에 든 것",
+     3,
+     0.8
+    ],
+    [
+     "굽기 Planting broad",
+     1,
+     0.6
+    ],
+    [
+     "굽기 Planting spreading",
+     1,
+     0.6
+    ],
+    [
+     "굽기 Restroom# 묶음 원통",
+     1,
+     0.6
+    ]
+   ],
+   "많이부른것": [
+    [
+     "굽기 수동 휠체어",
+     39,
+     0.3
+    ],
+    [
+     "굽기 Mesh",
+     16,
+     0.1
+    ],
+    [
+     "굽기 비침 House lighting #",
+     6,
+     0.3
+    ],
+    [
+     "굽기 EV · car and shaft / ESC · crossed fli",
+     5,
+     1
+    ],
+    [
+     "굽기 겹 커튼 · #F / #",
+     4,
+     0.1
+    ],
+    [
+     "굽기 S-LOBBY# · 틀",
+     4,
+     0
+    ],
+    [
+     "굽기 S-HALL# · 틀",
+     4,
+     0
+    ],
+    [
+     "굽기 slice",
+     3,
+     0
+    ],
+    [
+     "굽기 S-HALL#",
+     3,
+     0
+    ],
+    [
+     "굽기 S-HALL# · 뒷면",
+     3,
+     0
+    ],
+    [
+     "굽기 발밑 그림자",
+     3,
+     0.1
+    ],
+    [
+     "굽기 AN’S · 옷장 #",
+     3,
+     21.1
+    ],
+    [
+     "굽기 AN’S · 군중# 옷",
+     3,
+     59.5
+    ],
+    [
+     "굽기 착용 · 옷 / wm#_T#",
+     3,
+     0.1
+    ]
+   ],
+   "err": null,
+   "빈장": 0,
+   "혼자": [
+    [
+     "(program)",
+     12.61
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.99
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.9
+    ],
+    [
+     "write plaza.js:2467:15",
+     0.87
+    ],
+    [
+     "solve people6.js:709:15",
+     0.8
+    ],
+    [
+     "(garbage collector)",
+     0.79
+    ],
+    [
+     "update people6.js:3358:16",
+     0.76
+    ],
+    [
+     "apply people6.js:1309:15",
+     0.73
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.7
+    ],
+    [
+     "N.diff gpu46.js:24:7",
+     0.68
+    ],
+    [
+     "strideFoot people6.js:1834:19",
+     0.61
+    ],
+    [
+     "texSubImage2D",
+     0.59
+    ],
+    [
+     "still roadperf36.js:426:14",
+     0.56
+    ],
+    [
+     "free people6.js:6198:14",
+     0.53
+    ],
+    [
+     " index.html:171:388691",
+     0.5
+    ],
+    [
+     "reuse6 people6.js:1766:15",
+     0.5
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     0.46
+    ],
+    [
+     "update people6.js:6061:16",
+     0.44
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     0.42
+    ],
+    [
+     " people6.js:1795:16",
+     0.36
+    ],
+    [
+     "settle37 motions30.js:5494:17",
+     0.34
+    ],
+    [
+     "place people6.js:5981:15",
+     0.31
+    ],
+    [
+     "filter commons.js:16835:16",
+     0.3
+    ],
+    [
+     "intersectsBox index.html:171:122571",
+     0.29
+    ],
+    [
+     "C.staffView floor-2F.js:3533:22",
+     0.28
+    ],
+    [
+     "updateMotion",
+     0.27
+    ],
+    [
+     "update wardrobe34-view.js:994:16",
+     0.26
+    ],
+    [
+     "find walk362.js:6:13",
+     0.24
+    ],
+    [
+     "It index.html:171:394610",
+     0.23
+    ],
+    [
+     "setup index.html:171:255894",
+     0.22
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.22
+    ],
+    [
+     "palm37 motions30.js:5445:15",
+     0.22
+    ],
+    [
+     "traverse index.html:171:73181",
+     0.21
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.21
+    ],
+    [
+     "paint people6.js:9893:15",
+     0.2
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     0.2
+    ],
+    [
+     " people6.js:7231:57",
+     0.2
+    ],
+    [
+     "update crowdperf34.js:495:16",
+     0.2
+    ],
+    [
+     "batch.update wardrobe34-view.js:1114:22",
+     0.19
+    ],
+    [
+     "collect home38.js:251:17",
+     0.19
+    ],
+    [
+     "R.renderBufferDirect",
+     0.19
+    ],
+    [
+     "Ut index.html:171:396942",
+     0.18
+    ],
+    [
+     "filter facility26.js:1867:12",
+     0.18
+    ],
+    [
+     "getX index.html:171:93130",
+     0.18
+    ],
+    [
+     "getProgramParameter",
+     0.18
+    ]
+   ]
+  },
+  "넓게 돌리기": {
+   "가운데": 35,
+   "평균": 36.7,
+   "늦은10": 45.7,
+   "늦은1": 79.7,
+   "부름": 243,
+   "세모만": 340.7,
+   "나눔": {
+    "사람 셈": 5.4,
+    "three 그리기(전부)": 6.2,
+    "사람 자세·행렬": 5.9,
+    "사람 그리기 준비+그리기": 12.8
+   },
+   "무엇": [
+    [
+     "굽기 #F · individual merchandise / projecte",
+     1,
+     150.8
+    ],
+    [
+     "굽기 AN’S · 군중# 옷",
+     3,
+     59.7
+    ],
+    [
+     "굽기 AN’S · 옷장 #",
+     3,
+     21.4
+    ],
+    [
+     "굽기 cars#.live",
+     1,
+     12.2
+    ],
+    [
+     "굽기 #F depth R# solid",
+     1,
+     12
+    ],
+    [
+     "굽기 R# solid",
+     1,
+     12
+    ],
+    [
+     "굽기 옷장 # · #F",
+     1,
+     11.1
+    ],
+    [
+     "굽기 cars#.still",
+     1,
+     10
+    ],
+    [
+     "굽기 vc",
+     1,
+     7.1
+    ],
+    [
+     "굽기 AN’S • 손에 든 것",
+     1,
+     6.2
+    ],
+    [
+     "굽기 #F · cabinetry · instances",
+     1,
+     4.8
+    ],
+    [
+     "굽기 v#.# · fittings",
+     1,
+     4.3
+    ],
+    [
+     "굽기 high",
+     2,
+     3.4
+    ],
+    [
+     "굽기 #F · 곡선 가구",
+     1,
+     2
+    ],
+    [
+     "굽기 옷장 # · street",
+     1,
+     1.7
+    ],
+    [
+     "굽기 road/street furniture",
+     1,
+     1.5
+    ],
+    [
+     "굽기 yard.structure",
+     1,
+     1.3
+    ],
+    [
+     "굽기 실내 #F · 가까이",
+     1,
+     1.1
+    ],
+    [
+     "굽기 Planting flowers",
+     1,
+     1
+    ],
+    [
+     "굽기 비침 #F · 곡선 가구 유리·그늘",
+     2,
+     1
+    ],
+    [
+     "굽기 box",
+     1,
+     0.9
+    ],
+    [
+     "굽기 EV · car and shaft / ESC · crossed fli",
+     5,
+     0.9
+    ],
+    [
+     "굽기 #F · finish",
+     1,
+     0.9
+    ],
+    [
+     "굽기 시설 장비 #F · 기구",
+     1,
+     0.9
+    ],
+    [
+     "굽기 Planting upright",
+     1,
+     0.8
+    ],
+    [
+     "굽기 영화관 · 손에 든 것",
+     3,
+     0.8
+    ],
+    [
+     "굽기 Planting broad",
+     1,
+     0.6
+    ],
+    [
+     "굽기 Planting spreading",
+     1,
+     0.6
+    ],
+    [
+     "굽기 props",
+     2,
+     0.6
+    ],
+    [
+     "굽기 Restroom# 묶음 원통",
+     1,
+     0.6
+    ]
+   ],
+   "많이부른것": [
+    [
+     "굽기 수동 휠체어",
+     39,
+     0.3
+    ],
+    [
+     "굽기 Mesh",
+     16,
+     0.1
+    ],
+    [
+     "굽기 비침 House lighting #",
+     6,
+     0.3
+    ],
+    [
+     "굽기 착용 · 시계 / O#_시계",
+     5.1,
+     0.3
+    ],
+    [
+     "굽기 EV · car and shaft / ESC · crossed fli",
+     5,
+     0.9
+    ],
+    [
+     "굽기 겹 커튼 · #F / #",
+     4,
+     0.1
+    ],
+    [
+     "굽기 S-LOBBY# · 틀",
+     4,
+     0
+    ],
+    [
+     "굽기 S-HALL# · 틀",
+     4,
+     0
+    ],
+    [
+     "굽기 slice",
+     3,
+     0
+    ],
+    [
+     "굽기 S-HALL#",
+     3,
+     0
+    ],
+    [
+     "굽기 S-HALL# · 뒷면",
+     3,
+     0
+    ],
+    [
+     "굽기 발밑 그림자",
+     3,
+     0.1
+    ],
+    [
+     "굽기 AN’S · 옷장 #",
+     3,
+     21.4
+    ],
+    [
+     "굽기 AN’S · 군중# 옷",
+     3,
+     59.7
+    ]
+   ],
+   "err": null,
+   "빈장": 0,
+   "혼자": [
+    [
+     "(program)",
+     5.77
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     2.92
+    ],
+    [
+     "N.diff gpu46.js:24:7",
+     1.31
+    ],
+    [
+     "filter facility26.js:1867:12",
+     1.06
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.87
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.86
+    ],
+    [
+     "write plaza.js:2467:15",
+     0.82
+    ],
+    [
+     "(garbage collector)",
+     0.71
+    ],
+    [
+     "solve people6.js:709:15",
+     0.7
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.69
+    ],
+    [
+     "texSubImage2D",
+     0.68
+    ],
+    [
+     "apply people6.js:1309:15",
+     0.58
+    ],
+    [
+     "strideFoot people6.js:1834:19",
+     0.57
+    ],
+    [
+     " floor-2F.js:888:27",
+     0.55
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     0.51
+    ],
+    [
+     "settle37 motions30.js:5494:17",
+     0.48
+    ],
+    [
+     "free people6.js:6198:14",
+     0.48
+    ],
+    [
+     "place people6.js:5981:15",
+     0.47
+    ],
+    [
+     "update people6.js:3358:16",
+     0.46
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     0.44
+    ],
+    [
+     "arm people6.js:3438:13",
+     0.43
+    ],
+    [
+     " index.html:171:388691",
+     0.43
+    ],
+    [
+     "still roadperf36.js:426:14",
+     0.43
+    ],
+    [
+     "update people6.js:6061:16",
+     0.42
+    ],
+    [
+     "reuse6 people6.js:1766:15",
+     0.4
+    ],
+    [
+     "sync floor-2F.js:962:13",
+     0.37
+    ],
+    [
+     "sample",
+     0.35
+    ],
+    [
+     "updateCamera index.html:2187:21",
+     0.28
+    ],
+    [
+     "advance people6.js:9712:17",
+     0.28
+    ],
+    [
+     "intersectsBox index.html:171:122571",
+     0.26
+    ],
+    [
+     " floor-2F.js:332:17",
+     0.26
+    ],
+    [
+     "filter commons.js:16835:16",
+     0.23
+    ],
+    [
+     "It index.html:171:394610",
+     0.23
+    ],
+    [
+     "bufferSubData",
+     0.23
+    ],
+    [
+     "Ut index.html:171:396942",
+     0.22
+    ],
+    [
+     "update wardrobe34-view.js:994:16",
+     0.22
+    ],
+    [
+     "C.staffView floor-2F.js:3533:22",
+     0.22
+    ],
+    [
+     " people6.js:7231:57",
+     0.21
+    ],
+    [
+     "Mr index.html:171:284816",
+     0.21
+    ],
+    [
+     "visible crowdperf34.js:48:17",
+     0.21
+    ],
+    [
+     "render commons.js:17722:16",
+     0.2
+    ],
+    [
+     "audit.finish people6.js:1357:14",
+     0.2
+    ],
+    [
+     "collect home38.js:251:17",
+     0.19
+    ],
+    [
+     "i index.html:171:373629",
+     0.19
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     0.19
+    ]
+   ]
+  }
+ }
+}

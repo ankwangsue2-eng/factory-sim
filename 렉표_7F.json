@@ -1,0 +1,628 @@
+{
+ "7F": {
+  "화면점": [
+   768,
+   1664,
+   2.799999952316284,
+   2
+  ],
+  "빠르기ms": 56.4,
+  "넓게 가만": {
+   "가운데": 0,
+   "평균": 0,
+   "늦은10": 0,
+   "늦은1": 0.1,
+   "부름": 0,
+   "세모만": 0,
+   "나눔": {},
+   "무엇": [],
+   "많이부른것": [],
+   "err": null,
+   "빈장": 144,
+   "혼자": [
+    [
+     "(program)",
+     23.22
+    ],
+    [
+     "(idle)",
+     0.13
+    ],
+    [
+     "getProgramParameter",
+     0.07
+    ],
+    [
+     "filter facility26.js:1867:12",
+     0.05
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     0.05
+    ],
+    [
+     "render commons.js:17722:16",
+     0.05
+    ],
+    [
+     "N.diff gpu46.js:24:7",
+     0.04
+    ],
+    [
+     "filter commons.js:16835:16",
+     0.03
+    ],
+    [
+     "upload index.html:171:290676",
+     0.03
+    ],
+    [
+     "add supply33.js:428:13",
+     0.03
+    ],
+    [
+     "traverseVisible index.html:171:73278",
+     0.03
+    ],
+    [
+     "setDrawRange index.html:171:96288",
+     0.02
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.02
+    ],
+    [
+     "place people6.js:5981:15",
+     0.02
+    ],
+    [
+     "paint day33Scene.js:231:15",
+     0.02
+    ],
+    [
+     "update index.html:171:123496",
+     0.02
+    ],
+    [
+     "wrap facility26.js:1864:14",
+     0.02
+    ],
+    [
+     "sensors journey33.js:462:17",
+     0.01
+    ],
+    [
+     "apply people6.js:1309:15",
+     0.01
+    ],
+    [
+     "bufferSubData",
+     0.01
+    ],
+    [
+     "st.select roadperf36.js:22:19",
+     0.01
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.01
+    ],
+    [
+     "box weather35.js:198:13",
+     0.01
+    ],
+    [
+     "e.paint crowdperf34.js:14:17",
+     0.01
+    ],
+    [
+     "unit motions30.js:4621:30",
+     0.01
+    ],
+    [
+     "makeRotationFromEuler index.html:171:58608",
+     0.01
+    ],
+    [
+     "draw dining40.js:422:14",
+     0.01
+    ],
+    [
+     "Ut index.html:171:396942",
+     0.01
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     0.01
+    ],
+    [
+     "update people6.js:3358:16",
+     0.01
+    ],
+    [
+     "rod weather35.js:205:13",
+     0.01
+    ],
+    [
+     "ik people6.js:677:12",
+     0.01
+    ],
+    [
+     "send weather35.js:245:14",
+     0.01
+    ],
+    [
+     "reuse6 people6.js:1766:15",
+     0.01
+    ],
+    [
+     " index.html:171:388691",
+     0.01
+    ],
+    [
+     "R.renderBufferDirect floorperf37.js:477:31",
+     0.01
+    ],
+    [
+     "step index.html:2379:14",
+     0.01
+    ],
+    [
+     "Jn.render index.html:171:278791",
+     0.01
+    ],
+    [
+     "rs index.html:171:290068",
+     0.01
+    ],
+    [
+     "L.on",
+     0.01
+    ],
+    [
+     "pass roadperf36.js:125:13",
+     0.01
+    ],
+    [
+     "intersectsBox index.html:171:122571",
+     0.01
+    ],
+    [
+     "E.layout 12-service.js:73:9",
+     0.01
+    ],
+    [
+     "paint cinema6.js:455:15",
+     0.01
+    ],
+    [
+     "update index.html:171:278324",
+     0.01
+    ]
+   ]
+  },
+  "넓게 돌리기": {
+   "가운데": 53.4,
+   "평균": 60.8,
+   "늦은10": 93.3,
+   "늦은1": 115,
+   "부름": 355,
+   "세모만": 267.1,
+   "나눔": {
+    "사람 셈": 6,
+    "three 그리기(전부)": 11.6,
+    "사람 자세·행렬": 10.7,
+    "사람 그리기 준비+그리기": 22.2
+   },
+   "무엇": [
+    [
+     "굽기 AN’S · 군중# 옷",
+     3,
+     87.4
+    ],
+    [
+     "굽기 AN’S · 옷장 #",
+     3,
+     29.5
+    ],
+    [
+     "굽기 #F · finish",
+     1,
+     15.9
+    ],
+    [
+     "굽기 guest_#",
+     8,
+     10.7
+    ],
+    [
+     "굽기 cars#.still",
+     1,
+     10.2
+    ],
+    [
+     "굽기 R# solid",
+     1,
+     9.8
+    ],
+    [
+     "굽기 옷장 # · street",
+     2,
+     9.5
+    ],
+    [
+     "굽기 Mesh",
+     79,
+     8.5
+    ],
+    [
+     "굽기 cars#.live",
+     1,
+     7.5
+    ],
+    [
+     "굽기 AN’S • 손에 든 것",
+     1,
+     7.3
+    ],
+    [
+     "굽기 비침 AN’S • 푸드홀",
+     2,
+     7.2
+    ],
+    [
+     "굽기 vc",
+     1,
+     7.1
+    ],
+    [
+     "굽기 props",
+     3,
+     6.2
+    ],
+    [
+     "굽기 테라스 카페 #F",
+     1,
+     5.7
+    ],
+    [
+     "굽기 tech#",
+     2,
+     4.9
+    ],
+    [
+     "굽기 의자 #F · finish",
+     1,
+     3.6
+    ],
+    [
+     "굽기 AN’S • 푸드홀",
+     1,
+     2.4
+    ],
+    [
+     "굽기 cinema#",
+     2,
+     2.3
+    ],
+    [
+     "굽기 #F · 노을 언덕",
+     1,
+     1.8
+    ],
+    [
+     "굽기 #F · cabinetry · instances",
+     1,
+     1.8
+    ],
+    [
+     "굽기 상차림 oval",
+     17,
+     1.8
+    ],
+    [
+     "굽기 AN’S · 새 식탁과 조리대",
+     1,
+     1.7
+    ],
+    [
+     "굽기 상차림 ring",
+     8.2,
+     1.7
+    ],
+    [
+     "굽기 실내 #F · 가까이",
+     2,
+     1.6
+    ],
+    [
+     "굽기 rim",
+     1,
+     1.5
+    ],
+    [
+     "굽기 yard.structure",
+     1,
+     1.3
+    ],
+    [
+     "굽기 Planting flowers",
+     1,
+     1
+    ],
+    [
+     "굽기 box",
+     1,
+     0.9
+    ],
+    [
+     "굽기 road/street furniture",
+     1,
+     0.9
+    ],
+    [
+     "굽기 상차림 disc",
+     15.4,
+     0.9
+    ]
+   ],
+   "많이부른것": [
+    [
+     "굽기 Mesh",
+     79,
+     8.5
+    ],
+    [
+     "굽기 수동 휠체어",
+     39,
+     0.3
+    ],
+    [
+     "굽기 상차림 oval",
+     17,
+     1.8
+    ],
+    [
+     "굽기 slice",
+     16,
+     0
+    ],
+    [
+     "굽기 상차림 disc",
+     15.4,
+     0.9
+    ],
+    [
+     "굽기 상차림 ring",
+     8.2,
+     1.7
+    ],
+    [
+     "굽기 guest_#",
+     8,
+     10.7
+    ],
+    [
+     "굽기 실내 바닥",
+     5,
+     0
+    ],
+    [
+     "굽기 EV · car and shaft / ESC · crossed fli",
+     5,
+     0.8
+    ],
+    [
+     "굽기 비침 실내 #F · 안쪽 유리",
+     4,
+     0.1
+    ],
+    [
+     "굽기 발밑 그림자",
+     4,
+     0.1
+    ],
+    [
+     "굽기 영화관 · 손에 든 것",
+     4,
+     0.1
+    ],
+    [
+     "굽기 계절 # · 진열과 차림표",
+     3,
+     0
+    ],
+    [
+     "굽기 #F · signs #",
+     3,
+     0
+    ]
+   ],
+   "err": null,
+   "빈장": 204,
+   "혼자": [
+    [
+     "(program)",
+     8.55
+    ],
+    [
+     "filter facility26.js:1867:12",
+     3.12
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     2.43
+    ],
+    [
+     "solve people6.js:709:15",
+     1.87
+    ],
+    [
+     "add supply33.js:428:13",
+     1.56
+    ],
+    [
+     "table17 moments17.js:950:16",
+     1.37
+    ],
+    [
+     "(garbage collector)",
+     1.24
+    ],
+    [
+     "texSubImage2D",
+     1.06
+    ],
+    [
+     "box weather35.js:198:13",
+     1.04
+    ],
+    [
+     " people6.js:1795:16",
+     0.94
+    ],
+    [
+     "N.diff gpu46.js:24:7",
+     0.91
+    ],
+    [
+     "draw dining40.js:422:14",
+     0.78
+    ],
+    [
+     "place people6.js:5981:15",
+     0.76
+    ],
+    [
+     "update people6.js:3358:16",
+     0.73
+    ],
+    [
+     "free people6.js:6198:14",
+     0.71
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.71
+    ],
+    [
+     "write motions30.js:5357:14",
+     0.71
+    ],
+    [
+     " index.html:171:388691",
+     0.69
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     0.63
+    ],
+    [
+     "intersectsBox index.html:171:122571",
+     0.62
+    ],
+    [
+     "E.layout 12-service.js:73:9",
+     0.6
+    ],
+    [
+     "send weather35.js:245:14",
+     0.59
+    ],
+    [
+     "still roadperf36.js:426:14",
+     0.58
+    ],
+    [
+     "filter commons.js:16835:16",
+     0.57
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     0.56
+    ],
+    [
+     "len",
+     0.56
+    ],
+    [
+     "reuse6 people6.js:1766:15",
+     0.55
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.54
+    ],
+    [
+     "apply people6.js:1309:15",
+     0.53
+    ],
+    [
+     "update people6.js:6061:16",
+     0.51
+    ],
+    [
+     "rod weather35.js:205:13",
+     0.5
+    ],
+    [
+     "apply",
+     0.49
+    ],
+    [
+     "settle37 motions30.js:5494:17",
+     0.49
+    ],
+    [
+     " floor-7F.js:2014:27",
+     0.48
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.47
+    ],
+    [
+     "emit moments17.js:1475:14",
+     0.46
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.46
+    ],
+    [
+     "strideFoot people6.js:1834:19",
+     0.45
+    ],
+    [
+     "Ut index.html:171:396942",
+     0.44
+    ],
+    [
+     "updateCamera index.html:2187:21",
+     0.4
+    ],
+    [
+     "R.renderBufferDirect",
+     0.4
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     0.39
+    ],
+    [
+     "tune people6.js:3235:14",
+     0.37
+    ],
+    [
+     "from 02-contact.js:7:11",
+     0.36
+    ],
+    [
+     "getParameters index.html:171:306346",
+     0.36
+    ]
+   ]
+  }
+ }
+}
