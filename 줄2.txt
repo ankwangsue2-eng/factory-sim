@@ -1,0 +1,1 @@
+7F &off47=ANS_LAG47 0.1 {"흐른초":49.9,"쉼켬":0,"걸림":{},"장면":{"8 flow carton_both":49,"178 flow cupWarm_both":49,"23 flow tray_both":49},"멈춤":false}
