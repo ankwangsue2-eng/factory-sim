@@ -1973,11 +1973,11 @@ function lifts18(T,level,scene,opt={}){
  if(!low)root.position.set(-260,base,-18)
  scene.add(root)
  const way1910=lifts18.way1910(T,root,level,levels)
- const objects=[],glass=[],cars={},records=[]
+ const objects=[],glass=[],glint=[],cars={},records=[]
  const metal=0xb3afa5,bronze=0xb28e5e,champagne=0xdbc595,stone=0xe2dace,espresso=0x5f4530,graphite=0x423e3b,black=0x222426,light=0xffdd91,steel=0x959da2
  const box=(x,y,z,w,h,d,c,a=0,slope=0)=>{
   const row={x,y:y+h*.5,z,w,h,d,c,a,slope}
-  ;(c===null?glass:objects).push(row);return row
+  ;(c===null?glass:c===-1?glint:objects).push(row);return row
  }
  // The old basement meshes are immutable survey batches. Cut the slab,
  // dummy car and door leaves in the decoded buffers before the first bake.
@@ -2302,7 +2302,11 @@ function lifts18(T,level,scene,opt={}){
   const pit26=[slab(L*.5,0,-oldRise-.361,L,3.998,.302,0x534f49)]
   for(const k of [-1,1]){
    pit26.push(slab(L*.5,1.918*k,-oldRise-.13,L,.12,oldRise+.142,0xbfb4a2))/* 옆벽 윗면이 바닥판(0)과 똑같은 높이라 톱니로 번갈아 보였음(12/25 자료로 확인) → 1.2 cm 올린 돌 테두리 */
-   slab((start+finish)/2,1.859*k,0,finish-start,.026,1.115,null)
+   // 구멍 옆 유리 난간: 윗테·이음 선을 둘러 유리로 읽히게. 북쪽 끝은 전 층 같은 자리(2~5·8·9층이 잘라 쓰던 y 44.9)
+   const last=south?finish:finish-1.05,run=last-start,parts=Math.round(run/2.45)
+   slab((start+last)/2,1.859*k,0,run,.026,1.115,null)
+   slab((start+last)/2,1.859*k,1.115,run,.04,.022,metal)
+   for(let j=0;j<=parts;j++)slab(start+.012+(run-.024)*j/parts,1.859*k,.012,j%parts?.014:.024,.032,1.103,j%parts?GLASS26.edge:steel)
   }
   // 9~11층: 아래층(8~10층) 속이 보일 때(index.html ESC_OPEN26)는 구멍 옆벽을 바닥판 두께 0.6 m 만 남기고 밑판은 치움 — 중정에서 아래층 에스컬레이터를 회색 판이 가렸음(12/28)
   if(index>12&&index<16){let was=false;records.push(()=>{const on=!!globalThis.ESC_OPEN26;if(on===was)return;was=on
@@ -2365,11 +2369,11 @@ function lifts18(T,level,scene,opt={}){
  }
  function batch(rows,clear,geo24){
   if(!rows.length)return
-  const mat=clear?lifts18.pane(T):
+  const mat=clear===2?GLASS26.glint(T):clear?lifts18.pane(T):
    new T.MeshLambertMaterial({emissive:0x080706})
   const mesh=new T.InstancedMesh(geo24||new T.BoxGeometry(),mat,rows.length)
   mesh.userData.live11=mesh.userData.cabin18=true
-  mesh.name=clear?'ESC · laminated glass':'EV · car and shaft / ESC · crossed flights'
+  mesh.name=clear===2?'ESC · glass glint':clear?'ESC · laminated glass':'EV · car and shaft / ESC · crossed flights'
   mesh.frustumCulled=false
   if(!clear)mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
   root.add(mesh)
@@ -2390,7 +2394,7 @@ function lifts18(T,level,scene,opt={}){
  }
  way1910.finish()
  const solids24=batchSolid24(objects)
- batch(glass,true)
+ batch(glass,true);batch(glint,2)
  function tick(time,inside=false){
   for(const f of records)f(time,inside)
   for(const solid of solids24)solid.instanceMatrix.needsUpdate=true
@@ -2405,7 +2409,7 @@ lifts18.pane=T=>GLASS26.mat(T,T.FrontSide)
 // k = 옆으로 줄이는 비율(영화관 줄은 폭이 1.50 m라 0.8824), far = 반대쪽 끝 발판 길이(0이면 안 만듦: 백화점은 다른 층이 가림).
 lifts18.lane=function(step,{flat,show,upper,slope,limit=Infinity,k=1,far=0}){
  const {min,max}=Math,metal=0xb3afa5,black=0x222426,steel=0x959da2,grip=0x64553f
- const length=show*Math.sqrt(3),pads=[[0,1,0,flat]]
+ const length=show*Math.sqrt(3),pads=[[0,1,0,flat]],cut=Number.isFinite(limit)
  if(far)pads.push([flat+length+far,-1,upper*show,far])
  for(const [q0,s,y,len] of pads){
   const pad=(q,h,...a)=>step(q0+s*q,y+h,...a)
@@ -2422,17 +2426,31 @@ lifts18.lane=function(step,{flat,show,upper,slope,limit=Infinity,k=1,far=0}){
    const pad=(q,h,...a)=>step(q0+s*q,y+h,...a)
    pad(len/2,.016,len,.045,.941,null,r)
    pad(len/2,.957,len,.067,.051,grip,r)
+   pad(len/2,.932,len,.054,.026,metal,r)/* 유리 윗테: 손잡이가 여기 얹힘 */
+   pad(len-.01,.016,.014,.052,.916,GLASS26.edge,r)
+   pad(len*.5,.17,.1,.054,.72,-1,r,slope*.45)
    pad(len/2,.041,len,.158,.154,metal,side*.73*k)
    pad(.065,.179,.098,.088,.778,steel,r)
    pad(.055,.827,.104,.136,.14,black,r)
   }
   // Raised truss, glass and grip share a pitch, with independent minimum
   // lengths at the ceiling cut. The dropped run continues to the next slab.
-  for(const [offset,d,h,c] of [[-.29,.141,.46,metal],[.148,.048,.77,null],[.962,.074,.055,grip]]){
-   const q=min(show,limit-offset-h)
+  for(const [offset,d,h,c] of [[-.29,.141,.46,metal],[.148,.048,.77,null],[.936,.054,.026,metal],[.962,.074,.055,grip]]){
+   const q=offset<0?show:min(show,limit-offset-h)/* 옆판은 마감판까지 */
    step(flat+q*Math.sqrt(3)/2,upper*q/2+offset,2*q,d,h,c,r,slope)
   }
+  // 유리 이음 선(약 1.2 m마다)과 반사 한 줄. 천장에서 끊기는 줄은 끝도 쇠테로 마감
+  const R3=Math.sqrt(3),top=min(show,limit-.148-.77)*R3,n=Math.max(1,Math.round(top/1.05))
+  for(let j=1;j<=n;j++){
+   const x=top*j/n,end=j===n&&cut
+   if(j<n||end)step(flat+x-(end?.012:0),upper*(x-(end?.012:0))/R3+.148,end?.026:.014,.052,.77,end?steel:GLASS26.edge,r,slope)
+   const m=top*(j-.5)/n
+   if(j%2)step(flat+m,upper*m/R3+.533-.36,.1,.054,.72,-1,r,slope*.5)
+  }
+  if(cut){const x=min(show,limit-.962-.055)*R3;step(flat+x,x/R3+.9895-.04,.05,.09,.08,black,r,slope)}
  }
+ // 천장 높이에서 끊긴 위쪽 끝: 디딤판·밑판·옆판의 들쭉날쭉한 단면을 비탈에 직각인 판 하나로 막음(광수 12/29 "위에 저게 이상해")
+ if(cut){const s=2*show+.03,c=.8660254;step(flat+s*c+.1175,s*.5-.2035-.265,.03,1.62*k,.53,0xa39b8d,0,slope)}
  const count=Math.ceil(show/.189),spacing=length/count,treads=[]
  for(let j=0;j<=count;j++)treads.push([step(flat,-.25,spacing,1.15*k,.25,0x54585c),step(flat,0,.028,1.128*k,.005,0xd8b85d)])
  // away = 이쪽 끝에서 멀어지는 쪽으로 움직임. put(상자, 앞으로, 높이, 보임, 길이)
@@ -2451,13 +2469,13 @@ lifts18.lane=function(step,{flat,show,upper,slope,limit=Infinity,k=1,far=0}){
 // 영화관처럼 승강기 묶음 밖에 있는 에스컬 줄. rows: 아래 끝 x·z(땅 -y), 올라가는 쪽 dx·dz, 아래 바닥 높이 h, 발판 flat·far, 오르는 높이 rise, 보이는 높이 show, up=올라가는 줄.
 // 돌려주는 mesh = 움직이는 디딤판, 그 아이들 = 고정판·유리·바닥 화살표(초록 타는 곳, 빨간 진입금지).
 lifts18.runs=function(T,level,rows,{k=1,low=true}={}){
- const {sin,cos,atan2,PI}=Math,sets=[[],[],[]],reels=[],root=new T.Mesh(),levels=lifts18.survey('1F').levels
+ const {sin,cos,atan2,PI}=Math,sets=[[],[],[],[]],reels=[],root=new T.Mesh(),levels=lifts18.survey('1F').levels
  const way=lifts18.way1910(T,root,level,levels,true)
  for(const o of rows){
   const a=atan2(-o.dz,o.dx),V=cos(a),U=sin(a),show=o.show??o.rise
   let into=1
   const step=(q,y,w,d,h,c,r=0,p=0)=>{
-   const row={x:o.x+V*q+U*r,y:o.h+y+h*.5,z:o.z-U*q+V*r,w,h,d,c,a,slope:p};sets[c===null?2:into].push(row);return row
+   const row={x:o.x+V*q+U*r,y:o.h+y+h*.5,z:o.z-U*q+V*r,w,h,d,c,a,slope:p};sets[c===null?2:c===-1?3:into].push(row);return row
   }
   const reel=lifts18.lane(step,{flat:o.flat,far:o.far||0,show,upper:1,slope:PI/6,limit:o.limit??Infinity,k})
   // 디딤판만 움직이는 묶음으로 옮김
@@ -2477,7 +2495,7 @@ lifts18.runs=function(T,level,rows,{k=1,low=true}={}){
  function bake(list){
   const n=list.length*24,pos=new Float32Array(n*3),nor=new Float32Array(n*3),col=new Float32Array(n*3),ix=[],c=new T.Color()
   list.forEach((r,i)=>{
-   write(r,i,pos,nor);c.set(r.c===null?0xffffff:r.c).convertSRGBToLinear()
+   write(r,i,pos,nor);c.set(r.c===null||r.c===-1?0xffffff:r.c).convertSRGBToLinear()
    for(let j=0;j<24;j++)c.toArray(col,(i*24+j)*3)
    for(const q of box.index.array)ix.push(i*24+q)
   })
@@ -2489,10 +2507,10 @@ lifts18.runs=function(T,level,rows,{k=1,low=true}={}){
  const pane=lifts18.pane(T)
  root.geometry=bake(sets[0]);root.material=paint
  const pos=root.geometry.attributes.position;pos.setUsage(T.DynamicDrawUsage)
- const fixed=new T.Mesh(bake(sets[1]),paint),glass=new T.Mesh(bake(sets[2]),pane)
- fixed.name='ESC-20 · 고정판';glass.name='ESC-20 · 유리'
+ const fixed=new T.Mesh(bake(sets[1]),paint),glass=new T.Mesh(bake(sets[2]),pane),shine=new T.Mesh(bake(sets[3]),GLASS26.glint(T))
+ fixed.name='ESC-20 · 고정판';glass.name='ESC-20 · 유리';shine.name='ESC-20 · 유리 반사'
  fixed.geometry.computeBoundingSphere();root.geometry.boundingSphere=fixed.geometry.boundingSphere.clone()
- root.add(fixed,glass)
+ root.add(fixed,glass,shine)
  root.traverse(q=>{q.userData.live11=q.userData.stair18=true})
  function tick(time){
   for(const f of reels)f(time)

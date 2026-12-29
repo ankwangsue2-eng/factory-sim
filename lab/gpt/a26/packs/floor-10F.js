@@ -4540,6 +4540,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    case 'gate':
     b(0,0,0,w,d,H,j===147?'#584335':'#53734F');b(0,0,H-.033,w,d+.002,.033,brass);break;
    case 'fframe':
+    if(win.ANSEsc26?.corner(x,y))break;
     if(j>=258&&j<=261||j>=268){
      place(x,y,PI*.5);[w,d]=[d,w];glazed(0,0,1.6,w,3.2,.23);
      for(const s of [-1,1])b(s*(w/2-.016),0,0,.032,d,3.2,'#a9a6a0');
@@ -4733,13 +4734,7 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    b(0,.034,1.577,.26,.02,.195,frame);
    board('방화문',0,.047,1.576,.228,.073,ivory,frame);
   }
-  for(const q of p.shutters){
-   let [a0,b0]=q.a,[a1,b1]=q.b;
-   const angle=Math.atan2(b1-b0,a1-a0),L=hypot(a1-a0,b1-b0);
-   place((a0+a1)/2,(b0+b1)/2,angle);
-   b(0,0,3.018,L,.132,.182,base,steel);
-   b(0,0,3.003,L-.015,.053,.015,ink)
-  }
+  // 에스컬 방화셔터는 천장 속: escalator26.js
   for(let q of p.doors.filter(o=>o.typ==='wicket'&&o.frm==='에스컬레이터 안')){
    place(q.x,q.y,q.x<40?-PI/2:PI/2);
    for(const s of [-1,1])b(s*.468,0,.014,.035,.083,2.304,ink);
