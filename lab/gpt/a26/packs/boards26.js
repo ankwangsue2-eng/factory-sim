@@ -109,7 +109,7 @@ function pack(items,pad){
  if(!best)throw Error('board page is full');return best
 }
 const api=g.Boards26={list,async install(B,key,h){
- const T=g.THREE,rows=list[key];if(!rows||B.boards26)return
+ const T=g.THREE,rows=list[key]?.filter(q=>!(q.file==='B21'&&g.Seat43?.plan))/* 정면 스크린(upper.js Seat43)을 켜면 옛 화면판 그림은 뺌 */;if(!rows||B.boards26)return
  const files=[...new Set(rows.map(r=>r.file))],img={}
  await Promise.all(files.map(async f=>{const d=rows.find(r=>r.file===f).draw;if(d){img[f]=drawTill(d);return}const i=new Image();i.src='packs/boards26/'+f+'.webp?v='+(globalThis.packV26?.('boards26/'+f+'.webp')||2);await i.decode();img[f]=i}))
  const size=f=>[img[f].naturalWidth||img[f].width,img[f].naturalHeight||img[f].height]

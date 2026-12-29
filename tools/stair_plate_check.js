@@ -11,7 +11,7 @@ const joined=(n,list)=>{lines++;treads+=list.length;if(list.length<2)return say(
  for(let i=1;i<list.length;i++)if(list[i-1][1]-list[i][0]<.01)gap++
  if(gap)say(n,`밑판 없이 떨어진 단 ${gap}곳`)}
 // ① 미술관
-{const src=cutOut(read('packs/retail-upper.js')," const dz=f===12?-4.2:0\n",' if(d.media20){','11·12층 안 계단')
+{const src=cutOut(read('packs/retail-upper.js')," const dz=f===12?-4.2:0\n",' if(d.media20','11·12층 안 계단')
  for(const f of src?[11,12]:[]){
   const dz=f===12?-4.2:0,boxes=[],plates=[]
   const T={BufferGeometry:class{constructor(){this.a={}}setAttribute(k,v){this.a[k]=v}setIndex(i){this.i=i}},Float32BufferAttribute:class{constructor(a){this.array=a}},Mesh:class{constructor(g){this.geometry=g;this.userData={}}}}
@@ -87,6 +87,7 @@ const joined=(n,list)=>{lines++;treads+=list.length;if(list.length<2)return say(
   for(let x=11.4;x<13.6;x+=.1)for(let z=.1;z<2.9;z+=.1)if(on(north,x,z)){say(n,'나가는 문·유도등을 영상이 가림');x=99;break}
   for(let y=53.6;y<56.4;y+=.1)if(on(east,-y,1.5)){say(n,'들어가는 문을 영상이 가림');break}
   if(on(east,-52.9,2.3))say(n,'시각경보기를 영상이 가림')
+  if(f===12&&(on(east,-55,4.5)||on(east,-50,5)||on(north,10.5,5)||on(north,13,5)))say(n,'벽이 없는(난간뿐인) 12층 높이에 영상이 떠 있음') // 12/29: 동쪽 전부와 북쪽 x 13.5 서쪽
   if(!own.length||!north.length||!east.length||Math.abs(own[0].uv(60.39,1)[0]-north[0].uv(9.545,1)[0])>.002||Math.abs(north[0].uv(16.9,1)[0]-east[0].uv(-60.39,1)[0])>.002)say(n,'벽 모서리에서 그림이 안 이어짐')
   const fl=S.find(v=>v.m==='바닥');for(const [x,y]of [[9.56,57],[9.56,60.3],[8.8,53],[16.85,55],[12,49.15]])if(!fl||!inside(fl.P,x,y))say(n,`바닥 영상이 벽까지 안 닿음(${x}, ${y})`)
   if(!ctx.Q.store42)say(n,'창고 문이 없음')
