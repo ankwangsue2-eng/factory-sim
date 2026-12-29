@@ -1,0 +1,126 @@
+B1 다가가기: 가운데 72.4 · 늦은 10 121.7 · 늦은 5 137.4 · 가장 173 ms · 40 넘는 장 21/23 · 새로 그린 23 옮겨 보인 0 멈춘 73
+B1 다가간 뒤 가만: 가운데 16.9 · 늦은 10 26 · 늦은 5 30.9 · 가장 191 ms · 40 넘는 장 4/103 · 새로 그린 103 옮겨 보인 0 멈춘 17
+B1 도로 넓게: 가운데 42.3 · 늦은 10 70.1 · 늦은 5 84.5 · 가장 146 ms · 40 넘는 장 28/51 · 새로 그린 51 옮겨 보인 0 멈춘 45
+== B1 장 145 (가만) 폭 13 m · 191 ms
+158.5(2.8) test people6.js:3463
+ 76.2(5.7) arm people6.js:3438
+  35.3(13.8) angle
+   20.6(3.7) unit
+    16.9(16.9) len
+  19.0(19.0) elbowAt people6.js:3429
+ 34.3(3.7) hits people6.js:3450
+  10.2(0.0) head people6.js:3448
+  10.2(2.7) kneeAt people6.js:3423
+ 19.8(1.4) socketAt
+  12.0(12.0) spine
+ 16.7(3.2) kneeAt people6.js:3423
+== B1 장 68 (다가가기) 폭 22 m · 173 ms
+166.8(0.0) tick index.html:5622
+ 132.2(0.0) update crowdperf34.js:495
+  89.7(11.0) customBlock wardrobe34-view.js:568
+   78.7(55.7) fitted42 wardrobe34-view.js:415
+    19.3(1.4) piece42 wardrobe34-view.js:380
+     11.2(1.0) read42 wardrobe34-view.js:368
+      10.2(9.5) bytesAt42 wardrobe34-view.js:314
+  24.0(24.0) commit45 crowdperf34.js:646
+  17.1(17.1) pack crowdperf34.js:229
+ 12.7(1.7) align courtrain38View.js:109
+  11.0(8.7) garden40 season40.js:44
+== B1 장 264 (도로) 폭 47 m · 146 ms
+143.9(0.0) tick index.html:5622
+ 125.8(0.0) render market.js:309
+  53.8(0.0) paint day33Scene.js:231
+   42.3(0.0) paint people6.js:9923
+    34.8(0.0) batch.update wardrobe34-view.js:1114
+     23.6(11.5) update people6.js:3358
+      10.4(2.2) solve people6.js:709
+     11.2(0.0) update crowdperf34.js:846
+      10.2(0.0) update crowdperf34.js:495
+  46.5(0.0) Ks.renderBufferDirect index.html:171
+   42.9(42.9) bufferSubData
+  20.7(0.5) view market.js:7176
+   11.0(0.0) emit market.js:7103
+   8.1(7.6) flush39 market.js:5141
+ 13.8(0.5) tick courtrain38View.js:428
+  12.4(3.2) align courtrain38View.js:109
+   9.2(7.2) garden40 season40.js:44
+== B1 장 29 (다가가기) 폭 97 m · 137 ms
+136.5(0.0) tick index.html:5622
+ 114.2(0.5) render market.js:309
+  56.4(0.0) view market.js:7176
+   45.9(45.9) flush39 market.js:5141
+  46.5(0.4) paint
+   41.1(0.0) batch.update wardrobe34-view.js:1114
+    36.4(1.6) select45 crowdperf34.js:667
+     25.3(6.8) fitted42
+      16.7(0.0) piece42 wardrobe34-view.js:380
+     9.1(9.1) commit45 crowdperf34.js:646
+ 21.5(1.9) tick courtrain38View.js:428
+  19.5(3.8) align courtrain38View.js:109
+   15.7(13.0) garden40 season40.js:44
+== B1 장 122 (가만) 폭 13 m · 128 ms
+116.1(0.0) drawB5 index.html:5568
+ 97.2(1.4) ok people6.js:8383 []
+B1 다가가기: 가운데 41.5 · 늦은 10 69.2 · 늦은 5 72.5 · 가장 240 ms · 40 넘는 장 17/32 · 새로 그린 32 옮겨 보인 64 멈춘 0
+B1 다가간 뒤 가만: 가운데 16.2 · 늦은 10 25.3 · 늦은 5 29.7 · 가장 199 ms · 40 넘는 장 2/114 · 새로 그린 114 옮겨 보인 6 멈춘 0
+B1 도로 넓게: 가운데 36.4 · 늦은 10 52.2 · 늦은 5 57.4 · 가장 69 ms · 40 넘는 장 16/46 · 새로 그린 46 옮겨 보인 34 멈춘 16
+== B1 장 81 (다가가기) 폭 15 m · 240 ms
+225.8(0.0) drawB5 index.html:5568
+ 162.1(4.4) ok people6.js:8383
+  129.5(12.6) solve people6.js:3460
+   116.0(8.2) test people6.js:3463
+    53.5(1.9) arm people6.js:3438
+     19.9(5.5) angle
+      13.9(3.0) unit
+     18.5(18.5) elbowAt people6.js:3429
+    30.1(3.6) hits people6.js:3450
+  14.5(3.1) can people6.js:3736
+ 43.5(0.0) render market.js:309
+  32.1(0.1) paint people6.js:9923
+   22.2(0.0) batch.update wardrobe34-view.js:1114
+    15.4(5.9) update people6.js:3358
+== B1 장 124 (가만) 폭 13 m · 199 ms
+156.7(5.1) test people6.js:3463
+ 66.6(4.6) arm people6.js:3438
+  26.7(8.2) angle
+   17.5(3.2) unit
+    14.3(14.3) len
+  19.4(19.4) elbowAt people6.js:3429
+  11.8(0.9) unit
+   10.9(10.9) len
+ 36.5(0.5) hits people6.js:3450
+  18.2(0.4) kneeAt people6.js:3423
+ 23.6(4.6) kneeAt
+ 17.6(0.9) socketAt people6.js:3421
+10.6(0.0) render market.js:309
+11.0(0.5) tick courtrain38View.js:428
+== B1 장 15 (다가가기) 폭 144 m · 72 ms
+72.8(0.0) (root)
+ 46.7(0.0) render market.js:309
+  20.5(0.0) paint people6.js:9923
+   9.3(0.0) batch.update moments17.js:1596
+    8.4(0.0) batch.update moments17-B1.js:432
+     7.3(1.5) update people6.js:3358
+      4.9(0.6)  people6.js:1795
+       3.8(0.9) solve people6.js:709
+   4.5(0.0)  02-contact.js:110
+    4.0(0.0) draw streetView.js:109
+  17.3(0.0) view market.js:7176
+   10.0(0.5) stream market.js:7142
+    8.7(1.0) emit market.js:7103
+     4.9(0.0)  market.js:5505
+      4.5(0.0) plaque market.js:5280
+       4.0(4.0) face market.js:5208
+   4.1(4.1) flush39 market.js:5141
+  5.6(0.0) Ks.render index.html:171
+   4.7(0.1) R.renderBufferDirect floorperf37.js:477
+ 25.6(25.6) (garbage collector)
+== B1 장 20 (다가가기) 폭 128 m · 71 ms
+70.4(0.0) drawB5 index.html:5568
+ 64.7(0.0) render market.js:309
+  28.3(0.5) view market.js:7176
+   20.5(20.5) flush39 market.js:5141
+   4.6(1.4) stream market.js:7142
+  24.7(0.1) Ks.render index.html:171
+   20.6(0.0) It index.html:171
+    19.1(19.1) bufferSubData []
