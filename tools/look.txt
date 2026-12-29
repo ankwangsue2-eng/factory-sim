@@ -1,6 +1,6 @@
-# 여는 시간(12/30): gpu47=1 켠 그림, 사람까지, 비 오는 날, 폰 크기 시간
-Q='&gpu47=1' BASE=6d4f9250d3f65a5b0b791e6d064ea908a94b4ba3 python3 -B tools/open_same.py g1 밖 B5 B4 B3 B2 B1 1F 2F
-Q='&gpu47=1' BASE=6d4f9250d3f65a5b0b791e6d064ea908a94b4ba3 python3 -B tools/open_same.py g2 3F 4F 5F 6F 7F 8F 9F
-Q='&gpu47=1' BASE=6d4f9250d3f65a5b0b791e6d064ea908a94b4ba3 python3 -B tools/open_same.py g3 10F 11F 12F 13F 14F 15F 16F 17F
-Q='&gpu47=1' MEN=1 BASE=6d4f9250d3f65a5b0b791e6d064ea908a94b4ba3 python3 -B tools/open_same.py men 1F 5F B1 8F
-SIZE=412x915 DPR=3 BASE=6d4f9250d3f65a5b0b791e6d064ea908a94b4ba3 sh tools/open_cmp.sh p1 B1 1F 2F 5F 8F
+# 여는 시간(12/30): 마지막 합친 판(기본값과 gpu47=1)
+BASE=1fb82a3d9bf20829d8b66be0eedd668bc21a73c2 python3 -B tools/open_same.py m1 밖 B5 B4 B3 B2 B1 1F 2F
+BASE=1fb82a3d9bf20829d8b66be0eedd668bc21a73c2 python3 -B tools/open_same.py m2 3F 4F 5F 6F 7F 8F 9F
+BASE=1fb82a3d9bf20829d8b66be0eedd668bc21a73c2 python3 -B tools/open_same.py m3 10F 11F 12F 13F 14F 15F 16F 17F
+Q='&gpu47=1' BASE=1fb82a3d9bf20829d8b66be0eedd668bc21a73c2 python3 -B tools/open_same.py m4 B3 B2 1F 5F 9F 12F
+BASE=1fb82a3d9bf20829d8b66be0eedd668bc21a73c2 sh tools/open_cmp.sh c4 B5 B2 B1 1F 4F 5F
