@@ -66,9 +66,15 @@
 # N=200 PROF=1 NEAR=0 python3 tools/lag_table.py out 2F
 # N=200 PROF=1 NEAR=0 python3 tools/lag_table.py out 3F
 # N=200 PROF=1 NEAR=0 python3 tools/lag_table.py out 5F
-N=200 NEAR=0 python3 tools/lag_table.py out 7F 2F 3F
-N=200 NEAR=0 python3 tools/lag_table.py out 1F 4F 5F
-python3 tools/lag_same.py out 2F
-python3 tools/lag_same.py out 7F
-python3 tools/lag_zoom.py out 1F 7F
-python3 tools/lag_same.py out 1F
+# N=200 NEAR=0 python3 tools/lag_table.py out 7F 2F 3F
+# N=200 NEAR=0 python3 tools/lag_table.py out 1F 4F 5F
+# python3 tools/lag_same.py out 2F
+# python3 tools/lag_same.py out 7F
+# python3 tools/lag_zoom.py out 1F 7F
+# python3 tools/lag_same.py out 1F
+python3 tools/lag_ab.py out 7F
+python3 tools/lag_ab.py out 2F
+python3 tools/lag_ab.py out 3F
+PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc python3 tools/lag_ab.py out 1F
+PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc python3 tools/lag_ab.py out 7F
+python3 tools/lag_ab.py out 5F
