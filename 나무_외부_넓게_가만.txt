@@ -1,0 +1,67 @@
+26.1(0.0) (root)
+·14.2(0.0) 
+··11.4(0.0) one
+···11.4(0.1) tick index.html:5562:13
+····10.4(0.0) draw index.html:2290:13
+·····3.7(0.1) paint courtrain38View.js:428:14
+······1.9(0.0) entrance courtrain38View.js:309:17
+·······1.2(0.1) box
+········1.1(0.8) box weather35.js:198:13
+·······0.6(0.5) rod weather35.js:205:13
+······0.7(0.0) end weather35.js:252:13
+·······0.7(0.7) send weather35.js:245:14
+······0.7(0.1) bridge courtrain38View.js:346:15
+·······0.7(0.5) box weather35.js:198:13
+·····2.3(0.0) drawActors plaza.js:1858:19
+······2.3(0.1) draw streetView.js:109:14
+·······1.8(0.1) update streetFoot.js:476:17
+········0.9(0.0) around crowdperf34.js:900:15
+·········0.9(0.0) paint streetFoot.js:533:15
+··········0.9(0.0) paint streetFoot.js:75:10
+···········0.9(0.0) batch.update wardrobe34-view.js:1114:22
+············0.7(0.1) update people6.js:3358:16
+·····2.1(0.0) outside day33Scene.js:377:23
+······2.1(0.0) paint day33Scene.js:231:15
+·······0.8(0.0) around crowdperf34.js:900:15
+········0.8(0.0) put day33Scene.js:344:30
+·········0.8(0.0) update shared37.js:28:8
+··········0.8(0.0) batch.update wardrobe34-view.js:1114:22
+···········0.7(0.0) update people6.js:3358:16
+············0.6(0.1)  people6.js:1795:16
+·············0.5(0.1) solve people6.js:709:15
+·······0.5(0.0) collect journey33View.js:107:17
+·····1.2(0.0) drawStage index.html:2273:18
+······0.7(0.0) paint index.html:2259:15
+·······0.7(0.0) paint season38.js:151:14
+········0.7(0.0) o.<computed>
+·········0.7(0.0) Ks.render index.html:171:399732
+··········0.6(0.0) Dt index.html:171:395545
+···········0.6(0.0) Nt index.html:171:396300
+············0.5(0.0) zt index.html:171:396511
+·············0.5(0.0) R.renderBufferDirect
+··············0.5(0.0) R.renderBufferDirect gpu46.js:363:30
+···············0.5(0.0) R.renderBufferDirect index.html:1936:30
+················0.5(0.0) Ks.renderBufferDirect index.html:171:388603
+·····0.9(0.0) o.<computed>
+······0.9(0.0) Ks.render index.html:171:399732
+·······0.7(0.0) Dt index.html:171:395545
+········0.7(0.0) Nt index.html:171:396300
+·········0.7(0.0) zt index.html:171:396511
+··········0.7(0.0) R.renderBufferDirect
+···········0.6(0.0) R.renderBufferDirect gpu46.js:363:30
+············0.6(0.0) R.renderBufferDirect index.html:1936:30
+·············0.6(0.0) Ks.renderBufferDirect index.html:171:388603
+··············0.5(0.2)  index.html:171:388691
+····0.8(0.0) step index.html:3009:14
+·····0.7(0.1) slice45 index.html:4866:17
+······0.7(0.4) build45 index.html:4883:18
+··2.8(0.0) evaluate
+···2.8(0.0) 
+····2.8(0.0) one
+·····2.8(0.0) tick index.html:5562:13
+······1.9(0.0) draw index.html:2290:13
+·······0.7(0.0) paint courtrain38View.js:428:14
+······0.9(0.0) step index.html:3009:14
+·······0.9(0.1) slice45 index.html:4866:17
+········0.8(0.5) build45 index.html:4883:18
+·11.7(11.7) (program)

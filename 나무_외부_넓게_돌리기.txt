@@ -1,0 +1,96 @@
+31.5(0.0) (root)
+·24.6(0.1) 
+··21.6(0.0) one
+···21.6(0.2) tick index.html:5562:13
+····20.1(0.1) draw index.html:2290:13
+·····9.0(0.0) drawStage index.html:2273:18
+······3.8(0.0) paint index.html:2259:15
+·······3.8(0.0) paint season38.js:151:14
+········3.8(0.0) o.<computed>
+·········3.8(0.0) Ks.render index.html:171:399732
+··········3.3(0.0) Dt index.html:171:395545
+···········3.3(0.1) Nt index.html:171:396300
+············3.2(0.1) zt index.html:171:396511
+·············3.1(0.1) R.renderBufferDirect
+··············3.0(0.1) R.renderBufferDirect gpu46.js:363:30
+···············2.9(0.0) R.renderBufferDirect index.html:1936:30
+················2.9(0.2) Ks.renderBufferDirect index.html:171:388603
+·················1.9(0.4)  index.html:171:388691
+·················0.5(0.2) setup index.html:171:255894
+······2.9(0.0) select cars26.js:1463:8
+·······2.9(0.0) st.select roadperf36.js:22:19
+········1.1(1.1) still roadperf36.js:426:14
+········1.1(1.1) depth roadperf36.js:490:14
+········0.7(0.0) pass roadperf36.js:125:13
+·········0.5(0.5) issue roadperf36.js:285:14
+······1.3(1.3) prepare courtrain38Batch.js:162:16
+······0.7(0.0) outside commons.js:17499:8
+·····4.1(0.0) drawActors plaza.js:1858:19
+······4.1(0.1) draw streetView.js:109:14
+·······3.4(0.0) update streetFoot.js:476:17
+········2.0(0.0) around crowdperf34.js:900:15
+·········2.0(0.0) paint streetFoot.js:533:15
+··········2.0(0.0) paint streetFoot.js:75:10
+···········2.0(0.0) batch.update wardrobe34-view.js:1114:22
+············1.3(0.0) update crowdperf34.js:840:16
+·············1.2(0.0) update wardrobe34-view.js:994:16
+··············1.2(0.0) update crowdperf34.js:495:16
+···············1.0(0.8) selectStreet44 crowdperf34.js:396:24
+············0.6(0.1) update people6.js:3358:16
+········0.9(0.0) add yard39.js:922:33
+·········0.8(0.0) add yard39.js:925:14
+··········0.7(0.0) reach yard39.js:889:15
+···········0.6(0.0) solve people6.js:3460:15
+············0.6(0.0) test people6.js:3463:13
+·············0.5(0.4) arm people6.js:3438:13
+·····3.7(0.1) paint courtrain38View.js:428:14
+······2.0(0.0) entrance courtrain38View.js:309:17
+·······1.2(0.1) box
+········1.1(0.8) box weather35.js:198:13
+·······0.7(0.6) rod weather35.js:205:13
+······0.8(0.0) end weather35.js:252:13
+·······0.8(0.8) send weather35.js:245:14
+······0.7(0.0) bridge courtrain38View.js:346:15
+·······0.6(0.5) box weather35.js:198:13
+·····2.1(0.0) outside day33Scene.js:377:23
+······2.1(0.0) paint day33Scene.js:231:15
+·······0.8(0.0) around crowdperf34.js:900:15
+········0.8(0.0) put day33Scene.js:344:30
+·········0.8(0.0) update shared37.js:28:8
+··········0.8(0.0) batch.update wardrobe34-view.js:1114:22
+···········0.8(0.0) update people6.js:3358:16
+············0.6(0.1)  people6.js:1795:16
+·············0.6(0.1) solve people6.js:709:15
+·······0.5(0.0) collect journey33View.js:107:17
+·····1.0(0.0) o.<computed>
+······1.0(0.0) Ks.render index.html:171:399732
+·······0.8(0.0) Dt index.html:171:395545
+········0.8(0.0) Nt index.html:171:396300
+·········0.8(0.0) zt index.html:171:396511
+··········0.8(0.0) R.renderBufferDirect
+···········0.7(0.0) R.renderBufferDirect gpu46.js:363:30
+············0.7(0.0) R.renderBufferDirect index.html:1936:30
+·············0.7(0.0) Ks.renderBufferDirect index.html:171:388603
+··············0.5(0.1)  index.html:171:388691
+····1.2(0.0) step index.html:3009:14
+·····1.2(0.1) slice45 index.html:4866:17
+······1.1(0.6) build45 index.html:4883:18
+··2.9(0.0) evaluate
+···2.9(0.0) 
+····2.9(0.0) one
+·····2.9(0.0) tick index.html:5562:13
+······2.8(0.0) draw index.html:2290:13
+·······1.3(0.0) drawStage index.html:2273:18
+········0.6(0.0) paint index.html:2259:15
+·········0.6(0.0) paint season38.js:151:14
+··········0.6(0.0) o.<computed>
+···········0.6(0.0) Ks.render index.html:171:399732
+············0.5(0.0) Dt index.html:171:395545
+·············0.5(0.0) Nt index.html:171:396300
+··············0.5(0.0) zt index.html:171:396511
+···············0.5(0.0) R.renderBufferDirect
+·······0.6(0.0) drawActors plaza.js:1858:19
+········0.6(0.0) draw streetView.js:109:14
+·········0.5(0.0) update streetFoot.js:476:17
+·······0.5(0.0) paint courtrain38View.js:428:14
+·6.3(6.3) (program)
