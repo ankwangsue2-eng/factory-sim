@@ -1,0 +1,3 @@
+2F {'id': 69, 'x': 276.133, 'z': -26.86312028903782, 'out': True, 'port': 'ESC-W.1.D', 'kind': 'escalator'}
+2F {'id': 140, 'x': 276.133, 'z': -13.951135447968447, 'out': True, 'port': 'ESC-W.1.U', 'kind': 'escalator'}
+화면 오류 []
