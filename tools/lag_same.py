@@ -10,7 +10,7 @@ out=sys.argv[1];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');
 SHOT='''([on,q,n,par])=>{paused=true;globalThis.ANS_LAG47=on;const P=Lag47.beat;if(q){finishInertia();armed=false;view=-2;setPose(q)}
  const go=()=>{dirty=true;if(lower){B5.pose(readPose(),true);B5.render(b5Time)}else draw(0)}
  P.on=false;for(let i=0;i<n;i++){P.n++;go()}
- if(par!=null){/* 쉬는 장: 바로 앞 장은 다 새로, 그다음 장을 조금 돌려서 */while(((P.n+1)&1)!==par)P.n++;go();P.on=true;P.n++;const r=readPose();r[3]+=.012;setPose(r);go();P.on=false}
+ if(par!=null){/* 쉬는 장: 바로 앞 장은 다 새로, 그다음 장을 조금 돌려서 */while(((P.n+1)&1)!==par)P.n++;for(const k in P.done)P.done[k]=-9;P.on=true;go();P.n++;globalThis.held47=[Lag47.skip('무리'),Lag47.skip('하루'),Lag47.skip('거리')].join();const r=readPose();r[3]+=.012;setPose(r);go();P.on=false}
  return R.domElement.toDataURL('image/png').split(',')[1]}'''
 im=lambda d:np.array(Image.open(io.BytesIO(base64.b64decode(d))).convert('RGB')).astype(int)
 def far(a,b):return np.abs(a-b).max(2)
@@ -36,7 +36,7 @@ with sync_playwright() as w:
       if d[1]>d[2]:close(f'{f}_{n}',S[0],S[2])
       if q[5]>40:
         for par in (0,1):
-          A=im(p.evaluate(SHOT,[True,q,2,par]));B=im(p.evaluate(SHOT,[True,None,2,None]));e=far(A,B);line+=f" · 쉬는 장{par} {int((e>0).sum())}({int((e>24).sum())})"
+          A=im(p.evaluate(SHOT,[True,q,2,par]));B=im(p.evaluate(SHOT,[True,None,2,None]));e=far(A,B);line+=f" · 쉬는 장{par}[{p.evaluate('()=>held47')}] {int((e>0).sum())}({int((e>24).sum())})"
           if (e>24).sum():close(f'{f}_{n}_쉬는장{par}',A,B)
       print(line,er[:3],flush=True)
       if n in('처음','돌림'):Image.fromarray(S[2].astype('uint8')).save(f'{out}/화면_{f}_{n}.jpg',quality=80)
