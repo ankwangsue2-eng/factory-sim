@@ -3,7 +3,6 @@
 # python3 tools/esc_side.py out 6F 7F
 # python3 tools/esc_side.py out 8F 9F 10F
 # 샘의 방(미디어아트관 11·12층)
-python3 tools/spring_climb.py out
-FAST=90 python3 tools/spring_look.py out 구십 '' 12F,11F 875 위층,계단,집
-mkdir -p out; for i in 1 2; do GPU=fake PROF=0 Q='&up43=0' sh tools/open_time.sh 끔$i 11F 12F 11F 12F; GPU=fake PROF=0 sh tools/open_time.sh 켬$i 11F 12F 11F 12F; done
-python3 tools/spring_look.py out 처음 '' 12F 875 위층,비스듬,샘
+python3 tools/spring_count.py out '' 11F
+python3 tools/spring_count.py out '&up43=0' 11F
+python3 tools/spring_count.py out '' 12F
