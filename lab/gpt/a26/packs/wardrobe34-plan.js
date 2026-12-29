@@ -136,7 +136,7 @@ function variant(t,season,attempt,summerId){
  if(p.아이&&[21,23].includes(Number(h.원형.slice(-2)))&&p.소품?.형==='모자')p.소품=null
  if(p.아기)p.소품=null
  if(!p.직원&&season==='겨울'){
-  const scarf=candidates('소품',u,p.나이,season).find(q=>W.shape(q.id).형==='목도리')
+  const scarf=candidates('소품',u,p.나이,season).find(q=>W.shape(q.id,{겉만:true}).형==='목도리')
   if(scarf)p.소품=W.shape(scarf.id,{...p,색:draw(scarf.색,H(base+'scarf'))})
  }
  const light40=!p.직원&&season==='여름'?{...p}:null

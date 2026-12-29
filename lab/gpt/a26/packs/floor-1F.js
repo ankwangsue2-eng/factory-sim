@@ -172,10 +172,12 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  while(!(place=plan(scale))&&scale>.25)scale-=.01
  // Sample opaque widths from bottom to top. Retain real shoulders, neck and cap proportions.
  function outlineOf(x,y,w,h){
-  const {data}=paint.getImageData(x,y,w,h),profile=[]
+  // 재는 띠 17줄(높이 7점)만 읽음: 물건 전체를 읽으면 층을 열 때마다 0.2~0.7초(12/29). 값은 같음
+  const profile=[]
   for(let i=0;i<=16;i++){
    let u=round((h-1)*(1-i/16)),a=w,b=0,r=0,g=0,l=0,n=0
-   for(let j=max(0,u-3);j<=min(h-1,u+3);j++)for(let k=0;k<w;k++){
+   const top=max(0,u-3),rows=min(h-1,u+3)-top+1,{data}=paint.getImageData(x,y+top,w,rows)
+   for(let j=0;j<rows;j++)for(let k=0;k<w;k++){
     const p=4*(j*w+k)
     if(data[p+3]<147)continue
     a=min(a,k);b=max(b,k);r+=data[p];g+=data[p+1];l+=data[p+2];n++
@@ -748,10 +750,11 @@ vec3 wall24(float room,vec2 uv){
  }
  // [둘레 자리, 바깥선에서 안쪽으로 들어간 거리]
  function arc26(X,Y){
-  let best=[0,1e9]
+  let best=[0,1e9],far=1e18
   for(const [x,y,a,b,l,s]of ring26){
-   const t=max(0,min(l,(X-x)*a+(Y-y)*b)),e=hypot(X-x-a*t,Y-y-b*t)
-   if(e<abs(best[1]))best=[s+t,e*Math.sign((Y-y)*a-(X-x)*b||1)]
+   const t=max(0,min(l,(X-x)*a+(Y-y)*b)),dx=X-x-a*t,dy=Y-y-b*t;if(dx*dx+dy*dy>far)continue/* 뻔히 더 먼 토막은 건너뜀 */
+   const e=hypot(dx,dy)
+   if(e<abs(best[1]))far=e*e*1.000001,best=[s+t,e*Math.sign((Y-y)*a-(X-x)*b||1)]
   }
   return best
  }

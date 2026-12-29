@@ -1,0 +1,103 @@
+/* AN'S · shade47 — 셰이더 미리 만들어 두기(12/29, "3초 안에 다 열리게").
+   까닭: 층을 열 때마다 셰이더 70~100개를 그때 만들고, 다 되기를 기다리고, 처음 그리며 또 기다렸음(여는 시간의 셋 중 하나).
+   어떤 셰이더가 쓰이는지는 미리 알 수 있으므로 글을 구워 두고(packs/shade47.json, 굽기 tools/shade_bake.py → shade_pack.cjs)
+   바깥 것은 자료를 받는 동안, 층 것은 바깥을 보며 쉬는 틈에 조금씩 만들어 한 번 그려 본 뒤 맡아 둠. three 가 같은 글을 만들려 하면 그것을 그대로 내줌.
+   글이 한 글자라도 다르면 예전처럼 새로 만듦 → 그림은 늘 같고, 구운 것이 낡으면 느려지기만 함.
+   한꺼번에 내지 않는 규칙(link46)은 그대로 지킴: 쉬는 틈에는 한 번에 둘까지, 그림을 올리는 동안은 안 냄. 켜기 &gpu47=1, 그때 끄기 &shade47=0 */
+;(function(G){
+'use strict'
+const stats={on:false,made:0,drawn:0,hit:0,miss:0,back:0,left:0,ms:0,misses:[]}
+const S=G.Shade47={stats,ready:()=>false,focus(){},opened(){},start(){},go(){},step(){}}
+const L=G.Link46
+if(G.SHADE&&G.GPU26){G.GPU26.take=(c,v,f,b)=>{G.SHADE.next=[v,f,b||''];return null};return}/* 굽는 중(tools/shade_bake.py) */
+if(!/[?&]gpu47=1(&|$)/.test(location.search)/* 진짜 카드에서 끊김 시험을 통과할 때까지 끔: gpu46.js 의 gpu47 */||/[?&]shade47=0(&|$)/.test(location.search)||!L?.cold||!G.GPU26)return
+stats.on=true
+const pool=new Map()/* three 가 만든 글(고치기 전) → 맡아 둔 프로그램들 */
+let keys=new WeakMap(),done=new WeakSet()/* 한 번 그려 본 것 */
+const phone=/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent),CAP=phone?360:700
+let gl=null,data=null,text=[],plan=[],started=null,floor=null,ready=false,moved=0,warm=[],timer=0,last=null
+const id=(v,f,b)=>v+'\0'+f+'\0'+b
+const glsl=i=>text[i]??=data.S[i].map(k=>data.L[k]).join('\n')
+function make(q){
+ const v=glsl(q.v),f=glsl(q.f),p=gl.createProgram()
+ if(text.length>400||plan.length<1)text=[]
+ const a=gl.createShader(35633),b=gl.createShader(35632)
+ gl.shaderSource(a,v);gl.compileShader(a);gl.shaderSource(b,f);gl.compileShader(b);gl.attachShader(p,a);gl.attachShader(p,b)
+ if(q.b)gl.bindAttribLocation(p,0,q.b)
+ L.cold=true;try{gl.linkProgram(p)}finally{L.cold=1}
+ gl.deleteShader(a);gl.deleteShader(b)
+ const k=id(v,f,q.b);keys.set(p,k);const list=pool.get(k);if(list)list.push(p);else pool.set(k,[p])
+ warm.push(p);stats.made++
+}
+// 처음 그리는 순간 그래픽 장치가 한 번 더 다듬는 일을 미리 시킴: 넓이 없는 세모 하나를 작은 칸에
+const unit={35678:0,35680:1,36289:2,35679:3,35682:4,36293:4,36292:5,36298:6,36299:7,36300:8,36303:8,36306:9,36307:10,36308:11,36311:12}
+let box=null
+function touch(p){
+ done.add(p)
+ if(!gl.getProgramParameter(p,35714))return
+ const was=[gl.getParameter(35725),gl.getParameter(34229),gl.getParameter(36006)]
+ if(!box){
+  box={f:gl.createFramebuffer(),v:gl.createVertexArray()}
+  const c=gl.createRenderbuffer(),d=gl.createRenderbuffer(),old=gl.getParameter(36007)
+  gl.bindRenderbuffer(36161,c);gl.renderbufferStorage(36161,32856,4,4);gl.bindRenderbuffer(36161,d);gl.renderbufferStorage(36161,35056,4,4);gl.bindRenderbuffer(36161,old)
+  gl.bindFramebuffer(36160,box.f);gl.framebufferRenderbuffer(36160,36064,36161,c);gl.framebufferRenderbuffer(36160,33306,36161,d)
+ }
+ gl.useProgram(p)
+ for(let i=0,n=gl.getProgramParameter(p,35718);i<n;i++){const u=gl.getActiveUniform(p,i),k=unit[u.type];if(k){const at=gl.getUniformLocation(p,u.name);if(at)gl.uniform1iv(at,new Int32Array(u.size).fill(k))}}
+ gl.bindFramebuffer(36160,box.f);gl.bindVertexArray(box.v);gl.drawArrays(4,0,3)
+ gl.bindVertexArray(was[1]);gl.bindFramebuffer(36160,was[2]);gl.useProgram(was[0]);gl.flush();stats.drawn++
+}
+// three 안쪽(index.html WebGLProgram)이 만들기 전에 물음
+G.GPU26.take=(c,v,f,b)=>{
+ if(c!==gl||!data)return null
+ const k=id(v,f,b||''),list=pool.get(k)
+ if(!list?.length){stats.miss++;if(stats.misses.length<400)stats.misses.push((pool.has(k)?'벌 모자람 ':plan.some(q=>q.n===v.length+f.length)?'아직 ':'없는 글 ')+k);last=k;drop(v,f,b||'');return null}
+ const p=list.pop();stats.hit++;L.want(p,true);return p
+}
+G.GPU26.born=p=>{if(last){keys.set(p,last);last=null}}/* 그때 만든 것도 다 쓰고 나면 맡아 둠 */
+G.GPU26.give=p=>{// 층을 떠나며 버리는 것은 다시 맡아 둠
+ const k=keys.get(p);if(!k||!gl||gl.isContextLost()||L.waits(p))return false
+ let n=0;for(const v of pool.values())n+=v.length
+ if(n>=CAP)return false
+ const list=pool.get(k);if(list)list.push(p);else pool.set(k,[p]);stats.back++;return true
+}
+S.ready=p=>done.has(p)
+S.focus=key=>{floor=key;if(started)kick()}
+S.opened=()=>{floor=null}
+// 아직 안 만든 것을 three 가 먼저 만들면 차례에서 뺌(두 벌 안 만들게)
+function drop(v,f,b){const i=plan.findIndex(q=>q.b===b&&q.n===v.length+f.length&&glsl(q.v)===v&&glsl(q.f)===f);if(i>=0)plan.splice(i,1)}
+function next(){
+ // 여는 중인 층 것 → 바깥 것 → 여러 층이 함께 쓰는 것부터
+ let i=floor?plan.findIndex(q=>q.at.includes(floor)):ready||plan[0]?.at.includes('바깥')?0:-1
+ return i<0?null:plan.splice(i,1)[0]
+}
+const calm=()=>performance.now()-moved>700&&!document.hidden
+function step(){
+ timer=0
+ if(!gl||gl.isContextLost()){return}
+ const busy=!!(floor||!ready)
+ if(!busy&&(!calm()||G.GPU46?.busy)){kick(400);return}
+ // 다 된 것 하나를 그려 봄(여는 중에는 진짜 그리기가 곧 하므로 바깥 준비 때와 쉴 때만)
+ for(let k=0;k<(busy?1:2);k++){
+  const i=warm.findIndex(p=>!L.waits(p)&&L.made(p));if(i<0)break
+  const p=warm.splice(i,1)[0];if(pool.get(keys.get(p))?.includes(p)&&!done.has(p))touch(p)}
+ for(let k=0;k<2&&plan.length&&(busy||!L.busy)&&L.room(busy?4:3);k++){const q=next();if(!q)break;make(q)}
+ stats.left=plan.length
+ if(plan.length||warm.length)kick(busy?0:30)
+}
+function kick(ms=0){if(timer||!started)return;timer=1;if(ms)setTimeout(()=>(G.requestIdleCallback||setTimeout)(step,{timeout:200}),ms);else requestAnimationFrame(step)}
+S.step=()=>{if(started&&(floor||!ready)&&plan.length&&L.room(4)){const q=next();if(q)make(q)}}
+S.start=c=>{
+ gl=c;if(!c.getExtension('KHR_parallel_shader_compile'))return
+ for(const n of ['pointerdown','pointermove','wheel','touchmove'])addEventListener(n,e=>{if(n!=='pointermove'||e.buttons)moved=performance.now()},{passive:true,capture:true})
+ c.canvas.addEventListener('webglcontextlost',()=>{pool.clear();keys=new WeakMap();done=new WeakSet();last=null/* 옛 그래픽의 것을 다시 맡으면 그 물건이 안 그려짐 */;warm=[];box=null;plan=[]/* 되살아난 뒤에는 예전처럼 쓸 것만 */})
+ started=S.file.then(d=>{
+  if(!d)return
+  data=d;plan=d.P.map(q=>({v:q[0],f:q[1],b:q[2]||'',n:q[4],at:q[3].map(i=>d.K[i])}))
+  if(phone)plan=plan.filter(q=>q.at.length>1||/바깥|1F|B1/.test(q.at[0]))
+  kick()
+ }).catch(e=>console.warn('[shade47]',e))
+}
+S.go=()=>{ready=true;moved=performance.now();kick(1500)}/* 바깥이 다 떴음 */
+S.file=fetch('packs/shade47.json?v='+(G.PACKV?.['shade47.json']||'')).then(r=>r.ok?r.json():null).catch(()=>null)
+})(globalThis)

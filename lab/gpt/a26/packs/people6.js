@@ -6149,6 +6149,21 @@ function inside(p,x,y){
  }
  return b
 }
+// inside 와 똑같은 답을 여러 점에 빨리(12/29): 같은 가로줄(y)이면 둘레가 그 줄을 지나는 자리를 한 번만 셈
+function fence47(p){
+ let a=1/0,b=1/0,c=-1/0,d=-1/0,row=NaN,n=0;const X=[]
+ for(const q of p){if(q[0]<a)a=q[0];if(q[0]>c)c=q[0];if(q[1]<b)b=q[1];if(q[1]>d)d=q[1]}
+ a-=1e-6;b-=1e-6;c+=1e-6;d+=1e-6
+ return (x,y)=>{
+  if(x<a||x>c||y<b||y>d)return false
+  if(y!==row){
+   row=y;n=0
+   for(let i=0,j=p.length-1;i<p.length;j=i++){const u=p[i],v=p[j];if((u[1]>y)!==(v[1]>y))X[n++]=(v[0]-u[0])*(y-u[1])/(v[1]-u[1])+u[0]}
+  }
+  let o=false;for(let i=0;i<n;i++)if(x<X[i])o=!o
+  return o
+ }
+}
 function buildNav(d,key){
  const objects=[],boxes=Array.from({length:90*103},()=>[]),bins=Array.from({length:90*103},()=>[])
  const bin=(x,y)=>Math.floor(x-256)+Math.floor(y+66)*90
@@ -6193,12 +6208,12 @@ function buildNav(d,key){
  }
  const chairs=d.chairs.length
  // 건물 둘레 밖은 못 디딤. 벽 물건이 없는 앞면(7층 휜 유리)에서 긴 의자 뒤로 빠져나가 건물 밖에 갇히던 것. 칸마다 0 안 · 1 둘레가 지나감 · 2 밖
- const zone=new Uint8Array(90*103),B=d.boundary;for(let k=0;k<zone.length;k++)zone[k]=inside(B,256+k%90+.5,-66+(k/90|0)+.5)?0:2
+ const zone=new Uint8Array(90*103),B=d.boundary,edge47=fence47(B),core47=d.cores.map(fence47);for(let k=0;k<zone.length;k++)zone[k]=edge47(256+k%90+.5,-66+(k/90|0)+.5)?0:2
  for(let i=0;i<B.length;i++){const p=B[i],q=B[(i+1)%B.length],n=Math.ceil(Math.hypot(q[0]-p[0],q[1]-p[1])/.05)||1;for(let j=0;j<=n;j++){const k=bin(p[0]+(q[0]-p[0])*j/n,p[1]+(q[1]-p[1])*j/n);if(k>=0&&k<zone.length)zone[k]=1}}
  // bench: 앉은 채 같은 긴 의자 위를 옆으로 옮길 때만 참(seats9.js) — 이어진 앉는 칸끼리는 한 물건으로 봄
  function free(x,y,r=.258,owner=-1,bench=false){
    if(x<x0+r||y<y0+r||x>x1-r||y>y1-r)return false
-   const cell=bin(x,y);if(zone[cell]&&(zone[cell]===2||!inside(B,x,y)))return false
+   const cell=bin(x,y);if(zone[cell]&&(zone[cell]===2||!edge47(x,y)))return false
    let row=boxes[cell]
    for(let i=0;i<row.length;i++){
     const k=row[i];if(k.type==='fire41'&&k.open41())continue
@@ -6218,8 +6233,8 @@ function buildNav(d,key){
  const total=nx*ny,mask=new Uint8Array(total),ids=new Int32Array(total),queue=new Int32Array(total)
  for(let i=0;i<total;i++){
    let x=gx(i),y=gy(i)
-   if(!free(x,y,.279)||!inside(d.boundary,x,y))continue
-   let busy=false;for(let j=0;j<d.cores.length;j++)if(inside(d.cores[j],x,y)){busy=true;break}
+   if(!free(x,y,.279)||!edge47(x,y))continue
+   let busy=false;for(let j=0;j<core47.length;j++)if(core47[j](x,y)){busy=true;break}
    if(!busy)mask[i]=1
  }
  // 손님이 다니는 덩어리 = 계산대 앞·문 앞 자리(anchors)가 가장 많이 든 덩어리. 없으면 가장 넓은 것.
@@ -6258,7 +6273,7 @@ function buildNav(d,key){
    }
  }
  // 화장실·탈의실·수유실 칸: 거닐거나 비켜 서거나 처음 자리를 정할 때 안 들어감. 값 = 누가 쓰는 곳인가(F 여자 · M 남자 · A 가족 · N 수유실 · S 스크린 앞과 의자 줄 사이: 앉으러 가고 나오는 사람만, 광수 12/29)
- const privyAt=(x,y)=>{let r='';for(const q of d.privy||[])if(inside(q.p,x,y)&&(!r||q.sex!=='A'))r=q.sex;return r},privy=new Uint8Array(N);if(d.privy?.length)for(let i=0;i<N;i++){const w=privyAt(X[i],Y[i]);if(w)privy[i]=' FMANS'.indexOf(w)}
+ const room47=(d.privy||[]).map(q=>[fence47(q.p),q]),privyAt=(x,y)=>{let r='';for(const [at,q] of room47)if(at(x,y)&&(!r||q.sex!=='A'))r=q.sex;return r},privy=new Uint8Array(N);if(d.privy?.length)for(let i=0;i<N;i++){const w=privyAt(X[i],Y[i]);if(w)privy[i]=' FMANS'.indexOf(w)}
  // body: 의자에 드나들 때는 몸을 옆으로 틀어 .18 m 로 봄(식탁 밑에 밀어 넣은 의자)
  function nearest(x,y,r=.9,chair=-1,body=0){
    const strict=true
