@@ -28,4 +28,4 @@
 # 미디어아트관 위 빈 공간 시안(up43)
 python3 tools/up43_look.py out d
 python3 tools/up43_look.py out e
-python3 tools/up43_look.py out 0
+# python3 tools/up43_look.py out 0

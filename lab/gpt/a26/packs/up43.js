@@ -126,8 +126,8 @@ window.Up43=(()=>{
  const FLOOR=(T,style,tex)=>new T.ShaderMaterial({name:'위 공간 43 위층 바닥',side:T.DoubleSide,vertexShader:'varying vec3 w;void main(){vec4 P=modelMatrix*vec4(position,1.);w=P.xyz;gl_Position=projectionMatrix*viewMatrix*P;}',
   fragmentShader:`varying vec3 w;float r(vec2 p){return fract(sin(dot(p,vec2(51.113,83.059)))*3758.545);}void main(){vec2 p=vec2(w.x,-w.z);float px=max(length(vec2(dFdx(p.x),dFdy(p.x))),1e-4),soft=1.-smoothstep(.004,.03,px);vec3 q;`+(style==='wood'?
    // 마루: 폭 .16 널, 길이 1.9, 줄마다 어긋남
-   `float row=floor(p.y/.16),x=p.x/1.9+r(vec2(row,3.)),k=r(vec2(row,floor(x)));vec2 e=vec2(fract(x)*1.9,fract(p.y/.16)*.16);float d=min(min(e.x,1.9-e.x),min(e.y,.16-e.y));q=mix(vec3(.47,.335,.235),vec3(.585,.43,.305),k);
-    q*=1.+soft*(.05*sin(p.y*210.+3.*sin(p.x*2.3+k*20.))+.04*sin(p.y*67.+k*30.+2.*sin(p.x*1.1)));q*=1.-.38*(1.-smoothstep(.0025,.0025+px,d))*(1.-smoothstep(.02,.06,px));`:
+   `float row=floor(p.y/.16),x=p.x/1.9+r(vec2(row,3.)),k=r(vec2(row,floor(x)));vec2 e=vec2(fract(x)*1.9,fract(p.y/.16)*.16);float d=min(min(e.x,1.9-e.x),min(e.y,.16-e.y));q=mix(vec3(.545,.415,.310),vec3(.615,.475,.360),k);
+    q*=1.+soft*(.05*sin(p.y*210.+3.*sin(p.x*2.3+k*20.))+.04*sin(p.y*67.+k*30.+2.*sin(p.x*1.1)));q*=1.-.30*(1.-smoothstep(.0025,.0025+px,d))*(1.-smoothstep(.02,.06,px));`:
    // 짙은 물빛 돌: .9 m 판, 잔 알갱이
    `vec2 c=floor(p/.9),e=abs(fract(p/.9)-.5)*.9;float d=.45-max(e.x,e.y),k=r(c);q=mix(vec3(.150,.178,.262),vec3(.182,.212,.300),k);q+=soft*(.05*(r(floor(p*150.))-.5)+.10*step(.985,r(floor(p*60.)+7.)));q+=.02*sin(p.x*1.7+2.*sin(p.y*1.1));q=mix(vec3(.36,.38,.46),q,smoothstep(.003,.003+px,d)*.75+.25);`)+
    `gl_FragColor=vec4(pow(max(q,vec3(0.)),vec3(2.2)),1.);
@@ -178,7 +178,7 @@ window.Up43=(()=>{
  const VOID=[9.65,15.1,54.2,58.3]
  function ring(C,T,f,h){
   const [X0,X1,Y0,Y1]=VOID
-  fish(C,T,h,{O:[12.35,56.25],RX:1.85,RY:1.18,N:60,seed:77,Z:[3.15,3.15],BIG:[2,31]})
+  fish(C,T,h,{O:[12.5,56.25],RX:1.75,RY:1.18,N:60,seed:77,Z:[3.15,3.15],BIG:[2,31]})
   if(f!==12)return
   const S=site(C,T,h,'wood'),{V,Z,WOOD,METAL,each,kit}=S,E=[[X0,60.5],[X0,Y1],...bow(X1-1.35,Y1-1.35,1.35,PI/2,0,10),...bow(X1-1.35,Y0+1.35,1.35,0,-PI/2,10),[8.08,Y0]] // 허공 쪽이 오른손
   S.slab([[8.08,49],[17,49],[17,60.5],...E]);S.brink(E)
@@ -196,11 +196,11 @@ window.Up43=(()=>{
    S.lamp(x-.32,y+.03,DECK+.83,.055);S.lamp(x+.42,y-.02,DECK+.83,.055)
    for(const [i,[u,v,a]]of [[-.74,-.24,.4],[.3,-.2,2.8],[.68,-.26,.2],[-.3,.24,3.4]].entries())lay(x+u,y+v,DECK+.80,a,.27,i+n)
    for(const u of [-.7,0,.7])for(const s of [-1,1])S.stool(x+u,y+s*.76,.45,['#8A86A8','#7FA8A6','#C98F6C'][(u>0?2:u<0?0:1)])}
-  // 말리는 줄: 서쪽 벽 앞, 기둥 둘 사이 줄 둘에 물고기 아홉
-  each((g,fine)=>{const K=kit(g,0,0);for(const y of [49.5,53.6]){K.rod([8.55,y,DECK],[8.55,y,DECK+1.95],.02,'#6A4E3A',WOOD,fine?10:6);K.rod([8.3,y,DECK+1.9],[8.8,y,DECK+1.9],.014,'#6A4E3A',WOOD,fine?8:5);K.rod([8.33,y,DECK+.02],[8.77,y,DECK+.02],.022,'#3A3F4B',METAL,fine?8:5)}for(const x of [8.36,8.74])K.rod([x,49.5,DECK+1.9],[x,53.6,DECK+1.9],.005,'#D9CDB4',WOOD,5)})
-  S.dim(8.55,51.55,.3,3.9);for(let i=0;i<9;i++)lay(i%2?8.74:8.36,49.95+i*.41,DECK+1.70,i%2?PI/2:-PI/2,.40+.05*(i%3),i)
+  // 말리는 줄: 서쪽 벽 앞, 기둥 둘 사이 줄 둘에 물고기 여섯(소화전 앞은 비움)
+  each((g,fine)=>{const K=kit(g,0,0);for(const y of [49.45,52]){K.rod([8.55,y,DECK],[8.55,y,DECK+1.95],.02,'#6A4E3A',WOOD,fine?10:6);K.rod([8.3,y,DECK+1.9],[8.8,y,DECK+1.9],.014,'#6A4E3A',WOOD,fine?8:5);K.rod([8.33,y,DECK+.02],[8.77,y,DECK+.02],.022,'#3A3F4B',METAL,fine?8:5)}for(const x of [8.36,8.74])K.rod([x,49.45,DECK+1.9],[x,52,DECK+1.9],.005,'#D9CDB4',WOOD,5)})
+  S.dim(8.55,50.72,.3,2.3);for(let i=0;i<6;i++)lay(i%2?8.74:8.36,49.8+i*.38,DECK+1.70,i%2?PI/2:-PI/2,.40+.05*(i%3),i)
   // 장식장
-  for(const [i,q]of S.cabinet(13.62,16.86,60.37,5,4).entries())lay(...q,i%3?PI:0,.44,i+(i/5|0))
+  for(const [i,q]of S.cabinet(13.62,16.86,60.37,4,3).entries())lay(...q,i%3?PI:0,.58,i+(i/4|0))
   shoal(C,T,still(h),{value:0},A,B,[12.5,h+5,-55],8,'위 공간 43 놓인 물고기',.5)
   S.done('물고기 둘레길')
  }
@@ -210,7 +210,7 @@ window.Up43=(()=>{
  // 위 = 샘 둘레 긴 의자(17자리 + 휠체어 1) + 열두 달 등불 장식장. 유리는 바닥에서 2.2 m(손 못 넣음). 도는 시계 고리는 앉은 자리에서 .8 m 떨어짐, 못 안쪽은 못 들어감
  const HOLE=[13,56.8,1.55],WELL=[12.9,51.75,1.75]
  function spring(C,T,f,h,tex){
-  fish(C,T,h,{O:HOLE,RX:.98,RY:.98,ROAD:[1,.62],N:42,seed:1203,Z:[2.75,4.0],BIG:[],S:[.46,.16]})
+  fish(C,T,h,{O:HOLE,RX:.98,RY:.98,ROAD:[1,.62],N:46,seed:1203,Z:[2.75,4.0],BIG:[],S:[.50,.16]})
   if(f!==12)return
   const S=site(C,T,h,'stone'),{V,Z,WOOD,METAL,FAB,each,kit}=S,E=[[9.65,60.5],[9.65,54.4],[8.08,54.4]],[hx,hy,hr]=HOLE,[wx,wy,wr]=WELL,R=bow(hx,hy,hr,TA,TA/48,47)
   S.slab([[8.08,49],[17,49],[17,60.5],...E],[R]);S.brink(E);S.brink(R,{closed:true,H:2.2,grip:.92,glow:'#9FE6DF'})
@@ -222,7 +222,7 @@ window.Up43=(()=>{
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(P.u,2));g.setAttribute('k43',new T.Float32BufferAttribute(P.k,1));g.setIndex(P.i)
   const water=new T.ShaderMaterial({name:'위 공간 43 샘물',transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{map:{value:tex},t:time},vertexShader:'attribute float k43;varying vec2 u;varying float k;void main(){u=uv;k=k43;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:`uniform sampler2D map;uniform float t;varying vec2 u;varying float k;void main(){vec3 q;if(u.y<-.5){float r=-1.-u.y,a=u.x*6.28318+t*.05+r*1.6;vec2 p=r*vec2(cos(a),sin(a));q=texture2D(map,vec2(.60+p.x*.20,.34+p.y*.26)).rgb*1.5;float w=pow(.5+.5*sin(r*22.-t*1.3),5.);q+=vec3(.20,.50,.50)*w*(1.-r)*.9+vec3(.95,.72,.42)*.22*exp(-9.*r*r);}
-    else{float s=u.x-t*.35;q=texture2D(map,vec2(.52+.10*sin(s*.21)+u.y*.05,.16+.10*sin(s*.33)+.06*u.y)).rgb*1.3;float w=pow(.5+.5*sin(s*5.+3.*sin(u.y*5.+s*.7)),6.);q+=vec3(.28,.70,.68)*(.16+.62*w);}
+    else{float s=u.x-t*.35;q=texture2D(map,vec2(.52+.10*sin(s*.21)+u.y*.05,.16+.10*sin(s*.33)+.06*u.y)).rgb*1.3;float w=pow(.5+.5*sin(s*2.1+u.y*5.+1.6*sin(s*.9+u.y*3.)),4.)+.7*pow(.5+.5*sin(s*3.3-u.y*7.+sin(s*1.3)),7.);q+=vec3(.24,.62,.62)*(.20+.42*w);}
     gl_FragColor=vec4(q*k*.95,1.);
     #include <encodings_fragment>
    }`})

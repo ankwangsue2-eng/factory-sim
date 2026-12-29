@@ -5,15 +5,15 @@ from playwright.sync_api import sync_playwright
 from PIL import Image,ImageChops
 out,k=sys.argv[1:3];os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');err=[]
 POSE={'11F':{'집':[12.8,57.0,1.5,.18,.93,14.6],'비스듬':[12.6,57.0,2.4,.72,.72,15]},
- '12F':{'위층':[12.8,55.7,4.2,.18,.93,14.2],'위층비스듬':[12.7,55.4,4.8,.45,.72,13.6],'가까이':[12.4,52.6,4.6,.25,.80,7.6],'가까이북':[13.2,57.6,5.0,.25,.72,8]}}
+ '12F':{'위층':[12.75,55.3,4.3,.18,.92,13.2],'위층비스듬':[12.7,55.4,4.8,.45,.72,13.6],'가까이':[12.4,52.6,4.6,.25,.80,7.6],'가까이북':[13.2,57.6,5.0,.25,.72,8]}}
 # 사진용으로만 세우는 사람(제품에는 안 들어감): 그 층 사람 시늉을 멈추고 있던 손님을 위층 자리로 옮김. [x, y, 보는 쪽 x, y]
 FOLK={'d':{'앉기':[[10.25,51.81,10.3,50],[11.65,51.81,11.6,50],[10.95,50.29,10.95,52],[13.3,51.81,13.3,50],[14.7,50.29,14.7,52]],'서기':[[15.62,56.3,12,56.2],[13.0,58.95,12.6,56],[14.7,59.2,14.7,61],[9.25,51.9,8,51.9],[14.5,53.6,13,56],[16.2,53.2,16.2,58]]},
  'e':{'앉기':'샘','서기':[[11.0,57.1,13,57],[13.5,58.8,13,57],[15.0,59.1,15.0,61],[15.1,56.0,13,57],[16.3,53.4,16.4,58],[9.3,52.4,12,52]]}}
-SET="""({앉기,서기})=>{Life20.advance=()=>{};const e=People6.live,A=[...e.sim.active].filter(a=>a.f&&a.f.key===e.key&&a.role==='guest'&&a.rx!=null&&!a.kid6&&!a.wheel36&&!a.cart7&&!a.ride6),used=new Set(),B=JYP_DATA.levels;
- if(앉기==='샘'){앉기=[];const n=21,TA=Math.PI*2;for(const i of [1,4,5,11,13,14,16,19]){const a=(i+.5)*TA/n;앉기.push([12.9+2.09*Math.cos(a),51.75+2.09*Math.sin(a),12.9,51.75])}}
- const put=(L,ok)=>L.map(([x,y,u,v])=>{const a=A.find(a=>!used.has(a)&&ok(a));if(!a)return 0;used.add(a);a.goal=null;a.walk=0;a.speed=0;a.x=a.rx=260+x;a.y=a.ry=18-y;a.ra=a.a=Math.atan2(u-x,y-v);return 1});
- const s=put(앉기,a=>a.sit4>.98&&!a.goal),t=put(서기,a=>!(a.sit4>.01)&&!a.goal&&!a.target&&!(a.chair>=0)),m=t.includes(0)?put(서기.filter((_,i)=>!t[i]),a=>!(a.sit4>.01)&&!(a.chair>=0)):[];
- const k=e.batch.update;dirty=true;return [A.length,s,t,m]}"""
+SET="""({앉기,서기})=>{const e=People6.live,A=[...e.sim.active].filter(a=>a.f&&a.f.key===e.key&&a.role==='guest'&&a.rx!=null&&!a.kid6&&!a.wheel36&&!a.cart7&&!a.ride6&&!a.party29),used=new Set();
+ if(앉기==='샘'){앉기=[];const TA=Math.PI*2;for(const i of [1,4,5,11,13,14,16,19]){const a=(i+.5)*TA/21;앉기.push([12.9+2.12*Math.cos(a),51.75+2.12*Math.sin(a),12.9,51.75])}}
+ const pin=(a,o)=>{for(const k in o)Object.defineProperty(a,k,{configurable:true,enumerable:true,get:()=>o[k],set(){}})}
+ const put=(L,ok,more)=>L.map(([x,y,u,v])=>{const f=q=>A.find(a=>!used.has(a)&&q(a)),a=f(ok)||f(a=>!a.goal&&!(a.chair>=0)&&!a.target)||f(a=>!(a.chair>=0));if(!a)return 0;used.add(a);const X=260+x,Y=18-y;pin(a,{rx:X,ry:Y,x:X,y:Y,ra:Math.atan2(u-x,y-v),goal:null,walk:0,speed:0,target:null,...more});return a.id});
+ const s=put(앉기,a=>a.sit4>.98&&!a.goal&&!a.hasBag,{sit4:1,seatH:.45}),t=put(서기,a=>!(a.sit4>.01)&&!a.goal&&!a.target&&!(a.chair>=0),{sit4:0,state:'view'});dirty=true;return [A.length,s,t]}"""
 SEE="""()=>{const b=JYP_DATA.levels[10],P=(x,y,z)=>{const v=new THREE.Vector3(260+x,b+z,18-y).project(cam);return [(v.x+1)/2*innerWidth,(1-v.y)/2*innerHeight]},o={의자:[],계단:[],스크린앞:[]};
  for(const [x,y,n] of Seat43.plan.benches)for(let i=0;i<n*4;i++)for(const [d,z] of [[-.2,.84],[0,.5],[.2,.46]])o.의자.push(P(x+(i+.5)/4*.6-n*.3,y-d,z));
  for(let y=53.2;y<60.4;y+=.09)for(const x of [8.3,8.8,9.3])o.계단.push(P(x,y,Stair43.step(y)+.01));for(let x=8.4;x<16.8;x+=.3)for(let y=49.3;y<52;y+=.3)o.스크린앞.push(P(x,y,.04));return o}"""
