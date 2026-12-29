@@ -743,7 +743,7 @@ function install(){
    if(why){
     // The eight-second catch-up rule applies only to other scheduled routes.
     // Never advance into a floor visitor, including a stationary companion.
-    if(garden42()&&why>=2||lag<20&&(why===2||lag<8||globalThis.Service38A3?.enabled!==false))r.lag=lag+dt
+    if(garden42()&&why>=2||lag<90/* 20초를 다 쓰면 더 안 기다려, 에스컬레이터에 막 탄 앞사람 몸으로 걸어 들어갔음(7층 710·712, 0.33 m) */&&(why===2||lag<8||globalThis.Service38A3?.enabled!==false))r.lag=lag+dt
    }
    else if(lag>0){const less=max(0,lag-dt*.35);if(!stop(less))r.lag=less}
   }
