@@ -1,6 +1,6 @@
 # 샘의 방(미디어아트관 11·12층)
-MIN=0 python3 tools/spring_count.py out '' 11F
-MIN=0 python3 tools/spring_count.py out '&up43=0' 11F
-FAST=120 python3 tools/spring_look.py out 뒤 '' 11F 875 집,비스듬,계단
-mkdir -p out; for i in 1 2 3; do GPU=fake PROF=0 Q='&up43=0' sh tools/open_time.sh 끔$i 11F 12F; GPU=fake PROF=0 sh tools/open_time.sh 켬$i 11F 12F; done
-mkdir -p out; for i in 4 5 6; do GPU=fake PROF=0 sh tools/open_time.sh 켬$i 11F 12F; GPU=fake PROF=0 Q='&up43=0' sh tools/open_time.sh 끔$i 11F 12F; done
+FAST=180 python3 tools/spring_look.py out 뒤 '' 12F,11F 875,1160 위층,계단,집
+FAST=180 python3 tools/spring_look.py out 뒤 '' 12F,11F 1290 위층,집
+python3 tools/spring_count.py out '' 12F
+python3 tools/spring_count.py out '' 11F
+mkdir -p out; for i in 1 2 3; do GPU=fake PROF=0 Q='&up43=0' sh tools/open_time.sh 끔$i 11F 12F 11F 12F; GPU=fake PROF=0 sh tools/open_time.sh 켬$i 11F 12F 11F 12F; done
