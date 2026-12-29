@@ -68,7 +68,7 @@ let fb=null
 const fit={shrunk:0,back:0,survey:0}
 function plainMaps(m){
  const p=R.properties.get(m).currentProgram
- if(!p)return null
+ if(!p?.fragmentShader)return null
  let q=names.get(p)
  if(q!==undefined)return q
  const gl=R.getContext(),fs=gl.getShaderSource(p.fragmentShader)||'',vs=gl.getShaderSource(p.vertexShader)||''
@@ -394,7 +394,7 @@ async function firsts(run,again,my){
    const p=ask(c,s,g,m,o,q)
    if(!p)return
    // 셰이더는 아는 것이라도 처음 그리는 모양·재료는 그래픽카드가 자료를 옮기고 고쳐 담느라 오래 걸림: 이것도 한 점으로 나누어 먼저 그림
-   const news=!known.has(p)&&!tried.has(p)
+   const news=!known.has(p)&&!tried.has(p)&&!G.Shade47?.ready(p.program)/* 미리 만들어 한 번 그려 본 것은 새것이 아님 */
    if(!news&&drawn.has(g)&&drawn.has(m))return
    if(!ready46(p)){wait.add(p);return}/* 아직 만드는 중: 다음 차례에 */
    const T=heavy(g,o),B=drawn.has(g)?0:geoSize(g)
@@ -497,7 +497,7 @@ function holding(){
  return false
 }
 function soft(p,scene,o,had){
- if(known.has(p)||!scene?.isScene||scene.children.length<2||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return true
+ if(known.has(p)||G.Shade47?.ready(p.program)||!scene?.isScene||scene.children.length<2||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return true
  if(had&&(R.getRenderTarget()||drawn.has(o)))return keep46(p)/* 화면에 바로 그리는 층(지하 1층)에서 아직 한 번도 안 보인 물건은 아래처럼 늦게 나타나게 */
  const t=performance.now(),at=pend46.get(p)
  if(ready46(p)){// 다 된 것도 처음 그리는 순간이 무거우므로 한 장에 하나만
