@@ -8153,7 +8153,7 @@ const Life27=globalThis.Life27=(()=>{
  let minted=0,poolDay=0;const rides=[] // 최근에 층을 옮긴 사람(시험이 문이 맞는지 봄)
  const id36=()=>globalThis.Identity36?.current,HOP=9 // 타고 가서 내리는 데 드는 초
  // ── 일정표(daybook.js): 누가 몇 시에 어느 층에 있나를 아침에 정해 둠. 무리(unit)는 처음 눈에 띌 때 그 자리 사람의 번호를 가짐(u.ids). 기본 켬(12/30) — 끄기 &day27=0
- const dayOn=()=>on()&&typeof Daybook!=='undefined'&&(globalThis.DAY27??/[?&]day27=1(&|$)/.test(globalThis.location?.search||''))
+ const dayOn=()=>on()&&typeof Daybook!=='undefined'&&(globalThis.DAY27??!/[?&]day27=0(&|$)/.test(globalThis.location?.search||''))
  let sheet=null,sheetDay=-1;const cast27=new WeakSet() /* 일정표 사람을 놓은 엔진 */;let faceDay=-1;const tie=new Map(),faces=new Map() // 번호 → 무리 · 안 보이는 동안의 모습
  const minute=()=>globalThis.Day33?.minute??900+T*Daybook.SEC
  const newday=()=>{if(faceDay!==day()){faceDay=day();faces.clear()}} // 모습 장부는 하루치. 첫 층을 보는 동안 떠난 사람의 모습도 남게, 닫을 때가 아니라 그날 처음 쓸 때 비움(닫을 때 비우면 그 사람이 다음 층에 나올 때 오류로 모두 꺼졌음, 12/30)
