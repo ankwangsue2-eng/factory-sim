@@ -1,4 +1,3 @@
-# 새 사람 자리로 층이 열리나·탄 사람(1·4·8·10층)
-python3 tools/esc_ride.py out 1F 4F
-python3 tools/esc_ride.py out 8F 10F
-밤=1 python3 tools/esc_ride.py out 2F
+for f in B1 1F 2F 3F; do echo $f; done | xargs -P4 -I{} sh -c "node tools/people_pack_check.cjs {} 26 600 > out/{}.txt 2>&1"
+for f in 4F 5F 8F 9F 10F; do echo $f; done | xargs -P4 -I{} sh -c "node tools/people_pack_check.cjs {} 26 600 > out/{}.txt 2>&1"
+env 밤=1 python3 tools/esc_ride.py out 2F
