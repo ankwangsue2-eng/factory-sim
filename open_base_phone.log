@@ -1,0 +1,48 @@
+== 바깥: 처음 보임 3190 · 다 됨 58838 ms | 받기 250개 36277KB(풀면 52709) 마지막 34643 | 글자풀기 26+30 | 셰이더 1745 (110개) 그림올림 3527 버퍼 149 그리기 20 기다림 0 | 긴 일 168개 합 32812 가장 2148
+    전경 그리기 3016 → 첫 화면 3186 → 외부 자료 1/7 · grounds 3501 → 외부 자료 2/7 · building 3838 → 외부 자료 3/7 · plaza 4078 → 외부 자료 4/7 · commons 4108 → 외부 자료 5/7 · people 4429 → 외부 자료 6/7 · dining40 4438 → 외부 자료 7/7 · facility27 4549 → 얼굴과 옷차림 자료 1/11 · people-body 4599 → 얼굴과 옷차림 자료 2/11 · wardrobe34 4634 → 얼굴과 옷차림 자료 3/11 · wardrobe34-catalog 4810 → 얼굴과 옷차림 자료 4/11 · wardrobe34-plan 4818 → 얼굴과 옷차림 자료 5/11 · wardrobe34-view 4823 → 얼굴과 옷차림 자료 6/11 · wardrobe34-W 4838 → 얼굴과 옷차림 자료 7/11 · wardrobe34-M 4875 → 얼굴과 옷차림 자료 8/11 · wardrobe34-K 4978 → 얼굴과 옷차림 자료 9/11 · wardrobe34-collections 5015 → 얼굴과 옷차림 자료 10/11 · crowdperf34 6106 → 얼굴과 옷차림 자료 11/11 · faces38 6111 → 거리 자료 1/11 · cars26 6117 → 거리 자료 2/11 · sameCars33 6233 → 거리 자료 3/11 · yard38 6237 → 거리 자료 4/11 · people-family 6242 → 거리 자료 5/11 · people-near-guest_21 6274 → 거리 자료 6/11 · people-near-guest_22 6275 → 거리 자료 7/11 · yard39 6312 → 거리 자료 8/11 · street 6327 → 거리 자료 9/11 · streetView 6333 → 거리 자료 10/11 · people6 6351 → 거리 자료 11/11 · streetFoot 6508 → 글꼴 파일 11440 → 로고와 광고 사진 11440 → 중정 날씨 자료 1/4 · courtrain38 11460 → 중정 날씨 자료 2/4 · courtrain38Life 11531 → 중정 날씨 자료 3/4 · courtrain38Batch 11534 → 중정 날씨 자료 4/4 · courtrain38View 11535 → 영업시각 자료 1/7 · people-1F 12060 → 영업시각 자료 2/7 · day33 12061 → 영업시각 자료 3/7 · day33Scene 12067 → 영업시각 자료 4/7 · journey33 12071 → 영업시각 자료 5/7 · journey33View 12076 → 영업시각 자료 6/7 · lift35 12079 → 영업시각 자료 7/7 · clock38 12258 → 직원 동작과 물류 자료 1/6 · people-props 12260 → 직원 동작과 물류 자료 2/6 · people-upper 12758 → 직원 동작과 물류 자료 3/6 · motions30 12781 → 직원 동작과 물류 자료 4/6 · moments17 13005 → 직원 동작과 물류 자료 5/6 · supply33 13022 → 직원 동작과 물류 자료 6/6 · kitchen35 13136 → 계절별 진열 자료 1/7 · wardrobe34-K-fit 13188 → 계절별 진열 자료 2/7 · outfit35-lines 13197 → 계절별 진열 자료 3/7 · outfit35 13264 → 계절별 진열 자료 4/7 · outfit36-lines 13273 → 계절별 진열 자료 5/7 · outfit36 13275 → 계절별 진열 자료 6/7 · outfit36-view 13278 → 계절별 진열 자료 7/7 · shared37 13280 → 직원 응대 자료 1/2 · staff40-actions 13345 → 직원 응대 자료 2/2 · staff40 13585 → 동행 자료 1/1 · identity36 13590 → 폐점·개점 근무 자료 1/3 · night36-data 14541 → 폐점·개점 근무 자료 2/3 · night36 14545 → 폐점·개점 근무 자료 3/3 · night36Scene 14551 → 입고와 마감 자료 1/1 · back40 14631 → 직원 이동·영화관·문화홀 자료 1/6 · cinema6 16173 → 직원 이동·영화관·문화홀 자료 2/6 · walk362-data 16190 → 직원 이동·영화관·문화홀 자료 3/6 · yield362 16190 → 직원 이동·영화관·문화홀 자료 4/6 · walk362 16190 → 직원 이동·영화관·문화홀 자료 5/6 · reel362 16194 → 직원 이동·영화관·문화홀 자료 6/6 · stage362 16234 → 건물 외벽 22235 → 석재 22368 → 외벽 유리 22438 → 바닥재 22499 → 재질 23029 → 벽체 23500 → 옥상 24976 → 쇼윈도 27462 → 외벽 시설 28246 → 주차장과 보도 28313 → 주차장 재질 28501 → 보도와 주차면 28933 → 램프 29184 → 옥외 시설 29249 → 바닥 표시 29273 → 램프 안내판 29340 → 건물 표지 29407 → 대지와 경사로 29530 → 식재 29588 → 큰길 29706 → 차와 사람 30134 → 정문과 지붕 30465 → 원본 실내와 자동차 준비 34441 → 건물 그래픽 준비 37775 → 차와 사람 그래픽 준비 37784 → 그림자와 화면 합성 37784
+       15543 (idle) :0
+       8276 (program) :0
+       5461 G.<computed> :5
+       1201 (garbage collector) :0
+       1164 roofY building.js:6101
+       786 execute index.html:3537
+       720 openNiches index.html:4564
+       494  index.html:3493
+       453 print45 window26.js:1653
+       400 rebuild wardrobe34-view.js:747
+       361 tri weather35.js:181
+       346 bytesAt42 wardrobe34-view.js:314
+       335 offset walk362.js:52
+       326 garage memory36.js:236
+       284 intervals roadperf36.js:245
+       254  index.html:340
+       240 pIn courtrain38.js:12
+       228 sample walk362.js:69
+       224 decode cars26.js:23
+       215 face commons.js:13307
+       199 put supply33.js:63
+       196  cars26.js:80
+== 1F: 처음 보임 7188 · 다 됨 41498 ms | 받기 0개 0KB(풀면 0) 마지막 -64206 | 글자풀기 0+5 | 셰이더 266 (105개) 그림올림 1476 버퍼 393 그리기 6 기다림 0 | 긴 일 141개 합 29855 가장 4721
+    도면 준비 8 → 1F 자료 1/10 · floor-1F 63 → 1F 자료 2/10 · theatres 519 → 1F 자료 3/10 · retail-kit 540 → 1F 자료 4/10 · retail-fashion 546 → 1F 자료 5/10 · facility_up 617 → 1F 자료 6/10 · facility26 624 → 1F 자료 7/10 · people-herd 671 → 1F 자료 8/10 · people-touch-1F 681 → 1F 자료 9/10 · restroom33 682 → 1F 자료 10/10 · floorperf37 699 → 진열과 그림 준비 1157 → 층 모형 조립 2760
+       11087 (idle) :0
+       3584 (program) :0
+       1469 texSubImage2D :0
+       1186 C.refresh commons.js:922
+       1160 drawImage :0
+       907 face floor-1F.js:584
+       715 N.diff gpu46.js:24
+       643 getImageData :0
+       592 (garbage collector) :0
+       495 bytesAt42 wardrobe34-view.js:314
+       477 arc26 floor-1F.js:743
+       465 inside people6.js:6143
+       448 updateMatrixWorld index.html:171
+       421 compose index.html:171
+       419 multiplyMatrices index.html:171
+       388 bufferData :0
+       345 fillText :0
+       327 done floor-1F.js:576
+       255 getProgramParameter :0
+       248 pack11 commons.js:752
+       234 render commons.js:17722
+       222 at26 floor-1F.js:751

@@ -1,0 +1,96 @@
+== 바깥: 처음 보임 1563 · 다 됨 36865 ms | 받기 250개 36366KB(풀면 52752) 마지막 17848 | 글자풀기 9+12 | 셰이더 2741 (110개) 그림올림 1363 버퍼 57 그리기 10 기다림 0 | 긴 일 47개 합 11921 가장 1538
+    전경 그리기 1460 → 첫 화면 1561 → 외부 자료 1/7 · grounds 1852 → 외부 자료 2/7 · building 1945 → 외부 자료 3/7 · plaza 1968 → 외부 자료 4/7 · commons 1975 → 외부 자료 5/7 · people 2103 → 외부 자료 6/7 · dining40 2104 → 외부 자료 7/7 · facility27 2105 → 얼굴과 옷차림 자료 1/11 · people-body 2108 → 얼굴과 옷차림 자료 2/11 · wardrobe34 2142 → 얼굴과 옷차림 자료 3/11 · wardrobe34-catalog 2194 → 얼굴과 옷차림 자료 4/11 · wardrobe34-plan 2197 → 얼굴과 옷차림 자료 5/11 · wardrobe34-view 2199 → 얼굴과 옷차림 자료 6/11 · wardrobe34-W 2201 → 얼굴과 옷차림 자료 7/11 · wardrobe34-M 2211 → 얼굴과 옷차림 자료 8/11 · wardrobe34-K 2216 → 얼굴과 옷차림 자료 9/11 · wardrobe34-collections 2398 → 얼굴과 옷차림 자료 10/11 · crowdperf34 2484 → 얼굴과 옷차림 자료 11/11 · faces38 2486 → 거리 자료 1/11 · cars26 2487 → 거리 자료 2/11 · sameCars33 2539 → 거리 자료 3/11 · yard38 2540 → 거리 자료 4/11 · people-family 2541 → 거리 자료 5/11 · people-near-guest_21 2542 → 거리 자료 6/11 · people-near-guest_22 2542 → 거리 자료 7/11 · yard39 2604 → 거리 자료 8/11 · street 2606 → 거리 자료 9/11 · streetView 2609 → 거리 자료 10/11 · people6 2609 → 거리 자료 11/11 · streetFoot 2637 → 글꼴 파일 4439 → 로고와 광고 사진 4439 → 중정 날씨 자료 1/4 · courtrain38 4463 → 중정 날씨 자료 2/4 · courtrain38Life 4497 → 중정 날씨 자료 3/4 · courtrain38Batch 4498 → 중정 날씨 자료 4/4 · courtrain38View 4498 → 영업시각 자료 1/7 · people-1F 4713 → 영업시각 자료 2/7 · day33 4715 → 영업시각 자료 3/7 · day33Scene 4717 → 영업시각 자료 4/7 · journey33 4721 → 영업시각 자료 5/7 · journey33View 4722 → 영업시각 자료 6/7 · lift35 4723 → 영업시각 자료 7/7 · clock38 4889 → 직원 동작과 물류 자료 1/6 · people-props 4891 → 직원 동작과 물류 자료 2/6 · people-upper 5021 → 직원 동작과 물류 자료 3/6 · motions30 5026 → 직원 동작과 물류 자료 4/6 · moments17 5092 → 직원 동작과 물류 자료 5/6 · supply33 5097 → 직원 동작과 물류 자료 6/6 · kitchen35 5140 → 계절별 진열 자료 1/7 · wardrobe34-K-fit 5159 → 계절별 진열 자료 2/7 · outfit35-lines 5162 → 계절별 진열 자료 3/7 · outfit35 5184 → 계절별 진열 자료 4/7 · outfit36-lines 5189 → 계절별 진열 자료 5/7 · outfit36 5191 → 계절별 진열 자료 6/7 · outfit36-view 5195 → 계절별 진열 자료 7/7 · shared37 5195 → 직원 응대 자료 1/2 · staff40-actions 5215 → 직원 응대 자료 2/2 · staff40 5553 → 동행 자료 1/1 · identity36 5555 → 폐점·개점 근무 자료 1/3 · night36-data 5807 → 폐점·개점 근무 자료 2/3 · night36 5808 → 폐점·개점 근무 자료 3/3 · night36Scene 5810 → 입고와 마감 자료 1/1 · back40 5845 → 직원 이동·영화관·문화홀 자료 1/6 · cinema6 6287 → 직원 이동·영화관·문화홀 자료 2/6 · walk362-data 6290 → 직원 이동·영화관·문화홀 자료 3/6 · yield362 6290 → 직원 이동·영화관·문화홀 자료 4/6 · walk362 6290 → 직원 이동·영화관·문화홀 자료 5/6 · reel362 6291 → 직원 이동·영화관·문화홀 자료 6/6 · stage362 6297 → 건물 외벽 8789 → 석재 8850 → 외벽 유리 8887 → 바닥재 8905 → 재질 9100 → 벽체 9576 → 옥상 10177 → 쇼윈도 11579 → 외벽 시설 12167 → 주차장과 보도 12516 → 주차장 재질 12872 → 보도와 주차면 13260 → 램프 13516 → 옥외 시설 13574 → 바닥 표시 13906 → 램프 안내판 14245 → 건물 표지 14576 → 대지와 경사로 14670 → 식재 15600 → 큰길 15844 → 차와 사람 16000 → 정문과 지붕 16368 → 원본 실내와 자동차 준비 17684 → 건물 그래픽 준비 19558 → 차와 사람 그래픽 준비 19562 → 그림자와 화면 합성 19563
+       18921 (idle) :0
+       4177 G.<computed> :5
+       2220 (program) :0
+       796 (garbage collector) :0
+       485 roofY building.js:6101
+       462 openNiches index.html:4564
+       226 execute index.html:3537
+       213 probe tone26.js:12
+       157 rebuild wardrobe34-view.js:747
+       151 print45 window26.js:1653
+       133 offset walk362.js:52
+       122  index.html:340
+       111 getX index.html:171
+       93 miniature building.js:8274
+       88 garage memory36.js:236
+       88 decode cars26.js:23
+       85 pIn courtrain38.js:12
+       85 intervals roadperf36.js:245
+       83 p.<computed> plaza.js:1936
+       79  index.html:4452
+       76 tri weather35.js:181
+       76  index.html:3493
+== 1F: 처음 보임 2911 · 다 됨 19909 ms | 받기 0개 0KB(풀면 0) 마지막 -40611 | 글자풀기 0+0 | 셰이더 392 (105개) 그림올림 525 버퍼 367 그리기 1 기다림 0 | 긴 일 35개 합 6376 가장 1545
+    도면 준비 1 → 1F 자료 1/10 · floor-1F 317 → 1F 자료 2/10 · theatres 354 → 1F 자료 3/10 · retail-kit 664 → 1F 자료 4/10 · retail-fashion 666 → 1F 자료 5/10 · facility_up 681 → 1F 자료 6/10 · facility26 685 → 1F 자료 7/10 · people-herd 691 → 1F 자료 8/10 · people-touch-1F 693 → 1F 자료 9/10 · restroom33 832 → 1F 자료 10/10 · floorperf37 834 → 진열과 그림 준비 995 → 층 모형 조립 1515
+       11462 (idle) :0
+       1035 (program) :0
+       523 texSubImage2D :0
+       394 getProgramParameter :0
+       363 bufferData :0
+       358 drawImage :0
+       247 (garbage collector) :0
+       230 face floor-1F.js:584
+       217 C.refresh commons.js:922
+       200 N.diff gpu46.js:24
+       186 getImageData :0
+       153 arc26 floor-1F.js:743
+       132 inside people6.js:6143
+       100 bytesAt42 :314
+       88 fillText :0
+       77 pack11 commons.js:752
+       76 at26 floor-1F.js:751
+       69 updateMatrixWorld index.html:171
+       64 bytesAt42 wardrobe34-view.js:314
+       62 done floor-1F.js:576
+       58 unpack people6.js:5937
+       58 filter commons.js:16835
+== 2F: 처음 보임 3860 · 다 됨 14342 ms | 받기 0개 0KB(풀면 0) 마지막 -64397 | 글자풀기 0+1 | 셰이더 459 (79개) 그림올림 825 버퍼 336 그리기 1 기다림 0 | 긴 일 27개 합 6301 가장 1128
+    도면 준비 0 → 2F 자료 1/3 · floor-2F 112 → 2F 자료 2/3 · people-2F 131 → 2F 자료 3/3 · people-touch-2F 195 → 진열과 그림 준비 303 → 층 모형 조립 763
+       6701 (idle) :0
+       975 (program) :0
+       824 texSubImage2D :0
+       455 getProgramParameter :0
+       336 bufferData :0
+       255 (garbage collector) :0
+       185 inside people6.js:6143
+       182 bytesAt42 wardrobe34-view.js:314
+       171 C.refresh commons.js:922
+       126 mountStock floor-2F.js:130
+       93 toArray index.html:171
+       84  floor-2F.js:117
+       73  floor-2F.js:888
+       70 N.diff gpu46.js:24
+       64 find :7717
+       60 finish goods40a.js:247
+       57 updateMatrixWorld index.html:171
+       53 trim floor-1F.js:3999
+       53 apply outfit35.js:24
+       53 pack11 commons.js:752
+       52 unpack people6.js:5937
+       48  wardrobe34-W.js:29
+== B1: 처음 보임 1599 · 다 됨 14475 ms | 받기 0개 0KB(풀면 0) 마지막 -82615 | 글자풀기 0+4 | 셰이더 1527 (43개) 그림올림 6089 버퍼 9 그리기 0 기다림 0 | 긴 일 18개 합 9314 가장 4051
+    도면 준비 0 → B1 자료 1/10 · market-food 545 → B1 자료 2/10 · market 558 → B1 자료 3/10 · market-detail 621 → B1 자료 4/10 · retail-market 624 → B1 자료 5/10 · tools26 627 → B1 자료 6/10 · boards26 652 → B1 자료 7/10 · people-food 653 → B1 자료 8/10 · people-B1 655 → B1 자료 9/10 · people-touch-B1 657 → B1 자료 10/10 · staffcars27 658 → 진열과 그림 준비 868 → 층 모형 조립 1596
+       6090 texSubImage2D :0
+       4371 (idle) :0
+       1534 getProgramParameter :0
+       876 (program) :0
+       304 getImageData :0
+       220 bytesAt42 wardrobe34-view.js:314
+       186 (garbage collector) :0
+       160 face market.js:5135
+       131 fillRect :0
+       101 restore :0
+       97 fitted42 wardrobe34-view.js:415
+       76 done market.js:5129
+       73 execute index.html:3537
+       72 flush39 market.js:5073
+       71 bytesAt42 :314
+       69 unpack people6.js:5937
+       68 lean45 wardrobe34-view.js:400
+       68 v market.js:900
+       66 put market.js:4200
+       65 inside people6.js:6143
+       64 outlineOf market.js:3249
+       64 inside :6143
