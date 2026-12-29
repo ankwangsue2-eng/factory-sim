@@ -1,0 +1,12 @@
+판 0ab352f31
+  다녀옴 6F {"dt":124.75999999999854,"people":140,"same":72,"moved":64,"walkers":69,"lost":0,"groups":40,"groupsLost":0,"acts":{"eat":73,"menu":10,"look":24,"till":2,"food":11,"leave":8,"sit":2,"walk":6,"밖":4},"did":{"till":16,"walk":9,"look":20,"tray":5,"sit":4,"leave":11,"menu":7,"chat":3,"food":3},"left":19,
+[7F] 한 장 0.3초 134장 · 한 번에 313명 · 잰 수 41895(걷는 중 16637, 앉음 9467, 손 짐 14662, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 467초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 2번 · 짐 0.15 m 넘음 3번
+    지난 관절을 옮겨 쓴 것(세지 않음): 43030번 · 두 장 이어 옮겨 씀 0번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 0명(가장 크게 0.00)
+    정한 동작으로 낮춘 것(세지 않음) {"팔  eat": 137, "팔 target pay": 4, "팔  center": 3, "팔 moment17+장면49(컵 떨어져 깨진 자리 막고 치우기|mop30) idle": 1, "팔 moment17+장면18(휜 긴 의자에 앉아 중정 내려다보기|cross30) sit": 1, "팔 target at_pay": 3, "팔 moment17+장면8(먹기 전에 음식 사진|camera) eat": 1, "팔 moment17+장면21(주문대에서 주문하고 계산|tap30) look": 1, "팔 moment17+장면5(작은 탁자에 모여 나눠 먹기|eat,toast) eat": 1}
+  다녀옴 6F {"dt":124.4199999999986,"people":175,"same":136,"moved":39,"walkers":38,"lost":0,"groups":52,"groupsLost":0,"acts":{"eat":137,"sit":3,"bell":1,"tray":9,"food":6,"look":14,"walk":3,"till":1,"leave":1},"did":{"tray":16,"till":2,"walk":7,"look":6,"food":5,"eat":2,"leave":1,"sit":2},"left":28,"sold":0,"
+[B1] 한 장 0.3초 134장 · 한 번에 397명 · 잰 수 53535(걷는 중 17573, 앉음 17847, 손 짐 15041, 앉은 발목 가운데 -0.000 m) · 모두 0 → 합격 · 326초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 626번 · 짐 0.15 m 넘음 0번
+    지난 관절을 옮겨 쓴 것(세지 않음): 49519번 · 두 장 이어 옮겨 씀 0번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 0명(가장 크게 0.00)
+    정한 동작으로 낮춘 것(세지 않음) {"팔 act7 xLook": 25, "팔  ready": 53, "팔  eat": 270, "팔 target order": 4, "팔 target bag": 3, "팔 target pay": 4, "숙임 act7+숙여집기 xLook": 61, "팔 target at_pay": 4, "팔 act7+숙여집기 xLook": 2, "팔 target at_bag": 2, "숙임 hands7+hand8 xServing": 32, "팔 hands7+hand8 xServing": 2, "숙임 hands7+hand8 xServe": 2, "숙임 식탁 닦기+ clean": 22, "act7+숙여집기 xLook": 22}
+전체 2 층 걸린 사람 0 화면 오류 0
