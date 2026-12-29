@@ -1,10 +1,10 @@
-# 사람 이어지기 열째: 재는 도구 바로잡고(새로 푼 다리끼리·흔드는 손 빼기) 방향 떨림 고친 판. 7층·지하 1층 켬 세 번 끔 한 번, 2·5층과 1·12층 켬
+# 사람 이어지기 열한째: 몸 돌리기를 순 이동 12 cm 로 가른 판. 7층 켬 세 번·끔 세 번(떠나 있던 초 30·60·120), 지하 1층 켬 한 번씩
 Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out/켬30 7F,B1 .3 40
-Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out/켬60 7F,B1 .3 40
-Q='&life27=1' BACK=6F:120 python3 tools/body_check.py out/켬120 7F,B1 .3 40
-Q='&life27=0' BACK=6F:60 python3 tools/body_check.py out/끔60 7F,B1 .3 40
-Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out/켬61 2F,5F .3 40
-Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out/켬62 1F,12F .3 40
+Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out/켬60 7F,9F .3 40
+Q='&life27=1' BACK=6F:120 python3 tools/body_check.py out/켬120 7F,3F .3 40
+Q='&life27=0' BACK=6F:30 python3 tools/body_check.py out/끔30 7F .3 40
+Q='&life27=0' BACK=6F:60 python3 tools/body_check.py out/끔60 7F .3 40
+Q='&life27=0' BACK=6F:120 python3 tools/body_check.py out/끔120 7F .3 40
 # 사람 이어지기 넷째: 7층·지하 1층 몸 검사를 떠나 있던 시간만 바꿔 켬 세 번·끔 세 번(한 번 걸린 것이 이어 놓기 탓인지)
 # Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out30 7F .3 40; Q='&life27=1' BACK=1F:30 python3 tools/body_check.py out30 B1 .3 40
 # Q='&life27=1' BACK=6F:100 python3 tools/body_check.py out100 7F .3 40; Q='&life27=1' BACK=1F:100 python3 tools/body_check.py out100 B1 .3 40
