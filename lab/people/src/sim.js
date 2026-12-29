@@ -638,7 +638,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function transfer(a,main,port){
    // A wheelchair can leave by passenger lift or a level street exit, never by escalator.
    if(a.ticket36||a.wheel36&&!(a.f?.p.home38&&A36?.leave(a.f))||a.errand36||A36?.drill)return false
-  let f=a.f,out36=A36?.leave(f),up36=/^B/.test(f.key),opts=f.moves.filter(q=>q.out&&!q.reserve38&&!(f.p.home38&&out36&&q.type==='escalator'&&q.path?.length&&(up36?-1:1)*q.path.at(-1)[2]>.8)&&(!a.wheel36||q.type==='main'||q.type==='elevator'&&q.id.includes('고객'))&&(!A36?.orderEsc||q.type!=='escalator'||q.stair||A36.orderEsc(f.key))&&(main==null||(q.type==='main')===main)&&(!f.nav.part||f.nav.same(a.x,a.y,q.out))&& !q.owner&&!(q.load>=(q.type==='elevator'?(out36&&f.p.home38?(a.wheel36?11:10):5):q.line?(out36?q.line.length:3)/* 안 계단 위 끝은 좁아 셋까지만, 문 닫는 때는 줄 자리만큼 */:LOAD36(f)))&&!(!a.wheel36&&a.noCar36&&q.type==='elevator'&&f.moves.some(o=>o.out&&o.type==='escalator'&&(!o.stair||!f.nav.part||f.nav.same(a.x,a.y,o.out)))/* 12층 동쪽에서는 서쪽 계단에 못 감 */)&&!(out36&&q.type==='escalator'&&/\.[UD]$/.test(q.id)&&/\.U$/.test(q.id)!==up36))
+  let f=a.f,out36=A36?.leave(f),up36=/^B/.test(f.key),opts=f.moves.filter(q=>q.out&&!q.reserve38&&!(q.stair&&!out36&&f.film?.start&&f.total-f.staff<f.film.start*.88)/* 안 계단이 생겨 층이 더 빨리 비지 않게: 처음 손님의 88 % 아래면 계단으로는 안 나감 */&&!(f.p.home38&&out36&&q.type==='escalator'&&q.path?.length&&(up36?-1:1)*q.path.at(-1)[2]>.8)&&(!a.wheel36||q.type==='main'||q.type==='elevator'&&q.id.includes('고객'))&&(!A36?.orderEsc||q.type!=='escalator'||q.stair||A36.orderEsc(f.key))&&(main==null||(q.type==='main')===main)&&(!f.nav.part||f.nav.same(a.x,a.y,q.out))&& !q.owner&&!(q.load>=(q.type==='elevator'?(out36&&f.p.home38?(a.wheel36?11:10):5):q.line?(out36?q.line.length:3)/* 안 계단 위 끝은 좁아 셋까지만, 문 닫는 때는 줄 자리만큼 */:LOAD36(f)))&&!(!a.wheel36&&a.noCar36&&q.type==='elevator'&&f.moves.some(o=>o.out&&o.type==='escalator'&&(!o.stair||!f.nav.part||f.nav.same(a.x,a.y,o.out)))/* 12층 동쪽에서는 서쪽 계단에 못 감 */)&&!(out36&&q.type==='escalator'&&/\.[UD]$/.test(q.id)&&/\.U$/.test(q.id)!==up36))
   let best=Infinity,v=port
   if(!v)for(let q of opts){
     let k=dsq(a.x-q.out[0],a.y-q.out[1])+(a.wheel36?0:240*random())+(q.load||0)*(out36?(f.p.home38&&q.type==='escalator'?45:24):90)
@@ -1399,6 +1399,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        const a=guest(v.q);book(a,v);a.showEnd=f.p.upper.performance.end;a.lastShow=a.showEnd+9
        a.preseated=true;takeShowSeat(a)
      }
+     if(f.film)f.film.start=target
      if(f.film&&!A36?.leave(f)){who6=null
       const sit=(l,n,fn)=>{for(let i=0;i<n&&left>0;i++){const v=freeSlot(l,f.nav,0,0);if(!v)break;const a=guest(v.q);book(a,v);fn(a);a.film9=a.due+40}}
       sit(f.film.seats,f.film.want-1,a=>{stop(a,'sit',11,10+random()*200);a.preseated=true});sit(f.film.stand,f.film.near,a=>stop(a,'look',19,4+random()*40))}
