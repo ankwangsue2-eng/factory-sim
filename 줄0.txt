@@ -1,0 +1,7 @@
+판 0d3bf40b6
+  다녀옴 6F {"dt":30.84999999999911,"people":169,"same":61,"moved":108,"walkers":160,"lost":0,"groups":49,"groupsLost":0,"acts":{"sit":12,"look":113,"till":15,"walk":25,"leave":4},"did":{"till":10,"look":43,"walk":21,"leave":3,"sit":5,"chat":12},"left":5,"sold":0,"rode":0,"from":0,"crews":1,"ms":125.30000000001
+[2F] 한 장 0.3초 134장 · 한 번에 355명 · 잰 수 47701(걷는 중 24422, 앉음 287, 손 짐 26111, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 576초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 1번 · 짐 0.15 m 넘음 6번
+    지난 관절을 옮겨 쓴 것(세지 않음): 49367번 · 두 장 이어 옮겨 씀 0번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 0명(가장 크게 0.00)
+    정한 동작으로 낮춘 것(세지 않음) {"팔 target at_pay": 11, "팔 target pay": 12, "팔 target at_bag": 6, "팔 target bag": 6, "팔 moment17+장면30(귀걸이 한쪽씩 다르게 대 보기|specs30) view": 1, "팔 moment17+장면45(흰 장갑 끼고 진열장 열기|drawer30) salesReady36": 1, "팔 act7 look": 2, "팔 moment17+장면45(흰 장갑 끼고 진열장 열기|drawer30) ready": 2, "숙임 hands7+hand8 at_xSale": 2, "팔 hands7+hand8 at_xSale": 1, "act7+숙여집기 look": 4, "팔 target+sale7 pay": 1, "숙임 hands7+duty36 xWay": 1}
+전체 1 층 걸린 사람 0 화면 오류 0
