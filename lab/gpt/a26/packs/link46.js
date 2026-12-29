@@ -9,25 +9,25 @@
 const on=!/[?&]link46=0(&|$)/.test(location.search),P=globalThis.WebGL2RenderingContext?.prototype
 const PER=2,MOST=4,GAP=500,DONE=37297
 const stats={on,sent:0,forced:0,most:0,mostWait:0,held:0}
-const L=G.Link46={stats,busy:false,want(){},rest:async()=>{},go(){},sent:()=>1,later:()=>false}
+const L=G.Link46={stats,busy:false,want(){},rest:async()=>{},go(){},sent:()=>1,later:()=>false,waits:()=>false,made:()=>true,room:()=>false}
 if(!on||!P)return
 const raw={compile:P.compileShader,link:P.linkProgram,param:P.getProgramParameter,attach:P.attachShader,delS:P.deleteShader,delP:P.deleteProgram}
-let queue=[],flying=[],frame=0,gl=null,slow=null,asked=false,shut=0,shown=0,kept=false
-const wait=new Map()/* 줄 선 셰이더 → 점·칠 셰이더 */,parts=new WeakMap(),raws=new WeakSet()/* 아직 안 낸 점·칠 */,gone=new WeakSet(),at=new WeakMap()
+let queue=[],flying=[],spare=[]/* 미리 만드는 것(shade47): 쓸 것이 없을 때만 냄 */,frame=0,gl=null,slow=null,asked=false,shut=0,shown=0,kept=false
+const wait=new Map()/* 줄 선 셰이더 → 점·칠 셰이더 */,parts=new WeakMap(),raws=new WeakSet()/* 아직 안 낸 점·칠 */,gone=new WeakSet(),at=new WeakMap(),early=new WeakSet()
 function mine(c){// 이 화면의 그래픽에서만(다른 작은 화면은 그대로)
  if(c===gl)return slow
  if(c!==G.R6Health?.gl)return false
  gl=c;slow=!!c.getExtension('KHR_parallel_shader_compile')
- c.canvas.addEventListener('webglcontextlost',()=>{queue=[];flying=[];wait.clear();frame=0;L.busy=false})
+ c.canvas.addEventListener('webglcontextlost',()=>{queue=[];flying=[];spare=[];wait.clear();frame=0;L.busy=false})
  return slow
 }
 function send(c,p){
  const s=wait.get(p);if(!s)return
- wait.delete(p);const i=queue.indexOf(p);if(i>=0)queue.splice(i,1)
+ wait.delete(p);const i=queue.indexOf(p),j=i<0?spare.indexOf(p):-1;if(i>=0)queue.splice(i,1);else if(j>=0)spare.splice(j,1)
  for(const x of s)if(raws.has(x)){raws.delete(x);raw.compile.call(c,x)}
  raw.link.call(c,p)
  for(const x of s)if(gone.has(x))raw.delS.call(c,x)
- at.set(p,performance.now());flying.push(p);stats.sent++
+ at.set(p,performance.now());flying.push(p);if(j>=0)early.add(p);stats.sent++
 }
 const now=(c,p)=>{if(wait.has(p)){stats.forced++;send(c,p)}}
 function pump(){
@@ -36,21 +36,23 @@ function pump(){
  flying=flying.filter(p=>raw.param.call(gl,p,DONE)===false)
  let n=0
  while(!shut&&queue.length&&n<PER&&flying.length<MOST){send(gl,queue[0]);n++}
+ while(!shut&&!queue.length&&spare.length&&n<PER&&flying.length<MOST){send(gl,spare[0]);n++}
  if(n)gl.flush()
  stats.most=Math.max(stats.most,n)
- L.busy=queue.length+flying.length>0
- if(L.busy)tick();else if(kept){kept=false;L.idle?.()}
+ L.busy=queue.length>0||flying.some(p=>!early.has(p))/* 미리 만드는 것은 안 셈 */
+ if(L.busy||flying.length||spare.length)tick();else if(kept){kept=false;L.idle?.()}
 }
 function tick(){if(!asked){asked=true;requestAnimationFrame(pump)}}
 P.compileShader=function(s){if(mine(this))raws.add(s);else raw.compile.call(this,s)}
 P.attachShader=function(p,s){if(mine(this)){const q=parts.get(p);if(q)q.push(s);else parts.set(p,[s])}raw.attach.call(this,p,s)}
 P.linkProgram=function(p){
  if(!mine(this))return raw.link.call(this,p)
- wait.set(p,parts.get(p)||[]);queue.push(p);stats.mostWait=Math.max(stats.mostWait,queue.length);L.busy=true;tick()
+ wait.set(p,parts.get(p)||[]);if(L.cold===true){spare.push(p);return tick()}
+ queue.push(p);stats.mostWait=Math.max(stats.mostWait,queue.length);L.busy=true;tick()
 }
 P.deleteShader=function(s){if(s&&raws.has(s))gone.add(s);else raw.delS.call(this,s)}
 P.deleteProgram=function(p){
- if(wait.has(p)){for(const s of wait.get(p)){raws.delete(s);if(gone.has(s))raw.delS.call(this,s)}wait.delete(p);const i=queue.indexOf(p);if(i>=0)queue.splice(i,1)}
+ if(wait.has(p)){for(const s of wait.get(p)){raws.delete(s);if(gone.has(s))raw.delS.call(this,s)}wait.delete(p);const i=queue.indexOf(p),j=spare.indexOf(p);if(i>=0)queue.splice(i,1);if(j>=0)spare.splice(j,1)}
  raw.delP.call(this,p)
 }
 P.getProgramParameter=function(p,n){if(n===DONE){if(wait.has(p))return false}else if(wait.size)now(this,p);return raw.param.call(this,p,n)}
@@ -62,7 +64,15 @@ for(const n of ['getShaderParameter','getShaderInfoLog']){const o=P[n];P[n]=func
 L.rest=async ok=>{shut++;const t=performance.now();while(flying.length&&performance.now()-t<8000&&ok())await boot.frame()}
 L.go=()=>{shut=Math.max(0,shut-1);if(queue.length)tick()}
 // 지금 화면에 필요한 것을 줄 앞으로
-L.want=p=>{const i=queue.indexOf(p);if(i>0){queue.splice(i,1);queue.unshift(p)}}
+L.want=(p,use)=>{
+ const j=spare.indexOf(p);if(j>=0){spare.splice(j,1);if(use)queue.push(p);else queue.unshift(p);L.busy=true;tick();return}
+ if(early.delete(p)&&flying.includes(p))L.busy=true
+ const i=queue.indexOf(p);if(i>0&&!use){queue.splice(i,1);queue.unshift(p)}
+}
+L.cold=1/* true 로 두고 linkProgram 하면 '미리 만드는 것' 줄에 섬 */
+L.waits=p=>wait.has(p)
+L.made=p=>raw.param.call(gl,p,DONE)!==false
+L.room=n=>!shut&&!queue.length&&spare.length+flying.length<n
 L.sent=p=>wait.has(p)?0:at.get(p)||1/* 언제 냈나. 0 = 아직 줄 */
 const film=i=>i instanceof HTMLCanvasElement||i instanceof HTMLVideoElement||G.ImageBitmap&&i instanceof ImageBitmap||G.OffscreenCanvas&&i instanceof OffscreenCanvas
 // three 가 그림을 새로 올리기 직전에 물음. true = 이번에는 떠 있는 옛 그림을 그대로 씀
