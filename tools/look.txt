@@ -121,8 +121,13 @@
 # Q="&off47=ANS_LAG47" python3 tools/body_check.py out/c 7F .3 30
 # Q="&off47=ANS_LAG47" python3 tools/body_check.py out/d 1F .3 30
 # python3 tools/body_check.py out/e 1F .3 30
+# python3 tools/body_check.py out/a 7F .3 30
+# python3 tools/body_check.py out/b 1F .3 30
+# Q="&off47=ANS_LAG47" python3 tools/body_check.py out/c 5F .3 30
+# python3 tools/body_check.py out/d 5F .3 30
+# MUL=.6,.45 python3 tools/beat_strip.py out 5F
 python3 tools/body_check.py out/a 7F .3 30
-python3 tools/body_check.py out/b 1F .3 30
-Q="&off47=ANS_LAG47" python3 tools/body_check.py out/c 5F .3 30
 python3 tools/body_check.py out/d 5F .3 30
-MUL=.6,.45 python3 tools/beat_strip.py out 5F
+QUICK=1 python3 tools/lag_same.py out 7F 11F
+Q="&off47=ANS_TOUCH47" python3 tools/body_check.py out/e 5F .3 30
+python3 tools/body_check.py out/f 2F,4F .3 30

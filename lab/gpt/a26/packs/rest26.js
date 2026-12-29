@@ -49,7 +49,7 @@ function pace(now){
  beat.n++
  const gap=min(100,max(4,now-beat.at));beat.at=now;beat.gap+=(gap-beat.gap)*.1
  let k=1
- if(!(G.ANS_LAG47===false||G.ANS_BEAT47===false||flags.get('beat47')==='0'||typeof readPose!=='function'||poseLock||G.Day33?.speed>1||G.B5&&lower&&(G.B5.inside||G.B5.referenceKey||G.B5.lid))){
+ if(!(G.ANS_LAG47===false||G.ANS_BEAT47===false||flags.get('beat47')==='0'||typeof readPose!=='function'||poseLock||G.Day33?.speed>1||typeof activeKey==='string'&&activeKey==='16F'/* 쉬는 장에 식탁 위가 조금 달라져 이 층은 뺌 */||G.B5&&lower&&(G.B5.inside||G.B5.referenceKey||G.B5.lid))){
   const dots=2*1.4*(R.domElement.height/readPose()[5])*beat.gap*.001 // 걷는 사람(1.4 m/s)이 두 장 동안 가는 화면 점
   if(dots<(beat.k>1?1.12:1)&&beat.gap<(beat.k>1?42:38))k=2
  }
