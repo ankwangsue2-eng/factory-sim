@@ -17,10 +17,11 @@ SET=r'''([d0,d1])=>{const L=Life20,D=window.Day33,go=L.advance.bind(L),day=D?.ad
   for(let i=0;i<o.length;i++){const a=o[i],q=pre[i];if(!q)continue;const k=i*288,how=B.freeze?'얼림':SOLVED.has(a)?'푼':a.screenHeight>=60?'큼':'옮',L=LOG9.of.get(a)||[],w=a.log9||(a.log9={}),hip=M[k+7]
    if(how==='옮'){const d=Math.abs((a.sit4||0)-(w.sit??a.sit4??0));LOG9.moved=(LOG9.moved||0)+1;if(d>.05){LOG9.late[a.id]=Math.max(LOG9.late[a.id]||0,d)}if(w.used!=null&&w.used!==T)LOG9.twice=(LOG9.twice||0)+1;w.used=T}else{w.sit=a.sit4||0;w.used=null}
    L.push(`#${LOG9.n} ${(T%1000).toFixed(3)} ${how}${q[1]==null?'':'('+(T-q[1]).toFixed(3)+'초 전)'} 키${(+a.screenHeight||0).toFixed(1)} ${q[0]} 골반${hip.toFixed(2)} 발목${M[k+67].toFixed(2)}/${M[k+103].toFixed(2)} 자리${a.rx.toFixed(2)},${a.ry.toFixed(2)}`);if(L.length>6)L.shift();LOG9.of.set(a,L)}
-  window.CAP9={raw:o.slice(),m:B.matrices.slice(0,o.length*288),n:o.length};return v}
+  window.CAP9={t:T,raw:o.slice(),m:B.matrices.slice(0,o.length*288),n:o.length};return v}
  let s=7;const step=()=>d1>d0?d0+(d1-d0)*((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296):d0
  // 그리는 순간의 명단과 관절을 같이 베낌(나중에 읽으면 다른 그리기가 줄을 바꿔 놓음)
- window.S9={go(){const d=step();day?.(d);go(d);return d},paint:()=>new Promise(r=>{dirty=true;requestAnimationFrame(()=>requestAnimationFrame(r))}),last:new Map(),bad:{},who:{},why:{},n:0,walk:0,sit:0,bag:0,frames:0}
+ window.S9={go(){const d=step(),n=Math.ceil(d/.17-1e-9);for(let i=0;i<n;i++){day?.(d/n);go(d/n)}return d}/* 게임은 한 장에 0.17초보다 많이 안 감(index.html tick): 0.3초를 한 번에 밀면 게임에 없는 걸음이 됨(16층 110번 미끄러짐. 0.05초로 재면 걷는 창 17,760번 가운데 0) */,/* 화면은 새 셰이더·그림을 올리는 동안 그리기를 거름(GPU46): 두 번만 기다리면 2초 전에 그린 몸을 지금 상태와 견줘 '앉았는데 선 몸'으로 셌음(16층 77·80·85, 17층 32, 12/29). 지금 시각으로 그려질 때까지 기다리고, 끝내 안 그려지면 그 장은 안 잼 */
+  miss:0,async paint(){const t0=performance.now();for(;;){dirty=true;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(window.CAP9?.t===e.sim.clock)return true;if(performance.now()-t0>45000){S9.miss++;return false}}},last:new Map(),bad:{},who:{},why:{},n:0,walk:0,sit:0,bag:0,frames:0}
 }'''
 RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G=PEOPLE_FLOOR[e.key].ground,{hypot,sin,cos,abs,min,max,atan2,PI}=Math,shots=[]
  let live;const KEYS=['play6','cue29','act7','hands7','hand7','hand8','bag7','tuck6','wave6','target','duty36','errand36','tap7','sale7','wc33','o35','v36','moment17','crate','pose']
@@ -34,7 +35,7 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
  // 옆걸음 = 간 쪽이 앞 장의 몸 방향과 이번 장의 몸 방향 사이(짧게 도는 쪽)에서도 벗어난 만큼. 0.3초 한 장 안에 몸을 돌리며 걸으면 간 쪽이 두 방향 사이에 놓이는데 끝 방향하고만 재서 60~74도로 셌음.
  // 근거(12/29 8층): 0.05초 장으로 재면 걷는 몸 8,884번 가운데 60도 넘는 것 0. 몸 방향이 그대로인 채 옆으로 가면 전과 똑같이 셈
  const side17=(w,p,q)=>{const A=v=>atan2(sin(v),cos(v)),d=A(q-p),e=A(w-p);return e*d>0&&abs(e)<=abs(d)?0:min(abs(e),abs(A(w-q)))}
- let t=0;while(t<sec){t+=S.go();await S.paint();S.frames++
+ let t=0;while(t<sec){t+=S.go();if(!await S.paint()){S.last.clear();continue}S.frames++
   const O=CAP9.raw,B=CAP9.m,now=new Set(),seated=[],stand=[];live=window.Moments17?.current?.stage?.live
   for(let i=0;i<O.length;i++){const a=O[i];if(a.id==null)continue;const k=i*288,H=a.stature||1,at=(j,c)=>B[k+j*12+c*4+3],lift=a.lift6||0,base=G+lift,x=at(0,0),z=at(0,2),ank=[5,8].map(j=>[at(j,0)-x,at(j,1)-base,at(j,2)-z]),hip=(at(0,1)-base)/H,head=(at(2,1)-base)/H
    if(!isFinite(hip)){say('값이 깨짐',a,'');continue}
@@ -87,8 +88,9 @@ with sync_playwright() as w:
       for kind,i,x,z,a,s,g in r['shots']:
         print('  ',F,kind,i,s,flush=True);print('      속값:',g,flush=True);p.evaluate(VIEW,[x,y+.7,z,a+.9,.95,4.2]);p.wait_for_timeout(500);p.evaluate('()=>S9.paint()');p.screenshot(path=f'{out}/{kind}_{F}_{i}.jpg'.replace(' ','_'),type='jpeg',quality=88)
       if r['shots']:p.evaluate(VIEW,far);p.evaluate('()=>S9.paint()')
-    q=p.evaluate('()=>({n:S9.n,walk:S9.walk,sit:S9.sit,bag:S9.bag,slip1:S9.slip1||0,bag1:S9.bag1||0,late:[LOG9.moved||0,LOG9.twice||0,Object.values(LOG9.late).length,Math.max(0,...Object.values(LOG9.late))],frames:S9.frames,why:S9.why,bad:Object.fromEntries(Object.entries(S9.bad).map(([k,v])=>[k,[v.n,Object.keys(v.who).length]])),on:CAP9.n,foot:(S9.feet||[]).sort((a,b)=>a-b)[(S9.feet||[]).length>>1]})');k=sum(v[1] for v in q['bad'].values());tot+=k;err+=er
+    q=p.evaluate('()=>({n:S9.n,walk:S9.walk,sit:S9.sit,bag:S9.bag,slip1:S9.slip1||0,bag1:S9.bag1||0,late:[LOG9.moved||0,LOG9.twice||0,Object.values(LOG9.late).length,Math.max(0,...Object.values(LOG9.late))],frames:S9.frames,miss:S9.miss,why:S9.why,bad:Object.fromEntries(Object.entries(S9.bad).map(([k,v])=>[k,[v.n,Object.keys(v.who).length]])),on:CAP9.n,foot:(S9.feet||[]).sort((a,b)=>a-b)[(S9.feet||[]).length>>1]})');k=sum(v[1] for v in q['bad'].values());tot+=k;err+=er
     print(f"[{F}] 한 장 {'~'.join(map(str,dt)) if dt[0]!=dt[1] else dt[0]}초 {q['frames']}장 · 한 번에 {q['on']}명 · 잰 수 {q['n']}(걷는 중 {q['walk']}, 앉음 {q['sit']}, 손 짐 {q['bag']}, 앉은 발목 가운데 {q.get('foot') or 0:.3f} m) · "+(' · '.join(f'{a} {v[0]}번({v[1]}명)' for a,v in q['bad'].items())+' → 불합격' if k else '모두 0 → 합격')+f' · {time.time()-T:.0f}초',flush=True)
+    if q['miss']:tot+=1;print(f"    못 그린 장 {q['miss']}장(45초 기다려도 화면이 안 바뀜) → 불합격",flush=True)
     if q['slip1'] or q['bag1']:print(f"    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 {q['slip1']}번 · 짐 0.15 m 넘음 {q['bag1']}번",flush=True)
     print('    지난 관절을 옮겨 쓴 것(세지 않음): %d번 · 두 장 이어 옮겨 씀 %d번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 %d명(가장 크게 %.2f)'%tuple(q['late']),flush=True)
     if q['why']:print('    정한 동작으로 낮춘 것(세지 않음)',json.dumps(q['why'],ensure_ascii=False)[:1500],flush=True)

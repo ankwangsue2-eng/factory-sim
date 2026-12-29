@@ -8,9 +8,16 @@
 # sh tools/vmd_people.sh out 1F:160 8F 9F 10F
 # sh tools/vmd_people.sh out 2F 3F 4F 5F 6F 7F
 # 16·17층 몸 검사 세 번씩: 걸린 순간의 속값(앞뒤 여섯 장)을 기록에 남김
+# python3 tools/body_check.py out/16F_1 16F .3 40
+# python3 tools/body_check.py out/16F_2 16F .3 40
+# python3 tools/body_check.py out/16F_3 16F .3 40
+# python3 tools/body_check.py out/17F_1 17F .3 40
+# python3 tools/body_check.py out/17F_2 17F .3 40
+# python3 tools/body_check.py out/17F_3 17F .3 40
+# 몸 검사가 지금 시각에 그린 몸을 재게 고친 뒤 확인(단계 45)
 python3 tools/body_check.py out/16F_1 16F .3 40
 python3 tools/body_check.py out/16F_2 16F .3 40
-python3 tools/body_check.py out/16F_3 16F .3 40
 python3 tools/body_check.py out/17F_1 17F .3 40
 python3 tools/body_check.py out/17F_2 17F .3 40
-python3 tools/body_check.py out/17F_3 17F .3 40
+python3 tools/body_check.py out/B1_1 B1 .3 40
+python3 tools/body_check.py out/B1_2 B1 .3 40
