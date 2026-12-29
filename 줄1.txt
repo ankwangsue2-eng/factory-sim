@@ -1,0 +1,5 @@
+8F {'id': 74, 'x': 323.867, 'z': -26.834198274991667, 'out': True, 'port': 'ESC-E.1.D', 'kind': 'escalator'}
+8F {'id': 87, 'x': 276.133, 'z': -14.166776887831885, 'out': True, 'port': 'ESC-W.1.U', 'kind': 'escalator'}
+10F {'id': 33, 'x': 276.133, 'z': -26.759531608325013, 'out': True, 'port': 'ESC-W.1.D', 'kind': 'escalator'}
+10F {'id': 64, 'x': 276.133, 'z': -14.092118670358577, 'out': True, 'port': 'ESC-W.1.U', 'kind': 'escalator'}
+화면 오류 []

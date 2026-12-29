@@ -1,0 +1,1 @@
+bash: line 1: 밤=1: command not found
