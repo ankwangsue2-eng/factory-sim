@@ -1,0 +1,36 @@
+{
+ "층": "밖",
+ "오류": [],
+ "경고": [
+  "[.WebGL-0x2e24025a2a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.",
+  "[.WebGL-0x2e24025a2a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.",
+  "[.WebGL-0x2e24025a2a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.",
+  "[.WebGL-0x2e24025a2a00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now. (this message will no longer repeat)"
+ ],
+ "사진": [
+  "처음",
+  "둘레1",
+  "둘레2",
+  "둘레3",
+  "둘레4",
+  "둘레5",
+  "둘레6",
+  "둘레7",
+  "둘레8",
+  "지붕홈",
+  "광장근접",
+  "택시",
+  "정문",
+  "길",
+  "정류장",
+  "옥상"
+ ],
+ "처음 여는 초": 37,
+ "메모리": {
+  "MB": 354,
+  "geo": 286,
+  "tex": 125,
+  "세모": 52639,
+  "속": 0
+ }
+}
