@@ -1,0 +1,5 @@
+뒤 12F 875 [{"켬":true,"세모":30547,"그리기":10,"부딪힘":0},[],68,{"text":"14:37","minute":877.0999400000019,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":0,"phase":"영업 중"}]
+뒤 12F 1160 [{"켬":true,"세모":30547,"그리기":10,"부딪힘":0},[],47,{"text":"19:22","minute":1162.334959999997,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":1,"phase":"영업 중"}]
+뒤 11F 875 [{"켬":true,"세모":6519,"그리기":3,"부딪힘":0},[],79,{"text":"14:37","minute":877.3589600000018,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":0,"phase":"영업 중"}]
+뒤 11F 1160 [{"켬":true,"세모":6519,"그리기":3,"부딪힘":0},[],37,{"text":"19:22","minute":1162.2839899999972,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":1,"phase":"영업 중"}]
+화면 오류 []
