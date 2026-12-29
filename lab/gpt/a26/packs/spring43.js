@@ -35,9 +35,11 @@ window.Spring43=(()=>{
    #include <encodings_fragment>
   }`})
  const build=(C,T,g,name,mat)=>{const q=new T.BufferGeometry(),n=g.p.length/3;q.setAttribute('position',new T.Float32BufferAttribute(g.p,3));q.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));q.setAttribute('tone43',new T.Float32BufferAttribute(g.c,4));if(g.t){while(g.t.length<n)g.t.push(0);q.setAttribute('tag43',new T.Float32BufferAttribute(g.t,1))}q.setIndex(g.i);const m=C.add(new T.Mesh(q,mat),true);m.name=name;return m}
+ // 바닥에 놓인 세모를 모두 위를 보게
+ const upright=(p,id)=>{for(let i=0;i<id.length;i+=3){const [a,b,c]=[id[i]*3,id[i+1]*3,id[i+2]*3];if((p[b+2]-p[a+2])*(p[c]-p[a])-(p[b]-p[a])*(p[c+2]-p[a+2])<0){const t=id[i+1];id[i+1]=id[i+2];id[i+2]=t}}return id}
  const report={켬:on,세모:0,그리기:0,부딪힘:0}
  const keep=(o,n)=>{o.userData.keep26=true;report.세모+=n;report.그리기+=n?1:0;return o}
- const paint=(T,tex)=>new T.ShaderMaterial({name:'샘의 방 그림',uniforms:{map:{value:tex}},transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D map;varying vec2 u;void main(){vec4 q=texture2D(map,u);if(q.a<.02)discard;gl_FragColor=q;\n#include <encodings_fragment>\n}'})
+ const paint=(T,tex)=>new T.ShaderMaterial({name:'샘의 방 그림',uniforms:{map:{value:tex}},transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D map;varying vec2 u;void main(){vec4 q=texture2D(map,u);if(q.a<.02)discard;gl_FragColor=q;\n#include <encodings_fragment>\n}'})
  const bow=(x,y,r,a,b,n=8)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return [x+r*cos(t),y+r*sin(t)]})
  const HUE=[.05,.36,.62,.9] // 물고기 네 빛깔: 노을빛·물빛·살구·보랏빛
 
@@ -101,7 +103,7 @@ window.Spring43=(()=>{
    gl_FragColor=vec4(pow(max(q,vec3(0.)),vec3(2.2)),1.);
    #include <encodings_fragment>
   }`})
- const GLASS=T=>new T.ShaderMaterial({name:'샘의 방 유리',side:T.DoubleSide,transparent:true,depthWrite:false,vertexShader:'varying vec3 n,w;void main(){n=normal;vec4 P=modelMatrix*vec4(position,1.);w=P.xyz;gl_Position=projectionMatrix*viewMatrix*P;}',fragmentShader:`varying vec3 n,w;void main(){vec3 E=isOrthographic?normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])):normalize(cameraPosition-w);float g=1.-abs(dot(normalize(n),E));gl_FragColor=vec4(.42,.52,.58,.06+.17*g*g);\n#include <encodings_fragment>\n}`})
+ const GLASS=T=>new T.ShaderMaterial({name:'샘의 방 유리',transparent:true,depthWrite:false,vertexShader:'varying vec3 n,w;void main(){n=normal;vec4 P=modelMatrix*vec4(position,1.);w=P.xyz;gl_Position=projectionMatrix*viewMatrix*P;}',fragmentShader:`varying vec3 n,w;void main(){vec3 E=isOrthographic?normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])):normalize(cameraPosition-w);float g=1.-abs(dot(normalize(n),E));gl_FragColor=vec4(.42,.52,.58,.06+.17*g*g);\n#include <encodings_fragment>\n}`})
  function site(C,T,h,light){
   const {shop,kit,pair,FAB,WOOD,METAL,GRAIN}=window.Craft43(C,T,h),near=shop(),far=shop(),glass=bag(),shade={p:[],u:[],i:[]},V=(x,y,z)=>[x,h+z,-y],Z=DECK+.004
   const jobs=[],each=fn=>{fn(far,false);jobs.push(fn)} // 고운 모형은 가까이 볼 때(또는 층이 열리고 3초 뒤 한가할 때) 만듦: 층 여는 시간을 안 늘림
@@ -129,8 +131,9 @@ window.Spring43=(()=>{
   const done=()=>{const [p,q]=pair('샘의 방 가구',far,far),old=C.upper19View;keep(p,far.i.length/3);keep(q,0)
    const refine=()=>{if(!jobs.length)return;for(const fn of jobs.splice(0))fn(near,true);const g=p.geometry;for(const [k,v,n]of [['position',near.p,3],['normal',near.n,3],['tone43',near.c,4]])g.setAttribute(k,new T.Float32BufferAttribute(v,n));g.setIndex(near.i);g.computeBoundingSphere();if(g.boundingBox)g.computeBoundingBox();report.세모+=(near.i.length-far.i.length)/3;near.p=near.n=near.c=near.i=null}
    C.upper19View=function(cam,span){if(!(span>17))refine();old?.apply(this,arguments)};let n=0;C.hooks.push(()=>{if(n>=0&&++n>90){n=-1;(globalThis.requestIdleCallback||setTimeout)(refine)}})
-   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(shade.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(shade.u,2));g.setIndex(shade.i)
-   const s=keep(C.add(new T.Mesh(g,new T.ShaderMaterial({name:'샘의 방 그늘',transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){gl_FragColor=vec4(.012,.012,.03,.55*u.x*u.x);\n#include <encodings_fragment>\n}'})),true),shade.i.length/3);s.name='샘의 방 그늘';s.renderOrder=1
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(shade.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(shade.u,2));g.setIndex(upright(shade.p,shade.i))
+   const s=keep(C.add(new T.Mesh(g,new T.ShaderMaterial({name:'샘의 방 그늘',transparent:true,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){gl_FragColor=vec4(.012,.012,.03,.55*u.x*u.x);\n#include <encodings_fragment>\n}'})),true),shade.i.length/3);s.name='샘의 방 그늘';s.renderOrder=1
+   for(let i=0,n=glass.i.length;i<n;i+=3)glass.i.push(glass.i[i],glass.i[i+2],glass.i[i+1]) // 비치는 양면 재질은 three 가 두 번 그리고 셰이더도 셋 만들어, 뒷면을 모양에 넣고 한 면 재질로
    const m=keep(build(C,T,glass,'샘의 방 유리',GLASS(T)),glass.i.length/3);m.renderOrder=3}
   return {glass,kit,each,V,Z,FAB,WOOD,METAL,GRAIN,slab,brink,dim,put2,cabinet,done}
  }
@@ -181,8 +184,8 @@ window.Spring43=(()=>{
   {const N=64,rs=[0,.35,.7,.92,1],ids=rs.map((r,j)=>Array.from({length:N+1},(_,i)=>{const a=i*TA/N;return add(wx+wr*r*cos(a),wy+wr*r*sin(a),i/N,-1-r,j===4?0:j===3?.75:1)}));for(let j=0;j<4;j++)for(let i=0;i<N;i++)P.i.push(ids[j][i],ids[j][i+1],ids[j+1][i+1],ids[j][i],ids[j+1][i+1],ids[j+1][i])}
   const a0=PI*.80,B3=(a,b,c,d,n)=>Array.from({length:n+1},(_,i)=>{const t=i/n,m=1-t;return [0,1].map(k=>m*m*m*a[k]+3*m*m*t*b[k]+3*m*t*t*c[k]+t*t*t*d[k])}),way=[...B3([wx+wr*.86*cos(a0),wy+wr*.86*sin(a0)],[10.9,53.4],[10.45,53.9],[10.45,55.2],16),...B3([10.45,55.2],[10.45,57],[10.6,57.6],[10.45,58.8],14).slice(1),...B3([10.45,58.8],[10.38,59.7],[10.2,60.12],[9.66,60.16],12).slice(1)]
   {let s=0,last;way.forEach((q,i)=>{const a=way[max(i-1,0)],b=way[min(i+1,way.length-1)],n=unit([a[1]-b[1],b[0]-a[0]]),w=.33-.09*max(0,(i-28)/14);if(i)s+=hypot(q[0]-a[0],q[1]-a[1]);const row=[-1,-.55,.55,1].map(e=>add(q[0]+n[0]*w*e,q[1]+n[1]*w*e,s,(e+1)/2,abs(e)===1?0:min(1,.3+i/5)));if(last)for(let j=0;j<3;j++)P.i.push(last[j],last[j+1],row[j+1],last[j],row[j+1],row[j]);last=row})}
-  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(P.u,2));g.setAttribute('k43',new T.Float32BufferAttribute(P.k,1));g.setIndex(P.i)
-  const water=new T.ShaderMaterial({name:'샘의 방 샘물',transparent:true,depthWrite:false,side:T.DoubleSide,blending:T.AdditiveBlending,uniforms:{map:{value:tex},t:flow,k:glow},vertexShader:'attribute float k43;varying vec2 u;varying float e;void main(){u=uv;e=k43;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(P.u,2));g.setAttribute('k43',new T.Float32BufferAttribute(P.k,1));g.setIndex(upright(P.p,P.i))
+  const water=new T.ShaderMaterial({name:'샘의 방 샘물',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{map:{value:tex},t:flow,k:glow},vertexShader:'attribute float k43;varying vec2 u;varying float e;void main(){u=uv;e=k43;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
    fragmentShader:`uniform sampler2D map;uniform float t,k;varying vec2 u;varying float e;void main(){vec3 q;if(u.y<-.5){float r=-1.-u.y,a=u.x*6.28318+t*.05+r*1.6;vec2 p=r*vec2(cos(a),sin(a));q=texture2D(map,vec2(.60+p.x*.20,.34+p.y*.26)).rgb*1.5;float w=pow(.5+.5*sin(r*22.-t*1.3),5.);q+=vec3(.20,.50,.50)*w*(1.-r)*.9+vec3(.95,.72,.42)*.22*exp(-9.*r*r);}
     else{float s=u.x-t*.35;q=texture2D(map,vec2(.52+.10*sin(s*.21)+u.y*.05,.16+.10*sin(s*.33)+.06*u.y)).rgb*1.3;float w=pow(.5+.5*sin(s*2.1+u.y*5.+1.6*sin(s*.9+u.y*3.)),4.)+.7*pow(.5+.5*sin(s*3.3-u.y*7.+sin(s*1.3)),7.);q+=vec3(.24,.62,.62)*(.20+.42*w);}
     gl_FragColor=vec4(q*e*k*.95,1.);
