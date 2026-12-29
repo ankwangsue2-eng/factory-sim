@@ -112,12 +112,8 @@ B.wrap(A,'sidewalk',(old,r,camera,dt)=>{
  if(!road?.ready37?.()||!scene||!camera.isOrthographicCamera||!(dt>0))return old(r,camera,dt)
  const T=G.THREE,mat=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
  const fr=new T.Frustum().setFromProjectionMatrix(mat),span=(camera.right-camera.left)/camera.zoom
- // 넓게 볼 때는 한 장 걸러(rest26.js 두 박자): 쉬는 장은 지난 장 그대로 그리기만 함
- if(G.Lag47?.skip('거리'))road.owe47=(road.owe47||0)+dt
- else{
-  road.sim.step(dt+(road.owe47||0));road.owe47=0
-  road.draw(span,fr,camera.position,A.now>=1200?2:A.now>1080?1:0,camera);G.Lag47?.did('거리')
- }
+ road.sim.step(dt)
+ road.draw(span,fr,camera.position,A.now>=1200?2:A.now>1080?1:0,camera)
  const restore=[],bg=scene.background,ac=r.autoClear
  try{
   for(const n of scene.children)if(n.visible&&n!==batch.mesh&&!n.isLight&&!n.isCamera&&!/^cars26\.live|^street26\./.test(n.name)){restore.push(n);n.visible=false}

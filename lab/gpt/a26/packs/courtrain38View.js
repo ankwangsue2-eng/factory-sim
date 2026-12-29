@@ -439,12 +439,6 @@ function paint(R,camera,f=0,day=0){
  camera.updateMatrixWorld()
  frustum.setFromProjectionMatrix(viewProj.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
  const visible=(x,y,h,r=3.2)=>{bound.center.set(260+x,h+.85,18-y);bound.radius=r;return CR.reference||frustum.intersectsSphere(bound)}
- if(paint.of47===f+'/'+day&&G.Lag47?.skip('비')){// 넓게 볼 때 두세 장에 한 번만 물방울·우산을 다시 놓음(rest26.js 박자)
-  const save=R.autoClear,reset=R.info.autoReset
-  try{R.autoClear=false;R.info.autoReset=false;R.render(scene,camera)}finally{R.autoClear=save;R.info.autoReset=reset}
-  return
- }
- paint.of47=f+'/'+day;G.Lag47?.did('비')
  wetLayer.update(f,day,st)
  g.begin(day,R.getRenderTarget()?.texture.encoding||R.outputEncoding)
  // 눈이 쌓이거나 녹는 동안(매 장 모양이 바뀜)에는 베끼지 않고 전처럼 만듦

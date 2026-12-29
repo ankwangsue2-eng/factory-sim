@@ -12,7 +12,7 @@ SET=r'''()=>{paused=true;const raf=requestAnimationFrame.bind(window);window.req
 RUN=r'''async([on,mul,n,shots])=>{globalThis.ANS_BEAT47=on;const q=readPose();finishInertia();armed=false;view=-2;window.Q0??=q.slice();const p=Q0.slice();p[5]*=mul;setPose(p);dirty=true;paused=false
  let t=window.TT??performance.now();const one=()=>{last=t;t+=1000/60;tick(t)};for(let i=0;i<40;i++){one();await new Promise(r=>setTimeout(r,4))}
  for(let i=0,k=0;i<900&&k<12;i++){window.CAT=new Map();one();k=CAT.size&&!GPU46.busy?k+1:0;await new Promise(r=>setTimeout(r,CAT.size?2:60))}
- const F=[],P=[];for(let i=0;i<n;i++){window.CAT=new Map();one();const e=cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse).elements,W=el.width/2,H=el.height/2,o={};for(const [id,m] of CAT){const v=[];for(let j=0;j<m.length;j+=3)v.push(+((e[0]*m[j]+e[4]*m[j+1]+e[8]*m[j+2])*W).toFixed(3),+((e[1]*m[j]+e[5]*m[j+1]+e[9]*m[j+2])*H).toFixed(3));o[id]=v}
+ const F=[],P=[];for(let i=0;i<n;i++){window.CAT=new Map();one();const e=cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse).elements,W=el.width/2,H=el.height/2,o={};for(const [id,m] of CAT){const v=[];for(let j=0;j<m.length;j+=3)v.push(+((e[0]*m[j]+e[4]*m[j+1]+e[8]*m[j+2]+e[12])*W).toFixed(3),+((e[1]*m[j]+e[5]*m[j+1]+e[9]*m[j+2]+e[13])*H).toFixed(3));o[id]=v}
   F.push(o);if(i<shots)P.push(el.toDataURL('image/png').split(',')[1])}
  window.TT=t;window.CAT=null;paused=true;return [F,P,Lag47.beat.k,p[5],el.height/p[5]]}'''
 with sync_playwright() as w:
@@ -36,6 +36,11 @@ with sync_playwright() as w:
         mv=[x for x in body if x>.02] or [0];lm=[x for x in limb if x>.02] or [0];q=lambda a,p:round(float(np.percentile(a,p)),2)
         print(f'{f} 폭 {h:.0f} m(1 m = {px:.1f} 점) {"켬" if on else "끔"} 박자 {k}: 한 장에 몸 {q(mv,50)}·늦은5% {q(mv,95)}·가장 {max(mv):.2f} 점 / 손발 {q(lm,50)}·{q(lm,95)}·{max(lm):.2f} 점 · 사람 {len(F[-1])}',flush=True)
         ims=[np.array(Image.open(io.BytesIO(base64.b64decode(x))).convert('RGB')) for x in P];row.append(ims)
-      # 끔 여덟 장에서 가장 많이 움직인 칸
-      A=row[0];d=np.abs(A[7].astype(int)-A[0]).max(2);H,W=d.shape;k=48;g=np.add.reduceat(np.add.reduceat((d>40).astype(int),np.arange(0,H,k),0),np.arange(0,W,k),1);y,x=divmod(int(g.argmax()),g.shape[1]);y=min(y*k,H-72);x=min(x*k,W-72)
-      Image.fromarray(np.vstack([np.hstack([i[y:y+72,x:x+72] for i in r]) for r in row])).resize((8*288,2*288),0).save(f'{out}/걸음_{f}_{int(m*100)}.png')
+      # 끔 여덟 장에서 가장 많이 걸은 사람 둘레
+      F=R[m,False][0];H,W=row[0][0].shape[:2];best=(-1,0,0)
+      for i in F[0]:
+        if i in F[7]:
+          u,v=F[0][i][:2],F[7][i][:2];X=W/2+v[0];Y=H/2-v[1];g=np.hypot(v[0]-u[0],v[1]-u[1])
+          if 60<X<W-60 and 60<Y<H-60 and best[0]<g<6:best=(g,int(X),int(Y))
+      x=best[1]-24;y=best[2]-24
+      Image.fromarray(np.vstack([np.hstack([i[y:y+48,x:x+48] for i in r]) for r in row])).resize((8*288,2*288),0).save(f'{out}/걸음_{f}_{int(m*100)}.png')

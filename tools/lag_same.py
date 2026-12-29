@@ -36,7 +36,7 @@ with sync_playwright() as w:
       d=[int((far(x,S[0])>0).sum()) for x in S[1:]];line=f'{f} {n} 켬/끔 다른 점: 처음 {d[0]} · 멈춘 뒤 {d[1]} · 끔끼리 {d[2]}'
       if d[1]>d[2]:close(f'{f}_{n}',S[0],S[2])
       if q[5]>40:
-        for par in ([2,0],[2,1],[3,0]):
+        for par in ([2,0],[2,1]):
           A=im(p.evaluate(SHOT,[True,q,2,par]));B=im(p.evaluate(SHOT,[True,None,2,None]));e=far(A,B);line+=f" · 쉬는 장{par[0]}-{par[1]}[{p.evaluate('()=>held47')}] {int((e>0).sum())}({int((e>24).sum())})"
           if (e>24).sum():close(f'{f}_{n}_쉬는장{par[0]}{par[1]}',A,B)
       if q[5]>20 and not os.environ.get('QUICK'):# 나누어 올리는 동안 보이는 '옮긴 그림' ↔ 진짜로 그린 것: 다가감·밀기, 멀어짐

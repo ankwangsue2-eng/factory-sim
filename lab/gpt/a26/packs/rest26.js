@@ -39,20 +39,22 @@ function meter(renderer){
  }
 }
 // 박자(12/29 렉, 광수 "프레임 드랍 없이 쾌적하게"): 넓게 볼 때 걷는 사람은 한 장에 화면 점 하나의 4분의 1쯤만 움직임.
-// 그래서 두세 장에 걸쳐 가도 화면 점 하나를 못 넘는 거리에서만 사람 셈 → 층 사람 몸 → 거리·시간표 사람을 한 장씩 돌아가며 함. 그림은 매 장 새로 그림(돌리기·확대는 늘 60장).
-// 사람 수·모양·거리 단계는 안 건드림. 가까이 가면(점 하나를 넘으면) 저절로 매 장. 끄기: ANS_LAG47=false, 박자만 끄기: ANS_BEAT47=false 또는 &beat47=0
-const beat={n:0,k:1,on:false,at:0,gap:17,done:Object.create(null),part:{2:{셈:0,거리:0,하루:0,비:0,무리:1},3:{셈:0,비:0,무리:1,거리:2,하루:2}}}
+// 그래서 두 장에 걸쳐 가도 화면 점 하나를 못 넘는 거리에서만 '사람 셈·시간표 사람'과 '층 사람 몸'을 한 장씩 번갈아 함. 그림은 매 장 새로 그림(돌리기·확대는 늘 60장).
+// 사람 수·모양·거리 단계는 안 건드림. 가까이 가면(점 하나를 넘으면) 저절로 매 장. 팔다리는 전에도 이 거리에서 네 장에 한 번 풀었고(reuse6) 지금도 같음.
+// 길의 차·오토바이(한 장에 2점 넘게 감)와 비는 번갈아 하면 뚝뚝 끊겨 보이므로 늘 매 장(12/30 이어 보기로 확인: tools/beat_strip.py). 세 장으로 나누는 것도 다리가 끊겨 뺌.
+// 끄기: ANS_LAG47=false, 박자만 끄기: ANS_BEAT47=false 또는 &beat47=0
+const beat={n:0,k:1,on:false,at:0,gap:17,done:Object.create(null),part:{셈:0,하루:0,무리:1}}
 function pace(now){
  beat.n++
  const gap=min(100,max(4,now-beat.at));beat.at=now;beat.gap+=(gap-beat.gap)*.1
  let k=1
  if(!(G.ANS_LAG47===false||G.ANS_BEAT47===false||flags.get('beat47')==='0'||typeof readPose!=='function'||poseLock||G.Day33?.speed>1||G.B5&&lower&&(G.B5.inside||G.B5.referenceKey||G.B5.lid))){
-  const dots=1.4*(R.domElement.height/readPose()[5])*beat.gap*.001 // 걷는 사람(1.4 m/s)이 한 장 동안 가는 화면 점
-  for(const n of [3,2])if(n*dots<(n<=beat.k?1.12:1)&&n*beat.gap<(n<=beat.k?84:76)){k=n;break}
+  const dots=2*1.4*(R.domElement.height/readPose()[5])*beat.gap*.001 // 걷는 사람(1.4 m/s)이 두 장 동안 가는 화면 점
+  if(dots<(beat.k>1?1.12:1)&&beat.gap<(beat.k>1?42:38))k=2
  }
  beat.k=k;beat.on=k>1
 }
-const Lag47=G.Lag47={beat,skip:w=>beat.on&&beat.n%beat.k!==beat.part[beat.k][w]&&beat.n-beat.done[w]<beat.k,did(w){beat.done[w]=beat.n}}
+const Lag47=G.Lag47={beat,skip:w=>beat.on&&(beat.n&1)!==beat.part[w]&&beat.n-beat.done[w]<2,did(w){beat.done[w]=beat.n}}
 function begin26(now,key){
  pace(now)
  if(!probe)return
