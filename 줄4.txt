@@ -1,0 +1,33 @@
+1 2F 14:45  {"resumed": 0} 0 0 기억 893 MB 번호 952 남은 11719MB
+2 3F 14:56  {"resumed": 0, "moved": 3, "rode": 3, "crews": 1, "fresh": 3} 0 1 기억 1021 MB 번호 1313 남은 11533MB
+3 B1 15:03  {"resumed": 0, "moved": 3, "rode": 3, "crews": 1, "fresh": 3} 0 1 기억 1174 MB 번호 1715 남은 11047MB
+4 7F 15:19  {"resumed": 0, "moved": 4, "rode": 4, "crews": 1, "fresh": 4} 1 1 기억 1581 MB 번호 2094 남은 10483MB
+5 1F 15:31  {"resumed": 0, "moved": 17, "rode": 17, "crews": 4, "fresh": 4} 1 1 기억 949 MB 번호 2346 남은 11010MB
+6 5F 15:40  {"resumed": 0, "moved": 17, "rode": 17, "crews": 4, "fresh": 4} 1 1 기억 1152 MB 번호 2706 남은 11306MB
+7 16F 15:56  {"resumed": 0, "moved": 17, "rode": 17, "crews": 4, "fresh": 4} 1 1 기억 1278 MB 번호 2795 남은 11138MB
+8 6F 16:10  {"resumed": 0, "moved": 31, "rode": 31, "crews": 4, "fresh": 4} 0 1 기억 1327 MB 번호 3008 남은 11122MB
+9 3F 16:20  {"resumed": 1, "moved": 31, "rode": 31, "crews": 4, "fresh": 85} 34 16 기억 1287 MB 번호 3089 남은 10903MB
+10 1F 16:26  {"resumed": 2, "moved": 54, "rode": 33, "crews": 4, "fresh": 85} 46 16 기억 1170 MB 번호 3094 남은 10834MB
+11 6F 16:41  {"resumed": 3, "moved": 63, "rode": 35, "crews": 4, "fresh": 85} 47 16 기억 1648 MB 번호 3094 남은 10593MB
+12 B1 16:52  {"resumed": 4, "moved": 111, "rode": 48, "crews": 6, "fresh": 101} 53 24 기억 1545 MB 번호 3120 남은 10300MB
+13 5F 16:59  {"resumed": 5, "moved": 173, "rode": 56, "crews": 6, "fresh": 123} 59 32 기억 1500 MB 번호 3142 남은 10297MB
+14 2F 17:15  {"resumed": 6, "moved": 302, "rode": 88, "crews": 6, "fresh": 155} 111 33 기억 2110 MB 번호 3193 남은 9871MB
+15 7F 17:27  {"resumed": 7, "moved": 364, "rode": 107, "crews": 7, "fresh": 155} 123 34 기억 1649 MB 번호 3278 남은 10378MB
+16 16F 17:36  {"resumed": 8, "moved": 376, "rode": 111, "crews": 7, "fresh": 155} 125 34 기억 1374 MB 번호 3288 남은 10460MB
+17 B1 17:53  {"resumed": 9, "moved": 438, "rode": 115, "crews": 7, "fresh": 155} 126 34 기억 1545 MB 번호 3289 남은 10395MB
+18 5F 18:07  {"resumed": 10, "moved": 528, "rode": 121, "crews": 7, "fresh": 155} 130 34 기억 1587 MB 번호 3289 남은 10520MB
+19 2F 18:16  {"resumed": 11, "moved": 621, "rode": 125, "crews": 7, "fresh": 155} 131 34 기억 1675 MB 번호 3290 남은 10316MB
+20 7F 18:22  {"resumed": 12, "moved": 674, "rode": 129, "crews": 7, "fresh": 155} 133 34 기억 1421 MB 번호 3292 남은 10663MB
+21 16F 18:37  {"resumed": 13, "moved": 704, "rode": 130, "crews": 7, "fresh": 155} 133 34 기억 1582 MB 번호 3331 남은 10496MB
+22 3F 18:48  {"resumed": 14, "moved": 888, "rode": 190, "crews": 14, "fresh": 161} 141 36 기억 1690 MB 번호 3354 남은 10176MB
+23 1F 18:55  {"resumed": 15, "moved": 1008, "rode": 224, "crews": 19, "fresh": 161} 161 37 기억 2077 MB 번호 3401 남은 9827MB
+24 6F 19:11  {"resumed": 16, "moved": 1115, "rode": 250, "crews": 19, "fresh": 161} 183 37 기억 1733 MB 번호 3423 남은 10308MB
+25 7F 11:53  {"resumed": 18, "moved": 1256, "rode": 309, "crews": 31, "fresh": 161} 183 30 기억 1693 MB 번호 1240 남은 10227MB
+26 16F 12:01  {"resumed": 19, "moved": 1292, "rode": 310, "crews": 31, "fresh": 161} 183 30 기억 1840 MB 번호 1363 남은 10052MB
+27 3F 12:01 꺼짐 {"resumed": 19, "moved": 1440, "rode": 311, "crews": 31, "fresh": 161} 183 30 기억 1855 MB 번호 1721 남은 10064MB [사람] 껐습니다: TypeError: Cannot read properties of undefined (reading 'minute')
+    at Object.receipt (packs/identity36.js:197:90)
+    at Object.bagged (packs/people6.js:8834:115)
+    at sell (packs/people6.js:8454:126)
+    at Object.resume (packs/people6.js:8446:4)
+    at packs/people6.js:10226:80 화면 오류 Cannot read properties of undefined (reading 'minute')
+✗ 사람이 꺼짐 27 번 오감

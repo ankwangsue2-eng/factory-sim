@@ -1,0 +1,17 @@
+1 2F 14:45  {"resumed": 0, "sheet": 676, "cast": {"\uc788\uc74c": 219, "\uac19\uc74c": 0, "\ucc98\uc74c": 209, "\uc62e\uaca8\uc634": 0, "\uc0c8\ub85c": 0, "\uc790\ub9ac\uc5c6\uc74c": 10, "\ub0a8\ub294\uc790\ub9ac": 1, "\ubc14\ub010\uc0ac\ub78c": 0}} 0 0 기억 918 MB 번호 941 남은 11577MB
+2 3F 14:56  {"resumed": 0, "sheet": 676, "cast": {"\uc788\uc74c": 207, "\uac19\uc74c": 0, "\ucc98\uc74c": 175, "\uc62e\uaca8\uc634": 14, "\uc0c8\ub85c": 0, "\uc790\ub9ac\uc5c6\uc74c": 18, "\ub0a8\ub294\uc790\ub9ac": 8, "\ubc14\ub010\uc0ac\ub78c": 23}, "moved": 23} 0 0 기억 1172 MB 번호 1267 남은 11150MB
+3 B1 15:03  {"resumed": 0, "sheet": 676, "cast": {"\uc788\uc74c": 220, "\uac19\uc74c": 0, "\ucc98\uc74c": 208, "\uc62e\uaca8\uc634": 8, "\uc0c8\ub85c": 0, "\uc790\ub9ac\uc5c6\uc74c": 4, "\ub0a8\ub294\uc790\ub9ac": 2, "\ubc14\ub010\uc0ac\ub78c": 8}, "moved": 31} 0 0 기억 1034 MB 번호 1657 남은 11229MB
+4 7F 15:19  {"resumed": 0, "sheet": 676, "cast": {"\uc788\uc74c": 212, "\uac19\uc74c": 0, "\ucc98\uc74c": 205, "\uc62e\uaca8\uc634": 1, "\uc0c8\ub85c": 0, "\uc790\ub9ac\uc5c6\uc74c": 6, "\ub0a8\ub294\uc790\ub9ac": 5, "\ubc14\ub010\uc0ac\ub78c": 1}, "moved": 32, "fresh": 3, "dayIn": 3} 0 0 기억 1063 MB 번호 2079 남은 11228MB
+5 1F 15:31  {"resumed": 0, "sheet": 676, "cast": {"\uc788\uc74c": 118, "\uac19\uc74c": 0, "\ucc98\uc74c": 75, "\uc62e\uaca8\uc634": 38, "\uc0c8\ub85c": 0, "\uc790\ub9ac\uc5c6\uc74c": 5, "\ub0a8\ub294\uc790\ub9ac": 12, "\ubc14\ub010\uc0ac\ub78c": 49}, "moved": 81, "fresh": 5, "dayIn": 3, "dayExtra": 1} 0 0 기억 1148 MB 번호 2350 남은 11206MB
+6 5F 15:40  {"resumed": 0, "sheet": 676, "cast": {"\uc788\uc74c": 216, "\uac19\uc74c": 0, "\ucc98\uc74c": 185, "\uc62e\uaca8\uc634": 26, "\uc0c8\ub85c": 0, "\uc790\ub9ac\uc5c6\uc74c": 5, "\ub0a8\ub294\uc790\ub9ac": 2, "\ubc14\ub010\uc0ac\ub78c": 34}, "moved": 115, "fresh": 5, "dayIn": 3, "dayExtra": 1} 0 0 기억 1290 MB 번호 2702 남은 11143MB
+7 16F 15:56  {"resumed": 0, "sheet": 676, "cast": {"\uc788\uc74c": 34, "\uac19\uc74c": 0, "\ucc98\uc74c": 32, "\uc62e\uaca8\uc634": 0, "\uc0c8\ub85c": 0, "\uc790\ub9ac\uc5c6\uc74c": 2, "\ub0a8\ub294\uc790\ub9ac": 19, "\ubc14\ub010\uc0ac\ub78c": 0}, "moved": 115, "fresh": 5, "dayIn": 3, "dayExtra": 1} 0 0 기억 1445 MB 번호 2802 남은 10924MB
+8 6F 16:10  {"resumed": 0, "sheet": 676, "cast": {"\uc788\uc74c": 128, "\uac19\uc74c": 0, "\ucc98\uc74c": 93, "\uc62e\uaca8\uc634": 32, "\uc0c8\ub85c": 0, "\uc790\ub9ac\uc5c6\uc74c": 3, "\ub0a8\ub294\uc790\ub9ac": 3, "\ubc14\ub010\uc0ac\ub78c": 48}, "moved": 163, "fresh": 5, "dayIn": 3, "dayExtra": 1} 0 0 기억 1441 MB 번호 3028 남은 10897MB
+9 3F 16:10 꺼짐 {"resumed": 0, "sheet": 676, "cast": {"\uc788\uc74c": 128, "\uac19\uc74c": 0, "\ucc98\uc74c": 93, "\uc62e\uaca8\uc634": 32, "\uc0c8\ub85c": 0, "\uc790\ub9ac\uc5c6\uc74c": 3, "\ub0a8\ub294\uc790\ub9ac": 3, "\ubc14\ub010\uc0ac\ub78c": 48}, "moved": 163, "fresh": 5, "dayIn": 3, "dayExtra": 1} 0 0 기억 1462 MB 번호 3052 남은 10940MB [사람] 껐습니다: Error: 커플은 두 사람만 3F/43
+    at put (packs/wardrobe34-plan.js:164:46)
+    at Object.person (packs/wardrobe34-plan.js:208:98)
+    at add (packs/identity36.js:40:23)
+    at onboard (packs/identity36.js:93:12)
+    at register (packs/identity36.js:183:14)
+    at Object.revive (packs/identity36.js:560:33)
+    at packs/people6.js:10225:22 화면 오류 커플은 두 사람만 3F/43
+✗ 사람이 꺼짐 9 번 오감
