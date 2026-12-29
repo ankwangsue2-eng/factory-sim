@@ -1,2 +1,3 @@
-# 샘의 방: 폐점 12층 동쪽 승강기
+# 샘의 방(미디어아트관 11·12층): 낮 앉은 사람·폐점
+python3 tools/spring_day.py out 낮 '' 11F 870 - 20
 python3 tools/spring_day.py out 폐점 '' 12F 1170 - 80
