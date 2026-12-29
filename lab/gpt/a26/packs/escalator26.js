@@ -274,28 +274,24 @@ function install(b,T,sections) {
 }
 // 광수 12/25 00:34 "아무 의미 없는 비상문이 왜 있는 거지? 다 뚫려 있는데": 에스컬 둘레는 트여 있으므로 혼자 선 옆문을 자료에서 뺌.
 // 층 자료(p)를 쓰기 전에 한 번 부름 → 문짝·틀·초록 유도등·안쪽 문설주가 화면·부딪힘·멀리 보기에서 다 같이 빠짐.
-// 셔터 모서리 기둥과 보는 남기고, 문 자리에서 끊겨 있던 보는 끝까지 이음('고정벽'을 지움). 검사 = tools/lone_door_check.js
+// 셔터 줄(shutters) 자료는 남기고 문 자리에서 끊겨 있던 줄은 끝까지 이음('고정벽'을 지움). 검사 = tools/lone_door_check.js
+// 셔터 모서리 기둥: 셔터를 천장 속에 넣어 안 보이므로(12/29) 여기서 같이 뺌 → 화면·부딪힘·사람 길이 같음
+const corner=(x,y)=>{const d=Math.abs(Math.abs(x-40)-23);return d>1.85&&d<2.3&&y>30.6&&y<46.4}
 function open(p){
  if(!p||p.open1225)return
  const gone=[],gate=q=>(q.kind==='wicket'||q.typ==='wicket'||q.kind==='door')&&(q.frm==='에스컬레이터 안'||/^에스컬.*옆 방화문/.test(q.label||''))&&gone.push(q)
  for(const k of ['doors','openings'])if(Array.isArray(p[k]))p[k]=p[k].filter(q=>!gate(q))
  if(p.items)p.items=p.items.filter(([,q])=>!gate(q))
  const at=q=>q.box?[(q.box[0]+q.box[2])/2,(q.box[1]+q.box[3])/2]:q.a?.length?[(q.a[0]+q.b[0])/2,(q.a[1]+q.b[1])/2]:[q.x,q.y]
- // 셔터 네모의 가운데(y 38.5) 쪽 문설주만 뺌. 바깥쪽은 셔터 모서리 기둥이라 남김.
- const jamb=q=>{const [x,y]=at(q);return gone.some(d=>Math.abs(x-d.x)<.2&&Math.abs(y-d.y)<.75&&Math.abs(y-38.5)<Math.abs(d.y-38.5))}
  const lamp=q=>{if(q.kind!=='exitsign')return false;const [x,y]=at(q);return gone.some(d=>Math.hypot(x-d.x,y-d.y)<.3)}
- const drop=q=>lamp(q)||(q.kind==='post'||q.kind==='fframe'||q.post)&&jamb(q)
+ const drop=q=>lamp(q)||(q.kind==='post'||q.kind==='fframe'||q.post)&&corner(...at(q))
  for(const k of ['items','wallFire','signals'])if(p[k])p[k]=p[k].filter(([,q])=>!drop(q))
  if(p.objs)p.objs=p.objs.filter(q=>!drop(q))
  // 지하1·1층 벽은 고리(점 줄) 자료: 순서 번호를 다른 곳에서 쓰므로 빼지 않고 크기 0으로 접음. 이 두 층은 모서리에 셔터 쇠기둥이 따로 있어 문 양옆 벽 조각을 둘 다 접음
  const stub=r=>{const X=r.map(v=>v[0]),Y=r.map(v=>v[1]),x=Math.min(...X),y=Math.min(...Y),w=Math.max(...X)-x,h=Math.max(...Y)-y;return w<.4&&h<.4&&{x:x+w/2,y:y+h/2}}
  if(Array.isArray(p.walls))p.walls=p.walls.map(q=>{const c=Array.isArray(q)&&stub(q[0]);return c&&gone.some(d=>Math.abs(c.x-d.x)<.2&&Math.abs(c.y-d.y)<.75)?[q[0].map(()=>[c.x,c.y])]:q}).filter(q=>!drop(q))
  for(const q of p.shutters||[])delete q['고정벽']
- // 11층 북쪽 기둥은 셔터 모서리(46.05)에서 0.35 m 떨어져 있었음 → 모서리로
- for(const [,q] of p.items||[])if(q.kind==='fframe'&&gone.some(d=>Math.abs(at(q)[0]-d.x)<.2)&&Math.abs(at(q)[1]-45.6)<.02){q.box[1]+=.35;q.box[3]+=.35}
  p.open1225=gone.map(d=>[d.x,d.y])
 }
-// 에스컬 둘레 셔터 모서리 자리인가(자료의 기둥은 부딪힘 계산에 그대로 두고 그리기만 뺌)
-const corner=(x,y)=>{const d=Math.abs(Math.abs(x-40)-23);return d>1.85&&d<2.3&&y>30.6&&y<46.4}
-window.ANSEsc26={install,open,corner}
+window.ANSEsc26={install,open}
 })()

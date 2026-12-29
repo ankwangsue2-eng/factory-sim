@@ -1,0 +1,47 @@
+[
+{
+"층": "B1",
+"이름": "에스컬내림",
+"고름": "a.ride6&&!a.ride6.out&&a.ride6.port.type==='escalator'",
+"폭": 4.6,
+"각": 0.62,
+"높": 0.7,
+"간격": 1.6
+},
+{
+"층": "B1",
+"이름": "에스컬탐",
+"고름": "a.role==='guest'&&!a.ride6&&/Wait|toLift|leave|out|walk/i.test(a.state)&&a.f.moves.some(q=>q.type==='escalator'&&q.out&&Math.hypot(q.path[0][0]-a.rx,q.path[0][1]-a.ry)<1.2)",
+"폭": 4.6,
+"각": -0.62,
+"높": 0.7,
+"간격": 1.6
+},
+{
+"층": "2F",
+"이름": "에스컬내림",
+"고름": "a.ride6&&!a.ride6.out&&a.ride6.port.type==='escalator'",
+"폭": 4.6,
+"각": 0.62,
+"높": 0.7,
+"간격": 1.6
+},
+{
+"층": "2F",
+"이름": "에스컬탐",
+"고름": "a.role==='guest'&&!a.ride6&&/Wait|toLift|leave|out|walk/i.test(a.state)&&a.f.moves.some(q=>q.type==='escalator'&&q.out&&Math.hypot(q.path[0][0]-a.rx,q.path[0][1]-a.ry)<1.2)",
+"폭": 4.6,
+"각": -0.62,
+"높": 0.7,
+"간격": 1.6
+},
+{
+"층": "B1",
+"이름": "영화에스컬",
+"고름": "a.ride6&&a.ride6.port.type==='escalator'&&Math.abs(a.rx-296)<9&&a.ry>4",
+"폭": 5,
+"각": 0.45,
+"높": 0.7,
+"간격": 1.6
+}
+]

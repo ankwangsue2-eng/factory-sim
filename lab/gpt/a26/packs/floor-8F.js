@@ -3111,7 +3111,6 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   group='passages';index=-1;
   for(const q of p.walls){
    const [x0,y0]=q.a,[x1,y1]=q.b,L=hypot(x1-x0,y1-y0);
-   if(q.post&&win.ANSEsc26?.corner((x0+x1)/2,(y0+y1)/2))continue;
    place((x0+x1)/2,(y0+y1)/2,Math.atan2(y1-y0,x1-x0));
    if(q.kind==='glass_fire'){
     glazed(0,0,1.6,.8,3.2,.23);b(0,0,3.14,.8,.075,.06,base,steel);b(0,0,0,.8,.067,.057,base,steel)
