@@ -10,12 +10,13 @@ const E=new Function(js+'\nreturn {simulation,createTouch,carry6,createStore6,cr
 if(!process.env.NOPARTY)globalThis.Outfit36={make:()=>({staff(){},tick(){},frame(){},regroup:()=>false,leash:()=>false,follow:()=>false})}
 const copy=o=>Array.isArray(o)?o.map(copy):ArrayBuffer.isView(o)?o.slice():o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,copy(v)])):o // 함수가 든 자료(8~10층 손 자리표)도 베낌
 globalThis.location??={search:'?people=1&clock36=.3&life27=1',href:'',hash:''}
+require(path.join(A26,'night36-data.js')) // 식당이 쉬는 때 손님 수(audit36 entry)에 씀
 const RULES=require('./page_rules.cjs').load()
 const cache={}
 function load(FL){return cache[FL]??=(()=>{const data=win('people-'+FL).PEOPLE_FLOOR[FL];let touch=null;try{touch=win('people-touch-'+FL).PEOPLE_TOUCH[FL]}catch(e){}return {data,touch}})()}
 function open(FL,{seed=121921,audit=true,crowd=false}={}){ // seed 는 게임과 같이 층마다 늘 같은 값
  const {data:src,touch:TD}=load(FL),data=structuredClone(src),store=TD&&data.F.gear?E.createStore6(data.F,{ground:data.ground,floor:FL}):null
- const q={F:data.F,guests:data.guests};if(crowd)E.Life27?.crowd(FL,q) // 게임(game.js open)처럼 손님 수를 일정표에 맞춤
+ const q={F:data.F,guests:data.guests};if(crowd){Object.assign(q,{P:data.P,D:data.D});globalThis.Audit36?.entry(FL,q);E.Life27?.crowd(FL,q)} // 게임(game.js open)과 같은 차례: 영업시각 → 일정표
  let tc=null;const strict=true,carry=(a,bag)=>E.carry6(a,{floor:FL,bag,ground:data.ground,female:FOLK[a.face6]==='F'})
  const s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},q.guests,seed,audit,globalThis.LIFT27||null,FOLK,{family:false,touch:TD?tc=E.createTouch(copy(TD),{onMove:(...v)=>store?.X.moved(...v)}):null,carry,ext:store?(FL==='1F'?store.ext:E.serve26(store,{ground:data.ground})):undefined,play:PLAY,food:data.F.gear&&!data.F.retail?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>FOLK[a.face6]==='F'}):null})
  const f=s.frames[FL];let last=0;RULES.live(s,FL)

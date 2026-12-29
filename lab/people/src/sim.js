@@ -240,12 +240,16 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  // 붐빔 표(5 m 칸, 5초쯤 뒤따름): 갈 곳을 고를 때 거기까지의 길목이 붐비면 덜 고름
  function heat7(f){const H=f.heat7||(f.heat7=new Float32Array(20*22));for(let i=0;i<H.length;i++)H[i]*=.8;for(const a of active)if(a.f===f&&!(a.chair>=0)){const i=((a.x-256)/5|0)+20*((a.y+66)/5|0);if(H[i]!==undefined)H[i]+=.2}}
  const jam7=(f,x,y,u,v)=>{const H=f?.heat7;if(!H)return 0;const d=Math.hypot(u-x,v-y),n=Math.max(1,Math.ceil(d/5));let s=0;for(let i=1;i<=n;i++){const h=H[((x+(u-x)*i/n-256)/5|0)+20*((y+(v-y)*i/n+66)/5|0)]||0;s+=Math.max(0,h-3)}return s}
+ // full7 과 같은 답. 자리 수백 곳을 이어 물을 때는 사람들이 가는 곳을 한 번만 모아 둠(자리마다 전원을 다시 훑지 않게)
+ const spots7=(f,a)=>{const L=[];for(const b of active)if(b!==a&&b.f===f&&!(b.chair>=0)&&!(a?.party29&&b.party29===a.party29))b.goal?L.push(b.goal[0],b.goal[1]):L.push(b.x,b.y);return L}
+ const thick7=(L,x,y)=>{let n=0;for(let i=0;i<L.length;i+=2){const u=L[i]-x,v=L[i+1]-y;if(u*u+v*v<2.9&&++n>3)return true}return false}
  function freeSlot(arr,nav,x,y,range=0,filter=null){
    if(!arr.length)return null
+   let at7=null
    let start=Math.floor(random()*arr.length),best=null,score=1e9
    for(let i=0;i<arr.length;i++){
      let v=arr[(start+i)%arr.length],p=v.q||v.seat||v
-     if(v.reserved38||v.courtBusy38||v.owner||nav.shut37?.(p[0],p[1])||v.only&&(!who6||v.only!==sexOf(who6))||filter&&!filter(v)||nav.part&&!nav.same(x,y,p)||nav.near(p[0],p[1],null,range?.74:.56)||!(p[3]>=0)&&nav.f7&&(landing7(nav.f7,p[0],p[1])||range&&full7(nav.f7,p[0],p[1],who6))||p[3]>=0&&seatBusy(frames[nav.key],p,who6))continue
+     if(v.reserved38||v.courtBusy38||v.owner||nav.shut37?.(p[0],p[1])||v.only&&(!who6||v.only!==sexOf(who6))||filter&&!filter(v)||nav.part&&!nav.same(x,y,p)||nav.near(p[0],p[1],null,range?.74:.56)||!(p[3]>=0)&&nav.f7&&(landing7(nav.f7,p[0],p[1])||range&&thick7(at7||=spots7(nav.f7,who6),p[0],p[1]))||p[3]>=0&&seatBusy(frames[nav.key],p,who6))continue
      if(!range){if(!v.blockedExit29&&!nav.inWC38(p[0],p[1]))return v;continue}
      // 대기 위치와 겹치는 벤치만 건너뛴다. 다른 자리의 추첨 순서는 유지한다.
      let s=dsq(p[0]-x,p[1]-y)+random()*range

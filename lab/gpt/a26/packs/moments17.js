@@ -1381,6 +1381,8 @@ function director17(key,rows,data17){
          }
        }
        if((c.style==='child'||c.stage?.partner)&&!b)continue
+       // 무릎 꿇고 숙이면 머리가 몸 앞·옆으로 나감: 상대 말고 다른 사람(같이 온 일행도)이 0.8 m 안에 있으면 시작하지 않음(2층 청혼에서 옆 일행과 0.24 m 로 닿았음, 12/30)
+       if(c.clips?.[0]==='measure30'&&!(a.sit4>.3)&&list.some(v=>v!==a&&v!==b&&pairDist(a,v)<.64))continue
        if(share&&!b&&(c.alone17=(c.alone17||0)+1)<9)continue // 상대가 있어야 하는 이름이면 상대가 올 때까지 미룸
        add(a,b,false);if(b){add(b,a,true);paired[id]++}
        if(!a.goal&&!data17?.mount){stay17(a,t+length+.2);if(b)stay17(b,t+length+.2)}
