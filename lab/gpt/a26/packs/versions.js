@@ -191,7 +191,7 @@ globalThis.PACKV={
 "cars26/near-w205.bin":"dedf6dab",
 "cars26/near-w213.bin":"f3d4163a",
 "cars26/work27.bin":"257e6279",
-"cinema6.js":"9907dcc9",
+"cinema6.js":"52866331",
 "clip-ad_summer_1.js":"44a47a75",
 "clip-ad_winter_1.js":"3ecb4400",
 "clip-hall1.js":"984eac0e",
