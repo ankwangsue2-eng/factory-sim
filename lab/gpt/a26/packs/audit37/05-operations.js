@@ -152,14 +152,14 @@ B.wideWalk=(a,request)=>{
   const u=X-x,v=Z-z,t=Math.min(1,Math.max(0,((p.x-x)*u+(p.y-z)*v)/(u*u+v*v||1))),d=Math.hypot(x+u*t-p.x,z+v*t-p.y)
   return d<.86&&d<Math.hypot(x-p.x,z-p.y)-.02})
  let u=request?Math.atan2(request[0]-x,request[1]-z):a.a
- if(request&&!post(request[0],request[1])&&n.line(x,z,request[0],request[1],r)&&!n.near(request[0],request[1],a,.85))return request
- const privy=(X,Z)=>n.privy[n.ids[n.grid(X,Z)]]>0||!!n.privyAt(X,Z)
+  const at0=!!n.privyAt(x,z),in0=n.privy[n.ids[n.grid(x,z)]]>0,privy=(X,Z)=>!at0&&!!n.privyAt(X,Z)||!in0&&n.privy[n.ids[n.grid(X,Z)]]>0
+ if(request&&!privy(request[0],request[1])&&!post(request[0],request[1])&&n.line(x,z,request[0],request[1],r)&&!n.near(request[0],request[1],a,.85))return request
  let best=-Infinity,p=null
  for(let i=0;i<32;i++){
   const angle=u+(i%2?-1:1)*Math.ceil(i*.5)*PI/16,dx=sin(angle),dz=cos(angle)
   for(let j=1;j<=23;j++){
    const d=j*.265,px=x+dx*d,pz=z+dz*d
-   if(!n.line(px-.265*dx,pz-.265*dz,px,pz,r)||n.ids[n.grid(px,pz)]<0||post(px,pz)||privy(px,pz)&&!privy(x,z)/* 남의 화장실 안을 거닐 자리로 고르던 것(16층 남자 화장실 270,-48) */)break
+   if(!n.line(px-.265*dx,pz-.265*dz,px,pz,r)||n.ids[n.grid(px,pz)]<0||post(px,pz)||privy(px,pz)/* 남의 화장실 안을 거닐 자리로 고르던 것(16층 남자 화장실 270,-48) */)break
    if(j<5||!n.free(px,pz,Math.max(r,.47))||n.near(px,pz,a,.88))continue
    let score=d+.62*cos(angle-u)+.45*cos(angle-a.a)
    if(score>best){p=[px,pz,angle,-1];best=score}

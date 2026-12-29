@@ -241,7 +241,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
   r.busy=null;a.row7=null;a.slide7=false;stat.taken++;globalThis.Audit36?.cartLog?.(a,'borrow');guard(r);yield .1;S.decide(a,'look')}
  function* quit(a){a.hands7=false;a.trip=null;S.decide(a,'look')}
  // ───── 매대 앞: 카트를 옆에 세움. 서는 자리 s 에서 매대와 나란히, 사람은 손잡이 뒤에서 몸만 돌림
- api.parkFor=s=>{if(s.park7!==undefined)return s.park7;s.park7=null;for(const g of [1,-1])for(const b of [0,.06,.12]){const t=[cos(s.a)*g,-sin(s.a)*g],n=[-sin(s.a)*b,-cos(s.a)*b],yaw=atan2(t[0],t[1]),x=s.x+n[0]+t[0]*L,z=s.z+n[1]+t[1]*L;if(rect(x,z,yaw,.012)&&nav.free(x,z,.29)&&nav.nearest(x,z,1.25)>=0&&nav.free(s.x+n[0],s.z+n[1],.262))return s.park7=[x,z,yaw,-1]}return null}
+ api.parkFor=s=>{if(s.park7!==undefined)return s.park7;s.park7=null;for(const g of [1,-1])for(const b of [0,.06,.12]){const t=[cos(s.a)*g,-sin(s.a)*g],n=[-sin(s.a)*b,-cos(s.a)*b],yaw=atan2(t[0],t[1]),x=s.x+n[0]+t[0]*L,z=s.z+n[1]+t[1]*L;if(rect(x,z,yaw,.012)&&nav.free(x,z,.29)&&!posts.some(q=>hypot(q[0]-x,q[1]-z)<.95||hypot(q[0]-s.x,q[1]-s.z)<.95)&&nav.nearest(x,z,1.25)>=0&&nav.free(s.x+n[0],s.z+n[1],.262))return s.park7=[x,z,yaw,-1]}return null}
  api.park=a=>{const s=a.touch7,p=api.parkFor(s);S.go(a,'xPark',p)}
  // 카트를 줄 방향에 맞춤: 손잡이 자리에서 제자리 돌기 → 곧게 밀기 → 줄 방향으로 돌기. 줄까지 거리를 가까운 것부터 여럿 봄.
  // 화면은 people40.js 것을, 시험은 거리 하나만 보는 다른 것을 써서 시험에서만 줄 앞에 100초씩 서 있었음(지하 1층 281,-39) → 여기 하나로
