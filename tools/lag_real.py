@@ -7,7 +7,7 @@ with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':E('CHROME_EXE')} if E('CHROME_EXE') else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   p=b.new_page(viewport={'width':480,'height':640},device_scale_factor=1);p.set_default_timeout(600000);er=[]
   p.on('pageerror',lambda e:er.append(str(e)[:300]));p.on('console',lambda m:er.append(m.type+' '+m.text[:300]) if m.type in('error','warning') and 'GL Driver' not in m.text and 'GPU stall' not in m.text else None)
-  p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&carfine=1&seed=7&at=780',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
+  p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&carfine=1&seed=7&at=780'+E('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
   for f in sys.argv[2:]:
     ok=p.evaluate('async k=>{if(k==="외부"){leaveB5();return !lower}for(let i=0;i<8;i++){try{return !!(await enterFloor(k))}catch(e){await new Promise(r=>setTimeout(r,2500))}}}',f);p.wait_for_timeout(9000)
     info=lambda:p.evaluate('()=>[GPU46.shots,Hold47.shown,Lag47.beat.k,+readPose()[5].toFixed(1),+readPose()[3].toFixed(2),window.People6?.live?.control?.latest?.length||0,R6Health.stopped,GPU46.stats.gates||0]')
