@@ -12,7 +12,8 @@ const L=G.Link46
 if(G.SHADE&&G.GPU26){G.GPU26.take=(c,v,f,b)=>{G.SHADE.next=[v,f,b||''];return null};return}/* 굽는 중(tools/shade_bake.py) */
 if(!/[?&]gpu47=1(&|$)/.test(location.search)/* 진짜 카드에서 끊김 시험을 통과할 때까지 끔: gpu46.js 의 gpu47 */||/[?&]shade47=0(&|$)/.test(location.search)||!L?.cold||!G.GPU26)return
 stats.on=true
-const pool=new Map()/* three 가 만든 글(고치기 전) → 맡아 둔 프로그램들 */,keys=new WeakMap(),done=new WeakSet()/* 한 번 그려 본 것 */
+const pool=new Map()/* three 가 만든 글(고치기 전) → 맡아 둔 프로그램들 */
+let keys=new WeakMap(),done=new WeakSet()/* 한 번 그려 본 것 */
 const phone=/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent),CAP=phone?360:700
 let gl=null,data=null,text=[],plan=[],started=null,floor=null,ready=false,moved=0,warm=[],timer=0,last=null
 const id=(v,f,b)=>v+'\0'+f+'\0'+b
@@ -89,7 +90,7 @@ S.step=()=>{if(started&&(floor||!ready)&&plan.length&&L.room(4)){const q=next();
 S.start=c=>{
  gl=c;if(!c.getExtension('KHR_parallel_shader_compile'))return
  for(const n of ['pointerdown','pointermove','wheel','touchmove'])addEventListener(n,e=>{if(n!=='pointermove'||e.buttons)moved=performance.now()},{passive:true,capture:true})
- c.canvas.addEventListener('webglcontextlost',()=>{pool.clear();warm=[];box=null;plan=[]/* 되살아난 뒤에는 예전처럼 쓸 것만 */})
+ c.canvas.addEventListener('webglcontextlost',()=>{pool.clear();keys=new WeakMap();done=new WeakSet();last=null/* 옛 그래픽의 것을 다시 맡으면 그 물건이 안 그려짐 */;warm=[];box=null;plan=[]/* 되살아난 뒤에는 예전처럼 쓸 것만 */})
  started=S.file.then(d=>{
   if(!d)return
   data=d;plan=d.P.map(q=>({v:q[0],f:q[1],b:q[2]||'',n:q[4],at:q[3].map(i=>d.K[i])}))
