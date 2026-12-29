@@ -87,9 +87,13 @@
 # python3 tools/lag_same.py out 8F 2F
 # SLOW=1 SEC=.2 python3 tools/lag_zoom.py out 1F
 # SLOW=1 SEC=.2 python3 tools/lag_zoom.py out 7F
-PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc R=4 python3 tools/lag_ab.py out 1F 3F
-PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc R=4 python3 tools/lag_ab.py out 2F 7F
-python3 tools/lag_same.py out 4F 5F
-python3 tools/lag_same.py out 6F 11F
-python3 tools/lag_same.py out 16F 9F
-python3 tools/lag_zoom.py out 1F 5F 7F
+# PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc R=4 python3 tools/lag_ab.py out 1F 3F
+# PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc R=4 python3 tools/lag_ab.py out 2F 7F
+# python3 tools/lag_same.py out 4F 5F
+# python3 tools/lag_same.py out 6F 11F
+# python3 tools/lag_same.py out 16F 9F
+# python3 tools/lag_zoom.py out 1F 5F 7F
+python3 tools/lag_real.py out 1F 7F
+python3 tools/lag_real.py out B1 2F 외부
+python3 tools/body_check.py out/b1 1F,7F .3 30
+python3 tools/body_check.py out/b2 3F,B1 .3 30
