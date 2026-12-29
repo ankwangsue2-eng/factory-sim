@@ -541,6 +541,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
      const ground=G.PEOPLE_FLOOR?.[room.k]?.ground??A.data.floors?.[room.k]?.h??0
      for(const v of actor.carry6||[])if(v.how==='hand')v.floor=ground
      event('transfer',r,{to:room.k,via:door.id,kind:door.type,bags:r.bags.length})
+     G.Life27?.swapped?.(r.id,(room===left?right:left).k,room.k,door)
     }
     return 2
    }

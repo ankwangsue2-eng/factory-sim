@@ -178,18 +178,20 @@ const Life27=globalThis.Life27=(()=>{
    const i=u.rows.indexOf(r),j=late.findIndex(v=>v.n===u.n),v=j<0?null:late.splice(j,1)[0],at=v?v.rows.findLast(q=>q.k===key).b+HOP*Daybook.SEC:m+Daybook.SEC*(6+150*rnd()),d=at-r.a,w=u.rows[i-1]
    if(w&&!w.done&&w.k!==key&&w.b+d<last27(w.k)-1){w.b+=d}/* 그동안은 앞 층에 더 있음 */slide(u,i,d)}}
  // 보고 있던 무리가 일정과 다른 때·다른 길로 나감: 본 것이 먼저이므로 뒤 일정을 거기에 맞춤
- function reroute(u,key,m,port){
+ function reroute(u,key,m,port,dest=null){
   u.on=null;let i=u.rows.findIndex(r=>r.k===key&&r.a<=m+HOP*Daybook.SEC&&m<=r.b+200&&!r.done)
   // 일정에 없는 층에서 나감(층을 바꾸는 1.5초 사이 두 층 손님이 번호를 맞바꾸면 생김, identity36 pairRooms): 이 층에 있던 줄을 새로 끼움.
   // 전에는 맨 끝 줄(아직 안 온 때)을 '지난 줄'로 적어, 뒤에 그 줄의 때만 바뀌고 층 목록에서는 자리를 안 옮겨 목록 차례가 깨졌음 → 그 뒤 사람을 못 세어 2층이 307명에서 18명으로 비어 보임(12/30)
   if(i<0){i=u.rows.findIndex(r=>r.b>m);if(i<0)i=u.rows.length;const p=u.rows[i];if(p&&p.a<m){p.b=m-.02;p.done=true;i++}u.rows.splice(i,0,{k:key,a:m-.01,b:m,by:'승강기',out:null,act:'stay'})}
-  const r=u.rows[i];r.b=Math.max(r.a+.01,m);r.done=true;const next=u.rows[i+1],to=whither(key,port,u.ids?.[0]||u.id)
+  const r=u.rows[i];r.b=Math.max(r.a+.01,m);r.done=true;const next=u.rows[i+1],to=dest||whither(key,port,u.ids?.[0]||u.id)
   if(!to||to==='OUT'){cut(u,u.rows.indexOf(r)+1);u.end=m;u.gone=true;return 'OUT'}
-  u.last={from:key,to,port:port.id,type:port.type,end:port.path?.at(-1)} // 실제로 탄 문: 도착 층에서 이어진 문으로 나오게
+  u.gone=false;u.last={from:key,to,port:port.id,type:port.type,end:port.path?.at(-1)} // 실제로 탄 문: 도착 층에서 이어진 문으로 나오게
   const at=m+HOP*Daybook.SEC,by=port.type==='escalator'?'에스컬':'승강기';r.out=by
   if(next&&next.k===to){const d=at-next.a;for(const q of u.rows.slice(i+1)){q.a+=d;q.b+=d;sheet.move(u,q)}}
   else{const z=(globalThis.Audit36?.hours?.(to)||[0,0,1200])[2],q={k:to,a:at,b:Math.min(z-1,at+Math.max(30,(q=>q?q.b-q.a:0)(next&&u.rows.slice(u.rows.indexOf(next)).find(q=>q.act==='stay')),next?0:60)),by,out:'승강기',act:'stay'};cut(u,u.rows.indexOf(r)+1);u.rows.push(q);u.end=q.b;if(q.b<=q.a){u.rows.pop();u.gone=true;return 'OUT'}}
   sheet.move(u,r);const q=u.rows[i+1];if(q)sheet.move(u,q);return to}
+ // 두 층이 겹치는 1.5초 사이 두 층의 손님이 번호를 맞바꿈(identity36 pairRooms): 일정표에도 그 층으로 간 것으로 적음
+ function swapped(id,from,to,port){const u=dayOn()&&sheet&&sheetDay===day()&&tie.get(id);if(!u||u.on===to)return;reroute(u,from,minute(),port,to);u.on=to;u.last=null}
  // 일정표에 없던 사람(남는 자리·1층에 걸어 들어온 사람)이 층을 떠남: 그때부터 일정을 가짐
  function adopt(L,key,m){const u={id:sheet.units.length+1,n:L.length,car:false,rows:[],left:0,start:m-30,end:m+90},r={k:key,a:m-30,b:m,by:'승강기',out:null,act:'stay'};u.rows.push(r);sheet.units.push(u);sheet.move(u,r);bind(u,L.map(a=>a.identity36));return u}
  const send=r=>{if(r.actor&&r.actor.identity36===r.id&&!faces.has(r.id))faces.set(r.id,looks(r.actor));r.actor=r.carry=r.own=null;r.home='OUT';r.k='OUT'}
@@ -578,5 +580,5 @@ const Life27=globalThis.Life27=(()=>{
   Object.assign(q,{heading:yaw,across:false,spread:file?0:1,wayX:x,wayY:y,aim:null,tail:0,length:1,next:0,waiting:0,rest:0,until:0,away29:undefined,clearUntil42:0});q.hx[0]=x;q.hy[0]=y
   return true
  }
- return {save,resume,moved,landed,tick,crews,crowd,where,has,evolve,whither,book,stats,pool,rides,skip(s){T+=s},clear(){sheet=job=null;setTimeout(warm,50);tie.clear();faces.clear();book.clear();pool.length=crews.length=0;minted=0},get clock(){return T},get sheet(){return sheet},tie,get minute(){return minute()}}
+ return {save,resume,moved,swapped,landed,tick,crews,crowd,where,has,evolve,whither,book,stats,pool,rides,skip(s){T+=s},clear(){sheet=job=null;setTimeout(warm,50);tie.clear();faces.clear();book.clear();pool.length=crews.length=0;minted=0},get clock(){return T},get sheet(){return sheet},tie,get minute(){return minute()}}
 })()

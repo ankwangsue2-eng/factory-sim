@@ -20,7 +20,7 @@ let bad=0
    // 게임에서는 앞 층이 1.5초 더 살아 있어 두 층의 혼자 온 손님이 번호를 맞바꾸는 일이 드물게 있음(identity36 pairRooms) → 여기서는 방문마다 셋씩 억지로: 일정표에 없는 층에 서게 된 사람이 있어도 표가 안 깨져야 함
    if(prev&&I.rooms.get(prev)){const A=I.rooms.get(prev),B=I.rooms.get(k),lone=R=>R.people.filter(r=>r.actor&&r.party.length===1&&r.actor.role==='guest'&&!r.actor.party29&&!r.actor.convoy27&&!r.actor.fam6&&!r.actor.kid6&&!r.actor.wheel36&&r.k!=='x'),X=lone(A),Y=lone(B)
     for(let i=0;i<SWAP&&X.length&&Y.length;i++){const p=X.splice(Math.floor(rnd()*X.length),1)[0],q=Y.splice(Math.floor(rnd()*Y.length),1)[0],a=p.actor,b=q.actor,ai=A.people.indexOf(p),bi=B.people.indexOf(q);for(const key of ['identity36','person34','face6','stature','stride','look34','carry6','hasBag']){const v=a[key];a[key]=b[key];b[key]=v}
-     A.people[ai]=q;q.actor=a;q.home=prev;B.people[bi]=p;p.actor=b;p.home=k;swaps++}}last?.();last=null;prev=k
+     A.people[ai]=q;q.actor=a;q.home=prev;B.people[bi]=p;p.actor=b;p.home=k;swaps++;if(process.env.TELL!=='0'){const d=o.f.moves.find(m=>m.type==='elevator'&&m.path);L.swapped?.(p.id,prev,k,d);L.swapped?.(q.id,k,prev,d)}}}last?.();last=null;prev=k
    const G=o.s.roster.filter(a=>a.role==='guest'),now=new Set(G.map(a=>a.identity36));g=G.length
    for(const id of left.get(k)||[])if(!now.has(id)){const u=L.tie.get(id);if(u&&L.sheet.where(u,m)===k&&!u.gone){lost++;if(V)console.log('  말없이 사라짐',k,id,JSON.stringify(u.rows.map(r=>[r.k,+r.a.toFixed(1),+r.b.toFixed(1),r.act])))}}
    for(let t=0;t<SEC;t+=.25){Day.advance(.25);o.run(.25)}
@@ -28,7 +28,7 @@ let bad=0
    if(V)console.log(`  ${n} ${k} ${hm(m)} 손님 ${g} / 끈 판 ${F} · 놓기 ${ms.at(-1).toFixed(0)} ms`,JSON.stringify(L.stats.cast||{}),JSON.stringify(L.stats.level||{}))
    if(!SWEEP||n%KEYS.length===0)scan();const x=Math.max(0,(END-Day.minute)/Math.max(1,N-n));go(x*.8*(SWEEP?1:.4+1.2*rnd()));left.set(k,o.s.roster.filter(a=>a.role==='guest'&&a.identity36!=null&&!(a.fam6||a.wheel36||a.kid6)).map(a=>a.identity36))
    L.save(k,o.s);I.sampleRoom(I.rooms.get(k));const bye=()=>I.park(k,{sim:o.s});if(SWAP)last=bye;else bye();go(x*.2);await new Promise(r=>setTimeout(r,SWEEP?1:5))
-  }catch(e){err=e.stack.split('\n').slice(0,4).join(' ← ')}}
+  }catch(e){err=e.stack.split('\n').slice(0,9).join(' ← ')}}
  const no=far||lost||err;bad+=!!no;ms.sort((a,b)=>a-b)
  console.log(`${no?'✗':'○'} 씨앗 ${seed}: ${n}번 엶(${hm(START)}~${hm(Day.minute)}) | 끈 판과 5% 넘게 다름 ${far}번, 가장 크게 ${(worst*100).toFixed(1)}% ${where} | 맞바꾼 사람 ${swaps} | 말없이 사라짐 ${lost} | 놓기 가운데 ${ms[ms.length>>1]?.toFixed(0)} ms·가장 오래 ${ms.at(-1)?.toFixed(0)} | 안 보는 층 표 가장 크게 ${sheet} (${sw}) | 맞춤 ${JSON.stringify(L.stats.level||{})} ${err}`)}
  console.log(bad?'✗ 걸림':'○ 모두 합격');process.exit(bad?1:0)})()

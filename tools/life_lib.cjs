@@ -27,5 +27,5 @@ function open(FL,{seed=121921,audit=true,crowd=false}={}){ // seed 는 게임과
 let closet=null
 function wardrobe(){if(closet)return closet;const vm=require('vm');globalThis.window??=globalThis;for(const f of ['people-body','wardrobe34','wardrobe34-catalog','wardrobe34-plan','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-collections'])vm.runInThisContext(read(f),{filename:f+'.js'});return closet=globalThis.ANS_WARDROBE}
 // 진짜 번호 장부(identity36.js)를 붙임. dress=true 면 옷장까지
-function ledger(dress=false){const W=dress?wardrobe():null,w={location:{search:''}};globalThis.Identity36=null;new Function('globalThis','window','module',read('identity36').replace(/\}\)\(globalThis\)\s*$/,'})(globalThis)'))(globalThis,globalThis,undefined);const I=globalThis.Identity36;I.current=I.create(null,{W,J:null});return I.current}
+function ledger(dress=false){const W=dress?wardrobe():null,w={location:{search:''}};globalThis.Identity36=null;new Function('globalThis','window','module',read('identity36').replace(/\}\)\(globalThis\)\s*$/,'})(globalThis)'))(globalThis,globalThis,undefined);const I=globalThis.Identity36;if(W?.world&&W.book)W.world=W.book();/* 번호 장부가 새것이면 옷장 책도 새것(앞 씨앗의 커플이 남아 있으면 '커플은 두 사람만' 오류) */I.current=I.create(null,{W,J:null});return I.current}
 module.exports={open,E,FOLK,ledger,wardrobe}
