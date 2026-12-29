@@ -716,7 +716,8 @@ vec3 wall24(float room,vec2 uv){
  for(let [i,[q,n,c,t]]of D.floor.entries()){
   const floorShape=n.includes('영화관 로비')?[...q,[[31.41,8.05],[39.75,8.05],[39.75,11.11],[31.41,11.11]]]:q
   const stone=n==='정문 홀·컨시어지'?21:n==='영화관 로비·매표·카페'?22:0
-  const finish=([0,2,3,4,5,6,7,8,9,10,12,13,14,19,35].includes(i)?50+i:stone)
+  // 22·24 = 영화관에서 나가는 길(민 색이던 것, 12/29) → 이어지는 2관 앞 홀과 같은 짙은 돌판(85)
+  const finish=[22,24].includes(i)?85:([0,2,3,4,5,6,7,8,9,10,12,13,14,19,35].includes(i)?50+i:stone)
   surf('room'+i,open26(floorShape),baseH-.008+i*.000052,c,finish||t,1,finish?1:t===6?.43:1.15)
  }
  function wallStyle(x,y){
