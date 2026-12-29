@@ -1,0 +1,142 @@
+켜짐 /home/runner/work/factory-sim/factory-sim/lab/gpt 8993
+== 바깥: 처음 보임 2383 · 다 됨 43429 ms | 받기 286개 45935KB(풀면 69575) 마지막 33904 | 글자풀기 17+36 | 셰이더 249 (115개) 그림올림 3048 버퍼 122 그리기 2 기다림 0 | 붙잡힘 240 | 긴 일 115개 합 22797 가장 1748
+   > 0 시작 일 1089 쉼 294  index.html:340=114  index.html:338=114  tone26.js:8=69  tone26.js:1=69 probe tone26.js:12=67  07-voice.js:1=46  index.html:176=45
+   > 2109 전경 그리기 일 259 쉼 0  index.html:3986=90  index.html:4083=88 build index.html:4088=84  index.html:1806=52
+   > 2367 *preview / 첫 화면 일 249 쉼 1  index.html:3986=140 build index.html:4088=89  index.html:4083=89  index.html:4136=47
+   > 2616 외부 자료 1/7 · grounds 일 153 쉼 156 loadExterior index.html:3832=42
+   > 2928 외부 자료 2/7 · building 일 137 쉼 48 
+   > 3111 외부 자료 3/7 · plaza / commons 일 124 쉼 55 execute index.html:3537=51  index.html:3585=51
+   > 3289 외부 자료 5/7 · people / dining40 / facility27 / people-body 일 152 쉼 14 execute index.html:3537=42  index.html:3585=42
+   > 3455 얼굴과 옷차림 자료 2/11 · wardrobe34 / wardrobe34-catalog / wardrobe 일 184 쉼 2 execute index.html:3537=144  index.html:3585=144
+   > 3640 얼굴과 옷차림 자료 7/11 · wardrobe34-M / wardrobe34-K / wardrobe34-c 일 623 쉼 460  index.html:3585=77 execute index.html:3537=76  index.html:3493=63
+   > 4723 얼굴과 옷차림 자료 10/11 · crowdperf34 / faces38 / cars26 일 29 쉼 82 
+   > 4834 거리 자료 2/11 · sameCars33 / yard38 / people-family / people-ne 일 21 쉼 50 
+   > 4905 거리 자료 7/11 · yard39 / street / streetView / people6 일 187 쉼 3 
+   > 5096 거리 자료 11/11 · streetFoot 일 3347 쉼 809 garage memory36.js:236=1081 unpack cars26.js:98=942 regroup cars26.js:62=628  wardrobe34-view.js:1095=324 compile wardrobe34-view.js:720=320  cars26.js:80=183 decode cars26.js:23=161 execute index.html:3537=156  index.html:3585=156
+   > 9254 글꼴 파일 / 로고와 광고 사진 / courtrain38 일 86 쉼 1 garage memory36.js:236=86
+   > 9339 중정 날씨 자료 2/4 · courtrain38Life / courtrain38Batch / courtrai 일 311 쉼 91 garage memory36.js:236=210 unpack cars26.js:98=96 regroup cars26.js:62=77
+   > 9744 영업시각 자료 1/7 · people-1F / day33 / day33Scene / journey33 / j 일 184 쉼 0 grid courtrain38View.js:236=178 layer courtrain38View.js:200=178 open courtrain38View.js:409=178 boot courtrain38View.js:452=178 loadExterior index.html:3832=178 open courtrain38.js:76=137 top courtrain38.js:54=127 ok courtrain38View.js:239=101 pIn courtrain38.js:12=93
+   > 9927 영업시각 자료 7/7 · clock38 / people-props 일 269 쉼 90 loadExterior index.html:3832=212 open courtrain38View.js:409=210 boot courtrain38View.js:452=210 layer courtrain38View.js:200=204 grid courtrain38View.js:236=168 open courtrain38.js:76=98 surface courtrain38View.js:211=91 top courtrain38.js:54=77 ok courtrain38View.js:239=71
+   > 10284 직원 동작과 물류 자료 2/6 · people-upper / motions30 일 211 쉼 74 
+   > 10570 직원 동작과 물류 자료 4/6 · moments17 / supply33 일 84 쉼 29 worker.onmessage index.html:3163=41
+   > 10684 직원 동작과 물류 자료 6/6 · kitchen35 / wardrobe34-K-fit / outfit35-l 일 109 쉼 0 execute index.html:3537=109  index.html:3585=109
+   > 10792 계절별 진열 자료 3/7 · outfit35 / outfit36-lines / outfit36 / outfi 일 81 쉼 0  motions30.js:3900=73  motions30.js:1=73 execute index.html:3537=73  index.html:3585=73 build motions30.js:3916=59
+   > 10873 직원 응대 자료 1/2 · staff40-actions 일 196 쉼 1 execute index.html:3537=103  index.html:3585=103
+   > 11075 직원 응대 자료 2/2 · staff40 / identity36 일 505 쉼 315 G.Day33Boot day33.js:345=190 create journey33.js:65=183 plan journey33.js:196=172 unpack motions30.js:5551=84 next journey33.js:242=70 execute index.html:3537=69  index.html:3585=69 transfer journey33.js:136=64 pass lift35.js:281=58
+   > 11890 폐점·개점 근무 자료 1/3 · night36-data / night36 / night36Scene 일 92 쉼 0 create journey33.js:65=84 G.Day33Boot day33.js:345=84 plan journey33.js:196=78
+   > 11982 입고와 마감 자료 1/1 · back40 일 1215 쉼 61 G.Day33Boot day33.js:345=1132 sync kitchen35.js:1431=762 G.Kitchen33Connect kitchen35.js:1425=762 run supply33.js:151=553 seek supply33.js:152=553 create journey33.js:65=288 plan journey33.js:196=256 build kitchen35.js:1429=208 G.Supply33.create back40.js:22=207
+   > 13258 직원 이동·영화관·문화홀 자료 1/6 · cinema6 / walk362-data / yield362 / w 일 106 쉼 0 run supply33.js:151=99 seek supply33.js:152=99 sync kitchen35.js:1431=99 G.Kitchen33Connect kitchen35.js:1425=99 G.Day33Boot day33.js:345=99 order kitchen35.js:772=77  kitchen35.js:855=77 cook kitchen35.js:712=76 retry kitchen35.js:764=76
+   > 13366 직원 이동·영화관·문화홀 자료 6/6 · stage362 일 3290 쉼 1865 G.Day33Boot day33.js:345=1876 prepare identity36.js:697=1486 create identity36.js:14=1485 indexStaff identity36.js:383=1203 A.duty night36.js:430=1130 C.at walk362.js:146=1129 C.frame walk362.js:137=1110 sample walk362.js:69=879 offset walk362.js:52=344
+   > 18520 건물 외벽 일 178 쉼 0 compile wardrobe34-view.js:720=174  wardrobe34-view.js:1095=174 rebuild wardrobe34-view.js:747=152
+   > 18697 석재 / *stone / 외벽 유리 / *curtain wall 일 123 쉼 0 compile wardrobe34-view.js:720=122  wardrobe34-view.js:1095=122 rebuild wardrobe34-view.js:747=120
+   > 18820 바닥재 / *paving 일 437 쉼 127 loadExterior index.html:3832=149 assemble plaza.js:1933=140 prepareYard building.js:158=107 fixJyp building.js:409=98 L.slabBuild building.js:367=69 compile wardrobe34-view.js:720=61  wardrobe34-view.js:1095=61 rebuild wardrobe34-view.js:747=55 buildBuilding building.js:1102=53
+   > 19384 재질 / *materials 일 101 쉼 211 buildBuilding building.js:1102=89
+   > 19696 벽체 / *shell 일 1095 쉼 25 buildBuilding building.js:1102=1060 roofLod building.js:6505=709 finishRoof building.js:6051=606 drain24 building.js:6087=596 on building.js:6125=577 at3 building.js:6125=576 roofY building.js:6101=565 shell building.js:1554=294 wall building.js:1278=144
+   > 20816 옥상 / *roof 일 1914 쉼 13 buildBuilding building.js:1102=1675 facadeShop building.js:6379=1270 rack.finish window26.js:1588=1180 rack.finish outfit35.js:295=825 forms outfit35.js:150=798 update outfit35.js:210=795 display outfit35.js:106=706  outfit35.js:213=706 roofLod building.js:6505=394
+   > 22743 쇼윈도 / *display 일 411 쉼 259 print45 window26.js:1653=209
+   > 23413 *fixtures / 외벽 시설 / 주차장과 보도 / *building 일 122 쉼 26 buildBuilding building.js:1102=116 buildNotes building.js:5751=114
+   > 23560 주차장 재질 / *yard-materials 일 392 쉼 1 buildBuilding building.js:1102=277 buildNotes building.js:5751=241 courtEdge26 building.js:5713=167 assemble plaza.js:1933=102 buildYard building.js:1031=101 cvT building.js:476=92 API.build building.js:440=92  building.js:479=59 computeBoundingSphere index.html:171=56
+   > 23957 보도와 주차면 / *yard-paving 일 158 쉼 159 
+   > 24272 램프 / *yard-ramps 일 93 쉼 301 API.build building.js:440=90
+   > 24664 옥외 시설 / *yard-furniture 일 3 쉼 244 
+   > 24911 바닥 표시 / *yard-atlas 일 1 쉼 62 
+   > 24974 램프 안내판 / *yard-ramp-signs / 건물 표지 / *yard-labels 일 93 쉼 52 API.build building.js:440=87 q4 building.js:456=46 cyl building.js:474=42
+   > 25119 대지와 경사로 / *yard / *site / 식재 일 1 쉼 133 
+   > 25253 *trees / 큰길 일 274 쉼 86 API.build building.js:440=144 assemble plaza.js:1933=63 ctx.fillText building.js:446=46 p.<computed> plaza.js:1936=45 buildTrees plaza.js:399=45
+   > 25613 차와 사람 / *road / *visitors 일 212 쉼 56 assemble plaza.js:1933=209 buildRoad plaza.js:828=171 avenue40 plaza.js:1134=103 type plaza.js:1142=81 p.<computed> plaza.js:1936=80
+   > 25881 정문과 지붕 일 3007 쉼 291 entrance commons.js:17433=1611 buildRoof commons.js:313=1053 buildRoofYard commons.js:288=998 loadExterior index.html:3832=876 cafe12 commons.js:13000=775 draw streetView.js:109=529 drawActors plaza.js:1858=529 terrace195A commons.js:6555=419 update streetFoot.js:476=394
+   > 29179 원본 실내와 자동차 준비 일 2554 쉼 591  index.html:4452=804 openNiches index.html:4564=700 loadExterior index.html:3832=355 draw streetView.js:109=344 drawActors plaza.js:1858=344 update streetFoot.js:476=324 add crowdperf34.js:802=319 update wardrobe34-view.js:994=319 update crowdperf34.js:840=319
+   > 32324 건물 그래픽 준비 / 그림자와 화면 합성 / 차와 사람 그래픽 준비 일 92 쉼 75 
+   > 32490 *gpu-look 일 4553 쉼 1103 sendAll gpu46.js:279=2898 Y index.html:171=2674 Ks.initTexture index.html:171=2673 Q index.html:171=2672 texSubImage2D index.html:171=2653 loadExterior index.html:3832=1255 prepare gpu46.js:430=1250 look gpu46.js:232=1237 draw index.html:2290=1236
+   > 38146 *gpu-sent 일 791 쉼 2185 sendAll gpu46.js:279=377 Q index.html:171=375 Y index.html:171=375 Ks.initTexture index.html:171=375 texSubImage2D index.html:171=374
+   > 41121 *gpu-linked 일 1264 쉼 872 firsts gpu46.js:377=1134 draw index.html:2290=1124 GPU46.prepare.dirty index.html:3957=1124 window.Prelink26.R.render index.html:5132=553 drawStage index.html:2273=550 Ks.render index.html:171=535 R.renderBufferDirect gpu46.js:391=450 Nt index.html:171=446 Dt index.html:171=446
+   > 43259 *gpu-firsts 일 47 쉼 123 firsts gpu46.js:377=42 GPU46.prepare.dirty index.html:3957=40
+   > 43429 *ready 일 301 쉼 226 draw index.html:2290=204 loadExterior index.html:3832=164 drawStage index.html:2273=123 window.Prelink26.R.render index.html:5132=89 Ks.render index.html:171=85 tick index.html:5554=81 paint season38.js:151=65 paint index.html:2259=65 Nt index.html:171=62
+       11722 (idle) :0
+       5648 (program) :0
+       3442 G.<computed> :5
+       1249 (garbage collector) :0
+       851 roofY building.js:6101
+       681 openNiches index.html:4564
+       650 execute index.html:3537
+       428  index.html:3493
+       334 rebuild wardrobe34-view.js:747
+       326 bytesAt42 wardrobe34-view.js:314
+       307 offset walk362.js:52
+       291 print45 window26.js:1653
+       289 garage memory36.js:236
+       237 P.getProgramParameter :5
+       236 intervals roadperf36.js:245
+       217 face commons.js:13307
+       195 getX index.html:171
+       189 Ti index.html:171
+       176 decode cars26.js:23
+       156 regroup cars26.js:62
+       153 pIn courtrain38.js:12
+       145 put supply33.js:63
+== 1F: 처음 보임 5836 · 다 됨 21762 ms | 받기 42개 21022KB(풀면 22173) 마지막 15449 | 글자풀기 0+2 | 셰이더 203 (106개) 그림올림 1210 버퍼 172 그리기 0 기다림 0 | 붙잡힘 0 | 긴 일 76개 합 18088 가장 3773
+   > 3 도면 준비 / floor-1F 일 1062 쉼 2 tick index.html:5554=78 draw index.html:2290=76
+   > 419 1F 자료 2/10 · theatres / retail-kit / retail-fashion 일 49 쉼 20 
+   > 488 1F 자료 5/10 · facility_up / facility26 / people-herd 일 18 쉼 62 
+   > 568 1F 자료 8/10 · people-touch-1F / restroom33 / floorperf37 일 318 쉼 52 execute index.html:3537=169  index.html:3585=169
+   > 938 진열과 그림 준비 일 1358 쉼 0  people6.js:9823=1019 simulation people6.js:8080=1013 buildNav people6.js:6151=573 inside people6.js:6143=412 L.onFloor cinema6.js:829=301  index.html:5394=301 createParty29 people6.js:7476=223  people6.js:7501=157 open people6.js:10017=153
+   > 2296 층 모형 조립 일 5985 쉼 1607 pack11 commons.js:752=1576 fitOut floor-1F.js:10=1410 init commons.js:17615=1348 b.init floor-1F.js:4135=688 outlineOf floor-1F.js:174=674 install1 mannequin26.js:1049=608 update outfit35.js:210=608 forms outfit35.js:150=608 section12 commons.js:7788=600
+   > 9887 *gpu-look 일 4168 쉼 727  index.html:5394=2857 prepare gpu46.js:430=2598 look gpu46.js:232=2589  index.html:5457=2588 B.render floorperf37.js:462=2587 render commons.js:17722=2586 C.staffView escalator26.js:217=1245 C.staffView floor-1F.js:4173=1244 u.view mannequin26.js:1067=1243
+   > 14783 *gpu-sent 일 429 쉼 638 sendAll gpu46.js:279=225 Q index.html:171=224 Y index.html:171=224 Ks.initTexture index.html:171=224 texSubImage2D index.html:171=220
+   > 15851 *gpu-linked 일 5344 쉼 448 firsts gpu46.js:377=5034  index.html:5457=5023 B.render floorperf37.js:462=5018 render commons.js:17722=5006 paint day33Scene.js:231=1632 paint commons.js:16695=1614 cull195 commons.js:16819=1369 R.render floorperf37.js:467=1324 window.Prelink26.R.render index.html:5132=1317
+   > 21642 *gpu-firsts 일 206 쉼 277 render commons.js:17722=119 B.render floorperf37.js:462=119  index.html:5394=119 scan floorperf37.js:365=41
+       3832 (idle) :0
+       2104 (program) :0
+       1120 texSubImage2D :0
+       1096 drawImage :0
+       624 getImageData :0
+       513 arc26 floor-1F.js:743
+       427 face floor-1F.js:584
+       412 inside people6.js:6143
+       407 C.refresh commons.js:922
+       396 bytesAt42 wardrobe34-view.js:314
+       362 (garbage collector) :0
+       337 N.diff gpu46.js:24
+       267 fillText :0
+       208 getProgramParameter :0
+       191 done floor-1F.js:576
+       171 pack11 commons.js:752
+       168 bufferData :0
+       146 inside :6143
+       143 execute index.html:3537
+       136 updateMatrix index.html:171
+       123 si index.html:171
+       121  floor-1F.js:752
+== 3F: 처음 보임 12364 · 다 됨 20696 ms | 받기 24개 15990KB(풀면 17566) 마지막 16524 | 글자풀기 0+5 | 셰이더 75 (71개) 그림올림 2541 버퍼 398 그리기 0 기다림 0 | 붙잡힘 0 | 긴 일 44개 합 19182 가장 5187
+   > 0 도면 준비 일 1588 쉼 0 tick index.html:5554=246 drawB5 index.html:5538=244 render commons.js:17722=190 B.render floorperf37.js:462=190 paint day33Scene.js:231=108 e.paint crowdperf34.js:14=80 life.paint people6.js:10072=80 base cinema6.js:861=80 L.paint cinema6.js:860=80
+   > 363 3F 자료 1/4 · floor-3F 일 67 쉼 1  index.html:5394=54 retireFloor26 index.html:5287=51
+   > 432 3F 자료 2/4 · wide28 일 60 쉼 28 
+   > 519 3F 자료 3/4 · people-3F / people-touch-3F 일 28 쉼 176 
+   > 723 진열과 그림 준비 일 1190 쉼 10  people6.js:9823=860 simulation people6.js:8080=853 buildNav people6.js:6151=686 inside people6.js:6143=522  index.html:5394=177 L.onFloor cinema6.js:829=162 init people6.js:9394=96 free people6.js:6198=95 open people6.js:10017=82
+   > 1923 층 모형 조립 일 11157 쉼 241 init commons.js:17615=6312 section12 commons.js:7788=4958 entry floor-3F.js:17=4449 build floor-3F.js:27=4420 forms outfit35.js:150=3370 mount mannequin26.js:1082=3370 finish mannequin26.js:1359=3370 update outfit35.js:210=3366  outfit35.js:213=2570
+   > 13322 *gpu-look 일 3121 쉼 422  index.html:5394=1829 prepare gpu46.js:430=1686 render commons.js:17722=1677 B.render floorperf37.js:462=1677  index.html:5457=1677 look gpu46.js:232=1677 paint day33Scene.js:231=1258 paint people6.js:9893=1148 e.paint crowdperf34.js:14=1148
+   > 16865 *gpu-sent 일 392 쉼 807 sendAll gpu46.js:279=257 Q index.html:171=254 Y index.html:171=254 Ks.initTexture index.html:171=254 texSubImage2D index.html:171=251 scan floorperf37.js:365=41
+   > 18063 *gpu-linked 일 1791 쉼 714 firsts gpu46.js:377=1691 B.render floorperf37.js:462=1684  index.html:5457=1684 render commons.js:17722=1683 paint commons.js:16695=686 cull195 commons.js:16819=642 window.Prelink26.R.render index.html:5132=600 R.render floorperf37.js:467=600 Ks.render index.html:171=584
+   > 20568 *gpu-firsts 일 459 쉼 35 render commons.js:17722=396 B.render floorperf37.js:462=396  index.html:5457=281 firsts gpu46.js:377=281 paint day33Scene.js:231=152  index.html:5394=122 paint people6.js:9893=107 e.paint crowdperf34.js:14=107 life.paint people6.js:10072=107
+       2495 texSubImage2D :0
+       2434 (idle) :0
+       2224 (program) :0
+       641 getX index.html:171
+       626 fromBufferAttribute index.html:171
+       524 inside people6.js:6143
+       473 (garbage collector) :0
+       390 bufferData :0
+       366 bytesAt42 wardrobe34-view.js:314
+       342 getZ index.html:171
+       286 getY index.html:171
+       285 mountStock floor-3F.js:119
+       209  wardrobe34-W.js:29
+       182 pt wardrobe34-W.js:16
+       181 find :7717
+       180 computeVertexNormals index.html:171
+       155 bytesAt42 :314
+       143 C.refresh commons.js:922
+       137 toArray index.html:171
+       132 pack11 commons.js:752
+       131  floor-3F.js:108
+       129 pieces wardrobe34-W.js:504
