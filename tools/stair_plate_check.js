@@ -103,6 +103,10 @@ const joined=(n,list)=>{lines++;treads+=list.length;if(list.length<2)return say(
   if(rows.some(q=>q.box[1]<52.5))say(f+'층 '+n,'스크린 앞 빈 바닥(y 52.5 남쪽)에 의자가 있음')
   if(rows.some(q=>q.box[2]>15.3&&q.box[3]>53.8&&q.box[1]<56.2)||S.plan.wheels.some(([x,y])=>x+.45>15.3&&y+.7>53.8))say(f+'층 '+n,'동쪽 문 앞 1.6 m 를 의자·휠체어 자리가 막음')
   if(f===12)continue
+  // 스크린 앞·의자 줄 사이 비움 자리: 모든 앉는 자리·휠체어 자리·스크린 앞을 덮고, 사람 자료에도 들어 있어야(그 안은 앉으러 가는 사람만 — people_floor.cjs 가 10분씩 셈)
+  const Z=u.watch?.find(q=>q['방']===R)?.['비움'],inZ=(P,a,b)=>{let c=false;for(let i=0,j=P.length-1;i<P.length;j=i++)if((P[i][1]>b)!==(P[j][1]>b)&&a<(P[j][0]-P[i][0])*(b-P[i][1])/(P[j][1]-P[i][1])+P[i][0])c=!c;return c}
+  if(!Z||[...want.flatMap(([x,y])=>[[x,y-.045]/* 앉는 점 */,[x,y-.6]]),...S.plan.wheels,[9,50],[12.5,50],[16.5,52]].some(q=>!inZ(Z,...q))||inZ(Z,16.5,55)||inZ(Z,13,57.5))say(n,'스크린 앞·의자 줄 사이 비움 자리(unit11.watch)가 의자와 안 맞음')
+  if(!/"sex":"S"/.test(read('packs/people-11F.js')))say(n,'사람 자료에 비움 자리가 없음 — node tools/people_floor.cjs 11F --make')
   const to=u.openings.filter(q=>q.to===R);if(to.length!==1||to[0].x!==17||to[0].w!==2.4)say(n,'문은 동쪽 2.4 m 하나여야 함')
   if(o.doors.some(q=>Math.abs(q[1]+42.5)<.05&&q[0]>268&&q[0]<277))say(n,'북쪽 벽에 문 자료가 남음')
   for(let x=8.2;x<16.95;x+=.1)if(!o.edges.some(e=>Math.abs(e[1]+42.5)<.05&&Math.abs(Math.sin(e[2]))<.01&&Math.abs(e[0]-260-x)<=e[3]/2+.01)){say(n,`북쪽 벽이 뚫린 자리(x ${x.toFixed(1)})`);break}
