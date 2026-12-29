@@ -12,7 +12,8 @@ function createTable6({ground=0}={}){
  const seatAt=(q,y)=>at(q[0]+(q.reach38??.387)*sin(q[2]),y+ground,q[1]+(q.reach38??.387)*cos(q[2]),q[2]),left=new Map(),D6=[-.043,.019,.074],size=.43
  const shopOf=a=>{if(a.slot?.shop)return a.slot.shop;const s=a.s?.food?a.s:a.eatery6;if(s)return s;let b=null,bd=1e9;for(const o of a.f?.shops||[])if(o.food){const d=hypot(o.counter[0]-a.x,o.counter[1]-a.y);if(d<bd){bd=d;b=o}}return b}
  function meal(a){const s=shopOf(a),k=TABLE6[s?.title]||['bibimbap'];return {dish:k[((a.id*48271+(stamp++)*16807)>>>4)%k.length],id:a.id,amt:1,water:1,tray:!s?.table,t0:0}}let stamp=0
- const hold=a=>a.food8||(a.food8=meal(a))
+ // meal27 = 층을 떠났다 돌아온 손님이 먹던 음식과 남은 양(life27.js)
+ const hold=a=>{if(a.meal27){const q=a.meal27,m=a.food8=meal(a);a.meal27=null;if(q.dish)m.dish=q.dish;m.from=m.amt=q.amt;m.water=q.water;if(a.state==='eat'){m.since=a.since;m.at=a.due-(m.end=Math.max(20,a.due));m.t0=0}else if(q.amt<.35)m.fin=1}return a.food8||(a.food8=meal(a))}
  const api={mess:left,last:null,sim:null}
  // 앉은 손님·나르는 직원의 그릇을 관절에서 읽은 자리에
  api.draw=(R,people,M,clock,ROW=288)=>{if(!R.ready)return R.end();const I=R.items;api.last=R.stats

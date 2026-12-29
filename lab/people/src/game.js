@@ -30,7 +30,7 @@
  function open(key){
   const plan=G.PEOPLE_FLOOR?.[key];if(!plan)return null
   // 자리표는 베껴서 씀: 엔진이 자리마다 임자(owner)를 적어 두어, 원본에 적으면 층을 떠나도 앞 층 사람 전부가 붙잡혀 있고 다시 왔을 때 그 자리가 찬 것으로 보임
-  const q=structuredClone(plan);G.Audit36?.entry(key,q)
+  const q=structuredClone(plan);G.Audit36?.entry(key,q);G.Life27?.crowd(key,q)
   let e=null
   const staff=q.F.counters.reduce((n,c)=>n+1+ +!!c.chef+ +!!c.server+ +!!c.home2,0)+q.F.desks.length+(q.F.hosts?.length||0)+(q.F.patrol?.length||0)
   const kin=!q.F.closed36&&!q.F.upper?.staffOnly&&key!=='B2'&&family()
