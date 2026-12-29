@@ -108,6 +108,8 @@ window.sectionFloors12[4]={"h":21.5,"rise":4.5,"name":"남성 · 골프 · 스�
 // Shop 6. The signed end is measured in the fixture's own X direction.
 const ends5={F10:1,F11:1,F12:-1,F13:1,F14:-1,F15:1,
  S22:-1,S23:1,S24:-1,S25:1,S26:1,S27:-1,S28:1,S29:-1,S30:1,S31:1,S32:1,B09:-1};
+// 진열 한 칸의 점을 담는 판(12/29): 늘어나는 목록에 하나씩 넣던 것을 숫자판 하나를 돌려 씀. 값은 같음. 다음 칸을 만들기 전에 prepare 가 옮겨 담음
+let pool5=new Float64Array(1<<18);
 function bay5(entry,q,room,level,uvs,audit,Q=0) {
  const [id,number,layout,base,tone,list,slots0,step]=entry, [W,D,H]=q.o26||[q.w,q.d,q.h];
  // 장 폭이 바뀐 만큼 상품 자리도 같은 비율로(12/25)
@@ -122,19 +124,21 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
  const [grain,surf]=room.tints?.[2]||['M12','#dfcfb0'],frame=number[0]==='R'?0x897d4f:clr(surf),isSteel=grain==='M24',
    body=shade(frame,isSteel?iron:wood,isSteel?.12:.17),trim=shade(body,tone,.34),inner=shade(body,cream,.37),rear=shade(shade(body,cream,.23),tone,.105),
    foot=shade(body,dark,.64),metal=rail?(isSteel?0x5b646c:0x94744a):isSteel?iron:gold,ss=hash(number),md=ss%4;
- const geo=[],ranges=[],Z=()=>geo.length/9; let material=0;
+ let geo=pool5,gn=0;const ranges=[],Z=()=>gn/9; let material=0;
  // Q: how far (metres) an outline may move, under one phone dot; 0 = as authored.
  // unit: metres in one local unit, set before each article.
  let unit=1;
  const sides=(n,size,low=3)=>{size*=unit;if(!Q||size<=0||n<=low)return n;return max(low,min(n,size*.5<=Q?low:Math.ceil(PI/Math.acos(1-Q/(size*.5)))))};
+ function put5(p,f,n,k,u,v){geo[gn]=p[0];geo[gn+1]=p[1];geo[gn+2]=p[2];geo[gn+3]=f;geo[gn+4]=n;geo[gn+5]=k;geo[gn+6]=u;geo[gn+7]=v;geo[gn+8]=0;gn+=9}
  function face(a,b,c,d,t,k=material,uv=null){
    let f=clr(t),u=0,v=0,U=0,V=0;if(uv){u=uv[0];v=uv[1];U=u+uv[2];V=v+uv[3]}
    const A=b[0]-a[0],B=b[1]-a[1],C=b[2]-a[2],E=c[0]-a[0],F=c[1]-a[1],G=c[2]-a[2];
    let x=B*G-C*F,y=C*E-A*G,z=A*F-B*E,l=Math.sqrt(x*x+y*y+z*z);
    if(l<1e-11)return;
    let n=((127*x/l+128.5|0)<<16)|((127*y/l+128.5|0)<<8)|(127*z/l+128.5|0);
-   geo.push(a[0],a[1],a[2],f,n,k,u,v,0,b[0],b[1],b[2],f,n,k,U,v,0,c[0],c[1],c[2],f,n,k,U,V,0);
-   if(d)geo.push(a[0],a[1],a[2],f,n,k,u,v,0,c[0],c[1],c[2],f,n,k,U,V,0,d[0],d[1],d[2],f,n,k,u,V,0)
+   if(gn+54>geo.length){const g=new Float64Array(geo.length*2);g.set(geo);geo=pool5=g}
+   put5(a,f,n,k,u,v);put5(b,f,n,k,U,v);put5(c,f,n,k,U,V);
+   if(d){put5(a,f,n,k,u,v);put5(c,f,n,k,U,V);put5(d,f,n,k,u,V);}
  }
  function box(x,y,z,w,h,d,t,k=material){
   if(w<=0||h<=0||d<=0)return;
@@ -195,7 +199,7 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
  const dress=entry[8], shelves=dress?.shelves;
  const xyz=m=>[m[0],m[1],m[2]];
  let s0=0;
- function mark(key){ranges.push([key,s0,geo.length]);s0=geo.length}
+ function mark(key){ranges.push([key,s0,gn]);s0=gn}
  const low=step?H-step:(number==='G31'?.13:H), footH=rail&&!wall?.049:wall?.065:low;
  if(plain&&wall){
   const l=-W/2,u=W/2,z=-D*.5+.012,f=D*.5-.01;
@@ -262,7 +266,7 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
   let hi=low;
   if(plain&&number!=='R12'&&number!=='S40'&&number!=='G31'&&!step){
    box(0,0,0,W,hi,D,inner,upMat);
-   mark('@frame');return {geo,ranges}
+   mark('@frame');return {geo:geo.subarray(0,gn),ranges}
   }
   box(0,0,0,W-.071,.054,D-.064,foot,upMat);
   if(step){
@@ -343,10 +347,10 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
    }
    mark(r<0?'R12-navy':'R12-oxblood')
   }
-  return {geo,ranges}
+  return {geo:geo.subarray(0,gn),ranges}
  }
 
- if(plain&&!rail)return {geo,ranges};
+ if(plain&&!rail)return {geo:geo.subarray(0,gn),ranges};
  const letters=list.map(v=>v[0]);
  // One existing hanger moves to a perpendicular peg, not one per colour.
  const edge5=ends5[number]||0, aisle5=number==='S24'?-1:1;
@@ -522,7 +526,7 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
   function sew(x,z,y,head,thickness,span,co,turn,size,lane,turned=false,row=straight){
    const straight=row&&!turned;
    const {tr,skirt,long,padded,vest,hood,tailored,short,zip,trim,pat}=cut5(turned);
-   const ca=cos(turn),sa=sin(turn),begin5=geo.length;
+   const ca=cos(turn),sa=sin(turn),begin5=gn;
    const bias=(model%997)/997,grainB=((model>>>12)%631)/631;
    const lead=turned||pin||cross||size===across-1;
    const showcase=turned||pin||cross&&lane===0;
@@ -759,7 +763,7 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
     }
    }else box(0,stem,0,.007,max(.001,ly-stem+.002),.006,metal,2);
    const Z=straight?z+slack*.715:z;
-   for(let j=begin5;j<geo.length;j+=9){
+   for(let j=begin5;j<gn;j+=9){
     let X=geo[j],A=geo[j+2],py=geo[j+1];
     let norm=geo[j+4],nx=(norm>>16)-128,nz=(norm&255)-128;
     const t0=clamp((py-bottom)/height),pleat=(size%2===0?1:-1);
@@ -823,7 +827,7 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
      }
     }
    }
-   let hook=[];const begin=geo.length,flip=(a+lane)%2?1:-1;
+   let hook=[];const begin=gn,flip=(a+lane)%2?1:-1;
    const image=art&&layer===stack-1&&lane===0&&a===0&&uvs[art];
    if(hang)rotate=ang*rad;
    if(straight)ax=L0-W*.5+clothW*.5+a*(clothW+clothGap);
@@ -840,7 +844,7 @@ function bay5(entry,q,room,level,uvs,audit,Q=0) {
     else sew(ax,az,V-(V-Y)*(win.Outfit35?.len()??1),V,dx,zD,c0,ang*rad,a,lane);
     if(audit){
      let b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity];
-     for(let i=begin;i<geo.length;i+=9)for(let j=0;j<3;j++){b[j]=min(b[j],geo[i+j]);b[j+3]=max(b[j+3],geo[i+j])}
+     for(let i=begin;i<gn;i+=9)for(let j=0;j<3;j++){b[j]=min(b[j],geo[i+j]);b[j+3]=max(b[j+3],geo[i+j])}
      audit.push({id:number,sku,straight:straight&&!onPeg,railID,angle:onPeg?(aisle5<0?180:0):ang,dx,b,ax:onPeg?tip5:ax,az:onPeg?out5:az,kind:fam,onPeg})
     }
     mark(sku);continue;
@@ -1408,7 +1412,7 @@ if(fam==='연'){
    // The fixed end of a slot is the hanger when suspended, the pad otherwise.
    let x0=1e4,x1=-1e4,z0=x0,z1=x1,y0=x0,y1=x1;
    const ca=cos(rotate),sa=sin(rotate);
-   for(let i=begin;i<geo.length;i+=9){
+   for(let i=begin;i<gn;i+=9){
     let taper=(fam==='신'?.423:1),x=geo[i]*taper,z=geo[i+2],xx=x*ca+z*sa,zz=z*ca-x*sa;
     geo[i]=x;
     x0=min(x0,xx);x1=max(x1,xx);z0=min(z0,zz);z1=max(z1,zz);y0=min(y0,geo[i+1]);y1=max(y1,geo[i+1])
@@ -1435,7 +1439,7 @@ if(fam==='연'){
    if(fam==='연'&&(!form.startsWith('보조')||/부채|견본|트레이/.test(name)))V=Y+min(V-Y,.074);
    if(fam==='모'&&wall)V=Y+min(h0,max(.094,min(.175,h0*1.21)));
    const oldY=Y,xf=width/(x1-x0),yf=(V-Y)/(y1-y0),zf=thick/(z1-z0);
-   for(let i=begin;i<geo.length;i+=9){
+   for(let i=begin;i<gn;i+=9){
     let x=geo[i],z=geo[i+2];
     geo[i]=ax+(x*ca+z*sa-(x0+x1)*.5)*xf;
     geo[i+2]=az+(z*ca-x*sa-(z0+z1)*.5)*zf;
@@ -1444,7 +1448,7 @@ if(fam==='연'){
     let u=(ca*X+sa*Z)/xf,v=L/yf,t=(ca*Z-sa*X)/zf,len=127/(hypot(u,v,t)||1);
     geo[i+4]=((u*len+128.5|0)<<16)|((v*len+128.5|0)<<8)|(t*len+128.5|0)
    }
-   const productEnd=geo.length;unit=1;
+   const productEnd=gn;unit=1;
    if(audit){
     let b=[Infinity,Infinity,Infinity,-Infinity,-Infinity,-Infinity],painted=false;
     for(let i=begin;i<productEnd;i+=9){
@@ -1462,12 +1466,42 @@ if(fam==='연'){
      if(geo[i+1]<Y+(V-Y)*.708||geo[i+1]>Y+(V-Y)*.96)continue;
      sh0=min(sh0,geo[i]);sh1=max(sh1,geo[i]);
     }
-    audit.push({id:number,levelID:slotInfo?.[1],flow,lead,stack,across,a,layer,kind:fam,yf,xf,zf,shoulder:sh1-sh0,railID,ax,az,straight,pin,method,yaw:rotate/rad,hookTurn:turn,end:productEnd,sku,name,form,ordinal,stand,b,level,painted,art,count:(geo.length-begin)/27,plane:Y,ceiling:V,hang,slot:[left,right,near,far,bt,tp]})
+    audit.push({id:number,levelID:slotInfo?.[1],flow,lead,stack,across,a,layer,kind:fam,yf,xf,zf,shoulder:sh1-sh0,railID,ax,az,straight,pin,method,yaw:rotate/rad,hookTurn:turn,end:productEnd,sku,name,form,ordinal,stand,b,level,painted,art,count:(gn-begin)/27,plane:Y,ceiling:V,hang,slot:[left,right,near,far,bt,tp]})
    }
    material=0;mark(sku)
   }
  }
- return {geo,ranges}
+ return {geo:geo.subarray(0,gn),ranges}
+}
+
+// 진열 한 칸 = 그래픽카드에 올릴 점(8칸씩)과 차례표. Q = 겉모양 오차(m). 화면 일꾼과 딴 줄기(crew)가 똑같이 씀: 바깥 것은 win·bay5·sV·sI 만 볼 것
+let sV=new Float32Array(0),sI=new Uint32Array(0);
+function form5(win,r,q,room,uvs,Q){
+    const {cos,sin,max}=Math;
+    const a=win.Shops26?.goods('5F',q,r[0],bay5(r,q,room,2,uvs,null,Q))||[];
+    const c=cos(q.a),s=sin(q.a),L=a.length;
+    if(L/9*8>sV.length){sV=new Float32Array(Math.ceil(L/9*12));sI=new Uint32Array(Math.ceil(L/9*1.5))}   // 장마다 큰 빈 판을 새로 잡지 않고 한 판을 돌려 씀(값은 같음)
+    const V=sV,I=sI;
+    let nv=0,ni=0;   // 8 numbers per corner; the maker's ninth is always 0
+    const put=j=>{
+     const x=a[j],z=a[j+2],n=a[j+4],X=(n>>16)-128,Z=(n&255)-128;
+     V[nv]=q.x+x*c+z*s;V[nv+1]=a[j+1];V[nv+2]=-q.y+z*c-x*s;V[nv+3]=a[j+3];V[nv+4]=((128.5+c*X+s*Z|0)<<16)|(n&0x00ff00)|(128.5+c*Z-s*X|0);
+     V[nv+5]=a[j+5];V[nv+6]=a[j+6];V[nv+7]=a[j+7];nv+=8
+    };
+    // Stitches, rims and strips thinner than a quarter of a dot cannot be told apart.
+    const thin=Q*.25,e=(i,k)=>{const x=a[k]-a[i],y=a[k+1]-a[i+1],z=a[k+2]-a[i+2];return Math.sqrt(x*x+y*y+z*z)},slim=j=>{
+     if(!Q)return false;
+     const A=e(j,j+9),B=e(j+9,j+18),C=e(j+18,j),s=(A+B+C)/2;
+     return 2*Math.sqrt(max(0,s*(s-A)*(s-B)*(s-C)))/max(A,B,C)<thin
+    };
+    const same=(i,j)=>{for(let k=0;k<8;k++)if(a[i+k]!==a[j+k])return false;return true};
+    for(let j=0;j<L;j+=27){
+     if(slim(j))continue;
+     const at=nv/8;for(let k=0;k<27;k+=9)put(j+k);
+     I[ni++]=at;I[ni++]=at+1;I[ni++]=at+2;
+     if(j+27<L&&same(j,j+27)&&same(j+18,j+36)){put(j+45);I[ni++]=at;I[ni++]=at+2;I[ni++]=at+3;j+=27}
+    }
+    return {V:V.slice(0,nv),I:nv/8>65535?I.slice(0,ni):new Uint16Array(I.subarray(0,ni))}
 }
 
  // 5F custom merchandising pass. Cutout atlas is the orthographic projection of
@@ -1578,46 +1612,58 @@ if(fam==='연'){
     return {r,q,id:r[1],levels:[],center,sphere:new T.Sphere(center,.505*hypot(q.w,q.d,top)+(win.Shops26?.reach('5F',r[0],q)||0)),last:0}
   });
   const steps26=U.steps26;
-  let frame=0,bytes=0,sV=new Float32Array(0),sI=new Uint32Array(0);
+  let frame=0,bytes=0;
   // One authored form per fixture. step only trims curve sides under one dot (see bay5).
   // 벌마다 겉모양 오차(m). 화면에 비친 오차가 반 점(기기 점)보다 작은 벌만 씀(index.html Fine45, 12/27)
   const ERR45=[0,.004,.012,.04];
   function prepare(b,step){
     if(b.levels[step])return b.levels[step];
-    const {r,q}=b,a=win.Shops26?.goods('5F',q,r[0],bay5(r,q,p.rooms[q.room],2,uvs,null,ERR45[step]))||[];
-    const c=cos(q.a),s=sin(q.a),L=a.length;
-    if(L/9*8>sV.length){sV=new Float32Array(Math.ceil(L/9*12));sI=new Uint32Array(Math.ceil(L/9*1.5))}   // 장마다 큰 빈 판을 새로 잡지 않고 한 판을 돌려 씀(값은 같음)
-    const V=sV,I=sI;
-    let nv=0,ni=0;   // 8 numbers per corner; the maker's ninth is always 0
-    const put=j=>{
-     const x=a[j],z=a[j+2],n=a[j+4],X=(n>>16)-128,Z=(n&255)-128;
-     V[nv]=q.x+x*c+z*s;V[nv+1]=a[j+1];V[nv+2]=-q.y+z*c-x*s;V[nv+3]=a[j+3];V[nv+4]=((128.5+c*X+s*Z|0)<<16)|(n&0x00ff00)|(128.5+c*Z-s*X|0);
-     V[nv+5]=a[j+5];V[nv+6]=a[j+6];V[nv+7]=a[j+7];nv+=8
-    };
-    // Stitches, rims and strips thinner than a quarter of a dot cannot be told apart.
-    const thin=ERR45[step]*.25,e=(i,k)=>{const x=a[k]-a[i],y=a[k+1]-a[i+1],z=a[k+2]-a[i+2];return Math.sqrt(x*x+y*y+z*z)},slim=j=>{
-     if(!step)return false;
-     const A=e(j,j+9),B=e(j+9,j+18),C=e(j+18,j),s=(A+B+C)/2;
-     return 2*Math.sqrt(max(0,s*(s-A)*(s-B)*(s-C)))/max(A,B,C)<thin
-    };
-    const same=(i,j)=>{for(let k=0;k<8;k++)if(a[i+k]!==a[j+k])return false;return true};
-    for(let j=0;j<L;j+=27){
-     if(slim(j))continue;
-     const at=nv/8;for(let k=0;k<27;k+=9)put(j+k);
-     I[ni++]=at;I[ni++]=at+1;I[ni++]=at+2;
-     if(j+27<L&&same(j,j+27)&&same(j+18,j+36)){put(j+45);I[ni++]=at;I[ni++]=at+2;I[ni++]=at+3;j+=27}
-    }
-    const g=b.levels[step]={V:V.slice(0,nv),I:nv/8>65535?I.slice(0,ni):new Uint16Array(I.subarray(0,ni))};
+    const g=b.levels[step]=form5(win,b.r,b.q,p.rooms[b.q.room],uvs,ERR45[step]);
     bytes+=g.V.byteLength+g.I.byteLength;return g
   }
+  // 처음 보일 벌은 층을 조립하는 동안 딴 줄기 몇 개가 나누어 만듦(12/29: 진열 655칸·세모 백만 개 = 여는 시간의 셋 중 하나).
+  // 같은 함수(글 그대로)에 같은 자료를 주므로 값이 같음. 못 만들거나 늦으면 prepare 가 그 자리에서 만듦. 끄기 &crew47=0
+  const crew=(()=>{
+   if(!win.Worker||!win.Shops26?.crew47||!win.Outfit35?.ink47||/[?&]crew47=0(&|$)/.test(location.search))return null;
+   try{
+    const step=win.Fine45?.level(ERR45,innerHeight/readPose()[5])||0,k=win.Outfit35.ink47(),jobs=all.slice(),n=min(6,max(1,(navigator.hardwareConcurrency||2)-1)),gr=win.Shops26.data['5F']?.gr||{};
+    const code='const Q='+JSON.stringify({row:k.row,len:k.len})+';'+k.hash+';const DATA={};const win={Outfit35:{ink:(s,n=0)=>Q.row[((hash(String(s))>>>0)+n)&7],len:()=>Q.len}};'
+     +'{'+win.Shops26.crew47()+';win.Shops26={goods}}let pool5=new Float64Array(1<<18),sV=new Float32Array(0),sI=new Uint32Array(0);const ends5='+JSON.stringify(ends5)+';'+bay5+';'+form5
+     +";onmessage=e=>{const out=[],move=[];for(const [i,r,q,room,uvs,Q,gr] of e.data){DATA['5F']={gr:{[r[0]]:gr}};const g=form5(win,r,q,room,uvs,Q);out.push([i,g]);move.push(g.V.buffer,g.I.buffer)}postMessage(out,move)}";
+    const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+    return new Promise(done=>{
+     let live=n;const crew=[];
+     const quit=w=>{w.terminate();if(!--live){URL.revokeObjectURL(url);done()}};
+     const next=w=>{const L=jobs.splice(0,12).filter(b=>!b.levels[step]);if(!L.length)return quit(w);
+      w.postMessage(L.map(b=>[all.indexOf(b),b.r,b.q,{tints:p.rooms[b.q.room].tints},uvs,ERR45[step],gr[b.r[0]]]))};
+     for(let i=0;i<n;i++){const w=new Worker(url);crew.push(w);
+      w.onmessage=e=>{for(const [i,g] of e.data){const b=all[i];if(!b.levels[step]){b.levels[step]=g;bytes+=g.V.byteLength+g.I.byteLength}}ms.crew=(ms.crew||0)+e.data.length;next(w)};
+      w.onerror=e=>{e.preventDefault?.();ms.crewError=e.message;jobs.length=0;quit(w)};
+      next(w)}
+    })
+   }catch(e){ms.crewError=String(e);return null}
+  })();
+  if(crew)C.retailReady20=Promise.all([C.retailReady20,crew]);
   // While a finger moves nothing is built. A display shows the form it already has (same goods, outline
   // within a dot or two) and the exact one for this zoom follows in idle slices, all at once.
   const SPINE=0
-  function form(b,step){return prepare(b,step)}
+  // 12/29(렉): 배율이 바뀌는 순간 진열대 수십 채를 한 장에 다시 지어 200~800 ms 멈췄음 → 한 장에 6 ms 어치만 짓고, 나머지는 가진 벌로 그리다가 다 지으면 한꺼번에 바꿈
+  let spent47=0;const pend47=[]
+  function form(b,step){
+   if(b.levels[step]||globalThis.ANS_LAG47===false)return prepare(b,step)
+   const has=b.levels.find(g=>g);if(has&&spent47>6){pend47.push([b,step]);return has}
+   const t=performance.now(),g=prepare(b,step);spent47+=performance.now()-t;return g
+  }
+  // 남은 것을 조금 더 지음: 1 = 더 있음, 2 = 방금 다 됨, 0 = 없음
+  function build47(){
+   if(!pend47.length)return 0
+   const t=performance.now();while(pend47.length&&performance.now()-t<6)prepare(...pend47.pop())
+   return pend47.length?1:2
+  }
   // Clipping uses the entire display volume of the held field. No ranking, no allowance.
   function render(cam,fr,step){
    if(win.Outfit35){win.Outfit35.refresh("5F",all,()=>{for(let b of all)b.levels.length=0})}
-   frame++;
+   frame++;spent47=0;pend47.length=0;
    const items=[];let v=0,k=0;
    for(const b of all)if(fr.intersectsSphere(b.sphere)){b.last=frame;const g=form(b,step);items.push([b,g]);v+=g.V.length/8;k+=g.I.length}
    room5(v,k);v=k=0;
@@ -1634,7 +1680,7 @@ if(fam==='연'){
   ms.endPegs=defs.filter(e=>ends5[e[1]]).length;
   ms.straightRails=new Set(defs.flatMap(e=>e[6].filter(t=>t[1]==='같은 방향 옆걸이').map(t=>t[13]))).size;
   ms.forwardOnStraight=defs.reduce((sum,e)=>sum+e[6].reduce((s,t)=>s+(t[1]==='같은 방향 옆걸이'&&Math.abs(t[12])!==90?t[9]*t[10]:0),0),0);
-  const api={render,all};U.store5={render,mesh,all,bytes:()=>bytes};return api
+  const api={render,all,build47,get late47(){return pend47.length>0}};U.store5={render,mesh,all,bytes:()=>bytes};return api
  }
 
  let merchandisingRow=false;
@@ -2986,12 +3032,14 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
    const lid=!!C.groups.sliceLid?.visible,flat=cam.isOrthographicCamera,low=flat&&pose[4]>.00001;
    const next=flat?pick(pose[5]):0;
    win.Outfit35?.refresh("5F",U,()=>{heldSpan=0})
+   if(sales5?.build47?.()===2)heldSpan=0;
+   if(sales5?.late47)(win.B5?.inner46||win.B5?.resize)?.();
    if(lid===top&&low===down&&next===level&&covered(cam,pose[5]))return;
    top=lid;down=low;level=next;wide=level>1?1.16:level?1.25:1.35;heldSpan=flat?pose[5]*wide:0;field.makeScale(1/wide,1/wide,.2);
    hold.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(flat)hold.premultiply(field);
    fr.setFromProjectionMatrix(pr.copy(hold).multiply(mat));
    log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(show,down),0);
-   if(sales5)log.visibleTriangles+=sales5.render(cam,fr,level);
+   if(sales5){log.visibleTriangles+=sales5.render(cam,fr,level);if(sales5.late47)(win.B5?.inner46||win.B5?.resize)?.()}
   };
   if(sales5)sales5.settled=()=>{heldSpan=0;win.dirty26?.()};
   const kit=C.fashion19,old=kit.update,release=kit.dispose;
@@ -4369,7 +4417,8 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
     for(let [pts,c]of [[[A,C,M],'#59755c'],[[C,B,M],'#7d9a70'],[[M,B,D],'#617e52'],[[M,D,A],'#3f5a47']])addFace('finish',pts,c,null,0,null,0,true)
    }return
   }
-  if(k==='shutter'||k==='hang'){
+  if(k==='shutter')return/* 방화셔터는 escalator26.js */;
+  if(k==='hang'){
    baseZ=0;
    const hanging=k==='hang',z=hanging?2.35:2.65,span=hanging?.60:.3,th=hanging?.08:d;
    b(0,0,z,w,th,span,hanging?dusk:opal,'M23');

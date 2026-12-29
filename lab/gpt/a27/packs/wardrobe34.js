@@ -57,7 +57,7 @@ function validate(p,id){
 function shape(id,arg={}){
  const item=db.get(id);check(item,'없는 옷 '+id)
  const seed=arg.seed??0,k=hash(String(seed)+'/'+id)
- const ctx=Object.freeze({id,칸:item.칸,누구:arg.누구??item.누구[0],나이:arg.나이??item.나이[0],계절:arg.계절??season(),상태:arg.상태??'착용',색:color(arg.색??item.색[k%item.색.length]),seed,THREE:G.THREE,part})
+ const ctx=Object.freeze({id,칸:item.칸,누구:arg.누구??item.누구[0],나이:arg.나이??item.나이[0],계절:arg.계절??season(),상태:arg.상태??'착용',색:color(arg.색??item.색[k%item.색.length]),seed,THREE:G.THREE,part,겉만:arg.겉만===true/* 이름표만 필요할 때: 맞춤 옷본(W·M)이 모양을 안 만듦 */})
  const raw=item.모양(ctx)
  check(raw&&typeof raw==='object',id+' 모양 반환값')
  const q=Array.isArray(raw)?{parts:raw}:raw,무늬=q.무늬??'민무늬',형=q.형||'기본'

@@ -329,7 +329,7 @@ window.StreetFoot=(()=>{
     for(const p of living)if(!(p.in38&&globalThis.Day33?.minute<630)&&abs((p.actual38?.x??p.x)-x)<1.24)dist=min(dist,abs((p.actual38?.z??p.z)-z))
     const open=Math.round(6*max(0,min(1,(2.68-dist)/1.62)))/6
     const target38=max(open,window.MomBLD&&window.Day33?MomBLD.door(Day33.minute,x,z):0,window.Audit38?.doorDemand?.(d.id,window.Life20?.center6?.poses||[])||0)
-    if(target38!==d.open){d.setOpen(target38);dirty=true}
+    if(target38!==d.open){d.setOpen(target38);if(!(lower&&window.B5?.patch46?.([{x,y:1.4,z,r:4.5}])))dirty=true}/* 층 보기: 정문에 사람이 지날 때마다 바깥을 통째로 다시 그리던 것(깨어난 장의 7~8할) → 문 둘레 네모만 다시 그림(12/27) */
    }
   }
   // 모는 사람: 도로의 차·버스·트럭·택시·오토바이마다 한 명. 오토바이는 안전모

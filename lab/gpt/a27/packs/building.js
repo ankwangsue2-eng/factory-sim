@@ -702,7 +702,7 @@ VAC.forEach(([x,z,nx,nz,w,h,y],i)=>{const u0=i*.5,u1=u0+.5,vx=nz,vz=-nx;const P=
 const vacDraw=free=>{const g=vcv.getContext('2d',{willReadFrequently:true});VAC.forEach(([,,,,,,,nm,cap],i)=>{const x=i*256,f=free?free[i]:cap;g.fillStyle='#141516';g.fillRect(x,0,256,128);const fam='"Noto Sans KR","Pretendard",sans-serif';g.textBaseline='middle';
  g.fillStyle='#F4F0E8';g.textAlign='left';g.font='700 30px '+fam;g.fillText('야외 주차',x+14,40);g.font='600 22px '+fam;g.fillStyle='#C9AE7C';g.fillText(cap+'면',x+16,86);
  g.textAlign='right';if(f<=0){g.fillStyle='#e0473c';g.font='800 56px '+fam;g.fillText('만차',x+242,66)}else{g.fillStyle='#4fd17e';g.font='700 66px '+fam;g.fillText(String(f),x+242,68)}});vtex.needsUpdate=true};
-vacDraw(null);API.vac26=vacDraw;
+vacDraw(null);API.vac26=vacDraw;vacDraw.at46=VAC.map(([x,z,,,w,h,y])=>({x,y:y+h/2,z,r:Math.hypot(w,h)/2+.3}));
 // ---------- 램프 입구 이름 문틀 + 층별 빈칸 안내판(광수 10:55·10:56) ----------
 // 문틀: 램프 땅 쪽 끝 위 가로 보(높이 제한 아래로 안 내려옴), 판 = 짙은 차콜 + 금색 가는 선 + 작은 글씨(들어가는 곳 IN / 나가는 곳 OUT / 직원 전용 STAFF ONLY), 앞·뒤 두 면
 // 안내판: 손님 들어감 램프 입구(서쪽 길 마당 옆) — 검은 판 'P 주차 안내' + 층마다 남은 칸(초록 LED 숫자, 0이면 빨간 FULL), 직원 램프 입구 = 작은 판(B1 직원)
@@ -6098,7 +6098,8 @@ function drain24(vc){
     const c=C(col),P=[[A[0],h0,A[2]],[B[0],h0,B[2]],[B[0],h1,B[2]],[A[0],h0,A[2]],[B[0],h1,B[2]],[A[0],h1,A[2]]];
     for(const p of P){vc.p.push(...p);vc.n.push(nx,0,nz);vc.c.push(c.r,c.g,c.b)}};
   const W=(x,y,h)=>[x,h,-y];
-  const roofY=(x,z)=>{let best=null;for(const [a,b,c] of ROOF.top){
+  const top47=ROOF.top.map(t=>[Math.min(t[0][0],t[1][0],t[2][0])-.01,Math.max(t[0][0],t[1][0],t[2][0])+.01,Math.min(t[0][2],t[1][2],t[2][2])-.01,Math.max(t[0][2],t[1][2],t[2][2])+.01,t])/* 그 자리를 덮을 수 없는 세모는 건너뜀 */
+  const roofY=(x,z)=>{let best=null;for(const q of top47){if(x<q[0]||x>q[1]||z<q[2]||z>q[3])continue;const [a,b,c]=q[4];
     const d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-9)continue;
     const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,w=1-u-v;
     if(u<-1e-6||v<-1e-6||w<-1e-6)continue;const y=u*a[1]+v*b[1]+w*c[1];if(best===null||y>best)best=y}return best};

@@ -68,7 +68,7 @@ let fb=null
 const fit={shrunk:0,back:0,survey:0}
 function plainMaps(m){
  const p=R.properties.get(m).currentProgram
- if(!p)return null
+ if(!p?.fragmentShader)return null
  let q=names.get(p)
  if(q!==undefined)return q
  const gl=R.getContext(),fs=gl.getShaderSource(p.fragmentShader)||'',vs=gl.getShaderSource(p.vertexShader)||''
@@ -232,13 +232,15 @@ function tend(real){
 function look(run,queue=true){/* queue = 처음 보는 셰이더를 줄(link46)에 세워 두고 몇 개인지 셈. 층을 열 때는 안 함: 올리기가 끝난 뒤 firsts 가 함(도안팀 24번) */
  if(firstOn)hook()
  const at=R.attributes26,up=at.update,clear=R.clear,shadow=R.shadowMap.needsUpdate
- const need={attr:new Map(),tex:new Set(),geo:new Set(),scenes:new Set(),mats:new Set(),news:new Set()}
+ const need={list:[],depth:0,attr:new Map(),tex:new Set(),geo:new Set(),scenes:new Set(),mats:new Set(),news:new Set()}
  const note=(a,type)=>{a=own(a);if(a&&!need.attr.has(a))need.attr.set(a,type)}
  at.update=note;R.clear=()=>{}
  const draw46=R.renderBufferDirect
- R.renderBufferDirect=(cam,scene,g,m,o,q)=>{if(firstOn&&queue){const p=ask(cam,scene,g,m,o,q);if(p&&!known.has(p))need.news.add(p)}if(scene)need.scenes.add(scene);need.mats.add(m);need.geo.add(g);if(g.index)note(g.index,34963);maps(m,t=>need.tex.add(t));if(scene?.environment?.isTexture)need.tex.add(scene.environment)}
+ R.renderBufferDirect=(cam,scene,g,m,o,q)=>{if(firstOn&&queue){const p=ask(cam,scene,g,m,o,q);if(p&&!known.has(p))need.news.add(p)}need.list.push({c:cam,s:scene,g,m,o,q,side:m.side,st:R.replay26?.state(),rt:R.getRenderTarget(),planes:R.clippingPlanes,local:R.localClippingEnabled});if(scene)need.scenes.add(scene);need.mats.add(m);need.geo.add(g);if(g.index)note(g.index,34963);maps(m,t=>need.tex.add(t));if(scene?.environment?.isTexture)need.tex.add(scene.environment)}
  later.clear();G.GPU46.dry=true
- try{run()}finally{G.GPU46.dry=false;at.update=up;R.renderBufferDirect=draw46;R.clear=clear;R.shadowMap.needsUpdate=shadow;R.setRenderTarget(null)}
+ // 그리기마다 등·그늘 상태를 따로 남김(같은 장면을 여러 번 그려도 앞 것이 안 덮이게): 되풀이 그리기(replay)가 씀
+ const show46=R.render;R.render=function(...v){need.depth++;try{return show46.apply(R,v)}finally{if(!--need.depth)R.replay26?.fresh()}}
+ try{run()}finally{R.render=show46;G.GPU46.dry=false;at.update=up;R.renderBufferDirect=draw46;R.clear=clear;R.shadowMap.needsUpdate=shadow;R.setRenderTarget(null)}
  for(const g of need.geo)for(const k in g.attributes)note(g.attributes[k],34962)
  return need
 }
@@ -271,26 +273,57 @@ function missing(need){
  }
  return list
 }
+// 큰 사진을 딴 줄기에서 미리 풀어 올리기(12/29). 전에는 올리는 순간 화면 일꾼이 사진을 처음부터 풀어(2048 한 장 0.1초 남짓) 층마다 0.4~0.9초 멈췄음.
+// 푸는 값은 그대로(색 바꿈·투명 곱하기 없음). 못 풀거나 크기가 다르면 예전 길. 한꺼번에 푸는 것은 96 MB 까지. 끄기 &bit47=0
+const bitOn=on&&new URLSearchParams(location.search).get('bit47')!=='0'&&!!G.createImageBitmap
+const bits=new Map();let bitMB=0
+const bitty=t=>bitOn&&!t.k46&&!fitOn&&t.image instanceof HTMLImageElement&&t.image.naturalWidth*t.image.naturalHeight>250000&&!!t.image.src&&!t.premultiplyAlpha&&!t.isCubeTexture&&!t.mipmaps?.length&&t.unpackAlignment===4&&!!t.source
+function bit(t){
+ if(!bitty(t))return null
+ const i=t.image,k=i.src+(t.flipY?'|f':'|'),mb=i.naturalWidth*i.naturalHeight*4/1e6
+ let q=bits.get(k);if(q)return q
+ if(bitMB&&bitMB+mb>96)return null
+ bitMB+=mb
+ q=fetch(i.src,{cache:'force-cache'}).then(r=>r.ok?r.blob():null).then(b=>b&&createImageBitmap(b,{premultiplyAlpha:'none',colorSpaceConversion:'none',...(t.flipY?{imageOrientation:'flipY'}:{})})).then(b=>{if(b&&(b.width!==i.naturalWidth||b.height!==i.naturalHeight)){b.close();b=null}return b||null}).catch(()=>null)
+ q.k=k;q.mb=mb;bits.set(k,q);return q
+}
+function unbit(q){if(q&&bits.get(q.k)===q){bits.delete(q.k);bitMB-=q.mb;q.then(b=>b?.close())}}
+// 풀어 둔 것이 있으면 그것으로 올림(three 가 보는 그림만 잠깐 바꿔 끼움)
+async function put(t){
+ const q=bit(t),b=q&&await q
+ if(!b){if(q)unbit(q);return ()=>R.initTexture(t)}
+ return ()=>{const s=t.source,d=s.data;s.data=b;try{R.initTexture(t)}finally{s.data=d;unbit(q)}}
+}
 async function send(need,my){
  const list=missing(need)
+ for(const [tex,o] of list)if(tex&&!bit(o)&&bitty(o))break
  if(!list.length||!G.Link46)return sendAll(list,my)
  try{await G.Link46.rest(()=>my===token&&!lost());return my===token&&!lost()?await sendAll(list,my):0}finally{G.Link46.go()}
 }
 async function sendAll(list,my){
+ if(bitOn)list=list.filter(q=>!q[0]||!bitty(q[1])).concat(list.filter(q=>q[0]&&bitty(q[1])))/* 사진은 풀리는 동안 다른 것부터 */
  let start=performance.now(),sum=0,total=0,since46=0
  for(let i=0;i<list.length;i++){
   const [tex,o,type]=list[i]
   // 큰 사진은 그리는 일과 따로 미리 풀어 둠(올리는 순간 푸느라 멈추던 것)
-  if(tex&&o.image instanceof HTMLImageElement&&o.image.width*o.image.height>250000&&o.image.decode){try{await o.image.decode()}catch{};if(my!==token||lost())return total}
+  let go=null
+  if(tex&&bitty(o)){
+   for(let j=i+1;j<list.length&&bit(list[j][1]);j++);
+   const t=performance.now();go=await put(o);start+=performance.now()-t/* 기다린 것은 일한 때가 아님 */
+   if(my!==token||lost()){for(const q of [...bits.values()])unbit(q);return total}
+  }else if(tex&&o.image instanceof HTMLImageElement&&o.image.width*o.image.height>250000&&o.image.decode){try{await o.image.decode()}catch{};if(my!==token||lost())return total}
   R.states26.reset()/* 다른 물건의 묶음(VAO)에 차례표가 끼어들지 않게 */
   const n=tex?texSize(o):0
-  if(tex){R.initTexture(o);fitOne(o)}else R.attributes26.update(o,type)
+  if(tex){go?go():R.initTexture(o);fitOne(o)}else R.attributes26.update(o,type)
   const size=tex?n:attrSize(o);sum+=size;total+=size
   const ms=performance.now()-start
   if(ms>SLICE||sum>STEP){
    stats.longest=Math.max(stats.longest,ms);stats.frames++
-   R.getContext().flush();G.R6Health?.pulse?.();await boot.frame()
-   since46+=sum;if(since46>40e6){since46=0;if(!await settle(my))return total}/* 40 MB 마다 카드가 다 받을 때까지 */
+   if(swift47){if(!await settle(my))return total}/* 20 MB(또는 9 ms)마다 카드가 다 받을 때까지 */
+   else{
+    R.getContext().flush();G.R6Health?.pulse?.();await boot.frame()
+    since46+=sum;if(since46>40e6){since46=0;if(!await settle(my))return total}/* 40 MB 마다 카드가 다 받을 때까지 */
+   }
    if(my!==token||lost())return total
    start=performance.now();sum=0
   }
@@ -362,26 +395,84 @@ function hook(){
  clear46=R.clear;update46=R.attributes26.update
  R.renderBufferDirect=function(c,s,g,m,o,q){raw46.call(this,c,s,g,m,o,q);const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p);if(!drawn.has(g))drawn.add(g);if(!drawn.has(m))drawn.add(m);if(o&&!drawn.has(o)&&p)drawn.add(o)}
 }
+// gpu47: 그래픽카드에 일을 쉬지 않고 이어 주는 세 가지(미리 만든 셰이더 shade47 · 목록 되풀이 replay · 기다림 줄이기 tock).
+// 그림은 같음을 확인했으나 진짜 윈도우 그래픽카드에서 끊김이 없는지는 아직 못 봄 → &gpu47=1 일 때만 켬(12/30). 끊김 시험을 통과하면 여기와 shade47.js 의 조건만 뒤집으면 됨
+const swift47=/[?&]gpu47=1(&|$)/.test(location.search)
 async function settle(my,max=20000){/* 그래픽카드가 여기까지 끝낼 때까지 */
  const gl=R.getContext(),f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t=performance.now()
  gl.flush()
  while(f){
-  G.R6Health?.pulse?.();await boot.frame()
+  G.R6Health?.pulse?.();await tock()
   if(my!==token||lost())return false
   if(gl.getSyncParameter(f,gl.SYNC_STATUS)===gl.SIGNALED||performance.now()-t>max)break
  }
  if(f)gl.deleteSync(f)
  return true
 }
+// 다음 일감까지만 비킴(다음 화면 장까지 안 기다림). 그래픽카드가 끝냈나를 자주 물어봄: 전에는 물을 때마다 한 장(17 ms)씩 쉬어 층마다 0.3~0.8초를 그냥 보냈음(12/29)
+const door47=G.MessageChannel?new MessageChannel():null,wake47=[];let shown47=0
+if(door47)door47.port1.onmessage=()=>wake47.shift()?.()
+function tock(){
+ const t=performance.now()
+ if(!swift47||!door47||t-shown47>50){return boot.frame().then(()=>{shown47=performance.now()})}/* 0.05초마다 한 번은 화면에 자리를 내줌 */
+ return new Promise(ok=>{wake47.push(ok);door47.port2.postMessage(0)})
+}
 const dot=G.THREE?new G.THREE.Vector4(0,0,1,1):null
-async function firsts(run,again,my){
+const heavy=(g,o)=>(g.index?g.index.count:g.attributes.position?.count||0)/3*(o.isInstancedMesh?o.count:Number.isFinite(g.instanceCount)?g.instanceCount:1)
+// look 이 적어 둔 그리기 목록에서 처음 그리는 것만 몇 개씩 한 점으로 그려 봄(12/29). 전에는 몇 개 그릴 때마다 장면 전체(사람·문·가림 셈까지)를 다시 돌려 1층은 여덟 번 = 1.5초였음.
+// 나누는 크기·기다림은 아래 firsts 와 같음. 목록에 없던 것은 firsts 가 뒤이어 한 번 돌며 마저 함
+async function replay(list,my,row,tried){
+ if(!swift47||!R.replay26||/[?&]replay47=0(&|$)/.test(location.search))return
+ let many=2,rest=list.filter(r=>r.s&&r.st)/* 그림자 재료는 한 벌을 돌려 쓰므로 뺌 */
+ const at=R.attributes26,up=at.update,need1=a=>{const q=own(a);return !!q&&!at.get(q)},t0=performance.now()
+ for(let turn=0;rest.length&&turn<400;turn++){
+  const wait=new Set(),next=[],t=performance.now(),draw=R.renderBufferDirect,was=R.getRenderTarget(),back=aside()
+  let n=0,odd=0,tris=0,mb=0,over=false,i=0
+  at.update=(a,type)=>{if(need1(a))up(a,type)}
+  try{
+   while(i<rest.length&&!over){
+    const f=rest[i]
+    R.setRenderTarget(f.rt);R.state.scissor(dot);R.state.setScissorTest(true)
+    R.replay26.run(f.st,f.planes,f.local,f.c,()=>{
+     for(;i<rest.length;i++){
+      const r=rest[i];if(r.st!==f.st||r.rt!==f.rt||r.c!==f.c)break
+      const {c,s,g,m,o,q}=r,side=m.side;if(side!==r.side){m.side=r.side;m.needsUpdate=true}
+      try{
+       const p=ask(c,s,g,m,o,q);if(!p)continue
+       const news=!known.has(p)&&!tried.has(p)&&!G.Shade47?.ready(p.program)
+       if(!news&&drawn.has(g)&&drawn.has(m))continue
+       if(!ready46(p)){wait.add(p);next.push(r);continue}
+       const T=heavy(g,o),B=drawn.has(g)?0:geoSize(g)
+       if(news&&n>=many||odd>=200||n+odd&&(tris+T>(n||news?4e5:1e6)||mb+B>24e6)){over=true;break}
+       tris+=T;mb+=B;if(news)n++;else odd++
+       tried.add(p);draw.call(R,c,s,g,m,o,q)
+      }finally{if(m.side!==side){m.side=side;m.needsUpdate=true}}
+     }
+    })
+   }
+  }finally{at.update=up;R.state.setScissorTest(false);back();R.setRenderTarget(was)}
+  rest=next.concat(rest.slice(i));row.n+=n;row.odd=(row.odd||0)+odd;row.turns++
+  if(n||odd){
+   if(!await settle(my))return
+   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms));if(n)many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
+  }
+  if(wait.size&&!over){
+   const all=[...wait];row.wait=Math.max(row.wait||0,all.length)
+   do{G.R6Health?.pulse?.();R.getContext().flush();await boot.frame();if(my!==token||lost())return}while(!all.some(ready46)&&performance.now()-t0<30000)
+   if(performance.now()-t0>=30000)return
+  }
+ }
+}
+async function firsts(run,again,my,list){
  if(!firstOn)return
  hook()
  const t0=performance.now(),row=stats.first={n:0,turns:0,longest:0,ms:0}
  const tried=new Set()/* 두 번 하지 않게 */
+ if(list)await replay(list,my,row,tried)
+ if(my!==token||lost())return
+ // 장면을 한 번 더 돌아 남은 것(두 번째 돌 때만 그려지는 것·그림자)을 챙김. 새것이 없으면 한 번으로 끝남
  // 사람 자리 등 장마다 고치는 자료는 이 동안 다시 올리지 않음(열다섯 번 되풀이하며 같은 것을 백 MB 넘게 밀어 넣던 것: 12/29 1층 들어간 직후 끊김). 마지막 진짜 그리기 때 한 번만 올라감
  const at=R.attributes26,up=at.update,need1=a=>{const q=own(a);return !!q&&!at.get(q)}
- const heavy=(g,o)=>(g.index?g.index.count:g.attributes.position?.count||0)/3*(o.isInstancedMesh?o.count:Number.isFinite(g.instanceCount)?g.instanceCount:1)
  let many=2
  for(let turn=0;turn<300;turn++){
   const draw=R.renderBufferDirect,clear=R.clear,shadow=R.shadowMap.needsUpdate,t=performance.now(),wait=new Set()
@@ -394,7 +485,7 @@ async function firsts(run,again,my){
    const p=ask(c,s,g,m,o,q)
    if(!p)return
    // 셰이더는 아는 것이라도 처음 그리는 모양·재료는 그래픽카드가 자료를 옮기고 고쳐 담느라 오래 걸림: 이것도 한 점으로 나누어 먼저 그림
-   const news=!known.has(p)&&!tried.has(p)
+   const news=!known.has(p)&&!tried.has(p)&&!G.Shade47?.ready(p.program)/* 미리 만들어 한 번 그려 본 것은 새것이 아님 */
    if(!news&&drawn.has(g)&&drawn.has(m))return
    if(!ready46(p)){wait.add(p);return}/* 아직 만드는 중: 다음 차례에 */
    const T=heavy(g,o),B=drawn.has(g)?0:geoSize(g)
@@ -433,11 +524,12 @@ async function prepare(run,again){
  let done
  const p=busy=new Promise(ok=>{done=ok})
  try{
-  const need=look(run,false);again?.()
+  G.boot.event('gpu-look');const need=look(run,false);again?.()
   fitAll(need.scenes);queue46.length=0;lastPx=0
   const seen=performance.now()-t,freed=trim(need),sent=(await rest46(my),await send(need,my))
-  await linked(my)
-  if(my===token&&!lost())await firsts(run,again,my)
+  G.boot.event('gpu-sent');await linked(my);G.boot.event('gpu-linked')
+  if(my===token&&!lost())await firsts(run,again,my,need.list)
+  need.list=null;G.boot.event('gpu-firsts')
   // 연 자리에서 곧바로 전체 보기로 넘어가도 문이 돌게(전에는 비어 있어 문을 건너뛰고 한 장에 몰려 6~9초 멈춤·끊김: 도안팀 21번)
   if(my===token)seen46=at
   stats.passes++;stats.last={look:Math.round(seen),ms:Math.round(performance.now()-t),freed:Math.round(freed/1e6),sent:Math.round(sent/1e6)}
@@ -466,7 +558,7 @@ function ahead(run,again){
  if(bytes<8e6&&!wait&&!news&&!later.size)return false
  const my=++token;let done
  const p=busy=new Promise(ok=>{done=ok});stats.held=(stats.held||0)+1
- ;(async()=>{try{await rest46(my);await send(need,my);await linked(my,20000);if(my===token&&!lost())await firsts(run,again,my)}catch(e){console.warn('[gpu46] 확대',e)}finally{row.ms=Math.round(performance.now()-t);guard46=2;if(busy===p)busy=null;dirty=true;done()}})()
+ ;(async()=>{try{await rest46(my);await send(need,my);await linked(my,20000);if(my===token&&!lost())await firsts(run,again,my,need.list);need.list=null}catch(e){console.warn('[gpu46] 확대',e)}finally{row.ms=Math.round(performance.now()-t);guard46=2;if(busy===p)busy=null;dirty=true;done()}})()
  return true
 }
 // 가만히 보는 중에 처음 나타난 물건(옷 갈아입은 사람 등)의 셰이더가 아직 안 됐으면, 화면 전체를 멈추는 대신 그 물건만 몇 장 늦게 그림(12/29).
@@ -496,7 +588,7 @@ function holding(){
  return false
 }
 function soft(p,scene,o,had){
- if(known.has(p)||!scene?.isScene||scene.children.length<2||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return true
+ if(known.has(p)||G.Shade47?.ready(p.program)||!(scene?.children?.length>1)/* 장면 없이 그리면 three 가 children 없는 빈 장면을 넘김 → 지하 2~5층이 안 열렸음(12/30) */||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return true
  if(had&&(R.getRenderTarget()||drawn.has(o)))return keep46(p)/* 화면에 바로 그리는 층(지하 1층)에서 아직 한 번도 안 보인 물건은 아래처럼 늦게 나타나게 */
  const t=performance.now(),at=pend46.get(p)
  if(ready46(p)){// 다 된 것도 처음 그리는 순간이 무거우므로 한 장에 하나만
@@ -607,5 +699,5 @@ function sweep(real){
  stats.now=Math.round(n/1e6)
 }
 if(G.Link46)G.Link46.idle=()=>{if(lost())return;if(lower&&!loadingFloor)B5?.resize();dirty=true}/* 미뤄 둔 그림을 마저 올리게 한 번 새로 그림 */
-G.GPU46={get shots(){return shots},on,stats,queued,softly,truly,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
+G.GPU46={get shots(){return shots},on,stats,queued,softly,truly,calm,scout,later,dry:false,bit,put,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
 })(globalThis)

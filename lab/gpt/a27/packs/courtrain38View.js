@@ -6,7 +6,7 @@ const CR=G.CourtRain38,{min,max,sin,cos,hypot,abs,PI,floor}=Math,{plan:P,step:sm
 const mix=(a,b,t)=>a+(b-a)*t,V=(a,b,t)=>a.map((x,i)=>mix(x,b[i],t)),up=(p,h)=>[p[0],p[1]+h,p[2]]
 const CREAM=0xf5edd7,IRON=0x384751,WOOD=0xa56a43,BRASS=0xb48750,ICE=0xe3f4fb,YELLOW=0xffbb27,SLATE=0x3b5260,BLUE=0x809598
 const on=()=>G.ANS_COURTRAIN38!==false
-let sim,scene,ink,wetLayer,live=false,init,rev=0,sky=[],bundle=[],plants=[],lines=[],stamp=-1
+let sim,scene,ink,wetLayer,live=false,init,rev=0,sky=[],bundle=[],plants=[],lines=[],stamp=-1,was47=''
 // 층에서 방금 그린 명부와 같은 관절 행에 손에 든 것만 더한다. 사람 몸을 한 번 더 그리지 않는다.
 const props38=[],motion38=new Set()
 let propsFloor=-1
@@ -65,7 +65,8 @@ function handProps(g,f){
    g.rod(p,up(p,.128),.038,CREAM,10,.05);g.rod(up(p,.128),up(p,.14),.054,0x6b3925,10)
   }else G.Weather35.setWeatherGear(g,o.p,o.u,0,o.color,0,.04)
  }
- props38.length=0
+ // 두세 박자(rest26.js)의 쉬는 장에는 사람 쪽이 새로 안 적으므로 지우지 않음(지우면 우산이 한 장 걸러 사라짐)
+ const B=G.Lag47?.beat;if(!(B?.on&&B.n-B.done.무리<4))props38.length=0
 }
 function register(list,g,data){
  if(!on()||!g?.attributes?.position)return
@@ -110,6 +111,13 @@ function align(reset=false){
  const fold=reset?0:site.fold,t=reset?0:site.stack,q=reset?0:max(wet,snow*.65)
  const key=[fold,t,q,G.Season40?.idx()].join('/')
  if(key===stamp)return
+ // 12/29(렉): 비가 오거나 마르는 내내 젖은 정도가 매 장 1/1000 씩 바뀌어, 그때마다 마당 나무 색 전부를 다시 칠하고(한 장 8~16 ms) 바깥까지 통째로 다시 그렸음
+ // → 눈에 보일 만큼(색 1/64, 접힘은 넓게 볼 때 1/30·가까이 1/150) 바뀌었거나 바뀜이 멈췄을 때만 맞춤
+ if(G.ANS_LAG47!==false&&!reset&&typeof stamp==='string'&&key!==was47){
+  was47=key;const a=stamp.split('/'),step=G.Lag47?.beat.on?1/30:1/150
+  if(a[3]===String(G.Season40?.idx())&&abs(a[0]-fold)<step&&abs(a[1]-t)<step&&abs(a[2]-q)<1/64)return
+ }
+ was47=key
  stamp=key;rev++
  for(const {g,p,n} of sky){
   const pos=g.attributes.position,a=pos.array
@@ -433,10 +441,13 @@ function paint(R,camera,f=0,day=0){
  const visible=(x,y,h,r=3.2)=>{bound.center.set(260+x,h+.85,18-y);bound.radius=r;return CR.reference||frustum.intersectsSphere(bound)}
  wetLayer.update(f,day,st)
  g.begin(day,R.getRenderTarget()?.texture.encoding||R.outputEncoding)
+ // 눈이 쌓이거나 녹는 동안(매 장 모양이 바뀜)에는 베끼지 않고 전처럼 만듦
+ const wet46=st.wet>.003||st.snow>.002||st.p>.008,calm46=st.snow===paint.snow46,keep=calm46?g.keep:(k,f)=>f();paint.snow46=st.snow
+ sim.map.doors.forEach((d,i)=>{if(d.f<=L&&visible(d.x,d.y,d.h))keep('문'+i+(wet46?'w':''),()=>entrance(g,d,st))})
+ sim.bridges.forEach((b,i)=>{if(b.f<=L&&visible((b.a+b.b)/2,b.y,H[b.f],(b.b-b.a)*.5+2.5))keep('다리'+i+'/'+st.snow,()=>bridge(g,b,st))})
+ if(L>=8)keep('눈'+st.snow,()=>shelterSnow(g,st.snow))
+ g.settled(calm46)
  for(const e of sim.sites)if(e.f<=L&&visible(e.x,e.y,H[e.f]))table(g,e)
- for(const d of sim.map.doors)if(d.f<=L&&visible(d.x,d.y,d.h))entrance(g,d,st)
- for(const b of sim.bridges)if(b.f<=L&&visible((b.a+b.b)/2,b.y,H[b.f],(b.b-b.a)*.5+2.5))bridge(g,b,st)
- if(L>=8)shelterSnow(g,st.snow)
  rainEffects(g,L,st);handProps(g,f)
  CR.cost={ownBodies:0,weather:g.end(),...CR.batchInfo()}
  const save=R.autoClear,reset=R.info.autoReset
