@@ -1,0 +1,117 @@
+== 7F 장 309 (도로) 폭 189 m · 113 ms
+106.9(0.0) drawB5 index.html:5546
+ 86.0(0.0) render commons.js:17772
+  56.9(0.5) paint day33Scene.js:231
+   42.7(0.5) paint people6.js:9907
+    16.3(3.2) batch.update restroom33.js:1471
+     13.1(0.0) batch.update moments17.js:1596
+      11.3(0.0) batch.update wardrobe34-view.js:1114
+       9.9(0.5) update people6.js:3358
+        6.5(0.0)  people6.js:1795
+         6.0(0.5) solve people6.js:709
+    10.6(0.0) Ks.render index.html:171
+  17.8(0.0) paint commons.js:16730
+   10.9(0.0) cull195 commons.js:16863
+    9.5(0.0) Ks.render index.html:171
+   6.0(0.5) full index.html:5033
+ 19.8(0.4) advance people6.js:9723
+  12.9(0.5) tick people6.js:9276
+== 7F 장 296 (도로) 폭 156 m · 97 ms
+95.2(0.0) render commons.js:17772
+ 71.3(0.0) paint day33Scene.js:231
+  40.8(0.0) paint people6.js:9907
+   24.5(0.5) batch.update moments17.js:1596
+    22.6(0.0) batch.update wardrobe34-view.js:1114
+     10.2(0.0) select45 crowdperf34.js:667
+      7.8(1.4) fitted42 wardrobe34-view.js:415
+       6.0(0.0) piece42 wardrobe34-view.js:380
+     11.0(0.6) update people6.js:3358
+      7.3(0.4)  people6.js:1795
+   4.9(2.6) focus29 people6.js:9501
+   4.9(0.0) Ks.render index.html:171
+  21.5(0.0) batch.update wardrobe34-view.js:1114
+   16.6(0.0) select45 crowdperf34.js:667
+    12.8(0.0) shape crowdperf34.js:164
+     9.8(8.0) fitted42 wardrobe34-view.js:415
+ 9.9(0.0) paint commons.js:16730
+  5.1(0.0) cull195 commons.js:16863
+ 7.9(0.5) wrap facility26.js:1864
+  6.5(1.9)  floor-7F.js:2014
+== 7F 장 308 (도로) 폭 188 m · 79 ms
+79.0(0.0) drawB5 index.html:5546
+ 73.0(0.8) render commons.js:17772
+  42.4(0.0) paint day33Scene.js:231
+   31.9(0.5) paint people6.js:9907
+    13.2(0.0) update streetFoot.js:476
+     7.4(0.0) batch.update wardrobe34-view.js:1114
+      6.5(0.0) update crowdperf34.js:846
+       6.0(0.0) update crowdperf34.js:495
+    7.9(0.0) batch.update moments17.js:1596
+     6.5(0.5) batch.update motions30.js:5410
+      6.0(0.5) batch.update wardrobe34-view.js:1114
+       4.6(0.5) update people6.js:3358
+    5.2(0.0) Ks.render index.html:171
+  16.0(0.0) paint commons.js:16730
+   8.8(0.0) cull195 commons.js:16863
+   6.0(0.0)  index.html:171
+    5.6(5.6) upload index.html:171
+  4.7(3.3) C.refresh commons.js:924
+ 6.0(0.5) life.advance people6.js:10088
+  5.5(0.0) sim.advance restroom33.js:1470
+   5.1(0.0) advance people6.js:9723
+== 7F 장 36 (다가가기) 폭 82 m · 73 ms
+70.8(0.0) render commons.js:17772
+ 43.8(0.0) batch.update wardrobe34-view.js:1114
+  33.8(2.3) fitted42 wardrobe34-view.js:415
+   18.8(18.3) bytesAt42 wardrobe34-view.js:314
+   11.9(10.5) lean45 wardrobe34-view.js:400
+  5.1(0.5) update people6.js:3358
+ 8.1(0.4) paint commons.js:16730
+  4.6(0.0) cull195 commons.js:16863
+   4.2(0.0) Ks.render index.html:171
+ 4.7(3.9)  floor-7F.js:2014
+== 7F 장 307 (도로) 폭 187 m · 68 ms
+66.7(0.0) drawB5 index.html:5546
+ 57.7(0.0) render commons.js:17772
+  38.8(0.0) paint day33Scene.js:231
+   28.4(4.3) e.paint crowdperf34.js:14
+    24.1(0.5) paint people6.js:9907
+     7.4(0.0) draw streetView.js:109
+      4.2(0.5) update streetFoot.js:476
+     7.0(0.0) batch.update moments17.js:1596
+      5.6(0.5) batch.update motions30.js:5410
+       5.1(0.0) batch.update wardrobe34-view.js:1114
+        4.2(0.5) update people6.js:3358
+     3.7(0.0) Ks.render index.html:171
+   3.9(0.0) batch.update wardrobe34-view.js:1114
+    3.4(0.0) update people6.js:3358
+  7.8(0.0) paint commons.js:16730
+   5.0(0.0) cull195 commons.js:16863
+    3.9(3.0) R.renderBufferDirect gpu46.js:363
+  6.0(0.9) sync floor-7F.js:2077
+   5.1(0.0) wrap facility26.js:1864
+    4.1(0.9)  floor-7F.js:2014
+ 6.0(0.0) advance people6.js:9858
+  5.5(0.0) sim.advance restroom33.js:1470
+   4.6(0.0) advance people6.js:9723
+== 7F 장 14 (다가가기) 폭 163 m · 64 ms
+63.3(1.3) render commons.js:17772
+ 30.3(0.0) paint people6.js:9907
+  21.9(0.5) batch.update moments17.js:1596
+   10.1(4.5) run moments17.js:1313
+   8.8(0.0) batch.update wardrobe34-view.js:1114
+    7.9(0.5) update people6.js:3358
+     3.7(0.0)  people6.js:1795
+  3.5(0.0) Ks.render index.html:171
+ 18.5(0.0) paint commons.js:16730
+  10.3(2.1) cull195 commons.js:16863
+   6.6(0.0) Ks.render index.html:171
+    6.1(2.6) Dt index.html:171
+     3.5(0.5) R.renderBufferDirect index.html:1936
+  7.2(0.0) Ks.render index.html:171
+   5.1(0.0) traverse index.html:171
+    4.6(0.0)  people6.js:7242
+     4.2(4.2) late people6.js:7212
+ 5.1(0.0) kit.update floor-7F.js:2207
+  4.7(0.0) wrap facility26.js:1864
+   3.5(2.1)  floor-7F.js:2014
