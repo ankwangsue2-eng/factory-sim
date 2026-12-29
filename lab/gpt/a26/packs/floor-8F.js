@@ -1366,6 +1366,17 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
    for(let k of [.24,.82])bezel(X,v+.014*s,z+.16*s+l*k,.0036*s,alloy,.002,7)
   }
  }
+ // 칼은 이 매장 어디서나 잠금 유리 안(가운데 섬 113 과 같은 방식): 칼 벽장 두 칸에 유리 여닫이(광수 12/29 "같은 물건은 같은 방식")
+ function knifeDoor(){
+  const v=d*.5+.012,lo=.125,Z=H-.05-lo
+  for(const s of [-1,1]){
+   glazed(s*w*.25,v,lo+Z*.5,w*.5-.012,Z,.071)
+   b(s*(w*.5-.009),v,lo,.013,.016,Z,brass)
+   b(s*.032,v+.015,1.0,.012,.02,.24,brass)
+  }
+  for(const z of [lo,lo+Z-.013])b(0,v,z,w-.005,.016,.013,brass)
+  b(0,v,lo,.011,.014,Z,brass)
+ }
  function kitchenWall(i){
   const ls=[.149,.551,.932,1.319,1.699];cabinetFrame(ls,'#e8cba3','#c8ac8b',oak);
   backOfCabinet(1);
@@ -1436,7 +1447,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
    b(.149,-.01,z,.667,.52,.019,'#c39d75',oak);
    caddy4(.039,-.074,z+.019,2,1.35);
    spoon4(.286,.017,z+.019,4,1.35);
-   knives4(.834,-.075,z,3,1.47);
+   caddy4(.834,-.075,z,3,1.3); // 칼은 유리장에만(12/29)
    detailLabel(i,.847,.195,z+.001)
   }else if(i===113)glassCase4();
   else if(i===114){
@@ -1656,7 +1667,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
    if(i===116){
     tools8('pan',-.822,0,z,21,1.48);
     tools8('utensil',.11,-.051,z,41,1.28);
-    tools8('knife',.697,-.041,z,22,1.34);
+    tools8('utensil',.697,-.041,z,22,1.34);
     for(let j=0;j<2;j++){
      const X=-.4+.602*j;
      metalBox(X,.064,z,.027,.317,.015,j?cedar:ink);
@@ -3249,6 +3260,7 @@ window.sectionFloors12[7]={"h":34.7,"rise":4.2,"name":"리빙(서 가구·침구
   U.bounds[n26]={v41:sets.finish.pos.length/3,i41:sets.finish.idx.length,kind:group,x,y,w,d,H,angle,poly:r.poly,z0:baseZ};
   if(group==='stage')continue;
   if(!body26&&!['part','sign','fit'].includes(group))floorShadow(baseZ?.006:.036,w,d);
+  if(j===100||j===101)knifeDoor()
   if(gallery4(j,r))continue;
   const spec=stock2[j];
   if(spec){

@@ -369,16 +369,15 @@
       let bottom=y;
       for(const H of fitted.concat([h])){
         let top=H===h?z:H-.018;
-        const path=[[-c,bottom,bottom===y&&!tight?'metal':'glass']];
-        if(bottom===y&&!tight)path.push([-c,y+.013,'glass']);
-        if(H===h)path.push([-c,h-lip,'light'],[-c,z,'light'],[-c+.014,z,'glass'],
-          [c-.014,z,'light'],[c,z,'light'],[c,h-lip,'glass']);
+        // 유리는 한 겹만 그림(광수 12/29 "유리는 투명"): 안쪽 면까지 두 겹이라 상품이 뿌옇던 것. 선반 유리는 그대로
+        const path=[[-c,bottom,bottom===y&&!tight?'metal':null]];
+        if(bottom===y&&!tight)path.push([-c,y+.013,null]);
+        if(H===h)path.push([-c,h-lip,'light'],[-c,z,'light'],[-c+.014,z,null],
+          [c-.014,z,'light'],[c,z,'light'],[c,h-lip,null]);
         else path.push([-c,top,'glass'],[c,top,'glass']);
         if(bottom===y&&!tight)path.push([c,y+.013,'metal']);
         path.push([c,bottom,bottom===y?'paint':'glass']);
         sweep(path,g,null);
-        if(first)pane(l,c,bottom,top,1,'glass');
-        if(last)pane(r,c,bottom,top,-1,'glass');
         record(bottom,-c+.003,c-.003);bottom=H;
       }
       supplied(v=>v[2]>=h-.04?[-p+.03,p-.03]:[-c+.003,c-.003]);
@@ -641,10 +640,10 @@
       turn(base);
       // The underside of the lid and inner wall form one shell, interrupted
       // at each fitted glass shelf. The two edges never share a triangle.
-      const inner=[[0,top,'glass'],[p-.018,top,'light'],[p,top,'glass']];
+      const inner=[[0,top,null],[p-.018,top,'light'],[p,top,null]]; // 유리 한 겹(12/29)
       for(let i=ys.length-1;i>=1;i--){
         const z=ys[i];if(z>=top-EPS)continue;
-        inner.push([p,z,'glass'],[0,z,null],[0,z-.018,'glass'],[p,z-.018,'glass']);
+        inner.push([p,z,'glass'],[0,z,null],[0,z-.018,null],[p,z-.018,null]);
       }
       inner.push([p,y,tower?'glass':'light']);
       if(!tower)inner.push([p-.018,y,'paint'],[p-.024,y,'stone']);
