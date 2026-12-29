@@ -3,8 +3,7 @@
 # python3 tools/esc_side.py out 6F 7F
 # python3 tools/esc_side.py out 8F 9F 10F
 # 샘의 방(미디어아트관 11·12층)
-FAST=60 python3 tools/spring_look.py out 켬 '' 12F 875 위층,비스듬,샘,유리,계단,뒤
-FAST=60 python3 tools/spring_look.py out 켬 '' 11F 875 집,비스듬,계단
-python3 tools/spring_look.py out 밤 '' 12F,11F 1160,1290 위층,집
-LID=1 python3 tools/spring_look.py out 천장 '' 11F 875 집,눈높이
-python3 tools/spring_look.py out 끔 '&up43=0' 12F 875 위층
+FAST=20 python3 tools/spring_look.py out 켬 '' 12F 875 위층,비스듬,샘,유리,계단,뒤
+python3 tools/spring_look.py out 처음 '' 12F,11F 875 위층,집,비스듬
+python3 tools/spring_look.py out 밤 '' 12F 1160,1215,1290 위층,샘
+python3 tools/spring_climb.py out

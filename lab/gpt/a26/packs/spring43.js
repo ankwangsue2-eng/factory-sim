@@ -7,7 +7,7 @@ window.Spring43=(()=>{
  const {PI,sin,cos,min,max,abs,hypot,floor}=Math,TA=PI*2
  const on=!/[?&]up43=0(?:&|$)/.test(globalThis.location?.search||'')
  const DECK=4.2,CEIL=7.4,UNDER=3.72,HOLE=[13,56.8,1.55],WELL=[12.9,51.75,1.75],GAPS={N:[11.65,13.45],E:[50.3,52.1]} // 위층 드나드는 틈 둘(1.8 m씩): 북쪽 = 계단 끝·매표대 옆, 동쪽 = 승강기 쪽 복도
- const SEAT={n:21,r:WELL[2]+.36,out:PI*.80,wheel:PI*.12} // 샘 둘레 21칸 가운데 물 나가는 곳 2칸·휠체어 2칸을 비운 18자리
+ const SEAT={n:21,r:WELL[2]+.45,out:PI*.80,wheel:PI*.12} // 샘 둘레 21칸 가운데 물 나가는 곳 2칸·휠체어 2칸을 비운 18자리
  const seats=()=>Array.from({length:SEAT.n},(_,i)=>(i+.5)*TA/SEAT.n).filter(a=>{const da=x=>abs(((a-x+PI)%TA+TA)%TA-PI);return !(da(SEAT.out)<.24||da(SEAT.wheel)<.28)})
  // 12층 난간(commons.js)을 나누는 줄: 틈 둘
  const gap=(f,x,y,u,v)=>{if(on&&f===12){if(x===17&&u===17)return [[17,min(y,v),17,GAPS.E[0]],[17,GAPS.E[1],17,max(y,v)]];if(y===60.5&&v===60.5)return [[max(x,u),y,GAPS.N[1],y],[GAPS.N[0],y,min(x,u),y]]}return [[x,y,u,v]]}
@@ -29,7 +29,7 @@ window.Spring43=(()=>{
  const ball=(g,q,r,c,e=0,n=14,m=9)=>{const k=Array.from({length:m+1},(_,j)=>Array.from({length:n},(_,i)=>{const a=i*TA/n,b=j*PI/m,d=[sin(b)*cos(a),cos(b),sin(b)*sin(a)];return put(g,q.map((v,x)=>v+d[x]*r),d,c,e)}));for(let j=0;j<m;j++)for(let i=0;i<n;i++){const o=(i+1)%n;g.i.push(k[j][i],k[j][o],k[j+1][o],k[j][i],k[j+1][o],k[j+1][i])}}
  // 쇠·빛 한 재질: 색은 화면 색, tone43.w = 스스로 빛나는 정도, tag43 = 움직이는 조각(1·2 = 빛 고리, 3 = 시, 4 = 분)
  const SPIN='uniform vec4 turn;uniform vec3 ctr;attribute float tag43;vec3 spin(vec3 p,float d){if(tag43<.5)return p;float a=tag43<1.5?turn.x:tag43<2.5?turn.y:tag43<3.5?turn.z:turn.w,c=cos(a),s=sin(a);p=tag43<2.5?vec3(p.x,p.y*c-p.z*s,p.y*s+p.z*c):vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);return p+ctr*d;}'
- const solid=(T,u)=>new T.ShaderMaterial({name:'샘의 방 쇠·빛',side:T.DoubleSide,uniforms:u,vertexShader:SPIN+'attribute vec4 tone43;varying vec4 c;varying vec3 n,w;void main(){c=tone43;n=spin(normal,0.);w=spin(position,1.);gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
+ const solid=(T,u)=>new T.ShaderMaterial({name:'샘의 방 쇠·빛',side:T.DoubleSide,uniforms:u,vertexShader:SPIN+'attribute vec4 tone43;varying vec4 c;varying vec3 n,w;void main(){c=tone43;n=spin(normal,0.);w=(modelMatrix*vec4(spin(position,1.),1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
   fragmentShader:`uniform float k;varying vec4 c;varying vec3 n,w;void main(){vec3 N=normalize(n),E=isOrthographic?normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])):normalize(cameraPosition-w);if(dot(N,E)<0.)N=-N;float g=1.-clamp(dot(N,E),0.,1.),fill=.84+.17*N.y+.07*dot(N,vec3(.48,.65,.56))+.20*g*g+.30*smoothstep(.55,.95,reflect(-E,N).y);
    vec3 q=mix(c.rgb*fill,c.rgb*(1.12-.22*g)*mix(.30,1.,k),c.a);gl_FragColor=vec4(pow(max(vec3(0.),q),vec3(2.2))*(1.+.35*c.a*k),1.);
    #include <encodings_fragment>
@@ -133,9 +133,9 @@ window.Spring43=(()=>{
   return {glass,kit,each,V,Z,FAB,WOOD,METAL,GRAIN,slab,brink,dim,put2,cabinet,done}
  }
 
- // 하늘 시계: 지름 2.3 m. 눕힌 숫자판(12가 북쪽) 위에서 해 구슬 = 시, 달 구슬 = 분이 화면 시각을 가리키고, 영상 빛이 흐르는 고리 둘이 동서 축으로 뒤집힘
- // 버팀: 동서 축 양 끝의 멍에를 천장 보에서 쇠줄 둘씩(본줄 + 안전줄)로 매닮 → 도는 고리와 줄이 안 부딪침. 가장 낮은 곳도 바닥에서 .69 m, 앉은 사람 무릎에서 .5 m 밖
- const SIZE=.72,AXIS=1.82,R0=1.12,R1=1.43
+ // 하늘 시계: 지름 2.2 m. 눕힌 숫자판(12가 북쪽) 위에서 해 구슬 = 시, 달 구슬 = 분이 화면 시각을 가리키고, 영상 빛이 흐르는 고리 둘이 동서 축으로 뒤집힘
+ // 버팀: 동서 축 양 끝의 멍에를 천장 보에서 쇠줄 둘씩(본줄 + 안전줄)로 매닮 → 도는 고리와 줄이 안 부딪침. 가장 낮은 곳도 바닥에서 .73 m. 샘 위를 지나 앉으러 가는 길(반지름 1.25~1.72)은 고리에 안 닿음
+ const SIZE=.69,AXIS=1.82,R0=1.12,R1=1.43
  function clock(C,T,h,light,u,tex){
   const K=SIZE,ctr=u.ctr.value,UP=(CEIL-DECK-AXIS)/K,at=(x,y,z)=>[ctr.x+K*x,ctr.y+K*z,ctr.z-K*y],lo=(x,y,z)=>[K*x,K*z,-K*y],brass=rgb('#C29A5B'),dark=rgb('#2A2E3D'),steel=rgb('#8F95A1'),g=light
   const circle=(r,z,n=72)=>Array.from({length:n},(_,i)=>at(r*sin(i*TA/n),r*cos(i*TA/n),z))
@@ -150,7 +150,7 @@ window.Spring43=(()=>{
    tag(id,()=>{for(const s of [-1,1])sweep(g,Array.from({length:72},(_,i)=>[K*(r+.008)*cos(i*TA/72),K*(r+.008)*sin(i*TA/72),K*s*W/2]),.014*K,brass,5,true);for(const s of [-1,1])sweep(g,[[K*s*(r-.03),0,0],[K*s*(r+.05),0,0]],.034*K,dark,8)})
    for(const q of [r,r+.016])for(let i=0;i<=n;i++){const a=i*TA/n,o=P.length/3;P.push(K*q*cos(a),K*q*sin(a),-K*W/2,K*q*cos(a),K*q*sin(a),K*W/2);U.push(i/n,0,i/n,1);G.push(id,id);if(i<n)I.push(o,o+1,o+3,o,o+3,o+2)}}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('uv',new T.Float32BufferAttribute(U,2));q.setAttribute('tag43',new T.Float32BufferAttribute(G,1));q.setIndex(I);q.boundingSphere=new T.Sphere(ctr.clone(),2)
-  keep(C.add(new T.Mesh(q,new T.ShaderMaterial({name:'샘의 방 빛 고리',side:T.DoubleSide,uniforms:{...u,map:{value:tex}},vertexShader:SPIN+'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*viewMatrix*vec4(spin(position,1.),1.);}',fragmentShader:'uniform sampler2D map;uniform float t,k;varying vec2 u;void main(){vec3 q=texture2D(map,vec2(u.x*2.+t*.012,.30+u.y*.22)).rgb;float e=smoothstep(.5,.40,abs(u.y-.5)),run=pow(.5+.5*sin((u.x*2.-t*.05)*6.28318),6.);gl_FragColor=vec4((q*1.75*e+vec3(1.,.72,.38)*(.10+.55*run)*e)*k+vec3(.03,.035,.06),1.);\n#include <encodings_fragment>\n}'})),true),I.length/3).name='샘의 방 빛 고리'
+  keep(C.add(new T.Mesh(q,new T.ShaderMaterial({name:'샘의 방 빛 고리',side:T.DoubleSide,uniforms:{...u,map:{value:tex}},vertexShader:SPIN+'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(spin(position,1.),1.);}',fragmentShader:'uniform sampler2D map;uniform float t,k;varying vec2 u;void main(){vec3 q=texture2D(map,vec2(u.x*2.+t*.012,.30+u.y*.22)).rgb;float e=smoothstep(.5,.40,abs(u.y-.5)),run=pow(.5+.5*sin((u.x*2.-t*.05)*6.28318),6.);gl_FragColor=vec4((q*1.75*e+vec3(1.,.72,.38)*(.10+.55*run)*e)*k+vec3(.03,.035,.06),1.);\n#include <encodings_fragment>\n}'})),true),I.length/3).name='샘의 방 빛 고리'
  }
  // 글자 그림 한 장: 위 = 숫자판, 가운데 줄 = 열두 달, 아래 = 휠체어 자리
  function sheet(C,T,h){

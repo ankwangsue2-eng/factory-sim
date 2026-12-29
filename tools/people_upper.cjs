@@ -77,7 +77,7 @@ const plans={
  ['층 안내판|소개 글판','directory','sketchbook'],
  ['@guard|^@lift','afterYou',null,'worker'],
  ['학생|빛 전시실|작은 전시실','viewArt'],
- ['벤치 쉼터|전시실','checkPocket','glasses','sit'],
+ ['샘 둘레|벤치 쉼터|전시실','checkPocket','glasses','sit'],
  ['독서','directory','sketchbook']]],
  '17F': [33,7,[
  ['안내 데스크|VIP 라운지','carryTogether','tote','worker'],

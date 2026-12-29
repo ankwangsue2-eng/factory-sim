@@ -19,12 +19,14 @@ function routing(n){
  }
  function detour(a,start,f){
   const goal=a.goal,own6=n.privy[anchor(goal)],base=f[start],radius= a.blocked>1.35?25:11
+  // 스크린 앞·의자 줄 사이(5)의 가장자리에 비켜 밟은 사람은 안으로 질러가지 않고 가까운 밖으로 나감
+  let rim=false;if(n.privy[start]===5&&own6!==5)for(let i=start*8,e=i+deg[start];i<e;i++)if(n.privy[links[i]]!==5)rim=true
   let end=start,head=0,tail=1,best=Infinity,escape=start,open=-10000
   stack[0]=start;mark[start]=++stamp;parent[start]=-1
   while(head<tail&&tail<1960){
    let u=stack[head++]
    for(let i=u*8,e=i+deg[u];i<e;i++){
-    let v=links[i];if(mark[v]===stamp||f.bar&&f.bar[v]&&!f.bar[u]&&f[v]>0||n.shut&&n.shut[v]||n.privy[v]&&!n.privy[start]&&n.privy[v]!==own6)continue
+    let v=links[i];if(mark[v]===stamp||f.bar&&f.bar[v]&&!f.bar[u]&&f[v]>0||n.shut&&n.shut[v]||n.privy[v]&&!n.privy[start]&&n.privy[v]!==own6||rim&&n.privy[v]===5&&dsq(X[v]-a.x,Y[v]-a.y)>.4)continue
     mark[v]=stamp
     let x=X[v],y=Y[v],dd=dsq(x-a.x,y-a.y)
     if(dd>radius*radius*.08||dd<24&&near(x,y,a,.555))continue
