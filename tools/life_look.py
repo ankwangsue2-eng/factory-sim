@@ -3,7 +3,7 @@
 숫자(→ 이어지기.txt): 같은 번호 수, 얼굴·키·옷·봉투가 바뀐 사람, 겹침·벽·한 의자에 둘·의자 밖에 앉은 사람, 이어 60초 동안의 같은 것, 층 여는 시간·한 장 시간·기억.
 CREW=1 이면 층을 옮기는 일행 한 무리를 같은 식으로 찍음 → <층>_<층>_일행.jpg
 RIDE=1 이면 에스컬레이터를 타는 손님 하나를 찍고 바로 다녀올 층을 열어 그 문에서 같은 사람이 나오는지 찍음 → <층>_<층>_타고감.jpg
-OFF=1 이면 끈 채(&life27=0)로 같은 것을 잼 → 켬/끔 견주기. 서버 PORT=8977 이 lab/gpt 를 띄우고 있어야 함. AT=780(시각) TIMES=1(사진 없이 시간만, 세 번 오감) STAY=300(그만큼 뒤에도 이 층에 있을 사람만 골라 찍음) IDS=번호,번호(찍을 사람을 정함) PAINTS=8(한 장을 몇 번 그린 뒤 찍을지)"""
+OFF=1 이면 끈 채(&life27=0)로 같은 것을 잼 → 켬/끔 견주기. 서버 PORT=8977 이 lab/gpt 를 띄우고 있어야 함. AT=780(시각) TIMES=1(사진 없이 시간만, 세 번 오감) STAY=300(그만큼 뒤에도 이 층에 있을 사람만 골라 찍음) IDS=번호,번호(찍을 사람을 정함) MANY=10(남을 사람 가운데 고루 열 명) PAINTS=8(한 장을 몇 번 그린 뒤 찍을지)"""
 import sys,os,io,json,time
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw,ImageFont
@@ -20,7 +20,7 @@ SETUP='''()=>{const L=Life20,D=Day33,go=L.advance.bind(L),day=dt=>{D.hold9=0;D.a
  const bad=()=>{const f=F(),L=G(),o={겹침:0,벽:0,한의자둘:0,의자밖:0,공중앉음:0},used=new Map();for(const a of L){if(a.ride6||a.wc33||a.wheel36)continue;if(!a.seat9&&!a.slide7&&!a.door7&&!f.nav.free(a.x,a.y,a.chair>=0?.165:.24,a.chair)){o.벽++}if(a.chair>=0&&!a.goal&&!a.seat9){if(used.has(a.chair))o.한의자둘++;used.set(a.chair,1)}if(/^(sit|eat|menu|consult)$/.test(a.state)){const c=f.src.chairs[a.chair];if(!c||Math.hypot(c[0]-a.x,c[1]-a.y)>.75)o.의자밖++}for(const b of L)if(b.id>a.id&&!b.ride6&&!b.wc33&&!b.wheel36&&Math.hypot(a.rx-b.rx,a.ry-b.ry)<.42)o.겹침++}o.공중앉음=f.air9||0;return o};
  window.S9={h:()=>readPose()[1],go:d=>{day(d);go(d)},run(sec){for(let t=0;t<sec-1e-6;t+=.05)S9.go(.05)},rows:()=>G().filter(a=>a.role!=='patrol'&&(a.role==='guest'||a.role==='employee')).map(row),all:()=>E().sim.roster.filter(a=>a.role==='guest'||a.role==='employee').map(a=>a.person34),bad,
   stay(sec){const D=globalThis.Life27,K=globalThis.Daybook,on=D?.sheet&&D.tie?.size&&K?.SEC;return S9.rows().filter(r=>{const u=on&&D.tie.get(r.id);return !on||u&&D.sheet.where(u,D.minute+sec*K.SEC)===People6.live.key})}, // 일정표에 그때까지 이 층에 있기로 된 사람
-  pick(sec,ids){const L=S9.stay(sec);if(ids?.length)return ids.map(i=>S9.rows().find(r=>r.id===i)).filter(Boolean);const o=[],W=['먹기','앉음','고름','걷기','일행','줄'];for(const w of W){const m=L.filter(r=>r.k===w&&!o.some(q=>q.id===r.id)&&(r.x-300)**2+(r.z+14)**2<1600);if(m.length)o.push(m[Math.floor(m.length/2)])}return o},
+  pick(sec,ids,many){const L=S9.stay(sec);if(many)return L.filter((r,i)=>i%Math.max(1,Math.floor(L.length/many))===0).slice(0,many);if(ids?.length)return ids.map(i=>S9.rows().find(r=>r.id===i)).filter(Boolean);const o=[],W=['먹기','앉음','고름','걷기','일행','줄'];for(const w of W){const m=L.filter(r=>r.k===w&&!o.some(q=>q.id===r.id)&&(r.x-300)**2+(r.z+14)**2<1600);if(m.length)o.push(m[Math.floor(m.length/2)])}return o},
   async watch(sec){const o={},max={};let still=new Map(),stuck=0;for(let t=0;t<sec;t+=.5){for(let i=0;i<10;i++)S9.go(.05);const b=bad();for(const k in b){if(k!=='공중앉음'){o[k]=(o[k]||0)+(b[k]>0);max[k]=Math.max(max[k]||0,b[k])}}if(t%5<.5)await new Promise(r=>setTimeout(r,0))}return {'그 일이 있던 순간(120 가운데)':o,'가장 많을 때':max,'공중 앉음 고친 수':F().air9||0}},
   paint:()=>new Promise(r=>{dirty=true;requestAnimationFrame(()=>requestAnimationFrame(r))}),look:(x,z,a,e,h)=>{finishInertia();armed=false;view=-2;setPose([x,(People6.live?.key?PEOPLE_FLOOR[People6.live.key].ground:0)+.8,z,a,e,h]);dirty=true},
   async frame(){const L=[];for(let i=0;i<24;i++){const t=performance.now();S9.go(1/30);const u=performance.now();dirty=true;await boot.frame?.();L.push([u-t,performance.now()-u])}const m=k=>+L.map(v=>v[k]).sort((a,b)=>a-b)[12].toFixed(1);return {셈:m(0),그림:m(1),기억:Math.round((performance.memory?.usedJSHeapSize||0)/1048576)}}}}'''
@@ -80,7 +80,7 @@ def main(w):
       say('흠',p.evaluate('()=>S9.bad()'),'오류',er[:5]);W,H=S[0].size;M=Image.new('RGB',(W*3,(H+18)*2),'white');D=ImageDraw.Draw(M)
       for i,m in enumerate(S):M.paste(m,(W*(i%3),(H+18)*(i//3)));D.text((W*(i%3)+4,(H+18)*(i//3)+H+1),cap[i],fill='black',font=font)
       M.save(f'{out}/{A}_{B}_타고감.jpg',quality=85);return bool(er) or not ok
-    p.evaluate('()=>S9.run(25)');ids=p.evaluate('()=>S9.all()');before={r['id']:r for r in p.evaluate('()=>S9.rows()')};P=p.evaluate('([t,ids])=>S9.pick(t,ids)',[float(os.environ.get('STAY',GAP))+10,[int(v) for v in os.environ.get('IDS','').split(',') if v]]);due=p.evaluate('t=>S9.stay(t).map(r=>r.id)',GAP+2);say(f'[{tag}] {A} 떠나기 전 흠',p.evaluate('()=>S9.bad()'))
+    p.evaluate('()=>S9.run(25)');ids=p.evaluate('()=>S9.all()');before={r['id']:r for r in p.evaluate('()=>S9.rows()')};P=p.evaluate('([t,ids,many])=>S9.pick(t,ids,many)',[float(os.environ.get('STAY',GAP))+10,[int(v) for v in os.environ.get('IDS','').split(',') if v],int(os.environ.get('MANY','0'))]);due=p.evaluate('t=>S9.stay(t).map(r=>r.id)',GAP+2);say(f'[{tag}] {A} 떠나기 전 흠',p.evaluate('()=>S9.bad()'))
     big=[shot(p,300,-14,.5,.95,34)];rowsimg=[[shot(p,r['x'],r['z'],r['yaw']+.5,.7,3.4)] for r in P]
     t=enter(p,B);p.evaluate('s=>S9.run(s)',GAP);say(f'[{tag}] {B} 여는 ms',t);t=enter(p,A);say(f'[{tag}] {A} 다시 여는 ms',t,p.evaluate('()=>JSON.stringify(Life27.stats.last)'))
     ids2=p.evaluate('()=>S9.all()');now={r['id']:r for r in p.evaluate('()=>S9.rows()')};same=set(ids)&set(ids2);both=[(before[i],now[i]) for i in before if i in now]
