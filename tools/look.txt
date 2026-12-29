@@ -1,4 +1,1 @@
-# 에스컬 마무리: 밤 유리 셔터 뺀 지하 1층, 탄 사람
-python3 tools/esc_side.py out B1
-python3 tools/esc_ride.py out B1
-python3 tools/esc_ride.py out 2F
+python3 tools/people_drawn.py /tmp/d B1 11F && (node tools/people_floor.cjs B1 --minutes 10 --from 3 --seeds 6 --against /tmp/d > out/B1_a.txt 2>&1 & node tools/people_floor.cjs B1 --minutes 10 --from 6 --seeds 9 --against /tmp/d > out/B1_b.txt 2>&1 & node tools/people_floor.cjs 11F --minutes 10 --from 3 --seeds 7 --against /tmp/d > out/11F.txt 2>&1 & wait)
