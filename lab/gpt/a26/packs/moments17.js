@@ -1487,7 +1487,7 @@ function mesh17(T,scene,models,stats){
    let sx=s
    if(L){
      const axis=L.clone().sub(H),d=axis.length()
-     if(d>.001){q.premultiply(new T.Quaternion().setFromUnitVectors(X,axis.multiplyScalar(1/d)));sx=d/span}
+     if(d>.001){q.premultiply(new T.Quaternion().setFromUnitVectors(X,axis.multiplyScalar(1/d)));/* 두 손으로 맞잡는 물건: 손 사이가 물건 너비와 조금 다르면 맞춰 주되, 손이 아직 안 모였으면(시작·끝에 팔이 오가는 동안) 제 크기 그대로 오른손에 듦. 전에는 두 손 사이로 3~4배 늘어났음(7층 컵·3층 안경·16층 계산서, 12/30) */sx=min(max(d/span,s*.85),s*1.2)}
    }
    const M=new T.Matrix4().makeRotationFromQuaternion(q).elements
    const x0=M[0]*sx,y0=M[1]*sx,z0=M[2]*sx,x1=M[4]*s,y1=M[5]*s,z1=M[6]*s,x2=M[8]*s,y2=M[9]*s,z2=M[10]*s

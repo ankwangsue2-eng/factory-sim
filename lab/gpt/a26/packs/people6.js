@@ -6372,15 +6372,18 @@ function buildNav(d,key){
    return out
  }
  // (x,y)에 서면 몸이 앉은 사람의 무릎·발에 닿나. 이미 그 안이면 멀어지는 걸음은 됨. 제 의자에 드나드는 사람·음식 나르는 직원은 몸이 닿지 않는 데까지만(0.25 m)
- function legs(x,y,a){
-   const R=a&&(a.chair>=0||a.exitChair>=0||a.role==='server')?.25:.30,h=bin(x,y)
+ // 앉으러 들어가는 중이면 앉을 의자 앞을 미리 비워 둠. 일어나는 중이면 다 일어날 때까지(앉음값 절반) 셈
+ function legs(x,y,a,R=a&&(a.chair>=0||a.exitChair>=0||a.role==='server')?.25:.30){
+   const h=bin(x,y)
    for(let m=busy31[h];m;m&=m-1){const q=bins[h+offs31[31-Math.clz32(m&-m)]];for(let i=0;i<q.length;i++){const o=q[i]
-     if(!(o.chair>=0)||o===a||o.goal||o.exitChair>=0||o.seat9&&!(o.sit4>.5)||a&&a.fam6&&a.fam6===o.fam6)continue
-     const u=o.x+KNEE48*Math.sin(o.a),v=o.y+KNEE48*Math.cos(o.a),e=dsq(u-x,v-y);if(e<R*R&&(!a||e<dsq(u-a.x,v-a.y)-1e-6))return o}}
+     if(!(o.chair>=0)||o===a||a&&a.fam6&&a.fam6===o.fam6)continue
+     const s9=o.seat9,c=s9?.way==='in'?d.chairs[s9.p.j]:null
+     if(!c&&(o.goal||o.exitChair>=0||s9)&&!(o.sit4>.5&&!(o.goal&&!s9)))continue
+     const u=(c?c[0]:o.x)+KNEE48*Math.sin(c?c[2]:o.a),v=(c?c[1]:o.y)+KNEE48*Math.cos(c?c[2]:o.a),e=dsq(u-x,v-y);if(e<R*R&&(!a||e<dsq(u-a.x,v-a.y)-1e-6))return o}}
    return null
  }
  // 이 의자에 앉으면 무릎이 앞에 선 사람에게 닿나
- const kneeRoom=(p,a)=>{const o=near(p[0]+KNEE48*Math.sin(p[2]),p[1]+KNEE48*Math.cos(p[2]),a,.31);return !o||!!o.goal||o.chair>=0||!!o.ghost}
+ const kneeRoom=(p,a)=>{const o=near(p[0]+KNEE48*Math.sin(p[2]),p[1]+KNEE48*Math.cos(p[2]),a,.31);return !o||!!o.goal||!!o.ghost||o.chair>=0&&dsq(o.x-p[0]-KNEE48*Math.sin(p[2]),o.y-p[1]-KNEE48*Math.cos(p[2]))>.0625/* 마주 붙은 의자: 지하 1층 740·742 는 앞사람 엉덩이까지 0.59 m */}
  // 사람이 아닌 '비켜 갈 것'(짐수레·손수레)을 만들고 옮기는 곳은 여기 하나. 필요한 칸을 모두 채우고, 길 칸 밖(하역장 등)이면 빼 둠(전에는 칸이 없어 그 층 사람이 모두 꺼졌음: 지하 1층)
  function thing7(g,id,x,y,yaw,master){g=g||{id,ghost:1,thing7:true,role:'ghost',state:'thing',tray:false,chair:-1,sit4:0,goal:null,bin:-1,park:null,born:-1,stamp:0,master:master||{stamp:0}}
   if(g.home7&&g.home7!==api7)g.home7.remove(g);g.home7=api7;g.px=g.x??x;g.py=g.y??y;g.x=g.rx=x;g.y=g.ry=y;g.a=yaw;if(Number.isFinite(x+y)&&bins[bin(x,y)]&&x>x0&&x<x1&&y>y0&&y<y1)insert(g);else remove(g);return g}
@@ -6644,6 +6647,12 @@ function routing(n){
    // boundary on detours to keep the way back accessible.
    // 가족만 지키던 것을 모두에게: 길이 하나도 안 보이는 홈으로 한 걸음 들어가면 되나올 길을 못 찾아 끝까지 갇혔음(13층 옷걸이 뒤 586초)
    if(route42&&(a.fam6||!(a.exitChair>=0))&&a.chair<0&&!(ids[grid(x,y)]>=0)&&nearest(x,y,1.25)<0&&nearest(a.x,a.y,1.25)>=0)return true
+   // 비켜 서다 길이 안 놓인 구석으로 들어가지 않음: 가장 가까운 길 칸에서 0.45 m 넘게 더 멀어지는 걸음은 안 디딤(갈 자리가 바로 거기인 사람은 빼고).
+   // 13층 순찰 직원이 60 cm 틈으로 비켜 들어갔다가 되나올 각이 안 맞아 90초 갇혔음(292,-58, 12/30)
+   if(route42&&a.chair<0&&!(a.exitChair>=0)&&!a.door7&&!(ids[grid(x,y)]>=0)&&!(a.goal&&!(a.yielding>0)&&dsq(a.goal[0]-x,a.goal[1]-y)<1.8)){
+     const k=nearest(x,y,1.25),d=k<0?9:dsq(X[k]-x,Y[k]-y)
+     if(d>.2025){const c=nearest(a.x,a.y,1.25);if(c>=0&&d>dsq(X[c]-a.x,Y[c]-a.y)+1e-6)return true}
+   }
    const seat=a.exitChair
    if(!(seat>=0)||n.tight(x,y,seat,.8)||ids[grid(x,y)]>=0||free(x,y,.265))return false
    return nearest(x,y,1.25,seat,.21)<0&&nearest(a.x,a.y,1.25,seat,.21)>=0
@@ -7475,7 +7484,8 @@ function createFamily6(f,S){
  const TRY=[0,.4,-.4,.82,-.82,1.27,-1.27,1.7,-1.7,2.2,-2.2,2.7,-2.7,PI]
  function safe(b,x,z){const dx=x-b.x,dz=z-b.y;if(!nav.free(x,z,.264)||!nav.free(x-dx/2,z-dz/2,.259)||!(nav.ids[nav.grid(x,z)]>=0))return false
   return clearStep42(b,x,z)}
- function clearStep42(b,x,z){const dx=x-b.x,dz=z-b.y
+ function clearStep42(b,x,z){if(nav.legs(x,z,b))return false // 앉은 사람 무릎·발(17층 47번 아이, 12/30)
+  const dx=x-b.x,dz=z-b.y
   const h=nav.bin(x,z);for(let q=h-90;q<=h+90;q+=90)for(let j=q-1;j<=q+1;j++){const B=nav.bins[j];if(B)for(const o of B){if(o===b)continue;const u=x-o.x,v=z-o.y,d=u*u+v*v;if(d>1.2)continue
    const same=o.stamp===b.stamp,rx=same?dx-(o.x-o.px):dx,rz=same?dz-(o.y-o.py):dz,s=u*rx+v*rz,t=s>0?min(1,s/(rx*rx+rz*rz)):0,r=o.ghost||o.cart7?.556:.522
    if(hypot(u-t*rx,v-t*rz)<r&&!(d>(dx-u)**2+(dz-v)**2+1e-5&&d>.255))return false
@@ -8867,7 +8877,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    let start=Math.floor(random()*arr.length),best=null,score=1e9
    for(let i=0;i<arr.length;i++){
      let v=arr[(start+i)%arr.length],p=v.q||v.seat||v
-     if(v.reserved38||v.courtBusy38||v.owner||nav.shut37?.(p[0],p[1])||v.only&&(!who6||v.only!==sexOf(who6))||filter&&!filter(v)||nav.part&&!nav.same(x,y,p)||nav.near(p[0],p[1],null,range?.74:.56)||(p[3]>=0?!nav.kneeRoom(p,null):nav.legs(p[0],p[1],null))||!(p[3]>=0)&&nav.f7&&(landing7(nav.f7,p[0],p[1])||range&&thick7(at7||=spots7(nav.f7,who6),p[0],p[1]))||p[3]>=0&&seatBusy(frames[nav.key],p,who6))continue
+     if(v.reserved38||v.courtBusy38||v.owner||nav.shut37?.(p[0],p[1])||v.only&&(!who6||v.only!==sexOf(who6))||filter&&!filter(v)||nav.part&&!nav.same(x,y,p)||nav.near(p[0],p[1],null,range?.74:.56)||(p[3]>=0?!nav.kneeRoom(p,null)||nav.legs(p[0],p[1],null,.25):nav.legs(p[0],p[1],null))||!(p[3]>=0)&&nav.f7&&(landing7(nav.f7,p[0],p[1])||range&&thick7(at7||=spots7(nav.f7,who6),p[0],p[1]))||p[3]>=0&&seatBusy(frames[nav.key],p,who6))continue
      if(!range){if(!v.blockedExit29&&!nav.inWC38(p[0],p[1]))return v;continue}
      // 대기 위치와 겹치는 벤치만 건너뛴다. 다른 자리의 추첨 순서는 유지한다.
      let s=dsq(p[0]-x,p[1]-y)+random()*range

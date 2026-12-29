@@ -108,6 +108,12 @@ function routing(n){
    // boundary on detours to keep the way back accessible.
    // 가족만 지키던 것을 모두에게: 길이 하나도 안 보이는 홈으로 한 걸음 들어가면 되나올 길을 못 찾아 끝까지 갇혔음(13층 옷걸이 뒤 586초)
    if(route42&&(a.fam6||!(a.exitChair>=0))&&a.chair<0&&!(ids[grid(x,y)]>=0)&&nearest(x,y,1.25)<0&&nearest(a.x,a.y,1.25)>=0)return true
+   // 비켜 서다 길이 안 놓인 구석으로 들어가지 않음: 가장 가까운 길 칸에서 0.45 m 넘게 더 멀어지는 걸음은 안 디딤(갈 자리가 바로 거기인 사람은 빼고).
+   // 13층 순찰 직원이 60 cm 틈으로 비켜 들어갔다가 되나올 각이 안 맞아 90초 갇혔음(292,-58, 12/30)
+   if(route42&&a.chair<0&&!(a.exitChair>=0)&&!a.door7&&!(ids[grid(x,y)]>=0)&&!(a.goal&&!(a.yielding>0)&&dsq(a.goal[0]-x,a.goal[1]-y)<1.8)){
+     const k=nearest(x,y,1.25),d=k<0?9:dsq(X[k]-x,Y[k]-y)
+     if(d>.2025){const c=nearest(a.x,a.y,1.25);if(c>=0&&d>dsq(X[c]-a.x,Y[c]-a.y)+1e-6)return true}
+   }
    const seat=a.exitChair
    if(!(seat>=0)||n.tight(x,y,seat,.8)||ids[grid(x,y)]>=0||free(x,y,.265))return false
    return nearest(x,y,1.25,seat,.21)<0&&nearest(a.x,a.y,1.25,seat,.21)>=0

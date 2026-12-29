@@ -209,15 +209,18 @@ function buildNav(d,key){
    return out
  }
  // (x,y)에 서면 몸이 앉은 사람의 무릎·발에 닿나. 이미 그 안이면 멀어지는 걸음은 됨. 제 의자에 드나드는 사람·음식 나르는 직원은 몸이 닿지 않는 데까지만(0.25 m)
- function legs(x,y,a){
-   const R=a&&(a.chair>=0||a.exitChair>=0||a.role==='server')?.25:.30,h=bin(x,y)
+ // 앉으러 들어가는 중이면 앉을 의자 앞을 미리 비워 둠. 일어나는 중이면 다 일어날 때까지(앉음값 절반) 셈
+ function legs(x,y,a,R=a&&(a.chair>=0||a.exitChair>=0||a.role==='server')?.25:.30){
+   const h=bin(x,y)
    for(let m=busy31[h];m;m&=m-1){const q=bins[h+offs31[31-Math.clz32(m&-m)]];for(let i=0;i<q.length;i++){const o=q[i]
-     if(!(o.chair>=0)||o===a||o.goal||o.exitChair>=0||o.seat9&&!(o.sit4>.5)||a&&a.fam6&&a.fam6===o.fam6)continue
-     const u=o.x+KNEE48*Math.sin(o.a),v=o.y+KNEE48*Math.cos(o.a),e=dsq(u-x,v-y);if(e<R*R&&(!a||e<dsq(u-a.x,v-a.y)-1e-6))return o}}
+     if(!(o.chair>=0)||o===a||a&&a.fam6&&a.fam6===o.fam6)continue
+     const s9=o.seat9,c=s9?.way==='in'?d.chairs[s9.p.j]:null
+     if(!c&&(o.goal||o.exitChair>=0||s9)&&!(o.sit4>.5&&!(o.goal&&!s9)))continue
+     const u=(c?c[0]:o.x)+KNEE48*Math.sin(c?c[2]:o.a),v=(c?c[1]:o.y)+KNEE48*Math.cos(c?c[2]:o.a),e=dsq(u-x,v-y);if(e<R*R&&(!a||e<dsq(u-a.x,v-a.y)-1e-6))return o}}
    return null
  }
  // 이 의자에 앉으면 무릎이 앞에 선 사람에게 닿나
- const kneeRoom=(p,a)=>{const o=near(p[0]+KNEE48*Math.sin(p[2]),p[1]+KNEE48*Math.cos(p[2]),a,.31);return !o||!!o.goal||o.chair>=0||!!o.ghost}
+ const kneeRoom=(p,a)=>{const o=near(p[0]+KNEE48*Math.sin(p[2]),p[1]+KNEE48*Math.cos(p[2]),a,.31);return !o||!!o.goal||!!o.ghost||o.chair>=0&&dsq(o.x-p[0]-KNEE48*Math.sin(p[2]),o.y-p[1]-KNEE48*Math.cos(p[2]))>.0625/* 마주 붙은 의자: 지하 1층 740·742 는 앞사람 엉덩이까지 0.59 m */}
  // 사람이 아닌 '비켜 갈 것'(짐수레·손수레)을 만들고 옮기는 곳은 여기 하나. 필요한 칸을 모두 채우고, 길 칸 밖(하역장 등)이면 빼 둠(전에는 칸이 없어 그 층 사람이 모두 꺼졌음: 지하 1층)
  function thing7(g,id,x,y,yaw,master){g=g||{id,ghost:1,thing7:true,role:'ghost',state:'thing',tray:false,chair:-1,sit4:0,goal:null,bin:-1,park:null,born:-1,stamp:0,master:master||{stamp:0}}
   if(g.home7&&g.home7!==api7)g.home7.remove(g);g.home7=api7;g.px=g.x??x;g.py=g.y??y;g.x=g.rx=x;g.y=g.ry=y;g.a=yaw;if(Number.isFinite(x+y)&&bins[bin(x,y)]&&x>x0&&x<x1&&y>y0&&y<y1)insert(g);else remove(g);return g}
