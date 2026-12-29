@@ -7430,7 +7430,9 @@ function createFamily6(f,S){
    if(o.tray&&hypot(u-.34*sin(o.a),v-.34*cos(o.a))<.44)return false}}return true}
  function step(b,x,z){if(f.wayHold?.(b)){b.goal=null;return false}let u=x-b.x,w=z-b.y,d=hypot(u,w);if(d<.05&&!(b.flee>S.time)){b.goal=null;return true}
   let want=atan2(u,w),r=min(.155,b.speed*.125,max(.03,d));if(b.flee>S.time){want=b.way;r=.11}
-  for(let i=0;i<TRY.length;i++){const y=want+TRY[i]*(b.side||1),q=i<3?r:r*.7,X=b.x+sin(y)*q,Z=b.y+cos(y)*q;if(!safe(b,X,Z))continue
+  // 거의 다 왔는데 바로 앞이 막혔으면 옆·뒤로 돌지 않고 섬(전에는 10 cm 를 앞뒤로 오가며 몸이 팽이처럼 돎, 12/29 7층)
+  const tries=d<.4&&!(b.flee>S.time)?5:TRY.length
+  for(let i=0;i<tries;i++){const y=want+TRY[i]*(b.side||1),q=i<3?r:r*.7,X=b.x+sin(y)*q,Z=b.y+cos(y)*q;if(!safe(b,X,Z))continue
    b.a=arcOf(b.a+max(-.6,min(.6,arcOf(y-b.a))));b.x=X;b.y=Z;nav.insert(b);const g=b.goal=b.slot9;g[0]=x;g[1]=z;g[2]=b.a;return false}
   b.goal=null;return false}
  const line=(p,q,x,z)=>nav.line(p,q,x,z,.262)
@@ -9948,7 +9950,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    X?.frame(clock)
    W6?.frame(clock);outfit35?.frame(clock);for(const f of Object.values(frames))f.visit36?.frame(clock)
    home38?.face(active,false,dt,draw?drawn:dt)
-   if(draw&&frames[key]){globalThis.People40?.finish(active,frames[key],clock,drawn)}
+   if(draw&&frames[key]){globalThis.People40?.finish(active,frames[key],clock,drawn);globalThis.Audit39?.calm?.(active,frames[key],clock)}
    if(draw)W6?.drawn() // 문이 '그려진 몸'을 보게(doors.js)
  }
  function report(){

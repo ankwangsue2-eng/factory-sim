@@ -1,10 +1,10 @@
-# 사람 이어지기 여덟째: 옷 오류를 고친 기본 켬 판(8717711d1 뒤), 다녀온 뒤 2층, 켬 세 번·끔 세 번(떠나 있던 초 30·60·120)
-Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out/켬30 2F .3 40
-Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out/켬60 2F .3 40
-Q='&life27=1' BACK=6F:120 python3 tools/body_check.py out/켬120 2F .3 40
-Q='&life27=0' BACK=6F:30 python3 tools/body_check.py out/끔30 2F .3 40
-Q='&life27=0' BACK=6F:60 python3 tools/body_check.py out/끔60 2F .3 40
-Q='&life27=0' BACK=6F:120 python3 tools/body_check.py out/끔120 2F .3 40
+# 사람 이어지기 아홉째: 덜덜 떨던 방향 고친 판(audit39 calm), 다녀온 뒤 7층·지하 1층 켬 세 번·끔 세 번
+Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out/켬30 7F,B1 .3 40
+Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out/켬60 7F,B1 .3 40
+Q='&life27=1' BACK=6F:120 python3 tools/body_check.py out/켬120 7F,B1 .3 40
+Q='&life27=0' BACK=6F:30 python3 tools/body_check.py out/끔30 7F,B1 .3 40
+Q='&life27=0' BACK=6F:60 python3 tools/body_check.py out/끔60 7F,B1 .3 40
+Q='&life27=0' BACK=6F:120 python3 tools/body_check.py out/끔120 7F,B1 .3 40
 # 사람 이어지기 넷째: 7층·지하 1층 몸 검사를 떠나 있던 시간만 바꿔 켬 세 번·끔 세 번(한 번 걸린 것이 이어 놓기 탓인지)
 # Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out30 7F .3 40; Q='&life27=1' BACK=1F:30 python3 tools/body_check.py out30 B1 .3 40
 # Q='&life27=1' BACK=6F:100 python3 tools/body_check.py out100 7F .3 40; Q='&life27=1' BACK=1F:100 python3 tools/body_check.py out100 B1 .3 40
