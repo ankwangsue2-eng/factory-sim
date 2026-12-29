@@ -508,7 +508,7 @@ function soft(p,scene,o,had){
  return over46(p,t,at)
 }
 function softly(go){
- if(!go)mute46?.()
+ if(!go){if(!mute46)shots++;mute46?.()}
  if(go)came46=false
  R.soft46=go&&firstOn&&!busy?soft:null}
 function softDone(){
@@ -534,14 +534,20 @@ function queued(){
  return false
 }
 // 화면이 다 그려져 멈춘 때까지 기다림(사진 찍는 검사용). 검사는 정해진 초 대신 이것을 기다릴 것
+// 할 일이 없는 것만으로는 모자람: 느린 컴퓨터에서는 다음 장이 아직 안 그려져 앞 자리 그림이 찍혔음(12/29 ci/54). 새로 한 장을 그리고 카드가 끝낸 것까지 봄
+let shots=0
 async function calm(max=60000){
- const t=performance.now()
- let still=0
- while(still<5&&performance.now()-t<max){
-  await boot.frame()
-  still=busy||G.Link46?.busy||pend46.size||hold46.size||fence46||guard46||loadingFloor||G.R6Health?.lost?0:still+1
+ const t=performance.now(),raf=()=>new Promise(ok=>{const id=setTimeout(ok,8000);requestAnimationFrame(()=>{clearTimeout(id);ok(1)})})
+ let still=0,base=-1,seen=0
+ while(performance.now()-t<max){
+  if(!await raf())continue/* 화면이 안 돌고 있음 */
+  if(busy||G.Link46?.busy||pend46.size||hold46.size||fence46||guard46||loadingFloor||G.R6Health?.lost){still=0;base=-1;continue}
+  if(base<0){base=shots;seen=0;dirty=true;continue}
+  if(shots===base)continue
+  if(!seen){seen=1;const gl=R.getContext(),f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();while(f&&!gl.isContextLost()&&gl.getSyncParameter(f,gl.SYNC_STATUS)!==gl.SIGNALED&&performance.now()-t<max)await raf();gl.deleteSync(f)}
+  if(++still>=3)return true
  }
- return still>=5/* 붙들지 않고 다섯 장 이어짐 = 지금 화면이 요즘 것 */
+ return false
 }
 // 곧 볼 자리의 셰이더를 쉬는 틈에 미리 걸어 둠(그리지도 기다리지도 않음): 지하 1층은 좁게 열리고 넓히는 순간 40여 개를 새로 만들며 10초 멈췄음
 function scout(run,again){
@@ -601,5 +607,5 @@ function sweep(real){
  stats.now=Math.round(n/1e6)
 }
 if(G.Link46)G.Link46.idle=()=>{if(lost())return;if(lower&&!loadingFloor)B5?.resize();dirty=true}/* 미뤄 둔 그림을 마저 올리게 한 번 새로 그림 */
-G.GPU46={on,stats,queued,softly,truly,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
+G.GPU46={get shots(){return shots},on,stats,queued,softly,truly,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
 })(globalThis)
