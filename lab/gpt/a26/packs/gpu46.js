@@ -302,7 +302,7 @@ async function send(need,my){
 }
 async function sendAll(list,my){
  if(bitOn)list=list.filter(q=>!q[0]||!bitty(q[1])).concat(list.filter(q=>q[0]&&bitty(q[1])))/* 사진은 풀리는 동안 다른 것부터 */
- let start=performance.now(),sum=0,total=0
+ let start=performance.now(),sum=0,total=0,since46=0
  for(let i=0;i<list.length;i++){
   const [tex,o,type]=list[i]
   // 큰 사진은 그리는 일과 따로 미리 풀어 둠(올리는 순간 푸느라 멈추던 것)
@@ -319,7 +319,11 @@ async function sendAll(list,my){
   const ms=performance.now()-start
   if(ms>SLICE||sum>STEP){
    stats.longest=Math.max(stats.longest,ms);stats.frames++
-   if(!await settle(my))return total/* 20 MB(또는 9 ms)마다 카드가 다 받을 때까지. 전에는 40 MB 마다 */
+   if(swift47){if(!await settle(my))return total}/* 20 MB(또는 9 ms)마다 카드가 다 받을 때까지 */
+   else{
+    R.getContext().flush();G.R6Health?.pulse?.();await boot.frame()
+    since46+=sum;if(since46>40e6){since46=0;if(!await settle(my))return total}/* 40 MB 마다 카드가 다 받을 때까지 */
+   }
    if(my!==token||lost())return total
    start=performance.now();sum=0
   }
@@ -391,6 +395,9 @@ function hook(){
  clear46=R.clear;update46=R.attributes26.update
  R.renderBufferDirect=function(c,s,g,m,o,q){raw46.call(this,c,s,g,m,o,q);const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p);if(!drawn.has(g))drawn.add(g);if(!drawn.has(m))drawn.add(m);if(o&&!drawn.has(o)&&p)drawn.add(o)}
 }
+// gpu47: 그래픽카드에 일을 쉬지 않고 이어 주는 세 가지(미리 만든 셰이더 shade47 · 목록 되풀이 replay · 기다림 줄이기 tock).
+// 그림은 같음을 확인했으나 진짜 윈도우 그래픽카드에서 끊김이 없는지는 아직 못 봄 → &gpu47=1 일 때만 켬(12/30). 끊김 시험을 통과하면 여기와 shade47.js 의 조건만 뒤집으면 됨
+const swift47=/[?&]gpu47=1(&|$)/.test(location.search)
 async function settle(my,max=20000){/* 그래픽카드가 여기까지 끝낼 때까지 */
  const gl=R.getContext(),f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t=performance.now()
  gl.flush()
@@ -407,7 +414,7 @@ const door47=G.MessageChannel?new MessageChannel():null,wake47=[];let shown47=0
 if(door47)door47.port1.onmessage=()=>wake47.shift()?.()
 function tock(){
  const t=performance.now()
- if(!door47||t-shown47>50){return boot.frame().then(()=>{shown47=performance.now()})}/* 0.05초마다 한 번은 화면에 자리를 내줌 */
+ if(!swift47||!door47||t-shown47>50){return boot.frame().then(()=>{shown47=performance.now()})}/* 0.05초마다 한 번은 화면에 자리를 내줌 */
  return new Promise(ok=>{wake47.push(ok);door47.port2.postMessage(0)})
 }
 const dot=G.THREE?new G.THREE.Vector4(0,0,1,1):null
@@ -415,7 +422,7 @@ const heavy=(g,o)=>(g.index?g.index.count:g.attributes.position?.count||0)/3*(o.
 // look 이 적어 둔 그리기 목록에서 처음 그리는 것만 몇 개씩 한 점으로 그려 봄(12/29). 전에는 몇 개 그릴 때마다 장면 전체(사람·문·가림 셈까지)를 다시 돌려 1층은 여덟 번 = 1.5초였음.
 // 나누는 크기·기다림은 아래 firsts 와 같음. 목록에 없던 것은 firsts 가 뒤이어 한 번 돌며 마저 함
 async function replay(list,my,row,tried){
- if(!R.replay26||/[?&]replay47=0(&|$)/.test(location.search))return
+ if(!swift47||!R.replay26||/[?&]replay47=0(&|$)/.test(location.search))return
  let many=2,rest=list.filter(r=>r.s&&r.st)/* 그림자 재료는 한 벌을 돌려 쓰므로 뺌 */
  const at=R.attributes26,up=at.update,need1=a=>{const q=own(a);return !!q&&!at.get(q)},t0=performance.now()
  for(let turn=0;rest.length&&turn<400;turn++){

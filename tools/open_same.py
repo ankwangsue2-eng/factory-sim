@@ -9,16 +9,17 @@ from PIL import Image,ImageChops
 name=sys.argv[1];floors=sys.argv[2:];E=os.environ.get;out=f'out/same_{name}';os.makedirs(out,exist_ok=True)
 W,H=map(int,E('SIZE','390x700').split('x'));PRE='/tmp/open_pre';A='lab/gpt/a26'
 if E('TWO')!='1':
-  base=E('BASE');subprocess.run(['rm','-rf',PRE]);os.makedirs(PRE);subprocess.run(['cp','-rs',os.path.abspath('lab/gpt')+'/.',PRE],check=True)
+  base=E('BASE');subprocess.run(f'git cat-file -e {base}^{{tree}} 2>/dev/null || git fetch -q --depth 1 --filter=blob:none origin {base}',shell=True,check=True);subprocess.run(['rm','-rf',PRE]);os.makedirs(PRE);subprocess.run(['cp','-rs',os.path.abspath('lab/gpt')+'/.',PRE],check=True)
   for f in subprocess.check_output(['git','diff','--name-only',base,'--',A],text=True).split():
     q=PRE+'/'+f[len('lab/gpt/'):];os.path.lexists(q) and os.remove(q);r=subprocess.run(['git','show',f'{base}:{f}'],capture_output=True)
     if r.returncode==0:open(q,'wb').write(r.stdout)
+if name=='--pre':sys.exit(0)  # 앞 판 폴더(/tmp/open_pre)만
 P=int(E('PORT','8993'));S=[subprocess.Popen(['node','tools/pages_like.cjs',d,str(P+i)],stdout=subprocess.DEVNULL) for i,d in enumerate(['lab/gpt' if E('TWO')=='1' else PRE,'lab/gpt'])]
 res={}
 try:
  with sync_playwright() as w:
   for i in (0,1):
-    b=w.chromium.launch(executable_path=E('CHROME_EXE') or None,args=['--no-sandbox','--ignore-gpu-blocklist','--ignore-certificate-errors','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-gpu-watchdog','--hide-scrollbars'])
+    b=w.chromium.launch(executable_path=E('CHROME_EXE') or None,args=['--no-sandbox','--disable-dev-shm-usage','--ignore-gpu-blocklist','--ignore-certificate-errors','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-gpu-watchdog','--hide-scrollbars'])
     p=b.new_context(viewport={'width':W,'height':H},ignore_https_errors=True,has_touch=True).new_page();p.set_default_timeout(200000);p.on('pageerror',lambda e:print('오류',i,str(e)[:300],flush=True))
     p.add_init_script(f"globalThis.ANS_WEATHER='{E('WEATHER','맑음')}';"+"(()=>{const P=WebGL2RenderingContext.prototype,ge=P.getExtension;P.getExtension=function(k){return k==='KHR_parallel_shader_compile'?{COMPLETION_STATUS_KHR:37297}:ge.call(this,k)};const g=P.getProgramParameter;P.getProgramParameter=function(p,k){return k===37297?true:g.call(this,p,k)}})()")
     p.goto(f'https://127.0.0.1:{P+i}/a26/index.html?people=1&at=780&seed=7{E("Q","")}',wait_until='commit');p.wait_for_function('()=>window.ready&&window.boot');p.evaluate('async()=>!!(await window.ready)')
