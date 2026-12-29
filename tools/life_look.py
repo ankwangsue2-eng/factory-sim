@@ -1,6 +1,7 @@
 """층을 떠났다 돌아와도 같은 사람인지 화면으로: python3 tools/life_look.py <나올 폴더> <볼 층> <다녀올 층> [다녀오는 초=20]
 볼 층을 25초 보다가 사람 여섯(먹는·앉은·고르는·걷는·일행·줄)을 가까이 찍고, 다른 층에 다녀와서 같은 번호의 사람을 다시 찾아 0·3·10초 뒤를 찍음 → <층>_사람들.jpg (한 줄 = 한 사람, 왼쪽부터 떠날 때 · 돌아온 때 · 3초 · 10초), <층>_전체.jpg
 숫자(→ 이어지기.txt): 같은 번호 수, 얼굴·키·옷·봉투가 바뀐 사람, 겹침·벽·한 의자에 둘·의자 밖에 앉은 사람, 이어 60초 동안의 같은 것, 층 여는 시간·한 장 시간·기억.
+CREW=1 이면 층을 옮기는 일행 한 무리를 같은 식으로 찍음 → <층>_<층>_일행.jpg
 RIDE=1 이면 에스컬레이터를 타는 손님 하나를 찍고 바로 다녀올 층을 열어 그 문에서 같은 사람이 나오는지 찍음 → <층>_<층>_타고감.jpg
 OFF=1 이면 끈 채(&life27=0)로 같은 것을 잼 → 켬/끔 견주기. 서버 PORT=8977 이 lab/gpt 를 띄우고 있어야 함. AT=780(시각) TIMES=1(사진 없이 시간만, 세 번 오감)"""
 import sys,os,io,json,time
@@ -33,13 +34,35 @@ def main(w):
   er=[]
   try:
     p=b.new_page(viewport={'width':330,'height':360},device_scale_factor=1.2);p.set_default_timeout(600000);p.on('pageerror',lambda e:er.append(str(e)[:200]));p.on('console',lambda m:er.append(m.text[:400]) if '[사람]' in m.text or '옷장' in m.text else None)
-    p.goto(f"http://127.0.0.1:{PORT}/a26/index.html?people=1&seed=7&at={os.environ.get('AT','780')}&life27={0 if OFF else 1}",wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav,#clock38{display:none!important}')
+    os.environ.get('CREW')=='1' and p.add_init_script('globalThis.LIFE_GO=60');p.goto(f"http://127.0.0.1:{PORT}/a26/index.html?people=1&seed=7&at={os.environ.get('AT','780')}&life27={0 if OFF else 1}",wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav,#clock38{display:none!important}')
     p.evaluate(SETUP);say(f'[{tag}] {A} 처음 여는 ms',enter(p,A))
     if TIMES:
       say(f'[{tag}] 새 번호 옷 만들기(빈 옷장에 3천 명)',p.evaluate('''async()=>{const W=ANS_WARDROBE,b=W.book();let n=0,slow=0,t=performance.now();try{for(;n<3000;n++){const q=performance.now(),i=n%20+1;b.person(1000000+n,{얼굴:'guest_'+String(i).padStart(2,'0'),누구:STAFF6_DATA.models['guest_'+String(i).padStart(2,'0')]?.sex==='M'?'남':'여'});slow=Math.max(slow,performance.now()-q);if(n%100===99)await new Promise(r=>setTimeout(r,0))}}catch(e){return {멈춘수:n,까닭:e.message.slice(0,60),가장오래ms:Math.round(slow)}}return {만든수:n,모두ms:Math.round(performance.now()-t),가장오래ms:Math.round(slow)}}'''))
       for i in range(3):
         p.evaluate('()=>S9.run(8)');f=p.evaluate('()=>S9.frame()');say(f'[{tag}] {A} 한 장 ms',f,'· 다녀올 층 여는 ms',enter(p,B));p.evaluate('s=>S9.run(s)',GAP);say(f'[{tag}] {A} 다시 여는 ms',enter(p,A),p.evaluate('()=>JSON.stringify(Life27.stats.last)'))
       say(f'[{tag}] 끝 한 장',p.evaluate('()=>S9.frame()'),'오류',er[:5]);return bool(er)
+    if os.environ.get('CREW')=='1':
+      # 일행: 갈 층 쪽 에스컬레이터를 타기 시작한 한 무리를 찍고, 그 층을 열어 같은 번호들이 다시 한 무리로 걷는지
+      ids=p.evaluate('''async to=>{for(let i=0;i<9000;i++){S9.go(.05);if(i%60===59)await new Promise(r=>setTimeout(r,0));const e=People6.live,f=e.sim.frames[e.key];for(const C of f.crews27||[])if(C.phase==='out'&&Life27.whither(e.key,C.port,0)===to&&C.list.some(a=>a.ride6?.out))return C.list.map(a=>a.person34)}return null}''',B)
+      if not ids:say(f'✗ {A}→{B} 타는 일행을 못 찾음');return True
+      AT="ids=>{const L=People6.live.sim.roster.filter(a=>ids.includes(a.person34)&&(a.f||a.ride6)&&Number.isFinite(a.rx));if(!L.length)return null;const a=L[0];return {x:L.reduce((n,a)=>n+a.rx,0)/L.length,z:L.reduce((n,a)=>n+a.ry,0)/L.length,yaw:a.ra||0,s:L.map(a=>a.state).join('·'),n:L.length,g:new Set(L.map(a=>a.party29)).size,team:!!a.party29}}"
+      S=[];cap=[]
+      for k in range(3):
+        if k:p.evaluate('()=>S9.run(2.5)')
+        q=p.evaluate(AT,ids)
+        if not q:break
+        S.append(shot(p,q['x'],q['z'],q['yaw']+.5,.7,5));cap.append(f"{A} {q['n']}명 {q['s']}")
+      say('여는 ms',enter(p,B),ids)
+      ok=False
+      for k in range(15):
+        p.evaluate('()=>S9.run(3)');q=p.evaluate(AT,ids)
+        if q:
+          ok=ok or q['n']==len(ids) and q['g']==1 and q['team']
+          if len(S)<9:S.append(shot(p,q['x'],q['z'],q['yaw']+.5,.7,5));cap.append(f"{B} {3*k+3}초 {q['n']}명 {q['s']}")
+      say('○' if ok else '✗',f'{A}→{B} 일행 {len(ids)}명 같은 번호로 다시 한 무리',q,'흠',p.evaluate('()=>S9.bad()'),'오류',er[:5])
+      W,H=S[0].size;M=Image.new('RGB',(W*3,(H+18)*3),'white');D=ImageDraw.Draw(M)
+      for i,m in enumerate(S):M.paste(m,(W*(i%3),(H+18)*(i//3)));D.text((W*(i%3)+4,(H+18)*(i//3)+H+1),cap[i],fill='black',font=font)
+      M.save(f'{out}/{A}_{B}_일행.jpg',quality=85);return bool(er) or not ok
     if os.environ.get('RIDE')=='1':
       # 타는 사람: 갈 층 쪽 에스컬레이터 앞에 다 온 혼자 손님
       r=p.evaluate('''async to=>{for(let i=0;i<4000;i++){S9.go(.05);if(i%60===59)await new Promise(r=>setTimeout(r,0));const e=People6.live;for(const a of e.sim.active){const q=a.ride6;if(!q?.out||q.port.type!=='escalator'||a.party29||a.wheel36||a.role!=='guest'||Life27.whither(e.key,q.port,a.person34)!==to)continue;return {id:a.person34,x:a.rx,z:a.ry,yaw:a.ra,port:q.port.id}}}return null}''',B)
