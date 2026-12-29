@@ -74,7 +74,7 @@ function install(b,T,sections) {
  const depth=ix?datum[ix]-datum[ix-1]:.48
  for(const q of l.flights){
   if(!/^ESC-[EW]$/.test(q.id))continue
-  well(q.id,q.x-1.842,q.x+1.842,q.z-q.L+.012,q.z-.012,0,-depth-.022,.264)
+  well(q.id,q.x-1.842,q.x+1.842,q.z-q.L+.012,q.z-1.662,0,-depth-.022,.264)
  }
  if(C?.escWell26&&f>=1){
   // 영화관 줄의 겉판은 commons.js(lifts18.runs)가 백화점과 같은 모양으로 함께 만듦. 여기선 지하로 가는 구멍 안쪽 벽만.
@@ -292,6 +292,8 @@ function open(p){
  const stub=r=>{const X=r.map(v=>v[0]),Y=r.map(v=>v[1]),x=Math.min(...X),y=Math.min(...Y),w=Math.max(...X)-x,h=Math.max(...Y)-y;return w<.4&&h<.4&&{x:x+w/2,y:y+h/2}}
  if(Array.isArray(p.walls))p.walls=p.walls.map(q=>{const c=Array.isArray(q)&&stub(q[0]);return c&&gone.some(d=>Math.abs(c.x-d.x)<.2&&Math.abs(c.y-d.y)<.75)?[q[0].map(()=>[c.x,c.y])]:q}).filter(q=>!drop(q))
  for(const q of p.shutters||[])delete q['고정벽']
+ // 지하 1·1층 바닥판 구멍이 발판 앞(y 31.0~32.65)까지 뚫려 허공을 걸었음(12/30) → 2층 위와 같게 쇠 발판 끝에서 시작
+ for(const g of p.ground||[])for(const r of g.slice?.(1)||[]){const X=r.map(v=>v[0]),Y=r.map(v=>v[1]),c=(Math.min(...X)+Math.max(...X))/2;if(Math.abs(Math.abs(c-40)-23)<.1&&Math.abs(Math.min(...Y)-31.04)<.05&&Math.max(...Y)>45)for(const v of r)if(v[1]<32)v[1]=32.65}
  p.open1225=gone.map(d=>[d.x,d.y])
 }
 window.ANSEsc26={install,open}
