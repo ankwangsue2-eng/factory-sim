@@ -290,6 +290,7 @@ G.Day33Scene=async function(A,hooks){
     if(journey)journey.vehicles(k,R,camera,m)
     if(draw.length||kitchen||cargo||k!=='OUT'){
      if(cargo)R.render(scene,camera)
+     if(draw.length){const put=()=>batch.again47();G.ANS_Crowd34?.around?G.ANS_Crowd34.around(batch,camera,put):put()}
      R.render(bodies,camera)
      journey?.held(draw,batch,R,camera,m,h)
     }
@@ -349,7 +350,7 @@ G.Day33Scene=async function(A,hooks){
   stage362?.pose(draw,h,m)
   const cargo=local||dawn?null:freight34
   cargo?.before(draw,g,px,K.dress,320)
-  const clear=R.autoClear,reset=R.info.autoReset
+  const clear=R.autoClear,reset=R.info.autoReset;let snap=false
   R.autoClear=false;R.info.autoReset=false
   try{
    if(!cargo&&(items.length||ropes.length||veil||delivery?.root.visible))R.render(scene,camera)
@@ -364,13 +365,15 @@ G.Day33Scene=async function(A,hooks){
     kitchen?.draw(batch,draw)
     night?.draw(k,m,batch,draw,h,frVisible)
     stage362?.draw(k,m,batch,draw,h,frVisible)
+    snap=!draw.length||!!batch.again47&&!!G.Lag47?.beat.on&&!!batch.keep47()
     R.render(bodies,camera)
     journey?.held(draw,batch,R,camera,m,h)
    }
    night?.light(k,m,R,camera,h)
    if(!draw.length)weather35?.build(k,m,draw,batch,camera,R.outputEncoding)
    weather35?.show(k,R,camera)
-   last47={k,local:!!local,dawn:!!dawn,draw,cargo,kitchen:!!kitchen};G.Lag47?.did('하루')
+   if(snap)last47={k,local:!!local,dawn:!!dawn,draw,cargo,kitchen:!!kitchen}
+   if(snap)G.Lag47?.did('하루')
    A.lastFrame={floor:k,m,draw:draw.length,people:list.length,precision:batch.near(),lights:F?.lights,rope:!!ropes.find(v=>v.visible),shops:F?.open}
   }finally{R.autoClear=clear;R.info.autoReset=reset}
  }

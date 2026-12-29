@@ -22,10 +22,23 @@ function lease(T,opt,key,make){
    return v
   })
  }
- const mesh=new T.Group()
+ const mesh=new T.Group(),{min}=Math;bank47={};let last47=null,snap47=null
  const local=Object.create(base)
  Object.assign(local,{mesh,shared37:true,props:key==='DAY'?{material:plain}:base.props,
-  update(list,hi,clock,mid){
+  // 두 박자: keep47 = 지금 다 된 표를 적어 둠, again47 = 쉬는 장에 그 표를 도로 놓고 다시 그릴 준비(관절은 안 풂). 못 하면 false
+  keep47(){
+   if(!last47||owner!==key||!base.per47)return snap47=null
+   const n=min(400,last47[0].length),R=base.matrices.length/base.max,cut=(k,a,w)=>{let v=bank47[k];if(!(v?.length>=n*w))v=bank47[k]=new Float32Array(n*w*1.25|0);v.set(a.subarray(0,n*w));return v.subarray(0,n*w)}
+   return snap47={n,m:cut('m',base.matrices,R),p:cut('p',base.per47,24),s:cut('s',base.styles,20)}
+  },
+  again47(){
+   if(!snap47||!last47||snap47.n!==min(400,last47[0].length))return false
+   const freeze=base.freeze;base.freeze=true;base.replay47=snap47;base.matrices.set(snap47.m);base.styles.set(snap47.s);base.per47.set(snap47.p)
+   try{local.update47(...last47)}finally{base.freeze=freeze;base.replay47=null}
+   return true
+  },
+  update(list,hi,clock,mid){last47=[list,hi,clock,mid];snap47=null;return local.update47(list,hi,clock,mid)},
+  update47(list,hi,clock,mid){
    if(base.mesh.parent!==mesh)mesh.add(base.mesh)
    base.props.material=key==='DAY'?plain:tote
    settings.pick=opt.pick;settings.retail=opt.retail
@@ -40,7 +53,7 @@ function lease(T,opt,key,make){
    if(key!=='DAY'&&key!=='GARAGE')base.perf34?.leave44?.('FLOOR')
    if(owner===key||settings.pick===opt.pick){settings.pick=null;settings.retail=false;owner=null}
    if(base.mesh.parent===mesh)mesh.remove(base.mesh)
-   mesh.removeFromParent()
+   mesh.removeFromParent();last47=snap47=null
   }
  })
  return local

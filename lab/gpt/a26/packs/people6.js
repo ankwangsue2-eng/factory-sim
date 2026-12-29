@@ -3389,9 +3389,9 @@ void main(){
   {const Z=herd.update(time,a=>!(a.wc33&&a.pram6)&&a.t6===time&&ordered[a.row6]===a?a.row6:-1,matrices,ROW,hand7,batch.freeze);tris+=Z.triangles;calls+=Z.calls}
   if(n&&!batch.freeze)window.Motions30?.settle37?.(batch,ordered,n,time)
   if(n&&!batch.freeze)globalThis.Audit39?.finish?.(ordered,time,matrices,ROW,per,hand7)
-  if(!batch.freeze)globalThis.Wallet38?.paint(T,group,ordered,time,matrices,ROW,per,hand7)
+  if(!batch.freeze||batch.replay47)globalThis.Wallet38?.paint(T,group,ordered,time,matrices,ROW,per,hand7)
   if(n&&!batch.freeze)globalThis.ANSArm41?.finish(batch,ordered,n)
-  if(n&&!batch.freeze){batch.solveCount+=n;rows31(data,n)}
+  if(n&&!batch.freeze){batch.solveCount+=n;rows31(data,n)}else if(n&&batch.replay47){const q=batch.replay47;matrices.set(q.m);per.set(q.p);rows31(data,n)}
   if(n){rows31(perT,n);rows31(ward,n)}
   pc[0]=high;pc[1]=medium;pc[2]=n-high-medium;props.visible=shade6.visible=n>0;props.count=shade6.count=n;if(n){calls++;tris+=n*si.length/3}pm[1].uniforms.block.value=high;pm[2].uniforms.block.value=high+medium
    {const A=rowA.array;let k=0;for(let j=0;j<n;j++)if(held7(styles[j*20+18]))A[k++]=j;pc[0]=k;pc[1]=pc[2]=0 // 든 사람 모두 온 모양 하나로(줄 번호를 그대로 적으므로 묶음 밀기 없음)
@@ -3399,7 +3399,7 @@ void main(){
  for(let i=0;i<3;i++){pm[i].visible=pc[i]>0;if(pc[i]){calls++;tris+=pc[i]*pg[i][1]/3}}
   return {near:seen[0]+seen[1],mid:seen[2],far:seen[3]+seen[4],tiers:seen,triangles:tris,calls,fullCost:M[IDS[0]].tiers[1].tri,midCost:M[IDS[0]].tiers[2].tri,farCost:M[IDS[0]].tiers[3].tri}}
  function kill6(){if(window.PETS6&&window.PETS6.list===herd.list)window.PETS6=null;PLAY6.live.clear();if(window.PLAY6===PLAY6)window.PLAY6=null;if(window.STAFF6_CFG===cfg)window.STAFF6_CFG=null/* 옵션 속 함수가 엔진 전체를 붙잡고 있었음 */;old.dispose?.();const X=new Set();group.traverse(m=>{if(m.geometry)X.add(m.geometry);for(const t of [].concat(m.material||[])){X.add(t);for(const k in t.uniforms||{}){const v=t.uniforms[k].value;if(v&&v.isTexture)X.add(v)}}});for(const id in M){const m=M[id];if(m.u?.map?.value)X.add(m.u.map.value);if(m.small)X.add(m.small);delete M[id]}for(const x of X)x.dispose();group.clear()}
- const batch={dispose:kill6,play6:PLAY6,herd,prefetch:ids=>{ids.forEach(i=>M[i]&&want6(i,clock6));return queue6},near:()=>IDS.filter(i=>M[i].base&&M[i].near===2),mesh:group,full:old.full,mid:old.mid,far:old.far,data,styles,matrices,solve,update,max:W,cap:W,mode:'normal',freeze:false,solveCount:0,loaded,models:M,props}
+ const batch={dispose:kill6,play6:PLAY6,herd,prefetch:ids=>{ids.forEach(i=>M[i]&&want6(i,clock6));return queue6},near:()=>IDS.filter(i=>M[i].base&&M[i].near===2),mesh:group,full:old.full,mid:old.mid,far:old.far,data,styles,matrices,per47:per,replay47:null,solve,update,max:W,cap:W,mode:'normal',freeze:false,solveCount:0,loaded,models:M,props}
  return batch}
 
 // 손 뻗기: 두 마디 팔 + 몸통 숙임·돌림 + 무릎 굽힘으로 손끝을 목표점에 정확히 댐. 화면·three.js 없이 도는 순수 계산.
@@ -9903,7 +9903,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const grade=(px,prev)=>I36?2:globalThis.ANS_HIGH35?2:px>=STEP2[prev===2?0:1]?2:px>=STEP1[prev>0?0:1]?1:0
  // 넓게 볼 때 한 장 걸러: 지난 장에 올린 몸을 그대로 두고 그리기만 함(rest26.js 의 두 박자)
  let held47=null
- const holds47=()=>held47!==null&&held47===floor&&!control.hide&&!control.locked&&!globalThis.Audit38?.run&&!!globalThis.Lag47?.skip('무리')
+ const holds47=()=>held47!==null&&held47===floor&&!!batch.again47&&!control.hide&&!control.locked&&!globalThis.Audit38?.run&&!!globalThis.Lag47?.skip('무리')
  function paint(renderer,camera,filter=null){
    if(!sim)return
    const hold47=holds47()
@@ -9914,7 +9914,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
     globalThis.Audit36.sidewalk(renderer,camera,v38.dt36);v38.dt36=0
    }
    if(!hold47){held47=null;if(globalThis.Audit38?.paint?.(T,scene,batch,control,camera,renderer,floor,ground))return}
-   else{const auto=renderer.autoClear,reset=renderer.info.autoReset;renderer.autoClear=false;renderer.info.autoReset=false;try{renderer.render(scene,camera);if(v38?.dt36&&!globalThis.Audit38){globalThis.Audit36?.sidewalk?.(renderer,camera,v38.dt36);v38.dt36=0}}finally{renderer.autoClear=auto;renderer.info.autoReset=reset}return}
+   else{batch.again47();const auto=renderer.autoClear,reset=renderer.info.autoReset;renderer.autoClear=false;renderer.info.autoReset=false;try{renderer.render(scene,camera);if(v38?.dt36&&!globalThis.Audit38){globalThis.Audit36?.sidewalk?.(renderer,camera,v38.dt36);v38.dt36=0}}finally{renderer.autoClear=auto;renderer.info.autoReset=reset}return}
    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    if(lastFloor!==floor){lod.clear();control.drop=0;lastFloor=floor}
    const logicalH=renderer.domElement.clientHeight||renderer.domElement.height/renderer.getPixelRatio()
@@ -9978,6 +9978,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    here?.visit36?.paint({T,scene,batch,view,renderer,camera},ordered,sim.clock)
    globalThis.ANSArm41?.finish(batch,ordered)
    if(self9.chair9&&!control.hide){self9.chair9.update();info.calls+=self9.chair9.stats.calls;info.triangles+=self9.chair9.stats.triangles}
+   if(!cast38&&globalThis.Lag47?.beat.on)held47=batch.keep47?.()?floor:null
    const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset
    renderer.autoClear=false;renderer.info.autoReset=false
    renderer.render(scene,camera)
@@ -9985,7 +9986,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    if(live36?.dt36&&!globalThis.Audit38){globalThis.Audit36?.sidewalk?.(renderer,camera,live36.dt36);live36.dt36=0}
    renderer.autoClear=auto;renderer.info.autoReset=reset
    more={...info,prep,drawn:n,visible:here?.total||0}
-   if(!cast38){held47=floor;globalThis.Lag47?.did('무리')}
+   if(held47!==null)globalThis.Lag47?.did('무리')
  }
  function stats(){return {...more,floor,time:sim?.clock||0,guests:P.floors[keyF].upper?.staffOnly?0:count,staff:(sim?.roles||0)+(P.floors[keyF].upper?.staffOnly?count:0),meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
  const api={store,ready,onFloor,advance,get roster(){return publicList},stats}

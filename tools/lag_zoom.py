@@ -6,7 +6,7 @@ from playwright.sync_api import sync_playwright
 src=open(os.path.join(os.path.dirname(__file__),'lag_table.py')).read();SET=src.split("SET=r'''")[1].split("'''")[0]
 out=sys.argv[1];os.makedirs(out,exist_ok=True);E=os.environ.get;port=E('PORT','8977');SEC=float(E('SEC','1.6'));TOP=int(E('TOP','6'))
 RUN=r'''async([a,b,n,hold])=>{const L=LAG,T=[];paused=false;finishInertia();armed=false;view=-2
- const go=async(F,m)=>{for(let i=0;i<m;i++){const q=F(i/m);if(q){setPose(q);dirty=true}const now=last=(L.now??=performance.now());L.now+=1000/60;const s=performance.now();tick(L.now);T.push([s,performance.now()-s,readPose()[5]]);await new Promise(r=>setTimeout(r,2))}}
+ const go=async(F,m)=>{for(let i=0;i<m;i++){const q=F(i/m);if(q){setPose(q);dirty=true}const now=last=(L.now??=performance.now());L.now+=1000/60;const s=performance.now(),h0=window.Hold47?.shown||0,m0=L.shots?.()||0;tick(L.now);const d=performance.now()-s;T.push([s,d,readPose()[5],last===L.now?1:(window.Hold47?.shown||0)>h0?2:0]);await new Promise(r=>setTimeout(r,Math.max(1,16-d)))}}
  function __mark47(){const s=performance.now();while(performance.now()-s<30);return s}
  const at=__mark47(),mix=u=>{const k=u*u*(3-2*u);return a.map((v,i)=>i===5?Math.exp(Math.log(v)+(Math.log(b[i])-Math.log(v))*k):v+(b[i]-v)*k)}
  await go(mix,n);const n1=T.length;await go(()=>null,hold);const n2=T.length;await go(u=>mix(1-u),n);paused=true;return [at,T,n1,n2]}'''
@@ -39,7 +39,7 @@ with sync_playwright() as w:
     p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1&carfine=1&at=780&seed=7'+E('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
     if f!='외부':p.evaluate('async k=>{for(let i=0;i<8;i++)try{await enterFloor(k);return}catch(e){if(i>6)throw e;await new Promise(r=>setTimeout(r,2500))}}',f)
     p.evaluate('async()=>{for(let i=0;i<900&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(12000)
-    p.evaluate(SET);p.evaluate('()=>LAG.wire()');A=p.evaluate('()=>readPose()')
+    p.evaluate(SET);p.evaluate('()=>LAG.wire()');p.evaluate('''async()=>{paused=false;for(let i=0;i<900;i++){const n=LAG.calls;LAG.on=1;const now=last=(LAG.now??=performance.now());LAG.now+=16;tick(LAG.now);if(LAG.calls>n&&!GPU46.busy)break;await new Promise(r=>setTimeout(r,60))}LAG.on=0;paused=true}''');A=p.evaluate('()=>readPose()')
     B=p.evaluate("q=>{const n=q.slice();n[5]=Math.min(q[5]*.16,13);const a=(window.People6?.live?.sim?.active||[]).filter(a=>a.role==='guest');if(lower&&a.length){let b=a[0],m=-1;for(const p of a){const k=a.filter(o=>Math.hypot(o.x-p.x,o.y-p.y)<5).length;if(k>m){m=k;b=p}}n[0]=b.x;n[2]=b.y}return n}",A)
     p.evaluate(RUN,[A,A,10,1]);cd=c.new_cdp_session(p);cd.send('Profiler.enable');cd.send('Profiler.setSamplingInterval',{'interval':400});cd.send('Profiler.start')
     at,T,n1,n2=p.evaluate(RUN,[A,B,int(SEC*60),120]);P=cd.send('Profiler.stop')['profile'];N={n['id']:n for n in P['nodes']};t=P['startTime'];base=None
@@ -47,7 +47,7 @@ with sync_playwright() as w:
       t+=d
       if N[i]['callFrame']['functionName']=='__mark47':base=t;break
     for name,x,y in (('다가가기',0,n1),('다가간 뒤 가만',n1,n2),('도로 넓게',n2,len(T))):
-      s=sorted(q[1] for q in T[x:y]);g=lambda k:round(s[min(len(s)-1,int(len(s)*k))],1);print(f'{f} {name}: 가운데 {g(.5)} · 늦은 10 {g(.9)} · 늦은 5 {g(.95)} · 가장 {s[-1]:.0f} ms · 40 넘는 장 {sum(v>40 for v in s)}/{len(s)}',flush=True)
+      fresh=[q for q in T[x:y] if q[3]==1];moved=sum(q[3]==2 for q in T[x:y]);froze=sum(q[3]==0 for q in T[x:y]);s=sorted(q[1] for q in fresh) or [0];g=lambda k:round(s[min(len(s)-1,int(len(s)*k))],1);print(f'{f} {name}: 가운데 {g(.5)} · 늦은 10 {g(.9)} · 늦은 5 {g(.95)} · 가장 {s[-1]:.0f} ms · 40 넘는 장 {sum(v>40 for v in s)}/{len(s)} · 새로 그린 {len(fresh)} 옮겨 보인 {moved} 멈춘 {froze}',flush=True)
     L=[]
     for k in sorted(range(len(T)),key=lambda k:-T[k][1])[:TOP]:
       s,d,h=T[k];lo=base+(s-at)*1000;L+= [f'== {f} 장 {k} ({"다가가기" if k<n1 else "가만" if k<n2 else "도로"}) 폭 {h:.0f} m · {d:.0f} ms']+tree(P,lambda t:lo<=t<=lo+d*1000,max(2,d*.05))

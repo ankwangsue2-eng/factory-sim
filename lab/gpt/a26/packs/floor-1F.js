@@ -3862,8 +3862,8 @@ vec3 wall24(float room,vec2 uv){
  // 화면보다 조금 넓게 담아 두고, 그 안에서 밀고 돌리는 동안에는 아무것도 다시 고르지 않음.
  const held=new T.Matrix4(),wider=new T.Matrix4(),eye26=new T.Vector3()
  let heldSpan=0,heldKey='',doorSeen=-1,doorItems=[]
- function covered(cam,h){
-  if(!cam.isOrthographicCamera||h>heldSpan||h<heldSpan*.6)return false
+ function covered(cam,h,least=.6){
+  if(!cam.isOrthographicCamera||h>heldSpan||h<heldSpan*least)return false
   cam.getWorldDirection(eye26);if(eye26.y>-.05)return false
   for(const u of [-1,1])for(const v of [-1,1])for(const level of [-.5,5.2]){
    vec.set(u,v,0).unproject(cam);vec.addScaledVector(eye26,(level-vec.y)/eye26.y).applyMatrix4(held)
@@ -3911,6 +3911,21 @@ vec3 wall24(float room,vec2 uv){
   }
   return n
  }
+ // 벌 z 의 물건을 하나씩 지어 담아 둠(그리기에 쓰는 바로 그 표에)
+ let ahead47=null
+ function* fill47(z,cam,h){
+  const at=fn=>{const a=zoom,b=Q;zoom=z;Q=ERR45[z]||window.Lean26?.q||0;try{fn()}finally{zoom=a;Q=b}},wide=z>1?1.16:z?1.25:1.35
+  vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).premultiply(wider.makeScale(1/wide,1/wide,.2))
+  const site47=choose(site,cam),obj=choose(objects,cam),prod=choose(goodsList,cam),e=vp.elements.slice()
+  for(const o of [...site47,...obj.filter(o=>o.v?.kind!=='drum'),...prod.filter(o=>!shops23.has(o.v.id))]){at(()=>emit(o,min(3,o.maxL)));yield}
+  for(const o of prod){
+   const b=shops23.get(o.v.id);if(!b)continue
+   for(const [i,r] of b.lots.entries()){
+    if(r.g==='한'&&scene.userData.forms26?.has(b.id)||o.v.shop26&&!(r.s26??=window.Shops26.at('1F',o.v.id,i)||0))continue
+    r.hash=b.id+':'+i+':';at(()=>build23(o.v,b,r,3));yield
+   }
+  }
+ }
  let ceiling=false
  function view(cam,p,state={},reserve=0){
   animate();camNow=cam
@@ -3933,6 +3948,16 @@ vec3 wall24(float room,vec2 uv){
    if(doorSeen!==doorStamp)turnDoors()
    return
   }
+  // 12/29(렉): 다가가 벌이 바뀌는 장에 층 물건 전부를 다시 지어 400~600 ms 멈췄음 → 담아 둔 것이 화면을 덮고 있으면 그대로 그리면서 한 장에 6 ms 씩 새 벌을 지어 두고, 다 되면 한꺼번에 바꿈
+  if(flat&&!underground&&globalThis.ANS_LAG47!==false&&heldKey&&whole!==heldKey&&heldKey.slice(heldKey.indexOf('/'))===whole.slice(whole.indexOf('/'))&&covered(cam,h,.03)){
+   if(ahead47?.whole!==whole)ahead47={whole,work:fill47(next,cam,h)}
+   if(!ahead47.done){
+    const t=performance.now();while(!ahead47.done&&performance.now()-t<6)ahead47.done=!!ahead47.work.next().done
+    if(!ahead47.done||doorSeen!==doorStamp)stamp=''
+    if(!ahead47.done){if(doorSeen!==doorStamp)turnDoors();wake46();return}
+   }
+  }
+  ahead47=null
   heldKey=whole;zoom=next;Q=ERR45[zoom]||window.Lean26?.q||0
   const wide=zoom>1?1.16:zoom?1.25:1.35
   heldSpan=flat?h*wide:0

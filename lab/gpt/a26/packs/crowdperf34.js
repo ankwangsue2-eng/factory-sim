@@ -563,24 +563,25 @@ function vat(o){
  }
  // 그릴 벌보다 한 벌 촘촘한 것까지 쓸 수 있게 꼭짓점을 올림(조금 다가가도 다시 안 올리게). 온 모양은 벌 0 을 그릴 때만.
  const base45=l=>l>1?l-1:l
- let crowd45=null,calm45=0
+ let crowd45=null,calm45=0,each47=.4
  // 다가가서 더 촘촘한 벌이 필요한 사람은 옷을 다시 올림. 오차가 진짜 반 점을 넘기 전(.25~.5 점)에는 한 장에 48명씩, 넘으면 한꺼번에.
  // 멀어져서 남는 점이 많아진 사람은 배율이 60장 동안 가만있을 때 48명씩 성긴 것으로 바꿈.
  function regrade45(s,px){
-  const swap=[]
+  const swap=[],cap47=Math.max(4,Math.min(48,Math.ceil(5/each47))),t47=performance.now()
   let idle=0
   for(let i=0;i<seen.length;i++){
    const a=seen[i]
    if(a.fixed45)continue
    const l=detail45(a,px)
    if(l<a.base45){
-    if(swap.length<48||!(px*1.3*tolerance45[a.base45]<.5))swap.push([i,l])
+    // 12/29(렉): 배율이 바뀌는 순간 300명 옷을 한 장에 몰아 다시 올려 50~200 ms 멈칫했음 → 한 장에 5 ms 어치씩 나눠서(보이는 사람만이라 다가갈수록 금방 끝남)
+    if(swap.length<(G.ANS_LAG47===false?48:px*1.3*tolerance45[a.base45]<2?cap47:cap47*2)||G.ANS_LAG47===false&&!(px*1.3*tolerance45[a.base45]<.5))swap.push([i,l])
    }else if(a.base45<base45(l))idle++
   }
   calm45=!swap.length&&idle&&px===regrade45.px?calm45+1:0;regrade45.px=px
   if(calm45>60)for(let i=0;i<seen.length&&swap.length<48;i++){const a=seen[i],l=detail45(a,px);if(!a.fixed45&&a.base45<base45(l))swap.push([i,l])}
   if(!swap.length)return false
-  if(swap.length>=48&&typeof dirty!=='undefined')dirty=true // 멈춘 화면에서도 나머지를 이어서 올림
+  if(swap.length>=(G.ANS_LAG47===false?48:cap47)&&typeof dirty!=='undefined')dirty=true // 멈춘 화면에서도 나머지를 이어서 올림
   if(swap.length>free.length){
    // 번호가 모자라면 명세에서 처음부터 다시 올림
    for(const page of pages)drop(page)
@@ -597,6 +598,7 @@ function vat(o){
   if(street44())streetLayout44()
   else pack(nv,s)
   pending.length=0
+  each47+=((performance.now()-t47)/swap.length-each47)*.3
   return true
  }
  // The three fast42_cloth cuts share the original immutable vertex attributes.
@@ -665,16 +667,20 @@ function vat(o){
  function select45(s,force=false){
   if(street44())return selectStreet44(s,force)
   const px=density45(),hist=s.levels45=tolerance45.map(()=>0),fresh=regrade45(s,px)
+  let more47=0
   if(fresh===crowd45&&fresh)return update(crowd45,s)
   if(fresh)force=true
   for(const a of seen){
-   const l=Math.max(detail45(a,px),a.base45)
+   let l=Math.max(detail45(a,px),a.base45)
+   // 차례표도 한 장에 40명까지만 새로 만들고 나머지는 다음 장에(그때까지 지금 벌)
+   if(l!==a.level45&&!a.ranges45[l]&&a.ranges45[a.level45]&&a.level45>=a.base45&&G.ANS_LAG47!==false&&++more47>40)l=a.level45
    hist[l]++
    if(l!==a.level45||!a.ranges45[l]){
     a.level45=l;force=true
     queue45(a,l)
    }
   }
+  if(more47>40&&typeof dirty!=='undefined')dirty=true
   if(!force)return s.costume
   hide()
   for(const page of pages)if(page.wait.length)commit45(page,s)
