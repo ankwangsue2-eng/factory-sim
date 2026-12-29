@@ -1,6 +1,6 @@
-python3 tools/body_check.py out/가 11F,12F .3 40
-python3 tools/body_check.py out/나 2F,8F .3 40
-python3 tools/people_open.py out/다 B2 B1 1F 2F 3F 4F 5F 6F 7F
-python3 tools/people_open.py out/라 8F 9F 10F 11F 12F 13F 14F 15F 16F 17F
-Q='&seed=5' python3 tools/life_soak.py 12 11F,12F,2F,8F,B1
-node tools/life_count.cjs 40 1 2 3 4; node tools/life_count.cjs 훑기 1; node tools/life_ride.cjs 2F 3F 60; DAY27=1 node tools/life_same.cjs 2F:25,3F:60,2F:20,B1:25,7F:60,B1:20,11F:60,12F:60,11F:30,12F:20
+timeout 1450 node tools/life_stay.cjs 1F,6F,13F,16F; python3 tools/body_check.py out/가 11F .3 40
+timeout 1450 node tools/life_stay.cjs 7F 11:00,14:00,16:40; timeout 500 node tools/life_stay.cjs 11F 14:00,16:40
+timeout 1450 node tools/life_stay.cjs 2F,5F 11:00,16:40
+for s in 1 2 3 4 5; do SEED=$s timeout 280 node tools/life_stay.cjs 8F,10F 16:40; done
+timeout 1450 node tools/life_stay.cjs B1,3F,4F 14:00
+Q='&seed=9' python3 tools/life_soak.py 12 1F,7F,11F,5F,B1

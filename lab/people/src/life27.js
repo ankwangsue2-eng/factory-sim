@@ -401,7 +401,7 @@ const Life27=globalThis.Life27=(()=>{
    if(lost&&!C.list.some(a=>a.ride6||a.wc33)){ // 붐벼서 못 탐: 남은 사람끼리 다시 모이고, 이미 탄 사람은 되돌아와 붙음
     // 떨어져 있는 채로 묶으면 뒤따르는 사람이 길을 못 찾아 몇 분씩 굳었음(12층) → 앞사람 곁에 있는 사람만 바로 묶고, 먼 사람은 걸어와서 붙음(아래 gatherUp)
     stats.lost27=(stats.lost27||0)+1;const all=C.list.filter(a=>a.f),lead=all[0],here=all.filter(a=>hyp(a.x-lead.x,a.y-lead.y)<2.4);C.phase='in';C.got=here.length
-    for(const a of all){E.release(a);if(a.touch7)E.retry(a);a.goal=null}
+    for(const a of all){E.release(a);if(a.touch7)E.retry(a);a.goal=null;if(!here.includes(a))E.stop(a,'stroll',10,3)/* 문 앞 상태로 남기면 자리 없는 채 문을 물어 오류로 모두 꺼짐 */}
     if(here.length){C.g=f.party29.gather(here,C.kind,C.speed);C.g.crew27=C}
     C.list.filter(a=>!a.f).forEach((a,i)=>{const q=f.moves.find(q=>q.into&&q.path&&q.type==='escalator')||f.moves.find(q=>q.into&&q.path);outside(a,{door:q,gate:q.id,rode:true,left:.5+i*2},key,f,E)})
     if(C.got>=C.list.length){for(const b of C.list)b.convoy27=null;C.g.crew27=null;f.crews27.splice(f.crews27.indexOf(C),1)}}}
