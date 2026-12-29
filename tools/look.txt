@@ -1,3 +1,3 @@
-python3 tools/people_open.py out B2 B3 B4 B5
-python3 tools/people_open.py out B1 1F 2F
-python3 tools/people_open.py out 3F 5F 11F
+# 기준판
+python3 tools/big_count.py 7F "" .1 500
+python3 tools/big_count.py 7F "&at=781" .1 500
