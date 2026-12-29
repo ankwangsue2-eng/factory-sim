@@ -1,5 +1,6 @@
-timeout 1400 node tools/life_stay.cjs 4F 10:45,13:45,16:40
-timeout 1400 node tools/life_stay.cjs 5F 10:45,13:45,16:40
-timeout 1400 node tools/life_stay.cjs 7F 10:45,13:45,16:40
-node tools/life_count.cjs 40 1 2 3 4; node tools/life_count.cjs 훑기 1 2
-node tools/life_ride.cjs 2F 3F 60; node tools/life_ride.cjs 7F 6F 60; DAY27=1 node tools/life_same.cjs 2F:25,3F:60,2F:20,B1:25,7F:60,B1:20,11F:60,12F:60,11F:30,12F:20
+timeout 1450 node tools/life_stay.cjs 11F,12F,13F,17F,8F,16F
+timeout 1450 node tools/life_stay.cjs 9F,10F,1F,6F
+timeout 1450 node tools/life_stay.cjs B1,2F 11:00,16:40
+timeout 1450 node tools/life_stay.cjs 3F,4F 11:00,16:40
+timeout 1450 node tools/life_stay.cjs 5F,7F 11:00,16:40
+SEED=7 timeout 1450 node tools/life_stay.cjs 11F,12F,8F,2F 10:45,13:30,16:43

@@ -379,26 +379,35 @@ const Life27=globalThis.Life27=(()=>{
   L.forEach((a,i)=>{a.convoy27=C;a.trip=null;outside(a,{door:q,gate:q.id,rode:true,left:left+i*1.9},key,f,E)});(f.crews27||=[]).push(C);return C}
  function landed(a,E){const C=a.convoy27;if(!C)return false
   if(C.phase!=='in'||!a.f?.party29){a.convoy27=null;return false}
+  if(C.g&&a.f.party29.groups.includes(C.g)&&hyp(a.x-C.g.lead.x,a.y-C.g.lead.y)>4)return false/* 앞사람이 벌써 멀리 있거나 딴 문에서 내림: 멀리서 묶으면 굳음 → 걸어가 붙음(gatherUp) */
   if(C.g&&a.f.party29.groups.includes(C.g))a.f.party29.join(C.g,a);else{C.g=a.f.party29.gather([a],C.kind,C.speed);C.g.crew27=C}
   if(++C.got>=C.list.length){for(const b of C.list)b.convoy27=null;C.g.crew27=null;C.f.crews27.splice(C.f.crews27.indexOf(C),1)}
   return true}
+ // 흩어진 일행: 떨어진 사람이 앞사람 곁으로 걸어가 붙음
+ function gatherUp(C,f,E){const g=C.g;if(!g||!f.party29.groups.includes(g))return
+  for(const a of C.list){if(!a.f||a.party29||a.ride6||a.wc33)continue;const v=g.lead,d=hyp(a.x-v.x,a.y-v.y)
+   if(d<2.4&&f.nav.line(a.x,a.y,v.x,v.y,.2)){E.release(a);if(a.touch7)E.retry(a);a.trip=a.goal=null;landed(a,E);continue}
+   if(a.to27&&a.goal===a.to27&&hyp(a.to27[0]-v.x,a.to27[1]-v.y)<3)continue
+   let p=null;for(let i=0;i<16&&!p;i++){const t=(i+a.id)*2.399,R=.9+.05*i,x=v.x+R*Math.sin(t),y=v.y+R*Math.cos(t);if(f.nav.free(x,y,.3)&&f.nav.nearest(x,y,1.25)>=0&&f.nav.line(x,y,v.x,v.y,.2))p=[x,y,0,-1]}
+   if(p){E.release(a);if(a.touch7)E.retry(a);a.trip=null;E.go(a,'stroll',p,10);a.to27=a.goal}}}
  function tick(f,E){ // 1초에 한 번
   if(!on()||!f.party29)return;const key=f.key,I=id36(),R=I?.rooms.get(key),shut=E.closing(f)
-  for(const C of (f.crews27||[]).slice()){if(C.phase!=='out')continue
+  for(const C of (f.crews27||[]).slice()){if(C.phase!=='out'){if(!shut)gatherUp(C,f,E);continue}
    if(shut){for(const a of C.list){a.convoy27=null;if(!a.f&&a.state==='outside')a.due=E.time+4}f.crews27.splice(f.crews27.indexOf(C),1);continue}
    const gone=a=>!a.f&&!a.ride6&&a.state==='outside'
    if(C.list.every(gone)&&R){f.crews27.splice(f.crews27.indexOf(C),1);fresh();if(plan()){const q=follow27(C.list,key,I,E,R,C.port),d=q&&cameBy(f,q.u,q.r,key,E);crewEnter(f,E,C.list,q?{dest:key,at:clock(),day:d}:null,C.kind,C.speed,3+4*E.random());continue}crewAway(C.list,key,I,C.port,clock()+HOP/2,C.kind,C.speed);const e=crewIn(C.list,key,I,E,R);crewEnter(f,E,C.list,e,C.kind,C.speed);continue}
    const lost=E.time-C.t>80
    for(const a of C.list)if(a.f&&!a.ride6&&!a.wc33&&!(a.slot===C.port&&/^(gate|liftWait)$/.test(a.state))&&!lost){E.release(a);a.trip=null;E.transfer(a,null,C.port)}
    if(lost&&!C.list.some(a=>a.ride6||a.wc33)){ // 붐벼서 못 탐: 남은 사람끼리 다시 모이고, 이미 탄 사람은 되돌아와 붙음
-    const here=C.list.filter(a=>a.f);C.phase='in';C.got=here.length
-    for(const a of here){E.release(a);if(a.touch7)E.retry(a);a.goal=null}
+    // 떨어져 있는 채로 묶으면 뒤따르는 사람이 길을 못 찾아 몇 분씩 굳었음(12층) → 앞사람 곁에 있는 사람만 바로 묶고, 먼 사람은 걸어와서 붙음(아래 gatherUp)
+    stats.lost27=(stats.lost27||0)+1;const all=C.list.filter(a=>a.f),lead=all[0],here=all.filter(a=>hyp(a.x-lead.x,a.y-lead.y)<2.4);C.phase='in';C.got=here.length
+    for(const a of all){E.release(a);if(a.touch7)E.retry(a);a.goal=null}
     if(here.length){C.g=f.party29.gather(here,C.kind,C.speed);C.g.crew27=C}
     C.list.filter(a=>!a.f).forEach((a,i)=>{const q=f.moves.find(q=>q.into&&q.path&&q.type==='escalator')||f.moves.find(q=>q.into&&q.path);outside(a,{door:q,gate:q.id,rode:true,left:.5+i*2},key,f,E)})
     if(C.got>=C.list.length){for(const b of C.list)b.convoy27=null;C.g.crew27=null;f.crews27.splice(f.crews27.indexOf(C),1)}}}
   if(shut||E.late(f)||!R||!FLOORS.test(key)||!open(key)||(f.crews27?.length||0)>3||E.random()>f.party29.groups.length/GO)return
   const G=f.party29.groups.filter(g=>!g.crew27&&!g.home36&&whole(g.list)),g=G[Math.floor(E.random()*G.length)];if(!g)return
-  const L=g.list,a=g.lead,P=f.moves.filter(q=>q.out&&q.path&&q.type==='escalator'&&!q.reserve38&&(q.load||0)+L.length<=5&&(!f.nav.part||f.nav.same(a.x,a.y,q.out))&&goes(key,q)).map(q=>[q,hyp(q.out[0]-a.x,q.out[1]-a.y)+25*E.random()]).sort((p,q)=>p[1]-q[1]);if(!P.length)return
+  const L=g.list,a=g.lead,P=f.moves.filter(q=>q.out&&q.path&&q.type==='escalator'&&!q.stair/* 한 줄로 내려가는 물길 계단은 일행이 다 타기 전에 흩어짐 */&&!q.reserve38&&(q.load||0)+L.length<=5&&(!f.nav.part||f.nav.same(a.x,a.y,q.out))&&goes(key,q)).map(q=>[q,hyp(q.out[0]-a.x,q.out[1]-a.y)+25*E.random()]).sort((p,q)=>p[1]-q[1]);if(!P.length)return
   const C={phase:'out',f,list:L.slice(),kind:g.kind,speed:g.speed,port:P[0][0],t:E.time};f.party29.free(g);(f.crews27||=[]).push(C)
   for(const a of C.list){a.goal=null;a.slot=null;a.chair=a.exitChair=-1;a.trip=null;a.convoy27=C;E.stop(a,'stroll',10,.01);E.transfer(a,null,C.port)}
  }
@@ -500,7 +509,7 @@ const Life27=globalThis.Life27=(()=>{
   if(R?.sim===sim&&teams.length&&!sheet27){const come=calledCrews(key,I),out=[];info.crews=0
    for(const t of teams)if(t[1].exit||!t[1].strange&&whole(t[2])&&rnd()<1-Math.exp(-dt/GO))out.push(t)
    for(const e of come)if(!out.some(t=>t[2].length===e.n&&!t.for27)){const t=teams.find(t=>!out.includes(t)&&whole(t[2])&&t[2].length===e.n);if(t){t.for27=e;out.push(t)}}else out.find(t=>t[2].length===e.n&&!t.for27).for27=e
-   for(const t of out){const [q,g,L]=t,P=f.moves.filter(q=>q.out&&q.path&&q.type==='escalator'&&goes(key,q)),port=g.exit?f.moves.find(q=>q.id===g.exit.id&&q.out):P[Math.floor(rnd()*P.length)];if(!port&&!t.for27)continue
+   for(const t of out){const [q,g,L]=t,P=f.moves.filter(q=>q.out&&q.path&&q.type==='escalator'&&!q.stair&&goes(key,q)),port=g.exit?f.moves.find(q=>q.id===g.exit.id&&q.out):P[Math.floor(rnd()*P.length)];if(!port&&!t.for27)continue
     if(!g.strange)crewAway(L,key,I,port||null,g.exit?rec.clock+HOP*.8:clock()-rnd()*dt+HOP,q.kind,q.speed)
     const e=crewIn(L,key,I,E,R,t.for27||null);info.crews++;info.left+=L.length
     if(e?.dest===key&&e.at>clock()-2){f.party29.free(q);crewEnter(f,E,L,e,e.kind,e.speed);teams.splice(teams.indexOf(t),1)}

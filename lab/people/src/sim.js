@@ -867,7 +867,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    // 나갈 때 탄 문이 나가기만 하는 문(되돌아오는 짝 없음)이면 영영 못 돌아와 층 손님이 줄었음(지하 1층 10분에 30명, 12/29). 20초 기다린 뒤에는 같은 종류, 없으면 아무 문으로
    if(!q&&a.swap36==null&&time-(a.shut9??=time)>20){const same=k.filter(o=>o.type===a.transit.type);q=(same.length?same:k)[~~(random()*(same.length||k.length))]}
    // 들어올 문이 정해진 손님(다른 층에서 옴): 그 문이 계속 붐비면 같은 종류의 빈 문으로, 20초 넘으면 아무 문으로. 전에는 그 문만 바라보다 승강기 하나에 열몇이 묶여 몇 분씩 못 들어왔음(12층, 12/30)
-   if(!q&&a.swap36!=null){const w=time-(a.shut9??=time),same=w>5?k.filter(o=>o.type===a.transit.type):[],L=same.length?same:w>20?k:[];if(L.length)q=L[~~(random()*L.length)]}
+   if(!q&&a.swap36!=null){const w=time-(a.shut9??=time),same=w>(a.convoy27?25:5)/* 같이 오는 일행은 되도록 같은 문으로 */?k.filter(o=>o.type===a.transit.type):[],L=same.length?same:w>30?k:[];if(L.length)q=L[~~(random()*L.length)]}
    if(!q){a.due=time+1;return}a.shut9=null;a.swap36=null;q.booked=a;a.port6=q
    renew(a,f,q.into);a.hasBag=!!a.carry6?.some(b=>b.how==="hand");a.chain=0
    stop(a,'liftIn',10);a.due=time+45
