@@ -433,11 +433,12 @@ async function prepare(run,again){
  let done
  const p=busy=new Promise(ok=>{done=ok})
  try{
-  const need=look(run,false);again?.()
+  G.boot.event('gpu-look');const need=look(run,false);again?.()
   fitAll(need.scenes);queue46.length=0;lastPx=0
   const seen=performance.now()-t,freed=trim(need),sent=(await rest46(my),await send(need,my))
-  await linked(my)
+  G.boot.event('gpu-sent');await linked(my);G.boot.event('gpu-linked')
   if(my===token&&!lost())await firsts(run,again,my)
+  G.boot.event('gpu-firsts')
   // 연 자리에서 곧바로 전체 보기로 넘어가도 문이 돌게(전에는 비어 있어 문을 건너뛰고 한 장에 몰려 6~9초 멈춤·끊김: 도안팀 21번)
   if(my===token)seen46=at
   stats.passes++;stats.last={look:Math.round(seen),ms:Math.round(performance.now()-t),freed:Math.round(freed/1e6),sent:Math.round(sent/1e6)}
