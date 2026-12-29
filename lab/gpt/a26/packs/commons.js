@@ -7,7 +7,8 @@ const cinemaAssets=window.cinemaAssets18={"logo_1.jpg":"packs/asset-8ff1eb7d2d99
 // 사람 시스템은 AutoDoor26.people(()=>[{x,y,h}]) 한 줄로 이어 붙임(평면 좌표 m, h = 발 높이). 사람이 없으면 아무 일도 안 함.
 const AutoDoor26=window.AutoDoor26={range:1.8,hold:.8,sources:[],
  people(fn){this.sources.push(fn);return()=>{const i=this.sources.indexOf(fn);if(i>=0)this.sources.splice(i,1)}},
- list(){return this.sources.flatMap(f=>f()||[])},
+ // 1초에 20번만 새로 셈(문이 늦어도 0.05초). 층마다 모든 직원 자리를 매 장 셈하던 것(12/29 렉)
+ list(){const t=performance.now();if(globalThis.ANS_LAG47!==false&&this.kept47&&this.n47===this.sources.length&&this.k47===window.B5?.level&&t-this.at47<45&&t>=this.at47)return this.kept47;this.at47=t;this.n47=this.sources.length;this.k47=window.B5?.level;return this.kept47=this.sources.flatMap(f=>f()||[])},
  near(d,list=this.list()){return list.some(a=>Math.abs((a.h||0)-(d.h||0))<1&&Math.hypot(a.x-d.x,a.y-d.y)<this.range+Math.max(0,(d.w||0)/2-.9))},
  step(doors,dt,list){list=list?list.concat(this.list()):this.list();let moved=false
   for(const d of doors){

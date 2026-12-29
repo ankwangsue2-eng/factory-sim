@@ -38,9 +38,15 @@
 # N=120 PROF=1 NEAR=0 PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc python3 tools/lag_table.py out 2F B1
 # N=120 PROF=2 python3 tools/lag_table.py out 7F
 # N=120 PROF=1 NEAR=0 python3 tools/lag_table.py out 외부 11F
-python3 tools/lag_same.py out 1F 3F
-python3 tools/lag_same.py out 7F 2F 5F
-python3 tools/lag_same.py out B1 8F 외부
-N=120 PROF=1 NEAR=0 PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc python3 tools/lag_table.py out 1F 7F
-N=120 PROF=1 NEAR=0 python3 tools/lag_table.py out 2F 3F
-N=160 NEAR=0 python3 tools/lag_table.py out 7F && OFF=ANS_LAG47 TAG=_off N=160 NEAR=0 python3 tools/lag_table.py out 7F
+# python3 tools/lag_same.py out 1F 3F
+# python3 tools/lag_same.py out 7F 2F 5F
+# python3 tools/lag_same.py out B1 8F 외부
+# N=120 PROF=1 NEAR=0 PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc python3 tools/lag_table.py out 1F 7F
+# N=120 PROF=1 NEAR=0 python3 tools/lag_table.py out 2F 3F
+# N=160 NEAR=0 python3 tools/lag_table.py out 7F && OFF=ANS_LAG47 TAG=_off N=160 NEAR=0 python3 tools/lag_table.py out 7F
+python3 tools/lag_zoom.py out 1F
+python3 tools/lag_zoom.py out 3F
+python3 tools/lag_zoom.py out 7F
+PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc python3 tools/lag_zoom.py out 1F
+python3 tools/lag_zoom.py out B1
+python3 tools/lag_zoom.py out 5F

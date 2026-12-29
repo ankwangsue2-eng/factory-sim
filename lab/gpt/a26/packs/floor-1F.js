@@ -1041,7 +1041,7 @@ vec3 wall24(float room,vec2 uv){
    },'hanger',1)
   }
   let bound=v.slide3?[v.x-2.3,v.y-2.3,v.x+2.3,v.y+2.3]:[v.x-wide,v.y-wide,v.x+wide,v.y+wide]
-  area('door'+i,bound,()=>{
+  const spot47=area('door'+i,bound,()=>{
    if(t==='ev'&&live&&!low26)return
    if(v.slide3)return sideGate26(v,d.pose26?d.pose26[0]:d.open,part26===2?2:d.lift26?1:0)
    let w=v.w||wide,top=min(hWall,t==='out'&&!shop?2.11:2.26) // 바깥 철문은 밖과 같은 높이 2.11 m
@@ -1115,7 +1115,7 @@ vec3 wall24(float room,vec2 uv){
      }
     }
    }
-  },'hinge',1)
+  },'hinge',1);spot47.leaf47=d
   return d
  })
 
@@ -3877,9 +3877,13 @@ vec3 wall24(float room,vec2 uv){
   let id=o.key+'/'+l+'/'+zoom+(dynamicKeys.has(o.tag)?'/'+hWall:'')
   if(o.tag==='esctrim')id+='/'+escTop()
   if(!dyn&&cache.has(id))return cache.get(id)
+  // 문짝: 열린 만큼이 그대로면 지난번 것을 씀. 회전문이 1초에 15번 돌 때마다 층의 문 수십 짝을 모두 새로 만들던 것(한 번에 8~12 ms, 12/29)
+  const leaf=globalThis.ANS_LAG47===false?null:o.leaf47
+  if(leaf){const q=leaf.pose26;id+='/'+leaf.open+'/'+(q?q[0]+','+q[1]:'')+'/'+!!leaf.lift26+'/'+part26+'/'+live+'/'+Q;if(o.id47===id)return o.kept47}
   start(o.tag==='goods'?3:dyn?4:o.tag==='object'?1:0,l)
   o.draw();const z=done()
   if(!dyn){cacheSize+=z.n;cache.set(id,z)}
+  if(leaf){o.id47=id;o.kept47=z}
   return z
  }
  function choose(src,cam){
