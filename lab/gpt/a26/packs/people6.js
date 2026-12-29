@@ -7694,6 +7694,8 @@ function createParty29(f,count,make,seed,kids=false){
      }
    }
    if(b.bend29!=null){gx=g.hx[b.bend29];gy=g.hy[b.bend29]}
+   // 뒤처진 채 6초째 제자리: 앞사람까지, 안 되면 앞사람이 지나온 자리까지 길을 찾아 나옴. 전에는 앞사람이 천천히 움직이는 동안 혼자 35초 서 있었음(4층 계산대 뒤 276,18)
+   if(gap>4&&b.jam29>48&&!b.way29&&(frame+i)%16===0){let ok=begin(b,a.x,a.y,1);for(let j=0;j<g.length&&!ok;j+=4){const p=(g.tail-j)&63;ok=begin(b,g.hx[p],g.hy[p],1)}}
    // 얇은 유리나 매대를 사이에 두고 가까운 경우도 통로로 돌아와야 한다.
    if(gap<.54&&gx===a.x&&gy===a.y&&b.evade29<=frame&&
       (!aisle43||n.ids[n.grid(b.x,b.y)]>=0&&line(b.x,b.y,a.x,a.y,.261))){watch(b,a,'follow');return}

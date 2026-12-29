@@ -793,7 +793,9 @@ function install(){
    for(const o of items){
     if(abs(o.h-h)>1.45||o.k==='wc')continue
     G.People40?.center(nav,o,ghosts.get(o.id),dt)
-    reserveAt(o.id,o.x,o.y,o.yaw,travels37(o)&&!o.r.halt)
+    // 비켜 선 만큼(offsets) 옮긴 자리를 맡음: 전에는 시간표 자리를 맡아, 34 cm 비켜 선 사람 몸으로 매장 일행이 걸어 들어왔음(7층 277.5,-33.4, 0.26 m)
+    const side=offsets.get(o.id)||[0,0]
+    reserveAt(o.id,o.x+side[0],o.y-side[1],o.yaw,travels37(o)&&!o.r.halt)
     if(cycle)continue
     if(o.speed<.01&&o.q.b-o.t>1.6||o.r.halt||o.r.still)continue// 멈춰 기다리는 동안은 앞길을 비워 줌: 앞사람이 빠져나갈 수 있게
     let x=o.x,y=o.y

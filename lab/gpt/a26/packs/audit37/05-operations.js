@@ -178,11 +178,13 @@ B.wheelStep43=(a,x,z,room)=>{
    const now=b.stamp===a.stamp&&Number.isFinite(b.px+b.py)
    const u=a.x-(now?b.px:b.x),v=a.y-(now?b.py:b.y),dx=x-b.x-u,dz=z-b.y-v
    const t=Math.min(1,Math.max(0,-(u*dx+v*dz)/(dx*dx+dz*dz||1)))
-   if((u+t*dx)**2+(v+t*dz)**2+1e-7<Math.min(limit,u*u+v*v))return false
+   // 앉아서 안 움직이는 사람 곁은 옆으로 지나가기만 함(휠체어 반 폭 0.35 + 몸 0.27): 객석 사이에서 50초 못 지나갔음(13층 303,-52)
+   const calm=a.wheel36&&b.chair>=0&&!b.goal
+   if((u+t*dx)**2+(v+t*dz)**2+1e-7<Math.min(calm?.49:limit,u*u+v*v))return false
    // 휠체어 앞머리(발판·앞바퀴, 가운데에서 앞으로 0.42 m)에도 0.68 m: 둥근 간격만으로는 발판 앞에 서던 것
    const w=a.wheel36?a:b,h=a.wheel36&&Math.hypot(dx,dz)>.02?Math.atan2(x-a.x,z-a.y):w.a,fx=.42*Math.sin(h),fz=.42*Math.cos(h)
    const now2=a.wheel36?[a.x+.42*Math.sin(a.a)-b.x,a.y+.42*Math.cos(a.a)-b.y]:[a.x-b.x-fx,a.y-b.y-fz],next=a.wheel36?[x+fx-b.x,z+fz-b.y]:[x-b.x-fx,z-b.y-fz]
-   if(next[0]**2+next[1]**2+1e-7<Math.min(.4624,now2[0]**2+now2[1]**2))return false
+   if(next[0]**2+next[1]**2+1e-7<Math.min(calm?.3364:.4624,now2[0]**2+now2[1]**2))return false
   }
  }
  return true
@@ -199,6 +201,7 @@ B.inBounds=(a,x,z)=>{
    for(const q of a.f.moves||[])if((!q.path||q.booked||q.rider)&&blocks(q.into))return false
    for(const [j,b] of a.f.seat9?.user||[]){
     if(b.f!==a.f||b.chair!==j||Math.abs(b.x-x)>3||Math.abs(b.y-z)>3)continue
+    if(b.sit4>.97&&!b.goal)continue // 가만히 앉아 있는 사람이 일어설 자리까지 늘 비우면 객석 통로를 못 지나감(13층 50초)
     const p=b.seat9?.p||(b.plan9?.j===j&&b.plan9)
     if(p&&(p.zone.some(blocks)||p.side.some(blocks)))return false
    }
