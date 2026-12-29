@@ -75,7 +75,7 @@ const Daybook=globalThis.Daybook=(()=>{
   return b}
  function book(units,floors){
   const by=new Map(floors.map(f=>[f.k,[]]));for(const u of units)for(const r of u.rows)by.get(r.k)?.push({u,r});for(const L of by.values())L.sort((a,b)=>a.r.a-b.r.a)
-  return {units,floors,on(k,m){const L=by.get(k)||[],out=[];for(const q of L){if(q.r.a>m)break;if(m<q.r.b)out.push(q)}return out},where(u,m){const r=u.rows.find(r=>r.a<=m&&m<r.b);return r?r.k:m<u.start||m>=u.end?'OUT':'LIFT'},rows:k=>by.get(k)||[],/* 줄의 때나 층이 바뀜: 그 층 목록에서 자리를 다시 잡음 */move(u,r){for(const L of by.values()){const i=L.findIndex(q=>q.r===r);if(i>=0)L.splice(i,1)}const L=by.get(r.k);if(!L)return;let i=L.length;while(i&&L[i-1].r.a>r.a)i--;L.splice(i,0,{u,r})},people:units.reduce((n,u)=>n+u.n,0)}}
+  return {units,floors,on(k,m){const L=by.get(k)||[],out=[];for(const q of L){if(q.r.a>m)break;if(m<q.r.b)out.push(q)}return out},where(u,m){const r=u.rows.find(r=>r.a<=m&&m<r.b);return r?r.k:m<u.start||m>=u.end?'OUT':'LIFT'},rows:k=>by.get(k)||[],drop(r){for(const L of by.values()){const i=L.findIndex(q=>q.r===r);if(i>=0){L.splice(i,1);return}}},/* 줄의 때나 층이 바뀜: 그 층 목록에서 자리를 다시 잡음 */move(u,r){this.drop(r);const L=by.get(r.k);if(!L)return;let i=L.length;while(i&&L[i-1].r.a>r.a)i--;L.splice(i,0,{u,r})},people:units.reduce((n,u)=>n+u.n,0)}}
  return {make,crowd,FLOORS,SEC,HOP,ORDER}
 })()
 if(typeof module!=='undefined')module.exports=Daybook

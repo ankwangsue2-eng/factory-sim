@@ -13,14 +13,18 @@ globalThis.location??={search:'?people=1&clock36=.3&life27=1',href:'',hash:''}
 const RULES=require('./page_rules.cjs').load()
 const cache={}
 function load(FL){return cache[FL]??=(()=>{const data=win('people-'+FL).PEOPLE_FLOOR[FL];let touch=null;try{touch=win('people-touch-'+FL).PEOPLE_TOUCH[FL]}catch(e){}return {data,touch}})()}
-function open(FL,{seed=121921,audit=true}={}){ // seed 는 게임과 같이 층마다 늘 같은 값
+function open(FL,{seed=121921,audit=true,crowd=false}={}){ // seed 는 게임과 같이 층마다 늘 같은 값
  const {data:src,touch:TD}=load(FL),data=structuredClone(src),store=TD&&data.F.gear?E.createStore6(data.F,{ground:data.ground,floor:FL}):null
+ const q={F:data.F,guests:data.guests};if(crowd)E.Life27?.crowd(FL,q) // 게임(game.js open)처럼 손님 수를 일정표에 맞춤
  let tc=null;const strict=true,carry=(a,bag)=>E.carry6(a,{floor:FL,bag,ground:data.ground,female:FOLK[a.face6]==='F'})
- const s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},data.guests,seed,audit,globalThis.LIFT27||null,FOLK,{family:false,touch:TD?tc=E.createTouch(copy(TD),{onMove:(...v)=>store?.X.moved(...v)}):null,carry,ext:store?(FL==='1F'?store.ext:E.serve26(store,{ground:data.ground})):undefined,play:PLAY,food:data.F.gear&&!data.F.retail?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>FOLK[a.face6]==='F'}):null})
+ const s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},q.guests,seed,audit,globalThis.LIFT27||null,FOLK,{family:false,touch:TD?tc=E.createTouch(copy(TD),{onMove:(...v)=>store?.X.moved(...v)}):null,carry,ext:store?(FL==='1F'?store.ext:E.serve26(store,{ground:data.ground})):undefined,play:PLAY,food:data.F.gear&&!data.F.retail?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>FOLK[a.face6]==='F'}):null})
  const f=s.frames[FL];let last=0;RULES.live(s,FL)
  const run=sec=>{for(let i=0,n=Math.round(sec*20);i<n;i++){RULES.tick(1/20);s.advance(1/20,FL,true);if(tc){tc.advance(s.clock);for(const [id,q] of tc.acts)s.roster[id-1].reach6=q.sample(s.clock,{});if(s.clock-last>4){last=s.clock;for(const q of tc.needs(s.clock,40))tc.fill(q)}}}}
  return {key:FL,s,f,tc,store,run,data}
 }
-// 진짜 번호 장부(identity36.js)를 옷장 없이 붙임
-function ledger(){const w={location:{search:''}};globalThis.Identity36=null;new Function('globalThis','window','module',read('identity36').replace(/\}\)\(globalThis\)\s*$/,'})(globalThis)'))(globalThis,globalThis,undefined);const I=globalThis.Identity36;I.current=I.create(null,{W:null,J:null});return I.current}
-module.exports={open,E,FOLK,ledger}
+// 진짜 옷장(wardrobe34): 옷이 바뀌는지·새 옷을 만들다 오류가 나는지까지 보려면
+let closet=null
+function wardrobe(){if(closet)return closet;const vm=require('vm');globalThis.window??=globalThis;for(const f of ['people-body','wardrobe34','wardrobe34-catalog','wardrobe34-plan','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-collections'])vm.runInThisContext(read(f),{filename:f+'.js'});return closet=globalThis.ANS_WARDROBE}
+// 진짜 번호 장부(identity36.js)를 붙임. dress=true 면 옷장까지
+function ledger(dress=false){const W=dress?wardrobe():null,w={location:{search:''}};globalThis.Identity36=null;new Function('globalThis','window','module',read('identity36').replace(/\}\)\(globalThis\)\s*$/,'})(globalThis)'))(globalThis,globalThis,undefined);const I=globalThis.Identity36;I.current=I.create(null,{W,J:null});return I.current}
+module.exports={open,E,FOLK,ledger,wardrobe}

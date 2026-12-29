@@ -33,10 +33,24 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  const now=()=>A?.minute??630
  const localTime=(m=now())=>Math.max(0,Math.min(1050,m-630))*(A?.data?.seconds||600)/1440
  const event=(type,r,x)=>{events.push({m:now(),type,id:r?.id,...x})}
+ // 옷장은 커플 열쇠 하나에 두 사람만 받음(셋째면 오류 → 사람이 모두 꺼짐). 배우가 주는 열쇠는 '층/무리 차례' 라, 손님 수가 다르게 열려 무리 차례가 밀리면
+ // 딴 두 사람이 앞 두 사람의 열쇠를 또 씀(3F/43, 12/29). 열쇠의 임자는 무리(번호 가운데 가장 작은 것)로 보고, 임자가 다르면 그 무리의 새 열쇠를 줌
+ const pairs27=new Map()
+ function pair27(id,party,key){
+  if(key==null||key==='')return key
+  const mine=party.length===2?Math.min(...party):null
+  for(const k of [String(key),'새/'+mine,'새/'+mine+'/'+id]){
+   if(mine==null)return null
+   let q=pairs27.get(k);if(!q)pairs27.set(k,q={mine,ids:new Set()})
+   if(q.mine===mine&&(q.ids.has(id)||q.ids.size<2)){q.ids.add(id);return k}
+  }
+  return null
+ }
  function add(id,source,party,desc={},body,stature=1){
   if(!Number.isSafeInteger(id)||id<1)throw Error('번호 '+id)
   const old=records.get(id)
   if(old){if(old.source!==source)throw Error('번호 충돌 '+old.source+' / '+source+' #'+id);return old}
+  if(desc.커플!=null)desc={...desc,커플:pair27(id,party,desc.커플)}
   const look=W?.world.person(id,desc)
   const p={id,source,party:Object.freeze([...party]),body:body||look?.몸,get look(){return W?.world.person(id)},stature,visits:[],buys:[],bags:[],receipts:new Set(),at:null}
   records.set(id,p)
@@ -58,13 +72,17 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  function onboard(k,sim,m=now()){
   if(!FLOORS.includes(k))throw Error('현장 층 '+k)
   // 가족은 손님 뒤에 붙으므로 손님 수가 다르게 열리면 번호가 밀려, 아까 본 어른이 아이가 되었음(12/29) → 가족끼리 따로 셈
-  const kin=sim.roster.filter(a=>a.fam6),num=a=>{const i=kin.indexOf(a);return nativeId(k,i<0?a.id:9000+i)}
+  // 휠체어 손님도 손님 수에 따라 몇 번째 사람인지가 바뀌어, 걷던 손님이 휠체어를 탄 사람이 되어 60 m 옆에 나타났음(12/29) → 가족 뒤에 이어 셈
+  const kin=sim.roster.filter(a=>a.fam6).concat(sim.roster.filter(a=>!a.fam6&&a.wheel36)),own27=new Map(kin.map((a,i)=>[a,9000+i]))
+  // 직원은 손님 뒤에 붙으므로 손님 수가 다르게 열리면 번호가 밀려 손님 번호를 직원이 가짐(지하 1층 1020238, 12/29) → 직원끼리 따로 셈
+  let crew27=8000;for(const a of sim.roster)if(a.role!=='guest'&&a.role!=='employee'&&!own27.has(a))own27.set(a,crew27++)
+  const num=a=>nativeId(k,own27.get(a)??a.id)
   let room=rooms.get(k)
   if(room?.sim===sim)return room
   if(room&&room.sim!==sim)throw Error('같은 층 두 번 가동 '+k)
   room={k,sim,sec:0,last:0,people:[],day:generation,num}
   rooms.set(k,room)
-  const saved=saved39.get(k)
+  const saved=saved39.get(k)||null
   saved39.delete(k)
   for(const a of sim.roster){
    const row=saved?.get(num(a)),r0=row?.role===a.role&&records.get(row.id)
@@ -83,13 +101,12 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
     continue
    }
    // 이 층 사람이 다른 층으로 옮겨 가 있으면(life27) 그 번호를 뺏지 않고 새 번호를 줌
-   const f=a.fam6,g=a.party29?.list||(f?.lead?[f.lead,...f.kids]:[a]),lost=x=>{const own=records.get(num(x));return !!own&&(own.actor?own.actor!==x:own.home!==k)}
+   const f=a.fam6,g=a.party29?.list||(f?.lead?[f.lead,...f.kids]:[a]),lost=x=>{const own=records.get(num(x));return !!own&&(own.actor?own.actor!==x:own.home!==k||!!saved&&!saved.has(num(x))/* 전전번에 본 사람(지난번에는 손님이 적어 명부에 없었음): 그 번호에 딴 얼굴·키의 몸을 입히지 않음, 12/29 */)}
    if(!f&&!spares.has(a)&&g.some(lost))for(const x of g)spares.set(x,2500000+ ++spare)
    const id=spares.get(a)||num(a),members=[...new Set(g.map(x=>spares.get(x)||num(x)))]
    if(!members.includes(id))members.push(id)
    const d=W?.actor(a,k,id)||{}
    if(d.보호자)d.보호자=spares.has(a)?members[0]:f?.lead?num(f.lead):nativeId(k,d.보호자)
-   if(d.커플!=null&&spares.has(a))d.커플=members.length===2?'새/'+Math.min(...members):null // 앞서 다른 층으로 간 두 사람이 쓰던 커플 열쇠를 또 쓰면 옷장이 오류를 냄(사람이 모두 꺼졌음, 12/29)
    const r=add(id,'local/'+k,members,d,null,a.stature)
    r.actor=tag(r,a);r.home=k;r.staff=a.role!=='guest'||!!sim.frames[k]?.p.upper?.staffOnly
    r.bags=hands(a).map((q,i)=>Object.freeze({...asBag(q,id,i),at:630,prior:true}))
@@ -202,6 +219,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
   for(const p of parked.values()){clearTimeout(p.until39);p.rr?.dispose?.()}
   saved39.clear();parked.clear();rooms.clear();calendar.clear();workers.clear()
   events.length=0;jobs.clear();cars.clear();sources.clear();records.clear()
+  G.Life27?.clear?.() // 번호 장부가 새것이 되므로 이어지기 장부도 같이 버림(시계를 같은 날 앞으로 돌리면 날짜가 그대로라 옛 장부를 새 사람에게 놓다가 오류로 모두 꺼졌음, 12/29)
   generation=epoch();last=A.now;credit=0
   indexDay();indexStaff()
   api.ready=start()
