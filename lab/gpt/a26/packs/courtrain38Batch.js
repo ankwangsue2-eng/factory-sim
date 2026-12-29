@@ -17,7 +17,7 @@ function join(T,items){
    const a=o.instanceMatrix?.array,n=i*16
    if(a&&(a[n]!==1||a[n+5]!==1||a[n+10]!==1))throw Error('terrace195A · 원본 회전 확인')
    const x=a?a[n+12]:0,h=a?a[n+13]:0,y=a?-a[n+14]:0
-   pieces.push({g,v,x,y,h,source:o.name})
+   pieces.push({g,v,x,y,h,k,source:o.name})
    v+=g.attributes.position.count;k+=g.index.count
   }
  }
@@ -36,7 +36,7 @@ function join(T,items){
 }
 function deform(geom,pieces){
  const A=geom.attributes.position,N=geom.attributes.normal,raw=A.array.slice(),norm=N.array.slice(),parts=[]
- for(const {g,v,x,y,h,source} of pieces){
+ for(const {g,v,x,y,h,k,source} of pieces){
   const lounge=source.includes('자두색 라운지'),sofa=source.includes('소파'),duo=source.includes('2인 탁자')
   const e=CR.sim.sites.find(o=>abs(o.x-x)<.002&&abs(o.y-y)<.002)
   if(!e)continue
@@ -66,11 +66,22 @@ function deform(geom,pieces){
     if((abs(p[i+1]-.226)<.0002||abs(p[i+1]-.377)<.0002)&&(r<.001||abs(r-.37)<.0002))seat.push(i+v*3)
    }
   }
-  parts.push({e,cloth,seat,pillows,x,y,h,duo,sofa,lounge,last:-1})
+  parts.push({e,cloth,seat,pillows,x,y,h,duo,sofa,lounge,last:-1,v0:v,vn:g.attributes.position.count,k0:k,kn:g.index.count})
   e.padVertices=seat.length+pillows.length;e.clothVertices=cloth.length
  }
+ // 한 묶음(탁자 하나)의 점 방향만 다시 잼. 셈은 three 의 computeVertexNormals 와 똑같음(탁자끼리는 점을 같이 쓰지 않음)
+ function normals47(b){
+  const P=A.array,M=N.array,I=geom.index.array,from=b.v0*3,to=(b.v0+b.vn)*3;M.fill(0,from,to)
+  for(let q=b.k0,e=b.k0+b.kn;q<e;q+=3){
+   const i=I[q]*3,j=I[q+1]*3,l=I[q+2]*3,bx=P[j],by=P[j+1],bz=P[j+2],cx=P[l]-bx,cy=P[l+1]-by,cz=P[l+2]-bz,ax=P[i]-bx,ay=P[i+1]-by,az=P[i+2]-bz
+   const x=cy*az-cz*ay,y=cz*ax-cx*az,z=cx*ay-cy*ax
+   M[i]+=x;M[i+1]+=y;M[i+2]+=z;M[j]+=x;M[j+1]+=y;M[j+2]+=z;M[l]+=x;M[l+1]+=y;M[l+2]+=z
+  }
+  for(let q=from;q<to;q+=3){const s=1/(hypot(M[q],M[q+1],M[q+2])||1);M[q]*=s;M[q+1]*=s;M[q+2]*=s}
+ }
+ let whole47=false
  function align(reset){
-  const a=A.array
+  const a=A.array,moved=[]
   let dirty=false
   for(const b of parts){
    const e=b.e,fold=reset?0:e.fold,t=reset?0:e.take,u=fold+t*2
@@ -79,7 +90,7 @@ function deform(geom,pieces){
    if(globalThis.ANS_LAG47!==false&&!reset&&b.was47!==u&&b.last>=0&&abs(b.last-u)<(globalThis.Lag47?.beat.on?1/30:1/150)){b.was47=u;continue}
    b.was47=u
    if(b.last<0&&!u){b.last=0;continue}
-   dirty=true;b.last=u
+   dirty=true;b.last=u;moved.push(b)
    const X=b.x,Z=-b.y,top=b.sofa?2.56:2.59
    for(const i of b.cloth){
     if(!fold){a[i]=raw[i];a[i+1]=raw[i+1];a[i+2]=raw[i+2];continue}
@@ -101,9 +112,18 @@ function deform(geom,pieces){
    }
   }
   if(!dirty)return false
-  A.needsUpdate=true
+  if(globalThis.ANS_LAG47!==false&&whole47&&!reset&&!parts.every(b=>!b.e.fold)){
+   // 접는 중인 탁자만 다시 재고 그 토막만 올림(전에는 탁자 하나가 접히는 내내 마당 가구 전부, 12/29)
+   for(const b of moved){
+    normals47(b);if(!b.e.fold)for(const i of b.cloth)N.array.set(norm.subarray(i,i+3),i)
+    GPU26.part(A,b.v0*3,b.vn*3);GPU26.part(N,b.v0*3,b.vn*3)
+   }
+   return true
+  }
+  A.needsUpdate=true;whole47=false
   if(reset||parts.every(b=>!b.e.fold))N.array.set(norm)
   else{
+   whole47=true
    geom.computeVertexNormals()
    for(const b of parts)if(!b.e.fold)for(const i of b.cloth)N.array.set(norm.subarray(i,i+3),i)
   }
