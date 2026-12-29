@@ -1965,6 +1965,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
   }
   hidden=false;group='curtain';
   for(let q of p.shutters){
+   if(/에스컬/.test(q['이름']))continue;/* 천장 속: escalator26.js */
    for(let j=1;j<q.line.length;j++){
     let l=strip(q.line[j-1],q.line[j],3.201,.338,.143,'#cbc6bb',steel);
     b(0,0,3.194,l,.058,.009,ink);mark('lintel')
@@ -1999,6 +2000,7 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    else if(k==='sofa'||k==='steel'&&(j<42||r.label.includes('정수기')))staff(j,r);
    else if(k==='casein'&&arc40?.has(j)){U.bounds[j]=[...r.box,0,H];continue}
    else if(k==='stairbox')stairPlinth(j,r,0);
+   else if(k==='fframe'&&win.ANSEsc26?.corner((r.box[0]+r.box[2])/2,(r.box[1]+r.box[3])/2)){U.bounds[j]=[...r.box,0,H];continue}
    else extra(j,r);
    const B=new T.Box3();
    for(let n=first;n<solid.length;n++)B.union(new T.Box3(new T.Vector3(-.5,-.5,-.5),new T.Vector3(.5,.5,.5)).applyMatrix4(solid[n].m));

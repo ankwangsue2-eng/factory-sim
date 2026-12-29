@@ -4304,6 +4304,7 @@ function bay9(entry,q,room,level,uvs,audit) {
   for(const q of p.walls){
    const [x0,y0]=q.a,[x1,y1]=q.b,L=hypot(x1-x0,y1-y0);
    if(bridge26((x0+x1)/2,(y0+y1)/2))continue;
+   if(q.post&&win.ANSEsc26?.corner((x0+x1)/2,(y0+y1)/2))continue;
    place((x0+x1)/2,(y0+y1)/2,Math.atan2(y1-y0,x1-x0));
    if(q.kind==='glass_fire'){
     glazed(0,0,1.6,.8,3.2,.23);b(0,0,3.14,.8,.075,.06,base,steel);b(0,0,0,.8,.067,.057,base,steel)
@@ -4338,10 +4339,7 @@ function bay9(entry,q,room,level,uvs,audit) {
     for(let t of [-1,1]){b(0,.033*t,1.64,.302,.01,.155,frame);board('방화문',0,.042*t,1.64,.253,.095,ivory,frame,t<0?PI:0)}
    }
   }
-  for(const {line}of p.shutters)for(let j=0;j<4;j++){
-   let [a,b0]=line[j],[c,e]=line[j+1],L=hypot(c-a,e-b0);
-   place((a+c)/2,(b0+e)/2,Math.atan2(e-b0,c-a));b(0,0,3.02,L,.15,.18,base,steel);b(0,0,3.001,L,.065,.019,ink)
-  }
+  // 에스컬 방화셔터는 천장 속: escalator26.js
   for(let [i,q]of p.marks){
    orient(q);
    if(q.kind==='rug'){plane(0,0,.029,w,d,'M21',i===173?'#c8e0f3':'#fff8ed');for(let s of [-1,1])plane(0,s*(d*.5-.087),.03,w-.086,.024,null,'#ab9982')}

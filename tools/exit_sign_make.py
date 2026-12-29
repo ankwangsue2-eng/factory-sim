@@ -104,6 +104,7 @@ def make(key,g=None):
     for o in src:
         x,y,a=o['x'],o['y'],o['a'];k=o['k']
         if k=='D':
+            if 1.85<abs(abs(x-40)-23)<2.4 and 30.6<y<46.4 or key=='B1' and 28<x<43 and 7.5<y<11.5:continue  # 에스컬 둘레 옆문은 없앰(12/25) → 문 위 유도등도 없음(12/29)
             N=[a-pi/2,a+pi/2]
             d=[g.D_(x+.55*math.cos(t),y+.55*math.sin(t),.35) for t in N]
             if key=='1F':d=[-1 if v==math.inf else v for v in d]          # 1층: 건물 밖이 가장 안전한 쪽

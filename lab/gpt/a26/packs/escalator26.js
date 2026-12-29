@@ -216,7 +216,7 @@ function install(b,T,sections) {
  }else l.root.add(batch)
  if(f===1)C.staffView=function(){
   const v=view.apply(this,arguments)
-  batch.layers.mask=1
+  batch.layers.mask=1;if(gate)gate.layers.mask=1
   if(upper){upper.visible=!!b.high;upper.layers.mask=1}
   return v
  }
@@ -226,11 +226,45 @@ function install(b,T,sections) {
  }
  stats.triangles=idx.length/3
  b.fixEsc26={stats,batch}
+ // 방화셔터(연기 때 내려오는 것): 평소 천장 속에 있으므로 층을 잘라 볼 때는 안 그리고, 천장 보기·눈높이 보기에서만 전 층 같은 상자·모서리 레일로 그림(12/29)
+ let gate=null
+ {
+  const L=f<2?plan?.safety?.['셔터']||[]:plan?.shutters?.length?plan.shutters:(items||[]).map(q=>q[1]).filter(q=>q.kind==='shutter'),H=f===0?3.6:f===1?5:3.2,runs=[]
+  for(const q of L){
+   if(!/에스컬|구획/.test(q['이름']||q['곳']||q.label||''))continue
+   if(q.line)for(let j=1;j<q.line.length;j++)runs.push([q.line[j-1],q.line[j]])
+   else if(q.a?.length)runs.push([q.a,q.b])
+   else{const u=Math.cos(q.a)*q.w/2,v=Math.sin(q.a)*q.w/2;runs.push([[q.x-u,q.y-v],[q.x+u,q.y+v]])}
+  }
+  const p=[],c=[],ix=[],seen=[]
+  // 상자: 가운데 X·Y, 밑 높이, 길이 l(방향 u,v), 두께 d, 높이 h
+  const box=(X,Y,z,l,d,h,u,v,col)=>{
+   const at=(s,t,k)=>[260+X+u*l/2*s-v*d/2*t,z+h*k,18-(Y+v*l/2*s+u*d/2*t)],[r,g1,b1]=rgb(col)
+   for(const [F,m]of [[[[-1,-1,1],[1,-1,1],[1,1,1],[-1,1,1]],1],[[[-1,1,0],[1,1,0],[1,-1,0],[-1,-1,0]],.55],[[[-1,-1,0],[1,-1,0],[1,-1,1],[-1,-1,1]],.84],[[[1,1,0],[-1,1,0],[-1,1,1],[1,1,1]],.76],[[[1,-1,0],[1,1,0],[1,1,1],[1,-1,1]],.7],[[[-1,1,0],[-1,-1,0],[-1,-1,1],[-1,1,1]],.7]]){
+    const i=p.length/3;for(const q of F){p.push(...at(...q));c.push(r*m,g1*m,b1*m)}
+    ix.push(i,i+1,i+2,i,i+2,i+3)
+   }
+  }
+  for(const [a,e]of runs){
+   const l=Math.hypot(e[0]-a[0],e[1]-a[1]);if(l<.05)continue
+   const u=(e[0]-a[0])/l,v=(e[1]-a[1])/l
+   box((a[0]+e[0])/2,(a[1]+e[1])/2,H-.2,l+.1,.16,.185,u,v,'#aeb0ac');box((a[0]+e[0])/2,(a[1]+e[1])/2,H-.21,l,.05,.012,u,v,'#2c2e30')
+   for(const q of [a,e])if(!seen.some(s=>Math.hypot(s[0]-q[0],s[1]-q[1])<.05)){seen.push(q);box(q[0],q[1],0,.07,.07,H-.2,1,0,'#aeb0ac')}
+  }
+  if(ix.length){
+   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setAttribute('color',new T.Float32BufferAttribute(c,3));q.setIndex(ix)
+   gate=new T.Mesh(q,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}));gate.name='ESC · 천장 속 방화셔터';gate.userData.live11=true
+   q.setDrawRange(0,0)
+   gate.onBeforeRender=(r,s,cam)=>q.setDrawRange(0,(b.lid||cam.isPerspectiveCamera)&&!b.high?ix.length:0)
+   if(f===0){u.scene.add(gate);gate.position.set(-260,0,-18)}else l.root.add(gate)
+   stats.shutters=runs.length
+  }
+ }
  const release=b.dispose
  b.dispose=function(){
   if(b.fixEsc26){
    if(f===1)C.staffView=view
-   batch.removeFromParent();upper?.removeFromParent();upper?.geometry.dispose()
+   batch.removeFromParent();if(gate){gate.removeFromParent();gate.geometry.dispose();gate.material.dispose()};upper?.removeFromParent();upper?.geometry.dispose()
    g.dispose();mat.dispose();atlas.dispose()
    page.width=page.height=1
    delete b.fixEsc26
@@ -261,5 +295,7 @@ function open(p){
  for(const [,q] of p.items||[])if(q.kind==='fframe'&&gone.some(d=>Math.abs(at(q)[0]-d.x)<.2)&&Math.abs(at(q)[1]-45.6)<.02){q.box[1]+=.35;q.box[3]+=.35}
  p.open1225=gone.map(d=>[d.x,d.y])
 }
-window.ANSEsc26={install,open}
+// 에스컬 둘레 셔터 모서리 자리인가(자료의 기둥은 부딪힘 계산에 그대로 두고 그리기만 뺌)
+const corner=(x,y)=>{const d=Math.abs(Math.abs(x-40)-23);return d>1.85&&d<2.3&&y>30.6&&y<46.4}
+window.ANSEsc26={install,open,corner}
 })()
