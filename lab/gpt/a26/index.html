@@ -5087,7 +5087,8 @@ function stillCache46(W,rig,floor,page=()=>rt){
 // 무거운 모양 셈을 딴 줄기 하나(packs/crew48.js)에 맡김(12/30). 맡긴 뒤 화면 일꾼은 층의 나머지를 이어 조립하고, 첫 그림 전에 settle 이 다 온 것을 봄.
 // 못 맡기거나(함수가 든 자료 등) 고장 나거나 늦으면 done(null) → 부른 쪽이 그 자리에서 같은 셈을 함. 폰은 다 쓰면 내려 기억을 돌려줌. 끄기 &crew48=0, 재기 Crew48.stats
 const Crew48=window.Crew48=(()=>{
- const on=!/[?&]crew48=0(&|$)/.test(location.search)&&!!window.Worker&&(navigator.hardwareConcurrency||2)>1
+ // 코어가 넷은 돼야 나눈 덕이 있음. 둘뿐이면 서로 밀어내 오히려 늦어져(이 시험 컴퓨터) 예전처럼 화면 일꾼이 다 함. 그런 컴퓨터에서 이 길을 시험하려면 &crew48=1
+ const on=!!window.Worker&&(/[?&]crew48=1(&|$)/.test(location.search)||(navigator.hardwareConcurrency||2)>=4&&!/[?&]crew48=0(&|$)/.test(location.search))
  const wait=new Map(),stats={jobs:0,ms:0,held:0,late:0,boot:0};let broken=false,seq=0,nap=0,opened48=false
  // 둘까지: 0 = 옷장을 읽어 둔 일꾼, 1 = 옷장이 필요 없는 'code' 일만 하는 가벼운 일꾼(코어가 넷 이상일 때). 서로 기다리지 않게
  const crew=[null,null],two=(navigator.hardwareConcurrency||2)>=4
