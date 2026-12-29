@@ -21,7 +21,7 @@ function planner9(nav,chairs,others=[],stand=[]){
   const base=new Uint8Array(W*W).fill(2),fixed=stand.filter(o=>hypot(o[0]-X,o[1]-Z)<3.5)
   // 옆 사람 자리에서 0.5 m 안인가
   const press=(u,v)=>{for(const o of crowd)if(hypot(o[0]-u,o[1]-v)<SEAT9.near)return true;return false}
-  const open=(u,v)=>{const [x,z]=at(u,v);if(!nav.free(x,z,hypot(x-X,z-Z)<.6?.182:.215,j))return false;for(const o of fixed)if(hypot(o[0]-x,o[1]-z)<.52)return false;return !hard||!press(u,v)}
+  const open=(u,v)=>{const [x,z]=at(u,v);if(!nav.free(x,z,hypot(x-X,z-Z)<.6?.182:.222,j))return false;for(const o of fixed)if(hypot(o[0]-x,o[1]-z)<.52)return false;return !hard||!press(u,v)}
   const U=i=>(i%W-M)*S,V=i=>((i/W|0)-M)*S,free=i=>base[i]===2?(base[i]=open(U(i),V(i))?1:0):base[i]
   // 길까지 0.3 m 넘게 떨어져 있으면 그 사이가 정말 지나갈 만한가: 몸통 0.262 m 가 촘촘히 다 지나고, 옆자리에 누가 앉아 있어도 0.56 m 는 떨어질 것. 전에는 0.1 m 마다만 봐서 식탁·의자·벽에 싸인 구석으로 일어나 2분씩 갇혔음(7층 327.6,2.9)
   const leave=(x,z,X,Y)=>{const D=hypot(X-x,Y-z);if(D<=.3)return true;for(let t=0;t<=D;t+=.02)if(!nav.free(x+(X-x)*t/D,z+(Y-z)*t/D,.262,-1))return false

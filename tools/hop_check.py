@@ -1,6 +1,6 @@
 """한 창에서 층을 이어 옮길 때 기억이 새나·멈추나·끊기나 (12/28 도안팀 끊김표와 같은 차례)
   python3 tools/hop_check.py [층…]        기본 = OUT 7F 1F 5F B1 OUT, 층마다 가운데를 크게 확대(:zoom 을 붙인 것처럼)해 봄
-합격: 끊김 0 · 마지막에 바깥으로 돌아왔을 때 떠난 층의 사람·장면이 하나도 안 남음 · JS 기억이 처음 바깥보다 GROW(기본 130) MB 넘게 늘지 않음
+합격: 끊김 0 · 층을 열자마자 보는 크기를 바꿔도 나누어 그리는 문이 돎(gates 가 늘어남) · 마지막에 바깥으로 돌아왔을 때 떠난 층의 사람·장면이 하나도 안 남음 · JS 기억이 처음 바깥보다 GROW(기본 130) MB 넘게 늘지 않음
 환경: PT 포트(lab/gpt 를 여는 서버, 기본 8977) · D 판(a26) · DPR(1) · W,H(412x915) · Q 주소 덧붙임 · WAIT 층마다 쉬는 ms · NOZOOM=1
       HEADED=1 진짜 그래픽카드로 창을 띄워 잼(도안팀): 이때 CHROME_EXE 로 크롬 자리를 줌
       WALK=1 걸음마다 남은 층을 붙잡은 길을 가볍게 찾음(기억 적게 듦, 함수 안에 숨은 것은 못 봄)
@@ -57,7 +57,14 @@ def main():
     p.goto(f"http://127.0.0.1:{E('PT','8977')}/{E('D','a26')}/index.html?people=1&carfine=1"+E('Q',''),wait_until='domcontentloaded');p.evaluate('async()=>{window.HOPR={};const ok=!!(await window.ready),d=R.renderBufferDirect;R.renderBufferDirect=function(c,s,g,m,o,q){HOP.now=o;try{return d.call(this,c,s,g,m,o,q)}finally{HOP.now=null}};return ok}');first=None
     for i,k in enumerate(seq):
       p.evaluate("k=>{HOP.at=k+' 열기'}",k);t=time.time()
-      ok=p.evaluate("async k=>k==='OUT'?(lower&&leaveB5(),true):!!(await enterFloor(k))",k);sec=time.time()-t;p.wait_for_timeout(int(E('WAIT','8000')))
+      # 열리자마자(쉬는 틈 없이) 보는 크기를 크게 바꿔, 나누어 그리는 문(GPU46.ahead)이 정말 도는지 셈. 안 돌면 한 장에 몰려 진짜 그래픽카드에서 6~9초 멈추거나 끊김(12/29 도안팀 21번)
+      if k=='OUT' or k in ('B2','B3','B4','B5'):ok=p.evaluate("async k=>k==='OUT'?(lower&&leaveB5(),true):!!(await enterFloor(k))",k);sec=time.time()-t
+      else:
+        ok,sec,g0,g1=p.evaluate('''async k=>{const t=performance.now(),ok=!!(await enterFloor(k)),sec=(performance.now()-t)/1000,g=GPU46.stats.gates||0,q=readPose(),z=q.slice();z[5]*=k==='B1'?4:.5;finishInertia();armed=false;setPose(z);dirty=true
+await GPU46.calm(60000);const h=GPU46.stats.gates||0;finishInertia();setPose(q);dirty=true;await GPU46.calm(60000);return [ok,sec,g,h]}''',k)
+        if ok and g1<=g0:bad.append(k+' 열리자마자 크기를 바꿀 때 문이 안 돎')
+        print('     열리자마자 바꿔 본 문',g0,'→',g1)
+      p.wait_for_timeout(int(E('WAIT','8000')))
       if k!='OUT':p.evaluate(MARK,f'{k}#{i}')
       if E('NOZOOM')!='1':
         p.evaluate("k=>{HOP.at=k+' 확대';window.__q=readPose();finishInertia();armed=false;const q=readPose();q[5]*=.12;setPose(q);dirty=true}",k);p.wait_for_timeout(5000);p.evaluate("()=>{finishInertia();setPose(__q);dirty=true}");p.wait_for_timeout(600)
