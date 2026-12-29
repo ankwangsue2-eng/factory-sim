@@ -1,0 +1,15 @@
+판 7c9a6ee19
+  다녀옴 1F {"dt":61.359999999997434,"people":175,"same":140,"moved":34,"walkers":46,"lost":0,"groups":52,"groupsLost":0,"acts":{"eat":125,"sit":4,"till":3,"food":9,"tray":18,"look":12,"walk":3,"밖":1},"did":{"tray":13,"walk":1,"look":3,"till":2,"sit":3},"left":1,"sold":0,"rode":1,"from":6,"ms":42.29999999998836
+   B1 미끄러짐 260 guest partyWalk 골반 0.90 머리 1.41 발 0.33,0.28 발높이 0.03,0.02 까닭[] 자리 285.0,-41.5 한 장에 0.39 m, 다리 0.002 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,intent29,aisle42,coldStep31,yaw29,locale36,tour36,coldSeat31,coldGoal31
+   B1 미끄러짐 252 guest partyWalk 골반 0.91 머리 1.43 발 0.21,0.27 발높이 0.02,0.03 까닭[] 자리 298.9,-47.0 한 장에 0.39 m, 다리 0.025 floor,via,detour31,edge29,jam,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,aisle42,coldStep31
+[B1] 한 장 0.3초 134장 · 한 번에 400명 · 잰 수 53600(걷는 중 16287, 앉음 16594, 손 짐 13029, 앉은 발목 가운데 -0.000 m) · 미끄러짐 2번(2명) → 불합격 · 335초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 316번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 act7 xLook": 12, "팔 target at_pay": 5, "팔  at_bag": 1, "팔  ready": 60, "팔  eat": 223, "팔 target pay": 5, "팔  bag": 1, "팔 target bag": 2, "act7+숙여집기 xLook": 59, "팔 target order": 4, "팔 target at_bag": 1, "숙임 act7+숙여집기 xLook": 16, "팔 act7+숙여집기 xLook": 4, "숙임 hands7+hand8+숙여집기 xPass": 2}
+전체 1 층 걸린 사람 2 화면 오류 0
+판 7c9a6ee19
+  다녀옴 1F null
+   B1 미끄러짐 293 guest partyWalk 골반 0.92 머리 1.43 발 0.26,0.04 발높이 0.14,-0.00 까닭[] 자리 272.0,-28.1 한 장에 0.39 m, 다리 0.011 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,aisle42,coldStep31,yaw29,coldSeat31,coldGoal31
+[B1] 한 장 0.3초 134장 · 한 번에 400명 · 잰 수 53600(걷는 중 13810, 앉음 19685, 손 짐 10525, 앉은 발목 가운데 -0.000 m) · 미끄러짐 1번(1명) → 불합격 · 306초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 223번 · 짐 0.15 m 넘음 2번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 act7 xLook": 10, "팔  ready": 65, "팔  eat": 277, "팔 target pay": 1, "팔 target at_pay": 3, "act7+숙여집기 xLook": 98, "팔 act7+숙여집기 xLook": 7, "팔 pose return": 1, "팔 act7 look": 1, "팔 target bag": 1, "숙임 act7+숙여집기 xLook": 28, "숙임 hands7+hand8+숙여집기 xPass": 2, "팔 hands7+hand8 at_xSale": 3, "숙임 hands7+hand8 at_xSale": 4, "팔 target+sale7 pay": 2, "숙임 식탁 닦기+ clean": 18, "숙임 식탁 닦기++숙여집기 clean": 3, "숙임 hands7+duty36 xWay": 2}
+전체 1 층 걸린 사람 1 화면 오류 0

@@ -1,0 +1,15 @@
+판 7c9a6ee19
+  다녀옴 3F {"dt":61.52999999999743,"people":169,"same":31,"moved":138,"walkers":160,"lost":0,"groups":49,"groupsLost":0,"acts":{"sit":15,"look":114,"till":5,"walk":29,"leave":6},"did":{"till":17,"walk":36,"look":95,"sit":11,"chat":14,"leave":1},"left":1,"sold":0,"rode":0,"from":0,"ms":157.19999999998254}
+[2F] 한 장 0.3초 134장 · 한 번에 355명 · 잰 수 47599(걷는 중 24596, 앉음 408, 손 짐 27478, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 558초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 6번 · 짐 0.15 m 넘음 7번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 target at_pay": 2, "팔 target pay": 3, "팔 act7 look": 5, "팔 target at_bag": 1, "팔 o35 outfitWait35": 2, "숙임 o35 outfitWait35": 4, "팔 moment17+장면45(흰 장갑 끼고 진열장 열기|drawer30) ready": 2, "팔 moment17+장면17(티아라 한번 써 보기|cap30) partyWalk": 1, "o35+숙여집기 outfitWait35": 5, "숙임 o35+숙여집기 outfitWait35": 1}
+전체 1 층 걸린 사람 0 화면 오류 0
+판 7c9a6ee19
+  다녀옴 3F null
+   2F 서로 겹침 247 partyWalk·partyWalk 사이 0.23 상대 245 까닭[moment17+장면38(깜짝 청혼|measure30)] 상대 까닭[] 자리 276.3,14.3
+   2F 미끄러짐 236 guest partyWalk 골반 0.92 머리 1.44 발 0.11,0.05 발높이 0.00,0.00 까닭[] 자리 290.8,17.6 한 장에 0.30 m, 다리 0.000 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,aisle42,coldStep31,yaw29,coldSeat31,coldGoal31
+   2F 미끄러짐 238 guest partyWalk 골반 0.92 머리 1.44 발 0.08,0.09 발높이 0.00,0.00 까닭[] 자리 289.5,17.3 한 장에 0.30 m, 다리 0.000 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,aisle42,coldStep31,yaw29,coldSeat31,coldGoal31
+[2F] 한 장 0.3초 134장 · 한 번에 355명 · 잰 수 47703(걷는 중 23202, 앉음 301, 손 짐 25387, 앉은 발목 가운데 0.000 m) · 서로 겹침 2번(1명) · 미끄러짐 2번(2명) → 불합격 · 551초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 138번 · 짐 0.15 m 넘음 3번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 act7 look": 10, "숙임 o35 outfitWait35": 1, "o35+숙여집기 outfitWait35": 5, "팔 target pay": 2, "팔 moment17+장면17(티아라 한번 써 보기|cap30) partyWalk": 1, "팔 moment17+장면45(흰 장갑 끼고 진열장 열기|drawer30) ready": 2, "팔 moment17+장면30(귀걸이 한쪽씩 다르게 대 보기|specs30) look": 1, "팔 v36 visit36": 1, "act7+숙여집기 look": 10, "숙임 act7+숙여집기 look": 5, "moment17+장면38(깜짝 청혼|measure30) partyWalk": 7, "숙임 moment17+장면38(깜짝 청혼|measure30) partyWalk": 1, "팔 hands7+hand8 at_xSale": 2, "숙임 hands7+hand8 at_xSale": 1, "팔 target+sale7 pay": 1}
+전체 1 층 걸린 사람 3 화면 오류 0

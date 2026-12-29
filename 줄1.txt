@@ -1,0 +1,14 @@
+판 7c9a6ee19
+  다녀옴 6F {"dt":61.35999999999745,"people":179,"same":75,"moved":104,"walkers":118,"lost":0,"groups":5,"groupsLost":0,"acts":{"eat":62,"look":41,"till":3,"food":18,"menu":18,"walk":11,"tray":3,"leave":17,"sit":6},"did":{"till":13,"walk":17,"tray":4,"look":13,"menu":2,"sit":7,"leave":11,"chat":6},"left":13,"so
+   7F 옆걸음 335 guest partyWalk 골반 0.91 머리 1.43 발 0.15,0.19 발높이 0.03,0.00 까닭[] 자리 292.8,-46.5 92도 몸돌림 뒤 자리 0.03 m·방향 -97도 바뀜, 그때 0.12 m/0.30초 goal0 floor,edge29,jam,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,look29,jam29,intent29,aisle42,yaw29
+   7F 서로 겹침 271 wc33·wc33 사이 0.25 상대 270 까닭[wc33] 상대 까닭[wc33] 자리 326.4,-14.7
+[7F] 한 장 0.3초 134장 · 한 번에 387명 · 잰 수 51808(걷는 중 21979, 앉음 8311, 손 짐 19624, 앉은 발목 가운데 0.000 m) · 옆걸음 1번(1명) · 서로 겹침 3번(1명) → 불합격 · 505초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 45번 · 짐 0.15 m 넘음 2번
+    정한 동작으로 낮춘 것(세지 않음) {"팔  eat": 107, "팔  center": 4, "팔 moment17+장면18(휜 긴 의자에 앉아 중정 내려다보기|cross30) sit": 1, "팔 target pay": 8, "팔 moment17+장면21(주문대에서 주문하고 계산|tap30) look": 1, "팔 target at_pay": 8, "팔 moment17+장면49(컵 떨어져 깨진 자리 막고 치우기|mop30) idle": 1}
+전체 1 층 걸린 사람 2 화면 오류 0
+판 7c9a6ee19
+  다녀옴 6F null
+[7F] 한 장 0.3초 134장 · 한 번에 388명 · 잰 수 51902(걷는 중 20442, 앉음 13760, 손 짐 17421, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 529초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 3번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"팔  eat": 169, "팔  center": 4, "팔 moment17+장면18(휜 긴 의자에 앉아 중정 내려다보기|cross30) sit": 2, "팔 target at_pay": 4, "팔 target pay": 3, "팔 moment17+장면49(컵 떨어져 깨진 자리 막고 치우기|mop30) idle": 1, "팔 play6:holdHands famKid": 1, "팔 moment17+장면5(작은 탁자에 모여 나눠 먹기|eat,toast) eat": 1}
+전체 1 층 걸린 사람 0 화면 오류 0
