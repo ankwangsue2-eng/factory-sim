@@ -1,0 +1,8 @@
+14F 처음 켬/끔 다른 점: 처음 159 · 멈춘 뒤 154 · 끔끼리 150 · 쉬는 장2-0[true,false,false] 142(0) · 쉬는 장2-1[false,true,false] 148(0) · 쉬는 장3-0[true,true,false] 168(0) ['[.WebGL-0x154c0038e800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.']
+14F 중간 켬/끔 다른 점: 처음 182 · 멈춘 뒤 187 · 끔끼리 186 · 쉬는 장2-0[true,false,false] 188(0) · 쉬는 장2-1[false,true,false] 579(30) · 쉬는 장3-0[true,true,false] 568(31) ['[.WebGL-0x154c0038e800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.']
+15F 처음 켬/끔 다른 점: 처음 56 · 멈춘 뒤 53 · 끔끼리 44 · 쉬는 장2-0[true,false,false] 46(0) · 쉬는 장2-1[false,true,false] 46(0) · 쉬는 장3-0[true,true,false] 57(0) []
+15F 중간 켬/끔 다른 점: 처음 34 · 멈춘 뒤 38 · 끔끼리 33 · 쉬는 장2-0[true,false,false] 43(0) · 쉬는 장2-1[false,true,false] 41(0) · 쉬는 장3-0[true,true,false] 40(0) []
+17F 처음 켬/끔 다른 점: 처음 48 · 멈춘 뒤 51 · 끔끼리 45 · 쉬는 장2-0[true,false,false] 33(0) · 쉬는 장2-1[false,true,false] 35(0) · 쉬는 장3-0[true,true,false] 39(0) ['[.WebGL-0x154c0154c800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.']
+17F 중간 켬/끔 다른 점: 처음 36 · 멈춘 뒤 50 · 끔끼리 50 · 쉬는 장2-0[true,false,false] 64(3) · 쉬는 장2-1[false,true,false] 48(0) · 쉬는 장3-0[true,true,false] 56(3) ['[.WebGL-0x154c0154c800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): Running out of reserved outsideRenderPass queueSerial. ending renderPass now.']
+B2 처음 켬/끔 다른 점: 처음 126 · 멈춘 뒤 132 · 끔끼리 130 · 쉬는 장2-0[true,false,false] 137(5) · 쉬는 장2-1[false,false,false] 133(6) · 쉬는 장3-0[true,false,false] 135(4) []
+B2 중간 켬/끔 다른 점: 처음 64 · 멈춘 뒤 58 · 끔끼리 69 []

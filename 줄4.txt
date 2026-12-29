@@ -1,0 +1,8 @@
+2F 처음 켬/끔 다른 점: 처음 10 · 멈춘 뒤 10 · 끔끼리 10 · 쉬는 장2-0[false,false,false] 7(0) · 쉬는 장2-1[false,true,false] 8(0) · 쉬는 장3-0[false,true,false] 6(0) []
+2F 중간 켬/끔 다른 점: 처음 13 · 멈춘 뒤 12 · 끔끼리 15 · 쉬는 장2-0[false,false,false] 7(0) · 쉬는 장2-1[false,true,false] 22(0) · 쉬는 장3-0[false,true,false] 27(0) []
+3F 처음 켬/끔 다른 점: 처음 16 · 멈춘 뒤 16 · 끔끼리 15 · 쉬는 장2-0[false,false,false] 6(0) · 쉬는 장2-1[false,true,false] 7(0) · 쉬는 장3-0[false,true,false] 8(0) []
+3F 중간 켬/끔 다른 점: 처음 20 · 멈춘 뒤 18 · 끔끼리 15 · 쉬는 장2-0[false,false,false] 19(0) · 쉬는 장2-1[false,true,false] 29(0) · 쉬는 장3-0[false,true,false] 32(0) []
+5F 처음 켬/끔 다른 점: 처음 4 · 멈춘 뒤 5 · 끔끼리 4 · 쉬는 장2-0[false,false,false] 8(0) · 쉬는 장2-1[false,true,false] 8(0) · 쉬는 장3-0[false,true,false] 10(0) []
+5F 중간 켬/끔 다른 점: 처음 8 · 멈춘 뒤 9 · 끔끼리 11 · 쉬는 장2-0[false,false,false] 5(0) · 쉬는 장2-1[false,true,false] 6(0) · 쉬는 장3-0[false,true,false] 6(0) []
+7F 처음 켬/끔 다른 점: 처음 54 · 멈춘 뒤 61 · 끔끼리 67 · 쉬는 장2-0[false,false,false] 64(0) · 쉬는 장2-1[false,true,false] 60(0) · 쉬는 장3-0[false,true,false] 56(0) []
+7F 중간 켬/끔 다른 점: 처음 57 · 멈춘 뒤 55 · 끔끼리 46 · 쉬는 장2-0[false,false,false] 62(0) · 쉬는 장2-1[false,true,false] 54(0) · 쉬는 장3-0[false,true,false] 60(0) []
