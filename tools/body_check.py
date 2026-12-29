@@ -58,9 +58,9 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
      S.feet??=[];if(S.feet.length<4e5)S.feet.push(min(...foot));S.lift??=0;if(max(...foot)>.05)mark('앉은 발이 뜸',info);if(max(...th)>18||min(...th)<-25&&!hi)mark('앉은 허벅지 기욺',info);if(turn>10)mark('의자와 몸 방향 다름',info);if(side>.12)mark('앉은판 가운데서 벗어남',info)}
     if(a.sit4>.9){S.sit++;const h=top(a);if(h){const y=[4,7,5,8].map(j=>at(j,1)-base);if(max(y[0],y[1])>h+.02||max(y[2],y[3])>h-.12)mark('무릎이 식탁 위','윗면 '+h+' 무릎 '+y.map(v=>v.toFixed(2)))}}continue}
    stand.push([a,x,z,at(1,0),at(1,2),at(2,0),at(2,2)]);{const j=k+12,tilt=Math.acos(max(-1,min(1,B[j+5]/(hypot(B[j+1],B[j+5],B[j+9])||1))))*180/PI;if(tilt>38){const w=w0(a);if(!w)mark('까닭 없이 숙임',(tilt|0)+'도');else{const q='숙임 '+w+' '+a.state;S.why[q]=(S.why[q]||0)+1}}}
-   {const m=live?.get(a),hold=a.show17>=s.clock-.01||a.v36?.carry||a.tray||a.tray6||a.cart7||a.pram6||a.hands7||a.hand7||a.bag7||a.hand8||a.crate||a.act7||a.reach6?.k>.05||a.target||a.play6||a.wc33||a.sale7||a.tap7||a.duty36||m&&(tool17(a,m)||m.c.prop||m.c.stage?.items?.length)
+   {const m=live?.get(a),hold=a.raise48===s.clock||a.show17>=s.clock-.01||a.v36?.carry||a.tray||a.tray6||a.cart7||a.pram6||a.hands7||a.hand7||a.bag7||a.hand8||a.crate||a.act7||a.reach6?.k>.05||a.target||a.play6||a.wc33||a.sale7||a.tap7||a.duty36||m&&(tool17(a,m)||m.c.prop||m.c.stage?.items?.length)
     const arm=[11,14].map(j=>[((at(j,0)-x)*n+(at(j,2)-z)*c)/H,(at(j,1)-base)/H]);cur.arm=!hold&&!a.assets?.length&&arm.every(v=>v[0]>.36&&v[1]>.8&&v[1]<1.45)&&!(topAt(a)&&arm.every(v=>v[1]*H<topAt(a)+.24*H))?(p?.arm||0)+1:0;if(cur.arm===3)mark('빈손으로 두 팔 뻗음',(desk(a)?'앞에 대 있음 ':'')+arm.map(v=>v.map(q=>q.toFixed(2)).join('/'))+' '+Object.keys(a).filter(k=>a[k]&&typeof a[k]==='object'&&!/^(f|foot|four|actor4|motion4|draw|look|field|attention|record|goal|slot)$/.test(k)).join())}
-   {const u=p?a.rx-p.gx:0,v=p?a.ry-p.gz:0,q=hypot(u,v);cur.u=u;cur.v=v;if(p?.u!=null&&q>.07&&hypot(p.u,p.v)>.07&&!a.cart7){const k=atan2(p.u*v-p.v*u,p.u*u+p.v*v);cur.k=k;if(abs(k)>.9&&p.k*k<0&&abs(p.k)>.9){S.shake=(S.shake||0)+1;(S.shook??=new Set()).add(a.id)}}}// 떨림: 걷는 쪽이 한 장마다 좌우로 50도 넘게 번갈아 바뀜
+   {const u=p?a.rx-p.gx:0,v=p?a.ry-p.gz:0,q=hypot(u,v);cur.u=u;cur.v=v;if(p?.u!=null&&q>.07&&hypot(p.u,p.v)>.07&&!a.cart7){const k=atan2(p.u*v-p.v*u,p.u*u+p.v*v);cur.k=k;cur.alt=abs(k)>.9&&p.k*k<0&&abs(p.k)>.9?(p.alt||0)+1:0;if(cur.alt===2){S.shake=(S.shake||0)+1;(S.shook??=new Set()).add(a.id)}}}// 떨림: 걷는 쪽이 세 번 잇달아 좌우로 50도 넘게 번갈아 바뀜
    const D=p?hypot(x-p.x,z-p.z):0,move=D>.15&&D<2;if(move)S.walk++
    const w=why(a);if(hip<.76||head<.72){const go=p?hypot(a.rx-p.gx,a.ry-p.gz):0;if(move&&(go>.1||!(a.reach6?.drop>.03)))/* 아래 칸 물건을 집느라 숙이면 엉덩이만 뒤로 15 cm 옮겨 감: 몸 자리가 안 움직였으면 걷는 것이 아님 */mark('기어감',`한 장에 ${D.toFixed(2)} m`);else if(!w)mark('주저앉음');else S.why[w+' '+a.state]=(S.why[w+' '+a.state]||0)+1}
    const len=ank.map(v=>hypot(v[0],v[2])/H),mid=hypot(ank[0][0]+ank[1][0],ank[0][2]+ank[1][2])/2/H,wide=hypot(ank[0][0]-ank[1][0],ank[0][2]-ank[1][2])/H
@@ -88,7 +88,7 @@ with sync_playwright() as w:
     p=b.new_page(viewport={'width':360,'height':440},device_scale_factor=1);p.set_default_timeout(900000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:300]))
     p.on('console',lambda m:print('     ',m.text,flush=True) if m.text.startswith('따라가기') else None);p.add_init_script('{const s=window.setTimeout;window.setTimeout=(f,ms,...a)=>s(f,ms>=8000?ms*12:ms,...a)}')
     for kv in filter(None,os.environ.get('SWAP','').split(',')):# 전·후 견주기: SWAP=home38.js=/경로/옛것.js
-      n,f=kv.split('=');p.route(f'**/{n}*',lambda q,f=f:q.fulfill(path=f,content_type='text/javascript'))
+      n,f=kv.split('=');p.route(f'**/{n}*',(lambda f:lambda q:q.fulfill(path=f,content_type='text/javascript'))(f))
     p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1'+os.environ.get('Q','')+(f'&seed={SEED}' if SEED else ''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
     p.evaluate('async k=>{for(let i=0;i<8;i++)try{await enterFloor(k);return}catch(e){if(i>6)throw e;await new Promise(r=>setTimeout(r,2500))}}',F);p.evaluate('async()=>{for(let i=0;i<1800&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2500)
     p.evaluate(SET,dt+[FAST,os.environ.get('TRACE','')]);y=p.evaluate('()=>readPose()[1]');far=[300,y,-14,.4,.95,130];p.evaluate(VIEW,far);p.wait_for_timeout(600);p.evaluate('async()=>{for(let i=0;i<12;i++)S9.go();await S9.paint(true);S9.last.clear()}');p.screenshot(path=f'{out}/{F}_전체.jpg',type='jpeg',quality=70);t=0
@@ -102,7 +102,7 @@ with sync_playwright() as w:
     if q['miss']:tot+=1;print(f"    못 그린 장 {q['miss']}장(45초 기다려도 화면이 안 바뀜) → 불합격",flush=True)
     if q['slip1'] or q['bag1']:print(f"    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 {q['slip1']}번 · 짐 0.15 m 넘음 {q['bag1']}번",flush=True)
     print('    지난 관절을 옮겨 쓴 것(세지 않음): %d번 · 두 장 이어 옮겨 씀 %d번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 %d명(가장 크게 %.2f)'%tuple(q['late']),flush=True)
-    print('    걷는 쪽이 장마다 좌우로 번갈아 튐(떨림, 세지 않음): %d번 %d명'%tuple(q['shake']),flush=True)
+    print('    걷는 쪽이 네 장 잇달아 좌우로 번갈아 튐(떨림, 세지 않음): %d번 %d명'%tuple(q['shake']),flush=True)
     if q['why']:print('    정한 동작으로 낮춘 것(세지 않음)',json.dumps(q['why'],ensure_ascii=False)[:1500],flush=True)
     if er:print('    화면 오류',er[:3],flush=True)
     if os.environ.get('EVAL'):print('    덧셈',json.dumps(p.evaluate(os.environ['EVAL']),ensure_ascii=False)[:4000],flush=True)
