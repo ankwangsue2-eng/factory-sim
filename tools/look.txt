@@ -49,5 +49,9 @@
 # python3 tools/floor_flat.py out 1F 3F
 # python3 tools/floor_flat.py out 6F 11F 12F
 # 지하 1층 바닥 재질 값
-python3 tools/floor_cost.py 2
-python3 tools/floor_flat.py out B1
+# python3 tools/floor_cost.py 2
+# python3 tools/floor_flat.py out B1
+# 7층·4층 민 색 자리가 무엇인지, 1층 상영관·지하 로비 뒤
+PTS="290,-47;300,-43;297,-50" python3 tools/ray_down.py 7F; PTS="308,-26;308,-24" python3 tools/ray_down.py 4F; PTS="285,-7;300,-41" python3 tools/ray_down.py 3F
+python3 tools/floor_flat.py out/자리 자리 1F@1관,289,-8,.4,.75,30@1관_가까이,285,-8,.4,.75,10@나가는길,281,-14,.4,.75,14@전체,300,-15,.4,.95,75 7F@북쪽홀,300,-47,.4,.75,24 4F@카페통로,308,-26,.4,.75,18
+python3 tools/floor_flat.py out/자리 자리 B2@로비,280,-35,.4,.75,30@로비_가까이,283,-43,.4,.75,10 B4@로비,272,-20,.4,.75,24

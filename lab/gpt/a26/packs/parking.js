@@ -9022,11 +9022,11 @@ function finishMaterials(field){
         vec2 uv=local/pitch;
         vec2 fw=max(vec2(.0005),fwidth(q));
         vec2 dist=(.5-abs(fract(uv)-.5))*pitch;
-        vec2 grout=(1.-smoothstep(vec2(.0),.002+fw*.6,dist))*min(vec2(1.),.004/fw);
+        vec2 grout=(1.-smoothstep(vec2(.0),.002+fw*.6,dist))*min(vec2(1.),.006/fw);
         float vein=sin(dot(q,vec2(2.,1.4))+sin(q.x*7.32)*.32+sin(q.y*2.9)*1.8);
         // R19.1 · old #C9B497 and #B49F82 under the R18.1 solid-to-paint light response.
         vec3 cream=wc*(valet?1.18:1.85);
-        b=cream*(1.+.024*(hash21(floor(uv))-.5)-.024*pow(max(0.,vein),16.));
+        b=cream*(1.+.12*(hash21(floor(uv))-.5)*(1.-smoothstep(.12,.4,max(fw.x,fw.y)/pitch.y))-.05*pow(max(0.,vein),16.));/* 판마다 다른 색 .024 → .12: 로비가 멀리서 민 색으로 보이던 것(12/29) */
         b=mix(b,valet?vec3(0.45641102,0.34670406,0.22322796)*vec3(0.34927554,0.38730140,0.46201421):vec3(.546,.487,.424),max(grout.x,grout.y));
         if(valet){
           vec2 edge=min(local,vec2(17.4,28.6)-local);

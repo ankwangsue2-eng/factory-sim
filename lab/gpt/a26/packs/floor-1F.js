@@ -441,6 +441,11 @@ vec3 wall24(float room,vec2 uv){
      c*=grain24(k-30.,st);
    }else if(k>=50.&&k<=85.){
      c=paving24(k-50.,vec2(st.x,-st.y),c);
+   }else if(k==110.){ // 영화관 카펫 타일 0.5 m: 결을 번갈아 돌림(미터 단위, 멀어지면 저절로 옅어짐)
+     vec2 b=floor(st/.5),w=max(fwidth(st),vec2(.0001)),d=(.5-abs(fract(st/.5)-.5))*.5,a=max(vec2(.0004),.75*w);
+     float f=max(w.x,w.y),turn=mod(b.x+b.y,2.);vec2 e=(1.-smoothstep(.002-a,.002+a,d))*min(vec2(1.),.002/a);
+     c*=1.+((turn-.5)*.15+slab24(st/.5)*.06)*(1.-smoothstep(.06,.21,f))+.09*cos((turn>.5?st.x:st.y)*157.)*(1.-smoothstep(.006,.016,f));
+     c*=1.-.2*max(e.x,e.y);
    }else if(k>=90.&&k<=109.){
      c*=wall24(k-90.,st);
    }
@@ -717,7 +722,8 @@ vec3 wall24(float room,vec2 uv){
   const floorShape=n.includes('영화관 로비')?[...q,[[31.41,8.05],[39.75,8.05],[39.75,11.11],[31.41,11.11]]]:q
   const stone=n==='정문 홀·컨시어지'?21:n==='영화관 로비·매표·카페'?22:0
   // 22·24 = 영화관에서 나가는 길(민 색이던 것, 12/29) → 이어지는 2관 앞 홀과 같은 짙은 돌판(85)
-  const finish=[22,24].includes(i)?85:([0,2,3,4,5,6,7,8,9,10,12,13,14,19,35].includes(i)?50+i:stone)
+  // 20·21 = 1·2관 바닥: 카펫 자리에 나뭇결(5)이 깔려 멀리서 민 색이던 것 → 0.5 m 카펫 타일(110)
+  const finish=i===20||i===21?110:[22,24].includes(i)?85:([0,2,3,4,5,6,7,8,9,10,12,13,14,19,35].includes(i)?50+i:stone)
   surf('room'+i,open26(floorShape),baseH-.008+i*.000052,c,finish||t,1,finish?1:t===6?.43:1.15)
  }
  function wallStyle(x,y){
