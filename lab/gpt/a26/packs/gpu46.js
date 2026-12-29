@@ -466,7 +466,7 @@ function ahead(run,again){
 }
 // 가만히 보는 중에 처음 나타난 물건(옷 갈아입은 사람 등)의 셰이더가 아직 안 됐으면, 화면 전체를 멈추는 대신 그 물건만 몇 장 늦게 그림(12/29).
 // 한 번이라도 그려진 재료·층을 처음 여는 그림·한 장짜리 후처리는 빼고, 3초 넘게 걸리면 예전처럼 기다려 그림
-const pend46=new Map()
+const pend46=new Map(),LATE=/[?&]t46=[^&]*late/.test(location.search)?60000:3000/* 이만큼 지나면 기다려 그림 */
 let came46=false/* 이번 장에 새 셰이더를 하나 그렸나 */
 // 이미 보이던 물건이 다른 셰이더로 바뀌어야 할 때(등이 하나 늘거나 줄 때·바깥 보도에도 같은 사람이 나올 때): 빼면 깜박이므로,
 // 이번 장을 화면에 내보내지 않고 앞 화면을 둔 채 셰이더가 될 때까지(3초까지) 기다렸다 다시 그림(12/29 지하 1층 들어간 6~15초 뒤 2.5초 멈춤)
@@ -484,7 +484,7 @@ function keep46(p){
 function holding(){
  if(!hold46.size)return false
  const t=performance.now()
- for(const [p,at] of hold46)if(!ready46(p)&&t-at<3000)return true
+ for(const [p,at] of hold46)if(!ready46(p)&&t-at<LATE)return true
  for(const p of hold46.keys())waited46.add(p)
  hold46.clear();if(lower&&!loadingFloor)B5?.resize();dirty=true
  return false
@@ -494,12 +494,12 @@ function soft(p,scene,o,had){
  if(had&&(R.getRenderTarget()||drawn.has(o)))return keep46(p)/* 화면에 바로 그리는 층(지하 1층)에서 아직 한 번도 안 보인 물건은 아래처럼 늦게 나타나게 */
  const t=performance.now(),at=pend46.get(p)
  if(ready46(p)){// 다 된 것도 처음 그리는 순간이 무거우므로 한 장에 하나만
-  if(!came46||at!==undefined&&t-at>3000){came46=true;return true}
+  if(!came46||at!==undefined&&t-at>LATE){came46=true;return true}
   if(at===undefined)pend46.set(p,t)
   return false
  }
  if(at===undefined){pend46.set(p,t);stats.soft=(stats.soft||0)+1;return false}
- return t-at>3000
+ return t-at>LATE
 }
 function softly(go){
  if(!go)mute46?.()
@@ -508,8 +508,8 @@ function softly(go){
 function softDone(){
  if(!pend46.size)return
  const t=performance.now()
- for(const [p,at] of pend46)if(!ready46(p)&&t-at<=3000)return
- for(const p of pend46.keys())if(known.has(p)||t-pend46.get(p)>4000)pend46.delete(p)/* 아직 안 그린 것은 남겨 다음 장에 하나 더 */
+ for(const [p,at] of pend46)if(!ready46(p)&&t-at<=LATE)return
+ for(const p of pend46.keys())if(known.has(p)||t-pend46.get(p)>LATE+1000)pend46.delete(p)/* 아직 안 그린 것은 남겨 다음 장에 하나 더 */
  if(lower&&!loadingFloor)B5?.resize();dirty=true
 }
 // 다른 묶음이 '한 장에 다 하지 말고 나눠 달라' 고 맡긴 일(가까운 사람 얼굴·옷 그림 등): 한 장에 하나씩. 다시 맡기면 이어서 함
