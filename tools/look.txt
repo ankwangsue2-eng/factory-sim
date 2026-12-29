@@ -15,9 +15,16 @@
 # python3 tools/body_check.py out/17F_2 17F .3 40
 # python3 tools/body_check.py out/17F_3 17F .3 40
 # 몸 검사가 지금 시각에 그린 몸을 재게 고친 뒤 확인(단계 45)
-python3 tools/body_check.py out/16F_1 16F .3 40
-python3 tools/body_check.py out/16F_2 16F .3 40
-python3 tools/body_check.py out/17F_1 17F .3 40
-python3 tools/body_check.py out/17F_2 17F .3 40
-python3 tools/body_check.py out/B1_1 B1 .3 40
-python3 tools/body_check.py out/B1_2 B1 .3 40
+# python3 tools/body_check.py out/16F_1 16F .3 40
+# python3 tools/body_check.py out/16F_2 16F .3 40
+# python3 tools/body_check.py out/17F_1 17F .3 40
+# python3 tools/body_check.py out/17F_2 17F .3 40
+# python3 tools/body_check.py out/B1_1 B1 .3 40
+# python3 tools/body_check.py out/B1_2 B1 .3 40
+# @ 렉 표(d)
+N=160 PROF=1 python3 tools/lag_table.py out 1F 2F
+N=160 PROF=1 python3 tools/lag_table.py out 3F 4F
+N=160 PROF=1 python3 tools/lag_table.py out 5F 6F
+N=160 PROF=1 python3 tools/lag_table.py out 7F B1
+N=160 PROF=1 python3 tools/lag_table.py out 외부 8F
+N=40 GPU=1 TAG=g python3 tools/lag_table.py out 1F 2F 5F
