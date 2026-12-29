@@ -387,12 +387,14 @@ const Life27=globalThis.Life27=(()=>{
  }
  // 가장 가까운 '서 있을 수 있는' 칸. 벽·물건·사람·화장실·입구 앞을 피함
  function finder(f,E){
-  const n=f.nav,quiet=(f.p.keep6||[]),cell=new Map(),S=1.5,bad=new Uint8Array(n.N)
-  for(let i=0;i<n.N;i++){const x=n.X[i],y=n.Y[i];if(n.privy[i]||n.sealed?.[i]||n.shut?.[i]||n.inWC38?.(x,y,.3)||!n.free(x,y,.33)||quiet.some(q=>(q[0]-x)**2+(q[1]-y)**2<.85)){bad[i]=1;continue}const k=Math.floor(x/S)+'/'+Math.floor(y/S);let L=cell.get(k);if(!L)cell.set(k,L=[]);L.push(i)}
+  // 칸이 좋은지는 물어볼 때 한 번만 셈(모든 칸을 미리 재면 층 여는 데 25 ms)
+  const n=f.nav,quiet=(f.p.keep6||[]),cell=new Map(),S=1.5,ok27=new Uint8Array(n.N),at=(i,j)=>(i+4096)*8192+j+4096
+  for(let i=0;i<n.N;i++){if(n.privy[i]||n.sealed?.[i]||n.shut?.[i])continue;const k=at(Math.floor(n.X[i]/S),Math.floor(n.Y[i]/S));let L=cell.get(k);if(!L)cell.set(k,L=[]);L.push(i)}
+  const fine=i=>{if(!ok27[i]){const x=n.X[i],y=n.Y[i];ok27[i]=!n.free(x,y,.33)||n.inWC38?.(x,y,.3)||quiet.some(q=>(q[0]-x)**2+(q[1]-y)**2<.85)?2:1}return ok27[i]===1}
   return (x,y,ok,gap=.72,max=30)=>{let best=-1,d=1e9;const cx=Math.floor(x/S),cy=Math.floor(y/S)
    for(let r=0;r<=max;r++){if(best>=0&&(r-1)*S>Math.sqrt(d))break
-    for(let i=cx-r;i<=cx+r;i++)for(let j=cy-r;j<=cy+r;j++){if(r&&Math.max(Math.abs(i-cx),Math.abs(j-cy))!==r)continue;const L=cell.get(i+'/'+j);if(!L)continue
-     for(const k of L){const q=(n.X[k]-x)**2+(n.Y[k]-y)**2;if(q<d&&!n.near(n.X[k],n.Y[k],null,gap)&&(!ok||ok(n.X[k],n.Y[k]))){d=q;best=k}}}}
+    for(let i=cx-r;i<=cx+r;i++)for(let j=cy-r;j<=cy+r;j++){if(r&&Math.max(Math.abs(i-cx),Math.abs(j-cy))!==r)continue;const L=cell.get(at(i,j));if(!L)continue
+     for(const k of L){const q=(n.X[k]-x)**2+(n.Y[k]-y)**2;if(q<d&&fine(k)&&!n.near(n.X[k],n.Y[k],null,gap)&&(!ok||ok(n.X[k],n.Y[k]))){d=q;best=k}}}}
    return best<0?null:[n.X[best],n.Y[best],Math.sqrt(d)]}
  }
  const has=key=>book.has(key)
