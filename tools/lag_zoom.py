@@ -48,6 +48,21 @@ with sync_playwright() as w:
       if N[i]['callFrame']['functionName']=='__mark47':base=t;break
     for name,x,y in (('다가가기',0,n1),('다가간 뒤 가만',n1,n2),('도로 넓게',n2,len(T))):
       fresh=[q for q in T[x:y] if q[3]==1];moved=sum(q[3]==2 for q in T[x:y]);froze=sum(q[3]==0 for q in T[x:y]);s=sorted(q[1] for q in fresh) or [0];g=lambda k:round(s[min(len(s)-1,int(len(s)*k))],1);print(f'{f} {name}: 가운데 {g(.5)} · 늦은 10 {g(.9)} · 늦은 5 {g(.95)} · 가장 {s[-1]:.0f} ms · 40 넘는 장 {sum(v>40 for v in s)}/{len(s)} · 새로 그린 {len(fresh)} 옮겨 보인 {moved} 멈춘 {froze}',flush=True)
+    if E('SLOW'):# 넓게 가만히 둔 채 가장 느린 여덟에 하나를 모아 한 나무로
+      _,T,_,_=0,None,0,0
+      cd.send('Profiler.start');at,T,n1,n2=p.evaluate(RUN,[A,A,1,300]);P=cd.send('Profiler.stop')['profile'];N={n['id']:n for n in P['nodes']};t=P['startTime']
+      for i,d in zip(P['samples'],P['timeDeltas']):
+        t+=d
+        if N[i]['callFrame']['functionName']=='__mark47':base=t;break
+      F=sorted((q for q in T if q[3]==1),key=lambda q:-q[1])
+      for nm,G in (('느린 여덟에 하나',F[len(F)//50:len(F)//8]),('보통',F[len(F)//3:])):
+        import bisect
+        iv=sorted((base+(q[0]-at)*1000,base+(q[0]-at+q[1])*1000) for q in G);st=[x[0] for x in iv]
+        def pick(t):j=bisect.bisect(st,t)-1;return j>=0 and t<=iv[j][1]
+        Z=tree(P,pick,.6*len(G));print(f'== {f} 가만 {nm}: {len(G)}장 · 한 장 {sum(q[1] for q in G)/len(G):.1f} ms')
+        for l in Z:
+          m=re.match(r'( *)([\d.]+)\(([\d.]+)\) (.*)',l);print(f'{m[1]}{float(m[2])/len(G):.1f}({float(m[3])/len(G):.1f}) {m[4]}')
+      sys.stdout.flush();b.close();continue
     L=[]
     for k in sorted(range(len(T)),key=lambda k:-T[k][1])[:TOP]:
       s,d,h=T[k][:3];lo=base+(s-at)*1000;L+= [f'== {f} 장 {k} ({"다가가기" if k<n1 else "가만" if k<n2 else "도로"}) 폭 {h:.0f} m · {d:.0f} ms']+tree(P,lambda t:lo<=t<=lo+d*1000,max(2,d*.05))
