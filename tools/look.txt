@@ -1,6 +1,5 @@
-# 샘의 방(미디어아트관 11·12층): 낮 앉은 사람·폐점·여는 시간
-python3 tools/spring_day.py out 낮 '' 11F 870 - 60
-python3 tools/spring_day.py out 낮 '' 12F 870 - 60
+# 샘의 방(미디어아트관 11·12층): 낮 앉은 사람
+python3 tools/spring_day.py out 낮 '' 11F 870 - 90
+python3 tools/spring_day.py out 낮 '' 12F 870 - 90
+python3 tools/spring_day.py out 낮끔 '&up43=0' 11F 870 - 90
 python3 tools/spring_day.py out 폐점 '' 12F 1170 - 80
-python3 tools/spring_day.py out 폐점 '' 11F 1180 - 60
-mkdir -p out; for i in 1 2 3; do GPU=fake PROF=0 Q='&up43=0' sh tools/open_time.sh 끔$i 11F 12F 11F 12F; GPU=fake PROF=0 sh tools/open_time.sh 켬$i 11F 12F 11F 12F; done

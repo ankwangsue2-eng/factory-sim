@@ -772,16 +772,18 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  }
  // 빈자리가 나면 가까이서 거닐거나 구경하던 손님 한 사람이 보러 옴(1초마다 봄). 곧 일어날 사람은 빼고 셈: 걸어오는 동안 자리가 안 비게
  const FILM9=new Set(['stroll','view','look','browse','rest'])
- function fillFilm(f){
-   const q=f.film;if(!q||A36?.leave(f))return
+ const film9ok=b=>!(b.role!=='guest'||b.slot?.film||b.chair>=0||time<(b.film9||0)||b.wheel36||b.kid6||b.fam6||b.party29||b.wc33||b.scenePlan||b.play6||b.act7||b.touch7||b.pair||b.s||b.hand7||b.cart7||b.home36!=null)
+ function fillFilm(f,me=null){ // me = 막 층에 왔거나 다음 일을 고르는 손님
+   const q=f.film;if(!q||A36?.leave(f)||me&&!film9ok(me))return false
    for(const [l,n,state] of [[q.seats,q.want,'toBench'],[q.stand,q.near,'browse']]){
      if(n-l.reduce((n,v)=>n+ +!!(v.owner&&!(v.owner.due-time<32&&(v.owner.state==='sit'||v.owner.state==='look'))),0)<=0||l.reduce((n,v)=>n+ +!v.owner,0)<2)continue
-     let a=null,near=1600
-     for(const b of active){if(b.f!==f||b.role!=='guest'||!FILM9.has(b.state)||b.slot?.film||b.chair>=0||time<(b.film9||0)||b.wheel36||b.kid6||b.fam6||b.party29||b.wc33||b.scenePlan||b.play6||b.act7||b.touch7||b.pair||b.s||b.hand7||b.cart7||b.home36!=null)continue;const d=dsq(b.x-q.seats[0].q[0],b.y-q.seats[0].q[1]);if(d<near){near=d;a=b}}
+     let a=me,near=1600
+     if(!me)for(const b of active){if(b.f!==f||!FILM9.has(b.state)||!film9ok(b))continue;const d=dsq(b.x-q.seats[0].q[0],b.y-q.seats[0].q[1]);if(d<near){near=d;a=b}}
      if(!a)continue
      who6=a;const v=freeSlot(l,f.nav,a.x,a.y);if(!v)continue
-     release(a);a.trip=null;a.film9=time+100;book(a,v);go(a,state,v.q,a.hasBag&&state==='toBench'?21:10);return
+     release(a);a.trip=null;a.film9=time+100;book(a,v);go(a,state,v.q,a.hasBag&&state==='toBench'?21:10);return true
    }
+   return false
  }
  function plan(a,why){
    let f=a.f;who6=a// 남의 차례에 불려도 자리는 이 사람 성별로 고름
@@ -801,6 +803,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
    if(a.role==='employee'&&a.f.key==='15F'&&f.rests.length&&random()<.74){const v=freeSlot(deskSeats(f),f.nav,a.x,a.y,400,v=>dsq(v.q[0]-a.x,v.q[1]-a.y)<900);if(v){book(a,v);go(a,'toBench',v.q);return}}
    if(a.todo--<=0&&transfer(a,null))return
+   if(f.film&&fillFilm(f,a))return
    if(f.audience&&hallTrip(a))return
    if(f.outing&&a.role==='guest'&&random()<.11&&f.outing.reduce((n,v)=>n+(v.owner?1:0),0)<f.outing.length*.45){const v=freeSlot(f.outing,f.nav,0,0);if(v){book(a,v);go(a,'toBench',v.q,a.hasBag?21:10);return}}
    if(f.p.upper&&random()<(f.b?.33:.69)&&eventTrip(a))return
@@ -993,7 +996,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      }
      break
     case 'browse':timed(a,'look',19);if(a.touch7)a.due=time+60;else if(a.slot?.film){a.due+=12+random()*30;a.film9=a.due+40}break
-    case 'toBench':timed(a,'sit',11);if(a.role==='guest'&&a.f.p.linger?.includes(a.slot?.q?.[3])){a.due+=90+random()*120;a.film9=a.due+60} // 영상·샘을 보러 앉은 사람은 더 오래 앉음
+    case 'toBench':timed(a,'sit',11);if(a.role==='guest'&&a.f.p.linger?.includes(a.slot?.q?.[3])){a.due+=90+random()*120;a.film9=a.due+40} // 영상·샘을 보러 앉은 사람은 더 오래 앉음
      if(a.role==='employee'&&a.f.key==='15F')a.due+=180+random()*300;if(a.slot?.out8&&!globalThis.Home38?.shortTrip(a))a.due+=40+random()*60;break
     case 'fitting':timed(a,'consult',11,a.slot.agent);break
     case 'stroll':if(!a.wheel36&&a.role==='guest'&&gesture(a))break;timed(a,'view',10);break
@@ -1397,7 +1400,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        a.preseated=true;takeShowSeat(a)
      }
      if(f.film&&!A36?.leave(f)){who6=null
-      const sit=(l,n,fn)=>{for(let i=0;i<n&&left>0;i++){const v=freeSlot(l,f.nav,0,0);if(!v)break;const a=guest(v.q);book(a,v);fn(a);a.film9=a.due+60}}
+      const sit=(l,n,fn)=>{for(let i=0;i<n&&left>0;i++){const v=freeSlot(l,f.nav,0,0);if(!v)break;const a=guest(v.q);book(a,v);fn(a);a.film9=a.due+40}}
       sit(f.film.seats,f.film.want-1,a=>{stop(a,'sit',11,10+random()*200);a.preseated=true});sit(f.film.stand,f.film.near,a=>stop(a,'look',19,4+random()*40))}
      if(f.outing)for(let i=Math.floor(f.outing.length*.27);i>0&&left>0;i--){const v=freeSlot(f.outing,f.nav,0,0);if(!v)break;const a=guest(v.q);book(a,v);stop(a,'sit',11,6+random()*70);a.preseated=true}
      if(f.p.upper){
