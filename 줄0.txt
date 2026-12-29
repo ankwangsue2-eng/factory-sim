@@ -1,0 +1,9 @@
+11F ["a",15564,6,null,[]]
+/home/runner/work/factory-sim/factory-sim/tools/up43_look.py:31: DeprecationWarning: Image.Image.getdata is deprecated and will be removed in Pillow 14 (2027-10-15). Use get_flattened_data instead.
+  print(f,n,'가린 점/본 점',r,'바뀐 점 모두',sum(1 for v in D.convert('L').resize((390,520)).getdata() if v>12),flush=True)
+11F 집 가린 점/본 점 {'의자': [0, 204], '계단': [0, 240], '스크린앞': [0, 270]} 바뀐 점 모두 21532
+11F 비스듬 가린 점/본 점 {'의자': [0, 204], '계단': [3, 238], '스크린앞': [0, 200]} 바뀐 점 모두 18229
+12F ["a",15564,6,null,[]]
+12F 집 가린 점/본 점 {'의자': [0, 204], '계단': [0, 240], '스크린앞': [0, 270]} 바뀐 점 모두 20964
+12F 비스듬 가린 점/본 점 {'의자': [0, 204], '계단': [3, 238], '스크린앞': [0, 200]} 바뀐 점 모두 17383
+화면 오류 []
