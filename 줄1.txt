@@ -1,0 +1,63 @@
+3F 다가가기: 가운데 0 · 늦은 10 53.9 · 늦은 5 65.4 · 가장 126 ms · 40 넘는 장 20/96
+3F 다가간 뒤 가만: 가운데 10.2 · 늦은 10 16.8 · 늦은 5 20.3 · 가장 39 ms · 40 넘는 장 0/120
+3F 도로 넓게: 가운데 0 · 늦은 10 25.4 · 늦은 5 36.7 · 가장 62 ms · 40 넘는 장 3/96
+== 3F 장 14 (다가가기) 폭 163 m · 126 ms
+124.5(0.0) drawB5 index.html:5546
+ 113.3(4.5) render commons.js:17771
+  68.7(68.7) bufferSubData
+  12.7(0.0) paint day33Scene.js:231
+   9.9(0.0) paint people6.js:9907
+  9.7(2.7) sync floor-3F.js:982
+ 10.4(0.0) advance people6.js:9723
+== 3F 장 16 (다가가기) 폭 156 m · 98 ms
+97.7(0.0) drawB5 index.html:5546
+ 84.8(0.0) render commons.js:17771
+  50.0(0.5) paint commons.js:16729
+   39.8(39.8) bufferSubData
+  15.7(0.5) paint day33Scene.js:231
+   11.5(0.0) paint people6.js:9907
+    8.8(0.0)  02-contact.js:110
+     7.4(0.5) update streetFoot.js:476
+      6.0(0.0) batch.update wardrobe34-view.js:1114
+  6.9(0.0) kit.update floor-3F.js:1146
+   5.5(0.0) sync floor-3F.js:982
+  6.7(2.5) C.refresh commons.js:924
+ 12.9(0.0) advance people6.js:9723
+  8.2(0.4) tick people6.js:9276
+== 3F 장 33 (다가가기) 폭 92 m · 90 ms
+85.9(0.6) render commons.js:17771
+ 60.2(0.0) batch.update moments17.js:1591
+  54.0(0.5) batch.update wardrobe34-view.js:1114
+   48.9(0.0) select45 crowdperf34.js:665
+    23.6(1.4) fitted42 wardrobe34-view.js:415
+     12.4(11.1) lean45 wardrobe34-view.js:400
+     8.7(7.4) bytesAt42 wardrobe34-view.js:314
+    21.0(3.6) fitted42 wardrobe34-view.js:415
+     17.4(0.0) piece42 wardrobe34-view.js:380
+      10.4(0.5) generate wardrobe34-M.js:772
+       4.6(0.0) upper wardrobe34-M.js:140
+  6.2(1.8) run moments17.js:1308
+ 8.4(0.0) paint commons.js:16729
+  5.1(0.0) cull195 commons.js:16862
+ 5.6(0.0) sync floor-3F.js:982
+== 3F 장 48 (다가가기) 폭 50 m · 89 ms
+86.5(0.0) render commons.js:17771
+ 53.7(7.8) fitted42 wardrobe34-view.js:415
+  26.5(21.3) lean45 wardrobe34-view.js:400
+   5.2(5.2) bytesAt42 wardrobe34-view.js:314
+  18.5(15.9) bytesAt42 wardrobe34-view.js:314
+ 9.8(0.0) paint commons.js:16729
+  4.9(0.0) cull195 commons.js:16862
+ 6.4(0.9) sync floor-3F.js:982
+== 3F 장 3 (다가가기) 폭 189 m · 65 ms
+65.5(0.0) (root)
+ 57.4(2.6) render commons.js:17771
+  36.2(0.0) paint people6.js:9907
+   24.6(0.0) batch.update moments17.js:1591
+    18.9(3.1) batch.update wardrobe34-view.js:1114
+     14.4(4.4) update people6.js:3358
+      4.8(1.9)  people6.js:1795
+    4.9(4.9) add motions30.js:4619
+   5.5(0.0) update people6.js:6072
+    5.0(3.8) place people6.js:5992
+   4.2(0.0) Ks.render index.html:171 []

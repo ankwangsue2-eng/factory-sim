@@ -1,0 +1,63 @@
+1F 다가가기: 가운데 0 · 늦은 10 82.8 · 늦은 5 107.1 · 가장 629 ms · 40 넘는 장 32/96
+1F 다가간 뒤 가만: 가운데 16.9 · 늦은 10 23.2 · 늦은 5 29 · 가장 55 ms · 40 넘는 장 1/120
+1F 도로 넓게: 가운데 0 · 늦은 10 25 · 늦은 5 54.1 · 가장 100 ms · 40 넘는 장 6/96
+== 1F 장 6 (다가가기) 폭 185 m · 629 ms
+593.8(3.3) render commons.js:17771
+ 513.0(0.9) view floor-1F.js:3915
+  340.8(4.2) build23 floor-1F.js:3030
+   244.0(21.4) drawLot23 floor-1F.js:2941
+    209.3(41.7) sculpt23 floor-1F.js:1662
+     34.5(15.6) solid floor-1F.js:1686
+   92.6(92.6) done floor-1F.js:576
+  142.2(1.4) emit floor-1F.js:3874
+   51.7(0.8) detail floor-1F.js:3240
+   38.0(38.0) arc26 floor-1F.js:743
+ 55.3(0.0) paint commons.js:16729
+  39.3(0.0) Ks.render index.html:171
+33.8(33.8) (garbage collector)
+== 1F 장 24 (다가가기) 폭 125 m · 250 ms
+250.4(0.5) render commons.js:17771
+ 189.2(0.0) paint commons.js:16729
+  165.7(0.0) Ks.render index.html:171
+   144.2(144.2) bufferSubData
+   17.1(0.8) traverse index.html:171
+    15.9(1.8)  people6.js:7242
+     14.0(8.9) late people6.js:7212
+  19.7(0.0) Ks.render index.html:171
+   14.8(0.0) verts people6.js:3720
+ 29.4(0.0) paint people6.js:9907
+  22.4(0.9) batch.update moments17.js:1591
+ 19.7(1.9) view floor-1F.js:3915
+== 1F 장 26 (다가가기) 폭 117 m · 148 ms
+142.8(0.0) tick index.html:5562
+ 97.2(0.0) drawB5 index.html:5546
+  85.7(0.5) render commons.js:17771
+   40.9(3.5) e.paint crowdperf34.js:14
+    37.4(0.0) paint people6.js:9907
+     21.3(0.0) batch.update moments17.js:1591
+      14.3(0.0) update people6.js:3358
+       12.9(1.4)  people6.js:1795
+        11.5(0.9) solve people6.js:709
+     9.7(0.0) Ks.render index.html:171
+   34.7(0.0) paint commons.js:16729
+    22.4(0.0) cull195 commons.js:16862
+     19.1(0.0) Ks.render index.html:171
+      12.7(0.0)  index.html:171
+       11.3(0.0) upload index.html:171
+  11.0(6.1) tick cinema6.js:753
+ 45.2(0.7) render commons.js:17771
+  18.0(0.0) paint day33Scene.js:231
+   10.6(0.9)  people6.js:1795
+    9.6(1.1) solve people6.js:709
+     8.1(8.1) follow people6.js:743
+  12.0(0.0) paint commons.js:16729
+== 1F 장 7 (다가가기) 폭 183 m · 112 ms
+112.1(0.0) (root)
+ 77.3(6.1) render commons.js:17771
+  46.7(0.0) paint day33Scene.js:231
+   23.6(0.0) paint people6.js:9907
+    20.0(0.0) update streetFoot.js:476
+     15.1(7.4) update crowdperf34.js:495
+      7.7(5.1) selectStreet44 crowdperf34.js:396
+   11.6(0.0) batch.update wardrobe34-view.js:1114
+    10.2(0.0) update people6.js:3358 []
