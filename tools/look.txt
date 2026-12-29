@@ -1,6 +1,3 @@
-# 에스컬 발판 앞 바닥(전 층 네 끝)
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out B1 1F 2F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out 3F 4F 5F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out 6F 7F 8F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out 9F 10F 11F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out B2 B3 B4 B5
+MIN=10 SEEDS=3 sh tools/people_long.sh 1F
+MIN=10 SEEDS=3 sh tools/people_long.sh 2F
+MIN=10 SEEDS=3 sh tools/people_long.sh 3F
