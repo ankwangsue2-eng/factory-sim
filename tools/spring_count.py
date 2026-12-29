@@ -14,7 +14,7 @@ with sync_playwright() as w:
   p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1'+Q,wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
   for f in sys.argv[3:]:
     p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(5000);p.evaluate('async()=>{for(let i=0;i<1200&&!People6.live?.on;i++)await new Promise(r=>setTimeout(r,100))}');p.evaluate('()=>{Day33.seek(800);window.SC=null}');p.wait_for_timeout(3000)
-    print(f,Q,'셰이더',p.evaluate(PROG)[:9000],flush=True)
+    print(f,Q,'셰이더',(lambda v:(open(f'{out}/셰이더_{f}{Q}_{len(os.listdir(out))}.json','w').write(v),v[:200])[1])(p.evaluate(PROG)),flush=True)
     for m in range(int(os.environ.get('MIN','10'))):
       print(f,Q,m+1,'분',json.dumps(p.evaluate(RUN,1200),ensure_ascii=False),flush=True)
       if m in(5,9):print('   붙잡힘',json.dumps(p.evaluate(SLOT),ensure_ascii=False)[:9000],flush=True)

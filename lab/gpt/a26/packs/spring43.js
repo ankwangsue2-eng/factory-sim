@@ -27,7 +27,7 @@ window.Spring43=(()=>{
   for(let i=0;i<(closed?N:N-1);i++)for(let j=0;j<n;j++){const a=R[i],b=R[(i+1)%N],m=(j+1)%n;g.i.push(a[j],a[m],b[m],a[j],b[m],b[j])}
   if(!closed)for(const [i,s]of [[0,-1],[N-1,1]]){const t=unit(sub(L[min(i+1,N-1)],L[max(i-1,0)])).map(v=>v*s);face(g,R[i].map(k=>g.p.slice(k*3,k*3+3)),t,c,e)}}
  const ball=(g,q,r,c,e=0,n=14,m=9)=>{const k=Array.from({length:m+1},(_,j)=>Array.from({length:n},(_,i)=>{const a=i*TA/n,b=j*PI/m,d=[sin(b)*cos(a),cos(b),sin(b)*sin(a)];return put(g,q.map((v,x)=>v+d[x]*r),d,c,e)}));for(let j=0;j<m;j++)for(let i=0;i<n;i++){const o=(i+1)%n;g.i.push(k[j][i],k[j][o],k[j+1][o],k[j][i],k[j+1][o],k[j+1][i])}}
- // 재질은 셰이더 둘로 다: 불투명 하나(쇠·빛 0, 바닥 1, 물고기 2, 빛 고리 3)와 비침 하나(그림 4, 그늘 5, 유리 6, 샘물 7, 줄 8). 종류는 kind 숫자로 가름 — 셰이더 하나가 층 여는 시간을 늘려서
+ // 재질은 셰이더 둘로 다: 불투명 하나(쇠·빛 0, 바닥 1, 물고기 2, 빛 고리 3, 11층에서 보는 줄 3.7)와 비침 하나(그림 4, 그늘 5, 유리 6, 샘물 7, 줄 8). 종류는 kind 숫자로 가름 — 셰이더 하나가 층 여는 시간을 늘려서
  // tone43 = 화면 색과 스스로 빛나는 정도, tag43 = 움직이는 조각(1·2 = 빛 고리, 3 = 시, 4 = 분), at43·is43 = 물고기 자리·크기, hh = 이 층 높이
  const LOOK='vec3 N=normalize(n),E=isOrthographic?normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])):normalize(cameraPosition-w);',TOP=7.05
  const HEAD=`uniform float kind,t,hh;uniform vec4 turn;uniform vec3 ctr;attribute float tag43,k43;attribute vec4 tone43,at43,is43;varying vec4 c;varying vec3 n,w;varying vec2 u;varying float e;
@@ -36,8 +36,9 @@ window.Spring43=(()=>{
   `
  const V0=HEAD+`void main(){c=tone43;u=uv;e=0.;n=normal;vec3 p=position;
    if(kind<.5){n=spin(normal,0.);p=spin(position,1.);}
+   else if(kind>3.5){vec2 f;p=seat(f);p.y=mix(p.y+.12*is43.x,hh+${TOP.toFixed(3)},position.y);}
    else if(kind>2.5)p=spin(position,1.);
-   else if(kind>1.5){vec2 f;vec3 q=seat(f);c=vec4(is43.y,abs(position.z),0.,0.);float s=p.x+.5;p.z+=sin(t*2.3+is43.z-s*3.6)*mix(.075,.037,is43.w)*s*s;p*=is43.x;
+   else if(kind>1.5&&kind<2.5){vec2 f;vec3 q=seat(f);c=vec4(is43.y,abs(position.z),0.,0.);float s=p.x+.5;p.z+=sin(t*2.3+is43.z-s*3.6)*mix(.075,.037,is43.w)*s*s;p*=is43.x;
     // 코(-x)가 가는 쪽을 봄. way = 도면 (동, 북) → three (x, -z)
     vec3 X=vec3(-f.x,0.,f.y),Y=vec3(0.,1.,0.),Z=cross(X,Y);n=X*normal.x+Y*normal.y+Z*normal.z;p=q+X*p.x+Y*p.y+Z*p.z;}
    vec4 P=modelMatrix*vec4(p,1.);w=P.xyz;gl_Position=projectionMatrix*viewMatrix*P;}`
@@ -59,7 +60,7 @@ window.Spring43=(()=>{
    if(wide>.02&&distance(u,vec2(-.40,.022))<.017)q=vec3(.10,.10,.16);
    return pow(max(q,vec3(0.)),vec3(2.2))*1.18*mix(.34,1.,k);}
   vec3 band(){vec3 q=texture2D(map,vec2(u.x*2.+t*.012,.30+u.y*.22)).rgb;float e=smoothstep(.5,.40,abs(u.y-.5)),run=pow(.5+.5*sin((u.x*2.-t*.05)*6.28318),6.);return (q*1.75*e+vec3(1.,.72,.38)*(.10+.55*run)*e)*k+vec3(.03,.035,.06);}
-  void main(){gl_FragColor=vec4(kind<.5?metal():kind<1.5?stone():kind<2.5?paper():band(),1.);
+  void main(){gl_FragColor=vec4(kind<.5?metal():kind<1.5?stone():kind<2.5?paper():kind<3.5?band():vec3(.115,.112,.135),1.);
    #include <encodings_fragment>
   }`
  const V1=HEAD+`void main(){c=vec4(0.);u=uv;e=k43;n=normal;vec3 p=position;if(kind>7.5){vec2 f;vec3 q=seat(f);q.y=mix(q.y+.12*is43.x,hh+${TOP.toFixed(3)},position.y);p=q;}vec4 P=modelMatrix*vec4(p,1.);w=P.xyz;gl_Position=projectionMatrix*viewMatrix*P;}`
@@ -74,7 +75,7 @@ window.Spring43=(()=>{
    #include <encodings_fragment>
   }`
  const kept=[]
- const mat=(T,kind,name,u={},o={})=>{const m=new T.ShaderMaterial({name:'샘의 방 '+name,uniforms:{...u,kind:{value:kind}},...(kind<4?{side:T.DoubleSide,vertexShader:V0,fragmentShader:F0}:{transparent:true,depthWrite:false,vertexShader:V1,fragmentShader:F1}),...o});if(/[1258]/.test(kind)&&!kept[+(kind>3)]){kept[+(kind>3)]=m;m.dispose=()=>{}}return m} // 셰이더 둘은 층을 떠나도 남겨(그림 없는 재질 하나씩만 안 버림) 다시 들어올 때 새로 안 만듦
+ const mat=(T,kind,name,u={},o={})=>{const m=new T.ShaderMaterial({name:'샘의 방 '+name,uniforms:{...u,kind:{value:kind}},...(kind<4?{side:T.DoubleSide,vertexShader:V0,fragmentShader:F0}:{transparent:true,depthWrite:false,vertexShader:V1,fragmentShader:F1}),...o});if([1,2,5,8].includes(kind)&&!kept[+(kind>3)]){kept[+(kind>3)]=m;m.dispose=()=>{}}return m} // 셰이더 둘은 층을 떠나도 남겨(그림 없는 재질 하나씩만 안 버림) 다시 들어올 때 새로 안 만듦
  const build=(C,T,g,name,mat)=>{const q=new T.BufferGeometry(),n=g.p.length/3;q.setAttribute('position',new T.Float32BufferAttribute(g.p,3));q.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));q.setAttribute('tone43',new T.Float32BufferAttribute(g.c,4));if(g.t){while(g.t.length<n)g.t.push(0);q.setAttribute('tag43',new T.Float32BufferAttribute(g.t,1))}q.setIndex(g.i);const m=C.add(new T.Mesh(q,mat),true);m.name=name;return m}
  // 바닥에 놓인 세모를 모두 위를 보게
  const upright=(p,id)=>{for(let i=0;i<id.length;i+=3){const [a,b,c]=[id[i]*3,id[i+1]*3,id[i+2]*3];if((p[b+2]-p[a+2])*(p[c]-p[a])-(p[b]-p[a])*(p[c+2]-p[a+2])<0){const t=id[i+1];id[i+1]=id[i+2];id[i+2]=t}}return id}
@@ -113,7 +114,7 @@ window.Spring43=(()=>{
   const [b,uv]=body(),g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(b.i);inst(g,at.length)
   keep(C.add(new T.Mesh(g,mat(T,2,'종이 물고기',{t:flow,k:glow,hh:{value:h}})),true),b.i.length/3*at.length).name='샘의 방 빛 물고기'
   const lg=new T.InstancedBufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute([0,0,0,0,1,0],3));inst(lg,N)
-  keep(C.add(new T.LineSegments(lg,mat(T,8,'줄',{t:flow,hh:{value:h}})),true),1).name='샘의 방 물고기 줄'
+  keep(C.add(new T.LineSegments(lg,mat(T,placed.length?8:3.7,'줄',{t:flow,hh:{value:h}})),true),1).name='샘의 방 물고기 줄'
   const ring=k=>Array.from({length:56},(_,i)=>[O[0]+RX*k*cos(i*TA/56),h+TOP,-(O[1]+RX*k*sin(i*TA/56))]),iron=rgb('#5B606C')
   for(const k of ROAD)sweep(light,ring(k),.012,iron,6,true)
   for(const a of [0,PI/2,PI,PI*1.5]){const e=k=>[O[0]+RX*k*cos(a),h+TOP+.03,-(O[1]+RX*k*sin(a))];sweep(light,[e(ROAD.at(-1)),e(1)],.010,iron,6);sweep(light,[e(.86),[e(.86)[0],h+CEIL,e(.86)[2]]],.01,iron,6)}
