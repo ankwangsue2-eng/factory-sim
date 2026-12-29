@@ -275,7 +275,7 @@ G.Day33Scene=async function(A,hooks){
   if(local){
    if(plates40&&plates40.scene!==L.scene){plates40.dispose();plates40=null}
    if(!plates40&&['7F','11F','16F'].includes(k))plates40=G.Dining40?.localView(T,L,k)
-   if(!plates40||L.holds47?.())G.Life20.paint(k,R,camera,C)
+   if(!plates40)G.Life20.paint(k,R,camera,C)
    else {
     const prior=L.scene.onBeforeRender
     L.scene.onBeforeRender=function(...args){prior?.apply(this,args);plates40.before()}

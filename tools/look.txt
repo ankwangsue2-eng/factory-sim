@@ -101,8 +101,12 @@
 # python3 tools/beat_strip.py out 1F
 # python3 tools/beat_strip.py out 7F
 # PC=1 W=1262 H=1013 DPR=1.25 python3 tools/beat_strip.py out 2F
-QUICK=1 python3 tools/lag_same.py out 8F 10F 12F 13F
-QUICK=1 python3 tools/lag_same.py out 14F 15F 17F B2
-QUICK=1 AT=1230 python3 tools/lag_same.py out 1F 8F 16F B1
-QUICK=1 AT=1110 python3 tools/lag_same.py out 4F 6F 9F 11F
-QUICK=1 AT=560 python3 tools/lag_same.py out 2F 3F 5F 7F
+# QUICK=1 python3 tools/lag_same.py out 8F 10F 12F 13F
+# QUICK=1 python3 tools/lag_same.py out 14F 15F 17F B2
+# QUICK=1 AT=1230 python3 tools/lag_same.py out 1F 8F 16F B1
+# QUICK=1 AT=1110 python3 tools/lag_same.py out 4F 6F 9F 11F
+# QUICK=1 AT=560 python3 tools/lag_same.py out 2F 3F 5F 7F
+python3 tools/beat_strip.py out 7F
+MUL=.6,.45 python3 tools/beat_strip.py out 1F
+PC=1 W=1262 H=1013 DPR=1.25 MUL=1,.6 python3 tools/beat_strip.py out 2F
+QUICK=1 python3 tools/lag_same.py out 16F 4F 8F 7F

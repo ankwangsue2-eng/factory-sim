@@ -11,7 +11,7 @@ SET=r'''()=>{paused=true;const raf=requestAnimationFrame.bind(window);window.req
  R.render=function(s,c){if(s===L.scene&&window.CAT){const b=L.batch,l=L.control.latest,m=b.matrices,o=CAT;for(let i=0;i<l.length;i++)o.set(l[i].id,Float32Array.from([0,1,11,14,17,20,5,6,8].flatMap(j=>[m[i*288+j*12+3],m[i*288+j*12+7],m[i*288+j*12+11]])))}return r.apply(this,arguments)}}'''
 RUN=r'''async([on,mul,n,shots])=>{globalThis.ANS_BEAT47=on;const q=readPose();finishInertia();armed=false;view=-2;window.Q0??=q.slice();const p=Q0.slice();p[5]*=mul;setPose(p);dirty=true;paused=false
  let t=window.TT??performance.now();const one=()=>{last=t;t+=1000/60;tick(t)};for(let i=0;i<40;i++){one();await new Promise(r=>setTimeout(r,4))}
- for(let i=0;i<400&&(GPU46.busy||GPU46.queued());i++)await new Promise(r=>setTimeout(r,30));for(let i=0;i<12;i++)one()
+ for(let i=0,k=0;i<900&&k<12;i++){window.CAT=new Map();one();k=CAT.size&&!GPU46.busy?k+1:0;await new Promise(r=>setTimeout(r,CAT.size?2:60))}
  const F=[],P=[];for(let i=0;i<n;i++){window.CAT=new Map();one();const e=cam.projectionMatrix.clone().multiply(cam.matrixWorldInverse).elements,W=el.width/2,H=el.height/2,o={};for(const [id,m] of CAT){const v=[];for(let j=0;j<m.length;j+=3)v.push(+((e[0]*m[j]+e[4]*m[j+1]+e[8]*m[j+2])*W).toFixed(3),+((e[1]*m[j]+e[5]*m[j+1]+e[9]*m[j+2])*H).toFixed(3));o[id]=v}
   F.push(o);if(i<shots)P.push(el.toDataURL('image/png').split(',')[1])}
  window.TT=t;window.CAT=null;paused=true;return [F,P,Lag47.beat.k,p[5],el.height/p[5]]}'''
