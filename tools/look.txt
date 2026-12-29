@@ -1,6 +1,7 @@
-# 샘의 방(미디어아트관 11·12층)
-FAST=180 python3 tools/spring_look.py out 뒤 '' 12F,11F 875,1160 위층,계단,집
-FAST=180 python3 tools/spring_look.py out 뒤 '' 12F,11F 1290 위층,집
-python3 tools/spring_count.py out '' 12F
-python3 tools/spring_count.py out '' 11F
-mkdir -p out; for i in 1 2 3; do GPU=fake PROF=0 Q='&up43=0' sh tools/open_time.sh 끔$i 11F 12F 11F 12F; GPU=fake PROF=0 sh tools/open_time.sh 켬$i 11F 12F 11F 12F; done
+# 샘의 방(미디어아트관 11·12층): 앉은 사람 수(낮 14:30부터 30분), 폐점 흐름(19:30부터 21:40까지), 낮에 연 채 21:30으로 건너뛴 때
+python3 tools/spring_day.py out 낮 '' 11F 870 - 40
+python3 tools/spring_day.py out 낮 '' 12F 870 - 40
+python3 tools/spring_day.py out 폐점 '' 12F 1170 - 130
+python3 tools/spring_day.py out 폐점끔 '&up43=0' 12F 1170 - 130
+python3 tools/spring_day.py out 폐점 '' 11F 1170 - 130
+python3 tools/spring_day.py out 건너뜀 '' 12F 870 1290 60

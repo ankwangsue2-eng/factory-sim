@@ -106,6 +106,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     for(const o of f.shops)o.slots=o.slots.filter(v=>!v.reserved38)
     f.open=f.open.filter(v=>!v.reserved38)
    }
+   // 영상·샘을 보는 자리(미디어아트관 11·12층): 문 연 동안 늘 want 명이 앉거나 앉으러 오고, near 명이 서서 봄
+   if(p.film){const seats=f.rests.filter(v=>p.linger?.includes(v.q[3])),stand=p.film.stand.map(i=>f.visits[i]).filter(Boolean);for(const v of [...seats,...stand])v.film=true;f.film={want:p.film.want,near:p.film.near,seats,stand}}
    f.outing=p.outing?.length?p.outing.map(i=>f.rests[i]):null;for(const v of f.outing||[])v.out8=true // 매장 밖 쉼터(8층 하늘 마당): 멀어도 일부러 걸어가 앉음
    f.rooms=[...new Set(f.visits.map(v=>v.room))].filter(r=>r!=null).map(room=>({room,n:f.visits.filter(v=>v.room===room).length,tills:f.shops.filter(o=>o.retail&&o.room===room)}))
    if(p.retail)for(const room of f.rooms){
@@ -737,7 +739,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      const key=worker?'assistantIndex':'customerIndex',j=f[key]||0,c=events[j]
      f[key]=(j+1)%events.length
      if(c.flags.includes('show')||!c.points.length||worker!==c.flags.includes('worker'))continue
-     const list=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(Boolean)
+     const list=c.points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(v=>v&&!(v.film&&v.q[3]>=0))
      let v=freeSlot(list,f.nav,x,z,start?0:108)
      if(v)return {c,v}
    }
@@ -762,6 +764,19 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      const v=freeSlot(alt,f.nav,a.x,a.y,.08)
      const b=v&&active.find(b=>b!==a&&b.f===f&&(b.role==='guest'||b.role==='employee')&&b.state==='stroll'&&!b.s&&!b.pair&&dsq(b.x-v.q[0],b.y-v.q[1])<12)
      if(b){release(b);b.scenePlan=c;b.follows=true;book(b,v);go(b,sit?'toBench':'browse',v.q);inc(stats.events,'group'+c.rank)}
+   }
+ }
+ // 빈자리가 나면 가까이서 거닐거나 구경하던 손님 한 사람이 보러 옴(1초마다 봄). 곧 일어날 사람은 빼고 셈: 걸어오는 동안 자리가 안 비게
+ const FILM9=new Set(['stroll','view','look','browse','rest'])
+ function fillFilm(f){
+   const q=f.film;if(!q||A36?.leave(f))return
+   for(const [l,n,state] of [[q.seats,q.want,'toBench'],[q.stand,q.near,'browse']]){
+     if(n-l.reduce((n,v)=>n+ +!!(v.owner&&!(v.owner.due-time<32&&(v.owner.state==='sit'||v.owner.state==='look'))),0)<=0||l.reduce((n,v)=>n+ +!v.owner,0)<2)continue
+     let a=null,near=1600
+     for(const b of active){if(b.f!==f||b.role!=='guest'||!FILM9.has(b.state)||b.slot?.film||b.chair>=0||time<(b.film9||0)||b.wheel36||b.kid6||b.fam6||b.party29||b.wc33||b.scenePlan||b.play6||b.act7||b.touch7||b.pair||b.s||b.hand7||b.cart7||b.home36!=null)continue;const d=dsq(b.x-q.seats[0].q[0],b.y-q.seats[0].q[1]);if(d<near){near=d;a=b}}
+     if(!a)continue
+     who6=a;const v=freeSlot(l,f.nav,a.x,a.y);if(!v)continue
+     release(a);a.trip=null;a.film9=time+100;book(a,v);go(a,state,v.q,a.hasBag&&state==='toBench'?21:10);return
    }
  }
  function plan(a,why){
@@ -795,7 +810,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      if(k==='consult'&&consult(a))return
      if(k==='rest'&&play&&f.shoes===undefined){const S=touch?touch.spots.filter(s=>s.kind==='신발'):[];f.shoes=f.rests.filter(v=>S.some(s=>dsq(s.x-v.q[0],s.z-v.q[1])<200))}
      if(k==='rest'&&play&&f.shoes.length&&random()<.4&&roomy(a)){const v=freeSlot(f.shoes,f.nav,a.x,a.y,200);if(v){const q=v.q,p=[q[0]+Math.sin(q[2])*.39,q[1]+Math.cos(q[2])*.39,q[2],q[3]];for(const g of [.39,.43,.48]){const x=q[0]+Math.sin(q[2])*g,z=q[1]+Math.cos(q[2])*g;if(f.nav.free(x,z,.262)&&f.nav.nearest(x,z,1.25)>=0){p[0]=x;p[1]=z;p[3]=-1;break}}/* 의자를 뚫지 않고 앞으로 걸어감. 설 데가 없는 의자는 신발 신어 보기를 안 함 */if(p[3]<0){book(a,v);go(a,'shoes',p);return}}}
-     if(k==='rest'){let v=freeSlot(f.rests,f.nav,a.x,a.y,200,v=>!v.hall);if(v){book(a,v);go(a,'toBench',v.q,a.hasBag?21:10);return}}
+     if(k==='rest'){let v=freeSlot(f.rests,f.nav,a.x,a.y,200,v=>!v.hall&&!v.film);if(v){book(a,v);go(a,'toBench',v.q,a.hasBag?21:10);return}}
      if(k==='shop'&&X?.shop(a))return
      if(k==='shop'){
        const room=pickRoom(f,a)
@@ -961,8 +976,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        for(let m of [u,v]){stop(m,'chat',15,dt);m.record='chat'}
      }
      break
-    case 'browse':timed(a,'look',19);if(a.touch7)a.due=time+60;break
-    case 'toBench':timed(a,'sit',11);if(a.role==='guest'&&a.f.p.linger?.includes(a.slot?.q?.[3]))a.due+=25+random()*60; // 영상·샘을 보러 앉은 사람은 더 오래 앉음
+    case 'browse':timed(a,'look',19);if(a.touch7)a.due=time+60;else if(a.slot?.film){a.due+=12+random()*30;a.film9=a.due+40}break
+    case 'toBench':timed(a,'sit',11);if(a.role==='guest'&&a.f.p.linger?.includes(a.slot?.q?.[3])){a.due+=90+random()*120;a.film9=a.due+60} // 영상·샘을 보러 앉은 사람은 더 오래 앉음
      if(a.role==='employee'&&a.f.key==='15F')a.due+=180+random()*300;if(a.slot?.out8&&!globalThis.Home38?.shortTrip(a))a.due+=40+random()*60;break
     case 'fitting':timed(a,'consult',11,a.slot.agent);break
     case 'stroll':if(!a.wheel36&&a.role==='guest'&&gesture(a))break;timed(a,'view',10);break
@@ -1073,7 +1088,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(k==='hostTo'){const h=a.host6;h.guest=null;a.host6=null;a.hostMiss9=time+90/* 막혀 못 간 손님을 같은 직원이 바로 다시 불러 1분씩 서 있었음(지하 1층 297,22) */;if(h.does==='giveBag')bagged(a)}
    if(k==='shoes')leaveChair(a)
    if(k==='collect'){return go(a,'collect',s.pickup)}
-   if(k==='findBell'){return timed(a,'bell',19)}
+   if(k==='findBell'){if(a.f.film&&a.slot&&(a.bell9=(a.bell9||0)+1)%4)return go(a,'findBell',a.slot)/* 11층 카페: 막힌 자리(한 사람 폭 통로)에서 그대로 기다려 길을 막던 것 → 기다리는 자리까지 다시 감 */;return timed(a,'bell',19)}
    // 푸드홀 외의 개별 좌석. 제자리에서 벗어나도 같은 의자 앞을 돌며
    // 같은 경로를 반복해서 버리는 경우가 있다. 세 번 실패하면 다음 추첨만 건너뛴다.
    if(!food&&k==='toSeat'&&a.slot&&a.f.nav.free(a.x,a.y,.26)){
@@ -1205,6 +1220,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    court38?.tick()
    for(const f of Object.values(frames))countGates(f)
    if(A36&&step%12===0)for(const f of Object.values(frames))goHome(f)
+  if(step%20===0)for(const f of Object.values(frames))if(f.film)fillFilm(f)
    if(step%8===0)for(const f of Object.values(frames))if(f.wait38?.count)f.wait38.feed()
    for(const f of Object.values(frames)){
      globalThis.People40?.yieldGroup(f,step)
@@ -1243,7 +1259,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     if(a.goal&&!a.ride6&&a.reach6?.drop>.12&&(a.low9=(a.low9||0)+STEP)<1.5){a.px=a.x;a.py=a.y;a.pa=a.a;a.blocked=a.frozen=0;continue}
     if(!(a.reach6?.drop>.12))a.low9=0
     if((step+a.id)%12===0&&crowded7(a))continue
-    globalThis.People40?.reroute(a,time,release,(a,p)=>go(a,'stroll',p,10))
+    globalThis.People40?.reroute(a,time,release,(a,p)=>a.f.nav.privyAt?.(p[0],p[1])==='S'?walk(a)/* 스크린 앞으로는 안 돌아감 */:go(a,'stroll',p,10))
     a.lx9=a.x;a.ly9=a.y
     if(a.goal){
       const to9=S9?.target(a)
@@ -1362,6 +1378,9 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
        const a=guest(v.q);book(a,v);a.showEnd=f.p.upper.performance.end;a.lastShow=a.showEnd+9
        a.preseated=true;takeShowSeat(a)
      }
+     if(f.film&&!A36?.leave(f)){who6=null
+      const sit=(l,n,fn)=>{for(let i=0;i<n&&left>0;i++){const v=freeSlot(l,f.nav,0,0);if(!v)break;const a=guest(v.q);book(a,v);fn(a);a.film9=a.due+60}}
+      sit(f.film.seats,f.film.want-1,a=>{stop(a,'sit',11,10+random()*200);a.preseated=true});sit(f.film.stand,f.film.near,a=>stop(a,'look',19,4+random()*40))}
      if(f.outing)for(let i=Math.floor(f.outing.length*.27);i>0&&left>0;i--){const v=freeSlot(f.outing,f.nav,0,0);if(!v)break;const a=guest(v.q);book(a,v);stop(a,'sit',11,6+random()*70);a.preseated=true}
      if(f.p.upper){
        const available=Math.floor(left*.50)

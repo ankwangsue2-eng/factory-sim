@@ -19,14 +19,12 @@ function routing(n){
  }
  function detour(a,start,f){
   const goal=a.goal,own6=n.privy[anchor(goal)],base=f[start],radius= a.blocked>1.35?25:11
-  // 스크린 앞·의자 줄 사이(5)의 가장자리에 비켜 밟은 사람은 안으로 질러가지 않고 가까운 밖으로 나감
-  let rim=false;if(n.privy[start]===5&&own6!==5)for(let i=start*8,e=i+deg[start];i<e;i++)if(n.privy[links[i]]!==5)rim=true
   let end=start,head=0,tail=1,best=Infinity,escape=start,open=-10000
   stack[0]=start;mark[start]=++stamp;parent[start]=-1
   while(head<tail&&tail<1960){
    let u=stack[head++]
    for(let i=u*8,e=i+deg[u];i<e;i++){
-    let v=links[i];if(mark[v]===stamp||f.bar&&f.bar[v]&&!f.bar[u]&&f[v]>0||n.shut&&n.shut[v]||n.privy[v]&&!n.privy[start]&&n.privy[v]!==own6||rim&&n.privy[v]===5&&dsq(X[v]-a.x,Y[v]-a.y)>.4)continue
+    let v=links[i];if(mark[v]===stamp||f.bar&&f.bar[v]&&!f.bar[u]&&f[v]>0||n.shut&&n.shut[v]||n.privy[v]&&!n.privy[start]&&n.privy[v]!==own6)continue
     mark[v]=stamp
     let x=X[v],y=Y[v],dd=dsq(x-a.x,y-a.y)
     if(dd>radius*radius*.08||dd<24&&near(x,y,a,.555))continue
@@ -193,11 +191,12 @@ function routing(n){
    }else a.jam=(a.jam||0)+STEP
    if(a.jam>1.25&&a.yielding<=0&&((a.id*13+Math.floor(8*a.jam))%11===0)){
       let best=-1e4,bearing=0
+      const out47=!a.out47&&a.goal&&n.privyAt(a.x,a.y)!=='S'&&n.privyAt(a.goal[0],a.goal[1])!=='S' // 스크린 앞이 가장 트였다고 그리로 비켜서려다 모서리에 갇히던 것
       for(let i=0;i<28;i++){
         let w=TAU*(i/28)+.07*a.seed,x=a.x,y=a.y,score=0
         for(let j=0;j<14;j++){
           x+=.09*Math.sin(w);y+=.09*Math.cos(w)
-          if(!free(x,y,.265,a.chair)||near(x,y,a,bufferRadius))break
+          if(!free(x,y,.265,a.chair)||near(x,y,a,bufferRadius)||out47&&n.privyAt(x,y)==='S')break
           score+=1
           if(free(x,y,.45))score+=.58
           if(!near(x,y,a,.67))score+=.58
@@ -213,6 +212,7 @@ function routing(n){
      globalThis.Audit38.log('replan',{floor:a.f?.key,id:a.id,goal:g.slice(0,2),state:a.state})
      a.blocked=7;return false
    }
+   const edge47=(x,y)=>[[.2,0],[-.2,0],[0,.2],[0,-.2]].some(q=>n.privyAt(x+q[0],y+q[1])!=='S')
    let chair=a.chair,field=a.field||(a.field=n.flow(goal))
    let c=ids[grid(a.x,a.y)];const off6=!(c>=0)&&!(chair>=0)
    // 의자 옆 0.9 m 안에서는 몸을 틀어 좁게 지나감
@@ -226,6 +226,9 @@ function routing(n){
    // 격자 밖 작은 홈에 들어가 가장 가까운 길까지 곧은 줄이 막힌 때: 걸어 들어온 쪽으로 되돌아 나옴(자리를 옮겨 놓지 않음). 전에는 여기서 멈춰 그 층 사람이 모두 꺼졌음
    let reverse=false
    if(c<0){n.strays=(n.strays||0)+1;c=a.edge29??-1;if(c<0){let e=1e9;for(let i=0;i<n.N;i++){const d=dsq(X[i]-a.x,Y[i]-a.y);if(d<e){e=d;c=i}}}if(c<0){a.frozen+=STEP;a.blocked+=STEP;return false}reverse=true}else a.edge29=c
+   // 스크린 앞·의자 줄 사이(5)의 가장자리에 걸친 사람은 바로 옆 바깥 칸에서 길을 셈: 안으로 질러가려다 모서리에 갇히지 않게
+   // 그 안의 의자에서 막 일어난 사람(out47)은 밖에 나올 때까지 가까운 쪽으로 그대로 나감
+   const was47=n.privy[c]===5&&n.privy[goal]!==5;if(chair>=0&&n.privy[c]===5)a.out47=true;else if(a.out47&&n.privyAt(a.x,a.y)!=='S')a.out47=false;if(was47&&!a.out47&&(n.privyAt(a.x,a.y)!=='S'||edge47(a.x,a.y))){let e=.5,q=-1;for(let i=c*8,z=i+deg[c];i<z;i++){const v=links[i],m=dsq(X[v]-a.x,Y[v]-a.y);if(n.privy[v]!==5&&m<e&&line(a.x,a.y,X[v],Y[v],R2,chair)){e=m;q=v}}if(q>=0)c=q}
    let d=field[c]+Math.min(1,dist)
    if(d<a.best-.30){a.best=d;a.blocked=0}
    else a.blocked+=STEP
@@ -275,7 +278,7 @@ function routing(n){
        const s0=see(0);if(s0>1.5&&s0<99){let best=s0-.6,q=0;for(const o of [.5,-.5,.95,-.95,1.35,-1.35]){const s=see(o);if(s<best){best=s;q=o}}if(q){a.wide7={o:q,n:8};b+=q}}}
    }
    // 비켜 서다가 남의 화장실 입구로 들어서지 않음
-   let in6=null;const own6=n.privy[goal],shy6=(x,y)=>{const k=ids[grid(x,y)];if(in6??=!!n.privyAt(a.x,a.y))return false;if(k>=0&&n.privy[k]===5)return own6!==5&&(n.privy[c]!==5||n.privyAt(x,y)==='S'/* 선 칸은 걸쳤어도 몸은 아직 밖: 안으로는 안 디딤 */);if(n.privyAt(x,y)==='S')return false/* 스크린 앞·의자 줄 사이는 칸으로만 봄(선과 칸이 어긋난 모서리에 40초 갇힘) */;if(k>=0&&n.privy[k]>0&&n.privy[k]!==own6&&!(n.privy[k]===n.privy[c]/* 문턱에 이미 서 있으면 나오는 걸음은 디딤: 점검 마친 직원이 1층 화장실 문턱(314,18)에서 223초 서 있었음 */))return true;const w=n.privyAt(x,y);return !!w&&' FMANS'.indexOf(w)!==own6}
+   let in6=null;const own6=n.privy[goal],shy6=(x,y)=>{const k=ids[grid(x,y)];if(in6??=!!n.privyAt(a.x,a.y))return own6!==5&&!a.out47&&a.blocked<6&&n.privyAt(a.x,a.y)==='S'&&n.privyAt(x,y)==='S'&&edge47(a.x,a.y)&&!edge47(x,y)/* 스크린 앞 가장자리에 걸친 사람은 더 안쪽으로는 안 비킴 */;if(k>=0&&n.privy[k]===5)return own6!==5&&(!was47||n.privyAt(x,y)==='S'/* 선 칸은 걸쳤어도 몸은 아직 밖: 안으로는 안 디딤 */);if(n.privyAt(x,y)==='S')return false/* 스크린 앞·의자 줄 사이는 칸으로만 봄(선과 칸이 어긋난 모서리에 40초 갇힘) */;if(k>=0&&n.privy[k]>0&&n.privy[k]!==own6&&!(n.privy[k]===n.privy[c]/* 문턱에 이미 서 있으면 나오는 걸음은 디딤: 점검 마친 직원이 1층 화장실 문턱(314,18)에서 223초 서 있었음 */))return true;const w=n.privyAt(x,y);return !!w&&' FMANS'.indexOf(w)!==own6}
    let nextX=a.x,nextY=a.y,scale=high
    let side=a.side;{const o=arc(a.a-b);if(Math.abs(o)>.3&&Math.abs(o)<2.6)side=o<0?-1:1}// 이미 튼 쪽으로 마저 비켜 감(좌우로 까딱거리지 않게)
    if(a.yielding>0){a.yielding--;b=a.bearing;high=a.speed*STEP*.77;doDirect=false}

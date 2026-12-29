@@ -15,7 +15,7 @@ window.Spring43=(()=>{
  const people=(k,d)=>{if(on||!d||!/^1[12]F$/.test(k)||d.off43)return;d.off43=1;const F=d.F,in43=q=>q[0]>268&&q[0]<277&&q[1]>-42.5&&q[1]<-31
   F.portals=F.portals.filter(o=>!o.stair);if(k==='11F')return
   for(const n of ['look','rests'])F[n].forEach((q,i)=>{if(in43(q))((F.only||={})[n]||={})[i]='X'})
-  F.walk=F.walk.filter(q=>!in43(q));F.pairs=F.pairs.filter(p=>!p.some(in43));F.patrol=F.patrol.filter(p=>!in43(p.q));F.wheels=[];d.D.cores.push([[277,-31],[277,-42.5],[268,-42.5],[268,-31]])}
+  F.walk=F.walk.filter(q=>!in43(q));F.pairs=F.pairs.filter(p=>!p.some(in43));F.patrol=F.patrol.filter(p=>!in43(p.q));F.wheels=[];F.film=null;d.D.cores.push([[277,-31],[277,-42.5],[268,-42.5],[268,-31]])}
  const rgb=c=>{const n=parseInt(c.slice(1),16);return [(n>>16)/255,(n>>8&255)/255,(n&255)/255]}
  // ── 함께 쓰는 만들기 틀: 삼각형 모으기(색은 화면 색, 네 번째 = 스스로 빛나는 정도)
  const bag=()=>({p:[],n:[],c:[],i:[]})
