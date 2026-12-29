@@ -4873,6 +4873,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
  for(let [j,q]of p.items){
   index=j;group=q.kind;hidden=false;detail=0;band=0;orient(q);
   log.byType[q.kind]=(log.byType[q.kind]||0)+1;
+  if(q.kind==='shutter'){U.bounds[j]=[q.x-q.w/2,q.y-q.w/2,q.x+q.w/2,q.y+q.w/2,3,3.2];continue}/* 천장 속 방화셔터: escalator26.js 가 그림 */
   if(q.shop26){
    if(q.kind==='stage'&&forms26){domestic(j,q)}
    else if(stock26.has(j))stock26.rack(j,q);else if(q.상품)menu(j,q);

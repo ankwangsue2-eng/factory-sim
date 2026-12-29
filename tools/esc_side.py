@@ -14,7 +14,7 @@ with sync_playwright() as w:
   p.goto(f"http://127.0.0.1:{os.environ.get('PORT','8977')}/a26/index.html"+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)')
   p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
   for f in sys.argv[2:]:
-    t=time.time();p.evaluate('async k=>{await enterFloor(k)}',f);p.evaluate('async()=>{await window.GPU46?.calm?.(60000)}');p.wait_for_timeout(6000);y=p.evaluate('()=>readPose()[1]');names=SEE.get(f,['서','서끝','동']);rows=[]
+    t=time.time();p.evaluate('async k=>{await enterFloor(k)}',f);p.evaluate('async()=>{await window.GPU46?.calm?.(60000)}');p.wait_for_timeout(6000);bad=p.evaluate("()=>(document.body.innerText.match(/.*열지 못했습니다[^]{0,60}/)||[])[0]||''");bad and err.append(f+' '+bad);y=p.evaluate('()=>readPose()[1]');names=SEE.get(f,['서','서끝','동']);rows=[]
     def row(day):
       p.evaluate('d=>setDay(d)',day);R=[]
       for n in names:
