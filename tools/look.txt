@@ -1,10 +1,10 @@
-# 사람 이어지기 다섯째: 고친 몸 검사로 다녀온 뒤 2·7층·지하 1층, 켬 세 번·끔 세 번(떠나 있던 초 30·60·120)
-Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out/켬30 2F,7F,B1 .3 40
-Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out/켬60 2F,7F,B1 .3 40
-Q='&life27=1' BACK=6F:120 python3 tools/body_check.py out/켬120 2F,7F,B1 .3 40
-Q='&life27=0' BACK=6F:30 python3 tools/body_check.py out/끔30 2F,7F,B1 .3 40
-Q='&life27=0' BACK=6F:60 python3 tools/body_check.py out/끔60 2F,7F,B1 .3 40
-Q='&life27=0' BACK=6F:120 python3 tools/body_check.py out/끔120 2F,7F,B1 .3 40
+# 사람 이어지기 다섯째: 고친 몸 검사로 다녀온 뒤 7층·지하 1층(2층은 컴퓨터 안에서), 켬 세 번·끔 세 번(떠나 있던 초 30·60·120)
+Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out/켬30 7F,B1 .3 40
+Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out/켬60 7F,B1 .3 40
+Q='&life27=1' BACK=6F:120 python3 tools/body_check.py out/켬120 7F,B1 .3 40
+Q='&life27=0' BACK=6F:30 python3 tools/body_check.py out/끔30 7F,B1 .3 40
+Q='&life27=0' BACK=6F:60 python3 tools/body_check.py out/끔60 7F,B1 .3 40
+Q='&life27=0' BACK=6F:120 python3 tools/body_check.py out/끔120 7F,B1 .3 40
 # 사람 이어지기 넷째: 7층·지하 1층 몸 검사를 떠나 있던 시간만 바꿔 켬 세 번·끔 세 번(한 번 걸린 것이 이어 놓기 탓인지)
 # Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out30 7F .3 40; Q='&life27=1' BACK=1F:30 python3 tools/body_check.py out30 B1 .3 40
 # Q='&life27=1' BACK=6F:100 python3 tools/body_check.py out100 7F .3 40; Q='&life27=1' BACK=1F:100 python3 tools/body_check.py out100 B1 .3 40
