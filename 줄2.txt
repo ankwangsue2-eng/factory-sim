@@ -1,0 +1,4 @@
+밤 12F 1160 [{"켬":true,"세모":30445,"그리기":10,"부딪힘":0},[],72,{"text":"19:21","minute":1161.7789999999977,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":1,"phase":"영업 중"}]
+밤 12F 1215 [{"켬":true,"세모":30445,"그리기":10,"부딪힘":0},[],72,{"text":"20:17","minute":1217.0139299999973,"retail":false,"escalator":true,"nightDoor":true,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":1,"phase":"야간 출입구"}]
+밤 12F 1290 [{"켬":true,"세모":30445,"그리기":10,"부딪힘":0},[],71,{"text":"21:32","minute":1292.0240399999975,"retail":false,"escalator":false,"nightDoor":true,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":2,"phase":"야간 출입구"}]
+화면 오류 []
