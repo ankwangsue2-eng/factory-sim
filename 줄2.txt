@@ -1,0 +1,4 @@
+열림 59
+에스컬탐 {"id":307,"state":"partyWalk","x":63.69,"y":30.46,"chair":-1,"play":null}
+out/2F_에스컬탐.jpg 135
+오류 ['에스컬내림 못 찾음 {"cash ready":11,"server home":1,"server stockCheck":3,"server idle":1,"server inspect":2,"host ready":6,"host act":2,"patrol stroll":3,"patrol xWay":1,"patrol xWayIn":1,"patrol visit36":5,"patrol salesReady36":4,"guest gate":22,"guest browse":35,"guest waitPair":1,"guest stroll":78,"guest liftWait":2,"guest rideOut":3,"guest hostTo":4,"guest outfitWalk35":2,"guest outside":2,"guest act":2,"guest look":8,"guest view":4,"guest meet":1,"guest rideIn":2,"guest sit":2,"guest outfitWait35":1,"guest toBench":2,"guest wc33":27,"guest partyWalk":113,"guest approach":2,"guest famWalk":1,"guest famKid":2}'] 걸림 137
