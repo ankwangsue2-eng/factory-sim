@@ -27,19 +27,58 @@ window.Spring43=(()=>{
   for(let i=0;i<(closed?N:N-1);i++)for(let j=0;j<n;j++){const a=R[i],b=R[(i+1)%N],m=(j+1)%n;g.i.push(a[j],a[m],b[m],a[j],b[m],b[j])}
   if(!closed)for(const [i,s]of [[0,-1],[N-1,1]]){const t=unit(sub(L[min(i+1,N-1)],L[max(i-1,0)])).map(v=>v*s);face(g,R[i].map(k=>g.p.slice(k*3,k*3+3)),t,c,e)}}
  const ball=(g,q,r,c,e=0,n=14,m=9)=>{const k=Array.from({length:m+1},(_,j)=>Array.from({length:n},(_,i)=>{const a=i*TA/n,b=j*PI/m,d=[sin(b)*cos(a),cos(b),sin(b)*sin(a)];return put(g,q.map((v,x)=>v+d[x]*r),d,c,e)}));for(let j=0;j<m;j++)for(let i=0;i<n;i++){const o=(i+1)%n;g.i.push(k[j][i],k[j][o],k[j+1][o],k[j][i],k[j+1][o],k[j+1][i])}}
- // 쇠·빛 한 재질: 색은 화면 색, tone43.w = 스스로 빛나는 정도, tag43 = 움직이는 조각(1·2 = 빛 고리, 3 = 시, 4 = 분)
- const SPIN='uniform vec4 turn;uniform vec3 ctr;attribute float tag43;vec3 spin(vec3 p,float d){if(tag43<.5)return p;float a=tag43<1.5?turn.x:tag43<2.5?turn.y:tag43<3.5?turn.z:turn.w,c=cos(a),s=sin(a);p=tag43<2.5?vec3(p.x,p.y*c-p.z*s,p.y*s+p.z*c):vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);return p+ctr*d;}'
- const solid=(T,u)=>new T.ShaderMaterial({name:'샘의 방 쇠·빛',side:T.DoubleSide,uniforms:u,vertexShader:SPIN+'attribute vec4 tone43;varying vec4 c;varying vec3 n,w;void main(){c=tone43;n=spin(normal,0.);w=(modelMatrix*vec4(spin(position,1.),1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-  fragmentShader:`uniform float k;varying vec4 c;varying vec3 n,w;void main(){vec3 N=normalize(n),E=isOrthographic?normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])):normalize(cameraPosition-w);if(dot(N,E)<0.)N=-N;float g=1.-clamp(dot(N,E),0.,1.),fill=.84+.17*N.y+.07*dot(N,vec3(.48,.65,.56))+.20*g*g+.30*smoothstep(.55,.95,reflect(-E,N).y);
-   vec3 q=mix(c.rgb*fill,c.rgb*(1.12-.22*g)*mix(.30,1.,k),c.a);gl_FragColor=vec4(pow(max(vec3(0.),q),vec3(2.2))*(1.+.35*c.a*k),1.);
+ // 재질은 셰이더 둘로 다: 불투명 하나(쇠·빛 0, 바닥 1, 물고기 2, 빛 고리 3)와 비침 하나(그림 4, 그늘 5, 유리 6, 샘물 7, 줄 8). 종류는 kind 숫자로 가름 — 셰이더 하나가 층 여는 시간을 늘려서
+ // tone43 = 화면 색과 스스로 빛나는 정도, tag43 = 움직이는 조각(1·2 = 빛 고리, 3 = 시, 4 = 분), at43·is43 = 물고기 자리·크기, hh = 이 층 높이
+ const LOOK='vec3 N=normalize(n),E=isOrthographic?normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])):normalize(cameraPosition-w);',TOP=7.05
+ const HEAD=`uniform float kind,t,hh;uniform vec4 turn;uniform vec3 ctr;attribute float tag43,k43;attribute vec4 tone43,at43,is43;varying vec4 c;varying vec3 n,w;varying vec2 u;varying float e;
+  vec3 spin(vec3 p,float d){if(tag43<.5)return p;float a=tag43<1.5?turn.x:tag43<2.5?turn.y:tag43<3.5?turn.z:turn.w,c=cos(a),s=sin(a);p=tag43<2.5?vec3(p.x,p.y*c-p.z*s,p.y*s+p.z*c):vec3(p.x*c+p.z*s,p.y,p.z*c-p.x*s);return p+ctr*d;}
+  vec3 seat(out vec2 way){if(is43.w>.5){way=vec2(cos(at43.w),sin(at43.w));return vec3(at43.x,hh+at43.z,-at43.y);}float a=at43.x+t*.085;way=normalize(vec2(-at43.y*sin(a),at43.z*cos(a)));return vec3(${HOLE[0].toFixed(3)}+at43.y*cos(a),hh+at43.w+.035*sin(t*.7+is43.z),-(${HOLE[1].toFixed(3)}+at43.z*sin(a)));}
+  `
+ const V0=HEAD+`void main(){c=tone43;u=uv;e=0.;n=normal;vec3 p=position;
+   if(kind<.5){n=spin(normal,0.);p=spin(position,1.);}
+   else if(kind>2.5)p=spin(position,1.);
+   else if(kind>1.5){vec2 f;vec3 q=seat(f);c=vec4(is43.y,abs(position.z),0.,0.);float s=p.x+.5;p.z+=sin(t*2.3+is43.z-s*3.6)*mix(.075,.037,is43.w)*s*s;p*=is43.x;
+    // 코(-x)가 가는 쪽을 봄. way = 도면 (동, 북) → three (x, -z)
+    vec3 X=vec3(-f.x,0.,f.y),Y=vec3(0.,1.,0.),Z=cross(X,Y);n=X*normal.x+Y*normal.y+Z*normal.z;p=q+X*p.x+Y*p.y+Z*p.z;}
+   vec4 P=modelMatrix*vec4(p,1.);w=P.xyz;gl_Position=projectionMatrix*viewMatrix*P;}`
+ const F0=`uniform float kind,t,k;uniform sampler2D map;varying vec4 c;varying vec3 n,w;varying vec2 u;varying float e;
+  float r(vec2 p){return fract(sin(dot(p,vec2(51.113,83.059)))*3758.545);}
+  vec3 metal(){${LOOK}if(dot(N,E)<0.)N=-N;float g=1.-clamp(dot(N,E),0.,1.),fill=.84+.17*N.y+.07*dot(N,vec3(.48,.65,.56))+.20*g*g+.30*smoothstep(.55,.95,reflect(-E,N).y);
+   return pow(max(vec3(0.),mix(c.rgb*fill,c.rgb*(1.12-.22*g)*mix(.30,1.,k),c.a)),vec3(2.2))*(1.+.35*c.a*k);}
+  // 위층 바닥: 짙은 물빛 돌 .9 m 판, 잔 알갱이
+  vec3 stone(){vec2 p=vec2(w.x,-w.z);float px=max(length(vec2(dFdx(p.x),dFdy(p.x))),1e-4),soft=1.-smoothstep(.004,.03,px);
+   vec2 o=floor(p/.9),e=abs(fract(p/.9)-.5)*.9;float d=.45-max(e.x,e.y);vec3 q=mix(vec3(.150,.178,.262),vec3(.182,.212,.300),r(o));q+=soft*(.05*(r(floor(p*150.))-.5)+.10*step(.985,r(floor(p*60.)+7.)));q+=.02*sin(p.x*1.7+2.*sin(p.y*1.1));q=mix(vec3(.36,.38,.46),q,smoothstep(.003,.003+px,d)*.75+.25);
+   return pow(max(q,vec3(0.)),vec3(2.2));}
+  vec3 paper(){${LOOK}float g=abs(dot(N,E)),hue=c.x,wide=c.y;
+   vec3 a=vec3(1.,.77,.46),b=vec3(1.,.60,.44),i=vec3(.47,.87,.82),d=vec3(.77,.70,1.);vec3 q=hue<.2?a:hue<.5?i:hue<.75?b:d;
+   float lamp=exp(-10.*(u.x+.1)*(u.x+.1));                                                                    // 뱃속 등불
+   q=mix(q*.74,mix(q,vec3(1.,.96,.86),.72)*1.12,lamp*(.25+.75*g)*k)*(.80+.20*g)+.05*N.y;
+   float px=max(fwidth(u.x),1e-4),rib=9e9;for(int i=0;i<5;i++){float s=i==0?-.43:i==1?-.3:i==2?-.1:i==3?.12:.3;rib=min(rib,abs(u.x-s));}
+   q*=1.-.42*(1.-smoothstep(.006,.006+px,rib))*step(u.x,.4)*(1.-smoothstep(.02,.06,px));                      // 대나무 살
+   if(u.x>.42)q*=.80+.18*sin(u.y*120.)*(1.-smoothstep(.01,.03,px));
+   if(wide>.02&&distance(u,vec2(-.40,.022))<.017)q=vec3(.10,.10,.16);
+   return pow(max(q,vec3(0.)),vec3(2.2))*1.18*mix(.34,1.,k);}
+  vec3 band(){vec3 q=texture2D(map,vec2(u.x*2.+t*.012,.30+u.y*.22)).rgb;float e=smoothstep(.5,.40,abs(u.y-.5)),run=pow(.5+.5*sin((u.x*2.-t*.05)*6.28318),6.);return (q*1.75*e+vec3(1.,.72,.38)*(.10+.55*run)*e)*k+vec3(.03,.035,.06);}
+  void main(){gl_FragColor=vec4(kind<.5?metal():kind<1.5?stone():kind<2.5?paper():band(),1.);
    #include <encodings_fragment>
-  }`})
+  }`
+ const V1=HEAD+`void main(){c=vec4(0.);u=uv;e=k43;n=normal;vec3 p=position;if(kind>7.5){vec2 f;vec3 q=seat(f);q.y=mix(q.y+.12*is43.x,hh+${TOP.toFixed(3)},position.y);p=q;}vec4 P=modelMatrix*vec4(p,1.);w=P.xyz;gl_Position=projectionMatrix*viewMatrix*P;}`
+ const F1=`uniform float kind,t,k;uniform sampler2D map;varying vec4 c;varying vec3 n,w;varying vec2 u;varying float e;
+  vec3 pool(){float r=-1.-u.y,a=u.x*6.28318+t*.05+r*1.6;vec2 p=r*vec2(cos(a),sin(a));vec3 q=texture2D(map,vec2(.60+p.x*.20,.34+p.y*.26)).rgb*1.5;float w=pow(.5+.5*sin(r*22.-t*1.3),5.);return q+vec3(.20,.50,.50)*w*(1.-r)*.9+vec3(.95,.72,.42)*.22*exp(-9.*r*r);}
+  vec3 brook(){float s=u.x-t*.35;vec3 q=texture2D(map,vec2(.52+.10*sin(s*.21)+u.y*.05,.16+.10*sin(s*.33)+.06*u.y)).rgb*1.3;float w=pow(.5+.5*sin(s*2.1+u.y*5.+1.6*sin(s*.9+u.y*3.)),4.)+.7*pow(.5+.5*sin(s*3.3-u.y*7.+sin(s*1.3)),7.);return q+vec3(.24,.62,.62)*(.20+.42*w);}
+  void main(){if(kind<4.5){vec4 q=texture2D(map,u);if(q.a<.02)discard;gl_FragColor=q;}
+   else if(kind<5.5)gl_FragColor=vec4(.012,.012,.03,.55*u.x*u.x);
+   else if(kind<6.5){${LOOK}float g=1.-abs(dot(N,E));gl_FragColor=vec4(.42,.52,.58,.06+.17*g*g);}
+   else if(kind<7.5)gl_FragColor=vec4((u.y<-.5?pool():brook())*e*k*.95,1.);
+   else gl_FragColor=vec4(.42,.45,.52,.20);
+   #include <encodings_fragment>
+  }`
+ const mat=(T,kind,name,u={},o={})=>new T.ShaderMaterial({name:'샘의 방 '+name,uniforms:{...u,kind:{value:kind}},...(kind<4?{side:T.DoubleSide,vertexShader:V0,fragmentShader:F0}:{transparent:true,depthWrite:false,vertexShader:V1,fragmentShader:F1}),...o})
  const build=(C,T,g,name,mat)=>{const q=new T.BufferGeometry(),n=g.p.length/3;q.setAttribute('position',new T.Float32BufferAttribute(g.p,3));q.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));q.setAttribute('tone43',new T.Float32BufferAttribute(g.c,4));if(g.t){while(g.t.length<n)g.t.push(0);q.setAttribute('tag43',new T.Float32BufferAttribute(g.t,1))}q.setIndex(g.i);const m=C.add(new T.Mesh(q,mat),true);m.name=name;return m}
  // 바닥에 놓인 세모를 모두 위를 보게
  const upright=(p,id)=>{for(let i=0;i<id.length;i+=3){const [a,b,c]=[id[i]*3,id[i+1]*3,id[i+2]*3];if((p[b+2]-p[a+2])*(p[c]-p[a])-(p[b]-p[a])*(p[c+2]-p[a+2])<0){const t=id[i+1];id[i+1]=id[i+2];id[i+2]=t}}return id}
  const report={켬:on,세모:0,그리기:0,부딪힘:0}
  const keep=(o,n)=>{o.userData.keep26=true;report.세모+=n;report.그리기+=n?1:0;return o}
- const paint=(T,tex)=>new T.ShaderMaterial({name:'샘의 방 그림',uniforms:{map:{value:tex}},transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D map;varying vec2 u;void main(){vec4 q=texture2D(map,u);if(q.a<.02)discard;gl_FragColor=q;\n#include <encodings_fragment>\n}'})
  const bow=(x,y,r,a,b,n=8)=>Array.from({length:n+1},(_,i)=>{const t=a+(b-a)*i/n;return [x+r*cos(t),y+r*sin(t)]})
  const HUE=[.05,.36,.62,.9] // 물고기 네 빛깔: 노을빛·물빛·살구·보랏빛
 
@@ -57,7 +96,7 @@ window.Spring43=(()=>{
  }
 
  // 종이 등 물고기 46마리: 천장 고리 길 둘에 가는 줄로 매달려 같은 각속도로 천천히 돎(모터 하나, 점검은 구멍 아래 빈 바닥으로 내려서). 12층은 장식장에 놓인 열두 마리도 한 번에 그림
- const ROAD=[1,.62],RX=.98,TOP=7.05,N=46
+ const ROAD=[1,.62],RX=.98,N=46
  function fish(C,T,h,light,flow,glow,placed){
   const O=HOLE,RY=RX,Z=[2.75,4.0],S=[.50,.16],rand=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(1203),A=[],B=[]
   // 서로 안 닿게: 같은 각속도라 사이가 돌 때만 조금 바뀜 → 도는 자리 여덟에서 다 재고, 닿으면 자리를 다시 뽑음
@@ -69,47 +108,21 @@ window.Spring43=(()=>{
    A.push(q);B.push([size,[.05,.36,.62,.9][(arm+(rand()<.35?1:0))%4]+rand()*.06,rand()*TA,0])}
 
   const at=[...A,...placed.map(q=>q[0])],is=[...B,...placed.map(q=>q[1])]
-  const road=`uniform float t;attribute vec4 at43,is43;vec3 seat(out vec2 way){if(is43.w>.5){way=vec2(cos(at43.w),sin(at43.w));return vec3(at43.x,${h.toFixed(3)}+at43.z,-at43.y);}float a=at43.x+t*.085;way=normalize(vec2(-at43.y*sin(a),at43.z*cos(a)));return vec3(${O[0].toFixed(3)}+at43.y*cos(a),${h.toFixed(3)}+at43.w+.035*sin(t*.7+is43.z),-(${O[1].toFixed(3)}+at43.z*sin(a)));}`
   const inst=(g,n)=>{for(const [k,v]of [['at43',at],['is43',is]])g.setAttribute(k,new T.InstancedBufferAttribute(new Float32Array(v.slice(0,n).flat()),4));g.instanceCount=n;g.boundingSphere=new T.Sphere(new T.Vector3(O[0]+(placed.length?1:0),h+5,-O[1]-(placed.length?1.5:0)),placed.length?5:4);return g}
   const [b,uv]=body(),g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(b.i);inst(g,at.length)
-  const time=flow
-  const paper=new T.ShaderMaterial({name:'샘의 방 종이 물고기',side:T.DoubleSide,uniforms:{t:time,k:glow},vertexShader:road+`varying vec2 u;varying vec3 n,w;varying float hue,wide;void main(){vec2 f;vec3 q=seat(f);u=uv;hue=is43.y;wide=abs(position.z);
-    vec3 p=position;float s=p.x+.5;p.z+=sin(t*2.3+is43.z-s*3.6)*mix(.075,.037,is43.w)*s*s;p*=is43.x;
-    // 코(-x)가 가는 쪽을 봄. way = 도면 (동, 북) → three (x, -z)
-    vec3 X=vec3(-f.x,0.,f.y),Y=vec3(0.,1.,0.),Z=cross(X,Y);n=X*normal.x+Y*normal.y+Z*normal.z;vec4 P=modelMatrix*vec4(q+X*p.x+Y*p.y+Z*p.z,1.);w=P.xyz;gl_Position=projectionMatrix*viewMatrix*P;}`,
-   fragmentShader:`uniform float k;varying vec2 u;varying vec3 n,w;varying float hue,wide;void main(){vec3 N=normalize(n),E=isOrthographic?normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])):normalize(cameraPosition-w);float g=abs(dot(N,E));
-    vec3 a=vec3(1.,.77,.46),b=vec3(1.,.60,.44),c=vec3(.47,.87,.82),d=vec3(.77,.70,1.);vec3 q=hue<.2?a:hue<.5?c:hue<.75?b:d;
-    float body=step(u.x,.42)*step(abs(u.y-.005),.14),lamp=exp(-10.*(u.x+.1)*(u.x+.1));                       // 뱃속 등불
-    q=mix(q*.74,mix(q,vec3(1.,.96,.86),.72)*1.12,lamp*(.25+.75*g)*k)*(.80+.20*g)+.05*N.y;
-    float px=max(fwidth(u.x),1e-4),rib=9e9;for(int i=0;i<5;i++){float s=i==0?-.43:i==1?-.3:i==2?-.1:i==3?.12:.3;rib=min(rib,abs(u.x-s));}
-    q*=1.-.42*(1.-smoothstep(.006,.006+px,rib))*step(u.x,.4)*(1.-smoothstep(.02,.06,px));                      // 대나무 살
-    if(u.x>.42)q*=.80+.18*sin(u.y*120.)*(1.-smoothstep(.01,.03,px));
-    if(wide>.02&&distance(u,vec2(-.40,.022))<.017)q=vec3(.10,.10,.16);
-    gl_FragColor=vec4(pow(max(q,vec3(0.)),vec3(2.2))*1.18*mix(.34,1.,k),1.);
-    #include <encodings_fragment>
-   }`})
-  keep(C.add(new T.Mesh(g,paper),true),b.i.length/3*at.length).name='샘의 방 빛 물고기'
+  keep(C.add(new T.Mesh(g,mat(T,2,'종이 물고기',{t:flow,k:glow,hh:{value:h}})),true),b.i.length/3*at.length).name='샘의 방 빛 물고기'
   const lg=new T.InstancedBufferGeometry();lg.setAttribute('position',new T.Float32BufferAttribute([0,0,0,0,1,0],3));inst(lg,N)
-  const wire=new T.ShaderMaterial({name:'샘의 방 줄',transparent:true,depthWrite:false,uniforms:{t:flow},vertexShader:road+`void main(){vec2 f;vec3 q=seat(f);q.y=mix(q.y+.12*is43.x,${(h+TOP).toFixed(3)},position.y);gl_Position=projectionMatrix*modelViewMatrix*vec4(q,1.);}`,fragmentShader:'void main(){gl_FragColor=vec4(.42,.45,.52,.20);\n#include <encodings_fragment>\n}'})
-  keep(C.add(new T.LineSegments(lg,wire),true),1).name='샘의 방 물고기 줄'
+  keep(C.add(new T.LineSegments(lg,mat(T,8,'줄',{t:flow,hh:{value:h}})),true),1).name='샘의 방 물고기 줄'
   const ring=k=>Array.from({length:56},(_,i)=>[O[0]+RX*k*cos(i*TA/56),h+TOP,-(O[1]+RX*k*sin(i*TA/56))]),iron=rgb('#5B606C')
   for(const k of ROAD)sweep(light,ring(k),.012,iron,6,true)
   for(const a of [0,PI/2,PI,PI*1.5]){const e=k=>[O[0]+RX*k*cos(a),h+TOP+.03,-(O[1]+RX*k*sin(a))];sweep(light,[e(ROAD.at(-1)),e(1)],.010,iron,6);sweep(light,[e(.86),[e(.86)[0],h+CEIL,e(.86)[2]]],.01,iron,6)}
  }
- // 위층 바닥: 짙은 물빛 돌 .9 m 판, 잔 알갱이
- const STONE=T=>new T.ShaderMaterial({name:'샘의 방 위층 바닥',side:T.DoubleSide,vertexShader:'varying vec3 w;void main(){vec4 P=modelMatrix*vec4(position,1.);w=P.xyz;gl_Position=projectionMatrix*viewMatrix*P;}',
-  fragmentShader:`varying vec3 w;float r(vec2 p){return fract(sin(dot(p,vec2(51.113,83.059)))*3758.545);}void main(){vec2 p=vec2(w.x,-w.z);float px=max(length(vec2(dFdx(p.x),dFdy(p.x))),1e-4),soft=1.-smoothstep(.004,.03,px);vec3 q;
-   vec2 c=floor(p/.9),e=abs(fract(p/.9)-.5)*.9;float d=.45-max(e.x,e.y),k=r(c);q=mix(vec3(.150,.178,.262),vec3(.182,.212,.300),k);q+=soft*(.05*(r(floor(p*150.))-.5)+.10*step(.985,r(floor(p*60.)+7.)));q+=.02*sin(p.x*1.7+2.*sin(p.y*1.1));q=mix(vec3(.36,.38,.46),q,smoothstep(.003,.003+px,d)*.75+.25);
-   gl_FragColor=vec4(pow(max(q,vec3(0.)),vec3(2.2)),1.);
-   #include <encodings_fragment>
-  }`})
- const GLASS=T=>new T.ShaderMaterial({name:'샘의 방 유리',transparent:true,depthWrite:false,vertexShader:'varying vec3 n,w;void main(){n=normal;vec4 P=modelMatrix*vec4(position,1.);w=P.xyz;gl_Position=projectionMatrix*viewMatrix*P;}',fragmentShader:`varying vec3 n,w;void main(){vec3 E=isOrthographic?normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])):normalize(cameraPosition-w);float g=1.-abs(dot(normalize(n),E));gl_FragColor=vec4(.42,.52,.58,.06+.17*g*g);\n#include <encodings_fragment>\n}`})
  function site(C,T,h,light){
   const {shop,kit,pair,FAB,WOOD,METAL,GRAIN}=window.Craft43(C,T,h),near=shop(),far=shop(),glass=bag(),shade={p:[],u:[],i:[]},V=(x,y,z)=>[x,h+z,-y],Z=DECK+.004
   const jobs=[],each=fn=>{fn(far,false);jobs.push(fn)} // 고운 모형은 가까이 볼 때(또는 층이 열리고 3초 뒤 한가할 때) 만듦: 층 여는 시간을 안 늘림
   const out2=(a,b)=>unit([b[1]-a[1],0,b[0]-a[0]]) // 길 오른쪽(바깥, 허공 쪽)
   const slab=(L,holes)=>{const v=q=>new T.Vector2(...q),all=[...L,...holes.flat()],tri=T.ShapeUtils.triangulateShape(L.map(v),holes.map(H=>H.map(v))),g=new T.BufferGeometry()
-   g.setAttribute('position',new T.Float32BufferAttribute(all.flatMap(q=>V(...q,DECK)),3));g.setIndex(tri.flat());keep(C.add(new T.Mesh(g,STONE(T)),true),tri.length).name='샘의 방 위층 바닥'}
+   g.setAttribute('position',new T.Float32BufferAttribute(all.flatMap(q=>V(...q,DECK)),3));g.setIndex(tri.flat());keep(C.add(new T.Mesh(g,mat(T,1,'위층 바닥')),true),tri.length).name='샘의 방 위층 바닥'}
   // 허공 가장자리: 옆면(나무 띠·빛 줄·짙은 쇠), 난간(H 높이 유리, 손잡이, 기둥)
   const brink=(L,{closed=false,H=1.24,grip=0,glow='#FFE3B0'}={})=>{const M=closed?[...L,L[0]]:L,off=d=>M.map((q,i)=>{const a=M[i?i-1:closed?M.length-2:0],b=M[i<M.length-1?i+1:closed?1:i],n=unit([a[1]-b[1],b[0]-a[0]]);return [q[0]+n[0]*d,q[1]+n[1]*d]}),I=off(.06)
    for(let i=1;i<M.length;i++){const [a,b]=[M[i-1],M[i]],n=out2(a,b),q=(z0,z1)=>[V(...a,z0),V(...b,z0),V(...b,z1),V(...a,z1)];each(g=>{face(g,q(DECK-.13,DECK),n,rgb('#6A4E3A'),WOOD);face(g,q(UNDER,DECK-.18),n,rgb('#1A1C24'),METAL)});face(light,q(DECK-.18,DECK-.13),n,rgb(glow),1)
@@ -132,9 +145,9 @@ window.Spring43=(()=>{
    const refine=()=>{if(!jobs.length)return;for(const fn of jobs.splice(0))fn(near,true);const g=p.geometry;for(const [k,v,n]of [['position',near.p,3],['normal',near.n,3],['tone43',near.c,4]])g.setAttribute(k,new T.Float32BufferAttribute(v,n));g.setIndex(near.i);g.computeBoundingSphere();if(g.boundingBox)g.computeBoundingBox();report.세모+=(near.i.length-far.i.length)/3;near.p=near.n=near.c=near.i=null}
    C.upper19View=function(cam,span){if(!(span>17))refine();old?.apply(this,arguments)};let n=0;C.hooks.push(()=>{if(n>=0&&++n>90){n=-1;(globalThis.requestIdleCallback||setTimeout)(refine)}})
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(shade.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(shade.u,2));g.setIndex(upright(shade.p,shade.i))
-   const s=keep(C.add(new T.Mesh(g,new T.ShaderMaterial({name:'샘의 방 그늘',transparent:true,depthWrite:false,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){gl_FragColor=vec4(.012,.012,.03,.55*u.x*u.x);\n#include <encodings_fragment>\n}'})),true),shade.i.length/3);s.name='샘의 방 그늘';s.renderOrder=1
+   const s=keep(C.add(new T.Mesh(g,mat(T,5,'그늘')),true),shade.i.length/3);s.name='샘의 방 그늘';s.renderOrder=1
    for(let i=0,n=glass.i.length;i<n;i+=3)glass.i.push(glass.i[i],glass.i[i+2],glass.i[i+1]) // 비치는 양면 재질은 three 가 두 번 그리고 셰이더도 셋 만들어, 뒷면을 모양에 넣고 한 면 재질로
-   const m=keep(build(C,T,glass,'샘의 방 유리',GLASS(T)),glass.i.length/3);m.renderOrder=3}
+   const m=keep(build(C,T,glass,'샘의 방 유리',mat(T,6,'유리')),glass.i.length/3);m.renderOrder=3}
   return {glass,kit,each,V,Z,FAB,WOOD,METAL,GRAIN,slab,brink,dim,put2,cabinet,done}
  }
 
@@ -155,7 +168,7 @@ window.Spring43=(()=>{
    tag(id,()=>{for(const s of [-1,1])sweep(g,Array.from({length:72},(_,i)=>[K*(r+.008)*cos(i*TA/72),K*(r+.008)*sin(i*TA/72),K*s*W/2]),.014*K,brass,5,true);for(const s of [-1,1])sweep(g,[[K*s*(r-.03),0,0],[K*s*(r+.05),0,0]],.034*K,dark,8)})
    for(const q of [r,r+.016])for(let i=0;i<=n;i++){const a=i*TA/n,o=P.length/3;P.push(K*q*cos(a),K*q*sin(a),-K*W/2,K*q*cos(a),K*q*sin(a),K*W/2);U.push(i/n,0,i/n,1);G.push(id,id);if(i<n)I.push(o,o+1,o+3,o,o+3,o+2)}}
   const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(P,3));q.setAttribute('uv',new T.Float32BufferAttribute(U,2));q.setAttribute('tag43',new T.Float32BufferAttribute(G,1));q.setIndex(I);q.boundingSphere=new T.Sphere(ctr.clone(),2)
-  keep(C.add(new T.Mesh(q,new T.ShaderMaterial({name:'샘의 방 빛 고리',side:T.DoubleSide,uniforms:{...u,map:{value:tex}},vertexShader:SPIN+'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(spin(position,1.),1.);}',fragmentShader:'uniform sampler2D map;uniform float t,k;varying vec2 u;void main(){vec3 q=texture2D(map,vec2(u.x*2.+t*.012,.30+u.y*.22)).rgb;float e=smoothstep(.5,.40,abs(u.y-.5)),run=pow(.5+.5*sin((u.x*2.-t*.05)*6.28318),6.);gl_FragColor=vec4((q*1.75*e+vec3(1.,.72,.38)*(.10+.55*run)*e)*k+vec3(.03,.035,.06),1.);\n#include <encodings_fragment>\n}'})),true),I.length/3).name='샘의 방 빛 고리'
+  keep(C.add(new T.Mesh(q,mat(T,3,'빛 고리',{...u,map:{value:tex}})),true),I.length/3).name='샘의 방 빛 고리'
  }
  // 글자 그림 한 장: 위 = 숫자판, 가운데 줄 = 열두 달, 아래 = 휠체어 자리
  function sheet(C,T,h){
@@ -170,7 +183,7 @@ window.Spring43=(()=>{
   const [wx,wy]=WELL,r=R1*SIZE,b=SEAT.r+.22,a=SEAT.wheel;quad([V(wx-r,wy-r,AXIS),V(wx+r,wy-r,AXIS),V(wx+r,wy+r,AXIS),V(wx-r,wy+r,AXIS)],[0,0,S,S])
   for(let i=0;i<12;i++){const X=13.62+.54*(i%6+.5),z=(i<6?1.06:.10)+.035,m=128*(i%6),n=1024+(i<6?0:64);quad([V(X-.2,59.965,z),V(X+.2,59.965,z),V(X+.2,59.985,z+.13),V(X-.2,59.985,z+.13)],[m,n,m+128,n+64])}
   {const t=a+PI/2,c=cos(t),s=sin(t),q=(U,W)=>V(wx+b*cos(a)+U*c-W*s,wy+b*sin(a)+U*s+W*c,.014);quad([q(-.45,-.7),q(.45,-.7),q(.45,.7),q(-.45,.7)],[0,1152,180,1432])} // 굵은 변 = 샘 쪽
-  const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(id);const m=keep(C.add(new T.Mesh(g,paint(T,tex)),true),id.length/3);m.name='샘의 방 숫자판·달 이름·휠체어 자리';m.renderOrder=1
+  const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=8;const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(id);const m=keep(C.add(new T.Mesh(g,mat(T,4,'그림',{map:{value:tex}},{polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1})),true),id.length/3);m.name='샘의 방 숫자판·달 이름·휠체어 자리';m.renderOrder=1
  }
  function draw(C,T,f,h,tex){
   if(!on)return
@@ -185,13 +198,7 @@ window.Spring43=(()=>{
   const a0=PI*.80,B3=(a,b,c,d,n)=>Array.from({length:n+1},(_,i)=>{const t=i/n,m=1-t;return [0,1].map(k=>m*m*m*a[k]+3*m*m*t*b[k]+3*m*t*t*c[k]+t*t*t*d[k])}),way=[...B3([wx+wr*.86*cos(a0),wy+wr*.86*sin(a0)],[10.9,53.4],[10.45,53.9],[10.45,55.2],16),...B3([10.45,55.2],[10.45,57],[10.6,57.6],[10.45,58.8],14).slice(1),...B3([10.45,58.8],[10.38,59.7],[10.2,60.12],[9.66,60.16],12).slice(1)]
   {let s=0,last;way.forEach((q,i)=>{const a=way[max(i-1,0)],b=way[min(i+1,way.length-1)],n=unit([a[1]-b[1],b[0]-a[0]]),w=.33-.09*max(0,(i-28)/14);if(i)s+=hypot(q[0]-a[0],q[1]-a[1]);const row=[-1,-.55,.55,1].map(e=>add(q[0]+n[0]*w*e,q[1]+n[1]*w*e,s,(e+1)/2,abs(e)===1?0:min(1,.3+i/5)));if(last)for(let j=0;j<3;j++)P.i.push(last[j],last[j+1],row[j+1],last[j],row[j+1],row[j]);last=row})}
   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(P.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(P.u,2));g.setAttribute('k43',new T.Float32BufferAttribute(P.k,1));g.setIndex(upright(P.p,P.i))
-  const water=new T.ShaderMaterial({name:'샘의 방 샘물',transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:{map:{value:tex},t:flow,k:glow},vertexShader:'attribute float k43;varying vec2 u;varying float e;void main(){u=uv;e=k43;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
-   fragmentShader:`uniform sampler2D map;uniform float t,k;varying vec2 u;varying float e;void main(){vec3 q;if(u.y<-.5){float r=-1.-u.y,a=u.x*6.28318+t*.05+r*1.6;vec2 p=r*vec2(cos(a),sin(a));q=texture2D(map,vec2(.60+p.x*.20,.34+p.y*.26)).rgb*1.5;float w=pow(.5+.5*sin(r*22.-t*1.3),5.);q+=vec3(.20,.50,.50)*w*(1.-r)*.9+vec3(.95,.72,.42)*.22*exp(-9.*r*r);}
-    else{float s=u.x-t*.35;q=texture2D(map,vec2(.52+.10*sin(s*.21)+u.y*.05,.16+.10*sin(s*.33)+.06*u.y)).rgb*1.3;float w=pow(.5+.5*sin(s*2.1+u.y*5.+1.6*sin(s*.9+u.y*3.)),4.)+.7*pow(.5+.5*sin(s*3.3-u.y*7.+sin(s*1.3)),7.);q+=vec3(.24,.62,.62)*(.20+.42*w);}
-    gl_FragColor=vec4(q*e*k*.95,1.);
-    #include <encodings_fragment>
-   }`})
-  const o=keep(C.add(new T.Mesh(g,water),true),P.i.length/3);o.name='샘의 방 샘물';o.renderOrder=1
+  const o=keep(C.add(new T.Mesh(g,mat(T,7,'샘물',{map:{value:tex},t:flow,k:glow},{blending:T.AdditiveBlending})),true),P.i.length/3);o.name='샘의 방 샘물';o.renderOrder=1
   S.each((q,fine)=>sweep(q,Array.from({length:72},(_,i)=>V(wx+(wr+.03)*cos(i*TA/72),wy+(wr+.03)*sin(i*TA/72),DECK+.004)),.012,rgb('#C29A5B'),fine?6:4,true,METAL))
    seats().forEach((a,i)=>{const x=wx+SEAT.r*cos(a),y=wy+SEAT.r*sin(a),j=Math.round(a/TA*SEAT.n-.5),c=['#6F7FA6','#6A789E','#7486AC'][j%3];S.dim(x,y,.56,.36,a+PI/2)
     S.put2(x,y,a-PI/2,j%3+'/'+j%2,(K,fine)=>{K.box(0,0,Z,.42,.24,.16,'#23262F',METAL);K.rounded(0,0,Z+.16,.60,.44,.06,'#5B4438',.05,fine?3:2);K.pad(0,0,Z+.215,.60,.45,.215,c,j%2,false,!fine)})})
@@ -199,7 +206,7 @@ window.Spring43=(()=>{
    clock(C,T,h,light,u,tex);sheet(C,T,h);S.done()
   }
   fish(C,T,h,light,flow,glow,placed)
-  const m=keep(build(C,T,light,'샘의 방 쇠·빛',solid(T,u)),light.i.length/3);m.geometry.computeBoundingSphere();if(f===12)m.geometry.boundingSphere.set(new T.Vector3(12.8,h+5,-55),8)
+  const m=keep(build(C,T,light,'샘의 방 쇠·빛',mat(T,0,'쇠·빛',u)),light.i.length/3);m.geometry.computeBoundingSphere();if(f===12)m.geometry.boundingSphere.set(new T.Vector3(12.8,h+5,-55),8)
   // 시각: 바늘은 늘 화면 시각. 폐점 뒤 층 불이 꺼지면 물고기·샘·고리가 천천히 서고 등불은 희미하게, 방의 영상(벽·바닥·스크린·물길)도 같이 어두워짐
   let run=0,films=null
   const tick=(dt,s,first)=>{const D=globalThis.Day33,M=Number.isFinite(D?.minute)?D.minute:600+s/60,L=D?.floor?.(f+'F').lights??1,want=max(.06,min(1,(L-.1)/.9)),g=glow.value,k=first||abs(want-g)>.5&&dt>1?want:g+(want-g)*min(1,dt*.8)
