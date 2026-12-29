@@ -753,13 +753,16 @@ function install(){
   if(!w)return
   const cycle=w.halls&&G.Day33?.night362?.screen
   if(!cycle)linger(dt)
+  // 한 걸음에 시간표가 거꾸로 가지 않게: 늦춤이 여러 곳(linger·문 앞 기다림·people40)에서 겹쳐 흐른 시간보다 커지면 뒤로 걸었음(5층 80514, 179도, 12/29)
+  if(!cycle&&dt>0&&dt<1)for(const o of items){const r=o.r;if(r.lag&&r.lag8!=null)r.lag=min(r.lag,r.lag8+dt);r.lag8=r.lag||0}
   const items36=cycle?cycle.visible(key,G.Day33.minute,G.B5?.C):w.at(elapsed)
   let next=cycle?(G.Audit39?.cinema?.(items36,elapsed,w,true)||items36):G.Audit36?.centerList(f,w,elapsed,items36)||items36
   const previous=new Set(items.map(o=>o.id))
+  for(const o of next)if(!previous.has(o.id))o.r.lag8=null
   // 나오는 문 앞에 먼저 나온 사람이 아직 서 있으면(매장 손님에 막힘) 그 위에 겹쳐 나타났음(5층 벤치 앞 5 cm, 12/27) → 자리가 빌 때까지 문 안에서 기다렸다 나옴
   if(!cycle&&previous.size&&dt>0&&dt<1){
    const put=next.filter(o=>previous.has(o.id)||o.r.role!=='guest'),late=next.filter(o=>!previous.has(o.id)&&o.r.role==='guest')
-   if(late.length){for(const o of late)if((o.r.lag||0)<30&&put.some(b=>abs(b.h-o.h)<1.2&&(b.x-o.x)**2+(b.y-o.y)**2<.56**2))o.r.lag=(o.r.lag||0)+dt;else put.push(o)
+   if(late.length){for(const o of late)if((o.r.lag||0)<150/* 30초가 지나면 겹친 채 나왔음(5층 80502·80500 사이 0.05 m) */&&put.some(b=>abs(b.h-o.h)<1.2&&(b.x-o.x)**2+(b.y-o.y)**2<.56**2))o.r.lag=(o.r.lag||0)+dt;else put.push(o)
     if(put.length<next.length){const ok=new Set(put);next=next.filter(o=>ok.has(o))}}
   }
   const active=new Set(next.map(o=>o.id))
