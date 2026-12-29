@@ -9933,7 +9933,7 @@ function section12(C,level){
      if(abs(y-51.4)<.01&&max(x,u)>67){a=min(x,67.5);b=min(u,67.5)}
     }
     if(hypot(b-a,v-y)<.015)continue
-    for(const [A,B,U,V]of window.Up43?.gap?.(f,a,y,b,v)||[[a,y,b,v]]){ // 시안 a(&up43=a)만 다락으로 드나드는 틈
+    for(const [A,B,U,V]of window.Up43?.gap?.(f,a,y,b,v)||[[a,y,b,v]]){ // 시안 d·e(&up43=)만 위층으로 드나드는 틈 둘
      lifts18.guard(C,[[A,B],[U,V]],h+.01,1.19)
      box((A+U)/2,(B+V)/2,1.202,hypot(U-A,V-B)+.02,.07,.042,bronze,atan2(V-B,U-A))
     }

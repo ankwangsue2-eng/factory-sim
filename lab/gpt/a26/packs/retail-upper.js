@@ -712,7 +712,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   film.color.setScalar(window.Seat43.on?.8:1.25);water.color.setScalar(window.Seat43.on?.7:1.5)
   window.Seat43.screen(C,T,h+dz,tex43)
   window.Stair43.draw(C,T,f,h+dz,tex43,window.Seat43.mesh)
-  window.Up43?.draw(C,T,f,h+dz,tex43) // 위 빈 공간 시안(기본 끔, 주소 뒤 &up43=a·b·c 일 때만 packs/up43.js 를 받음)
+  window.Up43?.draw(C,T,f,h+dz,tex43) // 위 빈 공간 시안(기본 끔, 주소 뒤 &up43=b~e 일 때만 packs/up43.js 를 받음)
   const top43=f===11?3.72:7.6,S43=18.63 // 그림 한 장의 폭(m) = 서쪽 벽 11.27 + 북쪽 벽 7.36: 두 벽에 한 장이 한 번만 펼쳐짐
   const sheet=(poly,holes,at,uv,mat,side)=>{
    const V=p=>p.map(q=>new T.Vector2(...q)),s=new T.Shape(V(poly));for(const q of holes)s.holes.push(new T.Path(V(q)))
