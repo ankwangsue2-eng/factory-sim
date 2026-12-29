@@ -14,6 +14,7 @@ function region(p,x,y,z,dx,dy,dz){
 }
 // Read-only frame instrumentation. With no perf parameter WebGL is untouched.
 const flags=new URLSearchParams(location.search),probe=flags.get('perf')==='1'
+for(const k of (flags.get('off47')||'').split(','))if(/^ANS_\w+47$/.test(k))G[k]=false // 견주기: 주소에 &off47=ANS_LAG47,ANS_BEAT47 …
 const poseLock=flags.has('pose')||flags.get('settle')==='1'
 function time(){return poseLock&&typeof b5Time==='number'?b5Time*1000:performance.now()}
 const live={state:'cold',seq:0,held:0}

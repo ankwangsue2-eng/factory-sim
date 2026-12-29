@@ -110,9 +110,14 @@
 # MUL=.6,.45 python3 tools/beat_strip.py out 1F
 # PC=1 W=1262 H=1013 DPR=1.25 MUL=1,.6 python3 tools/beat_strip.py out 2F
 # QUICK=1 python3 tools/lag_same.py out 16F 4F 8F 7F
-python3 tools/beat_strip.py out 1F
-python3 tools/beat_strip.py out 7F
-PC=1 W=1262 H=1013 DPR=1.25 MUL=1,.6 python3 tools/beat_strip.py out 2F
-QUICK=1 python3 tools/lag_same.py out 16F 4F 8F 7F
-QUICK=1 AT=1110 python3 tools/lag_same.py out 10F 12F 14F 15F
-PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc R=4 python3 tools/lag_ab.py out 7F 1F
+# python3 tools/beat_strip.py out 1F
+# python3 tools/beat_strip.py out 7F
+# PC=1 W=1262 H=1013 DPR=1.25 MUL=1,.6 python3 tools/beat_strip.py out 2F
+# QUICK=1 python3 tools/lag_same.py out 16F 4F 8F 7F
+# QUICK=1 AT=1110 python3 tools/lag_same.py out 10F 12F 14F 15F
+# PC=1 W=1262 H=1013 DPR=1.25 TAG=_pc R=4 python3 tools/lag_ab.py out 7F 1F
+python3 tools/body_check.py out/a 7F .3 30
+python3 tools/body_check.py out/b 7F .3 30
+Q="&off47=ANS_LAG47" python3 tools/body_check.py out/c 7F .3 30
+Q="&off47=ANS_LAG47" python3 tools/body_check.py out/d 1F .3 30
+python3 tools/body_check.py out/e 1F .3 30
