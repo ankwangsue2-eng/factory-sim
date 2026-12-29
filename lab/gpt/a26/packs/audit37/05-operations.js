@@ -196,7 +196,9 @@ B.inBounds=(a,x,z)=>{
    if(!n.line(a.x,a.y,x,z,n.free(a.x,a.y,room.radius)?room.radius:.34)||!B.wheelStep43(a,x,z,room))return false
    // 출입구에서 새로 들어오는 사람과 의자에서 일어나는 사람은 일반 보행 검사를 거치지 않는다.
    // 다음 사람이 나올 좌표를 비워 둔다. 이미 그곳에 있으면 멀어지는 쪽을 허용한다.
-   const blocks=q=>q&&(q[0]-x)**2+(q[1]-z)**2+1e-7<Math.min(room.gap**2,(q[0]-a.x)**2+(q[1]-a.y)**2)
+   // 이미 그 둘레(0.82)에 든 채 벽을 등지면 곧은 뒷걸음이 없어 문이 빌 때까지 굳었음(16층 고객 승강기 앞 35초): 1초 넘게 못 움직이면 반 폭 0.35 + 몸 0.27 을 지킨 0.70 까지 스쳐 빠져나옴
+   const gap=a.frozen>=1?Math.min(room.gap,.70):room.gap
+   const blocks=q=>q&&(q[0]-x)**2+(q[1]-z)**2+1e-7<Math.min(gap**2,(q[0]-a.x)**2+(q[1]-a.y)**2)
    // 올 사람이 정해진 문만(전에는 아무도 안 와도 늘 막아 17층 승강기 앞 복도를 휠체어가 못 지나 34초씩 섰음, 12/29)
    for(const q of a.f.moves||[])if((!q.path||q.booked||q.rider)&&blocks(q.into))return false
    for(const [j,b] of a.f.seat9?.user||[]){
