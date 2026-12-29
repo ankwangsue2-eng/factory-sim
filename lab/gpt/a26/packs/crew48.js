@@ -16,10 +16,12 @@ const cloth=d=>{
   return [R,[R.index.buffer,...Object.values(R.data).map(a=>a.buffer)]]
  }finally{self.ANS_CLOTH40=self.Outfit36=undefined}
 }
-const jobs={forms,cloth},line=[];let ready=false
-function run({id,kind,data}){
+// 부른 쪽이 함수 글을 함께 보내는 일(그 묶음 안에만 있는 셈): src = async a=>[답, 옮길 판들]
+const code=d=>(0,eval)('('+d.src+')')(d.a)
+const jobs={forms,cloth,code},line=[];let ready=false
+async function run({id,kind,data}){
  const t=performance.now()
- try{const [out,move]=jobs[kind](data);postMessage({id,out,ms:performance.now()-t},[...new Set(move)])}
+ try{let r=jobs[kind](data);if(r?.then)r=await r;const [out,move]=r;postMessage({id,out,ms:performance.now()-t},[...new Set(move)])}
  catch(e){postMessage({id,error:String(e?.stack||e)})}
 }
 onmessage=({data:d})=>{
