@@ -84,14 +84,26 @@ const joined=(n,list)=>{lines++;treads+=list.length;if(list.length<2)return say(
    if(run(y)<ctx.top43-.2&&!on(back,y,run(y)+.01))west++}
   if(gap)say(n,`계단 밑 벽이 빈 자리 ${gap}곳`);if(bare)say(n,`계단 옆벽에 영상이 없는 자리 ${bare}곳`);if(over)say(n,`영상·벽이 계단판·디딤판을 가린 자리 ${over}곳`);if(west)say(n,`계단 위 서쪽 벽의 맨벽 ${west}곳`)
   for(const z of [.2,1,2,3])if(!on(north,9.6,z))say(n,`북쪽 벽 계단 옆이 맨벽(높이 ${z})`)
-  for(let x=11.4;x<13.6;x+=.1)for(let z=.1;z<2.9;z+=.1)if(on(north,x,z)){say(n,'나가는 문·유도등을 영상이 가림');x=99;break}
-  for(let y=53.6;y<56.4;y+=.1)if(on(east,-y,1.5)){say(n,'들어가는 문을 영상이 가림');break}
+  for(let x=9.6;x<16.85;x+=.1)for(let z=.1;z<3.5;z+=.1)if(!on(north,x,z)){say(n,`북쪽 벽 영상이 빈 자리(${x.toFixed(1)}, 높이 ${z.toFixed(1)}) — 북쪽 문은 12/29 없앰`);x=99;break}
+  for(let y=53.6;y<56.4;y+=.1)if(on(east,-y,1.5)){say(n,'드나드는 문을 영상이 가림');break}
   if(on(east,-52.9,2.3))say(n,'시각경보기를 영상이 가림')
   if(f===12&&(on(east,-55,4.5)||on(east,-50,5)||on(north,10.5,5)||on(north,13,5)))say(n,'벽이 없는(난간뿐인) 12층 높이에 영상이 떠 있음') // 12/29: 동쪽 전부와 북쪽 x 13.5 서쪽
   if(!own.length||!north.length||!east.length||Math.abs(own[0].uv(60.39,1)[0]-north[0].uv(9.545,1)[0])>.002||Math.abs(north[0].uv(16.9,1)[0]-east[0].uv(-60.39,1)[0])>.002)say(n,'벽 모서리에서 그림이 안 이어짐')
   const fl=S.find(v=>v.m==='바닥');for(const [x,y]of [[9.56,57],[9.56,60.3],[8.8,53],[16.85,55],[12,49.15]])if(!fl||!inside(fl.P,x,y))say(n,`바닥 영상이 벽까지 안 닿음(${x}, ${y})`)
   if(!ctx.Q.store42)say(n,'창고 문이 없음')
  }}
+// ⑧ 미디어아트관 문 하나·모두 남쪽(광수 12/29 09:49·10:30, 장부 47): 북쪽 문 없음, 매표 유리 칸 없음, 의자는 모두 남쪽을 보고 그림(Seat43)과 자료가 같은 자리, 스크린 앞 바닥과 문 앞이 비어 있음
+{const n='미디어아트관',R='미디어아트관',src=read('packs/retail-upper.js'),w={};new Function('window',src.slice(src.indexOf('window.Seat43='),src.indexOf('window.Upper20=')))(w);const S=w.Seat43,want=S.seats(S.plan)
+ for(const f of [11,12]){const text=read(`packs/floor-${f}F.js`),d=text.split('\n')[0],o=JSON.parse(d.slice(d.indexOf('{'),d.lastIndexOf('}')+1)),u=o['unit'+f],rows=(f===12?u.below:u.items).filter(q=>q[1].room===R&&/^(bench|chair|sofa|stool)$/.test(q[1].kind)&&!q[1].staff).map(q=>q[1])
+  if(rows.some(q=>!q.basis||Math.abs(q.basis[2])>1e-6||q.basis[3]!==-1))say(f+'층 '+n,'남쪽 스크린을 안 보는 의자가 있음')
+  if(rows.length!==want.length||want.some(([x,y])=>!rows.some(q=>q.basis&&Math.hypot(q.basis[0]-x,q.basis[1]-y)<.005)))say(f+'층 '+n,`의자 자료 ${rows.length}자리가 그리는 자리 ${want.length}와 다름`)
+  if(rows.some(q=>q.box[1]<52.5))say(f+'층 '+n,'스크린 앞 빈 바닥(y 52.5 남쪽)에 의자가 있음')
+  if(rows.some(q=>q.box[2]>15.3&&q.box[3]>53.8&&q.box[1]<56.2)||S.plan.wheels.some(([x,y])=>x+.45>15.3&&y+.7>53.8))say(f+'층 '+n,'동쪽 문 앞 1.6 m 를 의자·휠체어 자리가 막음')
+  if(f===12)continue
+  const to=u.openings.filter(q=>q.to===R);if(to.length!==1||to[0].x!==17||to[0].w!==2.4)say(n,'문은 동쪽 2.4 m 하나여야 함')
+  if(o.doors.some(q=>Math.abs(q[1]+42.5)<.05&&q[0]>268&&q[0]<277))say(n,'북쪽 벽에 문 자료가 남음')
+  for(let x=8.2;x<16.95;x+=.1)if(!o.edges.some(e=>Math.abs(e[1]+42.5)<.05&&Math.abs(Math.sin(e[2]))<.01&&Math.abs(e[0]-260-x)<=e[3]/2+.01)){say(n,`북쪽 벽이 뚫린 자리(x ${x.toFixed(1)})`);break}
+  if([...u.barriers,...u.gates].some(q=>q['방']===R)||/\[15\.6,58,16\.94,58\]|\[15\.6,57\.55,1,/.test(text))say(n,'매표 유리 칸이 남음')}}
 for(const r of bad)console.log('X',r)
 console.log(`계단 ${lines}줄 · 디딤 ${treads}개 · 밑판 없는 계단 ${bad.length}건`)
 process.exit(bad.length?1:0)

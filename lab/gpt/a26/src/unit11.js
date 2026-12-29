@@ -979,6 +979,7 @@
  }
 
   for(let [id,r]of p.items){
+   if(r.kind==='bench'&&r.room==='미디어아트관')continue
    const recipe=styleFor(id,r);
    if(!recipe)continue;
    const [fn,take=true,compact=false]=recipe;
@@ -1057,7 +1058,7 @@
   hidden=false;detail=0;
   for(const [j,v]of p.items){
    let k=v.kind;
-   if(k==='stairbox'||k==='hang'||k==='sign'||k==='fframe'||k==='screen')continue;
+   if(k==='stairbox'||k==='hang'||k==='sign'||k==='fframe'||k==='screen'||k==='bench'&&v.room==='미디어아트관')continue;
    index=j;group=k;local(v.box,look(j,v));jobs.add(j);
    let color=({bench:'#ac8560',plant:'#7c9263',casein:'#956c48',chair:'#a28057',stall:'#ccbaa4',locker:'#d5d2c8',grab:brass,sink:ivory,toilet:ivory,urinal:ivory,steel:'#d1cabe',shelf:'#a88153',table:'#d6c4a7'})[k]||v.col||walnut;
    const Z=k==='stall'?2.08:k==='chair'?.47:k==='plant'?.81:k==='casein'?.82:v.h||.7;
@@ -1534,15 +1535,15 @@
     for(let s of [-1,1])board('표 보여 주세요',0,s*.032,.753,.478,.091,ivory,navy,s>0?0:PI)
    }
   }
-  // 11층 매표대 4곳: 직원 자리로 돌아 들어가는 틈을 낮은 유리로 두르고 직원 낮은 문을 달았다(12층과 같은 모양).
+  // 11층 매표대 3곳(미디어아트관은 유리 없이 매표대만, 광수 12/29 10:30): 직원 자리로 돌아 들어가는 틈을 낮은 유리로 두르고 직원 낮은 문을 달았다(12층과 같은 모양).
   if(f===11){
-   for(const [ax,ay,cx,cy]of [[9.2,40,8.3,40],[8.3,40,8.3,38.8],[15.6,58,16.94,58],[63.06,52,64.4,52],[68.06,38.5,69.4,38.5]]){
+   for(const [ax,ay,cx,cy]of [[9.2,40,8.3,40],[8.3,40,8.3,38.8],[63.06,52,64.4,52],[68.06,38.5,69.4,38.5]]){
     const len=strip([ax,ay],[cx,cy],.96,.04,0,brass);mark('barriers');
     glazed(0,0,.49,len,.94,.16);b(0,0,.96,len,.043,.04,brass);b(0,0,.01,len,.042,.03,bronze);
     for(const s of [-1,1])b(s*(len/2-.014),0,.02,.028,.043,.96,brass)
    }
    // [x, y, 방향, 길이]
-   for(const [X,Y,turn,L]of [[8.75,38.8,0,.9],[15.6,57.55,1,.9],[64.4,52.45,1,.9],[69.4,38.95,1,.9]]){
+   for(const [X,Y,turn,L]of [[8.75,38.8,0,.9],[64.4,52.45,1,.9],[69.4,38.95,1,.9]]){
     place(X,Y,turn*PI/2);
     for(const s of [-1,1])b(s*(L/2-.02),0,.01,.04,.075,.99,'#3b3a3a',steel);
     b(0,0,.13,L-.09,.036,.8,'#7b6047',oak);b(0,0,.94,L-.09,.046,.045,brass);b(L*.32,0,.83,.1,.075,.026,brass)
@@ -1599,6 +1600,7 @@
    for(let t of [-1,1])b(t*.265,0,.012,.019,.046,1.19,brass);
    group='below';
    for(let [n,r]of p.below){
+    if(r.kind==='bench'&&r.room==='미디어아트관')continue
     const start=solid.length,at=sets.finish.idx.length;
     local(r.box);const z=-4.2;
     if(r.kind==='ticket'){
@@ -1932,6 +1934,7 @@
  }
  function layout(){
   for(const [j,r]of p.items){
+   if(r.kind==='bench'&&r.room==='미디어아트관')continue // upper.js Seat43 이 그림
    const k=r.kind;index=j;group=k;H=r.h;
    local(r.box,look(j,r));log.byType[k]=(log.byType[k]||0)+1;
    const first=solid.length,begin=sets.finish.pos.length;
