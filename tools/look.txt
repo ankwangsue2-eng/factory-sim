@@ -1,6 +1,1 @@
-# 에스컬 발판 앞 바닥(전 층 네 끝)
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out B1 1F 2F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out 3F 4F 5F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out 6F 7F 8F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out 9F 10F 11F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out B2 B3 B4 B5
+for s in 26 27 28 29 30 31; do echo $s; done | xargs -P4 -I{} sh -c "node tools/people_pack_check.cjs 5F {} 600 > out/5F_{}.txt 2>&1"
