@@ -1,0 +1,5 @@
+밤 12F 1160 [{"켬":true,"세모":30445,"그리기":10,"부딪힘":0},[],72,{"text":"19:21","minute":1161.1820299999981,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":1,"phase":"영업 중"}]
+밤 12F 1290 [{"켬":true,"세모":30445,"그리기":10,"부딪힘":0},[],72,{"text":"21:31","minute":1291.2949499999986,"retail":false,"escalator":false,"nightDoor":true,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":2,"phase":"야간 출입구"}]
+밤 11F 1160 [{"켬":true,"세모":6519,"그리기":3,"부딪힘":0},[],70,{"text":"19:21","minute":1161.3660499999983,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":1,"phase":"영업 중"}]
+밤 11F 1290 [{"켬":true,"세모":6519,"그리기":3,"부딪힘":0},[],74,{"text":"21:31","minute":1291.336049999998,"retail":false,"escalator":false,"nightDoor":true,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":2,"phase":"야간 출입구"}]
+화면 오류 []

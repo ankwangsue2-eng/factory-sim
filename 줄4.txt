@@ -1,0 +1,2 @@
+끔 12F 875 [{"켬":false,"세모":0,"그리기":0,"부딪힘":0},[],60,{"text":"14:35","minute":875.983040000001,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":0,"phase":"영업 중"}]
+화면 오류 []

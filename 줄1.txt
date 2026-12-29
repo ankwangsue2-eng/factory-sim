@@ -1,0 +1,2 @@
+켬 11F 875 [{"켬":true,"세모":6519,"그리기":3,"부딪힘":0},[],85,{"text":"14:37","minute":877.3080500000019,"retail":true,"escalator":true,"nightDoor":false,"parking":true,"valet":true,"cleanup":false,"security":false,"sky":0,"phase":"영업 중"}]
+화면 오류 []
