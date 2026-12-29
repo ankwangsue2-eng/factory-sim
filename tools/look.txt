@@ -1,7 +1,4 @@
-# 셔터 기둥을 뺀 걷기 시험(10분 × 시작값 3), 합격이면 사람 자리 묶음을 out 에
-MIN=10 SEEDS=3 sh tools/people_long.sh B1 11F
-MIN=10 SEEDS=3 sh tools/people_long.sh 1F 10F
-MIN=10 SEEDS=3 sh tools/people_long.sh 2F 9F
-MIN=10 SEEDS=3 sh tools/people_long.sh 3F 8F
-MIN=10 SEEDS=3 sh tools/people_long.sh 4F
-MIN=10 SEEDS=3 sh tools/people_long.sh 5F
+# 에스컬 마무리: 밤 유리 셔터 뺀 지하 1층, 탄 사람
+python3 tools/esc_side.py out B1
+python3 tools/esc_ride.py out B1
+python3 tools/esc_ride.py out 2F
