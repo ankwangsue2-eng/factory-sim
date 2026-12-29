@@ -920,7 +920,7 @@ async function pack11(C,keep,exterior=false){
  }
  const inv=new T.Frustum(),mat=new T.Matrix4(),s=new T.Sphere()
  C.packed=detail
- const layers47=[...new Set(detail.flatMap(d=>d.ranges.map(a=>a.layer)))];let pick47=null
+ const layers47=[...new Set(detail.flatMap(d=>d.ranges.map(a=>a.layer)))];let pick47=null,was47=''
  C.refresh=(camera,span)=>{
   C.scene.updateMatrixWorld(true)
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
@@ -931,6 +931,7 @@ async function pack11(C,keep,exterior=false){
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
   // 보는 자리·보이는 겹·밤낮이 그대로이고 그 뒤로 차례표를 아무도 안 건드렸으면 다시 고르지 않음(2층은 바닥에 가린 것까지 봐서 뺌, 12/29)
+  const face47=[camera.matrixWorld.elements[0],camera.matrixWorld.elements[1],camera.matrixWorld.elements[6],camera.matrixWorld.elements[12],camera.matrixWorld.elements[14],span].join(),turning47=globalThis.ANS_LAG47!==false&&face47!==was47;was47=face47;C.late47=turning47&&C.floor12===2
   const seen47=globalThis.ANS_LAG47!==false&&camera.isOrthographicCamera&&C.floor12!==2?[...inv.planes.flatMap(p=>[p.normal.x,p.normal.y,p.normal.z,p.constant]),eye.x,eye.y,eye.z,span,innerHeight,C.night<.15,!!C.deck25,!!(C.ground199||C.section12?.schedule20),...layers47.map(k=>C.groups[k].visible)]:null
   const hold47=seen47&&pick47&&seen47.every((v,i)=>v===pick47.key[i])&&detail.every((d,i)=>{const q=pick47.at[i];return d.g.index.version===q[0]&&d.g.drawRange.count===q[1]&&d.g.drawRange.start===0&&d.mesh.visible===q[2]})
   if(hold47)faces=pick47.faces
@@ -998,7 +999,7 @@ async function pack11(C,keep,exterior=false){
    // Keep the people budget identical even when the visibility test
    // eliminates geometry from the site batch.
    const originalFaces22=cursor/3
-   if(C.floor12===2&&camera.isOrthographicCamera&&cursor>0&&!exterior&&C.slab22){
+   if(C.floor12===2&&camera.isOrthographicCamera&&cursor>0&&!exterior&&C.slab22&&!turning47){// 돌리거나 확대하는 장에는 바닥에 가린 세모를 하나씩 안 가림(깊이로 어차피 안 보임, 한 장 4 ms)
     // Keep the authored order and test the full bounds, including the near
     // clipping plane. Upper wall vertices may move when a section opens.
     const P=g.attributes.position.array
@@ -17871,6 +17872,7 @@ function createCinema(level){
    if(result.lite)C.peopleLimit=0
    lastView=[day,result.high,result.lid].join();waiting=false
   }
+  if(C.late47&&!refresh&&!softly)C.refresh(camera,span) // 멈춘 뒤 한 번: 바닥에 가린 세모까지 추려 둠(2층)
   C.nav?.cull?.(camera);C.staffView?.(camera,span,clock)
   if(C.photoExterior){
    stopReels12(C)

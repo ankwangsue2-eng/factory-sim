@@ -3029,6 +3029,7 @@ vec3 wall24(float room,vec2 uv){
  }
  function build23(v,b,r,level){
   let id=r.hash+level+'/'+zoom,part=shopCache23.get(id)
+  if(!part&&loose47)for(const z of near47[zoom])if(part=shopCache23.get(r.hash+level+'/'+z)){loose47=2;return part}
   if(!part){
    start(3,level)
    if(r.s26){const [X,Y,A,dz,cu,cv]=r.s26,c=cos(A),s=sin(A);frame(X-c*cu-s*cv,Y-s*cu+c*cv,s,-c,baseH+dz)}else address(v)
@@ -3877,6 +3878,7 @@ vec3 wall24(float room,vec2 uv){
   let id=o.key+'/'+l+'/'+zoom+(dynamicKeys.has(o.tag)?'/'+hWall:'')
   if(o.tag==='esctrim')id+='/'+escTop()
   if(!dyn&&cache.has(id))return cache.get(id)
+  if(!dyn&&loose47)for(const z of near47[zoom]){const has=cache.get(id.replace(o.key+'/'+l+'/'+zoom,o.key+'/'+l+'/'+z));if(has){loose47=2;return has}}
   // 문짝: 열린 만큼이 그대로면 지난번 것을 씀. 회전문이 1초에 15번 돌 때마다 층의 문 수십 짝을 모두 새로 만들던 것(한 번에 8~12 ms, 12/29)
   const leaf=globalThis.ANS_LAG47===false?null:o.leaf47
   if(leaf){const q=leaf.pose26;id+='/'+leaf.open+'/'+(q?q[0]+','+q[1]:'')+'/'+!!leaf.lift26+'/'+part26+'/'+live+'/'+Q;if(o.id47===id)return o.kept47}
@@ -3912,7 +3914,8 @@ vec3 wall24(float room,vec2 uv){
   return n
  }
  // 벌 z 의 물건을 하나씩 지어 담아 둠(그리기에 쓰는 바로 그 표에)
- let ahead47=null
+ let ahead47=null,loose47=0 // loose47 = 1: 멀어지는 장. 이 배율 벌이 아직 없으면 가진 이웃 벌로 먼저 그리고(2), 다음 장들에서 나눠 지어 바꿈
+ const near47=[[1,2,3],[0,2,3],[1,3,0],[2,1,0]]
  function* fill47(z,cam,h){
   const at=fn=>{const a=zoom,b=Q;zoom=z;Q=ERR45[z]||window.Lean26?.q||0;try{fn()}finally{zoom=a;Q=b}},wide=z>1?1.16:z?1.25:1.35
   vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).premultiply(wider.makeScale(1/wide,1/wide,.2))
@@ -3957,7 +3960,7 @@ vec3 wall24(float room,vec2 uv){
     if(!ahead47.done){if(doorSeen!==doorStamp)turnDoors();wake46();return}
    }
   }
-  ahead47=null
+  ahead47=null;loose47=flat&&!underground&&globalThis.ANS_LAG47!==false&&heldKey?1:0
   heldKey=whole;zoom=next;Q=ERR45[zoom]||window.Lean26?.q||0
   const wide=zoom>1?1.16:zoom?1.25:1.35
   heldSpan=flat?h*wide:0
@@ -3974,6 +3977,8 @@ vec3 wall24(float room,vec2 uv){
   const doors=stream(doorItems);doorSeen=doorStamp
   const tris=batches.map(b=>b.end())
   results={zoom,s23,warm:[cache.size,shopCache23.size,tris23],calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
+  if(loose47===2){heldKey='~/'+whole.slice(whole.indexOf('/')+1);stamp='';wake46()}
+  loose47=0
   if(cacheSize>LIMIT26){cache.clear();cacheSize=0}
  }
  // 손이 쉴 때 다른 배율에서 쓸 모양을 미리 담아 둠(확대·축소하다 멈칫하지 않게). 모양·개수는 그때 만들 것과 똑같음.

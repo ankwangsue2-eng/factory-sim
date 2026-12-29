@@ -519,7 +519,7 @@ function vat(o){
   }
   // Evict unreferenced pages first, then recycle a fragmented full cache.
   for(const page of pages)if(page.last!==tick&&(
-   free.length<pending.length||tick-page.last>90
+   free.length<pending.length||tick-page.last>(G.ANS_LAG47===false?90:900)/* 다가갔다 멀어질 때마다 화면 밖 사람 옷을 다시 지어 100 ms 넘게 멈칫하던 것(12/29): 15초는 둠 */
   ))drop(page)
   if(pending.length>free.length){
    // When the slot budget is exhausted, rebuild from profiles, not GPU data.
