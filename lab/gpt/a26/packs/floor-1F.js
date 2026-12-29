@@ -2883,6 +2883,7 @@ vec3 wall24(float room,vec2 uv){
   const base=lux?walnut:cold?'#d7d9da':'#ede6db',trim=signature?brandTone(v.room):lux?'#bf985f':cold?'#afa59c':'#d6b38b',rim=signature?9:26
   const stone=lux?'#e5ceb1':'#fffaf2',rear=tone23(lux?'#e6caa8':'#fff6ed',b.accent,.115)
   const wall=v.kind==='wallc'
+  if(v.room==='팝업존 동'&&(wall||!L&&v.kind==='flat'))silverGlass(wall,w,d,h,wall?b.base-.012:h) // 은 장신구: 유리(가까이·멀리 같게)
   if(!wall){
    if(L)return cases(v,w,d,h)
    if(v.kind==='stage')return cases(v,w,d,h)
@@ -3123,7 +3124,7 @@ vec3 wall24(float room,vec2 uv){
    box(0,q*(d/2-.011),.123,.009,.006,max(.01,top-.24),accent)
    box(.065,q*(d/2-.01),top-.17,.074,.017,.011,gold,9)
   }
-  if(v.room==='팝업존 동'&&(wall||k==='flat'))silverGlass(wall,w,d,h,top)
+  if(v.room==='팝업존 동'&&k==='flat')silverGlass(false,w,d,h,h)
  }
  // 팝업존 동 = 은 장신구 매장(목걸이·반지·귀걸이·브로치): 벽장은 유리 여닫이 두 짝, 가운데 전시대는 유리 장(광수 12/29 21:54 "보석상이나 주얼리 이런 건 해야겠지"). 옆의 팝업존 서(차 모형·소품)는 열린 채
  function silverGlass(wall,w,d,h,top){
