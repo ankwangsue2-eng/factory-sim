@@ -65,7 +65,8 @@ function handProps(g,f){
    g.rod(p,up(p,.128),.038,CREAM,10,.05);g.rod(up(p,.128),up(p,.14),.054,0x6b3925,10)
   }else G.Weather35.setWeatherGear(g,o.p,o.u,0,o.color,0,.04)
  }
- props38.length=0
+ // 두세 박자(rest26.js)의 쉬는 장에는 사람 쪽이 새로 안 적으므로 지우지 않음(지우면 우산이 한 장 걸러 사라짐)
+ const B=G.Lag47?.beat;if(!(B?.on&&B.n-B.done.무리<4))props38.length=0
 }
 function register(list,g,data){
  if(!on()||!g?.attributes?.position)return

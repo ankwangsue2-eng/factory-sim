@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""렉 고침(ANS_LAG47)을 켜고 끈 그림이 점 하나까지 같은지: python3 tools/lag_same.py <나올 폴더> <층|외부…>   (PORT, DPR=2, AT=시작 분)
+"""렉 고침(ANS_LAG47)을 켜고 끈 그림이 점 하나까지 같은지: python3 tools/lag_same.py <나올 폴더> <층|외부…>   (PORT, DPR=2, AT=시작 분, QUICK=1 처음·중간 자리만)
 시계를 멈추고 한 창에서 자리마다 끔→켬→켬(멈춘 뒤)→끔을 같은 순간으로 그려 견줌. 이어서 두 박자(한 장 걸러 사람을 안 올림): 조금 돌린 바로 다음 장을 쉬는 장으로 그린 것과 다 새로 그린 것을 견줌.
 0 이어야 함(끔끼리 다른 점은 물 흐름 같은 것). 다른 점이 있으면 그 둘레를 크게 붙인 그림도 냄."""
 import sys,os,io,base64
@@ -30,6 +30,7 @@ with sync_playwright() as w:
     p.wait_for_timeout(15000);p.evaluate('()=>{paused=true}');p.wait_for_timeout(1500);q0=p.evaluate('readPose()')
     def at(**k):q=list(q0);[q.__setitem__(int(i[1:]),v) for i,v in k.items()];return q
     P=[('처음',q0),('돌림',at(_3=q0[3]+.9)),('뒤',at(_3=q0[3]+2.6)),('중간',at(_3=q0[3]+.3,_5=q0[5]*.45)),('가까이',at(_0=300,_2=-16,_3=.6,_5=26))]
+    if os.environ.get('QUICK'):P=[P[0],P[3]]# 전 층을 빨리: 처음 자리와 중간만, 옮긴 그림 없이
     for n,q in P:
       S=[im(p.evaluate(SHOT,[on,q if i==0 else None,k,None])) for i,(on,k) in enumerate(((False,3),(True,1),(True,3),(False,1)))]
       d=[int((far(x,S[0])>0).sum()) for x in S[1:]];line=f'{f} {n} 켬/끔 다른 점: 처음 {d[0]} · 멈춘 뒤 {d[1]} · 끔끼리 {d[2]}'
@@ -38,7 +39,7 @@ with sync_playwright() as w:
         for par in ([2,0],[2,1],[3,0]):
           A=im(p.evaluate(SHOT,[True,q,2,par]));B=im(p.evaluate(SHOT,[True,None,2,None]));e=far(A,B);line+=f" · 쉬는 장{par[0]}-{par[1]}[{p.evaluate('()=>held47')}] {int((e>0).sum())}({int((e>24).sum())})"
           if (e>24).sum():close(f'{f}_{n}_쉬는장{par[0]}{par[1]}',A,B)
-      if q[5]>20:# 나누어 올리는 동안 보이는 '옮긴 그림' ↔ 진짜로 그린 것: 다가감·밀기, 멀어짐
+      if q[5]>20 and not os.environ.get('QUICK'):# 나누어 올리는 동안 보이는 '옮긴 그림' ↔ 진짜로 그린 것: 다가감·밀기, 멀어짐
         for nm,k,dx in (('다가감',.84,2.),('멀어짐',1.18,0.)):
           A,B,ok=p.evaluate('''([q,k,dx])=>{const png=()=>R.domElement.toDataURL('image/png').split(',')[1],go=()=>{dirty=true;if(lower){B5.pose(readPose(),true);B5.render(b5Time)}else draw(0)},P=Lag47.beat;P.on=false;finishInertia();armed=false;view=-2
            const at=(h,x=0)=>{const n=q.slice();n[5]*=h;n[0]+=x;setPose(n);P.n++;go()};if(k>1){at(1.3);Hold47.keep();at(1.29);Hold47.keep()}at(1.002);Hold47.keep();at(1);Hold47.keep();const n=q.slice();n[5]*=k;n[0]+=dx;setPose(n);const ok=Hold47.show(),a=png();P.n++;go();go();return [a,png(),ok]}''',[q,k,dx])
