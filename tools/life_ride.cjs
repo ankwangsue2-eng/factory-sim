@@ -4,7 +4,7 @@
    화면 없이: 앞 층을 보다가 뒤 층을 열고 30초, 다시 앞 층 30초, 다시 뒤 층. 번호 장부(identity36)를 그대로 씀.
    합격: 앞 층에서 그 층으로 간 사람이 적어도 하나 나오고, 모두 이어진 문으로 나오고, 얼굴·키가 같고, 한 번호가 두 곳에 있지 않고, 두 층 모두 벽·겹침·순간이동·갇힘 0 */
 if(process.argv.includes('--일행'))globalThis.LIFE_GO=60 // 일행이 열 배 자주 옮기게(시험을 짧게)
-const {open,E,ledger}=require('./life_lib.cjs'),[A='2F',B='3F',look='60']=process.argv.slice(2).filter(a=>!a.startsWith('--'));let bad=0
+if(process.argv.includes('--일정표'))globalThis.DAY27=true;const {open,E,ledger}=require('./life_lib.cjs'),[A='2F',B='3F',look='60']=process.argv.slice(2).filter(a=>!a.startsWith('--'));let bad=0
 const rest=()=>new Promise(r=>setTimeout(r,1600)),L27=E.Life27
 ;(async()=>{
  const I=ledger(),seen=new Map(),from=new Map()

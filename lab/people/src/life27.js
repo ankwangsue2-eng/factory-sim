@@ -26,6 +26,9 @@ const Life27=globalThis.Life27=(()=>{
   book.delete(key);if(!on())return false;wire();const f=sim?.frames?.[key],E=sim?.life27
   if(!E||!f?.p.auto||!FLOORS.test(key)||!open(key))return false
   if(dayOn()&&sheet)for(const a of sim.roster)if(tie.has(a.identity36))faces.set(a.identity36,looks(a))
+  if(dayOn()&&sheet&&sheetDay===day()){const gone=new Set(),off=(a,q)=>{const u=tie.get(a.identity36);if(u&&q?.path&&!gone.has(u)){gone.add(u);reroute(u,key,minute(),q)}} // 타고 가던 중에 층을 닫음: 그 문으로 간 것으로
+   for(const a of sim.roster)if(!a.f&&!a.convoy27&&a.ride6?.out)off(a,a.ride6.port)
+   for(const C of f.crews27||[])if(C.phase==='out'&&C.list.some(a=>!a.f))off(C.list[0],C.port)}
   const now=E.time,rows=new Map(),groups=[],room=(x,y)=>{let b=null,d=1e9;for(const v of f.visits){const k=(v.q[0]-x)**2+(v.q[1]-y)**2;if(k<d){d=k;b=v}}return b?.room??null},scene=a=>a.scenePlan?f.p.upper?.choices?.indexOf(a.scenePlan)??-1:a.play6?f.p.upper?.choices?.findIndex(c=>c.name===a.play6.name)??-1:-1
   for(const a of sim.roster){
    if(!mans(a)||a.party29||a.convoy27)continue
@@ -157,6 +160,7 @@ const Life27=globalThis.Life27=(()=>{
  function reroute(u,key,m,port){
   u.on=null;const i=u.rows.findIndex(r=>r.k===key&&r.a<=m+HOP*Daybook.SEC&&m<=r.b+200&&!r.done),r=u.rows[i<0?u.rows.length-1:i];r.b=Math.max(r.a+.01,m);r.done=true;const next=u.rows[(i<0?u.rows.length-1:i)+1],to=whither(key,port,u.ids?.[0]||u.id)
   if(!to||to==='OUT'){u.rows.length=u.rows.indexOf(r)+1;u.end=m;u.gone=true;return 'OUT'}
+  u.last={from:key,to,port:port.id,type:port.type,end:port.path?.at(-1)} // 실제로 탄 문: 도착 층에서 이어진 문으로 나오게
   const at=m+HOP*Daybook.SEC,by=port.type==='escalator'?'에스컬':'승강기';r.out=by
   if(next&&next.k===to){const d=at-next.a;for(const q of u.rows.slice(u.rows.indexOf(next))){q.a+=d;q.b+=d}}
   else{const z=(globalThis.Audit36?.hours?.(to)||[0,0,1200])[2],q={k:to,a:at,b:Math.min(z-1,at+(next?Math.max(6,next.b-next.a):60)),by,out:'승강기',act:'stay'};u.rows.splice(u.rows.indexOf(r)+1,u.rows.length,q);u.end=q.b;if(q.b<=q.a){u.rows.pop();u.gone=true;return 'OUT'}}
@@ -171,16 +175,20 @@ const Life27=globalThis.Life27=(()=>{
   let ids=u.ids,mint=null;if(!ids){ids=L.map(()=>3000000+ ++minted);mint=ids}
   L.forEach((a,i)=>newcomer(a,key,I,E,R,seat[i],mint?{mint:[ids[i],ids]}:{r:I.records.get(ids[i]),...faces.get(ids[i]),row:true}))
   bind(u,L.map(a=>a.identity36));u.on=key;return mint?'mint':'moved'}
+ // 층을 열기 전에 손님 수를 일정표에 맞춤(game.js open)
+ function crowd(key,q){const P=plan();if(!P||!P.rows(key).length||!open(key)||q.F.closed36||q.F.upper?.staffOnly||!(q.guests>0))return;let n=0;for(const {u} of P.on(key,minute()))if(!u.gone)n+=u.n;q.guests=Math.max(4,Math.min(Math.round(q.guests*1.2)+20,n))}
+ // 아직 타고 오는 일행: 자리에서 거두어 그 문으로 한 사람씩 들임
+ function enterLater(f,E,g,q){const L=f.party29.free(g);for(const a of L){f.nav.remove(a);f.total--;a.f=null}crewEnter(f,E,L,{dest:f.key,at:clock()-q.since,day:q.door},g.kind,g.speed)}
  const portFor=(f,by,from,key)=>{const L=f.moves.filter(q=>q.into&&q.path&&!q.reserve38);if(by==='문')return L.filter(street)
   if(by==='승강기')return L.filter(q=>q.type==='elevator');const up=Math.sign(level(key)-level(from));return L.filter(q=>q.type==='escalator'&&!street(q)&&Math.sign(q.path[0][2])===-up)}
- const cameBy=(f,u,r,key,E)=>{const p=u.rows[u.rows.indexOf(r)-1],L=portFor(f,r.by,p?.k||'1F',key),A=L.length?L:f.moves.filter(q=>q.into&&q.path&&!q.reserve38);return A[Math.floor(E.random()*A.length)]||null}
+ const cameBy=(f,u,r,key,E)=>{if(u.last?.to===key){const q=door(f,u.last);if(q){for(const id of u.ids||[])rides.push({id,...u.last});if(rides.length>200)rides.splice(0,rides.length-200);u.last=null;return q}}const p=u.rows[u.rows.indexOf(r)-1],L=portFor(f,r.by,p?.k||'1F',key),A=L.length?L:f.moves.filter(q=>q.into&&q.path&&!q.reserve38);return A[Math.floor(E.random()*A.length)]||null}
  // 층을 열 때: 지금 있어야 할 무리를 자리에 앉힘. 돌려주는 값 = 방금 온 사람의 줄(배우 → 줄)
  function cast(key,sim,f,E,I,R){
   const P=plan(),m=minute(),come=new Map(),n={있음:0,같음:0,처음:0,옮겨옴:0,새로:0,자리없음:0,남는자리:0,바뀐사람:0};if(!P)return null
   const was=new Map(sim.roster.map(a=>[a,a.identity36]))
   const mine=a=>I.records.get(a.identity36)?.actor===a,okA=a=>a.f&&!a.ride6&&!a.wc33&&!a.v36&&!a.o35&&I.records.get(a.identity36)?.actor===a,groups=new Map([[1,sim.roster.filter(a=>a.role==='guest'&&!kept(a)&&!a.party29&&!a.convoy27&&mine(a)&&I.records.get(a.identity36).party.length===1).map(a=>[a])]])
   for(const g of f.party29?.groups||[]){if(!g.list.every(mine)||g.list.some(kept))continue;const k=g.list.length;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g.list)}
-  const here=P.on(key,m).filter(q=>!q.u.gone);for(const {u} of here)u.on=null
+  const now=P.on(key,m).filter(q=>!q.u.gone),in27=new Set(now.map(q=>q.u)),here=now.concat(P.rows(key).filter(({u,r})=>r.a>m&&r.a<=m+HOP*Daybook.SEC+.2&&r.act==='stay'&&!u.gone&&!in27.has(u)));/* 지금 타고 오는 무리까지 */for(const {u} of here)u.on=null
   for(const [k,S] of groups){const free=new Set(S),U=here.filter(q=>q.u.n===k).sort((p,q)=>+!!q.u.ids- +!!p.u.ids),later=[],calm=L=>L.every(okA)&&(k===1||whole(L)) // 화장실·옷 입어 보기·탈것에 있는 사람은 바꾸지 않음(번호를 갖게 하는 것만)
    const byId=new Map(S.map(L=>[L[0].identity36,L]))
    for(const q of U){const L=q.u.ids&&byId.get(q.u.ids[0]);if(L&&free.has(L)&&wear(L,q.u,key,I,E,R)==='same'){free.delete(L);n.같음++}else later.push(q)}
@@ -321,7 +329,14 @@ const Life27=globalThis.Life27=(()=>{
  // 처음 여는 층: 다른 층에서 이 층으로 오던 사람만 들임. 어슬렁거리던 손님(아직 아무도 못 본 사람)과 자리를 바꿈
  function arrivals(key,sim,f,E){
   const I=id36(),R=I?.rooms.get(key);if(!R||R.sim!==sim||!FLOORS.test(key)||!open(key)||f.p.closed36||E.closing(f)||E.late(f))return null
-  fresh();if(plan()){const c=cast(key,sim,f,E,I,R);stats.last={first:true,day:stats.cast};return stats.last}
+  fresh();if(plan()){const c=cast(key,sim,f,E,I,R),seat=finder(f,E),done=new Set();let rode=0
+   for(const [a,q] of c)if(q.since<15&&q.door&&a.f&&!done.has(a)){ // 막 온 사람은 그 문에서 나오거나 문 가까이
+    const g=a.party29;if(g){for(const b of g.list)done.add(b);if(q.since<0&&!g.crew27){enterLater(f,E,g,q);rode+=g.list.length}continue}
+    if(!/^(stroll|browse|view)$/.test(a.state)||a.scenePlan||a.ride6||a.wc33||a.s||a.pair||a.host6||a.chair>=0||a.v36||a.o35)continue // 이야기 짝·줄·의자에 묶인 사람은 그대로 둠
+    if(a.touch7)E.retry(a);E.release(a);a.trip=a.goal=null;f.nav.remove(a);f.total--;a.f=null;rode++
+    outside(a,{door:q.door,gate:q.door.id,rode:true,left:Math.max(.2,-q.since)},key,f,E)
+    if(q.since>2){const r=q.door.into,p=seat(r[0]+Math.sin(r[2]||0)*q.since*.6,r[1]+Math.cos(r[2]||0)*q.since*.6,null);if(p){E.spawn(a,f,[p[0],p[1],r[2]||0]);a.floor=key;a.transit=null;a.swap36=null;a.born=0;a.motion4=null;if(a.tile38)a.tile38.live=false;a.todo=2;E.walk(a)}}}
+   stats.last={first:true,rode,day:stats.cast};return stats.last}
   const come=called(key,I),rnd=E.random,info={first:true,rode:0,crews:0}
   for(const e of f.party29?calledCrews(key,I):[]){const q=f.party29.groups.find(q=>q.list.length===e.n&&!q.crew27&&whole(q.list)&&q.list.every(a=>a.f));if(!q)continue
    const L=f.party29.free(q);for(const a of L){const old=I.records.get(a.identity36);f.nav.remove(a);f.total--;a.f=null;if(old){old.actor=old.carry=old.own=null;old.home='OUT';old.k='OUT'}}
@@ -351,11 +366,12 @@ const Life27=globalThis.Life27=(()=>{
   // 1. 새 엔진이 잡아 둔 자리·줄·약속·음식을 모두 놓음
   for(const [id,r] of rec.rows){const a=byId.get(id);if(!r||!a||busy(a))continue
    if(come27&&!r.crew){if(come27.has(a))continue;r.stay=true;if(r.act==='leave'||r.act==='out')Object.assign(r,{act:'walk',go:false,left:1,to:null})}mine.push([a,r])}
-  if(come27)for(const [a,q] of come27)if(!busy(a)){const d=q.door,r={act:'out',go:false,left:0,x:d?.into[0]??a.x,y:d?.into[1]??a.y,a:d?.into[2]||0,to:null,door:d,todo:1+Math.floor(3*rnd()),trip:null,sold:0,steps:1,rode:true,stay:true,since:q.since};mine.push([a,r])}
+  if(come27)for(const [a,q] of come27)if(!busy(a)){const d=q.door,r={act:'out',go:false,left:0,x:d?.into[0]??a.x,y:d?.into[1]??a.y,a:d?.into[2]||0,to:null,door:d,gate:d?.id,todo:1+Math.floor(3*rnd()),trip:null,sold:0,steps:1,rode:true,stay:true,since:q.since};if(q.since<0){r.left=-q.since;r.since=0}mine.push([a,r])}
   // 떠난 뒤 다른 층 사람과 자리를 바꾼 사람(identity36 pairRooms): 곧 들어올 새 손님으로 봄
   const known=new Set(rec.groups.flatMap(g=>g.ids));for(const [id,a] of byId)if(!rec.rows.has(id)&&!busy(a)&&!known.has(id)&&!come27?.has(a))mine.push([a,{act:'out',go:false,left:1+9*rnd(),x:a.x,y:a.y,a:0,to:null,todo:1,trip:null,sold:0,steps:1,crew:a.role==='employee'}])
   const teams=[];for(const g of rec.groups){const L=g.ids.map(i=>byId.get(i)),q=L[0]?.party29;if(!q||L.length!==q.list.length||L.some(a=>!a?.f||a.party29!==q||a.v36||a.o35||a.wc33))continue;teams.push([q,g,L])}
   for(const q of f.party29?.groups||[])if(!teams.some(t=>t[0]===q)&&q.list.every(a=>a.f&&!a.wc33&&!a.o35&&!a.v36)){const d=f.moves.filter(q=>q.into),p=d[Math.floor(rnd()*d.length)]?.into||[q.lead.x,q.lead.y,0];teams.push([q,{ids:q.list.map(who),x:p[0],y:p[1],a:p[2]||0,list:[],speed:q.speed,strange:true},q.list.slice()])} // 떠난 일행의 자리: 아무도 못 본 새 일행
+  if(come27)for(const t of teams.slice()){const q=come27.get(t[2][0]);if(q&&q.since<0&&q.door&&!t[0].crew27){enterLater(f,E,t[0],q);teams.splice(teams.indexOf(t),1)}}
   for(const [a] of mine){if(a.state==='consult'&&a.slot?.agent)E.idleStaff(a.slot.agent);hall?.clear(a);a.food8=a.last8q=null;if(a.play6){globalThis.PLAY6?.stop?.(a);a.play6=null}if(a.touch7||a.pair||a.goal&&/^(approach|queue)$/.test(a.state)){if(a.chair>=0)a.chair=a.exitChair=-1;E.retry(a)}}
   for(const [a] of mine){E.release(a);a.pair=a.trip=a.goal=a.s=a.eatery6=a.scenePlan=null;a.chain=a.showEnd=0;a.preseated=false;a.follows=false;a.sat6=a.pin9=a.stay9=a.shut9=null;a.seatTry9=0;n.remove(a);f.total--;a.f=null}
   for(const [,,L] of teams)for(const a of L){n.remove(a);f.total--;a.f=null}
@@ -463,5 +479,5 @@ const Life27=globalThis.Life27=(()=>{
   Object.assign(q,{heading:yaw,across:false,spread:file?0:1,wayX:x,wayY:y,aim:null,tail:0,length:1,next:0,waiting:0,rest:0,until:0,away29:undefined,clearUntil42:0});q.hx[0]=x;q.hy[0]=y
   return true
  }
- return {save,resume,moved,landed,tick,crews,where,has,evolve,whither,book,stats,pool,rides,skip(s){T+=s},clear(){sheet=null;tie.clear();faces.clear();book.clear();pool.length=crews.length=0;minted=0},get clock(){return T},get sheet(){return sheet},tie,get minute(){return minute()}}
+ return {save,resume,moved,landed,tick,crews,crowd,where,has,evolve,whither,book,stats,pool,rides,skip(s){T+=s},clear(){sheet=null;tie.clear();faces.clear();book.clear();pool.length=crews.length=0;minted=0},get clock(){return T},get sheet(){return sheet},tie,get minute(){return minute()}}
 })()

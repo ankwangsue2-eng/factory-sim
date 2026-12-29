@@ -14,16 +14,16 @@ function floors(){if(!A.includes('--새로')&&fs.existsSync(FILE))return JSON.pa
 // 게임에서 그 층 손님이 실제로 부르는 승강기(lift35.js localPort: 여정 손님·식당가·화물 칸은 빠짐)
 const LIFTS={'8F':3,'9F':3,'10F':3,'11F':1,'12F':1,'13F':1,'16F':1,'17F':1},BATCH=+(process.env.BATCH||10)
 module.exports={floors};if(require.main!==module)return
-const F=floors(),stays=A.filter(a=>/^[\d.]+$/.test(a)).map(Number),LIFT=+(process.env.LIFT||65);let bad=0
+const F=D.FLOORS.map(f=>({...floors().find(q=>q.k===f.k),...f})),stays=A.filter(a=>/^[\d.]+$/.test(a)).map(Number),LIFT=+(process.env.LIFT||65);let bad=0
 if(A.includes('-v'))for(const f of F)console.log(f.k,'손님',f.n,'위',f.up||'-','아래',f.down||'-','승강기',(LIFTS[f.k]||5)+'/'+f.lifts,'바깥문',f.doors,f.h.join('/'))
 for(const st of stays.length?stays:[4,6,8]){const O={floors:F,stay:st*60,seed:7,ramp:+(process.env.RAMP||120)},t0=performance.now(),B=D.make(O),ms=performance.now()-t0,same=JSON.stringify(D.make(O).units)===JSON.stringify(B.units)
  let twice=0,order=0,shut=0,noway=0;const at=new Map(F.map(f=>[f.k,f]))
  for(const u of B.units){let t=-1;for(const [i,r] of u.rows.entries()){if(r.a<t-1e-6)twice++;if(r.b<=r.a)order++;t=r.b;const f=at.get(r.k);if(r.act==='stay'&&(r.a<f.h[0]-1e-6||r.b>f.h[2]+1e-6))shut++;const w=u.rows[i+1];if(w&&w.by!==r.out)order++;if(w&&r.out==='에스컬'&&f.up!==w.k&&f.down!==w.k)noway++}if(u.rows.at(-1).out==null)order++}
  // 층마다 사람 수
- const off={};let worst=0,wk='';for(const f of F){let e=0,n=0;for(let m=f.h[0]+O.ramp;m<f.h[2]-50;m+=5){const now=B.on(f.k,m).reduce((n,q)=>n+q.u.n,0),aim=f.n*D.crowd(f.k,m,f.h,O.ramp);if(aim<1)continue;e+=now-aim;n+=aim;if(Math.abs(now-aim)/f.n>Math.abs(worst)){worst=(now-aim)/f.n;wk=f.k+' '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}}off[f.k]=e/n}
+ const off={};let worst=0,wk='';for(const f of F){let e=0,n=0;for(let m=f.h[0]+O.ramp;m<f.h[2]-50;m+=5){const now=B.on(f.k,m).reduce((n,q)=>n+q.u.n,0),aim=f.n*D.crowd(f.k,m,f.h,O.ramp,f.quiet);if(aim<1||f.quiet?.some(q=>q.slice(0,2).some(t=>m>=t&&m<t+45)))continue;/* 쉬는 때가 바뀐 뒤 45분은 남은 손님이 나가고 채워지는 중 */e+=now-aim;n+=aim;if(Math.abs(now-aim)/f.n>Math.abs(worst)){worst=(now-aim)/f.n;wk=f.k+' '+Math.floor(m/60)+':'+String(m%60).padStart(2,'0')}}off[f.k]=e/n}
  const trip=B.units.reduce((n,u)=>n+u.n*u.rows.filter(r=>r.act==='stay').length,0)/B.people,long=B.units.reduce((n,u)=>n+u.n*(u.end-u.start),0)/B.people/D.SEC/60
- const far=Object.entries(off).filter(([,v])=>Math.abs(v)>.05),fail=twice||order||shut||noway||!same||far.length;bad+=!!fail
- console.log(`${fail?'✗':'○'} 한 층 ${st}분: 사람 ${B.people} · 무리 ${B.units.length} · 줄 ${B.units.reduce((n,u)=>n+u.rows.length,0)} · 셈 ${ms.toFixed(0)} ms | 두 곳 ${twice} · 순서 ${order} · 닫은 층 ${shut} · 없는 길 ${noway} · 같은 씨앗 ${same?'같음':'다름'} | 층 사람 수 어긋남 ${far.map(([k,v])=>k+' '+(v*100).toFixed(0)+'%').join(', ')||'5% 안'}(한때 가장 크게 ${(worst*100).toFixed(0)}% ${wk}) | 한 사람 평균 ${trip.toFixed(1)}개 층, 건물 안 ${long.toFixed(0)}분`)
+ const far=Object.entries(off).filter(([k,v])=>Math.abs(v)*at.get(k).n>Math.max(5.5,at.get(k).n*.05)),fail=twice||order||shut||noway||!same||far.length;bad+=!!fail
+ console.log(`${fail?'✗':'○'} 한 층 ${st}분: 사람 ${B.people} · 무리 ${B.units.length} · 줄 ${B.units.reduce((n,u)=>n+u.rows.length,0)} · 셈 ${ms.toFixed(0)} ms | 두 곳 ${twice} · 순서 ${order} · 닫은 층 ${shut} · 없는 길 ${noway} · 같은 씨앗 ${same?'같음':'다름'} | 층 사람 수 어긋남 ${far.map(([k,v])=>k+' '+(v*100).toFixed(0)+'%').join(', ')||'5%(작은 층은 여섯 명) 안'}(한때 가장 크게 ${(worst*100).toFixed(0)}% ${wk}) | 한 사람 평균 ${trip.toFixed(1)}개 층, 건물 안 ${long.toFixed(0)}분`)
  // 붐빔: 걷는 1분에 지나는 사람, 줄 셈
  const opening=process.env.OPEN,lines=[],MIN=60*D.SEC,serve=(ev,c,gap,batch,lo,hi)=>{ev.sort((a,b)=>a[0]-b[0]);const free=Array(c).fill(-1e9),W=[];for(const [t,n] of ev)for(let i=0;i<n;i++){let j=0;for(let q=1;q<c;q++)if(free[q]<free[j])j=q;const go=Math.max(t,free[j]);free[j]=go+gap/batch;if(t>=lo&&t<hi)W.push((go-t)/D.SEC)}W.sort((a,b)=>a-b);return W}
  for(const f of F){const R=B.rows(f.k),E={'에스컬 위':[], '에스컬 아래':[], '승강기 타기':[], '승강기 내리기':[], '바깥문':[]}

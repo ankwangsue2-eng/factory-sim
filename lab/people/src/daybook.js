@@ -3,6 +3,7 @@
 // 무리(unit) = 혼자·일행. 줄(row) = {k 층, a 들어온 때, b 나가는 때, by 들어온 길, out 나가는 길, act 'stay'|'pass'}. 줄과 줄 사이는 옮기는 중.
 const Daybook=globalThis.Daybook=(()=>{
  const SEC=.3,HOP=9*SEC,ORDER=['B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','11F','12F','13F','16F','17F']
+ // quiet = 식당이 쉬는 때(그동안 층을 열면 손님이 그만큼만 나옴, 게임 화면에서 10분마다 잰 값)
  // 층 자료(손님 수·일행 수·이어진 에스컬레이터). 엔진에서 뽑음: node tools/daybook_check.cjs --새로 가 다르면 알려 줌
  const FLOORS=[
   {"k":"B1","n":320,"h":[630,1200,1200],"sizes":{"2":27,"3":14,"4":12},"up":"1F"},
@@ -12,17 +13,17 @@ const Daybook=globalThis.Daybook=(()=>{
   {"k":"4F","n":310,"h":[630,1200,1200],"sizes":{"2":24,"3":16,"4":11},"up":"5F","down":"3F"},
   {"k":"5F","n":310,"h":[630,1200,1200],"sizes":{"2":21,"3":14,"4":14},"up":"6F","down":"4F"},
   {"k":"6F","n":170,"h":[630,1200,1200],"sizes":{"2":14,"3":7,"4":7},"up":"7F","down":"5F"},
-  {"k":"7F","n":330,"h":[630,1290,1320],"sizes":{"2":23,"3":17,"4":13},"up":"8F","down":"6F"},
+  {"k":"7F","n":330,"quiet":[[900,1020,0.785]],"h":[630,1290,1320],"sizes":{"2":23,"3":17,"4":13},"up":"8F","down":"6F"},
   {"k":"8F","n":104,"h":[630,1200,1200],"sizes":{"2":9,"3":3,"4":5},"up":"9F","down":"7F"},
   {"k":"9F","n":119,"h":[630,1200,1200],"sizes":{"2":10,"3":6,"4":4},"up":"10F","down":"8F"},
   {"k":"10F","n":123,"h":[630,1200,1200],"sizes":{"2":9,"3":7,"4":4},"up":"11F","down":"9F"},
   {"k":"11F","n":80,"h":[630,1170,1200],"sizes":{"2":7,"3":2,"4":4},"down":"10F"},
   {"k":"12F","n":61,"h":[630,1170,1200],"sizes":{"2":7,"3":3,"4":2}},
   {"k":"13F","n":112,"h":[600,1230,1230],"sizes":{"2":9,"3":4,"4":5}},
-  {"k":"16F","n":93,"h":[630,1410,1440],"sizes":{"2":4,"3":2,"4":7}},
+  {"k":"16F","n":93,"quiet":[[630,700,0.48],[700,900,0.89],[900,1020,0.48],[1020,1050,0.58]],"h":[630,1350,1380],"sizes":{"2":4,"3":2,"4":7}},
   {"k":"17F","n":33,"h":[630,1200,1200],"sizes":{"2":4,"3":1,"4":1}}]
  // 층마다 그 시각에 있을 손님 비율. audit36/01-hours.js entry() 가 층을 여는 순간 쓰는 셈과 같음
- function crowd(k,m,h,ramp=120){const [a,,z]=h
+ function crowd(k,m,h,ramp=120,quiet=null){const [a,,z]=h,rest=quiet?.find(q=>m>=q[0]&&m<q[1]);if(rest)return rest[2]*crowd(k,m,h,ramp)
   if(m<a||m>=z)return 0
   if(k==='16F'&&m>=1230)return Math.max(.15,1-.85*(m-1230)/90) // 지금 셈은 22시에 93명 → 14명으로 뚝 끊겼다가 23시에 93명으로 돌아감. 일정표에서는 20:30부터 22시까지 천천히 줄어 닫을 때까지 14명
   if(m>=z-50)return .5+.5*(z-m)/50
@@ -38,9 +39,9 @@ const Daybook=globalThis.Daybook=(()=>{
   const F=new Map(floors.map((f,i)=>[f.k,{...f,i,here:{},due:{},pass:0}])),units=[],STEP=.25,T0=600,T1=1470,N=Math.ceil((T1-T0)/STEP)+1
   const ends=Array.from({length:N+1},()=>[]),near=(a,b)=>F.get(a)?.up===b||F.get(a)?.down===b
   const slot=m=>Math.min(N,Math.max(0,Math.ceil((m-T0)/STEP-1e-9))),i0=m=>Math.min(N-1,Math.max(0,Math.round((m-T0)/STEP)))
-  for(const f of F.values()){const party=Object.entries(f.sizes).reduce((q,[n,c])=>q+n*c,0);f.all={...f.sizes,1:Math.max(0,f.n-party)};f.full=new Float32Array(N);f.free=new Float32Array(N);for(let i=0;i<N;i++){const c=f.full[i]=crowd(f.k,T0+i*STEP,f.h,ramp);f.free[i]=before&&c?c*Math.max(0,1-before[f.i][i]/Math.max(1,f.n*c)):c}}
+  for(const f of F.values()){const party=Object.entries(f.sizes).reduce((q,[n,c])=>q+n*c,0);f.all={...f.sizes,1:Math.max(0,f.n-party)};f.full=new Float32Array(N);f.free=new Float32Array(N);for(let i=0;i<N;i++){const c=f.full[i]=crowd(f.k,T0+i*STEP,f.h,ramp,f.quiet);f.free[i]=before&&c?c*Math.max(0,1-before[f.i][i]/Math.max(1,f.n*c)):c}}
   const room=(f,n,m)=>(f.all[n]||0)*f.free[i0(m)] // 그 무리 크기가 그 층에 몇 무리 있어야 하나(지나는 사람 몫은 뺌)
-  const add=(u,row)=>{u.rows.push(row);return row},want=(f,m)=>{const z=f.h[2],mid=stay*SEC*(long[f.k]||1)*(.5+rnd());let b=Math.min(m+mid,z-.5-rnd()*8);if(b>1140){const u=rnd()*crowd(f.k,m,f.h,ramp);for(let t=Math.max(m,1140);t<b;t+=5)if(crowd(f.k,t,f.h,ramp)<u){b=Math.max(m+1,Math.min(b,t+5*rnd()));break}}return b} // 저녁에 손님이 줄어드는 만큼 일찍 일어남
+  const add=(u,row)=>{u.rows.push(row);return row},want=(f,m)=>{const z=f.h[2],mid=stay*SEC*(long[f.k]||1)*(.5+rnd());let b=Math.min(m+mid,z-.5-rnd()*8);const u=rnd()*f.full[i0(m)];for(let t=m;t<b;t+=6)if(f.full[i0(t)]<u){b=Math.max(m+1,Math.min(b,t+6*rnd()));break}return b} // 저녁·식당 쉬는 때에 손님이 줄어드는 만큼 일찍 일어남
   // 걸어온 무리는 지하 1층~2층부터, 차로 온 무리는 주차장 승강기로 위층부터
   const list=[...F.values()],L=F.get('1F'),low=f=>f===L||f.k===L?.up||f.k===L?.down,size=[1,...new Set(floors.flatMap(f=>Object.keys(f.sizes).map(Number)))].filter((n,i,a)=>a.indexOf(n)===i)
   const settle=(u,k,m,by)=>{const f=F.get(k),row=add(u,{k,a:m,b:want(f,m),by,out:null,act:'stay'});f.here[u.n]=(f.here[u.n]||0)+1;ends[Math.max(slot(m)+1,slot(row.b))].push(u);u.left--;u.wait=5;return row}
