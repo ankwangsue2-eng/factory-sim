@@ -399,5 +399,17 @@ function createParty29(f,count,make,seed,kids=false){
  function visible(actors){view=1;for(let i=0;i<actors.length;i++){const g=actors[i].party29;if(g)g.seen=frame}}
  // 문 닫을 때: 무리를 풀어 한 사람씩 나가게
  function release(g){const L=g.list.slice();groups.splice(groups.indexOf(g),1);for(const a of L){members.splice(members.indexOf(a),1);a.party29=null;a.look29=null;a.intent29=null}return L}
- return {groups,members,stats,step,visible,free:release}
+ // 층을 옮겨 온 일행(life27.js): 먼저 내린 사람으로 무리를 만들고, 뒤에 내리는 사람은 한 사람씩 붙음. 앞사람은 내리는 곳에서 비켜서서 기다림
+ function join(g,a){
+   a.party29=g;a.partyIndex29=g.list.length;a.state='partyWalk';a.pose=10;a.goal=null;a.due=Infinity;a.intent29='walk';a.look29=null;a.travel29=0;a.avoid29=random()>.5?1:-1
+   a.yawAt29=-9;a.way29=a.need29=a.bend29=null;a.tray=false;a.lane6??=.1;a.jam29=0;a.ox29=a.x;a.oy29=a.y;a.idle29=0;a.evade29=0;a.stay9=null;a.path29=[a.x,a.y,a.a,-1];a.speed=g.speed;a.chair=a.exitChair=-1
+   members.push(a);g.list.push(a);if(!g.lead)g.lead=a;else begin(a,g.lead.x,g.lead.y,1)
+ }
+ function gather(L,kind,speed){
+   const a=L[0],g={id:groups.reduce((n,g)=>max(n,g.id),0)+1,kind,list:[],lead:null,heading:a.a,across:false,spread:0,wayX:a.x,wayY:a.y,aim:null,speed,child:null,childSlot:-1,
+     tail:0,length:1,hx:new Float64Array(64),hy:new Float64Array(64),next:frame+10,until:0,waiting:0,rest:0,seen:-50,side:1}
+   if(aisle43)g.passage43=passage43
+   g.hx[0]=a.x;g.hy[0]=a.y;groups.push(g);for(const b of L)join(g,b);away(g);return g
+ }
+ return {groups,members,stats,step,visible,free:release,gather,join,hush/* 일행이 못 들어가는 좁은 틈·구석(life27.js 가 놓을 때 봄) */}
 }
