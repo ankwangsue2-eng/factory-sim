@@ -22,7 +22,7 @@ function lease(T,opt,key,make){
    return v
   })
  }
- const mesh=new T.Group(),{min}=Math;bank47={};let last47=null,snap47=null
+ const mesh=new T.Group(),{min}=Math,bank47={};let last47=null,snap47=null
  const local=Object.create(base)
  Object.assign(local,{mesh,shared37:true,props:key==='DAY'?{material:plain}:base.props,
   // 두 박자: keep47 = 지금 다 된 표를 적어 둠, again47 = 쉬는 장에 그 표를 도로 놓고 다시 그릴 준비(관절은 안 풂). 못 하면 false
