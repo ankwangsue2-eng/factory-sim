@@ -1,5 +1,6 @@
-TIMES=1 python3 tools/life_look.py out/가 2F 3F 60
-OFF=1 TIMES=1 python3 tools/life_look.py out/나 2F 3F 60
-TIMES=1 python3 tools/life_look.py out/다 B1 7F 60
-OFF=1 TIMES=1 python3 tools/life_look.py out/라 B1 7F 60
-python3 tools/body_check.py out/마 2F,5F .3 60
+python3 tools/people_open.py out B2 B3 B4 B5
+python3 tools/people_open.py out B1 1F 2F
+python3 tools/people_open.py out 3F 4F 5F
+python3 tools/people_open.py out 6F 7F 8F
+python3 tools/people_open.py out 9F 10F 11F
+python3 tools/people_open.py out 12F 13F 14F
