@@ -12,9 +12,10 @@ const stats={on,passes:0,uploaded:0,frames:0,freed:0,sweeps:0,longest:0,last:nul
 const BYTES={6408:4,6407:4,1023:4,1022:4,1028:1,1030:2,1029:1,1031:2}
 let token=0,busy=null,looked=0
 // 고친 데만 올리기(12/29). part = [lo, lo+n) 만 바뀜. 아직 안 올라간 앞 고침이 있으면 합침. diff = 새 내용 src 의 앞 k 칸을 견줘 넣고 다른 데만 올림
+const whole46=!!G.OFF46?.has('part')/* 시험: 옛 방식대로 통째로 올림 */
 N.part=(a,lo,n)=>{
  const d=R.attributes26.get(a),r=a.updateRange
- if(!d)r.count=-1/* 처음 올릴 때 어차피 통째로 올라감 */
+ if(!d||whole46)r.count=-1/* 처음 올릴 때 어차피 통째로 올라감 */
  else if(d.version===a.version){r.offset=lo;r.count=n}
  else if(a.part46===a.version&&r.count>0){const e=Math.max(r.offset+r.count,lo+n);r.offset=Math.min(r.offset,lo);r.count=e-r.offset}
  else r.count=-1

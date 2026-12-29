@@ -34,6 +34,9 @@
   return !k||flags[k]
  }
  G.ANS37=Object.freeze({base:'982b4c6d',version:'38',flags:Object.freeze(flags),on:k=>flags[k]!==false,load})
+ // 끊김 가르기용(12/29): 따로 끄는 주소가 없던 장치. &off46=part,left,keep,calc,shape,hide,mem 가운데 골라 씀. 없으면 아무 일도 안 함
+ G.OFF46=new Set((q.get('off46')||'').split(','))
+ if(G.OFF46.has('calc'))G.ANS_CALC46=false;if(G.OFF46.has('shape'))G.ANS_SHAPE46=false;if(G.OFF46.has('hide'))G.ANS_HIDE41=false;if(G.OFF46.has('mem'))G.ANS_MEM44=false
  G.ANS_IDENTITY36=flags.identity36
  G.ANS_CROWDPERF34=flags.crowdperf34
  G.ANS_ROADPERF36=q.get('roadperf36')!=='0' // 차 그리기는 늘 이 길(정밀 모형 하나). 0 이면 화면 밖 세모 빼기만 끔
@@ -5288,8 +5291,9 @@ function retireFloor26(){
  if(!prev)return
  const left=prev.level
  programs26.retire(()=>prev.dispose())
+ if(OFF46.has('keep'))programs26.sweep(true)/* 옛 방식: 층을 떠날 때 쉬는 셰이더를 모두 버림 */
  // 층을 떠났음을 알림: 전 층이 함께 쓰는 장부(globalThis.Left46)는 여기서 그 층 것을 놓음. 안 놓으면 층 하나가 통째로(40~110 MB) 남음
- for(const fn of globalThis.Left46||[])try{fn(left)}catch(e){console.warn('[떠난 층]',e)}
+ if(!OFF46.has('left'))for(const fn of globalThis.Left46||[])try{fn(left)}catch(e){console.warn('[떠난 층]',e)}
  R.renderLists.dispose()
  R.getContext().flush()
 }
