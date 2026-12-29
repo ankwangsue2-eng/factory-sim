@@ -771,6 +771,7 @@ async function pack11(C,keep,exterior=false){
  // All supplied image proportions are retained. Images are decoded only once.
  const art=byName.filter(([k])=>keep.includes(k)).flatMap(([k,p])=>p.children).filter(o=>o.userData.art11&&o.material.map)
  if(art.length){
+  await Promise.all([...new Set(art.map(o=>o.material.map.image))].map(i=>i instanceof HTMLImageElement?i.decode().catch(()=>0):0))/* 큰 그림을 그리는 순간 풀지 않게 미리(1층 0.17초) */
   const sheet=document.createElement('canvas');sheet.width=sheet.height=2048
   const ctx=sheet.getContext('2d',{willReadFrequently:true}),atlas=new T.CanvasTexture(sheet);atlas.encoding=T.sRGBEncoding;atlas.anisotropy=4
   const slots=new Map(),cols=Math.ceil(Math.sqrt(new Set(art.map(o=>o.userData.art11)).size)),step=Math.floor(2048/cols)

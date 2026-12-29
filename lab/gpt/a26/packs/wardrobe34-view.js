@@ -311,9 +311,14 @@ function recent42(k){
  if(a){shared42.delete(k);shared42.set(k,a)}
  return a
 }
+// 옷본 조각을 딴 줄기가 한꺼번에 풀어 준 판(3,762 조각 = 14 MB). 오면 글자로 된 원본(5 MB)은 놓고, 조각은 여기서 베껴 씀(12/30)
+let pre48=null
+W.pieces48=()=>{const n=W.baked42.parts.length,at=new Uint32Array(n+1),L=[];for(let i=0;i<n;i++){const u=bytesAt42(i);L.push(u);at[i+1]=at[i]+u.length}const u=new Uint8Array(at[n]);L.forEach((b,i)=>u.set(b,at[i]));return {at,u}}
+W.take48=q=>{if(q&&W.baked42&&q.at.length===W.baked42.parts.length+1){pre48=q;W.baked42.parts.length=0}}
 function bytesAt42(id){
  const hit=recent42(id)
  if(hit)return hit.u
+ if(pre48){const u=pre48.u.slice(pre48.at[id],pre48.at[id+1]);remember42(id,{u,size:u.length+320});return u}
  const encoded=W.baked42.parts[id]
  const b=encoded instanceof Uint8Array?encoded:Uint8Array.fromBase64?Uint8Array.fromBase64(encoded):null
  let raw=b

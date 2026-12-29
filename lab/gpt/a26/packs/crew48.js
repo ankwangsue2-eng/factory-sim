@@ -18,7 +18,8 @@ const cloth=d=>{
 }
 // 부른 쪽이 함수 글을 함께 보내는 일(그 묶음 안에만 있는 셈): src = async a=>[답, 옮길 판들]
 const code=d=>(0,eval)('('+d.src+')')(d.a)
-const jobs={forms,cloth,code},line=[];let ready=false
+const pieces=()=>{const q=self.ANS_WARDROBE.pieces48();return [q,[q.at.buffer,q.u.buffer]]}
+const jobs={forms,cloth,code,pieces},line=[];let ready=false
 async function run({id,kind,data}){
  const t=performance.now()
  try{let r=jobs[kind](data);if(r?.then)r=await r;const [out,move]=r;postMessage({id,out,ms:performance.now()-t},[...new Set(move)])}

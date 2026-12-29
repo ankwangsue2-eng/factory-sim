@@ -2061,6 +2061,7 @@ async function stock31(T,D,uni,fill,flip){
     t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;uni.map.value=t
   }
   const unpack=async()=>{
+    if(D.open48){fill();return}
     if(D.raw){fill(D.raw);return}
     const stream=new Blob([globalThis.Memory39?.bin44?.(D,bytes31)??bytes31(D.bin)]).stream().pipeThrough(new DecompressionStream('deflate'))
     const bytes=new Uint8Array(await new Response(stream).arrayBuffer())
@@ -5946,7 +5947,9 @@ void main(){
      if(l===D.items[k].l[0]&&V[10][i]!==4){lum+=.3*(V[5][i]/255)**2.2+.55*(V[6][i]/255)**2.2+.15*(V[7][i]/255)**2.2;n++}}
    const q=D.items[k];IT[k]={...q,id:k,lum:q.lum??lum/mx(1,n),h:mx(q.max[1]-q.min[1],q.max[0]-q.min[0]),mid:q.max.map((v,i)=>(v+q.min[i])/2)}}
   return {layout,W,H,chunks}}
- function fill(u){const {layout,W,H,chunks}=unpack(u);api.table={W,H,chunks};uni.stock.value=layout.texture(T,api.table);stats.bytes=W*H*16;ready=true}
+ // 손물건 표는 어느 층이나 같음: 컴퓨터에서는 한 번 푼 것을 두고 다시 씀(12/30, 층마다 0.1초). 폰은 기억을 아끼려 예전처럼
+ function fill(u){const old=D.open48,{layout,W,H,chunks}=old||unpack(u);if(old)for(const k in old.IT)IT[k]={...old.IT[k]};else if(!/Android|iPhone|iPad|Mobi/i.test(globalThis.navigator?.userAgent||""))D.open48={layout,W,H,chunks,IT:Object.fromEntries(Object.entries(IT).map(([k,v])=>[k,{...v}]))}
+  api.table={W,H,chunks};uni.stock.value=layout.texture(T,api.table);stats.bytes=W*H*16;ready=true}
  const loaded=(typeof stock31==='function'&&typeof Image!=='undefined')?stock31(T,D,uni,fill,true):
   (async()=>{if(typeof Image==='undefined'||D.raw){if(D.raw)fill(D.raw);return}
    const im=new Image();im.src=D.atlas;await im.decode();const t=new T.Texture(im);t.flipY=false;t.anisotropy=4;t.minFilter=T.LinearMipmapLinearFilter;t.needsUpdate=true;uni.map.value=t

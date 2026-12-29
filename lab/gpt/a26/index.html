@@ -5088,31 +5088,37 @@ function stillCache46(W,rig,floor,page=()=>rt){
 // 못 맡기거나(함수가 든 자료 등) 고장 나거나 늦으면 done(null) → 부른 쪽이 그 자리에서 같은 셈을 함. 폰은 다 쓰면 내려 기억을 돌려줌. 끄기 &crew48=0, 재기 Crew48.stats
 const Crew48=window.Crew48=(()=>{
  const on=!/[?&]crew48=0(&|$)/.test(location.search)&&!!window.Worker&&(navigator.hardwareConcurrency||2)>1
- const wait=new Map(),stats={jobs:0,ms:0,held:0,late:0,boot:0};let worker=null,broken=false,seq=0,nap=0
+ const wait=new Map(),stats={jobs:0,ms:0,held:0,late:0,boot:0};let broken=false,seq=0,nap=0,opened48=false
+ // 둘까지: 0 = 옷장을 읽어 둔 일꾼, 1 = 옷장이 필요 없는 'code' 일만 하는 가벼운 일꾼(코어가 넷 이상일 때). 서로 기다리지 않게
+ const crew=[null,null],two=(navigator.hardwareConcurrency||2)>=4
  const FILES=['wardrobe34','wardrobe34-catalog','wardrobe34-plan','wardrobe34-view','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-collections','outfit35-lines','outfit35']
- function fail(e){broken=true;stats.error=String(e?.message||e);console.warn('[crew48] 그 자리에서 셈',stats.error);worker?.terminate();worker=null;for(const id of [...wait.keys()])end(id,null)}
+ function drop(){crew.forEach((w,i)=>{w?.terminate();crew[i]=null})}
+ function fail(e){broken=true;stats.error=String(e?.message||e);console.warn('[crew48] 그 자리에서 셈',stats.error);drop();for(const id of [...wait.keys()])end(id,null)}
  function end(id,out){const q=wait.get(id);if(!q)return;wait.delete(id);try{q.done(out)}finally{q.ok();window.dirty26?.()}}
- function rest(){clearTimeout(nap);if(phone&&!wait.size)nap=setTimeout(()=>{if(!wait.size){worker?.terminate();worker=null}},8000)}
- function boot(){
-  if(!on||broken||worker)return !!worker
+ function rest(){clearTimeout(nap);if(phone&&!wait.size)nap=setTimeout(()=>{if(!wait.size)drop()},30000)}
+ function boot(n=0){
+  if(!on||broken||crew[n])return !!crew[n]
   try{
    const three=[...document.scripts].find(s=>!s.src&&s.text.length>4e5&&s.text.includes('Three.js Authors'));if(!three)throw Error('three 글 없음')
    const url=URL.createObjectURL(new Blob([three.text],{type:'text/javascript'})),base=new URL('.',location.href).href,file=k=>base+packPath37(k)+'?v='+packV26(k)
-   worker=new Worker('packs/crew48.js?v='+packV26('crew48.js')+(location.search?'&'+location.search.slice(1):''))
-   worker.onerror=e=>{e.preventDefault?.();fail(e)}
-   worker.onmessage=({data:d})=>{
+   const w=crew[n]=new Worker('packs/crew48.js?v='+packV26('crew48.js')+(location.search?'&'+location.search.slice(1):''))
+   w.onerror=e=>{e.preventDefault?.();fail(e)}
+   w.onmessage=({data:d})=>{
     if(d.ready){stats.boot=Math.round(d.ready);URL.revokeObjectURL(url);return}
     if(d.error){console.warn('[crew48]',d.error);stats.error=d.error}
     stats.ms+=d.ms||0;end(d.id,d.out||null);rest()
    }
-   worker.postMessage({boot:1,flags:{ANS_MEMORY39:window.ANS_MEMORY39,ANS_MEM44:window.ANS_MEM44,ANS_HIGH35:window.ANS_HIGH35},files:[url,file('fast47.js'),...FILES.map(k=>file(k+'.js'))]})
+   w.postMessage({boot:1,flags:{ANS_MEMORY39:window.ANS_MEMORY39,ANS_MEM44:window.ANS_MEM44,ANS_HIGH35:window.ANS_HIGH35},files:[url,file('fast47.js'),...(n?[]:FILES.map(k=>file(k+'.js')))]})
+   if(!n&&!opened48&&window.ANS_WARDROBE?.take48&&ANS_WARDROBE.baked42){opened48=true;job('pieces',0,q=>ANS_WARDROBE.take48(q))}
+   rest()
   }catch(e){fail(e)}
-  return !!worker
+  return !!crew[n]
  }
- function job(kind,data,done){
-  if(!boot())return false
+ function job(kind,data,done,move=[]){
+  const n=two&&kind==='code'?1:0
+  if(!boot(n))return false
   const id=++seq
-  try{worker.postMessage({id,kind,data})}catch(e){stats.refused=String(e).slice(0,160);return false}
+  try{crew[n].postMessage({id,kind,data},move)}catch(e){stats.refused=String(e).slice(0,160);return false}
   let ok;const p=new Promise(r=>{ok=r});wait.set(id,{done,ok,p});stats.jobs++;return true
  }
  // 첫 그림 전에 부름: 맡긴 것이 다 올 때까지. max 를 넘긴 것은 그 자리에서
@@ -5130,12 +5136,14 @@ const Crew48=window.Crew48=(()=>{
   for(let axis=0;axis<7;axis++){let sum=0;const k=u+axis*nv;for(let i=0;i<nv;i++){sum=(sum+words[k+i])&65535;temp[7*i+axis]=sum}}
   words.set(temp,u);for(let i=io/2+1;i<words.length;i++)words[i]+=words[i-1]
  }
- const read48=async url=>{const r=await fetch(url);if(!r.ok)throw Error('진열 표 HTTP '+r.status);let d=await r.arrayBuffer();if(new Uint8Array(d,0,1)[0]===31)d=await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();return d}
+ // 받기는 여기서(미리 받기 link preload 를 그대로 씀), 푸는 일만 맡김
+ const open48=async d=>new Uint8Array(d,0,1)[0]===31?new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():d
  async function table(path){
-  const url=new URL(path,location.href).href,far=await new Promise(ok=>{if(!job('code',{src:'async a=>{const d=await('+read48+')(a);('+flat48+')(d);return [d,[d]]}',a:url},ok))ok(null)})
-  const d=far||await read48(url);if(!far)flat48(d);d.flat48=true;return d
+  const get=async()=>{const r=await fetch(path);if(!r.ok)throw Error('진열 표 HTTP '+r.status);return r.arrayBuffer()},raw=await get()
+  const far=await new Promise(ok=>{if(!job('code',{src:'async a=>{const d=await('+open48+')(a);('+flat48+')(d);return [d,[d]]}',a:raw},ok,[raw]))ok(null)})
+  const d=far||await open48(raw.byteLength?raw:await get());if(!far)flat48(d);d.flat48=true;return d
  }
- return {boot,job,settle,table,stats,get busy(){return wait.size}}
+ return {boot,wake(){boot(0);if(two)boot(1)},job,settle,table,stats,get busy(){return wait.size}}
 })()
 // 마네킹 옷의 차례표(tools/forms_fine.cjs 가 구움): 층·계절마다 하나. 늦게 와도 그림은 같음(그때까지 온 모양)
 const Forms45=window.Forms45={bag:new Map(),wait:new Map(),
@@ -5462,7 +5470,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
   if(key==='7F'&&PEOPLE26.has(key)&&!window.FOODS6_DATA&&new URLSearchParams(location.search).get('food')!=='0')Loader18.want('people-food')
  }
  if(fromStreet)saved={pose:readPose(),arm,view}
- Shade47.focus(key);if(/^[1-6]F$/.test(key))Crew48.boot()
+ Shade47.focus(key);if(PEOPLE26.has(key))Crew48.wake()
  const anchor=readPose()
  finishInertia()
  if(!FLOORVIEW.active){
