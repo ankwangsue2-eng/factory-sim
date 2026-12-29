@@ -1,6 +1,7 @@
-# 에스컬 발판 앞 바닥(전 층 네 끝)
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out B1 1F 2F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out 3F 4F 5F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out 6F 7F 8F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out 9F 10F 11F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out B2 B3 B4 B5
+# 서성이는 자리 섞기 견줌
+sh tools/people_mix.sh 5F 0 1 2 3
+sh tools/people_mix.sh 5F 4 5 6 7
+sh tools/people_mix.sh 5F 8 9 10 11
+sh tools/people_mix.sh 2F 0 1 2 3
+sh tools/people_mix.sh 3F 0 1 2 3
+sh tools/people_mix.sh 1F 0 1 2 3
