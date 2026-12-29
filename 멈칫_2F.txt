@@ -1,0 +1,61 @@
+== 2F 장 19 (다가가기) 폭 72 m · 340 ms
+311.8(0.0) render commons.js:17781
+ 246.2(246.2) bufferSubData
+ 20.5(0.5) paint day33Scene.js:231
+== 2F 장 20 (다가가기) 폭 71 m · 264 ms
+259.6(0.0) render commons.js:17781
+ 161.2(161.2) bufferSubData
+ 60.2(4.7) paint people6.js:9923
+  38.5(0.5) batch.update wardrobe34-view.js:1114
+   29.4(0.6) update people6.js:3358
+    23.2(3.2)  people6.js:1795
+     19.3(6.5) solve people6.js:709
+== 2F 장 6 (다가가기) 폭 86 m · 206 ms
+201.0(0.5) render commons.js:17781
+ 158.1(0.0) paint people6.js:9923
+  123.7(123.7) getProgramParameter
+  21.2(0.9) update people6.js:3358
+   14.4(2.5)  people6.js:1795
+    11.9(3.1) solve people6.js:709
+ 20.4(0.0) paint commons.js:16739
+== 2F 장 21 (다가가기) 폭 70 m · 190 ms
+189.7(0.0) tick index.html:5622
+ 118.8(1.5) render commons.js:17781
+  50.5(0.0) paint day33Scene.js:231
+   43.9(0.0) paint people6.js:9923
+    30.3(0.0) batch.update wardrobe34-view.js:1114
+     23.0(1.7) update people6.js:3358
+      20.5(7.9)  people6.js:1795
+       12.2(5.1) solve people6.js:709
+  29.2(0.0) paint commons.js:16739
+   11.3(0.0) cull195 commons.js:16872
+  19.9(0.0) sync floor-2F.js:962
+   14.3(0.0) wrap facility26.js:1864
+  16.2(8.9) C.refresh commons.js:935
+ 67.6(67.6) getProgramParameter
+== 2F 장 17 (다가가기) 폭 75 m · 175 ms
+162.9(4.0) render commons.js:17781
+ 119.0(0.5) paint commons.js:16739
+  93.3(93.3) bufferSubData
+  11.6(0.0) cull195 commons.js:16872
+ 22.0(0.0) paint day33Scene.js:231
+  17.9(0.0) paint people6.js:9923
+11.3(0.0) step identity36.js:163
+ 9.4(0.0) advance people6.js:9739
+== 2F 장 18 (다가가기) 폭 74 m · 139 ms
+136.8(0.7) render commons.js:17781
+ 72.2(0.0) paint commons.js:16739
+  50.1(50.1) bufferSubData
+  10.1(0.0) Ks.render index.html:171
+ 31.7(0.4) paint people6.js:9923
+  17.5(0.0) batch.update moments17.js:1596
+   16.1(0.5) batch.update wardrobe34-view.js:1114
+    13.7(2.4) update people6.js:3358
+     9.0(0.0)  people6.js:1795
+      8.0(1.4) solve people6.js:709
+ 24.8(0.8) sync floor-2F.js:962
+  16.6(0.0) wrap facility26.js:1864
+   9.2(1.9)  floor-2F.js:851
+    7.4(7.4) filter facility26.js:1867
+   7.4(3.2)  floor-2F.js:888
+  7.3(2.9)  floor-2F.js:332

@@ -1,0 +1,114 @@
+== 7F 장 305 (도로) 폭 85 m · 273 ms
+272.5(0.0) (root)
+ 205.1(0.0) tick index.html:5622
+  166.9(0.0) drawB5 index.html:5568
+   151.4(0.5) render commons.js:17781
+    95.8(0.0) paint day33Scene.js:231
+     71.8(0.0) paint people6.js:9923
+      32.1(0.5) batch.update moments17.js:1596
+       20.0(6.0) run moments17.js:1313
+      18.9(0.0) update streetFoot.js:476
+       16.1(0.0) batch.update wardrobe34-view.js:1114
+    30.7(0.0) paint commons.js:16739
+     18.8(0.0) cull195 commons.js:16872
+   14.6(0.0) advance people6.js:9739
+  35.8(3.0) align courtrain38View.js:109
+   32.8(31.0) garden40 season40.js:44
+ 67.4(67.4) (garbage collector)
+== 7F 장 279 (도로) 폭 52 m · 186 ms
+180.1(0.0) tick index.html:5622
+ 156.3(0.1) render commons.js:17781
+  117.6(0.0) paint day33Scene.js:231
+   89.8(0.5) paint people6.js:9923
+    37.3(0.0) Ks.render index.html:171
+     18.2(0.0) Ks.renderBufferDirect index.html:171
+      15.6(4.3) setup index.html:171
+       10.2(10.2) createVertexArray
+     13.5(13.5) bufferSubData
+    35.6(0.5) batch.update wardrobe34-view.js:1114
+     27.7(1.2) update people6.js:3358
+      17.8(4.1)  people6.js:1795
+       13.6(1.0) solve people6.js:709
+  20.4(0.0) paint commons.js:16739
+   13.4(0.0) cull195 commons.js:16872
+    12.0(0.0) Ks.render index.html:171
+ 18.6(0.0) tick courtrain38View.js:428
+  16.8(1.4) align courtrain38View.js:109
+   15.4(12.1) garden40 season40.js:44
+== 7F 장 17 (다가가기) 폭 75 m · 167 ms
+163.6(0.0) tick index.html:5622
+ 142.7(0.0) drawB5 index.html:5568
+  104.3(2.1) render commons.js:17781
+   51.3(0.5) paint commons.js:16739
+    45.1(0.0) Ks.render index.html:171
+     33.4(0.0) R.renderBufferDirect floorperf37.js:477
+      27.4(27.4) texSubImage2D
+     9.8(4.6)  people6.js:7258
+   37.0(0.0) paint day33Scene.js:231
+    17.8(0.5) paint people6.js:9923
+  36.8(0.6) advance people6.js:9739
+   29.6(2.7) tick people6.js:9292
+    9.2(2.3) move people6.js:6698
+    8.6(0.9) step people6.js:7878
+ 20.9(4.8) align courtrain38View.js:109
+  16.1(13.6) garden40 season40.js:44
+== 7F 장 25 (다가가기) 폭 64 m · 163 ms
+154.9(0.7) render commons.js:17781
+ 123.7(0.0) paint day33Scene.js:231
+  107.6(0.5) paint people6.js:9923
+   64.4(0.0) batch.update wardrobe34-view.js:1114
+    35.6(0.5) update wardrobe34-view.js:994
+     31.7(0.5) select45 crowdperf34.js:667
+      25.5(3.8) fitted42 wardrobe34-view.js:415
+       21.3(0.0) piece42 wardrobe34-view.js:380
+        14.3(1.0) generate wardrobe34-M.js:772
+         11.6(0.5) hair wardrobe34-M.js:494
+          9.7(2.6) grid wardrobe34-M.js:56
+    26.9(0.9) update people6.js:3358
+     19.1(4.3)  people6.js:1795
+      14.8(5.3) solve people6.js:709
+   17.0(0.4) regrade45 crowdperf34.js:569
+    15.7(2.5) shape crowdperf34.js:164
+     12.2(1.1) customBlock wardrobe34-view.js:568
+      11.2(1.9) fitted42 wardrobe34-view.js:415
+       8.8(5.9) lean45 wardrobe34-view.js:400
+   11.5(0.0) Ks.render index.html:171
+ 17.3(0.0) paint commons.js:16739
+  11.3(0.0) Ks.render index.html:171
+== 7F 장 18 (다가가기) 폭 74 m · 162 ms
+162.3(0.0) render commons.js:17781
+ 104.2(2.4) paint people6.js:9923
+  70.0(2.7) batch.update moments17.js:1596
+   34.4(8.1) run moments17.js:1313
+    19.1(5.1) accepts17 moments17.js:965
+     12.9(4.0) table17 moments17.js:950
+      8.9(8.9) tableAt17 moments17.js:956
+   27.5(4.5) update people6.js:3358
+    13.3(0.0)  people6.js:1795
+     11.8(3.7) solve people6.js:709
+  11.1(0.0) Ks.render index.html:171
+ 17.8(0.5) paint commons.js:16739
+  10.3(0.5) cull195 commons.js:16872
+ 9.6(5.9) C.refresh commons.js:935
+== 7F 장 32 (다가가기) 폭 54 m · 154 ms
+149.1(0.0) tick index.html:5622
+ 123.7(0.0) render commons.js:17781
+  65.5(0.0) paint day33Scene.js:231
+   45.7(1.1) paint people6.js:9923
+    21.2(0.0) batch.update moments17.js:1596
+     17.0(0.0) batch.update wardrobe34-view.js:1114
+      9.9(0.0) update people6.js:3358
+    9.1(0.0) Ks.render index.html:171
+    7.8(7.8) compare31 people6.js:9846
+   13.3(0.0) batch.update wardrobe34-view.js:1114
+    10.0(0.5) select45 crowdperf34.js:667
+  40.5(0.0) paint commons.js:16739
+   32.5(0.0) cull195 commons.js:16872
+    25.1(0.0) Ks.render index.html:171
+     20.7(0.0) traverse index.html:171
+      17.7(3.3) traverse index.html:171
+       14.4(0.9)  people6.js:7258
+  8.8(0.0) kit.update floor-7F.js:2207
+   7.7(0.0) wrap facility26.js:1864
+ 24.1(2.8) align courtrain38View.js:109
+  21.2(20.3) garden40 season40.js:44

@@ -1,0 +1,72 @@
+== 2F 장 19 (다가가기) 폭 72 m · 351 ms
+348.9(0.0) tick index.html:5622
+ 323.5(0.0) drawB5 index.html:5568
+  294.1(4.6) render commons.js:17781
+   161.9(161.9) bufferSubData
+   66.5(0.0) paint day33Scene.js:231
+    61.7(0.5) paint people6.js:9923
+     42.0(0.0) batch.update wardrobe34-view.js:1114
+      38.2(1.1) update people6.js:3358
+       30.9(6.8) solve people6.js:709
+  27.5(0.0) sim.advance restroom33.js:1470
+   20.5(0.0) tick people6.js:9292
+ 25.4(3.2) tick courtrain38View.js:428
+  22.2(2.3) align courtrain38View.js:109
+   19.9(18.0) garden40 season40.js:44
+== 2F 장 18 (다가가기) 폭 74 m · 338 ms
+298.5(18.2) render commons.js:17781
+ 131.5(0.0) Ks.render index.html:171
+  109.9(109.9) bufferSubData
+ 74.3(0.0) paint day33Scene.js:231
+  64.5(3.4) paint people6.js:9923
+   27.7(0.0) update people6.js:3358
+    23.9(5.0)  people6.js:1795
+ 34.2(33.4) C.refresh commons.js:935
+ 19.7(0.0) kit.update floor-2F.js:1126
+20.0(0.0) advance people6.js:9739
+== 2F 장 20 (다가가기) 폭 71 m · 312 ms
+286.6(2.6) render commons.js:17781
+ 155.5(0.0) paint commons.js:16739
+  133.7(10.2) Ks.renderBufferDirect index.html:171
+   108.8(108.8) bufferSubData
+ 94.6(0.0) paint day33Scene.js:231
+  87.2(0.0) paint people6.js:9923
+   59.1(0.0) batch.update wardrobe34-view.js:1114
+    48.1(1.9) update people6.js:3358
+     31.1(0.3)  people6.js:1795
+      25.7(7.1) solve people6.js:709
+ 16.3(13.5) C.refresh commons.js:935
+== 2F 장 30 (다가가기) 폭 56 m · 286 ms
+262.8(0.0) render commons.js:17781
+ 216.7(0.9) paint day33Scene.js:231
+  189.1(0.2) paint people6.js:9923
+   102.3(102.3) bufferData
+   53.6(0.0) batch.update wardrobe34-view.js:1114
+    42.1(0.0) select45 crowdperf34.js:667
+     26.3(26.3) commit45 crowdperf34.js:646
+     15.3(5.3) fitted42 wardrobe34-view.js:415
+ 25.6(0.0) paint commons.js:16739
+14.8(1.9) align courtrain38View.js:109
+== 2F 장 8 (다가가기) 폭 85 m · 209 ms
+184.2(0.0) render commons.js:17781
+ 111.6(0.0) paint commons.js:16739
+  83.8(83.8) texSubImage2D
+ 40.5(0.0) paint day33Scene.js:231
+  36.5(0.5) paint people6.js:9923
+   12.8(0.0)  02-contact.js:110
+   11.5(0.0) batch.update wardrobe34-view.js:1114
+    10.6(0.5) update people6.js:3358
+ 16.5(11.6) C.refresh commons.js:935
+13.6(4.7) align courtrain38View.js:109
+== 2F 장 17 (다가가기) 폭 75 m · 201 ms
+173.8(26.7) render commons.js:17781
+ 67.5(65.5) C.refresh commons.js:935
+ 39.2(0.0) paint day33Scene.js:231
+  34.4(0.0) paint people6.js:9923
+   21.2(2.1) batch.update moments17.js:1596
+    16.1(0.0) batch.update wardrobe34-view.js:1114
+     14.7(0.9) update people6.js:3358
+      11.4(4.3)  people6.js:1795
+ 29.5(1.4) paint commons.js:16739
+  15.2(0.0) cull195 commons.js:16872
+10.6(0.9) align courtrain38View.js:109
