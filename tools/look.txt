@@ -1,5 +1,4 @@
-# 5층 자리(섞기 12) 긴 걷기 · 지하 주차장 층 열림
-MIN=10 SEEDS=3 sh tools/people_long.sh 5F
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out B2 B3
-env 칸=서끝,동끝,서북,동북 python3 tools/esc_side.py out B4 B5
-python3 tools/esc_ride.py out 1F
+# 기준판 몸 검사(kw/a29 1fb82a3d9)
+python3 tools/body_check.py out/a 4F .3 30
+python3 tools/body_check.py out/b 11F .3 30
+python3 tools/body_check.py out/c 7F .3 30
