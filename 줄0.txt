@@ -1,0 +1,48 @@
+7F {"층높이": 31.45, "물체": 159, "장면": 2, "esc24": null}
+   자리 290 -47
+         > AN’S · exterior > vc 1.95
+         > AN’S · exterior > vc -0.95
+         > slice > AN’S 7F · 상업층 바닥·빛 지도 -0.95
+         >  > Ground • west road • plinth -31.50
+         >  > Plinth shadow -36.12
+   자리 300 -43
+         > roof > 테라스 카페 7F -0.93
+         > roof > 테라스 카페 7F -0.95
+         > roof > 테라스 카페 7F -1.83
+         >  > R11 solid -14.45
+         >  > R11 solid -15.05
+         >  > Ground • west road • plinth -31.50
+         >  > Plinth shadow -36.12
+   자리 297 -50
+         >  > 회랑 · 7층 통로 7F -0.92
+         > 7F · 하늘 정원 v2.1 > 7F · finish -0.94
+         > slice > AN’S 7F · 상업층 바닥·빛 지도 -0.95
+         > AN’S · exterior > wood -0.95
+         >  > Ground • west road • plinth -31.50
+         >  > Plinth shadow -36.12
+4F {"층높이": 17.95, "물체": 161, "장면": 2, "esc24": null}
+   자리 308 -26
+         >  > R11 solid -0.95
+         >  > R11 solid -1.55
+         >  > Ground • west road • plinth -18.00
+         >  > Plinth shadow -22.62
+   자리 308 -24
+         >  > R11 solid -0.95
+         >  > R11 solid -1.55
+         >  > Ground • west road • plinth -18.00
+         >  > Plinth shadow -22.62
+3F {"층높이": 12.95, "물체": 163, "장면": 2, "esc24": null}
+   자리 285 -7
+         > AN’S 1F · v2.1 · 로비 > v2.1 · shell -12.92
+         >  > R11 solid -12.99
+         >  > Ground • west road • plinth -13.00
+         >  > R11 solid -13.26
+         >  > Plinth shadow -17.62
+         > AN’S 1F · v2.1 · 로비 > v2.1 · shell -17.97
+   자리 300 -41
+         > AN’S 1F · v2.1 · 로비 > 1F · 남쪽 방 천장판(위층에서 볼 때) -6.98
+         > AN’S 1F · v2.1 · 로비 > v2.1 · shell -12.92
+         >  > R11 solid -12.99
+         >  > Ground • west road • plinth -13.00
+         >  > R11 solid -13.26
+         >  > Plinth shadow -17.62
