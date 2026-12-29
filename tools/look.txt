@@ -1,4 +1,4 @@
-# 사람 이어지기 다섯째: 고친 몸 검사로 다녀온 뒤 7층·지하 1층(2층은 컴퓨터 안에서), 켬 세 번·끔 세 번(떠나 있던 초 30·60·120)
+# 사람 이어지기 여섯째: 일행 층 옮기기까지 든 기본 켬 판, 다녀온 뒤 7층·지하 1층, 켬 세 번·끔 세 번(떠나 있던 초 30·60·120)
 Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out/켬30 7F,B1 .3 40
 Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out/켬60 7F,B1 .3 40
 Q='&life27=1' BACK=6F:120 python3 tools/body_check.py out/켬120 7F,B1 .3 40
