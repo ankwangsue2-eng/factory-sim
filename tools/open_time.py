@@ -66,7 +66,7 @@ with sync_playwright() as w:
   if float(E('CPU','1'))>1:c.send('Emulation.setCPUThrottlingRate',{'rate':float(E('CPU'))})
   P=E('PROF','1')=='1'
   def go(f,fn):
-    if P:c.send('Profiler.enable');c.send('Profiler.setSamplingInterval',{'interval':1000});c.send('Profiler.start')
+    if P:c.send('Profiler.enable');c.send('Profiler.setSamplingInterval',{'interval':int(E('TICK','1000'))});c.send('Profiler.start')
     r=fn()
     if P:
       Q=c.send('Profiler.stop')['profile'];r['prof']=prof(Q)

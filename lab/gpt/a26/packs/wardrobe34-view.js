@@ -378,10 +378,10 @@ function read42(row){
  return {n,ix,data:A,palette,levels45:row}
 }
 function piece42(T,plan){
- const row=W.baked42?.rows[plan.key42]
+ const row=plan.row48||W.baked42?.rows[plan.key42]
  if(row){
   try{const b=read42(row);baked42++;return b}
-  catch(e){W.baked42=null;console.warn('옷본 표를 읽지 못해 원래 재단을 사용합니다',e)}
+  catch(e){if(plan.row48)throw e;W.baked42=null;console.warn('옷본 표를 읽지 못해 원래 재단을 사용합니다',e)}
  }
  const key=(G.ANS_CLOTH40?'1':'0')+':'+(G.Outfit36?'1':'0')+':'+plan.key42
  let b=recent42(key)
@@ -448,6 +448,22 @@ function fitted42(T,plans,slot,base=0){
   v+=bn
  }
  return g
+}
+// 딴 줄기(crew48.js)용: 옷본 표에 다 있는 사람들의 옷을 한 판에 이어 만듦. 한 사람씩 만든 것(fitted42)과 같은 값
+if(fast42)W.cloth48=(T,{list,slot,base})=>{
+ const made=list.map(parts=>{try{return fitted42(T,parts.map(([row,inks42])=>({row48:row,inks42})),slot,base)}catch(e){return null}})
+ let n=0,k=0;for(const g of made)if(g){n+=g.attributes.aP.count;k+=g.index.count}
+ const all=meshData(T,n,0).attributes,data={},size={},index=new Uint32Array(k);let v=0,i=0
+ for(const id in all){data[id]=all[id].array;size[id]=all[id].itemSize}
+ const people=made.map(g=>{
+  if(!g)return null
+  const c=g.attributes.aP.count,m=g.index.count
+  for(const id in data)data[id].set(g.attributes[id].array,v*size[id])
+  index.set(g.index.array,i)
+  const q={v,n:c,i,k:m,parts45:g.userData.parts45,cuts45:g.userData.cuts45?.map(c=>c&&{ix:c.ix})||null}
+  v+=c;i+=m;return q
+ })
+ return {base,data,size,index,people}
 }
 if(fast42)W.stats42=()=>({bytes:bytes42,entries:shared42.size,hits:hits42,misses:miss42,baked:baked42})
 
@@ -1058,7 +1074,8 @@ function attach(T,batch,key,opt={}){
  // 층 명부만 보고 옷을 미리 풀지 않는다. 실제 선택된 옷만 piece42에서 푼다.
  const warm=fast42&&!mem44()?warmer42(batch,ids,book):null
  let view,baby,closed=false
- const handle=batch.wardrobe34={get view(){return view},key,book,profile,stats:null,plan}
+ const handle=batch.wardrobe34={get view(){return view},key,book,profile,stats:null,plan,
+  peek:a=>a.look34||ids.get(a)||book.peek?.(W.actor(a,key,opt.id?.(a)).seed)/* 이미 정해진 차림만. 새로 정하지 않음(차례가 바뀌면 옷이 달라짐) */}
  config.keep=64;config.up=[0,0,0,0];config.down=[0,0,0,0]
  function describe(a){
    const d=W.actor(a,key,opt.id?.(a)),pick=a.work6||(a.familyBody29?V(a.familyBody29):null)||a.body6||config.pick?.(a)
