@@ -1261,6 +1261,7 @@ function play12(C,s,q,active){
  if(v.readyState<2||v.paused||v.seeking||!v.videoWidth)return false
  // Some WebViews report ready while the compositor still has a blank frame.
  // Hold the printed programme until the decoder actually hands us an image.
+ if(noread46&&s.decoded!==k){if(!(v.currentTime>.05))return false;s.decoded=k;s.texture.needsUpdate=true}
  if(s.decoded!==k){
   s.ctx.drawImage(v,0,0,16,9)
   const px=s.ctx.getImageData(0,0,16,9).data
@@ -1283,7 +1284,9 @@ function oTilt12(s){return s.o.quaternion}
 // → 멈춘 그림은 바뀔 때 한 번만, 영상은 0.2초 칸마다 한 번만 일꾼에게 시키고 다음 바퀴부터는 적어 둔 값을 씀. 새 값이 올 때까지(한두 장)는 앞 색 그대로
 const lights46=new Map();let eye46,ask46=0;const wait46=new Map()
 function sum46(ctx,im){ctx.drawImage(im,0,0,16,9);const p=ctx.getImageData(0,0,16,9).data;let r=0,g=0,b=0;for(let i=0;i<p.length;i+=4){r+=p[i];g+=p[i+1];b+=p[i+2]}return [r,g,b]}
+const noread46=/[?&]light46=0(&|$)/.test(location.search)/* 시험(12/29): 되읽기를 전혀 안 하고 정해 둔 따뜻한 색을 씀 */
 function light46(s,on){
+ if(noread46)return s.light46??=[21600,18400,14400]
  const v=s.video,key=on?s.loaded+'/'+Math.round(v.currentTime*5):s.name+'/'+s.frame,had=lights46.get(key)
  if(had)return s.light46=had
  if(eye46===undefined){
