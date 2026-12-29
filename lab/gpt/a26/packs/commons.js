@@ -1248,7 +1248,7 @@ function play12(C,s,q,active){
    if(v){v.removeAttribute('src');v.load()}
    v=warm.v
   }else {v=v||player12();v.src=filmURL(k)}
-  s.video=v;v.loop=!!s.hall
+  s.video=v;v.loop=!!s.hall;s.handed=null;v.requestVideoFrameCallback?.(()=>{if(s.loaded===k&&s.video===v)s.handed=v})
   s.texture?.dispose();s.texture=new T.VideoTexture(v);s.texture.encoding=T.sRGBEncoding
   v.onerror=()=>s.failed.add(k)
   v.onloadedmetadata=()=>{if(s.loaded===k&&Number.isFinite(v.duration))v.currentTime=Math.min(q.pos||0,v.duration-.05)}
@@ -1261,12 +1261,10 @@ function play12(C,s,q,active){
  if(v.readyState<2||v.paused||v.seeking||!v.videoWidth)return false
  // Some WebViews report ready while the compositor still has a blank frame.
  // Hold the printed programme until the decoder actually hands us an image.
+ // 그림을 되읽지 않고(12/29) '첫 장이 화면에 넘어왔다'는 알림과 구운 표의 밝기로 앎.
  if(s.decoded!==k){
-  s.ctx.drawImage(v,0,0,16,9)
-  const px=s.ctx.getImageData(0,0,16,9).data
-  let lit=0
-  for(let i=0;i<px.length;i+=4)if(px[i]+px[i+1]+px[i+2]>30)lit++
-  if(!lit)return false
+  const lit=lightOf46(k,Math.round(v.currentTime*5))
+  if(!(v.requestVideoFrameCallback?s.handed===v:v.currentTime>.05)||lit&&lit[0]+lit[1]+lit[2]<=60)return false
   s.decoded=k;s.texture.needsUpdate=true
  }
  let r=(v.videoWidth/v.videoHeight)/(s.w/s.H)
@@ -1279,26 +1277,21 @@ function stopReels12(C){
  C.warmFilm?.v.pause()
 }
 function oTilt12(s){return s.o.quaternion}
-// 화면이 내는 빛의 색(16×9 평균). 그림을 되읽는 일은 그래픽이 밀린 일을 다 끝낼 때까지 화면 고리를 세움(1층, 12/27)
-// → 멈춘 그림은 바뀔 때 한 번만, 영상은 0.2초 칸마다 한 번만 일꾼에게 시키고 다음 바퀴부터는 적어 둔 값을 씀. 새 값이 올 때까지(한두 장)는 앞 색 그대로
-const lights46=new Map();let eye46,ask46=0;const wait46=new Map()
-function sum46(ctx,im){ctx.drawImage(im,0,0,16,9);const p=ctx.getImageData(0,0,16,9).data;let r=0,g=0,b=0;for(let i=0;i<p.length;i+=4){r+=p[i];g+=p[i+1];b+=p[i+2]}return [r,g,b]}
+// 화면이 내는 빛의 색(16×9 합계 = 평균×144). 실행 중에 그래픽에서 되읽으면 일꾼에게 시켜도 그림이 끊김(2층, 12/29)
+// → 미리 구운 표에서 찾기만 함: 영상은 0.2초 칸마다, 멈춘 그림은 화면·그림마다. 굽기 python3 tools/screen_light_bake.py · 견주기 tools/light_check.py
+const lightTable46={"ad_winter_1":"284725d624a62892260324a72909263c250228f2261524a728ff2602249228c325d5240a28d225be23e4291e25b723f228fc2582237028fa2550232e28c9251722a628e024f2224b292f24cf22182947249821572996246520ae2a2024b5208a2a6724a320012bbb252f1ffc2d47261920022ef3272e208530b7282020c0321228a6203f33732949204a346d29cf1feb3423297f1fdf3341290a2012324128381f64313327471ee92f6a25ed1dd22e6b252e1dba2df524e81d9e2dff24a21cfa2e7324a01d0c2ed324ef1d14301226081e50314227341f4e322d27f31fea32eb28712082331c28a7209c332a28b320e33361292a2144","ad_summer_1":"009f011300c827222d6e2bce532561085cb9537661185d03536a61145cea53a2612f5cff53c961305d1c53c561425cef5454617a5d5a547a61915d65548361a65d6c549a61a75d6e5476619f5d4554cc61b75d8454da61b85d7c54eb61c75d8254f561cb5d7b54c961cb5d48551c61e45d8b552e61e55d91552c61e95d84553d61ec5d92551361e35d5e555e61f85d9d556561f45d9f556961f65d9d556d61fc5d96553e61f25d6e5595620f5dba55ad62135db955b262245dad55c762205db455a562175d8355f162335dc255fa623d5dc9560062455dbc560a624c5dc055e862415d85561762555dbc32d639f7375b08da0a9009df","hall1":"0c700e330ca50c850e3c0ca90cb10e560cc90cbf0e600cc30cc80e6d0cd20cbe0e6e0cbf0cc60e7e0cc90ceb0e7f0ced0cef0e8c0cec0d060e990d030d080ea60d010d260ec40d0f0d880ef50d520ddc0f330d800e380f760da90ec30fed0de40f3f104a0e28101110dc0e9c10d611770ef9118e12030f501256129d0fa8131013300fff139c1383105b13ac13a5105b13bc13a8106f13b813b0105713c713b5106613ce139f105613e813b7106613f113c4107513f713d8107213ff13df1077142213f5109d142e140010a8142b13fb10b6141813ed109d142213fe10ac143213fe10ba142b140410bc141b13ee10a7141e13ef10af","hall2":"430b37fb32dd431e381732fe431f37dd32d7430837dd329842fb37c7328642b837b0323142e137c032164363380a3294431d37eb325143bf3824324d42ab36ea30f4427d36a130ae428036bf310e4185366930d64101360c309940ca35ca3043413d35fb304a4198361b3080419a3617303b41f63636304b4253364f2ff9428036582fdf412335c02fad3f9a35e030e042223802327245c13a7433e846173b243491446039e2339b45683a46335c4ccd403a38234efa432d3bc64e66441e3e1c4c3543a33ef34bb143303eef4abb42703e4e4a78422d3e434ad142763ea04b0142a03eb14b4042ad3f0d4b2c42aa3efe4b4942f43f3d","hall3":"25551cce15e525651cf6160025aa1d1c164225ae1d29164c25c21d47166025b91d49167125dd1d741686260a1d8316c425f41d8316b225f21d8d16ba25e91da316cb25f81db916d5261e1dc516ff26281dd21709262e1dd7171626171dda1710260f1dca16f226401de9173526331dea172c26421dff173d26151ded172c26241dfa1727263f1df7174f26311dfd174526351e08175226131dfa172e26141df41721265c1e07177926661e18176526981e4517a6267c1e44178f265c1e36177026781e38179726661e34178a268b1e4717a326411e26176a26441e21175726841e48179826791e3f178626921e5b17ac26891e6b179e","hall4":"1cef13950dfe1cf913d20e291e3514250eef1f3314810f201f3114980f5c1e0d14500f041e0b14460efd1f2314660f811f4b14820f2f1f0714ca0fdf1e3514a40fe41f1714f810622013153810f21e48150010ba1e6d153d118a1e1e151f11621eba157511e41f9d162912cc212316e7132022a7179f142e221f181214a6230d189c15022517197515b927b51a48162a28bc1b1c16e7289b1bbd174c2a081c4a17aa2a011c1117d929731be517e627881b3017da25c21aa8177b27ad1bea18f529c51cfb1a0428551c471908267d1b88190b264a1b2a1856278e1b85180827b61b3717c128071b69178f26271ad6176525811b081783","ident_cinema":"0b660c2b0fe10b620c2a0fd80b380c0b0fd10b270bfb0fca0b320c0b0fd00b6b0c310fe10c050ca4102e0d8a0dc9110b0fd00f85122d12f911ef13a9169514d81570199b173d17111dce1a73193921df1db31b5a25d820be1d64294523541ec42bc325061fc02e8b26cb20d530b72826215d3286291b21e9339229dc220733e529e921db34692a29221d34862a1f21bf346d2a0a21bd344229f6218833ee299b21203246283f20442fb326321e552d35241b1d072a6e22241b8d27e620271a1525011df018e921c41ba0170e1e5c191915cb1aa816b2142b178e147912dc138811f811460f670f060f6a0b320c140d660841097d0bcf","trailer_up02":"2624290e2809267e292e281027a429a428a927f129d828b428812a2d2904284d2a2e288428872a42287f295a2a91291b29762aac290029c02ac82931294f2ab228a729532ab9289d29eb2b0229352a342b56292e2b0b2bd229b92b542c4229682c012cb229aa2d762d872a722e632e332a972fac2f042b0630562f972abf312e30202aea32d730f92bb4341631ce2c02358632ce2c9636cb33db2c9e380234982cea39d9358d2d4a3b0936602db83bce36d42dcb3bdd36ed2d6b3bf936ff2d693c2d37082d833c1e36fb2d5a3c3d36f62d7f3be436c92d103c1736df2d533c0b36d52d533bd536b32d103bf936c32d2e3bea36c92d1c","trailer_up07":"41dd40043a97420e40533adc42f840f63bc442e041023bdd42e541183c0d426b40e83bc8424b40e13bc9431941963cca430141b93cd5430241903cba4255410f3bf2426141323c1942cc41913cdd42ea41d13d0a42fc41e83d4842c6420c3d2742be422a3d5b433142803e07436b42f13e51438f431b3e97433a430a3e58431042f43e39433c42e73e6e42f742c43e28432c430a3e7f430043143e5242f643243e69435943743efa43a443d93f5943e944173fb4438144023f6243a6442e3f98440f4469401f4416447d401943ec445540054390442e3fa243e6447b3fe2442b4492402b441d448f402244134483402143fe448f4011","S-HALL1/hall1":"17841a391e96","S-HALL2/hall2":"30182f703585","S-HALL3/hall3":"1b891a0d1d3f","S-HALL4/hall4":"18a714ef1755","S-OUT/ident_cinema":"15b61a512255","S-OUT/hall1":"15e8191c20b1","S-OUT/ad_winter_1":"2041239e2b14","S-OUT/ad_winter_2":"287a2a83329c","S-OUT/ad_winter_3":"15291a8922bb","S-OUT/hall2":"2a122aca334b","S-OUT/trailer_up02":"2041239e2b14","S-OUT/hall3":"1b0e1b312128","S-OUT/ad_cafe":"29122df336d8","S-OUT/hall4":"15fb15051c7a","S-OUT/trailer_up07":"24ba24da2b0c","S-OUT/schedule":"15b61a512255","S-OUT/ad_summer_1":"2041239e2b14"}/* 구운 표 */
+const noread46=/[?&]light46=0(&|$)/.test(location.search)/* 시험(12/29): 표도 안 쓰고 정해 둔 따뜻한 색 */,lights46=new Map()
+function lightOf46(name,at=0){
+ let L=lights46.get(name)
+ if(L===undefined){const h=lightTable46[name];L=null;if(h){L=[];for(let i=0;i<h.length;i+=12)L.push([0,4,8].map(k=>parseInt(h.substr(i+k,4),16)))}lights46.set(name,L)}
+ return L?L[Math.min(L.length-1,Math.max(0,at))]:null
+}
+window.Light46={paint:paint12,still:still12,reel:reel12,of:lightOf46}/* 표 굽기·견주기 도구가 씀 */
 function light46(s,on){
- const v=s.video,key=on?s.loaded+'/'+Math.round(v.currentTime*5):s.name+'/'+s.frame,had=lights46.get(key)
- if(had)return s.light46=had
- if(eye46===undefined){
-  eye46=null
-  try{if(typeof OffscreenCanvas==='function'&&typeof createImageBitmap==='function'){
-   const url=URL.createObjectURL(new Blob(["const c=new OffscreenCanvas(16,9).getContext('2d',{willReadFrequently:true}),f="+sum46+";onmessage=e=>{const [n,im]=e.data;let q=null;try{q=f(c,im)}catch{}im.close();postMessage([n,q])}"],{type:'text/javascript'}))
-   eye46=new Worker(url);URL.revokeObjectURL(url)
-   eye46.onmessage=({data:[n,q]})=>{const k=wait46.get(n);wait46.delete(n);if(k&&q){if(lights46.size>4000)lights46.clear();lights46.set(k.key,q);if((k.s.at46||0)<n){k.s.at46=n;k.s.light46=q}}}
-   eye46.onerror=()=>{eye46=null;wait46.clear()}
-  }}catch{eye46=null}
- }
- if(!eye46||!s.light46&&!on){const q=sum46(s.ctx,on?v:s.paper.canvas);lights46.set(key,q);return s.light46=q}
- let asked=false;for(const k of wait46.values())if(k.key===key)asked=true
- if(!asked&&wait46.size<3){const n=++ask46;wait46.set(n,{key,s});createImageBitmap(on?v:s.paper.canvas).then(im=>eye46?eye46.postMessage([n,im],[im]):im.close()).catch(()=>wait46.delete(n))}
- return s.light46
+ if(noread46)return s.light46??=[21600,18400,14400]
+ const got=on?lightOf46(s.loaded,Math.round(s.video.currentTime*5)):s.frame?.endsWith(' 0')?[4464,6048,9792]/* 그림이 오기 전: 바탕색 #1F2A44 */:lightOf46(s.name+'/'+s.q.file)
+ if(!got&&!lights46.has('?'+s.name)){lights46.set('?'+s.name,null);console.warn('화면 빛 색 표에 없음: '+(on?s.loaded:s.name+'/'+s.q.file))}
+ return s.light46=got||s.light46||[21600,18400,14400]
 }
 function project11(C,camera,center,t,stopped,active){
  const f=new T.Frustum().setFromProjectionMatrix(new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
