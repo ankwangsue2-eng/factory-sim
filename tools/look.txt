@@ -2,3 +2,6 @@
 # python3 tools/esc_side.py out B1 11F
 # python3 tools/esc_side.py out 6F 7F
 # python3 tools/esc_side.py out 8F 9F 10F
+# 샘의 방(미디어아트관 11·12층)
+python3 tools/spring_look.py out 전 '' 11F,12F 875,1160,1290 집,위층
+python3 tools/spring_look.py out 안 '&up43=e' 12F 875,1160,1215,1290 위층
