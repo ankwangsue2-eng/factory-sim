@@ -2554,10 +2554,7 @@ function kitchen26(T,parent,entries,F){
    else {b(0,-.013,2.346,.493,.01,.017,brass)}
   }break;
   case 'hang':log.hn++;hanging(q.board,0,0,2.50,w,d,.60,3.2);break;
-  case 'shutter':
-   b(0,0,2.844,w,d,.30,'#aaa69d',steel);b(0,0,2.828,w,d*.34,.016,ink);
-   for(let t of [-.432,0,.432])support(w*t,0,3.144,3.2);
-   break;
+  case 'shutter':break;/* 천장 속: escalator26.js */
   case 'wicket':case 'sgate':passage(j,q);break;
   case 'sign':
    if(q.label.startsWith('층 안내')){b(0,0,.331,w,d,H,'#584431',oak);
@@ -3436,6 +3433,7 @@ function kitchen26(T,parent,entries,F){
  for(let [j,q]of p.items){
   index=j;group=q.kind;hidden=false;detail=0;band=0;orient(q);
   log.byType[q.kind]=(log.byType[q.kind]||0)+1;
+  if(q.kind==='shutter'){U.bounds[j]=[q.x-q.w/2,q.y-q.w/2,q.x+q.w/2,q.y+q.w/2,3,3.2];continue}/* 천장 속 방화셔터: escalator26.js 가 그림 */
   // 386–486 stay in the survey. Their render bounds now come from
   // the corresponding cooking fixture. 398 (sushi) and 486 (bar) have no canopy.
   if(group==='hood')continue;

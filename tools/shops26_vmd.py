@@ -8,7 +8,7 @@
   door 를 2 m 로 올려 다시 깔아 보니 작은 매장은 행거·평대가 통째로 못 들어가 그대로 둠. 다시 깔면 a26_gate.py 매장 검사 다섯(입구·받침·매대 앞·계산대·뜬 상품)과 shops26_clear.py 의 자리를 꼭 다시 볼 것"""
 import subprocess,sys,os,math,json,re,collections,random,itertools
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
-import shops26_make as mk
+import shops26_make as mk,shops26_case
 from shapely.geometry import Polygon,Point,LineString,box,MultiPolygon
 from shapely.ops import unary_union,transform
 from shapely.affinity import scale
@@ -880,7 +880,7 @@ def first(F,names,R,D,idn):
             if rect(x,y,a,1.24,.1).distance(solid)>.85 and s.room.buffer(-.8).contains(Point(x,y) if not s.e else mirror(Point(x,y))):break
         sh.it[PANEL[n]]=[round(x,3),round(y,3),round(a%(2*math.pi),4)];print('   ',n,'매대',len(sh.fx),[f['w'] for f in sh.fx],'남은 상품',sh.left);n0=len(D['fx']);sh.data(D)
 def write(DATA):
-    f=mk.A+'shops26.js';t=open(f).read();old=json.JSONDecoder().raw_decode(t[t.index('const DATA=')+11:])[0];old.update(DATA)
+    f=mk.A+'shops26.js';t=open(f).read();old=json.JSONDecoder().raw_decode(t[t.index('const DATA=')+11:])[0];old.update(DATA);shops26_case.apply(old,mk.LOTS)   # 유리 덮개 규칙(광수 12/29): 보석 매장은 모두, 다른 매장은 없음
     line='const DATA='+json.dumps(old,ensure_ascii=False,separators=(',',':'))+' //@자료 tools/shops26_vmd.py·shops26_make.py 가 만듦';open(f,'w').write(re.sub(r'(?m)^const DATA=.*//@자료.*$',lambda m:line,t));print('shops26.js 자료',len(line)//1024,'KB')
 if __name__=='__main__':
     if '--넣기' in sys.argv:   # 다른 컴퓨터에서 계산한 D_<층>.json 을 넣음

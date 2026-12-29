@@ -640,6 +640,8 @@ const exact24={
  "ecebe6":[.88,0,.22,0]
 }
 Object.assign(finishTable12,exact24)
+// 넓은 단색 바닥(12/29 광수 "전체적으로 다 질감이"): 영화관 카펫 바닥색 = 5(0.5 m 카펫 타일, 결을 번갈아 돌림), 미술관 나무 바닥색 = 6(0.16 m 널마루). 색·광택은 그대로, 눕힌 면에만.
+for(const [t,keys] of [[5,['2a1e22','22252b','2b2420','1f2a44']],[6,['9b7b55','8c7b64','b79e7c','a58a62']]])for(const k of keys)finishTable12[k][3]=t
 const swatches12=new Map(),list12=Object.entries(finishTable12).filter(([k])=>!exact24[k]).map(([k,v])=>[linear11('#'+k),v])
 function lookup12(c){
  const key=c.clone().convertLinearToSRGB().getHexString()
@@ -690,6 +692,16 @@ function coating12(C,exterior){
     // 돌 물결은 눕힌 면에만: 선 벽에서는 0.7 m 간격 가로 줄무늬로 보여 옆 민벽과 두 가지 마감처럼 갈렸음(12/25 눈검사 I2)
     'if(t12==3.){vec3 up12=cross(dFdx(q12),dFdy(q12));tex12+=.038*step(.5,abs(up12.y)/max(length(up12),1e-9))*cos(p12*4.3+sin(q12.x+.3)*1.5);}',
     'if(t12==4.)tex12+=(n12-.5)*.094;',
+    // 줄눈은 화면 점이 덮는 몫만큼만 칠함 → 멀어지면 저절로 옅어져 떨리지 않음(지하 1층 floor29 와 같은 셈)
+    'if(t12>4.5){vec3 up29=cross(dFdx(q12),dFdy(q12));if(abs(up29.y)>.9*length(up29)){',
+    ' vec2 p29=q12.xz,w29=max(fwidth(p29),vec2(.0001));float f29=max(w29.x,w29.y),k29=1.;',
+    ' if(t12<5.5){vec2 s=vec2(.5),b=floor(p29/s),d=(.5-abs(fract(p29/s)-.5))*s;float turn=mod(b.x+b.y,2.),h=fract(52.982*fract(dot(b,vec2(.06711,.00583))))-.5;',
+    '  k29+=((turn-.5)*.30+h*.12)*(1.-smoothstep(.06,.21,f29))+.16*cos((turn>.5?p29.x:p29.y)*157.)*(1.-smoothstep(.006,.016,f29))+(n12-.5)*.09*detail12;',
+    '  vec2 a=max(vec2(.0004),.75*w29),e=(1.-smoothstep(.002-a,.002+a,d))*min(vec2(1.),.002/a);k29*=1.-.35*max(e.x,e.y);',
+    ' }else{vec2 s=vec2(1.8,.16);float row=floor(p29.y/s.y);p29.x+=mod(row*.7,1.8);vec2 b=floor(p29/s),d=(.5-abs(fract(p29/s)-.5))*s;float h=fract(52.982*fract(dot(b,vec2(.06711,.00583))))-.5;',
+    '  k29+=.26*h*(1.-smoothstep(.02,.075,f29))+.07*sin(p29.y*118.+3.*sin(p29.x*1.7+b.y*2.3)+h*20.)*(1.-smoothstep(.007,.02,f29));',
+    '  vec2 a=max(vec2(.0004),.75*w29),e=(1.-smoothstep(.0012-a,.0012+a,d))*min(vec2(1.),.0012/a);k29*=1.-.6*max(e.x,e.y);}',
+    ' diffuseColor.rgb*=k29;}}',
     'diffuseColor.rgb*=1.+tex12*detail12;'].join('\n'))
    // a24 금속 반사(광수 12/20 "돌려도 균일하게 하는 3D 프로그램 자체를 만져"): 원인 = 해(평행광)의 넓은 반사 무늬.
    // 금속(거칠기 .35~.45)은 해 빛이 넓게 퍼져 비쳐, 카메라를 돌리면 해 쪽 반대에서 본 방향에서만 면 전체가 밝아짐
@@ -6409,16 +6421,8 @@ function service12(C,terrace){
     }));
     
     // B1 market1910 owns the final B1 washroom geometry and entries.
-    // Keep the overhead night shutter in its track in the normal open cut.
-    // There are no split posts in the restored dining area.
-    layer('gateLid');
-    box(38.5,13.968,G+3.14,31,.146,.173,edge);
-    audit.shutters.push([23,54,14]);tally('gateShutters');
-    layer('gate');
-    const shutter=C.dynamic(box(38.5,13.968,G+.018,30.99,.041,3.12,pane));
-    const rail=C.dynamic(box(38.5,13.968,G+.012,31,.058,.055,bronze));
-    C.serviceNight=on=>{shutter.visible=rail.visible=audit.night=!!on};
-    C.serviceNight(false)
+    // 밤마다 y 14 에 내려오던 31 m 유리 셔터(운영 마감용)는 뺌: 그 자리에 푸드홀 식탁·의자가 놓여 의자 32개를 뚫고 지나갔음(12/29). 방화셔터(에스컬 둘레)는 층 자료 그대로
+    C.serviceNight=on=>{audit.night=!!on};
   }
 
   function fireSystems(){
@@ -6808,12 +6812,13 @@ function terrace195A(C){
    'float fleck198=fract(sin(dot(floor(q198*110.),vec2(1.38,3.23)))*126.4);'+
    'diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(.693872,.597202,.450786)*(.94+.12*fleck198),stripSky198);'+
    'diffuseColor.rgb=mix(diffuseColor.rgb,diffuse*vec3(.262251,.144128,.056128),trimSky198);'+
-   'if(abs(skyUV195.y)<.0005 || abs(skyUV195.y+4.177)<.0005 || abs(skyUV195.y-'+capH.toFixed(4)+')<.004){vec2 line=1.-smoothstep(vec2(0.),width,edge);'+
+   // 7층 아치 데크 바닥은 -4.175 인데 -4.177±.0005 만 돌판으로 쳐서 민 색이던 것(12/29) → 넓힘
+   'if(abs(skyUV195.y)<.0005 || abs(skyUV195.y+4.177)<.004 || abs(skyUV195.y-'+capH.toFixed(4)+')<.004){vec2 line=1.-smoothstep(vec2(0.),width,edge);'+
    'vec2 fine=line*min(vec2(1.),vec2(.0033,.00166)/width);float hash=fract(sin(dot(floor(t),vec2(1.62,4.73)))*178.63);float seed=uv.x*16.+sin(uv.x*23.)*.65+cos(uv.y*4.+uv.x*3.)*.44;float veins=sin(seed)*sin(uv.y*3.1+uv.x*4.6)+.44*cos(seed*1.7-uv.y);'+
    'float terraceShade=1.-.16*step(62.,-skyUV195.z)*(1.-smoothstep(.17,1.35,7.5-abs(skyUV195.x-40.)))-.17*(1.-smoothstep(.0,.45,abs(uv.y-16.)));'+
    'float ix=clamp(floor((skyUV195.x-40.)/4.40+.5),-1.,1.);vec2 d=vec2(skyUV195.x-40.-ix*4.4,uv.y-14.4);'+
    'float shade=1.-smoothstep(.97,1.52,length(d+vec2(.34,-.22)));terraceShade-=.09*shade+.18*(1.-smoothstep(.96,1.21,max(abs(d.x),abs(d.y))));'+
-   'vec2 aLoc=vec2(skyUV195.x,-skyUV195.z);vec2 parasol=vec2(abs(aLoc.x-40.),aLoc.y-59.6);float dTable=min(length(parasol-vec2(14.,0.)),length(parasol-vec2(10.5,0.)));terraceShade-=.16*(1.-smoothstep(.85,1.07,dTable));terraceShade-=.2*(1.-smoothstep(.22,.61,abs(aLoc.y-53.04)))*(1.-smoothstep(5.87,6.43,abs(aLoc.x-40.)));if(skyUV195.y< -4.)terraceShade*=.56+.34*(1.-smoothstep(2.55,4.55,length(aLoc-vec2(40.,69.65))));diffuseColor.rgb*=terraceShade*(1.-max(fine.x,fine.y)*.44+(.014*veins+.06*(hash-.5))*(1.-smoothstep(.035,.17,width.x)));}'+
+   'vec2 aLoc=vec2(skyUV195.x,-skyUV195.z);vec2 parasol=vec2(abs(aLoc.x-40.),aLoc.y-59.6);float dTable=min(length(parasol-vec2(14.,0.)),length(parasol-vec2(10.5,0.)));terraceShade-=.16*(1.-smoothstep(.85,1.07,dTable));terraceShade-=.2*(1.-smoothstep(.22,.61,abs(aLoc.y-53.04)))*(1.-smoothstep(5.87,6.43,abs(aLoc.x-40.)));if(skyUV195.y< -4.)terraceShade*=.84+.10*(1.-smoothstep(2.55,4.55,length(aLoc-vec2(40.,69.65))));diffuseColor.rgb*=terraceShade*(1.-max(fine.x,fine.y)*.44+(.014*veins+.06*(hash-.5))*(1.-smoothstep(.035,.17,width.x)));}'+
    // 쉼터 바닥: 탁자·소파 밑과 화단 옆 그늘
    'vec2 pr27=vec2(skyUV195.x,-skyUV195.z);if(pr27.y<52.&&abs(skyUV195.y-'+(capH+.001).toFixed(4)+')<.003){float s27=.20*(1.-smoothstep(.40,1.15,'+least('pr27',duo)+'))+.20*(1.-smoothstep(.75,1.45,'+least('pr27',nook)+'));'+
    'float w27=pr27.x<40.?min(pr27.x-30.12,33.38-pr27.x):49.88-pr27.x;s27+=.16*(1.-smoothstep(-.05,.28,w27))*step(pr27.y,50.25);s27+=.16*(1.-smoothstep(-.05,.28,pr27.y-40.57));diffuseColor.rgb*=1.-min(.32,s27);}')
@@ -13216,6 +13221,9 @@ function cafe12(C,opts={}){
     ' vec2 stamp=texture2D(contactCafe,(p12-vec2(18.,35.))/vec2(44.,32.)).rg;',
     ' if(abs(floor12-'+(top-4).toFixed(1)+')<.1){shade12=mix(1.,stamp.r,.8);warm12=stamp.g;}',
     '}',
+    // 6층 카페 분홍 테라조: 돌알만 있고 줄눈이 없어 보통 거리에서 민 색이던 것(12/29) → 0.6 m 판마다 옅게 다른 색 + 줄눈
+    'if(abs(cell-3.)<.3){vec3 up29=cross(dFdx(plan12),dFdy(plan12));if(abs(up29.z)>.9*length(up29)){vec2 s=vec2(.6),w29=max(fwidth(p12),vec2(.0001)),b=floor(p12/s),d=(.5-abs(fract(p12/s)-.5))*s,a=max(vec2(.0004),.75*w29),e=(1.-smoothstep(.0025-a,.0025+a,d))*min(vec2(1.),.0025/a);',
+    ' diffuseColor.rgb*=(1.+(.10*(noise12(b+3.7)-.5)+.07*(mod(b.x+b.y,2.)-.5))*(1.-smoothstep(.07,.25,max(w29.x,w29.y))))*(1.-.62*max(e.x,e.y));}}',
     'if(pix<.10 && cell>.5){',
     ' float fine=1.-smoothstep(.035,.10,pix); vec3 paint12=diffuseColor.rgb;',
     ' if(cell<1.5){', // Flat top hexagons, 120 mm sides
@@ -13231,7 +13239,7 @@ function cafe12(C,opts={}){
     '  if(cell<2.5 || abs(cell-8.)<.25){bool deck198=cell>7.5;paint12=mix(paint12,deck198?vec3(0.155926,0.084376,0.039546) /*#6E5238*/:vec3(0.061246,0.033105,0.013702) /*#46331F*/,.13*noise12(floor(uv*vec2(7.,179.))));paint12=mix(paint12,deck198?vec3(0.042311,0.025187,0.014444) /*#3A2C20*/:vec3(0.027321,0.015209,0.007499) /*#2E2115*/,edge12(min(seam.x,seam.y),deck198?.004:.002,pix*.35));}',
     ' }else if(cell<3.5){',
     '  float n=noise12(floor(p12*20.));float r=length(fract(p12*20.)-.5);',
-    '  paint12=mix(paint12,n<.38?vec3(0.485150,0.623960,0.381326) /*#B9CFA6*/:n<.73?vec3(0.693872,0.323143,0.351533) /*#D99AA0*/:vec3(0.904661,0.863157,0.822786) /*#F4EFEA*/,step(r,.03+.09*fract(n*6.7))*(1.-smoothstep(.005,.022,pix)));',
+    '  paint12=mix(paint12,n<.38?vec3(0.485150,0.623960,0.381326) /*#B9CFA6*/:n<.73?vec3(0.693872,0.323143,0.351533) /*#D99AA0*/:vec3(0.904661,0.863157,0.822786) /*#F4EFEA*/,step(r,.03+.09*fract(n*6.7))*(1.-smoothstep(.012,.045,pix)));',
     ' }else if(cell<4.5){',
     '  vec2 seam=abs(fract(p12/vec2(1.2,.6)+.5)-.5)*vec2(1.2,.6);',
     '  paint12=mix(paint12,vec3(0.018500,0.016807,0.015209) /*#252321*/,step(.92,noise12(floor(p12*540.)))*(1.-smoothstep(.001,.003,pix)));paint12=mix(paint12,vec3(0.012983,0.011612,0.010960) /*#1E1C1B*/,edge12(min(seam.x,seam.y),.002,pix*.25));',
