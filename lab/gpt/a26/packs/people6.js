@@ -7197,6 +7197,16 @@ function chairView9(T,root,f,seats,{ground=0,scene,redraw=()=>{},skip=null}={}){
   for(const i of done)p.setXYZ(i,C[own[i]][0]-q.at[0],S[i*3+1],C[own[i]][1]-q.at[1])
   // 같은 높이의 세모가 납작하게 남지 않게 한 점으로
   for(const i of done)p.setY(i,-50);const u=p.isInterleavedBufferAttribute?p.data:p;if(u.updateRange)u.updateRange.count=-1;u.needsUpdate=true;q.hidden=(q.hidden||[]).concat([...done]);build(q);return true}
+ // 거둔 뒤에 담긴 같은 의자의 세모(보는 쪽이 바뀌어 새로 그리는 뒷면): 점 몇 개는 이미 50 m 밑이라 길게 늘어나 아래층 유리로 초록·검은 기둥처럼 보였음(8층, 12/29) → 마저 거둠
+ function late(q){const {o,p,own}=q,g=o.geometry,I=g.index;if(!I)return false
+  if(!q.dead){q.dead=new Uint8Array(p.count);q.have=new Set();for(const i of q.hidden)q.dead[i]=1;for(const L of q.tris.values())for(const P of L.values())for(let k=0;k<P.length;k+=3)q.have.add(P[k]*p.count+P[k+1])}
+  const D=g.drawRange,A=I.array,end=min(I.count,D.start+(D.count===Infinity?I.count:D.count)),S=q.src.P,dead=q.dead,add=[]
+  for(let k=D.start;k+2<end;k+=3){const a=A[k],b=A[k+1],c=A[k+2];if(!dead[a]&&!dead[b]&&!dead[c]||a===b&&b===c||q.have.has(a*p.count+b))continue;const j=own[a];if(j<0||own[b]!==j||own[c]!==j||!q.tris.has(j))continue
+   q.have.add(a*p.count+b);let mi=-1;if(Array.isArray(o.material))for(const G of g.groups)if(k>=G.start&&k<G.start+G.count)mi=G.materialIndex
+   const L=q.tris.get(j);let P=L.get(mi);if(!P)L.set(mi,P=[]);P.push(a,b,c);add.push(a,b,c)}
+  if(!add.length)return false
+  for(const i of add)if(!dead[i]){dead[i]=1;q.hidden.push(i);S[i*3]=p.getX(i);S[i*3+1]=p.getY(i);S[i*3+2]=p.getZ(i);p.setXYZ(i,C[own[i]][0]-q.at[0],-50,C[own[i]][1]-q.at[1])}
+  const u=p.isInterleavedBufferAttribute?p.data:p;if(u.updateRange)u.updateRange.count=-1;u.needsUpdate=true;build(q);for(const j of f.seat9.pose.keys())if(q.tris.has(j))move(j,seats.chair(f,j));return true}
  function build(q){const {o,g}=q,mats=new Set();for(const L of q.tris.values())for(const k of L.keys())mats.add(k);q.parts?.forEach(m=>{group.remove(m.mesh);m.mesh.geometry.dispose()});q.parts=[]
   for(const mi of mats){const map=new Map(),order=[],own=[],idx=[],span=new Map();for(const [j,L] of q.tris){const P=L.get(mi);if(!P)continue;const a=order.length;for(const i of P){let n=map.get(i);if(n===undefined){map.set(i,n=order.length);order.push(i)}idx.push(n)}span.set(j,[a,order.length])}
    const ng=new T.BufferGeometry(),S=q.src.P;for(const [name,a] of Object.entries(g.attributes)){const s=a.itemSize,A=a.isInterleavedBufferAttribute?a.data.array:a.array,st=a.isInterleavedBufferAttribute?a.data.stride:s,o0=a.isInterleavedBufferAttribute?a.offset:0
@@ -7221,7 +7231,7 @@ function chairView9(T,root,f,seats,{ground=0,scene,redraw=()=>{},skip=null}={}){
  function scan(){const t=performance.now();root.traverse(o=>{if(!o.isMesh||!o.geometry?.attributes?.position)return;let q=E.get(o)
    if(!q){if(!shown(o))return;q=first(o)}const G=o.geometry;if(q.g!==G&&(q.inst||G.attributes.position!==q.p))return
    if(q.inst){const n=o.instanceMatrix.version+o.count*1e7;if(n===q.ver||!shown(o))return;pick(q);q.ver=o.instanceMatrix.version+o.count*1e7;return}
-   if(!q.own||!q.wait.size)return;const n=(G.index?.version||0)+(G.drawRange.count===Infinity?0:G.drawRange.count)*1e5+G.id*1e13;if(n===q.ver||!shown(o))return;q.ver=n;harvest(q)})
+   if(!q.own||!q.wait.size&&!(q.hidden&&(q.calm||0)<60))return;const n=(G.index?.version||0)+(G.drawRange.count===Infinity?0:G.drawRange.count)*1e5+G.id*1e13;if(n===q.ver||!shown(o))return;q.ver=n;if(q.wait.size&&harvest(q))q.dead=null;if(q.hidden)q.calm=late(q)?0:(q.calm||0)+1})
   stats.scans++;stats.ms=max(stats.ms,performance.now()-t)}
  const mine=function(...a){mine.prev?.apply(this,a);try{scan()}catch(e){console.warn('[사람] 의자 떼기',e)}};mine.prev=root.onBeforeRender;root.onBeforeRender=mine
  scene.add(group);redraw()
