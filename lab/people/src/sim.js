@@ -245,7 +245,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    let start=Math.floor(random()*arr.length),best=null,score=1e9
    for(let i=0;i<arr.length;i++){
      let v=arr[(start+i)%arr.length],p=v.q||v.seat||v
-     if(v.reserved38||v.courtBusy38||v.owner||nav.shut37?.(p[0],p[1])||v.only&&(!who6||v.only!==sexOf(who6))||filter&&!filter(v)||nav.part&&!nav.same(x,y,p)||nav.near(p[0],p[1],null,range?.74:.56)||!(p[3]>=0)&&nav.f7&&(landing7(nav.f7,p[0],p[1])||range&&full7(nav.f7,p[0],p[1],who6))||p[3]>=0&&seatBusy(frames[nav.key],p,who6))continue
+     if(v.reserved38||v.courtBusy38||v.owner||nav.shut37?.(p[0],p[1])||v.only&&(!who6||v.only!==sexOf(who6))||filter&&!filter(v)||nav.part&&!nav.same(x,y,p)||nav.near(p[0],p[1],null,range?.74:.56)||(p[3]>=0?!nav.kneeRoom(p,null):nav.legs(p[0],p[1],null))||!(p[3]>=0)&&nav.f7&&(landing7(nav.f7,p[0],p[1])||range&&full7(nav.f7,p[0],p[1],who6))||p[3]>=0&&seatBusy(frames[nav.key],p,who6))continue
      if(!range){if(!v.blockedExit29&&!nav.inWC38(p[0],p[1]))return v;continue}
      // 대기 위치와 겹치는 벤치만 건너뛴다. 다른 자리의 추첨 순서는 유지한다.
      let s=dsq(p[0]-x,p[1]-y)+random()*range

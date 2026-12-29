@@ -27,7 +27,7 @@ function routing(n){
     let v=links[i];if(mark[v]===stamp||f.bar&&f.bar[v]&&!f.bar[u]&&f[v]>0||n.shut&&n.shut[v]||n.privy[v]&&!n.privy[start]&&n.privy[v]!==own6)continue
     mark[v]=stamp
     let x=X[v],y=Y[v],dd=dsq(x-a.x,y-a.y)
-    if(dd>radius*radius*.08||dd<24&&near(x,y,a,.555))continue
+    if(dd>radius*radius*.08||dd<24&&(near(x,y,a,.555)||n.legs(x,y,a)))continue
     if(u===start&&!line(a.x,a.y,x,y,a.chair>=0?.212:.264,a.chair))continue
     parent[v]=u;stack[tail++]=v
     let score=f[v]+Math.sqrt(dsq(x-goal[0],y-goal[1]))*.25
@@ -48,7 +48,7 @@ function routing(n){
   const L=[],h=n.bin(a.x,a.y);for(let k=h-360;k<=h+360;k+=90)for(let j=k-4;j<=k+4;j++){const q=n.bins[j];if(q)for(const o of q)if(o!==a&&o.master!==a&&!(a.party29&&o.party29===a.party29)&&(!o.goal||o.chair>=0&&!(o.exitChair>=0)&&!o.goal)&&!o.cart7)L.push(o)}
   if(!L.length)return null
   const bar=Uint8Array.from(was||n.privy);let m=0
-  for(const o of L)for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const i=ids[grid(o.x,o.y)+y*nx+x];if(i>=0&&i!==goal&&!bar[i]&&dsq(X[i]-o.x,Y[i]-o.y)<.27){bar[i]=9;m++}}
+  for(const o of L)for(let y=-3;y<=3;y++)for(let x=-3;x<=3;x++){const i=ids[grid(o.x,o.y)+y*nx+x];if(i>=0&&i!==goal&&!bar[i]&&(dsq(X[i]-o.x,Y[i]-o.y)<.27||o.chair>=0&&dsq(X[i]-o.x-.42*Math.sin(o.a),Y[i]-o.y-.42*Math.cos(o.a))<.09/* 무릎·발 */)){bar[i]=9;m++}}
   if(!m)return null
   const w=distanceMap(n.N,links,deg,n.cost,X,Y,work44,goal,bar);w.bar=bar;return w
  }
@@ -70,7 +70,7 @@ function routing(n){
   return null
  }
  // 이미 너무 가까우면(카트가 옆에 서거나 돌 때) 멀어지는 걸음은 디딜 수 있음
- function crowd(a,x,y){const o=near(x,y,a,bufferRadius),soft=o=>o.ghost||o.seat9||o.cart7||a.cart7||o.party29||a.party29/* 일행은 0.52 m 까지 붙어 걸으므로, 그 옆에 선 사람이 멀어지는 걸음은 디딜 수 있어야 함 */;if(!o||!soft(o))return o;const away=o=>soft(o)&&dsq(o.x-x,o.y-y)>dsq(o.x-a.x,o.y-a.y)+1e-5
+ function crowd(a,x,y){const leg=n.legs(x,y,a);if(leg)return leg;const o=near(x,y,a,bufferRadius),soft=o=>o.ghost||o.seat9||o.cart7||a.cart7||o.party29||a.party29/* 일행은 0.52 m 까지 붙어 걸으므로, 그 옆에 선 사람이 멀어지는 걸음은 디딜 수 있어야 함 */;if(!o||!soft(o))return o;const away=o=>soft(o)&&dsq(o.x-x,o.y-y)>dsq(o.x-a.x,o.y-a.y)+1e-5
   if(!away(o))return o;const h=n.bin(x,y) // 카트는 앞뒤 두 점이라, 한 점에서 멀어지며 다른 점에 다가가는 걸음도 막음
   for(let k=h-90;k<=h+90;k+=90)for(let j=k-1;j<=k+1;j++){const q=n.bins[j];if(q)for(const v of q)if(v!==o&&v!==a&&v.master!==a&&dsq(v.x-x,v.y-y)<bufferRadius*bufferRadius&&!away(v))return v}
   return null}

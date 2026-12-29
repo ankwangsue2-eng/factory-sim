@@ -1,5 +1,6 @@
 """기어감·주저앉음·미끄러짐·옆걸음·떠 있음 검사(전 층, 느린 화면). 광수 12/27 "9층 바닥을 기어가는 사람".
-한 명령: python3 tools/body_check.py <나올 폴더> [층,층… 또는 전층] [한 장 초=.3 | 처음~끝 뒤섞임] [초=45] [--from=<a26 주소>]
+한 명령: python3 tools/body_check.py <나올 폴더> [층,층… 또는 전층] [한 장 초=.3 | 처음~끝 뒤섞임] [초=45] [--from=<a26 주소>] [--빨리] [--seed=<시작값>]
+--빨리 = 그래픽 그리기만 빼고(관절 셈은 똑같이) 재서 게임 시간 몇 분을 한 번에. 걸린 순간만 사진. 시작값을 바꿔 여러 번 돌릴 때(12/30)
 게임을 진짜로 열어 층 전체를 보며 한 장 한 장 그리고, 그린 관절(화면에 나가는 바로 그 값)로 그 층의 모두를 셈. 걸리면 그 순간의 속값(앞뒤 여섯 장: 관절을 새로 풀었나·앉음값·의자 대본)을 적고 가까이서 찍음(걸린 까닭_층_사람.jpg).
 세는 것: 기어감(걷는데 골반·머리가 낮음) · 주저앉음(까닭 없이 골반이 낮음) · 발 남음(발이 다리보다 멂·두 발이 다 몸 밖) · 미끄러짐(두 장 이어서 몸은 가는데 다리 모양이 그대로) · 옆걸음(두 장 이어서) · 떠 있음/묻힘 · 무릎이 식탁 위 · 짐이 손에서 떨어짐 · 까닭 없이 숙임 · 서로 겹침 · 앉은 발이 뜸 · 앉은 허벅지 기욺 · 의자와 몸 방향 다름 · 앉은판 가운데서 벗어남 · 한 자리에 둘 · 앉은 다리에 몸이 닿음 · 빈손으로 두 팔 뻗음 · 팔 들고 멈춤
 깃허브: tools/look.txt 에 적고 sh tools/look.sh <이름-번호>. 끝값 0 = 모두 0명"""
@@ -7,8 +8,9 @@ import sys,os,json,time
 from playwright.sync_api import sync_playwright
 arg=[a for a in sys.argv[1:] if not a.startswith('--')];out=arg[0];ALL='B2,B1,1F,2F,3F,4F,5F,6F,7F,8F,9F,10F,11F,12F,13F,14F,15F,16F,17F'
 fl=arg[1] if len(arg)>1 else '전층';fl=(ALL if fl=='전층' else fl).split(',');dt=(arg[2] if len(arg)>2 else '.3').split('~');dt=[float(dt[0]),float(dt[-1])];sec=float(arg[3]) if len(arg)>3 else 45
+FAST='--빨리' in sys.argv;SEED=next((a[7:] for a in sys.argv if a.startswith('--seed=')),'')
 os.makedirs(out,exist_ok=True);exe=os.environ.get('CHROME_EXE');port=os.environ.get('PORT','8977')
-SET=r'''([d0,d1])=>{const L=Life20,D=window.Day33,go=L.advance.bind(L),day=D?.advance?.bind(D);L.advance=()=>{};if(D)D.advance=()=>{}
+SET=r'''([d0,d1,fast,trace])=>{let S9_T;const L=Life20,D=window.Day33,go=L.advance.bind(L),day=D?.advance?.bind(D);L.advance=()=>{};if(D)D.advance=()=>{}
  const e=People6.live,B=e.batch,u=B.update;globalThis.Calc46=(a,m,out,at,t)=>{SOLVED.add(a)};const SOLVED=new Set()
  // 걸린 순간의 속값: 사람마다 그린 장 여섯 개를 남김. 푼=새로 풂/옮=지난 관절을 옮겨 씀/큼=늘 새로 풂 · 앉음값은 그리는 순간 → (걸리면) 재는 순간
  window.LOG9={n:0,late:{},of:new Map(),text:a=>(LOG9.of.get(a)||[]).join(' ⟶ ')+` ⟶ 재는 순간 앉음값 ${(+a.sit4||0).toFixed(3)} 시각 ${(e.sim.clock%1000).toFixed(3)}`}
@@ -19,9 +21,11 @@ SET=r'''([d0,d1])=>{const L=Life20,D=window.Day33,go=L.advance.bind(L),day=D?.ad
    L.push(`#${LOG9.n} ${(T%1000).toFixed(3)} ${how}${q[1]==null?'':'('+(T-q[1]).toFixed(3)+'초 전)'} 키${(+a.screenHeight||0).toFixed(1)} ${q[0]} 골반${hip.toFixed(2)} 발목${M[k+67].toFixed(2)}/${M[k+103].toFixed(2)} 자리${a.rx.toFixed(2)},${a.ry.toFixed(2)}`);if(L.length>6)L.shift();LOG9.of.set(a,L)}
   window.CAP9={t:T,raw:o.slice(),m:B.matrices.slice(0,o.length*288),n:o.length};return v}
  let s=7;const step=()=>d1>d0?d0+(d1-d0)*((s=Math.imul(s,1664525)+1013904223>>>0)/4294967296):d0
+ if(trace){const [id,t0,t1]=trace.split(',').map(Number),f=v=>v==null?'-':(+v).toFixed(3);S9_T=()=>{const a=e.sim.active.find(a=>a.id===id),t=e.sim.clock;if(!a||t%1000<t0||t%1000>t1)return;const b=a.tile38||{},v=globalThis.Audit39?.track?.(a)||{};console.log(`따라가기 ${f(t%1000)} ${a.state} 그림 ${f(a.rx)},${f(a.ry)} 몸 ${f(a.ra*57.3)}도 · 셈 ${f(a.x)},${f(a.y)} ${f(a.a*57.3)}도 · 걸은 쪽 ${f(b.angle*57.3)}도 맞춘 쪽 ${f(v.h*57.3)}도/${f(v.r*57.3)}도 · 갈 곳 ${a.goal?a.goal.slice(0,2).map(f):'-'}`)}}
  // 그리는 순간의 명단과 관절을 같이 베낌(나중에 읽으면 다른 그리기가 줄을 바꿔 놓음)
- window.S9={go(){const d=step(),n=Math.ceil(d/.17-1e-9);for(let i=0;i<n;i++){day?.(d/n);go(d/n)}return d}/* 게임은 한 장에 0.17초보다 많이 안 감(index.html tick): 0.3초를 한 번에 밀면 게임에 없는 걸음이 됨(16층 110번 미끄러짐. 0.05초로 재면 걷는 창 17,760번 가운데 0) */,/* 화면은 새 셰이더·그림을 올리는 동안 그리기를 거름(GPU46): 두 번만 기다리면 2초 전에 그린 몸을 지금 상태와 견줘 '앉았는데 선 몸'으로 셌음(16층 77·80·85, 17층 32, 12/29). 지금 시각으로 그려질 때까지 기다리고, 끝내 안 그려지면 그 장은 안 잼 */
-  miss:0,async paint(){const t0=performance.now();for(;;){dirty=true;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(window.CAP9?.t===e.sim.clock)return true;if(performance.now()-t0>45000){S9.miss++;return false}}},last:new Map(),bad:{},who:{},why:{},n:0,walk:0,sit:0,bag:0,frames:0}
+ if(fast){const p0=L.paint;L.paint=function(k,R,c){if(!S9.gl||S9.gl!==R){S9.gl=Object.create(R);S9.cam=c}return p0.call(this,k,R,c)}}
+ window.S9={go(){const d=step(),n=Math.ceil(d/.17-1e-9);for(let i=0;i<n;i++){day?.(d/n);go(d/n);S9.trace?.()}return d}/* 게임은 한 장에 0.17초보다 많이 안 감(index.html tick): 0.3초를 한 번에 밀면 게임에 없는 걸음이 됨(16층 110번 미끄러짐. 0.05초로 재면 걷는 창 17,760번 가운데 0) */,/* 화면은 새 셰이더·그림을 올리는 동안 그리기를 거름(GPU46): 두 번만 기다리면 2초 전에 그린 몸을 지금 상태와 견줘 '앉았는데 선 몸'으로 셌음(16층 77·80·85, 17층 32, 12/29). 지금 시각으로 그려질 때까지 기다리고, 끝내 안 그려지면 그 장은 안 잼 */
+  trace:()=>S9_T?.(),miss:0,async paint(real){if(fast&&!real&&S9.cam){const R=S9.gl;R.render=()=>{};R.renderLists?.dispose?.();L.paint(e.key,R,S9.cam);L.paint(e.key,R,S9.cam)/* 진짜 화면처럼 한 걸음에 두 번(한 장 걸러 셈: 두 박자) */;if((S9.n9=(S9.n9||0)+1)%20===0)await new Promise(r=>setTimeout(r,0));if(window.CAP9?.t===e.sim.clock)return true}const t0=performance.now();for(;;){dirty=true;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));if(window.CAP9?.t===e.sim.clock)return true;if(performance.now()-t0>45000){S9.miss++;return false}}},last:new Map(),bad:{},who:{},why:{},n:0,walk:0,sit:0,bag:0,frames:0}
 }'''
 RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G=PEOPLE_FLOOR[e.key].ground,{hypot,sin,cos,abs,min,max,atan2,PI}=Math,shots=[]
  let live;const KEYS=['play6','cue29','act7','hands7','hand7','hand8','bag7','tuck6','wave6','target','duty36','errand36','tap7','sale7','wc33','o35','v36','moment17','crate','pose']
@@ -54,6 +58,7 @@ RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G
    stand.push([a,x,z,at(1,0),at(1,2),at(2,0),at(2,2)]);{const j=k+12,tilt=Math.acos(max(-1,min(1,B[j+5]/(hypot(B[j+1],B[j+5],B[j+9])||1))))*180/PI;if(tilt>38){const w=w0(a);if(!w)mark('까닭 없이 숙임',(tilt|0)+'도');else{const q='숙임 '+w+' '+a.state;S.why[q]=(S.why[q]||0)+1}}}
    {const m=live?.get(a),hold=a.show17>=s.clock-.01||a.v36?.carry||a.tray||a.tray6||a.cart7||a.pram6||a.hands7||a.hand7||a.bag7||a.hand8||a.crate||a.act7||a.reach6?.k>.05||a.target||a.play6||a.wc33||a.sale7||a.tap7||a.duty36||m&&(tool17(a,m)||m.c.prop||m.c.stage?.items?.length)
     const arm=[11,14].map(j=>[((at(j,0)-x)*n+(at(j,2)-z)*c)/H,(at(j,1)-base)/H]);cur.arm=!hold&&!a.assets?.length&&arm.every(v=>v[0]>.36&&v[1]>.8&&v[1]<1.45)&&!(topAt(a)&&arm.every(v=>v[1]*H<topAt(a)+.24*H))?(p?.arm||0)+1:0;if(cur.arm===3)mark('빈손으로 두 팔 뻗음',(desk(a)?'앞에 대 있음 ':'')+arm.map(v=>v.map(q=>q.toFixed(2)).join('/'))+' '+Object.keys(a).filter(k=>a[k]&&typeof a[k]==='object'&&!/^(f|foot|four|actor4|motion4|draw|look|field|attention|record|goal|slot)$/.test(k)).join())}
+   {const u=p?a.rx-p.gx:0,v=p?a.ry-p.gz:0,q=hypot(u,v);cur.u=u;cur.v=v;if(p?.u!=null&&q>.07&&hypot(p.u,p.v)>.07&&!a.cart7){const k=atan2(p.u*v-p.v*u,p.u*u+p.v*v);cur.k=k;if(abs(k)>.9&&p.k*k<0&&abs(p.k)>.9){S.shake=(S.shake||0)+1;(S.shook??=new Set()).add(a.id)}}}// 떨림: 걷는 쪽이 한 장마다 좌우로 50도 넘게 번갈아 바뀜
    const D=p?hypot(x-p.x,z-p.z):0,move=D>.15&&D<2;if(move)S.walk++
    const w=why(a);if(hip<.76||head<.72){const go=p?hypot(a.rx-p.gx,a.ry-p.gz):0;if(move&&(go>.1||!(a.reach6?.drop>.03)))/* 아래 칸 물건을 집느라 숙이면 엉덩이만 뒤로 15 cm 옮겨 감: 몸 자리가 안 움직였으면 걷는 것이 아님 */mark('기어감',`한 장에 ${D.toFixed(2)} m`);else if(!w)mark('주저앉음');else S.why[w+' '+a.state]=(S.why[w+' '+a.state]||0)+1}
    const len=ank.map(v=>hypot(v[0],v[2])/H),mid=hypot(ank[0][0]+ank[1][0],ank[0][2]+ank[1][2])/2/H,wide=hypot(ank[0][0]-ank[1][0],ank[0][2]-ank[1][2])/H
@@ -79,21 +84,25 @@ with sync_playwright() as w:
   for F in fl:
     T=time.time();b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
     p=b.new_page(viewport={'width':360,'height':440},device_scale_factor=1);p.set_default_timeout(900000);er=[];p.on('pageerror',lambda e:er.append(str(e)[:300]))
-    p.add_init_script('{const s=window.setTimeout;window.setTimeout=(f,ms,...a)=>s(f,ms>=8000?ms*12:ms,...a)}')
-    p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1'+os.environ.get('Q',''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
+    p.on('console',lambda m:print('     ',m.text,flush=True) if m.text.startswith('따라가기') else None);p.add_init_script('{const s=window.setTimeout;window.setTimeout=(f,ms,...a)=>s(f,ms>=8000?ms*12:ms,...a)}')
+    for kv in filter(None,os.environ.get('SWAP','').split(',')):# 전·후 견주기: SWAP=home38.js=/경로/옛것.js
+      n,f=kv.split('=');p.route(f'**/{n}*',lambda q,f=f:q.fulfill(path=f,content_type='text/javascript'))
+    p.goto(f'http://127.0.0.1:{port}/a26/index.html?people=1'+os.environ.get('Q','')+(f'&seed={SEED}' if SEED else ''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}')
     p.evaluate('async k=>{for(let i=0;i<8;i++)try{await enterFloor(k);return}catch(e){if(i>6)throw e;await new Promise(r=>setTimeout(r,2500))}}',F);p.evaluate('async()=>{for(let i=0;i<1800&&window.People6?.live&&!People6.live.on;i++)await new Promise(r=>setTimeout(r,100))}');p.wait_for_timeout(2500)
-    p.evaluate(SET,dt);y=p.evaluate('()=>readPose()[1]');far=[300,y,-14,.4,.95,130];p.evaluate(VIEW,far);p.wait_for_timeout(600);p.evaluate('async()=>{for(let i=0;i<12;i++)S9.go();await S9.paint();S9.last.clear()}');p.screenshot(path=f'{out}/{F}_전체.jpg',type='jpeg',quality=70);t=0
+    p.evaluate(SET,dt+[FAST,os.environ.get('TRACE','')]);y=p.evaluate('()=>readPose()[1]');far=[300,y,-14,.4,.95,130];p.evaluate(VIEW,far);p.wait_for_timeout(600);p.evaluate('async()=>{for(let i=0;i<12;i++)S9.go();await S9.paint(true);S9.last.clear()}');p.screenshot(path=f'{out}/{F}_전체.jpg',type='jpeg',quality=70);t=0
     while t<sec:
       r=p.evaluate(RUN,[sec-t,3]);t+=r['t']
       for kind,i,x,z,a,s,g in r['shots']:
-        print('  ',F,kind,i,s,flush=True);print('      속값:',g,flush=True);p.evaluate(VIEW,[x,y+.7,z,a+.9,.95,4.2]);p.wait_for_timeout(500);p.evaluate('()=>S9.paint()');p.screenshot(path=f'{out}/{kind}_{F}_{i}.jpg'.replace(' ','_'),type='jpeg',quality=88)
-      if r['shots']:p.evaluate(VIEW,far);p.evaluate('()=>S9.paint()')
-    q=p.evaluate('()=>({n:S9.n,walk:S9.walk,sit:S9.sit,bag:S9.bag,slip1:S9.slip1||0,bag1:S9.bag1||0,late:[LOG9.moved||0,LOG9.twice||0,Object.values(LOG9.late).length,Math.max(0,...Object.values(LOG9.late))],frames:S9.frames,miss:S9.miss,why:S9.why,bad:Object.fromEntries(Object.entries(S9.bad).map(([k,v])=>[k,[v.n,Object.keys(v.who).length]])),on:CAP9.n,foot:(S9.feet||[]).sort((a,b)=>a-b)[(S9.feet||[]).length>>1]})');k=sum(v[1] for v in q['bad'].values());tot+=k;err+=er
+        print('  ',F,kind,i,s,flush=True);print('      속값:',g,flush=True);p.evaluate(VIEW,[x,y+.7,z,a+.9,.95,4.2]);p.wait_for_timeout(500);p.evaluate('()=>S9.paint(true)');p.screenshot(path=f'{out}/{kind}_{F}_{i}.jpg'.replace(' ','_'),type='jpeg',quality=88)
+      if r['shots']:p.evaluate(VIEW,far);p.evaluate('()=>S9.paint(true)')
+    q=p.evaluate('()=>({n:S9.n,walk:S9.walk,sit:S9.sit,bag:S9.bag,slip1:S9.slip1||0,bag1:S9.bag1||0,shake:[S9.shake||0,S9.shook?.size||0],late:[LOG9.moved||0,LOG9.twice||0,Object.values(LOG9.late).length,Math.max(0,...Object.values(LOG9.late))],frames:S9.frames,miss:S9.miss,why:S9.why,bad:Object.fromEntries(Object.entries(S9.bad).map(([k,v])=>[k,[v.n,Object.keys(v.who).length]])),on:CAP9.n,foot:(S9.feet||[]).sort((a,b)=>a-b)[(S9.feet||[]).length>>1]})');k=sum(v[1] for v in q['bad'].values());tot+=k;err+=er
     print(f"[{F}] 한 장 {'~'.join(map(str,dt)) if dt[0]!=dt[1] else dt[0]}초 {q['frames']}장 · 한 번에 {q['on']}명 · 잰 수 {q['n']}(걷는 중 {q['walk']}, 앉음 {q['sit']}, 손 짐 {q['bag']}, 앉은 발목 가운데 {q.get('foot') or 0:.3f} m) · "+(' · '.join(f'{a} {v[0]}번({v[1]}명)' for a,v in q['bad'].items())+' → 불합격' if k else '모두 0 → 합격')+f' · {time.time()-T:.0f}초',flush=True)
     if q['miss']:tot+=1;print(f"    못 그린 장 {q['miss']}장(45초 기다려도 화면이 안 바뀜) → 불합격",flush=True)
     if q['slip1'] or q['bag1']:print(f"    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 {q['slip1']}번 · 짐 0.15 m 넘음 {q['bag1']}번",flush=True)
     print('    지난 관절을 옮겨 쓴 것(세지 않음): %d번 · 두 장 이어 옮겨 씀 %d번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 %d명(가장 크게 %.2f)'%tuple(q['late']),flush=True)
+    print('    걷는 쪽이 장마다 좌우로 번갈아 튐(떨림, 세지 않음): %d번 %d명'%tuple(q['shake']),flush=True)
     if q['why']:print('    정한 동작으로 낮춘 것(세지 않음)',json.dumps(q['why'],ensure_ascii=False)[:1500],flush=True)
     if er:print('    화면 오류',er[:3],flush=True)
+    if os.environ.get('EVAL'):print('    덧셈',json.dumps(p.evaluate(os.environ['EVAL']),ensure_ascii=False)[:4000],flush=True)
     b.close()
 print('전체',len(fl),'층 걸린 사람',tot,'화면 오류',len(err));sys.exit(1 if err or tot else 0)

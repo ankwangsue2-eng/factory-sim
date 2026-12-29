@@ -106,6 +106,7 @@ function createParty29(f,count,make,seed,kids=false){
      const k=n.ids[n.grid(x,y)]
      if((n.shut?.[k]||lobby6[k])&&!passage43(a,x,y))return false
    }
+   if(n.legs(x,y,a))return false // 앉은 사람 무릎 앞
    const h=bin(x,y)
    for(let bits=n.busy31[h];bits;bits&=bits-1){
      const row=bins[h+n.offs31[31-Math.clz32(bits&-bits)]]

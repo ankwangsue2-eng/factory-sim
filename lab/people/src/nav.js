@@ -153,7 +153,9 @@ function buildNav(d,key){
  // Dial buckets keep per-destination flow fields cheap. Leave the half-metre
  // behind the chairs to their occupants. Prefer a through aisle passable both ways.
  const cache=new Map(),cost=new Uint8Array(N),buckets=Array.from({length:32},()=>[])
- for(let i=0;i<N;i++)cost[i]=(free(X[i],Y[i],.665)?0:free(X[i],Y[i],.52)?1:free(X[i],Y[i],.411)?3:8)+(privy[i]===5?8:0)/* 스크린 앞·의자 줄 사이: 앉았다 나올 때 다른 줄 앞으로 질러가지 않고 가까운 끝으로 나와 돌아감 */
+ // 의자에 앉은 사람의 무릎·발이 놓이는 자리(의자 가운데서 보는 쪽 0.42 m 앞): 길이 되도록 비켜 감. 앉은 사람 몸 가운데에서 0.52 m 만 지키면 바로 앞을 지날 때 무릎을 0.1 m 앞에서 스쳤음(7층 의자 430·11층 의자 88, 12/30)
+ const KNEE48=.42,knee48=new Uint8Array(N);for(const c of d.chairs){const x=c[0]+KNEE48*Math.sin(c[2]),y=c[1]+KNEE48*Math.cos(c[2]),k=grid(x,y);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++){const v=ids[k+j*nx+i];if(v>=0&&dsq(X[v]-x,Y[v]-y)<.1225)knee48[v]=1}}
+ for(let i=0;i<N;i++)cost[i]=(free(X[i],Y[i],.665)?0:free(X[i],Y[i],.52)?1:free(X[i],Y[i],.411)?3:8)+(knee48[i]?3:0)+(privy[i]===5?8:0)/* 스크린 앞·의자 줄 사이: 앉았다 나올 때 다른 줄 앞으로 질러가지 않고 가까운 끝으로 나와 돌아감 */
  // 39 · active walkers already own their fields. Cache only a small hot set strongly.
  const cap39=globalThis.ANS_MEMORY39?Math.max(8,globalThis.ANS_NAV47!==true?Math.min(64,Math.floor(2097152/(N*2))):Math.min(320,Math.floor(12582912/(N*2)))/* 12/30: 320장으로 늘리면 셈은 줄지만 일행 옆걸음이 1층 5번·7층 17번 생겨(몸 검사) 꺼 둠 */):420
  const live39=globalThis.ANS_MEMORY39&&typeof WeakRef==='function'?new Map():null
@@ -206,6 +208,16 @@ function buildNav(d,key){
    }
    return out
  }
+ // (x,y)에 서면 몸이 앉은 사람의 무릎·발에 닿나. 이미 그 안이면 멀어지는 걸음은 됨. 제 의자에 드나드는 사람·음식 나르는 직원은 몸이 닿지 않는 데까지만(0.25 m)
+ function legs(x,y,a){
+   const R=a&&(a.chair>=0||a.exitChair>=0||a.role==='server')?.25:.30,h=bin(x,y)
+   for(let m=busy31[h];m;m&=m-1){const q=bins[h+offs31[31-Math.clz32(m&-m)]];for(let i=0;i<q.length;i++){const o=q[i]
+     if(!(o.chair>=0)||o===a||o.goal||o.exitChair>=0||o.seat9&&!(o.sit4>.5)||a&&a.fam6&&a.fam6===o.fam6)continue
+     const u=o.x+KNEE48*Math.sin(o.a),v=o.y+KNEE48*Math.cos(o.a),e=dsq(u-x,v-y);if(e<R*R&&(!a||e<dsq(u-a.x,v-a.y)-1e-6))return o}}
+   return null
+ }
+ // 이 의자에 앉으면 무릎이 앞에 선 사람에게 닿나
+ const kneeRoom=(p,a)=>{const o=near(p[0]+KNEE48*Math.sin(p[2]),p[1]+KNEE48*Math.cos(p[2]),a,.31);return !o||!!o.goal||o.chair>=0||!!o.ghost}
  // 사람이 아닌 '비켜 갈 것'(짐수레·손수레)을 만들고 옮기는 곳은 여기 하나. 필요한 칸을 모두 채우고, 길 칸 밖(하역장 등)이면 빼 둠(전에는 칸이 없어 그 층 사람이 모두 꺼졌음: 지하 1층)
  function thing7(g,id,x,y,yaw,master){g=g||{id,ghost:1,thing7:true,role:'ghost',state:'thing',tray:false,chair:-1,sit4:0,goal:null,bin:-1,park:null,born:-1,stamp:0,master:master||{stamp:0}}
   if(g.home7&&g.home7!==api7)g.home7.remove(g);g.home7=api7;g.px=g.x??x;g.py=g.y??y;g.x=g.rx=x;g.y=g.ry=y;g.a=yaw;if(Number.isFinite(x+y)&&bins[bin(x,y)]&&x>x0&&x<x1&&y>y0&&y<y1)insert(g);else remove(g);return g}
@@ -228,7 +240,7 @@ function buildNav(d,key){
  }
  // 자기 의자 바로 곁(0.6 m)에서만 몸을 옆으로 틀어 .178 m 로 지나감. 그 밖의 의자 사이는 .212 m
  const tight=(x,y,c,r=.6)=>{const q=d.chairs[c];return !!q&&dsq(x-q[0],y-q[1])<r*r}
- const api7={key,N,part,same,privy,privyAt,tight,regions,objects,boxes,bins,busy31,offs31,bin,insert,remove,near,snug,throng,thing7,swing7,haul7,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost,cap39,remember39}
+ const api7={key,N,part,same,privy,privyAt,tight,regions,objects,boxes,bins,busy31,offs31,bin,insert,remove,near,legs,kneeRoom,snug,throng,thing7,swing7,haul7,free,line,mask,grid,X,Y,ids,links,deg,flow,cache,nearest,cost,cap39,remember39}
  return api7
 }
 
