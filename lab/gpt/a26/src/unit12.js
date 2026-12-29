@@ -1177,6 +1177,7 @@
    for(let t of [-1,1])b(t*.265,0,.012,.019,.046,1.19,brass);
    group='below';
    for(let [n,r]of p.below){
+    if(r.kind==='bench'&&r.room==='미디어아트관')continue // upper.js Seat43 이 그림
     const start=solid.length,at=sets.finish.idx.length;
     local(r.box);const z=-4.2;
     if(r.kind==='ticket'){
@@ -1727,6 +1728,7 @@
 
  function layout(){
   for(const [j,r]of p.items){
+   if(r.kind==='bench'&&r.room==='미디어아트관')continue // upper.js Seat43 이 그림
    const k=r.kind;index=j;group=k;H=r.h;
    local(r.box,look(j,r));log.byType[k]=(log.byType[k]||0)+1;
    const first=solid.length,begin=sets.finish.pos.length;
