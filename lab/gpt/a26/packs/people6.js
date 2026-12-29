@@ -8976,7 +8976,8 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    const last=r.l[n-1]
    const walking=r.out?i<r.still:i>=(r.port.stillIn??0)
    const ahead=r.port.pace&&[...riders].some(o=>o!==a&&o.ride6.port===r.port&&o.ride6.q>r.q&&o.ride6.q-r.q<.85) // 계단: 앞사람과 세 단 넘게 떨어져 같은 빠르기로
-   const v=W6?.hold(a)||ahead?0:walking?Math.min(r.port.pace??1.12,a.speed):.427,q0=r.q
+   const lag=r.port.stair&&home38&&a.tile38?.live&&Math.hypot(a.x-a.tile38.x,a.y-a.tile38.z)>.35 // 계단: 그려진 몸이 붐벼 못 따라오면 기다림(폐점 때 몸만 위에 남아 열다섯이 굳었음)
+   const v=W6?.hold(a)||ahead||lag?0:walking?Math.min(r.port.pace??1.12,a.speed):.427,q0=r.q
    if(!r.done&&!(!r.out&&r.q===0&&r.port.type==='elevator'&&lift.open(r.port.id)<(lift.pass?1:.9)))r.q=home38?home38.followRamp(a,r,Math.min(last,r.q+v*dt)):Math.min(last,r.q+v*dt)
    i=0;while(i<n-2&&r.q>r.l[i+1])i++
    const u=(r.q-r.l[i])/Math.max(1e-6,r.l[i+1]-r.l[i]),A=r.pts[i],B=r.pts[i+1],x=lerp(A[0],B[0],u),z=lerp(A[1],B[1],u),face=Math.atan2(B[0]-A[0],B[1]-A[1])+(r.done&&r.out&&r.port.type==='elevator'?PI:0)
