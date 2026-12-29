@@ -15,9 +15,13 @@
 # python3 tools/body_check.py out/17F_2 17F .3 40
 # python3 tools/body_check.py out/17F_3 17F .3 40
 # 몸 검사가 지금 시각에 그린 몸을 재게 고친 뒤 확인(단계 45)
-python3 tools/body_check.py out/16F_1 16F .3 40
-python3 tools/body_check.py out/16F_2 16F .3 40
-python3 tools/body_check.py out/17F_1 17F .3 40
-python3 tools/body_check.py out/17F_2 17F .3 40
-python3 tools/body_check.py out/B1_1 B1 .3 40
-python3 tools/body_check.py out/B1_2 B1 .3 40
+# python3 tools/body_check.py out/16F_1 16F .3 40
+# python3 tools/body_check.py out/16F_2 16F .3 40
+# python3 tools/body_check.py out/17F_1 17F .3 40
+# python3 tools/body_check.py out/17F_2 17F .3 40
+# python3 tools/body_check.py out/B1_1 B1 .3 40
+# python3 tools/body_check.py out/B1_2 B1 .3 40
+# 여는 시간표(open_time.py): 처음 값
+sh tools/open_time.sh base 1F 2F B1
+CPU=4 NET=1 sh tools/open_time.sh base_phone 1F
+NET=1 PROF=0 TWICE=1 sh tools/open_time.sh base_net 1F 3F 7F
