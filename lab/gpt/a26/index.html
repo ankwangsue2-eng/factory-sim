@@ -5563,30 +5563,35 @@ Rest26.meter(R)
 // 돌린 장·많이 줄인 장은 자리가 안 맞으므로 전처럼 앞 화면 그대로. 끄기 ANS_LAG47=false
 const Hold47=window.Hold47=(()=>{
  const T=THREE,scene=new T.Scene,at=new T.Vector2,U={shot:{value:null},box:{value:new T.Vector4(0,0,1,1)}}
- const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:U,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;uniform vec4 box;void main(){v=box.xy+uv*box.zw;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;uniform sampler2D shot;void main(){gl_FragColor=texture2D(shot,v);}'}))
+ const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:U,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;uniform vec4 box;void main(){v=box.xy+uv*box.zw;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;uniform sampler2D shot;void main(){if(v.x<0.||v.y<0.||v.x>1.||v.y>1.)discard;gl_FragColor=texture2D(shot,v);}'}))
  quad.frustumCulled=false;scene.add(quad)
- let shot=null,pose=null,where='',before=null
- const on=()=>globalThis.ANS_LAG47!==false&&!(lower&&(!window.B5||B5.inside||B5.referenceKey)),key=()=>(lower?activeKey:'OUT')+'/'+el.width+'/'+el.height
+ const near={pic:null,pose:null,where:''},wide={pic:null,pose:null,where:''} // near = 바로 앞 장, wide = 이 방향에서 가장 넓게 본 장(멀어질 때 바깥 둘레를 채움)
+ let before=null
+ const on=()=>globalThis.ANS_LAG47!==false&&!(lower&&(!window.B5||B5.inside||B5.referenceKey)),key=()=>(lower?activeKey:'OUT')+'/'+day+'/'+el.width+'/'+el.height
+ const same=(s,p)=>!!s.pose&&s.where===key()&&Math.abs(p[3]-s.pose[3])<.004&&Math.abs(p[4]-s.pose[4])<.004
+ function copy(s,p){
+  if(!s.pic||s.pic.image.width!==el.width||s.pic.image.height!==el.height){s.pic?.dispose();s.pic=new T.FramebufferTexture(el.width,el.height,T.RGBAFormat);s.pic.minFilter=s.pic.magFilter=T.LinearFilter}
+  R.setRenderTarget(null);R.copyFramebufferToTexture(at,s.pic);s.pose=p;s.where=key()
+ }
  // 확대하거나 미는 중에 그린 장만 적어 둠
  function keep(){
   const p=readPose(),b=before;before=p
   if(!on()||!b||b[5]===p[5]&&b[0]===p[0]&&b[1]===p[1]&&b[2]===p[2])return
-  if(!shot||shot.image.width!==el.width||shot.image.height!==el.height){shot?.dispose();shot=new T.FramebufferTexture(el.width,el.height,T.RGBAFormat);shot.minFilter=shot.magFilter=T.LinearFilter;U.shot.value=shot}
-  R.setRenderTarget(null);R.copyFramebufferToTexture(at,shot);pose=p;where=key()
+  if(!same(wide,p)||p[5]>=wide.pose[5]*.97)copy(wide,p)
+  copy(near,p)
  }
- // 지금 자리가 적어 둔 그림의 어디인지. 못 맞추면 null
- function place(){
-  if(!pose||!on()||where!==key())return null
-  const p=readPose(),[x,y,z,a,e,h]=p;if(Math.abs(a-pose[3])>.004||Math.abs(e-pose[4])>.004)return null
-  const dx=x-pose[0],dy=y-pose[1],dz=z-pose[2],k=h/pose[5],H=pose[5],W=H*Math.max(1,innerWidth)/Math.max(1,innerHeight),c=Math.cos(a),s=Math.sin(a)
-  const u=.5+(dx*c-dz*s)/W-k/2,v=.5+(-dx*s*Math.sin(e)+dy*Math.cos(e)-dz*c*Math.sin(e))/H-k/2
-  return u<-.06||v<-.06||u+k>1.06||v+k>1.06?null:[u,v,k]
+ // 지금 화면이 적어 둔 그림의 어디인지 [왼쪽, 아래, 크기]
+ function place(s,p){
+  const [x,y,z,a,e,h]=p,o=s.pose,dx=x-o[0],dy=y-o[1],dz=z-o[2],k=h/o[5],H=o[5],W=H*Math.max(1,innerWidth)/Math.max(1,innerHeight),c=Math.cos(a),n=Math.sin(a)
+  return [.5+(dx*c-dz*n)/W-k/2,.5+(-dx*n*Math.sin(e)+dy*Math.cos(e)-dz*c*Math.sin(e))/H-k/2,k]
  }
- const api={keep,place,shown:0,show(){
-  if(R6Health.lost||R6Health.stopped||loadingFloor)return false
-  getControls();const q=place();if(!q)return false
-  U.box.value.set(q[0],q[1],q[2],q[2]);const auto=R.autoClear,reset=R.info.autoReset;R.autoClear=false;R.info.autoReset=false;R.setRenderTarget(null)
-  try{R.render(scene,screen)}finally{R.autoClear=auto;R.info.autoReset=reset}
+ const full=q=>q[0]>-.004&&q[1]>-.004&&q[0]+q[2]<1.004&&q[1]+q[2]<1.004
+ const api={keep,near,wide,shown:0,show(){
+  if(R6Health.lost||R6Health.stopped||loadingFloor||!on())return false
+  getControls();const p=readPose();if(!same(near,p))return false
+  const q=place(near,p),w=!full(q)&&same(wide,p)?place(wide,p):null;if(!full(q)&&!(w&&full(w)))return false
+  const auto=R.autoClear,reset=R.info.autoReset;R.autoClear=false;R.info.autoReset=false;R.setRenderTarget(null)
+  try{for(const [s,b] of w?[[wide,w],[near,q]]:[[near,q]]){U.shot.value=s.pic;U.box.value.set(b[0],b[1],b[2],b[2]);R.render(scene,screen)}}finally{R.autoClear=auto;R.info.autoReset=reset}
   api.shown++;return true
  }}
  return api

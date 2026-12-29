@@ -50,5 +50,5 @@ with sync_playwright() as w:
       fresh=[q for q in T[x:y] if q[3]==1];moved=sum(q[3]==2 for q in T[x:y]);froze=sum(q[3]==0 for q in T[x:y]);s=sorted(q[1] for q in fresh) or [0];g=lambda k:round(s[min(len(s)-1,int(len(s)*k))],1);print(f'{f} {name}: 가운데 {g(.5)} · 늦은 10 {g(.9)} · 늦은 5 {g(.95)} · 가장 {s[-1]:.0f} ms · 40 넘는 장 {sum(v>40 for v in s)}/{len(s)} · 새로 그린 {len(fresh)} 옮겨 보인 {moved} 멈춘 {froze}',flush=True)
     L=[]
     for k in sorted(range(len(T)),key=lambda k:-T[k][1])[:TOP]:
-      s,d,h=T[k];lo=base+(s-at)*1000;L+= [f'== {f} 장 {k} ({"다가가기" if k<n1 else "가만" if k<n2 else "도로"}) 폭 {h:.0f} m · {d:.0f} ms']+tree(P,lambda t:lo<=t<=lo+d*1000,max(2,d*.05))
+      s,d,h=T[k][:3];lo=base+(s-at)*1000;L+= [f'== {f} 장 {k} ({"다가가기" if k<n1 else "가만" if k<n2 else "도로"}) 폭 {h:.0f} m · {d:.0f} ms']+tree(P,lambda t:lo<=t<=lo+d*1000,max(2,d*.05))
     open(f'{out}/멈칫_{f}{E("TAG","")}.txt','w').write('\n'.join(L));print('\n'.join(L[:60]),er[:3],flush=True);b.close()

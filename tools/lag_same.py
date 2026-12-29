@@ -38,6 +38,12 @@ with sync_playwright() as w:
         for par in (0,1):
           A=im(p.evaluate(SHOT,[True,q,2,par]));B=im(p.evaluate(SHOT,[True,None,2,None]));e=far(A,B);line+=f" · 쉬는 장{par}[{p.evaluate('()=>held47')}] {int((e>0).sum())}({int((e>24).sum())})"
           if (e>24).sum():close(f'{f}_{n}_쉬는장{par}',A,B)
+      if q[5]>20:# 나누어 올리는 동안 보이는 '옮긴 그림' ↔ 진짜로 그린 것: 다가감·밀기, 멀어짐
+        for nm,k,dx in (('다가감',.84,2.),('멀어짐',1.18,0.)):
+          A,B,ok=p.evaluate('''([q,k,dx])=>{const png=()=>R.domElement.toDataURL('image/png').split(',')[1],go=()=>{dirty=true;if(lower){B5.pose(readPose(),true);B5.render(b5Time)}else draw(0)},P=Lag47.beat;P.on=false;finishInertia();armed=false;view=-2
+           const at=(h,x=0)=>{const n=q.slice();n[5]*=h;n[0]+=x;setPose(n);P.n++;go()};if(k>1){at(1.3);Hold47.keep();at(1.29);Hold47.keep()}at(1.002);Hold47.keep();at(1);Hold47.keep();const n=q.slice();n[5]*=k;n[0]+=dx;setPose(n);const ok=Hold47.show(),a=png();P.n++;go();go();return [a,png(),ok]}''',[q,k,dx])
+          A=im(A);B=im(B);e=far(A,B);line+=f" · 옮긴 그림({nm}) {ok} 평균 차이 {e.mean():.1f}";
+          if n=='처음':Image.fromarray(np.hstack([A,B]).astype('uint8')).save(f'{out}/옮김_{f}_{nm}.jpg',quality=80)
       print(line,er[:3],flush=True)
       if n in('처음','돌림'):Image.fromarray(S[2].astype('uint8')).save(f'{out}/화면_{f}_{n}.jpg',quality=80)
     c.close()
