@@ -4788,11 +4788,8 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    }
   }
   const steps26=U.steps26,LIMIT26=window.Warm26?.roomy?900000:500000
-  function make(o,step){
-   const level=3
-   let k=o.id*4+step,item=memo.get(k)
-   if(item)return item
-   Q=window.Lean26?.q||0
+  // 진열 한 칸의 모양(자료 → 숫자판). 화면 일꾼과 딴 줄기(crew48)가 같은 글을 돌림
+  function shape48(o,level){
    axis=o.e
    V=[];I=[]
    let {x,y,l,d,z,t,main:C,stand,side,deck,rn,parts}=o
@@ -4826,8 +4823,15 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
     }
     for(let p of parts)sculpt(o,p,level)
    }
-   item={v:new Float32Array(V),inds:new Uint16Array(I),n:I.length/3}
+   const item={v:new Float32Array(V),inds:new Uint16Array(I),n:I.length/3}
    V=I=null
+   return item
+  }
+  function make(o,step){
+   let k=o.id*4+step,item=memo.get(k)
+   if(item)return item
+   Q=window.Lean26?.q||0
+   item=shape48(o,3)
    while(memory+item.n>LIMIT26&&memo.size){
     let first=memo.keys().next().value
     memory-=memo.get(first).n;memo.delete(first)
@@ -4835,9 +4839,23 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
    memo.set(k,item);memory+=item.n
    return item
   }
+  // 진열이 다 놓이면 모양 셈을 딴 줄기에 맡기고 층의 나머지를 마저 조립함(12/30). 오기 전에는 비워 두고, 첫 그림 전에 Crew48.settle 이 다 온 것을 봄. 못 맡기면 make 가 그 자리에서
+  let away48=false
+  function ahead48(){
+   if(!win.Crew48||!lots.length)return
+   const es=new Map(),lite=e=>{let v=es.get(e);if(!v)es.set(e,v={...e,items:null,q:null});return v},Q48=window.Lean26?.q||0,len=win.Outfit35?.len()
+   const src=`async a=>{const {sin,cos,max,min,abs,hypot,PI}=Math,TAU=2*PI,oat='${oat}',bright='${bright}',navy='${navy}',sand='${sand}',tan='${tan}',aqua='${aqua}',pink='${pink}',yellow='${yellow}',brass='${brass}',palette=new Map(),UV=${JSON.stringify(UV)},Q=a.Q,window={Lean26:${window.Lean26?.src}}
+    const mix=${mix},color=${color},sides=${sides};let V,I,axis;${fewer};${face};${slab};${pane};${block};${sculpt};${showcase};${shape48}
+    const out=a.lots.map(o=>shape48(o,3));return [out,out.flatMap(q=>[q.v.buffer,q.inds.buffer])]}`
+   away48=win.Crew48.job('code',{src,a:{Q:Q48,lots:lots.map(o=>({...o,e:lite(o.e),center:null,sphere:null}))}},R=>{
+    away48=false;U.moved27=true
+    if(R&&lots.length===R.length&&len===win.Outfit35?.len()&&Q48===(window.Lean26?.q||0))for(let i=0;i<R.length;i++){const k=lots[i].id*4;if(memo.has(k)||memory+R[i].n>LIMIT26)continue;memo.set(k,R[i]);memory+=R[i].n}
+   })
+  }
   // Every display inside the held field, whole and in its one authored form. No ranking
   // by distance or size and no triangle allowance.
   function draw(fr,step){
+   if(away48){mesh.visible=false;return 0}
    if(win.Outfit35){step=0;win.Outfit35.refresh("6F",lots,()=>{memo.clear();memory=0;win.Outfit35.reskin6(lots)})}
    const open=[];let sum=0,m=0,units=0
    for(const o of lots){
@@ -4862,8 +4880,8 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   window.Warm26?.add(function*(){
    if(window.Warm26.roomy)for(const step of [0])for(const o of lots){if(memory>LIMIT26*.9)return;make(o,step);yield}
   });
-  return {has:id=>byId.has(id),rack,draw,dispose(){
-   memo.clear();palette.clear();print.dispose();print.image=null;lots.length=fixtures.length=0;byId.clear()
+  return {has:id=>byId.has(id),rack,draw,ahead48,dispose(){
+   away48=false;   memo.clear();palette.clear();print.dispose();print.image=null;lots.length=fixtures.length=0;byId.clear()
   }}
  })()
 
@@ -4891,6 +4909,7 @@ window.sectionFloors12[5]={"h":26,"rise":4.5,"name":"아동 · 완구 · 패밀�
   if(B.isEmpty())throw Error('empty '+j);
   U.bounds[j]=[B.min.x,-B.max.z,B.max.x,-B.min.z,B.min.y,B.max.y].map(v=>+v.toFixed(5));
  }
+ stock26.ahead48();
  band=0;index=-1;group='shell';finalize();
  forms26?.finish();win.Outfit35?.mountRooms(T,U,root,'6F');log.curve26=win.Shops26?.body(T,root,'6F');
  root.userData.inventory=log.goods.map(o=>o.key);

@@ -381,11 +381,14 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  // Attendance comes from Day33. The same employee can eat on 14F instead of working upstairs.
  const workers=new Map()
  function indexStaff(){
+  // 어느 때 어느 층에 있나는 '그 분에 모두가 어디 있나' 를 통째로 셈한 뒤 한 사람만 꺼내 씀 → 같은 분끼리 모아 물어 한 번씩만 셈함(12/30: 직원 수×다섯 번 → 다른 분의 수만큼). 답은 같음
+  const at=s=>[s.arrive,s.meal,s.meal+26,s.dinner,s.dinner+22].sort((a,b)=>a-b),where=new Map()
+  for(const [m,s] of (A?.staff||[]).flatMap(s=>at(s).map(m=>[m,s])).sort((a,b)=>a[0]-b[0]))where.set(s.id+'/'+m,A.duty(s,m))
   for(const s of A?.staff||[]){
    const id=900000+s.id,r=add(id,'shift',[id],{제복:s.job},s.job)
    r.staff=true;r.shift=s;workers.set(id,s)
-   for(const m of [s.arrive,s.meal,s.meal+26,s.dinner,s.dinner+22].sort((a,b)=>a-b)){
-    const k=A.duty(s,m);if(k)visit(r,k,m)
+   for(const m of at(s)){
+    const k=where.get(s.id+'/'+m);if(k)visit(r,k,m)
    }
   }
  }

@@ -74,5 +74,8 @@ Q.computeVertexNormals=function(){
  for(let o=0,d=3*n.count;o<d;o+=3){const X=N[o],Y=N[o+1],Z=N[o+2],w=1/(Math.sqrt(X*X+Y*Y+Z*Z)||1);N[o]=X*w;N[o+1]=Y*w;N[o+2]=Z*w}
  n.needsUpdate=true
 }
+// 숫자판.from(보통 목록): 하나씩 꺼내 옮기던 것을 한 번에(12/30). 담기는 값은 같음. 고치는 함수가 딸린 것·목록이 아닌 것은 원래 길
+const TA=Object.getPrototypeOf(Float32Array),from48=TA.from
+if(typeof from48==='function')TA.from=function(a,...f){return !f.length&&typeof this==='function'&&(Array.isArray(a)||ArrayBuffer.isView(a)&&a.BYTES_PER_ELEMENT&&!(a instanceof DataView))&&!/^Big/.test(this.name)&&!/^Big/.test(a.constructor.name)?new this(a):from48.call(this,a,...f)}
 G.Fast47={on:true}
 })(globalThis)
