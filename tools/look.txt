@@ -1,5 +1,6 @@
-TIMES=1 python3 tools/life_look.py out/가 2F 3F 60
-OFF=1 TIMES=1 python3 tools/life_look.py out/나 2F 3F 60
-TIMES=1 python3 tools/life_look.py out/다 B1 7F 60
-OFF=1 TIMES=1 python3 tools/life_look.py out/라 B1 7F 60
-python3 tools/body_check.py out/마 2F,5F .3 60
+python3 tools/people_open.py out/가 B5 B4 B3 B2 B1 1F 2F 3F 4F 5F 6F
+python3 tools/people_open.py out/나 7F 8F 9F 10F 11F 12F 13F 14F 15F 16F 17F
+python3 tools/life_look.py out/다 2F 3F 60
+python3 tools/life_look.py out/라 B1 7F 60
+Q='&seed=5' python3 tools/life_soak.py
+node tools/life_count.cjs 훑기 1 2 3; SWAP=0 node tools/life_count.cjs 훑기 4; node tools/life_count.cjs 40 1 2 3 4 5 6 7 8
