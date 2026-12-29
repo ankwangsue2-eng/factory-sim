@@ -24,6 +24,8 @@ with sync_playwright() as w:
       if d and os.environ.get('V'):print('   ',nm,len(d),str(d[:6])[:700],flush=True)
     p.evaluate('async()=>{for(let i=0;i<3;i++){globalThis.gc?.();await new Promise(r=>setTimeout(r,60))}}')
     s=p.evaluate('()=>({off:People6.off,mb:Math.round(performance.memory.usedJSHeapSize/1048576),ids:Identity36.current?.records.size,m:Math.round(Day33.minute),s:Life27.stats,pool:Life27.pool.length,crews:Life27.crews.length})');[s['s'].pop(k,None) for k in ('last','ms','saved','last27')];bad=s['off']
+    # 일정표로 센 전 층 손님 수(안 보는 층이 비거나 넘치지 않나)와 층 목록의 차례
+    s['s']['층표']=p.evaluate('()=>{const P=Life27.sheet,m=Day33.minute,o={};if(P)for(const f of P.floors){const R=P.rows(f.k);let x=0;for(let i=1;i<R.length;i++)if(!(R[i-1].r.a<=R[i].r.a))x++;o[f.k]=P.on(f.k,m).reduce((n,q)=>n+(q.u.gone?0:q.u.n),0)+(x?"/차례어긋남"+x:"")}return JSON.stringify(o)}')
     print(n,k,back,f"{int(s['m']//60)}:{int(s['m']%60):02d}",'꺼짐' if bad else '',json.dumps(s['s'],ensure_ascii=False),s['pool'],s['crews'],'기억',s['mb'],'MB 번호',s['ids'],'남은',mem(),*er,flush=True);er.clear();seen[k]=who
     if s['m']>1150:p.evaluate('()=>Day33.seek(700)')
   print('✗ 사람이 꺼짐' if bad else '○ 안 꺼짐',n,'번 오감');b.close();sys.exit(1 if bad else 0)

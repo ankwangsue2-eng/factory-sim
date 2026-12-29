@@ -25,7 +25,7 @@ const Life27=globalThis.Life27=(()=>{
  function save(key,sim){
   book.delete(key);if(!on())return false;wire();const f=sim?.frames?.[key],E=sim?.life27
   if(!E||!f?.p.auto||!FLOORS.test(key)||!open(key))return false
-  if(faceDay!==day()){faceDay=day();faces.clear()}for(const a of sim.roster)if(a.identity36!=null)faces.set(a.identity36,looks(a))
+  newday();for(const a of sim.roster)if(a.identity36!=null)faces.set(a.identity36,looks(a))
   if(dayOn()&&sheet&&sheetDay===day()){const gone=new Set(),I36=id36(),off=(a,q,L=[a])=>{const u=tie.get(a.identity36)||(q?.path&&I36.records.get(a.identity36)?.actor===a?adopt(L,key,minute()):null);if(u&&q?.path&&!gone.has(u)){gone.add(u);reroute(u,key,minute(),q)}} // 타고 가던 중에 층을 닫음: 그 문으로 간 것으로
    for(const a of sim.roster)if(!a.f&&!a.convoy27&&a.ride6?.out)off(a,a.ride6.port)
    for(const C of f.crews27||[])if(C.phase==='out'&&C.list.some(a=>!a.f))off(C.list[0],C.port,C.list)}
@@ -151,7 +151,8 @@ const Life27=globalThis.Life27=(()=>{
  const dayOn=()=>on()&&typeof Daybook!=='undefined'&&(globalThis.DAY27??/[?&]day27=1(&|$)/.test(globalThis.location?.search||''))
  let sheet=null,sheetDay=-1;let faceDay=-1;const tie=new Map(),faces=new Map() // 번호 → 무리 · 안 보이는 동안의 모습
  const minute=()=>globalThis.Day33?.minute??900+T*Daybook.SEC
- function plan(){if(!dayOn())return null;if(sheet&&sheetDay===day())return sheet;sheetDay=day();tie.clear()
+ const newday=()=>{if(faceDay!==day()){faceDay=day();faces.clear()}} // 모습 장부는 하루치. 첫 층을 보는 동안 떠난 사람의 모습도 남게, 닫을 때가 아니라 그날 처음 쓸 때 비움(닫을 때 비우면 그 사람이 다음 층에 나올 때 오류로 모두 꺼졌음, 12/30)
+ function plan(){if(!dayOn())return null;newday();if(sheet&&sheetDay===day())return sheet;sheetDay=day();tie.clear()
   const t0=globalThis.performance?.now?.()||0,g=job?.key===want()?job.g:Daybook.steps(ask());job=null;let r;while(!(r=g.next()).done);sheet=r.value;stats.sheet=Math.round((globalThis.performance?.now?.()||0)-t0);return sheet}
  // 하루 표는 처음 층을 열기 전에 미리, 한 번에 5 ms 씩 나눠 셈해 둠(한꺼번에 셈하면 첫 층이 0.5초 늦게 열림). 덜 됐을 때 층을 열면 남은 만큼만 그때 셈함
  let job=null;const ask=()=>({floors:Daybook.FLOORS.map(f=>({...f,h:globalThis.Audit36?.hours?.(f.k)||f.h})),stay:360,seed:((globalThis.Day33?.seed||1)*31+day()*7919)>>>0||1}),want=()=>{const o=ask();return o.seed+'/'+o.floors.map(f=>f.h.join()).join()}
@@ -426,7 +427,7 @@ const Life27=globalThis.Life27=(()=>{
  function resume(key,sim,seconds=null){
   const rec=book.get(key);book.delete(key)
   const f=sim?.frames?.[key],E=sim?.life27;if(!on()||!E||!f)return null
-  wire();if(faceDay===day())redress(sim,id36())
+  wire();newday();redress(sim,id36())
   if(!rec)return arrivals(key,sim,f,E)
   fresh()
   const dt=seconds??since(rec)

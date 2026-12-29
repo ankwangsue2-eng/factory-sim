@@ -1,6 +1,3 @@
-Q='&day27=1' python3 tools/life_look.py out/가 2F 3F 60
-Q='&day27=1' python3 tools/life_look.py out/나 B1 7F 60
-Q='&day27=1' python3 tools/life_look.py out/다 1F 5F 30
-Q='&day27=1' TIMES=1 python3 tools/life_look.py out/라 4F 6F 30
-OFF=1 TIMES=1 python3 tools/life_look.py out/마 4F 6F 30
 Q='&day27=1' python3 tools/life_soak.py
+Q='&day27=1&seed=7' python3 tools/life_soak.py
+Q='&day27=1&seed=11' python3 tools/life_soak.py
