@@ -93,9 +93,9 @@ function createStore6(F,{ground=0,moving=createMoving(),floor='B1'}={}){
  // 카트·바구니·계산 안 한 물건을 든 사람은 마켓 안에서만 거닒(푸드홀이나 다른 매장으로 끌고 가지 않게)
  let roams=null
  X.roam=a=>{if(!box(a)&&!a.hand7||a.hand7&&!isMarket(a.trip?.room))return S.walk(a);const n=f.nav;if(!roams){roams=[];const L=f.visits.filter(v=>isMarket(v.room)).map(v=>v.q),b=[min(...L.map(q=>q[0])),max(...L.map(q=>q[0])),min(...L.map(q=>q[1])),max(...L.map(q=>q[1]))];for(let i=0;i<n.N;i+=7)if(!n.cost[i]&&n.X[i]>b[0]&&n.X[i]<b[1]&&n.Y[i]>b[2]&&n.Y[i]<b[3])roams.push([n.X[i],n.Y[i],0,-1])}
-  // 8초 넘게 제자리인 카트는 앞쪽으로만 갈 데를 고름: 뒤로 돌 자리가 없는 통로에서 카트 둘이 서로 돌려다 103초 묶임(보관대 옆 318,-35)
-  const held8=a.cart7?.anchor30?S.time-a.cart7.anchor30.t:0,stuck8=held8>8&&~~(held8/8)%2===1/* 앞이 세워 둔 카트로 막혔을 수도 있어 8초씩 번갈아 */
-  for(let k=0;k<20;k++){const q=roams[~~(S.random()*roams.length)],d=hypot(q[0]-a.x,q[1]-a.y);if(d<3||d>12||n.near(q[0],q[1],a,.9)||stuck8&&k<16&&Math.cos(Math.atan2(q[0]-a.x,q[1]-a.y)-a.cart7.yaw)<.35)continue;S.go(a,'stroll',[...q],a.hasBag?21:10);return}S.stop(a,'xWait',10,1.5)}
+  // 막혀서 다른 데로 가는 카트는 앞쪽·뒤쪽을 번갈아 고름(push.js meet8)
+  const c8=a.cart7,side8=c8&&S.time<(c8.rest8||0)?c8.turn8?-1:1:0
+  for(let k=0;k<20;k++){const q=roams[~~(S.random()*roams.length)],d=hypot(q[0]-a.x,q[1]-a.y);if(d<3||d>12||n.near(q[0],q[1],a,.9)||side8&&k<16&&side8*Math.cos(Math.atan2(q[0]-a.x,q[1]-a.y)-c8.yaw)<.35)continue;S.go(a,'stroll',[...q],a.hasBag?21:10);return}S.stop(a,'xWait',10,1.5)}
  // ───── 장바구니 탑
  function setTowers(){for(const g of F.gear||[])if(g.kind==='basket'){const spots=[];for(let k=0;k<4;k++)for(const o of [.30,.36,.42,.5]){const a=g.a+k*PI/2,x=g.x+sin(a)*(g.w/2+o),z=g.z+cos(a)*(g.w/2+o);if(f.nav.free(x,z,.27)&&f.nav.nearest(x,z,1.25)>=0&&openTo(x,z,g)){spots.push([x,z,a+PI,-1]);break}}
    if(!spots.length)continue;const t={...g,spots,list:[]};for(let i=0;i<9;i++){const q=T.seed('basket','tower:'+g.id);q.obj=moving.add('M01_flat',{x:g.x,z:g.z,yaw:g.a,y:top(i)});t.list.push(q)}towers.push(t);gone(g.id)}}

@@ -31,7 +31,7 @@ function createCarts6(o){
  // ───── 붙잡기·놓기
  function hold(a,k){// 사람이 손잡이 뒤에 서 있음 → 카트를 잡음
   if(globalThis.People40)k.follow40=null
-  k.bx=k.bpx=a.x;k.bz=k.bpz=a.y;k.yaw=k.pyaw=atan2(k.x-a.x,k.z-a.y);k.trail30=[];k.anchor30=null;k.undo30=0;k.remain31=k.phase31=0;k.ease=0;k.px=k.x;k.pz=k.z
+  k.bx=k.bpx=a.x;k.bz=k.bpz=a.y;k.yaw=k.pyaw=atan2(k.x-a.x,k.z-a.y);k.trail30=[];k.anchor30=null;k.undo30=0;k.plan8=null;k.next8=false;k.rest8=k.try8=k.in8=0;k.remain31=k.phase31=0;k.ease=0;k.px=k.x;k.pz=k.z
   // A script may attach the cart after interpolation. Keep the grip and
   // basket in the same pose from the very first frame.
   if(steer42){
@@ -80,6 +80,47 @@ function createCarts6(o){
    stat.yield31=(stat.yield31||0)+1
    return true
  }
+ // 카트끼리 마주쳤을 때의 규칙 하나(12/29, 자리마다 따로 막던 것 대신):
+ //  ① 좁은 데(둘레 1.05 m 가 안 빔)에 먼저 들어온 카트가 우선. 세워 둔 카트는 안 비키므로 늘 이쪽이 양보
+ //  ② 양보하는 카트는 5초 막히면 제가 지나온 길을 거꾸로 2.4 m(또는 넓은 데까지) 물러난 뒤 다른 데로 감
+ //  ③ 누구든 9초 넘게 제자리면 조금 물러나고 다른 데로 감. 앞쪽·뒤쪽을 번갈아 고름
+ const wide8=(x,z)=>nav.free(x,z,1.05)
+ function meet8(a,k,held){
+  if(wide8(k.x,k.z))k.in8=0;else if(!k.in8)k.in8=S.time
+  if(k.undo30||S.time<(k.rest8||0))return
+  let other=null,bd=2.1;for(const c of carts){if(c===k||!c.own)continue;const d=hypot(c.x-k.x,c.z-k.z);if(d<bd){bd=d;other=c}}
+  const give=other&&(!other.by||!!other.in8&&(!k.in8||other.in8<k.in8||other.in8===k.in8&&other.own.id<a.id))
+  if(!(held>=5&&give||held>=9))return
+  const L8=k.trail30,far=give?2.4:1.2;let j=L8.length-1
+  while(j>0&&hypot(k.x-L8[j].x,k.z-L8[j].z)<far&&!(give&&hypot(k.x-L8[j].x,k.z-L8[j].z)>1&&wide8(L8[j].x,L8[j].z)))j--
+  k.undo30=max(0,L8.length-j);k.back29=0;k.rest8=S.time+6;k.turn8=!k.turn8;stat.give8=(stat.give8||0)+1
+  k.next8=true;if(!k.undo30)divert8(a,k)
+ }
+ //  ④ 4초 막히면 먼저 앞뒤로 밀고 손잡이 자리에서 돌리는 차례를 1.2 m 앞까지 미리 풀어 봄(지금 둘레 사람·벽 그대로). 풀리면 그대로 디딤. 안 풀리면 ②③
+ const pose8=(a,x,z,w)=>{const X=x+sin(w)*L,Z=z+cos(w)*L;return bodyOk(x,z)&&nav.free(X,Z,.271)&&rect(X,Z,w)&&!mates(a,X,Z,w,x,z)}
+ function solve8(a,k){
+  const g=a.goal,node=g.node??nav.nearest(g[0],g[1],1.25);if(!(node>=0))return null
+  const F8=N2.flow(node),val=(x,z)=>{const i=nav.ids[nav.grid(x,z)];return i>=0?F8[i]:65535},x0=k.x,z0=k.z,v0=val(x0,z0)
+  const open=[{x:k.bx,z:k.bz,w:k.yaw,c:0,f:0,p:null,m:0}],seen=new Set()
+  for(let n=0;n<900&&open.length;n++){
+   let b=0;for(let i=1;i<open.length;i++)if(open[i].f<open[b].f)b=i
+   const q=open[b];open[b]=open[open.length-1];open.pop()
+   const id=round(q.x/.09)+','+round(q.z/.09)+','+round(arcOf(q.w)/.2);if(seen.has(id))continue;seen.add(id)
+   const X=q.x+sin(q.w)*L,Z=q.z+cos(q.w)*L,v=val(X,Z)
+   if(q.m===1&&hypot(X-x0,Z-z0)>1.2&&(v<v0||v0===65535)){const out=[];for(let s=q;s.p;s=s.p)out.push([s.x,s.z,s.w],s.mid);return out.reverse()}
+   for(const [m,d,t,cost] of [[1,.07,0,1],[2,-.06,0,1.8],[3,0,.1,1.3],[4,0,-.1,1.3]]){
+    const w1=q.w+t,mid=[q.x+sin(w1)*d,q.z+cos(w1)*d,w1],w2=q.w+2*t,x=q.x+2*sin(w2)*d,z=q.z+2*cos(w2)*d
+    if(hypot(x-k.bx,z-k.bz)>2.6||!pose8(a,...mid)||!pose8(a,x,z,w2))continue
+    const c=q.c+cost+(q.m&&q.m!==m?.8:0),V=val(x+sin(w2)*L,z+cos(w2)*L);open.push({x,z,w:w2,c,f:c+(V===65535?40:V-v0)*.9,p:q,m,mid})
+   }
+  }
+  return null
+ }
+ function divert8(a,k){
+  k.next8=false;const st=a.state
+  if(st==='xCartBack'){a.tries7=(a.tries7||0)+1;a.rowMissN7=2;a.rowMiss7=a.row7;api.giveBack(a)}
+  else if(st==='stroll'||st==='xPark'||st==='browse'){if(a.touch7)S.untouch?.(a);S.release(a);X.roam(a)}
+ }
  function mover(a){const k=a.cart7;if(hypot(k.x-a.x,k.z-a.y)>1e-6){stat.off=(stat.off||0)+1;stat.offAt=[a.id,a.state,+(k.x-a.x).toFixed(2),+(k.z-a.y).toFixed(2)];a.x=k.x;a.y=k.z;nav.insert(a)}
 if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='xLook'&&hypot(c.x-a.x,c.y-a.y)<1.3&&c.act7&&S.time<c.act7.T.end-.6&&c.act7.T.grab<S.time){c.act7.T.end=c.act7.T.drop=S.time;c.flee7=[a.x,a.y]}} // 앞줄 맞추던 직원이 길을 비켜 줌
   const ox=a.x,oy=a.y,oa=a.a,fz=a.frozen;k.t7=S.time;k.px=k.x;k.pz=k.z;k.pyaw=k.yaw;k.bpx=k.bx;k.bpz=k.bz
@@ -87,12 +128,20 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
   // 장부·목적지·정체 판정에는 손대지 않는다. 뒤에 새로 사람이 들어오면 멈춘다.
   const path=k.trail30,prev=path[path.length-1],anchor=k.anchor30
   if(!anchor||hypot(ox-anchor.x,oy-anchor.z)>.39)k.anchor30={x:ox,z:oy,t:S.time}
-  else if(!k.undo30&&S.time-anchor.t>=18&&path.length){
+  else if(!k.undo30&&S.time-anchor.t>=18&&path.length&&!k.next8){
     let j=path.length-1
     while(j>0&&hypot(ox-path[j].x,oy-path[j].z)<1.08)j--
     k.undo30=path.length-j;k.back29=0
     stat.retrace=(stat.retrace||0)+1
   }
+  const held8=k.anchor30?S.time-k.anchor30.t:0
+  if(!k.plan8)meet8(a,k,held8);if(a.cart7!==k||!a.goal)return false
+  if(k.next8&&!k.undo30){divert8(a,k);return false}
+  if(k.plan8){const q=k.plan8[0]
+   if(!q||k.wait8>10){k.plan8=null;k.wait8=0}
+   else if(pose8(a,...q)){k.plan8.shift();k.wait8=0;k.undo30=0;k.how6='풀이';step(a,k,...q);a.frozen=a.blocked=0;a.via=null;return false}
+   else{k.wait8++;a.frozen=fz;return false}}
+  if(held8>=4&&!k.undo30&&!(S.time<k.try8)){k.try8=S.time+2.5;const L8=solve8(a,k);stat[L8?'solve8':'fail8']=(stat[L8?'solve8':'fail8']||0)+1;if(L8){k.plan8=L8;k.wait8=0;return false}}
   k.how6='앞으로'
   if((k.remain31||anchor===k.anchor30&&S.time-anchor.t>=22)&&yield31(a,k))return false
   if(k.undo30&&prev){
@@ -284,7 +333,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
    step(a,k,bx,bz,y);return false});yield null;a.slide7=false;return abs(arcOf(yaw-a.cart7.yaw))<.02}
  api.back=a=>{const k=a.park7,h=back([k.x,k.z],k.yaw,L);S.go(a,'xGrab',[h[0],h[1],k.yaw,-1]);return true}
  api.giveBack=a=>{if(globalThis.Audit38B?.parkingAsk(a,S))return true;for(const y of yards)for(const r of y.rows)if(r.in&&r.busy&&r.busy!==a&&hypot(r.edge[0]-a.x,r.edge[1]-a.y)<2){X.roam(a);return true}/* 보관대에서 카트를 빼는 사람의 뒷길을 막고 서 있으면 30초 뒤 카트가 몸을 지나갔음(281,-39) → 잠깐 비켰다 옴 */
-  const c7=a.cart7,narrow=c7&&!nav.free(a.x,a.y,.75),behind=e=>narrow&&cos(atan2(e[0]-a.x,e[1]-a.y)-c7.yaw)<-.2/* 좁은 길에서 등 뒤의 줄을 고르면 카트를 못 돌려 137초 서 있었음(계산대 뒤 288,-18) */;let b=null,bd=1e9;for(const y of yards)for(const r of y.rows){if(r.list.length>=r.cap||r.busy&&r.busy!==a||r.in&&(a.tries7||0)<6)continue;const e=gate(r),d=hypot(e[0]-a.x,e[1]-a.y)+S.random()*3+r.list.length*2+(a.tries7||0)*(r.in?-6:4)+(r===a.rowMiss7&&a.rowMissN7>1?24:0)+(behind(e)?16:0)/* 방금 못 넣은 줄은 뒤로: 같은 줄 앞에서 100초 되풀이했음(지하 1층 281,-39) */;if(d<bd){bd=d;b=r}}
+  const c7=a.cart7,narrow=c7&&(!nav.free(a.x,a.y,.75)||S.time<(c7.rest8||0)),behind=e=>narrow&&cos(atan2(e[0]-a.x,e[1]-a.y)-c7.yaw)<-.2/* 좁은 길에서 등 뒤의 줄을 고르면 카트를 못 돌려 137초 서 있었음(계산대 뒤 288,-18) */;let b=null,bd=1e9;for(const y of yards)for(const r of y.rows){if(r.list.length>=r.cap||r.busy&&r.busy!==a||r.in&&(a.tries7||0)<6)continue;const e=gate(r),d=hypot(e[0]-a.x,e[1]-a.y)+S.random()*3+r.list.length*2+(a.tries7||0)*(r.in?-6:4)+(r===a.rowMiss7&&a.rowMissN7>1?24:0)+(behind(e)?S.time<(c7.rest8||0)?40:16:0)/* 방금 못 넣은 줄은 뒤로: 같은 줄 앞에서 100초 되풀이했음(지하 1층 281,-39) */;if(d<bd){bd=d;b=r}}
   if(!b){S.stop(a,'xWait',10,1.5+S.random());return true}a.row7=b;{const q=b.in?.66:.56;b.aim??=[b.edge[0]+b.u[0]*q,b.edge[1]+b.u[1]*q,b.yaw,-1]};S.go(a,'xCartBack',b.aim);return true}
  function* put(a){const r=a.row7,k=a.cart7;say(a,'xPutCart');a.hands7=false
   if(r.busy||r.list.length>=r.cap){a.tries7=(a.tries7||0)+1;api.giveBack(a);return}
