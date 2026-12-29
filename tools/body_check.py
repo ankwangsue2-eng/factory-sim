@@ -31,7 +31,7 @@ SET=r'''([d0,d1,fast,trace])=>{let S9_T;const L=Life20,D=window.Day33,go=L.advan
 }'''.replace('__FAKE',str(int(os.environ.get('FAKE','0'))))
 RUN=r'''async([sec,cap])=>{const S=S9,e=People6.live,s=e.sim,f=s.frames[e.key],G=PEOPLE_FLOOR[e.key].ground,{hypot,sin,cos,abs,min,max,atan2,PI}=Math,shots=[]
  let live;const KEYS=['play6','cue29','act7','hands7','hand7','hand8','bag7','tuck6','wave6','target','duty36','errand36','tap7','sale7','wc33','o35','v36','moment17','crate','pose']
- const w0=a=>why(a);const why=a=>(a.state==='clean'?'식탁 닦기+':'')+KEYS.filter(k=>k==='pose'?a.pose===14:a[k]).map(k=>k+(a[k]?.name?':'+a[k].name:a[k]?.c?.name?':'+a[k].c.name:'')).join('+')+(a.reach6?.drop>.03?'+숙여집기':'')+(live?.get(a)?`+장면${live.get(a).c.rank}(${(live.get(a).c.title||'').slice(0,24)}|${live.get(a).c.clips}${live.get(a).follow?'|상대':''})`:'')
+ const w0=a=>why(a);const why=a=>(a.state==='clean'?'식탁 닦기+':'')+KEYS.filter(k=>k==='pose'?a.pose===14:a[k]).map(k=>k+(a[k]?.name?':'+a[k].name:a[k]?.c?.name?':'+a[k].c.name:a[k]?.task?':'+a[k].task+(a.reach6?.k>.05?'/손'+a.reach6.k.toFixed(1):''):'')).join('+')+(a.reach6?.drop>.03?'+숙여집기':'')+(live?.get(a)?`+장면${live.get(a).c.rank}(${(live.get(a).c.title||'').slice(0,24)}|${live.get(a).c.clips}${live.get(a).follow?'|상대':''})`:'')
  const keys=a=>Object.keys(a).filter(k=>a[k]!=null&&a[k]!==false&&a[k]!==0&&/\d\d$|^(floor|kind|ride|step|slide|via|jam|yield|evade)/.test(k)).slice(0,26).join()
  const desk=a=>f.src.items.some(o=>o[6]>.6&&o[6]<1.35&&abs(o[1]-a.rx)<4&&abs(o[2]-a.ry)<4&&[.35,.45,.55,.65,.75].some(u=>{const k=cos(o[5]||0),t=sin(o[5]||0),p=a.rx+sin(a.ra)*u-o[1],q=a.ry+cos(a.ra)*u-o[2];return abs(k*p-t*q)<o[3]/2&&abs(t*p+k*q)<o[4]/2}))
  const top=a=>{let h=0;for(const o of f.src.items){if(!(o[6]>.55&&o[6]<1.2)||abs(o[1]-a.rx)>3||abs(o[2]-a.ry)>3)continue;const k=cos(o[5]||0),t=sin(o[5]||0);for(const u of [.35,.5,.65]){const p=a.rx+sin(a.ra)*u-o[1],q=a.ry+cos(a.ra)*u-o[2];if(abs(k*p-t*q)<o[3]/2&&abs(t*p+k*q)<o[4]/2)h=max(h,o[6])}}return h}
@@ -108,6 +108,8 @@ with sync_playwright() as w:
     print('    지난 관절을 옮겨 쓴 것(세지 않음): %d번 · 두 장 이어 옮겨 씀 %d번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 %d명(가장 크게 %.2f)'%tuple(q['late']),flush=True)
     print('    걷는 쪽이 네 장 잇달아 좌우로 번갈아 튐(떨림, 세지 않음): %d번 %d명'%tuple(q['shake']),flush=True)
     if q['why']:print('    정한 동작으로 낮춘 것(세지 않음)',json.dumps(q['why'],ensure_ascii=False)[:1500],flush=True)
+    g=p.evaluate('()=>[window.Big6?.n||0,(window.Big6?.list||[]).slice(0,8)]')
+    if g[0]:print('    큰 물건 막음(늘어난 소품을 안 그린 횟수) %d번'%g[0],json.dumps(g[1],ensure_ascii=False)[:900],flush=True)
     if er:print('    화면 오류',er[:3],flush=True)
     if os.environ.get('EVAL'):print('    덧셈',json.dumps(p.evaluate(os.environ['EVAL']),ensure_ascii=False)[:4000],flush=True)
     b.close()

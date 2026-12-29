@@ -10,5 +10,5 @@ if [ "$1" = 층 ]; then
 else
  S="$3"; L="$2"; shift 3
  for s in "$@"; do for F in $L; do echo "$F $s"; done; done | xargs -P 2 -L1 sh -c 'python3 tools/body_check.py out/$0_$1 $0 .3 '$S' --빨리 $([ $1 = 0 ] || echo --seed=$1) > out/몸_$0_$1.txt 2>&1'
- grep -hE '^   [0-9B]+F? |^\[|떨림|화면 오류|Error' out/몸_*.txt | cut -c1-600
+ grep -hE '^   [0-9B]+F? |^\[|떨림|큰 물건|화면 오류|Error' out/몸_*.txt | cut -c1-600
 fi

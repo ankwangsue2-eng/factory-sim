@@ -1082,13 +1082,14 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    decide(a,k)
  }
  // 서 있어도 남이 옆으로 지나갈 수 있는(둘레 0.8 m 가 빈) 가까운 칸. 이미 그런 데면 null
- function aside48(a){
-   const n=a.f.nav;if(n.free(a.x,a.y,.8))return null
+ // from: 이 사람(쟁반 든 손님)에게서 물러나 길을 내줄 자리 — 그 사람 곁을 지나지 않고 1.9 m 넘게 떨어진 가까운 빈 칸
+ function aside48(a,from=null){
+   const n=a.f.nav,ok=from?(x,y)=>n.free(x,y,.42)&&dsq(x-from.x,y-from.y)>3.6:(x,y)=>n.free(x,y,.8);if(!from&&ok(a.x,a.y))return null
    const c=n.nearest(a.x,a.y,1.25);if(c<0)return null
    const seen=new Set([c]),q=[c]
    for(let h=0;h<q.length&&h<700;h++){const u=q[h]
-     if(h&&n.free(n.X[u],n.Y[u],.8)&&!n.near(n.X[u],n.Y[u],a,.8)&&!n.legs(n.X[u],n.Y[u],null)&&!a.f.shops.some(s=>s.queue.some(p=>dsq(p[0]-n.X[u],p[1]-n.Y[u])<.5)))return [n.X[u],n.Y[u],a.a,-1]
-     for(let e=u*8;e<u*8+n.deg[u];e++){const v=n.links[e];if(!seen.has(v)&&!n.privy[v]&&!n.shut?.[v]&&!n.sealed?.[v]){seen.add(v);q.push(v)}}}
+     if(h&&ok(n.X[u],n.Y[u])&&!n.near(n.X[u],n.Y[u],a,from?.6:.8)&&!n.legs(n.X[u],n.Y[u],null)&&!a.f.shops.some(s=>s.queue.some(p=>dsq(p[0]-n.X[u],p[1]-n.Y[u])<.5)))return [n.X[u],n.Y[u],a.a,-1]
+     for(let e=u*8;e<u*8+n.deg[u];e++){const v=n.links[e];if(!seen.has(v)&&!n.privy[v]&&!n.shut?.[v]&&!n.sealed?.[v]&&!(from&&dsq(n.X[v]-from.x,n.Y[v]-from.y)<.6)){seen.add(v);q.push(v)}}}
    return null
  }
  // A changed intention releases its resources. Log these separately from stalls.
@@ -1105,8 +1106,12 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    inc(stats.replans,k);if(a.fam6){a.f.family6.retry(a);return}if(audit===2)console.log('다시 정함',k,a.goal.slice(0,2),a.x.toFixed(2),a.y.toFixed(2),a.chair,a.slot?.id||'',a.blocked,a.frozen)
    // 쟁반 들고 나오는 사람·음식 받으러 가는 사람을 줄 선 손님이 막으면 줄도 음식도 못 나가 206초 굳었음(7층 313,23) → 같은 자리에서 세 번째면 곁의 줄 손님 하나가 줄을 떠나 비켜 줌
    if(k==='toSeat'&&a.tray||k==='collect'){const q=a.pin9;if(q&&dsq(a.x-q.x,a.y-q.y)<.16)q.n++;else a.pin9={x:a.x,y:a.y,n:1}
-     if(a.pin9.n>2){const b=active.filter(b=>b.f===a.f&&b.state==='line'&&b.s&&b.s.order!==b&&dsq(b.x-a.x,b.y-a.y)<.81).sort((p,q)=>q.s.fifo.indexOf(q)-p.s.fifo.indexOf(p))[0]
-       if(b){const o=b.s;o.fifo=o.fifo.filter(c=>c!==b);b.s=null;b.chain=0;b.ate=false;nextInLine(o);release(b);walk(b);a.pin9=null}}}
+     if(a.pin9.n>1/* 세 번째까지 기다리면 33초: 11층 카페처럼 줄 옆이 한 사람 폭인 데서 쟁반 든 손님이 갇힘(12/30) */){const b=active.filter(b=>b.f===a.f&&b.state==='line'&&b.s&&b.s.order!==b&&dsq(b.x-a.x,b.y-a.y)<.81).sort((p,q)=>q.s.fifo.indexOf(q)-p.s.fifo.indexOf(p))[0]
+       if(b){const o=b.s;o.fifo=o.fifo.filter(c=>c!==b);b.s=null;b.chain=0;b.ate=false;nextInLine(o);release(b);walk(b);a.pin9=null}}
+     // 한 사람 폭 통로에서 쟁반 든 손님과 빈손으로 나오던 사람이 마주 보고 33초씩 서 있었음(11층 카페 60·17·82, 12/30) → 빈손인 쪽이 돌아서서 넓은 데로 물러나 길을 내줌
+     if(a.tray)for(const b of active)if(b.f===a.f&&b!==a&&b.goal&&!b.tray&&/^(stroll|browse|findBell|gate)$/.test(b.state)&&/^(guest|patrol)$/.test(b.role)&&!b.party29&&!b.fam6&&!b.kid6&&!b.cart7&&!b.wheel36&&!b.trolley7&&!b.pair&&!b.touch7&&!b.v36&&!b.o35&&b.home36==null&&dsq(b.x-a.x,b.y-a.y)<2.9&&(a.x-b.x)*(b.goal[0]-b.x)+(a.y-b.y)*(b.goal[1]-b.y)>0){
+       const p=aside48(b,a);if(!p)continue;inc(stats.events,'쟁반에 길을 내줌')
+       if(b.state==='findBell'){b.bell48=true;go(b,'findBell',p)}else{release(b);b.trip=null;go(b,'stroll',p,b.hasBag?21:10)}}}
    if(a.touch7)untouch(a)
    if(W6?.retry(a,k)||X?.retry(a,k))return
    if(k==='approach'){s.approach--;a.s=null;a.chain=0}

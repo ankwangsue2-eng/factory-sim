@@ -141,7 +141,7 @@ async function loadAll37(){
   // 닫힌 차가 화면에서 1 m = px 점(CSS)일 때 쓸 벌. 겉모양 오차가 기기 점의 반보다 작은 것만, 없으면 null(온 모양)
   const err=fb?.err||[0];if(fb){const t=uni.types.value;fb.back.forEach((back,i)=>back.forEach((b,l)=>t.image.data.set(b,(i*12+9+l)*4)));t.needsUpdate=true}
   // 차 전용 스위치: 끄기 &carfine=0 또는 globalThis.CarFine=false
-  const FAR1=new Set(['qm6','rexton']) // 가장 가벼운 벌에서 뒤 유리 둘레가 까만 점으로 뭉치는 두 차: 한 단계 고운 벌까지만(tools/car_dark.py 로 잼)
+  const FAR1=new Set(['qm6','rexton','sm6']) // 가장 가벼운 벌에서 유리 둘레가 까만 점으로 뭉치는 차(sm6: 앞 유리 기둥·앞 모서리 다섯 점이 이어짐, 0.31 %, 12/30): 한 단계 고운 벌까지만(tools/car_dark.py 로 잼)
   const pick=(type,px)=>{let l=globalThis.Fine45&&(globalThis.CarFine??!/[?&]carfine=0/.test(location.search))?Fine45.level(err,px):0;if(l>1&&FAR1.has(head.cars[type].key))l=1;while(l>0&&!fine[type]?.[l-1])l--;return l?fine[type][l-1]:null}
   return {near,tris,fine,err,pick,view:hide&&!/[?&]carhide=0/.test(location.search)?view:()=>null,tex:sheet({out,rows})}
 }

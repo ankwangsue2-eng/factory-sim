@@ -318,7 +318,10 @@ function attach(S){
    delta(a,x,z)
    // 걷는 만큼 옮겨 갔을 때만 몸이 그쪽을 봄(22도까지는 셈이 정한 방향 그대로). 전에는 몇 mm 밀려도 몸이 그쪽으로 홱 돌았음(12/30)
    let angle=null;const gone=first?0:hypot(x-b.x,z-b.z)
-   if(gone>max(1e-6,.3*dt)){const h=atan2(x-b.x,z-b.z),r=atan2(sin(a.ra-h),cos(a.ra-h));angle=a.ra=h+max(-PI/8,min(PI/8,r))}
+   if(gone>max(1e-6,.3*dt)){const h=atan2(x-b.x,z-b.z),r=atan2(sin(a.ra-h),cos(a.ra-h));angle=a.ra=h+max(-PI/8,min(PI/8,r));b.hold48=.3}
+   // 막 걷다 선 0.3초 동안은 몸이 천천히 돎(손잡고 걷는 아이가 한 박자 선 사이 홱 돌아 옆걸음처럼 보임, 7층 377)
+   else if(!first&&b.hold48>0&&b.w48!=null){b.hold48-=dt;const r=atan2(sin(a.ra-b.w48),cos(a.ra-b.w48));angle=a.ra=b.w48+max(-2*dt,min(2*dt,r))}
+   b.w48=a.ra
    if(first||code(x,z)!==code(b.x,b.z)){b.x=x;b.z=z;keep(b)}
    b.x=x;b.z=z;b.y=y;b.angle=angle;b.live=true
   }
