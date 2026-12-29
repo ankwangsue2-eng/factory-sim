@@ -229,14 +229,14 @@ function tend(real){
 }
 
 // 한 번 그리는 셈만 함: 올리기·그리기·지우기를 잠깐 비워 두고 무엇이 필요한지만 적음
-function look(run){
+function look(run,queue=true){/* queue = 처음 보는 셰이더를 줄(link46)에 세워 두고 몇 개인지 셈. 층을 열 때는 안 함: 올리기가 끝난 뒤 firsts 가 함(도안팀 24번) */
  if(firstOn)hook()
  const at=R.attributes26,up=at.update,clear=R.clear,shadow=R.shadowMap.needsUpdate
  const need={attr:new Map(),tex:new Set(),geo:new Set(),scenes:new Set(),mats:new Set(),news:new Set()}
  const note=(a,type)=>{a=own(a);if(a&&!need.attr.has(a))need.attr.set(a,type)}
  at.update=note;R.clear=()=>{}
  const draw46=R.renderBufferDirect
- R.renderBufferDirect=(cam,scene,g,m,o,q)=>{if(firstOn){const p=ask(cam,scene,g,m,o,q);if(p&&!known.has(p))need.news.add(p)}if(scene)need.scenes.add(scene);need.mats.add(m);need.geo.add(g);if(g.index)note(g.index,34963);maps(m,t=>need.tex.add(t));if(scene?.environment?.isTexture)need.tex.add(scene.environment)}
+ R.renderBufferDirect=(cam,scene,g,m,o,q)=>{if(firstOn&&queue){const p=ask(cam,scene,g,m,o,q);if(p&&!known.has(p))need.news.add(p)}if(scene)need.scenes.add(scene);need.mats.add(m);need.geo.add(g);if(g.index)note(g.index,34963);maps(m,t=>need.tex.add(t));if(scene?.environment?.isTexture)need.tex.add(scene.environment)}
  later.clear();G.GPU46.dry=true
  try{run()}finally{G.GPU46.dry=false;at.update=up;R.renderBufferDirect=draw46;R.clear=clear;R.shadowMap.needsUpdate=shadow;R.setRenderTarget(null)}
  for(const g of need.geo)for(const k in g.attributes)note(g.attributes[k],34962)
@@ -273,6 +273,10 @@ function missing(need){
 }
 async function send(need,my){
  const list=missing(need)
+ if(!list.length||!G.Link46)return sendAll(list,my)
+ try{await G.Link46.rest(()=>my===token&&!lost());return my===token&&!lost()?await sendAll(list,my):0}finally{G.Link46.go()}
+}
+async function sendAll(list,my){
  let start=performance.now(),sum=0,total=0,since46=0
  for(let i=0;i<list.length;i++){
   const [tex,o,type]=list[i]
@@ -334,7 +338,7 @@ const linkedOnes=new WeakSet()
 function ready46(p){
  if(!p?.program||linkedOnes.has(p))return true
  const gl=R.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile')
- if(ext&&gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)===false)return false
+ if(ext&&gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)===false){G.Link46?.want(p.program);return false}
  linkedOnes.add(p);return true
 }
 // 첫 그리기를 나누는 동안 화면 대신 그리는 한 점짜리 판. 화면(캔버스)에 한 점이라도 그리면 크롬이 앞 그림을 비워 온통 빈 화면이 몇 초 보였음(12/29 지하 1층 흰 화면)
@@ -429,7 +433,7 @@ async function prepare(run,again){
  let done
  const p=busy=new Promise(ok=>{done=ok})
  try{
-  const need=look(run);again?.()
+  const need=look(run,false);again?.()
   fitAll(need.scenes);queue46.length=0;lastPx=0
   const seen=performance.now()-t,freed=trim(need),sent=(await rest46(my),await send(need,my))
   await linked(my)
@@ -467,6 +471,7 @@ function ahead(run,again){
 }
 // 가만히 보는 중에 처음 나타난 물건(옷 갈아입은 사람 등)의 셰이더가 아직 안 됐으면, 화면 전체를 멈추는 대신 그 물건만 몇 장 늦게 그림(12/29).
 // 한 번이라도 그려진 재료·층을 처음 여는 그림·한 장짜리 후처리는 빼고, 3초 넘게 걸리면 예전처럼 기다려 그림
+const over46=(p,t,at)=>{const s=G.Link46?G.Link46.sent(p.program):1;return !!s&&t-Math.max(s,at)>LATE}/* 낸 뒤로 센 시간(줄 서 있던 동안은 안 셈) */
 const pend46=new Map(),LATE=/[?&]t46=[^&]*late/.test(location.search)?60000:3000/* 이만큼 지나면 기다려 그림 */
 let came46=false/* 이번 장에 새 셰이더를 하나 그렸나 */
 // 이미 보이던 물건이 다른 셰이더로 바뀌어야 할 때(등이 하나 늘거나 줄 때·바깥 보도에도 같은 사람이 나올 때): 빼면 깜박이므로,
@@ -485,7 +490,7 @@ function keep46(p){
 function holding(){
  if(!hold46.size)return false
  const t=performance.now()
- for(const [p,at] of hold46)if(!ready46(p)&&t-at<LATE)return true
+ for(const [p,at] of hold46)if(!ready46(p)&&!over46(p,t,at))return true
  for(const p of hold46.keys())waited46.add(p)
  hold46.clear();if(lower&&!loadingFloor)B5?.resize();dirty=true
  return false
@@ -500,7 +505,7 @@ function soft(p,scene,o,had){
   return false
  }
  if(at===undefined){pend46.set(p,t);stats.soft=(stats.soft||0)+1;return false}
- return t-at>LATE
+ return over46(p,t,at)
 }
 function softly(go){
  if(!go)mute46?.()
@@ -509,8 +514,8 @@ function softly(go){
 function softDone(){
  if(!pend46.size)return
  const t=performance.now()
- for(const [p,at] of pend46)if(!ready46(p)&&t-at<=LATE)return
- for(const p of pend46.keys())if(known.has(p)||t-pend46.get(p)>LATE+1000)pend46.delete(p)/* 아직 안 그린 것은 남겨 다음 장에 하나 더 */
+ for(const [p,at] of pend46)if(!ready46(p)&&!over46(p,t,at))return
+ for(const p of pend46.keys())if(known.has(p)||over46(p,t,pend46.get(p)+1000))pend46.delete(p)/* 아직 안 그린 것은 남겨 다음 장에 하나 더 */
  if(lower&&!loadingFloor)B5?.resize();dirty=true
 }
 // 다른 묶음이 '한 장에 다 하지 말고 나눠 달라' 고 맡긴 일(가까운 사람 얼굴·옷 그림 등): 한 장에 하나씩. 다시 맡기면 이어서 함
@@ -534,7 +539,7 @@ async function calm(max=60000){
  let still=0
  while(still<5&&performance.now()-t<max){
   await boot.frame()
-  still=busy||pend46.size||hold46.size||fence46||guard46||loadingFloor||G.R6Health?.lost?0:still+1
+  still=busy||G.Link46?.busy||pend46.size||hold46.size||fence46||guard46||loadingFloor||G.R6Health?.lost?0:still+1
  }
  return still>=5/* 붙들지 않고 다섯 장 이어짐 = 지금 화면이 요즘 것 */
 }
@@ -595,5 +600,6 @@ function sweep(real){
  }
  stats.now=Math.round(n/1e6)
 }
+if(G.Link46)G.Link46.idle=()=>{if(lost())return;if(lower&&!loadingFloor)B5?.resize();dirty=true}/* 미뤄 둔 그림을 마저 올리게 한 번 새로 그림 */
 G.GPU46={on,stats,queued,softly,truly,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
 })(globalThis)
