@@ -5476,7 +5476,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
   console.error(e);window.B5?.dispose();window.B5=null;loadingFloor=null;ctl.enabled=true
   if(boot.stats.directValet){R6Health.failure(e);return null}
   if(!R6Health.stopped&&!R6Health.lost&&!R.getContext().isContextLost()&&!(R6Health.mending&&!R6Health.again46)){
-   R.setRenderTarget(null);R.setScissorTest(false);const stage=R6Health.phase;leaveB5();draw();R6Health.floorError(e,key,stage)
+   R.setRenderTarget(null);R.setScissorTest(false);const stage=R6Health.phase;leaveB5();dirty=true/* 그리기는 나누어 올린 뒤 tick 이 함 */;R6Health.floorError(e,key,stage)
   }
   return null
  }finally{loadingFloor=null;ctl.enabled=true;R6Health.opening=false;Prelink26.arm(2500);openedMenu42();openedArt42()}
@@ -5564,6 +5564,7 @@ function tick(now){
  if(!lower&&!paused){CINEMA.deckTick?.(dt);b5Time+=dt;if(syncVacancies(b5Time))dirty=true}
  if(follow&&!paused){target.set(follow.x,follow.y+.94,follow.z);dirty=true}
  clarity.sample(now,dirty)
+ if(loadingFloor||GPU46.busy){last=now;return}/* 이 장 안에서(위 floorStep·동행) 밖으로 나가며 나누어 올리기가 시작됐으면 그리지 않음: 그냥 그리면 셰이더 95개를 한 장에 몰아 16초 멈췄음(12/29 도안팀 27번) */
  if(dirty&&(lower?window.B5&&!/^B[2-5]$/.test(activeKey):boot.stats.fullMs)&&GPU46.ahead(...(lower?[()=>{updateCamera();B5.pose(readPose());B5.render(b5Time)},()=>{B5.resize();dirty=true}]:[()=>{dirty=true;draw(0)},()=>{dirty=true}]))){last=now;return}
  Rest26.begin26(now,lower?activeKey:'외부')
  if(dirty)GPU46.stamp(now)
