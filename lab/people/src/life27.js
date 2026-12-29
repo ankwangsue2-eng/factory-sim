@@ -160,7 +160,11 @@ const Life27=globalThis.Life27=(()=>{
  function away(r,q,key,port,at){pool.push({r,...q,T:clock(),from:key,port:port?.id,type:port?.type,end:port?.path?.at(-1),dest:whither(key,port,r.id),at});r.actor=r.carry=r.own=null;r.home='OUT';r.k='OUT';if(pool.length>1200){const i=pool.findIndex(q=>q.dest==='OUT');pool.splice(i<0?0:i,1)}}
  function depart(a,key,I,port=null,at=clock()+HOP){const r=I.records.get(a.identity36);if(r)away(r,looks(a),key,port,at)}
  function minting(a,key,I,E,id=3000000+ ++minted,party=[id]){
-  E.renew(a);const W=globalThis.ANS_WARDROBE,d=W?.actor?.(a,key,id)||{},r=I.add(id,'new/'+key,party,d,null,a.stature);r.initial={face:a.face6,height:a.stature,head:a.work6}
+  E.renew(a);const W=globalThis.ANS_WARDROBE,d={...W?.actor?.(a,key,id)};let r=null
+  // 옷장의 커플 열쇠는 '층/무리 번호' 라 앞사람들이 이미 씀(셋째부터 '커플은 두 사람만' 오류로 사람이 모두 꺼졌음, 12/29) → 새 일행은 새 열쇠
+  if(d.커플!=null)d.커플=party.length===2?'새/'+party[0]:null;if(d.보호자!=null)d.보호자=party[0]
+  for(const q of [d,{...d,커플:null,보호자:null}])try{r=I.add(id,'new/'+key,party,q,null,a.stature);break}catch(e){if(!q.커플&&!q.보호자&&q!==d)throw e}
+  r.initial={face:a.face6,height:a.stature,head:a.work6}
   const h=(a.carry6||[]).filter(q=>q.how==='hand');r.bags=h.map((q,i)=>Object.freeze({token:id+'/'+i,kind:q.kind,color:null,tint:q.tint&&Object.freeze([...q.tint]),how:'hand',side:q.side||-1,n:q.n||0,turn:q.turn||0,at:0,prior:true}));r.firstBags=h.length;stats.fresh=(stats.fresh||0)+1;return r
  }
  function newcomer(a,key,I,E,room,at,e=null){

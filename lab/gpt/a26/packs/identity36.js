@@ -86,7 +86,8 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
    const id=spares.get(a)||nativeId(k,a.id),members=[...new Set(g.map(x=>spares.get(x)||nativeId(k,x.id)))]
    if(!members.includes(id))members.push(id)
    const d=W?.actor(a,k,id)||{}
-   if(d.보호자)d.보호자=nativeId(k,d.보호자)
+   if(d.보호자)d.보호자=spares.has(a)?members[0]:nativeId(k,d.보호자)
+   if(d.커플!=null&&spares.has(a))d.커플=members.length===2?'새/'+Math.min(...members):null // 앞서 다른 층으로 간 두 사람이 쓰던 커플 열쇠를 또 쓰면 옷장이 오류를 냄(사람이 모두 꺼졌음, 12/29)
    const r=add(id,'local/'+k,members,d,null,a.stature)
    r.actor=tag(r,a);r.home=k;r.staff=a.role!=='guest'||!!sim.frames[k]?.p.upper?.staffOnly
    r.bags=hands(a).map((q,i)=>Object.freeze({...asBag(q,id,i),at:630,prior:true}))

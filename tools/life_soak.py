@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""이어지기를 켠 채 여러 층을 오래 오가도 사람이 통째로 꺼지지 않나(오류가 나면 '[사람] 껐습니다' 가 뜨고 모두 사라짐): PORT=8977 python3 tools/life_soak.py <몇 분=8> <층,층,…=6F,B1,7F,2F,1F> [GO=60 일행이 층을 옮기는 평균 초, 작을수록 자주]
+층마다 40초쯤 걸리게 하고 다음 층으로. 꺼지면 오류 글과 어느 층·몇 번째인지 찍고 끝값 1"""
+import sys,os,time,json
+from playwright.sync_api import sync_playwright
+T=float(sys.argv[1] if len(sys.argv)>1 else 8)*60;F=(sys.argv[2] if len(sys.argv)>2 else '6F,B1,7F,2F,1F').split(',');GO=os.environ.get('GO','60');PORT=os.environ.get('PORT','8977');exe=os.environ.get('CHROME_EXE');SEC=float(os.environ.get('SEC','40'));Q=os.environ.get('Q','&life27=1')
+mem=lambda:open('/proc/meminfo').read().split('MemAvailable:')[1].split()[0][:-3]+'MB'
+with sync_playwright() as w:
+  b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog','--mute-audio','--enable-precise-memory-info'])
+  p=b.new_page(viewport={'width':300,'height':300});p.set_default_timeout(600000);er=[];p.on('pageerror',lambda e:er.append('화면 오류 '+str(e)[:600]));p.on('console',lambda m:er.append(m.text[:1500]) if '[사람]' in m.text or '[이어지기]' in m.text else None)
+  p.add_init_script(f'globalThis.LIFE_GO={GO};{{const s=window.setTimeout;window.setTimeout=(f,ms,...a)=>s(f,ms>=8000?ms*12:ms,...a)}}')
+  p.goto(f'http://127.0.0.1:{PORT}/a26/index.html?people=1{Q}',wait_until='domcontentloaded');p.evaluate('async()=>!!(await window.ready)');t0=time.time();n=0;bad=0
+  while time.time()-t0<T and not bad:
+    k=F[n%len(F)] if n<len(F) else F[(n*3+n//len(F))%len(F)];n+=1
+    p.evaluate('async k=>{await enterFloor(k);for(let i=0;i<600&&!People6.off&&!(People6.live?.on&&People6.live.key===k);i++)await new Promise(r=>setTimeout(r,100))}',k)
+    p.evaluate('async s=>{for(let i=0;i<s*20&&!People6.off;i++){Day33.advance(.05);Life20.advance(.05);if(i%60===59)await new Promise(r=>setTimeout(r,0))}}',SEC*(.5+(n*7%10)/10))
+    s=p.evaluate('()=>({off:People6.off,mb:Math.round(performance.memory.usedJSHeapSize/1048576),ids:Identity36.current?.records.size,m:Math.round(Day33.minute),s:Life27.stats,pool:Life27.pool.length,crews:Life27.crews.length})');[s['s'].pop(k,None) for k in ('last','ms','saved','last27')];bad=s['off']
+    print(n,k,f"{int(s['m']//60)}:{int(s['m']%60):02d}",'꺼짐' if bad else '',json.dumps(s['s']),s['pool'],s['crews'],'기억',s['mb'],'MB 번호',s['ids'],'남은',mem(),*er,flush=True);er.clear()
+    if s['m']>1150:p.evaluate('()=>Day33.seek(700)')
+  print('✗ 사람이 꺼짐' if bad else '○ 안 꺼짐',n,'번 오감');b.close();sys.exit(1 if bad else 0)
