@@ -497,7 +497,7 @@ function holding(){
  return false
 }
 function soft(p,scene,o,had){
- if(known.has(p)||!scene?.isScene||scene.children.length<2||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return true
+ if(known.has(p)||!(scene?.children?.length>1)/* 장면 없이 그리면 three 가 children 없는 빈 장면을 넘김 → 지하 2~5층이 안 열렸음(12/30) */||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return true
  if(had&&(R.getRenderTarget()||drawn.has(o)))return keep46(p)/* 화면에 바로 그리는 층(지하 1층)에서 아직 한 번도 안 보인 물건은 아래처럼 늦게 나타나게 */
  const t=performance.now(),at=pend46.get(p)
  if(ready46(p)){// 다 된 것도 처음 그리는 순간이 무거우므로 한 장에 하나만
