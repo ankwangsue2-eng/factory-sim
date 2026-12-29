@@ -1,4 +1,4 @@
-# 여는 시간(12/30): 마지막 합친 판(기본값과 gpu47=1)
+# 여는 시간(12/30): 마지막 합친 판(기본값과 gpu47=1), 부딪힌 자리 푼 뒤
 BASE=1fb82a3d9bf20829d8b66be0eedd668bc21a73c2 python3 -B tools/open_same.py m1 밖 B5 B4 B3 B2 B1 1F 2F
 BASE=1fb82a3d9bf20829d8b66be0eedd668bc21a73c2 python3 -B tools/open_same.py m2 3F 4F 5F 6F 7F 8F 9F
 BASE=1fb82a3d9bf20829d8b66be0eedd668bc21a73c2 python3 -B tools/open_same.py m3 10F 11F 12F 13F 14F 15F 16F 17F
