@@ -1,0 +1,79 @@
+== 5F 장 6 (다가가기) 폭 185 m · 1808 ms
+1703.0(0.0) render commons.js:17722
+ 1440.6(366.7) prepare floor-5F.js:1586
+  985.1(443.4) bay5 floor-5F.js:112
+   182.6(8.0) loft floor-5F.js:166
+    100.6(100.6) face floor-5F.js:131
+   175.7(74.5) sew floor-5F.js:523
+ 133.7(0.0) paint commons.js:16695
+96.5(96.5) (garbage collector)
+== 5F 장 47 (다가가기) 폭 52 m · 725 ms
+686.9(0.0) render commons.js:17722
+ 536.4(44.3) prepare floor-5F.js:1586
+  413.2(126.9) bay5 floor-5F.js:112
+   99.4(5.7) loft floor-5F.js:166
+    57.4(4.3) connect
+     53.1(53.1) face floor-5F.js:131
+   79.9(41.3) sew floor-5F.js:523
+   37.0(1.9) loft
+ 58.7(0.0) paint people6.js:9893
+  52.7(0.0) batch.update wardrobe34-view.js:1114
+   41.3(1.6) piece42 wardrobe34-view.js:380
+ 52.1(0.5) paint commons.js:16695
+  37.4(0.5) Ks.render index.html:171
+== 5F 장 75 (다가가기) 폭 18 m · 457 ms
+436.6(0.5) render commons.js:17722
+ 373.9(129.5) prepare floor-5F.js:1586
+  224.4(144.1) bay5 floor-5F.js:112
+   32.7(0.5) loft
+ 42.3(0.5) select45 crowdperf34.js:665
+  36.6(0.0) regrade45 crowdperf34.js:569
+   30.9(12.9) fitted42
+== 5F 장 291 (도로) 폭 137 m · 421 ms
+399.7(0.0) render commons.js:17722
+ 291.3(47.8) render floor-5F.js:1619
+  243.0(34.8) prepare floor-5F.js:1586
+   175.0(46.7) bay5 floor-5F.js:112
+    60.7(16.9) sew floor-5F.js:523
+     41.4(1.8) tor floor-5F.js:544
+      32.6(32.6) face floor-5F.js:131
+    31.9(0.0) loft
+     24.1(2.3) connect
+      21.8(21.8) face floor-5F.js:131
+ 71.0(0.5) paint people6.js:9893
+  63.6(1.0) batch.update wardrobe34-view.js:1114
+   52.9(1.2) select45 crowdperf34.js:665
+    42.6(6.1) fitted42
+     36.4(0.5) piece42 wardrobe34-view.js:380
+ 26.1(0.0) paint commons.js:16695
+== 5F 장 22 (다가가기) 폭 133 m · 210 ms
+203.6(0.0) drawB5 index.html:5538
+ 188.2(0.9) render commons.js:17722
+  148.2(0.5) paint people6.js:9893
+   137.7(1.3) batch.update moments17.js:1591
+    112.2(0.5) batch.update wardrobe34-view.js:1114
+     102.9(0.0) select45 crowdperf34.js:665
+      84.4(0.5) piece42 wardrobe34-view.js:380
+       32.8(1.9) generate wardrobe34-M.js:772
+        16.4(1.0) hair wardrobe34-M.js:494
+         12.1(0.0) grid wardrobe34-M.js:56
+       24.2(0.0) model wardrobe34-W.js:525
+        13.4(1.0) upper wardrobe34-W.js:68
+       17.2(6.3) customBlock wardrobe34-view.js:568
+      11.9(11.9) commit45 crowdperf34.js:644
+    18.6(4.1) run moments17.js:1308
+  22.6(0.0) paint commons.js:16695
+   15.9(0.0) Ks.render index.html:171
+ 15.0(0.9) advance people6.js:9712
+== 5F 장 280 (도로) 폭 95 m · 183 ms
+179.0(0.0) render commons.js:17722
+ 124.8(35.5) render floor-5F.js:1619
+  88.8(7.6) prepare floor-5F.js:1586
+   66.4(20.7) bay5 floor-5F.js:112
+    18.9(7.2) sew floor-5F.js:523
+    12.6(0.0) loft
+ 23.8(0.0) paint commons.js:16695
+  17.7(16.8) sync people6.js:4130
+ 16.7(0.0) paint day33Scene.js:231
+  14.8(0.5) paint people6.js:9893
+   9.5(1.4) batch.update wardrobe34-view.js:1114

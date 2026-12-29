@@ -1,0 +1,126 @@
+1F 다가가기: 가운데 76.5 · 늦은 10 183.1 · 늦은 5 220.3 · 가장 624 ms · 40 넘는 장 47/63 · 새로 그린 63 옮겨 보인 0 멈춘 33
+1F 다가간 뒤 가만: 가운데 27.6 · 늦은 10 35.8 · 늦은 5 38.9 · 가장 55 ms · 40 넘는 장 3/120 · 새로 그린 120 옮겨 보인 0 멈춘 0
+1F 도로 넓게: 가운데 41.4 · 늦은 10 117.4 · 늦은 5 154.7 · 가장 226 ms · 40 넘는 장 28/51 · 새로 그린 51 옮겨 보인 0 멈춘 45
+== 1F 장 6 (다가가기) 폭 185 m · 624 ms
+593.5(0.5) render commons.js:17722
+ 488.7(1.3) view floor-1F.js:3911
+  330.8(2.0) build23 floor-1F.js:3030
+   293.0(21.5) drawLot23 floor-1F.js:2941
+    257.0(33.7) sculpt23 floor-1F.js:1662
+     39.3(9.8) solid floor-1F.js:1686
+     35.8(14.6) solid floor-1F.js:1686
+   35.3(35.3) done floor-1F.js:576
+  127.5(1.0) emit floor-1F.js:3874
+   58.2(2.8)  floor-1F.js:798
+    49.0(49.0) arc26 floor-1F.js:743
+   34.5(0.5) detail floor-1F.js:3240
+ 60.0(0.0) paint commons.js:16695
+  35.1(0.0) Ks.render index.html:171
+== 1F 장 2 (다가가기) 폭 190 m · 235 ms
+235.3(0.0) (root)
+ 145.8(0.0) drawB5 index.html:5538
+  135.1(0.5) render commons.js:17722
+   64.4(0.0) paint day33Scene.js:231
+    50.1(0.1) paint people6.js:9893
+     17.3(0.5)  02-contact.js:110
+      13.7(0.0) batch.update wardrobe34-view.js:1114
+     12.7(0.0) batch.update moments17.js:1591
+   35.0(0.0) paint commons.js:16695
+    16.6(0.0) cull195 commons.js:16819
+     14.7(0.0) Ks.render index.html:171
+    12.0(0.0) cull195 commons.js:16819
+   13.7(0.0) view floor-1F.js:3911
+    12.7(0.0) emit floor-1F.js:3874
+ 88.5(88.5) (garbage collector)
+== 1F 장 303 (도로) 폭 178 m · 226 ms
+210.2(0.9) render commons.js:17722
+ 161.6(0.5) paint people6.js:9893
+  103.5(5.8) update crowdperf34.js:495
+   92.1(16.3) fitted42
+    72.5(0.9) piece42 wardrobe34-view.js:380
+     61.7(53.2) bytesAt42 wardrobe34-view.js:314
+  34.2(0.0) select45 crowdperf34.js:665
+   28.0(7.1) fitted42
+    20.4(0.0) piece42 wardrobe34-view.js:380
+ 19.5(0.0) paint commons.js:16695
+== 1F 장 24 (다가가기) 폭 125 m · 225 ms
+210.9(0.5) render commons.js:17722
+ 122.1(0.0) paint commons.js:16695
+  90.7(0.0) Ks.render index.html:171
+   67.0(67.0) bufferSubData
+   18.4(7.2)  people6.js:7231
+  27.5(0.0) Ks.render index.html:171
+   23.2(6.7) verts people6.js:3712
+    16.6(16.6) chunks people6.js:3709
+ 37.8(0.0) view floor-1F.js:3911
+  13.7(12.8) end floor-1F.js:545
+  12.1(1.1) stream floor-1F.js:3902
+ 34.3(0.5) paint day33Scene.js:231
+  25.8(0.0) paint people6.js:9893
+== 1F 장 18 (다가가기) 폭 149 m · 220 ms
+215.0(0.0) tick index.html:5554
+ 118.9(0.0) drawB5 index.html:5538
+  109.8(0.0) render commons.js:17722 []
+5F 다가가기: 가운데 64.3 · 늦은 10 210.5 · 늦은 5 724.6 · 가장 1808 ms · 40 넘는 장 29/35 · 새로 그린 35 옮겨 보인 0 멈춘 61
+5F 다가간 뒤 가만: 가운데 25.4 · 늦은 10 47.1 · 늦은 5 56.2 · 가장 76 ms · 40 넘는 장 13/116 · 새로 그린 116 옮겨 보인 0 멈춘 4
+5F 도로 넓게: 가운데 34.6 · 늦은 10 143.5 · 늦은 5 183.3 · 가장 421 ms · 40 넘는 장 12/31 · 새로 그린 31 옮겨 보인 0 멈춘 65
+== 5F 장 6 (다가가기) 폭 185 m · 1808 ms
+1703.0(0.0) render commons.js:17722
+ 1440.6(366.7) prepare floor-5F.js:1586
+  985.1(443.4) bay5 floor-5F.js:112
+   182.6(8.0) loft floor-5F.js:166
+    100.6(100.6) face floor-5F.js:131
+   175.7(74.5) sew floor-5F.js:523
+ 133.7(0.0) paint commons.js:16695
+96.5(96.5) (garbage collector)
+== 5F 장 47 (다가가기) 폭 52 m · 725 ms
+686.9(0.0) render commons.js:17722
+ 536.4(44.3) prepare floor-5F.js:1586
+  413.2(126.9) bay5 floor-5F.js:112
+   99.4(5.7) loft floor-5F.js:166
+    57.4(4.3) connect
+     53.1(53.1) face floor-5F.js:131
+   79.9(41.3) sew floor-5F.js:523
+   37.0(1.9) loft
+ 58.7(0.0) paint people6.js:9893
+  52.7(0.0) batch.update wardrobe34-view.js:1114
+   41.3(1.6) piece42 wardrobe34-view.js:380
+ 52.1(0.5) paint commons.js:16695
+  37.4(0.5) Ks.render index.html:171
+== 5F 장 75 (다가가기) 폭 18 m · 457 ms
+436.6(0.5) render commons.js:17722
+ 373.9(129.5) prepare floor-5F.js:1586
+  224.4(144.1) bay5 floor-5F.js:112
+   32.7(0.5) loft
+ 42.3(0.5) select45 crowdperf34.js:665
+  36.6(0.0) regrade45 crowdperf34.js:569
+   30.9(12.9) fitted42
+== 5F 장 291 (도로) 폭 137 m · 421 ms
+399.7(0.0) render commons.js:17722
+ 291.3(47.8) render floor-5F.js:1619
+  243.0(34.8) prepare floor-5F.js:1586
+   175.0(46.7) bay5 floor-5F.js:112
+    60.7(16.9) sew floor-5F.js:523
+     41.4(1.8) tor floor-5F.js:544
+      32.6(32.6) face floor-5F.js:131
+    31.9(0.0) loft
+     24.1(2.3) connect
+      21.8(21.8) face floor-5F.js:131
+ 71.0(0.5) paint people6.js:9893
+  63.6(1.0) batch.update wardrobe34-view.js:1114
+   52.9(1.2) select45 crowdperf34.js:665
+    42.6(6.1) fitted42
+     36.4(0.5) piece42 wardrobe34-view.js:380
+ 26.1(0.0) paint commons.js:16695
+== 5F 장 22 (다가가기) 폭 133 m · 210 ms
+203.6(0.0) drawB5 index.html:5538
+ 188.2(0.9) render commons.js:17722
+  148.2(0.5) paint people6.js:9893
+   137.7(1.3) batch.update moments17.js:1591
+    112.2(0.5) batch.update wardrobe34-view.js:1114
+     102.9(0.0) select45 crowdperf34.js:665
+      84.4(0.5) piece42 wardrobe34-view.js:380
+       32.8(1.9) generate wardrobe34-M.js:772
+        16.4(1.0) hair wardrobe34-M.js:494
+         12.1(0.0) grid wardrobe34-M.js:56
+       24.2(0.0) model wardrobe34-W.js:525 []
