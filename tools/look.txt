@@ -1,4 +1,4 @@
-# 에스컬 마무리: 밤 유리 셔터 뺀 지하 1층, 탄 사람
-python3 tools/esc_side.py out B1
-python3 tools/esc_ride.py out B1
-python3 tools/esc_ride.py out 2F
+# 새 사람 자리로 층이 열리나·탄 사람(1·4·8·10층)
+python3 tools/esc_ride.py out 1F 4F
+python3 tools/esc_ride.py out 8F 10F
+밤=1 python3 tools/esc_ride.py out 2F
