@@ -1,4 +1,4 @@
-// 미디어아트관(11·12층 두 층 뚫린 방) 위 빈 공간 시안 셋 — 광수 12/29 21:54 "그 위층 공간이 활용이 없어". 기본 끔: 주소 뒤 &up43=a / b / c 일 때만 이 묶음을 받음(index.html floorPacks26). 장부 49 · 회의록 docs/회의/미디어아트관_위공간_1229.md
+// 미디어아트관(11·12층 두 층 뚫린 방) 위 빈 공간 시안 셋 — 광수 12/29 21:54 "그 위층 공간이 활용이 없어". 기본 끔: 주소 뒤 &up43=a / b / c 일 때만 이 묶음을 받음(index.html floorPacks26). 회의록 docs/회의/미디어아트관_위공간_1229.md
 // a 구름 다락(12층에서 들어가 눕고 앉아 내려다보는 다락 객석) · b 빛 물고기 떼(천장 고리 길에 매달려 도는 종이 등) · c 하늘 시계(매장 시각을 가리키는 매단 큰 고리)
 // 자리는 모두 의자(y 52.6~56.6)·계단(x 9.55 서쪽)·스크린(남쪽)을 비운 북쪽 절반. 숫자는 도면 m: x 동쪽, y 북쪽, z 11층 바닥에서(12층 바닥 4.2, 12층 천장 7.4)
 window.Up43=(()=>{
@@ -72,6 +72,10 @@ window.Up43=(()=>{
   const cv=document.createElement('canvas');cv.width=128;cv.height=160;{const x=cv.getContext('2d');x.lineCap=x.lineJoin='round';x.lineWidth=11;x.strokeStyle=x.fillStyle='#DCE9F2';x.translate(-14,16);x.beginPath();x.arc(66,10,11,0,7);x.fill();x.beginPath();x.moveTo(64,34);x.lineTo(68,72);x.lineTo(100,72);x.lineTo(116,108);x.moveTo(66,50);x.lineTo(94,50);x.stroke();x.beginPath();x.arc(68,86,32,-2.1,-5.85,true);x.stroke()}
   const tex=new T.CanvasTexture(cv);tex.encoding=T.sRGBEncoding;tex.anisotropy=4;const mg=new T.PlaneGeometry(.44,.55);mg.rotateX(-PI/2);mg.translate(15,h+DECK+.016,-58.45)
   keep(C.add(new T.Mesh(mg,paint(T,tex)),true),2).name='위 공간 43 a 휠체어 자리'
+  // 가구 밑 그늘(가장자리로 흐려짐)
+  {const p=[],u=[],id=[];for(const [cx,cy,w,d]of [...LOBE.slice(0,2).map(x=>[x,58.12,1.44,.98]),[12.95,60.06,4.27,.52]]){const o=p.length/3,e=.17;for(const [m,a]of [[e,0],[-.12,1]])for(const [i,j]of [[-1,-1],[1,-1],[1,1],[-1,1]]){p.push(...V(cx+i*(w/2+m),min(BACK,cy+j*(d/2+m)),DECK+.012));u.push(a,0)}for(let i=0;i<4;i++){const j=(i+1)%4;id.push(o+i,o+j,o+4+j,o+i,o+4+j,o+4+i)}id.push(o+4,o+5,o+6,o+4,o+6,o+7)}
+   const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('uv',new T.Float32BufferAttribute(u,2));g.setIndex(id)
+   const m=keep(C.add(new T.Mesh(g,new T.ShaderMaterial({name:'위 공간 43 그늘',transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){gl_FragColor=vec4(.012,.012,.03,.62*u.x*u.x);\n#include <encodings_fragment>\n}'})),true),id.length/3);m.name='위 공간 43 a 그늘';m.renderOrder=1}
   // 유리
   const G=bag(),I=edge.map(([x,y],i)=>{const a=edge[max(i-1,0)],b=edge[min(i+1,edge.length-1)],n=unit([a[1]-b[1],b[0]-a[0]]);return [min(X1,x+n[0]*.05),min(BACK,y+n[1]*.05)]})
   for(let i=1;i<I.length;i++){const [a,b]=[I[i-1],I[i]];face(G,[V(...a,DECK+.05),V(...b,DECK+.05),V(...b,DECK+1.2),V(...a,DECK+1.2)],unit([b[1]-a[1],0,b[0]-a[0]]),[.62,.72,.78],0)}
@@ -80,10 +84,10 @@ window.Up43=(()=>{
  }
  const paint=(T,tex)=>new T.ShaderMaterial({name:'위 공간 43 그림',uniforms:{map:{value:tex}},transparent:true,depthWrite:false,side:T.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1,polygonOffsetUnits:-1,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'uniform sampler2D map;varying vec2 u;void main(){vec4 q=texture2D(map,u);if(q.a<.02)discard;gl_FragColor=q;\n#include <encodings_fragment>\n}'})
 
- // ══ b 빛 물고기 떼 ══ 종이 등 물고기 90마리가 천장의 타원 고리 길 넷에 가는 줄로 매달려 한 방향으로 천천히 돎. 줄 길이가 차례로 짧아져, 돌면 떼가 아래에서 위로 헤엄쳐 오르는 것처럼 보임
+ // ══ b 빛 물고기 떼 ══ 종이 등 물고기 78마리가 천장의 타원 고리 길 넷에 가는 줄로 매달려 한 방향으로 천천히 돎. 줄 길이가 차례로 짧아져, 돌면 떼가 아래에서 위로 헤엄쳐 오르는 것처럼 보임
  // 고리 길 넷은 같은 각속도(모터 하나). 가장 낮은 배 z 3.2(손 안 닿음), 12층 난간에서 1.2 m 밖. 청소·점검은 전동 윈치로 의자 없는 북쪽 바닥에 내려서 함
  function fish(C,T,h){
-  const O=[14,58],RX=2.55,RY=1.2,ROAD=[1,.84,.68,.52],TOP=7.05,N=90,rand=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(4317)
+  const O=[13.4,58],RX=2.35,RY=1.2,ROAD=[1,.84,.68,.52],TOP=7.05,N=78,rand=(s=>()=>(s=(s*16807)%2147483647)/2147483647)(4317)
   const b=bag(),uv=[]
   // 몸: 코 -.5 → 꼬리 .42, 여덟 모 종이 등. uv = (몸길이 자리, 위아래)
   const R=[[-.5,.012],[-.43,.062],[-.3,.112],[-.1,.135],[.12,.105],[.3,.056],[.42,.024]],n=8,vtx=(p,q)=>{const k=put(b,p,q,[1,1,1],0);uv.push(p[0],p[1]);return k}
@@ -94,9 +98,14 @@ window.Up43=(()=>{
   fin([[-.22,.12,0],[-.06,.215,0],[.10,.185,0],[.16,.09,0]],[0,0,1]);fin([[.08,-.10,0],[.2,-.17,0],[.24,-.06,0]],[0,0,1])
   for(const s of [-1,1])fin([[-.24,-.03,s*.062],[-.06,-.09,s*.19],[-.02,-.05,s*.15],[-.14,-.03,s*.07]],[0,1,0])
   const A=[],B=[]
-  for(let i=0;i<N;i++){const u=(i+.5)/N,arm=i%3,lane=min(3,floor(u*4)),k=ROAD[min(3,max(0,lane+(rand()<.3?1:0)))],big=i===2||i===40||i===76
-   A.push(u*TA*1.15+arm*TA/3+(rand()-.5)*.22,RX*k,RY*k,3.38+3.0*u+(rand()-.5)*.3);B.push(big?1.15:.56+.28*rand(),[.05,.36,.62,.9][(arm+(rand()<.35?1:0))%4]+rand()*.06,rand()*TA,0)}
-  const time={value:0},inst=(g,L)=>{for(const [k,v]of L)g.setAttribute(k,new T.InstancedBufferAttribute(new Float32Array(v),4));g.instanceCount=N;g.boundingSphere=new T.Sphere(new T.Vector3(O[0],h+5.2,-O[1]),4.2);return g}
+  // 서로 안 닿게: 같은 각속도라 사이가 돌 때만 조금 바뀜 → 도는 자리 여덟에서 다 재고, 닿으면 자리를 다시 뽑음
+  const spot=(q,t)=>[q[1]*cos(q[0]+t),q[2]*sin(q[0]+t)],near=(p,ps,q,qs)=>{if(abs(p[3]-q[3])>.19*(ps+qs)+.03)return false;for(let i=0;i<8;i++){const w=i*TA/8,a=spot(p,w),b=spot(q,w),d=[a[0]-b[0],a[1]-b[1]],e=[-p[1]*sin(p[0]+w),p[2]*cos(p[0]+w)],l=hypot(...e);if(abs(d[0]*e[0]+d[1]*e[1])/l<.6*(ps+qs)&&abs(d[0]*e[1]-d[1]*e[0])/l<.13*(ps+qs)+.02)return true}return false}
+  out.bump=0
+  for(let i=0;i<N;i++){const u=(i+.5)/N,arm=i%3,big=i===2||i===37||i===64,size=big?1.1:.54+.26*rand();let q,n=0
+   do{const k=ROAD[min(3,max(0,floor(u*4)+(n>30?floor(rand()*4)-1:rand()<.3?1:0)))],w=.2+n*.02;q=[u*TA*1.15+arm*TA/3+(rand()-.5)*w,RX*k,RY*k,min(6.45,max(3.35,3.4+2.95*u+(rand()-.5)*(.25+n*.01)))]}while(++n<160&&B.some((s,j)=>near(q,size,A[j],s[0])))
+   if(n>=160)out.bump++
+   A.push(q);B.push([size,[.05,.36,.62,.9][(arm+(rand()<.35?1:0))%4]+rand()*.06,rand()*TA,0])}
+  const time={value:0},inst=(g,L)=>{for(const [k,v]of L)g.setAttribute(k,new T.InstancedBufferAttribute(new Float32Array(v.flat()),4));g.instanceCount=N;g.boundingSphere=new T.Sphere(new T.Vector3(O[0],h+5.2,-O[1]),4.2);return g}
   const road=`uniform float t;attribute vec4 at43,is43;const vec2 O=vec2(${O.map(v=>v.toFixed(3))});vec3 seat(out vec2 way){float a=at43.x+t*.085;way=normalize(vec2(-at43.y*sin(a),at43.z*cos(a)));return vec3(O.x+at43.y*cos(a),${h.toFixed(3)}+at43.w+.035*sin(t*.7+is43.z),-(O.y+at43.z*sin(a)));}`
   const g=new T.InstancedBufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(b.p,3));g.setAttribute('normal',new T.Float32BufferAttribute(b.n,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(b.i);inst(g,[['at43',A],['is43',B]])
   const paper=new T.ShaderMaterial({name:'위 공간 43 종이 물고기',side:T.DoubleSide,uniforms:{t:time},vertexShader:road+`varying vec2 u;varying vec3 n,w;varying float hue,wide;void main(){vec2 f;vec3 q=seat(f);u=uv;hue=is43.y;wide=abs(position.z);
@@ -106,12 +115,12 @@ window.Up43=(()=>{
    fragmentShader:`varying vec2 u;varying vec3 n,w;varying float hue,wide;void main(){vec3 N=normalize(n),E=isOrthographic?normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])):normalize(cameraPosition-w);float g=abs(dot(N,E));
     vec3 a=vec3(1.,.77,.46),b=vec3(1.,.60,.44),c=vec3(.47,.87,.82),d=vec3(.77,.70,1.);vec3 q=hue<.2?a:hue<.5?c:hue<.75?b:d;
     float body=step(u.x,.42)*step(abs(u.y-.005),.14),lamp=exp(-10.*(u.x+.1)*(u.x+.1));                       // 뱃속 등불
-    q=mix(q*.80,mix(q,vec3(1.,.95,.84),.55),lamp*(.35+.65*g))*(.80+.20*g)+.05*N.y;
+    q=mix(q*.74,mix(q,vec3(1.,.96,.86),.72)*1.12,lamp*(.25+.75*g))*(.80+.20*g)+.05*N.y;
     float px=max(fwidth(u.x),1e-4),rib=9e9;for(int i=0;i<5;i++){float s=i==0?-.43:i==1?-.3:i==2?-.1:i==3?.12:.3;rib=min(rib,abs(u.x-s));}
     q*=1.-.42*(1.-smoothstep(.006,.006+px,rib))*step(u.x,.4)*(1.-smoothstep(.02,.06,px));                      // 대나무 살
     if(u.x>.42)q*=.80+.18*sin(u.y*120.)*(1.-smoothstep(.01,.03,px));
     if(wide>.02&&distance(u,vec2(-.40,.022))<.017)q=vec3(.10,.10,.16);
-    gl_FragColor=vec4(pow(max(q,vec3(0.)),vec3(2.2))*1.12,1.);
+    gl_FragColor=vec4(pow(max(q,vec3(0.)),vec3(2.2))*1.18,1.);
     #include <encodings_fragment>
    }`})
   const m=keep(C.add(new T.Mesh(g,paper),true),b.i.length/3*N);m.name='위 공간 43 b 빛 물고기'
@@ -120,8 +129,8 @@ window.Up43=(()=>{
   keep(C.add(new T.LineSegments(lg,wire),true),0).name='위 공간 43 b 줄'
   // 천장 고리 길과 매단 봉·윈치
   const r=bag(),ring=k=>Array.from({length:56},(_,i)=>[O[0]+RX*k*cos(i*TA/56),h+TOP,-(O[1]+RY*k*sin(i*TA/56))]),iron=rgb('#5B606C')
-  for(const k of ROAD)sweep(r,ring(k),.018,iron,6,true)
-  for(const a of [0,PI/2,PI,PI*1.5]){const e=k=>[O[0]+RX*k*cos(a),h+TOP+.03,-(O[1]+RY*k*sin(a))];sweep(r,[e(.5),e(1)],.014,iron,6);sweep(r,[e(.86),[e(.86)[0],h+CEIL,e(.86)[2]]],.01,iron,6)}
+  for(const k of ROAD)sweep(r,ring(k),.012,iron,6,true)
+  for(const a of [0,PI/2,PI,PI*1.5]){const e=k=>[O[0]+RX*k*cos(a),h+TOP+.03,-(O[1]+RY*k*sin(a))];sweep(r,[e(.5),e(1)],.010,iron,6);sweep(r,[e(.86),[e(.86)[0],h+CEIL,e(.86)[2]]],.01,iron,6)}
   keep(build(C,T,r,'위 공간 43 b 고리 길',solid(T)),r.i.length/3)
   C.hooks.push((dt,clock)=>{time.value=clock%7391})
  }
@@ -163,7 +172,8 @@ window.Up43=(()=>{
   if(!key)return
   out.parts=[];out.tris=0
   ;({a:loft,b:fish,c:clock})[key](C,T,h,tex)
-  if(C.upper20Report)C.upper20Report.up43={안:key,세모:out.tris,그리기:out.parts.length}
+  out.draws=0;for(const p of out.parts)p.traverse(o=>{if(o.geometry)out.draws++})
+  if(C.upper20Report)C.upper20Report.up43={안:key,세모:out.tris,그리기:out.draws}
  }
  return Object.assign(out,{draw,edge,DOOR})
 })()
