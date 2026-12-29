@@ -1,0 +1,13 @@
+판 e78dc03f8
+[B2] 한 장 0.3초 134장 · 한 번에 42명 · 잰 수 5835(걷는 중 2582, 앉음 95, 손 짐 3476, 앉은 발목 가운데 -0.000 m) · 모두 0 → 합격 · 157초
+   B1 옆걸음 317 guest partyWalk 골반 0.92 머리 1.44 발 0.16,0.08 발높이 0.04,-0.00 까닭[] 자리 286.8,14.1 67도 몸돌림 뒤 자리 0.04 m·방향 5도 바뀜, 그때 0.05 m/0.30초 goal1 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,bend29,aisle42,yaw29
+[B1] 한 장 0.3초 134장 · 한 번에 400명 · 잰 수 53600(걷는 중 15333, 앉음 20386, 손 짐 12433, 앉은 발목 가운데 -0.000 m) · 옆걸음 1번(1명) → 불합격 · 172초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 70번 · 짐 0.15 m 넘음 1번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 act7 xLook": 14, "팔 act7+숙여집기 xLook": 8, "팔  ready": 69, "팔  eat": 419, "팔 target at_pay": 5, "팔 target pay": 2, "숙임 act7+숙여집기 xLook": 83, "숙임 act7 xLook": 21, "팔 target at_bag": 1, "팔 target bag": 1, "팔 target order": 1, "act7+숙여집기 xLook": 105, "팔 hands7+hand8 at_xSale": 4, "숙임 hands7+hand8 at_xSale": 6, "팔 target+sale7 pay": 3, "숙임 hands7+hand8+숙여집기 xPass": 2, "숙임 식탁 닦기+ clean": 11}
+[1F] 한 장 0.3초 134장 · 한 번에 223명 · 잰 수 29785(걷는 중 13054, 앉음 1406, 손 짐 11011, 앉은 발목 가운데 -0.000 m) · 모두 0 → 합격 · 229초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 7번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 moment17+장면8(경주 헬멧 써 보기|headphones) look": 1, "팔 moment17+장면5(쇼룸 지문 닦기|glassDoor) ready": 4, "팔 v36 visit36": 9, "팔 act7 look": 9, "act7+숙여집기 look": 19, "숙임 v36 visit36": 6, "숙임 hands7+hand8 at_xSale": 59, "팔 hands7+hand8 at_xSale": 5, "숙임 act7+숙여집기 look": 4, "숙임 hands7+hand7+hand8+sale7 xSale": 1, "숙임 hands7+hand8+sale7 xSale": 4, "숙임 act7 look": 7, "팔 moment17+장면12(거울에 비친 얼굴 확인|mirrorTurn,fixStrap) look": 1, "팔 target+sale7 pay": 5, "팔 target at_pay": 5, "팔 o35 outfitWait35": 2, "팔 moment17+장면2(친구 차 앞에서 촬영|photoFinder) view": 1}
+[2F] 한 장 0.3초 134장 · 한 번에 356명 · 잰 수 47704(걷는 중 23332, 앉음 253, 손 짐 25721, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 256초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 5번 · 짐 0.15 m 넘음 4번
+    정한 동작으로 낮춘 것(세지 않음) {"숙임 act7 look": 5, "팔 act7 look": 20, "o35+숙여집기 outfitWait35": 7, "팔 moment17+장면45(흰 장갑 끼고 진열장 열기|drawer30) ready": 2, "팔 target pay": 2, "moment17+장면38(깜짝 청혼|measure30) partyWalk": 8, "팔 v36 visit36": 1, "숙임 moment17+장면38(깜짝 청혼|measure30) partyWalk": 2, "팔 hands7+hand8 at_xSale": 6, "숙임 hands7+hand8 at_xSale": 3, "숙임 o35+숙여집기 outfitWait35": 3, "팔 target+sale7 pay": 2, "팔 target at_pay": 2, "act7+숙여집기 look": 10, "숙임 act7+숙여집기 look": 4, "팔 moment17+장면30(귀걸이 한쪽씩 다르게 대 보기|specs30) look": 1}
+전체 4 층 걸린 사람 1 화면 오류 0
