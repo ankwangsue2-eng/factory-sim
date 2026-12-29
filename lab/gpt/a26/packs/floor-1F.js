@@ -1040,7 +1040,7 @@ vec3 wall24(float room,vec2 uv){
    },'hanger',1)
   }
   let bound=v.slide3?[v.x-2.3,v.y-2.3,v.x+2.3,v.y+2.3]:[v.x-wide,v.y-wide,v.x+wide,v.y+wide]
-  area('door'+i,bound,()=>{
+  const spot47=area('door'+i,bound,()=>{
    if(t==='ev'&&live&&!low26)return
    if(v.slide3)return sideGate26(v,d.pose26?d.pose26[0]:d.open,part26===2?2:d.lift26?1:0)
    let w=v.w||wide,top=min(hWall,t==='out'&&!shop?2.11:2.26) // 바깥 철문은 밖과 같은 높이 2.11 m
@@ -1114,7 +1114,7 @@ vec3 wall24(float room,vec2 uv){
      }
     }
    }
-  },'hinge',1)
+  },'hinge',1);spot47.leaf47=d
   return d
  })
 
@@ -3029,6 +3029,7 @@ vec3 wall24(float room,vec2 uv){
  }
  function build23(v,b,r,level){
   let id=r.hash+level+'/'+zoom,part=shopCache23.get(id)
+  if(!part&&loose47)for(const z of near47[zoom])if(part=shopCache23.get(r.hash+level+'/'+z)){loose47=2;return part}
   if(!part){
    start(3,level)
    if(r.s26){const [X,Y,A,dz,cu,cv]=r.s26,c=cos(A),s=sin(A);frame(X-c*cu-s*cv,Y-s*cu+c*cv,s,-c,baseH+dz)}else address(v)
@@ -3884,8 +3885,8 @@ vec3 wall24(float room,vec2 uv){
  // 화면보다 조금 넓게 담아 두고, 그 안에서 밀고 돌리는 동안에는 아무것도 다시 고르지 않음.
  const held=new T.Matrix4(),wider=new T.Matrix4(),eye26=new T.Vector3()
  let heldSpan=0,heldKey='',doorSeen=-1,doorItems=[]
- function covered(cam,h){
-  if(!cam.isOrthographicCamera||h>heldSpan||h<heldSpan*.6)return false
+ function covered(cam,h,least=.6){
+  if(!cam.isOrthographicCamera||h>heldSpan||h<heldSpan*least)return false
   cam.getWorldDirection(eye26);if(eye26.y>-.05)return false
   for(const u of [-1,1])for(const v of [-1,1])for(const level of [-.5,5.2]){
    vec.set(u,v,0).unproject(cam);vec.addScaledVector(eye26,(level-vec.y)/eye26.y).applyMatrix4(held)
@@ -3899,9 +3900,14 @@ vec3 wall24(float room,vec2 uv){
   let id=o.key+'/'+l+'/'+zoom+(dynamicKeys.has(o.tag)?'/'+hWall:'')
   if(o.tag==='esctrim')id+='/'+escTop()
   if(!dyn&&cache.has(id))return cache.get(id)
+  if(!dyn&&loose47)for(const z of near47[zoom]){const has=cache.get(id.replace(o.key+'/'+l+'/'+zoom,o.key+'/'+l+'/'+z));if(has){loose47=2;return has}}
+  // 문짝: 열린 만큼이 그대로면 지난번 것을 씀. 회전문이 1초에 15번 돌 때마다 층의 문 수십 짝을 모두 새로 만들던 것(한 번에 8~12 ms, 12/29)
+  const leaf=globalThis.ANS_LAG47===false?null:o.leaf47
+  if(leaf){const q=leaf.pose26;id+='/'+leaf.open+'/'+(q?q[0]+','+q[1]:'')+'/'+!!leaf.lift26+'/'+part26+'/'+live+'/'+Q;if(o.id47===id)return o.kept47}
   start(o.tag==='goods'?3:dyn?4:o.tag==='object'?1:0,l)
   o.draw();const z=done()
   if(!dyn){cacheSize+=z.n;cache.set(id,z)}
+  if(leaf){o.id47=id;o.kept47=z}
   return z
  }
  function choose(src,cam){
@@ -3929,6 +3935,22 @@ vec3 wall24(float room,vec2 uv){
   }
   return n
  }
+ // 벌 z 의 물건을 하나씩 지어 담아 둠(그리기에 쓰는 바로 그 표에)
+ let ahead47=null,loose47=0 // loose47 = 1: 멀어지는 장. 이 배율 벌이 아직 없으면 가진 이웃 벌로 먼저 그리고(2), 다음 장들에서 나눠 지어 바꿈
+ const near47=[[1,2,3],[0,2,3],[1,3,0],[2,1,0]]
+ function* fill47(z,cam,h){
+  const at=fn=>{const a=zoom,b=Q;zoom=z;Q=ERR45[z]||window.Lean26?.q||0;try{fn()}finally{zoom=a;Q=b}},wide=z>1?1.16:z?1.25:1.35
+  vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).premultiply(wider.makeScale(1/wide,1/wide,.2))
+  const site47=choose(site,cam),obj=choose(objects,cam),prod=choose(goodsList,cam),e=vp.elements.slice()
+  for(const o of [...site47,...obj.filter(o=>o.v?.kind!=='drum'),...prod.filter(o=>!shops23.has(o.v.id))]){at(()=>emit(o,min(3,o.maxL)));yield}
+  for(const o of prod){
+   const b=shops23.get(o.v.id);if(!b)continue
+   for(const [i,r] of b.lots.entries()){
+    if(r.g==='한'&&scene.userData.forms26?.has(b.id)||o.v.shop26&&!(r.s26??=window.Shops26.at('1F',o.v.id,i)||0))continue
+    r.hash=b.id+':'+i+':';at(()=>build23(o.v,b,r,3));yield
+   }
+  }
+ }
  let ceiling=false
  function view(cam,p,state={},reserve=0){
   animate();camNow=cam
@@ -3951,6 +3973,16 @@ vec3 wall24(float room,vec2 uv){
    if(doorSeen!==doorStamp)turnDoors()
    return
   }
+  // 12/29(렉): 다가가 벌이 바뀌는 장에 층 물건 전부를 다시 지어 400~600 ms 멈췄음 → 담아 둔 것이 화면을 덮고 있으면 그대로 그리면서 한 장에 6 ms 씩 새 벌을 지어 두고, 다 되면 한꺼번에 바꿈
+  if(flat&&!underground&&globalThis.ANS_LAG47!==false&&heldKey&&whole!==heldKey&&heldKey.slice(heldKey.indexOf('/'))===whole.slice(whole.indexOf('/'))&&covered(cam,h,.03)){
+   if(ahead47?.whole!==whole)ahead47={whole,work:fill47(next,cam,h)}
+   if(!ahead47.done){
+    const t=performance.now();while(!ahead47.done&&performance.now()-t<6)ahead47.done=!!ahead47.work.next().done
+    if(!ahead47.done||doorSeen!==doorStamp)stamp=''
+    if(!ahead47.done){if(doorSeen!==doorStamp)turnDoors();wake46();return}
+   }
+  }
+  ahead47=null;loose47=flat&&!underground&&globalThis.ANS_LAG47!==false&&heldKey?1:0
   heldKey=whole;zoom=next;Q=ERR45[zoom]||window.Lean26?.q||0
   const wide=zoom>1?1.16:zoom?1.25:1.35
   heldSpan=flat?h*wide:0
@@ -3967,6 +3999,8 @@ vec3 wall24(float room,vec2 uv){
   const doors=stream(doorItems);doorSeen=doorStamp
   const tris=batches.map(b=>b.end())
   results={zoom,s23,warm:[cache.size,shopCache23.size,tris23],calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
+  if(loose47===2){heldKey='~/'+whole.slice(whole.indexOf('/')+1);stamp='';wake46()}
+  loose47=0
   if(cacheSize>LIMIT26){cache.clear();cacheSize=0}
  }
  // 손이 쉴 때 다른 배율에서 쓸 모양을 미리 담아 둠(확대·축소하다 멈칫하지 않게). 모양·개수는 그때 만들 것과 똑같음.

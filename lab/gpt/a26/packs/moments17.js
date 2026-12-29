@@ -951,6 +951,11 @@ function apparel38(a,c){
 // 앞에 식탁이 있으면 다리를 꼬지 않음: 올린 무릎이 식탁 위로 솟음(광수 12/27 14층)
 function table17(a){
  const L=a.f?.src?.items;if(!L)return false
+ // 동작 하나하나마다 같은 사람을 또 재던 것(7층에서 한 번에 50~70 ms 멈칫, 12/29): 그 자리 그대로면 지난 답
+ const q=a.table47;if(q&&q[0]===a.rx&&q[1]===a.ry&&q[2]===a.ra&&q[3]===L)return q[4]
+ const hit=tableAt17(a,L);a.table47=[a.rx,a.ry,a.ra,L,hit];return hit
+}
+function tableAt17(a,L){
  const s=sin(a.ra),c=cos(a.ra)
  for(const o of L){
   if(!(o[6]>.55&&o[6]<1.2)||abs(o[1]-a.rx)>3||abs(o[2]-a.ry)>3)continue

@@ -4950,6 +4950,7 @@ const Mesh45=window.Mesh45=(()=>{
 // 돌리기·확대, 불빛·시간대·철, 바깥 그림, 화면 크기, 그래픽 끊김 뒤에는 통째로 버림. 그림은 화면 크기 한 벌, 층을 떠나면 놓음. 끄기 &still46=0, 재기 Still46.stats
 const Still46=globalThis.Still46??={on:!/[?&]still46=0(&|$)/.test(location.search),epoch:0,stats:{},
  // 켜는 층(광수 화면으로 켬/끔을 견줘 확인하고 빨라지는 것이 큰 층만). 다른 층은 전과 똑같이 그림. 모두 켜 보기 &still46=all
+ part:true/* 바깥 그림에서 바뀐 네모만 다시 그리기(정문 문짝·세워 둔 차) */,
  floors:/[?&]still46=all(&|$)/.test(location.search)?null:new Set([1,3,4]),at(n){return this.on&&(!this.floors||this.floors.has(n))}}
 if(!Still46.wired){Still46.wired=true;for(const n of ['webglcontextlost','webglcontextrestored'])addEventListener(n,()=>Still46.epoch++,true)}
 // W = 그릴 장면, rig = 등만 든 묶음(없으면 null), page = 그려 넣을 화면(층마다 다를 수 있어 그때그때 물음)
@@ -4958,7 +4959,7 @@ function stillCache46(W,rig,floor,page=()=>rt){
  const gl=R.getContext(),f32=new Float32Array(1),i32=new Int32Array(f32.buffer),NOOP=T.Object3D.prototype.onBeforeRender,NOOP2=T.Object3D.prototype.onAfterRender
  const LIGHTS=/^(ambientLightColor|lightProbe|(directional|spot|point|hemisphere|rectArea)Light|(directional|spot|point)Shadow|ltc_|spotLightMa)/
  const stats=Still46.stats={full:0,held:0,bakes:0,still:0,live:0,ms:0,why:{}}
- let target=null,valid=false,stale=true,calm=0,view='',epoch=-1,lamp=0,last=new Map(),held=new Set(),bakedAt=0
+ let target=null,valid=false,stale=true,calm=0,view='',epoch=-1,lamp=0,patched=null,last=new Map(),held=new Set(),bakedAt=0
  const moved=new WeakMap(),looks=new Map()
  const mix=(h,v)=>{f32[0]=v;return Math.imul(h^i32[0],16777619)}
  const many=(h,a)=>{for(let i=0;i<a.length;i++)h=mix(h,a[i]);return h}
@@ -5035,7 +5036,9 @@ function stillCache46(W,rig,floor,page=()=>rt){
  }
  const drop=()=>{valid=false;held.clear()}
  return {
-  stale(why){stale=why||true},
+  stale(why){stale=why||true;patched=null},
+  // 바깥 그림의 네모 [x0,y0,x1,y1](점) 안이 바뀜: 저장 그림도 그 네모만 다시 구움
+  patch(b){patched=patched?[Math.min(patched[0],b[0]),Math.min(patched[1],b[1]),Math.max(patched[2],b[2]),Math.max(patched[3],b[3])]:b},
   // back = 바깥 그림 깔기, draw = 층 안 그리기, ghost = 굽지 않을 딴 물건
   draw(camera,inner,back,draw,ghost){
    const rt=page(),full=()=>{stats.full++;stats.last='온장';R.setRenderTarget(rt);R.clear();R.info.reset();back();draw()}
@@ -5047,7 +5050,7 @@ function stillCache46(W,rig,floor,page=()=>rt){
     const k=stale===true||!stale?at!==view?'화면 움직임':'처음':stale;stats.why[k]=(stats.why[k]||0)+1
     stale=false;view=at;epoch=Still46.epoch;calm=0;last.clear();drop();return full()
    }
-   const t0=performance.now(),lamp0=lamp;scan(inner)
+   const t0=performance.now(),lamp0=lamp,box=patched;patched=null;scan(inner)
    if(calm&&lamp!==lamp0){calm=0;drop();last.clear();const k='불빛 '+lamps.filter(x=>!lamps0.includes(x)).slice(0,3).join(',');stats.why[k]=(stats.why[k]||0)+1}
    lamps0=lamps.slice()
    const next=new Map();let gone=0
@@ -5060,7 +5063,7 @@ function stillCache46(W,rig,floor,page=()=>rt){
    if(calm<3){stats.ms=performance.now()-t0;return full()}
    const rest=o=>{const q=moved.get(o);return !q||t0-q.t>(q.n>4?8000:400)}
    if(valid&&t0-bakedAt>400&&rows.some(([o,h,ok])=>ok&&!held.has(o)&&rest(o)))valid=false
-   stats.ms=performance.now()-t0;R.info.reset()
+   stats.ms=performance.now()-t0;R.info.reset();let box46=box
    if(!valid){
     held.clear();const live=[...free];if(ghost)live.push(ghost)
     for(const [o,h,ok] of rows)if(ok&&rest(o))held.add(o);else live.push(o)
@@ -5069,7 +5072,12 @@ function stillCache46(W,rig,floor,page=()=>rt){
      target?.dispose();target=new T.WebGLRenderTarget(rt.width,rt.height,{depthTexture:new T.DepthTexture(rt.width,rt.height)});target.texture.encoding=rt.texture.encoding
     }
     R.setRenderTarget(target);R.clear();back();without(live,draw)
-    valid=true;bakedAt=t0;stats.bakes++;stats.still=held.size;stats.live=live.length;stats.names=live.map(o=>o.name||'('+(o.parent?.name||'')+')')
+    valid=true;bakedAt=t0;box46=null;stats.bakes++;stats.still=held.size;stats.live=live.length;stats.names=live.map(o=>o.name||'('+(o.parent?.name||'')+')')
+   }
+   if(box46){
+    const live=[...free];if(ghost)live.push(ghost);for(const [o] of rows)if(!held.has(o))live.push(o)
+    target.scissor.set(box46[0],box46[1],box46[2]-box46[0],box46[3]-box46[1]);target.scissorTest=true
+    try{R.setRenderTarget(target);R.clear();back();without(live,draw)}finally{target.scissorTest=false}stats.parts=(stats.parts||0)+1
    }
    stats.held++;stats.last='저장';copy(rt);const sky=W.background;W.background=null/* 바탕색이 있으면 붙인 그림을 지움 */;try{without(held,draw)}finally{W.background=sky}
   },
@@ -5469,7 +5477,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    if(floorPack.includes('tools26'))window.Tools26.install(B5,THREE,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    if(cinema||key==='B1')Fable24.install(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    await window.TONE26?.ready?.()
-   if(cinema||key==='B1'){const own=B5;globalThis.FloorPerf37?.attach(THREE,R,B5,key,()=>{if(B5===own){B5.pose(readPose(),true);dirty=true}})}
+   if(cinema||key==='B1'){const own=B5;globalThis.FloorPerf37?.attach(THREE,R,B5,key,()=>{if(B5===own){if(!paused&&Still46.part&&B5.inner46)B5.inner46();else{B5.pose(readPose(),true);dirty=true}}})}
    window.b5Quality=B5.quality
    seenFloors[key]=B5.quality
    state.b5Startup={preview:(boot.stats.basementPreview-entry)/1000,full:(boot.stats.basementFull-entry)/1000}
@@ -5572,10 +5580,51 @@ function drawB5(dt){
  }
 }
 Rest26.meter(R)
+// 다가가거나 밀 때 새로 보일 것을 나누어 올리는 동안(gpu46.js ahead) 앞 화면이 멈춰 있던 것(광수 12/29 "가까이 가면 프레임이 낮아지는 듯") →
+// 바로 앞에 그린 화면을 손이 움직인 만큼 키우고 밀어 보여 줌. 원근 없는 카메라라 확대·이동은 한 장 그림을 옮긴 것과 자리가 똑같음(그 몇 장만 살짝 흐리고 사람이 멈춤).
+// 돌린 장·많이 줄인 장은 자리가 안 맞으므로 전처럼 앞 화면 그대로. 끄기 ANS_LAG47=false
+const Hold47=window.Hold47=(()=>{
+ const T=THREE,scene=new T.Scene,at=new T.Vector2,U={shot:{value:null},box:{value:new T.Vector4(0,0,1,1)}}
+ const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:U,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;uniform vec4 box;void main(){v=box.xy+uv*box.zw;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;uniform sampler2D shot;void main(){if(v.x<0.||v.y<0.||v.x>1.||v.y>1.)discard;gl_FragColor=texture2D(shot,v);}'}))
+ quad.frustumCulled=false;scene.add(quad)
+ const near={pic:null,pose:null,where:''},wide={pic:null,pose:null,where:''} // near = 바로 앞 장, wide = 이 방향에서 가장 넓게 본 장(멀어질 때 바깥 둘레를 채움)
+ let before=null
+ const on=()=>globalThis.ANS_LAG47!==false&&!(lower&&(!window.B5||B5.inside||B5.referenceKey)),key=()=>(lower?activeKey:'OUT')+'/'+day+'/'+el.width+'/'+el.height
+ const same=(s,p)=>!!s.pose&&s.where===key()&&Math.abs(p[3]-s.pose[3])<.004&&Math.abs(p[4]-s.pose[4])<.004
+ function copy(s,p){
+  if(!s.pic||s.pic.image.width!==el.width||s.pic.image.height!==el.height){s.pic?.dispose();s.pic=new T.FramebufferTexture(el.width,el.height,T.RGBAFormat);s.pic.minFilter=s.pic.magFilter=T.LinearFilter}
+  R.setRenderTarget(null);R.copyFramebufferToTexture(at,s.pic);s.pose=p;s.where=key()
+ }
+ // 확대하거나 미는 중에 그린 장만 적어 둠
+ function keep(){
+  const p=readPose(),b=before;before=p
+  if(!on()||!b||b[5]===p[5]&&b[0]===p[0]&&b[1]===p[1]&&b[2]===p[2])return
+  if(!same(wide,p)||p[5]>=wide.pose[5]*.97)copy(wide,p)
+  copy(near,p)
+ }
+ // 지금 화면이 적어 둔 그림의 어디인지 [왼쪽, 아래, 크기]
+ function place(s,p){
+  const [x,y,z,a,e,h]=p,o=s.pose,dx=x-o[0],dy=y-o[1],dz=z-o[2],k=h/o[5],H=o[5],W=H*Math.max(1,innerWidth)/Math.max(1,innerHeight),c=Math.cos(a),n=Math.sin(a)
+  return [.5+(dx*c-dz*n)/W-k/2,.5+(-dx*n*Math.sin(e)+dy*Math.cos(e)-dz*c*Math.sin(e))/H-k/2,k]
+ }
+ const full=q=>q[0]>-.004&&q[1]>-.004&&q[0]+q[2]<1.004&&q[1]+q[2]<1.004
+ const api={keep,near,wide,shown:0,show(){
+  if(R6Health.lost||R6Health.stopped||loadingFloor||!on())return false
+  getControls();const p=readPose();if(!same(near,p))return false
+  const q=place(near,p),w=!full(q)&&same(wide,p)?place(wide,p):null;if(!full(q)&&!(w&&full(w)))return false
+  const auto=R.autoClear,reset=R.info.autoReset;R.autoClear=false;R.info.autoReset=false;R.setRenderTarget(null)
+  try{for(const [s,b] of w?[[wide,w],[near,q]]:[[near,q]]){U.shot.value=s.pic;U.box.value.set(b[0],b[1],b[2],b[2]);R.render(scene,screen)}}finally{R.autoClear=auto;R.info.autoReset=reset}
+  api.shown++;return true
+ }}
+ return api
+})()
 let last=0,statStart=0,statFrames=0
 function tick(now){
  requestAnimationFrame(tick)
- if(document.hidden||loadingFloor||GPU46.busy||R6Health.lost||R6Health.stopped||GPU46.queued()||!innerHeight||!innerWidth)return
+ if(document.hidden||loadingFloor||GPU46.busy||R6Health.lost||R6Health.stopped||GPU46.queued()||!innerHeight||!innerWidth){
+  if(!document.hidden&&!loadingFloor&&innerHeight&&innerWidth&&boot.stats.fullMs)Hold47.show()
+  return
+ }
  if(boot.stats.directValet&&!lower)return
  if(!boot.stats.fullMs){if(document.body.classList.contains('preview'))getControls();return}
  getControls();floorStep()
@@ -5588,10 +5637,13 @@ function tick(now){
  if(follow&&!paused){target.set(follow.x,follow.y+.94,follow.z);dirty=true}
  clarity.sample(now,dirty)
  if(loadingFloor||GPU46.busy){last=now;return}/* 이 장 안에서(위 floorStep·동행) 밖으로 나가며 나누어 올리기가 시작됐으면 그리지 않음: 그냥 그리면 셰이더 95개를 한 장에 몰아 16초 멈췄음(12/29 도안팀 27번) */
- if(dirty&&(lower?window.B5&&!/^B[2-5]$/.test(activeKey):boot.stats.fullMs)&&GPU46.ahead(...(lower?[()=>{updateCamera();B5.pose(readPose());B5.render(b5Time)},()=>{B5.resize();dirty=true}]:[()=>{dirty=true;draw(0)},()=>{dirty=true}]))){last=now;return}
+ const gates47=GPU46.stats.gates
+ if(dirty&&(lower?window.B5&&!/^B[2-5]$/.test(activeKey):boot.stats.fullMs)&&GPU46.ahead(...(lower?[()=>{updateCamera();B5.pose(readPose());B5.render(b5Time)},()=>{B5.resize();dirty=true}]:[()=>{dirty=true;draw(0)},()=>{dirty=true}]))){Hold47.show();last=now;return}
+ if(GPU46.stats.gates!==gates47&&Hold47.show()){dirty=true;return}/* 무엇을 그릴지 센 장(한 장 그리는 만큼 듦)에는 그리지 않고 옮긴 그림을 보이고 다음 장에 그림 */
  Rest26.begin26(now,lower?activeKey:'외부')
- if(dirty)GPU46.stamp(now)
+ const moved47=dirty;if(dirty)GPU46.stamp(now)
  if(!paused||dirty||(lower&&B5?.wallBusy)){GPU46.softly(true);try{(lower?drawB5:draw)(paused?0:dt)}finally{GPU46.softly(false)}}
+ if(moved47)Hold47.keep()
  Rest26.finish26(now)
  if(Open45.active)Open45.step()
  GPU46.sweep(now)

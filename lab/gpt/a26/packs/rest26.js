@@ -14,6 +14,7 @@ function region(p,x,y,z,dx,dy,dz){
 }
 // Read-only frame instrumentation. With no perf parameter WebGL is untouched.
 const flags=new URLSearchParams(location.search),probe=flags.get('perf')==='1'
+for(const k of (flags.get('off47')||'').split(','))if(/^ANS_\w+47$/.test(k))G[k]=false // 견주기: 주소에 &off47=ANS_LAG47,ANS_BEAT47 …
 const poseLock=flags.has('pose')||flags.get('settle')==='1'
 function time(){return poseLock&&typeof b5Time==='number'?b5Time*1000:performance.now()}
 const live={state:'cold',seq:0,held:0}
@@ -38,13 +39,32 @@ function meter(renderer){
   }
  }
 }
+// 박자(12/29 렉, 광수 "프레임 드랍 없이 쾌적하게"): 넓게 볼 때 걷는 사람은 한 장에 화면 점 하나의 4분의 1쯤만 움직임.
+// 그래서 두 장에 걸쳐 가도 화면 점 하나를 못 넘는 거리에서만 '사람 셈·시간표 사람'과 '층 사람 몸'을 한 장씩 번갈아 함. 그림은 매 장 새로 그림(돌리기·확대는 늘 60장).
+// 사람 수·모양·거리 단계는 안 건드림. 가까이 가면(점 하나를 넘으면) 저절로 매 장. 팔다리는 전에도 이 거리에서 네 장에 한 번 풀었고(reuse6) 지금도 같음.
+// 길의 차·오토바이(한 장에 2점 넘게 감)와 비는 번갈아 하면 뚝뚝 끊겨 보이므로 늘 매 장(12/30 이어 보기로 확인: tools/beat_strip.py). 세 장으로 나누는 것도 다리가 끊겨 뺌.
+// 끄기: ANS_LAG47=false, 박자만 끄기: ANS_BEAT47=false 또는 &beat47=0
+const beat={n:0,k:1,on:false,live:false/* 화면 고리 안에서 그리는 중(검사 도구가 손으로 그리는 장에는 안 쉼) */,at:0,gap:17,done:Object.create(null),part:{셈:0,하루:0,무리:1}}
+function pace(now){
+ beat.n++;beat.live=true
+ const gap=min(100,max(4,now-beat.at));beat.at=now;beat.gap+=(gap-beat.gap)*.1
+ let k=1
+ if(!(G.ANS_LAG47===false||G.ANS_BEAT47===false||flags.get('beat47')==='0'||typeof readPose!=='function'||poseLock||G.Day33?.speed>1||typeof activeKey==='string'&&activeKey==='16F'/* 쉬는 장에 식탁 위가 조금 달라져 이 층은 뺌 */||G.B5&&lower&&(G.B5.inside||G.B5.referenceKey||G.B5.lid))){
+  const dots=2*1.4*(R.domElement.height/readPose()[5])*beat.gap*.001 // 걷는 사람(1.4 m/s)이 두 장 동안 가는 화면 점
+  if(dots<(beat.k>1?1.12:1)&&beat.gap<(beat.k>1?42:38))k=2
+ }
+ beat.k=k;beat.on=k>1
+}
+const Lag47=G.Lag47={beat,skip:w=>beat.on&&beat.live&&(beat.n&1)!==beat.part[w]&&beat.n-beat.done[w]<2,did(w){beat.done[w]=beat.n}}
 function begin26(now,key){
+ pace(now)
  if(!probe)return
  if(key!==level26){lastTri=lastCall=0;level26=key;start=now;frameNo=frameSum=previous=lastUpdate=0}
  else if(now-start>3000){start=now;frameNo=frameSum=previous=lastUpdate=0}
  triangles=calls=0;record=true
 }
 function finish26(now){
+ beat.live=false
  if(!probe)return
  record=false
  if(calls){

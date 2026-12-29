@@ -206,16 +206,27 @@ function shelfView(T,{root,market=null,scene,redraw=()=>{},max=24,origin=[260,0,
  function chunks(m,A,st,of,count){const v=stamp(m).version,c=maps.get(m);if(c&&c.v===v&&c.A===A&&c.count===count)return c.B
   const B=new Float32Array(Math.ceil(count/256)*6);for(let k=0,b=0;k<count;k+=256,b+=6){let a0=1e9,a1=1e9,a2=1e9,b0=-1e9,b1=-1e9,b2=-1e9;for(let i=k,e=Math.min(count,k+256);i<e;i++){const o=i*st+of,x=A[o],y=A[o+1],z=A[o+2];if(x<a0)a0=x;if(x>b0)b0=x;if(y<a1)a1=y;if(y>b1)b1=y;if(z<a2)a2=z;if(z>b2)b2=z}B[b]=a0;B[b+1]=a1;B[b+2]=a2;B[b+3]=b0;B[b+4]=b1;B[b+5]=b2}
   maps.set(m,{v,A,count,B});return B}
+ // 차례표 1536칸마다 첫 점의 가장 작은·큰 번호: 물건 하나를 찾을 때마다 차례표 백만 칸을 다 훑던 것(한 번에 5~20 ms 멈칫, 12/29). 고르는 것은 똑같음
+ const rows47=new Map()
+ function spans(m,ix,n){
+  if(!ix||globalThis.ANS_LAG47===false)return null
+  const v=m.geometry.index.version,c=rows47.get(m);if(c&&c.ix===ix&&c.v===v&&c.n===n)return c.S
+  const S=new Uint32Array(Math.ceil(n/1536)*2);for(let s=0,z=0;s<n;s+=1536,z+=2){let a=4294967295,b=0;for(let i=s,e=Math.min(n,s+1536);i<e;i+=3){const q=ix[i];if(q<a)a=q;if(q>b)b=q}S[z]=a;S[z+1]=b}
+  rows47.set(m,{ix,v,n,S});return S
+ }
  function verts(s,m){const p=m.geometry.attributes.position,A=p.isInterleavedBufferAttribute?p.data.array:p.array,st=p.isInterleavedBufferAttribute?p.data.stride:3,of=p.offset||0,ix=m.geometry.index?.array,range=m.geometry.drawRange.count,n=range===Infinity?ix?ix.length:p.count:range,o=m.getWorldPosition(new T.Vector3())
   const B=chunks(m,A,st,of,p.count),R=Math.hypot(...s.size)/2+.01,x=s.at[0]-o.x,y=s.at[1]-o.y,z=s.at[2]-o.z,H=[]
   for(let b=0,k=0;b<B.length;b+=6,k+=256)if(B[b]<x+R&&B[b+3]>x-R&&B[b+1]<y+R&&B[b+4]>y-R&&B[b+2]<z+R&&B[b+5]>z-R)for(let i=k,e=Math.min(p.count,k+256);i<e;i++){const v=i*st+of;if(inside(s,A[v]+o.x,A[v+1]+o.y,A[v+2]+o.z))H.push(i)}
   // 한 물건의 꼭짓점은 줄지어 있음 → 가장 긴 줄만 내 것(상자 안에 걸친 옆 물건·가격표 조각은 뺌)
   let best=[0,0],from=0;for(let i=1;i<=H.length;i++)if(i===H.length||H[i]-H[i-1]>2){if(i-from>best[1]-best[0])best=[from,i];from=i}
-  const lo=H[best[0]],hi=H[best[1]-1],hit=H.slice(...best),own=new Set(hit),tri=[];if(hit.length)for(let i=0;i<n;i+=3){const a=ix?ix[i]:i;if(a<lo||a>hi)continue;const b=ix?ix[i+1]:i+1,c=ix?ix[i+2]:i+2;if(own.has(a)&&own.has(b)&&own.has(c))tri.push(a,b,c)}
+  const lo=H[best[0]],hi=H[best[1]-1],hit=H.slice(...best),own=new Set(hit),tri=[],S=hit.length?spans(m,ix,n):null;if(hit.length)for(let s=0,z=0;s<n;s+=1536,z+=2)if(!S||S[z]<=hi&&S[z+1]>=lo)for(let i=s,e=Math.min(n,s+1536);i<e;i+=3){const a=ix?ix[i]:i;if(a<lo||a>hi)continue;const b=ix?ix[i+1]:i+1,c=ix?ix[i+2]:i+2;if(own.has(a)&&own.has(b)&&own.has(c))tri.push(a,b,c)}
   return {m,A,st,of,hit,tri,o,share:hit.length/Math.max(1,H.length)}}
  const stamp=m=>{const p=m.geometry.attributes.position;return p.isInterleavedBufferAttribute?p.data:p}
  function crush(h){const q=h.mesh;if(!q)return;h.keep=q.hit.map(i=>{const v=i*q.st+q.of;return [q.A[v],q.A[v+1],q.A[v+2]]});const c=h.keep[0];for(const i of q.hit)q.A.set(c,i*q.st+q.of);mark(q)}
- function mark(q){const d=stamp(q.m),lo=Math.min(...q.hit)*q.st,hi=(Math.max(...q.hit)+1)*q.st;d.updateRange.offset=0;d.updateRange.count=Math.max(hi,d.updateRange.count>0?d.updateRange.count:0);if(d.touch7!==d.version){d.needsUpdate=true;d.touch7=d.version}seen.set(q.m,d.version);dirty=true}
+ function mark(q){const d=stamp(q.m),old47=d.version,lo=Math.min(...q.hit)*q.st,hi=(Math.max(...q.hit)+1)*q.st;d.updateRange.offset=0;d.updateRange.count=Math.max(hi,d.updateRange.count>0?d.updateRange.count:0);if(d.touch7!==d.version){d.needsUpdate=true;d.touch7=d.version}
+  // 상자 표(chunks)는 옮긴 점까지 넓히기만 하고 그대로 씀: 한 개 집을 때마다 층 물건 전체를 다시 재던 것(12/29)
+  const c=maps.get(q.m);if(c&&c.v===old47&&c.A===q.A&&globalThis.ANS_LAG47!==false){for(const i of q.hit){const o=i*q.st+q.of,b=(i>>8)*6;for(let k=0;k<3;k++){const x=q.A[o+k];if(x<c.B[b+k])c.B[b+k]=x;if(x>c.B[b+3+k])c.B[b+3+k]=x}}c.v=d.version}
+  seen.set(q.m,d.version);dirty=true}
  function find(s){merged||=meshes();for(const m of merged){const q=verts(s,m);if(q.tri.length)return q}return null}
  // 감출 수 있는 물건인가(못 감추면 begin 에 end:'feel' 을 줄 것). 물건마다 한 번만 셈
  const able=new Map();function can(s){if(!able.has(s))able.set(s,!!s.lift&&(!!rows(s)?.length||!racks.has(s.fixture)&&(find(s)?.share||0)>.8));return able.get(s)}

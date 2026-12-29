@@ -5156,7 +5156,7 @@ function kitchen26(T,parent,entries,F){
  const blend=solid.clone();blend.uniforms=data;blend.transparent=true;blend.depthWrite=false;blend.forceSinglePass=true
  const owned=[solid,blend,surfaces,artwork,prints,stocked,chips29,...swatches],batches=[]
  // 39 · defer allocation until the five visible streams have their actual sizes.
- const lean39=!!(globalThis.ANS_MEMORY39&&underground)
+ const lean39=!!(globalThis.ANS_MEMORY39&&underground);let order47=0
  const used39=new Set()
  function makeMesh(i,n){
   if(lean39)n=0
@@ -5171,10 +5171,14 @@ function kitchen26(T,parent,entries,F){
   m.name=['v2.1 · shell','v2.1 · fittings','v2.1 · glazing & contact','v2.1 · merchandise','v2.1 · hinges'][i]
   m.renderOrder=i===2?22:0;m.frustumCulled=false;m.visible=false;scene.add(m);owned.push(g)
   let nv=0,ni=0
-  const pending=[]
+  const pending=[];let laid=[]/* 지난번에 놓은 차례. 똑같으면 다시 안 만들고 안 올림(12/29 렉) */
   // A cache entry keeps its local U16 indices, but shares its vertex range with
   // the GPU upload. Never overwrite a range that a later copy will still read.
   function flush39(){
+   // 안 비치는 것은 깊이로 가려지므로 늘 처음 본 차례로 놓음: 돌리면 가까운 차례가 바뀌어 매 장 9 MB 를 다시 만들던 것. 비치는 것(2)은 전처럼 가까운 차례
+   if(globalThis.ANS_LAG47!==false&&i!==2){for(const p of pending)p.n47??=++order47;pending.sort((a,b)=>a.n47-b.n47)}
+   if(globalThis.ANS_LAG47!==false&&laid.length===pending.length&&laid.every((p,i)=>p===pending[i])){pending.length=0;return true}
+   laid=pending.slice()
    const vsize=Math.ceil(nv/2048)*18432,isize=Math.ceil(ni/8192)*8192
    const resize=buf.length<vsize||index.length<isize||buf.length>vsize*1.35||index.length>isize*1.35
    let copy=resize,at=0
@@ -5218,8 +5222,9 @@ function kitchen26(T,parent,entries,F){
    for(let i=0;i<p.I.length;i++)index[ni++]=p.I[i]+nv
    nv+=p.V.length/9
   },end(){
-   if(lean39)flush39()
+   const same=lean39&&flush39()
    m.visible=ni>0;g.setDrawRange(0,ni)
+   if(same)return ni/3
    if(ni){b.updateRange.count=nv*9;b.needsUpdate=true;g.index.updateRange.count=ni;g.index.needsUpdate=true}
    return ni/3
   }}

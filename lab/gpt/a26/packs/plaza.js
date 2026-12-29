@@ -1854,7 +1854,7 @@ function checkFleet(){
 
 // 12/26 ?people=1·?cars=1 : 큰길과 옥외 주차장 차를 챗GPT 25종으로(packs/cars26.js). 첫 화면을 늦추지 않게 뒤에서 받음
 const ROAD26=/[?&](people|cars)=1(&|$)/.test(location.search);let road26=null
-async function startRoad26(){try{await Loader18.load('cars26');await Loader18.load('roadperf36');road26=await Cars26.outdoor({S,D,yard:window.Day33?.journey&&!Cars26.day38?null:window.DEPT_YARD,dirty:()=>{dirty=true},cars:streetOn26?[]:traffic.cars});if(window.RoadPerf36)RoadPerf36.connect(road26.stage,{R,cam,S,D,rt:()=>rt,dirty:()=>{dirty=true}});road26.day=day;road26.light(state.light,sun,ambient);dirty=true}catch(e){console.warn('[cars26]',e)}}
+async function startRoad26(){try{await Loader18.load('cars26');await Loader18.load('roadperf36');road26=await Cars26.outdoor({S,D,yard:window.Day33?.journey&&!Cars26.day38?null:window.DEPT_YARD,dirty:(at,from,to)=>{if(!(at&&lower&&window.B5?.patch46?.(at,from,to)))dirty=true}/* at = 바뀐 차 자리: 층 보기는 그 둘레만 다시 그림 */,cars:streetOn26?[]:traffic.cars});if(window.RoadPerf36)RoadPerf36.connect(road26.stage,{R,cam,S,D,rt:()=>rt,dirty:()=>{dirty=true}});road26.day=day;road26.light(state.light,sun,ambient);dirty=true}catch(e){console.warn('[cars26]',e)}}
 function drawActors(){
  if(streetOn26&&window.Street26?.sim===traffic){
   if(!window.Day33?.journey||Cars26.day38)Street26.draw(size,frustum,target,day,cam)
@@ -2512,9 +2512,21 @@ lifts18.runs=function(T,level,rows,{k=1,low=true}={}){
  fixed.geometry.computeBoundingSphere();root.geometry.boundingSphere=fixed.geometry.boundingSphere.clone()
  root.add(fixed,glass,shine)
  root.traverse(q=>{q.userData.live11=q.userData.stair18=true})
+ // 디딤판은 자리와 너비만 바뀜: 돌린 모서리를 한 번 셈해 두고 더하기만 함(값은 write 와 같음, 12/29 렉)
+ const turn47=sets[0].map(r=>{
+  o3.position.set(0,0,0);o3.rotation.set(0,r.a,r.slope,'YXZ');o3.scale.set(1,r.h,r.d);o3.updateMatrix();const e=o3.matrix.elements,k=new Float64Array(24*6)
+  for(let j=0;j<24;j++)for(let c=0;c<3;c++){k[j*6+c]=e[c]*bp.getX(j);k[j*6+3+c]=e[4+c]*bp.getY(j)+e[8+c]*bp.getZ(j)}
+  return k
+ })
+ function lay47(r,i,pos){
+  const k=turn47[i],x=r.x+(r.mx||0),y=r.y+(r.my||0),z=r.z+(r.mz||0),w=r.mw??r.w
+  for(let j=0,o=i*72;j<144;j+=6,o+=3){pos[o]=x+k[j]*w+k[j+3];pos[o+1]=y+k[j+1]*w+k[j+4];pos[o+2]=z+k[j+2]*w+k[j+5]}
+ }
  function tick(time){
   for(const f of reels)f(time)
-  sets[0].forEach((r,i)=>write(r,i,pos.array));pos.needsUpdate=true
+  const put=globalThis.ANS_LAG47===false?write:lay47
+  for(let i=0;i<sets[0].length;i++)put(sets[0][i],i,pos.array)
+  pos.needsUpdate=true
  }
  tick(0)
  return {mesh:root,tick,stats:way.stats}
