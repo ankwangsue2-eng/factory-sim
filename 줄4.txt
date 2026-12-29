@@ -1,0 +1,8 @@
+7F 다가가기: 가운데 73.9 · 늦은 10 135.3 · 늦은 5 158.7 · 가장 213 ms · 40 넘는 장 22/22 · 새로 그린 22 옮겨 보인 74 멈춘 0
+7F 다가간 뒤 가만: 가운데 34.7 · 늦은 10 58.9 · 늦은 5 71.7 · 가장 85 ms · 40 넘는 장 23/89 · 새로 그린 89 옮겨 보인 31 멈춘 0
+7F 도로 넓게: 가운데 53.1 · 늦은 10 236.6 · 늦은 5 237.2 · 가장 256 ms · 40 넘는 장 18/28 · 새로 그린 28 옮겨 보인 7 멈춘 61
+Traceback (most recent call last):
+  File "/home/runner/work/factory-sim/factory-sim/tools/lag_zoom.py", line 53, in <module>
+    s,d,h=T[k];lo=base+(s-at)*1000;L+= [f'== {f} 장 {k} ({"다가가기" if k<n1 else "가만" if k<n2 else "도로"}) 폭 {h:.0f} m · {d:.0f} ms']+tree(P,lambda t:lo<=t<=lo+d*1000,max(2,d*.05))
+    ^^^^^
+ValueError: too many values to unpack (expected 3)
