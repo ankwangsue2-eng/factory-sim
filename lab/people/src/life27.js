@@ -25,7 +25,7 @@ const Life27=globalThis.Life27=(()=>{
  function save(key,sim){
   book.delete(key);if(!on())return false;wire();const f=sim?.frames?.[key],E=sim?.life27
   if(!E||!f?.p.auto||!FLOORS.test(key)||!open(key))return false
-  if(faceDay!==day()){faceDay=day();faces.clear()}for(const a of sim.roster)if(a.identity36!=null&&!a.origin38)faces.set(a.identity36,looks(a))
+  if(faceDay!==day()){faceDay=day();faces.clear()}for(const a of sim.roster)if(a.identity36!=null)faces.set(a.identity36,looks(a))
   if(dayOn()&&sheet&&sheetDay===day()){const gone=new Set(),I36=id36(),off=(a,q,L=[a])=>{const u=tie.get(a.identity36)||(q?.path&&I36.records.get(a.identity36)?.actor===a?adopt(L,key,minute()):null);if(u&&q?.path&&!gone.has(u)){gone.add(u);reroute(u,key,minute(),q)}} // 타고 가던 중에 층을 닫음: 그 문으로 간 것으로
    for(const a of sim.roster)if(!a.f&&!a.convoy27&&a.ride6?.out)off(a,a.ride6.port)
    for(const C of f.crews27||[])if(C.phase==='out'&&C.list.some(a=>!a.f))off(C.list[0],C.port,C.list)}
@@ -276,9 +276,9 @@ const Life27=globalThis.Life27=(()=>{
   if(q&&wear(L,q.u,key,I,E,R)){stats.dayIn=(stats.dayIn||0)+1;return q}
   const old=L.map(a=>I.records.get(a.identity36)),seat=old.map(r=>R.people.indexOf(r)),ids=L.map(()=>3000000+ ++minted);if(seat.some(i=>i<0))return null;for(const r of old)send(r);L.forEach((a,i)=>newcomer(a,key,I,E,R,seat[i],{mint:[ids[i],ids]}));stats.dayExtra=(stats.dayExtra||0)+1;return null}
  const crews=[],fresh=()=>{if(poolDay!==day()){poolDay=day();pool.length=crews.length=0}} // 날이 바뀌면 번호 장부가 새것이라 목록도 버림
- const looks=a=>{const d={};for(const k of KEEP){const v=a[k];if(typeof v==='string'||typeof v==='boolean'||Number.isFinite(v))d[k]=v;else if((k==='look'||k==='wear6')&&Array.isArray(v)&&v.every(Number.isFinite))d[k]=v.slice()}if(!d.body6)delete d.wear6;return {d,own:(a.carry6||[]).filter(q=>q.how!=='hand').map(q=>({...q}))}}
+ const looks=a=>{const d={};for(const k of KEEP){const v=a[k];if(typeof v==='string'||typeof v==='boolean'||Number.isFinite(v))d[k]=v;else if((k==='look'||k==='wear6')&&Array.isArray(v)&&v.every(Number.isFinite))d[k]=v.slice()}if(!d.body6)delete d.wear6;if(Number.isFinite(a.stride6))d.stride=a.stride6/* 쟁반을 든 동안은 보폭이 잠깐 24% 짧음: 그 값을 적으면 다녀올 때마다 또 줄었음 */;return {d,own:(a.carry6||[]).filter(q=>q.how!=='hand').map(q=>({...q}))}}
  // 그린 몸(키·보폭·살빛·머리빛)은 그리는 쪽이 '몇 번째 몸인가'로 정하고, 다시 열 때마다 보폭·품을 한 번 더 곱했음 → 떠날 때 모습을 그대로 돌려줌(가족·휠체어·직원도)
- const redress=(sim,I)=>{for(const a of sim.roster){const q=faces.get(a.identity36);if(!q?.d.body6||I?.records.get(a.identity36)?.actor!==a)continue;Object.assign(a,q.d);if(q.d.wear6)a.wear6=q.d.wear6.slice();a.work7=a.work6}}
+ const redress=(sim,I)=>{for(const a of sim.roster){const q=faces.get(a.identity36);if(!q?.d.body6||I?.records.get(a.identity36)?.actor!==a)continue;Object.assign(a,q.d);a.stride6=null;a.k6=0;if(q.d.wear6)a.wear6=q.d.wear6.slice();a.work7=a.work6}}
  // 그 문으로 가면 몇 층인가: 에스컬레이터는 바로 위·아래, 승강기는 번호로 정한 한 층(문 연 층 가운데)
  function whither(key,port,id){
   const F=globalThis.Identity36?.FLOORS||[],i=F.indexOf(key);if(!port||i<0)return null

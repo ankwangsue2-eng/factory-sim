@@ -89,7 +89,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
   for(const a of sim.roster){
    const row=saved?.get(num(a)),r0=row?.role===a.role&&records.get(row.id)
    if(r0&&!r0.actor&&r0.home===k){
-    Object.assign(a,row.data)
+    Object.assign(a,row.data);if(row.data.body6)a.work7=a.work6
     r0.actor=tag(r0,a)
     a.carry6=(a.carry6||[]).filter(q=>q.how!=='hand').concat(props(r0.bags,G.PEOPLE_FLOOR?.[k]?.ground||0))
     a.hasBag=!!r0.bags.length
@@ -161,8 +161,9 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
    for(const key of attributes){
     const v=a[key]
     if(typeof v==='string'||typeof v==='boolean'||Number.isFinite(v))data[key]=v
-    else if(key==='look'&&Array.isArray(v)&&v.every(n=>Number.isFinite(n)))data.look=v.slice()
+    else if((key==='look'||key==='wear6')&&Array.isArray(v)&&v.every(n=>Number.isFinite(n)))data[key]=v.slice()
    }
+   if(Number.isFinite(a.stride6))data.stride=a.stride6 // 쟁반을 든 동안 짧아진 보폭이 아니라 본디 보폭
    const at=a.f?.key===k&&a.state==='stroll'&&a.chair<0&&!a.s&&!a.station&&!a.cart7&&!a.hand7&&!a.party29&&!a.fam6?
     {x:a.x,z:a.y,yaw:a.a}:null
    rows.set(room.num(a),{id:r.id,role:a.role,data,at})
@@ -499,7 +500,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  }
  // Swap *only* two free local simulation slots while both passengers are inside the link.
  // A person keeps all appearance / belongings. There is no frame with two owners of one ID.
- const attributes='person34 identity36 look34 party36 face6 work6 look stature build stride swing speed seed lift sway bob carry6 hasBag buys6 lastShop36 age29'.split(' ')
+ const attributes='person34 identity36 look34 party36 face6 work6 look stature build stride swing speed seed lift sway bob carry6 hasBag buys6 lastShop36 age29 body6 work7 wear6 paint6'.split(' ') // 그린 몸(body6…)도 같이: 빼면 다시 그릴 때 키를 몸 차례로 새로 정하고 보폭을 한 번 더 곱함(아이 보폭이 올 때마다 줄었음, 12/29)
  function canMove(r){
   const a=r.actor,t=a.transit
   return !r.staff&&r.party.length===1&&!a.f&&t&&a.state==='outside'&&!a.ride6&&!a.swap36&&
@@ -531,10 +532,11 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
     const src=landing(q,right,left)
     if(!src)continue
     const a=p.actor,b=q.actor,ap=left.people.indexOf(p),bp=right.people.indexOf(q)
+    for(const v of [a,b])if(Number.isFinite(v.stride6))v.stride=v.stride6
     for(const key of attributes){const v=a[key];a[key]=b[key];b[key]=v}
     for(const [r,actor,room,at,door] of [[p,b,right,bp,dst],[q,a,left,ap,src]]){
      room.people[at]=r;r.actor=actor;r.home=room.k;r.k='LIFT'
-     actor.swap36=door.id;actor.body6=actor.wear6=actor.stride6=actor.hand6=actor.hold6=null
+     actor.swap36=door.id;actor.stride6=actor.hand6=actor.hold6=null
      actor.k6=0;actor.hasBag=!!r.bags.length;actor.transit.type=door.type;actor.transit.port=door.id
      const ground=G.PEOPLE_FLOOR?.[room.k]?.ground??A.data.floors?.[room.k]?.h??0
      for(const v of actor.carry6||[])if(v.how==='hand')v.floor=ground

@@ -16,7 +16,7 @@ with sync_playwright() as w:
     k=F[n%len(F)] if n<len(F) else F[(n*3+n//len(F))%len(F)];n+=1
     p.evaluate('async k=>{await enterFloor(k);for(let i=0;i<600&&!People6.off&&!(People6.live?.on&&People6.live.key===k);i++)await new Promise(r=>setTimeout(r,100))}',k)
     p.evaluate('async s=>{for(let i=0;i<s*20&&!People6.off;i++){Day33.advance(.05);Life20.advance(.05);if(i%60===59)await new Promise(r=>setTimeout(r,0))}}',SEC*(.5+(n*7%10)/10))
-    who=p.evaluate('()=>{const o={};for(const a of People6.live?.sim?.roster||[])if(a.role==="guest"&&a.person34!=null)o[a.person34]=[a.face6,a.body6?+a.stature.toFixed(4):null,JSON.stringify(a.look34??null),a.body6?+a.stride.toFixed(4):null];return o}')
+    who=p.evaluate('()=>{const o={};for(const a of People6.live?.sim?.roster||[])if(a.role==="guest"&&a.person34!=null)o[a.person34]=[a.face6,a.body6?+a.stature.toFixed(4):null,JSON.stringify(a.look34??null),a.body6?+(a.stride6??a.stride).toFixed(4):null];return o}')
     old=seen.get(k);both=[i for i in who if i in (old or {})];back=f"다시 옴: 같은 번호 {len(both)}/{len(old)} · 얼굴·키·옷·보폭 바뀜(키·보폭은 한 번이라도 그려진 사람) {'·'.join(str(sum(None not in (old[i][j],who[i][j]) and old[i][j]!=who[i][j] for i in both)) for j in range(4))}" if old else '처음 봄'
     for j,nm in enumerate(('얼굴','키','옷','보폭')):
       d=[(i,old[i][j],who[i][j]) for i in both if None not in (old[i][j],who[i][j]) and old[i][j]!=who[i][j]] if old else []
