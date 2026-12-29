@@ -1,0 +1,63 @@
+7F 다가가기: 가운데 54.5 · 늦은 10 84.9 · 늦은 5 117.2 · 가장 148 ms · 40 넘는 장 19/24 · 새로 그린 24 옮겨 보인 72 멈춘 0
+7F 다가간 뒤 가만: 가운데 19.7 · 늦은 10 36.2 · 늦은 5 41.9 · 가장 57 ms · 40 넘는 장 6/107 · 새로 그린 107 옮겨 보인 13 멈춘 0
+7F 도로 넓게: 가운데 51 · 늦은 10 96.1 · 늦은 5 126.1 · 가장 138 ms · 40 넘는 장 20/34 · 새로 그린 34 옮겨 보인 51 멈춘 11
+== 7F 장 12 (다가가기) 폭 81 m · 148 ms
+142.0(0.5) render commons.js:17771
+ 113.2(0.0) paint people6.js:9907
+  96.2(0.5) batch.update moments17.js:1591
+   72.3(3.0) run moments17.js:1308
+    66.5(8.2) accepts17 moments17.js:960
+     57.8(57.8) table17 moments17.js:950
+   22.1(0.0) batch.update wardrobe34-view.js:1114
+    18.0(0.0) update people6.js:3358
+     10.5(5.2) solve people6.js:709
+  8.7(0.0) Ks.render index.html:171
+ 13.2(0.0)  floor-7F.js:2098
+  10.7(10.7) filter facility26.js:1867
+== 7F 장 275 (도로) 폭 47 m · 138 ms
+135.5(0.5) render commons.js:17771
+ 113.4(0.0) paint day33Scene.js:231
+  86.3(0.5) update crowdperf34.js:495
+   72.0(18.8) fitted42
+    51.8(0.0) 
+     36.5(0.5) piece42 wardrobe34-view.js:380
+      28.3(25.5) bytesAt42 wardrobe34-view.js:314
+     15.3(12.6) lean45 wardrobe34-view.js:400
+   11.0(0.0) select45 crowdperf34.js:667
+    7.8(0.0) queue45 crowdperf34.js:607
+  14.3(0.0) update crowdperf34.js:495
+   7.8(3.2) fitted42
+ 9.1(0.0)  floor-7F.js:2098
+ 7.8(0.0) paint commons.js:16729
+== 7F 장 265 (도로) 폭 35 m · 126 ms
+118.2(0.0) render commons.js:17771
+ 104.9(0.0) paint day33Scene.js:231
+  81.7(0.0) update crowdperf34.js:495
+   64.4(10.2) fitted42
+    52.3(0.0) 
+     38.2(0.0) piece42 wardrobe34-view.js:380
+      27.6(23.5) bytesAt42 wardrobe34-view.js:314
+     14.1(6.2) lean45 wardrobe34-view.js:400
+      6.6(0.0) W.index45
+   15.0(0.0) select45 crowdperf34.js:667
+    10.0(0.0) queue45 crowdperf34.js:607
+     6.8(0.9) fitted42
+  9.6(0.0) batch.update wardrobe34-view.js:1114
+   8.7(0.0) update crowdperf34.js:495
+6.9(6.9) (garbage collector)
+== 7F 장 27 (다가가기) 폭 61 m · 117 ms
+111.4(0.0) render commons.js:17771
+ 85.5(0.0) paint day33Scene.js:231
+  64.7(0.0) paint people6.js:9907
+   32.1(0.0) batch.update moments17.js:1591
+    29.4(0.5) batch.update wardrobe34-view.js:1114
+     13.1(0.6) select45 crowdperf34.js:667
+      10.3(3.3) fitted42 wardrobe34-view.js:415
+       6.6(0.0) piece42 wardrobe34-view.js:380
+     14.4(0.0) update people6.js:3358
+      9.3(2.3)  people6.js:1795
+       7.0(4.7) solve people6.js:709
+   19.1(4.2) customBlock wardrobe34-view.js:568
+    14.9(1.3) fitted42 wardrobe34-view.js:415
+     13.6(0.0)  wardrobe34-view.js:416
+      7.8(6.8) lean45 []
