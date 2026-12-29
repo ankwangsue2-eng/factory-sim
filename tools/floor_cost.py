@@ -12,7 +12,7 @@ with sync_playwright() as w:
     for k,body in (('전',old),('후',new)) if i%2==0 else (('후',new),('전',old)):
       br=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
       p=br.new_page(viewport={'width':390,'height':844},device_scale_factor=2);p.set_default_timeout(600000)
-      p.route('**/packs/market.js*',lambda r,body=body:r.fulfill(status=200,content_type='text/javascript; charset=utf-8',body=body))
+      p.route('**/packs/market.js*',(lambda b:lambda r:r.fulfill(status=200,content_type='text/javascript; charset=utf-8',body=b))(body))
       p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.wait_for_timeout(2000)
       t=p.evaluate("async()=>{const t=performance.now();await enterFloor('B1');return performance.now()-t}");p.evaluate('async()=>{await window.GPU46?.calm?.()}');p.wait_for_timeout(4000)
       y=p.evaluate('()=>readPose()[1]');F=[]
