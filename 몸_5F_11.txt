@@ -1,0 +1,6 @@
+판 0a4c8ceb4
+[5F] 한 장 0.3초 134장 · 한 번에 362명 · 잰 수 48660(걷는 중 23620, 앉음 751, 손 짐 24142, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 147초
+    지난 관절을 옮겨 쓴 것(세지 않음): 52466번 · 두 장 이어 옮겨 씀 0번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 0명(가장 크게 0.00)
+    걷는 쪽이 네 장 잇달아 좌우로 번갈아 튐(떨림, 세지 않음): 0번 0명
+    정한 동작으로 낮춘 것(세지 않음) {"팔 act7 look": 20, "숙임 act7+숙여집기 look": 9, "숙임 act7 look": 3, "팔 moment17+장면43(신발벽 높은 칸 꺼내기|shelf30) ready": 3, "팔 play6:guide act": 7, "o35+숙여집기 outfitWait35": 6, "팔 moment17+장면2(거리 측정기로 중정 보기|photoFinder) look": 1, "팔 play6:camera act": 2, "팔 o35+숙여집기 outfitWait35": 1, "팔 v36:인사 visit36": 1, "숙임 hands7+hand8 at_xSale": 9, "팔 target at_pay": 5, "팔 moment17+장면43(신발벽 높은 칸 꺼내기|shelf30) salesReady36": 2, "팔  center": 2, "팔 o35 outfitWait35": 1, "팔 target+sale7 pay": 1}
+전체 1 층 걸린 사람 0 화면 오류 0
