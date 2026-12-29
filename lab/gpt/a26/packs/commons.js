@@ -7714,7 +7714,7 @@ const fitLine26=(()=>{
  const {hypot,abs,min,max}=Math
  let rings,stops=[] // stops = 중정 쪽이 열리고 닫히는 점(8·9·10층): 안팎 난간·벽이 같은 점에서 바뀌게
  const make=P=>{let s=0;const G=P.map(([x,y],i)=>{const [u,v]=P[(i+1)%P.length],l=hypot(u-x,v-y),g={x,y,u,v,l,s};s+=l;return g}).filter(g=>g.l>1e-6)
-  return {G,len:s,find(x,y){let e=1e9,k=0,q=null;for(const g of G){const t=max(0,min(1,((x-g.x)*(g.u-g.x)+(y-g.y)*(g.v-g.y))/g.l/g.l)),X=g.x+t*(g.u-g.x),Y=g.y+t*(g.v-g.y),d=hypot(x-X,y-Y);if(d<e){e=d;k=g.s+t*g.l;q=[X,Y]}}return {d:e,s:k,q}}}}
+  return {G,len:s,find(x,y){let e=1e9,k=0,q=null,far=1e18;for(const g of G){const t=max(0,min(1,((x-g.x)*(g.u-g.x)+(y-g.y)*(g.v-g.y))/g.l/g.l)),X=g.x+t*(g.u-g.x),Y=g.y+t*(g.v-g.y),w=(x-X)*(x-X)+(y-Y)*(y-Y);if(w>far)continue/* 지금 것보다 뻔히 먼 토막은 긴 셈을 안 함 */;const d=hypot(x-X,y-Y);if(d<e){e=d;far=d*d*1.000001;k=g.s+t*g.l;q=[X,Y]}}return {d:e,s:k,q}}}}
  const get=()=>rings??=[make(window.JYP_DATA.outer),make(window.JYP_DATA.inner)]
  function fit(line,closed=true,tol=.04){
   const out=[],n=line.length

@@ -293,7 +293,7 @@ function pack42(g,q,vo,slot,io){
 // Only typed arrays are retained. Never pin an actor, an atlas, or a floor.
 // Pack local indices at 16 bits when possible, then restore the original
 // 32-bit stream (including part order) while joining pieces.
-const shared42=new Map(),limit42=3*1024*1024
+const shared42=new Map(),limit42=(/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)?10:24)*1024*1024/* 3 MB 였을 때는 층을 열 때마다 같은 조각을 풀고 또 풀었음(12/29) */
 let bytes42=0,hits42=0,miss42=0,baked42=0
 // Shared hot blocks. A 16-bit colour index refers to the same point for all
 // dyes of a pattern. The packed catalogue is optional and never blocks entry.
@@ -332,7 +332,7 @@ function bytesAt42(id){
  }
  while(p<raw.length){
   const tok=raw[p++],l=count(tok>>4)
-  tmp.set(raw.subarray(p,p+l),j);p+=l;j+=l
+  if(l<48)for(let e=p+l;p<e;)tmp[j++]=raw[p++];else{tmp.set(raw.subarray(p,p+l),j);p+=l;j+=l}
   if(p===raw.length)break
   const d=raw[p++]|raw[p++]<<8,end=j+4+count(tok&15)
   if(!d||d>j||end>n)throw Error('옷본 복사 범위')

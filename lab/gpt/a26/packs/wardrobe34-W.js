@@ -535,6 +535,7 @@ function model(s,ctx,e={}){
  return g
 }
 function build(s,ctx){
+ if(ctx.겉만)return {형:s.kind,무늬:s.pattern,간격:s.step*.001,두께:s.thick*.001,배색:s.accent,원형:s.base?'guest_'+s.base:undefined,parts:[],전체옷감34:true}
  let g=model(s,ctx)
  if(ctx.상태==='팔걸이'&&s.code==='O'){
   // 소매를 안쪽에 접어 왼쪽 아래팔에 걸친다.

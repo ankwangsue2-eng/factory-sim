@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """여는 시간표: python3 tools/open_time.py <이름> [층 …]   (12/29)
 깃허브처럼 주는 서버(HTTP/2·gzip, node tools/pages_like.cjs)에서 바깥을 처음 열고(저장된 것 없음) 층을 하나씩 열며, 단계 시각·받은 양·주 실행선이 한 일(풀기/계산/그래픽 명령)·오래 걸린 함수를 적음 → out/여는시간_<이름>.json
-환경: GPU=fake(그리기는 비우고 셰이더 하나 LAG(120)ms·동시 6개로 흉내: 진짜 카드에서 '기다리는' 모양) PORT(8993) CPU=몇 배 느리게(1) NET=1(50Mbps·40ms) SIZE=300x500 Q=&... PROF=0(함수 기록 끔) TWICE=1(두 번째 여는 것도) RAW=1(함수 기록 통째로 → open_tree.py)
+환경: GPU=fake(그리기는 비우고 셰이더 하나 LAG(120)ms·동시 6개로 흉내: 진짜 카드에서 '기다리는' 모양) PORT(8993) CPU=몇 배 느리게(1) NET=1(50Mbps·40ms) SIZE=300x500 Q=&... PROF=0(함수 기록 끔) REST=층 사이 쉼(3000) REST1=첫 층 앞 쉼(셰이더 맡기가 끝나게 45000) TWICE=1(두 번째 여는 것도) RAW=1(함수 기록 통째로 → open_tree.py)
 그래픽카드 없는 컴퓨터에서는 그리기가 느리게 나오므로 '그래픽' 칸은 전·후 견주기로만 봄."""
 import json,os,sys,time
 from playwright.sync_api import sync_playwright
@@ -78,8 +78,8 @@ with sync_playwright() as w:
   def out():
     p.goto(url,wait_until='commit');p.wait_for_function('()=>window.ready&&window.boot');p.evaluate('async()=>!!(await window.ready)');r=p.evaluate(GET,0);r.update(t0=0,seen=round(r['first'] or 0),done=round(r['full'] or 0));return r
   go('바깥',out)
-  for f in floors:
-    p.wait_for_timeout(int(E('REST','3000')));p.evaluate(SET)
+  for i,f in enumerate(floors):
+    p.wait_for_timeout(int(E('REST','3000')) if i or not E('REST1') else int(E('REST1')));p.evaluate(SET)
     def fl():
       t=p.evaluate("async k=>{const t=performance.now();window.OTS=0;const w=setInterval(()=>{if(!OTS&&window.B5?.level===k&&boot.stats.basementPreview>t)OTS=boot.stats.basementPreview-t},20);await enterFloor(k);clearInterval(w);return [t,performance.now()-t,OTS]}",f)
       r=p.evaluate(GET,t[0]);r.update(t0=round(t[0]),done=round(t[1]),seen=round(t[2] or 0));return r
