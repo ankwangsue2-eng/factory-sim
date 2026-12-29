@@ -22,6 +22,14 @@
 # python3 tools/body_check.py out/B1_1 B1 .3 40
 # python3 tools/body_check.py out/B1_2 B1 .3 40
 # 여는 시간표(open_time.py): 처음 값
-GPU=fake sh tools/open_time.sh f0 1F 2F B1
-GPU=fake CPU=4 NET=1 sh tools/open_time.sh f0_phone 1F 3F
-GPU=fake NET=1 PROF=0 TWICE=1 sh tools/open_time.sh f0_net 3F 7F
+# GPU=fake sh tools/open_time.sh f0 1F 2F B1
+# GPU=fake CPU=4 NET=1 sh tools/open_time.sh f0_phone 1F 3F
+# GPU=fake NET=1 PROF=0 TWICE=1 sh tools/open_time.sh f0_net 3F 7F
+
+# 렉 단계 2: 차례 나무(어디에 드는지)와 세워 둔 차·지하 1층 묶음 고친 뒤
+N=120 PROF=1 NEAR=0 python3 tools/lag_table.py out 1F
+N=120 PROF=1 NEAR=0 python3 tools/lag_table.py out 2F
+N=120 PROF=1 NEAR=0 python3 tools/lag_table.py out 3F
+N=120 PROF=1 NEAR=0 python3 tools/lag_table.py out 7F
+N=120 PROF=1 NEAR=0 python3 tools/lag_table.py out B1
+N=120 PROF=1 NEAR=0 python3 tools/lag_table.py out 5F

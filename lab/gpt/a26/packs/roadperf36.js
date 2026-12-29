@@ -107,7 +107,8 @@ function flush(q,N){
 //  · 움직이는 차: 줄인 벌이면 세모가 얼마 안 되므로 32개 묶음째로 화면 밖인지만 보고 다 그림(안 걸리는 세모는 어차피 아무 점도 안 찍음).
 //  · 세워 둔 차: 화면을 움직이는 동안은 묶음째로, 화면이 멈추면 조금씩 나누어 셈하고 다 되면 그 결과를 계속 씀.
 // 묶음째로 그릴 세모가 WHOLE 를 넘으면(가까이서 온 모양) 전처럼 세모마다 셈하되, 안 움직인 차는 지난 셈을 다시 씀.
-const WHOLE=3e5,BUDGET=5,calm46=()=>G.ANS_CALC46!==false // 끄기: ANS_CALC46=false (켬/끔 견줄 때)
+// 12/29(렉): 위 셈을 폰에서만 하는데(가는 선 맞춤이 없는 화면), 넓게 보면 세워 둔 차가 WHOLE*2 를 넘어 돌릴 때마다 세모 60만 개를 하나씩 셈했음(한 장 14~34 ms). 화면이 움직이는 동안은 늘 묶음째로(많으면 STILL 까지). 끄기: ANS_LAG47=false
+const WHOLE=3e5,STILL=4e6,BUDGET=5,calm46=()=>G.ANS_CALC46!==false,lag47=()=>G.ANS_LAG47!==false // 끄기: ANS_CALC46=false (켬/끔 견줄 때)
 const keyOf=p=>[p.x,p.y,p.z,p.o,p.a,p.b,p.d,p.q,p.w,p.h].join()
 const same20=(a,b,o)=>{for(let i=0;i<20;i++)if(a[i]!==b[o+i])return false;return true}
 // 차 하나의 결과를 붙임. 화면·차가 그대로면 지난 셈을 베낌
@@ -133,7 +134,7 @@ function pass(ctx,q,p,fr,on,live){
   go.push([c,ref]);total+=ref.length*16
  }
  const key=N===32?'':keyOf(p)
- if(calm46()&&N!==32&&(total<=WHOLE||!live&&total<=2*WHOLE)){
+ if(calm46()&&N!==32&&(total<=(lag47()?2*WHOLE:WHOLE)||!live&&total<=(lag47()?STILL:2*WHOLE))){
   // 화면이 멈춰 있으면 한 장에 몇 대씩 미리 셈해 두었다가 모두 되면 바꿈
   let ready=!live&&key===q.key46
   if(ready){const end=performance.now()+BUDGET,tmp=q.tmp46??={n:0,cap:0,k:0};for(const [c,ref] of go)if(!isKept(ctx,c,key,N,c.slot,ref,buf)){if(performance.now()>end){ready=false;break}tmp.n=0;kept(ctx,tmp,p,on,N,c.slot,buf,ref,c.type,detailStats(),c,key)}}
@@ -166,7 +167,7 @@ function moving(st,items,bones,work,fr){
   const ref=!item.w&&fineRef(c.one,item.v.i,buf,20*(452+i),px)||item.lod
   go.push([item,ref,452+i]);total+=ref.length*16
  }
- if(calm46()&&total<=WHOLE)N=32
+ if(calm46()&&total<=(lag47()?2*WHOLE:WHOLE))N=32
  const key=N===32?'':keyOf(p)
  for(const [item,ref,id] of go){
   if(N===32||item.w)issue(c,q,p,on,N,id,buf,ref,item.w?25:item.v.i,item.w?bones:null,stat)
