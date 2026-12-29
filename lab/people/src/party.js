@@ -138,10 +138,12 @@ function createParty29(f,count,make,seed,kids=false){
    if(b)turn(a,atan2(b.x-a.x,b.y-a.y),.34)
  }
  // 막혔을 때 가는 길: 다른 손님과 같은 길찾기(nav.js 길 + motion.js 비켜 걷기). 전에는 눈앞만 보고 방향을 이리저리 바꿔 모퉁이에서 몇 분씩 제자리였음(12/27)
- function begin(a,x,y,long=0){
+ // 한자리에 있은 틀 수: jam29 는 앞사람이 바뀔 때마다 0 이 되어 오래 굳은 것을 못 봄(6층 143초)
+ const still9=a=>{const q=a.stay9;if(q&&frame-q.f<=1&&sq(a.x-q.x,a.y-q.y)<.16){q.f=frame;return frame-q.t}a.stay9={x:a.x,y:a.y,t:frame,f:frame};return 0}
+ function begin(a,x,y,long=0,raw=false){
    const k=n.nearest(x,y,1.25);a.need29=null
    if(k<0||n.privy[k]||n.part&&!n.same(a.x,a.y,[X[k],Y[k],0,-1]))return a.way29=null
-   let map=null;if(bar43){const c=n.nearest(a.x,a.y,1.25);if(bar43[k]||c<0||(map=map43(k))[c]===65535)return a.way29=null}
+   let map=null;if(bar43&&!raw){const c=n.nearest(a.x,a.y,1.25);if(bar43[k]||c<0||(map=map43(k))[c]===65535)return a.way29=null}
    const q=[X[k],Y[k],0,-1];q.node=k
    a.best=Infinity;a.blocked=a.frozen=a.tryAt=a.jam=a.yielding=0;a.via=a.pivotX=null;a.field=map;a.bend29=null
    stats.routes=(stats.routes||0)+1
@@ -157,7 +159,7 @@ function createParty29(f,count,make,seed,kids=false){
    // 길찾기 걸음은 좁은 데 서 있으면 몸을 틀어 더 좁은 데도 디딤 → 비스듬한 두 벽 사이 25 cm 틈으로 한 걸음씩 파고들어 굳었음(7층 북쪽 79초). 일행은 온몸이 서는 데서 못 서는 데로는 안 디딤
    const ox=a.x,oy=a.y,room=free(ox,oy,.255)
    const done=f.route.move(a)
-   if(room&&!free(a.x,a.y,.255)){a.x=ox;a.y=oy;insert(a);a.way29=null;return false}
+   if(room&&!free(a.x,a.y,still9(a)>160?.235:.255)){a.x=ox;a.y=oy;insert(a);a.way29=null;return false}
    if(done)a.way29=null
    return true
  }
@@ -293,6 +295,8 @@ function createParty29(f,count,make,seed,kids=false){
      }
    }
    if(b.bend29!=null){gx=g.hx[b.bend29];gy=g.hy[b.bend29]}
+   // 뒤처진 채 6초째 제자리: 앞사람까지, 안 되면 앞사람이 지나온 자리까지 길을 찾아 나옴. 전에는 앞사람이 천천히 움직이는 동안 혼자 35초 서 있었음(4층 계산대 뒤 276,18)
+   if(gap>4&&still9(b)>48&&!b.way29&&(frame+i)%16===0){let ok=begin(b,a.x,a.y,1);for(let j=0;j<g.length&&!ok;j+=4){const p=(g.tail-j)&63;ok=begin(b,g.hx[p],g.hy[p],1)}if(!ok&&still9(b)>120)begin(b,a.x,a.y,1,true)}
    // 얇은 유리나 매대를 사이에 두고 가까운 경우도 통로로 돌아와야 한다.
    if(gap<.54&&gx===a.x&&gy===a.y&&b.evade29<=frame&&
       (!aisle43||n.ids[n.grid(b.x,b.y)]>=0&&line(b.x,b.y,a.x,a.y,.261))){watch(b,a,'follow');return}
@@ -318,7 +322,7 @@ function createParty29(f,count,make,seed,kids=false){
    g.spread+=limit((g.across&&!g.waiting?1:0)-g.spread,.11)
    if(g.waiting){
      // 뒤처진 사람을 15초 넘게 못 만나고 앞사람도 9초째 제자리(서로 길이 막힘): 갈 자리에 길로 가까운 사람이 앞장서 넓은 데로 나감(3층 넷이 51초)
-     if(frame-g.waiting>120&&a.jam29>72&&frame-(g.away29??-999)>120){g.away29=frame;away(g);return}
+     if(still9(a)>72&&frame-(g.away29??-999)>120){g.away29=frame;away(g);return}
      if(frame-g.waiting<11)watch(a,last,'wait')
      else{drift(a,last.x,last.y,.86,.78);a.look29=last;a.intent29='wait';g.until=0}
    }else if(g.rest>frame+3&&(frame+g.id)%8===0&&frame>(g.shift7||0)&&(packed(a.x,a.y,g)>2||f.landing7?.(a.x,a.y))){g.shift7=frame+200;g.rest=0;g.until=0;if(!away(g))plan(g);return// 쉬는데 둘레가 붐비면 자리를 옮김
@@ -377,7 +381,7 @@ function createParty29(f,count,make,seed,kids=false){
    for(let i=0;i<members.length;i++){
      const a=members[i]
      if(a.wc33||a.o35||a.v36)continue
-     a.px=a.x;a.py=a.y;a.pa=a.a;a.stamp=frame;a.prevChair=-1;a.goal=null;a.look29=null;a.intent29='walk'
+     still9(a);a.px=a.x;a.py=a.y;a.pa=a.a;a.stamp=frame;a.prevChair=-1;a.goal=null;a.look29=null;a.intent29='walk'
    }
    for(let i=0;i<members.length;i++)if(!members[i].wc33&&!members[i].o35&&!members[i].v36)giveWay(members[i])
    for(let j=0;j<groups.length;j++){

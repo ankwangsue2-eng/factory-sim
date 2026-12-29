@@ -163,6 +163,10 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
   // 사람은 늘 카트가 보는 쪽(yaw)으로만 나아감. 전에는 비켜 돌 때 카트 앞을 그대로 두고 손잡이 쪽만 옆으로 휙 옮겨, 사람이 옆으로 미끄러졌음(광수 12/27 옆걸음)
   for(const u of [0,.05,-.05,.1,-.1,.16,-.16,.24,-.24,.34,-.34]){const yaw=arcOf(base+u);if(abs(arcOf(yaw-k.yaw))>.30)continue;const s=sin(yaw),c=cos(yaw),oz=oy,go=u?max(0,(x-s*L-k.bx)*s+(z-c*L-k.bz)*c):0,bx=u?k.bx+s*go:x-s*L,bz=u?k.bz+c*go:z-c*L,X1=bx+s*L,Z1=bz+c*L
    if((!u||nav.free(X1,Z1,.271)&&hypot(X1-ox,Z1-oz)<.163)&&bodyOk(bx,bz)&&rect(X1,Z1,yaw)&&!mates(a,X1,Z1,yaw,bx,bz)){set(X1,Z1,yaw,bx,bz);return there&&!u}}
+  // 모퉁이를 일찍 틀어 카트 옆구리가 걸림: 보는 쪽으로 곧게 조금 더 나간 뒤 돎(계산대 사이에서 나오며 44초 되밟기만 함, 지하 1층 314,-18)
+  if(fz>.4)for(const u of [0,.1,-.1,.2,-.2]){const yaw=arcOf(k.yaw+u),s=sin(yaw),c=cos(yaw),bx=k.bx+s*.07,bz=k.bz+c*.07,X1=bx+s*L,Z1=bz+c*L
+   if(!bodyOk(bx,bz)||!nav.free(X1,Z1,.271)||!rect(X1,Z1,yaw)||mates(a,X1,Z1,yaw,bx,bz)||hypot(X1-ox,Z1-oy)>.166)continue
+   k.how6='곧게';set(X1,Z1,yaw,bx,bz);a.frozen=fz;return false}
   undo();a.frozen=fz+.125;stat.hit++;return false}
  function unstick(a,k){
   if(steer42){
@@ -279,7 +283,8 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
    const y=arcOf(k.yaw+sign(t)*min(abs(t),.12)),bx=k.x-sin(y)*L,bz=k.z-cos(y)*L;if(!nav.free(bx,bz,.19)||!rect(k.x,k.z,y,-.015)||mates(a,k.x,k.z,y,bx,bz))return false
    step(a,k,bx,bz,y);return false});yield null;a.slide7=false;return abs(arcOf(yaw-a.cart7.yaw))<.02}
  api.back=a=>{const k=a.park7,h=back([k.x,k.z],k.yaw,L);S.go(a,'xGrab',[h[0],h[1],k.yaw,-1]);return true}
- api.giveBack=a=>{if(globalThis.Audit38B?.parkingAsk(a,S))return true;const c7=a.cart7,narrow=c7&&!nav.free(a.x,a.y,.75),behind=e=>narrow&&cos(atan2(e[0]-a.x,e[1]-a.y)-c7.yaw)<-.2/* 좁은 길에서 등 뒤의 줄을 고르면 카트를 못 돌려 137초 서 있었음(계산대 뒤 288,-18) */;let b=null,bd=1e9;for(const y of yards)for(const r of y.rows){if(r.list.length>=r.cap||r.busy&&r.busy!==a||r.in&&(a.tries7||0)<6)continue;const e=gate(r),d=hypot(e[0]-a.x,e[1]-a.y)+S.random()*3+r.list.length*2+(a.tries7||0)*(r.in?-6:4)+(r===a.rowMiss7&&a.rowMissN7>1?24:0)+(behind(e)?16:0)/* 방금 못 넣은 줄은 뒤로: 같은 줄 앞에서 100초 되풀이했음(지하 1층 281,-39) */;if(d<bd){bd=d;b=r}}
+ api.giveBack=a=>{if(globalThis.Audit38B?.parkingAsk(a,S))return true;for(const y of yards)for(const r of y.rows)if(r.in&&r.busy&&r.busy!==a&&hypot(r.edge[0]-a.x,r.edge[1]-a.y)<2){X.roam(a);return true}/* 보관대에서 카트를 빼는 사람의 뒷길을 막고 서 있으면 30초 뒤 카트가 몸을 지나갔음(281,-39) → 잠깐 비켰다 옴 */
+  const c7=a.cart7,narrow=c7&&!nav.free(a.x,a.y,.75),behind=e=>narrow&&cos(atan2(e[0]-a.x,e[1]-a.y)-c7.yaw)<-.2/* 좁은 길에서 등 뒤의 줄을 고르면 카트를 못 돌려 137초 서 있었음(계산대 뒤 288,-18) */;let b=null,bd=1e9;for(const y of yards)for(const r of y.rows){if(r.list.length>=r.cap||r.busy&&r.busy!==a||r.in&&(a.tries7||0)<6)continue;const e=gate(r),d=hypot(e[0]-a.x,e[1]-a.y)+S.random()*3+r.list.length*2+(a.tries7||0)*(r.in?-6:4)+(r===a.rowMiss7&&a.rowMissN7>1?24:0)+(behind(e)?16:0)/* 방금 못 넣은 줄은 뒤로: 같은 줄 앞에서 100초 되풀이했음(지하 1층 281,-39) */;if(d<bd){bd=d;b=r}}
   if(!b){S.stop(a,'xWait',10,1.5+S.random());return true}a.row7=b;{const q=b.in?.66:.56;b.aim??=[b.edge[0]+b.u[0]*q,b.edge[1]+b.u[1]*q,b.yaw,-1]};S.go(a,'xCartBack',b.aim);return true}
  function* put(a){const r=a.row7,k=a.cart7;say(a,'xPutCart');a.hands7=false
   if(r.busy||r.list.length>=r.cap){a.tries7=(a.tries7||0)+1;api.giveBack(a);return}

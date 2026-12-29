@@ -56,10 +56,12 @@ const kind6=a=>a.pose+(a.target?64:0)+(a.play6?128:0)+(a.goal?256:0)+(a.sit4>=.9
 function reuse6(a,i,out,styles,time){
  const m=a.mat6,h=a.screenHeight;if(!m||a.cue29||h>=60)return false
  const past=time-m.t;if(!(past>=0&&past<.6))return false
+ // 자세가 바뀌었으면 한 틀 거르는 동안(0.12초)에도 다시 풂: 앉은 것으로 바뀐 손님이 선 관절로 한 장 그려졌음(16층 메뉴 보는 손님 80·77)
+ if(m.kind!==kind6(a))return false
  const calm=globalThis.ANS_CALC46!==false,turn=(a.id+turn6)&1
  // 전체 보기(키 16점 아래)는 느린 폰에서도 절반씩: 손발은 두어 점 안에서만 늦고 몸은 제자리로 옮겨짐
  if(!(past<.12&&turn)){
-  if(!calm||m.kind!==kind6(a)||!(h<16&&turn)&&!(past<.25&&past<(.75+.25*(a.id*.618%1))*.9/((a.walk>.03||m.walk>.03?1.5:.5)*h)))return false
+  if(!calm||!(h<16&&turn)&&!(past<.25&&past<(.75+.25*(a.id*.618%1))*.9/((a.walk>.03||m.walk>.03?1.5:.5)*h)))return false
  }
  // 1 m 넘게 옮겨 간 사람은 다시 풂: 전에는 지난 자리에 그대로 그려 남과 겹쳤음(3층 일행 둘 0.08 m)
  if(Math.abs(a.rx-m.x)+Math.abs((a.lift6||0)-m.y)+Math.abs(a.ry-m.z)>=1)return false
