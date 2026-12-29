@@ -7815,7 +7815,7 @@ function createParty29(f,count,make,seed,kids=false){
 // 층을 떠났다 돌아와도 같은 사람이 이어 살게(광수 12/27 20:38 "2층 보다가 3층 보다가 다시 2층 보면 그 500명이 똑같이 움직일 거야").
 // 층을 닫을 때 손님마다 '지금 어디서 무엇을 · 몇 초 남았나 · 다음 볼일'을 한 줄로 적고 엔진은 버림. 안 보는 동안은 계산하지 않음.
 // 다시 열 때 흐른 초만큼 일을 하나씩 넘긴 뒤(일 하나 = 셈 한 번, 20 Hz 로 돌리지 않음), 새 엔진의 손님을 그 자리에 놓음. 놓는 자리는 벽·겹침·찬 자리를 엔진의 검사로 봄.
-// 번호·얼굴·옷·산 물건은 identity36.js 가 그대로 가짐. 기본 끔(첫 단계, 화면 확인 전) — 켜기 &life27=1. 설계·남은 일 docs/사람이어지기_설계.md, 검사 tools/life_check.cjs
+// 번호·얼굴·옷·산 물건은 identity36.js 가 그대로 가짐. 기본 끔 — 켜기 &life27=1. 설계·상태·남은 일 docs/사람이어지기_설계.md, 검사 tools/life_check.cjs · life_ride.cjs · life_look.py
 const Life27=globalThis.Life27=(()=>{
  const book=new Map(),stats={saved:0,resumed:0,ms:0,last:null},FLOORS=/^(B1|\d+F)$/
  const on=()=>!globalThis.location||/[?&]life27=1(&|$)/.test(globalThis.location.search||'')/* 화면 없는 시험(node)에서는 늘 켬 */
