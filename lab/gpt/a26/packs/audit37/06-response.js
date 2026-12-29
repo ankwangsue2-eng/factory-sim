@@ -434,6 +434,7 @@ B.detour=(a,t,go,retry)=>{
  const n=a.f.nav,r=a.wheel36?.382:.265
  for(let d of [2.25,1.6,1.1,.82])for(let j=0;j<16;j++){
   let dir=a.a+((j%2)?1:-1)*(.88+(j>>1)*.31),x=a.x+d*sin(dir),z=a.y+d*cos(dir)
+  if(n.privyAt(x,z)&&!n.privyAt(a.x,a.y))continue // 비켜 갈 자리로 남의 화장실 안을 고르던 것(16층 여자 손님이 남자 화장실 270,-48 로, 12/29)
   if(!B.free(a.f,[x,z],r)||!n.line(a.x,a.y,x,z,r,-1)||n.near(x,z,a,.86)||n.near((x+a.x)*.5,(z+a.y)*.5,a,.59))continue
   retry(a)
   if(a.state==='stroll'){a.slot&&(a.slot.owner===a)&&(a.slot.owner=null);a.slot=null;go(a,'stroll',[x,z,dir,-1])}
