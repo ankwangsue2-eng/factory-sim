@@ -1,4 +1,2 @@
-# 샘의 방: 폐점(12층 두 번, 11층)
+# 샘의 방: 폐점 12층 동쪽 승강기
 python3 tools/spring_day.py out 폐점 '' 12F 1170 - 80
-python3 tools/spring_day.py out 폐점 '&v=2' 12F 1180 - 70
-python3 tools/spring_day.py out 폐점 '' 11F 1180 - 60
