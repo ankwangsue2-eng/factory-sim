@@ -1,0 +1,9 @@
+[켬] B1 처음 여는 ms [15254, 15254]
+[켬] 새 번호 옷 만들기(빈 옷장에 3천 명) {'만든수': 3000, '모두ms': 566, '가장오래ms': 6}
+[켬] B1 한 장 ms {'셈': 5.1, '그림': 300.2, '기억': 774} · 다녀올 층 여는 ms [11899, 11899]
+[켬] B1 다시 여는 ms [10807, 10807] {"dt":59.99999999999817,"people":175,"same":147,"moved":28,"walkers":33,"lost":0,"groups":52,"groupsLost":0,"acts":{"eat":143,"tray":12,"food":12,"walk":2,"look":2,"sit":2,"till":2},"did":{"tray":3,"look":1,"till":1,"walk":7,"food":1},"left":6,"sold":0,"rode":0,"from":4,"crews":3,"ms":39.10000000000582}
+[켬] B1 한 장 ms {'셈': 4.4, '그림': 300.2, '기억': 902} · 다녀올 층 여는 ms [9003, 9003]
+[켬] B1 다시 여는 ms [10425, 10425] {"dt":60.000000000000085,"people":175,"same":153,"moved":22,"walkers":37,"lost":0,"groups":52,"groupsLost":0,"acts":{"eat":140,"sit":6,"bell":1,"food":9,"tray":11,"look":7,"walk":1},"did":{"tray":7,"look":1,"till":2,"sit":3,"food":5,"eat":1},"left":9,"sold":0,"rode":1,"from":28,"crews":3,"ms":132.09999999997672}
+[켬] B1 한 장 ms {'셈': 4.2, '그림': 300.2, '기억': 1029} · 다녀올 층 여는 ms [9021, 9021]
+[켬] B1 다시 여는 ms [10307, 10307] {"dt":60.00000000001364,"people":175,"same":142,"moved":33,"walkers":45,"lost":0,"groups":52,"groupsLost":0,"acts":{"eat":136,"sit":3,"food":4,"tray":9,"walk":4,"look":14,"till":3,"leave":2},"did":{"tray":10,"sit":4,"look":5,"walk":1,"till":1,"eat":3,"food":3},"left":13,"sold":0,"rode":0,"from":57,"crews":5,"ms":22.70000000001164}
+[켬] 끝 한 장 {'셈': 3.5, '그림': 300.1, '기억': 802} 오류 []
