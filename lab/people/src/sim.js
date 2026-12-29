@@ -885,7 +885,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null
    const keep=[a.rx,a.ry,a.ra,a.motion4,a.foot,a.four,a.actor4,a.walk]
    spawn(a,f,p);[a.rx,a.ry,a.ra,a.motion4,a.foot,a.four,a.actor4,a.walk]=keep;a.a=a.pa=p[2]
-   inc(stats.transfer,'in '+q.type);a.transit=null;decide(a,'arrive')
+   inc(stats.transfer,'in '+q.type);a.transit=null;if(globalThis.Life27?.landed(a,life27))return/* 같이 옮겨 온 일행 */;decide(a,'arrive')
  }
  function decide(a,why){
    if(!a.f)return // 이미 이 층을 떠난 사람
@@ -1194,6 +1194,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const f of Object.values(frames))f.rr33?.tick(time,step)
    court38?.tick()
    for(const f of Object.values(frames))countGates(f)
+   if(step%8===0&&globalThis.Life27?.tick)for(const f of Object.values(frames))Life27.tick(f,life27)
    if(A36&&step%12===0)for(const f of Object.values(frames))goHome(f)
    if(step%8===0)for(const f of Object.values(frames))if(f.wait38?.count)f.wait38.feed()
    for(const f of Object.values(frames)){
