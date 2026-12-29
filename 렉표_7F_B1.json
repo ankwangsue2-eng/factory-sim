@@ -1,0 +1,6924 @@
+{
+ "7F": {
+  "화면점": [
+   768,
+   1664,
+   2.799999952316284,
+   2
+  ],
+  "빠르기ms": 49.4,
+  "넓게 가만": {
+   "가운데": 42.9,
+   "평균": 47.3,
+   "늦은10": 69.1,
+   "늦은1": 117.8,
+   "부름": 364,
+   "세모만": 279.2,
+   "나눔": {
+    "사람 셈": 7.4,
+    "three 그리기(전부)": 10.3,
+    "사람 자세·행렬": 12.4,
+    "사람 그리기 준비+그리기": 25
+   },
+   "무엇": [
+    [
+     "굽기 AN’S · 군중# 옷",
+     3.4,
+     98.5
+    ],
+    [
+     "굽기 AN’S · 옷장 #",
+     3.4,
+     32.9
+    ],
+    [
+     "굽기 #F · finish",
+     1.1,
+     17.9
+    ],
+    [
+     "굽기 guest_#",
+     9,
+     13.1
+    ],
+    [
+     "굽기 R# solid",
+     1.1,
+     11.1
+    ],
+    [
+     "굽기 Mesh",
+     89.5,
+     9.6
+    ],
+    [
+     "굽기 AN’S • 손에 든 것",
+     1.1,
+     8.2
+    ],
+    [
+     "굽기 비침 AN’S • 푸드홀",
+     2.3,
+     8
+    ],
+    [
+     "굽기 cars#.live",
+     1.1,
+     7
+    ],
+    [
+     "굽기 props",
+     3.4,
+     6.9
+    ],
+    [
+     "굽기 테라스 카페 #F",
+     1.1,
+     6.4
+    ],
+    [
+     "굽기 cars#.still",
+     0.6,
+     6.2
+    ],
+    [
+     "굽기 옷장 # · street",
+     1.2,
+     5.7
+    ],
+    [
+     "굽기 tech#",
+     2.3,
+     5.5
+    ],
+    [
+     "굽기 vc",
+     0.6,
+     4.2
+    ],
+    [
+     "굽기 의자 #F · finish",
+     1.1,
+     4.1
+    ],
+    [
+     "굽기 AN’S • 푸드홀",
+     1.1,
+     2.7
+    ],
+    [
+     "굽기 cinema#",
+     2.3,
+     2.5
+    ],
+    [
+     "굽기 #F · 노을 언덕",
+     1.1,
+     2
+    ],
+    [
+     "굽기 #F · cabinetry · instances",
+     1.1,
+     2
+    ],
+    [
+     "굽기 상차림 oval",
+     18.8,
+     2
+    ],
+    [
+     "굽기 AN’S · 새 식탁과 조리대",
+     1.1,
+     1.9
+    ],
+    [
+     "굽기 상차림 ring",
+     8.8,
+     1.9
+    ],
+    [
+     "굽기 EV · car and shaft / ESC · crossed fli",
+     5.6,
+     1
+    ],
+    [
+     "굽기 상차림 disc",
+     18.3,
+     1
+    ],
+    [
+     "굽기 실내 #F · 가까이",
+     1.2,
+     1
+    ],
+    [
+     "굽기 rim",
+     0.6,
+     0.9
+    ],
+    [
+     "굽기 상차림 box",
+     1.1,
+     0.8
+    ],
+    [
+     "굽기 yard.structure",
+     0.6,
+     0.8
+    ],
+    [
+     "굽기 조리도구·위생도구 #F",
+     1.1,
+     0.6
+    ]
+   ],
+   "많이부른것": [
+    [
+     "굽기 Mesh",
+     89.5,
+     9.6
+    ],
+    [
+     "굽기 수동 휠체어",
+     43.9,
+     0.3
+    ],
+    [
+     "굽기 상차림 oval",
+     18.8,
+     2
+    ],
+    [
+     "굽기 상차림 disc",
+     18.3,
+     1
+    ],
+    [
+     "굽기 slice",
+     18,
+     0.1
+    ],
+    [
+     "굽기 guest_#",
+     9,
+     13.1
+    ],
+    [
+     "굽기 상차림 ring",
+     8.8,
+     1.9
+    ],
+    [
+     "굽기 EV · car and shaft / ESC · crossed fli",
+     5.6,
+     1
+    ],
+    [
+     "굽기 발밑 그림자",
+     4.5,
+     0.1
+    ],
+    [
+     "굽기 영화관 · 손에 든 것",
+     3.8,
+     0.1
+    ],
+    [
+     "굽기 #F · signs #",
+     3.4,
+     0
+    ],
+    [
+     "굽기 props",
+     3.4,
+     6.9
+    ],
+    [
+     "굽기 AN’S · 옷장 #",
+     3.4,
+     32.9
+    ],
+    [
+     "굽기 AN’S · 군중# 옷",
+     3.4,
+     98.5
+    ]
+   ],
+   "err": null,
+   "혼자": [
+    [
+     "(program)",
+     12.97
+    ],
+    [
+     "table17 moments17.js:950:16",
+     2.53
+    ],
+    [
+     "solve people6.js:709:15",
+     1.54
+    ],
+    [
+     "add supply33.js:428:13",
+     1.45
+    ],
+    [
+     "(garbage collector)",
+     1.24
+    ],
+    [
+     "filter facility26.js:1867:12",
+     1.12
+    ],
+    [
+     "write motions30.js:5357:14",
+     0.98
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     0.92
+    ],
+    [
+     "update people6.js:3358:16",
+     0.87
+    ],
+    [
+     "apply people6.js:1309:15",
+     0.84
+    ],
+    [
+     "strideFoot people6.js:1834:19",
+     0.8
+    ],
+    [
+     " index.html:171:388691",
+     0.77
+    ],
+    [
+     "box weather35.js:198:13",
+     0.76
+    ],
+    [
+     "draw dining40.js:422:14",
+     0.72
+    ],
+    [
+     "free people6.js:6198:14",
+     0.71
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.71
+    ],
+    [
+     "update people6.js:6061:16",
+     0.67
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     0.66
+    ],
+    [
+     "filter commons.js:16835:16",
+     0.64
+    ],
+    [
+     " people6.js:1795:16",
+     0.59
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.59
+    ],
+    [
+     "reuse6 people6.js:1766:15",
+     0.58
+    ],
+    [
+     "settle37 motions30.js:5494:17",
+     0.54
+    ],
+    [
+     "send weather35.js:245:14",
+     0.53
+    ],
+    [
+     "palm37 motions30.js:5445:15",
+     0.52
+    ],
+    [
+     "paint people6.js:9893:15",
+     0.52
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.5
+    ],
+    [
+     "update wardrobe34-view.js:994:16",
+     0.45
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.45
+    ],
+    [
+     "rod weather35.js:205:13",
+     0.43
+    ],
+    [
+     "place people6.js:5981:15",
+     0.42
+    ],
+    [
+     "It index.html:171:394610",
+     0.41
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     0.39
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     0.39
+    ],
+    [
+     "setup index.html:171:255894",
+     0.38
+    ],
+    [
+     "before dining40.js:482:16",
+     0.38
+    ],
+    [
+     "makeRotationFromEuler index.html:171:58608",
+     0.36
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.35
+    ],
+    [
+     "quad weather35.js:197:14",
+     0.34
+    ],
+    [
+     "accepts17 moments17.js:960:18",
+     0.32
+    ],
+    [
+     "articles17 moments17.js:1122:19",
+     0.31
+    ],
+    [
+     "tune people6.js:3235:14",
+     0.31
+    ],
+    [
+     "write people6.js:725:17",
+     0.31
+    ],
+    [
+     "R.renderBufferDirect",
+     0.3
+    ],
+    [
+     "texSubImage2D",
+     0.3
+    ]
+   ],
+   "부른것까지": [
+    [
+     "(root)",
+     72.51
+    ],
+    [
+     "drawB5 index.html:5538:15",
+     58.16
+    ],
+    [
+     "B.render floorperf37.js:462:18",
+     50.76
+    ],
+    [
+     "render commons.js:17722:16",
+     50.73
+    ],
+    [
+     "",
+     46.42
+    ],
+    [
+     "one",
+     46.38
+    ],
+    [
+     "o.<computed>",
+     38.86
+    ],
+    [
+     "paint day33Scene.js:231:15",
+     37.53
+    ],
+    [
+     "L.paint cinema6.js:860:17",
+     26.91
+    ],
+    [
+     "paint cinema6.js:455:15",
+     26.9
+    ],
+    [
+     "life.paint people6.js:10072:12",
+     26.12
+    ],
+    [
+     "base cinema6.js:861:13",
+     26.12
+    ],
+    [
+     "e.paint crowdperf34.js:14:17",
+     26.11
+    ],
+    [
+     "paint people6.js:9893:15",
+     26.07
+    ],
+    [
+     "batch.update wardrobe34-view.js:1114:22",
+     13.01
+    ],
+    [
+     "(program)",
+     12.97
+    ],
+    [
+     "batch.update restroom33.js:1471:22",
+     12.2
+    ],
+    [
+     "batch.update moments17.js:1591:22",
+     12.18
+    ],
+    [
+     "tick index.html:5554:13",
+     11.86
+    ],
+    [
+     "update shared37.js:28:8",
+     11.38
+    ],
+    [
+     "update people6.js:3358:16",
+     11.09
+    ],
+    [
+     "R.render floorperf37.js:467:19",
+     10.32
+    ],
+    [
+     "Ks.render index.html:171:399732",
+     10.28
+    ],
+    [
+     "batch.update motions30.js:5410:22",
+     7.6
+    ],
+    [
+     "L.advance cinema6.js:854:19",
+     7.38
+    ],
+    [
+     "life.advance people6.js:10070:14",
+     7.17
+    ],
+    [
+     "advance people6.js:9847:17",
+     6.86
+    ],
+    [
+     "elapsed identity36.js:181:17",
+     6.84
+    ],
+    [
+     "step identity36.js:163:14",
+     6.83
+    ],
+    [
+     "sim.advance restroom33.js:1470:21",
+     6.72
+    ],
+    [
+     " people6.js:1795:16",
+     6.53
+    ],
+    [
+     "advance people6.js:9712:17",
+     6.52
+    ],
+    [
+     "Dt index.html:171:395545",
+     5.96
+    ],
+    [
+     "Nt index.html:171:396300",
+     5.9
+    ],
+    [
+     "solve people6.js:709:15",
+     5.74
+    ],
+    [
+     "R.renderBufferDirect floorperf37.js:477:31",
+     5.58
+    ],
+    [
+     "paint commons.js:16695:7",
+     5.48
+    ],
+    [
+     "around crowdperf34.js:900:15",
+     5.44
+    ],
+    [
+     "R.renderBufferDirect",
+     5.3
+    ],
+    [
+     "obj.<computed> 01-visits.js:11:60",
+     5.17
+    ],
+    [
+     "cull195 commons.js:16819:16",
+     5.01
+    ],
+    [
+     "R.renderBufferDirect gpu46.js:363:30",
+     4.99
+    ],
+    [
+     "R.renderBufferDirect index.html:1936:30",
+     4.86
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     4.77
+    ],
+    [
+     " 02-contact.js:110:20",
+     4.51
+    ],
+    [
+     "evaluate",
+     4.03
+    ],
+    [
+     "draw kitchen35.js:1383:14",
+     3.83
+    ],
+    [
+     "put day33Scene.js:344:30",
+     3.78
+    ],
+    [
+     "draw streetView.js:109:14",
+     3.61
+    ],
+    [
+     "run moments17.js:1308:13",
+     3.24
+    ],
+    [
+     "full index.html:5030:24",
+     3.22
+    ],
+    [
+     "draw index.html:5029:6",
+     3.22
+    ],
+    [
+     " index.html:171:388691",
+     3.19
+    ],
+    [
+     " commons.js:16774:66",
+     3.15
+    ],
+    [
+     "update streetFoot.js:476:17",
+     2.97
+    ],
+    [
+     "accepts17 moments17.js:960:18",
+     2.93
+    ],
+    [
+     "paint courtrain38View.js:428:14",
+     2.63
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     2.62
+    ],
+    [
+     "table17 moments17.js:950:16",
+     2.53
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     2.48
+    ],
+    [
+     "tick people6.js:9265:14",
+     2.43
+    ],
+    [
+     " commons.js:16781:31",
+     2.42
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     1.99
+    ],
+    [
+     "update people6.js:6061:16",
+     1.99
+    ],
+    [
+     "add supply33.js:428:13",
+     1.95
+    ],
+    [
+     "scene.onBeforeRender crowdperf34.js:20:40",
+     1.89
+    ],
+    [
+     "entrance courtrain38View.js:309:17",
+     1.88
+    ],
+    [
+     "update crowdperf34.js:840:16",
+     1.69
+    ],
+    [
+     "L.scene.onBeforeRender day33Scene.js:281:35",
+     1.67
+    ],
+    [
+     "paint streetFoot.js:75:10",
+     1.65
+    ],
+    [
+     "paint streetFoot.js:533:15",
+     1.65
+    ],
+    [
+     "before dining40.js:482:16",
+     1.63
+    ],
+    [
+     "advance commons.js:17710:17",
+     1.5
+    ],
+    [
+     "kit.update floor-7F.js:2207:21",
+     1.43
+    ],
+    [
+     "sync floor-7F.js:2077:13",
+     1.43
+    ],
+    [
+     "audit.finish people6.js:1357:14",
+     1.4
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     1.4
+    ],
+    [
+     "update wardrobe34-view.js:994:16",
+     1.39
+    ],
+    [
+     "place people6.js:5981:15",
+     1.29
+    ],
+    [
+     "apply people6.js:1309:15",
+     1.28
+    ],
+    [
+     "write motions30.js:5357:14",
+     1.27
+    ],
+    [
+     "draw dining40.js:422:14",
+     1.25
+    ],
+    [
+     "(garbage collector)",
+     1.24
+    ],
+    [
+     "B.wrist 10-grip.js:45:8",
+     1.22
+    ],
+    [
+     "step commons.js:12:5",
+     1.2
+    ],
+    [
+     "settle37 motions30.js:5494:17",
+     1.2
+    ],
+    [
+     "paint index.html:2259:15",
+     1.17
+    ],
+    [
+     " commons.js:16747:68",
+     1.17
+    ],
+    [
+     "box weather35.js:198:13",
+     1.16
+    ],
+    [
+     "paint season38.js:151:14",
+     1.16
+    ],
+    [
+     "It index.html:171:394610",
+     1.16
+    ],
+    [
+     "strideFoot people6.js:1834:19",
+     1.14
+    ],
+    [
+     "filter facility26.js:1867:12",
+     1.12
+    ],
+    [
+     " floor-7F.js:2014:27",
+     1.1
+    ],
+    [
+     "B.wrist 09-wrist.js:21:8",
+     1.05
+    ],
+    [
+     " walk362.js:168:36",
+     1.04
+    ],
+    [
+     "C.frame walk362.js:137:9",
+     0.97
+    ],
+    [
+     "api.sensors walk362.js:150:13",
+     0.96
+    ],
+    [
+     "traverseVisible index.html:171:73278",
+     0.95
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     0.94
+    ],
+    [
+     "Rr index.html:171:286446",
+     0.94
+    ],
+    [
+     "move people6.js:6671:14",
+     0.92
+    ],
+    [
+     "filter commons.js:16835:16",
+     0.91
+    ],
+    [
+     "step people6.js:7851:14",
+     0.91
+    ],
+    [
+     "visible journey33.js:529:9",
+     0.87
+    ],
+    [
+     "B.wrist 07-entry.js:74:8",
+     0.83
+    ],
+    [
+     "run people6.js:7778:13",
+     0.81
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.8
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.8
+    ],
+    [
+     "palm37 motions30.js:5445:15",
+     0.78
+    ]
+   ]
+  },
+  "넓게 돌리기": {
+   "가운데": 100.1,
+   "평균": 105.1,
+   "늦은10": 129.2,
+   "늦은1": 167.1,
+   "부름": 402,
+   "세모만": 336.9,
+   "나눔": {
+    "사람 셈": 7,
+    "three 그리기(전부)": 12.7,
+    "사람 자세·행렬": 11.2,
+    "사람 그리기 준비+그리기": 23.1
+   },
+   "무엇": [
+    [
+     "굽기 AN’S · 군중# 옷",
+     5.7,
+     96.2
+    ],
+    [
+     "굽기 cars#.still",
+     1.1,
+     45.7
+    ],
+    [
+     "굽기 AN’S · 옷장 #",
+     3.4,
+     32
+    ],
+    [
+     "굽기 #F · finish",
+     1.1,
+     17.7
+    ],
+    [
+     "굽기 guest_#",
+     10.4,
+     16.6
+    ],
+    [
+     "굽기 옷장 # · street",
+     2.3,
+     11.6
+    ],
+    [
+     "굽기 R# solid",
+     1.1,
+     10.6
+    ],
+    [
+     "굽기 Mesh",
+     94.2,
+     9.8
+    ],
+    [
+     "굽기 AN’S • 손에 든 것",
+     1.1,
+     8.2
+    ],
+    [
+     "굽기 비침 AN’S • 푸드홀",
+     2.3,
+     8
+    ],
+    [
+     "굽기 vc",
+     1.1,
+     7.9
+    ],
+    [
+     "굽기 props",
+     2.9,
+     6.6
+    ],
+    [
+     "굽기 AN’S · 새 식탁과 조리대",
+     1.1,
+     6.5
+    ],
+    [
+     "굽기 테라스 카페 #F",
+     1.1,
+     6.4
+    ],
+    [
+     "굽기 tech#",
+     2.3,
+     5.5
+    ],
+    [
+     "굽기 의자 #F · finish",
+     1.1,
+     4.1
+    ],
+    [
+     "굽기 cars#.live",
+     1.1,
+     3
+    ],
+    [
+     "굽기 AN’S • 푸드홀",
+     1.1,
+     2.7
+    ],
+    [
+     "굽기 cinema#",
+     2.3,
+     2.5
+    ],
+    [
+     "굽기 #F · 노을 언덕",
+     1.1,
+     2
+    ],
+    [
+     "굽기 #F · cabinetry · instances",
+     1.1,
+     2
+    ],
+    [
+     "굽기 조리도구·위생도구 #F",
+     1.1,
+     1.9
+    ],
+    [
+     "굽기 상차림 oval",
+     19.6,
+     1.9
+    ],
+    [
+     "굽기 yard.structure",
+     1.1,
+     1.8
+    ],
+    [
+     "굽기 상차림 ring",
+     9.7,
+     1.8
+    ],
+    [
+     "굽기 rim",
+     1.1,
+     1.5
+    ],
+    [
+     "굽기 실내 #F · 가까이",
+     1.9,
+     1.3
+    ],
+    [
+     "굽기 시설 장비 #F · 기구",
+     1.1,
+     1.2
+    ],
+    [
+     "굽기 box",
+     1.1,
+     1.1
+    ],
+    [
+     "굽기 유도등 # · #F",
+     1.1,
+     1.1
+    ]
+   ],
+   "많이부른것": [
+    [
+     "굽기 Mesh",
+     94.2,
+     9.8
+    ],
+    [
+     "굽기 수동 휠체어",
+     43.9,
+     0.3
+    ],
+    [
+     "굽기 상차림 oval",
+     19.6,
+     1.9
+    ],
+    [
+     "굽기 상차림 disc",
+     18.7,
+     1
+    ],
+    [
+     "굽기 slice",
+     18,
+     0.1
+    ],
+    [
+     "굽기 guest_#",
+     10.4,
+     16.6
+    ],
+    [
+     "굽기 상차림 ring",
+     9.7,
+     1.8
+    ],
+    [
+     "굽기 AN’S · 군중# 옷",
+     5.7,
+     96.2
+    ],
+    [
+     "굽기 EV · car and shaft / ESC · crossed fli",
+     5.6,
+     1
+    ],
+    [
+     "굽기 실내 바닥",
+     5.3,
+     0
+    ],
+    [
+     "굽기 발밑 그림자",
+     4.5,
+     0.1
+    ],
+    [
+     "굽기 영화관 · 손에 든 것",
+     4.4,
+     0.1
+    ],
+    [
+     "굽기 비침 실내 #F · 안쪽 유리",
+     3.9,
+     0.1
+    ],
+    [
+     "굽기 계절 # · 진열과 차림표",
+     3.4,
+     0
+    ]
+   ],
+   "err": null,
+   "혼자": [
+    [
+     "touch36 roadperf36.js:217:16",
+     12.63
+    ],
+    [
+     "(program)",
+     5.11
+    ],
+    [
+     "issue roadperf36.js:284:14",
+     3.89
+    ],
+    [
+     "filter facility26.js:1867:12",
+     2.51
+    ],
+    [
+     "table17 moments17.js:950:16",
+     2.05
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     1.76
+    ],
+    [
+     "solve people6.js:709:15",
+     1.59
+    ],
+    [
+     "(garbage collector)",
+     1.18
+    ],
+    [
+     "add supply33.js:428:13",
+     1.01
+    ],
+    [
+     " floor-7F.js:2014:27",
+     1.0
+    ],
+    [
+     "kept roadperf36.js:114:13",
+     0.97
+    ],
+    [
+     "write motions30.js:5357:14",
+     0.83
+    ],
+    [
+     "selectStreet44 crowdperf34.js:396:24",
+     0.79
+    ],
+    [
+     "free people6.js:6198:14",
+     0.78
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     0.74
+    ],
+    [
+     "update people6.js:3358:16",
+     0.72
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.7
+    ],
+    [
+     "box weather35.js:198:13",
+     0.7
+    ],
+    [
+     "N.diff gpu46.js:24:7",
+     0.69
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.68
+    ],
+    [
+     "draw dining40.js:422:14",
+     0.63
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.57
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     0.55
+    ],
+    [
+     "harvest people6.js:7187:17",
+     0.53
+    ],
+    [
+     "bytesAt42 wardrobe34-view.js:314:18",
+     0.52
+    ],
+    [
+     "bufferSubData",
+     0.51
+    ],
+    [
+     "settle37 motions30.js:5494:17",
+     0.51
+    ],
+    [
+     "distanceMap people6.js:6359:20",
+     0.51
+    ],
+    [
+     "apply people6.js:1309:15",
+     0.5
+    ],
+    [
+     " index.html:171:388691",
+     0.49
+    ],
+    [
+     "place people6.js:5981:15",
+     0.48
+    ],
+    [
+     "strideFoot",
+     0.48
+    ],
+    [
+     "intersectsBox index.html:171:122571",
+     0.48
+    ],
+    [
+     "send weather35.js:245:14",
+     0.48
+    ],
+    [
+     "update index.html:2432:17",
+     0.42
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.41
+    ],
+    [
+     "reuse6 people6.js:1766:15",
+     0.4
+    ],
+    [
+     "rod weather35.js:205:13",
+     0.38
+    ],
+    [
+     "filter",
+     0.38
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.37
+    ],
+    [
+     "It index.html:171:394610",
+     0.37
+    ],
+    [
+     "toArray index.html:171:20623",
+     0.36
+    ],
+    [
+     "R.renderBufferDirect",
+     0.36
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     0.35
+    ],
+    [
+     "apply",
+     0.35
+    ]
+   ],
+   "부른것까지": [
+    [
+     "(root)",
+     86.82
+    ],
+    [
+     "drawB5 index.html:5538:15",
+     80.22
+    ],
+    [
+     "B.render floorperf37.js:462:18",
+     72.58
+    ],
+    [
+     "render commons.js:17722:16",
+     72.54
+    ],
+    [
+     "",
+     68.99
+    ],
+    [
+     "one",
+     68.96
+    ],
+    [
+     "o.<computed>",
+     40.04
+    ],
+    [
+     "paint day33Scene.js:231:15",
+     35.29
+    ],
+    [
+     "paint commons.js:16695:7",
+     26.04
+    ],
+    [
+     "L.paint cinema6.js:860:17",
+     25.44
+    ],
+    [
+     "paint cinema6.js:455:15",
+     25.4
+    ],
+    [
+     "e.paint crowdperf34.js:14:17",
+     24.73
+    ],
+    [
+     "life.paint people6.js:10072:12",
+     24.73
+    ],
+    [
+     "base cinema6.js:861:13",
+     24.73
+    ],
+    [
+     "paint people6.js:9893:15",
+     24.66
+    ],
+    [
+     "select cars26.js:1463:8",
+     17.52
+    ],
+    [
+     "st.select roadperf36.js:22:19",
+     17.51
+    ],
+    [
+     "pass roadperf36.js:124:13",
+     17.49
+    ],
+    [
+     "kept roadperf36.js:114:13",
+     17.09
+    ],
+    [
+     "issue roadperf36.js:284:14",
+     16.43
+    ],
+    [
+     "batch.update wardrobe34-view.js:1114:22",
+     13.27
+    ],
+    [
+     "touch36 roadperf36.js:217:16",
+     12.63
+    ],
+    [
+     "R.render floorperf37.js:467:19",
+     12.04
+    ],
+    [
+     "Ks.render index.html:171:399732",
+     11.99
+    ],
+    [
+     "tick index.html:5554:13",
+     11.32
+    ],
+    [
+     "batch.update restroom33.js:1471:22",
+     10.54
+    ],
+    [
+     "batch.update moments17.js:1591:22",
+     10.45
+    ],
+    [
+     "update people6.js:3358:16",
+     9.95
+    ],
+    [
+     "evaluate",
+     9.68
+    ],
+    [
+     "L.advance cinema6.js:854:19",
+     7.54
+    ],
+    [
+     "life.advance people6.js:10070:14",
+     7.38
+    ],
+    [
+     "Dt index.html:171:395545",
+     7.19
+    ],
+    [
+     "Nt index.html:171:396300",
+     7.13
+    ],
+    [
+     "advance people6.js:9847:17",
+     7.09
+    ],
+    [
+     "elapsed identity36.js:181:17",
+     7.08
+    ],
+    [
+     "update",
+     6.9
+    ],
+    [
+     "R.renderBufferDirect floorperf37.js:477:31",
+     6.81
+    ],
+    [
+     "batch.update",
+     6.8
+    ],
+    [
+     "step",
+     6.66
+    ],
+    [
+     "advance people6.js:9712:17",
+     6.62
+    ],
+    [
+     "around crowdperf34.js:900:15",
+     6.52
+    ],
+    [
+     "sim.advance",
+     6.49
+    ],
+    [
+     "R.renderBufferDirect",
+     6.41
+    ],
+    [
+     "obj.<computed> 01-visits.js:11:60",
+     6.23
+    ],
+    [
+     "R.renderBufferDirect gpu46.js:363:30",
+     6.05
+    ],
+    [
+     " people6.js:1795:16",
+     5.93
+    ],
+    [
+     "R.renderBufferDirect index.html:1936:30",
+     5.93
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     5.81
+    ],
+    [
+     " 02-contact.js:110:20",
+     5.61
+    ],
+    [
+     "solve people6.js:709:15",
+     5.48
+    ],
+    [
+     "(program)",
+     5.11
+    ],
+    [
+     "cull195 commons.js:16819:16",
+     5.01
+    ],
+    [
+     "draw streetView.js:109:14",
+     4.99
+    ],
+    [
+     "update streetFoot.js:476:17",
+     4.51
+    ],
+    [
+     " index.html:171:388691",
+     4.07
+    ],
+    [
+     "kit.update floor-7F.js:2207:21",
+     3.97
+    ],
+    [
+     "sync floor-7F.js:2077:13",
+     3.9
+    ],
+    [
+     "draw index.html:5029:6",
+     3.62
+    ],
+    [
+     " commons.js:16774:66",
+     3.57
+    ],
+    [
+     "draw kitchen35.js:1383:14",
+     3.5
+    ],
+    [
+     "cull195",
+     3.41
+    ],
+    [
+     "update shared37.js:28:8",
+     3.38
+    ],
+    [
+     "put day33Scene.js:344:30",
+     3.38
+    ],
+    [
+     "paint streetFoot.js:533:15",
+     3.12
+    ],
+    [
+     "update crowdperf34.js:840:16",
+     3.07
+    ],
+    [
+     " floor-7F.js:2014:27",
+     3.03
+    ],
+    [
+     "paint index.html:2259:15",
+     2.92
+    ],
+    [
+     " commons.js:16747:68",
+     2.92
+    ],
+    [
+     "paint season38.js:151:14",
+     2.88
+    ],
+    [
+     "update wardrobe34-view.js:994:16",
+     2.72
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     2.68
+    ],
+    [
+     "run moments17.js:1308:13",
+     2.57
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     2.53
+    ],
+    [
+     "filter facility26.js:1867:12",
+     2.51
+    ],
+    [
+     "paint courtrain38View.js:428:14",
+     2.37
+    ],
+    [
+     "tick people6.js:9265:14",
+     2.36
+    ],
+    [
+     "update crowdperf34.js:495:16",
+     2.16
+    ],
+    [
+     "table17 moments17.js:950:16",
+     2.05
+    ],
+    [
+     "add supply33.js:428:13",
+     1.95
+    ],
+    [
+     "traverseVisible index.html:171:73278",
+     1.9
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     1.82
+    ],
+    [
+     "update people6.js:6061:16",
+     1.79
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     1.79
+    ],
+    [
+     "upload index.html:171:290676",
+     1.66
+    ],
+    [
+     "accepts17",
+     1.65
+    ],
+    [
+     "entrance",
+     1.65
+    ],
+    [
+     "scene.onBeforeRender crowdperf34.js:20:40",
+     1.58
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     1.55
+    ],
+    [
+     "filter",
+     1.49
+    ],
+    [
+     "L.scene.onBeforeRender day33Scene.js:281:35",
+     1.33
+    ],
+    [
+     "before dining40.js:482:16",
+     1.3
+    ],
+    [
+     "audit.finish people6.js:1357:14",
+     1.26
+    ],
+    [
+     "place people6.js:5981:15",
+     1.23
+    ],
+    [
+     "B.wrist 10-grip.js:45:8",
+     1.23
+    ],
+    [
+     "advance commons.js:17710:17",
+     1.23
+    ],
+    [
+     "step commons.js:12:5",
+     1.2
+    ],
+    [
+     "settle37 motions30.js:5494:17",
+     1.19
+    ],
+    [
+     "(garbage collector)",
+     1.18
+    ],
+    [
+     "It index.html:171:394610",
+     1.15
+    ],
+    [
+     "mine people6.js:7236:20",
+     1.06
+    ],
+    [
+     "B.wrist 09-wrist.js:21:8",
+     1.06
+    ],
+    [
+     "box",
+     1.06
+    ],
+    [
+     "step people6.js:7851:14",
+     1.06
+    ],
+    [
+     "write motions30.js:5357:14",
+     1.05
+    ],
+    [
+     "box weather35.js:198:13",
+     1.05
+    ],
+    [
+     "traverse index.html:171:73181",
+     1.04
+    ],
+    [
+     " walk362.js:168:36",
+     1.01
+    ],
+    [
+     " people6.js:7231:57",
+     1.0
+    ],
+    [
+     "draw dining40.js:422:14",
+     1.0
+    ],
+    [
+     "C.frame walk362.js:137:9",
+     0.96
+    ]
+   ]
+  },
+  "가까이 가만": {
+   "가운데": 16.6,
+   "평균": 17,
+   "늦은10": 24.4,
+   "늦은1": 29.8,
+   "부름": 128,
+   "세모만": 118.3,
+   "나눔": {
+    "사람 셈": 4.8,
+    "three 그리기(전부)": 4.5,
+    "사람 자세·행렬": 2.9,
+    "사람 그리기 준비+그리기": 6.5
+   },
+   "무엇": [
+    [
+     "굽기 AN’S · 군중# 옷",
+     6.5,
+     50.2
+    ],
+    [
+     "굽기 AN’S · 옷장 #",
+     2.3,
+     41.3
+    ],
+    [
+     "굽기 AN’S • 손에 든 것",
+     1.1,
+     7.8
+    ],
+    [
+     "굽기 의자 #F · finish",
+     1.1,
+     4.1
+    ],
+    [
+     "굽기 #F · 노을 언덕",
+     1.1,
+     2
+    ],
+    [
+     "굽기 상차림 oval",
+     9.2,
+     2
+    ],
+    [
+     "굽기 비침 AN’S • 손에 든 것",
+     2.3,
+     1
+    ],
+    [
+     "굽기 실내 #F · 가까이",
+     1.3,
+     1
+    ],
+    [
+     "굽기 Mesh",
+     14.6,
+     0.9
+    ],
+    [
+     "굽기 #F · finish",
+     1.1,
+     0.9
+    ],
+    [
+     "굽기 비침 AN’S • 푸드홀",
+     2.3,
+     0.9
+    ],
+    [
+     "굽기 props",
+     1.1,
+     0.8
+    ],
+    [
+     "굽기 상차림 ring",
+     2.3,
+     0.7
+    ],
+    [
+     "굽기 Restroom# 묶음 원통",
+     1.1,
+     0.6
+    ],
+    [
+     "굽기 Restroom# 묶음 상자",
+     1.1,
+     0.4
+    ],
+    [
+     "굽기 R# solid",
+     1.1,
+     0.3
+    ],
+    [
+     "굽기 의자 #F · cabinetry · instances",
+     1.1,
+     0.3
+    ],
+    [
+     "굽기 상차림 shell",
+     1.1,
+     0.3
+    ],
+    [
+     "굽기 AN’S #F · 상업층 바닥·빛 지도",
+     1.1,
+     0.2
+    ],
+    [
+     "굽기 R# · 바깥벽 채움",
+     1.1,
+     0.2
+    ],
+    [
+     "굽기 상차림 disc",
+     4.5,
+     0.2
+    ],
+    [
+     "굽기 steel",
+     0.7,
+     0.2
+    ],
+    [
+     "굽기 비침 cw",
+     0.7,
+     0.2
+    ],
+    [
+     "굽기 비침 court rail #",
+     1.3,
+     0.2
+    ],
+    [
+     "굽기 #F · cabinetry · instances",
+     1.1,
+     0.1
+    ],
+    [
+     "굽기 #F · menu #",
+     1.1,
+     0.1
+    ],
+    [
+     "굽기 AN’S · 새 식탁과 조리대",
+     1.1,
+     0.1
+    ],
+    [
+     "굽기 #F · eye#M",
+     1.1,
+     0.1
+    ],
+    [
+     "굽기 AN’s · 금속 글자 옆면",
+     1.1,
+     0.1
+    ],
+    [
+     "굽기 유도등 # · #F",
+     1.1,
+     0.1
+    ]
+   ],
+   "많이부른것": [
+    [
+     "굽기 Mesh",
+     14.6,
+     0.9
+    ],
+    [
+     "굽기 상차림 oval",
+     9.2,
+     2
+    ],
+    [
+     "굽기 AN’S · 군중# 옷",
+     6.5,
+     50.2
+    ],
+    [
+     "굽기 상차림 disc",
+     4.5,
+     0.2
+    ],
+    [
+     "굽기 EV · car and shaft / ESC · crossed fli",
+     3.4,
+     0
+    ],
+    [
+     "굽기 비침 R# glass#",
+     2.3,
+     0.1
+    ],
+    [
+     "굽기 비침 냉장 진열장 · 유리",
+     2.3,
+     0
+    ],
+    [
+     "굽기 발밑 그림자",
+     2.3,
+     0
+    ],
+    [
+     "굽기 AN’S · 옷장 #",
+     2.3,
+     41.3
+    ],
+    [
+     "굽기 상차림 ring",
+     2.3,
+     0.7
+    ],
+    [
+     "굽기 비침 AN’S • 푸드홀",
+     2.3,
+     0.9
+    ],
+    [
+     "굽기 비침 AN’S • 손에 든 것",
+     2.3,
+     1
+    ],
+    [
+     "굽기 실내 바닥",
+     1.9,
+     0
+    ],
+    [
+     "굽기 계절 # · 진열과 차림표",
+     1.8,
+     0
+    ]
+   ],
+   "err": null,
+   "혼자": [
+    [
+     "(program)",
+     5.62
+    ],
+    [
+     "filter facility26.js:1867:12",
+     1.83
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     0.55
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.54
+    ],
+    [
+     "distanceMap people6.js:6359:20",
+     0.52
+    ],
+    [
+     "filter commons.js:16835:16",
+     0.45
+    ],
+    [
+     "free people6.js:6198:14",
+     0.42
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.39
+    ],
+    [
+     " floor-7F.js:2014:27",
+     0.39
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.36
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.35
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.35
+    ],
+    [
+     "sync floor-7F.js:2077:13",
+     0.27
+    ],
+    [
+     "(garbage collector)",
+     0.27
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     0.26
+    ],
+    [
+     "It index.html:171:394610",
+     0.25
+    ],
+    [
+     "advance people6.js:9712:17",
+     0.24
+    ],
+    [
+     "solve people6.js:709:15",
+     0.23
+    ],
+    [
+     " index.html:171:388691",
+     0.21
+    ],
+    [
+     "Q.heading 02-direction.js:12:10",
+     0.2
+    ],
+    [
+     "sim 01-visits.js:6:47",
+     0.2
+    ],
+    [
+     "collect home38.js:251:17",
+     0.19
+    ],
+    [
+     "getParameters index.html:171:306346",
+     0.19
+    ],
+    [
+     "W.finish people40.js:10:9",
+     0.19
+    ],
+    [
+     "bufferSubData",
+     0.18
+    ],
+    [
+     "sensors journey33.js:462:17",
+     0.17
+    ],
+    [
+     "move people6.js:6671:14",
+     0.15
+    ],
+    [
+     " people6.js:7231:57",
+     0.15
+    ],
+    [
+     "i index.html:171:373629",
+     0.15
+    ],
+    [
+     "R.renderBufferDirect",
+     0.14
+    ],
+    [
+     "Ut index.html:171:396942",
+     0.14
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     0.14
+    ],
+    [
+     "G.<computed>",
+     0.13
+    ],
+    [
+     "paint people6.js:9893:15",
+     0.13
+    ],
+    [
+     "at service38a3.js:37:11",
+     0.13
+    ],
+    [
+     "tick people6.js:9265:14",
+     0.12
+    ],
+    [
+     "sample journey33.js:37:15",
+     0.12
+    ],
+    [
+     "update people6.js:3358:16",
+     0.12
+    ],
+    [
+     "apply people6.js:1309:15",
+     0.12
+    ],
+    [
+     "handVisible43 crowdperf34.js:83:22",
+     0.12
+    ],
+    [
+     "bindVertexArray",
+     0.12
+    ],
+    [
+     "write motions30.js:5357:14",
+     0.11
+    ],
+    [
+     "draw dining40.js:422:14",
+     0.11
+    ],
+    [
+     "offset walk362.js:52:16",
+     0.1
+    ],
+    [
+     "update index.html:171:123496",
+     0.1
+    ]
+   ],
+   "부른것까지": [
+    [
+     "(root)",
+     28.82
+    ],
+    [
+     "drawB5 index.html:5538:15",
+     22.86
+    ],
+    [
+     "",
+     19.23
+    ],
+    [
+     "one",
+     19.19
+    ],
+    [
+     "B.render floorperf37.js:462:18",
+     17.83
+    ],
+    [
+     "render commons.js:17722:16",
+     17.81
+    ],
+    [
+     "o.<computed>",
+     14.67
+    ],
+    [
+     "paint day33Scene.js:231:15",
+     8.53
+    ],
+    [
+     "paint cinema6.js:455:15",
+     6.21
+    ],
+    [
+     "L.paint cinema6.js:860:17",
+     6.21
+    ],
+    [
+     "e.paint crowdperf34.js:14:17",
+     6.21
+    ],
+    [
+     "life.paint people6.js:10072:12",
+     6.21
+    ],
+    [
+     "paint people6.js:9893:15",
+     6.21
+    ],
+    [
+     "(program)",
+     5.62
+    ],
+    [
+     "R.render floorperf37.js:467:19",
+     5.17
+    ],
+    [
+     "Ks.render index.html:171:399732",
+     5.13
+    ],
+    [
+     "L.advance cinema6.js:854:19",
+     5.01
+    ],
+    [
+     "life.advance people6.js:10070:14",
+     4.87
+    ],
+    [
+     "advance people6.js:9847:17",
+     4.61
+    ],
+    [
+     "elapsed identity36.js:181:17",
+     4.6
+    ],
+    [
+     "step",
+     4.6
+    ],
+    [
+     "sim.advance",
+     4.48
+    ],
+    [
+     "advance people6.js:9712:17",
+     4.3
+    ],
+    [
+     "paint commons.js:16695:7",
+     3.95
+    ],
+    [
+     "tick index.html:5554:13",
+     3.69
+    ],
+    [
+     "Dt index.html:171:395545",
+     3.09
+    ],
+    [
+     "Nt index.html:171:396300",
+     3.04
+    ],
+    [
+     "R.renderBufferDirect floorperf37.js:477:31",
+     2.93
+    ],
+    [
+     "R.renderBufferDirect",
+     2.77
+    ],
+    [
+     "R.renderBufferDirect gpu46.js:363:30",
+     2.63
+    ],
+    [
+     "kit.update floor-7F.js:2207:21",
+     2.61
+    ],
+    [
+     "R.renderBufferDirect index.html:1936:30",
+     2.6
+    ],
+    [
+     "sync floor-7F.js:2077:13",
+     2.59
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     2.55
+    ],
+    [
+     "batch.update restroom33.js:1471:22",
+     2.45
+    ],
+    [
+     "batch.update moments17.js:1591:22",
+     2.44
+    ],
+    [
+     " floor-7F.js:2098:38",
+     2.32
+    ],
+    [
+     "tick people6.js:9265:14",
+     2.17
+    ],
+    [
+     "cull195 commons.js:16819:16",
+     2.15
+    ],
+    [
+     "batch.update wardrobe34-view.js:1114:22",
+     2.06
+    ],
+    [
+     "update shared37.js:28:8",
+     2.04
+    ],
+    [
+     " floor-7F.js:2014:27",
+     1.93
+    ],
+    [
+     " index.html:171:388691",
+     1.85
+    ],
+    [
+     "filter facility26.js:1867:12",
+     1.83
+    ],
+    [
+     "update people6.js:3358:16",
+     1.77
+    ],
+    [
+     "full index.html:5030:24",
+     1.74
+    ],
+    [
+     "draw index.html:5029:6",
+     1.74
+    ],
+    [
+     "cull195",
+     1.74
+    ],
+    [
+     " commons.js:16774:66",
+     1.72
+    ],
+    [
+     "evaluate",
+     1.68
+    ],
+    [
+     "batch.update motions30.js:5410:22",
+     1.68
+    ],
+    [
+     "paint index.html:2259:15",
+     1.53
+    ],
+    [
+     " commons.js:16747:68",
+     1.53
+    ],
+    [
+     "paint season38.js:151:14",
+     1.5
+    ],
+    [
+     " commons.js:16781:31",
+     1.34
+    ],
+    [
+     " people6.js:1795:16",
+     1.32
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     1.19
+    ],
+    [
+     "obj.<computed> 01-visits.js:11:60",
+     1.18
+    ],
+    [
+     "advance commons.js:17710:17",
+     1.06
+    ],
+    [
+     " 02-contact.js:110:20",
+     1.05
+    ],
+    [
+     "step commons.js:12:5",
+     1.02
+    ],
+    [
+     "solve people6.js:709:15",
+     1.02
+    ],
+    [
+     " commons.js:10:36",
+     1.0
+    ],
+    [
+     "move people6.js:6671:14",
+     0.94
+    ],
+    [
+     "draw streetView.js:109:14",
+     0.93
+    ],
+    [
+     " walk362.js:168:36",
+     0.91
+    ],
+    [
+     "C.frame walk362.js:137:9",
+     0.85
+    ],
+    [
+     "face home38.js:319:14",
+     0.72
+    ],
+    [
+     "step people6.js:7851:14",
+     0.71
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.71
+    ],
+    [
+     "visible journey33.js:529:9",
+     0.66
+    ],
+    [
+     "upload index.html:171:290676",
+     0.66
+    ],
+    [
+     "It index.html:171:394610",
+     0.64
+    ],
+    [
+     "run people6.js:7778:13",
+     0.64
+    ],
+    [
+     "collect home38.js:251:17",
+     0.63
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.61
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     0.61
+    ],
+    [
+     "traverseVisible index.html:171:73278",
+     0.59
+    ],
+    [
+     "update streetFoot.js:476:17",
+     0.58
+    ],
+    [
+     "filter commons.js:16835:16",
+     0.55
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.54
+    ],
+    [
+     "Ut index.html:171:396942",
+     0.54
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     0.53
+    ],
+    [
+     "distanceMap people6.js:6359:20",
+     0.52
+    ],
+    [
+     "scene.onBeforeRender crowdperf34.js:20:40",
+     0.48
+    ],
+    [
+     "collect journey33View.js:107:17",
+     0.45
+    ],
+    [
+     "collect identity36.js:349:17",
+     0.44
+    ],
+    [
+     "draw kitchen35.js:1383:14",
+     0.43
+    ],
+    [
+     "drift people6.js:7638:15",
+     0.43
+    ],
+    [
+     "free people6.js:6198:14",
+     0.42
+    ],
+    [
+     "around crowdperf34.js:900:15",
+     0.4
+    ],
+    [
+     "put day33Scene.js:344:30",
+     0.36
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.35
+    ],
+    [
+     " floor-7F.js:1988:14",
+     0.34
+    ],
+    [
+     "tick plaza.js:2389:14",
+     0.34
+    ],
+    [
+     "update index.html:171:123496",
+     0.34
+    ],
+    [
+     "Rr index.html:171:286446",
+     0.32
+    ],
+    [
+     "update index.html:171:278324",
+     0.31
+    ],
+    [
+     "Y index.html:171:341443",
+     0.31
+    ],
+    [
+     "tick yard38.js:162:7",
+     0.31
+    ],
+    [
+     "update",
+     0.3
+    ],
+    [
+     "pose17 moments17.js:1389:15",
+     0.29
+    ],
+    [
+     "free home38.js:273:14",
+     0.28
+    ],
+    [
+     "add",
+     0.27
+    ],
+    [
+     "(garbage collector)",
+     0.27
+    ],
+    [
+     "clock 01-hours.js:21:6",
+     0.27
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     0.27
+    ],
+    [
+     "setup index.html:171:255894",
+     0.26
+    ],
+    [
+     "Q.onShift 11-roster.js:8:10",
+     0.25
+    ],
+    [
+     "Q.onShift 14-freight.js:58:10",
+     0.25
+    ]
+   ]
+  },
+  "가까이 돌리기": {
+   "가운데": 17.3,
+   "평균": 18.9,
+   "늦은10": 25.4,
+   "늦은1": 35.6,
+   "부름": 153,
+   "세모만": 85.9,
+   "나눔": {
+    "사람 셈": 4.7,
+    "three 그리기(전부)": 5.4,
+    "사람 자세·행렬": 2.2,
+    "사람 그리기 준비+그리기": 5.5
+   },
+   "무엇": [
+    [
+     "굽기 AN’S · 옷장 #",
+     2.3,
+     32.7
+    ],
+    [
+     "굽기 AN’S · 군중# 옷",
+     13.3,
+     27.2
+    ],
+    [
+     "굽기 의자 #F · finish",
+     1.1,
+     4.1
+    ],
+    [
+     "굽기 AN’S • 손에 든 것",
+     1.1,
+     3.9
+    ],
+    [
+     "굽기 #F · 노을 언덕",
+     1.1,
+     2
+    ],
+    [
+     "굽기 상차림 oval",
+     7.8,
+     1.8
+    ],
+    [
+     "굽기 AN’S · 새 식탁과 조리대",
+     1.1,
+     1.2
+    ],
+    [
+     "굽기 유도등 # · #F",
+     1.1,
+     1.1
+    ],
+    [
+     "굽기 #F · finish",
+     1.1,
+     1
+    ],
+    [
+     "굽기 Mesh",
+     12.2,
+     0.9
+    ],
+    [
+     "굽기 실내 #F · 가까이",
+     1.5,
+     0.8
+    ],
+    [
+     "굽기 #F · eye#M",
+     1.1,
+     0.7
+    ],
+    [
+     "굽기 비침 AN’S • 푸드홀",
+     2.3,
+     0.7
+    ],
+    [
+     "굽기 props",
+     1.1,
+     0.6
+    ],
+    [
+     "굽기 Restroom# 묶음 원통",
+     1.1,
+     0.6
+    ],
+    [
+     "굽기 상차림 ring",
+     2.3,
+     0.6
+    ],
+    [
+     "굽기 AN’s · 금속 글자 옆면",
+     1.1,
+     0.5
+    ],
+    [
+     "굽기 비침 court rail #",
+     2.1,
+     0.4
+    ],
+    [
+     "굽기 Restroom# 묶음 상자",
+     1.1,
+     0.4
+    ],
+    [
+     "굽기 비침 AN’S • 손에 든 것",
+     1.9,
+     0.4
+    ],
+    [
+     "굽기 steel",
+     1,
+     0.3
+    ],
+    [
+     "굽기 비침 cw",
+     1,
+     0.3
+    ],
+    [
+     "굽기 의자 #F · cabinetry · instances",
+     1.1,
+     0.3
+    ],
+    [
+     "굽기 상차림 shell",
+     1.1,
+     0.3
+    ],
+    [
+     "굽기 vc",
+     1,
+     0.2
+    ],
+    [
+     "굽기 yard.paving",
+     1,
+     0.2
+    ],
+    [
+     "굽기 테라스 카페 #F",
+     1.1,
+     0.2
+    ],
+    [
+     "굽기 AN’S #F · 상업층 바닥·빛 지도",
+     1.1,
+     0.2
+    ],
+    [
+     "굽기 R# · 바깥벽 채움",
+     1.1,
+     0.2
+    ],
+    [
+     "굽기 R# solid",
+     1.1,
+     0.2
+    ]
+   ],
+   "많이부른것": [
+    [
+     "굽기 AN’S · 군중# 옷",
+     13.3,
+     27.2
+    ],
+    [
+     "굽기 Mesh",
+     12.2,
+     0.9
+    ],
+    [
+     "굽기 상차림 oval",
+     7.8,
+     1.8
+    ],
+    [
+     "굽기 slice",
+     3.8,
+     0
+    ],
+    [
+     "굽기 상차림 disc",
+     3.5,
+     0.1
+    ],
+    [
+     "굽기 실내 바닥",
+     2.4,
+     0
+    ],
+    [
+     "굽기 비침 A# · 단면 유리 #F · 유리",
+     2.3,
+     0.1
+    ],
+    [
+     "굽기 비침 R# glass#",
+     2.3,
+     0
+    ],
+    [
+     "굽기 발밑 그림자",
+     2.3,
+     0
+    ],
+    [
+     "굽기 AN’S · 옷장 #",
+     2.3,
+     32.7
+    ],
+    [
+     "굽기 상차림 ring",
+     2.3,
+     0.6
+    ],
+    [
+     "굽기 비침 AN’S • 푸드홀",
+     2.3,
+     0.7
+    ],
+    [
+     "굽기 계절 # · 진열과 차림표",
+     2.2,
+     0
+    ],
+    [
+     "굽기 비침 court rail #",
+     2.1,
+     0.4
+    ]
+   ],
+   "err": null,
+   "혼자": [
+    [
+     "(program)",
+     4.99
+    ],
+    [
+     "filter facility26.js:1867:12",
+     2.09
+    ],
+    [
+     "bufferSubData",
+     1.8
+    ],
+    [
+     "filter commons.js:16835:16",
+     0.56
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.55
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     0.54
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.48
+    ],
+    [
+     "distanceMap people6.js:6359:20",
+     0.47
+    ],
+    [
+     "free people6.js:6198:14",
+     0.45
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.44
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.41
+    ],
+    [
+     "update index.html:2432:17",
+     0.38
+    ],
+    [
+     " floor-7F.js:2014:27",
+     0.37
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.37
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     0.34
+    ],
+    [
+     "solve people6.js:709:15",
+     0.33
+    ],
+    [
+     "It index.html:171:394610",
+     0.32
+    ],
+    [
+     "(garbage collector)",
+     0.32
+    ],
+    [
+     " index.html:171:388691",
+     0.3
+    ],
+    [
+     "W.finish people40.js:10:9",
+     0.26
+    ],
+    [
+     "getParameters index.html:171:306346",
+     0.26
+    ],
+    [
+     "collect home38.js:251:17",
+     0.26
+    ],
+    [
+     "advance people6.js:9712:17",
+     0.24
+    ],
+    [
+     "Q.heading 02-direction.js:12:10",
+     0.23
+    ],
+    [
+     "sensors journey33.js:462:17",
+     0.22
+    ],
+    [
+     "sim 01-visits.js:6:47",
+     0.22
+    ],
+    [
+     "bindVertexArray",
+     0.2
+    ],
+    [
+     "Ut index.html:171:396942",
+     0.2
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     0.19
+    ],
+    [
+     "sample journey33.js:37:15",
+     0.19
+    ],
+    [
+     " people6.js:7231:57",
+     0.18
+    ],
+    [
+     "paint people6.js:9893:15",
+     0.18
+    ],
+    [
+     "syncOne identity36.js:105:17",
+     0.17
+    ],
+    [
+     "move people6.js:6671:14",
+     0.17
+    ],
+    [
+     "i index.html:171:373629",
+     0.17
+    ],
+    [
+     "offset walk362.js:52:16",
+     0.17
+    ],
+    [
+     "strideFoot people6.js:1834:19",
+     0.15
+    ],
+    [
+     "update index.html:171:123496",
+     0.15
+    ],
+    [
+     "tick people6.js:9265:14",
+     0.14
+    ],
+    [
+     " people6.js:1795:16",
+     0.14
+    ],
+    [
+     "Mr index.html:171:284816",
+     0.14
+    ],
+    [
+     "R.renderBufferDirect",
+     0.13
+    ],
+    [
+     "along walk362.js:17:14",
+     0.13
+    ],
+    [
+     "before dining40.js:482:16",
+     0.12
+    ],
+    [
+     "at service38a3.js:37:11",
+     0.12
+    ]
+   ],
+   "부른것까지": [
+    [
+     "(root)",
+     33.32
+    ],
+    [
+     "drawB5 index.html:5538:15",
+     27.93
+    ],
+    [
+     "",
+     23.93
+    ],
+    [
+     "one",
+     23.91
+    ],
+    [
+     "B.render floorperf37.js:462:18",
+     22.19
+    ],
+    [
+     "render commons.js:17722:16",
+     22.17
+    ],
+    [
+     "o.<computed>",
+     18.39
+    ],
+    [
+     "paint day33Scene.js:231:15",
+     9.34
+    ],
+    [
+     "R.render floorperf37.js:467:19",
+     7.97
+    ],
+    [
+     "Ks.render index.html:171:399732",
+     7.95
+    ],
+    [
+     "paint cinema6.js:455:15",
+     6.65
+    ],
+    [
+     "L.paint cinema6.js:860:17",
+     6.65
+    ],
+    [
+     "e.paint crowdperf34.js:14:17",
+     6.63
+    ],
+    [
+     "life.paint people6.js:10072:12",
+     6.63
+    ],
+    [
+     "paint people6.js:9893:15",
+     6.59
+    ],
+    [
+     "paint commons.js:16695:7",
+     6.59
+    ],
+    [
+     "L.advance cinema6.js:854:19",
+     5.68
+    ],
+    [
+     "cull195 commons.js:16819:16",
+     5.61
+    ],
+    [
+     "life.advance people6.js:10070:14",
+     5.49
+    ],
+    [
+     "advance people6.js:9847:17",
+     5.2
+    ],
+    [
+     "step",
+     5.2
+    ],
+    [
+     "elapsed identity36.js:181:17",
+     5.2
+    ],
+    [
+     "(program)",
+     4.99
+    ],
+    [
+     "sim.advance",
+     4.96
+    ],
+    [
+     "advance people6.js:9712:17",
+     4.74
+    ],
+    [
+     "Dt index.html:171:395545",
+     4.11
+    ],
+    [
+     "Nt index.html:171:396300",
+     4.09
+    ],
+    [
+     "tick index.html:5554:13",
+     4.07
+    ],
+    [
+     "draw index.html:5029:6",
+     3.96
+    ],
+    [
+     "full index.html:5030:24",
+     3.95
+    ],
+    [
+     "R.renderBufferDirect floorperf37.js:477:31",
+     3.9
+    ],
+    [
+     " commons.js:16774:66",
+     3.89
+    ],
+    [
+     "R.renderBufferDirect",
+     3.64
+    ],
+    [
+     "R.renderBufferDirect gpu46.js:363:30",
+     3.51
+    ],
+    [
+     " commons.js:16781:31",
+     3.44
+    ],
+    [
+     "R.renderBufferDirect index.html:1936:30",
+     3.42
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     3.39
+    ],
+    [
+     "kit.update floor-7F.js:2207:21",
+     2.75
+    ],
+    [
+     "sync floor-7F.js:2077:13",
+     2.69
+    ],
+    [
+     " floor-7F.js:2098:38",
+     2.58
+    ],
+    [
+     "batch.update restroom33.js:1471:22",
+     2.48
+    ],
+    [
+     "batch.update moments17.js:1591:22",
+     2.47
+    ],
+    [
+     " index.html:171:388691",
+     2.35
+    ],
+    [
+     "batch.update wardrobe34-view.js:1114:22",
+     2.26
+    ],
+    [
+     "update shared37.js:28:8",
+     2.25
+    ],
+    [
+     "It index.html:171:394610",
+     2.24
+    ],
+    [
+     "tick people6.js:9265:14",
+     2.19
+    ],
+    [
+     " floor-7F.js:2014:27",
+     2.11
+    ],
+    [
+     "filter facility26.js:1867:12",
+     2.09
+    ],
+    [
+     "update index.html:171:123496",
+     1.99
+    ],
+    [
+     " commons.js:16747:68",
+     1.9
+    ],
+    [
+     "paint index.html:2259:15",
+     1.9
+    ],
+    [
+     "paint season38.js:151:14",
+     1.87
+    ],
+    [
+     "evaluate",
+     1.86
+    ],
+    [
+     "update people6.js:3358:16",
+     1.85
+    ],
+    [
+     " index.html:171:124546",
+     1.84
+    ],
+    [
+     "batch.update motions30.js:5410:22",
+     1.81
+    ],
+    [
+     "bufferSubData",
+     1.8
+    ],
+    [
+     " people6.js:1795:16",
+     1.43
+    ],
+    [
+     "obj.<computed> 01-visits.js:11:60",
+     1.37
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     1.34
+    ],
+    [
+     "advance commons.js:17710:17",
+     1.24
+    ],
+    [
+     "solve people6.js:709:15",
+     1.19
+    ],
+    [
+     "step commons.js:12:5",
+     1.18
+    ],
+    [
+     " commons.js:10:36",
+     1.15
+    ],
+    [
+     " 02-contact.js:110:20",
+     1.12
+    ],
+    [
+     "move people6.js:6671:14",
+     1.05
+    ],
+    [
+     " walk362.js:168:36",
+     1.03
+    ],
+    [
+     "C.frame walk362.js:137:9",
+     0.97
+    ],
+    [
+     "draw streetView.js:109:14",
+     0.94
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.85
+    ],
+    [
+     "cull195",
+     0.82
+    ],
+    [
+     "upload index.html:171:290676",
+     0.81
+    ],
+    [
+     "face home38.js:319:14",
+     0.8
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     0.75
+    ],
+    [
+     "collect home38.js:251:17",
+     0.74
+    ],
+    [
+     "traverseVisible index.html:171:73278",
+     0.7
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.69
+    ],
+    [
+     "step people6.js:7851:14",
+     0.66
+    ],
+    [
+     "filter commons.js:16835:16",
+     0.66
+    ],
+    [
+     "Ut index.html:171:396942",
+     0.65
+    ],
+    [
+     "C.refresh commons.js:922:11",
+     0.64
+    ],
+    [
+     "update streetFoot.js:476:17",
+     0.61
+    ],
+    [
+     "run people6.js:7778:13",
+     0.6
+    ],
+    [
+     "setup index.html:171:255894",
+     0.57
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.56
+    ],
+    [
+     "collect journey33View.js:107:17",
+     0.56
+    ],
+    [
+     "visible",
+     0.54
+    ],
+    [
+     "collect",
+     0.54
+    ],
+    [
+     "scene.onBeforeRender crowdperf34.js:20:40",
+     0.49
+    ],
+    [
+     "around crowdperf34.js:900:15",
+     0.48
+    ],
+    [
+     "drift people6.js:7638:15",
+     0.47
+    ],
+    [
+     "distanceMap people6.js:6359:20",
+     0.47
+    ],
+    [
+     "free people6.js:6198:14",
+     0.45
+    ],
+    [
+     "put day33Scene.js:344:30",
+     0.44
+    ],
+    [
+     "Rr index.html:171:286446",
+     0.43
+    ],
+    [
+     " floor-7F.js:1988:14",
+     0.4
+    ],
+    [
+     "tick plaza.js:2389:14",
+     0.39
+    ],
+    [
+     "update index.html:2432:17",
+     0.39
+    ],
+    [
+     "Y index.html:171:341443",
+     0.38
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     0.37
+    ],
+    [
+     "add",
+     0.37
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.37
+    ],
+    [
+     "draw kitchen35.js:1383:14",
+     0.34
+    ],
+    [
+     "visible journey33.js:529:9",
+     0.32
+    ],
+    [
+     "(garbage collector)",
+     0.32
+    ],
+    [
+     "update index.html:171:278324",
+     0.32
+    ],
+    [
+     "update crowdperf34.js:840:16",
+     0.32
+    ],
+    [
+     "collect service38a3.js:612:16",
+     0.31
+    ],
+    [
+     "Q.onShift 11-roster.js:8:10",
+     0.31
+    ]
+   ]
+  }
+ },
+ "B1": {
+  "화면점": [
+   768,
+   1664,
+   2.799999952316284,
+   2
+  ],
+  "빠르기ms": 49.4,
+  "넓게 가만": {
+   "가운데": 19.2,
+   "평균": 22.9,
+   "늦은10": 29.9,
+   "늦은1": 70.3,
+   "부름": 207,
+   "세모만": 198.7,
+   "나눔": {
+    "사람 셈": 7.4,
+    "three 그리기(전부)": 4,
+    "사람 자세·행렬": 5.9,
+    "사람 그리기 준비+그리기": 15.8
+   },
+   "무엇": [
+    [
+     "화면 AN’S · 군중# 옷",
+     4.8,
+     52.7
+    ],
+    [
+     "화면 AN’S • 푸드홀",
+     1.1,
+     49.7
+    ],
+    [
+     "화면 AN’S · 옷장 #",
+     3.4,
+     27.2
+    ],
+    [
+     "화면 비침 AN’S • 푸드홀",
+     2.3,
+     18.6
+    ],
+    [
+     "화면 cars#.live",
+     1.1,
+     15.1
+    ],
+    [
+     "화면 AN’S • 손에 든 것",
+     1.1,
+     12.9
+    ],
+    [
+     "화면 props",
+     3.4,
+     11.8
+    ],
+    [
+     "화면 Restroom# 묶음 원통",
+     1.1,
+     1.4
+    ],
+    [
+     "굽기 B# · 진열 neck small",
+     0,
+     1.3
+    ],
+    [
+     "화면 EV · car and shaft / ESC · crossed fli",
+     5.6,
+     0.9
+    ],
+    [
+     "화면 Restroom# 묶음 상자",
+     1.1,
+     0.8
+    ],
+    [
+     "굽기 v#.# · fittings",
+     0,
+     0.7
+    ],
+    [
+     "굽기 AN’S · 새 식탁과 조리대",
+     0,
+     0.7
+    ],
+    [
+     "화면 비침 AN’S • 손에 든 것",
+     2.3,
+     0.6
+    ],
+    [
+     "굽기 B# · 진열 neck",
+     0,
+     0.4
+    ],
+    [
+     "굽기 cars#.still",
+     0,
+     0.4
+    ],
+    [
+     "화면 수동 휠체어",
+     43.9,
+     0.3
+    ],
+    [
+     "굽기 B# · 진열 board",
+     0,
+     0.3
+    ],
+    [
+     "굽기 B# · 진열 tin small",
+     0,
+     0.3
+    ],
+    [
+     "굽기 B# · 식품 설비 몸·상품",
+     0,
+     0.3
+    ],
+    [
+     "화면 Mesh",
+     115.9,
+     0.2
+    ],
+    [
+     "굽기 B# · 진열 pouch small",
+     0,
+     0.2
+    ],
+    [
+     "굽기 v#.# · merchandise",
+     0,
+     0.2
+    ],
+    [
+     "화면 Coupled escalators · gate",
+     1.1,
+     0.1
+    ],
+    [
+     "화면 발밑 그림자",
+     3.4,
+     0.1
+    ],
+    [
+     "화면 tablet",
+     1.1,
+     0.1
+    ],
+    [
+     "화면 moments#",
+     1.1,
+     0.1
+    ],
+    [
+     "화면 B# · 물비늘 #/#",
+     1.1,
+     0.1
+    ],
+    [
+     "굽기 B# · 진열 tin",
+     0,
+     0.1
+    ],
+    [
+     "굽기 B# · 진열 pouch",
+     0,
+     0.1
+    ]
+   ],
+   "많이부른것": [
+    [
+     "화면 Mesh",
+     115.9,
+     0.2
+    ],
+    [
+     "화면 수동 휠체어",
+     43.9,
+     0.3
+    ],
+    [
+     "화면 EV · car and shaft / ESC · crossed fli",
+     5.6,
+     0.9
+    ],
+    [
+     "화면 AN’S · 군중# 옷",
+     4.8,
+     52.7
+    ],
+    [
+     "화면 발밑 그림자",
+     3.4,
+     0.1
+    ],
+    [
+     "화면 props",
+     3.4,
+     11.8
+    ],
+    [
+     "화면 AN’S · 옷장 #",
+     3.4,
+     27.2
+    ],
+    [
+     "화면 EV · active displays / ESC · signals &",
+     2.3,
+     0
+    ],
+    [
+     "화면 비침 AN’S • 푸드홀",
+     2.3,
+     18.6
+    ],
+    [
+     "화면 비침 AN’S • 손에 든 것",
+     2.3,
+     0.6
+    ],
+    [
+     "화면 ESC · suspended destinations",
+     1.1,
+     0
+    ],
+    [
+     "화면 Coupled escalators · gate",
+     1.1,
+     0.1
+    ],
+    [
+     "화면 ESC-# · 고정판",
+     1.1,
+     0
+    ],
+    [
+     "화면 비침 ESC · laminated glass",
+     1.1,
+     0
+    ]
+   ],
+   "err": null,
+   "혼자": [
+    [
+     "(program)",
+     13.33
+    ],
+    [
+     "solve people6.js:709:15",
+     0.86
+    ],
+    [
+     "apply people6.js:1309:15",
+     0.79
+    ],
+    [
+     "(garbage collector)",
+     0.78
+    ],
+    [
+     "update people6.js:3358:16",
+     0.64
+    ],
+    [
+     "strideFoot people6.js:1834:19",
+     0.53
+    ],
+    [
+     " people6.js:1795:16",
+     0.53
+    ],
+    [
+     "update people6.js:6061:16",
+     0.5
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     0.44
+    ],
+    [
+     "reuse6 people6.js:1766:15",
+     0.39
+    ],
+    [
+     "place people6.js:5981:15",
+     0.38
+    ],
+    [
+     "put people6.js:5500:5",
+     0.38
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.37
+    ],
+    [
+     "write plaza.js:2467:15",
+     0.35
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     0.33
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.32
+    ],
+    [
+     "free people6.js:6198:14",
+     0.3
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.28
+    ],
+    [
+     "settle37 motions30.js:5494:17",
+     0.28
+    ],
+    [
+     "issue roadperf36.js:284:14",
+     0.26
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.23
+    ],
+    [
+     "It index.html:171:394610",
+     0.23
+    ],
+    [
+     "length",
+     0.22
+    ],
+    [
+     "flow people6.js:6292:14",
+     0.22
+    ],
+    [
+     "rot people6.js:673:13",
+     0.2
+    ],
+    [
+     "palm37 motions30.js:5445:15",
+     0.2
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.2
+    ],
+    [
+     "update wardrobe34-view.js:994:16",
+     0.2
+    ],
+    [
+     "audit.finish people6.js:1357:14",
+     0.2
+    ],
+    [
+     "tune people6.js:3235:14",
+     0.2
+    ],
+    [
+     "paint people6.js:9893:15",
+     0.2
+    ],
+    [
+     "Q.heading 02-direction.js:12:10",
+     0.19
+    ],
+    [
+     "arc",
+     0.19
+    ],
+    [
+     "api.draw people6.js:5744:10",
+     0.19
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     0.19
+    ],
+    [
+     "full people6.js:5750:15",
+     0.19
+    ],
+    [
+     " index.html:171:388691",
+     0.19
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     0.18
+    ],
+    [
+     "bunch restroom33.js:1065:15",
+     0.18
+    ],
+    [
+     "getProgramParameter",
+     0.17
+    ],
+    [
+     "batch.update wardrobe34-view.js:1114:22",
+     0.17
+    ],
+    [
+     "update faces38.js:443:16",
+     0.16
+    ],
+    [
+     "along walk362.js:17:14",
+     0.16
+    ],
+    [
+     "R.renderBufferDirect",
+     0.16
+    ],
+    [
+     "profile wardrobe34-view.js:1086:17",
+     0.16
+    ]
+   ],
+   "부른것까지": [
+    [
+     "(root)",
+     41.73
+    ],
+    [
+     "drawB5 index.html:5538:15",
+     27.31
+    ],
+    [
+     "o.<computed>",
+     23.33
+    ],
+    [
+     "B.render floorperf37.js:462:18",
+     21.93
+    ],
+    [
+     "render market.js:309:16",
+     21.9
+    ],
+    [
+     "",
+     21.07
+    ],
+    [
+     "one",
+     20.98
+    ],
+    [
+     "paint day33Scene.js:231:15",
+     19.49
+    ],
+    [
+     "life.paint people6.js:10072:12",
+     16.51
+    ],
+    [
+     "e.paint crowdperf34.js:14:17",
+     16.5
+    ],
+    [
+     "paint people6.js:9893:15",
+     16.47
+    ],
+    [
+     "(program)",
+     13.33
+    ],
+    [
+     "batch.update wardrobe34-view.js:1114:22",
+     7.86
+    ],
+    [
+     "batch.update restroom33.js:1471:22",
+     6.41
+    ],
+    [
+     "update people6.js:3358:16",
+     6.4
+    ],
+    [
+     "tick index.html:5554:13",
+     6.39
+    ],
+    [
+     "batch.update moments17.js:1591:22",
+     6.32
+    ],
+    [
+     "batch.update motions30.js:5410:22",
+     5.9
+    ],
+    [
+     "batch.update moments17-B1.js:565:22",
+     5.89
+    ],
+    [
+     "batch.update moments17-B1.js:532:22",
+     5.88
+    ],
+    [
+     "life.advance people6.js:10070:14",
+     5.37
+    ],
+    [
+     "advance people6.js:9847:17",
+     5.25
+    ],
+    [
+     "elapsed identity36.js:181:17",
+     5.03
+    ],
+    [
+     "step identity36.js:163:14",
+     5.03
+    ],
+    [
+     "sim.advance restroom33.js:1470:21",
+     4.92
+    ],
+    [
+     "advance people6.js:9712:17",
+     4.6
+    ],
+    [
+     "R.render floorperf37.js:467:19",
+     4.12
+    ],
+    [
+     "Ks.render index.html:171:399732",
+     4.03
+    ],
+    [
+     " people6.js:1795:16",
+     3.47
+    ],
+    [
+     "obj.<computed> 01-visits.js:11:60",
+     3.35
+    ],
+    [
+     " 02-contact.js:110:20",
+     2.92
+    ],
+    [
+     "solve people6.js:709:15",
+     2.81
+    ],
+    [
+     "Dt index.html:171:395545",
+     2.45
+    ],
+    [
+     "Nt index.html:171:396300",
+     2.43
+    ],
+    [
+     "draw streetView.js:109:14",
+     2.42
+    ],
+    [
+     "zt index.html:171:396511",
+     2.41
+    ],
+    [
+     "R.renderBufferDirect floorperf37.js:477:31",
+     2.33
+    ],
+    [
+     "R.renderBufferDirect",
+     2.21
+    ],
+    [
+     "evaluate",
+     2.16
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     2.13
+    ],
+    [
+     "R.renderBufferDirect gpu46.js:363:30",
+     2.05
+    ],
+    [
+     "around crowdperf34.js:900:15",
+     2.02
+    ],
+    [
+     "R.renderBufferDirect index.html:1936:30",
+     1.98
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     1.93
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     1.91
+    ],
+    [
+     "update people6.js:6061:16",
+     1.6
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     1.47
+    ],
+    [
+     "tick people6.js:9265:14",
+     1.33
+    ],
+    [
+     "api.draw people6.js:5744:10",
+     1.24
+    ],
+    [
+     " index.html:171:388691",
+     1.24
+    ],
+    [
+     "audit.finish people6.js:1357:14",
+     1.18
+    ],
+    [
+     "update",
+     1.13
+    ],
+    [
+     "apply people6.js:1309:15",
+     1.12
+    ],
+    [
+     "update crowdperf34.js:840:16",
+     1.1
+    ],
+    [
+     " commons.js:10:36",
+     1.08
+    ],
+    [
+     "paint streetFoot.js:75:10",
+     1.05
+    ],
+    [
+     "paint streetFoot.js:533:15",
+     1.05
+    ],
+    [
+     "animate",
+     1.01
+    ],
+    [
+     "list",
+     1.0
+    ],
+    [
+     "update shared37.js:28:8",
+     0.96
+    ],
+    [
+     "put day33Scene.js:344:30",
+     0.96
+    ],
+    [
+     "place people6.js:5981:15",
+     0.95
+    ],
+    [
+     " walk362.js:168:36",
+     0.93
+    ],
+    [
+     "strideFoot people6.js:1834:19",
+     0.92
+    ],
+    [
+     "update wardrobe34-view.js:994:16",
+     0.88
+    ],
+    [
+     "api.sensors walk362.js:150:13",
+     0.86
+    ],
+    [
+     "C.frame walk362.js:137:9",
+     0.85
+    ],
+    [
+     "(garbage collector)",
+     0.78
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.75
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.64
+    ],
+    [
+     "update streetFoot.js:476:17",
+     0.61
+    ],
+    [
+     "visible journey33.js:529:9",
+     0.61
+    ],
+    [
+     "settle37 motions30.js:5494:17",
+     0.6
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.57
+    ],
+    [
+     "It index.html:171:394610",
+     0.55
+    ],
+    [
+     "face home38.js:319:14",
+     0.54
+    ],
+    [
+     "A.detail",
+     0.54
+    ],
+    [
+     "collect journey33View.js:107:17",
+     0.51
+    ],
+    [
+     "collect home38.js:251:17",
+     0.5
+    ],
+    [
+     "collect identity36.js:349:17",
+     0.48
+    ],
+    [
+     "step people6.js:7851:14",
+     0.44
+    ],
+    [
+     "move people6.js:6671:14",
+     0.42
+    ],
+    [
+     "run people6.js:7778:13",
+     0.41
+    ],
+    [
+     "Rr index.html:171:286446",
+     0.41
+    ],
+    [
+     " 05-operations.js:140:18",
+     0.41
+    ],
+    [
+     "A.detail 05-details.js:4:9",
+     0.4
+    ],
+    [
+     "reuse6 people6.js:1766:15",
+     0.39
+    ],
+    [
+     "B.wrist 10-grip.js:45:8",
+     0.39
+    ],
+    [
+     "put people6.js:5500:5",
+     0.38
+    ],
+    [
+     "tick plaza.js:2492:14",
+     0.38
+    ],
+    [
+     " commons.js:5863:17",
+     0.38
+    ],
+    [
+     " plaza.js:2494:18",
+     0.35
+    ],
+    [
+     "write plaza.js:2467:15",
+     0.35
+    ],
+    [
+     "tick plaza.js:2389:14",
+     0.35
+    ],
+    [
+     "B.wrist 09-wrist.js:21:8",
+     0.35
+    ],
+    [
+     " 09-park.js:89:19",
+     0.33
+    ],
+    [
+     "full people6.js:5750:15",
+     0.33
+    ],
+    [
+     "Q index.html:171:344096",
+     0.33
+    ],
+    [
+     "palm37 motions30.js:5445:15",
+     0.32
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.32
+    ],
+    [
+     "setup index.html:171:255894",
+     0.31
+    ],
+    [
+     "frame restroom33.js:930:15",
+     0.31
+    ],
+    [
+     " 08-service.js:145:19",
+     0.31
+    ],
+    [
+     "update restroom33.js:1212:16",
+     0.3
+    ],
+    [
+     "scene.onBeforeRender crowdperf34.js:20:40",
+     0.3
+    ],
+    [
+     "free people6.js:6198:14",
+     0.3
+    ],
+    [
+     "B.wrist 07-entry.js:74:8",
+     0.3
+    ],
+    [
+     "hands43 crowdperf34.js:97:16",
+     0.29
+    ],
+    [
+     "tick yard38.js:162:7",
+     0.28
+    ],
+    [
+     "tune people6.js:3235:14",
+     0.28
+    ]
+   ]
+  },
+  "넓게 돌리기": {
+   "가운데": 60.4,
+   "평균": 65.1,
+   "늦은10": 75.6,
+   "늦은1": 139.6,
+   "부름": 311,
+   "세모만": 555.3,
+   "나눔": {
+    "사람 셈": 5.6,
+    "three 그리기(전부)": 12.7,
+    "사람 자세·행렬": 5.9,
+    "사람 그리기 준비+그리기": 16.7
+   },
+   "무엇": [
+    [
+     "굽기 B# · 진열 neck small",
+     1.1,
+     76.4
+    ],
+    [
+     "화면 AN’S · 군중# 옷",
+     6.6,
+     49.7
+    ],
+    [
+     "화면 AN’S • 푸드홀",
+     1.1,
+     49.7
+    ],
+    [
+     "굽기 AN’S · 새 식탁과 조리대",
+     1.1,
+     40.6
+    ],
+    [
+     "굽기 v#.# · fittings",
+     1.1,
+     40.1
+    ],
+    [
+     "화면 AN’S · 옷장 #",
+     3.4,
+     26
+    ],
+    [
+     "굽기 B# · 진열 neck",
+     1.1,
+     24.1
+    ],
+    [
+     "굽기 cars#.still",
+     1.1,
+     21.8
+    ],
+    [
+     "굽기 B# · 진열 tin small",
+     1.1,
+     19.5
+    ],
+    [
+     "굽기 B# · 진열 board",
+     1.1,
+     18.7
+    ],
+    [
+     "화면 비침 AN’S • 푸드홀",
+     2.3,
+     18.2
+    ],
+    [
+     "굽기 B# · 식품 설비 몸·상품",
+     1.1,
+     17.9
+    ],
+    [
+     "굽기 시설 장비 B# · 기구",
+     1.1,
+     15.1
+    ],
+    [
+     "화면 AN’S • 손에 든 것",
+     1.1,
+     12.9
+    ],
+    [
+     "굽기 B# · 진열 pouch small",
+     1.1,
+     11.8
+    ],
+    [
+     "화면 props",
+     2.9,
+     11.6
+    ],
+    [
+     "굽기 v#.# · merchandise",
+     1.1,
+     9.1
+    ],
+    [
+     "굽기 B# · 진열 orchard small",
+     1.1,
+     8.3
+    ],
+    [
+     "화면 cars#.live",
+     1.1,
+     8.3
+    ],
+    [
+     "굽기 B# · 진열 tin",
+     1.1,
+     8.2
+    ],
+    [
+     "굽기 B# · 진열 caddy",
+     1.1,
+     6.6
+    ],
+    [
+     "굽기 B# · 진열 tips small",
+     1.1,
+     5.7
+    ],
+    [
+     "굽기 비침 B# · 진열 shadow",
+     1.1,
+     4.9
+    ],
+    [
+     "굽기 조리도구·위생도구 B#",
+     1.1,
+     4.6
+    ],
+    [
+     "굽기 B# · 진열 jar small",
+     1.1,
+     4.4
+    ],
+    [
+     "굽기 B# 계단 #",
+     21.6,
+     4.1
+    ],
+    [
+     "굽기 B# · 진열 leaves small",
+     1.1,
+     3.2
+    ],
+    [
+     "굽기 Wide · Workstations B#",
+     1.1,
+     3.1
+    ],
+    [
+     "굽기 B# · 진열 pouch",
+     1.1,
+     3
+    ],
+    [
+     "굽기 B# · 진열 tips",
+     1.1,
+     2.6
+    ]
+   ],
+   "많이부른것": [
+    [
+     "화면 Mesh",
+     116.6,
+     0.2
+    ],
+    [
+     "화면 수동 휠체어",
+     43.9,
+     0.3
+    ],
+    [
+     "굽기 B# 계단 #",
+     21.6,
+     4.1
+    ],
+    [
+     "화면 AN’S · 군중# 옷",
+     6.6,
+     49.7
+    ],
+    [
+     "화면 EV · car and shaft / ESC · crossed fli",
+     5.6,
+     0.9
+    ],
+    [
+     "화면 발밑 그림자",
+     3.4,
+     0.1
+    ],
+    [
+     "화면 AN’S · 옷장 #",
+     3.4,
+     26
+    ],
+    [
+     "화면 props",
+     2.9,
+     11.6
+    ],
+    [
+     "화면 EV · active displays / ESC · signals &",
+     2.3,
+     0
+    ],
+    [
+     "화면 손에 든 물건",
+     2.3,
+     0
+    ],
+    [
+     "화면 비침 AN’S • 푸드홀",
+     2.3,
+     18.2
+    ],
+    [
+     "화면 비침 AN’S • 손에 든 것",
+     2.3,
+     0.6
+    ],
+    [
+     "굽기 비침 AN’S · 디테일 # · B# · foot",
+     2.2,
+     0
+    ],
+    [
+     "굽기 비침 냉장 진열장 · 유리",
+     2.2,
+     0
+    ]
+   ],
+   "err": null,
+   "혼자": [
+    [
+     "setIndex index.html:171:95897",
+     20.94
+    ],
+    [
+     "(program)",
+     5.43
+    ],
+    [
+     "bufferSubData",
+     5.28
+    ],
+    [
+     "(garbage collector)",
+     2.47
+    ],
+    [
+     "emit market.js:7033:14",
+     2.01
+    ],
+    [
+     "render market.js:4735:17",
+     1.48
+    ],
+    [
+     "face market.js:5135:14",
+     1.46
+    ],
+    [
+     "flush39 market.js:5073:18",
+     1.43
+    ],
+    [
+     "choose market.js:7048:16",
+     1.28
+    ],
+    [
+     "stream market.js:7072:16",
+     1.23
+    ],
+    [
+     "put cars26.js:260:11",
+     1.01
+    ],
+    [
+     "solve people6.js:709:15",
+     0.65
+    ],
+    [
+     "apply people6.js:1309:15",
+     0.62
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     0.6
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.53
+    ],
+    [
+     "reuse6 people6.js:1766:15",
+     0.52
+    ],
+    [
+     "place people6.js:5981:15",
+     0.49
+    ],
+    [
+     "",
+     0.48
+    ],
+    [
+     " index.html:171:388691",
+     0.45
+    ],
+    [
+     "put people6.js:5500:5",
+     0.45
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     0.43
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.43
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.43
+    ],
+    [
+     "update people6.js:3358:16",
+     0.41
+    ],
+    [
+     "It index.html:171:394610",
+     0.4
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.4
+    ],
+    [
+     "update index.html:2432:17",
+     0.36
+    ],
+    [
+     "strideFoot",
+     0.36
+    ],
+    [
+     "settle37 motions30.js:5494:17",
+     0.35
+    ],
+    [
+     "distanceMap people6.js:6359:20",
+     0.34
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.32
+    ],
+    [
+     "paint people6.js:9893:15",
+     0.32
+    ],
+    [
+     "api.draw people6.js:5744:10",
+     0.31
+    ],
+    [
+     "issue roadperf36.js:284:14",
+     0.3
+    ],
+    [
+     "update people6.js:6061:16",
+     0.29
+    ],
+    [
+     "write plaza.js:2467:15",
+     0.29
+    ],
+    [
+     "box market.js:5160:13",
+     0.29
+    ],
+    [
+     "update wardrobe34-view.js:994:16",
+     0.28
+    ],
+    [
+     " market.js:7069:21",
+     0.27
+    ],
+    [
+     "length",
+     0.25
+    ],
+    [
+     "free people6.js:6198:14",
+     0.24
+    ],
+    [
+     "R.renderBufferDirect",
+     0.24
+    ],
+    [
+     "Mr index.html:171:284816",
+     0.24
+    ],
+    [
+     "arc",
+     0.24
+    ],
+    [
+     "late people6.js:7201:14",
+     0.24
+    ]
+   ],
+   "부른것까지": [
+    [
+     "(root)",
+     80.87
+    ],
+    [
+     "drawB5 index.html:5538:15",
+     72.7
+    ],
+    [
+     "",
+     67.23
+    ],
+    [
+     "one",
+     67.05
+    ],
+    [
+     "B.render floorperf37.js:462:18",
+     66.82
+    ],
+    [
+     "render market.js:309:16",
+     66.76
+    ],
+    [
+     "o.<computed>",
+     33.66
+    ],
+    [
+     "camera market.js:189:16",
+     32.25
+    ],
+    [
+     "u.view market-detail.js:123:17",
+     31.92
+    ],
+    [
+     "end",
+     22.43
+    ],
+    [
+     "paint day33Scene.js:231:15",
+     21.85
+    ],
+    [
+     "setIndex index.html:171:95897",
+     20.94
+    ],
+    [
+     "bind",
+     20.94
+    ],
+    [
+     "flush39 market.js:5073:18",
+     20.21
+    ],
+    [
+     "e.paint crowdperf34.js:14:17",
+     18.09
+    ],
+    [
+     "life.paint people6.js:10072:12",
+     18.09
+    ],
+    [
+     "paint people6.js:9893:15",
+     18.0
+    ],
+    [
+     "R.render floorperf37.js:467:19",
+     12.69
+    ],
+    [
+     "Ks.render index.html:171:399732",
+     12.5
+    ],
+    [
+     "view market.js:7106:14",
+     9.12
+    ],
+    [
+     "batch.update wardrobe34-view.js:1114:22",
+     8.43
+    ],
+    [
+     "paint index.html:2259:15",
+     8.43
+    ],
+    [
+     "paint season38.js:151:14",
+     8.35
+    ],
+    [
+     "update",
+     7.02
+    ],
+    [
+     "batch.update restroom33.js:1471:22",
+     6.57
+    ],
+    [
+     "batch.update moments17.js:1591:22",
+     6.47
+    ],
+    [
+     "evaluate",
+     6.4
+    ],
+    [
+     "life.advance people6.js:10070:14",
+     5.75
+    ],
+    [
+     "batch.update motions30.js:5410:22",
+     5.74
+    ],
+    [
+     "tick index.html:5554:13",
+     5.73
+    ],
+    [
+     "batch.update moments17-B1.js:565:22",
+     5.73
+    ],
+    [
+     "update index.html:171:123496",
+     5.65
+    ],
+    [
+     "advance people6.js:9847:17",
+     5.6
+    ],
+    [
+     "elapsed identity36.js:181:17",
+     5.46
+    ],
+    [
+     "(program)",
+     5.43
+    ],
+    [
+     "It index.html:171:394610",
+     5.41
+    ],
+    [
+     " index.html:171:124546",
+     5.4
+    ],
+    [
+     "batch.update",
+     5.37
+    ],
+    [
+     "Dt index.html:171:395545",
+     5.34
+    ],
+    [
+     "Nt index.html:171:396300",
+     5.31
+    ],
+    [
+     "bufferSubData",
+     5.28
+    ],
+    [
+     "zt index.html:171:396511",
+     5.26
+    ],
+    [
+     "stream market.js:7072:16",
+     5.14
+    ],
+    [
+     "R.renderBufferDirect floorperf37.js:477:31",
+     5.09
+    ],
+    [
+     "step",
+     5.07
+    ],
+    [
+     "advance people6.js:9712:17",
+     5.02
+    ],
+    [
+     "sim.advance",
+     4.98
+    ],
+    [
+     "update index.html:171:278324",
+     4.79
+    ],
+    [
+     "update people6.js:3358:16",
+     4.74
+    ],
+    [
+     "R.renderBufferDirect",
+     4.69
+    ],
+    [
+     "R.renderBufferDirect gpu46.js:363:30",
+     4.45
+    ],
+    [
+     "R.renderBufferDirect index.html:1936:30",
+     4.33
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     4.26
+    ],
+    [
+     "obj.<computed> 01-visits.js:11:60",
+     4.19
+    ],
+    [
+     "emit market.js:7033:14",
+     3.84
+    ],
+    [
+     " 02-contact.js:110:20",
+     3.7
+    ],
+    [
+     "draw streetView.js:109:14",
+     3.12
+    ],
+    [
+     " people6.js:1795:16",
+     2.97
+    ],
+    [
+     "around crowdperf34.js:900:15",
+     2.77
+    ],
+    [
+     "solve people6.js:709:15",
+     2.57
+    ],
+    [
+     "(garbage collector)",
+     2.47
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     2.45
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     2.32
+    ],
+    [
+     "update streetFoot.js:476:17",
+     2.27
+    ],
+    [
+     " index.html:171:388691",
+     2.26
+    ],
+    [
+     "flush39",
+     2.19
+    ],
+    [
+     "update crowdperf34.js:840:16",
+     1.94
+    ],
+    [
+     " market.js:5435:22",
+     1.83
+    ],
+    [
+     "update people6.js:6061:16",
+     1.8
+    ],
+    [
+     "box market.js:5160:13",
+     1.69
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     1.66
+    ],
+    [
+     "update wardrobe34-view.js:994:16",
+     1.65
+    ],
+    [
+     "render market.js:4735:17",
+     1.65
+    ],
+    [
+     "update shared37.js:28:8",
+     1.63
+    ],
+    [
+     "choose market.js:7048:16",
+     1.56
+    ],
+    [
+     "api.draw people6.js:5744:10",
+     1.49
+    ],
+    [
+     "paint streetFoot.js:75:10",
+     1.46
+    ],
+    [
+     "paint streetFoot.js:533:15",
+     1.46
+    ],
+    [
+     "face market.js:5135:14",
+     1.46
+    ],
+    [
+     "setup index.html:171:255894",
+     1.45
+    ],
+    [
+     "tick people6.js:9265:14",
+     1.34
+    ],
+    [
+     "put day33Scene.js:344:30",
+     1.29
+    ],
+    [
+     "list",
+     1.23
+    ],
+    [
+     "animate",
+     1.23
+    ],
+    [
+     "place people6.js:5981:15",
+     1.16
+    ],
+    [
+     "audit.finish people6.js:1357:14",
+     1.13
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     1.08
+    ],
+    [
+     "apply people6.js:1309:15",
+     1.04
+    ],
+    [
+     " walk362.js:168:36",
+     1.03
+    ],
+    [
+     "view staffcars27.js:38:74",
+     1.03
+    ],
+    [
+     "select cars26.js:264:16",
+     1.03
+    ],
+    [
+     "put cars26.js:260:11",
+     1.01
+    ],
+    [
+     "update crowdperf34.js:495:16",
+     1.0
+    ],
+    [
+     "C.frame walk362.js:137:9",
+     0.98
+    ],
+    [
+     " commons.js:10:36",
+     0.95
+    ],
+    [
+     "visible journey33.js:529:9",
+     0.85
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.85
+    ],
+    [
+     "upload index.html:171:290676",
+     0.84
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.81
+    ],
+    [
+     "face home38.js:319:14",
+     0.64
+    ],
+    [
+     "collect journey33View.js:107:17",
+     0.63
+    ],
+    [
+     "strideFoot",
+     0.63
+    ],
+    [
+     "settle37 motions30.js:5494:17",
+     0.63
+    ],
+    [
+     "collect identity36.js:349:17",
+     0.62
+    ],
+    [
+     "Rr index.html:171:286446",
+     0.61
+    ],
+    [
+     "Y index.html:171:341443",
+     0.58
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.53
+    ],
+    [
+     "reuse6 people6.js:1766:15",
+     0.52
+    ],
+    [
+     "collect home38.js:251:17",
+     0.51
+    ],
+    [
+     "A.detail",
+     0.49
+    ]
+   ]
+  },
+  "가까이 가만": {
+   "가운데": 9.8,
+   "평균": 10.9,
+   "늦은10": 13.4,
+   "늦은1": 24.5,
+   "부름": 43,
+   "세모만": 156.7,
+   "나눔": {
+    "사람 셈": 3.3,
+    "three 그리기(전부)": 2.1,
+    "사람 자세·행렬": 2.6,
+    "사람 그리기 준비+그리기": 6.4
+   },
+   "무엇": [
+    [
+     "화면 AN’S · 군중# 옷",
+     8.1,
+     67.5
+    ],
+    [
+     "화면 AN’S · 옷장 #",
+     2.1,
+     57.1
+    ],
+    [
+     "화면 AN’S • 푸드홀",
+     1.1,
+     10.6
+    ],
+    [
+     "화면 AN’S • 손에 든 것",
+     1.1,
+     9.9
+    ],
+    [
+     "화면 비침 AN’S • 푸드홀",
+     2.3,
+     4.2
+    ],
+    [
+     "화면 props",
+     1.1,
+     2.9
+    ],
+    [
+     "화면 Restroom# 묶음 원통",
+     1.1,
+     1.4
+    ],
+    [
+     "화면 비침 AN’S • 손에 든 것",
+     2.3,
+     1.4
+    ],
+    [
+     "화면 Restroom# 묶음 상자",
+     1.1,
+     0.8
+    ],
+    [
+     "굽기 B# · 진열 neck small",
+     0,
+     0.4
+    ],
+    [
+     "화면 Mesh",
+     6.8,
+     0.1
+    ],
+    [
+     "굽기 AN’S · 새 식탁과 조리대",
+     0,
+     0.1
+    ],
+    [
+     "화면 EV · active displays / ESC · signals &",
+     1.1,
+     0
+    ],
+    [
+     "화면 ESC · suspended destinations",
+     1.1,
+     0
+    ],
+    [
+     "화면 EV · car and shaft / ESC · crossed fli",
+     4.5,
+     0
+    ],
+    [
+     "화면 비침 ESC · laminated glass",
+     1.1,
+     0
+    ],
+    [
+     "화면 발밑 그림자",
+     2.1,
+     0
+    ],
+    [
+     "화면 손에 든 물건",
+     5.2,
+     0
+    ],
+    [
+     "굽기 계절 # · 진열과 차림표",
+     0,
+     0
+    ],
+    [
+     "굽기 dept_pit",
+     0,
+     0
+    ],
+    [
+     "굽기 B# epoxy",
+     0,
+     0
+    ],
+    [
+     "굽기 B# foundation",
+     0,
+     0
+    ],
+    [
+     "굽기 B# box",
+     0,
+     0
+    ],
+    [
+     "굽기 v#.# · shell",
+     0,
+     0
+    ],
+    [
+     "굽기 v#.# · fittings",
+     0,
+     0
+    ],
+    [
+     "굽기 B# 계단 #",
+     0.1,
+     0
+    ],
+    [
+     "굽기 B# · menus N#~N#, K#~K#, L#~L#",
+     0,
+     0
+    ],
+    [
+     "굽기 계절 # · 제철 음료",
+     0,
+     0
+    ],
+    [
+     "굽기 B# · 품명과 판매가",
+     0,
+     0
+    ],
+    [
+     "굽기 ESC · well lining and reversible guide",
+     0,
+     0
+    ]
+   ],
+   "많이부른것": [
+    [
+     "화면 AN’S · 군중# 옷",
+     8.1,
+     67.5
+    ],
+    [
+     "화면 Mesh",
+     6.8,
+     0.1
+    ],
+    [
+     "화면 손에 든 물건",
+     5.2,
+     0
+    ],
+    [
+     "화면 EV · car and shaft / ESC · crossed fli",
+     4.5,
+     0
+    ],
+    [
+     "화면 비침 AN’S • 푸드홀",
+     2.3,
+     4.2
+    ],
+    [
+     "화면 비침 AN’S • 손에 든 것",
+     2.3,
+     1.4
+    ],
+    [
+     "화면 발밑 그림자",
+     2.1,
+     0
+    ],
+    [
+     "화면 AN’S · 옷장 #",
+     2.1,
+     57.1
+    ],
+    [
+     "화면 EV · active displays / ESC · signals &",
+     1.1,
+     0
+    ],
+    [
+     "화면 ESC · suspended destinations",
+     1.1,
+     0
+    ],
+    [
+     "화면 비침 ESC · laminated glass",
+     1.1,
+     0
+    ],
+    [
+     "화면 AN’S • 푸드홀",
+     1.1,
+     10.6
+    ],
+    [
+     "화면 props",
+     1.1,
+     2.9
+    ],
+    [
+     "화면 AN’S • 손에 든 것",
+     1.1,
+     9.9
+    ]
+   ],
+   "err": null,
+   "혼자": [
+    [
+     "(program)",
+     4.43
+    ],
+    [
+     "solve people6.js:709:15",
+     0.59
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.34
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.33
+    ],
+    [
+     "distanceMap people6.js:6359:20",
+     0.24
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.21
+    ],
+    [
+     "(garbage collector)",
+     0.2
+    ],
+    [
+     "collect home38.js:251:17",
+     0.19
+    ],
+    [
+     "api.draw people6.js:5744:10",
+     0.18
+    ],
+    [
+     "handVisible43 crowdperf34.js:83:22",
+     0.18
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.17
+    ],
+    [
+     "free people6.js:6198:14",
+     0.17
+    ],
+    [
+     "W.finish people40.js:10:9",
+     0.17
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.17
+    ],
+    [
+     "hands43 crowdperf34.js:97:16",
+     0.16
+    ],
+    [
+     "Q.heading 02-direction.js:12:10",
+     0.16
+    ],
+    [
+     "paint people6.js:9893:15",
+     0.16
+    ],
+    [
+     "rot",
+     0.16
+    ],
+    [
+     "update people6.js:3358:16",
+     0.15
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     0.14
+    ],
+    [
+     "E.layout 12-service.js:73:9",
+     0.13
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     0.13
+    ],
+    [
+     "It index.html:171:394610",
+     0.12
+    ],
+    [
+     "offset walk362.js:52:16",
+     0.11
+    ],
+    [
+     "advance people6.js:9712:17",
+     0.11
+    ],
+    [
+     "sensors journey33.js:462:17",
+     0.1
+    ],
+    [
+     "C.frame walk362.js:137:9",
+     0.09
+    ],
+    [
+     "at service38a3.js:37:11",
+     0.09
+    ],
+    [
+     " 06-response.js:170:17",
+     0.09
+    ],
+    [
+     "tick plaza.js:2239:15",
+     0.09
+    ],
+    [
+     "place people6.js:5981:15",
+     0.09
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     0.09
+    ],
+    [
+     "strideFoot people6.js:1834:19",
+     0.09
+    ],
+    [
+     "hold6 people6.js:6128:14",
+     0.08
+    ],
+    [
+     "C.world 01-continuity.js:30:8",
+     0.08
+    ],
+    [
+     "tune people6.js:3235:14",
+     0.08
+    ],
+    [
+     "api.hands people6.js:5801:11",
+     0.08
+    ],
+    [
+     "bunch restroom33.js:1065:15",
+     0.08
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     0.08
+    ],
+    [
+     "visit",
+     0.07
+    ],
+    [
+     "along",
+     0.07
+    ],
+    [
+     "URLSearchParams",
+     0.07
+    ],
+    [
+     "length",
+     0.07
+    ],
+    [
+     "move people6.js:6671:14",
+     0.07
+    ],
+    [
+     "from 02-contact.js:7:11",
+     0.07
+    ]
+   ],
+   "부른것까지": [
+    [
+     "(root)",
+     17.18
+    ],
+    [
+     "drawB5 index.html:5538:15",
+     12.47
+    ],
+    [
+     "",
+     10.74
+    ],
+    [
+     "one",
+     10.72
+    ],
+    [
+     "o.<computed>",
+     10.07
+    ],
+    [
+     "B.render floorperf37.js:462:18",
+     9.27
+    ],
+    [
+     "render market.js:309:16",
+     9.26
+    ],
+    [
+     "paint day33Scene.js:231:15",
+     7.54
+    ],
+    [
+     "e.paint crowdperf34.js:14:17",
+     6.28
+    ],
+    [
+     "life.paint people6.js:10072:12",
+     6.28
+    ],
+    [
+     "paint people6.js:9893:15",
+     6.26
+    ],
+    [
+     "(program)",
+     4.43
+    ],
+    [
+     "life.advance people6.js:10070:14",
+     3.19
+    ],
+    [
+     "advance people6.js:9847:17",
+     3.05
+    ],
+    [
+     "step",
+     2.92
+    ],
+    [
+     "elapsed identity36.js:181:17",
+     2.92
+    ],
+    [
+     "sim.advance",
+     2.81
+    ],
+    [
+     "advance people6.js:9712:17",
+     2.58
+    ],
+    [
+     "batch.update wardrobe34-view.js:1114:22",
+     2.57
+    ],
+    [
+     "batch.update restroom33.js:1471:22",
+     2.52
+    ],
+    [
+     "batch.update moments17.js:1591:22",
+     2.51
+    ],
+    [
+     "batch.update motions30.js:5410:22",
+     2.46
+    ],
+    [
+     "batch.update moments17-B1.js:565:22",
+     2.46
+    ],
+    [
+     "batch.update",
+     2.45
+    ],
+    [
+     "update",
+     2.44
+    ],
+    [
+     "update people6.js:3358:16",
+     2.25
+    ],
+    [
+     "R.render floorperf37.js:467:19",
+     2.03
+    ],
+    [
+     "Ks.render index.html:171:399732",
+     1.99
+    ],
+    [
+     "tick index.html:5554:13",
+     1.78
+    ],
+    [
+     " people6.js:1795:16",
+     1.77
+    ],
+    [
+     "solve people6.js:709:15",
+     1.61
+    ],
+    [
+     "evaluate",
+     1.2
+    ],
+    [
+     "obj.<computed> 01-visits.js:11:60",
+     0.96
+    ],
+    [
+     "tick people6.js:9265:14",
+     0.93
+    ],
+    [
+     "list",
+     0.91
+    ],
+    [
+     "animate",
+     0.91
+    ],
+    [
+     " 02-contact.js:110:20",
+     0.9
+    ],
+    [
+     "Dt index.html:171:395545",
+     0.88
+    ],
+    [
+     "Nt index.html:171:396300",
+     0.87
+    ],
+    [
+     "zt index.html:171:396511",
+     0.86
+    ],
+    [
+     " walk362.js:168:36",
+     0.85
+    ],
+    [
+     "R.renderBufferDirect floorperf37.js:477:31",
+     0.82
+    ],
+    [
+     "C.frame walk362.js:137:9",
+     0.78
+    ],
+    [
+     "R.renderBufferDirect",
+     0.78
+    ],
+    [
+     "draw streetView.js:109:14",
+     0.76
+    ],
+    [
+     "R.renderBufferDirect gpu46.js:363:30",
+     0.73
+    ],
+    [
+     "R.renderBufferDirect index.html:1936:30",
+     0.71
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     0.69
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.64
+    ],
+    [
+     "visible journey33.js:529:9",
+     0.57
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.56
+    ],
+    [
+     "api.draw people6.js:5744:10",
+     0.56
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     0.51
+    ],
+    [
+     "face home38.js:319:14",
+     0.5
+    ],
+    [
+     "update streetFoot.js:476:17",
+     0.47
+    ],
+    [
+     "collect home38.js:251:17",
+     0.47
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.46
+    ],
+    [
+     "collect journey33View.js:107:17",
+     0.41
+    ],
+    [
+     "collect identity36.js:349:17",
+     0.4
+    ],
+    [
+     "scene.onBeforeRender crowdperf34.js:20:40",
+     0.38
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     0.37
+    ],
+    [
+     "run people6.js:7778:13",
+     0.37
+    ],
+    [
+     "hands43 crowdperf34.js:97:16",
+     0.35
+    ],
+    [
+     "tick plaza.js:2389:14",
+     0.32
+    ],
+    [
+     "step people6.js:7851:14",
+     0.3
+    ],
+    [
+     "update people6.js:6061:16",
+     0.28
+    ],
+    [
+     "B.wrist 10-grip.js:45:8",
+     0.27
+    ],
+    [
+     "tick plaza.js:2239:15",
+     0.27
+    ],
+    [
+     "move people6.js:6671:14",
+     0.26
+    ],
+    [
+     "update crowdperf34.js:840:16",
+     0.26
+    ],
+    [
+     "Q.onShift 14-freight.js:58:10",
+     0.25
+    ],
+    [
+     "collect service38a3.js:612:16",
+     0.24
+    ],
+    [
+     "Q.onShift 11-roster.js:8:10",
+     0.24
+    ],
+    [
+     "distanceMap people6.js:6359:20",
+     0.24
+    ],
+    [
+     "upload index.html:171:290676",
+     0.24
+    ],
+    [
+     "It index.html:171:394610",
+     0.23
+    ],
+    [
+     "drift people6.js:7638:15",
+     0.23
+    ],
+    [
+     "frame restroom33.js:930:15",
+     0.23
+    ],
+    [
+     "tick",
+     0.23
+    ],
+    [
+     "update restroom33.js:1212:16",
+     0.22
+    ],
+    [
+     "B.wrist 09-wrist.js:21:8",
+     0.21
+    ],
+    [
+     "place people6.js:5981:15",
+     0.21
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.21
+    ],
+    [
+     "updateMotion people6.js:1940:21",
+     0.2
+    ],
+    [
+     "E.arrange 12-service.js:103:10",
+     0.2
+    ],
+    [
+     "point service38a3.js:528:14",
+     0.2
+    ],
+    [
+     "map43 people6.js:7526:15",
+     0.2
+    ],
+    [
+     "E.layout 12-service.js:73:9",
+     0.2
+    ],
+    [
+     "(garbage collector)",
+     0.2
+    ],
+    [
+     "B.wrist 07-entry.js:74:8",
+     0.19
+    ],
+    [
+     "Rr index.html:171:286446",
+     0.19
+    ],
+    [
+     "handVisible43 crowdperf34.js:83:22",
+     0.18
+    ],
+    [
+     "Y index.html:171:341443",
+     0.18
+    ],
+    [
+     "rot",
+     0.18
+    ],
+    [
+     "free people6.js:6198:14",
+     0.17
+    ],
+    [
+     "W.finish people40.js:10:9",
+     0.17
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.17
+    ],
+    [
+     "route people6.js:7624:15",
+     0.17
+    ],
+    [
+     "tick yard38.js:125:14",
+     0.16
+    ],
+    [
+     "Q.heading 02-direction.js:12:10",
+     0.16
+    ],
+    [
+     "flush45 restroom33.js:1083:17",
+     0.16
+    ],
+    [
+     "bunch restroom33.js:1065:15",
+     0.15
+    ],
+    [
+     "Q index.html:171:344096",
+     0.15
+    ],
+    [
+     "follow people6.js:7743:16",
+     0.15
+    ],
+    [
+     "around crowdperf34.js:900:15",
+     0.15
+    ],
+    [
+     "at service38a3.js:37:11",
+     0.15
+    ],
+    [
+     "clock 01-hours.js:21:6",
+     0.14
+    ],
+    [
+     "tune people6.js:3235:14",
+     0.14
+    ],
+    [
+     "draw supply33.js:1669:14",
+     0.14
+    ],
+    [
+     "X.frame people6.js:3935:30",
+     0.13
+    ]
+   ]
+  },
+  "가까이 돌리기": {
+   "가운데": 16,
+   "평균": 16.9,
+   "늦은10": 21.7,
+   "늦은1": 33.4,
+   "부름": 141,
+   "세모만": 383.4,
+   "나눔": {
+    "사람 셈": 4.4,
+    "three 그리기(전부)": 4,
+    "사람 자세·행렬": 3.4,
+    "사람 그리기 준비+그리기": 8.5
+   },
+   "무엇": [
+    [
+     "화면 AN’S · 군중# 옷",
+     37.7,
+     76.9
+    ],
+    [
+     "굽기 B# · 진열 neck small",
+     1,
+     72
+    ],
+    [
+     "화면 AN’S · 옷장 #",
+     1.1,
+     63.5
+    ],
+    [
+     "굽기 B# · 진열 neck",
+     1,
+     22.7
+    ],
+    [
+     "굽기 B# · 진열 tin small",
+     1,
+     18.4
+    ],
+    [
+     "굽기 B# · 진열 board",
+     1,
+     17.6
+    ],
+    [
+     "화면 AN’S • 푸드홀",
+     1.1,
+     12.9
+    ],
+    [
+     "굽기 B# · 진열 pouch small",
+     1,
+     11.1
+    ],
+    [
+     "화면 AN’S • 손에 든 것",
+     1.1,
+     10.7
+    ],
+    [
+     "굽기 B# · 진열 orchard small",
+     1,
+     7.8
+    ],
+    [
+     "굽기 B# · 진열 tin",
+     1,
+     7.7
+    ],
+    [
+     "굽기 B# · 진열 caddy",
+     1,
+     6.2
+    ],
+    [
+     "굽기 AN’S · 새 식탁과 조리대",
+     1,
+     5.8
+    ],
+    [
+     "굽기 B# · 진열 tips small",
+     1,
+     5.4
+    ],
+    [
+     "화면 비침 AN’S • 푸드홀",
+     2.3,
+     5.1
+    ],
+    [
+     "굽기 비침 B# · 진열 shadow",
+     1,
+     4.6
+    ],
+    [
+     "굽기 B# · 진열 jar small",
+     1,
+     4.2
+    ],
+    [
+     "굽기 B# 계단 #",
+     20.4,
+     3.8
+    ],
+    [
+     "화면 props",
+     1.1,
+     3.7
+    ],
+    [
+     "굽기 B# · 진열 leaves small",
+     1,
+     3
+    ],
+    [
+     "굽기 B# · 진열 pouch",
+     1,
+     2.9
+    ],
+    [
+     "굽기 B# · 진열 tips",
+     1,
+     2.4
+    ],
+    [
+     "굽기 B# · 진열 jug",
+     1,
+     2.3
+    ],
+    [
+     "굽기 B# · 진열 orchard",
+     1,
+     2.2
+    ],
+    [
+     "화면 비침 AN’S • 손에 든 것",
+     2.3,
+     1.5
+    ],
+    [
+     "화면 Restroom# 묶음 원통",
+     1.1,
+     1.4
+    ],
+    [
+     "굽기 B# · 진열 leaves",
+     1,
+     1.1
+    ],
+    [
+     "굽기 B# · 진열 deli",
+     1,
+     1
+    ],
+    [
+     "굽기 Wide · 설비# B#",
+     1,
+     0.8
+    ],
+    [
+     "화면 Restroom# 묶음 상자",
+     1.1,
+     0.8
+    ]
+   ],
+   "많이부른것": [
+    [
+     "화면 AN’S · 군중# 옷",
+     37.7,
+     76.9
+    ],
+    [
+     "굽기 B# 계단 #",
+     20.4,
+     3.8
+    ],
+    [
+     "화면 EV · car and shaft / ESC · crossed fli",
+     4.5,
+     0
+    ],
+    [
+     "화면 Mesh",
+     4.3,
+     0.1
+    ],
+    [
+     "화면 손에 든 물건",
+     3.7,
+     0
+    ],
+    [
+     "화면 비침 AN’S • 푸드홀",
+     2.3,
+     5.1
+    ],
+    [
+     "화면 비침 AN’S • 손에 든 것",
+     2.3,
+     1.5
+    ],
+    [
+     "굽기 비침 AN’S · 디테일 # · B# · foot",
+     2,
+     0
+    ],
+    [
+     "굽기 비침 냉장 진열장 · 유리",
+     2,
+     0
+    ],
+    [
+     "굽기 비침 B# · 진열 glass",
+     2,
+     0.2
+    ],
+    [
+     "굽기 비침 B# · 더운 음식 김",
+     2,
+     0.1
+    ],
+    [
+     "굽기 비침 v#.# · glazing & contact",
+     2,
+     0
+    ],
+    [
+     "화면 EV · active displays / ESC · signals &",
+     1.6,
+     0
+    ],
+    [
+     "화면 ESC · suspended destinations",
+     1.1,
+     0
+    ]
+   ],
+   "err": null,
+   "혼자": [
+    [
+     "(program)",
+     5.68
+    ],
+    [
+     "distanceMap people6.js:6359:20",
+     0.73
+    ],
+    [
+     "(garbage collector)",
+     0.61
+    ],
+    [
+     "choose market.js:7048:16",
+     0.6
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.44
+    ],
+    [
+     "solve people6.js:709:15",
+     0.43
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.38
+    ],
+    [
+     "It index.html:171:394610",
+     0.37
+    ],
+    [
+     "collect home38.js:251:17",
+     0.34
+    ],
+    [
+     "update index.html:2432:17",
+     0.33
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.33
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.33
+    ],
+    [
+     "write plaza.js:2467:15",
+     0.32
+    ],
+    [
+     "W.finish people40.js:10:9",
+     0.29
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     0.27
+    ],
+    [
+     "flush39",
+     0.22
+    ],
+    [
+     "paint people6.js:9893:15",
+     0.21
+    ],
+    [
+     "hands43 crowdperf34.js:97:16",
+     0.2
+    ],
+    [
+     "free people6.js:6198:14",
+     0.2
+    ],
+    [
+     "handVisible43 crowdperf34.js:83:22",
+     0.19
+    ],
+    [
+     "follow",
+     0.19
+    ],
+    [
+     "sensors journey33.js:462:17",
+     0.18
+    ],
+    [
+     "update people6.js:3358:16",
+     0.18
+    ],
+    [
+     "api.hands people6.js:5801:11",
+     0.17
+    ],
+    [
+     "offset walk362.js:52:16",
+     0.17
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.17
+    ],
+    [
+     "Q.heading 02-direction.js:12:10",
+     0.16
+    ],
+    [
+     "setIndex index.html:171:95897",
+     0.16
+    ],
+    [
+     "advance people6.js:9712:17",
+     0.16
+    ],
+    [
+     "tune people6.js:3235:14",
+     0.16
+    ],
+    [
+     "bunch restroom33.js:1065:15",
+     0.16
+    ],
+    [
+     "bindVertexArray",
+     0.15
+    ],
+    [
+     "api.draw people6.js:5744:10",
+     0.14
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     0.14
+    ],
+    [
+     "R.renderBufferDirect",
+     0.13
+    ],
+    [
+     "update index.html:171:123496",
+     0.13
+    ],
+    [
+     "E.layout 12-service.js:73:9",
+     0.13
+    ],
+    [
+     " 06-response.js:170:17",
+     0.12
+    ],
+    [
+     "traverse index.html:171:73181",
+     0.12
+    ],
+    [
+     "syncOne identity36.js:105:17",
+     0.12
+    ],
+    [
+     "Mr index.html:171:284816",
+     0.12
+    ],
+    [
+     "lookup",
+     0.11
+    ],
+    [
+     "bufferSubData",
+     0.11
+    ],
+    [
+     "at service38a3.js:37:11",
+     0.11
+    ],
+    [
+     "rot people6.js:673:13",
+     0.11
+    ]
+   ],
+   "부른것까지": [
+    [
+     "(root)",
+     26.31
+    ],
+    [
+     "drawB5 index.html:5538:15",
+     19.89
+    ],
+    [
+     "",
+     17.06
+    ],
+    [
+     "one",
+     17.03
+    ],
+    [
+     "B.render floorperf37.js:462:18",
+     15.04
+    ],
+    [
+     "render market.js:309:16",
+     15.02
+    ],
+    [
+     "o.<computed>",
+     14.67
+    ],
+    [
+     "paint day33Scene.js:231:15",
+     8.99
+    ],
+    [
+     "e.paint crowdperf34.js:14:17",
+     7.78
+    ],
+    [
+     "life.paint people6.js:10072:12",
+     7.78
+    ],
+    [
+     "paint people6.js:9893:15",
+     7.77
+    ],
+    [
+     "(program)",
+     5.68
+    ],
+    [
+     "life.advance people6.js:10070:14",
+     4.76
+    ],
+    [
+     "advance people6.js:9847:17",
+     4.59
+    ],
+    [
+     "R.render floorperf37.js:467:19",
+     4.26
+    ],
+    [
+     "elapsed identity36.js:181:17",
+     4.23
+    ],
+    [
+     "step",
+     4.22
+    ],
+    [
+     "Ks.render index.html:171:399732",
+     4.17
+    ],
+    [
+     "sim.advance",
+     4.08
+    ],
+    [
+     "advance people6.js:9712:17",
+     3.75
+    ],
+    [
+     "tick index.html:5554:13",
+     2.91
+    ],
+    [
+     "batch.update moments17.js:1591:22",
+     2.83
+    ],
+    [
+     "batch.update restroom33.js:1471:22",
+     2.83
+    ],
+    [
+     "batch.update wardrobe34-view.js:1114:22",
+     2.8
+    ],
+    [
+     "batch.update motions30.js:5410:22",
+     2.8
+    ],
+    [
+     "batch.update moments17-B1.js:565:22",
+     2.8
+    ],
+    [
+     "batch.update",
+     2.79
+    ],
+    [
+     "update",
+     2.77
+    ],
+    [
+     "update people6.js:3358:16",
+     2.52
+    ],
+    [
+     "Dt index.html:171:395545",
+     2.15
+    ],
+    [
+     "Nt index.html:171:396300",
+     2.14
+    ],
+    [
+     "zt index.html:171:396511",
+     2.08
+    ],
+    [
+     "R.renderBufferDirect floorperf37.js:477:31",
+     1.98
+    ],
+    [
+     " people6.js:1795:16",
+     1.94
+    ],
+    [
+     "evaluate",
+     1.89
+    ],
+    [
+     "R.renderBufferDirect",
+     1.84
+    ],
+    [
+     "solve people6.js:709:15",
+     1.74
+    ],
+    [
+     "tick people6.js:9265:14",
+     1.73
+    ],
+    [
+     "R.renderBufferDirect gpu46.js:363:30",
+     1.7
+    ],
+    [
+     "paint index.html:2259:15",
+     1.7
+    ],
+    [
+     "R.renderBufferDirect index.html:1936:30",
+     1.67
+    ],
+    [
+     "Ks.renderBufferDirect index.html:171:388603",
+     1.66
+    ],
+    [
+     "paint season38.js:151:14",
+     1.63
+    ],
+    [
+     "camera market.js:189:16",
+     1.34
+    ],
+    [
+     "u.view market-detail.js:123:17",
+     1.25
+    ],
+    [
+     "obj.<computed> 01-visits.js:11:60",
+     1.18
+    ],
+    [
+     " commons.js:10:36",
+     1.15
+    ],
+    [
+     "animate market.js:7019:17",
+     1.11
+    ],
+    [
+     " 02-contact.js:110:20",
+     1.09
+    ],
+    [
+     " walk362.js:168:36",
+     0.99
+    ],
+    [
+     " index.html:171:388691",
+     0.97
+    ],
+    [
+     "list",
+     0.97
+    ],
+    [
+     "updateMatrixWorld index.html:171:73601",
+     0.94
+    ],
+    [
+     "draw streetView.js:109:14",
+     0.9
+    ],
+    [
+     "C.frame walk362.js:137:9",
+     0.89
+    ],
+    [
+     "view market.js:7106:14",
+     0.84
+    ],
+    [
+     "sample walk362.js:69:16",
+     0.78
+    ],
+    [
+     "distanceMap people6.js:6359:20",
+     0.73
+    ],
+    [
+     "It index.html:171:394610",
+     0.71
+    ],
+    [
+     "move people6.js:6671:14",
+     0.67
+    ],
+    [
+     "interpolate people6.js:9501:21",
+     0.64
+    ],
+    [
+     "step people6.js:7851:14",
+     0.63
+    ],
+    [
+     "face home38.js:319:14",
+     0.61
+    ],
+    [
+     "(garbage collector)",
+     0.61
+    ],
+    [
+     "choose market.js:7048:16",
+     0.6
+    ],
+    [
+     "run people6.js:7778:13",
+     0.59
+    ],
+    [
+     "update streetFoot.js:476:17",
+     0.57
+    ],
+    [
+     "collect home38.js:251:17",
+     0.56
+    ],
+    [
+     "api.draw people6.js:5744:10",
+     0.55
+    ],
+    [
+     "collect journey33View.js:107:17",
+     0.5
+    ],
+    [
+     "multiplyMatrices index.html:171:60199",
+     0.44
+    ],
+    [
+     "scene.onBeforeRender crowdperf34.js:20:40",
+     0.43
+    ],
+    [
+     "hands43 crowdperf34.js:97:16",
+     0.4
+    ],
+    [
+     "end",
+     0.39
+    ],
+    [
+     "tick plaza.js:2389:14",
+     0.39
+    ],
+    [
+     "flush39",
+     0.39
+    ],
+    [
+     "follow journey33.js:355:16",
+     0.38
+    ],
+    [
+     "collect",
+     0.38
+    ],
+    [
+     "setup index.html:171:255894",
+     0.37
+    ],
+    [
+     "visible",
+     0.35
+    ],
+    [
+     "tick plaza.js:2492:14",
+     0.35
+    ],
+    [
+     " commons.js:5863:17",
+     0.35
+    ],
+    [
+     "flow people6.js:6292:14",
+     0.34
+    ],
+    [
+     "update index.html:2432:17",
+     0.34
+    ],
+    [
+     "updateMatrix index.html:171:73488",
+     0.33
+    ],
+    [
+     "write plaza.js:2467:15",
+     0.33
+    ],
+    [
+     "update people6.js:6061:16",
+     0.32
+    ],
+    [
+     "map43 people6.js:7526:15",
+     0.32
+    ],
+    [
+     "visible journey33.js:529:9",
+     0.32
+    ],
+    [
+     "update restroom33.js:1212:16",
+     0.32
+    ],
+    [
+     "frame restroom33.js:930:15",
+     0.32
+    ],
+    [
+     "upload index.html:171:290676",
+     0.31
+    ],
+    [
+     "B.wrist 10-grip.js:45:8",
+     0.3
+    ],
+    [
+     "interpolatePerson people6.js:9551:27",
+     0.3
+    ],
+    [
+     "Q.onShift 14-freight.js:58:10",
+     0.29
+    ],
+    [
+     "W.finish people40.js:10:9",
+     0.29
+    ],
+    [
+     "api.hands people6.js:5801:11",
+     0.29
+    ],
+    [
+     "collect service38a3.js:612:16",
+     0.29
+    ],
+    [
+     "Q.onShift 11-roster.js:8:10",
+     0.29
+    ],
+    [
+     "update index.html:171:123496",
+     0.28
+    ],
+    [
+     "away people6.js:7683:14",
+     0.27
+    ],
+    [
+     "tick plaza.js:2239:15",
+     0.27
+    ],
+    [
+     "lineup people6.js:7674:16",
+     0.27
+    ],
+    [
+     "follow",
+     0.27
+    ],
+    [
+     "bunch restroom33.js:1065:15",
+     0.27
+    ],
+    [
+     "flush45 restroom33.js:1083:17",
+     0.27
+    ],
+    [
+     "tick yard38.js:162:7",
+     0.26
+    ],
+    [
+     "staticFloor market.js:250:21",
+     0.25
+    ],
+    [
+     "B.wrist 09-wrist.js:21:8",
+     0.25
+    ],
+    [
+     "place people6.js:5981:15",
+     0.24
+    ]
+   ]
+  }
+ }
+}
