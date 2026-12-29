@@ -153,8 +153,8 @@ G.Yard38={core,
   function armDraw(){arms.forEach((a,i)=>{const t=a.u*1.4,c=cos(t),s=sin(t);X.set(a.rx*c,s,a.rz*c);U.set(-a.rx*s,c,-a.rz*s);Z.set(-a.rz,0,a.rx);for(let k=0;k<5;k++){const l=k?.36:3,o=k?.5+(k-1)*.78:1.65,w=k?.083:.08,p=k?.08:.07;M.makeBasis(X.clone().multiplyScalar(l),U.clone().multiplyScalar(w),Z.clone().multiplyScalar(p)).setPosition(a.x+X.x*o,Y+1+X.y*o,a.z+X.z*o);mesh.setMatrixAt(i*5+k,M);mesh.setColorAt(i*5+k,k?red:white)}});mesh.instanceMatrix.needsUpdate=true}
   armDraw();G.Cars26.scene38.add(mesh)
   let last='',lastDraw=0
-  function flush(){let hit=false;for(const [k,c]of Y1.events){if(k==='add'){c.y=Y;c.live=false;if(!st.cars.has(c.id))st.add(c)}else if(k==='remove')st.remove(c.id);else continue;hit=true}Y1.events.length=0
-   if(hit){dirty();const f=[0,0];for(const s of L.STALLS)if(s.who==='손님')f[s.x1<260?0:1]++;for(const c of Y1.parked.values())if(c.stall.who==='손님')f[c.stall.x1<260?0:1]--;const k=f.join();if(k!==last){last=k;vac?.(f)}}}
+  function flush(){let hit=false;const at46=[],from46=st.revision38;for(const [k,c]of Y1.events){if(k==='add'){c.y=Y;c.live=false;if(!st.cars.has(c.id))st.add(c)}else if(k==='remove')st.remove(c.id);else continue;hit=true;at46.push({x:c.x,y:1,z:c.z,r:4.5})}Y1.events.length=0
+   if(hit){const f=[0,0];for(const s of L.STALLS)if(s.who==='손님')f[s.x1<260?0:1]++;for(const c of Y1.parked.values())if(c.stall.who==='손님')f[c.stall.x1<260?0:1]--;const k=f.join();if(k!==last){last=k;vac?.(f);const V=vac?.at46;if(vac&&!V)at46.length=0;else if(V)at46.push(...V)}dirty(at46.length?at46:null,from46,st.revision38)}}
   // 큰길 차와 같은 틀로 건넴
   const view=q=>{const f=ANSStreet.fleet[q.c.key],o=q.seen38??={id:'y'+q.id,key:q.c.key,paint:q.c.code,front:f[0],rear:f[1],length:f[0]+f[1],width:f[2],trunk:0,pitch:0,doors:{},lights:{}},blink=q.wait>0&&q.s<.3
    Object.assign(o,{x:q.x,y:Y,z:q.z,yaw:q.yaw,steer:Math.atan((q.k||0)*f[3]),roll:q.dist/f[4]});Object.assign(o.lights,{run:!!Y1.yard39,brake:q.brake,reverse:q.g0<0&&q.v>0,left:blink||q.k>.12,right:blink||q.k<-.12||q.out&&q.z>60,hazard:false});return o}

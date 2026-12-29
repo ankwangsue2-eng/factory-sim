@@ -366,5 +366,5 @@ const shader4=`
      if(code!=20.)light+=close40*thread40*(.137*step(-.35,cos(149.*uv.x))-.077);
     }`
 
-G.Goods40A={stats,hue,label,flap,form,replenish,prepare,finish,surface,item4,shader4}
+G.Goods40A={src48:()=>'(()=>{const colours='+JSON.stringify(colours)+',tinted=new Set('+JSON.stringify([...tinted])+');'+mix+';'+tint+';'+hue+';'+label+';'+flap+';return {hue,label,flap}})()'/* 딴 줄기에서 같은 색을 고르게 */,stats,hue,label,flap,form,replenish,prepare,finish,surface,item4,shader4}
 })(window)

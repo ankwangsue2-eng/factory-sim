@@ -1,5 +1,6 @@
-# 샘의 방: 폐점 흐름(19:40부터 21:00까지), 낮
-python3 tools/spring_day.py out 폐점 '' 12F 1180 - 80
-python3 tools/spring_day.py out 폐점 '&v=2' 12F 1170 - 70
-python3 tools/spring_day.py out 낮 '' 12F 870 - 60
-python3 tools/spring_day.py out 낮 '' 11F 870 - 60
+# 샘의 방: 폐점 흐름, 낮 두 시간
+python3 tools/spring_day.py out 폐점 '' 12F 1170 - 80
+python3 tools/spring_day.py out 폐점 '' 11F 1180 - 70
+python3 tools/spring_day.py out 낮 '' 12F 870 - 120
+python3 tools/spring_day.py out 낮 '' 11F 870 - 120
+python3 tools/spring_day.py out 낮끔 '&up43=0' 11F 870 - 120

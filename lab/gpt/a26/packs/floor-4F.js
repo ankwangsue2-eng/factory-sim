@@ -2526,12 +2526,12 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    return out
   }
   const blank=[0,0,0,0];
-  const batch=()=>({parts:[],tri:0});
-  function pack(a){for(let j=0;j<a.parts.length;j++)if(a.parts[j])a.parts[j]=Float32Array.from(a.parts[j]);return a}
+  const batch=()=>({parts:[],tri:0}),aid48=()=>({parts:[],tri:0,aid48:true});
+  function pack(a){for(let j=0;j<a.parts.length;j++)if(a.parts[j])a.parts[j]=new Float32Array(a.parts[j]);return a}/* from 은 하나씩 옮겨 열 배 느림. 값은 같음 */
   let rack;
   function put(out,g,x,depth,y,w,d,h,col,tag=14,extra=col,turn=0,pitch=0,product=null,rep=blank){
    // x right, depth measured from the public edge, y at centre.
-   if(min(w,d,h)<=0)return;
+   if(out.aid48||min(w,d,h)<=0)return;/* 끝나면 버리는 '도움 그림'(멀리·성긴 벌)은 안 담음: 한 번도 안 그림(12/30) */
    const {cx:x0,cz:z0,c:cs,s:sn,D}=rack,z=D*.5-depth,angle=rack.a+turn;
    const v=out.parts[g]??=[],seed=product?.key??rack.key;
 
@@ -3392,7 +3392,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
    const {W,D,H,br,col,skin}=r,[x0,x1]=e.가로,[d0,d1]=e.안쪽,s=r.skus.get(e.것),method=e.방식,base=e.받침,
     bar=base==='봉',cross=f.틀==='네팔',isle=q.kind==='isle',dx=x1-x0,dl=d1-d0,d=(d0+d1)*.5,x=(x0+x1-W)*.5,
     dh=r.delta||0,lo=e.바닥+dh,high=e.위+dh,height=high-lo,X=e.한줄,Y=e.줄,Z=e.층,turn=e.돌림*deg,G=s.tag,
-    z={id:e.것,s,method,order:e.정돈,bay:e.칸,usable:e.가용,items:e.개수,low:lo,high,far:batch(),cheap:batch(),fine:batch(),extras:batch(),deck:batch(),skin:batch(),deco:batch(),locations:[]};
+    z={id:e.것,s,method,order:e.정돈,bay:e.칸,usable:e.가용,items:e.개수,low:lo,high,far:aid48(),cheap:aid48(),fine:batch(),extras:batch(),deck:batch(),skin:aid48(),deco:batch(),locations:[]};
    const {deck:b,skin:m,deco:t}=z;
    let ground=e.판??(f.틀==='위'?r.low:f.틀==='네팔'?H+.02:isle?H<1.3?.04:.12:.10);
    const reserve=e.정돈==='reserve',shoes=e.정돈==='pair',wall=f.가로선반,
@@ -3648,7 +3648,7 @@ window.sectionFloors12[3]={"h":17,"rise":4.5,"name":"캐주얼 · 영패션 · �
   for(let f of stockTables){
    const q=what.get(f.도면번호),{x,y,a=0}=q,[W,D,H]=q.o26||[q.w,q.d,q.h];
    ids.add(f.번호);
-   const r=rack={id:f.번호,cross:f.틀==="네팔",a,c:cos(a),s:sin(a),cx:x,cz:-y,W,D,H,key:hash(f.번호),hue:f.대표색,base:batch(),trim:batch(),trim2:batch(),distant:batch()};
+   const r=rack={id:f.번호,cross:f.틀==="네팔",a,c:cos(a),s:sin(a),cx:x,cz:-y,W,D,H,key:hash(f.번호),hue:f.대표색,base:batch(),trim:batch(),trim2:batch(),distant:aid48()};
    r.skus=new Map([...f.상품,...f.연출].map(s=>[s.번호,sku(s)]));
    frame(f,q);
    r.zones=f.진열.map((e,n)=>{

@@ -425,14 +425,25 @@ function view(T,scene){
   if(old){for(let i=0;i<old.count;i++){old.getMatrixAt(i,B);old.getColorAt(i,col);m.setMatrixAt(i,B);m.setColorAt(i,col)}m.count=old.count;root.remove(old);old.dispose?.()}
   root.add(m);pools[k]=m;return m
  }
- function add(parts,pos=[0,0,0],yaw=0,pitch=0){
+ // 자리도 모양도 안 바뀌는 묶음(주방 선반, still)은 셈한 자리·색을 두고 베낌(12/29 렉: 7층에서 매 장 1.5~2 ms)
+ const laid47=new WeakMap()
+ function add(parts,pos=[0,0,0],yaw=0,pitch=0,still=false){
+  let q=!still||G.ANS_LAG47===false?null:laid47.get(parts)
+  if(q&&(q.n!==parts.length||q.x!==pos[0]||q.y!==pos[1]||q.z!==pos[2]||q.w!==yaw||q.p!==pitch)){laid47.delete(parts);q=null}
+  if(q?.list){
+   for(const [type,mat,ink] of q.list){let m=pools[type]||pool(type);if(m.count>=m.instanceMatrix.count)m=pool(type,m.count*2);if(!m.instanceColor)m.setColorAt(0,col)
+    m.instanceMatrix.array.set(mat,m.count*16);m.instanceColor.array.set(ink,3*m.count++)}
+   return
+  }
+  // 두 번째로 똑같이 왔을 때부터 둠(한 번 쓰고 버리는 묶음은 안 둠)
+  const keep=q?q.list=[]:null;if(!q&&still&&G.ANS_LAG47!==false)laid47.set(parts,{n:parts.length,x:pos[0],y:pos[1],z:pos[2],w:yaw,p:pitch,list:null})
   A.makeRotationFromEuler(new T.Euler(pitch,yaw,0,'YXZ'));A.setPosition(...pos)
   for(let a of parts){
    let m=pools[a.type]||pool(a.type);if(m.count>=m.instanceMatrix.count)m=pool(a.type,m.count*2)
    O.position.set(...a.p);O.scale.set(...a.s)
    if(a.ends){let [x,y]=a.ends;O.quaternion.setFromUnitVectors(up,v.set(y[0]-x[0],y[1]-x[1],y[2]-x[2]).normalize())}
    else O.rotation.set(...a.rot,'YXZ')
-   O.updateMatrix();B.multiplyMatrices(A,O.matrix);m.setMatrixAt(m.count,B);m.setColorAt(m.count++,col.set(a.c))
+   O.updateMatrix();B.multiplyMatrices(A,O.matrix);m.setMatrixAt(m.count,B);m.setColorAt(m.count++,col.set(a.c));keep?.push([a.type,Float32Array.from(B.elements),new Float32Array([col.r,col.g,col.b])])
   }
  }
  const start=()=>{for(let m of Object.values(pools))m.count=0}

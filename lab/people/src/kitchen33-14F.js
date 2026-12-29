@@ -1404,7 +1404,7 @@ function mount(state,T,scene){
  }
  function draw(batch,people){
   props.start()
-  for(const b of objects)props.add(b.parts,b.pos,b.yaw)
+  for(const b of objects)props.add(b.parts,b.pos,b.yaw,0,true)
   for(let j=0;j<people.length;j++){
    const a=people[j],entry=work.get(a.id)
    if(!entry)continue

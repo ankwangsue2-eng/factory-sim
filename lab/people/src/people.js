@@ -110,15 +110,20 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    loose=()=>{if(top.onBeforeRender===mine)top.onBeforeRender=mine.prev;else for(let h=top.onBeforeRender,i=0;h&&i<40;h=h.prev,i++)if(h.prev===mine){h.prev=mine.prev;break}try{view.dispose()}catch(e){}view=null;sim.ways?.view?.dispose();const M=globalThis.Moved26;if(store&&M){for(const id of store.gone)M.ids.delete(id);M.rev++}}
  }
  const grade=(px,prev)=>I36?2:globalThis.ANS_HIGH35?2:px>=STEP2[prev===2?0:1]?2:px>=STEP1[prev>0?0:1]?1:0
+ // 넓게 볼 때 한 장 걸러: 지난 장에 올린 몸을 그대로 두고 그리기만 함(rest26.js 의 두 박자)
+ let held47=null
+ const holds47=()=>held47!==null&&held47===floor&&!!batch.again47&&!control.hide&&!control.locked&&!globalThis.Audit38?.run&&!!globalThis.Lag47?.skip('무리')
  function paint(renderer,camera,filter=null){
    if(!sim)return
+   const hold47=holds47()
    const begin=performance.now(),here=sim.frames[floor];let ordered=control.latest===orderedA31?orderedB31:orderedA31;ordered.length=0
    camera.updateMatrixWorld()
    const v38=globalThis.People6?.live
    if(globalThis.Audit38&&!globalThis.Audit38.run&&v38?.dt36){
     globalThis.Audit36.sidewalk(renderer,camera,v38.dt36);v38.dt36=0
    }
-   if(globalThis.Audit38?.paint?.(T,scene,batch,control,camera,renderer,floor,ground))return
+   if(!hold47){held47=null;if(globalThis.Audit38?.paint?.(T,scene,batch,control,camera,renderer,floor,ground))return}
+   else{batch.again47();const auto=renderer.autoClear,reset=renderer.info.autoReset;renderer.autoClear=false;renderer.info.autoReset=false;try{renderer.render(scene,camera);if(v38?.dt36&&!globalThis.Audit38){globalThis.Audit36?.sidewalk?.(renderer,camera,v38.dt36);v38.dt36=0}}finally{renderer.autoClear=auto;renderer.info.autoReset=reset}return}
    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    if(lastFloor!==floor){lod.clear();control.drop=0;lastFloor=floor}
    const logicalH=renderer.domElement.clientHeight||renderer.domElement.height/renderer.getPixelRatio()
@@ -182,6 +187,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    here?.visit36?.paint({T,scene,batch,view,renderer,camera},ordered,sim.clock)
    globalThis.ANSArm41?.finish(batch,ordered)
    if(self9.chair9&&!control.hide){self9.chair9.update();info.calls+=self9.chair9.stats.calls;info.triangles+=self9.chair9.stats.triangles}
+   if(!cast38&&globalThis.Lag47?.beat.on)held47=batch.keep47?.()?floor:null
    const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset
    renderer.autoClear=false;renderer.info.autoReset=false
    renderer.render(scene,camera)
@@ -189,10 +195,11 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    if(live36?.dt36&&!globalThis.Audit38){globalThis.Audit36?.sidewalk?.(renderer,camera,live36.dt36);live36.dt36=0}
    renderer.autoClear=auto;renderer.info.autoReset=reset
    more={...info,prep,drawn:n,visible:here?.total||0}
+   if(held47!==null)globalThis.Lag47?.did('무리')
  }
  function stats(){return {...more,floor,time:sim?.clock||0,guests:P.floors[keyF].upper?.staffOnly?0:count,staff:(sim?.roles||0)+(P.floors[keyF].upper?.staffOnly?count:0),meals:sim?.stats.done,sales:sim?.stats.sales,transfers:sim?.stats.transfer}}
  const api={store,ready,onFloor,advance,get roster(){return publicList},stats}
- const self9={api,paint,control,scene,shelves,touch,store,hall,detach36(){binding41++;loose?.();loose=null},get shelf(){return view},loaded:Promise.all([batch.loaded,family?globalThis.PETS6?.loaded:null,props?.loaded,foods?.loaded]),dispose(){disposed31=true
+ const self9={api,paint,holds47,control,scene,shelves,touch,store,hall,detach36(){binding41++;loose?.();loose=null},get shelf(){return view},loaded:Promise.all([batch.loaded,family?globalThis.PETS6?.loaded:null,props?.loaded,foods?.loaded]),dispose(){disposed31=true
    // Remove only this floor's owners from the shared wardrobe and live motions.
    if(sim&&batch.shared37){
     const actors=new Set([...sim.roster,...sim.active]),list=batch.herd?.list||globalThis.PETS6?.list

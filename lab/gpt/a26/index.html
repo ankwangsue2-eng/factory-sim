@@ -3834,6 +3834,7 @@ async function firstView(){
  return ()=>{active=false;preview.dispose();dirty=true}
 }
 async function loadExterior(){
+ let street48=null
  const finishPreview=await firstPass
  const args18=new URLSearchParams(location.search)
  const direct=args18.has('valet')&&!args18.has('pose')&&!args18.has('level')
@@ -3880,6 +3881,7 @@ async function loadExterior(){
   if(!direct&&window.ANS_HIGH35&&new URLSearchParams(location.search).get('faces38')!=='0'){
    await Loader18.run('얼굴과 옷차림',['people-body','wardrobe34','wardrobe34-catalog','wardrobe34-plan','wardrobe34-view','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-collections','crowdperf34','faces38'])
   }
+  if(!direct)Crew48.boot()/* 딴 줄기도 옷장을 미리 읽어 둠 */
   await Loader18.run('거리',['cars26',...(window.ANS_HIGH35?['sameCars33']:[]),...(window.ANS_PEOPLE35?['yard38',...(/[?&](yard39|cars38)=0(&|$)/.test(location.search)?[]:[...(window.ANS_HIGH35?[]:['sameCars33']),'people-family','people-near-guest_21','people-near-guest_22','yard39'])]:[]),'street','streetView','people6','streetFoot'])
   if(Open45.active&&!direct){
    for(const k of ['wardrobe34-K-fit','people-1F','day33','day33Scene','journey33','journey33View','motions30','supply33','window26'])Loader18.want(k)
@@ -3893,7 +3895,9 @@ async function loadExterior(){
    if(!direct&&window.ANS37.on('journey33')&&window.Journey33View===undefined&&window.ANS_PEOPLE35)
     Cars26.load().then(()=>Cars26.everyNear()).catch(()=>{})
   }
-  await Street26.init(D)
+  // 거리 사람 몸·차를 받아 푸는 것을 기다리며 서 있지 않고, 날씨·시간표 자료를 이어서 읽음. 쓰기 직전(Day33Boot 앞)에 다 된 것을 봄(12/30)
+  street48=Street26.init(D);street48.catch(()=>{})
+  if(!Open45.active||direct||/[?&]late48=[02](&|$)/.test(location.search))await street48/* 끄기 &late48=0 */
  }
  // Initialise even the empty walker buffer before the first exterior frame.
  if(!rigI){pushRig();cast.visible=false}
@@ -3922,7 +3926,8 @@ async function loadExterior(){
   if(window.ANS37.on('audit38B')&&new URLSearchParams(location.search).get('staff40')!=='0')await Loader18.run('직원 응대',['staff40-actions','staff40'])
   if(window.ANS_IDENTITY36!==false)await Loader18.run('동행',['wardrobe34','wardrobe34-catalog','wardrobe34-plan','wardrobe34-view','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-collections','identity36']) /* identity36 */
   if(props45)await props45
-  if(window.ANS37.on('day33'))await Day33Boot({sky:i=>{if(building){setDay(i);dirty=true;if(lower)window.B5?.resize?.()}},redraw:()=>{dirty=true;if(lower)window.B5?.resize?.()}})
+  await street48
+  if(window.ANS37.on('day33'))await Day33Boot({late48:Open45.active&&!direct&&!/[?&]late48=[01](&|$)/.test(location.search),sky:i=>{if(building){setDay(i);dirty=true;if(lower)window.B5?.resize?.()}},redraw:()=>{dirty=true;if(lower)window.B5?.resize?.()}})
   if(window.Day33)window.Clock38?.(Day33)
  }
  if(direct){
@@ -3944,6 +3949,8 @@ async function loadExterior(){
   R6Health.watch('원본 실내와 자동차 준비',120000)
   await Promise.all([window.Showroom199?.ready?.(),ANS_CLOSE195.ready()])
  }
+ await window.Day33?.ready48/* 시간표 사람의 몸·얼굴(건물을 조립하는 동안 받아 둠) */
+ await Crew48.settle()
  R6Health.watch('건물 그래픽 준비')
  if(Open45.active){
   window.Memory36?.inspect(S);window.Memory36?.inspect(D)
@@ -4812,8 +4819,8 @@ function parkOutside26(key){
 // across disposal. Keep only programs that really lost their last material.
 // Textures, scene objects, VAOs and materials still take their normal exit path.
 // 거리와 상관없이 늘 같은 모양 하나를 쓰되, 그 모양의 둥근 면 각 수를 겉이 q(0.6 mm) 안에서만 움직이는 만큼 줄임(12/27). 층 파일(1F·6F)의 상품이 만들 때 읽음. 끄기: 주소에 &lean=0(숫자 = mm)
-const Lean26=window.Lean26=(()=>{
- const v=new URLSearchParams(location.search).get('lean'),q=(v==null?.6:+v||0)/1000,memo=new Map()
+const lean48=v=>{
+ const q=(v==null?.6:+v||0)/1000,memo=new Map()
  // 지름 1 짜리 단면(pow 1 = 동그라미, 작을수록 네모)을 n각에서 k각으로 바꿀 때 겉이 가장 많이 움직이는 거리
  function gap(n,k,pow){
   const id=n+'/'+k+'/'+pow;if(memo.has(id))return memo.get(id)
@@ -4822,7 +4829,8 @@ const Lean26=window.Lean26=(()=>{
   const A=ring(n),B=ring(k),g=Math.max(...A.map(p=>off(p,B)),...B.map(p=>off(p,A)));memo.set(id,g);return g
  }
  return {q,square(n,size,pow){if(q&&n>4&&size>0)for(let k=4;k<n;k++)if(gap(n,k,pow)*size<=q)return k;return n}}
-})()
+}
+const Lean26=window.Lean26=(()=>{const v=new URLSearchParams(location.search).get('lean');return Object.assign(lean48(v),{src:'('+lean48+')('+JSON.stringify(v)+')'})})()/* src: 딴 줄기에서 같은 셈을 하게 글째로 */
 // 화면에서 반 점보다 작은 조각만 안 그림(광수 12/27 11:45). errs = 벌마다 겉모양 오차(m, 0번 = 온 모양), px = 1 m 가 화면 몇 점(CSS)인지. 끄기: 주소에 &fine45=0
 // 숫자 그림(DataTexture)에서 쓴 줄까지만 올림. 처음 자리를 잡을 때(그래픽이 끊겼다 살아난 뒤도)는 온 높이로
 window.Rows46=(t,used,full)=>{
@@ -4950,6 +4958,7 @@ const Mesh45=window.Mesh45=(()=>{
 // 돌리기·확대, 불빛·시간대·철, 바깥 그림, 화면 크기, 그래픽 끊김 뒤에는 통째로 버림. 그림은 화면 크기 한 벌, 층을 떠나면 놓음. 끄기 &still46=0, 재기 Still46.stats
 const Still46=globalThis.Still46??={on:!/[?&]still46=0(&|$)/.test(location.search),epoch:0,stats:{},
  // 켜는 층(광수 화면으로 켬/끔을 견줘 확인하고 빨라지는 것이 큰 층만). 다른 층은 전과 똑같이 그림. 모두 켜 보기 &still46=all
+ part:true/* 바깥 그림에서 바뀐 네모만 다시 그리기(정문 문짝·세워 둔 차) */,
  floors:/[?&]still46=all(&|$)/.test(location.search)?null:new Set([1,3,4]),at(n){return this.on&&(!this.floors||this.floors.has(n))}}
 if(!Still46.wired){Still46.wired=true;for(const n of ['webglcontextlost','webglcontextrestored'])addEventListener(n,()=>Still46.epoch++,true)}
 // W = 그릴 장면, rig = 등만 든 묶음(없으면 null), page = 그려 넣을 화면(층마다 다를 수 있어 그때그때 물음)
@@ -4958,7 +4967,7 @@ function stillCache46(W,rig,floor,page=()=>rt){
  const gl=R.getContext(),f32=new Float32Array(1),i32=new Int32Array(f32.buffer),NOOP=T.Object3D.prototype.onBeforeRender,NOOP2=T.Object3D.prototype.onAfterRender
  const LIGHTS=/^(ambientLightColor|lightProbe|(directional|spot|point|hemisphere|rectArea)Light|(directional|spot|point)Shadow|ltc_|spotLightMa)/
  const stats=Still46.stats={full:0,held:0,bakes:0,still:0,live:0,ms:0,why:{}}
- let target=null,valid=false,stale=true,calm=0,view='',epoch=-1,lamp=0,last=new Map(),held=new Set(),bakedAt=0
+ let target=null,valid=false,stale=true,calm=0,view='',epoch=-1,lamp=0,patched=null,last=new Map(),held=new Set(),bakedAt=0
  const moved=new WeakMap(),looks=new Map()
  const mix=(h,v)=>{f32[0]=v;return Math.imul(h^i32[0],16777619)}
  const many=(h,a)=>{for(let i=0;i<a.length;i++)h=mix(h,a[i]);return h}
@@ -5035,7 +5044,9 @@ function stillCache46(W,rig,floor,page=()=>rt){
  }
  const drop=()=>{valid=false;held.clear()}
  return {
-  stale(why){stale=why||true},
+  stale(why){stale=why||true;patched=null},
+  // 바깥 그림의 네모 [x0,y0,x1,y1](점) 안이 바뀜: 저장 그림도 그 네모만 다시 구움
+  patch(b){patched=patched?[Math.min(patched[0],b[0]),Math.min(patched[1],b[1]),Math.max(patched[2],b[2]),Math.max(patched[3],b[3])]:b},
   // back = 바깥 그림 깔기, draw = 층 안 그리기, ghost = 굽지 않을 딴 물건
   draw(camera,inner,back,draw,ghost){
    const rt=page(),full=()=>{stats.full++;stats.last='온장';R.setRenderTarget(rt);R.clear();R.info.reset();back();draw()}
@@ -5047,7 +5058,7 @@ function stillCache46(W,rig,floor,page=()=>rt){
     const k=stale===true||!stale?at!==view?'화면 움직임':'처음':stale;stats.why[k]=(stats.why[k]||0)+1
     stale=false;view=at;epoch=Still46.epoch;calm=0;last.clear();drop();return full()
    }
-   const t0=performance.now(),lamp0=lamp;scan(inner)
+   const t0=performance.now(),lamp0=lamp,box=patched;patched=null;scan(inner)
    if(calm&&lamp!==lamp0){calm=0;drop();last.clear();const k='불빛 '+lamps.filter(x=>!lamps0.includes(x)).slice(0,3).join(',');stats.why[k]=(stats.why[k]||0)+1}
    lamps0=lamps.slice()
    const next=new Map();let gone=0
@@ -5060,7 +5071,7 @@ function stillCache46(W,rig,floor,page=()=>rt){
    if(calm<3){stats.ms=performance.now()-t0;return full()}
    const rest=o=>{const q=moved.get(o);return !q||t0-q.t>(q.n>4?8000:400)}
    if(valid&&t0-bakedAt>400&&rows.some(([o,h,ok])=>ok&&!held.has(o)&&rest(o)))valid=false
-   stats.ms=performance.now()-t0;R.info.reset()
+   stats.ms=performance.now()-t0;R.info.reset();let box46=box
    if(!valid){
     held.clear();const live=[...free];if(ghost)live.push(ghost)
     for(const [o,h,ok] of rows)if(ok&&rest(o))held.add(o);else live.push(o)
@@ -5069,13 +5080,80 @@ function stillCache46(W,rig,floor,page=()=>rt){
      target?.dispose();target=new T.WebGLRenderTarget(rt.width,rt.height,{depthTexture:new T.DepthTexture(rt.width,rt.height)});target.texture.encoding=rt.texture.encoding
     }
     R.setRenderTarget(target);R.clear();back();without(live,draw)
-    valid=true;bakedAt=t0;stats.bakes++;stats.still=held.size;stats.live=live.length;stats.names=live.map(o=>o.name||'('+(o.parent?.name||'')+')')
+    valid=true;bakedAt=t0;box46=null;stats.bakes++;stats.still=held.size;stats.live=live.length;stats.names=live.map(o=>o.name||'('+(o.parent?.name||'')+')')
+   }
+   if(box46){
+    const live=[...free];if(ghost)live.push(ghost);for(const [o] of rows)if(!held.has(o))live.push(o)
+    target.scissor.set(box46[0],box46[1],box46[2]-box46[0],box46[3]-box46[1]);target.scissorTest=true
+    try{R.setRenderTarget(target);R.clear();back();without(live,draw)}finally{target.scissorTest=false}stats.parts=(stats.parts||0)+1
    }
    stats.held++;stats.last='저장';copy(rt);const sky=W.background;W.background=null/* 바탕색이 있으면 붙인 그림을 지움 */;try{without(held,draw)}finally{W.background=sky}
   },
   dispose(){target?.dispose();target=null;drop();last.clear();rows.length=free.length=0;looks.clear()}
  }
 }
+// 무거운 모양 셈을 딴 줄기 하나(packs/crew48.js)에 맡김(12/30). 맡긴 뒤 화면 일꾼은 층의 나머지를 이어 조립하고, 첫 그림 전에 settle 이 다 온 것을 봄.
+// 못 맡기거나(함수가 든 자료 등) 고장 나거나 늦으면 done(null) → 부른 쪽이 그 자리에서 같은 셈을 함. 폰은 다 쓰면 내려 기억을 돌려줌. 끄기 &crew48=0, 재기 Crew48.stats
+const Crew48=window.Crew48=(()=>{
+ // 코어가 넷은 돼야 나눈 덕이 있음. 둘뿐이면 서로 밀어내 오히려 늦어져(이 시험 컴퓨터) 예전처럼 화면 일꾼이 다 함. 그런 컴퓨터에서 이 길을 시험하려면 &crew48=1
+ const on=!!window.Worker&&(/[?&]crew48=1(&|$)/.test(location.search)||(navigator.hardwareConcurrency||2)>=4&&!/[?&]crew48=0(&|$)/.test(location.search))
+ const wait=new Map(),stats={jobs:0,ms:0,held:0,late:0,boot:0};let broken=false,seq=0,nap=0,opened48=false
+ // 둘까지: 0 = 옷장을 읽어 둔 일꾼, 1 = 옷장이 필요 없는 'code' 일만 하는 가벼운 일꾼(코어가 넷 이상일 때). 서로 기다리지 않게
+ const crew=[null,null],two=(navigator.hardwareConcurrency||2)>=4
+ const FILES=['wardrobe34','wardrobe34-catalog','wardrobe34-plan','wardrobe34-view','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-collections','outfit35-lines','outfit35']
+ function drop(){crew.forEach((w,i)=>{w?.terminate();crew[i]=null})}
+ function fail(e){broken=true;stats.error=String(e?.message||e);console.warn('[crew48] 그 자리에서 셈',stats.error);drop();for(const id of [...wait.keys()])end(id,null)}
+ function end(id,out){const q=wait.get(id);if(!q)return;wait.delete(id);try{q.done(out)}finally{q.ok();window.dirty26?.()}}
+ function rest(){clearTimeout(nap);if(phone&&!wait.size)nap=setTimeout(()=>{if(!wait.size)drop()},30000)}
+ function boot(n=0){
+  if(!on||broken||crew[n])return !!crew[n]
+  try{
+   const three=[...document.scripts].find(s=>!s.src&&s.text.length>4e5&&s.text.includes('Three.js Authors'));if(!three)throw Error('three 글 없음')
+   const url=URL.createObjectURL(new Blob([three.text],{type:'text/javascript'})),base=new URL('.',location.href).href,file=k=>base+packPath37(k)+'?v='+packV26(k)
+   const w=crew[n]=new Worker('packs/crew48.js?v='+packV26('crew48.js')+(location.search?'&'+location.search.slice(1):''))
+   w.onerror=e=>{e.preventDefault?.();fail(e)}
+   w.onmessage=({data:d})=>{
+    if(d.ready){stats.boot=Math.round(d.ready);URL.revokeObjectURL(url);return}
+    if(d.error){console.warn('[crew48]',d.error);stats.error=d.error}
+    stats.ms+=d.ms||0;end(d.id,d.out||null);rest()
+   }
+   w.postMessage({boot:1,flags:{ANS_MEMORY39:window.ANS_MEMORY39,ANS_MEM44:window.ANS_MEM44,ANS_HIGH35:window.ANS_HIGH35},files:[url,file('fast47.js'),...(n?[]:FILES.map(k=>file(k+'.js')))]})
+   if(!n&&!opened48&&window.ANS_WARDROBE?.take48&&ANS_WARDROBE.baked42){opened48=true;job('pieces',0,q=>ANS_WARDROBE.take48(q))}
+   rest()
+  }catch(e){fail(e)}
+  return !!crew[n]
+ }
+ function job(kind,data,done,move=[]){
+  const n=two&&kind==='code'?1:0
+  if(!boot(n))return false
+  const id=++seq
+  try{crew[n].postMessage({id,kind,data},move)}catch(e){stats.refused=String(e).slice(0,160);return false}
+  let ok;const p=new Promise(r=>{ok=r});wait.set(id,{done,ok,p});stats.jobs++;return true
+ }
+ // 첫 그림 전에 부름: 맡긴 것이 다 올 때까지. max 를 넘긴 것은 그 자리에서
+ async function settle(max=4000){
+  if(!wait.size)return
+  const t=performance.now(),mine=[...wait];let timer
+  await Promise.race([Promise.all(mine.map(q=>q[1].p)),new Promise(r=>{timer=setTimeout(r,max)})]);clearTimeout(timer)
+  for(const [id] of mine)if(wait.has(id)){stats.late++;end(id,null)}
+  stats.held+=performance.now()-t
+ }
+ // 진열 표(packs/shopview/f?-displays-*.bin): 받기 → 압축 풀기 → 앞 값과의 차이로 적힌 수를 제값으로. 딴 줄기가 다 해서 주면 flat48 표시가 붙음
+ const flat48=data=>{/* 점 하나에 일곱 칸 + 세모 차례 */
+  const [magic,nv,ni,ng]=new Uint32Array(data,0,4);if(magic!==0x38464944)return
+  const vo=16+28*ng,io=vo+14*nv,words=new Uint16Array(data),u=vo/2,temp=new Uint16Array(nv*7)
+  for(let axis=0;axis<7;axis++){let sum=0;const k=u+axis*nv;for(let i=0;i<nv;i++){sum=(sum+words[k+i])&65535;temp[7*i+axis]=sum}}
+  words.set(temp,u);for(let i=io/2+1;i<words.length;i++)words[i]+=words[i-1]
+ }
+ // 받기는 여기서(미리 받기 link preload 를 그대로 씀), 푸는 일만 맡김
+ const open48=async d=>new Uint8Array(d,0,1)[0]===31?new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():d
+ async function table(path){
+  const get=async()=>{const r=await fetch(path);if(!r.ok)throw Error('진열 표 HTTP '+r.status);return r.arrayBuffer()},raw=await get()
+  const far=await new Promise(ok=>{if(!job('code',{src:'async a=>{const d=await('+open48+')(a);('+flat48+')(d);return [d,[d]]}',a:raw},ok,[raw]))ok(null)})
+  const d=far||await open48(raw.byteLength?raw:await get());if(!far)flat48(d);d.flat48=true;return d
+ }
+ return {boot,wake(){boot(0);if(two)boot(1)},job,settle,table,stats,get busy(){return wait.size}}
+})()
 // 마네킹 옷의 차례표(tools/forms_fine.cjs 가 구움): 층·계절마다 하나. 늦게 와도 그림은 같음(그때까지 온 모양)
 const Forms45=window.Forms45={bag:new Map(),wait:new Map(),
  get(k,s){return this.bag.get(k+'-'+s)},
@@ -5178,6 +5256,15 @@ const programs26=(()=>{
    }
   }
  }
+ // 앞 층이 쓰고 쉬는 것 가운데 글이 똑같은 것을 먼저 내줌(shade47 이 물음, 12/30). 층에서 층으로 바로 옮길 때 같은 글을 열 개 남짓 새로 만들며 기다리던 것
+ function lend(same){
+  const pool=R.info.programs
+  for(const [p] of idle)if(p.usedTimes===1&&p.program&&same(p.program)){
+   const i=pool.indexOf(p);if(i<0)continue
+   idle.delete(p);p.usedTimes=0;pool[i]=pool[pool.length-1];pool.pop();p.destroy();freed++;return true
+  }
+  return false
+ }
  function retire(dispose){
   const pool=R.info.programs
   if(!supported||!Array.isArray(pool)||R.getContext().isContextLost())return dispose()
@@ -5198,7 +5285,7 @@ const programs26=(()=>{
   }
  }
  el.addEventListener('webglcontextlost',()=>idle.clear())
- return {retire,sweep,info:()=>({kept:idle.size,uses,freed})}
+ return {lend,retire,sweep,info:()=>({kept:idle.size,uses,freed})}
 })()
 // 멀리 볼 때 쓰는 층 모형은 원래 모형의 점 자료를 함께 쓰고 순서표만 따로 가짐. 원래 모형이 한 번도 직접 그려지지 않으면
 // r147은 원래 모형을 치워도(dispose) 그 점 자료를 그래픽카드에서 안 지움(6층 24 MB, 다른 층 5~14 MB가 남던 까닭). 여기서 함께 지움.
@@ -5393,7 +5480,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
   if(key==='7F'&&PEOPLE26.has(key)&&!window.FOODS6_DATA&&new URLSearchParams(location.search).get('food')!=='0')Loader18.want('people-food')
  }
  if(fromStreet)saved={pose:readPose(),arm,view}
- Shade47.focus(key)
+ Shade47.focus(key);if(PEOPLE26.has(key))Crew48.wake()
  const anchor=readPose()
  finishInertia()
  if(!FLOORVIEW.active){
@@ -5460,7 +5547,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    Prelink26.arm(60000)/* 여는 동안과 뜬 직후 처음 보는 재료만 */
    window.B5=cinema?createCinema(key):key==='B1'?createFoodHall():createParking(key);B5.pose(readPose())
    await B5.init()
-   await people26;await Forms45.load(key)/* 조립하는 동안 받아 둔 마네킹 차례표(없는 층은 바로 지나감) */
+   await people26;await Crew48.settle();await Forms45.load(key)/* 조립하는 동안 받아 둔 마네킹 차례표(없는 층은 바로 지나감) */
    if(window.Memory36)await Memory36.finishPeople()
    if(floorPack.includes('facility26'))window.Facility26.install(B5,THREE)
    window.ANSEsc26.install(B5,THREE,window.sectionFloors12)
@@ -5471,7 +5558,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    if(floorPack.includes('tools26'))window.Tools26.install(B5,THREE,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    if(cinema||key==='B1')Fable24.install(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    await window.TONE26?.ready?.()
-   if(cinema||key==='B1'){const own=B5;globalThis.FloorPerf37?.attach(THREE,R,B5,key,()=>{if(B5===own){B5.pose(readPose(),true);dirty=true}})}
+   if(cinema||key==='B1'){const own=B5;globalThis.FloorPerf37?.attach(THREE,R,B5,key,()=>{if(B5===own){if(!paused&&Still46.part&&B5.inner46)B5.inner46();else{B5.pose(readPose(),true);dirty=true}}})}
    window.b5Quality=B5.quality
    seenFloors[key]=B5.quality
    state.b5Startup={preview:(boot.stats.basementPreview-entry)/1000,full:(boot.stats.basementFull-entry)/1000}
@@ -5574,10 +5661,51 @@ function drawB5(dt){
  }
 }
 Rest26.meter(R)
+// 다가가거나 밀 때 새로 보일 것을 나누어 올리는 동안(gpu46.js ahead) 앞 화면이 멈춰 있던 것(광수 12/29 "가까이 가면 프레임이 낮아지는 듯") →
+// 바로 앞에 그린 화면을 손이 움직인 만큼 키우고 밀어 보여 줌. 원근 없는 카메라라 확대·이동은 한 장 그림을 옮긴 것과 자리가 똑같음(그 몇 장만 살짝 흐리고 사람이 멈춤).
+// 돌린 장·많이 줄인 장은 자리가 안 맞으므로 전처럼 앞 화면 그대로. 끄기 ANS_LAG47=false
+const Hold47=window.Hold47=(()=>{
+ const T=THREE,scene=new T.Scene,at=new T.Vector2,U={shot:{value:null},box:{value:new T.Vector4(0,0,1,1)}}
+ const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({uniforms:U,depthTest:false,depthWrite:false,vertexShader:'varying vec2 v;uniform vec4 box;void main(){v=box.xy+uv*box.zw;gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'varying vec2 v;uniform sampler2D shot;void main(){if(v.x<0.||v.y<0.||v.x>1.||v.y>1.)discard;gl_FragColor=texture2D(shot,v);}'}))
+ quad.frustumCulled=false;scene.add(quad)
+ const near={pic:null,pose:null,where:''},wide={pic:null,pose:null,where:''} // near = 바로 앞 장, wide = 이 방향에서 가장 넓게 본 장(멀어질 때 바깥 둘레를 채움)
+ let before=null
+ const on=()=>globalThis.ANS_LAG47!==false&&!(lower&&(!window.B5||B5.inside||B5.referenceKey)),key=()=>(lower?activeKey:'OUT')+'/'+day+'/'+el.width+'/'+el.height
+ const same=(s,p)=>!!s.pose&&s.where===key()&&Math.abs(p[3]-s.pose[3])<.004&&Math.abs(p[4]-s.pose[4])<.004
+ function copy(s,p){
+  if(!s.pic||s.pic.image.width!==el.width||s.pic.image.height!==el.height){s.pic?.dispose();s.pic=new T.FramebufferTexture(el.width,el.height,T.RGBAFormat);s.pic.minFilter=s.pic.magFilter=T.LinearFilter}
+  R.setRenderTarget(null);R.copyFramebufferToTexture(at,s.pic);s.pose=p;s.where=key()
+ }
+ // 확대하거나 미는 중에 그린 장만 적어 둠
+ function keep(){
+  const p=readPose(),b=before;before=p
+  if(!on()||!b||b[5]===p[5]&&b[0]===p[0]&&b[1]===p[1]&&b[2]===p[2])return
+  if(!same(wide,p)||p[5]>=wide.pose[5]*.97)copy(wide,p)
+  copy(near,p)
+ }
+ // 지금 화면이 적어 둔 그림의 어디인지 [왼쪽, 아래, 크기]
+ function place(s,p){
+  const [x,y,z,a,e,h]=p,o=s.pose,dx=x-o[0],dy=y-o[1],dz=z-o[2],k=h/o[5],H=o[5],W=H*Math.max(1,innerWidth)/Math.max(1,innerHeight),c=Math.cos(a),n=Math.sin(a)
+  return [.5+(dx*c-dz*n)/W-k/2,.5+(-dx*n*Math.sin(e)+dy*Math.cos(e)-dz*c*Math.sin(e))/H-k/2,k]
+ }
+ const full=q=>q[0]>-.004&&q[1]>-.004&&q[0]+q[2]<1.004&&q[1]+q[2]<1.004
+ const api={keep,near,wide,shown:0,show(){
+  if(R6Health.lost||R6Health.stopped||loadingFloor||!on())return false
+  getControls();const p=readPose();if(!same(near,p))return false
+  const q=place(near,p),w=!full(q)&&same(wide,p)?place(wide,p):null;if(!full(q)&&!(w&&full(w)))return false
+  const auto=R.autoClear,reset=R.info.autoReset;R.autoClear=false;R.info.autoReset=false;R.setRenderTarget(null)
+  try{for(const [s,b] of w?[[wide,w],[near,q]]:[[near,q]]){U.shot.value=s.pic;U.box.value.set(b[0],b[1],b[2],b[2]);R.render(scene,screen)}}finally{R.autoClear=auto;R.info.autoReset=reset}
+  api.shown++;return true
+ }}
+ return api
+})()
 let last=0,statStart=0,statFrames=0
 function tick(now){
  requestAnimationFrame(tick)
- if(document.hidden||loadingFloor||GPU46.busy||R6Health.lost||R6Health.stopped||GPU46.queued()||!innerHeight||!innerWidth)return
+ if(document.hidden||loadingFloor||GPU46.busy||R6Health.lost||R6Health.stopped||GPU46.queued()||!innerHeight||!innerWidth){
+  if(!document.hidden&&!loadingFloor&&innerHeight&&innerWidth&&boot.stats.fullMs)Hold47.show()
+  return
+ }
  if(boot.stats.directValet&&!lower)return
  if(!boot.stats.fullMs){if(document.body.classList.contains('preview'))getControls();return}
  getControls();floorStep()
@@ -5590,10 +5718,13 @@ function tick(now){
  if(follow&&!paused){target.set(follow.x,follow.y+.94,follow.z);dirty=true}
  clarity.sample(now,dirty)
  if(loadingFloor||GPU46.busy){last=now;return}/* 이 장 안에서(위 floorStep·동행) 밖으로 나가며 나누어 올리기가 시작됐으면 그리지 않음: 그냥 그리면 셰이더 95개를 한 장에 몰아 16초 멈췄음(12/29 도안팀 27번) */
- if(dirty&&(lower?window.B5&&!/^B[2-5]$/.test(activeKey):boot.stats.fullMs)&&GPU46.ahead(...(lower?[()=>{updateCamera();B5.pose(readPose());B5.render(b5Time)},()=>{B5.resize();dirty=true}]:[()=>{dirty=true;draw(0)},()=>{dirty=true}]))){last=now;return}
+ const gates47=GPU46.stats.gates
+ if(dirty&&(lower?window.B5&&!/^B[2-5]$/.test(activeKey):boot.stats.fullMs)&&GPU46.ahead(...(lower?[()=>{updateCamera();B5.pose(readPose());B5.render(b5Time)},()=>{B5.resize();dirty=true}]:[()=>{dirty=true;draw(0)},()=>{dirty=true}]))){Hold47.show();last=now;return}
+ if(GPU46.stats.gates!==gates47&&Hold47.show()){dirty=true;return}/* 무엇을 그릴지 센 장(한 장 그리는 만큼 듦)에는 그리지 않고 옮긴 그림을 보이고 다음 장에 그림 */
  Rest26.begin26(now,lower?activeKey:'외부')
- if(dirty)GPU46.stamp(now)
+ const moved47=dirty;if(dirty)GPU46.stamp(now)
  if(!paused||dirty||(lower&&B5?.wallBusy)){GPU46.softly(true);try{(lower?drawB5:draw)(paused?0:dt)}finally{GPU46.softly(false)}}
+ if(moved47)Hold47.keep()
  Rest26.finish26(now)
  if(Open45.active)Open45.step()
  GPU46.sweep(now)

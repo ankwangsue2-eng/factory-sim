@@ -1647,11 +1647,23 @@ function form5(win,r,q,room,uvs,Q){
   // While a finger moves nothing is built. A display shows the form it already has (same goods, outline
   // within a dot or two) and the exact one for this zoom follows in idle slices, all at once.
   const SPINE=0
-  function form(b,step){return prepare(b,step)}
+  // 12/29(렉): 배율이 바뀌는 순간 진열대 수십 채를 한 장에 다시 지어 200~800 ms 멈췄음 → 한 장에 6 ms 어치만 짓고, 나머지는 가진 벌로 그리다가 다 지으면 한꺼번에 바꿈
+  let spent47=0;const pend47=[]
+  function form(b,step){
+   if(b.levels[step]||globalThis.ANS_LAG47===false)return prepare(b,step)
+   const has=b.levels.find(g=>g);if(has&&spent47>6){pend47.push([b,step]);return has}
+   const t=performance.now(),g=prepare(b,step);spent47+=performance.now()-t;return g
+  }
+  // 남은 것을 조금 더 지음: 1 = 더 있음, 2 = 방금 다 됨, 0 = 없음
+  function build47(){
+   if(!pend47.length)return 0
+   const t=performance.now();while(pend47.length&&performance.now()-t<6)prepare(...pend47.pop())
+   return pend47.length?1:2
+  }
   // Clipping uses the entire display volume of the held field. No ranking, no allowance.
   function render(cam,fr,step){
    if(win.Outfit35){win.Outfit35.refresh("5F",all,()=>{for(let b of all)b.levels.length=0})}
-   frame++;
+   frame++;spent47=0;pend47.length=0;
    const items=[];let v=0,k=0;
    for(const b of all)if(fr.intersectsSphere(b.sphere)){b.last=frame;const g=form(b,step);items.push([b,g]);v+=g.V.length/8;k+=g.I.length}
    room5(v,k);v=k=0;
@@ -1668,7 +1680,7 @@ function form5(win,r,q,room,uvs,Q){
   ms.endPegs=defs.filter(e=>ends5[e[1]]).length;
   ms.straightRails=new Set(defs.flatMap(e=>e[6].filter(t=>t[1]==='같은 방향 옆걸이').map(t=>t[13]))).size;
   ms.forwardOnStraight=defs.reduce((sum,e)=>sum+e[6].reduce((s,t)=>s+(t[1]==='같은 방향 옆걸이'&&Math.abs(t[12])!==90?t[9]*t[10]:0),0),0);
-  const api={render,all};U.store5={render,mesh,all,bytes:()=>bytes};return api
+  const api={render,all,build47,get late47(){return pend47.length>0}};U.store5={render,mesh,all,bytes:()=>bytes};return api
  }
 
  let merchandisingRow=false;
@@ -3020,12 +3032,14 @@ root.Mannequin26={atlas,install1,assemble,mount,shopWindow,designs:Object.keys(c
    const lid=!!C.groups.sliceLid?.visible,flat=cam.isOrthographicCamera,low=flat&&pose[4]>.00001;
    const next=flat?pick(pose[5]):0;
    win.Outfit35?.refresh("5F",U,()=>{heldSpan=0})
+   if(sales5?.build47?.()===2)heldSpan=0;
+   if(sales5?.late47)(win.B5?.inner46||win.B5?.resize)?.();
    if(lid===top&&low===down&&next===level&&covered(cam,pose[5]))return;
    top=lid;down=low;level=next;wide=level>1?1.16:level?1.25:1.35;heldSpan=flat?pose[5]*wide:0;field.makeScale(1/wide,1/wide,.2);
    hold.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse);if(flat)hold.premultiply(field);
    fr.setFromProjectionMatrix(pr.copy(hold).multiply(mat));
    log.visibleTriangles=U.draw.reduce((sum,draw)=>sum+draw(show,down),0);
-   if(sales5)log.visibleTriangles+=sales5.render(cam,fr,level);
+   if(sales5){log.visibleTriangles+=sales5.render(cam,fr,level);if(sales5.late47)(win.B5?.inner46||win.B5?.resize)?.()}
   };
   if(sales5)sales5.settled=()=>{heldSpan=0;win.dirty26?.()};
   const kit=C.fashion19,old=kit.update,release=kit.dispose;

@@ -171,14 +171,15 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
  let scale=1,place
  while(!(place=plan(scale))&&scale>.25)scale-=.01
  // Sample opaque widths from bottom to top. Retain real shoulders, neck and cap proportions.
+ let page48=null/* 다 그린 뒤 한 번에 읽은 판: 띠마다 따로 읽으면(상품 수×17번) 읽는 값만 0.2초(12/30) */
  function outlineOf(x,y,w,h){
   // 재는 띠 17줄(높이 7점)만 읽음: 물건 전체를 읽으면 층을 열 때마다 0.2~0.7초(12/29). 값은 같음
   const profile=[]
   for(let i=0;i<=16;i++){
    let u=round((h-1)*(1-i/16)),a=w,b=0,r=0,g=0,l=0,n=0
-   const top=max(0,u-3),rows=min(h-1,u+3)-top+1,{data}=paint.getImageData(x,y+top,w,rows)
+   const top=max(0,u-3),rows=min(h-1,u+3)-top+1,data=page48.data,wide=page48.width,row0=y+top
    for(let j=0;j<rows;j++)for(let k=0;k<w;k++){
-    const p=4*(j*w+k)
+    const p=4*((row0+j)*wide+x+k)
     if(data[p+3]<147)continue
     a=min(a,k);b=max(b,k);r+=data[p];g+=data[p+1];l+=data[p+2];n++
    }
@@ -194,8 +195,13 @@ async function fitOut(T,D,parent,existing,signs,marketArt){
    const [x,y,w,h]=place[i],key='@'+code
    paint.drawImage(im,...q.칸,x,y,w,h)
    slots[key]=[x+.5,y+.5,w-1,h-1];future.set(q.이름,key)
-   samples.set(q.이름,{code,key,ratio:q.칸[2]/q.칸[3],prof:outlineOf(x,y,w,h)})
+   samples.set(q.이름,{code,key,ratio:q.칸[2]/q.칸[3],prof:[x,y,w,h]})
   }
+ }
+ if(samples.size){
+  page48=paint.getImageData(0,0,sheet.width,min(sheet.height,max(...[...samples.values()].map(v=>v.prof[1]+v.prof[3]))+1))
+  for(const v of samples.values())v.prof=outlineOf(...v.prof)
+  page48=null
  }
  ahead27.length=0
  const prints=new T.CanvasTexture(sheet);prints.flipY=false;prints.anisotropy=4;prints.needsUpdate=true
@@ -749,12 +755,14 @@ vec3 wall24(float room,vec2 uv){
   p.forEach(([x,y],i)=>{const [u,v]=p[(i+1)%p.length],l=hypot(u-x,v-y);if(l>0)ring26.push([x,y,(u-x)/l,(v-y)/l,l,s]);s+=l})
  }
  // [둘레 자리, 바깥선에서 안쪽으로 들어간 거리]
+ let was26=0
  function arc26(X,Y){
   let best=[0,1e9],far=1e18
-  for(const [x,y,a,b,l,s]of ring26){
+  {const q=ring26[was26];if(q){const t=max(0,min(q[4],(X-q[0])*q[2]+(Y-q[1])*q[3])),dx=X-q[0]-q[2]*t,dy=Y-q[1]-q[3]*t;far=(dx*dx+dy*dy)*1.00001+1e-9}}/* 바로 앞에 고른 토막까지의 거리보다 먼 것은 처음부터 건너뜀(답은 같음) */
+  for(let i=0;i<ring26.length;i++){const [x,y,a,b,l,s]=ring26[i]
    const t=max(0,min(l,(X-x)*a+(Y-y)*b)),dx=X-x-a*t,dy=Y-y-b*t;if(dx*dx+dy*dy>far)continue/* 뻔히 더 먼 토막은 건너뜀 */
    const e=hypot(dx,dy)
-   if(e<abs(best[1]))far=e*e*1.000001,best=[s+t,e*Math.sign((Y-y)*a-(X-x)*b||1)]
+   if(e<abs(best[1]))far=e*e*1.000001,was26=i,best=[s+t,e*Math.sign((Y-y)*a-(X-x)*b||1)]
   }
   return best
  }
@@ -1040,7 +1048,7 @@ vec3 wall24(float room,vec2 uv){
    },'hanger',1)
   }
   let bound=v.slide3?[v.x-2.3,v.y-2.3,v.x+2.3,v.y+2.3]:[v.x-wide,v.y-wide,v.x+wide,v.y+wide]
-  area('door'+i,bound,()=>{
+  const spot47=area('door'+i,bound,()=>{
    if(t==='ev'&&live&&!low26)return
    if(v.slide3)return sideGate26(v,d.pose26?d.pose26[0]:d.open,part26===2?2:d.lift26?1:0)
    let w=v.w||wide,top=min(hWall,t==='out'&&!shop?2.11:2.26) // 바깥 철문은 밖과 같은 높이 2.11 m
@@ -1114,7 +1122,7 @@ vec3 wall24(float room,vec2 uv){
      }
     }
    }
-  },'hinge',1)
+  },'hinge',1);spot47.leaf47=d
   return d
  })
 
@@ -3029,6 +3037,7 @@ vec3 wall24(float room,vec2 uv){
  }
  function build23(v,b,r,level){
   let id=r.hash+level+'/'+zoom,part=shopCache23.get(id)
+  if(!part&&loose47)for(const z of near47[zoom])if(part=shopCache23.get(r.hash+level+'/'+z)){loose47=2;return part}
   if(!part){
    start(3,level)
    if(r.s26){const [X,Y,A,dz,cu,cv]=r.s26,c=cos(A),s=sin(A);frame(X-c*cu-s*cv,Y-s*cu+c*cv,s,-c,baseH+dz)}else address(v)
@@ -3884,8 +3893,8 @@ vec3 wall24(float room,vec2 uv){
  // 화면보다 조금 넓게 담아 두고, 그 안에서 밀고 돌리는 동안에는 아무것도 다시 고르지 않음.
  const held=new T.Matrix4(),wider=new T.Matrix4(),eye26=new T.Vector3()
  let heldSpan=0,heldKey='',doorSeen=-1,doorItems=[]
- function covered(cam,h){
-  if(!cam.isOrthographicCamera||h>heldSpan||h<heldSpan*.6)return false
+ function covered(cam,h,least=.6){
+  if(!cam.isOrthographicCamera||h>heldSpan||h<heldSpan*least)return false
   cam.getWorldDirection(eye26);if(eye26.y>-.05)return false
   for(const u of [-1,1])for(const v of [-1,1])for(const level of [-.5,5.2]){
    vec.set(u,v,0).unproject(cam);vec.addScaledVector(eye26,(level-vec.y)/eye26.y).applyMatrix4(held)
@@ -3899,9 +3908,14 @@ vec3 wall24(float room,vec2 uv){
   let id=o.key+'/'+l+'/'+zoom+(dynamicKeys.has(o.tag)?'/'+hWall:'')
   if(o.tag==='esctrim')id+='/'+escTop()
   if(!dyn&&cache.has(id))return cache.get(id)
+  if(!dyn&&loose47)for(const z of near47[zoom]){const has=cache.get(id.replace(o.key+'/'+l+'/'+zoom,o.key+'/'+l+'/'+z));if(has){loose47=2;return has}}
+  // 문짝: 열린 만큼이 그대로면 지난번 것을 씀. 회전문이 1초에 15번 돌 때마다 층의 문 수십 짝을 모두 새로 만들던 것(한 번에 8~12 ms, 12/29)
+  const leaf=globalThis.ANS_LAG47===false?null:o.leaf47
+  if(leaf){const q=leaf.pose26;id+='/'+leaf.open+'/'+(q?q[0]+','+q[1]:'')+'/'+!!leaf.lift26+'/'+part26+'/'+live+'/'+Q;if(o.id47===id)return o.kept47}
   start(o.tag==='goods'?3:dyn?4:o.tag==='object'?1:0,l)
   o.draw();const z=done()
   if(!dyn){cacheSize+=z.n;cache.set(id,z)}
+  if(leaf){o.id47=id;o.kept47=z}
   return z
  }
  function choose(src,cam){
@@ -3929,6 +3943,22 @@ vec3 wall24(float room,vec2 uv){
   }
   return n
  }
+ // 벌 z 의 물건을 하나씩 지어 담아 둠(그리기에 쓰는 바로 그 표에)
+ let ahead47=null,loose47=0 // loose47 = 1: 멀어지는 장. 이 배율 벌이 아직 없으면 가진 이웃 벌로 먼저 그리고(2), 다음 장들에서 나눠 지어 바꿈
+ const near47=[[1,2,3],[0,2,3],[1,3,0],[2,1,0]]
+ function* fill47(z,cam,h){
+  const at=fn=>{const a=zoom,b=Q;zoom=z;Q=ERR45[z]||window.Lean26?.q||0;try{fn()}finally{zoom=a;Q=b}},wide=z>1?1.16:z?1.25:1.35
+  vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse).premultiply(wider.makeScale(1/wide,1/wide,.2))
+  const site47=choose(site,cam),obj=choose(objects,cam),prod=choose(goodsList,cam),e=vp.elements.slice()
+  for(const o of [...site47,...obj.filter(o=>o.v?.kind!=='drum'),...prod.filter(o=>!shops23.has(o.v.id))]){at(()=>emit(o,min(3,o.maxL)));yield}
+  for(const o of prod){
+   const b=shops23.get(o.v.id);if(!b)continue
+   for(const [i,r] of b.lots.entries()){
+    if(r.g==='한'&&scene.userData.forms26?.has(b.id)||o.v.shop26&&!(r.s26??=window.Shops26.at('1F',o.v.id,i)||0))continue
+    r.hash=b.id+':'+i+':';at(()=>build23(o.v,b,r,3));yield
+   }
+  }
+ }
  let ceiling=false
  function view(cam,p,state={},reserve=0){
   animate();camNow=cam
@@ -3951,6 +3981,16 @@ vec3 wall24(float room,vec2 uv){
    if(doorSeen!==doorStamp)turnDoors()
    return
   }
+  // 12/29(렉): 다가가 벌이 바뀌는 장에 층 물건 전부를 다시 지어 400~600 ms 멈췄음 → 담아 둔 것이 화면을 덮고 있으면 그대로 그리면서 한 장에 6 ms 씩 새 벌을 지어 두고, 다 되면 한꺼번에 바꿈
+  if(flat&&!underground&&globalThis.ANS_LAG47!==false&&heldKey&&whole!==heldKey&&heldKey.slice(heldKey.indexOf('/'))===whole.slice(whole.indexOf('/'))&&covered(cam,h,.03)){
+   if(ahead47?.whole!==whole)ahead47={whole,work:fill47(next,cam,h)}
+   if(!ahead47.done){
+    const t=performance.now();while(!ahead47.done&&performance.now()-t<6)ahead47.done=!!ahead47.work.next().done
+    if(!ahead47.done||doorSeen!==doorStamp)stamp=''
+    if(!ahead47.done){if(doorSeen!==doorStamp)turnDoors();wake46();return}
+   }
+  }
+  ahead47=null;loose47=flat&&!underground&&globalThis.ANS_LAG47!==false&&heldKey?1:0
   heldKey=whole;zoom=next;Q=ERR45[zoom]||window.Lean26?.q||0
   const wide=zoom>1?1.16:zoom?1.25:1.35
   heldSpan=flat?h*wide:0
@@ -3967,6 +4007,8 @@ vec3 wall24(float room,vec2 uv){
   const doors=stream(doorItems);doorSeen=doorStamp
   const tris=batches.map(b=>b.end())
   results={zoom,s23,warm:[cache.size,shopCache23.size,tris23],calls:tris.filter(n=>n>0).length,tri:tris.reduce((a,b)=>a+b,0),goods,visible:obj.length,wall,doors,body,live,cars,cacheSize}
+  if(loose47===2){heldKey='~/'+whole.slice(whole.indexOf('/')+1);stamp='';wake46()}
+  loose47=0
   if(cacheSize>LIMIT26){cache.clear();cacheSize=0}
  }
  // 손이 쉴 때 다른 배율에서 쓸 모양을 미리 담아 둠(확대·축소하다 멈칫하지 않게). 모양·개수는 그때 만들 것과 똑같음.
@@ -4060,6 +4102,23 @@ vec3 wall24(float room,vec2 uv){
  }
  if(!underground&&window.Shops26){const g=new T.Group();g.name='곡선 매장 가구';g.position.y=baseH;scene.add(g);for(const m of window.Shops26.body(T,g,'1F')?.made||[])owned.push(m.geometry,m.material)}
  globalThis.SeasonStore40?.first(scene,D.objs,baseH)
+ // 매장 상품 모양을 딴 줄기에 미리 맡김(12/30). 첫 그림 때 feed23 이 받아 씀. 안 왔거나 배율이 다르면 그 자리에서 똑같이 만듦
+ if(!underground&&window.Crew48&&typeof readPose==='function')try{
+  const z48=stepAt(readPose()[5]),list=[]
+  for(const o of goodsList){const v=o.v,b=shops23.get(v.id);if(!b)continue
+   for(const [i,r] of b.lots.entries()){
+    if(r.g==='한'&&scene.userData.forms26?.has(b.id))continue
+    if(v.shop26&&r.s26===undefined)r.s26=window.Shops26.at('1F',v.id,i)||0
+    if(v.shop26&&!r.s26)continue
+    list.push([b.id+':'+i+':3/'+z48,v.basis,{...b,lots:null},r])}}
+  const src=`async a=>{const {sin,cos,min,max,abs,hypot,round,sqrt,PI}=Math,TAU=2*PI,T=self.THREE,window={Goods40A:${window.Goods40A?.src48?.()||null}},underground=false,baseH=${baseH},AT=${AT},frontX=${frontX},frontY=${frontY},
+   copper23='${copper23}',ink23='${ink23}',milk23='${milk23}',silver23='${silver23}',Q=a.Q,slots=a.slots,samples=a.samples,codes=new Map(),seen=new Set(),zoom=${z48}
+   let direct=false,L=0,ox=0,oy=0,fx=0,fy=-1,out,channel=1,h0=0;const color=${color},sides=${sides};
+   ${frame};${start};${done};${face};${panel};${flat};${shadow};${box};${poly};${rim};${outline};${soft};${oval};${address};${tone23};${block23};${sculpt23};${drawLot23}
+   const R=a.list.map(([id,basis,b,r])=>{start(3,3);if(r.s26){const [X,Y,A,dz,cu,cv]=r.s26,c=cos(A),s=sin(A);frame(X-c*cu-s*cv,Y-s*cu+c*cv,s,-c,baseH+dz)}else address({basis});drawLot23(b,r,3);return [id,done()]})
+   return [{R,seen:[...seen]},R.flatMap(q=>q[1].parts.flatMap(p=>p?[p.V.buffer,p.I.buffer]:[]))]}`
+  window.Crew48.job('code',{src,a:{Q:ERR45[z48]||window.Lean26?.q||0,slots,samples,list}},d=>{if(d&&!stopped){for(const [id,part] of d.R)if(!shopCache23.has(id)){shopCache23.set(id,part);tris23+=part.n}for(const s of d.seen)seen.add(s)}})
+ }catch(e){console.warn('[1층 상품 미리]',e)}
  const api={shelves23:shops23,data:D,objects:furnById,scene,allGoods,doors:leaves,lift26(i,on){const d=leaves[i];if(!!d.lift26===on)return false;d.lift26=on;doorStamp++;return true},leaf26(i,pose){const d=leaves[i],o=objects.concat(site,motors).find(o=>o.key==='door'+i);if(!o)return null;part26=2;d.pose26=pose;try{start(4,3);o.draw();return done().parts}finally{part26=0;d.pose26=null}},ink26:{solid,blend},alerts,escTop,review:()=>({mapped:[...samples.keys()],used:[...seen],spatial:typeof spatialItems==='undefined'?[]:[...spatialItems],signPass:[...signPass],registered:Object.keys(slots),scale}),report:()=>({...results,drawn:D.make.length,products:allGoods.length,slots:Object.keys(slots).length}),view,free,animate,get wallHeight(){return hWall},get live(){return live},get cars(){return cars},get updated(){return doorStamp}}
  window.Unit21=api
  return api

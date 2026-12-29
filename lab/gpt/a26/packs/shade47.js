@@ -50,7 +50,8 @@ function touch(p){
 // three 안쪽(index.html WebGLProgram)이 만들기 전에 물음
 G.GPU26.take=(c,v,f,b)=>{
  if(c!==gl||!data)return null
- const k=id(v,f,b||''),list=pool.get(k)
+ const k=id(v,f,b||'');let list=pool.get(k)
+ if(!list?.length&&typeof programs26==='object'&&programs26.lend(p=>keys.get(p)===k)){list=pool.get(k);if(list?.length)stats.lent=(stats.lent||0)+1}
  if(!list?.length){stats.miss++;if(stats.misses.length<400)stats.misses.push((pool.has(k)?'벌 모자람 ':plan.some(q=>q.n===v.length+f.length)?'아직 ':'없는 글 ')+k);last=k;drop(v,f,b||'');return null}
  const p=list.pop();stats.hit++;L.want(p,true);return p
 }

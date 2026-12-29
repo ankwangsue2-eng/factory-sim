@@ -30,6 +30,11 @@ function bind(e){
    m.context=prior
   }
  }
+ // 사람이 정해지면(층 조립 중) 옷 모양을 딴 줄기에 먼저 맡김. 첫 그림 때 vat.shape 가 받아 씀(12/30)
+ e.api?.ready?.then(()=>{
+  const roster=e.sim?.roster,look=batch.wardrobe34?.peek
+  if(roster&&look)batch.perf34?.ahead48?.(roster.map(look).filter(Boolean),typeof size==='number'?G.Mesh45?.px(size):0)
+ }).catch(()=>0)
  return e
 }
 // Keep complete triangles, even on the silhouette. Include all 24 posed joints,
@@ -147,7 +152,7 @@ function vat(o){
  const channel44=()=>batch.stream37||'FLOOR'
  function leave44(channel){
   if(!mem44)return false
-  let changed=false
+  let changed=false;ahead.clear()
   // 층 사람의 옷 묶음에 '낮 장면' 사람이 하나만 섞여도 이름표가 DAY 로 바뀌어 층을 떠난 뒤 30 MB 가 남던 것: 층을 떠나면 거리 것 말고는 모두 내림(다시 필요하면 명세로 만듦)
   for(const page of pages)if(page.owner44===channel||channel==='FLOOR'&&page.owner44!=='STREET'){drop(page);changed=true}
   if(changed){seen.length=pending.length=0;free.sort((a,b)=>b-a)}
@@ -161,7 +166,37 @@ function vat(o){
  const mat=new T.ShaderMaterial({vertexShader:vs.replace(/RR=texelFetch\(rowT,.*?\.x;/,'RR=texelFetch(wardRow,ivec2(int(iR+.5),0),0).x;')
   .replace('attribute float iR;','uniform highp sampler2D wardRow;\nattribute float iR;'),
   fragmentShader:fs,uniforms:{...U,wardRow:{value:lookup}},defines:{PACK:1,NEAR:1,TWO:1},side:T.DoubleSide,toneMapped:false})
+ // 미리 만들어 둔 옷(딴 줄기 crew48): 사람 → {벌, 점·차례 숫자판}. 벌이 다르거나 없으면 아래 shape 가 그 자리에서 똑같이 만듦
+ const ahead=new Map(),stats48=G.CLOTH48={asked:0,got:0,used:0,other:0}
+ function ahead48(people,px){
+  ahead.clear()
+  if(!G.Crew48||!W.baked42||!W.fabric42||!(px>0))return
+  const who=[],list=[]
+  let l=0;for(let n=tolerance45.length-1;n>0&&!l;n--)if(px*1.1*tolerance45[n]<.21)l=n
+  for(const p of people){
+   if(!p.맞춤||cache.has(p)||ahead.has(p))continue
+   const parts=W.fabric42(p),rows=parts.map(q=>W.baked42.rows[q.key42])
+   if(!parts.length||!rows.every(Boolean))continue
+   ahead.set(p,null);who.push([p,rows.map(r=>r[0])]);list.push(parts.map((q,i)=>q.inks42?[rows[i],q.inks42]:[rows[i]]))
+  }
+  ahead.clear();if(!list.length)return
+  stats48.asked+=list.length
+  G.Crew48.job('cloth',{list,slot,base:base45(l),cloth40:!!G.ANS_CLOTH40,outfit36:!!G.Outfit36},R=>{
+   if(!R)return
+   R.people.forEach((q,i)=>{if(q&&!cache.has(who[i][0]))ahead.set(who[i][0],{q,R,ids:who[i][1]})});stats48.got+=ahead.size
+  })
+ }
+ function ready48(p,base){
+  const h=ahead.get(p);if(!h)return null
+  ahead.delete(p)
+  if(h.R.base!==base){stats48.other++;return null}
+  stats48.used++
+  const {q:{v,n,i,k,parts45,cuts45},R}=h,at={}
+  for(const id of attributes)at[id]={array:R.data[id].subarray(v*R.size[id],(v+n)*R.size[id])}
+  return {p,n,tmp:{attributes:at,index:{array:R.index.subarray(i,i+k)}},parts45,keys45:h.ids,cuts45,deferred45:false,ranges45:[],level45:cuts45?base:0,base45:cuts45?base:0,fixed45:base>0&&!cuts45}
+ }
  function shape(p,base=0){
+  if(ahead.size){const a=ready48(p,base);if(a)return a}
   let parts=p.맞춤?(W.fabric42||W.fabric)(p):[]
   if(!p.맞춤)for(const name of W.slots)if(p[name]?.parts?.length)parts.push(...p[name].parts)
   if(!parts.length)return {p,n:0,count:0}
@@ -519,7 +554,7 @@ function vat(o){
   }
   // Evict unreferenced pages first, then recycle a fragmented full cache.
   for(const page of pages)if(page.last!==tick&&(
-   free.length<pending.length||tick-page.last>90
+   free.length<pending.length||tick-page.last>(G.ANS_LAG47===false?90:900)/* 다가갔다 멀어질 때마다 화면 밖 사람 옷을 다시 지어 100 ms 넘게 멈칫하던 것(12/29): 15초는 둠 */
   ))drop(page)
   if(pending.length>free.length){
    // When the slot budget is exhausted, rebuild from profiles, not GPU data.
@@ -563,24 +598,25 @@ function vat(o){
  }
  // 그릴 벌보다 한 벌 촘촘한 것까지 쓸 수 있게 꼭짓점을 올림(조금 다가가도 다시 안 올리게). 온 모양은 벌 0 을 그릴 때만.
  const base45=l=>l>1?l-1:l
- let crowd45=null,calm45=0
+ let crowd45=null,calm45=0,each47=.4
  // 다가가서 더 촘촘한 벌이 필요한 사람은 옷을 다시 올림. 오차가 진짜 반 점을 넘기 전(.25~.5 점)에는 한 장에 48명씩, 넘으면 한꺼번에.
  // 멀어져서 남는 점이 많아진 사람은 배율이 60장 동안 가만있을 때 48명씩 성긴 것으로 바꿈.
  function regrade45(s,px){
-  const swap=[]
+  const swap=[],cap47=Math.max(4,Math.min(48,Math.ceil(5/each47))),t47=performance.now()
   let idle=0
   for(let i=0;i<seen.length;i++){
    const a=seen[i]
    if(a.fixed45)continue
    const l=detail45(a,px)
    if(l<a.base45){
-    if(swap.length<48||!(px*1.3*tolerance45[a.base45]<.5))swap.push([i,l])
+    // 12/29(렉): 배율이 바뀌는 순간 300명 옷을 한 장에 몰아 다시 올려 50~200 ms 멈칫했음 → 한 장에 5 ms 어치씩 나눠서(보이는 사람만이라 다가갈수록 금방 끝남)
+    if(swap.length<(G.ANS_LAG47===false?48:px*1.3*tolerance45[a.base45]<2?cap47:cap47*2)||G.ANS_LAG47===false&&!(px*1.3*tolerance45[a.base45]<.5))swap.push([i,l])
    }else if(a.base45<base45(l))idle++
   }
   calm45=!swap.length&&idle&&px===regrade45.px?calm45+1:0;regrade45.px=px
   if(calm45>60)for(let i=0;i<seen.length&&swap.length<48;i++){const a=seen[i],l=detail45(a,px);if(!a.fixed45&&a.base45<base45(l))swap.push([i,l])}
   if(!swap.length)return false
-  if(swap.length>=48&&typeof dirty!=='undefined')dirty=true // 멈춘 화면에서도 나머지를 이어서 올림
+  if(swap.length>=(G.ANS_LAG47===false?48:cap47)&&typeof dirty!=='undefined')dirty=true // 멈춘 화면에서도 나머지를 이어서 올림
   if(swap.length>free.length){
    // 번호가 모자라면 명세에서 처음부터 다시 올림
    for(const page of pages)drop(page)
@@ -597,6 +633,7 @@ function vat(o){
   if(street44())streetLayout44()
   else pack(nv,s)
   pending.length=0
+  each47+=((performance.now()-t47)/swap.length-each47)*.3
   return true
  }
  // The three fast42_cloth cuts share the original immutable vertex attributes.
@@ -665,16 +702,20 @@ function vat(o){
  function select45(s,force=false){
   if(street44())return selectStreet44(s,force)
   const px=density45(),hist=s.levels45=tolerance45.map(()=>0),fresh=regrade45(s,px)
+  let more47=0
   if(fresh===crowd45&&fresh)return update(crowd45,s)
   if(fresh)force=true
   for(const a of seen){
-   const l=Math.max(detail45(a,px),a.base45)
+   let l=Math.max(detail45(a,px),a.base45)
+   // 차례표도 한 장에 40명까지만 새로 만들고 나머지는 다음 장에(그때까지 지금 벌)
+   if(l!==a.level45&&!a.ranges45[l]&&a.ranges45[a.level45]&&a.level45>=a.base45&&G.ANS_LAG47!==false&&++more47>40)l=a.level45
    hist[l]++
    if(l!==a.level45||!a.ranges45[l]){
     a.level45=l;force=true
     queue45(a,l)
    }
   }
+  if(more47>40&&typeof dirty!=='undefined')dirty=true
   if(!force)return s.costume
   hide()
   for(const page of pages)if(page.wait.length)commit45(page,s)
@@ -702,7 +743,7 @@ function vat(o){
   canvas?.removeEventListener('webglcontextrestored',reset)
   seen.length=pending.length=draws.length=0;empty.dispose();lookup.dispose();mat.dispose();cache.clear()
  }
- return {update,hide,release,restore,check,select45,density45,leave44}
+ return {update,hide,release,restore,check,select45,density45,leave44,ahead48}
 }
 // The base prop pass and the floor shadow share rid, not the wardrobe row
 // texture. Keep a separate selection for FLOOR, so DAY in the same renderer
@@ -801,6 +842,7 @@ function adapt(plain,o){
   context:null,active:false,stats:null,
   add(people){return clothes.update(people,self.stats)},
   restore:clothes.restore,
+  ahead48:clothes.ahead48,
   leave44(channel){
    if(clothes.leave44(channel)){live=false;last.length=dense.length=0}
   }
