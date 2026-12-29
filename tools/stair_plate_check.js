@@ -64,6 +64,9 @@ const joined=(n,list)=>{lines++;treads+=list.length;if(list.length<2)return say(
  else{const A=JSON.parse(m[1]),I=12+(V*6+3&~3)+(V*3+3&~3);let n=0
   for(let i=0;i<F;i++){const p=[0,1,2].map(k=>{const j=12+6*b.readUInt32LE(I+12*i+4*k);return [b.readInt16LE(j)/300,-b.readInt16LE(j+4)/300,b.readInt16LE(j+2)/300]})
    if(A.some(v=>p.every(q=>q[0]>v[0]&&q[0]<v[2]&&q[1]>v[1]&&q[1]<v[3])&&p.some(q=>q[2]>.05)&&p.some(q=>q[0]>8.1)))n++}
+  let v=0;for(let i=0;i<F;i++){const p=[0,1,2].map(k=>{const j=12+6*b.readUInt32LE(I+12*i+4*k);return [b.readInt16LE(j)/300,-b.readInt16LE(j+4)/300,b.readInt16LE(j+2)/300]})
+   if(p.every(q=>q[0]>8&&q[0]<17&&q[1]>49&&q[1]<60.5&&q[2]>.03&&q[2]<.05))v+=Math.abs((p[1][0]-p[0][0])*(p[2][1]-p[0][1])-(p[1][1]-p[0][1])*(p[2][0]-p[0][0]))/2}
+  if(v>2)say('12층 아래 방',`11층 속 자료에 미디어아트관 바닥 영상 ${v.toFixed(0)} m² 가 구워져 진짜 영상을 가림 — tools/void26_dump.py 는 ?media43=0 으로 뽑을 것`)
   if(n)say('12층 아래 방',`11층 속 자료에 옛 계단 세모 ${n}개가 겹침 — tools/void26.py 의 STAIR 확인`)}}
 // ⑦ 미디어아트관 안 계단 밑 창고 벽과 영상(광수 12/29 06:00): 바닥에서 계단판까지 빈틈 없이 막히고, 그 옆벽·계단 위 서쪽 벽·북쪽 벽까지 영상이 이어지며, 디딤판·문·유도등·경보기는 안 가릴 것
 {const K=.175/.27,W=.16/Math.cos(Math.atan2(.175,.27)),run=y=>y<56.03?(y-53.06)*K:y<57.53?2.1:2.1+(y-57.53)*K,soffit=y=>Math.max(0,Math.min(y<57.53?2.1-W:9,y<57.53?(y-53.06)*K-W:2.1+(y-57.53)*K-W))

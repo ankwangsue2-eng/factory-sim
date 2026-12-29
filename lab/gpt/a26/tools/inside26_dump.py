@@ -54,7 +54,7 @@ def run(js,calls):
  with sync_playwright() as w:
   b=w.chromium.launch(executable_path=os.environ.get('CHROME','/opt/pw-browsers/chromium-1243/chrome-linux64/chrome'),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for n,a in calls:
-   p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(600000);p.add_init_script(BUSY);p.goto(f'http://127.0.0.1:{w2.server_port}/{A.name}/index.html',wait_until='domcontentloaded');p.evaluate('async()=>{await window.ready;setDay(0)}');print(n,p.evaluate(code(a)));p.close()
+   p=b.new_page(viewport={'width':390,'height':844});p.set_default_timeout(600000);p.add_init_script(BUSY);p.goto(f'http://127.0.0.1:{w2.server_port}/{A.name}/index.html{os.environ.get("INSIDE_QUERY","")}',wait_until='domcontentloaded');p.evaluate('async()=>{await window.ready;setDay(0)}');print(n,p.evaluate(code(a)));p.close()
   b.close()
 def dump(floors):
  P=plans();calls=[];t=time.time()
