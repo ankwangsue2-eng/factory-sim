@@ -520,7 +520,7 @@ if(N===11||N===12){const b=N===12?-4.2:0,Z=y=>r3(18-y),st={base:b,run:[[Z(53.06)
  const foot=52.45,A=up(9.14,foot),B=up(8.50,foot).reverse(),low=x=>[260+x,Z(foot)],high=x=>x>9?[269.72,Z(62.75)]:[260+x,Z(62.65)],at=N===11?low:high
  for(const x of [9.14,8.50])if(!reach(at(x)))miss.push(['안 계단 앞이 막힘',{id:'계단',x:at(x)[0],z:at(x)[1],label:'안 계단',room:''}]);else take(at(x))
  portals.push(N===11?{id:'물길 계단.U',type:'escalator',stair:st,pace:.54,out:P([...low(9.14),PI]),path:A}:{id:'물길 계단.U',type:'escalator',stair:st,pace:.54,into:P([...high(9.14),PI]),path:A})
- portals.push(N===11?{id:'물길 계단.D',type:'escalator',stair:st,pace:.54,into:P([...low(8.50),0]),path:B}:{id:'물길 계단.D',type:'escalator',stair:st,pace:.54,out:P([...high(8.50),0]),path:B})}
+ portals.push(N===11?{id:'물길 계단.D',type:'escalator',stair:st,pace:.54,into:P([...low(8.50),0]),path:B}:{id:'물길 계단.D',type:'escalator',stair:st,pace:.54,out:P([...high(8.50),0]),path:B,line:[[8.5,62.65,0],[8.5,63.4,0],[8.5,64.15,0],[8.6,64.85,.6],[9.35,64.85,-PI/2],[10.1,64.85,-PI/2],[10.85,64.85,-PI/2],[11.6,64.85,-PI/2]].map(([x,y,a])=>P([260+x,Z(y),a]))})}
 // 바깥 문: 문 안쪽 1.4 m 에서 문을 지나 바깥 3 m 까지 걸어 나감·들어옴
 if(outer)for(const d of doors)if(d.pass&&d.w>=1.2)for(const s of [1,-1]){const n=[d.tz*s,-d.tx*s],on=o=>[d.x+n[0]*o,d.z+n[1]*o];if(!pip(on(.9),outer)||pip(on(-1.6),outer))continue
  const q=.25*min(d.w,2.4),at=(o,u)=>[d.x+n[0]*o+d.tx*u,d.z+n[1]*o+d.tz*u],a=atan2(n[0],n[1]);let k=1;while(k<3&&!(reach(at(k,q))&&reach(at(k,-q))))k+=.1;if(k>=3)continue

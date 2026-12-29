@@ -262,7 +262,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function release(a){const v=a.slot;if(v){
    // 체험 자리 예약을 풀면 그 자리의 동작과 동행 약속도 함께 끝낸다.
    if(flow42&&a.scenePlan){a.scenePlan=null;a.follows=false}
-   if(v.type==='escalator')v.load--;else if(a.car36){v.load--;a.car36=false}else v.owner=null;a.slot=null}}
+   a.line9=0;if(v.type==='escalator')v.load--;else if(a.car36){v.load--;a.car36=false}else v.owner=null;a.slot=null}}
  function leaveChair(a){
    a.sat6=null;if(a.chair>=0){a.exitChair=a.chair}
  }
@@ -634,7 +634,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function transfer(a,main,port){
    // A wheelchair can leave by passenger lift or a level street exit, never by escalator.
    if(a.ticket36||a.wheel36&&!(a.f?.p.home38&&A36?.leave(a.f))||a.errand36||A36?.drill)return false
-  let f=a.f,out36=A36?.leave(f),up36=/^B/.test(f.key),opts=f.moves.filter(q=>q.out&&!q.reserve38&&!(f.p.home38&&out36&&q.type==='escalator'&&q.path?.length&&(up36?-1:1)*q.path.at(-1)[2]>.8)&&(!a.wheel36||q.type==='main'||q.type==='elevator'&&q.id.includes('고객'))&&(!A36?.orderEsc||q.type!=='escalator'||q.stair||A36.orderEsc(f.key))&&(main==null||(q.type==='main')===main)&&(!f.nav.part||f.nav.same(a.x,a.y,q.out))&& !q.owner&&!(q.load>=(q.type==='elevator'?(out36&&f.p.home38?(a.wheel36?11:10):5):q.stair?.base&&!out36?3/* 안 계단 위 끝은 좁아 셋까지만 */:LOAD36(f)))&&!(!a.wheel36&&a.noCar36&&q.type==='elevator'&&f.moves.some(o=>o.out&&o.type==='escalator'))&&!(out36&&q.type==='escalator'&&/\.[UD]$/.test(q.id)&&/\.U$/.test(q.id)!==up36))
+  let f=a.f,out36=A36?.leave(f),up36=/^B/.test(f.key),opts=f.moves.filter(q=>q.out&&!q.reserve38&&!(f.p.home38&&out36&&q.type==='escalator'&&q.path?.length&&(up36?-1:1)*q.path.at(-1)[2]>.8)&&(!a.wheel36||q.type==='main'||q.type==='elevator'&&q.id.includes('고객'))&&(!A36?.orderEsc||q.type!=='escalator'||q.stair||A36.orderEsc(f.key))&&(main==null||(q.type==='main')===main)&&(!f.nav.part||f.nav.same(a.x,a.y,q.out))&& !q.owner&&!(q.load>=(q.type==='elevator'?(out36&&f.p.home38?(a.wheel36?11:10):5):q.line?(out36?q.line.length:3)/* 안 계단 위 끝은 좁아 셋까지만, 문 닫는 때는 줄 자리만큼 */:LOAD36(f)))&&!(!a.wheel36&&a.noCar36&&q.type==='elevator'&&f.moves.some(o=>o.out&&o.type==='escalator'))&&!(out36&&q.type==='escalator'&&/\.[UD]$/.test(q.id)&&/\.U$/.test(q.id)!==up36))
   let best=Infinity,v=port
   if(!v)for(let q of opts){
     let k=dsq(a.x-q.out[0],a.y-q.out[1])+(a.wheel36?0:240*random())+(q.load||0)*(out36?(f.p.home38&&q.type==='escalator'?45:24):90)
@@ -863,8 +863,19 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    renew(a,f,q.into);a.hasBag=!!a.carry6?.some(b=>b.how==="hand");a.chain=0
    stop(a,'liftIn',10);a.due=time+45
  }
+ // 안 계단 앞의 줄(자리표 line): 먼저 온 차례로 서고 앞이 비면 한 자리씩 당김. 멀리서 오는 사람은 줄 끝으로. 전에는 모두 첫 자리 한 점으로 몰려 폐점 때 굳었음
+ let turn9=0
+ function lineUp(q){
+   const L=active.filter(a=>a.slot===q&&(a.state==='gate'||a.state==='liftWait'));q.head9=null;if(!L.length)return
+   const n=L.filter(a=>a.line9).length,tail=q.line[Math.min(n,q.line.length-1)]
+   for(const a of L)if(!a.line9&&(dsq(a.x-tail[0],a.y-tail[1])<3||dsq(a.x-q.line[0][0],a.y-q.line[0][1])<1))a.line9=++turn9
+   const row=L.filter(a=>a.line9).sort((a,b)=>a.line9-b.line9);q.head9=row[0]||null
+   for(const a of L){const i=row.indexOf(a),p=q.line[Math.min(i<0?row.length:i,q.line.length-1)]
+     if(a.state==='liftWait'){a.due=time+60;if(dsq(a.x-p[0],a.y-p[1])>.12)go(a,'gate',p,a.pose)}
+     else if(a.goal!==p){a.goal=p;a.field=null;a.via=null;a.best=Infinity;a.blocked=0}}
+ }
  function rideTick(a){
-   if(a.state==='liftWait'){const q=a.slot;if(a.car36){if(boarding(q)&&(!home38||home38.canRide(q)))board(a,q,true)}else if(q.type==='elevator'?doorway(q):!q.rider)board(a,q,true)}
+   if(a.state==='liftWait'){const q=a.slot;if(a.car36){if(boarding(q)&&(!home38||home38.canRide(q)))board(a,q,true)}else if(q.type==='elevator'?doorway(q):!q.rider&&(!q.line||q.head9===a))board(a,q,true)}
    else if(a.state==='liftIn'){const q=a.port6;if(q.type==='elevator'?arriving(q):!q.rider){q.booked=null;board(a,q,false)}}
  }
  // 계단(자리표 stair): 몸은 비스듬한 선을 따라 오르내리고, 두 발은 저마다 제 단의 윗면에. 올라갈 때는 발을 먼저 들고, 내려갈 때는 늦게 내림
@@ -1222,6 +1233,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    for(const f of Object.values(frames))countGates(f)
    if(A36&&step%12===0)for(const f of Object.values(frames))goHome(f)
   if(step%20===0)for(const f of Object.values(frames))if(f.film)fillFilm(f)
+  if(step%4===0)for(const f of Object.values(frames))if(f.film)for(const q of f.moves)if(q.line)lineUp(q)
    if(step%8===0)for(const f of Object.values(frames))if(f.wait38?.count)f.wait38.feed()
    for(const f of Object.values(frames)){
      globalThis.People40?.yieldGroup(f,step)
@@ -1254,7 +1266,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      if(d<10&&!(lift.open(q.id)>0)&&!(q.callAt>time-3)){q.callAt=time;lift.call(q.id)}
      if(d<.32&&a.f.nav.line(a.x,a.y,a.goal[0],a.goal[1],.24)){waitRide(a);continue}
     }
-    if(a.state==='gate'&&(!a.f.p.retail&&!a.f.p.upper||a.home36)&&a.slot.type==='escalator'&&a.slot.path&&!a.slot.rider&&dsq(a.x-a.goal[0],a.y-a.goal[1])<(a.slot.stair?1.2:a.home36?4.4:1.7)&&a.f.nav.line(a.x,a.y,a.goal[0],a.goal[1],a.slot.stair?.27:.2)){board(a,a.slot,true);continue}
+    if(a.state==='gate'&&(!a.f.p.retail&&!a.f.p.upper||a.home36)&&a.slot.type==='escalator'&&a.slot.path&&!a.slot.rider&&(!a.slot.line||a.slot.head9===a)&&dsq(a.x-a.goal[0],a.y-a.goal[1])<(a.slot.stair?.16:a.home36?4.4:1.7)&&a.f.nav.line(a.x,a.y,a.goal[0],a.goal[1],a.slot.stair?.27:.2)){board(a,a.slot,true);continue}
     if(a.goal&&(holdAtGate(a)||W6?.hold(a)||a.fam6&&a.f.family6.wait(a))){a.blocked=a.frozen=0;continue}
     // 아래 칸을 집느라 깊이 숙인 채로는 안 걸음: 1.5초까지 몸을 편 뒤 떠남(지하 1층 직원이 쪼그린 채 0.4 m 씩 미끄러짐)
     if(a.goal&&!a.ride6&&a.reach6?.drop>.12&&(a.low9=(a.low9||0)+STEP)<1.5){a.px=a.x;a.py=a.y;a.pa=a.a;a.blocked=a.frozen=0;continue}
