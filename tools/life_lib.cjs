@@ -1,9 +1,10 @@
 // 사람 이어지기(life27) 시험 틀: 게임이 쓰는 층 자료·사람 엔진 원본으로 층 하나를 연 것과 같은 상태를 만듦. 화면·옷장은 없음. 화면이 쓰는 규칙 묶음(audit36~38B·people40)은 page_rules.cjs 로 읽음
+if(process.env.DAY27)globalThis.DAY27=process.env.DAY27!=='0'
 const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..'),A26=path.join(ROOT,'lab/gpt/a26/packs'),SRC=path.join(ROOT,'lab/people/src')
 const read=f=>fs.readFileSync(path.join(A26,f+'.js'),'utf8'),win=(f,w={})=>{new Function('window',read(f))(w);return w}
 const M=win('people-body').STAFF6_DATA.models,FOLK=Object.keys(M).filter(k=>M[k].sex&&!M[k].kid).map(k=>M[k].sex)
 const PLAY={start:(w,n)=>({camera:6,wave:4,showClothes:9,tryShoes:13.2,taste:7,bow:3,giveBag:5,lowShelf:8,guide:6})[n]}
-const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','retail6','things','moving','hands','store6','push','machine','doors','foods6','foodhall','table6','props6','nav','motion','seats9','family6','party','sim','people','life27'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
+const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','retail6','things','moving','hands','store6','push','machine','doors','foods6','foodhall','table6','props6','nav','motion','seats9','family6','party','sim','people','daybook','life27'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
 const E=new Function(js+'\nreturn {simulation,createTouch,carry6,createStore6,createFoodhall,serve26,Life27:typeof Life27==="undefined"?null:Life27}')()
 // 게임에서 옷 입어 보기(outfit36)가 하는 일은 빼고 '일행이 있는 층' 표시만 흉내 냄 → 2~6층·위층에도 손님의 45 % 가 게임처럼 일행으로 나옴(NOPARTY=1 이면 뺌)
 if(!process.env.NOPARTY)globalThis.Outfit36={make:()=>({staff(){},tick(){},frame(){},regroup:()=>false,leash:()=>false,follow:()=>false})}

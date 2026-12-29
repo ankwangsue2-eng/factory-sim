@@ -3,6 +3,24 @@
 // 무리(unit) = 혼자·일행. 줄(row) = {k 층, a 들어온 때, b 나가는 때, by 들어온 길, out 나가는 길, act 'stay'|'pass'}. 줄과 줄 사이는 옮기는 중.
 const Daybook=globalThis.Daybook=(()=>{
  const SEC=.3,HOP=9*SEC,ORDER=['B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','11F','12F','13F','16F','17F']
+ // 층 자료(손님 수·일행 수·이어진 에스컬레이터). 엔진에서 뽑음: node tools/daybook_check.cjs --새로 가 다르면 알려 줌
+ const FLOORS=[
+  {"k":"B1","n":320,"h":[630,1200,1200],"sizes":{"2":27,"3":14,"4":12},"up":"1F"},
+  {"k":"1F","n":160,"h":[630,1200,1200],"sizes":{"2":14,"3":4,"4":8},"up":"2F","down":"B1"},
+  {"k":"2F","n":310,"h":[630,1200,1200],"sizes":{"2":21,"3":14,"4":14},"up":"3F","down":"1F"},
+  {"k":"3F","n":310,"h":[630,1200,1200],"sizes":{"2":20,"3":12,"4":16},"up":"4F","down":"2F"},
+  {"k":"4F","n":310,"h":[630,1200,1200],"sizes":{"2":24,"3":16,"4":11},"up":"5F","down":"3F"},
+  {"k":"5F","n":310,"h":[630,1200,1200],"sizes":{"2":21,"3":14,"4":14},"up":"6F","down":"4F"},
+  {"k":"6F","n":170,"h":[630,1200,1200],"sizes":{"2":14,"3":7,"4":7},"up":"7F","down":"5F"},
+  {"k":"7F","n":330,"h":[630,1290,1320],"sizes":{"2":23,"3":17,"4":13},"up":"8F","down":"6F"},
+  {"k":"8F","n":104,"h":[630,1200,1200],"sizes":{"2":9,"3":3,"4":5},"up":"9F","down":"7F"},
+  {"k":"9F","n":119,"h":[630,1200,1200],"sizes":{"2":10,"3":6,"4":4},"up":"10F","down":"8F"},
+  {"k":"10F","n":123,"h":[630,1200,1200],"sizes":{"2":9,"3":7,"4":4},"up":"11F","down":"9F"},
+  {"k":"11F","n":80,"h":[630,1170,1200],"sizes":{"2":7,"3":2,"4":4},"down":"10F"},
+  {"k":"12F","n":61,"h":[630,1170,1200],"sizes":{"2":7,"3":3,"4":2}},
+  {"k":"13F","n":112,"h":[600,1230,1230],"sizes":{"2":9,"3":4,"4":5}},
+  {"k":"16F","n":93,"h":[630,1410,1440],"sizes":{"2":4,"3":2,"4":7}},
+  {"k":"17F","n":33,"h":[630,1200,1200],"sizes":{"2":4,"3":1,"4":1}}]
  // 층마다 그 시각에 있을 손님 비율. audit36/01-hours.js entry() 가 층을 여는 순간 쓰는 셈과 같음
  function crowd(k,m,h,ramp=120){const [a,,z]=h
   if(m<a||m>=z)return 0
@@ -56,7 +74,7 @@ const Daybook=globalThis.Daybook=(()=>{
   return b}
  function book(units,floors){
   const by=new Map(floors.map(f=>[f.k,[]]));for(const u of units)for(const r of u.rows)by.get(r.k)?.push({u,r});for(const L of by.values())L.sort((a,b)=>a.r.a-b.r.a)
-  return {units,floors,on(k,m){const L=by.get(k)||[],out=[];for(const q of L){if(q.r.a>m)break;if(m<q.r.b)out.push(q)}return out},where(u,m){const r=u.rows.find(r=>r.a<=m&&m<r.b);return r?r.k:m<u.start||m>=u.end?'OUT':'LIFT'},rows:k=>by.get(k)||[],people:units.reduce((n,u)=>n+u.n,0)}}
- return {make,crowd,SEC,HOP,ORDER}
+  return {units,floors,on(k,m){const L=by.get(k)||[],out=[];for(const q of L){if(q.r.a>m)break;if(m<q.r.b)out.push(q)}return out},where(u,m){const r=u.rows.find(r=>r.a<=m&&m<r.b);return r?r.k:m<u.start||m>=u.end?'OUT':'LIFT'},rows:k=>by.get(k)||[],/* 줄의 때나 층이 바뀜: 그 층 목록에서 자리를 다시 잡음 */move(u,r){for(const L of by.values()){const i=L.findIndex(q=>q.r===r);if(i>=0)L.splice(i,1)}const L=by.get(r.k);if(!L)return;let i=L.length;while(i&&L[i-1].r.a>r.a)i--;L.splice(i,0,{u,r})},people:units.reduce((n,u)=>n+u.n,0)}}
+ return {make,crowd,FLOORS,SEC,HOP,ORDER}
 })()
 if(typeof module!=='undefined')module.exports=Daybook

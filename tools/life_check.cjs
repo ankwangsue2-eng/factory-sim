@@ -26,10 +26,10 @@ for(const [buy,leaveP,slow] of (process.env.T?JSON.parse(process.env.T):[[,]])){
    leave(I,A);await settle();const B=enter(I,key),r=E.Life27.resume(key,B.s,300);console.log('이어 놓음',buy,leaveP,slow,tally(B),'판 사람',E.Life27.stats.last27,'나감',r.left,'일 넘긴 수',JSON.stringify(r.did))}
   process.exit()}
  for(const gap of (gaps.length?gaps:['0','60','300']).map(Number)){
-  E.Life27.clear();const I=ledger(),A=enter(I,key),first=new Map(guests(A).map(a=>[a.id,[a.x,a.y]]));A.run(+look)
+  E.Life27.clear();const I=ledger(),A=enter(I,key),day27=globalThis.DAY27&&E.Life27.resume(key,A.s),first=new Map(guests(A).map(a=>[a.id,[a.x,a.y]]));A.run(+look)
   const was=new Map(guests(A).map(a=>[a.person34,{id:a.id,w:word(a),dish:a.meal6?.dish,amt:a.meal6?.amt,x:a.x,y:a.y,f:!!a.f,face:a.face6,tall:a.stature}])),was2=overlaps(A)[5]
   leave(I,A);await settle();const C=enter(I,other);C.run(5);const there=new Set(guests(C).map(a=>a.person34));leave(I,C);await settle()
-  const B=enter(I,key),r=E.Life27.resume(key,B.s,gap);if(!r){console.log('✗ 이어 놓기 안 됨');bad++;continue}
+  const B=enter(I,key),r=globalThis.DAY27?(E.Life27.skip(gap),E.Life27.resume(key,B.s)):E.Life27.resume(key,B.s,gap);if(!r){console.log('✗ 이어 놓기 안 됨');bad++;continue}
   const L=guests(B),[near,wall,twin,air,bare,apart]=overlaps(B),ids=new Set(L.map(a=>a.person34));let food=0,fed=0,only=0,same=0,init=0,act=0,close=0,inn=0,face=0,came=0
   for(const a of L){if(a.f){inn++;const q=first.get(a.id);const w0=was.get(a.person34);if(Math.hypot(a.x-q[0],a.y-q[1])<.6&&!(w0&&Math.hypot(w0.x-q[0],w0.y-q[1])<.6))init++}const w=was.get(a.person34);if(!w){if(there.has(a.person34))came++;continue}same++;if(w.face!==a.face6||w.tall!==a.stature)face++;if(a.f&&w.f&&Math.hypot(a.x-w.x,a.y-w.y)<1.2)close++;if(w.w==='일행')continue;only++;if(word(a)===w.w)act++;if(w.dish&&a.meal6&&w.w==='먹기'&&word(a)==='먹기'){fed++;if(w.dish===a.meal6.dish&&a.meal6.amt<=w.amt+.03)food++}}
   const t0=B.s.report(),z0=[t0.wall,t0.touch,t0.swept,t0.jump,t0.invalid],now=tally(B);let err=null
