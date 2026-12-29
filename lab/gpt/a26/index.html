@@ -200,7 +200,7 @@ window.ANSsign40=new URLSearchParams(location.search).get('sign40')!=='0'&&{base
   window.Audit39={enabled:true}
   document.write(pack('audit39/01-cabinet.js','audit39/02-direction.js','audit39/02-camera.js','audit39/03-cinema.js','audit39/03-grip.js','audit39/04-ready.js','audit39/05-card.js','audit39/06-dish.js','audit39/07-voice.js','audit39/08-gift.js','audit39/09-events.js','audit39/10-return.js','audit39/11-roster.js','audit39/12-cart.js','audit39/13-checklist.js','audit39/14-freight.js'/* next39 */))
  }
- document.write(pack(...(window.ANS37.on('audit36')?['home38.js']:[]),...(window.ANS_MEMORY39?['memory39.js']:[]),'link46.js','gpu46.js',...(/[?&]t46=/.test(location.search)?['test46.js']:[])/* 끊김 까닭 가르기 시험 때만 */,'glass26.js','gates26.js',...(window.ANS_ROADPERF37===true&&/[?&](?:people|cars)=1(&|$)/.test(location.search)?['roadperf37.js']:[]),'escalator26.js','sign26.js',...(window.ANS_SEASON38!==false&&(!window.ANS_PEOPLE35||window.ANS37.on('season34'))?['season40.js','store40.js','season38.js','season34.js']:window.ANS37.on('season34')?['season34.js']:[]),...(window.ANS37.on('weather35')?['weather35.js']:[]),...(window.ANS_PEOPLE35?['facility28.js','wallet38.js']:[]),...(window.ANS_HIGH35?['same35.js']:[]))+'<script src="tone/list.js?v=8"><\/script><script src="tone/tone26.js?v=color2"><\/script>'+pack('fable26.js','rest26.js','curve26.js','curve26t.js','shops26.js'))
+ document.write(pack(...(window.ANS37.on('audit36')?['home38.js']:[]),...(window.ANS_MEMORY39?['memory39.js']:[]),...(/[?&]cut46=[12]/.test(location.search)?['cut46.js']:[])/* 큰 덩어리 끊어 그리기: 시험 중 */,'link46.js','gpu46.js',...(/[?&]t46=/.test(location.search)?['test46.js']:[])/* 끊김 까닭 가르기 시험 때만 */,'glass26.js','gates26.js',...(window.ANS_ROADPERF37===true&&/[?&](?:people|cars)=1(&|$)/.test(location.search)?['roadperf37.js']:[]),'escalator26.js','sign26.js',...(window.ANS_SEASON38!==false&&(!window.ANS_PEOPLE35||window.ANS37.on('season34'))?['season40.js','store40.js','season38.js','season34.js']:window.ANS37.on('season34')?['season34.js']:[]),...(window.ANS37.on('weather35')?['weather35.js']:[]),...(window.ANS_PEOPLE35?['facility28.js','wallet38.js']:[]),...(window.ANS_HIGH35?['same35.js']:[]))+'<script src="tone/list.js?v=8"><\/script><script src="tone/tone26.js?v=color2"><\/script>'+pack('fable26.js','rest26.js','curve26.js','curve26t.js','shops26.js'))
  if(window.ANS_PEOPLE35)document.write(pack('people40.js'))
  if(window.ANS_PEOPLE35&&!/[?&]touch40=0(?:&|$)/.test(location.search))document.write(pack('touch40.js'))
 })()</script>
@@ -1833,6 +1833,7 @@ const T=THREE, V=T.Vector3, pi=Math.PI,H=pi*.5,{cos,sin,sqrt,abs}=Math
 const $=id=>document.getElementById(id), nav=document.querySelector('nav'),debugMode=new URLSearchParams(location.search).has('debug')
 const phone=boot.mobile
 const S=new T.Scene,D=new T.Scene,R=new T.WebGLRenderer({canvas:R6Health.gl.canvas,context:R6Health.gl,alpha:true,antialias:!phone,powerPreference:phone?'default':'high-performance'})
+window.Cut46?.install(R)
 const ortho=new T.OrthographicCamera(-1,1,1,-1,.1,790),el=R.domElement
 let cam=ortho
 /* 같은 높이에 겹친 두 면이 각도마다 번쩍이지 않게, 이기는 쪽을 늘 정해 둠(광수 12/27 "각도에 따라서 계속 번쩍번쩍"). 전 층·바깥 공통
