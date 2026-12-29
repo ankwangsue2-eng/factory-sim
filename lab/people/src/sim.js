@@ -634,7 +634,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function transfer(a,main,port){
    // A wheelchair can leave by passenger lift or a level street exit, never by escalator.
    if(a.ticket36||a.wheel36&&!(a.f?.p.home38&&A36?.leave(a.f))||a.errand36||A36?.drill)return false
-  let f=a.f,out36=A36?.leave(f),up36=/^B/.test(f.key),opts=f.moves.filter(q=>q.out&&!q.reserve38&&!(f.p.home38&&out36&&q.type==='escalator'&&q.path?.length&&(up36?-1:1)*q.path.at(-1)[2]>.8)&&(!a.wheel36||q.type==='main'||q.type==='elevator'&&q.id.includes('고객'))&&(!A36?.orderEsc||q.type!=='escalator'||q.stair||A36.orderEsc(f.key))&&(main==null||(q.type==='main')===main)&&(!f.nav.part||f.nav.same(a.x,a.y,q.out))&& !q.owner&&!(q.load>=(q.type==='elevator'?(out36&&f.p.home38?(a.wheel36?11:10):5):q.line?(out36?q.line.length:3)/* 안 계단 위 끝은 좁아 셋까지만, 문 닫는 때는 줄 자리만큼 */:LOAD36(f)))&&!(!a.wheel36&&a.noCar36&&q.type==='elevator'&&f.moves.some(o=>o.out&&o.type==='escalator'))&&!(out36&&q.type==='escalator'&&/\.[UD]$/.test(q.id)&&/\.U$/.test(q.id)!==up36))
+  let f=a.f,out36=A36?.leave(f),up36=/^B/.test(f.key),opts=f.moves.filter(q=>q.out&&!q.reserve38&&!(f.p.home38&&out36&&q.type==='escalator'&&q.path?.length&&(up36?-1:1)*q.path.at(-1)[2]>.8)&&(!a.wheel36||q.type==='main'||q.type==='elevator'&&q.id.includes('고객'))&&(!A36?.orderEsc||q.type!=='escalator'||q.stair||A36.orderEsc(f.key))&&(main==null||(q.type==='main')===main)&&(!f.nav.part||f.nav.same(a.x,a.y,q.out))&& !q.owner&&!(q.load>=(q.type==='elevator'?(out36&&f.p.home38?(a.wheel36?11:10):5):q.line?(out36?q.line.length:3)/* 안 계단 위 끝은 좁아 셋까지만, 문 닫는 때는 줄 자리만큼 */:LOAD36(f)))&&!(!a.wheel36&&a.noCar36&&q.type==='elevator'&&f.moves.some(o=>o.out&&o.type==='escalator'&&(!o.stair||!f.nav.part||f.nav.same(a.x,a.y,o.out)))/* 12층 동쪽에서는 서쪽 계단에 못 감 */)&&!(out36&&q.type==='escalator'&&/\.[UD]$/.test(q.id)&&/\.U$/.test(q.id)!==up36))
   let best=Infinity,v=port
   if(!v)for(let q of opts){
     let k=dsq(a.x-q.out[0],a.y-q.out[1])+(a.wheel36?0:240*random())+(q.load||0)*(out36?(f.p.home38&&q.type==='escalator'?45:24):90)
@@ -841,7 +841,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
   return q.open36!=null&&o>.95&&time-q.open36<(q.f?.p.home38?4.85:4.2)&&q.n36<6&&time>=q.next36&&!q.rider
  }
  function arriving(q){if(lift.pass)return lift.pass(q,true);const o=lift.open(q.id),was=q.was??1;q.was=o;if(!(o>0)&&!(q.callAt>time-9)){q.callAt=time;lift.call(q.id)}return o>was&&o<.95&&!q.rider}
- function waitRide(a){stop(a,'liftWait',a.hasBag?21:10);a.due=time+(a.car36&&!a.wheel36&&a.f.moves.some(q=>q.out&&q.type==='escalator')?22:60)}
+ function waitRide(a){stop(a,'liftWait',a.hasBag?21:10);a.due=time+(a.car36&&!a.wheel36&&a.f.moves.some(q=>q.out&&q.type==='escalator'&&(!q.stair||!a.f.nav.part||a.f.nav.same(a.x,a.y,q.out)))?22:60)}
  function path6(pts){let l=[0];for(let i=1;i<pts.length;i++)l.push(l[i-1]+Math.hypot(pts[i][0]-pts[i-1][0],pts[i][1]-pts[i-1][1],pts[i][2]-pts[i-1][2]));return l}
  function board(a,q,out){
    let pts=out&&(q.type==='escalator'||a.car36)?[[a.x,a.y,0],...q.path.slice(q.stair?0:1)]:q.path;if(out&&a.car36){const n=q.n36++,e=pts.at(-1),d=pts.at(-2),L=Math.hypot(e[0]-d[0],e[1]-d[1])||1,s=(e[0]-d[0])/L,c=(e[1]-d[1])/L,w=(home38?[0,-.548,.548,0,-.548,.548]:[0,-.48,.48,0,-.48,.48])[n],h=n<3?.28:-.3;q.next36=time+.55;pts=[...pts.slice(0,-1),[e[0]+c*w+s*h,e[1]-s*w+c*h,e[2]]]}
