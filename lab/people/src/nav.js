@@ -118,8 +118,8 @@ function buildNav(d,key){
     links[8*a+deg[a]++]=ids[b]
    }
  }
- // 화장실·탈의실·수유실 칸: 거닐거나 비켜 서거나 처음 자리를 정할 때 안 들어감. 값 = 누가 쓰는 곳인가(F 여자 · M 남자 · A 가족)
- const privyAt=(x,y)=>{let r='';for(const q of d.privy||[])if(inside(q.p,x,y)&&(!r||q.sex!=='A'))r=q.sex;return r},privy=new Uint8Array(N);if(d.privy?.length)for(let i=0;i<N;i++){const w=privyAt(X[i],Y[i]);if(w)privy[i]=' FMAN'.indexOf(w)}
+ // 화장실·탈의실·수유실 칸: 거닐거나 비켜 서거나 처음 자리를 정할 때 안 들어감. 값 = 누가 쓰는 곳인가(F 여자 · M 남자 · A 가족 · N 수유실 · S 스크린 앞과 의자 줄 사이: 앉으러 가고 나오는 사람만, 광수 12/29)
+ const privyAt=(x,y)=>{let r='';for(const q of d.privy||[])if(inside(q.p,x,y)&&(!r||q.sex!=='A'))r=q.sex;return r},privy=new Uint8Array(N);if(d.privy?.length)for(let i=0;i<N;i++){const w=privyAt(X[i],Y[i]);if(w)privy[i]=' FMANS'.indexOf(w)}
  // body: 의자에 드나들 때는 몸을 옆으로 틀어 .18 m 로 봄(식탁 밑에 밀어 넣은 의자)
  function nearest(x,y,r=.9,chair=-1,body=0){
    const strict=true
@@ -138,7 +138,7 @@ function buildNav(d,key){
  // Dial buckets keep per-destination flow fields cheap. Leave the half-metre
  // behind the chairs to their occupants. Prefer a through aisle passable both ways.
  const cache=new Map(),cost=new Uint8Array(N),buckets=Array.from({length:32},()=>[])
- for(let i=0;i<N;i++)cost[i]=free(X[i],Y[i],.665)?0:free(X[i],Y[i],.52)?1:free(X[i],Y[i],.411)?3:8
+ for(let i=0;i<N;i++)cost[i]=(free(X[i],Y[i],.665)?0:free(X[i],Y[i],.52)?1:free(X[i],Y[i],.411)?3:8)+(privy[i]===5?8:0)/* 스크린 앞·의자 줄 사이: 앉았다 나올 때 다른 줄 앞으로 질러가지 않고 가까운 끝으로 나와 돌아감 */
  // 39 · active walkers already own their fields. Cache only a small hot set strongly.
  const cap39=globalThis.ANS_MEMORY39?Math.max(8,Math.min(64,Math.floor(2097152/(N*2)))):420
  const live39=globalThis.ANS_MEMORY39&&typeof WeakRef==='function'?new Map():null

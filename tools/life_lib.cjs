@@ -1,4 +1,4 @@
-// 사람 이어지기(life27) 시험 틀: 게임이 쓰는 층 자료·사람 엔진 원본으로 층 하나를 연 것과 같은 상태를 만듦. 화면·Audit·옷장은 없음
+// 사람 이어지기(life27) 시험 틀: 게임이 쓰는 층 자료·사람 엔진 원본으로 층 하나를 연 것과 같은 상태를 만듦. 화면·옷장은 없음. 화면이 쓰는 규칙 묶음(audit36~38B·people40)은 page_rules.cjs 로 읽음
 const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..'),A26=path.join(ROOT,'lab/gpt/a26/packs'),SRC=path.join(ROOT,'lab/people/src')
 const read=f=>fs.readFileSync(path.join(A26,f+'.js'),'utf8'),win=(f,w={})=>{new Function('window',read(f))(w);return w}
 const M=win('people-body').STAFF6_DATA.models,FOLK=Object.keys(M).filter(k=>M[k].sex&&!M[k].kid).map(k=>M[k].sex)
@@ -8,14 +8,16 @@ const E=new Function(js+'\nreturn {simulation,createTouch,carry6,createStore6,cr
 // 게임에서 옷 입어 보기(outfit36)가 하는 일은 빼고 '일행이 있는 층' 표시만 흉내 냄 → 2~6층·위층에도 손님의 45 % 가 게임처럼 일행으로 나옴(NOPARTY=1 이면 뺌)
 if(!process.env.NOPARTY)globalThis.Outfit36={make:()=>({staff(){},tick(){},frame(){},regroup:()=>false,leash:()=>false,follow:()=>false})}
 const copy=o=>Array.isArray(o)?o.map(copy):ArrayBuffer.isView(o)?o.slice():o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,copy(v)])):o // 함수가 든 자료(8~10층 손 자리표)도 베낌
+globalThis.location??={search:'?people=1&clock36=.3&life27=1',href:'',hash:''}
+const RULES=require('./page_rules.cjs').load()
 const cache={}
 function load(FL){return cache[FL]??=(()=>{const data=win('people-'+FL).PEOPLE_FLOOR[FL];let touch=null;try{touch=win('people-touch-'+FL).PEOPLE_TOUCH[FL]}catch(e){}return {data,touch}})()}
 function open(FL,{seed=121921,audit=true}={}){ // seed 는 게임과 같이 층마다 늘 같은 값
  const {data:src,touch:TD}=load(FL),data=structuredClone(src),store=TD&&data.F.gear?E.createStore6(data.F,{ground:data.ground,floor:FL}):null
  let tc=null;const strict=true,carry=(a,bag)=>E.carry6(a,{floor:FL,bag,ground:data.ground,female:FOLK[a.face6]==='F'})
  const s=E.simulation({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},data.guests,seed,audit,null,FOLK,{family:false,touch:TD?tc=E.createTouch(copy(TD),{onMove:(...v)=>store?.X.moved(...v)}):null,carry,ext:store?(FL==='1F'?store.ext:E.serve26(store,{ground:data.ground})):undefined,play:PLAY,food:data.F.gear&&!data.F.retail?E.createFoodhall({[FL]:data.D},{...data.P,floors:{[FL]:data.F}},{ground:data.ground,female:a=>FOLK[a.face6]==='F'}):null})
- const f=s.frames[FL];let last=0
- const run=sec=>{for(let i=0,n=Math.round(sec*20);i<n;i++){s.advance(1/20,FL,true);if(tc){tc.advance(s.clock);for(const [id,q] of tc.acts)s.roster[id-1].reach6=q.sample(s.clock,{});if(s.clock-last>4){last=s.clock;for(const q of tc.needs(s.clock,40))tc.fill(q)}}}}
+ const f=s.frames[FL];let last=0;RULES.live(s,FL)
+ const run=sec=>{for(let i=0,n=Math.round(sec*20);i<n;i++){RULES.tick(1/20);s.advance(1/20,FL,true);if(tc){tc.advance(s.clock);for(const [id,q] of tc.acts)s.roster[id-1].reach6=q.sample(s.clock,{});if(s.clock-last>4){last=s.clock;for(const q of tc.needs(s.clock,40))tc.fill(q)}}}}
  return {key:FL,s,f,tc,store,run,data}
 }
 // 진짜 번호 장부(identity36.js)를 옷장 없이 붙임

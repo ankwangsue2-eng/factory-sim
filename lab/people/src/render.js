@@ -56,23 +56,28 @@ const kind6=a=>a.pose+(a.target?64:0)+(a.play6?128:0)+(a.goal?256:0)+(a.sit4>=.9
 function reuse6(a,i,out,styles,time){
  const m=a.mat6,h=a.screenHeight;if(!m||a.cue29||h>=60)return false
  const past=time-m.t;if(!(past>=0&&past<.6))return false
+ // 자세가 바뀌었으면 한 틀 거르는 동안(0.12초)에도 다시 풂: 앉은 것으로 바뀐 손님이 선 관절로 한 장 그려졌음(16층 메뉴 보는 손님 80·77)
+ if(m.kind!==kind6(a))return false
+ // 앉거나 일어나는 도중에는 같은 칸(512)이라도 다시 풂: 거의 다 일어난 사람(0.03)을 반쯤 앉은 관절(0.6)로 한 장 그렸음
+ if(Math.abs((a.sit4||0)-m.sit)>.04)return false
  const calm=globalThis.ANS_CALC46!==false,turn=(a.id+turn6)&1
  // 전체 보기(키 16점 아래)는 느린 폰에서도 절반씩: 손발은 두어 점 안에서만 늦고 몸은 제자리로 옮겨짐
  if(!(past<.12&&turn)){
-  if(!calm||m.kind!==kind6(a)||!(h<16&&turn)&&!(past<.25&&past<(.75+.25*(a.id*.618%1))*.9/((a.walk>.03||m.walk>.03?1.5:.5)*h)))return false
+  if(!calm||!(h<16&&turn&&(m.used<0||m.used===time)/* 느린 폰에서 두 장을 이어 옮겨 쓰면 다리가 굳은 채 미끄러짐 */)&&!(past<.25&&past<(.75+.25*(a.id*.618%1))*.9/((a.walk>.03||m.walk>.03?1.5:.5)*h)))return false
  }
  // 1 m 넘게 옮겨 간 사람은 다시 풂: 전에는 지난 자리에 그대로 그려 남과 겹쳤음(3층 일행 둘 0.08 m)
  if(Math.abs(a.rx-m.x)+Math.abs((a.lift6||0)-m.y)+Math.abs(a.ry-m.z)>=1)return false
  const at=i*ROW;out.set(m.o,at);styles.set(m.s,i*20)
  if(calm){const x=a.rx-m.x,z=a.ry-m.z,y=(a.lift6||0)-m.y;if((x||y||z)&&Math.abs(x)+Math.abs(y)+Math.abs(z)<1)for(let k=at+3,e=at+ROW;k<e;k+=12){out[k]+=x;out[k+4]+=y;out[k+8]+=z}}
+ m.used=time
  return true
 }
 function keep6(a,i,out,styles,time){
  if(a.screenHeight>=60)return
- const m=a.mat6||(a.mat6={o:new Float32Array(ROW),s:new Float32Array(20),t:0,x:0,y:0,z:0,walk:0,kind:0})
+ const m=a.mat6||(a.mat6={o:new Float32Array(ROW),s:new Float32Array(20),t:0,x:0,y:0,z:0,walk:0,kind:0,sit:0,used:-1})
  globalThis.Calc46?.(a,m,out,i*ROW,time) // 재기용: 다시 풀기 바로 전의 어긋남(tools/pose_gap.py)
  m.o.set(out.subarray(i*ROW,i*ROW+ROW));m.s.set(styles.subarray(i*20,i*20+20));m.t=time
- m.x=a.rx;m.y=a.lift6||0;m.z=a.ry;m.walk=a.walk;m.kind=kind6(a)
+ m.x=a.rx;m.y=a.lift6||0;m.z=a.ry;m.walk=a.walk;m.kind=kind6(a);m.sit=a.sit4||0;m.used=-1
 }
 function createPose(){
  const rig=createRig()
@@ -100,9 +105,9 @@ function createPose(){
 const MID6=.27
 function holdFeet(a){
  const F=a.foot;if(!F||a.stool||a.wheel36||a.bed36)return
- const H=a.stature,cx=(F[0].x+F[1].x)/2-a.rx,cy=(F[0].y+F[1].y)/2-a.ry,c=Math.hypot(cx,cy),k=c>MID6*H&&!(a.sit4>.02)&&!a.seat9?1-MID6*H/c:0,held=a.kid6||a.play6?.name==='holdHands',m=(held&&!(a.sit4>.02)&&!a.seat9?a.kid6?.30/* 아이는 선 골반이 키의 0.84(어른 0.92)라 0.35 만 뻗어도 0.73 으로 꺼짐(16층 110) */:.34/* 손잡고 걷는 아이·어른: 한 발이 키의 0.41~0.44 까지 뻗어 골반이 0.75 아래로 꺼졌음(6·10·13층) */:!(a.sit4>.02)&&!a.seat9&&a.pose!==11?.38/* 서둘러 걷는 어른도 0.46 까지 뻗어 주저앉은 모양(5층 330) */:.6)*H
+ const H=a.stature,cx=(F[0].x+F[1].x)/2-a.rx,cy=(F[0].y+F[1].y)/2-a.ry,c=Math.hypot(cx,cy),k=c>MID6*H&&!(a.sit4>.02)&&!a.seat9?1-MID6*H/c:0,held=a.kid6||a.play6?.name==='holdHands',m=(held&&!(a.sit4>.02)&&!a.seat9?a.kid6?.26/* 아이는 선 골반이 키의 0.84(어른 0.92)라 0.31 만 뻗어도 0.75 로 꺼짐(16층 110, 화장실 가는 부모 손을 잡고 걷는 아이) */:.34/* 손잡고 걷는 아이·어른: 한 발이 키의 0.41~0.44 까지 뻗어 골반이 0.75 아래로 꺼졌음(6·10·13층) */:!(a.sit4>.02)&&!a.seat9&&a.pose!==11?.38/* 서둘러 걷는 어른도 0.46 까지 뻗어 주저앉은 모양(5층 330) */:.6)*H
  // 두 발 사이가 가장 큰 보통 걸음(키의 0.74)을 넘으면 가운데로 모음: 느린 화면에서 서둘러 걷는 아이가 다리를 찢은 모양이 됐음(12/27 5층)
- const wx=F[1].x-F[0].x,wy=F[1].y-F[0].y,W=Math.hypot(wx,wy);const w7=(a.kid6?.5:held?.56:.62)*H/* 아이는 다리를 더 모음: 골반이 기어가는 높이까지 낮아지던 것(7층 12/28) */;if(W>w7&&!(a.sit4>.02)){const q=(1-w7/W)/2;F[0].x+=wx*q;F[0].y+=wy*q;F[1].x-=wx*q;F[1].y-=wy*q}
+ const wx=F[1].x-F[0].x,wy=F[1].y-F[0].y,W=Math.hypot(wx,wy);const w7=(a.kid6?.48:held?.56:.62)*H/* 아이는 다리를 더 모음: 골반이 기어가는 높이까지 낮아지던 것(7층 12/28) */;if(W>w7&&!(a.sit4>.02)){const q=(1-w7/W)/2;F[0].x+=wx*q;F[0].y+=wy*q;F[1].x-=wx*q;F[1].y-=wy*q}
  for(const f of F){if(k){f.x-=cx*k;f.y-=cy*k}const p=f.x-a.rx,w=f.y-a.ry,e=Math.hypot(p,w);if(e>m){f.x=a.rx+p*m/e;f.y=a.ry+w*m/e}}
 }
 // 그림 자리만 옮길 때는 꼭 이것으로: 몸과 발을 같이 옮김(몸만 옮기면 발이 뒤에 남아 다리가 뻗음)

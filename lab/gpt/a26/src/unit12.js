@@ -1141,7 +1141,7 @@
  }
  function stairPlinth(n,q,origin){
   const [x0,y0,x1,y1]=q.box;
-  const prof=n===241?[[y0,.025],[56.03,1.96],[57.53,1.96],[y1,2.399]]:
+  const prof=n===241?[[y0,.025],[56.03,1.93],[57.53,1.93]/* 1.96 이면 위쪽 단 안쪽 구석으로 1 cm 삐져나와 밝은 줄이 보였음 */,[60.19,3.684],[y1,3.82]] /* 장부 42(광수 12/29 06:00): 위쪽 계단 끝까지 벽, 윗변은 콘크리트 계단판 속. 60.19 = 12층 보기에서 벽 끝을 접는 자리(index.html STAIR42) */:
    n===242?[[y0,.026],[54.37,1.96],[y1,1.96]]:[[y0,3.193],[54.37,2.077],[54.37,1.96],[y1,1.96]];
   const at=(X,Y,h)=>V(X,Y,h+origin);
   for(let i=1;i<prof.length;i++){
@@ -1177,6 +1177,7 @@
    for(let t of [-1,1])b(t*.265,0,.012,.019,.046,1.19,brass);
    group='below';
    for(let [n,r]of p.below){
+    if(r.kind==='bench'&&r.room==='미디어아트관')continue // upper.js Seat43 이 그림
     const start=solid.length,at=sets.finish.idx.length;
     local(r.box);const z=-4.2;
     if(r.kind==='ticket'){
@@ -1727,6 +1728,7 @@
 
  function layout(){
   for(const [j,r]of p.items){
+   if(r.kind==='bench'&&r.room==='미디어아트관')continue // upper.js Seat43 이 그림
    const k=r.kind;index=j;group=k;H=r.h;
    local(r.box,look(j,r));log.byType[k]=(log.byType[k]||0)+1;
    const first=solid.length,begin=sets.finish.pos.length;

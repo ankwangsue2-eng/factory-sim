@@ -7,6 +7,7 @@ const fs=require('fs'),path=require('path'),ROOT=path.join(__dirname,'..'),SRC=p
 const args=process.argv.slice(2),OLD=args.includes('--옛'),[FL,MIN=10,SEED=121921]=args.filter(a=>!a.startsWith('--')).map((v,i)=>i?+v:v)
 if(!FL){console.log('쓰기: node tools/people_door_check.cjs <층> [분] [시작값] [--옛]');process.exit(2)}
 const js=['body','attention','rig','shader','render','reach','touch','foodview','serve26','retail6','things','moving','hands','store6','push','machine','doors','foodhall','props6','nav','motion','seats9','family6','party','sim','people'].filter(n=>fs.existsSync(path.join(SRC,n+'.js'))).map(n=>fs.readFileSync(path.join(SRC,n+'.js'),'utf8').replace(/if\(typeof module!=='undefined'\)module\.exports=.*$/m,'')).join('\n')
+const rules=require('./page_rules.cjs').load()// 화면과 같은 규칙
 const E=new Function(js+'\nreturn {simulation,createTouch,carry6,createStore6,createFoodhall,serve26}')()
 const d=JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/floors',FL+'.json'))),doors=JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/doors',FL+'.json'))),TD=(()=>{try{const w={};new Function('window',fs.readFileSync(path.join(ROOT,'lab/gpt/a26/packs/people-touch-'+FL+'.js'),'utf8'))(w);return w.PEOPLE_TOUCH[FL]}catch(e){return null}})()
 if(OLD)delete d.F.doors
@@ -16,8 +17,8 @@ const call={},lift={open:id=>time>=call[id]&&time<call[id]+4.6?min(1,(time-call[
 const s=E.simulation(DD,PP,d.guests||320,SEED,process.env.LOG?2:true,lift,FOLK,TD?{touch:tc=E.createTouch(TD,{onMove:(...v)=>store?.X.moved(...v)}),carry:(a,bag)=>E.carry6(a,{floor:FL,bag,ground:d.ground}),ext:store?E.serve26(store,{ground:d.ground}):undefined,food:gear&&!d.F.retail?E.createFoodhall(DD,PP,{ground:d.ground,female:a=>FOLK[a.face6]==='F'}):null}:{}),f=s.frames[FL]
 const W=s.ways,live=new Map((W?.all||[]).map(q=>[q.i,q])),was=new Map(),n={},shut=[],leafHit=new Map(),used={};let cross=0
 const state=(q,a)=>{const w=live.get(q.i);if(w)return W.open(w);return q.kind==='open'||q.kind==='held'?1:q.kind==='ev'?(a.ride6?.port?.id?lift.open(a.ride6.port.id):0):0}
-s.advance(0,FL,true);const t0=Date.now()
-for(let i=0;i<MIN*1200;i++){s.advance(1/20,FL,true);time=s.clock;if(tc){tc.advance(s.clock);for(const [id,q] of tc.acts)s.roster[id-1].reach6=q.sample(s.clock,{});if(i%200===0)for(const q of tc.needs(s.clock,45))tc.fill(q)}
+rules.live(s,FL);s.advance(0,FL,true);const t0=Date.now()
+for(let i=0;i<MIN*1200;i++){rules.tick(1/20);s.advance(1/20,FL,true);time=s.clock;if(tc){tc.advance(s.clock);for(const [id,q] of tc.acts)s.roster[id-1].reach6=q.sample(s.clock,{});if(i%200===0)for(const q of tc.needs(s.clock,45))tc.fill(q)}
  for(const a of s.active){if(!a.f&&!a.ride6){was.delete(a);continue}const p=was.get(a),x=a.rx,z=a.ry;was.set(a,[x,z]);if(!p||hypot(x-p[0],z-p[1])>.8)continue
   for(const q of doors){if(abs(q.x-x)>2.6||abs(q.z-z)>2.6)continue
    const L=(X,Z)=>[(X-q.x)*q.u[0]+(Z-q.z)*q.u[1],(X-q.x)*q.n[0]+(Z-q.z)*q.n[1]],A=L(...p),B=L(x,z)

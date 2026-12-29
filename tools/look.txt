@@ -1,10 +1,17 @@
+# 사람 이어지기 다섯째: 고친 몸 검사로 다녀온 뒤 2·7층·지하 1층, 켬 세 번·끔 세 번(떠나 있던 초 30·60·120)
+Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out/켬30 2F,7F,B1 .3 40
+Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out/켬60 2F,7F,B1 .3 40
+Q='&life27=1' BACK=6F:120 python3 tools/body_check.py out/켬120 2F,7F,B1 .3 40
+Q='&life27=0' BACK=6F:30 python3 tools/body_check.py out/끔30 2F,7F,B1 .3 40
+Q='&life27=0' BACK=6F:60 python3 tools/body_check.py out/끔60 2F,7F,B1 .3 40
+Q='&life27=0' BACK=6F:120 python3 tools/body_check.py out/끔120 2F,7F,B1 .3 40
 # 사람 이어지기 넷째: 7층·지하 1층 몸 검사를 떠나 있던 시간만 바꿔 켬 세 번·끔 세 번(한 번 걸린 것이 이어 놓기 탓인지)
-Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out30 7F .3 40; Q='&life27=1' BACK=1F:30 python3 tools/body_check.py out30 B1 .3 40
-Q='&life27=1' BACK=6F:100 python3 tools/body_check.py out100 7F .3 40; Q='&life27=1' BACK=1F:100 python3 tools/body_check.py out100 B1 .3 40
-Q='&life27=1' BACK=6F:150 python3 tools/body_check.py out150 7F .3 40; Q='&life27=1' BACK=1F:150 python3 tools/body_check.py out150 B1 .3 40
-Q='&life27=0' BACK=6F:30 python3 tools/body_check.py out/off30 7F .3 40; Q='&life27=0' BACK=1F:30 python3 tools/body_check.py out/off30 B1 .3 40
-Q='&life27=0' BACK=6F:100 python3 tools/body_check.py out/off100 7F .3 40; Q='&life27=0' BACK=1F:100 python3 tools/body_check.py out/off100 B1 .3 40
-Q='&life27=0' BACK=6F:150 python3 tools/body_check.py out/off150 7F .3 40; Q='&life27=0' BACK=1F:150 python3 tools/body_check.py out/off150 B1 .3 40
+# Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out30 7F .3 40; Q='&life27=1' BACK=1F:30 python3 tools/body_check.py out30 B1 .3 40
+# Q='&life27=1' BACK=6F:100 python3 tools/body_check.py out100 7F .3 40; Q='&life27=1' BACK=1F:100 python3 tools/body_check.py out100 B1 .3 40
+# Q='&life27=1' BACK=6F:150 python3 tools/body_check.py out150 7F .3 40; Q='&life27=1' BACK=1F:150 python3 tools/body_check.py out150 B1 .3 40
+# Q='&life27=0' BACK=6F:30 python3 tools/body_check.py out/off30 7F .3 40; Q='&life27=0' BACK=1F:30 python3 tools/body_check.py out/off30 B1 .3 40
+# Q='&life27=0' BACK=6F:100 python3 tools/body_check.py out/off100 7F .3 40; Q='&life27=0' BACK=1F:100 python3 tools/body_check.py out/off100 B1 .3 40
+# Q='&life27=0' BACK=6F:150 python3 tools/body_check.py out/off150 7F .3 40; Q='&life27=0' BACK=1F:150 python3 tools/body_check.py out/off150 B1 .3 40
 # 사람 이어지기 셋째 확인: 몸 검사(층에 다녀온 뒤, 켬·끔) + 1층 바깥문 + 6층 문
 # Q='&life27=1' BACK=3F:60 python3 tools/body_check.py out 2F .3 40; Q='&life27=0' BACK=3F:60 python3 tools/body_check.py out/off 2F .3 40
 # Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out 7F .3 40; Q='&life27=0' BACK=6F:60 python3 tools/body_check.py out/off 7F .3 40
@@ -35,3 +42,17 @@ Q='&life27=0' BACK=6F:150 python3 tools/body_check.py out/off150 7F .3 40; Q='&l
 # python3 tools/ledger_shots.py out 13F 14F 15F 16F 17F
 # sh tools/vmd_people.sh out 1F:160 8F 9F 10F
 # sh tools/vmd_people.sh out 2F 3F 4F 5F 6F 7F
+# 16·17층 몸 검사 세 번씩: 걸린 순간의 속값(앞뒤 여섯 장)을 기록에 남김
+# python3 tools/body_check.py out/16F_1 16F .3 40
+# python3 tools/body_check.py out/16F_2 16F .3 40
+# python3 tools/body_check.py out/16F_3 16F .3 40
+# python3 tools/body_check.py out/17F_1 17F .3 40
+# python3 tools/body_check.py out/17F_2 17F .3 40
+# python3 tools/body_check.py out/17F_3 17F .3 40
+# 몸 검사가 지금 시각에 그린 몸을 재게 고친 뒤 확인(단계 45)
+# python3 tools/body_check.py out/16F_1 16F .3 40
+# python3 tools/body_check.py out/16F_2 16F .3 40
+# python3 tools/body_check.py out/17F_1 17F .3 40
+# python3 tools/body_check.py out/17F_2 17F .3 40
+# python3 tools/body_check.py out/B1_1 B1 .3 40
+# python3 tools/body_check.py out/B1_2 B1 .3 40

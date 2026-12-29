@@ -12,9 +12,10 @@ const stats={on,passes:0,uploaded:0,frames:0,freed:0,sweeps:0,longest:0,last:nul
 const BYTES={6408:4,6407:4,1023:4,1022:4,1028:1,1030:2,1029:1,1031:2}
 let token=0,busy=null,looked=0
 // 고친 데만 올리기(12/29). part = [lo, lo+n) 만 바뀜. 아직 안 올라간 앞 고침이 있으면 합침. diff = 새 내용 src 의 앞 k 칸을 견줘 넣고 다른 데만 올림
+const whole46=!!G.OFF46?.has('part')/* 시험: 옛 방식대로 통째로 올림 */
 N.part=(a,lo,n)=>{
  const d=R.attributes26.get(a),r=a.updateRange
- if(!d)r.count=-1/* 처음 올릴 때 어차피 통째로 올라감 */
+ if(!d||whole46)r.count=-1/* 처음 올릴 때 어차피 통째로 올라감 */
  else if(d.version===a.version){r.offset=lo;r.count=n}
  else if(a.part46===a.version&&r.count>0){const e=Math.max(r.offset+r.count,lo+n);r.offset=Math.min(r.offset,lo);r.count=e-r.offset}
  else r.count=-1
@@ -43,6 +44,7 @@ function kept(a){
  const d=Object.getOwnPropertyDescriptor(a,'array')
  return !!d&&(!!d.get||!!d.value?.length||!a.count)
 }
+const geoSize=g=>{let n=g.index?attrSize(g.index):0;for(const k in g.attributes)n+=attrSize(own(g.attributes[k]));return n}
 const lone=o=>(o._listeners?.dispose?.length||0)<=1/* 우리 말고 '버릴 때' 를 기다리는 곳이 있으면 안 건드림 */
 function can(g){/* 'dispose' 를 알리지 않고 그래픽카드 것만 내리므로 듣는 곳(비 자국·가림 계산)이 있어도 됨 */
  if(g.index&&!kept(g.index))return false
@@ -227,14 +229,14 @@ function tend(real){
 }
 
 // 한 번 그리는 셈만 함: 올리기·그리기·지우기를 잠깐 비워 두고 무엇이 필요한지만 적음
-function look(run){
+function look(run,queue=true){/* queue = 처음 보는 셰이더를 줄(link46)에 세워 두고 몇 개인지 셈. 층을 열 때는 안 함: 올리기가 끝난 뒤 firsts 가 함(도안팀 24번) */
  if(firstOn)hook()
  const at=R.attributes26,up=at.update,clear=R.clear,shadow=R.shadowMap.needsUpdate
  const need={attr:new Map(),tex:new Set(),geo:new Set(),scenes:new Set(),mats:new Set(),news:new Set()}
  const note=(a,type)=>{a=own(a);if(a&&!need.attr.has(a))need.attr.set(a,type)}
  at.update=note;R.clear=()=>{}
  const draw46=R.renderBufferDirect
- R.renderBufferDirect=(cam,scene,g,m,o,q)=>{if(firstOn){const p=ask(cam,scene,g,m,o,q);if(p&&!known.has(p))need.news.add(p)}if(scene)need.scenes.add(scene);need.mats.add(m);need.geo.add(g);if(g.index)note(g.index,34963);maps(m,t=>need.tex.add(t));if(scene?.environment?.isTexture)need.tex.add(scene.environment)}
+ R.renderBufferDirect=(cam,scene,g,m,o,q)=>{if(firstOn&&queue){const p=ask(cam,scene,g,m,o,q);if(p&&!known.has(p))need.news.add(p)}if(scene)need.scenes.add(scene);need.mats.add(m);need.geo.add(g);if(g.index)note(g.index,34963);maps(m,t=>need.tex.add(t));if(scene?.environment?.isTexture)need.tex.add(scene.environment)}
  later.clear();G.GPU46.dry=true
  try{run()}finally{G.GPU46.dry=false;at.update=up;R.renderBufferDirect=draw46;R.clear=clear;R.shadowMap.needsUpdate=shadow;R.setRenderTarget(null)}
  for(const g of need.geo)for(const k in g.attributes)note(g.attributes[k],34962)
@@ -242,6 +244,7 @@ function look(run){
 }
 function dropGeo(g,keep){
  let n=0
+ drawn.delete(g)
  R.states26.releaseStatesOfGeometry(g)
  for(const a of [g.index,...Object.values(g.attributes)]){if(!a||keep.has(own(a)))continue;const s=attrSize(a);if(s){n+=s;R.attributes26.remove(a)}}
  return n
@@ -270,6 +273,10 @@ function missing(need){
 }
 async function send(need,my){
  const list=missing(need)
+ if(!list.length||!G.Link46)return sendAll(list,my)
+ try{await G.Link46.rest(()=>my===token&&!lost());return my===token&&!lost()?await sendAll(list,my):0}finally{G.Link46.go()}
+}
+async function sendAll(list,my){
  let start=performance.now(),sum=0,total=0,since46=0
  for(let i=0;i<list.length;i++){
   const [tex,o,type]=list[i]
@@ -310,23 +317,28 @@ async function linked(my,max=30000){
 // 한 번도 안 그린 셰이더를 쓰는 물건만 한 점짜리 칸에 몇 개씩 그려 보고, 그래픽카드가 끝냈다고 할 때까지 기다렸다 다음 몇 개를 함.
 // 빨리 끝나면 두 배씩 늘리고 느리면 줄임. 화면은 앞 그림 그대로 두므로 보이는 것은 같음. 끄기 &first46=0
 const firstOn=on&&new URLSearchParams(location.search).get('first46')!=='0'
-let known=new WeakSet(),raw46=null
+let known=new WeakSet(),drawn=new WeakSet()/* 이 그래픽카드가 한 번이라도 그려 본 모양·재료 */,raw46=null
 // 물건을 그리지 않고 '그릴 때 쓸 셰이더' 만 물어봄(12/29). 없으면 만들기를 걸어 두기만 하고 기다리지 않음.
 // 미리 걸기(Prelink26)는 양면 유리·자르는 면이 있는 재료를 빼고 등 수도 짐작이라, 빠진 것은 그리는 순간 하나씩 멈춰 서서 기다렸음(지하 1층 전체 보기 10초)
 // 묻는 사이 three 가 되비침 그림(환경)을 처음 굽는 일이 있음: 그 안쪽 그리기는 진짜로 다 함. 안 그러면 빈 그림이 구워져 바닥이 어두워짐(12/29)
 let clear46=null,update46=null
-function ask(c,s,g,m,o,q){
+function truly(fn,nested=raw46){
+ if(!raw46)return fn()
  const at=R.attributes26,u=at.update,k=R.clear,d=R.renderBufferDirect
- at.update=update46;R.clear=clear46;R.renderBufferDirect=function(...v){R.__ask=0;try{raw46.apply(R,v)}finally{R.__ask=2}}
+ at.update=update46;R.clear=clear46;R.renderBufferDirect=nested
+ try{return fn()}finally{at.update=u;R.clear=k;R.renderBufferDirect=d}
+}
+const within46=function(...v){R.__ask=0;try{raw46.apply(R,v)}finally{R.__ask=2}}
+function ask(c,s,g,m,o,q){
  R.__ask=2;R.__asked=null
- try{raw46.call(R,c,s,g,m,o,q)}finally{R.__ask=0;at.update=u;R.clear=k;R.renderBufferDirect=d}
+ try{truly(()=>raw46.call(R,c,s,g,m,o,q),within46)}finally{R.__ask=0}
  return R.__asked
 }
 const linkedOnes=new WeakSet()
 function ready46(p){
  if(!p?.program||linkedOnes.has(p))return true
  const gl=R.getContext(),ext=gl.getExtension('KHR_parallel_shader_compile')
- if(ext&&gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)===false)return false
+ if(ext&&gl.getProgramParameter(p.program,ext.COMPLETION_STATUS_KHR)===false){G.Link46?.want(p.program);return false}
  linkedOnes.add(p);return true
 }
 // 첫 그리기를 나누는 동안 화면 대신 그리는 한 점짜리 판. 화면(캔버스)에 한 점이라도 그리면 크롬이 앞 그림을 비워 온통 빈 화면이 몇 초 보였음(12/29 지하 1층 흰 화면)
@@ -348,7 +360,7 @@ function hook(){
  if(raw46)return
  raw46=R.renderBufferDirect
  clear46=R.clear;update46=R.attributes26.update
- R.renderBufferDirect=function(c,s,g,m,o,q){raw46.call(this,c,s,g,m,o,q);const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p)}
+ R.renderBufferDirect=function(c,s,g,m,o,q){raw46.call(this,c,s,g,m,o,q);const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p);if(!drawn.has(g))drawn.add(g);if(!drawn.has(m))drawn.add(m);if(o&&!drawn.has(o)&&p)drawn.add(o)}
 }
 async function settle(my,max=20000){/* 그래픽카드가 여기까지 끝낼 때까지 */
  const gl=R.getContext(),f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t=performance.now()
@@ -373,29 +385,33 @@ async function firsts(run,again,my){
  let many=2
  for(let turn=0;turn<300;turn++){
   const draw=R.renderBufferDirect,clear=R.clear,shadow=R.shadowMap.needsUpdate,t=performance.now(),wait=new Set()
-  let n=0,left=0,inner=false,tris=0
+  let n=0,left=0,inner=false,tris=0,odd=0,mb=0
   at.update=(a,type)=>{if(inner||need1(a))up(a,type)}
   R.clear=function(...v){if(inner)clear.apply(R,v)}
   R.renderBufferDirect=function(c,s,g,m,o,q){
    // 물건 하나를 처음 그릴 때 three 가 그 안에서 따로 그리는 것(되비침 그림 굽기)은 온전히 다 그림. 안 그러면 반만 구워져 바닥이 어두워짐
    if(inner)return draw.call(R,c,s,g,m,o,q)
    const p=ask(c,s,g,m,o,q)
-   if(!p||known.has(p)||tried.has(p))return
+   if(!p)return
+   // 셰이더는 아는 것이라도 처음 그리는 모양·재료는 그래픽카드가 자료를 옮기고 고쳐 담느라 오래 걸림: 이것도 한 점으로 나누어 먼저 그림
+   const news=!known.has(p)&&!tried.has(p)
+   if(!news&&drawn.has(g)&&drawn.has(m))return
    if(!ready46(p)){wait.add(p);return}/* 아직 만드는 중: 다음 차례에 */
-   const T=heavy(g,o)
-   if(n>=many||n&&tris+T>4e5){left++;return}/* 한 번에 세모 40만까지 */
-   tris+=T
-   n++;tried.add(p);R.state.scissor(dot);R.state.setScissorTest(true)
+   const T=heavy(g,o),B=drawn.has(g)?0:geoSize(g)
+   if(news&&n>=many||odd>=200||n+odd&&(tris+T>(n||news?4e5:1e6)||mb+B>24e6)){left++;return}/* 한 번에 세모 40만(새 셰이더가 없으면 100만)·24 MB 까지 */
+   tris+=T;mb+=B
+   if(news)n++;else odd++
+   tried.add(p);R.state.scissor(dot);R.state.setScissorTest(true)
    inner=true;try{draw.call(R,c,s,g,m,o,q)}finally{inner=false}
   }
   const back=aside()
   try{run()}finally{at.update=up;R.renderBufferDirect=draw;R.clear=clear;R.shadowMap.needsUpdate=shadow;R.state.setScissorTest(false);back();R.setRenderTarget(null);again?.()}
-  row.n+=n;row.turns++
-  if(!n&&!wait.size)break
-  if(n){
+  row.n+=n;row.odd=(row.odd||0)+odd;row.turns++
+  if(!n&&!odd&&!wait.size)break
+  if(n||odd){
    if(!await settle(my))return
    const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms))
-   many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
+   if(n)many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
   }
   if(wait.size&&!left){// 다 될 때까지(또는 0.4초마다 된 것부터) 화면을 붙잡지 않고 기다림
    const all=[...wait];let ok=0
@@ -413,15 +429,17 @@ async function firsts(run,again,my){
 // run = 바로 뒤에 할 진짜 그리기와 같은 함수. again = 세느라 써 버린 '한 번만' 표시를 되돌리는 함수(되살린 뒤와 같은 길)
 async function prepare(run,again){
  if(!on||lost())return
- const my=++token,t=performance.now()
+ const my=++token,t=performance.now(),at=here46()
  let done
  const p=busy=new Promise(ok=>{done=ok})
  try{
-  const need=look(run);again?.()
+  const need=look(run,false);again?.()
   fitAll(need.scenes);queue46.length=0;lastPx=0
   const seen=performance.now()-t,freed=trim(need),sent=(await rest46(my),await send(need,my))
   await linked(my)
   if(my===token&&!lost())await firsts(run,again,my)
+  // 연 자리에서 곧바로 전체 보기로 넘어가도 문이 돌게(전에는 비어 있어 문을 건너뛰고 한 장에 몰려 6~9초 멈춤·끊김: 도안팀 21번)
+  if(my===token)seen46=at
   stats.passes++;stats.last={look:Math.round(seen),ms:Math.round(performance.now()-t),freed:Math.round(freed/1e6),sent:Math.round(sent/1e6)}
  }catch(e){console.warn('[gpu46] 한 번에 올림',e)}
  finally{guard46=2;if(busy===p)busy=null;done()}
@@ -431,12 +449,13 @@ async function prepare(run,again){
 // 물건·선명함은 그대로. 쓰던 것을 내리지는 않음(되돌아가면 또 올려야 하므로). 끄기 &gate46=0. true = 이번 장은 그리지 말 것
 const gateOn=on&&new URLSearchParams(location.search).get('gate46')!=='0'
 let seen46=null
+const here46=()=>({px:G.Mesh45.px(size),x:target.x,z:target.z,scene:(lower?activeKey:'OUT')+'/'+day})
 function ahead(run,again){
- if(!gateOn||busy||lost()||G.Open45?.active&&!G.Open45.painted)return false
- const px=G.Mesh45.px(size),q=seen46,scene=(lower?activeKey:'OUT')+'/'+day
+ if(!gateOn||busy||lost())return false
+ const now=here46(),q=seen46,{px,scene}=now
+ if(!q&&G.Open45?.active&&!G.Open45.painted)return false
  if(q&&q.scene===scene&&px<q.px*1.25&&px>q.px*.8&&Math.hypot(target.x-q.x,target.z-q.z)<size*.35)return false
- seen46={px,x:target.x,z:target.z,scene}
- if(!q)return false/* 층을 막 연 첫 장: prepare 가 이미 올림 */
+ seen46=now/* 층을 막 연 첫 장은 prepare 가 '여기까지 봤다' 를 적어 둠. 적힌 것이 없으면(하던 일이 끊김) 늘 세어 봄 */
  G.Prelink26?.arm(1500)
  const t=performance.now(),need=look(run);again?.()
  let bytes=0
@@ -452,26 +471,60 @@ function ahead(run,again){
 }
 // 가만히 보는 중에 처음 나타난 물건(옷 갈아입은 사람 등)의 셰이더가 아직 안 됐으면, 화면 전체를 멈추는 대신 그 물건만 몇 장 늦게 그림(12/29).
 // 한 번이라도 그려진 재료·층을 처음 여는 그림·한 장짜리 후처리는 빼고, 3초 넘게 걸리면 예전처럼 기다려 그림
-const pend46=new Map()
-function soft(p,scene,o){
- if(ready46(p)||!scene?.isScene||scene.children.length<2||!o.isMesh)return true
- const t=performance.now(),at=pend46.get(p)
- if(at===undefined){pend46.set(p,t);stats.soft=(stats.soft||0)+1;return false}
- return t-at>3000
+const over46=(p,t,at)=>{const s=G.Link46?G.Link46.sent(p.program):1;return !!s&&t-Math.max(s,at)>LATE}/* 낸 뒤로 센 시간(줄 서 있던 동안은 안 셈) */
+const pend46=new Map(),LATE=/[?&]t46=[^&]*late/.test(location.search)?60000:3000/* 이만큼 지나면 기다려 그림 */
+let came46=false/* 이번 장에 새 셰이더를 하나 그렸나 */
+// 이미 보이던 물건이 다른 셰이더로 바뀌어야 할 때(등이 하나 늘거나 줄 때·바깥 보도에도 같은 사람이 나올 때): 빼면 깜박이므로,
+// 이번 장을 화면에 내보내지 않고 앞 화면을 둔 채 셰이더가 될 때까지(3초까지) 기다렸다 다시 그림(12/29 지하 1층 들어간 6~15초 뒤 2.5초 멈춤)
+const hold46=new Map();let waited46=new WeakSet(),mute46=null
+function keep46(p){
+ if(ready46(p)||waited46.has(p)||!R.getRenderTarget())return true/* 화면에 바로 그리는 중이면 예전처럼 */
+ if(!hold46.has(p)){hold46.set(p,performance.now());stats.hold=(stats.hold||0)+1}
+ if(!mute46){
+  const c=R.clear,d=R.renderBufferDirect
+  R.clear=function(...v){if(R.getRenderTarget())c.apply(R,v)};R.renderBufferDirect=function(...v){if(R.getRenderTarget())d.apply(R,v)}
+  mute46=()=>{R.clear=c;R.renderBufferDirect=d;mute46=null}
+ }
+ return false
 }
-function softly(go){R.soft46=go&&firstOn&&!busy?soft:null}
+function holding(){
+ if(!hold46.size)return false
+ const t=performance.now()
+ for(const [p,at] of hold46)if(!ready46(p)&&!over46(p,t,at))return true
+ for(const p of hold46.keys())waited46.add(p)
+ hold46.clear();if(lower&&!loadingFloor)B5?.resize();dirty=true
+ return false
+}
+function soft(p,scene,o,had){
+ if(known.has(p)||!scene?.isScene||scene.children.length<2||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return true
+ if(had&&(R.getRenderTarget()||drawn.has(o)))return keep46(p)/* 화면에 바로 그리는 층(지하 1층)에서 아직 한 번도 안 보인 물건은 아래처럼 늦게 나타나게 */
+ const t=performance.now(),at=pend46.get(p)
+ if(ready46(p)){// 다 된 것도 처음 그리는 순간이 무거우므로 한 장에 하나만
+  if(!came46||at!==undefined&&t-at>LATE){came46=true;return true}
+  if(at===undefined)pend46.set(p,t)
+  return false
+ }
+ if(at===undefined){pend46.set(p,t);stats.soft=(stats.soft||0)+1;return false}
+ return over46(p,t,at)
+}
+function softly(go){
+ if(!go){if(!mute46)shots++;mute46?.()}
+ if(go)came46=false
+ R.soft46=go&&firstOn&&!busy?soft:null}
 function softDone(){
  if(!pend46.size)return
  const t=performance.now()
- for(const [p,at] of pend46)if(!ready46(p)&&t-at<=3000)return
- pend46.clear();if(lower&&!loadingFloor)B5?.resize();dirty=true
+ for(const [p,at] of pend46)if(!ready46(p)&&!over46(p,t,at))return
+ for(const p of pend46.keys())if(known.has(p)||over46(p,t,pend46.get(p)+1000))pend46.delete(p)/* 아직 안 그린 것은 남겨 다음 장에 하나 더 */
+ if(lower&&!loadingFloor)B5?.resize();dirty=true
 }
 // 다른 묶음이 '한 장에 다 하지 말고 나눠 달라' 고 맡긴 일(가까운 사람 얼굴·옷 그림 등): 한 장에 하나씩. 다시 맡기면 이어서 함
 const later=new Set()
 // 나누어 한 뒤의 첫 진짜 그리기 두 장은 앞 장을 카드가 끝낸 다음에만 그림(큐에 겹겹이 쌓여 윈도우가 그래픽을 껐다 켜던 것 막기). true = 이번 장은 쉼
 let guard46=0,fence46=null
 function queued(){
- if(lost()){guard46=0;fence46=null;return false}
+ if(lost()){guard46=0;fence46=null;hold46.clear();return false}
+ if(holding())return true
  const gl=R.getContext()
  if(guard46&&!fence46){guard46--;fence46={f:gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t:performance.now()};gl.flush();return true}
  if(!fence46)return false
@@ -481,14 +534,20 @@ function queued(){
  return false
 }
 // 화면이 다 그려져 멈춘 때까지 기다림(사진 찍는 검사용). 검사는 정해진 초 대신 이것을 기다릴 것
+// 할 일이 없는 것만으로는 모자람: 느린 컴퓨터에서는 다음 장이 아직 안 그려져 앞 자리 그림이 찍혔음(12/29 ci/54). 새로 한 장을 그리고 카드가 끝낸 것까지 봄
+let shots=0
 async function calm(max=60000){
- const t=performance.now()
- let still=0
- while(still<5&&performance.now()-t<max){
-  await boot.frame()
-  still=busy||pend46.size||fence46||guard46||loadingFloor||G.R6Health?.lost?0:still+1
+ const t=performance.now(),raf=()=>new Promise(ok=>{const id=setTimeout(ok,8000);requestAnimationFrame(()=>{clearTimeout(id);ok(1)})})
+ let still=0,base=-1,seen=0
+ while(performance.now()-t<max){
+  if(!await raf())continue/* 화면이 안 돌고 있음 */
+  if(busy||G.Link46?.busy||pend46.size||hold46.size||fence46||guard46||loadingFloor||G.R6Health?.lost){still=0;base=-1;continue}
+  if(base<0){base=shots;seen=0;dirty=true;continue}
+  if(shots===base)continue
+  if(!seen){seen=1;const gl=R.getContext(),f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();while(f&&!gl.isContextLost()&&gl.getSyncParameter(f,gl.SYNC_STATUS)!==gl.SIGNALED&&performance.now()-t<max)await raf();gl.deleteSync(f)}
+  if(++still>=3)return true
  }
- return still>=5/* 붙들지 않고 다섯 장 이어짐 = 지금 화면이 요즘 것 */
+ return false
 }
 // 곧 볼 자리의 셰이더를 쉬는 틈에 미리 걸어 둠(그리지도 기다리지도 않음): 지하 1층은 좁게 열리고 넓히는 순간 40여 개를 새로 만들며 10초 멈췄음
 function scout(run,again){
@@ -521,7 +580,7 @@ function total(){
 let last=0
 function stamp(now){N.t+=Math.min(100,Math.max(1,now-last));last=now}
 // 그래픽이 끊겼다 되살아난 뒤: 카드에 있던 것은 모두 사라짐
-function reset(){known=new WeakSet();side46=null;pend46.clear();N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0;seen46=null;guard46=0;fence46=null}
+function reset(){known=new WeakSet();drawn=new WeakSet();if(raw46)update46=R.attributes26.update/* 되살아나면 three 가 장부를 새로 만듦 */;side46=null;pend46.clear();hold46.clear();waited46=new WeakSet();N.geo.clear();N.tex.clear();fitted.clear();fb=null;job=null;queue46.length=0;seen46=null;guard46=0;fence46=null}
 // 한도를 넘었을 때만: 화면이 움직인 1.5초(적어도 15장) 동안 안 그린 것을 오래된 것부터
 const IDLE=1500
 function sweep(real){
@@ -547,5 +606,6 @@ function sweep(real){
  }
  stats.now=Math.round(n/1e6)
 }
-G.GPU46={on,stats,queued,softly,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
+if(G.Link46)G.Link46.idle=()=>{if(lost())return;if(lower&&!loadingFloor)B5?.resize();dirty=true}/* 미뤄 둔 그림을 마저 올리게 한 번 새로 그림 */
+G.GPU46={get shots(){return shots},on,stats,queued,softly,truly,calm,scout,later,dry:false,prepare,ahead,cancel,sweep,stamp,reset,fit,limit46,best46,get users(){return users},get waiting(){return !!(job||queue46.length)},total,look,get busy(){return busy}}
 })(globalThis)

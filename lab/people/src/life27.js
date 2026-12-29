@@ -29,7 +29,7 @@ const Life27=globalThis.Life27=(()=>{
   for(const a of sim.roster){
    if(!mans(a)||a.party29)continue
    if(odd(a)&&!a.swap36){rows.set(who(a),null);continue}
-   const s=a.state,r={act:'walk',go:false,left:1+Math.max(0,Math.min(40,(a.due-now)||0)),x:a.x,y:a.y,a:a.a,to:null,todo:Math.max(0,a.todo||0),trip:a.trip?{room:a.trip.room,left:Math.max(0,a.trip.left||0),buy:!!a.trip.buy}:null,ate:!!a.ate,sold:0,steps:0,crew:a.role==='employee'}
+   const s=a.state,r={act:'walk',go:false,left:1+Math.max(0,Math.min(40,(a.due-now)||0)),x:a.x,y:a.y,a:a.a,to:null,todo:Math.max(0,a.todo||0),trip:a.trip?{room:a.trip.room,left:Math.max(0,a.trip.left||0),buy:!!a.trip.buy}:null,ate:!!a.ate,fed:a.ate&&a.ateAt!=null?now-a.ateAt:0,sold:0,steps:0,crew:a.role==='employee'}
    const left=lo=>Number.isFinite(a.due)?Math.max(lo,a.due-now):8,shop=a.s||(a.meal6?.shop?.s)||a.eatery6
    if(!a.f){r.act='out';r.left=s==='outside'?Math.max(.5,a.due-now):4;r.back=s==='liftIn'||s==='rideIn';if(s==='rideOut')r.exit=gate(a,a.ride6?.port)}
    else if(a.wc33){r.act='walk'}
@@ -90,7 +90,7 @@ const Life27=globalThis.Life27=(()=>{
    if(f.outing&&!r.crew&&rnd()<.11){const v=pick(f.outing.filter(good),v=>v.q);if(v){send('sit',v.q,0,{v:f.rests.indexOf(v)});return}}
    if(up&&rnd()<(f.b?.33:.69)){const L=A.scenes||=up.choices.map((c,i)=>[c,i]).filter(([c])=>!/show|worker/.test(c.flags)&&c.points.length);const e=pick(L,([c])=>{const k=c.points[0];return (k<0?f.rests[-1-k]:f.visits[k])?.q||[0,0]})
     if(e){const P=e[0].points.map(k=>k<0?f.rests[-1-k]:f.visits[k]).filter(v=>v&&good(v)),v=pick(P,v=>v.q);if(v){const sit=v.q[3]>=0;send(sit?'sit':'look',v.q,0,{v:(sit?f.rests:f.visits).indexOf(v),scene:e[1]});return}}}
-   const K=[['food',A.foods.length&&!r.ate&&f.open.length?(seats.n<f.open.length*.56?3.2:.12):0],['shop',f.rooms.length?.46:0],['stall',f.stalls.length?.10:0],['consult',f.desks.length?.12:0],['rest',A.sit.length?(f.rooms.length?.07:.22):0],['walk',f.rooms.length?.13:.24]]
+   const roomy=f.open.length>=60&&seats.n<f.open.length*.45,K=[['food',A.foods.length&&(!r.ate||(r.fed||0)>45&&roomy)&&f.open.length?(seats.n<f.open.length*.56?3.2:.12):0],['shop',f.rooms.length?.46:0],['stall',f.stalls.length?.10:0],['consult',f.desks.length?.12:0],['rest',A.sit.length?(f.rooms.length?.07:.22):0],['walk',f.rooms.length?.13:.24]]
    let k=rnd()*K.reduce((s,q)=>s+q[1],0),name='walk';for(const [q,w] of K)if((k-=w)<0){name=q;break}
    if(name==='food'&&dine())return
    if(name==='stall'){const s=pick(f.stalls.filter(s=>!s.lane7&&s.sequence[0]!=='pay'||f.key!=='1F'),s=>s.queue[0]);if(s){send('till',s.queue.at(-1),0,{shop:f.shops.indexOf(s)});return}}
@@ -110,7 +110,7 @@ const Life27=globalThis.Life27=(()=>{
    case 'food':return 8+g('order')+g('pay')
    case 'bell':return g('bell')+4+g('pickup')
    case 'menu':return 12+7*rnd()
-   case 'eat':return g('eat')+(E.food?.plant?40+90*rnd():0)
+   case 'eat':return g('eat')+(E.food?.plant?40+90*rnd():0)+(f.open.length>=60&&seats.n<f.open.length*.45?70+130*rnd():0)/* 자리가 넉넉하면 더 앉아 있음(sim.js linger9) */
    case 'tray':return g('giveBack')
    case 'chat':return g('chat')}return g('view')}
   // 한 가지 일에 이어지는 다음 일(주문 → 음식 받기 → 먹기 → 식판 내기·계산). 없으면 새로 고름
@@ -118,11 +118,11 @@ const Life27=globalThis.Life27=(()=>{
    if(r.act==='food'&&s){seats.n+=0;r.act='bell';r.v=-1;r.steps++;r.left=stay();return true}
    if(r.act==='bell'&&s){const L=(s.slots.length?s.slots:f.open.filter(v=>!v.shop)).filter(good),v=pick(L,v=>v.q);if(!v)return false;r.steps++;send('eat',v.q,0,{v:f.open.indexOf(v),shop:f.shops.indexOf(s)});return true}
    if(r.act==='menu'){r.act='eat';r.meal=null;r.steps++;r.whole=r.left=stay();return true}
-   if(r.act==='eat'){const o=f.open[r.v]?.shop;r.ate=true;if(o?.table){r.steps++;send('till',o.queue.at(-1),0,{shop:f.shops.indexOf(o)});return true}
+   if(r.act==='eat'){const o=f.open[r.v]?.shop;r.ate=true;r.fed=0;if(o?.table){r.steps++;send('till',o.queue.at(-1),0,{shop:f.shops.indexOf(o)});return true}
     if(f.returns.length){r.steps++;let b=null,d=1e9;for(const q of f.returns){const k=hyp(q.q[0]-r.x,q.q[1]-r.y)+8*rnd();if(k<d){d=k;b=q}}send('tray',b.line[0],0);return true}}
    return false}
   for(let i=0;i<600&&dt>0;i++){
-   if(r.left>dt){r.left-=dt;break}
+   if(r.fed!=null)r.fed+=Math.min(dt,r.left);if(r.left>dt){r.left-=dt;break}
    dt-=r.left
    if(r.go){ // 다 왔음 → 그 일을 함
     r.x=r.to[0];r.y=r.to[1];r.a=r.to[2]||0;r.go=false;did[r.act]=(did[r.act]||0)+1
@@ -231,7 +231,7 @@ const Life27=globalThis.Life27=(()=>{
   const known=new Set(rec.groups.flatMap(g=>g.ids));for(const [id,a] of byId)if(!rec.rows.has(id)&&!busy(a)&&!known.has(id))mine.push([a,{act:'out',go:false,left:1+9*rnd(),x:a.x,y:a.y,a:0,to:null,todo:1,trip:null,sold:0,steps:1,crew:a.role==='employee'}])
   const teams=[];for(const g of rec.groups){const L=g.ids.map(i=>byId.get(i)),q=L[0]?.party29;if(!q||L.length!==q.list.length||L.some(a=>!a?.f||a.party29!==q||a.v36||a.o35||a.wc33))continue;teams.push([q,g,L])}
   for(const [a] of mine){if(a.state==='consult'&&a.slot?.agent)E.idleStaff(a.slot.agent);hall?.clear(a);a.food8=a.last8q=null;if(a.play6){globalThis.PLAY6?.stop?.(a);a.play6=null}if(a.touch7||a.pair||a.goal&&/^(approach|queue)$/.test(a.state)){if(a.chair>=0)a.chair=a.exitChair=-1;E.retry(a)}}
-  for(const [a] of mine){E.release(a);a.pair=a.trip=a.goal=a.s=a.eatery6=a.scenePlan=null;a.chain=a.showEnd=0;a.preseated=false;a.follows=false;a.sat6=null;n.remove(a);f.total--;a.f=null}
+  for(const [a] of mine){E.release(a);a.pair=a.trip=a.goal=a.s=a.eatery6=a.scenePlan=null;a.chain=a.showEnd=0;a.preseated=false;a.follows=false;a.sat6=a.pin9=a.stay9=a.shut9=null;a.seatTry9=0;n.remove(a);f.total--;a.f=null}
   for(const [,,L] of teams)for(const a of L){n.remove(a);f.total--;a.f=null}
   for(const p of f.pairs)p.list=p.list.filter(a=>a.f)
   for(const s of f.shops)if(s.tickets.length)s.tickets=s.tickets.filter(t=>t.a.f)
@@ -270,7 +270,7 @@ const Life27=globalThis.Life27=(()=>{
    else E.stop(a,'sit',11,left)
    a.preseated=true}
   for(const [a,r] of mine){
-   a.todo=Math.max(0,r.todo);a.pair=null;a.ate=!!r.ate
+   a.todo=Math.max(0,r.todo);a.pair=null;a.ate=!!r.ate;a.ateAt=r.ate?E.time-(r.fed||0):undefined
    if(r.trip&&r.trip.room!=null)a.trip={room:r.trip.room,tills:f.shops.filter(o=>o.retail&&o.room===r.trip.room),left:r.trip.left,buy:r.trip.buy}
    const s0=r.shop>=0?f.shops[r.shop]:null
    if(r.act==='out'){ // 층 밖: 이 층에는 없고 남은 초 뒤에 들어옴
