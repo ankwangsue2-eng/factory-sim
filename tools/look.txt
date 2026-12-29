@@ -159,6 +159,9 @@
 # Q="&off47=ANS_BEAT47" python3 tools/lag_real.py out/b 1F 7F
 # Q="&off47=ANS_LAG47" python3 tools/lag_real.py out/c 1F 7F
 # python3 tools/lag_real.py out/d 7F
-python3 tools/big_count.py 7F "" .05 900
-python3 tools/big_count.py 7F "&off47=ANS_LAG47" .05 900
-python3 tools/big_count.py 7F "" .0167 900
+# python3 tools/big_count.py 7F "" .05 900
+# python3 tools/big_count.py 7F "&off47=ANS_LAG47" .05 900
+# python3 tools/big_count.py 7F "" .0167 900
+python3 tools/big_count.py 7F "" .1 500
+python3 tools/big_count.py 7F "&at=781" .1 500
+python3 tools/big_count.py 7F "&off47=ANS_LAG47" .1 500
