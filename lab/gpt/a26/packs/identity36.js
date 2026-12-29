@@ -57,15 +57,17 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  }
  function onboard(k,sim,m=now()){
   if(!FLOORS.includes(k))throw Error('현장 층 '+k)
+  // 가족은 손님 뒤에 붙으므로 손님 수가 다르게 열리면 번호가 밀려, 아까 본 어른이 아이가 되었음(12/29) → 가족끼리 따로 셈
+  const kin=sim.roster.filter(a=>a.fam6),num=a=>{const i=kin.indexOf(a);return nativeId(k,i<0?a.id:9000+i)}
   let room=rooms.get(k)
   if(room?.sim===sim)return room
   if(room&&room.sim!==sim)throw Error('같은 층 두 번 가동 '+k)
-  room={k,sim,sec:0,last:0,people:[],day:generation}
+  room={k,sim,sec:0,last:0,people:[],day:generation,num}
   rooms.set(k,room)
   const saved=saved39.get(k)
   saved39.delete(k)
   for(const a of sim.roster){
-   const row=saved?.get(a.id),r0=row?.role===a.role&&records.get(row.id)
+   const row=saved?.get(num(a)),r0=row?.role===a.role&&records.get(row.id)
    if(r0&&!r0.actor&&r0.home===k){
     Object.assign(a,row.data)
     r0.actor=tag(r0,a)
@@ -81,12 +83,12 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
     continue
    }
    // 이 층 사람이 다른 층으로 옮겨 가 있으면(life27) 그 번호를 뺏지 않고 새 번호를 줌
-   const f=a.fam6,g=a.party29?.list||(f?.lead?[f.lead,...f.kids]:[a]),lost=x=>{const own=records.get(nativeId(k,x.id));return !!own&&(own.actor?own.actor!==x:own.home!==k)}
+   const f=a.fam6,g=a.party29?.list||(f?.lead?[f.lead,...f.kids]:[a]),lost=x=>{const own=records.get(num(x));return !!own&&(own.actor?own.actor!==x:own.home!==k)}
    if(!f&&!spares.has(a)&&g.some(lost))for(const x of g)spares.set(x,2500000+ ++spare)
-   const id=spares.get(a)||nativeId(k,a.id),members=[...new Set(g.map(x=>spares.get(x)||nativeId(k,x.id)))]
+   const id=spares.get(a)||num(a),members=[...new Set(g.map(x=>spares.get(x)||num(x)))]
    if(!members.includes(id))members.push(id)
    const d=W?.actor(a,k,id)||{}
-   if(d.보호자)d.보호자=spares.has(a)?members[0]:nativeId(k,d.보호자)
+   if(d.보호자)d.보호자=spares.has(a)?members[0]:f?.lead?num(f.lead):nativeId(k,d.보호자)
    if(d.커플!=null&&spares.has(a))d.커플=members.length===2?'새/'+Math.min(...members):null // 앞서 다른 층으로 간 두 사람이 쓰던 커플 열쇠를 또 쓰면 옷장이 오류를 냄(사람이 모두 꺼졌음, 12/29)
    const r=add(id,'local/'+k,members,d,null,a.stature)
    r.actor=tag(r,a);r.home=k;r.staff=a.role!=='guest'||!!sim.frames[k]?.p.upper?.staffOnly
@@ -144,7 +146,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
    }
    const at=a.f?.key===k&&a.state==='stroll'&&a.chair<0&&!a.s&&!a.station&&!a.cart7&&!a.hand7&&!a.party29&&!a.fam6?
     {x:a.x,z:a.y,yaw:a.a}:null
-   rows.set(a.id,{id:r.id,role:a.role,data,at})
+   rows.set(room.num(a),{id:r.id,role:a.role,data,at})
    const m=now(),v=local(r,m)
    r.lastSeen=v&&{...v,minute:m}
    r.actor=r.carry=r.own=null

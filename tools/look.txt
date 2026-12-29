@@ -1,10 +1,10 @@
-# 사람 이어지기 열한째: 몸 돌리기를 순 이동 12 cm 로 가른 판. 7층 켬 세 번·끔 세 번(떠나 있던 초 30·60·120), 지하 1층 켬 한 번씩
-Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out/켬30 7F,B1 .3 40
-Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out/켬60 7F,9F .3 40
-Q='&life27=1' BACK=6F:120 python3 tools/body_check.py out/켬120 7F,3F .3 40
-Q='&life27=0' BACK=6F:30 python3 tools/body_check.py out/끔30 7F .3 40
-Q='&life27=0' BACK=6F:60 python3 tools/body_check.py out/끔60 7F .3 40
-Q='&life27=0' BACK=6F:120 python3 tools/body_check.py out/끔120 7F .3 40
+# 사람 이어지기 열두째: 일정표 ②(&day27=1) 몸 검사와 오래 오가기(일정표 켬·이어지기만·둘 다 끔)
+Q='&life27=1&day27=1' BACK=6F:60 python3 tools/body_check.py out/표60 7F,B1 .3 40
+Q='&life27=1&day27=1' BACK=6F:120 python3 tools/body_check.py out/표120 2F,1F .3 40
+Q='&life27=1&day27=1' BACK=3F:60 python3 tools/body_check.py out/표61 5F,16F .3 40
+Q='&life27=1&day27=1' GO=600 python3 tools/life_soak.py 16 2F,3F,B1,7F,1F,5F,16F,6F
+Q='&life27=1&day27=0' GO=600 python3 tools/life_soak.py 16 2F,3F,B1,7F,1F,5F,16F,6F
+Q='&life27=0&day27=0' GO=600 python3 tools/life_soak.py 16 2F,3F,B1,7F,1F,5F,16F,6F
 # 사람 이어지기 넷째: 7층·지하 1층 몸 검사를 떠나 있던 시간만 바꿔 켬 세 번·끔 세 번(한 번 걸린 것이 이어 놓기 탓인지)
 # Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out30 7F .3 40; Q='&life27=1' BACK=1F:30 python3 tools/body_check.py out30 B1 .3 40
 # Q='&life27=1' BACK=6F:100 python3 tools/body_check.py out100 7F .3 40; Q='&life27=1' BACK=1F:100 python3 tools/body_check.py out100 B1 .3 40
