@@ -1,0 +1,74 @@
+== 7F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/415022 | 가장 오래 막힘 22.0s · 다시 정함 {"meet":5,"stroll":75,"gate":43,"toTable":10,"approach":20,"home":9,"return":2,"bring":1,"browse":8,"serverWalk":14,"collect":6,"toBench":1,"findBell":2,"toSeat":2,"fetch":1}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/423168 | 가장 오래 막힘 19.0s · 다시 정함 {"gate":62,"meet":7,"browse":9,"approach":13,"stroll":82,"serverWalk":16,"collect":36,"toTable":18,"findBell":3,"home":11,"fetch":10,"toBench":1,"queue":3,"return":3}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/419527 | 가장 오래 막힘 16.0s · 다시 정함 {"toBench":3,"approach":24,"stroll":98,"browse":9,"return":4,"gate":63,"toTable":28,"serverWalk":19,"home":14,"meet":2,"findBell":3,"xWay":1,"collect":2,"fetch":5,"bring":1}
+  !! 게임에 든 people-7F.js 가 지금 자료와 다름: D, F → --make 로 다시
+불합격 (7F) · lab/people/floors/7F.json 210 KB
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/415022 | 가장 오래 막힘 22.0s · 다시 정함 {"meet":5,"stroll":75,"gate":43,"toTable":10,"approach":20,"home":9,"return":2,"bring":1,"browse":8,"serverWalk":14,"collect":6,"toBench":1,"findBell":2,"toSeat":2,"fetch":1}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/423168 | 가장 오래 막힘 19.0s · 다시 정함 {"gate":62,"meet":7,"browse":9,"approach":13,"stroll":82,"serverWalk":16,"collect":36,"toTable":18,"findBell":3,"home":11,"fetch":10,"toBench":1,"queue":3,"return":3}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/419527 | 가장 오래 막힘 16.0s · 다시 정함 {"toBench":3,"approach":24,"stroll":98,"browse":9,"return":4,"gate":63,"toTable":28,"serverWalk":19,"home":14,"meet":2,"findBell":3,"xWay":1,"collect":2,"fetch":5,"bring":1}
+합격 (7F) · lab/people/floors/7F.json 210 KB
+썼음 lab/gpt/a26/packs/people-7F.js
+== B1
+  시작값 1: 불합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 1 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 30/461409{"xPass":30} | 가장 오래 막힘 108.0s · 다시 정함 {"xPark":8,"stroll":12,"queue":7,"approach":4,"toBench":7,"xCartBack":34,"xWay":2,"xTidy":2,"return":4,"gate":2,"xCart":1,"serverWalk":2,"hostTo":1,"browse":1,"xBasket":1}
+     갇힘 {"from":477,"id":218,"role":"guest","at":507,"x":280.7,"z":-38.52,"state":"xCartBack","goal":[280.57,-38.66],"chair":-1,"exit":-1,"칸":3568,"near":"카트218 -0.23,-0.15 | 카트218 0.68,0.45","sec":108}
+  시작값 2: 불합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 7 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 7/458706{"xPass":7} | 가장 오래 막힘 104.0s · 다시 정함 {"toBench":6,"stroll":11,"approach":3,"xPark":6,"browse":4,"xCart":4,"xCartBack":29,"home":1,"gate":8,"xTidy":2,"meet":2,"hostTo":1,"xMach":1,"queue":1,"return":1,"xGarage38":2}
+     갇힘 {"from":435,"id":172,"role":"guest","at":465,"x":313.99,"z":-18.29,"state":"xCartBack","goal":[282.35,-17.91],"chair":-1,"exit":-1,"칸":19055,"near":"카트172 -0.24,0.12 | 카트172 0.72,-0.38 | 카트102 0.19,0.58","sec":49}
+     갇힘 {"from":496,"id":172,"role":"guest","at":526,"x":314.63,"z":-20.37,"state":"xCartBack","goal":[319.43,-38.66],"chair":-1,"exit":-1,"칸":17682,"near":"카트172 -0.23,0.14 | 카트172 0.70,-0.42 | 306 guest partyWalk 0.59,0.21 | 308 guest partyWalk -0.24,0.85","sec":104}
+     갇힘 {"from":500,"id":308,"role":"guest 일행","at":530,"x":314.68,"z":-19.46,"state":"partyWalk","goal":[315.04,-28.28],"chair":-1,"exit":-1,"칸":18169,"near":"카트172 -0.28,-0.77 | 311 guest partyWalk 0.58,0.37 | 310 guest partyWalk 0.55,-0.19 | 309 guest partyWalk 0.27,0.84","sec":33}
+     갇힘 {"from":519,"id":306,"role":"guest 일행","at":549,"x":315.22,"z":-20.21,"state":"partyWalk","goal":[316.72,-23.24],"chair":-1,"exit":-1,"칸":17562,"near":"172 guest xCartBack -0.61,-0.20 | 카트172 -0.85,-0.08 | 카트172 0.11,-0.58 | 310 guest partyWalk -0.64,0.60 | 308 guest partyWalk 0.06,0.56","sec":33}
+     갇힘 {"from":541,"id":310,"role":"guest 일행","at":571,"x":314.6,"z":-19.63,"state":"partyWalk","goal":null,"chair":-1,"exit":-1,"칸":18170,"near":"172 guest xCartBack 0.03,-0.74 | 카트172 -0.20,-0.60 | 306 guest partyWalk 0.60,-0.62 | 309 guest partyWalk 0.59,0.06 | 308 guest partyWalk 0.65,0.59","sec":30}
+     갇힘 {"from":546,"id":310,"role":"guest 일행","at":576,"x":314.48,"z":-19.51,"state":"partyWalk","goal":[304.12,-30.8],"chair":-1,"exit":-1,"칸":18170,"near":"172 guest xCartBack 0.15,-0.75 | 카트172 -0.06,-0.59 | 309 guest partyWalk 0.51,-0.22 | 308 guest partyWalk 0.62,0.32","sec":46}
+     갇힘 {"from":554,"id":306,"role":"guest 일행","at":584,"x":314.88,"z":-19.76,"state":"partyWalk","goal":[315.32,-25.48],"chair":-1,"exit":-1,"칸":17920,"near":"172 guest xCartBack -0.25,-0.51 | 카트172 -0.47,-0.35 | 310 guest partyWalk -0.51,0.20 | 311 guest partyWalk -0.11,0.59 | 309 guest partyWalk 0.42,0.55","sec":42}
+  시작값 3: 불합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 22/457411{"xPass":22} | 가장 오래 막힘 15.0s · 다시 정함 {"stroll":15,"toBench":3,"gate":8,"browse":10,"approach":5,"return":3,"xPark":10,"xTidy":2,"meet":2,"xGarage38":2,"xCartBack":8,"queue":4,"xTill":1,"xCart":1}
+     다리에 닿음 68·112 436.9 eat 의자 740 guest eat 섬 742 -1 앞 0.59 35.1,4.3
+  !! 게임에 든 people-B1.js 가 지금 자료와 다름: D, F → --make 로 다시
+불합격 (B1) · lab/people/floors/B1.json 212 KB
+  시작값 1: 불합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 1 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 30/461409{"xPass":30} | 가장 오래 막힘 108.0s · 다시 정함 {"xPark":8,"stroll":12,"queue":7,"approach":4,"toBench":7,"xCartBack":34,"xWay":2,"xTidy":2,"return":4,"gate":2,"xCart":1,"serverWalk":2,"hostTo":1,"browse":1,"xBasket":1}
+     갇힘 {"from":477,"id":218,"role":"guest","at":507,"x":280.7,"z":-38.52,"state":"xCartBack","goal":[280.57,-38.66],"chair":-1,"exit":-1,"칸":3568,"near":"카트218 -0.23,-0.15 | 카트218 0.68,0.45","sec":108}
+  시작값 2: 불합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 7 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 7/458706{"xPass":7} | 가장 오래 막힘 104.0s · 다시 정함 {"toBench":6,"stroll":11,"approach":3,"xPark":6,"browse":4,"xCart":4,"xCartBack":29,"home":1,"gate":8,"xTidy":2,"meet":2,"hostTo":1,"xMach":1,"queue":1,"return":1,"xGarage38":2}
+     갇힘 {"from":435,"id":172,"role":"guest","at":465,"x":313.99,"z":-18.29,"state":"xCartBack","goal":[282.35,-17.91],"chair":-1,"exit":-1,"칸":19055,"near":"카트172 -0.24,0.12 | 카트172 0.72,-0.38 | 카트102 0.19,0.58","sec":49}
+     갇힘 {"from":496,"id":172,"role":"guest","at":526,"x":314.63,"z":-20.37,"state":"xCartBack","goal":[319.43,-38.66],"chair":-1,"exit":-1,"칸":17682,"near":"카트172 -0.23,0.14 | 카트172 0.70,-0.42 | 306 guest partyWalk 0.59,0.21 | 308 guest partyWalk -0.24,0.85","sec":104}
+     갇힘 {"from":500,"id":308,"role":"guest 일행","at":530,"x":314.68,"z":-19.46,"state":"partyWalk","goal":[315.04,-28.28],"chair":-1,"exit":-1,"칸":18169,"near":"카트172 -0.28,-0.77 | 311 guest partyWalk 0.58,0.37 | 310 guest partyWalk 0.55,-0.19 | 309 guest partyWalk 0.27,0.84","sec":33}
+     갇힘 {"from":519,"id":306,"role":"guest 일행","at":549,"x":315.22,"z":-20.21,"state":"partyWalk","goal":[316.72,-23.24],"chair":-1,"exit":-1,"칸":17562,"near":"172 guest xCartBack -0.61,-0.20 | 카트172 -0.85,-0.08 | 카트172 0.11,-0.58 | 310 guest partyWalk -0.64,0.60 | 308 guest partyWalk 0.06,0.56","sec":33}
+     갇힘 {"from":541,"id":310,"role":"guest 일행","at":571,"x":314.6,"z":-19.63,"state":"partyWalk","goal":null,"chair":-1,"exit":-1,"칸":18170,"near":"172 guest xCartBack 0.03,-0.74 | 카트172 -0.20,-0.60 | 306 guest partyWalk 0.60,-0.62 | 309 guest partyWalk 0.59,0.06 | 308 guest partyWalk 0.65,0.59","sec":30}
+     갇힘 {"from":546,"id":310,"role":"guest 일행","at":576,"x":314.48,"z":-19.51,"state":"partyWalk","goal":[304.12,-30.8],"chair":-1,"exit":-1,"칸":18170,"near":"172 guest xCartBack 0.15,-0.75 | 카트172 -0.06,-0.59 | 309 guest partyWalk 0.51,-0.22 | 308 guest partyWalk 0.62,0.32","sec":46}
+     갇힘 {"from":554,"id":306,"role":"guest 일행","at":584,"x":314.88,"z":-19.76,"state":"partyWalk","goal":[315.32,-25.48],"chair":-1,"exit":-1,"칸":17920,"near":"172 guest xCartBack -0.25,-0.51 | 카트172 -0.47,-0.35 | 310 guest partyWalk -0.51,0.20 | 311 guest partyWalk -0.11,0.59 | 309 guest partyWalk 0.42,0.55","sec":42}
+  시작값 3: 불합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 22/457411{"xPass":22} | 가장 오래 막힘 15.0s · 다시 정함 {"stroll":15,"toBench":3,"gate":8,"browse":10,"approach":5,"return":3,"xPark":10,"xTidy":2,"meet":2,"xGarage38":2,"xCartBack":8,"queue":4,"xTill":1,"xCart":1}
+     다리에 닿음 68·112 436.9 eat 의자 740 guest eat 섬 742 -1 앞 0.59 35.1,4.3
+불합격 (B1) · lab/people/floors/B1.json 212 KB
+== 1F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/221791 | 가장 오래 막힘 15.0s · 다시 정함 {"toBench":5,"hostTo":3,"approach":6,"browse":18,"gate":14,"fitting":4,"stroll":10,"meet":3}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/222531 | 가장 오래 막힘 17.0s · 다시 정함 {"browse":23,"gate":12,"toBench":2,"meet":2,"fitting":5,"stroll":43,"queue":1,"hostTo":2,"approach":6,"xWay":4}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/220914 | 가장 오래 막힘 20.0s · 다시 정함 {"browse":26,"stroll":11,"gate":12,"meet":1,"approach":7,"xWay":2,"toBench":4,"hostTo":3,"fitting":3}
+합격 (1F) · lab/people/floors/1F.json 179 KB
+== 2F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/4003390 | 가장 오래 막힘 16.0s · 다시 정함 {"browse":498,"hostTo":20,"inspect":4,"stroll":628,"toBench":17,"meet":17,"gate":130,"approach":2,"home":7,"xWay":3,"queue":1}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/3997334 | 가장 오래 막힘 15.0s · 다시 정함 {"stroll":611,"browse":483,"inspect":5,"toBench":15,"hostTo":18,"meet":24,"home":2,"gate":141,"approach":3,"xWay":1}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/4005115 | 가장 오래 막힘 17.0s · 다시 정함 {"stroll":620,"browse":449,"meet":23,"inspect":5,"hostTo":21,"toBench":14,"approach":1,"gate":130,"xWay":4,"home":2}
+합격 (2F) · lab/people/floors/2F.json 201 KB
+== 3F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/3984743 | 가장 오래 막힘 15.0s · 다시 정함 {"browse":427,"toBench":12,"stroll":559,"home":8,"hostTo":22,"meet":17,"gate":133,"queue":3,"approach":2,"inspect":5,"xWay":1}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/3995201 | 가장 오래 막힘 27.0s · 다시 정함 {"meet":14,"browse":363,"stroll":560,"hostTo":23,"home":5,"toBench":14,"inspect":3,"gate":111,"approach":2,"xWay":3}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/3983964 | 가장 오래 막힘 20.0s · 다시 정함 {"browse":387,"stroll":559,"toBench":17,"meet":12,"gate":120,"inspect":4,"hostTo":15,"xWay":4,"approach":2,"queue":1}
+합격 (3F) · lab/people/floors/3F.json 200 KB
+== 12F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/864375 | 가장 오래 막힘 18.0s · 다시 정함 {"browse":67,"toBench":45,"stroll":234,"meet":5,"gate":36,"xWay":16}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/865555 | 가장 오래 막힘 15.0s · 다시 정함 {"toBench":58,"stroll":240,"browse":65,"gate":38,"xWay":13}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/870982 | 가장 오래 막힘 20.0s · 다시 정함 {"stroll":238,"browse":63,"gate":44,"meet":5,"toBench":47,"xWay":6}
+합격 (12F) · lab/people/floors/12F.json 114 KB
+== 14F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/920422 | 가장 오래 막힘 16.0s · 다시 정함 {"gate":8,"browse":55,"approach":2,"bring":1,"stroll":13,"fetch":1,"toTable":6,"toBench":3,"meet":1,"serverWalk":1}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/925879 | 가장 오래 막힘 17.0s · 다시 정함 {"toTable":4,"stroll":18,"browse":74,"toBench":8,"gate":4,"meet":3,"approach":1}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/925280 | 가장 오래 막힘 15.0s · 다시 정함 {"browse":61,"gate":5,"stroll":23,"toTable":3,"toBench":4}
+합격 (14F) · lab/people/floors/14F.json 120 KB
+== 16F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1325342 | 가장 오래 막힘 29.0s · 다시 정함 {"browse":22,"stroll":56,"queue":14,"toTable":36,"home":4,"serverWalk":9,"fetch":9,"gate":11,"meet":3,"toBench":5,"xWay":4,"bring":1,"approach":1}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1323222 | 가장 오래 막힘 13.0s · 다시 정함 {"toTable":22,"gate":8,"serverWalk":9,"stroll":50,"browse":9,"queue":11,"xWay":6,"toBench":5,"fetch":7,"bring":1,"meet":1,"home":1}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1321505 | 가장 오래 막힘 14.0s · 다시 정함 {"browse":18,"toTable":20,"toBench":1,"gate":11,"stroll":49,"home":8,"queue":10,"xWay":3,"serverWalk":10,"meet":7,"fetch":4}
+합격 (16F) · lab/people/floors/16F.json 95 KB
+== B2
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/372598 | 가장 오래 막힘 16.0s · 다시 정함 {"meet":2,"stroll":6,"browse":7,"toBench":6,"gate":4}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/379618 | 가장 오래 막힘 10.0s · 다시 정함 {"stroll":9,"browse":8,"toBench":7,"meet":2}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/372267 | 가장 오래 막힘 13.0s · 다시 정함 {"gate":5,"browse":4,"stroll":5,"meet":2,"toBench":4}
+합격 (B2) · lab/people/floors/B2.json 16 KB
