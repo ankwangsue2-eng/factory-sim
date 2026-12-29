@@ -16,8 +16,12 @@ with sync_playwright() as w:
     k=F[n%len(F)] if n<len(F) else F[(n*3+n//len(F))%len(F)];n+=1
     p.evaluate('async k=>{await enterFloor(k);for(let i=0;i<600&&!People6.off&&!(People6.live?.on&&People6.live.key===k);i++)await new Promise(r=>setTimeout(r,100))}',k)
     p.evaluate('async s=>{for(let i=0;i<s*20&&!People6.off;i++){Day33.advance(.05);Life20.advance(.05);if(i%60===59)await new Promise(r=>setTimeout(r,0))}}',SEC*(.5+(n*7%10)/10))
-    who=p.evaluate('()=>{const o={};for(const a of People6.live?.sim?.roster||[])if(a.role==="guest"&&a.person34!=null)o[a.person34]=[a.face6,a.stature,JSON.stringify(a.look34??null)];return o}')
-    old=seen.get(k);both=[i for i in who if i in (old or {})];back=f"다시 옴: 같은 번호 {len(both)}/{len(old)} · 얼굴·키·옷 바뀜 {'·'.join(str(sum(old[i][j]!=who[i][j] for i in both)) for j in range(3))}" if old else '처음 봄'
+    who=p.evaluate('()=>{const o={};for(const a of People6.live?.sim?.roster||[])if(a.role==="guest"&&a.person34!=null)o[a.person34]=[a.face6,a.body6?+a.stature.toFixed(4):null,JSON.stringify(a.look34??null),a.body6?+a.stride.toFixed(4):null];return o}')
+    old=seen.get(k);both=[i for i in who if i in (old or {})];back=f"다시 옴: 같은 번호 {len(both)}/{len(old)} · 얼굴·키·옷·보폭 바뀜(키·보폭은 한 번이라도 그려진 사람) {'·'.join(str(sum(None not in (old[i][j],who[i][j]) and old[i][j]!=who[i][j] for i in both)) for j in range(4))}" if old else '처음 봄'
+    for j,nm in enumerate(('얼굴','키','옷','보폭')):
+      d=[(i,old[i][j],who[i][j]) for i in both if None not in (old[i][j],who[i][j]) and old[i][j]!=who[i][j]] if old else []
+      if nm=='옷':d=[(i,[(k,a.get(k),b.get(k)) for k in a if a.get(k)!=b.get(k)]) for i,a,b in ((i,json.loads(a) or {},json.loads(b) or {}) for i,a,b in d)]
+      if d and os.environ.get('V'):print('   ',nm,len(d),str(d[:6])[:700],flush=True)
     p.evaluate('async()=>{for(let i=0;i<3;i++){globalThis.gc?.();await new Promise(r=>setTimeout(r,60))}}')
     s=p.evaluate('()=>({off:People6.off,mb:Math.round(performance.memory.usedJSHeapSize/1048576),ids:Identity36.current?.records.size,m:Math.round(Day33.minute),s:Life27.stats,pool:Life27.pool.length,crews:Life27.crews.length})');[s['s'].pop(k,None) for k in ('last','ms','saved','last27')];bad=s['off']
     print(n,k,back,f"{int(s['m']//60)}:{int(s['m']%60):02d}",'꺼짐' if bad else '',json.dumps(s['s'],ensure_ascii=False),s['pool'],s['crews'],'기억',s['mb'],'MB 번호',s['ids'],'남은',mem(),*er,flush=True);er.clear();seen[k]=who

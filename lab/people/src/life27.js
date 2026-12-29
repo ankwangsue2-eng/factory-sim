@@ -25,7 +25,7 @@ const Life27=globalThis.Life27=(()=>{
  function save(key,sim){
   book.delete(key);if(!on())return false;wire();const f=sim?.frames?.[key],E=sim?.life27
   if(!E||!f?.p.auto||!FLOORS.test(key)||!open(key))return false
-  if(dayOn()&&sheet)for(const a of sim.roster)if(a.role==='guest'&&a.identity36!=null&&!kept(a))faces.set(a.identity36,looks(a))
+  if(faceDay!==day()){faceDay=day();faces.clear()}for(const a of sim.roster)if(a.identity36!=null&&!a.origin38)faces.set(a.identity36,looks(a))
   if(dayOn()&&sheet&&sheetDay===day()){const gone=new Set(),I36=id36(),off=(a,q,L=[a])=>{const u=tie.get(a.identity36)||(q?.path&&I36.records.get(a.identity36)?.actor===a?adopt(L,key,minute()):null);if(u&&q?.path&&!gone.has(u)){gone.add(u);reroute(u,key,minute(),q)}} // 타고 가던 중에 층을 닫음: 그 문으로 간 것으로
    for(const a of sim.roster)if(!a.f&&!a.convoy27&&a.ride6?.out)off(a,a.ride6.port)
    for(const C of f.crews27||[])if(C.phase==='out'&&C.list.some(a=>!a.f))off(C.list[0],C.port,C.list)}
@@ -144,15 +144,21 @@ const Life27=globalThis.Life27=(()=>{
  }
  // ── 볼일이 끝나 나간 사람과 새로 온 사람. 층의 사람 수는 그대로 두고 그 자리의 사람(번호·얼굴·옷·짐)만 바뀜.
  // 나간 사람은 '오가는 사람' 목록에 남음: 어느 문으로 탔는지 → 갈 층(dest)과 닿는 때(at). 그 층을 보면 그 문에서 나오고, 아니면 볼일을 마친 뒤 다른 층의 새 손님으로 나옴. 목록에 맞는 사람이 없으면 밖에서 새 손님이 옴.
- const KEEP='face6 work6 look stature build stride swing speed seed sway bob age29 body6'.split(' '),pool=[],level=k=>/^B/.test(k)?1-k.slice(1):+k.slice(0,-1),SHUT=/^(B[2-5]|14F|15F)$/ // 로비·주차장, 직원 층
+ const KEEP='face6 work6 work7 look stature build stride swing speed seed sway bob age29 body6 wear6 paint6'.split(' '),pool=[],level=k=>/^B/.test(k)?1-k.slice(1):+k.slice(0,-1),SHUT=/^(B[2-5]|14F|15F)$/ // 로비·주차장, 직원 층
  let minted=0,poolDay=0;const rides=[] // 최근에 층을 옮긴 사람(시험이 문이 맞는지 봄)
  const id36=()=>globalThis.Identity36?.current,HOP=9 // 타고 가서 내리는 데 드는 초
  // ── 일정표(daybook.js): 누가 몇 시에 어느 층에 있나를 아침에 정해 둠. 무리(unit)는 처음 눈에 띌 때 그 자리 사람의 번호를 가짐(u.ids). 켜기 &day27=1 (끄기 &day27=0)
  const dayOn=()=>on()&&typeof Daybook!=='undefined'&&(globalThis.DAY27??/[?&]day27=1(&|$)/.test(globalThis.location?.search||''))
- let sheet=null,sheetDay=-1;const tie=new Map(),faces=new Map() // 번호 → 무리 · 안 보이는 동안의 모습
+ let sheet=null,sheetDay=-1;let faceDay=-1;const tie=new Map(),faces=new Map() // 번호 → 무리 · 안 보이는 동안의 모습
  const minute=()=>globalThis.Day33?.minute??900+T*Daybook.SEC
- function plan(){if(!dayOn())return null;if(sheet&&sheetDay===day())return sheet;sheetDay=day();tie.clear();faces.clear()
-  const t0=globalThis.performance?.now?.()||0;sheet=Daybook.make({floors:Daybook.FLOORS.map(f=>({...f,h:globalThis.Audit36?.hours?.(f.k)||f.h})),stay:360,seed:((globalThis.Day33?.seed||1)*31+sheetDay*7919)>>>0||1});stats.sheet=Math.round((globalThis.performance?.now?.()||0)-t0);return sheet}
+ function plan(){if(!dayOn())return null;if(sheet&&sheetDay===day())return sheet;sheetDay=day();tie.clear()
+  const t0=globalThis.performance?.now?.()||0,g=job?.key===want()?job.g:Daybook.steps(ask());job=null;let r;while(!(r=g.next()).done);sheet=r.value;stats.sheet=Math.round((globalThis.performance?.now?.()||0)-t0);return sheet}
+ // 하루 표는 처음 층을 열기 전에 미리, 한 번에 5 ms 씩 나눠 셈해 둠(한꺼번에 셈하면 첫 층이 0.5초 늦게 열림). 덜 됐을 때 층을 열면 남은 만큼만 그때 셈함
+ let job=null;const ask=()=>({floors:Daybook.FLOORS.map(f=>({...f,h:globalThis.Audit36?.hours?.(f.k)||f.h})),stay:360,seed:((globalThis.Day33?.seed||1)*31+day()*7919)>>>0||1}),want=()=>{const o=ask();return o.seed+'/'+o.floors.map(f=>f.h.join()).join()}
+ function warm(n=0){if(!globalThis.document||!dayOn()||sheet&&sheetDay===day())return;if(globalThis.Day33?.now==null){if(n<600)setTimeout(warm,250,n+1);return}
+  const k=want();if(job?.key!==k)job={key:k,g:Daybook.steps(ask())};const t=performance.now();while(performance.now()-t<5)if((job.r=job.g.next()).done){sheet=job.r.value;sheetDay=day();tie.clear();job=null;return}
+  setTimeout(warm,12)}
+ globalThis.setTimeout?.(warm,400)
  const row=(u,k,m)=>u.rows.find(r=>r.k===k&&r.a<=m&&m<r.b)||null
  const bind=(u,ids)=>{u.ids=ids;for(const id of ids)tie.set(id,u)}
  // 이 층에 곧 올(또는 와 있어야 하는데 자리가 없던) n 명 무리
@@ -205,7 +211,7 @@ const Life27=globalThis.Life27=(()=>{
   const P=plan(),m=minute(),come=new Map(),n={있음:0,같음:0,처음:0,옮겨옴:0,새로:0,자리없음:0,남는자리:0,바뀐사람:0};if(!P)return null
   const was=new Map(sim.roster.map(a=>[a,a.identity36])),idx=new Map(R.people.map((r,i)=>[r.actor,i])),vac=new Set()
   // 층을 다시 만들 때 손님 수가 다르면 같은 번호의 키·얼굴이 달라짐 → 떠날 때 적어 둔 모습으로
-  for(const a of sim.roster){const q=a.role==='guest'&&!kept(a)&&faces.get(a.identity36);if(q&&(q.d.stature!==a.stature||q.d.face6!==a.face6)){const own=a.carry6;Object.assign(a,q.d);for(const k of ['hand6','hold6','stride6','wear6','body6'])a[k]=null;a.k6=0;a.carry6=own;n.모습되돌림=(n.모습되돌림||0)+1}}
+  for(const a of sim.roster){const q=a.role==='guest'&&!kept(a)&&faces.get(a.identity36);if(q&&(q.d.stature!==a.stature||q.d.face6!==a.face6)){const own=a.carry6;Object.assign(a,q.d);for(const k of ['hand6','hold6','stride6'])a[k]=null;a.k6=0;a.carry6=own;n.모습되돌림=(n.모습되돌림||0)+1}}
   const mine=a=>I.records.get(a.identity36)?.actor===a,okA=a=>a.f&&!a.ride6&&!a.wc33&&!a.v36&&!a.o35&&I.records.get(a.identity36)?.actor===a,groups=new Map([[1,sim.roster.filter(a=>a.role==='guest'&&!kept(a)&&!a.party29&&!a.convoy27&&mine(a)&&I.records.get(a.identity36).party.length===1).map(a=>[a])]])
   for(const g of f.party29?.groups||[]){if(!g.list.every(mine)||g.list.some(kept))continue;const k=g.list.length;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g.list)}
   const now=P.on(key,m).filter(q=>!q.u.gone),in27=new Set(now.map(q=>q.u)),here=now.concat(P.rows(key).filter(({u,r})=>r.a>m&&r.a<m+HOP*Daybook.SEC+.05&&r.act==='stay'&&!u.gone&&!in27.has(u)));/* 지금 타고 오는 무리까지 */for(const {u} of here)u.on=null
@@ -233,6 +239,9 @@ const Life27=globalThis.Life27=(()=>{
   for(const a of L){E.release(a);a.pair=a.trip=a.goal=a.s=a.eatery6=a.scenePlan=null;a.chain=a.showEnd=0;a.preseated=false;a.follows=false;a.sat6=a.pin9=a.stay9=a.shut9=null;a.seatTry9=0;if(a.f){n.remove(a);f.total--;a.f=null}}}
  // 일정에 없는데 층에 있는 사람(남는 몸): 그때부터 일정을 가짐 → 다음에 돌아와도 그 사람
  function enrol(L,key,m,rnd){const b=Math.max(m+1,Math.min(last27(key)-1,m+Daybook.SEC*(20+340*rnd()))),u={id:sheet.units.length+1,n:L.length,car:false,rows:[],left:0,start:m-1,end:b},r={k:key,a:m-1,b,by:'승강기',out:'승강기',act:'stay'};u.rows.push(r);sheet.units.push(u);sheet.move(u,r);bind(u,L.map(a=>a.identity36));u.on=key;return u}
+ // 몸 L 을 한 무리로. party.js gather 와 같지만 길은 안 찾음(곧 party() 가 자리를 정함): gather 로 45무리를 묶으면 길 지도를 그때마다 새로 그려 층 여는 데 90 ms 가 더 들었음
+ function band(f,E,L,kind,speed,passage){const G=f.party29,g={id:G.groups.reduce((n,g)=>Math.max(n,g.id),0)+1,kind,list:L,lead:L[0],heading:0,across:false,spread:0,wayX:0,wayY:0,aim:null,speed,child:null,childSlot:-1,tail:0,length:1,hx:new Float64Array(64),hy:new Float64Array(64),next:0,until:0,waiting:0,rest:0,seen:-50,side:1};if(passage)g.passage43=passage
+  L.forEach((a,i)=>{Object.assign(a,{party29:g,partyIndex29:i,travel29:0,avoid29:E.random()>.5?1:-1,tray:false,idle29:0,stay9:null,chair:-1,exitChair:-1});a.lane6??=.1;G.members.push(a)});G.groups.push(g);return g}
  // 다시 여는 층: 보던 그 사람들을 빠짐없이 놓음. 새 엔진의 '일행 묶음'은 손님 수가 조금만 달라도 딴 사람끼리 묶여 있어, 예전에는 크기가 맞는 묶음이 모자라면
  // 보던 일행이 통째로 사라지고 새 사람이 섰음(2층 300명 가운데 46명, 12/29) → 묶음을 모두 풀고 몸에 번호를 입힌 뒤 일정표의 무리대로 다시 묶음
  function recast(key,sim,f,E,I,R,rec){
@@ -240,7 +249,7 @@ const Life27=globalThis.Life27=(()=>{
   const stuck=a=>a.ride6||a.wc33||a.v36||a.o35||a.convoy27,all=sim.roster.filter(a=>a.role==='guest'&&!kept(a)&&mine(a)),tight=new Set(all.filter(stuck));for(const g of g29?.groups||[])if(g.list.some(a=>stuck(a)||kept(a)||a.role!=='guest'||!mine(a)))for(const a of g.list)tight.add(a) // 막 타고 오는·화장실에 있는 몸은 그대로 둠
   const body=all.filter(a=>!tight.has(a)),was=new Map(all.map(a=>[a,a.identity36])),idx=new Map(R.people.map((r,i)=>[r.actor,i])),native=new Map() // 아직 아무 일정도 없는 새 묶음(번호·옷이 서로 짝): 처음 오는 무리가 그대로 씀
   for(const g of g29?.groups?.slice()||[])if(!tight.has(g.list[0])){const L=g.list.slice();if(L.every(a=>!tie.has(a.identity36))){if(!native.has(L.length))native.set(L.length,[]);native.get(L.length).push([L,g.kind,g.speed])}}
-  strip(body,f,E);for(const g of g29?.groups?.slice()||[])if(!tight.has(g.list[0]))g29.free(g)
+  const passage=g29?.groups.find(g=>g.passage43)?.passage43;strip(body,f,E);for(const g of g29?.groups?.slice()||[])if(!tight.has(g.list[0]))g29.free(g)
   const now=P.on(key,m).filter(q=>!q.u.gone),in27=new Set(now.map(q=>q.u)),U=now.concat(P.rows(key).filter(({u,r})=>r.a>m&&r.a<m+HOP*Daybook.SEC+.05&&r.act==='stay'&&!u.gone&&!in27.has(u)))
   const seen=new Set([...rec.rows.keys(),...rec.groups.flatMap(g=>g.ids)]),rank=q=>!q.u.ids?2:q.u.ids.some(id=>seen.has(id))?0:1;U.sort((p,q)=>rank(p)-rank(q)||p.r.a-q.r.a) // 보던 사람 → 다른 층에서 본 사람 → 처음 오는 사람
   const at=new Map(body.map(a=>[a.identity36,a])),free=new Set(body),wide=new Set(tight);for(const {u} of U)u.on=null
@@ -253,8 +262,8 @@ const Life27=globalThis.Life27=(()=>{
   // 번호 입히기: 딴 번호가 될 몸의 번호를 먼저 모두 거둠
   const off=a=>{const r=I.records.get(a.identity36);if(r?.actor===a){if(tie.has(r.id)&&!faces.has(r.id))faces.set(r.id,looks(a));send(r)}}
   for(const {q,L,own} of plan27)if(!own)L.forEach((a,i)=>{if(a.identity36!==q.u.ids?.[i])off(a)});for(const a of spare)if(tie.has(a.identity36))off(a)
-  for(const p of plan27){const {q,L}=p,u=q.u,ids=u.ids||(p.own?L.map(a=>a.identity36):L.map(()=>3000000+ ++minted));if(u.n>1&&g29){p.kind||=u.kind||'friends';p.speed||=u.speed||(p.kind==='couple'?.908:.985)+rnd()*.134;g29.gather(L,p.kind,p.speed);u.kind=p.kind;u.speed=p.speed}
-   let w=u.ids?'같음':'처음';L.forEach((a,i)=>{if(I.records.get(ids[i])?.actor===a){const t=faces.get(ids[i]);if(u.ids&&t&&(t.d.stature!==a.stature||t.d.face6!==a.face6)){const own=a.carry6;Object.assign(a,t.d);for(const k of ['hand6','hold6','stride6','wear6','body6'])a[k]=null;a.k6=0;a.carry6=own}return}
+  for(const p of plan27){const {q,L}=p,u=q.u,ids=u.ids||(p.own?L.map(a=>a.identity36):L.map(()=>3000000+ ++minted));if(u.n>1&&g29){p.kind||=u.kind||'friends';p.speed||=u.speed||(p.kind==='couple'?.908:.985)+rnd()*.134;band(f,E,L,p.kind,p.speed,passage);u.kind=p.kind;u.speed=p.speed}
+   let w=u.ids?'같음':'처음';L.forEach((a,i)=>{if(I.records.get(ids[i])?.actor===a){const t=faces.get(ids[i]);if(u.ids&&t&&(t.d.stature!==a.stature||t.d.face6!==a.face6)){const own=a.carry6;Object.assign(a,t.d);for(const k of ['hand6','hold6','stride6'])a[k]=null;a.k6=0;a.carry6=own}return}
     if(!u.ids){w='새로';newcomer(a,key,I,E,R,idx.get(a),{mint:[ids[i],ids]})}else{if(!ids.every(id=>seen.has(id)))w='옮겨옴';newcomer(a,key,I,E,R,idx.get(a),{r:I.records.get(ids[i]),...faces.get(ids[i]),row:true})}})
    bind(u,L.map(a=>a.identity36));u.on=key;n[w]++;if(!ids.every(id=>seen.has(id))&&q.r.act==='stay')for(const a of L)come.set(a,{u,r:q.r,since:(m-q.r.a)/Daybook.SEC,door:cameBy(f,u,q.r,key,E)})}
   for(const a of spare){n.남는자리++;const r=I.records.get(a.identity36);if(r?.actor!==a||r.party.length>1){if(r?.actor===a)send(r);const id=3000000+ ++minted;newcomer(a,key,I,E,R,idx.get(a),{mint:[id,[id]]})}const u=enrol([a],key,m,rnd);come.set(a,{u,r:u.rows[0],since:4+30*rnd(),door:cameBy(f,u,u.rows[0],key,E)})}
@@ -267,7 +276,9 @@ const Life27=globalThis.Life27=(()=>{
   if(q&&wear(L,q.u,key,I,E,R)){stats.dayIn=(stats.dayIn||0)+1;return q}
   const old=L.map(a=>I.records.get(a.identity36)),seat=old.map(r=>R.people.indexOf(r)),ids=L.map(()=>3000000+ ++minted);if(seat.some(i=>i<0))return null;for(const r of old)send(r);L.forEach((a,i)=>newcomer(a,key,I,E,R,seat[i],{mint:[ids[i],ids]}));stats.dayExtra=(stats.dayExtra||0)+1;return null}
  const crews=[],fresh=()=>{if(poolDay!==day()){poolDay=day();pool.length=crews.length=0}} // 날이 바뀌면 번호 장부가 새것이라 목록도 버림
- const looks=a=>{const d={};for(const k of KEEP){const v=a[k];if(typeof v==='string'||typeof v==='boolean'||Number.isFinite(v))d[k]=v;else if(k==='look'&&Array.isArray(v)&&v.every(Number.isFinite))d.look=v.slice()}return {d,own:(a.carry6||[]).filter(q=>q.how!=='hand').map(q=>({...q}))}}
+ const looks=a=>{const d={};for(const k of KEEP){const v=a[k];if(typeof v==='string'||typeof v==='boolean'||Number.isFinite(v))d[k]=v;else if((k==='look'||k==='wear6')&&Array.isArray(v)&&v.every(Number.isFinite))d[k]=v.slice()}if(!d.body6)delete d.wear6;return {d,own:(a.carry6||[]).filter(q=>q.how!=='hand').map(q=>({...q}))}}
+ // 그린 몸(키·보폭·살빛·머리빛)은 그리는 쪽이 '몇 번째 몸인가'로 정하고, 다시 열 때마다 보폭·품을 한 번 더 곱했음 → 떠날 때 모습을 그대로 돌려줌(가족·휠체어·직원도)
+ const redress=(sim,I)=>{for(const a of sim.roster){const q=faces.get(a.identity36);if(!q?.d.body6||I?.records.get(a.identity36)?.actor!==a)continue;Object.assign(a,q.d);if(q.d.wear6)a.wear6=q.d.wear6.slice();a.work7=a.work6}}
  // 그 문으로 가면 몇 층인가: 에스컬레이터는 바로 위·아래, 승강기는 번호로 정한 한 층(문 연 층 가운데)
  function whither(key,port,id){
   const F=globalThis.Identity36?.FLOORS||[],i=F.indexOf(key);if(!port||i<0)return null
@@ -294,11 +305,11 @@ const Life27=globalThis.Life27=(()=>{
  function newcomer(a,key,I,E,room,at,e=null){
   const now=clock();let best=1e9
   if(!e)for(const q of pool){if(q.dest==='OUT')continue;if(q.dest===key&&q.at<=now+HOP){e=q;break}if(q.dest&&now<q.at+60||q.from===key&&(minted<900||now-q.T<300))continue;const s=Math.abs(level(q.from)-level(key))*10-Math.min(9,(now-q.T)/60);if(s<best){best=s;e=q}}
-  for(const k of ['hand6','hold6','stride6','wear6','body6','give8','new6'])a[k]=null;a.k6=0
+  for(const k of ['hand6','hold6','stride6','wear6','body6','paint6','work7','give8','new6'])a[k]=null;a.k6=0
   let r=null
   const own=e?.mint;if(own)e=null
   if(!e){try{r=own?minting(a,key,I,E,...own):minting(a,key,I,E)}catch(err){minted=Math.max(minted,900);stats.worn=(stats.worn||0)+1;e=pool.filter(q=>!q.dest||q.at<=now).sort((p,q)=>p.T-q.T)[0]||pool[0];if(!e)throw err}} // 옷 조합이 모자라면 먼저 나갔던 사람이 다시 옴
-  if(e){const i=pool.indexOf(e);if(i>=0)pool.splice(i,1);r=e.r;Object.assign(a,e.d);const g=globalThis.PEOPLE_FLOOR?.[key]?.ground||0;a.carry6=e.own.concat(globalThis.Identity36.props(r.bags,g));stats.moved=(stats.moved||0)+1;if(e.dest===key&&!e.row){stats.rode=(stats.rode||0)+1;rides.push({id:r.id,from:e.from,port:e.port,type:e.type,end:e.end,to:key});if(rides.length>200)rides.shift()}}
+  if(e){const i=pool.indexOf(e);if(i>=0)pool.splice(i,1);r=e.r;Object.assign(a,e.d);if(a.body6)a.work7=a.work6;const g=globalThis.PEOPLE_FLOOR?.[key]?.ground||0;a.carry6=e.own.concat(globalThis.Identity36.props(r.bags,g));stats.moved=(stats.moved||0)+1;if(e.dest===key&&!e.row){stats.rode=(stats.rode||0)+1;rides.push({id:r.id,from:e.from,port:e.port,type:e.type,end:e.end,to:key});if(rides.length>200)rides.shift()}}
   a.hasBag=!!r.bags?.length;I.tag(r,a);r.actor=a;r.home=key;r.staff=false;r.own=(a.carry6||[]).filter(q=>q.how!=='hand');r.carry=a.carry6;room.people[at]=r;I.visit(r,key,room.minute||630)
   return e
  }
@@ -413,7 +424,7 @@ const Life27=globalThis.Life27=(()=>{
  function resume(key,sim,seconds=null){
   const rec=book.get(key);book.delete(key)
   const f=sim?.frames?.[key],E=sim?.life27;if(!on()||!E||!f)return null
-  wire()
+  wire();if(faceDay===day())redress(sim,id36())
   if(!rec)return arrivals(key,sim,f,E)
   fresh()
   const dt=seconds??since(rec)
@@ -541,5 +552,5 @@ const Life27=globalThis.Life27=(()=>{
   Object.assign(q,{heading:yaw,across:false,spread:file?0:1,wayX:x,wayY:y,aim:null,tail:0,length:1,next:0,waiting:0,rest:0,until:0,away29:undefined,clearUntil42:0});q.hx[0]=x;q.hy[0]=y
   return true
  }
- return {save,resume,moved,landed,tick,crews,crowd,where,has,evolve,whither,book,stats,pool,rides,skip(s){T+=s},clear(){sheet=null;tie.clear();faces.clear();book.clear();pool.length=crews.length=0;minted=0},get clock(){return T},get sheet(){return sheet},tie,get minute(){return minute()}}
+ return {save,resume,moved,landed,tick,crews,crowd,where,has,evolve,whither,book,stats,pool,rides,skip(s){T+=s},clear(){sheet=job=null;setTimeout(warm,50);tie.clear();faces.clear();book.clear();pool.length=crews.length=0;minted=0},get clock(){return T},get sheet(){return sheet},tie,get minute(){return minute()}}
 })()

@@ -73,7 +73,9 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
   if(!FLOORS.includes(k))throw Error('현장 층 '+k)
   // 가족은 손님 뒤에 붙으므로 손님 수가 다르게 열리면 번호가 밀려, 아까 본 어른이 아이가 되었음(12/29) → 가족끼리 따로 셈
   // 휠체어 손님도 손님 수에 따라 몇 번째 사람인지가 바뀌어, 걷던 손님이 휠체어를 탄 사람이 되어 60 m 옆에 나타났음(12/29) → 가족 뒤에 이어 셈
-  const kin=sim.roster.filter(a=>a.fam6).concat(sim.roster.filter(a=>!a.fam6&&a.wheel36)),own27=new Map(kin.map((a,i)=>[a,9000+i]))
+  const kin=sim.roster.filter(a=>a.fam6).concat(sim.roster.filter(a=>!a.fam6&&a.wheel36)),own27=new Map()
+  // 가족 두 무리 가운데 하나가 설 자리를 못 찾아 안 나온 날에는 차례가 밀려 엄마가 아빠가 됨 → 차례가 아니라 그 몸(guest_21~27)으로 번호를 매김
+  {const used=new Set();kin.forEach((a,i)=>{const m=a.fam6&&/^guest_(\d+)$/.exec(a.work6||'');let j=9000+(m?+m[1]:a.fam6?100+i:200+i-kin.findIndex(b=>!b.fam6));while(used.has(j))j++;used.add(j);own27.set(a,j)})}
   // 직원은 손님 뒤에 붙으므로 손님 수가 다르게 열리면 번호가 밀려 손님 번호를 직원이 가짐(지하 1층 1020238, 12/29) → 직원끼리 따로 셈
   let crew27=8000;for(const a of sim.roster)if(a.role!=='guest'&&a.role!=='employee'&&!own27.has(a))own27.set(a,crew27++)
   const num=a=>nativeId(k,own27.get(a)??a.id)

@@ -8,7 +8,7 @@ import sys,os,io,json,time
 from playwright.sync_api import sync_playwright
 from PIL import Image,ImageDraw,ImageFont
 out,A,B=sys.argv[1:4];GAP=float(sys.argv[4]) if len(sys.argv)>4 else 20;os.makedirs(out,exist_ok=True);PORT=os.environ.get('PORT','8977');exe=os.environ.get('CHROME_EXE');OFF=os.environ.get('OFF')=='1';TIMES=os.environ.get('TIMES')=='1';tag='끔' if OFF else '켬'
-try:font=ImageFont.truetype(next(p for p in ['/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc','/usr/share/fonts/truetype/nanum/NanumGothic.ttf','/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc'] if os.path.exists(p)),12)
+try:font=ImageFont.truetype(next(p for p in [os.environ.get('LOOK_FONT',''),'/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc','/usr/share/fonts/truetype/nanum/NanumGothic.ttf','/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc'] if os.path.exists(p)),12)
 except StopIteration:font=ImageFont.load_default()
 log=open(os.path.join(out,'이어지기.txt'),'a')
 def say(*v):
@@ -16,7 +16,7 @@ def say(*v):
 SETUP='''()=>{const L=Life20,D=Day33,go=L.advance.bind(L),day=dt=>{D.hold9=0;D.advance(dt);D.hold9=1},real=D.advance;D.hold9=1;D.advance=function(dt){if(!D.hold9)return real.call(D,dt)};L.advance=()=>{};
  const E=()=>People6.live,F=()=>E().sim.frames[E().key],G=()=>[...E().sim.active].filter(a=>a.f===F()&&Number.isFinite(a.rx));
  const kind=a=>a.party29?'일행':/^(eat|menu|billWait)$/.test(a.state)?'먹기':/^(sit|consult)$/.test(a.state)?'앉음':/^(look|browse)$/.test(a.state)?'고름':/^(line|queue|pay|bag|order)$/.test(a.state)?'줄':a.goal?'걷기':'섬';
- const row=a=>({id:a.person34,k:kind(a),s:a.state,x:a.rx,z:a.ry,yaw:a.ra||0,face:a.face6,tall:a.stature,look:JSON.stringify(a.look34??null),bags:(a.carry6||[]).filter(q=>q.how==='hand').map(q=>q.kind+(q.tint||'')).join('|'),carry:(a.carry6||[]).map(q=>q.kind).join('|'),dish:a.meal6?.dish||a.food8?.dish||null,amt:a.meal6?.amt??a.food8?.amt??null});
+ const row=a=>({id:a.person34,k:kind(a),s:a.state,x:a.rx,z:a.ry,yaw:a.ra||0,face:a.face6,tall:a.body6?+a.stature.toFixed(4):null/* 아직 한 번도 안 그린 사람의 키는 그릴 때 정해짐 */,look:JSON.stringify(a.look34??null),bags:(a.carry6||[]).filter(q=>q.how==='hand').map(q=>q.kind+(q.tint||'')).join('|'),carry:(a.carry6||[]).map(q=>q.kind).join('|'),dish:a.meal6?.dish||a.food8?.dish||null,amt:a.meal6?.amt??a.food8?.amt??null});
  const bad=()=>{const f=F(),L=G(),o={겹침:0,벽:0,한의자둘:0,의자밖:0,공중앉음:0},used=new Map();for(const a of L){if(a.ride6||a.wc33||a.wheel36)continue;if(!a.seat9&&!a.slide7&&!a.door7&&!f.nav.free(a.x,a.y,a.chair>=0?.165:.24,a.chair)){o.벽++}if(a.chair>=0&&!a.goal&&!a.seat9){if(used.has(a.chair))o.한의자둘++;used.set(a.chair,1)}if(/^(sit|eat|menu|consult)$/.test(a.state)){const c=f.src.chairs[a.chair];if(!c||Math.hypot(c[0]-a.x,c[1]-a.y)>.75)o.의자밖++}for(const b of L)if(b.id>a.id&&!b.ride6&&!b.wc33&&!b.wheel36&&Math.hypot(a.rx-b.rx,a.ry-b.ry)<.42)o.겹침++}o.공중앉음=f.air9||0;return o};
  window.S9={h:()=>readPose()[1],go:d=>{day(d);go(d)},run(sec){for(let t=0;t<sec-1e-6;t+=.05)S9.go(.05)},rows:()=>G().filter(a=>a.role!=='patrol'&&(a.role==='guest'||a.role==='employee')).map(row),all:()=>E().sim.roster.filter(a=>a.role==='guest'||a.role==='employee').map(a=>a.person34),bad,
   pick(){const L=S9.rows(),o=[],W=['먹기','앉음','고름','걷기','일행','줄'];for(const w of W){const m=L.filter(r=>r.k===w&&!o.some(q=>q.id===r.id)&&(r.x-300)**2+(r.z+14)**2<1600);if(m.length)o.push(m[Math.floor(m.length/2)])}return o},
@@ -25,7 +25,7 @@ SETUP='''()=>{const L=Life20,D=Day33,go=L.advance.bind(L),day=dt=>{D.hold9=0;D.a
   async frame(){const L=[];for(let i=0;i<24;i++){const t=performance.now();S9.go(1/30);const u=performance.now();dirty=true;await boot.frame?.();L.push([u-t,performance.now()-u])}const m=k=>+L.map(v=>v[k]).sort((a,b)=>a-b)[12].toFixed(1);return {셈:m(0),그림:m(1),기억:Math.round((performance.memory?.usedJSHeapSize||0)/1048576)}}}}'''
 def shot(p,x,z,y,e,h):
   p.evaluate('([x,z,a,e,h])=>S9.look(x,z,a,e,h)',[x,z,y,e,h])
-  for _ in range(4):p.evaluate('()=>S9.paint()');p.wait_for_timeout(120) # 카메라와 가려진 벽이 자리 잡을 때까지
+  for _ in range(int(os.environ.get('PAINTS','4'))):p.evaluate('()=>S9.paint()');p.wait_for_timeout(120) # 카메라와 가려진 벽이 자리 잡을 때까지
   return Image.open(io.BytesIO(p.screenshot(type='jpeg',quality=90))).convert('RGB')
 def enter(p,k):
   ms=p.evaluate('''async k=>{const t=performance.now();await enterFloor(k);const a=performance.now();for(let i=0;i<900&&!(People6.live?.on&&People6.live.key===k);i++)await new Promise(r=>setTimeout(r,20));return [Math.round(a-t),Math.round(performance.now()-t)]}''',k);p.wait_for_timeout(1700);return ms
@@ -83,22 +83,22 @@ def main(w):
     big=[shot(p,300,-14,.5,.95,34)];rowsimg=[[shot(p,r['x'],r['z'],r['yaw']+.5,.7,3.4)] for r in P]
     t=enter(p,B);p.evaluate('s=>S9.run(s)',GAP);say(f'[{tag}] {B} 여는 ms',t);t=enter(p,A);say(f'[{tag}] {A} 다시 여는 ms',t,p.evaluate('()=>JSON.stringify(Life27.stats.last)'))
     ids2=p.evaluate('()=>S9.all()');now={r['id']:r for r in p.evaluate('()=>S9.rows()')};same=set(ids)&set(ids2);both=[(before[i],now[i]) for i in before if i in now]
-    ch=lambda k:sum(1 for a,b in both if a[k]!=b[k])
+    ch=lambda k:sum(1 for a,b in both if a[k] is not None and b[k] is not None and a[k]!=b[k])
     say(f'[{tag}] 손님 {len(ids2)} · 번호 겹침 {len(ids2)-len(set(ids2))} · 같은 번호 {len(same)} · 층에 있는 같은 사람 {len(both)} · 얼굴 바뀜 {ch("face")} 키 {ch("tall")} 옷 {ch("look")} 봉투가 줄거나 바뀜 {sum(1 for a,b in both if a["bags"] and not b["bags"].startswith(a["bags"]))} · 하던 일 그대로 {sum(1 for a,b in both if a["k"]==b["k"])} · 먹던 음식 바뀜 {sum(1 for a,b in both if a["dish"] and b["dish"] and a["dish"]!=b["dish"] and a["k"]==b["k"]=="먹기")}')
     for k,nm in (('tall','키'),('look','옷')):
-      for a,b2 in [(a,b2) for a,b2 in both if a[k]!=b2[k]][:3]:
+      for a,b2 in [(a,b2) for a,b2 in both if a[k] is not None and b2[k] is not None and a[k]!=b2[k]][:3]:
         d=[a[k],b2[k]]
         if k=='look':
           try:u,v=json.loads(a[k]),json.loads(b2[k]);d=[(q,u.get(q),v.get(q)) for q in set(u)|set(v) if u.get(q)!=v.get(q)]
           except Exception:pass
         say(f'   {nm} 바뀜',a['id'],a['k'],a['s'],'→',b2['k'],b2['s'],str(d)[:300],p.evaluate('id=>{const a=People6.live.sim.roster.find(a=>a.person34===id);return [a.id,a.role,!!a.wheel36,!!a.party29,!!a.fam6,!!a.kid6,!!a.wc33,!!a.o35,!!a.v36].join()}',a['id']))
-    say(f'[{tag}] 돌아온 순간 흠',p.evaluate('()=>S9.bad()'));big.append(shot(p,300,-14,.5,.95,34));cap=[[f"{r['id']} {r['k']}·{r['s']}"] for r in P]
+    say(f'[{tag}] 돌아온 순간 흠',p.evaluate('()=>S9.bad()'));big.append(shot(p,300,-14,.5,.95,34));cap=[[f"{r['id']} {r['k']}·{r['s']} ({r['x']:.1f}, {r['z']:.1f})"] for r in P]
     for d in (0,3,7):
       if d:p.evaluate('s=>S9.run(s)',d)
       cur={r['id']:r for r in p.evaluate('()=>S9.rows()')}
       for i,r in enumerate(P):
         q=cur.get(r['id'])
-        if q:rowsimg[i].append(shot(p,q['x'],q['z'],q['yaw']+.5,.7,3.4));cap[i].append(f"+{ {0:0,3:3,7:10}[d]}초 {q['k']}·{q['s']}")
+        if q:rowsimg[i].append(shot(p,q['x'],q['z'],q['yaw']+.5,.7,3.4));cap[i].append(f"+{ {0:0,3:3,7:10}[d]}초 {q['k']}·{q['s']} ({q['x']:.1f}, {q['z']:.1f})")
         else:rowsimg[i].append(None);cap[i].append('이 층에 없음'+('(나감)' if r['id'] not in ids2 else '(문밖)'))
     say(f'[{tag}] 이어 60초',p.evaluate('()=>S9.watch(60)'));big.append(shot(p,300,-14,.5,.95,34));say(f'[{tag}] 한 장 ms',p.evaluate('()=>S9.frame()'))
     W,H=big[0].size;S=Image.new('RGB',(W*4,(H+18)*len(P)),'white');D=ImageDraw.Draw(S)
