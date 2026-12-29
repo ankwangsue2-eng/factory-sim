@@ -2494,9 +2494,21 @@ lifts18.runs=function(T,level,rows,{k=1,low=true}={}){
  fixed.geometry.computeBoundingSphere();root.geometry.boundingSphere=fixed.geometry.boundingSphere.clone()
  root.add(fixed,glass)
  root.traverse(q=>{q.userData.live11=q.userData.stair18=true})
+ // 디딤판은 자리와 너비만 바뀜: 돌린 모서리를 한 번 셈해 두고 더하기만 함(값은 write 와 같음, 12/29 렉)
+ const turn47=sets[0].map(r=>{
+  o3.position.set(0,0,0);o3.rotation.set(0,r.a,r.slope,'YXZ');o3.scale.set(1,r.h,r.d);o3.updateMatrix();const e=o3.matrix.elements,k=new Float64Array(24*6)
+  for(let j=0;j<24;j++)for(let c=0;c<3;c++){k[j*6+c]=e[c]*bp.getX(j);k[j*6+3+c]=e[4+c]*bp.getY(j)+e[8+c]*bp.getZ(j)}
+  return k
+ })
+ function lay47(r,i,pos){
+  const k=turn47[i],x=r.x+(r.mx||0),y=r.y+(r.my||0),z=r.z+(r.mz||0),w=r.mw??r.w
+  for(let j=0,o=i*72;j<144;j+=6,o+=3){pos[o]=x+k[j]*w+k[j+3];pos[o+1]=y+k[j+1]*w+k[j+4];pos[o+2]=z+k[j+2]*w+k[j+5]}
+ }
  function tick(time){
   for(const f of reels)f(time)
-  sets[0].forEach((r,i)=>write(r,i,pos.array));pos.needsUpdate=true
+  const put=globalThis.ANS_LAG47===false?write:lay47
+  for(let i=0;i<sets[0].length;i++)put(sets[0][i],i,pos.array)
+  pos.needsUpdate=true
  }
  tick(0)
  return {mesh:root,tick,stats:way.stats}

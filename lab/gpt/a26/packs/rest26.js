@@ -38,7 +38,20 @@ function meter(renderer){
   }
  }
 }
+// 두 박자(12/29 렉, 광수 "프레임 드랍 없이 쾌적하게"): 넓게 볼 때 사람은 한 장에 화면 점 하나의 10분의 1쯤만 움직임.
+// 그래서 두 장에 걸쳐 가도 화면 점 하나를 못 넘는 거리에서만, 사람 셈·거리(박자 0)와 사람 몸 올리기(박자 1)를 한 장씩 번갈아 함. 그림은 매 장 그대로 그림(돌리기·확대는 늘 60장).
+// 사람 수·모양·거리 단계는 안 건드림. 두 장 잇달아 쉬는 일은 없음. 끄기: ANS_LAG47=false 또는 &lag47=0
+const beat={n:0,on:false,at:0,gap:17,done:Object.create(null),part:{셈:0,거리:0,하루:0,무리:1}}
+function pace(now){
+ beat.n++
+ const gap=min(100,max(4,now-beat.at));beat.at=now;beat.gap+=(gap-beat.gap)*.1
+ if(G.ANS_LAG47===false||flags.get('lag47')==='0'||typeof readPose!=='function'||poseLock||G.Day33?.speed>1||G.B5&&lower&&(G.B5.inside||G.B5.referenceKey||G.B5.lid)){beat.on=false;return}
+ const dots=1.4*(R.domElement.height/readPose()[5])*2*beat.gap*.001 // 걷는 사람(1.4 m/s)이 두 장 동안 가는 화면 점
+ beat.on=beat.on?dots<1.15&&beat.gap<40:dots<1&&beat.gap<36
+}
+const Lag47=G.Lag47={beat,skip:k=>beat.on&&(beat.n&1)!==beat.part[k]&&beat.done[k]===beat.n-1,did(k){beat.done[k]=beat.n}}
 function begin26(now,key){
+ pace(now)
  if(!probe)return
  if(key!==level26){lastTri=lastCall=0;level26=key;start=now;frameNo=frameSum=previous=lastUpdate=0}
  else if(now-start>3000){start=now;frameNo=frameSum=previous=lastUpdate=0}

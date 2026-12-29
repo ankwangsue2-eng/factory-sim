@@ -140,7 +140,7 @@ function buildNav(d,key){
  const cache=new Map(),cost=new Uint8Array(N),buckets=Array.from({length:32},()=>[])
  for(let i=0;i<N;i++)cost[i]=(free(X[i],Y[i],.665)?0:free(X[i],Y[i],.52)?1:free(X[i],Y[i],.411)?3:8)+(privy[i]===5?8:0)/* 스크린 앞·의자 줄 사이: 앉았다 나올 때 다른 줄 앞으로 질러가지 않고 가까운 끝으로 나와 돌아감 */
  // 39 · active walkers already own their fields. Cache only a small hot set strongly.
- const cap39=globalThis.ANS_MEMORY39?Math.max(8,Math.min(64,Math.floor(2097152/(N*2)))):420
+ const cap39=globalThis.ANS_MEMORY39?Math.max(8,globalThis.ANS_LAG47===false?Math.min(64,Math.floor(2097152/(N*2))):Math.min(320,Math.floor(12582912/(N*2)))/* 2 MB 로는 53장뿐이라 같은 길 표를 자꾸 다시 셈했음(12/29) */):420
  const live39=globalThis.ANS_MEMORY39&&typeof WeakRef==='function'?new Map():null
  function remember39(node,field){
     if(cache.size>=cap39)cache.delete(cache.keys().next().value)

@@ -919,6 +919,7 @@ async function pack11(C,keep,exterior=false){
  }
  const inv=new T.Frustum(),mat=new T.Matrix4(),s=new T.Sphere()
  C.packed=detail
+ const layers47=[...new Set(detail.flatMap(d=>d.ranges.map(a=>a.layer)))];let pick47=null
  C.refresh=(camera,span)=>{
   C.scene.updateMatrixWorld(true)
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
@@ -928,7 +929,12 @@ async function pack11(C,keep,exterior=false){
   const eye=camera.getWorldDirection(new V()).negate()
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
-  for(let {mesh,g,indices,ranges} of detail){
+  // 보는 자리·보이는 겹·밤낮이 그대로이고 그 뒤로 차례표를 아무도 안 건드렸으면 다시 고르지 않음(2층은 바닥에 가린 것까지 봐서 뺌, 12/29)
+  const seen47=globalThis.ANS_LAG47!==false&&camera.isOrthographicCamera&&C.floor12!==2?[...inv.planes.flatMap(p=>[p.normal.x,p.normal.y,p.normal.z,p.constant]),eye.x,eye.y,eye.z,span,innerHeight,C.night<.15,!!C.deck25,!!(C.ground199||C.section12?.schedule20),...layers47.map(k=>C.groups[k].visible)]:null
+  const hold47=seen47&&pick47&&seen47.every((v,i)=>v===pick47.key[i])&&detail.every((d,i)=>{const q=pick47.at[i];return d.g.index.version===q[0]&&d.g.drawRange.count===q[1]&&d.g.drawRange.start===0&&d.mesh.visible===q[2]})
+  if(hold47)faces=pick47.faces
+  else for(let {mesh,g,indices,ranges} of detail){
+   let run0=0,run1=0 // 잇달아 붙은 조각은 한 번에 베낌
    let cursor=0,dst=GPU26.pad(g.index.array)/* 임시 칸에 모아 달라진 데만 올림 */
    for(let a of ranges){
     if(C.floor12===17&&camera.isPerspectiveCamera&&C.vip17?.hiddenCore(a,camera))continue;
@@ -952,6 +958,7 @@ async function pack11(C,keep,exterior=false){
     // Upper floor perspective views. A closed, opaque box outside the near plane
     // cannot show its back faces. Dynamic, clipped or open surfaces keep both.
     if(eye15&&!f&&a.closed&&inv.planes[5].distanceToPoint(s.center)>s.radius+.001){
+     if(run1>run0){dst.set(indices.subarray(run0,run1),cursor);cursor+=run1-run0;run0=run1=0}
      const N=g.attributes.normal.array,P=g.attributes.position.array;
      for(let j=i;j<i+36;j+=6){
       const k=indices[j]*3;
@@ -961,6 +968,7 @@ async function pack11(C,keep,exterior=false){
      continue
     }
     if(!f&&a.closed&&(far||span>=13||C.deck25&&camera.isOrthographicCamera)){
+     if(run1>run0){dst.set(indices.subarray(run0,run1),cursor);cursor+=run1-run0;run0=run1=0}
      const N=g.attributes.normal.array
      for(let j=i;j<i+36;j+=12){
       const k=indices[j]*3
@@ -971,6 +979,7 @@ async function pack11(C,keep,exterior=false){
      continue
     }
     if(distant199&&a.small&&!a.flora&&!a.closed&&l>12&&a.len<mm*48){
+     if(run1>run0){dst.set(indices.subarray(run0,run1),cursor);cursor+=run1-run0;run0=run1=0}
      const p=g.attributes.position.array
      for(let k=i;k<i+l;k+=3){
       const u=indices[k]*3,v=indices[k+1]*3,h=indices[k+2]*3
@@ -982,8 +991,9 @@ async function pack11(C,keep,exterior=false){
      }
      continue
     }
-    dst.set(indices.subarray(i,i+l),cursor);cursor+=l
+    if(run1===i&&run1>run0)run1=i+l;else{if(run1>run0){dst.set(indices.subarray(run0,run1),cursor);cursor+=run1-run0;run0=run1=0}run0=i;run1=i+l}
    }
+   if(run1>run0){dst.set(indices.subarray(run0,run1),cursor);cursor+=run1-run0}
    // Keep the people budget identical even when the visibility test
    // eliminates geometry from the site batch.
    const originalFaces22=cursor/3
@@ -1027,6 +1037,7 @@ async function pack11(C,keep,exterior=false){
    }
    mesh.visible=cursor>0;g.setDrawRange(0,cursor);if(cursor)GPU26.diff(g.index,dst,cursor);faces+=originalFaces22
   }
+  pick47=seen47&&{key:seen47,faces,at:detail.map(d=>[d.g.index.version,d.g.drawRange.count,d.mesh.visible])}
   for(const a of C.chairBatches){
    let mesh=a.mesh,k=0,fm=a.farMesh,q=0
    if(!fm)mesh.geometry=far?a.far:a.near
@@ -17028,8 +17039,11 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
    return false
   }
   let k=0
-  const out46=GPU26.pad(h.temp.array)
-  for(let j=Math.floor(s/60);j<h.grid.length&&j*60<s+n;j++){
+  // 보는 자리와 이 물건이 그대로면 지난번에 고른 것을 그대로 씀(12/29)
+  const key47=globalThis.ANS_LAG47===false?null:[...local.elements,...o.matrixWorld.elements,eye.x,eye.y,eye.z,s,n,cull,shell,one,precise15,deck25&&span<16,upper21?clip21:-1]
+  const same47=key47&&h.key47&&key47.every((v,i)=>v===h.key47[i]),out46=GPU26.pad(h.temp.array)
+  if(same47)k=h.k47
+  else for(let j=Math.floor(s/60);j<h.grid.length&&j*60<s+n;j++){
    if(!fr.intersectsBox(h.grid[j]))continue
    const l=Math.max(s,60*j),u=Math.min(s+n,60*j+60)
    if(!precise15&&!(deck25&&span<16)&&!cull){out46.set(h.orig.subarray(l,u),k);k+=u-l;continue}
@@ -17056,9 +17070,9 @@ function cull195(W,cam,span,render,atrium199=false,clip21=null,deck25=false,site
     out46[k++]=ai;out46[k++]=bi;out46[k++]=ci
    }
   }
+  if(!same47){h.key47=key47;h.k47=k;if(k&&k!==n)GPU26.diff(h.temp,out46,k)}
   if(!k){o.visible=false;undo.push(()=>o.visible=true);return}
   if(k===n)return
-  GPU26.diff(h.temp,out46,k)
   const count=D.count;g.index=h.temp;g.setDrawRange(0,k)
   undo.push(()=>{g.index=a;g.setDrawRange(s,count)})
  }

@@ -1,0 +1,11 @@
+#!/usr/bin/env node
+/* 사람 셈(8분의 1초에 한 번 하는 큰 셈)이 한 장에 몇 ms 인지: node tools/tick_time.cjs [층=3F] [초=40] [--무엇]   (화면 없이, 게임이 쓰는 엔진 원본. OFF=끌 이름,쉼표)
+   큰 셈이 있는 장과 없는 장을 따로 냄. 끝에 사람 자리 지문(고치기 전과 같은 값이면 셈 결과가 똑같음) */
+globalThis.ANS_MEMORY39=true;for(const k of (process.env.OFF||'').split(',').filter(Boolean))globalThis[k]=false
+const {open}=require('./life_lib.cjs'),[key='3F',sec='40']=process.argv.slice(2).filter(a=>!a.startsWith('--')),o=open(key,{audit:false}),{s,f}=o,ins=process.argv.includes('--무엇')&&new (require('inspector').Session)()
+o.run(5);const A=[],B=[];let t0=Math.floor(s.clock/.125)
+const go=()=>{for(let i=0;i<+sec*60;i++){const a=performance.now();s.advance(1/60,key,true);const d=performance.now()-a,n=Math.floor(s.clock/.125+1e-6);(n!==t0?A:B).push(d);t0=n}}
+const say=(k,L)=>{L.sort((a,b)=>a-b);const q=p=>L[Math.min(L.length-1,Math.floor(L.length*p))].toFixed(1);console.log(k,L.length,'장 가운데',q(.5),'열에 하나',q(.9),'백에 하나',q(.99),'가장',q(1),'ms')}
+const done=()=>{say('큰 셈 있는 장',A);say('없는 장',B);let h=0;const v=new Float64Array(1),u=new Int32Array(v.buffer);for(const a of s.active)for(const x of [a.x,a.y,a.a,a.id]){v[0]=x;h=(Math.imul(h,31)+u[0])|0;h=(Math.imul(h,31)+u[1])|0}console.log(key,'사람',s.active.length,'칸',f.nav.N,'길 표',f.nav.cache.size+'/'+f.nav.cap39,'지문',h)}
+if(!ins){go();done()}else{ins.connect();ins.post('Profiler.enable');ins.post('Profiler.setSamplingInterval',{interval:200});ins.post('Profiler.start',()=>{go();ins.post('Profiler.stop',(e,{profile:P})=>{done();const N=new Map(P.nodes.map(n=>[n.id,n])),S=new Map();P.samples.forEach((id,i)=>S.set(id,(S.get(id)||0)+P.timeDeltas[i]/1000))
+ const all=+sec*60,out=(ids,d)=>{const g=new Map();for(const i of ids){const c=N.get(i).callFrame,k=c.functionName+':'+c.lineNumber;(g.get(k)||g.set(k,[]).get(k)).push(i)}const sum=i=>(S.get(i)||0)+(N.get(i).children||[]).reduce((a,c)=>a+sum(c),0);return [...g].map(([k,v])=>[k,v.reduce((a,i)=>a+sum(i),0),v.reduce((a,i)=>a+(S.get(i)||0),0),v]).sort((a,b)=>b[1]-a[1]).forEach(([k,t,own,v])=>{if(t/all<.06||d>16)return;console.log('·'.repeat(d)+(t/all).toFixed(2)+'('+(own/all).toFixed(2)+') '+k);out(v.flatMap(i=>N.get(i).children||[]),d+1)})};out([P.nodes[0].id],0)})})}

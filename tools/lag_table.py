@@ -23,7 +23,7 @@ RUN=r'''async([n,turn,dt,finish])=>{const L=LAG,T=[],gl=R.getContext(),px=new Ui
  for(let i=0;i<600;i++){L.calls=0;one();if(L.calls)break;await new Promise(r=>setTimeout(r,100))}/* 나누어 올리는 중이면 그림이 나올 때까지 */L.calls=L.tri=0;L.by.clear();for(const k in L.time)L.time[k]=0
  for(let i=0;i<n;i++){const a=performance.now();try{one()}catch(e){L.err=String(e.stack||e).slice(0,300)}T.push(performance.now()-a);if(i%8===7)await new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;c.port2.postMessage(0)})}
  L.on=0;paused=true;const s=T.slice().sort((a,b)=>a-b),q=p=>+s[Math.min(n-1,Math.floor(n*p))].toFixed(1)
- return {가운데:q(.5),평균:+(T.reduce((a,b)=>a+b)/n).toFixed(1),늦은10:q(.9),늦은1:q(.99),부름:Math.round(L.calls/n),세모만:+(L.tri/n/1e4).toFixed(1),나눔:Object.fromEntries(Object.entries(L.time).map(([k,v])=>[k,+(v/n).toFixed(1)])),무엇:[...L.by].map(([k,v])=>[k,+(v[0]/n).toFixed(1),+(v[1]/n/1e4).toFixed(1)]).sort((a,b)=>b[2]-a[2]).slice(0,30),많이부른것:[...L.by].map(([k,v])=>[k,+(v[0]/n).toFixed(1),+(v[1]/n/1e4).toFixed(1)]).sort((a,b)=>b[1]-a[1]).slice(0,14),err:L.err,빈장:L.miss||0}}'''
+ return {깨움:JSON.stringify(window.Still46?.stats?.why||{}).slice(0,400),박자:window.Lag47?.beat?.on,가운데:q(.5),평균:+(T.reduce((a,b)=>a+b)/n).toFixed(1),늦은10:q(.9),늦은1:q(.99),부름:Math.round(L.calls/n),세모만:+(L.tri/n/1e4).toFixed(1),나눔:Object.fromEntries(Object.entries(L.time).map(([k,v])=>[k,+(v/n).toFixed(1)])),무엇:[...L.by].map(([k,v])=>[k,+(v[0]/n).toFixed(1),+(v[1]/n/1e4).toFixed(1)]).sort((a,b)=>b[2]-a[2]).slice(0,30),많이부른것:[...L.by].map(([k,v])=>[k,+(v[0]/n).toFixed(1),+(v[1]/n/1e4).toFixed(1)]).sort((a,b)=>b[1]-a[1]).slice(0,14),err:L.err,빈장:L.miss||0}}'''
 def short(f):
   u=f['url'].split('/')[-1].split('?')[0];return f['functionName']+(' '+u+':'+str(f['lineNumber']+1)+':'+str(f['columnNumber']) if u else '')
 def tree(P,F,least=.45,deep=26):
@@ -71,7 +71,7 @@ with sync_playwright() as w:
         k=('가까이' if near else '넓게')+(' 돌리기' if turn else ' 가만');cd=None
         p.evaluate(RUN,[24,bool(turn),1/60,False])
         r=p.evaluate(RUN,[N,bool(turn),1/60,False]);R0[k]=r
-        print(f"{f} {k}: 한 장 CPU {r['가운데']} (평균 {r['평균']} · 10장에 1장 {r['늦은10']} · 100장에 1장 {r['늦은1']}) ms · 부름 {r['부름']} · 세모 {r['세모만']}만 · 나눔 {r['나눔']} {r.get('err') or ''}",flush=True)
+        print(f"{f} {k}: 한 장 CPU {r['가운데']} (평균 {r['평균']} · 10장에 1장 {r['늦은10']} · 100장에 1장 {r['늦은1']}) ms · 부름 {r['부름']} · 세모 {r['세모만']}만 · 박자 {r['박자']} · 나눔 {r['나눔']} {r.get('err') or ''}",flush=True)
         print('   세모',r['무엇'][:9],flush=True);print('   부름',r['많이부른것'][:9],flush=True)
         if os.environ.get('PROF') and (not near or os.environ['PROF']=='2'):
           cd=c.new_cdp_session(p);cd.send('Profiler.enable');cd.send('Profiler.setSamplingInterval',{'interval':250});cd.send('Profiler.start');p.evaluate(RUN,[N//2,bool(turn),1/60,False]);P=cd.send('Profiler.stop')['profile'];cd.detach();S,I=prof(P,N//2);r['혼자']=S;open(f"{out}/나무_{f}_{k.replace(' ','_')}{os.environ.get('TAG','')}.txt",'w').write('\n'.join(tree(P,N//2)))
