@@ -1,0 +1,16 @@
+/home/runner/work/factory-sim/factory-sim/tools/open_time.py:23: SyntaxWarning: invalid escape sequence '\/'
+  return {urls:r.map(e=>e.name).filter(n=>/\/a26\//.test(n)&&/^https/.test(n)).map(n=>decodeURI(n.split('/a26/')[1])),files:r.length,KB:Math.round(r.reduce((s,e)=>s+e.encodedBodySize,t0?0:nav.encodedBodySize)/1024),KBopen:Math.round(r.reduce((s,e)=>s+e.decodedBodySize,0)/1024),last:Math.round(Math.max(0,...r.map(e=>e.responseEnd))-t0),by,OT:JSON.parse(JSON.stringify({...OT,res:0})),stages:boot.stats.stages,first:boot.stats.firstPaintMs,full:boot.stats.fullMs,link:window.Link46?.stats,shade:window.Shade47?{...Shade47.stats,misses:Shade47.stats.misses.map(k=>k.slice(0,4)+/SHADER_NAME (.*)/.exec(k)?.[1]+' '+(k.length)),full:window.SHADEFULL?Shade47.stats.misses:0}:0,g46:window.GPU46?.stats,pre:boot.stats.basementPreview,b5:window.state?.b5Startup,progs:window.R?.info?.programs?.length}}'''
+== 바깥: 처음 보임 1217 · 다 됨 17458 ms | 받기 288개 43949KB(풀면 67671) 마지막 12809 | 글자풀기 4+9 | 셰이더 408 (120개) 그림올림 347 버퍼 48 그리기 0 기다림 0 | 붙잡힘 240 | 긴 일 33개 합 4919 가장 475
+   셰이더 맡기 {'on': False, 'made': 0, 'drawn': 0, 'hit': 0, 'miss': 0, 'back': 0, 'left': 0, 'ms': 0} [] | 첫 그리기 {'n': 107, 'turns': 12, 'longest': 362, 'ms': 1418, 'odd': 164}
+   첫 그리기 {'n': 109, 'turns': 13, 'longest': 795, 'ms': 3654, 'odd': 94, 'wait': 70}
+== 11F: 처음 보임 1213 · 다 됨 7120 ms | 받기 35개 4765KB(풀면 5660) 마지막 7125 | 글자풀기 0+0 | 셰이더 270 (110개) 그림올림 378 버퍼 34 그리기 0 기다림 0 | 붙잡힘 0 | 긴 일 12개 합 1679 가장 351
+   셰이더 맡기 {'on': False, 'made': 0, 'drawn': 0, 'hit': 0, 'miss': 0, 'back': 0, 'left': 0, 'ms': 0} [] | 첫 그리기 {'n': 109, 'turns': 13, 'longest': 795, 'ms': 3654, 'odd': 94, 'wait': 70}
+   첫 그리기 {'n': 20, 'turns': 4, 'longest': 26, 'ms': 300, 'odd': 102, 'wait': 6}
+== 12F: 처음 보임 783 · 다 됨 2306 ms | 받기 13개 2781KB(풀면 3136) 마지막 1006 | 글자풀기 0+0 | 셰이더 33 (20개) 그림올림 317 버퍼 5 그리기 0 기다림 0 | 붙잡힘 0 | 긴 일 5개 합 903 가장 243
+   셰이더 맡기 {'on': False, 'made': 0, 'drawn': 0, 'hit': 0, 'miss': 0, 'back': 0, 'left': 0, 'ms': 0} [] | 첫 그리기 {'n': 20, 'turns': 4, 'longest': 26, 'ms': 300, 'odd': 102, 'wait': 6}
+   첫 그리기 {'n': 25, 'turns': 5, 'longest': 34, 'ms': 317, 'odd': 119, 'wait': 8}
+== 11F: 처음 보임 747 · 다 됨 2478 ms | 받기 5개 1993KB(풀면 2104) 마지막 989 | 글자풀기 0+0 | 셰이더 11 (25개) 그림올림 253 버퍼 14 그리기 0 기다림 0 | 붙잡힘 0 | 긴 일 7개 합 1086 가장 230
+   셰이더 맡기 {'on': False, 'made': 0, 'drawn': 0, 'hit': 0, 'miss': 0, 'back': 0, 'left': 0, 'ms': 0} [] | 첫 그리기 {'n': 25, 'turns': 5, 'longest': 34, 'ms': 317, 'odd': 119, 'wait': 8}
+   첫 그리기 {'n': 18, 'turns': 4, 'longest': 28, 'ms': 183, 'odd': 98, 'wait': 4}
+== 12F: 처음 보임 592 · 다 됨 1862 ms | 받기 8개 2442KB(풀면 2533) 마지막 691 | 글자풀기 0+0 | 셰이더 11 (18개) 그림올림 235 버퍼 5 그리기 0 기다림 0 | 붙잡힘 0 | 긴 일 5개 합 604 가장 172
+   셰이더 맡기 {'on': False, 'made': 0, 'drawn': 0, 'hit': 0, 'miss': 0, 'back': 0, 'left': 0, 'ms': 0} [] | 첫 그리기 {'n': 18, 'turns': 4, 'longest': 28, 'ms': 183, 'odd': 98, 'wait': 4}
