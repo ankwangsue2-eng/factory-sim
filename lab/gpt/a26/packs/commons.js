@@ -16693,10 +16693,32 @@ function environmentCache12(W,C,rig){
   return ()=>{g.clearGroups();m.material=one}
  }
  let cell=null,backdrop=new T.Scene(),saved=[],previous=null
+ // 바깥에서 바뀐 것(정문 문짝·들고 나는 차)의 둘레 네모. 화면 밖이면 null, 너무 넓으면 false
+ const pv46=new T.Matrix4(),p46=new T.Vector3()
+ function box46(camera,list){
+  camera.updateMatrixWorld();pv46.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
+  const e=camera.projectionMatrix.elements,w=cell.width,h=cell.height;let b=null
+  for(const q of list){p46.set(q.x,q.y,q.z).applyMatrix4(pv46);const x=(p46.x+1)*.5*w,y=(p46.y+1)*.5*h,rx=q.r*Math.abs(e[0])*.5*w+2,ry=q.r*Math.abs(e[5])*.5*h+2
+   const x0=Math.max(0,Math.floor(x-rx)),y0=Math.max(0,Math.floor(y-ry)),x1=Math.min(w,Math.ceil(x+rx)),y1=Math.min(h,Math.ceil(y+ry));if(x1<=x0||y1<=y0)continue
+   b=b?[Math.min(b[0],x0),Math.min(b[1],y0),Math.max(b[2],x1),Math.max(b[3],y1)]:[x0,y0,x1,y1]}
+  return b&&(b[2]-b[0])*(b[3]-b[1])>w*h*.4?false:b
+ }
+ // 네모에 안 걸치는 물건은 그 동안 숨김(네모 밖은 가위로 잘려 어차피 안 그려짐). 셰이더가 옮기는 폭 3 m 를 더함
+ function only46(camera,b,inner){
+  const e=camera.projectionMatrix.elements,w=cell.width,h=cell.height,off=[],ball=new T.Sphere()
+  const walk=o=>{if(!o.visible||o===inner)return
+   if(o.isMesh&&!o.children.length&&o.frustumCulled&&!o.isInstancedMesh&&!o.isSkinnedMesh&&!o.geometry.isInstancedBufferGeometry){
+    if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();ball.copy(o.geometry.boundingSphere).applyMatrix4(o.matrixWorld)
+    p46.copy(ball.center).applyMatrix4(pv46);const x=(p46.x+1)*.5*w,y=(p46.y+1)*.5*h,rx=(ball.radius+3)*Math.abs(e[0])*.5*w,ry=(ball.radius+3)*Math.abs(e[5])*.5*h
+    if(x+rx<b[0]||x-rx>b[2]||y+ry<b[1]||y-ry>b[3]){o.visible=false;off.push(o)}return}
+   for(const c of o.children)walk(c)}
+  for(const c of W.children)walk(c)
+  return ()=>{for(const o of off)o.visible=true}
+ }
  const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texelFetch(zz,ivec2(gl_FragCoord.xy),0).x;}')
  mat.depthWrite=true;mat.depthTest=true;mat.depthFunc=T.AlwaysDepth
  return {
-  paint(camera,refresh,photo){
+  paint(camera,refresh,photo,patch){
    if(!cell||cell.width!==rt.width||cell.height!==rt.height){
     cell?.dispose();cell=new T.WebGLRenderTarget(rt.width,rt.height,{depthTexture:new T.DepthTexture(rt.width,rt.height)})
     cell.texture.encoding=T.sRGBEncoding
@@ -16718,7 +16740,13 @@ function environmentCache12(W,C,rig){
    const bakeClip05=fn=>staffOnly?cull195(W,camera,span,fn,false,Infinity,true):fn()
    const yard38=!photo&&typeof road26!=='undefined'&&road26?.stage
    const stamp38=yard38?(yard38.revision38||0):-1
-   if(refresh||previous!==inner||build21||stamp38!==yardStamp38){
+   let box=null
+   if(patch&&!refresh&&previous===inner){
+    if(photo||layered||!camera.isOrthographicCamera)refresh=true
+    else{let s=yardStamp38;for(const q of patch)if(q.from!==undefined&&q.from===s)s=q.to
+     if(s===stamp38){box=box46(camera,patch.flatMap(q=>q.at));if(box===false){box=null;refresh=true}else yardStamp38=stamp38}}
+   }
+   if(refresh||previous!==inner||build21||stamp38!==yardStamp38||box){
     yardStamp38=stamp38
     if(yard38){
      camera.updateMatrixWorld()
@@ -16730,7 +16758,8 @@ function environmentCache12(W,C,rig){
      finally{yardFr38.section41=null}
     }
     const undoll41=yard38&&!photo?dollCut41(yardFr38,hide41(camera)):null
-    still46.stale(refresh?'바깥 다시: '+Still46.cause:previous!==inner?'바깥: 다른 곳':build21?'바깥: 굽기':'바깥: 세워 둔 차');previous=inner
+    if(box){Still46.boxes=(Still46.boxes||0)+1;still46.patch(box)}else Still46.whole=(Still46.whole||0)+1
+    if(!box)still46.stale(refresh?'바깥 다시: '+Still46.cause:previous!==inner?'바깥: 다른 곳':build21?'바깥: 굽기':'바깥: 세워 둔 차');previous=inner
     inner.visible=false
     const oldAmbient=ambient.visible,oldSun=sun.visible,oldRig=rig.visible
     if((C.floor12>=8||globalThis.ANSSeason38)&&!photo){ambient.visible=sun.visible=true;rig.visible=false}
@@ -16742,6 +16771,8 @@ function environmentCache12(W,C,rig){
     for(const m of [rim26,tiles26])if(m)wallOnly26(m)
     if(rimLight26)rim26.emissive=new T.Color(.362,.305,.212).multiplyScalar(bounce26)
     if(tilesLight26)tiles26.emissive=new T.Color(.323,.273,.193).multiplyScalar(bounce26)
+    const back46=box&&only46(camera,box,inner)
+    if(box){cell.scissor.set(box[0],box[1],box[2]-box[0],box[3]-box[1]);cell.scissorTest=true}
     try{
      R.setRenderTarget(cell);R.info.reset();R.clear();if(two&&layered)prepass(camera);if(court26)court26.site(W,camera,span,()=>vista26.paint(W,camera,R));else if((C.floor12===13&&!wide||C.floor12===14||C.floor12===15||C.floor12===16&&camera.isPerspectiveCamera)&&!photo&&!(globalThis.ANS_HIGH35&&camera.isOrthographicCamera)/* 정밀 모드(same35)는 wide·court26 을 안 쓰므로 층 보기에서 간추린 바깥(view26: 큰 화면·램프·파라솔·다리가 없음)으로 떨어졌음 → 16·17층처럼 바깥 전부 그림(12/27) */)(site26??=view26(T,C)).draw(W,camera,R,wide?wide.site:cull195);
      else if(wide)wide.site(W,camera,span,()=>vista26.paint(W,camera,R))
@@ -16754,7 +16785,7 @@ function environmentCache12(W,C,rig){
      }
      C.staticBatch={...R.info.render}
     }finally{
-     undoll41?.()
+     cell.scissorTest=false;back46?.();undoll41?.()
      if(rimLight26)rim26.emissive=rimLight26
      if(tilesLight26)tiles26.emissive=tilesLight26
      ambient.visible=oldAmbient;sun.visible=oldSun;rig.visible=oldRig;inner.visible=true
@@ -17522,7 +17553,7 @@ function createCinema(level){
  let original=cin11.home(level)
  const first=level==='1F',quality={level,pass:false,errors:[]},fixed=new URLSearchParams(location.search),high=fixed.has('deck')?fixed.get('deck')!=='low':floor>1
  const envCache=environmentCache12(W,C,rig)
- const result={level,get lifts18(){return C.lifts18},depth:0,capacity:0,free:0,quality,init,dispose,render,pose,resize,inner46,high,lid:fixed.get('lid')==='1',shot(p){pose(p);return render(b5Time,true)},C,world:W,home,inside:fixed.get('mode')==='inside'||fixed.get('lid')==='1',lite:fixed.has('lite'),
+ const result={level,get lifts18(){return C.lifts18},depth:0,capacity:0,free:0,quality,init,dispose,render,pose,resize,inner46,patch46,high,lid:fixed.get('lid')==='1',shot(p){pose(p);return render(b5Time,true)},C,world:W,home,inside:fixed.get('mode')==='inside'||fixed.get('lid')==='1',lite:fixed.has('lite'),
   get wallBusy(){return !!section?.busy()},wallInfo(){return section?.info()||null},
   reference(k){result.referenceKey=k;result.inside=true;result.lid=!!k&&!['a','b','d','s1','s2','s3','g'].includes(k);sync()},
   setInside(b){result.referenceKey=null;result.inside=b;result.lid=false;sync()},
@@ -17594,7 +17625,10 @@ function createCinema(level){
  function home(){result.high=floor>1;result.mezzanine=false;result.setInside(false);setPose(cin11.home(level))}
  function pose(a){p=a.slice();waiting=true}
  // 상품을 집거나 문·의자가 바뀐 것뿐이면 층 안만 다시 고름: 바깥 그림(제일 무거움)은 그대로 둠
- function inner46(){if(Still46.at(C.floor12))soft46=true;else waiting=true}
+ function inner46(){const f=C.floor12;if(Still46.at(f)||Still46.part&&f!==2&&f!==15&&!C.deck25/* 이 셋은 층 안도 바깥과 한 장에 구움 */)soft46=true;else waiting=true}
+ // 바깥에서 그 자리(at = [{x,y,z,r}])만 바뀜 → 다음 장에 그 네모만 다시 그림. 못 하면 false(부른 쪽이 통째로 깨움). from·to = 세워 둔 차 판 번호
+ const parts46=[]
+ function patch46(at,from,to){if(!Still46.part||disposed||paused||result.referenceKey||C.photoExterior||!camera?.isOrthographicCamera)return false;parts46.push({at,from,to});return true}
  function resize(){waiting=true;boot.stats.bake={width:rt.width,height:rt.height,scale:clarity.scale}}
  function tap(e){
   if(e.wc193){result.press=null;return}
@@ -17774,7 +17808,7 @@ function createCinema(level){
   let refresh=climate40||changedWalls||waiting||lastView!==[day,result.high,result.lid].join()
   Still46.cause=climate40?'철':changedWalls?'벽 높이':waiting?'깨움':refresh?'불빛·층 모드':''
   const softly=soft46;if(softly&&(C.photoExterior||result.referenceKey))refresh=true
-  soft46=false
+  soft46=false;const parts=parts46.length?parts46.splice(0):null
   if(climate40||waiting||softly||lastView!==[day,result.high,result.lid].join()){
    updateCamera()
    // An orthographic section: when zoomed in, discard architecture between
@@ -17839,10 +17873,10 @@ function createCinema(level){
   refresh=window.ANSSeason34?.floor(C,camera,span,t,p,day)||refresh
   if(floor>=4&&globalThis.CourtRain38?.invalidate(C))refresh=true
   if(refresh&&!Still46.cause)Still46.cause='간판·비'
-  if(!(floor>=4&&globalThis.CourtRain38?.enabled())&&Rest26.rest(C,camera,span,result,refresh||softly,settle))return {base,moving:{triangles:0,calls:0},held:true}
+  if(!(floor>=4&&globalThis.CourtRain38?.enabled())&&Rest26.rest(C,camera,span,result,refresh||softly||!!parts,settle))return {base,moving:{triangles:0,calls:0},held:true}
   R.info.reset();R.setRenderTarget(rt);R.clear()
   globalThis.CourtRain38?.prepare(camera,floor)
-  envCache.paint(camera,refresh,C.photoExterior)
+  envCache.paint(camera,refresh,C.photoExterior,parts)
   // The custom sixth/seventh-floor batches settle after their first pass.
   // Resolve them into the existing offscreen target before presenting once.
   if((floor===6||floor===7)&&!settled26){

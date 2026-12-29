@@ -19,7 +19,8 @@ SET=r'''()=>{const G=WebGL2RenderingContext.prototype,L=window.LAG={on:0,stub:tr
 }'''
 RUN=r'''async([n,turn,dt,finish])=>{const L=LAG,T=[],gl=R.getContext(),px=new Uint8Array(4);L.calls=L.tri=0;L.by.clear();for(const k in L.time)L.time[k]=0
  const one=()=>{if(turn){angle+=.6*dt;dirty=true}const now=last=(L.now??=performance.now());L.now+=dt*1000;tick(L.now);if(last===now)L.miss=(L.miss||0)+1;if(finish)gl.readPixels(0,0,1,1,gl.RGBA,gl.UNSIGNED_BYTE,px)}
- paused=false;L.on=1;let left=0
+ paused=false;L.on=1
+ for(let i=0;i<600;i++){L.calls=0;one();if(L.calls)break;await new Promise(r=>setTimeout(r,100))}/* 나누어 올리는 중이면 그림이 나올 때까지 */L.calls=L.tri=0;L.by.clear();for(const k in L.time)L.time[k]=0
  for(let i=0;i<n;i++){const a=performance.now();try{one()}catch(e){L.err=String(e.stack||e).slice(0,300)}T.push(performance.now()-a);if(i%8===7)await new Promise(r=>{const c=new MessageChannel();c.port1.onmessage=r;c.port2.postMessage(0)})}
  L.on=0;paused=true;const s=T.slice().sort((a,b)=>a-b),q=p=>+s[Math.min(n-1,Math.floor(n*p))].toFixed(1)
  return {가운데:q(.5),평균:+(T.reduce((a,b)=>a+b)/n).toFixed(1),늦은10:q(.9),늦은1:q(.99),부름:Math.round(L.calls/n),세모만:+(L.tri/n/1e4).toFixed(1),나눔:Object.fromEntries(Object.entries(L.time).map(([k,v])=>[k,+(v/n).toFixed(1)])),무엇:[...L.by].map(([k,v])=>[k,+(v[0]/n).toFixed(1),+(v[1]/n/1e4).toFixed(1)]).sort((a,b)=>b[2]-a[2]).slice(0,30),많이부른것:[...L.by].map(([k,v])=>[k,+(v[0]/n).toFixed(1),+(v[1]/n/1e4).toFixed(1)]).sort((a,b)=>b[1]-a[1]).slice(0,14),err:L.err,빈장:L.miss||0}}'''

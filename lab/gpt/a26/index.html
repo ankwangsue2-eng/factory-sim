@@ -4939,6 +4939,7 @@ const Mesh45=window.Mesh45=(()=>{
 // 돌리기·확대, 불빛·시간대·철, 바깥 그림, 화면 크기, 그래픽 끊김 뒤에는 통째로 버림. 그림은 화면 크기 한 벌, 층을 떠나면 놓음. 끄기 &still46=0, 재기 Still46.stats
 const Still46=globalThis.Still46??={on:!/[?&]still46=0(&|$)/.test(location.search),epoch:0,stats:{},
  // 켜는 층(광수 화면으로 켬/끔을 견줘 확인하고 빨라지는 것이 큰 층만). 다른 층은 전과 똑같이 그림. 모두 켜 보기 &still46=all
+ part:true/* 바깥 그림에서 바뀐 네모만 다시 그리기(정문 문짝·세워 둔 차) */,
  floors:/[?&]still46=all(&|$)/.test(location.search)?null:new Set([1,3,4]),at(n){return this.on&&(!this.floors||this.floors.has(n))}}
 if(!Still46.wired){Still46.wired=true;for(const n of ['webglcontextlost','webglcontextrestored'])addEventListener(n,()=>Still46.epoch++,true)}
 // W = 그릴 장면, rig = 등만 든 묶음(없으면 null), page = 그려 넣을 화면(층마다 다를 수 있어 그때그때 물음)
@@ -4947,7 +4948,7 @@ function stillCache46(W,rig,floor,page=()=>rt){
  const gl=R.getContext(),f32=new Float32Array(1),i32=new Int32Array(f32.buffer),NOOP=T.Object3D.prototype.onBeforeRender,NOOP2=T.Object3D.prototype.onAfterRender
  const LIGHTS=/^(ambientLightColor|lightProbe|(directional|spot|point|hemisphere|rectArea)Light|(directional|spot|point)Shadow|ltc_|spotLightMa)/
  const stats=Still46.stats={full:0,held:0,bakes:0,still:0,live:0,ms:0,why:{}}
- let target=null,valid=false,stale=true,calm=0,view='',epoch=-1,lamp=0,last=new Map(),held=new Set(),bakedAt=0
+ let target=null,valid=false,stale=true,calm=0,view='',epoch=-1,lamp=0,patched=null,last=new Map(),held=new Set(),bakedAt=0
  const moved=new WeakMap(),looks=new Map()
  const mix=(h,v)=>{f32[0]=v;return Math.imul(h^i32[0],16777619)}
  const many=(h,a)=>{for(let i=0;i<a.length;i++)h=mix(h,a[i]);return h}
@@ -5024,7 +5025,9 @@ function stillCache46(W,rig,floor,page=()=>rt){
  }
  const drop=()=>{valid=false;held.clear()}
  return {
-  stale(why){stale=why||true},
+  stale(why){stale=why||true;patched=null},
+  // 바깥 그림의 네모 [x0,y0,x1,y1](점) 안이 바뀜: 저장 그림도 그 네모만 다시 구움
+  patch(b){patched=patched?[Math.min(patched[0],b[0]),Math.min(patched[1],b[1]),Math.max(patched[2],b[2]),Math.max(patched[3],b[3])]:b},
   // back = 바깥 그림 깔기, draw = 층 안 그리기, ghost = 굽지 않을 딴 물건
   draw(camera,inner,back,draw,ghost){
    const rt=page(),full=()=>{stats.full++;stats.last='온장';R.setRenderTarget(rt);R.clear();R.info.reset();back();draw()}
@@ -5036,7 +5039,7 @@ function stillCache46(W,rig,floor,page=()=>rt){
     const k=stale===true||!stale?at!==view?'화면 움직임':'처음':stale;stats.why[k]=(stats.why[k]||0)+1
     stale=false;view=at;epoch=Still46.epoch;calm=0;last.clear();drop();return full()
    }
-   const t0=performance.now(),lamp0=lamp;scan(inner)
+   const t0=performance.now(),lamp0=lamp,box=patched;patched=null;scan(inner)
    if(calm&&lamp!==lamp0){calm=0;drop();last.clear();const k='불빛 '+lamps.filter(x=>!lamps0.includes(x)).slice(0,3).join(',');stats.why[k]=(stats.why[k]||0)+1}
    lamps0=lamps.slice()
    const next=new Map();let gone=0
@@ -5049,7 +5052,7 @@ function stillCache46(W,rig,floor,page=()=>rt){
    if(calm<3){stats.ms=performance.now()-t0;return full()}
    const rest=o=>{const q=moved.get(o);return !q||t0-q.t>(q.n>4?8000:400)}
    if(valid&&t0-bakedAt>400&&rows.some(([o,h,ok])=>ok&&!held.has(o)&&rest(o)))valid=false
-   stats.ms=performance.now()-t0;R.info.reset()
+   stats.ms=performance.now()-t0;R.info.reset();let box46=box
    if(!valid){
     held.clear();const live=[...free];if(ghost)live.push(ghost)
     for(const [o,h,ok] of rows)if(ok&&rest(o))held.add(o);else live.push(o)
@@ -5058,7 +5061,12 @@ function stillCache46(W,rig,floor,page=()=>rt){
      target?.dispose();target=new T.WebGLRenderTarget(rt.width,rt.height,{depthTexture:new T.DepthTexture(rt.width,rt.height)});target.texture.encoding=rt.texture.encoding
     }
     R.setRenderTarget(target);R.clear();back();without(live,draw)
-    valid=true;bakedAt=t0;stats.bakes++;stats.still=held.size;stats.live=live.length;stats.names=live.map(o=>o.name||'('+(o.parent?.name||'')+')')
+    valid=true;bakedAt=t0;box46=null;stats.bakes++;stats.still=held.size;stats.live=live.length;stats.names=live.map(o=>o.name||'('+(o.parent?.name||'')+')')
+   }
+   if(box46){
+    const live=[...free];if(ghost)live.push(ghost);for(const [o] of rows)if(!held.has(o))live.push(o)
+    target.scissor.set(box46[0],box46[1],box46[2]-box46[0],box46[3]-box46[1]);target.scissorTest=true
+    try{R.setRenderTarget(target);R.clear();back();without(live,draw)}finally{target.scissorTest=false}stats.parts=(stats.parts||0)+1
    }
    stats.held++;stats.last='저장';copy(rt);const sky=W.background;W.background=null/* 바탕색이 있으면 붙인 그림을 지움 */;try{without(held,draw)}finally{W.background=sky}
   },
@@ -5447,7 +5455,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
    if(floorPack.includes('tools26'))window.Tools26.install(B5,THREE,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    if(cinema||key==='B1')Fable24.install(B5,key,key==='B1'?0:window.sectionFloors12[parseInt(key)-1].h)
    await window.TONE26?.ready?.()
-   if(cinema||key==='B1'){const own=B5;globalThis.FloorPerf37?.attach(THREE,R,B5,key,()=>{if(B5===own){B5.pose(readPose(),true);dirty=true}})}
+   if(cinema||key==='B1'){const own=B5;globalThis.FloorPerf37?.attach(THREE,R,B5,key,()=>{if(B5===own){if(!paused&&Still46.part&&B5.inner46)B5.inner46();else{B5.pose(readPose(),true);dirty=true}}})}
    window.b5Quality=B5.quality
    seenFloors[key]=B5.quality
    state.b5Startup={preview:(boot.stats.basementPreview-entry)/1000,full:(boot.stats.basementFull-entry)/1000}

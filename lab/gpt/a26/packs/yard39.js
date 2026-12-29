@@ -832,7 +832,7 @@ function write39(ex,st,dirty,fr){
   const g=ex.pending.get(c),show=!!g&&(g.arrive?g.age<5.15:g.age>=g.reach-2.6)
   const was=!!c.service39
   if(was!==show||!!c.show===show){
-   c.service39=show;c.show=!show;dirty()
+   c.service39=show;c.show=!show;dirty([{x:c.x,y:1,z:c.z,r:4.5}])
    if(!show){c.trunk=c.lamp=0;c.doors.fill(0);st.write(c)}
   }
   // drawStage는 drawActors보다 한 번 앞선다. 문이 닫힌 뒤 배경으로 넘기는 틱에
