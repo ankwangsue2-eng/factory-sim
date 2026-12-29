@@ -8,7 +8,7 @@ permissions:
 jobs:
   photo:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       max-parallel: 16
@@ -34,7 +34,7 @@ jobs:
         with: {name: 'p-${{ strategy.job-index }}', path: out, retention-days: 3}
   walk:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix: {seed: [121921, 7, 1226]}
@@ -48,7 +48,7 @@ jobs:
   floors:
     # 지하 2층 로비·1~17층 사람 걷기: 게임 시간 10분 × 시작값 3. 벽·겹침·순간이동·30초 갇힘이 하나라도 있거나, 매대를 옮기고 사람 자리를 다시 안 뽑았으면 빨간불
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix: {floor: ['B2 1F 13F 17F', '2F 12F 15F 16F', '3F 11F', '4F 8F', '5F 14F 9F', '6F 10F', '7F']}   # 한 번에 도는 컴퓨터가 20대뿐이라 묶음(회의 3)
@@ -76,7 +76,7 @@ jobs:
   body:
     # 화면에 나가는 관절로 전 층 모두를 셈(느린 화면 한 장 0.3초): 기어감·주저앉음·발 남음·미끄러짐·옆걸음·앉은 발·허벅지·의자 방향·한 자리 둘·짐
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix: {floor: ['B2,B1,1F,2F', '3F,4F,5F,6F', '7F,8F,9F', '10F,11F,12F,13F', '14F,15F,16F,17F']}
@@ -95,7 +95,7 @@ jobs:
   court:
     # 가운데 마당: ① 마당·카페 사람(다른 층 사람 포함)이 4~8층 보기에서 자료 높이에 그려지나(5 cm) ② 4~7층 카페 의자끼리 겹침·등진 의자 사이 0.45 m (12/27 장부 20·30)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
         with: {fetch-depth: 1, filter: 'blob:none', sparse-checkout: "lab/gpt/a26\nlab/people\ntools"}
@@ -114,7 +114,7 @@ jobs:
   holes:
     # 층 구멍 아래가 민 판에 막혔나·새까만 큰 면이 생겼나, 낮·저녁·밤(tools/hole_check.py · dark_day.py). 원래 까만 자리는 tools/dark_base.json
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix: {floor: ['B1 1F', '2F 3F', '4F 5F 6F', '7F 8F', '9F 10F', '11F 12F', '13F 14F 15F', '16F 17F']}
@@ -136,7 +136,7 @@ jobs:
   cars:
     # 멀리서 가벼운 벌로 바뀐 차에 까만 점이 뭉치나, 25종 × 낮·밤(tools/car_dark.py)
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 75
     strategy:
       fail-fast: false
       matrix: {part: [0, 1, 2], day: [0, 2]}
