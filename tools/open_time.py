@@ -80,7 +80,7 @@ with sync_playwright() as w:
     p.wait_for_timeout(int(E('REST','3000')));p.evaluate(SET)
     def fl():
       t=p.evaluate("async k=>{const t=performance.now();window.OTS=0;const w=setInterval(()=>{if(!OTS&&window.B5?.level===k&&boot.stats.basementPreview>t)OTS=boot.stats.basementPreview-t},20);await enterFloor(k);clearInterval(w);return [t,performance.now()-t,OTS]}",f)
-      r=p.evaluate(GET,t[0]);r.update(t0=round(t[0]),done=round(t[1]),seen=round(t[2] or 0));return r
+      r=p.evaluate(GET,t[0]);r.update(t0=round(t[0]),done=round(t[1]),seen=round(t[2] or 0),firsts=p.evaluate('()=>GPU46?.stats?.first'));print('   첫 그리기',r['firsts']);return r
     go(f,fl)
   if E('TWICE')=='1':go('바깥 다시',out)
   b.close()

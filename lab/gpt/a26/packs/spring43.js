@@ -73,7 +73,8 @@ window.Spring43=(()=>{
    else gl_FragColor=vec4(.42,.45,.52,.20);
    #include <encodings_fragment>
   }`
- const mat=(T,kind,name,u={},o={})=>new T.ShaderMaterial({name:'샘의 방 '+name,uniforms:{...u,kind:{value:kind}},...(kind<4?{side:T.DoubleSide,vertexShader:V0,fragmentShader:F0}:{transparent:true,depthWrite:false,vertexShader:V1,fragmentShader:F1}),...o})
+ const kept=[]
+ const mat=(T,kind,name,u={},o={})=>{const m=new T.ShaderMaterial({name:'샘의 방 '+name,uniforms:{...u,kind:{value:kind}},...(kind<4?{side:T.DoubleSide,vertexShader:V0,fragmentShader:F0}:{transparent:true,depthWrite:false,vertexShader:V1,fragmentShader:F1}),...o});if(/[1258]/.test(kind)&&!kept[+(kind>3)]){kept[+(kind>3)]=m;m.dispose=()=>{}}return m} // 셰이더 둘은 층을 떠나도 남겨(그림 없는 재질 하나씩만 안 버림) 다시 들어올 때 새로 안 만듦
  const build=(C,T,g,name,mat)=>{const q=new T.BufferGeometry(),n=g.p.length/3;q.setAttribute('position',new T.Float32BufferAttribute(g.p,3));q.setAttribute('normal',new T.Float32BufferAttribute(g.n,3));q.setAttribute('tone43',new T.Float32BufferAttribute(g.c,4));if(g.t){while(g.t.length<n)g.t.push(0);q.setAttribute('tag43',new T.Float32BufferAttribute(g.t,1))}q.setIndex(g.i);const m=C.add(new T.Mesh(q,mat),true);m.name=name;return m}
  // 바닥에 놓인 세모를 모두 위를 보게
  const upright=(p,id)=>{for(let i=0;i<id.length;i+=3){const [a,b,c]=[id[i]*3,id[i+1]*3,id[i+2]*3];if((p[b+2]-p[a+2])*(p[c]-p[a])-(p[b]-p[a])*(p[c+2]-p[a+2])<0){const t=id[i+1];id[i+1]=id[i+2];id[i+2]=t}}return id}

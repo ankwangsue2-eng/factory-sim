@@ -149,6 +149,8 @@ const solid=[]
 // 12층 샘의 방(plan.spring43): 옛 허공 둘레는 벽이 아니라 유리 난간이고, 드나드는 틈 둘이 있음 → 도면의 가장자리 선은 빼고 난간을 막음
 const deck43=S.plan?.spring43,rim43=(x,y)=>deck43&&(abs(x-17)<.03&&y>48.95&&y<60.55||abs(y-49)<.03&&x>7.95&&x<17.05||abs(y-60.5)<.03&&x>7.95&&x<13.45)
 if(deck43)for(const [x,y,u,v] of deck43['난간'])solid.push(seg(260+x,18-y,260+u,18-v,.07,'solid'))
+// 물길 계단 위 끝은 폭 1.15 m 로 막힌 주머니라, 내린 사람이 안쪽으로 비켜서면 내려갈 사람과 서로 막혀 굳었음(12/30 게임에서 3~7분 뒤 계단이 멈춤). 주머니는 계단 타는 사람만 지나는 길로 하고, 내리는 곳·기다리는 곳은 복도로 뺌
+if(deck43)solid.push(seg(268,18-62.05,269.95,18-62.05,.07,'solid'))
 if(N===16)for(const q of S.unit.deck.furniture)if(q.kind==='ledge'){
  const a=q.pts
  for(let i=1;i<a.length/2;i++){
@@ -514,8 +516,8 @@ for(const m of LIFT.marks){
  else portals.push({id:m.id,type:'escalator',into:P([...p,a]),path:pts.slice().reverse(),stillIn:2})
 }
 // 미디어아트관 안 계단(물길): 11층 스크린 옆 바닥 ↔ 12층 매표대 옆 복도. 오르는 사람은 동쪽(오른쪽), 내려오는 사람은 서쪽 손잡이 쪽. stair = 디딤 자리(발을 단마다 놓음, sim.js tread9)
-if(N===11||N===12){const b=N===12?-4.2:0,Z=y=>r3(18-y),st={base:b,run:[[Z(53.06),0],[Z(57.53),2.1]],n:12,go:.27,rise:.175,top:.023,end:[Z(60.5),4.2]},up=(x,f)=>{const L=[[f,0],[52.86,0],[56.02,2.123],[57.36,2.123],[60.47,4.215],[N===12?62.05:60.9,4.2]].map(([y,h])=>[260+x,Z(y),r3(b+h)]);return L}
- const foot=52.45,A=up(9.14,foot),B=up(8.50,foot).reverse(),low=x=>[260+x,Z(foot)],high=x=>[260+x,Z(62.05)],at=N===11?low:high
+if(N===11||N===12){const b=N===12?-4.2:0,Z=y=>r3(18-y),st={base:b,run:[[Z(53.06),0],[Z(57.53),2.1]],n:12,go:.27,rise:.175,top:.023,end:[Z(60.5),4.2]},up=(x,f)=>{const L=[[f,0],[52.86,0],[56.02,2.123],[57.36,2.123],[60.47,4.215],[N===12?62.4:60.9,4.2]].map(([y,h])=>[260+x,Z(y),r3(b+h)]);if(N===12)L.push([260+(x>9?9.72:x),Z(x>9?62.75:62.65),0]);return L}
+ const foot=52.45,A=up(9.14,foot),B=up(8.50,foot).reverse(),low=x=>[260+x,Z(foot)],high=x=>x>9?[269.72,Z(62.75)]:[260+x,Z(62.65)],at=N===11?low:high
  for(const x of [9.14,8.50])if(!reach(at(x)))miss.push(['안 계단 앞이 막힘',{id:'계단',x:at(x)[0],z:at(x)[1],label:'안 계단',room:''}]);else take(at(x))
  portals.push(N===11?{id:'물길 계단.U',type:'escalator',stair:st,pace:.54,out:P([...low(9.14),PI]),path:A}:{id:'물길 계단.U',type:'escalator',stair:st,pace:.54,into:P([...high(9.14),PI]),path:A})
  portals.push(N===11?{id:'물길 계단.D',type:'escalator',stair:st,pace:.54,into:P([...low(8.50),0]),path:B}:{id:'물길 계단.D',type:'escalator',stair:st,pace:.54,out:P([...high(8.50),0]),path:B})}
