@@ -178,7 +178,7 @@ window.Up43=(()=>{
  const VOID=[9.65,15.1,54.2,58.3]
  function ring(C,T,f,h){
   const [X0,X1,Y0,Y1]=VOID
-  fish(C,T,h,{O:[12.5,56.25],RX:1.75,RY:1.18,N:60,seed:77,Z:[3.15,3.15],BIG:[2,31]})
+  fish(C,T,h,{O:[12.5,56.25],RX:1.75,RY:1.18,N:60,seed:5,Z:[3.15,3.15],BIG:[2,31]})
   if(f!==12)return
   const S=site(C,T,h,'wood'),{V,Z,WOOD,METAL,each,kit}=S,E=[[X0,60.5],[X0,Y1],...bow(X1-1.35,Y1-1.35,1.35,PI/2,0,10),...bow(X1-1.35,Y0+1.35,1.35,0,-PI/2,10),[8.08,Y0]] // 허공 쪽이 오른손
   S.slab([[8.08,49],[17,49],[17,60.5],...E]);S.brink(E)
