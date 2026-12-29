@@ -26,7 +26,7 @@ RUN=r'''async([n,turn,dt,finish])=>{const L=LAG,T=[],gl=R.getContext(),px=new Ui
  return {깨움:JSON.stringify(window.Still46?.stats?.why||{}).slice(0,400),박자:window.Lag47?.beat?.on,가운데:q(.5),평균:+(T.reduce((a,b)=>a+b)/n).toFixed(1),늦은10:q(.9),늦은1:q(.99),부름:Math.round(L.calls/n),세모만:+(L.tri/n/1e4).toFixed(1),나눔:Object.fromEntries(Object.entries(L.time).map(([k,v])=>[k,+(v/n).toFixed(1)])),무엇:[...L.by].map(([k,v])=>[k,+(v[0]/n).toFixed(1),+(v[1]/n/1e4).toFixed(1)]).sort((a,b)=>b[2]-a[2]).slice(0,30),많이부른것:[...L.by].map(([k,v])=>[k,+(v[0]/n).toFixed(1),+(v[1]/n/1e4).toFixed(1)]).sort((a,b)=>b[1]-a[1]).slice(0,14),err:L.err,빈장:L.miss||0}}'''
 def short(f):
   u=f['url'].split('/')[-1].split('?')[0];return f['functionName']+(' '+u+':'+str(f['lineNumber']+1)+':'+str(f['columnNumber']) if u else '')
-def tree(P,F,least=.45,deep=26):
+def tree(P,F,least=.2,deep=40):
   # 부른 차례대로(위에서 아래로) 한 장에 드는 ms. 이름이 같은 부름은 한 줄로 모음
   N={n['id']:n for n in P['nodes']};S=collections.Counter()
   for i,d in zip(P['samples'],P['timeDeltas']):S[i]+=d/1000/F
