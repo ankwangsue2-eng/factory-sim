@@ -190,7 +190,7 @@ function bank(opt={}){
  function leaving39(k,t){
   if(!G.Home38?.managed(k))return false
   const end=G.Audit36?.hours(k)?.[2]??1200
-  return end>=630&&t>=end-8&&t<end+40
+  return end>=630&&t>=end-8&&t<end+(k==='12F'?70:40) // 12층 동쪽은 나가는 문이 이 승강기 하나뿐이라 남은 손님을 21:10 까지 태움
  }
  function localPort(k,id,t){
   if(G.Audit38?.run)return false

@@ -1,6 +1,4 @@
-# 샘의 방(미디어아트관 11·12층): 낮 앉은 사람
-python3 tools/spring_day.py out 낮 '' 11F 870 - 90
-python3 tools/spring_day.py out 낮 '' 12F 870 - 90
-python3 tools/spring_day.py out 낮끔 '&up43=0' 12F 870 - 90
-python3 tools/spring_day.py out 폐점 '' 12F 1170 - 80
-python3 tools/spring_day.py out 폐점 '' 11F 1170 - 80
+# 샘의 방: 폐점 12층
+python3 tools/spring_day.py out 폐점 '' 12F 1170 - 105
+python3 tools/spring_day.py out 폐점 '&v=2' 12F 1180 - 95
+python3 tools/spring_day.py out 폐점 '&v=3' 12F 1160 - 115
