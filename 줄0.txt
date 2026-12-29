@@ -1,0 +1,15 @@
+판 8dd1115e9
+  다녀옴 6F {"dt":30.659999999999137,"people":180,"same":96,"moved":84,"walkers":108,"lost":0,"groups":19,"groupsLost":0,"acts":{"eat":67,"sit":9,"look":30,"till":5,"food":24,"walk":16,"leave":16,"menu":10,"tray":3},"did":{"till":8,"tray":2,"look":5,"walk":12,"sit":8,"leave":8,"chat":6,"food":1},"left":10,"sold
+[7F] 한 장 0.3초 134장 · 한 번에 382명 · 잰 수 51492(걷는 중 22476, 앉음 8764, 손 짐 20031, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 510초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 1번 · 짐 0.15 m 넘음 1번
+    정한 동작으로 낮춘 것(세지 않음) {"팔  eat": 118, "팔  center": 5, "팔 target at_pay": 6, "팔 target pay": 6, "팔 moment17+장면21(주문대에서 주문하고 계산|tap30) look": 1, "팔 moment17+장면49(컵 떨어져 깨진 자리 막고 치우기|mop30) idle": 1, "팔 moment17+장면5(작은 탁자에 모여 나눠 먹기|eat,toast) eat": 1, "팔 play6:holdHands famKid": 1}
+전체 1 층 걸린 사람 0 화면 오류 0
+판 8dd1115e9
+  다녀옴 1F {"dt":30.679999999999133,"people":175,"same":165,"moved":10,"walkers":36,"lost":0,"groups":52,"groupsLost":0,"acts":{"eat":139,"tray":15,"food":9,"till":1,"look":5,"walk":1,"sit":5},"did":{"tray":3,"look":1},"left":0,"sold":0,"rode":0,"from":0,"ms":77.60000000009313}
+   B1 미끄러짐 204 guest return 골반 0.91 머리 1.43 발 0.25,0.13 발높이 0.05,0.00 까닭[pose] 자리 286.6,5.0 한 장에 0.31 m, 다리 0.004 floor,rackWatch36,edge29,jam,look34,person34,identity36,chest38,focus29,sex17,tile38,party36,lastShop36
+   B1 미끄러짐 319 guest partyWalk 골반 0.92 머리 1.44 발 0.08,0.08 발높이 0.04,-0.00 까닭[] 자리 304.1,4.9 한 장에 0.30 m, 다리 0.003 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,party29,oy29,ox29,need29,jam29,intent29,aisle42,yaw29
+   B1 미끄러짐 263 guest partyWalk 골반 0.91 머리 1.43 발 0.34,0.10 발높이 0.12,-0.00 까닭[] 자리 298.6,-30.0 한 장에 0.31 m, 다리 0.000 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,party29,oy29,ox29,need29,jam29,intent29,aisle42,coldStep31,yaw29,coldSeat31
+[B1] 한 장 0.3초 134장 · 한 번에 399명 · 잰 수 53582(걷는 중 14842, 앉음 17750, 손 짐 11598, 앉은 발목 가운데 -0.000 m) · 미끄러짐 6번(5명) → 불합격 · 322초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 274번 · 짐 0.15 m 넘음 2번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 act7 xLook": 9, "팔  ready": 57, "팔  eat": 257, "팔 target at_pay": 4, "팔 act7+숙여집기 xLook": 4, "팔 target pay": 3, "act7+숙여집기 xLook": 135, "숙임 act7+숙여집기 xLook": 33, "숙임 hands7+hand8+숙여집기 xPass": 2, "팔 hands7+hand8 at_xSale": 2, "숙임 hands7+hand8 at_xSale": 2, "숙임 식탁 닦기+ clean": 15, "팔 target+sale7 pay": 1, "팔 target order": 3, "숙임 식탁 닦기++숙여집기 clean": 1}
+전체 1 층 걸린 사람 5 화면 오류 0

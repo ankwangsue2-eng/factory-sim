@@ -1,0 +1,19 @@
+판 8dd1115e9
+  다녀옴 6F {"dt":154.76000000000525,"people":140,"same":33,"moved":99,"walkers":92,"lost":0,"groups":3,"groupsLost":0,"acts":{"eat":34,"menu":14,"bell":2,"look":32,"food":17,"till":6,"tray":5,"leave":8,"walk":8,"sit":6,"밖":8},"did":{"till":35,"look":68,"tray":14,"leave":15,"walk":8,"sit":4,"menu":9,"chat":5,"f
+   7F 옆걸음 217 guest partyWalk 골반 0.91 머리 1.43 발 0.12,0.15 발높이 0.00,0.02 까닭[] 자리 327.4,-13.1 63도 몸돌림 뒤 자리 0.08 m·방향 -40도 바뀜, 그때 0.18 m/0.30초 goal1 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,aisle42,yaw29
+   7F 미끄러짐 103 guest gate 골반 0.88 머리 1.40 발 0.34,0.27 발높이 0.05,0.00 까닭[] 자리 272.4,1.6 한 장에 0.31 m, 다리 0.030 floor,detour31,edge29,jam,look34,person34,identity36,chest38,focus29,sex17,tile38,party36,coldStep31,lastShop36,stroll40,coldSeat31,coldGoal31
+   7F 옆걸음 292 guest wc33 골반 0.92 머리 1.43 발 0.14,0.16 발높이 0.03,0.00 까닭[wc33] 자리 326.7,-50.8 67도 몸돌림 뒤 자리 0.89 m·방향 41도 바뀜, 그때 0.35 m/0.30초 goal0 floor,detour31,edge29,jam,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,jam29,intent29,aisle42,coldStep31,yaw29,lastShop36
+   7F 주저앉음 111 guest outside 골반 -1.78 머리 -1.24 발 0.22,0.17 발높이 -2.56,-2.56 까닭[] 자리 277.9,-21.9 
+   7F 바닥에 묻힘 111 guest outside 골반 -1.78 머리 -1.24 발 0.22,0.17 발높이 -2.56,-2.56 까닭[] 자리 277.9,-21.9 
+[7F] 한 장 0.3초 134장 · 한 번에 314명 · 잰 수 41902(걷는 중 18518, 앉음 4527, 손 짐 17963, 앉은 발목 가운데 0.000 m) · 옆걸음 2번(2명) · 미끄러짐 1번(1명) · 주저앉음 1번(1명) · 바닥에 묻힘 1번(1명) → 불합격 · 380초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 119번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"팔  eat": 54, "팔 target pay": 8, "팔 target at_pay": 8, "팔  center": 3, "팔 moment17+장면18(휜 긴 의자에 앉아 중정 내려다보기|cross30) sit": 2, "팔 moment17+장면5(작은 탁자에 모여 나눠 먹기|eat,toast) eat": 2, "숙임 식탁 닦기+ clean": 7}
+전체 1 층 걸린 사람 5 화면 오류 0
+판 8dd1115e9
+  다녀옴 1F {"dt":153.74000000000507,"people":175,"same":82,"moved":91,"walkers":90,"lost":0,"groups":52,"groupsLost":0,"acts":{"eat":84,"bell":1,"look":30,"food":9,"till":4,"tray":31,"walk":10,"sit":4,"밖":2},"did":{"tray":49,"look":15,"walk":4,"till":5,"food":8,"eat":2,"sit":3},"left":2,"sold":0,"rode":2,"from
+   B1 미끄러짐 244 guest toSeat 골반 0.92 머리 1.44 발 0.18,0.23 발높이 0.02,0.02 까닭[pose] 자리 293.5,5.7 한 장에 0.29 m, 다리 0.030 floor,detour31,edge29,jam,look34,person34,identity36,chest38,focus29,sex17,tile38,party36,coldStep31,wait44
+   B1 미끄러짐 282 guest partyWalk 골반 0.92 머리 1.43 발 0.37,0.05 발높이 0.16,-0.00 까닭[] 자리 284.4,-11.8 한 장에 0.31 m, 다리 0.002 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,aisle42,coldStep31,yaw29,coldSeat31,coldGoal31
+[B1] 한 장 0.3초 134장 · 한 번에 400명 · 잰 수 53593(걷는 중 18255, 앉음 11274, 손 짐 15073, 앉은 발목 가운데 -0.000 m) · 미끄러짐 3번(2명) → 불합격 · 276초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 356번 · 짐 0.15 m 넘음 2번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 act7 xLook": 11, "팔  ready": 69, "팔  eat": 151, "팔 pose toSeat": 1, "act7+숙여집기 xLook": 94, "팔 target order": 7, "팔 act7+숙여집기 xLook": 3, "팔 target bag": 4, "팔 target at_pay": 7, "팔 target pay": 7, "act7 xLook": 1, "팔 target at_bag": 2, "팔 act7 look": 2, "숙임 hands7+hand8+숙여집기 xPass": 2, "숙임 act7+숙여집기 xLook": 18, "act7+숙여집기 look": 10}
+전체 1 층 걸린 사람 2 화면 오류 0

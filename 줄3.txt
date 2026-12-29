@@ -1,0 +1,15 @@
+판 8dd1115e9
+  다녀옴 6F null
+   7F 옆걸음 243 guest wc33 골반 0.87 머리 1.39 발 0.29,0.24 발높이 0.04,0.01 까닭[wc33] 자리 329.5,-50.6 69도 몸돌림 뒤 자리 0.86 m·방향 -263도 바뀜, 그때 0.31 m/0.30초 goal0 floor,detour31,edge29,jam,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,party29,oy29,ox29,need29,jam29,intent29,aisle42,yaw29,lastShop36,locale36
+[7F] 한 장 0.3초 134장 · 한 번에 386명 · 잰 수 51620(걷는 중 18927, 앉음 12858, 손 짐 17588, 앉은 발목 가운데 0.000 m) · 옆걸음 1번(1명) → 불합격 · 431초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 6번 · 짐 0.15 m 넘음 0번
+    정한 동작으로 낮춘 것(세지 않음) {"팔  eat": 167, "팔 moment17+장면18(휜 긴 의자에 앉아 중정 내려다보기|cross30) sit": 1, "팔 target at_pay": 2, "팔 target pay": 2, "팔 물건 없는 장면 moment17+장면28(두고 간 목도리 직원이 뛰어가 돌려주기|exchange30|상대) eat": 1, "팔 moment17+장면49(컵 떨어져 깨진 자리 막고 치우기|mop30) idle": 1, "팔  center": 4, "팔 moment17+장면5(작은 탁자에 모여 나눠 먹기|eat,toast) eat": 1, "팔 moment17+장면8(먹기 전에 음식 사진|camera) eat": 1}
+전체 1 층 걸린 사람 1 화면 오류 0
+판 8dd1115e9
+  다녀옴 1F null
+   B1 팔 들고 멈춤 235 guest approach 골반 0.92 머리 1.42 발 0.08,0.08 발높이 -0.00,-0.00 까닭[] 자리 318.9,21.6 0.48/1.41,0.20/0.75 park,carry6,look34,mat6,wear6,hand6,chest38,tile38,party36,contact37,staff38,s,grip7,handOff38,payment38,card39,gift38,sack6,last8
+   B1 미끄러짐 293 guest partyWalk 골반 0.90 머리 1.42 발 0.35,0.13 발높이 0.11,-0.00 까닭[] 자리 273.2,-27.7 한 장에 0.39 m, 다리 0.021 floor,look34,person34,identity36,avoid29,chest38,focus29,sex17,tile38,party36,yawAt29,travel29,path29,partyIndex29,party29,oy29,ox29,need29,jam29,intent29,aisle42,coldStep31,yaw29,coldSeat31,coldGoal31
+[B1] 한 장 0.3초 134장 · 한 번에 400명 · 잰 수 53600(걷는 중 13113, 앉음 19647, 손 짐 10261, 앉은 발목 가운데 -0.000 m) · 팔 들고 멈춤 1번(1명) · 미끄러짐 1번(1명) → 불합격 · 253초
+    한 장만 그런 것(세지 않음): 다리 모양이 우연히 같음 260번 · 짐 0.15 m 넘음 1번
+    정한 동작으로 낮춘 것(세지 않음) {"팔 act7 xLook": 13, "팔  ready": 57, "팔  eat": 281, "팔 target at_pay": 3, "팔 target pay": 1, "act7+숙여집기 xLook": 131, "팔  approach": 1, "act7 xLook": 1, "팔 act7+숙여집기 xLook": 6, "숙임 act7+숙여집기 xLook": 39, "숙임 hands7+hand8+숙여집기 xPass": 2, "팔 hands7+hand8 at_xSale": 4, "팔 target+sale7 pay": 2, "숙임 hands7+hand8 at_xSale": 3, "숙임 식탁 닦기+ clean": 11}
+전체 1 층 걸린 사람 2 화면 오류 0
