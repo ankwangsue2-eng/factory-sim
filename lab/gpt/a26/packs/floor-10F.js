@@ -4540,7 +4540,6 @@ window.sectionFloors12[9]={"h":43.1,"rise":4.2,"name":"서점·취미(서) · �
    case 'gate':
     b(0,0,0,w,d,H,j===147?'#584335':'#53734F');b(0,0,H-.033,w,d+.002,.033,brass);break;
    case 'fframe':
-    if(win.ANSEsc26?.corner(x,y))break;
     if(j>=258&&j<=261||j>=268){
      place(x,y,PI*.5);[w,d]=[d,w];glazed(0,0,1.6,w,3.2,.23);
      for(const s of [-1,1])b(s*(w/2-.016),0,0,.032,d,3.2,'#a9a6a0');

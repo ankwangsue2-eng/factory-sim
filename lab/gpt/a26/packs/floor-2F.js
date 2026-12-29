@@ -3038,7 +3038,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
     for(let [pts,c]of [[[A,C,M],'#59755c'],[[C,B,M],'#7d9a70'],[[M,B,D],'#617e52'],[[M,D,A],'#3f5a47']])addFace('finish',pts,c,null,0,null,0,true)
    }return
   }
-  if(k==='shutter'||k==='post'&&win.ANSEsc26?.corner(q.x,q.y))return/* 방화셔터는 escalator26.js */;
+  if(k==='shutter')return/* 방화셔터는 escalator26.js */;
   if(k==='hang'){
    baseZ=0;
    const hanging=k==='hang',z=hanging?2.35:2.65,span=hanging?.60:.3,th=hanging?.08:d;

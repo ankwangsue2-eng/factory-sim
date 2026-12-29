@@ -2000,7 +2000,6 @@ window.sectionFloors12[10]={"h":47.3,"rise":4.2,"name":"하늘 미술관","plate
    else if(k==='sofa'||k==='steel'&&(j<42||r.label.includes('정수기')))staff(j,r);
    else if(k==='casein'&&arc40?.has(j)){U.bounds[j]=[...r.box,0,H];continue}
    else if(k==='stairbox')stairPlinth(j,r,0);
-   else if(k==='fframe'&&win.ANSEsc26?.corner((r.box[0]+r.box[2])/2,(r.box[1]+r.box[3])/2)){U.bounds[j]=[...r.box,0,H];continue}
    else extra(j,r);
    const B=new T.Box3();
    for(let n=first;n<solid.length;n++)B.union(new T.Box3(new T.Vector3(-.5,-.5,-.5),new T.Vector3(.5,.5,.5)).applyMatrix4(solid[n].m));
