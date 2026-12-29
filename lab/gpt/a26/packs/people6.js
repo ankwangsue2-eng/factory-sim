@@ -7992,7 +7992,7 @@ const Life27=globalThis.Life27=(()=>{
  const day=()=>{const A=globalThis.Day33;return A?.now==null?0:Math.floor((A.now-240)/1440)},civil=()=>{const A=globalThis.Day33;return A?.now==null?0:A.now*(A.data?.seconds||600)/1440}
  // 그 층이 문 연 지 15분 뒤부터 닫기 15분 전까지만(식당가·라운지는 백화점보다 늦게까지). 그 밖에는 원래 방식
  const open=key=>{const m=globalThis.Day33?.minute;if(m==null)return true;const h=globalThis.Audit36?.on&&globalThis.Audit36.hours?.(key)||[630,0,1200];return m>=h[0]+15&&m<h[2]-15}
- const odd=a=>a.fam6||a.wheel36||a.kid6||a.swap36,mans=a=>a.role==='guest'||a.role==='employee'
+ const kept=a=>!!(a.fam6||a.wheel36||a.kid6),odd=a=>kept(a)||a.swap36,mans=a=>a.role==='guest'||a.role==='employee'
  // 실제로 돌린 층과 줄·출구 붐빔이 같아지게 맞춘 값(tools/life_check.cjs --비율)
  const BUY=()=>+(globalThis.LIFE_BUY??.35),LEAVE=()=>+(globalThis.LIFE_LEAVE??.4)
  const who=a=>a.person34??a.id
@@ -8129,7 +8129,7 @@ const Life27=globalThis.Life27=(()=>{
  const row=(u,k,m)=>u.rows.find(r=>r.k===k&&r.a<=m&&m<r.b)||null
  const bind=(u,ids)=>{u.ids=ids;for(const id of ids)tie.set(id,u)}
  // 이 층에 곧 올(또는 와 있어야 하는데 자리가 없던) n 명 무리
- function due(P,key,n,m,L=P.rows(key)){let best=null,d=1e9;for(const {u,r} of L){if(r.a>m+18)break;if(u.n!==n||u.gone||u.on===key||r.b<m+6||r.act!=='stay')continue;const q=r.a>=m-3?Math.abs(r.a-m-3):20+m-r.a;if(q<d){d=q;best={u,r}}}return best}
+ function due(P,key,n,m,L=P.rows(key)){let best=null,d=1e9;for(const {u,r} of L){if(r.a>m+18)break;if(u.n!==n||u.gone||u.on===key||u.ids?.some(id=>id36()?.records.get(id)?.actor)||r.b<m+6||r.act!=='stay')continue;const q=r.a>=m-3?Math.abs(r.a-m-3):20+m-r.a;if(q<d){d=q;best={u,r}}}return best}
  // 보고 있던 무리가 일정과 다른 때·다른 길로 나감: 본 것이 먼저이므로 뒤 일정을 거기에 맞춤
  function reroute(u,key,m,port){
   u.on=null;const i=u.rows.findIndex(r=>r.k===key&&r.a<=m+HOP*Daybook.SEC&&m<=r.b+200&&!r.done),r=u.rows[i<0?u.rows.length-1:i];r.b=Math.max(r.a+.01,m);r.done=true;const next=u.rows[(i<0?u.rows.length-1:i)+1],to=whither(key,port,u.ids?.[0]||u.id)
@@ -8141,7 +8141,7 @@ const Life27=globalThis.Life27=(()=>{
  const send=(r,own)=>{r.actor=r.carry=r.own=null;r.home='OUT';r.k='OUT'}
  // 배우 L 의 번호·모습을 무리 u 의 것으로(처음 보이는 무리면 새 번호). 자리 사람이 아직 아무 무리도 아니면(fresh) 그대로 씀
  function wear(L,u,key,I,E,R){
-  const old=L.map(a=>I.records.get(a.identity36)),seat=L.map((a,i)=>R.people.indexOf(old[i]))
+  const old=L.map(a=>I.records.get(a.identity36)),seat=L.map((a,i)=>R.people.indexOf(old[i]));if(seat.some(i=>i<0)||u.ids?.some((id,i)=>{const b=I.records.get(id)?.actor;return b&&b!==L[i]}))return null
   if(u.ids&&old.every((r,i)=>r.id===u.ids[i])){u.on=key;return 'same'}
   if(!u.ids&&old.every(r=>r&&!tie.has(r.id))){bind(u,old.map(r=>r.id));u.on=key;return 'first'}
   L.forEach((a,i)=>{const r=old[i];if(r?.actor===a){if(tie.has(r.id))faces.set(r.id,looks(a));send(r)}})
@@ -8155,25 +8155,26 @@ const Life27=globalThis.Life27=(()=>{
  function cast(key,sim,f,E,I,R){
   const P=plan(),m=minute(),come=new Map(),n={있음:0,같음:0,처음:0,옮겨옴:0,새로:0,자리없음:0,남는자리:0,바뀐사람:0};if(!P)return null
   const was=new Map(sim.roster.map(a=>[a,a.identity36]))
-  const okA=a=>a.f&&!a.ride6&&!a.wc33&&!a.v36&&!a.o35&&I.records.get(a.identity36)?.actor===a,groups=new Map([[1,sim.roster.filter(a=>a.role==='guest'&&!odd(a)&&!a.party29&&okA(a)).map(a=>[a])]])
-  for(const g of f.party29?.groups||[]){if(!whole(g.list)||!g.list.every(okA))continue;const k=g.list.length;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g.list)}
+  const mine=a=>I.records.get(a.identity36)?.actor===a,okA=a=>a.f&&!a.ride6&&!a.wc33&&!a.v36&&!a.o35&&I.records.get(a.identity36)?.actor===a,groups=new Map([[1,sim.roster.filter(a=>a.role==='guest'&&!kept(a)&&!a.party29&&!a.convoy27&&mine(a)&&I.records.get(a.identity36).party.length===1).map(a=>[a])]])
+  for(const g of f.party29?.groups||[]){if(!g.list.every(mine)||g.list.some(kept))continue;const k=g.list.length;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(g.list)}
   const here=P.on(key,m).filter(q=>!q.u.gone);for(const {u} of here)u.on=null
-  for(const [k,S] of groups){const free=new Set(S),U=here.filter(q=>q.u.n===k).sort((p,q)=>+!!q.u.ids- +!!p.u.ids),later=[]
+  for(const [k,S] of groups){const free=new Set(S),U=here.filter(q=>q.u.n===k).sort((p,q)=>+!!q.u.ids- +!!p.u.ids),later=[],calm=L=>L.every(okA)&&(k===1||whole(L)) // 화장실·옷 입어 보기·탈것에 있는 사람은 바꾸지 않음(번호를 갖게 하는 것만)
    const byId=new Map(S.map(L=>[L[0].identity36,L]))
    for(const q of U){const L=q.u.ids&&byId.get(q.u.ids[0]);if(L&&free.has(L)&&wear(L,q.u,key,I,E,R)==='same'){free.delete(L);n.같음++}else later.push(q)}
-   const own=[...free].filter(L=>L.every(a=>!tie.has(a.identity36))),spare=[...free].filter(L=>!own.includes(L))
-   for(const q of later){const L=q.u.ids?spare.shift()||own.shift():own.shift()||spare.shift();if(!L){n.자리없음++;continue}
-    const w=wear(L,q.u,key,I,E,R);n[w==='first'?'처음':w==='mint'?'새로':'옮겨옴']++;free.delete(L);if(q.r.act==='stay')for(const a of L)come.set(a,{u:q.u,r:q.r,since:(m-q.r.a)/Daybook.SEC,door:cameBy(f,q.u,q.r,key,E)})}
+   const own=[...free].filter(L=>L.every(a=>!tie.has(a.identity36))).sort((p,q)=>+calm(p)- +calm(q)),spare=[...free].filter(L=>!own.includes(L)&&calm(L)),swap=()=>{const i=own.findIndex(calm);return i<0?null:own.splice(i,1)[0]}
+   for(const q of later){if(q.u.ids?.some(id=>I.records.get(id)?.actor)){n.자리없음++;continue} // 다른 데(타는 중 따위)에 아직 몸이 있음
+    const L=q.u.ids?spare.shift()||swap():own.shift()||spare.shift();if(!L){n.자리없음++;continue}
+    const w=wear(L,q.u,key,I,E,R);if(!w){n.자리없음++;continue}n[w==='first'?'처음':w==='mint'?'새로':'옮겨옴']++;free.delete(L);if(q.r.act==='stay')for(const a of L)come.set(a,{u:q.u,r:q.r,since:(m-q.r.a)/Daybook.SEC,door:cameBy(f,q.u,q.r,key,E)})}
    n.있음+=U.length
-   for(const L of free){n.남는자리++;if(L.some(a=>tie.has(a.identity36))){const seat=L.map(a=>R.people.findIndex(r=>r.actor===a)),ids=L.map(()=>3000000+ ++minted);L.forEach((a,i)=>{const r=I.records.get(a.identity36);faces.set(r.id,looks(a));send(r);newcomer(a,key,I,E,R,seat[i],{mint:[ids[i],ids]})})}}}
+   for(const L of free){n.남는자리++;if(L.some(a=>tie.has(a.identity36))&&calm(L)){const seat=L.map(a=>R.people.findIndex(r=>r.actor===a)),ids=L.map(()=>3000000+ ++minted);L.forEach((a,i)=>{const r=I.records.get(a.identity36);faces.set(r.id,looks(a));send(r);newcomer(a,key,I,E,R,seat[i],{mint:[ids[i],ids]})})}}}
   for(const [a,id] of was)if(a.identity36!==id)n.바뀐사람++
   stats.cast=n;return come}
  // 보고 있는 층에서 한 사람(또는 일행)이 떠난 뒤 그 자리에 올 무리
  function follow27(L,key,I,E,R,port){
   const P=plan(),m=minute(),f=port.f||L[0].transit&&null,u=tie.get(L[0].identity36);for(const a of L)if(tie.has(a.identity36))faces.set(a.identity36,looks(a))
   if(u)reroute(u,key,m,port);const q=due(P,key,L.length,m)
-  if(q){wear(L,q.u,key,I,E,R);stats.dayIn=(stats.dayIn||0)+1;return q}
-  const old=L.map(a=>I.records.get(a.identity36)),seat=old.map(r=>R.people.indexOf(r)),ids=L.map(()=>3000000+ ++minted);for(const r of old)send(r);L.forEach((a,i)=>newcomer(a,key,I,E,R,seat[i],{mint:[ids[i],ids]}));stats.dayExtra=(stats.dayExtra||0)+1;return null}
+  if(q&&wear(L,q.u,key,I,E,R)){stats.dayIn=(stats.dayIn||0)+1;return q}
+  const old=L.map(a=>I.records.get(a.identity36)),seat=old.map(r=>R.people.indexOf(r)),ids=L.map(()=>3000000+ ++minted);if(seat.some(i=>i<0))return null;for(const r of old)send(r);L.forEach((a,i)=>newcomer(a,key,I,E,R,seat[i],{mint:[ids[i],ids]}));stats.dayExtra=(stats.dayExtra||0)+1;return null}
  const crews=[],fresh=()=>{if(poolDay!==day()){poolDay=day();pool.length=crews.length=0}} // 날이 바뀌면 번호 장부가 새것이라 목록도 버림
  const looks=a=>{const d={};for(const k of KEEP){const v=a[k];if(typeof v==='string'||typeof v==='boolean'||Number.isFinite(v))d[k]=v;else if(k==='look'&&Array.isArray(v)&&v.every(Number.isFinite))d.look=v.slice()}return {d,own:(a.carry6||[]).filter(q=>q.how!=='hand').map(q=>({...q}))}}
  // 그 문으로 가면 몇 층인가: 에스컬레이터는 바로 위·아래, 승강기는 번호로 정한 한 층(문 연 층 가운데)
