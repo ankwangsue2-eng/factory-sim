@@ -761,6 +761,8 @@ function occluder22(g){
 }
 // Batch immutable geometry into shared indexed buffers, retaining the authoring layers.
 // At each new viewpoint cull entire objects and subpixel features, then select an index range.
+// 점 자료를 함수(getX…) 없이 바로 읽어도 되는 보통 자료인가(값은 같음, 12/30)
+const flat48=(a,n)=>!!a&&a.isBufferAttribute===true&&!a.isInterleavedBufferAttribute&&!a.isGLBufferAttribute&&a.normalized!==true&&a.itemSize>=n&&a.getX===THREE.BufferAttribute.prototype.getX&&a.array.length>=a.count*a.itemSize
 async function pack11(C,keep,exterior=false){
  await Promise.all(C.pending)
  let buckets={},detail=[],seatSet=new Map(),moving=new Set(),deform=[]
@@ -769,6 +771,7 @@ async function pack11(C,keep,exterior=false){
  // All supplied image proportions are retained. Images are decoded only once.
  const art=byName.filter(([k])=>keep.includes(k)).flatMap(([k,p])=>p.children).filter(o=>o.userData.art11&&o.material.map)
  if(art.length){
+  await Promise.all([...new Set(art.map(o=>o.material.map.image))].map(i=>i instanceof HTMLImageElement?i.decode().catch(()=>0):0))/* 큰 그림을 그리는 순간 풀지 않게 미리(1층 0.17초) */
   const sheet=document.createElement('canvas');sheet.width=sheet.height=2048
   const ctx=sheet.getContext('2d',{willReadFrequently:true}),atlas=new T.CanvasTexture(sheet);atlas.encoding=T.sRGBEncoding;atlas.anisotropy=4
   const slots=new Map(),cols=Math.ceil(Math.sqrt(new Set(art.map(o=>o.userData.art11)).size)),step=Math.floor(2048/cols)
@@ -870,9 +873,21 @@ async function pack11(C,keep,exterior=false){
     const first=k,L=P.count,c=original.color.clone();if(original.isMeshStandardMaterial)c.add(original.emissive.clone().multiplyScalar(.25))
     const finish=rme12?(C.lookup13||lookup12)(c):null
     let start=it,idx=source.index
-    for(let j=0,M=idx?.count||L;j<M;j++)indices[it++]=k+(idx?idx.array[j]:j)
+    {const M=idx?.count||L,I=idx?.array;if(I)for(let j=0;j<M;j++)indices[it++]=k+I[j];else for(let j=0;j<M;j++)indices[it++]=k+j}
+    const easy48=flat48(P,3)&&flat48(N,3)&&P.itemSize===3&&N.itemSize===3
     function locate(){
      nm.getNormalMatrix(o.matrix)
+     if(easy48&&P.array.length>=3*L&&N.array.length>=3*L){// 아래와 같은 셈을 같은 차례로, 점마다 객체를 거치지 않고
+      const A=P.array,B=N.array,e=o.matrix.elements,f=nm.elements,a=e[0],b=e[1],c=e[2],d=e[3],g=e[4],h=e[5],l=e[6],m=e[7],n=e[8],p=e[9],q=e[10],r=e[11],s=e[12],t=e[13],u=e[14],v=e[15],F0=f[0],F1=f[1],F2=f[2],F3=f[3],F4=f[4],F5=f[5],F6=f[6],F7=f[7],F8=f[8]
+      for(let j=0,i=0,w=3*first;j<L;j++,i+=3,w+=3){
+       let x=A[i],y=A[i+1],z=A[i+2];const k=1/(d*x+m*y+r*z+v)
+       pos[w]=(a*x+g*y+n*z+s)*k;pos[w+1]=(b*x+h*y+p*z+t)*k;pos[w+2]=(c*x+l*y+q*z+u)*k
+       x=B[i];y=B[i+1];z=B[i+2]
+       const X=F0*x+F3*y+F6*z,Y=F1*x+F4*y+F7*z,Z=F2*x+F5*y+F8*z,W=1/(Math.sqrt(X*X+Y*Y+Z*Z)||1)
+       norm[w]=X*W;norm[w+1]=Y*W;norm[w+2]=Z*W
+      }
+      return
+     }
      for(let j=0;j<L;j++){
       const offset=3*(first+j)
       vt.fromBufferAttribute(P,j).applyMatrix4(o.matrix)
@@ -909,7 +924,16 @@ async function pack11(C,keep,exterior=false){
       section18.fill((layer==='high'&&C.floor12===2?16:0)+side,first+a,first+b)
      }
     }
-    for(let j=0;j<L;j++,k++){
+    if((!K||flat48(K,3))&&(!tex||!U||flat48(U,2))){// 아래와 같은 값
+     const Z=alpha?4:3,A=K?.array,S=K?.itemSize,cr=c.r,cg=c.g,cb=c.b,op=original.opacity
+     for(let j=0,i=k*Z;j<L;j++,i+=Z){
+      if(A){const q=j*S;colors[i]=cr*A[q];colors[i+1]=cg*A[q+1];colors[i+2]=cb*A[q+2]}else{colors[i]=cr;colors[i+1]=cg;colors[i+2]=cb}
+      if(alpha)colors[i+3]=op
+     }
+     if(rme12){const f0=finish[0],f1=finish[1],f2=finish[2],f3=finish[3];for(let n=k*4,e=n+4*L;n<e;n+=4){rme12[n]=f0;rme12[n+1]=f1;rme12[n+2]=f2;rme12[n+3]=f3}}
+     if(tex&&U){const A=U.array,S=U.itemSize;for(let j=0;j<L;j++){tex[(k+j)*2]=A[j*S];tex[(k+j)*2+1]=A[j*S+1]}}
+     k+=L
+    }else for(let j=0;j<L;j++,k++){
      if(rme12){
       const n=k*4
       rme12[n]=finish[0];rme12[n+1]=finish[1];rme12[n+2]=finish[2];rme12[n+3]=finish[3]
@@ -7731,7 +7755,12 @@ const fitLine26=(()=>{
  const {hypot,abs,min,max}=Math
  let rings,stops=[] // stops = 중정 쪽이 열리고 닫히는 점(8·9·10층): 안팎 난간·벽이 같은 점에서 바뀌게
  const make=P=>{let s=0;const G=P.map(([x,y],i)=>{const [u,v]=P[(i+1)%P.length],l=hypot(u-x,v-y),g={x,y,u,v,l,s};s+=l;return g}).filter(g=>g.l>1e-6)
-  return {G,len:s,find(x,y){let e=1e9,k=0,q=null,far=1e18;for(const g of G){const t=max(0,min(1,((x-g.x)*(g.u-g.x)+(y-g.y)*(g.v-g.y))/g.l/g.l)),X=g.x+t*(g.u-g.x),Y=g.y+t*(g.v-g.y),w=(x-X)*(x-X)+(y-Y)*(y-Y);if(w>far)continue/* 지금 것보다 뻔히 먼 토막은 긴 셈을 안 함 */;const d=hypot(x-X,y-Y);if(d<e){e=d;far=d*d*1.000001;k=g.s+t*g.l;q=[X,Y]}}return {d:e,s:k,q}}}}
+  // 바로 앞에 물은 자리의 토막부터 재 두면(거의 늘 그 옆) 나머지는 어림셈으로 건너뜀. 답(가장 가까운 첫 토막)은 같음(12/30)
+  const n48=G.length,A48=new Float64Array(n48*5);G.forEach((g,i)=>A48.set([g.x,g.y,g.u-g.x,g.v-g.y,1/(g.l*g.l)],i*5));let was=0
+  return {G,len:s,find(x,y){let e=1e9,k=0,q=null,far=1e18;
+   const near=i=>{const o=i*5,a=x-A48[o],b=y-A48[o+1],c=A48[o+2],d=A48[o+3];let t=(a*c+b*d)*A48[o+4];t=t<0?0:t>1?1:t;const X=a-t*c,Y=b-t*d;return X*X+Y*Y}
+   let lim=n48?near(was)*1.00001+1e-9:1e18,at=0
+   for(let i=0;i<n48;i++){const h=near(i);if(h>lim)continue;if(h*1.00001+1e-9<lim)lim=h*1.00001+1e-9;const g=G[i],t=max(0,min(1,((x-g.x)*(g.u-g.x)+(y-g.y)*(g.v-g.y))/g.l/g.l)),X=g.x+t*(g.u-g.x),Y=g.y+t*(g.v-g.y),w=(x-X)*(x-X)+(y-Y)*(y-Y);if(w>far)continue/* 지금 것보다 뻔히 먼 토막은 긴 셈을 안 함 */;const d=hypot(x-X,y-Y);if(d<e){e=d;far=d*d*1.000001;k=g.s+t*g.l;q=[X,Y];at=i}}was=at;return {d:e,s:k,q}}}}
  const get=()=>rings??=[make(window.JYP_DATA.outer),make(window.JYP_DATA.inner)]
  function fit(line,closed=true,tol=.04){
   const out=[],n=line.length
@@ -9952,8 +9981,10 @@ function section12(C,level){
      if(abs(y-51.4)<.01&&max(x,u)>67){a=min(x,67.5);b=min(u,67.5)}
     }
     if(hypot(b-a,v-y)<.015)continue
-    lifts18.guard(C,[[a,y],[b,v]],h+.01,1.19)
-    box((a+b)/2,(y+v)/2,1.202,hypot(b-a,v-y)+.02,.07,.042,bronze,atan2(v-y,b-a))
+    for(const [A,B,U,V]of window.Spring43?.gap(f,a,y,b,v)||[[a,y,b,v]]){ // 샘의 방으로 드나드는 틈 둘
+     lifts18.guard(C,[[A,B],[U,V]],h+.01,1.19)
+     box((A+U)/2,(B+V)/2,1.202,hypot(U-A,V-B)+.02,.07,.042,bronze,atan2(V-B,U-A))
+    }
    }
   }
   wc13(C,level,h)

@@ -365,9 +365,10 @@ G.Day33Boot=async function(hooks){
  const radio36=G.Night36Scene?.sound(A)
  G.supply33Active=!!syncKitchen
  const id36=G.Identity36?.prepare(A) /* identity36 */
- const view=await G.Day33Scene(A,hooks)
- if(id36)G.Identity36.boot(A)
- A.paint=view.paint;A.outside=view.outside;A.drop=view.drop
+ const scene=G.Day33Scene(A,hooks),seat=view=>{A.paint=view.paint;A.outside=view.outside;A.drop=view.drop}
+ // late48: 사람 몸을 다 받을 때까지 서 있지 않고 건물 조립을 먼저 함. 부른 쪽이 첫 그림 전에 A.ready48 을 기다림(12/30)
+ if(hooks.late48){A.ready48=scene.then(seat);A.ready48.catch(()=>{});if(id36)G.Identity36.boot(A)}
+ else{const view=await scene;if(id36)G.Identity36.boot(A);seat(view)}
  let sky=-1
  A.sync=force=>{G.MomBLD?.sync(A.minute);G.MomBLD?.flow?.(A.minute);if(force)A.lift35?.resetLocal();syncKitchen?.();G.Audit36?.clock(0);radio36?.sync();let s=A.state();G.Cars26?.clock(s.minute,!!force);G.ANSSeason34?.atMinute(s.minute);G.ANS_WARDROBE?.world?.sync();if(G.CINEMA)G.CINEMA.minutes=s.minute;if(force||sky!==s.sky){sky=s.sky;hooks.sky(s.sky)}if(force)hooks.redraw()}
  A.sync(true)

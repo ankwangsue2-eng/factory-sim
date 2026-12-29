@@ -188,6 +188,7 @@ function attach(S){
   if(nav.free(X,Z,r,chair))return true
   const q=a.ride6?.port,car=a.staff38?.port||a.fam6?.car38
   const ramp=q?.type==='escalator'&&!q.door
+  if(q?.stair&&(Z-q.path[0][1])*(Z-q.path.at(-1)[1])<=0)return abs(X-q.path[1][0])<.2 // 안 계단: 층이 다른 난간·바닥이 도면에서 겹쳐도 제 줄 안은 길(11·12층 물길 계단)
   if(!q&&!car&&!a.door7&&!a.slide7)return false
   const anchor=q?.path?.[1]||car?.end
   const near=anchor&&hypot(X-anchor[0],Z-anchor[1])<2.87

@@ -782,7 +782,7 @@
   }
   log.mitres=seams;
 
-  const boxes=p.items.filter(([j,v])=>!["hang","sign","stairbox"].includes(v.kind)||j===48||j===55);
+  const boxes=p.items.filter(([j,v])=>v.room!=='샘의 방'&&!["hang","sign","stairbox"].includes(v.kind)||j===48||j===55);
   // A shallow rebate only in the facing leaf behind the built-in; leave the centre line,
   // back face, upper wall, cut tags, room and nominal wall thickness untouched elsewhere.
   for(const o of parts){
@@ -946,26 +946,34 @@
   index=-1;group='finishes';
   if(f===12){
    // Ceiling above the tall media well, never a cap across the floor opening.
-   place(12.5,54.75);hidden=true;addFace('finish',[point(-4.5,-5.75,3.20),point(4.5,-5.75,3.2),point(4.5,5.75,3.20),point(-4.5,5.75,3.2)],'#26282c',null,2,null,0,true);hidden=false
+   place(12.5,54.75);hidden=true;addFace('finish',[point(-4.5,-5.75,3.20),point(4.5,-5.75,3.2),point(4.5,5.75,3.20),point(-4.5,5.75,3.2)],'#26282c',null,2,null,0,true);
+   if(window.Spring43?.on)for(const [X,Y]of [[10.6,51],[10.6,55],[12.9,54],[15.7,51],[15.7,54],[15.7,57.5],[11,59.3],[14.2,59.3]]){place(X,Y);b(0,0,3.184,.15,.15,.016,'#3a3d44');b(0,0,3.180,.105,.105,.005,'#ffe9c6')} // 샘의 방 매립등
+   hidden=false
   }
   const spots=C.groups.slice.children.filter(o=>(o.userData.spot24!=null||abs(o.scale.x-.066)<1e-5&&abs(o.scale.y-.191)<1e-5)&&o.position.y>h+2.5);
   for(const [name,kind,ring,holes,paint,parquet]of p.finishes){
    const store=kind==='store',bath=kind==='bath',media=kind==='media',gallery=kind==='gal',wood=kind==='oak',base=kind==='base';
-   let ceil=base?3.55:media?7.4:3.20;
+   let ceil=base?3.55:media?(window.Spring43?.on?3.72:7.4):3.20;
    const map=bath?'M05':wood?oak:null,col=bath?white:store?'#9C9A95':wood?'#ECDDC3':media?'#EEEBE5':parquet||'#cfc8bc';
    
    const points=r=>r.map(([a,b])=>new T.Vector2(a,b));
-   const loops=[ring,...(kind==='gal'&&f===12?[]:holes)].map(points);
+   const loops=[ring,...(media||kind==='gal'&&f===12?[]:holes)].map(points);
    if(f===11&&name.includes('큰 전시실'))loops.push(points([[65.4,51.4],[65.4,58.1],[69.6,58.1],[69.6,51.4]]));
    const triangles=T.ShapeUtils.triangulateShape(loops[0],loops.slice(1));
    const ps=loops.flat();
+   if(media){ // 11층 새 천장(12층 샘의 방 바닥 밑면, 3.72): 계단 자리와 둥근 구멍만 뚫림 + 작은 매립등
+    const L=[ring,...(window.Spring43?.on?holes:[])].map(points),q=L.flat();hidden=true;
+    for(const t of T.ShapeUtils.triangulateShape(L[0],L.slice(1)))addFace('finish',t.map(n=>V(q[n].x,q[n].y,ceil)).reverse(),'#26282c',null,0,null,0,true);
+    if(window.Spring43?.on)for(const [X,Y]of [[10.4,52],[10.4,55],[10.4,58],[13,52],[13,54.6],[15.7,52],[15.7,55],[15.7,58]]){place(X,Y);b(0,0,ceil-.012,.13,.13,.012,'#3a3d44');b(0,0,ceil-.016,.09,.09,.005,'#ffe3b0')}
+    hidden=false
+   }
    for(const abc of triangles){
     let tri=abc.map(n=>V(ps[n].x,ps[n].y,.0202));
     if(!base && (!gallery||name.includes("빛 전시실"))){
      addFace('finish',tri,col,map,wood?11:bath?12:2,null,0,true)
     }
     hidden=true;
-    addFace('finish',tri.slice().reverse().map(e=>e.clone().setY(ceil)),media?'#26282c':'#f4f3ef',store?'M10':null,store?14:0,null,0,true);
+    if(!media)addFace('finish',tri.slice().reverse().map(e=>e.clone().setY(ceil)),media?'#26282c':'#f4f3ef',store?'M10':null,store?14:0,null,0,true);
     hidden=false
    }
    if(base){
@@ -1104,10 +1112,11 @@
      const u=s*(len*.25-.009);
      b(s*(len/2-.025),0,.01,.05,.092,1.038,bronze);
      b(s*(len/2-.025),0,1.048,.052,.09,.043,'#4fd188');
+     if(q['열림']){const X=x,Y=y;place(X+s*(len/2-.025),Y-len*.25-.03,PI/2);glazed(0,0,.52,len*.5-.06,.89,.265);b(0,0,.96,len*.5-.052,.039,.04,brass);b(0,0,.537,len*.5-.051,.02,.035,'#edd9a8');place(X,Y);continue} // 날개를 계단 쪽으로 접어 둠
      glazed(u,0,.52,len*.5-.06,.89,.265);b(u,0,.96,len*.5-.052,.039,.04,brass);
      b(u,0,.537,len*.5-.051,.02,.035,'#edd9a8');
     }
-    for(let s of [-1,1])board('표 보여 주세요',0,s*.032,.753,.478,.091,ivory,navy,s>0?0:PI)
+    if(!q['열림'])for(let s of [-1,1])board('표 보여 주세요',0,s*.032,.753,.478,.091,ivory,navy,s>0?0:PI)
    }
   }
   // 12층 매표대 5곳: 직원 자리로 돌아 들어가는 틈을 낮은 유리로 두르고 직원 낮은 문을 달았다(광수 12/23 계산대 통일).
@@ -1728,7 +1737,7 @@
 
  function layout(){
   for(const [j,r]of p.items){
-   if(r.kind==='bench'&&r.room==='미디어아트관')continue // upper.js Seat43 이 그림
+   if(r.kind==='bench'&&r.room==='미디어아트관'||r.room==='샘의 방')continue // upper.js Seat43 · spring43.js 가 그림
    const k=r.kind;index=j;group=k;H=r.h;
    local(r.box,look(j,r));log.byType[k]=(log.byType[k]||0)+1;
    const first=solid.length,begin=sets.finish.pos.length;

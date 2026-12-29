@@ -5712,7 +5712,7 @@ function trimPockets195(root){
 // 열린 층의 마감: 바닥 끝 돌 띠, 위층 바닥 밑면·바닥 두께(0.25 m), 구간 끝 옆면, 아치 옆 기둥, 난간. 층 모형의 바닥·천장보다 4 mm 뒤라 겹쳐도 깜빡이지 않음
 function courtEdge26(acc,root){
  const deep=.25,stone=new T.Color('#D8CBB4').convertSRGBToLinear(),under=new T.Color('#BFB199').convertSRGBToLinear()
- const face=(q,n,c)=>{const v=new T.Vector3().fromArray(q[1]).sub(new T.Vector3().fromArray(q[0])).cross(new T.Vector3().fromArray(q[2]).sub(new T.Vector3().fromArray(q[0])));if(v.dot(new T.Vector3().fromArray(n))<0)q=[q[0],q[3],q[2],q[1]]
+ const face=(q,n,c)=>{const [o,p,r]=q,a=p[0]-o[0],b=p[1]-o[1],e=p[2]-o[2],f=r[0]-o[0],g=r[1]-o[1],h=r[2]-o[2];if((b*h-e*g)*n[0]+(e*f-a*h)*n[1]+(a*g-b*f)*n[2]<0)q=[q[0],q[3],q[2],q[1]]/* 벡터 객체 없이 같은 셈 */
   for(const i of [0,1,2,0,2,3]){acc.p.push(...q[i]);acc.n.push(...n);acc.c.push(c.r,c.g,c.b)}}
  const key=p=>p[0].toFixed(3)+','+p[1].toFixed(3),ends=new Map()
  for(const {f,lo,A,B,na,nb} of openCourt26){
@@ -6099,7 +6099,9 @@ function drain24(vc){
     for(const p of P){vc.p.push(...p);vc.n.push(nx,0,nz);vc.c.push(c.r,c.g,c.b)}};
   const W=(x,y,h)=>[x,h,-y];
   const top47=ROOF.top.map(t=>[Math.min(t[0][0],t[1][0],t[2][0])-.01,Math.max(t[0][0],t[1][0],t[2][0])+.01,Math.min(t[0][2],t[1][2],t[2][2])-.01,Math.max(t[0][2],t[1][2],t[2][2])+.01,t])/* 그 자리를 덮을 수 없는 세모는 건너뜀 */
-  const roofY=(x,z)=>{let best=null;for(const q of top47){if(x<q[0]||x>q[1]||z<q[2]||z>q[3])continue;const [a,b,c]=q[4];
+  // 2 m 칸마다 그 자리를 덮을 수 있는 세모만 추려 둠(차례는 그대로, 답은 같음, 12/30)
+  const cell48=new Map();for(const q of top47)for(let i=Math.floor(q[0]/2);i<=Math.floor(q[1]/2);i++)for(let j=Math.floor(q[2]/2);j<=Math.floor(q[3]/2);j++){const k=i*4096+j,a=cell48.get(k);if(a)a.push(q);else cell48.set(k,[q])}
+  const roofY=(x,z)=>{let best=null;for(const q of cell48.get(Math.floor(x/2)*4096+Math.floor(z/2))||[]){if(x<q[0]||x>q[1]||z<q[2]||z>q[3])continue;const [a,b,c]=q[4];
     const d=(b[2]-c[2])*(a[0]-c[0])+(c[0]-b[0])*(a[2]-c[2]);if(Math.abs(d)<1e-9)continue;
     const u=((b[2]-c[2])*(x-c[0])+(c[0]-b[0])*(z-c[2]))/d,v=((c[2]-a[2])*(x-c[0])+(a[0]-c[0])*(z-c[2]))/d,w=1-u-v;
     if(u<-1e-6||v<-1e-6||w<-1e-6)continue;const y=u*a[1]+v*b[1]+w*c[1];if(best===null||y>best)best=y}return best};
@@ -8275,26 +8277,29 @@ window.Showroom199=(function(T){
     function miniature(){
       if(!asset||mini)return
       // bake the original multipart model once, retaining trim, tyres, paint and glass in one request.
-      const p=[],n=[],c=[],idx=[],source=asset.meshes(3),rgb=new T.Color()
-      for(let j=0;j<3;j++)for(const o of source.children){
-        const g=o.geometry,{position,normal,finish15}=g.attributes,offset=p.length/3
+      // 점 수만큼 판을 미리 잡고, 빛깔 바꿈(제곱 셈)은 0~255 표 하나로. 담기는 값은 예전과 같음(12/30)
+      const source=asset.meshes(3),rgb=new T.Color(),parts=[];let nv=0,ni=0
+      for(let j=0;j<3;j++)for(const o of source.children){parts.push([j,o,nv]);nv+=o.geometry.attributes.position.count;ni+=o.geometry.index.count}
+      const p=new Float32Array(nv*3),n=new Float32Array(nv*3),c=new Float32Array(nv*3),idx=new (nv>65535?Uint32Array:Uint16Array)(ni),lin=new Float64Array(256)
+      for(let v=0;v<256;v++)lin[v]=rgb.setRGB(v/255,0,0).convertSRGBToLinear().r
+      const tone=q=>{rgb.set(q).convertSRGBToLinear();return [rgb.r,rgb.g,rgb.b]},paint=[5,1,0].map(k=>tone(samples[k])),pane=tone('#33404B')
+      let at=0,to=0
+      for(const [j,o,offset] of parts){
+        const g=o.geometry,{position,normal,finish15}=g.attributes,clear=o.material.transparent,up=[.517,1.134,1.747][j]
         const angle=(j===1?-.31:.31),cs=cos(angle),sn=sin(angle)
-        for(let i=0;i<position.count;i++){
+        for(let i=0;i<position.count;i++,at+=3){
           let x=position.getX(i),z=position.getZ(i)
-          p.push(310.415+(x*cs+z*sn)/18,[.517,1.134,1.747][j]+position.getY(i)/18,-56.45+(z*cs-x*sn)/18)
-          x=normal.getX(i);z=normal.getZ(i);n.push(x*cs+z*sn,normal.getY(i),z*cs-x*sn)
-          const f=finish15.getW(i)
-          if(f===65||f===72)rgb.set(samples[[5,1,0][j]])
-          else if(o.material.transparent)rgb.set('#33404B')
-          else rgb.setRGB(finish15.getX(i)/255,finish15.getY(i)/255,finish15.getZ(i)/255)
-          rgb.convertSRGBToLinear()
-          c.push(rgb.r,rgb.g,rgb.b)
+          p[at]=310.415+(x*cs+z*sn)/18;p[at+1]=up+position.getY(i)/18;p[at+2]=-56.45+(z*cs-x*sn)/18
+          x=normal.getX(i);z=normal.getZ(i);n[at]=x*cs+z*sn;n[at+1]=normal.getY(i);n[at+2]=z*cs-x*sn
+          const f=finish15.getW(i),q=f===65||f===72?paint[j]:clear?pane:null
+          if(q){c[at]=q[0];c[at+1]=q[1];c[at+2]=q[2]}
+          else{c[at]=lin[finish15.getX(i)];c[at+1]=lin[finish15.getY(i)];c[at+2]=lin[finish15.getZ(i)]}
         }
-        for(let i=0;i<g.index.count;i++)idx.push(offset+g.index.array[i])
+        const I=g.index.array;for(let i=0;i<g.index.count;i++)idx[to++]=offset+I[i]
       }
       const geom=new T.BufferGeometry()
-      for(const [key,val]of [['position',p],['normal',n],['color',c]])geom.setAttribute(key,new T.Float32BufferAttribute(val,3))
-      geom.setIndex(idx);geom.computeBoundingSphere()
+      for(const [key,val]of [['position',p],['normal',n],['color',c]])geom.setAttribute(key,new T.BufferAttribute(val,3))
+      geom.setIndex(new T.BufferAttribute(idx,1));geom.computeBoundingSphere()
       mini=new T.Mesh(geom,new T.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:.35,envMapIntensity:.56,side:T.DoubleSide}))
       mini.name='B13 · three Revuelto 1/18 miniatures';detail.add(mini)
     }

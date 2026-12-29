@@ -923,7 +923,9 @@ function blocked17(a){
 }
 function junior17(a){
  // 6층만 여섯에 하나를 아이 몸(guest_11)으로 바꿔 그림. 다른 층에서도 아이로 쳐서 어른이 어른에게 아이 달래는 장면을 했음(12/27)
- return a.role==='guest'&&(a.age29>0&&a.age29<=14||a.face6===10||a.f?.key==='6F'&&a.id%6===2)
+ // 아이인지는 몸 차례가 아니라 사람 번호로(번호 장부가 있을 때): 다른 층에서 온 어른이 그 차례의 몸을 받으면 아이로 바뀌었고, 타고 오는 동안은 어른이다가 내리면 아이가 됐음(12/29)
+ const p=a.person34,six=Number.isFinite(p)?p>1080000&&p<1088000&&p%6===2:a.f?.key==='6F'&&a.id%6===2
+ return a.role==='guest'&&(a.age29>0&&a.age29<=14||a.face6===10||six)
 }
 // 컵·쇼핑백이 든 손은 새 소품과 함께 쓸 수 없다. 배낭과 어깨끈은 그대로 허용한다.
 const oneHand17=new Set(['fan','read','pay','husband','wait','nap','sniff','wipe','bag'])
@@ -1379,6 +1381,8 @@ function director17(key,rows,data17){
          }
        }
        if((c.style==='child'||c.stage?.partner)&&!b)continue
+       // 무릎 꿇고 숙이면 머리가 몸 앞·옆으로 나감: 상대 말고 다른 사람(같이 온 일행도)이 0.8 m 안에 있으면 시작하지 않음(2층 청혼에서 옆 일행과 0.24 m 로 닿았음, 12/30)
+       if(c.clips?.[0]==='measure30'&&!(a.sit4>.3)&&list.some(v=>v!==a&&v!==b&&pairDist(a,v)<.64))continue
        if(share&&!b&&(c.alone17=(c.alone17||0)+1)<9)continue // 상대가 있어야 하는 이름이면 상대가 올 때까지 미룸
        add(a,b,false);if(b){add(b,a,true);paired[id]++}
        if(!a.goal&&!data17?.mount){stay17(a,t+length+.2);if(b)stay17(b,t+length+.2)}
@@ -1600,7 +1604,7 @@ function attach(key,T,scene,batch,bodies){
    const junior=[]
    // 6F에서만 기존 142 cm 손님 몸을 우선 배정한다. 예약과 이동 목표는 건드리지 않는다.
    if(key==='6F'&&batch.models?.guest_11)for(const a of list){
-     if(!a.work6&&junior17(a)){junior.push([a,a.work6]);a.work6='guest_11'}
+     if(!a.work6&&junior17(a)){junior.push([a,a.work6]);a.work6='guest_11';if(a.body6==='guest_11')a.work7=a.work6/* 다녀온 아이의 키·보폭을 다시 정하지 않음 */}
    }
    const live=D.run(list,t),saved=[]
    const shift=G.MomBLD&&G.Motions30&&closingBLD(key,list,t,live)

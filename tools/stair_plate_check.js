@@ -131,6 +131,21 @@ const joined=(n,list)=>{lines++;treads+=list.length;if(list.length<2)return say(
   if(!W.length||!E.length||Math.min(...W)<8.155||Math.max(...E)>9.505)say(n,'손잡이가 없거나 벽(8.11)·유리(9.55)에서 4.5 cm 안')
   if(made.filter(o=>/물길/.test(o.name)).length!==2)say(n,'물길 면이 없음')}
  lines+=ran}
+// ⑩ 샘의 방(미디어아트관 위층, 광수 12/30 00:08, 장부 49): 그림(spring43.js)과 층 자료·사람 자료가 같은 자리, 난간·유리 높이, 드나드는 틈, 두 층 스프링클러가 새 바닥 위아래를 다 덮음(헤드에서 2.3 m)
+{const n='샘의 방',w={},{hypot}=Math,ok=(c,t)=>{if(!c)say(n,t)};new Function('window','globalThis',read('packs/spring43.js'))(w,{location:{search:''}});const S=w.Spring43,plan=f=>{const d=read(`packs/floor-${f}F.js`).split('\n')[0];return JSON.parse(d.slice(d.indexOf('{'),d.lastIndexOf('}')+1))},P11=plan(11),P12=plan(12),D=P12.spring43,L=P12.unit12.items.map(q=>q[1]).filter(q=>q.room===n);lines++
+ const seat=S.seats().map(a=>[S.WELL[0]+S.SEAT.r*Math.cos(a),S.WELL[1]+S.SEAT.r*Math.sin(a)]),rows=L.filter(q=>q.kind==='bench')
+ ok(rows.length===seat.length&&seat.every(([x,y])=>rows.some(q=>hypot(q.basis[0]-x,q.basis[1]-y)<.01)),`의자 자료 ${rows.length}자리가 그리는 자리 ${seat.length}와 다름`)
+ ok(D&&D['틈']['북'].join()===S.GAPS.N.join()&&D['틈']['동'].join()===S.GAPS.E.join(),'드나드는 틈이 그림과 자료에서 다름')
+ for(const g of [S.GAPS.N,S.GAPS.E])ok(g[1]-g[0]>=1.8-1e-6,'드나드는 틈이 1.8 m 보다 좁음')
+ const src=read('packs/spring43.js');ok(/brink=\(L,\{closed=false,H=1\.24/.test(src)&&/closed:true,H:2\.2,grip:\.92/.test(src),'난간 1.2 m·둥근 구멍 유리 2.2 m·손잡이 .92 가 아님')
+ const pip=(R,x,y)=>{let c=false;for(let i=0,j=R.length-1;i<R.length;j=i++)if((R[i][1]>y)!==(R[j][1]>y)&&x<(R[j][0]-R[i][0])*(y-R[i][1])/(R[j][1]-R[i][1])+R[i][0])c=!c;return c},hole=(x,y)=>D['구멍'].some(R=>pip(R,x,y))
+ for(const [f,P,z]of [[11,P11,S.UNDER],[12,P12,3.2]]){const u=P['unit'+f],at=k=>u.fire[k].filter((q,i)=>Math.abs(u.heights[k][i]-z)<.01&&q[0]>8&&q[0]<17&&q[1]>49&&q[1]<60.5),H=at('S');let far=0,top=0
+  for(let x=8.15;x<17;x+=.1)for(let y=49.1;y<60.5;y+=.1){if(f===11&&hole(x,y))continue;const d=Math.min(...H.map(q=>hypot(q[0]-x,q[1]-y)));top=Math.max(top,d);if(d>2.3)far++}
+  ok(!far,`${f}층 천장(${z}) 스프링클러에서 2.3 m 넘게 떨어진 바닥 ${far}칸(가장 멀리 ${top.toFixed(2)} m)`);ok(f===12||!H.concat(at('D'),at('비상조명')).some(q=>hole(...q)),'11층 천장 헤드·감지기·등이 뚫린 자리에 있음');ok(at('D').length>=4&&at('비상조명').length>=4,`${f}층 감지기·비상조명이 모자람`)
+  ok(!u.fire.S.some((q,i)=>u.heights.S[i]>7&&q[0]>8&&q[0]<17&&q[1]>49&&q[1]<60.5),`${f}층에 옛 7.4 m 천장 헤드가 남음`)}
+ const w2={PEOPLE_FLOOR:{}};for(const f of [11,12])new Function('window',read(`packs/people-${f}F.js`))(w2);const F=k=>w2.PEOPLE_FLOOR[k].F,mine=q=>q[0]>268&&q[0]<277&&q[1]>-42.5&&q[1]<-31
+ ok(F('12F').rests.filter(mine).length===seat.length,`사람 자료의 샘 둘레 자리 ${F('12F').rests.filter(mine).length} — node tools/people_floor.cjs 12F --make`);ok(F('12F').wheels?.length===1&&F('12F').look.filter(mine).length>=8,'휠체어 자리나 물고기·장식장 보는 자리가 사람 자료에 없음')
+ for(const k of ['11F','12F'])ok(['U','D'].every(d=>F(k).portals.some(p=>p.id==='물길 계단.'+d&&p.stair)),k+' 사람 자료에 물길 계단 오르내리는 길이 없음')}
 for(const r of bad)console.log('X',r)
 console.log(`계단 ${lines}줄 · 디딤 ${treads}개 · 밑판 없는 계단 ${bad.length}건`)
 process.exit(bad.length?1:0)
