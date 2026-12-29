@@ -1,10 +1,17 @@
+# 사람 이어지기 넷째: 7층·지하 1층 몸 검사를 떠나 있던 시간만 바꿔 켬 세 번·끔 세 번(한 번 걸린 것이 이어 놓기 탓인지)
+Q='&life27=1' BACK=6F:30 python3 tools/body_check.py out30 7F .3 40; Q='&life27=1' BACK=1F:30 python3 tools/body_check.py out30 B1 .3 40
+Q='&life27=1' BACK=6F:100 python3 tools/body_check.py out100 7F .3 40; Q='&life27=1' BACK=1F:100 python3 tools/body_check.py out100 B1 .3 40
+Q='&life27=1' BACK=6F:150 python3 tools/body_check.py out150 7F .3 40; Q='&life27=1' BACK=1F:150 python3 tools/body_check.py out150 B1 .3 40
+Q='&life27=0' BACK=6F:30 python3 tools/body_check.py out/off30 7F .3 40; Q='&life27=0' BACK=1F:30 python3 tools/body_check.py out/off30 B1 .3 40
+Q='&life27=0' BACK=6F:100 python3 tools/body_check.py out/off100 7F .3 40; Q='&life27=0' BACK=1F:100 python3 tools/body_check.py out/off100 B1 .3 40
+Q='&life27=0' BACK=6F:150 python3 tools/body_check.py out/off150 7F .3 40; Q='&life27=0' BACK=1F:150 python3 tools/body_check.py out/off150 B1 .3 40
 # 사람 이어지기 셋째 확인: 몸 검사(층에 다녀온 뒤, 켬·끔) + 1층 바깥문 + 6층 문
-Q='&life27=1' BACK=3F:60 python3 tools/body_check.py out 2F .3 40; Q='&life27=0' BACK=3F:60 python3 tools/body_check.py out/off 2F .3 40
-Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out 7F .3 40; Q='&life27=0' BACK=6F:60 python3 tools/body_check.py out/off 7F .3 40
-Q='&life27=1' BACK=1F:60 python3 tools/body_check.py out B1 .3 40; Q='&life27=0' BACK=1F:60 python3 tools/body_check.py out/off B1 .3 40
-python3 tools/life_look.py out 1F 2F 60; python3 tools/life_look.py out B1 1F 20
-RIDE=1 python3 tools/life_look.py out 7F 6F; RIDE=1 python3 tools/life_look.py out 9F 8F; RIDE=1 python3 tools/life_look.py out 1F B1; python3 tools/life_look.py out 13F 12F 100
-Q='&life27=1' BACK=17F:60 python3 tools/body_check.py out 16F,8F .3 40; Q='&life27=0' BACK=17F:60 python3 tools/body_check.py out/off 16F,8F .3 40
+# Q='&life27=1' BACK=3F:60 python3 tools/body_check.py out 2F .3 40; Q='&life27=0' BACK=3F:60 python3 tools/body_check.py out/off 2F .3 40
+# Q='&life27=1' BACK=6F:60 python3 tools/body_check.py out 7F .3 40; Q='&life27=0' BACK=6F:60 python3 tools/body_check.py out/off 7F .3 40
+# Q='&life27=1' BACK=1F:60 python3 tools/body_check.py out B1 .3 40; Q='&life27=0' BACK=1F:60 python3 tools/body_check.py out/off B1 .3 40
+# python3 tools/life_look.py out 1F 2F 60; python3 tools/life_look.py out B1 1F 20
+# RIDE=1 python3 tools/life_look.py out 7F 6F; RIDE=1 python3 tools/life_look.py out 9F 8F; RIDE=1 python3 tools/life_look.py out 1F B1; python3 tools/life_look.py out 13F 12F 100
+# Q='&life27=1' BACK=17F:60 python3 tools/body_check.py out 16F,8F .3 40; Q='&life27=0' BACK=17F:60 python3 tools/body_check.py out/off 16F,8F .3 40
 # 사람 이어지기 둘째 확인: 미끄러짐 고친 뒤 + 타고 옮기기
 # python3 tools/life_look.py out 7F 8F 20; OFF=1 python3 tools/life_look.py out 7F 8F 20
 # python3 tools/life_look.py out 2F 3F 20; python3 tools/life_look.py out B1 1F 20
