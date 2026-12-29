@@ -104,7 +104,7 @@ window.Spring43=(()=>{
  const GLASS=T=>new T.ShaderMaterial({name:'샘의 방 유리',side:T.DoubleSide,transparent:true,depthWrite:false,vertexShader:'varying vec3 n,w;void main(){n=normal;vec4 P=modelMatrix*vec4(position,1.);w=P.xyz;gl_Position=projectionMatrix*viewMatrix*P;}',fragmentShader:`varying vec3 n,w;void main(){vec3 E=isOrthographic?normalize(vec3(viewMatrix[0][2],viewMatrix[1][2],viewMatrix[2][2])):normalize(cameraPosition-w);float g=1.-abs(dot(normalize(n),E));gl_FragColor=vec4(.42,.52,.58,.06+.17*g*g);\n#include <encodings_fragment>\n}`})
  function site(C,T,h,light){
   const {shop,kit,pair,FAB,WOOD,METAL,GRAIN}=window.Craft43(C,T,h),near=shop(),far=shop(),glass=bag(),shade={p:[],u:[],i:[]},V=(x,y,z)=>[x,h+z,-y],Z=DECK+.004
-  const each=fn=>{fn(near,true);fn(far,false)}
+  const jobs=[],each=fn=>{fn(far,false);jobs.push(fn)} // 고운 모형은 가까이 볼 때(또는 층이 열리고 3초 뒤 한가할 때) 만듦: 층 여는 시간을 안 늘림
   const out2=(a,b)=>unit([b[1]-a[1],0,b[0]-a[0]]) // 길 오른쪽(바깥, 허공 쪽)
   const slab=(L,holes)=>{const v=q=>new T.Vector2(...q),all=[...L,...holes.flat()],tri=T.ShapeUtils.triangulateShape(L.map(v),holes.map(H=>H.map(v))),g=new T.BufferGeometry()
    g.setAttribute('position',new T.Float32BufferAttribute(all.flatMap(q=>V(...q,DECK)),3));g.setIndex(tri.flat());keep(C.add(new T.Mesh(g,STONE(T)),true),tri.length).name='샘의 방 위층 바닥'}
@@ -117,8 +117,8 @@ window.Spring43=(()=>{
     let s=9;for(let i=1;i<I.length;i++){s+=hypot(I[i][0]-I[i-1][0],I[i][1]-I[i-1][1]);if(s>1.15||i===I.length-1&&!closed){s=0;K.rod([...I[i],DECK],[...I[i],DECK+H],.011,'#6B707C',METAL,fine?8:5)}}})}
   // 가구 밑 그늘: 가운데 (x, y), 크기 w × d, 돌림
   const dim=(x,y,w,d,a=0)=>{const o=shade.p.length/3,e=.17,c=cos(a),s=sin(a);for(const [m,k]of [[e,0],[-min(.12,w*.3,d*.3),1]])for(const [i,j]of [[-1,-1],[1,-1],[1,1],[-1,1]]){const u=i*(w/2+m),v=j*(d/2+m);shade.p.push(...V(x+u*c-v*s,y+u*s+v*c,DECK+.012));shade.u.push(k,0)}for(let i=0;i<4;i++){const j=(i+1)%4;shade.i.push(o+i,o+j,o+4+j,o+i,o+4+j,o+4+i)}shade.i.push(o+4,o+5,o+6,o+4,o+6,o+7)}
-  // 가구 하나를 제자리에서 만들어 돌려 놓기: fn(kit, 고운가), 앞(v+) = 남쪽을 a 만큼 시계 반대로
-  const put2=(x,y,a,fn)=>each((g,fine)=>{const q=shop();fn(kit(q,0,0),fine);const c=cos(a),s=sin(a),o=g.p.length/3;for(let i=0;i<q.p.length;i+=3){const [X,Y,W]=[q.p[i],q.p[i+1],q.p[i+2]],[n,m,l]=[q.n[i],q.n[i+1],q.n[i+2]];g.p.push(x+X*c+W*s,Y,-y-X*s+W*c);g.n.push(n*c+l*s,m,-n*s+l*c)}for(const v of q.c)g.c.push(v);for(const v of q.i)g.i.push(v+o)})
+  // 가구 하나를 제자리에서 만들어 돌려 놓기: fn(kit, 고운가), 앞(v+) = 남쪽을 a 만큼 시계 반대로. id 가 같으면 한 번 만든 모양을 옮겨 씀
+  const made=new Map,put2=(x,y,a,id,fn)=>each((g,fine)=>{const k=id+fine;let q=made.get(k);if(!q){made.set(k,q=shop());fn(kit(q,0,0),fine)}const c=cos(a),s=sin(a),o=g.p.length/3;for(let i=0;i<q.p.length;i+=3){const [X,Y,W]=[q.p[i],q.p[i+1],q.p[i+2]],[n,m,l]=[q.n[i],q.n[i+1],q.n[i+2]];g.p.push(x+X*c+W*s,Y,-y-X*s+W*c);g.n.push(n*c+l*s,m,-n*s+l*c)}for(const v of q.c)g.c.push(v);for(const v of q.i)g.i.push(v+o)})
   // 등불 장식장(북쪽 벽, 앞은 남쪽): 폭 w, 칸 n × 단 m. 돌려주는 값 = 물고기 놓을 자리
   const cabinet=(x0,x1,y,n,m)=>{const D=.40,H=2.02,c=(x0+x1)/2,w=x1-x0,at=[],Y0=y-D;dim(c,y-D/2,w,D)
    each((g,fine)=>{const K=kit(g,0,0),b=(a,d,e,f,z0,z1,q,fx=WOOD)=>K.block(a,d,e,f,DECK+z0,DECK+z1,q,fx,fine?.004:0);b(x0,x1,Y0+.03,y,0,.10,'#23262F',METAL);b(x0,x1,y-.03,y,.10,H,'#2C2A3A',METAL);b(x0-.02,x1+.02,Y0-.01,y,H,H+.05,'#6A4E3A')
@@ -126,7 +126,9 @@ window.Spring43=(()=>{
     for(let j=0;j<=m-1;j++){const z=.10+j*(H-.10)/m;b(x0,x1,Y0+.01,y-.03,z,z+.025,'#7C5C43')}})
    for(let j=0;j<m;j++){const z=.10+j*(H-.10)/m;for(let i=0;i<n;i++){const u=x0+w*(i+.5)/n;at.push([u,y-D/2,DECK+z+.055+(H-.10)/m*.42]);const e=w/n/2-.05,l=z+(H-.10)/m-.03;face(light,[V(u-e,y-.036,DECK+z+.05),V(u+e,y-.036,DECK+z+.05),V(u+e,y-.036,DECK+l),V(u-e,y-.036,DECK+l)],[0,0,1],rgb('#5B4A63'),1);face(light,[V(u-e,y-.06,DECK+l),V(u+e,y-.06,DECK+l),V(u+e,y-.04,DECK+l-.012),V(u-e,y-.04,DECK+l-.012)],[0,0,1],rgb('#FFE3B0'),1)}}
    face(glass,[V(x0,Y0-.004,DECK+.1),V(x1,Y0-.004,DECK+.1),V(x1,Y0-.004,DECK+H),V(x0,Y0-.004,DECK+H)],[0,0,1],[.6,.7,.8],0);return at}
-  const done=()=>{const [p,q]=pair('샘의 방 가구',near,far);keep(p,near.i.length/3);keep(q,0)
+  const done=()=>{const [p,q]=pair('샘의 방 가구',far,far),old=C.upper19View;keep(p,far.i.length/3);keep(q,0)
+   const refine=()=>{if(!jobs.length)return;for(const fn of jobs.splice(0))fn(near,true);const g=p.geometry;for(const [k,v,n]of [['position',near.p,3],['normal',near.n,3],['tone43',near.c,4]])g.setAttribute(k,new T.Float32BufferAttribute(v,n));g.setIndex(near.i);g.computeBoundingSphere();if(g.boundingBox)g.computeBoundingBox();report.세모+=(near.i.length-far.i.length)/3;near.p=near.n=near.c=near.i=null}
+   C.upper19View=function(cam,span){if(!(span>17))refine();old?.apply(this,arguments)};let n=0;C.hooks.push(()=>{if(n>=0&&++n>90){n=-1;(globalThis.requestIdleCallback||setTimeout)(refine)}})
    const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(shade.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(shade.u,2));g.setIndex(shade.i)
    const s=keep(C.add(new T.Mesh(g,new T.ShaderMaterial({name:'샘의 방 그늘',transparent:true,depthWrite:false,side:T.DoubleSide,vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 u;void main(){gl_FragColor=vec4(.012,.012,.03,.55*u.x*u.x);\n#include <encodings_fragment>\n}'})),true),shade.i.length/3);s.name='샘의 방 그늘';s.renderOrder=1
    const m=keep(build(C,T,glass,'샘의 방 유리',GLASS(T)),glass.i.length/3);m.renderOrder=3}
@@ -189,7 +191,7 @@ window.Spring43=(()=>{
   const o=keep(C.add(new T.Mesh(g,water),true),P.i.length/3);o.name='샘의 방 샘물';o.renderOrder=1
   S.each((q,fine)=>sweep(q,Array.from({length:72},(_,i)=>V(wx+(wr+.03)*cos(i*TA/72),wy+(wr+.03)*sin(i*TA/72),DECK+.004)),.012,rgb('#C29A5B'),fine?6:4,true,METAL))
    seats().forEach((a,i)=>{const x=wx+SEAT.r*cos(a),y=wy+SEAT.r*sin(a),j=Math.round(a/TA*SEAT.n-.5),c=['#6F7FA6','#6A789E','#7486AC'][j%3];S.dim(x,y,.56,.36,a+PI/2)
-    S.put2(x,y,a-PI/2,(K,fine)=>{K.box(0,0,Z,.42,.24,.16,'#23262F',METAL);K.rounded(0,0,Z+.16,.60,.44,.06,'#5B4438',.05,fine?3:2);K.pad(0,0,Z+.215,.60,.45,.215,c,j%2,false,!fine)})})
+    S.put2(x,y,a-PI/2,j%3+'/'+j%2,(K,fine)=>{K.box(0,0,Z,.42,.24,.16,'#23262F',METAL);K.rounded(0,0,Z+.16,.60,.44,.06,'#5B4438',.05,fine?3:2);K.pad(0,0,Z+.215,.60,.45,.215,c,j%2,false,!fine)})})
    S.cabinet(13.62,16.86,60.37,6,2).forEach((q,i)=>placed.push([[q[0],q[1],q[2]+.05,PI],[.50,HUE[[3,3,1,1,1,0,0,0,2,2,2,3][(i<6?i+6:i-6)]]+.02,i*1.3,1]])) // 열두 달 등불: 윗단 1~6월, 아랫단 7~12월
    clock(C,T,h,light,u,tex);sheet(C,T,h);S.done()
   }

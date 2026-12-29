@@ -267,7 +267,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  function walk(a){
    who6=a
    const to36=A36?.inspection?.(a,time)
-   if(to36)return go(a,'stroll',to36)
+   if(to36&&a.f.nav.privyAt(to36[0],to36[1])!=='S')return go(a,'stroll',to36) // 상영 중인 스크린 앞·의자 줄 사이로는 점검하러 안 들어감
    if(a.wheel36&&a.f.p.wheels&&random()<.35){const w=freeSlot(a.f.p.wheels,a.f.nav,a.x,a.y);if(w){book(a,w);go(a,'stroll',w,10);return}} // 보는 자리로 그려 둔 휠체어 칸(12층 샘 둘레)
    let v=freeSlot(a.f.p.walk,a.f.nav,a.x,a.y,115, q=>dsq(q[0]-a.x,q[1]-a.y)>10&&(!a.wheel36||a.f.nav.free(q[0],q[1],.51)))
    if(a.wheel36&&globalThis.Audit37)v=globalThis.Audit37.wideWalk(a,v)
