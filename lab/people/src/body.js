@@ -73,7 +73,7 @@ function Actor46(){
  this.idle29=this.intent29=this.jam29=this.look29=this.need29=this.ox29=this.oy29=this.party29=this.partyIndex29=this.path29=this.travel29=this.way29=this.yawAt29=undefined
  this.yaw29=this.cold29=this.coldStep31=this.aisle42=this.ate=this.scenePlan=this.land6=this.bend29=this.play6=this.contact37=this.attention=this.bearing=undefined
  this.record=this.homeBody38=this.stroll40=this.lastShop36=this.staff38=this.touch7=this.hand7=this.own7=this.body26=this.bow38=this.crew=this.down26=this.dressId38=undefined
- this.r0=this.trip33=this.post37=this.chain=this.s=this.moment17=this.got26=this.wait7=this.seat39=this.carKey39=this.assistant=this.follows=this.kind6=undefined
+ this.tread9=this.r0=this.trip33=this.post37=this.chain=this.s=this.moment17=this.got26=this.wait7=this.seat39=this.carKey39=this.assistant=this.follows=this.kind6=undefined
  this.night36=this.food8=this.last8q=this.wcExpiry33=this.wcNeed33=this.cue29=this.pair=this.act26=this.bag26=this.car26=this.hold26=this.k26=this.mode26=undefined
  this.momB2=this.pad38=this.pid41=this.q26=this.u0=this.u1=this.v26=this.was26=this.freeAt9=this.hold9=this.seat9=this.slide9=this.locale36=this.pass9=this.pass9t=undefined
  this.tour36=this.place41=this.preseated=this.ride41=this.sat6=this.skip36=this.stay9=this.fam6=this.work6=this.helmet26=this.momPose41=this.off26=this.play41=undefined

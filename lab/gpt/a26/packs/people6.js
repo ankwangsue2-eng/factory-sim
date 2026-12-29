@@ -76,7 +76,7 @@ function Actor46(){
  this.idle29=this.intent29=this.jam29=this.look29=this.need29=this.ox29=this.oy29=this.party29=this.partyIndex29=this.path29=this.travel29=this.way29=this.yawAt29=undefined
  this.yaw29=this.cold29=this.coldStep31=this.aisle42=this.ate=this.scenePlan=this.land6=this.bend29=this.play6=this.contact37=this.attention=this.bearing=undefined
  this.record=this.homeBody38=this.stroll40=this.lastShop36=this.staff38=this.touch7=this.hand7=this.own7=this.body26=this.bow38=this.crew=this.down26=this.dressId38=undefined
- this.r0=this.trip33=this.post37=this.chain=this.s=this.moment17=this.got26=this.wait7=this.seat39=this.carKey39=this.assistant=this.follows=this.kind6=undefined
+ this.tread9=this.r0=this.trip33=this.post37=this.chain=this.s=this.moment17=this.got26=this.wait7=this.seat39=this.carKey39=this.assistant=this.follows=this.kind6=undefined
  this.night36=this.food8=this.last8q=this.wcExpiry33=this.wcNeed33=this.cue29=this.pair=this.act26=this.bag26=this.car26=this.hold26=this.k26=this.mode26=undefined
  this.momB2=this.pad38=this.pid41=this.q26=this.u0=this.u1=this.v26=this.was26=this.freeAt9=this.hold9=this.seat9=this.slide9=this.locale36=this.pass9=this.pass9t=undefined
  this.tour36=this.place41=this.preseated=this.ride41=this.sat6=this.skip36=this.stay9=this.fam6=this.work6=this.helmet26=this.momPose41=this.off26=this.play41=undefined
@@ -1861,7 +1861,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
     q.sx=b.x;q.sz=b.y;q.tx=b.x;q.tz=b.y;q.ta=q.sa=b.angle
     q.sp=b.roll;q.px=g.roll
     q.cruise=q.rolling&&move&&g.roll>.035&&straight>.62
-    q.length=move?(q.cruise?l:Math.min(l,Math.max(.23*H,l*.56+dist))):.19*H
+    q.length=move?(a.tread9?a.tread9.go:q.cruise?l:Math.min(l,Math.max(.23*H,l*.56+dist))):.19*H
     q.ds=q.cruise?clamp(.232+.11*(1-speed)-.83*Math.max(0,l/H-.635),.16,.32):0
     q.u=q.carry||0;q.rolling=move;q.carry=0
     q.fw=forward;q.left=false
@@ -1884,7 +1884,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
  if(a.goal)lead=Math.min(lead,Math.hypot(a.goal[0]-a.rx,a.goal[1]-a.ry))
  const along=clamp((si*siV+co*coV)*lead,-.177*H,.59*H)
  const cross=s*Math.max(-.035*H,s*clamp((co*siV-si*coV)*lead,-.132*H,.132*H))
- const nx=tx(i)+along*si+cross*co,nz=tz(i)+along*co-cross*si
+ const nx=tx(i)+along*si+cross*co,nz=a.tread9?a.tread9.snap(tz(i)+along*co-cross*si,co):tz(i)+along*co-cross*si
  let ux=nx-q.tx,uz=nz-q.tz
  const w=v<.35?1:Math.min(1,dt*(v>.84?1.3:3.3)/Math.max(1e-6,Math.hypot(ux,uz)))
  q.tx+=w*ux;q.tz+=w*uz
@@ -8345,6 +8345,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    who6=a
    const to36=A36?.inspection?.(a,time)
    if(to36)return go(a,'stroll',to36)
+   if(a.wheel36&&a.f.p.wheels&&random()<.35){const w=freeSlot(a.f.p.wheels,a.f.nav,a.x,a.y);if(w){book(a,w);go(a,'stroll',w,10);return}} // 보는 자리로 그려 둔 휠체어 칸(12층 샘 둘레)
    let v=freeSlot(a.f.p.walk,a.f.nav,a.x,a.y,115, q=>dsq(q[0]-a.x,q[1]-a.y)>10&&(!a.wheel36||a.f.nav.free(q[0],q[1],.51)))
    if(a.wheel36&&globalThis.Audit37)v=globalThis.Audit37.wideWalk(a,v)
    if(!v){stop(a,'rest',10,.75+random());return}
@@ -8928,18 +8929,26 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(a.state==='liftWait'){const q=a.slot;if(a.car36){if(boarding(q)&&(!home38||home38.canRide(q)))board(a,q,true)}else if(q.type==='elevator'?doorway(q):!q.rider)board(a,q,true)}
    else if(a.state==='liftIn'){const q=a.port6;if(q.type==='elevator'?arriving(q):!q.rider){q.booked=null;board(a,q,false)}}
  }
+ // 계단(자리표 stair): 몸은 비스듬한 선을 따라 오르내리고, 두 발은 저마다 제 단의 윗면에. 올라갈 때는 발을 먼저 들고, 내려갈 때는 늦게 내림
+ const treads=new Map()
+ function treadOf(s){let t=treads.get(s);if(!t){const at=z=>{if(z<=s.end[0])return [s.end[1],null];for(let i=s.run.length;i--;){const [z0,h]=s.run[i];if(z<=z0){const j=Math.floor((z0-z)/s.go+1e-6);return j<s.n-1?[h+s.top+s.rise*(j+1),z0-(j+.5)*s.go]:[h+s.top+s.rise*s.n,null]}}return [0,null]};treads.set(s,t={h:z=>s.base+at(z)[0],go:s.go,snap:(z,c)=>{const m=at(z)[1];return m==null?z:m-c*.05/* 발 기준점은 뒤꿈치 쪽 */}})}return t}
+ function stepFeet(a){const t=a.tread9,F=a.foot,q=a.four,H=a.stature;if(!F||!q)return
+   for(let i=0;i<2;i++){const f=F[i],v=f.swing;let y
+     if(v>=0){const s=t.h(q.sz),e=t.h(q.tz),k=clamp(e>s?v*1.9:(v-.42)/.58);y=s+(e-s)*k*k*(3-2*k)}else y=t.h(f.y)
+     f.h+=(y-a.lift6)/H}}
  function rideStep(a,dt){
    const r=a.ride6,n=r.pts.length;let i=0;while(i<n-2&&r.q>=r.l[i+1])i++
    const last=r.l[n-1]
    const walking=r.out?i<r.still:i>=(r.port.stillIn??0)
-   const v=W6?.hold(a)?0:walking?Math.min(1.12,a.speed):.427,q0=r.q
+   const ahead=r.port.pace&&[...riders].some(o=>o!==a&&o.ride6.port===r.port&&o.ride6.q>r.q&&o.ride6.q-r.q<.85) // 계단: 앞사람과 세 단 넘게 떨어져 같은 빠르기로
+   const v=W6?.hold(a)||ahead?0:walking?Math.min(r.port.pace??1.12,a.speed):.427,q0=r.q
    if(!r.done&&!(!r.out&&r.q===0&&r.port.type==='elevator'&&lift.open(r.port.id)<(lift.pass?1:.9)))r.q=home38?home38.followRamp(a,r,Math.min(last,r.q+v*dt)):Math.min(last,r.q+v*dt)
    i=0;while(i<n-2&&r.q>r.l[i+1])i++
    const u=(r.q-r.l[i])/Math.max(1e-6,r.l[i+1]-r.l[i]),A=r.pts[i],B=r.pts[i+1],x=lerp(A[0],B[0],u),z=lerp(A[1],B[1],u),face=Math.atan2(B[0]-A[0],B[1]-A[1])+(r.done&&r.out&&r.port.type==='elevator'?PI:0)
    a.lift6=lerp(A[2],B[2],u)
    a.pa=a.a=face
    if(walking&&r.q>q0){const s=v*STEP;a.px=x-Math.sin(face)*s;a.py=z-Math.cos(face)*s;a.x=x;a.y=z;a.goal=[B[0],B[1],face,-1]
-     updateMotion(a,x,z,dt,1,clock)}
+     a.tread9=r.port.stair?treadOf(r.port.stair):null;updateMotion(a,x,z,dt,1,clock);if(a.tread9)stepFeet(a)}
    else{// 실려 감: 발까지 통째로 옮김
      const dx=x-a.x,dz=z-a.y;a.x=a.px=x;a.y=a.py=z;a.rx+=dx;a.ry+=dz;a.goal=null
      if(a.foot)for(const f of a.foot){f.x+=dx;f.y+=dz}
@@ -8956,10 +8965,10 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(!r.out&&b9&&q.type==='escalator'){r.wait9??=time;const n=q.f.nav,i=q.into;if(time-r.wait9>1&&far9<1.3&&n.free(b9.x,b9.z,.27)&&n.line(b9.x,b9.z,i[0],i[1],.25))p9=[b9.x,b9.z,i[2]]}
    if(far9>.2&&!p9)return
    if(r.out&&q.type==='elevator'){r.end??=time;if(lift.open(q.id)>.02&&time-r.end<9)return}// 문이 닫힐 때까지 칸 안에 서 있음
-   if(r.out){riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null;stop(a,'outside',10,gTime('outside'));return}
+   if(r.out){riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=a.tread9=null;a.lift6=0;a.goal=null;stop(a,'outside',10,gTime('outside'));return}
    const f=q.f,p=p9||q.into
    if(f.nav.near(p[0],p[1],null,q.type==='elevator'?.78:p9?.45:.62))return
-   riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=null;a.lift6=0;a.goal=null
+   riders.delete(a);if(q.rider===a)q.rider=null;a.ride6=a.tread9=null;a.lift6=0;a.goal=null
    const keep=[a.rx,a.ry,a.ra,a.motion4,a.foot,a.four,a.actor4,a.walk]
    spawn(a,f,p);[a.rx,a.ry,a.ra,a.motion4,a.foot,a.four,a.actor4,a.walk]=keep;a.a=a.pa=p[2]
    inc(stats.transfer,'in '+q.type);a.transit=null;decide(a,'arrive')

@@ -73,7 +73,7 @@ const plans={
  ['피아노 치는 두','playPiano',null,'group'],
  ['^rail|회랑','wave',null,'group'],
  ['@picture','comeCloser',null,'group'],
- ['^rail|미디어아트관|회랑','peekLine'],
+ ['물고기 유리 기둥|회랑','peekLine'],
  ['층 안내판|소개 글판','directory','sketchbook'],
  ['@guard|^@lift','afterYou',null,'worker'],
  ['학생|빛 전시실|작은 전시실','viewArt'],
@@ -127,7 +127,10 @@ const plans={
 const {cos,sin,PI,abs,hypot,atan2,round,min,max}=Math
 function bounds(S,N,JYP,cores,ringOf){
  // 13층부터 중정 위에도 바닥이 있다. 12층의 소규모 개구부는 따로 뺀다.
- for(const v of S.plan.voids||[])for(const r of S.rings(v))cores.push({t:'void',p:ringOf(r)})
+ // 12층 샘의 방(plan.spring43): 허공 위에 바닥을 깔아 계단 자리·둥근 구멍만 남음. 샘 가운데는 도는 시계 밑이라 비움
+ const deck=S.plan.spring43,on43=r=>deck&&r.some(([x,y])=>x===8)
+ for(const v of S.plan.voids||[])for(const r of S.rings(v))if(!on43(r))cores.push({t:'void',p:ringOf(r)})
+ if(deck){const [x,y,r]=deck['못'];for(const h of [...deck['구멍'],Array.from({length:16},(_,i)=>[x+r*cos(i*PI/8),y+r*sin(i*PI/8)])])cores.push({t:'void',p:ringOf(h)})}
  if(N>=13)return
  let court=JYP.inner
  const clip=(p,y,side)=>p.flatMap(([x,z],i)=>{

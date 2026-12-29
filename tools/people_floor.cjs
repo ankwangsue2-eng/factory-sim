@@ -145,6 +145,9 @@ for(const g of gates26)doors.push({x:260+g.x,z:18-g.y,tx:cos(g.a),tz:-sin(g.a),w
 const doorKind=q=>{const n=q.name,e=q.leaf;return q.ev?'ev':N>=8&&N<18&&q.pass&&!e&&/^(slide|card)/.test(n)?'open'/* 문짝이 벽 속에 들어가 늘 열려 있는 것으로 그려짐 */:e&&(q.pass||!/card|카드/.test(n))?(e.s?'slide':'swing'):q.pass&&/평소 열림/.test(n)?'held':/자동 여닫이/.test(n)?'swing':/^auto|자동 ?미닫이|자동문|^slide/.test(n)?'slide':/^card|카드/.test(n)?'card':/^(fire|shaft|wicket)|방화문|점검문/.test(n)?'fire':/^out/.test(n)?'exit':q.pass?'open':'shut'}
 const seg=(x,z,X,Z,t,kind)=>[kind,r3((x+X)/2),r3((z+Z)/2),r3(hypot(X-x,Z-z)),t,atan2(-(Z-z),X-x),2.4,'']
 const solid=[]
+// 12층 샘의 방(plan.spring43): 옛 허공 둘레는 벽이 아니라 유리 난간이고, 드나드는 틈 둘이 있음 → 도면의 가장자리 선은 빼고 난간을 막음
+const deck43=S.plan?.spring43,rim43=(x,y)=>deck43&&(abs(x-17)<.03&&y>48.95&&y<60.55||abs(y-49)<.03&&x>7.95&&x<17.05||abs(y-60.5)<.03&&x>7.95&&x<13.45)
+if(deck43)for(const [x,y,u,v] of deck43['난간'])solid.push(seg(260+x,18-y,260+u,18-v,.07,'solid'))
 if(N===16)for(const q of S.unit.deck.furniture)if(q.kind==='ledge'){
  const a=q.pts
  for(let i=1;i<a.length/2;i++){
@@ -155,13 +158,14 @@ if(N===16)for(const q of S.unit.deck.furniture)if(q.kind==='ledge'){
 }
 if(upper)for(const b of S.unit.barriers||[])if(b.a&&b.b)solid.push(seg(260+b.a[0],18-b.a[1],260+b.b[0],18-b.b[1],.08,'solid'))
 for(const [p,q] of D0.walls){
+ if(rim43((p[0]+q[0])/2,(p[1]+q[1])/2)&&rim43(p[0],p[1]))continue
  // 16층 시설 도면은 개방 문턱까지 선분으로 내보낸다. 실제 입구 양 끝이 일치할 때만 생략.
  if(N>=14&&doors.some(d=>d.pass&&hypot((p[0]+q[0])/2+260-d.x,18-(p[1]+q[1])/2-d.z)<.02&&abs(hypot(p[0]-q[0],p[1]-q[1])-d.w)<.025))continue
  const x=260+p[0],z=18-p[1],X=260+q[0],Z=18-q[1];if(max(x,X)>255&&min(x,X)<345&&max(z,Z)>-66&&min(z,Z)<37)solid.push(seg(x,z,X,Z,.03,'wall'))}
 if(strict){
  // 기둥과 바깥 유리, 실제 두께가 있는 벽. 얇은 선으로만 된 외곽은 횡단하지 않게 막는다.
  for(const o of S.unit.columns||[])if(o['몸통반지름'])solid.push(['solid',260+o.x,18-o.y,2*o['몸통반지름'],2*o['몸통반지름'],0,2.4,''])
- for(const [x,z,a,w,d] of S.plan.edges||[])if(d>0)solid.push(['wall',x,z,w,d,a,2.4,''])
+ for(const [x,z,a,w,d] of S.plan.edges||[])if(d>0&&!rim43(x-260,18-z))solid.push(['wall',x,z,w,d,a,2.4,''])
  // 가구 하나에 상품 행이 여러 개일 수 있다. 본체는 한 번만 막는다.
  // shops26.body 의 호와 같은 안·바깥 반경을 써서 짧은 접선 직사각형으로 덮음.
  for(const q of fx){
@@ -462,6 +466,7 @@ if(retail)for(const [sx,sy,yaw,kind,room] of layout.Shops26?.data[FL]?.staff||[]
 // 매장 입구: 지나는 사람 수를 셀 자리. 거닐다 서거나 이야기할 자리는 입구 2.6 m 밖
 const gates=N&&S.plan?(S.plan.doors||[]).filter(v=>v[4]==='open'&&v[3]>=1.2&&nav.nearest(v[0],v[1],1.6)>=0).map(([x,z,a,w])=>[r3(x),r3(z),round(a*1e4)/1e4,r3(w)]):[],offGate=(p,r=2.6)=>gates.every(g=>hypot(g[0]-p[0],g[1]-p[1])>=r)
 // 3-5 거닐다 설 자리 · 이야기 자리
+if(deck43)for(const [x,y] of deck43['휠체어']){const p=[260+x,18-y];if(!nav.free(...p,.51)||nav.nearest(...p,1.25)<0)miss.push(['휠체어 자리가 좁음',{id:'휠체어',x:p[0],z:p[1],label:'',room:''}]);take(p)}
 const walk=[],pairs=[]
 for(const i of wide){if(walk.length>=70)break;const p=[nav.X[i],nav.Y[i]];if(offGate(p)&&clearOf(p,1.2)&&walk.every(o=>hypot(o[0]-p[0],o[1]-p[1])>3.2))walk.push(P([...p,rnd()*2*PI]))}
 for(const i of wide){if(pairs.length>=10)break;const p=[nav.X[i],nav.Y[i]],a=rnd()*2*PI,q=[p[0]+sin(a)*1.02,p[1]+cos(a)*1.02]
@@ -505,6 +510,12 @@ for(const m of LIFT.marks){
  if(m.enter)portals.push({id:m.id,type:'escalator',out:P([...p,a+PI]),path:pts,still:2})
  else portals.push({id:m.id,type:'escalator',into:P([...p,a]),path:pts.slice().reverse(),stillIn:2})
 }
+// 미디어아트관 안 계단(물길): 11층 스크린 옆 바닥 ↔ 12층 매표대 옆 복도. 오르는 사람은 동쪽(오른쪽), 내려오는 사람은 서쪽 손잡이 쪽. stair = 디딤 자리(발을 단마다 놓음, sim.js tread9)
+if(N===11||N===12){const b=N===12?-4.2:0,Z=y=>r3(18-y),st={base:b,run:[[Z(53.06),0],[Z(57.53),2.1]],n:12,go:.27,rise:.175,top:.023,end:[Z(60.5),4.2]},up=(x,f)=>{const L=[[f,0],[52.86,0],[56.02,2.123],[57.36,2.123],[60.47,4.215],[N===12?62.05:60.9,4.2]].map(([y,h])=>[260+x,Z(y),r3(b+h)]);return L}
+ const foot=52.45,A=up(9.14,foot),B=up(8.50,foot).reverse(),low=x=>[260+x,Z(foot)],high=x=>[260+x,Z(62.05)],at=N===11?low:high
+ for(const x of [9.14,8.50])if(!reach(at(x)))miss.push(['안 계단 앞이 막힘',{id:'계단',x:at(x)[0],z:at(x)[1],label:'안 계단',room:''}]);else take(at(x))
+ portals.push(N===11?{id:'물길 계단.U',type:'escalator',stair:st,pace:.54,out:P([...low(9.14),PI]),path:A}:{id:'물길 계단.U',type:'escalator',stair:st,pace:.54,into:P([...high(9.14),PI]),path:A})
+ portals.push(N===11?{id:'물길 계단.D',type:'escalator',stair:st,pace:.54,into:P([...low(8.50),0]),path:B}:{id:'물길 계단.D',type:'escalator',stair:st,pace:.54,out:P([...high(8.50),0]),path:B})}
 // 바깥 문: 문 안쪽 1.4 m 에서 문을 지나 바깥 3 m 까지 걸어 나감·들어옴
 if(outer)for(const d of doors)if(d.pass&&d.w>=1.2)for(const s of [1,-1]){const n=[d.tz*s,-d.tx*s],on=o=>[d.x+n[0]*o,d.z+n[1]*o];if(!pip(on(.9),outer)||pip(on(-1.6),outer))continue
  const q=.25*min(d.w,2.4),at=(o,u)=>[d.x+n[0]*o+d.tx*u,d.z+n[1]*o+d.tz*u],a=atan2(n[0],n[1]);let k=1;while(k<3&&!(reach(at(k,q))&&reach(at(k,-q))))k+=.1;if(k>=3)continue
@@ -593,7 +604,7 @@ for(let k=0;k<3;k++)for(const L of [rests,seats])for(let i=0;i<L.length;i++)for(
 const data={v:1,floor:FL,guests:GUESTS,hash:signature,ground:N===0?.022:N===1?.036:S.plan.h,
  D:{limits,...(dn.halves?{halves:1}:{}),boundary:dn.boundary,items:outItems,cores:dn.cores.map(p=>p.map(v=>v.map(r3))),chairs:chairRows.map(c=>[c[0],c[1],round(c[2]*1e4)/1e4,-1,c[4],c[5],c[6],c[7],...(c[8]?[c[8]]:[])]),privy:dn.privy.filter(r=>r.p.some(near6)),anchors:dn.anchors.map(p=>p.map(r3))},
  rooms:roomNo,
- F:{auto:1,sit9,...(upper?{}:(o=>Object.keys(o).length?{seatH:o}:{})(Object.fromEntries(seats0.flatMap((c,i)=>c.seen&&abs(c.seen-.451)>.015?[[i,c.seen]]:[])))),...(sky?{rise:sky.rise,outing:rests.flatMap((q,i)=>q[3]>=0&&seats0[q[3]].room==='하늘 마당'?[i]:[])}:{}),only:Object.fromEntries(Object.entries({look,rests}).map(([k,l])=>[k,Object.fromEntries(l.map((q,i)=>[i,k==='rests'&&sit9[q[3]]===1?'A'/* 물건을 안 뚫고는 앉을 수 없는 자리는 안 씀 */:sexAt(q)]).filter(v=>v[1]&&!(k==='rests'&&v[1]==='S'/* 스크린 보는 의자는 누구나 */)).map(v=>[v[0],v[1]==='A'?'X':v[1]]))])),...(scenes?{upper:scenes}:{}),...(retail?{retail:true}:{}),...(strict?{entrance:roomNo.map(id=>widths[id]||1)}:{}),roomNames:roomNo,counters:counters.map(c=>({...c,room:rn(c.room)})),seats,rests,desks:desks.map(d=>({...d,room:rn(d.room)})),look:look.map(l=>[...l.slice(0,4),rn(l[4])]),pairs,walk,portals,returns,...(gates.length?{gates}:{}),...(gear.length||retail?{gear}:{}),...(hosts.length?{hosts:hosts.map(h=>({...h,room:rn(h.room)}))}:{}),patrol,...(ways.length?{doors:ways}:{})}}
+ F:{auto:1,sit9,...(upper?{}:(o=>Object.keys(o).length?{seatH:o}:{})(Object.fromEntries(seats0.flatMap((c,i)=>c.seen&&abs(c.seen-.451)>.015?[[i,c.seen]]:[])))),...(sky?{rise:sky.rise,outing:rests.flatMap((q,i)=>q[3]>=0&&seats0[q[3]].room==='하늘 마당'?[i]:[])}:{}),only:Object.fromEntries(Object.entries({look,rests}).map(([k,l])=>[k,Object.fromEntries(l.map((q,i)=>[i,k==='rests'&&sit9[q[3]]===1?'A'/* 물건을 안 뚫고는 앉을 수 없는 자리는 안 씀 */:sexAt(q)]).filter(v=>v[1]&&!(k==='rests'&&v[1]==='S'/* 스크린 보는 의자는 누구나 */)).map(v=>[v[0],v[1]==='A'?'X':v[1]]))])),...(scenes?{upper:scenes}:{}),...(retail?{retail:true}:{}),...(strict?{entrance:roomNo.map(id=>widths[id]||1)}:{}),roomNames:roomNo,counters:counters.map(c=>({...c,room:rn(c.room)})),seats,rests,desks:desks.map(d=>({...d,room:rn(d.room)})),look:look.map(l=>[...l.slice(0,4),rn(l[4])]),pairs,walk,...(deck43?{wheels:deck43['휠체어'].map(([x,y,u,v])=>P([260+x,18-y,atan2(u,-v)]))}:{}),portals,returns,...(gates.length?{gates}:{}),...(gear.length||retail?{gear}:{}),...(hosts.length?{hosts:hosts.map(h=>({...h,room:rn(h.room)}))}:{}),patrol,...(ways.length?{doors:ways}:{})}}
 data.P={minutesPerSecond:.8,open:630,last:1170,close:1200,schedule:'continuous',returnCapacity:6,
  times:{...JSON.parse(fs.readFileSync(path.join(ROOT,'lab/people/data/places.json'))).times,eat:[120,200,300],sit:[8,16,32],chat:[6,12,22],ride:[4,5,6]}}
 console.log(`[${FL}] 걷는 칸 ${nav.N} (${Date.now()-t0} ms) · 계산대 ${counters.length}곳(밥집 ${counters.filter(c=>c.food).length}) · 먹는 의자 ${seats.length} · 쉬는 자리 ${rests.length} · 구경 자리 ${look.length}/${shows.length}가구 · 드나드는 곳 ${portals.length} · 퇴식 ${returns.length} · 거닐기 ${walk.length} · 이야기 ${pairs.length}`)

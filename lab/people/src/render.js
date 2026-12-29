@@ -151,7 +151,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
     q.sx=b.x;q.sz=b.y;q.tx=b.x;q.tz=b.y;q.ta=q.sa=b.angle
     q.sp=b.roll;q.px=g.roll
     q.cruise=q.rolling&&move&&g.roll>.035&&straight>.62
-    q.length=move?(q.cruise?l:Math.min(l,Math.max(.23*H,l*.56+dist))):.19*H
+    q.length=move?(a.tread9?a.tread9.go:q.cruise?l:Math.min(l,Math.max(.23*H,l*.56+dist))):.19*H
     q.ds=q.cruise?clamp(.232+.11*(1-speed)-.83*Math.max(0,l/H-.635),.16,.32):0
     q.u=q.carry||0;q.rolling=move;q.carry=0
     q.fw=forward;q.left=false
@@ -174,7 +174,7 @@ function strideFoot(a,dist,dt=1/60,dx=dist*Math.sin(a.ra),dz=dist*Math.cos(a.ra)
  if(a.goal)lead=Math.min(lead,Math.hypot(a.goal[0]-a.rx,a.goal[1]-a.ry))
  const along=clamp((si*siV+co*coV)*lead,-.177*H,.59*H)
  const cross=s*Math.max(-.035*H,s*clamp((co*siV-si*coV)*lead,-.132*H,.132*H))
- const nx=tx(i)+along*si+cross*co,nz=tz(i)+along*co-cross*si
+ const nx=tx(i)+along*si+cross*co,nz=a.tread9?a.tread9.snap(tz(i)+along*co-cross*si,co):tz(i)+along*co-cross*si
  let ux=nx-q.tx,uz=nz-q.tz
  const w=v<.35?1:Math.min(1,dt*(v>.84?1.3:3.3)/Math.max(1e-6,Math.hypot(ux,uz)))
  q.tx+=w*ux;q.tz+=w*uz
