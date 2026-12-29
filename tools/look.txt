@@ -1,7 +1,2 @@
-# 서성이는 자리 섞기 견줌
-sh tools/people_mix.sh 5F 0 1 2 3
-sh tools/people_mix.sh 5F 4 5 6 7
-sh tools/people_mix.sh 5F 8 9 10 11
-sh tools/people_mix.sh 2F 0 1 2 3
-sh tools/people_mix.sh 3F 0 1 2 3
-sh tools/people_mix.sh 1F 0 1 2 3
+python3 tools/ob_tmp.py B2 B3
+python3 tools/ob_tmp.py B4 B5
