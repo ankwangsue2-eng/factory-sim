@@ -5082,13 +5082,13 @@ function kitchen26(T,parent,entries,F){
    if(k==60.){ // 마트: 밝은 큰 판 포세린 테라조 0.8 × 0.8 m
      vec2 s=vec2(.8);float see=1.-smoothstep(.12,.4,f/s.x);
      vec3 a=texture2D(chips29,p/2.4).rgb/.775;
-     c*=mix(vec3(1.),a,.55)*(1.+.045*(hash29(floor(p/s))-.5)*see+.022*slow);
-     c*=1.-.40*seam29(p,s,.0025,fw);
+     c*=mix(vec3(1.),a,.36)*(1.+.062*(hash29(floor(p/s))-.5)*see+.02*slow);
+     c*=1.-.56*seam29(p,s,.0035,fw);
    }else if(k==61.){ // 푸드홀 자리: 따뜻한 굵은 돌알 테라조 0.6 × 0.6 m, 두 색 번갈아
      vec2 s=vec2(.6),b=floor(p/s);float see=1.-smoothstep(.12,.42,f/s.x);
-     vec3 a=texture2D(chips29,p/3.9+.37).rgb/.775;
-     c*=mix(vec3(1.),a,.95)*(1.+((mod(b.x+b.y,2.)-.5)*.075+.03*(hash29(b)-.5))*see+.02*slow);
-     c*=1.-.42*seam29(p,s,.0025,fw);
+     vec3 a=texture2D(chips29,p/3.2+.37).rgb/.775;
+     c*=mix(vec3(1.),a,.5)*(1.+((mod(b.x+b.y,2.)-.5)*.062+.014*(hash29(b)-.5))*see+.02*slow);
+     c*=1.-.50*seam29(p,s,.003,fw);
    }else if(k==62.){ // 주방·손질실: 미끄럼 방지 타일 0.2 × 0.2 m
      vec2 s=vec2(.2);float see=1.-smoothstep(.12,.42,f/s.x);
      vec3 a=texture2D(chips29,p/1.1).rgb/.775;
@@ -5107,7 +5107,7 @@ function kitchen26(T,parent,entries,F){
      c=mix(c,c*vec3(.66,.56,.47),(1.-smoothstep(.048-.75*f,.048+.75*f,d.x+d.y))*min(1.,.048/(.75*f)));
    }else if(k==65.){ // 빵집: 0.3 m 크림·귀리색 바둑판
      vec2 s=vec2(.3),b=floor(p/s);float see=1.-smoothstep(.12,.42,f/s.x);
-     c*=mix(vec3(1.),mix(vec3(.9,.86,.79),vec3(1.05,1.045,1.03),mod(b.x+b.y,2.)),see)*mix(vec3(.975,.952,.91),vec3(1.),see);
+     c*=mix(vec3(1.),mix(vec3(.925,.895,.84),vec3(1.035,1.03,1.015),mod(b.x+b.y,2.)),see)*mix(vec3(.975,.952,.91),vec3(1.),see);
      c*=1.+.03*(hash29(b)-.5)*see+.02*slow;c*=1.-.32*seam29(p,s,.002,fw);
    }else if(k==66.||k==67.){ // 0.6 m 무광 포세린 / 화장실 0.3 m 무광 타일
      vec2 s=vec2(k==66.?.6:.3);float see=1.-smoothstep(.12,.42,f/s.x);
