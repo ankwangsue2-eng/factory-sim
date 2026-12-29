@@ -9,7 +9,7 @@ from pathlib import Path
 R=Path(__file__).resolve().parent.parent;A=R/'lab/gpt/a26';k=sys.argv[1];assert k in('a','b')
 js="""const s=require('fs').readFileSync(process.argv[1],'utf8'),w={};new Function('window',s.slice(s.indexOf('window.Seat43='),s.indexOf('window.Upper20=')))(w);const S=w.Seat43,p=S.PLAN[process.argv[2]];console.log(JSON.stringify([p,S.seats(p)]))"""
 p,seats=json.loads(subprocess.run(['node','-e',js,str(A/'packs/retail-upper.js'),k],capture_output=True,text=True,check=True).stdout)
-rows=[{"room":"미디어아트관","label":"정면 스크린 보는 의자","kind":"bench","box":[round(x-.29,3),round(y-.29,3),round(x+.29,3),round(y+.29,3)],"basis":[round(x,3),round(y,3),0,-1,.58,.58],"h":.42,"col":"#6F7A90","seat":1,"new":10,"관람":True} for x,y in seats]
+rows=[{"room":"미디어아트관","label":"영상 보는 긴 의자(등받이, 정면 스크린)","kind":"bench","box":[round(x-.29,3),round(y-.29,3),round(x+.29,3),round(y+.29,3)],"basis":[round(x,3),round(y,3),0,-1,.58,.58],"h":.42,"col":"#6F7A90","seat":1,"new":10,"관람":True} for x,y in seats]
 def change(u,key):
     L=u[key];old=[i for i,q in enumerate(L) if q[1].get('room')=='미디어아트관' and q[1]['kind']=='bench'];assert old,'미디어아트관 의자가 없음'
     top=max(q[0] for q in L);L[old[0]:old[0]]=[None];L[:]=[q for i,q in enumerate(L) if not(q and q[1].get('room')=='미디어아트관' and q[1]['kind']=='bench')]
