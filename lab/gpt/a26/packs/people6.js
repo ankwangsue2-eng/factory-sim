@@ -4728,7 +4728,7 @@ if(a.frozen>1.4||a.blocked>3)for(const y of lanes){const c=y.cash;if(c.state==='
    for(const s of [1,-1]){const u=long?[sin(g.a)*s,cos(g.a)*s]:[cos(g.a)*s,-sin(g.a)*s],len=max(g.w,g.d),yaw=atan2(-u[0],-u[1]),at=q=>[g.x+u[0]*q,g.z+u[1]*q],e=len/2
     if([.2,.6,1,1.4].every(q=>nav.free(...at(e+q+.1),.285))&&nav.nearest(...at(e+1.1),1.2)>=0){rows.push({u,yaw,len,edge:at(e),root:at(-e+.5),cap:Math.floor((len-.98)/cfg.pitch)+1,list:[],in:true});break}}}
   else{// 짧은 쪽으로 여러 줄(한 줄에 두 대까지)
-   const n=4;for(const s of [-1,1]){const u=long?[cos(g.a)*s,-sin(g.a)*s]:[sin(g.a)*s,cos(g.a)*s],v=[u[1],-u[0]],W=max(g.w,g.d),D=min(g.w,g.d),yaw=atan2(-u[0],-u[1]),ok=[]
+   const n=max(1,round(max(g.w,g.d)/.7));for(const s of [-1,1]){const u=long?[cos(g.a)*s,-sin(g.a)*s]:[sin(g.a)*s,cos(g.a)*s],v=[u[1],-u[0]],W=max(g.w,g.d),D=min(g.w,g.d),yaw=atan2(-u[0],-u[1]),ok=[]
     for(let i=0;i<n;i++){const w=((i+.5)/n-.5)*W,at=q=>[g.x+v[0]*w+u[0]*q,g.z+v[1]*w+u[1]*q];if([.35,.7,1.05].every(q=>nav.free(...at(D/2+q),.285)))ok.push({u,yaw,len:D,edge:at(D/2),root:at(-D/2+.50),cap:2,list:[],in:false})}
     if(ok.length){rows.push(...ok);break}}}
   if(!rows.length)return;const y={...g,rows,where:'stand:'+g.id};yards.push(y)
