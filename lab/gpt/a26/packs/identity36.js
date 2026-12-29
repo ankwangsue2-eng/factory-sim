@@ -536,7 +536,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
     for(const key of attributes){const v=a[key];a[key]=b[key];b[key]=v}
     for(const [r,actor,room,at,door] of [[p,b,right,bp,dst],[q,a,left,ap,src]]){
      room.people[at]=r;r.actor=actor;r.home=room.k;r.k='LIFT'
-     actor.swap36=door.id;actor.stride6=actor.hand6=actor.hold6=null
+     actor.swap36=door.id;actor.stride6=actor.hand6=actor.hold6=null;if(actor.body6)actor.work7=actor.work6
      actor.k6=0;actor.hasBag=!!r.bags.length;actor.transit.type=door.type;actor.transit.port=door.id
      const ground=G.PEOPLE_FLOOR?.[room.k]?.ground??A.data.floors?.[room.k]?.h??0
      for(const v of actor.carry6||[])if(v.how==='hand')v.floor=ground
