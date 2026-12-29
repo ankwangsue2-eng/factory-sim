@@ -11,15 +11,15 @@ SET="a=>{finishInertia();armed=false;view=-2;setPose(a);dirty=true}"
 S=40   # 한 장 넓이 m
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
-  def page(W,H,d):
-    p=b.new_page(viewport={'width':W,'height':H},device_scale_factor=d);p.set_default_timeout(600000);p.on('pageerror',lambda e:err.append(str(e)[:300]))
+  def page(W,H,d,f=''):
+    p=b.new_page(viewport={'width':W,'height':H},device_scale_factor=d);p.set_default_timeout(600000);p.on('pageerror',lambda e:err.append((str(e)+' '+(e.stack or ''))[:500]))
     p.on('console',lambda m:err.append(m.text[:300]) if m.type=='error' and 'ERR_' not in m.text and '404' not in m.text else None)
-    p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}');return p
+    p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html'+('?people=1' if f in ('B2','B3','B4','B5') else ''),wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav{display:none!important}');return p
   def shot(p,pose,t=1800):
     p.evaluate(SET,pose);p.wait_for_timeout(t);p.evaluate('async()=>{await window.GPU46?.calm?.();dirty=true}');p.wait_for_timeout(500);return Image.open(io.BytesIO(p.screenshot(type='png'))).convert('RGB')
   if A[0]=='자리':
     for a in A[1:]:
-      f,*L=a.split('@');p=page(1170,940,1);p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(3000);print(f,'처음 자리',p.evaluate('()=>readPose()'),flush=True);y=p.evaluate('()=>readPose()[1]');day=0
+      f,*L=a.split('@');p=page(1170,940,1,f);p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(3000);print(f,'처음 자리',p.evaluate('()=>readPose()'),flush=True);y=p.evaluate('()=>readPose()[1]');day=0
       for s in L:
         n,*v=s.split(',');v=list(map(float,v));d=int(v[5]) if len(v)>5 else 0
         if d!=day:p.evaluate('d=>setDay(d)',d);p.wait_for_timeout(4000);day=d
@@ -27,7 +27,7 @@ with sync_playwright() as w:
       p.close()
   else:
     for f in A:
-      p=page(1000,1000,2);p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(3000);y=p.evaluate('()=>readPose()[1]')
+      p=page(1000,1000,2,f);p.evaluate('async k=>{await enterFloor(k)}',f);p.wait_for_timeout(3000);y=p.evaluate('()=>readPose()[1]')
       X0,X1,Z0,Z1=(254,374,-84,36) if f[0]=='B' else (260,340,-62,34)   # 찍는 네모(게임 m)
       nx,nz=int(np.ceil((X1-X0)/S)),int(np.ceil((Z1-Z0)/S));k=2000//S;W=Image.new('RGB',(nx*S*k,nz*S*k))
       for i in range(nx):
