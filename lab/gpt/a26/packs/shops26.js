@@ -76,19 +76,21 @@ function twin(F,rows,k,c){const rm=DATA[F]?.rm;if(rm?.length)for(let i=rows.leng
 const at=(F,i,n)=>DATA[F]?.gr[i]?.[n]
 const off=q=>q.shop26>0
 // 9칸짜리 꼭짓점(5층 bay5: x,y,z,색,법선(24비트),…)에서 몸통은 빼고 상품 묶음마다 새 자리로
+let goods47=new Float64Array(0)
 function goods(F,q,id,r){
  if(!q.shop26)return r.geo
- const o=[];let n=0
+ if(goods47.length<r.geo.length)goods47=new Float64Array(r.geo.length)
+ const o=goods47;let n=0,e=0/* 바로 옮겨 담는 쪽(floor-5F prepare)만 부르므로 한 판을 돌려 씀 */
  for(const [k,a,b] of r.ranges){
   if(k==='@frame')continue
   const m=local(F,id,q,n++);if(!m)continue
   const [c,s,dx,dz,dy]=m
   for(let j=a;j<b;j+=9){
    const x=r.geo[j],z=r.geo[j+2],N=r.geo[j+4],X=(N>>16)-128,Z=(N&255)-128
-   o.push(x*c+z*s+dx,r.geo[j+1]+dy,z*c-x*s+dz,r.geo[j+3],((128.5+c*X+s*Z|0)<<16)|(N&0x00ff00)|(128.5+c*Z-s*X|0),r.geo[j+5],r.geo[j+6],r.geo[j+7],r.geo[j+8])
+   o[e]=x*c+z*s+dx;o[e+1]=r.geo[j+1]+dy;o[e+2]=z*c-x*s+dz;o[e+3]=r.geo[j+3];o[e+4]=((128.5+c*X+s*Z|0)<<16)|(N&0x00ff00)|(128.5+c*Z-s*X|0);o[e+5]=r.geo[j+5];o[e+6]=r.geo[j+6];o[e+7]=r.geo[j+7];o[e+8]=r.geo[j+8];e+=9
   }
  }
- return o
+ return o.subarray(0,e)
 }
 // 상품 그리는 함수가 집기 안쪽 좌표로 낸 것을, 새 자리에 맞춘 안쪽 좌표로: (층,q,묶음) → [cos,sin,u옮김,v옮김,위로] · x'=x*c+z*s+dx, z'=z*c-x*s+dz (x 오른쪽, z 손님 쪽)
 // 상품이 집기 가운데에서 가장 멀리 간 거리(화면 밖 거르기용)
@@ -313,7 +315,8 @@ function part(T,root,F,fx,tol,thinner=true){   // thinner = 옛 층의 멀리용
  log.made=made;return log
 }
 const names40={'4F-02':'AN’S BEAUTY','4F-19':'AN’S STUDIO','4F-30':'AN’S DENIM','4F-35':'AN’S BASIC'}
-G.Shops26={enabled40,cases40,data:DATA,eye40L,names40,apply,at,off,body,fac,twin,local,goods,reach}
+G.Shops26={enabled40,cases40,data:DATA,eye40L,names40,apply,at,off,body,fac,twin,local,goods,reach,
+ crew47:()=>`const {PI,cos,sin,abs}=Math;let goods47=new Float64Array(0);\nconst at=${at};\n${local}\n${goods}`}
 
 // 통로 검토 1227. 자리표는 도면 m, 사람 자료는 [260+x,18-y]. 층을 다시
 // 열 때 재사용한 표와 새로 받은 표가 섞여도 각각 한 번만 옮긴다.

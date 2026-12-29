@@ -787,7 +787,7 @@ for(let q of inventory){
  q.who=['남']
  q.model=ctx=>generate(q,ctx.색,{female:ctx.누구==='여'})
  W.add({id:q.id,이름:q.name,칸:q.slot,누구:q.who,나이:q.age,계절:q.season,색:q.pal,제작:'wear34_M',커플겸용:q.code!=='H',
-  모양:ctx=>{const v=q.model(ctx);return {...meta(q),parts:toParts(v),세모:v.tri,교체:true}}})
+  모양:ctx=>{if(ctx.겉만)return {...meta(q),parts:[],교체:true};const v=q.model(ctx);return {...meta(q),parts:toParts(v),세모:v.tri,교체:true}}})
 }
 // 표의 순서대로 연령과 어울리는 색을 맞춘 계절별 견본. 항목 뒤 소수점은 색 번호(0부터).
 const layouts=[
