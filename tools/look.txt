@@ -137,9 +137,15 @@
 # python3 tools/body_check.py out/f 8F,9F,10F .3 30
 # python3 tools/body_check.py out/g 11F,12F,13F,14F .3 30
 # python3 tools/body_check.py out/h 15F,16F,17F,B2 .3 30
-PC=1 W=1262 H=1013 DPR=1.25 R=4 python3 tools/lag_ab.py out 1F
-PC=1 W=1262 H=1013 DPR=1.25 R=4 python3 tools/lag_ab.py out 7F
-PC=1 W=1262 H=1013 DPR=1.25 R=4 python3 tools/lag_ab.py out 2F
-PC=1 W=1262 H=1013 DPR=1.25 R=4 python3 tools/lag_ab.py out B1
-PC=1 W=1262 H=1013 DPR=1.25 R=4 python3 tools/lag_ab.py out 4F
-PC=1 W=1262 H=1013 DPR=1.25 R=4 python3 tools/lag_ab.py out 5F
+# PC=1 W=1262 H=1013 DPR=1.25 R=4 python3 tools/lag_ab.py out 1F
+# PC=1 W=1262 H=1013 DPR=1.25 R=4 python3 tools/lag_ab.py out 7F
+# PC=1 W=1262 H=1013 DPR=1.25 R=4 python3 tools/lag_ab.py out 2F
+# PC=1 W=1262 H=1013 DPR=1.25 R=4 python3 tools/lag_ab.py out B1
+# PC=1 W=1262 H=1013 DPR=1.25 R=4 python3 tools/lag_ab.py out 4F
+# PC=1 W=1262 H=1013 DPR=1.25 R=4 python3 tools/lag_ab.py out 5F
+PC=1 W=1262 H=1013 DPR=1.25 OFF=ANS_LAG47 TAG=_off python3 tools/lag_zoom.py out 1F && PC=1 W=1262 H=1013 DPR=1.25 python3 tools/lag_zoom.py out 1F
+PC=1 W=1262 H=1013 DPR=1.25 OFF=ANS_LAG47 TAG=_off python3 tools/lag_zoom.py out 7F && PC=1 W=1262 H=1013 DPR=1.25 python3 tools/lag_zoom.py out 7F
+PC=1 W=1262 H=1013 DPR=1.25 OFF=ANS_LAG47 TAG=_off python3 tools/lag_zoom.py out 2F && PC=1 W=1262 H=1013 DPR=1.25 python3 tools/lag_zoom.py out 2F
+QUICK=1 python3 tools/lag_same.py out 1F 7F
+QUICK=1 python3 tools/lag_same.py out 2F B1 5F
+QUICK=1 python3 tools/lag_same.py out 4F B2 외부
