@@ -120,7 +120,7 @@ async function third(){// 2·3층: 상품이 미리 구운 꼭짓점 묶음(칸�
  vm.runInContext(s,e,{filename:'floor-'+FL})
  const T=e.THREE,D=e.sectionFloors12[n-1],nil=()=>{},C={scene:new T.Scene(),groups:[],text:()=>null,lifts18:{},fashion19:{update:nil,dispose:nil},media20:null,autoWC193:[]}
  e.BUILD26(C,{data:D,h:D.h,f:n});await C.retailReady20;const U=C['unit'+n],{xyz,ix,groups}=U.merch26,st=U.stock26(),F=new Map()
- for(const [i,q] of D['unit'+n].items)if(st[i])F.set(+i,{id:+i,label:q.label||'',room:q.room||q.shop||'',kind:st[i].kind,x:260+q.x,z:18-q.y,a:atan2(sin(q.a),cos(q.a)),w:q.w,d:q.d,h:q.h,open:/table|island|nest|low|pop/.test(q.kind)||/테이블|섬/.test(q.label),staff:q.kind==='win',items:[],box:[],tri:[]})
+ for(const [i,q] of D['unit'+n].items)if(st[i])F.set(+i,{id:+i,label:q.label||'',room:q.room||q.shop||'',kind:st[i].kind,x:260+q.x,z:18-q.y,a:atan2(sin(q.a),cos(q.a)),w:q.w,d:q.d,h:q.h,open:/table|island|nest|low|pop/.test(q.kind)||/테이블|섬/.test(q.label),staff:q.kind==='win'||q.shop26&&/^(case2|discGlass)$/.test(e.Shops26.data[FL].fx[q.shop26-1].k),/* 유리 진열장 속은 손님이 못 집음(직원이 꺼내 줌). 곡선 매대 몸통은 이 층 묶음 밖에서 그려 유리가 안 잡히던 것(12/29) */items:[],box:[],tri:[]})
  const lots=new Map();for(const g of groups){if(!lots.has(g.row))lots.set(g.row,new Set());lots.get(g.row).add(g.num)}
  for(const g of groups){const f=F.get(g.row);if(!f)continue
   // 구운 자료에는 칸 번호만 있음: 칸 수 = 상품 수일 때만 이름을 붙이고, 아니면 그 가구에 가장 많은 종류만 적음(이름은 비움)
