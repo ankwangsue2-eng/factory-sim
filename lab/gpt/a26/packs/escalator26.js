@@ -227,7 +227,7 @@ function install(b,T,sections) {
  stats.triangles=idx.length/3
  b.fixEsc26={stats,batch}
  // 방화셔터(연기 때 내려오는 것): 평소 천장 속에 있으므로 층을 잘라 볼 때는 안 그리고, 천장 보기·눈높이 보기에서만 전 층 같은 상자·모서리 레일로 그림(12/29)
- let gate=null
+ let gate=null,tick=null
  {
   const L=f<2?plan?.safety?.['셔터']||[]:plan?.shutters?.length?plan.shutters:(items||[]).map(q=>q[1]).filter(q=>q.kind==='shutter'),H=f===0?3.6:f===1?5:3.2,runs=[]
   for(const q of L){
@@ -254,8 +254,9 @@ function install(b,T,sections) {
   if(ix.length){
    const q=new T.BufferGeometry();q.setAttribute('position',new T.Float32BufferAttribute(p,3));q.setAttribute('color',new T.Float32BufferAttribute(c,3));q.setIndex(ix)
    gate=new T.Mesh(q,new T.MeshBasicMaterial({vertexColors:true,side:T.DoubleSide,toneMapped:false}));gate.name='ESC · 천장 속 방화셔터';gate.userData.live11=true
-   q.setDrawRange(0,0)
-   gate.onBeforeRender=(r,s,cam)=>q.setDrawRange(0,(b.lid||cam.isPerspectiveCamera)&&!b.high?ix.length:0)
+   // 그리는 범위로 숨기면 걷기 시험(people_drawn.py)이 없는 레일을 있는 물건으로 셈 → 물건째 끔
+   gate.visible=false;tick=l.tick
+   l.tick=function(){gate.visible=!b.high&&!!(b.lid||typeof cam!=='undefined'&&cam.isPerspectiveCamera);return tick.apply(this,arguments)}
    if(f===0){u.scene.add(gate);gate.position.set(-260,0,-18)}else l.root.add(gate)
    stats.shutters=runs.length
   }
@@ -264,7 +265,7 @@ function install(b,T,sections) {
  b.dispose=function(){
   if(b.fixEsc26){
    if(f===1)C.staffView=view
-   batch.removeFromParent();if(gate){gate.removeFromParent();gate.geometry.dispose();gate.material.dispose()};upper?.removeFromParent();upper?.geometry.dispose()
+   batch.removeFromParent();if(gate){l.tick=tick;gate.removeFromParent();gate.geometry.dispose();gate.material.dispose()};upper?.removeFromParent();upper?.geometry.dispose()
    g.dispose();mat.dispose();atlas.dispose()
    page.width=page.height=1
    delete b.fixEsc26

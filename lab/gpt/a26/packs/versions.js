@@ -217,7 +217,7 @@ globalThis.PACKV={
 "day33.json":"160a24d4",
 "day33Scene.js":"a8a1d82c",
 "dining40.js":"b4d19751",
-"escalator26.js":"0cda0896",
+"escalator26.js":"7fc030dc",
 "eye40M.js":"dd6350f4",
 "eye40_B.js":"2811c02c",
 "fable26.js":"40bff6f5",
