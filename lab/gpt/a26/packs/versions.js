@@ -44,7 +44,7 @@ globalThis.PACKV={
 "audit36/03-contact.js":"cc87628a",
 "audit36/04-shifts.js":"7d4862b6",
 "audit36/05-details.js":"15f29729",
-"audit36/07-service.js":"58c0724a",
+"audit36/07-service.js":"cb76937e",
 "audit36/08-calendar.js":"2d09a301",
 "audit36/09-visits.js":"8b2e407d",
 "audit36/10-duties.js":"67b9d035",
