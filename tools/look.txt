@@ -3,7 +3,8 @@
 # python3 tools/esc_side.py out 6F 7F
 # python3 tools/esc_side.py out 8F 9F 10F
 # 샘의 방(미디어아트관 11·12층)
-FAST=20 python3 tools/spring_look.py out 켬 '' 12F 875 위층,비스듬,샘,유리,계단,뒤
-python3 tools/spring_look.py out 처음 '' 12F,11F 875 위층,집,비스듬
-python3 tools/spring_look.py out 밤 '' 12F 1160,1215,1290 위층,샘
-python3 tools/spring_climb.py out
+mkdir -p out; git fetch -q --depth 1 origin kw/a29; git checkout -q FETCH_HEAD -- lab/gpt/a26 && GPU=fake PROF=0 CPU=4 sh tools/open_time.sh 전 11F 12F 11F 12F 11F 12F
+mkdir -p out; GPU=fake PROF=0 CPU=4 sh tools/open_time.sh 후 11F 12F 11F 12F 11F 12F
+mkdir -p out; git fetch -q --depth 1 origin kw/a29; git checkout -q FETCH_HEAD -- lab/gpt/a26 && N=120 python3 tools/lag_table.py out/전 12F 11F
+mkdir -p out; N=120 python3 tools/lag_table.py out/후 12F 11F
+mkdir -p out; INSIDE_TMP=$PWD/out/inside CHROME=$CHROME_EXE python3 lab/gpt/a26/tools/inside26_dump.py 11F; tar czf out/inside11.tgz -C out/inside . && rm -r out/inside
