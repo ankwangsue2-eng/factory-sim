@@ -4,7 +4,7 @@
 const Daybook=globalThis.Daybook=(()=>{
  const SEC=.3,HOP=9*SEC,ORDER=['B1','1F','2F','3F','4F','5F','6F','7F','8F','9F','10F','11F','12F','13F','16F','17F']
  // 층마다 그 시각에 있을 손님 비율. audit36/01-hours.js entry() 가 층을 여는 순간 쓰는 셈과 같음
- function crowd(k,m,h,ramp=45){const [a,,z]=h
+ function crowd(k,m,h,ramp=120){const [a,,z]=h
   if(m<a||m>=z)return 0
   if(k==='16F'&&m>=1230)return Math.max(.15,1-.85*(m-1230)/90) // 지금 셈은 22시에 93명 → 14명으로 뚝 끊겼다가 23시에 93명으로 돌아감. 일정표에서는 20:30부터 22시까지 천천히 줄어 닫을 때까지 14명
   if(m>=z-50)return .5+.5*(z-m)/50
@@ -13,18 +13,18 @@ const Daybook=globalThis.Daybook=(()=>{
   if(k==='B1'&&m>=1170)return (1200-m)/45
   return 1}
  // floors: [{k,n 손님 수,h [여는,마지막 주문,닫는],sizes {2:무리 수,…},up,down 에스컬레이터로 이어진 층(없으면 빠짐)}] · stay = 한 층에 머무는 가운데 값(걷는 초)
- // 1층은 지나는 사람을 뺀 만큼만 손님을 둠: 지나는 사람 수는 다 정한 뒤에야 알므로 네 번 되풀이해 맞춤
- function make(o){let q=null;for(let i=0;i<4;i++){const b=once(o,q);if(i===3)return b;q=q?q.map((v,j)=>(v+b.lobby[j])/2):b.lobby}}
- function once({floors,stay=360,seed=1,trips=[2,3,3,4,5],car=.6,pass=50,slack=.02,ramp=45,long={'12F':2,'13F':2.5,'16F':2.5,'17F':2},climb=3,step=25},before){
+ // 지나가는 사람(문 ↔ 승강기, 에스컬레이터 갈아타기)도 그 층 손님 수에 듦: 그만큼 덜 둠. 다 정한 뒤에야 알므로 네 번 되풀이해 맞춤
+ function make(o){let q=null;for(let i=0;i<4;i++){const b=once(o,q);if(i===3)return b;q=q?q.map((L,f)=>L.map((v,j)=>(v+b.lobby[f][j])/2)):b.lobby}}
+ function once({floors,stay=360,seed=1,trips=[2,3,3,4,5],car=.6,pass=50,slack=.02,ramp=120,long={'12F':2,'13F':2.5,'16F':2.5,'17F':2},climb=3,step=25},before){
   let s=seed>>>0||1;const rnd=()=>((s=(Math.imul(s,1664525)+1013904223)>>>0)/4294967296)
   const F=new Map(floors.map((f,i)=>[f.k,{...f,i,here:{},due:{},pass:0}])),units=[],STEP=.25,T0=600,T1=1470,N=Math.ceil((T1-T0)/STEP)+1
   const ends=Array.from({length:N+1},()=>[]),near=(a,b)=>F.get(a)?.up===b||F.get(a)?.down===b
-  const slot=m=>Math.min(N,Math.max(0,Math.ceil((m-T0)/STEP-1e-9))),room=(f,n,m)=>{ // 그 무리 크기가 그 층에 몇 무리 있어야 하나
-   const party=Object.entries(f.sizes).reduce((q,[n,c])=>q+n*c,0),all=n>1?f.sizes[n]||0:Math.max(0,f.n-party);return all*crowd(f.k,m,f.h,ramp)}
+  const slot=m=>Math.min(N,Math.max(0,Math.ceil((m-T0)/STEP-1e-9))),i0=m=>Math.min(N-1,Math.max(0,Math.round((m-T0)/STEP)))
+  for(const f of F.values()){const party=Object.entries(f.sizes).reduce((q,[n,c])=>q+n*c,0);f.all={...f.sizes,1:Math.max(0,f.n-party)};f.full=new Float32Array(N);f.free=new Float32Array(N);for(let i=0;i<N;i++){const c=f.full[i]=crowd(f.k,T0+i*STEP,f.h,ramp);f.free[i]=before&&c?c*Math.max(0,1-before[f.i][i]/Math.max(1,f.n*c)):c}}
+  const room=(f,n,m)=>(f.all[n]||0)*f.free[i0(m)] // 그 무리 크기가 그 층에 몇 무리 있어야 하나(지나는 사람 몫은 뺌)
   const add=(u,row)=>{u.rows.push(row);return row},want=(f,m)=>{const z=f.h[2],mid=stay*SEC*(long[f.k]||1)*(.5+rnd());let b=Math.min(m+mid,z-.5-rnd()*8);if(b>1140){const u=rnd()*crowd(f.k,m,f.h,ramp);for(let t=Math.max(m,1140);t<b;t+=5)if(crowd(f.k,t,f.h,ramp)<u){b=Math.max(m+1,Math.min(b,t+5*rnd()));break}}return b} // 저녁에 손님이 줄어드는 만큼 일찍 일어남
-  // 1층을 지나는 사람(문 ↔ 승강기)도 1층 손님 수에 듦
   // 걸어온 무리는 지하 1층~2층부터, 차로 온 무리는 주차장 승강기로 위층부터
-  const L=F.get('1F'),low=f=>f===L||f.k===L?.up||f.k===L?.down,size=[1,...new Set(floors.flatMap(f=>Object.keys(f.sizes).map(Number)))].filter((n,i,a)=>a.indexOf(n)===i)
+  const list=[...F.values()],L=F.get('1F'),low=f=>f===L||f.k===L?.up||f.k===L?.down,size=[1,...new Set(floors.flatMap(f=>Object.keys(f.sizes).map(Number)))].filter((n,i,a)=>a.indexOf(n)===i)
   const settle=(u,k,m,by)=>{const f=F.get(k),row=add(u,{k,a:m,b:want(f,m),by,out:null,act:'stay'});f.here[u.n]=(f.here[u.n]||0)+1;ends[Math.max(slot(m)+1,slot(row.b))].push(u);u.left--;u.wait=5;return row}
   const go=(u,m)=>{const r=u.rows.at(-1),f=F.get(r.k);if(r.act==='stay')f.here[u.n]--}
   // 에스컬레이터로 몇 층을 이어 감: 사이 층은 지나는 줄(pass)로 남김. 이어지지 않거나 climb 층보다 멀면 승강기. 돌려주는 값 = 닿는 때
@@ -35,27 +35,28 @@ const Daybook=globalThis.Daybook=(()=>{
   // 집으로: 차로 온 무리는 승강기로 주차장, 걸어온 무리는 1층을 지나 문으로
   const home=(u,m)=>{const r=u.rows.at(-1);u.end=m;if(r.k==='1F'){r.out=u.car?'승강기':'문';return}
    if(u.car)r.out='승강기';else{const [a,by]=move(u,m,'1F'),q=add(u,{k:'1F',a,b:a+pass*SEC,by,out:'문',act:'pass'});u.end=q.b}}
-  const i0=m=>Math.min(N-1,Math.max(0,Math.round((m-T0)/STEP))),sum=f=>{let n=0;for(const k in f.here)n+=k*f.here[k];return n}
+  const sum=f=>{let n=0;for(const k in f.here)n+=k*f.here[k];return n}
   // 그 층에 n 명 무리가 모자란 수(음수 = 넘침)
-  const lack=(f,n,m)=>m>=f.h[1]-5||m<f.h[0]?-99:room(f,n,m)*(f===L&&before?Math.max(0,1-before[i0(m)]/Math.max(1,f.n*crowd(f.k,m,f.h,ramp))):1)-(f.here[n]||0)
+  const lack=(f,n,m)=>m>=f.h[1]-5||m<f.h[0]?-99:room(f,n,m)-(f.here[n]||0)
   // 한 층을 마친 무리가 갈 층: 이어진 에스컬레이터 층을 먼저, 넘쳐도 slack(5 %)까지는 받음. 안 가 본 층만
   function choose(u,m){const r=u.rows.at(-1);let best=null,top=0;for(const q of floors){const f=F.get(q.k);if(u.rows.some(q=>q.k===f.k&&q.act==='stay'))continue
-    const all=room(f,u.n,m),gap=lack(f,u.n,m);if(all<.5||gap<=-99||gap<=0&&(gap<-Math.max(1,all*.15)||sum(f)+u.n>f.n*crowd(f.k,m,f.h,ramp)*(1+slack)*(f===L&&before?Math.max(0,1-before[i0(m)]/f.n):1)))continue;const v=(near(r.k,f.k)?14:chain(r.k,f.k)?5:1)*(.2+rnd())*Math.sqrt(all)*(gap>0?1.6:.7);if(v>top){top=v;best=f}}return best}
+    const all=room(f,u.n,m),gap=lack(f,u.n,m);if(all<.5||gap<=-99||gap<=0&&(gap<-Math.max(1,all*.15)||sum(f)+u.n>f.n*f.free[i0(m)]*(1+slack)))continue;const v=(near(r.k,f.k)?14:chain(r.k,f.k)?5:1)*(.2+rnd())*Math.sqrt(all)*(gap>0?1.6:.7);if(v>top){top=v;best=f}}return best}
   for(let i=0;i<N;i++){const m=T0+i*STEP
    const free=[];for(const u of ends[i]){u.rows.at(-1).b=m;go(u,m);if(u.left>0&&m<1195)free.push(u);else home(u,m)}
    const f0=(u,d)=>{F.get(u.rows.at(-1).k).here[u.n]+=d}
    for(const u of free){const f=choose(u,m);if(!f){if(u.wait-->0){const j=i+4;u.rows.at(-1).b=T0+j*STEP;f0(u,1);ends[Math.min(N,j)].push(u)}else home(u,m);continue}const [a,by]=move(u,m,f.k,f.h[2]-1);settle(u,f.k,a,by)}
-   for(const n of size)for(const f of floors.map(q=>F.get(q.k)).sort((p,q)=>(p.i*7+i)%floors.length-(q.i*7+i)%floors.length)){
+   for(const n of size)for(let j=0;j<list.length;j++){const f=list[(j*7+i)%list.length]
     for(let gap=Math.floor(lack(f,n,m)-room(f,n,m)*slack*.5+.5);gap>0;gap--){ // 빈 자리는 새로 온 무리. 2 %는 옮겨 올 사람 몫으로 비워 둠
      const u={id:units.length+1,n,car:rnd()<(low(f)?car*.4:Math.min(1,car*1.35)),rows:[],left:trips[Math.floor(rnd()*trips.length)],start:m,end:0};units.push(u)
      if(f===L)settle(u,'1F',m,u.car?'승강기':'문')
      else if(u.car)settle(u,f.k,m,'승강기')
      else{const a=m-pass*SEC-HOP,by=(f.k===L.up||f.k===L.down)&&rnd()<.85?'에스컬':'승강기';u.start=a;add(u,{k:'1F',a,b:m-HOP,by:'문',out:by,act:'pass'});settle(u,f.k,m,by)}}}}
-  const b=book(units,floors);b.lobby=new Float32Array(N);if(L)for(const {u,r} of b.rows('1F'))if(r.act==='pass')for(let i=i0(r.a);i<i0(r.b);i++)b.lobby[i]+=u.n
+  const b=book(units,floors);b.lobby=list.map(f=>{const A=new Float32Array(N);for(const {u,r} of b.rows(f.k))if(r.act==='pass')for(let i=i0(r.a);i<i0(r.b);i++)A[i]+=u.n;
+   const C=new Float32Array(N+1),W=80;for(let i=0;i<N;i++)C[i+1]=C[i]+A[i];return A.map((v,i)=>{const a=Math.max(0,i-W),z=Math.min(N,i+W+1);return (C[z]-C[a])/(z-a)})}) // 앞뒤 20분 평균: 되풀이마다 물결 자리가 바뀌므로 고른 값에 맞춤
   return b}
  function book(units,floors){
   const by=new Map(floors.map(f=>[f.k,[]]));for(const u of units)for(const r of u.rows)by.get(r.k)?.push({u,r});for(const L of by.values())L.sort((a,b)=>a.r.a-b.r.a)
-  return {units,floors,on:(k,m)=>(by.get(k)||[]).filter(q=>q.r.a<=m&&m<q.r.b),where(u,m){const r=u.rows.find(r=>r.a<=m&&m<r.b);return r?r.k:m<u.start||m>=u.end?'OUT':'LIFT'},rows:k=>by.get(k)||[],people:units.reduce((n,u)=>n+u.n,0)}}
+  return {units,floors,on(k,m){const L=by.get(k)||[],out=[];for(const q of L){if(q.r.a>m)break;if(m<q.r.b)out.push(q)}return out},where(u,m){const r=u.rows.find(r=>r.a<=m&&m<r.b);return r?r.k:m<u.start||m>=u.end?'OUT':'LIFT'},rows:k=>by.get(k)||[],people:units.reduce((n,u)=>n+u.n,0)}}
  return {make,crowd,SEC,HOP,ORDER}
 })()
 if(typeof module!=='undefined')module.exports=Daybook

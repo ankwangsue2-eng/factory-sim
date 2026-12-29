@@ -16,7 +16,7 @@ const LIFTS={'8F':3,'9F':3,'10F':3,'11F':1,'12F':1,'13F':1,'16F':1,'17F':1},BATC
 module.exports={floors};if(require.main!==module)return
 const F=floors(),stays=A.filter(a=>/^[\d.]+$/.test(a)).map(Number),LIFT=+(process.env.LIFT||65);let bad=0
 if(A.includes('-v'))for(const f of F)console.log(f.k,'손님',f.n,'위',f.up||'-','아래',f.down||'-','승강기',(LIFTS[f.k]||5)+'/'+f.lifts,'바깥문',f.doors,f.h.join('/'))
-for(const st of stays.length?stays:[4,6,8]){const O={floors:F,stay:st*60,seed:7,ramp:+(process.env.RAMP||45)},t0=performance.now(),B=D.make(O),ms=performance.now()-t0,same=JSON.stringify(D.make(O).units)===JSON.stringify(B.units)
+for(const st of stays.length?stays:[4,6,8]){const O={floors:F,stay:st*60,seed:7,ramp:+(process.env.RAMP||120)},t0=performance.now(),B=D.make(O),ms=performance.now()-t0,same=JSON.stringify(D.make(O).units)===JSON.stringify(B.units)
  let twice=0,order=0,shut=0,noway=0;const at=new Map(F.map(f=>[f.k,f]))
  for(const u of B.units){let t=-1;for(const [i,r] of u.rows.entries()){if(r.a<t-1e-6)twice++;if(r.b<=r.a)order++;t=r.b;const f=at.get(r.k);if(r.act==='stay'&&(r.a<f.h[0]-1e-6||r.b>f.h[2]+1e-6))shut++;const w=u.rows[i+1];if(w&&w.by!==r.out)order++;if(w&&r.out==='에스컬'&&f.up!==w.k&&f.down!==w.k)noway++}if(u.rows.at(-1).out==null)order++}
  // 층마다 사람 수
