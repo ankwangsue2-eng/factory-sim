@@ -1,7 +1,6 @@
-# 샘의 방(미디어아트관 11·12층): 앉은 사람 수(낮 14:30부터 30분), 폐점 흐름(19:30부터 21:40까지), 낮에 연 채 21:30으로 건너뛴 때
-python3 tools/spring_day.py out 낮 '' 11F 870 - 40
-python3 tools/spring_day.py out 낮 '' 12F 870 - 40
-python3 tools/spring_day.py out 폐점 '' 12F 1170 - 130
-python3 tools/spring_day.py out 폐점끔 '&up43=0' 12F 1170 - 130
-python3 tools/spring_day.py out 폐점 '' 11F 1170 - 130
-python3 tools/spring_day.py out 건너뜀 '' 12F 870 1290 60
+# 샘의 방: 폐점 흐름(19:40부터 21:00까지)
+python3 tools/spring_day.py out 폐점 '' 12F 1180 - 80
+python3 tools/spring_day.py out 폐점 '&v=2' 12F 1180 - 80
+python3 tools/spring_day.py out 폐점 '' 11F 1180 - 80
+python3 tools/spring_day.py out 폐점끔 '&up43=0' 11F 1180 - 80
+python3 tools/spring_day.py out 건너뜀 '' 12F 870 1290 10

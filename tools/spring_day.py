@@ -14,9 +14,10 @@ with sync_playwright() as w:
     y=[12.8,57.0,1.5,.18,.93,14.6] if F=='11F' else [12.75,55.3,4.3,.18,.92,13.2]
     p.evaluate('async q=>{finishInertia();armed=false;view=-2;setPose([260+q[0],JYP_DATA.levels[10]+q[2],18-q[1],...q.slice(3)]);for(let i=0;i<6;i++){dirty=true;await new Promise(r=>requestAnimationFrame(()=>setTimeout(r,300)))}}',y);p.wait_for_timeout(1500);p.screenshot(path=f'{out}/{name}_{F}_{t}.jpg',type='jpeg',quality=90)
   print(name,F,Q,json.dumps(p.evaluate(STEP,.1),ensure_ascii=False),flush=True);shot('처음')
-  if seek!='-':p.evaluate('m=>Day33.seek(m)',int(seek));print('건너뜀',seek,flush=True)
+  if seek!='-':p.evaluate('m=>Audit36.seek(m,true)',int(seek));p.wait_for_timeout(3000);p.evaluate('async()=>{for(let i=0;i<1200&&!People6.live?.on;i++)await new Promise(r=>setTimeout(r,100))}');print('건너뜀(화면 시계와 같은 길)',seek,flush=True)
   for i in range(int(mins)//5):
     print(name,F,json.dumps(p.evaluate(STEP,5),ensure_ascii=False),flush=True)
     if i==int(mins)//10-1:shot('중간')
+  print('남은 손님',json.dumps(p.evaluate("()=>{const s=People6.live?.sim;if(!s)return 0;const f=s.frames[People6.live.key];return {문:f.moves.filter(q=>q.out).map(q=>[q.id,q.owner?.id??null,q.load||0,q.rider?.id??null]),누구:s.active.filter(a=>(a.f||a.ride6)&&a.role==='guest').slice(0,30).map(a=>({id:a.id,s:a.state,끌:a.wheel36?1:0,가족:a.fam6?1:0,화:a.wc33?a.wc33.leg:0,자리:[+(a.x-260).toFixed(1),+(18-a.y).toFixed(1)],몸:a.tile38?[+(a.tile38.x-260).toFixed(1),+(18-a.tile38.z).toFixed(1)]:0,q:a.ride6?[+a.ride6.q.toFixed(2),+a.ride6.l.at(-1).toFixed(2),!!a.ride6.done]:0,슬:a.slot?.id||0,집:a.home36??null,차안:a.noCar36?1:0,손:[!!a.hand7,!!a.cart7,!!a.basket7,!!a.pair,!!a.hands7,!!a.host6,!!a.s].map(Number).join('')}))}}"),ensure_ascii=False)[:7000])
   shot('끝');b.close()
 print('화면 오류',err)
