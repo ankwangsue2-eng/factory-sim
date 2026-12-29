@@ -1,0 +1,179 @@
+57.6(0.0) (root)
+·36.6(0.0) 
+··30.5(0.0) one
+···30.5(0.0) tick index.html:5562:13
+····30.4(0.0) drawB5 index.html:5546:15
+·····25.0(0.0) B.render floorperf37.js:462:18
+······25.0(0.1) render commons.js:17770:16
+·······15.6(0.0) paint day33Scene.js:231:15
+········13.8(0.0) L.paint cinema6.js:862:17
+·········13.8(0.0) base cinema6.js:863:13
+··········13.8(0.0) life.paint people6.js:10089:12
+···········13.8(0.0) o.<computed>
+············13.8(0.0) e.paint crowdperf34.js:14:17
+·············13.8(0.1) paint people6.js:9907:15
+··············6.2(0.0) o.<computed>
+···············6.2(0.0) batch.update restroom33.js:1471:22
+················6.0(0.1) batch.update moments17.js:1591:22
+·················5.4(0.0) batch.update motions30.js:5410:22
+··················5.4(0.0) update shared37.js:28:8
+···················5.4(0.1) batch.update wardrobe34-view.js:1114:22
+····················4.6(0.4) update people6.js:3358:16
+·····················2.9(0.6)  people6.js:1795:16
+······················2.2(0.5) solve people6.js:709:15
+·····················0.5(0.2) settle37 motions30.js:5494:17
+··············3.4(0.0) obj.<computed> 01-visits.js:11:60
+···············3.4(0.0)  02-contact.js:110:20
+················2.8(0.0) draw streetView.js:109:14
+·················2.5(0.2) update streetFoot.js:476:17
+··················1.4(0.0) around crowdperf34.js:900:15
+···················1.4(0.0) paint streetFoot.js:533:15
+····················1.4(0.0) paint streetFoot.js:75:10
+·····················1.4(0.0) batch.update wardrobe34-view.js:1114:22
+······················1.0(0.1) update people6.js:3358:16
+·······················0.6(0.1)  people6.js:1795:16
+··················0.5(0.0) add yard39.js:922:33
+···················0.5(0.0) add yard39.js:925:14
+················0.5(0.0) R.render floorperf37.js:467:19
+·················0.5(0.0) o.<computed>
+··············2.4(0.0) R.render floorperf37.js:467:19
+···············2.4(0.0) o.<computed>
+················2.4(0.0) Ks.render index.html:171:399732
+·················1.7(0.0) Dt index.html:171:395545
+··················1.7(0.0) Nt index.html:171:396300
+···················1.7(0.0) R.renderBufferDirect floorperf37.js:477:31
+····················1.5(0.1) R.renderBufferDirect
+·····················1.4(0.0) R.renderBufferDirect gpu46.js:363:30
+······················1.4(0.0) R.renderBufferDirect index.html:1936:30
+·······················1.4(0.1) Ks.renderBufferDirect index.html:171:388603
+························1.1(0.1)  index.html:171:388691
+··············0.8(0.2) update people6.js:6072:16
+···············0.6(0.2) place people6.js:5992:15
+········0.6(0.0) around crowdperf34.js:900:15
+·········0.5(0.0) put day33Scene.js:361:30
+··········0.5(0.0) update shared37.js:28:8
+···········0.5(0.0) batch.update wardrobe34-view.js:1114:22
+············0.5(0.0) update people6.js:3358:16
+········0.5(0.0) R.render floorperf37.js:467:19
+·········0.5(0.0) o.<computed>
+··········0.5(0.0) Ks.render index.html:171:399732
+·······6.6(0.0) paint commons.js:16728:7
+········3.8(0.0) draw index.html:5032:6
+·········3.8(0.0) full index.html:5033:24
+··········3.7(0.0)  commons.js:16812:61
+···········3.7(0.0) select21 commons.js:16624:18
+············3.7(0.0)  commons.js:16812:86
+·············3.7(0.0) cull195 commons.js:16861:16
+··············3.1(0.0)  commons.js:16812:112
+···············3.1(0.0) R.render floorperf37.js:467:19
+················3.1(0.0) o.<computed>
+·················3.1(0.0) Ks.render index.html:171:399732
+··················2.3(0.0) Dt index.html:171:395545
+···················2.3(0.0) Nt index.html:171:396300
+····················2.3(0.0) R.renderBufferDirect floorperf37.js:477:31
+·····················2.1(0.0) R.renderBufferDirect
+······················2.0(0.1) R.renderBufferDirect gpu46.js:363:30
+·······················2.0(0.0) R.renderBufferDirect index.html:1936:30
+························1.9(0.1) Ks.renderBufferDirect index.html:171:388603
+·························1.5(0.1)  index.html:171:388691
+··························0.8(0.0) Rr index.html:171:286446
+········1.5(0.0) cull195 commons.js:16861:16
+·········1.2(0.0)  commons.js:16789:68
+··········1.2(0.0) paint index.html:2259:15
+···········1.2(0.0) paint season38.js:151:14
+············1.2(0.0) R.render floorperf37.js:467:19
+·············1.2(0.0) o.<computed>
+··············1.2(0.0) Ks.render index.html:171:399732
+···············0.9(0.0) Dt index.html:171:395545
+················0.9(0.0) Nt index.html:171:396300
+·················0.9(0.0) R.renderBufferDirect floorperf37.js:477:31
+··················0.8(0.0) R.renderBufferDirect
+···················0.8(0.0) R.renderBufferDirect gpu46.js:363:30
+····················0.8(0.0) R.renderBufferDirect index.html:1936:30
+·····················0.8(0.0) Ks.renderBufferDirect index.html:171:388603
+······················0.7(0.1)  index.html:171:388691
+········0.5(0.0) select21 commons.js:16624:18
+·········0.5(0.0)  commons.js:16808:26
+··········0.5(0.0) bakeClip05 commons.js:16745:20
+···········0.5(0.0)  commons.js:16808:41
+············0.5(0.0) R.render floorperf37.js:467:19
+·············0.5(0.0) o.<computed>
+··············0.5(0.0) Ks.render index.html:171:399732
+········0.5(0.0) select cars26.js:1463:8
+·········0.5(0.0) st.select roadperf36.js:22:19
+·······0.9(0.0) advance commons.js:17758:17
+········0.8(0.0) step commons.js:12:5
+·········0.7(0.0)  walk362.js:168:36
+··········0.7(0.0) api.sensors walk362.js:150:13
+···········0.7(0.1) C.frame walk362.js:137:9
+············0.6(0.2) sample walk362.js:69:16
+·······0.7(0.0) C.lifts18.tick floor-2F.js:3529:25
+········0.7(0.0) tick plaza.js:2389:14
+·········0.5(0.2) tick plaza.js:2239:15
+·······0.5(0.0) C.staffView floor-1F.js:4109:23
+·····5.3(0.0) o.<computed>
+······5.3(0.0) L.advance cinema6.js:856:19
+·······5.2(0.0) life.advance people6.js:10087:14
+········5.0(0.0) advance people6.js:9858:17
+·········5.0(0.0) elapsed identity36.js:181:17
+··········5.0(0.0) step identity36.js:163:14
+···········4.8(0.0) sim.advance restroom33.js:1470:21
+············4.8(0.0) advance people6.js:9723:17
+·············2.1(0.2) tick people6.js:9276:14
+··············0.5(0.0) finished people6.js:9068:18
+···············0.5(0.0) decide people6.js:8977:16
+··············0.5(0.1) move people6.js:6682:14
+·············1.4(0.2) interpolate people6.js:9512:21
+··············1.3(0.2) interpolatePerson people6.js:9562:27
+···············0.7(0.3) updateMotion people6.js:1940:21
+·············0.6(0.0) frame outfit35.js:576:15
+··············0.6(0.0) pose outfit35.js:626:13
+···············0.6(0.1) to people6.js:4226:13
+··6.0(0.0) evaluate
+···6.0(0.0) 
+····6.0(0.0) one
+·····6.0(0.0) tick index.html:5562:13
+······6.0(0.0) drawB5 index.html:5546:15
+·······4.9(0.0) B.render floorperf37.js:462:18
+········4.9(0.0) render commons.js:17770:16
+·········3.1(0.0) paint day33Scene.js:231:15
+··········2.7(0.0) L.paint cinema6.js:862:17
+···········2.7(0.0) base cinema6.js:863:13
+············2.7(0.0) life.paint people6.js:10089:12
+·············2.7(0.0) o.<computed>
+··············2.7(0.0) e.paint crowdperf34.js:14:17
+···············2.7(0.0) paint people6.js:9907:15
+················1.3(0.0) o.<computed>
+·················1.3(0.0) batch.update restroom33.js:1471:22
+··················1.3(0.0) batch.update moments17.js:1591:22
+···················1.1(0.0) batch.update motions30.js:5410:22
+····················1.1(0.0) update shared37.js:28:8
+·····················1.1(0.0) batch.update wardrobe34-view.js:1114:22
+······················1.1(0.1) update people6.js:3358:16
+·······················0.7(0.1)  people6.js:1795:16
+························0.6(0.1) solve people6.js:709:15
+················0.5(0.0) R.render floorperf37.js:467:19
+·················0.5(0.0) o.<computed>
+··················0.5(0.0) Ks.render index.html:171:399732
+·········1.3(0.0) paint commons.js:16728:7
+··········0.7(0.0) draw index.html:5032:6
+···········0.7(0.0) full index.html:5033:24
+············0.6(0.0)  commons.js:16812:61
+·············0.6(0.0) select21 commons.js:16624:18
+··············0.6(0.0)  commons.js:16812:86
+···············0.6(0.0) cull195 commons.js:16861:16
+················0.5(0.0)  commons.js:16812:112
+·················0.5(0.0) R.render floorperf37.js:467:19
+··················0.5(0.0) o.<computed>
+···················0.5(0.0) Ks.render index.html:171:399732
+·······1.0(0.0) o.<computed>
+········1.0(0.0) L.advance cinema6.js:856:19
+·········1.0(0.0) life.advance people6.js:10087:14
+··········1.0(0.0) advance people6.js:9858:17
+···········1.0(0.0) elapsed identity36.js:181:17
+············1.0(0.0) step identity36.js:163:14
+·············1.0(0.0) sim.advance restroom33.js:1470:21
+··············1.0(0.0) advance people6.js:9723:17
+···············0.5(0.1) tick people6.js:9276:14
+·19.9(19.9) (program)
+·0.8(0.8) (garbage collector)
