@@ -347,7 +347,7 @@ globalThis.PACKV={
 "mannequin26.js":"c3769f28",
 "market-detail.js":"e33a6888",
 "market-food.js":"98ffae4e",
-"market.js":"bf5dc468",
+"market.js":"d121ddf0",
 "memory39.js":"a4c19a29",
 "menu42.js":"ca491a2a",
 "mesh45-worker.js":"daaf1d0d",

@@ -26,9 +26,13 @@
 # GPU=fake CPU=4 NET=1 sh tools/open_time.sh f0_phone 1F 3F
 # GPU=fake NET=1 PROF=0 TWICE=1 sh tools/open_time.sh f0_net 3F 7F
 # 넓은 단색 바닥 찾기(floor_flat.py): 고치기 전
+# python3 tools/floor_flat.py out/자리 자리 B1@마트,300,-29,.4,.75,24@푸드홀,300,2,.4,.75,24@마트_가까이,296,-26,.4,.75,8@푸드홀_가까이,293,0,.4,.75,8@와인,330,6,.4,.75,24@전체,300,-15,.4,.95,75@마트_밤,300,-29,.4,.75,24,2@푸드홀_밤,300,2,.4,.75,24,2
+# python3 tools/floor_flat.py out B1 B2 B3
+# python3 tools/floor_flat.py out B4 B5 1F 2F
+# python3 tools/floor_flat.py out 3F 4F 5F 6F 7F
+# python3 tools/floor_flat.py out 8F 9F 10F 11F 12F
+# python3 tools/floor_flat.py out 13F 14F 15F 16F 17F
+# 지하 1층 바닥 재질 뒤
 python3 tools/floor_flat.py out/자리 자리 B1@마트,300,-29,.4,.75,24@푸드홀,300,2,.4,.75,24@마트_가까이,296,-26,.4,.75,8@푸드홀_가까이,293,0,.4,.75,8@와인,330,6,.4,.75,24@전체,300,-15,.4,.95,75@마트_밤,300,-29,.4,.75,24,2@푸드홀_밤,300,2,.4,.75,24,2
-python3 tools/floor_flat.py out B1 B2 B3
-python3 tools/floor_flat.py out B4 B5 1F 2F
-python3 tools/floor_flat.py out 3F 4F 5F 6F 7F
-python3 tools/floor_flat.py out 8F 9F 10F 11F 12F
-python3 tools/floor_flat.py out 13F 14F 15F 16F 17F
+python3 tools/floor_flat.py out/자리 자리 B1@과자·디저트·빵,308,21,.4,.75,20@주방,272,2,.4,.75,20@화장실,328,-51,.4,.75,14@직원,349,-5,.4,.75,40@마트_낮은각,300,-29,.4,.35,20@전체_멀리,310,-20,.4,.75,130@마트_60,300,-29,.4,.95,46@푸드홀_60,300,2,.4,.95,46
+python3 tools/floor_flat.py out B1

@@ -5045,13 +5045,80 @@ function kitchen26(T,parent,entries,F){
    if(id==='wcW'){c.beginPath();c.moveTo(80,22);c.lineTo(94,56);c.lineTo(66,56);c.fill()}else c.fillRect(73,25,14,25)
   })
  }
+ // 바닥 재질 29(광수 12/29 "바닥이 그냥 하얀 것 같은데"): 테라조 돌알 한 장(512, 그 자리에서 그림 — 내려받는 것 없음). 줄눈·판마다 다른 색은 아래 셈(floor29)에서 미터 단위로.
+ const chips29=(()=>{
+  const c=document.createElement('canvas'),n=512,g=c.getContext('2d');c.width=c.height=n
+  g.fillStyle='rgb(200,200,200)';g.fillRect(0,0,n,n)
+  let q=7;const r=()=>(q=(q*16807)%2147483647)/2147483647
+  const tones=['#f4f2ee','#e6dfd2','#a99b87','#8f8a82','#b7a891','#d9cdb9','#9aa39a','#c2b8a8']
+  // 색마다 한 번에 칠함(칠하기 8번)
+  tones.forEach((tone,m)=>{
+   g.beginPath()
+   for(let i=0;i<880;i++){
+    const x=r()*n,y=r()*n,R=i<110?3.2+r()*2.6:i<380?1.7+r()*1.5:.7+r()*.9,a=r()*6.28,k=4+i%3,v=[]
+    for(let j=0;j<k;j++){const t=a+j/k*6.283+r()*.5,l=R*(.62+r()*.5);v.push([Math.cos(t)*l,Math.sin(t)*l])}
+    for(const X of x<9?[x,x+n]:x>n-9?[x,x-n]:[x])for(const Y of y<9?[y,y+n]:y>n-9?[y,y-n]:[y])v.forEach(([u,w],j)=>j?g.lineTo(X+u,Y+w):g.moveTo(X+u,Y+w))
+   }
+   g.fillStyle=tone;g.fill()
+  })
+  const t=new T.CanvasTexture(c);t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=8;return t
+ })()
  const surfaces=new T.Texture(materials),artwork=new T.CanvasTexture(atlas)
  for(const x of [surfaces,artwork]){x.flipY=false;x.anisotropy=4;x.needsUpdate=true}
- const shade={value:1},data={stocked:{value:stocked},atlas:{value:surfaces},art:{value:artwork},prints:{value:prints},wet:{value:swatches[0]},cement:{value:swatches[1]||swatches[0]},shade}
+ const shade={value:1},data={chips29:{value:chips29},stocked:{value:stocked},atlas:{value:surfaces},art:{value:artwork},prints:{value:prints},wet:{value:swatches[0]},cement:{value:swatches[1]||swatches[0]},shade}
  const solid=new T.ShaderMaterial({uniforms:data,side:T.DoubleSide,vertexShader:`
  attribute vec4 finish;varying vec4 paint;varying vec2 st;
  void main(){paint=finish;st=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}
  `,fragmentShader:`
+ uniform sampler2D chips29;
+ // ---- 바닥 재질 29. p = 미터. 줄눈은 실제 폭(3~5 mm)을 화면 점이 덮는 몫만큼만 칠해서 멀어지면 저절로 옅어짐(떨림·번쩍임 없음).
+ float hash29(vec2 b){return fract(52.982*fract(dot(b,vec2(.06711,.00583))));}
+ float cloud29(vec2 p){vec2 k=floor(p),u=fract(p);u=u*u*(3.-2.*u);return mix(mix(hash29(k),hash29(k+vec2(1,0)),u.x),mix(hash29(k+vec2(0,1)),hash29(k+vec2(1,1)),u.x),u.y)-.5;}
+ float line29(float d,float r,float fw){float a=max(.0004,.75*fw);return (1.-smoothstep(r-a,r+a,d))*min(1.,r/a);}
+ float seam29(vec2 p,vec2 s,float r,vec2 fw){vec2 t=p/s,d=(.5-abs(fract(t)-.5))*s;return max(line29(d.x,r,fw.x),line29(d.y,r,fw.y));}
+ vec3 floor29(float k,vec2 p,vec3 c){
+   vec2 fw=max(fwidth(p),vec2(.0001));float f=max(fw.x,fw.y);
+   float slow=cloud29(p*.55)+.5*cloud29(p*1.7);
+   if(k==60.){ // 마트: 밝은 큰 판 포세린 테라조 0.8 × 0.8 m
+     vec2 s=vec2(.8);float see=1.-smoothstep(.12,.4,f/s.x);
+     vec3 a=texture2D(chips29,p/2.4).rgb/.775;
+     c*=mix(vec3(1.),a,.55)*(1.+.045*(hash29(floor(p/s))-.5)*see+.022*slow);
+     c*=1.-.40*seam29(p,s,.0025,fw);
+   }else if(k==61.){ // 푸드홀 자리: 따뜻한 굵은 돌알 테라조 0.6 × 0.6 m, 두 색 번갈아
+     vec2 s=vec2(.6),b=floor(p/s);float see=1.-smoothstep(.12,.42,f/s.x);
+     vec3 a=texture2D(chips29,p/3.9+.37).rgb/.775;
+     c*=mix(vec3(1.),a,.95)*(1.+((mod(b.x+b.y,2.)-.5)*.075+.03*(hash29(b)-.5))*see+.02*slow);
+     c*=1.-.42*seam29(p,s,.0025,fw);
+   }else if(k==62.){ // 주방·손질실: 미끄럼 방지 타일 0.2 × 0.2 m
+     vec2 s=vec2(.2);float see=1.-smoothstep(.12,.42,f/s.x);
+     vec3 a=texture2D(chips29,p/1.1).rgb/.775;
+     c*=mix(vec3(1.),a,.35)*(1.+.06*(hash29(floor(p/s))-.5)*see+.02*slow);
+     c*=1.-.46*seam29(p,s,.0035,fw);
+   }else if(k==63.){ // 나무 무늬 포세린 1.2 × 0.2 m, 세 줄마다 어긋남
+     vec2 s=vec2(1.2,.2),q=p;float row=floor(q.y/s.y);q.x+=mod(row,3.)*.4;
+     vec2 b=floor(q/s);float see=1.-smoothstep(.12,.42,f/s.y),v=hash29(b)-.5;
+     float grain=cloud29(vec2(q.x*2.1+b.y*7.3,q.y*62.))*(1.-smoothstep(.004,.014,f))+.8*cloud29(vec2(q.x*1.3+b.x*3.1,q.y*17.+b.y*5.))*(1.-smoothstep(.014,.05,f));
+     c*=1.+(.15*v*see+.12*grain)+.015*slow;
+     c*=1.-.42*seam29(q,s,.0018,fw);
+   }else if(k==64.){ // 과자·디저트: 크림 돌판 0.45 m + 모서리 마름모
+     vec2 s=vec2(.45),d=abs(fract(p/s+.5)-.5)*s;float see=1.-smoothstep(.12,.42,f/s.x);
+     c*=1.+.04*(hash29(floor(p/s))-.5)*see+.05*slow;
+     c*=1.-.34*seam29(p,s,.002,fw);
+     c=mix(c,c*vec3(.66,.56,.47),(1.-smoothstep(.048-.75*f,.048+.75*f,d.x+d.y))*min(1.,.048/(.75*f)));
+   }else if(k==65.){ // 빵집: 0.3 m 크림·귀리색 바둑판
+     vec2 s=vec2(.3),b=floor(p/s);float see=1.-smoothstep(.12,.42,f/s.x);
+     c*=mix(vec3(1.),mix(vec3(.9,.86,.79),vec3(1.05,1.045,1.03),mod(b.x+b.y,2.)),see)*mix(vec3(.975,.952,.91),vec3(1.),see);
+     c*=1.+.03*(hash29(b)-.5)*see+.02*slow;c*=1.-.32*seam29(p,s,.002,fw);
+   }else if(k==66.||k==67.){ // 0.6 m 무광 포세린 / 화장실 0.3 m 무광 타일
+     vec2 s=vec2(k==66.?.6:.3);float see=1.-smoothstep(.12,.42,f/s.x);
+     c*=mix(vec3(1.),texture2D(chips29,p/1.7).rgb/.775,.22)*(1.+.05*(hash29(floor(p/s))-.5)*see+.03*slow);
+     c*=1.-.40*seam29(p,s,.0025,fw);
+   }else{ // 68 직원 길·하역장: 콘크리트 위 에폭시, 3 m 마다 수축 줄눈
+     c*=1.+.05*slow+.03*cloud29(p*6.3)*(1.-smoothstep(.03,.12,f));
+     c*=1.-.38*seam29(p,vec2(3.),.004,fw);
+   }
+   return c;
+ }
  uniform sampler2D stocked;uniform sampler2D prints;uniform sampler2D wet;uniform sampler2D cement;uniform sampler2D atlas;uniform sampler2D art;uniform float shade;
  varying vec4 paint;varying vec2 st;
  void main(){
@@ -5074,6 +5141,7 @@ function kitchen26(T,parent,entries,F){
    else if(k==19.){c*=texture2D(wet,st).rgb;}
    else if(k==20.){c*=texture2D(cement,st).rgb;}
    else if(k==21.){c*=texture2D(stocked,st,-.68).rgb;}
+   else if(k>=60.&&k<=68.)c=floor29(k,st,c);
    else if(k==-1.){vec2 b=abs(st-.5)*2.;opacity=.35*(1.-smoothstep(.55,1.,max(b.x,b.y)))*(1.-.37*length(b));}
    else if(k==-2.){opacity=.15+.13*pow(abs(st.x-.5)*2.,4.)+.12*smoothstep(.79,.95,cos(5.*st.x+9.*st.y));}
    else if(k==-3.){c*=.84+.21*smoothstep(.24,.54,st.y)+.08*cos(11.*st.x);}
@@ -5086,7 +5154,7 @@ function kitchen26(T,parent,entries,F){
    #include <encodings_fragment>
  }`})
  const blend=solid.clone();blend.uniforms=data;blend.transparent=true;blend.depthWrite=false;blend.forceSinglePass=true
- const owned=[solid,blend,surfaces,artwork,prints,stocked,...swatches],batches=[]
+ const owned=[solid,blend,surfaces,artwork,prints,stocked,chips29,...swatches],batches=[]
  // 39 · defer allocation until the five visible streams have their actual sizes.
  const lean39=!!(globalThis.ANS_MEMORY39&&underground)
  const used39=new Set()
@@ -5307,9 +5375,16 @@ function kitchen26(T,parent,entries,F){
  }
  const open26=q=>{const more=stairs26.filter(s=>inside26(q[0],s.at)&&!q.slice(1).some(h=>inside26(h,s.at)));return more.length?[...q,...more.flatMap(s=>s.cut)]:q}
  for(let [i,p]of D.ground.entries()){surf('slab'+i,open26(p),baseH-.014,'#e1d9cc',1);area('edge'+i,envelope(p[0]),()=>{direct=true;for(const ring of p)rim(ring,-.23,baseH+.21,'#b0a18a',2)},'ground',0)}
+ // 자료의 무늬 번호가 0(민 색)이던 방과, 화장실·주방에 천 무늬(6)가 깔리던 방의 바닥. [방 이름, 재질 번호(floor29), 색]
+ const FLOOR29=[
+  [/^푸른장 마켓|^한결|^다온|^오늘찬/,60,'#d3cdc1'],[/마당\(좌석/,61,'#cabfac'],
+  [/^물비늘|손질실|조리실|푸드홀 \d|직원식당|쓰레기|^청소/,62,'#b9b5ab'],
+  [/^CAVELIAN|^직원 휴게실/,63,'#bfa27f'],[/^보드레\(|^CRÉMOLLE\(/,64,'#dcd3c4'],[/^밀결/,65,'#d6cbb9'],
+  [/물품 보관함|^수유실/,66,'#cfc9bc'],[/화장실/,67,'#cbc5b9'],[/둘레 복도|직원 복도|검수장/,68,'#9fa19e']]
  for(let [i,[q,n,c,t]]of D.floor.entries()){
   const wetRoom=/샤워|세면·세탁/.test(n)
-  surf('room'+i,open26(q),baseH-.008+i*.000052,wetRoom?'#ffffff':c,wetRoom?19:t,1,wetRoom?1.60:t===6?.43:1.15)
+  const [m29,c29]=wetRoom?[0]:(FLOOR29.find(([r])=>r.test(n))||[0,0]).slice(1)
+  surf('room'+i,open26(q),baseH-.008+i*.000052,wetRoom?'#ffffff':c29||c,wetRoom?19:m29||t,1,wetRoom?1.60:m29?1:t===6?.43:1.15)
  }
  // Solid closure islands from the approved drawing. They remain outside public paths.
  for(let [i,p] of [[[72.657,-0.548],[72.676,-0.524],[75.58,4.303],[75.607,4.332],[75.622,4.345],[75.639,4.356],[75.675,4.372],[75.714,4.382],[75.754,4.383],[75.793,4.376],[75.812,4.37],[75.848,4.352],[75.879,4.327],[75.893,4.312],[75.916,4.279],[75.931,4.242],[75.936,4.223],[75.94,4.183],[75.94,-3.001],[75.944,-3.031],[75.944,-3.054],[75.94,-3.094],[75.94,-5.74],[75.936,-5.779],[75.925,-5.816],[75.906,-5.851],[75.895,-5.866],[75.867,-5.894],[75.851,-5.906],[75.834,-5.916],[75.798,-5.931],[75.779,-5.936],[75.76,-5.939],[75.74,-5.94],[68.225,-5.94],[68.185,-5.936],[68.166,-5.931],[68.147,-5.924],[68.129,-5.915],[68.112,-5.905],[68.096,-5.893],[68.068,-5.864],[68.057,-5.848],[68.039,-5.812],[68.032,-5.793],[68.028,-5.773],[68.025,-5.733],[68.027,-5.713],[68.031,-5.694],[68.036,-5.674],[68.044,-5.656],[68.053,-5.638],[68.064,-5.621]],[[61.056,-10.999],[61.085,-10.982],[65.62,-7.589],[65.636,-7.578],[65.653,-7.569],[65.689,-7.556],[65.708,-7.552],[65.746,-7.549],[65.784,-7.554],[65.803,-7.559],[65.821,-7.566],[65.854,-7.585],[65.87,-7.597],[65.884,-7.61],[65.908,-7.64],[65.925,-7.674],[65.932,-7.692],[65.939,-7.73],[65.94,-7.749],[65.94,-11.74],[65.939,-11.76],[65.936,-11.779],[65.925,-11.817],[65.906,-11.851],[65.895,-11.867],[65.867,-11.895],[65.851,-11.906],[65.817,-11.925],[65.779,-11.936],[65.76,-11.939],[65.74,-11.94],[59.983,-11.94],[59.963,-11.939],[59.924,-11.931],[59.888,-11.916],[59.855,-11.893],[59.84,-11.88],[59.815,-11.849],[59.797,-11.813],[59.786,-11.775],[59.783,-11.735],[59.788,-11.696],[59.801,-11.658],[59.81,-11.64],[59.833,-11.608],[59.862,-11.581],[59.896,-11.56]]].entries()){
