@@ -13,7 +13,7 @@ with sync_playwright() as w:
   p=b.new_page(viewport={'width':780,'height':900});p.set_default_timeout(600000);p.on('pageerror',lambda e:err.append(str(e)[:300]))
   p.goto('http://127.0.0.1:'+os.environ.get('PORT','8977')+'/a26/index.html?people=1'+Q,wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.add_style_tag(content='.ui,.fv,output,nav,button{display:none!important}')
   p.evaluate('async k=>{await enterFloor(k)}',F);p.wait_for_timeout(5000);p.evaluate('async()=>{for(let i=0;i<1200&&!People6.live?.on;i++)await new Promise(r=>setTimeout(r,100))}');p.evaluate('()=>{Day33.seek(800)}');p.wait_for_timeout(3000)
-  print(F,'셰이더',p.evaluate("""()=>{const W=new Map,S=scene;S.traverse(o=>{for(const m of [].concat(o.material||[])){const ps=R.properties?.get(m)?.programs;if(!ps)continue;for(const q of ps.values()){if(!W.has(q))W.set(q,new Set);W.get(q).add((m.name||m.type)+'/'+(o.name||'?'))}}});return JSON.stringify([R.info.programs.length,[...W].filter(([q,s])=>[...s].some(n=>/샘의 방|미디어|물길|천장|매립/.test(n))).map(([q,s])=>[q.id,[...s].slice(0,5)])])}"""),flush=True)
+  print(F,'셰이더',p.evaluate("""()=>{const W=new Map;S.traverse(o=>{for(const m of [].concat(o.material||[])){const ps=R.properties?.get(m)?.programs;if(!ps)continue;for(const q of ps.values()){if(!W.has(q))W.set(q,new Set);W.get(q).add((m.name||m.type)+'/'+(o.name||'?'))}}});return JSON.stringify([R.info.programs.length,[...W].filter(([q,s])=>[...s].some(n=>/샘의 방|미디어|물길|천장|매립/.test(n))).map(([q,s])=>[q.id,[...s].slice(0,5)])])}"""),flush=True)
   for m in range(12):
     r=p.evaluate(RUN,1200);print(F,m+1,json.dumps(r,ensure_ascii=False),flush=True)
     if '굳음' in r:
