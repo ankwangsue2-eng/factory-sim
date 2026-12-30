@@ -7,7 +7,7 @@
 ;(function(G){
 'use strict'
 const stats={on:false,made:0,drawn:0,hit:0,miss:0,back:0,left:0,ms:0,misses:[]}
-const S=G.Shade47={stats,ready:()=>false,focus(){},opened(){},start(){},go(){},step(){}}
+const S=G.Shade47={stats,ready:()=>false,focus(){},opened(){},near(){},start(){},go(){},step(){}}
 const L=G.Link46
 if(G.SHADE&&G.GPU26){G.GPU26.take=(c,v,f,b)=>{G.SHADE.next=[v,f,b||''];return null};return}/* 굽는 중(tools/shade_bake.py) */
 if(/[?&]gpu47=0(&|$)/.test(location.search)||/[?&]shade47=0(&|$)/.test(location.search)||!L?.cold||!G.GPU26)return
@@ -15,6 +15,9 @@ stats.on=true
 const pool=new Map()/* three 가 만든 글(고치기 전) → 맡아 둔 프로그램들 */
 let keys=new WeakMap(),done=new WeakSet()/* 한 번 그려 본 것 */
 const phone=/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent),CAP=phone?360:700
+// 화면을 띄우는 동안에도 다음 층 것을 이어 만들까: 코어가 넉넉한 컴퓨터만(폰·약한 기계는 바깥이 뜬 뒤 쉬는 틈에만)
+const roomy=!phone&&(navigator.hardwareConcurrency||0)>=8
+let near=['1F']/* 곧 갈 만한 층(index.html nearKeys26). 폰은 맨 앞 한 층만 */
 let gl=null,data=null,text=[],plan=[],started=null,floor=null,ready=false,moved=0,warm=[],timer=0,last=null
 const id=(v,f,b)=>v+'\0'+f+'\0'+b
 const glsl=i=>text[i]??=data.S[i].map(k=>data.L[k]).join('\n')
@@ -67,11 +70,16 @@ S.focus=key=>{floor=key;if(started)kick()}
 S.opened=()=>{floor=null}
 // 아직 안 만든 것을 three 가 먼저 만들면 차례에서 뺌(두 벌 안 만들게)
 function drop(v,f,b){const i=plan.findIndex(q=>q.b===b&&q.n===v.length+f.length&&glsl(q.v)===v&&glsl(q.f)===f);if(i>=0)plan.splice(i,1)}
-function next(){
- // 여는 중인 층 것 → 바깥 것 → 여러 층이 함께 쓰는 것부터
- let i=floor?plan.findIndex(q=>q.at.includes(floor)):ready||plan[0]?.at.includes('바깥')?0:-1
- return i<0?null:plan.splice(i,1)[0]
+// 여는 중인 층 것 → 바깥 것 → 곧 갈 만한 층 것(가까운 차례) → 여러 층이 함께 쓰는 것부터(폰은 안 함)
+function pick(){
+ const of=k=>plan.findIndex(q=>q.at.includes(k))
+ if(floor)return of(floor)
+ if(!ready&&plan[0]?.at.includes('바깥'))return 0
+ if(!ready&&!roomy)return -1
+ for(const k of near){const i=of(k);if(i>=0)return i}
+ return ready&&!phone&&plan.length?0:-1
 }
+function next(){const i=pick();return i<0?null:plan.splice(i,1)[0]}
 const calm=()=>performance.now()-moved>700&&!document.hidden
 function step(){
  timer=0
@@ -84,7 +92,7 @@ function step(){
   const p=warm.splice(i,1)[0];if(pool.get(keys.get(p))?.includes(p)&&!done.has(p))touch(p)}
  for(let k=0;k<2&&plan.length&&(busy||!L.busy)&&L.room(busy?4:3);k++){const q=next();if(!q)break;make(q)}
  stats.left=plan.length
- if(plan.length||warm.length)kick(busy?0:30)
+ if(warm.length||(busy?plan.length:pick()>=0))kick(busy?0:30)/* 폰은 가까운 층 것이 끝나면 쉼. 층이 바뀌면 near 가 다시 깨움 */
 }
 function kick(ms=0){if(timer||!started)return;timer=1;if(ms)setTimeout(()=>(G.requestIdleCallback||setTimeout)(step,{timeout:200}),ms);else requestAnimationFrame(step)}
 S.step=()=>{if(started&&(floor||!ready)&&plan.length&&L.room(4)){const q=next();if(q)make(q)}}
@@ -95,10 +103,10 @@ S.start=c=>{
  started=S.file.then(d=>{
   if(!d)return
   data=d;plan=d.P.map(q=>({v:q[0],f:q[1],b:q[2]||'',n:q[4],at:q[3].map(i=>d.K[i])}))
-  if(phone)plan=plan.filter(q=>q.at.length>1||/바깥|1F|B1/.test(q.at[0]))
   kick()
  }).catch(e=>console.warn('[shade47]',e))
 }
+S.near=keys=>{near=phone?keys.slice(0,1):keys;if(ready)kick(400)}
 S.go=()=>{ready=true;moved=performance.now();kick(1500)}/* 바깥이 다 떴음 */
 S.file=fetch('packs/shade47.json?v='+(G.PACKV?.['shade47.json']||'')).then(r=>r.ok?r.json():null).catch(()=>null)
 })(globalThis)

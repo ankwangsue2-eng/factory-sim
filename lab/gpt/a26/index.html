@@ -3972,7 +3972,7 @@ async function loadExterior(){
  await boot.frame()
  dirty=true
  draw()
- boot.done(R);R6Health.done();R6Health.stage='지상';Shade47.go();Open45.commit();if(Open45.active)Prelink26.arm(2500)
+ boot.done(R);R6Health.done();R6Health.stage='지상';Shade47.near(nearKeys26());Shade47.go();Open45.commit();if(Open45.active)Prelink26.arm(2500)
  window.Memory36?.opened('OUT')
  R6Health.spot=()=>({floor:lower||loadingFloor?activeKey:null,pose:readPose(),arm,view,saved:lower&&saved,minute:window.Day33?.minute,speed:window.Day33?.speed,easy:window.Day33?.easy,hold:window.Day33?.paused,paused})
  R6Health.onRestored=async ok=>{
@@ -5436,10 +5436,14 @@ function aheadFloor26(...keys){
   Loader18.fetchAhead(['people',...floorPacks26(key).floorPack,...floorExtras26(key)])
  }
 }
-function aheadNear26(){
+// 곧 갈 만한 층: 바깥에서는 처음 가기 쉬운 층, 층 안에서는 위아래 층
+function nearKeys26(){
  const j=parkingNames.indexOf(activeKey)
- if(!lower||j<0)aheadFloor26('1F','B1','B2')/* 바깥에서: 처음 가기 쉬운 층 */
- else aheadFloor26(...[parkingNames[j+1],parkingNames[j-1]].filter(Boolean))
+ return !lower||j<0?['1F','B1','2F','4F']:[parkingNames[j+1],parkingNames[j-1]].filter(Boolean)
+}
+function aheadNear26(){
+ const keys=nearKeys26();Shade47.near(keys)
+ aheadFloor26(...(phone?keys.slice(0,3):keys))
 }
 window.aheadFloor26=aheadFloor26
 setTimeout(()=>window.ready?.then(ok=>{if(ok)setTimeout(()=>{if(!loadingFloor)aheadNear26();aheadAll47()},4000)}),0)
@@ -5449,8 +5453,8 @@ async function aheadAll47(){
  const wifi=navigator.connection?.type==='wifi'
  if(phone&&!wifi||navigator.connection?.saveData||/[?&]ahead47=0(&|$)/.test(location.search))return
  try{
-  const d=await(await fetch('packs/ahead47.json?v='+packV26('ahead47.json'),{priority:'low'})).json(),j=Math.max(0,parkingNames.indexOf(activeKey))
-  Loader18.fetchFiles([...new Set(Object.keys(d).sort((a,b)=>Math.abs(parkingNames.indexOf(a)-j)-Math.abs(parkingNames.indexOf(b)-j)).flatMap(k=>d[k]))].map(f=>f.startsWith('packs/')&&f.endsWith('?v')?f.slice(0,-1)+'v='+packV26(f.slice(6,-2)):f))
+  const d=await(await fetch('packs/ahead47.json?v='+packV26('ahead47.json'),{priority:'low'})).json(),first=nearKeys26(),j=parkingNames.indexOf(lower&&activeKey||'1F'),far=k=>first.includes(k)?first.indexOf(k)-9:Math.abs(parkingNames.indexOf(k)-j)
+  Loader18.fetchFiles([...new Set(Object.keys(d).sort((a,b)=>far(a)-far(b)).flatMap(k=>d[k]))].map(f=>f.startsWith('packs/')&&f.endsWith('?v')?f.slice(0,-1)+'v='+packV26(f.slice(6,-2)):f))
  }catch{}
 }
 document.addEventListener('click',e=>{if(e.target?.closest?.('.fvn'))setTimeout(()=>{if(FV._open&&!loadingFloor){aheadNear26();const j=parkingNames.indexOf(activeKey);if(lower&&j>=0)aheadFloor26(...[parkingNames[j+2],parkingNames[j-2]].filter(Boolean))}},0)},true)

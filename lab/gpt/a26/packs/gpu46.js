@@ -453,8 +453,8 @@ async function replay(list,my,row,tried){
   }finally{at.update=up;R.state.setScissorTest(false);back();R.setRenderTarget(was)}
   rest=next.concat(rest.slice(i));row.n+=n;row.odd=(row.odd||0)+odd;row.turns++
   if(n||odd){
-   if(!await settle(my))return
-   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms));if(n)many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
+   const c=performance.now()-t;if(!await settle(my))return
+   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms));row.list.push(['되풀이',n,odd,Math.round(tris/1e3),Math.round(mb/1e6),Math.round(c),Math.round(ms)]);if(n)many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
   }
   if(wait.size&&!over){
    const all=[...wait];row.wait=Math.max(row.wait||0,all.length)
@@ -466,7 +466,7 @@ async function replay(list,my,row,tried){
 async function firsts(run,again,my,list){
  if(!firstOn)return
  hook()
- const t0=performance.now(),row=stats.first={n:0,turns:0,longest:0,ms:0}
+ const t0=performance.now(),row=stats.first={n:0,turns:0,longest:0,ms:0,list:[]/* 한 번마다 [길, 새 셰이더, 새 모양, 천 세모, MB, 화면 일꾼 ms, 카드까지 ms] */}
  const tried=new Set()/* 두 번 하지 않게 */
  if(list)await replay(list,my,row,tried)
  if(my!==token||lost())return
@@ -500,8 +500,8 @@ async function firsts(run,again,my,list){
   row.n+=n;row.odd=(row.odd||0)+odd;row.turns++
   if(!n&&!odd&&!wait.size)break
   if(n||odd){
-   if(!await settle(my))return
-   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms))
+   const c=performance.now()-t;if(!await settle(my))return
+   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms));row.list.push(['장면',n,odd,Math.round(tris/1e3),Math.round(mb/1e6),Math.round(c),Math.round(ms)])
    if(n)many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
   }
   if(wait.size&&!left){// 다 될 때까지(또는 0.4초마다 된 것부터) 화면을 붙잡지 않고 기다림
