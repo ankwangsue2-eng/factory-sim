@@ -24,6 +24,7 @@ function lease(T,opt,key,make){
  }
  const mesh=new T.Group(),{min}=Math,bank47={};let last47=null,snap47=null
  const local=Object.create(base)
+ base.data.max48=base.matrices.length
  Object.assign(local,{mesh,shared37:true,props:key==='DAY'?{material:plain}:base.props,
   // 두 박자: keep47 = 지금 다 된 표를 적어 둠, again47 = 쉬는 장에 그 표를 도로 놓고 다시 그릴 준비(관절은 안 풂). 못 하면 false
   keep47(){
@@ -38,7 +39,13 @@ function lease(T,opt,key,make){
    return true
   },
   update(list,hi,clock,mid){last47=[list,hi,clock,mid];snap47=null;return local.update47(list,hi,clock,mid)},
+  // 나눠 셈하기(rest26.js Flow48): 관절만 미리 풂 · 다 된 자세를 적어 둠 · 이어 그림
+  ready48(){settings.pick=opt.pick;settings.retail=opt.retail;if(key!=='DAY'&&key!=='GARAGE')G.People6Kit.setup(!key.startsWith('B'),G.PEOPLE_FLOOR[key]?.ground||0)},
+  pre48(a,time){return base.pre48(a,time)},
+  capture48(){if(!last47)return false;const n=min(400,last47[0].length);G.Flow48.capture(key,last47[0],base.matrices,base.matrices.length/base.max,n);return !!local.keep47()},
+  show48(){if(base.mesh.parent!==mesh||base.last48!==key){if(!local.again47())return false}return G.Flow48.show(key,base.data,G.People6Kit.rows31)},
   update47(list,hi,clock,mid){
+   base.last48=key;G.Flow48?.view(base.data,base.matrices)
    if(base.mesh.parent!==mesh)mesh.add(base.mesh)
    base.props.material=key==='DAY'?plain:tote
    settings.pick=opt.pick;settings.retail=opt.retail

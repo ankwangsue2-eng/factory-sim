@@ -2,7 +2,7 @@
 // packs/people.js 의 빈 Life20 자리에 들어가고, 주차장 차가 쓰는 adapter·garage 는 그대로 둔다.
 ;(function(G,T){
  // 주차장처럼 움직임을 밖에서 계산하는 곳이 몸 그림만 빌려 쓰는 문(packs/cars26.js)
- G.People6Kit={nav38:buildNav,dress,actor46,updateMotion,shift6,staffBatch,personBatch,createProps6,carry6,rng32,reachKit,setup(linear,ground){LINEAR6=linear;GROUND6=ground}}
+ G.People6Kit={rows31,nav38:buildNav,dress,actor46,updateMotion,shift6,staffBatch,personBatch,createProps6,carry6,rng32,reachKit,setup(linear,ground){LINEAR6=linear;GROUND6=ground}}
  const life=G.Life20,flags=new URLSearchParams(location.search)
  if(!life||life.engine6||flags.get('people')!=='1')return
  const rooms=new Map(),CAP=CAP6
@@ -81,7 +81,7 @@
  function chairs9(){const e=live;e.chair9=0;if(flags.get('chair9')==='0'||!e.sim?.seats9)return;const at=e.key==='B1'?G.Unit21?.scene:G.B5.C?.scene;if(!at){e.chair9=undefined;return}let root=at;while(root.parent)root=root.parent
   const V=e.chair9=chairView9(T,root,e.sim.frames[e.key],e.sim.seats9,{ground:G.PEOPLE_FLOOR[e.key].ground,scene:e.scene,redraw:()=>(G.B5?.inner46||G.B5?.resize)?.(),skip:e.hall?.chairs});if(V){const out=e.dispose;e.dispose=()=>{try{V.dispose()}catch(x){console.warn('[사람] 의자 되돌리기',x)}out()}}}
  life.advance=dt=>{if(G.Audit38?.advance(dt,live))return;if(!live?.on||!(dt>0))return;try{if(live.chair9===undefined&&G.B5?.level===live.key&&G.B5.resize)chairs9();G.Audit36?.clock(dt);live.dt36=(live.dt36||0)+dt;if(!live.wired&&G.B5?.level===live.key&&G.B5.resize){const upper=late41(live.key)||G.PEOPLE_FLOOR[live.key].F.retail,shop=upper&&G.B5.C?.['unit'+parseInt(live.key)]
-    const u=upper?(shop?.root&&{scene:shop.root,upper:shop}):live.key==='B1'?G.Unit21:G.B5.C?.unit21;if(u?.scene){live.wired=true;live.shelves(u,()=>(G.B5?.inner46||G.B5?.resize)?.());if(live.hall){const M=G.Moved26||(G.Moved26={ids:new Set(),rev:0}),ids=G.FOODS6_DATA.items.chair.ids,out=live.dispose;for(const i of ids)M.ids.add(i);M.rev++;G.B5.resize();live.dispose=()=>{for(const i of ids)M.ids.delete(i);M.rev++;out()}}}}const L47=G.Lag47;if(L47?.skip('셈')){live.owe47=(live.owe47||0)+dt;return}L47?.did('셈');live.api.advance(dt+(live.owe47||0));live.owe47=0;const t=live.api.stats().time;if(!(t-live.occ26<.25)){live.occ26=t;G.Occupied26?.tick(G.B5?.C)}}catch(e){fail(e)}}
+    const u=upper?(shop?.root&&{scene:shop.root,upper:shop}):live.key==='B1'?G.Unit21:G.B5.C?.unit21;if(u?.scene){live.wired=true;live.shelves(u,()=>(G.B5?.inner46||G.B5?.resize)?.());if(live.hall){const M=G.Moved26||(G.Moved26={ids:new Set(),rev:0}),ids=G.FOODS6_DATA.items.chair.ids,out=live.dispose;for(const i of ids)M.ids.add(i);M.rev++;G.B5.resize();live.dispose=()=>{for(const i of ids)M.ids.delete(i);M.rev++;out()}}}}const L47=G.Lag47;if(G.Flow48?.on){if(!G.Flow48.sim(live,dt))return}else if(L47?.skip('셈')){live.owe47=(live.owe47||0)+dt;return}else{L47?.did('셈');live.api.advance(dt+(live.owe47||0)+(G.Flow48?.owe||0));live.owe47=0;if(G.Flow48)G.Flow48.owe=0}const t=live.api.stats().time;if(!(t-live.occ26<.25)){live.occ26=t;G.Occupied26?.tick(G.B5?.C)}}catch(e){fail(e)}}
  life.paint=(key,renderer,camera)=>{if(!live?.on||live.key!==key)return;try{live.paint(renderer,camera)}catch(e){fail(e)}}
  // 층에 들어갈 때 몸 그림까지 받은 뒤 보여 줌
  life.settle=()=>live||food?Promise.race([Promise.resolve(food).then(()=>live&&Promise.all([live.api.ready,live.loaded])).catch(()=>0),new Promise(r=>setTimeout(r,4000))]):null

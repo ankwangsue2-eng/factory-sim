@@ -16770,10 +16770,29 @@ function environmentCache12(W,C,rig){
  }
  const mat=fullPlane(backdrop,{bg:{value:null},zz:{value:null}},'varying vec2 v;uniform sampler2D bg;uniform highp sampler2D zz;void main(){gl_FragColor=linearToOutputTexel(texture2D(bg,v));gl_FragDepth=texelFetch(zz,ivec2(gl_FragCoord.xy),0).x;}')
  mat.depthWrite=true;mat.depthTest=true;mat.depthFunc=T.AlwaysDepth
+ // 비·꽃잎(ANSSeason34.air48)은 저장한 바깥 그림(cell)을 베낀 데(sky48)에 매 장 얹음: 바깥·층 안은 다시 안 그림. 얹는 차례(바깥 → 비 → 층 안)는 전과 같음
+ let sky48=null
+ function air48(camera){
+  const air=globalThis.ANSSeason34?.air48;mat.uniforms.bg.value=cell.texture
+  if(!air)return
+  if(!sky48||sky48.width!==cell.width||sky48.height!==cell.height){sky48?.dispose();sky48=new T.WebGLRenderTarget(cell.width,cell.height,{depthTexture:cell.depthTexture});sky48.texture.encoding=cell.texture.encoding}
+  const gl=R.getContext(),auto=R.autoClear,P=R.properties;R.autoClear=false
+  try{
+   R.setRenderTarget(sky48);const to=P.get(sky48).__webglFramebuffer
+   gl.bindFramebuffer(gl.READ_FRAMEBUFFER,P.get(cell).__webglFramebuffer);gl.blitFramebuffer(0,0,cell.width,cell.height,0,0,cell.width,cell.height,gl.COLOR_BUFFER_BIT,gl.NEAREST);gl.bindFramebuffer(gl.READ_FRAMEBUFFER,to)
+   R.render(air,camera)
+  }finally{R.autoClear=auto}
+  mat.uniforms.bg.value=sky48.texture
+ }
+ const back48=()=>R.render(backdrop,screen)
+ // 층 안까지 저장한 그림(Still46)을 붙인 뒤: 층 안에 안 가린 곳(깊이가 바깥 그대로인 곳)만 비 얹은 바깥으로 바꿈
+ back48.live=()=>{if(mat.uniforms.bg.value===cell.texture)return;mat.depthFunc=T.EqualDepth;try{R.render(backdrop,screen)}finally{mat.depthFunc=T.AlwaysDepth}}
+ // 저장할 그림을 구울 때는 비 없는 바깥
+ back48.bake=()=>{const v=mat.uniforms.bg.value;mat.uniforms.bg.value=cell.texture;try{R.render(backdrop,screen)}finally{mat.uniforms.bg.value=v}}
  return {
   paint(camera,refresh,photo,patch){
    if(!cell||cell.width!==rt.width||cell.height!==rt.height){
-    cell?.dispose();cell=new T.WebGLRenderTarget(rt.width,rt.height,{depthTexture:new T.DepthTexture(rt.width,rt.height)})
+    sky48?.dispose();sky48=null;cell?.dispose();cell=new T.WebGLRenderTarget(rt.width,rt.height,{depthTexture:new T.DepthTexture(rt.width,rt.height)})
     cell.texture.encoding=T.sRGBEncoding
     mat.uniforms.bg.value=cell.texture;mat.uniforms.zz.value=cell.depthTexture;refresh=true
    }
@@ -16846,6 +16865,7 @@ function environmentCache12(W,C,rig){
    }
    if(lower195)lower195.ghost.show(camera,photo,cell.texture)
    for(let child of W.children)if(child!==inner&&child!==rig&&child!==lower195?.ghost.obj&&child.visible){saved.push(child);child.visible=false}
+   if(wide||court26)mat.uniforms.bg.value=cell.texture;else air48(camera) // 넓게 볼 때의 간추린 바깥(wide·court26)에는 전부터 비를 안 그림
    const color=W.background;W.background=null
    try{
     if(layered){
@@ -16857,11 +16877,11 @@ function environmentCache12(W,C,rig){
       if(office)C.office26.baked={...R.info.render}
      }
      if(two){C.front22.value=null;C.useFront22.value=C.nearFront22.value=false}
-     still46.draw(camera,inner,()=>R.render(backdrop,screen),()=>select21(inner,false,()=>cull195(W,camera,span,()=>office?(wide?wide.floor(W,camera,span,()=>renderOffice(camera,true)):renderOffice(camera,true)):R.render(W,camera),false,Infinity,staffOnly,office)),lower195?.ghost.obj)
+     still46.draw(camera,inner,back48,()=>select21(inner,false,()=>cull195(W,camera,span,()=>office?(wide?wide.floor(W,camera,span,()=>renderOffice(camera,true)):renderOffice(camera,true)):R.render(W,camera),false,Infinity,staffOnly,office)),lower195?.ghost.obj)
      if(office&&build21){
       for(const k of ['calls','triangles','lines','points'])R.info.render[k]+=C.office26.baked[k]
      }
-    }else still46.draw(camera,inner,()=>R.render(backdrop,screen),()=>{
+    }else still46.draw(camera,inner,back48,()=>{
     if(wide&&C.floor12===16)cull195(W,camera,span,()=>wide.floor(W,camera,span,()=>drawWide26(camera)),false,Infinity,true)
     else if(wide)wide.floor(W,camera,span,()=>R.render(W,camera))
     else if(C.floor12===16&&!photo&&camera.isPerspectiveCamera){
@@ -16878,7 +16898,7 @@ function environmentCache12(W,C,rig){
     saved.length=0
    }
   },
-  dispose(){still46.dispose();far28?.dispose();for(const q of officeGroups.values())q.free();officeGroups.clear();bench26?.geometry.dispose();bench26?.material.dispose();bench26?.removeFromParent();bench26=null;site26?.dispose();C.plate22?.dispose();slabDepth?.dispose();C.wallDepth22?.dispose();solids22.clear();zScene.clear();lower195?.free();cell?.dispose();mat.dispose();backdrop.children[0].geometry.dispose()}
+  dispose(){still46.dispose();far28?.dispose();for(const q of officeGroups.values())q.free();officeGroups.clear();bench26?.geometry.dispose();bench26?.material.dispose();bench26?.removeFromParent();bench26=null;site26?.dispose();C.plate22?.dispose();slabDepth?.dispose();C.wallDepth22?.dispose();solids22.clear();zScene.clear();lower195?.free();sky48?.dispose();cell?.dispose();mat.dispose();backdrop.children[0].geometry.dispose()}
  }
 }
 

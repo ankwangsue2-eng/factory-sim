@@ -187,7 +187,7 @@ void main(){
   stats.free=0;if(free)for(const q of free){if(n>=max)break;const k=loose(q,n,px);if(k){n+=k;tri+=loose.tri;stats.free++}}
   if(n){if(typeof rows31==='function')rows31(slotT,n);else slotT.needsUpdate=true}let calls=0;for(const p of passes)if(commit(p))calls++;stats.props=n;stats.calls=calls;stats.triangles=tri;return stats}
  loaded.then(()=>{const r=(D.items.M07_slab?.l||[]).flat().flatMap(v=>v.runs);if(r.length&&r[0][6])uni.slab.value.set(min(...r.map(v=>v[5])),mx(...r.map(v=>v[5]+v[6]-1)))})
- Object.assign(api,{mesh:group,update,loaded,stats,items:IT,passes,slots,uniforms:uni,shaders:[VS,FS],dispose(){for(const p of passes){p.g.dispose();p.mesh.material.dispose()}slotT.dispose();uni.stock.value?.dispose();uni.map.value?.dispose()}})
+ Object.assign(api,{show48:n=>{if(typeof rows31==='function')rows31(slotT,n);else slotT.needsUpdate=true},mesh:group,update,loaded,stats,items:IT,passes,slots,uniforms:uni,shaders:[VS,FS],dispose(){for(const p of passes){p.g.dispose();p.mesh.material.dispose()}slotT.dispose();uni.stock.value?.dispose();uni.map.value?.dispose()}})
  return api
 }
 // ───── 누가 무엇을 드나 ─────

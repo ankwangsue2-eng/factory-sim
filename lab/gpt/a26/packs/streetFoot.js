@@ -473,6 +473,7 @@ window.StreetFoot=(()=>{
    petsBLD?.end()
   }
 
+  const api48={drawn48:null}
   function update(dt,fr,size,target,day,cam){
    const all26=fr;if(/^B\d$/.test(document.body.dataset.floor||'')){under26.fr=fr;fr=under26}
    if(frame!==sim.frame){
@@ -535,9 +536,10 @@ window.StreetFoot=(()=>{
    if(window.MomBLD){lastBLD(actors);hailBLD(actors);dogsBLD(actors,list)}
    if(window.RoadPerf36)RoadPerf36.pedestrians(batch,actors,q)
    const hat=wear(actors);view39?.paint(actors,batch.matrices)
+   api48.drawn48=actors
    return {calls:q.calls+(hat?1:0),tri:q.triangles+hat*hats.geometry.index.count/3,n:actors.length}
   }
-  return {update,totals,living,lates,drivers,actors:batch}
+  return Object.assign(api48,{update,totals,living,lates,drivers,actors:batch})
  }
  return {mount,load}
 })()

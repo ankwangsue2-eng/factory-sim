@@ -456,6 +456,7 @@ function makeView(T,K,world,level,batch=null,ground=0){
  const loaded=batch.loaded.then(()=>{ready=true});let last47=0
  function paint(R,cam,list,t,base){
   if(!ready){base?.();return 0}
+  if(!own&&G.Flow48?.on)G.Flow48.yard=scene // 손에 든 것도 몸과 같이 이어 그림(rest26.js)
   if(last47&&G.People6?.live?.holds47?.()){base?.();const auto=R.autoClear,reset=R.info.autoReset;R.autoClear=false;R.info.autoReset=false;try{R.render(scene,cam)}finally{R.autoClear=auto;R.info.autoReset=reset}return last47} // 두 박자: 쉬는 장
   cam.updateMatrixWorld();frustum.setFromProjectionMatrix(vp.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse))
   const H=R.domElement.clientHeight||R.domElement.height/R.getPixelRatio(),focal=H*.86*cam.projectionMatrix.elements[5],draw=[]

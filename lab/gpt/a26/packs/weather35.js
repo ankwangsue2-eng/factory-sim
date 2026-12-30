@@ -236,6 +236,24 @@ function ink(T,S,name){
   }
   at+=u.n
  }
+ // 모양은 같고 자리만 다른 것(편 우산): 처음 한 번 원점에 만든 점을 옮겨 씀(12/30: 우산 하나에 막대 30개를 매 장 새로 깎아 한 장 4 ms 였음)
+ function moved(key,p,draw){
+  let u=stamps.get(key)
+  if(!u){const start=at;draw();if(stamps.size>240)stamps.clear();u={p:pos.slice(start*3,at*3),c:colors.slice(start*3,at*3),n:at-start};at=start;stamps.set(key,u)}
+  while(at+u.n>cap)grow()
+  colors.set(u.c,at*3);const q=u.p,x=p[0],y=p[1],z=p[2]
+  for(let i=0,j=at*3,n=u.n*3;i<n;i+=3,j+=3){pos[j]=x+q[i];pos[j+1]=y+q[i+1];pos[j+2]=z+q[i+2]}
+  at+=u.n
+ }
+ // 빗물 고리 하나(여섯 모): 네모 여섯을 바로 적음
+ const HX=Array.from({length:7},(_,i)=>cos(PI/3*i)),HY=Array.from({length:7},(_,i)=>sin(PI/3*i))
+ function ripple(x,y,z,u,v,h,s){
+  while(at+36>cap)grow()
+  tri([0,0,0],[0,0,0],[0,0,0],h,s);at-=3;const i0=at*3,r=colors[i0],g=colors[i0+1],b=colors[i0+2];let j=i0
+  const put=(k,e)=>{pos[j]=x+e*HX[k];pos[j+1]=y;pos[j+2]=z-e*HY[k];colors[j]=r;colors[j+1]=g;colors[j+2]=b;j+=3}
+  for(let i=0;i<6;i++){put(i,u);put(i+1,u);put(i+1,v);put(i,u);put(i+1,v);put(i,v)}
+  at+=36
+ }
  // 날씨만 그대로면 늘 똑같은 것(문 앞 매트·우산꽂이·다리)은 처음 만든 점을 베껴 씀(12/27). 이름(key)에 모양을 바꾸는 값을 모두 넣을 것
  let row46='',last46='',skip46=0
  function keep(key,draw){
@@ -270,7 +288,7 @@ function ink(T,S,name){
   }
   return at/3
  }
- return {begin,end,keep,settled,tri,quad,rod,box,patch,stored,dispose(){stamps.clear();if(mesh){mesh.removeFromParent();geometry.dispose()}mat.dispose()}}
+ return {begin,end,keep,moved,ripple,settled,tri,quad,rod,box,patch,stored,dispose(){stamps.clear();if(mesh){mesh.removeFromParent();geometry.dispose()}mat.dispose()}}
 }
 // Right hand 11, left hand 14. Keep shoulder origins, measured bone lengths,
 // original elbow pole side and grip convention of staff6. Matrices are 3x4.

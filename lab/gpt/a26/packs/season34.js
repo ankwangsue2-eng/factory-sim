@@ -614,6 +614,10 @@ function frame(dt,cam,target,span){
  if(Math.floor(was*3)!==Math.floor(rain34.value*3))K.redraw()
  broom.update(clock);steam.update(clock,ppm)
 }
+// 비·꽃잎이 보이는 동안 층(4~8층) 그림이 매 장 바깥부터 통째로 다시 그려졌음(12/30: 한 장 11번 그리기, 차 고르기·그림 올리기까지).
+// 비만 제 장면에 두고, 저장해 둔 바깥 그림 위에 매 장 얹음(commons.js environmentCache12). 끄기 &lag48=0
+const air48=new T.Scene(),lag48=()=>G.ANS_LAG48!==false
+air48.name='S34 · 날리는 것';air48.matrixAutoUpdate=false
 function floor(C,cam,span,t,p,day){
  if(!K)return false
  checkDate()
@@ -622,7 +626,7 @@ function floor(C,cam,span,t,p,day){
  const change=sourceC!==sceneKey39||oldFloor!==stamp
  if(change){
   floorT=t;sourceC=sceneKey39;oldFloor=stamp;apply(K.S);apply(K.D);apply(C.scene)
-  if(precip.parent!==K.S)K.S.add(precip)
+  const home=lag48()?air48:K.S;if(precip.parent!==home)home.add(precip)
   s38?.deck(C,pot)
   if(day!==lastDay)light(day)
  }
@@ -635,7 +639,7 @@ function floor(C,cam,span,t,p,day){
   weatherAt(K.R.domElement.height/span)
  }else precip.visible=false
  floorT=t;if(s38)s38.cut(scat,C.photoExterior?0:f);else scat.visible=f>=4
- return change||sky&&precip.visible
+ return change||!lag48()&&sky&&precip.visible
 }
 function atMinute(t){
  const n=t==null?null:clamp(Math.floor(t/5)*5,0,1440)
@@ -647,7 +651,7 @@ function refresh40(){
  if(precip)weatherAt(K.R.domElement.height/20)
  light(K.day());K.redraw()
 }
-G.ANSSeason34={drop40(c){if(sourceC===c?.scene||sourceC===c?.scene?.id){sourceC=null;oldFloor=-2}},refresh40,start,light,vista,calendar,frame,floor,atMinute,audit,
+G.ANSSeason34={get air48(){return lag48()&&K&&precip?.visible&&precip.parent===air48?air48:null},drop40(c){if(sourceC===c?.scene||sourceC===c?.scene?.id){sourceC=null;oldFloor=-2}},refresh40,start,light,vista,calendar,frame,floor,atMinute,audit,
  get automatic(){return !manual},rain(v){if(G.Weather35){G.Weather35.set(v==null?'자동':v?'비':'맑음');return}shower=v==null?null:!!v;if(K){weatherAt(K.R.domElement.height/20);K.redraw()}},
  pauseAt(t){clock=+t;K?.redraw()}}
 })(window)
