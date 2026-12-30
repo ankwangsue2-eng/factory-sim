@@ -14,7 +14,7 @@ if(/[?&]gpu47=0(&|$)/.test(location.search)||/[?&]shade47=0(&|$)/.test(location.
 stats.on=true
 const pool=new Map()/* three 가 만든 글(고치기 전) → 맡아 둔 프로그램들 */
 let keys=new WeakMap(),done=new WeakSet()/* 한 번 그려 본 것 */
-const phone=/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent),CAP=phone?360:700
+const phone=/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent),CAP=phone?360:900
 // 화면을 띄우는 동안에도 다음 층 것을 이어 만들까: 코어가 넉넉한 컴퓨터만(폰·약한 기계는 바깥이 뜬 뒤 쉬는 틈에만)
 const roomy=!phone&&L.roomy
 let near=['1F']/* 곧 갈 만한 층(index.html nearKeys26). 폰은 맨 앞 한 층만 */
