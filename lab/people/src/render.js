@@ -54,7 +54,9 @@ let turn6=0
 const all6=a=>!!a.target||a.pose===14||a.state==='eat'
 const kind6=a=>a.pose+(a.target?64:0)+(a.play6?128:0)+(a.goal?256:0)+(a.sit4>=.99?1024:a.sit4>.01?512:0)/* 선 몸(0)과 다 앉은 몸(1)이 같은 값이라, 앉은 사람을 서 있던 관절로 한 장 그렸음(16층 메뉴 보는 손님) */
 function reuse6(a,i,out,styles,time){
- const m=a.mat6,h=a.screenHeight;if(!m||a.cue29||h>=60)return false
+ const m=a.mat6,h=a.screenHeight;if(!m||a.cue29)return false
+ if(m.pre48===time&&m.kind===kind6(a)&&Math.abs((a.sit4||0)-m.sit)<1e-6&&a.rx===m.x&&a.ry===m.z&&(a.lift6||0)===m.y){out.set(m.o,i*ROW);styles.set(m.s,i*20);m.used=time;return true} // 앞 장들에서 미리 풀어 둔 관절(rest26.js Flow48)
+ if(h>=60)return false
  const past=time-m.t;if(!(past>=0&&past<.6))return false
  // 자세가 바뀌었으면 한 틀 거르는 동안(0.12초)에도 다시 풂: 앉은 것으로 바뀐 손님이 선 관절로 한 장 그려졌음(16층 메뉴 보는 손님 80·77)
  if(m.kind!==kind6(a))return false
@@ -72,12 +74,12 @@ function reuse6(a,i,out,styles,time){
  m.used=time
  return true
 }
-function keep6(a,i,out,styles,time){
- if(a.screenHeight>=60)return
+function keep6(a,i,out,styles,time,pre=false){
+ if(a.screenHeight>=60&&!pre)return
  const m=a.mat6||(a.mat6={o:new Float32Array(ROW),s:new Float32Array(20),t:0,x:0,y:0,z:0,walk:0,kind:0,sit:0,used:-1})
  globalThis.Calc46?.(a,m,out,i*ROW,time) // 재기용: 다시 풀기 바로 전의 어긋남(tools/pose_gap.py)
  m.o.set(out.subarray(i*ROW,i*ROW+ROW));m.s.set(styles.subarray(i*20,i*20+20));m.t=time
- m.x=a.rx;m.y=a.lift6||0;m.z=a.ry;m.walk=a.walk;m.kind=kind6(a);m.sit=a.sit4||0;m.used=-1
+ m.x=a.rx;m.y=a.lift6||0;m.z=a.ry;m.walk=a.walk;m.kind=kind6(a);m.sit=a.sit4||0;m.used=-1;m.pre48=pre?time:undefined
 }
 function createPose(){
  const rig=createRig()
