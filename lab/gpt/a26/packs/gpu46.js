@@ -572,9 +572,12 @@ let came46=false/* 이번 장에 새 셰이더를 하나 그렸나 */
 // 이미 보이던 물건이 다른 셰이더로 바뀌어야 할 때(등이 하나 늘거나 줄 때·바깥 보도에도 같은 사람이 나올 때): 빼면 깜박이므로,
 // 이번 장을 화면에 내보내지 않고 앞 화면을 둔 채 셰이더가 될 때까지(3초까지) 기다렸다 다시 그림(12/29 지하 1층 들어간 6~15초 뒤 2.5초 멈춤)
 const hold46=new Map();let waited46=new WeakSet(),mute46=null
-function keep46(p){
+const held46=[];stats.waits=held46/* 화면을 붙든 일 스무 번까지: 까닭·ms·무엇 */
+let hold0=0,name46=''
+const log46=(why,t0,what)=>{const ms=Math.round(performance.now()-t0);if(ms<100)return;held46.push({why,ms,at:Math.round(performance.now()),what});if(held46.length>20)held46.shift()}
+function keep46(p,o,scene){
  if(ready46(p)||waited46.has(p)||!R.getRenderTarget())return true/* 화면에 바로 그리는 중이면 예전처럼 */
- if(!hold46.has(p)){hold46.set(p,performance.now());stats.hold=(stats.hold||0)+1}
+ if(!hold46.has(p)){if(!hold46.size){hold0=performance.now();name46=''}hold46.set(p,performance.now());stats.hold=(stats.hold||0)+1;name46+=(o?.name||o?.type||'?')+'/'+(o?.material?.name||p.name)+'/'+p.cacheKey.length+(G.Link46?.waits(p.program)?'/줄':'/만드는 중')+' · '}
  if(!mute46){
   const c=R.clear,d=R.renderBufferDirect
   R.clear=function(...v){if(R.getRenderTarget())c.apply(R,v)};R.renderBufferDirect=function(...v){if(R.getRenderTarget())d.apply(R,v)}
@@ -587,12 +590,13 @@ function holding(){
  const t=performance.now()
  for(const [p,at] of hold46)if(!ready46(p)&&!over46(p,t,at))return true
  for(const p of hold46.keys())waited46.add(p)
+ log46('셰이더',hold0,name46)
  hold46.clear();if(lower&&!loadingFloor)B5?.resize();dirty=true
  return false
 }
 function soft(p,scene,o,had){
  if(known.has(p)||G.Shade47?.ready(p.program)||!(scene?.children?.length>1)/* 장면 없이 그리면 three 가 children 없는 빈 장면을 넘김 → 지하 2~5층이 안 열렸음(12/30) */||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return true
- if(had&&(R.getRenderTarget()||drawn.has(o)))return keep46(p)/* 화면에 바로 그리는 층(지하 1층)에서 아직 한 번도 안 보인 물건은 아래처럼 늦게 나타나게 */
+ if(had&&(R.getRenderTarget()||drawn.has(o)))return keep46(p,o,scene)/* 화면에 바로 그리는 층(지하 1층)에서 아직 한 번도 안 보인 물건은 아래처럼 늦게 나타나게 */
  const t=performance.now(),at=pend46.get(p)
  if(ready46(p)){// 다 된 것도 처음 그리는 순간이 무거우므로 한 장에 하나만
   if(!came46||at!==undefined&&t-at>LATE){came46=true;return true}
@@ -625,7 +629,7 @@ function queued(){
  if(!fence46)return false
  if(fence46.f&&gl.getSyncParameter(fence46.f,gl.SYNC_STATUS)!==gl.SIGNALED&&performance.now()-fence46.t<8000)return true
  if(fence46.f)gl.deleteSync(fence46.f)
- fence46=null
+ log46('카드',fence46.t,'남은 '+guard46);fence46=null
  return false
 }
 // 화면이 다 그려져 멈춘 때까지 기다림(사진 찍는 검사용). 검사는 정해진 초 대신 이것을 기다릴 것
