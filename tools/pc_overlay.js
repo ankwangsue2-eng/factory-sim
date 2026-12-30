@@ -5,10 +5,10 @@ window.PCO=async(sha,files,more='')=>{
  const raw='https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/'+sha+'/lab/gpt/a26/',map={}
  const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return r.text()}
  await Promise.all(files.map(async f=>{map[f]=URL.createObjectURL(new Blob([await get(raw+'packs/'+f)],{type:'text/javascript'}))}))
- const swap=u=>{const m=/(?:^|\/)packs\/([^?"'\s]+\.js)/.exec(String(u));return m&&map[m[1]]||u}
+ const swap=u=>{const m=/(?:^|\/)packs\/([^?"'\s]+\.(?:json|js))/.exec(String(u));return m&&map[m[1]]||u}
  let html=await get(raw+'index.html')
  const head=`<script>(${(M)=>{
-  const files=M,swap=u=>{const m=/(?:^|\/)packs\/([^?"'\s]+\.js)/.exec(String(u));return m&&files[m[1]]||u};window.__swapped=[]
+  const files=M,swap=u=>{const m=/(?:^|\/)packs\/([^?"'\s]+\.(?:json|js))/.exec(String(u));return m&&files[m[1]]||u};window.__swapped=[]
   const d=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src')
   Object.defineProperty(HTMLScriptElement.prototype,'src',{configurable:true,get:d.get,set(v){const s=swap(v);if(s!==v)__swapped.push(String(v));d.set.call(this,s)}})
   const w=document.write.bind(document);document.write=(...a)=>w(...a.map(s=>String(s).replace(/src="([^"]+)"/g,(q,u)=>{const s2=swap(u);if(s2!==u)__swapped.push(u);return 'src="'+s2+'"'})))
@@ -29,3 +29,4 @@ window.PCFsrc=async(k,near=22)=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),q=
  const t=performance.now();if(window.activeKeyPCF!==k)await enterFloor(k);const o={층:k,연:+((performance.now()-t)/1000).toFixed(2)};await w(6000);const p0=readPose().slice()
  const go=async f=>{__shim.log.length=0;const T=performance.now();while(performance.now()-T<3500){f&&f();await w(8)}return st()}
  o.넓게=await go();o.돌림=await go(()=>{const p=readPose().slice();p[3]+=.01;setPose(p);dirty=true});const p=p0.slice();p[5]=near;setPose(p);dirty=true;await w(4000);o.가까이=await go();o.가까이돌림=await go(()=>{const p=readPose().slice();p[3]+=.01;setPose(p);dirty=true});setPose(p0);dirty=true;return JSON.stringify(o)}
+window.PCS=()=>{if(window.__shim)return;let q=new Map,id=1e6,last=0;const S=window.__shim={log:[]};window.requestAnimationFrame=f=>{q.set(++id,f);return id};const C=cancelAnimationFrame.bind(window);window.cancelAnimationFrame=i=>{if(!q.delete(i))C(i)};const pump=()=>{const t=performance.now();if(t-last>=15.6&&q.size){const gap=t-last;last=t;const a=[...q.values()];q.clear();for(const f of a)try{f(t)}catch(e){console.error(e)}S.log.push([Math.round(t),+gap.toFixed(1),+(performance.now()-t).toFixed(1)])}setTimeout(pump,1)};pump()}
