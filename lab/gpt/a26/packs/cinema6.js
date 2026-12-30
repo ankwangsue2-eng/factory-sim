@@ -744,7 +744,9 @@ function install(){
     if(dist(u,v)<near**2&&(!lobby||dist(u,v)<dist(a,b)-.02))conflict=true // 한 줄로 같은 빠르기로 가면 간격이 그대로
    }
    if(!conflict||(!lobby||go&&run)&&max(p,q)<.57**2)continue // 계산대에 선 앞사람이 돌아 나올 때는 뒷사람이 다가서지 않고 줄 자리에서 끝까지 기다림
-   const wait=lobby&&go!==run?go?a:b:a.k!=='walk'&&q>.57**2?b:b.k!=='walk'&&p>.57**2?a:p<q?a:b
+   // 한 줄로 앞뒤로 가는 둘은 언제나 뒷사람이 기다림: 에스컬레이터에 막 타려는 앞사람이 뒷사람에게 양보하느라 끝없이 서 있어, 뒤로 몇 명이 한 자리에 겹쳤음(8층 내려가는 곳, 12/30)
+   const fore=go&&run&&face(a,b)>.7?(b.x-a.x)*sin(a.q.yaw)-(b.y-a.y)*cos(a.q.yaw):0
+   const wait=!lobby&&abs(fore)>.3?fore>0?a:b:lobby&&go!==run?go?a:b:a.k!=='walk'&&q>.57**2?b:b.k!=='walk'&&p>.57**2?a:p<q?a:b
    wait.r.yield42=true
    if(lobby&&go!==run)wait.r.for42=(wait===a?b:a).id
   }

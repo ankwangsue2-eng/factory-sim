@@ -38,4 +38,5 @@ if(whole)console.log('옆걸음',JSON.stringify(FT.report(+process.env.TOP||14))
 // 같은 푸드홀 인스턴스에서 주문, 반납, 세척 장부까지 대조한다.
 const hallAudit=hall.check()
 console.log('음식 장부',JSON.stringify(hallAudit))
-if(!q.ok||!hallAudit.ok)process.exitCode=1
+// 장부뿐 아니라 벽·겹침·순간이동·30초 갇힘도 불합격(전에는 적기만 했음, 12/30)
+if(!q.ok||!hallAudit.ok||r.wall+r.touch+r.swept+r.jump+r.invalid)process.exitCode=1

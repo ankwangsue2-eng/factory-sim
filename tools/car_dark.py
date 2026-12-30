@@ -13,4 +13,5 @@ for f in sorted(glob.glob(sys.argv[1]+'/벌_*.png')):
       L,n=N.label((on<60)&(off-on>25));v.append(100*max(N.sum(L>0,L,range(1,n+1)),default=0)/40000)
     r.append(float(round(min(v),2)))
   no=f[-6:-4];x=max(r);print(no,'까만 덩어리 %',r,'불합격' if x>.28 else '');bad+=[no] if x>.28 else []
+if not glob.glob(sys.argv[1]+'/벌_*.png'):bad.append('사진 없음')
 print('불합격',bad);sys.exit(bool(bad))

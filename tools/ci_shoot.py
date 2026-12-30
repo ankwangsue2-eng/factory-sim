@@ -203,3 +203,4 @@ with sync_playwright() as w:
   except Exception as e:R['오류'].append('멈춤: '+str(e)[:300])
   b.close()
 json.dump(R,open(f'{out}/{fl}.json','w'),ensure_ascii=False,indent=1);P(json.dumps(R,ensure_ascii=False))
+sys.exit(1 if R['오류'] or not R['사진'] else 0) # 전에는 화면 오류가 나도 끝값이 늘 0 이라 초록불이었음(12/30)

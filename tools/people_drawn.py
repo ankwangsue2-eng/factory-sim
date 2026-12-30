@@ -35,6 +35,7 @@ JS='''async([key,ground])=>{const T=THREE,X0=255,Z0=-68,U=.05,W=1800,H=2120,lo=n
  const cat=new Uint8Array(W*H*3);cat.set(lo);cat.set(hi,W*H);cat.set(who,W*H*2);const gz=new Uint8Array(await new Response(new Blob([cat]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let s='';for(let i=0;i<gz.length;i+=8192)s+=String.fromCharCode(...gz.subarray(i,i+8192))
  const stalls=(q.C?.stalls26||[]).map(s=>({id:s.id,sex:s.sex,rect:s.rect,h:s.h}))
  return {b:btoa(s),list,n,meshes,names:Object.entries(names).sort((a,b)=>b[1]-a[1]).slice(0,40),stalls,rootAt:kinds,dark}}'''
+fail=[]
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for fl in sys.argv[2:]:
@@ -42,6 +43,7 @@ with sync_playwright() as w:
     try:
       p.goto('http://127.0.0.1:8977/a26/index.html',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.evaluate('async k=>{await enterFloor(k)}',fl);p.wait_for_timeout(2500)
       g=json.load(open(f'lab/people/floors/{fl}.json'))['ground'];r=p.evaluate(JS,[fl,g]);open(f'{out}/{fl}_자국.bin.gz','wb').write(base64.b64decode(r.pop('b')));json.dump(r,open(f'{out}/{fl}_자국.json','w'),ensure_ascii=False);print(fl,'세모',r['n'],'묶음',r['meshes'],r['rootAt'],'안 그려짐',len(r['dark']),'칸',len(r['stalls']),'오류',err[:3],round(time.time()-t),'초',flush=True)
-    except Exception as e:print(fl,'실패',str(e)[:400],err[:3],flush=True)
+    except Exception as e:print(fl,'실패',str(e)[:400],err[:3],flush=True);fail.append(fl)
     p.close()
   b.close()
+sys.exit(1 if fail else 0)
