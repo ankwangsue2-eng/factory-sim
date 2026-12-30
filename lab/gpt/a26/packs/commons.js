@@ -955,7 +955,7 @@ async function pack11(C,keep,exterior=false){
  }
  const inv=new T.Frustum(),mat=new T.Matrix4(),s=new T.Sphere()
  C.packed=detail
- const layers47=[...new Set(detail.flatMap(d=>d.ranges.map(a=>a.layer)))];let pick47=null,was47=''
+ const layers47=[...new Set(detail.flatMap(d=>d.ranges.map(a=>a.layer)))];let pick47=null,was47='',pick48=null
  C.refresh=(camera,span)=>{
   C.scene.updateMatrixWorld(true)
   inv.setFromProjectionMatrix(mat.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse).multiply(C.scene.matrixWorld))
@@ -966,9 +966,19 @@ async function pack11(C,keep,exterior=false){
   const distant199=(C.ground199||!!C.section12?.schedule20)&&span>36,plan199=distant199&&eye.y>.99995
   let faces=0
   // 보는 자리·보이는 겹·밤낮이 그대로이고 그 뒤로 차례표를 아무도 안 건드렸으면 다시 고르지 않음(2층은 바닥에 가린 것까지 봐서 뺌, 12/29)
-  const face47=[camera.matrixWorld.elements[0],camera.matrixWorld.elements[1],camera.matrixWorld.elements[6],camera.matrixWorld.elements[12],camera.matrixWorld.elements[14],span].join(),turning47=globalThis.ANS_LAG47!==false&&face47!==was47;was47=face47;C.late47=turning47&&C.floor12===2
+  const face47=[camera.matrixWorld.elements[0],camera.matrixWorld.elements[1],camera.matrixWorld.elements[6],camera.matrixWorld.elements[12],camera.matrixWorld.elements[14],span].join(),turning47=globalThis.ANS_LAG47!==false&&face47!==was47;was47=face47;C.late47=turning47&&(C.floor12===2||globalThis.ANS_LAG48!==false)
   const seen47=globalThis.ANS_LAG47!==false&&camera.isOrthographicCamera&&C.floor12!==2?[...inv.planes.flatMap(p=>[p.normal.x,p.normal.y,p.normal.z,p.constant]),eye.x,eye.y,eye.z,span,innerHeight,C.night<.15,!!C.deck25,!!(C.ground199||C.section12?.schedule20),...layers47.map(k=>C.groups[k].visible)]:null
-  const hold47=seen47&&pick47&&seen47.every((v,i)=>v===pick47.key[i])&&detail.every((d,i)=>{const q=pick47.at[i];return d.g.index.version===q[0]&&d.g.drawRange.count===q[1]&&d.g.drawRange.start===0&&d.mesh.visible===q[2]})
+  // 돌리고 미는 동안(12/31): 화면 둘레와 보는 방향을 넉넉히(5도·폭의 12 %) 잡아 한 번 고르고, 그 안에서 움직이는 장에는 그대로 씀.
+  // 넉넉히 고른 것은 꼭 필요한 것을 모두 품으므로 그림은 같고, 멈추면 전처럼 꼭 맞게 다시 고름. 끄기 &lag48=0
+  const loose48=globalThis.ANS_LAG48!==false&&turning47&&camera.isOrthographicCamera&&camera.top>0
+  const same48=[innerHeight,C.night<.15,!!C.deck25,distant199,plan199,span>=13,...layers47.map(k=>C.groups[k].visible)]
+  if(loose48&&pick48&&eye.dot(pick48.eye)>.9962&&span>pick48.span*.93&&span<pick48.span*1.07&&same48.every((v,i)=>v===pick48.same[i])&&detail.every((d,i)=>{const q=pick48.at[i];return d.g.index.version===q[0]&&d.g.drawRange.count===q[1]&&d.g.drawRange.start===0&&d.mesh.visible===q[2]})){
+   let inside=true;const M=mat.clone().invert()
+   for(let k=0;k<8&&inside;k++){s.center.set(k&1?1:-1,k&2?1:-1,k&4?1:-1).applyMatrix4(M);for(const q of pick48.planes)if(q.distanceToPoint(s.center)<0){inside=false;break}}
+   if(inside){pick47=null;C.pick48=(C.pick48||0)+1;return}
+  }
+  const planes48=loose48?inv.planes.map(q=>{q.constant+=span*.12;return q.clone()}):null,wide48=loose48?.09:0,mm48=loose48?mm*.93:mm
+  const hold47=!loose48&&seen47&&pick47&&seen47.every((v,i)=>v===pick47.key[i])&&detail.every((d,i)=>{const q=pick47.at[i];return d.g.index.version===q[0]&&d.g.drawRange.count===q[1]&&d.g.drawRange.start===0&&d.mesh.visible===q[2]})
   if(hold47)faces=pick47.faces
   else for(let {mesh,g,indices,ranges} of detail){
    let run0=0,run1=0 // 잇달아 붙은 조각은 한 번에 베낌
@@ -1009,13 +1019,15 @@ async function pack11(C,keep,exterior=false){
      const N=g.attributes.normal.array
      for(let j=i;j<i+36;j+=12){
       const k=indices[j]*3
-      if(distant199&&Math.abs(N[k+1])<.001&&(Math.abs(eye.x*N[k]+eye.z*N[k+2])*a.len)<mm*.23)continue
-      const start=j+(eye.x*N[k]+eye.y*N[k+1]+eye.z*N[k+2]<0?6:0)
+      if(distant199&&Math.abs(N[k+1])<.001&&((Math.abs(eye.x*N[k]+eye.z*N[k+2])+wide48)*a.len)<mm48*.23)continue
+      const turn48=eye.x*N[k]+eye.y*N[k+1]+eye.z*N[k+2]
+      if(wide48&&Math.abs(turn48)<wide48){for(let b=0;b<12;b++)dst[cursor++]=indices[j+b];continue} // 곧 돌아 보일 수 있는 옆면은 양쪽 다
+      const start=j+(turn48<0?6:0)
       for(let b=0;b<6;b++)dst[cursor++]=indices[start+b]
      }
      continue
     }
-    if(distant199&&a.small&&!a.flora&&!a.closed&&l>12&&a.len<mm*48){
+    if(distant199&&a.small&&!a.flora&&!a.closed&&l>12&&a.len<mm48*48){
      if(run1>run0){dst.set(indices.subarray(run0,run1),cursor);cursor+=run1-run0;run0=run1=0}
      const p=g.attributes.position.array
      for(let k=i;k<i+l;k+=3){
@@ -1023,7 +1035,7 @@ async function pack11(C,keep,exterior=false){
       const x=p[v]-p[u],y=p[v+1]-p[u+1],z=p[v+2]-p[u+2]
       const X=p[h]-p[u],Y=p[h+1]-p[u+1],Z=p[h+2]-p[u+2]
       const area=(y*Z-z*Y)*eye.x+(z*X-x*Z)*eye.y+(x*Y-y*X)*eye.z
-      if(Math.abs(area)<mm*mm*.28)continue
+      if(Math.abs(area)<mm*mm*.28&&(!wide48||Math.abs(area)+wide48*(Math.abs(y*Z-z*Y)+Math.abs(z*X-x*Z)+Math.abs(x*Y-y*X))<mm48*mm48*.28))continue
       dst[cursor++]=indices[k];dst[cursor++]=indices[k+1];dst[cursor++]=indices[k+2]
      }
      continue
@@ -1085,7 +1097,8 @@ async function pack11(C,keep,exterior=false){
    const tri=g=>(g.index?.count||g.attributes.position.count)/3
    if(a.parent.visible)faces+=k*tri(mesh.geometry)+(fm?q*tri(fm.geometry):0)
   }
-  C.peopleLimit=Math.max(0,44500-faces)
+  if(!loose48)C.peopleLimit=Math.max(0,44500-faces)
+  pick48=loose48?{eye:eye.clone(),span,planes:planes48,same:same48,at:detail.map(d=>[d.g.index.version,d.g.drawRange.count,d.mesh.visible])}:null
  }
  C.free=()=>{
   for(let s of C.screens){if(s.video){s.video.onerror=s.video.onloadedmetadata=null;s.video.pause();s.video.removeAttribute('src');s.video.load()}}
@@ -16657,10 +16670,14 @@ function environmentCache12(W,C,rig){
    o.name.startsWith("AN’s · 금속")||o.userData.wall18||
    o.name==='R11 solid'||o.name==='R11 lamp'
  }
+ const churn48=new WeakMap()
  function still21(force){
   const list=[]
   C.scene.traverseVisible(o=>{if(canBake21(o))list.push(o)})
   const state05=C.deck25?[C.deck25.service.phase,C.deck25.service.alarm,day].join('/'):''
+  // 문이 도는 동안처럼 점·차례가 자꾸 바뀌는 것은 굽지 않고 매 장 그림: 전에는 문 하나가 움직이는 내내 바깥까지 통째로 다시 구웠음(2층 가까이, 12/31). 2초 잠잠하면 다시 구움
+  if(globalThis.ANS_LAG48!==false){const t=performance.now();let k=0;for(const o of list){const v=[o.geometry.attributes.position.version,o.geometry.index?.version,o.instanceMatrix?.version].join(),q=churn48.get(o);if(!q)churn48.set(o,{v,t:-1e9,n:0});else if(q.v!==v){q.n=t-q.t<600?q.n+1:1;q.v=v;q.t=t}
+   const w=churn48.get(o);if(w.n>2&&t-w.t<2000)continue;list[k++]=o}list.length=k}
   const tag=state05+list.map(o=>[o.id,o.geometry.attributes.position.version,o.geometry.index?.version,o.instanceMatrix?.version,o.instanceColor?.version,o.material.version].join('.')).join('/')
   if(!force&&tag===state21)return false
   state21=tag;fixed21.clear()

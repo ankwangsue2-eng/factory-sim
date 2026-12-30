@@ -38,7 +38,7 @@ function hands(batch,list,level,time){
    }else if(w.phase==='service'||w.kind==='snow'&&outside){
     const b=pt(.65,.04,.28*sin(time*3.75)),p=pt(.11,1.38,-.12)
     hand(false,V(b,p,.78));hand(true,V(b,p,.47))
-    props38.push({type:1,b,p,yaw,winter:w.kind==='snow'})
+    props38.push({type:1,i,left:false,b,p,yaw,winter:w.kind==='snow'})
    }
    continue
   }
@@ -47,7 +47,7 @@ function hands(batch,list,level,time){
   // 우산·잔은 빈손으로 듦. 두 손에 다 짐이 있으면 드는 쪽 봉투를 팔꿈치에 걸게 함(lift48 → props6.js). 전에는 봉투 든 손을 그대로 치켜들어 큰 쇼핑백이 가슴 높이 우산 손에 매달려 따라다녔음(4층 마당 206, 12/30)
   const held=s=>(a.carry6||[]).filter(q=>!q.off&&q.side===s&&/^(hand|cup|forearm|phone|umbrella)$/.test(q.how)),took=[]
   const pick=s=>{const free=[s,-s].filter(v=>!took.includes(v)),v=free.find(v=>!held(v).length)??free.find(v=>held(v).every(q=>q.how==='hand'))??free[0];took.push(v);if(held(v).length){if(a.lift48?.t!==time)a.lift48={t:time,s:[]};a.lift48.s.push(v)}return v}
-  if(m||a.slot?.out8&&a.state==='sit'){const s=pick(-1);props38.push({type:2,p:hand(s>0,pt(.35*S,(1.12-(a.sit4||0)*.33)*S,.17*s*S))})}
+  if(m||a.slot?.out8&&a.state==='sit'){const s=pick(-1);props38.push({type:2,i,left:s>0,p:hand(s>0,pt(.35*S,(1.12-(a.sit4||0)*.33)*S,.17*s*S))})}
   // 걷다 잠깐 서도(일행이 서로 기다릴 때 한 걸음마다 섬) 3초는 우산을 그대로 듦: 전에는 설 때마다 우산이 사라졌다 나타나고 팔이 오르내렸음(4층 249, 12/30)
   if(a.goal)a.brella48=time
   if(outside&&st.p>.01&&time-(a.brella48??-9)>=0&&time-(a.brella48??-9)<3&&!(a.sit4>.05)){
@@ -55,13 +55,15 @@ function hands(batch,list,level,time){
    const clear=sim.sites.every(e=>e.f!==n||!e.radius||e.fold>.8||hypot(x-e.x,y-e.y)>e.radius+.33)
    const u=sm(st.p,.2,1.3)*sm(door,.76,1.69)*(clear?1:0)
    const s=u>.02?pick(1):0
-   if(s)props38.push({type:3,p:hand(s>0,pt(.16*S,1.16*S,.19*s*S)),u,color:a.id%2?0x406b84:0xaa594d})
+   if(s)props38.push({type:3,i,left:s>0,p:hand(s>0,pt(.16*S,1.16*S,.19*s*S)),u,color:a.id%2?0x406b84:0xaa594d})
   }
  }
  if(batch.data)batch.data.needsUpdate=true
 }
 function handProps(g,f){
- if(propsFloor===f)for(const o of props38){
+ const F=G.Flow48,late=F?.on&&(o=>{const d=F.lag(F.has,o.i,o.left?14:11);return d?p=>[p[0]+d[0],p[1]+d[1],p[2]+d[2]]:p=>p}) // 몸이 두 자세 사이를 이어 가는 동안 손을 따라감
+ if(propsFloor===f)for(const q of props38){
+  const m=late&&q.i!=null?late(q):null,o=m?{...q,p:m(q.p),b:q.b&&m(q.b)}:q
   if(o.type===1){
    const {p,b,yaw,winter}=o
    g.rod(b,p,.017,0xa5b9be);g.rod(V(b,p,.81),p,.025,0x164951)
@@ -70,10 +72,11 @@ function handProps(g,f){
   }else if(o.type===2){
    const p=up(o.p,-.05)
    g.rod(p,up(p,.128),.038,CREAM,10,.05);g.rod(up(p,.128),up(p,.14),.054,0x6b3925,10)
-  }else G.Weather35.setWeatherGear(g,o.p,o.u,0,o.color,0,.04)
+  }else if(G.ANS_LAG48===false||!g.moved)G.Weather35.setWeatherGear(g,o.p,o.u,0,o.color,0,.04)
+  else{const u=Math.round(o.u*80)/80;g.moved('우산/'+u+'/'+o.color,o.p,()=>G.Weather35.setWeatherGear(g,[0,0,0],u,0,o.color,0,.04))}
  }
  // 두세 박자(rest26.js)의 쉬는 장에는 사람 쪽이 새로 안 적으므로 지우지 않음(지우면 우산이 한 장 걸러 사라짐)
- const B=G.Lag47?.beat;if(!(B?.on&&B.n-B.done.무리<4))props38.length=0
+ const B=G.Lag47?.beat;if(!G.Flow48?.on&&!(B?.on&&B.n-B.done.무리<4))props38.length=0
 }
 function register(list,g,data){
  if(!on()||!g?.attributes?.position)return
@@ -121,7 +124,7 @@ function align(reset=false){
  // 12/29(렉): 비가 오거나 마르는 내내 젖은 정도가 매 장 1/1000 씩 바뀌어, 그때마다 마당 나무 색 전부를 다시 칠하고(한 장 8~16 ms) 바깥까지 통째로 다시 그렸음
  // → 눈에 보일 만큼(색 1/64, 접힘은 넓게 볼 때 1/30·가까이 1/150) 바뀌었거나 바뀜이 멈췄을 때만 맞춤
  if(G.ANS_LAG47!==false&&!reset&&typeof stamp==='string'&&key!==was47){
-  was47=key;const a=stamp.split('/'),step=G.Lag47?.beat.on?1/30:1/150
+  was47=key;const a=stamp.split('/'),step=G.Lag47?.beat.on||G.Flow48?.on?1/30:1/150
   if(a[3]===String(G.Season40?.idx())&&abs(a[0]-fold)<step&&abs(a[1]-t)<step&&abs(a[2]-q)<1/64)return
  }
  was47=key
@@ -369,7 +372,7 @@ function bridge(g,b,st){
   if(b.id!=='cross')snowWatch(g,34.38,62.14,H[f]+.04,st.snow)
  }
 }
-function rainEffects(g,L,st){
+function rainEffects(g,L,st,see=()=>true){
  const {time:t,wet,snow,drops,clockWet}=st,M=sim.map
  if(snow>.012){
   for(const x of [24.25,55.75])snowWatch(g,x,37.46,17.025,snow)
@@ -385,13 +388,14 @@ function rainEffects(g,L,st){
     const a=(t*1.71+d.r*5)%1
     if(a>.74)continue
     const y=d.h+.015,u=.011+.088*a,w=.014*(1-a)*ripple
+    if(G.ANS_LAG48!==false&&g.ripple){if(see(d.x,d.y,d.h,.2))g.ripple(260+d.x,y,18-d.y,u,u+w,0xb2cfda,.97-.72*a);continue}
     const dot=(i,r)=>P(d.x+r*cos(PI/3*i),d.y+r*sin(PI/3*i),y)
     for(let i=0;i<6;i++)g.quad(dot(i,u),dot(i+1,u),dot(i+1,u+w),dot(i,u+w),0xb2cfda,.97-.72*a)
    }
   }
   if(flow>.008){
    for(const {x,y,sr,h,j}of wetLayer.grain){
-    if(sr.length<.11)continue
+    if(sr.length<.11||G.ANS_LAG48!==false&&!see(x,y,h,sr.length+.5))continue
     // 얕은 흐름의 수두 차 = 구간 길이 × 0.01. 건물 바닥 자체는 바꾸지 않는다.
     const a=((t*1.48/sr.length)+j)%1,b=min(.995,a+.58/sr.length)
     const p=(k,w)=>P(mix(x,sr.x,k)+w*(sr.y-y)/sr.length,mix(y,sr.y,k)-w*(sr.x-x)/sr.length,h+.004+.01*(1-k)*min(.98,sr.length))
@@ -455,7 +459,7 @@ function paint(R,camera,f=0,day=0){
  if(L>=8)keep('눈'+st.snow,()=>shelterSnow(g,st.snow))
  g.settled(calm46)
  for(const e of sim.sites)if(e.f<=L&&visible(e.x,e.y,H[e.f]))table(g,e)
- rainEffects(g,L,st);handProps(g,f)
+ rainEffects(g,L,st,visible);handProps(g,f)
  CR.cost={ownBodies:0,weather:g.end(),...CR.batchInfo()}
  const save=R.autoClear,reset=R.info.autoReset
  try{R.autoClear=false;R.info.autoReset=false;R.render(scene,camera)}finally{R.autoClear=save;R.info.autoReset=reset}

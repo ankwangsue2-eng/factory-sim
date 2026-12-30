@@ -103,7 +103,7 @@ fit("await build(id,src.lods,base,bin)}","await build(id,src.lods,base,bin,prepa
 fit("batch.solveCount+=n;data.needsUpdate=true}","batch.solveCount+=n;rows31(data,n)}else if(n&&batch.replay47){const q=batch.replay47;matrices.set(q.m);per.set(q.p);rows31(data,n)}")
 // 두 박자(rest26.js)의 쉬는 장: 관절·손은 다시 안 풀고 지난 장에 다 된 표를 도로 놓음(한 묶음을 층 사람과 시간표 사람이 번갈아 써서, 사이에 덮어쓰임)
 fit("if(!batch.freeze)globalThis.Wallet38?.paint(","if(!batch.freeze||batch.replay47)globalThis.Wallet38?.paint(")
-fit("data,styles,matrices,solve,update,max:W","data,styles,matrices,per47:per,replay47:null,solve,update,max:W")
+fit("data,styles,matrices,solve,update,max:W","data,styles,matrices,per47:per,replay47:null,pre48(a,time){model(a);const m=a.mat6,j=W-1;if(m&&m.pre48===time&&m.kind===kind6(a))return;now6=clock6=time;carry(a,time);solve(a,time,matrices,j,styles);tune(a,j,time);keep6(a,j,matrices,styles,time,true)},solve,update,max:W")
 fit("perT.needsUpdate=ward.needsUpdate=true","if(n){rows31(perT,n);rows31(ward,n)}")
 fit("F.rowT.needsUpdate=true;calls+=","rows31(F.rowT,F.used);calls+=")
 // 물건 만지기·드는 물건(다른 담당이 만든 부품, 원본 그대로 + 색 줄만)

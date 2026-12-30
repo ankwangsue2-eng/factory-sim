@@ -64,17 +64,21 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    // 앞길 1.2 m 에 서서 구경만 하던 손님은 하던 일을 마치고 비켜 감
    if(move)for(const a of sim.active)if(a.f===f&&a.role==='guest'&&!a.goal&&!(a.chair>=0)&&!a.act7&&!a.play6&&/^(view|look|rest|chat|waitPair)$/.test(a.state)&&a.due>sim.clock+.3){const x=a.x-p.x,z=a.y-p.z,u=x*s+z*c,v=x*c-z*s;if(u>-.2&&u<1.5&&Math.abs(v)<.6)a.due=sim.clock+.1}
  }
- function advance(dt){
+ let wait48=null
+ // part(rest26.js Flow48): 1 = 걸음 셈만(그릴 자리는 다음 장에), 2 = 자리 잇기만
+ function advance(dt,part=0){
    if(!sim)return
-   trucks38()
+   if(part===2){const F=Flow48;sim.advance(0,floor,{i:F.lerp,of:F.LERP});return ++F.lerp>=F.LERP}
+   if(part!==3)trucks38()
    if(globalThis.Audit38B?.evacuating())return
-   if(I36)I36.elapsed(floor,sim,dt);else sim.advance(dt,floor);hall?.hands(sim.clock)
+   if(part===3)sim.advance(0,floor,false);else if(I36)I36.elapsed(floor,sim,dt,!part);else sim.advance(dt,floor,!part);if(part&&Flow48.busy)return;hall?.hands(sim.clock)
    if(!touch)return
    const t=sim.clock;touch.advance(t)
    if(t-(advance.t||0)>4){advance.t=t;for(const s of touch.needs(t,45)){if(!globalThis.Audit36?.service)touch.fill(s);else sim.refill36?.(s)}}// 빈자리는 45초 뒤 채워짐(채우는 직원은 다음 단계)
    const held=held31;held.length=0
    for(const [id,q] of touch.acts){const a=sim.roster[id-1];a.reach6=q.sample(t,a.reach6||{});if(q.took&&!q.left){const k=held.length,r=holdPool31[k]||(holdPool31[k]=[null,null,0]);r[0]=q.spot;r[1]=a.reach6.item;r[2]=a.reach6.itemYaw;held[k]=r}}
    if(store){store.held=held;return}
+   if(part){wait48=held;return}
    view?.update(held)
  }
  // 층 장면이 다 선 뒤 선반과 잇기: 집은 물건은 선반에서 하나만 사라지고 손에 보임
@@ -112,9 +116,23 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const grade=(px,prev)=>I36?2:globalThis.ANS_HIGH35?2:px>=STEP2[prev===2?0:1]?2:px>=STEP1[prev>0?0:1]?1:0
  // 넓게 볼 때 한 장 걸러: 지난 장에 올린 몸을 그대로 두고 그리기만 함(rest26.js 의 두 박자)
  let held47=null
- const holds47=()=>held47!==null&&held47===floor&&!!batch.again47&&!control.hide&&!control.locked&&!globalThis.Audit38?.run&&!!globalThis.Lag47?.skip('무리')
+ const holds47=()=>globalThis.Flow48?.on?Flow48.has===floor&&!Flow48.pose:held47!==null&&held47===floor&&!!batch.again47&&!control.hide&&!control.locked&&!globalThis.Audit38?.run&&!!globalThis.Lag47?.skip('무리')
+ // 사이 장: 관절을 제 몫만큼 미리 풀고, 다 된 두 자세를 이어 놓음
+ function hold48(){
+   const F=Flow48
+   if(F.step===2){
+     const from=performance.now(),list=control.latest,t=sim.clock;let quota=F.share(list.length-pre48.at);batch.ready48?.()
+     if(!batch.pre48)F.solved()
+     else{let i=pre48.at;for(;i<list.length;i++){const a=list[i];if(a.f!==sim.frames[floor]||a.cold29||a.cue29||a.screenHeight<16&&!((a.id+turn6+1)&1)){if(--quota<=0){i++;break}continue}stand9(a);batch.pre48(a,t);F.stats.solved++;if(--quota<=0||performance.now()-from>F.part*1.8){i++;break}}
+       if(i>=list.length){pre48.at=0;F.solved()}else pre48.at=i}
+     F.ms+=performance.now()-from;F.did++
+   }
+   batch.show48?.();F.place(F.k)
+ }
+ const pre48={at:0}
  function paint(renderer,camera,filter=null){
    if(!sim)return
+   const F48=globalThis.Flow48,pad48=F48?.pad||0;if(F48)F48.seen=F48.n
    const hold47=holds47()
    const begin=performance.now(),here=sim.frames[floor];let ordered=control.latest===orderedA31?orderedB31:orderedA31;ordered.length=0
    camera.updateMatrixWorld()
@@ -123,7 +141,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
     globalThis.Audit36.sidewalk(renderer,camera,v38.dt36);v38.dt36=0
    }
    if(!hold47){held47=null;if(globalThis.Audit38?.paint?.(T,scene,batch,control,camera,renderer,floor,ground))return}
-   else{batch.again47();const auto=renderer.autoClear,reset=renderer.info.autoReset;renderer.autoClear=false;renderer.info.autoReset=false;try{renderer.render(scene,camera);if(v38?.dt36&&!globalThis.Audit38){globalThis.Audit36?.sidewalk?.(renderer,camera,v38.dt36);v38.dt36=0}}finally{renderer.autoClear=auto;renderer.info.autoReset=reset}return}
+   else{if(globalThis.Flow48?.on)hold48();else batch.again47();const auto=renderer.autoClear,reset=renderer.info.autoReset,move=scene.matrixWorldAutoUpdate;renderer.autoClear=false;renderer.info.autoReset=false;if(globalThis.Flow48?.on)scene.matrixWorldAutoUpdate=false/* 사이 장에는 묶음 자리만 바뀜: 물건 수백 개의 자리를 다시 셈하지 않음 */;try{renderer.render(scene,camera);if(v38?.dt36&&!globalThis.Audit38){globalThis.Audit36?.sidewalk?.(renderer,camera,v38.dt36);v38.dt36=0}}finally{scene.matrixWorldAutoUpdate=move;renderer.autoClear=auto;renderer.info.autoReset=reset}return}
    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    if(lastFloor!==floor){lod.clear();control.drop=0;lastFloor=floor}
    const logicalH=renderer.domElement.clientHeight||renderer.domElement.height/renderer.getPixelRatio()
@@ -140,7 +158,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
       if(a.o35?.hidden)continue
       if(a.f!==here&&a.ride6?.key!==floor&&a.homeBody38!==floor||filter&&!filter(a))continue
       test.center.set(a.rx,.88+ground+(a.lift6||0),a.ry)
-      if(!frustum.intersectsSphere(test))continue
+      if(pad48){test.radius+=pad48;const v=frustum.intersectsSphere(test);test.radius-=pad48;if(!v)continue}else if(!frustum.intersectsSphere(test))continue
       if(ortho){a.tier=level;a.screenHeight=1.72*focal}
       else{const z=-viewPos.copy(test.center).applyMatrix4(camera.matrixWorldInverse).z;a.screenHeight=1.72*focal/Math.max(.1,z);a.tier=grade(a.screenHeight,lod.get(a.id)??0);lod.set(a.id,a.tier)}
       ordered.push(a)
@@ -162,6 +180,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    let used=0,n=0
    for(const a of ordered){a.tier=Math.max(0,a.tier-control.drop);used+=cost[2-a.tier];if(used>control.budget||n>=limit)break;tiers[2-a.tier]++;n++}
    ordered.length=n
+   if(F48){F48.restore();pre48.at=0;if(wait48){if(!store)view?.update(wait48);wait48=null}}
    if(ledger35!==globalThis.supply33)bindSupply35()
    if(freight34&&!control.hide&&!control.locked&&freight34.before(ordered,here,globalThis.ANS_HIGH35?1050:1.72*focal,dress,limit,tiers))n++
    ops35?.before()
@@ -187,6 +206,10 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    here?.visit36?.paint({T,scene,batch,view,renderer,camera},ordered,sim.clock)
    globalThis.ANSArm41?.finish(batch,ordered)
    if(self9.chair9&&!control.hide){self9.chair9.update();info.calls+=self9.chair9.stats.calls;info.triangles+=self9.chair9.stats.triangles}
+   if(F48?.on&&!cast38&&batch.capture48?.()){
+     F48.goods(keyF,F48.yard?[scene,F48.yard]:[scene],props?.slots?[[props,props.slots,Math.min(props.slots.length/16,info.props||0),()=>props.show48(info.props),performance.now()]]:[])
+     F48.done(floor);batch.show48();F48.place(F48.k)
+   }
    if(!cast38&&globalThis.Lag47?.beat.on)held47=batch.keep47?.()?floor:null
    const prep=performance.now()-begin,auto=renderer.autoClear,reset=renderer.info.autoReset
    renderer.autoClear=false;renderer.info.autoReset=false
