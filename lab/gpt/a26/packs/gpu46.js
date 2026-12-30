@@ -298,18 +298,19 @@ async function send(need,my){
  const list=missing(need)
  for(const [tex,o] of list)if(tex&&!bit(o)&&bitty(o))break
  if(!list.length||!G.Link46)return sendAll(list,my)
- try{await G.Link46.rest(()=>my===token&&!lost());return my===token&&!lost()?await sendAll(list,my):0}finally{G.Link46.go()}
+ try{const t=performance.now();await G.Link46.rest(()=>my===token&&!lost());stats.rest=Math.round(performance.now()-t)/* 만들던 셰이더가 끝나기를 기다린 ms */;return my===token&&!lost()?await sendAll(list,my):0}finally{G.Link46.go()}
 }
 async function sendAll(list,my){
  if(bitOn)list=list.filter(q=>!q[0]||!bitty(q[1])).concat(list.filter(q=>q[0]&&bitty(q[1])))/* 사진은 풀리는 동안 다른 것부터 */
  let start=performance.now(),sum=0,total=0,since46=0
+ const row=stats.sent={n:list.length,사진:0,사진기다림:0,카드기다림:0,일:0,번:0}
  for(let i=0;i<list.length;i++){
   const [tex,o,type]=list[i]
   // 큰 사진은 그리는 일과 따로 미리 풀어 둠(올리는 순간 푸느라 멈추던 것)
   let go=null
   if(tex&&bitty(o)){
    for(let j=i+1;j<list.length&&bit(list[j][1]);j++);
-   const t=performance.now();go=await put(o);start+=performance.now()-t/* 기다린 것은 일한 때가 아님 */
+   const t=performance.now();go=await put(o);row.사진++;row.사진기다림+=performance.now()-t;start+=performance.now()-t/* 기다린 것은 일한 때가 아님 */
    if(my!==token||lost()){for(const q of [...bits.values()])unbit(q);return total}
   }else if(tex&&o.image instanceof HTMLImageElement&&o.image.width*o.image.height>250000&&o.image.decode){try{await o.image.decode()}catch{};if(my!==token||lost())return total}
   R.states26.reset()/* 다른 물건의 묶음(VAO)에 차례표가 끼어들지 않게 */
@@ -318,17 +319,18 @@ async function sendAll(list,my){
   const size=tex?n:attrSize(o);sum+=size;total+=size
   const ms=performance.now()-start
   if(ms>SLICE||sum>STEP){
-   stats.longest=Math.max(stats.longest,ms);stats.frames++
+   stats.longest=Math.max(stats.longest,ms);stats.frames++;row.일+=ms;row.번++;const w=performance.now()
    if(swift47){if(!await settle(my))return total}/* 20 MB(또는 9 ms)마다 카드가 다 받을 때까지 */
    else{
     R.getContext().flush();G.R6Health?.pulse?.();await boot.frame()
     since46+=sum;if(since46>40e6){since46=0;if(!await settle(my))return total}/* 40 MB 마다 카드가 다 받을 때까지 */
    }
+   row.카드기다림+=performance.now()-w
    if(my!==token||lost())return total
    start=performance.now();sum=0
   }
  }
- stats.uploaded+=total
+ stats.uploaded+=total;row.일+=performance.now()-start;for(const k in row)row[k]=Math.round(row[k])
  return total
 }
 // 걸어 둔 셰이더(Prelink26)가 다 될 때까지 화면을 붙잡지 않고 기다림(12/28). 바로 그리면 그 한 장이 수십 개를 다 기다리느라
@@ -396,8 +398,8 @@ function hook(){
  R.renderBufferDirect=function(c,s,g,m,o,q){raw46.call(this,c,s,g,m,o,q);const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p);if(!drawn.has(g))drawn.add(g);if(!drawn.has(m))drawn.add(m);if(o&&!drawn.has(o)&&p)drawn.add(o)}
 }
 // gpu47: 그래픽카드에 일을 쉬지 않고 이어 주는 세 가지(미리 만든 셰이더 shade47 · 목록 되풀이 replay · 기다림 줄이기 tock).
-// 그림은 같음을 확인했으나 진짜 윈도우 그래픽카드에서 끊김이 없는지는 아직 못 봄 → &gpu47=1 일 때만 켬(12/30). 끊김 시험을 통과하면 여기와 shade47.js 의 조건만 뒤집으면 됨
-const swift47=/[?&]gpu47=1(&|$)/.test(location.search)
+// 진짜 윈도우 그래픽카드(RTX 2060)에서 층을 10번 옮겨도 끊김이 없어 기본으로 켬(12/30). 끄기 &gpu47=0
+const swift47=!/[?&]gpu47=0(&|$)/.test(location.search)
 async function settle(my,max=20000){/* 그래픽카드가 여기까지 끝낼 때까지 */
  const gl=R.getContext(),f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t=performance.now()
  gl.flush()
@@ -421,13 +423,14 @@ const dot=G.THREE?new G.THREE.Vector4(0,0,1,1):null
 const heavy=(g,o)=>(g.index?g.index.count:g.attributes.position?.count||0)/3*(o.isInstancedMesh?o.count:Number.isFinite(g.instanceCount)?g.instanceCount:1)
 // look 이 적어 둔 그리기 목록에서 처음 그리는 것만 몇 개씩 한 점으로 그려 봄(12/29). 전에는 몇 개 그릴 때마다 장면 전체(사람·문·가림 셈까지)를 다시 돌려 1층은 여덟 번 = 1.5초였음.
 // 나누는 크기·기다림은 아래 firsts 와 같음. 목록에 없던 것은 firsts 가 뒤이어 한 번 돌며 마저 함
+const slow46=(ms,who)=>ms<150?[]:[who.slice(0,24).map(([m,o,p,news])=>(news?'새 ':'')+(m.name||o.name||'?').slice(0,24)+'/'+m.type.replace('Material','')+'/'+p.cacheKey.length+(o.isInstancedMesh?'/여럿':'')).join(', ')]/* 오래 걸린 차례에 무엇을 그렸나 */
 async function replay(list,my,row,tried){
  if(!swift47||!R.replay26||/[?&]replay47=0(&|$)/.test(location.search))return
  let many=2,rest=list.filter(r=>r.s&&r.st)/* 그림자 재료는 한 벌을 돌려 쓰므로 뺌 */
  const at=R.attributes26,up=at.update,need1=a=>{const q=own(a);return !!q&&!at.get(q)},t0=performance.now()
  for(let turn=0;rest.length&&turn<400;turn++){
   const wait=new Set(),next=[],t=performance.now(),draw=R.renderBufferDirect,was=R.getRenderTarget(),back=aside()
-  let n=0,odd=0,tris=0,mb=0,over=false,i=0
+  let n=0,odd=0,tris=0,mb=0,over=false,i=0;const who=[]
   at.update=(a,type)=>{if(need1(a))up(a,type)}
   try{
    while(i<rest.length&&!over){
@@ -444,7 +447,7 @@ async function replay(list,my,row,tried){
        if(!ready46(p)){wait.add(p);next.push(r);continue}
        const T=heavy(g,o),B=drawn.has(g)?0:geoSize(g)
        if(news&&n>=many||odd>=200||n+odd&&(tris+T>(n||news?4e5:1e6)||mb+B>24e6)){over=true;break}
-       tris+=T;mb+=B;if(news)n++;else odd++
+       tris+=T;mb+=B;if(news)n++;else odd++;who.push([m,o,p,news])
        tried.add(p);draw.call(R,c,s,g,m,o,q)
       }finally{if(m.side!==side){m.side=side;m.needsUpdate=true}}
      }
@@ -453,8 +456,8 @@ async function replay(list,my,row,tried){
   }finally{at.update=up;R.state.setScissorTest(false);back();R.setRenderTarget(was)}
   rest=next.concat(rest.slice(i));row.n+=n;row.odd=(row.odd||0)+odd;row.turns++
   if(n||odd){
-   if(!await settle(my))return
-   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms));if(n)many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
+   const c=performance.now()-t;if(!await settle(my))return
+   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms));row.list.push(['되풀이',n,odd,Math.round(tris/1e3),Math.round(mb/1e6),Math.round(c),Math.round(ms),...slow46(ms,who)]);if(n)many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
   }
   if(wait.size&&!over){
    const all=[...wait];row.wait=Math.max(row.wait||0,all.length)
@@ -466,7 +469,7 @@ async function replay(list,my,row,tried){
 async function firsts(run,again,my,list){
  if(!firstOn)return
  hook()
- const t0=performance.now(),row=stats.first={n:0,turns:0,longest:0,ms:0}
+ const t0=performance.now(),row=stats.first={n:0,turns:0,longest:0,ms:0,list:[]/* 한 번마다 [길, 새 셰이더, 새 모양, 천 세모, MB, 화면 일꾼 ms, 카드까지 ms] */}
  const tried=new Set()/* 두 번 하지 않게 */
  if(list)await replay(list,my,row,tried)
  if(my!==token||lost())return
@@ -476,7 +479,7 @@ async function firsts(run,again,my,list){
  let many=2
  for(let turn=0;turn<300;turn++){
   const draw=R.renderBufferDirect,clear=R.clear,shadow=R.shadowMap.needsUpdate,t=performance.now(),wait=new Set()
-  let n=0,left=0,inner=false,tris=0,odd=0,mb=0
+  let n=0,left=0,inner=false,tris=0,odd=0,mb=0;const who=[]
   at.update=(a,type)=>{if(inner||need1(a))up(a,type)}
   R.clear=function(...v){if(inner)clear.apply(R,v)}
   R.renderBufferDirect=function(c,s,g,m,o,q){
@@ -491,7 +494,7 @@ async function firsts(run,again,my,list){
    const T=heavy(g,o),B=drawn.has(g)?0:geoSize(g)
    if(news&&n>=many||odd>=200||n+odd&&(tris+T>(n||news?4e5:1e6)||mb+B>24e6)){left++;return}/* 한 번에 세모 40만(새 셰이더가 없으면 100만)·24 MB 까지 */
    tris+=T;mb+=B
-   if(news)n++;else odd++
+   if(news)n++;else odd++;who.push([m,o,p,news])
    tried.add(p);R.state.scissor(dot);R.state.setScissorTest(true)
    inner=true;try{draw.call(R,c,s,g,m,o,q)}finally{inner=false}
   }
@@ -500,8 +503,8 @@ async function firsts(run,again,my,list){
   row.n+=n;row.odd=(row.odd||0)+odd;row.turns++
   if(!n&&!odd&&!wait.size)break
   if(n||odd){
-   if(!await settle(my))return
-   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms))
+   const c=performance.now()-t;if(!await settle(my))return
+   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms));row.list.push(['장면',n,odd,Math.round(tris/1e3),Math.round(mb/1e6),Math.round(c),Math.round(ms),...slow46(ms,who)])
    if(n)many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
   }
   if(wait.size&&!left){// 다 될 때까지(또는 0.4초마다 된 것부터) 화면을 붙잡지 않고 기다림
@@ -526,13 +529,13 @@ async function prepare(run,again){
  try{
   G.boot.event('gpu-look');const need=look(run,false);again?.()
   fitAll(need.scenes);queue46.length=0;lastPx=0
-  const seen=performance.now()-t,freed=trim(need),sent=(await rest46(my),await send(need,my))
+  let waited=0;const seen=performance.now()-t,freed=trim(need),sent=(await rest46(my),waited=performance.now()-t,await send(need,my))
   G.boot.event('gpu-sent');await linked(my);G.boot.event('gpu-linked')
   if(my===token&&!lost())await firsts(run,again,my,need.list)
   need.list=null;G.boot.event('gpu-firsts')
   // 연 자리에서 곧바로 전체 보기로 넘어가도 문이 돌게(전에는 비어 있어 문을 건너뛰고 한 장에 몰려 6~9초 멈춤·끊김: 도안팀 21번)
   if(my===token)seen46=at
-  stats.passes++;stats.last={look:Math.round(seen),ms:Math.round(performance.now()-t),freed:Math.round(freed/1e6),sent:Math.round(sent/1e6)}
+  stats.passes++;stats.last={look:Math.round(seen),later:Math.round(waited),rest:stats.rest,ms:Math.round(performance.now()-t),freed:Math.round(freed/1e6),sent:Math.round(sent/1e6)}
  }catch(e){console.warn('[gpu46] 한 번에 올림',e)}
  finally{guard46=2;if(busy===p)busy=null;done()}
 }
