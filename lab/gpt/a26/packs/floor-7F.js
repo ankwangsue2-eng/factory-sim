@@ -2040,9 +2040,9 @@ function kitchen26(T,parent,entries,F){
    releaseView();
    if(lowest<9.5||pose[5]>10||!cam.isOrthographicCamera)return;
    const world=C.scene.parent;if(!world)return;
-   const prior=world.onBeforeRender,end=world.onAfterRender,removed=[];
+   const removed=[],unhook=(k,f)=>{if(world[k]===f)world[k]=f.prev;else for(let h=world[k],i=0;h&&i<40;h=h.prev,i++)if(h.prev===f){h.prev=f.prev;break}};// 끼운 차례와 다르게 빠져도 자기만 빠짐
    const before=function(r,scene,camera){
-    prior.apply(this,arguments);
+    before.prev?.apply(this,arguments);
     if(camera!==cam||C.photoExterior||C.scene.visible)return;
     world.traverseVisible(m=>{
      if(!m.isMesh)return;
@@ -2055,9 +2055,9 @@ function kitchen26(T,parent,entries,F){
     });
    };
    function restore(){for(let m of removed)m.visible=true;removed.length=0}
-   const after=function(){restore();end.apply(this,arguments)};
-   world.onBeforeRender=before;world.onAfterRender=after;
-   releaseView=()=>{restore();if(world.onBeforeRender===before)world.onBeforeRender=prior;if(world.onAfterRender===after)world.onAfterRender=end}
+   const after=function(){restore();after.prev?.apply(this,arguments)};
+   before.prev=world.onBeforeRender;after.prev=world.onAfterRender;world.onBeforeRender=before;world.onAfterRender=after;
+   releaseView=()=>{restore();unhook('onBeforeRender',before);unhook('onAfterRender',after);releaseView=()=>{}}
  }
 
   let eye=null;
