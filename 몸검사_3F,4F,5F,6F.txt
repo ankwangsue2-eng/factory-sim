@@ -1,0 +1,18 @@
+판 0c1e92ddd
+[3F] 한 장 0.3초 134장 · 한 번에 351명 · 잰 수 47792(걷는 중 23709, 앉음 504, 손 짐 25615, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 343초
+    지난 관절을 옮겨 쓴 것(세지 않음): 49106번 · 두 장 이어 옮겨 씀 0번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 0명(가장 크게 0.00)
+    걷는 쪽이 네 장 잇달아 좌우로 번갈아 튐(떨림, 세지 않음): 1번 1명
+    정한 동작으로 낮춘 것(세지 않음) {"o35+숙여집기 outfitWait35": 4, "팔 act7 look": 9, "act7+숙여집기 look": 46, "play6:lowShelf act": 19, "팔 play6:guide act": 4, "팔 play6:camera act": 5, "숙임 hands7+hand8 at_xSale": 3, "팔 target+sale7 pay": 1, "팔 target at_pay": 2, "숙임 act7+숙여집기 look": 13, "팔 o35 outfitWait35": 1}
+[4F] 한 장 0.3초 134장 · 한 번에 365명 · 잰 수 48936(걷는 중 26079, 앉음 475, 손 짐 26394, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 470초
+    지난 관절을 옮겨 쓴 것(세지 않음): 50625번 · 두 장 이어 옮겨 씀 0번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 0명(가장 크게 0.00)
+    걷는 쪽이 네 장 잇달아 좌우로 번갈아 튐(떨림, 세지 않음): 3번 2명
+    정한 동작으로 낮춘 것(세지 않음) {"act7+숙여집기 look": 23, "팔 act7 look": 18, "play6:lowShelf act": 20, "숙임 o35 outfitWait35": 1, "팔 play6:camera act": 3, "o35+숙여집기 outfitWait35": 5, "팔 o35 outfitWait35": 2, "팔 play6:guide act": 7, "숙임 hands7+hand8 at_xSale": 14, "팔 target at_pay": 5, "팔 target+sale7 pay": 2, "팔 v36:색 비교/손1.0 visit36": 1, "팔  center": 1, "숙임 v36:체험/손1.0 visit36": 2, "숙임 act7+숙여집기 look": 5}
+[5F] 한 장 0.3초 134장 · 한 번에 364명 · 잰 수 47822(걷는 중 23129, 앉음 435, 손 짐 25226, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 266초
+    지난 관절을 옮겨 쓴 것(세지 않음): 49765번 · 두 장 이어 옮겨 씀 0번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 0명(가장 크게 0.00)
+    걷는 쪽이 네 장 잇달아 좌우로 번갈아 튐(떨림, 세지 않음): 3번 3명
+    정한 동작으로 낮춘 것(세지 않음) {"숙임 o35 outfitWait35": 26, "팔 act7 look": 13, "팔 o35 outfitWait35": 2, "팔 moment17+장면43(신발벽 높은 칸 꺼내기|shelf30) idle": 2, "숙임 act7 look": 10, "팔 moment17+장면43(신발벽 높은 칸 꺼내기|shelf30) stockCheck": 1, "팔 play6:guide act": 6, "숙임 hands7+hand8 at_xSale": 16, "팔 target at_pay": 7, "팔 moment17+장면5(응원 목도리 펼치기|standingOvation) look": 1, "act7+숙여집기 look": 21, "숙임 hands7+duty36 xWay": 1, "팔 v36:색 비교/손1.0 visit36": 1, "팔 moment17+장면43(신발벽 높은 칸 꺼내기|shelf30) ready": 1, "팔 play6:camera act": 1, "팔  center": 2, "팔 target+sale7 pay": 1, "팔 moment17+장면6(두 세대 모자 바꿔 쓰기|tryOn) look": 1}
+[6F] 한 장 0.3초 134장 · 한 번에 216명 · 잰 수 29204(걷는 중 14714, 앉음 255, 손 짐 12886, 앉은 발목 가운데 0.000 m) · 모두 0 → 합격 · 238초
+    지난 관절을 옮겨 쓴 것(세지 않음): 29890번 · 두 장 이어 옮겨 씀 0번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 0명(가장 크게 0.00)
+    걷는 쪽이 네 장 잇달아 좌우로 번갈아 튐(떨림, 세지 않음): 0번 0명
+    정한 동작으로 낮춘 것(세지 않음) {"숙임 moment17+장면29(바닥 블록 줍기|measure30) ready": 9, "moment17+장면29(바닥 블록 줍기|measure30) ready": 18, "play6:lowShelf act": 42, "act7+숙여집기 look": 30, "숙임 act7+숙여집기 look": 6, "팔 act7 look": 6, "moment17+장면29(바닥 블록 줍기|measure30) stockCheck": 19, "숙임 moment17+장면29(바닥 블록 줍기|measure30) stockCheck": 7, "moment17+장면29(바닥 블록 줍기|measure30) salesReady36": 28, "숙임 v36:체험/손1.0 visit36": 5, "팔 v36:인사 visit36": 1, "숙임 moment17+장면29(바닥 블록 줍기|measure30) salesReady36": 14, "팔 v36:체험/손1.0 visit36": 2, "숙임 hands7+hand8 at_xSale": 11, "팔 play6:guide act": 2, "팔 target at_pay": 5, "숙임 hands7+hand8+sale7 xSale": 1, "팔 play6:camera act": 1, "팔  center": 2, "숙임 o35 outfitWait35": 1, "팔 v36:색 비교/손1.0 visit36": 1, "팔 target+sale7 pay": 1}
+전체 4 층 걸린 사람 0 화면 오류 0
