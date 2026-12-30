@@ -1,0 +1,40 @@
+== 1F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/221791 | 가장 오래 막힘 15.0s · 다시 정함 {"toBench":5,"hostTo":3,"approach":6,"browse":18,"gate":14,"fitting":4,"stroll":10,"meet":3}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/222531 | 가장 오래 막힘 17.0s · 다시 정함 {"browse":23,"gate":12,"toBench":2,"meet":2,"fitting":5,"stroll":43,"queue":1,"hostTo":2,"approach":6,"xWay":4}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/220914 | 가장 오래 막힘 20.0s · 다시 정함 {"browse":26,"stroll":11,"gate":12,"meet":1,"approach":7,"xWay":2,"toBench":4,"hostTo":3,"fitting":3}
+합격 (1F) · lab/people/floors/1F.json 179 KB
+== 2F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/4003390 | 가장 오래 막힘 16.0s · 다시 정함 {"browse":498,"hostTo":20,"inspect":4,"stroll":628,"toBench":17,"meet":17,"gate":130,"approach":2,"home":7,"xWay":3,"queue":1}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/3997334 | 가장 오래 막힘 15.0s · 다시 정함 {"stroll":611,"browse":483,"inspect":5,"toBench":15,"hostTo":18,"meet":24,"home":2,"gate":141,"approach":3,"xWay":1}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/4005115 | 가장 오래 막힘 17.0s · 다시 정함 {"stroll":620,"browse":449,"meet":23,"inspect":5,"hostTo":21,"toBench":14,"approach":1,"gate":130,"xWay":4,"home":2}
+합격 (2F) · lab/people/floors/2F.json 201 KB
+== 3F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/3984743 | 가장 오래 막힘 15.0s · 다시 정함 {"browse":427,"toBench":12,"stroll":559,"home":8,"hostTo":22,"meet":17,"gate":133,"queue":3,"approach":2,"inspect":5,"xWay":1}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/3995201 | 가장 오래 막힘 27.0s · 다시 정함 {"meet":14,"browse":363,"stroll":560,"hostTo":23,"home":5,"toBench":14,"inspect":3,"gate":111,"approach":2,"xWay":3}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/3983964 | 가장 오래 막힘 20.0s · 다시 정함 {"browse":387,"stroll":559,"toBench":17,"meet":12,"gate":120,"inspect":4,"hostTo":15,"xWay":4,"approach":2,"queue":1}
+합격 (3F) · lab/people/floors/3F.json 200 KB
+== 12F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/863277 | 가장 오래 막힘 14.0s · 다시 정함 {"browse":66,"toBench":59,"stroll":233,"gate":29,"meet":6,"xWay":9}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/866952 | 가장 오래 막힘 13.0s · 다시 정함 {"toBench":47,"stroll":249,"browse":55,"gate":48,"xWay":6}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/858860 | 가장 오래 막힘 14.0s · 다시 정함 {"stroll":242,"browse":72,"gate":38,"meet":6,"toBench":47,"xWay":3}
+합격 (12F) · lab/people/floors/12F.json 114 KB
+== 14F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/909717 | 가장 오래 막힘 12.0s · 다시 정함 {"gate":4,"browse":52,"approach":1,"bring":1,"stroll":18,"fetch":1,"toTable":8,"toBench":1,"serverWalk":1,"meet":2}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/936875 | 가장 오래 막힘 17.0s · 다시 정함 {"toTable":12,"stroll":24,"browse":67,"gate":7,"toBench":5,"meet":1,"fetch":1,"approach":1}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/926815 | 가장 오래 막힘 14.0s · 다시 정함 {"gate":7,"browse":59,"toBench":3,"stroll":27,"fetch":1,"meet":2,"toTable":8}
+합격 (14F) · lab/people/floors/14F.json 120 KB
+== 16F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1325342 | 가장 오래 막힘 29.0s · 다시 정함 {"browse":22,"stroll":56,"queue":14,"toTable":36,"home":4,"serverWalk":9,"fetch":9,"gate":11,"meet":3,"toBench":5,"xWay":4,"bring":1,"approach":1}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1323222 | 가장 오래 막힘 13.0s · 다시 정함 {"toTable":22,"gate":8,"serverWalk":9,"stroll":50,"browse":9,"queue":11,"xWay":6,"toBench":5,"fetch":7,"bring":1,"meet":1,"home":1}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1321505 | 가장 오래 막힘 14.0s · 다시 정함 {"browse":18,"toTable":20,"toBench":1,"gate":11,"stroll":49,"home":8,"queue":10,"xWay":3,"serverWalk":10,"meet":7,"fetch":4}
+합격 (16F) · lab/people/floors/16F.json 95 KB
+== B2
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/372598 | 가장 오래 막힘 16.0s · 다시 정함 {"meet":2,"stroll":6,"browse":7,"toBench":6,"gate":4}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/379618 | 가장 오래 막힘 10.0s · 다시 정함 {"stroll":9,"browse":8,"toBench":7,"meet":2}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/372267 | 가장 오래 막힘 13.0s · 다시 정함 {"gate":5,"browse":4,"stroll":5,"meet":2,"toBench":4}
+합격 (B2) · lab/people/floors/B2.json 16 KB
+== 11F
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/967281 | 가장 오래 막힘 20.0s · 다시 정함 {"approach":15,"browse":53,"stroll":77,"toBench":22,"gate":35,"findBell":3,"queue":5,"collect":7,"xWay":3,"toSeat":9,"meet":2,"serverWalk":1}
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/990450 | 가장 오래 막힘 22.0s · 다시 정함 {"stroll":103,"browse":46,"meet":5,"approach":12,"gate":45,"toBench":34,"findBell":8,"toSeat":43,"xWay":4,"collect":15,"queue":3,"home":7}
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1015471 | 가장 오래 막힘 14.0s · 다시 정함 {"meet":3,"browse":37,"toBench":32,"stroll":92,"gate":45,"approach":16,"findBell":3,"queue":4,"toSeat":12,"serverWalk":3,"xWay":3,"collect":5}
+합격 (11F) · lab/people/floors/11F.json 136 KB
