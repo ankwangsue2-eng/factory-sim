@@ -65,7 +65,7 @@ function visibility43(o){
   if(X-x+Y-y+Z-z<.2||X-x>3||Y-y>3||Z-z>3)return true
   for(const p of planes){
    const n=p.normal
-   if(n.x*(n.x>0?X:x)+n.y*(n.y>0?Y:y)+n.z*(n.z>0?Z:z)+p.constant<-.66)return false
+   if(n.x*(n.x>0?X:x)+n.y*(n.y>0?Y:y)+n.z*(n.z>0?Z:z)+p.constant<-.66-(G.Flow48?.pad||0))return false
   }
   return true
  }

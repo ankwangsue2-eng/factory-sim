@@ -290,7 +290,7 @@ G.Day33Scene=async function(A,hooks){
     if(journey)journey.vehicles(k,R,camera,m)
     if(draw.length||kitchen||cargo||k!=='OUT'){
      if(cargo)R.render(scene,camera)
-     if(draw.length){const put=()=>batch.again47();G.ANS_Crowd34?.around?G.ANS_Crowd34.around(batch,camera,put):put()}
+     if(draw.length){const put=()=>G.Flow48?.on?batch.show48():batch.again47();G.ANS_Crowd34?.around?G.ANS_Crowd34.around(batch,camera,put):put()}
      R.render(bodies,camera)
      journey?.held(draw,batch,R,camera,m,h)
     }
@@ -365,7 +365,7 @@ G.Day33Scene=async function(A,hooks){
     kitchen?.draw(batch,draw)
     night?.draw(k,m,batch,draw,h,frVisible)
     stage362?.draw(k,m,batch,draw,h,frVisible)
-    snap=!draw.length||!!batch.again47&&!!G.Lag47?.beat.on&&!!batch.keep47()
+    snap=!draw.length||!!batch.again47&&(G.Flow48?.on?batch.capture48()&&batch.show48():!!G.Lag47?.beat.on&&!!batch.keep47())
     R.render(bodies,camera)
     journey?.held(draw,batch,R,camera,m,h)
    }

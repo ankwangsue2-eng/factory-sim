@@ -30,6 +30,7 @@ B.wrap(A,'dressFloor',(old,T,scene,s,g)=>{old(T,scene,s,g);/* 안내대 위 큰 
 B.wrap(A,'dispose36',(old,scene)=>{trees.get(scene)?.userData.free38();trees.delete(scene);return old(scene)})
 const speech=C.chats=new Map(),found=C.claims=new Map(),cases=new Set()
 C.resetters.push(()=>{speech.clear();cases.clear();found.clear()})
+;(G.Left46??=[]).push(k=>{for(const [id,p] of speech)if(p.a.f?.key===k)speech.delete(id)})// 하던 말이 떠난 층 사람을 붙잡고 있던 것(12/31)
 const langTag={en:'en-US',zh:'zh-CN',ja:'ja-JP',vi:'vi-VN',ko:'ko-KR'}
 C.say=(a,lang,line)=>{
  const voice=G.speechSynthesis,tag=langTag[lang]

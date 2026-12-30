@@ -112,8 +112,17 @@ B.wrap(A,'sidewalk',(old,r,camera,dt)=>{
  if(!road?.ready37?.()||!scene||!camera.isOrthographicCamera||!(dt>0))return old(r,camera,dt)
  const T=G.THREE,mat=new T.Matrix4().multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse)
  const fr=new T.Frustum().setFromProjectionMatrix(mat),span=(camera.right-camera.left)/camera.zoom
- road.sim.step(dt)
- road.draw(span,fr,camera.position,A.now>=1200?2:A.now>1080?1:0,camera)
+ // 나눠 셈하기(rest26.js Flow48): 길 사람은 한 바퀴에 한 번만 셈하고 사이는 이어 그림
+ const F=G.Flow48,rows=G.People6Kit?.rows31,hold=F?.on&&rows&&F.sets.has('길')&&!(F.road=!!F.road||F.step===2&&F.roadAt!==F.stats.cycles)
+ road.owe48=(road.owe48||0)+dt
+ if(hold)F.show('길',batch.data,rows)
+ else{
+  if(F?.on)F.view(batch.data,batch.matrices)
+  road.sim.step(road.owe48);road.owe48=0
+  road.draw(span,fr,camera.position,A.now>=1200?2:A.now>1080?1:0,camera)
+  if(F?.on&&rows){F.road=false;F.roadAt=F.stats.cycles;batch.data.max48=batch.matrices.length;F.capture('길',road.people.drawn48||[],batch.matrices,batch.matrices.length/batch.max,(road.people.drawn48||[]).length);F.show('길',batch.data,rows)}
+  else if(F)F.view(batch.data,batch.matrices)
+ }
  const restore=[],bg=scene.background,ac=r.autoClear
  try{
   for(const n of scene.children)if(n.visible&&n!==batch.mesh&&!n.isLight&&!n.isCamera&&!/^cars26\.live|^street26\./.test(n.name)){restore.push(n);n.visible=false}

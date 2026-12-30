@@ -614,6 +614,8 @@ function frame(dt,cam,target,span){
  if(Math.floor(was*3)!==Math.floor(rain34.value*3))K.redraw()
  broom.update(clock);steam.update(clock,ppm)
 }
+// 층(4~8층)에서 이 비가 움직인다고 매 장 바깥부터 통째로 다시 그렸는데, 정작 저장 그림에는 이 비가 안 나옴(12/30 켬/끔 견줌, 중정 비는 courtrain38 이 따로 그림).
+// 그래서 비 때문에는 다시 그리지 않음. 끄기 &lag48=0
 function floor(C,cam,span,t,p,day){
  if(!K)return false
  checkDate()
@@ -635,7 +637,7 @@ function floor(C,cam,span,t,p,day){
   weatherAt(K.R.domElement.height/span)
  }else precip.visible=false
  floorT=t;if(s38)s38.cut(scat,C.photoExterior?0:f);else scat.visible=f>=4
- return change||sky&&precip.visible
+ return change||G.ANS_LAG48===false&&sky&&precip.visible
 }
 function atMinute(t){
  const n=t==null?null:clamp(Math.floor(t/5)*5,0,1440)
