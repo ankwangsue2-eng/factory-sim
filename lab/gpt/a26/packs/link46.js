@@ -11,7 +11,7 @@ const roomy=(navigator.hardwareConcurrency||0)>=8&&!/Android|iPad|iPhone|Mobi/i.
 let PER=2,MOST=4
 const GAP=500,DONE=37297
 const stats={on,sent:0,forced:0,most:0,mostWait:0,held:0}
-const L=G.Link46={stats,busy:false,want(){},rest:async()=>{},go(){},sent:()=>1,later:()=>false,waits:()=>false,made:()=>true,room:()=>false,rush(){},most:()=>4,roomy:false}
+const L=G.Link46={stats,busy:false,want(){},rest:async()=>{},go(){},sent:()=>1,later:()=>false,waits:()=>false,made:()=>true,room:()=>false,wide(){},roomy:false}
 if(!on||!P)return
 const raw={compile:P.compileShader,link:P.linkProgram,param:P.getProgramParameter,attach:P.attachShader,delS:P.deleteShader,delP:P.deleteProgram}
 let queue=[],flying=[],spare=[]/* 미리 만드는 것(shade47): 쓸 것이 없을 때만 냄 */,frame=0,gl=null,slow=null,asked=false,shut=0,shown=0,kept=false
@@ -37,8 +37,9 @@ function pump(){
  if(!gl||gl.isContextLost())return
  flying=flying.filter(p=>raw.param.call(gl,p,DONE)===false)
  let n=0
- while(!shut&&queue.length&&n<PER&&flying.length<MOST){send(gl,queue[0]);n++}
- while(!shut&&!queue.length&&spare.length&&n<PER&&flying.length<MOST){send(gl,spare[0]);n++}
+ const room=!shut?MOST:roomy?4:0
+ while(queue.length&&n<PER&&flying.length<room){send(gl,queue[0]);n++}
+ while(!queue.length&&spare.length&&n<PER&&flying.length<room){send(gl,spare[0]);n++}
  if(n)gl.flush()
  stats.most=Math.max(stats.most,n)
  L.busy=queue.length>0||flying.some(p=>!early.has(p))/* 미리 만드는 것은 안 셈 */
@@ -62,8 +63,9 @@ for(const n of ['useProgram','getProgramInfoLog','getActiveUniform','getActiveAt
  const o=P[n];if(o)P[n]=function(p,...a){if(wait.size&&p)now(this,p);return o.call(this,p,...a)}
 }
 for(const n of ['getShaderParameter','getShaderInfoLog']){const o=P[n];P[n]=function(s,...a){if(raws.has(s)){raws.delete(s);raw.compile.call(this,s)}return o.call(this,s,...a)}}
+// 넉넉한 컴퓨터는 기다리지 않고 올리는 동안에도 4개까지는 이어서 냄(전에는 만들던 큰 셰이더가 끝나기를 층마다·바깥마다 1.3~2.3초 기다렸음).
 // 큰 그림을 한꺼번에 올리는 동안(gpu46 send)은 새 셰이더를 안 냄: 만들던 것이 끝나기를 기다렸다(8초까지) 올리고, 다 올린 뒤 이어서 냄
-L.rest=async ok=>{shut++;const t=performance.now();while(flying.length&&performance.now()-t<8000&&ok())await boot.frame()}
+L.rest=async ok=>{shut++;if(roomy)return;const t=performance.now();while(flying.length&&performance.now()-t<8000&&ok())await boot.frame()}
 L.go=()=>{shut=Math.max(0,shut-1);if(queue.length)tick()}
 // 지금 화면에 필요한 것을 줄 앞으로
 L.want=(p,use)=>{
@@ -71,9 +73,9 @@ L.want=(p,use)=>{
  if(early.delete(p)&&flying.includes(p))L.busy=true
  const i=queue.indexOf(p);if(i>0&&!use){queue.splice(i,1);queue.unshift(p)}
 }
-// 층을 누른 동안: 코어가 넉넉한 컴퓨터에서만 한 장에 6개·동시 12개까지(12/30). 큰 그림을 올리는 동안 안 내는 규칙은 그대로. 폰은 늘 2개·4개
-L.rush=on=>{PER=on&&roomy?6:2;MOST=on&&roomy?12:4;if(on&&gl&&(queue.length||spare.length))tick()}
-L.roomy=roomy;L.most=()=>MOST
+// 동시에 몇 개까지 만들까: 코어가 넉넉한 컴퓨터에서만 12개까지(12/30, 진짜 카드에서 끊김 없음 확인). 폰은 늘 한 장 2개·동시 4개
+L.wide=n=>{if(!roomy)return;MOST=Math.max(4,Math.min(12,n));PER=MOST>>1;if(gl&&(queue.length||spare.length))tick()}
+L.roomy=roomy
 L.cold=1/* true 로 두고 linkProgram 하면 '미리 만드는 것' 줄에 섬 */
 L.waits=p=>wait.has(p)
 L.made=p=>raw.param.call(gl,p,DONE)!==false

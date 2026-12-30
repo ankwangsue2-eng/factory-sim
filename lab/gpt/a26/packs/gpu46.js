@@ -423,13 +423,14 @@ const dot=G.THREE?new G.THREE.Vector4(0,0,1,1):null
 const heavy=(g,o)=>(g.index?g.index.count:g.attributes.position?.count||0)/3*(o.isInstancedMesh?o.count:Number.isFinite(g.instanceCount)?g.instanceCount:1)
 // look 이 적어 둔 그리기 목록에서 처음 그리는 것만 몇 개씩 한 점으로 그려 봄(12/29). 전에는 몇 개 그릴 때마다 장면 전체(사람·문·가림 셈까지)를 다시 돌려 1층은 여덟 번 = 1.5초였음.
 // 나누는 크기·기다림은 아래 firsts 와 같음. 목록에 없던 것은 firsts 가 뒤이어 한 번 돌며 마저 함
+const slow46=(ms,who)=>ms<150?[]:[who.slice(0,24).map(([m,o,p,news])=>(news?'새 ':'')+(m.name||o.name||'?').slice(0,24)+'/'+m.type.replace('Material','')+'/'+p.cacheKey.length+(o.isInstancedMesh?'/여럿':'')).join(', ')]/* 오래 걸린 차례에 무엇을 그렸나 */
 async function replay(list,my,row,tried){
  if(!swift47||!R.replay26||/[?&]replay47=0(&|$)/.test(location.search))return
  let many=2,rest=list.filter(r=>r.s&&r.st)/* 그림자 재료는 한 벌을 돌려 쓰므로 뺌 */
  const at=R.attributes26,up=at.update,need1=a=>{const q=own(a);return !!q&&!at.get(q)},t0=performance.now()
  for(let turn=0;rest.length&&turn<400;turn++){
   const wait=new Set(),next=[],t=performance.now(),draw=R.renderBufferDirect,was=R.getRenderTarget(),back=aside()
-  let n=0,odd=0,tris=0,mb=0,over=false,i=0
+  let n=0,odd=0,tris=0,mb=0,over=false,i=0;const who=[]
   at.update=(a,type)=>{if(need1(a))up(a,type)}
   try{
    while(i<rest.length&&!over){
@@ -446,7 +447,7 @@ async function replay(list,my,row,tried){
        if(!ready46(p)){wait.add(p);next.push(r);continue}
        const T=heavy(g,o),B=drawn.has(g)?0:geoSize(g)
        if(news&&n>=many||odd>=200||n+odd&&(tris+T>(n||news?4e5:1e6)||mb+B>24e6)){over=true;break}
-       tris+=T;mb+=B;if(news)n++;else odd++
+       tris+=T;mb+=B;if(news)n++;else odd++;who.push([m,o,p,news])
        tried.add(p);draw.call(R,c,s,g,m,o,q)
       }finally{if(m.side!==side){m.side=side;m.needsUpdate=true}}
      }
@@ -456,7 +457,7 @@ async function replay(list,my,row,tried){
   rest=next.concat(rest.slice(i));row.n+=n;row.odd=(row.odd||0)+odd;row.turns++
   if(n||odd){
    const c=performance.now()-t;if(!await settle(my))return
-   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms));row.list.push(['되풀이',n,odd,Math.round(tris/1e3),Math.round(mb/1e6),Math.round(c),Math.round(ms)]);if(n)many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
+   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms));row.list.push(['되풀이',n,odd,Math.round(tris/1e3),Math.round(mb/1e6),Math.round(c),Math.round(ms),...slow46(ms,who)]);if(n)many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
   }
   if(wait.size&&!over){
    const all=[...wait];row.wait=Math.max(row.wait||0,all.length)
@@ -478,7 +479,7 @@ async function firsts(run,again,my,list){
  let many=2
  for(let turn=0;turn<300;turn++){
   const draw=R.renderBufferDirect,clear=R.clear,shadow=R.shadowMap.needsUpdate,t=performance.now(),wait=new Set()
-  let n=0,left=0,inner=false,tris=0,odd=0,mb=0
+  let n=0,left=0,inner=false,tris=0,odd=0,mb=0;const who=[]
   at.update=(a,type)=>{if(inner||need1(a))up(a,type)}
   R.clear=function(...v){if(inner)clear.apply(R,v)}
   R.renderBufferDirect=function(c,s,g,m,o,q){
@@ -493,7 +494,7 @@ async function firsts(run,again,my,list){
    const T=heavy(g,o),B=drawn.has(g)?0:geoSize(g)
    if(news&&n>=many||odd>=200||n+odd&&(tris+T>(n||news?4e5:1e6)||mb+B>24e6)){left++;return}/* 한 번에 세모 40만(새 셰이더가 없으면 100만)·24 MB 까지 */
    tris+=T;mb+=B
-   if(news)n++;else odd++
+   if(news)n++;else odd++;who.push([m,o,p,news])
    tried.add(p);R.state.scissor(dot);R.state.setScissorTest(true)
    inner=true;try{draw.call(R,c,s,g,m,o,q)}finally{inner=false}
   }
@@ -503,7 +504,7 @@ async function firsts(run,again,my,list){
   if(!n&&!odd&&!wait.size)break
   if(n||odd){
    const c=performance.now()-t;if(!await settle(my))return
-   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms));row.list.push(['장면',n,odd,Math.round(tris/1e3),Math.round(mb/1e6),Math.round(c),Math.round(ms)])
+   const ms=performance.now()-t;row.longest=Math.max(row.longest,Math.round(ms));row.list.push(['장면',n,odd,Math.round(tris/1e3),Math.round(mb/1e6),Math.round(c),Math.round(ms),...slow46(ms,who)])
    if(n)many=ms<120?Math.min(32,many*2):ms>500?Math.max(1,many>>1):many
   }
   if(wait.size&&!left){// 다 될 때까지(또는 0.4초마다 된 것부터) 화면을 붙잡지 않고 기다림

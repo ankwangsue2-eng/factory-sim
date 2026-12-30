@@ -10,7 +10,7 @@ HOOK=r'''(()=>{const P=WebGL2RenderingContext.prototype,cur=new WeakMap,ids=new 
 const w=(k,f)=>{const o=P[k];P[k]=function(...a){return f.call(this,o,a)}}
 w('createProgram',function(o,a){const p=o.apply(this,a);if(S.next){ids.set(p,S.list.length);S.list.push({v:S.next[0],f:S.next[1],b:S.next[2],made:S.at,used:[]});S.next=null}return p})
 w('useProgram',function(o,a){cur.set(this,a[0]);return o.apply(this,a)})
-for(const k of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])P[k]=function(){const p=cur.get(this),i=p?ids.get(p):undefined;if(i===undefined)return;const u=S.list[i].used;if(!u.includes(S.at))u.push(S.at)}
+for(const k of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced'])P[k]=function(){const p=cur.get(this),i=p?ids.get(p):undefined;if(i===undefined)return;const q=S.list[i],u=q.used;if(!u.includes(S.at))u.push(S.at);if(!q.a){q.a=[];for(let n=this.getProgramParameter(p,35721),j=0;j<n;j++){const x=this.getActiveAttrib(p,j),l=x?this.getAttribLocation(p,x.name):-1;if(l<0||!this.getVertexAttrib(l,34338))continue;const t=this.getVertexAttrib(l,34341);if(t!==5126)q.a.push([x.name,this.getVertexAttrib(l,34339),t,this.getVertexAttrib(l,34922)?1:0,this.getVertexAttrib(l,35069)?1:0])}}}
 P.generateMipmap=function(){}
 const ge=P.getExtension;P.getExtension=function(k){return k==='KHR_parallel_shader_compile'?{COMPLETION_STATUS_KHR:37297}:ge.call(this,k)}
 const g=P.getProgramParameter;P.getProgramParameter=function(p,k){return k===37297?true:g.call(this,p,k)}
