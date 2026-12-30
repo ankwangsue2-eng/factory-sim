@@ -170,7 +170,7 @@ jobs:
         run: |
           cd all && ls | wc -l && git init -q && git checkout -q -b out && git add -A
           git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "시험 결과 ${{ github.sha }}"
-          git push -q "https://x-access-token:$T@github.com/${{ github.repository }}" HEAD:refs/heads/ci-out/${{ github.run_number }}
+          git push -q "https://x-access-token:$T@github.com/${{ github.repository }}" HEAD:refs/heads/ci-out/${{ github.run_number }}${{ github.run_attempt > 1 && format('-{0}', github.run_attempt) || '' }}
       - name: 조용히 빠진 시험이 없나(층마다 결과 파일이 다 있어야 초록불)
         if: always()
         shell: bash
