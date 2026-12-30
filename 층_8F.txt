@@ -1,0 +1,37 @@
+  그려진 의자에서 읽음: 방향 고친 것 8 · 높이 106
+장면별 도달 자리 10/34/34/20/10/104/12/3/4/104
+  옆 사람에 막히는 쉼 자리 2곳은 안 씀
+  앉는 길: 142/145 (빼서 앉는 의자 66, 옆으로 옮겨 앉음 8, 돌아앉은 벤치 0, 옆자리가 비어야 지나는 자리 0) · 길 없음 3: 의자 하늘 마당 비스트로 의자 26.0,60.4 | 의자 하늘 마당 비스트로 의자 54.0,60.4 | 붙박이 침대 1.6×2.1 — 침실 장면 9.4,20.5
+[8F] 걷는 칸 17810 (2904 ms) · 계산대 8곳(밥집 0) · 먹는 의자 0 · 쉬는 자리 145 · 구경 자리 188/72가구 · 드나드는 곳 28 · 퇴식 0 · 거닐기 70 · 이야기 10
+  문 open 16 · ev 16 · fire 20 · card 10 · slide 4 · held 2 · shut 4 | 움직이는 문 6(직원 카드문 2)
+  손님이 못 가는 의자 38 (직원 방) · 직원 의자 0 · 닫힌 문 34 · 열린 문 22
+  자동으로 못 뽑은 자리 2:
+   - 구경할 앞자리가 없음 2: 34·침대 1.6×2.1 — 누워 @8.9,56.1 | 150·침대 1.6×2.1 — 침실 @9.4,21.5
+  시작값 1: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1343664 | 가장 오래 막힘 15.0s · 다시 정함 {"browse":70,"meet":3,"toBench":49,"stroll":113,"approach":5,"gate":92,"xWay":12}
+     진짜 겹침(그리는 몸으로 잼, 1343664번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.50 m) · 쟁반이 남의 몸에 닿음 0 · 앉은 다리에 몸이 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 3.3·3.8·4.2%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 camera 36
+     직원 20 + 손님 104 (층에 가장 많이 124명) · 식사 끝 0 · 계산 46 · 구경 315 · 물건 만짐 보고 놓음 7, 담음 0, 만지기 32 주인 어긋남 0 · 나감 173 · 계산 시간 54123 ms
+     옆걸음 {"건":0,"걸은분":669.9,"종류":{},"심한순간":[]}
+     직원 뒤라 못 나오는 칸 3 · 뺀 자리 0
+CHECK {"floor":"8F","seed":121921,"seconds":600,"guests":104,"staff":20,"done":0,"peak":124,"cells":17797,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":1343664,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.5019734978218406,"wait":15,"events":{"scene1":6,"scene2":3,"scene3":3,"scene4":7,"scene5":5,"scene6":1,"scene7":4,"scene8":7,"scene9":3,"scene10":5,"scene11":4,"scene12":2,"scene13":4,"scene14":6,"scene15":4,"scene16":3,"scene17":5,"scene18":5,"scene19":4,"scene20":2,"scene21":2,"scene22":3,"scene23":4,"scene24":2,"scene26":5,"scene30":6,"scene31":3,"scene32":6,"scene37":1,"scene38":3,"scene39":9,"look":315,"view":478,"만짐 back":7,"만짐 feel":32,"sit":88,"inspect36":42,"at_pay":46,"pay":46,"입구에서 비켜 기다림":339,"at_bag":46,"bag":46,"scene34":4,"depart_elevator":96,"chat":10,"depart_escalator":94,"outside":1366,"동작 camera":36,"act":35,"scene27":4,"scene29":3,"waitPair":1,"scene35":5,"붐벼서 다른 데로":45,"scene40":4,"scene36":1,"scene41":1},"transfer":{"in elevator":80,"in escalator":93},"ownership":0,"error":null,"pass":true}
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.04% · 5명 0.24% · 가장 많이 6명 · 3.5 m 안 가장 많이 14명, 8명부터 5.18% · 비켜 기다림 339
+  시작값 2: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1321717 | 가장 오래 막힘 14.0s · 다시 정함 {"browse":73,"meet":5,"stroll":82,"queue":7,"gate":34,"toBench":40,"xWay":5,"approach":3}
+     진짜 겹침(그리는 몸으로 잼, 1321717번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.50 m) · 쟁반이 남의 몸에 닿음 0 · 앉은 다리에 몸이 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 2.4·3.3·4.0%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 camera 30
+     직원 20 + 손님 104 (층에 가장 많이 124명) · 식사 끝 0 · 계산 64 · 구경 413 · 물건 만짐 보고 놓음 6, 담음 0, 만지기 53 주인 어긋남 0 · 나감 204 · 계산 시간 49657 ms
+     옆걸음 {"건":0,"걸은분":644.1,"종류":{},"심한순간":[]}
+     직원 뒤라 못 나오는 칸 3 · 뺀 자리 0
+CHECK {"floor":"8F","seed":122898,"seconds":600,"guests":104,"staff":20,"done":0,"peak":124,"cells":17797,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":1321717,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.4973409064904488,"wait":14,"events":{"scene1":7,"scene2":5,"scene3":6,"scene4":6,"scene5":6,"scene6":4,"scene7":7,"scene8":7,"scene9":1,"scene10":7,"scene11":4,"scene12":3,"scene13":4,"scene14":5,"scene15":3,"scene16":2,"scene17":3,"scene18":9,"scene19":5,"scene20":3,"scene21":2,"scene22":5,"scene23":4,"scene24":2,"scene26":3,"scene30":5,"scene31":2,"scene32":5,"scene37":2,"scene38":2,"scene39":6,"look":413,"동작 camera":30,"view":438,"sit":98,"act":30,"inspect36":39,"만짐 back":6,"at_pay":64,"pay":64,"만짐 feel":53,"at_bag":64,"bag":64,"입구에서 비켜 기다림":268,"scene40":4,"depart_elevator":117,"chat":14,"outside":1618,"depart_escalator":100,"scene27":5,"scene35":2,"scene29":3,"scene34":4,"scene41":4,"scene36":3,"붐벼서 다른 데로":27,"waitPair":1},"transfer":{"in elevator":103,"in escalator":101},"ownership":0,"error":null,"pass":true}
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.06% · 5명 0.22% · 가장 많이 6명 · 3.5 m 안 가장 많이 12명, 8명부터 3.94% · 비켜 기다림 268
+  시작값 3: 합격 | 몸통이 벽·물건 뚫음 0 · 겹침 0 · 순간이동 0 · 30초 갇힘 0 · 길 안 닿는 자리 0 | 그리는 몸이 파고듦 0/1346358 | 가장 오래 막힘 15.0s · 다시 정함 {"browse":68,"meet":6,"toBench":55,"stroll":102,"gate":74,"queue":3,"approach":3,"xWay":2}
+     진짜 겹침(그리는 몸으로 잼, 1346358번 중): 몸통끼리 0.40 m 안 0 (가장 가까움 0.49 m) · 쟁반이 남의 몸에 닿음 0 · 앉은 다리에 몸이 닿음 0 · 의자에 오기 전 앉음 0 · 이웃 둘이 같은 얼굴일 비율 1.5·3·6 m 안 3.4·4.0·4.1%
+     앉아 먹는 사람 처음 0 가운데 0 끝 0 / 의자 0
+     동작 camera 44
+     직원 20 + 손님 104 (층에 가장 많이 124명) · 식사 끝 0 · 계산 43 · 구경 291 · 물건 만짐 보고 놓음 12, 담음 0, 만지기 46 주인 어긋남 0 · 나감 174 · 계산 시간 50661 ms
+     옆걸음 {"건":0,"걸은분":670.8,"종류":{},"심한순간":[]}
+     직원 뒤라 못 나오는 칸 3 · 뺀 자리 0
+CHECK {"floor":"8F","seed":123875,"seconds":600,"guests":104,"staff":20,"done":0,"peak":124,"cells":17797,"wall":0,"swept":0,"touch":0,"invalid":0,"jump":0,"unreachable":0,"rendered":1346358,"cut":0,"overlap":0,"tray":0,"earlySit":0,"closest":0.49447649329021465,"wait":15,"events":{"scene1":9,"scene2":5,"scene3":4,"scene4":7,"scene5":5,"scene6":1,"scene7":1,"scene8":3,"scene9":2,"scene10":7,"scene11":5,"scene12":1,"scene13":3,"scene14":4,"scene15":2,"scene16":4,"scene17":3,"scene18":4,"scene19":4,"scene20":4,"scene21":4,"scene22":2,"scene23":5,"scene24":2,"scene26":4,"scene30":3,"scene31":3,"scene32":5,"scene37":1,"scene38":4,"scene39":8,"look":291,"view":476,"sit":87,"만짐 back":12,"inspect36":42,"at_pay":43,"pay":43,"입구에서 비켜 기다림":334,"만짐 feel":46,"at_bag":43,"bag":43,"depart_escalator":101,"chat":16,"scene40":4,"동작 camera":44,"waitPair":3,"depart_elevator":85,"act":44,"scene34":5,"outside":1225,"scene27":3,"scene29":2,"붐벼서 다른 데로":53,"scene35":3,"scene36":3,"scene41":3},"transfer":{"in elevator":75,"in escalator":99},"ownership":0,"error":null,"pass":true}
+     입구 10곳 2 m 안 사람 수(물건 보는 사람 빼고): 6명부터 0.09% · 5명 0.45% · 가장 많이 6명 · 3.5 m 안 가장 많이 13명, 8명부터 6.84% · 비켜 기다림 334
+합격 (8F) · lab/people/floors/8F.json 188 KB
