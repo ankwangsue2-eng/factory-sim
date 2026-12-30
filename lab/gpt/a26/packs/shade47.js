@@ -19,7 +19,9 @@ const phone=/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent),CAP=phone?360:
 const roomy=!phone&&L.roomy
 let near=['1F']/* 곧 갈 만한 층(index.html nearKeys26). 폰은 맨 앞 한 층만 */
 let gl=null,data=null,text=[],plan=[],started=null,floor=null,ready=false,moved=0,warm=[],timer=0,last=null
-const id=(v,f,b)=>v+'\0'+f+'\0'+b
+// 글(하나에 최대 87 KB) 대신 글의 지문(두 가지 셈 + 길이)만 쥠: 셰이더 수백 개의 글이 20~50 MB 를 차지했음(12/31)
+function mark(s){let a=0x811c9dc5,b=5381;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,16777619);b=Math.imul(b,33)+c|0}return (a>>>0).toString(36)+'.'+(b>>>0).toString(36)+'.'+s.length}
+const id=(v,f,b)=>mark(v)+'/'+mark(f)+'/'+b
 const glsl=i=>text[i]??=data.S[i].map(k=>data.L[k]).join('\n')
 function make(q){
  const v=glsl(q.v),f=glsl(q.f),p=gl.createProgram()
@@ -67,7 +69,7 @@ G.GPU26.take=(c,v,f,b)=>{
  if(c!==gl||!data)return null
  const k=id(v,f,b||'');let list=pool.get(k)
  if(!list?.length&&typeof programs26==='object'&&programs26.lend(p=>keys.get(p)===k)){list=pool.get(k);if(list?.length)stats.lent=(stats.lent||0)+1}
- if(!list?.length){stats.miss++;if(stats.misses.length<400)stats.misses.push((pool.has(k)?'벌 모자람 ':plan.some(q=>q.n===v.length+f.length)?'아직 ':'없는 글 ')+k);last=k;drop(v,f,b||'');return null}
+ if(!list?.length){stats.miss++;if(stats.misses.length<400)stats.misses.push((pool.has(k)?'벌 모자람 ':plan.some(q=>q.n===v.length+f.length)?'아직 ':'없는 글 ')+(G.SHADEFULL?v+'\0'+f+'\0'+(b||''):/#define SHADER_NAME .*/.exec(v)?.[0]+' '+(v.length+f.length+2+(b||'').length)));last=k;drop(v,f,b||'');return null}
  const p=list.pop();stats.hit++;L.want(p,true);return p
 }
 G.GPU26.born=p=>{if(last){keys.set(p,last);last=null}}/* 그때 만든 것도 다 쓰고 나면 맡아 둠 */
