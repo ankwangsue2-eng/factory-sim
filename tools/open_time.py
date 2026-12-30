@@ -74,7 +74,7 @@ with sync_playwright() as w:
       off=p.evaluate('()=>performance.now()')-Q['endTime']/1e3
       r['seg']=seg(Q,sorted(r['OT']['mark']+[[a,'*'+n] for n,a in r['stages'] if a>r['t0']]),r['t0'],off)
     R[f]=r;show(f,r);json.dump(R,open(f'out/여는시간_{name}.json','w'),ensure_ascii=False)
-  url=f"https://127.0.0.1:{E('PORT','8993')}/a26/index.html?people=1{E('Q','')}"
+  url=f"{E('BASE','https://127.0.0.1:'+E('PORT','8993'))}/a26/index.html?people=1{E('Q','')}"
   def out():
     p.goto(url,wait_until='commit');p.wait_for_function('()=>window.ready&&window.boot');p.evaluate('async()=>!!(await window.ready)');r=p.evaluate(GET,0);r.update(t0=0,seen=round(r['first'] or 0),done=round(r['full'] or 0));return r
   go('바깥',out)
