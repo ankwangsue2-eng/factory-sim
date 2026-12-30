@@ -16,7 +16,7 @@ const pool=new Map()/* three 가 만든 글(고치기 전) → 맡아 둔 프로
 let keys=new WeakMap(),done=new WeakSet()/* 한 번 그려 본 것 */
 const phone=/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent),CAP=phone?360:700
 // 화면을 띄우는 동안에도 다음 층 것을 이어 만들까: 코어가 넉넉한 컴퓨터만(폰·약한 기계는 바깥이 뜬 뒤 쉬는 틈에만)
-const roomy=!phone&&(navigator.hardwareConcurrency||0)>=8
+const roomy=!phone&&L.roomy
 let near=['1F']/* 곧 갈 만한 층(index.html nearKeys26). 폰은 맨 앞 한 층만 */
 let gl=null,data=null,text=[],plan=[],started=null,floor=null,ready=false,moved=0,warm=[],timer=0,last=null
 const id=(v,f,b)=>v+'\0'+f+'\0'+b
@@ -66,8 +66,8 @@ G.GPU26.give=p=>{// 층을 떠나며 버리는 것은 다시 맡아 둠
  const list=pool.get(k);if(list)list.push(p);else pool.set(k,[p]);stats.back++;return true
 }
 S.ready=p=>done.has(p)
-S.focus=key=>{floor=key;if(started)kick()}
-S.opened=()=>{floor=null}
+S.focus=key=>{floor=key;L.rush(true);if(started){if(timer&&timer!==1){clearTimeout(timer);timer=0}kick()}}/* 쉬는 틈을 기다리던 중이면 바로 시작 */
+S.opened=()=>{floor=null;L.rush(false)}
 // 아직 안 만든 것을 three 가 먼저 만들면 차례에서 뺌(두 벌 안 만들게)
 function drop(v,f,b){const i=plan.findIndex(q=>q.b===b&&q.n===v.length+f.length&&glsl(q.v)===v&&glsl(q.f)===f);if(i>=0)plan.splice(i,1)}
 // 여는 중인 층 것 → 바깥 것 → 곧 갈 만한 층 것(가까운 차례) → 여러 층이 함께 쓰는 것부터(폰은 안 함)
@@ -86,16 +86,16 @@ function step(){
  if(!gl||gl.isContextLost()){return}
  const busy=!!(floor||!ready)
  if(!busy&&(!calm()||G.GPU46?.busy)){kick(400);return}
- if(!floor&&!ready&&G.GPU46?.busy){kick(60);return}/* 바깥 첫 그림을 올리고 그리는 동안은 비켜 줌 */
  // 다 된 것 하나를 그려 봄(여는 중에는 진짜 그리기가 곧 하므로 바깥 준비 때와 쉴 때만)
  for(let k=0;k<(busy?1:2);k++){
   const i=warm.findIndex(p=>!L.waits(p)&&L.made(p));if(i<0)break
   const p=warm.splice(i,1)[0];if(pool.get(keys.get(p))?.includes(p)&&!done.has(p))touch(p)}
- for(let k=0;k<2&&plan.length&&(busy||!L.busy)&&L.room(busy?4:3);k++){const q=next();if(!q)break;make(q)}
+ const many=floor&&roomy?6:2/* 누른 층 것은 한꺼번에 여럿(link46 rush) */
+ for(let k=0;k<many&&plan.length&&(busy||!L.busy)&&L.room(busy?L.most():3);k++){const q=next();if(!q)break;make(q)}
  stats.left=plan.length
  if(warm.length||(busy?plan.length:pick()>=0))kick(busy?0:30)/* 폰은 가까운 층 것이 끝나면 쉼. 층이 바뀌면 near 가 다시 깨움 */
 }
-function kick(ms=0){if(timer||!started)return;timer=1;if(ms)setTimeout(()=>(G.requestIdleCallback||setTimeout)(step,{timeout:200}),ms);else requestAnimationFrame(step)}
+function kick(ms=0){if(timer||!started)return;if(ms)timer=setTimeout(()=>{timer=1;(G.requestIdleCallback||setTimeout)(step,{timeout:200})},ms);else{timer=1;requestAnimationFrame(step)}}
 S.step=()=>{if(started&&(floor||!ready)&&plan.length&&L.room(4)){const q=next();if(q)make(q)}}
 S.start=c=>{
  gl=c;if(!c.getExtension('KHR_parallel_shader_compile'))return

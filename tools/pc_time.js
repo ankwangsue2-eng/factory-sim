@@ -12,7 +12,7 @@ window.T3=(()=>{
  const sum=(t0,t1)=>Math.round(long.filter(l=>l[0]>=t0&&l[0]<t1).reduce((s,l)=>s+l[1],0))
  return {
   show(){Object.defineProperty(document,'hidden',{get:()=>false,configurable:true});Object.defineProperty(document,'visibilityState',{get:()=>'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'))},
-  out:()=>'바깥 '+Math.round(boot.stats.fullMs)+' | '+table(0,boot.stats.fullMs)+' | '+JSON.stringify(S()),
+  out:()=>'바깥 '+Math.round(boot.stats.fullMs)+' | '+table(0,boot.stats.fullMs)+' | '+JSON.stringify(S())+' | 올림 '+JSON.stringify([GPU46.stats.last,GPU46.stats.sent,GPU46.stats.first]),
   async run(keys,rest=4000){
    const rows=[]
    for(const k of keys){

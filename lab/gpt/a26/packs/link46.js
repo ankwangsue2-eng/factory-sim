@@ -7,9 +7,11 @@
 ;(function(G){
 'use strict'
 const on=!/[?&]link46=0(&|$)/.test(location.search),P=globalThis.WebGL2RenderingContext?.prototype
-const PER=2,MOST=4,GAP=500,DONE=37297
+const roomy=(navigator.hardwareConcurrency||0)>=8&&!/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent)
+let PER=2,MOST=4
+const GAP=500,DONE=37297
 const stats={on,sent:0,forced:0,most:0,mostWait:0,held:0}
-const L=G.Link46={stats,busy:false,want(){},rest:async()=>{},go(){},sent:()=>1,later:()=>false,waits:()=>false,made:()=>true,room:()=>false}
+const L=G.Link46={stats,busy:false,want(){},rest:async()=>{},go(){},sent:()=>1,later:()=>false,waits:()=>false,made:()=>true,room:()=>false,rush(){},most:()=>4,roomy:false}
 if(!on||!P)return
 const raw={compile:P.compileShader,link:P.linkProgram,param:P.getProgramParameter,attach:P.attachShader,delS:P.deleteShader,delP:P.deleteProgram}
 let queue=[],flying=[],spare=[]/* 미리 만드는 것(shade47): 쓸 것이 없을 때만 냄 */,frame=0,gl=null,slow=null,asked=false,shut=0,shown=0,kept=false
@@ -69,6 +71,9 @@ L.want=(p,use)=>{
  if(early.delete(p)&&flying.includes(p))L.busy=true
  const i=queue.indexOf(p);if(i>0&&!use){queue.splice(i,1);queue.unshift(p)}
 }
+// 층을 누른 동안: 코어가 넉넉한 컴퓨터에서만 한 장에 6개·동시 12개까지(12/30). 큰 그림을 올리는 동안 안 내는 규칙은 그대로. 폰은 늘 2개·4개
+L.rush=on=>{PER=on&&roomy?6:2;MOST=on&&roomy?12:4;if(on&&gl&&(queue.length||spare.length))tick()}
+L.roomy=roomy;L.most=()=>MOST
 L.cold=1/* true 로 두고 linkProgram 하면 '미리 만드는 것' 줄에 섬 */
 L.waits=p=>wait.has(p)
 L.made=p=>raw.param.call(gl,p,DONE)!==false
