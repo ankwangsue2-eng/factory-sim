@@ -13,7 +13,7 @@ window.PCO=async(sha,files,more='')=>{
   Object.defineProperty(HTMLScriptElement.prototype,'src',{configurable:true,get:d.get,set(v){const s=swap(v);if(s!==v)__swapped.push(String(v));d.set.call(this,s)}})
   const w=document.write.bind(document);document.write=(...a)=>w(...a.map(s=>String(s).replace(/src="([^"]+)"/g,(q,u)=>{const s2=swap(u);if(s2!==u)__swapped.push(u);return 'src="'+s2+'"'})))
   const W=window.Worker;window.Worker=function(u,o){return new W(swap(u),o)}
-  const F=window.fetch.bind(window);window.fetch=(u,o)=>F(typeof u==='string'?swap(u):u,o)
+  const F=window.fetch.bind(window);window.fetch=(u,o)=>o?.method==='HEAD'?Promise.reject(Error('재는 중에는 새 판 확인 안 함')):F(typeof u==='string'?swap(u):u,o)
   let q=new Map,id=1e6,last=0,sync=null;const S=window.__shim={log:[]};window.requestAnimationFrame=f=>{q.set(++id,f);return id};window.cancelAnimationFrame=i=>q.delete(i)
   const pump=()=>{const t=performance.now(),g=window.R6Health&&R6Health.gl
    if(sync&&g&&!g.isContextLost()){if(g.clientWaitSync(sync,0,0)===g.TIMEOUT_EXPIRED)return void setTimeout(pump,1);g.deleteSync(sync);sync=null;S.gpu=t-S.sent}
@@ -30,3 +30,6 @@ window.PCFsrc=async(k,near=22)=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),q=
  const go=async f=>{__shim.log.length=0;const T=performance.now();while(performance.now()-T<3500){f&&f();await w(8)}return st()}
  o.넓게=await go();o.돌림=await go(()=>{const p=readPose().slice();p[3]+=.01;setPose(p);dirty=true});const p=p0.slice();p[5]=near;setPose(p);dirty=true;await w(4000);o.가까이=await go();o.가까이돌림=await go(()=>{const p=readPose().slice();p[3]+=.01;setPose(p);dirty=true});setPose(p0);dirty=true;return JSON.stringify(o)}
 window.PCS=()=>{if(window.__shim)return;let q=new Map,id=1e6,last=0;const S=window.__shim={log:[]};window.requestAnimationFrame=f=>{q.set(++id,f);return id};const C=cancelAnimationFrame.bind(window);window.cancelAnimationFrame=i=>{if(!q.delete(i))C(i)};const pump=()=>{const t=performance.now();if(t-last>=15.6&&q.size){const gap=t-last;last=t;const a=[...q.values()];q.clear();for(const f of a)try{f(t)}catch(e){console.error(e)}S.log.push([Math.round(t),+gap.toFixed(1),+(performance.now()-t).toFixed(1)])}setTimeout(pump,1)};pump()}
+
+// 여는 시간 한 번에: await PCT('<커밋>',['gpu46.js',…],['1F',…]) 를 부르고 window.__r 를 기다림(__o = 바깥)
+window.PCT=async(sha,files,keys,more='',rest=4000)=>{const tool=await (await fetch('https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/'+sha+'/tools/pc_time.js')).text();await PCO(sha,files,more);window.__r=null;window.__err=[];addEventListener('error',e=>__err.push(String(e.message).slice(0,150)));(async()=>{while(!(window.boot&&boot.stats.fullMs&&window.ready))await new Promise(r=>setTimeout(r,50));await ready;(0,eval)(tool);window.__o=T3.out();window.__r=await T3.run(keys,rest)})().catch(e=>window.__r='오류 '+e)}
