@@ -1,3 +1,4 @@
+// 사이트 자바스크립트를 고치는 동안 굽지 말 것(반쯤 고친 판을 읽어 밤·비 셰이더가 빠진 적 있음 12/31): 묶은 뒤 개수가 줄었으면 앞 것과 견줄 것
 // 모은 셰이더 글(out/shade_*.json, tools/shade_bake.py)을 packs/shade47.json 하나로 묶기: node tools/shade_pack.cjs out/shade_*.json
 // 같은 글·같은 줄은 한 번만. 차례 = 바깥 것(만든 차례) → 여러 층이 쓰는 것부터. 한때 같은 글을 둘이 쓰면 둘 만듦
 const fs=require('fs'),z=require('zlib'),path=require('path'),out=path.join(__dirname,'../lab/gpt/a26/packs/shade47.json')
