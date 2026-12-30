@@ -249,14 +249,14 @@ window.boot=(()=>{
    stats.prelinked+=queue.length
    if(queue.length){
     gl.flush()
-    let started=performance.now(),had=-1;const change=()=>{started=performance.now()};document.addEventListener("visibilitychange",change);try{
+    let waited=0,last=performance.now(),had=-1;const change=()=>{waited=0;last=performance.now()};document.addEventListener("visibilitychange",change);try{
     for(;;){
-     const wasHidden=document.hidden;await frame();stats.polls++;if(wasHidden||document.hidden)started=performance.now()
+     const wasHidden=document.hidden;await frame();stats.polls++;const now=performance.now();waited+=Math.min(now-last,250);last=now;if(wasHidden||document.hidden)waited=0/* 다른 창에 가려 1초에 한 장만 도는 때의 시간은 거의 안 셈 */
      if(gl.isContextLost())throw Error('WebGL context lost')
      const ready=queue.filter(p=>gl.getProgramParameter(p,ext.COMPLETION_STATUS_KHR)).length
      if(ready===queue.length)break
-     if(ready!==had){had=ready;started=performance.now()}/* 나누어 내므로 하나라도 되고 있으면 더 기다림 */
-     if(performance.now()-started>14000&&!document.hidden)throw Error('GPU 준비 시간 초과')
+     if(ready!==had){had=ready;waited=0}/* 나누어 내므로 하나라도 되고 있으면 더 기다림 */
+     if(waited>40000&&!document.hidden)throw Error('GPU 준비 시간 초과')
     }
     }finally{document.removeEventListener("visibilitychange",change)}
     for(const p of queue)if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error('WebGL link '+gl.getProgramInfoLog(p))

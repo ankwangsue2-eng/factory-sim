@@ -386,11 +386,12 @@ function scatter(){
    drift(x,.403,z,l,.31,.225)
   for(let x of [236.2,379.76])for(let z=-60;z<(s38&&x>370?38:60);z+=12)
    drift(x-.37,.402,z,.8,.66,.21)
-  for(let x of [296.8,303.2])drift(x-1.99,35.315,-39.67,3.98,.153,.19)
+  for(let x of [296.8,303.2])drift(x-1.99,35.315,-40.32,3.98,.153,.19)
   for(let x of [293.35,306.65])drift(x-.72,34.713,-42.50,1.45,.165,.159)
   for(let x of [280,316.4])for(let z of [-13,-8,-3])drift(x,17.325,z,3.22,.18,.129)
  }
  // Change small inflorescences on the *existing* 8F planters and the 4F beds.
+ // 8층 벤치 화단(x 296.8·303.2)은 commons.js benches 의 z -40.21 과 같은 자리: 12/27 벤치를 0.65 m 옮길 때 꽃·눈만 남아 벤치 앞 허공에 떠 있었음(12/30)
  function sprout(x,y,z,t){
   let k=j===0?0xfed12e:j===1?0x91b3de:0xe17714
   if(j===0&&t)k=R()<.52?0xffbbb8:0xffefec
@@ -402,7 +403,7 @@ function scatter(){
   }
  }
  if(j<3){
-  for(let x of [296.8,303.2])for(let i=0;i<100;i++)sprout(x-1.85+3.7*R(),35.563,-39.56+R()*.23-.23,i%2)
+  for(let x of [296.8,303.2])for(let i=0;i<100;i++)sprout(x-1.85+3.7*R(),35.563,-40.21+R()*.23-.23,i%2)
   for(let x of [292.75,307.25])for(let i=0;i<148;i++)sprout(x+R()*.29-.145,35.60,-58.32+R()*9.2,i%3)
   for(let side of [-1,1])for(let i=0;i<63;i++){
    let a=i/63*1.57; sprout(300+side*(7.5-cos(a)*1.24),35.49,-44+sin(a)*1.24,i%3)

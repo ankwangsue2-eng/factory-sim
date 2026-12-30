@@ -583,7 +583,7 @@ W.center=(nav,o,g,dt,after=false)=>{
  if(hi>=1)return
  o.x=x-260+dx*hi;o.y=18-z-dz*hi
  if(!after){
-  o.r.lag=(o.r.lag||0)+(1-hi)*dt;o.r.halt=true
+  o.r.lag=(o.r.lag||0)+(1-hi)*dt;o.r.halt=true;if(hi<.5)o.r.cut40=true // 여기서 막힌 시간도 cinema6 이 셈(옆으로 돌아갈 때를 앎)
   if(hi<.001)o.speed=0
  }
 }

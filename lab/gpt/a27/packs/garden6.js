@@ -17,7 +17,7 @@ function create(f,seed=121921,preview=false){
   r.spawn=id;r.exit=m.esc.out[0]
   r.mark(id)
   for(let i=3;i>=0;i--)r.go(...p[i],i<2?'stepoff':'ride',i<2?.98:step,N) // 평평한 발판은 걸어서 지남(전에는 선 채 1초에 1 m 미끄러짐, 12/27 8층)
-  const x=f%2?16.49:17.59
+  const x=f===8?18:f%2?16.49:17.59
   r.mark('arc').via([p[0][0],47.56,h],[x,49.43],[x,60.6],[18.02,lane],[30.21,lane],[33.18,lane])
  }
  function depart(r,bench=false){
@@ -27,7 +27,7 @@ function create(f,seed=121921,preview=false){
     const [x,y,H0,yaw]=m.hallBench[0]
     r.go(x,63.14).go(x,y,h,'sit',.58,yaw).stay(9,'pause',yaw).go(x,63.14,h,'stand',.58,yaw)
   }
-  const x=f%2?17.86:16.08
+  const x=f===8?17.1:f%2?17.86:16.08 // 8층은 서쪽 벽에 가족 화장실 줄(x 15.84)이 서므로 1 m 떨어져 지나감(12/30)
   r.via([28.56,64.33],[17.61,64.33],[x,62.45],[x,49.47],[p[0][0],47.48])
   r.mark(id).go(...p[0])
   for(let i=1;i<p.length;i++)r.go(...p[i],i<3?'stepoff':'ride',i<3?1:step,S)
