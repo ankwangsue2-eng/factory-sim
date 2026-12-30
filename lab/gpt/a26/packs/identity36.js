@@ -189,11 +189,11 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  function step(k,sim,delta,draw,side,civil=false){
   const room=rooms.get(k)
   if(!room||room.sim!==sim||!(delta>=0))return
-  // 나눠 셈하기(rest26.js Flow48): 한 장에 걸음 하나(0.125초)만. 남은 것은 room.sec 가 덜 간 채라 다음 장에 이어짐
-  const F=G.Flow48;if(F&&!draw&&F.on&&F.step===0){F.left=Math.max(0,delta-.125);delta=Math.min(delta,.125)}
+  // 나눠 셈하기(rest26.js Flow48): 흐른 시간을 한 번에 다 넘기고 걸음은 여러 장에 나눔(sim.js). 1초 넘게 밀렸으면(오래 떠나 있던 층) 전처럼 그 자리에서 다
+  const F=G.Flow48,cut=!!F&&!draw&&F.on&&F.step===0&&delta<=1;if(F)F.whole=!cut
   let n=delta
   do{
-   const dt=Math.min(n,.25)
+   const dt=cut?n:Math.min(n,.25)
    if(civil){room.sec=localTime();room.minute=now()}
    else{room.sec+=dt;room.minute=630+room.sec*1440/(A?.data?.seconds||600)}
    sim.advance(dt,k,!!draw&&n<=.25);side?.(sim.clock)

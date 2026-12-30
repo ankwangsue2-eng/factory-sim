@@ -123,7 +123,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    if(F.step===2){
      const from=performance.now(),list=control.latest,t=sim.clock;let quota=F.share(list.length-pre48.at);batch.ready48?.()
      if(!batch.pre48)F.solved()
-     else{let i=pre48.at;for(;i<list.length;i++){const a=list[i];if(a.f!==sim.frames[floor]||a.cold29||a.cue29||a.screenHeight<16&&!((a.id+turn6+1)&1)){if(--quota<=0){i++;break}continue}stand9(a);batch.pre48(a,t);F.stats.solved++;if(--quota<=0||performance.now()-from>9){i++;break}}
+     else{let i=pre48.at;for(;i<list.length;i++){const a=list[i];if(a.f!==sim.frames[floor]||a.cold29||a.cue29||a.screenHeight<16&&!((a.id+turn6+1)&1)){if(--quota<=0){i++;break}continue}stand9(a);batch.pre48(a,t);F.stats.solved++;if(--quota<=0||performance.now()-from>F.part*1.8){i++;break}}
        if(i>=list.length){pre48.at=0;F.solved()}else pre48.at=i}
      F.ms+=performance.now()-from;F.did++
    }

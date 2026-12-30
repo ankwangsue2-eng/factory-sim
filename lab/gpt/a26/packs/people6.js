@@ -9901,7 +9901,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  let gen48=null
  const tick=()=>{for(const _ of tick48());}
  function* tick48(){
-   let at48=performance.now();const late48=()=>performance.now()-at48>TICK48
+   let at48=performance.now();const late48=()=>performance.now()-at48>(globalThis.Flow48?.slice||6)
    time=(++step)*STEP;if(step%8===0)for(const f of Object.values(frames))heat7(f)
    if(step%Math.round(1/STEP)===0)dig9()
    globalThis.Audit39?.service?.(frames,time)
@@ -10359,19 +10359,20 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     stand9(a) // 의자 밖에서는 무조건 선 자세(seats9.js)
  }
- const TICK48=6,cut48=()=>!!globalThis.Flow48?.busy&&!gen48
+ const cut48=()=>!!globalThis.Flow48?.busy&&!gen48
  let owed=0,drawn=0,held48=0
  function advance(dt,key='B1',draw=true){
    if(!(dt>=0)||!isFinite(dt))return
    const part=draw&&draw.of?draw:null
    if(!(part?.i>0))home38?.resetPose()
    acc+=dt;held48+=dt
-   {const F=globalThis.Flow48,cut=draw===false&&!!F?.on&&F.step===0
+   {const F=globalThis.Flow48,cut=draw===false&&!!F?.on&&F.step===0&&!F.whole
     while(gen48||acc>=STEP){
-     if(cut){gen48||=tick48();if(!gen48.next().done){F.busy=true;return}gen48=null;F.busy=false}
+     if(cut){F.busy=false;gen48||=tick48();if(!gen48.next().done){F.busy=true;return}gen48=null}
      else if(gen48){while(!gen48.next().done);gen48=null;if(F)F.busy=false}
      else tick()
      acc-=STEP
+     if(cut&&acc>=STEP){F.busy=true;return} // 걸음이 남았으면 다음 장에
     }}
    if(cut48())globalThis.Flow48.busy=false
    dt=held48;held48=0 // 걸음을 나누는 동안 못 준 시간도 탈것·몸에게
@@ -10565,7 +10566,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
    if(F.step===2){
      const from=performance.now(),list=control.latest,t=sim.clock;let quota=F.share(list.length-pre48.at);batch.ready48?.()
      if(!batch.pre48)F.solved()
-     else{let i=pre48.at;for(;i<list.length;i++){const a=list[i];if(a.f!==sim.frames[floor]||a.cold29||a.cue29||a.screenHeight<16&&!((a.id+turn6+1)&1)){if(--quota<=0){i++;break}continue}stand9(a);batch.pre48(a,t);F.stats.solved++;if(--quota<=0||performance.now()-from>9){i++;break}}
+     else{let i=pre48.at;for(;i<list.length;i++){const a=list[i];if(a.f!==sim.frames[floor]||a.cold29||a.cue29||a.screenHeight<16&&!((a.id+turn6+1)&1)){if(--quota<=0){i++;break}continue}stand9(a);batch.pre48(a,t);F.stats.solved++;if(--quota<=0||performance.now()-from>F.part*1.8){i++;break}}
        if(i>=list.length){pre48.at=0;F.solved()}else pre48.at=i}
      F.ms+=performance.now()-from;F.did++
    }
