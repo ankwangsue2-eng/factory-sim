@@ -13,6 +13,7 @@ window.PCO=async(sha,files,more='')=>{
   Object.defineProperty(HTMLScriptElement.prototype,'src',{configurable:true,get:d.get,set(v){const s=swap(v);if(s!==v)__swapped.push(String(v));d.set.call(this,s)}})
   const w=document.write.bind(document);document.write=(...a)=>w(...a.map(s=>String(s).replace(/src="([^"]+)"/g,(q,u)=>{const s2=swap(u);if(s2!==u)__swapped.push(u);return 'src="'+s2+'"'})))
   const W=window.Worker;window.Worker=function(u,o){return new W(swap(u),o)}
+  const F=window.fetch.bind(window);window.fetch=(u,o)=>F(typeof u==='string'?swap(u):u,o)
   let q=new Map,id=1e6,last=0,sync=null;const S=window.__shim={log:[]};window.requestAnimationFrame=f=>{q.set(++id,f);return id};window.cancelAnimationFrame=i=>q.delete(i)
   const pump=()=>{const t=performance.now(),g=window.R6Health&&R6Health.gl
    if(sync&&g&&!g.isContextLost()){if(g.clientWaitSync(sync,0,0)===g.TIMEOUT_EXPIRED)return void setTimeout(pump,1);g.deleteSync(sync);sync=null;S.gpu=t-S.sent}
