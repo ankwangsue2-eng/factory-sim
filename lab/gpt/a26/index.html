@@ -5079,15 +5079,15 @@ function stillCache46(W,rig,floor,page=()=>rt){
     if(!target||target.width!==rt.width||target.height!==rt.height){
      target?.dispose();target=new T.WebGLRenderTarget(rt.width,rt.height,{depthTexture:new T.DepthTexture(rt.width,rt.height)});target.texture.encoding=rt.texture.encoding
     }
-    R.setRenderTarget(target);R.clear();(back.bake||back)();without(live,draw)
+    R.setRenderTarget(target);R.clear();back();without(live,draw)
     valid=true;bakedAt=t0;box46=null;stats.bakes++;stats.still=held.size;stats.live=live.length;stats.names=live.map(o=>o.name||'('+(o.parent?.name||'')+')')
    }
    if(box46){
     const live=[...free];if(ghost)live.push(ghost);for(const [o] of rows)if(!held.has(o))live.push(o)
     target.scissor.set(box46[0],box46[1],box46[2]-box46[0],box46[3]-box46[1]);target.scissorTest=true
-    try{R.setRenderTarget(target);R.clear();(back.bake||back)();without(live,draw)}finally{target.scissorTest=false}stats.parts=(stats.parts||0)+1
+    try{R.setRenderTarget(target);R.clear();back();without(live,draw)}finally{target.scissorTest=false}stats.parts=(stats.parts||0)+1
    }
-   stats.held++;stats.last='저장';copy(rt);back.live?.();const sky=W.background;W.background=null/* 바탕색이 있으면 붙인 그림을 지움 */;try{without(held,draw)}finally{W.background=sky}
+   stats.held++;stats.last='저장';copy(rt);const sky=W.background;W.background=null/* 바탕색이 있으면 붙인 그림을 지움 */;try{without(held,draw)}finally{W.background=sky}
   },
   dispose(){target?.dispose();target=null;drop();last.clear();rows.length=free.length=0;looks.clear()}
  }
