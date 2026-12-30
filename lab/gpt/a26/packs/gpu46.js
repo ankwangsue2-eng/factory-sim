@@ -396,8 +396,8 @@ function hook(){
  R.renderBufferDirect=function(c,s,g,m,o,q){raw46.call(this,c,s,g,m,o,q);const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p);if(!drawn.has(g))drawn.add(g);if(!drawn.has(m))drawn.add(m);if(o&&!drawn.has(o)&&p)drawn.add(o)}
 }
 // gpu47: 그래픽카드에 일을 쉬지 않고 이어 주는 세 가지(미리 만든 셰이더 shade47 · 목록 되풀이 replay · 기다림 줄이기 tock).
-// 그림은 같음을 확인했으나 진짜 윈도우 그래픽카드에서 끊김이 없는지는 아직 못 봄 → &gpu47=1 일 때만 켬(12/30). 끊김 시험을 통과하면 여기와 shade47.js 의 조건만 뒤집으면 됨
-const swift47=/[?&]gpu47=1(&|$)/.test(location.search)
+// 진짜 윈도우 그래픽카드(RTX 2060)에서 층을 10번 옮겨도 끊김이 없어 기본으로 켬(12/30). 끄기 &gpu47=0
+const swift47=!/[?&]gpu47=0(&|$)/.test(location.search)
 async function settle(my,max=20000){/* 그래픽카드가 여기까지 끝낼 때까지 */
  const gl=R.getContext(),f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t=performance.now()
  gl.flush()

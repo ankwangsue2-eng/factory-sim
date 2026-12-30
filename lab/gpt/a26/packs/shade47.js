@@ -3,14 +3,14 @@
    어떤 셰이더가 쓰이는지는 미리 알 수 있으므로 글을 구워 두고(packs/shade47.json, 굽기 tools/shade_bake.py → shade_pack.cjs)
    바깥 것은 자료를 받는 동안, 층 것은 바깥을 보며 쉬는 틈에 조금씩 만들어 한 번 그려 본 뒤 맡아 둠. three 가 같은 글을 만들려 하면 그것을 그대로 내줌.
    글이 한 글자라도 다르면 예전처럼 새로 만듦 → 그림은 늘 같고, 구운 것이 낡으면 느려지기만 함.
-   한꺼번에 내지 않는 규칙(link46)은 그대로 지킴: 쉬는 틈에는 한 번에 둘까지, 그림을 올리는 동안은 안 냄. 켜기 &gpu47=1, 그때 끄기 &shade47=0 */
+   한꺼번에 내지 않는 규칙(link46)은 그대로 지킴: 쉬는 틈에는 한 번에 둘까지, 그림을 올리는 동안은 안 냄. 끄기 &gpu47=0(gpu46.js 의 빠른 길까지) 또는 &shade47=0 */
 ;(function(G){
 'use strict'
 const stats={on:false,made:0,drawn:0,hit:0,miss:0,back:0,left:0,ms:0,misses:[]}
 const S=G.Shade47={stats,ready:()=>false,focus(){},opened(){},start(){},go(){},step(){}}
 const L=G.Link46
 if(G.SHADE&&G.GPU26){G.GPU26.take=(c,v,f,b)=>{G.SHADE.next=[v,f,b||''];return null};return}/* 굽는 중(tools/shade_bake.py) */
-if(!/[?&]gpu47=1(&|$)/.test(location.search)/* 진짜 카드에서 끊김 시험을 통과할 때까지 끔: gpu46.js 의 gpu47 */||/[?&]shade47=0(&|$)/.test(location.search)||!L?.cold||!G.GPU26)return
+if(/[?&]gpu47=0(&|$)/.test(location.search)||/[?&]shade47=0(&|$)/.test(location.search)||!L?.cold||!G.GPU26)return
 stats.on=true
 const pool=new Map()/* three 가 만든 글(고치기 전) → 맡아 둔 프로그램들 */
 let keys=new WeakMap(),done=new WeakSet()/* 한 번 그려 본 것 */
