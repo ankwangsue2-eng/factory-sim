@@ -66,13 +66,16 @@ A.assign=(f,active)=>{
  if(f.p.upper?.staffOnly||f.p.closed36||f.key==='B2')return
  const free=active.filter(a=>a.role==='guest'&&a.f===f&&!a.s&&!a.pair&&!a.fam6&&!a.party29&&!a.trip&&!a.cart7&&!a.basket7&&!a.hand7&&a.state==='stroll'&&f.nav.free(a.x,a.y,.45))
  const room=A.wheel43(f)
+ // 휠체어 손님은 탈 수 있는 승강기와 이어진 쪽에서만 고름(12층은 동·서가 갈라져 있고 서쪽에는 손님 승강기가 안 서서, 문 닫은 뒤에도 못 나가고 남았음)
+ const out43=a=>!f.nav.part||f.moves.some(q=>q.out&&q.type==='elevator'&&q.id.includes('고객')&&f.nav.same(a.x,a.y,q.out))
  let j=0
  if(room){
    // 이미 다른 사람·가구에 가까운 손님 대신, 처음 길까지 열려 있는 손님을 먼저 고른다.
-   const open=a=>f.nav.free(a.x,a.y,room.radius)&&!f.nav.near(a.x,a.y,a,room.gap)
+   const open=a=>out43(a)&&f.nav.free(a.x,a.y,room.radius)&&!f.nav.near(a.x,a.y,a,room.gap)
    j=free.findIndex(a=>open(a)&&(!a.goal||f.nav.line(a.x,a.y,a.goal[0],a.goal[1],room.radius)))
    if(j<0)j=free.findIndex(open)
  }
+ if(j>=0&&free[j]&&!out43(free[j]))j=-1
  if(j>=0&&free.length){
    // 일행은 일반 보행과 다른 이동 후보를 고른다. 기존 일행 제약을 그대로 이어서 확인한다.
    if(room&&f.party29&&G.Audit37?.wheelStep43){
@@ -165,6 +168,7 @@ A.releaseAccess=s=>{const d=layers.get(s);if(!d)return;d.group.traverse(o=>{o.ge
 A.props36=(a,j,M,part,y,n,t)=>{
  if(a.wheel36)ride36(a,j*n,M,y,t)
  if(a.cane36&&!a.sit4&&!a.target){
+  y+=a.lift6||0 // 지팡이 끝은 그 사람이 선 디딤판까지: 에스컬레이터를 타고 있으면 층 바닥까지 4 m 로 늘어났음(12/30)
   let h=j*n+11*12,X=M[h+3]+.65*M[h+1],Y=M[h+7]+.65*M[h+5],Z=M[h+11]+.65*M[h+9]
   if(Y>y+.28){
    part(X,(Y+y)/2,Z,.022,Y-y,.022,a.ra,0x74432c)

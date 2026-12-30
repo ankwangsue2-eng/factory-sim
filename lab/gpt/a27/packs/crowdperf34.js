@@ -30,6 +30,11 @@ function bind(e){
    m.context=prior
   }
  }
+ // 사람이 정해지면(층 조립 중) 옷 모양을 딴 줄기에 먼저 맡김. 첫 그림 때 vat.shape 가 받아 씀(12/30)
+ e.api?.ready?.then(()=>{
+  const roster=e.sim?.roster,look=batch.wardrobe34?.peek
+  if(roster&&look)batch.perf34?.ahead48?.(roster.map(look).filter(Boolean),typeof size==='number'?G.Mesh45?.px(size):0)
+ }).catch(()=>0)
  return e
 }
 // Keep complete triangles, even on the silhouette. Include all 24 posed joints,
@@ -147,7 +152,7 @@ function vat(o){
  const channel44=()=>batch.stream37||'FLOOR'
  function leave44(channel){
   if(!mem44)return false
-  let changed=false
+  let changed=false;ahead.clear()
   // 층 사람의 옷 묶음에 '낮 장면' 사람이 하나만 섞여도 이름표가 DAY 로 바뀌어 층을 떠난 뒤 30 MB 가 남던 것: 층을 떠나면 거리 것 말고는 모두 내림(다시 필요하면 명세로 만듦)
   for(const page of pages)if(page.owner44===channel||channel==='FLOOR'&&page.owner44!=='STREET'){drop(page);changed=true}
   if(changed){seen.length=pending.length=0;free.sort((a,b)=>b-a)}
@@ -161,7 +166,37 @@ function vat(o){
  const mat=new T.ShaderMaterial({vertexShader:vs.replace(/RR=texelFetch\(rowT,.*?\.x;/,'RR=texelFetch(wardRow,ivec2(int(iR+.5),0),0).x;')
   .replace('attribute float iR;','uniform highp sampler2D wardRow;\nattribute float iR;'),
   fragmentShader:fs,uniforms:{...U,wardRow:{value:lookup}},defines:{PACK:1,NEAR:1,TWO:1},side:T.DoubleSide,toneMapped:false})
+ // 미리 만들어 둔 옷(딴 줄기 crew48): 사람 → {벌, 점·차례 숫자판}. 벌이 다르거나 없으면 아래 shape 가 그 자리에서 똑같이 만듦
+ const ahead=new Map(),stats48=G.CLOTH48={asked:0,got:0,used:0,other:0}
+ function ahead48(people,px){
+  ahead.clear()
+  if(!G.Crew48||!W.baked42||!W.fabric42||!(px>0))return
+  const who=[],list=[]
+  let l=0;for(let n=tolerance45.length-1;n>0&&!l;n--)if(px*1.1*tolerance45[n]<.21)l=n
+  for(const p of people){
+   if(!p.맞춤||cache.has(p)||ahead.has(p))continue
+   const parts=W.fabric42(p),rows=parts.map(q=>W.baked42.rows[q.key42])
+   if(!parts.length||!rows.every(Boolean))continue
+   ahead.set(p,null);who.push([p,rows.map(r=>r[0])]);list.push(parts.map((q,i)=>q.inks42?[rows[i],q.inks42]:[rows[i]]))
+  }
+  ahead.clear();if(!list.length)return
+  stats48.asked+=list.length
+  G.Crew48.job('cloth',{list,slot,base:base45(l),cloth40:!!G.ANS_CLOTH40,outfit36:!!G.Outfit36},R=>{
+   if(!R)return
+   R.people.forEach((q,i)=>{if(q&&!cache.has(who[i][0]))ahead.set(who[i][0],{q,R,ids:who[i][1]})});stats48.got+=ahead.size
+  })
+ }
+ function ready48(p,base){
+  const h=ahead.get(p);if(!h)return null
+  ahead.delete(p)
+  if(h.R.base!==base){stats48.other++;return null}
+  stats48.used++
+  const {q:{v,n,i,k,parts45,cuts45},R}=h,at={}
+  for(const id of attributes)at[id]={array:R.data[id].subarray(v*R.size[id],(v+n)*R.size[id])}
+  return {p,n,tmp:{attributes:at,index:{array:R.index.subarray(i,i+k)}},parts45,keys45:h.ids,cuts45,deferred45:false,ranges45:[],level45:cuts45?base:0,base45:cuts45?base:0,fixed45:base>0&&!cuts45}
+ }
  function shape(p,base=0){
+  if(ahead.size){const a=ready48(p,base);if(a)return a}
   let parts=p.맞춤?(W.fabric42||W.fabric)(p):[]
   if(!p.맞춤)for(const name of W.slots)if(p[name]?.parts?.length)parts.push(...p[name].parts)
   if(!parts.length)return {p,n:0,count:0}
@@ -708,7 +743,7 @@ function vat(o){
   canvas?.removeEventListener('webglcontextrestored',reset)
   seen.length=pending.length=draws.length=0;empty.dispose();lookup.dispose();mat.dispose();cache.clear()
  }
- return {update,hide,release,restore,check,select45,density45,leave44}
+ return {update,hide,release,restore,check,select45,density45,leave44,ahead48}
 }
 // The base prop pass and the floor shadow share rid, not the wardrobe row
 // texture. Keep a separate selection for FLOOR, so DAY in the same renderer
@@ -807,6 +842,7 @@ function adapt(plain,o){
   context:null,active:false,stats:null,
   add(people){return clothes.update(people,self.stats)},
   restore:clothes.restore,
+  ahead48:clothes.ahead48,
   leave44(channel){
    if(clothes.leave44(channel)){live=false;last.length=dense.length=0}
   }

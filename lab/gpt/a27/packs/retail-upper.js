@@ -35,7 +35,7 @@ window.Seat43=(()=>{
   const {TA,FAB,GRAIN,coal,ink,nut,brass,shop,kit,pair}=window.Craft43(C,T,h),near=shop(),far=shop()
   plan.benches.forEach(([x,y,n],k)=>{
    const w=n*W1
-   for(const [g,small]of [[near,false],[far,true]]){
+   for(const [g,small]of [[near,f===12&&!!window.Spring43?.on/* 위층 바닥 구멍으로만 조금 보임 */],[far,true]]){
     const {box,rounded,pad}=kit(g,x,y)
     for(let j=0,m=Math.max(2,Math.round(w/1.2)+1);j<m;j++){const u=(j/(m-1)-.5)*(w-.36);box(u,.01,.012,.045,.40,.158,coal);box(u,.01,0,.06,.43,.013,ink)} // 떠 있는 발
     box(0,.012,.17,w-.06,.46,.075,coal);if(!small)box(0,.243,.2,w-.06,.004,.006,'#8A744F',3.1)
@@ -712,6 +712,7 @@ window.Upper20=function(C,{data:d,f,h,T,field,box,cyl,headroom}){
   film.color.setScalar(window.Seat43.on?.8:1.25);water.color.setScalar(window.Seat43.on?.7:1.5)
   window.Seat43.screen(C,T,h+dz,tex43)
   window.Stair43.draw(C,T,f,h+dz,tex43,window.Seat43.mesh)
+  window.Spring43?.draw(C,T,f,h+dz,tex43) // 위층 '샘의 방'(packs/spring43.js, 끄기 &up43=0)
   const top43=f===11?3.72:7.6,S43=18.63 // 그림 한 장의 폭(m) = 서쪽 벽 11.27 + 북쪽 벽 7.36: 두 벽에 한 장이 한 번만 펼쳐짐
   const sheet=(poly,holes,at,uv,mat,side)=>{
    const V=p=>p.map(q=>new T.Vector2(...q)),s=new T.Shape(V(poly));for(const q of holes)s.holes.push(new T.Path(V(q)))

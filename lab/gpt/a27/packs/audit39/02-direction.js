@@ -27,4 +27,21 @@ Q.heading=(list,f,t)=>{
  }
 }
 
+// 막혀서 1 cm 씩 비비적거리는 사람은 그 작은 걸음마다 몸이 획획 돌았음(0.3초에 세 번 넘게 뒤돌아보는 사람이 1분에 7층 9명, 지하 1층 40명, 12/29).
+// 제자리에서 비비적거리는 동안에는 1초에 3.5 라디안까지만 돎. 모든 방향 셈(heading · home38.face · People40)이 끝난 뒤 맨 마지막에 부름
+const calmed=new WeakMap()
+Q.calm=(list,f,t)=>{
+ for(const a of list){
+  if(a.f!==f||!Number.isFinite(a.ra))continue
+  let v=calmed.get(a);if(!v)calmed.set(a,v={})
+  const g=t-v.t
+  if(v.f===f&&g>0&&g<.5&&!a.seat9&&!a.wheel36&&!(a.sit4>.05)&&!a.ride6&&!a.pram6&&!a.cart7){
+   // 정말 가는 중 = 멈춰 있던 점에서 12 cm 넘게 벗어남(제자리에서 오가는 것은 10 cm 안)
+   if(hypot(a.rx-v.ax,a.ry-v.az)>.12){v.ax=a.rx;v.az=a.ry;v.go=.35}else v.go=max(0,v.go-g)
+   const e=atan2(sin(a.ra-v.r),cos(a.ra-v.r)),k=g*(v.go>0?12:3.5);if(abs(e)>k)a.ra=v.r+max(-k,min(k,e))
+  }else if(!(g===0&&v.f===f)){v.go=.35;v.ax=a.rx;v.az=a.ry}
+  v.f=f;v.t=t;v.x=a.rx;v.z=a.ry;v.r=a.ra
+ }
+}
+
 })(globalThis)

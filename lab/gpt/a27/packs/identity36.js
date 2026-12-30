@@ -28,14 +28,29 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  const records=new Map(),rooms=new Map(),parked=new Map(),jobs=new Map(),cars=new Map(),events=[],sources=new Map()
  const saved39=new Map()
  const epoch=()=>A?Math.floor((A.now-240)/1440):0
- let generation=epoch(),t0=A?.minute??630,off=null,selected=0,pending=null,active=true
+ const spares=new WeakMap()
+ let spare=0,generation=epoch(),t0=A?.minute??630,off=null,selected=0,pending=null,active=true
  const now=()=>A?.minute??630
  const localTime=(m=now())=>Math.max(0,Math.min(1050,m-630))*(A?.data?.seconds||600)/1440
  const event=(type,r,x)=>{events.push({m:now(),type,id:r?.id,...x})}
+ // 옷장은 커플 열쇠 하나에 두 사람만 받음(셋째면 오류 → 사람이 모두 꺼짐). 배우가 주는 열쇠는 '층/무리 차례' 라, 손님 수가 다르게 열려 무리 차례가 밀리면
+ // 딴 두 사람이 앞 두 사람의 열쇠를 또 씀(3F/43, 12/29). 열쇠의 임자는 무리(번호 가운데 가장 작은 것)로 보고, 임자가 다르면 그 무리의 새 열쇠를 줌
+ const pairs27=new Map()
+ function pair27(id,party,key){
+  if(key==null||key==='')return key
+  const mine=party.length===2?Math.min(...party):null
+  for(const k of [String(key),'새/'+mine,'새/'+mine+'/'+id]){
+   if(mine==null)return null
+   let q=pairs27.get(k);if(!q)pairs27.set(k,q={mine,ids:new Set()})
+   if(q.mine===mine&&(q.ids.has(id)||q.ids.size<2)){q.ids.add(id);return k}
+  }
+  return null
+ }
  function add(id,source,party,desc={},body,stature=1){
   if(!Number.isSafeInteger(id)||id<1)throw Error('번호 '+id)
   const old=records.get(id)
   if(old){if(old.source!==source)throw Error('번호 충돌 '+old.source+' / '+source+' #'+id);return old}
+  if(desc.커플!=null)desc={...desc,커플:pair27(id,party,desc.커플)}
   const look=W?.world.person(id,desc)
   const p={id,source,party:Object.freeze([...party]),body:body||look?.몸,get look(){return W?.world.person(id)},stature,visits:[],buys:[],bags:[],receipts:new Set(),at:null}
   records.set(id,p)
@@ -56,17 +71,25 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  }
  function onboard(k,sim,m=now()){
   if(!FLOORS.includes(k))throw Error('현장 층 '+k)
+  // 가족은 손님 뒤에 붙으므로 손님 수가 다르게 열리면 번호가 밀려, 아까 본 어른이 아이가 되었음(12/29) → 가족끼리 따로 셈
+  // 휠체어 손님도 손님 수에 따라 몇 번째 사람인지가 바뀌어, 걷던 손님이 휠체어를 탄 사람이 되어 60 m 옆에 나타났음(12/29) → 가족 뒤에 이어 셈
+  const kin=sim.roster.filter(a=>a.fam6).concat(sim.roster.filter(a=>!a.fam6&&a.wheel36)),own27=new Map()
+  // 가족 두 무리 가운데 하나가 설 자리를 못 찾아 안 나온 날에는 차례가 밀려 엄마가 아빠가 됨 → 차례가 아니라 그 몸(guest_21~27)으로 번호를 매김
+  {const used=new Set();kin.forEach((a,i)=>{const m=a.fam6&&/^guest_(\d+)$/.exec(a.work6||'');let j=9000+(m?+m[1]:a.fam6?100+i:200+i-kin.findIndex(b=>!b.fam6));while(used.has(j))j++;used.add(j);own27.set(a,j)})}
+  // 직원은 손님 뒤에 붙으므로 손님 수가 다르게 열리면 번호가 밀려 손님 번호를 직원이 가짐(지하 1층 1020238, 12/29) → 직원끼리 따로 셈
+  let crew27=8000;for(const a of sim.roster)if(a.role!=='guest'&&a.role!=='employee'&&!own27.has(a))own27.set(a,crew27++)
+  const num=a=>nativeId(k,own27.get(a)??a.id)
   let room=rooms.get(k)
   if(room?.sim===sim)return room
   if(room&&room.sim!==sim)throw Error('같은 층 두 번 가동 '+k)
-  room={k,sim,sec:0,last:0,people:[],day:generation}
+  room={k,sim,sec:0,last:0,people:[],day:generation,num}
   rooms.set(k,room)
-  const saved=saved39.get(k)
+  const saved=saved39.get(k)||null
   saved39.delete(k)
   for(const a of sim.roster){
-   const row=saved?.get(a.id),r0=row?.role===a.role&&records.get(row.id)
+   const row=saved?.get(num(a)),r0=row?.role===a.role&&records.get(row.id)
    if(r0&&!r0.actor&&r0.home===k){
-    Object.assign(a,row.data)
+    Object.assign(a,row.data);if(row.data.body6)a.work7=a.work6
     r0.actor=tag(r0,a)
     a.carry6=(a.carry6||[]).filter(q=>q.how!=='hand').concat(props(r0.bags,G.PEOPLE_FLOOR?.[k]?.ground||0))
     a.hasBag=!!r0.bags.length
@@ -79,11 +102,13 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
     room.people.push(r0)
     continue
    }
-   const id=nativeId(k,a.id),f=a.fam6,g=a.party29?.list||(f?.lead?[f.lead,...f.kids]:[a])
-   const members=[...new Set(g.map(x=>nativeId(k,x.id)))]
+   // 이 층 사람이 다른 층으로 옮겨 가 있으면(life27) 그 번호를 뺏지 않고 새 번호를 줌
+   const f=a.fam6,g=a.party29?.list||(f?.lead?[f.lead,...f.kids]:[a]),lost=x=>{const own=records.get(num(x));return !!own&&(own.actor?own.actor!==x:own.home!==k||!!saved&&!saved.has(num(x))/* 전전번에 본 사람(지난번에는 손님이 적어 명부에 없었음): 그 번호에 딴 얼굴·키의 몸을 입히지 않음, 12/29 */)}
+   if(!f&&!spares.has(a)&&g.some(lost))for(const x of g)spares.set(x,2500000+ ++spare)
+   const id=spares.get(a)||num(a),members=[...new Set(g.map(x=>spares.get(x)||num(x)))]
    if(!members.includes(id))members.push(id)
    const d=W?.actor(a,k,id)||{}
-   if(d.보호자)d.보호자=nativeId(k,d.보호자)
+   if(d.보호자)d.보호자=spares.has(a)?members[0]:f?.lead?num(f.lead):nativeId(k,d.보호자)
    const r=add(id,'local/'+k,members,d,null,a.stature)
    r.actor=tag(r,a);r.home=k;r.staff=a.role!=='guest'||!!sim.frames[k]?.p.upper?.staffOnly
    r.bags=hands(a).map((q,i)=>Object.freeze({...asBag(q,id,i),at:630,prior:true}))
@@ -136,11 +161,12 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
    for(const key of attributes){
     const v=a[key]
     if(typeof v==='string'||typeof v==='boolean'||Number.isFinite(v))data[key]=v
-    else if(key==='look'&&Array.isArray(v)&&v.every(n=>Number.isFinite(n)))data.look=v.slice()
+    else if((key==='look'||key==='wear6')&&Array.isArray(v)&&v.every(n=>Number.isFinite(n)))data[key]=v.slice()
    }
+   if(Number.isFinite(a.stride6))data.stride=a.stride6 // 쟁반을 든 동안 짧아진 보폭이 아니라 본디 보폭
    const at=a.f?.key===k&&a.state==='stroll'&&a.chair<0&&!a.s&&!a.station&&!a.cart7&&!a.hand7&&!a.party29&&!a.fam6?
     {x:a.x,z:a.y,yaw:a.a}:null
-   rows.set(a.id,{id:r.id,role:a.role,data,at})
+   rows.set(room.num(a),{id:r.id,role:a.role,data,at})
    const m=now(),v=local(r,m)
    r.lastSeen=v&&{...v,minute:m}
    r.actor=r.carry=r.own=null
@@ -196,6 +222,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
   for(const p of parked.values()){clearTimeout(p.until39);p.rr?.dispose?.()}
   saved39.clear();parked.clear();rooms.clear();calendar.clear();workers.clear()
   events.length=0;jobs.clear();cars.clear();sources.clear();records.clear()
+  G.Life27?.clear?.() // 번호 장부가 새것이 되므로 이어지기 장부도 같이 버림(시계를 같은 날 앞으로 돌리면 날짜가 그대로라 옛 장부를 새 사람에게 놓다가 오류로 모두 꺼졌음, 12/29)
   generation=epoch();last=A.now;credit=0
   indexDay();indexStaff()
   api.ready=start()
@@ -381,11 +408,14 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  // Attendance comes from Day33. The same employee can eat on 14F instead of working upstairs.
  const workers=new Map()
  function indexStaff(){
+  // 어느 때 어느 층에 있나는 '그 분에 모두가 어디 있나' 를 통째로 셈한 뒤 한 사람만 꺼내 씀 → 같은 분끼리 모아 물어 한 번씩만 셈함(12/30: 직원 수×다섯 번 → 다른 분의 수만큼). 답은 같음
+  const at=s=>[s.arrive,s.meal,s.meal+26,s.dinner,s.dinner+22].sort((a,b)=>a-b),where=new Map()
+  for(const [m,s] of (A?.staff||[]).flatMap(s=>at(s).map(m=>[m,s])).sort((a,b)=>a[0]-b[0]))where.set(s.id+'/'+m,A.duty(s,m))
   for(const s of A?.staff||[]){
    const id=900000+s.id,r=add(id,'shift',[id],{제복:s.job},s.job)
    r.staff=true;r.shift=s;workers.set(id,s)
-   for(const m of [s.arrive,s.meal,s.meal+26,s.dinner,s.dinner+22].sort((a,b)=>a-b)){
-    const k=A.duty(s,m);if(k)visit(r,k,m)
+   for(const m of at(s)){
+    const k=where.get(s.id+'/'+m);if(k)visit(r,k,m)
    }
   }
  }
@@ -420,6 +450,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
    if(parked.has(r.home)&&Math.abs(m-now())<1e-5&&room.sec<localTime(m))warm(r.home,localTime(m))
    return local(r,m)
   }
+  const ride=G.Life27?.where?.(r.id);if(ride)return {...ride,floor:ride.k,id:r.id,body:r.body,party:r.party,bags:r.bags,person34:r.id,look34:r.look} // 층을 옮기는 중(life27): 따라가던 화면도 그 층으로
   return r.lastSeen&&Math.abs(r.lastSeen.minute-m)<.3?r.lastSeen:null
  }
  function history(id,m=now()){
@@ -472,7 +503,7 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  }
  // Swap *only* two free local simulation slots while both passengers are inside the link.
  // A person keeps all appearance / belongings. There is no frame with two owners of one ID.
- const attributes='person34 identity36 look34 party36 face6 work6 look stature build stride swing speed seed lift sway bob carry6 hasBag buys6 lastShop36 age29'.split(' ')
+ const attributes='person34 identity36 look34 party36 face6 work6 look stature build stride swing speed seed lift sway bob carry6 hasBag buys6 lastShop36 age29 body6 work7 wear6 paint6'.split(' ') // 그린 몸(body6…)도 같이: 빼면 다시 그릴 때 키를 몸 차례로 새로 정하고 보폭을 한 번 더 곱함(아이 보폭이 올 때마다 줄었음, 12/29)
  function canMove(r){
   const a=r.actor,t=a.transit
   return !r.staff&&r.party.length===1&&!a.f&&t&&a.state==='outside'&&!a.ride6&&!a.swap36&&
@@ -504,14 +535,16 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
     const src=landing(q,right,left)
     if(!src)continue
     const a=p.actor,b=q.actor,ap=left.people.indexOf(p),bp=right.people.indexOf(q)
+    for(const v of [a,b])if(Number.isFinite(v.stride6))v.stride=v.stride6
     for(const key of attributes){const v=a[key];a[key]=b[key];b[key]=v}
     for(const [r,actor,room,at,door] of [[p,b,right,bp,dst],[q,a,left,ap,src]]){
      room.people[at]=r;r.actor=actor;r.home=room.k;r.k='LIFT'
-     actor.swap36=door.id;actor.body6=actor.wear6=actor.stride6=actor.hand6=actor.hold6=null
+     actor.swap36=door.id;actor.stride6=actor.hand6=actor.hold6=null;if(actor.body6)actor.work7=actor.work6
      actor.k6=0;actor.hasBag=!!r.bags.length;actor.transit.type=door.type;actor.transit.port=door.id
      const ground=G.PEOPLE_FLOOR?.[room.k]?.ground??A.data.floors?.[room.k]?.h??0
      for(const v of actor.carry6||[])if(v.how==='hand')v.floor=ground
      event('transfer',r,{to:room.k,via:door.id,kind:door.type,bags:r.bags.length})
+     G.Life27?.swapped?.(r.id,(room===left?right:left).k,room.k,door)
     }
     return 2
    }

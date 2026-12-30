@@ -28,7 +28,7 @@ function hands(batch,list,level,time){
   if(!w&&!m&&!(outside&&st.p>0)&&!a.slot?.out8)continue
   const h=H[n]+(a.lift6||0),yaw=a.ra||0
   const pt=(f,u,r=0)=>[a.rx+sin(yaw)*f+cos(yaw)*r,h+u,a.ry+cos(yaw)*f-sin(yaw)*r]
-  const hand=(left,p,t=1)=>G.Weather35.arm(batch,i,a,left,p,t)
+  const hand=(left,p,t=1)=>(a.raise48=time/* 이 장에 정말 물건을 들어 올린 팔(몸 검사가 봄) */,G.Weather35.arm(batch,i,a,left,p,t))
   if(w){
    if(w.phase==='service'&&w.e&&(w.close||w.u>.32)){
     const e=w.e
@@ -42,13 +42,20 @@ function hands(batch,list,level,time){
    }
    continue
   }
+  const S=a.stature||1 // 키에 맞춘 높이: 전에는 키 작은 사람의 손목이 어깨보다 높아져, 뒤이은 팔 검사(ANSArm41)가 팔을 도로 내리고 우산만 허공에 떠 있었음(4층 249, 12/30)
   if(a.role!=='guest'||a.tray||a.s||a.play6||a.touch7)continue
-  if(m||a.slot?.out8&&a.state==='sit')props38.push({type:2,p:hand(false,pt(.35,1.12-(a.sit4||0)*.33,-.17))})
-  if(outside&&st.p>.01&&a.goal){
+  // 우산·잔은 빈손으로 듦. 두 손에 다 짐이 있으면 드는 쪽 봉투를 팔꿈치에 걸게 함(lift48 → props6.js). 전에는 봉투 든 손을 그대로 치켜들어 큰 쇼핑백이 가슴 높이 우산 손에 매달려 따라다녔음(4층 마당 206, 12/30)
+  const held=s=>(a.carry6||[]).filter(q=>!q.off&&q.side===s&&/^(hand|cup|forearm|phone|umbrella)$/.test(q.how)),took=[]
+  const pick=s=>{const free=[s,-s].filter(v=>!took.includes(v)),v=free.find(v=>!held(v).length)??free.find(v=>held(v).every(q=>q.how==='hand'))??free[0];took.push(v);if(held(v).length){if(a.lift48?.t!==time)a.lift48={t:time,s:[]};a.lift48.s.push(v)}return v}
+  if(m||a.slot?.out8&&a.state==='sit'){const s=pick(-1);props38.push({type:2,p:hand(s>0,pt(.35*S,(1.12-(a.sit4||0)*.33)*S,.17*s*S))})}
+  // 걷다 잠깐 서도(일행이 서로 기다릴 때 한 걸음마다 섬) 3초는 우산을 그대로 듦: 전에는 설 때마다 우산이 사라졌다 나타나고 팔이 오르내렸음(4층 249, 12/30)
+  if(a.goal)a.brella48=time
+  if(outside&&st.p>.01&&time-(a.brella48??-9)>=0&&time-(a.brella48??-9)<3&&!(a.sit4>.05)){
    const door=sim.map.doors.reduce((d,v)=>v.f===n?min(d,hypot(x-v.x,y-v.y)):d,15)
    const clear=sim.sites.every(e=>e.f!==n||!e.radius||e.fold>.8||hypot(x-e.x,y-e.y)>e.radius+.33)
    const u=sm(st.p,.2,1.3)*sm(door,.76,1.69)*(clear?1:0)
-   if(u>.02)props38.push({type:3,p:hand(true,pt(.16,1.16,.19)),u,color:a.id%2?0x406b84:0xaa594d})
+   const s=u>.02?pick(1):0
+   if(s)props38.push({type:3,p:hand(s>0,pt(.16*S,1.16*S,.19*s*S)),u,color:a.id%2?0x406b84:0xaa594d})
   }
  }
  if(batch.data)batch.data.needsUpdate=true

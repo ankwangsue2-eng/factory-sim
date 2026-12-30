@@ -581,6 +581,7 @@ function paint(T,scene,list,M,t,g,stride){
      const u=(t-s.t)/s.seconds,a=actor(guest,M,i,stride),b=actor(s.b,M,j,stride)
      if(s.visit)demo(s,u,a,b,g,d,t)
      else sale(s,u,a,b,g,d,t)
+     guest.raise48=s.b.raise48=t // 이 장에 정말 물건을 들고 보여 주는 두 사람(몸 검사가 봄)
      api.draw?.(s,u,a,b)
    }
  }

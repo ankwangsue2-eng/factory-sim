@@ -80,18 +80,18 @@ function regroup(q,parts,counts,g,pal,fine){ // q = 풀어 놓은 한 종, g = �
  plan.forEach((L,i)=>{for(let k=0;k<L.length;k+=2){const o=cor(L[k]),d=(i*CORN+k/2*3)*2,c=L[k+1];let n=null;if(c){const p=P(q.out[o],q.out[o+1]);n=outer(...p)}
   for(let e=0;e<6;e++)out[d+e]=q.out[o+e];if(n)for(let e=1;e<6;e+=2)out[d+e]=(out[d+e]&8191|oct(n)|c<<29)>>>0}})
  for(const f of F)if(f)f.cut=null
- return {out,n:tiles,fine:F,all,shell,size,mask:seenBits(B.slice(0,o1),N)}}
+ return {out,n:tiles,fine:F,all,shell,size,bits:B.slice(0,o1),N}}
 // Both directions consume the ci/25 visibility data. Decode one car at
 // a time when Memory36 is enabled. Only the current and next files are live.
 function everyNear(){return allNear??=loadAll37().catch(e=>{allNear=null;throw e})}
-async function loadAll37(){
-  const memory=globalThis.Memory36
+// 받기 → 풀기 → 보이는 묶음 차례로 다시 담기. 화면 것은 안 만지고 자료만 주고받음 → 딴 줄기(crew48)가 이 글을 그대로 돌림(12/30). 바깥 것은 decode·open·regroup·TW·TRI·CORN 과 Math 만 볼 것
+async function build48(head,gz,fineOn,memory){
   const table=gz('hide').catch(e=>{console.warn('[cars26] 숨김 표 없음',e.message);return null})
   const L=memory?null:Promise.all(head.cars.map(c=>gz('near-'+c.key)))
   const hb=await table
   let hide=null;if(hb){const o=open(hb);let p=0;hide={na:o.h.na,band:o.h.band,cars:o.h.cars.map(c=>{const n=c.groups*(1+o.h.mw*4+TRI*3),b=o.b.subarray(p,p+n);p+=n;return{...c,mw:o.h.mw,b}})}}
   // 반 점보다 작은 조각만 뺀 벌(tools/cars26/fine.cjs). err = 벌마다 겉모양 오차(m)
-  const fb=globalThis.Fine45?.on===false?null:await gz('fine').then(open).catch(e=>{console.warn('[cars26] 줄인 차례표 없음',e.message);return null});let fp=0
+  const fb=!fineOn?null:await gz('fine').then(open).catch(e=>{console.warn('[cars26] 줄인 차례표 없음',e.message);return null});let fp=0
   const fineOf=i=>{if(!fb)return null;const h=fb.h.cars[i],b=fb.b,at=fp,n=h.n;fp+=n*2;if(h.key!==head.cars[i].key||!hide||h.sig!==hide.cars[i].sig)return null;let p=0,o=0;const next=()=>{const z=b[at+o]|b[at+n+o]<<8;o++;return p+=(z>>>1)^-(z&1)};return {l:h.l.map(L=>typeof L==='number'?L:L.map(([k,c,m])=>[k,c,Array.from({length:m*3},next)]))}}
   const qs=[],tris=[],near=[],fine=[]
   let m0=0,out
@@ -113,7 +113,24 @@ async function loadAll37(){
    out=new Uint32Array(ceil(m0*CORN/TW)*TW*2)
    for(const r of qs){out.set(r.out.subarray(0,r.n*CORN*2),r.m0*CORN*2);r.out=null}
   }
-  if(hide)hide.cars=null // 숨김 표 원본(3 MB 남짓)도 다 썼으니 놓음. 차마다 보임 표만 남음
+  for(const r of qs)r.out=null
+  return {out,m0,qs,near,tris,fine,hide:hide&&{na:hide.na,band:hide.band},fb:fb&&{err:fb.h.err,back:fb.h.cars.map(c=>c.back)}}
+}
+async function crew48(fineOn){
+ const url=n=>new URL('packs/cars26/'+n+'.bin?v='+(globalThis.packV26?.('cars26/'+n+'.bin')||V),location.href).href
+ const src=`async a=>{const {sin,cos,abs,min,max,floor,ceil,PI,hypot}=Math,TW=${TW},TRI=${TRI},CORN=TRI*3;${decode};${open};${regroup};${build48}
+  const gz=async n=>{const r=await fetch(a.url[n]);if(!r.ok)throw Error('차 자료 '+n);return new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()}
+  // 화면 일꾼에서와 같은 차례로, 한꺼번에 셋까지만 받아 풀어 둠
+  const memory={async garage(cars,gz,unpack,width,corner){let out=new Uint32Array(1341*width*2),end=0;const wait=[],go=i=>{if(i<cars.length){const t=gz('near-'+cars[i].key);t.catch(()=>{});wait.push(t)}};for(let i=0;i<3;i++)go(i)
+   for(let i=0;i<cars.length;i++){const b=await wait.shift();go(i+3);const q=unpack(i,b),at=q.m0*corner*2;end=at+q.n*corner*2;if(end>out.length){const l=new Uint32Array(Math.ceil(end/(width*2))*width*2);l.set(out);out=l}out.set(q.out.subarray(0,end-at),at);q.out=null}
+   return out.slice(0,Math.ceil(end/(width*2))*width*2)}}
+  const R=await build48({cars:a.cars,pal:a.pal},gz,a.fineOn,memory);return [R,[R.out.buffer]]}`
+ return new Promise(ok=>{if(!globalThis.Crew48?.job('code',{src,a:{cars:head.cars.map(c=>({key:c.key,tris:c.tris})),pal:head.pal,fineOn,url:Object.fromEntries(['hide','fine',...head.cars.map(c=>'near-'+c.key)].map(n=>[n,url(n)]))}},ok))ok(null)})
+}
+async function loadAll37(){
+  const fineOn=globalThis.Fine45?.on!==false
+  const {out,m0,qs,near,tris,fine,hide,fb}=await crew48(fineOn)||await build48(head,gz,fineOn,globalThis.Memory36)
+  for(const r of qs)if(r.bits)r.mask=seenBits(r.bits,r.N)
   const rows=ceil(m0*CORN/TW)
   const memo=new Map(),D=180/PI
   // 가까이(50 m 안)는 한 번이라도 보이는 세모를 다, 멀리는 지금 방향에서 보이는 묶음만. 둘 다 보이는 모양은 같음
@@ -122,9 +139,9 @@ async function loadAll37(){
    const s=sin(c.yaw),k=cos(c.yaw),x=d.x*k-d.z*s,z=d.z*k+d.x*s,e=Math.asin(min(1,max(0,d.y)))*D;let b=0;while(b<hide.band.length-2&&e>=hide.band[b+1])b++;const a=((Math.atan2(x,z)*D%360)+360)%360,bit=b*hide.na+min(hide.na-1,floor(a/(360/hide.na))),key=c.type*1000+bit
    let l=memo.get(key);if(!l){l=[];l.tri=0;for(let i=0;i<r.size.length;i++)if(r.mask(i,bit)){l.push(i+r.m0,r.shell[i*2+1]);l.tri+=r.size[i]}memo.set(key,l)}return l}
   // 닫힌 차가 화면에서 1 m = px 점(CSS)일 때 쓸 벌. 겉모양 오차가 기기 점의 반보다 작은 것만, 없으면 null(온 모양)
-  const err=fb?.h.err||[0];if(fb){const t=uni.types.value;fb.h.cars.forEach((c,i)=>c.back.forEach((b,l)=>t.image.data.set(b,(i*12+9+l)*4)));t.needsUpdate=true}
+  const err=fb?.err||[0];if(fb){const t=uni.types.value;fb.back.forEach((back,i)=>back.forEach((b,l)=>t.image.data.set(b,(i*12+9+l)*4)));t.needsUpdate=true}
   // 차 전용 스위치: 끄기 &carfine=0 또는 globalThis.CarFine=false
-  const FAR1=new Set(['qm6','rexton']) // 가장 가벼운 벌에서 뒤 유리 둘레가 까만 점으로 뭉치는 두 차: 한 단계 고운 벌까지만(tools/car_dark.py 로 잼)
+  const FAR1=new Set(['qm6','rexton','sm6']) // 가장 가벼운 벌에서 유리 둘레가 까만 점으로 뭉치는 차(sm6: 앞 유리 기둥·앞 모서리 다섯 점이 이어짐, 0.31 %, 12/30): 한 단계 고운 벌까지만(tools/car_dark.py 로 잼)
   const pick=(type,px)=>{let l=globalThis.Fine45&&(globalThis.CarFine??!/[?&]carfine=0/.test(location.search))?Fine45.level(err,px):0;if(l>1&&FAR1.has(head.cars[type].key))l=1;while(l>0&&!fine[type]?.[l-1])l--;return l?fine[type][l-1]:null}
   return {near,tris,fine,err,pick,view:hide&&!/[?&]carhide=0/.test(location.search)?view:()=>null,tex:sheet({out,rows})}
 }

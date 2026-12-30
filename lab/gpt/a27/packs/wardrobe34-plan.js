@@ -204,7 +204,7 @@ function book(){
   // Keep only identity descriptors for people on other floors. Build clothing on next use.
   if(next!==season||partner40!==W.partner){season=next;partner40=W.partner;visible38.clear();ids.clear();clothes.clear();face.clear();full.clear();pairs.clear();collision=0}
  }
- return {managed40:p=>managed40.has(p),get size(){return source.size},get season(){return season},get collisions(){return collision},
+ return {peek:seed=>ids.get(String(seed)),managed40:p=>managed40.has(p),get size(){return source.size},get season(){return season},get collisions(){return collision},
   person(seed,arg={}){sync();if(seed==null)throw Error('사람 번호 필요');return ids.get(String(seed))||put(source.get(String(seed))||identity(seed,arg))},
   plan(input){sync();const seen=new Set(),people=input.map(v=>{
     const o=typeof v==='object'?v:{seed:v},k=o.seed??o.id

@@ -113,12 +113,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
  for(const id of win.Shops26?.data['2F']?.rm||[])delete stock2[id];
  let selectStock=()=>0,retired=false;
  const retailUV=atlasReady(retailImage).then(()=>{if(!retired){retailArt.image=retailImage;retailArt.needsUpdate=true}});
- const retailMesh=fetch('packs/shopview/f2-displays-ce43af82f3a1.bin').then(async response=>{
-  if(!response.ok)throw Error('2F table HTTP '+response.status);
-  let data=await response.arrayBuffer();
-  if(new Uint8Array(data,0,1)[0]===31){
-   data=await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-  }
+ const retailMesh=win.Crew48.table('packs/shopview/f2-displays-ce43af82f3a1.bin').then(data=>{
   if(!retired)selectStock=mountStock(data)
  });
  C.retailReady20=Promise.all([C.retailReady20,retailUV,retailMesh]);
@@ -130,7 +125,7 @@ window.sectionFloors12[1]={"h":6,"rise":6,"name":"해외 명품 · 시계 · 주
   const [magic,nv,ni,ng]=new Uint32Array(data,0,4);
   const vo=16+28*ng,io=vo+14*nv;
     const words=new Uint16Array(data),u=vo/2;
-  if(magic===0x38464944){
+  if(magic===0x38464944&&!data.flat48){
    const temp=new Uint16Array(nv*7);
    for(let axis=0;axis<7;axis++){
     let sum=0;const k=u+axis*nv;

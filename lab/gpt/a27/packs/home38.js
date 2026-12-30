@@ -188,6 +188,7 @@ function attach(S){
   if(nav.free(X,Z,r,chair))return true
   const q=a.ride6?.port,car=a.staff38?.port||a.fam6?.car38
   const ramp=q?.type==='escalator'&&!q.door
+  if(q?.stair&&(Z-q.path[0][1])*(Z-q.path.at(-1)[1])<=0)return abs(X-q.path[1][0])<.2 // 안 계단: 층이 다른 난간·바닥이 도면에서 겹쳐도 제 줄 안은 길(11·12층 물길 계단)
   if(!q&&!car&&!a.door7&&!a.slide7)return false
   const anchor=q?.path?.[1]||car?.end
   const near=anchor&&hypot(X-anchor[0],Z-anchor[1])<2.87
@@ -287,13 +288,18 @@ function attach(S){
       if(apart(b,X,Z,y)&&free(X,Z)){x=X;z=Z;found=true;break}
      }
     }else{
-     const face=atan2(dx,dz)
-     const L=min(cap,max(.045,d))
+     // 비켜 가는 걸음은 갈 자리에 정말 가까워지는 것만, 지난번 비킨 쪽부터(12/30). 전에는 옆으로 77도까지 내디뎌
+     // 되레 멀어졌다가 다음 장에 반대쪽으로 돌아와, 앞사람 뒤에서 몸이 좌우로 20 cm 씩 떨고 고개가 휙휙 돌았음(10층 일행 115 '옆걸음').
+     // 이미 남과 너무 붙어 있으면(둘이 엇갈려 그려짐) 어느 쪽으로든 벌어지게 둠
+     const face=atan2(dx,dz),close=!apart(b,b.x,b.z,y)
+     const L=min(cap,max(.045,d)),s=b.side38||1
      for(const l of [L,L*.54,L*.22,.006]){
-      for(const t of [0,.32,-.32,.65,-.65,.99,-.99,1.29,-1.29,1.57,-1.57,1.91,-1.91]){
+      for(let t of [0,.32,-.32,.65,-.65,.99,-.99,1.29,-1.29,1.57,-1.57,1.91,-1.91]){
+       t*=s
        const X=b.x+l*sin(face+t),Z=b.z+l*cos(face+t)
+       if(!close&&hypot(b.rx-X,b.rz-Z)>d-.15*l)continue
        if(apart(b,X,Z,y)&&free(X,Z)){
-        x=X;z=Z;found=true;break
+        x=X;z=Z;found=true;if(t)b.side38=t<0?-1:1;break
        }
       }
       if(found)break
@@ -310,8 +316,12 @@ function attach(S){
     a.lift6=y
    }
    delta(a,x,z)
-   const angle=!first&&hypot(x-b.x,z-b.z)>.000001?atan2(x-b.x,z-b.z):null
-   if(angle!=null)a.ra=angle
+   // 걷는 만큼 옮겨 갔을 때만 몸이 그쪽을 봄(22도까지는 셈이 정한 방향 그대로). 전에는 몇 mm 밀려도 몸이 그쪽으로 홱 돌았음(12/30)
+   let angle=null;const gone=first?0:hypot(x-b.x,z-b.z)
+   if(gone>max(1e-6,.3*dt)){const h=atan2(x-b.x,z-b.z),r=atan2(sin(a.ra-h),cos(a.ra-h));angle=a.ra=h+max(-PI/8,min(PI/8,r));b.hold48=.3}
+   // 막 걷다 선 0.3초 동안은 몸이 천천히 돎(손잡고 걷는 아이가 한 박자 선 사이 홱 돌아 옆걸음처럼 보임, 7층 377)
+   else if(!first&&b.hold48>0&&b.w48!=null){b.hold48-=dt;const r=atan2(sin(a.ra-b.w48),cos(a.ra-b.w48));angle=a.ra=b.w48+max(-2*dt,min(2*dt,r))}
+   b.w48=a.ra
    if(first||code(x,z)!==code(b.x,b.z)){b.x=x;b.z=z;keep(b)}
    b.x=x;b.z=z;b.y=y;b.angle=angle;b.live=true
   }
