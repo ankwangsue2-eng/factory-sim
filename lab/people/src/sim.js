@@ -981,7 +981,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     case 'approach':
       s.approach--;s.fifo.push(a);go(a,'queue',X?.place(s,s.fifo.length-1,a)||s.queue[s.fifo.length-1]);break
     case 'queue':stop(a,'line');break
-    case 'findBell':a.bell48=false;timed(a,'bell',19);break
+    case 'findBell':if(a.back48){const q=a.back48;a.back48=null;go(a,'findBell',q);break}/* 길을 내주려 물러났던 자리: 거기서 벨을 기다리지 않고 제 기다리는 자리로 다시 감 */a.bell48=false;timed(a,'bell',19);break
     case 'collect':timed(a,'pickup',20,s.cook);break
     case 'toTable':stop(a,'menu',11);a.sat6=time;s.tickets.push({a,at:time+3+7*random()});break
     case 'fetch':timed(a,'pickup',20,a.station.cook);break
@@ -1086,7 +1086,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
  // 서 있어도 남이 옆으로 지나갈 수 있는(둘레 0.8 m 가 빈) 가까운 칸. 이미 그런 데면 null
  // from: 이 사람(쟁반 든 손님)에게서 물러나 길을 내줄 자리 — 그 사람 곁을 지나지 않고 1.9 m 넘게 떨어진 가까운 빈 칸
  function aside48(a,from=null){
-   const n=a.f.nav,ok=from?(x,y)=>n.free(x,y,.42)&&dsq(x-from.x,y-from.y)>3.6:(x,y)=>n.free(x,y,.8);if(!from&&ok(a.x,a.y))return null
+   const n=a.f.nav,ok=from?(x,y)=>n.free(x,y,.42)&&dsq(x-from.x,y-from.y)>3.6:(x,y)=>n.free(x,y,.8)&&!a.f.src.chairs.some(c=>dsq(c[0]-x,c[1]-y)<1.2)/* 의자 곁 1.1 m 는 드나드는 길: 거기 서서 음식을 기다리면 앉은 사람이 189초 못 나옴(11층 79, 12/30) */;if(!from&&ok(a.x,a.y))return null
    const c=n.nearest(a.x,a.y,1.25);if(c<0)return null
    const seen=new Set([c]),q=[c]
    for(let h=0;h<q.length&&h<700;h++){const u=q[h]
@@ -1113,7 +1113,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      // 한 사람 폭 통로에서 쟁반 든 손님과 빈손으로 나오던 사람이 마주 보고 33초씩 서 있었음(11층 카페 60·17·82, 12/30) → 빈손인 쪽이 돌아서서 넓은 데로 물러나 길을 내줌
      if(a.tray)for(const b of active)if(b.f===a.f&&b!==a&&b.goal&&!b.tray&&/^(stroll|browse|findBell|gate)$/.test(b.state)&&/^(guest|patrol)$/.test(b.role)&&!b.party29&&!b.fam6&&!b.kid6&&!b.cart7&&!b.wheel36&&!b.trolley7&&!b.pair&&!b.touch7&&!b.v36&&!b.o35&&b.home36==null&&dsq(b.x-a.x,b.y-a.y)<2.9&&(a.x-b.x)*(b.goal[0]-b.x)+(a.y-b.y)*(b.goal[1]-b.y)>0){
        const p=aside48(b,a);if(!p)continue;inc(stats.events,'쟁반에 길을 내줌')
-       if(b.state==='findBell'){b.bell48=true;go(b,'findBell',p)}else{release(b);b.trip=null;go(b,'stroll',p,b.hasBag?21:10)}}}
+       if(b.state==='findBell'){b.back48??=b.goal;go(b,'findBell',p)}else{release(b);b.trip=null;go(b,'stroll',p,b.hasBag?21:10)}}}
    if(a.touch7)untouch(a)
    if(W6?.retry(a,k)||X?.retry(a,k))return
    if(k==='approach'){s.approach--;a.s=null;a.chain=0}
@@ -1125,7 +1125,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    if(k==='shoes')leaveChair(a)
    if(k==='collect'){return go(a,'collect',s.pickup)}
    // 기다릴 자리까지 못 가면 그 자리에서 진동벨을 기다림. 그런데 한 사람 폭 길목이면 1분 넘게 마개가 되어 뒤의 두 일행이 30초씩 갇혔음(7층 317,18, 12/30) → 옆으로 남이 지나갈 만한 가까운 데로 비켜 가서 기다림
-   if(k==='findBell'){if(a.f.film&&a.slot&&(a.bell9=(a.bell9||0)+1)%4)return go(a,'findBell',a.slot)/* 11층 카페: 막힌 자리(한 사람 폭 통로)에서 그대로 기다려 길을 막던 것 → 기다리는 자리까지 다시 감 */;const p=a.bell48?null:aside48(a);if(p){a.bell48=true;return go(a,'findBell',p)}a.bell48=false;return timed(a,'bell',19)}
+   if(k==='findBell'){a.back48=null;if(a.f.film&&a.slot&&(a.bell9=(a.bell9||0)+1)%4)return go(a,'findBell',a.slot)/* 11층 카페: 막힌 자리(한 사람 폭 통로)에서 그대로 기다려 길을 막던 것 → 기다리는 자리까지 다시 감 */;const p=a.bell48?null:aside48(a);if(p){a.bell48=true;return go(a,'findBell',p)}a.bell48=false;return timed(a,'bell',19)}
    // 푸드홀 외의 개별 좌석. 제자리에서 벗어나도 같은 의자 앞을 돌며
    // 같은 경로를 반복해서 버리는 경우가 있다. 세 번 실패하면 다음 추첨만 건너뛴다.
    if(!food&&k==='toSeat'&&a.slot&&a.f.nav.free(a.x,a.y,.26)){
