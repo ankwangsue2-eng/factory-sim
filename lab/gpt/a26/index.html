@@ -214,12 +214,19 @@ window.boot=(()=>{
  const now=()=>Math.round(performance.now()*10)/10
  const event=(k)=>{stats.stages.push([k,now()]);performance.mark('ans-'+k)}
  let last=0,showing=true
- const frame=()=>new Promise(resolve=>{
+ let shown=0
+ const wait=()=>new Promise(resolve=>{
   // A throttled WebView can lose a frame callback while timers still work.
   let id,tm
-  const done=t=>{clearTimeout(tm);cancelAnimationFrame(id);resolve(t)}
+  const done=t=>{clearTimeout(tm);cancelAnimationFrame(id);shown=performance.now();resolve(t)}
   id=requestAnimationFrame(done);tm=setTimeout(()=>done(performance.now()),300)
  })
+ // 다음 일감까지만 비킴(다음 화면 장까지 안 기다림). 0.05초마다 한 번은 화면에 자리를 내줌. 끄기 &gpu47=0 (12/29 gpu46 에 있던 것을 옮김)
+ const door=globalThis.MessageChannel&&!/[?&]gpu47=0(&|$)/.test(location.search)?new MessageChannel():null,line=[]
+ if(door)door.port1.onmessage=()=>line.shift()?.()
+ const breath=()=>!door||performance.now()-shown>50?wait():new Promise(ok=>{line.push(ok);door.port2.postMessage(0)})
+ // 층을 여는 동안 단계마다 한 장(17 ms)씩 쉬던 것을 컴퓨터에서는 breath 로(12/30, 재 보는 중: &step47=1). 폰은 늘 한 장씩
+ const step47=!mobile&&/[?&]step47=1(&|$)/.test(location.search),frame=()=>step47&&globalThis.R6Health?.opening?breath():wait()
  function pulse(t){
   if(last&&t>last)stats.maxGap=Math.max(stats.maxGap,Math.round(t-last))
   last=t;stats.frames++
@@ -332,7 +339,7 @@ window.boot=(()=>{
   }
   event('upload-'+objects.length)
  }
- return {mobile,debug,stats,frame,compile,warm,first,done,event}
+ return {mobile,debug,stats,frame,breath,compile,warm,first,done,event}
 })()
 </script>
 <script>// The same file can open inside a previewer or from local storage.
@@ -3448,6 +3455,8 @@ const Loader18=(()=>{
  // 내용은 읽지 않고 흘려보내므로 실행도 메모리도 안 씀. 층을 열면 같은 주소를 보관함에서 바로 읽음. 한 번에 하나씩, 층을 여는 동안에는 쉼.
  const early=new Map(),earlyDone=new Set(),earlyQueue=[]
  let earlyBusy=false,earlyBytes=0
+ const urgent=new Set()/* 누른 층이 곧 부를 파일: 여는 동안에도 이어서 받음 */
+ const lanes=boot.mobile?1:6/* 컴퓨터는 여섯 개씩 함께 받음 */
  const saver=()=>navigator.connection?.saveData===true
  async function sip(url,k){
   if(earlyDone.has(k)||early.has(k))return early.get(k)
@@ -3470,15 +3479,16 @@ const Loader18=(()=>{
  async function earlyPump(){
   if(earlyBusy)return
   earlyBusy=true
-  try{
+  try{await Promise.all(Array.from({length:lanes},async()=>{
    while(earlyQueue.length){
-    if(window.R6Health?.opening||document.hidden){await new Promise(r=>setTimeout(r,700));if(document.hidden&&!R6Health?.opening)break;continue}
+    if(window.R6Health?.opening&&!urgent.has(earlyQueue[0][1])||document.hidden){await new Promise(r=>setTimeout(r,lanes>1?60:700));if(document.hidden&&!R6Health?.opening)break;continue}
+    if(!earlyQueue.length)break
     const [url,k]=earlyQueue.shift()
     if(k.endsWith('.js')&&(loaded.has(k.slice(0,-3))||memo.has(k.slice(0,-3))||texts.has(k.slice(0,-3))||cold.has(k.slice(0,-3))))continue
     await sip(url,k)
-    await new Promise(r=>idle(r))
+    if(lanes===1)await new Promise(r=>idle(r))
    }
-  }finally{earlyBusy=false}
+  }))}finally{earlyBusy=false}
  }
  // files: 묶음 이름('floor-7F') 또는 packs/ 아래 파일 이름('restroom33/7F.json')
  function fetchAhead(files){
@@ -3644,7 +3654,12 @@ const Loader18=(()=>{
  if(fastOpen&&window.ANS_PEOPLE35&&window.Facility28){
   loaded.add('facility28');memo.set('facility28',Promise.resolve())
  }
- return {load,run,record,loaded,upload,progress,focus,stage,commit,yieldWork,fetchAhead,fetchFiles(urls){if(!streamed||saver())return;for(const u of urls){const k=u.split('?')[0].replace(/^packs\//,'');if(!earlyDone.has(k)&&!earlyQueue.some(q=>q[1]===k))earlyQueue.push([u,k])}void earlyPump()},want(k){if(streamed&&window.ANS37.load(k)&&!memo.has(k)&&!loaded.has(k))return download(k).done.catch(()=>{})},early:()=>({done:[...earlyDone],queue:earlyQueue.length,bytes:earlyBytes}),
+ return {load,run,record,loaded,upload,progress,focus,stage,commit,yieldWork,fetchAhead,
+  first(urls){// 누른 층의 남은 파일을 줄 맨 앞으로(컴퓨터만)
+   if(lanes===1||saver())return
+   const own=new Set(urls.map(u=>u.split('?')[0].replace(/^packs\//,'')));urgent.clear();for(const k of own)urgent.add(k)
+   const mine=earlyQueue.filter(q=>own.has(q[1])),rest=earlyQueue.filter(q=>!own.has(q[1]));earlyQueue.splice(0,earlyQueue.length,...mine,...rest);void earlyPump()
+  },fetchFiles(urls){if(!streamed||saver())return;for(const u of urls){const k=u.split('?')[0].replace(/^packs\//,'');if(!earlyDone.has(k)&&!earlyQueue.some(q=>q[1]===k))earlyQueue.push([u,k])}void earlyPump()},want(k){if(streamed&&window.ANS37.load(k)&&!memo.has(k)&&!loaded.has(k))return download(k).done.catch(()=>{})},early:()=>({done:[...earlyDone],queue:earlyQueue.length,bytes:earlyBytes}),
   register(k,fn){if(removable(k)&&typeof fn==='function'&&!makers.has(k))makers.set(k,fn)}
  }
 })()
@@ -5447,15 +5462,17 @@ function aheadNear26(){
  aheadFloor26(...(phone?keys.slice(0,3):keys))
 }
 window.aheadFloor26=aheadFloor26
-setTimeout(()=>window.ready?.then(ok=>{if(ok)setTimeout(()=>{if(!loadingFloor)aheadNear26();aheadAll47()},4000)}),0)
+setTimeout(()=>window.ready?.then(ok=>{if(ok)setTimeout(async()=>{if(!phone)await aheadAll47();if(!loadingFloor)aheadNear26();if(phone)aheadAll47()},phone?4000:0)/* 컴퓨터는 바깥이 뜨자마자(12/30: 처음 접속에서 1F·B1 조립이 자료를 기다리느라 2~3.5초 길었음) */}),0)
 // 남은 층의 사진·자료도 브라우저 보관함에 미리 받아 둠(12/30): 컴퓨터이거나 와이파이일 때만, 한 번에 하나씩 낮은 차례로. 폰 데이터로는 예전처럼 가까운 층만.
 // 목록 = packs/ahead47.json(node tools/ahead_pack.cjs 가 실제로 연 기록에서 만듦, 영상 뺌). 끄기 &ahead47=0
+let files47=null/* 층 → 여는 데 드는 파일 주소 */
 async function aheadAll47(){
  const wifi=navigator.connection?.type==='wifi'
  if(phone&&!wifi||navigator.connection?.saveData||/[?&]ahead47=0(&|$)/.test(location.search))return
  try{
-  const d=await(await fetch('packs/ahead47.json?v='+packV26('ahead47.json'),{priority:'low'})).json(),first=nearKeys26(),j=parkingNames.indexOf(lower&&activeKey||'1F'),far=k=>first.includes(k)?first.indexOf(k)-9:Math.abs(parkingNames.indexOf(k)-j)
-  Loader18.fetchFiles([...new Set(Object.keys(d).sort((a,b)=>far(a)-far(b)).flatMap(k=>d[k]))].map(f=>f.startsWith('packs/')&&f.endsWith('?v')?f.slice(0,-1)+'v='+packV26(f.slice(6,-2)):f))
+  const d=await(await fetch('packs/ahead47.json?v='+packV26('ahead47.json'),{priority:'low'})).json(),at=f=>f.startsWith('packs/')&&f.endsWith('?v')?f.slice(0,-1)+'v='+packV26(f.slice(6,-2)):f,first=nearKeys26(),j=parkingNames.indexOf(lower&&activeKey||'1F'),far=k=>first.includes(k)?first.indexOf(k)-9:Math.abs(parkingNames.indexOf(k)-j)
+  Loader18.fetchFiles([...new Set(Object.keys(d).sort((a,b)=>far(a)-far(b)).flatMap(k=>d[k]))].map(at))
+  files47=Object.fromEntries(Object.keys(d).map(k=>[k,d[k].map(at)]));if(loadingFloor&&files47[activeKey])Loader18.first(files47[activeKey])
  }catch{}
 }
 document.addEventListener('click',e=>{if(e.target?.closest?.('.fvn'))setTimeout(()=>{if(FV._open&&!loadingFloor){aheadNear26();const j=parkingNames.indexOf(activeKey);if(lower&&j>=0)aheadFloor26(...[parkingNames[j+2],parkingNames[j-2]].filter(Boolean))}},0)},true)
@@ -5485,6 +5502,7 @@ window.enterFloor=async function enterFloor(key){if(window.Gate26)Gate26.handles
   if(key==='7F'&&PEOPLE26.has(key)&&!window.FOODS6_DATA&&new URLSearchParams(location.search).get('food')!=='0')Loader18.want('people-food')
  }
  if(fromStreet)saved={pose:readPose(),arm,view}
+ if(files47?.[key])Loader18.first(files47[key])
  Shade47.focus(key);if(PEOPLE26.has(key))Crew48.wake()
  const anchor=readPose()
  finishInertia()
