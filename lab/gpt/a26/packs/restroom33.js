@@ -756,6 +756,18 @@ function create(spec,opt={}){
  // The waiting companion never owns a place in the toilet queue, even
  // where a neighbouring doorway leaves only one usable line position.
  const queueSpace37=rooms.filter(r=>r.ok).flatMap(r=>[...r.line,at(r.entry,.53,-.29)])
+ // 마당·영화관 손님이 다니는 길(cinema6 lanes6) 한가운데서는 기다리지 않음: 화장실 간 일행을 복도에 선 채 기다려 8층 마당 손님이 몇 분씩 못 지나갔음(12/30)
+ const lane37=q=>!!G.Life20?.center6?.lane?.(q[0],q[1],.8)
+ function aside37(b){
+  const from=P(b);if(!nav||!lane37(from))return from
+  for(let d=.5;d<4.1;d+=.4)for(let i=0;i<16;i++){
+   const t=PI*i/8,q=[from[0]+d*cos(t),from[1]+d*sin(t)]
+   if(lane37(q)||!nav.free(...q,.31)||nav.near(...q,b,.67)||!nav.line(...from,...q,.26)||nav.nearest(...q,.55)<0||queueSpace37.some(v=>dist(v,q)<.7))continue
+   if([...jobs].some(x=>x.stop37&&dist(x.stop37,q)<.7||x.extra.some(c=>c!==b&&c.wc33?.bay37&&dist(c.wc33.bay37,q)<.62)))continue
+   count('asideLane');return q
+  }
+  return from
+ }
  function companion37(j,b){
   if(!nav||!j.r.offset37)return j.r.line.at(-1)
   if(j.stop37)return j.stop37
@@ -766,7 +778,7 @@ function create(spec,opt={}){
    const costs=nav.flow(node)
    for(let i=0;i<48;i++){
     const t=PI*(i%16)/8,d=1.1+.52*Math.floor(i/16),q=[tail[0]+d*cos(t),tail[1]+d*sin(t)]
-    if(dist(q,door)<1.45||queueSpace37.some(v=>dist(v,q)<.88))continue
+    if(dist(q,door)<1.45||lane37(q)||queueSpace37.some(v=>dist(v,q)<.88))continue
     if(!nav.free(...q,.31)||nav.near(...q,b,.67)||!nav.line(...tail,...q,.26))continue
     if([...jobs].some(x=>x!==j&&x.stop37&&dist(x.stop37,q)<.85))continue
     const to=nav.nearest(...q,.55)
@@ -777,7 +789,7 @@ function create(spec,opt={}){
   }
   // If there is no safe alcove, stay with the rest of the party.
   if(spot)count('companionBay')
-  return j.stop37=spot||from
+  return j.stop37=spot||aside37(b)
  }
  function holdChild37(j,a,b,i,t){
   const yaw=a.a,dir=i%2?-1:1,d=.68+.16*i
@@ -872,7 +884,7 @@ function create(spec,opt={}){
      if(room){
       const q=companion37({r:room},b)
       if(dist(q,P(b))>.3)k.bay37=q
-     }
+     }else{const q=aside37(b);if(dist(q,P(b))>.3)k.bay37=q}
     }
     if(k.bay37&&!seek(b,k.bay37,j.dt))continue
     face(b,angle(P(b),p),j.dt);b.goal=null

@@ -522,22 +522,22 @@ function sync(C,list,w,t){
 // Never mutate the exported floor plan, or the guest's central inventory.
 // 일행(party.js)이 안 들어가는 네모 [x0,z0,x1,z1]: 영화관 로비(표 사고 기다리는 데) · 정문 안 통로 · 1관 나가는 좁은 길 · 매점 앞 · 여자 화장실(영화관 남)
 const quiet6=[[304.3,-13,313.4,13.5],[294.5,18,305.5,31],[280,-9.5,282.9,5.8],[313.4,-13,315.1,6.4],[315,-.5,320,6.4]]
-function reserved(plan,f,scene,now=125){
- const F=plan.F,cin=f===1
- const port=q=>cin?/^(?:문들 43\.4,-12|문 36\.6,-12|ESC-20-[BC]\.아래)$/.test(q.id):Object.values(G.Garden6.D[f]?.esc||{}).some(p=>q.id===p[0])
+// 마당·영화관 손님이 이 층에서 걷는 길에서 R m 안인가
+function lanes6(scene,ground){
  const lanes=[]
  for(const r of scene.people)for(const b of r.steps){
   const [x,y,h]=b.p,dx=b.q[0]-x,dy=b.q[1]-y
-  if(abs(h-plan.ground)<1.42&&b.k!=='ride'&&b.k!=='stepoff')lanes.push([x,y,dx,dy,1/(dx*dx+dy*dy||1)])
+  if(abs(h-ground)<1.42&&b.k!=='ride'&&b.k!=='stepoff')lanes.push([x,y,dx,dy,1/(dx*dx+dy*dy||1)])
  }
+ return (X,Z,R)=>{const x=X-260,y=18-Z;return lanes.some(([a,b,u,v,l])=>{const w=clip(((x-a)*u+(y-b)*v)*l);return (x-a-w*u)**2+(y-b-w*v)**2<R*R})}
+}
+function reserved(plan,f,scene,now=125){
+ const F=plan.F,cin=f===1
+ const port=q=>cin?/^(?:문들 43\.4,-12|문 36\.6,-12|ESC-20-[BC]\.아래)$/.test(q.id):Object.values(G.Garden6.D[f]?.esc||{}).some(p=>q.id===p[0])
+ const lane=lanes6(scene,plan.ground)
  function free([X,Z]){
   if(cin?X>304.8&&X<313&&Z<9.42&&Z>5.3:!F.outing&&X>282&&X<318&&Z<8&&Z>-42)return false // 8층 하늘 마당·쉼터(F.outing)는 매장 손님도 걸어가 앉음: 마당 사람 길에서 0.93 m 안만 뺌
-  const x=X-260,y=18-Z
-  for(const [a,b,u,v,l] of lanes){
-   const w=clip(((x-a)*u+(y-b)*v)*l)
-   if((x-a-w*u)**2+(y-b-w*v)**2<.93**2)return false
-  }
-  return true
+  return !lane(X,Z,.93)
  }
  // Staff stand on the same anchors through the whole shift. Keep them off the shop's
  // random spawn grid, including the first frame before a navigation tick is available.
@@ -654,9 +654,20 @@ function install(){
      }
     }
    }
-   // 늦어진 사람은 시간표에서 어긋나 같은 편과 마주칠 수 있음: 서로 오른쪽으로 비켜 지나감
    let pace=.393
-   if(near)for(const w of items){
+   // 길 한가운데 선 매장 손님(화장실 줄·일행 기다림·구경)에 3초 넘게 막히면 옆으로 돌아감: 앞 1.4 m 가 빈 가장 가까운 옆줄(1.2 m 까지)로 옮겨 걷고, 제 줄이 비면 돌아옴.
+   // 전에는 길이 정해진 채 기다리기만 해, 8층 복도에서 열다섯 명이 5분 넘게 서 있었음(12/30)
+   if(near&&(o.r.face6>3||o.r.side9)){
+    const c=cos(o.q.yaw),n=sin(o.q.yaw),men=[]
+    for(let j=nav.bin(X,Z)-180,e=j+360;j<=e;j+=90)for(let l=j-2;l<=j+2;l++)for(const w of nav.bins[l]||[])if(!w.ghost&&w.f)men.push([w.x,w.y])
+    for(const w of items)if(w!==o&&(w.r.halt||w.r.still||w.speed<.01)&&abs(w.h-o.h)<1.2&&(w.x-o.x)*n-(w.y-o.y)*c>.1)men.push([260+w.x,18-w.y])
+    const open=k=>[0,.35,.7,1.05,1.4].every(s=>{const p=X+n*s+c*k,q=Z+c*s-n*k;return nav.free(p,q,.267)&&!men.some(m=>(m[0]-p)**2+(m[1]-q)**2<.58**2)})
+    if(open(0))o.r.side9=0
+    else if(!o.r.side9||!open(o.r.side9))o.r.side9=[.2,-.2,.4,-.4,.6,-.6,.8,-.8,1,-1,1.2,-1.2].find(open)||0
+    if(o.r.side9){u=c*o.r.side9;v=-n*o.r.side9;pace=.8}
+   }
+   // 늦어진 사람은 시간표에서 어긋나 같은 편과 마주칠 수 있음: 서로 오른쪽으로 비켜 지나감
+   if(near&&!o.r.side9)for(const w of items){
     if(garden42()&&(o.r.yield42===true||w.r.yield42===true)||w===o||w.k!=='walk'||!(o.r.lag||w.r.lag)||abs(w.h-o.h)>1.2||f<4&&Math.cos(w.q.yaw-o.q.yaw)>.3/* 같은 쪽으로 나란히 가는 일행은 비킬 까닭이 없음 */)continue
     const p=w.x-o.x,q=w.y-o.y,ahead=p*sin(o.yaw)-q*cos(o.yaw),side=-p*cos(o.yaw)-q*sin(o.yaw)
     if(ahead<-.2||ahead>1.3||abs(side)>.6)continue
@@ -668,12 +679,14 @@ function install(){
    let x=lerp(a,u,t),z=lerp(b,v,t)
    // 비켜 서다가 매장 손님 쪽으로 파고들지 않게(전에는 같은 편만 봐서, 선 채로 옆 손님 몸속에 들어갔음)
    const touch=(x,z)=>{const k=nav.bin(X+x,Z+z);for(let j=k-90;j<=k+90;j+=90)for(let l=j-1;l<=j+1;l++)for(const q of nav.bins[l]||[])if(!q.ghost&&q.f){const d=(X+x-q.x)**2+(Z+z-q.y)**2;if(d<.25&&d<(X+a-q.x)**2+(Z+b-q.y)**2-1e-6)return true}return false}
-   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!touch(x,z)&&!items.some(w=>{if(w===o||abs(o.h-w.h)>=1.79)return false;const d=(o.x+x-w.x)**2+(o.y-z-w.y)**2;return o.r.lag||w.r.lag?f<4&&d<.5**2&&d<(o.x+a-w.x)**2+(o.y-b-w.y)**2-1e-6/* 늦은 사람도 비켜 서다 일행 몸으로 들어가지 않게 */:d<.531**2})
+   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!touch(x,z)&&!items.some(w=>{if(w===o||abs(o.h-w.h)>=1.79)return false;const d=(o.x+x-w.x)**2+(o.y-z-w.y)**2;return o.r.lag||w.r.lag?(f<4||o.r.side9)&&d<.5**2&&d<(o.x+a-w.x)**2+(o.y-b-w.y)**2-1e-6/* 늦은 사람도 비켜 서다 일행 몸으로 들어가지 않게 */:d<.531**2})
    if(!clear(x,z)){
     const k=max(0,1-dt*.393/(hypot(a,b)||1))
     x=a*k;z=b*k
     if(!clear(x,z)){if(f<4&&items.some(w=>w!==o&&abs(o.h-w.h)<1.2&&(o.x+a-w.x)**2+(o.y-b-w.y)**2<.6**2)){x=a;z=b}else if(hypot(a,b)<.12)x=z=0} // 일행이 곁에 있으면 제 줄로 돌아가지 않고 지나갈 때까지 비켜 선 채로
    }
+   // 제 줄로 돌아가는 걸음도 매장 손님 몸 쪽이면 하지 않고 비켜 선 채로 기다림(선 채로 0.1 m 씩 끌려가 옆 일행과 0.25 m 까지 겹쳤음, 7층, 12/30)
+   if((x!==a||z!==b)&&touch(x,z)&&nav.free(X+a,Z+b,.2)){x=a;z=b}
    // 비켜 서는 몇 걸음도 발로 걷게: 전에는 몸만 옆으로 미끄러지고 다리는 선 채였음(5층, 한 장 0.27 m). 느리게 가거나 선 사람은 비키는 쪽으로 몸도 돎
    {const mx=x-a,mz=z-b,d=hypot(mx,mz);if(dt>0&&d>.12*dt&&o.k!=='ride'&&o.k!=='sit'&&o.k!=='stand'&&!(o.sit>.1)){const own=o.r.halt||o.r.still?0:o.speed||0,vx=sin(o.yaw)*own+mx/dt,vz=cos(o.yaw)*own+mz/dt;o.r.step7=(o.r.step7||0)+d;o.speed=max(o.speed||0,d/dt)
      const want=atan2(vx,vz),was=o.r.yaw7??o.yaw,e=atan2(sin(want-was),cos(want-was));o.r.yaw7=was+max(-6*dt,min(6*dt,e));o.yaw=o.r.yaw7}
@@ -766,7 +779,7 @@ function install(){
     for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,tight?.505:globalThis.Service38A3?.enabled===false?.537:.55)||shut(v.rx,v.ry,tight?.5:globalThis.Service38A3?.enabled===false?.51:.52)))return 2
     return items.some(v=>v!==o&&(v.k!=='walk'||v.r.halt||Math.cos(v.yaw-o.yaw)>.3/* 같은 쪽으로 가면 뒤가 기다림 */||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
    }
-   const why=garden42()&&r.yield42?3:stop(lag);r.still=!!why;r.halt=why===2;r.face6=why===2?(r.face6||0)+dt:max(0,(r.face6||0)-dt*2)// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
+   const why=garden42()&&r.yield42?3:stop(lag);r.still=!!why;r.halt=why===2;r.face6=why===2||r.cut40?(r.face6||0)+dt:max(0,(r.face6||0)-dt*2);r.cut40=false// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
    if(why){
     // The eight-second catch-up rule applies only to other scheduled routes.
     // Never advance into a floor visitor, including a stationary companion.
@@ -819,9 +832,10 @@ function install(){
    }
    for(const o of items){
     if(abs(o.h-h)>1.45||o.k==='wc')continue
-    G.People40?.center(nav,o,ghosts.get(o.id),dt)
-    // 비켜 선 만큼(offsets) 옮긴 자리를 맡음: 전에는 시간표 자리를 맡아, 34 cm 비켜 선 사람 몸으로 매장 일행이 걸어 들어왔음(7층 277.5,-33.4, 0.26 m)
+    // 비켜 선 만큼을 얹은 자리로 재고 도로 뺌: 전에는 안 얹고 재서, 막힌 장에서는 비킨 거리가 두 번 더해지고 풀린 장에서는 빠져 몸이 옆으로 튀었음(12/30)
     const side=offsets.get(o.id)||[0,0]
+    o.x+=side[0];o.y-=side[1];G.People40?.center(nav,o,ghosts.get(o.id),dt);o.x-=side[0];o.y+=side[1]
+    // 비켜 선 만큼(offsets) 옮긴 자리를 맡음: 전에는 시간표 자리를 맡아, 34 cm 비켜 선 사람 몸으로 매장 일행이 걸어 들어왔음(7층 277.5,-33.4, 0.26 m)
     reserveAt(o.id,o.x+side[0],o.y-side[1],o.yaw,travels37(o)&&!o.r.halt)
     if(cycle)continue
     if(o.speed<.01&&o.q.b-o.t>1.6||o.r.halt||o.r.still)continue// 멈춰 기다리는 동안은 앞길을 비워 줌: 앞사람이 빠져나갈 수 있게
@@ -864,7 +878,7 @@ function install(){
   try{old.onFloor?.call(L,s)}finally{if(reserve)plans[s]=original}
   if(w?.held6){const f=G.People6?.live?.sim?.frames?.[s];if(f)for(const i of w.held6)f.rests[i].owner={id:80000,role:'ghost',state:'center6',f}}
   if(!on)return
-  key=s;f=i
+  key=s;f=i;w.lane6=lanes6(w,original?.ground||0)
   // 층을 여는 순간(아직 안 그림) 걷고 있는 사람 자리에 혼자 온 손님이 놓였으면, 첫 그림 전에 가까운 빈 칸에서 시작하게 함
   {const F=G.People6?.live?.sim?.frames?.[s],n=F?.nav,keep=F?.p.keep6
    if(n&&keep?.length)for(const a of G.People6.live.sim.active){
@@ -892,7 +906,7 @@ function install(){
  }
  L.settle=()=>view?Promise.all([old.settle?.(),view.loaded]):old.settle?.()
  L.stats=()=>{const s=old.stats?.()||{};return w?{...s,center:items.length,centerDrawn:drawn,visible:(s.visible||0)+items.length}:s}
- return L.center6={transfers:link.stats,get world(){return w},get time(){return elapsed},get view(){return view},get poses(){return items},handoff(fn){listeners.add(fn);return ()=>listeners.delete(fn)}}
+ return L.center6={transfers:link.stats,get world(){return w},lane:(x,z,r)=>!!w?.lane6?.(x,z,r),get time(){return elapsed},get view(){return view},get poses(){return items},handoff(fn){listeners.add(fn);return ()=>listeners.delete(fn)}}
 }
 
 const api={direct,fittings,create,H,makeView,install,sync,closest,Route,make,locate,shift,planner,at,pos,rnd,heading,dist,ease,clip,N,E,W,S};G.Cinema6=api;if(typeof module!=="undefined")module.exports=api
