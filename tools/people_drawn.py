@@ -9,11 +9,14 @@ JS='''async([key,ground])=>{const T=THREE,X0=255,Z0=-68,U=.05,W=1800,H=2120,lo=n
  const vis=o=>{for(let p=o;p;p=p.parent)if(!p.visible)return false;return true}
  // 지하 층은 화면에 그릴 때 쓰는 장면이 따로 있어, 한 번 다시 그리게 하고 그때 그려진 장면을 모두 봄
  const roots=[root];if(/^B/.test(key)){roots.length=0;const own=R.render,got=new Set();R.render=function(s,c){got.add(s);return own.call(this,s,c)};for(let i=0;i<4;i++){window.B5?.resize?.();dirty=true;await new Promise(r=>setTimeout(r,900))}delete R.render;if(R.render!==own)R.render=own;for(const s of got)if(s!==S)roots.push(s)}else if(root!==S)roots.push(S)
- const seen=new Set(),kinds=roots.map(r=>[r.name||r.type,r.children.length])
+ // 층 보기에서 안 그리는 옛 모형(1층 보기의 겉모형 로비 가구 등)은 visible 은 켠 채 layers 만 0 으로 꺼 둠. 꺼진 것이 있으면 가까운 네 자리도 보아, 멀리·가까이 어느 보기에서도 켜진 적이 없는 것만 화면에 없는 것으로 봄
+ const off=new Set(),look=on=>{for(const r of roots)r.traverse(o=>{if(!o.isMesh||!vis(o))return;if(on?o.layers.mask:!o.layers.mask)on?off.delete(o):off.add(o)})}
+ look(false);if(off.size&&!/^B/.test(key)){const home=[...readPose()];for(const a of [[300,-6],[300,-35],[280,0],[320,0]].map(([x,z])=>[x,ground+.8,z,.7,.85,7]).concat([home])){setPose(a);dirty=true;await new Promise(r=>setTimeout(r,700));look(true)}}
+ const seen=new Set(),dark=[],kinds=roots.map(r=>[r.name||r.type,r.children.length])
  // 층 도면 틀(root)이 260,18 만큼 옮겨져 있을 수 있어 세상 좌표로 봄
  const put=(x,y,z)=>{const i=Math.floor((x-X0)/U),j=Math.floor((z-Z0)/U);if(i<0||j<0||i>=W||j>=H)return;const k=j*W+i,c=Math.max(0,Math.min(250,Math.round(y*100)));if(c<lo[k])lo[k]=c;if(c>hi[k])hi[k]=c;who[k]=Math.min(255,list.length)}
  const cut=(P,h,s)=>{const o=[];for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],u=(a[1]-h)*s,w=(b[1]-h)*s;if(u>=0)o.push(a);if(u>=0!==w>=0){const t=u/(u-w);o.push([a[0]+(b[0]-a[0])*t,h,a[2]+(b[2]-a[2])*t])}}return o}
- for(const R0 of roots)R0.traverse(o=>{if(!o.isMesh||seen.has(o)||!vis(o))return;seen.add(o);const g=o.geometry,P=g.attributes.position;if(!P)return
+ for(const R0 of roots)R0.traverse(o=>{if(!o.isMesh||seen.has(o)||!vis(o))return;seen.add(o);if(off.has(o)){dark.push(o.name||o.type);return};const g=o.geometry,P=g.attributes.position;if(!P)return
   const mats=[].concat(o.material);if(mats.every(m=>!m||m.visible===false||m.transparent&&m.opacity<.03||m.blending===T.AdditiveBlending))return
   const nm=(o.name||mats[0]?.name||'').slice(0,40);if(/shadow|그림자|ao|하늘|sky/i.test(nm)||g.attributes.bit)return
   // 바깥 겉모형은 층 보기에서 층 바닥 안쪽을 셰이더가 안 그림(자료에는 남아 있음) · B2.print 는 바닥 그림
@@ -31,14 +34,14 @@ JS='''async([key,ground])=>{const T=THREE,X0=255,Z0=-68,U=.05,W=1800,H=2120,lo=n
    }}})
  const cat=new Uint8Array(W*H*3);cat.set(lo);cat.set(hi,W*H);cat.set(who,W*H*2);const gz=new Uint8Array(await new Response(new Blob([cat]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer());let s='';for(let i=0;i<gz.length;i+=8192)s+=String.fromCharCode(...gz.subarray(i,i+8192))
  const stalls=(q.C?.stalls26||[]).map(s=>({id:s.id,sex:s.sex,rect:s.rect,h:s.h}))
- return {b:btoa(s),list,n,meshes,names:Object.entries(names).sort((a,b)=>b[1]-a[1]).slice(0,40),stalls,rootAt:kinds}}'''
+ return {b:btoa(s),list,n,meshes,names:Object.entries(names).sort((a,b)=>b[1]-a[1]).slice(0,40),stalls,rootAt:kinds,dark}}'''
 with sync_playwright() as w:
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--disable-dev-shm-usage','--disable-gpu-watchdog'])
   for fl in sys.argv[2:]:
     t=time.time();err=[];p=b.new_page(viewport={'width':360,'height':500});p.set_default_timeout(500000);p.on('pageerror',lambda e:err.append(str(e)[:200]))
     try:
       p.goto('http://127.0.0.1:8977/a26/index.html',wait_until='domcontentloaded',timeout=300000);p.evaluate('async()=>!!(await window.ready)');p.evaluate('async k=>{await enterFloor(k)}',fl);p.wait_for_timeout(2500)
-      g=json.load(open(f'lab/people/floors/{fl}.json'))['ground'];r=p.evaluate(JS,[fl,g]);open(f'{out}/{fl}_자국.bin.gz','wb').write(base64.b64decode(r.pop('b')));json.dump(r,open(f'{out}/{fl}_자국.json','w'),ensure_ascii=False);print(fl,'세모',r['n'],'묶음',r['meshes'],r['rootAt'],'칸',len(r['stalls']),'오류',err[:3],round(time.time()-t),'초',flush=True)
+      g=json.load(open(f'lab/people/floors/{fl}.json'))['ground'];r=p.evaluate(JS,[fl,g]);open(f'{out}/{fl}_자국.bin.gz','wb').write(base64.b64decode(r.pop('b')));json.dump(r,open(f'{out}/{fl}_자국.json','w'),ensure_ascii=False);print(fl,'세모',r['n'],'묶음',r['meshes'],r['rootAt'],'안 그려짐',len(r['dark']),'칸',len(r['stalls']),'오류',err[:3],round(time.time()-t),'초',flush=True)
     except Exception as e:print(fl,'실패',str(e)[:400],err[:3],flush=True)
     p.close()
   b.close()

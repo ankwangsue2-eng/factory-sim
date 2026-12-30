@@ -630,7 +630,7 @@ function install(){
  const offsets=new Map()
  const flags42=new URLSearchParams(G.location?.search||'')
  const guard42=G.People40?.on42??(flags42.get('people40')!=='0'&&flags42.get('people42')!=='0')
- const garden42=()=>guard42&&f>=4&&f<=8
+ const garden42=()=>guard42&&f>=1&&f<=8
  function yieldLane(dt){
   if(!nav?.bins||!dt)return
   const h=G.PEOPLE_FLOOR[key].ground
@@ -655,7 +655,7 @@ function install(){
    // 늦어진 사람은 시간표에서 어긋나 같은 편과 마주칠 수 있음: 서로 오른쪽으로 비켜 지나감
    let pace=.393
    if(near)for(const w of items){
-    if(garden42()&&(o.r.yield42||w.r.yield42)||w===o||w.k!=='walk'||!(o.r.lag||w.r.lag)||abs(w.h-o.h)>1.2)continue
+    if(garden42()&&(o.r.yield42===true||w.r.yield42===true)||w===o||w.k!=='walk'||!(o.r.lag||w.r.lag)||abs(w.h-o.h)>1.2||f<4&&Math.cos(w.q.yaw-o.q.yaw)>.3/* 같은 쪽으로 나란히 가는 일행은 비킬 까닭이 없음 */)continue
     const p=w.x-o.x,q=w.y-o.y,ahead=p*sin(o.yaw)-q*cos(o.yaw),side=-p*cos(o.yaw)-q*sin(o.yaw)
     if(ahead<-.2||ahead>1.3||abs(side)>.6)continue
     const go=min(.34,.58-abs(side))*(side>.05?-1:1);pace=.9
@@ -666,7 +666,7 @@ function install(){
    let x=lerp(a,u,t),z=lerp(b,v,t)
    // 비켜 서다가 매장 손님 쪽으로 파고들지 않게(전에는 같은 편만 봐서, 선 채로 옆 손님 몸속에 들어갔음)
    const touch=(x,z)=>{const k=nav.bin(X+x,Z+z);for(let j=k-90;j<=k+90;j+=90)for(let l=j-1;l<=j+1;l++)for(const q of nav.bins[l]||[])if(!q.ghost&&q.f){const d=(X+x-q.x)**2+(Z+z-q.y)**2;if(d<.25&&d<(X+a-q.x)**2+(Z+b-q.y)**2-1e-6)return true}return false}
-   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!touch(x,z)&&!items.some(b=>b!==o&&!(o.r.lag||b.r.lag)&&abs(o.h-b.h)<1.79&&(o.x+x-b.x)**2+(o.y-z-b.y)**2<.531**2)
+   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!touch(x,z)&&!items.some(w=>{if(w===o||abs(o.h-w.h)>=1.79)return false;const d=(o.x+x-w.x)**2+(o.y-z-w.y)**2;return o.r.lag||w.r.lag?f<4&&d<.5**2&&d<(o.x+a-w.x)**2+(o.y-b-w.y)**2-1e-6/* 늦은 사람도 비켜 서다 일행 몸으로 들어가지 않게 */:d<.531**2})
    if(!clear(x,z)){
     const k=max(0,1-dt*.393/(hypot(a,b)||1))
     x=a*k;z=b*k
@@ -702,7 +702,9 @@ function install(){
  // Look far enough past the next corner to let one walker clear the
  // crossing while the other still has a safe place to wait.
  function crossings42(h){
-  const active=items.filter(o=>travels37(o)&&abs(o.h-h)<1.2)
+  // 1~3층(영화관 로비): 표 사는 자리·검표기처럼 한 사람씩 서는 자리가 많아, 서 있는 사람도 같이 봄(앞사람이 나올 길에 바짝 붙어 서지 않고 줄 자리에서 기다림)
+  const lobby=f<4,face=(a,b)=>Math.cos(a.q.yaw-b.q.yaw)
+  const active=items.filter(o=>(lobby||travels37(o))&&abs(o.h-h)<1.2)
   const ahead=new Map()
   function path(o){
    let steps=ahead.get(o)
@@ -715,16 +717,26 @@ function install(){
   for(let i=1;i<active.length;i++)for(let j=0;j<i;j++){
    const a=active[i],b=active[j],dist=(u,v)=>(u.x-v.x)**2+(u.y-v.y)**2
    if(dist(a,b)>4.2**2||abs(a.h-b.h)>1.2)continue
+   const go=travels37(a),run=travels37(b),near=go&&run?.56:.5
+   // 매표 계산대 앞 한 줄 폭: 표를 산 사람이 돌아 나와 지나갈 때까지 다음 사람은 줄 자리에서 옆으로만 비켜 줌
+   if(lobby&&go&&run&&a.q.tag==='ticket'&&b.q.tag==='ticket'&&face(a,b)<-.3&&dist(a,b)<1.4**2){
+    const into=Math.cos(a.q.yaw)>Math.cos(b.q.yaw)?a:b,back=into===a?b:a
+    if(back.y<into.y+.1)into.r.yield42='pass'
+    continue
+   }
+   // 마주 오는 둘은 한 줄에서 기다려도 못 지나감: 기다리지 않고 서로 오른쪽으로 비켜 지나감(yieldLane)
+   // 에스컬레이터에 탄 사람끼리는 비탈에서 간격이 조금 줄 뿐 엇갈림이 아님(서로 양보하다 타는 곳에서 220초 멈췄음). 하루 종일 서 있는 직원은 길이 처음부터 비켜 감
+   if(lobby&&(!go&&!run||a.k==='duty'||b.k==='duty'||a.k==='ride'&&b.k==='ride'||go&&run&&face(a,b)<-.7))continue
    const A=path(a),B=path(b)
    let p=Infinity,q=Infinity,conflict=false
    for(let k=0;k<A.length;k++){
     const u=A[k],v=B[k]
     if(!u||!v||abs(u.h-v.h)>1.2)break
     p=min(p,dist(u,b));q=min(q,dist(v,a))
-    if(dist(u,v)<.56**2)conflict=true
+    if(dist(u,v)<near**2&&(!lobby||dist(u,v)<dist(a,b)-.02))conflict=true // 한 줄로 같은 빠르기로 가면 간격이 그대로
    }
-   if(!conflict||max(p,q)<.57**2)continue
-   const wait=a.k!=='walk'&&q>.57**2?b:b.k!=='walk'&&p>.57**2?a:p<q?a:b
+   if(!conflict||(!lobby||go&&run)&&max(p,q)<.57**2)continue // 계산대에 선 앞사람이 돌아 나올 때는 뒷사람이 다가서지 않고 줄 자리에서 끝까지 기다림
+   const wait=lobby&&go!==run?go?a:b:a.k!=='walk'&&q>.57**2?b:b.k!=='walk'&&p>.57**2?a:p<q?a:b
    wait.r.yield42=true
   }
  }
