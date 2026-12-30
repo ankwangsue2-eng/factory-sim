@@ -4,6 +4,10 @@ const fs=require('fs'),z=require('zlib'),path=require('path'),out=path.join(__di
 const m=new Map();let n=0
 for(const f of process.argv.slice(2)){
  const by=new Map()
+ if(/_twin/.test(f)){// 층을 옮겨 다니며 한 벌이 모자랐던 것(open_time.py FULL=1 의 '벌 모자'): 지금 있는 벌 수에 하나 더
+  for(const q of JSON.parse(fs.readFileSync(f))){const k=q.v+'\0'+q.f+'\0'+q.b;let c=1;while(m.has(k+'\0'+c))c++;const e=m.get(k+'\0'+(c-1));if(e)m.set(k+'\0'+c,{v:q.v,f:q.f,b:q.b,at:new Set(q.at),n:n++})}
+  continue
+ }
  for(const q of JSON.parse(fs.readFileSync(f))){if(!q.used.length)q.used=[q.made]/* 미리 걸기만 하고 안 그린 것도: 여는 동안 다 되기를 함께 기다리므로 */
   const k=q.v+'\0'+q.f+'\0'+q.b,at=q.used.map(u=>u==='시작'?'바깥':u),out0=/바깥|시작/.test(q.made),base=out0?0:by.get(k+'\0바깥')||0,mk=k+'\0'+(out0?'바깥':q.made),c=(by.get(mk)||0)+base;by.set(mk,c-base+1)
   const kk=k+'\0'+c,e=m.get(kk)||{v:q.v,f:q.f,b:q.b,at:new Set,n:n++};for(const u of at)e.at.add(u);m.set(kk,e)}

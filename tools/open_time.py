@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """여는 시간표: python3 tools/open_time.py <이름> [층 …]   (12/29)
 깃허브처럼 주는 서버(HTTP/2·gzip, node tools/pages_like.cjs)에서 바깥을 처음 열고(저장된 것 없음) 층을 하나씩 열며, 단계 시각·받은 양·주 실행선이 한 일(풀기/계산/그래픽 명령)·오래 걸린 함수를 적음 → out/여는시간_<이름>.json
-환경: GPU=fake(그리기는 비우고 셰이더 하나 LAG(120)ms·동시 6개로 흉내: 진짜 카드에서 '기다리는' 모양) PORT(8993) CPU=몇 배 느리게(1) NET=1(50Mbps·40ms) SIZE=300x500 Q=&... PROF=0(함수 기록 끔) REST=층 사이 쉼(3000) REST1=첫 층 앞 쉼(셰이더 맡기가 끝나게 45000) TWICE=1(두 번째 여는 것도) HC=12(코어 수를 속임) TOUCH=0(컴퓨터 갈래: 손가락 없음, SIZE 는 641 넘게) RAW=1(함수 기록 통째로 → open_tree.py)
+환경: GPU=fake(그리기는 비우고 셰이더 하나 LAG(120)ms·동시 6개로 흉내: 진짜 카드에서 '기다리는' 모양) PORT(8993) CPU=몇 배 느리게(1) NET=1(50Mbps·40ms) SIZE=300x500 Q=&... PROF=0(함수 기록 끔) REST=층 사이 쉼(3000) REST1=첫 층 앞 쉼(셰이더 맡기가 끝나게 45000) TWICE=1(두 번째 여는 것도) PHONE=1(폰 이름표까지) FULL=1(새로 만든 셰이더 글까지 적음 → shade_pack.cjs 에 *_twin.json 으로) HC=12(코어 수를 속임) TOUCH=0(컴퓨터 갈래: 손가락 없음, SIZE 는 641 넘게) RAW=1(함수 기록 통째로 → open_tree.py)
 그래픽카드 없는 컴퓨터에서는 그리기가 느리게 나오므로 '그래픽' 칸은 전·후 견주기로만 봄."""
 import json,os,sys,time
 from playwright.sync_api import sync_playwright
@@ -58,8 +58,8 @@ R={}
 with sync_playwright() as w:
   gpu=['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-gpu-watchdog'] if GPU in (None,'fake') else []
   b=w.chromium.launch(**({'executable_path':exe} if exe else {}),args=['--no-sandbox','--ignore-gpu-blocklist','--disable-dev-shm-usage','--ignore-certificate-errors','--autoplay-policy=no-user-gesture-required']+gpu)
-  x=b.new_context(viewport={'width':W,'height':H},ignore_https_errors=True,has_touch=E('TOUCH','1')=='1',device_scale_factor=float(E('DPR','1')))
-  p=x.new_page();p.set_default_timeout(150000);p.on('pageerror',lambda e:print('오류',str(e)[:300]));p.add_init_script(HOOK+f";globalThis.ANS_WEATHER='{E('WEATHER','맑음')}'"+(f";Object.defineProperty(navigator,'hardwareConcurrency',{{value:{E('HC')}}})" if E('HC') else ''))
+  x=b.new_context(viewport={'width':W,'height':H},ignore_https_errors=True,has_touch=E('TOUCH','1')=='1',**({'is_mobile':True,'user_agent':'Mozilla/5.0 (Linux; Android 15; SM-S938N) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/143.0.0.0 Mobile Safari/537.36'} if E('PHONE')=='1' else {}),device_scale_factor=float(E('DPR','1')))
+  p=x.new_page();p.set_default_timeout(150000);p.on('pageerror',lambda e:print('오류',str(e)[:300]));p.add_init_script(HOOK+f";globalThis.SHADEFULL={'1' if E('FULL') else '0'};globalThis.ANS_WEATHER='{E('WEATHER','맑음')}'"+(f";Object.defineProperty(navigator,'hardwareConcurrency',{{value:{E('HC')}}})" if E('HC') else ''))
   if GPU=='fake':p.add_init_script(FAKE);c=x.new_cdp_session(p)
   c.send('Network.enable')
   if E('NET')=='1':c.send('Network.emulateNetworkConditions',{'offline':False,'latency':40,'downloadThroughput':50e6/8,'uploadThroughput':10e6/8})
