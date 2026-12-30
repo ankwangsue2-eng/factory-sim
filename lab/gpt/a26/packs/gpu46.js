@@ -395,7 +395,8 @@ function hook(){
  if(raw46)return
  raw46=R.renderBufferDirect
  clear46=R.clear;update46=R.attributes26.update
- R.renderBufferDirect=function(c,s,g,m,o,q){skip48=false;raw46.call(this,c,s,g,m,o,q);if(!skip48&&m.isShaderMaterial&&g.isInstancedBufferGeometry){let k=seen48.get(o);if(!k)seen48.set(o,k={});k[kind48()]=performance.now()}const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p);if(!drawn.has(g))drawn.add(g);if(!drawn.has(m))drawn.add(m);if(o&&!drawn.has(o)&&p)drawn.add(o)}
+ R.clear=function(...v){if(mute46&&!R.getRenderTarget())return;clear46.apply(R,v)}
+ R.renderBufferDirect=function(c,s,g,m,o,q){if(mute46&&!R.getRenderTarget())return;skip48=false;raw46.call(this,c,s,g,m,o,q);if(!skip48&&m.isShaderMaterial&&g.isInstancedBufferGeometry){let k=seen48.get(o);if(!k)seen48.set(o,k={});k[kind48()]=performance.now()}const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p);if(!drawn.has(g))drawn.add(g);if(!drawn.has(m))drawn.add(m);if(o&&!drawn.has(o)&&p)drawn.add(o)}
 }
 // gpu47: 그래픽카드에 일을 쉬지 않고 이어 주는 세 가지(미리 만든 셰이더 shade47 · 목록 되풀이 replay · 기다림 줄이기 tock).
 // 진짜 윈도우 그래픽카드(RTX 2060)에서 층을 10번 옮겨도 끊김이 없어 기본으로 켬(12/30). 끄기 &gpu47=0
@@ -572,7 +573,7 @@ const pend46=new Map(),LATE=/[?&]t46=[^&]*late/.test(location.search)?60000:3000
 let came46=false/* 이번 장에 새 셰이더를 하나 그렸나 */
 // 이미 보이던 물건이 다른 셰이더로 바뀌어야 할 때(등이 하나 늘거나 줄 때·바깥 보도에도 같은 사람이 나올 때): 빼면 깜박이므로,
 // 이번 장을 화면에 내보내지 않고 앞 화면을 둔 채 셰이더가 될 때까지(3초까지) 기다렸다 다시 그림(12/29 지하 1층 들어간 6~15초 뒤 2.5초 멈춤)
-const hold46=new Map();let waited46=new WeakSet(),mute46=null
+const hold46=new Map();let waited46=new WeakSet(),mute46=false
 const held46=[];stats.waits=held46/* 화면을 붙든 일 스무 번까지: 까닭·ms·무엇 */
 let hold0=0,name46=''
 const log46=(why,t0,what)=>{const ms=Math.round(performance.now()-t0);if(ms<100)return;held46.push({why,ms,at:Math.round(performance.now()),what});if(held46.length>20)held46.shift()}
@@ -580,11 +581,7 @@ function keep46(p,o,scene){
  if(ready46(p)||waited46.has(p)||!R.getRenderTarget())return true/* 화면에 바로 그리는 중이면 예전처럼 */
  if(o&&people48(o))short48.add(p)
  if(!hold46.has(p)){if(!hold46.size){hold0=performance.now();name46=''}hold46.set(p,performance.now());stats.hold=(stats.hold||0)+1;name46+=(o?.name||o?.type||'?')+'/'+(o?.material?.name||p.name)+'/'+p.cacheKey.length+(G.Link46?.waits(p.program)?'/줄':'/만드는 중')+' · '}
- if(!mute46){
-  const c=R.clear,d=R.renderBufferDirect
-  R.clear=function(...v){if(R.getRenderTarget())c.apply(R,v)};R.renderBufferDirect=function(...v){if(R.getRenderTarget())d.apply(R,v)}
-  mute46=()=>{R.clear=c;R.renderBufferDirect=d;mute46=null}
- }
+ mute46=true/* 이번 장은 화면에 안 내보냄(hook 의 두 고리가 봄). 전에는 여기서 고리를 새로 끼웠다가 그리기가 끝난 뒤 되돌려, 그 사이 끼어 있던 떠난 층의 고리가 되살아나 층이 통째로 남았음(12/31) */
  return false
 }
 function holding(){
@@ -618,7 +615,7 @@ function soft48(p,scene,o,had){
  return crowd46(o,p)?false/* 사람 묶음은 다 될 때까지 기다렸다 나옴: 억지로 그리면 화면이 1.5초 멈췄음 */:over46(p,t,at)
 }
 function softly(go){
- if(!go){if(!mute46)shots++;mute46?.()}
+ if(!go){if(!mute46)shots++;mute46=false}
  if(go)came46=false
  R.soft46=go&&firstOn&&!busy?soft:null}
 function softDone(){
