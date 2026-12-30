@@ -10573,7 +10573,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const pre48={at:0}
  function paint(renderer,camera,filter=null){
    if(!sim)return
-   const F48=globalThis.Flow48
+   const F48=globalThis.Flow48,pad48=F48?.pad||0
    const hold47=holds47()
    const begin=performance.now(),here=sim.frames[floor];let ordered=control.latest===orderedA31?orderedB31:orderedA31;ordered.length=0
    camera.updateMatrixWorld()
@@ -10582,7 +10582,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
     globalThis.Audit36.sidewalk(renderer,camera,v38.dt36);v38.dt36=0
    }
    if(!hold47){held47=null;if(globalThis.Audit38?.paint?.(T,scene,batch,control,camera,renderer,floor,ground))return}
-   else{if(globalThis.Flow48?.on)hold48();else batch.again47();const auto=renderer.autoClear,reset=renderer.info.autoReset;renderer.autoClear=false;renderer.info.autoReset=false;try{renderer.render(scene,camera);if(v38?.dt36&&!globalThis.Audit38){globalThis.Audit36?.sidewalk?.(renderer,camera,v38.dt36);v38.dt36=0}}finally{renderer.autoClear=auto;renderer.info.autoReset=reset}return}
+   else{if(globalThis.Flow48?.on)hold48();else batch.again47();const auto=renderer.autoClear,reset=renderer.info.autoReset,move=scene.matrixWorldAutoUpdate;renderer.autoClear=false;renderer.info.autoReset=false;if(globalThis.Flow48?.on)scene.matrixWorldAutoUpdate=false/* 사이 장에는 묶음 자리만 바뀜: 물건 수백 개의 자리를 다시 셈하지 않음 */;try{renderer.render(scene,camera);if(v38?.dt36&&!globalThis.Audit38){globalThis.Audit36?.sidewalk?.(renderer,camera,v38.dt36);v38.dt36=0}}finally{scene.matrixWorldAutoUpdate=move;renderer.autoClear=auto;renderer.info.autoReset=reset}return}
    frustum.setFromProjectionMatrix(projection.multiplyMatrices(camera.projectionMatrix,camera.matrixWorldInverse))
    if(lastFloor!==floor){lod.clear();control.drop=0;lastFloor=floor}
    const logicalH=renderer.domElement.clientHeight||renderer.domElement.height/renderer.getPixelRatio()
@@ -10599,7 +10599,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
       if(a.o35?.hidden)continue
       if(a.f!==here&&a.ride6?.key!==floor&&a.homeBody38!==floor||filter&&!filter(a))continue
       test.center.set(a.rx,.88+ground+(a.lift6||0),a.ry)
-      if(!frustum.intersectsSphere(test))continue
+      if(pad48){test.radius+=pad48;const v=frustum.intersectsSphere(test);test.radius-=pad48;if(!v)continue}else if(!frustum.intersectsSphere(test))continue
       if(ortho){a.tier=level;a.screenHeight=1.72*focal}
       else{const z=-viewPos.copy(test.center).applyMatrix4(camera.matrixWorldInverse).z;a.screenHeight=1.72*focal/Math.max(.1,z);a.tier=grade(a.screenHeight,lod.get(a.id)??0);lod.set(a.id,a.tier)}
       ordered.push(a)

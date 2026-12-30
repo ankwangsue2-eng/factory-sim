@@ -16670,10 +16670,14 @@ function environmentCache12(W,C,rig){
    o.name.startsWith("AN’s · 금속")||o.userData.wall18||
    o.name==='R11 solid'||o.name==='R11 lamp'
  }
+ const churn48=new WeakMap()
  function still21(force){
   const list=[]
   C.scene.traverseVisible(o=>{if(canBake21(o))list.push(o)})
   const state05=C.deck25?[C.deck25.service.phase,C.deck25.service.alarm,day].join('/'):''
+  // 문이 도는 동안처럼 점·차례가 자꾸 바뀌는 것은 굽지 않고 매 장 그림: 전에는 문 하나가 움직이는 내내 바깥까지 통째로 다시 구웠음(2층 가까이, 12/31). 2초 잠잠하면 다시 구움
+  if(globalThis.ANS_LAG48!==false){const t=performance.now();let k=0;for(const o of list){const v=[o.geometry.attributes.position.version,o.geometry.index?.version,o.instanceMatrix?.version].join(),q=churn48.get(o);if(!q)churn48.set(o,{v,t:-1e9,n:0});else if(q.v!==v){q.n=t-q.t<600?q.n+1:1;q.v=v;q.t=t}
+   const w=churn48.get(o);if(w.n>2&&t-w.t<2000)continue;list[k++]=o}list.length=k}
   const tag=state05+list.map(o=>[o.id,o.geometry.attributes.position.version,o.geometry.index?.version,o.instanceMatrix?.version,o.instanceColor?.version,o.material.version].join('.')).join('/')
   if(!force&&tag===state21)return false
   state21=tag;fixed21.clear()

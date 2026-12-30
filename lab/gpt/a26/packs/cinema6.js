@@ -463,6 +463,7 @@ function makeView(T,K,world,level,batch=null,ground=0){
   props.reset()
   for(const o of list){
    test.center.set(260+o.x,.87+o.h,18-o.y)
+   test.radius=1.25+(G.Flow48?.pad||0)
    if(!frustum.intersectsSphere(test))continue
    const px=cam.isOrthographicCamera?focal:focal/max(.1,-test.center.applyMatrix4(cam.matrixWorldInverse).z)
    if(!actors.has(o.id))actors.set(o.id,actor(K,o))

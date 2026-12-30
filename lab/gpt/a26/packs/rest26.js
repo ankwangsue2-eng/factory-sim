@@ -60,15 +60,16 @@ const Lag47=G.Lag47={beat,skip:w=>Flow.on&&w==='하루'?!(Flow.dayDue&&Flow.step
 // ── 나눠 셈하고 이어 그리기(12/30 광수 "끊김") ──
 // 층을 넓게 볼 때 한 장에 사람 셈 17 + 사람 칠 29 ms 가 몰려 1초 15~23장이었고, 느릴수록 셈할 시간이 밀려 더 느려졌음. 위 박자는 느린 기계에서 오히려 꺼졌음.
 // 이제 한 바퀴를 여러 장에 나눔: ① 걸음 셈 → ② 자리 잇기 → ③ 관절 풀기(한 장에 몫만큼) → ④ 옷·물건 놓기. 그 사이 장에는 다 된 두 자세(지난 바퀴 A, 이번 바퀴 B)를 이어서 그림.
-// 그래서 사람은 매 장 매끈하게 움직이고(두 바퀴쯤 늦게 보임), 간격이 얼마든 켜짐. 가까이(1 m 가 NEAR 점보다 크게) 보면 전처럼 매 장.
+// 그래서 사람은 매 장 매끈하게 움직이고(두 바퀴쯤 늦게 보임), 간격이 얼마든 켜짐. 가까이 봐도 같음(12/31): 보이는 사람이 적어 한 바퀴가 네댓 장이고, 화면 밖 사람은 한 바퀴에 한 번만 셈.
 // 끄기: 주소에 &lag48=0 또는 ANS_LAG48=false. 재기: Flow48.stats
-const WIDE48=Number(flags.get('wide48'))||46,PART48=Number(flags.get('part48'))||5
-const Flow=G.Flow48={goal:.1,busy:false,now:0,left:0,tries:0,lerp:0,LERP:2,dt:.0167,cost:0,ms:0,on:false,pose:false,step:0,real:0,start:0,span:.1,stamp:0,last:0,rate:1,has:'',owe:0,stats:{cycles:0,span:0,frames:0,solved:0},yard:null,dayDue:true,sets:new Map()}
+const WIDE48=Number(flags.get('wide48'))||400,PART48=Number(flags.get('part48'))||5
+const Flow=G.Flow48={pad:0,near:false,low:.1,goal:.1,busy:false,now:0,left:0,tries:0,lerp:0,LERP:2,dt:.0167,cost:0,ms:0,on:false,pose:false,step:0,real:0,start:0,span:.1,stamp:0,last:0,rate:1,has:'',owe:0,stats:{cycles:0,span:0,frames:0,solved:0},yard:null,dayDue:true,sets:new Map()}
 function flow48(){
  const L=G.People6?.live,F=Flow,was=F.on
  F.on=!!(G.ANS_LAG48!==false&&G.ANS_LAG47!==false&&L?.on&&!paused&&!poseLock&&typeof readPose==='function'&&typeof activeKey==='string'&&L.key===activeKey&&typeof lower!=='undefined'&&lower
   &&!(typeof follow!=='undefined'&&follow)&&!(G.Day33?.speed>1)&&!G.Audit38?.run&&!L.control.hide&&!L.control.locked&&!(G.B5&&(G.B5.inside||G.B5.referenceKey||G.B5.lid))
   &&R.domElement.height/readPose()[5]<(was?WIDE48*1.1:WIDE48))
+ if(F.on){const h=readPose()[5];F.near=R.domElement.height/h>(F.near?42:46);F.LERP=F.near?1:2;F.low=F.near?.066:.1;F.pad=min(3,h*.08)}else F.pad=0 // pad: 미는 동안 가장자리 사람이 늦게 나타나지 않게 화면 둘레를 조금 넉넉히
  if(F.on&&(!was||F.has!==L.key)){F.step=0;F.has='';F.k=1;F.dayDue=true;F.sets.clear();restore48(true)}
  if(!F.on&&was){F.yard=null;F.sets.clear();restore48(true);F.pose=false}
 }
@@ -76,7 +77,7 @@ function flow48(){
 Flow.sim=(live,dt)=>{
  const F=Flow;F.real+=dt;F.owe+=dt
  // 한 바퀴 길이는 일의 양(지난 바퀴 관절 풀기에 든 시간)에 맞춤. 뚝 바꾸지 않고 4 % 만 빨리·느리게 감아 다가감
- F.dt+=(min(.1,dt)-F.dt)*.1;const goal=F.goal=max(.1,min(.4,F.dt*(F.LERP+3+F.cost/F.part)))
+ F.dt+=(min(.1,dt)-F.dt)*.1;const goal=F.goal=max(F.low,min(.4,F.dt*(F.LERP+3+F.cost/F.part)))
  F.now=(F.now||0)+dt*(F.span>goal*1.1?1.06:F.span<goal*.93?.96:1);{const s=F.has&&F.sets.get(F.has);F.k=s?k48(s):1}
  F.pose=F.step===3&&(!F.has||F.k>=1-.3*dt/F.span)||!F.has&&F.step>=2
  if(F.step===0){ // 밀린 걸음이 여럿이면 한 장에 하나씩. 자리 잇기는 다 따라잡은 다음 장부터
@@ -102,6 +103,8 @@ Flow.capture=(key,list,M,row,n)=>{
   const o=i*row,q=j*row;if(abs(b[o+3]-B[q+3])+abs(b[o+7]-B[q+7])+abs(b[o+11]-B[q+11])>1.2)continue // 층을 옮기거나 자리를 새로 잡은 사람은 바로
   if(k>=1)for(let c=0;c<row;c++)a[o+c]=B[q+c];else for(let c=0;c<row;c++)a[o+c]=A[q+c]+(B[q+c]-A[q+c])*k
  }
+ // 에스컬레이터·승강기에 탄 사람: 발판과 칸은 늦지 않으므로 그만큼 앞당겨 놓음
+ s.ride=[];for(let i=0;i<n;i++)if(list[i].ride6)s.ride.push(i)
  s.a2=s.a;s.b2=s.b;s.a=a;s.b=b;s.row=next;s.n=n;s.stride=row;s.span=max(.03,min(1,fresh?.1:Flow.real-s.t));s.start=Flow.now;s.t=Flow.real
  return s
 }
@@ -111,8 +114,11 @@ Flow.show=(key,t,rows)=>{
  const k=k48(s)
  const size=s.n*s.stride,A=s.a,B=s.b;let D=t.show48;if(!(D?.length===t.max48))D=t.show48=new Float32Array(t.max48)
  if(k>=1)D.set(B.subarray(0,size));else if(k<=0)D.set(A.subarray(0,size));else for(let i=0;i<size;i++)D[i]=A[i]+(B[i]-A[i])*k
+ if(s.ride.length){const u=lead48(s,k);if(u)for(const i of s.ride){const o=i*s.stride,x=(B[o+3]-A[o+3])*u,y=(B[o+7]-A[o+7])*u,z=(B[o+11]-A[o+11])*u;for(let c=o;c<o+s.stride;c+=12){D[c+3]+=x;D[c+7]+=y;D[c+11]+=z}}}
  view48(t,D);rows(t,s.n);return true
 }
+// 지금 보이는 자세가 진짜 시각보다 얼마나 늦나(바퀴 길이의 몇 배). 사람 셈 시각을 아는 층 사람만
+const lead48=(s,k)=>s.at===undefined?0:max(0,min(3,(Flow.real-(s.at-(1-k)*s.span))/s.span))
 const view48=Flow.view=(t,D)=>{if(t.full31===D)return;t.full31=D;t.image.data=D.subarray(0,t.image.width*4*(t.height31||t.image.height))}
 // 사람 번호와 손에서 이번 장에 덜 간 만큼(우산처럼 장마다 새로 그리는 것)
 Flow.lag=(key,i,joint)=>{const s=Flow.on&&Flow.sets.get(key);if(!s||i>=s.n)return null;const u=k48(s)-1;if(!u)return null;const o=i*s.stride+joint*12;return [(s.b[o+3]-s.a[o+3])*u,(s.b[o+7]-s.a[o+7])*u,(s.b[o+11]-s.a[o+11])*u]}
@@ -124,7 +130,7 @@ const OFF16=[12,13,14],OFF4=[3,7,11],OFF3=[0,1,2]
 function track(id,v,n,step,off,send,mark,key){
  let g=goods.get(id);const seen=!!g;if(!g||g.v!==v)goods.set(id,g={v,step,off,mark:NaN,p:new Float32Array(0),d:new Float32Array(0),n:0})
  g.send=send;if(g.mark===mark&&seen){g.moved=false;if(g.n)g.d.fill(0);return}
- const p=new Float32Array(n*3),d=new Float32Array(n*3),q=g.p,m=g.n;for(let i=0,o=0;i<n;i++,o+=3){const at=i*step;p[o]=v[at+off[0]];p[o+1]=v[at+off[1]];p[o+2]=v[at+off[2]]}
+ const p=new Float32Array(n*3),d=new Float32Array(n*3),q=g.p,m=g.n,ride=[];g.ride=ride;for(let i=0,o=0;i<n;i++,o+=3){const at=i*step;p[o]=v[at+off[0]];p[o+1]=v[at+off[1]];p[o+2]=v[at+off[2]]}
  g.moved=seen
  if(seen){
   const hop=step===3?3:1,same=new Set();for(let i=0;i<m*3;i+=3*hop)same.add(q[i]*7.31+q[i+1]*131.7+q[i+2]*1.013)
@@ -135,7 +141,7 @@ function track(id,v,n,step,off,send,mark,key){
    if(same.has(x*7.31+y*131.7+z*1.013)){near=null;continue} // 그대로 있는 것(식탁 위·선반)
    if(step!==3&&i<m){const a=x-q[o],b=y-q[o+1],c=z-q[o+2];if(a*a+b*b+c*c<.09){d[o]=a;d[o+1]=b;d[o+2]=c;continue}}
    if(!(step===3&&near&&abs(x-px)+abs(y-py)+abs(z-pz)<.5))near=grid?.(x,y,z) // 점으로 된 묶음은 이어진 점끼리 같은 손
-   px=x;py=y;pz=z;if(near){d[o]=near[0];d[o+1]=near[1];d[o+2]=near[2]}
+   px=x;py=y;pz=z;if(near){d[o]=near[0];d[o+1]=near[1];d[o+2]=near[2];if(near[6])for(let j=0;j<hop;j++)ride.push(i+j)}
   }
  }
  g.p=p;g.d=d;g.n=n;g.mark=mark
@@ -143,7 +149,7 @@ function track(id,v,n,step,off,send,mark,key){
 function grid48(s){
  if(s.grid)return s.grid
  const G2=new Map(),{a,b,n,stride}=s
- for(let i=0;i<n;i++)for(const j of J48){const o=i*stride+j*12,x=b[o+3],y=b[o+7],z=b[o+11],k=Math.floor(x)+','+Math.floor(z),e=[x-a[o+3],y-a[o+7],z-a[o+11],x,y,z];const l=G2.get(k);l?l.push(e):G2.set(k,[e])}
+ for(let i=0;i<n;i++)for(const j of J48){const o=i*stride+j*12,x=b[o+3],y=b[o+7],z=b[o+11],k=Math.floor(x)+','+Math.floor(z),e=[x-a[o+3],y-a[o+7],z-a[o+11],x,y,z,s.ride.includes(i)];const l=G2.get(k);l?l.push(e):G2.set(k,[e])}
  return s.grid=(x,y,z)=>{let best=1.1,hit=null;const X=Math.floor(x),Z=Math.floor(z);for(let i=-1;i<2;i++)for(let j=-1;j<2;j++){const l=G2.get((X+i)+','+(Z+j));if(l)for(const e of l){const u=hypot(x-e[3],(y-e[4])*.6,z-e[5]);if(u<best){best=u;hit=e}}}return hit}
 }
 Flow.goods=(key,scenes,extra)=>{
@@ -164,12 +170,13 @@ Flow.place=k=>{for(const g of goods.values()){
  if(!g.n||!g.moved&&!g.w)continue
  let hit=false;const w=g.w||(g.w=g.p.slice()),u=k-1
  for(let i=0,o=0;i<g.n;i++,o+=3){const x=g.d[o],y=g.d[o+1],z=g.d[o+2];if(!x&&!y&&!z)continue;hit=true;const at=i*g.step;g.v[at+g.off[0]]=g.p[o]+x*u;g.v[at+g.off[1]]=g.p[o+1]+y*u;g.v[at+g.off[2]]=g.p[o+2]+z*u;w[o]=g.v[at+g.off[0]];w[o+1]=g.v[at+g.off[1]];w[o+2]=g.v[at+g.off[2]]}
- if(hit){g.send();if(g.idv)0}else g.w=null
+ if(g.ride?.length){const s=Flow.sets.get(Flow.has),u=s?lead48(s,k):0;for(const i of g.ride){const o=i*3,at=i*g.step;if(o>=w.length)break;for(let c=0;c<3;c++){g.v[at+g.off[c]]+=g.d[o+c]*u;w[o+c]=g.v[at+g.off[c]]}}}
+ if(hit)g.send();else g.w=null
 }
  for(const [id,g] of goods)if(id.version!==undefined&&id.isBufferAttribute)g.ver48=id.version // 내가 올린 것은 새로 놓인 것으로 안 침
 }
 // 바퀴 끝(④)이 다 됨
-Flow.done=key=>{const F=Flow,s=F.sets.get(key),over=F.has?max(0,min(F.now-F.start-F.span,.05)):0;{const t=F.has?max(.05,min(1,F.stamp-F.last)):.1;F.span=t>F.goal*1.5?max(F.goal*1.4,t*.6):t/* 한 번 길게 멈칫한 뒤 늦은 채로 굳지 않게 빨리 따라잡음 */}F.start=F.now-over;if(s){s.start=F.start;s.span=F.span;F.k=k48(s)}F.has=key;F.step=0;F.pose=false;F.cost+=(F.ms-F.cost)*.3;F.ms=0;F.did=0;F.dayDue=true;F.stats.cycles++;F.stats.span=F.span}
+Flow.done=key=>{const F=Flow,s=F.sets.get(key),over=F.has?max(0,min(F.now-F.start-F.span,.05)):0;{const t=F.has?max(.05,min(1,F.stamp-F.last)):.1;F.span=t>F.goal*1.5?max(F.goal*1.4,t*.6):t/* 한 번 길게 멈칫한 뒤 늦은 채로 굳지 않게 빨리 따라잡음 */}F.start=F.now-over;if(s){s.start=F.start;s.span=F.span;s.at=F.stamp;F.k=k48(s)}F.has=key;F.step=0;F.pose=false;F.cost+=(F.ms-F.cost)*.3;F.ms=0;F.did=0;F.dayDue=true;F.stats.cycles++;F.stats.span=F.span}
 Flow.part=PART48
 // 이 장에 풀 사람 수: 남은 사람을 이번 바퀴에 남은 장으로 나눔(마지막 한 장은 ④ 몫). 느려서 밀리면 9 ms 까지만
 Flow.share=n=>Math.ceil(n/max(1,min(Math.ceil(Flow.cost/Flow.part)-Flow.did,Math.floor(Flow.span*(1-Flow.k)/Flow.dt+.2)-1)));Flow.did=0
