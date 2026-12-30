@@ -302,7 +302,7 @@ async function send(need,my){
 }
 async function sendAll(list,my){
  if(bitOn)list=list.filter(q=>!q[0]||!bitty(q[1])).concat(list.filter(q=>q[0]&&bitty(q[1])))/* 사진은 풀리는 동안 다른 것부터 */
- let start=performance.now(),sum=0,total=0,since46=0
+ let start=performance.now(),sum=0,total=0,since46=0,prev=null
  const row=stats.sent={n:list.length,사진:0,사진기다림:0,카드기다림:0,일:0,번:0}
  for(let i=0;i<list.length;i++){
   const [tex,o,type]=list[i]
@@ -320,7 +320,10 @@ async function sendAll(list,my){
   const ms=performance.now()-start
   if(ms>SLICE||sum>STEP){
    stats.longest=Math.max(stats.longest,ms);stats.frames++;row.일+=ms;row.번++;const w=performance.now()
-   if(swift47){if(!await settle(my))return total}/* 20 MB(또는 9 ms)마다 카드가 다 받을 때까지 */
+   if(swift47){// 20 MB(또는 9 ms)마다. 컴퓨터는 하나 앞 것까지만 기다림(카드가 받는 동안 다음 것을 올려 서로 놀지 않게, 떠 있는 것은 많아야 40 MB). 폰은 바로 앞 것까지
+    const f=fence();if(G.boot.mobile){if(!await settle(my,f))return total}
+    else{const w=prev;prev=f;if(w&&!await settle(my,w))return total;if(!w){G.R6Health?.pulse?.();await tock()}}
+   }
    else{
     R.getContext().flush();G.R6Health?.pulse?.();await boot.frame()
     since46+=sum;if(since46>40e6){since46=0;if(!await settle(my))return total}/* 40 MB 마다 카드가 다 받을 때까지 */
@@ -400,25 +403,19 @@ function hook(){
 // gpu47: 그래픽카드에 일을 쉬지 않고 이어 주는 세 가지(미리 만든 셰이더 shade47 · 목록 되풀이 replay · 기다림 줄이기 tock).
 // 진짜 윈도우 그래픽카드(RTX 2060)에서 층을 10번 옮겨도 끊김이 없어 기본으로 켬(12/30). 끄기 &gpu47=0
 const swift47=!/[?&]gpu47=0(&|$)/.test(location.search)
-async function settle(my,max=20000){/* 그래픽카드가 여기까지 끝낼 때까지 */
- const gl=R.getContext(),f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0),t=performance.now()
- gl.flush()
+const fence=()=>{const gl=R.getContext(),f=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);gl.flush();return f}
+async function settle(my,f=fence(),max=20000){/* 그래픽카드가 여기까지(f 를 꽂은 데까지) 끝낼 때까지 */
+ const gl=R.getContext(),t=performance.now()
  while(f){
   G.R6Health?.pulse?.();await tock()
-  if(my!==token||lost())return false
+  if(my!==token||lost()){if(!lost())gl.deleteSync(f);return false}
   if(gl.getSyncParameter(f,gl.SYNC_STATUS)===gl.SIGNALED||performance.now()-t>max)break
  }
  if(f)gl.deleteSync(f)
  return true
 }
-// 다음 일감까지만 비킴(다음 화면 장까지 안 기다림). 그래픽카드가 끝냈나를 자주 물어봄: 전에는 물을 때마다 한 장(17 ms)씩 쉬어 층마다 0.3~0.8초를 그냥 보냈음(12/29)
-const door47=G.MessageChannel?new MessageChannel():null,wake47=[];let shown47=0
-if(door47)door47.port1.onmessage=()=>wake47.shift()?.()
-function tock(){
- const t=performance.now()
- if(!swift47||!door47||t-shown47>50){return boot.frame().then(()=>{shown47=performance.now()})}/* 0.05초마다 한 번은 화면에 자리를 내줌 */
- return new Promise(ok=>{wake47.push(ok);door47.port2.postMessage(0)})
-}
+// 그래픽카드가 끝냈나를 자주 물어봄: 전에는 물을 때마다 한 장(17 ms)씩 쉬어 층마다 0.3~0.8초를 그냥 보냈음(12/29)
+const tock=()=>G.boot.breath()
 const dot=G.THREE?new G.THREE.Vector4(0,0,1,1):null
 const heavy=(g,o)=>(g.index?g.index.count:g.attributes.position?.count||0)/3*(o.isInstancedMesh?o.count:Number.isFinite(g.instanceCount)?g.instanceCount:1)
 // look 이 적어 둔 그리기 목록에서 처음 그리는 것만 몇 개씩 한 점으로 그려 봄(12/29). 전에는 몇 개 그릴 때마다 장면 전체(사람·문·가림 셈까지)를 다시 돌려 1층은 여덟 번 = 1.5초였음.

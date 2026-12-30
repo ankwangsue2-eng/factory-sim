@@ -214,12 +214,19 @@ window.boot=(()=>{
  const now=()=>Math.round(performance.now()*10)/10
  const event=(k)=>{stats.stages.push([k,now()]);performance.mark('ans-'+k)}
  let last=0,showing=true
- const frame=()=>new Promise(resolve=>{
+ let shown=0
+ const wait=()=>new Promise(resolve=>{
   // A throttled WebView can lose a frame callback while timers still work.
   let id,tm
-  const done=t=>{clearTimeout(tm);cancelAnimationFrame(id);resolve(t)}
+  const done=t=>{clearTimeout(tm);cancelAnimationFrame(id);shown=performance.now();resolve(t)}
   id=requestAnimationFrame(done);tm=setTimeout(()=>done(performance.now()),300)
  })
+ // 다음 일감까지만 비킴(다음 화면 장까지 안 기다림). 0.05초마다 한 번은 화면에 자리를 내줌. 끄기 &gpu47=0 (12/29 gpu46 에 있던 것을 옮김)
+ const door=globalThis.MessageChannel&&!/[?&]gpu47=0(&|$)/.test(location.search)?new MessageChannel():null,line=[]
+ if(door)door.port1.onmessage=()=>line.shift()?.()
+ const breath=()=>!door||performance.now()-shown>50?wait():new Promise(ok=>{line.push(ok);door.port2.postMessage(0)})
+ // 여는 동안 단계마다 한 장(17 ms)씩 쉬던 것을 컴퓨터에서는 breath 로(12/30). 폰은 예전처럼 한 장씩 쉬어 그래픽카드가 따라오게 함
+ const frame=()=>!mobile&&(showing&&stats.firstPaintMs||globalThis.R6Health?.opening)?breath():wait()
  function pulse(t){
   if(last&&t>last)stats.maxGap=Math.max(stats.maxGap,Math.round(t-last))
   last=t;stats.frames++
@@ -332,7 +339,7 @@ window.boot=(()=>{
   }
   event('upload-'+objects.length)
  }
- return {mobile,debug,stats,frame,compile,warm,first,done,event}
+ return {mobile,debug,stats,frame,breath,compile,warm,first,done,event}
 })()
 </script>
 <script>// The same file can open inside a previewer or from local storage.
@@ -3325,7 +3332,7 @@ const Loader18=(()=>{
  // Upload at most one large sheet per batch. A task boundary lets the driver
  // consume the previous batch while the backing store of the next is prepared.
  const versions=new WeakMap()
- const pause=()=>new Promise(done=>setTimeout(done,0))
+ const pause=()=>boot.mobile?new Promise(done=>setTimeout(done,0)):boot.breath()
  async function stage(scene,all=false){
   if(!scene||typeof R.initTexture!=='function')return
   const items=new Set()

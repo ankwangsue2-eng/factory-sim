@@ -86,6 +86,7 @@ function step(){
  if(!gl||gl.isContextLost()){return}
  const busy=!!(floor||!ready)
  if(!busy&&(!calm()||G.GPU46?.busy)){kick(400);return}
+ if(!floor&&!ready&&G.GPU46?.busy){kick(60);return}/* 바깥 첫 그림을 올리고 그리는 동안은 비켜 줌 */
  // 다 된 것 하나를 그려 봄(여는 중에는 진짜 그리기가 곧 하므로 바깥 준비 때와 쉴 때만)
  for(let k=0;k<(busy?1:2);k++){
   const i=warm.findIndex(p=>!L.waits(p)&&L.made(p));if(i<0)break
