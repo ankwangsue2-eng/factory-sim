@@ -116,7 +116,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const grade=(px,prev)=>I36?2:globalThis.ANS_HIGH35?2:px>=STEP2[prev===2?0:1]?2:px>=STEP1[prev>0?0:1]?1:0
  // 넓게 볼 때 한 장 걸러: 지난 장에 올린 몸을 그대로 두고 그리기만 함(rest26.js 의 두 박자)
  let held47=null
- const holds47=()=>globalThis.Flow48?.on?Flow48.has===floor&&!Flow48.pose:held47!==null&&held47===floor&&!!batch.again47&&!control.hide&&!control.locked&&!globalThis.Audit38?.run&&!!globalThis.Lag47?.skip('무리')
+ const holds47=()=>globalThis.Flow48?.on&&!Flow48.manual()?Flow48.has===floor&&!Flow48.pose:held47!==null&&held47===floor&&!!batch.again47&&!control.hide&&!control.locked&&!globalThis.Audit38?.run&&!!globalThis.Lag47?.skip('무리')
  // 사이 장: 관절을 제 몫만큼 미리 풀고, 다 된 두 자세를 이어 놓음
  function hold48(){
    const F=Flow48
@@ -132,7 +132,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const pre48={at:0}
  function paint(renderer,camera,filter=null){
    if(!sim)return
-   const F48=globalThis.Flow48,pad48=F48?.pad||0;if(F48)F48.seen=F48.n
+   const F48=globalThis.Flow48;F48?.manual();const pad48=F48?.pad||0;if(F48)F48.seen=F48.n
    const hold47=holds47()
    const begin=performance.now(),here=sim.frames[floor];let ordered=control.latest===orderedA31?orderedB31:orderedA31;ordered.length=0
    camera.updateMatrixWorld()

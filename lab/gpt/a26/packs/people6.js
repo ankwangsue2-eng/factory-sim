@@ -10559,7 +10559,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const grade=(px,prev)=>I36?2:globalThis.ANS_HIGH35?2:px>=STEP2[prev===2?0:1]?2:px>=STEP1[prev>0?0:1]?1:0
  // 넓게 볼 때 한 장 걸러: 지난 장에 올린 몸을 그대로 두고 그리기만 함(rest26.js 의 두 박자)
  let held47=null
- const holds47=()=>globalThis.Flow48?.on?Flow48.has===floor&&!Flow48.pose:held47!==null&&held47===floor&&!!batch.again47&&!control.hide&&!control.locked&&!globalThis.Audit38?.run&&!!globalThis.Lag47?.skip('무리')
+ const holds47=()=>globalThis.Flow48?.on&&!Flow48.manual()?Flow48.has===floor&&!Flow48.pose:held47!==null&&held47===floor&&!!batch.again47&&!control.hide&&!control.locked&&!globalThis.Audit38?.run&&!!globalThis.Lag47?.skip('무리')
  // 사이 장: 관절을 제 몫만큼 미리 풀고, 다 된 두 자세를 이어 놓음
  function hold48(){
    const F=Flow48
@@ -10575,7 +10575,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const pre48={at:0}
  function paint(renderer,camera,filter=null){
    if(!sim)return
-   const F48=globalThis.Flow48,pad48=F48?.pad||0;if(F48)F48.seen=F48.n
+   const F48=globalThis.Flow48;F48?.manual();const pad48=F48?.pad||0;if(F48)F48.seen=F48.n
    const hold47=holds47()
    const begin=performance.now(),here=sim.frames[floor];let ordered=control.latest===orderedA31?orderedB31:orderedA31;ordered.length=0
    camera.updateMatrixWorld()
@@ -10761,7 +10761,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  function chairs9(){const e=live;e.chair9=0;if(flags.get('chair9')==='0'||!e.sim?.seats9)return;const at=e.key==='B1'?G.Unit21?.scene:G.B5.C?.scene;if(!at){e.chair9=undefined;return}let root=at;while(root.parent)root=root.parent
   const V=e.chair9=chairView9(T,root,e.sim.frames[e.key],e.sim.seats9,{ground:G.PEOPLE_FLOOR[e.key].ground,scene:e.scene,redraw:()=>(G.B5?.inner46||G.B5?.resize)?.(),skip:e.hall?.chairs});if(V){const out=e.dispose;e.dispose=()=>{try{V.dispose()}catch(x){console.warn('[사람] 의자 되돌리기',x)}out()}}}
  life.advance=dt=>{if(G.Audit38?.advance(dt,live))return;if(!live?.on||!(dt>0))return;try{if(live.chair9===undefined&&G.B5?.level===live.key&&G.B5.resize)chairs9();G.Audit36?.clock(dt);live.dt36=(live.dt36||0)+dt;if(!live.wired&&G.B5?.level===live.key&&G.B5.resize){const upper=late41(live.key)||G.PEOPLE_FLOOR[live.key].F.retail,shop=upper&&G.B5.C?.['unit'+parseInt(live.key)]
-    const u=upper?(shop?.root&&{scene:shop.root,upper:shop}):live.key==='B1'?G.Unit21:G.B5.C?.unit21;if(u?.scene){live.wired=true;live.shelves(u,()=>(G.B5?.inner46||G.B5?.resize)?.());if(live.hall){const M=G.Moved26||(G.Moved26={ids:new Set(),rev:0}),ids=G.FOODS6_DATA.items.chair.ids,out=live.dispose;for(const i of ids)M.ids.add(i);M.rev++;G.B5.resize();live.dispose=()=>{for(const i of ids)M.ids.delete(i);M.rev++;out()}}}}const L47=G.Lag47;if(G.Flow48?.on){if(!G.Flow48.sim(live,dt))return}else if(L47?.skip('셈')){live.owe47=(live.owe47||0)+dt;return}else{L47?.did('셈');live.api.advance(dt+(live.owe47||0)+(G.Flow48?.owe||0));live.owe47=0;if(G.Flow48)G.Flow48.owe=0}const t=live.api.stats().time;if(!(t-live.occ26<.25)){live.occ26=t;G.Occupied26?.tick(G.B5?.C)}}catch(e){fail(e)}}
+    const u=upper?(shop?.root&&{scene:shop.root,upper:shop}):live.key==='B1'?G.Unit21:G.B5.C?.unit21;if(u?.scene){live.wired=true;live.shelves(u,()=>(G.B5?.inner46||G.B5?.resize)?.());if(live.hall){const M=G.Moved26||(G.Moved26={ids:new Set(),rev:0}),ids=G.FOODS6_DATA.items.chair.ids,out=live.dispose;for(const i of ids)M.ids.add(i);M.rev++;G.B5.resize();live.dispose=()=>{for(const i of ids)M.ids.delete(i);M.rev++;out()}}}}const L47=G.Lag47;const F48=G.Flow48;if(F48){if(dt>.12)F48.quick=0;else F48.quick++}const part48=F48?.on?F48.sim(live,dt):'all';if(part48!=='all'){if(!part48)return}else if(L47?.skip('셈')){live.owe47=(live.owe47||0)+dt;return}else{L47?.did('셈');live.api.advance(dt+(live.owe47||0)+(G.Flow48?.owe||0));live.owe47=0;if(G.Flow48)G.Flow48.owe=0}const t=live.api.stats().time;if(!(t-live.occ26<.25)){live.occ26=t;G.Occupied26?.tick(G.B5?.C)}}catch(e){fail(e)}}
  life.paint=(key,renderer,camera)=>{if(!live?.on||live.key!==key)return;try{live.paint(renderer,camera)}catch(e){fail(e)}}
  // 층에 들어갈 때 몸 그림까지 받은 뒤 보여 줌
  life.settle=()=>live||food?Promise.race([Promise.resolve(food).then(()=>live&&Promise.all([live.api.ready,live.loaded])).catch(()=>0),new Promise(r=>setTimeout(r,4000))]):null

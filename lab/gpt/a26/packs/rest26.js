@@ -63,19 +63,28 @@ const Lag47=G.Lag47={beat,skip:w=>Flow.on&&w==='하루'?!(Flow.dayDue&&Flow.step
 // 그래서 사람은 매 장 매끈하게 움직이고(두 바퀴쯤 늦게 보임), 간격이 얼마든 켜짐. 가까이 봐도 같음(12/31): 보이는 사람이 적어 한 바퀴가 네댓 장이고, 화면 밖 사람은 한 바퀴에 한 번만 셈.
 // 끄기: 주소에 &lag48=0 또는 ANS_LAG48=false. 재기: Flow48.stats
 const WIDE48=Number(flags.get('wide48'))||400,PART48=Number(flags.get('part48'))||5
-const Flow=G.Flow48={work:4,frames:0,slice:6,n:0,seen:-9,real0:0,pad:0,near:false,low:.1,goal:.1,busy:false,whole:false,now:0,lerp:0,LERP:2,dt:.0167,cost:0,ms:0,on:false,pose:false,step:0,real:0,start:0,span:.1,stamp:0,last:0,rate:1,has:'',owe:0,stats:{cycles:0,span:0,frames:0,solved:0},yard:null,dayDue:true,sets:new Map()}
+const Flow=G.Flow48={quick:8,called:-1,work:4,frames:0,slice:6,n:0,seen:-9,real0:0,pad:0,near:false,low:.1,goal:.1,busy:false,whole:false,now:0,lerp:0,LERP:2,dt:.0167,cost:0,ms:0,on:false,pose:false,step:0,real:0,start:0,span:.1,stamp:0,last:0,rate:1,has:'',owe:0,stats:{cycles:0,span:0,frames:0,solved:0},yard:null,dayDue:true,sets:new Map()}
 function flow48(){
  const L=G.People6?.live,F=Flow,was=F.on;F.n++
- F.on=!!(F.n-F.seen<3/* 층 사람이 정말 그려지는 동안만: 폐점 뒤에는 시간표 사람만 그려져 바퀴가 안 넘어감 */&&G.ANS_LAG48!==false&&G.ANS_LAG47!==false&&L?.on&&!paused&&!poseLock&&typeof readPose==='function'&&typeof activeKey==='string'&&L.key===activeKey&&typeof lower!=='undefined'&&lower
+ F.on=!!(F.quick>=3/* 한 장이 0.12초를 넘으면 나누지 않음(아래 sim) */&&F.n-F.seen<3/* 층 사람이 정말 그려지는 동안만: 폐점 뒤에는 시간표 사람만 그려져 바퀴가 안 넘어감 */&&G.ANS_LAG48!==false&&G.ANS_LAG47!==false&&L?.on&&!paused&&!poseLock&&typeof readPose==='function'&&typeof activeKey==='string'&&L.key===activeKey&&typeof lower!=='undefined'&&lower
   &&!(typeof follow!=='undefined'&&follow)&&!(G.Day33?.speed>1)&&!G.Audit38?.run&&!L.control.hide&&!L.control.locked&&!(G.B5&&(G.B5.inside||G.B5.referenceKey||G.B5.lid))
   &&R.domElement.height/readPose()[5]<(was?WIDE48*1.1:WIDE48))
  if(F.on){const h=readPose()[5];F.near=R.domElement.height/h>(F.near?42:46);F.LERP=F.near||F.dt>.04?1:2;F.slice=max(6,min(30,F.dt*250));F.part=max(PART48,min(25,F.dt*220));F.low=F.near?.066:.1;F.pad=min(3,h*.08)}else F.pad=0 // pad: 미는 동안 가장자리 사람이 늦게 나타나지 않게 화면 둘레를 조금 넉넉히
  if(F.on&&(!was||F.live!==L)){F.live=L;F.busy=false/* 걸음을 나누던 층을 떠나면 '하던 중' 표시가 남아 새 층 사람이 모두 멈췄음 */;F.owe=F.lerp=F.ms=0;F.step=0;F.has='';F.k=1;F.dayDue=true;F.sets.clear();restore48(true)}
- if(!F.on&&was){F.live=null;F.yard=null;F.sets.clear();restore48(true);F.pose=false}
+ if(!F.on&&was)Flow.end()
 }
+// 나눠 하기를 그만둠: 하다 만 걸음과 못 준 시간을 그 자리에서 마저 셈해, 바로 다음 그림이 지금 자세 그대로가 되게(일시정지·느린 장·손으로 한 장씩 보낼 때 덜 된 자세나 옛 그림이 남았음)
+Flow.end=(again=true)=>{
+ const F=Flow,L=F.live;F.on=false
+ {if(L&&again&&L===G.People6?.live&&L.on){const t=F.owe+(L.owe47||0);F.owe=L.owe47=0;L.api.advance(t)}
+ F.live=null;F.yard=null;F.sets.clear();restore48(true);F.pose=false;F.pad=0}
+}
+// 화면 고리가 아닌 데서 부르거나(검사 도구·한 장씩 보내기) 이번 장에 셈이 안 불렸으면 나눈 자세를 쓰지 않음. 참 = 이번 그림은 온전히
+Flow.manual=()=>{const F=Flow;if(!F.on||G.GPU46?.dry||beat.live&&F.called===F.n)return false;F.quick=0;F.end();return true}
 // 셈(사람 엔진의 advance). 몫: 0 걸음 셈만, 1 자리 잇기만
 Flow.sim=(live,dt)=>{
- const F=Flow;F.real+=dt;F.owe+=dt
+ const F=Flow;if(!beat.live||dt>.12){F.quick=0;F.end(false);live.owe47=(live.owe47||0)+F.owe;F.owe=0;return 'all'}
+ F.called=F.n;F.real+=dt;F.owe+=dt
  // 한 바퀴 길이는 일에 드는 장 수에 맞춤. 뚝 바꾸지 않고 4 % 만 빨리·느리게 감아 다가감
  F.dt+=(min(.1,dt)-F.dt)*.1;if(F.step<3)F.frames++;const goal=F.goal=max(F.low,min(.4,F.dt*(F.work+1.5))) // 요즘 바퀴에 든 장 수(많이 든 쪽을 천천히 잊음)에 한 장 남짓 여유: 일이 조금 늦어도 걷던 사람이 멈칫하지 않게
  F.now=(F.now||0)+dt*(F.span>goal*1.1?1.06:F.span<goal*.93?.96:1);{const s=F.has&&F.sets.get(F.has);F.k=s?k48(s):1}
