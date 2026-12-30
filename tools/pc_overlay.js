@@ -14,6 +14,8 @@ window.PCO=async(sha,files,more='')=>{
   const w=document.write.bind(document);document.write=(...a)=>w(...a.map(s=>String(s).replace(/src="([^"]+)"/g,(q,u)=>{const s2=swap(u);if(s2!==u)__swapped.push(u);return 'src="'+s2+'"'})))
   const W=window.Worker;window.Worker=function(u,o){return new W(swap(u),o)}
   const F=window.fetch.bind(window);window.fetch=(u,o)=>o?.method==='HEAD'?Promise.reject(Error('재는 중에는 새 판 확인 안 함')):F(typeof u==='string'?swap(u):u,o)
+  const tk=new Worker(URL.createObjectURL(new Blob(['let m=new Map;onmessage=e=>{const[i,d]=e.data;if(d<0){clearTimeout(m.get(i));m.delete(i)}else m.set(i,setTimeout(()=>{m.delete(i);postMessage(i)},d))}'],{type:'text/javascript'}))),tm=new Map;let ti=5e6;tk.onmessage=e=>{const f=tm.get(e.data);if(f){tm.delete(e.data);f()}}
+  const cT=window.clearTimeout.bind(window);window.setTimeout=(f,d=0,...a)=>{const i=++ti;tm.set(i,()=>typeof f==='function'?f(...a):(0,eval)(f));tk.postMessage([i,Math.max(0,+d||0)]);return i};window.clearTimeout=i=>{if(tm.delete(i))tk.postMessage([i,-1]);else cT(i)}
   let q=new Map,id=1e6,last=0,sync=null;const S=window.__shim={log:[]};window.requestAnimationFrame=f=>{q.set(++id,f);return id};window.cancelAnimationFrame=i=>q.delete(i)
   const pump=()=>{const t=performance.now(),g=window.R6Health&&R6Health.gl
    if(sync&&g&&!g.isContextLost()){if(g.clientWaitSync(sync,0,0)===g.TIMEOUT_EXPIRED)return void setTimeout(pump,1);g.deleteSync(sync);sync=null;S.gpu=t-S.sent}
