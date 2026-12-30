@@ -1,0 +1,6 @@
+판 c1580f7a0
+[1F] 한 장 0.3초 134장 · 한 번에 225명 · 잰 수 29861(걷는 중 13592, 앉음 951, 손 짐 13173, 앉은 발목 가운데 -0.000 m) · 모두 0 → 합격 · 149초
+    지난 관절을 옮겨 쓴 것(세지 않음): 31988번 · 두 장 이어 옮겨 씀 0번 · 앉음값이 0.05 넘게 달라졌는데 옮겨 쓴 사람 0명(가장 크게 0.00)
+    걷는 쪽이 네 장 잇달아 좌우로 번갈아 튐(떨림, 세지 않음): 1번 1명
+    정한 동작으로 낮춘 것(세지 않음) {"팔 v36:체험/손1.0 visit36": 2, "팔 moment17+장면12(거울에 비친 얼굴 확인|mirrorTurn,fixStrap) look": 1, "숙임 v36:체험/손1.0 visit36": 3, "팔 play6:guide act": 9, "팔 v36:색 비교/손1.0 visit36": 2, "숙임 hands7+hand8 at_xSale": 83, "숙임 hands7+hand7+hand8+sale7 xSale": 3, "팔 moment17+장면12(거울에 비친 얼굴 확인|mirrorTurn,fixStrap) view": 1, "숙임 hands7+hand8+sale7 xSale": 10, "팔 target at_pay": 5, "팔 target+sale7 pay": 3, "팔 o35 outfitWait35": 1, "숙임 act7 look": 6, "숙임 hands7+hand7+hand8+sale7+숙여집기 xSale": 1, "hands7+hand7+hand8+sale7+숙여집기 xSale": 1, "숙임 hands7+hand8+sale7+숙여집기 xSale": 1, "hands7+hand8+sale7+숙여집기 xSale": 1, "팔 moment17+장면9(향초와 향수 시향|taste) view": 1}
+전체 1 층 걸린 사람 0 화면 오류 0
