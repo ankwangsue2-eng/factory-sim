@@ -657,14 +657,14 @@ function install(){
    let pace=.393
    // 길 한가운데 선 매장 손님(화장실 줄·일행 기다림·구경)에 3초 넘게 막히면 옆으로 돌아감: 앞 1.4 m 가 빈 가장 가까운 옆줄(1.2 m 까지)로 옮겨 걷고, 제 줄이 비면 돌아옴.
    // 전에는 길이 정해진 채 기다리기만 해, 8층 복도에서 열다섯 명이 5분 넘게 서 있었음(12/30)
-   if(near&&(o.r.face6>3||o.r.side9)){
+   if(near&&f>3&&(o.r.face6>3||o.r.side9)){ // 1~3층은 상영관 자리로 들어가는 차례가 바뀌면 안 되어 줄대로 기다림
     const c=cos(o.q.yaw),n=sin(o.q.yaw),men=[]
     for(let j=nav.bin(X,Z)-180,e=j+360;j<=e;j+=90)for(let l=j-2;l<=j+2;l++)for(const w of nav.bins[l]||[])if(!w.ghost&&w.f)men.push([w.x,w.y])
     for(const w of items)if(w!==o&&(w.r.halt||w.r.still||w.speed<.01)&&abs(w.h-o.h)<1.2&&(w.x-o.x)*n-(w.y-o.y)*c>.1)men.push([260+w.x,18-w.y])
     const open=k=>[0,.35,.7,1.05,1.4].every(s=>{const p=X+n*s+c*k,q=Z+c*s-n*k;return nav.free(p,q,.267)&&!men.some(m=>(m[0]-p)**2+(m[1]-q)**2<.58**2)})
     if(open(0))o.r.side9=0
     else if(!o.r.side9||!open(o.r.side9))o.r.side9=[.2,-.2,.4,-.4,.6,-.6,.8,-.8,1,-1,1.2,-1.2].find(open)||0
-    if(o.r.side9){u=c*o.r.side9;v=-n*o.r.side9;pace=.8}
+    if(o.r.side9){u=c*o.r.side9;v=-n*o.r.side9;pace=.6}
    }
    // 늦어진 사람은 시간표에서 어긋나 같은 편과 마주칠 수 있음: 서로 오른쪽으로 비켜 지나감
    if(near&&!o.r.side9)for(const w of items){
@@ -679,11 +679,11 @@ function install(){
    let x=lerp(a,u,t),z=lerp(b,v,t)
    // 비켜 서다가 매장 손님 쪽으로 파고들지 않게(전에는 같은 편만 봐서, 선 채로 옆 손님 몸속에 들어갔음)
    const touch=(x,z)=>{const k=nav.bin(X+x,Z+z);for(let j=k-90;j<=k+90;j+=90)for(let l=j-1;l<=j+1;l++)for(const q of nav.bins[l]||[])if(!q.ghost&&q.f){const d=(X+x-q.x)**2+(Z+z-q.y)**2;if(d<.25&&d<(X+a-q.x)**2+(Z+b-q.y)**2-1e-6)return true}return false}
-   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!touch(x,z)&&!items.some(w=>{if(w===o||abs(o.h-w.h)>=1.79)return false;const d=(o.x+x-w.x)**2+(o.y-z-w.y)**2;return o.r.lag||w.r.lag?(f<4||o.r.side9)&&d<.5**2&&d<(o.x+a-w.x)**2+(o.y-b-w.y)**2-1e-6/* 늦은 사람도 비켜 서다 일행 몸으로 들어가지 않게 */:d<.531**2})
+   const clear=(x,z)=>nav.free(X+x,Z+z,.267)&&!touch(x,z)&&!items.some(w=>{if(w===o||abs(o.h-w.h)>=1.79)return false;const d=(o.x+x-w.x)**2+(o.y-z-w.y)**2;return o.r.lag||w.r.lag?d<.5**2&&d<(o.x+a-w.x)**2+(o.y-b-w.y)**2-1e-6/* 늦은 사람도 비켜 서다 일행 몸으로 들어가지 않게 */:d<.531**2})
    if(!clear(x,z)){
     const k=max(0,1-dt*.393/(hypot(a,b)||1))
     x=a*k;z=b*k
-    if(!clear(x,z)){if(f<4&&items.some(w=>w!==o&&abs(o.h-w.h)<1.2&&(o.x+a-w.x)**2+(o.y-b-w.y)**2<.6**2)){x=a;z=b}else if(hypot(a,b)<.12)x=z=0} // 일행이 곁에 있으면 제 줄로 돌아가지 않고 지나갈 때까지 비켜 선 채로
+    if(!clear(x,z)){if(items.some(w=>w!==o&&abs(o.h-w.h)<1.2&&(o.x+a-w.x)**2+(o.y-b-w.y)**2<.6**2)){x=a;z=b}else if(hypot(a,b)<.12)x=z=0} // 일행이 곁에 있으면 제 줄로 돌아가지 않고 지나갈 때까지 비켜 선 채로
    }
    // 제 줄로 돌아가는 걸음도 매장 손님 몸 쪽이면 하지 않고 비켜 선 채로 기다림(선 채로 0.1 m 씩 끌려가 옆 일행과 0.25 m 까지 겹쳤음, 7층, 12/30)
    if((x!==a||z!==b)&&touch(x,z)&&nav.free(X+a,Z+b,.2)){x=a;z=b}
@@ -776,6 +776,7 @@ function install(){
    const stop=lag=>{
     const q=locate(r,elapsed-lag,600);if(!q)return false
     const w=offsets.get(o.id),X=260+q.x+(w?w[0]:0),Z=18-q.y+(w?w[1]:0),x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
+    if(w&&hypot(w[0],w[1])>.12&&!nav.free(X,Z,.2)&&nav.free(x,z,.2))return 2 // 비켜 선 채 나아가면 벽·화분에 닿음: 제 줄로 돌아올 때까지 섬
     for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,tight?.505:globalThis.Service38A3?.enabled===false?.537:.55)||shut(v.rx,v.ry,tight?.5:globalThis.Service38A3?.enabled===false?.51:.52)))return 2
     return items.some(v=>v!==o&&(v.k!=='walk'||v.r.halt||Math.cos(v.yaw-o.yaw)>.3/* 같은 쪽으로 가면 뒤가 기다림 */||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
    }
