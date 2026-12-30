@@ -1,0 +1,30 @@
+// 안 올린 판을 진짜 PC 에서 재기(12/30): 라이브 a27 과 같은 출처의 가벼운 쪽(…/lab/gpt/a27/packs/versions.js)을 연 뒤, 이 글을 받아 돌리면
+// 그 커밋의 index.html 로 다시 쓰고 바뀐 묶음만 raw 에서 받아 바꿔 끼움. 창이 숨겨져 rAF 가 묶여도 대신 돌림(shim).
+// (0,eval)(await (await fetch('https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/<커밋>/tools/pc_overlay.js')).text()); await PCO('<커밋>',['gpu46.js',…],'&gpu47=1')
+window.PCO=async(sha,files,more='')=>{
+ const raw='https://raw.githubusercontent.com/ankwangsue2-eng/factory-sim/'+sha+'/lab/gpt/a26/',map={}
+ const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(u+' '+r.status);return r.text()}
+ await Promise.all(files.map(async f=>{map[f]=URL.createObjectURL(new Blob([await get(raw+'packs/'+f)],{type:'text/javascript'}))}))
+ const swap=u=>{const m=/(?:^|\/)packs\/([^?"'\s]+\.js)/.exec(String(u));return m&&map[m[1]]||u}
+ let html=await get(raw+'index.html')
+ const head=`<script>(${(M)=>{
+  const files=M,swap=u=>{const m=/(?:^|\/)packs\/([^?"'\s]+\.js)/.exec(String(u));return m&&files[m[1]]||u};window.__swapped=[]
+  const d=Object.getOwnPropertyDescriptor(HTMLScriptElement.prototype,'src')
+  Object.defineProperty(HTMLScriptElement.prototype,'src',{configurable:true,get:d.get,set(v){const s=swap(v);if(s!==v)__swapped.push(String(v));d.set.call(this,s)}})
+  const w=document.write.bind(document);document.write=(...a)=>w(...a.map(s=>String(s).replace(/src="([^"]+)"/g,(q,u)=>{const s2=swap(u);if(s2!==u)__swapped.push(u);return 'src="'+s2+'"'})))
+  const W=window.Worker;window.Worker=function(u,o){return new W(swap(u),o)}
+  let q=new Map,id=1e6,last=0,sync=null;const S=window.__shim={log:[]};window.requestAnimationFrame=f=>{q.set(++id,f);return id};window.cancelAnimationFrame=i=>q.delete(i)
+  const pump=()=>{const t=performance.now(),g=window.R6Health&&R6Health.gl
+   if(sync&&g&&!g.isContextLost()){if(g.clientWaitSync(sync,0,0)===g.TIMEOUT_EXPIRED)return void setTimeout(pump,1);g.deleteSync(sync);sync=null;S.gpu=t-S.sent}
+   if(t-last>=15.6&&q.size){const gap=t-last;last=t;const a=[...q.values()];q.clear();for(const f of a)try{f(t)}catch(e){console.error(e)}const e=performance.now();S.log.push([Math.round(t),+gap.toFixed(1),+(e-t).toFixed(1)]);if(S.log.length>20000)S.log.splice(0,10000);if(g&&!g.isContextLost()){sync=g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE,0);g.flush();S.sent=e}}
+   setTimeout(pump,1)};pump()
+ }})(${JSON.stringify(map)})<\/script>`
+ const a='<meta charset="utf-8">';html=html.replace(a,()=>a+head)
+ history.replaceState(null,'',location.pathname.replace(/\/packs\/.*$/,'/')+'?people=1&carfine=1'+more)
+ document.open();document.write(html);document.close();return Object.keys(map)
+}
+// 층 한 장 재기: await PCF('4F')  → 넓게·가까이·돌릴 때 CPU·간격(가운뎃값/95%)
+window.PCFsrc=async(k,near=22)=>{const w=ms=>new Promise(r=>setTimeout(r,ms)),q=(a,p)=>{a=a.slice().sort((x,y)=>x-y);return a[Math.floor(a.length*p)]||0},st=()=>{const L=__shim.log;return ['장',L.length,'CPU',q(L.map(x=>x[2]),.5),q(L.map(x=>x[2]),.95),'간격',q(L.map(x=>x[1]),.5)].join(' ')}
+ const t=performance.now();if(window.activeKeyPCF!==k)await enterFloor(k);const o={층:k,연:+((performance.now()-t)/1000).toFixed(2)};await w(6000);const p0=readPose().slice()
+ const go=async f=>{__shim.log.length=0;const T=performance.now();while(performance.now()-T<3500){f&&f();await w(8)}return st()}
+ o.넓게=await go();o.돌림=await go(()=>{const p=readPose().slice();p[3]+=.01;setPose(p);dirty=true});const p=p0.slice();p[5]=near;setPose(p);dirty=true;await w(4000);o.가까이=await go();o.가까이돌림=await go(()=>{const p=readPose().slice();p[3]+=.01;setPose(p);dirty=true});setPose(p0);dirty=true;return JSON.stringify(o)}
