@@ -68,10 +68,10 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  // part(rest26.js Flow48): 1 = 걸음 셈만(그릴 자리는 다음 장에), 2 = 자리 잇기만
  function advance(dt,part=0){
    if(!sim)return
-   if(part===2){sim.advance(0,floor,true);return}
-   trucks38()
+   if(part===2){const F=Flow48;sim.advance(0,floor,{i:F.lerp,of:F.LERP});return ++F.lerp>=F.LERP}
+   if(part!==3)trucks38()
    if(globalThis.Audit38B?.evacuating())return
-   if(I36)I36.elapsed(floor,sim,dt,!part);else sim.advance(dt,floor,!part);hall?.hands(sim.clock)
+   if(part===3)sim.advance(0,floor,false);else if(I36)I36.elapsed(floor,sim,dt,!part);else sim.advance(dt,floor,!part);if(part&&Flow48.busy)return;hall?.hands(sim.clock)
    if(!touch)return
    const t=sim.clock;touch.advance(t)
    if(t-(advance.t||0)>4){advance.t=t;for(const s of touch.needs(t,45)){if(!globalThis.Audit36?.service)touch.fill(s);else sim.refill36?.(s)}}// 빈자리는 45초 뒤 채워짐(채우는 직원은 다음 단계)
@@ -125,7 +125,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
      if(!batch.pre48)F.solved()
      else{let i=pre48.at;for(;i<list.length;i++){const a=list[i];if(a.f!==sim.frames[floor]||a.cold29||a.cue29||a.screenHeight<16&&!((a.id+turn6+1)&1)){if(--quota<=0){i++;break}continue}stand9(a);batch.pre48(a,t);F.stats.solved++;if(--quota<=0||performance.now()-from>9){i++;break}}
        if(i>=list.length){pre48.at=0;F.solved()}else pre48.at=i}
-     F.ms+=performance.now()-from
+     F.ms+=performance.now()-from;F.did++
    }
    batch.show48?.();F.place(F.k)
  }

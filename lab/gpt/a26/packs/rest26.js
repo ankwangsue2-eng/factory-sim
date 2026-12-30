@@ -62,8 +62,8 @@ const Lag47=G.Lag47={beat,skip:w=>Flow.on&&w==='하루'?!(Flow.dayDue&&Flow.step
 // 이제 한 바퀴를 여러 장에 나눔: ① 걸음 셈 → ② 자리 잇기 → ③ 관절 풀기(한 장에 몫만큼) → ④ 옷·물건 놓기. 그 사이 장에는 다 된 두 자세(지난 바퀴 A, 이번 바퀴 B)를 이어서 그림.
 // 그래서 사람은 매 장 매끈하게 움직이고(두 바퀴쯤 늦게 보임), 간격이 얼마든 켜짐. 가까이(1 m 가 NEAR 점보다 크게) 보면 전처럼 매 장.
 // 끄기: 주소에 &lag48=0 또는 ANS_LAG48=false. 재기: Flow48.stats
-const WIDE48=Number(flags.get('wide48'))||46,PART48=Number(flags.get('part48'))||3.5
-const Flow=G.Flow48={now:0,dt:.0167,cost:0,ms:0,on:false,pose:false,step:0,real:0,start:0,span:.1,stamp:0,last:0,rate:1,has:'',owe:0,stats:{cycles:0,span:0,frames:0,solved:0},yard:null,dayDue:true,sets:new Map()}
+const WIDE48=Number(flags.get('wide48'))||46,PART48=Number(flags.get('part48'))||5
+const Flow=G.Flow48={goal:.1,busy:false,now:0,left:0,tries:0,lerp:0,LERP:2,dt:.0167,cost:0,ms:0,on:false,pose:false,step:0,real:0,start:0,span:.1,stamp:0,last:0,rate:1,has:'',owe:0,stats:{cycles:0,span:0,frames:0,solved:0},yard:null,dayDue:true,sets:new Map()}
 function flow48(){
  const L=G.People6?.live,F=Flow,was=F.on
  F.on=!!(G.ANS_LAG48!==false&&G.ANS_LAG47!==false&&L?.on&&!paused&&!poseLock&&typeof readPose==='function'&&typeof activeKey==='string'&&L.key===activeKey&&typeof lower!=='undefined'&&lower
@@ -76,11 +76,17 @@ function flow48(){
 Flow.sim=(live,dt)=>{
  const F=Flow;F.real+=dt;F.owe+=dt
  // 한 바퀴 길이는 일의 양(지난 바퀴 관절 풀기에 든 시간)에 맞춤. 뚝 바꾸지 않고 4 % 만 빨리·느리게 감아 다가감
- F.dt+=(min(.1,dt)-F.dt)*.1;const goal=max(.1,min(.4,F.dt*(4+F.cost/F.part)))
- F.now=(F.now||0)+dt*(F.span>goal*1.1?1.04:F.span<goal*.93?.96:1);{const s=F.has&&F.sets.get(F.has);F.k=s?k48(s):1}
+ F.dt+=(min(.1,dt)-F.dt)*.1;const goal=F.goal=max(.1,min(.4,F.dt*(F.LERP+3+F.cost/F.part)))
+ F.now=(F.now||0)+dt*(F.span>goal*1.1?1.06:F.span<goal*.93?.96:1);{const s=F.has&&F.sets.get(F.has);F.k=s?k48(s):1}
  F.pose=F.step===3&&(!F.has||F.k>=1-.3*dt/F.span)||!F.has&&F.step>=2
- if(F.step===0){const t=F.owe+(live.owe47||0);F.owe=live.owe47=0;F.last=F.stamp;F.stamp=F.real;F.step=1;live.api.advance(t,1);return true}
- if(F.step===1){F.step=2;live.api.advance(0,2)}
+ if(F.step===0){ // 밀린 걸음이 여럿이면 한 장에 하나씩. 자리 잇기는 다 따라잡은 다음 장부터
+  const t=min(.125,F.owe+(live.owe47||0));F.owe=max(0,F.owe+(live.owe47||0)-t);live.owe47=0;F.left=F.owe
+  if(F.busy){F.owe+=t;live.api.advance(0,3)}else live.api.advance(t,1)
+  if(F.busy)return true // 걸음 하나가 한 장 몫보다 크면 다음 장에 이어서(sim.js tick48)
+  if(F.left<.05||++F.tries>4){F.tries=0;F.last=F.stamp;F.stamp=F.real-F.left;F.step=1;F.lerp=0}
+  return true
+ }
+ if(F.step===1&&live.api.advance(0,2)!==false)F.step=2
  return false
 }
 // 자세 두 벌: 한 무리(층·시간표·길)마다 하나
@@ -88,7 +94,7 @@ function set48(key){let s=Flow.sets.get(key);if(!s)Flow.sets.set(key,s={row:new 
 const k48=s=>max(0,min(1,(Flow.now-s.start)/s.span))
 const J48=[0,11,14] // 몸·오른손·왼손: 물건이 따라갈 곳
 Flow.capture=(key,list,M,row,n)=>{
- const s=set48(key),size=n*row,old=s.row,A=s.a,B=s.b,k=k48(s),next=new Map(),fresh=Flow.real-s.t>.7
+ const s=set48(key),size=n*row,old=s.row,A=s.a,B=s.b,k=k48(s),next=new Map(),fresh=Flow.real-s.t>2
  let a=s.a2,b=s.b2;if(!(a?.length>=size))a=new Float32Array(size*1.2|0);if(!(b?.length>=size))b=new Float32Array(size*1.2|0)
  b.set(M.subarray(0,size));a.set(b.subarray(0,size))
  for(let i=0;i<n;i++){
@@ -96,7 +102,7 @@ Flow.capture=(key,list,M,row,n)=>{
   const o=i*row,q=j*row;if(abs(b[o+3]-B[q+3])+abs(b[o+7]-B[q+7])+abs(b[o+11]-B[q+11])>1.2)continue // 층을 옮기거나 자리를 새로 잡은 사람은 바로
   if(k>=1)for(let c=0;c<row;c++)a[o+c]=B[q+c];else for(let c=0;c<row;c++)a[o+c]=A[q+c]+(B[q+c]-A[q+c])*k
  }
- s.a2=s.a;s.b2=s.b;s.a=a;s.b=b;s.row=next;s.n=n;s.stride=row;s.span=max(.03,min(.6,fresh?.1:Flow.real-s.t));s.start=Flow.now;s.t=Flow.real
+ s.a2=s.a;s.b2=s.b;s.a=a;s.b=b;s.row=next;s.n=n;s.stride=row;s.span=max(.03,min(1,fresh?.1:Flow.real-s.t));s.start=Flow.now;s.t=Flow.real
  return s
 }
 // 지금 보일 자세를 표에 적음. t = 관절 그림(three DataTexture), rows = 올리는 함수(쓴 줄만)
@@ -121,9 +127,10 @@ function track(id,v,n,step,off,send,mark,key){
  const p=new Float32Array(n*3),d=new Float32Array(n*3),q=g.p,m=g.n;for(let i=0,o=0;i<n;i++,o+=3){const at=i*step;p[o]=v[at+off[0]];p[o+1]=v[at+off[1]];p[o+2]=v[at+off[2]]}
  g.moved=seen
  if(seen){
-  const same=new Set();for(let i=0;i<m*3;i+=3)same.add(q[i]*7.31+q[i+1]*131.7+q[i+2]*1.013)
+  const hop=step===3?3:1,same=new Set();for(let i=0;i<m*3;i+=3*hop)same.add(q[i]*7.31+q[i+1]*131.7+q[i+2]*1.013)
   const s=Flow.sets.get(key),grid=s&&grid48(s);let near=null,px=0,py=0,pz=0
   for(let i=0,o=0;i<n;i++,o+=3){
+   if(hop===3&&i%3){d[o]=d[o-3];d[o+1]=d[o-2];d[o+2]=d[o-1];continue} // 세모 하나는 같이
    const x=p[o],y=p[o+1],z=p[o+2]
    if(same.has(x*7.31+y*131.7+z*1.013)){near=null;continue} // 그대로 있는 것(식탁 위·선반)
    if(step!==3&&i<m){const a=x-q[o],b=y-q[o+1],c=z-q[o+2];if(a*a+b*b+c*c<.09){d[o]=a;d[o+1]=b;d[o+2]=c;continue}}
@@ -162,10 +169,10 @@ Flow.place=k=>{for(const g of goods.values()){
  for(const [id,g] of goods)if(id.version!==undefined&&id.isBufferAttribute)g.ver48=id.version // 내가 올린 것은 새로 놓인 것으로 안 침
 }
 // 바퀴 끝(④)이 다 됨
-Flow.done=key=>{const F=Flow,s=F.sets.get(key),over=F.has?max(0,min(F.now-F.start-F.span,.05)):0;F.span=F.has?max(.05,min(.6,F.stamp-F.last)):.1;F.start=F.now-over;if(s){s.start=F.start;s.span=F.span;F.k=k48(s)}F.has=key;F.step=0;F.pose=false;F.cost+=(F.ms-F.cost)*.3;F.ms=0;F.dayDue=true;F.stats.cycles++;F.stats.span=F.span}
+Flow.done=key=>{const F=Flow,s=F.sets.get(key),over=F.has?max(0,min(F.now-F.start-F.span,.05)):0;{const t=F.has?max(.05,min(1,F.stamp-F.last)):.1;F.span=t>F.goal*1.5?max(F.goal*1.4,t*.6):t/* 한 번 길게 멈칫한 뒤 늦은 채로 굳지 않게 빨리 따라잡음 */}F.start=F.now-over;if(s){s.start=F.start;s.span=F.span;F.k=k48(s)}F.has=key;F.step=0;F.pose=false;F.cost+=(F.ms-F.cost)*.3;F.ms=0;F.did=0;F.dayDue=true;F.stats.cycles++;F.stats.span=F.span}
 Flow.part=PART48
 // 이 장에 풀 사람 수: 남은 사람을 이번 바퀴에 남은 장으로 나눔(마지막 한 장은 ④ 몫). 느려서 밀리면 9 ms 까지만
-Flow.share=n=>Math.ceil(n/max(1,Math.floor(Flow.span*(1-Flow.k)/Flow.dt+.2)-1))
+Flow.share=n=>Math.ceil(n/max(1,min(Math.ceil(Flow.cost/Flow.part)-Flow.did,Math.floor(Flow.span*(1-Flow.k)/Flow.dt+.2)-1)));Flow.did=0
 Flow.solved=()=>{if(Flow.step===2)Flow.step=3}
 function begin26(now,key){
  pace(now);flow48();if(Flow.on){beat.on=false;Flow.stats.frames++}

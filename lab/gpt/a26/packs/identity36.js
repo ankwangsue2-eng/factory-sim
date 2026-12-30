@@ -189,6 +189,8 @@ function create(A,{W=G.ANS_WARDROBE,J=A?.journey,seed=A?.seed||36,trips=null}={}
  function step(k,sim,delta,draw,side,civil=false){
   const room=rooms.get(k)
   if(!room||room.sim!==sim||!(delta>=0))return
+  // 나눠 셈하기(rest26.js Flow48): 한 장에 걸음 하나(0.125초)만. 남은 것은 room.sec 가 덜 간 채라 다음 장에 이어짐
+  const F=G.Flow48;if(F&&!draw&&F.on&&F.step===0){F.left=Math.max(0,delta-.125);delta=Math.min(delta,.125)}
   let n=delta
   do{
    const dt=Math.min(n,.25)

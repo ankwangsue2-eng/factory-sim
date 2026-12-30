@@ -124,7 +124,7 @@ function align(reset=false){
  // 12/29(렉): 비가 오거나 마르는 내내 젖은 정도가 매 장 1/1000 씩 바뀌어, 그때마다 마당 나무 색 전부를 다시 칠하고(한 장 8~16 ms) 바깥까지 통째로 다시 그렸음
  // → 눈에 보일 만큼(색 1/64, 접힘은 넓게 볼 때 1/30·가까이 1/150) 바뀌었거나 바뀜이 멈췄을 때만 맞춤
  if(G.ANS_LAG47!==false&&!reset&&typeof stamp==='string'&&key!==was47){
-  was47=key;const a=stamp.split('/'),step=G.Lag47?.beat.on?1/30:1/150
+  was47=key;const a=stamp.split('/'),step=G.Lag47?.beat.on||G.Flow48?.on?1/30:1/150
   if(a[3]===String(G.Season40?.idx())&&abs(a[0]-fold)<step&&abs(a[1]-t)<step&&abs(a[2]-q)<1/64)return
  }
  was47=key

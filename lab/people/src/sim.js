@@ -1248,7 +1248,11 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    }
    for(const [a,g] of bows9)if(!active.includes(a)){g.home7?.remove(g);bows9.delete(a)}
  }
- function tick(){
+ // 걸음 하나(0.125초)를 여러 장에 나눔(rest26.js Flow48): 사람 사이에서만 끊음. tick() 은 전처럼 한 번에
+ let gen48=null
+ const tick=()=>{for(const _ of tick48());}
+ function* tick48(){
+   let at48=performance.now();const late48=()=>performance.now()-at48>TICK48
    time=(++step)*STEP;if(step%8===0)for(const f of Object.values(frames))heat7(f)
    if(step%Math.round(1/STEP)===0)dig9()
    globalThis.Audit39?.service?.(frames,time)
@@ -1267,8 +1271,9 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      f.party29?.step(step)
    }
    for(let a of active){
+    if(late48()){yield;at48=performance.now()}
     if(a.owned38||a.wc33||a.ride6||a.kid6||a.party29&&!a.o35&&!a.v36)continue
-    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step;who6=a;a.seen6=!!a.motion4&&clock-a.motion4.t<.3// 화면에 그려지고 있는 사람
+    a.px=a.x;a.py=a.y;a.pa=a.a;a.prevChair=a.chair;a.stamp=step;who6=a;a.seen6=!!a.motion4&&clock-a.motion4.t<(globalThis.Flow48?.on?1.2:.3)/* 나눠 셈할 때는 한 바퀴에 한 번만 이어짐: 화면에 있는 사람을 없는 사람으로 보고 딴 자리로 옮겼음 */// 화면에 그려지고 있는 사람
     if(!a.v36&&!a.o35&&(globalThis.Audit37?.redirect(a,time,go,release,stop)||globalThis.Audit37?.detour?.(a,time,go,retry)))continue
     if(a.state==='return'&&a.rack&&a.goal){
       const q=a.rackWatch36
@@ -1313,6 +1318,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     else if(a.state==='look'&&a.touch7)touchTick(a)
     else if(a.state==='liftWait'||a.state==='liftIn')rideTick(a)
    }
+   if(late48()){yield;at48=performance.now()}
    trolleys7()
    for(const f of Object.values(frames))f.family6?.step()
    for(const a of riders)if(a.ride6.done)rideDone(a)
@@ -1491,11 +1497,13 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
    f.party29?.visible(list)
    home38?.face(list,true)
  }
- function interpolate(f,dt,alpha){
+ // part(나눠 셈하기, rest26.js Flow48): 몇 장에 걸쳐 사람을 나눠 잇고, 서로 견주는 셈은 마지막 몫에
+ function interpolate(f,dt,alpha,part=null){
    lastAlpha=alpha;if(S9)S9.alpha=alpha
+   const from=part?Math.floor(active.length*part.i/part.of):0,to=part&&part.i<part.of-1?Math.floor(active.length*(part.i+1)/part.of):active.length
    // 논리 좌표·예약은 8 Hz 그대로. 화면 밖의 정지 자세는 걸음당 한 번만,
    // 이동 중에는 두 좌표만 보간한다. 새로 보이는 사람은 focus29에서 즉시 푼다.
-   for(let i=0;i<active.length;i++){
+   for(let i=from;i<to;i++){
      const a=active[i]
      if(a.f!==f)continue
      if(a.trolley7)a.armr7=a.arm7p+arc(a.arm7-a.arm7p)*alpha
@@ -1514,6 +1522,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      a.sit4=a.chair>=0&&(!a.goal||a.sat9===a.chair)?1:0;stand9(a)
      a.walk=a.goal?1:0
    }
+   if(to<active.length)return
    // 보간 중 운반자의 몸만 늦게 돌면 쟁반이 옆 사람을 스친다.
    // 모두의 표시 위치가 나온 뒤, 몸을 틀 수 있는 가장 가까운 각도를 택한다.
    // 의자를 돌아 나오며 옆으로 비켜 그린 두 사람이 서로 파고들면, 둘 다 계산한 자리(서로 0.5 m 밖)로 되돌림
@@ -1701,16 +1710,26 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     stand9(a) // 의자 밖에서는 무조건 선 자세(seats9.js)
  }
- let owed=0,drawn=0
+ const TICK48=6
+ let owed=0,drawn=0,held48=0
  function advance(dt,key='B1',draw=true){
    if(!(dt>=0)||!isFinite(dt))return
-   home38?.resetPose()
-   acc+=dt
-   while(acc>=STEP){tick();acc-=STEP}
+   const part=draw&&draw.of?draw:null
+   if(!(part?.i>0))home38?.resetPose()
+   acc+=dt;held48+=dt
+   {const F=globalThis.Flow48,cut=draw===false&&!!F?.on&&F.step===0
+    while(gen48||acc>=STEP){
+     if(cut){gen48||=tick48();if(!gen48.next().done){F.busy=true;return}gen48=null;F.busy=false}
+     else if(gen48){while(!gen48.next().done);gen48=null;if(F)F.busy=false}
+     else tick()
+     acc-=STEP
+    }}
+   dt=held48;held48=0 // 걸음을 나누는 동안 못 준 시간도 탈것·몸에게
    clock=Math.max(0,time+acc-STEP)
    if(riders.size||riders.length)for(const a of riders)rideStep(a,dt)
    owed+=dt // 안 그리고 보낸 시간도 몸·발에게 줌: 게임은 한 장이 0.25초를 넘으면 나눠 부르고 마지막 조각만 그려서, 발이 그 조각만큼만 가고 몸만 앞서 나가던 것(광수 12/27)
-   if(draw&&frames[key]){drawn=owed;owed=0;interpolate(frames[key],drawn,acc/STEP);globalThis.Audit39?.heading?.(active,frames[key],clock)}
+   if(part){if(!part.i){drawn=owed;owed=0}if(part.i<part.of-1){if(frames[key])interpolate(frames[key],drawn,acc/STEP,part);return}}
+   if(draw&&frames[key]){if(!part){drawn=owed;owed=0}interpolate(frames[key],drawn,acc/STEP,part);globalThis.Audit39?.heading?.(active,frames[key],clock)}
    S9?.frame(clock)
    X?.frame(clock)
    W6?.frame(clock);outfit35?.frame(clock);for(const f of Object.values(frames))f.visit36?.frame(clock)
