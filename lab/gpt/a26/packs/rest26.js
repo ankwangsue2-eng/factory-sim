@@ -63,7 +63,7 @@ const Lag47=G.Lag47={beat,skip:w=>Flow.on&&w==='하루'?!(Flow.dayDue&&Flow.step
 // 그래서 사람은 매 장 매끈하게 움직이고(두 바퀴쯤 늦게 보임), 간격이 얼마든 켜짐. 가까이 봐도 같음(12/31): 보이는 사람이 적어 한 바퀴가 네댓 장이고, 화면 밖 사람은 한 바퀴에 한 번만 셈.
 // 끄기: 주소에 &lag48=0 또는 ANS_LAG48=false. 재기: Flow48.stats
 const WIDE48=Number(flags.get('wide48'))||400,PART48=Number(flags.get('part48'))||5
-const Flow=G.Flow48={n:0,seen:-9,pad:0,near:false,low:.1,goal:.1,busy:false,now:0,left:0,tries:0,lerp:0,LERP:2,dt:.0167,cost:0,ms:0,on:false,pose:false,step:0,real:0,start:0,span:.1,stamp:0,last:0,rate:1,has:'',owe:0,stats:{cycles:0,span:0,frames:0,solved:0},yard:null,dayDue:true,sets:new Map()}
+const Flow=G.Flow48={n:0,seen:-9,real0:0,pad:0,near:false,low:.1,goal:.1,busy:false,now:0,left:0,tries:0,lerp:0,LERP:2,dt:.0167,cost:0,ms:0,on:false,pose:false,step:0,real:0,start:0,span:.1,stamp:0,last:0,rate:1,has:'',owe:0,stats:{cycles:0,span:0,frames:0,solved:0},yard:null,dayDue:true,sets:new Map()}
 function flow48(){
  const L=G.People6?.live,F=Flow,was=F.on;F.n++
  F.on=!!(F.n-F.seen<3/* 층 사람이 정말 그려지는 동안만: 폐점 뒤에는 시간표 사람만 그려져 바퀴가 안 넘어감 */&&G.ANS_LAG48!==false&&G.ANS_LAG47!==false&&L?.on&&!paused&&!poseLock&&typeof readPose==='function'&&typeof activeKey==='string'&&L.key===activeKey&&typeof lower!=='undefined'&&lower
@@ -82,9 +82,9 @@ Flow.sim=(live,dt)=>{
  F.pose=F.step===3&&(!F.has||F.k>=1-.3*dt/F.span)||!F.has&&F.step>=2
  if(F.step===0){ // 밀린 걸음이 여럿이면 한 장에 하나씩. 자리 잇기는 다 따라잡은 다음 장부터
   const t=min(.125,F.owe+(live.owe47||0));F.owe=max(0,F.owe+(live.owe47||0)-t);live.owe47=0;F.left=F.owe
-  if(F.busy){F.owe+=t;live.api.advance(0,3)}else live.api.advance(t,1)
+  if(F.busy){F.owe+=t;live.api.advance(0,3)}else{F.real0=F.real;live.api.advance(t,1)}
   if(F.busy)return true // 걸음 하나가 한 장 몫보다 크면 다음 장에 이어서(sim.js tick48)
-  if(F.left<.05||++F.tries>4){F.tries=0;F.last=F.stamp;F.stamp=F.real-F.left;F.step=1;F.lerp=0}
+  if(F.left<.05||++F.tries>4){F.tries=0;F.last=F.stamp;F.stamp=F.real0-F.left;/* 여러 장에 나눠 셈했으면 셈을 시작한 장의 시각까지만 간 것. 끝난 장으로 재어 바퀴마다 걷는 빠르기가 달라 보였음 */F.step=1;F.lerp=0}
   return true
  }
  if(F.step===1&&live.api.advance(0,2)!==false)F.step=2
