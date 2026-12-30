@@ -108,7 +108,9 @@ function upstairs(r,g){
 function downstairs(r,g){
  if(g===3)r.via([25,40.68],[41.17,40.68],[45.31,39.44],[49.07,37.99],[49.07,31.1])
  else r.via([48.59,35.65],[48.59,32.18])
- r.via([48.79,30.26],[48.79,18.4],[48.12,17.62],[48.12,15.75],[47.34,15.49],[47.33,14.24],[47.33,6.49],[50.23,6.49])
+ r.via([48.79,30.26],[48.79,18.4],[48.12,17.62],[48.12,15.75],[47.34,15.49],[47.33,14.24])
+ // 2층 에스컬레이터 위: 둥근 난간벽(아래층 쪽)에서 0.5 m 안쪽으로 돌아감. 전에는 난간벽을 밟고 넘어 허공을 걸었음(12/30). 걸리는 시간은 그대로(상영표 자리)
+ for(const q of [[47.33,6.6],[50.23,7.45]])r.go(...q,r.p[2],'walk',r.v*.918)
  gate(r,false);r.via([49.96,25.63],[49.96,26.48],[47.13,26.48]);pinch(r,false).go(47.13,12.11)
 }
 function restroom(r){
@@ -670,7 +672,7 @@ function install(){
    if(!clear(x,z)){
     const k=max(0,1-dt*.393/(hypot(a,b)||1))
     x=a*k;z=b*k
-    if(!clear(x,z)&&hypot(a,b)<.12){x=z=0}
+    if(!clear(x,z)){if(f<4&&items.some(w=>w!==o&&abs(o.h-w.h)<1.2&&(o.x+a-w.x)**2+(o.y-b-w.y)**2<.6**2)){x=a;z=b}else if(hypot(a,b)<.12)x=z=0} // 일행이 곁에 있으면 제 줄로 돌아가지 않고 지나갈 때까지 비켜 선 채로
    }
    // 비켜 서는 몇 걸음도 발로 걷게: 전에는 몸만 옆으로 미끄러지고 다리는 선 채였음(5층, 한 장 0.27 m). 느리게 가거나 선 사람은 비키는 쪽으로 몸도 돎
    {const mx=x-a,mz=z-b,d=hypot(mx,mz);if(dt>0&&d>.12*dt&&o.k!=='ride'&&o.k!=='sit'&&o.k!=='stand'&&!(o.sit>.1)){const own=o.r.halt||o.r.still?0:o.speed||0,vx=sin(o.yaw)*own+mx/dt,vz=cos(o.yaw)*own+mz/dt;o.r.step7=(o.r.step7||0)+d;o.speed=max(o.speed||0,d/dt)
@@ -701,7 +703,7 @@ function install(){
  const travels37=o=>o.k==='walk'||o.speed>.01
  // Look far enough past the next corner to let one walker clear the
  // crossing while the other still has a safe place to wait.
- function crossings42(h){
+ function crossings42(h,dt){
   // 1~3층(영화관 로비): 표 사는 자리·검표기처럼 한 사람씩 서는 자리가 많아, 서 있는 사람도 같이 봄(앞사람이 나올 길에 바짝 붙어 서지 않고 줄 자리에서 기다림)
   const lobby=f<4,face=(a,b)=>Math.cos(a.q.yaw-b.q.yaw)
   const active=items.filter(o=>(lobby||travels37(o))&&abs(o.h-h)<1.2)
@@ -713,7 +715,7 @@ function install(){
    for(let j=1;j<=10;j++)steps.push(locate(o.r,o.t+j*.12,600))
    ahead.set(o,steps);return steps
   }
-  for(const a of items)a.r.yield42=false
+  for(const a of items){a.r.wait42=a.r.yield42==='pass'?(a.r.wait42||0)+dt:0;a.r.yield42=false}
   for(let i=1;i<active.length;i++)for(let j=0;j<i;j++){
    const a=active[i],b=active[j],dist=(u,v)=>(u.x-v.x)**2+(u.y-v.y)**2
    if(dist(a,b)>4.2**2||abs(a.h-b.h)>1.2)continue
@@ -723,6 +725,12 @@ function install(){
     const into=Math.cos(a.q.yaw)>Math.cos(b.q.yaw)?a:b,back=into===a?b:a
     if(back.y<into.y+.1)into.r.yield42='pass'
     continue
+   }
+   // 검표기 앞에 선 사람을 기다리던 사람은, 앞사람이 돌아 나와 곁을 지나갈 때까지 그대로 기다림(움직이자마자 마주 들어가 틈에서 부딪혔음)
+   if(lobby&&go&&run){
+    const held=(o,w)=>o.r.for42===w.id&&(o.r.wait42||0)<6&&dist(o,w)<2**2&&(w.x-o.x)*sin(o.q.yaw)-(w.y-o.y)*cos(o.q.yaw)>.1
+    const o=held(a,b)?a:held(b,a)?b:null
+    if(o){o.r.yield42='pass';continue}
    }
    // 마주 오는 둘은 한 줄에서 기다려도 못 지나감: 기다리지 않고 서로 오른쪽으로 비켜 지나감(yieldLane)
    // 에스컬레이터에 탄 사람끼리는 비탈에서 간격이 조금 줄 뿐 엇갈림이 아님(서로 양보하다 타는 곳에서 220초 멈췄음). 하루 종일 서 있는 직원은 길이 처음부터 비켜 감
@@ -738,22 +746,25 @@ function install(){
    if(!conflict||(!lobby||go&&run)&&max(p,q)<.57**2)continue // 계산대에 선 앞사람이 돌아 나올 때는 뒷사람이 다가서지 않고 줄 자리에서 끝까지 기다림
    const wait=lobby&&go!==run?go?a:b:a.k!=='walk'&&q>.57**2?b:b.k!=='walk'&&p>.57**2?a:p<q?a:b
    wait.r.yield42=true
+   if(lobby&&go!==run)wait.r.for42=(wait===a?b:a).id
   }
  }
  function linger(dt){
   if(!nav?.bins||!(dt>0)||dt>1)return
   const h=G.PEOPLE_FLOOR[key].ground
-  if(garden42())crossings42(h)
+  if(garden42())crossings42(h,dt)
   for(const o of items){
    const r=o.r;if(!travels37(o)||abs(o.h-h)>1.45){r.halt=r.still=false;if(r.lag)r.lag=max(0,r.lag-dt*.5);continue}
+   const lag=r.lag||0
+   // 1~3층: 매장 일행과 5 cm 차이로 서로 못 지나가 4초 넘게 마주 서 있으면, 매장 손님끼리 지나는 간격(0.5 m)까지는 지나감(정문 안에서 111초 마주 서 있었음)
+   const tight=f<4&&r.face6>4
    const stop=lag=>{
     const q=locate(r,elapsed-lag,600);if(!q)return false
     const w=offsets.get(o.id),X=260+q.x+(w?w[0]:0),Z=18-q.y+(w?w[1]:0),x=260+o.x,z=18-o.y,k=nav.bin(X,Z),shut=(a,b,R)=>{const d=(a-X)**2+(b-Z)**2;return d<R*R&&d<(a-x)**2+(b-z)**2-1e-6}
-    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,globalThis.Service38A3?.enabled===false?.537:.55)||shut(v.rx,v.ry,globalThis.Service38A3?.enabled===false?.51:.52)))return 2
+    for(let i=k-90;i<=k+90;i+=90)for(let j=i-1;j<=i+1;j++)for(const v of nav.bins[j]||[])if(!v.ghost&&v.f&&(shut(v.x,v.y,tight?.505:globalThis.Service38A3?.enabled===false?.537:.55)||shut(v.rx,v.ry,tight?.5:globalThis.Service38A3?.enabled===false?.51:.52)))return 2
     return items.some(v=>v!==o&&(v.k!=='walk'||v.r.halt||Math.cos(v.yaw-o.yaw)>.3/* 같은 쪽으로 가면 뒤가 기다림 */||(!!v.r.lag===!!r.lag?v.id<o.id:!v.r.lag))/* 늦어진 쪽이 양보 */&&abs(v.h-o.h)<1.2&&shut(260+v.x,18-v.y,.5))
    }
-   const lag=r.lag||0
-   const why=garden42()&&r.yield42?3:stop(lag);r.still=!!why;r.halt=why===2// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
+   const why=garden42()&&r.yield42?3:stop(lag);r.still=!!why;r.halt=why===2;r.face6=why===2?(r.face6||0)+dt:max(0,(r.face6||0)-dt*2)// 매장 사람 때문에 선 이 뒤에는 일행도 같이 섬
    if(why){
     // The eight-second catch-up rule applies only to other scheduled routes.
     // Never advance into a floor visitor, including a stationary companion.
