@@ -10359,7 +10359,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
     }
     stand9(a) // 의자 밖에서는 무조건 선 자세(seats9.js)
  }
- const TICK48=6
+ const TICK48=6,cut48=()=>!!globalThis.Flow48?.busy&&!gen48
  let owed=0,drawn=0,held48=0
  function advance(dt,key='B1',draw=true){
    if(!(dt>=0)||!isFinite(dt))return
@@ -10373,6 +10373,7 @@ function simulation(D,P,count=420,seed=121921,audit=false,lift=null,bodies=null,
      else tick()
      acc-=STEP
     }}
+   if(cut48())globalThis.Flow48.busy=false
    dt=held48;held48=0 // 걸음을 나누는 동안 못 준 시간도 탈것·몸에게
    clock=Math.max(0,time+acc-STEP)
    if(riders.size||riders.length)for(const a of riders)rideStep(a,dt)
@@ -10573,7 +10574,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const pre48={at:0}
  function paint(renderer,camera,filter=null){
    if(!sim)return
-   const F48=globalThis.Flow48,pad48=F48?.pad||0
+   const F48=globalThis.Flow48,pad48=F48?.pad||0;if(F48)F48.seen=F48.n
    const hold47=holds47()
    const begin=performance.now(),here=sim.frames[floor];let ordered=control.latest===orderedA31?orderedB31:orderedA31;ordered.length=0
    camera.updateMatrixWorld()

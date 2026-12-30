@@ -63,15 +63,15 @@ const Lag47=G.Lag47={beat,skip:w=>Flow.on&&w==='하루'?!(Flow.dayDue&&Flow.step
 // 그래서 사람은 매 장 매끈하게 움직이고(두 바퀴쯤 늦게 보임), 간격이 얼마든 켜짐. 가까이 봐도 같음(12/31): 보이는 사람이 적어 한 바퀴가 네댓 장이고, 화면 밖 사람은 한 바퀴에 한 번만 셈.
 // 끄기: 주소에 &lag48=0 또는 ANS_LAG48=false. 재기: Flow48.stats
 const WIDE48=Number(flags.get('wide48'))||400,PART48=Number(flags.get('part48'))||5
-const Flow=G.Flow48={pad:0,near:false,low:.1,goal:.1,busy:false,now:0,left:0,tries:0,lerp:0,LERP:2,dt:.0167,cost:0,ms:0,on:false,pose:false,step:0,real:0,start:0,span:.1,stamp:0,last:0,rate:1,has:'',owe:0,stats:{cycles:0,span:0,frames:0,solved:0},yard:null,dayDue:true,sets:new Map()}
+const Flow=G.Flow48={n:0,seen:-9,pad:0,near:false,low:.1,goal:.1,busy:false,now:0,left:0,tries:0,lerp:0,LERP:2,dt:.0167,cost:0,ms:0,on:false,pose:false,step:0,real:0,start:0,span:.1,stamp:0,last:0,rate:1,has:'',owe:0,stats:{cycles:0,span:0,frames:0,solved:0},yard:null,dayDue:true,sets:new Map()}
 function flow48(){
- const L=G.People6?.live,F=Flow,was=F.on
- F.on=!!(G.ANS_LAG48!==false&&G.ANS_LAG47!==false&&L?.on&&!paused&&!poseLock&&typeof readPose==='function'&&typeof activeKey==='string'&&L.key===activeKey&&typeof lower!=='undefined'&&lower
+ const L=G.People6?.live,F=Flow,was=F.on;F.n++
+ F.on=!!(F.n-F.seen<3/* 층 사람이 정말 그려지는 동안만: 폐점 뒤에는 시간표 사람만 그려져 바퀴가 안 넘어감 */&&G.ANS_LAG48!==false&&G.ANS_LAG47!==false&&L?.on&&!paused&&!poseLock&&typeof readPose==='function'&&typeof activeKey==='string'&&L.key===activeKey&&typeof lower!=='undefined'&&lower
   &&!(typeof follow!=='undefined'&&follow)&&!(G.Day33?.speed>1)&&!G.Audit38?.run&&!L.control.hide&&!L.control.locked&&!(G.B5&&(G.B5.inside||G.B5.referenceKey||G.B5.lid))
   &&R.domElement.height/readPose()[5]<(was?WIDE48*1.1:WIDE48))
  if(F.on){const h=readPose()[5];F.near=R.domElement.height/h>(F.near?42:46);F.LERP=F.near?1:2;F.low=F.near?.066:.1;F.pad=min(3,h*.08)}else F.pad=0 // pad: 미는 동안 가장자리 사람이 늦게 나타나지 않게 화면 둘레를 조금 넉넉히
- if(F.on&&(!was||F.has!==L.key)){F.step=0;F.has='';F.k=1;F.dayDue=true;F.sets.clear();restore48(true)}
- if(!F.on&&was){F.yard=null;F.sets.clear();restore48(true);F.pose=false}
+ if(F.on&&(!was||F.live!==L)){F.live=L;F.busy=false/* 걸음을 나누던 층을 떠나면 '하던 중' 표시가 남아 새 층 사람이 모두 멈췄음 */;F.owe=F.left=F.tries=F.lerp=F.ms=0;F.step=0;F.has='';F.k=1;F.dayDue=true;F.sets.clear();restore48(true)}
+ if(!F.on&&was){F.live=null;F.yard=null;F.sets.clear();restore48(true);F.pose=false}
 }
 // 셈(사람 엔진의 advance). 몫: 0 걸음 셈만, 1 자리 잇기만
 Flow.sim=(live,dt)=>{

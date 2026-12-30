@@ -132,7 +132,7 @@ function createEngine(T,D,P,count=420,{makeBatch=personBatch,cap=CAP6,seed=12192
  const pre48={at:0}
  function paint(renderer,camera,filter=null){
    if(!sim)return
-   const F48=globalThis.Flow48,pad48=F48?.pad||0
+   const F48=globalThis.Flow48,pad48=F48?.pad||0;if(F48)F48.seen=F48.n
    const hold47=holds47()
    const begin=performance.now(),here=sim.frames[floor];let ordered=control.latest===orderedA31?orderedB31:orderedA31;ordered.length=0
    camera.updateMatrixWorld()
