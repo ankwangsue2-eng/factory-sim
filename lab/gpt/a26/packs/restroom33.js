@@ -953,6 +953,7 @@ function create(spec,opt={}){
   for(let j of jobs)restore(j)
   for(let d of doors.values()){if(opt.parking){d.native?.release();continue}d.refs.clear();lock(d,false);set(d,0)}
   for(const v of access.values())if(v.native){v.native.rrHold33=null;v.native.setOpen(0)}
+  for(const d of doors.values())d.native=null/* 문 모형이 층 장면 전체를 쥐고 있음: 떠난 사람 하나가 남아도 층이 통째로 붙들리지 않게(12/31) */
   access.clear()
   if(spec.floor==='6F')doorList.clear()
   draw?.dispose();if(API.current===api)API.current=null

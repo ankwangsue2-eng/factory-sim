@@ -31,7 +31,7 @@ if BIG:
       u,k=par[v];l=re.sub(r'\d+','#',lab(k)+' '+S[name[v]][:32]);v=u
       if not P or P[-1]!=l:P.append(l)
     g=G[' ← '.join(P[:int(sys.argv[3]) if len(sys.argv)>3 else 11])];g[0]+=int(size[w]);g[1]+=1
-  for k,g in sorted(G.items(),key=lambda x:-x[1][0])[:40]:print(round(g[0]/1e6,1),'MB',g[1],'개',k[:700])
+  for k,g in sorted(G.items(),key=lambda x:-x[1][0])[:400]:print(round(g[0]/1e6,1),'MB',g[1],'개',k[:700])
   want=[]
 for w in want:
   if w not in par:print('# 안 붙들림',S[name[w]]);continue

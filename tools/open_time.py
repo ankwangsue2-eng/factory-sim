@@ -20,7 +20,7 @@ const ge=P.getExtension;P.getExtension=function(k){return k==='KHR_parallel_shad
 const g=P.getProgramParameter;P.getProgramParameter=function(p,k){const left=(born.get(p)||0)-performance.now();if(k===37297)return left<=0;if(k===35718&&left>0){OT.forced=(OT.forced||0)+left;const e=performance.now()+left;while(performance.now()<e);}return g.call(this,p,k)}
 for(const n of ['drawElements','drawArrays','drawElementsInstanced','drawArraysInstanced','generateMipmap'])P[n]=function(){}})()'''%int(E('LAG','120'))
 GET='''t0=>{const r=OT.res.filter(e=>e.startTime>=t0-1),nav=performance.getEntriesByType('navigation')[0];const by={};for(const e of r){const n=e.name.split('/').slice(-2).join('/').split('?')[0];by[n]=[+(e.startTime-t0).toFixed(0),+(e.responseEnd-t0).toFixed(0),Math.round(e.encodedBodySize/1024),Math.round(e.decodedBodySize/1024)]}
-return {urls:r.map(e=>e.name).filter(n=>/\/a26\//.test(n)&&/^https/.test(n)).map(n=>decodeURI(n.split('/a26/')[1])),files:r.length,KB:Math.round(r.reduce((s,e)=>s+e.encodedBodySize,t0?0:nav.encodedBodySize)/1024),KBopen:Math.round(r.reduce((s,e)=>s+e.decodedBodySize,0)/1024),last:Math.round(Math.max(0,...r.map(e=>e.responseEnd))-t0),by,OT:JSON.parse(JSON.stringify({...OT,res:0})),stages:boot.stats.stages,first:boot.stats.firstPaintMs,full:boot.stats.fullMs,link:window.Link46?.stats,shade:window.Shade47?{...Shade47.stats,misses:Shade47.stats.misses.map(k=>k.slice(0,4)+/SHADER_NAME (.*)/.exec(k)?.[1]+' '+(k.length)),full:window.SHADEFULL?Shade47.stats.misses:0}:0,g46:window.GPU46?.stats,pre:boot.stats.basementPreview,b5:window.state?.b5Startup,progs:window.R?.info?.programs?.length}}'''
+return {urls:r.map(e=>e.name).filter(n=>/\/a26\//.test(n)&&/^https/.test(n)).map(n=>decodeURI(n.split('/a26/')[1])),files:r.length,KB:Math.round(r.reduce((s,e)=>s+e.encodedBodySize,t0?0:nav.encodedBodySize)/1024),KBopen:Math.round(r.reduce((s,e)=>s+e.decodedBodySize,0)/1024),last:Math.round(Math.max(0,...r.map(e=>e.responseEnd))-t0),by,OT:JSON.parse(JSON.stringify({...OT,res:0})),stages:boot.stats.stages,first:boot.stats.firstPaintMs,full:boot.stats.fullMs,link:window.Link46?.stats,shade:window.Shade47?{...Shade47.stats,misses:Shade47.stats.misses.map(k=>k.slice(0,4)+/SHADER_NAME (.*)/.exec(k)?.[1]+(k.length>500?' '+k.length:'')),full:window.SHADEFULL?Shade47.stats.misses:0}:0,g46:window.GPU46?.stats,pre:boot.stats.basementPreview,b5:window.state?.b5Startup,progs:window.R?.info?.programs?.length}}'''
 SET='''()=>{for(const k in OT){if(k!=='res'&&typeof OT[k]==='number')OT[k]=0}OT.gl={};OT.n={};OT.mark=[];OT.long=[]}'''
 def seg(P,marks,t0,off):
   # 단계마다 일한 ms/쉰 ms 와 가장 오래 걸린 함수(그 함수가 부른 것 포함, 게임 코드만)
@@ -74,7 +74,7 @@ with sync_playwright() as w:
       off=p.evaluate('()=>performance.now()')-Q['endTime']/1e3
       r['seg']=seg(Q,sorted(r['OT']['mark']+[[a,'*'+n] for n,a in r['stages'] if a>r['t0']]),r['t0'],off)
     R[f]=r;show(f,r);json.dump(R,open(f'out/여는시간_{name}.json','w'),ensure_ascii=False)
-  url=f"https://127.0.0.1:{E('PORT','8993')}/a26/index.html?people=1{E('Q','')}"
+  url=f"{E('BASE','https://127.0.0.1:'+E('PORT','8993'))}/a26/index.html?people=1{E('Q','')}"
   def out():
     p.goto(url,wait_until='commit');p.wait_for_function('()=>window.ready&&window.boot');p.evaluate('async()=>!!(await window.ready)');r=p.evaluate(GET,0);r.update(t0=0,seen=round(r['first'] or 0),done=round(r['full'] or 0));return r
   go('바깥',out)

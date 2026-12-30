@@ -3925,6 +3925,7 @@ async function loadExterior(){
    for(const k of ['night36-data','night36','night36Scene'])Loader18.want(k)
    if(window.ANS37.on('night362'))for(const k of ['walk362-data','yield362','walk362','cinema6'])Loader18.want(k)
   }
+  aheadStreet47()
   await Loader18.run('영업시각',['people-body','people-family','people6','people-1F','day33','day33Scene','cars26','journey33','journey33View','lift35','clock38'])
   await Loader18.run('직원 동작과 물류',['people-props','people-upper','motions30','moments17','supply33','kitchen35'])
   await Loader18.run('계절별 진열',['wardrobe34','wardrobe34-catalog','wardrobe34-W','wardrobe34-M','wardrobe34-K','wardrobe34-K-fit','wardrobe34-collections','wardrobe34-plan','wardrobe34-view','crowdperf34','outfit35-lines','outfit35','outfit36-lines','outfit36','outfit36-view','shared37'])
@@ -5458,14 +5459,18 @@ window.aheadFloor26=aheadFloor26
 setTimeout(()=>window.ready?.then(ok=>{if(ok)setTimeout(async()=>{if(!phone)await aheadAll47();if(!loadingFloor)aheadNear26();if(phone)aheadAll47()},phone?4000:0)/* 컴퓨터는 바깥이 뜨자마자(12/30: 처음 접속에서 1F·B1 조립이 자료를 기다리느라 2~3.5초 길었음) */}),0)
 // 남은 층의 사진·자료도 브라우저 보관함에 미리 받아 둠(12/30): 컴퓨터이거나 와이파이일 때만, 한 번에 하나씩 낮은 차례로. 폰 데이터로는 예전처럼 가까운 층만.
 // 목록 = packs/ahead47.json(node tools/ahead_pack.cjs 가 실제로 연 기록에서 만듦, 영상 뺌). 끄기 &ahead47=0
-let files47=null/* 층 → 여는 데 드는 파일 주소 */
+let files47=null/* 층 → 여는 데 드는 파일 주소 */,list47=null
+// 그 목록('바깥' = 바깥을 띄우는 뒤쪽에서야 부르는 파일)
+const lists47=()=>list47??=fetch('packs/ahead47.json?v='+packV26('ahead47.json'),{priority:'low'}).then(r=>r.json()).then(d=>{const at=f=>f.startsWith('packs/')&&f.endsWith('?v')?f.slice(0,-1)+'v='+packV26(f.slice(6,-2)):f;return Object.fromEntries(Object.entries(d).map(([k,l])=>[k,l.map(at)]))})
+// 바깥을 조립하는 동안(통신이 노는 때) 뒤에 쓸 것을 미리 받음: 전시 자동차·창 안쪽 층·가까운 사람을 그때그때 하나씩 받느라 몇 초씩 서 있었음(12/31). 끄기 &ahead47=0
+function aheadStreet47(){if(!/[?&]ahead47=0(&|$)/.test(location.search))lists47().then(d=>Loader18.fetchFiles(d['바깥']||[])).catch(()=>{})}
 async function aheadAll47(){
  const wifi=navigator.connection?.type==='wifi'
  if(phone&&!wifi||navigator.connection?.saveData||/[?&]ahead47=0(&|$)/.test(location.search))return
  try{
-  const d=await(await fetch('packs/ahead47.json?v='+packV26('ahead47.json'),{priority:'low'})).json(),at=f=>f.startsWith('packs/')&&f.endsWith('?v')?f.slice(0,-1)+'v='+packV26(f.slice(6,-2)):f,first=nearKeys26(),j=parkingNames.indexOf(lower&&activeKey||'1F'),far=k=>first.includes(k)?first.indexOf(k)-9:Math.abs(parkingNames.indexOf(k)-j)
-  Loader18.fetchFiles([...new Set(Object.keys(d).sort((a,b)=>far(a)-far(b)).flatMap(k=>d[k]))].map(at))
-  files47=Object.fromEntries(Object.keys(d).map(k=>[k,d[k].map(at)]));if(loadingFloor&&files47[activeKey])Loader18.first(files47[activeKey])
+  const {바깥:_,...d}=await lists47(),first=nearKeys26(),j=parkingNames.indexOf(lower&&activeKey||'1F'),far=k=>first.includes(k)?first.indexOf(k)-9:Math.abs(parkingNames.indexOf(k)-j)
+  Loader18.fetchFiles([...new Set(Object.keys(d).sort((a,b)=>far(a)-far(b)).flatMap(k=>d[k]))])
+  files47=d;if(loadingFloor&&files47[activeKey])Loader18.first(files47[activeKey])
  }catch{}
 }
 document.addEventListener('click',e=>{if(e.target?.closest?.('.fvn'))setTimeout(()=>{if(FV._open&&!loadingFloor){aheadNear26();const j=parkingNames.indexOf(activeKey);if(lower&&j>=0)aheadFloor26(...[parkingNames[j+2],parkingNames[j-2]].filter(Boolean))}},0)},true)

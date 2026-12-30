@@ -13,12 +13,20 @@ window.T3=(()=>{
  return {
   show(){Object.defineProperty(document,'hidden',{get:()=>false,configurable:true});Object.defineProperty(document,'visibilityState',{get:()=>'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'))},
   out:()=>'바깥 '+Math.round(boot.stats.fullMs)+' | '+table(0,boot.stats.fullMs)+' | '+JSON.stringify(S())+' | 올림 '+JSON.stringify([GPU46.stats.last,GPU46.stats.sent,GPU46.stats.first]),
+  // 바깥을 띄우는 단계마다: 걸린 ms · 화면 일꾼이 붙든 ms · 그때 받던 파일 가운데 오래 걸린 셋(보관함에서 나왔으면 '함')
+  why(){
+   const ev=boot.stats.stages.filter(q=>q[1]<=boot.stats.fullMs+5).map(([n,a])=>[a,n]).sort((a,b)=>a[0]-b[0]),R=performance.getEntriesByType('resource'),out=[]
+   for(let i=1;i<ev.length;i++){const [a,b]=[ev[i-1][0],ev[i][0]];if(b-a<250)continue
+    const f=R.filter(e=>e.responseEnd>a&&e.startTime<b&&e.responseEnd-Math.max(a,e.startTime)>120).sort((x,y)=>y.duration-x.duration)
+    out.push(`${ev[i-1][1]}→${ev[i][1]} ${Math.round(b-a)} | 붙든 ${sum(a,b)} | 받던 것 ${f.length}: ${f.slice(0,3).map(e=>e.name.split('/').pop().split('?')[0]+' '+Math.round(e.duration)+(e.transferSize?'':' 함')).join(', ')}`)}
+   return out.join('\n')+'\n딴 줄기 '+JSON.stringify(Crew48.stats)+' 셰이더 '+JSON.stringify(Link46.stats)
+  },
   async run(keys,rest=4000){
    const rows=[]
    for(const k of keys){
     await new Promise(r=>setTimeout(r,rest))
     const a=S(),t=performance.now(),hid=document.hidden;await enterFloor(k);const e=performance.now(),b=S()
-    rows.push(`${k} ${Math.round(e-t)}${hid?'(숨음)':''} | ${table(t,e)} | 붙든 ${sum(t,e)} | 셰이더 전 만든 ${a.made} 남은 ${a.left} → 맞음 ${b.hit-a.hit} 새로 ${b.miss-a.miss} 만든 ${b.made-a.made} | 올림 ${JSON.stringify([GPU46.stats.last,GPU46.stats.sent])} 기다림 ${JSON.stringify(GPU46.stats.link)} 첫 ${JSON.stringify(GPU46.stats.first)} | 새것 ${Shade47.stats.misses.slice(-Math.min(12,b.miss-a.miss)||1e9).map(m=>m.slice(0,4)+/SHADER_NAME (.*)/.exec(m)?.[1]+m.length).join(',')}`)
+    rows.push(`${k} ${Math.round(e-t)}${hid?'(숨음)':''} | ${table(t,e)} | 붙든 ${sum(t,e)} | 셰이더 전 만든 ${a.made} 남은 ${a.left} → 맞음 ${b.hit-a.hit} 새로 ${b.miss-a.miss} 만든 ${b.made-a.made} | 올림 ${JSON.stringify([GPU46.stats.last,GPU46.stats.sent])} 기다림 ${JSON.stringify(GPU46.stats.link)} 첫 ${JSON.stringify(GPU46.stats.first)} | 새것 ${Shade47.stats.misses.slice(-Math.min(12,b.miss-a.miss)||1e9).map(m=>m.slice(0,4)+(/SHADER_NAME (.*)/.exec(m)?.[1]||m)).join(',')}`)
    }
    return rows.join('\n')
   }}
