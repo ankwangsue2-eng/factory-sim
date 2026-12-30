@@ -657,7 +657,7 @@ function install(){
    let pace=.393
    // 길 한가운데 선 매장 손님(화장실 줄·일행 기다림·구경)에 3초 넘게 막히면 옆으로 돌아감: 앞 1.4 m 가 빈 가장 가까운 옆줄(1.2 m 까지)로 옮겨 걷고, 제 줄이 비면 돌아옴.
    // 전에는 길이 정해진 채 기다리기만 해, 8층 복도에서 열다섯 명이 5분 넘게 서 있었음(12/30)
-   if(near&&f>3&&(o.r.face6>3||o.r.side9)){ // 1~3층은 상영관 자리로 들어가는 차례가 바뀌면 안 되어 줄대로 기다림
+   if(near&&f>3&&f!==6&&(o.r.face6>3||o.r.side9)){ // 1~3층은 상영관 자리로 들어가는 차례가 바뀌고, 6층은 일행끼리 0.29 m 까지 붙어(시작값 121921) 줄대로 기다림
     const c=cos(o.q.yaw),n=sin(o.q.yaw),men=[]
     for(let j=nav.bin(X,Z)-180,e=j+360;j<=e;j+=90)for(let l=j-2;l<=j+2;l++)for(const w of nav.bins[l]||[])if(!w.ghost&&w.f)men.push([w.x,w.y])
     for(const w of items)if(w!==o&&(w.r.halt||w.r.still||w.speed<.01)&&abs(w.h-o.h)<1.2&&(w.x-o.x)*n-(w.y-o.y)*c>.1)men.push([260+w.x,18-w.y])
