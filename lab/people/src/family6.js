@@ -178,6 +178,9 @@ function createFamily6(f,S){
  const line=(p,q,x,z)=>nav.line(p,q,x,z,.262)
  function follow(g,j){const b=g.kids[j],a=g.lead,yaw=a.pram6?a.pram6.yaw:a.a,s=sin(yaw),c=cos(yaw),side=(j?-1:1)*g.side,hand=!j&&g.plan.hand,gap=hand?.53:.62
   b.px=b.x;b.py=b.y;b.pa=b.a;b.prevChair=-1;b.stamp=a.stamp
+  // 쪼그려 노는 동안(놀이대 lowShelf 8초)은 그 자리에 있고, 어른이 1.2 m 넘게 떠나면 0.5초에 일어선 뒤 따라감: 쪼그린 채 바닥을 미끄러져 걸었음(6층 204·205, 12/30)
+  {const q=b.play6,t=q?S.time-q.t0:0;if(q&&q.name!=='holdHands'&&t<q.T){if(hypot(a.x-b.x,a.y-b.y)>1.2)q.T=min(q.T,max(t,0)+.5);b.goal=null;return}}
+  
   if(g.mouth42&&b.aside42&&hypot(b.x-a.x,b.y-a.y)<3.2){
    step(b,b.aside42.x,b.aside42.z);return
   }

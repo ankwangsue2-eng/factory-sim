@@ -137,7 +137,7 @@ function createDoorways6({frames,active,riders,random,lift,ground:G=0,clock,stop
   if(!f.autos.length)return false
   // 미는 문이 다 열리기 전에는 맡은 사람만 다가가고, 나머지는 문짝이 도는 자리 밖에서 기다림
   if(a.wx||a.wz)for(const q of f.autos){if(!q.free||q.v>.96||a===q.claim?.a||a===q.opener?.a)continue;const [T,N]=loc(q,a.x,a.y);if(abs(N)>2||abs(T)>q.w+.3)continue;const sg=N>0?1:-1,v=a.wx*q.n[0]+a.wz*q.n[1],to=N*v<-.25*abs(N)&&abs(T+(a.wx*q.u[0]+a.wz*q.u[1])*abs(N)/abs(v))<q.w/2+.4
-   if((to||(q.claim||q.opener||q.v>0)&&sg===q.dir)&&!inArc(q,a.x,a.y,sg,.3)&&inArc(q,a.x+a.wx*.25,a.y+a.wz*.25,sg,.34)&&(a.pre9=(now-(a.preAt??-99)>9?0:a.pre9||0)+.125)<14){a.preAt=now;if(sg===q.dir&&abs(N)<q.w/q.pair+.27)back7(a,q,N)/* 감지기가 '문짝 자리에 사람 있음'으로 보는 띠 안에 서서 기다리면 건너편 사람이 12초 동안 못 엶 → 띠 밖으로 물러나 기다림 */;return true}}
+   if((to||(q.claim||q.opener||q.v>0)&&sg===q.dir)&&!inArc(q,a.x,a.y,sg,.3)&&(inArc(q,a.x+a.wx*.25,a.y+a.wz*.25,sg,.34)||to&&(q.claim||q.opener)&&sg===q.dir&&abs(N)>=q.w/q.pair+.27&&abs(N)<q.w/q.pair+.47/* 문짝이 나올 쪽이면 그 띠에 들기 전에 섬: 들었다가 뒷걸음으로 나오면 옆걸음이 됨(15층, 12/30) */)&&(a.pre9=(now-(a.preAt??-99)>9?0:a.pre9||0)+.125)<14){a.preAt=now;if(q.opener&&q.opener.a!==a&&sg===q.dir&&abs(N)<q.w/q.pair+.27)back7(a,q,N)/* 감지기가 '문짝 자리에 사람 있음'으로 보는 띠 안에 서서 기다리면 건너편 사람이 12초 동안 못 엶 → 띠 밖으로 물러나 기다림 */;return true}}
   for(const q of f.autos){if(q.v>(q.free&&loc(q,a.x,a.y)[1]*q.dir>0?.96:.84))continue;const [T,N]=loc(q,a.x,a.y),out=abs(N);if(out>1.6||abs(T)>q.w/2+.5)continue
    const h=a.wx||a.wz?[a.wx,a.wz]:[sin(a.a),cos(a.a)],v=h[0]*q.n[0]+h[1]*q.n[1];if(N*v>-.2*out)continue
    const L=q.kind==='swing'&&N*q.dir>0?q.w/q.pair+.33:q.free?.58:.52;if(out>L||out<.12)continue
