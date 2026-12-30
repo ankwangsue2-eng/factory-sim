@@ -3947,10 +3947,11 @@ async function loadExterior(){
  setDay(window.Day33?.state().sky??0);updateCamera();drawActors()
  if(window.ANS_HIGH35){
   R6Health.watch('원본 실내와 자동차 준비',120000)
-  await Promise.all([window.Showroom199?.ready?.(),ANS_CLOSE195.ready()])
+  const mark=n=>()=>boot.event(n);boot.event('season')
+  await Promise.all([Promise.resolve(window.Showroom199?.ready?.()).then(mark('showroom')),ANS_CLOSE195.ready().then(mark('close-rooms'))])
  }
  await window.Day33?.ready48/* 시간표 사람의 몸·얼굴(건물을 조립하는 동안 받아 둠) */
- await Crew48.settle()
+ boot.event('day-people');await Crew48.settle();boot.event('crew')
  R6Health.watch('건물 그래픽 준비')
  if(Open45.active){
   window.Memory36?.inspect(S);window.Memory36?.inspect(D)

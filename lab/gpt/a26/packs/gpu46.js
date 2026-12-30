@@ -303,13 +303,14 @@ async function send(need,my){
 async function sendAll(list,my){
  if(bitOn)list=list.filter(q=>!q[0]||!bitty(q[1])).concat(list.filter(q=>q[0]&&bitty(q[1])))/* 사진은 풀리는 동안 다른 것부터 */
  let start=performance.now(),sum=0,total=0,since46=0
+ const row=stats.sent={n:list.length,사진:0,사진기다림:0,카드기다림:0,일:0,번:0}
  for(let i=0;i<list.length;i++){
   const [tex,o,type]=list[i]
   // 큰 사진은 그리는 일과 따로 미리 풀어 둠(올리는 순간 푸느라 멈추던 것)
   let go=null
   if(tex&&bitty(o)){
    for(let j=i+1;j<list.length&&bit(list[j][1]);j++);
-   const t=performance.now();go=await put(o);start+=performance.now()-t/* 기다린 것은 일한 때가 아님 */
+   const t=performance.now();go=await put(o);row.사진++;row.사진기다림+=performance.now()-t;start+=performance.now()-t/* 기다린 것은 일한 때가 아님 */
    if(my!==token||lost()){for(const q of [...bits.values()])unbit(q);return total}
   }else if(tex&&o.image instanceof HTMLImageElement&&o.image.width*o.image.height>250000&&o.image.decode){try{await o.image.decode()}catch{};if(my!==token||lost())return total}
   R.states26.reset()/* 다른 물건의 묶음(VAO)에 차례표가 끼어들지 않게 */
@@ -318,17 +319,18 @@ async function sendAll(list,my){
   const size=tex?n:attrSize(o);sum+=size;total+=size
   const ms=performance.now()-start
   if(ms>SLICE||sum>STEP){
-   stats.longest=Math.max(stats.longest,ms);stats.frames++
+   stats.longest=Math.max(stats.longest,ms);stats.frames++;row.일+=ms;row.번++;const w=performance.now()
    if(swift47){if(!await settle(my))return total}/* 20 MB(또는 9 ms)마다 카드가 다 받을 때까지 */
    else{
     R.getContext().flush();G.R6Health?.pulse?.();await boot.frame()
     since46+=sum;if(since46>40e6){since46=0;if(!await settle(my))return total}/* 40 MB 마다 카드가 다 받을 때까지 */
    }
+   row.카드기다림+=performance.now()-w
    if(my!==token||lost())return total
    start=performance.now();sum=0
   }
  }
- stats.uploaded+=total
+ stats.uploaded+=total;row.일+=performance.now()-start;for(const k in row)row[k]=Math.round(row[k])
  return total
 }
 // 걸어 둔 셰이더(Prelink26)가 다 될 때까지 화면을 붙잡지 않고 기다림(12/28). 바로 그리면 그 한 장이 수십 개를 다 기다리느라

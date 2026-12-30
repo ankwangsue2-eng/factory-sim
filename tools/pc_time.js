@@ -18,7 +18,7 @@ window.T3=(()=>{
    for(const k of keys){
     await new Promise(r=>setTimeout(r,rest))
     const a=S(),t=performance.now(),hid=document.hidden;await enterFloor(k);const e=performance.now(),b=S()
-    rows.push(`${k} ${Math.round(e-t)}${hid?'(숨음)':''} | ${table(t,e)} | 붙든 ${sum(t,e)} | 셰이더 전 만든 ${a.made} 남은 ${a.left} → 맞음 ${b.hit-a.hit} 새로 ${b.miss-a.miss} 만든 ${b.made-a.made} | 올림 ${JSON.stringify(GPU46.stats.last)} 기다림 ${JSON.stringify(GPU46.stats.link)} 첫 ${JSON.stringify(GPU46.stats.first)} | 새것 ${Shade47.stats.misses.slice(-Math.min(12,b.miss-a.miss)||1e9).map(m=>m.slice(0,4)+/SHADER_NAME (.*)/.exec(m)?.[1]+m.length).join(',')}`)
+    rows.push(`${k} ${Math.round(e-t)}${hid?'(숨음)':''} | ${table(t,e)} | 붙든 ${sum(t,e)} | 셰이더 전 만든 ${a.made} 남은 ${a.left} → 맞음 ${b.hit-a.hit} 새로 ${b.miss-a.miss} 만든 ${b.made-a.made} | 올림 ${JSON.stringify([GPU46.stats.last,GPU46.stats.sent])} 기다림 ${JSON.stringify(GPU46.stats.link)} 첫 ${JSON.stringify(GPU46.stats.first)} | 새것 ${Shade47.stats.misses.slice(-Math.min(12,b.miss-a.miss)||1e9).map(m=>m.slice(0,4)+/SHADER_NAME (.*)/.exec(m)?.[1]+m.length).join(',')}`)
    }
    return rows.join('\n')
   }}
