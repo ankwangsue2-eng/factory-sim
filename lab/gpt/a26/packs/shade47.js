@@ -48,7 +48,7 @@ function touch(p){
   gl.bindFramebuffer(36160,box.f);gl.framebufferRenderbuffer(36160,36064,36161,c);gl.framebufferRenderbuffer(36160,33306,36161,d)
  }
  gl.useProgram(p)
- for(let i=0,n=gl.getProgramParameter(p,35718);i<n;i++){const u=gl.getActiveUniform(p,i),k=unit[u.type];if(k){const at=gl.getUniformLocation(p,u.name);if(at)gl.uniform1iv(at,new Int32Array(u.size).fill(k))}}
+ for(let i=0,n=gl.getProgramParameter(p,35718);i<n;i++){const u=gl.getActiveUniform(p,i),k=unit[u.type];if(k!==undefined){const at=gl.getUniformLocation(p,u.name);if(at)gl.uniform1iv(at,new Int32Array(u.size).fill(k+16)/* three 가 안 쓰는 빈 칸: 다른 꼴 그림이 걸린 칸이면 그 그리기가 안 됨 */)}}
  gl.bindFramebuffer(36160,box.f);gl.bindVertexArray(box.v)
  // 점 자료가 정수 꼴이면 윈도우(D3D11)는 점 셰이더를 그 꼴로 다시 만듦 → 여기서도 같은 꼴로 그려 둠. 꼴이 안 맞으면 그 그리기는 아예 안 됨
  const on=[],old=gl.getParameter(34964)
