@@ -13,6 +13,8 @@ for(const f of process.argv.slice(2)){
   const k=q.v+'\0'+q.f+'\0'+q.b,at=q.used.map(u=>u==='시작'?'바깥':u),out0=/바깥|시작/.test(q.made),base=out0?0:by.get(k+'\0바깥')||0,mk=k+'\0'+(out0?'바깥':q.made),c=(by.get(mk)||0)+base;by.set(mk,c-base+1)
   const kk=k+'\0'+c,e=m.get(kk)||{v:q.v,f:q.f,b:q.b,at:new Set,n:n++};for(const u of at)e.at.add(u);if(q.a?.length)e.a=q.a;m.set(kk,e)}
 }
+// 사람 묶음(점 자료가 정수 꼴)은 거리와 층이 같은 글을 함께 쓰는 때가 있어 한 벌 더(맨 나중에 만듦). 모자라면 층에 들어온 뒤 사람이 늦게 나옴(12/31)
+for(const [k,e] of [...m])if(k.endsWith('\x001')||!e.a?.some(a=>/^(aP|aJ|iR|fvw|jointKind)$/.test(a[0]))||m.has(k.replace(/\x000$/,'\x001')))continue;else if(k.endsWith('\x000'))m.set(k.replace(/\x000$/,'\x001'),{...e,at:new Set(['둘째']),n:n++})
 const a=[...m.values()].sort((x,y)=>y.at.has('바깥')-x.at.has('바깥')||(x.at.has('바깥')?x.n-y.n:y.at.size-x.at.size||x.n-y.n))
 const L=[],li=new Map(),S=[],si=new Map(),K=[],ki=new Map(),get=(A,M,x,v)=>{let i=M.get(x);if(i===undefined){M.set(x,i=A.length);A.push(v===undefined?x:v())}return i}
 const line=s=>get(L,li,s),src=s=>get(S,si,s,()=>s.split('\n').map(line)),P=a.map(q=>[src(q.v),src(q.f),q.b,[...q.at].map(k=>get(K,ki,k)),q.v.length+q.f.length,...(q.a?[q.a]:[])])

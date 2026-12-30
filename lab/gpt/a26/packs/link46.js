@@ -38,7 +38,7 @@ function pump(){
  flying=flying.filter(p=>raw.param.call(gl,p,DONE)===false)
  let n=0
  const room=!shut?MOST:roomy?4:0
- while(queue.length&&n<PER&&flying.length<room){send(gl,queue[0]);n++}
+ /* 지금 쓸 것은 미리 만드는 것이 여럿 돌고 있어도 바로 냄(넉넉한 컴퓨터만) */while(queue.length&&n<PER&&(roomy?flying.filter(p=>!early.has(p)).length:flying.length)<room){send(gl,queue[0]);n++}
  while(!queue.length&&spare.length&&n<PER&&flying.length<room){send(gl,spare[0]);n++}
  if(n)gl.flush()
  stats.most=Math.max(stats.most,n)

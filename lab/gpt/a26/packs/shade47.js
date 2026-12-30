@@ -14,7 +14,7 @@ if(/[?&]gpu47=0(&|$)/.test(location.search)||/[?&]shade47=0(&|$)/.test(location.
 stats.on=true
 const pool=new Map()/* three 가 만든 글(고치기 전) → 맡아 둔 프로그램들 */
 let keys=new WeakMap(),done=new WeakSet()/* 한 번 그려 본 것 */
-const phone=/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent),CAP=phone?360:700
+const phone=/Android|iPad|iPhone|Mobi/i.test(navigator.userAgent),CAP=phone?360:900
 // 화면을 띄우는 동안에도 다음 층 것을 이어 만들까: 코어가 넉넉한 컴퓨터만(폰·약한 기계는 바깥이 뜬 뒤 쉬는 틈에만)
 const roomy=!phone&&L.roomy
 let near=['1F']/* 곧 갈 만한 층(index.html nearKeys26). 폰은 맨 앞 한 층만 */
@@ -48,7 +48,7 @@ function touch(p){
   gl.bindFramebuffer(36160,box.f);gl.framebufferRenderbuffer(36160,36064,36161,c);gl.framebufferRenderbuffer(36160,33306,36161,d)
  }
  gl.useProgram(p)
- for(let i=0,n=gl.getProgramParameter(p,35718);i<n;i++){const u=gl.getActiveUniform(p,i),k=unit[u.type];if(k){const at=gl.getUniformLocation(p,u.name);if(at)gl.uniform1iv(at,new Int32Array(u.size).fill(k))}}
+ for(let i=0,n=gl.getProgramParameter(p,35718);i<n;i++){const u=gl.getActiveUniform(p,i),k=unit[u.type];if(k!==undefined){const at=gl.getUniformLocation(p,u.name);if(at)gl.uniform1iv(at,new Int32Array(u.size).fill(k+16)/* three 가 안 쓰는 빈 칸: 다른 꼴 그림이 걸린 칸이면 그 그리기가 안 됨 */)}}
  gl.bindFramebuffer(36160,box.f);gl.bindVertexArray(box.v)
  // 점 자료가 정수 꼴이면 윈도우(D3D11)는 점 셰이더를 그 꼴로 다시 만듦 → 여기서도 같은 꼴로 그려 둠. 꼴이 안 맞으면 그 그리기는 아예 안 됨
  const on=[],old=gl.getParameter(34964)

@@ -395,7 +395,7 @@ function hook(){
  if(raw46)return
  raw46=R.renderBufferDirect
  clear46=R.clear;update46=R.attributes26.update
- R.renderBufferDirect=function(c,s,g,m,o,q){raw46.call(this,c,s,g,m,o,q);const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p);if(!drawn.has(g))drawn.add(g);if(!drawn.has(m))drawn.add(m);if(o&&!drawn.has(o)&&p)drawn.add(o)}
+ R.renderBufferDirect=function(c,s,g,m,o,q){skip48=false;raw46.call(this,c,s,g,m,o,q);if(!skip48&&m.isShaderMaterial&&g.isInstancedBufferGeometry){let k=seen48.get(o);if(!k)seen48.set(o,k={});k[kind48()]=performance.now()}const p=R.properties.get(m).currentProgram;if(p&&!known.has(p))known.add(p);if(!drawn.has(g))drawn.add(g);if(!drawn.has(m))drawn.add(m);if(o&&!drawn.has(o)&&p)drawn.add(o)}
 }
 // gpu47: 그래픽카드에 일을 쉬지 않고 이어 주는 세 가지(미리 만든 셰이더 shade47 · 목록 되풀이 replay · 기다림 줄이기 tock).
 // 진짜 윈도우 그래픽카드(RTX 2060)에서 층을 10번 옮겨도 끊김이 없어 기본으로 켬(12/30). 끄기 &gpu47=0
@@ -527,6 +527,7 @@ async function prepare(run,again){
  let done
  const p=busy=new Promise(ok=>{done=ok})
  try{
+  if(fence46){R.getContext().deleteSync(fence46.f);fence46=null}/* 앞 화면 몫의 기다림은 새 장면과 상관없음 */
   G.boot.event('gpu-look');const need=look(run,false);again?.()
   fitAll(need.scenes);queue46.length=0;lastPx=0
   let waited=0;const seen=performance.now()-t,freed=trim(need),sent=(await rest46(my),waited=performance.now()-t,await send(need,my))
@@ -572,9 +573,13 @@ let came46=false/* 이번 장에 새 셰이더를 하나 그렸나 */
 // 이미 보이던 물건이 다른 셰이더로 바뀌어야 할 때(등이 하나 늘거나 줄 때·바깥 보도에도 같은 사람이 나올 때): 빼면 깜박이므로,
 // 이번 장을 화면에 내보내지 않고 앞 화면을 둔 채 셰이더가 될 때까지(3초까지) 기다렸다 다시 그림(12/29 지하 1층 들어간 6~15초 뒤 2.5초 멈춤)
 const hold46=new Map();let waited46=new WeakSet(),mute46=null
-function keep46(p){
+const held46=[];stats.waits=held46/* 화면을 붙든 일 스무 번까지: 까닭·ms·무엇 */
+let hold0=0,name46=''
+const log46=(why,t0,what)=>{const ms=Math.round(performance.now()-t0);if(ms<100)return;held46.push({why,ms,at:Math.round(performance.now()),what});if(held46.length>20)held46.shift()}
+function keep46(p,o,scene){
  if(ready46(p)||waited46.has(p)||!R.getRenderTarget())return true/* 화면에 바로 그리는 중이면 예전처럼 */
- if(!hold46.has(p)){hold46.set(p,performance.now());stats.hold=(stats.hold||0)+1}
+ if(o&&people48(o))short48.add(p)
+ if(!hold46.has(p)){if(!hold46.size){hold0=performance.now();name46=''}hold46.set(p,performance.now());stats.hold=(stats.hold||0)+1;name46+=(o?.name||o?.type||'?')+'/'+(o?.material?.name||p.name)+'/'+p.cacheKey.length+(G.Link46?.waits(p.program)?'/줄':'/만드는 중')+' · '}
  if(!mute46){
   const c=R.clear,d=R.renderBufferDirect
   R.clear=function(...v){if(R.getRenderTarget())c.apply(R,v)};R.renderBufferDirect=function(...v){if(R.getRenderTarget())d.apply(R,v)}
@@ -585,22 +590,32 @@ function keep46(p){
 function holding(){
  if(!hold46.size)return false
  const t=performance.now()
- for(const [p,at] of hold46)if(!ready46(p)&&!over46(p,t,at))return true
- for(const p of hold46.keys())waited46.add(p)
+ for(const [p,at] of hold46)if(!ready46(p)&&!(short48.has(p)?t-at>400:over46(p,t,at)))return true
+ for(const p of hold46.keys())if(short48.has(p)&&!ready46(p))late48.add(p);else waited46.add(p)
+ log46('셰이더',hold0,name46)
  hold46.clear();if(lower&&!loadingFloor)B5?.resize();dirty=true
  return false
 }
-function soft(p,scene,o,had){
+// 사람 묶음(여럿을 한 번에 그리는 사람·옷·손에 든 것·발밑 그림자)은 거리와 층이 같은 재료를 씀. 거리에서 쓰던 셰이더가 있으면 '이미 보이던 것' 으로 잘못 알고,
+// 층에 막 들어와 층 쪽 셰이더를 만드는 3초 동안 화면 전체를 붙들었음(12/31). 이 화면 꼴(색 담는 방식)로 방금까지 그리던 것이 아니면 그 묶음만 늦게 나오고 나머지는 계속 돎
+const short48=new WeakSet(),late48=new WeakSet()
+let skip48=false/* 이번 물건을 건너뛰었나 */
+const seen48=new WeakMap(),kind48=()=>{const t=R.getRenderTarget();return t?t.texture.encoding:0}
+// 방금까지 그리던 사람 묶음의 셰이더가 정말 바뀔 때는 0.4초까지만 화면을 붙들고(깜박임 막기), 그래도 안 되면 그 묶음만 늦게
+const people48=o=>!!o.material?.isShaderMaterial&&!!o.geometry?.isInstancedBufferGeometry
+const crowd46=(o,p)=>people48(o)&&(late48.has(p)||!(performance.now()-(seen48.get(o)?.[kind48()]||-1e9)<400))
+const soft=(...v)=>{const ok=soft48(...v);if(!ok)skip48=true;return ok}
+function soft48(p,scene,o,had){
  if(known.has(p)||G.Shade47?.ready(p.program)||!(scene?.children?.length>1)/* 장면 없이 그리면 three 가 children 없는 빈 장면을 넘김 → 지하 2~5층이 안 열렸음(12/30) */||!(o.isMesh||o.isPoints||o.isLine||o.isSprite))return true
- if(had&&(R.getRenderTarget()||drawn.has(o)))return keep46(p)/* 화면에 바로 그리는 층(지하 1층)에서 아직 한 번도 안 보인 물건은 아래처럼 늦게 나타나게 */
+ if(had&&!crowd46(o,p)&&(R.getRenderTarget()||drawn.has(o)))return keep46(p,o,scene)/* 화면에 바로 그리는 층(지하 1층)에서 아직 한 번도 안 보인 물건은 아래처럼 늦게 나타나게 */
  const t=performance.now(),at=pend46.get(p)
  if(ready46(p)){// 다 된 것도 처음 그리는 순간이 무거우므로 한 장에 하나만
   if(!came46||at!==undefined&&t-at>LATE){came46=true;return true}
   if(at===undefined)pend46.set(p,t)
   return false
  }
- if(at===undefined){pend46.set(p,t);stats.soft=(stats.soft||0)+1;return false}
- return over46(p,t,at)
+ if(at===undefined){pend46.set(p,t);stats.soft=(stats.soft||0)+1;if(crowd46(o,p)){stats.crowd=(stats.crowd||0)+1;held46.push({why:'사람만 늦게',ms:0,at:Math.round(t),what:(o.name||o.material.name)+(G.Link46?.waits(p.program)?'/줄':'')});if(held46.length>20)held46.shift()}return false}
+ return crowd46(o,p)?false/* 사람 묶음은 다 될 때까지 기다렸다 나옴: 억지로 그리면 화면이 1.5초 멈췄음 */:over46(p,t,at)
 }
 function softly(go){
  if(!go){if(!mute46)shots++;mute46?.()}
@@ -625,7 +640,7 @@ function queued(){
  if(!fence46)return false
  if(fence46.f&&gl.getSyncParameter(fence46.f,gl.SYNC_STATUS)!==gl.SIGNALED&&performance.now()-fence46.t<8000)return true
  if(fence46.f)gl.deleteSync(fence46.f)
- fence46=null
+ log46('카드',fence46.t,'남은 '+guard46);fence46=null
  return false
 }
 // 화면이 다 그려져 멈춘 때까지 기다림(사진 찍는 검사용). 검사는 정해진 초 대신 이것을 기다릴 것
