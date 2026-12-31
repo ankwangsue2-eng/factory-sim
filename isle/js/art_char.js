@@ -685,11 +685,16 @@
     }
     return LT.m.get(p.id) || l;
   };
+  // 같은 나라에 산 장수끼리 얼굴이 겹치지 않게 자리를 하나씩 나눠 줌. 처음 한 번 정해 사람에 적어 두므로(p.seat) 저장 뒤에도 같은 얼굴
+  function seatOf(p, f, S, n) {
+    const l = (S || ISLE.S || {}).people, q = l && typeof p.id === 'number' ? l.find(o => o.id === p.id) : null; if (!q) return A.look(p, S).id % n; if (q.seat != null) return q.seat % n;
+    const c = Array(n).fill(0); for (const o of l) if (o !== q && o.seat != null && o.nation === q.nation && o.died == null && isF(o.sex) === f) c[o.seat % n]++; let b = A.look(q, S).id % n; for (let i = 0; i < n; i++) if (c[i] < c[b]) b = i; q.seat = b; return b;
+  }
   A.faceSlot = function (p, era, age, S) {
     const T = (ISLE.FACE_SLOTS || {})[era], f = isF(p.sex), l = A.look(p, S), st = age >= 58 ? 2 : age >= 36 ? 1 : 0; if (T) { const c = T[f ? 'f' : 'm'][st]; return c[l.id % c.length]; }
     if (p.ruler) return 8 + st * 2 + (f ? 1 : 0);
     if (age < (f ? 15 : 17)) return 7;
-    if (p.general && st < 2) { if (f) return l.id % 3 === 0 ? [1, 3][st] : 15; return st === 0 ? (l.id % 2 ? 14 : 0) : l.id % 5 === 1 || l.id % 5 === 3 ? 2 : l.id % 2 ? 14 : 6; }
+    if (p.general) { const G = f ? [[15, 15, 15], [1, 1, 5], [3, 3, 3]] : [[14, 14, 14], [0, 0, 4], [6, 6, 6], [2, 2, 2]]; return G[seatOf(p, f, S, G.length)][st]; } // 자리마다 얼굴 칸이 서로 안 겹침
     return f ? [1, 3, 5][st] : st === 1 ? (l.face === 1 || l.face === 2 || l.face === 3 ? 2 : 6) : [0, 0, 4][st];
   };
   function dressFace(im, era, slot, p, ab, mood, look) {

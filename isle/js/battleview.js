@@ -87,7 +87,7 @@
   const nation = u => { if (u.nation === -2 && V.req && V.req.foe) return String(V.req.foe); const n = V.S.nations && V.S.nations.find(q => q.id === u.nation) || (u.nation === -2 && ISLE.Outside && ISLE.Outside.nation && ISLE.Outside.nation(V.S)); return n ? n.name : u.side === 'att' ? '쳐들어온 쪽' : '지키는 쪽'; };
   function face(u, css, mood) {
     if (u.prop) return el('span', { cls: 'bv-face', c: '#8d5f17' }, (() => { const c = blank(24, 24), x = cx(c); drawProp(x, 1, u, 12, 23); return show(c, 48); })());
-    const p = person(u) || { id: 'x' + u.id, name: u.name, sex: u.sex, face: u.face, cls: u.cls, nation: u.nation, house: null, general: true, born: (V.S.year || 0) - 30 };
+    let p = person(u) || { id: 'x' + u.id, name: u.name, sex: u.sex, face: u.face, cls: u.cls, nation: u.nation, house: null, general: true, born: (V.S.year || 0) - 30 }; const N0 = p.ruler && V.S.nations && V.S.nations.find(q => q.id === p.nation); if (N0 && N0.era > 0 && N0.era < 5 && /공화국|민주국|독재|귀족정/.test(N0.gov)) p = Object.assign({}, p, { ruler: false, general: false });
     let c = art('portrait', p, { era: u.era, mood, color: u.color, S: V.S });
     if (!c) { const f = sprite(u, false).idle(0).c; c = blank(24, 24); const hi = f.width / 32; cx(c).drawImage(f, 4 * hi, 0, 24 * hi, 24 * hi, 0, 0, 24, 24); }
     return el('span', { cls: 'bv-face', c: col(u).main, css: css !== 48 ? `width:${css + 4}px;height:${css + 4}px` : '' }, fill(c, css));
@@ -228,7 +228,9 @@
       if (o.kind === 'gate' && k === 1) continue; R(q.p ? 3 : 9, 0, q.p ? 26 : 22, 4, '#1e1420'); R(q.p ? 4 : 10, 1, q.p ? 24 : 20, 2, '#5a4a4c'); R(q.p ? 4 : 10, 1, Math.max(d.hp > 0 ? 1 : 0, Math.round((q.p ? 24 : 20) * k)), 2, k < .3 && bl ? '#fff3c4' : mine ? '#6fd84c' : '#e8453a'); if (q.p) continue;
       const u = q.u, kk = Math.max(1, Math.round(s / 2)), ic = v.ic[u.cls] || (v.ic[u.cls] = art('icon', u.cls, 16)), b = 16 * kk + 2 * s; if (ic) { x.fillStyle = '#1e1420'; x.fillRect(X * s, (Y + 4) * s - b, b, b); x.fillStyle = mine ? '#f1e2bd' : '#f0b49a'; x.fillRect(X * s + s, (Y + 5) * s - b, b - 2 * s, b - 2 * s); x.drawImage(ic, X * s + s, (Y + 5) * s - b, 16 * kk, 16 * kk); }
       if (u.boss) { R(24, -27, 7, 5, '#1e1420'); R(25, -26, 1, 3, '#ffd75a'); R(27, -26, 1, 3, '#ffd75a'); R(29, -26, 1, 3, '#ffd75a'); R(25, -24, 5, 1, '#e3ae45'); }
-      (u.buffs || []).slice(0, 3).forEach((bf, i) => { R(1, -27 + i * 6, 5, 5, '#1e1420'); R(2, -26 + i * 6, 3, 3, { shield: '#fff3dc', brace: '#f7d469', rally: '#f08a6c', pin: '#8d95b3', mark: '#ff5a3c' }[bf.k] || '#fff'); });
+      (u.buffs || []).slice(0, 2).forEach((bf, i) => { // 걸린 효과: 방패·위 화살표·아래 화살표·과녁 모양
+        const g = { rally: ['..k..', '.kyk.', 'kyyyk', '.kyk.', '.kkk.'], pin: ['.kkk.', '.krk.', 'krrrk', '.krk.', '..k..'], mark: ['kk.kk', 'krkrk', '.krk.', 'krkrk', 'kk.kk'] }[bf.k] || ['kkkkk', 'kbwbk', 'kbwbk', '.kbk.', '..k..'], C = { k: '#1e1420', y: '#f7d469', r: '#ff6a4c', b: '#4f8fd0', w: '#fff3dc' }; g.forEach((l, y) => { for (let a = 0; a < 5; a++) if (l[a] !== '.') R(1 + a, -26 + i * 7 + y, 1, 1, C[l[a]]); });
+      });
     }
     if (m && m.tg) for (const t of m.tg) corners(x2(x, sh), t, bl ? '#fff' : '#ff7a5a', bl ? 0 : 2); if (v.cur) corners(x2(x, sh), v.cur, '#fff6d8', bl ? 0 : 1); if (m && m.link) link(x2(x, sh), m.link[0], m.link[1]);
     if (v.finger && v.st !== 'busy') { x2(x, sh); corners(x, v.finger, bl ? '#fff' : '#ffe27a', bl ? -2 : 1); hand(x, v.finger); }
@@ -454,7 +456,7 @@
   }
   function drawCut() {
     const v = V, c = v.cut, x = c.cv.getContext('2d'), s = c.s, sh = calm() ? 0 : Math.round(Math.sin(v.time * 75) * c.shake) * s; x.imageSmoothingEnabled = false; x.setTransform(1, 0, 0, 1, sh, Math.round(sh / 3)); x.drawImage(c.bg, 0, 0, c.bg.width, c.bg.height, Math.round((c.vw - 320) / 2) * s, 0, 320 * s, 180 * s);
-    for (const o of [c.R, c.L].sort((a, b) => (a.anim === 'attack') - (b.anim === 'attack'))) { const X = Math.round(o.x - o.dir * o.kick); if (o.gone) continue; x.fillStyle = 'rgba(24,18,40,.34)'; const w = o.u.mt ? 44 : 22; x.fillRect((X - w) * s, (o.y - 2) * s, 2 * w * s, 4 * s); x.fillRect((X - w + 5) * s, (o.y - 4) * s, (2 * w - 10) * s, 8 * s); const f = o.spr[o.anim](o.anim === 'idle' ? Math.floor(v.time * 5) + o.ph : o.f); blit(x, s, f, X, o.y - o.hop, o.dir < 0, { white: o.white }, true); }
+    for (const o of [c.R, c.L].sort((a, b) => (a.anim === 'attack') - (b.anim === 'attack'))) { const X = Math.round(o.x - o.dir * o.kick); if (o.gone) continue; x.fillStyle = 'rgba(24,18,40,.34)'; const w = o.u.mt ? 44 : 22; for (let j = -5; j < 5; j++) { const e = Math.round(w * Math.sqrt(1 - Math.pow((j + .5) / 5, 2)) / 2) * 2; x.fillRect((X - e) * s, (o.y + j) * s, 2 * e * s, s); } /* 둥근 그림자 */ const f = o.spr[o.anim](o.anim === 'idle' ? Math.floor(v.time * 5) + o.ph : o.f); blit(x, s, f, X, o.y - o.hop, o.dir < 0, { white: o.white }, true); }
     for (const p of c.shots) drawShot(x, s, p); c.fx.draw(x, s); if (c.flash > 0) { x.fillStyle = `rgba(255,246,214,${c.flash})`; x.fillRect(-20 * s, -20 * s, c.cv.width + 40 * s, c.cv.height + 40 * s); }
     for (const n of c.nums) { const k = Math.min(1, n.t * 3), y = n.y - Math.sin(k * 1.57) * 16; digits(x, s, n.txt, n.x, y, n.crit ? '#ffd75a' : '#fff', n.crit ? 4 : 3); if (n.crit || n.pals) label(x, s, n.crit ? '치명타!' : '협공!', n.x, y - 11, n.crit ? 23 : 19, n.crit ? '#ffd75a' : '#ffe9b0'); }
   }

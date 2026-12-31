@@ -7,3 +7,5 @@
 아티팩트 slug 0dbbe113-13ca-46f8-976c-628ee9cf03d2 (비공개) — 올리기: sh pack.sh → publish_files(isle_pub 전체, base_version=get_artifact). 첫 판 22:46
 23:09 둘째 판
 00:11 셋째 판 올림. 도안팀 32번 쪽지(결과3) 보냄. 남은 것: people(멸망·띠 싸움), ui2(옛 카드·띠), 그 뒤 qa 2차
+01:16 다섯째 판 준비: ui2(누수 등)·qa2 진행 중. 서버 다시 시작됨 → http.server 8931/8932 다시 켜기
+01:50 다섯째 판 꾸려 시험 통과(오류 0). 올리기는 승인 창이 답 없이 닫혀 아직. qa_2.md 지적 고치기: logic2(world·people), story2(events·outside), ui2(얼굴·ui·battleview)
