@@ -84,7 +84,7 @@
   const icon = (n, s) => { const c = art('icon', n, 16); return c ? show(c, s || 16, 'ic') : null; };
   const col = u => { const c = u && u.color; return typeof c === 'number' ? ISLE.COLORS[((c % 8) + 8) % 8] : c && c.main ? c : { main: typeof c === 'string' ? c : '#7d6a4c', dark: '#3b2c1c', light: '#e5d3a5' }; };
   const person = u => u.hid != null && V.S.people ? V.S.people.find(p => p.id === u.hid) : null;
-  const nation = u => { const n = V.S.nations && V.S.nations.find(q => q.id === u.nation) || (u.nation === -2 && ISLE.Outside && ISLE.Outside.nation && ISLE.Outside.nation(V.S)); return n ? n.name : u.side === 'att' ? '쳐들어온 쪽' : '지키는 쪽'; };
+  const nation = u => { if (u.nation === -2 && V.req && V.req.foe) return String(V.req.foe); const n = V.S.nations && V.S.nations.find(q => q.id === u.nation) || (u.nation === -2 && ISLE.Outside && ISLE.Outside.nation && ISLE.Outside.nation(V.S)); return n ? n.name : u.side === 'att' ? '쳐들어온 쪽' : '지키는 쪽'; };
   function face(u, css, mood) {
     if (u.prop) return el('span', { cls: 'bv-face', c: '#8d5f17' }, (() => { const c = blank(24, 24), x = cx(c); drawProp(x, 1, u, 12, 23); return show(c, 48); })());
     const p = person(u) || { id: 'x' + u.id, name: u.name, sex: u.sex, face: u.face, cls: u.cls, nation: u.nation, house: null, general: true, born: (V.S.year || 0) - 30 };
@@ -301,8 +301,9 @@
   }
   function tapCell(c) {
     const v = V, B = v.B; if (!v || v.over || v.st === 'busy') return; const on = B.units.find(u => u.alive && (v.sel === u && v.at ? v.at : u).x === c.x && (v.sel === u && v.at ? v.at : u).y === c.y) || B.props.find(p => p.alive && p.x === c.x && p.y === c.y);
-    if (v.st === 'confirm') { if (on && on === v.tgt) return doIt(); return v.back(); }
-    if (v.st === 'target') { if (on && v.list.includes(on)) return forecast(on, v.kind, v.skill, targetBack); return; }
+    const at = (v.list || []).find(t => t.x === c.x && t.y === c.y), land = v.kind === 'skill' && v.skill && BT().skillInfo(v.skill).k === 'tile'; // 숲·다리 칸은 장수가 아니라 자리로 찾음
+    if (v.st === 'confirm') { if (land && v.tgt && v.tgt.x === c.x && v.tgt.y === c.y) return doIt(); if (land && at) return forecast(at, v.kind, v.skill, v.back); if (on && on === v.tgt) return doIt(); return v.back(); }
+    if (v.st === 'target') { if (land) { if (at) forecast(at, v.kind, v.skill, targetBack); return; } if (on && v.list.includes(on)) return forecast(on, v.kind, v.skill, targetBack); return; }
     if (v.st === 'menu') { if (on && on.side !== v.me) { const l = BT().targets(B, v.sel, v.at.x, v.at.y); if (l.includes(on)) return forecast(on, 'attack', null, menu); } return; }
     if (v.st === 'ask') return; snd('tap');
     if (v.st === 'sel') {
@@ -324,11 +325,12 @@
   }
   let targetBack = () => { };
   function choose(kind, skill, list) {
-    const v = V; v.kind = kind; v.skill = skill; v.list = list; if (list.length === 1) return forecast(list[0], kind, skill, menu); v.st = 'target'; const ally = list[0].side === v.me; v.mark = { tg: list, [ally ? 'green' : 'red']: list }; targetBack = () => choose(kind, skill, list);
+    const v = V; v.kind = kind; v.skill = skill; v.list = list; const s = skill && BT().skillInfo(skill); if (list.length === 1) return forecast(list[0], kind, skill, menu); v.st = 'target'; if (s && s.k === 'tile') { v.mark = { tg: list, red: list }; targetBack = () => choose(kind, skill, list); return low(hint(s.on === 'bridge' ? '어느 다리를 끊을까요? 지도에서 붉은 칸을 누르세요.' : '어느 숲에 불을 놓을까요? 지도에서 붉은 칸을 누르세요.'), el('div', { cls: 'bv-g' }, btn('뒤로', menu, { cls: 'pale', ic: 'close', id: 'bv-back' }))); } const ally = list[0].side === v.me; v.mark = { tg: list, [ally ? 'green' : 'red']: list }; targetBack = () => choose(kind, skill, list);
     low(hint(ally ? '누구에게 할까요? 초록 칸의 동료를 누르세요.' : '누구를 칠까요? 붉은 칸의 상대를 누르세요.'), el('div', { cls: 'bv-g' }, list.slice(0, 5).map(t => btn(t.name, () => forecast(t, kind, skill, targetBack), { cls: 'bv-tg' })), btn('뒤로', menu, { cls: 'pale', ic: 'close', id: 'bv-back' })));
   }
   function forecast(d, kind, skill, back) {
     const v = V, B = v.B, u = v.sel, p = v.at || u, s = skill && BT().skillInfo(skill), bad = d.side !== u.side; v.st = 'confirm'; v.kind = kind; v.skill = skill; v.tgt = d; v.back = back; const dp = d === u ? p : d; v.mark = { [bad ? 'red' : 'green']: [dp], tg: [dp] }; v.cur = p; let body;
+    if (s && s.k === 'tile') { const l = v.list && v.list.length > 1 ? v.list : [d]; v.mark = { red: l, tg: [d] }; body = [icon(s.on === 'bridge' ? 'down' : 'fire', 32), el('div', { cls: 'm', css: 'flex:1;min-width:0' }, el('b', {}, s.name), el('small', { css: 'display:block;white-space:normal;font-size:14px;line-height:1.4' }, s.d + '.'))]; low(el('div', { cls: 'bv-fc px' }, el('div', { css: 'display:flex;align-items:center;gap:10px;padding:4px 6px' }, body), el('div', { cls: 'bv-two' }, btn('뒤로', back, { cls: 'pale', id: 'bv-no' }), btn(s.on === 'bridge' ? '끊기' : '불 놓기', doIt, { cls: 'main', ic: s.on === 'bridge' ? 'down' : 'fire', id: 'bv-yes' })))); return glow('#bv-yes'); }
     if (bad) {
       const f = BT().forecast(B, u, d, { x: p.x, y: p.y, skill }), tot = f.dmg * f.times, side = (q, cut, big, sm, r, no) => el('div', { cls: 'bv-p' + (r ? ' r' : '') }, face(q, 48), el('div', { cls: 'm' }, el('b', {}, q.name), hpBar(q.hp, q.mhp, cut, foeOf(q)), el('em', { cls: no ? 'no' : '' }, big), el('small', {}, sm)));
       if (f.splash.length && s) v.mark.red = [d].concat(f.splash.map(q => BT().unit(B, q.d)));
@@ -471,7 +473,7 @@
   /* ───────── 여닫기 ───────── */
   function open(B, o) {
     if (V) close(); o = o || {}; if (!document.getElementById('bv-css')) { const c = document.createElement('style'); c.id = 'bv-css'; c.textContent = CSS; document.head.append(c); }
-    const me = o.playerSide === undefined ? B.playerSide || null : o.playerSide, v = V = { B, S: o.S || ISLE.S || {}, me, auto: !!o.auto || !me, onDone: o.onDone, onOver: o.onOver, onTurn: o.onTurn, d: {}, spr: {}, ic: {}, waits: [], floats: [], shots: [], snaps: [], fx: Fx(), shake: 0, time: 0, last: performance.now(), font: getComputedStyle(document.documentElement).getPropertyValue('--title').trim() || 'sans-serif', logs: [], stop: 0, speed: LAST.speed, cutOn: LAST.cut, st: 'busy', msg: '', undone: !!o.undone, turbo: false };
+    const me = o.playerSide === undefined ? B.playerSide || null : o.playerSide, v = V = { B, S: o.S || ISLE.S || {}, req: o.req || null, me, auto: !!o.auto || !me, onDone: o.onDone, onOver: o.onOver, onTurn: o.onTurn, d: {}, spr: {}, ic: {}, waits: [], floats: [], shots: [], snaps: [], fx: Fx(), shake: 0, time: 0, last: performance.now(), font: getComputedStyle(document.documentElement).getPropertyValue('--title').trim() || 'sans-serif', logs: [], stop: 0, speed: LAST.speed, cutOn: LAST.cut, st: 'busy', msg: '', undone: !!o.undone, turbo: false };
     for (const u of B.units) if (u.nation === -2 && ISLE.Outside && ISLE.Outside.nation) u.color = ISLE.Outside.nation(v.S).color; v.tut = 0; try { if (me && !o.auto && localStorage.getItem('isle_bv_seen') !== '1') v.tut = 3; } catch (e) { } v.nm = {}; for (const s of ['att', 'def']) { const u = B.units.find(q => q.side === s); v.nm[s] = u ? nation(u) : ''; } if (v.nm.att === v.nm.def) v.nm = { att: v.nm.att + ' (침)', def: v.nm.def + ' (지킴)' };
     for (const u of B.units) v.spr[u.id] = sprite(u, false); if (me && B.side === me) v.snaps.push(BT().clone(B));
     v.cv = el('canvas', { 'aria-label': '싸움터' }); v.fieldEl = el('div', { cls: 'bv-field' }, v.cv); v.stripEl = el('div', { cls: 'bv-strip', role: 'img', 'aria-label': '움직일 차례' }); v.turnEl = el('b', { cls: 'num' }); v.infoEl = el('div', { cls: 'bv-info px' }); v.lowEl = el('div', { cls: 'bv-low wood' });

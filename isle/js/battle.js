@@ -167,7 +167,7 @@
     const eA = clamp(req.eraA | 0, 0, 6), eD = clamp(req.eraD | 0, 0, 6), top = Math.max(eA, eD), field = FIELDS.includes(req.field) ? req.field : 'plain', ps = opt.playerSide || null;
     const B = { id: req.id, w: W, h: H, seed, rs: seed >>> 0, req, tiles: [], units: [], props: [], fires: [], smoke: [], turn: 1, side: 'att', over: null, field, season: req.season || 'summer', era: { att: eA, def: eD }, playerSide: ps, foeBrain: opt.brain || 'easy', weather: 'clear', ver: 0, start: [] };
     const rnd = R(B); for (let i = 0; i < 4; i++) rnd();
-    const sk0 = req.small || SMALL.includes(req.field) ? smallKind(req) : null; let pool = MAPS.filter(m => sk0 ? m.sm === sk0 : !m.sm && m.f === field); if (sk0 && pool.some(m => m.f === field)) pool = pool.filter(m => m.f === field);
+    const sk0 = req.small || SMALL.includes(req.field) ? smallKind(req) : null; let pool = MAPS.filter(m => sk0 ? m.sm === sk0 : !m.sm && m.f === field); if (sk0 && pool.some(m => m.f === field)) pool = pool.filter(m => m.f === field); else if (sk0) pool = pool.filter(m => m.f !== 'town');
     const mp = opt.map != null ? MAPS[opt.map] : rnd.pick(pool), fx = rnd.chance(.5), fy = ps === 'def';
     B.map = MAPS.indexOf(mp); B.place = mp.n; const sm = B.small = mp.sm || null; if (sm) B.field = mp.f;
     const T = c => [fx ? W - 1 - c[0] : c[0], fy ? H - 1 - c[1] : c[1]];
@@ -189,13 +189,13 @@
     if (c && g.kind === 'seize') B.tiles[c[1] * W + c[0]] = 'throne'; else if (c && g.kind === 'protect') B.tiles[c[1] * W + c[0]] = 'camp'; else if (c && g.kind === 'escape') B.tiles[c[1] * W + c[0]] = 'road';
     const city = S && S.cities && req.city != null && (typeof req.city === 'object' ? req.city : S.cities.find(q => q.id === req.city)), wl = clamp(city && city.wall || 0, 0, 3);
     B.tiles.forEach((t, i) => { if (t === 'gate') B.props.push({ id: 'g' + i, prop: true, kind: 'gate', side: 'def', name: top >= 5 ? '바리케이드' : top ? '성문' : '울타리 문', x: i % W, y: i / W | 0, hp: 18 + wl * 4, mhp: 18 + wl * 4, def: 2, alive: true }); });
-    if (g.kind === 'protect') B.props.push({ id: 'store', prop: true, kind: 'store', side: 'def', name: top >= 5 ? '보급 창고' : '곡식 창고', x: c[0], y: c[1], hp: sm ? 40 : 60, mhp: sm ? 40 : 60, def: 2, alive: true });
+    if (g.kind === 'protect') B.props.push({ id: 'store', prop: true, kind: 'store', side: 'def', name: top >= 5 ? '보급 창고' : '곡식 창고', x: c[0], y: c[1], hp: sm ? (req.att === -2 ? 56 : 40) : 60, mhp: sm ? (req.att === -2 ? 56 : 40) : 60, def: 2, alive: true });
     // 사람 수와 힘: 병력 비로 한 명 더·덜, 남는 차이는 체력으로
     const tA = Math.max(1, req.attTroops || 1), tD = Math.max(1, req.defTroops || 1), rt = Math.log2(tA / tD), big = Math.max((req.attHeroes || []).length, (req.defHeroes || []).length) >= 5 ? 5 : 4;
     const raid = !sm && req.att < 0, none = sm && !((ps === 'att' ? req.defHeroes : req.attHeroes) || []).length; if (raid && !opt.brain) B.foeBrain = 'normal'; B.garrison = !sm && rt > .55; // 지키는 쪽이 많이 적으면 버티기
     const num = s => sm ? clamp(Math.max(3, big === 5 ? 4 : Math.max((req.attHeroes || []).length, (req.defHeroes || []).length)) + (sm !== 'duel' && (s === 'att' ? rt : -rt) > 1.2 ? 1 : 0), 3, 4) : clamp(big + (s === 'att' ? 1 : -1) * (rt > 1.2 ? 1 : rt < -1.2 ? -1 : 0) + (ps && s !== ps ? 1 : 0), 3, ps && s !== ps ? 6 : 5);
     const lv = ids => { const l = (ids || []).map(i => typeof i === 'object' ? i : S && S.people && S.people.find(p => p.id === i)).filter(Boolean).map(p => p.level || 1); return l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0; };
-    const la = lv(req.attHeroes), ld = lv(req.defHeroes), str = s => clamp(Math.pow(2, (s === 'att' ? 1 : -1) * (sm === 'duel' ? 0 : rt) * .13), .8, 1.25) * (ps && s !== ps ? (raid ? ENR : none ? ENN : sm ? ENS : EN) : 1);
+    const la = lv(req.attHeroes), ld = lv(req.defHeroes), str = s => clamp(Math.pow(2, (s === 'att' ? 1 : -1) * (sm === 'duel' ? 0 : rt) * .13), .8, 1.25) * (ps && s !== ps ? (raid ? ENR : none ? (ps === 'att' ? 1.06 : g.kind === 'protect' ? .98 : ENN) : sm ? ENS : EN) : 1);
     for (const s of ['att', 'def']) B.units.push(...team(B, req, S, s, num(s), str(s), (s === 'att' ? la || ld : ld || la) || 5, rnd));
     // 자리: 앞줄(창·칼·말), 뒷줄(활·포·치료)
     const taken = new Set(B.props.map(p => p.y * W + p.x)); if (c) taken.add(c[1] * W + c[0]);

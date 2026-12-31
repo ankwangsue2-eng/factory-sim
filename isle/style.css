@@ -343,6 +343,16 @@ button.item:active{background:var(--paper-lo)}
 .pg .btn:first-child .ic{transform:scaleX(-1)}
 .dots{display:flex;gap:8px}.dots i{width:10px;height:10px;background:var(--edge);box-shadow:0 0 0 2px var(--paper-lo)}.dots i.on{background:var(--gold)}
 #pno{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+/* 돌아온 옛일 */
+.old{align-self:center;display:flex;align-items:center;gap:10px;width:92%;padding:5px 10px 5px 6px;margin-bottom:-6px;background:#d9c08c;color:var(--ink);box-shadow:0 -3px 0 var(--edge),0 3px 0 var(--edge),-3px 0 0 var(--edge),3px 0 0 var(--edge),inset 0 0 0 2px #b89a5c;animation:evin .24s .05s both}
+.old .oa canvas{width:88px!important;height:44px!important;image-rendering:auto;filter:sepia(.55);box-shadow:0 0 0 2px var(--edge)}
+.old small{display:flex;align-items:center;gap:5px;font-size:13px;line-height:1.35}.old b{display:block;font:400 var(--f17)/1.25 var(--title)}
+#ban.echo small{display:block;font-size:13px;color:var(--ink2)}
+.deal.done .old{transform:translateY(-120vh);transition:transform .3s ease-in;animation:none}
+.t1 .ev .pic{height:104px;overflow:hidden;align-items:center}.t1 .table{gap:9px;padding-top:6px;padding-bottom:6px}.t1 .pc{min-height:0}
+.t2 .ev .pic{height:64px}.t2 .ask{font-size:15px;line-height:1.45;padding:2px 4px}.t2 .pcin{gap:3px;padding-top:5px}
+.t3 .pci{height:40px;width:48px;overflow:hidden}.t3 .ev .pic{display:none}
+body.sk #toasts{top:calc(250px + var(--st))}
 /* 작은 말풍선 */
 .bub{position:absolute;max-width:min(270px,80vw);padding:8px 12px;font-size:15px;line-height:1.5;z-index:2;animation:pop .18s steps(3)}
 .bub::after{content:'';position:absolute;left:var(--ax);bottom:-12px;width:12px;height:12px;background:var(--paper);box-shadow:-3px 0 0 var(--edge),3px 0 0 var(--edge),0 3px 0 var(--edge)}
@@ -365,12 +375,12 @@ button.item:active{background:var(--paper-lo)}
 .table{width:100%;max-width:470px;min-height:100%;display:flex;flex-direction:column;justify-content:center;gap:16px;padding:calc(12px + var(--st)) 12px calc(12px + var(--sb))}
 .ev,.pc,.back{border:0;padding:8px;color:var(--ink);background:linear-gradient(var(--stud),var(--stud)) 3px 3px/5px 5px,linear-gradient(var(--stud),var(--stud)) calc(100% - 3px) 3px/5px 5px,linear-gradient(var(--stud),var(--stud)) 3px calc(100% - 3px)/5px 5px,linear-gradient(var(--stud),var(--stud)) calc(100% - 3px) calc(100% - 3px)/5px 5px,var(--b2);background-repeat:no-repeat;
   box-shadow:0 -4px 0 var(--edge),0 4px 0 var(--edge),-4px 0 0 var(--edge),4px 0 0 var(--edge),inset 0 3px 0 var(--b1),inset 3px 0 0 var(--b1),inset 0 -3px 0 var(--b3),inset -3px 0 0 var(--b3),0 12px 0 rgba(0,0,0,.3)}
-.ev{animation:evin .34s cubic-bezier(.2,.9,.3,1.15) both}
+.ev{animation:evin .24s cubic-bezier(.2,.9,.3,1.1) both}
 .evin,.pcin,.backin{display:block;background:var(--paper);box-shadow:0 0 0 3px var(--edge),inset 0 3px 0 var(--paper-hi)}
 .evin{padding:9px 8px 4px}
 #modal .ev h2{font-size:var(--f24)}
 .hand{display:flex;justify-content:center;align-items:stretch;gap:12px;padding:0 2px 6px}
-.pc{flex:1 1 0;min-width:0;max-width:150px;min-height:212px;display:flex;cursor:pointer;touch-action:none;position:relative;transition:transform .16s cubic-bezier(.2,.8,.3,1.4);animation:pcin .36s cubic-bezier(.2,.8,.3,1.1) var(--d) both;will-change:transform;font:inherit}
+.pc{flex:1 1 0;min-width:0;max-width:150px;min-height:212px;display:flex;cursor:pointer;touch-action:none;position:relative;transition:transform .16s cubic-bezier(.2,.8,.3,1.4);animation:pcin .26s cubic-bezier(.2,.8,.3,1.1) var(--d) both;will-change:transform;font:inherit}
 .hand.n2 .pc{max-width:172px}
 .pcin{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:7px;padding:9px 2px 7px}
 .pci{display:grid;place-items:center;width:64px;height:60px;flex:none;background:var(--paper-lo);box-shadow:inset 0 0 0 3px var(--line)}
@@ -397,13 +407,14 @@ button.item:active{background:var(--paper-lo)}
 .backin h2{font-size:var(--f20)!important;text-align:left!important}
 .backin .res{padding:14px 2px 10px}
 .stamp{flex:none;padding:5px 8px;font:400 var(--f20)/1.1 var(--title);color:var(--red);box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 5px var(--paper),inset 0 0 0 6px var(--red);animation:stamp .22s cubic-bezier(.6,0,.9,.4) .42s both}
-@keyframes evin{from{transform:translateY(-70vh) rotate(-5deg)}}
-@keyframes pcin{from{transform:translateY(80vh) rotate(16deg)}}
+@keyframes evin{from{transform:translateY(-26vh);opacity:0}}
+@keyframes pcin{from{transform:translateY(60vh) rotate(12deg)}}
 @keyframes spin{to{transform:translate(var(--tx),var(--ty)) scale(1.5) rotateY(90deg)}}
 @keyframes open{from{transform:rotateY(-90deg) scale(.85)}}
 @keyframes stamp{from{transform:rotate(12deg) scale(3.4);opacity:0}30%{opacity:1}}
 
 @media (min-width:860px){
+  #skirm{right:404px}
   .pg{display:none}#relay{bottom:auto;height:250px}
   #rankw{margin:8px 0}#more{display:none}
   #top{right:392px}
@@ -421,3 +432,6 @@ button.item:active{background:var(--paper-lo)}
 @media (max-height:719px){.ev .pic{height:90px;overflow:hidden;align-items:center}.evin{padding-top:6px}.table{gap:9px;padding-top:8px;padding-bottom:6px}.pc{min-height:170px}.pcin{gap:4px;padding-top:6px}.pci{height:52px}#modal .ev h2{font-size:var(--f20)}.ask{padding:3px 4px 5px;font-size:15px}.pc b{font-size:17px}}
 @media (max-height:700px) and (max-width:859px){.card{padding:9px 12px;gap:5px}.logo p{margin-top:20px}#title{padding-top:5vh}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-delay:0s!important;transition-duration:.01s!important}#chip i{animation-duration:5s!important}}
+.old small{white-space:nowrap}.t2 .old .oa canvas{width:64px!important;height:32px!important}.t2 .old{padding-top:3px;padding-bottom:3px}
+.t3 .pci canvas{width:32px!important;height:32px!important}
+.hist li .ic{display:inline-block;vertical-align:-2px;margin-right:5px}
