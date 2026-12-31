@@ -5,3 +5,5 @@
 공개: 비공개 아티팩트로 publish_files(index.html, style.css, js/*, assets/manifest.js, assets/cut/*).
 광수 주문: 카드 손맛(22:28), 수시 보고(22:21), 시작은 자연뿐, 균일.
 아티팩트 slug 0dbbe113-13ca-46f8-976c-628ee9cf03d2 (비공개) — 올리기: sh pack.sh → publish_files(isle_pub 전체, base_version=get_artifact). 첫 판 22:46
+23:09 둘째 판
+00:11 셋째 판 올림. 도안팀 32번 쪽지(결과3) 보냄. 남은 것: people(멸망·띠 싸움), ui2(옛 카드·띠), 그 뒤 qa 2차
