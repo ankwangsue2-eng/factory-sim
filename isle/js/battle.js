@@ -1,0 +1,442 @@
+/* ISLE.Battle — 턴제 칸 싸움 규칙과 상대 머리 (DOM 없음, B는 전부 JSON으로 저장·복사 가능)
+ 쓰는 법
+  B=create(req,S,{playerSide:'att'|'def'|null,seed})  플레이어 쪽이 늘 아래. tiles[y*8+x]='grass'...
+  moves(B,u)→[{x,y,cost}] / path(B,u,x,y)→[{x,y}..] / targets(B,u,x,y,skill)→[장수 또는 물건(성문·창고, prop:true)]
+     skill: 없음=보통 공격, 'heal'=치료, 그 밖 특기 id. 자기에게 쓰는 특기는 [자기]
+  forecast(B,a,d,{x,y,skill})→{dmg,times,crit,back,kill,adv(1/0/-1),note,notes,splash}  act는 이 값 그대로 실행
+  act(B,uid,{move:{x,y},kind,skill,target:uid})→사건들. aiNext(B,side)→{uid,move,kind,skill,target}|null → act(B,n.uid,n)
+  endSide(B)→사건들. threat(B,side)=side 편이 칠 수 있는 칸 [{x,y,n}]. intent(B)=지금 그대로 차례를 넘기면 적이 할 일
+  B.props 성문·창고, B.fires 불, B.smoke 연막, B.over=결과(끝났을 때), skillInfo(id), autoRun(req|B,S,opt)→결과 */
+(function (root) {
+  const ISLE = root.ISLE = root.ISLE || {};
+  const W = 8, H = 10, N = 80, DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+  const J = (w, a, b) => ISLE.josa(w, a, b), other = s => s === 'att' ? 'def' : 'att', clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const dist = (a, b, c, d) => Math.abs(a - c) + Math.abs(b - d), inb = (x, y) => x >= 0 && y >= 0 && x < W && y < H;
+
+  /* ---------- 땅 ---------- cost: 걷기, 말, 바퀴, 장갑차 (99=못 감) */
+  const X = 99, TILE = {
+    plain: { n: '맨땅', c: [1, 1, 1, 1], v: 0 }, grass: { n: '풀밭', c: [1, 1, 1, 1], v: 0 }, forest: { n: '숲', c: [2, 3, 3, 3], v: .25 },
+    hill: { n: '언덕', c: [2, 2, 3, 2], v: .15 }, water: { n: '물', c: [X, X, X, X], v: 0 }, bridge: { n: '다리', c: [1, 1, 1, 1], v: 0 },
+    road: { n: '길', c: [1, 1, 1, 1], v: 0 }, wall: { n: '성벽', c: [1, X, X, X], v: .35 }, gate: { n: '성문', c: [1, 1, 1, 1], v: 0 },
+    stairs: { n: '계단', c: [1, X, X, X], v: .1 }, house: { n: '집', c: [1, X, X, X], v: .3 }, sand: { n: '모래', c: [1, 1, 2, 1], v: 0 },
+    snow: { n: '눈밭', c: [1, 2, 2, 1], v: 0 }, rock: { n: '바위', c: [X, X, X, X], v: 0 }, camp: { n: '진지', c: [1, 1, 1, 1], v: .1 },
+    throne: { n: '본진', c: [1, 1, 1, 1], v: .15 }, trench: { n: '참호', c: [1, 2, 3, 2], v: .35 }, wire: { n: '철조망', c: [3, X, X, 1], v: 0 },
+    rubble: { n: '잔해', c: [1, 2, 2, 2], v: .2 }, street: { n: '거리', c: [1, 1, 1, 1], v: 0 }
+  };
+  const KEY = { '.': 'plain', ',': 'grass', f: 'forest', h: 'hill', w: 'water', '=': 'bridge', r: 'road', '#': 'wall', G: 'gate', s: 'stairs', H: 'house', _: 'sand', '*': 'snow', o: 'rock', c: 'camp', T: 'throne', t: 'trench', x: 'wire', u: 'rubble', S: 'street' };
+
+  /* ---------- 밑그림 29장: 치는 쪽이 아래, 지키는 쪽이 위 ---------- g: 목표:칸 */
+  const MAPS = [
+    { f: 'plain', n: '갈림길 들판', g: 'rout hold:3,4', m: [',,.r.,,,', ',f.r..,f', '...r....', '.h.r..h.', '.hrrrrh.', '..r..r..', ',.r..r.,', 'f,r..r,f', ',.r..r.,', ',.rrrr.,'] },
+    { f: 'plain', n: '두 다리 냇가', g: 'rout hold:2,4', m: [',...r.,,', ',f..r..,', '....r.f.', '.hrrrrh.', 'ww=ww=ww', '..r..r..', '.fr..rf.', ',.rrrr.,', ',...r..,', ',,..r.,,'] },
+    { f: 'plain', n: '보리밭 창고', g: 'protect:3,1 rout', m: [',,H..H,,', ',..c...,', '..rrrr..', '.fr..rf.', ',,r,,r,,', ',,r,,r,,', '.or..ro.', '..rrrr..', ',..r...,', ',,.r..,,'] },
+    { f: 'plain', n: '돌무더기 벌판', g: 'rout escape:0,5', m: ['..,..,..', '.,....,.', '..o..f..', 'f..,,..o', '..h..,..', '.,..h..,', 'o..,,..f', '..f..o..', '.,....,.', '..,..,..'] },
+    { f: 'forest', n: '깊은 숲길', g: 'rout hold:4,5', m: [',f..r.f,', 'f...r..f', '.f.fr.f.', 'f..rr..f', '.ffr.ff.', '..frrf..', 'f.f.r.f.', '.f..r..f', 'f..rr..,', ',f.r..f,'] },
+    { f: 'forest', n: '벌목장', g: 'protect:4,1 rout', m: ['f,.H.,,f', ',...c..,', '.,f..f,.', 'f..,,..f', 'ff.oo.ff', 'f..,,..f', '.f....f.', ',..ff..,', 'f......f', 'f,.,,.,f'] },
+    { f: 'forest', n: '숲속 개울', g: 'rout escape:7,6', m: ['f,...,ff', ',.....,f', '.f..f...', 'f..f..f.', 'w=www=ww', '.,.f.,..', 'f..ff...', '.f....f.', ',..,,..,', 'ff,..,ff'] },
+    { f: 'forest', n: '사냥꾼 오두막', g: 'seize:3,1 rout', m: ['ff....ff', 'f..T..Hf', '..f..f..', '.f.,,.f.', 'f..ff..f', '.,.ff.,.', 'f......f', '.ff..ff.', '...,,...', 'f,....,f'] },
+    { f: 'hill', n: '쌍둥이 언덕', g: 'rout hold:4,4', m: [',,....,,', ',..hh..,', '........', '.hh..hh.', 'hh....hh', '.h....h.', '...oo...', '.,....,.', ',..hh..,', ',,....,,'] },
+    { f: 'hill', n: '언덕 위 진지', g: 'seize:4,2 rout', m: ['..hhhh..', '.hh..hh.', '.h..T.h.', '.hh..hh.', '..h..h..', 'o......o', '..f..f..', '.,....,.', ',......,', ',,....,,'] },
+    { f: 'hill', n: '좁은 고개', g: 'hold:3,4 rout escape:7,5', m: [',......,', '..h..h..', 'oo....oo', 'oohh.hoo', 'oh.....o', 'h..hh...', 'oo.h..oo', 'o......o', '..h..h..', ',......,'] },
+    { f: 'coast', n: '갯벌 상륙', g: 'seize:4,1 rout', m: [',,.HH.,,', ',..rT..,', 'f..rr..f', '.hh..hh.', '........', '__o__o__', '________', 'w______w', '________', 'w__ww__w'] },
+    { f: 'coast', n: '부두 창고', g: 'protect:3,1 rout', m: ['.H....H.', '...c....', '.rrrrrr.', '.r.H.Hr.', '_r____r_', '_=_ww_=_', 'w=wwww=w', '__o__o__', '________', '________'] },
+    { f: 'coast', n: '배 닿는 곶', g: 'escape:0,5 rout', m: [',,f..f,,', ',......,', '..h..h..', '.,.oo.,.', '_..,,..w', '___..__w', '_o____ww', '___oo___', '________', 'w______w'] },
+    { f: 'castle', n: '정문', g: 'seize:3,0', m: ['.H.T..H.', '..rrr...', 's..r...s', '###G####', '...r....', '.f.r..f.', '...r..o.', ',..rr..,', ',...r..,', ',,..r.,,'] },
+    { f: 'castle', n: '무너진 성벽', g: 'seize:4,0 rout', m: ['H...T..H', '...rr...', '.s.r..s.', 'u##G###u', '..,r,...', 'f..r...f', '.o.r.o..', '...r....', ',..rr..,', ',,.r..,,'] },
+    { f: 'castle', n: '다리 앞 성', g: 'seize:3,0', m: ['..HT.H..', '...r....', 's..r...s', '###G##G#', 'www=ww=w', '...r..r.', '.f.rrrr.', '...r....', ',..r...,', ',,.r..,,'] },
+    { f: 'castle', n: '바깥 창고 성', g: 'protect:4,1 seize:2,0', m: ['..T...H.', '..r.c...', '.s.rr.s.', '##G##G##', '..r..r..', '.or..ro.', '..r..r..', 'f.rrrr.f', ',..r...,', ',,.r..,,'] },
+    { f: 'castle', n: '비탈 성', g: 'seize:4,0 escape:0,4', m: ['.H..T.H.', '...rr...', '.s..r.s.', 'G###G##u', '.h..r.h.', '..h.r...', '.o..r.f.', '....r...', ',..rr..,', ',,.r..,,'] },
+    { f: 'snow', n: '얼음 골짜기', g: 'rout hold:3,4', m: ['**f..f**', '*......*', '..*oo*..', 'f.*..*.f', '**.**.**', '*.h..h.*', 'f......f', '..*oo*..', '*......*', '**f..f**'] },
+    { f: 'snow', n: '눈 덮인 마을', g: 'protect:3,1 rout', m: ['*H*..*H*', '*..c...*', '..rrrr..', '*.r.*r.*', 'H.r**r.H', '*.r.*r.*', 'f.r..r.f', '*..**..*', '*......*', '**....**'] },
+    { f: 'snow', n: '언 강 나루', g: 'rout escape:7,5 hold:5,4', m: ['*f....f*', '*..**..*', '.h....h.', '***..***', 'w=www=ww', '**.**...', '.f....f.', '*.o**o.*', '*......*', '**f..f**'] },
+    { f: 'town', n: '장터 네거리', g: 'hold:3,4 rout', m: ['HS.SS.SH', 'SS.SS.SS', 'HH.SS.HH', 'HS.SS.SH', 'SSSSSSSS', 'SSSSSSSS', 'HS.SS.SH', 'HH.SS.HH', 'SS.SS.SS', 'HS.SS.SH'] },
+    { f: 'town', n: '관청 앞길', g: 'seize:4,0 rout', m: ['HH.ST.HH', '.SSSSSS.', '.SHHHHS.', '.S.SS.S.', 'HS.SS.SH', 'HSSSSSSH', '.S.oo.S.', '.SH..HS.', '.SSSSSS.', 'H..SS..H'] },
+    { f: 'town', n: '뒷골목', g: 'escape:0,5 protect:5,1', m: ['H..SS..H', '.SSSScS.', 'HS.HH.SH', 'HS.HH.SH', '.SSSSSS.', 'SSH.uHSS', '.SH..HS.', '.SSSSSS.', 'H.S..S.H', 'H.SSSS.H'] },
+    { f: 'trench', n: '마주 선 참호', g: 'rout hold:3,4', m: ['...,,...', '..rcr...', 'ttt.tttt', '..x..x..', '.u....u.', 'u..uu..u', '..x..x..', 'tttt.ttt', '...r....', '...,,...'] },
+    { f: 'trench', n: '굽은 참호', g: 'seize:4,1 protect:3,1', m: ['..,..,..', '.u..T.u.', 'tt.tttt.', '.ttt..tt', 'xx..xx..', '.u.u..u.', '..u..u..', 'x..xx..x', '.ttt.tt.', '...,,...'] },
+    { f: 'ruin', n: '옛 신전 터', g: 'hold:4,4 rout', m: [',,u..u,,', ',..uu..,', '.o....o.', 'u..uu..u', '..u..u..', '..u..u..', 'u..uu..u', '.o....o.', ',..uu..,', ',,u..u,,'] },
+    { f: 'ruin', n: '버려진 도시', g: 'escape:7,5 seize:3,1 rout', m: ['H.u..u.H', 'u..T...u', '.SSSSS..', 'uS.uu.S.', 'HS.oo.SS', '.SSuSSS.', 'u.S..S.u', '.o.SS.o.', 'u..SS..u', ',.u..u.,'] }
+  ];
+  const FIELDS = ['plain', 'forest', 'hill', 'coast', 'castle', 'snow', 'town', 'trench', 'ruin'];
+
+  /* ---------- 병과 × 시대 ---------- [움직임, 최소거리, 최대거리] */
+  const CLS = ['melee', 'guard', 'range', 'fast', 'siege', 'medic'];
+  const DM = .74, HS = 1.4, EN = .66, HB = [.2, .12, .12, .11, .05, .07, .2]; // 피해·체력 눈금, 플레이어 상대 쪽 체력, 지키는 쪽 땅 이점(시대별)
+  const MR = {
+    melee: [[4, 1, 1], [4, 1, 1], [4, 1, 1], [4, 1, 1], [4, 1, 2], [4, 1, 2], [4, 1, 2]],
+    guard: [[4, 1, 1], [3, 1, 1], [3, 1, 2], [3, 1, 1], [3, 1, 2], [3, 1, 3], [5, 1, 2]],
+    range: [[4, 1, 2], [4, 2, 3], [3, 2, 3], [3, 1, 3], [4, 2, 4], [4, 2, 4], [4, 2, 5]],
+    fast: [[5, 1, 1], [6, 1, 1], [5, 1, 1], [6, 1, 2], [6, 1, 1], [5, 1, 2], [6, 1, 3]],
+    siege: [[4, 1, 1], [3, 2, 3], [2, 3, 5], [2, 2, 5], [3, 3, 6], [2, 3, 7], [4, 3, 7]],
+    medic: [[4, 1, 1], [4, 1, 1], [4, 1, 1], [4, 1, 1], [4, 1, 1], [4, 1, 1], [5, 1, 1]]
+  };
+  const BASE = { melee: [22, 11, 5, 6], guard: [25, 9, 7, 4], range: [17, 10, 3, 6], fast: [21, 11, 4, 9], siege: [17, 12, 3, 2], medic: [18, 6, 3, 5] }; // 체력 힘 막기 빠르기
+  const mt = (c, e) => c === 'fast' ? (e < 1 ? 0 : e < 5 ? 1 : 3) : c === 'siege' ? (e < 2 ? 0 : e < 6 ? 2 : 3) : 0; // 0 걷기 1 말 2 바퀴 3 장갑
+  const isGun = (c, e) => e >= 3 && c !== 'siege' && c !== 'medic' && MR[c][e][2] > 1;
+  // 시대별 상성: a>b = a가 b에게 강함
+  const ADV = ['guard>melee melee>range range>guard fast>range guard>fast', 'guard>fast fast>range range>melee melee>guard fast>siege', 'guard>fast fast>range range>melee melee>guard fast>siege',
+    'guard>fast melee>fast fast>range range>guard siege>guard fast>siege range>melee', 'guard>fast fast>siege siege>guard range>melee melee>siege range>guard', 'guard>melee melee>fast fast>guard siege>guard range>melee fast>range',
+    'fast>melee guard>fast melee>guard fast>range siege>guard range>melee'].map(s => new Set(s.split(' ')));
+
+  /* ---------- 특기 ---------- k: atk 한 명, area 주변까지, self 자기·옆 사람, ally 동료에게 */
+  const SK = {
+    ambush: { name: '매복', k: 'atk', cost: 30, mul: 1.15, amb: 1, d: '숲이나 집에 숨어 있다 치면 치명타' }, javelin: { name: '무거운 창 던지기', k: 'atk', cost: 30, mul: 1.1, rng: [1, 2], nb: 1, d: '두 칸까지 던지고 반격을 안 받음' },
+    smash: { name: '내려치기', k: 'atk', cost: 35, mul: 1.4, d: '온 힘으로 크게 침' }, bayonet: { name: '총검 돌격', k: 'atk', cost: 35, mul: 1.3, rng: [1, 1], push: 1, d: '찌르고 한 칸 밀어냄' },
+    grenade: { name: '수류탄', k: 'area', cost: 35, mul: 1, rng: [1, 2], nc: 1, nb: 1, d: '엄폐를 무시하고 옆 칸까지' }, brace: { name: '창 세우기', k: 'self', cost: 25, buff: 'brace', v: .5, d: '덤비는 적에게 되갚는 힘이 커짐' },
+    shield: { name: '방패벽', k: 'self', cost: 30, buff: 'shield', v: .3, near: 1, d: '나와 옆 동료가 덜 다침' }, phalanx: { name: '장창 방진', k: 'self', cost: 30, buff: 'brace', v: .6, near: 1, d: '나와 옆 동료의 반격이 커짐' },
+    square: { name: '사각 대형', k: 'self', cost: 30, buff: 'shield', v: .3, near: 1, d: '등을 맞대고 막음' }, suppress: { name: '제압 사격', k: 'area', cost: 35, mul: .65, nb: 1, pin: 1, d: '맞은 적은 다음 차례에 잘 못 움직임' },
+    missile: { name: '대전차 미사일', k: 'atk', cost: 40, mul: 1.1, rng: [2, 4], nb: 1, veh: 1.5, d: '장갑차에 아주 강함' }, arrows: { name: '화살비', k: 'area', cost: 35, mul: .8, nb: 1, d: '옆 칸 적까지 화살을 퍼부음' },
+    pierce: { name: '꿰뚫는 화살', k: 'atk', cost: 35, mul: 1.2, nc: 1, d: '방패와 엄폐를 뚫음' }, volley: { name: '일제 사격', k: 'atk', cost: 40, mul: 1.4, d: '한꺼번에 쏨' },
+    aim: { name: '조준 사격', k: 'atk', cost: 35, mul: 1.25, far: 1, d: '한 칸 더 멀리 정확히' }, snipe: { name: '숨은 저격', k: 'atk', cost: 40, mul: 1.35, nb: 1, amb: 1, d: '숨어서 쏘면 치명타, 반격 없음' },
+    drone: { name: '정찰 드론', k: 'atk', cost: 30, mul: .6, rng: [1, 6], nb: 1, ind: 1, mark: .25, d: '적 자리를 알려 모두가 더 세게 침' }, drive: { name: '몰아붙이기', k: 'atk', cost: 30, mul: 1.15, push: 1, d: '치고 한 칸 밀어냄' },
+    charge: { name: '돌격', k: 'atk', cost: 40, mul: 1.4, run: 1, rng: [1, 1], d: '세 칸 넘게 달려와 치면 더 셈' }, breakth: { name: '돌파', k: 'atk', cost: 40, mul: 1.3, push: 1, d: '밀고 들어가 줄을 무너뜨림' },
+    fire: { name: '불 지르기', k: 'atk', cost: 25, mul: 1, burn: 1, d: '선 자리에 불이 붙음. 비와 눈에는 안 됨' }, stones: { name: '돌 세례', k: 'area', cost: 35, mul: .8, nb: 1, d: '옆 칸 적까지' },
+    boulder: { name: '큰 돌', k: 'area', cost: 40, mul: 1.15, nb: 1, nc: 1, d: '엄폐도 부숨' }, shell: { name: '포격', k: 'area', cost: 40, mul: 1.1, nb: 1, d: '둘레까지 터짐' },
+    smoke: { name: '연막', k: 'ally', cost: 25, rng: [0, 4], d: '동료 둘레를 가려 총알을 피함' }, aid: { name: '응급 처치', k: 'ally', cost: 25, rng: [0, 1], heal: 16, d: '크게 치료하고 묶임을 풀어 줌' },
+    rally: { name: '함성', k: 'self', cost: 30, buff: 'rally', v: .15, near: 1, d: '나와 옆 동료의 힘이 오름' }, cover: { name: '엄호', k: 'self', cost: 25, buff: 'shield', v: .2, near: 1, d: '나와 옆 동료를 지켜 줌' }
+  };
+  const SKC = {
+    melee: ['ambush', 'javelin', 'smash', 'bayonet', 'bayonet', 'grenade', 'grenade'], guard: ['brace', 'shield', 'phalanx', 'grenade', 'square', 'suppress', 'missile'],
+    range: ['ambush', 'arrows', 'pierce', 'volley', 'aim', 'snipe', 'drone'], fast: ['drive', 'charge', 'charge', 'charge', 'charge', 'breakth', 'breakth'],
+    siege: ['fire', 'stones', 'boulder', 'shell', 'shell', 'shell', 'shell'], medic: ['aid', 'aid', 'aid', 'aid', 'aid', 'aid', 'aid']
+  };
+  const TRSK = { '용감': 'rally', '야망': 'rally', '침착': 'cover', '충성': 'cover' };
+  const GOOD = { shield: '덜 다침', brace: '반격 준비', rally: '힘이 오름', pin: '발이 묶임', mark: '자리가 드러남' };
+
+  /* ---------- 말 ---------- */
+  const SAY = {
+    foe: ['{f}, 여기서 만나는군.', '{f}! 그날을 잊은 적이 없다.', '오늘은 끝을 보자, {f}.', '{f}, 네 얼굴만은 못 잊는다.'], foeBack: ['나도 기다렸다.', '아직 살아 있었나.', '말은 됐다. 덤벼라.', '그 빚, 여기서 갚지.'],
+    friendDie: ['{f}! 정신 차려!', '{f}... 내가 갚아 주마.', '안 돼, {f}!'], friendFoe: ['{f}, 너와는 싸우기 싫었다.', '비켜 줘, {f}. 부탁이다.'],
+    kill: { '용감': ['다음은 누구냐!', '길이 열렸다!'], '침착': ['하나 줄었다. 줄을 지켜라.', '서두르지 마라.'], '다혈질': ['봤느냐! 다 덤벼!', '아직 안 끝났다!'], '충성': ['나라를 위해서다.', '약속은 지켰다.'], '야망': ['내 이름을 기억해라.', '이 공은 내 것이다.'], '다정': ['미안하다. 편히 쉬어라.', '이런 싸움은 싫은데.'] },
+    die: { '용감': ['물러서지... 마라...'], '침착': ['뒤를... 부탁한다.'], '다혈질': ['젠장, 여기까진가...'], '충성': ['끝까지 못 모셔... 죄송합니다.'], '야망': ['아직... 할 일이 많은데...'], '다정': ['모두... 살아서 돌아가.'] },
+    boss: ['대장이 쓰러졌다! 어떡하지!', '대장님이! 줄이 무너진다!']
+  };
+
+  /* ---------- 만들기 ---------- */
+  const _r = () => ISLE.rng(0);
+  function R(B) { const f = _r(); f.setState(B.rs); const g = () => { const v = f(); B.rs = f.state(); return v; }; g.int = n => Math.floor(g() * n); g.pick = l => l[g.int(l.length)]; g.chance = p => g() < p; return g; }
+  const hash = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ h >>> 15) >>> 0; };
+  const at = (B, x, y) => B.tiles[y * W + x], U = (B, id) => B.units.find(u => u.id === id) || B.props.find(p => p.id === id);
+
+  function mkUnit(o) {
+    const { cls, era, level } = o, m = MR[cls][era], b = BASE[cls], armor = mt(cls, era) === 3, h = hash(o.id + ':' + (o.hid == null ? o.name : o.hid));
+    const hp = Math.round((b[0] + level * .4 + (armor ? 2 : 0) + h % 3 - 1) * o.str * HS);
+    return {
+      id: o.id, hid: o.hid == null ? null : o.hid, name: o.name, side: o.side, nation: o.nation, cls, era, level, x: 0, y: 0, hp, mhp: hp,
+      atk: Math.round(b[1] + level * .16 + (h >> 3) % 3 - 1), def: Math.round(b[2] + level * .1 + (armor ? 1 : 0)), spd: b[3] + ((h >> 6) % 3) - 1,
+      mov: m[0], rng: [m[1], m[2]], guts: 40 + (o.trait === '충성' ? 15 : 0) + (o.hid == null ? 0 : 10), skills: [SKC[cls][era]].concat(o.hid != null && TRSK[o.trait] ? [TRSK[o.trait]] : []),
+      boss: !!o.boss, moved: false, acted: false, alive: true, exp: o.exp || 0, face: o.face, sex: o.sex || 'm', color: o.color, trait: o.trait || null, friends: o.friends || [], foes: o.foes || [], house: o.house,
+      mt: mt(cls, era), setup: cls === 'siege' && era >= 2 && era <= 5, buffs: [], got: 0, kills: 0, met: []
+    };
+  }
+  function team(B, req, S, side, n, str, avg, rnd) {
+    const ids = (side === 'att' ? req.attHeroes : req.defHeroes) || [], ppl = (S && S.people) || [], nid = req[side], nat = S && S.nations && S.nations.find(q => q.id === nid);
+    const era = B.era[side], color = nat ? nat.color : side === 'att' ? 0 : 1, out = [], hs = ids.map(i => typeof i === 'object' ? i : ppl.find(p => p.id === i)).filter(Boolean).slice(0, n);
+    let bi = hs.findIndex(p => p.ruler || (nat && nat.ruler === p.id)); if (bi < 0) bi = 0;
+    hs.forEach((p, i) => out.push(mkUnit({ id: side[0] + i, hid: p.id, name: p.name, side, nation: nid, cls: CLS.includes(p.cls) ? p.cls : 'melee', era, level: clamp(p.level || 1, 1, 30), str, boss: i === bi, exp: (p.exp || 0) % 100, face: p.face, sex: p.sex, color, trait: p.trait, friends: p.friends, foes: p.foes, house: p.house })));
+    const want = B.field === 'castle' && side === 'att' ? ['melee', 'siege', 'guard', 'range', 'fast', 'medic'] : rnd.chance(.5) ? ['guard', 'range', 'melee', 'fast', 'medic', 'siege'] : ['guard', 'range', 'fast', 'melee', 'siege', 'medic'], cnt = {};
+    out.forEach(u => cnt[u.cls] = (cnt[u.cls] || 0) + 1);
+    while (out.length < n) {
+      const c = want.slice().sort((a, b) => (cnt[a] || 0) - (cnt[b] || 0) || want.indexOf(a) - want.indexOf(b))[0]; cnt[c] = (cnt[c] || 0) + 1;
+      const i = out.length; out.push(mkUnit({ id: side[0] + i, name: ISLE.clsName(c, era) + ' ' + (cnt[c] > 1 ? cnt[c] + '대장' : '대장'), side, nation: nid, cls: c, era, level: clamp(Math.round(avg - 1), 1, 30), str, boss: !i, face: hash(B.id + side + i) % 99999, sex: 'm', color }));
+    }
+    return out;
+  }
+  function create(req, S, opt) {
+    opt = opt || {}; const seed = opt.seed != null ? opt.seed : hash(req.id + '|' + req.att + '|' + req.def + '|' + (S && S.year || 0));
+    const eA = clamp(req.eraA | 0, 0, 6), eD = clamp(req.eraD | 0, 0, 6), top = Math.max(eA, eD), field = FIELDS.includes(req.field) ? req.field : 'plain', ps = opt.playerSide || null;
+    const B = { id: req.id, w: W, h: H, seed, rs: seed >>> 0, req, tiles: [], units: [], props: [], fires: [], smoke: [], turn: 1, side: 'att', over: null, field, season: req.season || 'summer', era: { att: eA, def: eD }, playerSide: ps, foeBrain: opt.brain || 'easy', weather: 'clear', ver: 0, start: [] };
+    const rnd = R(B); for (let i = 0; i < 4; i++) rnd();
+    const pool = MAPS.filter(m => m.f === field), mp = opt.map != null ? MAPS[opt.map] : rnd.pick(pool), fx = rnd.chance(.5), fy = ps === 'def';
+    B.map = MAPS.indexOf(mp); B.place = mp.n;
+    const T = c => [fx ? W - 1 - c[0] : c[0], fy ? H - 1 - c[1] : c[1]];
+    const w = rnd(); B.weather = B.season === 'winter' ? (w < .4 ? 'snow' : 'clear') : w < (B.season === 'summer' ? .25 : .15) ? 'rain' : 'clear';
+    B.tiles = Array(N).fill('plain');
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let t = KEY[mp.m[y][x]] || 'plain';
+      if (top < 3 && t === 'street') t = 'road'; if (top < 4 && t === 'wire') t = 'forest'; if (top === 0 && t === 'road') t = 'plain';
+      if (top >= 5 && t === 'house' && rnd.chance(.25)) t = 'rubble'; if (B.season === 'winter' && (t === 'grass' || (t === 'plain' && rnd.chance(.35)))) t = 'snow';
+      if (t === 'plain' && B.season !== 'winter' && field !== 'trench' && y > 1 && y < 8 && rnd.chance(.05)) t = top >= 5 ? 'rubble' : 'forest'; else if (t === 'forest' && rnd.chance(.12)) t = 'grass';
+      const p = T([x, y]); B.tiles[p[1] * W + p[0]] = t;
+    }
+    // 목표
+    const gs = mp.g.split(' ').map(s => { const q = s.split(':'); return { kind: q[0], cell: q[1] ? q[1].split(',').map(Number) : null }; });
+    const g = (opt.goal && gs.find(q => q.kind === opt.goal)) || rnd.pick(gs), c = g.cell ? T(g.cell) : null, seat = top >= 5 ? '지휘소' : field === 'castle' ? '성 안 깃발' : '본진';
+    const txt = { rout: ['적을 무너뜨리기', '적을 막아 내기'], seize: [seat + ' 차지하기', seat + ' 지키기'], hold: ['표시된 자리를 세 차례 차지하기', '표시된 자리를 세 차례 차지하기'], escape: ['적 대장이 달아나기 전에 잡기', '대장을 표시된 자리로 빼내기'], protect: ['창고 부수기', '창고 지키기'] }[g.kind];
+    B.maxTurn = { rout: 12, seize: 11, hold: 11, escape: 11, protect: 10 }[g.kind];
+    B.goal = { kind: g.kind, att: txt[0], def: txt[1], cell: c ? { x: c[0], y: c[1] } : null, score: { att: 0, def: 0 }, need: 3 };
+    if (c && g.kind === 'seize') B.tiles[c[1] * W + c[0]] = 'throne'; else if (c && g.kind === 'protect') B.tiles[c[1] * W + c[0]] = 'camp'; else if (c && g.kind === 'escape') B.tiles[c[1] * W + c[0]] = 'road';
+    const city = S && S.cities && req.city != null && (typeof req.city === 'object' ? req.city : S.cities.find(q => q.id === req.city)), wl = clamp(city && city.wall || 0, 0, 3);
+    B.tiles.forEach((t, i) => { if (t === 'gate') B.props.push({ id: 'g' + i, prop: true, kind: 'gate', side: 'def', name: top >= 5 ? '바리케이드' : top ? '성문' : '울타리 문', x: i % W, y: i / W | 0, hp: 18 + wl * 4, mhp: 18 + wl * 4, def: 2, alive: true }); });
+    if (g.kind === 'protect') B.props.push({ id: 'store', prop: true, kind: 'store', side: 'def', name: top >= 5 ? '보급 창고' : '곡식 창고', x: c[0], y: c[1], hp: 60, mhp: 60, def: 2, alive: true });
+    // 사람 수와 힘: 병력 비로 한 명 더·덜, 남는 차이는 체력으로
+    const tA = Math.max(1, req.attTroops || 1), tD = Math.max(1, req.defTroops || 1), rt = Math.log2(tA / tD), big = Math.max((req.attHeroes || []).length, (req.defHeroes || []).length) >= 5 ? 5 : 4;
+    const num = s => clamp(big + (s === 'att' ? 1 : -1) * (rt > 1.2 ? 1 : rt < -1.2 ? -1 : 0) + (ps && s !== ps ? 1 : 0), 3, ps && s !== ps ? 6 : 5);
+    const lv = ids => { const l = (ids || []).map(i => typeof i === 'object' ? i : S && S.people && S.people.find(p => p.id === i)).filter(Boolean).map(p => p.level || 1); return l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0; };
+    const la = lv(req.attHeroes), ld = lv(req.defHeroes), str = s => clamp(Math.pow(2, (s === 'att' ? 1 : -1) * rt * .13), .8, 1.25) * (ps && s !== ps ? EN : 1);
+    for (const s of ['att', 'def']) B.units.push(...team(B, req, S, s, num(s), str(s), (s === 'att' ? la || ld : ld || la) || 5, rnd));
+    // 자리: 앞줄(창·칼·말), 뒷줄(활·포·치료)
+    const taken = new Set(B.props.map(p => p.y * W + p.x)); if (c) taken.add(c[1] * W + c[0]);
+    for (const s of ['att', 'def']) {
+      const front = s === 'att' ? [8, 9, 7] : [1, 2, 0], back = s === 'att' ? [9, 8, 7] : [0, 1, 2], xs = [3, 4, 2, 5, 1, 6, 0, 7];
+      const ord = B.units.filter(u => u.side === s).sort((a, b) => CLS.indexOf(a.cls) - CLS.indexOf(b.cls));
+      for (const u of ord) {
+        const rows = (g.kind === 'escape' && u.boss) || u.cls === 'range' || u.cls === 'siege' || u.cls === 'medic' ? back : front; let ok = false;
+        for (const pass of [0, 1]) for (const y of pass ? [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].sort((a, b) => Math.abs(a - rows[0]) - Math.abs(b - rows[0])) : rows) { if (ok) break; for (const x of xs) { const p = T([x, y]), i = p[1] * W + p[0], tl = B.tiles[i]; if (taken.has(i) || TILE[tl].c[u.mt] > 3 || tl === 'gate' || tl === 'wall') continue; u.x = p[0]; u.y = p[1]; taken.add(i); ok = true; break; } }
+      }
+    }
+    for (const u of B.units) if (u.side === 'def') u.buffs.push({ k: 'shield', v: .25, left: 2 }); // 미리 파 둔 자리: 첫 두 차례
+    B.units.forEach(u => B.start.push({ id: u.id, x: u.x, y: u.y })); B.n0 = { att: num('att'), def: num('def') };
+    return B;
+  }
+
+  /* ---------- 움직임 ---------- */
+  function grid(B) { const o = new Array(N).fill(null); for (const u of B.units) if (u.alive) o[u.y * W + u.x] = u; for (const p of B.props) if (p.alive) o[p.y * W + p.x] = p; return o; }
+  function stepCost(B, u, i, j) { // i→j 칸으로 들어가는 값
+    const a = B.tiles[i], b = B.tiles[j], c = TILE[b].c[u.mt]; if (c >= X) return X;
+    if (b === 'wall' && a !== 'wall' && a !== 'stairs') return X; if (a === 'wall' && b !== 'wall' && b !== 'stairs') return X; return c;
+  }
+  const movOf = u => { for (const b of u.buffs) if (b.k === 'pin') return Math.max(1, u.mov - 2); return u.mov; };
+  function reach(B, u, occ) {
+    occ = occ || grid(B); const d = new Uint8Array(N).fill(X), prev = new Int8Array(N).fill(-1), s = u.y * W + u.x, m = u.moved ? 0 : movOf(u), zoc = new Uint8Array(N);
+    for (const e of B.units) if (e.alive && e.side !== u.side && e.cls === 'guard') for (let k = 0; k < 4; k++) { const x = e.x + DX[k], y = e.y + DY[k]; if (inb(x, y)) zoc[y * W + x] = 1; }
+    d[s] = 0; const q = [s];
+    for (let h = 0; h < q.length; h++) {
+      const i = q[h], x = i % W, y = i / W | 0; if (zoc[i] && i !== s) continue;
+      for (let k = 0; k < 4; k++) {
+        const nx = x + DX[k], ny = y + DY[k]; if (!inb(nx, ny)) continue; const j = ny * W + nx, o = occ[j];
+        if (o && o !== u && (o.side !== u.side || o.kind === 'store')) continue;
+        const c = d[i] + stepCost(B, u, i, j); if (c <= m && c < d[j]) { d[j] = c; prev[j] = i; q.push(j); }
+      }
+    }
+    return { d, prev, occ };
+  }
+  function cells(B, u, r) { r = r || reach(B, u); const o = []; for (let i = 0; i < N; i++) if (r.d[i] < X && (!r.occ[i] || r.occ[i] === u)) o.push({ x: i % W, y: i / W | 0, cost: r.d[i] }); return o; }
+  const moves = (B, u) => cells(B, u);
+  function path(B, u, x, y) { const r = reach(B, u); let i = y * W + x; if (r.d[i] >= X) return []; const p = []; while (i >= 0) { p.unshift({ x: i % W, y: i / W | 0 }); i = r.prev[i]; } return p; }
+
+  function rngAt(B, u, x, y, sk) {
+    const s = sk && SK[sk]; if (sk === 'heal') return [1, u.era >= 5 ? 2 : 1]; let r = s && s.rng ? s.rng.slice() : u.rng.slice(); if (s && s.k === 'self') return [0, 0];
+    if (s && s.far) r[1]++; const t = at(B, x, y); if (r[1] > 1 && !(s && s.rng) && (u.cls === 'range' || u.cls === 'siege') && (t === 'hill' || t === 'wall')) r[1]++; return r;
+  }
+  function los(B, u, x, y, d, sk) { // 곧게 나가는 총알은 성벽·바위·닫힌 문에 막힘 (언덕·성벽 위는 예외)
+    if (!isGun(u.cls, u.era) || (sk && SK[sk] && (SK[sk].ind || sk === 'grenade'))) return true;
+    const n = Math.max(Math.abs(d.x - x), Math.abs(d.y - y)); if (n < 2) return true; const a = at(B, x, y), b = at(B, d.x, d.y); if (a === 'hill' || a === 'wall' || b === 'hill' || b === 'wall') return true;
+    for (let i = 1; i < n; i++) { const t = at(B, Math.round(x + (d.x - x) * i / n), Math.round(y + (d.y - y) * i / n)); if (t === 'wall' || t === 'rock' || t === 'gate') return false; } return true;
+  }
+  const can = (B, u, x, y, d, sk) => { const r = rngAt(B, u, x, y, sk), n = dist(x, y, d.x, d.y); return n >= r[0] && n <= r[1] && los(B, u, x, y, d, sk); };
+  function targets(B, u, x, y, sk) {
+    if (x == null) { x = u.x; y = u.y; } if (!u.alive || u.acted) return []; const s = sk && SK[sk];
+    if (sk && sk !== 'heal' && (!s || !u.skills.includes(sk) || u.guts < s.cost)) return [];
+    if (s && s.k === 'self') return [u];
+    if (sk === 'heal' || (s && s.k === 'ally')) { if (sk === 'heal' && u.cls !== 'medic') return []; const r = rngAt(B, u, x, y, sk); return B.units.filter(a => { if (!a.alive || a.side !== u.side || (sk !== 'smoke' && a.hp >= a.mhp)) return false; const n = a === u ? 0 : dist(x, y, a.x, a.y); return n >= r[0] && n <= r[1]; }); }
+    if (u.setup && (x !== u.x || y !== u.y)) return [];
+    const o = B.units.filter(d => d.alive && d.side !== u.side && can(B, u, x, y, d, sk)); if (u.side === 'att' && sk !== 'drone') for (const p of B.props) if (p.alive && can(B, u, x, y, p, sk)) o.push(p); return o;
+  }
+
+  /* ---------- 피해 셈 (빗나감 없음) ---------- */
+  const buff = (u, k) => { let v = 0; if (u.buffs) for (const b of u.buffs) if (b.k === k && b.v > v) v = b.v; return v; };
+  function calc(B, a, d, ax, ay, sk, back, run, dx, dy, notes) {
+    const s = sk && SK[sk], add = (t, w) => notes && notes.push([w, t]); let m = (s && s.mul || 1) * DM, crit = false, adv = 0;
+    const far = dist(ax, ay, dx, dy) > 1;
+    if (d.prop) { m *= a.cls === 'siege' ? 1.5 : a.mt === 3 ? 1.2 : a.cls === 'range' ? .45 : a.cls === 'medic' ? .6 : .85; if (s && s.burn && d.kind) { m *= 1.4; add('나무에 불이 잘 붙음', 3); } add(a.cls === 'siege' ? J(ISLE.clsName(a.cls, a.era), '은', '는') + ' 부수기에 강함' : '단단해서 천천히 부서짐', 1); return { dmg: Math.max(1, Math.round((a.atk - d.def) * m)), crit: false, adv: 0 }; }
+    const A = ADV[a.era]; if (A.has(a.cls + '>' + d.cls)) { m *= 1.25; adv = 1; add(ISLE.clsName(a.cls, a.era) + ' 쪽이 유리', 3); } else if (ADV[d.era].has(d.cls + '>' + a.cls)) { m *= .82; adv = -1; add('상대 병과가 까다로움', 3); }
+    if (a.era !== d.era) { const v = a.era - d.era; m *= clamp(1 + v * .05, .75, 1.3); add(v > 0 ? '무기가 더 앞섬' : '무기가 뒤처짐', 2); }
+    const ta = at(B, ax, ay), td = at(B, dx, dy); let cv = d.mt && td !== 'hill' && td !== 'forest' && td !== 'throne' && td !== 'camp' ? 0 : TILE[td].v;
+    if (td === 'trench' && !far) cv = .1; if (td === 'wall' && ta === 'wall') cv = 0; if (far && B.smoke.length && B.smoke.some(q => q.x === dx && q.y === dy)) { cv = Math.max(cv, .4); add('연막에 가려짐', 4); }
+    if (s && s.nc) cv = 0; if (a.cls === 'siege' && a.era >= 2) cv *= .6; if (cv) { m *= 1 - cv; add(J(TILE[td].n, '이', '가') + ' 막아 줌', cv >= .2 ? 4 : 1); }
+    if (ta === 'hill' && td !== 'hill') { m *= 1.15; add('높은 곳에서 침', 3); }
+    if (a.mt === 1 && (td === 'forest' || td === 'rubble')) m *= .85;
+    let opp = false, sideB = false, dn = 0, pal = false, palD = false;
+    for (const u of B.units) {
+      if (!u.alive || u === a || u === d) continue; const nd = Math.abs(u.x - dx) + Math.abs(u.y - dy);
+      if (u.side === a.side) { if (nd === 1 && !back) { if (!far && u.x === 2 * dx - ax && u.y === 2 * dy - ay) opp = true; else sideB = true; } if (a.friends.includes(u.hid) && u.hid != null && dist(ax, ay, u.x, u.y) === 1) pal = true; } else if (nd === 1) { dn++; if (u.trait === '다정') palD = true; }
+    }
+    if (opp) { m *= 1.5; crit = true; add('앞뒤로 에워싸 치명타', 6); } else if (sideB) { m *= far ? 1.1 : 1.2; add(far ? '동료가 붙들고 있음' : '옆에서 함께 침', 4); }
+    if (s && s.amb && (ta === 'forest' || ta === 'house' || ta === 'trench' || ta === 'rubble')) { if (!crit) m *= 1.35; crit = true; add('숨어 있다 쳐서 치명타', 6); }
+    if (!back && a.mt === 1 && run >= 3 && !(d.cls === 'guard' && !opp)) { m *= s && s.run ? 1.3 : 1.15; add('달려온 힘', 3); }
+    if (d.cls === 'guard' && d.era < 5 && dn && !opp && !(s && s.nc)) { m *= .88; add('어깨를 맞대고 막음', 3); }
+    if (s && s.veh && d.mt === 3) { m *= s.veh; add('장갑을 뚫음', 5); } if (d.mt === 3 && a.cls === 'range' && !(s && s.mark)) { m *= .7; add('총알이 장갑에 튕김', 4); }
+    if (d.side === 'def') { m *= 1 - HB[a.era]; add('지키는 쪽이 땅을 잘 앎', 0); }
+    if (B.weather === 'rain' && a.era === 3 && (a.cls === 'range')) { m *= .85; add('비에 화약이 젖음', 3); }
+    let v = buff(d, 'shield'); if (v && !(s && s.nc)) { m *= 1 - v; add('방어 자세', 4); } v = buff(d, 'mark'); if (v) { m *= 1 + v; add('자리가 드러난 적', 4); } v = buff(a, 'rally'); if (v) m *= 1 + v;
+    if (back) { m *= .8; v = buff(a, 'brace'); if (v) m *= 1 + v; }
+    if (a.hid != null) { if (d.hid != null && a.foes.includes(d.hid)) { m *= 1.1; add('원수를 만남', 5); } if (pal) { m *= 1.07; add('벗과 나란히', 2); } if (a.trait === '다혈질') m *= 1.07; else if (a.trait === '야망' && d.boss) m *= 1.08; else if (a.trait === '용감' && !back) m *= 1.04; }
+    if (d.trait === '다혈질') m *= 1.04; else if (d.trait === '침착') m *= .95; if (palD) m *= .96;
+    return { dmg: Math.max(1, Math.round((a.atk - d.def * .6) * m)), crit, adv };
+  }
+  function forecast(B, a, d, o) {
+    o = o || {}; const x = o.x == null ? a.x : o.x, y = o.y == null ? a.y : o.y, sk = o.skill || null, s = sk && SK[sk], run = o.run != null ? o.run : dist(a.x, a.y, x, y), notes = o.quick ? null : [];
+    const c = calc(B, a, d, x, y, sk, false, run, d.x, d.y, notes); let times = 1;
+    if (!d.prop && !s && a.spd >= d.spd + 4 && !a.setup) { times = 2; c.dmg = Math.max(1, Math.round(c.dmg * .6)); notes && notes.push([4, '빨라서 두 번 침']); }
+    let back = null; const pinned = d.buffs && buff(d, 'pin');
+    if (!d.prop && !(s && s.nb) && d.hp > c.dmg && !d.setup && !pinned && d.cls !== 'medic' && can(B, d, d.x, d.y, { x, y }, null)) back = { dmg: calc(B, d, a, d.x, d.y, null, true, 0, x, y, null).dmg, times: 1 };
+    const die = !!back && back.dmg >= a.hp; if (die) times = 1; const out = { dmg: c.dmg, times, crit: c.crit, back, kill: c.dmg * times >= d.hp, die, adv: c.adv, note: '', notes: [], splash: [] };
+    if (s && s.k === 'area') for (const e of B.units) if (e.alive && e !== d && e.side !== a.side && dist(e.x, e.y, d.x, d.y) === 1) { const q = calc(B, a, e, x, y, sk, false, run, e.x, e.y, null).dmg; out.splash.push({ d: e.id, dmg: Math.max(1, Math.round(q * .55)) }); }
+    if (notes) { if (!back && !d.prop && !out.kill) notes.push([1, '반격 못 함']); notes.sort((p, q) => q[0] - p[0]); out.notes = notes.map(n => n[1]); out.note = out.notes.slice(0, 2).join(', ') || '힘이 비슷함'; }
+    return out;
+  }
+  const healAmt = (u, sk) => (sk === 'aid' ? SK.aid.heal : 10) + Math.floor(u.level / 6);
+
+  /* ---------- 움직여서 하기 ---------- */
+  const guts = (u, v) => { u.guts = clamp(u.guts + v, 0, 100); };
+  const say = (ev, u, l, f, B) => { const t = R(B).pick(l).replace('{f}', f || ''); ev.push({ t: 'say', u: u.id, text: t }); };
+  function gain(B, u, n, ev) {
+    if (!u.alive || n <= 0) return; u.got += n; u.exp += n; ev.push({ t: 'exp', u: u.id, n, exp: u.exp % 100 });
+    while (u.exp >= 100) { u.exp -= 100; if (u.level >= 30) continue; u.level++; const r = R(B), g = { hp: 2, atk: 0, def: 0, spd: 0 }; g[r.pick(['atk', 'atk', 'def', 'spd'])] = 1; u.mhp += g.hp; u.hp += g.hp; u.atk += g.atk; u.def += g.def; u.spd += g.spd; ev.push({ t: 'level', u: u.id, level: u.level, gain: g }); }
+  }
+  function kill(B, d, by, ev) {
+    d.alive = false; d.hp = 0;
+    if (d.prop) { const i = d.y * W + d.x; if (d.kind === 'gate') { B.tiles[i] = 'rubble'; ev.push({ t: 'gate', id: d.id, x: d.x, y: d.y, text: J(d.name, '이', '가') + ' 부서졌다' }); } else ev.push({ t: 'gate', id: d.id, x: d.x, y: d.y, text: J(d.name, '이', '가') + ' 무너졌다' }); return; }
+    if (d.hid != null && d.trait) say(ev, d, SAY.die[d.trait] || SAY.die['침착'], '', B);
+    ev.push({ t: 'die', u: d.id, by: by ? by.id : null });
+    if (by) { by.kills++; guts(by, 20); if (by.hid != null && by.trait && SAY.kill[by.trait] && R(B).chance(.5)) say(ev, by, SAY.kill[by.trait], '', B); }
+    const pal = B.units.find(u => u.alive && u.side === d.side && u.hid != null && d.hid != null && u.friends.includes(d.hid)); if (pal) { guts(pal, 30); say(ev, pal, SAY.friendDie, d.name, B); }
+    if (d.boss) { const m = B.units.filter(u => u.alive && u.side === d.side); m.forEach(u => guts(u, -20)); if (m.length && !pal) say(ev, m[0], SAY.boss, '', B); }
+  }
+  function strike(B, a, d, dmg, ev, x) { d.hp = Math.max(0, d.hp - dmg); if (!d.prop) guts(d, 6); if (ev && x) ev.push(Object.assign({ t: 'hit', a: a.id, d: d.id, dmg, hp: d.hp }, x)); }
+  function burn(B, x, y, ev) { if (B.weather !== 'clear' || at(B, x, y) === 'water' || at(B, x, y) === 'snow') return; if (B.fires.some(f => f.x === x && f.y === y)) return; B.fires.push({ x, y, left: 2 }); ev.push({ t: 'fire', x, y, on: true }); }
+  function push(B, a, d, ev) { const dx = Math.sign(d.x - a.x), dy = Math.sign(d.y - a.y); if ((dx && dy) || !d.alive || d.prop) return; const x = d.x + dx, y = d.y + dy; if (!inb(x, y) || grid(B)[y * W + x] || stepCost(B, d, d.y * W + d.x, y * W + x) >= X) return; ev.push({ t: 'move', u: d.id, path: [{ x: d.x, y: d.y }, { x, y }], push: true }); d.x = x; d.y = y; }
+  function meet(B, a, d, ev) {
+    if (a.hid == null || d.hid == null || a.met.includes(d.hid)) return; const foe = a.foes.includes(d.hid) || d.foes.includes(a.hid), fr = !foe && (a.friends.includes(d.hid) || d.friends.includes(a.hid)); if (!foe && !fr) return;
+    a.met.push(d.hid); d.met.push(a.hid); say(ev, a, foe ? SAY.foe : SAY.friendFoe, d.name, B); if (foe) { say(ev, d, SAY.foeBack, a.name, B); guts(a, 10); guts(d, 10); }
+  }
+  function act(B, uid, o) {
+    o = o || {}; const u = typeof uid === 'object' ? uid : B.units.find(q => q.id === uid), ev = []; if (B.over || !u || !u.alive || u.acted || u.side !== B.side) return ev;
+    let mv = o.move ? (Array.isArray(o.move) ? { x: o.move[0], y: o.move[1] } : o.move) : { x: u.x, y: u.y };
+    if (mv.x !== u.x || mv.y !== u.y) { const r = reach(B, u), i = mv.y * W + mv.x; if (!inb(mv.x, mv.y) || r.d[i] >= X || (r.occ[i] && r.occ[i] !== u)) return ev; }
+    let kind = o.kind || 'wait', sk = kind === 'skill' ? o.skill : kind === 'heal' ? 'heal' : null, d = null, f = null; const s = sk && SK[sk];
+    if (kind !== 'wait') { const l = targets(B, u, mv.x, mv.y, sk), tg = o.target; d = l.find(q => q === tg || q.id === tg || (tg && typeof tg === 'object' && (q.id === tg.id || (tg.id == null && q.x === tg.x && q.y === tg.y)))) || (s && s.k === 'self' ? u : null); if (!d) return ev; if (d.side !== u.side) f = forecast(B, u, d, { x: mv.x, y: mv.y, skill: sk }); }
+    B.ver++;
+    if (mv.x !== u.x || mv.y !== u.y) { ev.push({ t: 'move', u: u.id, path: path(B, u, mv.x, mv.y) }); u.x = mv.x; u.y = mv.y; }
+    u.moved = u.acted = true;
+    if (f) {
+      if (!d.prop) meet(B, u, d, ev); const far = dist(u.x, u.y, d.x, d.y) > 1; let dealt = Math.min(d.hp, f.dmg * f.times);
+      if (s) {
+        guts(u, -s.cost); strike(B, u, d, f.dmg); const hits = [{ d: d.id, dmg: f.dmg, hp: d.hp, crit: f.crit }], sp = f.splash.map(q => { const e = U(B, q.d); dealt += Math.min(e.hp, q.dmg) * .5; strike(B, u, e, q.dmg); hits.push({ d: e.id, dmg: q.dmg, hp: e.hp }); return e; }), cs = [{ x: d.x, y: d.y }];
+        if (s.k === 'area') for (let k = 0; k < 4; k++) if (inb(d.x + DX[k], d.y + DY[k])) cs.push({ x: d.x + DX[k], y: d.y + DY[k] });
+        ev.push({ t: 'skill', a: u.id, skill: sk, name: s.name, cells: cs, hits, ranged: far });
+        for (const e of [d, ...sp]) { if (e.hp <= 0) { kill(B, e, u, ev); continue; } if (e.prop) continue; if (s.pin) { e.buffs.push({ k: 'pin', v: 1, end: 1 }); ev.push({ t: 'buff', u: e.id, k: 'pin', text: GOOD.pin }); } if (s.mark) { e.buffs.push({ k: 'mark', v: s.mark }); ev.push({ t: 'buff', u: e.id, k: 'mark', text: GOOD.mark }); } }
+        if (s.burn) burn(B, d.x, d.y, ev);
+      } else { guts(u, 10); strike(B, u, d, f.dmg, ev, { crit: f.crit, ranged: far, back: false }); if (d.hp <= 0) kill(B, d, u, ev); }
+      if (f.back && d.alive) { guts(d, 5); strike(B, d, u, f.back.dmg, ev, { crit: false, ranged: far, back: true }); if (u.hp <= 0) kill(B, u, d, ev); else gain(B, d, 6, ev); }
+      if (f.times > 1 && d.alive && u.alive) { strike(B, u, d, f.dmg, ev, { crit: f.crit, ranged: far, back: false }); if (d.hp <= 0) kill(B, d, u, ev); }
+      if (s && s.push && u.alive && !far) push(B, u, d, ev);
+      gain(B, u, d.prop ? 8 : Math.round(clamp(8 + dealt * .6 + (d.alive ? 0 : 22) + (d.level - u.level) * 1.5, 4, 55)), ev);
+    } else if (sk === 'heal' || sk === 'aid') {
+      const h = Math.min(d.mhp - d.hp, healAmt(u, sk)); if (s) { guts(u, -s.cost); d.buffs = d.buffs.filter(b => b.k !== 'pin'); } else guts(u, 8); d.hp += h; ev.push({ t: 'heal', a: u.id, d: d.id, n: h, hp: d.hp, skill: s ? sk : null }); gain(B, u, 14, ev);
+    } else if (s) {
+      guts(u, -s.cost); const cs = [];
+      if (sk === 'smoke') { for (let k = -1; k < 4; k++) { const x = d.x + (k < 0 ? 0 : DX[k]), y = d.y + (k < 0 ? 0 : DY[k]); if (inb(x, y)) { cs.push({ x, y }); B.smoke.push({ x, y, side: u.side }); } } ev.push({ t: 'skill', a: u.id, skill: sk, name: s.name, cells: cs, hits: [] }); }
+      else { const l = B.units.filter(q => q.alive && q.side === u.side && (q === u || (s.near && dist(q.x, q.y, u.x, u.y) === 1))); ev.push({ t: 'skill', a: u.id, skill: sk, name: s.name, cells: l.map(q => ({ x: q.x, y: q.y })), hits: [] }); for (const q of l) { q.buffs.push({ k: s.buff, v: s.v }); ev.push({ t: 'buff', u: q.id, k: s.buff, text: GOOD[s.buff] }); } }
+      gain(B, u, 8, ev);
+    } else guts(u, 5);
+    check(B, ev); return ev;
+  }
+  const living = (B, s) => B.units.filter(u => u.alive && u.side === s);
+  function check(B, ev) {
+    if (B.over) return; const g = B.goal, a = living(B, 'att'), d = living(B, 'def'), broke = (l, s) => { const n = B.n0[s]; return !l.length || (!l.some(u => u.boss) && l.length <= n / 2) || (n > 3 && l.length === 1 && (s === 'def' ? a : d).length >= 3); };
+    const at1 = l => g.cell && l.some(u => u.x === g.cell.x && u.y === g.cell.y);
+    if (g.kind === 'seize' && at1(a)) return finish(B, 'att', '깃발을 차지했다', ev);
+    if (g.kind === 'protect' && !B.props.find(p => p.id === 'store').alive) return finish(B, 'att', '창고가 무너졌다', ev);
+    if (g.kind === 'escape') { const b = d.find(u => u.boss); if (!b) return finish(B, 'att', '달아나던 대장을 잡았다', ev); if (at1([b])) return finish(B, 'def', '대장이 무사히 빠져나갔다', ev); }
+    if (broke(d, 'def')) return finish(B, 'att', '지키던 쪽이 무너졌다', ev); if (broke(a, 'att')) return finish(B, 'def', '쳐들어온 쪽이 무너졌다', ev);
+  }
+  function endSide(B) {
+    const ev = []; if (B.over) return ev; B.ver++; const s = B.side, n = other(s), g = B.goal;
+    for (const u of B.units) if (u.side === s) { u.buffs = u.buffs.filter(b => !b.end); u.moved = u.acted = false; }
+    if (s === 'def') {
+      if (g.kind === 'hold') { const w = B.units.find(u => u.alive && u.x === g.cell.x && u.y === g.cell.y); if (w) { g.score[w.side]++; if (g.score[w.side] >= g.need) { finish(B, w.side, '자리를 끝까지 지켰다', ev); return ev; } } }
+      if (B.turn >= B.maxTurn) {
+        const hp = q => living(B, q).reduce((t, u) => t + u.hp / u.mhp, 0) / B.n0[q], w = g.kind === 'hold' ? (g.score.att > g.score.def ? 'att' : 'def') : g.kind === 'escape' ? 'att' : g.kind === 'rout' && hp('att') > hp('def') ? 'att' : 'def';
+        finish(B, w, w === 'def' ? '끝까지 버텨 냈다' : g.kind === 'escape' ? '달아날 길이 막혔다' : '밀어붙여 이겼다', ev); return ev;
+      }
+      B.turn++;
+      B.fires = B.fires.filter(f => { if (--f.left > 0) return true; const i = f.y * W + f.x; if (B.tiles[i] === 'forest') B.tiles[i] = 'plain'; else if (B.tiles[i] === 'house') B.tiles[i] = 'rubble'; ev.push({ t: 'fire', x: f.x, y: f.y, on: false }); return false; });
+    }
+    B.side = n; B.smoke = B.smoke.filter(q => q.side !== n);
+    for (const u of B.units) if (u.side === n) { u.moved = u.acted = false; if (!u.alive) continue; u.buffs = u.buffs.filter(b => b.end || (b.left && --b.left > 0)); guts(u, 4); }
+    ev.push({ t: 'turn', turn: B.turn, side: n, left: B.maxTurn - B.turn });
+    for (const u of living(B, n)) {
+      if (B.fires.some(f => f.x === u.x && f.y === u.y)) { u.hp = Math.max(0, u.hp - 4); ev.push({ t: 'hit', a: null, d: u.id, dmg: 4, hp: u.hp, fire: true, crit: false, ranged: true, back: false }); if (!u.hp) kill(B, u, null, ev); }
+      else if (at(B, u.x, u.y) === 'camp' && u.hp < u.mhp) { const h = Math.min(4, u.mhp - u.hp); u.hp += h; ev.push({ t: 'heal', a: null, d: u.id, n: h, hp: u.hp }); }
+    }
+    check(B, ev); return ev;
+  }
+  function finish(B, winner, text, ev, fled) {
+    const r = R(B), fate = {}, exp = {}, kills = {}, lost = s => { const l = B.units.filter(u => u.side === s), v = l.reduce((t, u) => t + (u.alive ? (1 - u.hp / u.mhp) * .5 : 1), 0) / l.length; return +clamp(s === winner ? v * .6 : (fled ? .1 : .25) + v * .6, 0, 1).toFixed(2); };
+    for (const u of B.units) if (u.hid != null) { if (!u.alive) { const q = r(), lose = u.side !== winner; fate[u.hid] = q < .25 ? 'dead' : q < (lose ? .62 : .97) ? 'wound' : 'captive'; } exp[u.hid] = u.got + (u.side === winner ? 20 : 8); if (u.kills) kills[u.hid] = u.kills; }
+    B.over = { winner, fate, exp, kills, turns: B.turn, fled: !!fled, lossA: lost('att'), lossD: lost('def'), text }; ev.push({ t: 'over', result: B.over }); return ev;
+  }
+  const flee = (B, side) => B.over ? [] : finish(B, other(side || B.playerSide || B.side), J(side === 'def' ? '지키던 쪽' : '쳐들어온 쪽', '이', '가') + ' 물러났다', [], true);
+
+  /* ---------- 상대 머리 ---------- */
+  const BRAIN = { easy: { danger: .12, back: .4, pin: 0, pos: 1, noise: 5, kill: 7, skill: .11 }, normal: { danger: .22, back: .6, pin: 1.2, pos: 1.1, noise: 1.5, kill: 11, skill: .05 }, hard: { danger: .3, back: .7, pin: 2, pos: 1.2, noise: 0, kill: 13, skill: .04 } };
+  function far(B, u, goals) { // 목표까지 가는 길이(사람은 무시, 닫힌 문은 치는 쪽에게 조금 멂)
+    const d = new Int16Array(N).fill(999), q = []; for (const g of goals) { const i = g.y * W + g.x; d[i] = 0; q.push(i); }
+    const shut = new Set(u.side === 'att' ? B.props.filter(p => p.alive && p.kind === 'gate').map(p => p.y * W + p.x) : []);
+    for (let h = 0; h < q.length; h++) { const i = q[h], x = i % W, y = i / W | 0; for (let k = 0; k < 4; k++) { const nx = x + DX[k], ny = y + DY[k]; if (!inb(nx, ny)) continue; const j = ny * W + nx; let c = stepCost(B, u, j, i); if (c >= X) { if (d[i] === 0 && TILE[B.tiles[j]].c[u.mt] < X) c = 1; else continue; } if (shut.has(i)) c += 3; if (d[i] + c < d[j]) { d[j] = d[i] + c; q.push(j); } } } return d;
+  }
+  function hitMap(B, side, only) { // side 편이 다음에 칠 수 있는 칸: 세기 합과 사람 수
+    const v = new Float32Array(N), n = new Uint8Array(N), occ = grid(B);
+    for (const u of B.units) {
+      if (!u.alive || u.side !== side || (only && u.id !== only)) continue; const m = u.moved; u.moved = false; const cs = u.setup ? [{ x: u.x, y: u.y }] : cells(B, u, reach(B, u, occ)); u.moved = m; const seen = new Uint8Array(N), p = u.atk * .6;
+      for (const c of cs) { const r = rngAt(B, u, c.x, c.y); for (let dy = -r[1]; dy <= r[1]; dy++) { const w = r[1] - Math.abs(dy); for (let dx = -w; dx <= w; dx++) { const x = c.x + dx, y = c.y + dy; if (Math.abs(dx) + Math.abs(dy) < r[0] || !inb(x, y)) continue; const i = y * W + x; if (!seen[i]) { seen[i] = 1; v[i] += p; n[i]++; } } } }
+    }
+    return { v, n };
+  }
+  const threat = (B, side, uid) => { const h = hitMap(B, side, uid), o = []; for (let i = 0; i < N; i++) if (h.n[i]) o.push({ x: i % W, y: i / W | 0, n: h.n[i] }); return o; };
+  function aiNext(B, side, brain) {
+    side = side || B.side; if (B.over || side !== B.side) return null; const me = living(B, side).filter(u => !u.acted); if (!me.length) return null;
+    const br = BRAIN[brain || (B.playerSide && side !== B.playerSide ? B.foeBrain : 'normal')] || BRAIN.normal, foes = living(B, other(side)), hm = hitMap(B, other(side)).v, occ = grid(B), g = B.goal, gc = g.cell, boss = B.units.find(u => u.side === 'def' && u.boss);
+    const near = Math.min(...foes.map(f => Math.min(...living(B, side).map(m => dist(f.x, f.y, m.x, m.y))))); let best = null, bs = -1e9; const fc = {};
+    for (const u of me) {
+      const r = reach(B, u, occ), cs = cells(B, u, r), run = g.kind === 'escape' && u === boss && side === 'def'; let gl = foes, slack = 0, pw = br.pos, stay = false;
+      if (run) { gl = [gc]; pw = 4; } else if (g.kind === 'escape') gl = side === 'att' ? [boss] : foes; else if (g.kind === 'hold') { gl = [gc]; slack = 1; } else if (g.kind === 'seize' || g.kind === 'protect') { gl = [gc]; slack = side === 'def' ? 3 : g.kind === 'protect' ? 1 : 0; }
+      if (g.kind === 'rout' && side === 'def' && B.turn < 3 && near > 5) stay = true; const want = u.cls === 'range' || u.cls === 'siege' ? u.rng[1] : u.cls === 'medic' ? 3 : 1;
+      if (gl === foes || gl[0] === boss) slack = want; else if (want > 1 && g.kind !== 'hold') slack = Math.max(slack, side === 'att' ? want - 1 : 3); else if (want > 1) slack = 2;
+      const fk = u.mt + (gl === foes ? 'f' : gl[0] === boss ? 'b' : 'c'), fd = fc[fk] || (fc[fk] = far(B, u, gl)), opts = [null].concat(u.skills.filter(k => u.guts >= SK[k].cost)); if (u.cls === 'medic') opts.push('heal');
+      for (const c of cs) {
+        const i = c.y * W + c.x, t = TILE[B.tiles[i]], cov = u.mt ? 0 : t.v, dng = Math.min(u.hp * 1.3, hm[i] * (1 - cov)); let p = -Math.min(40, Math.max(0, fd[i] - slack)) * pw - dng * br.danger * (u.boss ? 1.4 : 1) * (run ? .3 : 1) * (u.cls === 'range' || u.cls === 'siege' || u.cls === 'medic' ? 1.3 : 1) + cov * 5 - c.cost * .02;
+        if (stay) p = -dist(c.x, c.y, u.x, u.y) * .8 + cov * 6 - dng * .15; if (B.tiles[i] === 'hill' && want > 1) p += 1.5; if (B.fires.length && B.fires.some(f => f.x === c.x && f.y === c.y)) p -= 5;
+        if (gc && c.x === gc.x && c.y === gc.y) { if (g.kind === 'seize') p += side === 'att' ? 200 : 4; else if (g.kind === 'hold') p += 9; else if (run) p += 200; else if (g.kind === 'escape' && side === 'att') p += 5; else if (g.kind === 'escape') p -= 20; }
+        if (br.noise) p += (hash(B.turn + u.id + i + B.seed) % 100) / 100 * br.noise;
+        if (br.pin && want === 1) for (const f of foes) if (dist(c.x, c.y, f.x, f.y) === 1) { const ox = 2 * f.x - c.x, oy = 2 * f.y - c.y; if (inb(ox, oy)) { const o = occ[oy * W + ox]; if (o && o !== u && o.side === side && !o.prop) p += br.pin; } }
+        if (p > bs) { bs = p; best = { uid: u.id, move: { x: c.x, y: c.y }, kind: 'wait' }; }
+        for (const k of opts) {
+          const s = k && SK[k]; if (s && s.k === 'self') {
+            let v = 0; for (const q of B.units) if (q.alive && q.side === side && (q === u || (s.near && dist(q.x, q.y, c.x, c.y) === 1))) { if (s.buff === 'rally') { if (q !== u && !q.acted) v += 2.2; } else if (!q.buffs.some(b => b.k === s.buff)) v += Math.min(4, hm[q === u ? i : q.y * W + q.x] * .16); } v -= s.cost * .06; if (p + v > bs && v > 0) { bs = p + v; best = { uid: u.id, move: { x: c.x, y: c.y }, kind: 'skill', skill: k, target: u.id }; } continue;
+          }
+          for (const d of targets(B, u, c.x, c.y, k)) {
+            let v = 0; if (d.side === side) { const mis = d.mhp - d.hp; v = mis < 4 ? -1 : Math.min(mis, healAmt(u, k)) * 1.05 + (d.hp < d.mhp * .4 ? 3 : 0) + (d.boss ? 2 : 0); if (k === 'smoke') continue; }
+            else {
+              const f = forecast(B, u, d, { x: c.x, y: c.y, skill: k, quick: true }), tot = Math.min(d.hp, f.dmg * f.times);
+              if (d.prop) v = d.kind === 'store' ? tot * 1.5 + 6 : tot * .7 + (f.kill ? 5 : 0) - (B.props.some(q => q.kind === 'gate' && !q.alive) || g.kind === 'rout' ? 6 : 0);
+              else { v = tot + (f.kill ? br.kill + (d.boss ? 7 : 0) : 0) + (1 - d.hp / d.mhp) * 2 + (d.cls === 'medic' || d.cls === 'siege' ? 1.5 : 0) + (g.kind === 'escape' && d === boss ? 5 : 0); if (gc && g.kind !== 'escape' && d.x === gc.x && d.y === gc.y) v += 4; for (const q of f.splash) v += q.dmg * .8; if (u.foes.length && d.hid != null && u.foes.includes(d.hid)) v += 2; if (u.trait === '다혈질') v += 1; if (run) v *= .4; }
+              if (f.back) v -= Math.min(u.hp, f.back.dmg) * br.back + (f.die ? 12 : 0); if (s) { if (s.pin) v += 2; if (s.mark) v += me.length > 1 ? 3 : 0; }
+            }
+            if (s) v -= s.cost * br.skill; if (p + v > bs) { bs = p + v; best = { uid: u.id, move: { x: c.x, y: c.y }, kind: k === 'heal' ? 'heal' : k ? 'skill' : 'attack', skill: k && k !== 'heal' ? k : null, target: d.id }; }
+          }
+        }
+      }
+    }
+    return best;
+  }
+  const clone = B => JSON.parse(JSON.stringify(B));
+  function intent(B, side) {
+    if (B.over) return []; side = side || (B.playerSide ? other(B.playerSide) : other(B.side)); const C = clone(B), out = []; if (C.side !== side) endSide(C);
+    for (let n, i = 0; i < 8 && !C.over && (n = aiNext(C, side)); i++) {
+      const u = U(C, n.uid), d = n.target && U(C, n.target), far = n.move.x !== u.x || n.move.y !== u.y, tile = J(TILE[at(C, n.move.x, n.move.y)].n, '으로', '로').replace('길으로', '길로').replace('물으로', '물로'); let text;
+      if (n.kind === 'attack') text = J(d.name, '을', '를') + ' 노린다'; else if (n.kind === 'heal') text = J(d.name, '을', '를') + ' 치료하려 한다'; else if (n.kind === 'skill') { const nm = SK[n.skill].name; text = d && d !== u ? (d.side === side ? d.name + '에게 ' : J(d.name, '을', '를') + ' 노리고 ') + J(nm, '을', '를') + ' 준비한다' : J(nm, '을', '를') + ' 준비한다'; } else { const nr = (x, y) => Math.min(...living(C, other(side)).map(e => dist(e.x, e.y, x, y))), a0 = nr(u.x, u.y), a1 = nr(n.move.x, n.move.y), hid = TILE[at(C, n.move.x, n.move.y)].v >= .2; text = !far ? '자리를 지킨다' : hid ? tile + ' 몸을 숨기려 한다' : a1 < a0 ? '앞으로 다가온다' : a1 > a0 ? '뒤로 물러나려 한다' : '옆으로 자리를 옮기려 한다'; }
+      const f = d && d.side !== side ? forecast(C, u, d, { x: n.move.x, y: n.move.y, skill: n.skill, quick: true }) : null; out.push({ uid: n.uid, kind: n.kind, skill: n.skill || null, move: n.move, target: n.target || null, cell: d ? { x: d.x, y: d.y } : n.move, dmg: f ? f.dmg * f.times : 0, kill: !!(f && f.kill), text });
+      if (!act(C, n.uid, n).length && !U(C, n.uid).acted) break;
+    }
+    return out;
+  }
+  function autoRun(q, S, opt) {
+    opt = opt || {}; const B = q && q.tiles ? q : create(q, S, opt); let guard = 0;
+    while (!B.over && guard++ < 400) { const n = aiNext(B, B.side, opt.brains && opt.brains[B.side]); if (n) { act(B, n.uid, n); const u = U(B, n.uid); if (u.alive && !u.acted) u.acted = true; } else endSide(B); }
+    if (!B.over) finish(B, 'def', '해가 저물어 싸움이 멎었다', []); return B.over;
+  }
+  ISLE.Battle = { create, moves, path, targets, forecast, act, endSide, aiNext, threat, intent, clone, flee, autoRun, result: B => B.over, unit: U, tileInfo: t => ({ name: TILE[t].n, cover: TILE[t].v, cost: TILE[t].c }), skillInfo: id => SK[id] ? Object.assign({ id }, SK[id]) : null, healAmount: healAmt, rangeAt: rngAt, MAPS, FIELDS, W, H };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,377 @@
+// 결정 카드 엔진. 카드 글은 events_data1~5.js(먼저 읽힘, ISLE.EV_RAW에 쌓임).
+// 밖에서 쓰는 것: Events.choose(i) → {t, back:[글]}, Events.will(S, 나라id, 죽은왕id) → 유언 카드를 pending 맨 앞에,
+//   Events.force(S, 카드id, 나라id) → 시험용, Events.preview(카드), Events.stats(S), Events.CARDS
+// 카드 원본 = [id, 시대최소, 시대최대, 갈래, 그림, 무게, '필요한 것들', 조건(x)|0, 제목, 글, [선택...], 이어진 카드면 1|'줄기이름']
+// 선택 = [단추 글, '효과', 결과 글, ...뒤에 올 일]
+//   뒤에 올 일: ['n',a,b,글,효과,확률] 몇 년 뒤 소식 / ['c',a,b,카드id,확률] 몇 년 뒤 카드 / ['k',글,효과] 다음 왕 때
+//             ['l',종류,무게,글] 우리가 이웃에게 한 일(장부) / ['L',종류,무게,글] 이웃이 우리에게 한 일 / ['g',확률,글,효과,[뒤],글,효과,[뒤]] 운
+(function (root) {
+  const ISLE = root.ISLE = root.ISLE || {};
+  const RAW = ISLE.EV_RAW = ISLE.EV_RAW || [];
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+  const num = v => Number.isFinite(v) ? v : 0;
+  let CARDS = null, BY = null;
+  function cards() {
+    if (CARDS && CARDS.length === RAW.length) return CARDS;
+    CARDS = RAW.map(a => ({ id: a[0], era: [a[1], a[2]], tag: a[3], art: a[4], w: a[5], need: a[6] ? a[6].split(' ') : [], cond: a[7] || null, title: a[8], text: a[9], opts: a[10], chain: a[11] === 1, arc: typeof a[11] === 'string' ? a[11] : null, once: true }));
+    BY = {}; CARDS.forEach(c => BY[c.id] = c);
+    return CARDS;
+  }
+  const card = id => (cards(), BY[id]);
+
+  // ---------- 조사 ----------
+  const DIG = [1, 8, 0, 1, 0, 0, 1, 8, 8, 0]; // 영일이삼사오육칠팔구: 0 받침 없음, 1 받침, 8 ㄹ
+  function fin(w) {
+    w = String(w).replace(/[\s'"’”)\].!?]+$/, ''); const c = w.charCodeAt(w.length - 1);
+    if (c >= 0xAC00 && c <= 0xD7A3) { const j = (c - 0xAC00) % 28; return j === 0 ? 0 : j === 8 ? 8 : 1; }
+    if (c >= 48 && c <= 57) return DIG[c - 48]; return 0;
+  }
+  const JO = { 이: ['이', '가'], 은: ['은', '는'], 을: ['을', '를'], 과: ['과', '와'], 으로: ['으로', '로'], 아: ['아', '야'], 이나: ['이나', '나'], 이라: ['이라', '라'], 이었: ['이었', '였'], 이다: ['이다', '다'], 이여: ['이여', '여'], 이라는: ['이라는', '라는'], 이며: ['이며', '며'], 이든: ['이든', '든'], 이야: ['이야', '야'] };
+  function josa(w, k) { const f = fin(w), p = JO[k]; if (!p) return w + k; return w + (k === '으로' ? (f === 1 ? '으로' : '로') : f ? p[0] : p[1]); }
+  function fmt(t, w) {
+    return String(t).replace(/\{([^}.]+)(?:\.([^}]+))?\}/g, (m, k, j) => { const v = w[k]; if (v == null || v === '') { w._miss = (w._miss || []).concat(k); return m; } return j ? josa(v, j) : v; });
+  }
+  // ---------- 상태 도움 ----------
+  const st = S => { const f = S.flags = S.flags || {}; return f.ev = f.ev || { uid: 1, used: {}, last: {}, tags: {}, mem: [], arcs: [], pair: [] }; };
+  const nat = (S, id) => S.nations.find(n => n.id === id);
+  const per = (S, id) => S.people.find(p => p.id === id);
+  const live = p => p && p.died == null;
+  const gapping = S => S.clock && S.clock.mode === 'gap';
+  function rel(S, a, b) {
+    S.rel = S.rel || {}; const k = a < b ? a + '_' + b : b + '_' + a;
+    return S.rel[k] || (S.rel[k] = { like: 0, trust: 50, state: 'peace', since: S.year, truce: 0, why: [] });
+  }
+  const title = n => n.gov === '부족' ? '족장' : n.gov === '제국' ? '황제' : n.gov === '공화국' ? (n.era >= 3 ? '대통령' : '으뜸 대표') : n.gov === '민주국' ? '대통령' : n.gov === '독재' ? '통치자' : '임금';
+  const pname = p => p ? p.name : null;
+  const lifeWord = n => n >= 2 ? n + '년 전' : n === 1 ? '지난해' : '얼마 전';
+  function log(S, it) {
+    it = Object.assign({ y: S.year, k: 'event', n: [], big: 0, who: [] }, it);
+    if (ISLE.World && ISLE.World.log) ISLE.World.log(S, it); else { S.log.push(it); if (S.log.length > 600) S.log.splice(0, 100); }
+  }
+  // 살림 한 단위: 나라 크기에 맞춤
+  function unit(n, k) {
+    const e = n.era || 0, pop = Math.max(1, num(n.pop));
+    const f = ISLE.World && ISLE.World.unit; if (f) { const u = f(n, k); if (u > 0) return u; }
+    if (k === 'food') return Math.max(2, Math.abs(num(n.food)) * .1, pop * .02);
+    if (k === 'gold') return Math.max(2, Math.abs(num(n.gold)) * .1, pop * .005 * (1 + e));
+    if (k === 'know') return Math.max(.5, num(n.know) * .015);
+    return Math.max(.5, num(n.culture) * .02);
+  }
+  const RES = { 민심: 1, 돈: 1, 식량: 1, 군대: 1, 학문: 1, 문화: 1, 단결: 1, 인구: 1 };
+  const parse = s => String(s || '').split(/\s+/).filter(Boolean).map(t => { const m = t.match(/^([^+\-:]+)([+-]\d+)$/); if (m) return { k: m[1], v: +m[2] }; const i = t.indexOf(':'); return i > 0 ? { k: t.slice(0, i), a: t.slice(i + 1) } : { k: t, a: '' }; });
+  const PERSONS = { 장수: 1, 장수2: 1, 자식: 1, 자식2: 1, 포로: 1, 형제: 1, 왕: 1 };
+  function kill(S, p, cause) {
+    if (!live(p)) return; const P = ISLE.People;
+    if (P && P.kill) { P.kill(S, p.id, cause); return; }
+    p.died = Math.floor(S.year); p.cause = cause; (p.hist = p.hist || []).push({ y: S.year, t: cause });
+  }
+  function touch(S, a, b, dl, why, dt) {
+    const r = rel(S, a, b); r.like = clamp(num(r.like) + dl, -100, 100); if (dt) r.trust = clamp(num(r.trust) + dt, 0, 100);
+    if (why) { r.why = r.why || []; r.why.push({ t: why, v: dl, y: Math.floor(S.year) }); if (r.why.length > 8) r.why.shift(); }
+  }
+  function apply(S, nid, str, ids, why) {
+    const n = nat(S, nid); if (!n) return;
+    const WE = ISLE.World && ISLE.World.effect;
+    for (const e of parse(str)) {
+      const { k, v, a } = e;
+      if (WE && v != null && (k === '돈' || k === '식량' || k === '학문' || k === '문화' || k === '군대')) { WE(S, nid, k, v); continue; }
+      if (k === '민심') n.happy = clamp(num(n.happy) + v * 5, 0, 100);
+      else if (k === '단결') n.unity = clamp(num(n.unity) + v * 6, 0, 100);
+      else if (k === '돈') n.gold = Math.max(0, num(n.gold) + v * unit(n, 'gold'));
+      else if (k === '식량') n.food = Math.max(0, num(n.food) + v * unit(n, 'food'));
+      else if (k === '학문') n.know = Math.max(0, num(n.know) + v * unit(n, 'know'));
+      else if (k === '문화') n.culture = Math.max(0, num(n.culture) + v * unit(n, 'culture'));
+      else if (k === '군대') n.army = Math.max(0, num(n.army) * (1 + .08 * v) + (v > 0 ? v : 0));
+      else if (k === '인구') { const m = 1 + .02 * v, l = S.cities.filter(c => c.nation === nid && !c.ruined); l.forEach(c => c.pop = Math.max(1, num(c.pop) * m)); if (!l.length) n.pop = Math.max(1, n.pop * m); }
+      else if (k === '이웃' || k === '이웃2' || k === '벗' || k === '앙숙') { if (ids[k] != null) touch(S, nid, ids[k], v * 9, why || '지난 결정', v * 3); }
+      else if (k === '믿음') { if (ids.이웃 != null) touch(S, nid, ids.이웃, 0, null, v * 9); }
+      else if (k === '모두') S.nations.forEach(o => { if (o.alive && o.id !== nid) touch(S, nid, o.id, v * 5, why || '소문', v * 2); });
+      else if (k === '섬') { const o = (S.isles || []).find(i => i.id === ids.섬); if (o) o.like = clamp(num(o.like) + v * 12, -100, 100); }
+      else if (k === '벽') { const c = S.cities.find(c => c.id === (ids.도시 != null ? ids.도시 : n.capital)); if (c) c.wall = clamp(num(c.wall) + v, 0, 3); }
+      else if (k === '세움') { const c = S.cities.find(c => c.id === n.capital); if (c) { c.specials = c.specials || []; if (!c.specials.includes(a)) c.specials.push(a); } }
+      else if (k === '흔적') { const c = S.cities.find(c => c.id === (ids.도시 != null ? ids.도시 : n.capital)); const m = a.split('|'); if (c) { const t = m[1].replace(/_/g, ' '); if (ISLE.World && ISLE.World.addMark) ISLE.World.addMark(S, m[0], c.x + 1, c.y + 1, t); else S.marks.push({ id: S.marks.reduce((q, z) => Math.max(q, z.id), 0) + 1, kind: m[0], x: c.x + 1, y: c.y + 1, y0: Math.floor(S.year), t }); } }
+      else if (k === '독립') { const o = (S.isles || []).find(i => i.id === ids.섬); if (o && o.owner >= 0 && ISLE.Outside) ISLE.Outside.free(S, o, a); }
+      else if (k === '개척') { const o = (S.isles || []).find(i => i.id === ids.섬); if (o) o.mood = clamp(num(o.mood) + (+a || 0), 0, 100); }
+      else if (k === '정착') { const o = (S.isles || []).find(i => i.id === ids.섬); if (o && o.owner < 0 && ISLE.Outside) { ISLE.Outside.own(S, o, n); o.pop = 60; } }
+      else if (k === '머묾') { const W = ISLE.World, c = S.cities.find(c => c.id === n.capital); n.flagStay = 1; if (W && W.settle) W.settle(S, nid); else if (c && c.level === 0) c.level = 1; }
+      else if (k === '사이') setState(S, nid, ids.이웃, a, why);
+      else if (PERSONS[k] && a) person(S, n, k === '왕' ? n.ruler : ids[k], a);
+    }
+  }
+  function setState(S, a, b, kind, why) {
+    if (b == null) return; const P = ISLE.People, r = rel(S, a, b);
+    if (P && P.setState) { P.setState(S, a, b, kind, why || '왕의 결정'); return; }
+    if (kind === 'war' && r.state === 'war') return;
+    r.state = kind; r.since = S.year; if (kind === 'peace') r.truce = Math.floor(S.year) + 10;
+  }
+  function person(S, n, id, a) {
+    const p = per(S, id); if (!live(p)) return;
+    if (a === '죽음') kill(S, p, '사고로 세상을 떠남');
+    else if (a === '병') kill(S, p, '병으로 세상을 떠남');
+    else if (a === '다침') p.wounded = Math.floor(S.year);
+    else if (a === '자람') p.level = clamp(num(p.level) + 2, 1, 30);
+    else if (a === '명예') { p.level = clamp(num(p.level) + 1, 1, 30); (p.hist = p.hist || []).push({ y: Math.floor(S.year), t: '나라의 큰 상을 받음' }); }
+    else if (a === '풀림') { p.captiveOf = -1; (p.hist = p.hist || []).push({ y: Math.floor(S.year), t: n.name + '에서 풀려남' }); }
+    else if (a === '야망') p.trait = '야망';
+    else if (a === '충성') p.trait = '충성';
+  }
+  // ---------- 카드에 넣을 사람·나라 ----------
+  const NAMES = ['가온이', '도담이', '마루', '보미', '새벽이', '아람이', '단비', '버들이', '솔이', '여울이', '차돌이', '하늬', '두루', '미르', '바우', '소담이', '이슬이', '잔디', '초롱이', '한결이', '너울이', '달래', '들메', '무던이', '별이', '참이', '오름이', '우물이', '자갈이', '콩새'];
+  const GRP = ['', '이웃', '벗', '앙숙', '강한이웃', '약한이웃', '적', '이웃2'];
+  function others(S, n) { return S.nations.filter(o => o.alive && o.id !== n.id); }
+  function strength(o) { return num(o.army) + num(o.pop) * .02; }
+  function fill(S, n, need, R, d) { // d:{ids,w} 를 채움. 못 채우면 false
+    const ids = d.ids, w = d.w;
+    const setN = o => { ids.이웃 = o.id; };
+    const free = l => l.filter(p => !Object.keys(PERSONS).some(k => ids[k] === p.id));
+    for (const q of need) {
+      if (GRP.includes(q)) {
+        if (ids.이웃 != null && q !== '이웃2') continue;
+        let l = others(S, n).filter(o => o.id !== ids.이웃);
+        const L = o => rel(S, n.id, o.id);
+        if (q === '벗') l = l.filter(o => L(o).state !== 'war' && (L(o).like > 12 || L(o).state === 'ally'));
+        else if (q === '앙숙') l = l.filter(o => L(o).like < -12 && L(o).state !== 'war');
+        else if (q === '적') l = l.filter(o => L(o).state === 'war');
+        else if (q === '강한이웃') l = l.filter(o => strength(o) > strength(n) * 1.15 && L(o).state !== 'war');
+        else if (q === '약한이웃') l = l.filter(o => strength(o) < strength(n) * .85 && L(o).state !== 'war');
+        else l = l.filter(o => L(o).state !== 'war');
+        if (!l.length) return false;
+        const o = R.pick(l); if (q === '이웃2') ids.이웃2 = o.id; else setN(o);
+      } else if (q === '장수' || q === '장수2') {
+        if (ids[q] != null) continue;
+        const l = free(S.people.filter(p => live(p) && p.nation === n.id && !p.ruler && p.id !== n.ruler && (p.general || p.cls) && num(p.captiveOf == null ? -1 : p.captiveOf) < 0 && S.year - p.born > 17)); if (!l.length) return false; ids[q] = R.pick(l).id;
+      } else if (q === '자식' || q === '자식2') {
+        if (ids[q] != null) continue;
+        const l = free(S.people.filter(p => live(p) && p.nation === n.id && p.parent === n.ruler && p.id !== n.ruler && S.year - p.born > 13)); if (!l.length) return false; ids[q] = R.pick(l).id;
+      } else if (q === '포로') {
+        if (ids[q] != null) continue;
+        const l = S.people.filter(p => live(p) && p.captiveOf === n.id); if (!l.length) return false; const p = R.pick(l); const o = nat(S, p.nation); if (!o || !o.alive || o.id === n.id) return false; ids[q] = p.id; if (ids.이웃 == null) ids.이웃 = o.id;
+      } else if (q === '옛왕') {
+        const l = S.people.filter(p => p.died != null && p.nation === n.id && p.wasRuler !== false && (p.ruler || p.wasRuler || (p.hist || []).some(h => /왕|족장|임금|대통령/.test(h.t || ''))) && S.year - p.died < 400); if (!l.length) return false; const p = l[l.length - 1]; ids.옛왕 = p.id;
+      } else if (q === '도시' || q === '항구') {
+        if (ids.도시 != null) continue;
+        const l = S.cities.filter(c => c.nation === n.id && !c.ruined && (q === '항구' ? c.port : c.id !== n.capital)); if (!l.length) return false; ids.도시 = R.pick(l).id;
+      } else if (q === '섬') {
+        if (ids.섬 != null) continue;
+        const l = (S.isles || []).filter(i => i.found && i.kind !== '빈섬' && (i.owner == null || i.owner < 0)); if (!l.length) return false; ids.섬 = R.pick(l).id;
+      } else if (q === '개척지') {
+        if (ids.섬 != null) continue;
+        const l = (S.isles || []).filter(i => i.owner === n.id); if (!l.length) return false; ids.섬 = R.pick(l).id;
+      } else if (q === '원한' || q === '은혜') { // 장부의 진짜 옛일
+        if (w.옛일) continue;
+        const l = (S.ledger || []).filter(e => !e.done && e.k === q && (e.by === n.id || e.to === n.id) && S.year - e.y > 4 && e.t && !/[{}]/.test(e.t) && nat(S, e.by) && nat(S, e.to) && nat(S, e.by).alive && nat(S, e.to).alive && e.by !== e.to && (q === '원한' ? e.to === n.id : true));
+        if (!l.length) return false; const e = R.pick(l.slice(-6)); ids.장부 = e.id; ids.이웃 = e.by === n.id ? e.to : e.by; w.옛일 = String(e.t).replace(/[.\s]+$/, ''); w.옛해 = lifeWord(Math.floor(S.year - e.y));
+      }
+    }
+    if (ids.이웃 != null && (!nat(S, ids.이웃) || !nat(S, ids.이웃).alive)) return false;
+    // 말 채우기
+    w.나라 = n.name; const kg = per(S, n.ruler); w.왕 = pname(kg) || '왕'; w.님 = title(n);
+    const cap = S.cities.find(c => c.id === n.capital); w.도읍 = cap ? cap.name : n.name + ' 도읍';
+    for (const k of ['이웃', '이웃2']) if (ids[k] != null) { const o = nat(S, ids[k]); if (!o) return false; w[k] = o.name; w[k + '왕'] = pname(per(S, o.ruler)) || o.name + ' 왕'; w[k + '님'] = title(o); }
+    for (const k in PERSONS) if (k !== '왕' && ids[k] != null) {
+      const p = per(S, ids[k]); if (p) { w[k] = p.name; w[k + '딸'] = p.sex === 'f' || p.sex === '여' ? '딸' : '아들'; }
+      if (!w[k]) return false; w[k + '후'] = w[k];
+      if (!live(p)) { const h = p && S.people.find(z => z.parent === p.id && live(z)); w[k + '후'] = h ? w[k] + '의 자식 ' + h.name : w[k] + '의 후손'; }
+    }
+    if (ids.옛왕 != null) { const p = per(S, ids.옛왕); if (p) w.옛왕 = p.name; }
+    if (ids.도시 != null) { const c = S.cities.find(c => c.id === ids.도시); if (c) w.도시 = c.name; }
+    if (ids.섬 != null) { const c = S.isles.find(c => c.id === ids.섬); if (c) w.섬 = c.name; }
+    if (!w.이름) { const i = R.int(NAMES.length); w.이름 = NAMES[i]; w.이름2 = NAMES[(i + 1 + R.int(NAMES.length - 1)) % NAMES.length]; }
+    return true;
+  }
+  // 조건을 볼 때 쓰는 요약
+  function look(S, n) {
+    const wars = others(S, n).filter(o => rel(S, n.id, o.id).state === 'war'), all = S.nations.filter(o => o.alive);
+    const mc = S.cities.filter(c => c.nation === n.id && !c.ruined), kg = per(S, n.ruler), E = st(S);
+    const pop = Math.max(1, num(n.pop)), foodY = ISLE.World && ISLE.World.foodYears ? ISLE.World.foodYears(S, n) : num(n.food) / pop;
+    const reign = E.reign && E.reign[n.id] ? S.year - E.reign[n.id].y : 9;
+    const sick = k => (S.disasters || []).some(d => (!k || d.kind === k) && (d.nation === n.id));
+    return { S, n, year: S.year, war: wars.length, others: all.length - 1, cities: mc.length, port: mc.some(c => c.port), happy: num(n.happy), unity: num(n.unity), era: n.era, reign, dis: sick,
+      hungry: sick('famine') || foodY < .15, full: foodY > .8 && !sick('famine'), rich: E.avg && num(n.gold) > E.avg.gold * 1.2, poor: E.avg && num(n.gold) < E.avg.gold * .6,
+      big: num(n.land) > (E.avg ? E.avg.land * 1.5 : 1e9), small: E.avg && num(n.land) < E.avg.land * .6, vassal: num(n.vassalOf == null ? -1 : n.vassalOf) >= 0, free: n.gov === '공화국' || n.gov === '민주국', crown: n.gov !== '공화국' && n.gov !== '민주국' && n.gov !== '부족',
+      age: kg ? S.year - kg.born : 40, trait: kg ? kg.trait : '', tech: id => (n.techs || []).includes(id), did: id => E.mem.some(m => m.n === n.id && m.c === id), camp: isCamp(S, n), isles: (S.isles || []).filter(i => i.found).length, colony: (S.isles || []).some(i => i.owner === n.id), leader: n.id === lead(S) };
+  }
+  const CAMP_OK = ['big_beast', 'painted_cave', 'chief_race'];
+  function isCamp(S, n) { const l = S.cities.filter(c => c.nation === n.id && !c.ruined); return n.era === 0 && !l.some(c => c.level > 0); }
+  const lead = S => { let b = -1, m = -1; S.nations.forEach(o => { if (o.alive && num(o.land) > m) { m = num(o.land); b = o.id; } }); return b; };
+  function averages(S) { const l = S.nations.filter(o => o.alive), f = k => l.reduce((a, o) => a + num(o[k]), 0) / Math.max(1, l.length); st(S).avg = { gold: f('gold'), land: f('land') }; }
+  // ---------- 고르기 ----------
+  function eligible(S, n, x, c) {
+    if (c.chain || x.era < c.era[0] || x.era > c.era[1]) return 0;
+    const E = st(S), u = E.used[c.id];
+    if (u && u[n.id] != null) return 0;
+    if (u && n.id !== S.player) return 0;             // 이웃은 이미 나온 카드를 되풀이하지 않음
+    const cp = c.id.slice(0, 5) === 'camp_'; if (cp !== x.camp && (cp || !CAMP_OK.includes(c.id))) return 0; // 천막 살이 때 카드와 그 뒤 카드를 가름
+    if (c.arc && !E.arcs.includes(c.arc)) return 0;
+    let w = c.w; if (c.cond) { const v = c.cond(x); if (!v) return 0; w *= v === true ? 1.6 : v; }
+    w *= 1 + .25 * c.need.length; if (c.arc) w *= 2.5;
+    if (c.era[1] - c.era[0] <= 1) w *= 1.3;
+    if (n.id === S.player && u) w *= .3;
+    if (n.id === S.player && E.old && E.old[c.id]) w *= .25; // 지난 판에서 본 카드
+    const tg = E.tags[n.id] || []; const i = tg.lastIndexOf(c.tag); if (i >= 0) w *= tg.length - i <= 2 ? .12 : .45;
+    return w;
+  }
+  function draw(S, n, R) {
+    const x = look(S, n), l = []; let tot = 0;
+    for (const c of cards()) { const w = eligible(S, n, x, c); if (w > 0) { l.push([c, w]); tot += w; } }
+    for (let t = 0; t < 7 && l.length; t++) {
+      let r = R() * tot, i = 0; while (i < l.length - 1 && r >= l[i][1]) { r -= l[i][1]; i++; }
+      const c = l[i][0], d = { ids: {}, w: {} }; if (fill(S, n, c.need, R, d)) return { c, d };
+      tot -= l[i][1]; l.splice(i, 1);
+    }
+    return null;
+  }
+  function hints(o, w) {
+    const m = {}; const add = s => parse(s).forEach(e => { if (e.v == null) return; let k = e.k; if (k === '이웃' || k === '벗' || k === '앙숙') k = w.이웃; else if (k === '이웃2') k = w.이웃2; else if (k === '섬') k = w.섬; else if (k === '모두') k = '이웃들'; else if (!RES[k]) return; if (k) m[k] = (m[k] || 0) + e.v; });
+    add(o[1]); const h = Object.keys(m).filter(k => m[k]).map(k => ({ k, d: clamp(m[k], -2, 2) }));
+    if (o.slice(3).some(a => a[0] === 'g')) h.push({ k: '운', d: 0 }); return h;
+  }
+  function make(S, n, c, d) {
+    const E = st(S), w = d.w; w._miss = null;
+    const k = { id: c.id, uid: E.uid++, y: S.year, title: fmt(c.title, w), text: fmt(c.text, w), who: ['장수', '자식', '포로', '장수2', '자식2'].filter(q => c.need.includes(q) && d.ids[q] != null).map(q => d.ids[q]), n: [n.id].concat(['이웃', '이웃2'].filter(q => d.ids[q] != null).map(q => d.ids[q])), art: c.art, tag: c.tag, opts: c.opts.map(o => ({ t: fmt(o[0], w), hint: hints(o, w) })), data: { n: n.id, ids: d.ids, w: d.w } };
+    if (!k.who.length && n.ruler != null) k.who = [n.ruler]; delete w._miss; return k;
+  }
+  function mark(S, n, c) {
+    const E = st(S); (E.used[c.id] = E.used[c.id] || {})[n.id] = Math.floor(S.year); const t = E.tags[n.id] = E.tags[n.id] || []; t.push(c.tag); if (t.length > 6) t.shift(); E.last[n.id] = S.year;
+  }
+  // ---------- 고른 뒤 ----------
+  function later(S, n, c, d, list, label, R) {
+    for (const a of list || []) {
+      const base = { n: n.id, ids: d.ids, w: d.w, from: c.id, y0: S.year, label, king: n.ruler };
+      if (a[0] === 'n') { if (a[5] == null || R.chance(a[5])) S.threads.push({ id: 'news', step: 1, due: S.year + R.range(a[1], a[2]), data: Object.assign(base, { t: a[3], e: a[4] || '' }) }); }
+      else if (a[0] === 'c') { if (a[4] == null || R.chance(a[4])) S.threads.push({ id: 'card', step: 1, due: S.year + R.range(a[1], a[2]), data: Object.assign(base, { c: a[3] }) }); }
+      else if (a[0] === 'k') S.threads.push({ id: 'king', step: 1, due: S.year + 1, data: Object.assign(base, { t: a[1], e: a[2] || '' }) });
+      else if ((a[0] === 'l' || a[0] === 'L') && d.ids.이웃 != null) {
+        const by = a[0] === 'l' ? n.id : d.ids.이웃, to = a[0] === 'l' ? d.ids.이웃 : n.id, t = fmt(a[3], d.w), P = ISLE.People;
+        if (P && P.addLedger) P.addLedger(S, { by, to, k: a[1], t, w: a[2], person: n.ruler });
+        else S.ledger.push({ id: S.ledger.reduce((m, e) => Math.max(m, e.id), 0) + 1, y: Math.floor(S.year), by, to, k: a[1], t, w: a[2], person: n.ruler, known: [by, to], done: false });
+      }
+    }
+  }
+  const TASTE = { grow: { 식량: 1, 인구: 1, 돈: .4 }, trade: { 돈: 1, 이웃: .6 }, learn: { 학문: 1.2 }, culture: { 문화: 1.2, 민심: .3 }, war: { 군대: 1.2, 이웃: -.4 }, peace: { 이웃: .9, 민심: .6, 모두: .8 } };
+  const MIND = { 용감: { 군대: .7 }, 침착: { 돈: .5, 학문: .4 }, 다혈질: { 군대: .6, 이웃: -.5 }, 충성: { 단결: .7, 믿음: .6 }, 야망: { 돈: .7, 군대: .5, 민심: -.2 }, 다정: { 민심: .9, 이웃: .4 } };
+  function autoPick(S, n, c, R) {
+    const kg = per(S, n.ruler), a = TASTE[gapping(S) && n.id === S.player && TASTE[S.clock.will] ? S.clock.will : n.policy] || {}, b = MIND[kg && kg.trait] || {};
+    let bi = 0, bs = -1e9; c.opts.forEach((o, i) => {
+      let s = R() * 2.2; parse(o[1]).forEach(e => { if (e.v == null) return; let g = .35 + (a[e.k] || 0) + (b[e.k] || 0); if (e.k === '민심' && n.happy < 35) g += .9; if (e.k === '식량' && num(n.food) < unit(n, 'food') * 4) g += .8; if (e.k === '돈' && num(n.gold) < unit(n, 'gold') * 3) g += .5; s += e.v * g; });
+      if (s > bs) { bs = s; bi = i; }
+    }); return bi;
+  }
+  function resolve(S, n, c, d, i, R) {
+    const o = c.opts[i], w = d.w, label = fmt(o[0], w), why = fmt(c.title, w);
+    let t = fmt(o[2], w), list = o.slice(3);
+    apply(S, n.id, o[1], d.ids, why);
+    for (const a of o.slice(3)) if (a[0] === 'g') { const ok = R.chance(a[1]), q = ok ? 2 : 5; t += ' ' + fmt(a[q], w); apply(S, n.id, a[q + 1], d.ids, why); list = list.concat(a[q + 2] || []); }
+    later(S, n, c, d, list, label, R);
+    if (d.ids.장부 != null) { const e = S.ledger.find(z => z.id === d.ids.장부); if (e) e.done = true; }
+    const E = st(S); E.mem.push({ y: Math.floor(S.year), n: n.id, c: c.id, i, l: label, t: why, k: n.ruler }); if (E.mem.length > 260) { const q = E.mem.findIndex(m => m.n !== S.player); E.mem.splice(q < 0 ? 0 : q, 1); }
+    return t;
+  }
+  function rngFor(S, uid, i) { return ISLE.rng(((S.seed >>> 0) ^ Math.imul(uid + 1, 0x9E3779B1) ^ Math.imul(i + 7, 0x85EBCA6B)) >>> 0); }
+  // 아무도 묻지 않고 스스로 정함(이웃 나라, 세월 동안의 우리)
+  function auto(S, n, c, d, R) {
+    const i = autoPick(S, n, c, R), t = resolve(S, n, c, d, i, R), mine = n.id === S.player;
+    log(S, { t: n.name + ': ' + t, k: 'decide', n: [n.id].concat(d.ids.이웃 != null ? [d.ids.이웃] : []), big: mine ? 1 : 0, who: n.ruler != null ? [n.ruler] : [] });
+    return t;
+  }
+  function choose(i, S) {
+    S = S || ISLE.S; const k = S && S.pending && S.pending[0]; if (!k) return { t: '', back: [] };
+    i = clamp(i | 0, 0, k.opts.length - 1); S.pending.shift();
+    if (k.kind === 'will' || k.id === 'will') return chooseWill(S, k, i);
+    const c = card(k.id), n = nat(S, k.data.n); if (!c || !n) return { t: k.opts[i].t, back: [] };
+    const E = st(S), before = E.mem.filter(m => m.n === n.id && m.c === k.data.from).slice(-1)[0];
+    const th = S.threads.length, R = rngFor(S, k.uid, i), t = resolve(S, n, c, k.data, i, R);
+    const back = []; if (before) back.push(ISLE.yearText(before.y) + '에 고른 ‘' + before.l + '’에서 이어진 일');
+    if (S.threads.length > th) back.push('이 일은 아직 끝나지 않았다.');
+    log(S, { t: k.title + ': ' + t, k: 'decide', n: k.n, big: 1, who: k.who }); if (S.album && c.arc) S.album.push({ y: Math.floor(S.year), t: k.title, k: c.art });
+    ISLE.emit('chosen', { card: k, i, t }); return { t, back };
+  }
+  function push(S, n, c, d, from) {
+    const k = make(S, n, c, d); if (from) k.data.from = from; mark(S, n, c); S.pending.push(k); st(S).shown = num(st(S).shown) + 1; ISLE.emit('pending', k); return k;
+  }
+  // ---------- 이어지는 일 ----------
+  function threads(S, R) {
+    if (!S.threads.length) return; const due = [];
+    S.threads = S.threads.filter(h => {
+      if (h.id !== 'news' && h.id !== 'card' && h.id !== 'king') return true;
+      const n = nat(S, h.data.n); if (!n || !n.alive) return false;
+      if (h.data.ids.이웃 != null && !(nat(S, h.data.ids.이웃) || {}).alive) return false;
+      if (h.due > S.year) return true;
+      if (h.id === 'king' && (n.ruler === h.data.king || n.ruler == null)) return true;
+      if (h.id === 'king' && gapping(S) && n.id === S.player) return true;      // 세월이 끝나고 새 왕에게 돌아옴
+      if (h.id === 'card' && n.id === S.player && !gapping(S) && (S.pending.length || due.some(q => q.id === 'card'))) return true;
+      if (h.id === 'card' && n.id === S.player && gapping(S) && h.due > S.year - 2 && S.clock.left < 6) return true;
+      due.push(h); return false;
+    });
+    for (const h of due) {
+      const n = nat(S, h.data.n), d = { ids: Object.assign({}, h.data.ids), w: Object.assign({}, h.data.w) }, yr = Math.floor(S.year - h.data.y0);
+      const c0 = card(h.data.c), before = d.w.왕; delete d.ids.장부;
+      if (!fill(S, n, c0 ? c0.need : [], R, d)) continue;
+      d.w.그왕 = h.data.king === n.ruler ? '왕 자신' : before; d.w.전 = lifeWord(yr); d.w.그해 = ISLE.yearText(Math.floor(h.data.y0)); d.w.고른 = h.data.label;
+      if (h.id === 'card') { if (!c0) continue; if (n.id === S.player && !gapping(S)) push(S, n, c0, d, h.data.from); else { mark(S, n, c0); auto(S, n, c0, d, R); } continue; }
+      apply(S, n.id, h.data.e, d.ids, fmt((card(h.data.from) || {}).title || '옛일', d.w));
+      const t = fmt(h.data.t, d.w), mine = n.id === S.player;
+      log(S, { t: (mine ? '' : n.name + ': ') + t, k: 'echo', n: [n.id].concat(d.ids.이웃 != null ? [d.ids.이웃] : []), big: mine ? 1 : 0, who: [] });
+      if (mine) { st(S).echo = num(st(S).echo) + 1; ISLE.emit('echo', { t, y0: h.data.y0, label: h.data.label }); }
+    }
+  }
+  // ---------- 한 계절 ----------
+  function rate(S, n, x) { // 한 해에 카드가 올 확률: 조용하면 드물고 어지러우면 잦음
+    let p = .1; if (x.camp) p += .22; if (x.reign < 3) p += .12; if (x.war) p += .06; if (x.dis()) p += .1; if (x.happy < 35) p += .06; if (x.unity < 35) p += .04; if (x.hungry) p += .05; if (x.era >= 5) p += .06; if (x.happy > 70 && !x.war) p -= .03; return p;
+  }
+  function init(S, R) {
+    const E = st(S); S.pending = S.pending || []; S.threads = S.threads || []; S.ledger = S.ledger || []; S.log = S.log || []; S.marks = S.marks || [];
+    const arcs = [...new Set(cards().filter(c => c.arc).map(c => c.arc))]; E.arcs = []; const k = Math.min(arcs.length, 2 + R.int(2));
+    while (E.arcs.length < k) { const a = R.pick(arcs); if (!E.arcs.includes(a)) E.arcs.push(a); }
+    E.reign = {}; averages(S);
+  }
+  function tick(S, dt, R) {
+    const E = st(S); if (!E.arcs.length && cards().some(c => c.arc)) init(S, R);
+    E.reign = E.reign || {}; S.nations.forEach(n => { if (n.alive && (!E.reign[n.id] || E.reign[n.id].k !== n.ruler)) E.reign[n.id] = { k: n.ruler, y: S.year }; });
+    E.t = num(E.t) + 1; if (!E.avg || E.t % 4 === 0) averages(S);
+    threads(S, R);
+    for (const n of S.nations) {
+      if (!n.alive || n.ruler == null) continue; const mine = n.id === S.player && !gapping(S);
+      if (mine) {
+        if (S.pending.length || S.year - num(E.last[n.id] == null ? -1e9 : E.last[n.id]) < 1.5) continue;
+        const x = look(S, n); if (!R.chance(1 - Math.pow(1 - rate(S, n, x), dt))) continue;
+        const g = draw(S, n, R); if (g) push(S, n, g.c, g.d);
+      } else if (R.chance(1 - Math.pow(1 - (n.id === S.player ? .03 : .016), dt))) {
+        const g = draw(S, n, R); if (g) { mark(S, n, g.c); auto(S, n, g.c, g.d, R); }
+      }
+    }
+  }
+  // ---------- 유언 ----------
+  function will(S, nid, kid) {
+    const n = nat(S, nid), kg = per(S, kid) || { name: '왕', hist: [], born: S.year - 50 }; if (!n) return null;
+    const E = st(S), R = rngFor(S, E.uid, 77), x = look(S, n), mem = E.mem.filter(m => m.n === nid && m.k === kid), last = mem.slice(-1)[0];
+    const foe = others(S, n).slice().sort((a, b) => rel(S, nid, a.id).like - rel(S, nid, b.id).like)[0], pal = others(S, n).slice().sort((a, b) => rel(S, nid, b.id).like - rel(S, nid, a.id).like)[0];
+    const heir = S.people.find(p => p.parent === kid && live(p) && p.nation === nid), reign = E.reign && E.reign[nid] && E.reign[nid].k === kid ? Math.floor(S.year - E.reign[nid].y) : 0;
+    const w = { 나라: n.name, 왕: kg.name, 님: title(n), 앙숙: foe && foe.name, 벗: pal && pal.name, 자식: heir ? heir.name : null, 해: reign > 1 ? reign : null, 고른: last ? last.l : null, 일: last ? last.t : null, 별명: kg.nick || null, 소원: kg.wish || null, 나이: Math.max(1, Math.floor(S.year - kg.born)) };
+    x.kg = kg; x.w = w; x.foe = foe ? rel(S, nid, foe.id).like : 0; x.foeWar = foe && rel(S, nid, foe.id).state === 'war'; x.pal = pal ? rel(S, nid, pal.id).like : 0; x.memN = mem.length; x.last = last; x.did = id => mem.some(m => m.c === id);
+    const W = ISLE.EV_WILL || { open: [[() => 1, '{왕.이} 마지막 말을 남긴다.']], opt: [] };
+    const ok = t => [...t.matchAll(/\{([^}.]+)/g)].every(m => w[m[1]]);
+    const pick = (l, seen) => { const c = l.filter(o => ok(o[1]) && (!o[2] || ok(o[2])) && !(seen && seen.includes(o[1]))).map(o => [o, +(o[0](x) || 0)]).filter(o => o[1] > 0); if (!c.length) return null; let r = R() * c.reduce((a, b) => a + b[1], 0); for (const o of c) { r -= o[1]; if (r < 0) return o[0]; } return c[c.length - 1][0]; };
+    const recent = E.wills = E.wills || [], op = pick(W.open, recent) || pick(W.open), used = [], opts = [];
+    const pool = W.opt.map(o => [o[1], o[2], o[3], o[4], o[0]]); // [조건,단추,결과,뜻,…]
+    let l = W.opt.slice(); const kinds = {};
+    for (let i = 0; i < 3; i++) { const q = pick(l.filter(o => !kinds[o[3]]), recent) || pick(l.filter(o => !kinds[o[3]])); if (!q) break; kinds[q[3]] = 1; opts.push(q); used.push(q[1]); }
+    recent.push(op[1], ...used); while (recent.length > 24) recent.shift();
+    const NAME = { grow: '식량', trade: '돈', learn: '학문', culture: '문화', war: '군대', peace: '민심' };
+    const MINUS = { grow: '학문', trade: '군대', learn: '군대', culture: '돈', war: '민심', peace: '군대' };
+    const k = { id: 'will', kind: 'will', uid: E.uid++, y: S.year, title: fmt('{왕}의 마지막 말', w), text: fmt(op[1], w), who: [kid], n: [nid], art: 'tomb', tag: '유언', opts: opts.map(o => ({ t: fmt(o[1], w), hint: [{ k: NAME[o[3]], d: 2 }, { k: MINUS[o[3]], d: -1 }], will: o[3] })), data: { n: nid, k: kid, r: opts.map(o => fmt(o[2], w)) } };
+    if (!opts.length) k.opts = [{ t: '배워라', hint: [], will: 'learn' }, { t: '사이좋게 지내라', hint: [], will: 'peace' }, { t: '땅을 넓혀라', hint: [], will: 'grow' }], k.data.r = ['', '', ''];
+    S.pending.unshift(k); ISLE.emit('will', k); return k;
+  }
+  function chooseWill(S, k, i) {
+    const o = k.opts[i], n = nat(S, k.data.n); S.clock = S.clock || { mode: 'live' }; S.clock.will = o.will; if (n) n.policy = o.will;
+    const t = k.data.r[i] || '새 왕은 그 말을 돌에 새겼다.', E = st(S);
+    E.mem.push({ y: Math.floor(S.year), n: k.data.n, c: 'will', i, l: o.t, t: k.title, k: k.data.k });
+    const p = per(S, k.data.k); if (p) (p.hist = p.hist || []).push({ y: Math.floor(S.year), t: '남긴 말: ' + o.t });
+    log(S, { t: k.title + ': ' + o.t, k: 'will', n: k.n, big: 2, who: k.who }); ISLE.emit('chosen', { card: k, i, t }); return { t, back: [], will: o.will };
+  }
+  function willCard(S, pid) { const p = per(S, pid), n = p && nat(S, p.nation); return !!(n && will(S, n.id, pid)); }
+  function force(S, id, nid) { const n = nat(S, nid == null ? S.player : nid), c = card(id), d = { ids: {}, w: { 전: '10년 전', 그해: '옛날', 고른: '그 일', 그왕: '옛 왕' } }; const R = rngFor(S, st(S).uid, 5); return n && c && fill(S, n, c.need, R, d) ? push(S, n, c, d) : null; }
+  ISLE.Events = { choose, will, willCard, force, fmt, josa, look, draw, apply, parse, hints, title, rel, touch, log, fill, later, st, get CARDS() { return cards(); }, card, isAuto: autoPick, stats: S => ({ shown: num(st(S).shown), echo: num(st(S).echo), arcs: st(S).arcs, mem: st(S).mem.length, open: S.threads.length }) };
+  ISLE.addSys({ name: 'events', order: 50, init, tick });
+})(typeof window !== 'undefined' ? window : globalThis);

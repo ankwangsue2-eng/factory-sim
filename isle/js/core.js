@@ -1,0 +1,46 @@
+// 공용 바탕: 난수, 이벤트, 상수. 모든 모듈은 window.ISLE 아래에 붙는다. (node에서도 돌아감)
+(function (root) {
+  const ISLE = root.ISLE = root.ISLE || {};
+  ISLE.rng = function (seed) { // 결정적 난수
+    let a = seed >>> 0;
+    const f = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    f.int = n => Math.floor(f() * n); f.pick = l => l[Math.floor(f() * l.length)]; f.range = (x, y) => x + f() * (y - x); f.chance = p => f() < p;
+    f.state = () => a; f.setState = v => { a = v | 0; };
+    return f;
+  };
+  const H = {};
+  ISLE.on = (e, fn) => { (H[e] = H[e] || []).push(fn); };
+  ISLE.emit = (e, d) => { (H[e] || []).forEach(fn => { try { fn(d); } catch (x) { console.error(e, x); } }); };
+  ISLE.W = 96; ISLE.H = 112;             // 섬 지도 칸 수
+  // 땅 종류
+  ISLE.T = { DEEP: 0, SEA: 1, SAND: 2, GRASS: 3, FOREST: 4, HILL: 5, MOUNT: 6, SNOW: 7, SWAMP: 8, FARM: 9, ICE: 10 };
+  // 나라 색 (main 본색, dark 그림자, light 밝은색)
+  ISLE.COLORS = [
+    { main: '#c8403a', dark: '#7d1f25', light: '#f08a6c' }, { main: '#2f74c0', dark: '#173f78', light: '#7db8ee' },
+    { main: '#d79a22', dark: '#87560f', light: '#f7d469' }, { main: '#4a4f66', dark: '#242838', light: '#8d95b3' },
+    { main: '#8a50b8', dark: '#4e2873', light: '#c596e6' }, { main: '#1d9680', dark: '#0c5449', light: '#6cd3ba' },
+    { main: '#cf6496', dark: '#852f5a', light: '#f4a9c8' }, { main: '#7a8a26', dark: '#454f10', light: '#bccb62' }];
+  // 시대 7개. 나라마다 따로 가짐(nation.era 0~6)
+  ISLE.ERAS = ['원시', '고대', '중세', '화약', '산업', '세계대전기', '현대'];
+  // 병과 6개(역할은 같고 이름·모습은 시대마다 다름). 마법 없음.
+  ISLE.CLS = {
+    melee: { icon: 'melee', names: ['곤봉꾼', '검병', '기사', '총검병', '소총병', '돌격병', '보병'] },
+    guard: { icon: 'guard', names: ['창잡이', '방패창병', '장창병', '척탄병', '방어병', '기관총병', '기계화보병'] },
+    range: { icon: 'range', names: ['투창꾼', '궁수', '석궁병', '화승총병', '저격병', '저격수', '특등사수'] },
+    fast: { icon: 'fast', names: ['몰이꾼', '기병', '중기병', '용기병', '기병대', '전차', '주력전차'] },
+    siege: { icon: 'siege', names: ['불지기', '투석병', '투석기', '대포', '야포', '곡사포', '자주포'] },
+    medic: { icon: 'medic', names: ['약초꾼', '의원', '수도의원', '군의', '간호대', '위생병', '의무병'] }
+  };
+  ISLE.clsName = (c, era) => ISLE.CLS[c].names[era];
+  // 시계(회의 결정 22:08): 왕이 사는 동안은 언제나 1년=20초(1배), tick 하나=한 계절=0.25년.
+  // 왕이 죽으면 '세월' 장면(S.clock.mode==='gap')으로 몇 대를 훌쩍 건너뜀: 그동안 tick 하나 = S.clock.dt 년
+  ISLE.dt = S => S.clock && S.clock.mode === 'gap' ? S.clock.dt : .25;
+  ISLE.gapYears = y => y < -1000 ? 250 : y < 500 ? 130 : y < 1450 ? 50 : y < 1900 ? 20 : 0; // 평균, 실제는 0.6~1.4배
+  ISLE.yearText = y => y < 0 ? '기원전 ' + Math.ceil(-y) + '년' : Math.max(1, Math.floor(y)) + '년';
+  ISLE.START = -4000; ISLE.END = 2030;
+  // 규칙 모듈 등록: {name, order, init(S,R), tick(S,dt,R)} — order 작은 것부터
+  ISLE.sys = []; ISLE.addSys = m => { ISLE.sys.push(m); ISLE.sys.sort((a, b) => a.order - b.order); };
+  ISLE.SEASON = m => m < 2 || m === 11 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn'; // month 0~11
+  // 조사 붙이기: josa('붉은바위','이','가') → '붉은바위가'
+  ISLE.josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); const j = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 > 0; return w + (j ? a : b); };
+})(typeof window !== 'undefined' ? window : globalThis);
