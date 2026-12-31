@@ -131,7 +131,7 @@
   }
   function team(B, req, S, side, n, str, avg, rnd) {
     const ids = (side === 'att' ? req.attHeroes : req.defHeroes) || [], ppl = (S && S.people) || [], nid = req[side], nat = S && S.nations && S.nations.find(q => q.id === nid);
-    const era = B.era[side], color = nat ? nat.color : side === 'att' ? 0 : 1, out = [], hs = ids.map(i => typeof i === 'object' ? i : ppl.find(p => p.id === i)).filter(Boolean).slice(0, n);
+    const era = B.era[side], color = nat ? nat.color : side === 'att' ? 0 : 1, out = [], hs = ids.map(i => typeof i === 'object' ? i : ppl.find(p => p.id === i)).filter(p => p && p.died == null).slice(0, n);
     let bi = hs.findIndex(p => p.ruler || (nat && nat.ruler === p.id)); if (bi < 0) bi = 0;
     hs.forEach((p, i) => out.push(mkUnit({ id: side[0] + i, hid: p.id, name: p.name, side, nation: nid, cls: CLS.includes(p.cls) ? p.cls : 'melee', era, level: clamp(p.level || 1, 1, 30), str, boss: i === bi, exp: (p.exp || 0) % 100, face: p.face, sex: p.sex, color, trait: p.trait, friends: p.friends, foes: p.foes, house: p.house })));
     const want = B.field === 'castle' && side === 'att' ? ['melee', 'siege', 'guard', 'range', 'fast', 'medic'] : rnd.chance(.5) ? ['guard', 'range', 'melee', 'fast', 'medic', 'siege'] : ['guard', 'range', 'fast', 'melee', 'siege', 'medic'], cnt = {};
@@ -365,7 +365,7 @@
   }
   function finish(B, winner, text, ev, fled) {
     const r = R(B), fate = {}, exp = {}, kills = {}, lost = s => { const l = B.units.filter(u => u.side === s), v = l.reduce((t, u) => t + (u.alive ? (1 - u.hp / u.mhp) * .5 : 1), 0) / l.length; return +clamp(s === winner ? v * .6 : (fled ? .1 : .25) + v * .6, 0, 1).toFixed(2); };
-    for (const u of B.units) if (u.hid != null) { if (!u.alive) { const q = r(), lose = u.side !== winner; fate[u.hid] = q < .25 ? 'dead' : q < (lose ? .62 : .97) ? 'wound' : 'captive'; } exp[u.hid] = u.got + (u.side === winner ? 20 : 8); if (u.kills) kills[u.hid] = u.kills; }
+    for (const u of B.units) if (u.hid != null) { if (!u.alive) { const q = r(), lose = u.side !== winner; fate[u.hid] = q < .25 ? 'dead' : !lose || q < .6 ? 'wound' : 'captive'; } exp[u.hid] = u.got + (u.side === winner ? 20 : 8); if (u.kills) kills[u.hid] = u.kills; }
     B.over = { winner, fate, exp, kills, turns: B.turn, fled: !!fled, lossA: lost('att'), lossD: lost('def'), text }; ev.push({ t: 'over', result: B.over }); return ev;
   }
   const flee = (B, side) => B.over ? [] : finish(B, other(side || B.playerSide || B.side), J(side === 'def' ? '지키던 쪽' : '쳐들어온 쪽', '이', '가') + ' 물러났다', [], true);

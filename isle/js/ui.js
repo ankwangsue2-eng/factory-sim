@@ -70,6 +70,8 @@
       lose: t => ['A4', 'G4', 'F4', 'E4'].forEach((n, i) => tone(hz(n), t + i * .22, .3, .13, 'triangle')),
       hit: t => { hiss(t, .1, .3, 1800); tone(180, t, .1, .2, 'square', null, 60); }, era: t => ['C5', 'G5', 'E5', 'C6'].forEach((n, i) => tone(hz(n), t + i * .15, .4, .1, 'triangle'))
     };
+    FX.deal = t => { hiss(t, .07, .3, 4200); tone(240, t + .03, .04, .12, 'triangle'); }; FX.lift = t => { hiss(t, .05, .2, 5000); tone(740, t, .05, .08, 'square'); }; FX.flip = t => { hiss(t, .16, .3, 3600); tone(330, t, .2, .1, 'triangle', null, 900); };
+    FX.stamp = t => { tone(150, t, .2, .5, 'sine', null, 48); hiss(t, .09, .45, 1500); tone(hz('G5'), t + .1, .3, .08, 'square'); };
     FX.level = FX.good; FX.move = FX.tap; FX.heal = FX.coin; FX.die = FX.bad; FX.shot = FX.hit; FX.open = FX.tap; FX.over = FX.bell;
     return {
       get on() { return on; }, songs: Object.keys(SONGS),
@@ -104,6 +106,7 @@
   const icon = (n, s = 16) => show(art('icon', [n, 16], 16, 16), s, 'ic');
   const colorOf = n => { const c = n && n.color; return typeof c === 'number' ? ISLE.COLORS[((c % 8) + 8) % 8] : c && c.main ? c : { main: typeof c === 'string' ? c : '#7d6a4c', dark: '#3b2c1c', light: '#e5d3a5' }; };
   const nat = i => S().nations.find(n => n.id === i), per = i => S().people && S().people.find(p => p.id === i), hou = i => S().houses && S().houses.find(x => x.id === i);
+  const shade = n => { let k = 0; for (const o of S().nations) { if (o === n) break; if (o.color === n.color) k++; } const c = colorOf(n); return [c.main, c.light, c.dark][k % 3]; }; // 같은 색 나라가 여럿이면 밝기로 가름
   const crestOf = n => { const o = hou(n.house); return o ? o.crest : n.id; };
   const emblem = (n, s = 24) => show(art('emblem', [n.color, crestOf(n), 24], 24, 24, colorOf(n).main), s, 'emb');
   const eraOfYear = y => y < -2500 ? 0 : y < 500 ? 1 : y < 1450 ? 2 : y < 1790 ? 3 : y < 1900 ? 4 : y < 1945 ? 5 : 6;
@@ -164,7 +167,7 @@
     const inp = h('input', { id: 'seed', inputmode: 'numeric', maxlength: 6, value: seedV, 'aria-label': '섬 번호' });
     inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, ''); });
     screen('title',
-      h('div', { cls: 'logo' }, h('h1', {}, '섬 문명'), h('p', {}, '움막 다섯 채에서 불빛 가득한 도시까지')),
+      h('div', { cls: 'logo' }, h('h1', {}, '섬 문명'), h('p', {}, '아무도 없던 섬에 첫 불빛이 켜져요')),
       h('div', { cls: 'stack' },
         info && h('button', { cls: 'btn main two', id: 'cont', on: resume }, h('span', {}, '이어하기'), h('small', {}, (info.name ? info.name + ', ' : '구경, ') + Y(info.year))),
         h('button', { cls: 'btn' + (info ? '' : ' main'), id: 'new', on: () => { const v = +inp.value || seedV; info ? ask('새 섬을 시작할까요?', '지금 이어 하던 섬은 새 섬이 시작되면 사라져요.', '새로 시작', () => pick(v)) : pick(v); } }, '새 섬 시작'),
@@ -184,6 +187,7 @@
 
   /* ───────── 부족 고르기 ───────── */
   const SAYS = {
+    싸움: '싸움을 두려워하지 않아요. 땅을 빨리 넓히지만 원한도 빨리 쌓여요.', 멋쟁이: '노래와 집짓기를 사랑해요. 이웃이 좋아하지만 돈이 잘 새요.', 똑똑이: '궁금한 것을 못 참아요. 새 기술을 먼저 알아내지만 군대가 작아요.', 뱃사람: '파도를 겁내지 않아요. 바깥세상을 먼저 만나지만 배가 돌아오지 않는 날도 있어요.',
     용맹: '싸움을 두려워하지 않아요. 땅을 빨리 넓히지만 원한도 빨리 쌓여요.', 장사: '배와 짐수레를 좋아해요. 돈이 잘 모이지만 탐내는 이웃이 많아요.', 학문: '궁금한 것을 못 참아요. 새 기술을 먼저 알아내지만 군대가 작아요.',
     농사: '밭을 넓게 일궈요. 사람이 빨리 늘고 굶는 일이 적어요.', 문화: '노래와 집짓기를 사랑해요. 이웃이 좋아하고 백성이 행복해요.', 신중: '돌다리도 두드려요. 잘 무너지지 않지만 느리게 커요.', 야망: '섬 전체를 꿈꿔요. 크게 이기거나 크게 져요.' };
   function rankHard() {
@@ -223,7 +227,7 @@
     E.king = h('button', { id: 'king', on: () => { const m = me(); m ? open(vNation, m.id) : open(vNations); } }); E.ranks = h('div', { id: 'ranks' }); E.news = h('button', { id: 'news', 'aria-label': '소식 모두 보기', on: () => open(vNews) });
     E.low = h('div', { id: 'low', cls: 'wood' }, E.king, E.ranks, E.news, h('nav', { id: 'menu' }, [['flag', '나라', () => open(vNations)], ['crown', '인물', () => open(vPeople)], ['grudge', '장부', () => open(vLedger)], ['ship', '바깥', () => open(vOut)], ['book', '역사', () => book()], ['gear', '설정', () => open(vSet)]].map(([i, t, f]) => h('button', { cls: 'btn', 'data-m': t, on: () => { if (nav.length && nav[0].tag === t) return closeSheet(); closeSheet(); f(); if (nav[0]) nav[0].tag = t; } }, icon(i), t))));
     E.hud = h('div', { id: 'hud' }, E.top, E.low); uiEl.append(E.hud); setSpeed(isLoad ? 1 : speed || 1); hud(); place();
-    const m = me(), c = S().cities.find(c => m ? c.nation === m.id && c.capital : c.capital && !c.ruined); ISLE.MapView?.select?.(m ? m.id : -1); sel = m ? m.id : -1;
+    const m = me(), c = S().cities.find(c => m ? c.nation === m.id && c.capital : c.capital && !c.ruined); news(); ISLE.MapView?.select?.(m ? m.id : -1); sel = m ? m.id : -1;
     if (c) ISLE.MapView?.center?.(c.x, c.y); if (S().clock?.recap?.length && S().clock.mode === 'live' && S().flags?.recapSeen !== S().clock.from) recapDue = false; pump();
   }
   function setSpeed(v) { speed = v; if (v) last1 = v; if (E.speeds) [...E.speeds.children].forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.v === v))); }
@@ -235,26 +239,30 @@
     E.date.replaceChildren(h('b', { cls: 'num' }, Y(s.year)), h('small', {}, ISLE.ERAS[n.era] + ', ' + (gap ? '세월이 흐르는 중' : sea)));
     E.king.replaceChildren(...[r ? face(r, 48) : emblem(n, 48), h('span', { cls: 'grow' }, h('b', { cls: 'nm' }, m ? n.name : '구경 중'), h('small', {}, (m ? '' : '으뜸 나라 ' + n.name + ', ') + rtitle(n) + ' ' + (r ? r.name : '없음'))),
       h('span', { cls: 'kvs' }, kv('food', num(n.food), '식량'), kv('gold', num(n.gold), '돈'), kv('army', num(n.army), '군대'), kv('happy', Math.round(n.happy), '행복'))]);
-    const al = s.nations.filter(x => x.alive).sort((a, b) => (b.land || 0) - (a.land || 0));
+    const al = s.nations.filter(x => x.alive).sort((a, b) => (b === m) - (a === m) || (b.land || 0) - (a.land || 0));
     E.ranks.replaceChildren(...al.map(x => { const st = m && x !== m ? rel(m.id, x.id).state : ''; return h('button', { cls: 'rank' + (x === m ? ' me' : ''), c: colorOf(x).main, 'aria-label': x.name + ' 보기', on: () => { closeSheet(); open(vNation, x.id); see(x); } }, h('span', {}, emblem(x, 24), st === 'war' ? icon('war') : st === 'ally' ? icon('ally') : null), x.name); }));
     news();
   }
   const see = n => { sel = n.id; ISLE.MapView?.select?.(n.id); const c = S().cities.find(c => c.nation === n.id && c.capital); if (c) ISLE.MapView?.focus?.(c.x, c.y); };
   function logs(min, f) { const l = S().log || []; return l.filter(e => (e.big || 0) >= min && (!f || f(e))); }
   const LI = { war: 'war', peace: 'peace', ally: 'ally', betray: 'betray', vassal: 'vassal', plague: 'plague', famine: 'famine', fire: 'fire', flood: 'flood', quake: 'quake', volcano: 'volcano', battle: 'melee', city: 'flag', tech: 'know', era: 'star', die: 'skull', death: 'skull', born: 'heart', marry: 'heart', wedding: 'heart', ruler: 'crown', crown: 'crown', rumor: 'rumor', ship: 'ship', outside: 'ship', trade: 'trade', festival: 'festival', rebel: 'fire', event: 'star', build: 'factory', spy: 'spy', grudge: 'grudge', promise: 'promise', gift: 'gift' };
+  Object.assign(LI, { 시작: 'fire', decide: 'crown', echo: 'grudge', duel: 'melee', 물난리: 'flood', 지진: 'quake', dispute: 'rumor', 역병: 'plague', 발명: 'know', 불: 'fire', 날씨: 'food', 도시: 'flag', 도읍: 'crown', 분열: 'betray', defect: 'flag', 길: 'trade', exile: 'flee', 반란: 'fire', 정치: 'crown', 건물: 'factory', omen: 'rumor', march: 'army', captive: 'ring', 멸망: 'skull', fall: 'skull', break: 'betray', ledger: 'grudge', foe: 'grudge', free: 'flag', sea: 'ship', exec: 'skull', 시대: 'star', 부활: 'flag', revive: 'flag', 흉년: 'famine', 패권: 'crown', 황금기: 'festival', house: 'heart', sanction: 'trade', clash: 'melee', 매연: 'smog', 화산: 'volcano', 운석: 'meteor', will: 'crown', 통일: 'crown' });
   const licon = e => icon(LI[e.k] || (e.big > 1 ? 'star' : 'flag'));
   function news() {
     const m = me(), l = S().log || []; let a = []; for (let i = l.length - 1; i >= 0 && a.length < 5; i--) { const e = l[i]; if (e.big || !m || !e.n || !e.n.length || e.n.includes(m.id)) a.push(e); }
     E.news.replaceChildren(...(a.length ? a.map((e, i) => h('span', { cls: 'nl' + (e.big > 1 ? ' big' : '') + (i ? '' : ' first') }, licon(e), h('span', { cls: 't' }, e.t))) : [h('span', { cls: 'nl' }, h('span', { cls: 't' }, '아직 조용해요. 사람들이 움막을 짓고 있어요.'))]));
+    const bt = E.news.getBoundingClientRect().bottom - 3; while (bt > 0 && E.news.children.length > 1 && E.news.lastChild.getBoundingClientRect().bottom > bt) E.news.lastChild.remove(); // 반쯤 잘린 줄은 빼기
   }
   function banner() { // 새로 생긴 큰일을 지도 위에 잠깐
     const l = S().log || [], t = l[l.length - 1]; if (seenLog === null) { seenLog = t; return; } if (t === seenLog) return; const i = l.lastIndexOf(seenLog), fresh = i < 0 ? l.slice(-6) : l.slice(i + 1); seenLog = t; if (S().clock?.mode === 'gap') return;
     const m = me(), b = fresh.filter(e => e.big > 1 && (!m || !e.n?.length || e.n.includes(m.id))).pop(); if (!b) return;
     if (E.ban) E.ban.remove(); E.ban = h('div', { id: 'ban', cls: 'px', role: 'status' }, licon(b), h('span', {}, b.t)); E.ban.style.top = E.top.offsetHeight + 12 + 'px'; E.hud.append(E.ban); const x = E.ban; setTimeout(() => x.remove(), 5200);
-    Sound.play(b.k === 'war' || b.k === 'betray' ? 'war' : b.k === 'era' ? 'era' : 'bell');
+    Sound.play(b.k === 'war' || b.k === 'betray' ? 'war' : b.k === 'era' || b.k === '시대' ? 'era' : 'bell');
   }
   function tap(o) {
     if (mode !== 'game' || E.modal || !o) return; if (E.chip) E.chip.remove(); const s = S(); let t, sub, go, ic, gt = '보기';
+    const st = o.sight && (typeof o.sight === 'object' ? o.sight : (s.sights || []).find(z => z.id === o.sight));
+    if (st) { let q; try { q = ISLE.Events.tapSight(st.id); } catch (e) { console.error('작은 일', e); } if (q && q.t) { Sound.play(q.gift ? 'coin' : 'lift'); E.chip = h('div', { id: 'chip', cls: 'px' }, icon(q.gift ? 'gift' : 'heart', 32), h('p', { cls: 'grow st' }, q.t)); E.hud.append(E.chip); E.chip.style.bottom = (wide() ? 14 : E.low.offsetHeight + 12) + 'px'; const c = E.chip; setTimeout(() => c.remove(), 6000); hud(); } return; }
     const obj = (v, l) => v && typeof v === 'object' ? v : v != null && v !== -1 && v !== false ? l.find(x => x.id === v) : null;
     const city = obj(o.city, s.cities), army = obj(o.army, s.armies || []), mark = obj(o.mark, s.marks || []); let n = obj(o.nation, s.nations);
     if (army) { n = nat(army.nation); const hd = per(army.heroes?.[0]); t = J(n.name, '의', '의') + ' 군대'; sub = (hd ? hd.name + ' 이끎, ' : '') + '병사 ' + num(army.troops); ic = icon('army', 24); go = hd ? () => open(vPerson, hd.id) : () => open(vNation, n.id); gt = '대장 보기'; }
@@ -277,7 +285,7 @@
   }
   function drawSheet(y) {
     const v = nav[nav.length - 1]; if (!v || !E.sheet) return; const r = v.view(v.arg); if (!r) return back();
-    E.sheet.setAttribute('aria-label', r.t); E.sh.replaceChildren(...[nav.length > 1 ? h('button', { cls: 'btn pale', on: back }, '뒤로') : null, r.i, h('h2', { cls: 'grow' }, r.t), h('button', { cls: 'btn pale', id: 'shut', 'aria-label': '닫기', on: closeSheet }, icon('close'))].filter(Boolean));
+    const hk = r.t + nav.length; if (E.sheet.hk !== hk) { E.sheet.hk = hk; E.sheet.setAttribute('aria-label', r.t); E.sh.replaceChildren(...[nav.length > 1 ? h('button', { cls: 'btn pale', on: back }, '뒤로') : null, r.i, h('h2', { cls: 'grow' }, r.t), h('button', { cls: 'btn pale', id: 'shut', 'aria-label': '닫기', on: closeSheet }, icon('close'))].filter(Boolean)); }
     E.sb.replaceChildren(); add(E.sb, [r.b]); E.sb.scrollTop = y; const c = E.sb.querySelector('.tree'); if (c && !v.cen) { v.cen = 1; c.scrollLeft = (c.scrollWidth - c.clientWidth) / 2; }
   }
   const redraw = () => { if (E.sheet) { const t = E.sb.querySelector('.tree')?.scrollLeft, k = E.sb.querySelector('.tabs')?.scrollLeft; drawSheet(E.sb.scrollTop); if (t && E.sb.querySelector('.tree')) E.sb.querySelector('.tree').scrollLeft = t; if (k && E.sb.querySelector('.tabs')) E.sb.querySelector('.tabs').scrollLeft = k; } };
@@ -306,6 +314,7 @@
         const R = rel(m.id, n.id); let why = []; try { why = ISLE.People?.whyRel?.(m.id, n.id) || []; } catch (e) { } if (!why.length) why = (R.why || []).slice(-3).map(w => w.t); why = why.map(w => typeof w === 'string' ? w : w.t).slice(0, 3);
         b.push(h('h3', {}, '우리와의 사이'), h('div', { cls: 'row' }, h('span', { cls: 'tag ' + R.state }, RS[R.state]?.[0] || R.state), h('span', {}, likeW(R.like)), h('span', { cls: 'muted' }, '믿음 ' + Math.round(R.trust))), feel(R.like), h('ul', { cls: 'why' }, (why.length ? why : ['아직 서로 잘 몰라요.']).map(t => h('li', {}, t))));
         const c = R.state === 'war' ? ['peace', 'spy'] : [R.state === 'ally' ? 'break' : 'ally', R.state === 'peace' ? 'trade' : null, 'gift', 'marry', 'spy', n.vassalOf === m.id ? 'free' : 'vassal', R.state === 'ally' ? null : 'war'].filter(Boolean);
+        if (s.clock?.mode === 'gap') b.push(h('p', { cls: 'note' }, '세월이 흐르는 동안에는 남긴 뜻대로 움직여요.'));
         b.push(h('div', { cls: 'cmds' }, c.map(k => h('button', { cls: 'btn' + (k === 'war' ? ' main' : ''), 'data-o': k, disabled: s.clock?.mode === 'gap', on: () => CMD[k][2] ? ask(CMD[k][2], CMD[k][3], CMD[k][1], () => doOrder(k, n.id)) : doOrder(k, n.id) }, icon(CMD[k][0]), CMD[k][1]))));
       }
       if (mine) b.push(h('h3', {}, '무엇에 힘쓸까요?'), h('div', { cls: 'cmds three' }, POL.map(([k, t, i]) => h('button', { cls: 'btn pale', 'data-p': k, 'aria-pressed': String(n.policy === k), on: () => doOrder('policy', k) }, icon(i), t))), nowWork(n));
@@ -373,16 +382,16 @@
     const s = S(), m = me(), w = Math.min(wide() ? 350 : innerWidth - 34, 420), hh = Math.round(w * .92), k = 3, cv = blank(Math.round(w / k), Math.round(hh / k)), x = cv.getContext('2d'), W = cv.width, H = cv.height;
     x.fillStyle = '#2f7780'; x.fillRect(0, 0, W, H); for (let y = 0; y < H; y += 4) for (let i = (y * 7) % 11; i < W; i += 11) { x.fillStyle = (i + y) % 3 ? '#3b868d' : '#27676f'; x.fillRect(i, y, 4, 1); }
     x.fillStyle = 'rgba(191,227,220,.25)'; for (let i = 0; i < W; i += 4) x.fillRect(i, H >> 1, 2, 1); for (let i = 0; i < H; i += 4) x.fillRect(W >> 1, i, 1, 2);
-    const px = i => Math.round(W / 2 + i.x * W * .41), py = i => Math.round(H / 2 + i.y * H * .39);
+    const PP = {}; (s.isles || []).forEach(i => { let a = Math.atan2(i.y, i.x), d = Math.max(.74, Math.hypot(i.x, i.y)), X, YY, g = 0; do { X = Math.max(-1, Math.min(1, Math.cos(a) * d)); YY = Math.max(-1, Math.min(1, Math.sin(a) * d)); a += .16; d = Math.min(1.25, d + .035); } while (g++ < 40 && Object.values(PP).some(q => Math.abs(q[0] - X) < .36 && Math.abs(q[1] - YY) < .3)); PP[i.id] = [X, YY]; }); const px = i => Math.round(W / 2 + PP[i.id][0] * W * .41), py = i => Math.round(H / 2 + PP[i.id][1] * H * .39);
     const land = (cx, cy, r, c, sd) => { const R = ISLE.rng(sd * 77 + 5), a = Array.from({ length: 12 }, () => .7 + R() * .45); for (const [g, col] of [[2.5, '#6fb3ab'], [1.2, '#e4cf96'], [0, c]]) { x.fillStyle = col; for (let y = -r - 4; y <= r + 4; y++) for (let i = -r - 5; i <= r + 5; i++) { const t = (Math.atan2(y * 1.25, i) / 6.2832 + 1) % 1 * 12, q = a[t | 0] * (1 - t % 1) + a[((t | 0) + 1) % 12] * (t % 1); if (Math.hypot(i, y * 1.25) < r * q + g) x.fillRect(cx + i, cy + y, 1, 1); } } };
-    const home = blank(ISLE.W, ISLE.H), hx = home.getContext('2d'); for (let i = 0; i < ISLE.W * ISLE.H; i++) { const t = s.terrain[i]; if (t < 2) continue; const o = s.owner[i]; hx.fillStyle = o >= 0 && nat(o) ? colorOf(nat(o)).main : t === 2 ? '#e4cf96' : t === 4 ? '#3f7038' : '#6d9a4c'; hx.fillRect(i % ISLE.W, i / ISLE.W | 0, 1, 1); } x.imageSmoothingEnabled = false; x.drawImage(home, (W >> 1) - 16, (H >> 1) - 18, 32, 37);
+    const home = blank(ISLE.W, ISLE.H), hx = home.getContext('2d'); for (let i = 0; i < ISLE.W * ISLE.H; i++) { const t = s.terrain[i]; if (t < 2) continue; const o = s.owner[i]; hx.fillStyle = t === 10 ? '#cfe6e4' : o >= 0 && nat(o) ? colorOf(nat(o)).main : t === 2 ? '#e4cf96' : t === 4 ? '#3f7038' : '#6d9a4c'; hx.fillRect(i % ISLE.W, i / ISLE.W | 0, 1, 1); } x.imageSmoothingEnabled = false; x.drawImage(home, (W >> 1) - 14, (H >> 1) - 16, 28, 33);
     (s.isles || []).forEach(i => { if (i.found) land(px(i), py(i), 4 + Math.min(5, Math.round((i.size || 1) * 1.5)), i.owner >= 0 && nat(i.owner) ? colorOf(nat(i.owner)).main : i.kind === '빈섬' ? '#6d9a4c' : i.kind === '제국' ? '#8d5f17' : '#a08a4e', i.id + 1); else { x.fillStyle = '#5f9da1'; [[-5, 0, 11], [-3, -2, 7], [-4, 2, 8]].forEach(([a, b2, c]) => x.fillRect(px(i) + a, py(i) + b2, c, 1)); } });
     const box = h('div', { cls: 'sea', css: `width:${W * k}px;height:${H * k}px` }, show(cv, W * k)); box.firstChild.style.width = W * k + 'px'; box.firstChild.style.height = H * k + 'px';
     (s.voyages || []).forEach(v => { const i = (s.isles || []).find(z => z.id === v.isle), n = nat(v.nation); if (!n || i && !i.found && m && v.nation !== m.id) return; const f = Math.max(0, Math.min(1, (s.year - v.leave) / Math.max(.1, v.back - v.leave))), g = f < .5 ? f * 2 : 2 - f * 2, tx = i ? px(i) : W * .85, ty = i ? py(i) : H * .15; const e = show(art('ship', [n.era, n.color], 16, 16), 32, 'boat'); e.style.left = (W / 2 + (tx - W / 2) * (.22 + g * .6)) * k + 'px'; e.style.top = (H / 2 + (ty - H / 2) * (.22 + g * .6)) * k + 'px'; box.append(e); });
     (s.isles || []).forEach(i => { const L = i.found ? i.name : '?'; box.append(h('button', { cls: 'isleb' + (isle === i.id ? ' on' : ''), css: `left:${Math.max(34, Math.min(W * k - 34, px(i) * k))}px;top:${Math.min(H * k - 26, py(i) * k + 6)}px`, 'aria-label': i.found ? i.name : '안개 낀 바다', on: () => { isle = i.id; redraw(); } }, h('span', {}, L))); });
     const i = (s.isles || []).find(z => z.id === isle), b = [box]; const send = id => { let r; try { r = ISLE.Outside.send(id, crew); } catch (e) { console.error(e); } r = r || { ok: false, msg: '지금은 배를 보낼 수 없어요.' }; Sound.play(r.ok ? 'good' : 'bad'); toast(r.msg); redraw(); hud(); };
-    if (i) b.push(h('h3', {}, i.found ? i.name : '안개 낀 바다'), h('p', {}, i.found ? `${i.kind === '빈섬' ? '사람이 살지 않는 섬' : i.kind === '부족' ? '작은 부족이 사는 섬' : i.kind === '제국' ? '바다 건너 큰 제국' : '다른 나라가 사는 섬'}` + (i.owner >= 0 && nat(i.owner) ? `, 지금은 ${nat(i.owner).name} 땅` : '') + (i.pop ? `, 사람 ${num(i.pop)}` : '') + (i.goods ? `, 나는 것 ${[].concat(i.goods).join(', ')}` : '') : '무엇이 있는지 아무도 몰라요. 배가 돌아오지 못할 수도 있어요.')); else b.push(h('p', { cls: 'note' }, '섬을 누르면 자세히 볼 수 있어요. 안개 낀 곳은 아직 아무도 가 보지 못했어요.'));
-    if (m) b.push(h('h3', {}, '배 보내기'), h('div', { cls: 'seg' }, [[1, '작은 배'], [2, '배 여러 척'], [3, '큰 배 무리']].map(([v, t]) => h('button', { cls: 'btn pale', 'aria-pressed': String(crew === v), on: () => { crew = v; redraw(); } }, t))), h('div', { cls: 'cmds', css: 'margin-top:8px' }, h('button', { cls: 'btn main', id: 'send', disabled: !i, on: () => send(i.id) }, icon('ship'), '여기로 보내기'), h('button', { cls: 'btn', on: () => send(null) }, icon('flag'), '모르는 바다로')));
+    if (i) b.push(h('h3', {}, i.found ? i.name : '안개 낀 바다'), h('p', {}, i.found ? `${i.kind === '빈섬' ? '사람이 살지 않는 섬' : i.kind === '부족' ? '작은 부족이 사는 섬' : i.kind === '제국' ? '바다 건너 큰 제국' : '다른 나라가 사는 섬'}` + (i.owner >= 0 && nat(i.owner) ? `, 지금은 ${nat(i.owner).name} 땅` : '') + (i.pop ? `, 사람 ${num(i.pop)}` : '') + (i.goods ? `, 나는 것 ${[].concat(i.goods).join(', ')}` : '') : '무엇이 있는지 아무도 몰라요. 배를 모르는 바다로 보내면 찾을지도 몰라요. 돌아오지 못할 수도 있어요.')); else b.push(h('p', { cls: 'note' }, '섬을 누르면 자세히 볼 수 있어요. 안개 낀 곳은 아직 아무도 가 보지 못했어요.'));
+    if (m) b.push(h('h3', {}, '배 보내기'), h('div', { cls: 'seg' }, [[1, '작은 배'], [2, '배 여러 척'], [3, '큰 배 무리']].map(([v, t]) => h('button', { cls: 'btn pale', 'aria-pressed': String(crew === v), on: () => { crew = v; redraw(); } }, t))), h('div', { cls: 'cmds', css: 'margin-top:8px' }, h('button', { cls: 'btn main', id: 'send', disabled: !i || !i.found, on: () => send(i.id) }, icon('ship'), '여기로 보내기'), h('button', { cls: 'btn', on: () => send(null) }, icon('flag'), '모르는 바다로')));
     const mv = (s.voyages || []).filter(v => !m || v.nation === m.id); if (mv.length) b.push(h('h3', {}, '바다에 나간 배'), mv.map(v => { const z = (s.isles || []).find(q => q.id === v.isle); return h('div', { cls: 'item' }, emblem(nat(v.nation), 24), h('span', { cls: 'grow' }, h('b', {}, z && z.found ? z.name + ' 쪽' : '모르는 바다'), h('p', {}, `${Y(v.leave)}에 떠남, ${Y(v.back)}쯤 돌아올 예정`))); }));
     return { t: '바깥세상', b };
   }
@@ -399,23 +408,43 @@
   const HI = { 민심: 'happy', 행복: 'happy', 돈: 'gold', 식량: 'food', 군대: 'army', 군사: 'army', 학문: 'know', 지식: 'know', 문화: 'culture', 사람: 'pop', 인구: 'pop', 땅: 'flag', 뭉침: 'ring', 단결: 'ring', 믿음: 'culture', 바깥: 'ship' };
   function hints(l) { return h('span', { cls: 'hints' }, (l || []).filter(o => o.d).map(o => { const n = S().nations.find(z => z.name === o.k); return h('span', { cls: o.d > 0 ? 'hu' : 'hd', 'aria-label': `${o.k} ${o.d > 0 ? '좋아짐' : '나빠짐'}` }, n ? emblem(n, 16) : icon(HI[o.k] || 'star'), o.k, Array.from({ length: Math.min(2, Math.abs(o.d)) }, () => icon(o.d > 0 ? 'up' : 'down'))); })); }
   const cardArt = (k, w) => { const s = S(), n = me() || top(); return h('div', { cls: 'pic' }, show(art('card', [k, n ? n.era : 0, s.seed], 240, 120, '#3b7f86'), w)); };
-  const cw = () => innerHeight < 720 ? 240 : Math.min(innerWidth - 12, 430) - 24;
+  const isWill = c => c.kind === 'will' || c.id === 'will', calm = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const WI = { grow: 'flag', peace: 'peace', learn: 'know', trade: 'trade', culture: 'culture', war: 'war' };
+  function tier(c) { // 사건의 무게: 나무 · 은 · 금 · 붉은색
+    if (isWill(c)) return 'gold'; const d = ISLE.Events?.card?.(c.id) || {}, t = c.tag || d.tag || '';
+    if (/rebel|spy|war/.test(c.art) || /배신|반역/.test(c.title)) return 'red'; if (d.arc || /king|tomb|wedding|vote/.test(c.art)) return 'gold'; if (/바깥/.test(t) || /ship|explore/.test(c.art)) return 'silver'; return 'wood';
+  }
+  const cellH = o => { if (o.k === '운') return h('span', { cls: 'hc luck' }, h('span', {}, icon('star')), h('small', {}, '운에 달림')); const n = S().nations.find(z => z.name === o.k); return h('span', { cls: 'hc ' + (o.d > 0 ? 'p' : 'm'), 'aria-label': `${o.k} ${o.d > 0 ? '좋아짐' : '나빠짐'}` }, h('span', {}, n ? emblem(n, 24) : icon(HI[o.k] || 'star'), Array.from({ length: Math.min(2, Math.abs(o.d)) }, () => icon(o.d > 0 ? 'up' : 'down'))), h('small', {}, o.k)); };
+  function mainIcon(o) { if (o.icon) return icon(o.icon, 48); if (o.will) return icon(WI[o.will] || 'crown', 48); const l = (o.hint || []).filter(x => x.d).sort((a, b) => Math.abs(b.d) - Math.abs(a.d) || b.d - a.d), b = l.find(x => x.d > 0) || l[0], n = b && S().nations.find(z => z.name === b.k); return n ? emblem(n, 48) : icon(b ? HI[b.k] || 'star' : 'star', 48); }
+  // 카드 판: 위에 사건 한 장, 아래에 고를 카드 2~3장. 누르면 솟고, 한 번 더 누르거나 위로 밀면 결정
+  function deal(c, act) {
+    const small = innerHeight < 720, w = small ? 240 : Math.min(innerWidth, 430) - 40, who = (c.who || []).map(per).filter(Boolean).slice(0, 2), n = c.opts.length; let cur = -1, over = false;
+    closeModal(); closeSheet(); if (E.ban) E.ban.remove(); if (E.chip) E.chip.remove(); E.toasts.replaceChildren(); Sound.play(c.will ? 'bell' : 'card'); for (let i = 0; i < n; i++) setTimeout(() => Sound.play('deal'), 260 + i * 110);
+    const tip = h('p', { cls: 'tip2', role: 'status' }, '카드를 눌러 골라 보세요'), hand = h('div', { cls: 'hand n' + n });
+    const lift = i => { cur = i; Sound.play('lift'); [...hand.children].forEach((e, k) => { e.classList.toggle('up', k === i); e.classList.toggle('dim2', k !== i); e.setAttribute('aria-pressed', String(k === i)); }); tip.textContent = '한 번 더 누르거나 위로 밀면 결정돼요'; };
+    c.opts.forEach((o, i) => {
+      const e = h('button', { cls: 'pc opt3', 'data-i': i, 'aria-pressed': 'false', 'aria-label': o.t }, h('span', { cls: 'pcin' }, h('span', { cls: 'pci' }, mainIcon(o)), h('b', { cls: o.t.split(' ').some(q => q.length > 5) ? 'sq' : '' }, o.t), h('span', { cls: 'hcs' }, (o.hint || []).filter(x => x.d || x.k === '운').sort((a, b) => Math.abs(b.d) - Math.abs(a.d)).slice(0, small ? 3 : 4).map(cellH)))); e.style.setProperty('--r', (i - (n - 1) / 2) * 3.2 + 'deg'); e.style.setProperty('--y', Math.abs(i - (n - 1) / 2) * 7 + 'px'); e.style.setProperty('--d', .22 + i * .11 + 's');
+      let y0 = null, dy = 0, drag = false; e.addEventListener('pointerdown', v => { if (over) return; y0 = v.clientY; dy = 0; drag = false; });
+      e.addEventListener('pointermove', v => { if (y0 == null || over) return; dy = v.clientY - y0; if (!drag && Math.abs(dy) > 12) { drag = true; e.setPointerCapture(v.pointerId); if (cur !== i) lift(i); } if (drag) e.style.transform = `translateY(${Math.min(10, dy) - 22}px) scale(1.05)`; });
+      const up = () => { if (y0 == null) return; y0 = null; if (!drag) return; e.style.transform = ''; if (dy < -56) take(i); }; e.addEventListener('pointerup', up); e.addEventListener('pointercancel', () => { y0 = null; e.style.transform = ''; });
+      e.addEventListener('click', () => { if (over) return; if (drag) { drag = false; return; } cur === i ? take(i) : lift(i); }); hand.append(e);
+    });
+    E.modal = h('div', { id: 'modal', cls: 'deal t-' + c.tier, role: 'dialog', 'aria-modal': 'true', 'aria-label': c.title }, h('div', { cls: 'table' }, h('article', { cls: 'ev' }, h('div', { cls: 'evin' }, cardArt(c.art, w), h('p', { cls: 'yr num' }, c.yr), h('h2', {}, c.title), h('div', { cls: 'ask' }, who.length ? h('div', { cls: 'whos' }, who.map(q => h('span', {}, face(q, 48, c.will ? 'last' : null), h('small', {}, q.name)))) : null, h('p', {}, c.text)))), hand, tip)); uiEl.append(E.modal); const M = E.modal;
+    function take(i) {
+      if (over) return; over = true; let r; try { r = act(i); } catch (x) { console.error('카드', c.id, x); } r = r || {}; const o = c.opts[i], e = hand.children[i], bk = (r.back || []).map(b => typeof b === 'string' ? b : b && b.t).filter(Boolean), T = calm() ? 0 : 1;
+      Sound.play('flip'); tip.textContent = ''; [...hand.children].forEach((z, k) => { if (k !== i) z.classList.add('fall'); }); M.classList.add('done'); const b = e.getBoundingClientRect(); e.classList.remove('up'); e.style.setProperty('--tx', innerWidth / 2 - b.left - b.width / 2 + 'px'); e.style.setProperty('--ty', innerHeight * .46 - b.top - b.height / 2 + 'px'); e.classList.add('spin');
+      setTimeout(() => { if (E.modal !== M) return;
+        const stamp = h('span', { cls: 'stamp' }, c.will ? '유언' : '결정'), res = h('div', { cls: 'back' }, h('div', { cls: 'backin' }, h('div', { cls: 'row' }, h('span', { cls: 'pci' }, mainIcon(o)), h('h2', { cls: 'grow' }, o.t), stamp), h('p', { cls: 'res' }, r.t || '그렇게 하기로 했어요.'), bk.length ? h('ul', { cls: 'why' }, bk.map(t => h('li', {}, t))) : null, h('span', { cls: 'hcs wide' }, (o.hint || []).filter(x => x.d || x.k === '운').slice(0, 5).map(cellH)), h('button', { cls: 'btn main fill go', on: done }, '계속'))); M.firstChild.replaceChildren(res); setTimeout(() => Sound.play('stamp'), 480 * T);
+      }, 430 * T); hud(); save();
+    }
+  }
   function card(c) {
-    const will = c.kind === 'will' || c.id === 'will', w = cw(), who = (c.who || []).map(per).filter(Boolean).slice(0, 3); Sound.play(will ? 'bell' : 'card');
-    const p = modal('low' + (will ? ' will' : ''), cardArt(c.art, w), h('p', { cls: 'yr num' }, will ? '마지막 말, ' + Y(c.y ?? S().year) : Y(c.y ?? S().year)), h('h2', {}, c.title), h('div', { cls: 'ask' }, who.length ? h('div', { cls: 'whos' }, who.map(q => h('span', {}, face(q, 48, will ? 'last' : null), h('small', {}, q.name)))) : null, h('p', {}, c.text)),
-      h('div', { cls: 'opts' }, c.opts.map((o, i) => h('button', { cls: 'btn opt3', 'data-i': i, on: () => choose(c, i) }, h('span', {}, o.t), hints(o.hint)))));
-    p.dataset.card = c.id;
+    const will = isWill(c); deal({ id: c.id, tier: tier(c), will, art: c.art, yr: (will ? '마지막 말, ' : '') + Y(c.y ?? S().year), title: c.title, text: c.text, who: c.who, opts: c.opts }, i => { if (will) lastWill = c.opts[i].t; const r = ISLE.Events.choose(i); if (S().pending[0] === c) S().pending.shift(); return r; });
   }
   const offers = () => { try { return ISLE.People?.offers?.(S()) || []; } catch (e) { return []; } };
   function offer(o) {
-    const n = nat(o.from), r = n && per(n.ruler), K = { ally: ['ally', '함께 가자는 말', '손을 잡는다'], trade: ['trade', '장사하자는 말', '길을 연다'], marry: ['heart', '혼인하자는 말', '혼인을 맺는다'], peace: ['peace', '그만 싸우자는 말', '화해한다'], kneel: ['vassal', '무릎 꿇으라는 말', '고개를 숙인다'], call: ['war', '도와 달라는 말', '함께 싸운다'] }[o.k] || ['gift', '찾아온 사신', '받아들인다'], R = rel(S().player, o.from); Sound.play('card');
-    const go = v => { let q; try { q = ISLE.People.answer(S(), o.id, v); } catch (e) { console.error('제안', e); } q = q || {}; Sound.play(v ? 'good' : 'tap'); closeModal(); toast(q.msg); hud(); save(); setTimeout(pump, 500); };
-    modal('low offer', h('h2', {}, K[1]), h('div', { cls: 'ask' }, r ? face(r, 96) : emblem(n, 48), h('div', { cls: 'grow' }, h('b', {}, `${n.name}의 ${rtitle(n)} ${r ? r.name : ''}`), h('p', {}, o.t), h('p', { cls: 'muted sm' }, `사이 ${likeW(R.like)}, 믿음 ${Math.round(R.trust)}`))), h('div', { cls: 'opts' }, h('button', { cls: 'btn opt3', on: () => go(true) }, h('span', { cls: 'row' }, icon(K[0]), K[2])), h('button', { cls: 'btn pale opt3 no', on: () => go(false) }, h('span', {}, '거절한다'))));
-  }
-  function choose(c, i) {
-    let r; try { r = ISLE.Events.choose(i); } catch (e) { console.error('카드', c.id, e); } if (S().pending[0] === c) S().pending.shift(); r = r || {}; if (c.kind === 'will' || c.id === 'will') lastWill = c.opts[i].t; const w = cw(), bk = (r.back || []).map(b => typeof b === 'string' ? b : b && b.t).filter(Boolean);
-    const d = (c.opts[i].hint || []).reduce((a, o) => a + o.d, 0); Sound.play(d >= 0 ? 'good' : 'bad');
-    modal('low', cardArt(c.art, w), h('h2', {}, c.opts[i].t), h('p', { cls: 'res' }, r.t || '그렇게 하기로 했어요.'), bk.length ? h('ul', { cls: 'why' }, bk.map(t => h('li', {}, t))) : hints(c.opts[i].hint), h('button', { cls: 'btn main fill go', on: done }, '계속')); hud(); save();
+    const n = nat(o.from), r = n && per(n.ruler), K = { ally: ['ally', '함께 가자는 말', '손을 잡는다', 'peace', '군대', '거절한다'], trade: ['trade', '장사하자는 말', '길을 연다', 'trade', '돈', '돌려보낸다'], marry: ['heart', '혼인하자는 말', '혼인을 맺는다', 'wedding', '민심', '거절한다'], peace: ['peace', '그만 싸우자는 말', '화해한다', 'peace', '민심', '계속 싸운다'], kneel: ['vassal', '무릎 꿇으라는 말', '고개를 숙인다', 'war', '', '맞선다'], call: ['war', '도와 달라는 말', '함께 싸운다', 'war', '군대', '모른 척한다'] }[o.k] || ['gift', '찾아온 사신', '받아들인다', 'trade', '', '거절한다'], good = [{ k: n.name, d: o.k === 'kneel' ? 1 : 2 }], x = o.k === 'call' ? { k: '군대', d: -1 } : o.k === 'kneel' ? { k: '돈', d: -1 } : o.k === 'trade' ? { k: '돈', d: 1 } : null;
+    deal({ id: 'offer', tier: /call|kneel/.test(o.k) ? 'red' : o.k === 'marry' ? 'gold' : 'silver', art: K[3], yr: `${n.name}의 사신, ${Y(S().year)}`, title: K[1], text: o.t, who: r ? [r.id] : [], opts: [{ t: K[2], icon: K[0], hint: x ? good.concat(x) : good }, { t: K[5], icon: 'close', hint: [{ k: n.name, d: -1 }] }] }, i => { const q = ISLE.People.answer(S(), o.id, i === 0) || {}; return { t: q.msg }; });
   }
   const done = () => { closeModal(); hud(); pump(); };
   function recap() {
@@ -430,7 +459,7 @@
       h('div', { cls: 'stack' }, h('button', { cls: 'btn main', id: 'bme', on: () => fight(q, side, false) }, icon('melee'), '직접 싸우기'), h('div', { cls: 'cmds' }, h('button', { cls: 'btn', id: 'bauto', on: () => fight(q, side, true) }, icon('auto'), '자동으로 구경'), h('button', { cls: 'btn pale', id: 'bskip', on: () => { let r; try { r = ISLE.People.autoResolve(q); } catch (e) { console.error(e); } settle(q, r); result(q, r, side); } }, icon('fast3'), '결과만 보기'))));
   }
   function fight(q, side, auto) {
-    closeModal(); closeSheet(); let B; try { B = ISLE.Battle.create(q, S(), { playerSide: side, seed: (S().seed * 31 + S().tick * 7 + (parseInt(q.id) || 0)) >>> 0 }); ISLE.BattleView.open(B, { S: S(), req: q, playerSide: side, auto, onDone: r => { try { ISLE.BattleView.close(); } catch (e) { } settle(q, r); result(q, r, side); } }); }
+    closeModal(); closeSheet(); let B; try { B = ISLE.Battle.create(q, S(), { playerSide: side, seed: (S().seed * 31 + S().tick * 7 + (parseInt(q.id) || 0)) >>> 0 }); ISLE.BattleView.open(B, { S: S(), req: q, playerSide: side, auto, onDone: r => { try { ISLE.BattleView.close(); } catch (e) { } settle(q, r); tune(); done(); } }); }
     catch (e) { console.error('싸움', e); toast('싸움터를 열지 못해 결과만 보여 드려요.'); const r = ISLE.People.autoResolve(q); settle(q, r); result(q, r, side); }
   }
   function settle(q, r) { const s = S(); if (r) try { ISLE.People.applyBattle(q, r); } catch (e) { console.error('싸움 뒤', e); } s.battles = s.battles.filter(z => z !== q && z.id !== q.id); if (mode === 'game') save(); }
@@ -483,20 +512,20 @@
   function chart(H) { // 섬 땅의 몫: 쌓은 넓이 그래프 + 손가락 따라 읽기
     const s = S(), W = 340, h0 = 210, L = 4, B = 24, N = s.nations, y0 = H[0].y, y1 = H[H.length - 1].y; const val = (e, id) => Math.max(0, (Array.isArray(e.land) ? e.land[N.findIndex(n => n.id === id)] ?? e.land[id] : e.land?.[id]) || 0), tot = e => N.reduce((a, n) => a + val(e, n.id), 0), mx = Math.max(1, ...H.map(tot)); const X = i => L + (W - L * 2) * i / (H.length - 1), YY = v => h0 - B - (h0 - B - 8) * v / mx;
     const NS = 'http://www.w3.org/2000/svg', sv = document.createElementNS(NS, 'svg'), el = (t, a, tx) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); if (tx) e.textContent = tx; sv.append(e); return e; }; sv.setAttribute('viewBox', `0 0 ${W} ${h0}`); sv.setAttribute('role', 'img'); sv.setAttribute('aria-label', '시대에 따라 나라마다 가진 땅의 크기'); const acc2 = H.map(() => 0);
-    N.forEach(n => { const lo = acc2.slice(); H.forEach((e, i) => { acc2[i] += val(e, n.id); }); if (acc2.every((v, i) => v === lo[i])) return; el('path', { d: 'M' + H.map((e, i) => `${X(i).toFixed(1)},${YY(acc2[i]).toFixed(1)}`).join('L') + 'L' + H.map((e, i) => i).reverse().map(i => `${X(i).toFixed(1)},${YY(lo[i]).toFixed(1)}`).join('L') + 'Z', fill: colorOf(n).main, stroke: '#f1e2bd', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }); });
+    N.forEach(n => { const lo = acc2.slice(); H.forEach((e, i) => { acc2[i] += val(e, n.id); }); if (acc2.every((v, i) => v === lo[i])) return; el('path', { d: 'M' + H.map((e, i) => `${X(i).toFixed(1)},${YY(acc2[i]).toFixed(1)}`).join('L') + 'L' + H.map((e, i) => i).reverse().map(i => `${X(i).toFixed(1)},${YY(lo[i]).toFixed(1)}`).join('L') + 'Z', fill: shade(n), stroke: '#f1e2bd', 'stroke-width': 1.6, 'stroke-linejoin': 'round' }); });
     el('line', { x1: L, x2: W - L, y1: h0 - B, y2: h0 - B, stroke: '#664c33', 'stroke-width': 1 }); const M = H.length >> 1, sh = y => (y < 0 ? '기원전 ' : '') + Math.abs(Math.round(y)); el('text', { x: L, y: h0 - 6 }, sh(y0)); if (H.length > 4) el('text', { x: X(M), y: h0 - 6, 'text-anchor': 'middle' }, sh(H[M].y)); el('text', { x: W - L, y: h0 - 6, 'text-anchor': 'end' }, sh(y1));
     const ln = el('line', { y1: 4, y2: h0 - B, stroke: '#23140b', 'stroke-width': 2, visibility: 'hidden' }), tip = h('div', { cls: 'tip', hidden: true }), box = h('div', { cls: 'chart' }, sv, tip);
-    const mv = e => { const r = sv.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), i = Math.round(f * (H.length - 1)), t = tot(H[i]) || 1; ln.setAttribute('x1', X(i)); ln.setAttribute('x2', X(i)); ln.setAttribute('visibility', 'visible'); tip.hidden = false; tip.replaceChildren(h('b', {}, Y(H[i].y)), ...N.filter(n => val(H[i], n.id) > 0).sort((a, b) => val(H[i], b.id) - val(H[i], a.id)).slice(0, 7).map(n => h('div', {}, h('i', { cls: 'sw', c: colorOf(n).main }), `${n.name} ${Math.round(val(H[i], n.id) / t * 100)}%`))); if (f < .5) { tip.style.left = 'auto'; tip.style.right = '4px'; } else { tip.style.right = 'auto'; tip.style.left = '4px'; } }; box.addEventListener('pointermove', mv); box.addEventListener('pointerdown', mv); box.addEventListener('pointerleave', () => { tip.hidden = true; ln.setAttribute('visibility', 'hidden'); }); return box;
+    const mv = e => { const r = sv.getBoundingClientRect(), f = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)), i = Math.round(f * (H.length - 1)), t = tot(H[i]) || 1; ln.setAttribute('x1', X(i)); ln.setAttribute('x2', X(i)); ln.setAttribute('visibility', 'visible'); tip.hidden = false; tip.replaceChildren(h('b', {}, Y(H[i].y)), ...N.filter(n => val(H[i], n.id) > 0).sort((a, b) => val(H[i], b.id) - val(H[i], a.id)).slice(0, 7).map(n => h('div', {}, h('i', { cls: 'sw', c: shade(n) }), `${n.name} ${Math.round(val(H[i], n.id) / t * 100)}%`))); if (f < .5) { tip.style.left = 'auto'; tip.style.right = '4px'; } else { tip.style.right = 'auto'; tip.style.left = '4px'; } }; box.addEventListener('pointermove', mv); box.addEventListener('pointerdown', mv); box.addEventListener('pointerleave', () => { tip.hidden = true; ln.setAttribute('visibility', 'hidden'); }); return box;
   }
-  const landTable = () => h('table', { cls: 'tbl' }, h('tr', {}, ['나라', '땅', '사람', '시대'].map(t => h('th', {}, t))), S().nations.map(n => h('tr', {}, h('td', {}, h('span', { cls: 'key' }, h('i', { cls: 'sw', c: colorOf(n).main }), n.name)), h('td', { cls: 'num' }, n.alive ? num(n.land) : '사라짐'), h('td', { cls: 'num' }, n.alive ? num(n.pop) : ''), h('td', {}, n.alive ? ISLE.ERAS[n.era] : ''))));
+  const landTable = () => h('table', { cls: 'tbl' }, h('tr', {}, ['나라', '땅', '사람', '시대'].map(t => h('th', {}, t))), S().nations.map(n => h('tr', {}, h('td', {}, h('span', { cls: 'key' }, h('i', { cls: 'sw', c: shade(n) }), n.name)), h('td', { cls: 'num' }, n.alive ? num(n.land) : '사라짐'), h('td', { cls: 'num' }, n.alive ? num(n.pop) : ''), h('td', {}, n.alive ? ISLE.ERAS[n.era] : ''))));
 
   /* ───────── 끝 ───────── */
   function end() {
-    closeAll(); const s = S(), m = me(), o = s.over, l = s.nations.filter(n => n.alive), sc = n => Object.values(n.score || {}).reduce((a, b) => a + (+b || 0), 0), w = m || l.slice().sort((a, b) => sc(b) - sc(a))[0] || s.nations[0], K = ['힘', '돈', '학문', '문화', '행복'], I = ['army', 'gold', 'know', 'culture', 'happy']; const mx = Math.max(1, ...s.nations.flatMap(n => K.map(k => +n.score?.[k] || 0)));
+    closeAll(); const s = S(), m = me(), o = s.over, fell = m && !m.alive, l = s.nations.filter(n => n.alive), sc = n => Object.values(n.score || {}).reduce((a, b) => a + (+b || 0), 0), w = m || l.slice().sort((a, b) => sc(b) - sc(a))[0] || s.nations[0], K = ['힘', '돈', '학문', '문화', '행복'], I = ['army', 'gold', 'know', 'culture', 'happy']; const mx = Math.max(100, ...s.nations.flatMap(n => K.map(k => +n.score?.[k] || 0)));
     const rk = l.slice().sort((a, b) => sc(b) - sc(a)), pos = m ? rk.indexOf(m) + 1 : 0, r = per(w.ruler); Sound.play('bell'); Sound.music('hut');
     const best = k => s.nations.slice().sort((a, b) => (b.score?.[k] || 0) - (a.score?.[k] || 0))[0];
     screen('end', h('div', { cls: 'px' }, r ? face(r, 96) : emblem(w, 72), h('h2', {}, m && !m.alive ? `${m.name}의 이야기가 끝났어요` : o?.year >= ISLE.END - 1 ? `${Y(o.year)}, 여기까지 왔어요` : '섬이 조용해졌어요'), h('p', { cls: 'lead' }, m ? m.alive ? `${rk.length}나라 가운데 ${pos}번째로 빛났어요. 걸어온 길이 모두 책에 남았어요.` : `${Y(o?.year ?? s.year)}, 이름은 사라졌지만 책에는 남았어요.` : `가장 빛난 나라는 ${w.name}예요.`.replace(w.name + '예요', J(w.name, '이에요', '예요'))),
-      h('h3', {}, m ? '우리가 남긴 것' : `${w.name}의 발자취`), h('div', { cls: 'scores' }, K.map((k, i) => { const v = +w.score?.[k] || 0; return h('div', { cls: 'sc' }, icon(I[i]), h('span', {}, k), h('u', {}, h('i', { css: `width:${Math.max(2, v / mx * 100)}%` })), h('b', { cls: 'num' }, num(v)), h('small', {}, best(k) === w ? '섬에서 으뜸' : `으뜸 ${best(k).name}`)); })), h('div', { cls: 'stack', css: 'margin-top:16px' }, h('button', { cls: 'btn main', id: 'ebook', on: book }, icon('book'), '역사책 읽기'), h('div', { cls: 'cmds' }, h('button', { cls: 'btn pale', id: 'elook', on: () => { closeScreen(); if (s.over?.kind === 'fall' && ISLE.World.watch) { ISLE.World.watch(); play(true); } else { lookAfter = true; toast('섬을 둘러보세요. 설정에서 처음 화면으로 나갈 수 있어요.'); } } }, o?.kind === 'fall' && ISLE.World.watch ? '남은 섬 구경' : '섬 둘러보기'), h('button', { cls: 'btn', id: 'enew', on: () => { store('isle_ui', null); title(); } }, '새 섬')))));
+      h('h3', {}, m ? '우리가 남긴 것' : `${w.name}의 발자취`), h('div', { cls: 'scores' }, K.map((k, i) => { const v = fell ? +s.flags?.uiBest?.[k] || 0 : +w.score?.[k] || 0; return h('div', { cls: 'sc' }, icon(I[i]), h('span', {}, k), h('u', {}, h('i', { css: `width:${Math.max(2, v / mx * 100)}%` })), h('b', { cls: 'num' }, num(v)), h('small', {}, fell ? '가장 좋았을 때' : best(k) === w ? '섬에서 으뜸' : `으뜸 ${best(k).name}`)); })), h('div', { cls: 'stack', css: 'margin-top:16px' }, h('button', { cls: 'btn main', id: 'ebook', on: book }, icon('book'), '역사책 읽기'), h('div', { cls: 'cmds' }, h('button', { cls: 'btn pale', id: 'elook', on: () => { closeScreen(); if (s.over?.kind === 'fall' && ISLE.World.watch) { ISLE.World.watch(); play(true); } else { lookAfter = true; toast('섬을 둘러보세요. 설정에서 처음 화면으로 나갈 수 있어요.'); } } }, o?.kind === 'fall' && ISLE.World.watch ? '남은 섬 구경' : '섬 둘러보기'), h('button', { cls: 'btn', id: 'enew', on: () => { store('isle_ui', null); title(); } }, '새 섬')))));
   }
 
   /* ───────── 고리 ───────── */
@@ -504,12 +533,13 @@
   UI.save = save;
   const busy = () => !!(E.modal || E.book || ISLE.BattleView?.isOpen?.());
   function pump() {
-    if (mode !== 'game' || busy() || E.screen) return; const s = S();
-    if (s.clock?.mode === 'gap') return; if (recapDue && s.clock?.recap?.length) return recap(); if (s.battles?.length) return battle(s.battles[0]); if (s.pending?.length) return s.pending[0].opts?.length ? card(s.pending[0]) : void s.pending.shift(); if (s.over && !lookAfter) return end(); const o = s.player >= 0 && offers()[0]; if (o && nat(o.from)) return offer(o);
+    if (mode !== 'game' || busy() || E.screen || (E.sheet && !wide())) return; const s = S(); // 폰에서는 창을 읽는 동안 기다렸다가 닫으면 뜸
+    if (s.clock?.mode === 'gap') return; if (recapDue && s.clock?.recap?.length) return recap(); if (s.battles?.length) return battle(s.battles[0]); if (s.pending?.length) return s.pending[0].opts?.length ? card(s.pending[0]) : void s.pending.shift(); if (s.over && !lookAfter) return end(); const o = s.player >= 0 && !E.sheet && offers()[0]; if (o && nat(o.from)) return offer(o);
   }
   function tune() { if (mode !== 'game') return; const n = me() || top(); if (n) Sound.music(n.era < 2 ? 'hut' : n.era < 3 ? 'castle' : n.era < 5 ? 'steam' : 'lights'); }
   function tick() {
     const s = S(), was = s.clock?.mode; let ok; try { ok = ISLE.World.step(); } catch (e) { console.error('흐름', e); setSpeed(0); toast('흐름이 잠시 멈췄어요. 저장된 곳부터 이어 할 수 있어요.'); return false; }
+    const mm = me(); if (mm && mm.alive && s.flags && s.tick % 4 === 0) { const b = s.flags.uiBest = s.flags.uiBest || {}; for (const k in mm.score) if ((+mm.score[k] || 0) > (b[k] || 0)) b[k] = Math.round(mm.score[k]); }
     if (was === 'gap' && s.clock?.mode !== 'gap') { recapDue = true; } hud(); banner(); if (!E.sheet && !E.modal && s.player >= 0 && s.clock?.mode !== 'gap' && offers().length) pump(); if (E.sheet && !down) redraw(); if (s.tick % 8 === 0 && !E.modal) tune(); return ok;
   }
   function frame(t) {
@@ -527,12 +557,16 @@
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'Escape') { if (E.book) E.book.querySelector('#bclose').click(); else closeSheet(); } if (mode !== 'game' || e.target.tagName === 'BUTTON' && e.key === ' ') return; if (e.key === ' ') { e.preventDefault(); setSpeed(speed ? 0 : last1); } else if ('124'.includes(e.key)) setSpeed(+e.key); if (E.book && e.key === 'ArrowRight') E.book.querySelector('#bnext').click(); if (E.book && e.key === 'ArrowLeft') E.book.querySelector('#bprev').click(); });
 
   UI.debug = {
-    start(seed, player = 0) { closeScreen(); store('isle_seen', '1'); make(seed); begin(player); return S().seed; }, speed(n) { speed = n; setSpeed(n); }, fast(n) { quick(n); recapDue = false; hud(); if (gapEl) { gapEl.remove(); gapEl = null; } ISLE.MapView?.setState?.(S()); return S().year; },
+    start(seed, player = 0) { closeScreen(); store('isle_seen', '1'); make(seed); begin(player); return S().seed; }, speed(n) { speed = n; setSpeed(n); }, fast(n) { quick(n); if (E.modal && mode === 'game') closeModal(); recapDue = false; hud(); if (gapEl) { gapEl.remove(); gapEl = null; } ISLE.MapView?.setState?.(S()); return S().year; },
     raw(n) { for (let i = 0; i < n; i++) { if (S().pending?.length || S().battles?.length || S().over) break; tick(); } return S().year; }, open(k, a) { closeSheet(); open({ nation: vNation, nations: vNations, people: vPeople, person: vPerson, house: vHouse, ledger: vLedger, out: vOut, news: vNews, set: vSet }[k], a); }, book, end, pump, title
   };
   UI.start = function () {
     uiEl.append(E.toasts = h('div', { id: 'toasts' })); try { ISLE.MapView?.init?.(mapEl); ISLE.MapView?.onTap?.(tap); } catch (e) { console.error('지도', e); }
     if (store2('isle_playing') === '1' && hasSave()) { if (!resume()) title(); } else title(); requestAnimationFrame(frame);
   };
-  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', UI.start); else UI.start();
+  function boot() { // 그림을 읽고 시작. 늦으면 코드 그림으로 먼저 시작
+    let on = false; const go = () => { if (on) return; on = true; E.wait?.remove(); UI.start(); }; let p; try { p = ISLE.loadImages?.(); } catch (e) { console.warn('그림', e.message); }
+    if (p && p.then) { uiEl.append(E.wait = h('div', { cls: 'screen load' }, h('p', {}, '안개가 걷히고 있어요'))); p.then(go, go); setTimeout(go, 9000); } else go();
+  }
+  if (document.readyState === 'loading') addEventListener('DOMContentLoaded', boot); else boot();
 })();
