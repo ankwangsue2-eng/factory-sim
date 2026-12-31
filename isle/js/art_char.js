@@ -685,18 +685,20 @@
     }
     return LT.m.get(p.id) || l;
   };
-  // 같은 나라에 산 장수끼리 얼굴이 겹치지 않게 자리를 하나씩 나눠 줌. 처음 한 번 정해 사람에 적어 두므로(p.seat) 저장 뒤에도 같은 얼굴
-  function seatOf(p, f, S, n) {
-    const l = (S || ISLE.S || {}).people, q = l && typeof p.id === 'number' ? l.find(o => o.id === p.id) : null; if (!q) return A.look(p, S).id % n; if (q.seat != null) return q.seat % n;
-    const c = Array(n).fill(0); for (const o of l) if (o !== q && o.seat != null && o.nation === q.nation && o.died == null && isF(o.sex) === f) c[o.seat % n]++; let b = A.look(q, S).id % n; for (let i = 0; i < n; i++) if (c[i] < c[b]) b = i; q.seat = b; return b;
+  // 얼굴은 어른이 될 때 그림 하나로 정해 사람에 적어 둠(p.fs 칸, p.fe 그때 시대): 나이·왕·시대가 바뀌어도 같은 그림. 흰머리·주름·관은 덧그림
+  const POOL = { m: [[0, 2, 6, 14, 8, 10], [2, 6, 8, 14, 0], [2, 6, 14, 0], [2, 0, 6, 14], [2, 0, 6, 14], [2, 0, 8, 10, 6, 14], [0, 2, 6, 8, 10, 14]], f: [[1, 3, 15, 9, 11], [1, 3, 15, 9], [1, 3, 15], [1, 3, 15], [1, 3, 15], [1, 3, 15, 9, 11], [1, 3, 15, 9, 11]] };
+  const wasKing = (p, S) => p.ruler || /왕|족장|황제|대통령|의장|총통|총리/.test(p.was || '');
+  function setFace(q, S, era) { // 앞 왕·이웃 왕·같은 나라 사람과 가장 덜 겹치는 칸
+    const G = POOL[isF(q.sex) ? 'f' : 'm'][era], c = G.map((_, i) => (A.look(q, S).id + i) % G.length * .01), kin = q.house != null && q.house >= 0;
+    for (const o of S.people) { if (o === q || o.fs == null || o.fe !== era) continue; const k = G.indexOf(o.fs); if (k < 0) continue; const near = o.died == null || Math.abs(o.died - q.born) < 90; if (near && o.nation === q.nation) c[k] += wasKing(o, S) ? 5 : kin && o.house === q.house ? 2 : 1.5; else if (o.died == null && o.ruler) c[k] += 1.5; }
+    q.fe = era; q.fs = G[c.indexOf(Math.min(...c))];
   }
-  A.faceSlot = function (p, era, age, S) {
-    const T = (ISLE.FACE_SLOTS || {})[era], f = isF(p.sex), l = A.look(p, S), st = age >= 58 ? 2 : age >= 36 ? 1 : 0; if (T) { const c = T[f ? 'f' : 'm'][st]; return c[l.id % c.length]; }
-    if (p.ruler) return 8 + st * 2 + (f ? 1 : 0);
-    if (age < (f ? 15 : 17)) return 7;
-    if (p.general) { const G = f ? [[15, 15, 15], [1, 1, 5], [3, 3, 3]] : [[14, 14, 14], [0, 0, 4], [6, 6, 6], [2, 2, 2]]; return G[seatOf(p, f, S, G.length)][st]; } // 자리마다 얼굴 칸이 서로 안 겹침
-    return f ? [1, 3, 5][st] : st === 1 ? (l.face === 1 || l.face === 2 || l.face === 3 ? 2 : 6) : [0, 0, 4][st];
-  };
+  function faceOf(p, era, age, S) { // → {slot, era}
+    const L = S && S.people, q = L && typeof p.id === 'number' ? L.find(o => o.id === p.id) : null; if (age < (isF(p.sex) ? 15 : 17)) return { slot: 7, era: q && q.fe != null ? q.fe : era };
+    if (q) { if (q.fs == null) setFace(q, S, era); if (q.ruler && S.flags) (S.flags.uiFace = S.flags.uiFace || {})[q.id] = [q.fs, q.fe]; return { slot: q.fs, era: q.fe }; }
+    const k = S && S.flags && S.flags.uiFace && S.flags.uiFace[p.id]; if (k) return { slot: k[0], era: k[1] }; const G = POOL[isF(p.sex) ? 'f' : 'm'][era]; return { slot: G[A.look(p, S).id % G.length], era };
+  }
+  A.faceSlot = (p, era, age, S) => faceOf(p, era, age, S || ISLE.S).slot;
   function dressFace(im, era, slot, p, ab, mood, look) {
     const w = 96, F = FT[era] && FT[era][slot], c = canvas(w, w), x = c.getContext('2d',{willReadFrequently:true}); x.imageSmoothingEnabled = false; if (!F || im.width !== w || im.height !== w) return null;
     if (F.L) { x.translate(w, 0); x.scale(-1, 1); } x.drawImage(im, 0, 0); x.setTransform(1, 0, 0, 1, 0, 0);
@@ -748,17 +750,28 @@
       else if (mood === 'hurt') { line(mx - 3, my, mx + 2, my, te); put(mx - 4, my + 1, dk); line(mx - 3, my + 1, mx + 3, my + 1, dk); line(mx - 2, my - 1, mx + 3, my - 1, dk); put(mx + 3, my, dk); put(mx + 3, my + 2, [176, 40, 40]); put(mx + 3, my + 3, [176, 40, 40]); }
       else { line(mx - 2, my, mx + 2, my, dk); put(mx - 3, my + 1, dk); put(mx + 3, my + 1, dk); put(mx - 4, my + 2, dk); line(mx - 1, my + 2, mx + 1, my + 2, S1c); }
     }
+    // 6) 나이 주름
+    if (slot !== 7 && !F.W && ab >= 46) { const n = ab >= 66 ? 3 : ab >= 56 ? 2 : 1, wr = mix(S2c, S1c, .4 + n * .15), wl = (a, b, u, v) => { for (let k = 0; k <= 6; k++) { const X = Math.round(a + (u - a) * k / 6), Y = Math.round(b + (v - b) * k / 6); if (isSk(X, Y)) put(X, Y, wr); } }; if (!F.G) { wl(nx - 4, ny + 4, nx + 1, ny + 5); wl(fx - 2, ny + 4, fx + 1, ny + 4); } if (n > 1) { wl(mx - 6, my - 6, mx - 8, my); wl(nx - 7, ny - 1, nx - 9, ny - 3); wl(nx - 7, ny + 1, nx - 9, ny + 2); wl(nx - 4, by - 4, fx, by - 4); } if (n > 2) { wl(nx - 3, by - 7, fx - 1, by - 7); wl(mx - 9, my + 2, mx - 7, my + 6); } }
+    // 7) 왕의 머리 장식(그림에 이미 관이 있으면 그대로)
+    if (p.ruler && slot !== 7 && era < 5 && !(slot > 7 && slot < 14) && !(era > 2 && F.hat)) { // 깃털 모자·실크해트 위에는 안 씌움
+      const cx2 = Math.round((nx + fx) / 2) - 3; let t = 0; while (t < 60 && !solid(cx2, t)) t++; const base = F.hat < 0 ? Math.min(by - 5, -F.hat - 4) : F.hat ? F.hat - 1 : Math.min(by - 6, t + 13), g = M.gold, pt = (X, Y, q) => { X = Math.round(X); Y = Math.round(Y); if (X < 0 || X > 95 || Y < 0) return; const i = at(X, Y); d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; d[i + 3] = 255; };
+      let l = cx2, r = cx2; while (l > 4 && solid(l - 1, base) && cx2 - l < 19) l--; while (r < 92 && solid(r + 1, base) && r - cx2 < 17) r++; const bow = X => Math.round(2 * (1 - Math.pow((X - (l + r) / 2) / ((r - l) / 2 + .1), 2))), H4 = era < 2 ? 3 : 5;
+      for (let X = l; X <= r; X++) { const y = base + bow(X), s = X < l + (r - l) * .3 ? 3 : X > l + (r - l) * .75 ? 1 : 2; for (let k = 0; k < H4; k++) pt(X, y - k, era ? k === 0 ? g[1] : g[Math.min(4, s + (k === H4 - 2 ? 1 : 0))] : k ? [150, 96, 52] : [96, 58, 34]); pt(X, y + 1, ink); pt(X, y - H4, ink); }
+      if (era === 0) { for (const [X, D, q] of [[l + 5, -5, 0], [l + 9, -3, 1]]) for (let k = 0; k < 15; k++) { const x0 = X + D * k / 15, y = base - 3 - k, w2 = k > 11 ? 1 : 2; for (let a = -w2; a <= w2; a++) pt(x0 + a, y, Math.abs(a) === w2 ? ink : k > 9 ? [54, 40, 44] : q ? [96, 128, 255] : [240, 230, 208]); } pt((l + r) / 2, base + 1, [232, 222, 196]); pt((l + r) / 2, base, [232, 222, 196]); }
+      else if (era === 1) for (let X = l + 1; X < r; X += 4) { const y = base + bow(X) - 4; pt(X, y, g[3]); pt(X + 1, y - 1, g[4]); pt(X + 2, y - 2, ink); pt(X - 1, y - 1, ink); pt(X, y - 2, ink); pt(X + 1, y - 3, ink); }
+      else for (let n = 0; n < 5; n++) { const X = l + 2 + (r - l - 4) * n / 4, y = base + bow(X) - H4; for (let k = 0; k < 7; k++) { const a = 2 - Math.floor(k / 2.4); for (let u = -a - 1; u <= a + 1; u++) pt(X + u, y - k, Math.abs(u) > a ? ink : g[u < 0 ? 4 : u ? 2 : 3]); } pt(X, y - 7, [255, 246, 214]); pt(X, y - 8, ink); if (n < 4) { const Z = Math.round(X + (r - l - 4) / 8); pt(Z, y + 2, n % 2 ? [64, 96, 255] : [196, 48, 56]); } }
+    }
     x.putImageData(I, 0, 0); return c;
   }
   A.portrait = function (p, o) {
     p = p || {}; o = o || {}; const S = o.S || ISLE.S || {}, nt = (S.nations || []).find(n => n.id === p.nation), era = Math.max(0, Math.min(6, o.era != null ? o.era | 0 : nt ? nt.era : 0)), color = o.color != null ? o.color : nt ? nt.color : p.nation, mood = MOOD[o.mood] || 'calm', fem = isF(p.sex);
     let age = o.age != null ? o.age : p.born != null && (p.died != null || S.year != null) ? (p.died != null ? p.died : S.year) - p.born : 32; age = Math.max(12, Math.min(90, age || 32)); const ab = age < 36 ? 12 + Math.floor((age - 12) / 6) * 6 : 36 + Math.floor((age - 36) / 5) * 5;
-    const hs = p.house != null && p.house !== -1 ? strH('h' + p.house) : (p.face | 0) * 13 + 5, fs = p.face != null ? p.face | 0 : strH(p.id || p.name || 0), lk = A.look(p, S.people ? S : null), slot = A.faceSlot(p, era, age, S.people ? S : null), im = (ISLE.IMG || {})['portrait_' + era + '_' + slot], rank = p.ruler ? 'ruler' : p.general ? 'general' : p.cls ? 'soldier' : 'people';
-    const key = [im ? Object.values(lk).join('.') : '', hs, fs, era, ckey(color), mood, ab, fem, rank, p.cls, p.trait, p.wounded ? 1 : 0, im ? 'i' + slot : '', o.bg === false ? 0 : 1].join('|');
+    const hs = p.house != null && p.house !== -1 ? strH('h' + p.house) : (p.face | 0) * 13 + 5, fs = p.face != null ? p.face | 0 : strH(p.id || p.name || 0), lk = A.look(p, S.people ? S : null), fc = faceOf(p, era, age, S.people ? S : null), slot = fc.slot, im = (ISLE.IMG || {})['portrait_' + fc.era + '_' + slot], rank = p.ruler ? 'ruler' : p.general ? 'general' : p.cls ? 'soldier' : 'people';
+    const key = [im ? Object.values(lk).join('.') : '', hs, fs, era, ckey(color), mood, ab, fem, rank, p.cls, p.trait, p.wounded ? 1 : 0, im ? 'i' + fc.era + '_' + slot : '', o.bg === false ? 0 : 1].join('|');
     return memo('p', key, () => {
       const N = nat(color), bg = N, out = canvas(96, 96), x = out.getContext('2d',{willReadFrequently:true}), h = n => hash(hs, n), f = n => hash(fs, n + 50), gene = (n, k) => { k = k == null ? .72 : k; return (h(n) * k + f(n) * (1 - k)) * 2 - 1; };
       if (o.bg !== false) { const im2 = x.createImageData(96, 96), a = mix(mix(N[1], [52, 46, 60], .55), N[2], .1), b = mix(mix(N[1], [30, 26, 40], .7), [30, 26, 40], .2), BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; for (let Y = 0; Y < 96; Y++) for (let X = 0; X < 96; X++) { const d = 1.15 - Math.hypot(X - 34, Y - 30) / 62 * 1.1, t = Math.floor(d * 3 + BY[(Y & 3) * 4 + (X & 3)] / 16) / 3, c = mix(b, mix(a, N[2], .22), Math.max(0, Math.min(1, t))), i = (Y * 96 + X) * 4; im2.data[i] = c[0]; im2.data[i + 1] = c[1]; im2.data[i + 2] = c[2]; im2.data[i + 3] = 255; } x.putImageData(im2, 0, 0); }
-      if (im) { const r = A.recolor(dressFace(im, era, slot, p, ab, mood, lk) || im, color), s = Math.min(96 / r.width, 96 / r.height); let src = r, cw = r.width, ch = r.height; if (s < 1) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; } else x.imageSmoothingEnabled = false; const W = Math.round(cw * (s < 1 ? s : Math.max(1, Math.floor(s)))), H2 = Math.round(ch * (s < 1 ? s : Math.max(1, Math.floor(s)))); x.drawImage(src, Math.round((96 - W) / 2), 96 - H2, W, H2); return out; }
+      if (im) { const r = A.recolor(dressFace(im, fc.era, slot, p, ab, mood, lk) || im, color), s = Math.min(96 / r.width, 96 / r.height); let src = r, cw = r.width, ch = r.height; if (s < 1) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; } else x.imageSmoothingEnabled = false; const W = Math.round(cw * (s < 1 ? s : Math.max(1, Math.floor(s)))), H2 = Math.round(ch * (s < 1 ? s : Math.max(1, Math.floor(s)))); x.drawImage(src, Math.round((96 - W) / 2), 96 - H2, W, H2); return out; }
       const gi = Math.floor(h(20) * 6), H0 = HAIR[hash(fs, 21) > .82 ? (gi + 1) % 6 : gi], gr = Math.max(0, Math.min(1, (ab - 42 - h(22) * 8) / 24)), H = H0.map((c, i) => mix(c, [[62, 58, 74], [128, 126, 142], [178, 176, 184], [216, 214, 214], [246, 244, 238]][i], gr)), sk = SKIN[Math.floor(h(23) * 4.99)], Sk = sk.slice(); Sk[4] = mix(sk[3], [255, 248, 230], .4);
       const gen = rank === 'general' || rank === 'soldier'; let style = FW[fem ? 'f' : 'm'][era], v = f(30), hat = 0; if (!fem) { if (era === 3) style = rank === 'ruler' && v > .3 ? 'wig' : gen ? 'tail' : v > .5 ? 'tail' : 'side'; if (era === 2) style = v > .55 ? 'bowl' : v > .25 ? 'tail' : 'side'; if (era === 1) style = v > .4 ? 'curly' : 'crop'; if (era === 4) style = v > .4 ? 'side' : 'slick'; if (era === 6) style = v > .5 ? 'side' : v > .25 ? 'crop' : 'slick'; if (ab > 52 && h(31) > .5 && era > 0 && style !== 'wig') style = 'bald'; } else { if (era === 0 && v > .6) style = 'braid'; if (era === 1 && v > .6) style = 'part'; if (era === 2 && (rank !== 'people' || v > .6)) style = v > .5 ? 'braid' : 'part'; if (era === 6) style = v > .66 ? 'bob' : v > .33 ? 'pony' : 'part'; if (era === 4) style = v > .5 ? 'updo' : 'bun'; if (gen && era > 2) style = era === 5 ? 'bob' : 'bun'; }
       const t = hash(fs, 33); if (rank === 'ruler') hat = [t > .35 ? 'band' : 'bone', 'laurel', 'crown', fem ? 'tiara' : 0, fem ? 'tiara' : 0, 0, 0][era]; else if (rank === 'general') hat = [t > .5 ? 'bone' : 'band', t > .35 ? 'helm1' : 0, t > .45 ? 'coif' : 0, t > .4 ? 'tri' : 0, t > .4 ? 'kepi' : 0, t > .3 ? 'peak' : 0, t > .4 ? 'beret' : t > .2 ? 'helm6' : 0][era]; else if (rank === 'soldier') hat = ['band', t > .3 ? 'helm1' : 0, t > .3 ? 'coif' : 0, t > .3 ? 'tri' : 0, t > .3 ? 'kepi' : 0, 'helm5', p.cls === 'range' ? 'boon' : 'helm6'][era]; if (p.cls === 'medic' && era < 4 && rank !== 'ruler') hat = 0;

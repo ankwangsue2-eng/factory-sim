@@ -183,7 +183,7 @@
   const tween = (ms, fn) => { if (V && V.turbo) { fn(1); return Promise.resolve(); } return new Promise(r => { if (V) V.waits.push({ t: 0, ms, fn, r }); }); };
   function frame(now) {
     const v = V; if (!v) return; v.raf = requestAnimationFrame(frame); const real = Math.min(.05, (now - v.last) / 1000 || 0); v.last = now;
-    let dt = real * v.speed * (v.cut && v.cut.skip ? 7 : 1); v.time += real; if (v.stop > 0) { v.stop -= dt; dt = 0; } /* 세게 맞은 순간 멈칫 */ let moved = v.waits.length > 0;
+    let dt = real * v.speed * (v.me && v.B.side !== v.me && !v.auto ? v.cut ? 1.4 : 2.6 : 1) * /* 상대 차례는 빨리 */ (v.cut && v.cut.skip ? 7 : 1); v.time += real; if (v.stop > 0) { v.stop -= dt; dt = 0; } /* 세게 맞은 순간 멈칫 */ let moved = v.waits.length > 0;
     for (const w of v.waits.slice()) { w.t += dt * 1000; if (w.fn) { const k = clamp(w.t / w.ms, 0, 1); try { w.fn(k); } catch (e) { console.error(e); } } if (w.t >= w.ms) { v.waits.splice(v.waits.indexOf(w), 1); w.r(); } }
     v.fx.step(dt); for (let i = v.floats.length - 1; i >= 0; i--) if ((v.floats[i].t += dt) > v.floats[i].life) v.floats.splice(i, 1); if (v.shake > 0) v.shake = Math.max(0, v.shake - dt * 22);
     if (v.cut) { v.cut.fx.step(dt); v.cut.shake = Math.max(0, v.cut.shake - dt * 30); drawCut(); } else if (moved || v.fx.L.length || v.floats.length || (v.odd = !v.odd)) drawMap();
@@ -259,7 +259,7 @@
   function setBtns() {
     const v = V, busy = v.st === 'busy' || v.auto, sp = { 1: 'fast1', 2: 'fast2', 4: 'fast3' };
     return [v.me ? btn(v.auto ? '직접 하기' : '자동', () => { v.auto = !v.auto; v.sel = null; v.finger = null; clear(); if (v.auto) { v.st = 'busy'; run(); } refresh(); }, { ic: 'auto', on: v.auto, id: 'bv-auto' }) : btn('바로 끝내기', () => { v.fast = true; }, { ic: 'fast3', id: 'bv-fast', off: v.fast }),
-      btn(`속도 ${v.speed}배`, () => { v.speed = LAST.speed = v.speed === 1 ? 2 : v.speed === 2 ? 4 : 1; refresh(); }, { ic: sp[v.speed], id: 'bv-speed' }), btn(v.cutOn ? '컷인 켬' : '컷인 끔', () => { v.cutOn = LAST.cut = !v.cutOn; refresh(); }, { ic: 'book', on: v.cutOn, id: 'bv-cutin' })]
+      btn(`속도 ${v.speed}배`, () => { v.speed = LAST.speed = v.speed === 1 ? 2 : v.speed === 2 ? 4 : 1; refresh(); }, { ic: sp[v.speed], id: 'bv-speed' }), btn(v.cutOn ? '장면 켬' : '장면 끔', () => { v.cutOn = LAST.cut = !v.cutOn; refresh(); }, { ic: 'book', on: v.cutOn, id: 'bv-cutin' })]
       .concat(v.me ? [btn('위험 칸', () => { v.danger = v.danger ? null : BT().threat(v.B, other(v.me)); refresh(); }, { ic: 'skull', on: !!v.danger, off: busy, id: 'bv-danger' }), btn(v.undone ? '되돌림 씀' : '되돌리기', askUndo, { ic: 'close', off: busy || v.undone || !canUndo(), id: 'bv-undo' }), btn('물러나기', askFlee, { ic: 'flee', off: busy, id: 'bv-flee' }), btn('차례 끝', askEnd, { cls: 'main w3', ic: 'flag', off: busy, id: 'bv-end' })] : []);
   }
   function board() { // 두 편 남은 힘

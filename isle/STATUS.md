@@ -9,3 +9,7 @@
 00:11 셋째 판 올림. 도안팀 32번 쪽지(결과3) 보냄. 남은 것: people(멸망·띠 싸움), ui2(옛 카드·띠), 그 뒤 qa 2차
 01:16 다섯째 판 준비: ui2(누수 등)·qa2 진행 중. 서버 다시 시작됨 → http.server 8931/8932 다시 켜기
 01:50 다섯째 판 꾸려 시험 통과(오류 0). 올리기는 승인 창이 답 없이 닫혀 아직. qa_2.md 지적 고치기: logic2(world·people), story2(events·outside), ui2(얼굴·ui·battleview)
+01:48 다섯째 판 올림 (version 1798735709-f568). 직원 번호: logic2=abc39ffd78a9522d1, story2=ab52e5dade5ccb7bb, ui2=ae4ef2ca5dd62df9d. 다음은 여섯째 판(qa_2 지적). 디스크 2.5GB.
+02:20 ui2 끝(qa_2 화면). logic2·story2 기다리는 중
+02:15 story2 1차 끝, 카드 160장 추가 맡김(data13·14)
+05:35 여섯째 판 올림(1798749240-ad1c). 올리기는 승인 때문에 3시간 멈출 수 있음 → 아침까지 모아서 한 번만. story2 카드 160장 확인 중

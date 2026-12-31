@@ -149,16 +149,19 @@
       mt: mt(cls, era), setup: cls === 'siege' && era >= 2 && era <= 5, buffs: [], got: 0, kills: 0, met: []
     };
   }
+  // 병과는 기술이 나온 뒤에만: 아직이면 활잡이는 곤봉꾼으로, 그 밖은 앞 시대 무기로
+  const NEED = { fast1: ['horse', 'cav'], siege3: ['cannon'], range3: ['powder'], siege5: ['tank'], fast5: ['car'], fast6: ['tank', 'plane'] };
+  function kit(S, nat, c, era) { if (era < 1) { const b = ISLE.People && ISLE.People.bow; return { cls: c === 'range' && S && b && !b(S, 0) ? 'melee' : c, era }; } const q = NEED[c + era]; return { cls: c, era: q && nat && nat.techs && !q.some(t => nat.techs.includes(t)) ? era - 1 : era }; }
   function team(B, req, S, side, n, str, avg, rnd) {
     const ids = (side === 'att' ? req.attHeroes : req.defHeroes) || [], ppl = (S && S.people) || [], nid = req[side], nat = S && S.nations && S.nations.find(q => q.id === nid);
     const era = B.era[side], color = nat ? nat.color : side === 'att' ? 0 : 1, out = [], hs = ids.map(i => typeof i === 'object' ? i : ppl.find(p => p.id === i)).filter(p => p && p.died == null).slice(0, n);
     let bi = hs.findIndex(p => p.ruler || (nat && nat.ruler === p.id)); if (bi < 0) bi = 0;
-    hs.forEach((p, i) => out.push(mkUnit({ id: side[0] + i, hid: p.id, name: p.name, side, nation: nid, cls: CLS.includes(p.cls) ? p.cls : 'melee', era, level: clamp(p.level || 1, 1, 30), str, boss: i === bi, exp: (p.exp || 0) % 100, face: p.face, sex: p.sex, color, trait: p.trait, friends: p.friends, foes: p.foes, house: p.house })));
-    const want = B.field === 'castle' && side === 'att' ? ['melee', 'siege', 'guard', 'range', 'fast', 'medic'] : rnd.chance(.5) ? ['guard', 'range', 'melee', 'fast', 'medic', 'siege'] : ['guard', 'range', 'fast', 'melee', 'siege', 'medic'], cnt = {};
+    hs.forEach((p, i) => out.push(mkUnit({ id: side[0] + i, hid: p.id, name: p.name, side, nation: nid, ...kit(S, nat, CLS.includes(p.cls) ? p.cls : 'melee', era), level: clamp(p.level || 1, 1, 30), str, boss: i === bi, exp: (p.exp || 0) % 100, face: p.face, sex: p.sex, color, trait: p.trait, friends: p.friends, foes: p.foes, house: p.house })));
+    const want = B.field === 'castle' && side === 'att' ? ['melee', 'siege', 'guard', 'range', 'fast', 'medic'] : rnd.chance(.5) ? ['guard', 'range', 'melee', 'fast', 'medic', 'siege'] : ['guard', 'range', 'fast', 'melee', 'siege', 'medic'], cnt = {}; for (let i = want.length; i--;) if (kit(S, nat, want[i], era).cls !== want[i]) want.splice(i, 1);
     out.forEach(u => cnt[u.cls] = (cnt[u.cls] || 0) + 1);
     while (out.length < n) {
       const c = want.slice().sort((a, b) => (cnt[a] || 0) - (cnt[b] || 0) || want.indexOf(a) - want.indexOf(b))[0]; cnt[c] = (cnt[c] || 0) + 1;
-      const i = out.length; out.push(mkUnit({ id: side[0] + i, name: ISLE.clsName(c, era) + ' ' + (cnt[c] > 1 ? cnt[c] + '대장' : '대장'), side, nation: nid, cls: c, era, level: clamp(Math.round(avg - 1), 1, 30), str, boss: !i, face: hash(B.id + side + i) % 99999, sex: 'm', color }));
+      const i = out.length; out.push(mkUnit({ id: side[0] + i, name: ISLE.clsName(c, kit(S, nat, c, era).era) + ' ' + (cnt[c] > 1 ? cnt[c] + '대장' : '대장'), side, nation: nid, ...kit(S, nat, c, era), level: clamp(Math.round(avg - 1), 1, 30), str, boss: !i, face: hash(B.id + side + i) % 99999, sex: 'm', color }));
     }
     return out;
   }

@@ -1,4 +1,4 @@
-// 바깥세상. ISLE.Outside.send(섬id|null, 규모1~3, 나라id=플레이어) → {ok,msg}, ship(n) → {lv,name,range}, can(S,섬,규모) → {ok,msg,goal,cost,years,risk}
+// 바깥세상. ISLE.Outside.send(섬id|null, 규모1~3, 나라id=플레이어) → {ok,msg}, ship(n) → {lv,name,range}, can(S,섬,규모) → {ok,msg,goal,cost,unit:'돈'|'식량',years,risk,closed:다 찾아 닫힘}
 // 섬 항목: {id,name,x,y,size,kind,found,owner,pop,era,like,goods,secret, since(우리 땅 된 해), mood(개척지 마음)}
 // 배 항목: {id,nation,isle|-1,leave,back,crew,ship(급),goal:'explore'|'settle'|'trade'|'conquer',size}
 (function (root) {
@@ -22,10 +22,11 @@
   function can(S, isle, size, n) {
     n = n || nat(S, S.player); size = clamp(size || 1, 1, 3); if (!n || !n.alive) return { ok: false, msg: '보낼 나라가 없다.' };
     const s = ship(n, S), i = isle == null || isle < 0 ? null : S.isles.find(z => z.id === isle);
-    const cost = Math.max(2, num(n.gold) * .06 * size), out = { ok: false, ship: s.name, cost: Math.round(cost), goal: i ? goalOf(i, size) : 'explore', years: 0, risk: s.lost };
-    if (!s.port) { out.msg = '항구가 없어 먼바다로 나갈 수 없다.'; return out; }
+    const raw = num(n.era) < 1, have = num(raw ? n.food : n.gold), cost = raw ? Math.max(1, num(n.pop) * .03 * size) : Math.max(2, have * .06 * size), out = { ok: false, ship: s.name, cost: Math.round(cost), unit: raw ? '식량' : '돈', goal: i ? goalOf(i, size) : 'explore', years: 0, risk: s.lost };
+    const hid = i ? [] : S.isles.filter(z => !z.found); if (!i && !hid.some(z => dist(z) <= s.range)) { out.closed = true; out.msg = hid.length ? '이 배로 닿는 섬은 다 찾았다. 더 멀리 가는 배가 필요하다.' : '둘레 섬을 다 찾았다. 이제 모르는 바다가 없다.'; if (s.port || !hid.length) return out; }
+    if (!s.port) { out.closed = false; out.msg = raw ? '바닷가 마을이 없어 배를 띄울 수 없다.' : '항구가 없어 먼바다로 나갈 수 없다.'; return out; }
     if ((S.voyages || []).filter(v => v.nation === n.id).length >= 2) { out.msg = '배 두 척이 아직 돌아오지 않았다.'; return out; }
-    if (num(n.gold) < 3 * size) { out.msg = '배를 꾸릴 돈이 모자란다.'; return out; }
+    if (have < (raw ? cost : 3 * size)) { out.msg = raw ? '배에 실을 먹을 것이 모자란다.' : '배를 꾸릴 돈이 모자란다.'; return out; }
     if (i) {
       if (!i.found) { out.msg = '아직 어디 있는지 모르는 섬이다.'; return out; }
       if (i.owner === n.id) { out.msg = '이미 우리 개척지다.'; return out; }
@@ -39,7 +40,7 @@
   }
   function launch(S, n, isle, size) {
     size = clamp(size || 1, 1, 3); const c = can(S, isle, size, n); if (!c.ok) return { ok: false, msg: c.msg };
-    n.gold = Math.max(0, n.gold - c.cost); const i = isle == null || isle < 0 ? null : S.isles.find(z => z.id === isle);
+    if (c.unit === '식량') n.food = Math.max(0, n.food - c.cost); else n.gold = Math.max(0, n.gold - c.cost); const i = isle == null || isle < 0 ? null : S.isles.find(z => z.id === isle);
     if (c.goal === 'conquer') n.army = Math.max(0, num(n.army) * .9);
     S.voyages.push({ id: nid(S.voyages) + 1 + Math.floor(num(S.tick)) * 10, nation: n.id, isle: i ? i.id : -1, leave: S.year, back: S.year + c.years, crew: 20 * size * (1 + num(n.era)), ship: num(n.era), goal: c.goal, size, risk: c.risk });
     const t = { explore: '모르는 바다로', settle: i && josa(i.name, '으로') + ' 살 사람들을 싣고', trade: i && josa(i.name, '으로') + ' 물건을 싣고', conquer: i && josa(i.name, '을') + ' 차지하려고 군사를 싣고' }[c.goal];
@@ -47,9 +48,11 @@
   }
   // 카드로 물어볼 일: 플레이어·이웃 모두 같은 카드
   function ask(S, n, cid, isle) {
-    const c = EV().card(cid); if (!c || !n) return; const kg = S.people.find(p => p.id === n.ruler);
-    S.threads.push({ id: 'card', step: 1, due: S.year, data: { n: n.id, ids: isle ? { 섬: isle.id } : {}, w: { 왕: kg ? kg.name : '' }, from: 'sea', y0: S.year, label: '바다', king: n.ruler, c: cid } });
+    const c = EV().card(cid); if (!c || !n || n.era < c.era[0] || n.era > c.era[1]) return false; if (cid !== 'invasion' && (EV().st(S).used[cid] || {})[n.id] != null || S.threads.some(h => h.data && h.data.c === cid && h.data.n === n.id)) return false; const kg = S.people.find(p => p.id === n.ruler);
+    S.threads.push({ id: 'card', step: 1, due: S.year, data: { n: n.id, ids: isle ? { 섬: isle.id } : {}, w: { 왕: kg ? kg.name : '' }, from: 'sea', y0: S.year, label: '바다', king: n.ruler, c: cid } }); return true;
   }
+  // 우리 배가 돌아오면 카드 한 장. 이미 본 카드면 소식 띠로 크게
+  const home = (S, n, cid, i, t, big) => { const me = n.id === S.player && !(S.clock && S.clock.mode === 'gap'); log(S, t, n.id, me && !ask(S, n, cid, i) ? 2 : big); };
   function meet(S, n, i, R) { // 처음 만남: 새 물건과 병
     if (i.found) return; i.found = Math.floor(S.year); const f = S.flags.sea = S.flags.sea || { n: {} };
     log(S, `${josa(n.name, '이')} 바깥 섬 ${josa(i.name, '을')} 알게 되었다.` + (i.kind === '빈섬' ? ' 사는 사람은 없었다.' : ` ${josa(i.goods, '이')} 나는 곳이다.`), n.id, 1);
@@ -59,27 +62,27 @@
   function arrive(S, v, R) {
     const n = nat(S, v.nation); if (!n || !n.alive) return; let i = S.isles.find(z => z.id === v.isle); const mine = n.id === S.player;
     if (R.chance(v.risk)) {
-      log(S, `${i ? josa(i.name, '으로') : '모르는 바다로'} 떠난 ${n.name}의 배가 돌아오지 않았다. 항구에 등불만 켜 두었다.`, n.id, mine ? 1 : 0); eff(S, n.id, '민심-1');
-      if (R.chance(.35)) ask(S, n, 'lost_ship', null), S.threads[S.threads.length - 1].due = S.year + R.range(4, 16); return;
+      home(S, n, 'voy_lost', null, `${i ? josa(i.name, '으로') : '모르는 바다로'} 떠난 ${n.name}의 배가 돌아오지 않았다. ${n.era ? '항구에 등불만' : '바닷가에 불만'} 켜 두었다.`, mine ? 1 : 0); eff(S, n.id, '민심-1');
+      if (R.chance(.35) && ask(S, n, 'lost_ship', null)) S.threads[S.threads.length - 1].due = S.year + R.range(4, 16); return;
     }
     if (v.goal === 'explore') {
       const r = ship(n, S).range, l = S.isles.filter(z => !z.found && dist(z) <= r).sort((a, b) => dist(a) - dist(b));
-      if (!l.length) { log(S, `${n.name}의 배가 빈 바다만 보고 돌아왔다. 대신 바닷길 그림이 한 장 늘었다.`, n.id, 0); eff(S, n.id, '학문+1'); return; }
+      if (!l.length) { home(S, n, 'voy_none', null, `${n.name}의 배가 빈 바다만 보고 돌아왔다. 대신 바닷길을 하나 더 알았다.`, 0); eff(S, n.id, '학문+1'); return; }
       i = R.chance(.7) ? l[0] : R.pick(l); meet(S, n, i, R); eff(S, n.id, '학문+1 문화+1');
-      if (i.kind === '빈섬') ask(S, n, 'empty_isle', i); else ask(S, n, R.chance(.5) ? 'first_meet' : 'isle_gift', i); return;
+      if (i.kind === '빈섬') ask(S, n, 'empty_isle', i); else { const l = R.chance(.5) ? ['first_meet', 'isle_gift'] : ['isle_gift', 'first_meet']; ask(S, n, l[0], i) || ask(S, n, l[1], i); } return;
     }
     if (!i) return;
     if (v.goal === 'settle') {
       if (i.owner >= 0) { log(S, `${n.name} 사람들이 ${i.name}에 닿아 보니 이미 ${nat(S, i.owner).name}의 깃발이 서 있었다.`, n.id, mine ? 1 : 0); return; }
       if (R.chance(.18 - .02 * n.era)) { log(S, `${i.name}에 내린 첫 사람들이 겨울을 넘기지 못했다. 빈집 세 채만 남았다.`, n.id, mine ? 1 : 0); eff(S, n.id, '민심-1 인구-1'); return; }
-      own(S, i, n); i.pop = 30 * v.size; log(S, `${josa(n.name, '이')} ${i.name}에 마을을 세웠다. 개척지가 생겼다.`, n.id, 1); return;
+      own(S, i, n); i.pop = 30 * v.size; home(S, n, 'voy_settle', i, `${josa(n.name, '이')} ${i.name}에 마을을 세웠다. 개척지가 생겼다.`, 1); return;
     }
-    if (v.goal === 'trade') { i.like = clamp(num(i.like) + 8 * v.size, -100, 100); eff(S, n.id, `돈+${1 + v.size} 학문+1`); if (i.like < -30) { eff(S, n.id, '돈-2'); log(S, `${i.name} 사람들이 ${n.name} 배의 짐을 바다에 던졌다.`, n.id, 0); } else log(S, `${n.name}의 배가 ${i.name}에서 ${josa(i.goods, '을')} 가득 싣고 왔다.`, n.id, 0); if (i.goods === '감자' && !S.flags.potato && n.era >= 2) { S.flags.potato = 1; ask(S, n, 'new_crop', i); } return; }
+    if (v.goal === 'trade') { i.like = clamp(num(i.like) + 8 * v.size, -100, 100); eff(S, n.id, `돈+${1 + v.size} 학문+1`); if (i.like < -30) { eff(S, n.id, '돈-2'); log(S, `${i.name} 사람들이 ${n.name} 배의 짐을 바다에 던졌다.`, n.id, 0); } else home(S, n, 'voy_trade', i, `${n.name}의 배가 ${i.name}에서 ${josa(i.goods, '을')} 가득 싣고 왔다.`, 0); if (i.goods === '감자' && !S.flags.potato && n.era >= 2) { S.flags.potato = 1; ask(S, n, 'new_crop', i); } return; }
     // 정복
     const p = clamp(.35 + (n.era - i.era) * .17 + v.size * .06 - { 부족: 0, 나라: .2, 제국: .6 }[i.kind], .02, .92);
     if (i.owner >= 0 && i.owner !== n.id) { const o = nat(S, i.owner); if (o) { EV().touch(S, n.id, o.id, -20, josa(i.name, '을') + ' 노린 일', -5); } }
-    if (R.chance(p)) { own(S, i, n); i.like = -50; i.mood = 25; eff(S, n.id, '돈+2 모두-1'); log(S, `${josa(n.name, '이')} ${josa(i.name, '을')} 힘으로 차지했다. 섬 사람들은 산으로 들어갔다.`, n.id, 1); }
-    else { i.like = -70; i.foe = n.id; eff(S, n.id, '군대-1 민심-1 돈-1'); log(S, `${i.name}에 내린 ${n.name} 군대가 쫓겨 돌아왔다. 배가 떠날 때보다 가벼웠다.`, n.id, 1); }
+    if (R.chance(p)) { own(S, i, n); i.like = -50; i.mood = 25; eff(S, n.id, '돈+2 모두-1'); home(S, n, 'voy_win', i, `${josa(n.name, '이')} ${josa(i.name, '을')} 힘으로 차지했다. 섬 사람들은 산으로 들어갔다.`, 1); }
+    else { i.like = -70; i.foe = n.id; eff(S, n.id, '군대-1 민심-1 돈-1'); home(S, n, 'voy_lose', i, `${i.name}에 내린 ${n.name} 군대가 쫓겨 돌아왔다. 배가 떠날 때보다 가벼웠다.`, 1); }
   }
   function own(S, i, n) { i.owner = n.id; i.since = Math.floor(S.year); i.mood = 65; if (!i.found) i.found = i.since; }
   function free(S, i, how) { const n = nat(S, i.owner); i.owner = -1; i.kind = '나라'; i.era = n ? n.era : i.era; i.like = how === 'peace' ? 45 : -45; i.pop = Math.max(200, num(i.pop)); log(S, `${n ? n.name + '의 ' : ''}개척지 ${josa(i.name, '이')} ${how === 'peace' ? '악수를 하고' : '싸움 끝에'} 제 나라를 세웠다.`, n ? n.id : null, 1); }
@@ -137,7 +140,7 @@
       const n = nat(S, i.owner); if (!n || !n.alive) { free(S, i, 'peace'); continue; }
       const age = y - i.since; i.pop = Math.min(4000 * i.size * (1 + n.era), num(i.pop) * Math.pow(1 + .012 + .004 * n.era, dt)); n.gold += Math.min(num(n.gold) * .004 + .2 * i.size, 40) * dt;
       i.mood = clamp(num(i.mood) - (.12 + (n.era >= 4 ? .35 : 0) + (n.happy < 40 ? .2 : 0)) * dt, 0, 100);
-      if (age > 25 && i.mood < 45 && P(n.era >= 6 ? .06 : .015)) { if (EV().card('colony_free')) { i.mood = 55; ask(S, n, 'colony_free', i); } else free(S, i, 'peace'); }
+      if (age > 25 && i.mood < 45 && P(n.era >= 6 ? .06 : .015)) { i.mood = 55; if (!ask(S, n, 'colony_free', i) && !ask(S, n, 'colony_free2', i)) free(S, i, 'peace'); }
     }
     // 바깥끼리의 소식
     if (P(.004)) { const l = S.isles.filter(i => i.found && i.kind !== '빈섬' && i.owner < 0); if (l.length > 1) { const a = R.pick(l), b = R.pick(l.filter(q => q !== a)); log(S, R.pick([`${josa(a.name, '과')} ${josa(b.name, '이')} 바다 건너에서 전쟁을 벌인다는 소문이 왔다.`, `${a.name}에서 큰 화산이 터져 이틀 동안 서쪽 하늘이 붉었다.`, `${josa(a.name, '이')} ${josa(b.name, '과')} 손을 잡았다고 뱃사람들이 전했다.`]), null, 0); } }
