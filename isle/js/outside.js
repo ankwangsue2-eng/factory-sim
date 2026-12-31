@@ -107,7 +107,7 @@
       if (hid && P([.001, .002, .003, .012, .015, .02, .02][s.lv] * love)) launch(S, n, null, 1);
       else if (known.length && P([.001, .004, .006, .02, .03, .03, .03][s.lv] * love)) {
         const em = known.filter(i => i.kind === '빈섬' && i.owner < 0), weak = known.filter(i => i.kind !== '빈섬' && i.kind !== '제국' && i.owner < 0 && i.era < n.era), tr = known.filter(i => i.kind !== '빈섬' && i.owner < 0);
-        if (em.length && R.chance(.6)) launch(S, n, R.pick(em).id, 2); else if (weak.length && n.era >= 3 && n.era <= 4 && (n.policy === 'war' || n.policy === 'grow') && R.chance(.4)) launch(S, n, R.pick(weak).id, 3); else if (tr.length) launch(S, n, R.pick(tr).id, 1 + R.int(2));
+        if (em.length && R.chance(.8)) launch(S, n, R.pick(em).id, 2); else if (weak.length && n.era >= 3 && n.era <= 4 && (n.policy === 'war' || n.policy === 'grow') && R.chance(.4)) launch(S, n, R.pick(weak).id, 3); else if (tr.length) launch(S, n, R.pick(tr).id, 1 + R.int(2));
       }
     }
     // 바깥에서 오는 일
@@ -129,7 +129,7 @@
       }
     }
     // 미움이 쌓인 큰 나라가 쳐들어옴
-    for (const i of S.isles) if (i.found && i.owner < 0 && (i.kind === '제국' || i.kind === '나라') && i.like < -40 && i.era >= 1 && ports.length && P(i.kind === '제국' ? .02 : .01)) {
+    for (const i of S.isles) if (i.found && i.owner < 0 && (i.kind === '제국' || i.kind === '나라') && i.like < -18 && i.era >= 1 && ports.length && P(i.kind === '제국' ? .02 : .01)) {
       const n = S.flags.sea.foe != null && nat(S, S.flags.sea.foe) && nat(S, S.flags.sea.foe).alive ? nat(S, S.flags.sea.foe) : R.pick(ports); i.like = -15; const card = EV().card('invasion'); if (card) ask(S, n, 'invasion', i); log(S, `${i.name}의 큰 배들이 ${n.name} 앞바다에 나타났다.`, n.id, 2);
     }
     // 개척지

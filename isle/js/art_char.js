@@ -9,7 +9,7 @@
   // 다섯 단계 [외곽, 그림자, 본색, 밝음, 반짝] — 그림자는 차갑게, 빛은 따뜻하게
   const ramp = (c, k) => {
     const m = typeof c === 'string' ? hex(c) : c; k = k || 1;
-    return [mix(mul(m, .26), [20, 14, 42], .5), mix(mul(m, .62), [44, 42, 98], .2 * k), m, mix(m, [255, 240, 200], .3 * k), mix(m, [255, 252, 232], .64 * k)];
+    return [mix(mul(m, .26), [30, 20, 34], .5), mix(mul(m, .62), [52, 40, 84], .18 * k), m, mix(m, [255, 240, 200], .3 * k), mix(m, [255, 252, 232], .64 * k)];
   };
   const R3 = (l, m, d) => { const a = hex(l), b = hex(m), c = hex(d); return [mix(mul(c, .42), [18, 14, 36], .4), c, b, a, mix(a, [255, 252, 235], .5)]; };
   const M = {
@@ -64,7 +64,7 @@
       if (o.curve) { const n = q.length, r = []; for (let i = 0; i < n; i++) { const a = q[(i + n - 1) % n], b = q[i], c = q[(i + 1) % n], d = q[(i + 2) % n]; for (let j = 0; j < 6; j++) { const t = j / 6, u = t * t, w = u * t; r.push([0, 1].map(k => .5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * u + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * w))); } } q = r; }
       const xs = q.map(a => a[0]), ys = q.map(a => a[1]), x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys), n = q.length, g = o.g === undefined ? .55 : o.g;
       this.blob(x0, y0, x1, y1, (x, y) => { let c = false; for (let i = 0, j = n - 1; i < n; j = i++) { const a = q[i], b = q[j]; if (a[1] > y !== b[1] > y && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; },
-        (x, y) => g * (1 - (x - x0) / (x1 - x0 + .01) * 1.1 - (y - y0) / (y1 - y0 + .01) * .9), R, o);
+        typeof o.f === 'function' ? o.f : (x, y) => g * (1 - (x - x0) / (x1 - x0 + .01) * 1.1 - (y - y0) / (y1 - y0 + .01) * .9), R, o);
     },
     cap(a, r0, b, r1, R, o) { // 팔다리: 굵기가 바뀌는 막대
       a = this.p(a); b = this.p(b); const dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy || .001, r = Math.max(r0, r1);
@@ -79,7 +79,7 @@
     },
     outline() {
       const w = this.w, h = this.h, s = this.d.slice(), at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && s[(y * w + x) * 4 + 3] ? (y * w + x) * 4 : -1;
-      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (at(x, y) < 0) { let i = at(x, y + 1); if (i < 0) i = at(x + 1, y); if (i < 0) i = at(x - 1, y); if (i < 0) i = at(x, y - 1); if (i >= 0) this.set(x, y, mix([s[i] * .22, s[i + 1] * .2, s[i + 2] * .26], [20, 13, 32], .62)); }
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (at(x, y) < 0) { let i = at(x, y + 1); if (i < 0) i = at(x + 1, y); if (i < 0) i = at(x - 1, y); if (i < 0) i = at(x, y - 1); if (i >= 0) this.set(x, y, mix([s[i] * .22, s[i + 1] * .2, s[i + 2] * .26], [32, 21, 28], .66)); }
     },
     out() { this.outline(); this.T = null; this.fx.forEach(f => f()); const c = canvas(this.w, this.h), x = c.getContext('2d'), im = x.createImageData(this.w, this.h); im.data.set(this.d); x.putImageData(im, 0, 0); return c; }
   };
@@ -104,7 +104,7 @@
     F.hp = (pts, R, o) => G.poly(pts.map(q => F.h(q[0], q[1])), R, o); F.tp = (pts, R, o) => G.poly(pts.map(q => F.t(q[0], q[1])), R, o);
     const two = O.two != null && !ps.free, hF0 = two ? F.w(O.two, 0) : hand(sF, ps.hF || [.4, .6]), [eF, hF] = ik(sF, hF0, P.arm, -1); F.hF = hF;
     const leg = (s, f, far) => {
-      const a = [hip[0] + s * P.hipd, hip[1]], b = [cx + f[0] * L, gy - P.lr * .8 - (f[1] || 0) * L], v = far ? -.55 : 0; let [kn, an] = ik(a, b, L * 1.02, -1);
+      const a = [hip[0] + s * P.hipd, hip[1]], b = [cx + f[0] * L, gy - P.lr * .8 - (f[1] || 0) * L], v = far ? -.55 : 0; const [kn, an] = ik(a, b, L * 1.02, 1); if (!G.T) kn[1] = Math.min(kn[1], gy - P.lr);
       const lo = O.leg;
       G.cap(a, P.lr * 1.12 * (lo.f || 1), kn, P.lr * .95 * (lo.f || 1), lo.r, { v }); G.cap(kn, P.lr * .92, an, P.lr * .72, lo.s || lo.r, { v });
       if (lo.b) { const t = lo.bh || .35; G.cap([an[0] + (kn[0] - an[0]) * t, an[1] + (kn[1] - an[1]) * t], P.lr * 1.02, an, P.lr * .85, lo.b, { v }); }
@@ -142,35 +142,35 @@
     }
     const ink = [34, 20, 40];
     if (big) {
-      const e = (u, w) => { const q = F.h(u, .08), x = Math.round(q[0]), y = Math.round(q[1]); for (let i = 0; i < w; i++) { G.set(x + i, y - 1, ink); G.set(x + i, y, i === 0 ? [250, 246, 236] : ink); G.set(x + i, y + 1, i === 0 ? [225, 220, 220] : ink); } G.set(x + w - 1, y - 0, F.ps.shut ? S[2] : [90, 70, 90]); if (F.ps.shut) for (let i = 0; i < w; i++) { G.set(x + i, y - 1, S[2]); G.set(x + i, y, ink); G.set(x + i, y + 1, S[2]); } };
+      const PT = G.T, e = (u, w) => { const q = PT ? G.p(F.h(u, .08)) : F.h(u, .08), x = Math.round(q[0]), y = Math.round(q[1]); for (let i = 0; i < w; i++) { G.set(x + i, y - 1, ink); G.set(x + i, y, i === 0 ? [250, 246, 236] : ink); G.set(x + i, y + 1, i === 0 ? [225, 220, 220] : ink); } G.set(x + w - 1, y - 0, F.ps.shut ? S[2] : [90, 70, 90]); if (F.ps.shut) for (let i = 0; i < w; i++) { G.set(x + i, y - 1, S[2]); G.set(x + i, y, ink); G.set(x + i, y + 1, S[2]); } };
       e(.05, 3); e(.62, 2); const b1 = F.h(-.05, -.16), b2 = F.h(.35, -.1), b3 = F.h(.6, -.1), b4 = F.h(.85, -.16); G.line(b1, b2, H[1]); G.line(b3, b4, H[1]);
-      const n = F.h(.52, .3); G.set(Math.round(n[0]), Math.round(n[1]), S[1]); G.set(Math.round(n[0]) + 1, Math.round(n[1]), S[1]); G.set(Math.round(n[0]) - 1, Math.round(n[1]) - 1, S[4]);
+      const n = G.p(F.h(.52, .3)); G.set(Math.round(n[0]), Math.round(n[1]), S[1]); G.set(Math.round(n[0]) + 1, Math.round(n[1]), S[1]); G.set(Math.round(n[0]) - 1, Math.round(n[1]) - 1, S[4]);
       G.line(F.h(.28, .6), F.h(.62, .58), F.ps.yell ? [70, 20, 30] : S[1]); if (F.ps.yell) G.line(F.h(.32, .68), F.h(.56, .68), [130, 40, 44]);
       G.ell(F.h(-.42, .16), r * .15, r * .22, S, { ol: false });
-    } else { const a = F.h(.12, .1), b = F.h(.7, .1), s = F.ps.shut; G.set(Math.floor(a[0]), Math.floor(a[1]), s ? S[2] : ink); G.set(Math.floor(a[0]), Math.floor(a[1]) + 1, ink); G.set(Math.floor(b[0]), Math.floor(b[1]), s ? S[2] : ink); G.set(Math.floor(b[0]), Math.floor(b[1]) + 1, ink); const n = F.h(-.05, .45); G.set(Math.floor(n[0]), Math.floor(n[1]), S[3]); }
+    } else { const a = G.p(F.h(.12, .1)), b = G.p(F.h(.7, .1)), s = F.ps.shut; G.set(Math.floor(a[0]), Math.floor(a[1]), s ? S[2] : ink); G.set(Math.floor(a[0]), Math.floor(a[1]) + 1, ink); G.set(Math.floor(b[0]), Math.floor(b[1]), s ? S[2] : ink); G.set(Math.floor(b[0]), Math.floor(b[1]) + 1, ink); const n = G.p(F.h(-.05, .45)); G.set(Math.floor(n[0]), Math.floor(n[1]), S[3]); }
     if (O.beard) F.hp([[-.45, .25], [-.1, .55], [.3, .5], [.75, .5], [.85, .55], [.55, 1.25 + (O.beard - 1) * .4], [.1, 1.15 + (O.beard - 1) * .3], [-.35, .8]], H, {});
   }
 
   // ───────── 자세 ─────────
   // [기울기, 엉덩이x, 앞발, 뒷발, 손N x,y, 손F x,y, 무기각도]  — 6장(준비·당김·더당김·때림·이어짐·돌아옴)
   const K = {
-    swing: { i: [.03, 0, -.28, .3, .3, .62, .5, .5, -62], a: [[0, 0, -.28, .3, .3, .5, .5, .5, -70], [-.15, -.1, -.4, .3, -.4, -.45, .6, .4, -125], [-.2, -.12, -.45, .35, -.5, -.6, .6, .35, -150], [.32, .4, -.4, .85, .9, .05, .1, .5, 8], [.36, .45, -.4, .9, .65, .65, 0, .5, 52], [.12, .2, -.3, .5, .4, .6, .4, .5, -20]] },
-    thrust: { i: [.03, 0, -.28, .3, .22, .6, .5, .45, -78], a: [[.05, 0, -.3, .3, .2, .5, .5, .4, -45], [-.08, -.15, -.45, .3, -.5, .3, .6, .35, -6], [-.12, -.2, -.5, .3, -.65, .3, .6, .35, -4], [.3, .45, -.5, .95, .9, .25, .35, .4, 0], [.26, .4, -.45, .9, .75, .3, .35, .4, 0], [.08, .15, -.3, .5, .2, .5, .5, .45, -40]] },
-    pike: { i: [.02, 0, -.3, .3, -.1, .62, .5, .5, -74], a: [[.05, 0, -.35, .35, -.25, .5, 0, 0, -30], [-.06, -.15, -.5, .35, -.6, .35, 0, 0, -6], [-.1, -.2, -.55, .35, -.75, .35, 0, 0, -4], [.28, .4, -.55, .9, .35, .35, 0, 0, 0], [.24, .35, -.5, .85, .25, .38, 0, 0, 0], [.08, .1, -.35, .5, -.1, .5, 0, 0, -35]] },
-    toss: { i: [.02, 0, -.28, .3, .25, .6, .45, .55, -72], a: [[-.05, 0, -.35, .35, -.2, -.3, .7, .1, -10], [-.22, -.15, -.45, .4, -.7, -.45, .85, -.1, -14], [-.28, -.2, -.5, .45, -.8, -.4, .9, -.15, -16], [.34, .4, -.5, .8, .95, -.15, 0, .5, 4], [.38, .4, -.45, .8, .75, .45, -.2, .5, 40], [.1, .15, -.3, .45, .3, .5, .4, .5, -40]] },
+    swing: { i: [.03, 0, -.28, .3, -.3, .62, .5, .5, -116], a: [[0, 0, -.28, .3, .3, .5, .5, .5, -70], [-.15, -.1, -.4, .3, -.4, -.45, .6, .4, -125], [-.2, -.12, -.45, .35, -.5, -.6, .6, .35, -150], [.32, .4, -.4, .85, .9, .05, .1, .5, 8], [.36, .45, -.4, .9, .65, .65, 0, .5, 52], [.12, .2, -.3, .5, .4, .6, .4, .5, -20]] },
+    thrust: { i: [.03, 0, -.28, .3, -.62, .5, .5, .45, -93], a: [[.05, 0, -.3, .3, .2, .5, .5, .4, -45], [-.08, -.15, -.45, .3, -.5, .3, .6, .35, -6], [-.12, -.2, -.5, .3, -.65, .3, .6, .35, -4], [.3, .45, -.5, .95, .9, .25, .35, .4, 0], [.26, .4, -.45, .9, .75, .3, .35, .4, 0], [.08, .15, -.3, .5, .2, .5, .5, .45, -40]] },
+    pike: { i: [.02, 0, -.3, .3, -.12, .66, .5, .5, -50], a: [[.05, 0, -.35, .35, -.25, .5, 0, 0, -30], [-.06, -.15, -.5, .35, -.6, .35, 0, 0, -6], [-.1, -.2, -.55, .35, -.75, .35, 0, 0, -4], [.28, .4, -.55, .9, .35, .35, 0, 0, 0], [.24, .35, -.5, .85, .25, .38, 0, 0, 0], [.08, .1, -.35, .5, -.1, .5, 0, 0, -35]] },
+    toss: { i: [.02, 0, -.28, .3, -.55, .52, .45, .55, -95], a: [[-.05, 0, -.35, .35, -.2, -.3, .7, .1, -10], [-.22, -.15, -.45, .4, -.7, -.45, .85, -.1, -14], [-.28, -.2, -.5, .45, -.8, -.4, .9, -.15, -16], [.34, .4, -.5, .8, .95, -.15, 0, .5, 4], [.38, .4, -.45, .8, .75, .45, -.2, .5, 40], [.1, .15, -.3, .45, .3, .5, .4, .5, -40]] },
     bow: { i: [.02, 0, -.3, .3, .2, .5, .7, .35, -30], a: [[0, 0, -.35, .4, .5, 0, .95, 0, 0], [-.06, 0, -.4, .45, .1, -.02, .98, -.04, 0], [-.08, 0, -.4, .45, -.3, -.04, .98, -.06, 0], [-.05, 0, -.4, .45, -.55, -.1, .98, -.04, 0], [-.02, 0, -.4, .45, -.5, .1, .98, 0, 0], [0, 0, -.3, .35, 0, .4, .8, .2, -10]] },
-    gun: { i: [.03, 0, -.28, .3, .05, .62, 0, 0, -58], a: [[.05, 0, -.4, .4, .1, .35, 0, 0, -20], [.08, 0, -.45, .45, .18, .1, 0, 0, 0], [.08, 0, -.45, .45, .18, .08, 0, 0, 0], [-.05, -.08, -.45, .45, .02, .04, 0, 0, -5], [0, -.04, -.45, .45, .08, .1, 0, 0, -3], [.05, 0, -.35, .4, .1, .4, 0, 0, -25]] },
-    heal: { i: [.02, 0, -.2, .25, .4, .5, .35, .6, 0], a: [[.05, 0, -.2, .25, .5, .4, .4, .5, 0], [-.04, 0, -.25, .3, .3, -.1, .4, .45, -10], [-.05, 0, -.25, .35, .3, -.3, .5, .4, -15], [.15, .15, -.3, .5, .85, -.1, .6, .3, 0], [.18, .15, -.3, .5, .9, .05, .7, .3, 0], [.05, .05, -.2, .3, .5, .4, .4, .5, 0]] },
+    gun: { i: [.03, 0, -.28, .3, .02, .62, 0, 0, -20], a: [[.05, 0, -.4, .4, .1, .35, 0, 0, -20], [.08, 0, -.45, .45, .3, .2, 0, 0, 0], [.08, 0, -.45, .45, .3, .18, 0, 0, 0], [-.05, -.08, -.45, .45, .2, .14, 0, 0, -4], [0, -.04, -.45, .45, .25, .2, 0, 0, -2], [.05, 0, -.35, .4, .1, .4, 0, 0, -25]] },
+    heal: { i: [.02, 0, -.2, .25, .4, .5, .35, .6, 0], a: [[.05, 0, -.2, .25, .5, .4, .4, .5, 0], [-.04, 0, -.25, .3, .6, .2, .4, .45, -10], [-.05, 0, -.25, .35, .72, .05, .5, .4, -15], [.15, .15, -.3, .5, .85, -.1, .6, .3, 0], [.18, .15, -.3, .5, .9, .05, .7, .3, 0], [.05, .05, -.2, .3, .5, .4, .4, .5, 0]] },
     sling: { i: [.02, 0, -.28, .3, .3, .6, .4, .6, 80], a: [[0, 0, -.35, .35, .1, -.6, .6, .2, -120], [-.12, -.1, -.4, .4, -.1, -.9, .8, 0, 170], [-.18, -.12, -.45, .4, -.3, -.85, .85, -.05, 100], [.28, .3, -.5, .7, .9, -.2, .1, .5, -10], [.3, .3, -.45, .7, .7, .5, 0, .5, 60], [.08, .1, -.3, .4, .3, .5, .4, .6, 80]] }
   };
   const toPose = a => ({ lean: a[0], hx: a[1], fN: [a[2], 0], fF: [a[3], 0], hN: [a[4], a[5]], hF: [a[6], a[7]], wa: rad(a[8]) });
-  function pose(act, mode, i, n, kneel) {
-    const s = K[act]; let p;
+  function pose(act, mode, i, n, kneel, idl) {
+    const s = K[act]; let p; const si = idl ? K[idl].i : s.i;
     if (mode === 'attack') { const j = n === 4 ? [1, 3, 4, 5][i] : i; p = toPose(s.a[j]); p.phase = j; p.fire = j === 3; p.yell = j === 3 || j === 2; }
-    else if (mode === 'hurt') { p = toPose(s.i); p.lean = -.3; p.hx = -.2; p.fF[0] = .1; p.hN = [.1, .2]; p.hF = [.6, .1]; p.shut = 1; p.yell = 1; p.nod = -.2; if (i) { p.lean = -.18; p.crouch = .12; } }
-    else if (mode === 'dead') { p = toPose(s.i); p.shut = 1; p.free = 1; p.fN = [-.18, 0]; p.fF = [.18, 0]; p.hN = [.2, .75]; p.hF = [.5, .6]; }
-    else if (mode === 'walk' || mode === 'run') { const f = i / n * Math.PI * 2, r = mode === 'run'; p = toPose(s.i); const am = r ? .82 : .5, li = r ? .42 : .22; p.fN = [Math.cos(f) * am, Math.max(0, -Math.sin(f)) * li]; p.fF = [-Math.cos(f) * am, Math.max(0, Math.sin(f)) * li]; p.dy = -Math.abs(Math.sin(f)) * (r ? 1.4 : 1); p.lean = r ? .26 : .09; p.hN = [s.i[4] + Math.cos(f) * -.14, s.i[5] - (r ? .1 : 0)]; }
-    else { p = toPose(s.i); const b = [0, 0, 1, 1][i % 4]; p.br = b; p.dy = 0; p.crouch = b * (1 / 26); p.shut = 0; }
+    else if (mode === 'hurt') { p = toPose(si); p.lean = -.3; p.hx = -.2; p.fF[0] = .1; p.hN = [.1, .2]; p.hF = [.6, .1]; p.shut = 1; p.yell = 1; p.nod = -.2; if (i) { p.lean = -.18; p.crouch = .12; } }
+    else if (mode === 'dead') { p = toPose(si); p.shut = 1; p.free = 1; p.fN = [-.18, 0]; p.fF = [.18, 0]; p.hN = [.12, .85]; p.hF = [.02, .9]; }
+    else if (mode === 'walk' || mode === 'run') { const f = i / n * Math.PI * 2, r = mode === 'run'; p = toPose(si); const am = r ? .82 : .5, li = r ? .42 : .22; p.fN = [Math.cos(f) * am, Math.max(0, -Math.sin(f)) * li]; p.fF = [-Math.cos(f) * am, Math.max(0, Math.sin(f)) * li]; p.dy = -Math.abs(Math.sin(f)) * (r ? 1.4 : 1); p.lean = r ? .26 : .09; p.hN = [si[4] + Math.cos(f) * -.14, si[5] - (r ? .1 : 0)]; }
+    else { p = toPose(si); const b = [0, 0, 1, 1][i % 4]; p.br = b; p.dy = 0; p.crouch = b * (1 / 26); p.shut = 0; }
     if (kneel && mode !== 'walk' && mode !== 'run' && mode !== 'dead') { p.crouch = (p.crouch || 0) + .46; p.fN = [-.72, 0]; p.fF = [.5, 0]; if (mode === 'idle') { p.hN = [.15, .28]; p.wa = rad(-4); } p.hx = Math.min(p.hx || 0, 0); }
     return p;
   }
@@ -191,7 +191,7 @@
 
   const W = {
     club: F => { F.wp([[-1.5, -.6], [4, -.9], [9, -2.1], [11.5, -1.9], [12.3, 0], [11.5, 1.9], [9, 2.1], [4, .9], [-1.5, .6]], M.wood); if (F.big) { [[8.5, -1.9], [10.5, -2.1], [11, 1.8], [8.8, 1.9]].forEach(q => F.G.ell(F.w(q[0], q[1]), 2.3, 2, M.stone)); F.bar(5, -1, 5, 1, .8, M.linen); } else { F.G.set(...F.w(10, -1).map(Math.floor), M.stone[4]); F.G.set(...F.w(11, 1).map(Math.floor), M.stone[2]); } F1.slash(F, 17); },
-    spear: (len, tip, back, pen) => F => { const b = back || 6; F.bar(-b, 0, len, 0, .62, M.wood, { t: 3 }); F.wp([[len - .5, -1.1], [len + 1.4, -1.25], [len + 4.6, 0], [len + 1.4, 1.25], [len - .5, 1.1]], tip); if (pen) F.wp([[len - 1, .3], [len - 5, .3], [len - 4, 4.2], [len - 1.6, 2.2]], pen); if (F.big && tip === M.stone) F.bar(len - 1.6, 0, len, 0, 1.2, M.linen); F1.stab(F, len + 5); },
+    spear: (L0, tip, back, pen) => F => { let b = back || 6; const len = F.ps.phase == null && L0 > 16 ? 15 : L0; b += L0 - len; F.bar(-b, 0, len, 0, .62, M.wood, { t: 3 }); F.wp([[len - .5, -1.1], [len + 1.4, -1.25], [len + 4.6, 0], [len + 1.4, 1.25], [len - .5, 1.1]], tip); if (pen) F.wp([[len - 1, .3], [len - 5, .3], [len - 4, 4.2], [len - 1.6, 2.2]], pen); if (F.big && tip === M.stone) F.bar(len - 1.6, 0, len, 0, 1.2, M.linen); F1.stab(F, len + 5); },
     javelin: F => { if (F.ps.phase === 4) return; const o = F.ps.phase === 3 ? 7 : 0; F.bar(-5 + o, 0, 9 + o, 0, .55, M.wood, { t: 3 }); F.wp([[8.5 + o, -.9], [12.5 + o, 0], [8.5 + o, .9]], M.stone); },
     torch: F => { F.bar(-2, 0, 7, 0, .8, M.wood); F.bar(6, 0, 9, 0, 1.8, M.furD); flame(F.G, F.w(8.6, 0), F.k * .62, F.ps.phase || (F.ps.br | 0)); if (F.ps.phase === 3 || F.ps.phase === 4) F.G.fx.push(() => { for (let i = 0; i < 4; i++) flameNow(F.G, F.w(12 + i * 2.6, (i % 2) * 2), F.k * (.62 - i * .1), i); }); },
     sword: (l, R) => F => { R = R || M.steel; F.wp([[1, -.75], [l - 2, -.7], [l, 0], [l - 2, .7], [1, .75]], R); if (F.big) { F.G.line(F.w(1.5, 0), F.w(l - 2, 0), R[4]); F.bar(.8, -2.3, .8, 2.3, .9, M.gold); F.bar(-2, 0, .8, 0, .8, M.leather); F.G.ell(F.w(-2.4, 0), 2, 2, M.gold); } else F.bar(1, -1.5, 1, 1.5, .5, M.gold); F1.slash(F, l + 6); },
@@ -291,15 +291,15 @@
     }
     if (era === 2) {
       if (c === 'melee') return X({ act: 'swing', wpn: W.sword(11), shield: SH.heater(N), hat: HT.great(boss ? N : null), hs: 'none', arm: M.iron, tor: N, fore: M.iron, hand: M.iron, leg: { r: M.iron, b: M.iron, kp: M.steel }, skirt: { r: N, l: .62 }, deco: F => { D.belt(M.leather)(F); F.big && F.tp([[-.18, .2], [.3, .2], [.3, 1], [-.18, 1]], M.linen); }, back: cape, pad: M.steel });
-      if (c === 'guard') return X({ act: 'pike', two: 6, wpn: W.spear(19, M.steel, 8, N), hat: HT.kettle(), tor: M.khaki, arm: M.khaki, tex: G0quilt, leg: { r: N, b: M.leather, bh: .3 }, skirt: { r: M.khaki, l: .4 }, deco: F => { F.tp([[-1.04, .3], [-1.04, .9], [-.6, 1.06], [.6, 1.06], [1.04, .9], [1.04, .3]], M.steel); D.belt(N)(F); }, beard });
+      if (c === 'guard') return X({ act: 'pike', idle: 'thrust', two: 6, wpn: W.spear(19, M.steel, 8, N), hat: HT.kettle(), tor: M.khaki, arm: M.khaki, tex: G0quilt, leg: { r: N, b: M.leather, bh: .3 }, skirt: { r: M.khaki, l: .4 }, deco: F => { F.tp([[-1.04, .3], [-1.04, .9], [-.6, 1.06], [.6, 1.06], [1.04, .9], [1.04, .3]], M.steel); D.belt(N)(F); }, beard });
       if (c === 'range') return X({ act: 'gun', two: 5, wpn: W.xbow, back: BK.pavise(N), hat: HT.hood(M.iron), hs: 'none', tor: M.brown, arm: M.brown, leg: { r: M.khaki, b: M.leather }, skirt: { r: M.brown, l: .42 }, deco: D.belt(N), neck: M.iron });
       if (c === 'fast') return X({ act: 'thrust', wpn: W.spear(17, M.steel, 7, N), hat: HT.great(N), hs: 'none', arm: M.steel, tor: N, hand: M.iron, leg: { r: M.steel, b: M.steel }, pad: M.steel, horse: 2, seat: 2, shield: null, deco: D.belt(M.leather) });
       if (c === 'medic') return X({ act: 'heal', wpn: W.jar, tor: M.brown, arm: M.brown, sl: 1.3, skirt: { r: M.brown, l: .92, w: 1.45 }, hs: sex ? 'none' : 'none', hat: sex ? seq(HT.hood(M.brown)) : HT.tonsure, deco: F => { F.tp([[-1.05, .85], [-.7, 1.2], [.7, 1.16], [1, .9], [.4, .75], [-.4, .7]], M.brown, { v: -.2 }); D.belt(M.linen)(F); F.G.bar(F.t(.4, .05), [F.t(.4, 0)[0], F.t(.4, 0)[1] + 5 * F.k], .7 * F.k, M.linen); F.G.ell(F.t(-1.05, 0), 1.8 * F.k, 1.9 * F.k, N); }, beard: 0 });
-      return X({ act: 'swing', tor: M.linen, arm: M.linen, hat: HT.hood(N), hs: 'none', leg: { r: M.brown, b: M.leather }, skirt: { r: M.linen, l: .35 }, deco: D.belt(M.leather), veh: 'treb' });
+      return X({ act: 'swing', tor: N, arm: M.linen, hat: HT.hood(M.brown), hs: 'none', leg: { r: M.brown, b: M.leather }, skirt: { r: N, l: .35 }, deco: D.belt(M.leather), veh: 'treb' });
     }
     if (era === 3) {
       const coat = { tor: N, arm: N, fore: N, skirt: { r: N, l: .55, w: 1.45 }, leg: { r: M.linen, s: M.white, b: M.black, bh: .2 } }, lapel = F => { F.tp([[.02, .1], [.62, .1], [.5, 1.02], [.12, 1.02]], M.linen); D.btn(F); };
-      if (c === 'melee') return X(Object.assign(coat, { act: 'pike', two: 5, wpn: W.musket({ l: 13, bay: 1 }), hat: HT.tricorne(N), hs: sex ? 'long' : 'braid', deco: seq(lapel, D.sash(M.white)), back: cape }));
+      if (c === 'melee') return X(Object.assign(coat, { act: 'pike', idle: 'gun', two: 5, wpn: W.musket({ l: 13, bay: 1 }), hat: HT.tricorne(N), hs: sex ? 'long' : 'braid', deco: seq(lapel, D.sash(M.white)), back: cape }));
       if (c === 'guard') return X(Object.assign(coat, { act: 'toss', hat: HT.mitre(N), deco: seq(lapel, D.sash(M.white), D.belt(M.white)), wpn: F => { const q = F.hN, k = F.k, j = F.ps.phase, h = j === 3 ? [q[0] + 8 * k, q[1] - 2 * k] : j === 4 ? null : [q[0] + .8 * k, q[1] - 1.8 * k]; if (!h) return; F.G.ell(h, 1.9 * k, 1.9 * k, M.black); F.G.fx.push(() => { const s = [h[0] + 1 * k, h[1] - 2.6 * k]; F.G.set(Math.round(s[0]), Math.round(s[1]), [255, 240, 150]); F.G.set(Math.round(s[0]) + 1, Math.round(s[1]) - 1, [255, 150, 50]); if (F.big) F1.puff(F.G, [s[0] + 2, s[1] - 5], 2.5); }); }, back: F => { const a = F.t(-1.6, -.5), b = F.t(-.9, 1.9); F.G.bar(a, b, 1.1 * F.k, M.wood); F.G.bar(b, [b[0] + .8 * F.k, b[1] - 3 * F.k], .5 * F.k, M.steel, { t: 3 }); }, fat: 1.1 }));
       if (c === 'range') return X({ act: 'gun', two: 5, wpn: W.musket({ l: 13, match: 1, smoke: 1 }), hat: HT.plume(N), hs: 'long', beard, tor: M.leather, arm: N, sl: 1.35, leg: { r: N, s: M.linen, b: M.leather, bh: .2, f: 1.35 }, skirt: { r: M.leather, l: .22 }, deco: F => { D.sash(M.brown)(F); for (let i = 0; i < 4; i++) { const q = F.t(-.55 + i * .42, .8 - i * .2); F.G.cap(q, .55 * F.k, [q[0], q[1] + 1.6 * F.k], .6 * F.k, M.wood); } }, post: F => { if (F.ps.phase == null || F.ps.phase > 4 || F.ps.free) return; const a = F.w(7, .8); F.G.bar(a, [a[0] + .5 * F.k, F.gy], .6 * F.k, M.wood, { t: 3 }); F.G.line([a[0] - 1.4 * F.k, a[1] - 1 * F.k], a, M.iron[3]); F.G.line([a[0] + 1.4 * F.k, a[1] - 1 * F.k], a, M.iron[3]); } });
       if (c === 'fast') return X(Object.assign(coat, { act: 'swing', wpn: W.sabre, hat: HT.tricorne(N), hs: 'braid', leg: { r: M.linen, b: M.black, bh: .8 }, deco: seq(lapel, D.sash(M.white)), horse: 1, seat: 2, back: F => { const a = F.t(-1.3, -.4), b = F.t(-1.1, 1.5); F.G.bar(a, b, 1 * F.k, M.wood); F.G.bar(b, [b[0], b[1] - 3 * F.k], .5 * F.k, M.iron, { t: 3 }); } }));
@@ -307,7 +307,7 @@
       return X(Object.assign(coat, { act: 'gun', hat: HT.tricorne(N), hs: 'braid', deco: lapel, veh: 'cannon' }));
     }
     if (era === 4) {
-      if (c === 'melee') return X({ act: 'pike', two: 5, wpn: W.musket({ l: 13, bay: 1 }), hat: HT.shako(N), tor: N, arm: N, leg: { r: M.white, b: M.black, bh: .3 }, skirt: { r: N, l: .18 }, deco: D.cross, back: BK.pack(M.brown, .7, M.gray), pad: M.gold });
+      if (c === 'melee') return X({ act: 'pike', idle: 'gun', two: 5, wpn: W.musket({ l: 13, bay: 1 }), hat: HT.shako(N), tor: N, arm: N, leg: { r: M.white, b: M.black, bh: .3 }, skirt: { r: N, l: .18 }, deco: D.cross, back: BK.pack(M.brown, .7, M.gray), pad: M.gold });
       if (c === 'guard') return X({ act: 'gun', two: 5, kneel: 1, wpn: W.musket({ l: 13, smoke: 1, bay: 1, shoot: 1 }), hat: HT.kepi(M.blue, N), tor: M.gray, arm: M.gray, leg: { r: M.blue, b: M.black }, skirt: { r: M.gray, l: .5 }, deco: seq(D.sash(M.white), D.belt(N), D.btn), back: BK.pack(M.brown, .8, N), gabion: 1, beard });
       if (c === 'range') return X({ act: 'gun', two: 5.5, wpn: W.musket({ l: 15.5, smoke: 1, scope: 0, belt: 1 }), hat: HT.kepi(M.dkgreen, N), tor: M.dkgreen, arm: M.dkgreen, leg: { r: M.gray, b: M.black, bh: .5 }, skirt: { r: M.dkgreen, l: .42 }, deco: seq(D.sash(M.leather), D.belt(M.leather), D.btn), band: N, beard: beard * 2 });
       if (c === 'fast') return X({ act: 'swing', wpn: W.sabre, hat: HT.shako(N, 1), tor: N, arm: N, leg: { r: M.gray, b: M.black, bh: .7 }, deco: F => { for (let i = 0; i < 4; i++) F.G.line(F.t(-.6, .85 - i * .2), F.t(.75, .85 - i * .2), M.gold[3]); D.belt(M.white)(F); }, horse: 1, seat: 2, pad: M.gold });
@@ -365,7 +365,7 @@
     const wreck = S.dead;
     if (kind === 'treb') {
       const arm = j == null ? -35 : [-30, -40, -42, 75, 95, 40][j], ar = rad(180 - arm), px = 4, py = -52; // 팔: 뒤로 눕혔다가 넘어감
-      crew(-40, 'gun');
+      if (!wreck) crew(-40, 'gun');
       const lng = [px + Math.cos(ar) * 42 * 1, py - Math.sin(ar) * 42 * -1], th = rad(j == null ? 152 : [152, 150, 149, 285, 300, 200][j]), tip = [px + Math.cos(th) * 40, py + Math.sin(th) * 40], sh = [px - Math.cos(th) * 14, py - Math.sin(th) * 14];
       B([-22, -4], [px, py], 4, M.wood, { v: -.5 }); B([30, -4], [px, py], 4, M.wood, { v: -.5 });
       B([-30, -5], [36, -5], 5, M.wood); B([px, py], tip, 3.4, M.wood); B([px, py], sh, 5, M.wood);
@@ -401,7 +401,7 @@
       if (T5) { P([[-w + 1, h(-17)], [-w + 4, h(-29)], [28, h(-30)], [w - 4, h(-21)], [w - 2, h(-16)]], C2); P([[-w - 1, h(-18)], [w - 1, h(-18)], [w - 1, h(-15)], [-w - 1, h(-15)]], C, { v: .2 }); }
       else { P([[-w - 1, h(-13)], [-w + 1, h(-26)], [30, h(-26)], [w + 3, h(-18)], [w, h(-12)]], C2, { tex: tx }); if (big) for (let i = 0; i < 6; i++) B([-w + 14 + i * 15, h(-20)], [-w + 14 + i * 15, h(-12)], 1, C, { t: 1 }); }
       const el = wreck ? 8 : 0; // 포탑
-      if (T5) { B([18, h(-39) + el * .4], [58 + r, h(-40) + el * 1.6], 5, C); B([52 + r, h(-40) + el * 1.5], [59 + r, h(-40) + el * 1.6], 7, C); P([[-20, h(-29)], [-23, h(-41)], [-14, h(-49)], [12, h(-49)], [22, h(-42)], [22, h(-30)]], C2, { curve: big }); P([[-10, h(-48)], [-9, h(-54)], [3, h(-54)], [4, h(-48)]], C); P([[-12, h(-44)], [2, h(-44)], [2, h(-34)], [-12, h(-34)]], N); if (big) G.ell(q(-5, h(-39)), 3, 3, M.white, { ol: false }); P([[-w + 6, h(-29)], [-w + 6, h(-36)], [-30, h(-36)], [-29, h(-29)]], M.khaki); }
+      if (T5) { B([18, h(-39) + el * .4], [58 + r, h(-40) + el * 1.6], 5, C); B([52 + r, h(-40) + el * 1.5], [59 + r, h(-40) + el * 1.6], 7, C); P([[-20, h(-29)], [-23, h(-41)], [-14, h(-49)], [12, h(-49)], [22, h(-42)], [22, h(-30)]], C2, { curve: big }); P([[-10, h(-48)], [-9, h(-54)], [3, h(-54)], [4, h(-48)]], C); P([[-12, h(-44)], [2, h(-44)], [2, h(-34)], [-12, h(-34)]], N); if (big) P([[-9, h(-35)], [-5, h(-43)], [-1, h(-43)], [-5, h(-35)]], N, { v: 1, ol: false, flat: 1 }); P([[-w + 6, h(-29)], [-w + 6, h(-36)], [-30, h(-36)], [-29, h(-29)]], M.khaki); }
       else if (mb) { B([22, h(-36) + el * .4], [68 + r, h(-37) + el * 1.8], 4.6, C); B([38 + r, h(-36.4) + el * .8], [46 + r, h(-36.6) + el], 7, C); P([[-34, h(-28)], [-37, h(-39)], [-28, h(-44)], [6, h(-45)], [32, h(-36)], [26, h(-27)]], C2, { tex: tx }); P([[-6, h(-44)], [-5, h(-50)], [6, h(-50)], [8, h(-44)]], M.black); B([6, h(-49)], [16, h(-50)], 1.6, M.black); P([[-32, h(-40)], [-22, h(-41)], [-22, h(-31)], [-32, h(-30)]], N); B([-30, h(-43)], [-34, h(-66)], .8, M.black, { t: 2 }); }
       else { const e = wreck ? [58, h(-30)] : [54 + r, h(-70) - r]; B([10, h(-44)], e, 5.4, C); B([e[0] - 5, e[1] + 3], [e[0] + 3, e[1] - 2.4], 8.5, C); P([[-46, h(-25)], [-47, h(-50)], [-40, h(-55)], [2, h(-55)], [16, h(-44)], [18, h(-25)]], C2, { tex: tx }); P([[-40, h(-48)], [-28, h(-48)], [-28, h(-35)], [-40, h(-35)]], N); P([[-18, h(-54)], [-17, h(-59)], [-6, h(-59)], [-5, h(-54)]], M.black); if (big) { B([-20, h(-46)], [-20, h(-30)], 1, C, { t: 1 }); B([-20, h(-30)], [10, h(-30)], 1, C, { t: 1 }); } if (S.run) 0; shot([e[0] + 5, e[1] - 3], 1, 1.6); }
       if (!sp) shot([(T5 ? 61 : 70) + r * .5, h(T5 ? -40 : -37)], 1, T5 ? 1.2 : 1.25);
@@ -416,24 +416,24 @@
     const w = big ? 128 : 32, h = big ? 96 : 32, G = new Pix(w, h, big), gy = big ? 90 : 30, O = outfit(cls, era, N, o), P = big ? PB : PU;
     const ph = i / n * Math.PI * 2, run = mode === 'walk' || mode === 'run', atkJ = mode === 'attack' ? (n === 4 ? [1, 3, 4, 5][i] : i) : null, br = mode === 'idle' ? [0, 0, 1, 1][i % 4] : 0;
     if (O.veh) {
-      const z = big ? (O.veh === 'mbt' ? .86 : O.veh === 'treb' ? 1 : .98) : (O.veh === 'treb' ? .3 : O.veh === 'mg' ? .33 : /cannon|field|howitzer/.test(O.veh) ? .32 : O.veh === 'mbt' ? .245 : .27), dead = mode === 'dead';
+      const z = big ? (O.veh === 'mbt' ? .8 : O.veh === 'spg' || O.veh === 'tank5' ? .86 : O.veh === 'treb' ? 1 : .94) : (O.veh === 'treb' ? .3 : O.veh === 'mg' ? .33 : /cannon|field|howitzer/.test(O.veh) ? .3 : O.veh === 'mbt' ? .245 : .27), dead = mode === 'dead';
       if (mode === 'hurt') G.rot(-.07, w / 2, gy, big ? -4 : -1, 0); else if (dead) { G.dv = -.75; if (i === n - 1 || n === 1) G.rot(.05, w / 2, gy, 0, big ? 1 : 0); }
-      vehicle(G, O.veh, N, z, w / 2 + (/tank|mbt/.test(O.veh) ? -4 * z : O.veh === 'howitzer' || O.veh === 'cannon' || O.veh === 'field' ? 2 * z : 0), gy, { ph, atk: atkJ, run, br, i, n, hurt: mode === 'hurt', dead, smoke: dead }, O);
+      vehicle(G, O.veh, N, z, w / 2 + (/tank|mbt/.test(O.veh) ? -4 * z : O.veh === 'howitzer' || O.veh === 'cannon' || O.veh === 'field' ? -1 * z : 0) - (mode === 'attack' ? (big ? 8 : 2) : 0), gy, { ph, atk: atkJ, run, br, i, n, hurt: mode === 'hurt', dead, smoke: dead }, O);
       return G.out();
     }
     if (O.horse) {
-      const f = o.face | 0, R = HC[Math.floor(hash(f, 9) * 4)], z = big ? .8 : .285, ox = big ? 58 : 14.5, dead = mode === 'dead', k = P.k; let dy = 0;
+      const f = o.face | 0, R = HC[Math.floor(hash(f, 9) * 4)], z = big ? .77 : .262, ox = big ? 58 : 14.5, dead = mode === 'dead', k = P.k; let dy = 0;
       if (dead) { const t = n === 1 ? 1 : i / (n - 1); if (t < 1) { G.rot(-.25 - t * .5, ox - 10 * z, gy, 0, 0); } else { // 기수만 바닥에
           const p = pose(O.act, 'dead', 0, 1); G.rot(-Math.PI / 2, w / 2, gy, big ? 30 : 11, big ? -11 : -3.5); figure(G, P, p, Object.assign({}, O, { seat: 0 }), w / 2, gy); return G.out(); } }
       if (mode === 'hurt') G.rot(-.16, ox - 20 * z, gy);
       const ps = pose(O.act, mode === 'run' ? 'idle' : mode === 'walk' ? 'idle' : mode, i, n), gal = run || (atkJ != null && atkJ >= 2 && atkJ <= 4), hz = atkJ === 3 ? 4 : 0;
       dy = horse(G, ox + hz * z, gy, z, R, { ph: atkJ != null ? 5.2 : ph, run: gal, br, mane: O.horse === 2 ? N : ramp(mul(R[2], .5)), cloth: N, capar: O.horse === 2 ? N : null, saddle: O.seat === 2, sock: hash(f, 11) > .5 });
       ps.seat = O.seat; ps.crouch = 0; ps.hx = 0; if (run && /thrust/.test(O.act)) { ps.wa = rad(-22); ps.hN = [.1, .5]; } if (run) ps.lean = .16; ps.lean = Math.max(-.3, Math.min(.24, ps.lean));
-      const RP = big ? Object.assign({}, P, { tor: 19, r: 8.8, hd: 11, k: 2.4 }) : Object.assign({}, P, { tor: 5.6, hd: 4.6, r: 4.4, arm: 6, k: .86 }), hipY = gy - 53 * z + dy;
+      const RP = big ? Object.assign({}, P, { tor: 19, r: 8.8, hd: 11, k: 2.4 }) : Object.assign({}, P, { tor: 5.1, hd: 4.3, r: 4.15, arm: 5.6, k: .82 }), hipY = gy - 53 * z + dy;
       const fg = figure(G, RP, ps, O, ox - 2 * z + hz * z, hipY + RP.leg); if (fg.leg) fg.leg();
       return G.out();
     }
-    const cx0 = big ? 58 : 14, ps = pose(O.act, mode, i, n, O.kneel);
+    const cx0 = big ? 58 : 14, ps = pose(O.act, mode, i, n, O.kneel, O.idle); if (O.idle === 'thrust' && mode !== 'attack') ps.free = 1;
     if (O.runlean && mode === 'idle') { ps.lean = .18; ps.fN = [-.45, 0]; ps.fF = [.4, 0]; ps.crouch += .1; }
     let cx = cx0 + (O.dog ? (big ? -14 : -4) : 0) + (mode === 'attack' ? (big ? -6 : -2) : 0) + (O.two && !big && mode !== 'attack' ? 0 : 0);
     if (mode === 'dead') {
@@ -450,22 +450,22 @@
   // ───────── 바깥 그림(ISLE.IMG) ─────────
   A.recolor = function (src, color) { // 파랑 #2040ff~#80a0ff 를 나라 색으로
     const N = nat(color), c = canvas(src.width, src.height), x = c.getContext('2d'); x.drawImage(src, 0, 0); const im = x.getImageData(0, 0, c.width, c.height), d = im.data;
-    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 8) continue; const r = d[i], g = d[i + 1], b = d[i + 2]; if (b > 60 && b - r > b * .3 && b - g > b * .22 && Math.abs(r - g) < b * .32) { const l = (r * .3 + g * .59 + b * .11) / 255, t = l < .1 ? [N[0], N[1], l / .1] : l < .32 ? [N[1], N[2], (l - .1) / .22] : l < .65 ? [N[2], N[3], (l - .32) / .33] : [N[3], N[4], (l - .65) / .35], q = mix(t[0], t[1], t[2]); d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; } }
+    for (let i = 0; i < d.length; i += 4) { if (d[i + 3] < 8) continue; const r = d[i], g = d[i + 1], b = d[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), sa = (mx - mn) / (mx || 1), hu = b === mx && mx > mn ? 240 + (r - g) / (mx - mn) * 60 : 0; if (hu > 194 && hu < 250 && sa > (mx < 70 ? .52 : .42) && mx > 34) { const l = (r * .3 + g * .59 + b * .11) / 255, t = l < .1 ? [N[0], N[1], l / .1] : l < .4 ? [N[1], N[2], (l - .1) / .3] : l < .7 ? [N[2], N[3], (l - .4) / .3] : [N[3], N[4], (l - .7) / .3], q = mix(t[0], t[1], t[2]); d[i] = q[0]; d[i + 1] = q[1]; d[i + 2] = q[2]; } }
     x.putImageData(im, 0, 0); return c;
   };
-  function imgFrames(im, w, h, gy, color) { // 가로로 이어진 여러 장 또는 한 장
+  function imgFrames(im, w, h, gy, color, lim) { // 가로로 이어진 여러 장 또는 한 장
     const fw = im.height * w / h, n = Math.max(1, Math.round(im.width / fw)), cw = Math.floor(im.width / n), out = [], src = A.recolor(im, color), sx = src.getContext('2d');
     let x0 = cw, x1 = 0, y0 = im.height, y1 = 0; for (let k = 0; k < n; k++) { const d = sx.getImageData(k * cw, 0, cw, im.height).data; for (let y = 0; y < im.height; y++) for (let x = 0; x < cw; x++) if (d[(y * cw + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
-    if (x1 < x0) return null; const s = Math.min(1, (w - 2) / (x1 - x0 + 1), (gy - 1) / (y1 - y0 + 1)), W2 = Math.round((x1 - x0 + 1) * s), H2 = Math.round((y1 - y0 + 1) * s);
-    for (let k = 0; k < n; k++) { const c = canvas(w, h), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(src, k * cw + x0, y0, x1 - x0 + 1, y1 - y0 + 1, Math.round((w - W2) / 2), gy - H2, W2, H2); out.push(c); } return out;
+    if (x1 < x0) return null; const s = Math.min(lim || 1, (w - 2) / (x1 - x0 + 1), (gy - 1) / (y1 - y0 + 1)), W2 = Math.round((x1 - x0 + 1) * s), H2 = Math.round((y1 - y0 + 1) * s);
+    for (let k = 0; k < n; k++) { const c = canvas(w, h), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.drawImage(src, k * cw + x0, y0, x1 - x0 + 1, y1 - y0 + 1, Math.round((w - W2) / 2), gy - H2, W2, H2); out.push(c); } out.s = s; return out;
   }
   const shift = (c, dx, dy, rot, dark) => { const o = canvas(c.width, c.height), x = o.getContext('2d'); x.imageSmoothingEnabled = false; if (rot) { x.translate(c.width / 2, c.height * .94); x.rotate(rot); x.drawImage(c, -c.width / 2 + dx, -c.height * .94 + dy); } else x.drawImage(c, dx, dy); if (dark) { x.setTransform(1, 0, 0, 1, 0, 0); x.globalCompositeOperation = 'source-atop'; x.fillStyle = 'rgba(16,12,30,.55)'; x.fillRect(0, 0, c.width, c.height); } return o; };
   function fromImg(key, color, w, h, gy, spec) {
-    const I = ISLE.IMG || {}, a = I[key + '_idle']; if (!a) return null; const id = imgFrames(a, w, h, gy, color); if (!id) return null; const at = I[key + '_attack'] ? imgFrames(I[key + '_attack'], w, h, gy, color) || id : id, veh = /_(fast|siege)_[56]$/.test(key), s = w / 32, r = { w, h };
+    const I = ISLE.IMG || {}, a = I[key + '_idle']; if (!a) return null; let id = imgFrames(a, w, h, gy, color), at = id; if (!id) return null; const ai = I[key + '_attack']; if (ai && ai.width) { at = imgFrames(ai, w, h, gy, color, id.s) || id; if (at.s < id.s) id = imgFrames(a, w, h, gy, color, at.s); } /* 쉬는 그림과 때리는 그림의 사람 크기를 같게 */ const veh = /_(fast|siege)_[56]$/.test(key), s = w / 32, r = { w, h };
     const pick = (l, n, f) => Array.from({ length: n }, (_, i) => l.length >= n ? l[Math.floor(i * l.length / n)] : f(l[Math.min(l.length - 1, Math.floor(i * l.length / n))], i));
     r.idle = pick(id, 4, (c, i) => shift(c, 0, i > 1 ? 1 : 0)); const mv = n => Array.from({ length: n }, (_, i) => shift(id[i % id.length], 0, i % 2 ? -Math.ceil(s * .6) : 0)), q = spec.big ? [0, -2, -3, 6, 4, 1] : [-2, 3, 2, 0]; r[spec.big ? 'run' : 'walk'] = mv(spec.big ? 6 : 4);
     r.attack = q.map((dx, i) => at.length > 1 ? at[Math.floor(i * at.length / q.length)] : shift(i >= (spec.big ? 2 : 1) && i < q.length - 1 ? at[0] : id[0], Math.round(dx * (spec.big ? 1.5 : 1)), 0));
-    r.hurt = Array.from({ length: spec.big ? 2 : 1 }, (_, i) => shift(id[0], -2 * s * (i ? .5 : 1), 0, -.12)); r.dead = Array.from({ length: spec.big ? 3 : 1 }, (_, i) => { const t = spec.big ? (i + 1) / 3 : 1; return veh ? shift(id[0], 0, 0, .05 * t, 1) : shift(id[0], 0, -h * .1 * t, -Math.PI / 2 * t); }); return r;
+    r.hurt = Array.from({ length: spec.big ? 2 : 1 }, (_, i) => shift(id[0], -2 * s * (i ? .5 : 1), 0, -.12)); r.dead = Array.from({ length: spec.big ? 3 : 1 }, (_, i) => { const t = spec.big ? (i + 1) / 3 : 1; if (veh) return shift(id[0], 0, 0, .05 * t, 1); const c = canvas(w, h), x = c.getContext('2d'); x.imageSmoothingEnabled = false; x.translate(w / 2, h * .53 + (gy - h * .2 - h * .53) * t); x.rotate(-Math.PI / 2 * t); x.drawImage(id[0], -w / 2, -Math.round(h * .53)); return c; }); return r;
   }
 
   // ───────── 바깥에 주는 함수 ─────────
@@ -499,5 +499,186 @@
       const men = [[10, 0], [6, 1], [13, 1]].slice(0, lv); if (era < 5 || lv < 2) men.forEach((m, k) => { const x = m[0], y = 7 + m[1], s = (f + k) % 2; p(x, y, ht[3]); p(x + 1, y, ht[2]); p(x, y + 1, HAIR[1][2]); p(x + 1, y + 1, sk[3]); for (let a = 0; a < 2; a++) { p(x + a, y + 2, bd[a ? 1 : 3]); p(x + a, y + 3, k ? bd[a ? 1 : 2] : N[a ? 1 : 2]); } p(x - (s ? 1 : 0), y + 5, lg[1]); p(x + 1, y + 5, lg[2]); p(x, y + 4, lg[2]); p(x + 1, y + 4, lg[1]); if (x + 2 < 16 && era > 0 ? true : k === 0) for (let a = 0; a < 6; a++) p(x + 2, y - 1 + a, a < 1 ? M.steel[4] : era > 2 ? M.iron[2] : M.wood[2]); });
       return G.out(); }); }); };
 
-  /*PORTRAIT*/
+  // ───────── 초상 96x96 ─────────
+  const MOOD = { calm: 'calm', normal: 'calm', '평온': 'calm', neutral: 'calm', angry: 'angry', anger: 'angry', fight: 'angry', attack: 'angry', '분노': 'angry', happy: 'happy', joy: 'happy', smile: 'happy', win: 'happy', '기쁨': 'happy', sad: 'sad', hurt: 'sad', pain: 'sad', dead: 'sad', '슬픔': 'sad' };
+  const isF = s => s === 'f' || s === '여' || s === 'female';
+  const EYE = { // L 속눈썹 W 흰자 w 흰자 그늘 I 눈동자 P 동공 H 반짝 l 아래 선 s 쌍꺼풀
+    calm: [['..sssssss..', '..LLLLLLL..', '.LLLLLLLLL.', 'LLwwIPPIwLL', '.lWWIHPIWL.', '..WWIIIIW..', '...lllll...'], ['.sssss.', '.LLLLL.', 'LLLLLLL', 'LwIPPwL', '.WIHPwL', '.WIIIw.', '..lll..']],
+    angry: [['.LL........', '..LLLL.....', '.LLLLLLLL..', '.LwwIPPLLL.', '..WWIHPIWL.', '..lWIIIWl..', '...lllll...'], ['.....LL', '..LLLL.', '.LLLLLL', 'LLIPPwL', '.WIHPW.', '.lIIIl.', '..lll..']],
+    happy: [['..sssssss..', '..LLLLLLL..', '.LLLLLLLLL.', 'LLwIPPIwwLL', '..WIHPIWL..', '..lllllll..', '.....s.....'], ['.sssss.', '.LLLLL.', 'LLLLLLL', 'LwIPPwL', '.WIHPL.', '..lll..', '.......']],
+    sad: [['.....sssss.', '.....LLLL..', '..LLLLLLLL.', '.LLwwwwwLL.', 'LlWWIPPIWL.', '..WWIHPIW..', '...lllll...'], ['ss.....', 'LLL....', 'LLLLLL.', '.wwwwLL', '.WIPPWL', '.WIHPW.', '..lll..']]
+  };
+  const FW = { m: ['wild', 'curly', 'bowl', 'tail', 'side', 'slick', 'crop'], f: ['wildl', 'bun', 'veil', 'updo', 'part', 'bob', 'pony'] };
+  function portraitPix(g) { // g: 다 정해진 값
+    const { era, mood, age, N, fem, S, H, H0, rank, cls, r } = g, G = new Pix(96, 96, true), old = Math.max(0, Math.min(1, (age - 38) / 34)), young = Math.max(0, Math.min(1, (24 - age) / 10));
+    const C = (p, R, o) => G.poly(p, R, Object.assign({ curve: 1 }, o)), Pp = (p, R, o) => G.poly(p, R, o), L = (a, b, c) => G.line(a, b, c), jw = g.jaw * (fem ? .4 : 1) - (fem ? .7 : 0), cn = g.chin * 2.4 - (fem ? 1.5 : 0) - young * 2, fat = g.fat, ink = [36, 22, 32];
+    const strand = (cx, cy, dens, sd, ring) => (x, y) => { const a = Math.atan2(y - cy, x - cx), d = Math.hypot(x - cx, y - cy); const w = Math.sin(a * dens + Math.sin(d * .2 + sd) * .9 + sd), w2 = Math.sin(a * dens * 2.3 + d * .11 + sd * 2); return .02 - (x - 44) / 46 - (y - 26) / 70 + .36 * w + .22 * w2 + (ring ? .62 * Math.exp(-Math.pow((d - ring - w2 * 2) / 3.6, 2)) * (x < 58 ? 1 : .4) : 0); };
+    const hr = (p, o) => C(p, H, Object.assign({ f: strand(47, -9, 21, g.sd, 26), flat: 1 }, o));
+    const st = g.style, NC = [2 + jw, 0];
+    // 뒤 머리
+    if (/wildl|part|pony|long|braid/.test(st) || st === 'tail' && era < 3) hr([[30, 14], [22, 28], [17, 50], [15, 70], [20, 84], [30, 88], [44, 80], [62, 78], [70, 66], [72, 48], [68, 26]].map(q => st === 'pony' ? [q[0] * .72 + 13, q[1] * .8 + 4] : q), { f: (x, y) => -.55 + .55 * Math.sin(x * .8 + Math.sin(y * .12 + g.sd) * 2.4) - (x - 40) / 60 });
+    if (st === 'wild') hr([[28, 14], [20, 26], [17, 36], [20, 44], [15, 54], [21, 60], [18, 68], [28, 72], [40, 66], [64, 64], [71, 56], [69, 46], [73, 38], [68, 24]], { curve: 0, f: (x, y) => -.55 + .5 * Math.sin(x * .7 + y * .15 + g.sd) });
+    if (st === 'bob') hr([[30, 14], [22, 28], [20, 46], [22, 58], [30, 63], [40, 58], [64, 58], [71, 54], [71, 34], [66, 18]]);
+    if (st === 'bun' || st === 'updo') { C(st === 'bun' ? [[15, 27], [17, 18], [25, 15], [32, 20], [33, 32], [26, 38], [18, 35]] : [[22, 26], [21, 10], [32, 2], [48, 0], [62, 5], [66, 18], [50, 24]], H, { tex: (x, y) => .3 * Math.sin((x + y) * .8 + Math.sin(y * .5)) - .1 }); }
+    if (st === 'tail' && era === 3 || st === 'wig') { C([[24, 48], [18, 54], [16, 68], [20, 80], [26, 76], [28, 60]], H, { f: (x, y) => .2 - (x - 20) / 20 + .25 * Math.sin(y * .55 + x * .3) }); Pp([[16, 50], [25, 53], [26, 57], [17, 56]], N); }
+    // 목·몸
+    const nk = [[33, 52], [58, 60], [58, 74], [62, 82], [44, 90], [27, 80], [32, 70]];
+    clothes(G, g, 'under'); C(nk, S, { f: (x, y) => (y < 73 - (x - 34) * .1 ? -1 : -.15) - (x - 44) / 32 }); if (!fem) { L([51, 72], [53, 77], S[1]); L([40, 66], [46, 82], S[1]); } if (old > .35) { L([44, 68], [47, 80], S[1]); L([50, 69], [50, 79], S[1]); }
+    clothes(G, g, 'body');
+    // 귀·얼굴
+    const ear = () => { C([[28, 40], [26.5, 45], [28.5, 51], [31.5, 54], [35, 51], [35, 41], [31, 38]], S, { f: (x, y) => .2 - (x - 28) / 9 }); L([29.5, 43], [31, 49], S[1]); L([31, 42], [33, 44], S[1]); };
+    const face = [[31, 30], [36, 17], [49, 12.5], [61, 17], [66, 28], [66.3, 35], [64.6, 40], [66.4 + g.cheek, 47], [65.6 + fat, 53], [62.8 + fat + jw * .4, 61], [58.6 + jw * .5, 67.5 + cn], [53, 69.6 + cn], [46.5 - jw * .3, 67.5 + cn * .8 + fat], [38 - jw, 61.5 + cn * .4 + fat + jw], [33, 52], [30.5, 42]];
+    const hol = (.22 + old * .55 + g.gaunt * .3) * (fem ? .5 : 1) * (1 - young), B = [[42, 27, 9, 6, .4], [43, 50, 6, 4, .3 + (mood === 'happy' ? .25 : 0)], [41, 60, 5.5, 6, -hol], [48.5, 38.6, 7, 2.6, -.55], [62, 38.6, 3.6, 2.6, -.5], [57, 43, 1.8, 6, .5], [62.3, 46, 2, 4, -.35], [57.5, 56, 3.4, 1.4, -.5], [54, 66 + cn, 3.4, 2, .35], [55.5, 63.3, 3.6, 1.2, -.5], [63, 58, 3, 6, -.25 - hol * .4], [46, 46.5, 5, 1.6, -old * .6], [33, 40, 3, 10, -.3]];
+    C(face, S, { flat: 1, ol: false, f: (x, y) => { const nx = (x - 46) / 21, ny = (y - 42) / 28; let v = .4 - .5 * nx - .28 * ny - (nx > 0 ? nx * nx * .4 : 0); for (const b of B) { const a = (x - b[0]) / b[2], c = (y - b[1]) / b[3], d = a * a + c * c; if (d < 5) v += b[4] * Math.exp(-d); } return v; } });
+    L([38 - jw, 61.5 + cn * .4 + jw + fat], [46.5, 68.4 + cn * .8 + fat], S[0]); L([46.5, 68.4 + cn * .8 + fat], [53, 70.4 + cn], S[0]); L([53, 70.4 + cn], [58.6, 68.4 + cn], S[0]);
+    if (st !== 'veil' && st !== 'bob') ear();
+    // 코
+    const nl = g.nose * 1.6, nh = g.hook * 1.4, tip = 62.4 + nl * .6 - (fem ? 1 : 0); L([59.6, 39.5], [59.8 + nh, 44], S[1]); L([60 + nh, 44], [tip, 51 + nl * .5], S[1]); const nb = 54.6 + nl * .5; L([tip, 51.6 + nl * .5], [tip - 1.4, nb], S[1]); L([54.6, nb], [tip - 2, nb], S[1]); G.set(56, Math.round(nb - .4), S[0]); G.set(60, Math.round(nb - .4), S[0]); L([53.6, nb - 2.6], [53.8, nb - .6], S[1]); G.ell([58.6, nb - 3.4], 1.3, 1.2, S, { v: 1.6, flat: 1, ol: false }); L([57, 40], [57.4, 47], S[3]);
+    // 주름
+    if (old > .12) { L([53, 54.5], [49.4, 59], S[1]); if (old > .35) { L([49.4, 59], [48.6, 62], S[1]); L([63.6, 55], [64, 59], S[1]); L([40, 45.6], [37.6, 47], S[1]); L([40, 44], [37, 43.4], S[1]); L([44, 48.4], [51, 48.8], S[1]); } if (old > .55) { L([41, 25], [58, 24.4], S[1]); L([42, 28.6], [59, 28], S[1]); L([42, 21.6], [54, 21], S[1]); L([44, 57], [42.6, 62], S[1]); } } 
+    if (mood === 'happy') { L([53, 55], [49, 58.4], S[1]); L([64, 55.4], [64.6, 57.6], S[1]); } if (mood === 'angry') { L([55.4, 34], [55.8, 37.6], S[1]); L([58, 34], [57.8, 37], S[1]); }
+    // 눈
+    const iris = g.iris, W1 = [250, 244, 232], W2 = mix(S[2], [205, 200, 210], .7), lash = mix(ink, H0[0], .4), paint = (t, X, Y) => t.forEach((row, y) => [...row].forEach((ch, x) => { const c = { L: lash, W: W1, w: W2, I: iris, P: [24, 16, 30], H: [255, 255, 255], l: S[1], s: S[1] }[ch]; if (c && !(ch === 's' && fem && y > 0 && 0)) G.set(X + x, Y + y, c); }));
+    const E = EYE[mood], ey = 38; paint(E[0], 43, ey); paint(E[1], 59, ey);
+    if (fem) { G.set(42, ey + 2, lash); G.set(41, ey + 1, lash); G.set(43, ey + 1, lash); G.set(66, ey + 1, lash); }
+    // 눈썹
+    const bi = { calm: 0, angry: 2.6, happy: -1.6, sad: -2.8 }[mood], bo = { calm: 0, angry: -1.4, happy: -1, sad: 1.6 }[mood], bw = fem ? 1.5 : 2.1 + g.brow * .9, HB = age > 62 ? H : [H0[0], H0[0], H0[1], H0[2], H0[3]], by = 35 - g.brow * .4 - (fem ? .8 : 0);
+    Pp([[41.6, by + bo + 1.4], [44, by - 1 + bo * .7], [49, by - 1.7 + bi * .3 - (mood === 'happy' ? 1.2 : 0)], [54.4, by - .2 + bi], [54.2, by - .2 + bi + bw], [49, by - 1.6 + bi * .3 + bw], [44.4, by - .6 + bo * .7 + bw]], HB, { ol: false, v: -.2 }); Pp([[59.4, by - .2 + bi], [63, by - 1.6 + bi * .2], [66.4, by + .4 + bo], [66, by + 1.4 + bo], [63, by - 1.4 + bi * .2 + bw], [59.6, by - .2 + bi + bw]], HB, { ol: false, v: -.5 });
+    // 입
+    const lip = mix(S[1], fem ? [190, 50, 60] : [150, 60, 60], fem ? .55 : .3), lip2 = mix(S[2], fem ? [214, 86, 84] : [190, 90, 80], fem ? .5 : .28), md = [60, 24, 34], my = 59.6;
+    const m = { calm: [0, 0, 0], angry: [1.2, -.6, 1], happy: [-1.6, .6, -1.4], sad: [1.4, -.8, 1.2] }[mood], ma = [49.8, my + m[0]], mb = [55.6, my + m[1]], mc = [62, my - .4 + m[2]];
+    if (mood === 'happy') { Pp([[50.4, my - .6], [56, my + .2], [61.6, my - 1], [60, my + 2], [56, my + 3], [52, my + 2]], [md, md, md, md, md], { ol: false, flat: 1 }); for (let i = 52; i < 61; i++) { G.set(i, 60, [248, 240, 226]); if (i > 52 && i < 60) G.set(i, 61, [222, 206, 200]); } L([52, my - 1.4], [60, my - 1.4], lip); L([53, my + 3.4], [59, my + 3.2], lip2); }
+    else if (mood === 'angry') { Pp([[51, my], [56, my - 1], [61.6, my - .2], [61, my + 2], [52, my + 2.4]], [md, md, md, md, md], { ol: false, flat: 1 }); L([52, my + .8], [60.6, my + .6], [240, 230, 216]); L([51, my - .8], [61, my - 1], lip); L([53, my + 3.2], [59, my + 3], lip2); }
+    else { L([ma[0] + 2, ma[1] - 1], [mb[0] - .6, mb[1] - 1.6], lip); L([mb[0] + 1, mb[1] - 1.6], [mc[0] - 2, mc[1] - 1], lip); L([ma[0] + 2.4, ma[1] + 1.2], [mc[0] - 2.4, mc[1] + 1.2], lip2); if (fem) L([53, my + 2.2], [59, my + 2.1], lip2); L(ma, mb, md); L(mb, mc, md); }
+    if (mood === 'sad') { G.set(45, 46, [190, 225, 245]); G.set(45, 47, [150, 200, 235]); }
+    // 수염
+    const bd = g.beard; const wh = (p, o) => C(p, H, Object.assign({ flat: 1, ol: false, f: (x, y) => .12 - (x - 46) / 34 + .4 * Math.sin(x * 1.15 + Math.sin(y * .3 + g.sd) * 1.6) - (y - 60) / 60 }, o));
+    if (bd >= 2) { const l = bd === 3 ? 13 : 4; wh([[31.5, 45], [34.6, 45], [36.6, 53], [41, 59.6], [46, 60.4], [49, 57.4], [53.6, 55], [58, 55.4], [62, 55], [64, 58.6], [65.6, 56], [65.4, 62], [62, 70 + cn + l * .4], [55, 73 + cn + l], [46, 71 + cn + l * .7], [37, 65 + l * .2], [33, 58]]); L([51, my + .6], [61, my + .2], md); L([53, my + 2], [59, my + 1.8], lip2); }
+    else if (bd === 1) { wh([[48.6, 60], [50, 57], [55, 55.2], [58, 55.6], [61, 55.2], [63.6, 57], [64.4, 60], [60, 58.2], [57, 58], [53, 58.6]], { curve: 0 }); if (g.goat) wh([[52, 64], [56, 63], [59, 64], [58, 71 + cn], [55, 75 + cn], [52, 71 + cn]]); }
+    else if (bd === .5) { for (let y = 56; y < 70; y++) for (let x = 34; x < 65; x++) if ((x + y) % 2 && y > 53 + Math.abs(x - 52) * .28 && y < 68 + cn && !(x > 49 && x < 63 && y > 57 && y < 63) && G.has(x, y) && x > 36 + (y - 56) * .6) { const i = (y * 96 + x) * 4; G.set(x, y, mix([G.d[i], G.d[i + 1], G.d[i + 2]], H0[1], .3)); } }
+    if (g.burn) wh([[30, 40], [35, 40], [38, 48], [40, 58], [44, 63], [39, 63], [33, 56]]);
+    // 앞 머리
+    const rec = fem ? 0 : Math.max(0, old - .25) * 7 * g.recede;
+    const FR = {
+      wild: () => hr([[26, 50], [22, 42], [25, 34], [21, 27], [27, 22], [26, 14], [34, 13], [37, 5], [45, 9], [53, 3], [57, 9], [66, 9], [66, 17], [72, 23], [68, 28], [71, 36], [66, 35], [64, 26], [60, 31], [56, 22 - rec * .3], [51, 30 - rec], [47, 23], [42, 32], [38, 28], [36, 40], [32, 38], [31, 50]], { curve: 0 }),
+      curly: () => { [[29, 45, 4], [27, 38, 5], [27, 30, 5.6], [31, 22, 6.4], [37, 15, 6.6], [46, 11, 7], [55, 12, 6.6], [62, 17, 6], [66, 24, 4.6], [58, 22 - rec, 4.4], [50, 21 - rec, 5], [42, 23 - rec * .6, 5.2], [35, 30, 4.8], [32, 38, 4]].forEach(c => G.ell([c[0], c[1]], c[2], c[2], H, { v: -(c[0] - 40) / 60 + .1 })); },
+      bowl: () => hr([[27, 56], [23, 42], [24, 27], [31, 14], [44, 7], [58, 8], [68, 17], [71, 32], [69, 44], [66, 42], [65, 31], [56, 30], [46, 31], [39, 33], [37, 44], [35, 55]]),
+      side: () => hr([[29, 50], [26, 40], [25, 28], [30, 15], [42, 7], [57, 6.5], [67, 14], [70, 25], [67, 34], [64.6, 27], [60, 22 - rec], [52, 24 - rec * 1.6], [43, 23 - rec], [37, 30], [35.6, 40], [33, 48]]),
+      slick: () => hr([[29, 48], [25, 38], [25, 25], [32, 13], [45, 7], [59, 9], [67, 18], [67, 29], [64, 22 - rec * .4], [56, 17.6 - rec * .4], [46, 19 - rec * .8], [39, 26], [36, 38], [33, 47]]),
+      crop: () => hr([[29, 44], [27, 34], [28, 22], [35, 12.5], [47, 8.6], [59, 10.6], [66, 18], [67.4, 28], [64.6, 25], [60, 20 - rec * .6], [50, 19 - rec], [41, 22 - rec * .4], [36, 30], [34.6, 41]], { f: (x, y) => -.25 - (x - 46) / 40 - (y - 24) / 40 + (hash(x, y) > .7 ? .5 : 0) }),
+      bald: () => hr([[29, 52], [25.6, 44], [26, 34], [30, 28], [34, 32], [36, 41], [33, 50]]),
+      tail: () => FR.slick(),
+      wig: () => { FR.slick(); [43, 50, 57].forEach((y, i) => { G.ell([29 + i * .6, y], 5.6, 3.8, H, { v: .1 }); G.ell([28 + i * .6, y], 2, 1.4, H, { v: -1, ol: false, flat: 1 }); }); },
+      wildl: () => hr([[25, 66], [21, 50], [22, 34], [27, 17], [40, 7], [55, 6], [67, 14], [72, 28], [73, 46], [70, 60], [67, 50], [66, 36], [61, 25], [54, 19], [48, 28], [40, 33], [36, 44], [35, 58], [31, 70]]),
+      part: () => hr([[27, 72], [22, 54], [23, 34], [29, 16], [42, 7], [57, 7], [68, 16], [72, 32], [72, 52], [68, 62], [67, 44], [64, 30], [57, 18], [50, 25], [40, 32], [36, 44], [36, 60], [33, 74]]),
+      bun: () => hr([[31, 50], [26, 38], [26, 26], [33, 13], [46, 8], [59, 10], [68, 20], [69, 34], [67, 44], [66, 33], [61, 24], [54, 17], [46, 24], [38, 31], [36, 42], [35, 52]]),
+      updo: () => { hr([[31, 48], [26, 38], [25, 24], [33, 11], [47, 6], [60, 9], [68, 19], [68, 36], [65, 28], [58, 18], [47, 18], [39, 27], [36, 38], [35, 50]]); C([[28, 50], [24, 60], [28, 72], [33, 66], [32, 52]], H, { f: (x, y) => .1 + .6 * Math.sin(y * .75) }); },
+      bob: () => hr([[27, 60], [21, 52], [22, 32], [29, 15], [43, 7], [58, 8], [69, 18], [72, 34], [70, 52], [67, 55], [67, 40], [65, 29], [57, 25], [44, 29], [38, 36], [38, 48], [43, 55], [37, 60]]),
+      pony: () => hr([[30, 50], [26, 38], [25, 26], [32, 13], [45, 7], [59, 9], [68, 19], [69, 36], [66.6, 46], [66, 32], [60, 21], [50, 22], [41, 30], [37, 42], [36, 56], [33, 52]]),
+      veil: () => { hr([[32, 44], [30, 26], [40, 14], [56, 13], [66, 24], [66, 32], [58, 20], [46, 22], [38, 32], [36, 44]]); C([[31, 74], [21, 78], [18, 60], [20, 34], [28, 14], [43, 5], [59, 7], [70, 18], [73, 36], [71, 58], [68, 64], [67.6, 36], [62, 21], [50, 16], [40, 22], [35, 34], [34, 54], [37, 70]], M.white, { f: (x, y) => .35 - (x - 40) / 34 + .4 * Math.sin(x * .55 + y * .16) }); }
+    };
+    const hatOn = headgear(G, g, 0); if (!(hatOn && hatOn.hide)) (FR[st] || FR.side)();
+    if (st === 'braid') { FR.bun(); for (let i = 0; i < 6; i++) G.ell([30 + i * .9, 56 + i * 6], 4.6 - i * .2, 4, H, { v: i % 2 ? -.15 : .15 }); Pp([[31, 88], [38, 88], [38, 91], [31, 91]], N); }
+    // 시대 표시: 물감·흉터·귀걸이
+    if (era === 0) { const c = N[2], c2 = N[1]; if (g.seed % 3 !== 0) { L([38, 50], [47, 53], c); L([38, 51], [47, 54], c2); L([38, 54], [46, 57], c); L([64, 49], [66, 50], c); L([63, 52], [65, 53], c); } if (rank === 'ruler') { L([50, 24], [50, 30], c); L([53, 22], [53, 31], c); L([56, 24], [56, 30], c); } }
+    if (g.scar) { L([47, 47], [44, 58], S[3]); L([48, 47], [45, 58], S[1]); }
+    if (fem && era > 0 && st !== 'veil') { G.set(30, 55, M.gold[4]); G.set(30, 56, M.gold[2]); G.set(31, 56, M.gold[1]); if (rank === 'ruler') { G.set(30, 57, N[3]); G.set(30, 58, N[2]); } }
+    headgear(G, g, 1); clothes(G, g, 'over');
+    G.outline(); return G;
+  }
+  // 옷깃: under(목 뒤) → body(목 앞) → over(맨 위)
+  function clothes(G, g, part) {
+    const { era, N, fem, rank, cls } = g, C = (p, R, o) => G.poly(p, R, Object.assign({ curve: 1 }, o)), Pp = (p, R, o) => G.poly(p, R, o), L = (a, b, c) => G.line(a, b, c), sol = rank === 'general' || rank === 'soldier', w = fem ? 5 : 0, rl = rank === 'ruler';
+    const body = (R, o) => C([[2 + w, 100], [5 + w, 88], [13 + w, 80], [28, 75.5], [34, 74], [45, 86], [58, 77], [64, 76], [80 - w, 81], [90 - w, 90], [92 - w, 100], [48, 108]], R, o), fold = (x, y) => .25 - (x - 40) / 70 + .5 * Math.sin(x * .42 + Math.sin(y * .2) * 1.2) - (y - 80) / 40;
+    const chain = (a, b, d, n, f) => { for (let i = 0; i <= n; i++) { const t = i / n; f(a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t + Math.sin(t * Math.PI) * d, i); } }, fur = (p, R) => Pp(p, R || M.furD, { tex: furTex, g: .5 }), jag = (p, s) => p.reduce((r, q, i) => { const n = p[(i + 1) % p.length], l = Math.hypot(n[0] - q[0], n[1] - q[1]), k = Math.max(1, Math.round(l / 5)); for (let j = 0; j < k; j++) { r.push([q[0] + (n[0] - q[0]) * j / k + (j % 2 ? s : 0), q[1] + (n[1] - q[1]) * j / k - (j % 2 ? s : 0)]); } return r; }, []);
+    if (part === 'under') { if (era === 3 && rl && !fem) C([[24, 70], [40, 64], [64, 66], [72, 74], [60, 82], [30, 82]], M.white); if (era === 2 && rl) fur(jag([[14, 78], [26, 66], [40, 62], [64, 64], [78, 76], [60, 84], [30, 84]], 1.5), M.white); return; }
+    if (part === 'body') {
+      if (era === 0) { body(M.fur, { tex: furTex }); if (fem) C([[8, 100], [14, 86], [30, 76], [34, 82], [30, 100]], M.linen, { f: fold }); if (rl || sol) fur(jag([[2, 100], [4, 84], [16, 74], [30, 70], [36, 78], [30, 86], [26, 100]], 1.8)); if (rl || sol) fur(jag([[64, 100], [62, 84], [62, 74], [78, 76], [92, 86], [94, 100]], 1.8)); C([[58, 76], [66, 77], [50, 100], [38, 100]], N, { f: fold }); chain([31, 76], [61, 76], 13, 9, (x, y, i) => i % 2 ? Pp([[x - 1.6, y - 1], [x + 1.8, y - 1], [x + .4, y + 5]], M.bone) : G.ell([x, y], 1.6, 1.5, rl ? M.red : M.wood)); }
+      else if (era === 1) {
+        if (sol) { body(M.bronze, { f: (x, y) => .5 - (x - 34) / 34 - (y - 84) / 26 + (Math.abs(x - 48) < 2 ? -.6 : 0) }); C([[30, 76], [45, 88], [61, 78], [63, 81], [46, 92], [28, 80]], M.gold); C([[0, 100], [4, 84], [18, 76], [30, 74], [28, 84], [22, 100]], N, { f: fold }); G.ell([28, 80], 4, 4, M.gold); G.ell([27, 79], 1.4, 1.4, M.gold, { v: 1, ol: false }); }
+        else { body(M.linen, { f: fold }); C([[30, 76], [45, 88], [61, 78], [63, 81], [46, 91.5], [28, 79]], N); C([[0, 100], [5, 84], [22, 75], [32, 74], [48, 88], [62, 100], [30, 104]], rl ? N : M.brown, { f: fold }); if (rl) { L([33, 76], [48, 90], M.gold[3]); L([33, 77], [48, 91], M.gold[2]); L([48, 90], [58, 100], M.gold[3]); L([48, 91], [57, 100], M.gold[2]); } G.ell([31, 79], 3.4, 3.4, rl ? M.gold : M.bronze); }
+      }
+      else if (era === 2) {
+        if (sol) { body(M.steel, { f: (x, y) => .45 - (x - 34) / 34 - (y - 84) / 30 }); C([[26, 68], [38, 74], [52, 76], [62, 70], [68, 78], [58, 88], [44, 90], [26, 82]], M.iron, { tex: mailTex }); C([[30, 100], [34, 88], [46, 91], [60, 87], [66, 100]], N, { f: fold }); C([[2, 100], [3, 86], [14, 77], [26, 79], [28, 90], [22, 100]], M.steel, { e: 3 }); L([5, 90], [25, 87], M.steel[1]); L([4, 94], [25, 92], M.steel[1]); C([[70, 100], [68, 84], [78, 80], [90, 88], [93, 100]], M.steel, { e: 3 }); }
+        else { body(rl ? N : g.seed % 2 ? N : M.brown, { f: fold }); C([[29, 74], [40, 81], [50, 84], [61, 77], [64, 82], [51, 90], [38, 87], [27, 80]], rl ? M.gold : M.linen); if (rl) { fur(jag([[0, 100], [4, 84], [18, 75], [28, 75], [36, 88], [34, 100]], 1.4), M.white); fur(jag([[64, 100], [62, 86], [66, 77], [80, 79], [92, 88], [95, 100]], 1.4), M.white); [[10, 86], [18, 82], [16, 92], [27, 85], [26, 94], [72, 84], [80, 90], [72, 94]].forEach(q => Pp([[q[0], q[1]], [q[0] + 2, q[1]], [q[0] + 1, q[1] + 4]], M.black, { ol: false })); chain([34, 86], [62, 84], 9, 8, (x, y) => G.ell([x, y], 1.6, 1.5, M.gold)); G.ell([48, 95], 3, 3, N); } }
+      }
+      else if (era === 3) {
+        if (sol) { body(N, { f: fold }); C([[20, 100], [24, 82], [34, 78], [46, 88], [60, 80], [72, 82], [76, 100]], M.steel, { e: 3 }); L([48, 88], [49, 100], M.steel[1]); C([[8, 84], [16, 78], [44, 92], [60, 100], [38, 100]], N, { f: fold }); L([10, 82], [46, 99], M.gold[3]); }
+        else { body(N, { f: fold }); if (fem) { C([[24, 78], [34, 76], [45, 90], [60, 78], [70, 80], [58, 96], [36, 96]], S1(g), { f: (x, y) => .1 - (x - 44) / 30 }); C([[18, 82], [26, 78], [38, 92], [56, 93], [68, 79], [77, 83], [60, 100], [32, 100]], M.white, { tex: (x, y) => (x + y) % 4 < 1 ? -.7 : 0 }); chain([33, 78], [60, 77], 9, 10, (x, y) => G.ell([x, y], 1.4, 1.3, M.white)); } else { L([28, 80], [40, 100], M.gold[3]); L([66, 80], [58, 100], M.gold[3]); L([27, 80], [39, 100], M.gold[1]); } }
+      }
+      else if (era === 4) {
+        if (fem && !sol) { body(N, { f: fold }); C([[31, 66], [44, 72], [59, 68], [62, 78], [47, 85], [28, 78]], N); C([[31, 63], [44, 69], [59, 65], [59, 69], [45, 73], [31, 67]], M.white, { tex: x => x % 3 ? 0 : -.8 }); G.ell([47, 78], 2.6, 3.2, M.gold); for (let i = 0; i < 3; i++) G.ell([48, 86 + i * 5], 1.3, 1.3, M.gold); }
+        else if (sol || rl && g.seed % 2) { body(N, { f: (x, y) => .3 - (x - 36) / 42 - (y - 84) / 34 }); C([[29, 68], [40, 74], [50, 77], [60, 70], [63, 78], [51, 86], [28, 79]], M.black); L([30, 70], [50, 79], M.gold[3]); L([50, 79], [61, 72], M.gold[3]); C([[2, 86], [10, 78], [24, 78], [26, 84], [14, 87]], M.gold); C([[70, 82], [80, 80], [91, 87], [80, 88]], M.gold); for (let i = 0; i < 6; i++) { L([3 + i * 3.4, 88 - i * .3], [2 + i * 3.4, 94], M.gold[i % 2 ? 3 : 1]); if (i < 4) L([80 + i * 3.4, 88], [81 + i * 3.4, 93], M.gold[i % 2 ? 2 : 1]); } for (let i = 0; i < 3; i++) { G.ell([44, 89 + i * 5], 1.6, 1.5, M.gold); G.ell([57, 88 + i * 5], 1.6, 1.5, M.gold); } if (rl || rank === 'general') { G.ell([27, 93], 3.4, 3.4, M.gold); G.ell([27, 93], 1.4, 1.4, N, { ol: false }); } }
+        else { body(M.black, { f: fold }); Pp([[36, 78], [46, 86], [58, 78], [54, 100], [42, 100]], M.white); C([[30, 66], [42, 73], [40, 82], [30, 77]], M.white); C([[60, 68], [60, 78], [51, 82], [49, 75]], M.white); C([[40, 77], [48, 80], [57, 76], [57, 82], [49, 84], [41, 83]], N); C([[45, 82], [52, 82], [55, 98], [44, 98]], N, { f: fold }); Pp([[28, 76], [36, 80], [44, 100], [28, 100], [22, 86]], M.black, { v: .4 }); Pp([[62, 77], [58, 82], [55, 100], [68, 100], [71, 86]], M.black, { v: .1 }); }
+      }
+      else if (era === 5) {
+        if (sol || rl && g.seed % 2) { body(M.khaki, { f: fold }); Pp([[37, 78], [47, 86], [58, 78], [53, 98], [43, 98]], M.linen); Pp([[46, 84], [50, 84], [52, 98], [46, 98]], M.olive); Pp([[27, 75], [37, 78], [46, 94], [36, 92], [34, 97], [24, 82]], M.khaki, { v: .3 }); Pp([[64, 76], [58, 78], [52, 94], [62, 92], [64, 96], [71, 82]], M.khaki); Pp([[29, 79], [34, 81], [36, 86], [31, 84]], N); Pp([[62, 80], [66, 79], [65, 84], [61, 85]], N); Pp([[4, 84], [14, 78], [24, 78], [24, 82], [8, 88]], M.khaki, { v: .4 }); L([10, 84], [20, 79], M.gold[3]); Pp([[70, 92], [82, 92], [82, 95], [70, 95]], N, { flat: 1 }); Pp([[74, 92], [77, 92], [77, 95], [74, 95]], M.gold, { flat: 1, ol: false }); if (rank === 'soldier') L([12, 80], [44, 100], M.leather[2]); }
+        else if (fem) { body(N, { f: fold }); Pp([[31, 75], [40, 81], [47, 92], [38, 92], [27, 82]], M.white); Pp([[61, 76], [54, 82], [47, 92], [58, 91], [66, 81]], M.white); chain([33, 77], [60, 76], 9, 11, (x, y) => G.ell([x, y], 1.3, 1.2, M.white)); }
+        else suit(G, g, M.gray, 1);
+      }
+      else {
+        if (sol) { body(M.camo, { tex: camoTex }); C([[31, 72], [42, 79], [50, 82], [60, 75], [64, 80], [51, 90], [28, 80]], M.camo, { tex: camoTex }); Pp([[24, 100], [24, 87], [34, 82], [46, 92], [60, 84], [70, 87], [71, 100]], M.tan, { tex: (x, y) => y % 6 === 0 ? -.8 : 0 }); Pp([[12, 82], [20, 78], [30, 90], [28, 100], [20, 100]], M.tan); Pp([[72, 100], [66, 88], [72, 80], [78, 82], [80, 100]], M.tan); Pp([[5, 88], [13, 85], [14, 93], [6, 96]], N); L([7, 91], [12, 89], N[4]); }
+        else if (fem && g.seed % 2) { body(N, { f: fold }); C([[32, 77], [45, 89], [60, 78], [56, 90], [46, 96], [36, 89]], S1(g), { f: () => 0 }); Pp([[26, 76], [34, 76], [46, 96], [44, 100], [34, 100]], N, { v: .3 }); Pp([[66, 78], [60, 78], [48, 96], [52, 100], [62, 100]], N); }
+        else if (rl || rank === 'elder') suit(G, g, M.black, 0); else { body(g.seed % 2 ? M.gray : N, { f: fold }); Pp([[31, 73], [42, 81], [47, 90], [38, 92], [26, 80]], M.white); Pp([[60, 75], [53, 81], [47, 90], [58, 90], [66, 80]], M.white); }
+      }
+    }
+    if (part === 'over') {
+      if (era === 3 && !sol && !fem) { C([[36, 73], [46, 78], [58, 74], [60, 82], [56, 98], [47, 102], [40, 96], [35, 82]], M.white, { f: (x, y) => .4 - (x - 42) / 24 + .5 * Math.sin(y * .9 + Math.sin(x * .5)) }); }
+      if (era === 3 && sol) { C([[26, 74], [36, 72], [47, 80], [58, 74], [68, 77], [64, 86], [54, 84], [47, 91], [40, 86], [28, 84]], M.white, { tex: (x, y) => (x * 2 + y) % 5 < 1 ? -.7 : 0 }); }
+      if (era === 5 && sol && cls === 'medic' || era === 6 && sol && cls === 'medic') { G.ell([13, 90], 5, 5, M.white); G.poly([[13, 86], [16, 91], [13, 94], [10, 91]], M.green, { flat: 1, ol: false }); }
+    }
+  }
+  const S1 = g => g.S;
+  function suit(G, g, R, vest) { const Pp = (p, C, o) => G.poly(p, C, o), N = g.N; G.poly([[3, 100], [6, 88], [15, 80], [29, 75], [45, 86], [62, 76], [80, 81], [90, 90], [92, 100]], R, { curve: 1 }); Pp([[36, 78], [47, 86], [58, 78], [54, 100], [42, 100]], M.white); if (vest) Pp([[38, 90], [44, 100], [52, 100], [56, 90], [55, 103], [40, 103]], R, { v: -.3 }); Pp([[45, 84], [51, 83.6], [52, 88], [54, 101], [44, 101], [46, 88]], N, { tex: (x, y) => (x + y) % 6 < 2 ? .5 : 0 }); Pp([[32, 72], [40, 78], [46, 85], [39, 88], [31, 78]], M.white); Pp([[60, 73], [55, 79], [50, 85], [57, 86], [61, 78]], M.white); Pp([[28, 75], [35, 82], [44, 101], [32, 101], [32, 93], [27, 91], [22, 82]], R, { v: .4 }); Pp([[64, 76], [58, 84], [54, 101], [63, 101], [64, 92], [69, 90], [71, 81]], R, { v: .15 }); G.ell([27, 86], 1.6, 1.6, M.gold); }
+  // 머리에 쓰는 것. pass 0 = 앞머리 전(가릴지 알려 줌), 1 = 그리기
+  function headgear(G, g, pass) {
+    const { era, N, rank, fem } = g, C = (p, R, o) => G.poly(p, R, Object.assign({ curve: 1 }, o)), Pp = (p, R, o) => G.poly(p, R, o), L = (a, b, c) => G.line(a, b, c), hat = g.hat; if (!hat) return null;
+    if (!pass) return { hide: /^(helm1|coif|helm5|helm6|peak|tri|kepi)$/.test(hat) && false };
+    const band = (R, y, t, o) => C([[25, 31 + y], [30, 32.4 + y], [45, 31.6 + y], [58, 29.4 + y], [68, 27 + y], [68.4, 27 + y - t], [58, 29 + y - t], [45, 31 + y - t], [30, 31.6 + y - t], [25, 30 + y - t]], R, o);
+    if (hat === 'band') { band(N, -4, 5); for (let i = 0; i < 5; i++) G.ell([33 + i * 7.6, 25.6 - i * i * .16], 1.7, 2, M.bone); Pp([[26, 26], [19, 33], [17, 42], [22, 39], [28, 30]], N); }
+    if (hat === 'bone') { G.bar([17, 21], [36, 7], 3, M.bone); G.ell([16, 20], 2, 2, M.bone); G.ell([18, 23], 2, 2, M.bone); G.ell([36, 5], 2, 2, M.bone); G.ell([38, 8], 2, 2, M.bone); }
+    if (hat === 'laurel') { band(M.gold, -4, 3); for (let i = 0; i < 7; i++) { const x = 29 + i * 6.2, y = 25.4 - i * .5; C([[x, y], [x + 1, y - 5], [x + 5, y - 7], [x + 4.6, y - 2]], M.gold); } G.ell([53, 24.6], 2.2, 2.4, N); }
+    if (hat === 'crown') { band(M.gold, -5, 6); [[27, 21], [36, 21.4], [46, 20.6], [56, 19], [65, 16.6]].forEach((q, i) => { Pp([[q[0] - 3, q[1]], [q[0] - 1, q[1] - 5], [q[0], q[1] - 9], [q[0] + 1.4, q[1] - 5], [q[0] + 3.2, q[1] - .6]], M.gold); G.ell([q[0], q[1] - 9], 1.6, 1.6, M.white); G.ell([q[0] + 1, q[1] + 3], 1.6, 1.6, i % 2 ? M.red : N, { ol: false }); }); }
+    if (hat === 'tiara') { band(M.gold, -7, 2.4); for (let i = 0; i < 5; i++) G.ell([38 + i * 5.6, 20.6 - i * .7 - (i === 2 ? 2 : 0)], i === 2 ? 2.8 : 1.9, i === 2 ? 3 : 1.9, i === 2 ? N : M.white); }
+    if (hat === 'helm1') { C([[20, 40], [15, 22], [22, 4], [40, -4], [58, -1], [66, 8], [54, 8], [38, 10], [28, 22], [27, 40]], N, { f: (x, y) => .2 - (x - 30) / 50 + .7 * Math.sin(Math.atan2(y - 30, x - 46) * 22) }); C([[25, 34], [25, 20], [33, 9], [47, 4.6], [60, 8], [69, 19], [69.4, 29], [58, 28], [45, 30], [35, 33], [35, 44], [39, 56], [34, 58], [28, 47]], M.bronze, { e: 3 }); L([26, 30], [45, 26], M.bronze[1]); L([45, 26], [69, 24], M.bronze[1]); L([26, 29], [45, 25], M.bronze[4]); C([[66.6, 28], [69.6, 28], [69.4, 46], [66, 52], [66.4, 40]], M.bronze); }
+    if (hat === 'coif') { C([[27, 78], [21, 64], [21, 32], [28, 13], [44, 5], [60, 7.6], [70, 20], [71.6, 40], [69, 64], [64, 74], [66, 56], [66.6, 34], [60, 23], [48, 21], [39, 26], [34.6, 38], [34, 54], [38, 64], [47, 73], [40, 80]], M.iron, { tex: mailTex }); band(N, -8, 3); }
+    if (hat === 'tri') { C([[28, 24], [30, 10], [44, 4], [60, 8], [66, 22]], M.black); C([[9, 18], [22, 11], [34, 16], [52, 12], [68, 7], [83, 15], [76, 24], [60, 28], [44, 30], [26, 30], [14, 26]], M.black, { e: 2 }); L([11, 20], [27, 29], M.gold[3]); L([27, 29], [44, 29], M.gold[3]); L([44, 29], [60, 27], M.gold[3]); L([60, 27], [80, 17], M.gold[3]); G.ell([36, 20], 4.4, 4.4, N); G.ell([36, 20], 1.6, 1.6, M.gold, { ol: false }); }
+    if (hat === 'kepi') { C([[27, 27], [26, 10], [36, 4], [58, 3], [68, 9], [68, 24], [48, 27]], M.black); band(N, -4, 6); L([27, 20], [45, 21], M.gold[3]); L([45, 21], [68, 16], M.gold[3]); C([[42, 27.6], [58, 25.6], [69, 23], [76, 29], [70, 31], [56, 30]], M.black, { v: -.3 }); L([46, 28], [70, 26], M.steel[3]); G.ell([57, 13], 3.6, 4, M.gold); G.ell([57, 13], 1.5, 1.7, N, { ol: false }); }
+    if (hat === 'helm5') { C([[27, 28], [28, 14], [36, 5], [48, 2.4], [60, 6], [67, 14], [69, 25], [48, 27]], M.olive, { e: 3 }); C([[14, 30], [25, 23], [46, 24], [69, 19], [80, 23], [70, 27.6], [48, 31], [28, 33]], M.olive); band(N, -7.4, 3); L([34, 33], [39, 56], M.leather[2]); L([35, 33], [40, 56], M.leather[1]); L([39, 57], [49, 71], M.leather[2]); L([40, 57], [50, 71], M.leather[1]); }
+    if (hat === 'peak') { C([[19, 18], [28, 6], [48, 2], [68, 3], [77, 12], [69, 20], [46, 25], [27, 26]], M.khaki, { e: 3 }); band(N, -4, 7); C([[42, 28], [58, 26], [69, 23], [77, 30], [70, 32], [56, 31]], M.black); L([46, 29], [72, 27], M.black[4]); G.ell([57, 20], 3.4, 3.8, M.gold); G.ell([57, 20], 1.4, 1.6, N, { ol: false }); }
+    if (hat === 'helm6') { C([[25, 44], [23, 28], [27, 13], [37, 5], [49, 2.4], [61, 6], [69, 16], [70, 27], [58, 27], [46, 29], [38, 32], [37, 44], [32, 50]], M.camo, { tex: camoTex, e: 3 }); Pp([[52, 10], [63, 9], [66, 18], [55, 20]], M.black); C([[25, 36], [32, 35], [36, 42], [35, 51], [29, 53], [25, 47]], M.black, { e: 2 }); L([33, 53], [40, 63], M.camoD[1]); L([34, 53], [41, 63], M.camoD[0]); L([41, 64], [50, 71], M.camoD[1]); Pp([[30, 16], [37, 12], [40, 18], [33, 22]], N); }
+    if (hat === 'beret') { C([[17, 27], [16, 15], [30, 5], [50, 4], [66, 10], [69, 22], [50, 26], [32, 29], [26, 34]], N, { f: (x, y) => .3 - (x - 34) / 40 - (y - 14) / 22 }); band(M.black, -4.6, 2.4); G.ell([56, 17], 3, 3.4, M.gold); }
+    if (hat === 'boon') HTb(G);
+  }
+  function HTb(G) { G.poly([[30, 24], [33, 8], [48, 4], [62, 8], [67, 22]], M.camo, { curve: 1, tex: camoTex }); G.poly([[12, 32], [27, 22], [47, 23], [68, 19], [82, 25], [68, 28], [47, 31], [27, 34]], M.camo, { curve: 1, tex: camoTex }); }
+
+  const strH = s => { let h = 7; s = String(s); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); return h >>> 0; };
+  // 제미나이 얼굴 시트의 칸(0~7): 젊은남 젊은여 장년남 장년여 노인남 노인여 덩치남 아이. 시트마다 다르면 ISLE.FACE_SLOTS[시대]={m:[젊은,장년,노인],f:[...],kid:[..]}
+  A.faceSlot = (p, era, age) => { const t = (ISLE.FACE_SLOTS || {})[era] || { m: [[0], [2, 6], [4]], f: [[1], [3], [5]], kid: [7] }, l = age < 18 && t.kid ? t.kid : t[isF(p.sex) ? 'f' : 'm'][age >= 58 ? 2 : age >= 36 ? 1 : 0]; return l[Math.floor(hash(p.house == null || p.house < 0 ? p.face | 0 : p.house, 77) * l.length)]; };
+  // 같은 그림이라도 가문마다 머리·살빛이 조금 다르고 나이 들면 희끗해짐 (얼굴 그림 파일용)
+  function tint(c, hair, gr, tone) {
+    const o = canvas(c.width, c.height), x = o.getContext('2d'); x.drawImage(c, 0, 0); const im = x.getImageData(0, 0, o.width, o.height), d = im.data, hh = o.height * .58;
+    for (let y = 0; y < o.height; y++) for (let X = 0; X < o.width; X++) { const i = (y * o.width + X) * 4; if (d[i + 3] < 9) continue; const r = d[i], g = d[i + 1], b = d[i + 2], l = (r * .3 + g * .59 + b * .11) / 255, sat = (Math.max(r, g, b) - Math.min(r, g, b)) / (Math.max(r, g, b) || 1); if (b > r) continue;
+      if (y < hh && l > .1 && l < .34) { const k = l / .2, q = mix(mul(hair, .9), [150, 148, 158], gr), z = Math.max(1, (q[0] * .3 + q[1] * .59 + q[2] * .11) / 60), m = [q[0] / z * k, q[1] / z * k, q[2] / z * k], w = .5; d[i] += (m[0] - r) * w; d[i + 1] += (m[1] - g) * w; d[i + 2] += (m[2] - b) * w; if (gr) { const u = 1 + gr * .45; d[i] *= u; d[i + 1] *= u; d[i + 2] *= u; } }
+      else if (l >= .4 && sat > .2 && sat < .62 && r > g && g > b) { d[i] = r * tone[0]; d[i + 1] = g * tone[1]; d[i + 2] = b * tone[2]; } }
+    x.putImageData(im, 0, 0); return o;
+  }
+  A.portrait = function (p, o) {
+    p = p || {}; o = o || {}; const S = o.S || ISLE.S || {}, nt = (S.nations || []).find(n => n.id === p.nation), era = Math.max(0, Math.min(6, o.era != null ? o.era | 0 : nt ? nt.era : 0)), color = o.color != null ? o.color : nt ? nt.color : p.nation, mood = MOOD[o.mood] || 'calm', fem = isF(p.sex);
+    let age = o.age != null ? o.age : p.born != null && (p.died != null || S.year != null) ? (p.died != null ? p.died : S.year) - p.born : 32; age = Math.max(12, Math.min(90, age || 32)); const ab = age < 36 ? 12 + Math.floor((age - 12) / 6) * 6 : 36 + Math.floor((age - 36) / 5) * 5;
+    const hs = p.house != null && p.house !== -1 ? strH('h' + p.house) : (p.face | 0) * 13 + 5, fs = p.face != null ? p.face | 0 : strH(p.id || p.name || 0), slot = A.faceSlot(p, era, age), im = (ISLE.IMG || {})['portrait_' + era + '_' + slot], rank = p.ruler ? 'ruler' : p.general ? 'general' : p.cls ? 'soldier' : 'people';
+    const key = [hs, fs, era, ckey(color), mood, ab, fem, rank, p.cls, p.trait, p.wounded ? 1 : 0, im ? 'i' + slot : '', o.bg === false ? 0 : 1].join('|');
+    return memo('p', key, () => {
+      const N = nat(color), bg = N, out = canvas(96, 96), x = out.getContext('2d'), h = n => hash(hs, n), f = n => hash(fs, n + 50), gene = (n, k) => { k = k == null ? .72 : k; return (h(n) * k + f(n) * (1 - k)) * 2 - 1; };
+      if (o.bg !== false) { const im2 = x.createImageData(96, 96), a = mix(mix(N[1], [52, 46, 60], .55), N[2], .1), b = mix(mix(N[1], [30, 26, 40], .7), [30, 26, 40], .2), BY = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]; for (let Y = 0; Y < 96; Y++) for (let X = 0; X < 96; X++) { const d = 1.15 - Math.hypot(X - 34, Y - 30) / 62 * 1.1, t = Math.floor(d * 3 + BY[(Y & 3) * 4 + (X & 3)] / 16) / 3, c = mix(b, mix(a, N[2], .22), Math.max(0, Math.min(1, t))), i = (Y * 96 + X) * 4; im2.data[i] = c[0]; im2.data[i + 1] = c[1]; im2.data[i + 2] = c[2]; im2.data[i + 3] = 255; } x.putImageData(im2, 0, 0); }
+      if (im) { const tn = [[1, 1, 1], [.94, .91, .88], [1.02, 1.02, 1.03], [.87, .82, .78], [1, .96, .92]][Math.floor(h(23) * 5)], r = A.recolor(slot === 4 || slot === 5 ? tint(im, HAIR[0][2], 0, tn) : tint(im, HAIR[Math.floor(h(20) * 6)][2], Math.max(0, Math.min(.8, (ab - 44) / 16)), tn), color), s = Math.min(96 / r.width, 96 / r.height); let src = r, cw = r.width, ch = r.height; if (s < 1) { x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; } else x.imageSmoothingEnabled = false; const W = Math.round(cw * (s < 1 ? s : Math.max(1, Math.floor(s)))), H2 = Math.round(ch * (s < 1 ? s : Math.max(1, Math.floor(s)))); x.drawImage(src, Math.round((96 - W) / 2), 96 - H2, W, H2); return out; }
+      const gi = Math.floor(h(20) * 6), H0 = HAIR[hash(fs, 21) > .82 ? (gi + 1) % 6 : gi], gr = Math.max(0, Math.min(1, (ab - 42 - h(22) * 8) / 24)), H = H0.map((c, i) => mix(c, [[62, 58, 74], [128, 126, 142], [178, 176, 184], [216, 214, 214], [246, 244, 238]][i], gr)), sk = SKIN[Math.floor(h(23) * 4.99)], Sk = sk.slice(); Sk[4] = mix(sk[3], [255, 248, 230], .4);
+      const gen = rank === 'general' || rank === 'soldier'; let style = FW[fem ? 'f' : 'm'][era], v = f(30), hat = 0; if (!fem) { if (era === 3) style = rank === 'ruler' && v > .3 ? 'wig' : gen ? 'tail' : v > .5 ? 'tail' : 'side'; if (era === 2) style = v > .55 ? 'bowl' : v > .25 ? 'tail' : 'side'; if (era === 1) style = v > .4 ? 'curly' : 'crop'; if (era === 4) style = v > .4 ? 'side' : 'slick'; if (era === 6) style = v > .5 ? 'side' : v > .25 ? 'crop' : 'slick'; if (ab > 52 && h(31) > .5 && era > 0 && style !== 'wig') style = 'bald'; } else { if (era === 0 && v > .6) style = 'braid'; if (era === 1 && v > .6) style = 'part'; if (era === 2 && (rank !== 'people' || v > .6)) style = v > .5 ? 'braid' : 'part'; if (era === 6) style = v > .66 ? 'bob' : v > .33 ? 'pony' : 'part'; if (era === 4) style = v > .5 ? 'updo' : 'bun'; if (gen && era > 2) style = era === 5 ? 'bob' : 'bun'; }
+      const t = hash(fs, 33); if (rank === 'ruler') hat = [t > .35 ? 'band' : 'bone', 'laurel', 'crown', fem ? 'tiara' : 0, fem ? 'tiara' : 0, 0, 0][era]; else if (rank === 'general') hat = [t > .5 ? 'bone' : 'band', t > .35 ? 'helm1' : 0, t > .45 ? 'coif' : 0, t > .4 ? 'tri' : 0, t > .4 ? 'kepi' : 0, t > .3 ? 'peak' : 0, t > .4 ? 'beret' : t > .2 ? 'helm6' : 0][era]; else if (rank === 'soldier') hat = ['band', t > .3 ? 'helm1' : 0, t > .3 ? 'coif' : 0, t > .3 ? 'tri' : 0, t > .3 ? 'kepi' : 0, 'helm5', p.cls === 'range' ? 'boon' : 'helm6'][era]; if (p.cls === 'medic' && era < 4 && rank !== 'ruler') hat = 0;
+      if (style === 'updo' && hat && hat !== 'tiara') style = 'bun';
+      const HW = style === 'wig' ? M.white : H, bv = f(40), beard = fem || ab < 20 ? 0 : era === 5 || era === 6 ? (bv > .7 ? 1 : bv > .45 ? .5 : 0) : era === 3 ? (bv > .5 ? 1 : 0) : bv > (era === 4 ? .6 : .45) ? (ab > 50 && bv > .6 ? 3 : 2) : bv > .22 ? 1 : .5;
+      const G = portraitPix({ era, mood, age: ab, N, fem, S: Sk, H: HW, H0, rank, cls: p.cls, style, hat, beard, goat: h(41) > .5, burn: !fem && era === 4 && beard < 2 && ab > 26, seed: fs, sd: f(42) * 6, jaw: gene(1) * 2.2, chin: gene(2), nose: gene(3), hook: gene(4), brow: gene(5) + .3, cheek: gene(6) * .8, fat: Math.max(0, gene(7, .4)) * 2.2, gaunt: Math.max(0, gene(8)), recede: h(9), iris: [[74, 46, 30], [104, 66, 34], [52, 82, 112], [66, 98, 66], [88, 84, 92]][Math.floor(h(10) * 5)], scar: p.wounded || rank !== 'people' && p.trait === '용감' && f(44) > .6 });
+      const c = canvas(96, 96), y = c.getContext('2d'), d = y.createImageData(96, 96); d.data.set(G.d); y.putImageData(d, 0, 0); x.drawImage(c, 0, 0); return out;
+    });
+  };
 })(typeof window !== 'undefined' ? window : globalThis);

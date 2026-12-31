@@ -124,7 +124,7 @@
     return e;
   };
   P.addLedger = P.remember;
-  P.ledgerText = (S, e) => { const N = nat(S, e.to), r = N && get(S, N.ruler), k = r && e.person > 0 ? kin(S, r, e.person, e.pn) : ''; return `${ago(S.year - e.y)} ${k && k !== '자신' && !e.t.includes(k) ? k + ' 때 ' : ''}${e.t}`; };
+  P.ledgerText = (S, e) => { const N = nat(S, e.to), r = N && get(S, N.ruler), k = r && e.person > 0 ? kin(S, r, e.person, e.pn) : ''; const d = S.year - e.y, q = k && k !== '자신' ? k + ' 때 ' : ''; return `${q && d >= 60 ? '' : ago(d) + ' '}${q}${e.t}`; };
   function recall(S, to, by, kinds) { let b = null, v = 0; for (const e of S.ledger) if (!e.done && e.to === to && e.by === by && kinds.includes(e.k)) { const N = nat(S, to), s = e.w * (e.person > 0 && N && N.ruler === e.person ? 1.8 : 1); if (s > v) { v = s; b = e; } } return b; }
   function use(S, e, done) { if (!e) return; e.used++; e.lastUse = S.year; if (done) e.done = true; }
 
@@ -196,7 +196,7 @@
     const c = P.addPerson(S, p.nation, R, { house: p.house, parent: p.id, age: a || 0, level: 1, trait: R.chance(.4) ? p.trait : undefined, cls: R.chance(.35) ? p.cls : undefined });
     if (p.spouse > 0) c.par2 = p.spouse; return c;
   }
-  function init(S, R) { const f = F(S); f.temper = Math.pow(R.range(.35, 1.75), 1.6); for (const k of ['people', 'houses', 'ledger', 'armies', 'battles']) S[k] = S[k] || []; S.rel = S.rel || {}; for (const n of S.nations) if (n.alive) fillNation(S, n.id, R); }
+  function init(S, R) { const f = F(S); f.temper = Math.pow(R.range(.25, 1.9), 1.9); for (const k of ['people', 'houses', 'ledger', 'armies', 'battles']) S[k] = S[k] || []; S.rel = S.rel || {}; for (const n of S.nations) if (n.alive) fillNation(S, n.id, R); }
 
   // ───── 삶과 죽음 ─────
   const CAUSE = { child: ['열병으로', '겨울 기침을 앓다가'], mid: ['병을 얻어', '말에서 떨어져', '물에 빠져', '갑자기 쓰러져'], midm: ['병을 얻어', '교통사고로', '과로로 쓰러져'], old: ['늙어서 잠자듯', '오래 앓던 끝에', '자식들 곁에서'] };
@@ -212,10 +212,10 @@
   function mortality(a, era) { const e = era < 4 ? 1 : era < 6 ? .75 : .4; return a < 5 ? .012 * e : Math.min(.9, (.0035 + .00016 * Math.exp(.088 * a)) * e); }
   function childOf(S, p, d) { return p.parent === d.id || p.par2 === d.id; }
   function crown(S, N, R, old, dead, y) {
-    const n = N.id; y = y == null ? S.year : y; const pool = S.people.filter(p => p.died == null && p.nation === n && p.id !== (old && old.id) && p.captiveOf < 0); let pick = null, how = '', rival = null;
+    const n = N.id; y = y == null ? S.year : y; if (old && old.died == null) dead = false; const pool = S.people.filter(p => p.died == null && p.nation === n && p.id !== (old && old.id) && p.captiveOf < 0); let pick = null, how = '', rival = null;
     const elect = (N.gov === '민주국' || N.gov === '공화국') && N.era >= 3;
     if (elect || N.gov === '독재') {
-      const l = pool.filter(p => { const a = S.year - p.born; return a >= 30 && a < 72; }).map(p => [p, p.fame + p.level * .3 + R.range(0, 14) + (old && p.house === old.house ? 1 : 0)]).sort((a, b) => b[1] - a[1]);
+      const l = pool.filter(p => { const a = S.year - p.born; return a >= 30 && a < 72; }).map(p => [p, p.fame + p.level * .3 + R.range(0, 14) + (old && p.house === old.house ? 1 : 0) - (p.wasRuler ? 9 : 0)]).sort((a, b) => b[1] - a[1]);
       if (l[0]) pick = l[0][0]; how = elect ? 'elect' : 'force';
     } else if (old) {
       const sc = p => { const a = S.year - p.born; let v = childOf(S, p, old) ? 100 : p.house === old.house && p.parent > 0 && p.parent === old.parent ? 62 : childOf(S, get(S, p.parent) || p, old) ? 74 : p.house === old.house ? 34 : 0; if (!v) return 0; return v + Math.min(a, 45) * .5 + Math.min(p.fame, 14) - (a < 15 ? 42 : 0) - (a > 62 ? 30 : 0); };
@@ -223,12 +223,12 @@
       if (l[0]) { pick = l[0][0]; how = S.year - pick.born < 15 ? 'young' : 'heir'; const r = l.slice(1).find(e => S.year - e[0].born >= 17); if (r && l[0][1] - r[1] < 45 && R.chance(.05 + share(S, n) * .5 + (r[0].trait === '야망' ? .2 : 0) + ((N.unity || 60) < 45 ? .12 : 0))) { rival = r[0]; if (R.chance(.35 + (rival.fame - pick.fame) * .03)) { const t = pick; pick = rival; rival = t; } } }
     }
     if (!pick) { const l = pool.filter(p => p.general && S.year - p.born >= 18).sort((a, b) => b.fame + b.level - a.fame - a.level); pick = l[0] || P.addPerson(S, n, R, { age: 28 + R.int(10), general: true, level: 5 }); how = how || (old ? 'coup' : 'first'); if (how === 'elect' && !l[0]) how = 'elect'; }
-    const oh = N.house; if (old && old.died == null) old.ruler = false; setRuler(S, N, pick); pick.reign = y; hist(pick, y, `${N.name}의 ${ISLE.josa(P.rulerWord(N, pick.sex), '이', '가')} 되었다`);
+    const oh = N.house; if (old && old.died == null) old.ruler = false; const again = !!pick.wasRuler; setRuler(S, N, pick); pick.reign = y; hist(pick, y, `${N.name}의 ${ISLE.josa(P.rulerWord(N, pick.sex), '이', '가')} 되었다`);
     if (!elect) { const m = /^(.*?)( \d+세)?$/.exec(pick.name), f = F(S); f.kings = f.kings || {}; const k = n + ':' + m[1]; f.kings[k] = (f.kings[k] || 0) + 1; if (f.kings[k] > 1 && !m[2] && N.gov !== '부족') pick.name = m[1] + ' ' + f.kings[k] + '세'; const ks = Object.keys(f.kings); if (ks.length > 160) delete f.kings[ks[0]]; }
     if (old) {
       const d = { O: old.name, P: pick.name, N: N.name, T: P.rulerWord(N, pick.sex), OT: old.was || P.rulerWord(N, old.sex), C: old.cause || '', H: (P.house(S, pick.house) || {}).name, W: old.will || '', X: rival ? rival.name : '', K: childOf(S, pick, old) ? (pick.sex === 'f' ? '딸' : '아들') : pick.parent > 0 && pick.parent === old.parent ? (pick.sex === 'f' ? '누이' : '형제') : '친척' };
       const T = { heir: ['{N}의 {OT} {O이} {C} 떠나고 {K} {P이} 뒤를 이었다.', '{C} {OT} {O이} 숨지자 {K} {P이} {N}의 {T}에 올랐다.', '{P이} {N}의 새 {T이} 되었다. {O이} 남긴 말은 "{W}"'], young: ['{N}의 {OT} {O이} {C} 떠났다. 어린 {P이} 뒤를 잇고 어른들이 곁을 지킨다.', '아직 어린 {P이} {N}의 {T이} 되었다. 이웃들이 눈치를 본다.'], coup: ['{OT} {O이} 뒤이을 사람 없이 떠나자 {H} 집안의 {P이} {N을} 맡았다.', '{N}의 옛 집안이 끊겼다. 병사들은 {P을} 새 {T로} 받들었다.'], elect: ['{N} 사람들이 새 {T로} {H} 집안의 {P을} 뽑았다.', '투표 끝에 {P이} {N}의 {T이} 되었다. {O은} 조용히 자리를 비웠다.', '{H} 집안의 {P이} {N}의 {T}에 뽑혔다.'], force: ['{O}의 뒤를 이어 {P이} 군대를 등에 업고 {N을} 쥐었다.'], first: ['{P이} {N을} 이끌게 되었다.'] };
-      if (!dead && how !== 'elect') T.heir = ['{OT} {O이} 물러나고 {P이} {N}의 {T이} 되었다.'];
+      if (!dead && how !== 'elect') T.heir = T.young = T.coup = ['{OT} {O이} 물러나고 {P이} {N}의 {T이} 되었다.'];
       log(S, say(S, R, 'crown_' + how, T[how] || T.first, d), 'crown', [n], how === 'coup' ? 1 : 0, [old.id, pick.id], y);
       if (oh !== pick.house && how === 'coup' && N.unity != null) N.unity = cl(N.unity - 12, 0, 100);
       // 외가의 권리
@@ -239,7 +239,7 @@
         else log(S, say(S, R, 'dispute', ['{N}의 자리를 두고 {P과} {X이} 등을 돌렸다.', '{X이} 새 {T} {P} 앞에서 잔을 엎었다. 둘은 다시 말하지 않았다.'], { P: pick.name, X: rival.name, N: N.name, T: d.T }), 'dispute', [n], 0, [pick.id, rival.id], y);
       }
       // 옛 포로가 왕이 됨 → 이웃과의 옛일이 되살아남
-      for (const e of S.ledger) if (!e.done && e.to === n && e.y < y - 1 && e.w >= 3 && (e.person === pick.id && e.k !== '약속' || e.k !== '약속' && e.person > 0 && e.w >= 5 && kin(S, pick, e.person) && R.chance(.3))) { e.w = Math.min(10, e.w + 2); if (nat(S, e.by) && nat(S, e.by).alive === false) break; e.used++; log(S, fmt(e.k === '은혜' ? '새 {T} {P은} {E을} 잊지 않았다. {B과}의 사이가 따뜻해진다.' : '새 {T} {P은} {E을} 마음에 품고 있다. {B이} 긴장한다.', { P: pick.name, T: d.T, E: P.ledgerText(S, e), B: nat(S, e.by).name }), 'ledger', [n, e.by], 1, [pick.id], y); break; }
+      if (!again) for (const e of S.ledger) if (!e.done && e.to === n && e.y < y - 1 && e.w >= 3 && (e.person === pick.id && e.k !== '약속' || e.k !== '약속' && e.person > 0 && e.w >= 5 && kin(S, pick, e.person) && R.chance(.3))) { e.w = Math.min(10, e.w + 2); if (nat(S, e.by) && nat(S, e.by).alive === false) break; e.used++; log(S, fmt(e.k === '은혜' ? '새 {T} {P은} {E을} 잊지 않았다. {B과}의 사이가 따뜻해진다.' : '새 {T} {P은} {E을} 마음에 품고 있다. {B이} 긴장한다.', { P: pick.name, T: d.T, E: e.person === pick.id && e.pn ? P.ledgerText(S, e).replace(ISLE.josa(e.pn, '을', '를'), '자신을') : P.ledgerText(S, e), B: nat(S, e.by).name }), 'ledger', [n, e.by], 1, [pick.id], y); break; }
       F(S).lastEnd = { nation: n, old: old.id, heir: pick.id, y, dead: !!dead }; ISLE.emit('ruler-end', { nation: n, old: old.id, heir: pick.id, dead: !!dead, y });
     }
     return pick;
@@ -255,13 +255,13 @@
   function pal(a, b) { if (a.id === b.id || a.foes.includes(b.id)) return; if (!a.friends.includes(b.id)) a.friends.push(b.id); if (!b.friends.includes(a.id)) b.friends.push(a.id); if (a.friends.length > 5) a.friends.shift(); if (b.friends.length > 5) b.friends.shift(); }
   function wed(S, a, b, y) { a.spouse = b.id; b.spouse = a.id; hist(a, y, `${ISLE.josa(b.name, '과', '와')} 혼인했다`); hist(b, y, `${ISLE.josa(a.name, '과', '와')} 혼인했다`); }
 
-  function lives(S, dt, R) {
-    const y = S.year, per = {}; const L = S.people.filter(p => p.died == null);
+  function lives(S, dt0, R) {
+    const slow = dt0 < 1; let dt = slow ? 1 : dt0; const y = S.year, per = {}; /* 평소엔 사람마다 한 해에 한 번 */ const L = S.people.filter(p => p.died == null);
     for (const p of L) (per[p.nation] = per[p.nation] || []).push(p);
     for (const p of L) {
-      if (p.died != null) continue; const N = nat(S, p.nation), a = y - p.born, era = N ? N.era : 0;
+      if (p.died != null || (slow && (p.id & 3) !== (S.tick & 3))) continue; const N = nat(S, p.nation), a = y - p.born, era = N ? N.era : 0;
       if (R.chance(pr(mortality(a, era) * (p.wounded && y - p.wounded < 1 ? 2 : 1), dt))) { P.kill(S, p, R.pick(a < 16 ? CAUSE.child : a < 56 ? (era >= 5 ? CAUSE.midm : CAUSE.mid) : CAUSE.old), R, y - R() * dt * .9); continue; }
-      if (p.wounded && y - p.wounded > 1) p.wounded = 0;
+      if (p.wounded && y - p.wounded > 1) p.wounded = 0; if (!p.nick && p.fame > 8 && R.chance(pr(.06, dt))) nickname(S, p, R, y);
       if (p.general && a > 20 && a < 60 && p.level < 14 && R.chance(pr(.16, dt))) gainExp(S, p, 100);
       if (p.general && !p.ruler && a > 66) p.general = false;
       // 혼인·아이: 집안이 끊기지 않을 만큼만
@@ -269,11 +269,11 @@
         const mates = (per[p.nation] || []), hs = mates.filter(q => q.house === p.house && q.died == null).length;
         if (p.spouse < 0 && R.chance(pr(.1, dt))) { const q = mates.find(q => q.died == null && q.spouse < 0 && q.sex !== p.sex && q.house !== p.house && y - q.born >= 18 && Math.abs(q.born - p.born) < 14 && !q.foes.includes(p.id)); if (q) { wed(S, p, q, y); if (p.fame + q.fame > 12) pal(p, q); } }
         const main = N && N.house === p.house, near = main && (p.ruler || p.parent === N.ruler);
-        const pb = (near ? .13 : main ? .05 : .055) * (hs > (main ? 7 : 4) ? .12 : 1) * (hs < 3 ? 1.6 : 1) * (mates.length > 26 ? .25 : mates.length > 18 ? .6 : 1) * (era >= 6 ? .75 : 1);
+        const pb = (near ? .13 : main ? .05 : .055) * (hs > (main ? 7 : 4) ? .12 : 1) * (hs < 3 ? 1.6 : 1) * (mates.length > 20 ? .12 : mates.length > 14 ? .45 : 1) * (era >= 6 ? .75 : 1);
         if (R.chance(pr(pb, dt))) { const n = dt > 4 && hs < 4 ? 2 : 1; for (let i = 0; i < n; i++) child(S, p, R, Math.floor(R() * dt)); }
       }
     }
-    // 장수 4~6명 유지
+    dt = dt0; // 장수 4~6명 유지
     for (const N of S.nations) {
       if (!N.alive) continue; const n = N.id; let r = get(S, N.ruler);
       if (!r || r.died != null || r.nation !== n) { crown(S, N, R, r, true); r = get(S, N.ruler); }
@@ -287,7 +287,7 @@
       if (c > 7) { const l = g.filter(p => !p.ruler).sort((a, b) => a.fame - b.fame); if (l[0]) l[0].general = false; }
       ties(S, N, dt, R);
     }
-    exiles(S, dt, R); captives(S, dt, R); prune(S);
+    if (!slow || S.tick % 4 === 0) exiles(S, slow ? 1 : dt, R); captives(S, dt, R); prune(S);
   }
   // 친구·원수·결투·망명
   function ties(S, N, dt, R) {
@@ -348,7 +348,7 @@
   }
   function exiles(S, dt, R) {
     for (const N of S.nations) {
-      if (N.alive || !N.house) continue; const L = S.people.filter(p => p.died == null && p.exile === N.id || p.died == null && p.home === N.id && p.house === N.house).filter(free); const y = S.year;
+      if (N.alive || !N.house) continue; const L = S.people.filter(p => p.died == null && p.exile === N.id || p.died == null && p.home === N.id && p.house === N.house).filter(p => free(p) && !p.ruler); const y = S.year;
       const lead = L.filter(p => y - p.born >= 18).sort((a, b) => (b.house === N.house) * 20 + b.fame - (a.house === N.house) * 20 - a.fame)[0]; if (!lead || y - (N.died || y) > 260) continue;
       const cs = S.cities.filter(c => c.origin === N.id && !c.ruined && c.nation >= 0); if (!cs.length) continue; const own = nat(S, cs[0].nation), oc = cs.filter(c => c.nation === own.id), all = cities(S, own.id).length; if (all <= oc.length && all < 2) continue;
       const weak = (own.unity || 60) < 45 ? .012 : .002, war = enemies(S, own.id).length ? .006 : 0; if (!R.chance(pr(weak + war + share(S, own.id) * .012, dt))) continue; if (own.id === S.player && !inGap(S) && (own.unity || 60) > 55) continue;
@@ -392,14 +392,14 @@
     if (A.vassalOf >= 0 && A.vassalOf !== b) return null; const pa = power(S, a), pb = power(S, b) + allies(S, b).reduce((s, x) => s + power(S, x.id) * .4, 0) + (B.vassalOf >= 0 && B.vassalOf !== a ? power(S, B.vassalOf) * .6 : 0); const q = pa / pb, ra = get(S, A.ruler);
     const back = alive(S).some(x => x.id !== a && x.id !== b && rel(S, a, x.id).like < -45 && power(S, x.id) > pa && touch(S, a, x.id)), mad = m.k === '원한' && ra && ra.trait === '다혈질';
     const ok = 1 + (q > .85) + 1 * (!back) + (r.like < 0 || m.k !== '야심'); if (ok < 3 || (q < .7 && !mad) || q < .4 || r.like > 30 || enemies(S, a).length) return null;
-    let p = .0085 * m.total * F(S).temper * EF[A.era || 0] * cl(1 - r.like / 45, .15, 2.4) * cl(q, .5, 1.7); if (ra) p *= { 다혈질: 1.6, 야망: 1.45, 용감: 1.15, 침착: .75, 충성: .85, 다정: .4 }[ra.trait]; if (ra && ra.wk === 'peace') p *= .4;
+    let p = .0055 * m.total * F(S).temper * EF[A.era || 0] * cl(1 - r.like / 45, .15, 2.4) * cl(q, .5, 1.7); if (ra) p *= { 다혈질: 1.6, 야망: 1.45, 용감: 1.15, 침착: .75, 충성: .85, 다정: .4 }[ra.trait]; if (ra && ra.wk === 'peace') p *= .4;
     p *= { war: 1.8, grow: 1.2, peace: .3, trade: .55, learn: .6, culture: .5 }[A.policy] || 1; if (inGap(S) && a === S.player) p *= GAP_W[S.clock.will] || 1; if (r.state === 'trade') p *= .45; if (recall(S, a, b, ['은혜'])) p *= .4; if ((A.happy || 50) < 25) p *= .6; p *= F(S).tired && F(S).tired[a] > S.year ? .25 : 1; m.p = p; return m;
   }
   function declare(S, a, b, cause, R, o) { // o:{k,led,main}
     o = o || {}; const f = F(S), r = rel(S, a, b), A = nat(S, a), B = nat(S, b), y = o.y == null ? S.year : o.y; if (r.state === 'war') return null; cause = cause || '묵은 다툼이 터져서'; const wasTrade = r.state === 'trade';
     setState(S, a, b, 'war'); if (A.vassalOf === b) A.vassalOf = -1; if (B.vassalOf === a) B.vassalOf = -1; const w = { id: f.wid++, a, b, y0: y, cause, k: o.k || '', led: o.led ? o.led.id : 0, score: 0, ta: 0, tb: 0, n: 0, taken: 0, main: o.main || 0, next: S.year + .25, stall: 0 }; f.wars.push(w); use(S, o.led); why(S, a, b, `${ISLE.josa(A.name, '이', '가')} 먼저 전쟁을 걺`, -18, y);
     const ra = get(S, A.ruler), rb = get(S, B.ruler); if (ra) hist(ra, y, `${B.name}에 전쟁을 걸었다`);
-    log(S, say(S, R, o.main ? 'join' : 'war', o.main ? ['{C}, {A이} {B}에 맞서 군대를 일으켰다.', '{C}, {A}도 싸움에 나섰다. {B}의 적이 하나 늘었다.'] : ['{C}, {A이} {B}에 전쟁을 걸었다.', '{C}, {R}의 군대가 {B로} 향했다.' + (wasTrade ? ' 오가던 장사 수레가 끊겼다.' : ''), '{A이} {B}에 칼을 뽑았다. {C} 벌인 일이라 한다.', '{C}, {A이} {B} 땅으로 병사를 보냈다. {Q은} 성문을 걸어 잠갔다.'], { A: A.name, B: B.name, C: cause, R: ra ? ra.name : A.name, Q: rb ? rb.name : B.name }), 'war', [a, b], o.main ? 1 : 2, [A.ruler, B.ruler], y); dip(S, 'war', a, b, cause, w.led); ISLE.emit('war', w);
+    log(S, say(S, R, o.main ? 'join' : A.era >= 4 ? 'warM' : 'war', o.main ? ['{C}, {A이} {B}에 맞서 군대를 일으켰다.', '{C}, {A}도 싸움에 나섰다. {B}의 적이 하나 늘었다.'] : A.era >= 4 ? ['{C}, {A이} {B}에 선전 포고를 했다. 역마다 병사들이 모여든다.', '{C}, {A} 군대가 {B} 국경을 넘었다. {Q은} 새벽 방송으로 온 나라를 깨웠다.'.replace(A.era >= 5 ? '#' : '새벽 방송으로', A.era >= 5 ? '#' : '급한 전보로'), '{C}, {R이} {B과}의 전쟁을 알렸다. 신문이 한 시간 만에 동났다.'] : ['{C}, {A이} {B}에 전쟁을 걸었다.', '{C}, {R}의 군대가 {B로} 향했다.' + (wasTrade ? ' 오가던 장사 수레가 끊겼다.' : ''), '{A이} {B}에 칼을 뽑았다. {C} 벌인 일이라 한다.', '{C}, {A이} {B} 땅으로 병사를 보냈다. {Q은} 성문을 걸어 잠갔다.'], { A: A.name, B: B.name, C: cause, R: ra ? ra.name : A.name, Q: rb ? rb.name : B.name }), 'war', [a, b], o.main ? 1 : 2, [A.ruler, B.ruler], y); dip(S, 'war', a, b, cause, w.led); ISLE.emit('war', w);
     if (!o.main) { // 동맹 부르기
       for (const [me, en] of [[b, a], [a, b]]) for (const x of allies(S, me)) {
         if (rel(S, x.id, en).state === 'war' || x.vassalOf === en) continue; const rr = rel(S, x.id, me), pm = recall(S, me, x.id, ['약속']), rx = get(S, x.ruler), both = rel(S, x.id, en).state === 'ally', kd = pm && rx ? kin(S, rx, pm.person, pm.pn) : ''; if (!isAI(S, x.id)) { offer(S, 'call', me, `${ISLE.josa(nat(S, me).name, '이', '가')} 함께 싸워 달라고 해요. 상대는 ${ISLE.josa(nat(S, en).name, '이에요', '예요')}.`, en); continue; }
@@ -407,7 +407,7 @@
         if (R.chance(p) && touch(S, x.id, en)) { use(S, pm); rr.trust = cl(rr.trust + 15, 0, 100); why(S, x.id, me, `${ISLE.josa(x.name, '이', '가')} 약속대로 달려와 줌`, 20, y); P.remember(S, { by: x.id, to: me, k: '은혜', t: fmt('{X이} 전쟁에 함께 나서 준 일', wd), w: 6, person: x.ruler, y }); declare(S, x.id, en, wd.K, R, { main: w.id, led: pm, k: '약속', y }); }
         else if (me === b) { rr.trust = cl(rr.trust - 30, 0, 100); why(S, x.id, me, `${ISLE.josa(x.name, '이', '가')} 싸움을 모른 척함`, -16, y); setState(S, x.id, me, 'peace'); if (pm) pm.done = true; const ex = both ? '양쪽 모두와 맺은 약속 사이에서 망설이다가' : (x.happy || 50) < 30 ? '제 나라 백성도 추스르지 못해' : `${ISLE.josa(nat(S, en).name, '과', '와')} 싸우는 것이 두려워`; P.remember(S, { by: x.id, to: me, k: '원한', t: fmt('{X이} 도와 달라는 말을 모른 척한 일', wd), w: 4, person: x.ruler, y }); log(S, fmt('{E}, {X은} 동맹 {M}의 부름에 답하지 않았다. 두 나라의 동맹이 깨졌다.', { E: ex, X: x.name, M }), 'betray', [x.id, me], 1, [x.ruler], y); dip(S, 'betray', x.id, me, ex, pm && pm.id); }
       }
-      for (const x of alive(S)) if (x.id !== a && x.id !== b && isAI(S, x.id) && rel(S, x.id, b).state !== 'ally' && x.vassalOf !== a && !enemies(S, x.id).length && rel(S, x.id, a).state !== 'ally') { const g = recall(S, x.id, b, ['은혜']); if (g && g.w >= 4.5 && S.year - g.y > 1 && touch(S, x.id, a) && R.chance(.05 * g.w * (x.era >= 6 ? .2 : 1))) { declare(S, x.id, a, P.ledgerText(S, g) + '을 갚으려고', R, { main: w.id, led: g, k: '은혜', y }); g.w *= .6; break; } }
+      for (const x of alive(S)) if (x.id !== a && x.id !== b && isAI(S, x.id) && rel(S, x.id, b).state !== 'ally' && x.vassalOf !== a && !enemies(S, x.id).length && rel(S, x.id, a).state !== 'ally') { const g = recall(S, x.id, b, ['은혜']); if (g && g.w >= 4.5 && S.year - g.y > 1 && touch(S, x.id, a) && R.chance(.05 * g.w * (x.era >= 6 ? .2 : 1))) { declare(S, x.id, a, P.ledgerText(S, g) + `을 갚으려고 ${ISLE.josa(B.name, '을', '를')} 도와`, R, { main: w.id, led: g, k: '은혜', y }); g.w *= .6; break; } }
       const v = B.vassalOf; if (v >= 0 && v !== a && nat(S, v).alive && isAI(S, v) && rel(S, v, a).state !== 'war' && R.chance(.6)) declare(S, v, a, `속국 ${ISLE.josa(B.name, '을', '를')} 지키려고`, R, { main: w.id, k: '속국', y });
     } return w;
   }
@@ -417,15 +417,15 @@
     log(S, say(S, R, 'ally', A.era >= 4 ? ['{C}, {A과} {B이} 동맹 문서에 이름을 적었다.', '{C}, {R과} {Q이} 악수했다. 이제 {A과} {B은} 한편이다.'] : ['{C}, {A과} {B이} 손을 잡았다. {R과} {Q은} 잔을 나누어 마셨다.', '{C}, {R이} {Q}에게 맹세했다. "그대의 적은 나의 적이오."', '{C}, {A과} {B이} 동맹을 맺었다. 두 나라 아이들이 깃발을 바꿔 들었다.'], { A: A.name, B: B.name, C: cause, R: ra ? ra.name : A.name, Q: rb ? rb.name : B.name }), 'ally', [a, b], 1, [A.ruler, B.ruler]); dip(S, 'ally', a, b, cause, led && led.id);
   }
   function allyWhy(S, a, b) {
-    const g = recall(S, a, b, ['은혜', '빚']) || recall(S, b, a, ['은혜', '빚']); if (g && g.w >= 3) return { t: P.ledgerText(S, g) + '을 잊지 않아', led: g, v: 1.6 }; const ea = enemies(S, a), c = enemies(S, b).find(x => ea.includes(x)); if (c != null) return { t: `${ISLE.josa(nat(S, c).name, '과', '와')} 함께 맞서려고`, v: 2 };
+    const g = recall(S, a, b, ['은혜', '빚']) || recall(S, b, a, ['은혜', '빚']); if (g && g.w >= 3) return { t: P.ledgerText(S, g) + '을 잊지 않아', led: g, v: [a, b].some(n => { const q = get(S, nat(S, n).ruler); return q && g.to === n && g.person > 0 && (q.id === g.person || kin(S, q, g.person)); }) ? 3 : 1.6 }; const ea = enemies(S, a), c = enemies(S, b).find(x => ea.includes(x)); if (c != null) return { t: `${ISLE.josa(nat(S, c).name, '과', '와')} 함께 맞서려고`, v: 2 };
     const big = alive(S).find(x => x.id !== a && x.id !== b && share(S, x.id) > .33); if (big) return { t: `너무 커진 ${ISLE.josa(big.name, '을', '를')} 함께 막으려고`, v: 1.8 }; const r = rel(S, a, b); if (r.kin && S.year - r.kin < 60) return { t: '사돈이 된 두 집안의 정으로', v: 1.2 };
     const h = alive(S).find(x => x.id !== a && x.id !== b && rel(S, a, x.id).like < -30 && rel(S, b, x.id).like < -30); if (h) return { t: `둘 다 ${ISLE.josa(h.name, '을', '를')} 믿지 못해서`, v: 1.5 }; if (r.state === 'trade' && S.year - r.since > 15) return { t: '오래 장사하며 쌓은 믿음으로', v: .8 }; return null;
   }
   function vassal(S, lord, sub, cause, R, y) {
-    const L = nat(S, lord), V = nat(S, sub); for (const m of S.nations) if (m.vassalOf === sub) m.vassalOf = -1; V.vassalOf = lord; if (L.vassalOf === sub) L.vassalOf = -1; const r = setState(S, lord, sub, 'peace'); r.truce = S.year + 15; P.remember(S, { by: lord, to: sub, k: '원한', t: `${ISLE.josa(L.name, '이', '가')} 무릎을 꿇리고 공물을 받은 일`, w: 5, person: V.ruler, y });
-    log(S, say(S, R, 'vassal', ['{C}, {V이} {L}의 속국이 되었다. 해마다 공물을 바쳐야 한다.', '{C}, {Q이} {R} 앞에서 관을 벗었다. {V은} 이제 {L}의 속국이다.'], { C: cause, V: V.name, L: L.name, Q: (get(S, V.ruler) || {}).name || V.name, R: (get(S, L.ruler) || {}).name || L.name }), 'vassal', [lord, sub], 2, [L.ruler, V.ruler], y); dip(S, 'vassal', lord, sub, cause);
+    const L = nat(S, lord), V = nat(S, sub); for (const m of S.nations) if (m.vassalOf === sub) m.vassalOf = -1; V.vassalOf = lord; V.vasY = S.year; if (L.vassalOf === sub) L.vassalOf = -1; const r = setState(S, lord, sub, 'peace'); r.truce = S.year + 15; P.remember(S, { by: lord, to: sub, k: '원한', t: `${ISLE.josa(L.name, '이', '가')} 무릎을 꿇리고 공물을 받은 일`, w: 5, person: V.ruler, y });
+    log(S, say(S, R, 'vassal', L.era >= 4 ? ['{C}, {V이} {L}의 속국이 되었다. 항구와 철도를 내주어야 한다.', '{C}, {Q이} 떨리는 손으로 문서에 이름을 적었다. {V은} 이제 {L}의 말을 따라야 한다.'] : ['{C}, {V이} {L}의 속국이 되었다. 해마다 공물을 바쳐야 한다.', '{C}, {Q이} {R} 앞에서 관을 벗었다. {V은} 이제 {L}의 속국이다.'], { C: cause, V: V.name, L: L.name, Q: (get(S, V.ruler) || {}).name || V.name, R: (get(S, L.ruler) || {}).name || L.name }), 'vassal', [lord, sub], 2, [L.ruler, V.ruler], y); dip(S, 'vassal', lord, sub, cause);
   }
-  function freeV(S, v, cause, R, led) { const V = nat(S, v), l = V.vassalOf, L = nat(S, l); V.vassalOf = -1; const r = rel(S, v, l); r.truce = Math.max(r.truce, S.year + 5); use(S, led); why(S, v, l, `${ISLE.josa(V.name, '이', '가')} 싸우지 않고 홀로 섬`, 6); if (V.unity != null) V.unity = cl(V.unity + 12, 0, 100); log(S, say(S, R, 'free', ['{C}, {V이} {L}의 그늘에서 벗어났다. 공물 수레가 처음으로 비어 있었다.', '{C}, {V이} 홀로 섰다. 거리마다 옛 깃발이 다시 걸렸다.'], { C: cause, V: V.name, L: L.name }), 'free', [v, l], 2, [V.ruler]); dip(S, 'free', v, l, cause, led && led.id); }
+  function freeV(S, v, cause, R, led) { const V = nat(S, v), l = V.vassalOf, L = nat(S, l); V.vassalOf = -1; V.freeY = S.year; const r = rel(S, v, l); r.truce = Math.max(r.truce, S.year + 5); use(S, led); why(S, v, l, `${ISLE.josa(V.name, '이', '가')} 싸우지 않고 홀로 섬`, 6); if (V.unity != null) V.unity = cl(V.unity + 12, 0, 100); log(S, say(S, R, 'free', ['{C}, {V이} {L}의 그늘에서 벗어났다. 공물 수레가 처음으로 비어 있었다.', '{C}, {V이} 홀로 섰다. 거리마다 옛 깃발이 다시 걸렸다.'], { C: cause, V: V.name, L: L.name }), 'free', [v, l], 2, [V.ruler]); dip(S, 'free', v, l, cause, led && led.id); }
   function rumor(S, t, sure, n) { const f = F(S); f.rumors.push({ id: f.rid++, y: S.year, t, sure, n }); if (f.rumors.length > 24) f.rumors.shift(); ISLE.emit('rumor', f.rumors[f.rumors.length - 1]); }
   P.rumors = S => F(S).rumors; P.offers = S => F(S).offers;
   function offer(S, k, from, t, x) { const f = F(S); if (f.offers.some(o => o.k === k && o.from === from)) return; const o = { id: f.oid++, k, from, t, x: x == null ? -1 : x, until: S.year + 2 }; f.offers.push(o); ISLE.emit('offer', o); }
@@ -442,7 +442,7 @@
     if (R.chance(.5)) { const t = a; a = b; b = t; A = nat(S, a); B = nat(S, b); } const ia = isAI(S, a), ib = isAI(S, b), both = ia && ib, near = touch(S, a, b), pa = power(S, a), pb = power(S, b);
     // 속국
     for (const [v, l] of [[a, b], [b, a]]) if (nat(S, v).vassalOf === l) {
-      const V = nat(S, v), L = nat(S, l), t = Math.min(Math.max(0, V.gold || 0) * .04 * Math.min(dt, 3), 30); V.gold = (V.gold || 0) - t; L.gold = (L.gold || 0) + t; if (!isAI(S, v)) return; const q = power(S, v) / power(S, l), e = recall(S, v, l, ['원한']);
+      const V = nat(S, v), L = nat(S, l), t = Math.min(Math.max(0, V.gold || 0) * .04 * Math.min(dt, 3), 30); V.gold = (V.gold || 0) - t; L.gold = (L.gold || 0) + t; if (!isAI(S, v) || y - (V.vasY || -9999) < 12) return; const q = power(S, v) / power(S, l), e = recall(S, v, l, ['원한']);
       if (V.era >= 4 && R.chance(pr(.03 + (V.era >= 6 ? .06 : 0), dt))) return freeV(S, v, e ? P.ledgerText(S, e) + '을 더는 참지 못하고' : '제 말과 제 학교를 가지려고', R, e);
       if (q > .75 || (L.unity || 60) < 35 || enemies(S, l).length) { if (R.chance(pr(.03 + q * .02, dt))) { if (q > 1.3 || (L.unity || 60) < 25) return freeV(S, v, `힘이 빠진 ${ISLE.josa(L.name, '이', '가')} 더는 붙잡지 못하자`, R, null); r.truce = -99999; const m = motive(S, v, l); return void declare(S, v, l, `${L.name}에 바치던 공물을 끊고 홀로 서려고`, R, { k: '독립', led: m && m.led }); } } return;
     }
@@ -463,7 +463,7 @@
     if (r.state === 'trade' && r.like < -20) { setState(S, a, b, 'peace'); log(S, `${ISLE.josa(A.name, '과', '와')} ${B.name} 사이의 장사 길이 끊겼다. ${P.whyRel(S, a, b)[0].replace(/ [+−]\d+$/, '')} 때문이라 한다.`, 'break', [a, b], 0, []); }
     if (ia && r.like > -30 && r.like < 55 && (A.gold || 0) > 30 && R.chance(pr((B.food != null && B.food <= 0 || B.famine && y - B.famine < 3) ? .12 : .02, dt))) gift(S, a, b, R);
     if (r.like > 4 && A.era < 5 && R.chance(pr(.016, dt)) && y - (r.kin || -9999) > 30) { if (both) marry(S, a, b, R); else offer(S, 'marry', ia ? a : b, `${ISLE.josa(ia ? A.name : B.name, '이', '가')} 두 집안의 혼인을 청해요.`); }
-    if (ia && near && r.like < 5 && y > r.truce && pa > pb * 3.2 && A.vassalOf < 0 && B.vassalOf < 0 && A.era < 6 && R.chance(pr(.0035 * F(S).temper, dt))) { if (ib) vassal(S, a, b, `세 배가 넘는 ${A.name} 군대 앞에서 싸움을 피하려고`, R); else offer(S, 'kneel', a, `${ISLE.josa(A.name, '이', '가')} 공물을 바치라고 해요. 거절하면 싸움이 날 수 있어요.`); }
+    if (ia && near && r.like < 5 && y > r.truce && y - (B.freeY || -9999) > 60 && pa > pb * 3.2 && A.vassalOf < 0 && B.vassalOf < 0 && A.era < 6 && R.chance(pr(.0035 * F(S).temper, dt))) { if (ib) vassal(S, a, b, `세 배가 넘는 ${A.name} 군대 앞에서 싸움을 피하려고`, R); else offer(S, 'kneel', a, `${ISLE.josa(A.name, '이', '가')} 공물을 바치라고 해요. 거절하면 싸움이 날 수 있어요.`); }
     if (ia && R.chance(pr(.012, dt)) && r.like < 10) spyOn(S, a, b, R);
   }
   function betray(S, x, z, cause, R, led) {
@@ -504,12 +504,12 @@
     for (let i = 1; i < hw.length; i++) if (R.chance(.12)) { pal(hw[0], hw[i]); }
     const s = aw ? 1 : -1, sgn = w ? (w.a === q.att ? s : -s) : 0; if (w) { w.n++; w.score += sgn * 12; if (sgn > 0) w.tb += 1.2; else w.ta += 1.2; w.ta += .5; w.tb += .5; w.next = S.year + .75; }
     const L = nat(S, ls); if (L.unity != null) L.unity = cl(L.unity - 3, 0, 100); if (L.happy != null) L.happy = cl(L.happy - 3, 0, 100); for (const N of [A, D]) N.weary = cl((N.weary || 0) + (N === L ? 7 : 4), 0, 100);
-    const E = dead[0] ? ` ${dead[0][0].name} 쪽은 돌아오지 못했다.`.replace(' 쪽은', ISLE.josa(dead[0][0].name, '은', '는').slice(dead[0][0].name.length)) : cap[0] ? ` ${ISLE.josa(cap[0].name, '이', '가')} 붙잡혔다.` : ''; const d = { P: place, W: nat(S, wn).name, L: L.name, S: star ? star.name : nat(S, wn).name, E };
+    const E = dead[0] ? ` ${dead[0][0].name} 쪽은 돌아오지 못했다.`.replace(' 쪽은', ISLE.josa(dead[0][0].name, '은', '는').slice(dead[0][0].name.length)) : cap[0] ? ` ${ISLE.josa(cap[0].name, '이', '가')} 붙잡혔다.` : ''; const d = { P: place, W: nat(S, wn).name, L: L.name, S: star ? star.name : '이름 없는 병사 하나', E };
     let took = false, bow = false; if (aw && q.city != null && c && c.nation === q.def) { took = true; const own = cities(S, q.def).length, prot = q.def === S.player && inGap(S) && own <= 1;
       if (own <= 1 && (prot || (isAI(S, q.att) && R.chance(D.era >= 5 ? .9 : .6)))) { bow = true; }
       else { if (w) { w.taken++; w.score += sgn * 16; } const ra = get(S, A.ruler), t = ra ? ra.trait : ''; if (R.chance(t === '다혈질' ? .4 : t === '다정' ? .02 : .12) && A.era < 6) { P.remember(S, { by: q.att, to: q.def, k: '원한', t: `${A.name} 군대가 ${ISLE.josa(c.name, '을', '를')} 불태운 일`, w: 8, person: A.ruler, y }); if (c.pop) c.pop *= .75; mark(S, 'burnt', c.x, c.y, `${A.name} 군대가 불태운 자리`, y); d.E += ` 병사들이 거리에 불을 놓았다.`; } else if (t === '다정' && R.chance(.5)) { P.remember(S, { by: q.att, to: q.def, k: '은혜', t: `${ISLE.josa(ra.name, '이', '가')} ${c.name} 백성에게 손대지 못하게 한 일`, w: 4, person: ra.id, y }); d.E += ` ${ISLE.josa(ra.name, '은', '는')} 백성에게 손대지 못하게 했다.`; } else P.remember(S, { by: q.att, to: q.def, k: '원한', t: `${ISLE.josa(A.name, '이', '가')} ${ISLE.josa(c.name, '을', '를')} 빼앗은 일`, w: 5, person: D.ruler, y }); if (take_(S, c, q.att, 'war') === false) took = false; }
     }
-    log(S, say(S, R, took ? 'take' : aw ? 'win' : 'hold', took ? ['{W이} {P을} 차지했다. {S이} 가장 먼저 문을 넘었다.{E}', '{P}의 문이 열렸다. {W} 깃발이 {L} 깃발 자리에 걸렸다.{E}', '{P이} {W}의 손에 넘어갔다.{E}'] : aw ? ['{W이} {P} 앞에서 {L을} 꺾었다. {S}의 이름이 병사들 입에 오른다.{E}', '{P} 들판에서 {W이} 이겼다.{E}'] : ['{W이} {P을} 지켜냈다. {S이} 끝까지 자리를 떠나지 않았다.{E}', '{L} 군대가 {P}에서 물러났다.{E}', '{P}의 싸움은 {W}의 승리로 끝났다.{E}'], d), 'battle', [q.att, q.def], took || dead.length ? 1 : 0, star ? [star.id].concat(dead.map(x => x[0].id), cap.map(x => x.id)) : [], y); mark(S, 'battle', c ? c.x : 0, c ? c.y : 0, `${place} 싸움터. ${ISLE.josa(d.W, '이', '가')} 이겼다`, y);
+    log(S, say(S, R, took ? 'take' : aw ? 'win' : 'hold', took ? q.eraA >= 4 ? ['{W이} {P을} 차지했다. {S}의 부대가 가장 먼저 역에 닿았다.{E}', '{P} 시청에 {W} 깃발이 걸렸다. 거리는 하루 종일 조용했다.{E}', '긴 포격 끝에 {P이} {W}의 손에 넘어갔다.{E}'] : ['{W이} {P을} 차지했다. {S이} 가장 먼저 문을 넘었다.{E}', '{P}의 문이 열렸다. {W} 깃발이 {L} 깃발 자리에 걸렸다.{E}', '{P이} {W}의 손에 넘어갔다.{E}'] : aw ? ['{W이} {P} 앞에서 {L을} 꺾었다. {S}의 이름이 병사들 입에 오른다.{E}', '{P} 들판에서 {W이} 이겼다.{E}'] : ['{W이} {P을} 지켜냈다. {S이} 끝까지 자리를 떠나지 않았다.{E}', '{L} 군대가 {P}에서 물러났다.{E}', '{P}의 싸움은 {W}의 승리로 끝났다.{E}'], d), 'battle', [q.att, q.def], took || dead.length ? 1 : 0, star ? [star.id].concat(dead.map(x => x[0].id), cap.map(x => x.id)) : [], y); mark(S, 'battle', c ? c.x : 0, c ? c.y : 0, `${place} 싸움터. ${ISLE.josa(d.W, '이', '가')} 이겼다`, y);
     for (const [p, side] of dead) { const o = side === q.att ? q.def : q.att, N = nat(S, side), O = side === ls ? star : (side === q.att ? q.defHeroes : q.attHeroes).map(i => get(S, i)).find(Boolean); if (O) { for (const k of S.people) if (k.died == null && childOf(S, k, p)) { foe(k, O); hist(k, y, `${place}에서 부모를 잃고 ${O.name}의 이름을 새겼다`); } } if (p.ruler || p.house === N.house || p.fame > 9) P.remember(S, { by: o, to: side, k: '원한', t: `${place} 싸움에서 ${P.title(S, p)} ${ISLE.josa(p.name, '이', '가')} 쓰러진 일`, w: p.ruler ? 9 : 6, person: p.id, y }); P.kill(S, p, `${place} 싸움에서`, R, y); }
     if (bow) { if (w) end(S, w, R, y); vassal(S, q.att, q.def, `마지막 도시 ${ISLE.josa(c.name, '이', '가')} 무너진 끝에`, R, y); }
     if (took && !cities(S, q.def).length && D.alive !== false) fall(S, q.def, q.att, R, y); else if (took && D.alive === false && !D.fallBy) fall(S, q.def, q.att, R, y);
@@ -519,7 +519,7 @@
   function end(S, w, R, y) { const f = F(S); f.wars = f.wars.filter(x => x !== w); S.armies = S.armies.filter(a => a.war !== w.id); const r = setState(S, w.a, w.b, 'peace'); r.truce = (y || S.year) + 10 + R.int(12); f.tired = f.tired || {}; const len = S.year - w.y0; f.tired[w.a] = f.tired[w.b] = S.year + 4 + Math.min(12, len * 2 + w.n * 2); f.offers = f.offers.filter(o => !(o.k === 'peace' && (o.from === w.a || o.from === w.b))); for (const p of S.people) if (p.died == null && (p.captiveOf === w.a && p.nation === w.b || p.captiveOf === w.b && p.nation === w.a) && (p.ruler || R.chance(.5))) { p.captiveOf = -1; hist(p, S.year, '화해 뒤 풀려나 집으로 돌아왔다'); } }
   function peace(S, w, R, y, forced) {
     const A = nat(S, w.a), B = nat(S, w.b), win = w.score > 14 ? w.a : w.score < -14 ? w.b : -1, y1 = y == null ? S.year : y; end(S, w, R, y1); const len = Math.max(1, Math.round(y1 - w.y0));
-    if (win >= 0) { const l = win === w.a ? w.b : w.a, X = nat(S, win), Z = nat(S, l); if (cities(S, l).length <= 2 && power(S, win) > power(S, l) * 2.5 && X.era < 5 && R.chance(.35) && Z.vassalOf < 0 && X.vassalOf < 0) return vassal(S, win, l, `${len}년 싸움에 지쳐`, R, y1); const g = Math.max(0, Z.gold || 0) * .2; Z.gold = (Z.gold || 0) - g; X.gold = (X.gold || 0) + g; P.remember(S, { by: win, to: l, k: '원한', t: `${ISLE.josa(X.name, '이', '가')} 진 ${Z.name}에 큰 배상을 물린 일`, w: 4, person: Z.ruler, y: y1 }); log(S, say(S, R, 'peaceW', ['{Y}년 만에 싸움이 멎었다. {Z이} {X}에 배상을 치르기로 했다.', '{Z이} 화해를 청했다. {X은} 땅과 금을 챙기고 칼을 거두었다.', '{Q}의 사절이 흰 천을 들고 {X로} 갔다. {Y}년 싸움이 끝났다.'], { Y: len, X: X.name, Z: Z.name, Q: (get(S, Z.ruler) || {}).name || Z.name }), 'peace', [w.a, w.b], 1, [A.ruler, B.ruler], y1); }
+    if (win >= 0) { const l = win === w.a ? w.b : w.a, X = nat(S, win), Z = nat(S, l), e0 = win === w.a && w.led && S.ledger.find(e => e.id === w.led && e.k === '원한'); if (e0) { e0.w *= .35; if (e0.w < 2.5) { e0.done = true; e0.paid = y1; } } if (cities(S, l).length <= 2 && power(S, win) > power(S, l) * 2.5 && X.era < 5 && R.chance(.35) && Z.vassalOf < 0 && X.vassalOf < 0) return vassal(S, win, l, `${len}년 싸움에 지쳐`, R, y1); const g = Math.max(0, Z.gold || 0) * .2; Z.gold = (Z.gold || 0) - g; X.gold = (X.gold || 0) + g; P.remember(S, { by: win, to: l, k: '원한', t: `${ISLE.josa(X.name, '이', '가')} 진 ${Z.name}에 큰 배상을 물린 일`, w: 4, person: Z.ruler, y: y1 }); log(S, say(S, R, 'peaceW', ['{Y}년 만에 싸움이 멎었다. {Z이} {X}에 배상을 치르기로 했다.', '{Z이} 화해를 청했다. {X은} 땅과 금을 챙기고 칼을 거두었다.', '{Q}의 사절이 흰 천을 들고 {X로} 갔다. {Y}년 싸움이 끝났다.'], { Y: len, X: X.name, Z: Z.name, Q: (get(S, Z.ruler) || {}).name || Z.name }), 'peace', [w.a, w.b], 1, [A.ruler, B.ruler], y1); }
     else log(S, say(S, R, 'peace0', ['{A과} {B이} 지쳐서 칼을 내려놓았다. {Y}년 동안 얻은 것은 없었다.', '이긴 쪽 없이 {A과} {B}의 싸움이 끝났다. 들판에는 무덤만 늘었다.', '씨 뿌릴 사람이 모자라자 {A과} {B이} 화해했다.'], { A: A.name, B: B.name, Y: len }), 'peace', [w.a, w.b], 1, [A.ruler, B.ruler], y1); dip(S, 'peace', w.a, w.b, '지쳐서');
   }
   function sideOf(S, w, R) { const q = power(S, w.a) / (power(S, w.a) + power(S, w.b)); return R.chance(cl(q + (w.n === 0 ? .4 : 0), .12, .95)) ? [w.a, w.b] : [w.b, w.a]; }
@@ -575,9 +575,10 @@
     const f = F(S), gap = inGap(S), y = S.year; scan(S); for (const n of S.nations) if (n.alive && (!n.ruler || !get(S, n.ruler))) fillNation(S, n.id, R);
     if (gap && !f.wasGap) P.settle(S, R); f.wasGap = gap; f.offers = f.offers.filter(o => { if (o.until > y && nat(S, o.from).alive) return true; if (o.k === 'call' && S.player >= 0 && !gap && nat(S, o.from).alive) P.answer(S, o.id, false); return false; }).filter(o => f.offers.includes(o));
     lives(S, dt, R);
-    for (const e of S.ledger) if (!e.done) { e.w *= Math.pow(e.k === '원한' ? .9945 : e.k === '은혜' ? .9925 : .985, dt); if (e.w < 1.2) e.done = true; if (e.known.length < S.nations.length && R.chance(pr(.05, dt))) { const n = R.pick(S.nations).id; if (!e.known.includes(n)) e.known.push(n); } }
+    const ly = dt >= 1 ? dt : 1, d1 = Math.pow(.9945, ly), d2 = Math.pow(.9925, ly), d3 = Math.pow(.985, ly); if (dt >= 1 || S.tick % 4 === 0) for (const e of S.ledger) if (!e.done) { e.w *= e.k === '원한' ? d1 : e.k === '은혜' ? d2 : d3; if (e.w < 1.2) e.done = true; if (e.known.length < S.nations.length && R.chance(pr(.05, ly))) { const n = R.pick(S.nations).id; if (!e.known.includes(n)) e.known.push(n); } }
     const L = alive(S); let i = 0; for (let a = 0; a < L.length; a++) for (let b = a + 1; b < L.length; b++, i++) { if (!gap && dt < 1 && (i & 3) !== (S.tick & 3)) continue; if (L[a].alive && L[b].alive) pair(S, L[a], L[b], gap || dt >= 1 ? dt : 1, R); }
     wars(S, dt, R); for (const n of L) if (n.era >= 4 && !n.turned) { n.turned = 1; houseTurn(S, n, R); }
+    if (dt > 1 && S.log && S.log.length > 1) { const k = Math.max(0, S.log.length - 50), z = S.log.slice(k).map((e, i) => [e, i]).sort((a, b) => a[0].y - b[0].y || a[1] - b[1]); for (let i = 0; i < z.length; i++) S.log[k + i] = z[i][0]; }
     for (const N of S.nations) if (N.alive === false && N.fellY == null) { N.fellY = N.died == null ? y : N.died; if (N.fallBy == null) { const c = S.cities.find(c => c.origin === N.id && c.nation >= 0 && c.nation !== N.id); if (c) fall(S, N.id, c.nation, R); } } else if (N.alive && N.fellY != null) { delete N.fellY; delete N.fallBy; }
   }
   ISLE.addSys({ name: 'people', order: 30, init, tick });
