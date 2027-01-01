@@ -18,7 +18,7 @@
   const cell = (i, t, sub, c) => el('div', c || '', icon(i, 24), el('span', '', t, sub));
 
   // 띠의 네 숫자 아래 지난 한 해 차이. hud()가 숫자를 쓴 뒤마다 불러도 됨(달라질 때만 고침)
-  UI.deltas = king => { css(); const d = q('yearDiff'), m = { food: 'food', gold: 'gold', army: 'army', happy: 'happy' }; if (!king) return; king.querySelectorAll('.kv').forEach(k => { const v = d && d[m[k.dataset.w] || (k.dataset.w === 'army2' ? 'army' : '')]; let e = k.querySelector('.dl'); if (!v) { e?.remove(); k.classList.remove('hasd'); return; } if (!e) k.append(e = el('span', 'dl')); const t = sg(v); if (e.textContent !== t) e.textContent = t; e.classList.toggle('d', v < 0); k.classList.add('hasd'); }); };
+  UI.deltas = king => { css(); const d = q('yearDiff'), m = { food: 'food', gold: 'gold', army: 'army', happy: 'happy' }; if (!king) return; king.querySelectorAll('.kv').forEach(k => { const v = d && d[m[k.dataset.w] || (k.dataset.w === 'army2' ? 'army' : '')]; let e = k.querySelector('.dl'); if (!v && !(ISLE.CIVUI && d)) { e?.remove(); k.classList.remove('hasd'); return; } if (!e) k.append(e = el('span', 'dl')); const t = v ? sg(v) : v === 0 ? '±0' : ''; if (!t) return void e?.remove(); if (e.textContent !== t) e.textContent = t; e.classList.toggle('d', v < 0); k.classList.add('hasd'); }); };
 
   // 군사 판: 백성·군사·보낼 수·집에 남는 수
   UI.mine = () => { css(); const f = q('nationFacts'), d = f && f.up || {}; if (!f) return null; return el('div', 'nb', cell('pop', '식구 ' + num(f.pop), up(d.pop)), cell('army', '군사 ' + num(f.army), f.away ? note(num(f.away) + '명은 싸우러 갔어요') : up(d.army)), cell('war', '보낼 수 ' + num(f.send), note('싸우러 갈 수 있어요')), cell('shield', '집에 남는 수 ' + num(f.stay), note('다 보낸 뒤 지켜요'))); };
