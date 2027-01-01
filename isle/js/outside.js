@@ -32,7 +32,7 @@
       if (i.owner === n.id) { out.msg = '이미 우리 개척지다.'; return out; }
       if (dist(i) > s.range) { out.msg = josa(s.name, '으로') + '는 거기까지 갈 수 없다.'; return out; }
     }
-    out.ok = true; const d = i ? dist(i) : Math.min(1, s.range); out.years = Math.max(.25, d * [4, 3, 2.5, 2, .7, .4, .25][s.lv]); out.risk = clamp(s.lost * (.6 + d), .005, .6); out.msg = josa(s.name, '이') + ' 떠난다.'; return out;
+    out.ok = true; const d = i ? dist(i) : Math.min(1, s.range); out.years = Math.max(.25, d * [4, 3, 2.5, 2, .7, .4, .25][s.lv]); out.risk = clamp(s.lost * (.6 + d) - (i || !ISLE.Culture ? 0 : .04 * ISLE.Culture.pow(n, 'star')), .005, .6); /* 별 보기 문화: 모르는 바다에서 길을 덜 잃음 */ out.msg = josa(s.name, '이') + ' 떠난다.'; return out;
   }
   function send(isle, size, id) {
     const S = ISLE.S; if (!S) return { ok: false, msg: '아직 때가 아니다.' };

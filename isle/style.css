@@ -544,3 +544,4 @@ body.wb #toasts{top:calc(150px + var(--st))}body.sk.wb #toasts{top:calc(250px + 
 .bigt .t3 .ask p,.bigt .r2 .rtx p,.bigt .r3 .rtx p{font-size:var(--f17)!important}
 #bme{min-height:50px}@media (max-height:720px){.wish{padding:2px 9px;margin-bottom:3px}.d-nation .nr{line-height:1.1}}
 #modal .cmds .btn,#skirm .btn,#gskip{min-height:48px}@media (max-height:720px){.wish small{display:inline;margin-right:6px}}
+.cult{width:116px}.cult .fr{width:101px;margin-left:auto;margin-right:auto}

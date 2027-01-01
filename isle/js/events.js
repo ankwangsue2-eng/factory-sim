@@ -355,9 +355,9 @@
     let got = 0;
     for (const a of list || []) {
       const base = { n: n.id, ids: d.ids, w: d.w, from: c.id, y0: S.year, label, king: n.ruler, e: n.era, a: a0 ? 1 : 0, p: pid }, th = S.threads.length;
-      if (a[0] === 'n') { if (a[5] == null || R.chance(a[5])) S.threads.push({ id: 'news', step: 1, due: S.year + R.range(a[1], a[2]), data: Object.assign(base, { t: a[3], e: a[4] || '' }) }); }
-      else if (a[0] === 'c') { if (a[4] == null || R.chance(a[4])) S.threads.push({ id: 'card', step: 1, due: S.year + R.range(a[1], a[2]), data: Object.assign(base, { c: a[3] }) }); }
-      else if (a[0] === 'k') S.threads.push({ id: 'king', step: 1, due: S.year + (n.era >= 4 ? 15 + R() * 12 : 1), data: Object.assign(base, { t: a[1], e: a[2] || '' }) });
+      if (a[0] === 'n') { if (a[5] == null || R.chance(a[5])) S.threads.push({ id: 'news', step: 1, due: soon(S, n, R.range(a[1], a[2]), a[1], a[2]), data: Object.assign(base, { t: a[3], e: a[4] || '' }) }); }
+      else if (a[0] === 'c') { if (a[4] == null || R.chance(a[4])) S.threads.push({ id: 'card', step: 1, due: soon(S, n, R.range(a[1], a[2]), a[1], a[2], a[3]), data: Object.assign(base, { c: a[3] }) }); }
+      else if (a[0] === 'k') S.threads.push({ id: 'king', step: 1, due: n.era >= 4 ? soon(S, n, 5 + R() * 7, 5, 12) : S.year + 1, data: Object.assign(base, { t: a[1], e: a[2] || '' }) });
       else if ((a[0] === 'l' || a[0] === 'L') && d.ids.이웃 != null) {
         const by = a[0] === 'l' ? n.id : d.ids.이웃, to = a[0] === 'l' ? d.ids.이웃 : n.id, t = fmt(a[3], d.w), P = ISLE.People;
         let e; if (P && P.addLedger) e = P.addLedger(S, { by, to, k: a[1], t, w: a[2], person: n.ruler });
@@ -480,7 +480,7 @@
     E.reign = E.reign || {}; S.nations.forEach(n => { if (!n.alive || E.reign[n.id] && E.reign[n.id].k === n.ruler) return; const old = E.reign[n.id];
       E.reign[n.id] = { k: n.ruler, y: S.year }; if (n.id !== S.player) return; if (gapping(S)) { E.reign0 = {}; return; }
       // 세월 없이 바로 바뀌는 때(현대 지도자)도 남긴 것을 보여 줌
-      if (old && old.k != null && E.reign0 && E.reign0[old.k] && S.year - old.y >= 8 && num(E.legNo) >= 12 && !E.mem.some(m => m.c === 'will' && m.k === old.k) && !S.pending.length) { const lg = legacy(S, n.id, old.k); if (lg && lg.items.some(q => !['남은 식구', '남은 이름', '꺼지지 않은 불', '빈자리', '마지막으로 고른 일'].includes(q.title))) S.pending.push(lg), E.legNo = 0; }
+      if (old && old.k != null && E.reign0 && E.reign0[old.k] && S.year - old.y >= 8 && num(E.legNo) >= 12 && E.legDone !== old.k && !(ISLE.gapYears(S.year) > 0 && S.year <= 1776) /* 유언이 올 때는 유언 뒤에 한 번만 */ && !E.mem.some(m => m.c === 'will' && m.k === old.k) && !S.pending.length) { const lg = legacy(S, n.id, old.k); if (lg && lg.items.some(q => !['남은 식구', '남은 이름', '꺼지지 않은 불', '빈자리', '마지막으로 고른 일'].includes(q.title))) S.pending.push(lg), E.legNo = 0, E.legDone = old.k; }
       base(S, n, old); });
     { const n = nat(S, S.player); if (n && n.alive && n.ruler != null && !gapping(S) && !(E.reign0 && E.reign0[n.ruler])) base(S, n); }
     E.t = num(E.t) + 1; if (!E.avg || E.t % 4 === 0) averages(S);
@@ -549,7 +549,7 @@
     S.pending.unshift(k); ISLE.emit('will', k); return k;
   }
   function chooseWill(S, k, i) {
-    const lg = legacy(S, k.data.n, k.data.k); if (lg) S.pending.unshift(lg);
+    const E0 = st(S), lg = E0.legDone === k.data.k ? null : legacy(S, k.data.n, k.data.k); if (lg) { S.pending.unshift(lg); E0.legDone = k.data.k; }
     const o = k.opts[i], n = nat(S, k.data.n); S.clock = S.clock || { mode: 'live' }; S.clock.will = o.will; if (n) n.policy = o.will;
     const t = k.data.r[i] || '새 왕은 그 말을 돌에 새겼다.', E = st(S);
     E.mem.push({ y: Math.floor(S.year), n: k.data.n, c: 'will', i, l: o.t, t: k.title, k: k.data.k });
@@ -569,10 +569,13 @@
   }
   // 2030년 마무리 한 장면 {title, text:[글], art, era, picks:[{y, l, t, pick, r, art, era, king}]}: 첫 불을 피운 자리의 지금 + 손수 고른 일 3개
   const SPOT = [['강가 풀밭', '강을 따라 불 켜진 집들이 물에 비친다. 아이 하나가 물가에 쪼그려 앉아 손을 담근다. 물은 그날처럼 차다.', 'festival'], ['바람 부는 언덕', '언덕에는 높은 집들이 섰고 바람은 그대로다. 옥상에 올라온 아이가 사방을 둘러본다. 여전히 다 보인다.', 'build'], ['숲 가장자리', '숲은 작은 공원이 되었다. 아이 하나가 가장 큰 나무에 귀를 대 보고, 나무가 말을 건다고 한다.', 'child']];
+  // 뒷일이 돌아올 해. 산업 뒤(세월이 안 흐름)에는 길어야 열두 해, 2030년 전에 돌아오게. 뒷 시대 카드는 그대로
+  function soon(S, n, w, a, b, id) { const c = id && card(id); if (n.era < 4 || c && c.era[0] > n.era) return S.year + w; if (w > 12) w = 5 + 7 * (b > a ? (w - a) / (b - a) : .5); const left = ISLE.END - 1 - S.year; return S.year + (w > left && left > 1 ? left * (.4 + .6 * (b > a ? Math.min(1, Math.max(0, (w - a) / (b - a))) : .5)) : w); }
   function finale(S) {
     S = S || ISLE.S; const n = nat(S, S.player >= 0 ? S.player : lead(S)); if (!n) return null; const E = st(S), J = josa, f = E.first || E.mem.find(m => m.c === 'camp_where' && m.n === n.id), q = SPOT[f ? f.i : 0], alive = n.alive;
     const l = E.mem.filter(m => m.n === n.id && !m.a && m.c !== 'will' && m.c !== 'camp_where'), val = m => (m.b ? m.b.length * 3 : 0) + h01(S, m.c, 9), out = [];
-    for (let i = 0; i < 3; i++) { const g = l.slice(Math.floor(l.length * i / 3), Math.floor(l.length * (i + 1) / 3)).sort((a, b) => val(b) - val(a))[0]; if (g) out.push(g); } // 옛날·가운데·요즘에서 하나씩
+    const old = l.every(m => m.e != null) ? [[0, 1], [2, 4], [5, 6]].map(([a, b]) => l.filter(m => m.e >= a && m.e <= b).sort((x, y) => val(y) - val(x))[0]) : []; // 초반·중반·후반 시대에서 하나씩
+    if (old.length && old.every(Boolean)) out.push(...old); else for (let i = 0; i < 3; i++) { const g = l.slice(Math.floor(l.length * i / 3), Math.floor(l.length * (i + 1) / 3)).sort((a, b) => val(b) - val(a))[0]; if (g) out.push(g); } // 옛날·가운데·요즘에서 하나씩
     const picks = out.map(m => { const c = card(m.c), k = per(S, m.k); return { y: m.y, l: `${m.t}: ${m.l}`, t: m.t, pick: m.l, r: m.b && m.b.length ? m.b[m.b.length - 1].t : '', art: c ? artOf(c, m.e || 0) : 'king', era: m.e || 0, king: m.kn || (k ? k.name : null) }; });
     return { title: '첫 불을 피운 자리', text: [`${ISLE.yearText(f ? f.y : ISLE.START)}, ${f ? q[0] + '에' : '이 섬에'} 천막 몇 채와 불 하나가 있었다.`, q[1], alive ? `${J(n.name, '이라는')} 이름은 아직 여기 있다. 오늘 밤도 누군가 불을 켠다.` : `${J(n.name, '이라는')} 이름은 책에만 남았다. 그래도 오늘 밤 누군가 불을 켠다.`].concat(picks.length ? ['그사이 이런 날들이 있었다.'] : []), art: q[2], era: Math.max(5, n.era), picks };
   }

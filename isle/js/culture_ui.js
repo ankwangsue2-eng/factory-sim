@@ -66,13 +66,14 @@
   /* ── 21: 이웃으로 퍼짐 ── */
   let wait = [], seed = null, ban = null;
   const DOC = typeof document !== 'undefined'; // 화면 없는 시험(node)에서는 아무것도 안 함
-  ISLE.on('culture', e => { if (DOC && e && e.type === 'spread' && e.me && e.show && e.from === ISLE.S?.player) { wait.push(e); if (wait.length > 2) wait.shift(); setTimeout(flush, 60); } }); // 셈하는 동안에는 줄만 세움
-  const free = () => DOC && !top && !document.querySelector('#modal,#sheet,#book,#ban,#skirm,#gap,.screen,.cufull') && !ISLE.BattleView?.isOpen?.();
+  ISLE.on('culture', e => { if (DOC && e && e.type === 'spread' && e.me && e.show && e.from === ISLE.S?.player) { wait.push(e); if (wait.length > 2) wait.shift(); soon(); } }); // 셈하는 동안에는 줄만 세움
+  let tm = 0; const soon = () => { if (!tm) tm = setTimeout(() => { tm = 0; flush(); if (wait.length) soon(); }, 500); }; // 이야기 카드·싸움이 끝날 때까지 조금씩 기다렸다가 날림
+  const free = () => DOC && !top && !ISLE.S?.pending?.length && !ISLE.S?.battles?.length && !document.querySelector('#modal,#sheet,#book,#ban,#skirm,#gap,.screen,.cufull') && !ISLE.BattleView?.isOpen?.();
   function flush() {
     const s = ISLE.S; if (!DOC || !s) return; if (seed !== s.seed) { seed = s.seed; wait = wait.filter(e => nat(e.to)); } if (!wait.length || ban || s.clock?.mode === 'gap' || !free()) return; const hud = document.getElementById('hud'), bar = document.getElementById('top'); if (!hud || !bar) return;
     const e = wait.shift(), n = nat(e.to); if (!n || !n.alive) return; const k = LINE[e.line] || 'culture';
     ban = el('div', 'px cuban', ic(k, 32), el('span', '', el('b', '', `${J(n.name, '이', '가')} ${J(e.name, '을', '를')} 따라 ${/춤$/.test(e.name) ? '춰요' : '해요'}`), el('small', '', '우리를 더 좋아하게 됐어요'))); ban.setAttribute('role', 'status'); ban.style.top = bar.offsetHeight + 12 + 'px'; hud.append(ban); snd('good');
-    try { ISLE.MapView?.play?.('spread', { from: e.from, to: e.to, icon: k }); } catch (x) { console.error('퍼짐', x); } const b = ban; setTimeout(() => { wipe(b); if (ban === b) ban = null; }, 6000);
+    try { ISLE.MapView?.play?.('spread', { from: e.from, to: e.to, icon: k }); } catch (x) { console.error('퍼짐', x); } const b = ban, t0 = Date.now(), off = () => { clearInterval(iv); wipe(b); if (ban === b) ban = null; }, iv = setInterval(() => { const t = Date.now() - t0; if (t > 6000) return off(); if (ISLE.S !== s) return off(); if (t < 3000 && !e.again && (top || document.querySelector('#modal') || s.pending?.length)) { e.again = 1; off(); wait.unshift(e); soon(); } }, 200); // 나는 동안 카드가 덮으면 닫힌 뒤 한 번 더
   }
 
   /* ── 22: 역사책 한 장 ── */
