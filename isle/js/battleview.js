@@ -106,7 +106,7 @@
   const hiCache = lru(160), greyCache = lru(160), whiteCache = lru(60), dustCache = lru(40), fitCache = lru(160);
   function hires(name, color, fo) { // fo: 나라 느낌(투구·등깃발, js/folk.js) // 바깥 그림(가로로 여러 장도 됨) → 나라 색으로 바꾼 장들
     const im = ISLE.IMG && ISLE.IMG[name]; if (!im || !im.width || im.height < 48) return null; fo = fo && ISLE.Folk && ISLE.Folk.ready() ? fo : null; const k = name + JSON.stringify(color) + (fo ? fo.f : ''); const h0 = hiCache.get(k); if (h0) return h0;
-    const im2 = fo ? ISLE.Folk.unit(im, name, fo) : im, src = ART().recolor ? ART().recolor(im2, color) : im2, n = /^gun_/.test(name) ? 1 : Math.max(1, Math.round(im.width / im.height)), w = Math.floor(im.width / n), out = [];
+    const im2 = fo ? ISLE.Folk.unit(im, name, fo) : im, src = ART().recolor ? ART().recolor(im2, color) : im2, n = /^(gun|tnk)_/.test(name) ? 1 : Math.max(1, Math.round(im.width / im.height)), w = Math.floor(im.width / n), out = [];
     for (let i = 0; i < n; i++) { const c = blank(w, im.height); cx(c).drawImage(src, -i * w, 0); out.push(c); }
     const t = cx(blank(w, im.height)); t.drawImage(out[0], 0, 0); const d = t.getImageData(0, 0, w, im.height).data; let foot = im.height; find: for (let y = im.height - 1; y > 0; y--) for (let x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 40) { foot = y + 1; break find; }
     out.foot = foot; hiCache.set(k, out); return out;

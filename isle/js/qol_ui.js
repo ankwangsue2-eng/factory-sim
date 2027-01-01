@@ -82,5 +82,5 @@
   const all = () => { try { yearDraw(); if (chip && chip.at != null && chip.at !== where()) closeChip(); navDraw(); sortDraw(); sheetDraw(); todoDraw(); } catch (e) { console.error('편리', e); } };
   function start() { const u = $('#ui'); if (!u) return setTimeout(start, 200); let due = 0; const soon = () => { if (!due) due = requestAnimationFrame(() => { due = 0; all(); }); };
     new MutationObserver(l => { let on = false; for (const m of l) { if (m.target.id === 'toasts') m.addedNodes.forEach(n => n.nodeType === 1 && onToast(n)); const q = m.target.closest && m.target.closest('#dock,#ring,#sheet,#ui'); if (q && !(m.target.closest('#qchip,#qpick,#qtodo,.qnav,.qseg,#toasts,#top,#king,#four'))) on = true; } if (on) soon(); }).observe(u, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'aria-label'] }); addEventListener('resize', soon); shapes(); setInterval(() => { try { beat(); } catch (e) { console.error('편리', e); } }, 400); }
-  ISLE.QolUI = { hold: () => !!(chip && chip.undo && Q.undo.ready()) || !!sheet, say, pick, step, roads }; start();
+  ISLE.QolUI = { tell(t) { wait.unshift({ t }); if (wait.length > 5) wait.length = 5; setTimeout(beat, 60); }, /* 차례를 기다려 창이 없을 때 한 줄(warwarn.js) */ hold: () => !!(chip && chip.undo && Q.undo.ready()) || !!sheet, say, pick, step, roads }; start();
 })();

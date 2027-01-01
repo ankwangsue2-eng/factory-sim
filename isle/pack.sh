@@ -15,13 +15,13 @@ for f in sorted(os.listdir(A)):
     if re.match(r'(unitw?|folkm_h\d+)_|folkm_h' if NEW else r'(bsolw?|gun|tnk)_',f): continue # 병사 그림 두 벌 가운데 안 쓰는 벌(js/folk.js 의 NEWSOL)
     if f.endswith('.png'): G.setdefault(f[:-4].split('_')[0],[]).append(f)
 # 받는 차례: 첫 화면(FIRST) → 놀이에 들어가기 전(나머지 모두) → 쉬는 틈(SOON) → 카드는 시대별로 18장씩 나눠 쓸 때. 지도가 처음에 굽는 그림을 새로 더하면 FIRST 에 넣을 것
-FIRST='nature tiny mark cap capn top edge edgem sky skym ship shipf shipm shipx bwall bwallm site smith ico btn gnd gndt feat'.split(); SOON='backdrop town rise void page drm'.split()
+FIRST='nature tiny mark cap capn top edge edgem sky skym ship shipf shipm shipx bwall bwallm site smith ico btn gnd gndt feat'.split(); SOON='backdrop town rise void page drm title'.split()
 # 아직 코드가 안 부르는 그림은 안 묶음(파일은 assets/cut 에 그대로. 카드는 읽을 때만 받으니 모두 묶음). 코드에 그 이름 앞머리(예: 'node_')가 적히면 저절로 다시 묶임. 모두 묶으려면 ALLIMG=1
 import re
 L=G.pop('card',[]); C={}
 js=''.join(open('/home/claude/isle/js/'+f,encoding='utf-8').read() for f in os.listdir('/home/claude/isle/js') if f.endswith('.js'))+open('/home/claude/isle/index.html',encoding='utf-8').read()
 part=set(re.findall(r"['\"`]([a-z]{2,})(?:['\"`] *\+|\$\{)",js)) # 'bwall' + … 처럼 이어 만드는 앞머리
-ONLY='bdr clm emo icb icr ics ict icz veh ssn ngt sky2 wth ftr ftx hlp mdl lnk wrk rvl rel rdo drm anf slim trn trp med ppl ctr pnl bfo2 gat sol gun shp ocn wkr wlw wks bsg wld trv hil rvr wsg ltr hdr inh crt vdc bsi hfx fst capt captw fall fallw ldr fal'.split() # 'ic'+… 같은 다른 코드와 앞 글자만 같은 것: 코드에 'ics_' 처럼 그대로 적힐 때만 묶음
+ONLY='bdr clm emo icb icr ics ict icz veh ssn ngt sky2 wth ftr ftx hlp mdl lnk wrk rvl rel rdo drm anf slim trn trp med ppl ctr pnl bfo2 gat sol gun shp ocn wkr wlw wks bsg wld trv hil rvr wsg ltr hdr inh crt vdc bsi hfx fst capt captw fall fallw ldr fal rst gin arw smf cld sct unk efx ric szn sgn omn vat hvn wav plt mts flg'.split() # 'ic'+… 같은 다른 코드와 앞 글자만 같은 것: 코드에 'ics_' 처럼 그대로 적힐 때만 묶음
 off=[] if os.environ.get('ALLIMG') else [k for k in G if k not in FIRST+SOON and not re.search(r"['\"`/.]"+k+'_',js) and (k in ONLY or not any(k.startswith(q) for q in part))]
 print('안 묶음(코드가 아직 안 부름):',sum(len(G.pop(k)) for k in off),'장',' '.join(off))
 for k in ('bsol','bsolw','gun','tnk'): # 병사는 시대마다 한 장: 그 시대가 될 때 받음(pack_loader.js armyArt)

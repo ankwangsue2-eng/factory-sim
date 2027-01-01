@@ -23,6 +23,6 @@
 .ubox .usel{outline:3px solid var(--line);outline-offset:-3px}.ubox .ulead{color:#ffd75a}.ubox .uon{outline:3px solid #7fd06a;outline-offset:-3px}.ubox .uforge{width:100%;margin:0;box-sizing:border-box}.ubox .ufaces .uoff{opacity:.55}
 .ufull>:last-child{position:sticky;bottom:0;z-index:2;background:var(--pn);padding-top:5px}.ufull>.k:last-child{padding-top:0}.ubox #ustore{min-height:58px}
 .ubox .uwhat{display:block}
-.ubox .ueqs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ubox .ueq{background:var(--paper-hi);border:3px solid #cbb486;display:grid;justify-items:center;padding:6px 2px;text-align:center}.ubox .ueq b{font-weight:400}
+.ubox .ueqs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ubox .ueq{background:var(--paper-hi);border:3px solid var(--line);display:grid;justify-items:center;padding:6px 2px;text-align:center}.ubox .ueq b{font-weight:400}
 /* 저절로 뜬 알림 띠가 눌러서 연 전체화면 창을 가리지 않게: 창을 닫으면 남은 동안 다시 보임 */
 body:has(.uwin) #qchip:has(#resgo,#qsee){visibility:hidden}

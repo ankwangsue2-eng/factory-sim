@@ -89,6 +89,7 @@
   V.spots = id => data && V.on() ? data.P.filter(p => p.c === id && p.k !== 't').map(p => [p.x, p.y]) : []; // 그 마을 벽이 선 자리(성벽 쌓기 연출이 씀)
   const TALL = [0, 16, 21, 26], rectsOf = P => { const o = []; for (const p of P) { const h = p.lo ? 9 : TALL[p.l] || 21; if (p.k === 't') o.push([p.x - 11, p.y - h - 2, p.x + 11, p.y + 7]); else if (p.k === 'c') for (let i = 0; i < p.q.length; i += 6) { const q = p.q.slice(i, i + 6); o.push([p.u + i, Math.min(...q) - h + 3, p.u + i + q.length, Math.max(...q) + 5]); } else for (let i = 0; i < p.q.length; i += 8) { const q = p.q.slice(i, i + 8); o.push([Math.min(...q) - 7, p.u + i - 11, Math.max(...q) + 7, p.u + i + q.length]); } } return o; };
   V.rects = () => { if (!V.on() || !data) return []; return data.R || (data.R = rectsOf(data.P)); }; // 벽이 차지한 네모들 [x0, y0, x1, y1]. 집과 다른 물건이 비켜 섬
+  V.hid = c => !!data && V.on() && !V.rects().some(r => Math.hypot(Math.max(r[0] - c.x * 16 - 8, 0, c.x * 16 + 8 - r[2]), Math.max(r[1] - c.y * 16 - 8, 0, c.y * 16 + 8 - r[3])) < 96); // 여섯 칸 안에 벽 그림이 없음(국경이 먼 마을)
   V.hit = (x, y) => !!data && V.on() && nearIn(data.G, x, y - 4, 24, 26); // 들판 농가·전봇대가 벽에 걸리나
   V.data = () => data; V.covers = (i, o) => !!data && V.on() && data.near[i] === o; V.coversClose = (i, o) => !!data && V.on() && data.close[i] === o; // 앞은 섬 지도, 뒤는 가까이
 

@@ -682,3 +682,4 @@ body.under :is(#qtodo,.qnav,#qat,#hand,#qchip,#lt-band){display:none!important}b
 
 /* 캐는 곳 줄도 48px(낮은 폰에서 46이던 것) */
 #dock .mrow,#dock .mbox .mused{min-height:48px}
+.wseen{margin:-4px 4px 8px;font:400 var(--f15)/1.2 var(--title);color:var(--ink2)}@media (max-height:720px){.wseen{margin:-2px 4px 3px;font-size:14px}}
