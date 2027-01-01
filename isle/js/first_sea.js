@@ -11,7 +11,7 @@
     act(S, n, i, R, d) { const l = (d.l || []).filter(x => S.nations[x] && S.nations[x].alive); for (const x of l) E().touch(S, n.id, x, i ? 6 : 16, '바다 건너 첫 만남', i ? 2 : 6); if (!i) n.food *= .94; return i ? '저쪽에서도 누군가 손을 흔들었다.' : '말은 안 통했지만, 선물을 받은 사람이 웃었다.'; } };
   E().register([CARD]);
   ISLE.addSys({ name: 'seaMeet', order: 52, tick(S) {
-    if (!S.wide || S.player < 0) return; const n = S.nations[S.player]; if (!n || !n.alive) return; const now = S.nations.filter(o => o.alive && o.id !== n.id && P().apart(S, n.id, o.id)).map(o => o.id), F = S.flags.seaMet = S.flags.seaMet || { ids: now, q: [] };
+    if (!S.wide || S.player < 0 || ISLE.FOG === true /* 첫 만남 카드는 known_ui.js 하나로 */) return; const n = S.nations[S.player]; if (!n || !n.alive) return; const now = S.nations.filter(o => o.alive && o.id !== n.id && P().apart(S, n.id, o.id)).map(o => o.id), F = S.flags.seaMet = S.flags.seaMet || { ids: now, q: [] };
     F.met = F.met || []; for (const i of F.ids) if (!now.includes(i) && S.nations[i].alive && !F.met.includes(i)) { F.met.push(i); F.q.push(i); } F.ids = now; if (!F.q.length) return;
     if (!live(S)) return; if (S.pending.length || S.battles.length) return; F.q = F.q.filter(i => S.nations[i].alive && !P().apart(S, n.id, i)); if (F.q.length) E().pushOwn(S, n, CARD.id); } });
 })(typeof window !== 'undefined' ? window : globalThis);

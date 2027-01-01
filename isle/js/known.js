@@ -1,0 +1,54 @@
+// ISLE.Known — 구름 규칙: 만난 나라, 구름이 걷힌 땅, 사람 보내기. 스위치 ISLE.FOG (그림은 성벽, 화면은 이 함수들만 부름). meet/22판_지시.md 3
+//  P.met(S, a, b)    두 나라가 서로 아나. 손님이 낀 짝만 따짐(저쪽끼리는 늘 true). 꺼져 있거나 구경이면 true
+//  P.seenLand(S, i)  i = y*ISLE.W + x 칸의 구름이 걷혔나. 한 번 걷히면 끝. 칸마다 불러도 가벼움(표 하나 읽기)
+//  P.seenVer(S)      구름이 달라질 때마다 1씩 오르는 수. 지도는 이 수가 바뀔 때만 다시 구우면 됨
+//  P.unmet(S)        아직 못 만난 나라 [{id, x, y, go, hint}]  x·y 는 "?" 를 둘 칸(도읍이 아니라 대강 그 나라 땅 가운데), go 는 P.canGo 결과
+//  P.canGo(S, id)    사람 보내기 {ok, why, cost, unit, years, free, out}  out = 벌써 가는 중이면 남은 해.  P.go(S, id) → {ok, msg, years}
+//  P.openArmy(S, id) 정찰 없이 군사가 보이나(현대, 우리가 위성을 쏘았을 때)
+//  알림: 'met' {id, how, x, y, first}  how = near 가까움 / border 국경 / came 저쪽이 옴 / war 치러 옴 / sea 배 / go 사람을 보냄 / news 전신과 신문 / born 아는 나라에서 갈라짐(카드 없음).   'fog' {ver} 구름이 걷힘(땅만이어도)
+//  P.apart 는 "못 만난 나라"까지 포함해 돌려줌(이름을 숨기던 화면이 그대로 숨김). 바다로 정말 갈라졌는지만 보려면 P.apart0
+//  저장: S.flags.known = {me, met:{나라:해}, seen:'칸 표', go:{id,y}, n 보낸 수, news} 또는 {all:1}(옛 저장·나라를 바꾼 뒤 = 모두 만난 것). 난수 안 씀
+(function (root) {
+  const ISLE = root.ISLE = root.ISLE || {}, P = ISLE.People, W = () => ISLE.World, J = (w, a, b) => ISLE.josa(w, a, b); if (ISLE.FOG == null) ISLE.FOG = false; // 시험이 끝나면 켬
+  const C = { near: 15, land: 15, town: 7, first: 2, news: 3, goY: 1, far: 30, cost: .05, trip: 3 }; // 만나는 거리(칸, 시대마다 +1), 우리 마을 둘레 걷힘, 만난 나라 마을 둘레, 처음부터 아는 나라 수, 산업부터 몇 해에 하나, 사람 보내는 해(far 칸마다 +1), 값(한 해 벌이의 몇 배), 지나간 길 둘레
+  const on = S => ISLE.FOG === true && !!S && S.player >= 0, nat = (S, i) => S.nations[i], alive = S => S.nations.filter(n => n.alive), towns = (S, n) => S.cities.filter(c => c.nation === n && !c.ruined), N = () => ISLE.W * ISLE.H;
+  const gap2 = (S, a, b) => { let d = 1e9; const A = towns(S, a); for (const e of towns(S, b)) for (const c of A) d = Math.min(d, Math.hypot(c.x - e.x, c.y - e.y)); return d; };
+  const pack = a => { let s = ''; for (let i = 0; i < a.length; i += 6) { let v = 0; for (let k = 0; k < 6; k++) v |= (a[i + k] ? 1 : 0) << k; s += String.fromCharCode(v + 48); } return s.replace(/0{4,}/g, m => '!' + m.length + '!').replace(/o{4,}/g, m => '~' + m.length + '~'); };
+  const unpack = (s, n) => { const a = new Uint8Array(n); s = s.replace(/!(\d+)!/g, (m, k) => '0'.repeat(+k)).replace(/~(\d+)~/g, (m, k) => 'o'.repeat(+k)); for (let i = 0; i < s.length; i++) { const v = s.charCodeAt(i) - 48; for (let k = 0; k < 6 && i * 6 + k < n; k++) a[i * 6 + k] = v >> k & 1; } return a; };
+  let mapS = null, mapA = null, ver = 1; // 저장의 칸 표를 풀어 둔 것. 적힌 글이 바뀌면 다시 풂
+  function book(S) { let K = S.flags.known; if (!K || !K.all && K.me !== S.player) { // 처음 켠 때
+      if (K || S.year > ISLE.START + 2) K = S.flags.known = { all: 1 }; else { K = S.flags.known = { me: S.player, met: {}, seen: '', n: 0 }; const l = alive(S).filter(n => n.id !== S.player && !(P.apart0 || P.apart)(S, S.player, n.id)).map(n => [gap2(S, S.player, n.id), n.id]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, C.first); for (const q of l) K.met[q[1]] = Math.round(S.year); mapS = null; mapA = new Uint8Array(N()); sweep(S, K); } ver++; } return K; }
+  function table(S, K) { if (mapS !== K.seen || !mapA || mapA.length !== N()) { mapS = K.seen; mapA = unpack(K.seen || '', N()); ver++; } return mapA; }
+  // 지금 정말 닿아 있나: 상태가 평화가 아니거나(장사·동맹·전쟁), 속국이거나, 치러 오는 중이거나, 사절이 와 있음
+  function contact(S, x) { const me = S.player, r = S.rel && S.rel[Math.min(me, x) + '_' + Math.max(me, x)], a = nat(S, me), b = nat(S, x); if (a.vassalOf === x || b.vassalOf === me) return 'came'; if (r) { if (r.state === 'war' || r.eye) return 'war'; if (r.state !== 'peace') return 'came'; } const o = S.flags.ppl && S.flags.ppl.offers; return o && o.some(o => o.from === x) ? 'came' : ''; }
+  P.met = (S, a, b) => { if (!on(S) || a === b || a !== S.player && b !== S.player) return true; const x = a === S.player ? b : a, K = book(S); return !!K.all || K.met[x] != null || !nat(S, x) || !!contact(S, x); };
+  P.seenLand = (S, i) => { if (!on(S)) return true; const K = book(S); return !!K.all || table(S, K)[i] === 1; };
+  P.seenVer = S => { if (on(S)) { const K = book(S); if (!K.all) table(S, K); } return ver; };
+  P.openArmy = (S, x) => on(S) && nat(S, S.player).era >= 6 && !!W().hasTech(nat(S, S.player), 'sat') && P.met(S, S.player, x);
+  const ring = (a, x, y, r) => { let n = 0; const w = ISLE.W, h = ISLE.H, R = Math.ceil(r); for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const X = x + i, Y = y + j; if (X < 0 || Y < 0 || X >= w || Y >= h || i * i + j * j > r * r + r) continue; const k = Y * w + X; if (!a[k]) { a[k] = 1; n++; } } return n; };
+  // 걷히는 땅: 우리 땅과 마을 둘레, 만난 나라의 땅과 마을 둘레
+  function sweep(S, K) { const a = mapA.slice(), me = S.player; let n = 0; const ok = S.nations.map(m => m.id === me || K.met[m.id] != null); for (const c of S.cities) if (!c.ruined && ok[c.nation]) n += ring(a, c.x, c.y, c.nation === me ? C.land + nat(S, me).era : C.town); if (S.owner) for (let i = 0; i < a.length; i++) if (!a[i] && S.owner[i] >= 0 && ok[S.owner[i]]) { a[i] = 1; n++; } if (n) { K.seen = mapS = pack(a); mapA = a; } return n; }
+  const spot = (S, x) => { const l = towns(S, x), c = S.cities[nat(S, x).capital] || l[0]; if (!l.length) return c ? [c.x, c.y] : [0, 0]; const mx = l.reduce((a, c) => a + c.x, 0) / l.length, my = l.reduce((a, c) => a + c.y, 0) / l.length; const q = l.reduce((a, c) => Math.hypot(c.x - mx, c.y - my) < Math.hypot(a.x - mx, a.y - my) ? c : a); return [q.x, q.y]; };
+  function meet(S, x, how, quiet) { const K = book(S); if (K.all || K.met[x] != null) return false; const first = !Object.keys(K.met).length; K.met[x] = Math.round(S.year); table(S, K); if (sweep(S, K)) ver++; ver++; const q = spot(S, x); if (quiet) { /* 아는 나라에서 갈라져 나온 나라: 카드 없이 */ } else if (S.clock.mode !== 'gap') (K.q = K.q || []).push({ id: x, how, t: S.tick }); else K.gq = (K.gq || 0) + 1; ISLE.emit('met', { id: x, how, x: q[0], y: q[1], first }); ISLE.emit('fog', { ver }); return true; }
+  let uk = '', ul = []; const unmetNow = S => alive(S).filter(n => n.id !== S.player && !P.met(S, S.player, n.id)).map(n => { const q = spot(S, n.id); return { id: n.id, x: q[0], y: q[1], go: P.canGo(S, n.id), hint: hint(S, n.id) }; });
+  P.unmet = S => { if (!on(S) || book(S).all) return []; const n = nat(S, S.player), k = [S.seed, S.tick, ver, S.clock.mode, S.clock.hold, n.camp, Math.round(n.gold), (book(S).go || {}).id].join(); if (k !== uk) { uk = k; ul = unmetNow(S); } return ul; }; // 그림마다 불러도 되게 같은 때는 기억해 둔 것
+  // "?"를 누르면 한 줄: 장사하는 나라가 그쪽 이웃이면 소문을 들려줌(이름은 안 나옴)
+  function hint(S, x) { const d = gap2(S, S.player, x), far = d > 45 ? '아주 먼 곳' : d > 28 ? '먼 곳' : '그리 멀지 않은 곳', n = towns(S, x).length, t = alive(S).find(m => m.id !== x && m.id !== S.player && P.met(S, S.player, m.id) && ['trade', 'ally'].includes(P.rel(S, S.player, m.id).state) && gap2(S, m.id, x) < 24); return t ? `${t.name} 장사꾼이 그러는데, ${n > 8 ? '큰 나라가' : '사람들이'} 산대요` : `${far}에 누가 사는 것 같아요`; }
+  P.canGo = (S, x) => { const o = { ok: false, why: '', cost: 0, unit: '돈', years: 1, free: false, out: 0 }, n = nat(S, S.player), m = nat(S, x), K = on(S) && book(S), no = w => Object.assign(o, { why: w }); if (!n || !n.alive || !m || !m.alive) return no('지금은 못 보내요.'); if (!K || K.all || P.met(S, S.player, x)) return no('벌써 아는 나라예요.');
+    o.years = C.goY + Math.floor(gap2(S, S.player, x) / C.far); o.free = !K.n; if (K.go) { o.out = Math.max(0, Math.ceil(K.go.y - S.year)); return no(K.go.id === x ? `가는 중이에요. ${Math.max(1, o.out)}년쯤 남았어요.` : '다른 곳에 간 사람이 돌아와야 해요.'); } if (n.camp) return no('먼저 첫 움막을 지어요.'); if (S.clock.mode === 'gap' || S.clock.hold) return no('세월이 흐르는 동안에는 못 해요.'); if (P.apart0(S, S.player, x)) return no('바다 건너예요. 배를 배우면 갈 수 있어요.');
+    const I = W().income(S, n.id), v = o.free ? 0 : Math.ceil(I * C.cost), food = n.era < 1 && n.gold < v; if (food) { o.unit = '식량'; o.cost = o.free ? 0 : Math.ceil(n.pop * .01); if (n.food < o.cost) return no('식량이 모자라요.'); } else { o.cost = v; if (n.gold < v) return no(`돈이 ${Math.ceil(v - Math.max(0, n.gold)).toLocaleString('ko')} 모자라요.`); } o.ok = true; return o; };
+  P.go = (S, x) => { const z = P.canGo(S, x), K = on(S) && book(S); if (!z.ok) return { ok: false, msg: z.why }; const n = nat(S, S.player); if (z.unit === '식량') n.food -= z.cost; else n.gold -= z.cost; K.n = (K.n || 0) + 1; K.go = { id: x, y: S.year + z.years }; ISLE.emit('go-out', { id: x, years: z.years }); return { ok: true, years: z.years, msg: `사람을 보냈어요. ${z.years}년쯤 뒤에 소식이 와요.` }; };
+  // ── 흐름 ──
+  function tick(S, dt) { if (!on(S)) return; const K = book(S), me = S.player, M = nat(S, me); if (K.all || !M || !M.alive) return; const t0 = table(S, K); void t0;
+    if (K.go) { const m = nat(S, K.go.id); if (!m || !m.alive) delete K.go; else if (S.year >= K.go.y) { const x = K.go.id; delete K.go; meet(S, x, 'go'); } }
+    const R = C.near + M.era, adj = S.flags.ppl && S.flags.ppl.adj || {}; let left = null;
+    for (const n of S.nations) { if (!n.alive || n.id === me || K.met[n.id] != null) continue; const c = contact(S, n.id); if (c) { meet(S, n.id, c); continue; } if (S.tick % 4) continue; if (P.apart0(S, me, n.id)) continue; if (adj[Math.min(me, n.id) + '_' + Math.max(me, n.id)] > 0) { meet(S, n.id, 'border'); continue; } const d = gap2(S, me, n.id); if (d <= R) { meet(S, n.id, S.wide && P.raft && P.raft(S, me, n.id) ? 'sea' : 'near'); continue; } if (!left || d < left[0]) left = [d, n.id]; }
+    if (M.era >= 4 && left) { if (K.news == null) K.news = S.year + C.news; else if (S.year >= K.news) { K.news = S.year + C.news; meet(S, left[1], 'news'); } }
+    if (S.tick % 4 === 0 && sweep(S, K)) { ver++; ISLE.emit('fog', { ver }); } }
+  P.apart0 = P.apart; P.apart = (S, a, b) => P.apart0(S, a, b) || !P.met(S, a, b);
+  const NO = '아직 못 만난 나라예요. 사람을 보내 봐요.', un = (S, x) => on(S) && x != null && x >= 0 && !P.met(S, S.player, x);
+  const wrap = (k, f) => { const o = P[k]; if (o) P[k] = (...a) => f(o, ...a); }; wrap('canOrder', (o, S, k, x, ...r) => un(S, x) ? { ok: false, why: NO } : o(S, k, x, ...r)); wrap('order', (o, S, k, x, ...r) => un(typeof S === 'object' ? S : ISLE.S, typeof S === 'object' ? x : k) ? { ok: false, msg: NO } : o(S, k, x, ...r)); wrap('attackable', (o, ...a) => o(...a).filter(z => !un(ISLE.S, z.id))); wrap('eyeing', (o, x) => o(x));
+  if (ISLE.addSys) ISLE.addSys({ name: 'known', order: 31, tick }); if (ISLE.on) ISLE.on('war', w => { const S = ISLE.S; if (on(S) && (w.a === S.player || w.b === S.player)) meet(S, w.a === S.player ? w.b : w.a, 'war'); });
+  if (ISLE.on) ISLE.on('nation-born', e => { const S = ISLE.S; if (!on(S) || e.id == null || e.id === S.player || book(S).all) return; if (e.from != null && (e.from === S.player || book(S).met[e.from] != null)) meet(S, e.id, 'born', true); });
+  ISLE.Known = { C, on, meet, sweep, tick, pack, unpack, gap2, hint, book };
+})(typeof window !== 'undefined' ? window : globalThis);

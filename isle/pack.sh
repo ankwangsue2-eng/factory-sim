@@ -10,6 +10,7 @@ import os,json,re
 from PIL import Image
 A='/home/claude/isle/assets/cut';O=os.environ['O']+'/assets/';G={}; NEW=bool(re.search(r'NEWSOL == null\) I\.NEWSOL = 1',open('/home/claude/isle/js/folk.js',encoding='utf-8').read()))
 for f in sorted(os.listdir(A)):
+    if re.match(r'wks_(smith|\w+_night)',f): continue # 마을 시장·배움집은 낮 그림만(js/townsee.js)
     if re.match(r'dig_\w+_[02]\.',f): continue # 캐는 곳 세 단계 가운데 갓 지은 모습(_1)만 씀(js/mines.js pic)
     if re.match(r'folk_[gkpq]\d',f): continue # 얼굴 위에 얹던 투구·관·두건·머리띠: 이제 안 씀(2027-01-01)
     if re.match(r'(unitw?|folkm_h\d+)_|folkm_h' if NEW else r'(bsolw?|gun|tnk)_',f): continue # 병사 그림 두 벌 가운데 안 쓰는 벌(js/folk.js 의 NEWSOL)
@@ -21,7 +22,7 @@ import re
 L=G.pop('card',[]); C={}
 js=''.join(open('/home/claude/isle/js/'+f,encoding='utf-8').read() for f in os.listdir('/home/claude/isle/js') if f.endswith('.js'))+open('/home/claude/isle/index.html',encoding='utf-8').read()
 part=set(re.findall(r"['\"`]([a-z]{2,})(?:['\"`] *\+|\$\{)",js)) # 'bwall' + … 처럼 이어 만드는 앞머리
-ONLY='bdr clm emo icb icr ics ict icz veh ssn ngt sky2 wth ftr ftx hlp mdl lnk wrk rvl rel rdo drm anf slim trn trp med ppl ctr pnl bfo2 gat sol gun shp ocn wkr wlw wks bsg wld trv hil rvr wsg ltr hdr inh crt vdc bsi hfx fst capt captw fall fallw ldr fal rst gin arw smf cld sct unk efx ric szn sgn omn vat hvn wav plt mts flg'.split() # 'ic'+… 같은 다른 코드와 앞 글자만 같은 것: 코드에 'ics_' 처럼 그대로 적힐 때만 묶음
+ONLY='bdr clm emo icb icr ics ict icz veh ssn ngt sky2 wth ftr ftx hlp mdl lnk wrk rvl rel rdo drm anf slim trn trp med ppl ctr pnl bfo2 gat sol gun shp ocn wkr wlw wks bsg wld trv hil rvr wsg ltr hdr inh crt vdc bsi hfx fst capt captw fall fallw ldr fal rst gin arw smf cld sct unk efx ric szn sgn omn vat hvn wav plt mts flg clb how exp lux'.split() # 'ic'+… 같은 다른 코드와 앞 글자만 같은 것: 코드에 'ics_' 처럼 그대로 적힐 때만 묶음
 off=[] if os.environ.get('ALLIMG') else [k for k in G if k not in FIRST+SOON and not re.search(r"['\"`/.]"+k+'_',js) and (k in ONLY or not any(k.startswith(q) for q in part))]
 print('안 묶음(코드가 아직 안 부름):',sum(len(G.pop(k)) for k in off),'장',' '.join(off))
 for k in ('bsol','bsolw','gun','tnk'): # 병사는 시대마다 한 장: 그 시대가 될 때 받음(pack_loader.js armyArt)

@@ -135,7 +135,7 @@
   const NAMES = ['가온이', '도담이', '마루', '보미', '새벽이', '아람이', '단비', '버들이', '솔이', '여울이', '차돌이', '하늬', '두루', '미르', '바우', '소담이', '이슬이', '잔디', '초롱이', '한결이', '너울이', '달래', '들메', '무던이', '별이', '참이', '오름이', '우물이', '자갈이', '콩새'];
   const GRP = ['', '이웃', '벗', '앙숙', '강한이웃', '약한이웃', '적', '이웃2'];
   const WORD = { 신하: ['어른', '신하', '비서'], 궁: ['큰 움막', '궁', '관저'], 사신: ['심부름꾼', '사신', '대사'] }; // 원시, 고대~산업, 세계대전기~현대
-  const far = (S, a, b) => !!S.wide && !!ISLE.People && ISLE.People.apart(S, a, b); // 배를 몰라 아직 못 만난 바다 건너 나라(나뉜 땅에서만)
+  const far = (S, a, b) => (!!S.wide || ISLE.FOG === true) && !!ISLE.People && ISLE.People.apart(S, a, b); // 배를 몰라 아직 못 만난 바다 건너 나라(나뉜 땅에서만)
   function others(S, n) { return S.nations.filter(o => o.alive && o.id !== n.id && !far(S, n.id, o.id)); }
   function strength(o) { return num(o.army) + num(o.pop) * .02; }
   function fill(S, n, need, R, d) { // d:{ids,w} 를 채움. 못 채우면 false
