@@ -106,6 +106,7 @@
   const N2 = { dm: 1.05, good: 1.5, poor: .7, cap: 1.8, star: .05, ace: 1, pin: 1.5, cost: 35, back: .8, lv: .35, lh: .35, hb: [.09, .2, .04, .08, .08, .04, .24] };
   // 플레이어가 누를 때 상대 [체력, 힘]: 작은/큰 × 우리가 칠 때/지킬 때, 결투, 바깥 침략, 장수 없는 도적
 const SOFT = { smA: [.88, .92], smD: [.81, .89], bigA: [.625, .845], bigD: [.64, .87], duelA: [.84, .9], duelD: [.72, .85], raid: [.74, .92], noneA: [.97, .95], noneD: [.93, .94] };
+  const EVEN = { hp: .05, atk: .03, wall: .1, wallAtk: .06 }; // 병사가 비슷한데(0.8~1.25배) 우리가 큰 싸움을 걸 때 더 낮추는 몫, wall은 성벽 위 활잡이가 있을 때 더. 1.75배 넘게 차이 나면 0
   const stars = p => ISLE.People && ISLE.People.stars ? ISLE.People.stars(p) : 0; // 살아남은 싸움 수 → 별은 people.js에서만 셈
 
   /* ---------- 특기 ---------- k: atk 한 명, area 주변까지, self 자기·옆 사람, ally 동료에게 */
@@ -213,9 +214,10 @@ const SOFT = { smA: [.88, .92], smD: [.81, .89], bigA: [.625, .845], bigD: [.64,
     const lv = ids => { const l = (ids || []).map(i => typeof i === 'object' ? i : S && S.people && S.people.find(p => p.id === i)).filter(Boolean).map(p => p.level || 1); return l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0; };
     const ready = s => { const n = S && S.nations && S.nations.find(q => q.id === req[s]); return n ? Math.sqrt((1 + (n.drill || 0) / 400) * (s === 'def' && n.guard > S.year ? 1.15 : 1)) : 1; }; // 훈련·지키기: 체력은 이기고 지는 데 더 크게 먹혀서 제곱근(맡긴 싸움과 비슷하게)
     const soft = raid ? SOFT.raid : none ? SOFT[ps === 'att' ? 'noneA' : 'noneD'] : SOFT[(sm === 'duel' ? 'duel' : sm ? 'sm' : 'big') + (ps === 'att' ? 'A' : 'D')];
-    const la = lv(req.attHeroes), ld = lv(req.defHeroes), str = s => clamp(Math.pow(2, (s === 'att' ? 1 : -1) * (sm === 'duel' ? 0 : rt) * .13), .8, 1.25) * (ps && s !== ps ? soft[0] : 1) * ready(s);
+    const even = ps === 'att' && !sm && !raid ? clamp((.8 - Math.abs(rt)) / .45, 0, 1) : 0, wa = wl > 1 ? 1 : 0, ease = [1 - even * (EVEN.hp + EVEN.wall * wa), 1 - even * (EVEN.atk + EVEN.wallAtk * wa)];
+    const la = lv(req.attHeroes), ld = lv(req.defHeroes), str = s => clamp(Math.pow(2, (s === 'att' ? 1 : -1) * (sm === 'duel' ? 0 : rt) * .13), .8, 1.25) * (ps && s !== ps ? soft[0] * ease[0] : 1) * ready(s);
     for (const s of ['att', 'def']) B.units.push(...team(B, req, S, s, num(s), str(s), (s === 'att' ? la || ld : ld || la) || 5, rnd, s === 'def' && wl > 1 && !sm ? wl - 1 : 0)); // 성벽 2단 활잡이 하나, 3단 둘
-    if (ps) for (const u of B.units) if (u.side !== ps) u.atk = Math.max(1, Math.round(u.atk * soft[1]));
+    if (ps) for (const u of B.units) if (u.side !== ps) u.atk = Math.max(1, Math.round(u.atk * soft[1] * ease[1]));
     B.vice = {}; for (const s of ['att', 'def']) { const l = B.units.filter(u => u.side === s && !u.boss && u.hid != null).sort((a, b) => b.star - a.star || b.level - a.level); B.vice[s] = l.length ? l[0].id : null; } // 부장: 별 많은 장수, 같으면 단 높은 장수
     B.ace = {}; for (const s of ['att', 'def']) { const l = B.units.filter(u => u.side === s && u.star).sort((a, b) => b.star - a.star || b.level - a.level); B.ace[s] = l.length ? l[0].id : null; } // 피해 덤은 한 편에 별이 가장 많은 한 사람만
     B.cap = !!(city && (city.capital || (S.nations || []).some(n => n.id === req.def && n.capital === city.id))); B.stood = {};
@@ -586,5 +588,5 @@ const SOFT = { smA: [.88, .92], smD: [.81, .89], bigA: [.625, .845], bigD: [.64,
     while (!B.over && guard++ < 400) { if (B.ask) { flee(B, B.ask); break; } const n = aiNext(B, B.side, opt.brains && opt.brains[B.side]); if (n) { act(B, n.uid, n); const u = U(B, n.uid); if (u.alive && !u.acted) u.acted = true; } else endSide(B); }
     if (!B.over) finish(B, 'def', 'dusk', []); return B.over;
   }
-  ISLE.Battle = { create, moves, path, targets, forecast, act, endSide, aiNext, threat, intent, clone, flee, autoRun, result: B => B.over, unit: U, tileInfo: t => ({ name: TILE[t].n, cover: TILE[t].v, cost: TILE[t].c }), look, loseWhy, bossFate, stand, canCap, skillCost: costOf, WIN, V2: { N: N2, SOFT }, coverAt: (B, t) => V2(B) ? HID[t] || 0 : TILE[t].v, skillInfo: id => SK[id] ? Object.assign({ id }, SK[id]) : null, healAmount: healAmt, rangeAt: rngAt, MAPS, FIELDS, SMALL, W, H };
+  ISLE.Battle = { create, moves, path, targets, forecast, act, endSide, aiNext, threat, intent, clone, flee, autoRun, result: B => B.over, unit: U, tileInfo: t => ({ name: TILE[t].n, cover: TILE[t].v, cost: TILE[t].c }), look, loseWhy, bossFate, stand, canCap, skillCost: costOf, WIN, V2: { N: N2, SOFT, EVEN }, coverAt: (B, t) => V2(B) ? HID[t] || 0 : TILE[t].v, skillInfo: id => SK[id] ? Object.assign({ id }, SK[id]) : null, healAmount: healAmt, rangeAt: rngAt, MAPS, FIELDS, SMALL, W, H };
 })(typeof window !== 'undefined' ? window : globalThis);
