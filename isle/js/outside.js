@@ -57,7 +57,7 @@
   // 우리 배가 돌아오면 카드 한 장. 이미 본 카드면 소식 띠로 크게
   const home = (S, n, cid, i, t, big, p) => { const me = n.id === S.player && !(S.clock && S.clock.mode === 'gap'); const got = me && ask(S, n, cid, i, p); if (!got) pstep(S, n, p, EV().shortOf(cid)); log(S, t, n.id, me && !got ? 2 : big); };
   function meet(S, n, i, R) { // 처음 만남: 새 물건과 병
-    if (i.found) return; i.found = Math.floor(S.year); const f = S.flags.sea = S.flags.sea || { n: {} };
+    if (i.found) return; i.found = Math.floor(S.year); const f = S.flags.sea = S.flags.sea || { n: {} }; if (ISLE.Culture) i.like = clamp(num(i.like) + 3 * ISLE.Culture.pow(n, 'guest'), -100, 100); ISLE.emit('isle-met', { nation: n.id, isle: i.id });
     log(S, `${josa(n.name, '이')} 바깥 섬 ${josa(i.name, '을')} 알게 되었다.` + (i.kind === '빈섬' ? ' 사는 사람은 없었다.' : ` ${josa(i.goods, '이')} 나는 곳이다.`), n.id, 1);
     if (S.album) S.album.push({ y: Math.floor(S.year), t: josa(i.name, '을') + ' 처음 만난 날', k: 'explore' });
     if (i.kind !== '빈섬' && R.chance(n.era >= 5 ? .05 : .22)) { const cs = S.cities.filter(c => c.nation === n.id && !c.ruined && c.port); if (cs.length && ISLE.World && ISLE.World.startDisaster) { const c = R.pick(cs); ISLE.World.startDisaster(S, 'plague', c.id, .8); log(S, `${i.name}에 다녀온 뱃사람을 따라 ${c.name}에 낯선 병이 들어왔다.`, n.id, 1); } }

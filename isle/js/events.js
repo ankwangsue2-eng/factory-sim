@@ -348,7 +348,7 @@
   function paths(S) {
     S = S || ISLE.S; if (!S) return []; (S.pending || []).forEach(backOf); const nm = ISLE.EV_NAME || {};
     return book(S).l.map(p => { const c = card(p.c); return { id: p.id, name: p.nm || nm[p.c] || (c ? String(p.s[0].T).split(' ').pop() : '옛일'), open: waits(S, p.id), last: p.m, steps: show(p) }; })
-      .filter((p, i) => p.open || book(S).l[i].s.length > 1 && !dull(book(S).l[i])).sort((a, b) => b.last - a.last || b.id - a.id);
+      .filter((p, i) => p.open || book(S).l[i].s.length > 1 && !dull(book(S).l[i])).sort((a, b) => b.last - a.last || b.id - a.id).concat(ISLE.Culture ? ISLE.Culture.steps(S) : []).sort((a, b) => b.last - a.last); // 문화가 자라 온 길도 같은 줄로
   }
   // ---------- 고른 뒤 ----------
   function later(S, n, c, d, list, label, R, a0, pid) { // pid: 내가 고른 길의 번호. 뒤에 올 일을 몇 개 걸었는지 돌려줌
