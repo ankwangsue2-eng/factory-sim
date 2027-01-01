@@ -152,16 +152,17 @@
   // 병과는 기술이 나온 뒤에만: 아직이면 활잡이는 곤봉꾼으로, 그 밖은 앞 시대 무기로
   const NEED = { fast1: ['horse', 'cav'], siege3: ['cannon'], range3: ['powder'], siege5: ['tank'], fast5: ['car'], fast6: ['tank', 'plane'] };
   function kit(S, nat, c, era) { if (era < 1) { const b = ISLE.People && ISLE.People.bow; return { cls: c === 'range' && S && b && !b(S, 0) ? 'melee' : c, era }; } const q = NEED[c + era]; return { cls: c, era: q && nat && nat.techs && !q.some(t => nat.techs.includes(t)) ? era - 1 : era }; }
-  function team(B, req, S, side, n, str, avg, rnd) {
+  const WX = .45; // 성벽 활잡이는 반쪽 힘(온전한 한 명이면 3단 성을 칠 때 이길 확률이 65%에서 17%로 뚝 떨어짐)
+  function team(B, req, S, side, n, str, avg, rnd, bows) {
     const ids = (side === 'att' ? req.attHeroes : req.defHeroes) || [], ppl = (S && S.people) || [], nid = req[side], nat = S && S.nations && S.nations.find(q => q.id === nid);
     const era = B.era[side], color = nat ? nat.color : side === 'att' ? 0 : 1, out = [], hs = ids.map(i => typeof i === 'object' ? i : ppl.find(p => p.id === i)).filter(p => p && p.died == null).slice(0, n);
     let bi = hs.findIndex(p => p.ruler || (nat && nat.ruler === p.id)); if (bi < 0) bi = 0;
     hs.forEach((p, i) => out.push(mkUnit({ id: side[0] + i, hid: p.id, name: p.name, side, nation: nid, ...kit(S, nat, CLS.includes(p.cls) ? p.cls : 'melee', era), level: clamp(p.level || 1, 1, 30), str, boss: i === bi, exp: (p.exp || 0) % 100, face: p.face, sex: p.sex, color, trait: p.trait, friends: p.friends, foes: p.foes, house: p.house })));
     const want = B.field === 'castle' && side === 'att' ? ['melee', 'siege', 'guard', 'range', 'fast', 'medic'] : rnd.chance(.5) ? ['guard', 'range', 'melee', 'fast', 'medic', 'siege'] : ['guard', 'range', 'fast', 'melee', 'siege', 'medic'], cnt = {}; for (let i = want.length; i--;) if (kit(S, nat, want[i], era).cls !== want[i]) want.splice(i, 1);
     out.forEach(u => cnt[u.cls] = (cnt[u.cls] || 0) + 1);
-    while (out.length < n) {
-      const c = want.slice().sort((a, b) => (cnt[a] || 0) - (cnt[b] || 0) || want.indexOf(a) - want.indexOf(b))[0]; cnt[c] = (cnt[c] || 0) + 1;
-      const i = out.length; out.push(mkUnit({ id: side[0] + i, name: ISLE.clsName(c, kit(S, nat, c, era).era) + ' ' + (cnt[c] > 1 ? cnt[c] + '대장' : '대장'), side, nation: nid, ...kit(S, nat, c, era), level: clamp(Math.round(avg - 1), 1, 30), str, boss: !i, face: hash(B.id + side + i) % 99999, sex: 'm', color }));
+    while (out.length < Math.min(7, n + bows)) {
+      const c = out.length >= n && kit(S, nat, 'range', era).cls === 'range' ? 'range' : want.slice().sort((a, b) => (cnt[a] || 0) - (cnt[b] || 0) || want.indexOf(a) - want.indexOf(b))[0]; cnt[c] = (cnt[c] || 0) + 1;
+      const i = out.length, x = i >= n ? WX : 1; out.push(mkUnit({ id: side[0] + i, name: ISLE.clsName(c, kit(S, nat, c, era).era) + ' ' + (cnt[c] > 1 ? cnt[c] + '대장' : '대장'), side, nation: nid, ...kit(S, nat, c, era), level: clamp(Math.round(avg - 1), 1, 30), str: str * x, boss: !i, face: hash(B.id + side + i) % 99999, sex: 'm', color })); if (x < 1) { const u = out[i]; u.atk = Math.round(u.atk * .55); u.name = '성벽 ' + ISLE.clsName(u.cls, u.era); }
     }
     return out;
   }
@@ -191,15 +192,16 @@
     B.goal = { kind: g.kind, att: txt[0], def: txt[1], cell: c ? { x: c[0], y: c[1] } : null, score: { att: 0, def: 0 }, need: 3 };
     if (c && g.kind === 'seize') B.tiles[c[1] * W + c[0]] = 'throne'; else if (c && g.kind === 'protect') B.tiles[c[1] * W + c[0]] = 'camp'; else if (c && g.kind === 'escape') B.tiles[c[1] * W + c[0]] = 'road';
     const city = S && S.cities && req.city != null && (typeof req.city === 'object' ? req.city : S.cities.find(q => q.id === req.city)), wl = clamp(city && city.wall || 0, 0, 3);
-    B.tiles.forEach((t, i) => { if (t === 'gate') B.props.push({ id: 'g' + i, prop: true, kind: 'gate', side: 'def', name: top >= 5 ? '바리케이드' : top ? '성문' : '울타리 문', x: i % W, y: i / W | 0, hp: 18 + wl * 4, mhp: 18 + wl * 4, def: 2, alive: true }); });
+    B.tiles.forEach((t, i) => { if (t === 'gate') B.props.push({ id: 'g' + i, prop: true, kind: 'gate', side: 'def', name: top >= 5 ? '바리케이드' : top ? '성문' : '울타리 문', x: i % W, y: i / W | 0, hp: 18 + wl * 6, mhp: 18 + wl * 6, def: 2, alive: true }); });
     if (g.kind === 'protect') B.props.push({ id: 'store', prop: true, kind: 'store', side: 'def', name: top >= 5 ? '보급 창고' : '곡식 창고', x: c[0], y: c[1], hp: sm ? (req.att === -2 ? 56 : 40) : 60, mhp: sm ? (req.att === -2 ? 56 : 40) : 60, def: 2, alive: true });
     // 사람 수와 힘: 병력 비로 한 명 더·덜, 남는 차이는 체력으로
     const tA = Math.max(1, req.attTroops || 1), tD = Math.max(1, req.defTroops || 1), rt = Math.log2(tA / tD), big = Math.max((req.attHeroes || []).length, (req.defHeroes || []).length) >= 5 ? 5 : 4;
     const raid = !sm && req.att < 0, none = sm && !((ps === 'att' ? req.defHeroes : req.attHeroes) || []).length; if (raid && !opt.brain) B.foeBrain = 'normal'; B.garrison = !sm && rt > .55; // 지키는 쪽이 많이 적으면 버티기
     const num = s => sm ? clamp(Math.max(3, big === 5 ? 4 : Math.max((req.attHeroes || []).length, (req.defHeroes || []).length)) + (sm !== 'duel' && (s === 'att' ? rt : -rt) > 1.2 ? 1 : 0), 3, 4) : clamp(big + (s === 'att' ? 1 : -1) * (rt > 1.2 ? 1 : rt < -1.2 ? -1 : 0) + (ps && s !== ps ? 1 : 0), 3, ps && s !== ps ? 6 : 5);
     const lv = ids => { const l = (ids || []).map(i => typeof i === 'object' ? i : S && S.people && S.people.find(p => p.id === i)).filter(Boolean).map(p => p.level || 1); return l.length ? l.reduce((a, b) => a + b, 0) / l.length : 0; };
-    const la = lv(req.attHeroes), ld = lv(req.defHeroes), str = s => clamp(Math.pow(2, (s === 'att' ? 1 : -1) * (sm === 'duel' ? 0 : rt) * .13), .8, 1.25) * (ps && s !== ps ? (raid ? ENR : none ? (ps === 'att' ? 1.06 : g.kind === 'protect' ? .98 : ENN) : sm ? ENS : EN) : 1);
-    for (const s of ['att', 'def']) B.units.push(...team(B, req, S, s, num(s), str(s), (s === 'att' ? la || ld : ld || la) || 5, rnd));
+    const ready = s => { const n = S && S.nations && S.nations.find(q => q.id === req[s]); return n ? Math.sqrt((1 + (n.drill || 0) / 400) * (s === 'def' && n.guard > S.year ? 1.15 : 1)) : 1; }; // 훈련·지키기: 체력은 이기고 지는 데 더 크게 먹혀서 제곱근(맡긴 싸움과 비슷하게)
+    const la = lv(req.attHeroes), ld = lv(req.defHeroes), str = s => clamp(Math.pow(2, (s === 'att' ? 1 : -1) * (sm === 'duel' ? 0 : rt) * .13), .8, 1.25) * (ps && s !== ps ? (raid ? ENR : none ? (ps === 'att' ? 1.06 : g.kind === 'protect' ? .98 : ENN) : sm ? ENS : EN) : 1) * ready(s);
+    for (const s of ['att', 'def']) B.units.push(...team(B, req, S, s, num(s), str(s), (s === 'att' ? la || ld : ld || la) || 5, rnd, s === 'def' && wl > 1 && !sm ? wl - 1 : 0)); // 성벽 2단 활잡이 하나, 3단 둘
     // 자리: 앞줄(창·칼·말), 뒷줄(활·포·치료)
     const taken = new Set(B.props.map(p => p.y * W + p.x)); if (c) taken.add(c[1] * W + c[0]);
     for (const s of ['att', 'def']) {

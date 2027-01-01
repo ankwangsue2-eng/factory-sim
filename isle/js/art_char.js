@@ -469,7 +469,7 @@
   }
 
   // ───────── 바깥에 주는 함수 ─────────
-  const cache = new Map(), counts = {}, LIM = { u: 90, b: 14, p: 160, w: 200 };
+  const cache = new Map(), counts = {}, LIM = { u: 64, b: 14, p: 64, w: 64 };
   function memo(kind, key, f) { key = kind + key; if (cache.has(key)) { const v = cache.get(key); cache.delete(key); cache.set(key, v); return v; } const v = f(); cache.set(key, v); counts[kind] = (counts[kind] || 0) + 1; if (counts[kind] > LIM[kind]) for (const k of cache.keys()) if (k[0] === kind) { cache.delete(k); counts[kind]--; break; } return v; }
   A.clearChar = () => { cache.clear(); for (const k in counts) delete counts[k]; }; // 그림(IMG)을 나중에 넣었을 때 부름
   const lazy = (n, f) => { const a = new Array(n); for (let i = 0; i < n; i++) { let v; Object.defineProperty(a, i, { enumerable: true, configurable: true, get: () => v || (v = f(i)) }); } return a; };
