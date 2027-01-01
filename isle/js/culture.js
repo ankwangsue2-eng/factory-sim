@@ -220,7 +220,7 @@
   // ───────── 기념일 ─────────
   const CROSS = (S, a, b) => { const k = Math.max(Math.abs(a.x - b.x), Math.abs(a.y - b.y)); for (let i = 1; i < k; i++) if (S.base[Math.round(a.y + (b.y - a.y) * i / k) * W + Math.round(a.x + (b.x - a.x) * i / k)] === T.MOUNT) return true; return false; };
   const DW = { // 지금 사실이면 까닭 글, 아니면 ''
-    day_snow: (S, n, l) => S.flags.cold && l.some(c => landOf(S, c).snow) ? '추운 때를 함께 나서' : '', day_fish: (S, n, l) => l.filter(c => c.port).length > 3 ? '바닷가 마을이 많아서' : '',
+    day_snow: (S, n, l) => S.flags.cold ? '추운 때를 함께 나서' : l.some(c => landOf(S, c).snow) ? '눈 땅에 마을이 있어서' : '', day_fish: (S, n, l) => l.filter(c => c.port).length > 3 ? '바닷가 마을이 많아서' : '',
     day_hill: (S, n, l) => { const q = S.cities[n.capital]; return q && l.some(c => c !== q && c.isle === q.isle && CROSS(S, q, c)) ? '산 너머에 마을이 생겨서' : ''; },
     day_volc: (S, n) => ev(n, 'volcano', '화산이 터져서'), day_dike: (S, n) => ev(n, 'flood', '물난리를 겪어서'), day_fire: (S, n) => ev(n, 'fire', '큰불을 겪어서'), day_quake: (S, n) => ev(n, 'quake', '지진을 겪어서'), day_bowl: (S, n) => ev(n, 'famine', '굶던 때를 겪어서'),
     day_heal: (S, n) => S.disasters.some(d => d.kind === 'plague' && d.nation === n.id && d.until > S.year) ? '' : ev(n, 'plague', '돌림병이 끝나서'), day_win: (S, n) => ev(n, 'win', '전쟁에서 이겨서'), day_back: (S, n) => ev(n, 'back', '나라를 되찾아서'),

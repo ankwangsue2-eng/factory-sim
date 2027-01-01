@@ -82,10 +82,13 @@
       own(S, i, n); i.p = v.p; i.pop = firstPop(v.size); home(S, n, 'voy_settle', i, `${josa(n.name, '이')} ${i.name}에 마을을 세웠다. 개척지가 생겼다.`, 1, v.p); return;
     }
     if (v.goal === 'trade') { i.like = clamp(num(i.like) + 8 * v.size, -100, 100); eff(S, n.id, `돈+${1 + v.size} 학문+1`); if (i.like < -30) { eff(S, n.id, '돈-2'); pstep(S, n, v.p, '짐을 바다에 버렸다'); log(S, `${i.name} 사람들이 ${n.name} 배의 짐을 바다에 던졌다.`, n.id, 0); } else home(S, n, 'voy_trade', i, `${n.name}의 배가 ${i.name}에서 ${josa(i.goods, '을')} 가득 싣고 왔다.`, 0, v.p); if (i.goods === '감자' && !S.flags.potato && n.era >= 2) { S.flags.potato = 1; ask(S, n, 'new_crop', i, v.p); } return; }
-    // 정복
-    const p = winP(S, n, i, v.size);
+    // 정복. 우리 배면 바닷가 싸움으로(직접 싸우기·맡기기, seasky.js)
+    if (mine && ISLE.Seasky && ISLE.Seasky.isleWar(S, v, i, n)) return; const p = winP(S, n, i, v.size);
     if (i.owner >= 0 && i.owner !== n.id) { const o = nat(S, i.owner); if (o) { EV().touch(S, n.id, o.id, -20, josa(i.name, '을') + ' 노린 일', -5); } }
-    if (R.chance(p)) { own(S, i, n); i.p = v.p; i.like = -50; i.mood = 25; eff(S, n.id, '돈+2 모두-1'); home(S, n, 'voy_win', i, `${josa(n.name, '이')} ${josa(i.name, '을')} 힘으로 차지했다. 섬 사람들은 산으로 들어갔다.`, 1, v.p); }
+    fight(S, n, i, v, R.chance(p));
+  }
+  function fight(S, n, i, v, won) { // 차지하러 간 싸움의 끝
+    if (won) { own(S, i, n); i.p = v.p; i.like = -50; i.mood = 25; eff(S, n.id, '돈+2 모두-1'); home(S, n, 'voy_win', i, `${josa(n.name, '이')} ${josa(i.name, '을')} 힘으로 차지했다. 섬 사람들은 산으로 들어갔다.`, 1, v.p); }
     else { i.like = -70; i.foe = n.id; i.fp = v.p; eff(S, n.id, '군대-1 민심-1 돈-1'); home(S, n, 'voy_lose', i, `${i.name}에 내린 ${n.name} 군대가 쫓겨 돌아왔다. 배가 떠날 때보다 가벼웠다.`, 1, v.p); }
   }
   // 화면의 숫자(nums.js)와 진짜 셈이 같이 씀: 섬을 차지할 확률, 첫 겨울을 못 넘길 확률, 처음 사람 수
@@ -138,13 +141,13 @@
       }
     }
     // 미움이 쌓인 큰 나라가 쳐들어옴
-    for (const i of S.isles) if (i.found && i.owner < 0 && (i.kind === '제국' || i.kind === '나라') && i.like < -18 && i.era >= 1 && ports.length && P(i.kind === '제국' ? .014 : .007)) {
+    for (const i of S.isles) if (i.found && i.owner < 0 && (i.kind === '제국' || i.kind === '나라') && !(i.pal >= 0) && i.like < -18 && i.era >= 1 && ports.length && P(i.kind === '제국' ? .014 : .007)) {
       const f = i.foe != null && ports.find(q => q.id === i.foe), n = f || R.pick(ports); i.like = -10; const card = EV().card('invasion'); if (card) ask(S, n, 'invasion', i, f ? i.fp : undefined); log(S, `${i.name}의 큰 배들이 ${n.name} 앞바다에 나타났다.`, n.id, 2);
     }
     // 개척지
     for (const i of S.isles) if (i.owner >= 0) {
       const n = nat(S, i.owner); if (!n || !n.alive) { free(S, i, 'peace'); continue; }
-      const age = y - i.since; i.pop = Math.min(4000 * i.size * (1 + n.era), num(i.pop) * Math.pow(1 + .012 + .004 * n.era, dt)); n.gold += Math.min(num(n.gold) * .004 + .2 * i.size, 40) * dt;
+      const age = y - i.since; i.pop = Math.min(4000 * i.size * (1 + n.era), num(i.pop) * Math.pow(1 + .012 + .004 * n.era, dt)); n.gold += (Math.min(num(n.gold) * .004 + .2 * i.size, 40) + (ISLE.Seasky ? ISLE.Seasky.isleGold(S, n, i) : 0)) * dt;
       i.mood = clamp(num(i.mood) - (.12 + (n.era >= 4 ? .35 : 0) + (n.happy < 40 ? .2 : 0)) * dt, 0, 100);
       if (age > 25 && i.mood < 45 && P(n.era >= 6 ? .06 : .015)) { i.mood = 55; if (!ask(S, n, 'colony_free', i, i.p) && !ask(S, n, 'colony_free2', i, i.p)) free(S, i, 'peace'); }
     }
@@ -163,7 +166,7 @@
     const q = { id: 900000 + num(S.tick), att: -2, def: n.id, city: null, near: c.id, attHeroes: [], defHeroes: l, attTroops: Math.max(12, Math.round(def * clamp(edge, .35, 2.2) * R.range(.8, 1.25) * (i.kind === '제국' ? 1.2 : 1))), defTroops: def, field: field || 'coast', season: ISLE.SEASON(S.month || 0), eraA: S.flags.sea.raid.era, eraD: clamp(n.era, 0, 6), reason: `옛일을 갚겠다며 ${josa(i.name, '이')} ${c.name} 앞바다로 쳐들어왔다.`, last: false, war: -1, y: S.year };
     S.battles.push(q); ISLE.emit('battle', q); return q;
   }
-  function odds(S, q) { const lv = q.defHeroes.reduce((a, h) => { const p = per(S, h); return a + (p ? p.level * .012 + .02 : 0); }, 1), att = q.attTroops * EP[q.eraA] * 1.12, d = nat(S, q.def), def = q.defTroops * EP[q.eraD] * lv * (.7 + num(d && d.unity) / 300) * 1.08 * (1 + num(d && d.drill) / 400) * (d && d.guard > S.year ? 1.15 : 1); // 훈련·지키기도 똑같이 먹힘
+  function odds(S, q) { const lv = q.defHeroes.reduce((a, h) => { const p = per(S, h); return a + (p ? p.level * .012 + .02 : 0); }, 1), att = q.attTroops * EP[q.eraA] * 1.12, d = nat(S, q.def), def = q.defTroops * (ISLE.Seasky ? ISLE.Seasky.guard(S, q) : 1) /* 바닷가 포와 편이 된 섬 */ * EP[q.eraD] * lv * (.7 + num(d && d.unity) / 300) * 1.08 * (1 + num(d && d.drill) / 400) * (d && d.guard > S.year ? 1.15 : 1); // 훈련·지키기도 똑같이 먹힘
     return { att: Math.round(att), def: Math.round(def), chance: clamp(1 / (1 + Math.pow(def / Math.max(1, att), 1.9)), .05, .95) }; }
   function solve(S, q) { const R = hashR(S, 73, q.id), w = R.chance(odds(S, q).chance), fate = {}, exp = {}, kills = {}; q.defHeroes.forEach(h => { exp[h] = 35 + (w ? 0 : 25); kills[h] = R.int(w ? 2 : 3); if (R.chance(w ? .4 : .1)) fate[h] = R.chance(.25) ? 'dead' : 'wound'; }); return { winner: w ? -2 : q.def, fate, exp, kills, turns: 6 + R.int(4), fled: false, lossA: w ? .12 : .35, lossD: w ? .32 : .12 }; }
   function after(S, q, r) {
@@ -176,8 +179,8 @@
   }
   const P = ISLE.People; if (P && !P.outsideReady) { // people.js의 세 함수가 att === -2 를 만나면 여기로
     const a = P.preview, b = P.autoResolve, c = P.applyBattle; P.outsideReady = true;
-    P.preview = (q, S) => q.att === -2 ? odds(S || ISLE.S, q) : a(q, S); P.autoResolve = (q, S) => q.att === -2 ? solve(S || ISLE.S, q) : b(q, S); P.applyBattle = (q, r, S) => q.att === -2 ? after(S || ISLE.S, q, r) : c(q, r, S);
+    const sea = q => q.def === -2 && q.isle != null && ISLE.Seasky ? ISLE.Seasky.war3 : null; /* 우리가 바깥 섬을 치는 싸움(seasky.js) */ P.preview = (q, S) => q.att === -2 ? odds(S || ISLE.S, q) : sea(q) ? sea(q).preview(q, S || ISLE.S) : a(q, S); P.autoResolve = (q, S) => q.att === -2 ? solve(S || ISLE.S, q) : sea(q) ? sea(q).solve(q, S || ISLE.S) : b(q, S); P.applyBattle = (q, r, S) => q.att === -2 ? after(S || ISLE.S, q, r) : sea(q) ? sea(q).apply(q, r, S || ISLE.S) : c(q, r, S);
   }
-  ISLE.Outside = { raid, nation, send, can, ship: (n, S) => ship(n, S), free, own, meet, ask, SHIP, goalOf, winP, winterP, firstPop };
+  ISLE.Outside = { fight, raid, nation, send, can, ship: (n, S) => ship(n, S), free, own, meet, ask, SHIP, goalOf, winP, winterP, firstPop };
   ISLE.addSys({ name: 'outside', order: 55, init, tick });
 })(typeof window !== 'undefined' ? window : globalThis);

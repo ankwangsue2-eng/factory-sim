@@ -13,7 +13,8 @@
   // ui.js 보다 먼저 들으므로 여기서 고친 stop 을 ui.js 가 그대로 따름
   ISLE.on('warn', w => { if (!w) return; if (w.k === 'war') w.stop = !!opt('war'); else if ((w.k === 'town' || w.k === 'split') && opt('town')) w.stop = true; });
   // ── 살필 일 ──
-  function todo() { if (!live() || me().camp) return []; const o = (W().warnings() || []).map(w => ({ key: w.k + w.id + w.lv, k: w.k, id: w.id, at: w.at, t: w.t, lv: w.lv, w })); const up = o.filter(x => x.lv > 1), low = o.filter(x => x.lv < 2), add = [];
+  function todo() { if (!live() || me().camp) return []; const o = (W().warnings() || []).map(w => ({ key: w.k + w.id + w.lv, k: w.k, id: w.id, at: w.at, t: w.t, lv: w.lv, w })); const up = o.filter(x => x.lv > 1), add = [], S = ISLE.S, mild = x => x.k === 'town' && x.lv < 2, auto = S.flags.auto && S.flags.auto.calm; let low = o.filter(x => x.lv < 2 && !(mild(x) && (auto || city(x.id) && city(x.id).calm > S.year))); // 달래는 중이거나 맡겨 둔 마을은 다시 안 부름(곧 떠나려는 마을은 늘 부름)
+    if (ISLE.Manage && low.filter(mild).length > 1) { const n = own().filter(c => !c.capital && c.loyal < 40 && !(c.calm > S.year)).length, one = { key: 'sad' + Math.floor(S.year / 5), k: 'town', id: -1, at: 'sad', t: `화난 마을이 ${n}곳이에요. 한꺼번에 달랠 수 있어요`, lv: 1 }; low = low.filter(x => !mild(x)).concat(one); } // 여럿이면 하나로
     if (!o.some(x => x.at === 'rise')) for (const q of (W().eraList ? W().eraList() : []).filter(q => q.full)) { const c = city(q.id); if (c) add.push({ key: 'rise' + q.id, k: 'rise', id: q.id, at: 'rise', t: `${ISLE.josa(c.name, '이', '가')} 다음 시대로 오를 수 있어요`, lv: 1 }); } // 오를 마을
     const f = ISLE.Culture && ISLE.Culture.offer(); if (f) add.push({ key: 'cul' + me().cul.ne + Math.floor(me().cul.offer.till || 0), k: 'culture', id: -1, at: 'culture', t: '새 문화를 고를 수 있어요', lv: 1 }); return up.concat(add, low); }
   // ── 되돌리기 ── 누르기 바로 앞의 섬에서 바뀔 것만 담아 둠(nums.js 의 clone). 사람이 누른 때만, 진짜 섬에서만

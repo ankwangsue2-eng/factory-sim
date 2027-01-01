@@ -4,12 +4,12 @@
 //  seats(S,나라)→수  spots(S,마을)→[{k,t,cap,field,x,y,good,win}]  plan(S,나라,마을)→계획  chance(S,계획)→0~1  go(S,계획)→싸움이 날 때까지 적어 둠
 (function (root) {
   const ISLE = root.ISLE = root.ISLE || {}, J = (w, a, b) => ISLE.josa(w, a, b), cl = (v, a, b) => v < a ? a : v > b ? b : v, P = () => ISLE.People;
-  const SEATS = [[20, 12], [13, 9], [8, 7], [4, 5], [0, 4]], HEROES = 4, KEEP = 24, OLD = 50; // [마을 수, 나가는 사람]
+  const SEATS = [[20, 12], [13, 10], [8, 9], [4, 7], [0, 6]], HEROES = 4, KEEP = 24, OLD = 50; // [마을 수, 나가는 사람]
   const PARTS = [['few', '적게', .5], ['mid', '중간', .75], ['all', '모두', 1]];
   // 싸울 곳: cap 한꺼번에 서는 수. wide=사람 많은 쪽이 얻는 몫(마이너스면 적은 쪽), rest는 지키는 쪽 몫
   const SPOT = {
-    front: { t: '마을 앞', cap: 6, d: '지키는 쪽이 유리해요' }, field: { t: '넓은 들', cap: 8, f: 'plain', love: 'fast', d: '사람 많은 쪽, 말 탄 쪽이 유리' }, pass: { t: '좁은 고개', cap: 5, f: 'hill', love: 'range', d: '사람 적은 쪽, 활 든 쪽이 유리' },
-    forest: { t: '숲', cap: 6, f: 'forest', love: 'range', d: '활 든 쪽, 숨는 쪽이 유리' }, coast: { t: '바닷가', cap: 6, f: 'coast', d: '지키는 쪽이 유리해요' }
+    front: { t: '마을 앞', cap: 8, d: '지키는 쪽이 유리해요' }, field: { t: '넓은 들', cap: 8, f: 'plain', love: 'fast', d: '사람 많은 쪽, 말 탄 쪽이 유리' }, pass: { t: '좁은 고개', cap: 6, f: 'hill', love: 'range', d: '사람 적은 쪽, 활 든 쪽이 유리' },
+    forest: { t: '숲', cap: 8, f: 'forest', love: 'range', d: '활 든 쪽, 숨는 쪽이 유리' }, coast: { t: '바닷가', cap: 8, f: 'coast', d: '지키는 쪽이 유리해요' }
   };
   const nat = (S, i) => S.nations[i], towns = (S, n) => S.cities.filter(c => c.nation === n && !c.ruined), town = (S, i) => S.cities.find(c => c.id === i);
   const hash = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ h >>> 15) >>> 0; };
@@ -26,15 +26,17 @@
   const styleOf = N => (N && N.sty != null ? N.sty : N ? N.id : 0) % SYL.length;
   // 살아 있는 사람과 겹치지 않게, 되도록 첫 두 글자도 다르게
   function nameFor(S, N, sex, seed, used) { const y = SYL[styleOf(N)], e = y[sex === 'f' ? 3 : 2], h2 = new Set([...used].map(t => t.slice(0, 2))); let ok = ''; for (let k = 0; k < 80; k++) { const a = hash(seed + '/' + k), s = y[0][a % y[0].length] + y[1][(a >>> 7) % y[1].length] + e[(a >>> 15) % e.length]; if (BAD.test(s) || used.has(s)) continue; ok = ok || s; if (!h2.has(s.slice(0, 2))) { ok = s; break; } } ok = ok || y[0].slice(0, 2) + (hash(seed) % 90 + 10); used.add(ok); return ok; }
-  const stars = m => P() && P().stars ? P().stars({ vet: m.v || 0, kills: 0 }) : m.v > 4 ? 2 : m.v > 1 ? 1 : 0;
-  const ageOf = (S, m) => Math.max(0, Math.floor(S.year) - m.b), hurt = (S, m) => m.w != null && S.year - m.w < 1, fit = (S, m) => ageOf(S, m) < OLD && !hurt(S, m);
+  const Un = () => ISLE.Units && ISLE.Units.on() ? ISLE.Units : null, mineM = (S, m) => S.player >= 0 && (nat(S, S.player).men || []).includes(m); // 부대 뽑기(units.js). 꺼져 있으면 아래 모두 옛 그대로
+  const stars = m => Un() && ISLE.S && mineM(ISLE.S, m) ? (u => u ? Un().starOf(u, ISLE.S) : 0)(Un().unitOf(ISLE.S, m.i)) : P() && P().stars ? P().stars({ vet: m.v || 0, kills: 0 }) : m.v > 4 ? 2 : m.v > 1 ? 1 : 0;
+  const ageOf = (S, m) => Math.max(0, Math.floor(S.year) - m.b), hurt = (S, m) => m.w != null && S.year - m.w < 1, fit = (S, m) => ageOf(S, m) < OLD && !hurt(S, m) && !(Un() && mineM(S, m) && !Un().unitOf(S, m.i));
   const KINDS = ['guard', 'range', 'melee', 'fast', 'guard', 'siege', 'range', 'melee', 'medic'];
   const canK = (S, N, k) => k === 'range' ? N.era > 0 || !P().bow || P().bow(S, 0) : k === 'siege' ? N.era > 0 : true;
   // 명부 채우기: 마을마다 한 사람(전쟁 마을 3칸부터 둘). 세월이 훌쩍 흐르면 저절로 모두 새 사람
   function muster(S, nid) {
-    const N = nat(S, nid), want = Math.min(KEEP, seats(S, nid) + 6), ts = towns(S, nid).sort((a, b) => war(S, b) - war(S, a) || b.pop - a.pop || a.id - b.id); if (!ts.length) return N.men || [];
+    const N = nat(S, nid), want = Un() && nid === S.player ? Un().seats(S, nid) + 6 : Math.min(KEEP, seats(S, nid) + 6), ts = towns(S, nid).sort((a, b) => war(S, b) - war(S, a) || b.pop - a.pop || a.id - b.id); if (!ts.length) return N.men || [];
     const l = (N.men || []).filter(m => ageOf(S, m) < OLD && ts.some(c => c.id === m.c)), used = new Set(S.people.filter(p => p.died == null).map(p => p.name).concat(l.map(m => m.n))); let g = 0;
     const has = c => l.filter(m => m.c === c.id).length; for (let round = 1; l.length < want && round < 9; round++) for (const c of ts) { if (l.length >= want) break; if (has(c) >= round + (war(S, c) > 2 ? 1 : 0) || g++ > 80) continue; l.push(fresh(S, N, c, used, l)); }
+    if (Un() && nid === S.player) Un().seat(S, N, l, (c, k) => fresh(S, N, c, used, l, { k }));
     return N.men = l;
   }
   function fresh(S, N, c, used, l, o) { const i = N.menI = (N.menI || 0) + 1, h = hash(S.seed + '|' + N.id + '|' + c.id + '|' + i), x = h % 5 < 2 ? 'f' : 'm', ks = KINDS.filter(k => canK(S, N, k)), cnt = k => l.filter(m => m.k === k).length / KINDS.filter(q => q === k).length; return Object.assign({ i, n: nameFor(S, N, x, h, used), x, c: c.id, b: Math.floor(S.year) - 17 - (h >>> 7) % 20, k: ks.slice().sort((a, b) => cnt(a) - cnt(b) || KINDS.indexOf(a) - KINDS.indexOf(b))[0], v: 0, l: [] }, o); }
@@ -63,6 +65,7 @@
   // 무기 나누기. p.give={melee:2,…} 없으면 저절로: 저쪽에 강한 무기부터, 안 살폈으면 고르게
   function giveAuto(S, p) { const have = {}, g = {}; for (const k of WK) { have[k] = stock(S, k); g[k] = 0; } const men = p.men.map(i => manOf(S, i)).filter(m => m && WK.includes(m.k)); let w = null; const z = Object.assign({}, p, { give: g }), q = draft(S, z), f = foeKinds(S, q); if (f.ok) w = f.c; for (let i = 0; i < men.length; i++) { const ks = WK.filter(k => have[k] > g[k]); if (!ks.length) break; const sc = k => (w ? (w[BEAT[k]] || 0) * 1.2 - WK.filter(b => BEAT[b] === k).reduce((a, b) => a + (w[b] || 0), 0) * .6 : 0) - g[k] * (w ? 1.1 : 2) + men.filter(m => m.k === k).length * .3; g[ks.sort((a, b) => sc(b) - sc(a))[0]]++; } return g; }
   function armed(S, p) { // {사람 번호: [병과, 새 무기인가]}. 제 무기를 쓰던 사람부터 받음
+    if (Un()) { const o = {}; for (const i of p.men) { const m = manOf(S, i), u = m && Un().unitOf(S, i); if (m) o[i] = [m.k, u && Un().fresh(S, u) ? 1 : 0]; } return o; }
     const o = {}, men = p.men.map(i => manOf(S, i)).filter(Boolean), g = Object.assign({}, p.give || {}); for (const m of men) if (!WK.includes(m.k)) o[m.i] = [m.k, 1]; for (const m of men) if (!o[m.i] && g[m.k] > 0) { g[m.k]--; o[m.i] = [m.k, 1]; } for (const m of men) if (!o[m.i]) { const k = WK.find(k => g[k] > 0); if (k) { g[k]--; o[m.i] = [k, 1]; } else o[m.i] = [m.k, 0]; } return o; }
 
   /* ───────── 싸울 곳 ───────── */
@@ -89,7 +92,7 @@
   function swap(S, p, out, into) { const k = p.men.indexOf(out); if (k < 0 || !bench(S, p).some(m => m.i === into)) return false; p.men[k] = into; return true; }
   const card = (S, m, a) => ({ id: m.i, name: m.n, k: a ? a[0] : m.k, star: stars(m), home: (town(S, m.c) || {}).name || '', sex: m.x, arm: a ? a[1] : 1 });
   // 상대 병사: 저장하지 않고 그 자리에서
-  function foeMen(S, nid, n, seed) { const N = nat(S, nid), ts = N ? towns(S, nid) : []; if (!ts.length) return []; const used = new Set(S.people.filter(p => p.died == null).map(p => p.name).concat((nat(S, S.player) || {}).men ? nat(S, S.player).men.map(m => m.n) : [])), ks = KINDS.filter(k => canK(S, N, k)), off = hash(nid + '|' + seed) % ks.length, guns = Math.max(2, towns(S, nid).filter(c => war(S, c) > 0 && c.path === 'war').length); let g = 0; return Array.from({ length: n }, (_, i) => { const h = hash(nid + '|' + seed + '|' + i), x = h % 5 < 2 ? 'f' : 'm'; return { id: -1 - i - nid * 20, name: nameFor(S, N, x, h, used), k: ks[(off + i) % ks.length], star: 0, home: ts[h % ts.length].name, sex: x, arm: WK.includes(ks[(off + i) % ks.length]) ? g++ < guns ? 1 : 0 : 1 }; }); }
+  function foeMen(S, nid, n, seed) { const N = nat(S, nid), ts = N ? towns(S, nid) : []; if (!ts.length) return []; const used = new Set(S.people.filter(p => p.died == null).map(p => p.name).concat((nat(S, S.player) || {}).men ? nat(S, S.player).men.map(m => m.n) : [])), ks = Un() ? Un().mix(S, nid) : KINDS.filter(k => canK(S, N, k)), off = hash(nid + '|' + seed) % ks.length, guns = Math.max(2, towns(S, nid).filter(c => war(S, c) > 0 && c.path === 'war').length); let g = 0; return Array.from({ length: n }, (_, i) => { const h = hash(nid + '|' + seed + '|' + i), x = h % 5 < 2 ? 'f' : 'm'; return { id: -1 - i - nid * 20, name: nameFor(S, N, x, h, used), k: ks[(off + i) % ks.length], star: 0, home: ts[h % ts.length].name, sex: x, arm: WK.includes(ks[(off + i) % ks.length]) ? g++ < guns ? 1 : 0 : 1 }; }); }
   // 계획을 싸움 부탁에 적음. 난수 없음
   const BASE = ['city', 'near', 'field', 'attTroops', 'defTroops'], baseOf = q => { const o = {}; for (const k of BASE) if (q[k] !== undefined) o[k] = q[k]; return o; };
   const clean = q => { const z = JSON.parse(JSON.stringify(q)), b = q.sortie && q.sortie.base; if (b) { for (const k of BASE) if (b[k] === undefined) delete z[k]; else z[k] = b[k]; } delete z.sortie; delete z.mods; return z; }; // 곳을 고르기 전의 처음 부탁
@@ -97,13 +100,13 @@
     const me = sideOf(S, q), o = me === 'att' ? 'def' : 'att', s = { n: {}, men: {}, place: p ? p.place : 'front', cap: SPOT[p ? p.place : 'front'].cap, v: 1, base: baseOf(q) }, oh = q[o + 'Heroes'];
     if (p) q[me + 'Heroes'] = p.ids.slice();
     s.n[me] = p ? p.ids.length + p.men.length : seats(S, q[me]); { const a = p ? armed(S, p) : null; s.men[me] = p ? p.men.map(i => manOf(S, i)).filter(Boolean).map(m => card(S, m, a[m.i])) : []; } s.n[o] = nat(S, q[o]) ? seats(S, q[o]) : Math.max(4, oh.length); s.men[o] = foeMen(S, q[o], Math.max(0, s.n[o] - Math.min(oh.length, s.n[o])), (q.city != null ? q.city : p && p.city != null ? p.city : q.near));
-    if (s.place !== 'front') { if (q.city != null) { q.near = q.city; q.city = null; if (me === 'def') q.defTroops = Math.max(10, Math.round(q.defTroops * 6 / 7)); } q.field = SPOT[s.place].f; } s.air = { att: airOf(S, q.att, q), def: airOf(S, q.def, q) }; q.sortie = s; q.mods = mods(S, q); return q;
+    if (s.place !== 'front') { if (q.city != null) { q.near = q.city; q.city = null; if (me === 'def') q.defTroops = Math.max(10, Math.round(q.defTroops * 6 / 7)); } q.field = SPOT[s.place].f; } s.air = { att: airOf(S, q.att, q), def: airOf(S, q.def, q) }; if (ISLE.Seasky) s.air = ISLE.Seasky.air(S, q, s.air); q.sortie = s; q.mods = mods(S, q); return q;
   }
   // 하늘 도움: 대전 시대부터, 싸울 곳에서 20칸 안의 우리 편 비행장 수
   function airOf(S, nid, q) { const N = nat(S, nid), c = town(S, q.city != null ? q.city : q.near); return !N || N.era < 5 || !c ? 0 : towns(S, nid).filter(t => (t.specials || []).includes('airport') && Math.hypot(t.x - c.x, t.y - c.y) <= MOD.fly).length; }
   // 이길 확률 셈에 곱할 몫(people.js calc·견주기 표가 q.mods를 읽음, v=우리 힘에 곱함). 사람 수는 병사 수로 이미 들어 있어 따로 안 곱함
   function mods(S, q) {
-    const s = q && q.sortie, l = []; if (!s || !s.n) return l; const me = sideOf(S, q), o = me === 'att' ? 'def' : 'att', sp = SPOT[s.place]; weapon(S, q, l); { const a = s.air || {}, z = n => n > 0 ? Math.min(8, 4 + n) / 6 : 0, v = (z(a[me]) - z(a[o])) * MOD.air; if (Math.abs(v) > .002) l.push({ k: 'air', t: '비행장', us: (a[me] || 0) + '곳', them: (a[o] || 0) + '곳', v: Math.exp(v) }); } if (s.place === 'front') return l; const r = cl(Math.log2(s.n[me] / s.n[o]), -1.5, 1.5);
+    const s = q && q.sortie, l = []; if (!s || !s.n) return l; const me = sideOf(S, q), o = me === 'att' ? 'def' : 'att', sp = SPOT[s.place]; weapon(S, q, l); if (Un()) { const a = Un().forge(S, q[me]), b = Un().forge(S, q[o]), v = a / b; if (Math.abs(v - 1) > .002) l.push({ k: 'forge', t: '대장간', us: a > 1 ? '있어요' : '없어요', them: b > 1 ? '있어요' : '없어요', v }); } { const a = s.air || {}, z = n => n > 0 ? Math.min(8, 4 + n) / 6 : 0, v = (z(a[me]) - z(a[o])) * MOD.air; if (Math.abs(v) > .002) l.push({ k: 'air', t: '비행장', us: (a[me] || 0) + '곳', them: (a[o] || 0) + '곳', v: Math.exp(v) }); } if (s.place === 'front') return l; const r = cl(Math.log2(s.n[me] / s.n[o]), -1.5, 1.5);
     const lv = d => { const a = (s.men[d] || []).map(m => m.k).concat((q[d + 'Heroes'] || []).map(i => (P().get(S, i) || {}).cls)); return a.length ? a.filter(k => k === sp.love).length / a.length : 0; }; let v = 0; if (s.place === 'field') v += r * MOD.crowd; if (s.place === 'pass') v -= r * MOD.crowd; if (sp.love) v += (lv(me) - lv(o)) * MOD.love;
     if (Math.abs(v) > .002) l.push({ k: 'place', t: sp.t, us: s.n[me] + '명', them: s.n[o] + '명', v: Math.exp(v) }); return l;
   }
@@ -123,7 +126,7 @@
   const foodCost = (S, p) => Math.round([...new Set(p.men.map(i => (manOf(S, i) || {}).c))].reduce((a, c) => a + ((town(S, c) || {}).pop || 0) * FOOD, 0));
   const enough = (S, g) => WK.every(k => (g && g[k] || 0) <= stock(S, k));
   function start(S, q) { // 큰 싸움이 시작될 때 한 번. ui보다 먼저 들음
-    if (!q || q.small || q.sortie || q.att < 0 || q.def < 0 || S.player < 0 || (q.att !== S.player && q.def !== S.player)) return; muster(S, S.player); tally(S); const N = nat(S, S.player), z = N.sortie; let p = null;
+    if (!q || q.small || q.sortie || q.att < 0 || q.def < 0 || S.player < 0 || (q.att !== S.player && q.def !== S.player)) return; muster(S, S.player); tally(S); const N = nat(S, S.player), z = N.sortie; let p = null; if (q.camp && q.att === S.player) { const men = (q.camp.men || []).filter(i => { const m = manOf(S, i); return m && fit(S, m); }); p = fill(S, { q, pct: 'all', only: 1 + men.length, place: 'front', ids: q.attHeroes.slice(0, 1), men }); apply(S, q, p); q.sortie.n.att = Math.max(q.sortie.n.att, Math.min(seats(S, S.player), 1 + Math.ceil(q.attTroops / Math.max(1, q.defTroops) * q.sortie.n.def))); q.sortie.plan = { pct: 'all', place: 'front', ids: p.ids, men: p.men, give: p.give }; return; } /* 여러 곳 치기(campaign.js) */
     if (q.att === S.player) { const ok = z && z.x === q.def && S.year - z.y < 30, al = i => q.attHeroes.includes(i) || P().generals(S, S.player).some(g => g.id === i && !g.wounded && !(g.captiveOf >= 0)); const same = ok && (z.city === q.city || z.city === q.near); p = fill(S, { q, pct: 'all', only: ok ? count(S, z) : 0, place: same && q.spot && q.spot.k ? q.spot.k : 'front', ids: (ok && z.ids.filter(al).length ? z.ids.filter(al) : q.attHeroes).slice(0, HEROES), men: ok ? z.men : null, hand: ok && z.hand && enough(S, z.give), give: ok && z.hand ? z.give : null }); } else p = planDef(S, q);
     apply(S, q, p); q.sortie.plan = { pct: p.pct, place: p.place, ids: p.ids, men: p.men, give: p.give, hand: p.hand };
   }
@@ -131,8 +134,8 @@
   function settle(S, q, r) { // 살아 돌아온 사람, 쓰러진 사람
     const s = q.sortie, N = S.player >= 0 && nat(S, S.player); if (!s || !s.men || !N || !N.men) return null; const me = sideOf(S, q), win = r.winner === q[me] || r.winner === me, loss = me === 'att' ? r.lossA : r.lossD, y = Math.floor(S.year), place = (town(S, q.city != null ? q.city : q.near) || {}).name || ''; const out = { dead: [], wound: [], up: null, heir: [] };
     for (const c of s.men[me] || []) { const m = N.men.find(z => z.i === c.id); if (!m) continue; const h = hash(q.id + '|' + m.i + '|' + y) % 1000 / 1000, f = r.men ? r.men[m.i] || 'ok' : h < (loss || 0) * .4 ? 'dead' : h < (loss || 0) ? 'wound' : 'ok', t = town(S, m.c);
-      if (f === 'dead') { out.dead.push(m); if (c.arm && !s.small) { if (c.k === 'fast') N.herd = Math.max(0, (N.herd || 0) - 1); else if (N.arms && N.arms[c.k] > 0) { N.arms[c.k]--; out.lost = (out.lost || 0) + 1; } } N.men = N.men.filter(z => z !== m); if (N.happy != null) N.happy = Math.max(0, N.happy - SAD); if (t && t.nation === N.id && h * 7 % 1 < .34 && ageOf(S, m) < 40) { const k = fresh(S, N, t, new Set(S.people.filter(p => p.died == null).map(p => p.name).concat(N.men.map(z => z.n), m.n)), N.men, { k: m.k, kin: 0 }); k.b = Math.max(m.b + 2, y - 22); if (y - k.b < 17) k.b = y - 17; k.l.push([y, 5, m.n]); N.men.push(k); out.heir.push(k); } continue; }
-      const s0 = stars(m); if (!m.v) m.l.push([y, 0, place]); m.v = (m.v || 0) + 1; if (stars(m) > s0) m.l.push([y, 3]); else if (m.v > 1) m.l.push([y, win ? 1 : 2, place]); if (f === 'wound') { m.w = S.year; m.l.push([y, 4]); out.wound.push(m); } while (m.l.length > 4) m.l.splice(1, 1); }
+      if (f === 'dead') { out.dead.push(m); if (Un()) { /* 아래에서 부대째로 셈 */ } else if (c.arm && !s.small) { if (c.k === 'fast') N.herd = Math.max(0, (N.herd || 0) - 1); else if (N.arms && N.arms[c.k] > 0) { N.arms[c.k]--; out.lost = (out.lost || 0) + 1; } } N.men = N.men.filter(z => z !== m); if (N.happy != null) N.happy = Math.max(0, N.happy - SAD); if (t && t.nation === N.id && h * 7 % 1 < .34 && ageOf(S, m) < 40) { const k = fresh(S, N, t, new Set(S.people.filter(p => p.died == null).map(p => p.name).concat(N.men.map(z => z.n), m.n)), N.men, { k: m.k, kin: 0 }); k.b = Math.max(m.b + 2, y - 22); if (y - k.b < 17) k.b = y - 17; k.l.push([y, 5, m.n]); N.men.push(k); out.heir.push(k); const u = Un() && Un().unitOf(S, m.i); if (u) u.m = k.i; } else if (Un()) Un().lose(S, [m.i]); continue; }
+      if (Un() && !s.small) Un().fought(S, [m.i]); const s0 = stars(m); if (!m.v) m.l.push([y, 0, place]); m.v = (m.v || 0) + 1; if (stars(m) > s0) m.l.push([y, 3]); else if (m.v > 1) m.l.push([y, win ? 1 : 2, place]); if (f === 'wound') { m.w = S.year; m.l.push([y, 4]); out.wound.push(m); } while (m.l.length > 4) m.l.splice(1, 1); }
     const l = N.men.filter(m => (s.men[me] || []).some(c => c.id === m.i) && stars(m) > 0).sort((a, b) => b.v - a.v || a.i - b.i)[0]; // 별을 받았고 장수가 여섯보다 적으면 한 사람만 장수로
     if (!s.small && l && P().generals(S, N.id).filter(p => !p.ruler).length < 6 && P().addPerson) { const R = ISLE.rng(hash(S.seed + '|up|' + l.i)), p = P().addPerson(S, N.id, R, { general: true, name: l.n, sex: l.x, cls: l.k, age: ageOf(S, l), level: 4 + l.v }); p.vet = l.v; p.hist = (l.l || []).map(e => ({ y: e[0], t: `${(town(S, l.c) || {}).name || ''}에서 온 병사로 ${LINE[e[1]]}` })); N.men = N.men.filter(m => m !== l); out.up = p; }
     ISLE.emit('sortie-done', { req: q, out }); return out;

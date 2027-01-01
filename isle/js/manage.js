@@ -36,6 +36,16 @@
   function steward(S) { const l = bag().l; if (!l.length || !live()) return; const ord = l.slice().sort((a, b) => (a.g === 'all') - (b.g === 'all')), I = W().income(S, S.player); let left = 2; // '모두'는 맨 뒤
     for (const c of own()) if (!c.pick) { const r = ord.find(r => r.k === 'path' && inG(r.g, c)); if (r) W().setPath(c.id, r.p); }
     for (const r of ord) { if (r.k === 'path') continue; const q = r.k === 'build' ? list(r.b) : null; for (const c of own().filter(c => inG(r.g, c)).sort((a, b) => a.wall - b.wall || b.pop - a.pop || a.id - b.id)) { if (left < 1) return; if (r.k === 'wall' && (c.wallUp || c.wall >= r.v)) continue; const z = one(c, r, q); if (typeof z === 'string' || z.cost && z.unit !== '돈' || me().gold - z.cost < I) continue; if (act(c.id, r).ok) { left--; const k = S.flags.qol && S.flags.qol.work; if (k) delete k[c.id + (r.k === 'wall' ? 'wall' : r.b)]; } } } } // 저절로 지은 것은 '다 됐어요'를 안 띄움
+  // ── 알아서 해 줘 ── S.flags.auto = {festival, train, calm, ship: 1|0, floor: 한 해 벌이의 몇 배}. 잔치를 세 번 연 뒤에 나옴(S.flags.fest). 한 해에 한 번, 돈이 선 아래면 쉼
+  const AUTO = ['festival', 'train', 'calm', 'ship'], FLOOR = [.5, 1, 2], nice = v => { const p = Math.pow(10, Math.floor(Math.log10(Math.max(1, v)))), m = v / p; return Math.max(1, Math.round([1, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8, 9, 10].reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a) * p)); };
+  const auto = () => Object.assign({ festival: 0, train: 0, calm: 0, ship: 0, floor: 1 }, ISLE.S.flags.auto), floors = () => { const I = W().income(ISLE.S, ISLE.S.player); return FLOOR.map(m => ({ m, gold: nice(I * m) })); }, floor = () => floors().find(f => f.m === auto().floor).gold;
+  ISLE.on('log', e => { const S = ISLE.S; if (e && e.k === '잔치' && S && e.n[0] === S.player) S.flags.fest = (S.flags.fest || 0) + 1; });
+  const autoOpen = () => live() && (ISLE.S.flags.fest || 0) >= 3, setAuto = (k, v) => { ISLE.S.flags.auto = Object.assign(auto(), { [k]: v }); if (k === 'train' && !v && me().train) ISLE.People.setTrain(false); return auto(); };
+  function butler(S) { const a = S.flags.auto; if (!a || !live()) return; const n = me(), f = floor(), told = (k, t, was) => ISLE.emit('butler', { k, t, gold: Math.round(n.gold - was) });
+    if (a.train) { if (n.train && n.gold < f) { ISLE.People.setTrain(false); told('train', '돈이 모자라 훈련을 쉬어요', n.gold); } else if (!n.train && n.gold >= f * 1.3) { if (ISLE.People.setTrain(true).ok) told('train', '알아서 훈련을 시작했어요', n.gold); } } if (n.gold < f) return; // 쉬었다가 조금 더 모이면 다시(켰다 껐다 안 하게)
+    if (a.calm) { const c = own().filter(angry).sort((x, y) => x.loyal - y.loyal)[0]; if (c && W().order('calm', c.id).ok) told('calm', `알아서 ${J(c.name, '을', '를')} 달래요`, n.gold); }
+    if (a.festival && n.happy < 90) { const q = list('festival'); if (q && q.ok && q.unit === '돈' && n.gold - q.cost >= f) { const g = n.gold; if (W().order('festival').ok) return told('festival', '알아서 잔치를 열었어요', g); } }
+    if (a.ship && ISLE.Outside) { const q = ISLE.Outside.can(S, null, 1); if (q.ok && q.unit === '돈' && n.gold - q.cost >= f) { const g = n.gold; if (ISLE.Outside.send(null, 1).ok) told('ship', '알아서 탐험 배를 보냈어요', g); } } }
   // ── 수도 옮기기 ──
   const ro = w => { const k = (w.charCodeAt(w.length - 1) - 0xAC00) % 28; return w + (k > 0 && k !== 8 ? '으로' : '로'); };
   const CAP = { cost: 1.5, years: 3, flee: 1, wait: 30, unity: 6, run: 10 };
@@ -48,6 +58,6 @@
       W().setCapital(S, n.id, c.id); delete n.capMove; n.unity = Math.max(0, n.unity - m.u); S.terr = 0; W().log(S, { t: `${J(n.name, '이', '가')} 수도를 ${ro(c.name)} 옮겼다.`, k: '도읍', n: [n.id], big: 1 }); ISLE.emit('city', { id: c.id, how: 'capital' }); } }
   // 마을 이야기: 옮겼거나, 수도를 빼앗겨 급히 옮겼거나(world.js 가 둘 다 '도읍' 소식을 냄)
   ISLE.on('log', e => { const S = ISLE.S, T = ISLE.Story; if (!e || e.k !== '도읍' || !S || e.n[0] !== S.player || !T) return; const c = S.cities[S.nations[S.player].capital]; if (!c || !e.t.includes(c.name)) return; T.KIND.cap = T.KIND.cap || ['crown', 72]; T.add(S, c, 'cap', e.n.length > 1 ? '빼앗긴 수도 대신 새 수도가 됐어요' : '우리 나라 수도가 됐어요', { m: e.n.length > 1 ? 0 : 1 }); });
-  ISLE.addSys({ name: 'manage', order: 32, tick(S) { arrive(S); if (S.tick % 4 === 1) steward(S); } });
-  ISLE.Manage = { groups, plan, builds, run, rules, drop, say, ro, act, capital: { info, order, CAP } };
+  ISLE.addSys({ name: 'manage', order: 32, tick(S) { arrive(S); if (S.tick % 4 === 1) steward(S); if (S.tick % 4 === 3) butler(S); } });
+  ISLE.Manage = { auto, setAuto, autoOpen, floors, AUTO, groups, plan, builds, run, rules, drop, say, ro, act, capital: { info, order, CAP } };
 })(typeof window !== 'undefined' ? window : globalThis);

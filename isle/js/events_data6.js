@@ -193,7 +193,9 @@
   // 곧 올 그림: 카드 → 그림 이름들. 목록(IMG_LIST)에 그 시대 그림이 있으면 저절로 쓰고, 없으면 위의 것을 씀
   I.EV_ART_NEW = {}; const N = {
     'watermill waterwheel': 'water_mill d_mill_fish', 'clocktower clock': 'clock_tower time_zone', 'icehouse ice': 'ice_house ice_merchant', 'stonebridge': 'stone_bridge bridge_devil bridge_blow', 'mask stage': 'mask_actor actor_king',
-    'meteor skystone': 'arc_stone1 arc_stone2a arc_stone3', 'stele stone monument': 'our_sin', 'camera photo': 'photo_war photo_ghost', 'saltfield salt': 'salt_field'
+    'meteor skystone': 'arc_stone1 arc_stone2a arc_stone3', 'stele stone monument': 'our_sin', 'camera photo': 'photo_war photo_ghost', 'saltfield salt': 'salt_field',
+    tooth: 'tooth_healer', cave: 'painted_cave', cliff: 'bird_egg_cliff', raft: 'camp_raft', cart: 'philosopher_barrel', chariot: 'charioteer', eclipse: 'dye_strike_moon', library: 'library_ship', joust: 'tournament', dancing: 'dancing_plague d_dance', greenkids: 'green_children', snail: 'snail_field',
+    automaton: 'quiet_king_puppet', lens: 'glass_eye', fog: 'fog_doctor', rabbit: 'd_rabbits', bicycle: 'bicycle_skirt', steamer: 'steam_race', football: 'women_football', robotdock: 'robot_dock', wolfback: 'd_wolves_back', robotcare: 'robot_nurse', bookshop: 'last_bookshop'
   }; Object.keys(N).forEach(k => N[k].split(' ').forEach(id => I.EV_ART_NEW[id] = k.split(' ')));
 })(typeof window !== 'undefined' ? window : globalThis);
 // 내가 고른 길: 이야기마다 아주 짧은 이름, 이어지는 카드마다 한 줄. 꼴은 'id:글/id:글'

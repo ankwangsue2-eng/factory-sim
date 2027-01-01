@@ -15,6 +15,8 @@
     // 사람과 일
     제사장: '하늘에 비는 일을 맡은 사람', 장인: '손으로 물건을 잘 만드는 사람', 역병: '많은 사람에게 번지는 병', 열병: '몸이 펄펄 끓는 병', 별똥: '하늘에서 떨어지는 돌' };
   const K = Object.keys(M).sort((a, b) => b.length - a.length), ONE = { 둑: /(^|[\s‘“(])둑(이|을|은|에|과|도|의|[\s,.])/, 물가: /(^|\s)물가(가|는)? ?(오르|올|내리|뛰|치솟)/, 서리: /(^|\s|첫|늦)서리(가|를|도|에|[\s,.])/, 가마: /(^|\s)가마(에|가|를|도|[\s,.])/, 제국: /제국/, 나루: /(^|\s)나루(에|터|를|가|[\s,.])/, 사절: /사절(이|을|은|에게|과|단|[\s,.])/, 원조: /원조(를|가|[\s,.])/, 장인: /장인(이|을|은|들|의|에게|[\s,.])/, 독재: /독재/ };
-  function find(text, max = 3) { let s = String(text || ''); const o = []; for (const w of K) { const r = ONE[w], i = r ? s.search(r) : s.indexOf(w); if (i < 0) continue; o.push({ w, t: M[w], i }); s = s.split(w).join('\u0001'.repeat(w.length)); } return o.sort((a, b) => a.i - b.i).slice(0, max).map(({ w, t }) => ({ w, t })); }
-  ISLE.Words = { get: w => M[w], find, all: M };
+  // 글 안의 자리까지: [{w, t, i}] 나온 차례로
+  function spots(text, max = 9) { const t0 = String(text || ''); let s = t0; const o = []; for (const w of K) { const r = ONE[w]; let i; if (r) { const m = r.exec(s); i = m ? m.index + m[0].indexOf(w) : -1; } else i = s.indexOf(w); if (i < 0) continue; o.push({ w, t: M[w], i }); s = s.split(w).join('\u0001'.repeat(w.length)); } return o.sort((a, b) => a.i - b.i).slice(0, max); }
+  const find = (text, max = 3) => spots(text, max).map(({ w, t }) => ({ w, t }));
+  ISLE.Words = { get: w => M[w], find, spots, all: M };
 })(typeof window !== 'undefined' ? window : globalThis);

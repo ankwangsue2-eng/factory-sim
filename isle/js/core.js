@@ -54,5 +54,5 @@
   ISLE.sys = []; ISLE.addSys = m => { ISLE.sys.push(m); ISLE.sys.sort((a, b) => a.order - b.order); };
   ISLE.SEASON = m => m < 2 || m === 11 ? 'winter' : m < 5 ? 'spring' : m < 8 ? 'summer' : 'autumn'; // month 0~11
   // 조사 붙이기: josa('붉은바위','이','가') → '붉은바위가'
-  ISLE.josa = (w, a, b) => { const c = w.charCodeAt(w.length - 1); const j = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 > 0; return w + (j ? a : b); };
+  ISLE.josa = (w, a, b) => { w = String(w); const c = w.charCodeAt(w.length - 1), k = c >= 0xAC00 && c <= 0xD7A3 ? (c - 0xAC00) % 28 : c > 47 && c < 58 ? [21, 8, 0, 16, 0, 0, 1, 8, 8, 0][c - 48] : 0; return w + (k && !(k === 8 && a === '으로') ? a : b); }; // ㄹ 받침 뒤에는 '로'(전쟁 마을로). 숫자도 읽는 소리대로(3으로, 2로)
 })(typeof window !== 'undefined' ? window : globalThis);
