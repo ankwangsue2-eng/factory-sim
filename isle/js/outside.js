@@ -77,16 +77,18 @@
     if (!i) return;
     if (v.goal === 'settle') {
       if (i.owner >= 0) { pstep(S, n, v.p, '남이 먼저 살고 있었다'); log(S, `${n.name} 사람들이 ${i.name}에 닿아 보니 이미 ${nat(S, i.owner).name}의 깃발이 서 있었다.`, n.id, mine ? 1 : 0); return; }
-      if (R.chance(.18 - .02 * n.era)) { pstep(S, n, v.p, '첫 겨울을 못 넘겼다'); log(S, `${i.name}에 내린 첫 사람들이 겨울을 넘기지 못했다. 빈집 세 채만 남았다.`, n.id, mine ? 1 : 0); eff(S, n.id, '민심-1 인구-1'); return; }
-      own(S, i, n); i.p = v.p; i.pop = 30 * v.size; home(S, n, 'voy_settle', i, `${josa(n.name, '이')} ${i.name}에 마을을 세웠다. 개척지가 생겼다.`, 1, v.p); return;
+      if (R.chance(winterP(n))) { pstep(S, n, v.p, '첫 겨울을 못 넘겼다'); log(S, `${i.name}에 내린 첫 사람들이 겨울을 넘기지 못했다. 빈집 세 채만 남았다.`, n.id, mine ? 1 : 0); eff(S, n.id, '민심-1 인구-1'); return; }
+      own(S, i, n); i.p = v.p; i.pop = firstPop(v.size); home(S, n, 'voy_settle', i, `${josa(n.name, '이')} ${i.name}에 마을을 세웠다. 개척지가 생겼다.`, 1, v.p); return;
     }
     if (v.goal === 'trade') { i.like = clamp(num(i.like) + 8 * v.size, -100, 100); eff(S, n.id, `돈+${1 + v.size} 학문+1`); if (i.like < -30) { eff(S, n.id, '돈-2'); pstep(S, n, v.p, '짐을 바다에 버렸다'); log(S, `${i.name} 사람들이 ${n.name} 배의 짐을 바다에 던졌다.`, n.id, 0); } else home(S, n, 'voy_trade', i, `${n.name}의 배가 ${i.name}에서 ${josa(i.goods, '을')} 가득 싣고 왔다.`, 0, v.p); if (i.goods === '감자' && !S.flags.potato && n.era >= 2) { S.flags.potato = 1; ask(S, n, 'new_crop', i, v.p); } return; }
     // 정복
-    const p = clamp(.35 + (n.era - i.era) * .17 + v.size * .06 - { 부족: 0, 나라: .2, 제국: .6 }[i.kind], .02, .92);
+    const p = winP(S, n, i, v.size);
     if (i.owner >= 0 && i.owner !== n.id) { const o = nat(S, i.owner); if (o) { EV().touch(S, n.id, o.id, -20, josa(i.name, '을') + ' 노린 일', -5); } }
     if (R.chance(p)) { own(S, i, n); i.p = v.p; i.like = -50; i.mood = 25; eff(S, n.id, '돈+2 모두-1'); home(S, n, 'voy_win', i, `${josa(n.name, '이')} ${josa(i.name, '을')} 힘으로 차지했다. 섬 사람들은 산으로 들어갔다.`, 1, v.p); }
     else { i.like = -70; i.foe = n.id; i.fp = v.p; eff(S, n.id, '군대-1 민심-1 돈-1'); home(S, n, 'voy_lose', i, `${i.name}에 내린 ${n.name} 군대가 쫓겨 돌아왔다. 배가 떠날 때보다 가벼웠다.`, 1, v.p); }
   }
+  // 화면의 숫자(nums.js)와 진짜 셈이 같이 씀: 섬을 차지할 확률, 첫 겨울을 못 넘길 확률, 처음 사람 수
+  const winP = (S, n, i, size) => clamp(.35 + (n.era - i.era) * .17 + size * .06 - { 부족: 0, 나라: .2, 제국: .6 }[i.kind], .02, .92), winterP = n => .18 - .02 * n.era, firstPop = size => 30 * size;
   function own(S, i, n) { i.owner = n.id; i.since = Math.floor(S.year); i.mood = 65; if (!i.found) i.found = i.since; }
   function free(S, i, how) { const n = nat(S, i.owner); i.owner = -1; i.kind = '나라'; i.era = n ? n.era : i.era; i.like = how === 'peace' ? 45 : -45; i.pop = Math.max(200, num(i.pop)); log(S, `${n ? n.name + '의 ' : ''}개척지 ${josa(i.name, '이')} ${how === 'peace' ? '악수를 하고' : '싸움 끝에'} 제 나라를 세웠다.`, n ? n.id : null, 1); }
   function init(S, R) {
@@ -175,6 +177,6 @@
     const a = P.preview, b = P.autoResolve, c = P.applyBattle; P.outsideReady = true;
     P.preview = (q, S) => q.att === -2 ? odds(S || ISLE.S, q) : a(q, S); P.autoResolve = (q, S) => q.att === -2 ? solve(S || ISLE.S, q) : b(q, S); P.applyBattle = (q, r, S) => q.att === -2 ? after(S || ISLE.S, q, r) : c(q, r, S);
   }
-  ISLE.Outside = { raid, nation, send, can, ship: (n, S) => ship(n, S), free, own, meet, ask, SHIP, goalOf };
+  ISLE.Outside = { raid, nation, send, can, ship: (n, S) => ship(n, S), free, own, meet, ask, SHIP, goalOf, winP, winterP, firstPop };
   ISLE.addSys({ name: 'outside', order: 55, init, tick });
 })(typeof window !== 'undefined' ? window : globalThis);

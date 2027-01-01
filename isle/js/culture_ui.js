@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const ISLE = window.ISLE, J = ISLE.josa, WR = { willReadFrequently: true }, UI = ISLE.CultureUI = {};
-  const GOOD = { eat: ['food', '식량'], craft: ['gold', '돈'], learn: ['know', '학문'], brave: ['army', '군대'], play: ['happy', '행복'], heart: ['ally', '이웃'], day: ['happy', '행복'] };
+  const GOOD = { eat: ['food', '식량'], craft: ['gold', '돈'], learn: ['know', '학문'], brave: ['army', '군사'], play: ['happy', '행복'], heart: ['ally', '외교'], day: ['happy', '행복'] };
   const LINE = { soup: 'food', bread: 'food', keep: 'food', pot: 'trade', cloth: 'flag', house: 'city', book: 'book', star: 'star', cure: 'medic', hunt: 'range', game: 'power', hero: 'shield', song: 'festival', toy: 'happy', mask: 'festival', guest: 'gift', elder: 'rumor', tree: 'heart' };
   const BAND = { grow: 'g', path: 'w', land: 'b', event: 'r', kin: 'g', near: 'n', story: 'b', old: 'w', day: 'r', none: 'b' }; // 까닭 종류마다 띠 색
   const PATH = { trade: ['trade', '장사', '장사 마을이 많아요'], war: ['war', '싸움', '전쟁 마을이 많아요'], learn: ['culture', '책과 배움', '문화 마을이 많아요'], grow: ['food', '농사', '농사 마을이 많아요'] };
@@ -20,6 +20,8 @@
     if (!go()) { const g = c.getContext('2d', WR); g.fillStyle = '#dcbf86'; g.fillRect(0, 0, 240, 120); ISLE.imgLate?.then?.(go); } return el('div', 'qpc', c);
   }
   function wipe(e) { if (!e) return; const l = [...e.querySelectorAll('canvas')]; e.remove(); l.forEach(c => { c.width = c.height = 0; }); }
+  // 진짜 힘(규칙이 섬을 베껴 잰 숫자): 좋으면 초록, 나쁘면 빨강
+  const num = x => el('b', 'cun' + (x.good === true ? ' ok' : x.good === false ? ' no' : ''), x.text), nums = l => l.map((x, i) => [i ? ' ' : null, num(x)]);
   const dots = n => el('span', 'cudots', [1, 2, 3].map(i => el('i', i <= n ? 'on' : '')));
   function tell(t, good) { const T = document.getElementById('toasts'); snd(good ? 'good' : 'bad'); if (!T) return; const d = el('div', 'px', t); d.setAttribute('role', 'status'); T.replaceChildren(d); setTimeout(() => d.remove(), 2600); }
 
@@ -30,11 +32,11 @@
   /* ── 18: 문화를 누르면 ── */
   function open(a) { // a = {build(): 짓기와 잔치로, draw(): 판 다시, save()}. 규칙이 없으면 null → 옛 판 그대로
     if (!ISLE.Culture) return null; api = a || {}; const l = q('mine') || [], o = q('offer'), I = q('info') || {}, wait = I.next == null ? '아직 때가 안 됐어요' : `${Math.max(1, Math.ceil(I.next))}년 뒤에 골라요`;
-    const cell = m => { const g = GOOD[m.branch] || GOOD.day, b = btn('cult cu', () => m.day ? tell(`${m.text}. ${m.good}`, true) : road(m.line), el('span', 'fr im', pic(m.art, m.cx)), el('b', '', m.name), el('span', 'cud', el('em', '', g[1]), ic('up', 16), m.day ? null : dots(m.power))); b.dataset.c = m.k; b.setAttribute('aria-label', `${m.full || m.name}, ${m.good}`); return b; };
+    const cell = m => { const g = GOOD[m.branch] || GOOD.day, F = q('force', m.line, true) || [], b = btn('cult cu', () => m.day ? tell(`${m.text}. ${m.good}`, true) : road(m.line), el('span', 'fr im', pic(m.art, m.cx)), el('b', '', m.name), el('span', 'cud', F[0] ? num(F[0]) : el('em', '', g[1]), m.day ? null : dots(m.power))); b.dataset.c = m.k; b.setAttribute('aria-label', `${m.full || m.name}, ${F[0] ? F[0].text : m.good}`); return b; };
     const hs = el('div', 'hs cuh', l.length ? l.map(cell) : el('p', 'cunone', '아직 우리 문화가 없어요.', el('br'), '하나 고르면 먼 훗날까지 자라요.'));
     const pick = btn('k a ' + (o ? 'green' : 'off'), () => o ? choose() : tell(wait + '.'), el('span', 'cui', ic('culture', 32), o ? el('i', 'bng', '!') : null), el('b', '', '새 문화 고르기'), el('small', '', o ? '셋 가운데 하나' : wait)); pick.id = 'cupick'; if (!o) pick.setAttribute('aria-disabled', 'true');
-    const bd = btn('k a', () => api.build?.(), ic('city', 32), el('b', '', '짓기와 잔치'), el('small', '', '사원, 시장, 잔치')); bd.id = 'cubuild';
-    return [el('div', 'cucb', `우리 문화 ${l.length}가지`, l.length > 3 ? el('small', '', '옆으로 밀어 보기') : null), hs, el('div', 'acts two', pick, bd)];
+    const bd = btn('k a', () => api.build?.(), ic('city', 32), el('b', '', '건물과 잔치'), el('small', '', '사원, 시장, 잔치')); bd.id = 'cubuild';
+    return [el('div', 'cucb', `문화 ${l.length}가지`, l.length > 3 ? el('small', '', '옆으로 밀어 보기') : null), hs, el('div', 'acts two', pick, bd)];
   }
   function mark(four) { // [문화] 단추의 !. 바뀔 때마다 불러도 됨
     const b = four?.querySelector('[data-k=culture]'); if (b) { const on = !!q('offer'), e = b.querySelector('.cumk'); if (on && !e) b.append(el('i', 'bng cumk', '!')); else if (!on && e) e.remove(); } flush();
@@ -44,7 +46,7 @@
   function choose() {
     const o = q('offer'); if (!o) return tell('지금은 고를 문화가 없어요.'); const p = full('pick3', '어떤 문화를 키울까요?');
     p.append(el('div', 'cuh2', el('div', '', el('h2', '', '어떤 문화를 키울까요?'), el('p', '', '우리가 걸어온 길에 맞는 셋이에요')), later()),
-      ...o.cards.map(c => { const g = GOOD[c.branch] || GOOD.day, b = btn('cd', () => take(c.k), el('span', 'cubd ' + (BAND[c.whyKind] || 'b'), ic(c.whyKind === 'grow' ? 'up' : c.whyIcon || 'star', 20), el('span', '', c.why)), el('span', 'cm', pic(c.art, c.cx), el('span', 'cutx', el('b', '', c.name), el('span', 'tl', c.text), el('span', 'pw3', ic(g[0], 22), g[1], ic('up', 16)), c.bye ? el('span', 'bye', `${J(c.bye, '이', '가')} 잊혀요`) : null))); b.dataset.k = c.k; b.setAttribute('aria-label', `${c.name}. ${c.why}. ${c.text}. ${c.good}${c.bye ? `. ${J(c.bye, '이', '가')} 잊혀요` : ''}`); return b; }));
+      ...o.cards.map(c => { const g = GOOD[c.branch] || GOOD.day, F = q('cardForce', c.k) || { gain: [], lose: [] }, say = F.gain.concat(F.lose).map(x => x.text).join(', '), b = btn('cd', () => take(c.k), el('span', 'cubd ' + (BAND[c.whyKind] || 'b'), ic(c.whyKind === 'grow' ? 'up' : c.whyIcon || 'star', 20), el('span', '', c.why)), el('span', 'cm', pic(c.art, c.cx), el('span', 'cutx', el('b', '', c.name), el('span', 'tl', c.text), el('span', 'pw3', ic(g[0], 22), el('span', '', F.gain.length ? nums(F.gain) : '힘은 그대로')))), c.bye ? el('span', 'bye', el('span', '', `대신 ${J(c.bye, '을', '를')} 잊어요`), F.lose.length ? el('span', '', nums(F.lose)) : null) : null); b.dataset.k = c.k; b.setAttribute('aria-label', `${c.name}. ${c.why}. ${c.text}. ${say || c.good}${c.bye ? `. ${J(c.bye, '이', '가')} 잊혀요` : ''}`); return b; }));
   }
   function later() { const b = btn('btn pale culater', () => close(), ic('close', 20)); b.setAttribute('aria-label', '나중에 고르기'); return b; }
   function take(k) {
@@ -60,7 +62,7 @@
     const end = r.lost ? '지금은 잊혔어요' : /6$/.test(r.now) ? '지금도 이어지고 있어요' : `다음은 어떤 ${J(r.name, '이', '가')} 될까요?`, p = full('root4', r.name + '의 길');
     const shut = btn('btn pale', () => close(), '닫기'); shut.id = 'cushut';
     const ln = el('div', 'culn' + (N > 4 ? ' many' : N < 4 ? ' few' : ''), r.steps.map((s, i) => el('div', 'cus' + (s.how === 'pick' && !i ? ' me' : s.how === 'lost' ? ' lo' : ''), pic(s.art, s.cx), el('div', '', el('small', '', s.yt || Y(s.y)), el('b', '', s.name), el('p', '', word(s, i))))), el('div', 'cus fu', el('div', 'fut', end)));
-    p.append(el('div', 'cuhd', ic('culture', 32), el('h2', '', `${J(r.name, '이', '가')} 자란 길`), shut), el('div', 'cug', ic(g[0], 24), el('span', '', `${now?.good || g[1]}`, r.extra ? el('small', '', r.extra) : null)), el('div', 'lnw', ln));
+    p.append(el('div', 'cuhd', ic('culture', 32), el('h2', '', `${J(r.name, '이', '가')} 자란 길`), shut), el('div', 'cug', ic(g[0], 24), el('span', '', (F => F.length ? nums(F) : now?.good || g[1])(now ? q('force', r.line) || [] : []), r.extra ? el('small', '', r.extra) : null)), el('div', 'lnw', ln));
   }
 
   /* ── 21: 이웃으로 퍼짐 ── */
