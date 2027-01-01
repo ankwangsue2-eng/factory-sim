@@ -19,12 +19,13 @@
   //  ME = 우리 나라와 우리 마을만(힘·잔치)   ECO = + 다른 나라·마을(돈·밭·배움을 다시 셀 때)   WIDE = + 산 사람·장부·사이·땅(외교, 포로, 새 마을, 문화)
   const ME = 0, ECO = 1, CUL = 1.5 /* ECO + 우리 문화(culture.js가 씀) */, WIDE = 2, put = Object.assign, arr = v => Array.isArray(v) ? v.slice() : v && typeof v === 'object' ? put({}, v) : v, deep1 = o => { const r = put({}, o); for (const k in r) if (r[k] && typeof r[k] === 'object') r[k] = arr(r[k]); return r; };
   const keep = (r, n) => { if (n._a) { Object.defineProperty(r, '_k', { value: n._k, writable: true, configurable: true }); Object.defineProperty(r, '_a', { value: n._a, writable: true, configurable: true }); } return r; }; // 기술 합계는 이미 셈한 것을 씀
-  const CIT = ['specials', 'walk', 'built', 'tree', 'story', 'sn', 'sm', 'w0'], own1 = c => { const r = put({}, c); for (const k of CIT) if (r[k]) r[k] = arr(r[k]); return r; }; // 다른 나라 마을에서 규칙이 바꾸는 칸(빠지면 보기만 해도 진짜 섬이 바뀜)
+  const CIT = ['specials', 'walk', 'built', 'tree', 'story', 'sn', 'sm', 'w0'], own1 = c => { const r = put({}, c); for (const k of CIT) if (r[k]) r[k] = arr(r[k]); if (r.mines) r.mines = r.mines.map(m => put({}, m)); return r; }; // 다른 나라 마을에서 규칙이 바꾸는 칸(빠지면 보기만 해도 진짜 섬이 바뀜)
+  const mn = c => { if (c.mines) c.mines = c.mines.map(m => put({}, m)); return c; }; // 캐는 곳은 묶음 속 묶음이라 한 겹 더
   const land = ['terrain', 'river', 'road', 'ore', 'owner'], lists = ['log', 'album', 'disasters', 'marks', 'ages', 'eraLog', 'todo', 'threads', 'picks', 'pending', 'battles', 'armies', 'voyages', 'rq', 'skirm', 'ledger'], maps = ['inv', 'ids', 'clock', 'links'];
   function clone(size = ECO) {
     const real = ISLE.S, me = real.player, T = put({}, real); for (const k of lists) if (T[k]) T[k] = T[k].slice(); for (const k of maps) if (T[k]) T[k] = put({}, T[k]); T.flags = put({}, real.flags);
     T.nations = real.nations.map(n => { if (n.id !== me) return size === ME ? n : keep(put({}, n, { path: put({}, n.path), techs: n.techs.slice() }), n); const r = keep(deep1(n), n); if (size >= CUL && n.cul) r.cul = copy(n.cul); return r; });
-    T.cities = real.cities.map(c => c.nation === me ? deep1(c) : size === ME ? c : size === WIDE ? deep1(c) : own1(c));
+    T.cities = real.cities.map(c => c.nation === me ? mn(deep1(c)) : size === ME ? c : size === WIDE ? mn(deep1(c)) : own1(c));
     if (size !== ME) { T.rel = {}; for (const k in real.rel) { const q = real.rel[k]; T.rel[k] = k.split('_').includes(String(me)) ? deep1(q) : put({}, q, { why: q.why ? q.why.slice() : [] }); } if (T.flags.ppl) T.flags.ppl = put({}, T.flags.ppl); } // 빚을 떼이거나 이웃에게 배우면 사이·장부도 바뀜
     if (size === WIDE) { for (const k of land) T[k] = real[k].slice(); T.people = real.people.map(p => p.died == null ? deep1(p) : p); if (real.isles) T.isles = real.isles.map(deep1); for (const k in T.flags) if (k !== 'ppl' && T.flags[k] && typeof T.flags[k] === 'object') T.flags[k] = copy(T.flags[k]); T.ledger = real.ledger.map(e => put({}, e)); T.houses = real.houses.map(h => put({}, h)); const f = real.flags.ppl; if (f) { T.flags.ppl = deep1(f); T.flags.ppl.wars = f.wars.map(w => put({}, w)); } }
     return T;

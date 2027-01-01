@@ -47,9 +47,9 @@
   // 시계(회의 결정 22:08): 왕이 사는 동안은 언제나 1년=20초(1배), tick 하나=한 계절=0.25년.
   // 왕이 죽으면 '세월' 장면(S.clock.mode==='gap')으로 몇 대를 훌쩍 건너뜀: 그동안 tick 하나 = S.clock.dt 년
   ISLE.dt = S => S.clock && S.clock.mode === 'gap' ? S.clock.dt : .25;
-  ISLE.gapYears = y => y < -2250 ? 560 : y < 250 ? 355 : y < 1300 ? 122 : y < 1500 ? 75 : y < 1780 ? 40 : 0; // 평균, 실제는 0.6~1.4배. 1780년 뒤는 건너뛰지 않음(시대마다 살아 보는 햇수가 비슷하게)
-  // 빠르기(1배속 초). 한 철: 산업부터 3초(앞은 5초). 카드: 무엇이든 물은 지 near 초 안에는 안 내고, lull~lull+more 초 동안 아무것도 안 물었으면 꼭 냄. 재기 test/pace_test.js
-  ISLE.PACE = { old: 0, season: [5, 5, 5, 5, 3, 3, 3], near: 14, lull: 22, more: 12 }; ISLE.seasonSec = S => { const n = S && S.nations[S.player]; return ISLE.PACE.old || !n ? 5 : ISLE.PACE.season[n.era || 0]; }; ISLE.secY = (S, sec) => sec / (4 * ISLE.seasonSec(S)); // 초 → 해
+  ISLE.gapYears = y => y < -2250 ? 700 : y < 250 ? 355 : y < 1300 ? 122 : y < 1500 ? 75 : y < 1780 ? 40 : 0; // 평균, 실제는 0.6~1.4배. 1780년 뒤는 건너뛰지 않음(시대마다 살아 보는 햇수가 비슷하게)
+  // 빠르기(1배속 초). 한 철: 원시 3초, 고대~화약 4초, 산업부터 3초(전에는 모두 5초). 카드: 무엇이든 물은 지 near 초 안에는 안 내고, lull~lull+more 초 동안 아무것도 안 물었으면 꼭 냄. 재기 test/pace_test.js
+  ISLE.PACE = { old: 0, season: [3, 4, 4, 4, 3, 3, 3], near: 14, lull: 22, more: 12 }; ISLE.seasonSec = S => { const n = S && S.nations[S.player]; return ISLE.PACE.old || !n ? 5 : ISLE.PACE.season[n.era || 0]; }; ISLE.secY = (S, sec) => sec / (4 * ISLE.seasonSec(S)); // 초 → 해
   ISLE.yearText = y => y < 0 ? '기원전 ' + Math.ceil(-y) + '년' : Math.max(1, Math.floor(y)) + '년';
   ISLE.START = -4000; ISLE.END = 2030;
   // 규칙 모듈 등록: {name, order, init(S,R), tick(S,dt,R)} — order 작은 것부터

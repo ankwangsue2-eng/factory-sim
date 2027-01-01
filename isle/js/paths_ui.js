@@ -19,7 +19,7 @@
   const look = (c, era, p, step) => ({ path: p, step, built: [p], past: [], capital: !!c.capital }), shown = q => q.full ? 100 : Math.min(99, Math.floor(q.pts));
   const split = q => { const T = shown(q), a = q.parts.map(x => Math.floor(x.pts)); let d = T - a.reduce((s, v) => s + v, 0); const o = q.parts.map((x, i) => [x.pts - a[i], i]).sort((x, y) => y[0] - x[0]); for (let k = 0; d > 0; k++, d--) a[o[k % o.length][1]]++; for (let i = 0; d < 0 && i < a.length; i++) { const t = Math.min(a[i], -d); a[i] -= t; d += t; } return a; }; // 다섯 칸을 더하면 늘 큰 숫자가 되게 나눔
   const FAR = { war: '이 마을에만 · 계속', grow: '이 마을에만 · 계속', learn: '나라에, 이 마을 사람만큼 · 계속', trade: '나라에, 이 마을 사람만큼 · 계속' }; // 덤이 어디에 얼마나 가는지(paths.js perks·perkSum)
-  const eraText = q => q.last ? '끝까지 자란 마을이에요' : q.full ? `${EN()[q.era + 1]} 시대로 오를 수 있어요` : q.ready ? `밑천 ${shown(q)} · ${EN()[q.era + 1]} 시대가 오면 여기서 시작해요` : `${EN()[q.era + 1]} 마을까지 ${shown(q)}%`;
+  const eraText = q => q.last ? '끝까지 자란 마을이에요' : q.full ? `${EN()[q.era + 1]} 시대로 오를 수 있어요` : q.ready ? `밑천 ${shown(q)} · ${EN()[q.era + 1]} 시대를 기다려요` : `${EN()[q.era + 1]} 마을까지 ${shown(q)}%`;
   function segs(q) { const s = el('div', 'pseg'); let left = 100; for (const x of q.parts) { const w = Math.min(left, x.pts); left -= w; if (w > 0) { const i = el('i'); i.style.width = w + '%'; i.style.background = SRC[x.k][1]; s.append(i); } } return s; }
   const back = (f, t) => el('div', 'pback', btn('k', f, icn('play', 24)), t);
   const VW = (e, p) => ISLE.VillageWords && ISLE.VillageWords.get(e, p), VL = (e, p) => { const w = VW(e, p); return w ? el('p', 'vw', w.line) : null; }; // 어떤 마을인지 한 줄(village_words.js)
