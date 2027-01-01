@@ -9,7 +9,7 @@
  *             startDisaster(S,kind,cid,세기,R)   effect(S,nid,'민심'|'돈'|'식량'|'군대'|'학문'|'문화',d -2~2)   learn(S,nid,기술id,까닭)   pay(S,nid,벌이의 몇 배,보기만)→''|모자란 까닭(원시는 식량으로)   log(S,{t,k,n,big,who})
  *  읽기       cities(S,nid) neighbors(S,nid) dist(S,a,b)→{d,a,b,sea} power(S,nid) income(S,nid) hasTech(n,id) hasOre(S,nid,종류1~5) title(n)
  *             techName(id) studying(n)→{id,name,pct} TECHS why(S,nid)→[{t,v}] eraNeed(S,nid)→[{t,ok}] rel(S,a,b) score(S)
- *  명령       order(kind,값)→{ok,msg}  canOrder(kind,값)   kind: policy festival relief wall build capital found (그 밖은 People.order)
+ *  명령       order(kind,값)→{ok,msg}  canOrder(kind,값)   kind: policy festival relief wall build capital found wallBorder settle (wall·build는 쌓기 시작만: c.wallUp, c.works=[{k,y0,y1}]) (그 밖은 People.order)
  *  끝         report()→{title,sub,chapters:[{title,years,art,era,big:[세 줄],lines:[글],picks:[{y,t,l,r,back:[{y,t}]}]}],facts:[{t,v}],scores:[…],
  *             last:{nick,king:{id,name,sex,face,title,nation,y0,y1,t}|null,betray:{y,t,n}|null}}  첫 장(kind:'picks')은 내가 고른 일과 그 뒤
  * 약속에 더한 칸  nation: ready(다음 시대 준비 0~100) study weary(전쟁 피로) rot(썩음) tongue(말소리 0~5) nb:[이웃] ores:[칸 수 6] path{} peak{} motherOf fate revived
