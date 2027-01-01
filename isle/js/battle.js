@@ -110,9 +110,9 @@
   // 플레이어가 누를 때 상대 [체력, 힘]: 작은/큰 × 우리가 칠 때/지킬 때, 결투, 바깥 침략, 장수 없는 도적
 const SOFT = { smA: [.88, .92], smD: [.81, .89], bigA: [.625, .845], bigD: [.64, .87], duelA: [.84, .9], duelD: [.72, .85], raid: [.74, .92], noneA: [.97, .95], noneD: [.93, .94] };
   // 출전 판(rv 3): 사람 수가 달라도 병사 수가 이기고 짐을 정하도록 한 사람 힘을 맞춤. soft=상대 [체력, 힘], crowd=수 차이를 갚는 몫, troop=병사 차이가 한 사람 힘에 먹는 몫, arm=새 무기 힘
-  const SO = { soft: { A: [.9, .95], D: [1.07, 1.07] }, crowd: .55, troop: .34, lo: .6, hi: 2, arm: 1.1, hp: .66, eA: [.95, .98, 1.02, 1, 1.03, 1.05, 1], eD: [.9, 1.05, 1, 1.05, 1, 1.04, 1], most: 8, lead: 2, place: { front: 1.12, field: .93, pass: .6, forest: 1.02, coast: 1.06 } };
+  const SO = { soft: { A: [.9, .95], D: [1.07, 1.07] }, crowd: .55, troop: .34, lo: .6, hi: 2, arm: 1.1, hp: .66, eA: [.95, .98, 1.02, 1, 1.03, 1.05, 1], eD: [.9, 1.05, 1, 1.05, 1, 1.04, 1], most: 8, lead: 2, near: [2, 2, 2, 2, 2, 1, 1], gate: [6, 2], hpF: [.48, .49, .5, .5, .53, .6, .66], place: { front: 1.12, field: .93, pass: .56, forest: 1.02, coast: 1.06 } };
   // 마을 앞 싸움에서 치는 쪽 힘에 곱하는 몫 [성벽 0,1,2,3단] × 시대. 성벽 그림·활잡이가 이미 막는 만큼과 합쳐, 맡긴 싸움(people.js facts의 wall)과 단마다 비슷하게 깎이도록 잰 값
-  const WALL = [[0.94, 1.1, 1.1, 1.12], [0.89, 1.1, 1.1, 1.08], [0.88, 0.95, 0.98, 1.03], [0.89, 1.06, 1.03, 1.05], [0.88, 0.91, 0.96, 0.98], [0.89, 0.87, 0.84, 0.87], [0.83, 0.79, 0.78, 0.76]], WALLD = [[0.9, 0.88, 0.77, 0.7], [1.03, 1.0, 0.92, 0.82], [0.94, 1.0, 0.92, 0.86], [0.91, 0.99, 0.9, 0.84], [0.93, 0.96, 0.9, 0.79], [1.08, 0.9, 0.83, 0.81], [0.92, 0.7, 0.62, 0.58]]; // WALLD는 우리가 지킬 때
+  const WALL = [[1.05, 1.14, 1.14, 1.06], [1.0, 1.07, 1.08, 1.06], [0.96, 0.96, 0.99, 0.99], [0.95, 1.01, 1.0, 0.94], [0.89, 0.95, 0.98, 0.99], [0.84, 0.88, 0.89, 0.92], [0.84, 0.83, 0.87, 0.87]], WALLD = [[1.03, 0.99, 0.91, 0.78], [1.08, 0.95, 0.93, 0.9], [0.97, 0.98, 0.99, 0.89], [1.02, 1.0, 0.97, 0.94], [0.87, 0.88, 0.88, 0.82], [0.91, 0.81, 0.79, 0.74], [1.06, 1.04, 1.02, 1.0]]; // WALLD는 우리가 지킬 때
   const EVEN = { hp: .05, atk: .03, wall: .1, wallAtk: .06 }; // 병사가 비슷한데(0.8~1.25배) 우리가 큰 싸움을 걸 때 더 낮추는 몫, wall은 성벽 위 활잡이가 있을 때 더. 1.75배 넘게 차이 나면 0
   const stars = p => ISLE.People && ISLE.People.stars ? ISLE.People.stars(p) : 0; // 살아남은 싸움 수 → 별은 people.js에서만 셈
 
@@ -211,14 +211,14 @@ const SOFT = { smA: [.88, .92], smD: [.81, .89], bigA: [.625, .845], bigD: [.64,
     }
     // 목표
     const gs = mp.g.split(' ').map(s => { const q = s.split(':'); return { kind: q[0], cell: q[1] ? q[1].split(',').map(Number) : null }; });
-    if (gs.some(q => q.kind === 'rout')) gs.push({ kind: 'boss', cell: null }); let g2 = gs.filter(q => sm === 'duel' ? q.kind === 'duel' : sm ? q.kind === 'boss' : q.kind === 'boss' || q.kind === 'seize' || q.kind === 'protect'); if (!g2.length) g2 = [{ kind: 'boss', cell: null }]; // 옛 목표(rout·hold·escape)는 opt.goal로만
+    if (gs.some(q => q.kind === 'rout')) gs.push({ kind: 'boss', cell: null }); let g2 = gs.filter(q => sm === 'duel' ? q.kind === 'duel' : sm ? q.kind === 'boss' : q.kind === 'boss' || q.kind === 'seize' || q.kind === 'protect'); if (so && so.place === 'front' && top > 5) g2 = []; /* 현대는 두세 차례에 깃발에 닿아 성벽·참호가 소용없었음: 대장 잡기로만 */ if (!g2.length) g2 = [{ kind: 'boss', cell: null }]; // 옛 목표(rout·hold·escape)는 opt.goal로만
     const g = (opt.goal && (gs.find(q => q.kind === opt.goal) || (opt.goal === 'boss' && { kind: 'boss', cell: null }))) || rnd.pick(g2), c = g.cell ? T(g.cell) : null, seat = top >= 5 ? '지휘소' : field === 'castle' ? '성 안 깃발' : sm ? '경계 깃발' : '본진';
     const txt = { boss: ['적 대장 잡기', '적 대장 잡기'], rout: ['적을 무너뜨리기', '적을 막아 내기'], seize: [seat + ' 차지하기', seat + ' 지키기'], hold: ['표시된 자리를 세 차례 차지하기', '표시된 자리를 세 차례 차지하기'], escape: ['적 대장이 달아나기 전에 잡기', '대장을 표시된 자리로 빼내기'], protect: ['창고 부수기', '창고 지키기'], duel: ['상대 대장을 쓰러뜨리기', '상대 대장을 쓰러뜨리기'] }[g.kind];
     B.maxTurn = { boss: 12, rout: 12, seize: 11, hold: 11, escape: 11, protect: 10 }[g.kind]; if (sm) B.maxTurn = 6;
     B.goal = { kind: g.kind, att: txt[0], def: txt[1], cell: c ? { x: c[0], y: c[1] } : null, score: { att: 0, def: 0 }, need: 3 };
     if (c && g.kind === 'seize') B.tiles[c[1] * W + c[0]] = 'throne'; else if (c && g.kind === 'protect') B.tiles[c[1] * W + c[0]] = 'camp'; else if (c && g.kind === 'escape') B.tiles[c[1] * W + c[0]] = 'road';
     const city = S && S.cities && req.city != null && (typeof req.city === 'object' ? req.city : S.cities.find(q => q.id === req.city)), wl = clamp(city && city.wall || 0, 0, 3);
-    B.tiles.forEach((t, i) => { if (t === 'gate') B.props.push({ id: 'g' + i, prop: true, kind: 'gate', side: 'def', name: top >= 5 ? '바리케이드' : top ? '성문' : '울타리 문', x: i % W, y: i / W | 0, hp: 18 + wl * 6, mhp: 18 + wl * 6, def: 2, alive: true }); });
+    B.tiles.forEach((t, i) => { if (t === 'gate') B.props.push({ id: 'g' + i, prop: true, kind: 'gate', side: 'def', name: top >= 5 ? '바리케이드' : top ? '성문' : '울타리 문', x: i % W, y: i / W | 0, hp: so ? SO.gate[0] + wl * SO.gate[1] : 18 + wl * 6, mhp: so ? SO.gate[0] + wl * SO.gate[1] : 18 + wl * 6, def: 2, alive: true }); });
     if (g.kind === 'protect') B.props.push({ id: 'store', prop: true, kind: 'store', side: 'def', name: top >= 5 ? '보급 창고' : '곡식 창고', x: c[0], y: c[1], hp: sm ? (req.att === -2 ? 56 : 40) : 60, mhp: sm ? (req.att === -2 ? 56 : 40) : 60, def: 2, alive: true });
     // 사람 수와 힘: 병력 비로 한 명 더·덜, 남는 차이는 체력으로
     const tA = Math.max(1, req.attTroops || 1), tD = Math.max(1, req.defTroops || 1), rt = Math.log2(tA / tD), big = Math.max((req.attHeroes || []).length, (req.defHeroes || []).length) >= 5 ? 5 : 4;
@@ -229,7 +229,7 @@ const SOFT = { smA: [.88, .92], smD: [.81, .89], bigA: [.625, .845], bigD: [.64,
     const soft = raid ? SOFT.raid : none ? SOFT[ps === 'att' ? 'noneA' : 'noneD'] : SOFT[(sm === 'duel' ? 'duel' : sm ? 'sm' : 'big') + (ps === 'att' ? 'A' : 'D')];
     const even = ps === 'att' && !sm && !raid ? clamp((.8 - Math.abs(rt)) / .45, 0, 1) : 0, wa = wl > 1 ? 1 : 0, ease = [1 - even * (EVEN.hp + EVEN.wall * wa), 1 - even * (EVEN.atk + EVEN.wallAtk * wa)];
     const wx = so && so.place === 'front' ? (ps === 'def' ? WALLD : WALL)[eD][wl] : 1;
-    const sf = ps ? SO.soft[ps === 'att' ? 'A' : 'D'] : [1, 1], sstr = s => { const o = other(s), d = s === 'att' ? 1 : -1, pl = s === 'def' ? 1 : SO.place[so.place] || 1; return clamp(Math.pow(2, d * rt * SO.troop) * Math.pow(num(o) / num(s), SO.crowd), SO.lo, SO.hi) * pl * (s === 'att' ? Math.sqrt(wx) : 1) * SO.hp * (ps && s !== ps ? sf[0] * SO[ps === 'att' ? 'eA' : 'eD'][B.era[ps]] : 1) * ready(s); };
+    const sf = ps ? SO.soft[ps === 'att' ? 'A' : 'D'] : [1, 1], sstr = s => { const o = other(s), d = s === 'att' ? 1 : -1, pl = s === 'def' ? 1 : SO.place[so.place] || 1; return clamp(Math.pow(2, d * rt * SO.troop) * Math.pow(num(o) / num(s), SO.crowd), SO.lo, SO.hi) * pl * (s === 'att' ? Math.sqrt(wx) : 1) * (so.place === 'front' ? SO.hpF[eD] : SO.hp) * (ps && s !== ps ? sf[0] * SO[ps === 'att' ? 'eA' : 'eD'][B.era[ps]] : 1) * ready(s); };
     const la = lv(req.attHeroes), ld = lv(req.defHeroes), str = s => so ? sstr(s) : clamp(Math.pow(2, (s === 'att' ? 1 : -1) * (sm === 'duel' ? 0 : rt) * .13), .8, 1.25) * (ps && s !== ps ? soft[0] * ease[0] : 1) * ready(s);
     for (const s of ['att', 'def']) B.units.push(...team(B, req, S, s, num(s), str(s), (s === 'att' ? la || ld : ld || la) || 5, rnd, s === 'def' && wl > 1 && !sm ? wl - 1 : 0)); // 성벽 2단 활잡이 하나, 3단 둘
     if (ps) for (const u of B.units) if (u.side !== ps) u.atk = Math.max(1, Math.round(u.atk * (so ? sf[1] : soft[1] * ease[1])));
@@ -245,7 +245,7 @@ const SOFT = { smA: [.88, .92], smD: [.81, .89], bigA: [.625, .845], bigD: [.64,
     // 자리: 앞줄(창·칼·말), 뒷줄(활·포·치료)
     const taken = new Set(B.props.map(p => p.y * W + p.x)); if (c) taken.add(c[1] * W + c[0]);
     for (const s of ['att', 'def']) {
-      const gar = B.garrison && B.field === 'castle' && s === 'def', front = sm ? (s === 'att' ? [7, 8, 9] : [2, 1, 0]) : s === 'att' ? [8, 9, 7] : gar ? [2, 1, 0] : [1, 2, 0], back = sm ? (s === 'att' ? [8, 9, 7] : [1, 0, 2]) : s === 'att' ? [9, 8, 7] : gar ? [3, 2, 1, 0] : [0, 1, 2], xs = [3, 4, 2, 5, 1, 6, 0, 7];
+      const gar = B.garrison && B.field === 'castle' && s === 'def', near = so && so.place === 'front' ? SO.near[eD] : 0, front = sm ? (s === 'att' ? [7, 8, 9] : [2, 1, 0]) : near && s === 'att' ? [8 - near, 9 - near, 10 - near] : s === 'att' ? [8, 9, 7] : gar ? [2, 1, 0] : [1, 2, 0], back = sm ? (s === 'att' ? [8, 9, 7] : [1, 0, 2]) : near && s === 'att' ? [9 - near, 10 - near, 8 - near] : s === 'att' ? [9, 8, 7] : gar ? [3, 2, 1, 0] : [0, 1, 2], xs = [3, 4, 2, 5, 1, 6, 0, 7];
       const ord = B.units.filter(u => u.side === s).sort((a, b) => CLS.indexOf(a.cls) - CLS.indexOf(b.cls));
       for (const u of ord) {
         const rows = (g.kind === 'escape' && u.boss) || u.cls === 'range' || u.cls === 'siege' || u.cls === 'medic' ? back : front; let ok = false;

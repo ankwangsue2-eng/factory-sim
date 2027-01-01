@@ -1,0 +1,68 @@
+/* story.js — 마을마다 살아온 이야기 (정한 것 meet/마을시대/결론.md 6장, 그림 48, 이음말 meet/마을시대/약속.md). 난수를 쓰지 않음.
+ * ISLE.Story  view(마을 id) 그림 48에 그릴 것   best() 내가 가장 키운 마을   page() 역사책 한 쪽(화면 조각)   points(c) 오르고 나서 쌓인 이야기 점수 0~30   up(S, c, {path, mine}) 오름 적기
+ * 저장 c.story = [{y 해, k 갈래, t 글, p 점수, m 내가 한 일이면 1, e 시대, w 길, a 그림 열쇠(갈래에 정해진 것과 다를 때만), n 나라}] 열두 줄(남의 마을 여섯 줄)
+ *   c.sn = {갈래: 몇 번째} · c.sp 오른 뒤 쌓인 점수 · c.sm [오른 뒤 내가 고른 수, 모두] · c.so 마지막으로 본 주인.   S.storyQ 지나가기를 기다리는 재난.   사람 p.town 태어난 마을
+ * 글은 정말 있었던 일에서만. 한 마을 안에서 같은 글은 두 번 안 나옴(되풀이된 일은 "세 번째"로 한 줄에 모음). */
+(function (root) {
+  const ISLE = root.ISLE = root.ISLE || {}, J = ISLE.josa, MAX = 12, OTHER = 6, CAP = 30, PT = 10;
+  const ERA = ['원시', '고대', '중세', '화약 시대', '산업 시대', '대전 시대', '현대'], WAY = { war: '전쟁', learn: '문화', trade: '장사', grow: '농사' }, NTH = ['', '', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+  // 갈래: [그림, 남길 무게]. 무게가 낮은 것부터 지움. 오른 날과 첫 줄은 안 지움
+  const KIND = { born: ['fire', 99], old: ['book', 99], up: ['up', 99], pick: ['crown', 60], echo: ['wait', 62], hold: ['shield', 55], back: ['flag', 52], take: ['flag', 45], free: ['flag', 45], cell: ['star', 48], star: ['star', 42], culture: ['festival', 44], wall: ['shield', 40], flood: ['flood', 30], fire: ['fire', 30], quake: ['quake', 32], plague: ['plague', 30], famine: ['food', 30], volcano: ['volcano', 36], meteor: ['star', 36] };
+  const nat = (S, i) => S.nations.find(n => n.id === i), mineC = (S, c) => c.nation === S.player && S.player >= 0, count = n => NTH[n] || String(n), whole = y => Math.round(y);
+  const wayOf = c => c.tree && c.tree[c.tree.length - 1] || c.path, called = (e, w) => `${ERA[Math.max(0, Math.min(6, e | 0))]} ${WAY[w] ? WAY[w] + ' ' : ''}마을`;
+  // 같은 뜻의 글 여럿 가운데 이 마을에서 아직 안 쓴 것. 마을 번호로 시작 자리를 달리해 옆 마을과도 덜 겹침
+  const fresh = (c, l) => { const s = (c.id * 7 + c.name.length) % l.length; for (let i = 0; i < l.length; i++) { const t = l[(s + i) % l.length]; if (!(c.story || []).some(r => r.t === t)) return t; } return null; };
+  function trim(S, c) { const lim = mineC(S, c) || (c.sm && c.sm[1]) ? MAX : OTHER, l = c.story; while (l.length > lim) { let b = -1, v = 1e9; for (let i = 1; i < l.length; i++) { const r = l[i]; if (r.k === 'up') continue; const q = (KIND[r.k] || ['', 20])[1] + (r.m ? 25 : 0) + (r.p ? 5 : 0) + i * .5; if (q < v) { v = q; b = i; } } if (b < 0) break; l.splice(b, 1); } }
+  function add(S, c, k, t, o = {}) { if (!t || !c || c.ruined) return null; ensure(S, c); if (c.story.some(r => r.t === t)) return null; const r = { y: whole(o.y == null ? S.year : o.y), k, t }; for (const q of ['p', 'm', 'e', 'w', 'a', 'n', 'g']) if (o[q] != null && o[q] !== 0) r[q] = o[q]; c.story.push(r); if (o.p) c.sp = Math.min(CAP, (c.sp || 0) + o.p); if (o.m) { c.sm = c.sm || [0, 0]; c.sm[0]++; c.sm[1]++; } trim(S, c); return r; }
+  // 되풀이된 일: 새 줄 대신 그 줄을 새로 고침
+  function again(S, c, k, one, more, o) { ensure(S, c); const n = ((c.sn = c.sn || {})[k] || 0) + 1; c.sn[k] = n; if (n > 1) { const i = c.story.findIndex(r => r.k === k); if (i > 0) c.story.splice(i, 1); } return add(S, c, k, n > 1 ? more(count(n)) : one(), o); }
+  // 세워진 자리: 정말 거기 있는 것만
+  function place(S, c) { const W = ISLE.W, T = ISLE.T; let wood = 0, hill = 0, riv = 0; for (let y = c.y - 2; y <= c.y + 2; y++) for (let x = c.x - 2; x <= c.x + 2; x++) { if (x < 0 || y < 0 || x >= W || y >= ISLE.H) continue; const i = y * W + x, t = S.base[i]; if (t === T.FOREST) wood++; if (t === T.HILL || t === T.MOUNT) hill++; if (S.river[i]) riv++; } return c.port ? '바닷가' : riv > 1 ? '강가' : wood > 7 ? '숲 옆' : hill > 7 ? '산 아래' : '들판'; }
+  const from = c => c.dead != null && c.dead > c.founded ? c.since : c.founded;
+  function ensure(S, c) { if (c.story) return c; c.story = []; c.so = c.nation; const n = nat(S, c.nation), y = whole(from(c)), w = c.path; if (S.year - y > 3 && y > -1e8 && !(n && n.camp)) c.story.push({ y: whole(S.year), k: 'old', t: `예부터 ${called(c.era, w)}이에요`, e: c.era, w }); // 이야기를 적기 전부터 있던 마을(옛 저장)
+    else { const p = place(S, c); c.story.push({ y, k: 'born', t: c.dead != null ? `비어 있던 ${p} 터에 다시 불을 켰어요` : fresh(c, [`${p}에 첫 집을 지었어요`, `${p}에 첫 불을 피웠어요`, `${n ? n.name + ' 사람들이 ' : ''}${p}에 터를 잡았어요`]), e: c.era, w }); } return c; }
+  function lastEra(c) { for (let i = c.story.length - 1; i >= 0; i--) if (c.story[i].e != null) return c.story[i].e; return c.era; }
+  // 오름: 왜 올랐는지를 그동안 쌓인 것에서
+  function up(S, c, o = {}) { ensure(S, c); const e = o.era == null ? c.era : o.era; if (e <= lastEra(c)) return null; const w = o.path || wayOf(c), since = c.story.slice(c.story.map(r => r.e != null).lastIndexOf(true) + 1), m = c.sm ? c.sm[0] : 0, won = since.filter(r => r.k === 'hold').length, hard = since.find(r => ['flood', 'fire', 'quake', 'plague', 'famine', 'volcano'].includes(r.k)), nm = called(e, w), HW = { flood: '물난리', fire: '큰불', quake: '지진', plague: '돌림병', famine: '굶주림', volcano: '화산' };
+    const t = o.mine ? `내가 ${WAY[w]}의 가지를 골라 ${nm}이 됐어요` : m > 0 ? `내가 고른 일 ${m}가지가 쌓여 ${nm}이 됐어요` : won ? `마을을 지켜 낸 힘으로 ${nm}이 됐어요` : hard ? `${J(HW[hard.k], '을', '를')} 이기고 ${nm}이 됐어요` : fresh(c, [`차근차근 쌓아 ${nm}이 됐어요`, `오래 걸어 ${nm}이 됐어요`, `새것을 익혀 ${nm}이 됐어요`]); c.sp = 0; if (c.sm) c.sm[0] = 0; return add(S, c, 'up', t, { e, w, m: o.mine ? 1 : 0 }); }
+  const points = c => Math.min(CAP, c.sp || 0);
+
+  // ───────── 듣기 ─────────
+  const town = id => { const S = ISLE.S; return S && id != null ? S.cities.find(c => c.id === id) : null; };
+  function owner(S, c, how) { const a = c.so == null ? c.nation : c.so, b = c.nation; if (a === b) return; ensure(S, c); c.so = b; const A = nat(S, a), B = nat(S, b); if (!A || !B) return; const was = c.origin === b || c.story.some(r => r.n === b), o = { n: a };
+    if (how === 'war') return was ? again(S, c, 'back', () => `${B.name}의 품으로 다시 돌아왔어요`, n => `${count2(n)} ${B.name}의 품으로 돌아왔어요`, { ...o, p: PT }) : add(S, c, 'take', b === S.player ? `${A.name}에게서 우리가 얻은 마을이에요` : `${B.name}에 빼앗겼어요`, o);
+    add(S, c, 'free', how === 'defect' ? `스스로 ${B.name}을 골라 넘어갔어요`.replace(`${B.name}을`, J(B.name, '을', '를')) : how === 'gift' ? `싸움 없이 ${J(B.name, '과', '와')} 한 나라가 됐어요` : `${A.name}을 떠나 ${B.name} 마을이 됐어요`.replace(`${A.name}을`, J(A.name, '을', '를')), o); }
+  const count2 = n => n + ' 번째로';
+  ISLE.on('city', e => { const S = ISLE.S, c = town(e.id); if (!c) return; if (e.how === 'ruin') { for (const k of ['story', 'sn', 'sp', 'sm', 'so']) delete c[k]; return; } const n = nat(S, c.nation); if (n && n.camp) return; if (!c.story) ensure(S, c);
+    if (e.how === 'build' && e.kind === 'wall' && c.wall > 0 && !(c.sn && c.sn.wall)) { (c.sn = c.sn || {}).wall = 1; add(S, c, 'wall', S.nations[c.nation].era > 4 ? '마을 둘레에 처음으로 참호를 팠어요' : fresh(c, ['성벽을 처음 쌓았어요', '마을을 두르는 첫 성벽이 섰어요']), { m: mineC(S, c) ? 1 : 0 }); }
+    else if (['war', 'defect', 'gift', 'revolt'].includes(e.how)) owner(S, c, e.how); });
+  ISLE.on('path-cell', e => { const S = ISLE.S, c = town(e.city); if (c && e.cell === 5) add(S, c, 'cell', `${WAY[e.path]} 길 다섯 칸을 모두 채웠어요`, { w: e.path, m: c.pick ? 1 : 0 }); });
+  ISLE.on('battle-done', e => { const S = ISLE.S, q = e.req, c = q && !q.small && q.city != null && !e.took ? town(q.city) : null, w = e.res && e.res.winner; if (!c || c.nation !== q.def || !(w === q.def || w === 'def')) return; const f = nat(S, q.att), who = f ? f.name : q.foe || '바다에서 온 군대'; again(S, c, 'hold', () => `${J(who, '을', '를')} 막아 냈어요`, n => `${n} 번째로 마을을 지켰어요. 이번엔 ${J(who, '을', '를')} 막았어요`, { p: PT, m: mineC(S, c) ? 1 : 0 }); });
+  ISLE.on('disaster', e => { const S = ISLE.S; if (KIND[e.kind] && town(e.city)) (S.storyQ = S.storyQ || []).push([e.city, e.kind, whole(S.year * 4) / 4]); });
+  const SAFE = { flood: [() => '물난리를 이겨 냈어요', n => `물난리를 ${n} 번이나 이겨 냈어요`], fire: [() => '큰불이 난 자리에 다시 집을 지었어요', n => `불이 ${n} 번 나도 다시 지었어요`], quake: [() => '지진에 무너진 집을 다시 세웠어요', n => `지진을 ${n} 번 겪고도 다시 섰어요`], plague: [() => '돌림병을 이겨 냈어요', n => `돌림병을 ${n} 번 이겨 냈어요`], famine: [() => '굶주린 해를 함께 넘겼어요', n => `굶주린 해를 ${n} 번 넘겼어요`], volcano: [() => '화산이 터진 해를 살아남았어요', n => `화산을 ${n} 번 겪고도 살아남았어요`], meteor: [() => '하늘에서 떨어진 돌을 본 마을이에요', n => `하늘 돌을 ${n} 번이나 본 마을이에요`] };
+  // 내가 고른 것과 그 뒷일
+  const neat = t => String(t || '').replace(/[.\s]+$/, '');
+  ISLE.on('chosen', e => { const S = ISLE.S, k = e.card, c = k && k.data && k.data.ids ? town(k.data.ids.도시) : null, o = c && k.opts && k.opts[e.i]; if (!o || k.data.n !== S.player) return; const l = neat(o.t); add(S, c, 'pick', `‘${l}’${J(l, '을', '를').slice(l.length)} 골랐어요`, { p: PT, m: 1, a: k.art }); });
+  ISLE.on('echo', e => { const S = ISLE.S, c = e.sh ? town(e.city) : null; if (!c || e.small) return; const g = whole(S.year - e.y0); add(S, c, 'echo', g > 0 ? `고른 지 ${g}년 뒤, ${neat(e.sh)}` : neat(e.sh), { m: c.nation === S.player ? 1 : 0, g: whole(e.y0) }); if (c.sm && c.nation === S.player) { c.sm[0]--; c.sm[1]--; } }); // 뒷일은 고른 수로 세지 않음
+  ISLE.on('culture', e => { if (!e.me || e.type !== 'pick' || e.grow) return; const S = ISLE.S, n = nat(S, e.nation), c = town(e.town == null ? n.capital : e.town); if (c) add(S, c, 'culture', `${J(e.name, '이', '가')} 여기서 시작됐어요`, { m: e.folk ? 0 : 1, a: e.art }); });
+  // 태어난 곳: 태어난 그때 사람에게 적어 둠. 적어 두지 않은 옛사람은 지어내지 않음
+  function births(S) { for (const p of S.people) { if (p.died != null || S.year - p.born > 1.5 && p.town == null || p.town == null && p.parent < 0) continue;
+      if (p.town == null) { const n = nat(S, p.nation), l = n && !n.camp ? S.cities.filter(c => !c.ruined && c.nation === n.id) : []; if (!l.length) continue; p.town = p.house === n.house ? n.capital : l[(p.id * 31 + S.seed) % l.length].id; }
+      else if (p.nick && !p.told) { p.told = 1; const c = town(p.town); if (c && !c.ruined) add(S, c, 'star', `‘${p.nick}’ ${J(p.name, '이', '가')} 태어난 마을이에요`, { a: 'hero', y: S.year }); } } }
+  function tick(S) { if (S.tick % 4 === 0 || S.clock.mode === 'gap') { for (const c of S.cities) { if (c.ruined) continue; const n = nat(S, c.nation); if (n && n.camp) continue; ensure(S, c); if (c.so !== c.nation) owner(S, c, 'split'); if (c.era > lastEra(c)) up(S, c); } births(S); }
+    if (S.storyQ && S.storyQ.length) { const l = S.storyQ.filter(q => S.year >= q[2] + 1.5); if (l.length) { S.storyQ = S.storyQ.filter(q => !l.includes(q)); for (const [id, k] of l) { const c = town(id); if (c && !c.ruined && SAFE[k]) again(S, c, k, SAFE[k][0], SAFE[k][1], { p: k === 'meteor' ? 0 : PT }); } } } }
+  ISLE.addSys({ name: 'story', order: 57, tick });
+
+  // ───────── 화면이 묻는 것 ─────────  아무것도 안 바꿈
+  const shown = (S, c) => c.story || [{ y: whole(S.year), k: 'old', t: `예부터 ${called(c.era, c.path)}이에요`, e: c.era, w: c.path }];
+  const row = r => ({ y: r.y, yt: ISLE.yearText(r.y), icon: (KIND[r.k] || ['book'])[0], art: r.a || null, text: r.t, pts: r.p || 0, mine: !!r.m, kind: r.k });
+  function view(id) { const S = ISLE.S, c = town(id); if (!c || c.ruined) return null; const G = []; for (const r of shown(S, c)) { if (r.e != null) G.push({ y: r.y, yt: ISLE.yearText(r.y), era: r.e, path: r.w || null, name: called(r.e, r.w), old: r.k === 'old', rows: [] }); G[G.length - 1].rows.push(row(r)); }
+    return { id: c.id, name: c.name, title: `${J(c.name, '이', '가')} 살아온 길`, groups: G, now: { y: whole(S.year), yt: ISLE.yearText(whole(S.year)), era: c.era, path: wayOf(c) || null, name: called(c.era, wayOf(c)) }, mine: c.sm ? c.sm[1] : 0, points: points(c), max: CAP }; }
+  // 내가 가장 키운 마을: 내가 고른 일 + 오른 횟수 + 내가 걸린 길의 칸
+  function best() { const S = ISLE.S; let b = null, v = -1; for (const c of S.cities) { if (c.ruined || c.nation !== S.player) continue; const P = ISLE.Paths, cells = P ? P.P.reduce((a, p) => a + P.level(S, c, p), 0) : 0, q = (c.sm ? c.sm[1] : 0) * 3 + (c.story || []).filter(r => r.k === 'up').length * 2 + cells * (c.pick ? 1 : .5) + c.specials.length * .5; if (q > v) { v = q; b = c; } } return b ? { id: b.id, score: Math.round(v * 10) / 10 } : null; }
+  function page() { const b = ISLE.S && best(); if (!b || typeof document === 'undefined') return null; const V = view(b.id), c = town(b.id), el = (t, k, ...x) => { const e = document.createElement(t); if (k) e.className = k; for (const q of x.flat(9)) if (q != null && q !== false) e.append(q); return e; }, MV = ISLE.MapView;
+    const pic = g => { let p = null; try { p = MV && MV.cityPicture(c.id, { level: g === 'now' ? c.level : Math.min(c.level, 1 + g.era), era: g === 'now' ? c.era : g.era, path: g === 'now' ? c.path : g.path, step: 2 }); } catch (e) { } const k = document.createElement('canvas'); k.width = 168; k.height = 104; k.className = 'stpc'; const x = k.getContext('2d', { willReadFrequently: true }); x.imageSmoothingEnabled = false; x.fillStyle = '#7fae54'; x.fillRect(0, 0, 168, 104); if (p && p.width) { const z = Math.max(1, Math.floor(Math.min(168 / p.width, 104 / p.height))); x.drawImage(p, Math.round((168 - p.width * z) / 2), Math.round((104 - p.height * z) / 2), p.width * z, p.height * z); } return k; };
+    const rank = r => (r.mine ? 50 : 0) + (KIND[r.kind] || [0, 0])[1], G = V.groups.length > 4 ? [V.groups[0], ...V.groups.slice(-3)] : V.groups;
+    return el('div', 'stbk', el('h2', '', '내가 가장 키운 마을'), el('p', 'years', V.mine ? `${V.name}. 내가 한 일 ${V.mine}가지가 여기 남았어요` : `${V.name}. 우리와 함께 걸어온 마을`), G.map(g => el('div', 'strw', pic(g), el('div', '', el('b', '', `${g.yt} · ${g.name}`), g.rows.slice().sort((a, b) => rank(b) - rank(a)).slice(0, 3).sort((a, b) => a.y - b.y).map(r => el('p', r.mine ? 'my' : '', r.text))))), el('div', 'strw', pic('now'), el('div', '', el('b', '', `${V.now.yt} · ${V.now.name}`), el('p', '', `모두 ${V.groups.reduce((a, g) => a + g.rows.length, 0)}가지 이야기를 품고 있어요`)))); }
+  ISLE.Story = { view, best, page, points, up, add, called, KIND, MAX };
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -449,7 +449,7 @@
       const t = fmt(full, d.w), mine = n.id === S.player; if (mine) echoStep(S, n, h, sh, d);
       const og = originOf(h, n); if (mine && og) { const m = st(S).mem.find(m => m.n === n.id && m.c === h.data.from && m.y === og.y); if (m) (m.b = m.b || []).push({ y: Math.floor(S.year), t, s: Math.sign(parse(h.data.e).reduce((a, e) => a + num(e.v), 0)) }); }
       log(S, { t: (mine ? '' : `${n.name}, ‘${og ? og.title : '옛일'}’ 뒷이야기. `) + t, k: 'echo', origin: mine ? og : undefined, n: [n.id].concat(d.ids.이웃 != null ? [d.ids.이웃] : []), big: mine ? 1 : 0, who: [] });
-      if (mine) { E.vis = S.year; E.echo = num(E.echo) + 1; ISLE.emit('echo', { t, y0: h.data.y0, label: h.data.label, origin: og }); }
+      if (mine) { E.vis = S.year; E.echo = num(E.echo) + 1; ISLE.emit('echo', { t, y0: h.data.y0, label: h.data.label, origin: og, city: d.ids.도시, sh: sh == null ? null : fmt(sh, d.w) }); }
     }
   }
   // ---------- 지난 판 기억: ui가 localStorage에 넣고 뺌 ----------
