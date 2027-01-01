@@ -32,6 +32,16 @@
     medic: { icon: 'medic', names: ['약초꾼', '의원', '수도의원', '군의', '간호대', '위생병', '의무병'] }
   };
   ISLE.clsName = (c, era) => ISLE.CLS[c].names[era];
+  // 사람에게 쓰는 직업 이름: 병과 이름 가운데 '대포', '장갑차'처럼 물건 이름인 것만 사람 이름으로 바꿈
+  const JOB = { 투석기: '투석병', 대포: '포병', 야포: '포병', 자주포: '포병', 전차: '전차병', 장갑차: '장갑차병', 간호대: '간호사' };
+  ISLE.jobName = (c, era) => { const t = ISLE.CLS[c] ? ISLE.clsName(c, era) : '백성'; return JOB[t] || t; };
+  ISLE.KID = 15; // 이 나이 아래는 아이
+  ISLE.job = (S, p) => { // 괄호에 적는 자리: 왕·장수·왕자처럼 자리가 있으면 그것, 없으면 직업, 어린아이는 '아이'
+    const n = S.nations.find(x => x.id === p.nation), a = (p.died != null ? p.died : S.year) - p.born; let t = ''; try { t = ISLE.People.title(S, p); } catch (e) { }
+    if (p.reign != null && !p.general && n && n.ruler !== p.id && !/족장|왕$|대공|황제|대통령|총리|최고 장군|지도자/.test(t)) return '옛 ' + ISLE.People.rulerWord(n, p.sex); // 자리에서 물러난 왕
+    return t && t !== '집안사람' && t !== '젊은이' ? t : a < ISLE.KID ? '아이' : ISLE.jobName(p.cls, n ? n.era : 0);
+  };
+  ISLE.ageJob = (S, p) => `${Math.max(0, Math.floor((p.died != null ? p.died : S.year) - p.born))}살 (${ISLE.job(S, p)})`; // 사람 옆에는 어디서나 이 꼴: 46살 (장수)
   // 시계(회의 결정 22:08): 왕이 사는 동안은 언제나 1년=20초(1배), tick 하나=한 계절=0.25년.
   // 왕이 죽으면 '세월' 장면(S.clock.mode==='gap')으로 몇 대를 훌쩍 건너뜀: 그동안 tick 하나 = S.clock.dt 년
   ISLE.dt = S => S.clock && S.clock.mode === 'gap' ? S.clock.dt : .25;

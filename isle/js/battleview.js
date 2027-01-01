@@ -11,63 +11,63 @@
 
   /* ───────── 모양 ───────── */
   const CSS = `
-.bv{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;background:#1b2a22;color:var(--paper-hi);font:500 14px/1.4 var(--text);touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
+.bv{position:fixed;inset:0;z-index:35;display:flex;flex-direction:column;background:#1b2a22;color:var(--paper-hi);font:500 13px/1.4 var(--text);touch-action:manipulation;user-select:none;-webkit-user-select:none;overflow:hidden}
 .bv canvas{display:block;image-rendering:pixelated}
 .bv-top{flex:none;padding:calc(3px + var(--st)) 6px 4px;z-index:2;position:relative}
-.bv-goal{display:flex;align-items:center;gap:7px;min-height:26px;font:400 17px/1.2 var(--title);white-space:nowrap}
+.bv-goal{display:flex;align-items:center;gap:7px;min-height:26px;font:400 15px/1.2 var(--title);white-space:nowrap}
 .bv-goal span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}.bv-goal b{font-weight:400;color:#f8dc90}
 .bv-strip{height:28px;margin:1px 0 4px;background:var(--wood-lo);display:flex;justify-content:center;align-items:center;overflow:hidden}
 .bv-info{height:62px;display:flex;align-items:center;gap:9px;padding:5px 9px 5px 6px;color:var(--ink);margin:3px}
 .bv-pop .btn.main{width:calc(100% - 6px)}
 .bv-face{flex:none;width:52px;height:52px;padding:2px;background:var(--c,#7d6a4c);box-shadow:0 0 0 2px var(--edge);overflow:hidden}
 .bv-info .m{flex:1;min-width:0}.bv-info .n{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}
-.bv-info .n b{font:400 18px/1.15 var(--title)}.bv-info small{font-size:13px;color:var(--ink2);white-space:nowrap}
-.bv-st{display:flex;gap:9px;font-size:13px;line-height:1.35;white-space:nowrap;overflow:hidden}
+.bv-info .n b{font:400 15.5px/1.15 var(--title)}.bv-info small{font-size:12.5px;color:var(--ink2);white-space:nowrap}
+.bv-st{display:flex;gap:9px;font-size:12.5px;line-height:1.35;white-space:nowrap;overflow:hidden}
 .bv-hp{height:11px;background:var(--edge);padding:2px;position:relative;display:flex}.bv-hp i{display:block;height:100%;background:#5fa845}.bv-hp i.foe{background:#d94343}.bv-hp i.bad{animation:bvb .8s steps(2) infinite}
 .bv-hp i.cut{background:#fff3c4;animation:bvb .6s steps(2) infinite}@keyframes bvb{50%{opacity:.25}}
 .bv-field{flex:1;min-height:0;position:relative;overflow:hidden;cursor:pointer}.bv-field>canvas{position:absolute;left:0;top:0;touch-action:manipulation}
 .bv-low{flex:none;height:calc(214px + var(--sb));padding:6px 6px calc(5px + var(--sb));display:flex;flex-direction:column;z-index:2;position:relative}
-.bv-hint{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14.5px;line-height:1.35;padding:0 6px;color:#f6e3b4;overflow:hidden}
-.bv-g{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;flex:none}.bv-g .btn{padding:3px 4px 5px;font-size:16px;gap:5px;min-width:0;white-space:nowrap;min-height:45px}
-.bv-g .w2{grid-column:span 2}.bv-g .w3{grid-column:span 3}.bv-g .btn small{display:block;font:500 13px/1.1 var(--text);opacity:.85}
-.bv-g .btn.v{flex-direction:column;gap:1px}.bv-g .btn.main{font-size:19px}.bv .ic{flex:none}
+.bv-hint{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13.5px;line-height:1.35;padding:0 6px;color:#f6e3b4;overflow:hidden}
+.bv-g{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;flex:none}.bv-g .btn{padding:3px 4px 5px;font-size:14.5px;gap:5px;min-width:0;white-space:nowrap;min-height:45px}
+.bv-g .w2{grid-column:span 2}.bv-g .w3{grid-column:span 3}.bv-g .btn small{display:block;font:500 12.5px/1.1 var(--text);opacity:.85}
+.bv-g .btn.v{flex-direction:column;gap:1px}.bv-g .btn.main{font-size:16px}.bv .ic{flex:none}
 .bv-fc{flex:1;min-height:0;color:var(--ink);margin:3px;padding:6px 7px;display:flex;flex-direction:column;gap:4px}
 .bv-duo{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:5px;align-items:center}
 .bv-p{display:flex;gap:7px;align-items:center;min-width:0}.bv-p.r{flex-direction:row-reverse;text-align:right}.bv-p .m{flex:1;min-width:0}
-.bv-p b{display:block;font:400 16px/1.15 var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bv-p em{display:block;font:400 21px/1.15 var(--title);color:var(--red);white-space:nowrap}
-.bv-p .bv-hp{margin:2px 0 3px}.bv-p em.no{font-size:15px;line-height:1.4;color:var(--ink2)}.bv-p small{font-size:13px;line-height:1.2;color:var(--ink2);white-space:nowrap}
-.bv-mid{display:flex;flex-direction:column;align-items:center;font-size:13px;line-height:1.2;text-align:center;gap:2px}.bv-mid.up{color:var(--green)}.bv-mid.dn{color:var(--red)}
-.bv-why{text-align:center;font-size:13.5px;line-height:1.3;color:var(--ink);background:var(--paper-lo);padding:2px 6px;flex:none}
+.bv-p b{display:block;font:400 14.5px/1.15 var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bv-p em{display:block;font:400 17px/1.15 var(--title);color:var(--red);white-space:nowrap}
+.bv-p .bv-hp{margin:2px 0 3px}.bv-p em.no{font-size:14px;line-height:1.4;color:var(--ink2)}.bv-p small{font-size:12.5px;line-height:1.2;color:var(--ink2);white-space:nowrap}
+.bv-mid{display:flex;flex-direction:column;align-items:center;font-size:12.5px;line-height:1.2;text-align:center;gap:2px}.bv-mid.up{color:var(--green)}.bv-mid.dn{color:var(--red)}
+.bv-why{text-align:center;font-size:13px;line-height:1.3;color:var(--ink);background:var(--paper-lo);padding:2px 6px;flex:none}
 .bv-two{display:grid;grid-template-columns:1fr 1.7fr;flex:none}.bv-two .btn{min-height:44px;padding:2px 6px 4px}
-.bv-board{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 4px 4px;font-size:13px;line-height:1.3}.bv-board>div{display:flex;align-items:center;gap:7px;white-space:nowrap;min-width:0}.bv-board span{overflow:hidden;text-overflow:ellipsis}.bv-board>div:last-child{flex-direction:row-reverse}.bv-board .bv-hp{flex:1;min-width:50px}
-.bv-log{flex-direction:column;justify-content:flex-end!important;gap:1px;font-size:14px}.bv-log p:not(:last-child){opacity:.7}
-.bv-ban{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 8px;text-align:center;font:400 22px/1.1 var(--title);pointer-events:none;z-index:3;animation:bvs .22s steps(5)}
-.bv-ban small{font:500 14px/1.2 var(--text);color:#f0dcae}.bv-ban.me{background:#24598f}.bv-ban.foe{background:var(--red)}@keyframes bvs{from{transform:translateX(-60%);opacity:0}}
-.bv-say{position:absolute;z-index:4;max-width:230px;padding:5px 9px;color:var(--ink);font-size:14px;line-height:1.35;pointer-events:none}
+.bv-board{flex:none;display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 4px 4px;font-size:12.5px;line-height:1.3}.bv-board>div{display:flex;align-items:center;gap:7px;white-space:nowrap;min-width:0}.bv-board span{overflow:hidden;text-overflow:ellipsis}.bv-board>div:last-child{flex-direction:row-reverse}.bv-board .bv-hp{flex:1;min-width:50px}
+.bv-log{flex-direction:column;justify-content:flex-end!important;gap:1px;font-size:13px}.bv-log p:not(:last-child){opacity:.7}
+.bv-ban{position:absolute;left:0;right:0;top:0;height:44px;display:flex;align-items:center;justify-content:center;gap:10px;padding:0 8px;text-align:center;font:400 18px/1.1 var(--title);pointer-events:none;z-index:3;animation:bvs .22s steps(5)}
+.bv-ban small{font:500 13px/1.2 var(--text);color:#f0dcae}.bv-ban.me{background:#24598f}.bv-ban.foe{background:var(--red)}@keyframes bvs{from{transform:translateX(-60%);opacity:0}}
+.bv-say{position:absolute;z-index:4;max-width:230px;padding:5px 9px;color:var(--ink);font-size:13px;line-height:1.35;pointer-events:none}
 .bv-cut{position:absolute;inset:0;z-index:6;background:rgba(9,18,22,.86);display:flex;flex-direction:column;justify-content:center;cursor:pointer;animation:bvo .14s steps(3)}@keyframes bvo{from{opacity:0}}
 .bv-cut.out{opacity:0;transition:opacity .12s steps(3)}
 .bv-pl{display:grid;grid-template-columns:1fr 1fr;gap:9px;padding:0 6px 7px}.bv-pl>div{padding:6px 9px 8px;color:var(--ink);min-width:0;border-top:5px solid var(--c)}.bv-pl>div:last-child{text-align:right}.bv-pl>div:last-child .bv-hp{flex-direction:row-reverse}
-.bv-pl b{display:block;font:400 18px/1.2 var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bv-pl small{display:flex;justify-content:space-between;font-size:13px;color:var(--ink2);line-height:1.4}
+.bv-pl b{display:block;font:400 15.5px/1.2 var(--title);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bv-pl small{display:flex;justify-content:space-between;font-size:12.5px;color:var(--ink2);line-height:1.4}
 .bv-scene{position:relative;overflow:hidden;box-shadow:0 -4px 0 var(--edge),0 4px 0 var(--edge)}
-.bv-sk{position:absolute;top:9px;left:50%;transform:translateX(-50%);padding:4px 18px 6px;font:400 21px/1.2 var(--title);white-space:nowrap}
-.bv-line{margin:13px 9px 0;min-height:66px;padding:6px 10px 6px 7px;color:var(--ink);display:flex;gap:10px;align-items:center;font-size:16px;line-height:1.4}.bv-line b{display:block;font:400 15px/1.2 var(--title);color:var(--red)}
-.bv-tap{text-align:center;font-size:13px;color:#b9c6bd;margin-top:9px}
+.bv-sk{position:absolute;top:9px;left:50%;transform:translateX(-50%);padding:4px 18px 6px;font:400 17px/1.2 var(--title);white-space:nowrap}
+.bv-line{margin:13px 9px 0;min-height:66px;padding:6px 10px 6px 7px;color:var(--ink);display:flex;gap:10px;align-items:center;font-size:14.5px;line-height:1.4}.bv-line b{display:block;font:400 14px/1.2 var(--title);color:var(--red)}
+.bv-tap{text-align:center;font-size:12.5px;color:#b9c6bd;margin-top:9px}
 .bv-duel{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;justify-content:center;gap:14px;color:var(--paper-hi);background:repeating-linear-gradient(115deg,#3a0f12 0 14px,#4b1417 14px 28px);animation:bvo .14s steps(3)}
-.bv-duel h2{text-align:center;font-size:36px;line-height:1.2;color:#ffd75a;text-shadow:3px 0 0 var(--edge),-3px 0 0 var(--edge),0 3px 0 var(--edge),0 -3px 0 var(--edge)}.bv-dg{text-align:center;font-size:14.5px;line-height:1.4;padding:0 20px}
-.bv-dd{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px;width:min(100%,560px);margin:0 auto}.bv-ds{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;animation:bvl .3s steps(6)}.bv-ds.r{animation-name:bvr}.bv-ds b{font:400 21px/1.2 var(--title)}.bv-ds p{color:var(--ink);padding:7px 9px;font-size:15px;line-height:1.4;text-align:center;margin:3px}@keyframes bvl{from{transform:translateX(-110%)}}@keyframes bvr{from{transform:translateX(110%)}}
+.bv-duel h2{text-align:center;font-size:28px;line-height:1.2;color:#ffd75a;text-shadow:3px 0 0 var(--edge),-3px 0 0 var(--edge),0 3px 0 var(--edge),0 -3px 0 var(--edge)}.bv-dg{text-align:center;font-size:13.5px;line-height:1.4;padding:0 20px}
+.bv-dd{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 12px;width:min(100%,560px);margin:0 auto}.bv-ds{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;animation:bvl .3s steps(6)}.bv-ds.r{animation-name:bvr}.bv-ds b{font:400 17px/1.2 var(--title)}.bv-ds p{color:var(--ink);padding:7px 9px;font-size:14px;line-height:1.4;text-align:center;margin:3px}@keyframes bvl{from{transform:translateX(-110%)}}@keyframes bvr{from{transform:translateX(110%)}}
 .bv-pop{position:absolute;inset:0;z-index:8;display:grid;place-items:center;padding:16px;background:rgba(9,18,22,.66)}
 .bv-pop>.px{width:100%;max-width:400px;max-height:calc(100% - 10px);overflow-y:auto;color:var(--ink);padding:16px 14px 12px;animation:pop .2s steps(4)}
-.bv-pop h2{font-size:30px;line-height:1.35;text-align:center}.bv-pop .lead{font-size:14.5px}.bv-lv{display:flex;gap:14px;align-items:center;margin:12px 4px}.bv-lv p{font-size:15px;line-height:1.55}.bv-lv p b{color:var(--green)}
-.bv-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:12px 0}.bv-sum div{background:var(--paper-lo);padding:6px 4px;text-align:center;font-size:13px;color:var(--ink2);line-height:1.35}.bv-sum b{display:block;font:400 20px/1.25 var(--title);color:var(--ink)}
-.bv-fates{max-height:38vh;overflow-y:auto}.bv-fates .item{min-height:58px}.bv-fates h3{font-size:16px;margin:8px 0 2px;color:var(--ink2)}
-@media (max-height:770px){.bv-info{height:58px}.bv-low{height:calc(164px + var(--sb));padding-top:4px}.bv-g{grid-template-columns:repeat(4,1fr)}.bv-g .btn{font-size:15px;padding:2px 2px 4px;gap:3px}.bv-g .w3{grid-column:span 2}.bv-hint{font-size:14px}.bv-fc{padding:3px 6px;gap:2px}.bv-p em{font-size:18px;line-height:1.1}.bv-why{padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bv-two .btn{min-height:44px}}
+.bv-pop h2{font-size:22px;line-height:1.35;text-align:center}.bv-pop .lead{font-size:13.5px}.bv-lv{display:flex;gap:14px;align-items:center;margin:12px 4px}.bv-lv p{font-size:14px;line-height:1.55}.bv-lv p b{color:var(--green)}
+.bv-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin:12px 0}.bv-sum div{background:var(--paper-lo);padding:6px 4px;text-align:center;font-size:12.5px;color:var(--ink2);line-height:1.35}.bv-sum b{display:block;font:400 16px/1.25 var(--title);color:var(--ink)}
+.bv-fates{max-height:38vh;overflow-y:auto}.bv-fates .item{min-height:58px}.bv-fates h3{font-size:14.5px;margin:8px 0 2px;color:var(--ink2)}
+@media (max-height:770px){.bv-info{height:58px}.bv-low{height:calc(164px + var(--sb));padding-top:4px}.bv-g{grid-template-columns:repeat(4,1fr)}.bv-g .btn{font-size:14px;padding:2px 2px 4px;gap:3px}.bv-g .w3{grid-column:span 2}.bv-hint{font-size:13px}.bv-fc{padding:3px 6px;gap:2px}.bv-p em{font-size:15.5px;line-height:1.1}.bv-why{padding:0 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.bv-two .btn{min-height:44px}}
 @media (max-height:705px){.bv-strip{display:none}}
 @media (min-width:700px){.bv-top,.bv-low{padding-left:calc(50vw - 260px);padding-right:calc(50vw - 260px)}}
-@media (min-width:860px),(orientation:landscape) and (min-width:600px){.bv{display:grid;grid-template-columns:minmax(0,1fr) min(392px,46vw);grid-template-rows:auto minmax(0,1fr)}.bv-field{grid-column:1;grid-row:1/3}.bv-top{grid-column:2;grid-row:1;padding:8px 8px 6px;box-shadow:-3px 0 0 var(--edge),inset 0 -3px 0 var(--wood-lo)}.bv-low{grid-column:2;grid-row:2;height:auto;padding:8px;box-shadow:-3px 0 0 var(--edge)}.bv-fc{flex:0 1 230px;margin-top:auto}.bv-hint{font-size:17px}}
+@media (min-width:860px),(orientation:landscape) and (min-width:600px){.bv{display:grid;grid-template-columns:minmax(0,1fr) min(392px,46vw);grid-template-rows:auto minmax(0,1fr)}.bv-field{grid-column:1;grid-row:1/3}.bv-top{grid-column:2;grid-row:1;padding:8px 8px 6px;box-shadow:-3px 0 0 var(--edge),inset 0 -3px 0 var(--wood-lo)}.bv-low{grid-column:2;grid-row:2;height:auto;padding:8px;box-shadow:-3px 0 0 var(--edge)}.bv-fc{flex:0 1 230px;margin-top:auto}.bv-hint{font-size:15px}}
 @media (min-width:1500px) and (min-height:900px){.bv{grid-template-columns:minmax(0,1fr) 480px}.bv-low,.bv-info,.bv-goal{zoom:1.22}}
 .bv-pl,.bv-line{width:min(100%,var(--w,100%));margin-left:auto;margin-right:auto}.bv-line{width:calc(min(100%,var(--w,100%)) - 18px)}
 .bv-glow{animation:bvg .7s steps(3) infinite alternate;position:relative;z-index:1}@keyframes bvg{from{outline:0 solid #ffe27a}to{outline:5px solid #ffe27a;outline-offset:2px}}
-.bv-chg{list-style:none;padding:0;margin:0 0 6px}.bv-chg li{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;margin-bottom:3px;background:#f8dc90;font-size:14.5px;line-height:1.4}`;
+.bv-chg{list-style:none;padding:0;margin:0 0 6px}.bv-chg li{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;margin-bottom:3px;background:#f8dc90;font-size:13.5px;line-height:1.4}`;
 
   /* ───────── 작은 도구 ───────── */
   function el(tag, a, ...kids) {
@@ -85,6 +85,7 @@
   const col = u => { const c = u && u.color; return typeof c === 'number' ? ISLE.COLORS[((c % 8) + 8) % 8] : c && c.main ? c : { main: typeof c === 'string' ? c : '#7d6a4c', dark: '#3b2c1c', light: '#e5d3a5' }; };
   const person = u => u.hid != null && V.S.people ? V.S.people.find(p => p.id === u.hid) : null;
   const nation = u => { if (u.nation === -2 && V.req && V.req.foe) return String(V.req.foe); const n = V.S.nations && V.S.nations.find(q => q.id === u.nation) || (u.nation === -2 && ISLE.Outside && ISLE.Outside.nation && ISLE.Outside.nation(V.S)); return n ? n.name : u.side === 'att' ? '쳐들어온 쪽' : '지키는 쪽'; };
+  const aj = u => { const p = u.hid != null && V.S && (V.S.people || []).find(q => q.id === u.hid); return p ? ISLE.ageJob(V.S, p) : ''; }; // 46살 (장수)
   function face(u, css, mood) {
     if (u.prop) return el('span', { cls: 'bv-face', c: '#8d5f17' }, (() => { const c = blank(24, 24), x = cx(c); drawProp(x, 1, u, 12, 23); return show(c, 48); })());
     let p = person(u) || { id: 'x' + u.id, name: u.name, sex: u.sex, face: u.face, cls: u.cls, nation: u.nation, house: null, general: true, born: (V.S.year || 0) - 30 }; const N0 = p.ruler && V.S.nations && V.S.nations.find(q => q.id === p.nation); if (N0 && N0.era > 0 && N0.era < 5 && /공화국|민주국|독재|귀족정/.test(N0.gov)) p = Object.assign({}, p, { ruler: false, general: false });
@@ -140,7 +141,7 @@
     for (const ch of str) { (GL[ch] || GL['-']).forEach((r, j) => { for (let i = 0; i < 5; i++) if (r >> (4 - i) & 1) p.push([cx + i * q, cy + j * q]); }); cx += 6 * q; }
     ctx.fillStyle = '#1e1420'; const o = Math.max(s, Math.round(q * .7)); for (const a of p) ctx.fillRect(a[0] - o, a[1] - o, q + 2 * o, q + 2 * o); ctx.fillStyle = color; for (const a of p) ctx.fillRect(a[0], a[1], q, q);
   }
-  function label(ctx, s, t, x, y, px, color) { ctx.font = `400 ${Math.round(px * dpr())}px ${V.font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'miter'; ctx.miterLimit = 2; ctx.lineWidth = 5 * dpr(); ctx.strokeStyle = '#1e1420'; ctx.strokeText(t, x * s, y * s); ctx.fillStyle = color; ctx.fillText(t, x * s, y * s); }
+  function label(ctx, s, t, x, y, px, color) { ctx.font = `600 ${Math.round(px * dpr())}px ${V.font}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round'; ctx.lineWidth = 4 * dpr(); ctx.strokeStyle = '#1e1420'; ctx.strokeText(t, x * s, y * s); ctx.fillStyle = color; ctx.fillText(t, x * s, y * s); }
   function drawProp(ctx, s, p, x, y) {
     const R = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(Math.round((x + a) * s), Math.round((y + b) * s), Math.round(w * s), Math.round(h * s)); };
     if (p.kind === 'store') { // 다리 달린 곳간
@@ -248,9 +249,9 @@
 
   /* ───────── 위 정보 ───────── */
   function info(u, at) {
-    const v = V, B = v.B; v.shown = u; const e = v.infoEl; if (!u) { e.replaceChildren(el('div', { cls: 'm', css: 'text-align:center' }, el('b', { css: 'font:400 18px/1.3 var(--title)' }, B.place || '싸움터'), el('div', { css: 'font-size:13px;color:var(--ink2)' }, { clear: '맑음', rain: '비: 불이 안 붙음', snow: '눈: 불이 안 붙음' }[B.weather]))); return; }
+    const v = V, B = v.B; v.shown = u; const e = v.infoEl; if (!u) { e.replaceChildren(el('div', { cls: 'm', css: 'text-align:center' }, el('b', { css: 'font:400 15.5px/1.3 var(--title)' }, B.place || '싸움터'), el('div', { css: 'font-size:12.5px;color:var(--ink2)' }, { clear: '맑음', rain: '비: 불이 안 붙음', snow: '눈: 불이 안 붙음' }[B.weather]))); return; }
     const c = at || { x: u.x, y: u.y }, t = BT().tileInfo(B.tiles[key(c)]), st = (a, b) => el('span', {}, a + ' ', el('b', {}, b)); let cls = u.prop ? '' : ISLE.clsName(u.cls, u.era); if (u.name.startsWith(cls)) cls = '';
-    e.replaceChildren(face(u, 48), el('div', { cls: 'm' }, el('div', { cls: 'n' }, el('b', {}, u.name), el('small', {}, u.prop ? '부수면 길이 열림' : [cls, `레벨 ${u.level}`, u.side === v.me ? '' : nation(u)].filter(Boolean).join(', ')), el('small', { css: 'margin-left:auto' }, `${u.hp}/${u.mhp}`)), hpBar(u.hp, u.mhp, 0, foeOf(u)), el('div', { cls: 'bv-st' }, u.prop ? st('단단함', u.def) : [st('힘', u.atk), st('막기', u.def), st('걸음', u.mov), st('기세', u.guts), el('span', {}, t.name + (t.cover ? ` -${Math.round(t.cover * 100)}%` : ''))])));
+    e.replaceChildren(face(u, 48), el('div', { cls: 'm' }, el('div', { cls: 'n' }, el('b', {}, u.name), el('small', {}, u.prop ? '부수면 길이 열림' : [cls, `레벨 ${u.level}`, aj(u), u.side === v.me ? '' : nation(u)].filter(Boolean).join(', ')), el('small', { css: 'margin-left:auto' }, `${u.hp}/${u.mhp}`)), hpBar(u.hp, u.mhp, 0, foeOf(u)), el('div', { cls: 'bv-st' }, u.prop ? st('단단함', u.def) : [st('힘', u.atk), st('막기', u.def), st('걸음', u.mov), st('기세', u.guts), el('span', {}, t.name + (t.cover ? ` -${Math.round(t.cover * 100)}%` : ''))])));
   }
 
   /* ───────── 아래 조작 ───────── */
@@ -269,7 +270,7 @@
   const note = t => { const v = V; v.logs.push(t); if (v.logs.length > 3) v.logs.shift(); if (v.auto) refresh(); };
   function refresh() { const v = V; if (!v || v.over) return; strip(); if (['busy', 'idle', 'foe', 'sel'].includes(v.st)) low(v.auto && v.logs.length ? el('div', { cls: 'bv-hint bv-log' }, v.logs.map(t => el('p', {}, t))) : hint(v.msg || ''), board(), el('div', { cls: 'bv-g' }, setBtns())); }
   const clear = () => { V.mark = null; V.cur = null; };
-  function ask(t, yes, no, f) { const v = V; if (v.st === 'busy') return; clear(); v.sel = null; v.st = 'ask'; low(el('div', { cls: 'bv-fc px' }, el('div', { cls: 'bv-hint', css: 'color:var(--ink);font-size:16px' }, el('span', {}, t)), el('div', { cls: 'bv-two' }, btn(no, idle, { cls: 'pale', id: 'bv-no' }), btn(yes, f, { cls: 'main', id: 'bv-yes' })))); }
+  function ask(t, yes, no, f) { const v = V; if (v.st === 'busy') return; clear(); v.sel = null; v.st = 'ask'; low(el('div', { cls: 'bv-fc px' }, el('div', { cls: 'bv-hint', css: 'color:var(--ink);font-size:14.5px' }, el('span', {}, t)), el('div', { cls: 'bv-two' }, btn(no, idle, { cls: 'pale', id: 'bv-no' }), btn(yes, f, { cls: 'main', id: 'bv-yes' })))); }
   const askEnd = () => { const n = V.B.units.filter(u => u.alive && u.side === V.me && !u.acted).length; n ? ask(`아직 ${n}명이 움직이지 않았어요. 차례를 넘길까요?`, '차례 끝', '더 움직이기', endTurn) : endTurn(); };
   const askFlee = () => ask('정말 물러날까요? 이 싸움은 진 것이 되지만 병사를 덜 잃어요.', '물러나기', '계속 싸우기', () => { V.st = 'busy'; clear(); BT().flee(V.B, V.me); finish(); });
   const canUndo = () => { const v = V, l = v.snaps[v.snaps.length - 1]; return !!l && (l.ver !== v.B.ver || v.snaps.length > 1); };
@@ -332,7 +333,7 @@
   }
   function forecast(d, kind, skill, back) {
     const v = V, B = v.B, u = v.sel, p = v.at || u, s = skill && BT().skillInfo(skill), bad = d.side !== u.side; v.st = 'confirm'; v.kind = kind; v.skill = skill; v.tgt = d; v.back = back; const dp = d === u ? p : d; v.mark = { [bad ? 'red' : 'green']: [dp], tg: [dp] }; v.cur = p; let body;
-    if (s && s.k === 'tile') { const l = v.list && v.list.length > 1 ? v.list : [d]; v.mark = { red: l, tg: [d] }; body = [icon(s.on === 'bridge' ? 'down' : 'fire', 32), el('div', { cls: 'm', css: 'flex:1;min-width:0' }, el('b', {}, s.name), el('small', { css: 'display:block;white-space:normal;font-size:14px;line-height:1.4' }, s.d + '.'))]; low(el('div', { cls: 'bv-fc px' }, el('div', { css: 'display:flex;align-items:center;gap:10px;padding:4px 6px' }, body), el('div', { cls: 'bv-two' }, btn('뒤로', back, { cls: 'pale', id: 'bv-no' }), btn(s.on === 'bridge' ? '끊기' : '불 놓기', doIt, { cls: 'main', ic: s.on === 'bridge' ? 'down' : 'fire', id: 'bv-yes' })))); return glow('#bv-yes'); }
+    if (s && s.k === 'tile') { const l = v.list && v.list.length > 1 ? v.list : [d]; v.mark = { red: l, tg: [d] }; body = [icon(s.on === 'bridge' ? 'down' : 'fire', 32), el('div', { cls: 'm', css: 'flex:1;min-width:0' }, el('b', {}, s.name), el('small', { css: 'display:block;white-space:normal;font-size:13px;line-height:1.4' }, s.d + '.'))]; low(el('div', { cls: 'bv-fc px' }, el('div', { css: 'display:flex;align-items:center;gap:10px;padding:4px 6px' }, body), el('div', { cls: 'bv-two' }, btn('뒤로', back, { cls: 'pale', id: 'bv-no' }), btn(s.on === 'bridge' ? '끊기' : '불 놓기', doIt, { cls: 'main', ic: s.on === 'bridge' ? 'down' : 'fire', id: 'bv-yes' })))); return glow('#bv-yes'); }
     if (bad) {
       const f = BT().forecast(B, u, d, { x: p.x, y: p.y, skill }), tot = f.dmg * f.times, side = (q, cut, big, sm, r, no) => el('div', { cls: 'bv-p' + (r ? ' r' : '') }, face(q, 48), el('div', { cls: 'm' }, el('b', {}, q.name), hpBar(q.hp, q.mhp, cut, foeOf(q)), el('em', { cls: no ? 'no' : '' }, big), el('small', {}, sm)));
       if (f.splash.length && s) v.mark.red = [d].concat(f.splash.map(q => BT().unit(B, q.d)));
@@ -399,12 +400,12 @@
       else if (e.t === 'fire') { ground(); if (e.on) { v.fx.burst(e.x * 32 + 16, e.y * 32 + 20, 'fire', 16, 40); await sleep(200); } }
     }
   }
-  const say2 = async t => { const b = el('div', { cls: 'bv-ban', css: 'background:var(--edge);font-size:20px' }, t); V.fieldEl.append(b); await sleep(800); b.remove(); };
+  const say2 = async t => { const b = el('div', { cls: 'bv-ban', css: 'background:var(--edge);font-size:16px' }, t); V.fieldEl.append(b); await sleep(800); b.remove(); };
   async function plain(bl) { const v = V, B = v.B; for (const e of bl) { if (V !== v) return; if (e.t === 'say') { if (!v.turbo) await bubble(BT().unit(B, e.u), e.text); } else if (e.t === 'die') await fall(e.u); else if (e.t === 'hit') { const d = v.d[e.d]; await swing(e, BT().unit(B, e.a), d, null, e.ranged); await hurt(e.d, e.dmg, e.hp, e.crit); } else { float(v.d[e.a], e.name, '#ffe9a0'); await swing(e, BT().unit(B, e.a), v.d[e.hits[0].d], e.skill, e.ranged); await Promise.all(e.hits.map(h => hurt(h.d, h.dmg, h.hp, h.crit))); } } for (const p of B.props) if (!p.alive) v.d[p.id].a = 0; }
   async function afterCut(bl, a, d) { const v = V, w = []; for (const e of bl) { if (e.t === 'hit') v.d[e.d].hp = e.hp; if (e.t === 'skill') for (const h of e.hits) if (h.d === d.id) v.d[h.d].hp = h.hp; else w.push(hurt(h.d, h.dmg, h.hp)); } await Promise.all(w); await Promise.all(bl.filter(e => e.t === 'die').map(e => fall(e.u))); }
   async function levelUp(u, e) {
     const v = V; snd('level'); const N = { hp: '체력', atk: '힘', def: '막기', spd: '빠르기' }; let done; const p = new Promise(r => { done = r; });
-    const w = el('div', { cls: 'bv-pop' }, el('div', { cls: 'px' }, el('h2', {}, '레벨이 올랐어요'), el('div', { cls: 'bv-lv' }, face(u, 96, 'happy'), el('p', {}, el('span', { css: 'font:400 21px/1.3 var(--title)' }, `${u.name} ${e.level - 1} → ${e.level}`), Object.keys(N).filter(k => e.gain[k]).map(k => el('span', { css: 'display:block' }, N[k] + ' ', el('b', {}, '+' + e.gain[k]))))), btn('좋아요', () => done(), { cls: 'main fill', id: 'bv-ok' })));
+    const w = el('div', { cls: 'bv-pop' }, el('div', { cls: 'px' }, el('h2', {}, '레벨이 올랐어요'), el('div', { cls: 'bv-lv' }, face(u, 96, 'happy'), el('p', {}, el('span', { css: 'font:400 17px/1.3 var(--title)' }, `${u.name} ${e.level - 1} → ${e.level}`), Object.keys(N).filter(k => e.gain[k]).map(k => el('span', { css: 'display:block' }, N[k] + ' ', el('b', {}, '+' + e.gain[k]))))), btn('좋아요', () => done(), { cls: 'main fill', id: 'bv-ok' })));
     w.addEventListener('click', () => done()); v.root.append(w); if (v.auto || !v.me || v.turbo) sleep(900).then(done); await p; w.remove();
   }
 
@@ -431,7 +432,7 @@
     await sleep(430); if (V !== v) return; root.classList.add('out'); await sleep(110); root.remove(); if (V === v) v.cut = null;
   }
   async function duel(root, l, r, says) { // 원수끼리 처음 마주침
-    const v = V, S = v.S, g = (S.ledger || []).filter(e => e.k === '원한' && !e.done && (e.by === l.nation && e.to === r.nation || e.by === r.nation && e.to === l.nation)).sort((a, b) => b.w - a.w)[0], t = u => (says.find(q => q.u === u.id) || {}).text, side = (u, c) => el('div', { cls: 'bv-ds ' + c, c: col(u).main }, face(u, 144, 'angry'), el('b', {}, u.name), el('p', { cls: 'px' }, t(u) || '…'));
+    const v = V, S = v.S, g = (S.ledger || []).filter(e => e.k === '원한' && !e.done && (e.by === l.nation && e.to === r.nation || e.by === r.nation && e.to === l.nation)).sort((a, b) => b.w - a.w)[0], t = u => (says.find(q => q.u === u.id) || {}).text, side = (u, c) => el('div', { cls: 'bv-ds ' + c, c: col(u).main }, face(u, 144, 'angry'), el('b', {}, u.name), aj(u) ? el('small', {}, aj(u)) : null, el('p', { cls: 'px' }, t(u) || '…'));
     const b = el('div', { cls: 'bv-duel' }, el('h2', {}, '원수를 만났다'), g ? el('div', { cls: 'bv-dg' }, g.t) : null, el('div', { cls: 'bv-dd' }, side(l, 'l'), side(r, 'r')), el('div', { cls: 'bv-dg' }, '두 사람 모두 기세 +10')); root.append(b); snd('war'); v.stop = .05; await sleep(2300); b.remove();
   }
   async function cutDie(cut, o) { // 쓰러짐: 탈것은 터지고, 사람은 뒤로 튕겨 넘어짐
@@ -466,7 +467,7 @@
   function finish() {
     const v = V, B = v.B, r = B.over; if (v.over || !r) return; for (const u of B.units) if (u.side === r.winner && r.fate[u.hid] === 'captive') r.fate[u.hid] = 'wound'; // 이긴 쪽은 붙잡히지 않음
     let chg = []; try { chg = v.onOver && v.onOver(r) || []; } catch (e) { console.error('싸움 뒤', e); } v.over = true; v.st = 'over'; clear(); v.danger = null; v.msg = ''; sync(); low(hint('')); info(null); const win = v.me ? r.winner === v.me : null; snd(win === false ? 'lose' : 'win'); const F = { dead: ['skull', '세상을 떠났어요'], wound: ['medic', '다쳤어요'], captive: ['ring', '상대에게 붙잡혔어요'] };
-    const row = u => { const f = r.fate[u.hid], k = r.kills[u.hid], g = r.exp[u.hid]; return el('div', { cls: 'item' }, face(u, 48, f ? 'sad' : 'calm'), el('span', { cls: 'grow' }, el('b', {}, u.name), el('p', {}, [f ? F[f][1] : '무사해요', k ? `${k}명 쓰러뜨림` : '', g ? `경험 ${g}` : ''].filter(Boolean).join(', '))), icon(f ? F[f][0] : 'shield', 32)); };
+    const row = u => { const f = r.fate[u.hid], k = r.kills[u.hid], g = r.exp[u.hid]; return el('div', { cls: 'item' }, face(u, 48, f ? 'sad' : 'calm'), el('span', { cls: 'grow' }, el('b', {}, u.name), el('p', {}, [aj(u), f ? F[f][1] : '무사해요', k ? `${k}명 쓰러뜨림` : '', g ? `경험 ${g}` : ''].filter(Boolean).join(', '))), icon(f ? F[f][0] : 'shield', 32)); };
     const first = v.me || 'att', ls = [first, other(first)].map(sd => [sd, B.units.filter(u => u.side === sd && u.hid != null)]).filter(q => q[1].length), pct = q => Math.round(q * 100) + '%';
     v.root.append(el('div', { cls: 'bv-pop bv-end' }, el('div', { cls: 'px' }, el('h2', {}, win == null ? `${J(r.winner === 'att' ? v.nm.att : v.nm.def, '이', '가')} 이겼어요` : win ? '이겼어요' : r.fled ? '물러났어요' : '졌어요'), el('p', { cls: 'lead' }, r.text ? r.text + '.' : ''), el('div', { cls: 'bv-sum' }, el('div', {}, '싸운 차례', el('b', {}, r.turns)), el('div', {}, (v.me ? '우리' : v.nm.att) + ' 잃음', el('b', {}, pct(first === 'att' ? r.lossA : r.lossD))), el('div', {}, (v.me ? '상대' : v.nm.def) + ' 잃음', el('b', {}, pct(first === 'att' ? r.lossD : r.lossA)))),
       el('div', { cls: 'bv-fates' }, ls.length ? ls.map(q => [el('h3', {}, v.nm[q[0]]), q[1].map(row)]) : el('p', { cls: 'note' }, '이름난 장수는 싸우지 않았어요.')), chg.length ? el('ul', { cls: 'bv-chg' }, chg.map(c => el('li', {}, icon(c.i), el('span', {}, c.t)))) : null, btn('확인', () => { const f = v.onDone; close(); f && f(r); }, { cls: 'main fill go', id: 'bv-done' }))));

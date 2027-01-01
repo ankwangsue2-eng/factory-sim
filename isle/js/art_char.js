@@ -765,7 +765,7 @@
   }
   A.portrait = function (p, o) {
     p = p || {}; o = o || {}; const S = o.S || ISLE.S || {}, nt = (S.nations || []).find(n => n.id === p.nation), era = Math.max(0, Math.min(6, o.era != null ? o.era | 0 : nt ? nt.era : 0)), color = o.color != null ? o.color : nt ? nt.color : p.nation, mood = MOOD[o.mood] || 'calm', fem = isF(p.sex);
-    let age = o.age != null ? o.age : p.born != null && (p.died != null || S.year != null) ? (p.died != null ? p.died : S.year) - p.born : 32; age = Math.max(12, Math.min(90, age || 32)); const ab = age < 36 ? 12 + Math.floor((age - 12) / 6) * 6 : 36 + Math.floor((age - 36) / 5) * 5;
+    let age = o.age != null ? o.age : p.born != null && (p.died != null || S.year != null) ? (p.died != null ? p.died : S.year) - p.born : 32; age = Math.max(12, Math.min(90, Number.isFinite(age) ? age : 32)); const ab = age < 36 ? 12 + Math.floor((age - 12) / 6) * 6 : 36 + Math.floor((age - 36) / 5) * 5;
     const hs = p.house != null && p.house !== -1 ? strH('h' + p.house) : (p.face | 0) * 13 + 5, fs = p.face != null ? p.face | 0 : strH(p.id || p.name || 0), lk = A.look(p, S.people ? S : null), fc = faceOf(p, era, age, S.people ? S : null), slot = fc.slot, im = (ISLE.IMG || {})['portrait_' + fc.era + '_' + slot], rank = p.ruler ? 'ruler' : p.general ? 'general' : p.cls ? 'soldier' : 'people';
     const key = [im ? Object.values(lk).join('.') : '', hs, fs, era, ckey(color), mood, ab, fem, rank, p.cls, p.trait, p.wounded ? 1 : 0, im ? 'i' + fc.era + '_' + slot : '', o.bg === false ? 0 : 1].join('|');
     return memo('p', key, () => {
