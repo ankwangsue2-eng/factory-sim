@@ -518,3 +518,6 @@ body.sk #toasts{top:calc(250px + var(--st))}
 #ban.warn{align-items:center;z-index:2}#ban.warn b{display:block;font:400 var(--f20)/1.3 var(--title)}#ban.warn small{display:block;font:400 var(--f17)/1.3 var(--title)!important}#ban.warn .ic{margin:0}#ban.warn .btn{flex:none;min-height:48px;min-width:56px}
 @media (max-height:720px){.fix .k,.acts.one.fix .k{min-height:66px}.coins>i{height:32px}.cap.big{padding-bottom:4px}.wline{padding:4px 9px;margin-bottom:6px}.rows{gap:3px;margin-bottom:6px}.rows>div{padding:3px 9px}#dock .duo .k{min-height:70px}#dock.d-town .wline{margin-bottom:6px}.d-ally .who1 .emb{width:48px!important;height:48px!important}.d-ally .kf2 canvas{width:48px!important;height:48px!important}}
 .ic.lk24{width:24px!important;height:24px!important}.ic.lk32{width:32px!important;height:32px!important}
+.cost{color:#ffe08a}.off .cost{color:inherit}
+@media (max-height:720px){.fix .k .ic{width:24px!important;height:24px!important}.fix .k,.acts.one.fix .k{min-height:60px;padding:3px 2px 6px;gap:2px}.fix .k small{line-height:1.12}.coins>i{height:30px}.clab{padding:2px 10px 5px}}
+.chg{display:flex;flex-wrap:wrap;gap:3px 12px;margin-top:4px}.chg>span{display:flex;align-items:center;gap:4px;white-space:nowrap}
