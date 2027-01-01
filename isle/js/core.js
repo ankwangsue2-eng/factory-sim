@@ -39,7 +39,8 @@
   ISLE.job = (S, p) => { // 괄호에 적는 자리: 왕·장수·왕자처럼 자리가 있으면 그것, 없으면 직업, 어린아이는 '아이'
     const n = S.nations.find(x => x.id === p.nation), a = (p.died != null ? p.died : S.year) - p.born; let t = ''; try { t = ISLE.People.title(S, p); } catch (e) { }
     if (p.reign != null && !p.general && n && n.ruler !== p.id && !/족장|왕$|대공|황제|대통령|총리|최고 장군|지도자/.test(t)) return '옛 ' + ISLE.People.rulerWord(n, p.sex); // 자리에서 물러난 왕
-    return t && t !== '집안사람' && t !== '젊은이' ? t : a < ISLE.KID ? '아이' : ISLE.jobName(p.cls, n ? n.era : 0);
+    if (a < ISLE.KID && p.reign == null && !/왕자|공주/.test(t) && !(n && n.ruler === p.id)) return '아이';
+    return t && t !== '집안사람' && t !== '젊은이' ? t : ISLE.jobName(p.cls, n ? n.era : 0);
   };
   ISLE.ageJob = (S, p) => `${Math.max(0, Math.floor((p.died != null ? p.died : S.year) - p.born))}살 (${ISLE.job(S, p)})`; // 사람 옆에는 어디서나 이 꼴: 46살 (장수)
   // 시계(회의 결정 22:08): 왕이 사는 동안은 언제나 1년=20초(1배), tick 하나=한 계절=0.25년.
