@@ -533,3 +533,14 @@ body.sk #toasts{top:calc(250px + var(--st))}
 body.wb #toasts{top:calc(150px + var(--st))}body.sk.wb #toasts{top:calc(250px + var(--st))}.four4 b{display:block;font-weight:400}.four4 small{display:block;margin-top:3px;font:400 var(--f13)/1.2 var(--title)!important}
 #ring.lowr .pt .ic{width:32px!important;height:32px!important}
 @media (max-height:720px){#dock.d-ally{padding-top:4px}.d-ally .who1{padding-bottom:3px}.d-ally .rows{margin-bottom:4px}.d-ally .acts.tall{padding-bottom:5px}}
+
+/* 싸움 앞 단추 말, 지난 이야기, 바라는 것, 지난 섬, 글씨 크게 */
+#skirm .btn small,#modal .stack .btn small{font:400 var(--f13)/1.2 var(--title)!important;margin-top:2px}#bme{flex-wrap:wrap;gap:2px 8px}#bme small{width:100%;margin:0!important}
+#toasts .badt{background:#f6d9c4;color:#7c1c10}
+.pastc .rows small{display:block;font:400 var(--f13)/1.25 var(--title)!important;color:var(--ink2)}
+.wish{display:flex;align-items:center;gap:8px;margin:0 9px 6px;padding:5px 9px;background:var(--paper-hi);font:400 var(--f17)/1.25 var(--title);color:#5a2c14}.wish small{display:block;font:400 var(--f13)/1.2 var(--title)!important;color:var(--ink2)}
+.isles{list-style:none;padding:6px 10px;margin:0;background:rgba(11,37,46,.62);color:var(--paper-hi);font:400 var(--f13)/1.5 var(--text)}.isles li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bigt .ask p,.bigt .rtx p,.bigt #modal .res,.bigt .why li,.bigt .past p,.bigt .leg .lt,.bigt .leg li p,.bigt .recap li,.bigt #book .ln,.bigt #book .lines .ln,.bigt .bigs p,.bigt .pk p,.bigt .fin,.bigt .hist li,.bigt #book .item p{font-size:var(--f20)!important}
+.bigt .t3 .ask p,.bigt .r2 .rtx p,.bigt .r3 .rtx p{font-size:var(--f17)!important}
+#bme{min-height:50px}@media (max-height:720px){.wish{padding:2px 9px;margin-bottom:3px}.d-nation .nr{line-height:1.1}}
+#modal .cmds .btn,#skirm .btn,#gskip{min-height:48px}@media (max-height:720px){.wish small{display:inline;margin-right:6px}}

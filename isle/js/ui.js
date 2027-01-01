@@ -97,7 +97,7 @@
   document.addEventListener('click', ev => { let e = ev.target; while (e && e !== document && !e._on) e = e.parentNode; if (!e || !e._on || e.disabled) return; E.toasts?.replaceChildren(); Sound.play('tap'); e._on(ev); }); // 듣는 귀는 하나: 단추를 아무리 만들고 지워도 안 쌓임
   /* 길게 누르면 그 단추가 무엇을 하는지 한 줄(좁아서 못 쓴 단추와 싸움터 단추까지). 말은 tip_lines.js */
   function tipOf(b) {
-    const T = ISLE.TipLines || {}, d = b.dataset, car = (me()?.era || 0) >= 5, k = d.p ? 'path_' + d.p : d.k ? d.k === 'ally' ? 'neighbor' : d.k : d.w || d.c || (/^bv-(yes|no)$/.test(b.id) || b.id === 'yes' ? '' : b.id === 'bv-auto' && b.getAttribute('aria-pressed') === 'true' ? 'bv-hand' : car && T[b.id + '_car'] ? b.id + '_car' : T[b.id] ? b.id : b.classList.contains('bv-fb') ? 'bv-fb' : isNaN(d.o) ? d.o : b.closest('.aims') && dk?.k === 'aim' ? 'aim' : ''); return T[k] || '';
+    const T = ISLE.TipLines || {}, d = b.dataset, car = (me()?.era || 0) >= 5, ask1 = { '더 싸우기': 'bv-no-flee', 물러나기: 'bv-run', 돌아가기: 'bv-yes-undo', '그냥 두기': 'bv-no-undo', '차례 끝': 'bv-yes-end', '더 하기': 'bv-no-end', '한 차례 되돌리기': 'bv-back', '끝까지 싸우기': 'bv-stand', 그대로: 'bv-keep' }; if (/^bv-(yes|no)$/.test(b.id) || !b.id && b.closest('.bv-pop')) return T[ask1[b.textContent.trim()]] || ''; if (d.g) return T[dk?.give ? 'giveTo' : dk?.k === 'army' ? 'lead' : 'person'] || ''; if (d.n && dk?.k === 'attack') return T.foe || ''; const k = d.p ? 'path_' + d.p : d.k ? d.k === 'ally' ? 'neighbor' : d.k : d.w || d.c || (b.id === 'yes' ? '' : b.id === 'bv-auto' && b.getAttribute('aria-pressed') === 'true' ? 'bv-hand' : car && T[b.id + '_car'] ? b.id + '_car' : T[b.id] ? b.id : b.classList.contains('bv-fb') ? 'bv-fb' : isNaN(d.o) ? d.o : b.closest('.aims') && dk?.k === 'aim' ? 'aim' : ''); return T[k] || '';
   }
   let tipT = 0, tipB = null, tipAt = null; const tipOff = () => { clearTimeout(tipT); tipAt = null; };
   addEventListener('pointerdown', e => { tipB = null; tipOff(); const b = e.target.closest?.('button'); if (!b || b.classList.contains('pc')) return; tipAt = [e.clientX, e.clientY]; tipT = setTimeout(() => { const s = tipOf(b); if (!s || !b.isConnected) return; tipB = b; toast(s); }, 480); }, true);
@@ -182,25 +182,42 @@
     mode = 'title'; age7(0); store2('isle_playing', null); closeAll(); if (E.hud) E.hud.remove();
     let seedV = newSeed(); ISLE.World.create(newSeed(), -1); { const w = ISLE.S; w.month = 3; w.cities = []; w.armies = []; w.marks = []; w.owner.fill(-1); w.nations.forEach(n => { n.alive = false; }); w.wild = true; ISLE.MapView?.setState?.(w); ISLE.MapView?.select?.(-1); } // 뒤에는 사람 없는 자연뿐인 섬
     let info = null; try { info = JSON.parse(store('isle_ui')); } catch (e) { }
+    const past = oldIsles().filter(o => !info || o.g !== info.g).slice(0, 3);
     const inp = h('input', { id: 'seed', inputmode: 'numeric', maxlength: 6, value: seedV, 'aria-label': '섬 번호' });
     inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, ''); });
     screen('title',
       h('div', { cls: 'logo' }, h('h1', {}, '섬 문명'), h('p', {}, '아무도 없던 섬에 첫 불빛이 켜져요')),
       h('div', { cls: 'stack' },
         info && h('button', { cls: 'btn blue two', id: 'cont', on: resume }, h('span', {}, '이어하기'), h('small', {}, (info.name ? info.name + ', ' : '구경, ') + Y(info.year))),
-        h('button', { cls: 'btn green', id: 'new', on: () => { const v = +inp.value || seedV; info ? ask('새 섬을 시작할까요?', '지금 이어 하던 섬은 새 섬이 시작되면 사라져요.', '새로 시작', () => pick(v)) : pick(v); } }, '새 섬 시작'),
+        h('button', { cls: 'btn green', id: 'new', on: () => { const v = +inp.value || seedV; info ? ask('새 섬을 시작할까요?', '지금 이어 하던 섬은 새 섬이 시작되면 사라져요.', '새로 시작', () => { leaveSaved(); pick(v); }) : pick(v); } }, '새 섬 시작'),
         h('div', { cls: 'seed px' }, h('label', { for: 'seed' }, '섬 번호'), inp, h('button', { cls: 'btn pale', on: () => { inp.value = seedV = newSeed(); } }, '바꾸기')),
-        h('div', { cls: 'row' }, soundBtn('btn grow'))));
+        h('div', { cls: 'row' }, soundBtn('btn grow')), past.length ? h('ul', { cls: 'isles' }, past.map(o => h('li', {}, `${o.n}, ${Y(o.y)}까지` + (o.k ? `, ${o.k}` : '')))) : null));
     Sound.music('hut'); place(); ISLE.MapView?.center?.(ISLE.W / 2, ISLE.H / 2);
   }
+  /* 지난 섬: 글 세 줄만 남김 */
+  const gid = s => s.flags?.uiId || 's' + s.seed, oldIsles = () => { let l = null; try { l = JSON.parse(store('isle_past')); } catch (e) { } return Array.isArray(l) ? l : []; };
+  function remember() { // 지금 펼쳐진 섬을 적음(같은 섬이면 새로 고쳐 씀)
+    try { const s = S(), m = s.nations[s.player]; if (s.wild || s.year < ISLE.START + 60) return; const k = String(ISLE.World.report()?.last?.nick || ''), n = m ? m.name : '구경한 섬', g = gid(s), l = oldIsles().filter(o => o.g !== g); l.unshift({ g, n, y: Math.round(s.over?.year ?? s.year), k: k.slice(0, 24) }); store('isle_past', JSON.stringify(l.slice(0, 4))); } catch (e) { console.warn('지난 섬', e.message); }
+  }
+  function leaveSaved() { const t = store('isle_save'); if (!t) return; try { const o = ISLE.World.load(t); if (o && o.nations) ISLE.S = o; remember(); } catch (e) { console.warn('지난 섬', e.message); } } // 새 섬을 시작하기 바로 전
   function soundBtn(cls) {
     const b = h('button', { cls, 'aria-pressed': String(Sound.on), on: () => { Sound.set(!Sound.on); draw(); } }); const draw = () => { b.replaceChildren(icon(Sound.on ? 'sound' : 'mute'), Sound.on ? '소리 켜짐' : '소리 꺼짐'); b.setAttribute('aria-pressed', String(Sound.on)); }; draw(); return b;
   }
   function store2(k, v) { try { if (v === undefined) return sessionStorage.getItem(k); v === null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch (e) { return null; } }
   function resume() {
-    let ok = false; try { const t = memSave || store('isle_save'); memSave = null; ok = !!t && ISLE.World.load(t); if (ok && ok.nations) ISLE.S = ok; } catch (e) { console.warn('이어하기', e.message); }
+    let at0 = 0; try { at0 = JSON.parse(store('isle_ui'))?.at || 0; } catch (e) { } let ok = false; try { const t = memSave || store('isle_save'); memSave = null; ok = !!t && ISLE.World.load(t); if (ok && ok.nations) ISLE.S = ok; } catch (e) { console.warn('이어하기', e.message); }
     if (!ok || !ISLE.S) { toast('저장된 섬을 읽지 못했어요. 새 섬을 시작해 주세요.'); store('isle_ui', null); store('isle_save', null); title(); return false; }
-    play(true); return true;
+    pastDue = at0 > 0 && Date.now() - at0 > 18e5; play(true); return true;
+  }
+  let pastDue = false; // 30분 넘게 껐다 켰으면 지난 이야기 한 장
+  function pastLines() { // 있는 기록만 씀: 전쟁, 조심할 것, 마지막에 고른 일, 모자라면 요즘 큰일
+    const s = S(), m = me(), o = []; if (!m) return o; for (const w of (s.flags?.ppl?.wars || []).filter(w => w.a === m.id || w.b === m.id).slice(0, 1)) { const f = nat(w.a === m.id ? w.b : w.a); if (f) o.push(['war', '지금 전쟁', `${J(f.name, '과', '와')} ${Math.max(1, Math.ceil(s.year - w.y0))}년째 싸워요`]); }
+    const w = (WD('warnings') || [])[0]; if (w) o.push(['rumor', '조심할 것', w.t]); const p = (s.picks || []).filter(p => p.l && p.l !== '이어받는다').slice(-1)[0]; if (p && p.l) o.push(['crown', '마지막에 고른 일', `${Y(p.y)}, ‘${p.l}’`]);
+    if (o.length < 3) { const e = logs(2, e => !e.n?.length || e.n.includes(m.id)).slice(-1)[0]; if (e) o.push([LI[e.k] || 'star', '요즘 큰일', `${Y(e.y)}, ${e.t}`]); } return o.slice(0, 3);
+  }
+  function pastCard() {
+    pastDue = false; const s = S(), m = me(), l = pastLines(), r = m && per(m.ruler); if (!m || !l.length || s.over || s.clock?.mode === 'gap') return false; E.toasts.replaceChildren();
+    modal('mid pastc', h('h2', {}, '지난 이야기'), h('div', { cls: 'heir' }, r ? face(r, 72) : emblem(m, 72), h('div', { cls: 'grow' }, h('h3', {}, m.name), h('p', {}, Y(s.year) + (r ? `, ${rtitle(m)} ${r.name}` : '')))), h('div', { cls: 'rows' }, l.map(([i, a, b]) => h('div', {}, icon(i, 24), h('span', {}, h('small', {}, a), b)))), h('button', { cls: 'btn green fill go', id: 'goon', on: () => { closeModal(); pump(); } }, '이어서 하기')); return true;
   }
 
   /* ───────── 부족 고르기 ───────── */
@@ -234,7 +251,7 @@
     const see = id => { const c = S().cities.find(c => c.nation === id); ISLE.MapView?.select?.(id); if (c) ISLE.MapView?.focus?.(c.x, c.y); };
     cards.addEventListener('scroll', look, { passive: true }); [...cards.children].forEach(c => c.addEventListener('pointerenter', () => { if (wide()) see(+c.dataset.n); })); look();
   }
-  function begin(id) { ISLE.World.setPlayer(id); play(false); save(); }
+  function begin(id) { ISLE.World.setPlayer(id); if (S().flags) S().flags.uiId = Date.now().toString(36); play(false); save(); }
 
   /* ───────── 놀이 화면: 한 번만 만들고 계속 다시 씀 ───────── */
   const WD = (f, ...a) => { try { return ISLE.World?.[f]?.(...a); } catch (e) { console.error('나라 ' + f, e); } }, PP = (f, ...a) => { try { return ISLE.People?.[f]?.(...a); } catch (e) { console.error('사람 ' + f, e); } }, MV = (f, ...a) => { try { return ISLE.MapView?.[f]?.(...a); } catch (e) { console.error('지도 ' + f, e); } };
@@ -257,10 +274,16 @@
   function play(isLoad) {
     closeAll(); closeScreen(); mode = 'game'; lookAfter = false; acc = 0; seenLog = null; recapDue = false; store2('isle_playing', '1'); ISLE.MapView?.setState?.(S());
     if (!E.hud) build(); E.kf.key = E.home.key = null; E.top.yr = null; uiEl.prepend(E.hud); setSpeed(isLoad ? 0 : speed || 1); if (isLoad) toast('멈춰 두었어요. 위의 세모를 누르면 흘러가요.'); hud(); place();
-    const m = me(), c = S().cities.find(c => m ? c.nation === m.id && c.capital : c.capital && !c.ruined); MV('select', m ? m.id : -1); MV('setMode', 'none', {}); if (c) { ISLE.MapView?.setLevel ? MV('setLevel', m && m.camp ? 'town' : 'isle', c.id) : MV('center', c.x, c.y); } pump();
+    const m = me(), c = S().cities.find(c => m ? c.nation === m.id && c.capital : c.capital && !c.ruined); MV('select', m ? m.id : -1); MV('setMode', 'none', {}); if (c) { ISLE.MapView?.setLevel ? MV('setLevel', m && m.camp ? 'town' : 'isle', c.id) : MV('center', c.x, c.y); } if (!(isLoad && pastDue && pastCard())) pump();
   }
   function setSpeed(v) { speed = v; if (v) last1 = v; if (!E.fast) return; E.pause.setAttribute('aria-pressed', String(!v)); E.fast.setAttribute('aria-pressed', String(!!v)); E.fast.setAttribute('aria-label', `빠르기 ${last1}배`); if (E.fast.v !== last1) { E.fast.v = last1; fill(E.fast, [icon({ 1: 'play', 2: 'fast1', 4: 'fast2' }[last1] || 'play', 32), h('small', { cls: 'num' }, last1 + '배')]); } }
   UI.setSpeed = setSpeed;
+  let wake = null, wakeAsk = false, touchAt = performance.now(); // 시간이 흐르는 동안만 화면을 켜 둠. 5분 손을 안 대면 멈추고 놓음
+  function wakeTick(t) {
+    const want = mode === 'game' && speed > 0 && !document.hidden; if (want && t - touchAt > 3e5) { touchAt = t; setSpeed(0); save(); toast('5분 동안 손을 안 대서 멈춰 두었어요.'); return; }
+    if (want && !wake && !wakeAsk && navigator.wakeLock) { wakeAsk = true; navigator.wakeLock.request('screen').then(w => { wake = w; w.addEventListener?.('release', () => { if (wake === w) wake = null; }); wakeAsk = false; }, () => { setTimeout(() => { wakeAsk = false; }, 3e4); }); } else if (!want && wake) { const w = wake; wake = null; w.release?.().catch?.(() => { }); }
+  }
+  for (const k of ['pointerdown', 'keydown']) addEventListener(k, () => { touchAt = performance.now(); }, true);
   function hop() { // 섬 전체 ↔ 우리 수도
     const m = me() || top(), c = m && S().cities.find(c => c.nation === m.id && c.capital); if (!ISLE.MapView?.setLevel) return c && MV('focus', c.x, c.y); MV('level') === 'town' ? MV('setLevel', 'isle') : MV('setLevel', 'town', c ? c.id : undefined);
   }
@@ -269,7 +292,7 @@
     if (!E.hud || mode !== 'game') return; const s = S(), m = me(), n = m || top(), gap = s.clock?.mode === 'gap'; if (!n) return; const r = per(n.ruler); age7(n.era); put(E.date.firstChild, Y(gap && gapEl?.sy != null ? gapEl.sy : s.year));
     put(E.kv.food, num(n.food)); put(E.kv.gold, money(n.gold)); E.kv.gold.parentNode.classList.toggle('neg', n.gold < -.5); put(E.kv.army, num(n.army)); put(E.kv.happy, Math.round(n.happy)); ISLE.CultureUI?.mark(E.four);
     const k = r ? [r.id, n.era, n.gov, Math.floor((s.year - r.born) / 8)].join() : 'n' + n.id; if (E.kf.key !== k) { E.kf.key = k; fill(E.kf, r ? cutFace(r, 38) : emblem(n, 32)); E.kf.setAttribute('aria-label', m ? `${n.name}의 ${rtitle(n)}과 사람들` : `으뜸 나라 ${n.name}`); } const hk = n.id + ':' + n.color + s.seed; if (E.home.key !== hk) { E.home.key = hk; fill(E.home, emblem(n, 48)); } E.hud.classList.toggle('watch', !m); look();
-    if (E.top.yr !== Math.floor(s.year)) { E.top.yr = Math.floor(s.year); let q = null; if (m && !gap && !m.camp) try { q = ISLE.Outside.can(s, null, 1); } catch (e) { } E.can = !!(q && q.ok); } E.sail.hidden = !E.can || !!dk || gap; E.home.hidden = !!dk || gap;
+    if (E.top.yr !== Math.floor(s.year)) { E.top.yr = Math.floor(s.year); let q = null; if (m && !gap && !m.camp) try { q = ISLE.Outside.can(s, null, 1); } catch (e) { } E.can = !!(q && q.ok); } E.sail.hidden = !E.can || !!dk || inGap(); E.home.hidden = !!dk || inGap();
   }
   /* ───────── 조짐(숫자 옆 !, 지도 찡그린 얼굴·칼)과 예고 띠 ───────── */
   let warns = [], lookK = '';
@@ -305,7 +328,7 @@
   function skShow(z) {
     const q = z.req, mine = q.att === S().player; let ch = .5; try { ch = ISLE.People.preview(q).chance; } catch (e) { } if (!Number.isFinite(ch)) ch = .5; if (ch > 1) ch /= 100; const v = Math.round((mine ? ch : 1 - ch) * 100), foe = foeOf(q, mine ? 'def' : 'att'), bar = h('i'); wipe(E.ban);
     const el = h('div', { id: 'skirm', cls: 'px', role: 'status' }, h('div', { cls: 'row' }, icon('war', 32), h('div', { cls: 'grow' }, h('b', {}, q.title || '작은 싸움'), h('p', {}, typeof q.reason === 'string' && q.reason ? q.reason : `${foe?.name || '낯선 무리'}과의 싸움이에요.`)), h('div', { cls: 'pw', 'aria-label': `우리가 이길 힘 ${v}` }, h('b', { cls: 'num' }, v + '%'), h('small', {}, '이길 확률'))),
-      h('div', { cls: 'cmds' }, h('button', { cls: 'btn pale', id: 'skleave', on: () => skLeave(z.id) }, '장수에게 맡긴다'), h('button', { cls: 'btn red', id: 'sktake', on: () => skTake(z.id) }, icon('melee'), '직접 나선다')), h('div', { cls: 'left' }, bar));
+      h('div', { cls: 'cmds' }, h('button', { cls: 'btn pale', id: 'skleave', on: () => skLeave(z.id) }, h('span', {}, '장수에게 맡긴다', h('small', {}, TL('skleave')))), h('button', { cls: 'btn red', id: 'sktake', on: () => skTake(z.id) }, icon('melee'), h('span', {}, '직접 나선다', h('small', {}, TL('sktake'))))), h('div', { cls: 'left' }, bar));
     el.style.top = E.top.offsetHeight + 10 + 'px'; E.hud.append(el); document.body.classList.add('sk'); sk = { id: z.id, t: 8, el, bar }; Sound.play('card');
   }
   // 맡긴 싸움 앞뒤로 정말 바뀐 것만: 군대·돈·행복·그 나라 마음·땅
@@ -422,6 +445,17 @@
   const AX = { ally: '서로 도와요', marry: '친해져요', trade: '돈이 더 와요', vassal: '공물을 바쳐요', spy: '속마음을 봐요', peace: '싸움이 끝나요', break: '약속을 끊어요', free: '고마워해요' };
   const CX = { festival: '행복이 올라요', relief: '행복이 올라요', temple: '문화가 늘어요', univ: '빨리 배워요', market: '돈이 더 와요', harbor: '돈이 더 와요', palace: '마을이 커져요', aqueduct: '마을이 커져요', factory: '크지만 연기 나요', station: '마을이 커져요', airport: '마을이 커져요' }; // world.js 셈 그대로: 건물마다 그 마을 사람 몫 6%, 시장·항구 벌이 3%, 사원 문화, 배움집 배움, 공장 연기
   const PX = { war: '군사가 늘어요', learn: '빨리 배워요', trade: '돈이 더 와요', grow: '식량이 늘어요' }, PL = { war: '군사가 늘고 훈련이 세져요', learn: '기술을 빨리 배우고 사원과 배움집이 생겨요', trade: '돈이 더 들어오고 시장과 항구가 생겨요', grow: '식량이 늘어요' };
+  /* 백성이 바라는 것: world.js가 셈한 n.want를 이룰 때까지 붙들어 둠(S.flags.uiWish). 상도 벌도 없음 */
+  function wishMet(w) { // 이뤘으면 true, 이룰 수 없게 됐으면 null
+    const s = S(), m = me(), l = s.cities.filter(c => c.nation === m.id && !c.ruined); if (w.k === 'old') { const c = s.cities.find(c => c.id === w.c); return !c || c.ruined ? null : c.nation === m.id; } const O = { iron: 2, coal: 3, oil: 4 }[w.k]; if (O) return (m.ores?.[O] || 0) > 0;
+    if (w.k === 'port') return w.b ? pals() > w.b - 1 : l.some(c => c.port); if (w.k === 'safety') return m.weary <= 10 && m.unity >= 50 && !others().some(o => rel(m.id, o.id).state === 'war'); return l.length > w.b;
+  }
+  const pals = () => others().filter(o => /trade|ally/.test(rel(me().id, o.id).state)).length, WISHT = { old: w => `바라던 ${J(w.t, '을', '를')} 되찾았어요.`, port: w => w.b ? '바라던 장삿길이 늘었어요.' : '바라던 항구가 생겼어요.', safety: () => '바라던 조용한 국경이 왔어요.', iron: () => '바라던 철이 나는 산을 얻었어요.', coal: () => '바라던 석탄 나는 땅을 얻었어요.', oil: () => '바라던 석유 나는 땅을 얻었어요.', land: () => '바라던 새 땅에 마을이 생겼어요.' };
+  function wishNow(tell) {
+    const s = S(), m = me(); if (!m || !m.alive || m.camp || !s.flags || s.clock?.mode === 'gap') return null; let w = s.flags.uiWish; if (w && w.n !== m.id) w = null;
+    if (w) { const z = wishMet(w); if (z) { if (tell && WISHT[w.k]) { toast(WISHT[w.k](w)); Sound.play('good'); } s.flags.uiWish = null; s.flags.uiWishY = s.year + 10; return null; } if (z === null) w = s.flags.uiWish = null; }
+    if (!w && m.want && !(s.year < s.flags.uiWishY)) { const a = m.want, n = s.cities.filter(c => c.nation === m.id && !c.ruined).length; w = { n: m.id, k: a.k, t: a.k === 'land' ? '새 마을을 세울 기름진 땅' : a.t, c: a.c, b: a.k === 'land' ? n : a.k === 'port' && /장삿길/.test(a.t) ? pals() + 1 : 0 }; if (wishMet(w) !== false) w = { n: m.id, k: 'land', t: '새 마을을 세울 기름진 땅', b: n }; /* 옛날에 셈한 바람이 이미 이뤄졌으면 */ s.flags.uiWish = w; } return w || null;
+  }
   const DK = {
     gold() { const i = WD('moneyInfo'), rot = i && i.coins.some(c => c.k === 'rot' && c.n > 0); return whyDock(i, i && coinsOf(i.coins), rot ? h('p', { cls: 'wline' }, leakPic(32), h('span', {}, '부패: ' + (ISLE.World.ROT_TEXT || '벼슬아치가 나랏돈을 빼돌려요'), i.note ? h('small', {}, i.note) : null)) : i?.note ? h('p', { cls: 'wline' }, leakPic(32), i.note) : i && !goldFull() ? rowsOf(coinWhy(i)) : null, i && goldFull() ? rowsOf([{ k: 'gold', t: '금고가 넘쳐요. 쓸 때예요', good: false }]) : null); },
     food() { const i = WD('foodInfo'); return whyDock(i, i && rowsOf(moreWhy(foodFull() ? [...i.rows.filter(r => !r.good).slice(0, 2), { k: 'full', t: '곳간이 꽉 찼어요', good: true }] : i.rows, '식량'))); },
@@ -469,7 +503,7 @@
       }
       return { m: 'ally', d: { nations: others().map(x => x.id), mood: moods() }, b: [h('div', { cls: 'who1' }, emblem(n, 72), h('div', { cls: 'grow' }, h('h2', {}, n.name), h('p', { cls: 'mo ' + mo }, m ? n === m ? '우리 나라예요' : I?.head || V[mo] || '' : `${n.gov}, 사람 ${num(n.pop)}`), why ? h('p', { cls: 'wy' }, String(why).replace(/ [−+-]?\d+$/, '')) : null), r ? h('button', { cls: 'kf2', 'aria-label': `${rtitle(n)} ${r.name}`, on: () => open(vPerson, r.id) }, cutFace(r, 64)) : null), I ? rowsOf((I.rows || []).slice(0, 2).filter((r, i, l) => !i || r.t.slice(0, 12) !== l[0].t.slice(0, 12))) : null, acts.length ? h('div', { cls: 'acts tall n' + acts.length }, acts) : null] };
     },
-    nation() { const q = WD('nationPath'); if (!q) return null; const P = PATH.find(p => p[0] === q.top), v1 = q.avg[q.top]; return { m: 'way', d: { nations: [me().id], cities: S().cities.filter(c => c.nation === me().id && !c.ruined).map(c => c.id) }, b: [h('div', { cls: 'nh' }, icon(P[1], 32), h('span', {}, v1 < 1 ? '우리는 이제 막 시작한 나라' : `우리는 ${P[2].slice(0, 2)}의 나라`, h('small', {}, `마을 ${q.n}곳 평균 · 큰 마을은 더 크게 쳐요`))), PATH.map(([k, i, t]) => h('div', { cls: 'nr p-' + k + (k === q.top && v1 >= 1 ? ' on' : ''), 'data-p': k }, icon(i, 24), h('b', {}, t.slice(0, 2)), h('span', { cls: 'cs' }, [0, 1, 2, 3, 4].map(j => { const u = h('u'); u.style.width = Math.max(0, Math.min(1, q.avg[k] - j)) * 100 + '%'; return h('i', {}, u); })), h('span', { cls: 'v' }, (Math.round(q.avg[k] * 10) / 10).toFixed(1) + '칸'), h('small', {}, q.towns[k] + '곳'))), q.line ? h('p', { cls: 'nl' }, (q.way !== q.top ? `나라의 뜻은 아직 ${PATH.find(p => p[0] === q.way)[2].slice(0, 2)} · ` : '') + q.line) : null] }; },
+    nation() { const wi = wishNow(), q = WD('nationPath'); if (!q) return null; const P = PATH.find(p => p[0] === q.top), v1 = q.avg[q.top]; return { m: 'way', d: { nations: [me().id], cities: S().cities.filter(c => c.nation === me().id && !c.ruined).map(c => c.id) }, b: [wi ? h('p', { cls: 'wish' }, icon('heart', 24), h('span', {}, h('small', {}, '백성이 바라요'), wi.t)) : null, h('div', { cls: 'nh' }, icon(P[1], 32), h('span', {}, v1 < 1 ? '우리는 이제 막 시작한 나라' : `우리는 ${P[2].slice(0, 2)}의 나라`, h('small', {}, `마을 ${q.n}곳 평균 · 큰 마을은 더 크게 쳐요`))), PATH.map(([k, i, t]) => h('div', { cls: 'nr p-' + k + (k === q.top && v1 >= 1 ? ' on' : ''), 'data-p': k }, icon(i, 24), h('b', {}, t.slice(0, 2)), h('span', { cls: 'cs' }, [0, 1, 2, 3, 4].map(j => { const u = h('u'); u.style.width = Math.max(0, Math.min(1, q.avg[k] - j)) * 100 + '%'; return h('i', {}, u); })), h('span', { cls: 'v' }, (Math.round(q.avg[k] * 10) / 10).toFixed(1) + '칸'), h('small', {}, q.towns[k] + '곳'))), q.line ? h('p', { cls: 'nl' }, (q.way !== q.top ? `나라의 뜻은 아직 ${PATH.find(p => p[0] === q.way)[2].slice(0, 2)} · ` : '') + q.line) : null] }; },
     town() {
       const c = S().cities.find(x => x.id === dk.id), m = me(); if (!c || !m || c.nation !== m.id || c.ruined) return null;
       if (m.camp) { ring(c, null); return { m: 'none', d: {}, b: [h('div', { cls: 'acts one tall' }, kb({ id: 'settle', c: 'green', fx: TL('settle') }, null, '여기에 첫 움막 짓기', null, () => { if (say(WD('order', 'settle'))) { MV('play', 'build', { city: c.id }); closeDock(); } else drawDock(); }))] }; }
@@ -597,8 +631,9 @@ const go = () => { const r = PP('attack', n.id, c.id, lead ?? undefined); if (sa
     const mv = (s.voyages || []).filter(v => !m || v.nation === m.id); if (mv.length) b.push(h('h3', {}, '바다에 나간 배'), mv.map(v => { const z = (s.isles || []).find(q => q.id === v.isle); return h('div', { cls: 'item' }, emblem(nat(v.nation), 24), h('span', { cls: 'grow' }, h('b', {}, z && z.found ? z.name + ' 쪽' : '모르는 바다'), h('p', {}, `${Y(v.leave)}에 떠남, ${Y(v.back)}쯤 돌아올 예정`))); }));
     return { t: '바깥세상', b };
   }
+  const bigT = v => { if (v != null) store('isle_big', v ? '1' : '0'); document.documentElement.classList.toggle('bigt', store('isle_big') === '1'); }; bigT();
   function vSet() {
-    return { t: '설정', b: [h('div', { cls: 'opt' }, h('div', {}, h('b', {}, '소리'), h('p', {}, '노래와 효과음')), soundBtn('btn pale')), h('div', { cls: 'opt' }, h('div', {}, h('b', {}, '손가락 그림'), h('p', {}, '처음 하는 법을 다시 짚어 줘요')), h('button', { cls: 'btn pale', id: 'again1', on: () => { store('isle_hand', 1); closeSheet(); pump(); } }, '다시 보기')), h('div', { cls: 'opt' }, h('div', {}, h('b', {}, '섬 번호 ' + S().seed), h('p', {}, '같은 번호는 같은 섬에서 시작해요')), h('span')), h('div', { cls: 'opt' }, h('div', {}, h('b', {}, '처음 화면'), h('p', {}, '지금까지 한 것은 저장돼요')), h('button', { cls: 'btn pale', id: 'home', on: () => { save(); title(); } }, '나가기'))] };
+    return { t: '설정', b: [h('div', { cls: 'opt' }, h('div', {}, h('b', {}, '소리'), h('p', {}, '노래와 효과음')), soundBtn('btn pale')), h('div', { cls: 'opt' }, h('div', {}, h('b', {}, '손가락 그림'), h('p', {}, '처음 하는 법을 다시 짚어 줘요')), h('button', { cls: 'btn pale', id: 'again1', on: () => { store('isle_hand', 1); closeSheet(); pump(); } }, '다시 보기')), h('div', { cls: 'opt' }, h('div', {}, h('b', {}, '글씨'), h('p', {}, '카드와 역사책 글의 크기')), h('div', { cls: 'seg', id: 'bigt' }, [[0, '보통'], [1, '크게']].map(([v, t]) => h('button', { cls: 'btn pale', 'aria-pressed': String((store('isle_big') === '1') === !!v), on: () => { bigT(v); redraw(); } }, t)))), h('div', { cls: 'opt' }, h('div', {}, h('b', {}, '단추가 궁금하면'), h('p', {}, '길게 누르면 무엇을 하는지 알려 줘요'))), savedOk ? null : h('p', { cls: 'wline' }, '지금 저장이 안 되고 있어요. 폰 빈자리를 확인해 주세요.'), h('div', { cls: 'opt' }, h('div', {}, h('b', {}, '섬 번호 ' + S().seed), h('p', {}, '같은 번호는 같은 섬에서 시작해요')), h('span')), h('div', { cls: 'opt' }, h('div', {}, h('b', {}, '처음 화면'), h('p', {}, '지금까지 한 것은 저장돼요')), h('button', { cls: 'btn pale', id: 'home', on: () => { save(); title(); } }, '나가기'))] };
   }
 
   /* ───────── 가운데 창 ───────── */
@@ -705,7 +740,7 @@ const go = () => { const r = PP('attack', n.id, c.id, lead ?? undefined); if (sa
     const best = l => [...new Set(l || [])].map(per).filter(Boolean).sort((a, b) => (b.ruler ? 1 : 0) - (a.ruler ? 1 : 0) || b.level - a.level); const FX = teamFaces(best(q.attHeroes), best(q.defHeroes)), col = (n, l, tr, t) => { const b = best(l); return h('div', {}, b[0] ? face(b[0], 96, null, FX[b[0].id]) : h('span', { cls: 'face', c: colorOf(n).main }, emblem(n, 96)), h('b', {}, b[0] ? b[0].name : n.name + ' 대장'), b[0] ? h('p', { cls: 'aj' }, aj(b[0])) : null, h('p', {}, `${n.name}, ${t}`), h('p', { cls: 'num' }, (b.length ? `장수 ${b.length}, ` : '') + `병사 ${num(tr)}`), h('div', { cls: 'team' }, b.slice(1, 5).map(z => face(z, 32, null, FX[z.id])))); };
     Sound.play('war'); Sound.music('war');
     modal('mid', h('h2', {}, q.title ? q.title : (c ? c.name + (side === 'att' ? ' 공격' : ' 지키기') : q.att === -2 ? (s.cities.find(z => z.id === q.near)?.name || '우리') + ' 바닷가 지키기' : '들판의 싸움')), h('p', { cls: 'lead' }, typeof q.reason === 'string' ? q.reason : q.reason?.t || ''), h('div', { cls: 'duel' }, col(A, q.attHeroes, q.attTroops, '쳐들어감'), h('div', { cls: 'vs' }, icon('war', 32)), col(D, q.defHeroes, q.defTroops, '지킴')), h('div', { cls: 'odds', role: 'img', 'aria-label': `우리가 이길 힘 ${mine}` }, h('i', { css: `flex:${Math.max(4, mine)};background:var(--gold)` }), h('i', { css: `flex:${Math.max(4, 100 - mine)};background:#76808f` })), h('div', { cls: 'oddsT' }, h('span', {}, `우리가 이길 확률 ${mine}%`), h('span', {}, `상대 ${100 - mine}%`)),
-      h('div', { cls: 'stack' }, h('button', { cls: 'btn red', id: 'bme', on: () => fight(q, side, false) }, icon('melee'), s.fight && s.fight.id === q.id && s.fight.side === side ? '이어서 싸우기' : '직접 싸우기'), h('div', { cls: 'cmds' }, h('button', { cls: 'btn', id: 'bauto', on: () => fight(q, side, true) }, icon('auto'), '자동으로 구경'), h('button', { cls: 'btn pale', id: 'bskip', on: () => { let r; const w = PP('battleWhy', q); try { r = ISLE.People.autoResolve(q); } catch (e) { console.error(e); } result(q, r, side, settle(q, r), w); } }, icon('fast3'), '결과만 보기'))));
+      h('div', { cls: 'stack' }, h('button', { cls: 'btn red', id: 'bme', on: () => fight(q, side, false) }, icon('melee'), s.fight && s.fight.id === q.id && s.fight.side === side ? '이어서 싸우기' : '직접 싸우기', h('small', {}, TL('bme'))), h('div', { cls: 'cmds' }, h('button', { cls: 'btn', id: 'bauto', on: () => fight(q, side, true) }, icon('auto'), h('span', {}, '자동으로 구경', h('small', {}, TL('bauto')))), h('button', { cls: 'btn pale', id: 'bskip', on: () => { let r; const w = PP('battleWhy', q); try { r = ISLE.People.autoResolve(q); } catch (e) { console.error(e); } result(q, r, side, settle(q, r), w); } }, icon('fast3'), h('span', {}, '결과만 보기', h('small', {}, TL('bskip')))))));
   }
   function fight(q, side, auto) { // 싸움 도중 닫혀도 S.fight(우리 차례 처음 모습)로 이어짐
     closeModal(); closePanels(); const s = S(), f = s.fight, on = f && f.id === q.id && f.side === side && f.B && f.B.units && !f.B.over; let B; try { B = on ? ISLE.Battle.clone(f.B) : ISLE.Battle.create(q, s, { playerSide: side, seed: (s.seed * 31 + s.tick * 7 + (parseInt(q.id) || 0)) >>> 0 });
@@ -795,7 +830,7 @@ const go = () => { const r = PP('attack', n.id, c.id, lead ?? undefined); if (sa
     return [h('h2', {}, '이 섬이 남긴 이름'), h('div', { cls: 'award' }, cutAt > 0 ? h('small', {}, nk.slice(0, cutAt)) : null, h('b', {}, cutAt > 0 ? nk.slice(cutAt + 1) : nk)), h('div', { cls: 'scores' }, K.map((k, i) => { const v = Math.min(100, Math.round(fell ? s.flags?.uiBest?.[k] || 0 : grade(w, k))); return h('div', { cls: 'sc seg10' }, icon(I[i]), h('span', {}, k), h('u', {}, Array.from({ length: 10 }, (_, q) => h('i', { cls: v >= q * 10 + 5 ? 'on' : '' }))), h('b', { cls: 'num' }, v)); })), h('p', { cls: 'muted sm' }, `${w.name}의 다섯 점수` + (fell ? ', 가장 좋았을 때' : '')),
       h('h3', {}, '가장 훌륭한 왕'), kg ? h('div', { cls: 'item' }, face(kp, 48), h('span', { cls: 'grow' }, h('b', {}, `${kg.title} ${kg.name}`), h('p', { cls: 'tx' }, kg.t))) : h('p', { cls: 'note' }, '아직 이름을 남긴 왕이 없어요.'),
       h('h3', {}, '가장 큰 배신'), bt ? h('div', { cls: 'item' }, icon('betray', 32), h('span', { cls: 'grow' }, h('b', {}, Y(bt.y)), h('p', { cls: 'tx' }, bt.t))) : h('p', { cls: 'note' }, '이 섬에서는 아무도 동맹을 저버리지 않았어요.'),
-      h('button', { cls: 'btn green fill go', id: 'again', on: () => { const go = () => { wipe(E.book); E.book = null; pick(newSeed()); }; s.over ? (store('isle_ui', null), go()) : ask('다른 섬으로 떠날까요?', '지금 섬은 새 섬이 시작되면 사라져요.', '떠난다', go); } }, icon('ship'), '다른 섬에 도전하기')];
+      h('button', { cls: 'btn green fill go', id: 'again', on: () => { const go = () => { remember(); wipe(E.book); E.book = null; pick(newSeed()); }; s.over ? (store('isle_ui', null), go()) : ask('다른 섬으로 떠날까요?', '지금 섬은 새 섬이 시작되면 사라져요.', '떠난다', go); } }, icon('ship'), '다른 섬에 도전하기')];
   }
   function book() {
     closeSheet(); wipe(E.book); const P = pages(); let i = 0; const pg = h('div', { cls: 'page', tabindex: 0 }), no = h('span', { cls: 'num' }), pv = h('button', { cls: 'btn', id: 'bprev', on: () => go(-1) }, '앞 장'), nx = h('button', { cls: 'btn', id: 'bnext', on: () => go(1) }, '다음 장');
@@ -841,7 +876,7 @@ const go = () => { const r = PP('attack', n.id, c.id, lead ?? undefined); if (sa
   function end() { closeAll(); let f = null; if (S().over?.kind === 'end') try { f = (ISLE.Events?.finale || ISLE.events?.finale)?.(S()); } catch (e) { console.warn('마무리', e.message); } if (f && f.title) return curtain(f); S().over?.kind === 'fall' && me() ? fallen() : finale(); }
   const NTH = ['', '첫 번째', '두 번째', '세 번째', '네 번째', '다섯 번째', '여섯 번째', '일곱 번째', '여덟 번째'];
   function finale() {
-    save();
+    save(); remember();
     closeAll(); const s = S(), m = me(), o = s.over, fell = m && !m.alive, l = s.nations.filter(n => n.alive), sc = n => Object.values(n.score || {}).reduce((a, b) => a + (+b || 0), 0), w = m || l.slice().sort((a, b) => sc(b) - sc(a))[0] || s.nations[0], K = ['힘', '돈', '학문', '문화', '행복'], I = ['army', 'gold', 'know', 'culture', 'happy']; const mx = 100;
     const rk = l.slice().sort((a, b) => sc(b) - sc(a)), pos = m ? rk.indexOf(m) + 1 : 0, r = per(w.ruler); Sound.play('bell'); Sound.music('hut');
     const best = k => s.nations.slice().sort((a, b) => (b.score?.[k] || 0) - (a.score?.[k] || 0))[0];
@@ -851,7 +886,8 @@ const go = () => { const r = PP('attack', n.id, c.id, lead ?? undefined); if (sa
 
   /* ───────── 고리 ───────── */
   let savedOk = true, memSave = null;
-  function save() { if (mode !== 'game' || !S()) return; noteBest(); try { const l = ISLE.Events.getSeen?.(S()); if (Array.isArray(l)) store('isle_seen_cards', JSON.stringify(l)); } catch (e) { console.warn('지난 판 기억', e.message); } try { const x = ISLE.World.save(); const m = me(); if (typeof x === 'string') { savedOk = store('isle_save', x) !== null; } store('isle_ui', JSON.stringify({ name: m ? m.name : '', year: S().year })); } catch (e) { console.warn('저장', e.message); } lastSave = performance.now(); }
+  function saveTell(ok) { if (ok === savedOk) return; savedOk = ok; setTimeout(() => toast(ok ? '이제 저장돼요.' : '저장이 안 됐어요. 폰 빈자리를 확인해 주세요.', ok ? '' : 'badt'), 0); } // 바뀔 때 한 번만 알림
+  function save() { if (mode !== 'game' || !S()) return; noteBest(); try { const l = ISLE.Events.getSeen?.(S()); if (Array.isArray(l)) store('isle_seen_cards', JSON.stringify(l)); } catch (e) { console.warn('지난 판 기억', e.message); } try { const x = ISLE.World.save(); const m = me(); saveTell(typeof x === 'string' && store('isle_save', x) !== null); store('isle_ui', JSON.stringify({ name: m ? m.name : '', year: S().year, at: Date.now(), g: gid(S()) })); } catch (e) { console.warn('저장', e.message); saveTell(false); } lastSave = performance.now(); }
   UI.save = save;
   const inGap = () => S().clock?.mode === 'gap' || !!S().clock?.hold; // hold: 세월 도중 큰 싸움에서 잠깐 멈춤
   const busy = () => !!(E.modal || E.era || E.book || ISLE.CultureUI?.isOpen() || ISLE.BattleView?.isOpen?.());
@@ -865,11 +901,11 @@ const go = () => { const r = PP('attack', n.id, c.id, lead ?? undefined); if (sa
   function noteBest() { const s = S(), m = me(); if (!m || !m.alive || !s.flags) return; const b = s.flags.uiBest = s.flags.uiBest || {}; for (const k in m.score) b[k] = Math.max(b[k] || 0, grade(m, k)); }
   function tick() {
     const s = S(), was = s.clock?.mode; let ok; inTick = true; try { ok = ISLE.World.step(); } catch (e) { console.error('흐름', e); setSpeed(0); toast('흐름이 잠시 멈췄어요. 저장된 곳부터 이어 할 수 있어요.'); return false; }
-    inTick = false; if (s.tick % 4 === 0) noteBest(); if (gapEl) { relayAdd(); if (s.tick % 4 === 0) relayNote(); }
+    inTick = false; if (s.tick % 4 === 0) { noteBest(); wishNow(true); } if (gapEl) { relayAdd(); if (s.tick % 4 === 0) relayNote(); }
     if (was === 'gap' && !inGap()) { recapDue = true; } hud(); banner(); if (!held() && s.player >= 0 && s.clock?.mode !== 'gap' && (offers().length || newCap())) pump(); if (s.tick % 8 === 0 && !E.modal) tune(); return ok;
   }
   function frame(t) {
-    requestAnimationFrame(frame); const dt = Math.min(.1, (t - lastT) / 1000 || 0); lastT = t; if (!S() || document.hidden) return;
+    requestAnimationFrame(frame); wakeTick(performance.now()); const dt = Math.min(.1, (t - lastT) / 1000 || 0); lastT = t; if (!S() || document.hidden) return;
     if (!ISLE.BattleView?.isOpen?.() && !E.book) ISLE.MapView?.draw?.(mode !== 'game' || speed && !held() ? dt * (mode === 'game' && S().clock?.mode !== 'gap' ? Math.min(2, speed || 1) : 1) : 0);
     if (mode !== 'game') return; ringAt(); hand(t); const gap = inGap(); if (gap && !gapEl) gapOn(); if (!gap && gapEl && !E.modal) gapOff();
     if (eraQ && !held() && !E.screen) return eraShow();
@@ -884,7 +920,7 @@ const go = () => { const r = PP('attack', n.id, c.id, lead ?? undefined); if (sa
   addEventListener('keydown', e => { if (e.target.tagName === 'INPUT') return; if (e.key === 'Escape') { if (E.book) E.book.querySelector('#bclose').click(); else if (E.sheet) closeSheet(); else closeDock(); } if (mode !== 'game' || e.target.tagName === 'BUTTON' && e.key === ' ') return; if (e.key === ' ') { e.preventDefault(); setSpeed(speed ? 0 : last1); } else if ('124'.includes(e.key)) setSpeed(+e.key); if (E.book && e.key === 'ArrowRight') E.book.querySelector('#bnext').click(); if (E.book && e.key === 'ArrowLeft') E.book.querySelector('#bprev').click(); });
 
   UI.debug = {
-    load(t) { memSave = t; return resume(); }, look: () => { look(true); return warns; }, warn(w) { const k = inTick; inTick = true; ISLE.emit('warn', w); inTick = k; }, strike(id, c) { set({ k: 'aim', id }); strike(c); },
+    load(t) { memSave = t; return resume(); }, wishNow, remember, idle() { touchAt = -1e9; }, awake: () => !!wake, look: () => { look(true); return warns; }, warn(w) { const k = inTick; inTick = true; ISLE.emit('warn', w); inTick = k; }, strike(id, c) { set({ k: 'aim', id }); strike(c); },
     era(e) { eraQ = { nation: (me() || top()).id, era: e }; }, sign, willKept,
     start(seed, player = 0) { closeScreen(); make(seed); begin(player); return S().seed; }, speed(n) { speed = n; setSpeed(n); }, fast(n) { quick(n); if (E.modal && mode === 'game') closeModal(); recapDue = false; hud(); gapOff(); ISLE.MapView?.setState?.(S()); return S().year; },
     clear() { closeAll(); recapDue = false; hud(); pump(); }, raw(n) { for (let i = 0; i < n; i++) { if (S().pending?.length || S().battles?.length || S().over) break; tick(); } return S().year; }, open(k, a) { closeSheet(); open({ more: vMore, path: vPath, people: vPeople, person: vPerson, house: vHouse, past: vPast, out: vOut, set: vSet }[k], a); }, mode(k, a) { closePanels(); k && choose(k, a); }, town, dock: () => dk && Object.assign({}, dk, { on: dk.on && [...dk.on] }), held, close: closePanels, book, end, pump, title
@@ -894,6 +930,7 @@ const go = () => { const r = PP('attack', n.id, c.id, lead ?? undefined); if (sa
     if ((store2('isle_playing') === '1' && hasSave()) || memSave) { if (!resume()) title(); } else title(); requestAnimationFrame(frame);
   };
   function boot() { // 그림과 이전 판의 상태를 읽고 시작. 늦으면 그대로 시작
+    try { navigator.storage?.persist?.()?.catch?.(() => { }); } catch (e) { } // 폰에 "이 섬은 지우지 말아 줘"라고 한 번 부탁
     const hot = window.claude?.hot; let on = false, d0 = {}, im = false, ho = !hot?.ready; const go = f => { if (on || !(f || im && ho)) return; on = true; E.wait?.remove();
       if (d0.play) { if (d0.save) store('isle_save', d0.save); if (d0.ui) store('isle_ui', d0.ui); if (hasSave()) store2('isle_playing', '1') } UI.start(d0); };
     if (hot) { try { hot.snapshot?.(() => { if (mode !== 'game') return { play: false }; save(); return { play: true, speed, save: savedOk ? null : ISLE.World.save(), ui: store('isle_ui') }; }); } catch (e) { console.warn('이어짐', e.message); } if (hot.ready) try { hot.ready(d => { d0 = d || {}; ho = true; go(); }); } catch (e) { ho = true; } else d0 = hot.data || {}; }

@@ -65,10 +65,11 @@
 
   /* ── 21: 이웃으로 퍼짐 ── */
   let wait = [], seed = null, ban = null;
-  ISLE.on('culture', e => { if (e && e.type === 'spread' && e.me && e.show && e.from === ISLE.S?.player) { wait.push(e); if (wait.length > 2) wait.shift(); setTimeout(flush, 60); } }); // 셈하는 동안에는 줄만 세움
-  const free = () => !top && !document.querySelector('#modal,#sheet,#book,#ban,#skirm,#gap,.screen,.cufull') && !ISLE.BattleView?.isOpen?.();
+  const DOC = typeof document !== 'undefined'; // 화면 없는 시험(node)에서는 아무것도 안 함
+  ISLE.on('culture', e => { if (DOC && e && e.type === 'spread' && e.me && e.show && e.from === ISLE.S?.player) { wait.push(e); if (wait.length > 2) wait.shift(); setTimeout(flush, 60); } }); // 셈하는 동안에는 줄만 세움
+  const free = () => DOC && !top && !document.querySelector('#modal,#sheet,#book,#ban,#skirm,#gap,.screen,.cufull') && !ISLE.BattleView?.isOpen?.();
   function flush() {
-    const s = ISLE.S; if (!s) return; if (seed !== s.seed) { seed = s.seed; wait = wait.filter(e => nat(e.to)); } if (!wait.length || ban || s.clock?.mode === 'gap' || !free()) return; const hud = document.getElementById('hud'), bar = document.getElementById('top'); if (!hud || !bar) return;
+    const s = ISLE.S; if (!DOC || !s) return; if (seed !== s.seed) { seed = s.seed; wait = wait.filter(e => nat(e.to)); } if (!wait.length || ban || s.clock?.mode === 'gap' || !free()) return; const hud = document.getElementById('hud'), bar = document.getElementById('top'); if (!hud || !bar) return;
     const e = wait.shift(), n = nat(e.to); if (!n || !n.alive) return; const k = LINE[e.line] || 'culture';
     ban = el('div', 'px cuban', ic(k, 32), el('span', '', el('b', '', `${J(n.name, '이', '가')} ${J(e.name, '을', '를')} 따라 ${/춤$/.test(e.name) ? '춰요' : '해요'}`), el('small', '', '우리를 더 좋아하게 됐어요'))); ban.setAttribute('role', 'status'); ban.style.top = bar.offsetHeight + 12 + 'px'; hud.append(ban); snd('good');
     try { ISLE.MapView?.play?.('spread', { from: e.from, to: e.to, icon: k }); } catch (x) { console.error('퍼짐', x); } const b = ban; setTimeout(() => { wipe(b); if (ban === b) ban = null; }, 6000);
