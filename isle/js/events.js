@@ -480,7 +480,7 @@
     E.reign = E.reign || {}; S.nations.forEach(n => { if (!n.alive || E.reign[n.id] && E.reign[n.id].k === n.ruler) return; const old = E.reign[n.id];
       E.reign[n.id] = { k: n.ruler, y: S.year }; if (n.id !== S.player) return; if (gapping(S)) { E.reign0 = {}; return; }
       // 세월 없이 바로 바뀌는 때(현대 지도자)도 남긴 것을 보여 줌
-      if (old && old.k != null && E.reign0 && E.reign0[old.k] && S.year - old.y >= 8 && num(E.legNo) >= 12 && E.legDone !== old.k && !(ISLE.gapYears(S.year) > 0 && S.year <= 1776) /* 유언이 올 때는 유언 뒤에 한 번만 */ && !E.mem.some(m => m.c === 'will' && m.k === old.k) && !S.pending.length) { const lg = legacy(S, n.id, old.k); if (lg && lg.items.some(q => !['남은 식구', '남은 이름', '꺼지지 않은 불', '빈자리', '마지막으로 고른 일'].includes(q.title))) S.pending.push(lg), E.legNo = 0, E.legDone = old.k; }
+      if (old && old.k != null && E.reign0 && E.reign0[old.k] && S.year - old.y >= 8 && num(E.legNo) >= 12 && E.legDone !== old.k && !(ISLE.gapYears(S.year) > 0 && S.year <= (ISLE.GAP_END || 1776)) /* 유언이 올 때는 유언 뒤에 한 번만 */ && !E.mem.some(m => m.c === 'will' && m.k === old.k) && !S.pending.length) { const lg = legacy(S, n.id, old.k); if (lg && lg.items.some(q => !['남은 식구', '남은 이름', '꺼지지 않은 불', '빈자리', '마지막으로 고른 일'].includes(q.title))) S.pending.push(lg), E.legNo = 0, E.legDone = old.k; }
       base(S, n, old); });
     { const n = nat(S, S.player); if (n && n.alive && n.ruler != null && !gapping(S) && !(E.reign0 && E.reign0[n.ruler])) base(S, n); }
     E.t = num(E.t) + 1; if (!E.avg || E.t % 4 === 0) averages(S);

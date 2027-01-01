@@ -97,18 +97,20 @@
     const me = sideOf(S, q), o = me === 'att' ? 'def' : 'att', s = { n: {}, men: {}, place: p ? p.place : 'front', cap: SPOT[p ? p.place : 'front'].cap, v: 1, base: baseOf(q) }, oh = q[o + 'Heroes'];
     if (p) q[me + 'Heroes'] = p.ids.slice();
     s.n[me] = p ? p.ids.length + p.men.length : seats(S, q[me]); { const a = p ? armed(S, p) : null; s.men[me] = p ? p.men.map(i => manOf(S, i)).filter(Boolean).map(m => card(S, m, a[m.i])) : []; } s.n[o] = nat(S, q[o]) ? seats(S, q[o]) : Math.max(4, oh.length); s.men[o] = foeMen(S, q[o], Math.max(0, s.n[o] - Math.min(oh.length, s.n[o])), (q.city != null ? q.city : p && p.city != null ? p.city : q.near));
-    if (s.place !== 'front') { if (q.city != null) { q.near = q.city; q.city = null; if (me === 'def') q.defTroops = Math.max(10, Math.round(q.defTroops * 6 / 7)); } q.field = SPOT[s.place].f; } q.sortie = s; q.mods = mods(S, q); return q;
+    if (s.place !== 'front') { if (q.city != null) { q.near = q.city; q.city = null; if (me === 'def') q.defTroops = Math.max(10, Math.round(q.defTroops * 6 / 7)); } q.field = SPOT[s.place].f; } s.air = { att: airOf(S, q.att, q), def: airOf(S, q.def, q) }; q.sortie = s; q.mods = mods(S, q); return q;
   }
+  // 하늘 도움: 대전 시대부터, 싸울 곳에서 20칸 안의 우리 편 비행장 수
+  function airOf(S, nid, q) { const N = nat(S, nid), c = town(S, q.city != null ? q.city : q.near); return !N || N.era < 5 || !c ? 0 : towns(S, nid).filter(t => (t.specials || []).includes('airport') && Math.hypot(t.x - c.x, t.y - c.y) <= MOD.fly).length; }
   // 이길 확률 셈에 곱할 몫(people.js calc·견주기 표가 q.mods를 읽음, v=우리 힘에 곱함). 사람 수는 병사 수로 이미 들어 있어 따로 안 곱함
   function mods(S, q) {
-    const s = q && q.sortie, l = []; if (!s || !s.n) return l; const me = sideOf(S, q), o = me === 'att' ? 'def' : 'att', sp = SPOT[s.place]; weapon(S, q, l); if (s.place === 'front') return l; const r = cl(Math.log2(s.n[me] / s.n[o]), -1.5, 1.5);
+    const s = q && q.sortie, l = []; if (!s || !s.n) return l; const me = sideOf(S, q), o = me === 'att' ? 'def' : 'att', sp = SPOT[s.place]; weapon(S, q, l); { const a = s.air || {}, z = n => n > 0 ? Math.min(8, 4 + n) / 6 : 0, v = (z(a[me]) - z(a[o])) * MOD.air; if (Math.abs(v) > .002) l.push({ k: 'air', t: '비행장', us: (a[me] || 0) + '곳', them: (a[o] || 0) + '곳', v: Math.exp(v) }); } if (s.place === 'front') return l; const r = cl(Math.log2(s.n[me] / s.n[o]), -1.5, 1.5);
     const lv = d => { const a = (s.men[d] || []).map(m => m.k).concat((q[d + 'Heroes'] || []).map(i => (P().get(S, i) || {}).cls)); return a.length ? a.filter(k => k === sp.love).length / a.length : 0; }; let v = 0; if (s.place === 'field') v += r * MOD.crowd; if (s.place === 'pass') v -= r * MOD.crowd; if (sp.love) v += (lv(me) - lv(o)) * MOD.love;
     if (Math.abs(v) > .002) l.push({ k: 'place', t: sp.t, us: s.n[me] + '명', them: s.n[o] + '명', v: Math.exp(v) }); return l;
   }
   // 무기: 새 무기 든 사람 몫과, 무기끼리 이기고 지는 몫
   function weapon(S, q, l) { const s = q.sortie, me = sideOf(S, q), o = me === 'att' ? 'def' : 'att', W1 = d => (s.men[d] || []).filter(m => WK.includes(m.k)), sh = d => s.n[d] ? W1(d).filter(m => !m.arm).length / s.n[d] : 0, ks = d => (s.men[d] || []).map(m => m.k).concat((q[d + 'Heroes'] || []).map(i => (P().get(S, i) || {}).cls)), A = ks(me), B = ks(o); let n = 0; for (const a of A) for (const b of B) n += BEAT[a] === b ? 1 : BEAT[b] === a ? -1 : 0; n /= Math.max(1, A.length * B.length);
     const e = nat(S, q[me]).era < 1 ? 0 : 1, v = (sh(o) - sh(me)) * MOD.arm * (e || .5), c = d => W1(d).filter(m => m.arm).length + '명'; if (Math.abs(v) > .002) l.push({ k: 'arms', t: '새 무기', us: c(me), them: c(o), v: Math.exp(v) }); if (Math.abs(n * MOD.ring) > .002) l.push({ k: 'ring', t: '무기 짝', us: n > 0 ? '우리가 이겨요' : '밀려요', them: '', v: Math.exp(n * MOD.ring) }); }
-  const MOD = { crowd: .12, love: .3, arm: .9, ring: 2.5 };
+  const MOD = { crowd: .12, love: .3, arm: .9, ring: 2.5, air: .16, fly: 20 };
   const chanceQ = (S, q) => { let c = .5; try { c = P().preview(q).chance; } catch (e) { } return q.att === S.player ? c : 1 - c; };
   const draft = (S, p) => apply(S, p.q ? clean(p.q) : req0(S, p), p), chance = (S, p) => chanceQ(S, draft(S, p));
 
@@ -138,5 +140,5 @@
   // 작은 싸움: 사람 수는 그대로, 이름만
   function small(S, q) { if (q.sortie || S.player < 0) return; muster(S, S.player); const me = sideOf(S, q), o = me === 'att' ? 'def' : 'att', l = (nat(S, S.player).men || []).filter(m => fit(S, m)).sort((a, b) => a.v - b.v || a.i - b.i).slice(0, 4).map(m => card(S, m)), s = { small: 1, men: {} }; s.men[me] = l; s.men[o] = nat(S, q[o]) ? foeMen(S, q[o], 4, q.id) : []; q.sortie = s; }
   if (ISLE.on) { ISLE.on('battle', q => { const S = ISLE.S; if (S && q) q.small ? small(S, q) : start(S, q); }); ISLE.on('battle-done', d => { const S = ISLE.S; if (S && d && d.req && d.req.sortie) settle(S, d.req, d.res || {}); }); }
-  ISLE.Sortie = { SEATS, PARTS, SPOT, MOD, seatsOf, seats, sendMax, muster, about, stars, ageOf, fit, spots, plan, planDef, fill, count, part, swap, bench, manOf, optOf, sendOf, clean, apply, draft, chance, chanceQ, mods, go, start, replan, settle, small, ARM, WK, BEAT, FOE, wname, forgeName, oreOf, forges, stock, arsenal, tally, setMake, forgeInfo, buildForge, foeKinds, giveAuto, armed, foodCost, foeMen, war };
+  ISLE.Sortie = { SEATS, PARTS, SPOT, MOD, seatsOf, seats, sendMax, muster, about, stars, ageOf, fit, spots, plan, planDef, fill, count, part, swap, bench, manOf, optOf, sendOf, clean, apply, draft, chance, chanceQ, mods, go, start, replan, settle, small, ARM, WK, BEAT, FOE, wname, forgeName, oreOf, forges, stock, arsenal, tally, setMake, forgeInfo, buildForge, foeKinds, giveAuto, armed, foodCost, foeMen, war, airOf };
 })(typeof window !== 'undefined' ? window : globalThis);

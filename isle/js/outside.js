@@ -15,20 +15,21 @@
   function ship(n, S) {
     S = S || ISLE.S; const port = S.cities.some(c => c.nation === n.id && !c.ruined && c.port); let lv = clamp(num(n.era), 0, 6);
     const has = ISLE.World && ISLE.World.hasTech; if (has && lv >= 2 && lv < 4 && (has(n, 'compass') || has(n, 'ocean'))) lv = Math.max(lv, 3);
-    if (!port) lv = Math.min(lv, 0); return { lv, name: SHIP[lv], range: [.4, .62, .85, 1.5, 1.5, 1.5, 1.5][lv], lost: [.4, .25, .2, .13, .05, .03, .01][lv], port };
+    if (!port && fly(S, n)) return { lv: 6, name: '비행기', range: 1.5, lost: .02, port: true }; if (!port) lv = Math.min(lv, 0); return { lv, name: SHIP[lv], range: [.4, .62, .85, 1.5, 1.5, 1.5, 1.5][lv], lost: [.4, .25, .2, .13, .05, .03, .01][lv], port };
   }
-  const dist = i => Math.hypot(i.x, i.y);
+  const dist = i => Math.hypot(i.x, i.y), fly = (S, n) => num(n.era) >= 5 && S.cities.some(c => c.nation === n.id && !c.ruined && (c.specials || []).includes('airport')), open = (S, n, z) => !z.far || n.id === S.player && (!z.air || fly(S, n)); // 먼 섬(quest.js)은 우리만, 하나는 비행장이 있어야
   const goalOf = (i, size) => i.kind === '빈섬' ? 'settle' : size >= 3 ? 'conquer' : 'trade';
   function can(S, isle, size, n) {
     n = n || nat(S, S.player); size = clamp(size || 1, 1, 3); if (!n || !n.alive) return { ok: false, msg: '보낼 나라가 없다.' };
     const s = ship(n, S), i = isle == null || isle < 0 ? null : S.isles.find(z => z.id === isle);
     const raw = num(n.era) < 1, have = num(raw ? n.food : n.gold), cost = raw ? Math.max(1, num(n.pop) * .03 * size) : Math.max(2, have * .06 * size), out = { ok: false, ship: s.name, cost: Math.round(cost), unit: raw ? '식량' : '돈', goal: i ? goalOf(i, size) : 'explore', years: 0, risk: s.lost };
-    const hid = i ? [] : S.isles.filter(z => !z.found); if (!i && !hid.some(z => dist(z) <= s.range)) { out.closed = true; out.msg = hid.length ? '이 배로 닿는 섬은 다 찾았다. 더 멀리 가는 배가 필요하다.' : '둘레 섬을 다 찾았다. 이제 모르는 바다가 없다.'; if (s.port || !hid.length) return out; }
+    const hid = i ? [] : S.isles.filter(z => !z.found && open(S, n, z)); if (i ? i.air : hid.length && hid.every(z => z.air)) { s.name = '비행기'; out.ship = s.name; } if (!i && !hid.some(z => dist(z) <= s.range)) { out.closed = true; out.msg = S.isles.some(z => !z.found && z.air) && !hid.length ? '하나 남은 섬은 비행장이 있어야 갈 수 있다.' : hid.length ? '이 배로 닿는 섬은 다 찾았다. 더 멀리 가는 배가 필요하다.' : '둘레 섬을 다 찾았다. 이제 모르는 바다가 없다.'; if (s.port || !hid.length) return out; }
     if (!s.port) { out.closed = false; out.msg = raw ? '바닷가 마을이 없어 배를 띄울 수 없다.' : '항구가 없어 먼바다로 나갈 수 없다.'; return out; }
     if ((S.voyages || []).filter(v => v.nation === n.id).length >= 2) { out.msg = '배 두 척이 아직 돌아오지 않았다.'; return out; }
     if (have < (raw ? cost : 3 * size)) { out.msg = raw ? '배에 실을 먹을 것이 모자란다.' : '배를 꾸릴 돈이 모자란다.'; return out; }
     if (i) {
       if (!i.found) { out.msg = '아직 어디 있는지 모르는 섬이다.'; return out; }
+      if (!open(S, n, i)) { out.msg = '비행장이 있어야 갈 수 있는 섬이다.'; return out; }
       if (i.owner === n.id) { out.msg = '이미 우리 개척지다.'; return out; }
       if (dist(i) > s.range) { out.msg = josa(s.name, '으로') + '는 거기까지 갈 수 없다.'; return out; }
     }
@@ -69,7 +70,7 @@
       if (R.chance(.35) && ask(S, n, 'lost_ship', null, v.p)) S.threads[S.threads.length - 1].due = S.year + R.range(4, 16); return;
     }
     if (v.goal === 'explore') {
-      const r = ship(n, S).range, l = S.isles.filter(z => !z.found && dist(z) <= r).sort((a, b) => dist(a) - dist(b));
+      const r = ship(n, S).range, l = S.isles.filter(z => !z.found && dist(z) <= r && open(S, n, z)).sort((a, b) => dist(a) - dist(b));
       if (!l.length) { home(S, n, 'voy_none', null, `${n.name}의 배가 빈 바다만 보고 돌아왔다. 대신 바닷길을 하나 더 알았다.`, 0, v.p); eff(S, n.id, '학문+1'); return; }
       i = R.chance(.7) ? l[0] : R.pick(l); meet(S, n, i, R); eff(S, n.id, '학문+1 문화+1');
       if (i.kind === '빈섬') ask(S, n, 'empty_isle', i, v.p) || pstep(S, n, v.p, '빈 섬을 찾았다'); else { const l = R.chance(.5) ? ['first_meet', 'isle_gift'] : ['isle_gift', 'first_meet']; ask(S, n, l[0], i, v.p) || ask(S, n, l[1], i, v.p) || pstep(S, n, v.p, '새 섬을 찾았다'); } return;
@@ -111,7 +112,7 @@
     const gap = S.clock && S.clock.mode === 'gap';
     for (const n of alive) {
       if (n.id === S.player && !gap) continue; const s = ship(n, S); if (!s.port) continue;
-      const known = S.isles.filter(i => i.found && dist(i) <= s.range), hid = S.isles.some(i => !i.found && dist(i) <= s.range); const love = n.policy === 'trade' ? 2 : n.policy === 'grow' ? 1.4 : n.policy === 'war' ? 1.2 : .7;
+      const known = S.isles.filter(i => i.found && dist(i) <= s.range && open(S, n, i)), hid = S.isles.some(i => !i.found && dist(i) <= s.range && open(S, n, i)); const love = n.policy === 'trade' ? 2 : n.policy === 'grow' ? 1.4 : n.policy === 'war' ? 1.2 : .7;
       if (hid && P([.001, .002, .003, .012, .015, .02, .02][s.lv] * love)) launch(S, n, null, 1);
       else if (known.length && P([.001, .004, .006, .02, .03, .03, .03][s.lv] * love)) {
         const em = known.filter(i => i.kind === '빈섬' && i.owner < 0), weak = known.filter(i => i.kind !== '빈섬' && i.kind !== '제국' && i.owner < 0 && i.era < n.era), tr = known.filter(i => i.kind !== '빈섬' && i.owner < 0);
@@ -122,7 +123,7 @@
     const ports = alive.filter(n => S.cities.some(c => c.nation === n.id && c.port && !c.ruined)), E = eraAt(y);
     if (ports.length && P([.006, .009, .012, .028, .04, .045, .05][E])) {
       let n = R.pick(ports); const me = ports.find(q => q.id === S.player); if (me && !gap && R.chance(.35)) n = me;
-      const l = S.isles.filter(i => i.kind !== '빈섬' && i.owner < 0 && (i.found || (i.era >= 1 && (E >= 2 || dist(i) < .75)))); if (l.length) {
+      const l = S.isles.filter(i => i.kind !== '빈섬' && i.owner < 0 && (i.found || !i.far && (i.era >= 1 && (E >= 2 || dist(i) < .75)))); if (l.length) {
         const i = R.pick(l), first = !i.found, big = i.kind === '제국'; if (first) meet(S, n, i, R);
         const seen = S.flags.sea.n[n.id] = S.flags.sea.n[n.id] || {}, pool = [];
         const add = (c, w) => { if (!seen[c] && EV().card(c)) pool.push([c, w]); };
