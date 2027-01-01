@@ -1,6 +1,6 @@
 // 나라마다 다른 사람들(광수 2027-01-01 18:41). 그림 folk_*·folkh_*·folkm_* 을 얼굴과 병사 위에 겹쳐 그림
 // 느낌 여섯 = 이미 있는 말소리(nation.tongue 0~5): 0 물결 1 바위 2 잎새 3 해무리 4 등불 5 바람. 갈라진 나라는 어미 것을 물려받고 둘째 모양을 더 씀
-// 왕 = 관과 옷깃, 장수 = 투구와 갑옷, 백성 = 머리쓰개와 수수한 옷. 머리 모양·수염은 이 기능 뒤에 처음 얼굴이 정해진 사람만(p.fk) → 옛 저장 사람은 그 얼굴 그대로
+// 왕 = 옷깃, 장수 = 갑옷, 백성 = 수수한 옷만 겹침. 머리에 쓰는 것은 얹지 않음(얼굴과 한 장인 그림을 씀)
 // 굽는 법: meet/나라얼굴/굽기.py (기준점: 머리 (40,56)=눈썹 줄, 수염 (40,40)=입, 옷 (40,16 또는 26)=입)
 // ISLE.FOLK_UNIT = 0 이면 병사 덧그림(투구·깃발)만 끔
 (function () {
@@ -8,23 +8,17 @@
   const I = window.ISLE, F = I.Folk = {}, BAND = [0, 0, 1, 1, 2, 2, 3], W = { willReadFrequently: true };
   const img = n => I.IMG && I.IMG[n], mk = (w, h) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; };
   F.NAME = ['물결', '바위', '잎새', '해무리', '등불', '바람'];
-  F.ready = () => !!(I.IMG && Object.getOwnPropertyDescriptor(I.IMG, 'folk_k00'));
+  F.ready = () => !!(I.IMG && Object.getOwnPropertyDescriptor(I.IMG, 'folk_c00'));
   F.of = (S, id) => { const n = S && S.nations && (S.nations[id] && S.nations[id].id === id ? S.nations[id] : S.nations.find(q => q.id === id)); return n ? { f: (n.tongue | 0) % 6, v: n.motherOf != null && n.motherOf >= 0 ? 1 : 0 } : null; };
   F.byColor = (S, col) => { if (!S || !S.nations) return null; const n = S.nations.find(q => !q.dead && (q.color === col || I.COLORS && I.COLORS[q.color % 8] === col)); return n ? F.of(S, n.id) : null; };
-  // 얼굴: c = 손질된 96x96, t = 자리표(nx ny fx by mx my hat), o = {era, rank, fem, id, kid, age, f, v, fk(머리도 바꿔도 되는가), H(머리 다섯 색)}
+  // 얼굴: c = 손질된 96x96(머리는 그림 그대로), t = 자리표, o = {era, rank, fem, id, kid, age, f, v, fk, H}. 옷과 수염만 겹침
+  // ★머리 위에는 아무것도 얹지 않음(광수 2027-01-01: 투구가 떠 있다). 투구·관·모자 쓴 사람은 얼굴과 한 장인 whole_ 그림(art_char.js wholeOf). 지키는 시험: test/face_gate.py
   F.face = function (c, t, o) {
-    if (!F.ready() || o.kid || !t) return null; const b = BAND[o.era], f = o.f, id = Math.abs(o.id | 0), king = o.rank === 'ruler', gen = o.rank === 'general' || o.rank === 'soldier', D = 14;
-    const bare = !t.hat, own = o.slot > 29, gk = own ? 1 : id % 3, cap = king ? (o.fem ? 'q' : 'k') : gen ? (gk === 0 ? 'g' : gk === 2 && o.era < 4 ? (o.fem ? 'p' : 'q') : '') : (id + f + o.v) % 3 === 0 ? 'p' : '', // 장수는 셋으로 섞음: 투구 / 맨머리 / 머리띠(여자는 두건). 얼굴과 머리가 보이게
-      hair = bare && !own && o.fk != null && t.style !== 0, fc = Math.round((t.nx + t.fx) / 2), out = mk(96, 96), x = out.getContext('2d', W), a = c.getContext('2d', W).getImageData(0, 0, 96, 96), d = a.data, A = (X, Y) => (Y * 96 + X) * 4;
-    const face = new Uint8ClampedArray(d), cx = t.mx - 5, cy = t.my - 6; // 얼굴 둘레(옷 위로 다시 얹을 곳)
-    for (let Y = 0; Y < 96; Y++) for (let X = 0; X < 96; X++) { const u = (X - cx) / 15, v = (Y - cy) / 16; if (u * u + v * v > 1 && !(Math.abs(X - cx + 3) < 9 && Y > cy && Y < t.my + 12)) face[A(X, Y) + 3] = 0; }
-    const head = cap && cap !== 'q' || hair, top = !head ? 0 : hair ? t.by - 3 : cap === 'p' || cap === 'g' ? t.by - 7 : t.by - 8;
-    for (let Y = 0; Y < 96; Y++) for (let X = 0; X < 96; X++) { if (Y < top) d[A(X, Y) + 3] = 0; else if (hair && Y < t.my + 24) { const i = A(X, Y), u = (X - cx) / 15.5, v = (Y - cy) / 19, l = (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11), body = Y > t.my + 9 && Math.abs(X - cx) < 30; if (u * u + v * v > 1 && !body) d[i + 3] = 0; else if (body && u * u + v * v > 1 && l < 70 && d[i] >= d[i + 2]) d[i + 3] = 0; } }
-    const q = mk(96, 96); q.getContext('2d').putImageData(a, 0, 0); const q2 = mk(96, 96); q2.getContext('2d').putImageData(new ImageData(face, 96, 96), 0, 0);
-    const cloth = own && gen ? '' : king || gen && o.era > 3 && o.era < 6 ? 'c' : gen ? 'a' : !own && (id % 2 || o.fk == null) ? '' : 's', lay = (n, X, Y, H) => { const m = img(n); if (!m) return; x.drawImage(H ? tint(m, H) : m, X, Y + D); };
-    x.drawImage(q, 0, D); if (cloth) { lay('folk_' + cloth + b + f, t.mx - 40, t.my - (cloth === 'c' ? 16 : 20)); if (hair && cloth !== 'c' || !hair) x.drawImage(q2, 0, D); else x.drawImage(q2, 0, D); }
-    if (hair) { const r = (b > 1 ? 1 : 0) + ((id >> 2) + o.v) % 2 * 2; if (!o.fem && !t.B && !t.M && o.age > 21 && (id + f * 2) % 5 < 2) lay('folk_b' + (b > 1 ? 1 : 0) + f, t.mx - 40, t.my - 40, o.H); lay('folkh_' + (o.fem ? 'w' : 'm') + r + f, fc - 40, t.by - 56, o.H); }
-    if (cap) lay('folk_' + cap + (gen && cap === 'g' && o.era === 5 ? 3 : gen && cap === 'q' ? 0 : b) + f, fc - 40, t.by - 56);
+    if (!F.ready() || o.kid || !t) return null; const b = BAND[o.era], f = o.f, id = Math.abs(o.id | 0), king = o.rank === 'ruler', gen = o.rank === 'general' || o.rank === 'soldier', D = 14, own = o.slot > 29, out = mk(96, 96), x = out.getContext('2d', W), a = c.getContext('2d', W).getImageData(0, 0, 96, 96), d = a.data, cx = t.mx - 5, cy = t.my - 6, face = mk(96, 96);
+    for (let Y = 0; Y < 96; Y++) for (let X = 0; X < 96; X++) { const u = (X - cx) / 15, v = (Y - cy) / 16; if (u * u + v * v > 1 && !(Math.abs(X - cx + 3) < 9 && Y > cy && Y < t.my + 12)) d[(Y * 96 + X) * 4 + 3] = 0; } face.getContext('2d').putImageData(a, 0, 0); // 얼굴 둘레(옷 위로 다시 얹을 곳)
+    const cloth = own && gen ? '' : king || gen && o.era > 3 && o.era < 6 ? 'c' : gen ? 'a' : !own && (id % 2 || o.fk == null) ? '' : 's', lay = (n, X, Y, H) => { const m = img(n); if (m) x.drawImage(H ? tint(m, H) : m, X, Y + D); };
+    x.drawImage(c, 0, D); if (cloth) { lay('folk_' + cloth + b + f, t.mx - 40, t.my - (cloth === 'c' ? 16 : 20)); x.drawImage(face, 0, D); }
+    if (!t.hat && !own && o.fk != null && !o.fem && !t.B && !t.M && o.age > 21 && (id + f * 2) % 5 < 2) lay('folk_b' + (b > 1 ? 1 : 0) + f, t.mx - 40, t.my - 40, o.H);
     return out;
   };
   const TC = new WeakMap();

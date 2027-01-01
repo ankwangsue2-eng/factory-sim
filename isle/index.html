@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>섬 문명</title>
+<link rel="preload" as="image" href="assets/look/first.png">
 <meta name="claude:search" content="도트 그림 섬에서 다섯 부족이 움막부터 현대 도시까지 스스로 자라는 한국어 문명 게임입니다. 한 나라의 왕이 되어 결정 카드를 고르고, 이웃과 동맹하거나 다투고, 바다로 배를 보내며, 큰 싸움은 칸 싸움터에서 장수를 직접 움직입니다. 위에는 살아 있는 섬 지도, 아래에는 나무와 양피지로 된 단추와 소식이 있고, 끝나면 그 섬만의 역사책을 읽습니다.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#123742">
@@ -13,7 +14,7 @@
 <link rel="stylesheet" href="paths.css"><link rel="stylesheet" href="units.css"><link rel="stylesheet" href="mines.css">
 <link rel="stylesheet" href="culture.css">
 <link rel="stylesheet" href="qol.css"><link rel="stylesheet" href="seasky.css"><link rel="stylesheet" href="claim.css"><link rel="stylesheet" href="find.css">
-<link rel="stylesheet" href="late.css">
+<link rel="stylesheet" href="late.css"><link rel="stylesheet" href="skin.css">
 </head>
 <body>
 <canvas id="map" aria-label="섬 지도"></canvas>
@@ -46,20 +47,24 @@
 <script src="js/events_data18.js"></script>
 <script src="js/events_data19.js"></script>
 <script src="js/events_data20.js"></script>
+<script src="js/events_data21.js"></script>
+<script src="js/events_data22.js"></script>
+<script src="js/events_data23.js"></script>
+<script src="js/events_data24.js"></script>
 <script src="js/events_duet.js"></script>
 <script src="js/events_words.js"></script>
 <script src="js/events.js"></script>
-<script src="js/story.js"></script>
+<script src="js/story.js"></script><script src="js/memory_lines.js"></script>
 <script src="js/village_words.js"></script><script src="js/words.js"></script><script src="js/notice_lines.js"></script><script src="js/offer_lines.js"></script>
 <script src="js/outside.js"></script>
-<script src="js/feats.js"></script><script src="js/battle.js"></script><script src="js/sortie.js"></script><script src="js/warplan.js"></script><script src="js/captive_acts.js"></script><script src="js/captive.js"></script><script src="js/units.js"></script><script src="js/mines.js"></script><script src="js/claim.js"></script><script src="js/campaign.js"></script><script src="js/late.js"></script><script src="js/quest.js"></script>
+<script src="js/feats.js"></script><script src="js/battle.js"></script><script src="js/sortie.js"></script><script src="js/warplan.js"></script><script src="js/captive_acts.js"></script><script src="js/captive.js"></script><script src="js/units.js"></script><script src="js/mines.js"></script><script src="js/buy.js"></script><script src="js/works.js"></script><script src="js/claim.js"></script><script src="js/campaign.js"></script><script src="js/late.js"></script><script src="js/quest.js"></script>
 <script src="js/art_char.js"></script><script src="js/folk.js"></script>
 <script src="js/art_world.js"></script>
 <script src="js/walls.js"></script>
 <script src="js/traders.js"></script>
 <script src="js/map.js"></script>
 <script src="js/battle_lines.js"></script><script src="js/battleview.js"></script>
-<script src="js/culture_ui.js"></script><script src="js/paths_ui.js"></script><script src="js/units_ui.js"></script><script src="js/mines_ui.js"></script><script src="js/scout_ui.js"></script><script src="js/sortie_ui.js"></script><script src="js/late_ui.js"></script><script src="js/captive_ui.js"></script><script src="js/quest_ui.js"></script><script src="js/campaign_ui.js"></script>
+<script src="js/culture_ui.js"></script><script src="js/paths_ui.js"></script><script src="js/units_ui.js"></script><script src="js/mines_ui.js"></script><script src="js/works_ui.js"></script><script src="js/scout_ui.js"></script><script src="js/sortie_ui.js"></script><script src="js/late_ui.js"></script><script src="js/captive_ui.js"></script><script src="js/quest_ui.js"></script><script src="js/campaign_ui.js"></script>
 <script src="js/nums.js"></script><script src="js/qol.js"></script><script src="js/manage.js"></script><script src="js/seasky.js"></script>
 <script src="js/tip_lines.js"></script><script src="js/saves.js"></script><script src="js/under.js"></script><script src="js/result_ui.js"></script><script src="js/wild.js"></script>
 <script src="js/ui.js"></script><script src="js/bigland_ui.js"></script><script src="js/qol_ui.js"></script><script src="js/find_ui.js"></script><script src="js/manage_ui.js"></script><script src="js/seasky_ui.js"></script><script src="js/claim_ui.js"></script>

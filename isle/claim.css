@@ -1,0 +1,6 @@
+/* 지도 위 자원(claim_ui.js) */
+#mpick.claim{padding-top:6px}#mpick .ch{display:flex;align-items:center;gap:10px}#mpick .ch h2{flex:1;min-width:0}#mpick .ch h2 small{display:block;font:400 var(--f15)/1.25 var(--title);color:var(--ink2)}#mpick .ch .btn{min-height:48px;min-width:60px;flex:none}
+#mpick .cl{display:flex;align-items:center;gap:9px;min-height:48px;margin-top:5px;padding:3px 9px;background:var(--paper-hi);border:3px solid var(--line);font:400 var(--f17)/1.25 var(--title)}#mpick .cl span{flex:1;min-width:0}#mpick .cl small{display:block;font-size:var(--f15)}#mpick .cl.g span{color:var(--good)}#mpick .cl.b span{color:var(--bad)}#mpick .cl canvas{flex:none}
+#mpick.claim .qb{display:flex;gap:8px;margin-top:8px}#mpick.claim .qb .btn{flex:1;min-width:0;min-height:56px;display:block;line-height:1.2}#mpick.claim .qb .btn small{display:block;font:400 var(--f15)/1.2 var(--title);color:inherit}#mpick.claim .qb .btn:disabled{opacity:.6}
+/* 다스릴 마을(ui.js capRow) */
+.wline.cap9{border-color:var(--bad)}.wline.cap9.ok{border-color:#5f9a4a;color:inherit}.wline.cap9.ok small{opacity:.85}.wline.cap9 span{flex:1;min-width:0}

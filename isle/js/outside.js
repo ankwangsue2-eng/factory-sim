@@ -89,7 +89,7 @@
   }
   function fight(S, n, i, v, won) { // 차지하러 간 싸움의 끝
     if (won) { own(S, i, n); i.p = v.p; i.like = -50; i.mood = 25; eff(S, n.id, '돈+2 모두-1'); home(S, n, 'voy_win', i, `${josa(n.name, '이')} ${josa(i.name, '을')} 힘으로 차지했다. 섬 사람들은 산으로 들어갔다.`, 1, v.p); }
-    else { i.like = -70; i.foe = n.id; i.fp = v.p; eff(S, n.id, '군대-1 민심-1 돈-1'); home(S, n, 'voy_lose', i, `${i.name}에 내린 ${n.name} 군대가 쫓겨 돌아왔다. 배가 떠날 때보다 가벼웠다.`, 1, v.p); }
+    else { i.like = -70; i.foe = n.id; i.fp = v.p; eff(S, n.id, v && v.men ? '민심-1 돈-1' : '군대-1 민심-1 돈-1'); /* 바닷가 싸움을 치른 배는 잃은 병사를 거기서 벌써 셈함 */ home(S, n, 'voy_lose', i, `${i.name}에 내린 ${n.name} 군대가 쫓겨 돌아왔다. 배가 떠날 때보다 가벼웠다.`, 1, v.p); }
   }
   // 화면의 숫자(nums.js)와 진짜 셈이 같이 씀: 섬을 차지할 확률, 첫 겨울을 못 넘길 확률, 처음 사람 수
   const winP = (S, n, i, size) => clamp(.35 + (n.era - i.era) * .17 + size * .06 - { 부족: 0, 나라: .2, 제국: .6 }[i.kind], .02, .92), winterP = n => .18 - .02 * n.era, firstPop = size => 30 * size;

@@ -5,7 +5,7 @@
  *  after(B, u, f) 친 뒤 적을 것(첫 공격, 포 연기)   turn(B, side, ev) 제 차례 처음(약초, 연기 걷힘)
  *  force(S, 장수들, 시대) → 확률 셈에 곱할 힘(people.js facts). 값은 판 모의로 잰 것 */
 (function (root) {
-  const ISLE = root.ISLE = root.ISLE || {}, on = () => ISLE.FEATS === true;
+  const ISLE = root.ISLE = root.ISLE || {}, on = () => ISLE.FEATS === true; if (ISLE.FEATS == null) ISLE.FEATS = true; // 19판부터 켬(끄기: 이 줄을 false 로)
   // e 시작 시대, c 어울리는 병과(없으면 누구나), v 세기, w 판에서 잰 힘(한 사람이 지녔을 때)
   const F = {
     first: { n: '선봉 칼날', t: '첫 공격 +25%', e: 0, c: 'melee fast', v: .25 }, wall: { n: '굳건한 방벽', t: '앞에서 맞으면 −15%', e: 1, c: 'guard melee', v: .15 }, spear: { n: '창끝 돌파', t: '말이나 차를 탄 적에게 +50%', e: 1, c: 'guard', v: .5 },
@@ -34,8 +34,9 @@
   }
   function after(B, u, d, far, ev) { if (!on() || B.rv !== 3) return; u.fa = 1; if (far && u.era === 3 && (u.cls === 'range' || u.cls === 'siege')) { (B.puff = B.puff || []).push({ x: u.x, y: u.y, side: u.side }); ev.push({ t: 'puff', x: u.x, y: u.y }); } }
   function turn(B, side, ev) { if (!on() || B.rv !== 3) return; if (B.puff) B.puff = B.puff.filter(q => q.side !== side); for (const u of B.units) if (u.alive && u.side === side && has(u, 'herb') && u.hp < u.mhp && B.turn > 1) { const n = Math.min(u.mhp - u.hp, Math.max(1, Math.round(u.mhp * F.herb.v))); u.hp += n; ev.push({ t: 'feat', u: u.id, k: 'herb' }, { t: 'heal', a: null, d: u.id, n, hp: u.hp }); } }
-  const W = ISLE.FEATW = { first: 1, wall: 1, spear: 1, bow: 1, charge: 1, siege: 1, high: 1, shade: 1, gate: 1, banner: 1, herb: 1, back: 1 }; // 잰 값으로 바꿈
+  const W = ISLE.FEATW = { first: 1.04, wall: 1.03, spear: 1.005, bow: 1.04, charge: 1.03, siege: 1.05, high: 1.005, shade: 1.005, gate: 1, banner: 1.02, herb: 1, back: 1 }; // 400판씩 잼(2027-01-01 23:45). bow 는 장수 절반을 활로 바꿔 500판 잼(74→77%), siege 는 66판이라 작게 잡음
   function force(S, l, c) { if (!on()) return 1; let v = 1; for (const p of l) for (const k of of(p, S)) v *= W[k] || 1; return v; }
   const IC = { first: 'melee', wall: 'shield', spear: 'guard', bow: 'range', charge: 'fast', siege: 'siege', high: 'up', shade: 'tree', gate: 'city', banner: 'flag', herb: 'medic', back: 'wait' };
-  ISLE.Feats = { on, F, R, of, give, mul, after, turn, force, info: k => F[k] && { k, n: F[k].n, t: F[k].t, i: IC[k] } };
+  const PIC = { first: 1, wall: 2, spear: 3, bow: 4, charge: 5, siege: 6, high: 7, shade: 8, gate: 9, banner: 10, herb: 17, back: 20 }; // assets/cut/feat_01~24
+  ISLE.Feats = { on, F, R, of, give, mul, after, turn, force, info: k => F[k] && { k, n: F[k].n, t: F[k].t, i: IC[k], p: String(PIC[k]).padStart(2, '0') } };
 })(typeof window !== 'undefined' ? window : globalThis);

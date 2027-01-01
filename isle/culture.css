@@ -1,0 +1,47 @@
+/* 문화 화면 (js/culture_ui.js). 승인 그림 18~22 */
+.cuic{display:block;flex:none;image-rendering:pixelated}
+.qpc{position:relative;flex:none;border:3px solid var(--edge);overflow:hidden;background:var(--paper-lo)}#ui .qpc .cupic{position:absolute;left:50%;top:50%;width:240px;height:120px;margin-top:-60px;margin-left:-120px;max-width:none}
+.bng{flex:none;width:24px;height:24px;display:grid;place-items:center;background:#d8382c;border:2px solid #fff;color:#fff;font:400 var(--f17)/1 var(--title)}
+#four .k{position:relative}.cumk{position:absolute;right:10px;top:8px}#four .k[aria-pressed=true] .cumk{display:none}
+/* 18 첫 판 */
+.cucb{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 12px 6px;font:400 var(--f20)/1.25 var(--title);color:var(--ink);white-space:nowrap}.cucb small{font:400 var(--f17)/1.25 var(--title)!important;color:var(--label)}
+.cult.cu{width:104px}.cult.cu .fr.im{padding:0;width:104px;height:104px;overflow:hidden;background:var(--pick);box-shadow:none}#ui .cult.cu .qpc{border:0;width:98px;height:98px}#ui .cult.cu .qpc canvas{width:240px!important;height:120px!important}
+.cult.cu b{font-size:var(--fs);letter-spacing:-.3px}.cud{display:flex;align-items:center;justify-content:center;gap:2px;margin-top:3px;color:var(--good)}.cud em{font:400 var(--f13)/1 var(--title)}
+.cudots{display:flex;gap:2px;margin-left:3px}.cudots i{width:10px;height:9px;border:2px solid var(--edge);background:var(--paper-lo)}.cudots i.on{background:#3f8f3a}
+.cult.fresh .fr.im{border-color:#ffb020;box-shadow:0 0 0 2px #ffd75a}.cuh{min-height:150px}.cunone{margin:auto;text-align:center;font:400 var(--f17)/1.5 var(--title);color:var(--ink2)}
+.cui{display:flex;align-items:center;justify-content:center;gap:8px;height:32px}#dock.d-culture .acts.two .k{min-height:84px}#dock.d-culture .acts.two small{font-size:var(--fs)}
+/* 온 화면 창 */
+.cufull{position:fixed;inset:0;z-index:60;color:var(--ink);display:flex;flex-direction:column}
+/* 19 셋 가운데 하나 */
+#pick3{background:#16303c;justify-content:center;gap:11px;padding:calc(10px + var(--st)) 12px calc(10px + var(--sb))}#pick3>*{width:100%;max-width:460px;margin:0 auto}
+.cuh2{flex:none;position:relative;text-align:center;padding:0 52px;min-height:50px}.cuh2 h2{color:#ffe9b0;font-size:var(--f32);white-space:nowrap;margin:0 -40px 4px}.cuh2 p{color:#f3e3bd;font:400 var(--f20)/1.3 var(--title);margin:0 -40px;white-space:nowrap}
+.culater{position:absolute;right:0;top:0;margin:0;padding:0;width:48px;height:48px}
+.cd{flex:0 1 auto;min-height:0;display:flex;flex-direction:column;gap:9px;padding:9px 9px 11px;text-align:left;background:var(--pn);border:3px solid var(--edge);color:var(--ink);cursor:pointer;touch-action:manipulation;box-shadow:inset 0 3px 0 rgba(255,255,255,.5),inset 0 -4px 0 rgba(0,0,0,.15)}.cd:active{filter:brightness(.88)}
+.cubd{flex:none;min-height:34px;padding:0 9px;display:flex;align-items:center;gap:8px;font:400 var(--f24)/1.1 var(--title);color:#fff;background:#3f8f3a;white-space:nowrap}.cubd.n{background:#3d68ad}.cubd.w{background:#8a5a1c}.cubd.b{background:#2f7186}.cubd.r{background:#a5402c}
+.cm{flex:0 0 auto;min-height:0;display:flex;gap:11px;align-items:stretch}.cd .qpc{width:178px;max-height:126px}
+.cd .cutx{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start}.cd .cutx b{font:400 var(--f24)/1.15 var(--title)}.cd .tl{font:400 var(--f17)/1.3 var(--title)}
+.pw3{display:flex;align-items:center;gap:6px;font:400 var(--f20)/1 var(--title);color:var(--good);background:var(--good-bg);border:2px solid #3f7038;padding:3px 7px;max-width:100%}.pw3>span{min-width:0}.cun{font-weight:400!important;color:inherit;white-space:nowrap}#ui .cd .cutx .cun{display:inline-block;white-space:normal;word-break:keep-all;font:400 var(--f17)/1.25 var(--title)}.cun.ok{color:var(--good)}.cun.no{color:var(--bad)}#ui .cug .cun{font:400 var(--f20)/1.3 var(--title)}#ui .cud .cun{font:400 var(--f13)/1 var(--title);letter-spacing:-.3px}
+.bye{flex:none;display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;padding:3px 8px;background:var(--bad-bg);border:2px solid #a5402c;color:var(--bad);font:400 var(--f17)/1.25 var(--title)}#ui .bye .cun{font:inherit}
+/* 20 자라 온 길 */
+#root4{background:var(--pn)}#root4 .cuhd{flex:none;display:flex;align-items:center;gap:10px;background:var(--wood);color:var(--ink);padding:calc(10px + var(--st)) 12px 10px 14px;border-bottom:3px solid var(--edge);box-shadow:0 -3px 0 #c8603f inset}#root4 .cuhd h2{flex:1;font-size:var(--f24)}#cushut{min-height:48px;min-width:56px}
+.cug{flex:none;display:flex;align-items:center;justify-content:center;gap:9px;padding:9px 12px 3px;color:var(--good);font:400 var(--f17)/1.3 var(--title)}.cug small{color:var(--ink2);font:400 var(--fs)/1.3 var(--title)!important;display:block}
+.lnw{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}.culn{position:relative;min-height:100%;max-width:520px;margin:auto;display:flex;flex-direction:column;justify-content:space-evenly;gap:14px;padding:10px 12px calc(14px + var(--sb)) 42px}
+.culn.few{min-height:0;justify-content:flex-start;gap:26px;padding-top:18px}
+.culn::before{content:'';position:absolute;left:20px;top:40px;bottom:50px;width:7px;background:#3f8f3a}
+.culn .cus{position:relative;display:flex;gap:12px;align-items:center}.culn .cus::before{content:'';position:absolute;left:-29px;top:50%;width:19px;height:19px;margin-top:-10px;background:#3f8f3a;border:3px solid var(--edge);box-sizing:content-box;margin-left:-3px}.culn .cus.me::before{background:#d8382c}.culn .cus.lo::before{background:var(--paper-lo)}.culn .cus.fu::before{background:var(--pick)}
+.culn .qpc{width:200px;height:126px}.culn .cus>div:last-child{flex:1;min-width:0}.culn small{display:block;font:400 var(--f17)/1.3 var(--title)!important;color:var(--label)}.culn b{display:block;font:400 var(--f24)/1.2 var(--title);color:var(--label)}.culn p{margin:3px 0 0;font:400 var(--f17)/1.35 var(--title);color:var(--label)}.culn .me b{color:var(--bad)}.culn .lo b,.culn .lo p{color:var(--ink2)}.culn .lo .qpc{filter:saturate(.25)}
+.culn .fut{border:3px solid var(--edge);background:var(--paper-hi);padding:12px 6px;text-align:center;font:400 var(--f20)/1.3 var(--title);color:var(--label)}.culn.many .qpc{width:160px;height:92px}
+/* 21 퍼짐 띠 */
+.cuban{position:absolute;left:12px;right:12px;margin:auto;max-width:430px;width:fit-content;display:flex;gap:11px;align-items:center;padding:9px 13px;background:var(--pick);animation:pop .2s steps(3);z-index:2}.cuban b{display:block;font:400 var(--f20)/1.3 var(--title)}.cuban small{display:block;font:400 var(--f17)/1.3 var(--title)!important}
+/* 22 역사책 */
+.cubk b{font-weight:400}.cubk h2{margin-bottom:10px}.cutop{display:flex;gap:10px;align-items:center;border:3px solid var(--edge);background:var(--pn);padding:7px}.cutop .qpc{width:54%;height:96px}.cutop b{font:400 var(--f24)/1.3 var(--title)}.cutop p{font:400 var(--fs)/1.4 var(--title)}
+.cuwy{margin-top:10px;background:var(--pn);border:3px solid var(--edge);padding:0 7px 9px;text-align:center}.cuhh{margin:0 -7px;min-height:48px;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font:400 var(--f24)/1.1 var(--title);background:#2f7f93}.cp-war .cuhh{background:#b8452f}.cp-learn .cuhh{background:#6a4f96}.cp-grow .cuhh{background:#4c7f37}
+.cuwy>p{font:400 var(--f17)/1.3 var(--title);padding:9px 0}.bigp .qpc{height:112px;max-width:246px;margin:auto}.cuwy .fn{display:block;font:400 var(--f20)/1.3 var(--title);padding-top:7px}.cuwy small{color:var(--ink2);font-size:var(--fs)}.cuyr{font:400 var(--f24)/1.2 var(--title);color:var(--bad);padding:12px 0 8px}
+.cugr{display:grid;grid-template-columns:repeat(3,1fr);gap:9px 6px}.cuti{min-width:0}.cuti .qpc{height:84px;margin-bottom:4px}.cuti b{display:block;font:400 var(--fs)/1.2 var(--title);letter-spacing:-.4px}
+/* 좁은 폰 · 낮은 폰 */
+@media (max-width:400px){.culn .qpc{width:168px}.culn.many .qpc{width:140px}.cd .qpc{width:158px}}
+@media (max-width:370px){.culn .qpc{width:146px}.cd .qpc{width:140px}}
+@media (max-height:720px){#pick3{gap:7px;padding:calc(6px + var(--st)) 10px calc(6px + var(--sb))}.cuh2 h2{font-size:var(--f24);margin-bottom:0}.cuh2 p{font-size:var(--f17)}.cd{gap:6px;padding:7px 8px 9px;}.cd .qpc{max-height:96px}.cubd{min-height:26px}.bye{padding:1px 7px;font-size:var(--fs)}#ui .cd .cutx .cun{line-height:1.15}.cubd{min-height:28px;font-size:var(--f20)}.cd .cutx b{font-size:var(--f20)}.cd .tl{line-height:1.22}.pw3{font-size:var(--f17);padding:2px 6px}
+ .cult.cu .fr.im{height:78px}#ui .cult.cu .qpc{height:100%}.cuh{min-height:118px}#dock.d-culture .acts.two .k{min-height:70px}.culn .qpc{height:96px}.cumk{top:3px;right:5px;width:20px;height:20px}}
+/* 역사책: 내가 가장 키운 마을 (js/story.js) */
+.strw{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:2px solid rgba(90,44,20,.2)}.stpc{flex:none;width:112px;height:70px;border:3px solid var(--edge);image-rendering:pixelated}.strw>div{min-width:0;flex:1}.strw b{display:block;font:400 var(--f17)/1.3 var(--title);color:var(--bad)}.strw p{margin:2px 0;font:400 var(--fs)/1.4 var(--title);word-break:keep-all}.strw .my{color:var(--good)}

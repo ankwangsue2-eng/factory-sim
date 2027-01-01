@@ -1,9 +1,10 @@
-// 상인 수레 (meet/뽑기/사람들.md 1등 안의 ①). 스위치 ISLE.FOLK === true 일 때만. 기본 끔
+// 상인 수레 (meet/뽑기/사람들.md 1등 안의 ①). 스위치 ISLE.FOLK === true 일 때만. 19판부터 기본 켬
 // 평화인 이웃마다 하나, 장사 길·동맹이면 둘. 돈은 이미 벌이(world.js income)에 들어 있는 몫을 보여 주기만 함: 더하지 않음, 저장(S)도 안 바꿈, 게임 난수도 안 씀
 // map.js 가 부름: draw(L, K) 마을 크기, isle(K) 섬 크기, tap(x,y,dpr) 누름(맞으면 true). K = 지도 도구 묶음
 (function (root) {
   'use strict';
   const ISLE = root.ISLE = root.ISLE || {}, doc = root.document, W = () => ISLE.World, J = (w, a, b) => ISLE.josa(w, a, b);
+  if (ISLE.FOLK == null) ISLE.FOLK = true; // 19판부터 켬
   const on = () => ISLE.FOLK === true, LOOP = 50; // 한 번 오가는 데 1배로 50초(두 해 반)
   const NAME = ['짐 썰매', '나귀 짐', '천막 수레', '큰 천막 수레', '김 수레', '짐차', '짐차'], BOAT = ['뗏목', '노 젓는 배', '돛단배', '큰 돛배', '증기선', '짐배', '큰 짐배'], YEARS = 2.5;
   let R = [], RS = null, sig = '', next = 0, hits = [], sel = null, stop = [], pics = new Map(), wait = [];
@@ -46,7 +47,7 @@
   const draw = (L, K) => run(K, (c, x, y, z, k, f) => L.push([z, c, x, y, c.width / 2, c.height, k, f]));
   const isle = K => run(K, (c, x, y, z, k, f) => { const s = K.dpr * k, w = Math.round(c.width * s), h = Math.round(c.height * s), g = K.g; g.save(); g.imageSmoothingEnabled = false; g.translate(K.sx(x), K.sy(y)); if (f) g.scale(-1, 1); g.drawImage(c, -(w >> 1), -h, w, h); g.restore(); });
   // ── 누르면 까닭 줄
-  const CSS = '#tdr{position:fixed;left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:60;background:#efdfbd;border:4px solid #241c20;color:#33201a;padding:10px;display:flex;gap:11px;align-items:center;font:400 17px/1.35 var(--title)}#tdr canvas{width:96px;height:72px;image-rendering:pixelated;background:#7fae58;border:3px solid #241c20;flex:none}#tdr>div{flex:1;min-width:0}#tdr b{display:block;font-weight:400;font-size:20px}#tdr i{font-style:normal;color:#2f6b2a;display:block}#tdr i.r{color:#a8261c}#tdr button{width:48px;height:48px;border:3px solid #241c20;background:#575452;color:#fff3dc;font-size:22px;flex:none;align-self:flex-start;padding:0}';
+  const CSS = '#tdr{position:fixed;left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom));z-index:60;background:var(--paper-lo);border:4px solid #241c20;color:var(--ink);padding:10px;display:flex;gap:11px;align-items:center;font:400 17px/1.35 var(--title)}#tdr canvas{width:96px;height:72px;image-rendering:pixelated;background:#7fae58;border:3px solid #241c20;flex:none}#tdr>div{flex:1;min-width:0}#tdr b{display:block;font-weight:400;font-size:20px}#tdr i{font-style:normal;color:var(--good);display:block}#tdr i.r{color:var(--bad)}#tdr button{width:48px;height:48px;border:3px solid #241c20;background:#575452;color:#fff3dc;font-size:22px;flex:none;align-self:flex-start;padding:0}';
   let box = null; function close() { sel = null; if (box) { box.remove(); box = null; } }
   const num = v => ISLE.fmt ? ISLE.fmt(v) : Math.round(v).toLocaleString('ko-KR');
   function words(S, r) { // 화면에 적는 세 줄. 시험도 이것을 부름

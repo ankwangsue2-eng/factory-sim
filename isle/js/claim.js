@@ -1,9 +1,9 @@
 // ISLE.Claim — 지도 위 자원 자리를 먼저 차지하기 (화면은 claim_ui.js). meet/자원/선점_결론.md
-//  스위치 ISLE.CLAIM 이 true 일 때만(기본 꺼짐). 캐는 곳(mines.js)과 한 몸: 차지 = 그 마을의 c.mines 에 자리 번호 s 가 붙은 것. 돈·덤·깊이 파기·다 캠은 모두 mines.js 셈.
+//  스위치 ISLE.CLAIM 이 true 일 때만(19판부터 기본 켬). 캐는 곳(mines.js)과 한 몸: 차지 = 그 마을의 c.mines 에 자리 번호 s 가 붙은 것. 돈·덤·깊이 파기·다 캠은 모두 mines.js 셈.
 //  자리 자체는 저장하지 않음(바탕 땅 S.base·S.ore 에서 늘 같은 자리가 나옴). 저장에 더해지는 것: m.s 자리 번호(-1 = 자리 없는 옛 것), m.w 나눠 쓰는 나라, n.eye 이웃이 노리는 자리. 난수 안 씀.
 (function (root) {
   const ISLE = root.ISLE = root.ISLE || {}, T = ISLE.T, M = () => ISLE.Mines, W = () => ISLE.World, J = (w, a, b) => ISLE.josa(w, a, b), num = v => Math.round(v).toLocaleString('ko');
-  if (ISLE.CLAIM == null) ISLE.CLAIM = false; const on = () => ISLE.CLAIM === true && !!M() && M().on();
+  if (ISLE.CLAIM == null) ISLE.CLAIM = true; /* 19판부터 켬 */ const on = () => ISLE.CLAIM === true && !!M() && M().on();
   const C = { grid: 5, near: 5, far: 8, eye: 3, buy: 2, share: 1, part: .4, like: 20 }; // 자리 촘촘함(칸), 마을이 닿는 거리(칸) = near + 마을 단계(끝 far), 몇 해 앞서 노림을 알리나, 사는 값·나눠 쓰는 값(짓는 값의 몇 배), 나눠 쓰는 몫, 나눠 쓸 사이
   const rock = [T.HILL, T.MOUNT], wood = [T.FOREST], grass = [T.GRASS, T.FARM], snow = [T.SNOW], bog = [T.SWAMP];
   const ON = { stone: rock, copper: rock, iron: rock, gold: rock, silver: rock, gem: rock, coal: rock.concat(wood), spa: rock.concat(snow), hunt: wood, honey: wood, wood, charcoal: wood, silk: wood.concat(grass), rubber: wood.concat(bog), fur: snow, herb: bog.concat(wood), gas: bog, oil: [T.SAND, T.SWAMP, T.GRASS], rare: [T.MOUNT, T.HILL, T.SAND], solar: [T.SAND, T.GRASS] }, COAST = { fish: 1, salt: 1, wind: 1 }, RIV = { clay: 1, panning: 1, hydro: 1 }, ERAW = [3.6, 1.1, 1, .9, .8, .8, .6];

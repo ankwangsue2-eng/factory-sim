@@ -30,6 +30,14 @@
     const S = ISLE.S, q = e && e.req; if (!S || !q || q.small || q.def !== S.player || q.att < 0 || S.clock.mode === 'gap') return; const w = P().wars(S).find(z => z.id === q.war); if (!w) return; const r = e.res || {}, win = r.winner === q.att || r.winner === 'att'; if (!win) { w.rest = Math.max(w.rest || 0, S.year + REST.lost); return; } if (!e.took) return; w.got = (w.got || 0) + 1;
     const own = S.cities.filter(c => c.nation === S.player && !c.ruined).length, most = own <= 4 ? 1 : w.k === '원한' ? 3 : 2; if (w.got < most) return; w.got = 0; w.rest = S.year + REST.won; S.nations[S.player].mend = w.rest; /* 우리 병사가 빨리 모임(world.js) */ for (const a of S.armies) if (a.camp && a.nation === q.att && a.war === w.id) ISLE.Campaign.home(S, a); const E = S.nations[q.att]; if (!E || !E.alive) return; const A = P().api; if (A.offer) A.offer(S, 'peace', E.id, `${E.name}의 사절이 왔다. “우리는 얻을 만큼 얻었소. 이쯤에서 그만합시다.” 받으면 싸움이 바로 끝난다. 받지 않으면 몇 해 뒤 다시 쳐들어올 수 있다.`);
   });
-  ISLE.WarPlan = { REST, V, askHeir, heirSays, breakInfo, agree, agreed, pay, pactText, wars };
+  /* ───────── 전쟁 형편 한 줄 ───────── 이웃 판에서 '지금 싸우는 중이에요' 자리. 지금 정말 그럴 때만, 누를 곳이 있는 말만. 없으면 '' */
+  function mood(S, id) {
+    const me = S.player, w = P().wars(S).find(z => z.a === me && z.b === id || z.b === me && z.a === id); if (!w) return ''; const n = S.nations[me], E = S.nations[id], s = w.a === me ? w.score : -w.score, yr = Math.floor(S.year - w.y0), pick = l => l[(w.n || 0) % l.length];
+    if ((S.flags.ppl && S.flags.ppl.offers || []).some(o => o.k === 'peace' && o.from === id)) return '저쪽이 화해를 청했어요'; if (!w.n) return w.a === me ? '싸움이 시작됐어요. 먼저 칠 수 있어요' : `${J(E.name, '이', '가')} 먼저 걸어 온 싸움이에요`; if (w.rest > S.year && s < 0) return '저쪽이 숨을 고르고 있어요. 지금 병사를 모아요';
+    const hurt = P().generals ? P().generals(S, me).filter(p => p.wounded && S.year - p.wounded < 3).length : 0, pm = P().peaceMood(id), ok = pm && pm.ok;
+    if (s > 14) return pick([hurt > 1 ? `우리가 앞서요. 다친 장수가 ${hurt}명 있어요` : '우리가 앞서요. 다음 마을을 칠 때예요', n.weary > 30 ? '우리가 앞서지만 모두 지쳤어요' : '우리가 앞서요', ok ? '우리가 앞서요. 화해도 받아 줄 것 같아요' : '우리가 앞서요. 저쪽은 아직 버텨요']);
+    if (s < -14) return ok ? '우리가 밀려요. 화해는 받아 줄 것 같아요' : pick(['우리가 밀려요. 병사부터 모아요', '우리가 밀려요. 국경 성벽을 살펴요']); return yr > 9 ? `${yr}년째 싸우고 있어요. 서로 팽팽해요` : '서로 팽팽해요';
+  }
+  ISLE.WarPlan = { mood, REST, V, askHeir, heirSays, breakInfo, agree, agreed, pay, pactText, wars };
   reg();
 })(typeof window !== 'undefined' ? window : globalThis);
