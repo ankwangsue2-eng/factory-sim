@@ -369,7 +369,7 @@
       if (newYear) { const bad = R.chance(P1((n.era < 4 ? .017 : n.era === 4 ? .007 : .0015) * (cl < -.05 ? 2 : 1), ys)); const h = gauss(R) * .15 / Math.sqrt(ys) - (bad ? R.range(.28, .75) : 0) / Math.max(1, ys * .4); s += clamp((K / pop - 1) * .6, -.3, .3) * Math.min(ys, 4) + .05 * Math.min(ys, 4) + h; if (s < 0) { famine(S, n, l, clamp(-s, .03, .8), R, dt); s = .06; } s = clamp(s, 0, cap); }
       n.food = s * pop;
       // 돈
-      const I = income(S, n.id), arm = n.army / Math.max(1, pop) / ERA_ARMY[n.era], U = I * (.3 + .2 * arm + (war ? .22 : 0) + n.over * .4 + n.rot * .0045 + (n.policy === 'culture' ? .08 : 0)); const UA = n.gold < 0 ? Math.min(U, I * .8) : U; /* 빚이 있으면 허리띠를 졸라맴 */ n.gold = clamp(n.gold + (I - UA) * dt * .5, -1.6 * I, 6 * I); if (n.gold > 3 * I) n.gold -= (n.gold - 3 * I) * P1(.12, dt); debt(S, n, l, I, R, dt);
+      const I = income(S, n.id), arm = n.army / Math.max(1, pop) / ERA_ARMY[n.era], U = I * (.3 + .2 * arm + (war ? .22 : 0) + n.over * .4 + n.rot * .0045 + (n.policy === 'culture' ? .08 : 0)); const UA = n.gold < 0 ? Math.min(U, I * .8) : n.era < 1 ? Math.min(U, I * .88) : U; /* 빚이 있으면 허리띠를 졸라맴 */ n.gold = clamp(n.gold + (I - UA) * dt * .5, -1.6 * I, 6 * I); if (n.gold > 3 * I) n.gold -= (n.gold - 3 * I) * P1(.12, dt); debt(S, n, l, I, R, dt);
       // 훈련: 켜면 해마다 +5, 끄면 -2. 세월에는 멈춤
       if (n.id !== S.player) n.train = war || n.policy === 'war'; if (dt <= 1) { if (n.train && n.gold <= 0) n.train = false; const top = 40 + 60 * share(n, 'war'), d = n.drill || 0; if (n.train) n.gold -= I * .08 * dt; n.drill = n.train && d < top ? Math.min(top, d + 5 * dt) : Math.max(n.train ? top : 0, d - 2 * dt); }
       // 군대
@@ -377,7 +377,7 @@
       // 문화
       const temples = l.reduce((s, c) => s + (c.specials.includes('temple') ? 1 : 0) + (c.specials.includes('univ') ? .6 : 0), 0); n.culture = relax(n.culture, (40 + n.era * 45 + temples * 14) * (.5 + n.happy / 100) * (1 + (tb.culture || 0) + pathB(n, 'culture')) * (n.policy === 'culture' ? 1.35 : 1) * (1 + .35 * share(n, 'learn')) * clamp(.6 + Math.log10(1 + pop / 1000) * .28, .5, 1.8), .008 + n.era * .003, dt);
       // 썩음·지침·공해
-      n.rot = clamp(n.rot + dt * (.28 + (n.gov === '제국' ? .15 : 0) - (n.gov === '민주국' ? .24 : 0) - (has(n, 'exam') ? .06 : 0) - (war ? .15 : 0)), 0, 100); n.weary = clamp(n.weary + (war ? 1.6 : -3) * dt, 0, 100); const coal = l.reduce((s, c) => s + (c.specials.includes('factory') ? 1 : 0), 0); n.smog = relax(n.smog, n.era >= 4 ? clamp(a.smog, 0, 16) * Math.min(1, .3 + coal * .15) : 0, .15, dt);
+      n.rot = n.era < 1 ? relax(n.rot, 15, .05, dt) /* 부족 때는 벼슬아치가 없어 새는 돈이 적다 */ : clamp(n.rot + dt * (.28 + (n.gov === '제국' ? .15 : 0) - (n.gov === '민주국' ? .24 : 0) - (has(n, 'exam') ? .06 : 0) - (war ? .15 : 0)), 0, 100); n.weary = clamp(n.weary + (war ? 1.6 : -3) * dt, 0, 100); const coal = l.reduce((s, c) => s + (c.specials.includes('factory') ? 1 : 0), 0); n.smog = relax(n.smog, n.era >= 4 ? clamp(a.smog, 0, 16) * Math.min(1, .3 + coal * .15) : 0, .15, dt);
       n.over = Math.max(0, l.length / adminMax(n) - 1);
       let ht = 0; for (const p of happyParts(S, n)) ht += p.v; n.happy = clamp(relax(n.happy, clamp(ht, 3, 97), .2, dt), 0, 100);
       const ut = 58 + g.unity + (n.happy - 50) * .45 + Math.min(10, n.culture / 30) - n.over * 34 - n.rot * .22 + (n.faith ? 5 : 0) + (n.policy === 'peace' ? 4 : 0) + (war ? 5 : 0) + (l.length < 4 ? 8 : 0); n.unity = clamp(relax(n.unity, clamp(ut, 3, 96), .14, dt), 0, 100); n.luck = clamp(relax(n.luck, 0, .02, dt) + gauss(R) * .06 * Math.sqrt(Math.min(dt, 6)), -.3, .3);
