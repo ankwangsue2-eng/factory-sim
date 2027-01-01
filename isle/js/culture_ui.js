@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const ISLE = window.ISLE, J = ISLE.josa, WR = { willReadFrequently: true }, UI = ISLE.CultureUI = {};
-  const GOOD = { eat: ['food', '식량'], craft: ['gold', '돈'], learn: ['know', '학문'], brave: ['army', '군사'], play: ['happy', '행복'], heart: ['ally', '외교'], day: ['happy', '행복'] };
+  const GOOD = { eat: ['food', '식량'], craft: ['gold', '돈'], learn: ['know', '배움'], brave: ['army', '군사'], play: ['happy', '행복'], heart: ['ally', '외교'], day: ['happy', '행복'] };
   const LINE = { soup: 'food', bread: 'food', keep: 'food', pot: 'trade', cloth: 'flag', house: 'city', book: 'book', star: 'star', cure: 'medic', hunt: 'range', game: 'power', hero: 'shield', song: 'festival', toy: 'happy', mask: 'festival', guest: 'gift', elder: 'rumor', tree: 'heart' };
   const BAND = { grow: 'g', path: 'w', land: 'b', event: 'r', kin: 'g', near: 'n', story: 'b', old: 'w', day: 'r', none: 'b' }; // 까닭 종류마다 띠 색
   const PATH = { trade: ['trade', '장사', '장사 마을이 많아요'], war: ['war', '싸움', '전쟁 마을이 많아요'], learn: ['culture', '책과 배움', '문화 마을이 많아요'], grow: ['food', '농사', '농사 마을이 많아요'] };

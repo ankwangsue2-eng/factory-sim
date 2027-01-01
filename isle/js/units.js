@@ -48,6 +48,8 @@
   const upkeep = (S, n) => mineOn(S, n) && n.units.length ? 1 + RULE.heavy * n.units.filter(u => u.k === 'fast' || u.k === 'siege').length / n.units.length : 1;
   const avgSkill = (S, l) => l.length ? l.reduce((a, u) => a + skill(S, u), 0) / l.length : 0;
   const per = (S, N) => { const l = units(S, N).length, n = seats(S, N.id); return l ? N.army / l : N.army / Math.max(1, n); }; // 지금 한 부대의 병사
+  // 한 부대 정원: 군사는 늘 [부대 수 × 정원]까지 차고, 하나 뽑으면 정원만큼 늘고 하나 사라지면 그만큼 줄어듦
+  const quota = (S, N) => { const k = units(S, N).length; if (!W().armyAim) return per(S, N); const a = W().armyAim(S, N.id), n = seats(S, N.id); return a / Math.max(n, k, 1); };
   // ── 줄
   const slots = (S, N) => Math.min(RULE.slots, 1 + Math.floor(towns(S, N.id).filter(c => c.path === 'war').length / 2));
   const busyQ = (S, N) => { let a = slots(S, N), b = RULE.ups; return (N.uq || []).filter(q => q.rush || (q.up ? b-- > 0 : a-- > 0)); }; // 지금 만드는 것. 새 무기 주기는 새 부대 줄과 따로, 셋씩
@@ -98,7 +100,7 @@
 
   // ── 다 만든 날
   function finish(S, N, q) {
-    if (q.up) { const u = N.units.find(u => u.i === q.up); if (u) u.e = N.era; return; } const ts = towns(S, N.id); if (!ts.length) return; const m = per(S, N), old = q.rep && N.units.find(u => u.i === q.rep);
+    if (q.up) { const u = N.units.find(u => u.i === q.up); if (u) u.e = N.era; return; } const ts = towns(S, N.id); if (!ts.length) return; const m = quota(S, N), old = q.rep && N.units.find(u => u.i === q.rep);
     const c = ts.slice().sort((a, b) => N.units.filter(u => u.c === a.id).length - N.units.filter(u => u.c === b.id).length || war(S, b) - war(S, a) || b.pop - a.pop || a.id - b.id)[0], u = { i: N.unitI = (N.unitI || 0) + 1, k: q.k, e: N.era, c: c.id, y: S.year, f: 0, s: war(S, c) >= 4 && !q.rush ? .5 : 0 };
     if (old) { N.units = N.units.filter(z => z !== old); N.units.push(u); return; } // 바꾸기: 병사는 그대로, 무기와 솜씨만 새로
     N.units.push(u); let left = m; for (const t of [c].concat(ts.filter(t => t !== c).sort((a, b) => b.pop - a.pop || a.id - b.id))) { const v = Math.min(left, t.pop * RULE.town); t.pop -= v; left -= v; if (left <= 0) break; } N.army += m - left;
@@ -116,6 +118,7 @@
   // 훈련 칸(0~100)은 부대 솜씨의 평균. 컴퓨터 나라 부대도 오래 있으면 ★ 하나는 되므로 50 아래로 안 봄. world.js 가 부름
   const trainTop = (S, N) => cl(.5 + (40 + 60 * (N.sh ? N.sh.war : 0) + 5 * (ISLE.Culture ? ISLE.Culture.pow(N, 'game') : 0)) / 200, .5, 1), TRAIN = { up: .05, fee: .08 }; // [군대 훈련]: 켜면 해마다 솜씨 5씩, 전쟁 길을 걸을수록 높은 데까지. 다 오르면 돈이 안 나감
   const learn = (S, N) => N.units.filter(u => skill(S, u) < trainTop(S, N) - 1e-6);
+  const drillRate = (S, n) => on() && n.units ? learn(S, n).length ? TRAIN.fee : 0 : null; // 지금 정말 나가는 훈련 값(돈 판 moneyInfo 가 씀). 부대가 없으면 null = 옛 셈
   function drill(S, n, dt) { if (!on()) return false; if (n.id === S.player) { if (!n.units) return false; if (n.train && dt > 0 && dt <= 1) { const l = learn(S, n), top = trainTop(S, n); if (n.gold <= 0) { n.train = false; if (S.clock.mode === 'live' && !S.clock.hold) { W().log(S, { t: `돈이 떨어져 ${n.name} 병사들의 훈련이 멈췄다.`, k: '훈련', n: [n.id] }); ISLE.emit('warn', { k: 'drill', lv: 1, id: -1, t: '돈이 떨어져 훈련이 멈췄어요', left: 0, y: null, at: 'army', stop: false }); } } else if (l.length) { n.gold -= W().income(S, n.id) * TRAIN.fee * dt; for (const u of l) u.s = Math.min(top, skill(S, u) + TRAIN.up * dt); } } n.drill = Math.round(avgSkill(S, n.units) * 1e4) / 100; } else n.drill = Math.max(50, n.drill || 0); return true; }
   // 창고 무기를 옛 무기 부대에 아주 줌(하나씩 줄어듦)
   const storeFor = (S, N) => { const A = ISLE.Sortie ? ISLE.Sortie.arsenal(S).arms : {}, l = []; for (const u of olds(S, N)) if (Math.floor(A[u.k] || 0) > 0) { A[u.k]--; l.push(u); } return l; };
@@ -129,12 +132,12 @@
   const leadMax = p => 3 + (ISLE.People && ISLE.People.stars ? ISLE.People.stars(p) : 0);
   // ── 군사 판의 모든 숫자
   function info(S) {
-    const N = me_(S); if (!N) return null; const l = units(S, N), n = seats(S, N.id), q = N.uq || [], sl = slots(S, N), full = empty(S, N) < 1, P = m => W().price(m), I = W().income(S, N.id), one = per(S, N), old = olds(S, N), nowQ = busyQ(S, N);
-    return { on: on(), seats: n, used: l.length, empty: empty(S, N), full, per: Math.round(one), army: Math.round(N.army), era: N.era, slots: sl, auto: N.uauto !== 0, old: old.length, armor: l.filter(u => u.a).length, war: W().atWar(S, N.id), best: (p => ({ n: p.list.length, cost: p.cost, unit: p.unit, list: p.list.slice(0, 12) }))(plan(S)), train: { on: !!N.train, now: Math.round(avgSkill(S, l) * 100), top: Math.round(trainTop(S, N) * 100), left: N.units ? learn(S, N).length : 0, fee: P(TRAIN.fee) }, store: storeFor(S, N).length, rush: { cost: P(RULE.rush).cost, unit: P(RULE.rush).unit }, gear: { armor: P(RULE.armor), elite: P(RULE.drill) }, renew: old.length ? P(old.reduce((a, u) => a + COST[u.k] * RULE.up, 0)) : null, skill: Math.round(avgSkill(S, l) * 100),
+    const N = me_(S); if (!N) return null; const l = units(S, N), n = seats(S, N.id), q = N.uq || [], sl = slots(S, N), full = empty(S, N) < 1, P = m => W().price(m), I = W().income(S, N.id), one = quota(S, N), old = olds(S, N), nowQ = busyQ(S, N);
+    return { on: on(), seats: n, used: l.length, empty: empty(S, N), full, per: Math.round(one), full: Math.round(one) * l.length, folkPct: Math.round(one / Math.max(1, N.pop) * 1000) / 10, home: Math.round(per(S, N)), army: Math.round(N.army), era: N.era, slots: sl, auto: N.uauto !== 0, old: old.length, armor: l.filter(u => u.a).length, war: W().atWar(S, N.id), best: (p => ({ n: p.list.length, cost: p.cost, unit: p.unit, list: p.list.slice(0, 12) }))(plan(S)), train: { on: !!N.train, now: Math.round(avgSkill(S, l) * 100), top: Math.round(trainTop(S, N) * 100), left: N.units ? learn(S, N).length : 0, fee: P(TRAIN.fee) }, store: storeFor(S, N).length, rush: { cost: P(RULE.rush).cost, unit: P(RULE.rush).unit }, gear: { armor: P(RULE.armor), elite: P(RULE.drill) }, renew: old.length ? P(old.reduce((a, u) => a + COST[u.k] * RULE.up, 0)) : null, skill: Math.round(avgSkill(S, l) * 100),
       groups: K.map(k => { const g = l.filter(u => u.k === k); return { k, name: NAME[k], n: g.length, era: g.length ? Math.max(...g.map(u => u.e)) : N.era, old: g.filter(u => u.e < N.era).length, armor: g.filter(u => u.a).length, star: g.reduce((a, u) => Math.max(a, starOf(u, S)), 0), stars: [0, 1, 2].map(s => g.filter(u => starOf(u, S) === s).length) }; }).filter(g => g.n),
       queue: q.map((z, i) => ({ i, k: z.k, name: NAME[z.k], up: !!z.up, rep: !!z.rep, now: nowQ.includes(z), left: Math.max(1, Math.ceil(z.left - 1e-6)), pct: Math.round((1 - z.left / z.all) * 100) })),
       cards: K.map(k => { const w = can(S, N, k), c = P(price(S, N, k)), ky = keyOf(S, N, k), m = cap(S, N, k); return { k, name: NAME[k], title: ISLE.clsName(k, N.era), cost: c.cost, unit: c.unit, years: YEARS[k], need: ky.need, have: ky.have, more: ky.have ? 0 : c.cost - P(COST[k]).cost, ok: !w, why: w, no: w ? short(S, N, k) : '', win: WIN[k] || 'wall', lose: LOSE[k], n: count(S, N, k), cap: m < 99 ? m : null, folk: full ? 0 : Math.round(one), fee: Math.round(I * .2 / n * (k === 'fast' || k === 'siege' ? 1 + RULE.heavy : 1)) }; }) };
   }
-  ISLE.Units = { K, NAME, COST, YEARS, WIN, LOSE, RULE, on, seats, seatsFor, why, cap, skill, starOf, fresh, mix, units: S => units(S, me_(S)), ensure, build, share, upkeep, drill, order, cancel, dismiss, renew, auto, plan, best, rush, store, trainTop, armor, elite, armorOf, keyOf, price, heroInfo, hire, hireBest, bestHero, HERO, info, seat, unitOf, away, fought, lose, leadMax, forge, slots, tick };
+  ISLE.Units = { drillRate, K, NAME, COST, YEARS, WIN, LOSE, RULE, on, seats, seatsFor, why, cap, skill, starOf, fresh, mix, units: S => units(S, me_(S)), ensure, build, share, upkeep, drill, order, cancel, dismiss, renew, auto, plan, best, rush, store, trainTop, armor, elite, armorOf, keyOf, price, heroInfo, hire, hireBest, bestHero, HERO, info, seat, unitOf, away, fought, lose, leadMax, forge, slots, tick };
   if (ISLE.addSys) ISLE.addSys({ name: 'units', order: 11.5, tick(S, dt) { tick(S, dt); } });
 })(typeof window !== 'undefined' ? window : globalThis);

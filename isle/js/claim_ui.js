@@ -22,6 +22,7 @@
     else if (r.st === 'land') e.append(line('flag', '지금은 안 돼요', `${nat(r.nation).name} 땅이에요. 그 땅을 얻으면 차지할 수 있어요.`, 'b'));
     else e.append(line('flag', '지금은 안 돼요', r.away ? `우리 마을이 ${r.away}칸 더 가까워야 해요. 이 둘레에 새 마을을 지어요.` : '둘레에 우리 마을이 없어요.', 'b')); see(i, r, e); }
   function see(i, r, e) { const V = ISLE.MapView, h = V && V.resHit && V.resHit(i), top = e.getBoundingClientRect().top; if (h && h[1] < top - 24) return; const v = V.view(), y = h ? r.y + (h[1] - top * .55) / (16 * v.z) : r.y + 4; V.focus(r.x, y); } // 판에 가리면 지도를 올려 그 자리가 보이게
+  ISLE.on('shield', e => ISLE.QolUI && ISLE.QolUI.say && ISLE.QolUI.say(`${J(nat(e.from).name, '이', '가')} 돈을 받고 물러갔어요. ${e.years}년 동안 못 쳐들어와요.`, [], 6000));
   ISLE.on('claim-eye', e => { if (!C.on()) return; fresh(); const n = nat(e.nation); ISLE.QolUI && ISLE.QolUI.say && ISLE.QolUI.say(`${J(n.name, '이', '가')} ${M.KIND[e.k][0]} 자리를 노려요. ${e.y}년 안에 차지하세요.`, [], 5000); }); for (const k of ['mine', 'claim', 'mine-dry']) ISLE.on(k, fresh);
   ISLE.ClaimUI = { marks, open, fresh, sig: () => sig, node };
 })();

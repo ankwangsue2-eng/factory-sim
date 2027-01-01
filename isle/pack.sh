@@ -8,20 +8,24 @@ cp index.html *.css $O/; cp -r assets/font assets/look $O/assets/ # look = css �
 python3 - <<'P'
 import os,json,re
 from PIL import Image
-A='/home/claude/isle/assets/cut';O=os.environ['O']+'/assets/';G={}
+A='/home/claude/isle/assets/cut';O=os.environ['O']+'/assets/';G={}; NEW=bool(re.search(r'NEWSOL == null\) I\.NEWSOL = 1',open('/home/claude/isle/js/folk.js',encoding='utf-8').read()))
 for f in sorted(os.listdir(A)):
+    if re.match(r'dig_\w+_[02]\.',f): continue # 캐는 곳 세 단계 가운데 갓 지은 모습(_1)만 씀(js/mines.js pic)
     if re.match(r'folk_[gkpq]\d',f): continue # 얼굴 위에 얹던 투구·관·두건·머리띠: 이제 안 씀(2027-01-01)
+    if re.match(r'(unitw?|folkm_h\d+)_|folkm_h' if NEW else r'(bsolw?|gun|tnk)_',f): continue # 병사 그림 두 벌 가운데 안 쓰는 벌(js/folk.js 의 NEWSOL)
     if f.endswith('.png'): G.setdefault(f[:-4].split('_')[0],[]).append(f)
 # 받는 차례: 첫 화면(FIRST) → 놀이에 들어가기 전(나머지 모두) → 쉬는 틈(SOON) → 카드는 시대별로 18장씩 나눠 쓸 때. 지도가 처음에 굽는 그림을 새로 더하면 FIRST 에 넣을 것
-FIRST='nature tiny mark cap capn top edge edgem sky skym ship shipf shipm shipx bwall bwallm site smith ico btn gnd gndt feat'.split(); SOON='backdrop town rise void page'.split()
+FIRST='nature tiny mark cap capn top edge edgem sky skym ship shipf shipm shipx bwall bwallm site smith ico btn gnd gndt feat'.split(); SOON='backdrop town rise void page drm'.split()
 # 아직 코드가 안 부르는 그림은 안 묶음(파일은 assets/cut 에 그대로. 카드는 읽을 때만 받으니 모두 묶음). 코드에 그 이름 앞머리(예: 'node_')가 적히면 저절로 다시 묶임. 모두 묶으려면 ALLIMG=1
 import re
 L=G.pop('card',[]); C={}
 js=''.join(open('/home/claude/isle/js/'+f,encoding='utf-8').read() for f in os.listdir('/home/claude/isle/js') if f.endswith('.js'))+open('/home/claude/isle/index.html',encoding='utf-8').read()
 part=set(re.findall(r"['\"`]([a-z]{2,})(?:['\"`] *\+|\$\{)",js)) # 'bwall' + … 처럼 이어 만드는 앞머리
-ONLY='bdr clm emo icb icr ics ict icz veh ssn ngt sky2 wth ftr ftx hlp mdl lnk wrk rvl rel rdo drm anf slim trn trp'.split() # 'ic'+… 같은 다른 코드와 앞 글자만 같은 것: 코드에 'ics_' 처럼 그대로 적힐 때만 묶음
+ONLY='bdr clm emo icb icr ics ict icz veh ssn ngt sky2 wth ftr ftx hlp mdl lnk wrk rvl rel rdo drm anf slim trn trp med ppl ctr pnl bfo2 gat sol gun shp ocn wkr wlw wks bsg wld trv hil rvr wsg ltr hdr inh crt vdc bsi hfx fst capt captw fall fallw ldr fal'.split() # 'ic'+… 같은 다른 코드와 앞 글자만 같은 것: 코드에 'ics_' 처럼 그대로 적힐 때만 묶음
 off=[] if os.environ.get('ALLIMG') else [k for k in G if k not in FIRST+SOON and not re.search(r"['\"`/.]"+k+'_',js) and (k in ONLY or not any(k.startswith(q) for q in part))]
 print('안 묶음(코드가 아직 안 부름):',sum(len(G.pop(k)) for k in off),'장',' '.join(off))
+for k in ('bsol','bsolw','gun','tnk'): # 병사는 시대마다 한 장: 그 시대가 될 때 받음(pack_loader.js armyArt)
+    for f in G.pop(k,[]): G.setdefault('army-'+f.split('_')[1],[]).append(f)
 for f in L: t=f[:-4].split('_')[-1]; C.setdefault(t if t in 'abcdeg' and len(t)==1 else 'x',[]).append(f)
 for t,l in C.items():
     for i in range(0,len(l),18): G[f'card-{t}-{i//18}']=l[i:i+18]
@@ -36,7 +40,7 @@ for k,L in G.items():
     if len(u)<=256:
         P=Image.fromarray(inv.reshape(a.shape[:2]).astype('uint8'),'P'); P.putpalette(u[:,:3].astype('uint8').tobytes()); P.save(O+k+'.png',optimize=True,transparency=bytes(u[:,3].astype('uint8').tolist()))
     else: print(k,len(u)); T.save(O+k+'.png',optimize=True)
-j=lambda v:json.dumps(v,separators=(',',':')); F=[k for k in G if k in FIRST]; S=[k for k in SOON if k in G]; P=[k for k in G if k not in F and k not in S and not k.startswith('card-')]
+j=lambda v:json.dumps(v,separators=(',',':')); F=[k for k in G if k in FIRST]; S=[k for k in SOON if k in G]; P=[k for k in G if k not in F and k not in S and not k.startswith(('card-','army-'))]
 t=open('/home/claude/isle/pack_loader.js',encoding='utf-8').read()
 for a,v in (('__M__ 그림',' 그림'),('__F__ 첫','첫'),('__P__ 놀이','놀이'),('__S__ 그','그')): t=t.replace(a,v)
 for a,v in (('__M__',M),('__F__',F),('__P__',P),('__S__',S)): assert t.count(a)==1,a; t=t.replace(a,j(v))
@@ -65,6 +69,8 @@ def one(m):
     global n; n+=1; return '<script src="js/game.js"></script>' if n==1 else ''
 h=re.sub(r'<script src="[^"]+"></script>',one,h); open(O+'index.html','w',encoding='utf-8').write(re.sub(r'\n{2,}','\n',h)); print('묶은 코드',len(L),'개')
 P
+# 빈칸과 설명만 뺌(이름은 안 바꿈 → 고장 글에서 어디인지 그대로 보임). 도구가 없으면 그냥 둠
+E=/opt/npm-tools/node_modules/.bin/esbuild; if [ -x $E ]; then for f in game draw more; do $E $O/js/$f.js --minify-whitespace --charset=utf8 --log-level=error --outfile=$O/js/$f.min && node -e "new Function(require('fs').readFileSync('$O/js/$f.min','utf8'))" && mv $O/js/$f.min $O/js/$f.js; done; fi; rm -f $O/js/*.min
 # 글꼴: 게임에 나오는 글자만 남김(원본은 assets/font 에 그대로). 도구가 없으면 원본 그대로
 python3 - <<'P'
 import os,glob,hashlib,subprocess,shutil,gzip
@@ -79,3 +85,4 @@ z=lambda f:len(gzip.compress(open(f,'rb').read(),9)); h=open(O+'assets/manifest.
 n=z(O+'js/game.js')+z(O+'index.html')+sum(z(f) for f in glob.glob(O+'*.css')); w=z(O+'js/draw.js'); g=sum(os.path.getsize(f) for f in glob.glob(O+'assets/font/Pretendard*.woff2')); print('첫 화면까지(압축): 코드',n//1000,'+ 지도 일꾼',w//1000,'+ 글꼴',g//1000,'KB')
 P
 for f in game draw more; do node --check $O/js/$f.js; done; ls $O/js
+python3 test/pack_img_test.py $O # 문지기: 켜진 스위치가 부르는 병사 그림이 묶음에 다 있는지

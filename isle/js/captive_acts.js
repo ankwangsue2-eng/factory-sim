@@ -52,7 +52,7 @@
     { k: 'kneel', t: '무릎 꿇으면 보내기', i: 'vassal', g: 'home', if: c => c.king && c.strong, p: c => cl(.35 + (c.ratio - 1) * .2, .25, .75), e: { vassal: 1, out: 'home' }, f: { like: -12, unity: -2 }, r: ['우리를 섬기기로 했어요', '고개를 안 숙였어요'] }
   ];
   const inc = S => Math.max(4, ISLE.World.income ? ISLE.World.income(S, S.player) : 10), un = (S, M, k) => k === 'food' ? Math.max(5, (M.food || 0) * .05, (M.pop || 0) * .01) : k === 'army' ? Math.max(5, (M.army || 0) * .01) : Math.max(1, (M[k] || 0) * .03);
-  const NM = { happy: '행복', unity: '뭉침', drill: '훈련', gold: '돈', food: '식량', army: '군사', know: '배움', culture: '문화', trust: '마음' }, CAP = { happy: 100, unity: 100, drill: 100, trust: 100 };
+  const NM = { happy: '행복', unity: '단결', drill: '훈련', gold: '돈', food: '식량', army: '군사', know: '배움', culture: '문화', trust: '마음' }, CAP = { happy: 100, unity: 100, drill: 100, trust: 100 };
   const num = v => { const a = Math.abs(v); return (v < 0 ? '−' : '+') + (a >= 1e4 ? (a / 1e4).toFixed(1).replace('.0', '') + '만' : Math.round(a).toLocaleString('ko-KR')); };
   // 얼마나 바뀌나: 글도 실제도 이 수
   function amt(c, k, v) { const S = c.S, M = c.M; if (k === 'gold') return v < 0 ? -Math.round(Math.min((M.gold || 0) * .9, inc(S) * -v)) : Math.round(Math.min(inc(S) * v, c.out ? 1e9 : 1e9)); if (['food', 'army', 'know', 'culture'].includes(k)) { const x = Math.round(un(S, M, k) * v); return v < 0 ? -Math.min(-x, Math.floor(M[k] || 0)) : Math.max(1, x); } if (CAP[k]) { const now = Math.round(k === 'trust' ? c.trust : M[k] || 0); return cl(now + v, 0, CAP[k]) - now; } return v; }

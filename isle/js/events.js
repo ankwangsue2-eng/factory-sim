@@ -29,7 +29,7 @@
   const LET = e => 'abccdde'[clamp(e | 0, 0, 6)]; let PIC = null, PICL = null;
   function hasPic(k, e) { const l = ISLE.IMG_LIST; if (!l || !l.length) return null; if (PICL !== l) { PICL = l; PIC = new Set(l); } return (e | 0) === 3 && PIC.has('card_' + k + '_g') || PIC.has('card_' + k + '_' + LET(e)) || PIC.has('card_' + k); }
   // 카드 그림: 새로 온 그림 → 정한 그림 → (그 시대 것이 없으면) 처음 그림
-  function artOf(c, e) { e = num(e); const nw = ((ISLE.EV_ART_NEW || {})[c.id] || []).find(k => hasPic(k, e)); if (nw) return nw; const a = artAt(c.art, e); if (hasPic(a, e) !== false) return a; const z = artAt(c.art0 || c.art, e); return hasPic(z, e) ? z : a; }
+  function artOf(c, e) { e = num(e); const mo = ISLE.moreArt && ISLE.moreArt(c.id, e, hasPic); if (mo) return mo; const nw = ((ISLE.EV_ART_NEW || {})[c.id] || []).find(k => hasPic(k, e)); if (nw) return nw; const a = artAt(c.art, e); if (hasPic(a, e) !== false) return a; const z = artAt(c.art0 || c.art, e); return hasPic(z, e) ? z : a; }
   // ---------- 조사 ----------
   const DIG = [1, 8, 0, 1, 0, 0, 1, 8, 8, 0]; // 영일이삼사오육칠팔구: 0 받침 없음, 1 받침, 8 ㄹ
   function fin(w) {
@@ -100,7 +100,7 @@
       else if (k === '인구') { const m = 1 + .02 * v, l = S.cities.filter(c => c.nation === nid && !c.ruined); l.forEach(c => c.pop = Math.max(1, num(c.pop) * m)); if (!l.length) n.pop = Math.max(1, n.pop * m); }
       else if (k === '이웃' || k === '이웃2' || k === '벗' || k === '앙숙') { if (ids[k] != null) touch(S, nid, ids[k], v * 9, why || '지난 결정', v * 3); }
       else if (k === '믿음') { if (ids.이웃 != null) touch(S, nid, ids.이웃, 0, null, v * 9); }
-      else if (k === '모두') S.nations.forEach(o => { if (o.alive && o.id !== nid) touch(S, nid, o.id, v * 5, why || '소문', v * 2); });
+      else if (k === '모두') S.nations.forEach(o => { if (o.alive && o.id !== nid && !far(S, nid, o.id)) touch(S, nid, o.id, v * 5, why || '소문', v * 2); });
       else if (k === '섬') { const o = (S.isles || []).find(i => i.id === ids.섬); if (o) { o.like = clamp(num(o.like) + v * 12, -100, 100); if (v < 0) o.foe = nid; } }
       else if (k === '벽') { const c = S.cities.find(c => c.id === (ids.도시 != null ? ids.도시 : n.capital)); if (c) c.wall = clamp(num(c.wall) + v, 0, 3); }
       else if (k === '세움') { const c = S.cities.find(c => c.id === n.capital); if (c) { c.specials = c.specials || []; if (!c.specials.includes(a)) c.specials.push(a); } }
@@ -135,7 +135,8 @@
   const NAMES = ['가온이', '도담이', '마루', '보미', '새벽이', '아람이', '단비', '버들이', '솔이', '여울이', '차돌이', '하늬', '두루', '미르', '바우', '소담이', '이슬이', '잔디', '초롱이', '한결이', '너울이', '달래', '들메', '무던이', '별이', '참이', '오름이', '우물이', '자갈이', '콩새'];
   const GRP = ['', '이웃', '벗', '앙숙', '강한이웃', '약한이웃', '적', '이웃2'];
   const WORD = { 신하: ['어른', '신하', '비서'], 궁: ['큰 움막', '궁', '관저'], 사신: ['심부름꾼', '사신', '대사'] }; // 원시, 고대~산업, 세계대전기~현대
-  function others(S, n) { return S.nations.filter(o => o.alive && o.id !== n.id); }
+  const far = (S, a, b) => !!S.wide && !!ISLE.People && ISLE.People.apart(S, a, b); // 배를 몰라 아직 못 만난 바다 건너 나라(나뉜 땅에서만)
+  function others(S, n) { return S.nations.filter(o => o.alive && o.id !== n.id && !far(S, n.id, o.id)); }
   function strength(o) { return num(o.army) + num(o.pop) * .02; }
   function fill(S, n, need, R, d) { // d:{ids,w} 를 채움. 못 채우면 false
     const ids = d.ids, w = d.w;
@@ -180,7 +181,7 @@
         if (!l.length) return false; const e = R.pick(l.slice(-6)); ids.장부 = e.id; ids.이웃 = e.by === n.id ? e.to : e.by; w.옛일 = String(e.t).replace(/[.\s]+$/, ''); if (!/(일|것|빚|약속|죄)$/.test(w.옛일)) w.옛일 = '“' + w.옛일 + '”는 옛일'; w.옛해 = lifeWord(Math.floor(S.year - e.y));
       }
     }
-    if (ids.이웃 != null && (!nat(S, ids.이웃) || !nat(S, ids.이웃).alive)) return false;
+    if (ids.이웃 != null && (!nat(S, ids.이웃) || !nat(S, ids.이웃).alive || ids.이웃 !== n.id && far(S, n.id, ids.이웃))) return false;
     // 말 채우기
     for (const k in WORD) w[k] = WORD[k][n.era > 4 ? 2 : n.era > 0 ? 1 : 0];
     w.나라 = n.name; const kg = per(S, n.ruler); w.왕 = pname(kg) || '왕'; w.님 = titleOf(S, n);
@@ -204,7 +205,7 @@
     const pop = Math.max(1, num(n.pop)), foodY = ISLE.World && ISLE.World.foodYears ? ISLE.World.foodYears(S, n) : num(n.food) / pop;
     const reign = E.reign && E.reign[n.id] ? S.year - E.reign[n.id].y : 9;
     const sick = k => (S.disasters || []).some(d => (!k || d.kind === k) && (d.nation === n.id));
-    return { S, n, year: S.year, war: wars.length, others: all.length - 1, cities: mc.length, port: mc.some(c => c.port), happy: num(n.happy), unity: num(n.unity), era: n.era, reign, dis: sick,
+    return { S, n, year: S.year, alone: !!S.wide && all.length > 1 && !others(S, n).length, war: wars.length, others: S.wide ? others(S, n).length : all.length - 1, cities: mc.length, port: mc.some(c => c.port), happy: num(n.happy), unity: num(n.unity), era: n.era, reign, dis: sick,
       hungry: sick('famine') || foodY < .3, full: foodY > .8 && !sick('famine'), rich: E.avg && num(n.gold) > E.avg.gold * 1.2, poor: E.avg && num(n.gold) < E.avg.gold * .6,
       big: num(n.land) > (E.avg ? E.avg.land * 1.5 : 1e9), small: E.avg && num(n.land) < E.avg.land * .6, vassal: num(n.vassalOf == null ? -1 : n.vassalOf) >= 0, free: n.gov === '공화국' || n.gov === '민주국', crown: n.gov !== '공화국' && n.gov !== '민주국' && n.gov !== '부족',
       age: kg ? S.year - kg.born : 40, trait: kg ? kg.trait : '', tech: id => (n.techs || []).includes(id), did: id => E.mem.some(m => m.n === n.id && m.c === id), camp: isCamp(S, n), isles: (S.isles || []).filter(i => i.found).length, colony: (S.isles || []).some(i => i.owner === n.id), leader: n.id === lead(S) };
@@ -228,14 +229,16 @@
     if (c && S.terrain) for (let dy = -7; dy <= 7; dy++) for (let dx = -7; dx <= 7; dx++) { const X = c.x + dx, Y = c.y + dy; if (X < 0 || Y < 0 || X >= ISLE.W || Y >= ISLE.H) continue; const i = Y * ISLE.W + X, q = S.terrain[i]; if (q <= T.SEA) W.바다 += .012; else if (q === T.MOUNT || q === T.HILL) W.산과물 += .02; else if (q === T.GRASS) W.들판 += .006; if (S.river && S.river[i]) W.산과물 += .02; }
     if (others(S, n).some(o => rel(S, n.id, o.id).like < -8)) W.국경 += .8; if (others(S, n).some(o => rel(S, n.id, o.id).like > 12)) W.핏줄 += .7;
     E.hue = Object.keys(W).map(k => [k, -Math.log(1 - h01(S, k, 1) * .9999) / W[k]]).sort((a, b) => a[1] - b[1]).slice(0, 3).map(a => a[0]);
-    const g = {}; for (const q of cards()) if (!q.chain && !q.arc && q.id !== 'camp_where') { const h = hueOf(q), k = (q.id.slice(0, 5) === 'camp_' ? 'camp' : q.era[0]) + (q.need.some(z => RARE.includes(z)) ? '!' : E.hue.includes(h) ? '+' : '-'); (g[k] = g[k] || []).push(q.id); }
+    const g = {}; for (const q of cards()) if (!q.chain && !q.arc && q.id !== 'camp_where' && q.id.slice(0, 3) !== 'al_') { const h = hueOf(q), k = (q.id.slice(0, 5) === 'camp_' ? 'camp' : q.era[0]) + (q.need.some(z => RARE.includes(z)) ? '!' : E.hue.includes(h) ? '+' : '-'); (g[k] = g[k] || []).push(q.id); }
     E.on = {}; for (const k in g) { const l = g[k].sort((a, b) => h01(S, a, 2) + (prev[a] || 0) - h01(S, b, 2) - (prev[b] || 0)), f = k.slice(0, 4) === 'camp' ? .42 : k.slice(-1) === '!' ? .7 : k.slice(-1) === '+' ? .52 : .17, m = Math.floor(l.length * f + h01(S, k, 3)); l.slice(0, m).forEach(id => E.on[id] = 1); }
-    for (const [a, b] of TWIN) if (E.on[a] && E.on[b]) delete E.on[h01(S, a, 4) < .5 ? a : b]; E.onP = n.id;
+    for (const [a, b] of TWIN) if (E.on[a] && E.on[b]) delete E.on[h01(S, a, 4) < .5 ? a : b]; if (S.wide) for (const q of cards()) if (q.id.slice(0, 3) === 'al_') E.on[q.id] = 1; /* 우리뿐인 땅 카드는 나뉜 땅에서만 늘 켬 */ E.onP = n.id;
   }
   const twinUsed = (E, id, n) => { const t = TWIN.find(q => q.includes(id)); return t && t.some(q => q !== id && E.used[q] && E.used[q][n] != null); };
   const cpAgain = c => c.arc || c.chain || c.id.slice(0, 5) === 'camp_' || c.own;
+  // 나뉜 땅에서 배를 몰라 우리뿐일 때: 남의 나라·장사꾼·손님이 글에 나오거나 이웃 사이가 바뀌는 카드는 안 나옴
+  const outs = {}, outsider = c => { if (c.own || c.id.slice(0, 3) === 'al_' || !ISLE.EV_OUT) return false; if (outs[c.id] == null) { const t = JSON.stringify([c.title, c.text, c.opts]); outs[c.id] = ISLE.EV_OUT.test(t) || /(이웃2?|모두|벗|앙숙)[+-]\d/.test(t); } return outs[c.id]; };
   function eligible(S, n, x, c) {
-    if (c.chain || x.era < c.era[0] || x.era > c.era[1]) return 0;
+    if (c.chain || x.era < c.era[0] || x.era > c.era[1]) return 0; if (x.alone && outsider(c)) return 0;
     const E = st(S), u = E.used[c.id];
     let again = 0; if (u && u[n.id] != null) { if (!x.again || cpAgain(c) || S.year - u[n.id] < 500) return 0; again = 1; } // 한 번 나온 카드는 다시 안 나옴. 정말 바닥났을 때만 500년 지난 일이 옛 기록과 함께
     if (u && n.id !== S.player) return 0;             // 이웃은 이미 나온 카드를 되풀이하지 않음

@@ -18,7 +18,8 @@
   };
   const TOT = [.15, .28, .28, .28, .28, .25, .25], SLOT = [1, 2, 2, 2, 3, 3, 3], RULE = { back: 3, sell: 1.25, dry: .25, deep: 5, deepL: .7, ai: .4, aiY: 12, warn: .15 }; // back 값은 몇 해 벌이, sell 이웃이 사 가면, dry 다 캔 뒤, aiY 저쪽은 몇 해에 한 곳
   const ICON = { hunt: 'meat', sheep: 'wool', cattle: 'meat', panning: 'gold', hydro: 'power', wind: 'power', solar: 'power', gas: 'power', cotton: 'wool', rubber: 'wood', spa: 'herb' };
-  const pic = (k, e, m) => m && m.out ? k === 'copper' || k === 'silver' || k === 'gold' ? 'mine_shut' : 'mine_flooded' : k === 'iron' ? 'mine_grow_iron_' + [1, 1, 2, 2, 3, 3, 4][e] : k === 'fish' && e > 4 ? 'mine_trawler' : k === 'wood' && e > 2 ? 'mine_sawmill' : 'mine_' + k, icon = k => 'mine_i_' + (ICON[k] || k);
+  const DIG = 'copper iron gold salt stone wood coal oil horse fish'.split(' '), YOUNG = 30; // 지은 지 서른 해까지는 작은 일터(dig_*_1), 그 뒤 큰 일터(mine_*). 빈 자리는 node_*
+  const pic = (k, e, m) => m && !m.out && !m.deep && m.y != null && ISLE.S && ISLE.S.year - m.y < YOUNG && DIG.includes(k) && ISLE.IMG && ISLE.IMG['dig_' + k + '_1'] ? 'dig_' + k + '_1' : m && m.out ? k === 'copper' || k === 'silver' || k === 'gold' ? 'mine_shut' : 'mine_flooded' : k === 'iron' ? 'mine_grow_iron_' + [1, 1, 2, 2, 3, 3, 4][e] : k === 'fish' && e > 4 ? 'mine_trawler' : k === 'wood' && e > 2 ? 'mine_sawmill' : 'mine_' + k, icon = k => 'mine_i_' + (ICON[k] || k);
   // ── 둘레 땅. 안 바뀌는 바탕(S.base)만 봄. 마을마다 한 번
   let memo = new Map(), memoS = null; function land(S, c) {
     if (memoS !== S) { memo = new Map(); memoS = S; } const key = c.id + '/' + c.x + '/' + c.y; let o = memo.get(key); if (o) return o; const w = ISLE.W, h = ISLE.H; o = { M: 0, F: 0, G: 0, C: 0, R: 0, D: 0, N: 0, W: 0, ore: [0, 0, 0, 0, 0, 0], h: hash(c.x, c.y) };

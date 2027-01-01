@@ -14,7 +14,7 @@
   const rel = (S, x) => P().rel(S, S.player, x);
   function kindOf(S, x) { const T = S.nations[x], r = rel(S, x); return !T || r.state === 'war' ? null : T.vassalOf === S.player ? 'vassal' : r.state === 'ally' ? 'ally' : S.year < r.truce ? 'truce' : null; }
   const pactText = (S, r) => { const left = Math.max(1, Math.ceil(r.truce - S.year)); return `${r.ty != null ? ISLE.yearText(Math.floor(r.ty)) + ' ' : ''}${r.tw || '화해할 때'} 한 약속, ${left}년 남음`; };
-  function breakInfo(x) { const S = ISLE.S; if (!S || S.player < 0) return null; const k = kindOf(S, x); if (!k) return null; const v = V[k]; return { kind: k, t: k === 'vassal' ? '우리 속국이에요' : k === 'ally' ? '우리 동맹이에요' : pactText(S, rel(S, x)), btn: k === 'vassal' ? '속국 치기' : k === 'ally' ? '동맹 깨고 치기' : '약속 깨고 치기', lose: v, n: S.nations.filter(n => n.alive && n.id !== S.player && n.id !== x).length }; }
+  function breakInfo(x) { const S = ISLE.S; if (!S || S.player < 0) return null; const k = kindOf(S, x); if (!k || P().raft(S, S.player, x) /* 통나무배로는 못 침 */) return null; const v = V[k]; return { kind: k, t: k === 'vassal' ? '우리 속국이에요' : k === 'ally' ? '우리 동맹이에요' : pactText(S, rel(S, x)), btn: k === 'vassal' ? '속국 치기' : k === 'ally' ? '동맹 깨고 치기' : '약속 깨고 치기', lose: v, n: S.nations.filter(n => n.alive && n.id !== S.player && n.id !== x).length }; }
   const agreed = (S, x) => { const b = S.flags.brk; return !!b && b.x === x && S.year - b.y < V.keep; };
   function agree(x) { const S = ISLE.S, q = breakInfo(x); if (!q) return false; S.flags.brk = { x, y: S.year, k: q.kind }; return true; }
   function pay(S, x) { // 전쟁을 거는 바로 그때

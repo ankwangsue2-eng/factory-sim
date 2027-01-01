@@ -16,13 +16,19 @@
     const A = S.cities[q.a], B = S.cities[q.b], w = K.W, e = B.y * w + B.x; if (!A || !B) return null;
     if (!q.sea) { const C = new Set(S.cities.map(c => c.y * w + c.x)), rd = i => K.rd(i % w, i / w | 0) > 0 || C.has(i) || K.ground(i) && ( Math.hypot(i % w - A.x, (i / w | 0) - A.y) < 2.5 || Math.hypot(i % w - B.x, (i / w | 0) - B.y) < 2.5);
       return K.bfs(A.x, A.y, rd, i => i === e, 9000) || K.bfs(A.x, A.y, i => rd(i) || K.ground(i), i => i === e, 9000); }
-    const s = K.shore(A), t = K.shore(B); return s && t ? K.bfs(s[0], s[1], K.water, i => i === t[1] * w + t[0], 12000) : null;
+    // 뱃길: 가장 가까운 두 마을이 바닷가가 아니거나 물이 안 이어지면, 두 나라의 바닷가 마을 가운데 가까운 짝을 차례로 다섯까지
+    const sea = (A, B) => { const s = K.shore(A), t = K.shore(B); return s && t ? K.bfs(s[0], s[1], K.water, i => i === t[1] * w + t[0], w * K.H) : null; }, p = sea(A, B); if (p) return p;
+    // 물길 번호: 이어진 물마다 하나(호수와 바다를 가림). 마을 세 칸 안의 물 가운데 번호가 같은 짝만 봄
+    const N = w * K.H, id = new Int32Array(N); let no = 0; for (let i = 0; i < N; i++) { if (id[i] || !K.water(i)) continue; const l = [i]; id[i] = ++no; for (let h = 0; h < l.length; h++) { const x = l[h] % w, y = l[h] / w | 0; for (let b = -1; b < 2; b++) for (let a = -1; a < 2; a++) { const X = x + a, Y = y + b, z = Y * w + X; if (X >= 0 && Y >= 0 && X < w && Y < K.H && !id[z] && K.water(z)) { id[z] = no; l.push(z); } } } }
+    const near = (c, far) => { const m = new Map(); for (let r = 1; r < far; r++) for (let b = -r; b <= r; b++) for (let a = -r; a <= r; a++) { const X = c.x + a, Y = c.y + b; if (Math.max(Math.abs(a), Math.abs(b)) !== r || X < 0 || Y < 0 || X >= w || Y >= K.H) continue; const z = id[Y * w + X]; if (z && !m.has(z)) m.set(z, [X, Y]); } return m; }, of = (n, far) => S.cities.filter(c => c.nation === n && !c.ruined).map(c => [c, near(c, far)]).filter(q => q[1].size);
+    for (const far of [4, 16]) { const L = [], BB = of(B.nation, far); for (const [a, m] of of(A.nation, far)) for (const [b, k] of BB) for (const [z, s] of m) if (k.has(z)) L.push([Math.hypot(a.x - b.x, a.y - b.y), a, b, s, k.get(z)]); L.sort((x, y) => x[0] - y[0] || x[1].id - y[1].id || x[2].id - y[2].id);
+    for (const [, a, b, s, t] of L.slice(0, 3)) { const z = K.bfs(s[0], s[1], K.water, i => i === t[1] * w + t[0], N); if (z) { q.a = a.id; q.b = b.id; return z; } } } return null; // 세 칸 안에 바다가 없는 안쪽 나라는 열다섯 칸 안의 가장 가까운 바닷가에서 배를 탐
   }
   function plan(S, K) {
     const n = mine(S); if (!n || !n.alive) { R = []; return; }
     const now = n.nb.filter(o => { const m = nat(S, o); return m && m.alive; }).map(o => [o, rel(S, n.id, o)]), z = S.player + '|' + now.join(';') + '|' + S.cities.filter(c => c.nation === n.id && !c.ruined).length + '|' + (S.cities.length) + '|' + n.era; if (RS !== S) { R = []; RS = S; sig = ''; stop = []; wait = []; close(); } if (z === sig) return; sig = z;
     const old = R; for (const r of old) { const s = now.find(q => q[0] === r.n); if (s && s[1] === 'war' && r.p && !stop.some(q => q.n === r.n)) stop.push({ n: r.n, p: r.p, t: 30 }); } stop = stop.filter(q => { const s = now.find(u => u[0] === q.n); return s && s[1] === 'war'; });
-    R = []; wait = []; let k = 0; for (const [o, s] of now) { if (!good(s)) continue; const d = W().dist(S, n.id, o); if (d.a < 0) continue; const was = old.filter(r => r.n === o && r.a === d.a && r.b === d.b); for (let i = 0; i < (s === 'peace' ? 1 : 2); i++) { const r = was[i] || { n: o, i, a: d.a, b: d.b, sea: d.sea, u: ((k * .37 + i * .5) % 1), p: null }; r.s = s; R.push(r); if (!r.p) wait.push(r); } k++; }
+    R = []; wait = []; let k = 0; for (const [o, s] of now) { if (!good(s)) continue; const d = W().dist(S, n.id, o); if (d.a < 0) continue; const was = old.filter(r => r.n === o && r.a0 === d.a && r.b0 === d.b); for (let i = 0; i < (s === 'peace' ? 1 : 2); i++) { const r = was[i] || { n: o, i, a: d.a, b: d.b, a0: d.a, b0: d.b, sea: d.sea, u: ((k * .37 + i * .5) % 1), p: null }; r.s = s; R.push(r); if (!r.p) wait.push(r); } k++; }
     if (sel && !R.includes(sel)) close();
   }
   // ── 그림: 나라 색으로 물들인 것을 한 번만 만듦
@@ -31,7 +37,7 @@
     if (!sea && (e === 1 || e === 3)) { g.fillStyle = '#1c1422'; g.fillRect(23, 0, 1, 9); g.fillRect(24, 0, 8, 6); g.fillStyle = col; g.fillRect(24, 1, 7, 4); } pics.set(k, o); return o; }
   const pos = r => { const u = r.u % 1; return u < .46 ? [u / .46, 1] : u < .5 ? [1, 0] : u < .96 ? [1 - (u - .5) / .46, -1] : [0, 0]; }; // [길 위 자리 0~1, 가는 1 · 오는 -1 · 마을 안 0]
   function step(S, K) { // 시간이 흐를 때만. 같은 쪽으로 가는 둘이 가까우면 뒤의 것이 기다림
-    plan(S, K); if (wait.length && K.now > next) { next = K.now + .25; const r = wait.shift(); r.p = R.find(q => q !== r && q.p && q.a === r.a && q.b === r.b)?.p || way(S, K, r); }
+    plan(S, K); if (wait.length && K.now > next) { next = K.now + .25; const r = wait.shift(); const o = R.find(q => q !== r && q.p && q.a0 === r.a0 && q.b0 === r.b0); if (o) { r.p = o.p; r.a = o.a; r.b = o.b; } else r.p = way(S, K, r); }
     for (const q of stop) q.t -= K.dt; if (!K.dt) return;
     for (const r of R) { if (!r.p) continue; const [v, d] = pos(r); r.hold = false; if (d && r.at) for (const o of R) if (o !== r && o.at && o.d === d && !o.hold && Math.hypot(o.at[0] - r.at[0], o.at[1] - r.at[1]) < 34 && (o.u % 1 > r.u % 1 || o.u === r.u && o.n > r.n)) { r.hold = true; break; } if (!r.hold) r.u = (r.u + K.dt / LOOP) % 1; }
   }
