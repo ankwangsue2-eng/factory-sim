@@ -115,9 +115,16 @@
   const emblem = (n, s = 24) => bg('e' + [typeof n.color === 'object' ? n.color.main : n.color, crestOf(n)], () => art('emblem', [n.color, crestOf(n), 24], 24, 24, colorOf(n).main), 24, s, 'emb');
   const eraOfYear = y => y < -2500 ? 0 : y < 500 ? 1 : y < 1450 ? 2 : y < 1790 ? 3 : y < 1900 ? 4 : y < 1945 ? 5 : 6;
   const NOKING = /공화국|민주국|독재|귀족정/; // 왕이 없는 나라
-  function face(p, s = 48, mood) {
+  // 싸움 창에 나란히 서는 얼굴은 모두 다른 그림(싸움터 faces와 같은 순서: 왕 → 대장 → 나머지)
+  const FSLOT = { m: [0, 2, 6, 14, 8, 10, 4, 12], f: [1, 3, 15, 9, 11, 5, 13] };
+  function teamFaces(a, b) {
+    const AR = ISLE.ART, o = {}, used = new Set(); if (!AR || !AR.faceSlot) return o; const rk = (p, l) => p.ruler ? 0 : p === l[0] ? 1 : 2, L = [...a.map(p => [p, rk(p, a)]), ...b.map(p => [p, rk(p, b)])].sort((x, y) => x[1] - y[1]);
+    for (const [p] of L) { const n = nat(p.nation); let era = n ? n.era : 0, slot; try { slot = AR.faceSlot(p, era, S().year - p.born, S()); } catch (e) { continue; } if (slot === 7) continue; if (p.fe != null) era = p.fe; if (used.has(era + '_' + slot)) { const z = FSLOT[p.sex === 'f' ? 'f' : 'm'].find(k => !used.has(era + '_' + k)); if (z != null) { slot = z; o[p.id] = [slot, era]; } } used.add(era + '_' + slot); }
+    return o;
+  }
+  function face(p, s = 48, mood, fix) {
     const n = p && nat(p.nation), era = p && p.died != null ? eraOfYear(p.died) : n ? n.era : 0; if (p && p.ruler && n && era > 0 && era < 5 && NOKING.test(n.gov)) p = Object.assign({}, p, { ruler: false, general: false });
-    const cv = p ? art('portrait', [p, { era, mood: mood || (p.died != null ? 'calm' : undefined), color: n ? n.color : 0, S: S() }], 96, 96, colorOf(n).dark) : blank(96, 96, '#8a7552');
+    const cv = p ? art('portrait', [p, { era, mood: mood || (p.died != null ? 'calm' : undefined), color: n ? n.color : 0, S: fix ? Object.assign({}, S(), { people: [], flags: { uiFace: { [p.id]: fix } } }) : S() }], 96, 96, colorOf(n).dark) : blank(96, 96, '#8a7552');
     return h('span', { cls: 'face' + (p && p.died != null && mood !== 'last' ? ' gone' : ''), c: colorOf(n).main }, show(cv, s));
   }
   const me = () => S() && S().player >= 0 ? nat(S().player) : null;
@@ -616,7 +623,7 @@
   const foeOf = (q, k) => { const n = nat(q[k]); return q[k] === -2 && q.foe ? Object.assign({}, n, { name: String(q.foe) }) : n; }; // 도적 떼·바깥 군대의 이름
   function battle(q) {
     const s = S(), A = foeOf(q, 'att'), D = foeOf(q, 'def'), side = s.player === q.att ? 'att' : 'def', c = (typeof q.city === 'object' ? q.city : s.cities.find(z => z.id === q.city)); let pv = null; try { pv = ISLE.People.preview(q); } catch (e) { } let ch = pv ? pv.chance : .5; if (!Number.isFinite(ch)) ch = .5; if (!Number.isFinite(ch)) ch = .5; if (ch > 1) ch /= 100; const mine = Math.round((side === 'att' ? ch : 1 - ch) * 100);
-    const best = l => [...new Set(l || [])].map(per).filter(Boolean).sort((a, b) => (b.ruler ? 1 : 0) - (a.ruler ? 1 : 0) || b.level - a.level); const col = (n, l, tr, t) => { const b = best(l); return h('div', {}, b[0] ? face(b[0], 96) : h('span', { cls: 'face', c: colorOf(n).main }, emblem(n, 96)), h('b', {}, b[0] ? b[0].name : n.name + ' 대장'), b[0] ? h('p', { cls: 'aj' }, aj(b[0])) : null, h('p', {}, `${n.name}, ${t}`), h('p', { cls: 'num' }, (b.length ? `장수 ${b.length}, ` : '') + `병사 ${num(tr)}`), h('div', { cls: 'team' }, b.slice(1, 5).map(z => face(z, 32)))); };
+    const best = l => [...new Set(l || [])].map(per).filter(Boolean).sort((a, b) => (b.ruler ? 1 : 0) - (a.ruler ? 1 : 0) || b.level - a.level); const FX = teamFaces(best(q.attHeroes), best(q.defHeroes)), col = (n, l, tr, t) => { const b = best(l); return h('div', {}, b[0] ? face(b[0], 96, null, FX[b[0].id]) : h('span', { cls: 'face', c: colorOf(n).main }, emblem(n, 96)), h('b', {}, b[0] ? b[0].name : n.name + ' 대장'), b[0] ? h('p', { cls: 'aj' }, aj(b[0])) : null, h('p', {}, `${n.name}, ${t}`), h('p', { cls: 'num' }, (b.length ? `장수 ${b.length}, ` : '') + `병사 ${num(tr)}`), h('div', { cls: 'team' }, b.slice(1, 5).map(z => face(z, 32, null, FX[z.id])))); };
     Sound.play('war'); Sound.music('war');
     modal('mid', h('h2', {}, q.title ? q.title : (c ? c.name + (side === 'att' ? ' 공격' : ' 지키기') : q.att === -2 ? (s.cities.find(z => z.id === q.near)?.name || '우리') + ' 바닷가 지키기' : '들판의 싸움')), h('p', { cls: 'lead' }, typeof q.reason === 'string' ? q.reason : q.reason?.t || ''), h('div', { cls: 'duel' }, col(A, q.attHeroes, q.attTroops, '쳐들어감'), h('div', { cls: 'vs' }, icon('war', 32)), col(D, q.defHeroes, q.defTroops, '지킴')), h('div', { cls: 'odds', role: 'img', 'aria-label': `우리가 이길 힘 ${mine}` }, h('i', { css: `flex:${Math.max(4, mine)};background:var(--gold)` }), h('i', { css: `flex:${Math.max(4, 100 - mine)};background:#76808f` })), h('div', { cls: 'oddsT' }, h('span', {}, `우리가 이길 확률 ${mine}%`), h('span', {}, `상대 ${100 - mine}%`)),
       h('div', { cls: 'stack' }, h('button', { cls: 'btn red', id: 'bme', on: () => fight(q, side, false) }, icon('melee'), s.fight && s.fight.id === q.id && s.fight.side === side ? '이어서 싸우기' : '직접 싸우기'), h('div', { cls: 'cmds' }, h('button', { cls: 'btn', id: 'bauto', on: () => fight(q, side, true) }, icon('auto'), '자동으로 구경'), h('button', { cls: 'btn pale', id: 'bskip', on: () => { let r; try { r = ISLE.People.autoResolve(q); } catch (e) { console.error(e); } result(q, r, side, settle(q, r)); } }, icon('fast3'), '결과만 보기'))));
