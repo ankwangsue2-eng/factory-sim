@@ -15,7 +15,7 @@
   const dec = s => { if (typeof s !== 'string') return s; const a = []; for (const p of String(s).split(',')) { const q = p.split('x'); for (let n = +(q[1] || 1); n--;) a.push(+q[0]); } return a; };
   function pic(text) {
     try {
-      const s = typeof text === 'string' ? JSON.parse(text) : text, W = ISLE.W, H = ISLE.H, t = dec(s.terrain), o = dec(s.owner), c = document.createElement('canvas'), x = (c.width = W, c.height = H, c.getContext('2d', { willReadFrequently: true })), col = i => s.nations[i] ? ISLE.COLORS[s.nations[i].color % 8].main : '#6d9a4c';
+      const s = typeof text === 'string' ? JSON.parse(text) : text, W = s.w || 96, H = s.h || 112, t = dec(s.terrain), o = dec(s.owner), c = document.createElement('canvas'), x = (c.width = W, c.height = H, c.getContext('2d', { willReadFrequently: true })), col = i => s.nations[i] ? ISLE.COLORS[s.nations[i].color % 8].main : '#6d9a4c';
       x.fillStyle = '#2f7780'; x.fillRect(0, 0, W, H);
       for (let i = 0; i < W * H; i++) { const X = i % W, Y = i / W | 0; if (t[i] < 2) { if ([i - 1, i + 1, i - W, i + W].some(j => t[j] > 1)) { x.fillStyle = '#6fb3ab'; x.fillRect(X, Y, 1, 1); } continue; } const n = o[i]; x.fillStyle = t[i] === 10 ? '#cfe6e4' : n >= 0 ? col(n) : t[i] === 2 ? '#e4cf96' : t[i] === 4 ? '#3f7038' : '#6d9a4c'; x.fillRect(X, Y, 1, 1); if (n >= 0 && (o[i + 1] !== n || o[i + W] !== n)) { x.fillStyle = 'rgba(20,16,24,.45)'; x.fillRect(X, Y, 1, 1); } }
       for (const q of s.cities) if (!q.ruined && q.capital) { x.fillStyle = '#1b1620'; x.fillRect(q.x - 2, q.y - 2, 5, 5); x.fillStyle = q.nation === s.player ? '#ffd75e' : '#fff6dc'; x.fillRect(q.x - 1, q.y - 1, 3, 3); }

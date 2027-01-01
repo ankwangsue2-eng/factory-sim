@@ -4,7 +4,7 @@
  *   king, w1:마지막 전쟁 해, st:{갈래:이야기 점수}, offer:{y,till,why,cards:[{l,e}|{d}]}, road:{줄기:[걸음]}, spread:{줄기:[{id,y}]}, got:{l,from,city}, era, ne:새 시대 석 장 기다림, last, dead }
  * 그림이 없는 문화는 안 뽑힘: ISLE.IMG_LIST 나 ISLE.IMG 에 card_<art> 가 생기면 저절로 켜짐. 난수는 받은 R만. */
 (function (root) {
-  const ISLE = root.ISLE = root.ISLE || {}, T = ISLE.T, W = ISLE.W, H = ISLE.H, J = ISLE.josa;
+  const ISLE = root.ISLE = root.ISLE || {}, T = ISLE.T, J = ISLE.josa; let W = ISLE.W, H = ISLE.H; ISLE.on('size', e => { W = e.w; H = e.h; LM.clear(); });
   const clamp = (v, a, b) => v < a ? a : v > b ? b : v, P1 = (p, y) => 1 - Math.pow(1 - clamp(p, 0, .999), y);
   // ───────── 자료 ─────────  갈래 [열쇠, 이름, 그림, 좋아지는 것]
   const BR = [

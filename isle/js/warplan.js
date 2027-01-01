@@ -24,6 +24,12 @@
   }
   // 세월 속에서 저절로 맺힌 약속은 내가 한 것이 아니니 세월이 끝나면 없음(속국은 그대로)
   if (ISLE.on) ISLE.on('era-gap-end', () => { const S = ISLE.S; if (!S || S.player < 0) return; for (const n of S.nations) { if (!n.alive || n.id === S.player || n.vassalOf === S.player) continue; const r = S.rel[Math.min(n.id, S.player) + '_' + Math.max(n.id, S.player)] || null; if (r && r.truce > S.year && (r.ty == null || r.ty >= S.clock.from)) r.truce = S.year; } });
-  ISLE.WarPlan = { V, askHeir, heirSays, breakInfo, agree, agreed, pay, pactText, wars };
+  /* ───────── 저쪽의 쉼 ───────── 한 전쟁에서 저쪽이 얻는 마을은 한 번에 둘(원한이면 셋, 우리가 넷 이하면 하나)까지. 그러면 여덟 해 쉬며 화해를 청함. 져도 세 해 쉼 */
+  const REST = { won: 8, lost: 3 };
+  if (ISLE.on) ISLE.on('battle-done', e => {
+    const S = ISLE.S, q = e && e.req; if (!S || !q || q.small || q.def !== S.player || q.att < 0 || S.clock.mode === 'gap') return; const w = P().wars(S).find(z => z.id === q.war); if (!w) return; const r = e.res || {}, win = r.winner === q.att || r.winner === 'att'; if (!win) { w.rest = Math.max(w.rest || 0, S.year + REST.lost); return; } if (!e.took) return; w.got = (w.got || 0) + 1;
+    const own = S.cities.filter(c => c.nation === S.player && !c.ruined).length, most = own <= 4 ? 1 : w.k === '원한' ? 3 : 2; if (w.got < most) return; w.got = 0; w.rest = S.year + REST.won; S.nations[S.player].mend = w.rest; /* 우리 병사가 빨리 모임(world.js) */ for (const a of S.armies) if (a.camp && a.nation === q.att && a.war === w.id) ISLE.Campaign.home(S, a); const E = S.nations[q.att]; if (!E || !E.alive) return; const A = P().api; if (A.offer) A.offer(S, 'peace', E.id, `${E.name}의 사절이 왔다. “우리는 얻을 만큼 얻었소. 이쯤에서 그만합시다.” 받으면 싸움이 바로 끝난다. 받지 않으면 몇 해 뒤 다시 쳐들어올 수 있다.`);
+  });
+  ISLE.WarPlan = { REST, V, askHeir, heirSays, breakInfo, agree, agreed, pay, pactText, wars };
   reg();
 })(typeof window !== 'undefined' ? window : globalThis);

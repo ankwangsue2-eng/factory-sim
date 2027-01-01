@@ -6,7 +6,7 @@
   const K = ['melee', 'guard', 'range', 'fast', 'siege'], NAME = { melee: '칼', guard: '창', range: '활', fast: '기병', siege: '포' };
   const COST = { melee: .15, guard: .15, range: .2, fast: .35, siege: .5 }, YEARS = { melee: 1, guard: 1, range: 2, fast: 3, siege: 4 };
   const WIN = { melee: 'guard', guard: 'fast', range: 'melee', fast: 'range' }, LOSE = { melee: 'range', guard: 'melee', range: 'fast', fast: 'guard', siege: 'fast' };
-  const SEAT = [[20, 12], [13, 10], [8, 9], [4, 7], [0, 6]], RULE = { up: .5, upY: 1, heavy: .5, third: 3, town: .2, star: 10, forge: 1.1, low: .1, slots: 3, poor: .3 }; // up 새 무기 값, heavy 기병·포가 더 쓰는 돈, town 한 마을에서 데려오는 몫, low 부대가 하나도 없어도 남는 군사
+  const SEAT = [[20, 12], [13, 10], [8, 9], [4, 7], [0, 6]], RULE = { up: .5, upY: .5, ups: 3, heavy: .5, third: 3, town: .2, star: 10, forge: 1.1, low: .1, slots: 3, poor: .3 }; // up 새 무기 값, heavy 기병·포가 더 쓰는 돈, town 한 마을에서 데려오는 몫, low 부대가 하나도 없어도 남는 군사
   const on = () => ISLE.UNITS === true, nat = (S, i) => S.nations[i], me_ = S => S.player >= 0 ? nat(S, S.player) : null, W = () => ISLE.World;
   const towns = (S, n) => S.cities.filter(c => c.nation === n && !c.ruined), war = (S, c) => ISLE.Paths && ISLE.Paths.level ? ISLE.Paths.level(S, c, 'war') : 0;
   const seatsFor = n => n > 20 ? 12 + Math.floor((n - 20) * .4) : SEAT.find(q => n >= q[0])[1], seats = (S, n) => seatsFor(towns(S, n).length);
@@ -45,12 +45,13 @@
   const per = (S, N) => { const l = units(S, N).length, n = seats(S, N.id); return l ? N.army / l : N.army / Math.max(1, n); }; // 지금 한 부대의 병사
   // ── 줄
   const slots = (S, N) => Math.min(RULE.slots, 1 + Math.floor(towns(S, N.id).filter(c => c.path === 'war').length / 2));
+  const busyQ = (S, N) => { let a = slots(S, N), b = RULE.ups; return (N.uq || []).filter(q => q.up ? b-- > 0 : a-- > 0); }; // 지금 만드는 것. 새 무기 주기는 새 부대 줄과 따로, 셋씩
   const empty = (S, N) => Math.max(0, seats(S, N.id) - units(S, N).length - (N.uq || []).filter(q => !q.up && !q.rep).length), count = (S, N, k) => units(S, N).filter(u => u.k === k && !(N.uq || []).some(q => q.rep === u.i)).length + (N.uq || []).filter(q => q.k === k && !q.up).length;
   const worst = (S, l) => l.slice().sort((a, b) => a.e - b.e || skill(S, a) - skill(S, b) || b.i - a.i)[0];
   function swapFor(S, N, k) { const busy = (N.uq || []).flatMap(q => [q.rep, q.up]), l = units(S, N).filter(u => u.k !== k && !busy.includes(u.i)), n = q => l.filter(u => u.k === q).length, foot = K.filter(q => COST[q] <= .2 && n(q)), ks = foot.length ? foot : K.filter(n), q = ks.sort((a, b) => n(b) - n(a) || COST[a] - COST[b])[0]; return worst(S, l.filter(u => u.k === q)) || null; } // 가장 많은 싼 병과부터. 비싼 기병·포는 마지막에
   const take = (S, N, m) => { const unit = W().price(m).unit, q0 = unit === '식량' ? N.food : N.gold, e = W().pay(S, N.id, m); return e ? { why: e } : { unit, paid: q0 - (unit === '식량' ? N.food : N.gold) }; };
   function can(S, N, k) { const w = why(S, N, k); if (N.camp) return '먼저 첫 움막을 지어요.'; if (w) return w; if (count(S, N, k) >= cap(S, N, k)) return `${J(NAME[k], '은', '는')} ${cap(S, N, k)}부대까지예요.`; return W().pay(S, N.id, COST[k], true); }
-  function short(S, N, k) { const w = why(S, N, k); return N.camp ? '움막 먼저' : w ? k === 'fast' ? '말타기 몰라요' : k === 'range' ? '활 몰라요' : N.era < 1 ? '고대부터' : '대장간 없음' : count(S, N, k) >= cap(S, N, k) ? '자리 참' : W().pay(S, N.id, COST[k], true) ? `${W().price(COST[k]).unit} 모자람` : ''; } // 회색 칸에 적는 짧은 까닭
+  function short(S, N, k) { const w = why(S, N, k); return N.camp ? '움막 먼저' : w ? k === 'fast' ? '말타기 먼저' : k === 'range' ? '활 먼저' : N.era < 1 ? '고대부터' : '대장간' : count(S, N, k) >= cap(S, N, k) ? '자리 참' : W().pay(S, N.id, COST[k], true) ? `${W().price(COST[k]).unit} 모자람` : ''; } // 회색 칸에 적는 짧은 까닭
   function order(S, k, o = {}) {
     if (!on() || !K.includes(k)) return { ok: false, msg: '지금은 못 뽑아요.' }; const N = ensure(S); if (!N) return { ok: false, msg: '지금은 못 뽑아요.' }; let n = 0, e = '';
     if (empty(S, N) < 1) { e = can(S, N, k); if (e) return { ok: false, msg: e }; const u = swapFor(S, N, k); if (!u) return { ok: false, msg: '빈자리가 없어요.' }; if (!o.swap) return { ok: false, full: true, swap: u.k, msg: `자리가 다 찼어요. 가장 서툰 ${NAME[u.k]} 부대와 바꿀까요?` }; const p = take(S, N, COST[k]); if (p.why) return { ok: false, msg: p.why }; N.uq.push({ k, left: YEARS[k], all: YEARS[k], paid: p.paid, unit: p.unit, rep: u.i }); return { ok: true, n: 1, msg: `${NAME[u.k]} 부대를 ${J(NAME[k], '으로', '로')} 바꿔요. ${YEARS[k]}년 걸려요.` }; }
@@ -70,30 +71,32 @@
     N.units.push(u); let left = m; for (const t of [c].concat(ts.filter(t => t !== c).sort((a, b) => b.pop - a.pop || a.id - b.id))) { const v = Math.min(left, t.pop * RULE.town); t.pop -= v; left -= v; if (left <= 0) break; } N.army += m - left;
   }
   function autoOrder(S, N) { // 한 번에 하나. 돈이 넉넉하면 다 고르고, 모자라면 싼 것만
-    if (N.uauto === 0 || N.camp || (N.uq || []).length) return false; const I = W().income(S, N.id), food = N.era < 1, rich = food ? N.food > N.pop * .3 : N.gold >= I, ok = rich || (food ? N.food > N.pop * .15 : N.gold >= I * RULE.poor);
-    if (empty(S, N) > 0 && ok) { const k = even(S, N, N.units.map(u => u.k), !rich); if (!can(S, N, k)) { const p = take(S, N, COST[k]); if (!p.why) { N.uq.push({ k, left: YEARS[k], all: YEARS[k], paid: p.paid, unit: p.unit, own: 1 }); return true; } } }
-    const u = rich && worst(S, olds(S, N)); if (u) { const p = take(S, N, COST[u.k] * RULE.up); if (!p.why) { N.uq.push(upQ(u, p)); N.uq[N.uq.length - 1].own = 1; return true; } } return false;
+    if (N.uauto === 0 || N.camp) return false; const q0 = N.uq || [], ups = q0.filter(q => q.up).length, mk = q0.length - ups; const I = W().income(S, N.id), food = N.era < 1, rich = food ? N.food > N.pop * .3 : N.gold >= I, ok = rich || (food ? N.food > N.pop * .15 : N.gold >= I * RULE.poor);
+    if (!mk && empty(S, N) > 0 && ok) { const k = even(S, N, N.units.map(u => u.k), !rich); if (!can(S, N, k)) { const p = take(S, N, COST[k]); if (!p.why) { N.uq.push({ k, left: YEARS[k], all: YEARS[k], paid: p.paid, unit: p.unit, own: 1 }); return true; } } }
+    const u = rich && ups < RULE.ups && worst(S, olds(S, N)); if (u) { const p = take(S, N, COST[u.k] * RULE.up); if (!p.why) { N.uq.push(upQ(u, p)); N.uq[N.uq.length - 1].own = 1; return true; } } return false;
   }
   function tick(S, dt) {
     if (!on()) return; const N = ensure(S); if (!N) return; for (const u of N.units) { const c = S.cities[u.c]; if (!c || c.ruined || c.nation !== N.id) u.c = N.capital; } let t = dt, done = 0;
-    for (let g = 0; g < 80 && t > 1e-6; g++) { autoOrder(S, N); const l = N.uq.slice(0, slots(S, N)); if (!l.length) break; const d = Math.min(t, ...l.map(q => q.left)); t -= d; for (const q of l) q.left -= d; for (const q of l) if (q.left <= 1e-6) { N.uq.splice(N.uq.indexOf(q), 1); finish(S, N, q); done++; if (!q.own) ISLE.emit('unit', { k: q.k, up: !!q.up }); } } return done;
+    for (let g = 0; g < 80 && t > 1e-6; g++) { for (let i = 0; i < 4 && autoOrder(S, N); i++); const l = busyQ(S, N); if (!l.length) break; const d = Math.min(t, ...l.map(q => q.left)); t -= d; for (const q of l) q.left -= d; for (const q of l) if (q.left <= 1e-6) { N.uq.splice(N.uq.indexOf(q), 1); finish(S, N, q); done++; if (!q.own) ISLE.emit('unit', { k: q.k, up: !!q.up }); } }
+    if (!N.camp && N.units.some(u => u.m == null || !(N.men || []).some(m => m.i === u.m)) && ISLE.Sortie && ISLE.Sortie.muster) ISLE.Sortie.muster(S, N.id); return done; // 새 부대에 바로 사람을 붙여 여러 곳 치기 명부에도 나오게
   }
   // 훈련 칸(0~100)은 부대 솜씨의 평균. 컴퓨터 나라 부대도 오래 있으면 ★ 하나는 되므로 50 아래로 안 봄. world.js 가 부름
   function drill(S, n) { if (!on()) return false; if (n.id === S.player) { if (!n.units) return false; n.train = false; n.drill = Math.round(avgSkill(S, n.units) * 1e4) / 100; } else n.drill = Math.max(50, n.drill || 0); return true; }
   // ── 이름 있는 병사와 붙이기(출전이 부름)
   function seat(S, N, l, mk) { if (!on() || N.id !== S.player) return l; ensure(S); const used = new Set(); for (const u of N.units) { const m = l.find(m => m.i === u.m && !used.has(m.i)); if (m) used.add(m.i); else delete u.m; } for (const u of N.units) if (u.m == null) { const free = l.filter(m => !used.has(m.i)); let m = free.find(m => m.k === u.k) || free[0]; if (!m) { const c = S.cities[u.c]; m = mk(c && c.nation === N.id && !c.ruined ? c : S.cities[N.capital], u.k); if (!l.includes(m)) l.push(m); } m.k = u.k; u.m = m.i; u.f = Math.max(u.f || 0, m.v || 0); used.add(m.i); } return l; }
   const unitOf = (S, i) => { const N = me_(S); return N && N.units && N.units.find(u => u.m === i) || null; };
+  const away = (S, i) => (S.armies || []).some(a => a.nation === S.player && a.camp && (a.camp.men || []).includes(i)); // 여러 곳 치러 나가 있는 사람
   function fought(S, ids) { for (const i of ids) { const u = unitOf(S, i); if (u) u.f = (u.f || 0) + 1; } }
   function lose(S, ids) { const N = me_(S); if (!N || !N.units) return 0; const n = N.units.length, gone = N.units.filter(u => ids.includes(u.m)).map(u => u.i); N.units = N.units.filter(u => !gone.includes(u.i)); for (const q of N.uq || []) if (gone.includes(q.rep)) delete q.rep; N.uq = (N.uq || []).filter(q => !gone.includes(q.up)); return n - N.units.length; }
   const leadMax = p => 3 + (ISLE.People && ISLE.People.stars ? ISLE.People.stars(p) : 0);
   // ── 군사 판의 모든 숫자
   function info(S) {
-    const N = me_(S); if (!N) return null; const l = units(S, N), n = seats(S, N.id), q = N.uq || [], sl = slots(S, N), full = empty(S, N) < 1, P = m => W().price(m), I = W().income(S, N.id), one = per(S, N), old = olds(S, N);
+    const N = me_(S); if (!N) return null; const l = units(S, N), n = seats(S, N.id), q = N.uq || [], sl = slots(S, N), full = empty(S, N) < 1, P = m => W().price(m), I = W().income(S, N.id), one = per(S, N), old = olds(S, N), nowQ = busyQ(S, N);
     return { on: on(), seats: n, used: l.length, empty: empty(S, N), full, per: Math.round(one), army: Math.round(N.army), era: N.era, slots: sl, auto: N.uauto !== 0, old: old.length, renew: old.length ? P(old.reduce((a, u) => a + COST[u.k] * RULE.up, 0)) : null, skill: Math.round(avgSkill(S, l) * 100),
       groups: K.map(k => { const g = l.filter(u => u.k === k); return { k, name: NAME[k], n: g.length, era: g.length ? Math.max(...g.map(u => u.e)) : N.era, old: g.filter(u => u.e < N.era).length, star: g.reduce((a, u) => Math.max(a, starOf(u, S)), 0), stars: [0, 1, 2].map(s => g.filter(u => starOf(u, S) === s).length) }; }).filter(g => g.n),
-      queue: q.map((z, i) => ({ i, k: z.k, name: NAME[z.k], up: !!z.up, rep: !!z.rep, now: i < sl, left: Math.max(1, Math.ceil(z.left - 1e-6)), pct: Math.round((1 - z.left / z.all) * 100) })),
+      queue: q.map((z, i) => ({ i, k: z.k, name: NAME[z.k], up: !!z.up, rep: !!z.rep, now: nowQ.includes(z), left: Math.max(1, Math.ceil(z.left - 1e-6)), pct: Math.round((1 - z.left / z.all) * 100) })),
       cards: K.map(k => { const w = can(S, N, k), c = P(COST[k]), m = cap(S, N, k); return { k, name: NAME[k], title: ISLE.clsName(k, N.era), cost: c.cost, unit: c.unit, years: YEARS[k], ok: !w, why: w, no: w ? short(S, N, k) : '', win: WIN[k] || 'wall', lose: LOSE[k], n: count(S, N, k), cap: m < 99 ? m : null, folk: full ? 0 : Math.round(one), fee: Math.round(I * .2 / n * (k === 'fast' || k === 'siege' ? 1 + RULE.heavy : 1)) }; }) };
   }
-  ISLE.Units = { K, NAME, COST, YEARS, WIN, LOSE, RULE, on, seats, seatsFor, why, cap, skill, starOf, fresh, mix, units: S => units(S, me_(S)), ensure, build, share, upkeep, drill, order, cancel, dismiss, renew, auto, info, seat, unitOf, fought, lose, leadMax, forge, slots, tick };
+  ISLE.Units = { K, NAME, COST, YEARS, WIN, LOSE, RULE, on, seats, seatsFor, why, cap, skill, starOf, fresh, mix, units: S => units(S, me_(S)), ensure, build, share, upkeep, drill, order, cancel, dismiss, renew, auto, info, seat, unitOf, away, fought, lose, leadMax, forge, slots, tick };
   if (ISLE.addSys) ISLE.addSys({ name: 'units', order: 11.5, tick(S, dt) { tick(S, dt); } });
 })(typeof window !== 'undefined' ? window : globalThis);

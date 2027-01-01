@@ -198,14 +198,14 @@
   }
 
   /* ───────── 싸움터 그리기 ───────── */
-  const FLAT = { plain: '#9dab62', grass: '#7fa852', forest: '#4c7a42', hill: '#a89a62', water: '#3f86a8', bridge: '#9c7446', road: '#c4a672', wall: '#8b8a94', gate: '#8a6238', stairs: '#a5a3a6', house: '#a86a44', sand: '#dcc894', snow: '#e4ecf0', rock: '#77747c', camp: '#b98d4f', throne: '#c8604a', trench: '#6b5238', wire: '#8e8a72', rubble: '#8f867a', street: '#a8a39c' };
+  const FLAT = { plain: '#9dab62', grass: '#7fa852', forest: '#4c7a42', hill: '#a89a62', water: '#3f86a8', bridge: '#9c7446', deck: '#8a5f38', road: '#c4a672', wall: '#8b8a94', gate: '#8a6238', stairs: '#a5a3a6', house: '#a86a44', sand: '#dcc894', snow: '#e4ecf0', rock: '#77747c', camp: '#b98d4f', throne: '#c8604a', trench: '#6b5238', wire: '#8e8a72', rubble: '#8f867a', street: '#a8a39c' };
   function layout() { // 정수 배율이 많이 남으면 한 배 크게 그려 살짝 줄여 보임(작은 폰에서 칸이 작아지지 않게)
     const v = V, r = v.fieldEl.getBoundingClientRect(), D0 = dpr(), fit = Math.min(r.width * D0 / 256, r.height * D0 / 320); let s = Math.max(1, Math.floor(fit + .02)), D = D0; if (fit / s > 1.09) { s++; D = D0 * s / fit; }
     const W = Math.max(1, Math.round(r.width * D)), H = Math.max(1, Math.round(r.height * D)); v.s = s; v.D = D; v.cv.style.imageRendering = D === D0 ? '' : 'auto';
     v.cv.width = W; v.cv.height = H; v.cv.style.width = W / D + 'px'; v.cv.style.height = H / D + 'px'; v.T = 32 * v.s; v.ox = Math.floor((W - 8 * v.T) / 2); v.oy = Math.floor((H - 10 * v.T) / 2); v.mx = Math.ceil(Math.max(0, v.ox) / v.T); v.my = Math.ceil(Math.max(0, v.oy) / v.T); ground(); refresh(); drawMap();
   }
   function ground() {
-    const v = V, B = v.B, w = 8 + 2 * v.mx, h = 10 + 2 * v.my, t = [], era = Math.max(B.era.att, B.era.def); const EDGE = { gate: 'plain', house: 'grass', throne: 'plain', camp: 'plain', bridge: 'water', stairs: 'plain' };
+    const v = V, B = v.B, w = 8 + 2 * v.mx, h = 10 + 2 * v.my, t = [], era = Math.max(B.era.att, B.era.def); const EDGE = { gate: 'plain', house: 'grass', throne: 'plain', camp: 'plain', bridge: 'water', deck: 'water', stairs: 'plain' };
     for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const a = x - v.mx, b = y - v.my, q = B.tiles[clamp(b, 0, 9) * 8 + clamp(a, 0, 7)]; t.push(a >= 0 && b >= 0 && a < 8 && b < 10 ? q : EDGE[q] || q); }
     v.g = v.g && v.g.width === w * 32 && v.g.height === h * 32 ? v.g : blank(w * 32, h * 32); const x = cx(v.g); x.imageSmoothingEnabled = false;
     for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) { const c = art('tileAt', t, w, h, i, j, { season: B.season, era }); if (c) x.drawImage(c, i * 32, j * 32); else flat(x, t[j * w + i], i, j); }
@@ -398,7 +398,7 @@
   const pct = v => (v < 1 ? '−' : '+') + Math.round(Math.abs(v - 1) * 100) + '%', fleeLoss = () => { try { const B = BT().clone(V.B); BT().flee(B, V.me); const l = V.me === 'att' ? B.over.lossA : B.over.lossD; return ` 지금 물러나면 병사 ${Math.round(l * 100)}%를 잃어요.`; } catch (e) { console.error('물러나기 셈', e); return ''; } }; // 베낀 판에서 정말 물러나 봄
   const runAway = () => { const v = V; v.st = 'busy'; drop(); BT().flee(v.B, v.me); finish(); };
   function askBoss() { // 우리 대장이 쓰러짐: 바로 지지 않음
-    const v = V, B = v.B; drop(); if (v.auto) { if (BT().fightOn(B)) { BT().stand(B); v.st = 'busy'; refresh(); return run(); } BT().flee(B, B.ask); return finish(); } const b = B.units.filter(u => u.side === v.me && u.boss)[0]; refresh(); pop(el('div', { cls: 'bv-why2' }, b ? face(b, 96, 'sad') : null, el('p', {}, el('b', { css: 'font:400 var(--f20)/1.3 var(--title)' }, b ? `${J(b.name, '이', '가')} 쓰러졌어요` : '대장이 쓰러졌어요')), el('p', {}, '이어받을 부장이 없어요.')), [!v.undone && v.turn0 ? ['한 차례 되돌리기', () => back(v.turn0), 'main', 'bv-back'] : null, ['끝까지 싸우기', () => { BT().stand(B); v.st = 'busy'; refresh(); B.side === v.me ? next() : run(); }, 'pale', 'bv-stand'], ['물러나기', runAway, 'pale', 'bv-run']].filter(Boolean), true).classList.add('ask');
+    const v = V, B = v.B; drop(); if (!v.auto && BT().fightOn(B)) { BT().stand(B); v.st = 'busy'; refresh(); say2('장수가 없어도 끝까지 싸워요!').then(() => { if (V === v) { sync(); B.side === v.me ? next() : run(); } }); return; } /* 우리 수가 안 밀리면 묻지 않음. 밀릴 때만 물음 */ if (v.auto) { if (BT().fightOn(B)) { BT().stand(B); v.st = 'busy'; refresh(); return run(); } BT().flee(B, B.ask); return finish(); } const b = B.units.filter(u => u.side === v.me && u.boss)[0]; refresh(); pop(el('div', { cls: 'bv-why2' }, b ? face(b, 96, 'sad') : null, el('p', {}, el('b', { css: 'font:400 var(--f20)/1.3 var(--title)' }, b ? `${J(b.name, '이', '가')} 쓰러졌어요` : '대장이 쓰러졌어요')), el('p', {}, '이어받을 부장이 없어요.')), [!v.undone && v.turn0 ? ['한 차례 되돌리기', () => back(v.turn0), 'main', 'bv-back'] : null, ['끝까지 싸우기', () => { BT().stand(B); v.st = 'busy'; refresh(); B.side === v.me ? next() : run(); }, 'pale', 'bv-stand'], ['물러나기', runAway, 'pale', 'bv-run']].filter(Boolean), true).classList.add('ask');
   }
 
   /* ───────── 차례 돌리기 ───────── */

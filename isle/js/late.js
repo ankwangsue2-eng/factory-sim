@@ -2,12 +2,12 @@
 //  ① 짧은 세월: 1780년 뒤에도 지도자가 바뀌면 유언(임기 말) 뒤 몇 해 훌쩍. 우리 전쟁·예고·긴장 60이면 그 해에 멈춤
 (function (root) {
   const ISLE = root.ISLE = root.ISLE || {}, cl = (v, a, b) => v < a ? a : v > b ? b : v, J = (w, a, b) => ISLE.josa(w, a, b), P = () => ISLE.People, W = () => ISLE.World;
-  const V = { from: 1780, mid: 1900, end: 2008, gapA: 16, gapB: 8, ticks: 16 };
+  const V = { from: 1780, mid: 1900, last: 2008, end: 2018, gapA: 16, gapB: 8, gapC: 6 /* 2008년 뒤 */, ticks: 16 };
   const st = S => { const f = S.flags = S.flags || {}; return f.late = f.late || { v: 1 }; }, nat = (S, i) => S.nations[i], alive = S => S.nations.filter(n => n.alive), me = S => S.player >= 0 ? nat(S, S.player) : null, gap = S => !!S.clock && (S.clock.mode === 'gap' || !!S.clock.hold);
 
   /* ───────── ① 짧은 세월 ───────── */
   const gap0 = ISLE.gapYears; ISLE.GAP_END = V.end; ISLE.GAP_TICKS = V.ticks;
-  ISLE.gapYears = y => y < V.from ? gap0(y) : y < V.mid ? V.gapA : y <= V.end ? V.gapB : 0; // 평균. 실제는 0.6~1.4배
+  ISLE.gapYears = y => y < V.from ? gap0(y) : y < V.mid ? V.gapA : y <= V.last ? V.gapB : y <= V.end ? V.gapC : 0; // 평균. 실제는 0.6~1.4배
   ISLE.gapTerm = S => S.year >= V.from && S.year <= V.end; // 살아서 물러나도(임기 말) 세월이 흐름
   function stop(S, why) { const c = S.clock; if (c.mode !== 'gap' || S.year < V.from || c.stop) return false; c.stop = why; c.left = 1; return true; } // 이번 tick 뒤에 세월이 끝남
   ISLE.on('war', w => { const S = ISLE.S; if (S && w && (w.a === S.player || w.b === S.player)) stop(S, '전쟁이 나서'); });
@@ -15,10 +15,10 @@
   ISLE.on('era-gap-end', () => { const S = ISLE.S, c = S && S.clock; if (!c) return; if (c.stop && c.recap) c.recap.push(`${c.stop} 세월이 여기서 멈췄다.`); delete c.stop; });
   // 유언 카드: 왕이 아니라 뽑힌 지도자가 물러날 때는 임기 말로
   const E0 = ISLE.Events, will0 = E0 && E0.willCard;
-  if (will0) E0.willCard = (S, id, R) => { const ok = will0(S, id, R); if (!ok || S.year < V.from) return ok; const c = S.pending[S.pending.length - 1], p = S.people.find(q => q.id === id), n = me(S); if (!c || c.kind !== 'will' || !p || !n) return ok; const live = p.died == null, yr = S.year < V.mid ? '열 해에서 스무 해쯤' : '다섯 해에서 열 해쯤'; if (live) { c.title = `${p.name}의 임기가 끝나요`; c.text = `${J(p.name, '이', '가')} 자리에서 물러난다. 다음 사람에게 한 가지를 부탁한다.`; c.art = 'vote'; } c.text += ` 그 뒤 ${yr}가 훌쩍 지나간다.`.replace('해쯤가', '해쯤이'); return ok; };
+  if (will0) E0.willCard = (S, id, R) => { const ok = will0(S, id, R); if (!ok || S.year < V.from) return ok; const c = S.pending[S.pending.length - 1], p = S.people.find(q => q.id === id), n = me(S); if (!c || c.kind !== 'will' || !p || !n) return ok; const live = p.died == null, yr = S.year < V.mid ? '열 해에서 스무 해쯤' : S.year <= V.last ? '다섯 해에서 열 해쯤' : '네 해에서 여덟 해쯤'; if (live) { c.title = `${p.name}의 임기가 끝나요`; c.text = `${J(p.name, '이', '가')} 자리에서 물러난다. 다음 사람에게 한 가지를 부탁한다.`; c.art = 'vote'; } c.text += ` 그 뒤 ${yr}가 훌쩍 지나간다.`.replace('해쯤가', '해쯤이'); return ok; };
 
   /* ───────── ② 두 편으로 갈린 섬 ───────── 난수 없는 셈은 camps(S), 상태는 L.arm(군사 늘리기 몫) L.side{나라:{s,y}} L.mine(-1 검은 1 흰 0 가운데) L.war L.cool */
-  const C = { start: 5, big: 25, tie: 6, lean: 10, hot: 60, warm: 30, up: 1, down: 1.5, armMax: 30, armMin: -25, keep: 20, calm: 8, cost: .1, wait: 3, calmWait: 5, rest: 25, sell: .03, most: 6 };
+  const C = { start: 5, big: 25, tie: 6, lean: 10, hot: 60, warm: 30, up: 1, down: 1.5, armMax: 30, armMin: -25, keep: 20, calm: 8, cost: .1, wait: 3, calmWait: 5, rest: 25, sell: .03, most: 6, force: 15 };
   const like = (S, a, b) => W().rel(S, a, b).like, land = (S, l) => l.reduce((t, n) => t + (n.land || 0), 0), income = (S, i) => W().income ? W().income(S, i) : 0;
   function camps(S) { // → null 또는 {a,b 우두머리 번호, black:[], white:[], none:[], hate, big, tie, arm, tens, share}
     const L = st(S), all = alive(S), free = all.filter(n => !(n.vassalOf >= 0 && nat(S, n.vassalOf).alive)); if (free.length < 3) return null; const A = free.slice().sort((x, y) => y.land - x.land || x.id - y.id)[0], foes = free.filter(n => n !== A && like(S, n.id, A.id) < 0).sort((x, y) => y.land - x.land || x.id - y.id), T = land(S, all); if (!foes.length || L.war && L.war.over) return null;
@@ -43,7 +43,9 @@
   }
   function campTick(S, dt, R) {
     const L = st(S); if (L.war) { const ws = (S.flags.ppl || {}).wars || [], left = ws.filter(w => L.war.ids.includes(w.id)); if (left.length && S.year - L.war.y > 9) for (const w of left) if (w.a !== S.player && w.b !== S.player) P().api.peace(S, w, R); if (!left.length) { const q = L.war; delete L.war; L.cool = S.year + C.rest; L.arm = C.armMin; L.side = {}; for (const a of q.black) for (const b of q.white) if (nat(S, a).alive && nat(S, b).alive) P().api.why(S, a, b, '큰 전쟁 뒤 마주 앉음', 20); W().log(S, { t: `${Math.max(1, Math.round(S.year - q.y))}년 만에 두 편이 한 탁자에 앉아 종이에 이름을 적었다.`, k: 'peace', n: q.black.concat(q.white).filter(i => nat(S, i).alive), big: 2 }); ISLE.emit('late', { k: 'peace' }); } return; }
-    if (!on(S)) return; const c = camps(S), era6 = alive(S).some(n => n.era >= 6); if (!c) { L.arm = (L.arm || 0) * Math.exp(-dt * .1); return; } const base = c.hate + c.big + c.tie; { const v = L.arm || 0; L.arm = cl(base > C.warm && !era6 ? v + C.up * dt : v > 0 ? Math.max(0, v - C.down * dt) : Math.min(0, v + C.down * dt), C.armMin, C.armMax); } /* 뜨거우면 해마다 군사를 늘리고, 식으면(현대에도) 0으로 돌아감 */ const sl = S.player >= 0 && me(S).alive && L.mine === 0 && sellInfo(S); if (sl && sl.pct) me(S).gold += income(S, S.player) * sl.pct / 100 * dt;
+    if (!on(S)) return; if (L.onY == null) L.onY = S.year; if (!L.rift && S.year - L.onY >= C.force && !camps(S) && !(L.war && L.war.over)) { // 대전 15년째에도 두 편이 없으면 가장 큰 두 나라가 다툼
+      const l = alive(S).filter(n => !(n.vassalOf >= 0 && nat(S, n.vassalOf).alive)).sort((x, y) => y.land - x.land || x.id - y.id), A = l[0], B = l.slice(1).find(n => W().rel(S, n.id, A.id).state !== 'ally') || l[1]; if (l.length > 2 && B) { L.rift = S.year; P().api.why(S, B.id, A.id, '뱃길과 관세를 두고 다툼', -(Math.max(0, like(S, B.id, A.id)) + 20) / .6); W().log(S, { t: `${J(A.name, '과', '와')} ${J(B.name, '이', '가')} 뱃길과 관세를 두고 등을 돌렸다. 이웃들이 어느 쪽에 설지 수군거린다.`, k: 'peace', n: [A.id, B.id], big: 2 }); } }
+    const c = camps(S), era6 = alive(S).some(n => n.era >= 6); if (!c) { L.arm = (L.arm || 0) * Math.exp(-dt * .1); return; } const base = c.hate + c.big + c.tie; { const v = L.arm || 0; L.arm = cl(base > C.warm && !era6 ? v + C.up * dt : v > 0 ? Math.max(0, v - C.down * dt) : Math.min(0, v + C.down * dt), C.armMin, C.armMax); } /* 뜨거우면 해마다 군사를 늘리고, 식으면(현대에도) 0으로 돌아감 */ const sl = S.player >= 0 && me(S).alive && L.mine === 0 && sellInfo(S); if (sl && sl.pct) me(S).gold += income(S, S.player) * sl.pct / 100 * dt;
     if (c.tens > C.hot && !(L.cool > S.year)) { if (!L.told) { L.told = 1; ISLE.emit('late', { k: 'hot', c }); stop(S, '섬의 긴장이 높아져서'); } if (!era6 && !gap(S) && Math.floor(S.year) !== Math.floor(S.year - dt) && R.chance((c.tens - C.hot) / 100)) ignite(S, c, R); } else if (c.tens < C.hot - 5) L.told = 0;
   }
   function tick(S, dt, R) { const L = st(S), n = me(S); campTick(S, dt, R); if (gap(S)) { if (n && S.year >= V.from && W().warnings) { let l = []; try { l = W().warnings(); } catch (e) { } const k = l.filter(w => w.lv > 1).map(w => w.k + w.id).sort().join(); if (k && L.wk != null && k !== L.wk && l.length) stop(S, '나쁜 낌새가 보여서'); L.wk = k; } } else if (S.tick % 4 === 0) { let l = []; try { l = n && W().warnings ? W().warnings() : []; } catch (e) { } L.wk = l.filter(w => w.lv > 1).map(w => w.k + w.id).sort().join(); } }

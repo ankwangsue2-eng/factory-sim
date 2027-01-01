@@ -1,20 +1,41 @@
-// 큰 땅: ISLE.Big. 스위치 ISLE.BIGMAP(0이면 지금 섬만 고를 수 있음. 이미 만든 큰 땅은 스위치와 상관없이 열림)
-// world.js 가 땅을 만들 때 shape()만 부름. 크기 없는 저장은 모두 지금 섬(96×112)
-(function (root) {
-  const ISLE = root.ISLE = root.ISLE || {}; if (ISLE.BIGMAP == null) ISLE.BIGMAP = 0;
-  const SIZES = {
-    small: { k: 'small', name: '섬', w: 96, h: 112, start: 5, towns: 62, say: '지금까지 하던 크기예요' },
-    big: { k: 'big', name: '큰 대륙', w: 144, h: 168, start: 7, towns: 96, say: '땅이 두 배 넘게 넓어요' },
-    earth: { k: 'earth', name: '여러 대륙', w: 160, h: 192, start: 8, towns: 112, say: '바다를 사이에 둔 대륙 다섯이에요' }
-  };
-  const of = k => SIZES[k] || SIZES.small, NUM = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
-  // 둥근 덩이들을 돌려줌: blobs [x, y, 반지름, 대륙 번호]. 다른 대륙끼리는 world.js 가 사이를 바다로 가름
-  function shape(k, R, W, H, blobs, bites) {
-    if (k !== 'earth') { const a = W / 96, b = H / 112, c = Math.sqrt(a * b); for (const q of blobs.concat(bites)) { q[0] *= a; q[1] *= b; q[2] *= c; } return null; }
-    blobs.length = bites.length = 0; const sites = [[.27, .2], [.74, .25], [.27, .55], [.75, .59], [.46, .85]], size = [1.14, 1, .96, .86, .74]; if (R.chance(.5)) for (const s of sites) s[0] = 1 - s[0]; if (R.chance(.5)) for (const s of sites) s[1] = 1 - s[1];
-    for (let i = 4; i; i--) { const j = R.int(i + 1); [size[i], size[j]] = [size[j], size[i]]; }
-    sites.forEach((s, c) => { let x = (s[0] + R.range(-.03, .03)) * W, y = (s[1] + R.range(-.03, .03)) * H, a = R.range(0, 6.283); const r = size[c] * W * .145; blobs.push([x, y, r, c]); const n = 3 + R.int(3); for (let q = 0; q < n; q++) { a += R.range(1, 2.6); const d = r * R.range(.65, 1.1); blobs.push([x + Math.cos(a) * d, y + Math.sin(a) * d * 1.1, r * R.range(.4, .72), c]); } if (R.chance(.6)) { const b = R.range(0, 6.283); for (let q = 0; q < 4; q++) bites.push([x + Math.cos(b) * (r * 1.3 - q * 4), y + Math.sin(b) * (r * 1.3 - q * 4), 8 - q]); } });
-    return { desc: '큰 바다가 다섯 대륙을 갈라놓았다' };
-  }
-  ISLE.Big = { SIZES, of, shape, num: n => NUM[n] || n, on: () => !!ISLE.BIGMAP, list: () => ISLE.BIGMAP ? Object.values(SIZES) : [SIZES.small], dims: s => s && s.w && s.h ? [s.w, s.h] : [96, 112] };
-})(typeof window !== 'undefined' ? window : globalThis);
+// 땅 종류: ISLE.Big. 스위치 ISLE.BIGMAP(0이면 지금 섬만 고름. 이미 만든 땅은 스위치와 상관없이 열림)
+// world.js 의 makeLand 가 shape()와 아래 숫자를 읽음. 크기 없는 저장은 모두 지금 섬(96×112)
+// 숫자: land 땅 몫, cold 추위(높을수록 넓게 눈), dry 모래 몫, wood 숲 몫, ridge 산줄기 곱, mt 산 몫, riv 강 문턱 곱(작을수록 강이 많음), sep 덩이끼리 사이를 바다로, pole 위아래가 모두 추움, wide 배로 다니는 땅
+var ISLE_BIG_LAND = function (root) {
+  const ISLE = root.ISLE = root.ISLE || {}; if (ISLE.BIGMAP == null) ISLE.BIGMAP = 0; const TAU = 6.2832, cos = Math.cos, sin = Math.sin, K = [];
+  const add = (k, name, w, h, start, towns, say, o, f) => K.push(Object.assign({ k, name, w, h, start, towns, say, f }, o));
+  // 도우미: 덩이 b(x, y, 반지름, 묶음) 자리는 0~1, 반지름은 너비 몫
+  const tools = (R, W, H, B, I) => { const b = (x, y, r, g = 0) => B.push([x * W, y * H, r * W, g]), bite = (x, y, r) => I.push([x * W, y * H, r * W]), line = (x0, y0, x1, y1, r0, r1, g = 0) => { const n = Math.ceil(Math.hypot((x1 - x0) * W, (y1 - y0) * H) / (Math.min(r0, r1) * W * .5)) + 1; for (let i = 0; i <= n; i++) { const t = i / n; b(x0 + (x1 - x0) * t, y0 + (y1 - y0) * t, r0 + (r1 - r0) * t, g); } }, lump = (x, y, r, g = 0, n = 4) => { b(x, y, r, g); let a = R.range(0, TAU); for (let i = 0; i < n; i++) { a += R.range(1, 2.6); const d = r * R.range(.6, 1.05); b(x + cos(a) * d, y + sin(a) * d * W / H, r * R.range(.4, .72), g); } }; return { b, bite, line, lump }; };
+  add('small', '섬', 96, 112, 5, 62, '지금까지 하던 섬이에요. 모양은 매번 달라요', {}, null);
+  add('tiny', '작은 섬', 72, 84, 3, 26, '셋이서 금방 만나요', { land: [.42, .5] }, (R, t) => { t.lump(.5, .5, .3, 0, 5); });
+  add('big', '큰 대륙', 144, 168, 7, 96, '땅이 두 배 넘게 넓어요', { land: [.42, .5], edge: 24 }, (R, t) => { t.lump(.5, .48, .27, 0, 7); for (let i = 0; i < 3; i++) { const a = R.range(0, TAU); t.bite(.5 + cos(a) * .42, .5 + sin(a) * .42, .1); } });
+  add('earth', '여러 대륙', 160, 192, 8, 112, '대륙 다섯을 배로 오가요', { land: [.3, .35], cold: [.3, .6], sep: .95, pole: 1, wide: 1 }, (R, t) => { const s = [[.27, .2], [.74, .25], [.27, .55], [.75, .59], [.46, .85]], z = [1.14, 1, .96, .86, .74]; const fx = R.chance(.5), fy = R.chance(.5); for (let i = 4; i; i--) { const j = R.int(i + 1); [z[i], z[j]] = [z[j], z[i]]; } s.forEach((p, g) => t.lump((fx ? 1 - p[0] : p[0]) + R.range(-.03, .03), (fy ? 1 - p[1] : p[1]) + R.range(-.03, .03), z[g] * .15, g, 3 + R.int(3))); });
+  add('long', '긴 땅', 80, 192, 5, 60, '위아래로만 길어 이웃이 둘뿐이에요', { land: [.34, .42], ridge: 1.6 }, (R, t) => { const a = R.range(.06, .16) * (R.chance(.5) ? 1 : -1), p = R.range(0, TAU); let x = null, y; for (let i = 0; i <= 10; i++) { const Y = .07 + i * .086, X = .5 + sin(p + i * .7) * a; if (x != null) t.line(x, y, X, Y, .17, .17 + R.range(-.03, .05)); x = X; y = Y; } });
+  add('wide', '옆으로 긴 땅', 176, 88, 6, 62, '왼쪽 끝과 오른쪽 끝이 아주 멀어요', { land: [.36, .44], ridge: 1.4 }, (R, t) => { let x = null, y; const p = R.range(0, TAU); for (let i = 0; i <= 9; i++) { const X = .08 + i * .093, Y = .5 + sin(p + i * .8) * .12; if (x != null) t.line(x, y, X, Y, .075, .075 + R.range(-.01, .025)); x = X; y = Y; } });
+  add('ring', '고리 땅', 144, 160, 6, 70, '가운데 바다를 빙 두른 가는 땅이에요', { land: [.26, .31], warp: .7 }, (R, t) => { const g = R.range(.3, .6), s = R.range(0, TAU); for (let i = 0; i <= 30; i++) { const a = s + g / 2 + (TAU - g) * i / 30; t.b(.5 + cos(a) * .35, .5 + sin(a) * .36, R.range(.07, .09)); } t.b(.5, .5, .045); });
+  add('inner', '가운데 바다', 144, 160, 7, 92, '너른 땅 한가운데에 바다가 있어요', { land: [.5, .56], edge: 16 }, (R, t) => { for (let i = 0; i < 14; i++) { const a = TAU * i / 14; t.b(.5 + cos(a) * .27, .5 + sin(a) * .28, .19); } t.b(.5, .5, .12); for (let i = 0; i < 4; i++) t.bite(.5 + R.range(-.06, .06), .5 + R.range(-.08, .08), .17); const a = R.range(0, TAU); for (let i = 2; i < 9; i++) t.bite(.5 + cos(a) * i * .06, .5 + sin(a) * i * .06, .035); });
+  add('lakes', '호수의 땅', 128, 144, 6, 76, '크고 작은 호수가 아주 많아요', { land: [.46, .52], wood: [.4, .5], riv: .7, warp: .6 }, (R, t) => { t.lump(.5, .5, .36, 0, 6); for (let i = 0; i < 15; i++) { const a = i * 2.4, d = .06 + .29 * Math.sqrt((i + .5) / 15); t.bite(.5 + cos(a) * d * 1.05, .5 + sin(a) * d * 1.05, R.range(.035, .068)); } });
+  add('crumbs', '흩어진 섬들', 160, 176, 7, 78, '작은 섬이 스무 개 넘게 흩어져 있어요', { land: [.22, .26], sep: .5, wide: 1, warp: .6, ridge: .6, least: .025 }, (R, t) => { let g = 0; for (let y = 0; y < 6; y++) for (let x = 0; x < 5; x++) { if (R.chance(.1)) continue; t.lump(.13 + x * .185 + (y & 1 ? .04 : -.02) + R.range(-.03, .03), .1 + y * .16 + R.range(-.025, .025), R.range(.036, .075), g++, 2); } });
+  add('twin', '둘로 나뉜 땅', 144, 168, 6, 88, '긴 바닷길이 땅을 둘로 갈랐어요', { land: [.4, .46], sep: 1.1, wide: 1 }, (R, t) => { const s = R.chance(.5) ? 1 : -1; for (let i = 0; i < 5; i++) { const y = .14 + i * .18, m = .5 + s * sin(i * 1.1) * .07; t.b(m - .27, y, .2, 0); t.b(m + .27, y, .2, 1); } });
+  add('four', '네 모퉁이', 160, 176, 8, 104, '네 땅이 열십자 바다를 사이에 두었어요', { land: [.38, .43], sep: .8, wide: 1 }, (R, t) => { [[.25, .25], [.75, .25], [.25, .75], [.75, .75]].forEach((p, g) => t.lump(p[0], p[1], .18, g, 5)); });
+  add('bands', '층층 땅', 144, 176, 7, 88, '옆으로 누운 세 땅이 층층이 있어요', { land: [.34, .4], sep: .85, wide: 1 }, (R, t) => { for (let g = 0; g < 3; g++) { const y = .17 + g * .33, s = R.range(-.05, .05); t.line(.14, y + s, .5, y - s, .1, .12, g); t.line(.5, y - s, .86, y + s, .12, .1, g); } });
+  add('fingers', '손가락 땅', 144, 168, 7, 84, '가늘고 긴 곶이 사방으로 뻗었어요', { land: [.28, .33], warp: .8 }, (R, t) => { t.b(.5, .5, .13); const n = 6 + R.int(3), s = R.range(0, TAU); for (let i = 0; i < n; i++) { const a = s + TAU * i / n + R.range(-.12, .12), l = R.range(.36, .45); t.line(.5, .5, .5 + cos(a) * l, .5 + sin(a) * l, .065, .04); } });
+  add('moon', '초승달 땅', 128, 160, 6, 66, '커다란 만을 안은 굽은 땅이에요', { land: [.27, .33] }, (R, t) => { const s = R.pick([0, 1.57, 3.14, 4.71]) + R.range(-.3, .3), c = .5 - cos(s + 1.9) * .08, d = .5 - sin(s + 1.9) * .08; for (let i = 0; i <= 18; i++) { const a = s + 3.8 * i / 18; t.b(c + cos(a) * .33, d + sin(a) * .34, .04 + .13 * sin(Math.PI * i / 18)); } });
+  add('spiral', '소용돌이 땅', 160, 160, 7, 84, '빙글빙글 말린 땅이에요. 배가 빨라요', { land: [.3, .34], warp: .45 }, (R, t) => { const s = R.range(0, TAU), d = R.chance(.5) ? 1 : -1; for (let i = 0; i <= 60; i++) { const u = i / 60, a = s + d * u * TAU * 1.75, r = .05 + .37 * u; t.b(.5 + cos(a) * r, .5 + sin(a) * r, .045 + .02 * u); } });
+  add('chain', '잘록한 땅', 112, 192, 6, 76, '넓은 들 넷이 좁은 길목으로 이어져요', { land: [.34, .4] }, (R, t) => { let x = null, y; const s = R.chance(.5) ? 1 : -1; for (let i = 0; i < 4; i++) { const X = .5 + s * (i & 1 ? .15 : -.15), Y = .13 + i * .245; t.lump(X, Y, .2, 0, 3); if (x != null) t.line(x, y, X, Y, .05, .05); x = X; y = Y; } });
+  add('crown', '큰 섬과 작은 섬들', 160, 176, 7, 92, '큰 섬 둘레를 작은 섬들이 에워쌌어요', { land: [.27, .32], sep: .6, wide: 1, least: .03 }, (R, t) => { t.lump(.5, .5, .19, 0, 5); const n = 9 + R.int(3), s = R.range(0, TAU); for (let i = 0; i < n; i++) { const a = s + TAU * i / n; t.lump(.5 + cos(a) * .41, .5 + sin(a) * .41, R.range(.045, .07), i + 1, 2); } });
+  add('desert', '모래의 땅', 144, 144, 6, 64, '강가가 아니면 온통 모래예요', { land: [.48, .55], cold: [-.4, -.2], dry: [.58, .68], wood: [.04, .07], riv: .8, mt: [.05, .09], edge: 20 }, (R, t) => { t.lump(.5, .5, .32, 0, 6); });
+  add('snow', '눈의 땅', 128, 144, 5, 60, '남쪽 끝만 따뜻해요', { land: [.42, .5], cold: [1.5, 1.9], wood: [.45, .55] }, (R, t) => { t.lump(.5, .5, .3, 0, 6); });
+  add('ice', '얼음 바다', 144, 144, 6, 66, '언 바다에 섬들이 떠 있어요', { land: [.25, .3], cold: [1.2, 1.5], sep: .55, wide: 1, least: .035, ice: 1 }, (R, t) => { let g = 0; for (let i = 0; i < 11; i++) { const a = i * 2.4, d = .42 * Math.sqrt((i + .4) / 11); t.lump(.5 + cos(a) * d, .5 + sin(a) * d, R.range(.07, .11), g++, 2); } });
+  add('jungle', '숲의 땅', 128, 144, 6, 74, '어디를 봐도 나무예요', { land: [.44, .5], cold: [-.5, -.3], dry: [0, .01], wood: [.8, .88], mt: [.04, .08], riv: .6 }, (R, t) => { t.lump(.5, .5, .31, 0, 7); });
+  add('plain', '너른 들', 144, 144, 7, 96, '산이 거의 없어 어디로든 갈 수 있어요', { land: [.5, .56], cold: [0, .1], dry: [0, .02], wood: [.08, .14], ridge: 0, mt: [.003, .006], hill: [.03, .05], edge: 16 }, (R, t) => { t.lump(.5, .5, .34, 0, 6); });
+  add('walls', '산으로 갈린 땅', 144, 168, 7, 84, '높은 산줄기가 골짜기마다 나라를 나눠요', { land: [.44, .5], ridge: 3, rlen: 1.7, mt: [.24, .3], hill: [.38, .46], edge: 20 }, (R, t) => { t.lump(.5, .5, .3, 0, 7); });
+  add('fire', '불의 섬', 112, 120, 5, 52, '가운데 큰 산에서 강이 사방으로 흘러요', { land: [.4, .46], ridge: 0, peak: 1, mt: [.12, .16], volc: 1, warp: .6 }, (R, t) => { t.b(.5, .5, .4); for (let i = 0; i < 6; i++) t.b(.5 + cos(i * 1.05) * .2, .5 + sin(i * 1.05) * .2, .2); });
+  add('rivers', '큰 강의 땅', 128, 160, 6, 84, '큰 강이 여러 갈래로 땅을 적셔요', { land: [.48, .54], riv: .34, big: .42, dry: [0, .03], wood: [.2, .3], mt: [.05, .08], ridge: .7 }, (R, t) => { t.lump(.5, .5, .33, 0, 6); });
+  add('marsh', '늪의 땅', 128, 144, 5, 60, '물가가 너덜너덜하고 늪이 많아요', { land: [.36, .42], wood: [.55, .65], swamp: 1, ridge: .3, mt: [.01, .03], riv: .5, warp: 1.9, rough: 1.7 }, (R, t) => { for (let i = 0; i < 9; i++) { const a = i * 2.4, d = .3 * Math.sqrt(i / 9); t.b(.5 + cos(a) * d, .5 + sin(a) * d, .14); } });
+  add('climes', '눈과 모래의 땅', 112, 192, 7, 82, '위는 눈밭, 아래는 사막이에요', { land: [.44, .5], cold: [.9, 1.1], south: 1, wood: [.28, .36], dry: [.16, .2] }, (R, t) => { t.line(.5, .17, .5, .83, .31, .31); for (let i = 0; i < 6; i++) t.b(.5 + R.range(-.2, .2), .12 + i * .15, .2); });
+  const by = {}; for (const z of K) by[z.k] = z; const NUM = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열'];
+  function shape(z, R, W, H, blobs, bites) { blobs.length = bites.length = 0; z.f(R, tools(R, W, H, blobs, bites)); }
+  ISLE.Big = { KINDS: K, of: k => by[k] || by.small, shape, num: n => NUM[n] || n, on: () => !!ISLE.BIGMAP, list: () => ISLE.BIGMAP ? K : [by.small], wide: S => !!(S && S.size && by[S.size] && by[S.size].wide), next: null };
+};
+ISLE_BIG_LAND(typeof window !== 'undefined' ? window : globalThis);
