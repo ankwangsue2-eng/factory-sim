@@ -41,3 +41,6 @@ body.m5.m5v:has(#m5 .v-army):before{content:"";position:fixed;inset:0;z-index:11
 @media (prefers-reduced-motion:reduce){#m5 *{animation:none!important;transition:none!important}}
 @media (max-height:640px){#m5 .c5{height:84px;padding-top:7px}#m5 .q5{margin-top:8px;font-size:25px;line-height:32px}#m5 .go5{min-height:54px;margin-top:10px}}
 #m5 .bc5{display:grid;line-height:17px;font-size:15px}#m5 .bc5 s{font-size:14px;line-height:15px;margin:0}#m5 .todo5 em.w{min-width:0;padding:0 12px;height:32px;border-radius:16px;white-space:nowrap}
+/* 옛 윗줄·아래 단추 줄은 새 메뉴에서는 안 씀(누르기만 대신 부름) */
+body.m5{--mb:0px!important}body.m5 :is(#top,#cv,#m4bar,.mapb){display:none!important}body.m5 .ld-f{bottom:0!important;height:auto!important;padding:12px 12px calc(12px + var(--sb))!important}body.m5 .ld-top{top:calc(12px + var(--st))!important}body.m5 .uwin:not(.m4u:has(.zls)){top:0!important;bottom:0!important}
+body.lfon #m5{opacity:0;pointer-events:none}body.lfon #m5 *{pointer-events:none!important}
