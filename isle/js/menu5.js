@@ -81,5 +81,5 @@
   function kitchen() { const d = D().dock(), b = $('#dock'); if (!d || d.k !== 'food' || !b || $('.kt5', b) || !me()) return; const k = 'kt' + Math.min(6, me().era); if (hasArt(k)) b.prepend(art(k, 'kt5')); }
   // 이름이 남는 순간 같은 기쁜 일: 그림 한 장, 한마디, 단추 하나. 보는 동안 시간이 멈춤
   function moment(m) { const sp = ISLE.UI.state().speed, cv = document.createElement('canvas'), pic = () => { const c = safe(() => ISLE.ART.card(m.art, me() ? me().era : 0, 1)); if (c) { cv.width = c.width; cv.height = c.height; cv.getContext('2d').drawImage(c, 0, 0); } }; cv.width = 240; cv.height = 120; pic(); /* 그림이 늦게 오면 다시 */ [300, 900, 2000, 4000].forEach(t => setTimeout(() => cv.isConnected && pic(), t)); if (sp) ISLE.UI.setSpeed(0); const shut = () => { box.remove(); if (sp && !$('#modal')) ISLE.UI.setSpeed(sp); }, box = el('div', 'mo5', el('div', 'mc5', cv, el('h1', '', m.t), m.d ? el('p', '', m.d) : null, B('go5 mid', shut, el('b', '', '좋아요')))); box.id = 'mo5'; box.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('button'); if (b) b._f(); }); document.body.append(box); }
-  ISLE.Menu5 = { moment, look, view: () => lastV, sub: k => { sub = k; look(); } };
+  ISLE.Menu5 = { moment, art, hasArt, look, view: () => lastV, sub: k => { sub = k; look(); } };
 })();
