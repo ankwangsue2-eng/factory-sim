@@ -39,5 +39,19 @@
     b.append(el('h2', '', '여섯 갈래 길'), el('div', 'gg5', f.rows.map(r => el('div', r === a ? 'on' : '', el('b', '', r.name), el('small', '', r.got != null ? '이름을 얻었어요' : `${r.need}걸음 가운데 ${r.n}걸음`), el('div', 'sr5', row(r))))), el('p', 'tp5', '길을 다 걸으면 역사책에 이름이 남아요'));
     box = el('div', '', b); box.id = 'sw5'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '길잡이'); box.addEventListener('pointerdown', e => e.stopPropagation()); document.body.append(box); return true;
   }
-  I.Study5 = { guide, culture, open, close, isOpen: () => !!box };
+  // ── 잔치와 건물: 지금 되는 것만 그림 두 칸씩. 누르면 바로 되고, 건물은 가장 큰 마을에 지음 ──
+  const FA = { festival: ['mdfeast'], relief: ['mvsoup'], market: ['csmarket', 'lfmarket'], temple: ['antemple'], univ: ['csscholar', 'teschool'], aqueduct: ['anaqueduct'], harbor: ['tesail', 'teocean'], factory: ['temfg', 'lffactory'], station: ['lftrain'], airport: ['teplane'], palace: ['csking'] };
+  function feast() {
+    const n = S() && S().nations[S().player]; if (!n || n.camp) return false; close(); safe(() => I.UI.debug.close()); sp = I.UI.state().speed; if (sp) I.UI.setSpeed(0);
+    box = el('div'); box.id = 'sw5'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '잔치'); box.addEventListener('pointerdown', e => e.stopPropagation()); document.body.append(box);
+    const M = I.Menu5, late = n.era > 3 ? 1 : 0, big = x => (x.can || []).map(i => S().cities.find(c => c.id === i)).filter(Boolean).sort((a, b) => b.pop - a.pop || a.id - b.id)[0];
+    const paint = () => {
+      const l = safe(() => W().cultureList()) || [], ok = l.filter(x => x.type === 'now' || x.ok), b = el('div', 'sb5', el('div', 'sh5', el('b', '', '잔치와 건물'), B('sx5', close, '✕')));
+      b.append(el('div', 'cg5 fe5', ok.map(x => { const c = x.type === 'city' ? big(x) : null, g = safe(() => I.Nums.get(x.k, c ? c.id : null)), q = FA[x.k] || [], art = [q[late], q[0]].find(k => k && M.hasArt(k)), t = g && g.rows && g.rows[0] ? String(g.rows[0].text).replace(/\s*\([^)]*\)/g, '') : '', name = x.k === 'relief' ? '식량 나누기' : x.name;
+        return B(x.ok ? '' : 'off', () => { if (!x.ok) return I.QolUI && I.QolUI.tell(x.why || '지금은 안 돼요'); const r = safe(() => x.type === 'now' ? W().order(x.k) : W().order('build', { city: c.id, kind: x.k })) || {}; if (r.ok === false) return I.QolUI && I.QolUI.tell(r.msg || '지금은 안 돼요'); safe(() => I.MapView.setState(S())); if (I.UI.save) I.UI.save(); close(); M.moment({ t: x.k === 'festival' ? '잔치를 열었어요' : x.k === 'relief' ? '식량을 나눠 줬어요' : `${I.josa(name, '을', '를')} 지어요`, d: x.type === 'now' ? '온 나라가 웃어요' : `${c.name}에 지어요`, art: art || 'mdfeast' }); },
+          art ? M.art(art, 'st5') : el('span', 'st5 no'), el('b', '', name), el('small', '', t), el('em', '', `${x.k === 'relief' ? '식량' : x.unit || '돈'} ${x.cost >= 1e5 ? Math.round(x.cost / 1e4) + '만' : x.cost >= 1e4 ? (x.cost / 1e4).toFixed(1).replace('.0', '') + '만' : num(x.cost)}`)); })));
+      box.replaceChildren(b); };
+    paint(); return true;
+  }
+  I.Study5 = { guide, culture, feast, open, close, isOpen: () => !!box };
 })();
