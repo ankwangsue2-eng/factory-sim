@@ -52,3 +52,5 @@ body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) 
 body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hc.p small{color:var(--up)!important}body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hc.m small{color:var(--dn)!important}
 body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pci{height:40px!important;width:48px!important}body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pci :is(.ic,canvas,.emb){width:32px!important;height:32px!important}
 body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hc.luck>span,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hc>span>*{line-height:22px!important;margin-top:0!important;margin-bottom:0!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hc.luck .q{height:22px!important;min-height:0!important}
+body.m5 #qchip{display:none!important}

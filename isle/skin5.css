@@ -350,3 +350,15 @@ body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cpt-s i
 body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .pg .btn canvas,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .pg .btn .ic{filter:brightness(0) opacity(.6)!important}
 body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #pick .card{background:var(--cell)!important;box-shadow:none!important}
 body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #pick .pips i.on{background:var(--ink)!important}
+/* ── 싸움 중 · 위 알림 자리 ── */
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #lt-band,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .lt-box{top:calc(124px + var(--st))!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h).lfon #lt-band,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h).lfon .lt-box,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h).lfon #toasts,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h).lfon #ban{visibility:hidden!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .lfight b{background:#14242ce6!important;color:#fff!important;border-radius:18px!important;padding:10px 16px!important;font-family:var(--text)!important;font-weight:600!important;font-size:15px!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .perab{min-height:48px!important}
+/* 둥근 모서리 밖이 검게 비치는 크로미움 흠을 막음(판을 따로 그리게 함) */
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .ld-s,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #mpick,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #qpick,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .cpt,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #under{opacity:.999!important}
+/* 위 줄이 없어졌으니 이름 줄을 맨 위로 */
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) #cvth{top:0!important;height:calc(52px + var(--st))!important;padding-top:var(--st)!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .smw,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h) .uwin{top:0!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) .cpt .m,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) .cpt .m *{background:var(--pt)!important;color:var(--ink)!important;font-weight:800!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) .cpt .risk{background:var(--bad-bg)!important;color:var(--ink)!important}
