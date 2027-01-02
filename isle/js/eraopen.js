@@ -8,8 +8,9 @@
 //      pct 0~100 모두 합쳐, items [아래], early 가장 이른 해, late 늦어도 열리는 해, eta 지금대로면 다 차는 해, wait 앞으로 몇 해(0이면 지금),
 //      full 다 찼나, can 지금 [열기]를 누를 수 있나, why 못 누르는 까닭 글(누를 수 있으면 ''), off 뒤처져서 받는 할인 0~40, gift 다음 선물 {at 33|66, t 글}|null }
 //    items: 재화마다 { k 'copper', name '구리', pic 큰 그림 이름, icon 작은 그림 이름, got 모은 수, need 끝 수(모두 더하면 100), have 곳 수(장사 나라 것은 0.5), full 곳 수의 끝,
+//      note 왜 모이나 한 줄(곳이 없어도 모이는 까닭, 뒤처져 배우는 몫),
 //      eta 이것만 보면 차는 해, year 한 해에 느는 수, use 어디에 쓰나 글, from [{t '벨라 마을 구리 굴', city|nation}] 지금 들어오는 곳, ways [아래] }
-//    ways(얻는 길): { k 'mine'|'trade'|'found'|'take', t 단추 글, s 작은 설명, ok 지금 되나, city 마을 번호, spot 자리 번호, x, y 지도 자리, nation 나라 번호 }  없는 칸은 undefined
+//    ways(얻는 길, 넷. 모두 막히면 할 수 있는 것 하나가 맨 앞에 더 붙음): { k 'mine'|'trade'|'found'|'take'|'grow', t 단추 글, s 작은 설명, ok 지금 되나, city 마을 번호, spot 자리 번호, x, y 지도 자리, nation 나라 번호 }  없는 칸은 undefined
 //  EraOpen.open(S)       [열기]. {ok, msg, no, era, gift 글}. 되면 이어서 ISLE.emit('era-open', …)
 //  EraOpen.others(S)     만난 다른 나라 [{nation, no, name, pct}] 앞선 차례
 //  EraOpen.table()       일곱 단계 표 [{id, name, title, early, late, need:[[k, 수]]}]
@@ -19,7 +20,7 @@
 (function (root) {
   'use strict';
   const ISLE = root.ISLE = root.ISLE || {}, W = () => ISLE.World, M = () => ISLE.Mines, J = (w, a, b) => ISLE.josa(w, a, b), cl = (v, a, b) => v < a ? a : v > b ? b : v;
-  if (ISLE.ERAOPEN == null) ISLE.ERAOPEN = false; // 시험이 끝나면 켬
+  if (ISLE.ERAOPEN == null) ISLE.ERAOPEN = true; // 22판부터 켬(01-02 09:10 팀장이 올림)
   const on = () => ISLE.ERAOPEN === true && !!M() && M().on();
   // [id, 이름, 긴 이름, 열면 될 시대, 가장 이른 해(4곳 몫), 늦어도(0곳), [[재화, 수, 곳 수의 끝]…], 함께 익히는 배움]
   const STEP = [
@@ -85,9 +86,16 @@
     l.push(tr ? { k: 'trade', t: '장사', s: `${tr.name}에 ${J(nm, '이', '가')} 있어요`, ok: true, nation: tr.id } : { k: 'trade', t: '장사', s: got ? `${J(got.name, '과', '와')} 벌써 해요` : foe0 ? `${J(foe0.name, '과', '와')} 싸우는 중이에요` : none, ok: false, nation: got ? got.id : undefined });
     if (C) { const t = new Set(); for (const c of S.cities) if (!c.ruined) for (const m of c.mines || []) if (m.s >= 0) t.add(m.s); const o = i => S.owner ? S.owner[i] : -1, z = sp.filter(q => !t.has(q.i) && !(o(q.y * ISLE.W + q.x) >= 0)).map(q => [q, Math.min(...T.map(c => Math.hypot(c.x - q.x, c.y - q.y)))]).sort((a, b) => a[1] - b[1])[0]; l.push(z ? { k: 'found', t: '새 마을', s: `빈 땅에 ${nm} 자리가 있어요`, ok: true, spot: z[0].i, x: z[0].x, y: z[0].y } : { k: 'found', t: '새 마을', s: '빈 자리가 없어요', ok: false }); } else l.push({ k: 'found', t: '새 마을', s: '새 마을 둘레에서 찾아요', ok: true });
     const foe = have.slice().sort((a, b) => a.army - b.army)[0], fc = foe && works(S, foe, k)[0][0]; l.push(foe ? { k: 'take', t: '빼앗기', s: `${foe.name} ${fc.name}에 있어요`, ok: true, nation: foe.id, city: fc.id, x: fc.x, y: fc.y } : { k: 'take', t: '빼앗기', s: none, ok: false }); return l; }
+  // 넷이 다 막혔을 때 할 수 있는 것 하나: 함께 모으는 다른 재화(여는 해는 모두 합쳐 정해지므로 정말 빨라짐) → 마을을 키워 닿기 → 그 자리가 있는 나라
+  function rescue(S, n, z, items) {
+    for (const o of items) if (o !== z && o.got < o.need && o.have < o.full) { const w = o.ways.find(w => w.ok && w.k !== 'grow'); if (w) return Object.assign({}, w, { t: `${o.name} 먼저 모으기`, s: `${w.t}: ${w.s}. 이것만 모아도 더 빨리 열려요` }); }
+    const C = ISLE.Claim && ISLE.Claim.on() ? ISLE.Claim : null, T = C && C.taken(S), l = C ? C.spots(S).filter(q => q.k === z.k).map(q => C.info(S, q.i, T)).filter(Boolean) : [], P = ISLE.People, f = l.find(r => r.st === 'far'), a = l.find(r => r.st === 'land' && n.nb.includes(r.nation) && (!P || !P.met || P.met(S, n.id, r.nation)));
+    if (f) return { k: 'grow', t: '마을 키우기', s: `${J(S.cities[f.town].name, '이', '가')} 더 커지면 ${z.name} 자리에 닿아요`, ok: true, city: f.town, spot: f.i, x: f.x, y: f.y }; if (a) return { k: 'take', t: '빼앗기', s: `${S.nations[a.nation].name} 땅에 빈 ${z.name} 자리가 있어요`, ok: true, nation: a.nation, spot: a.i, x: a.x, y: a.y };
+    return { k: 'grow', t: '마을 늘리기', s: '마을이 늘면 이웃이 늘고 장사 길이 열려요', ok: true, city: n.capital, x: S.cities[n.capital].x, y: S.cities[n.capital].y }; }
   function info(S) { S = S || ISLE.S; const n = me_(S); if (!on() || !n || !n.alive) return null; const e = look(S, n), no = e.s, q = STEP[no]; if (!q) return null; const d = off(S, n, no), y = S.year, h = n.camp ? q.need.map(() => 0) : shares(S, n, q), v = filled(e.p) ? 0 : rate(S, n, e, h, y, d), then = pour(q, e.p, h, v), all = v ? y + (1 - pctOf(q, e.p) / 100) / v : y;
     const items = q.need.map(([k, need, full], i) => { const have = h[i] * full, p = e.p[i], r = then[i] - p, from = works(S, n, k).map(([c]) => ({ t: `${c.name} ${M().KIND[k][0]}`, city: c.id })).concat(n.nb.filter(o => friend(S, n, o) && works(S, S.nations[o], k).length).map(o => ({ t: `${S.nations[o].name}에서 사 와요`, nation: o }))); if (LIKE[k] && h[i] < 1) for (const [c] of works(S, n, LIKE[k])) from.push({ t: `${c.name}의 소가 대신해요`, city: c.id });
-      return { k, name: NAME[k], pic: M().pic(k, Math.min(6, n.era)), icon: M().icon(k), got: gotOf(need, p), need, have, full, year: +(need * r).toFixed(2), eta: Math.round(p >= 1 ? y : Math.max(y, Math.min(q.late, all, r > 0 ? y + (1 - p) / r : q.late))), use: (USE[k] || [])[no] || '', from, ways: n.camp ? [] : ways(S, n, k) }; });
+      return { k, name: NAME[k], pic: M().pic(k, Math.min(6, n.era)), icon: M().icon(k), got: gotOf(need, p), need, have, full, year: +(need * r).toFixed(2), eta: Math.round(p >= 1 ? y : Math.max(y, Math.min(q.late, all, r > 0 ? y + (1 - p) / r : q.late))), use: (USE[k] || [])[no] || '', from, note: p >= 1 ? '' : d > 0 ? '이웃에게 배워 더 빨리 모여요' : have ? '' : `가진 곳이 없어도 조금씩 모여 늦어도 ${q.late < 0 ? ISLE.yearText(q.late) : q.late + '년'}에는 열려요`, ways: n.camp ? [] : ways(S, n, k) }; });
+    items.filter(z => z.ways.length && !z.ways.some(w => w.ok)).map(z => [z, rescue(S, n, z, items)]).forEach(([z, w]) => z.ways.unshift(w));
     const eta = Math.round(Math.max(q.early, y, Math.min(q.late, all))), why = whyNot(S, n), g = e.g < 2 ? [33, 66][e.g] : 0; return { no, id: q.id, name: q.name, title: q.title, era: q.era, sub: no === 1, pct: items.reduce((a, z) => a + z.got, 0), items, early: q.early, late: q.late, eta, wait: Math.max(0, Math.ceil(eta - y)), full: filled(e.p), can: !why, why, off: Math.round(d * 100), gift: g ? { at: g, t: giftText(g) } : null }; }
   const others = S => { S = S || ISLE.S; const n = me_(S), P = ISLE.People; return !n ? [] : S.nations.filter(m => m.alive && m.id !== n.id && !m.camp && (P && P.met ? P.met(S, n.id, m.id) : n.nb.includes(m.id))).map(m => { const e = look(S, m), q = STEP[e.s]; return { nation: m.id, no: e.s, name: q ? q.name : '', pct: q ? Math.floor(pctOf(q, e.p)) : 100 }; }).sort((a, b) => b.no - a.no || b.pct - a.pct); };
   // ── 다른 부품이 부르는 것

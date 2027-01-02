@@ -38,7 +38,7 @@
   function close() { if (V) { V.root.remove(); V = null; } }
   function open(o) {
     close(); css();
-    const s = S(); So().muster(s, s.player); let p; if (o.q) { p = So().planDef(s, o.q); if (o.q.sortie && o.q.sortie.plan) { Object.assign(p, o.q.sortie.plan); } p.q = So().clean(o.q); } else { p = So().plan(s, o.x, o.city); if (o.lead != null) { p.lead = o.lead; p.ids = [o.lead].concat(p.ids.filter(i => i !== o.lead)).slice(0, 4); So().fill(s, p); } }
+    const s = S(); So().muster(s, s.player); let p; if (o.q) { p = So().planDef(s, o.q); if (o.q.sortie && o.q.sortie.plan) { Object.assign(p, o.q.sortie.plan); p.ids = p.ids.slice(); p.men = p.men.slice(); p.only = p.ids.length + p.men.length; So().fill(s, p); /* 그새 명부에서 빠진 사람이 있으면 다른 사람으로 채움(열둘이라 적고 열만 보이던 것) */ } p.q = So().clean(o.q); } else { p = So().plan(s, o.x, o.city); if (o.lead != null) { p.lead = o.lead; p.ids = [o.lead].concat(p.ids.filter(i => i !== o.lead)).slice(0, 4); So().fill(s, p); } }
     V = { o, p, root: el('div', { cls: 'so', role: 'dialog', 'aria-label': '출전 준비' }) }; document.body.append(V.root); main(); return V.root;
   }
   const head = (t, sub, c, show) => el('div', { cls: 'so-t wood' }, el('span', {}, t, el('small', {}, sub)), c == null ? null : el('div', { cls: 'so-p ' + (c >= .5 ? 'hi' : 'lo') }, show || pct(c), el('small', {}, '이길 확률')));

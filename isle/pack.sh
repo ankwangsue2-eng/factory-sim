@@ -22,7 +22,7 @@ import re
 L=G.pop('card',[]); C={}
 js=''.join(open('/home/claude/isle/js/'+f,encoding='utf-8').read() for f in os.listdir('/home/claude/isle/js') if f.endswith('.js'))+open('/home/claude/isle/index.html',encoding='utf-8').read()
 part=set(re.findall(r"['\"`]([a-z]{2,})(?:['\"`] *\+|\$\{)",js)) # 'bwall' + … 처럼 이어 만드는 앞머리
-ONLY='bdr clm emo icb icr ics ict icz veh ssn ngt sky2 wth ftr ftx hlp mdl lnk wrk rvl rel rdo drm anf slim trn trp med ppl ctr pnl bfo2 gat sol gun shp ocn wkr wlw wks bsg wld trv hil rvr wsg ltr hdr inh crt vdc bsi hfx fst capt captw fall fallw ldr fal rst gin arw smf cld sct unk efx ric szn sgn omn vat hvn wav plt mts flg clb how exp lux lot wpn twc rsh fnd'.split() # 'ic'+… 같은 다른 코드와 앞 글자만 같은 것: 코드에 'ics_' 처럼 그대로 적힐 때만 묶음
+ONLY='bdr clm emo icb icr ics ict icz veh ssn ngt sky2 wth ftr ftx hlp mdl lnk wrk rvl rel rdo drm anf slim trn trp med ppl ctr pnl bfo2 gat sol gun shp ocn wkr wlw wks bsg wld trv hil rvr wsg ltr hdr inh crt vdc bsi hfx fst capt captw fall fallw ldr fal rst gin arw smf cld sct unk efx ric szn sgn omn vat hvn wav plt mts flg clb how exp lux lot wpn twc rsh fnd tie cvn tal twn'.split() # 'ic'+… 같은 다른 코드와 앞 글자만 같은 것: 코드에 'ics_' 처럼 그대로 적힐 때만 묶음
 off=[] if os.environ.get('ALLIMG') else [k for k in G if k not in FIRST+SOON and not re.search(r"['\"`/.]"+k+'_',js) and (k in ONLY or not any(k.startswith(q) for q in part))]
 print('안 묶음(코드가 아직 안 부름):',sum(len(G.pop(k)) for k in off),'장',' '.join(off))
 for k in ('bsol','bsolw','gun','tnk'): # 병사는 시대마다 한 장: 그 시대가 될 때 받음(pack_loader.js armyArt)

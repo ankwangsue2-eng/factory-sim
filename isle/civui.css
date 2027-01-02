@@ -60,3 +60,5 @@ body.civ.cvh #qchip{top:calc(103px + var(--st))!important}body.civ #qchip{left:5
 body.civ #cvgo img{width:38px;height:38px}
 @media (max-height:680px){body.civ .d-ally .nb1{display:block!important;margin-bottom:3px}body.civ .d-ally .nb1>.q{display:none!important}body.civ .d-ally .nb1>div{min-height:26px!important;padding:1px 6px!important}body.civ .d-ally .nb1 small{display:inline!important;margin-left:8px}body.civ .d-ally>.lt-row{min-height:44px;padding-top:2px;padding-bottom:2px;margin-bottom:3px}body.civ .d-ally .who1 .emb{display:none}}
 body.civ .d-ally .acts.tall .k small:last-child{white-space:nowrap}body.civ #dock .rows>div,body.civ #dock .rows>div *,body.civ #dock .psm,body.civ #dock .psm *,body.civ #dock :is(.blab,.buyt){font-size:15px}
+.cvc .b{color:var(--bad)}
+body.civ.cvh #toasts,body.civ.town #toasts{top:calc(106px + var(--st))}body.civ.mtie #king{visibility:visible!important;pointer-events:none}body.civ:is(.under,.mtie) .cvs,body.civ:has(#mpick,#qpick,.cp,#undershade) .cvs{visibility:hidden!important}body.civ.mtie #cvth{visibility:hidden}
