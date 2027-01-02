@@ -72,7 +72,7 @@
   const friends = () => S().nations.filter(x => x.alive && x.id !== S().player && knows(x.id)), turn = k => { const d = D().dock(); if (!d) return; if (d.k !== 'ally') return old(k < 0 ? '#qprev' : '#qnext'); const l = friends(), i = l.findIndex(x => x.id === d.id); if (l.length) D().mode('ally', l[(i + k + l.length) % l.length].id); };
   function head() {
     const d = live() ? D().dock() : null, c = d && d.k === 'town' && S().cities[d.id], x = d && d.k === 'ally' && S().nations[d.id], at = $('#qat'); let t = '', u = '', two = false; if (c) { t = c.name + (c.capital ? ' 수도' : ''); u = [PN[c.path], at && at.textContent].filter(Boolean).join(' · '); two = !!at; } else if (x) { t = x.name; u = x.id === S().player ? '우리 나라' : `${EN7[x.era]} 시대`; two = x.id !== S().player && friends().length > 1; } else if (d) t = TT[d.k] || '';
-    const k = d ? [d.k, t, u, two].join('|') : ''; if (k === tk) return; tk = k; box.th.hidden = !d; if (!d) return; box.th.children[1].replaceChildren(el('b', {}, t), u ? el('small', {}, u) : ''); for (const i of [0, 2]) box.th.children[i].style.visibility = two ? '' : 'hidden';
+    const k = d ? [d.k, t, u, two].join('|') : ''; if (k === tk) return; tk = k; box.th.hidden = !d; document.body.classList.toggle('cvh', !!d); if (!d) return; box.th.children[1].replaceChildren(el('b', {}, t), u ? el('small', {}, u) : ''); for (const i of [0, 2]) box.th.children[i].style.visibility = two ? '' : 'hidden';
   }
   const headH = () => box && !box.th.hidden ? 50 : 0;
   // 판이 새로 그려질 때마다 그리기 전에 바로 손봄(깜빡이지 않게)
