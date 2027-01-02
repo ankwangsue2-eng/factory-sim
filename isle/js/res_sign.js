@@ -45,9 +45,15 @@
   const big = k => on() && img('rst_' + k) ? 'rst_' + k : 'node_' + k; // 옆에 쌓인 것이 보여 무엇인지 바로 앎
   const icon = (r, z) => { const c = document.createElement('canvas'); c.width = c.height = 24; const i = img('gin_' + r); if (i) c.getContext('2d', WR).drawImage(i, 0, 0, 24, 24); c.style.cssText = `width:${z}px;height:${z}px;image-rendering:pixelated;flex:none`; c.setAttribute('aria-hidden', 'true'); return c; };
   function chip(k, again) { const r = again ? 'gold' : role(k), q = R[r], e = document.createElement('i'); e.className = 'rsgn'; e.style.background = q[1]; e.style.borderColor = q[2]; e.append(icon(r, 24), q[0]); return e; }
+  // 새 메뉴에서는 위 막대와 같은 흰 알약(멀면 동그라미 그림만, 가까우면 글까지)
+  function pill(r, word, d, id) {
+    const im = img('gin_' + r), q = R[r], m = document.createElement('canvas').getContext('2d'), F = getComputedStyle(document.body).getPropertyValue('--text') || getComputedStyle(document.body).fontFamily, font = `800 ${Math.round(13 * d)}px ${F}`; m.font = font; const p = 3 * d, h = Math.round(26 * d), ic = Math.round(20 * d), tw = word ? Math.ceil(m.measureText(q[0]).width) + 7 * d : 0, w = Math.round(h + tw), c = document.createElement('canvas'); c.width = w + 2 * p; c.height = h + 2 * p; const x = c.getContext('2d');
+    x.shadowColor = 'rgba(16,32,48,.35)'; x.shadowBlur = 3 * d; x.shadowOffsetY = d; x.fillStyle = '#fff'; x.beginPath(); x.roundRect(p, p, w, h, h / 2); x.fill(); x.shadowColor = 'transparent'; x.fillStyle = q[1] + '26'; x.beginPath(); x.arc(p + h / 2, p + h / 2, h / 2 - 2 * d, 0, 7); x.fill();
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high'; if (im) x.drawImage(im, p + (h - ic) / 2, p + (h - ic) / 2, ic, ic); if (word) { x.font = font; x.textBaseline = 'middle'; x.fillStyle = q[1]; x.fillText(q[0], p + h, p + h / 2 + d * .5); } if (im) baked.set(id, c); return c;
+  }
   // ── 지도. 판은 (일, 글 있나, 화면 배율)마다 한 번만 구움
   const baked = new Map(); function board(r, word, d) {
-    const id = r + word + d; let c = baked.get(id); if (c) return c; const im = img('gin_' + r), q = R[r], s = Math.max(1, Math.round(d)), px = Math.round(15 * d), m = document.createElement('canvas').getContext('2d'), F = getComputedStyle(document.body).fontFamily; m.font = `${px}px ${F}`;
+    const n5 = ISLE.MENU5 === true, id = r + word + d + n5; let c = baked.get(id); if (c) return c; if (n5) return pill(r, word, d, id); const im = img('gin_' + r), q = R[r], s = Math.max(1, Math.round(d)), px = Math.round(15 * d), m = document.createElement('canvas').getContext('2d'), F = getComputedStyle(document.body).fontFamily; m.font = `${px}px ${F}`;
     const ic = 24 * s, tw = word ? Math.ceil(m.measureText(q[0]).width) + 5 * s : 0, w = ic + tw + 4 * s, h = ic + 2 * s; c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
     x.fillStyle = '#1b1622'; x.fillRect(0, 0, w, h); x.fillStyle = q[2]; x.fillRect(s, s, w - 2 * s, h - 2 * s); x.fillStyle = q[1]; x.fillRect(2 * s, 2 * s, w - 4 * s, h - 4 * s); if (im) x.drawImage(im, 2 * s, s, ic, ic);
     if (word) { x.font = m.font; x.textBaseline = 'middle'; x.fillStyle = '#fff8e2'; x.fillText(q[0], ic + 3 * s, Math.round(h / 2) + Math.round(d * .5)); } if (im) baked.set(id, c); return c; }
