@@ -39,3 +39,7 @@ body.m4 .btn[data-o="peace"]>:is(canvas,.m4i,.ic):first-child{background-positio
 body.m4 .btn[data-o="war"]>:is(canvas,.m4i,.ic):first-child{background-position:20% 42.857%!important}
 /* 아래 작은 단추 넷의 그림은 조금 크게 */
 body.m4 :is(#m4forge,#m4works,#m4way,#m4move,#m4cap)>:is(canvas,.m4i,.ic):first-child{width:34px!important;height:34px!important;margin:-4px 0 -2px!important}
+/* 첫 화면 하늘(js/sky_title.js). 글이 잘 보이게 위아래만 살짝 어둡게 */
+body[data-sky=dawn] #title{background:linear-gradient(rgba(20,27,41,.42),rgba(20,27,41,0) 34%,rgba(20,27,41,0) 62%,rgba(20,27,41,.6)),url(assets/look/first_dawn.png) center/cover no-repeat #141b29!important}
+body[data-sky=dusk] #title{background:linear-gradient(rgba(20,27,41,.35),rgba(20,27,41,0) 34%,rgba(20,27,41,0) 62%,rgba(20,27,41,.6)),url(assets/look/first_dusk.png) center/cover no-repeat #141b29!important}
+body[data-sky=snow] #title{background:linear-gradient(rgba(20,27,41,.5),rgba(20,27,41,0) 36%,rgba(20,27,41,0) 62%,rgba(20,27,41,.6)),url(assets/look/first_snow.png) center/cover no-repeat #141b29!important}
