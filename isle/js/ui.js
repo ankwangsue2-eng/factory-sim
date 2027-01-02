@@ -300,7 +300,7 @@
   }
   function play(isLoad) {
     closeAll(); closeScreen(); mode = 'game'; lookAfter = false; acc = 0; seenLog = null; recapDue = false; store2('isle_playing', '1'); ISLE.MapView?.setState?.(S());
-    if (!E.hud) build(); E.kf.key = E.home.key = null; E.top.yr = null; uiEl.prepend(E.hud); setSpeed(isLoad ? 0 : speed || 1); if (isLoad) toast(ISLE.CIVUI ? '멈춰 두었어요. 아래 [흐르기]를 누르면 흘러가요.' : '멈춰 두었어요. 위의 세모를 누르면 흘러가요.'); hud(); place();
+    if (!E.hud) build(); E.kf.key = E.home.key = null; E.top.yr = null; uiEl.prepend(E.hud); setSpeed(isLoad ? 0 : speed || 1); if (isLoad) toast(ISLE.CIVUI ? ISLE.MENU5 === true ? '멈춰 두었어요. 위의 ▶를 누르면 흘러가요' : '멈춰 두었어요. 아래 [흐르기]를 누르면 흘러가요.' : '멈춰 두었어요. 위의 세모를 누르면 흘러가요.'); hud(); place();
     const m = me(), c = S().cities.find(c => m ? c.nation === m.id && c.capital : c.capital && !c.ruined); MV('select', m ? m.id : -1); MV('setMode', 'none', {}); if (c) { ISLE.MapView?.setLevel ? MV('setLevel', m && m.camp ? 'town' : 'isle', c.id) : MV('center', c.x, c.y); } if (!(isLoad && pastDue && pastCard())) pump();
   }
   function setSpeed(v) { speed = v; if (v) last1 = v; if (!E.fast) return; E.pause.setAttribute('aria-pressed', String(!v)); E.fast.setAttribute('aria-pressed', String(!!v)); E.fast.setAttribute('aria-label', `빠르기 ${last1}배`); if (E.fast.v !== last1) { E.fast.v = last1; fill(E.fast, [icon({ 1: 'play', 2: 'fast1', 4: 'fast2' }[last1] || 'play', 32), h('small', { cls: 'num' }, last1 + '배')]); } }
