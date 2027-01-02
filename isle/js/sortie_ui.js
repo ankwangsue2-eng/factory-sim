@@ -108,7 +108,7 @@
   // 군사 판 맨 아래 한 줄: 일하는 대장간, 없으면 지을 수 있는 마을, 그것도 없으면 도읍
   function forgeRow(done) {
     const s = S(), m = s && me(); if (!m || m.camp) return null; const l = s.cities.filter(c => c.nation === m.id && !c.ruined).map(c => [c, So().forgeInfo(s, c.id)]); if (!l.length) return null; const has = l.filter(q => q[1].has), up = l.find(q => q[1].up), can = l.find(q => q[1].ok), [c, q] = has[0] || up || can || l.find(q => q[0].capital) || l[0], n = ['melee', 'guard', 'range'].reduce((a, k) => a + So().stock(s, k), 0);
-    return el('button', { cls: 'lt-row', id: 'army-forge', on: () => forge(c.id, done) }, icon('melee', 24), el('span', { css: 'flex:1;min-width:0;text-align:left;line-height:1.2' }, q.t, el('small', { css: 'display:block;font:400 var(--f15)/1.2 var(--title)' }, has.length ? `창고에 새 무기 ${n}개 · 10년에 ${(Math.round(q.tenAll * 10) / 10)}개` : up ? `${c.name}에 짓는 중, ${q.up.left}년 남음` : can ? `${c.name}에 지을 수 있어요 · 돈 ${num(q.cost)}` : q.why)), el('em', {}, has.length ? '무기' : '보기'));
+    return el('button', { cls: 'lt-row', id: 'army-forge', on: () => forge(c.id, done) }, icon('melee', 24), el('span', { css: 'flex:1;min-width:0;text-align:left;line-height:1.2' }, q.t, el('small', { css: 'display:block;font:400 var(--f15)/1.2 var(--title)' }, has.length ? `창고에 새 무기 ${n}개 · 10년에 ${(Math.round(q.tenAll * 10) / 10)}개` : up ? `${c.name}에 짓는 중, ${q.up.left}년 남음` : can ? `${c.name}에 지을 수 있어요 · ${q.unit} ${num(q.cost)}` : q.why)), el('em', {}, has.length ? '무기' : '보기'));
   }
   ISLE.SortieUI = { open, forge, forgeRow, close, isOpen: () => !!V, debug: { get v() { return V; }, main, man, hero, weapons } };
 })();

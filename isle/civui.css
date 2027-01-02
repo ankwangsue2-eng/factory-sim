@@ -78,3 +78,6 @@ body.civ #dock.d-nation .prow{height:54px;min-height:54px}
 body.civ:has(.cpt) .cvs,body.civ:has(.cpt) .cvs *{visibility:hidden!important}
 body.civ .d-ally .acts.tall.n6 [data-o=war]{grid-column:auto}body.civ .nb4 .wq{color:inherit!important;background:none!important;border:0!important;text-decoration:none!important;box-shadow:none!important}body.civ .nb4 .wq:after{display:none!important}
 @media (max-height:680px){body.civ #dock.d-ally{max-height:calc(100dvh - 166px - var(--st))}}
+.qs #qs-x{position:sticky;bottom:-12px;z-index:1;margin-bottom:0}#pick3{overflow-y:auto;justify-content:safe center}
+#sheet .body>:is(.skst,.skisle){position:sticky;bottom:0;z-index:1;max-height:56dvh;overflow-y:auto;background:#2a3040}#sheet .body>.skst h3{margin:4px 0}.skisle .wantbox .qb{position:sticky;bottom:0;background:var(--paper-hi)}
+#sheet:has(.skst,.skisle)::after,#sheet:has(.skst,.skisle)::before{opacity:0!important}

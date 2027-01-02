@@ -20,7 +20,7 @@
 (function (root) {
   'use strict';
   const ISLE = root.ISLE = root.ISLE || {}, W = () => ISLE.World, M = () => ISLE.Mines, J = (w, a, b) => ISLE.josa(w, a, b), cl = (v, a, b) => v < a ? a : v > b ? b : v;
-  if (ISLE.ERAOPEN == null) ISLE.ERAOPEN = true; // 22판부터 켬(01-02 09:10 팀장이 올림)
+  if (ISLE.ERASTOP == null) ISLE.ERASTOP = true; if (ISLE.ERAOPEN == null) ISLE.ERAOPEN = true; // 22판부터 켬(01-02 09:10 팀장이 올림)
   const on = () => ISLE.ERAOPEN === true && !!M() && M().on();
   // [id, 이름, 긴 이름, 열면 될 시대, 가장 이른 해(4곳 몫), 늦어도(0곳), [[재화, 수, 곳 수의 끝]…], 함께 익히는 배움]
   const STEP = [
@@ -66,12 +66,12 @@
   // studies(world.js)가 나라마다 부름
   function tick(S, n, dt) {
     if (n.camp) return; const e = ensure(S, n), q = STEP[e.s]; if (!q) { n.ready = 0; return; } const me = n.id === S.player, y0 = S.year - dt, was = shown(q, e.p);
-    if (!filled(e.p)) { const h = shares(S, n, q); e.p = pour(q, e.p, h, rate(S, n, e, h, y0) * dt); } if (S.year >= q.late) e.p = e.p.map(() => 1);
+    if (!filled(e.p)) { const h = shares(S, n, q); e.p = pour(q, e.p, h, rate(S, n, e, h, y0) * dt * (1 + ISLE.Paths.V.door * (n.sh ? n.sh.learn : 0))); } if (S.year >= q.late) e.p = e.p.map(() => 1);
     const pc = pctOf(q, e.p); n.ready = Math.min(99, pc); // 다른 곳(뒤처짐 셈)이 보는 옛 값
     const sh = shown(q, e.p); while (e.g < 2 && sh >= [33, 66][e.g]) { const at = [33, 66][e.g]; e.g++; const t = gift(S, n, at); if (me && was < at) ISLE.emit('era-gift', { no: e.s, at, t: `${q.title} 자원을 ${at}% 모았어요. ${at === 33 ? '식량이 늘었어요' : '돈이 조금 들어왔어요'}` }); }
     if (!filled(e.p) || S.year < q.early) return;
     const live = S.clock.mode === 'live' && !S.clock.hold; if (me && live && S.year < q.late) { if (!e.r) { e.r = 1; ISLE.emit('era-ready', { no: e.s }); } return; } // 내 나라는 누를 때까지 기다림. 늦어도 여는 해에는 저절로
-    if (q.era > n.era && block(S, n)) return; rise(S, n, true); }
+    if (me && ISLE.ERASTOP && S.clock.mode === 'gap' && S.year < q.late && !e.r) { if (!S.clock.stop && S.clock.left > 1) { S.clock.stop = `${q.title} 자원을 다 모아서`; S.clock.left = 1; } return; } /* 세월을 여기서 멈추고 손님이 [열기]. 한 시대에 한 번만(meet/튜튜/한판고침.md 1). 끄기 ISLE.ERASTOP=false */ if (q.era > n.era && block(S, n)) return; rise(S, n, true); }
   const giftText = at => at === 33 ? '식량이 늘어요' : '돈이 조금 들어와요';
   function gift(S, n, at) { if (at === 33) n.food *= 1.1; else n.gold += W().income(S, n.id) * .3; return giftText(at); }
   function rise(S, n, auto) { const e = n.eo, no = e.s, q = STEP[no], Y = Object.assign({}, e.y); Y[no] = Math.round(S.year); let g = ''; if (q.era > n.era && S.clock.mode === 'gap') n.gapEra = 1; n.eo = { s: no + 1, p: STEP[no + 1] ? STEP[no + 1].need.map(() => 0) : [], g: 0, y: Y }; W().eraRise(S, n, q.era, q.tech, no === 1 ? '쇠' : ''); if (no === 1 && n.arms && n.arms.melee != null) { n.arms.melee += 2; g = '쇠 칼 2개'; } ISLE.emit('era-open', { nation: n.id, no, id: q.id, era: n.era, auto: !!auto, gift: g }); return g; }

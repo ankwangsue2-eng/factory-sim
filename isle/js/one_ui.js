@@ -1,0 +1,28 @@
+// ISLE.OneUI — 하나 되기 화면 (셈은 one.js). 새 창 없음: 외교 판 안의 한 줄 → 같은 자리에서 네 줄. 하나 된 날 그림은 물음 창과 같은 틀(.qs)
+(function () {
+  'use strict'; if (typeof document === 'undefined') return;
+  const ISLE = window.ISLE, L = ISLE.LateUI, el = L._el, ic = L._icon, face = L._face, O = () => ISLE.One, S = () => ISLE.S, num = v => Math.round(v).toLocaleString('ko-KR'), J = (w, a, b) => ISLE.josa(w, a, b), man = i => S().people.find(p => p.id === i), on = () => O() && O().on() && S() && S().player >= 0 && !S().over;
+  const ROW = { ally: ['ally', '동맹으로 지낸 해', q => `${q.v} / ${q.need}년`], like: ['heart', '서로 좋아하는 마음', q => `${q.v} / ${q.need}`], share: ['festival', '함께하는 것', q => q.t || '아직 없어요'], happy: ['happy', '우리 백성의 웃음', q => `${q.v} / ${q.need}`] };
+  // 외교 판에 끼우는 한 줄. 아직 먼 사이면 안 나옴
+  function row(id, go) { const n = on() && S().nations[id], i = n && n.alive ? O().info(S(), id) : null; if (!i) return null; const r = ISLE.World.rel(S(), S().player, id); if (r.state === 'war' || !(r.state === 'ally' || r.state === 'trade' || r.like >= 20 || i.on)) return null; return el('button', { cls: 'lt-row', id: 'one-row', on: go }, ic('ally', 24), el('span', { css: 'flex:1;min-width:0;text-align:left' }, i.on ? '하나 되기로 약속했어요' : '싸움 없이 하나 되기'), el('em', {}, i.on ? (i.on.wait ? '곧' : `${i.on.left}년 남음`) : `${i.got} / 4`)); }
+  function panel(id, draw, back) { // 네 줄과 단추
+    const s = S(), n = s.nations[id], i = O().info(s, id); if (!i) return null; const k = man(n.ruler), V = O().V;
+    const top = el('div', { cls: 'o1h' }, face(id, 56), el('div', {}, el('h2', {}, `${J(n.name, '과', '와')} 하나 되기`), el('p', {}, i.on ? '약속을 지키며 함께 지내는 중이에요' : `싸움 없이, 서로 좋아야 돼요 · 넷 가운데 ${i.got}`))), bk = el('button', { cls: 'btn pale o1b', id: 'one-back', on: back }, el('span', {}, '뒤로'));
+    if (i.on) return [top, el('div', { cls: 'o1r y' }, ic('wait', 28), el('span', {}, '하나가 되는 날까지'), el('b', {}, i.on.wait ? '싸움이 끝나면' : `${i.on.left}년`)), el('div', { cls: 'o1m' }, el('u', { css: `width:${Math.round(100 * (1 - i.on.left / V.wait))}%` })), el('p', { cls: 'o1p' }, `동맹이 끊기거나, 사이가 ${V.low} 아래거나, 우리 백성이 너무 힘들면 약속이 깨져요.`), bk];
+    return [top].concat(i.rows.map(q => el('div', { cls: 'o1r ' + (q.ok ? 'y' : 'n') }, ic(ROW[q.k][0], 28), el('span', {}, ROW[q.k][1]), el('b', {}, ROW[q.k][2](q)), ic(q.ok ? 'star' : 'wait', 22))), el('p', { cls: 'o1p' }, `하나가 되면 마을 ${i.towns}곳은 이름을 그대로 써요.${k ? ` ${J(k.name, '은', '는')} 우리 장수가 돼요.` : ''}`),
+      el('button', { cls: 'btn o1b' + (i.ok ? ' green' : ''), id: 'one-go', disabled: !i.ok, on: () => { const r = O().ask(s, id); L._say(r.msg); L._snd(r.ok ? 'good' : 'bad'); draw(); } }, el('span', {}, '하나 되자고 하기'), el('small', {}, i.ok ? `돈 ${num(i.cost)} · ${V.wait}년 약속` : i.why)), bk);
+  }
+  function townRow(id, draw) { // 마을 판: 함께 산 지 몇 해
+    if (!on()) return null; const s = S(), c = s.cities[id], v = O().live(s, c); if (!v) return null; const k = v.miss && ISLE.World.canOrder('calm', id);
+    return el('div', { cls: 'o1t' + (v.miss ? ' m' : '') }, ic(v.miss ? 'betray' : 'heart', 24), el('span', {}, v.miss ? v.left ? `${J(v.name, '을', '를')} 그리워해요` : `${J(v.name, '을', '를')} 그리워해 떠나려 해요` : `${J(v.name, '과', '와')} 함께 산 지`, v.miss ? el('small', {}, v.left ? `${v.left}년 안에 마음을 달래야 해요` : '지금 마음을 달래야 해요') : el('i', { cls: 'o1m' }, el('u', { css: `width:${Math.min(100, 100 * v.years / v.goal)}%` }))), v.miss ? el('button', { cls: 'btn' + (k.ok ? ' green' : ''), id: 'one-calm', disabled: !k.ok, on: () => { const r = ISLE.World.order('calm', id); L._say(r.msg); L._snd(r.ok ? 'good' : 'bad'); draw(); } }, '달래기') : el('b', {}, `${v.years} / ${v.goal}년`));
+  }
+  function day(done) { // 하나가 된 날
+    const s = S(), f = s.flags.bond, d = f.done[f.show[0]], me = s.nations[s.player], a = man(me.ruler), b = man(d.kid), V = O().V, pf = (p, n) => { try { const c = ISLE.ART.portrait(p, { era: me.era, color: n.color, S: s }), o = document.createElement('canvas'); o.width = c.width; o.height = c.height; o.getContext('2d').drawImage(c, 0, 0); o.className = 'o1f'; return o; } catch (e) { return ic('crown', 60); } }, N = s.nations[d.id], left = d.c.filter(i => s.cities[i].nation === me.id).length, sr = ISLE.NamesUI && ISLE.NamesUI.stars ? ISLE.NamesUI.stars('one') : null;
+    const pic = ISLE.UI.filePic('card_big_union', Math.min(innerWidth - 70, 240)); pic.style.margin = '6px auto 0';
+    return [el('h2', {}, '싸움 없이 하나가 됐어요'), el('p', { cls: 'qs-s' }, `${d.y < 0 ? `기원전 ${-d.y}` : d.y}년`), pic, el('section', { cls: 'o1k' }, el('section', {}, a ? pf(a, me) : null, a ? a.name : '', el('br'), me.name), ic('ally', 40), el('section', {}, b ? pf(b, N) : null, d.who || '', el('br'), d.name)), el('p', { cls: 'o1c' }, `두 나라 사람들이 한 불가에 둘러앉았어요.${b && b.died == null ? ` ${J(b.name, '은', '는')} 우리와 함께 살기로 했어요.` : ''}`),
+      el('div', { cls: 'qs-r' }, ic('city', 32), el('span', {}, `마을 ${left}곳이 우리와 함께해요`, el('small', {}, '이름과 지은 것은 그대로예요'))), el('div', { cls: 'qs-r' }, ic('heart', 32), el('span', {}, '옛 나라가 그리울 수 있어요', el('small', {}, `${V.keep}년 동안 반 넘게 남으면 별이 켜져요`))), sr ? el('div', { cls: 'qs-r' }, ic('ally', 32), el('span', {}, '하나의 길'), sr) : null, el('button', { cls: 'btn blue', id: 'one-ok', on: done }, '계속하기')];
+  }
+  const due = () => on() && S().flags.bond && (S().flags.bond.show || []).length > 0;
+  ISLE.on('one', e => { if (!on() || !document.getElementById('four')) return; const s = S(); if (e.k === 'cut') L.band('betray', '하나 되자던 약속이 깨졌어요', e.t, null); else if (e.k === 'miss') { const c = s.cities[e.c]; L.band('heart', `${J(c.name, '이', '가')} 옛 나라를 그리워해요`, `${O().V.warn}년 안에 달래 주세요`, () => ISLE.UI.debug.town(c.id)); } });
+  ISLE.OneUI = { row, panel, townRow, day, due };
+})();

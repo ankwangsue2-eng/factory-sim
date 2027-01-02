@@ -1,7 +1,7 @@
 // 마을 길 쌓기 (meet/마을길/결론.md). core.js 다음, world.js 앞에 읽음. 난수를 쓰지 않음.
 // c.walk={war,learn,trade,grow} 걸은 해(안 줄어듦), c.built=[3칸이 먼저 된 길 차례], n.sh=길마다 나라 몫 0~1, n.avg=길마다 평균 칸 0~5
 (function (root) {
-  const ISLE = root.ISLE = root.ISLE || {}, P = ['war', 'learn', 'trade', 'grow'], BAR = [0, 10, 60, 180, 400], POW = [0, .5, .7, .85, .95, 1], REST = .3, GAPY = 10, MAX = { war: .5, learn: .16, trade: .22, grow: .2 }, BIRTH = 1.5; // MAX = 온 나라가 그 길 다섯 칸일 때 군사·배움·돈·식량이 느는 몫(식과 화면이 같이 씀). BIRTH = 농사: 사람 느는 빠르기에 더하는 몫
+  const ISLE = root.ISLE = root.ISLE || {}, P = ['war', 'learn', 'trade', 'grow'], BAR = [0, 10, 60, 180, 400], POW = [0, .5, .7, .85, .95, 1], REST = .3, GAPY = 10, V = ISLE.WAY4 === false ? { war: .5, learn: .16, trade: .22, grow: .2, birth: 1.5, first: 0, buy: 0, buyW: 0, book: 0, barn: 0, friend: 0, door: 0, cost: 0, pairA: 0, pairM: 0, oldWar: .3, oldGrow: .15, settle: 2 } : { war: .4, learn: .4, trade: .35, grow: .16, birth: .3, first: .35, buy: .35, buyW: .35, book: .35, barn: 1, friend: 10, door: .5, cost: 1, pairA: .05, pairM: .05, oldWar: .15, oldGrow: 0, settle: 1.25 }, MAX = V, BIRTH = V.birth, two = (sh, a, b) => 2 * Math.min(.5, sh[a], sh[b]), more = v => 1 + V.first * (1 - v) /* 첫 마을들이 더 크게 */; // MAX = 온 나라가 그 길 다섯 칸일 때 군사·배움·돈·식량이 느는 몫(식과 화면이 같이 씀). BIRTH = 농사: 사람 느는 빠르기에 더하는 몫
   const zero = () => ({ war: 0, learn: 0, trade: 0, grow: 0 }), years = (c, p) => c.walk && c.walk[p] || 0;
   const level = (S, c, p) => { const y = years(c, p); let k = 0; if (y > 0) for (const b of BAR) if (y >= b) k++; return c.path === p ? Math.max(k, c.nation === S.player ? 1 : 2) : k; }; // 컴퓨터 나라는 지금 길이 적어도 2칸
   const cells = (S, c) => { const o = zero(); for (const p of P) o[p] = level(S, c, p); return o; };
@@ -23,14 +23,14 @@
   const eraPts = (S, c, mean) => { const u = S.nations[c.nation].cul; let cu = 0; if (u && u.have) for (const k in u.have) cu++; return Math.min(GOAL, Math.min(GOAL, c.ep || 0) + Math.min(24, c.specials.length * 6) + Math.min(30, storyPts(c)) + Math.min(8, cu * 1.5) + Math.min(10, c.pop / Math.max(1, mean) * 6)); }; // eraParts 의 합과 같은 셈(늘 불려서 목록을 안 만듦)
   const plant = c => { if (c.tree || !c.path) return; c.tree = Array(c.era).fill(null).concat(c.path); c.risen = 0; c.w0 = Object.assign({}, c.walk); };
   function eraRise(S, c, p) { plant(c); c.era++; c.tree.push(p); c.risen++; c.w0 = Object.assign(zero(), c.walk); c.ew = c.ep = 0; delete c.full; }
-  function sums(S, l) { const sh = zero(), avg = zero(); let T = 0; for (const c of l) { T += c.pop; for (const p of P) { const k = level(S, c, p); if (!k) continue; avg[p] += c.pop * k; sh[p] += c.pop * late(S, c) * POW[k] * (p === c.path ? 1 : REST); } } T = Math.max(1, T); for (const p of P) { avg[p] /= T; sh[p] = Math.min(1, sh[p] / T); } return { sh, avg }; }
+  function sums(S, l, plain) { const sh = zero(), avg = zero(); let T = 0; for (const c of l) { T += c.pop; for (const p of P) { const k = level(S, c, p); if (!k) continue; avg[p] += c.pop * k; sh[p] += c.pop * late(S, c) * POW[k] * (p === c.path ? 1 : REST); } } T = Math.max(1, T); for (const p of P) { avg[p] /= T; sh[p] = Math.min(1, sh[p] / T); if (!plain) sh[p] *= more(sh[p]); } return { sh, avg }; }
   // 마을 하나가 나라에 주는 몫(%). 사람 비율 × 칸 힘 × 최대. k칸이라 치고(old=안 걷는 길) 셈. sums 와 같은 식이라 다 더하면 n.sh × MAX
   const people = l => { let T = 0; for (const c of l) T += c.pop; return Math.max(1, T); };
   const part = (c, p, k, T, old, S) => c.pop / T * (S ? late(S, c) : 1) * POW[k] * (old ? REST : 1) * MAX[p] * 100;
-  const parts = (S, c, T) => { const o = zero(); for (const p of P) o[p] = part(c, p, level(S, c, p), T, p !== c.path, S); return o; };
+  const mores = (S, l) => { const r = sums(S, l, 1).sh, o = {}; for (const p of P) o[p] = more(r[p]); return o; }, parts = (S, c, T, m) => { const o = zero(); for (const p of P) o[p] = part(c, p, level(S, c, p), T, p !== c.path, S) * (m ? m[p] : 1); return o; };
   const best = a => P.reduce((b, p) => a[p] > a[b] ? p : b, 'grow');
   // 나라 길: 평균 1등이 지금 뜻보다 .3칸 넘게 앞설 때만 바뀜. cur가 길이 아닌 뜻(축제·평화)이어도 됨
   const lead = (avg, cur, asPath) => { const q = best(avg); return avg[q] > (avg[asPath] || 0) + .3 ? q : cur; };
   function load(S) { for (const c of S.cities) { if (c.ruined || c.walk || !c.path) continue; c.walk = zero(); { const y = c.pathN || 0; c.walk[c.path] = y >= 30 ? Math.max(BAR[2], y) : y; if (y >= 30) c.built = [c.path]; } } for (const c of S.cities) { if (c.ruined || c.tree || !c.path || !S.nations[c.nation]) continue; const g = P.reduce((b, p) => years(c, p) > years(c, b) ? p : b, c.path); c.tree = Array(c.era + 1).fill(g); c.treeOld = c.era + 1; c.risen = 0; c.w0 = Object.assign({}, c.walk); } } // 옛 3칸은 새 3칸으로
-  ISLE.Paths = { P, BAR, POW, REST, MAX, BIRTH, years, level, cells, past, tread, gapK, sums, people, part, parts, NEED, GOAL, WAIT, BERA, LATEK, PERK, ENAME, TNAME, lagOf, late, lateK, perks, perkSum, top2, eraRate, eraParts, eraPts, plant, eraRise, best, lead, load };
+  ISLE.Paths = { V, two, mores, P, BAR, POW, REST, MAX, BIRTH, years, level, cells, past, tread, gapK, sums, people, part, parts, NEED, GOAL, WAIT, BERA, LATEK, PERK, ENAME, TNAME, lagOf, late, lateK, perks, perkSum, top2, eraRate, eraParts, eraPts, plant, eraRise, best, lead, load };
 })(typeof window !== 'undefined' ? window : globalThis);

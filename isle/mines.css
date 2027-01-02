@@ -7,7 +7,8 @@
 .mbox .mall{min-height:56px;gap:1px;background:#3f7a36}.mbox .mall b{font-weight:400;font-size:var(--f20)}.mbox .moff{background:#6b6154}.mgold{border-top:3px solid var(--line);padding-top:7px}
 @media (max-height:719px){.mbox .mcards{max-height:172px}.mbox .mused{min-height:46px}.mbox{gap:5px}.mrow{min-height:46px;margin-bottom:5px}}
 .mbox .mcards{grid-auto-rows:max-content;max-height:min(38vh,290px);overflow-y:auto;overscroll-behavior:contain}.mbox .mcard b{font-size:var(--fs)}
-.mbuy{display:grid;gap:5px}.mbuy .mbh{margin:0;color:var(--ink2);font-size:var(--fs)}.mbuy .mbr{display:flex;align-items:center;gap:9px;min-height:50px;width:100%;padding:3px 10px 3px 6px;text-align:left;font:inherit;color:var(--ink);background:var(--paper-hi);border:3px solid #4f9a5a;cursor:pointer;touch-action:manipulation}.mbuy .mbr>span{flex:1}.mbuy .mbi{width:42px;height:40px;display:grid;place-items:center;flex:none}.mbuy .mbr em{font-style:normal;white-space:nowrap;color:#ffd75a}.mbuy .mbn{border-color:var(--edge);opacity:.8}
+.mbuy{display:grid;gap:5px}.mbuy .mbh{margin:0;color:var(--ink2);font-size:var(--fs)}.mbuy .mbr{display:flex;align-items:center;gap:9px;min-height:50px;width:100%;padding:3px 10px 3px 6px;text-align:left;font:inherit;color:var(--ink);background:var(--paper-hi);border:3px solid #4f9a5a;cursor:pointer;touch-action:manipulation}.mbuy .mbr>span{flex:1}.mbuy .mbi{width:42px;height:40px;display:grid;place-items:center;flex:none}.mbuy .mbr em{font-style:normal;white-space:nowrap;color:#ffd75a}.mbuy .mbr .mb2{display:block;text-align:right;line-height:1.25}.mbuy .mbr .mbad{color:#ffb3a8}.wkred{color:#ffb3a8}.wk2{white-space:nowrap}
+.mbuy .mbn{border-color:var(--edge);opacity:.8}
 @media (max-height:719px){.mbuy .mbh{display:none}.mbuy .mbr{min-height:48px}}
 @media (max-height:719px){.mgold{padding-top:3px;padding-bottom:3px;gap:4px}.mbuy{gap:3px}}
 /* 큰 공사(works_ui.js) */

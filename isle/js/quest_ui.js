@@ -5,7 +5,7 @@
   const ok = () => S() && S().player >= 0 && !S().over;
   function shell(k, label, kids) { L.close(); const box = el('div', { cls: 'qs px' }, kids), ro = el('div', { cls: 'qs-o', role: 'dialog', 'aria-modal': 'true', 'aria-label': label }, box); ro.addEventListener('click', e => { if (e.target === ro) L.close(); }); const host = document.getElementById('ui') || document.body, v = { root: ro, k }; L.set(v); host.append(ro); return box; }
   const shut = () => el('button', { cls: 'btn pale', id: 'qs-x', on: () => L.close() }, '닫기');
-  function row() { if (!ok()) return null; if (!S().flags.quest) Qs().look(S(), 1); const q = Qs().info(S()); if (!q) return null; const w = q.work; return el('button', { cls: 'lt-row', id: 'quest-row', on: open }, icon('book', 24), el('span', { css: 'flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis' }, q.ask), el('em', {}, w ? `${w.n}/10칸` : `${q.got}조각`)); }
+  function row() { if (!ok()) return null; if (!S().flags.quest) Qs().look(S(), 1); const q = Qs().info(S()); if (!q) return null; const nm = ISLE.NamesUI && ISLE.NamesUI.row(open); if (nm) return nm; const w = q.work; return el('button', { cls: 'lt-row', id: 'quest-row', on: open }, icon('book', 24), el('span', { css: 'flex:1;min-width:0;text-align:left;overflow:hidden;text-overflow:ellipsis' }, q.ask), el('em', {}, w ? `${w.n}/10칸` : `${q.got}조각`)); }
   function rows(q) {
     return q.rows.map(r => el(r.got ? 'button' : 'div', { cls: 'qs-r' + (r.got ? '' : r.now ? ' now' : ' wait'), on: r.got ? () => show1(q, r.e) : null }, icon(r.got || r.now ? r.icon : 'wait', 32), el('span', {}, (r.now ? '지금: ' : '') + r.t, el('small', {}, EN()[r.e] + (r.got && r.y != null ? ` · ${Y(r.y)}` : r.now ? ' · 하면 바로 차요' : ''))), r.got || r.now ? icon(r.got ? 'star' : 'wait', 24) : null));
   }
@@ -20,7 +20,7 @@
   const show1 = (q, e) => { const o = document.querySelector('.qs .fpic'), n = pic(q, e); if (o && n) { o.replaceWith(n); n.closest('.qs').scrollTop = 0; } };
   function open() {
     if (!ok()) return; const q = Qs().info(S()); if (!q) return; const w = q.work, old = document.querySelector('.qs'), top = old ? old.scrollTop : 0; const note = w ? null : el('div', { cls: 'qs-n' }, icon('book', 32), el('span', {}, `채운 조각마다 마지막 큰일이 한 칸 먼저 차 있어요. 지금까지 ${q.got}칸.`));
-    const b = shell('quest', q.ask, [el('h2', {}, q.ask), el('p', { cls: 'qs-s' }, '첫 왕이 물었고, 2030년에 답이 나와요'), pic(q, w && w.done ? 'full' : Math.max(0, Math.min(6, S().nations[S().player].era))), w ? work(q) : null, rows(q), w ? null : work(q), note, shut()]); b.scrollTop = top;
+    const nm = ISLE.NamesUI && ISLE.NamesUI.grid(); const b = shell('quest', q.ask, [nm, el('h2', { cls: nm ? 'nmq' : null }, nm ? `첫 왕의 물음: ${q.ask}` : q.ask), el('p', { cls: 'qs-s' }, '첫 왕이 물었고, 2030년에 답이 나와요'), pic(q, w && w.done ? 'full' : Math.max(0, Math.min(6, S().nations[S().player].era))), w ? work(q) : null, rows(q), w ? null : work(q), note, shut()]); b.scrollTop = top;
   }
 
   /* ───────── 왕들의 탁자 ───────── */

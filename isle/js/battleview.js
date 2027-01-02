@@ -425,7 +425,7 @@
     const v = V; if (v.running) return; v.running = true;
     try {
       while (V === v && !v.B.over) {
-        if (v.B.ask) break; if (v.fast) { BT().autoRun(v.B); sync(); ground(); break; } if (v.B.side === v.me && !v.auto) break; if (v.st !== 'pop') v.st = 'busy';
+        if (v.B.ask) break; if (v.fast) { BT().autoRun(v.B, null, v.me && v.auto && ISLE.AutoPick && ISLE.AutoPick.on() ? { brains: ISLE.AutoPick.brains(v.B, v.me) } : null); sync(); ground(); break; } if (v.B.side === v.me && !v.auto) break; if (v.st !== 'pop') v.st = 'busy';
         const n = BT().aiNext(v.B, v.B.side, v.me && v.auto ? v.B.side === v.me ? 'easy' : v.B.rv === 3 ? null : 'hard' : null); if (!n) { await pass(); continue; } const u = BT().unit(v.B, n.uid); v.cur = v.d[u.id]; await sleep(150); if (V !== v) return; const ev = BT().act(v.B, n.uid, n); if (!ev.length && u.alive) u.acted = true; v.cur = null; await play(ev); if (V !== v) return; sync(); await sleep(50);
       }
     } catch (e) { console.error('싸움 화면', e); if (V === v && !v.B.over) { BT().autoRun(v.B); } } finally { v.running = false; }

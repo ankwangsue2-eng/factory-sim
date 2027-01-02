@@ -1,6 +1,7 @@
 /* 부대 뽑기 판(units_ui.js). 이름은 모두 .ubox 안에서만 */
 .ubox{padding:2px 8px 8px;display:grid;gap:7px;font:400 var(--f17)/1.2 var(--title);color:var(--ink)}.ubox *{min-width:0}.ubox .upic{display:block;flex:none;image-rendering:pixelated}.ubox button:not(.k){font:inherit;color:inherit;cursor:pointer;padding:0;margin:0;touch-action:manipulation}.ubox small{font:400 var(--fs)/1.25 var(--title)}.ubox .uback .upic{transform:scaleX(-1)}
 .ubox .upair{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:5px}
+/* 값 둘(식량·돈) */.zw0 .z2c{display:flex!important;justify-content:center;gap:3px;white-space:nowrap;letter-spacing:-.05em}.zw0 .z2c>span{color:#fff!important}.zw0 .z2c .rz{width:15px;height:15px;background-size:15px 15px;margin:0 1px 0 0;vertical-align:-3px}.zw0 .z2c>.bad{color:#ff9a8c!important}.zfoot .z2c{gap:7px;letter-spacing:0}.zw0 .zr .z2s{font-size:14px!important;gap:2px;letter-spacing:-.07em}.zw0 .zr .z2s .rz{width:13px;height:13px;background-size:13px 13px}
 @media (max-height:719px){.ubox{gap:5px;padding-bottom:5px}}.ubox .k small{display:block;color:inherit}.ubox .go{background:#3f7a36}.ubox .uoff2{background:#6b6154}.ubox .up{position:relative}.ubox .upair>*{min-height:48px}
 .uwin{position:fixed;inset:0;z-index:34;display:flex;flex-direction:column;background:var(--pn);color:var(--ink);font:400 var(--f17)/1.2 var(--title)}.uftop{flex:none;display:flex;align-items:center;gap:10px;padding:calc(7px + var(--st,0px)) 10px 7px;background:var(--wood);color:#ffe88a;font-size:var(--f24)}.uftop span{flex:1}.uftop small{display:block;font:400 var(--fs)/1.2 var(--title);color:var(--ink)}.uftop em{font-style:normal;font-size:var(--f20);color:#fff}.uftop .k{width:48px;min-height:48px;font-size:var(--f24)}
 .ufbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:10px 4px calc(10px + var(--sb,0px))}.ufull{gap:11px;max-width:600px;margin:0 auto}
@@ -32,5 +33,6 @@ body:has(.uwin) #qchip:has(#resgo,#qsee){visibility:hidden}
 
 .zup{display:flex;align-items:center;justify-content:center;gap:4px}
 .zp{position:relative}.zp .zlo{position:absolute;left:0;top:0}
-.zr .btn{width:84px}.zr .btn.zw{width:98px}.zr>i{width:90px}
+.zr .btn{width:78px}.zr .btn.zw{width:108px}.zr>i{width:84px}.zls .zr{gap:3px}.zls .zx small{letter-spacing:-.05em}
 .zr .btn.blue small{letter-spacing:-.06em}
+.zw0 .zr .btn.blue small{font-size:14px!important;letter-spacing:-.07em}
