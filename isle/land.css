@@ -23,3 +23,6 @@ body:has(.ld-s) .ld-top{display:none}
 .ld-top.al{display:grid;grid-template-columns:1fr auto;gap:0 8px}.ld-top.al>*{white-space:nowrap}.ld-top.al .btn{grid-column:2;grid-row:1/3}
 .ld.lite .ld-top,.ld.lite .ld-f{display:none}
 .nb>#ldmove{min-height:48px;padding:2px 7px;background:#2c5c9c!important;cursor:pointer}.nb .ldmv{display:block;font:400 15px/1.15 var(--title);color:#ffe27a}
+
+.lfight{position:fixed;inset:0;z-index:58;touch-action:none}.lfight canvas{position:absolute;pointer-events:none}.lfight b{position:absolute;left:50%;transform:translateX(-50%);padding:4px 10px;background:rgba(16,12,24,.78);color:#e9e2cf;font:400 15px/1.2 var(--title);white-space:nowrap;pointer-events:none}.lfpuff{position:fixed;left:0;top:0;width:76px;height:48px;z-index:1;pointer-events:none}
+body.lfon .ld-top,body.lfon .ld-f,body.lfon .cvs,body.lfon #qchip,body.lfon #low,body.lfon #quest,body.lfon #four,body.lfon #ring,body.lfon #skirm{opacity:.18;pointer-events:none}

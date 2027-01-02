@@ -65,7 +65,7 @@
   }
   const given = p => So().armed(S(), p), era0 = k => me().era < 1 || k === 'siege' || k === 'medic' ? me().era : me().era - 1; // 무기 없는 병사는 앞 시대 무기
   const era = (m, z) => { const a = given(z || V.p)[m.i]; return a && !a[1] ? era0(a[0]) : me().era; }, kind = (m, z) => (given(z || V.p)[m.i] || [m.k])[0];
-  const left = () => So().WK.reduce((a, k) => a + Math.max(0, So().stock(S(), k)), 0), UN = () => ISLE.Units && ISLE.Units.on(), arms = () => btn('pale', '무기 주기', weapons, 'melee', `새 무기 ${So().WK.reduce((a, k) => a + (V.p.give[k] || 0), 0)}명 · 창고 ${left()}`, 'so-arms');
+  const left = () => So().WK.reduce((a, k) => a + Math.max(0, So().stock(S(), k)), 0), UN = () => ISLE.Units && ISLE.Units.on(), arms = () => btn('blue', '무기 주기', weapons, 'melee', `새 무기 ${So().WK.reduce((a, k) => a + (V.p.give[k] || 0), 0)}명 · 창고 ${left()}`, 'so-arms');
   const up = v => `+${Math.round((v - 1) * 100)}%`, foeW = k => { const b = So().BEAT[k]; return b === 'melee' ? '칼' : b === 'guard' ? '창' : b === 'fast' ? '말' : '활·총'; }; // 숫자는 싸움 셈에서
   function forgeTop(s, c) { // 대장간 그림과 빠르기
     const fs = So().forges(s, s.player), im = ISLE.IMG && ISLE.IMG[`bld_${me().era}_5`], o = So().oreOf(me()), z = c || fs[0] || s.cities.find(q => q.nation === s.player && q.forgeUp) || null, q = z && So().forgeInfo(s, z.id);
