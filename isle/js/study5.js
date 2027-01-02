@@ -29,5 +29,15 @@
     else b.append(el('p', 'tp5', '아직 우리 문화가 없어요. 하나 고르면 먼 훗날까지 자라요'));
     box = el('div', '', b); box.id = 'sw5'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '문화'); box.addEventListener('pointerdown', e => e.stopPropagation()); document.body.append(box); return true;
   }
-  I.Study5 = { culture, open, close, isOpen: () => !!box };
+  // ── 길잡이: 지금 가는 길 하나와 할 일 하나, 아래는 여섯 길 ──
+  const RA = { pow: 'mdwin', gold: 'mdcart', know: 'teprint', song: 'mdfeast', happy: 'mdpeace', one: 'mdpeace' };
+  function guide() {
+    const N = I.Names, n = S() && S().nations[S().player]; if (!n || n.camp || !N || !N.on()) return false; const f = safe(() => N.info(S())); if (!f || !f.rows) return false; close(); safe(() => I.UI.debug.close()); sp = I.UI.state().speed; if (sp) I.UI.setSpeed(0);
+    const a = f.near && f.rows.find(r => r.k === f.near), t = a && I.Menu4.next4 ? I.Menu4.next4(a.k) : null, b = el('div', 'sb5', el('div', 'sh5', el('b', '', '길잡이'), B('sx5', close, '✕')));
+    const row = r => { const bar = el('i'); bar.style.width = Math.min(100, r.got != null ? 100 : r.n / Math.max(1, r.need) * 100) + '%'; return bar; };
+    if (a) b.append(el('h1', '', `${a.name}의 길을 가고 있어요`), el('p', 'tp5', String(a.now || '').replace(/ · /g, ', ')), t ? B('sb55 mid', () => { close(); t[1](); }, el('b', '', t[0])) : ''); else b.append(el('h1', '', '마음대로 가도 돼요'), el('p', 'tp5', '아래 길 가운데 하나를 걸으면 역사책에 이름이 남아요'));
+    b.append(el('h2', '', '여섯 갈래 길'), el('div', 'gg5', f.rows.map(r => el('div', r === a ? 'on' : '', el('b', '', r.name), el('small', '', r.got != null ? '이름을 얻었어요' : `${r.need}걸음 가운데 ${r.n}걸음`), el('div', 'sr5', row(r))))), el('p', 'tp5', '길을 다 걸으면 역사책에 이름이 남아요'));
+    box = el('div', '', b); box.id = 'sw5'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '길잡이'); box.addEventListener('pointerdown', e => e.stopPropagation()); document.body.append(box); return true;
+  }
+  I.Study5 = { guide, culture, open, close, isOpen: () => !!box };
 })();

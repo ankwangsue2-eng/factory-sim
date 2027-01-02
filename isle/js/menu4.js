@@ -72,6 +72,7 @@
 
   // ── 길잡이: 지금 어느 쪽으로 가는지와 할 만한 일 하나. 이기는 단추가 아님 ──
   const TO = { pow: ['병사를 늘려 봐요', () => go('army')], gold: ['장사 마을을 늘려 봐요', () => D().mode('nation')], know: ['배울 것을 골라 봐요', () => CU.tree()], song: ['문화를 살펴봐요', () => go('era')], happy: ['왜 웃는지 살펴봐요', () => D().mode('happy')], one: ['친한 이웃을 만들어요', () => go('ally')] };
+  const next4 = k => k === 'pow' && ISLE.MENU5 === true ? ['병사를 더 세게 키워 봐요', () => go('army')] : TO[k] || TO.happy;
   function guide(x) { X = x; const n = me(); if (!n) return null; const I = ISLE.Names && ISLE.Names.on() && !n.camp ? safe(() => ISLE.Names.info(S())) : null, b = [], a = I && I.near && I.rows.find(r => r.k === I.near), td = safe(() => ISLE.Qol.todo(), [])[0]; if (n.camp) return { m: 'none', d: {}, b: [el('div', { cls: 'm4h' }, pic('guide', 48), el('span', {}, el('b', {}, '첫 움막을 지어요'), el('small', {}, '마을이 생겨야 길도 생겨요')))] };
     if (a) { b.push(el('div', { cls: 'm4h' }, ic(a.icon, 48), el('span', {}, el('small', {}, '지금은 이쪽으로 가고 있어요'), el('b', {}, `${a.name}의 길`), el('small', {}, a.now)))); let t = TO[a.k] || TO.happy; if (a.k === 'pow' && ISLE.Units && safe(() => { const U = ISLE.Units, l = ['melee', 'range', 'guard', 'fast', 'siege']; return !l.some(k => !U.can(S(), n, k)); }, false)) t = ['병사를 더 세게 키워 봐요', () => go('army')]; b.push(el('p', { cls: 'm4q' }, '다음에 할 만한 일'), go1(B('blue big', null, t[0], '가 보기', () => { D().close(); t[1](); }, 'm4next'))); } else b.push(el('div', { cls: 'm4h' }, pic('guide', 48), el('span', {}, el('b', {}, '마음대로 가도 돼요'), el('small', {}, td ? td.t : '지금은 급한 일이 없어요'))));
     if (I) b.push(el('p', { cls: 'm4q' }, '여섯 갈래 길'), el('div', { cls: 'm4w' }, I.rows.map(r => el('div', { cls: r === a ? 'on' : '' }, ic(r.icon, 26), el('span', {}, r.name, el('small', {}, r.got != null ? '이름 얻음' : `${r.n}/${r.need}`)))))); b.push(el('p', { cls: 'm4t' }, '길을 다 걸으면 역사책에 이름이 남아요. 힘이나 돈을 주지는 않아요.'), ISLE.QuestUI ? go1(B('blue', ic('book', 28), '이 섬의 물음', '첫 왕이 남긴 물음이에요', () => { D().close(); ISLE.QuestUI.open(); }, 'm4quest')) : null); return { m: 'none', d: {}, b: b.filter(Boolean) }; }
@@ -89,5 +90,5 @@
 
   const mine = d => { const h = $('.mhead', d), t = $('.mtip', d), c = $('.mcards', d); if (h && c) h.after(t || '', c); }, PAGE = { town, ally, army, mine }, TT = { guide: '길잡이' };
   const page = (k, d, dk, x) => { X = x; if (k !== 'ally') ally.on = 0; if (ISLE.MENU4 === true && PAGE[k]) safe(() => PAGE[k](d, dk)); }, title = d => { if (ISLE.MENU4 !== true) return ''; if (d.k === 'era') { const E = info(); return E ? `다음은 ${E.title} (${Math.floor(E.pct)}%)` : '시대와 배움'; } return TT[d.k] || ''; };
-  setInterval(() => { safe(tick); more(); }, 300); addEventListener('click', () => setTimeout(() => safe(tick), 30)); ISLE.Menu4 = { page, era, guide, units, title, go, tick };
+  setInterval(() => { safe(tick); more(); }, 300); addEventListener('click', () => setTimeout(() => safe(tick), 30)); ISLE.Menu4 = { next4, page, era, guide, units, title, go, tick };
 })();
