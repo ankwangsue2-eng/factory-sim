@@ -15,3 +15,5 @@
 
 /* 이웃과 맺은 것(pacts.js) */
 .pacts{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0;align-items:center}.pacts .pact{display:inline-flex;align-items:center;gap:4px;padding:1px 7px 1px 3px;background:#1b202c;border:2px solid #d9a441;color:#fff3d0;font:400 var(--f15)/1.4 var(--title)}.pacts .pact canvas{width:22px;height:22px;image-rendering:pixelated}.pacts .pbrk{flex:1 0 100%;margin:0;color:var(--bad);font:400 var(--f15)/1.25 var(--title)}.pacts .pbrk.ok{color:var(--ink2)}
+
+#clswap{flex-wrap:wrap;border-color:#d0584a}#clswap span{flex:1;min-width:0;word-break:keep-all}#clswap em{flex:0 0 100%;font:400 15px/1.3 var(--title);font-style:normal;color:var(--ink2);margin-top:3px}

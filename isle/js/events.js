@@ -242,7 +242,8 @@
   function eligible(S, n, x, c) {
     if (c.chain || x.era < c.era[0] || x.era > c.era[1] || tiny(c.id) !== !!x.calm) return 0; if (x.alone && outsider(c)) return 0;
     const E = st(S), u = E.used[c.id];
-    let again = 0; if (u && u[n.id] != null) { if (!x.again || cpAgain(c) || S.year - u[n.id] < 500) return 0; again = 1; } // 한 번 나온 카드는 다시 안 나옴. 정말 바닥났을 때만 500년 지난 일이 옛 기록과 함께
+    let again = 0; if (x.calm && u && u[n.id] != null) { if (!x.round || S.year - u[n.id] < 30) return 0; again = 1; } // 작은 카드는 한 바퀴: 지금 맞는 것이 다 나온 뒤에야 다시(서른 해는 쉼)
+    else if (u && u[n.id] != null) { if (!x.again || cpAgain(c) || S.year - u[n.id] < 500) return 0; again = 1; } // 한 번 나온 카드는 다시 안 나옴. 정말 바닥났을 때만 500년 지난 일이 옛 기록과 함께
     if (u && n.id !== S.player) return 0;             // 이웃은 이미 나온 카드를 되풀이하지 않음
     const cp = c.id.slice(0, 5) === 'camp_'; if (cp !== x.camp && (cp || !CAMP_OK.includes(c.id))) return 0; // 천막 살이 때 카드와 그 뒤 카드를 가름
     if (c.arc && !E.arcs.includes(c.arc)) return 0;
@@ -256,9 +257,9 @@
     const tg = E.tags[n.id] || []; const i = tg.lastIndexOf(c.tag); if (i >= 0) w *= tg.length - i <= 2 ? .12 : .45;
     return w;
   }
-  function draw(S, n, R, again, calm) { // calm: 조용할 때의 작은 카드에서만
+  function draw(S, n, R, again, calm, round) { // calm: 조용할 때의 작은 카드에서만
     if (n.id === S.player) deck(S, n);
-    const x = look(S, n), l = []; let tot = 0; x.again = again; x.calm = calm;
+    const x = look(S, n), l = []; let tot = 0; x.again = again; x.calm = calm; x.round = round;
     if (x.camp && n.id === S.player && !(st(S).used.camp_where || {})[n.id] && card('camp_where')) { const d = { ids: {}, w: {} }; if (fill(S, n, [], R, d)) return { c: card('camp_where'), d }; } // 첫 카드는 늘 어디에 자리 잡을지
     for (const c of cards()) { const w = eligible(S, n, x, c); if (w > 0) { l.push([c, w]); tot += w; } }
     for (let t = 0; t < 7 && l.length; t++) {
@@ -266,7 +267,7 @@
       const c = l[i][0], d = { ids: {}, w: {} }; if (c.own) { if (n.id === S.player && !gapping(S)) { d.R = R; return { c, d }; } } else if (fill(S, n, c.need, R, d)) return { c, d };
       tot -= l[i][1]; l.splice(i, 1);
     }
-    return again || calm || n.id !== S.player || !st(S).dry ? null : draw(S, n, R, true);
+    if (calm && !round) return draw(S, n, R, false, true, true); return again || calm || n.id !== S.player || !st(S).dry ? null : draw(S, n, R, true);
   }
   function hints(o, w) {
     const m = {}; const add = s => parse(s).forEach(e => { if (e.v == null) return; let k = e.k; if (k === '이웃' || k === '벗' || k === '앙숙') k = w.이웃; else if (k === '이웃2') k = w.이웃2; else if (k === '섬') k = w.섬; else if (k === '모두') k = '이웃들'; else if (!RES[k]) return; if (k) m[k] = (m[k] || 0) + e.v; });

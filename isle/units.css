@@ -26,3 +26,8 @@
 .ubox .ueqs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.ubox .ueq{background:var(--paper-hi);border:3px solid var(--line);display:grid;justify-items:center;padding:6px 2px;text-align:center}.ubox .ueq b{font-weight:400}
 /* 저절로 뜬 알림 띠가 눌러서 연 전체화면 창을 가리지 않게: 창을 닫으면 남은 동안 다시 보임 */
 body:has(.uwin) #qchip:has(#resgo,#qsee){visibility:hidden}
+
+/* 누르는 것은 단추로 보이게(광수 01-02 11:18): 장수 카드 아래 초록 단추, 누른 자리 번쩍 */
+.ubox .ubuy{display:block;margin:4px 4px 5px;padding:5px 0 4px;background:#3f8a3a;color:#fff;font-size:var(--f20);line-height:1.15;border:3px solid #16120e;box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.35)}.ubox .ucard .ubuy small{padding:0;color:inherit}.ubox .uoff .ubuy{background:#55524d;color:#c9c4b8}
+.tapfx{position:fixed;z-index:9999;pointer-events:none;background:#fff3b0;opacity:0;animation:tapfx .25s ease-out}@keyframes tapfx{0%{opacity:.7}100%{opacity:0}}
+.ubox .ucard:active,.ubox .uface:active,.ubox .ucell:active,.ubox .utabs button:active,.ubox .uauto:active{filter:brightness(1.35);transform:translateY(2px)}
