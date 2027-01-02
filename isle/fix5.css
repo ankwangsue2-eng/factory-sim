@@ -158,3 +158,8 @@ body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):
 /* 수도 옮기기: 중요한 세 줄만 */
 body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#m):not(#n) .mc>p:nth-child(n+4){display:none!important}
 body.m5 #ring,body.m5 #ring *{visibility:hidden!important;pointer-events:none!important}
+/* 도안팀 72 검사에서 고친 것 */
+#sw5 .sh5{position:sticky;top:calc(-10px - env(safe-area-inset-top,0px));margin:-10px -20px 0;padding:10px 20px 0;background:#fff;z-index:3}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#m):not(#n) #modal.deal .hand.n3 .hc small,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#m):not(#n) #modal.deal .hand.n3 .hc b{font-size:13px!important;letter-spacing:-.05em!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#m):not(#n) .more:after,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#m):not(#n) .more:before{display:none!important}
+body.m5:not(.m4) :is(#top,#low,#cvth,#ring,.mapb,#qtodo),body.m5:not(.m4) :is(#top,#low,#cvth,#ring,#qtodo) *{visibility:hidden!important}

@@ -3,7 +3,7 @@
 (function () {
   'use strict'; if (typeof document === 'undefined') return; const ISLE = window.ISLE, on = () => ISLE.COINS !== false;
   const BASE = { '돈': 'gold', '식량': 'food' }, SIGN = { '행복': 'happy', '군사': 'army', '배움': 'know', '문화': 'culture' }; // SIGN 은 +3, −2 처럼 늘고 줄 때만
-  const SKIP = '#m5,.rz,#book,.kv,#toasts .ev,#title,script,style,textarea,input,.say,.cd-t'; let M = null, RX = null, url = {};
+  const SKIP = '#m5,#sw5,.rz,#book,.kv,#toasts .ev,#title,script,style,textarea,input,.say,.cd-t'; let M = null, RX = null, url = {};
   function names() { if (M) return M; const K = ISLE.Mines && ISLE.Mines.KIND; M = {}; if (K) for (const k in K) M[K[k][0]] = k; const l = Object.keys(M).concat(Object.keys(BASE)).sort((a, b) => b.length - a.length).join('|'), n = '(?=(?:약 )?[+−-]?\\d)'; RX = new RegExp(`(^|[\\s·(,:→/])(?:(${l}) ${n}|(${Object.keys(SIGN).join('|')}) (?=(?:약 )?[+−]\\d))`); return M; }
   function pic(w) { const b = BASE[w] || SIGN[w], e = document.createElement('i'); e.className = 'rz' + (b ? ' rz-' + b : ''); e.textContent = w + ' '; if (b) return e; const k = M[w]; if (!url[k]) { const im = ISLE.IMG && (ISLE.IMG['node_' + k] || ISLE.IMG['mine_i_' + k]); if (!im || !im.width) return null; const c = document.createElement('canvas'); c.width = im.width; c.height = im.height; c.getContext('2d').drawImage(im, 0, 0); url[k] = `url(${c.toDataURL()})`; } e.style.backgroundImage = url[k]; return e; }
   const made = new WeakMap(); // 글 마디 → 앞에 붙인 그림
