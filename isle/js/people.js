@@ -106,7 +106,7 @@
     if (n && n.house === p.house && n.era < 5 && /왕국|제국/.test(n.gov)) return f ? '공주' : '왕자';
     return n && n.era >= 4 ? ({ 상가: '사업가', 정치가: '정치가', 무가: '장교' })[(P.house(S, p.house) || {}).kind] || '젊은이' : '집안사람';
   };
-  P.rulerWord = (n, sex) => ({ 부족: '족장', 왕국: sex === 'f' ? '여왕' : '왕', 귀족정: '대공', 제국: sex === 'f' ? '여황제' : '황제', 공화국: n.id % 2 ? '총리' : '대통령', 독재: '최고 장군', 민주국: n.id % 2 ? '대통령' : '총리' })[n.gov] || '지도자';
+  P.rulerWord = (n, sex) => ({ 부족: '족장', 왕국: sex === 'f' ? '여왕' : '왕', 귀족정: '대공', 제국: sex === 'f' ? '여황제' : '황제', 공화국: n.era < 3 ? '으뜸 대표' : n.id % 2 ? '총리' : '대통령' /* 화약 시대 앞에는 대통령·총리가 없음. events.js 의 title 과 같은 말 */, 독재: '최고 장군', 민주국: n.id % 2 ? '대통령' : '총리' })[n.gov] || '지도자';
   P.full = (S, p) => { const h = P.house(S, p.house); return (h ? h.name + ' 집안 ' : '') + p.name; };
   const nm = (S, p) => P.title(S, p) + ' ' + p.name;
   P.bow = (S, era) => era > 0 || !!(S.flags && S.flags.ev && (S.flags.ev.mem || []).some(m => m.c === 'bow_secret')); // 활을 만든 뒤인가

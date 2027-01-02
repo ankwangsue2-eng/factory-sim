@@ -700,7 +700,7 @@
   // 얼굴은 어른이 될 때 그림 하나로 정해 사람에 적어 둠(p.fs 칸, p.fe 그때 시대): 나이·왕·시대가 바뀌어도 같은 그림. 흰머리·주름·관은 덧그림
   const POOL = { m: [[0, 2, 6, 14, 8, 10], [2, 6, 8, 14, 0], [2, 6, 14, 0, 16, 18], [2, 0, 6, 14], [2, 0, 6, 14], [2, 0, 8, 10, 6, 14], [0, 2, 6, 8, 10, 14, 16, 18, 22]], f: [[1, 3, 15, 9, 11], [1, 3, 15, 9], [1, 3, 15, 17], [1, 3, 15], [1, 3, 15], [1, 3, 15, 9, 11], [1, 3, 15, 9, 11, 17, 19]] };
   const MORE = { m: { 0: [30, 36, 38, 40], 1: [30, 32, 37, 41, 60], 2: [30, 32, 37, 39, 41, 42, 47, 49, 53, 57, 59, 62, 64, 66], 4: [30, 35, 37, 38, 60], 5: [30], 6: [32, 37, 38] }, f: { 0: [31, 33, 35, 41], 1: [31, 33, 34, 40], 2: [31, 33, 34, 36, 40, 43, 46, 50, 52, 54, 56, 58, 61], 4: [31, 33, 34, 39, 41, 62], 6: [31, 33, 34, 36, 41] } }; // 이 뒤에 처음 얼굴이 정해지는 사람만 씀(옛 저장은 그대로)
-  const wasKing = (p, S) => p.ruler || /왕|족장|황제|대통령|의장|총통|총리/.test(p.was || '');
+  const wasKing = (p, S) => p.ruler || /왕|족장|황제|으뜸 대표|대통령|의장|총통|총리/.test(p.was || '');
   function setFace(q, S, era) { // 앞 왕·이웃 왕·같은 나라 사람과 가장 덜 겹치는 칸
     const sx = isF(q.sex) ? 'f' : 'm', G = POOL[sx][era].concat((MORE[sx][era] || []).filter(k => ISLE.IMG && ISLE.IMG['portrait_' + era + '_' + k])), c = G.map((_, i) => (A.look(q, S).id + i) % G.length * .01), kin = q.house != null && q.house >= 0;
     for (const o of S.people) { if (o === q || o.fs == null || o.fe !== era) continue; const k = G.indexOf(o.fs); if (k < 0) continue; const near = o.died == null || Math.abs(o.died - q.born) < 90; if (near && o.nation === q.nation) c[k] += wasKing(o, S) ? 5 : kin && o.house === q.house ? 2 : 1.5; else if (o.died == null && o.ruler) c[k] += 1.5; }

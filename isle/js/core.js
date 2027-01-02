@@ -38,7 +38,7 @@
   ISLE.KID = 15; // 이 나이 아래는 아이
   ISLE.job = (S, p) => { // 괄호에 적는 자리: 왕·장수·왕자처럼 자리가 있으면 그것, 없으면 직업, 어린아이는 '아이'
     const n = S.nations.find(x => x.id === p.nation), a = (p.died != null ? p.died : S.year) - p.born; let t = ''; try { t = ISLE.People.title(S, p); } catch (e) { }
-    if (p.reign != null && !p.general && n && n.ruler !== p.id && !/족장|왕$|대공|황제|대통령|총리|최고 장군|지도자/.test(t)) return '옛 ' + ISLE.People.rulerWord(n, p.sex); // 자리에서 물러난 왕
+    if (p.reign != null && !p.general && n && n.ruler !== p.id && !/족장|왕$|대공|황제|으뜸 대표|대통령|총리|최고 장군|지도자/.test(t)) return '옛 ' + ISLE.People.rulerWord(n, p.sex); // 자리에서 물러난 왕
     if (a < ISLE.KID && p.reign == null && !/왕자|공주/.test(t) && !(n && n.ruler === p.id)) return '아이';
     if (/^(왕자|공주)$/.test(t) && a >= 40 && p.parent !== (n && n.ruler) && p.par2 !== (n && n.ruler)) return '왕족'; // 나이 든 친척을 왕자·공주라 부르면 어색함
     return t && t !== '집안사람' && t !== '젊은이' ? t : ISLE.jobName(p.cls, n ? n.era : 0);
