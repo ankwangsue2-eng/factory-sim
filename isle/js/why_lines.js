@@ -95,7 +95,7 @@
         ['전쟁중|전쟁이 해마다 힘을 빼요', '긴전쟁|너무 긴 전쟁에 지쳤어요', '진뒤|진 뒤로 기운이 없어요', '이긴뒤|이긴 싸움도 힘들었어요']],
       tip: [
         ['화해하기|이웃에 화해를 청해요', '안치기|새 싸움은 걸지 마요', '쉬기|{n}년만 가만히 쉬어요', '손잡기|이웃과 손잡으면 덜 쳐들어와요'],
-        ['화해하기|화해 사절을 보내요', '안치기|다른 나라를 치지 마요', '화해받기|그만 싸우자면 받아들여요', '손잡기|이웃과 손잡아 전쟁을 막아요'],
+        ['화해하기|화해 사신을 보내요', '안치기|다른 나라를 치지 마요', '화해받기|그만 싸우자면 받아들여요', '손잡기|이웃과 손잡아 전쟁을 막아요'],
         ['화해하기|먼저 화해하자고 해요', '안치기|치기는 잠깐 참아요', '화해받기|화해하자는 말을 받아요', '쉬기|{n}년 동안 싸움을 쉬어요']]
     },
     단결: {
@@ -226,7 +226,7 @@
     싸움지침: '큰 싸움에 이긴 바로 뒤(people 593: 지침 +4)', 군인잃음: '이긴 싸움에서 우리 병사를 잃었을 때(people 589)', 원한남음: c => owe(c, c.n, c.o, ['원한']), /* people 597·600·646 */ 새마을낯섦: '그 싸움으로 마을을 빼앗았을 때(world 297: 마음 24에서 시작)', 장수다침: '이긴 싸움에서 우리 장수가 다쳤을 때(people 590 wounded)',
     경험: '진 싸움에서 살아 돌아온 장수가 있을 때(people 590 gainExp)', 다시모임: c => c.n.gold >= 0, /* world 376 relax */ 안빼앗김: '졌지만 마을 주인이 안 바뀌었을 때(people 587 took 아님)', 쉼약속: c => !!c.r && c.r.state !== 'war' && c.r.truce > c.S.year, /* people 643·457 */ 속국남음: c => c.n.vassalOf >= 0, /* people 457 */
     // 이렇게 고쳐요: 지금 할 수 있고 도움이 될 때
-    농사로: c => notPath(c, 'grow'), 장사로: c => notPath(c, 'trade'), 전쟁마을로: c => notPath(c, 'war'), /* world 556 setPath */ 도읍농사: c => c.l.some(x => x.capital && x.path !== 'grow'), 도읍바꿈: c => c.n.policy === 'grow' && c.l.some(x => x.capital && x.path === 'grow'), /* world 447: 농사 뜻이면 새 마을이 두 배 */
+    농사로: c => notPath(c, 'grow'), 장사로: c => notPath(c, 'trade'), 전쟁마을로: c => notPath(c, 'war'), /* world 556 setPath */ 수도농사: c => c.l.some(x => x.capital && x.path !== 'grow'), 수도바꿈: c => c.n.policy === 'grow' && c.l.some(x => x.capital && x.path === 'grow'), /* world 447: 농사 뜻이면 새 마을이 두 배 */
     나눔쉬기: c => full(c) < .5, 말쉬기: c => has(c, 'horse') && (c.n.herd || 0) > 0, /* people 781 */ 이웃도움: c => rels(c).some(r => r.state !== 'war' && r.like > -30), /* people 503·466: 굶으면 이웃이 더 자주 보냄 */ 농사배움: c => notPath(c, 'learn'), 시험배움: c => c.n.era >= 1 && !has(c, 'exam') && notPath(c, 'learn'), 길배움: c => !has(c, 'road') && notPath(c, 'learn'), 시대로: c => c.n.era < 6 && notPath(c, 'learn'), /* world 255 era×2.1 */ 기차배움: c => !has(c, 'rail') && notPath(c, 'learn'), 복지배움: c => !has(c, 'welfare') && notPath(c, 'learn'), 무기배움: c => notPath(c, 'learn'), /* world 412 studies */
     훈련켜기: c => !c.n.train && c.n.gold > 0, 훈련끄기: c => !!c.n.train, 미리: c => !c.w && c.n.gold > 0, /* people 777 */ 장삿길내기: c => c.r ? c.r.state === 'peace' && c.r.like > -6 : rels(c).some(r => r.state === 'peace' && r.like > -6), /* people 698 */ 시장짓기: c => has(c, 'coin') && noSpec(c, 'market'), 항구짓기: c => has(c, 'sail') && c.l.some(x => x.port && !x.specials.includes('harbor')), 사원짓기: c => has(c, 'faith') && noSpec(c, 'temple'), 대학짓기: c => has(c, 'paper') && noSpec(c, 'univ'), 문화키우기: c => has(c, 'faith') && noSpec(c, 'temple') || has(c, 'paper') && noSpec(c, 'univ'), /* world 543, 378 */
     화해하기: c => c.w, 화해받기: c => offer(c, 'peace'), 유리한화해: c => wars(c).some(w => (w.a === c.n.id ? w.score : -w.score) > 0), /* people 693 */ 안치기: c => !c.w, 쉬기: c => !c.w && c.n.weary > 0, 싸움쉬기: c => !c.w, 손잡기: c => c.S.nations.some(m => m.alive && m !== c.n && (c.S === root.ISLE.S && root.ISLE.People.canAlly(m.id).ok)), /* people 793. 동맹 힘의 .4가 우리 힘에 더해져 덜 쳐들어옴(people 425) */
