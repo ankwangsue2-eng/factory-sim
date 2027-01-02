@@ -7,7 +7,7 @@
   const num = v => W().num(v), city = id => ISLE.S.cities[id], host = () => $('#ui') || document.body, me = () => ISLE.S.nations[ISLE.S.player], won = p => p.cost ? `${p.unit} ${num(p.cost)}` : '돈 안 들어요';
   let sh = null; const hold0 = QU.hold; QU.hold = () => hold0() || !!sh;
   function close() { if (!sh) return; sh.e.remove(); sh.s.remove(); const v = sh.v, f = sh.end; sh = null; if (f) f(); if (v) ISLE.UI.setSpeed(v); }
-  function shell(label) { close(); const v = ISLE.UI.state().speed; ISLE.UI.setSpeed(0); const s = el('div', { id: 'mshade', on: () => close() }), e = el('section', { id: 'mpick', role: 'dialog', 'aria-label': label }); host().append(s, e); sh = { e, s, v }; fresh(s, e); return e; }
+  function shell(label) { close(); const v = ISLE.UI.state().speed; ISLE.UI.setSpeed(0); const t0 = performance.now(), s = el('div', { id: 'mshade', on: e => { if (performance.now() - t0 < 350) return; /* 빠른 두 번 누름에 막 뜬 창이 안 닫히게 */ close(); ISLE.MapView.poke && ISLE.MapView.poke(e.clientX, e.clientY); } }), e = el('section', { id: 'mpick', role: 'dialog', 'aria-label': label }); host().append(s, e); sh = { e, s, v }; fresh(s, e); return e; }
   // 지도를 눌러 창이 뜨면 같은 손가락의 click 이 막 뜬 창(가림막·단추)에 떨어져 바로 닫히던 것을 막음: 이 창에서 시작한 누름만 받음(글쇠·코드의 click 은 detail 0)
   const fresh = (...l) => { let dn = false; for (const x of l) { x.addEventListener('pointerdown', () => { dn = true; }, true); x.addEventListener('click', e => { if (!dn && e.detail) { e.stopImmediatePropagation(); e.preventDefault(); } }, true); } };
   const done = () => { D().look(); ISLE.UI.save && ISLE.UI.save(); };

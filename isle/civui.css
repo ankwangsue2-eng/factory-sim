@@ -63,3 +63,18 @@ body.civ .d-ally .acts.tall .k small:last-child{white-space:nowrap}body.civ #doc
 .cvc .b{color:var(--bad)}
 body.civ.cvh #toasts,body.civ.town #toasts{top:calc(106px + var(--st))}body.civ.mtie #king{visibility:visible!important;pointer-events:none}body.civ:is(.under,.mtie) .cvs,body.civ:has(#mpick,#qpick,.cp,#undershade) .cvs{visibility:hidden!important}body.civ.mtie #cvth{visibility:hidden}
 body.civ #dock.d-mine .mcard *,body.civ #dock.d-mine p,body.civ #dock.d-tree .vw,body.civ #dock.d-story *{font-size:15px}
+body.civ{--f13:15px;--f14:15px;--f15:15px}body.civ .feel .fmt,body.civ #dock .nb>div{font-size:15px}
+body.civ #cvt #pause,body.civ #cvt #fast{width:50px;min-width:50px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}body.civ #cvt :is(#pause,#fast) small{position:static!important;font:400 15px/1 var(--title)!important;letter-spacing:-.07em;white-space:nowrap;margin:0}body.civ #cvt #fast .ic{display:none!important}body.civ #cvt #fast .num{font-size:18px!important}body.civ #cvt #pause canvas{image-rendering:pixelated}
+body.civ #cvt #pause[aria-pressed=true],body.civ #cvt #pause[aria-pressed=true] *{color:var(--ink)!important}body.civ #cvt #pause[aria-pressed=true]{background:#434b61 padding-box!important;border-image:var(--f-btn) 3 fill/9px!important}body.civ.cvwait #cvt #pause{background:#2a7038 padding-box!important;border-image:var(--f-go) 3 fill/9px!important}
+body.civ #cvt #fast[aria-pressed=true]{background:#434b61 padding-box!important;border-image:var(--f-btn) 3 fill/9px!important}body.civ #cvt #fast[aria-pressed=true] *{color:var(--ink)!important}
+body.civ #dock.d-nation{display:flex;flex-direction:column;overflow:hidden;height:calc(100dvh - 210px - var(--st));max-height:560px;box-sizing:border-box}body.civ #dock.d-nation[hidden]{display:none}body.civ #dock.d-nation>*{flex:none}body.civ #dock.d-nation .pvl{scroll-snap-type:y proximity;min-height:0}body.civ #dock.d-nation .prow{scroll-snap-align:start;height:58px;box-sizing:border-box}#cvmor{margin:4px 0 0;text-align:center;font:400 15px/1.2 var(--title);color:var(--label)}#cvmor:before{content:"▼ "}
+body.civ .pacts canvas{width:20px;height:20px;image-rendering:pixelated;flex:none}body.civ .pacts .pact{display:inline-flex;align-items:center;gap:5px}body.civ .pacts .pbrk.ok{color:var(--ink2)}
+body.civ{--fs:15px}body.civ #qpick small{letter-spacing:-.09em}
+body.civ:has(#under) .cvs{visibility:hidden!important}body.civ:has(#under) .cvs *{visibility:hidden!important}
+body.civ #qpick button:disabled small,body.civ #qpick button.off small,body.civ #qpick [aria-disabled=true] small{display:none}
+body.civ #dock.d-nation .prow{height:54px;min-height:54px}
+@media (max-height:680px){body.civ #dock.d-nation{height:calc(100dvh - 172px - var(--st))}}
+@media (max-height:780px){body.civ .d-ally .nb.nb4{gap:3px;margin-bottom:2px}body.civ .d-ally .nb.nb4>div{min-height:38px!important;height:38px;padding:0 1px!important;line-height:1.1}body.civ .d-ally .nb.nb4 small{display:none}body.civ .d-ally:has(.pacts) .wy{display:none}body.civ .d-ally .pacts{margin:2px 0 3px}}
+body.civ:has(.cpt) .cvs,body.civ:has(.cpt) .cvs *{visibility:hidden!important}
+body.civ .d-ally .acts.tall.n6 [data-o=war]{grid-column:auto}body.civ .nb4 .wq{color:inherit!important;background:none!important;border:0!important;text-decoration:none!important;box-shadow:none!important}body.civ .nb4 .wq:after{display:none!important}
+@media (max-height:680px){body.civ #dock.d-ally{max-height:calc(100dvh - 166px - var(--st))}}

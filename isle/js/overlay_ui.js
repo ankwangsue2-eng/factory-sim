@@ -38,7 +38,7 @@
   }
   // ── 꾹 누르기 ── 짧게 누르면 전처럼 까닭 판
   let t = 0, at = null, eat = false; const off = () => { clearTimeout(t); at = null; };
-  addEventListener('pointerdown', e => { eat = false; off(); const b = e.target.closest && e.target.closest('#king .kv'); if (!b || !live()) return; at = [e.clientX, e.clientY]; t = setTimeout(() => { eat = true; dispatchEvent(new Event('pointercancel')); open(KV[b.dataset.w] || 'happy'); ISLE.Sound && ISLE.Sound.play('tap'); }, 440); }, true);
+  addEventListener('pointerdown', e => { eat = false; off(); const b = e.target.closest && e.target.closest('#king .kv'); if (!b || !live()) return; at = [e.clientX, e.clientY]; t = setTimeout(() => { eat = true; dispatchEvent(new Event('pointercancel')); open(KV[b.dataset.w] || 'happy'); ISLE.Sound && ISLE.Sound.play('tap'); }, 690); }, true);
   addEventListener('pointermove', e => { if (at && Math.hypot(e.clientX - at[0], e.clientY - at[1]) > 10) off(); }, true); for (const k of ['pointerup', 'pointercancel']) addEventListener(k, off, true);
   addEventListener('click', e => { if (eat && e.target.closest && e.target.closest('#king')) { e.stopImmediatePropagation(); e.preventDefault(); } eat = false; }, true);
   ISLE.Overlay = { open, close, on: () => on, marks: k => V[k].marks(ISLE.S) };

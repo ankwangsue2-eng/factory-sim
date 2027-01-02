@@ -5,12 +5,12 @@
   const ISLE = window.ISLE, So = () => ISLE.Sortie, S = () => ISLE.S, me = () => S().nations[S().player], UI = ISLE.SortieUI, J = (w, a, b) => ISLE.josa(w, a, b), num = n => Math.round(n).toLocaleString('ko-KR'), K3 = ['melee', 'guard', 'range'], FOLD = 6;
   if (!UI || !So()) return; const on = () => ISLE.SMITH === true && So().smithOn;
   const CSS = `
-.sm{position:fixed;inset:0;z-index:34;display:flex;flex-direction:column;background:var(--paper-lo);color:var(--ink);font:400 var(--f17)/1.25 var(--title);user-select:none;-webkit-user-select:none}
-.sm *{min-width:0;box-sizing:border-box}.sm canvas{display:block;flex:none;image-rendering:pixelated}.sm small{font:400 15px/1.25 var(--title)!important}.sm button{cursor:pointer;touch-action:manipulation}
+.smw{position:fixed;inset:0;z-index:34;display:flex;flex-direction:column;background:var(--paper-lo);color:var(--ink);font:400 var(--f17)/1.25 var(--title);user-select:none;-webkit-user-select:none}
+.smw *{min-width:0;box-sizing:border-box}.smw canvas{display:block;flex:none;image-rendering:pixelated}.smw small{font:400 15px/1.25 var(--title)!important}.smw button{cursor:pointer;touch-action:manipulation}
 .sm-t{flex:none;display:flex;align-items:center;gap:8px;padding:calc(7px + var(--st)) 10px 7px 12px;color:#ffe88a;font-size:var(--f24);line-height:1.15}.sm-t>span{flex:1}.sm-t small{display:block;color:var(--ink)}.sm-t .btn{width:48px;height:46px;flex:none;padding:0;display:grid;place-items:center}
 .sm-b{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:7px 6px 10px;display:flex;flex-direction:column;gap:6px}.sm-b>*{flex:none}
 .sm-3{display:grid;grid-template-columns:repeat(3,1fr);gap:5px}.sm-3>div{display:flex;align-items:center;gap:2px;background:var(--paper-hi);border:3px solid var(--edge);padding:3px 1px;line-height:1.2;white-space:nowrap}.sm-3 small{display:block}
-.sm .g{color:var(--good)}.sm .r{color:var(--bad)}
+.smw .g{color:var(--good)}.smw .r{color:var(--bad)}
 .sm-h{display:flex;justify-content:space-between;align-items:baseline;gap:6px;color:var(--label);font-size:var(--f20);padding:2px 2px 0;line-height:1.2}.sm-h small{color:var(--ink2)}
 .sm-r{background:var(--paper-hi);border:3px solid var(--edge)}.sm-r.me{border-color:#ffb020}.sm-l{display:flex;align-items:center;gap:3px;padding:3px 2px 3px 3px}.sm-w{flex:1;display:flex;align-items:center;gap:5px;min-height:46px;background:none;border:0;padding:0;color:inherit;font:inherit;text-align:left;line-height:1.2}.sm-w b{display:block;font-weight:400;white-space:nowrap;overflow:hidden;text-overflow:clip}.sm-w>span{flex:1;overflow:hidden}.sm-w small{display:block;white-space:nowrap}.sm-w i{font-style:normal;color:#ffd34d}
 .sm-k{flex:none;width:45px;height:46px;border:3px solid var(--edge);background:var(--paper);color:inherit;padding:0;display:grid;place-items:center;overflow:hidden;font:400 15px/1 var(--title)}.sm-k.on{background:#c2912c;color:#1b1220}.sm-k:disabled{opacity:.35}
@@ -27,7 +27,7 @@
   const ten = n => { const v = n * 10; return v < 1 ? '1개 안 됨' : Math.round(v) + '개'; }, x2 = v => '×' + (Math.round(v * 10) / 10);
   function open(cid, done) {
     close(); if (!document.getElementById('sm-css')) { const c = el('style', { id: 'sm-css' }, CSS); document.head.append(c); }
-    V = { cid, done, all: false, look: null, root: el('div', { cls: 'sm', role: 'dialog', 'aria-label': '무기' }) }; document.body.append(V.root); draw(); return V.root;
+    V = { cid, done, all: false, look: null, root: el('div', { cls: 'smw', role: 'dialog', 'aria-label': '무기' }) }; document.body.append(V.root); draw(); return V.root;
   }
   function picks(cur, set, lab) { const s = S(), N = me(), bow = N.era > 0 || !ISLE.People.bow || ISLE.People.bow(s, 0); return K3.map(k => el('button', { cls: 'sm-k' + (cur === k ? ' on' : ''), 'data-k': k, 'aria-pressed': String(cur === k), 'aria-label': `${lab} ${So().wname(s, k)}`, disabled: k === 'range' && !bow, on: () => set(k) }, unit(k, 38))).concat(el('button', { cls: 'sm-k' + (cur === 'auto' ? ' on' : ''), 'data-k': 'auto', 'aria-pressed': String(cur === 'auto'), 'aria-label': `${lab} 자동`, on: () => set('auto') }, '자동')); }
   function why(r) { // 얼굴을 누르면: 누구이고 왜 이만큼인가

@@ -2,7 +2,7 @@
 //  ① 짧은 세월: 1780년 뒤에도 지도자가 바뀌면 유언(임기 말) 뒤 몇 해 훌쩍. 우리 전쟁·예고·긴장 60이면 그 해에 멈춤
 (function (root) {
   const ISLE = root.ISLE = root.ISLE || {}, cl = (v, a, b) => v < a ? a : v > b ? b : v, J = (w, a, b) => ISLE.josa(w, a, b), P = () => ISLE.People, W = () => ISLE.World;
-  const V = { from: 1780, mid: 1900, last: 2008, end: 2018, gapA: 16, gapB: 8, gapC: 6 /* 2008년 뒤 */, ticks: 16 };
+  const TOWNS = 3, V = { from: 1780, mid: 1900, last: 2008, end: 2018, gapA: 16, gapB: 8, gapC: 6 /* 2008년 뒤 */, ticks: 16 };
   const st = S => { const f = S.flags = S.flags || {}; return f.late = f.late || { v: 1 }; }, nat = (S, i) => S.nations[i], alive = S => S.nations.filter(n => n.alive), me = S => S.player >= 0 ? nat(S, S.player) : null, gap = S => !!S.clock && (S.clock.mode === 'gap' || !!S.clock.hold);
 
   /* ───────── ① 짧은 세월 ───────── */
@@ -11,8 +11,10 @@
   ISLE.gapTerm = S => S.year >= V.from && S.year <= V.end; // 살아서 물러나도(임기 말) 세월이 흐름
   function stop(S, why) { const c = S.clock; if (c.mode !== 'gap' || S.year < V.from || c.stop) return false; c.stop = why; c.left = 1; return true; } // 이번 tick 뒤에 세월이 끝남
   ISLE.on('war', w => { const S = ISLE.S; if (S && w && (w.a === S.player || w.b === S.player)) stop(S, '전쟁이 나서'); });
-  ISLE.on('era-gap-start', () => { const S = ISLE.S; if (S) delete S.clock.stop; });
-  ISLE.on('era-gap-end', () => { const S = ISLE.S, c = S && S.clock; if (!c) return; if (c.stop && c.recap) c.recap.push(`${c.stop} 세월이 여기서 멈췄다.`); delete c.stop; });
+  ISLE.on('era-gap-start', () => { const S = ISLE.S; if (S) { delete S.clock.stop; delete S.clock.stopW; } });
+  // 세월 동안 마을을 셋 넘게 잃으면 어느 시대든 거기서 멈추고 까닭을 보임
+  ISLE.addSys({ name: 'gapLoss', order: 90, tick(S) { const c = S.clock, n = me(S); if (!n || !n.alive || c.mode !== 'gap' || c.focus !== n.id || c.stop || !c.snap || c.left < 2) return; const k = c.snap.city - W().cities(S, n.id).length; if (k < TOWNS) return; const e = S.log.filter(e => e.y >= c.from && e.n && e.n.includes(n.id) && /반란|분열|defect|fall|독립/.test(e.k)).slice(-1)[0]; c.stop = `마을 ${k}곳을 잃어서`; c.stopW = e ? e.t.split(/(?<=[.!?])\s/)[0] : ''; c.left = 1; } });
+  ISLE.on('era-gap-end', () => { const S = ISLE.S, c = S && S.clock; if (!c) return; if (c.stop && c.recap) c.recap.unshift(`${c.stop} 세월이 여기서 멈췄어요.${c.stopW ? ` ${c.stopW}` : ''}`); delete c.stop; delete c.stopW; });
   // 유언 카드: 왕이 아니라 뽑힌 지도자가 물러날 때는 임기 말로
   const E0 = ISLE.Events, will0 = E0 && E0.willCard;
   if (will0) E0.willCard = (S, id, R) => { const ok = will0(S, id, R); if (!ok || S.year < V.from) return ok; const c = S.pending[S.pending.length - 1], p = S.people.find(q => q.id === id), n = me(S); if (!c || c.kind !== 'will' || !p || !n) return ok; const live = p.died == null, yr = S.year < V.mid ? '열 해에서 스무 해쯤' : S.year <= V.last ? '다섯 해에서 열 해쯤' : '네 해에서 여덟 해쯤'; if (live) { c.title = `${p.name}의 임기가 끝나요`; c.text = `${J(p.name, '이', '가')} 자리에서 물러난다. 다음 사람에게 한 가지를 부탁한다.`; c.art = 'vote'; } c.text += ` 그 뒤 ${yr}가 훌쩍 지나간다.`.replace('해쯤가', '해쯤이'); return ok; };
@@ -25,7 +27,7 @@
     const B = foes[0], black = [A.id], white = [B.id], none = []; for (const n of free) { if (n === A || n === B) continue; if (n.id === S.player) { if (L.mine === -1) black.push(n.id); else if (L.mine === 1) white.push(n.id); else none.push(n.id); continue; } const q = (L.side || {})[n.id], d = like(S, n.id, A.id) - like(S, n.id, B.id); if (q && S.year - q.y < C.keep) (q.s < 0 ? black : white).push(n.id); else if (d > C.lean) black.push(n.id); else if (d < -C.lean) white.push(n.id); else none.push(n.id); }
     for (const n of all) if (!free.includes(n)) { const k = n.vassalOf; if (black.includes(k)) black.push(n.id); else if (white.includes(k)) white.push(n.id); else none.push(n.id); }
     let hate = 0; for (const a of black) for (const b of white) if (free.includes(nat(S, a)) && free.includes(nat(S, b))) hate -= Math.min(0, like(S, a, b)); const sh = 100 * A.land / Math.max(1, T), big = Math.max(0, sh - C.big), friends = none.filter(i => ['ally', 'trade'].includes(W().rel(S, i, A.id).state) && ['ally', 'trade'].includes(W().rel(S, i, B.id).state)).length;
-    const o = { a: A.id, b: B.id, black, white, none, share: Math.round(sh), hate: Math.round(Math.min(60, hate)), big: Math.round(Math.min(25, big)), tie: -C.tie * friends, friends, arm: Math.round(L.arm || 0) }; o.tens = cl(o.hate + o.big + o.tie + o.arm, 0, 100); return o;
+    const o = { a: A.id, b: B.id, black, white, none, share: Math.min(99, Math.round(sh)) /* 다른 나라가 있으니 100은 없음 */, hate: Math.round(Math.min(60, hate)), big: Math.round(Math.min(25, big)), tie: -C.tie * friends, friends, arm: Math.round(L.arm || 0) }; o.tens = cl(o.hate + o.big + o.tie + o.arm, 0, 100); return o;
   }
   const on = S => alive(S).reduce((e, n) => Math.max(e, n.era || 0), 0) >= C.start, powOf = (S, l) => l.reduce((t, i) => t + P().api.power(S, i), 0), odds = (S, w, b) => 1 / (1 + Math.pow(powOf(S, b) / Math.max(1, powOf(S, w)), 1.9)), // 흰 깃발이 이길 확률
     seenOdds = (S, w, b) => { const p = l => l.reduce((t, i) => t + P().powSeen(i, S), 0); return 1 / (1 + Math.pow(p(b) / Math.max(1, p(w)), 1.9)); }; // 화면에 보이는 것은 아는 만큼만
