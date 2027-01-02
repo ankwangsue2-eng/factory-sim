@@ -3,7 +3,7 @@
 //  보기 함수(info mix seats …)는 상태를 안 바꿈. 난수는 안 씀(같은 씨앗이면 같은 결과).
 (function (root) {
   const ISLE = root.ISLE = root.ISLE || {}, cl = (v, a, b) => v < a ? a : v > b ? b : v, J = (w, a, b) => ISLE.josa(w, a, b);
-  const K = ['melee', 'guard', 'range', 'fast', 'siege'], NAME = { melee: '칼', guard: '창', get range() { const q = ISLE.S, n = q && q.player >= 0 && q.nations && q.nations[q.player]; return n && n.era >= 3 ? '총' : '활'; }, /* 화약 시대부터는 총을 든 그림이라 이름도 총 */ fast: '기병', siege: '포' };
+  const K = ['melee', 'guard', 'range', 'fast', 'siege'], ERA0 = () => { const q = ISLE.S, n = q && q.player >= 0 && q.nations && q.nations[q.player]; return n ? n.era : 1; }, NAME = { get melee() { const e = ERA0(); return e < 1 ? '도끼' : e > 4 ? '돌격' : '칼'; }, get guard() { return ERA0() > 4 ? '지킴' : '창'; }, get range() { const q = ISLE.S, n = q && q.player >= 0 && q.nations && q.nations[q.player]; return n && n.era >= 3 ? '총' : '활'; }, /* 화약 시대부터는 총을 든 그림이라 이름도 총 */ get fast() { return ERA0() > 4 ? '차' : '기병'; }, siege: '포' };
   const COST = { melee: .15, guard: .15, range: .2, fast: .35, siege: .5 }, YEARS = { melee: 1, guard: 1, range: 2, fast: 3, siege: 4 };
   const WIN = { melee: 'guard', guard: 'fast', range: 'melee', fast: 'range' }, LOSE = { melee: 'range', guard: 'melee', range: 'fast', fast: 'guard', siege: 'fast' };
   const SEAT = [[20, 12], [13, 10], [8, 9], [4, 7], [0, 6]], RULE = { up: .5, upY: .5, ups: 3, heavy: .5, third: 3, town: .2, star: 10, forge: 1.1, low: .1, slots: 3, poor: .3, buy: 1.5, again: .5, rush: .1, rushY: .5, armor: .08, armorX: .1, drill: .25, drillY: 5, small: 5 }; // up 새 무기 값, heavy 기병·포가 더 쓰는 돈, town 한 마을에서 데려오는 몫, low 부대가 하나도 없어도 남는 군사
