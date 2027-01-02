@@ -144,3 +144,11 @@ body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #sw5 .sx5{font-size:0!important;wi
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #sw5 .sx5::before{content:none!important}
 body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#n) #mpick.eo .eoh>button[aria-label=뒤로]{display:flex!important;align-items:center!important;justify-content:center!important;font-size:0!important;padding:0!important}
 body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) .eor .btn{background:#fff!important;color:var(--ink)!important}
+
+/* 고른 카드: 까만 바탕 대신 흰 바탕에 굵은 노란 테두리(숫자가 잘 읽힘) */
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#m):not(#n) #modal .pc:is(.up,[aria-pressed=true]){background:#fff!important;color:var(--ink)!important;outline:5px solid var(--pt)!important;outline-offset:0!important;flex:1 1 0!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#m):not(#n) #modal .pc:is(.up,[aria-pressed=true]) b{color:var(--ink)!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k):not(#l):not(#m):not(#n) #modal .pc:is(.up,[aria-pressed=true]) .pci{background:var(--cell)!important}
+/* 알림 글은 늘 위 줄 아래 */
+body.m5.town:not(.under):not(:has(.so)) #toasts,body.m5.town #qchip{top:calc(76px + var(--st))!important}
+body.m5:has(#sw5,.uwin:not(.m4u)) #toasts{top:calc(84px + var(--st))!important}
