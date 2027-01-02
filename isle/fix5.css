@@ -142,3 +142,5 @@ body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .nms .ic,body.m5:not(#a#b#c#d#e#f#
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) :is(#m5 .x5,#m5 .bk5)>i{width:40px!important;height:40px!important;border-radius:20px!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #sw5 .sx5{font-size:0!important;width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;border-radius:24px!important;padding:0!important;background:var(--cell) var(--x5) center/20px no-repeat!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #sw5 .sx5::before{content:none!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) #mpick.eo .eoh>button[aria-label=뒤로]{display:flex!important;align-items:center!important;justify-content:center!important;font-size:0!important;padding:0!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i):not(#j):not(#k) .eor .btn{background:#fff!important;color:var(--ink)!important}

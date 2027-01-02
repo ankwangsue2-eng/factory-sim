@@ -24,7 +24,7 @@
     const s = ship(n, S), i = isle == null || isle < 0 ? null : S.isles.find(z => z.id === isle);
     const raw = num(n.era) < 1, have = num(raw ? n.food : n.gold), cost = raw ? Math.max(1, num(n.pop) * .03 * size) : Math.max(2, have * .06 * size), out = { ok: false, ship: s.name, cost: Math.round(cost), unit: raw ? '식량' : '돈', goal: i ? goalOf(i, size) : 'explore', years: 0, risk: s.lost };
     const hid = i ? [] : S.isles.filter(z => !z.found && open(S, n, z)); if (i ? i.air : hid.length && hid.every(z => z.air)) { s.name = '비행기'; out.ship = s.name; } if (!i && !hid.some(z => dist(z) <= s.range)) { out.closed = true; out.msg = S.isles.some(z => !z.found && z.air) && !hid.length ? '하나 남은 섬은 비행장이 있어야 갈 수 있다.' : hid.length ? '이 배로 닿는 섬은 다 찾았다. 더 멀리 가는 배가 필요하다.' : '둘레 섬을 다 찾았다. 이제 모르는 바다가 없다.'; if (s.port || !hid.length) return out; }
-    if (!s.port) { out.closed = false; out.msg = raw ? '바닷가 마을이 없어 배를 띄울 수 없다.' : '항구가 없어 먼바다로 나갈 수 없다.'; return out; }
+    if (!s.port) { out.closed = false; out.msg = raw ? '바닷가 마을이 없어 배를 띄울 수 없어요.' : '항구가 없어 먼바다로 나갈 수 없다.'; return out; }
     if ((S.voyages || []).filter(v => v.nation === n.id).length >= 2) { out.msg = '배 두 척이 아직 돌아오지 않았다.'; return out; }
     if (have < (raw ? cost : 3 * size)) { out.msg = raw ? '배에 실을 먹을 것이 모자란다.' : '배를 꾸릴 돈이 모자란다.'; return out; }
     if (i) {

@@ -15,5 +15,11 @@
     if (l.length > 1 && I.QolUI && I.QolUI.roads) b.append(B('tb55', () => { close(false); I.QolUI.roads(); }, '하는 일 한꺼번에 바꾸기'));
     box = el('div', '', b); box.id = 'sw5'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '우리 마을'); box.addEventListener('pointerdown', e => e.stopPropagation()); document.body.append(box); const me = ++run, go = () => { if (me !== run || !q.length) return; shot(...q.shift()); setTimeout(go, 16); }; go(); return true;
   }
-  I.Towns5 = { open, close, isOpen: () => !!box };
+  // 이웃이 많을 때: 나라마다 방패·이름·사이 한 줄. 누르면 그 나라로
+  function nations(ids) {
+    const s = S(), n = s.nations[s.player], R = x => I.World.rel(s, n.id, x.id), T = { war: '전쟁 중', ally: '친구', trade: '장사' }, w = x => (R(x).state === 'war' ? 1e4 : 0) + (n.nb.includes(x.id) ? 300 : 0) + Math.abs(R(x).like || 0), EN = ['원시', '고대', '중세', '화약', '산업', '대전', '현대']; close(); sp = I.UI.state().speed; if (sp) I.UI.setSpeed(0);
+    const b = el('div', 'sb5', el('div', 'sh5', el('b', '', `이웃 나라 ${ids.length}곳`), B('sx5', () => close(), '✕'))); for (const x of ids.map(i => s.nations[i]).filter(Boolean).sort((p, q) => w(q) - w(p))) { const r = R(x), v = r.like || 0, cv = el('canvas', 'ne5'); cv.width = cv.height = 32; safe(() => cv.getContext('2d').drawImage(I.ART.emblem(x.color % 8, x.id * 5 + (s.seed || 0) % 16, 32), 0, 0)); const m = T[r.state] || (x.vassalOf === n.id ? '우리를 따라요' : v > 20 ? '좋아해요' : v < -15 ? '싫어해요' : '그저 그래요'); b.append(B('tl5', () => { close(); I.UI.debug.mode('ally', x.id); }, cv, el('span', '', el('b', '', x.name), el('small', '', `${EN[x.era]} 시대 · 마을 ${I.World.cities(s, x.id).length}곳`)), el('em', r.state === 'war' || v < -15 ? '' : r.state === 'ally' || r.state === 'trade' || v > 20 ? 'g' : 'n', m))); }
+    box = el('div', '', b); box.id = 'sw5'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '이웃 나라'); box.addEventListener('pointerdown', e => e.stopPropagation()); document.body.append(box); run++; return true;
+  }
+  I.Towns5 = { nations, open, close, isOpen: () => !!box };
 })();
