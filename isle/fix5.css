@@ -138,3 +138,7 @@ body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #dock.d-nation>.lt-row{min-height:
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #dock.d-tree{max-height:calc(100dvh - 160px)!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-n{background:var(--good-bg)!important;border:0!important;border-radius:16px!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .nms .ic,body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .nms canvas{flex:none!important}
+/* 배움 새 화면(#sw5)과 새 메뉴의 ✕ 도 같은 크기 */
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) :is(#m5 .x5,#m5 .bk5)>i{width:48px!important;height:48px!important;border-radius:24px!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #sw5 .sx5{font-size:0!important;width:48px!important;min-width:48px!important;height:48px!important;min-height:48px!important;border-radius:24px!important;padding:0!important;background:var(--cell) var(--x5) center/20px no-repeat!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #sw5 .sx5::before{content:none!important}
