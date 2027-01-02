@@ -1,0 +1,8 @@
+// 찾는 데 걸리는 밀리초(이 컴퓨터, 혼자 돌 때). node ms.js : 시대마다 칠 때·지킬 때 부탁을 돌아가며 한 번씩 누른 것처럼
+const L=require('../battle/lib'),fs=require('fs');const t0=performance.now();const I=L.load('/home/user/isle_24/isle');require('vm').runInThisContext(fs.readFileSync(__dirname+'/auto_pick.js','utf8'));const A=I.AutoPick;const cap=process.argv[2];if(cap)A.RULE.ms=+cap;
+const rows=[];let first=null;
+for(let k=0;k<(+process.argv[3]||6);k++)for(const side of['att','def'])for(let e=0;e<7;e++){const l=JSON.parse(fs.readFileSync(`../battle/fx2/22_${side}_${e}.json`)),x=l[k%l.length];I.World.load(x.save);const S=I.S,q0=S.battles.find(b=>b.id===x.id);for(const r of[.5,1,2]){const q=L.scaled(q0,side,r);q.id=x.id*1000+k*31+r*10;const a=performance.now();A.seed(q,S,side,true,(S.seed*31+S.tick*7+q.id)>>>0);const d=performance.now()-a;if(first==null)first=d;rows.push({side,e,r,ms:d,t:A.last.tries,hit:A.last.hit});}}
+const v=rows.map(r=>r.ms).sort((a,b)=>a-b),p=z=>v[Math.min(v.length-1,Math.floor(v.length*z))];const av=l=>l.reduce((a,b)=>a+b,0)/l.length;
+console.log('번',rows.length,'첫 번째',first.toFixed(0),'평균',av(v).toFixed(0),'가운데',p(.5).toFixed(0),'90%',p(.9).toFixed(0),'99%',p(.99).toFixed(0),'가장 길 때',v[v.length-1].toFixed(0),'한 번 돌리는 데',(rows.reduce((a,r)=>a+r.ms,0)/rows.reduce((a,r)=>a+r.t,0)).toFixed(1),'찾음',(av(rows.map(r=>+r.hit))*100).toFixed(1));
+for(let e=0;e<7;e++)console.log(L.E7[e],['att','def'].map(s=>{const l=rows.filter(r=>r.e===e&&r.side===s).map(r=>r.ms);return av(l).toFixed(0)+' / '+Math.max(...l).toFixed(0);}).join(' | '));
+for(const f of[4,6,10])console.log(f+'배 느리면 평균',(av(v)*f).toFixed(0),'600 넘는 몫',(v.filter(x=>x*f>600).length/v.length*100).toFixed(0)+'%');
