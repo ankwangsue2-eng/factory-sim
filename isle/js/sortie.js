@@ -136,7 +136,7 @@
   }
   // 무기: 새 무기 든 사람 몫과, 무기끼리 이기고 지는 몫
   function weapon(S, q, l) { const s = q.sortie, me = sideOf(S, q), o = me === 'att' ? 'def' : 'att', W1 = d => (s.men[d] || []).filter(m => WK.includes(m.k)), sh = d => s.n[d] ? W1(d).filter(m => !m.arm).length / s.n[d] : 0, ks = d => (s.men[d] || []).map(m => m.k).concat((q[d + 'Heroes'] || []).map(i => (P().get(S, i) || {}).cls)), A = ks(me), B = ks(o); let n = 0; for (const a of A) for (const b of B) n += BEAT[a] === b ? 1 : BEAT[b] === a ? -1 : 0; n /= Math.max(1, A.length * B.length);
-    const e = nat(S, q[me]).era < 1 ? 0 : 1, v = (sh(o) - sh(me)) * MOD.arm * (e || .5), c = d => W1(d).filter(m => m.arm).length + '명'; if (Math.abs(v) > .002) l.push({ k: 'arms', t: '새 무기', us: c(me), them: c(o), v: Math.exp(v) }); if (Math.abs(n * MOD.ring) > .002) l.push({ k: 'ring', t: '무기 짝', us: n > 0 ? '우리가 이겨요' : '밀려요', them: '', v: Math.exp(n * MOD.ring) }); }
+    const e = nat(S, q[me]).era < 1 ? 0 : 1, gd = d => ISLE.Loot ? ISLE.Loot.share(S, q[d], s.men[d], s.n[d]) : 0 /* 싸움에서 얻은 좋은 무기(loot.js) */, v = ((sh(o) - sh(me)) * MOD.arm + gd(me) - gd(o)) * (e || .5), c = d => W1(d).filter(m => m.arm).length + '명'; if (Math.abs(v) > .002) l.push({ k: 'arms', t: '새 무기', us: c(me), them: c(o), v: Math.exp(v) }); if (Math.abs(n * MOD.ring) > .002) l.push({ k: 'ring', t: '무기 짝', us: n > 0 ? '우리가 이겨요' : '밀려요', them: '', v: Math.exp(n * MOD.ring) }); }
   const MOD = { crowd: .12, love: .3, arm: .9, ring: 2.5, air: .16, fly: 20 };
   const chanceQ = (S, q) => { let c = .5; try { c = P().preview(q).chance; } catch (e) { } return q.att === S.player ? c : 1 - c; };
   // 출전 준비를 처음 열었을 때의 몫. 확인 창·공격표가 같은 값을 보이게. 상태는 그대로 되돌림
