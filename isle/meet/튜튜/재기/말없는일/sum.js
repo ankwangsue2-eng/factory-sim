@@ -1,0 +1,3 @@
+const fs=require('fs');const A={big:[],small:[]};for(const f of fs.readdirSync('.'))if(/^out_/.test(f)){const o=JSON.parse(fs.readFileSync(f));A[o.size].push(o)}
+for(const sz of ['big','small']){const l=A[sz];console.log('==',sz,l.length,'판  live',l.map(o=>o.liveY).join(),' gap수',l.map(o=>o.gaps.length).join(),'끝',l.map(o=>o.end+(o.alive?'':'망')).join());const c={};for(const o of l)for(const e of o.ev){const k=e.kind+(e.gap?'|세월':'|평소');const q=c[k]=c[k]||{all:0};q.all++;q[e.r]=(q[e.r]||0)+1;if(!e.any)q.noany=(q.noany||0)+1}
+for(const k of Object.keys(c).sort())console.log(k.padEnd(16),'판마다',(c[k].all/l.length).toFixed(1),JSON.stringify(c[k]))}

@@ -1,0 +1,5 @@
+const fs=require('fs');const [,,size,set]=process.argv;const six=[101,202,303,404,505,643865];
+const fx={};for(const f of fs.readdirSync('r').filter(f=>f.endsWith('.json')&&f.startsWith(size+'_'))){let o;try{o=JSON.parse(fs.readFileSync('r/'+f))}catch(e){continue}if(set==='six'&&!six.includes(o.seed))continue;(fx[o.fix]=fx[o.fix]||[]).push(o);}
+const A=(l,k)=>l.reduce((a,o)=>a+(typeof k==='function'?k(o):o[k]),0)/l.length;
+for(const k in fx){const l=fx[k],yr=l.reduce((a,o)=>a+(o.end+4000),0);const per=key=>(l.reduce((a,o)=>a+(typeof key==='function'?key(o):o[key]),0)/yr*6030).toFixed(1);
+console.log(k.padEnd(5),'판',l.length,'| 합침',per('merge'),'(1등길',per(o=>o.way[0]),'속국',per(o=>o.way[1])+')','되살아남',per('revive'),'갈라짐',per('split'),'옛나라로',per('home'),'누름',per('put'),'| 반란모두',per('revAll'),'| 1등땅',A(l,'topAvg').toFixed(1),'52%넘은때',A(l,'hiPct').toFixed(1),'80%',A(l,'hi80').toFixed(1),'| 나라수',A(l,'aliveAvg').toFixed(2),'망한횟수',per('fallN'),'| 우리망함',l.filter(o=>o.ownDead!=null).length,'우리땅',A(l,'ownAvg').toFixed(1),'요요',per('cyc'),'1등바뀜',per('topCh'),'되돌림가운데해',l.map(o=>o.backMed).filter(x=>x!=null).sort((a,b)=>a-b)[l.length>>1]);}

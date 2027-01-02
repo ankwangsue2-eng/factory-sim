@@ -1,0 +1,4 @@
+// 도안팀 숫자와 가장 비슷한 조건 확인: 출전 정보 없음 + 장수 없음 + 화면 머리. node dosan2.js <19|22>
+const L=require('./lib'),fs=require('fs');const v=process.argv[2],I=L.load(v==='19'?L.SRC19:L.SRC22);const RS=[.45,.65,.85,1,1.25,1.6,2.1];
+for(const s of ['att','def'])for(const [nm,nh,ns] of [['출전 없음·장수 없음',1,1],['출전 있음(진짜 길)',0,0]]){const w=RS.map(()=>[0,0,0]);for(const e of [1,2,3]){for(const x of JSON.parse(fs.readFileSync(`fx2/${v}_${s}_${e}.json`)).filter(x=>x.wall>0).slice(0,8)){I.World.load(x.save);const q0=I.S.battles.find(b=>b.id===x.id);RS.forEach((r,j)=>{const q=L.scaled(q0,s,r,{noSortie:ns});if(nh){q.attHeroes=[];q.defHeroes=[];}const c=L.shown(I,q);for(let i=0;i<20;i++){w[j][0]++;w[j][1]+=L.watch(I,q,s,i*7919+j*31+x.seed).win;w[j][2]+=c;}});}}
+ console.log(v+'판',s==='att'?'칠 때  ':'지킬 때',nm,w.map(a=>`${(a[2]/a[0]*100).toFixed(0)}→${(a[1]/a[0]*100).toFixed(0)}`).join('  '),'n',w[0][0]);}

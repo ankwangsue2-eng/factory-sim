@@ -1,0 +1,9 @@
+// node measure.js '{"name":"now","v":"22","sides":["att"],"eras":[1,3,6],"n":200,"pats":"키","opt":{...}}'
+// 칸마다 n판: 그 칸의 진짜 싸움 부탁들에 고르게 나눔. 씨앗만 다르게. 결과 out/<name>.json
+const L=require('./lib'),fs=require('fs');const c=JSON.parse(process.argv[2]);const P=c.pats?[].concat(c.pats).flatMap(k=>require('./patches')[k]||(()=>{throw new Error('고침 없음 '+k)})()):[];
+const I=L.load(c.v==='19'?L.SRC19:L.SRC22,P);if(c.set)for(const k in c.set)I[k]=c.set[k];if(c.js)new Function('I','B',c.js)(I,I.Battle);const RS=c.rs||L.RS,o=c.opt||{},rows=[];const t0=Date.now();
+const brains={normal:mine=>'normal',hard:mine=>'hard',easy:()=>'easy',usN:m=>m?'normal':'easy',foeN:m=>m?'easy':'normal',foeH:m=>m?'easy':'hard'};
+for(const side of c.sides)for(const e of c.eras){ const f=`fx2/${c.v}_${side}_${e}${c.suf||''}.json`;if(!fs.existsSync(f))continue;let l=JSON.parse(fs.readFileSync(f));if(c.half!=null)l=l.filter((x,i)=>{const m=[...new Set(l.map(z=>z.seed))];return m.indexOf(x.seed)%2===c.half;}); if(!l.length)continue; const per=Math.ceil(c.n/l.length);
+ l.forEach((x,fi)=>{ I.World.load(x.save);if(c.each)new Function('I','S','x',c.each)(I,I.S,x);const q0=I.S.battles.find(b=>b.id===x.id); for(const r of RS){ const q=L.scaled(q0,side,r,o); if(c.q)new Function('q','I','S',c.q)(q,I,I.S); const row={side,era:e,r,f:fi,seed:x.seed,field:x.field,wall:x.wall,n:0,w:0,show:L.shown(I,q),raw:L.raw(I,q),t:0,how:{},rv:0,quit:0,asked:0}; for(let i=0;i<per;i++){ const z=L.watch(I,q,side,(x.seed*131+fi*104729+Math.round(r*10)*7919+i*15485863+(c.sd||0))>>>0,{brain:o.brain&&brains[o.brain],fastAt:o.fastAt}); row.n++;row.w+=z.win;row.t+=z.turns;const h=(z.win?'W':'L')+z.how;row.how[h]=(row.how[h]||0)+1;row.rv=z.rv;row.quit+=z.quit;row.asked+=z.asked>0; } rows.push(row);} }); }
+fs.writeFileSync(`out/${c.name}.json`,JSON.stringify(rows));
+const R=require('./rep');R.table(rows,c.name);console.log(((Date.now()-t0)/1000).toFixed(0)+'s');
