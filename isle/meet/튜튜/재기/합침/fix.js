@@ -14,3 +14,5 @@ let UR='';try{UR=require('fs').readFileSync(__dirname+'/../../../../js/union_rul
 const HOOK=(c,o)=>o(o(c,"const m = S.nations[o]; if (m && m.alive && m.unity","const m = S.nations[o]; if (m && m.alive && (!ISLE.Union || ISLE.Union.ok(S, n, m)) && m.unity"),"q.loyal = 66; } S.flags.top2 = m.id; continue;","q.loyal = 66; } ISLE.Union && ISLE.Union.done(S, n, m); S.flags.top2 = m.id; continue;");
 module.exports.UN=(f,c,o)=>{if(f==='world.js')return HOOK(c,o)+'\n'+UR;return c;};
 module.exports.UNoff=(f,c,o)=>{if(f==='world.js')return HOOK(c,o)+'\n;globalThis.ISLE.UNION=false;'+UR;return c;};
+module.exports.HOOK=HOOK;
+module.exports.UN200=(f,c,o)=>{if(f==='world.js')return HOOK(c,o)+'\n'+UR.replace('still: 100, ramp: 100','still: 200, ramp: 200');return c;};
