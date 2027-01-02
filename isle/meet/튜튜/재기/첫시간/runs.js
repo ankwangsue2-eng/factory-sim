@@ -1,0 +1,2 @@
+const s=require('/home/user/work/sim');const fix=process.argv[2]==='fix';const P=fix?require('./fix').patch:null;const I=s.load('/home/user/isle_24/isle',{patch:P?P.bind(null,null):null});
+for(const seed of [11,643865,777,5]){const S=s.start(I,{seed,size:'small',player:0});s.run(I,{until:2030});const n=I.S.nations[0];console.log(process.argv[2],seed,Math.round(I.S.year),n.alive,'마을',I.World.cities(I.S,0).length,'시대',n.era,'벌이',Math.round(I.World.income(I.S,0)));}

@@ -1,0 +1,5 @@
+const s=require('/home/user/work/sim');const I=s.load('/home/user/isle_24/isle');let z=0,m=9,N=0,one=0,two=0,food=0;let settleDiff=0;
+for(let seed=1;seed<=40;seed++)for(const size of ['small','big']){s.start(I,{seed,size,player:0});const n=I.S.nations[0];const a=[n.gold,n.food,n.pop,n.know].join();I.World.order('settle');if(a!==[n.gold,n.food,n.pop,n.know].join())settleDiff++;
+ s.run(I,{until:-3985,hook(S){if(S.clock.mode==='gap'||S.clock.hold||n.camp)return;const c=S.cities.find(c=>c.nation===0&&!c.ruined);if(!c)return;const q=I.Sortie.forgeInfo(S,c.id);if(!q.ok)return;const g=I.World.income(S,0)*.6;N++;m=Math.min(m,g);if(q.cost===0)z++;if(n.gold<g)food++;else if(q.cost===1){one++;if(Math.round(n.gold)-Math.round(n.gold-g)===2)two++;}}});}
+console.log('본 때',N,'표시 0',z,'가장 싼 값',m.toFixed(2),'식량으로 나감',food,'돈으로 표시1',one,'그 가운데 위칸 2 줆',two,'첫 움막 때 바뀐 수',settleDiff);
+s.start(I,{seed:11,size:'small',player:0});I.World.order('settle');s.run(I,{until:-3900});I.Quest.look&&I.Quest.look(I.S,1);const q=I.Quest.info(I.S);console.log(q&&q.ask,q&&q.rows.length,q&&q.rows.map(r=>r.t+'('+r.t.length+')').join(' | '));

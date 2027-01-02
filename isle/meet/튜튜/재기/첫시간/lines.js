@@ -1,0 +1,1 @@
+const {all}=require('./fix');const fs=require('fs');all.forEach(([no,f,x],i)=>{const t=fs.readFileSync('/home/user/isle_24/isle/js/'+f,'utf8');console.log(i,no,f+':'+t.slice(0,t.indexOf(x)).split('\n').length)});
