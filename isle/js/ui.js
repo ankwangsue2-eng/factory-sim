@@ -415,7 +415,7 @@
   const more = (b, box) => box.classList.toggle('more', b.scrollHeight - b.clientHeight - b.scrollTop > 14); // 아래에 더 있음 표시
   function drawSheet(y) {
     const v = nav[nav.length - 1]; if (!v || !E.sheet) return; const r = v.view(v.arg); if (!r) return back();
-    E.sheet.setAttribute('aria-label', r.t); fill(E.sh, [nav.length > 1 ? h('button', { cls: 'btn pale', on: () => { if (ISLE.MENU5 === true && nav.length === 2 && ISLE.Menu5) { closeSheet(); ISLE.Menu5.sub('nation'); } else back(); } }, '뒤로') : null, r.i, h('h2', { cls: 'grow' }, r.t), h('button', { cls: 'btn pale', id: 'shut', 'aria-label': '닫기', on: () => closeSheet() }, icon('close'))]);
+    E.sheet.setAttribute('aria-label', r.t); fill(E.sh, [nav.length > 1 ? h('button', { cls: 'bk55 btn pale', on: () => { if (ISLE.MENU5 === true && nav.length === 2 && ISLE.Menu5) { closeSheet(); ISLE.Menu5.sub('nation'); } else back(); } }, '뒤로') : null, r.i, h('h2', { cls: 'grow' }, r.t), h('button', { cls: 'btn pale', id: 'shut', 'aria-label': '닫기', on: () => closeSheet() }, icon('close'))]);
     fill(E.sb, r.b); E.sb.scrollTop = y; more(E.sb, E.sheet); const c = E.sb.querySelector('.tree'); if (c && !v.cen) { v.cen = 1; c.scrollLeft = (c.scrollWidth - c.clientWidth) / 2; }
   }
   const redraw = () => { if (E.sheet) { const t = E.sb.querySelector('.tree')?.scrollLeft; drawSheet(E.sb.scrollTop); if (t && E.sb.querySelector('.tree')) E.sb.querySelector('.tree').scrollLeft = t; } };
