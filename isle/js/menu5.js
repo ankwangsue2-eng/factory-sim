@@ -33,7 +33,7 @@
     if (S().clock && (S().clock.mode === 'gap' || S().clock.hold)) return null;
     if (n.camp) return ['house-line', '첫 움막을 지어요', '짓기', () => { const c = n.capital, r = safe(() => W().order('settle')); if (r && r.ok) { safe(() => ISLE.MapView.play('build', { city: c })); safe(() => ISLE.MapView.setState(S())); ISLE.UI.save && ISLE.UI.save(); moment({ t: '첫 마을이 생겼어요', d: `이름은 ${ISLE.josa(S().cities[c].name, '이에요', '예요')}. 우리 수도예요`, art: 'paseed' }); } look(); }];
     const l = safe(() => ISLE.Land.coming(S()), []) || []; if (l.length) { const q = S().nations[l[0].nation]; return ['warning-circle', `${J(q ? q.name : '적', '이', '가')} 쳐들어와요`, '막기', () => safe(() => ISLE.LandUI.start()), ' bad5']; }
-    const sd = safe(() => W().sadTowns(), []) || [], c0 = sd.length && S().cities[sd[0]]; if (c0 && !(c0.calm > S().year)) return ['smiley', sd.length > 1 ? `화난 마을이 ${sd.length > 2 ? '여러 ' : sd.length}곳 있어요`.replace('여러 곳', '여러 곳') : `${J(c0.name, '이', '가')} 화났어요`, '달래기', () => D().town(c0.id), ' bad5'];
+    const sd = safe(() => W().sadTowns(), []) || [], c0 = sd.length && S().cities[sd[0]]; if (c0 && !(c0.calm > S().year)) return ['warning-circle', sd.length > 1 ? `화난 마을이 ${sd.length > 2 ? '여러 ' : sd.length}곳 있어요`.replace('여러 곳', '여러 곳') : `${J(c0.name, '이', '가')} 화났어요`, '달래기', () => D().town(c0.id), ' bad5'];
     if (n.gold < -5 && n.era > 0) return ['coins', `빚이 ${num(-n.gold)} 있어요`, '왜?', () => hit('#m4gold') || D().mode('gold'), ' bad5']; return null;
   }
   // 우리에게 전쟁이 나거나 끝난 순간
