@@ -1,10 +1,13 @@
 /* 창 모양 마무리(body.m5): 까맣던 창, 넘치던 글, 닫기 모양. skin5.css 다음에 읽음. 앞의 :not(#a#b…) 는 skin5 를 이기려는 것뿐 */
 body.m5{--x5:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2354646d' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M4 4l12 12M16 4L4 16'/%3E%3C/svg%3E");--b5:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2354646d' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12.5 3.5L6 10l6.5 6.5'/%3E%3C/svg%3E")}
 /* ── 닫기·뒤로는 어디서나 둥근 48 칸 ── */
-body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) :is(#mclose,#qclose,#qs-x,#wkshut,.culater,.lt-x,.pback>.k,#cvth .k[aria-label=닫기]){font-size:0!important;width:48px!important;min-width:48px!important;max-width:48px!important;height:48px!important;min-height:48px!important;border:0!important;border-radius:24px!important;padding:0!important;margin:0!important;flex:none!important;display:block!important;background:var(--cell) var(--x5) center/20px no-repeat!important;box-shadow:none!important;outline:0!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) :is(#mclose,#qclose,#qs-x,#wkshut,.culater,.lt-x,.pback>.k,#mback,#bclose,.x0){font-size:0!important;width:48px!important;min-width:48px!important;max-width:48px!important;height:48px!important;min-height:48px!important;border:0!important;border-radius:24px!important;padding:0!important;margin:0!important;flex:none!important;display:block!important;background:var(--cell) var(--x5) center/20px no-repeat!important;box-shadow:none!important;outline:0!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .pback:not(#q)>.k:not(#q){background-image:var(--b5)!important}
-body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) :is(#mclose,#qclose,#qs-x,#wkshut,.culater,.lt-x,.pback>.k,#cvth .k[aria-label=닫기])::before{content:none!important}
-body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) :is(#mclose,#qclose,#qs-x,#wkshut,.culater,.lt-x,.pback>.k,#cvth .k[aria-label=닫기])>*{display:none!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) :is(#mclose,#qclose,#qs-x,#wkshut,.culater,.lt-x,.pback>.k,#mback,#bclose,.x0)::before{content:none!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) :is(#mclose,#qclose,#qs-x,#wkshut,.culater,.lt-x,.pback>.k,#mback,#bclose,.x0)>*{display:none!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #cvth .k.k[aria-label=닫기]{font-size:0!important;background:var(--cell) var(--x5) center/20px no-repeat!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #cvth .k.k[aria-label=닫기]>*{display:none!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #mback#mback{background-image:var(--b5)!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .mh{display:flex!important;align-items:center!important;gap:8px!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .mh h2{flex:1!important;min-width:0!important;text-align:left!important;margin:0!important}
 /* ── 섬의 긴장(두 편) ── */
@@ -68,13 +71,13 @@ body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #qpick.roads .qb{padding-top:8px!i
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #qpick.roads .qb .btn:not(#qclose){margin:0!important;flex:1!important}
 /* ── 여섯 길·첫 왕의 물음 창 ── */
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-o{background:#0a222e8c!important}
-body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-o>.qs{background:#fff!important;border:0!important;border-image:none!important;border-radius:28px!important;padding:16px 16px 18px!important;box-shadow:0 12px 40px #0a222e4d!important;display:flex!important;flex-direction:column!important;scrollbar-width:none!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-o>.qs{background:#fff!important;border:0!important;border-image:none!important;border-radius:28px!important;padding:0 16px 18px!important;box-shadow:0 12px 40px #0a222e4d!important;display:flex!important;flex-direction:column!important;scrollbar-width:none!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-o>.qs>*{flex:none!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-o>.qs>h2{font-size:21px!important;line-height:1.3!important;text-align:left!important;word-break:keep-all!important;margin:0!important}
-body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-o>.qs>h2:first-child{padding:0 56px 0 2px!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-o>.qs>h2:first-child{position:sticky!important;top:0!important;z-index:2!important;background:#fff!important;min-height:66px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;padding:12px 58px 6px 2px!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-o>.qs>h2.nmq{margin-top:20px!important;padding:0 2px!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-o>.qs>.qs-s{text-align:left!important;margin:2px 2px 12px!important}
-body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-o #qs-x{order:-1!important;position:sticky!important;top:0!important;align-self:flex-end!important;margin-bottom:-48px!important;z-index:3!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-o #qs-x{order:-1!important;position:sticky!important;top:10px!important;align-self:flex-end!important;margin:10px -4px -58px 0!important;z-index:3!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .nmg{gap:8px!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .nmg button,body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .nmg button.on{background:var(--cell)!important;color:var(--ink)!important;border:0!important;outline:0!important;border-radius:16px!important;padding:8px 10px!important;min-height:60px!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .nmg button *{color:inherit!important}
@@ -127,9 +130,11 @@ body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #dock.d-tree :is(.pln,.ptree){--h:
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #dock.d-tree .ptw{margin:6px 0 4px!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #dock.d-tree .pln b{background:none!important;color:var(--ink)!important;box-shadow:inset 3px 0 0 var(--c)!important;border-radius:0!important;font-size:14px!important;font-weight:700!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #dock.d-tree .ptree .nd canvas{width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
-body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #dock.d-tree .ptree .hd{font-size:14px!important;letter-spacing:-.04em!important;text-align:center!important;color:var(--ink2)!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #dock.d-tree .ptree .hd{justify-content:center!important;box-shadow:none!important;font-size:14px!important;letter-spacing:-.04em!important;text-align:center!important;color:var(--ink2)!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #dock.d-tree .ptree .hd.now{color:#fff!important;background:var(--ink)!important;border-radius:10px!important}
-body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #mpick.cvd{bottom:0!important;top:52px!important;height:auto!important;padding-bottom:calc(14px + var(--sb))!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #mpick.cvd{margin:0!important;bottom:0!important;top:52px!important;height:auto!important;padding-bottom:calc(14px + var(--sb))!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #dock.d-nation .pvl{background:none!important;border:0!important;border-radius:0!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #dock.d-nation>.lt-row{min-height:48px!important;padding-top:4px!important;padding-bottom:4px!important}
 body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) #dock.d-tree{max-height:calc(100dvh - 160px)!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .qs-n{background:var(--good-bg)!important;border:0!important;border-radius:16px!important}
+body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .nms .ic,body.m5:not(#a#b#c#d#e#f#g#h#i#j#k#l#m#n#o#p) .nms canvas{flex:none!important}
