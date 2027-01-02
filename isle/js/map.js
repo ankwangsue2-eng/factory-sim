@@ -674,7 +674,7 @@ let k = 0; const step = () => { if (S || k > 60) return; try { I.ART.paintRaw(q,
     if (mode === 'none' && fogOn) { const q = ISLE.Clouds.askAt(px, py, 26 * dpr); if (q >= 0 || hid(o.x, o.y)) { o.fog = true; o.nation = q >= 0 ? nat(q) || null : null; done(); return; } } // 구름을 누름: 밑에 무엇이 있는지는 안 알려 줌
     if (mode === 'none' && !isle && ISLE.TownSee) { const q = best(drmHit, q => [sx(q[0]), sy(q[1])], Math.max(15 * dpr, 15 * Z)); if (q) { setTimeout(() => ISLE.TownSee.open(q[2], q[3]), 60); return; } } // 큰 공사
     if (mode === 'none' && ISLE.FOLK === true && ISLE.Traders && ISLE.Traders.tap(px, py, dpr)) return; // 상인 수레
-    if (mode === 'none' && resHit.length) { const q = best(resHit, q => q, 32 * dpr); if (q) { o.res = q[2]; done(); return; } } // 지도 위 자원
+    if (mode === 'none' && !isle && resHit.length) { /* 온 지도에는 표시가 없음: 가까이 있을 때의 옛 자리가 남아 있음 */ const q = best(resHit, q => q, 32 * dpr); if (q) { o.res = q[2]; done(); return; } } // 지도 위 자원
     { const q = warnHit.find(q => Math.abs(q[0] - px) < 24 * dpr && Math.abs(q[1] - py) < 24 * dpr); if (q && !q[2].ruined) { o.city = q[2]; o.nation = nat(q[2].nation) || null; o.face = true; if (!isle) selCity = o.city.id; done(); return; } }
     { let d = R; for (const q of sights) { const e = Math.hypot(q[1] - px, q[2] - py); if (e < d) d = e, o.sight = q[0]; } } if (o.sight) { o.x = o.sight.x; o.y = o.sight.y; o.nation = nat(cell(o.x, o.y)) || null; done(); return; }
     if (isle) { const n = nation(null), q = spotN.get(n); o.nation = n >= 0 ? nat(n) || null : null; o.shield = n === S.player && !!q && Math.hypot(q.x - px, q.y - py) < 26 * dpr; done(); return; }
