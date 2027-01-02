@@ -658,7 +658,7 @@
   const tipEnd = () => { if (!tipNow) return; store('isle_tip_' + tipNow.k, 1); onceOn = tipNow.on; tipNow = null; };
   document.addEventListener('click', e => { if (tipNow && e.target.closest?.(tipNow.q)) tipEnd(); }, true);
   function onceTip(el, t) {
-    const so = document.querySelector('.so'), w = so ? 'so' : dk?.k, on = so || dk; if (!w || on === onceOn) return null; if (tipNow && tipNow.on !== on) tipNow = null;
+    const so = document.querySelector('.so'), w = so ? 'so' : dk?.k, on = so || dk; if (!w || on === onceOn) return null; if (tipNow && tipNow.on !== on) { if (t - tipNow.t > 2000) store('isle_tip_' + tipNow.k, 1); /* 2초 넘게 본 말풍선은 다시 안 나옴 */ tipNow = null; }
     const f = ONCE.find(o => o[1] === w && store('isle_tip_' + o[0]) !== '1' && document.querySelector(o[2])); if (!f) return null; const at = el(f[2]); if (!at) return null;
     if (!tipNow || tipNow.k !== f[0]) tipNow = { k: f[0], q: f[2], on, t }; if (t - tipNow.t > 7000) { tipEnd(); return null; } return [at, f[3], so];
   }

@@ -281,7 +281,7 @@ self.onmessage=e=>{const m=e.data,z=ISLE.Big.of(m.k),S={};W=z.w;H=z.h;N=W*H;if(z
 
   // ───────── 마을 길: c.path(war learn trade grow) c.pick=손수 고름 c.pathN=이번에 이어 걸은 해, 쌓이는 해와 칸은 paths.js(c.walk), n.sh=길마다 나라 몫 ─────────
   const PATHS = ['war', 'learn', 'trade', 'grow'], PP = { war: 'war', learn: 'learn', culture: 'learn', trade: 'trade', grow: 'grow', peace: 'grow' }, PNAME = { war: '전쟁', learn: '문화', trade: '장사', grow: '농사' };
-  const PT = ISLE.Paths, stepOf = (S, c) => PT.level(S, c, c.path), share = (n, p) => n.sh ? n.sh[p] : 0, perkX = (n, p) => 1 + (n.pk ? n.pk[p] : 0), gainX = (n, p) => (1 + PT.MAX[p] * share(n, p)) * (p === 'trade' || p === 'learn' ? perkX(n, p) : 1), /* 마을 길이 나라에 주는 몫 */ drillX = n => 1 + (n.drill || 0) / 400;
+  const PT = ISLE.Paths, stepOf = (S, c) => PT.level(S, c, c.path), share = (n, p) => n.sh ? n.sh[p] : 0, perkX = (n, p) => 1 + (n.pk ? n.pk[p] : 0), gainX = (n, p) => (1 + PT.MAX[p] * share(n, p)) * (p === 'trade' || p === 'learn' ? perkX(n, p) : 1), /* 마을 길이 나라에 주는 몫 */ drillX = n => (1 + (n.drill || 0) / 400) * (ISLE.CRAFT === true && ISLE.Craft ? ISLE.Craft.pow(ISLE.S, n) : 1);
   const wipe = c => { c.path = null; c.pathN = 0; delete c.pick; delete c.wallUp; delete c.works; delete c.mad; delete c.madBy; delete c.calm; delete c.full; };
   // 컴퓨터 나라: 땅이 권하는 길에 나라 성격의 입맛을 더해 가장 끌리는 길. 걷던 길은 쉽게 안 버림. 난수 없음(마을 번호로 조금씩 다르게)
   const TASTE = { '싸움꾼': { war: .4 }, '똑똑이': { learn: .16 }, '장사꾼': { trade: .42 }, '뱃사람': { trade: .32, grow: .1 }, '농사꾼': { grow: .1 }, '멋쟁이': { learn: .15, trade: .25 } };
