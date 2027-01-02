@@ -20,5 +20,14 @@
   // 세상이 크게 바뀐 배움은 그 자리에서 그림 한 장
   const BIG = { write: '이제 기억을 남길 수 있어요', iron: '단단한 연장과 무기가 생겨요', compass: '먼바다로 나갈 수 있어요', press: '책이 집집마다 퍼져요', steam: '물과 불로 기계가 움직여요', elec: '밤이 낮처럼 밝아져요', plane: '하늘길이 열려요', sat: '하늘에서 섬을 내려다봐요', net: '온 세상이 이어져요' };
   I.on('tech', e => { const s = S(); if (I.MENU5 !== true || !I.STUDY5 || !s || e.nation !== s.player || !BIG[e.id] || !has(e.id) || s.clock.mode === 'gap' || s.clock.hold || I.UI.state().mode !== 'game') return; const go = n => { if (document.querySelector('#modal,#mo5,#eos,.ld-s,.ld-f')) return n && setTimeout(() => go(n - 1), 3000); I.Menu5.moment({ t: `${I.josa(W().techName(e.id), '을', '를')} 배웠어요`, d: BIG[e.id], art: 'te' + e.id }); }; setTimeout(() => go(5), 900); });
-  I.Study5 = { open, close, isOpen: () => !!box };
+  // ── 문화: 고를 것이 있으면 맨 위에, 아래는 우리 문화 그림 모음. 누르면 자라 온 길 ──
+  const GOOD = { eat: '식량', craft: '돈', learn: '배움', brave: '군사', play: '행복', heart: '이웃', day: '행복' };
+  function culture() {
+    const C = I.Culture, U = I.CultureUI; if (!S() || S().player < 0 || !C || !U || !U.choose) return false; close(); if (I.Menu5) I.Menu5.sub(null); const l = safe(() => C.mine()) || [], o = safe(() => C.offer()), f = safe(() => C.info()) || {}; safe(() => I.UI.debug.close()); sp = I.UI.state().speed; if (sp) I.UI.setSpeed(0);
+    const b = el('div', 'sb5', el('div', 'sh5', el('b', '', '문화'), B('sx5', close, '✕'))); if (o) b.append(B('sb55', () => { close(); U.choose(); }, el('b', '', '새 문화를 골라요'), el('small', '', '셋 가운데 하나예요'))); else b.append(el('p', 'tp5', f.next == null ? '때가 되면 새 문화를 골라요' : `${Math.max(1, Math.ceil(f.next))}년 뒤에 새 문화를 골라요`));
+    if (l.length) b.append(el('h2', '', `우리 문화 ${l.length}가지`), el('div', 'cg5', l.map(m => { const F = m.day ? null : safe(() => C.force(m.line, true)), cv = I.Menu5.art(m.art, 'st5'); return B('', () => { if (m.day) return; close(); U.road(m.line); }, cv, el('b', '', m.name), el('small', F && F[0] && F[0].good === false ? 'm' : '', F && F[0] ? F[0].text : m.day ? '잔칫날' : GOOD[m.branch] || '')); })));
+    else b.append(el('p', 'tp5', '아직 우리 문화가 없어요. 하나 고르면 먼 훗날까지 자라요'));
+    box = el('div', '', b); box.id = 'sw5'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-label', '문화'); box.addEventListener('pointerdown', e => e.stopPropagation()); document.body.append(box); return true;
+  }
+  I.Study5 = { culture, open, close, isOpen: () => !!box };
 })();
