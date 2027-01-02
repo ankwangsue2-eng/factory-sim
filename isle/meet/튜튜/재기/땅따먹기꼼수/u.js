@@ -1,0 +1,20 @@
+// node u.js [고침] : 하나씩 따로 보기(판을 안 흘리고 셈만)
+const s=require('../sim'),fix=process.argv[2]||'0',FX=require('./fix.js');const I=s.load('/home/user/isle_26/isle',{patch(f,c){for(const k of fix.split(','))if(FX[k])for(const[g,a,b]of FX[k])if(g===f){if(c.split(a).length!==2)throw new Error(a);c=c.replace(a,()=>b);}return c;}});console.error=()=>{};
+const size=process.argv[3]||'small',seed=+process.argv[4]||11,Y=+process.argv[5]||800;s.start(I,{seed,size,player:0});I.Land.pilot=true;s.run(I,{until:Y,hook(){}});let S=I.S;let g=0;while(S.clock.mode!=='live'&&g++<4000)s.run(I,{until:S.year+1,max:1});S=I.S;I.Land.pilot=false;const L=I.Land,P=I.People,T=i=>S.cities.filter(c=>c.nation===i&&!c.ruined),sum=i=>T(i).reduce((a,c)=>a+(c.mo===i?c.men:0),0)+S.armies.reduce((a,x)=>a+(x.lw&&x.nation===i?x.troops:0),0),n=S.nations[0];
+console.log('해',S.year,'시대',n.era,'마을',T(0).length,'군사',Math.round(n.army),S.clock.mode);
+for(const m of S.nations)if(m.alive)L.sync(S,m,0);S.armies=[];for(const w of P.wars(S).slice())P.api.peaceNow?P.api.peaceNow(S,w.a,w.b,I.rng(1)):0;
+const snap=()=>JSON.stringify(S),load=t=>{I.S=JSON.parse(t);S=I.S;},R=I.rng(5),tick=y=>{S.year+=y;L.tick(S,0,R);}; // dt 0: 저절로 옮기는 것은 빼고
+const base=snap();const N=()=>S.nations[0];
+{ // 1 되돌리기·보태기
+ const A=T(0).sort((a,b)=>b.men-a.men),f0=N().food,s0=sum(0);N().food=1e7;const r=L.send(S,0,[{id:A[0].id,n:Math.floor(A[0].men)},{id:A[1].id,n:Math.floor(A[1].men)}],A[2].id);const s1=sum(0),a=S.armies[0];console.log('보태기 떠남',r.ok,'합',s0.toFixed(1),s1.toFixed(1),'식량 낸 것',1e7-N().food);const half=(a.y1-a.y0)/2;S.year+=half;L.recall(S,a.id);console.log(' 반 가서 되돌림 식량 남은 낸 것',Math.round(1e7-N().food),'합',sum(0).toFixed(1));L.tick(S,0,R);S.year+=half+.01;L.tick(S,0,R);console.log(' 집에 옴 합',sum(0).toFixed(1),'길 위',S.armies.length);
+ load(base);}
+{ // 2 나라 군사가 줄 때 길 위 병사
+ N().food=1e7;const A=T(0);const l=A.slice(1).map(c=>({id:c.id,n:Math.floor(c.men)}));L.send(S,0,l,A[0].id);N().army*=.5;L.sync(S,N(),0);console.log('나가 있을 때 나라 군사가 반으로: 군사',Math.round(N().army),'마을+길',Math.round(sum(0)),'길',Math.round(S.armies.reduce((a,x)=>a+(x.nation===0?x.troops:0),0)));load(base);}
+{ // 3 한 마을에 모은 병사가 저절로 흩어짐
+ const A=T(0).sort((a,b)=>a.men-b.men),c=A[0],tot=N().army;for(const q of A)q.men=0;c.men=tot;const o=[];for(let y=0;y<=20;y++){if(y%5===0)o.push(`${y}해 ${Math.round(c.men/tot*100)}%`);for(let k=0;k<4;k++)L.sync(S,N(),.25);}console.log('작은 마을 하나에 다 모으면:',o.join(', '),'(제자리 몫',Math.round(L.spread(S,0).find(q=>q.c===c).w*100)+'%)');load(base);}
+{ // 4 배: 항구 없이·통나무배로
+ let nop=0,all=0,raft=0,ai=0;const ports=new Set(T(0).filter(c=>c.port).map(c=>c.isle));for(const t of S.cities.filter(c=>c.nation>0&&!c.ruined).slice(0,40))for(const a of T(0).slice(0,8)){const w=L.way(S,a,t);if(w&&w.sea){all++;if(!ports.has(a.isle))nop++;}}console.log('바닷길',all,'항구 없는 땅에서',nop,'돛단배 앎',(N().techs||[]).includes('sail'),'항구 마을',T(0).filter(c=>c.port).length);}
+{ // 5 한 명씩 스무 번
+ const t=S.cities.filter(c=>c.nation>0&&!c.ruined).sort((a,b)=>b.men-a.men)[0],e=t.nation;P.order(S,'war',e);if(!L.warOf(S,0,e))P.api.declare&&P.api.declare(S,0,e,'시험',R);N().guard=0;N().food=1e9;console.log('전쟁',!!L.warOf(S,0,e),'상대 마을 병사',Math.round(t.men));const a=T(0).find(c=>c.men>40&&L.way(S,c,t));const o=[Math.round(t.men)],a0=N().army;let k=0;for(;k<30&&t.nation===e;k++){const q=L.plan(S,0,[{id:a.id,n:1}],t.id);const r=L.send(S,0,[{id:a.id,n:1}],t.id);if(!r.ok){console.log(r.msg);break;}if(k===0)console.log(' 말한 확률',q.p);S.year=r.a.y1;L.tick(S,0,R);o.push(Math.round(t.men));}console.log(' 한 명씩',k,'번: 저쪽 병사',o.join(' '),'우리가 잃은 군사',Math.round(a0-N().army),t.nation===0?'뺏음!':'');load(base);}
+{ // 6 큰 군대가 거의 빈 마을을 치면
+ const t=S.cities.filter(c=>c.nation>0&&!c.ruined)[0],e=t.nation;P.order(S,'war',e);N().guard=0;N().food=1e9;const a=T(0).sort((x,y)=>y.men-x.men).slice(0,6).filter(c=>L.way(S,c,t));t.men=5;if(L.warOf(S,0,e)){const go=a.map(c=>({id:c.id,n:Math.floor(c.men)})),r=L.send(S,0,go,t.id),a0=N().army;if(r.ok){const q=r.a.troops;S.year=r.a.y1;L.tick(S,0,R);console.log('병사',q,'명이 5명 지키는 마을을 침: 잃은 병사',Math.round(a0-N().army));}else console.log(r.msg);}load(base);}

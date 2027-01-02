@@ -12,3 +12,4 @@ M.g1=[R("? men(S, t) : nat(S, t.nation).army / Math.max(1, towns(S, t.nation).le
 M.g1f1=[].concat(M.g1,M.f1);
 M.m12=[R("for (const z of l.slice(0, 5))","for (const z of l.slice(0, 12))")];
 M.g1m=[].concat(M.g1,M.m12);
+const T=require('../trick/fix.js');M.tr=T.full;M.trg=[].concat(T.full,M.g1,[R('for (const z of l.slice(0, 5))','for (const z of l.slice(0, S.wide ? 12 : 5))')]);
