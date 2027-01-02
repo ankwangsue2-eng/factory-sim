@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   if (typeof document === 'undefined') return; const ISLE = window.ISLE; if (ISLE.CALM == null) ISLE.CALM = true;
-  const ROOT = '#dock,#ring,#cv,#m4bar,.uwin,.smw,.ld-f,.ld-top,.ld-s,#modal.sure1,#modal.wd,#mpick,#qpick,#toasts,#qchip,#hand,#qtodo';
+  const ROOT = '#dock,#ring,#cv,#m4bar,.uwin,.smw,.ld-f,.ld-top,.ld-s,#modal.sure1,#wtip,.wtip,#mpick,#qpick,#sheet,#toasts,#qchip,#hand,#qtodo';
   const J = { 은: ['은', '는'], 는: ['은', '는'], 이: ['이', '가'], 가: ['이', '가'], 을: ['을', '를'], 를: ['을', '를'], 과: ['과', '와'], 와: ['과', '와'], 으로: ['으로', '로'], 로: ['으로', '로'], 이에요: ['이에요', '예요'], 예요: ['이에요', '예요'] };
   const fix = (w, j) => { if (!j) return w; const c = (w.charCodeAt(w.length - 1) - 0xAC00) % 28; return w + J[j][c && !(c === 8 && /로$/.test(j)) ? 0 : 1]; };
   const N = [['정찰', '살피기'], ['동맹', '친구 나라'], ['교역', '장사'], ['혼인', '결혼'], ['속국', '부하 나라'], ['솜씨', '실력']].map(([a, b]) => [new RegExp(a + '(이에요|예요|으로|[은는이가을를과와로](?![가-힣]))?', 'g'), (m, j) => fix(b, j)]);
