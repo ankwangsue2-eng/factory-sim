@@ -12,3 +12,6 @@
 
 /* 자원 표지판(res_sign.js) */
 .rsgn{display:inline-flex;align-items:center;gap:3px;padding:0 6px 0 2px;border:2px solid;color:#fff8e2;font:400 var(--f15)/1.5 var(--title);font-style:normal;white-space:nowrap;vertical-align:middle}#mpick .cl.role{border-color:#d9a441;font-size:18px}#mpick .cl.role .rsgn{font-size:18px;min-height:34px;flex:none}.mbox .mused .rsgn{margin-left:6px}.mbox .mcard .rsgn{margin:2px auto;justify-content:center}
+
+/* 이웃과 맺은 것(pacts.js) */
+.pacts{display:flex;flex-wrap:wrap;gap:4px 6px;margin:4px 0;align-items:center}.pacts .pact{display:inline-flex;align-items:center;gap:4px;padding:1px 7px 1px 3px;background:#1b202c;border:2px solid #d9a441;color:#fff3d0;font:400 var(--f15)/1.4 var(--title)}.pacts .pact canvas{width:22px;height:22px;image-rendering:pixelated}.pacts .pbrk{flex:1 0 100%;margin:0;color:var(--bad);font:400 var(--f15)/1.25 var(--title)}.pacts .pbrk.ok{color:var(--ink2)}

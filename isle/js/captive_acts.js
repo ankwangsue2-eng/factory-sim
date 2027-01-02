@@ -22,7 +22,7 @@
     { k: 'skill', y: { know: '기술로' }, t: '기술로 몸값', i: 'know', g: 'deal', if: c => c.era >= 1 && c.H.era >= c.era, e: { know: 3, out: 'home' }, r: '기술을 받고 보냈어요' },
     { k: 'relic', y: { culture: '보물로' }, t: '보물로 몸값', i: 'crown', g: 'deal', if: c => c.kin || c.king, e: { culture: 4, like: -3, out: 'home' }, r: '보물을 받고 보냈어요' },
     { k: 'endwar', t: '싸움 그치기로 바꾸기', i: 'peace', g: 'deal', if: c => c.war, p: c => cl(.3 + (c.king ? .4 : c.kin ? .25 : 0) + c.p.level * .01, .2, .85), e: { peace: 1, out: 'home' }, f: { unity: -2 }, r: ['싸움이 그쳤어요', '저쪽이 거절했어요'] },
-    { k: 'openroad', t: '장사 길과 바꾸기', i: 'trade', g: 'deal', if: c => c.state === 'peace' && c.like > -35, p: c => cl(.55 + c.like / 150, .2, .9), e: { trade: 1, out: 'home' }, f: { like: -2 }, r: ['장사 길이 열렸어요', '저쪽이 거절했어요'] },
+    { k: 'openroad', t: '장사 길과 바꾸기', i: 'trade', g: 'deal', if: c => c.state === 'peace' && c.like > -15 /* −20 아래면 장사가 바로 끊김 */, p: c => cl(.55 + c.like / 150, .2, .9), e: { trade: 1, out: 'home' }, f: { like: -2 }, r: ['장사 길이 열렸어요', '저쪽이 거절했어요'] },
     { k: 'buy', t: '큰돈으로 부르기', i: 'gold', g: 'deal', if: c => !c.king && ['야망', '다혈질', '용감'].includes(c.p.trait) && c.M.gold > 20, p: T({ 야망: .75, 다혈질: .4, 용감: .3, x: .2 }), c: { gold: -.35 }, e: { out: 'join' }, f: { trust: -10 }, r: ['우리 장수가 됐어요', '돈만 받고 안 왔어요'] },
     { k: 'mole', t: '몰래 우리 눈 되기', i: 'spy', g: 'deal', if: c => !c.king && c.p.trait !== '충성' && c.trust >= 30, p: T({ 야망: .7, x: .5 }), c: { gold: -.12 }, e: { eyes: 8, out: 'home' }, f: { like: -10, out: 'home' }, r: ['소식을 몰래 보내와요', '돌아가서 다 말했어요'] },
     { k: 'pass', t: '다른 나라에 넘기기', i: 'ally', g: 'deal', if: c => !!c.third, e: { like: -14, third: 14, gone: 1 }, r: '다른 나라에 넘겼어요' },

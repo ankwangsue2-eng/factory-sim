@@ -32,7 +32,7 @@
   let sig = '', line = null; function strip() {
     const d = $('#date'); if (!d) return; const s = S(), gap = s && s.clock && s.clock.mode === 'gap', q = !gap && ISLE.UI.state().mode === 'game' ? info() : null;
     if (!q) { if (line) { line.remove(); line = null; sig = ''; d.classList.remove('eo'); } return; } css(); if (!line || !line.isConnected) { line = el('button', { id: 'eol', on: () => open() }); d.append(line); d.classList.add('eo'); sig = ''; }
-    const t = q.can ? `${q.name} 열기!` : q.full && s.year < q.early ? `${yr(q.early).replace('기원전 ', '전')}에 열려요` : `${q.name}까지 ${Math.floor(q.pct)}%`, k = [q.no, t].join('|'); if (k === sig) return; sig = IM('node_' + icOf(q)) ? k : ''; /* 그림이 아직 안 왔으면 다음에 다시 */ line.className = q.can ? 'full' : q.full ? 'wait' : ''; line.replaceChildren(mat(icOf(q), 22), el('span', {}, t)); line.setAttribute('aria-label', `다음 시대: ${t}. 누르면 모을 재화가 보여요`);
+    const t = q.can ? `${q.title} 열기!` : q.full && s.year < q.early ? `${Math.max(1, Math.ceil(q.early - s.year))}년 뒤 열려요` : `${q.title} ${Math.floor(q.pct)}%`, k = [q.no, t].join('|'); if (k === sig) return; sig = IM('node_' + icOf(q)) ? k : ''; /* 그림이 아직 안 왔으면 다음에 다시 */ line.className = q.can ? 'full' : q.full ? 'wait' : ''; line.replaceChildren(mat(icOf(q), 22), el('span', {}, t)); line.setAttribute('aria-label', `다음 시대: ${t}. 누르면 모을 자원이 보여요`);
   }
 
   // ── 판 ──
@@ -41,20 +41,20 @@
   const bar = (a, b) => { const i = el('i', {}); i.style.width = Math.min(100, a / b * 100) + '%'; return el('div', { cls: 'eob' + (a >= b ? ' ok' : '') }, i); };
   function open(msg) {
     const q = info(); if (!q) return; css(); D().close(); const e = shell('다음 시대 열기'); e.classList.add('eo'); const l = table(), cl = CLS[q.id] || ['melee', 'range'], early = S().year < q.early, n = q.items.filter(t => t.got >= t.need).length;
-    put(e, head(`다음은 ${q.title}`, q.can ? '지금 열 수 있어요' : early ? `아무리 빨라도 ${yr(q.early)}` : q.eta != null ? `이대로면 ${yr(q.eta)}쯤 열려요` : `늦어도 ${yr(q.late)}에는 열려요`),
+    put(e, head(`다음은 ${q.title}`, q.can ? '지금 열 수 있어요' : early ? `${yr(q.early)}이 되어야 열려요` : q.eta != null ? `이대로면 ${yr(q.eta)}쯤 열려요` : `늦어도 ${yr(q.late)}에는 열려요`),
       el('div', { cls: 'eos7' }, l.map((x, i) => el('div', { cls: i < q.no ? 'ok' : i === q.no ? 'now' : 'off' }, mat(icOf(x), 28), x.name))),
-      el('div', { cls: 'eow' }, cl.map(k => { const im = soldier(k, q.era, 'idle'); return im ? copy(im, 48) : null; }), el('span', {}, el('small', {}, '열면'), (SAY[q.id] || [`${q.title}가 와요`])[0], q.off ? el('small', { cls: 'g' }, `뒤처져서 ${Math.round(q.off)}% 덜 모아도 돼요`) : q.gift ? el('small', {}, `${q.gift.at}%가 되면 ${q.gift.t}`) : null)));
-    const go = el('button', { cls: 'btn green', id: 'eogo', disabled: q.can ? null : '', on: () => { const q0 = q, r = safe(() => R().open(S()), { ok: false, msg: '지금은 못 열어요.' }); if (!r.ok) return open(r.msg); close(); ISLE.UI.save && ISLE.UI.save(); show(q0, r.gift); } }, q.can ? `${q.title} 열기` : q.full ? '다 모았어요' : `${q.items.length}가지 가운데 ${n}가지 모았어요`, el('small', {}, msg || (q.can ? '눌러서 새 시대를 열어요' : q.why || '아래 재화가 다 차면 열려요')));
-    put(e, go, el('div', { cls: 'eot' }, '필요한 재화', el('small', {}, '누르면 얻는 길이 보여요')), el('div', { cls: 'eom' }, q.items.map(t => el('button', { cls: t.got >= t.need ? 'ok' : '', 'data-k': t.k, on: () => way(t.k) }, copy(itIm(t), 48), t.name, el('small', {}, t.got >= t.need ? '다 모았어요' : `${Math.floor(t.got)} / ${Math.round(t.need)}`), bar(t.got, t.need)))));
+      el('div', { cls: 'eow' }, cl.map(k => { const im = soldier(k, q.era, 'idle'); return im ? copy(im, 48) : null; }), el('span', {}, el('small', {}, q.sub ? '열면' : `열면 ${['', '고대', '중세', '화약', '산업', '대전', '현대'][q.era]} 시대`), (SAY[q.id] || [`${q.title}가 와요`])[0], q.offYears > 0 ? el('small', { cls: 'g' }, `이웃이 먼저 열어서 ${Math.round(q.offYears)}년 일찍 열려요`) : q.gift ? el('small', {}, `${q.gift.at}%가 되면 ${q.gift.t}`) : null)));
+    const go = el('button', { cls: 'btn green', id: 'eogo', disabled: q.can ? null : '', on: () => { const q0 = q, r = safe(() => R().open(S()), { ok: false, msg: '지금은 못 열어요.' }); if (!r.ok) return open(r.msg); close(); ISLE.UI.save && ISLE.UI.save(); show(q0, r.gift); } }, q.can ? `${q.title} 열기` : q.full ? '다 모았어요' : `${q.items.length}가지 중 ${n}가지를 다 모았어요`, el('small', {}, msg || (q.can ? '눌러서 새 시대를 열어요' : q.why || '아래 자원이 다 차면 열려요')));
+    put(e, go, el('div', { cls: 'eot' }, '필요한 자원', el('small', {}, '누르면 얻는 법이 나와요')), el('div', { cls: 'eom' }, q.items.map(t => el('button', { cls: t.got >= t.need ? 'ok' : '', 'data-k': t.k, on: () => way(t.k) }, copy(itIm(t), 48), t.name, el('small', {}, t.got >= t.need ? '다 모았어요' : `${Math.floor(t.got)} / ${Math.round(t.need)}`), bar(t.got, t.need)))));
   }
   // ── 재화 하나: 무엇에 쓰나, 어디서 들어오나, 얻는 길(eraopen.js 의 ways) ──
-  const GO = { mine: '땅 보기', trade: '나라 보기', found: '땅 보기', take: '나라 보기' };
-  function go(w, k) { close(); if (w.k === 'trade' || w.k === 'take') return D().mode('ally', w.nation); if (w.k === 'found' && ISLE.SiteUI && ISLE.SiteUI.open) return ISLE.SiteUI.open({ want: k, x: w.x, y: w.y }); if (w.x != null) MV('center', w.x, w.y); if (w.k === 'mine' && w.spot != null && ISLE.ClaimUI) setTimeout(() => safe(() => ISLE.ClaimUI.open(w.spot)), 260); else if (w.k === 'found') { const c = me().capital; setTimeout(() => { D().town(c); setTimeout(() => $('#found') && $('#found').click(), 300); }, 200); } }
+  const GO = { scout: '보내기', grow: '마을 보기', mine: '땅 보기', trade: '나라 보기', found: '땅 보기', take: '나라 보기' };
+  function go(w, k) { close(); if (w.k === 'trade' || w.k === 'take') return D().mode('ally', w.nation); if (w.k === 'found' && ISLE.SiteUI && ISLE.SiteUI.open) return ISLE.SiteUI.open({ want: k, x: w.x, y: w.y }); if (w.k === 'scout') return void (ISLE.KnownUI && ISLE.KnownUI.tap(w.nation)); if (w.x != null) MV('center', w.x, w.y); if (w.k === 'mine' && w.spot != null && ISLE.ClaimUI) setTimeout(() => safe(() => ISLE.ClaimUI.open(w.spot)), 260); else if (w.k === 'found') { const c = me().capital; setTimeout(() => { D().town(c); setTimeout(() => $('#found') && $('#found').click(), 300); }, 200); } }
   function way(k) {
-    const q = info(), t = q && q.items.find(x => x.k === k); if (!t) return open(); const e = shell(t.name + ' 얻는 길'); e.classList.add('eo'); const f = t.from || [], y = t.year > 0 ? Math.round(t.year * 100) : 0;
-    put(e, head(t.name, t.use || '', () => open()), el('div', { cls: 'eow' }, copy(itIm(t), 52), el('span', {}, t.got >= t.need ? '다 모았어요' : `${Math.floor(t.got)} / ${Math.round(t.need)}`, el('small', {}, t.got >= t.need ? '' : [y ? `백 년에 ${y}쯤 모여요` : '', t.note || (y ? '' : '늦을 뿐, 꼭 열려요')].filter(Boolean).join('. ')), bar(t.got, t.need))),
-      el('div', { cls: 'eot' }, '지금 들어오는 곳', el('small', {}, f.length ? `${f.length}곳` : '아직 없어요')), f.slice(0, 2).map(x => el('div', { cls: 'eof' }, x.t)), f.length > 2 ? el('div', { cls: 'eof' }, `그 밖에 ${f.length - 2}곳`) : null,
-      el('div', { cls: 'eot' }, '얻는 길'), (t.ways || []).map(w => el('div', { cls: 'eor' + (w.ok ? '' : ' no') }, el('span', {}, w.t, el('small', {}, w.s || '')), w.ok ? el('button', { cls: 'btn green', 'data-w': w.k, on: () => go(w, k) }, GO[w.k] || '보기') : null)));
+    const q = info(), t = q && q.items.find(x => x.k === k); if (!t) return open(); const e = shell(t.name + ' 얻는 법'); e.classList.add('eo'); const f = t.from || [], y = t.year > 0 ? Math.round(t.year * 100) : 0;
+    put(e, head(t.name, t.use || '', () => open()), el('div', { cls: 'eow' }, copy(itIm(t), 52), el('span', {}, t.got >= t.need ? '다 모았어요' : `${Math.floor(t.got)} / ${Math.round(t.need)}`, el('small', {}, t.got >= t.need ? '' : [y ? q.no > 4 ? `10년에 ${Math.max(1, Math.round(y / 10))}쯤 모여요` : `100년에 ${y}쯤 모여요` : '', t.note || (y ? '' : '늦을 뿐, 꼭 열려요')].filter(Boolean).join('. ')), bar(t.got, t.need))),
+      el('div', { cls: 'eot' }, '지금 들어오는 곳', el('small', {}, f.length ? `${f.length}곳` : '없어도 조금씩 모여요')), f.slice(0, 2).map(x => el('div', { cls: 'eof' }, x.t)), f.length > 2 ? el('div', { cls: 'eof' }, `그 밖에 ${f.length - 2}곳`) : null,
+      el('div', { cls: 'eot' }, '얻는 법'), (t.ways || []).map(w => el('div', { cls: 'eor' + (w.ok ? '' : ' no') }, el('span', {}, w.t, el('small', {}, w.s || '')), w.ok ? el('button', { cls: 'btn green', 'data-w': w.k, on: () => go(w, k) }, GO[w.k] || '보기') : null)));
   }
 
   // ── 여는 순간(10초) ── 재화가 모여듦(0~2.6) → 번쩍(2.6) → 새 시대 그림과 이름(3) → 새 병사가 걸어 나옴(4.6) → 얻은 것과 [계속](8). 아무 데나 누르면 끝 장면으로
@@ -76,7 +76,7 @@
   }
   function end() { const z = now; if (!z) return; now = null; z.end(); strip(); const n = me(); if (n) safe(() => ISLE.MapView.setState(S())); }
   // 저절로 열림(세월을 넘길 때·늦어도 오는 해): 짧은 판 하나. ui.js 의 옛 시대 그림(#era)과 겹치지 않게 ui.js eraShow 첫머리가 auto()를 물음
-  let autoQ = null; if (ISLE.on) { ISLE.on('era-open', d => { if (S() && d.nation === S().player && d.auto) autoQ = d; }); ISLE.on('era-gift', d => { if (QU.tell) QU.tell(d.t); }); ISLE.on('era-ready', () => { const q = info(); if (q && QU.tell) QU.tell(`재화를 다 모았어요. 위의 [${q.name} 열기]를 눌러요`); }); }
+  let autoQ = null; if (ISLE.on) { ISLE.on('era-open', d => { if (S() && d.nation === S().player && d.auto) autoQ = d; }); ISLE.on('era-gift', d => { if (QU.tell) QU.tell(d.t); }); ISLE.on('era-ready', () => { const q = info(); if (q && QU.tell) QU.tell(`자원을 다 모았어요. [${q.title} 열기]를 눌러요`); }); }
   const auto = () => { const d = autoQ, st = d && on() && (R().STEP || table())[d.no]; autoQ = null; if (!st || ISLE.UI.state().mode !== 'game') return false; show(st, d.gift, true); return true; };
   setInterval(() => safe(() => { strip(); if (autoQ && !now && S().clock.mode !== 'gap' && !D().held()) auto(); }), 400);
   ISLE.EraOpenUI = { open, way, show, auto, isOpen: () => !!now, end, strip };

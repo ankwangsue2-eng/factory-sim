@@ -62,3 +62,4 @@ body.civ #cvgo img{width:38px;height:38px}
 body.civ .d-ally .acts.tall .k small:last-child{white-space:nowrap}body.civ #dock .rows>div,body.civ #dock .rows>div *,body.civ #dock .psm,body.civ #dock .psm *,body.civ #dock :is(.blab,.buyt){font-size:15px}
 .cvc .b{color:var(--bad)}
 body.civ.cvh #toasts,body.civ.town #toasts{top:calc(106px + var(--st))}body.civ.mtie #king{visibility:visible!important;pointer-events:none}body.civ:is(.under,.mtie) .cvs,body.civ:has(#mpick,#qpick,.cp,#undershade) .cvs{visibility:hidden!important}body.civ.mtie #cvth{visibility:hidden}
+body.civ #dock.d-mine .mcard *,body.civ #dock.d-mine p,body.civ #dock.d-tree .vw,body.civ #dock.d-story *{font-size:15px}
