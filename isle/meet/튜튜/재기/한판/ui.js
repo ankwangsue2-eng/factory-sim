@@ -1,0 +1,8 @@
+// 쇠 시대 짧은 판이 언제 뜨나: eraopen_ui.js 를 가짜 document 로 돌려 봄. node ui.js <0|1 고침>
+const fs=require('fs'),vm=require('vm');const on=process.argv[2]==='1';const g=globalThis;g.window=g;
+const nul=()=>new Proxy(function(){},{get:(t,k)=>k===Symbol.toPrimitive?()=>0:k==='then'?undefined:k in t&&k!=='name'&&k!=='length'?t[k]:(t[k]=nul()),set:(t,k,v)=>(t[k]=v,true),apply:()=>nul()});
+g.document=nul();g.document.querySelector=()=>null;g.matchMedia=()=>({matches:true});g.innerWidth=360;g.innerHeight=688;g.requestAnimationFrame=()=>1;g.cancelAnimationFrame=()=>{};g.Image=function(){};let iv=null;g.setInterval=f=>{iv=f;return 1;};const st0=setTimeout;g.setTimeout=()=>1;
+const H={};const S={player:0,year:-950,nations:[{id:0,alive:true,era:1,name:'가',color:0}],clock:{mode:'gap'}};
+g.ISLE={S,on:(k,f)=>(H[k]=H[k]||[]).push(f),josa:a=>a,ManageUI:{shell:nul(),el:()=>nul(),close(){}},QolUI:{tell(){}},UI:{debug:{held:()=>false,close(){}},state:()=>({mode:'game'})},EraOpen:{on:()=>true,STEP:[{id:'bronze',title:'청동 시대',era:1,need:[['copper']]},{id:'iron',title:'쇠 시대',era:1,need:[['iron'],['wood']]}],info:()=>null,table:()=>[]},IMG:{},ART:{icon:()=>({width:1,height:1}),unit:()=>({idle:[{width:1,height:1}]})},Sound:{play(){}},MapView:{}};
+let c=fs.readFileSync('/home/user/isle_24/isle/js/eraopen_ui.js','utf8');const a="if (autoQ && !now && S().clock.mode !== 'gap' && !D().held()) auto();";if(c.split(a).length!==2)throw new Error('자리');if(on)c=c.replace(a,"if (autoQ && !now && !D().held()) auto();");
+vm.runInThisContext(c);H['era-open'].forEach(f=>f({nation:0,no:1,auto:true,gift:''}));iv();const A=ISLE.EraOpenUI.isOpen();S.clock.mode='live';iv();console.log(on?'고친 뒤':'지금','세월 속에서 떴나',A,'세월이 끝나고 떴나',ISLE.EraOpenUI.isOpen());
