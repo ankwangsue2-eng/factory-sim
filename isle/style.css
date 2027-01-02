@@ -638,7 +638,7 @@ body.wb #toasts{top:calc(150px + var(--st))}body.sk.wb #toasts{top:calc(250px + 
 body.town #toasts,body.town #qchip{top:calc(4px + var(--st))}body.town #toasts>div{padding:7px 12px;font-size:var(--f15);line-height:1.25}body.town #toasts{gap:0}body.town #toasts>div:not(:last-child){display:none}
 body:has(.so) #toasts{top:auto;bottom:calc(158px + var(--sb))}body:has(.bv) #toasts{display:none}#bv-menu{min-width:48px!important;min-height:48px!important}.wl .dan{flex-shrink:0}.wl .wp{flex:none}
 body.town #qchip{top:var(--st);padding-top:1px;padding-bottom:1px;line-height:1.2}
-body:has(.so) #qchip,body:has(.bv) #qchip{display:none}
+body:has(.so) #qchip,body:has(.smw) #qchip,body:has(.bv) #qchip{display:none}
 /* 가장 작은 글 14px(도안팀 폰크기 3위). 좁은 폰에서 넘치던 곳은 아래에서 줄을 바꾸거나 좁힘 */
 :root{--f13:14px;--f15:14px}
 .wl>b:first-child{white-space:nowrap;flex:none}#forgeb small{white-space:nowrap;letter-spacing:-.06em}#many-go small{white-space:normal!important}#many-go em{flex:none}.cult .cud{white-space:normal;line-height:1.15;display:flex;flex-wrap:wrap;justify-content:center;gap:1px 5px}.cult .fx{white-space:normal;line-height:1.15}.so .so-w .a b{font-size:14px}
