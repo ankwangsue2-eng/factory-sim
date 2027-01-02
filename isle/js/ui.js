@@ -857,8 +857,9 @@
     deal({ id: 'offer', split: true, tier: /call|kneel|crisis/.test(o.k) ? 'red' : /marry|lead/.test(o.k) ? 'gold' : 'silver', art: o.art || K[3], yr: own ? Y(S().year) : `${n.name}의 사신, ${Y(S().year)}`, title: o.title || K[1], text: o.t, warn: o.k === 'peace' ? ISLE.WarWarn?.peace(S(), o.from) : null, who: w.length ? w : r ? [r.id] : [], opts: yn }, i => { const q = ISLE.People.answer(S(), o.id, pick || o.title ? i : i === 0) || {}; return { t: q.msg, gone: q.ok === false && /지나간|이제 없/.test(q.msg || '') }; });
   }
   const done = () => { closeModal(); hud(); pump(); };
+  const inkOf = c => { try { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i] > 40) n++; return n; } catch (e) { return 1; } };
   function then() { // 세월 앞뒤의 마을 모습
-    const W = (S().clock.was || []).filter(o => S().cities.some(c => c.id === o.id && !c.ruined)).slice(0, 3), P = W.map(o => [S().cities.find(c => c.id === o.id), MV('cityPicture', o.id, o), MV('cityPicture', o.id)]).filter(p => p[1]?.width && p[2]?.width); S().clock.was = null; if (!P.length) return false; gapOff(); hud(); Sound.play('era');
+    const W = (S().clock.was || []).filter(o => S().cities.some(c => c.id === o.id && !c.ruined)).slice(0, 3), P = W.map(o => [S().cities.find(c => c.id === o.id), MV('cityPicture', o.id, o), MV('cityPicture', o.id)]).filter(p => p[1]?.width && p[2]?.width && (ISLE.MENU5 !== true || inkOf(p[2]) > inkOf(p[1]) * 1.05)); S().clock.was = null; /* 새 메뉴: 그림으로도 정말 자란 마을만 */ if (!P.length) return false; gapOff(); hud(); Sound.play('era');
     const one = (cv, t) => h('figure', {}, h('span', { cls: 'tw' }, show(trim(cv), 120)), h('figcaption', {}, t)); modal('mid then', h('h2', {}, '우리 마을이 이렇게 자랐어요'), P.map(([c, a, b]) => h('div', { cls: 'tn3' }, one(a, '그때'), icon('play', 32), one(b, '지금'), h('b', {}, c.name))), h('button', { cls: 'btn green fill go', on: () => { closeModal(); pump(); } }, '계속')); return true;
   }
   function recap() {
