@@ -324,7 +324,7 @@ const SOFT = { smA: [.88, .92], smD: [.81, .89], bigA: [.625, .845], bigD: [.64,
   }
 
   /* ---------- 피해 셈 (빗나감 없음) ---------- */
-  const KN = { melee: '칼', guard: '창', fast: '말', range: '활', siege: '포', medic: '치료' };
+  const KN = { melee: '칼', guard: '창', fast: '말', get range() { return ISLE.Units ? ISLE.Units.NAME.range : '활'; }, siege: '포', medic: '치료' };
   const buff = (u, k) => { let v = 0; if (u.buffs) for (const b of u.buffs) if (b.k === k && b.v > v) v = b.v; return v; };
   // 새 판: 상성 고리·별·숨을 곳·언덕·앞뒤 에워싸기·기술만. 숨은 덤 없음
   function calc2(B, a, d, ax, ay, sk, back, run, dx, dy, notes) {

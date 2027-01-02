@@ -44,3 +44,11 @@ body.m5.m5v:has(#m5 .v-army):before{content:"";position:fixed;inset:0;z-index:11
 /* 옛 윗줄·아래 단추 줄은 새 메뉴에서는 안 씀(누르기만 대신 부름) */
 body.m5{--mb:0px!important}body.m5 :is(#top,#cv,#m4bar,.mapb){display:none!important}body.m5 .ld-f{bottom:0!important;height:auto!important;padding:12px 12px calc(12px + var(--sb))!important}body.m5 .ld-top{top:calc(12px + var(--st))!important}body.m5 .uwin:not(.m4u:has(.zls)){top:0!important;bottom:0!important}
 body.lfon #m5{opacity:0;pointer-events:none}body.lfon #m5 *{pointer-events:none!important}
+/* 사건 카드: 고른 뒤 바뀌는 것을 한 줄에(그림·화살표·이름). 짧아진 만큼 그림이 안 숨음 */
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hcs{gap:1px!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hc{flex-direction:row!important;gap:4px!important;min-width:0!important;height:24px!important;align-items:center!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hc>span{border:0!important;width:auto!important;height:22px!important;padding:0!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hc small{font-size:14px!important;font-weight:600!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hc.p small{color:var(--up)!important}body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hc.m small{color:var(--dn)!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pci{height:40px!important;width:48px!important}body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pci :is(.ic,canvas,.emb){width:32px!important;height:32px!important}
+body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hc.luck>span,body.m5:not(#a):not(#b):not(#c):not(#d):not(#e):not(#f):not(#g):not(#h):not(#i) #modal.deal .pc .hc>span>*{line-height:22px!important;margin-top:0!important;margin-bottom:0!important}
