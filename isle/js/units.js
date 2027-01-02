@@ -20,11 +20,12 @@
   // 캐는 곳(mines.js)이 있으면 제값, 없으면 이웃에서 사 와서 1.5배. 창은 늘 제값이라 아무도 못 뽑는 나라는 없음. 시대마다 [앞에서부터 하나만 있으면 됨]
   const KEY = { melee: e => e < 1 ? [] : ['iron', 'copper'], range: e => e < 1 ? [] : ['wood', 'charcoal', 'rubber'], fast: e => e < 1 ? [] : e < 5 ? ['horse'] : ['oil', 'horse'], siege: e => e < 1 ? [] : e < 5 ? ['iron', 'copper', 'coal'] : ['oil', 'coal', 'iron'], guard: () => [] };
   const KEYN = { melee: '쇠', range: '나무', fast: '말', siege: '쇠' }, keyOf = (S, N, k) => { const l = KEY[k](N.era); if (!l.length || !(ISLE.Mines && ISLE.Mines.on())) return { need: '', have: true }; const got = towns(S, N.id).flatMap(c => c.mines || []).filter(m => !m.out).map(m => m.k), h = l.find(q => got.includes(q)); return { need: N.era > 4 && (k === 'fast' || k === 'siege') ? '석유' : KEYN[k], have: !!h, k: h || l[0] }; };
-  const cheap = (S, N) => slow() && ISLE.Craft ? ISLE.Craft.cheap(S, N) : 1, /* 무기 솜씨 ★2(craft.js) */ price = (S, N, k) => cheap(S, N) * COST[k] * (keyOf(S, N, k).have ? 1 : RULE.buy);
+  const cheap = (S, N) => ISLE.CRAFT === true && ISLE.Craft ? ISLE.Craft.cheap(S, N) : 1, /* 무기 솜씨 ★2(craft.js) */ price = (S, N, k) => cheap(S, N) * COST[k] * (keyOf(S, N, k).have ? 1 : RULE.buy);
   const cap = (S, N, k) => k === 'fast' || k === 'siege' ? Math.floor(seats(S, N.id) / RULE.third) : 99;
   // ── 솜씨 0~1: 0.5가 ★, 1이 ★★. 전쟁 길을 걷는 나라는 빨리 늚
   // 마을 솜씨 스위치(ISLE.CRAFT, craft.js)가 켜지면 별이 천천히: 살아 본 해 u.l 로 셈(세월 한 번은 열 해, 전쟁 중엔 세 배). 상대 나라도 drill() 에서 같은 셈
-  const slow = () => ISLE.CRAFT === true, SLOW = { star: 20, war: 3, up: .02, fee: .032, drillY: 10 }, grown = (S, n, dt) => dt * (ISLE.Paths && ISLE.Paths.gapK ? ISLE.Paths.gapK(S) : 1) * (W().atWar(S, n.id) ? SLOW.war : 1), quick = (S, N) => (1 + (N && N.sh ? N.sh.war : 0)) * (N && towns(S, N.id).length <= RULE.small ? 2 : 1);
+  if (ISLE.SLOWARMY == null) ISLE.SLOWARMY = false; // 부대 별 천천히는 따로 끔: 전쟁 길이 나빠졌을지 몰라서(meet/숙련/결론.md 6)
+  const slow = () => ISLE.CRAFT === true && ISLE.SLOWARMY === true, SLOW = { star: 20, war: 3, up: .02, fee: .032, drillY: 10 }, grown = (S, n, dt) => dt * (ISLE.Paths && ISLE.Paths.gapK ? ISLE.Paths.gapK(S) : 1) * (W().atWar(S, n.id) ? SLOW.war : 1), quick = (S, N) => (1 + (N && N.sh ? N.sh.war : 0)) * (N && towns(S, N.id).length <= RULE.small ? 2 : 1);
   const drillY = () => slow() ? SLOW.drillY : RULE.drillY, trOf = u => u.tr != null ? u.tr : slow() ? u.y : -1e9; // 돈으로 키우기: 뽑고 열 해 뒤부터, 열 해에 한 번
   function skill(S, u) { const N = me_(S), q = (1 + (N && N.sh ? N.sh.war : 0)) * (N && towns(S, N.id).length <= RULE.small ? 2 : 1), f = u.f || 0; return cl(Math.max(u.s || 0, Math.min(.5, (slow() && u.l != null ? u.l * q / SLOW.star : Math.max(0, S.year - u.y) * q / RULE.star) * .5), f >= 5 ? 1 : f >= 2 ? .5 + (f - 2) / 6 : f * .2), 0, 1); }
   const starOf = (u, S) => { const v = skill(S, u); return v >= .999 ? 2 : v >= .499 ? 1 : 0; }, fresh = (S, u) => u.e >= nat(S, S.player).era;
