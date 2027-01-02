@@ -19,7 +19,7 @@
     ['soup', '한솥밥', 'eat', '흉년에 굶는 사람이 줄어요', {grow:4}, {sea:2,snow:2}, {famine:4}, [
       '모닥불 나눠 먹기|잡은 고기는 다 같이 먹어요|family_a|fire',
       '한솥밥|큰 솥 하나에 온 마을이 둘러앉아요|c_soup1|pot',
-      '국집|길손도 한 그릇 먹고 가요|soup_c|',
+      '국집|손님도 한 그릇 먹고 가요|soup_c|',
       '장날 국수|장날이면 국수 솥부터 끓여요|c_soup3|',
       '일터 밥집|일꾼들이 줄 서서 먹어요|soup_d|',
       '나눔 밥솥|배고픈 사람은 그냥 먹어요|c_soup5|',
@@ -32,7 +32,7 @@
       '골목 빵집|새벽마다 골목에 빵 냄새가 나요|bread_d|',
       '도시락|일터에도 집밥을 싸 가요|c_bread5|can',
       '갓 구운 빵집|동네마다 빵 맛이 달라요|bread_e|']],
-    ['keep', '갈무리', 'eat', '곳간에 더 오래 쌓아 둬요', {grow:4}, {snow:4}, {famine:4}, [
+    ['keep', '곳간', 'eat', '곳간에 더 오래 쌓아 둬요', {grow:4}, {snow:4}, {famine:4}, [
       '씨앗 주머니|배고파도 씨앗은 안 먹어요|seed_a|',
       '곡식 곳간|겨울 먹을 것을 미리 쌓아요|store_b|farm',
       '소금 굽기|밤새 소금을 구워요|saltfield_c|',
@@ -128,18 +128,18 @@
       '회전목마|장날이면 목마가 돌아요|festival_d|',
       '골목대장|해 질 때까지 골목에서 놀아요|child_d|',
       '동네 놀이터|집 앞마다 미끄럼틀이 있어요|child_e|']],
-    ['mask', '탈과 무대', 'play', '벼슬아치가 나쁜 짓을 덜 해요', {learn:2}, {}, {rot:5}, [
+    ['mask', '탈과 무대', 'play', '나랏돈 도둑이 줄어들어요', {learn:2}, {}, {rot:5}, [
       '짐승 흉내 춤|사슴처럼 뛰고 곰처럼 걸어요|c_mask0|',
       '탈 무대|탈을 쓰고 왕을 놀려요|mask_b|',
       '장터 광대|광대가 바른말을 해요|mask_c|',
-      '인형극|인형이 못된 벼슬아치를 혼내요|c_mask3|',
+      '인형극|인형이 나랏돈 도둑을 혼내요|c_mask3|',
       '사진관|온 식구가 숨을 참고 찍어요|c_mask4|science',
       '극장 가는 밤|깜깜한 방에서 그림이 움직여요|c_mask5|wire',
       '영화 잔치|온 나라가 같은 영화를 봐요|c_mask6|']],
     ['guest', '손님맞이', 'heart', '낯선 배와 나라가 처음부터 좋아해요', {trade:5}, {sea:3}, {}, [
       '고기 한 점|모르는 사람도 먼저 먹여요|c_guest0|',
       '문 앞 손님|손님을 그냥 안 보내요|stranger_b|',
-      '길손 등불|문 앞에 등불을 걸어 둬요|stranger_c|',
+      '손님 등불|문 앞에 등불을 걸어 둬요|stranger_c|',
       '먼 데 편지|편지꾼이 오는 날을 기다려요|letter_c|',
       '동네 우체부|기쁜 소식을 같이 읽어요|letter_d|',
       '빈방 내주기|집 잃은 이에게 방을 내줘요|stranger_d|',
@@ -164,7 +164,7 @@
     ['day_snow', '첫눈 날', '첫눈이 오면 다 같이 쉬어요', 'c_day_snow', 0.5],
     ['day_fish', '첫 고기 날', '첫 그물은 나눠 먹어요', 'sea_c', 0.5],
     ['day_hill', '산길 여는 날', '봄이면 산길을 함께 닦아요', 'c_day_hill', 0.5],
-    ['day_volc', '화산 잠든 날', '화산이 조용해진 날을 기려요', 'c_day_volc', 0.5],
+    ['day_volc', '화산 잠든 날', '화산이 조용해진 날이에요', 'c_day_volc', 0.5],
     ['day_dike', '둑 지킨 날', '물 막은 사람을 기억해요', 'dike_d', 0.45],
     ['day_fire', '불조심 날', '그날 밤엔 불을 다 꺼요', 'c_day_fire', 0.5],
     ['day_quake', '다시 세운 날', '무너진 벽을 다시 쌓은 날이에요', 'work_c', 0.5],
@@ -193,7 +193,7 @@
   const shareOf = (S, n) => n.sh || { war: 0, learn: 0, trade: 0, grow: 0 };
   const PT = { war: '전쟁', learn: '문화', trade: '장사', grow: '농사' }, PI = { war: 'war', learn: 'know', trade: 'gold', grow: 'food' };
   const LT = { sea: ['바닷가', 'ship'], wood: ['숲', 'food'], snow: ['눈 땅', 'food'], rock: ['돌산', 'flag'], river: ['강가', 'flood'] };
-  const ET = { war: ['싸움을 겪어서', 'war'], peace: ['오래 싸우지 않아서', 'peace'], famine: ['굶던 때를 겪어서', 'food'], plague: ['돌림병을 겪어서', 'plague'], flood: ['물난리를 겪어서', 'flood'], rot: ['나쁜 벼슬아치를 겪어서', 'gold'], split: ['마음이 갈라져 봐서', 'heart'], big: ['나라가 넓어져서', 'flag'] };
+  const ET = { war: ['싸움을 겪어서', 'war'], peace: ['오래 싸우지 않아서', 'peace'], famine: ['굶던 때를 겪어서', 'food'], plague: ['돌림병을 겪어서', 'plague'], flood: ['물난리를 겪어서', 'flood'], rot: ['나랏돈 도둑을 겪어서', 'gold'], split: ['마음이 갈라져 봐서', 'heart'], big: ['나라가 넓어져서', 'flag'] };
   const LM = new Map(); function landOf(S, c) { const key = S.seed + '_' + c.x + '_' + c.y + '_' + (c.port ? 1 : 0); let r = LM.get(key); if (r) return r; let n = 0, wood = 0, snow = 0, rock = 0, riv = 0; for (let y = c.y - 3; y <= c.y + 3; y++) for (let x = c.x - 3; x <= c.x + 3; x++) { if (x < 0 || y < 0 || x >= W || y >= H) continue; const i = y * W + x, t = S.base[i]; if (t === T.DEEP || t === T.SEA || t === T.ICE) continue; n++; if (t === T.FOREST) wood++; else if (t === T.SNOW) snow++; else if (t === T.HILL || t === T.MOUNT) rock++; if (S.river[i]) riv++; } n = Math.max(1, n); r = { sea: !!c.port, wood: wood / n >= .3, snow: snow / n >= .15, rock: rock / n >= .3, river: riv >= 3 }; if (LM.size > 400) LM.clear(); LM.set(key, r); return r; }
   const since = c => c.rg[0]; // 이번 왕과 앞 왕 때
   function lived(S, n, l) { // 겪은 일: 지금 사실인 것만
@@ -224,7 +224,7 @@
     day_hill: (S, n, l) => { const q = S.cities[n.capital]; return q && l.some(c => c !== q && c.isle === q.isle && CROSS(S, q, c)) ? '산 너머에 마을이 생겨서' : ''; },
     day_volc: (S, n) => ev(n, 'volcano', '화산이 터져서'), day_dike: (S, n) => ev(n, 'flood', '물난리를 겪어서'), day_fire: (S, n) => ev(n, 'fire', '큰불을 겪어서'), day_quake: (S, n) => ev(n, 'quake', '지진을 겪어서'), day_bowl: (S, n) => ev(n, 'famine', '굶던 때를 겪어서'),
     day_heal: (S, n) => S.disasters.some(d => d.kind === 'plague' && d.nation === n.id && d.until > S.year) ? '' : ev(n, 'plague', '돌림병이 끝나서'), day_win: (S, n) => ev(n, 'win', '전쟁에서 이겨서'), day_back: (S, n) => ev(n, 'back', '나라를 되찾아서'),
-    day_hand: (S, n) => ev(n, 'truce', '싸움을 끝내서'), day_ship: (S, n) => ev(n, 'ship', '새 섬을 만나서'), day_wed: (S, n) => ev(n, 'merge', '두 나라가 하나가 되어서') || (S.nations.some(m => m !== n && m.alive && relOf(S, n.id, m.id).kin >= since(n.cul)) ? '두 집안이 혼인해서' : '') };
+    day_hand: (S, n) => ev(n, 'truce', '싸움을 끝내서'), day_ship: (S, n) => ev(n, 'ship', '새 섬을 만나서'), day_wed: (S, n) => ev(n, 'merge', '두 나라가 하나가 되어서') || (S.nations.some(m => m !== n && m.alive && relOf(S, n.id, m.id).kin >= since(n.cul)) ? '두 집안이 결혼해서' : '') };
   const ev = (n, k, t) => n.cul.ev[k] != null && n.cul.ev[k] >= since(n.cul) ? t : '';
   function dayDue(S, n, F) { const c = n.cul; const l = DAYS.filter(([k, , , art]) => !c.dd[k] && on(art) && DW[k](S, n, F.l)), DE = { day_volc: 'volcano', day_dike: 'flood', day_fire: 'fire', day_quake: 'quake', day_bowl: 'famine', day_heal: 'plague', day_win: 'win', day_back: 'back', day_hand: 'truce', day_ship: 'ship', day_wed: 'merge' }, when = k => c.ev[DE[k]] == null ? -1e9 : c.ev[DE[k]]; l.sort((a, b) => when(b[0]) - when(a[0])); return l.length ? l[0][0] : null; }
 
@@ -282,7 +282,7 @@
       const can = l.filter(k => !m.cul.have[k] && !(m.cul.old[k] && m.cul.old[k].era >= m.era) && stage(m, L[k]) >= 0); if (!can.length) continue; const k = R.pick(can), e = stage(m, L[k]); if (count(m) >= room(m)) { const z = lowest(S, m, facts(S, m)); if (!z || m.cul.have[z].p >= 3) continue; forget(S, m, z); }
       gain(S, m, k, e, false, n.id, 'copy', `${n.name}에서 배워서`); (c.spread[k] = c.spread[k] || []).push({ id: o, y: Math.round(S.year) }); if (c.spread[k].length > 12) c.spread[k].shift(); const h = L[k].stages[e], me = n.id === S.player, show = me && !gap && !(S.year - c.shown < 10); because(S, o, n.id, `${J(m.name, '이', '가')} ${n.name}의 ${J(h.name, '을', '를')} 따라 함`, 6); if (show) { c.shown = S.year; note(S, n, `${m.name} 사람들이 우리 ${J(h.name, '을', '를')} 따라 하기 시작했다.`); } tell(S, n, 'spread', { k: h.k, line: k, name: h.name, art: h.art, from: n.id, to: o, show, text: say(h.k, 'copy', `${m.name} 사람들도 ${J(h.name, '을', '를')} 해요`, m.name) }); }
     days_(S, n, yrs, gap, R); }
-  function days_(S, n, yrs, gap, R) { const c = n.cul; if (!c.days.length) return; for (const o of n.nb) { const m = S.nations[o]; if (!m || !m.alive || !m.cul || o === S.player || m.cul.days.length >= DAYMAX || relOf(S, n.id, o).state !== 'ally' || !R.chance(P1(.01, yrs))) continue; const q = c.days.find(q => !m.cul.days.some(z => z.k === q.k)); if (!q) continue; const d = D[q.k], me = n.id === S.player, show = me && !gap && !(S.year - c.shown < 10); m.cul.days.push({ k: q.k, y: S.year, mine: false }); m.cul.dd[q.k] = Math.round(S.year) || 1; if (show) c.shown = S.year; tell(S, n, 'spread', { k: d.k, line: d.k, name: d.name, art: d.art, from: n.id, to: o, show, text: say(d.k, 'copy', `${m.name} 사람들도 ${J(d.name, '을', '를')} 기려요`, m.name) }); } } // 기념일은 손잡은 나라에만 퍼짐
+  function days_(S, n, yrs, gap, R) { const c = n.cul; if (!c.days.length) return; for (const o of n.nb) { const m = S.nations[o]; if (!m || !m.alive || !m.cul || o === S.player || m.cul.days.length >= DAYMAX || relOf(S, n.id, o).state !== 'ally' || !R.chance(P1(.01, yrs))) continue; const q = c.days.find(q => !m.cul.days.some(z => z.k === q.k)); if (!q) continue; const d = D[q.k], me = n.id === S.player, show = me && !gap && !(S.year - c.shown < 10); m.cul.days.push({ k: q.k, y: S.year, mine: false }); m.cul.dd[q.k] = Math.round(S.year) || 1; if (show) c.shown = S.year; tell(S, n, 'spread', { k: d.k, line: d.k, name: d.name, art: d.art, from: n.id, to: o, show, text: say(d.k, 'copy', `${m.name} 사람들도 ${J(d.name, '을', '를')} 즐겨요`, m.name) }); } } // 기념일은 손잡은 나라에만 퍼짐
 
   // ───────── 겪은 일 듣기 ─────────
   const nat = id => { const S = ISLE.S, n = S && S.nations[id]; return n && n.cul ? n : null; }, hit = (id, k) => { const n = nat(id); if (n) n.cul.ev[k] = ISLE.S.year; };
@@ -324,7 +324,7 @@
     song: (S, n) => aim(S, n, 'unity'), toy: S => { const l = own(S); sys(S, 'eco', 0); for (const c of l) c.pop = c.k * .5; const a = l.reduce((s, c) => s + c.pop, 0); sys(S, 'eco', .1); return l.reduce((s, c) => s + c.pop, 0) / a - 1; }, mask: (S, n) => { if (n.era < 1) return null; n.rot = 50; sys(S, 'eco', .1); return (n.rot - 50) * 100; },
     guest: (S, n) => { const O = ISLE.Outside, i = S.isles.find(i => i.kind !== '빈섬'); if (!O || !i) return null; i.found = 0; i.like = 0; O.meet(S, n, i, MID()); return i.like; }, elder: S => { const c = own(S).find(c => !c.capital); return c ? aim(S, c, 'loyal') : null; }, day: S => PROBE.play(S) };
   // 재는 것마다 [이름, 꼴(%=몇 퍼센트, +=더하기, 그 밖=지금 → 뒤와 단위), 줄면 좋은가]
-  const SAYS = { eat: ['밭', '%'], craft: ['벌이', '%'], learn: ['배움', '%'], brave: ['군사', '%'], play: ['행복', '+'], day: ['행복', '+'], heart: ['이웃 사이', '+'], soup: ['굶는 사람', '%', 1], bread: ['나눔 값', '%', 1], house: ['건물 값', '%', 1], cure: ['돌림병 피해', '%', 1], tree: ['물난리 피해', '%', 1], keep: ['곳간', '달'], cloth: ['퍼질 확률', '%'], star: ['배 잃음', '%p', 1], hunt: ['지키는 힘', '%'], game: ['훈련 끝', ''], hero: ['싸움 지침', '%', 1], song: ['나라 마음', '+'], toy: ['사람 늘기', '%'], mask: ['10년 부패', '+', 1], guest: ['새 섬과 사이', '+'], elder: ['마을 마음', '+'] };
+  const SAYS = { eat: ['밭', '%'], craft: ['벌이', '%'], learn: ['배움', '%'], brave: ['군사', '%'], play: ['행복', '+'], day: ['행복', '+'], heart: ['이웃 사이', '+'], soup: ['굶는 사람', '%', 1], bread: ['나눔 값', '%', 1], house: ['건물 값', '%', 1], cure: ['돌림병 피해', '%', 1], tree: ['물난리 피해', '%', 1], keep: ['곳간', '달'], cloth: ['퍼질 확률', '%'], star: ['배 잃음', '%p', 1], hunt: ['지키는 힘', '%'], game: ['훈련 끝', ''], hero: ['지친 마음', '%', 1], song: ['나라 마음', '+'], toy: ['사람 늘기', '%'], mask: ['10년 도둑', '+', 1], guest: ['새 섬과 사이', '+'], elder: ['마을 마음', '+'] };
   const digit = v => { v = Math.abs(v); return v < 9.95 ? String(Math.round(v * 10) / 10) : String(Math.round(v)); }, sg = v => v < 0 ? '−' : '+';
   function word(k, a, b) { if (a == null || b == null || !Number.isFinite(a) || !Number.isFinite(b)) return null; const [t, f, low] = SAYS[k], d = b - a, v = f === '%' ? a ? d / Math.abs(a) * 100 : 0 : d; if (+digit(v) === 0) return null; return { k, text: f === '%' ? `${t} ${sg(v)}${digit(v)}%` : f === '+' ? `${t} ${sg(v)}${digit(v)}` : `${t} ${digit(a)} → ${digit(b)}${f === '%p' ? '%' : f}`, good: low ? d < 0 : d > 0 }; }
   let MEM = new Map(), MS = null, MY = ''; function memo(k, f) { const S = ISLE.S, n = S.nations[S.player], y = S.tick + '|' + S.player + '|' + Object.keys(n.cul.have).map(k => k + n.cul.have[k].e + n.cul.have[k].p) + n.cul.days.length + '|' + n.gold + '|' + S.cities.map(c => c.nation === n.id ? c.path + c.wall : '').join(''); if (MS !== S || MY !== y) { MEM.clear(); MS = S; MY = y; } if (!MEM.has(k)) { let r = null; try { r = f(); } catch (e) { console.error('문화 숫자', k, e); } MEM.set(k, r); } return MEM.get(k); }

@@ -20,23 +20,23 @@
   const dist = i => Math.hypot(i.x, i.y), fly = (S, n) => num(n.era) >= 5 && S.cities.some(c => c.nation === n.id && !c.ruined && (c.specials || []).includes('airport')), open = (S, n, z) => !z.far || n.id === S.player && (!z.air || fly(S, n)); // 먼 섬(quest.js)은 우리만, 하나는 비행장이 있어야
   const goalOf = (i, size) => i.kind === '빈섬' ? 'settle' : size >= 3 ? 'conquer' : 'trade';
   function can(S, isle, size, n) {
-    n = n || nat(S, S.player); size = clamp(size || 1, 1, 3); if (!n || !n.alive) return { ok: false, msg: '보낼 나라가 없다.' };
+    n = n || nat(S, S.player); size = clamp(size || 1, 1, 3); if (!n || !n.alive) return { ok: false, msg: '나라가 없어요.' };
     const s = ship(n, S), i = isle == null || isle < 0 ? null : S.isles.find(z => z.id === isle);
     const raw = num(n.era) < 1, have = num(raw ? n.food : n.gold), cost = raw ? Math.max(1, num(n.pop) * .03 * size) : Math.max(2, have * .06 * size), out = { ok: false, ship: s.name, cost: Math.round(cost), unit: raw ? '식량' : '돈', goal: i ? goalOf(i, size) : 'explore', years: 0, risk: s.lost };
     const hid = i ? [] : S.isles.filter(z => !z.found && open(S, n, z)); if (i ? i.air : hid.length && hid.every(z => z.air)) { s.name = '비행기'; out.ship = s.name; } if (!i && !hid.some(z => dist(z) <= s.range)) { out.closed = true; out.msg = S.isles.some(z => !z.found && z.air) && !hid.length ? '하나 남은 섬은 비행장이 있어야 갈 수 있다.' : hid.length ? '이 배로 닿는 섬은 다 찾았다. 더 멀리 가는 배가 필요하다.' : '둘레 섬을 다 찾았다. 이제 모르는 바다가 없다.'; if (s.port || !hid.length) return out; }
     if (!s.port) { out.closed = false; out.msg = raw ? '바닷가 마을이 없어 배를 띄울 수 없어요.' : '항구가 없어 먼바다로 나갈 수 없다.'; return out; }
     if ((S.voyages || []).filter(v => v.nation === n.id).length >= 2) { out.msg = '배 두 척이 아직 돌아오지 않았다.'; return out; }
-    if (have < (raw ? cost : 3 * size)) { out.msg = raw ? '배에 실을 먹을 것이 모자란다.' : '배를 꾸릴 돈이 모자란다.'; return out; }
+    if (have < (raw ? cost : 3 * size)) { out.msg = raw ? '배에 실을 먹을 것이 모자라요.' : '배를 보낼 돈이 모자라요.'; return out; }
     if (i) {
       if (!i.found) { out.msg = '아직 어디 있는지 모르는 섬이다.'; return out; }
       if (!open(S, n, i)) { out.msg = '비행장이 있어야 갈 수 있는 섬이다.'; return out; }
-      if (i.owner === n.id) { out.msg = '이미 우리 개척지다.'; return out; }
+      if (i.owner === n.id) { out.msg = '벌써 우리 땅이에요.'; return out; }
       if (dist(i) > s.range) { out.msg = josa(s.name, '으로') + '는 거기까지 갈 수 없다.'; return out; }
     }
-    out.ok = true; const d = i ? dist(i) : Math.min(1, s.range); out.years = Math.max(.25, d * [4, 3, 2.5, 2, .7, .4, .25][s.lv]); out.risk = clamp(s.lost * (.6 + d) - (i || !ISLE.Culture ? 0 : .04 * ISLE.Culture.pow(n, 'star')), .005, .6); /* 별 보기 문화: 모르는 바다에서 길을 덜 잃음 */ out.msg = josa(s.name, '이') + ' 떠난다.'; return out;
+    out.ok = true; const d = i ? dist(i) : Math.min(1, s.range); out.years = Math.max(.25, d * [4, 3, 2.5, 2, .7, .4, .25][s.lv]); out.risk = clamp(s.lost * (.6 + d) - (i || !ISLE.Culture ? 0 : .04 * ISLE.Culture.pow(n, 'star')), .005, .6); /* 별 보기 문화: 모르는 바다에서 길을 덜 잃음 */ out.msg = josa(s.name, '이') + ' 떠나요.'; return out;
   }
   function send(isle, size, id) {
-    const S = ISLE.S; if (!S) return { ok: false, msg: '아직 때가 아니다.' };
+    const S = ISLE.S; if (!S) return { ok: false, msg: '아직 못 해요.' };
     return launch(S, nat(S, id == null ? S.player : id), isle, size);
   }
   // 내가 고른 길에 적을 이름과 한 줄
@@ -48,7 +48,7 @@
     if (c.goal === 'conquer') { const a0 = num(n.army); n.army = Math.max(0, a0 * .9); if (ISLE.Folks) ISLE.Folks.away(S, n, a0 - n.army); }
     S.voyages.push({ id: nid(S.voyages) + 1 + Math.floor(num(S.tick)) * 10, nation: n.id, isle: i ? i.id : -1, leave: S.year, back: S.year + c.years, crew: 20 * size * (1 + num(n.era)), ship: num(n.era), goal: c.goal, size, risk: c.risk, p: EV().seaPath ? EV().seaPath(S, n, ...sayGo(S, n, i, c.goal), S.clock && S.clock.mode === 'gap') : undefined });
     const t = { explore: '모르는 바다로', settle: i && josa(i.name, '으로') + ' 살 사람들을 싣고', trade: i && josa(i.name, '으로') + ' 물건을 싣고', conquer: i && josa(i.name, '을') + ' 차지하려고 군사를 싣고' }[c.goal];
-    log(S, `${n.name}의 ${josa(c.ship, '이')} ${t} 떠났다.`, n.id, 0); return { ok: true, msg: `${josa(c.ship, '이')} ${t} 떠난다. ${c.years < 1 ? '한 해 안에' : Math.ceil(c.years) + '년쯤 뒤'} 소식이 온다.` };
+    log(S, `${n.name}의 ${josa(c.ship, '이')} ${t} 떠났다.`, n.id, 0); return { ok: true, msg: `${josa(c.ship, '이')} ${t} 떠나요. ${c.years < 1 ? '한 해 안에' : Math.ceil(c.years) + '년쯤 뒤'} 소식이 와요.` };
   }
   // 카드로 물어볼 일: 플레이어·이웃 모두 같은 카드
   function ask(S, n, cid, isle, p) { // p: 내가 고른 길 번호

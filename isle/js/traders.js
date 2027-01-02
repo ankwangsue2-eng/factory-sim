@@ -59,7 +59,7 @@
   function words(S, r) { // 화면에 적는 세 줄. 시험도 이것을 부름
     const n = mine(S); if (r.cut != null) { const m = nat(S, r.cut); return { t: '멈춘 상인 수레', a: '', b: `${J(m.name, '과', '와')} 전쟁이라 오가지 못해요.`, bad: true }; }
     const m = nat(S, r.n), A = S.cities[r.a], B = S.cities[r.b], d = pos(r)[1], v = money(S, n, r.n), c = R.filter(q => q.n === r.n).length, e = Math.max(0, Math.min(6, n.era | 0)); const what = (r.sea ? BOAT : NAME)[e];
-    return { t: `${A.name} 상인`, a: d < 0 ? `${m.name}에서 물건을 팔고 돌아와요.` : `${J(what, '으로', '로')} ${B.name}에 가요.`, b: r.s === 'peace' ? `${J(m.name, '과', '와')} 평화라서 생겼어요.` : r.s === 'ally' ? `${J(m.name, '과', '와')} 동맹이라 둘이 다녀요.` : `${J(m.name, '과', '와')} 장사 길을 열어 둘이 다녀요.`, c: v >= 1 ? `이 나라와 오가며 해마다 ${n.era < 1 ? '곡식' : '돈'} ${num(v)}쯤 벌어요.` : '', each: v / c * YEARS };
+    return { t: `${A.name} 상인`, a: d < 0 ? `${m.name}에서 물건을 팔고 돌아와요.` : `${J(what, '으로', '로')} ${B.name}에 가요.`, b: r.s === 'peace' ? `${J(m.name, '과', '와')} 평화라서 생겼어요.` : r.s === 'ally' ? `${J(m.name, '과', '와')} 친구라 둘이 다녀요.` : `${J(m.name, '과', '와')} 장사 길을 열어 둘이 다녀요.`, c: v >= 1 ? `이 나라와 오가며 해마다 ${n.era < 1 ? '식량' : '돈'} ${num(v)}쯤 벌어요.` : '', each: v / c * YEARS };
   }
   function open(r) {
     const S = ISLE.S; close(); sel = r.cut != null ? null : r; if (!doc.getElementById('tdrcss')) { const s = doc.createElement('style'); s.id = 'tdrcss'; s.textContent = CSS; doc.head.append(s); } const o = words(S, r), n = mine(S), el = (t, x, c) => { const z = doc.createElement(t); if (c) z.className = c; z.textContent = x; return z; };

@@ -8,8 +8,8 @@
   const PARTS = [['few', '적게', .5], ['mid', '중간', .75], ['all', '모두', 1]];
   // 싸울 곳: cap 한꺼번에 서는 수. wide=사람 많은 쪽이 얻는 몫(마이너스면 적은 쪽), rest는 지키는 쪽 몫
   const SPOT = {
-    front: { t: '마을 앞', cap: 8, d: '지키는 쪽이 유리해요' }, field: { t: '넓은 들', cap: 8, f: 'plain', love: 'fast', d: '사람 많은 쪽, 말 탄 쪽이 유리' }, pass: { t: '좁은 고개', cap: 6, f: 'hill', love: 'range', d: '사람 적은 쪽, 활 든 쪽이 유리' },
-    forest: { t: '숲', cap: 8, f: 'forest', love: 'range', d: '활 든 쪽, 숨는 쪽이 유리' }, coast: { t: '바닷가', cap: 8, f: 'coast', d: '지키는 쪽이 유리해요' }
+    front: { t: '마을 앞', cap: 8, d: '지키는 쪽이 더 세요' }, field: { t: '넓은 들', cap: 8, f: 'plain', love: 'fast', d: '사람 많은 쪽, 말 탄 쪽이 세요' }, pass: { t: '좁은 고개', cap: 6, f: 'hill', love: 'range', d: '사람 적은 쪽, 활 든 쪽이 세요' },
+    forest: { t: '숲', cap: 8, f: 'forest', love: 'range', d: '활 든 쪽, 숨는 쪽이 세요' }, coast: { t: '바닷가', cap: 8, f: 'coast', d: '지키는 쪽이 더 세요' }
   };
   const nat = (S, i) => S.nations[i], towns = (S, n) => S.cities.filter(c => c.nation === n && !c.ruined), town = (S, i) => S.cities.find(c => c.id === i);
   const hash = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 13; h = Math.imul(h, 0x5bd1e995); return (h ^ h >>> 15) >>> 0; };
@@ -69,8 +69,8 @@
     const e0 = N.armsE; if (e0 != null && e0 < N.era && NAME3(e0) !== NAME3(N.era) && ISLE.World.log) ISLE.World.log(S, { t: `${N.name}의 ${J(NAME3(e0), '이', '가')} ${J(NAME3(N.era), '이', '가')} 되었다.`, k: '무기', n: [N.id] }); tally(S);
     N.armBag = Math.min(SMR.sellTop, (N.armBag || 0) + SMR.sellTop * Math.min(dt, 1)); if (N.armKeep) return; const q = surplus(S, N.arms); if (!q.n || !buyers(S).length) return; const I = Math.max(0, ISLE.World.income(S, N.id)), n = Math.min(q.n, Math.floor(N.armBag / SMR.sell + 1e-6)); let left = n; for (const k of Object.keys(q.o).sort((a, b) => q.o[b] - q.o[a])) { const v = Math.min(left, q.o[k]); N.arms[k] -= v; left -= v; } N.armBag -= n * SMR.sell; const got = n * SMR.sell * I * sellX(S, N); N.gold += got; N.armGot = (N.armGot || 0) + got; N.armOut = (N.armOut || 0) + n;
   }
-  const WK = ['melee', 'guard', 'range', 'fast'], ORE = [0, 1, 2, 2, 3, 4, 4], ORET = ['', '구리', '쇠', '석탄', '석유'], FNAME = ['돌 다듬는 터', '대장간', '대장간', '대장간', '무기 공장', '군수 공장', '군수 공장'];
-  const WN = { melee: ['돌도끼', '칼', '칼', '칼', '총검', '기관총', '소총'], guard: ['돌창', '창', '창', '긴 창', '총과 방패벽', '기관총 진지', '미사일'], range: ['활', '활', '석궁', '총', '소총', '저격총', '저격총'], fast: ['말', '말', '말', '말', '말', '차', '장갑차'] }, BEAT = { melee: 'guard', guard: 'fast', fast: 'range', range: 'melee' }, FOE = { melee: '칼 든 사람', guard: '창 든 사람', range: '활 든 사람', fast: '말 탄 사람' };
+  const WK = ['melee', 'guard', 'range', 'fast'], ORE = [0, 1, 2, 2, 3, 4, 4], ORET = ['', '구리', '쇠', '석탄', '석유'], FNAME = ['돌 다듬는 터', '대장간', '대장간', '대장간', '무기 공장', '무기 공장', '무기 공장'];
+  const WN = { melee: ['돌도끼', '칼', '칼', '칼', '총검', '기관총', '소총'], guard: ['돌창', '창', '창', '긴 창', '총과 방패벽', '큰 기관총', '미사일'], range: ['활', '활', '석궁', '총', '소총', '저격총', '저격총'], fast: ['말', '말', '말', '말', '말', '차', '장갑차'] }, BEAT = { melee: 'guard', guard: 'fast', fast: 'range', range: 'melee' }, FOE = { melee: '칼 든 사람', guard: '창 든 사람', range: '활 든 사람', fast: '말 탄 사람' };
   const wname = (S, k) => WN[k][me_(S).era], me_ = S => nat(S, S.player), forgeName = S => SM() ? NAME3(me_(S).era) : FNAME[me_(S).era], oreOf = N => { const k = ORE[N.era]; return { k, t: ORET[k] || '', n: k ? (N.ores || [])[k] || 0 : 0, ok: !k || (N.ores || [])[k] > 0 }; };
   const forges = (S, nid) => towns(S, nid).filter(c => c.forge || c.forgeUp && S.year >= c.forgeUp.y1), perOf = (S, N, c, lv) => SM() ? 1 / rate(S, c, 0, lv).n : ARM.per[cl(lv == null ? war(S, c) : lv, 0, 5)] * (oreOf(N).ok ? 1 : ARM.noOre);
   const stock = (S, k) => { const N = me_(S); return k === 'fast' ? horseOk(S, N) ? N.herd || 0 : 0 : Math.floor((arsenal(S).arms || {})[k] || 0); }, horseOk = (S, N) => N.era > 0 && (!N.techs || N.techs.includes('horse') || N.techs.includes('cav'));

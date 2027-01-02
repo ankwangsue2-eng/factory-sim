@@ -11,7 +11,7 @@
   function before(S, x) { if (!on() || S.player < 0 || !nat(S, x) || !nat(S, x).alive || rel(S, S.player, x).state === 'war') return null; const v = q(S, x), f = friends(S, x), w = foes(S).length, rows = []; if (v >= C.two) rows.push(`저쪽 군사가 우리의 ${many(S, x)}`); if (f.length) rows.push(f.length === 1 ? `${nat(S, x).name}의 편 ${J(f[0].name, '이', '가')} 같이 올 수 있어요` : `저쪽 편 ${HAN[Math.min(7, f.length)]} 나라도 올 수 있어요 (${f.slice(0, 2).map(n => n.name).join(', ')}${f.length > 2 ? '…' : ''})`); if (w) rows.push(`벌써 ${HAN[Math.min(7, w)]} 나라와 싸우는 중이에요`);
     if (!rows.length) return null; return { lv: v >= C.three || v >= C.two && (f.length || w) || w && f.length ? 2 : v >= C.two || w || f.length > 1 ? 1 : 0, /* 2 는 정말 지기 쉬울 때만(너무 잦으면 안 읽음) */ /* 0 = 편 하나뿐. 흔하니 작게 */ rows: rows.slice(0, 2), short: v >= C.two ? '우리보다 세요' : f.length ? '편이 있어요' : '싸우는 중' }; }
   function peace(S, x) { if (!on()) return null; const me = S.player, w = P().wars(S).find(w => w.a === me && w.b === x || w.b === me && w.a === x); if (!w) return null; const s = w.a === me ? w.score : -w.score, own = S.cities.filter(c => c.nation === me && !c.ruined).length, lost = Math.max(0, (w.cs0 || own) - own), no = w.no || 0, v = q(S, x), yr = Math.max(1, Math.round(S.year - w.y0)), bad = s < -14 || v >= C.two || lost > 1, good = !bad && s > 14;
-    const a = lost ? `${yr}년 싸우는 동안 마을이 ${lost}곳 줄었어요.` : v >= C.two ? `저쪽 군사가 우리의 ${many(S, x)}.` : s < -14 ? '우리가 밀리고 있어요.' : good ? '우리가 앞서고 있어요.' : '서로 팽팽해요.';
+    const a = lost ? `${yr}년 싸우는 동안 마을이 ${lost}곳 줄었어요.` : v >= C.two ? `저쪽 군사가 우리의 ${many(S, x)}.` : s < -14 ? '우리가 밀리고 있어요.' : good ? '우리가 앞서고 있어요.' : '서로 비슷해요.';
     const b = !bad ? '' : own <= 2 ? `남은 마을은 ${own}곳뿐이에요. 거절하면 나라가 없어질 수 있어요.` : no > 1 ? `벌써 ${no}번 거절했어요. 이대로면 남은 ${own}곳도 위험해요.` : '거절하면 마을을 더 잃을 수 있어요.'; return { lv: bad ? own <= 2 || no > 1 ? 2 : 1 : 0, t: a, then: b }; }
   // ── 쳐들어온 전쟁의 까닭과 미리 알리기 ── 전쟁이 나는지는 안 바꿈(난수·사이·군사를 안 건드림). 적어 두는 것은 S.flags.ww = {무엇: 알린 해} 뿐
   //  알림은 emit('war-why', {kind, t, ids, early}). early 1 = 미리, 0 = 쳐들어온 바로 그때
@@ -26,8 +26,8 @@
   }
   function tick(S) { if (!on() || !live(S)) { inc = []; return; } flush(S); if (S.tick % 4) return; const me = S.player, M = nat(S, me);
     for (const n of S.nations) { if (!n.alive || n.id === me) continue; const r = rel(S, me, n.id);
-      if (r.state === 'ally' && r.omen && r.omen.by === n.id && once(S, 'b' + n.id, 12)) say('배신', `동맹 ${n.name}의 눈치가 달라졌어요. 등을 돌릴 수 있어요.`, [n.id], 1); // 사절을 보내 사이가 28을 넘으면 낌새가 사라짐(people.js omen)
-      if (n.vassalOf === me && S.year - (n.vasY ?? -9999) >= 6) { const v = P().power(S, n.id) / Math.max(.01, P().power(S, me)); if ((v > .75 || (M.unity || 60) < 35 || foes(S).length) && once(S, 'v' + n.id, 25)) say('독립', v > .75 ? `속국 ${J(n.name, '이', '가')} 우리만큼 세졌어요. 홀로 서려고 싸울 수 있어요.` : `우리가 흔들려요. 속국 ${J(n.name, '이', '가')} 홀로 서려고 싸울 수 있어요.`, [n.id], 1); } } }
+      if (r.state === 'ally' && r.omen && r.omen.by === n.id && once(S, 'b' + n.id, 12)) say('배신', `친구 나라 ${n.name}의 마음이 변했어요. 배신할 수 있어요.`, [n.id], 1); // 사절을 보내 사이가 28을 넘으면 낌새가 사라짐(people.js omen)
+      if (n.vassalOf === me && S.year - (n.vasY ?? -9999) >= 6) { const v = P().power(S, n.id) / Math.max(.01, P().power(S, me)); if ((v > .75 || (M.unity || 60) < 35 || foes(S).length) && once(S, 'v' + n.id, 25)) say('독립', v > .75 ? `부하 나라 ${J(n.name, '이', '가')} 우리만큼 세요. 떠나려고 싸울 수 있어요.` : `우리가 약해요. 부하 나라 ${J(n.name, '이', '가')} 떠나려고 싸울 수 있어요.`, [n.id], 1); } } }
   if (ISLE.addSys) ISLE.addSys({ name: 'warwhy', order: 28.5, tick });
   // 화면: qol_ui.js 의 차례 줄에 넣음(창이 떠 있으면 닫힌 뒤에 나옴)
   if (typeof document !== 'undefined' && ISLE.on) ISLE.on('war-why', e => ISLE.QolUI && ISLE.QolUI.tell && ISLE.QolUI.tell(e.t));

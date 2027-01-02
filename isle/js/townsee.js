@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   const ISLE = window.ISLE, S = () => ISLE.S, IM = n => ISLE.IMG && ISLE.IMG[n];
-  const B = { market: { n: e => e > 4 ? '큰 시장' : '시장', t: '물건을 사고팔아 나라 벌이가 늘어요', p: e => `wks_market_${e}_day` }, univ: { n: e => e > 2 ? '대학' : '배움집', t: '학자가 모여 새것을 더 빨리 배워요', p: e => `wks_school_${e}_day` } };
+  const B = { market: { n: e => e > 4 ? '큰 시장' : '시장', t: '물건을 사고팔아 나라 돈이 늘어요', p: e => `wks_market_${e}_day` }, univ: { n: e => e > 2 ? '대학' : '배움집', t: '모여서 새것을 더 빨리 배워요', p: e => `wks_school_${e}_day` } };
   const on = () => ISLE.TOWNSEE !== false; // 스위치. false 면 시장·배움집은 안 그리고 큰 공사만
   // [{id 자리 이름, pic, k 크기, y 바닥 여백, w 큰 공사 번호 | b 건물 이름}]
   function list(c, era) { const l = ISLE.WORKS === true && ISLE.Works ? (c.drm || []).map((q, i) => ({ id: 'drm' + q.e + q.i, pic: ISLE.Works.pic(q.e, q.i, q.p, era), k: .62, y: 8, w: i })) : []; if (on()) for (const b of c.specials || []) if (B[b] && IM(B[b].p(era))) l.push({ id: 'see_' + b, pic: B[b].p(era), k: .55, y: 4, b }); return l; }

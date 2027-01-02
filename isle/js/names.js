@@ -7,8 +7,8 @@
   const ISLE = root.ISLE = root.ISLE || {}, W = () => ISLE.World, J = (w, a, b) => ISLE.josa(w, a, b), cl = (v, a, b) => v < a ? a : v > b ? b : v; if (ISLE.NAMES == null) ISLE.NAMES = true;
   const V = { half: .5, need: 4, one: 3, keep: 50, pow: 1.5, gold: .85, song: 1.2, know: .5, least: 2, happy: 70 }; // half 시대의 몫, need·one 이름에 드는 별, keep 합친 뒤 지킬 해, pow·gold·song 우리만 한 나라 보통의 몇 배, know 처음 알아낸 것 가운데 우리 몫, least 적어도 몇 가지, happy 행복
   const P = { // [이름, 그림, 남는 이름, 어떻게 켜나]
-    pow: ['힘', 'army', '아무도 못 넘본 나라', '우리만 한 나라보다 군대가 훨씬 세면'], gold: ['장터', 'gold', '모두가 찾아온 장터', '이웃 절반과 장사하고, 우리만 한 나라만큼 벌면'], know: ['배움', 'know', '먼저 알아낸 나라', '섬에서 처음 알아낸 것의 절반이 우리 것이면'],
-    song: ['노래', 'culture', '섬이 따라 부른 나라', '싸우지 않는 동안, 우리만 한 나라보다 문화가 크면'], happy: ['웃음', 'happy', '모두가 웃던 나라', `우리 행복이 ${V.happy} 위면`], one: ['하나', 'ally', '한 불가에 모인 나라', `싸움 없이 하나 되고 ${V.keep}년을 함께 살면`] }, KEY = Object.keys(P);
+    pow: ['힘', 'army', '아무도 못 이긴 나라', '비슷한 나라보다 군대가 훨씬 세면'], gold: ['장터', 'gold', '모두가 찾아온 장터', '이웃 절반과 장사하고, 우리만 한 나라만큼 벌면'], know: ['배움', 'know', '먼저 알아낸 나라', '섬에서 처음 알아낸 것의 절반이 우리 것이면'],
+    song: ['노래', 'culture', '섬이 따라 부른 나라', '싸우지 않는 동안, 우리만 한 나라보다 문화가 크면'], happy: ['웃음', 'happy', '모두가 웃던 나라', `우리 행복이 ${V.happy} 위면`], one: ['하나', 'ally', '모닥불에 모인 나라', `싸움 없이 하나 되고 ${V.keep}년을 함께 살면`] }, KEY = Object.keys(P);
   const on = () => ISLE.NAMES === true, me = S => S && S.player >= 0 ? S.nations[S.player] : null, others = (S, n) => S.nations.filter(m => m.alive && m !== n && !m.camp), size = (S, n) => Math.max(1, W().cities(S, n.id).length);
   // 우리만 한 나라의 보통: 이웃들의 값을 크기로 나눠 평균 내고 우리 크기를 곱함. b = 그 값이 마을 수를 따라 크는 정도(힘만 1보다 낮춰, 싸워서 넓힌 나라도 얻을 수 있게)
   const B = { pow: [.7, (S, n) => W().power(S, n.id)], gold: [.5, (S, n) => W().income(S, n.id)], song: [.25, (S, n) => n.culture || 0] };
@@ -36,7 +36,7 @@
   }
   function info(S) {
     const n = me(S), f = st(S); if (!f) return null; const num = v => W().num(Math.round(v)), rows = KEY.map(k => { const l = look(S, n, k, f), q = f.a[k] || 0, good = k === 'know' ? l.ok : k === 'one' ? !!(S.flags.bond && S.flags.bond.done.some(z => !z.st)) : f.t > 0 ? q >= f.t * V.half : l.ok, b = S.flags.bond, wait = b && b.done.find(z => !z.st);
-      const now = k === 'one' ? wait ? `${wait.name} 사람들과 함께 산 지 ${Math.max(0, Math.floor(S.year - wait.y))}년` : b && b.x != null ? `${J(S.nations[b.x].name, '과', '와')} 약속한 때까지 ${Math.max(0, Math.ceil(b.y1 - S.year))}년` : '[외교]에서 친한 나라에 청해요' : l.alone ? '견줄 이웃이 없어요' : k === 'know' ? `이 시대에 ${l.v}가지 · ${l.to}가지면 돼요` : k === 'happy' ? `지금 행복 ${l.v}` : `지금 ${num(l.v)} · ${num(l.to)}이면 돼요` + (l.p && l.p.n < l.p.to ? `. 장사할 이웃 ${l.p.to - l.p.n}곳 더` : '') + (l.w ? '. 지금은 싸우는 중이에요' : '');
+      const now = k === 'one' ? wait ? `${wait.name} 사람들과 함께 산 지 ${Math.max(0, Math.floor(S.year - wait.y))}년` : b && b.x != null ? `${J(S.nations[b.x].name, '과', '와')} 약속한 때까지 ${Math.max(0, Math.ceil(b.y1 - S.year))}년` : '[외교]에서 친한 나라에 청해요' : l.alone ? '겨룰 이웃이 없어요' : k === 'know' ? `이 시대에 ${l.v}가지 · ${l.to}가지면 돼요` : k === 'happy' ? `지금 행복 ${l.v}` : `지금 ${num(l.v)} · ${num(l.to)}이면 돼요` + (l.p && l.p.n < l.p.to ? `. 장사할 이웃 ${l.p.to - l.p.n}곳 더` : '') + (l.w ? '. 지금은 싸우는 중이에요' : '');
       return { k, name: P[k][0], icon: P[k][1], title: P[k][2], n: f.s[k].length, need: f.need[k], good, ok: l.ok, t: P[k][3], now, got: f.got[k] == null ? null : f.got[k] }; });
     const left = rows.filter(r => r.got == null).sort((a, b) => (a.need - a.n - (a.good ? .5 : 0)) / a.need - (b.need - b.n - (b.good ? .5 : 0)) / b.need); return { rows, first: f.first, near: left[0] ? left[0].k : null, old: f.old, era: n.era };
   }

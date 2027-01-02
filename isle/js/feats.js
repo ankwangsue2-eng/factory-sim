@@ -8,10 +8,10 @@
   const ISLE = root.ISLE = root.ISLE || {}, on = () => ISLE.FEATS === true; if (ISLE.FEATS == null) ISLE.FEATS = true; // 19판부터 켬(끄기: 이 줄을 false 로)
   // e 시작 시대, c 어울리는 병과(없으면 누구나), v 세기, w 판에서 잰 힘(한 사람이 지녔을 때)
   const F = {
-    first: { n: '선봉 칼날', t: '첫 공격 +25%', e: 0, c: 'melee fast', v: .25 }, wall: { n: '굳건한 방벽', t: '앞에서 맞으면 −15%', e: 1, c: 'guard melee', v: .15 }, spear: { n: '창끝 돌파', t: '말이나 차를 탄 적에게 +50%', e: 1, c: 'guard', v: .5 },
-    bow: { n: '바람 시위', t: '멀리 쏠 때 +20%', e: 0, c: 'range', v: .2 }, charge: { n: '거친 돌격', t: '두 칸 달려와 치면 +30%', e: 1, c: 'melee fast', v: .3 }, siege: { n: '쇠구슬 포화', t: '성문과 숨은 적에게 +40%', e: 3, c: 'siege', v: .4 },
-    high: { n: '높은 땅눈', t: '언덕에서 치거나 막으면 30%', e: 0, c: '', v: .3 }, shade: { n: '숲속 그늘', t: '숲과 잔해에서 맞으면 −35%', e: 0, c: '', v: .35 }, gate: { n: '빗장 수호', t: '지키는 자리에서 맞으면 −30%', e: 2, c: 'guard range melee', v: .3 },
-    banner: { n: '깃발 모음', t: '바로 옆 우리 편 공격 +20%', e: 1, c: '', v: .2 }, herb: { n: '약초 보급', t: '제 차례마다 체력 8%', e: 0, c: '', v: .08 }, back: { n: '정확한 되받기', t: '되받아칠 때 +40%', e: 4, c: 'guard melee range fast', v: .4 } };
+    first: { n: '앞장 칼날', t: '첫 공격 +25%', e: 0, c: 'melee fast', v: .25 }, wall: { n: '단단한 벽', t: '앞에서 맞으면 −15%', e: 1, c: 'guard melee', v: .15 }, spear: { n: '창끝 뚫기', t: '말이나 차를 탄 적에게 +50%', e: 1, c: 'guard', v: .5 },
+    bow: { n: '바람 화살', t: '멀리 쏠 때 +20%', e: 0, c: 'range', v: .2 }, charge: { n: '달려와 쾅', t: '두 칸 달려와 치면 +30%', e: 1, c: 'melee fast', v: .3 }, siege: { n: '쇠구슬 비', t: '성문과 숨은 적에게 +40%', e: 3, c: 'siege', v: .4 },
+    high: { n: '높은 땅눈', t: '언덕에서 치거나 막으면 30%', e: 0, c: '', v: .3 }, shade: { n: '숲속 그늘', t: '숲과 잔해에서 맞으면 −35%', e: 0, c: '', v: .35 }, gate: { n: '문 지킴이', t: '지키는 자리에서 맞으면 −30%', e: 2, c: 'guard range melee', v: .3 },
+    banner: { n: '깃발 모음', t: '바로 옆 우리 편 공격 +20%', e: 1, c: '', v: .2 }, herb: { n: '약초 나눔', t: '제 차례마다 체력 8%', e: 0, c: '', v: .08 }, back: { n: '정확한 되받기', t: '되받아칠 때 +40%', e: 4, c: 'guard melee range fast', v: .4 } };
   const LIKE = { 용감: ['first', 'charge'], 침착: ['back', 'high', 'wall'], 다혈질: ['charge', 'first'], 충성: ['gate', 'wall'], 야망: ['banner', 'high'], 다정: ['herb', 'banner'] };
   const R = { wood: .3, row: .2, puff: .15 }; // 시대 규칙: 원시 숲 기습, 고대 나란히 막기, 화약 연기
   const h = n => { n = Math.imul(n ^ 0x5bd1e995, 0x27d4eb2d); n ^= n >>> 15; return (Math.imul(n, 0x85ebca6b) >>> 0) / 4294967296; };
