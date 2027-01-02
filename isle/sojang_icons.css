@@ -1,0 +1,41 @@
+/* sojang_icons.css — 큰 단추의 그림(소장클로드, 제미나이 그림 48칸, 2027-01-02 밤). 그림 파일 assets/look/civ/sj_ico.png(공개 저장소에 없음, PC 섬문명\소장그림).
+   단추 안 첫 그림(canvas)의 내용을 칸 밖으로 밀고 바탕에 새 그림을 깖. 그래서 코드는 안 바뀌고, 이 줄만 빼면 옛 그림으로 돌아감. 쉬운 메뉴(body.m4)에서만 */
+body.m4 #wallup>:is(canvas,.m4i,.ic):first-child,
+body.m4 #found>:is(canvas,.m4i,.ic):first-child,
+body.m4 #m4mines>:is(canvas,.m4i,.ic):first-child,
+body.m4 #m4all>:is(canvas,.m4i,.ic):first-child,
+body.m4 #m4forge>:is(canvas,.m4i,.ic):first-child,
+body.m4 #m4works>:is(canvas,.m4i,.ic):first-child,
+body.m4 #m4way>:is(canvas,.m4i,.ic):first-child,
+body.m4 #m4move>:is(canvas,.m4i,.ic):first-child,
+body.m4 #m4cap>:is(canvas,.m4i,.ic):first-child,
+body.m4 #calm>:is(canvas,.m4i,.ic):first-child,
+body.m4 .btn[data-o="gift"]>:is(canvas,.m4i,.ic):first-child,
+body.m4 #giftall>:is(canvas,.m4i,.ic):first-child,
+body.m4 .btn[data-o="spy"]>:is(canvas,.m4i,.ic):first-child,
+body.m4 .btn[data-o="ally"]>:is(canvas,.m4i,.ic):first-child,
+body.m4 .btn[data-o="trade"]>:is(canvas,.m4i,.ic):first-child,
+body.m4 .btn[data-o="marry"]>:is(canvas,.m4i,.ic):first-child,
+body.m4 .btn[data-o="vassal"]>:is(canvas,.m4i,.ic):first-child,
+body.m4 .btn[data-o="peace"]>:is(canvas,.m4i,.ic):first-child,
+body.m4 .btn[data-o="war"]>:is(canvas,.m4i,.ic):first-child{object-fit:none;object-position:-999px 0;background:url(assets/look/civ/sj_ico.png) 0 0/600% 800% no-repeat!important;image-rendering:auto!important}
+body.m4 #wallup>:is(canvas,.m4i,.ic):first-child{background-position:0% 0.000%!important}
+body.m4 #found>:is(canvas,.m4i,.ic):first-child{background-position:20% 0.000%!important}
+body.m4 #m4mines>:is(canvas,.m4i,.ic):first-child{background-position:40% 0.000%!important}
+body.m4 #m4all>:is(canvas,.m4i,.ic):first-child{background-position:60% 0.000%!important}
+body.m4 #m4forge>:is(canvas,.m4i,.ic):first-child{background-position:80% 0.000%!important}
+body.m4 #m4works>:is(canvas,.m4i,.ic):first-child{background-position:100% 0.000%!important}
+body.m4 #m4way>:is(canvas,.m4i,.ic):first-child{background-position:0% 14.286%!important}
+body.m4 #m4move>:is(canvas,.m4i,.ic):first-child{background-position:20% 14.286%!important}
+body.m4 #m4cap>:is(canvas,.m4i,.ic):first-child{background-position:40% 14.286%!important}
+body.m4 #calm>:is(canvas,.m4i,.ic):first-child{background-position:60% 14.286%!important}
+body.m4 .btn[data-o="gift"]>:is(canvas,.m4i,.ic):first-child,body.m4 #giftall>:is(canvas,.m4i,.ic):first-child{background-position:0% 28.571%!important}
+body.m4 .btn[data-o="spy"]>:is(canvas,.m4i,.ic):first-child{background-position:20% 28.571%!important}
+body.m4 .btn[data-o="ally"]>:is(canvas,.m4i,.ic):first-child{background-position:40% 28.571%!important}
+body.m4 .btn[data-o="trade"]>:is(canvas,.m4i,.ic):first-child{background-position:60% 28.571%!important}
+body.m4 .btn[data-o="marry"]>:is(canvas,.m4i,.ic):first-child{background-position:80% 28.571%!important}
+body.m4 .btn[data-o="vassal"]>:is(canvas,.m4i,.ic):first-child{background-position:100% 28.571%!important}
+body.m4 .btn[data-o="peace"]>:is(canvas,.m4i,.ic):first-child{background-position:0% 42.857%!important}
+body.m4 .btn[data-o="war"]>:is(canvas,.m4i,.ic):first-child{background-position:20% 42.857%!important}
+/* 아래 작은 단추 넷의 그림은 조금 크게 */
+body.m4 :is(#m4forge,#m4works,#m4way,#m4move,#m4cap)>:is(canvas,.m4i,.ic):first-child{width:34px!important;height:34px!important;margin:-4px 0 -2px!important}
