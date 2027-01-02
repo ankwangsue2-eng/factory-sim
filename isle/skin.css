@@ -151,3 +151,7 @@ body:has(#tdr) #homeb{visibility:hidden}
 .bv-sb[aria-pressed=true],.bv-sb[aria-pressed=true] *:not(.btn):not(.btn *){color:var(--pick-ink)!important;text-shadow:none}
 .bv-chg li,.bv-chg li *:not(.btn):not(.btn *){color:var(--pick-ink)!important;text-shadow:none}
 #king .kv[aria-pressed=true] b{color:var(--pick-ink)!important}
+/* 위 다섯 칸 */@media (max-width:420px){body.civ #king .kv{min-width:0;padding:0 1px;gap:1px}body.civ #king .kv .ic{width:22px!important;height:22px!important}body.civ #king .kv b{font-size:15px!important;letter-spacing:-.05em}}
+/* 늘고 줌 */@media (max-width:420px){body.civ #king .kv .kn small{font-size:13px!important}body.civ #king .kv .dl{font-size:13px!important;left:26px!important;letter-spacing:-.06em}body.civ #king .kv[data-w=gold] .dl{left:20px!important}}
+@media (max-width:420px){body.civ #king .kv[data-w=gold]{min-width:60px}}
+/* 자동 꺼짐 */#pauto[aria-pressed=false]{background:#3f4760 padding-box!important;border-image:none!important;border:3px solid #1a1d28!important}#pauto[aria-pressed=false],#pauto[aria-pressed=false] *:not(.btn):not(.btn *){color:#e9e2cf!important}
